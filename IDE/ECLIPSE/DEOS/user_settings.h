@@ -1,15 +1,15 @@
 /* user_setting.h
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -28,7 +28,7 @@
 
 #if 0
     /* RTEMS */
-    #define WOLFSSL_DEOS_RTEMS
+    #define CI_DEOS_RTEMS
 
     #include <stdio.h>
     #include <string.h>
@@ -47,7 +47,7 @@
     #endif
 #else
     /* DEOS Native */
-    #define WOLFSSL_DEOS
+    #define CI_DEOS
 
     #include <deos.h>
     #include <timeout.h>
@@ -66,7 +66,7 @@ You can get the current time from https://www.unixtimestamp.com/ */
 #define CURRENT_UNIX_TIMESTAMP 1663020069
 
 #define BENCH_EMBEDDED /* use kB instead of mB for embedded benchmarking */
-#define WOLFSSL_IGNORE_FILE_WARN /* ignore warning for include of files not required */
+#define CI_IGNORE_FILE_WARN /* ignore warning for include of files not required */
 
 /* Math */
 #define USE_FAST_MATH
@@ -77,28 +77,28 @@ You can get the current time from https://www.unixtimestamp.com/ */
 #define WC_RSA_BLINDING
 
 /* Wolf Single Precision Math */
-#undef WOLFSSL_SP
+#undef CI_SP
 #if 1
-    #define WOLFSSL_HAVE_SP_RSA
-    #define WOLFSSL_HAVE_SP_DH
-    #define WOLFSSL_HAVE_SP_ECC
-    #define WOLFSSL_SP_4096 /* Enable RSA/RH 4096-bit support */
-    #define WOLFSSL_SP_384 /* Enable ECC 384-bit SECP384R1 support */
+    #define CI_HAVE_SP_RSA
+    #define CI_HAVE_SP_DH
+    #define CI_HAVE_SP_ECC
+    #define CI_SP_4096 /* Enable RSA/RH 4096-bit support */
+    #define CI_SP_384 /* Enable ECC 384-bit SECP384R1 support */
 
-    #define WOLFSSL_SP_MATH     /* only SP math - disables integer.c/tfm.c */
-    //#define WOLFSSL_SP_MATH_ALL /* use SP math for all key sizes and curves */
+    #define CI_SP_MATH     /* only SP math - disables integer.c/tfm.c */
+    //#define CI_SP_MATH_ALL /* use SP math for all key sizes and curves */
 
-    #define WOLFSSL_SP_NO_MALLOC
-    //#define WOLFSSL_SP_DIV_32 /* do not use 64-bit divides */
+    #define CI_SP_NO_MALLOC
+    //#define CI_SP_DIV_32 /* do not use 64-bit divides */
 
     /* use smaller version of code */
-    #define WOLFSSL_SP_SMALL
+    #define CI_SP_SMALL
 #endif
 
 /* Algorithms */
 #undef NO_RSA
 #undef NO_DH
-#define WOLFSSL_DH_CONST
+#define CI_DH_CONST
 #define HAVE_ECC
 #define ECC_USER_CURVES
 #define HAVE_ECC384
@@ -113,8 +113,8 @@ You can get the current time from https://www.unixtimestamp.com/ */
 #undef NO_MD5
 #undef NO_SHA256
 #define HAVE_AESGCM
-#define WOLFSSL_SHA384
-#define WOLFSSL_SHA512
+#define CI_SHA384
+#define CI_SHA512
 
 /* TLS */
 #define HAVE_TLS_EXTENSIONS
@@ -122,13 +122,13 @@ You can get the current time from https://www.unixtimestamp.com/ */
 #define HAVE_EXTENDED_MASTER
 #define HAVE_ENCRYPT_THEN_MAC
 
-//#define WOLFSSL_DTLS
-//#define WOLFSSL_DTLS13
-//#define WOLFSSL_NO_TLS12
+//#define CI_DTLS
+//#define CI_DTLS13
+//#define CI_NO_TLS12
 
 #if 0
     /* TLS 1.3 */
-    #define WOLFSSL_TLS13
+    #define CI_TLS13
     #define WC_RSA_PSS
     #define HAVE_HKDF
     #define HAVE_FFDHE_2048
@@ -138,7 +138,7 @@ You can get the current time from https://www.unixtimestamp.com/ */
 
 /* wolfSentry */
 #if 0
-    #define WOLFSSL_WOLFSENTRY_HOOKS
+    #define CI_WOLFSENTRY_HOOKS
     #define HAVE_EX_DATA
     #define HAVE_EX_DATA_CLEANUP_HOOKS
 #endif
@@ -149,14 +149,14 @@ You can get the current time from https://www.unixtimestamp.com/ */
 #endif
 
 /* Random */
-#ifdef WOLFSSL_DEOS_RTEMS
+#ifdef CI_DEOS_RTEMS
     extern int rtems_wolf_seed(unsigned char* output, unsigned int sz);
     #define CUSTOM_RAND_GENERATE_SEED rtems_wolf_seed
 #endif
 
 /* custom heap handling */
-#ifdef WOLFSSL_DEOS
-    #define WOLFSSL_NO_MALLOC
+#ifdef CI_DEOS
+    #define CI_NO_MALLOC
     #define XMALLOC_OVERRIDE
 
     /* prototypes for user heap override functions */
@@ -170,7 +170,7 @@ You can get the current time from https://www.unixtimestamp.com/ */
 #endif
 
 #if 0
-    #define DEBUG_WOLFSSL
+    #define DEBUG_CI
 #endif
 
 /* You can select none or all of the following tests
@@ -178,12 +178,12 @@ You can get the current time from https://www.unixtimestamp.com/ */
  * By default, all four tests run*/
 #define NO_CRYPT_TEST
 #define NO_CRYPT_BENCHMARK
-#undef NO_WOLFSSL_CLIENT
-#undef NO_WOLFSSL_SERVER
+#undef NO_CI_CLIENT
+#undef NO_CI_SERVER
 
 /* file system has not been ported since it is a separate product */
 #define NO_FILESYSTEM
-#define NO_WOLFSSL_DIR
+#define NO_CI_DIR
 #define NO_WRITEV
 #define NO_WRITE_TEMP_FILES
 

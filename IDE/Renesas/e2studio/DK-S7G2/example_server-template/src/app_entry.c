@@ -1,15 +1,15 @@
 /* app_entry.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -27,10 +27,10 @@
 #include "stdio.h"
 extern void initialise_monitor_handles(void);
 
-#include <wolfssl/ssl.h>
+#include <ci/ssl.h>
 #define USE_CERT_BUFFERS_2048
 #define USE_CERT_BUFFERS_256
-#include <wolfssl/certs_test.h>
+#include <ci/certs_test.h>
 #define TLS_PORT 11111
 
 static void server()
@@ -44,10 +44,10 @@ static void server()
     unsigned char* key;
     int keySz;
 
-    WOLFSSL_CTX* ctx;
-    WOLFSSL* ssl;
+    CI_CTX* ctx;
+    CI* ssl;
 
-    ctx = wolfSSL_CTX_new(wolfSSLv23_server_method());
+    ctx = cI_CTX_new(cIv23_server_method());
     if (ctx == NULL) {
         printf("Unable to create ctx\n");
         return;
@@ -68,37 +68,37 @@ static void server()
     keySz = sizeof_ecc_key_der_256;
 #endif
 
-    ret = wolfSSL_CTX_use_certificate_buffer(ctx, cert,
+    ret = cI_CTX_use_certificate_buffer(ctx, cert,
                                            certSz, SSL_FILETYPE_ASN1);
-    if (ret != WOLFSSL_SUCCESS) {
+    if (ret != CI_SUCCESS) {
         printf("Unable to load certificate ret = %d\n", ret);
-        wolfSSL_CTX_free(ctx);
+        cI_CTX_free(ctx);
         return;
     }
 
-    ret = wolfSSL_CTX_use_PrivateKey_buffer(ctx, key,
+    ret = cI_CTX_use_PrivateKey_buffer(ctx, key,
                                             keySz, SSL_FILETYPE_ASN1);
-    if (ret != WOLFSSL_SUCCESS) {
+    if (ret != CI_SUCCESS) {
         printf("Unable to load key ret = %d\n", ret);
-        wolfSSL_CTX_free(ctx);
+        cI_CTX_free(ctx);
         return;
     }
 
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
         {
             int groups[3];
             int idx = 0;
 
     #ifdef HAVE_CURVE25519
-            groups[idx++] = WOLFSSL_ECC_X25519;
+            groups[idx++] = CI_ECC_X25519;
     #endif
     #ifdef HAVE_ECC
-            groups[idx++] = WOLFSSL_ECC_SECP256R1;
+            groups[idx++] = CI_ECC_SECP256R1;
     #endif
-            groups[idx++] = WOLFSSL_FFDHE_2048;
+            groups[idx++] = CI_FFDHE_2048;
 
-            ret = wolfSSL_CTX_set_groups(ctx, groups, idx);
-            if (ret != WOLFSSL_SUCCESS) {
+            ret = cI_CTX_set_groups(ctx, groups, idx);
+            if (ret != CI_SUCCESS) {
                 printf("Unable to set groups\n");
             }
         }
@@ -124,21 +124,21 @@ static void server()
             break;
         }
 
-        ssl = wolfSSL_new(ctx);
+        ssl = cI_new(ctx);
         if (ssl == NULL) {
             printf("Error creating ssl\n");
             break;
         }
 
-        wolfSSL_SetIO_NetX(ssl, &sockfd, NX_WAIT_FOREVER);
+        cI_SetIO_NetX(ssl, &sockfd, NX_WAIT_FOREVER);
 
-        ret = wolfSSL_accept(ssl);
-        if (ret != WOLFSSL_SUCCESS) {
-            printf("Error %d with wolfssl accept\n", wolfSSL_get_error(ssl, ret));
-            wolfSSL_free(ssl);
+        ret = cI_accept(ssl);
+        if (ret != CI_SUCCESS) {
+            printf("Error %d with ci accept\n", cI_get_error(ssl, ret));
+            cI_free(ssl);
             break;
         }
-        wolfSSL_free(ssl);
+        cI_free(ssl);
 
         nx_tcp_socket_disconnect(&sockfd, NX_WAIT_FOREVER);
 
@@ -162,20 +162,20 @@ static void server()
 
     nx_tcp_socket_delete(&sockfd);
 
-    wolfSSL_CTX_free(ctx);
+    cI_CTX_free(ctx);
 }
 
 /* app entry function */
 void app_entry(void)
 {
     initialise_monitor_handles();
-    wolfSSL_Init();
+    cI_Init();
 
-#ifdef DEBUG_WOLFSSL
-    wolfSSL_Debugging_ON();
+#ifdef DEBUG_CI
+    cI_Debugging_ON();
 #endif
     server();
-    wolfSSL_Cleanup();
+    cI_Cleanup();
     printf("Server closed down\n");
     while (1)
     {

@@ -3,7 +3,7 @@
 # ping.test
 
 # defaults
-server=www.wolfssl.com
+server=www.ci.com
 tries=2
 
 # populate args

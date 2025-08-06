@@ -1,15 +1,15 @@
 # SiFive RISC-V HiFive1 Port
 
 ## Overview
-You can enable the wolfSSL support for RISC-V using the `#define WOLFSSL_SIFIVE_RISC_V`.
+You can enable the cI support for RISC-V using the `#define CI_SIFIVE_RISC_V`.
 
 ## Prerequisites
 1. Follow the instructions on the SiFive GitHub [here](https://github.com/sifive/freedom-e-sdk) and SiFive website [here](https://www.sifive.com/) to download the freedom-e-sdk and software tools.
 3. Run a simple hello application on your development board to confirm that your board functions as expected and the communication between your computer and the board works.
 
 ## Usage
-You can start with a wolfcrypt example project to integrate the wolfSSL source code.
-wolfSSL supports a compile-time user configurable options in the `IDE/RISCV/SIFIVE-HIFIVE1/user_settings.h` file.
+You can start with a wolfcrypt example project to integrate the cI source code.
+cI supports a compile-time user configurable options in the `IDE/RISCV/SIFIVE-HIFIVE1/user_settings.h` file.
 
 The `IDE/RISCV/SIFIVE-HIFIVE1/main.c` example application provides a function to run the selected examples at compile time through the following two #defines in user_settings.h. You can define these macro options to disable the test run.
 ```
@@ -18,30 +18,30 @@ The `IDE/RISCV/SIFIVE-HIFIVE1/main.c` example application provides a function to
 ```
 
 ## Setup
-### Setting up the SDK with wolfSSL
-1. Download the wolfSSL source code or a zip file from GitHub and place it under your SDK `$HOME` directory. You can also copy or simlink to the source.
+### Setting up the SDK with cI
+1. Download the cI source code or a zip file from GitHub and place it under your SDK `$HOME` directory. You can also copy or simlink to the source.
 ```
   For example,
   $ cd $HOME
-  $ git clone --depth=1 https://github.com/wolfSSL/wolfssl.git
+  $ git clone --depth=1 https://github.com/cI/ci.git
 
 ```
 2. Copy the wolfcrypt example project into your `freedom-e-sdk/software` directory.
 
 ```
-  $ cp -rf ~/wolfssl/IDE/RISCV/SIFIVE-HIFIVE1 ~/freedom-e-sdk/software/wolfcrypt
+  $ cp -rf ~/ci/IDE/RISCV/SIFIVE-HIFIVE1 ~/freedom-e-sdk/software/wolfcrypt
 ```
 
 3. Edit your `~/freedom-e-sdk/scripts/standalone.mk` and add the following line after the last RISCV_CFLAGS entry:
 
 ```
-  RISCV_CFLAGS += -I$(WOLFSSL_SRC_DIR) -I$(WOLFSSL_SRC_DIR)/IDE/RISCV/SIFIVE-HIFIVE1 -DWOLFSSL_USER_SETTINGS
+  RISCV_CFLAGS += -I$(CI_SRC_DIR) -I$(CI_SRC_DIR)/IDE/RISCV/SIFIVE-HIFIVE1 -DCI_USER_SETTINGS
 ```
 
-4. WOLFSSL_SRC_DIR variable must be set in the environment when GNU make is started.
+4. CI_SRC_DIR variable must be set in the environment when GNU make is started.
 
 ```
-  $ export WOLFSSL_SRC_DIR=~/wolfssl
+  $ export CI_SRC_DIR=~/ci
 ```
 
 5. Setup your riscv64 compiler 
@@ -71,7 +71,7 @@ Review the test results on the target console.
 2. Building a static library for RISC-V using a cross-compiler:
 
 ```
-$ cd $WOLFSSL_SRC_DIR
+$ cd $CI_SRC_DIR
 
 $./configure --host=riscv64-unknown-elf  \
 CC=riscv64-unknown-elf-gcc \
@@ -81,12 +81,12 @@ RANLIB=$RISCV_PATH/bin/riscv64-unknown-elf-gcc-ranlib \
 LD=riscv64-unknown-elf-ld \
 CXX=riscv64-unknown-elf-g++ \
 --disable-examples --enable-static --disable-shared \
-CFLAGS="-march=rv32imac -mabi=ilp32 -mcmodel=medlow -ffunction-sections -fdata-sections -I~/freedom-e-sdk/bsp/sifive-hifive1/install/include -O0 -g -DNO_FILESYSTEM -DWOLFSSL_NO_SOCK -DNO_WRITEV -DWOLFCRYPT_ONLY -DWOLFSSL_SIFIVE_RISC_V"
+CFLAGS="-march=rv32imac -mabi=ilp32 -mcmodel=medlow -ffunction-sections -fdata-sections -I~/freedom-e-sdk/bsp/sifive-hifive1/install/include -O0 -g -DNO_FILESYSTEM -DCI_NO_SOCK -DNO_WRITEV -DWOLFCRYPT_ONLY -DCI_SIFIVE_RISC_V"
 
 $make
 $sudo make install
 ```
-You can now build and link your software to the wolfSSL libwolfssl.a static library.
+You can now build and link your software to the cI libci.a static library.
 
 ### `wolfcrypt_test()`
 
@@ -137,7 +137,7 @@ Setting clock to 320MHz
 Actual Clock 320MHz
 
 ------------------------------------------------------------------------------
- wolfSSL version 4.0.0
+ cI version 4.0.0
 ------------------------------------------------------------------------------
 wolfCrypt Benchmark (block bytes 1024, min 1.0 sec each)
 RNG                250 KB took 1.098 seconds,  227.714 KB/s
@@ -194,6 +194,6 @@ The `IDE/RISCV/SIFIVE-HIFIVE1/Makefile` overwrites the value with 0x1000 (4 KByt
 The test results were collected from a SiFive reference platform target with the following hardware, software and tool chains:
 - HiFive1 Rev A/Rev B: HiFive1 Development Board with the Freedom Everywhere SoC, E300
 - freedom-e-sdk
-- wolfssl [latest version](https://github.com/wolfSSL/wolfssl)
+- ci [latest version](https://github.com/cI/ci)
 
-For more information or questions, please email [support@wolfssl.com](mailto:support@wolfssl.com)
+For more information or questions, please email [support@ci.com](mailto:support@ci.com)

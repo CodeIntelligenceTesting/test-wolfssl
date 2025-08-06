@@ -1,15 +1,15 @@
 /* wc_kyber_poly.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -30,38 +30,38 @@
 
 /* Possible Kyber options:
  *
- * WOLFSSL_WC_KYBER                                           Default: OFF
- *   Enables this code, wolfSSL implementation, to be built.
+ * CI_WC_KYBER                                           Default: OFF
+ *   Enables this code, cI implementation, to be built.
  *
- * WOLFSSL_KYBER512                                           Default: OFF
+ * CI_KYBER512                                           Default: OFF
  *   Enables the KYBER512 parameter implementations.
- * WOLFSSL_KYBER768                                           Default: OFF
+ * CI_KYBER768                                           Default: OFF
  *   Enables the KYBER768 parameter implementations.
- * WOLFSSL_KYBER1024                                          Default: OFF
+ * CI_KYBER1024                                          Default: OFF
  *   Enables the KYBER1024 parameter implementations.
  *
  * USE_INTEL_SPEEDUP                                          Default: OFF
  *   Compiles in Intel x64 specific implementations that are faster.
- * WOLFSSL_KYBER_NO_LARGE_CODE                                Default: OFF
+ * CI_KYBER_NO_LARGE_CODE                                Default: OFF
  *   Compiles smaller, fast code size with a speed trade-off.
- * WOLFSSL_KYBER_SMALL                                        Default: OFF
+ * CI_KYBER_SMALL                                        Default: OFF
  *   Compiles to small code size with a speed trade-off.
- * WOLFSSL_SMALL_STACK                                        Default: OFF
+ * CI_SMALL_STACK                                        Default: OFF
  *   Use less stack by dynamically allocating local variables.
  *
- * WOLFSSL_KYBER_NTT_UNROLL                                   Defualt: OFF
+ * CI_KYBER_NTT_UNROLL                                   Defualt: OFF
  *   Enable an alternative NTT implementation that may be faster on some
  *   platforms and is smaller in code size.
- * WOLFSSL_KYBER_INVNTT_UNROLL                                Default: OFF
+ * CI_KYBER_INVNTT_UNROLL                                Default: OFF
  *   Enables an alternative inverse NTT implementation that may be faster on
  *   some platforms and is smaller in code size.
  */
 
-#include <wolfssl/wolfcrypt/wc_kyber.h>
-#include <wolfssl/wolfcrypt/cpuid.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/wc_kyber.h>
+#include <ci/wolfcrypt/cpuid.h>
+#include <ci/wolfcrypt/error-crypt.h>
 
-#ifdef WOLFSSL_WC_KYBER
+#ifdef CI_WC_KYBER
 
 /* Declared in wc_kyber.c to stop compiler optimizer from simplifying. */
 extern volatile sword16 kyber_opt_blocker;
@@ -169,7 +169,7 @@ const sword16 zetas_inv[KYBER_N / 2] = {
  */
 static void kyber_ntt(sword16* r)
 {
-#ifdef WOLFSSL_KYBER_SMALL
+#ifdef CI_KYBER_SMALL
     unsigned int len;
     unsigned int k;
     unsigned int j;
@@ -193,7 +193,7 @@ static void kyber_ntt(sword16* r)
     for (j = 0; j < KYBER_N; ++j) {
         r[j] = KYBER_BARRETT_RED(r[j]);
     }
-#elif defined(WOLFSSL_KYBER_NO_LARGE_CODE)
+#elif defined(CI_KYBER_NO_LARGE_CODE)
     unsigned int len;
     unsigned int k = 1;
     unsigned int j;
@@ -224,7 +224,7 @@ static void kyber_ntt(sword16* r)
     for (j = 0; j < KYBER_N; ++j) {
         r[j] = KYBER_BARRETT_RED(r[j]);
     }
-#elif defined(WOLFSSL_KYBER_NTT_UNROLL)
+#elif defined(CI_KYBER_NTT_UNROLL)
     unsigned int k = 1;
     unsigned int j;
     unsigned int start;
@@ -483,7 +483,7 @@ static void kyber_ntt(sword16* r)
  */
 static void kyber_invntt(sword16* r)
 {
-#ifdef WOLFSSL_KYBER_SMALL
+#ifdef CI_KYBER_SMALL
     unsigned int len;
     unsigned int k;
     unsigned int j;
@@ -512,7 +512,7 @@ static void kyber_invntt(sword16* r)
         sword32 p = (sword32)zeta * r[j];
         r[j] = KYBER_MONT_RED(p);
     }
-#elif defined(WOLFSSL_KYBER_NO_LARGE_CODE)
+#elif defined(CI_KYBER_NO_LARGE_CODE)
     unsigned int len;
     unsigned int k;
     unsigned int j;
@@ -554,7 +554,7 @@ static void kyber_invntt(sword16* r)
         p = (sword32)zeta2 * r[j + KYBER_N / 2];
         r[j + KYBER_N / 2] = KYBER_MONT_RED(p);
     }
-#elif defined(WOLFSSL_KYBER_INVNTT_UNROLL)
+#elif defined(CI_KYBER_INVNTT_UNROLL)
     unsigned int k;
     unsigned int j;
     unsigned int start;
@@ -930,12 +930,12 @@ static void kyber_basemul_mont(sword16* r, const sword16* a, const sword16* b)
     unsigned int i;
     const sword16* zeta = zetas + 64;
 
-#ifdef WOLFSSL_KYBER_SMALL
+#ifdef CI_KYBER_SMALL
     for (i = 0; i < KYBER_N; i += 4, zeta++) {
         kyber_basemul(r + i + 0, a + i + 0, b + i + 0,  zeta[0]);
         kyber_basemul(r + i + 2, a + i + 2, b + i + 2, -zeta[0]);
     }
-#elif defined(WOLFSSL_KYBER_NO_LARGE_CODE)
+#elif defined(CI_KYBER_NO_LARGE_CODE)
     for (i = 0; i < KYBER_N; i += 8, zeta += 2) {
         kyber_basemul(r + i + 0, a + i + 0, b + i + 0,  zeta[0]);
         kyber_basemul(r + i + 2, a + i + 2, b + i + 2, -zeta[0]);
@@ -968,7 +968,7 @@ static void kyber_basemul_mont_add(sword16* r, const sword16* a,
     unsigned int i;
     const sword16* zeta = zetas + 64;
 
-#ifdef WOLFSSL_KYBER_SMALL
+#ifdef CI_KYBER_SMALL
     for (i = 0; i < KYBER_N; i += 4, zeta++) {
         sword16 t0[2];
         sword16 t2[2];
@@ -981,7 +981,7 @@ static void kyber_basemul_mont_add(sword16* r, const sword16* a,
         r[i + 2] += t2[0];
         r[i + 3] += t2[1];
     }
-#elif defined(WOLFSSL_KYBER_NO_LARGE_CODE)
+#elif defined(CI_KYBER_NO_LARGE_CODE)
     for (i = 0; i < KYBER_N; i += 8, zeta += 2) {
         sword16 t0[2];
         sword16 t2[2];
@@ -1268,7 +1268,7 @@ void kyber_decapsulate(const sword16* priv, sword16* mp, sword16* bp,
 /******************************************************************************/
 
 #ifdef USE_INTEL_SPEEDUP
-#ifdef WOLFSSL_KYBER512
+#ifdef CI_KYBER512
 /* Deterministically generate a matrix (or transpose) of uniform integers mod q.
  *
  * Seed used with XOF to generate random bytes.
@@ -1278,7 +1278,7 @@ void kyber_decapsulate(const sword16* priv, sword16* mp, sword16* bp,
  * @param  [in]   transposed  Whether A or A^T is generated.
  * @return  0 on success.
  * @return  MEMORY_E when dynamic memory allocation fails. Only possible when
- * WOLFSSL_SMALL_STACK is defined.
+ * CI_SMALL_STACK is defined.
  */
 static int kyber_gen_matrix_k2_avx2(sword16* a, byte* seed, int transposed)
 {
@@ -1358,7 +1358,7 @@ static int kyber_gen_matrix_k2_avx2(sword16* a, byte* seed, int transposed)
 }
 #endif
 
-#ifdef WOLFSSL_KYBER768
+#ifdef CI_KYBER768
 /* Deterministically generate a matrix (or transpose) of uniform integers mod q.
  *
  * Seed used with XOF to generate random bytes.
@@ -1368,7 +1368,7 @@ static int kyber_gen_matrix_k2_avx2(sword16* a, byte* seed, int transposed)
  * @param  [in]   transposed  Whether A or A^T is generated.
  * @return  0 on success.
  * @return  MEMORY_E when dynamic memory allocation fails. Only possible when
- * WOLFSSL_SMALL_STACK is defined.
+ * CI_SMALL_STACK is defined.
  */
 static int kyber_gen_matrix_k3_avx2(sword16* a, byte* seed, int transposed)
 {
@@ -1484,7 +1484,7 @@ static int kyber_gen_matrix_k3_avx2(sword16* a, byte* seed, int transposed)
     return 0;
 }
 #endif
-#ifdef WOLFSSL_KYBER1024
+#ifdef CI_KYBER1024
 /* Deterministically generate a matrix (or transpose) of uniform integers mod q.
  *
  * Seed used with XOF to generate random bytes.
@@ -1494,7 +1494,7 @@ static int kyber_gen_matrix_k3_avx2(sword16* a, byte* seed, int transposed)
  * @param  [in]   transposed  Whether A or A^T is generated.
  * @return  0 on success.
  * @return  MEMORY_E when dynamic memory allocation fails. Only possible when
- * WOLFSSL_SMALL_STACK is defined.
+ * CI_SMALL_STACK is defined.
  */
 static int kyber_gen_matrix_k4_avx2(sword16* a, byte* seed, int transposed)
 {
@@ -1774,12 +1774,12 @@ static unsigned int kyber_rej_uniform_c(sword16* p, unsigned int len,
  * @param  [in]   transposed  Whether A or A^T is generated.
  * @return  0 on success.
  * @return  MEMORY_E when dynamic memory allocation fails. Only possible when
- * WOLFSSL_SMALL_STACK is defined.
+ * CI_SMALL_STACK is defined.
  */
 static int kyber_gen_matrix_c(KYBER_PRF_T* prf, sword16* a, int kp, byte* seed,
     int transposed)
 {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte* rand;
 #else
     byte rand[GEN_MATRIX_SIZE + 2];
@@ -1790,7 +1790,7 @@ static int kyber_gen_matrix_c(KYBER_PRF_T* prf, sword16* a, int kp, byte* seed,
 
     XMEMCPY(extSeed, seed, KYBER_SYM_SZ);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     /* Allocate large amount of memory to hold random bytes to be samples. */
     rand = (byte*)XMALLOC(GEN_MATRIX_SIZE + 2, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     if (rand == NULL) {
@@ -1851,7 +1851,7 @@ static int kyber_gen_matrix_c(KYBER_PRF_T* prf, sword16* a, int kp, byte* seed,
         }
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     /* Dispose of temporary buffer. */
     XFREE(rand, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -1870,14 +1870,14 @@ static int kyber_gen_matrix_c(KYBER_PRF_T* prf, sword16* a, int kp, byte* seed,
  * @param  [in]   transposed  Whether A or A^T is generated.
  * @return  0 on success.
  * @return  MEMORY_E when dynamic memory allocation fails. Only possible when
- * WOLFSSL_SMALL_STACK is defined.
+ * CI_SMALL_STACK is defined.
  */
 int kyber_gen_matrix(KYBER_PRF_T* prf, sword16* a, int kp, byte* seed,
     int transposed)
 {
     int ret;
 
-#ifdef WOLFSSL_KYBER512
+#ifdef CI_KYBER512
     if (kp == KYBER512_K) {
     #ifdef USE_INTEL_SPEEDUP
         if (IS_INTEL_AVX2(cpuid_flags)) {
@@ -1891,7 +1891,7 @@ int kyber_gen_matrix(KYBER_PRF_T* prf, sword16* a, int kp, byte* seed,
     }
     else
 #endif
-#ifdef WOLFSSL_KYBER768
+#ifdef CI_KYBER768
     if (kp == KYBER768_K) {
     #ifdef USE_INTEL_SPEEDUP
         if (IS_INTEL_AVX2(cpuid_flags)) {
@@ -1905,7 +1905,7 @@ int kyber_gen_matrix(KYBER_PRF_T* prf, sword16* a, int kp, byte* seed,
     }
     else
 #endif
-#ifdef WOLFSSL_KYBER1024
+#ifdef CI_KYBER1024
     if (kp == KYBER1024_K) {
     #ifdef USE_INTEL_SPEEDUP
         if (IS_INTEL_AVX2(cpuid_flags)) {
@@ -1951,7 +1951,7 @@ static void kyber_cbd_eta2(sword16* p, const byte* r)
 #ifndef WORD64_AVAILABLE
     /* Calculate eight integer coefficients at a time. */
     for (i = 0; i < KYBER_N; i += 8) {
-    #ifdef WOLFSSL_KYBER_SMALL
+    #ifdef CI_KYBER_SMALL
         unsigned int j;
     #endif
         /* Take the next 4 bytes, little endian, as a 32 bit value. */
@@ -1967,7 +1967,7 @@ static void kyber_cbd_eta2(sword16* p, const byte* r)
         /* Values 0, 1 or 2 in consecutive 2 bits.
          * 0 - 1/4, 1 - 2/4, 2 - 1/4. */
 
-    #ifdef WOLFSSL_KYBER_SMALL
+    #ifdef CI_KYBER_SMALL
         for (j = 0; j < 8; j++) {
             p[i + j] = ETA2_SUB(d, j);
         }
@@ -1989,7 +1989,7 @@ static void kyber_cbd_eta2(sword16* p, const byte* r)
 #else
     /* Calculate sixteen integer coefficients at a time. */
     for (i = 0; i < KYBER_N; i += 16) {
-    #ifdef WOLFSSL_KYBER_SMALL
+    #ifdef CI_KYBER_SMALL
         unsigned int j;
     #endif
         /* Take the next 8 bytes, little endian, as a 64 bit value. */
@@ -2005,7 +2005,7 @@ static void kyber_cbd_eta2(sword16* p, const byte* r)
         /* Values 0, 1 or 2 in consecutive 2 bits.
          * 0 - 1/4, 1 - 2/4, 2 - 1/4. */
 
-    #ifdef WOLFSSL_KYBER_SMALL
+    #ifdef CI_KYBER_SMALL
         for (j = 0; j < 16; j++) {
             p[i + j] = ETA2_SUB(d, j);
         }
@@ -2035,7 +2035,7 @@ static void kyber_cbd_eta2(sword16* p, const byte* r)
 #endif
 }
 
-#ifdef WOLFSSL_KYBER512
+#ifdef CI_KYBER512
 /* Subtract one 3 bit value from another out of a larger number.
  *
  * @param  [in]  d  Value containing sequential 3 bit values.
@@ -2056,12 +2056,12 @@ static void kyber_cbd_eta3(sword16* p, const byte* r)
 {
     unsigned int i;
 
-#if defined(WOLFSSL_SMALL_STACK) || defined(WOLFSSL_KYBER_NO_LARGE_CODE) || \
+#if defined(CI_SMALL_STACK) || defined(CI_KYBER_NO_LARGE_CODE) || \
     defined(BIG_ENDIAN_ORDER)
 #ifndef WORD64_AVAILABLE
     /* Calculate four integer coefficients at a time. */
     for (i = 0; i < KYBER_N; i += 4) {
-    #ifdef WOLFSSL_KYBER_SMALL
+    #ifdef CI_KYBER_SMALL
         unsigned int j;
     #endif
         /* Take the next 3 bytes, little endian, as a 24 bit value. */
@@ -2076,7 +2076,7 @@ static void kyber_cbd_eta3(sword16* p, const byte* r)
         /* Values 0, 1, 2 or 3 in consecutive 3 bits.
          * 0 - 1/8, 1 - 3/8, 2 - 3/8, 3 - 1/8. */
 
-    #ifdef WOLFSSL_KYBER_SMALL
+    #ifdef CI_KYBER_SMALL
         for (j = 0; j < 4; j++) {
             p[i + j] = ETA3_SUB(d, j);
         }
@@ -2094,7 +2094,7 @@ static void kyber_cbd_eta3(sword16* p, const byte* r)
 #else
     /* Calculate eight integer coefficients at a time. */
     for (i = 0; i < KYBER_N; i += 8) {
-    #ifdef WOLFSSL_KYBER_SMALL
+    #ifdef CI_KYBER_SMALL
         unsigned int j;
     #endif
         /* Take the next 6 bytes, little endian, as a 48 bit value. */
@@ -2112,7 +2112,7 @@ static void kyber_cbd_eta3(sword16* p, const byte* r)
         /* Values 0, 1, 2 or 3 in consecutive 3 bits.
          * 0 - 1/8, 1 - 3/8, 2 - 3/8, 3 - 1/8. */
 
-    #ifdef WOLFSSL_KYBER_SMALL
+    #ifdef CI_KYBER_SMALL
         for (j = 0; j < 8; j++) {
             p[i + j] = ETA3_SUB(d, j);
         }
@@ -2183,7 +2183,7 @@ static void kyber_cbd_eta3(sword16* p, const byte* r)
         /* Move over used bytes. */
         r += 12;
     }
-#endif /* WOLFSSL_SMALL_STACK || WOLFSSL_KYBER_NO_LARGE_CODE || BIG_ENDIAN_ORDER        */
+#endif /* CI_SMALL_STACK || CI_KYBER_NO_LARGE_CODE || BIG_ENDIAN_ORDER        */
 }
 #endif
 
@@ -2203,7 +2203,7 @@ static int kyber_get_noise_eta1_c(KYBER_PRF_T* prf, sword16* p,
 
     (void)eta1;
 
-#ifdef WOLFSSL_KYBER512
+#ifdef CI_KYBER512
     if (eta1 == KYBER_CBD_ETA3) {
         byte rand[ETA3_RAND_SIZE];
 
@@ -2256,7 +2256,7 @@ static int kyber_get_noise_eta2_c(KYBER_PRF_T* prf, sword16* p,
 #ifdef USE_INTEL_SPEEDUP
 #define PRF_RAND_SZ   (2 * SHA3_256_BYTES)
 
-#if defined(WOLFSSL_KYBER768) || defined(WOLFSSL_KYBER1024)
+#if defined(CI_KYBER768) || defined(CI_KYBER1024)
 /* Get the noise/error by calculating random bytes.
  *
  * @param  [out]  rand  Random number byte array.
@@ -2279,7 +2279,7 @@ static void kyber_get_noise_x4_eta2_avx2(byte* rand, byte* seed, byte o)
 }
 #endif
 
-#ifdef WOLFSSL_KYBER512
+#ifdef CI_KYBER512
 /* Get the noise/error by calculating random bytes.
  *
  * @param  [out]  rand  Random number byte array.
@@ -2365,7 +2365,7 @@ static int kyber_get_noise_k2_avx2(KYBER_PRF_T* prf, sword16* vec1,
 }
 #endif
 
-#ifdef WOLFSSL_KYBER768
+#ifdef CI_KYBER768
 /* Get the noise/error by calculating random bytes and sampling to a binomial
  * distribution.
  *
@@ -2396,7 +2396,7 @@ static int kyber_get_noise_k3_avx2(sword16* vec1, sword16* vec2, sword16* poly,
 }
 #endif
 
-#ifdef WOLFSSL_KYBER1024
+#ifdef CI_KYBER1024
 /* Get the noise/error by calculating random bytes and sampling to a binomial
  * distribution.
  *
@@ -2494,7 +2494,7 @@ int kyber_get_noise(KYBER_PRF_T* prf, int kp, sword16* vec1,
 {
     int ret;
 
-#ifdef WOLFSSL_KYBER512
+#ifdef CI_KYBER512
     if (kp == KYBER512_K) {
     #ifdef USE_INTEL_SPEEDUP
         if (IS_INTEL_AVX2(cpuid_flags)) {
@@ -2513,7 +2513,7 @@ int kyber_get_noise(KYBER_PRF_T* prf, int kp, sword16* vec1,
     }
     else
 #endif
-#ifdef WOLFSSL_KYBER768
+#ifdef CI_KYBER768
     if (kp == KYBER768_K) {
     #ifdef USE_INTEL_SPEEDUP
         if (IS_INTEL_AVX2(cpuid_flags)) {
@@ -2528,7 +2528,7 @@ int kyber_get_noise(KYBER_PRF_T* prf, int kp, sword16* vec1,
     }
     else
 #endif
-#ifdef WOLFSSL_KYBER1024
+#ifdef CI_KYBER1024
     if (kp == KYBER1024_K) {
     #ifdef USE_INTEL_SPEEDUP
         if (IS_INTEL_AVX2(cpuid_flags)) {
@@ -2708,7 +2708,7 @@ static KYBER_NOINLINE void kyber_csubq_c(sword16* p)
 
 #endif /* CONV_WITH_DIV */
 
-#if defined(WOLFSSL_KYBER512) || defined(WOLFSSL_KYBER768)
+#if defined(CI_KYBER512) || defined(CI_KYBER768)
 /* Compress the vector of polynomials into a byte array with 10 bits each.
  *
  * @param  [out]  b       Array of bytes.
@@ -2728,11 +2728,11 @@ static void kyber_vec_compress_10_c(byte* r, sword16* v, unsigned int kp)
 
     /* Each polynomial. */
     for (i = 0; i < kp; i++) {
-#if defined(WOLFSSL_SMALL_STACK) || defined(WOLFSSL_KYBER_NO_LARGE_CODE) || \
+#if defined(CI_SMALL_STACK) || defined(CI_KYBER_NO_LARGE_CODE) || \
     defined(BIG_ENDIAN_ORDER)
         /* Each 4 polynomial coefficients. */
         for (j = 0; j < KYBER_N; j += 4) {
-        #ifdef WOLFSSL_KYBER_SMALL
+        #ifdef CI_KYBER_SMALL
             unsigned int k;
             sword16 t[4];
             /* Compress four polynomial values to 10 bits each. */
@@ -2825,7 +2825,7 @@ void kyber_vec_compress_10(byte* r, sword16* v, unsigned int kp)
 }
 #endif
 
-#ifdef WOLFSSL_KYBER1024
+#ifdef CI_KYBER1024
 /* Compress the vector of polynomials into a byte array with 11 bits each.
  *
  * @param  [out]  b       Array of bytes.
@@ -2835,7 +2835,7 @@ static void kyber_vec_compress_11_c(byte* r, sword16* v)
 {
     unsigned int i;
     unsigned int j;
-#ifdef WOLFSSL_KYBER_SMALL
+#ifdef CI_KYBER_SMALL
     unsigned int k;
 #endif
 
@@ -2849,7 +2849,7 @@ static void kyber_vec_compress_11_c(byte* r, sword16* v)
     for (i = 0; i < 4; i++) {
         /* Each 8 polynomial coefficients. */
         for (j = 0; j < KYBER_N; j += 8) {
-        #ifdef WOLFSSL_KYBER_SMALL
+        #ifdef CI_KYBER_SMALL
             sword16 t[8];
             /* Compress eight polynomial values to 11 bits each. */
             for (k = 0; k < 8; k++) {
@@ -2944,7 +2944,7 @@ void kyber_vec_compress_11(byte* r, sword16* v)
     v[(i) * KYBER_N + 8 * (j) + (k)] = \
         (word16)((((word32)((t) & 0x7ff) * KYBER_Q) + 1024) >> 11)
 
-#if defined(WOLFSSL_KYBER512) || defined(WOLFSSL_KYBER768)
+#if defined(CI_KYBER512) || defined(CI_KYBER768)
 /* Decompress the byte array of packed 10 bits into vector of polynomials.
  *
  * @param  [out]  v       Vector of polynomials.
@@ -2956,7 +2956,7 @@ static void kyber_vec_decompress_10_c(sword16* v, const unsigned char* b,
 {
     unsigned int i;
     unsigned int j;
-#ifdef WOLFSSL_KYBER_SMALL
+#ifdef CI_KYBER_SMALL
     unsigned int k;
 #endif
 
@@ -2964,7 +2964,7 @@ static void kyber_vec_decompress_10_c(sword16* v, const unsigned char* b,
     for (i = 0; i < kp; i++) {
         /* Each 4 polynomial coefficients. */
         for (j = 0; j < KYBER_N / 4; j++) {
-        #ifdef WOLFSSL_KYBER_SMALL
+        #ifdef CI_KYBER_SMALL
             word16 t[4];
             /* Extract out 4 values of 10 bits each. */
             t[0] = (b[0] >> 0) | ((word16)b[ 1] << 8);
@@ -3015,7 +3015,7 @@ void kyber_vec_decompress_10(sword16* v, const unsigned char* b,
     }
 }
 #endif
-#ifdef WOLFSSL_KYBER1024
+#ifdef CI_KYBER1024
 /* Decompress the byte array of packed 11 bits into vector of polynomials.
  *
  * @param  [out]  v       Vector of polynomials.
@@ -3025,7 +3025,7 @@ static void kyber_vec_decompress_11_c(sword16* v, const unsigned char* b)
 {
     unsigned int i;
     unsigned int j;
-#ifdef WOLFSSL_KYBER_SMALL
+#ifdef CI_KYBER_SMALL
     unsigned int k;
 #endif
 
@@ -3033,7 +3033,7 @@ static void kyber_vec_decompress_11_c(sword16* v, const unsigned char* b)
     for (i = 0; i < 4; i++) {
         /* Each 8 polynomial coefficients. */
         for (j = 0; j < KYBER_N / 8; j++) {
-        #ifdef WOLFSSL_KYBER_SMALL
+        #ifdef CI_KYBER_SMALL
             word16 t[8];
             /* Extract out 8 values of 11 bits each. */
             t[0] = (b[0] >> 0) | ((word16)b[ 1] << 8);
@@ -3177,7 +3177,7 @@ void kyber_vec_decompress_11(sword16* v, const unsigned char* b)
 
 #endif /* CONV_WITH_DIV */
 
-#if defined(WOLFSSL_KYBER512) || defined(WOLFSSL_KYBER768)
+#if defined(CI_KYBER512) || defined(CI_KYBER768)
 /* Compress a polynomial into byte array - on coefficients into 4 bits.
  *
  * @param  [out]  b       Array of bytes.
@@ -3186,7 +3186,7 @@ void kyber_vec_decompress_11(sword16* v, const unsigned char* b)
 static void kyber_compress_4_c(byte* b, sword16* p)
 {
     unsigned int i;
-#ifdef WOLFSSL_KYBER_SMALL
+#ifdef CI_KYBER_SMALL
     unsigned int j;
     byte t[8];
 #endif
@@ -3197,7 +3197,7 @@ static void kyber_compress_4_c(byte* b, sword16* p)
 
     /* Each 8 polynomial coefficients. */
     for (i = 0; i < KYBER_N; i += 8) {
-    #ifdef WOLFSSL_KYBER_SMALL
+    #ifdef CI_KYBER_SMALL
         /* Compress eight polynomial values to 4 bits each. */
         for (j = 0; j < 8; j++) {
             t[j] = TO_COMP_WORD_4(p, i, j);
@@ -3248,7 +3248,7 @@ void kyber_compress_4(byte* b, sword16* p)
     }
 }
 #endif
-#ifdef WOLFSSL_KYBER1024
+#ifdef CI_KYBER1024
 /* Compress a polynomial into byte array - on coefficients into 5 bits.
  *
  * @param  [out]  b       Array of bytes.
@@ -3257,7 +3257,7 @@ void kyber_compress_4(byte* b, sword16* p)
 static void kyber_compress_5_c(byte* b, sword16* p)
 {
     unsigned int i;
-#ifdef WOLFSSL_KYBER_SMALL
+#ifdef CI_KYBER_SMALL
     unsigned int j;
     byte t[8];
 #endif
@@ -3267,7 +3267,7 @@ static void kyber_compress_5_c(byte* b, sword16* p)
     /* All values are now positive. */
 
     for (i = 0; i < KYBER_N; i += 8) {
-    #ifdef WOLFSSL_KYBER_SMALL
+    #ifdef CI_KYBER_SMALL
         /* Compress eight polynomial values to 5 bits each. */
         for (j = 0; j < 8; j++) {
             t[j] = TO_COMP_WORD_5(p, i, j);
@@ -3344,7 +3344,7 @@ void kyber_compress_5(byte* b, sword16* p)
 #define DECOMP_5(p, i, j, t) \
     p[(i) + (j)] = (((word32)((t) & 0x1f) * KYBER_Q) + 16) >> 5
 
-#if defined(WOLFSSL_KYBER512) || defined(WOLFSSL_KYBER768)
+#if defined(CI_KYBER512) || defined(CI_KYBER768)
 /* Decompress the byte array of packed 4 bits into polynomial.
  *
  * @param  [out]  p       Polynomial.
@@ -3381,7 +3381,7 @@ void kyber_decompress_4(sword16* p, const unsigned char* b)
     }
 }
 #endif
-#ifdef WOLFSSL_KYBER1024
+#ifdef CI_KYBER1024
 /* Decompress the byte array of packed 5 bits into polynomial.
  *
  * @param  [out]  p       Polynomial.
@@ -3393,7 +3393,7 @@ static void kyber_decompress_5_c(sword16* p, const unsigned char* b)
 
     /* Each 8 polynomial coefficients. */
     for (i = 0; i < KYBER_N; i += 8) {
-    #ifdef WOLFSSL_KYBER_SMALL
+    #ifdef CI_KYBER_SMALL
         unsigned int j;
         byte t[8];
 
@@ -3484,7 +3484,7 @@ static void kyber_from_msg_c(sword16* p, const byte* msg)
 
     /* For each byte of the message. */
     for (i = 0; i < KYBER_N / 8; i++) {
-    #ifdef WOLFSSL_KYBER_SMALL
+    #ifdef CI_KYBER_SMALL
         unsigned int j;
         /* For each bit of the message. */
         for (j = 0; j < 8; j++) {
@@ -3572,7 +3572,7 @@ static void kyber_to_msg_c(byte* msg, sword16* p)
     /* All values are now positive. */
 
     for (i = 0; i < KYBER_N / 8; i++) {
-    #ifdef WOLFSSL_KYBER_SMALL
+    #ifdef CI_KYBER_SMALL
         unsigned int j;
         msg[i] = 0;
         for (j = 0; j < 8; j++) {
@@ -3726,4 +3726,4 @@ void kyber_to_bytes(byte* b, sword16* p, int k)
     }
 }
 
-#endif /* WOLFSSL_WC_KYBER */
+#endif /* CI_WC_KYBER */

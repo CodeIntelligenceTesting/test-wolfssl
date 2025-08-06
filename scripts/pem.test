@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # pem.test
-# Copyright wolfSSL 2023-2023
+# Copyright cI 2023-2023
 
 tmp_file=./pem_test.$$
 tmp_der_file=./pem_test_out_der.$$
@@ -93,7 +93,7 @@ test_setup() {
 
     if [ "$USAGE_STRING" != "" ]; then
         # Check usage output for string to see whether we have to skip test case
-        # due to wolfSSL missing features.
+        # due to cI missing features.
         check_usage_string "$USAGE_STRING"
         if [ "$?" = "0" ] ; then
             echo
@@ -251,7 +251,7 @@ if [ ! -x $ASN1_EXE ]; then
 fi
 
 # Check the available features compiled into pem example.
-echo "wolfSSL features:"
+echo "cI features:"
 check_usage_string $DER_TO_PEM_STRING
 if [ "$?" = "1" ]; then
     echo "  Conversion from DER to PEM support compiled in."

@@ -1,15 +1,15 @@
 /* renesas_fspsm_sha.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,20 +24,20 @@
 #ifdef HAVE_CONFIG_H
     #include <config.h>
 #endif
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #if !defined(NO_SHA256)
 
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/logging.h>
 
-#if (defined(WOLFSSL_RENESAS_SCEPROTECT) || \
-     defined(WOLFSSL_RENESAS_RSIP)) && \
-    !defined(NO_WOLFSSL_RENESAS_TSIP_CRYPT_HASH)
+#if (defined(CI_RENESAS_SCEPROTECT) || \
+     defined(CI_RENESAS_RSIP)) && \
+    !defined(NO_CI_RENESAS_TSIP_CRYPT_HASH)
 
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/port/Renesas/renesas-fspsm-crypt.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/port/Renesas/renesas-fspsm-crypt.h>
 
-#if defined(WOLFSSL_RENESAS_RSIP)
+#if defined(CI_RENESAS_RSIP)
 extern FSPSM_INSTANCE   gFSPSM_ctrl;
 
 /* wrapper for RSIP SHA1 Init */
@@ -88,18 +88,18 @@ static fsp_err_t _R_RSIP_SHA_GenerateFinal(FSPSM_SHA_HANDLE* h,
     (void) sz;
     return R_RSIP_SHA_GenerateFinal(&gFSPSM_ctrl, h, d);
 }
-#endif /* WOLFSSL_RENESAS_RSIP */
+#endif /* CI_RENESAS_RSIP */
 /* Free up allocation for msg
  *
  * hash    The FSPSM Hash object.
  * no return value
  */
-static void FSPSM_HashFree(wolfssl_FSPSM_Hash* hash)
+static void FSPSM_HashFree(ci_FSPSM_Hash* hash)
 {
     if (hash == NULL)
         return;
 
-#if defined(WOLFSSL_RENESAS_SCEPROTECT)
+#if defined(CI_RENESAS_SCEPROTECT)
     if (hash->msg != NULL) {
         XFREE(hash->msg, hash->heap, DYNAMIC_TYPE_TMP_BUFFER);
         hash->msg = NULL;
@@ -108,15 +108,15 @@ static void FSPSM_HashFree(wolfssl_FSPSM_Hash* hash)
 
 }
 /* copy hash result from src to dst */
-static int FSPSM_HashCopy(wolfssl_FSPSM_Hash* src, wolfssl_FSPSM_Hash* dst)
+static int FSPSM_HashCopy(ci_FSPSM_Hash* src, ci_FSPSM_Hash* dst)
 {
     if (src == NULL || dst == NULL) {
         return BAD_FUNC_ARG;
     }
 
-    XMEMCPY(dst, src, sizeof(wolfssl_FSPSM_Hash));
+    XMEMCPY(dst, src, sizeof(ci_FSPSM_Hash));
 
-#if defined(WOLFSSL_RENESAS_SCEPROTECT)
+#if defined(CI_RENESAS_SCEPROTECT)
     if (src->len > 0 && src->msg != NULL) {
         dst->msg = (byte*)XMALLOC(src->len, dst->heap, DYNAMIC_TYPE_TMP_BUFFER);
         if (dst->msg == NULL) {
@@ -134,10 +134,10 @@ static int FSPSM_HashCopy(wolfssl_FSPSM_Hash* src, wolfssl_FSPSM_Hash* dst)
  * devId   device Id
  * return  0 on success, BAD_FUNC_ARG when has is NULL
  */
-static int FSPSM_HashInit(wolfssl_FSPSM_Hash* hash, void* heap, int devId,
+static int FSPSM_HashInit(ci_FSPSM_Hash* hash, void* heap, int devId,
     word32 sha_type)
 {
-#if defined(WOLFSSL_RENESAS_RSIP)
+#if defined(CI_RENESAS_RSIP)
     int ret;
     fsp_err_t (*Init)(FSPSM_SHA_HANDLE*);
 #endif
@@ -146,16 +146,16 @@ static int FSPSM_HashInit(wolfssl_FSPSM_Hash* hash, void* heap, int devId,
     }
 
     (void)devId;
-    XMEMSET(hash, 0, sizeof(wolfssl_FSPSM_Hash));
+    XMEMSET(hash, 0, sizeof(ci_FSPSM_Hash));
     hash->sha_type = sha_type;
     hash->heap = heap;
 
-#if defined(WOLFSSL_RENESAS_SCEPROTECT)
+#if defined(CI_RENESAS_SCEPROTECT)
     hash->len  = 0;
     hash->used = 0;
     hash->msg  = NULL;
 
-#elif defined(WOLFSSL_RENESAS_RSIP)
+#elif defined(CI_RENESAS_RSIP)
 
     switch(hash->sha_type) {
     case FSPSM_SHA1:
@@ -198,10 +198,10 @@ static int FSPSM_HashInit(wolfssl_FSPSM_Hash* hash, void* heap, int devId,
  * sz      Length of data
  * return  0 on success, otherwise MEMORY_E or BAD_FUNC_ARG on failure
  */
-static int FSPSM_HashUpdate(wolfssl_FSPSM_Hash* hash,
+static int FSPSM_HashUpdate(ci_FSPSM_Hash* hash,
                                                 const byte* data, word32 sz)
 {
-#if defined(WOLFSSL_RENESAS_RSIP)
+#if defined(CI_RENESAS_RSIP)
     int ret;
     fsp_err_t (*Update)(FSPSM_SHA_HANDLE*, uint8_t*, uint32_t);
 #endif
@@ -210,7 +210,7 @@ static int FSPSM_HashUpdate(wolfssl_FSPSM_Hash* hash,
         return BAD_FUNC_ARG;
     }
 
-#if defined(WOLFSSL_RENESAS_SCEPROTECT)
+#if defined(CI_RENESAS_SCEPROTECT)
     if (hash->len < hash->used + sz) {
         if (hash->msg == NULL) {
             hash->msg = (byte*)XMALLOC(hash->used + sz, hash->heap,
@@ -243,7 +243,7 @@ static int FSPSM_HashUpdate(wolfssl_FSPSM_Hash* hash,
     }
     XMEMCPY(hash->msg + hash->used, data , sz);
     hash->used += sz;
-#elif defined(WOLFSSL_RENESAS_RSIP)
+#elif defined(CI_RENESAS_RSIP)
 
     switch(hash->sha_type) {
     case FSPSM_SHA1:
@@ -286,7 +286,7 @@ static int FSPSM_HashUpdate(wolfssl_FSPSM_Hash* hash,
  * return  FSP_SUCCESS(0) on success,
  *         otherwise BAD_FUNC_ARG or FSP Error code on failure
  */
-static int FSPSM_HashFinal(wolfssl_FSPSM_Hash* hash, byte* out, word32 outSz)
+static int FSPSM_HashFinal(ci_FSPSM_Hash* hash, byte* out, word32 outSz)
 {
     int ret = FSP_SUCCESS;
     fsp_err_t (*Final )(FSPSM_SHA_HANDLE*, uint8_t*, uint32_t*);
@@ -294,7 +294,7 @@ static int FSPSM_HashFinal(wolfssl_FSPSM_Hash* hash, byte* out, word32 outSz)
     void* heap;
     (void) outSz;
 
-#if defined(WOLFSSL_RENESAS_SCEPROTECT)
+#if defined(CI_RENESAS_SCEPROTECT)
     FSPSM_SHA_HANDLE handle;
     fsp_err_t (*Init)(FSPSM_SHA_HANDLE*);
     fsp_err_t (*Update)(FSPSM_SHA_HANDLE*, uint8_t*, uint32_t);
@@ -317,19 +317,19 @@ static int FSPSM_HashFinal(wolfssl_FSPSM_Hash* hash, byte* out, word32 outSz)
         if (ret == FSP_SUCCESS) {
             ret = Final(&handle, out, (uint32_t*)&sz);
             if (ret != FSP_SUCCESS
-            #if defined(WOLFSSL_RENESAS_SCEPROTECT)
+            #if defined(CI_RENESAS_SCEPROTECT)
              || sz != outSz
             #endif
             ) {
-                WOLFSSL_MSG("Sha operation failed");
-                WOLFSSL_ERROR(WC_HW_E);
+                CI_MSG("Sha operation failed");
+                CI_ERROR(WC_HW_E);
                 ret = WC_HW_E;
             }
         }
     }
     wc_fspsm_hw_unlock();
 
-#elif defined(WOLFSSL_RENESAS_RSIP)
+#elif defined(CI_RENESAS_RSIP)
     switch(hash->sha_type) {
     case FSPSM_SHA1:
         Final = FSPSM_SHA1_Final;
@@ -359,8 +359,8 @@ static int FSPSM_HashFinal(wolfssl_FSPSM_Hash* hash, byte* out, word32 outSz)
     wc_fspsm_hw_lock();
     ret = Final(&hash->handle, out, (uint32_t*)&sz);
     if (ret != FSP_SUCCESS) {
-        WOLFSSL_MSG("Sha operation failed");
-        WOLFSSL_ERROR(WC_HW_E);
+        CI_MSG("Sha operation failed");
+        CI_ERROR(WC_HW_E);
         ret = WC_HW_E;
     }
     wc_fspsm_hw_unlock();
@@ -374,19 +374,19 @@ static int FSPSM_HashFinal(wolfssl_FSPSM_Hash* hash, byte* out, word32 outSz)
     return ret;
 }
 /* Hash operation to message and return a result */
-static int FSPSM_HashGet(wolfssl_FSPSM_Hash* hash, byte* out, word32 outSz)
+static int FSPSM_HashGet(ci_FSPSM_Hash* hash, byte* out, word32 outSz)
 {
     int ret = FSP_SUCCESS;
     fsp_err_t (*Final )(FSPSM_SHA_HANDLE*, uint8_t*, uint32_t*);
     uint32_t sz = 0;
     (void) outSz;
 
-#if defined(WOLFSSL_RENESAS_SCEPROTECT)
+#if defined(CI_RENESAS_SCEPROTECT)
     FSPSM_SHA_HANDLE handle;
     fsp_err_t (*Init)(FSPSM_SHA_HANDLE*);
     fsp_err_t (*Update)(FSPSM_SHA_HANDLE*, uint8_t*, uint32_t);
-#elif defined(WOLFSSL_RENESAS_RSIP)
-    wolfssl_FSPSM_Hash hashCopy;
+#elif defined(CI_RENESAS_RSIP)
+    ci_FSPSM_Hash hashCopy;
 #endif
 
 
@@ -394,7 +394,7 @@ static int FSPSM_HashGet(wolfssl_FSPSM_Hash* hash, byte* out, word32 outSz)
         return BAD_FUNC_ARG;
     }
 
-#if defined(WOLFSSL_RENESAS_SCEPROTECT)
+#if defined(CI_RENESAS_SCEPROTECT)
     if (hash->sha_type == FSPSM_SHA256) {
         Init = FSPSM_SHA256_Init;
         Update = FSPSM_SHA256_Up;
@@ -408,19 +408,19 @@ static int FSPSM_HashGet(wolfssl_FSPSM_Hash* hash, byte* out, word32 outSz)
         if (ret == FSP_SUCCESS) {
             ret = Final(&handle, out, &sz);
             if (ret != FSP_SUCCESS
-            #if defined(WOLFSSL_RENESAS_SCEPROTECT)
+            #if defined(CI_RENESAS_SCEPROTECT)
              || sz != outSz
             #endif
             ) {
-                WOLFSSL_MSG("Sha operation failed");
-                WOLFSSL_ERROR(WC_HW_E);
+                CI_MSG("Sha operation failed");
+                CI_ERROR(WC_HW_E);
                 ret = WC_HW_E;
             }
         }
     }
     wc_fspsm_hw_unlock();
 
-#elif defined(WOLFSSL_RENESAS_RSIP)
+#elif defined(CI_RENESAS_RSIP)
     switch(hash->sha_type) {
     case FSPSM_SHA1:
         Final = FSPSM_SHA1_Final;
@@ -449,15 +449,15 @@ static int FSPSM_HashGet(wolfssl_FSPSM_Hash* hash, byte* out, word32 outSz)
 
 
     if(FSPSM_HashCopy(hash, &hashCopy) != 0) {
-        WOLFSSL_MSG("ShaCopy operation failed");
-        WOLFSSL_ERROR(WC_HW_E);
+        CI_MSG("ShaCopy operation failed");
+        CI_ERROR(WC_HW_E);
         ret = WC_HW_E;
     }
     wc_fspsm_hw_lock();
     ret = Final(&hashCopy.handle, out, (uint32_t*)&sz);
     if (ret != FSP_SUCCESS) {
-        WOLFSSL_MSG("Sha operation failed");
-        WOLFSSL_ERROR(WC_HW_E);
+        CI_MSG("Sha operation failed");
+        CI_ERROR(WC_HW_E);
         ret = WC_HW_E;
     }
     wc_fspsm_hw_unlock();
@@ -469,9 +469,9 @@ static int FSPSM_HashGet(wolfssl_FSPSM_Hash* hash, byte* out, word32 outSz)
 
 
 
-#if !defined(NO_SHA) && defined(WOLFSSL_RENESAS_RSIP) && \
-    !defined(NO_WOLFSSL_RENESAS_TSIP_CRYPT_HASH)
-#include <wolfssl/wolfcrypt/sha.h>
+#if !defined(NO_SHA) && defined(CI_RENESAS_RSIP) && \
+    !defined(NO_CI_RENESAS_TSIP_CRYPT_HASH)
+#include <ci/wolfcrypt/sha.h>
 
 int wc_InitSha_ex(wc_Sha* sha, void* heap, int devId)
 {
@@ -497,11 +497,11 @@ int wc_ShaCopy(wc_Sha* src, wc_Sha* dst)
 {
     return FSPSM_HashCopy(src, dst);
 }
-#endif /* !NO_SHA && WOLFSSL_RENESAS_RSIP*/
+#endif /* !NO_SHA && CI_RENESAS_RSIP*/
 
-#if defined(WOLFSSL_SHA224) && defined(WOLFSSL_RENESAS_RSIP) && \
-    !defined(NO_WOLFSSL_RENESAS_TSIP_CRYPT_HASH)
-#include <wolfssl/wolfcrypt/sha256.h>
+#if defined(CI_SHA224) && defined(CI_RENESAS_RSIP) && \
+    !defined(NO_CI_RENESAS_TSIP_CRYPT_HASH)
+#include <ci/wolfcrypt/sha256.h>
 
 /* WolfCrypt wrapper function for RX64 SHA224 Init */
 int wc_InitSha224_ex(wc_Sha224* sha, void* heap, int devId)
@@ -528,13 +528,13 @@ int wc_Sha224Copy(wc_Sha224* src, wc_Sha224* dst)
 {
     return FSPSM_HashCopy(src, dst);
 }
-#endif /* WOLFSSL_SHA224 */
+#endif /* CI_SHA224 */
 
 #if !defined(NO_SHA256)
-#if (defined(WOLFSSL_RENESAS_SCEPROTECT) || \
-    defined(WOLFSSL_RENESAS_RSIP)) && \
-    !defined(NO_WOLFSSL_RENESAS_TSIP_CRYPT_HASH)
-#include <wolfssl/wolfcrypt/sha256.h>
+#if (defined(CI_RENESAS_SCEPROTECT) || \
+    defined(CI_RENESAS_RSIP)) && \
+    !defined(NO_CI_RENESAS_TSIP_CRYPT_HASH)
+#include <ci/wolfcrypt/sha256.h>
 
 /*  wrapper for wc_InitSha256_ex */
 int wc_InitSha256_ex(wc_Sha256* sha, void* heap, int devId)
@@ -562,12 +562,12 @@ int wc_Sha256Copy(wc_Sha256* src, wc_Sha256* dst)
     return FSPSM_HashCopy(src, dst);
 }
 #endif /* !NO_SHA256 */
-#endif /* WOLFSSL_RENESAS_SCEPROTECT) || \
-        * WOLFSSL_RENESAS_RSIP */
+#endif /* CI_RENESAS_SCEPROTECT) || \
+        * CI_RENESAS_RSIP */
 
-#if defined(WOLFSSL_SHA384) && defined(WOLFSSL_RENESAS_RSIP) && \
-    !defined(NO_WOLFSSL_RENESAS_TSIP_CRYPT_HASH)
-#include <wolfssl/wolfcrypt/sha512.h>
+#if defined(CI_SHA384) && defined(CI_RENESAS_RSIP) && \
+    !defined(NO_CI_RENESAS_TSIP_CRYPT_HASH)
+#include <ci/wolfcrypt/sha512.h>
 /*  wrapper for wc_InitSha384_ex */
 int wc_InitSha384_ex(wc_Sha384* sha, void* heap, int devid)
 {
@@ -593,11 +593,11 @@ int wc_Sha384Copy(wc_Sha384* src, wc_Sha384* dst)
 {
     return FSPSM_HashCopy(src, dst);
 }
-#endif /* WOLFSSL_SHA384 */
+#endif /* CI_SHA384 */
 
-#if defined(WOLFSSL_SHA512) && defined(WOLFSSL_RENESAS_RSIP) && \
-    !defined(NO_WOLFSSL_RENESAS_TSIP_CRYPT_HASH)
-#include <wolfssl/wolfcrypt/sha512.h>
+#if defined(CI_SHA512) && defined(CI_RENESAS_RSIP) && \
+    !defined(NO_CI_RENESAS_TSIP_CRYPT_HASH)
+#include <ci/wolfcrypt/sha512.h>
 
 /*  wrapper for wc_InitSha512_ex */
 int wc_InitSha512_ex(wc_Sha512* sha, void* heap, int devid)
@@ -628,9 +628,9 @@ int wc_Sha512Copy(wc_Sha512* src, wc_Sha512* dst)
 }
 
 #if !defined(HAVE_FIPS) && !defined(HAVE_SELFTEST)
-#if !defined(WOLFSSL_NOSHA512_224) && \
-    (defined(WOLFSSL_RENESAS_RSIP) && \
-    !defined(NO_WOLFSSL_RENESAS_TSIP_CRYPT_HASH))
+#if !defined(CI_NOSHA512_224) && \
+    (defined(CI_RENESAS_RSIP) && \
+    !defined(NO_CI_RENESAS_TSIP_CRYPT_HASH))
 
 /* create KCAPI handle for SHA512 operation */
 int wc_InitSha512_224_ex(wc_Sha512* sha, void* heap, int devid)
@@ -651,11 +651,11 @@ int wc_Sha512_224Copy(wc_Sha512* src, wc_Sha512* dst)
 {
     return FSPSM_HashCopy(src, dst);
 }
-#endif /* !WOLFSSL_NOSHA512_224 */
+#endif /* !CI_NOSHA512_224 */
 
-#if !defined(WOLFSSL_NOSHA512_256) && \
-    (defined(WOLFSSL_RENESAS_RSIP) && \
-    !defined(NO_WOLFSSL_RENESAS_TSIP_CRYPT_HASH))
+#if !defined(CI_NOSHA512_256) && \
+    (defined(CI_RENESAS_RSIP) && \
+    !defined(NO_CI_RENESAS_TSIP_CRYPT_HASH))
 
 /* create KCAPI handle for SHA512 operation */
 int wc_InitSha512_256_ex(wc_Sha512* sha, void* heap, int devid)
@@ -676,11 +676,11 @@ int wc_Sha512_256Copy(wc_Sha512* src, wc_Sha512* dst)
 {
     return FSPSM_HashCopy(src, dst);
 }
-#endif /* !WOLFSSL_NOSHA512_256 */
+#endif /* !CI_NOSHA512_256 */
 #endif /* !HAVE_FIPS && !HAVE_SELFTEST */
 
-#endif /* WOLFSSL_SHA512 */
+#endif /* CI_SHA512 */
 
 
-#endif /* WOLFSSL_RENESAS_FSPSM_TLS */
+#endif /* CI_RENESAS_FSPSM_TLS */
 #endif /* #if !defined(NO_SHA) || !defined(NO_SHA256) */

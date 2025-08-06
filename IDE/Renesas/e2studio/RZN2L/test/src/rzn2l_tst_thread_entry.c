@@ -1,15 +1,15 @@
 /* rzn2l_tst_thread_entry.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -25,7 +25,7 @@
 #include "um_serial_io_api.h"
 #include "um_serial_io.h"
 
-#include "wolfssl_demo.h"
+#include "ci_demo.h"
 #include "user_settings.h"
 
 typedef struct func_args {
@@ -70,8 +70,8 @@ void R_BSP_WarmStart(bsp_warm_start_event_t event)
     const byte ucDNSServerAddress[4]   = { 192, 168, 11, 1 };
 #endif
 
-#if  defined(WOLFSSL_RENESAS_FSPSM) && \
-     defined(WOLFSSL_RENESAS_FSPSM_CRYPTONLY)
+#if  defined(CI_RENESAS_FSPSM) && \
+     defined(CI_RENESAS_FSPSM_CRYPTONLY)
 
 #if defined(UNIT_TEST)
  int rsip_crypt_test();
@@ -142,7 +142,7 @@ void Clr_CallbackCtx(FSPSM_ST *g)
     if (g->wrapped_key_aes128 != NULL)
         g->wrapped_key_aes128 = NULL;
 
-   #if defined(WOLFSSL_RENESAS_RSIP_CRYPTONLY)
+   #if defined(CI_RENESAS_RSIP_CRYPTONLY)
     if (g->wrapped_key_rsapri2048 != NULL)
         g->wrapped_key_rsapri2048 = NULL;
 
@@ -164,8 +164,8 @@ void Clr_CallbackCtx(FSPSM_ST *g)
 #if defined(TLS_CLIENT) || \
     defined(TLS_SERVER)
 
-extern WOLFSSL_CTX *client_ctx;
-extern WOLFSSL_CTX *server_ctx;
+extern CI_CTX *client_ctx;
+extern CI_CTX *server_ctx;
 
 void TCPInit( )
 {
@@ -184,19 +184,19 @@ void TCPInit( )
 }
 
 
-void wolfSSL_TLS_cleanup()
+void cI_TLS_cleanup()
 {
 #if defined(TLS_CLIENT)
     if (client_ctx) {
-        wolfSSL_CTX_free(client_ctx);
+        cI_CTX_free(client_ctx);
     }
 #endif
 #if defined(TLS_SERVER)
     if (server_ctx) {
-        wolfSSL_CTX_free(server_ctx);
+        cI_CTX_free(server_ctx);
     }
 #endif
-    wolfSSL_Cleanup();
+    cI_Cleanup();
 }
 
 #endif
@@ -242,8 +242,8 @@ void rzn2l_tst_thread_entry(void *pvParameters)
     if ((ret = wolfCrypt_Init()) != 0) {
         printf(" wolfCrypt_Init failed %d\n", ret);
     }
-#if defined(WOLFSSL_RENESAS_FSPSM) && \
-    defined(WOLFSSL_RENESAS_FSPSM_CRYPTONLY)
+#if defined(CI_RENESAS_FSPSM) && \
+    defined(CI_RENESAS_FSPSM_CRYPTONLY)
     printf(" \n");
     printf(" RSIP Unit Test\n");
     rsip_crypt_test();
@@ -265,14 +265,14 @@ void rzn2l_tst_thread_entry(void *pvParameters)
 
     Clr_CallbackCtx(&guser_PKCbInfo);
 
-    #if defined(WOLFSSL_AES_128)
+    #if defined(CI_AES_128)
         uint8_t        wrapped_key1[RSIP_BYTE_SIZE_WRAPPED_KEY_AES_128];
         FSPSM_AES_PWKEY user_aes128_key_index =
                             (FSPSM_AES_PWKEY)wrapped_key1;
         guser_PKCbInfo.wrapped_key_aes128 = user_aes128_key_index;
     #endif
 
-    #if defined(WOLFSSL_AES_256)
+    #if defined(CI_AES_256)
         uint8_t        wrapped_key2[RSIP_BYTE_SIZE_WRAPPED_KEY_AES_256];
         FSPSM_AES_PWKEY user_aes256_key_index =
                             (FSPSM_AES_PWKEY)wrapped_key2;
@@ -309,14 +309,14 @@ void rzn2l_tst_thread_entry(void *pvParameters)
 
     Clr_CallbackCtx(&guser_PKCbInfo);
 
-    #if defined(WOLFSSL_AES_128)
+    #if defined(CI_AES_128)
         uint8_t        wrapped_key1[RSIP_BYTE_SIZE_WRAPPED_KEY_AES_128];
         FSPSM_AES_PWKEY user_aes128_key_index =
                             (FSPSM_AES_PWKEY)wrapped_key1;
         guser_PKCbInfo.wrapped_key_aes128 = user_aes128_key_index;
     #endif
 
-    #if defined(WOLFSSL_AES_256)
+    #if defined(CI_AES_256)
         uint8_t        wrapped_key2[RSIP_BYTE_SIZE_WRAPPED_KEY_AES_256];
         FSPSM_AES_PWKEY user_aes256_key_index =
                             (FSPSM_AES_PWKEY)wrapped_key2;
@@ -340,7 +340,7 @@ void rzn2l_tst_thread_entry(void *pvParameters)
     int i = 0;
     const int Max_Retry = 10;
 
-    #if defined(WOLFSSL_TLS13)
+    #if defined(CI_TLS13)
         const char* cipherlist[] = {
             "TLS13-AES128-GCM-SHA256",
             "TLS13-AES256-GCM-SHA384",
@@ -370,7 +370,7 @@ void rzn2l_tst_thread_entry(void *pvParameters)
     int TCP_connect_retry = 0;
 
     printf("\n Start TLS Connection to %s port(%d)\n", SERVER_IP, DEFAULT_PORT);
-    wolfSSL_TLS_client_init();
+    cI_TLS_client_init();
 
     do {
 
@@ -380,9 +380,9 @@ void rzn2l_tst_thread_entry(void *pvParameters)
         info[i].id = i;
 
         XMEMSET(info[i].name, 0, sizeof(info[i].name));
-        XSPRINTF(info[i].name, "wolfSSL_TLS_client_do(%02d)", i);
+        XSPRINTF(info[i].name, "cI_TLS_client_do(%02d)", i);
 
-        if(wolfSSL_TLS_client_do(&info[i]) == -116) {
+        if(cI_TLS_client_do(&info[i]) == -116) {
             TCP_connect_retry++;
             continue;
         }
@@ -392,7 +392,7 @@ void rzn2l_tst_thread_entry(void *pvParameters)
 
     printf("\n End of Client Example");
 
-    wolfSSL_TLS_cleanup();
+    cI_TLS_cleanup();
 #elif defined(TLS_SERVER)
 
     int i = 0;
@@ -408,7 +408,7 @@ void rzn2l_tst_thread_entry(void *pvParameters)
                                                    ucIPAddress[1],
                                                    ucIPAddress[2],
                                                    ucIPAddress[3],DEFAULT_PORT);
-    wolfSSL_TLS_server_init();
+    cI_TLS_server_init();
 
     do {
 
@@ -418,9 +418,9 @@ void rzn2l_tst_thread_entry(void *pvParameters)
         info.id = i;
 
         XMEMSET(info.name, 0, sizeof(info.name));
-        XSPRINTF(info.name, "wolfSSL_TLS_server_do(%02d)",
+        XSPRINTF(info.name, "cI_TLS_server_do(%02d)",
                                                  TCP_connect_retry);
-        if(wolfSSL_TLS_server_do(&info) == -116) {
+        if(cI_TLS_server_do(&info) == -116) {
             TCP_connect_retry++;
             continue;
         }

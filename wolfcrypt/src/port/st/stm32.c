@@ -1,15 +1,15 @@
 /* stm32.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -26,36 +26,36 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#include <wolfssl/wolfcrypt/port/st/stm32.h>
-#include <wolfssl/wolfcrypt/types.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/port/st/stm32.h>
+#include <ci/wolfcrypt/types.h>
+#include <ci/wolfcrypt/error-crypt.h>
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
 #ifndef NO_AES
-    #include <wolfssl/wolfcrypt/aes.h>
+    #include <ci/wolfcrypt/aes.h>
 #endif
 
-#ifdef WOLFSSL_STM32_PKA
+#ifdef CI_STM32_PKA
 #include <stdint.h>
 
-#if defined(WOLFSSL_STM32L5)
+#if defined(CI_STM32L5)
 #include <stm32l5xx_hal_conf.h>
 #include <stm32l5xx_hal_pka.h>
-#elif defined(WOLFSSL_STM32U5)
+#elif defined(CI_STM32U5)
 #include <stm32u5xx_hal_conf.h>
 #include <stm32u5xx_hal_pka.h>
-#elif defined(WOLFSSL_STM32WB)
+#elif defined(CI_STM32WB)
 #include <stm32wbxx_hal_conf.h>
 #include <stm32wbxx_hal_pka.h>
-#elif defined(WOLFSSL_STM32WL)
+#elif defined(CI_STM32WL)
 #include <stm32wlxx_hal_conf.h>
 #include <stm32wlxx_hal_pka.h>
 #else
@@ -63,21 +63,21 @@
 #endif
 extern PKA_HandleTypeDef hpka;
 
-#if !defined(WOLFSSL_STM32_PKA_V2) && defined(PKA_ECC_SCALAR_MUL_IN_B_COEFF)
+#if !defined(CI_STM32_PKA_V2) && defined(PKA_ECC_SCALAR_MUL_IN_B_COEFF)
 /* PKA hardware like in U5 added coefB and primeOrder */
-#define WOLFSSL_STM32_PKA_V2
+#define CI_STM32_PKA_V2
 #endif
 
 #ifdef HAVE_ECC
-#include <wolfssl/wolfcrypt/ecc.h>
+#include <ci/wolfcrypt/ecc.h>
 
-#ifndef WOLFSSL_HAVE_ECC_KEY_GET_PRIV
+#ifndef CI_HAVE_ECC_KEY_GET_PRIV
     /* FIPS build has replaced ecc.h. */
     #define wc_ecc_key_get_priv(key) (&((key)->k))
-    #define WOLFSSL_HAVE_ECC_KEY_GET_PRIV
+    #define CI_HAVE_ECC_KEY_GET_PRIV
 #endif
 #endif /* HAVE_ECC */
-#endif /* WOLFSSL_STM32_PKA */
+#endif /* CI_STM32_PKA */
 
 
 #ifdef STM32_HASH
@@ -88,7 +88,7 @@ extern PKA_HandleTypeDef hpka;
 #ifndef STM32_HASH_CLOCK_ENABLE
     static WC_INLINE void wc_Stm32_Hash_Clock_Enable(STM32_HASH_Context* stmCtx)
     {
-    #ifdef WOLFSSL_STM32_CUBEMX
+    #ifdef CI_STM32_CUBEMX
         __HAL_RCC_HASH_CLK_ENABLE();
     #else
         RCC_AHB2PeriphClockCmd(RCC_AHB2Periph_HASH, ENABLE);
@@ -101,7 +101,7 @@ extern PKA_HandleTypeDef hpka;
 #ifndef STM32_HASH_CLOCK_DISABLE
     static WC_INLINE void wc_Stm32_Hash_Clock_Disable(STM32_HASH_Context* stmCtx)
     {
-    #ifdef WOLFSSL_STM32_CUBEMX
+    #ifdef CI_STM32_CUBEMX
         __HAL_RCC_HASH_CLK_DISABLE();
     #else
         RCC_AHB2PeriphClockCmd(RCC_AHB2Periph_HASH, DISABLE);
@@ -407,7 +407,7 @@ int wc_Stm32_Hash_Final(STM32_HASH_Context* stmCtx, word32 algo,
 #ifdef STM32_CRYPTO
 
 #ifndef NO_AES
-#ifdef WOLFSSL_STM32_CUBEMX
+#ifdef CI_STM32_CUBEMX
 int wc_Stm32_Aes_Init(Aes* aes, CRYP_HandleTypeDef* hcryp)
 {
     int ret;
@@ -519,11 +519,11 @@ int wc_Stm32_Aes_Init(Aes* aes, CRYP_InitTypeDef* cryptInit,
 void wc_Stm32_Aes_Cleanup(void)
 {
 }
-#endif /* WOLFSSL_STM32_CUBEMX */
+#endif /* CI_STM32_CUBEMX */
 #endif /* !NO_AES */
 #endif /* STM32_CRYPTO */
 
-#ifdef WOLFSSL_STM32_PKA
+#ifdef CI_STM32_PKA
 
 /* Reverse array in memory (in place) */
 #ifdef HAVE_ECC
@@ -576,8 +576,8 @@ static int stm32_getabs_from_mp_int(uint8_t *dst, const mp_int *a, int sz,
     if (res == MP_OKAY) {
         /* make abs(x) and capture sign */
     #if defined(USE_FAST_MATH) || defined(USE_INTEGER_HEAP_MATH) || \
-        ((defined(WOLFSSL_SP_MATH) || defined(WOLFSSL_SP_MATH_ALL)) && \
-            defined(WOLFSSL_SP_INT_NEGATIVE))
+        ((defined(CI_SP_MATH) || defined(CI_SP_MATH_ALL)) && \
+            defined(CI_SP_INT_NEGATIVE))
         *abs_sign = x.sign;
     #else
         *abs_sign = 1; /* default to negative */
@@ -606,8 +606,8 @@ static int stm32_getabs_from_hexstr(const char* hex, uint8_t* dst, int sz,
         /* optionally make abs(x) and capture sign */
         if (res == MP_OKAY && abs_sign != NULL) {
         #if defined(USE_FAST_MATH) || defined(USE_INTEGER_HEAP_MATH) || \
-            ((defined(WOLFSSL_SP_MATH) || defined(WOLFSSL_SP_MATH_ALL)) && \
-                defined(WOLFSSL_SP_INT_NEGATIVE))
+            ((defined(CI_SP_MATH) || defined(CI_SP_MATH_ALL)) && \
+                defined(CI_SP_INT_NEGATIVE))
             *abs_sign = x.sign;
         #else
             *abs_sign = 1; /* default to negative */
@@ -628,7 +628,7 @@ static int stm32_get_from_hexstr(const char* hex, uint8_t* dst, int sz)
 /* STM32 PKA supports up to 640-bit numbers */
 #define STM32_MAX_ECC_SIZE (80)
 
-#ifdef WOLFSSL_STM32_PKA_V2
+#ifdef CI_STM32_PKA_V2
 /* find curve based on prime/modulus and return order/coefB */
 static int stm32_get_curve_params(mp_int* modulus,
     uint8_t* order, uint8_t* coefB)
@@ -660,7 +660,7 @@ static int stm32_get_curve_params(mp_int* modulus,
     }
     return res;
 }
-#endif /* WOLFSSL_STM32_PKA_V2 */
+#endif /* CI_STM32_PKA_V2 */
 
 
 /**
@@ -694,7 +694,7 @@ int wc_ecc_mulmod_ex2(const mp_int* k, ecc_point *G, ecc_point *R, mp_int* a,
     uint8_t PtYbin[STM32_MAX_ECC_SIZE];
     uint8_t prime[STM32_MAX_ECC_SIZE];
     uint8_t coefA[STM32_MAX_ECC_SIZE];
-#ifdef WOLFSSL_STM32_PKA_V2
+#ifdef CI_STM32_PKA_V2
     uint8_t coefB[STM32_MAX_ECC_SIZE];
     uint8_t order[STM32_MAX_ECC_SIZE];
 #endif
@@ -723,7 +723,7 @@ int wc_ecc_mulmod_ex2(const mp_int* k, ecc_point *G, ecc_point *R, mp_int* a,
         res = stm32_get_from_mp_int(prime, modulus, szModulus);
     if (res == MP_OKAY)
         res = stm32_getabs_from_mp_int(coefA, a, szModulus, &coefA_sign);
-#ifdef WOLFSSL_STM32_PKA_V2
+#ifdef CI_STM32_PKA_V2
     XMEMSET(order, 0, sizeof(order));
     XMEMSET(coefB, 0, sizeof(coefB));
     if (res == MP_OKAY) {
@@ -751,7 +751,7 @@ int wc_ecc_mulmod_ex2(const mp_int* k, ecc_point *G, ecc_point *R, mp_int* a,
     pka_mul.pointY = Gybin;
     pka_mul.scalarMulSize = szkbin;
     pka_mul.scalarMul = kbin;
-#ifdef WOLFSSL_STM32_PKA_V2
+#ifdef CI_STM32_PKA_V2
     pka_mul.coefB = coefB;
     pka_mul.primeOrder = order;
 #endif
@@ -769,8 +769,8 @@ int wc_ecc_mulmod_ex2(const mp_int* k, ecc_point *G, ecc_point *R, mp_int* a,
         res = mp_read_unsigned_bin(R->y, Gybin, szModulus);
 
 #if defined(USE_FAST_MATH) || defined(USE_INTEGER_HEAP_MATH) || \
-    ((defined(WOLFSSL_SP_MATH) || defined(WOLFSSL_SP_MATH_ALL)) && \
-        defined(WOLFSSL_SP_INT_NEGATIVE))
+    ((defined(CI_SP_MATH) || defined(CI_SP_MATH_ALL)) && \
+        defined(CI_SP_INT_NEGATIVE))
         /* if k is negative, we compute the multiplication with abs(-k)
          * with result (x, y) and modify the result to (x, -y)
          */
@@ -915,7 +915,7 @@ int stm32_ecc_sign_hash_ex(const byte* hash, word32 hashlen, WC_RNG* rng,
     uint8_t Hashbin[STM32_MAX_ECC_SIZE];
     uint8_t prime[STM32_MAX_ECC_SIZE];
     uint8_t coefA[STM32_MAX_ECC_SIZE];
-#ifdef WOLFSSL_STM32_PKA_V2
+#ifdef CI_STM32_PKA_V2
     uint8_t coefB[STM32_MAX_ECC_SIZE];
 #endif
     uint8_t gen_x[STM32_MAX_ECC_SIZE];
@@ -943,7 +943,7 @@ int stm32_ecc_sign_hash_ex(const byte* hash, word32 hashlen, WC_RNG* rng,
         status = stm32_get_from_hexstr(key->dp->Gy, gen_y, size);
     if (status == MP_OKAY)
         status = stm32_getabs_from_hexstr(key->dp->Af, coefA, size, &coefA_sign);
-#ifdef WOLFSSL_STM32_PKA_V2
+#ifdef CI_STM32_PKA_V2
     if (status == MP_OKAY)
         status = stm32_get_from_hexstr(key->dp->Bf, coefB, size);
 #endif
@@ -972,7 +972,7 @@ int stm32_ecc_sign_hash_ex(const byte* hash, word32 hashlen, WC_RNG* rng,
     pka_ecc.modulusSize =     size;
     pka_ecc.coefSign =        coefA_sign;
     pka_ecc.coef =            coefA;
-#ifdef WOLFSSL_STM32_PKA_V2
+#ifdef CI_STM32_PKA_V2
     pka_ecc.coefB =           coefB;
 #endif
     pka_ecc.modulus =         prime;
@@ -1016,4 +1016,4 @@ int stm32_ecc_sign_hash_ex(const byte* hash, word32 hashlen, WC_RNG* rng,
 }
 
 #endif /* HAVE_ECC */
-#endif /* WOLFSSL_STM32_PKA */
+#endif /* CI_STM32_PKA */

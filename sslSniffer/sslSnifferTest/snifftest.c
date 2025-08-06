@@ -1,15 +1,15 @@
 /* snifftest.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,14 +24,14 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/types.h>
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/version.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/types.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/version.h>
 
-#ifdef WOLFSSL_SNIFFER_STORE_DATA_CB
-    #include <wolfssl/wolfcrypt/memory.h>
+#ifdef CI_SNIFFER_STORE_DATA_CB
+    #include <ci/wolfcrypt/memory.h>
 #endif
 
 #ifdef THREADED_SNIFFTEST
@@ -46,11 +46,11 @@
 
 /* For windows tests force sniffer build option on */
 #ifdef _WIN32
-    #define WOLFSSL_SNIFFER
+    #define CI_SNIFFER
 #endif
 
 
-#ifndef WOLFSSL_SNIFFER
+#ifndef CI_SNIFFER
 #ifndef NO_MAIN_DRIVER
 /* blank build */
 #include <stdio.h>
@@ -76,7 +76,7 @@ int main(void)
 #include <signal.h>        /* signal */
 #include <ctype.h>         /* isprint */
 
-#include <wolfssl/sniffer.h>
+#include <ci/sniffer.h>
 
 
 #ifndef _WIN32
@@ -147,7 +147,7 @@ enum {
 #define DEFAULT_SERVER_IP   "127.0.0.1"
 #define DEFAULT_SERVER_PORT (443)
 
-#ifdef WOLFSSL_SNIFFER_WATCH
+#ifdef CI_SNIFFER_WATCH
 static const byte rsaHash[] = {
     0x3d, 0x4a, 0x60, 0xfc, 0xbf, 0xe5, 0x4d, 0x3e,
     0x85, 0x62, 0xf2, 0xfc, 0xdb, 0x0d, 0x51, 0xdd,
@@ -181,7 +181,7 @@ static void FreeAll(void)
 }
 
 
-#ifdef WOLFSSL_SNIFFER_STATS
+#ifdef CI_SNIFFER_STATS
 static void DumpStats(void)
 {
     SSLStats sslStats;
@@ -222,14 +222,14 @@ static void DumpStats(void)
     printf("SSL Stats (sslEncryptedConns):%lu\n",
             sslStats.sslEncryptedConns);
 }
-#endif /* WOLFSSL_SNIFFER_STATS */
+#endif /* CI_SNIFFER_STATS */
 
 
 static void sig_handler(const int sig)
 {
     printf("SIGINT handled = %d.\n", sig);
     FreeAll();
-#ifdef WOLFSSL_SNIFFER_STATS
+#ifdef CI_SNIFFER_STATS
     DumpStats();
 #endif
     if (sig)
@@ -269,7 +269,7 @@ static const char* ip6tos(const struct in6_addr* addr)
 }
 
 
-#if defined(WOLFSSL_SNIFFER_STORE_DATA_CB) || defined(WOLFSSL_SNIFFER_CHAIN_INPUT)
+#if defined(CI_SNIFFER_STORE_DATA_CB) || defined(CI_SNIFFER_CHAIN_INPUT)
 static inline unsigned int min(unsigned int a, unsigned int b)
 {
     return a > b ? b : a;
@@ -277,7 +277,7 @@ static inline unsigned int min(unsigned int a, unsigned int b)
 #endif
 
 
-#ifdef WOLFSSL_SNIFFER_WATCH
+#ifdef CI_SNIFFER_WATCH
 static int myWatchCb(void* vSniffer,
         const unsigned char* certHash, unsigned int certHashSz,
         const unsigned char* certChain, unsigned int certChainSz,
@@ -306,10 +306,10 @@ static int myWatchCb(void* vSniffer,
 
     return ssl_SetWatchKey_file(vSniffer, certName, FILETYPE_PEM, NULL, error);
 }
-#endif /* WOLFSSL_SNIFFER_WATCH */
+#endif /* CI_SNIFFER_WATCH */
 
 
-#ifdef WOLFSSL_SNIFFER_STORE_DATA_CB
+#ifdef CI_SNIFFER_STORE_DATA_CB
 static int myStoreDataCb(const unsigned char* decryptBuf,
         unsigned int decryptBufSz, unsigned int decryptBufOffset, void* ctx)
 {
@@ -340,7 +340,7 @@ static int myStoreDataCb(const unsigned char* decryptBuf,
 
     return qty;
 }
-#endif /* WOLFSSL_SNIFFER_STORE_DATA_CB */
+#endif /* CI_SNIFFER_STORE_DATA_CB */
 
 /* try and load as both static ephemeral and private key */
 /* only fail if no key is loaded */
@@ -354,7 +354,7 @@ static int load_key(const char* name, const char* server, int port,
 
     keyFile = XSTRTOK((char*)keyFiles, ",", &ptr);
     while (keyFile != NULL) {
-#ifdef WOLFSSL_STATIC_EPHEMERAL
+#ifdef CI_STATIC_EPHEMERAL
     #ifdef HAVE_SNI
         ret = ssl_SetNamedEphemeralKey(name, server, port, keyFile,
                             FILETYPE_PEM, passwd, err);
@@ -377,7 +377,7 @@ static int load_key(const char* name, const char* server, int port,
 
         if (loadCount == 0) {
             printf("Failed loading private key %s: ret %d\n", keyFile, ret);
-            printf("Please run directly from wolfSSL root dir\n");
+            printf("Please run directly from cI root dir\n");
             ret = -1;
         }
         else {
@@ -402,41 +402,41 @@ static void TrimNewLine(char* str)
 
 static void show_appinfo(void)
 {
-    printf("snifftest %s\n", LIBWOLFSSL_VERSION_STRING);
+    printf("snifftest %s\n", LIBCI_VERSION_STRING);
 
     /* list enabled sniffer features */
     printf("sniffer features: "
-    #ifdef WOLFSSL_SNIFFER_STATS
+    #ifdef CI_SNIFFER_STATS
         "stats, "
     #endif
-    #ifdef WOLFSSL_SNIFFER_WATCH
+    #ifdef CI_SNIFFER_WATCH
         "watch, "
     #endif
-    #ifdef WOLFSSL_SNIFFER_STORE_DATA_CB
+    #ifdef CI_SNIFFER_STORE_DATA_CB
         "store_data_cb "
     #endif
-    #ifdef WOLFSSL_SNIFFER_CHAIN_INPUT
+    #ifdef CI_SNIFFER_CHAIN_INPUT
         "chain_input "
     #endif
-    #ifdef WOLFSSL_SNIFFER_KEY_CALLBACK
+    #ifdef CI_SNIFFER_KEY_CALLBACK
         "key_callback "
     #endif
     #ifdef DEBUG_SNIFFER
         "debug "
     #endif
-    #ifdef WOLFSSL_TLS13
+    #ifdef CI_TLS13
         "tls_v13 "
     #endif
-    #ifndef WOLFSSL_NO_TLS12
+    #ifndef CI_NO_TLS12
         "tls_v12 "
     #endif
     #ifdef HAVE_SESSION_TICKET
         "session_ticket "
     #endif
-    #ifdef WOLFSSL_STATIC_EPHEMERAL
+    #ifdef CI_STATIC_EPHEMERAL
         "static_ephemeral "
     #endif
-    #ifdef WOLFSSL_ENCRYPTED_KEYS
+    #ifdef CI_ENCRYPTED_KEYS
         "encrypted_keys "
     #endif
     #ifdef HAVE_SNI
@@ -448,13 +448,13 @@ static void show_appinfo(void)
     #ifdef HAVE_MAX_FRAGMENT
         "max fragment "
     #endif
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
         "async_crypt "
     #endif
     #ifndef NO_RSA
         "rsa "
     #endif
-    #if !defined(NO_DH) && defined(WOLFSSL_DH_EXTRA)
+    #if !defined(NO_DH) && defined(CI_DH_EXTRA)
         "dh "
     #endif
     #ifdef HAVE_ECC
@@ -466,15 +466,15 @@ static void show_appinfo(void)
     #ifdef HAVE_CURVE22519
         "x22519 "
     #endif
-    #ifdef WOLFSSL_STATIC_RSA
+    #ifdef CI_STATIC_RSA
         "rsa_static "
     #endif
-    #ifdef WOLFSSL_STATIC_DH
+    #ifdef CI_STATIC_DH
         "dh_static "
     #endif
-    #ifdef WOLFSSL_SNIFFER_KEYLOGFILE
+    #ifdef CI_SNIFFER_KEYLOGFILE
         "ssl_keylog_file "
-    #endif /* WOLFSSL_SNIFFER_KEYLOGFILE */
+    #endif /* CI_SNIFFER_KEYLOGFILE */
     "\n\n"
     );
 }
@@ -491,7 +491,7 @@ typedef struct SnifferPacket {
 #endif
 } SnifferPacket;
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
 
 static THREAD_LS_T SnifferPacket asyncQueue[WOLF_ASYNC_MAX_PENDING];
 
@@ -502,7 +502,7 @@ static int SnifferAsyncQueueAdd(int lastRet, void* chain, int chainSz,
     int ret, i, length;
     byte* packet;
 
-#ifdef WOLFSSL_SNIFFER_CHAIN_INPUT
+#ifdef CI_SNIFFER_CHAIN_INPUT
     if (isChain) {
         struct iovec* vchain = (struct iovec*)chain;
         length = 0;
@@ -587,7 +587,7 @@ static int SnifferAsyncPollQueue(byte** data, char* err, SSLInfo* sslInfo,
     }
     return ret;
 }
-#endif /* WOLFSSL_ASYNC_CRYPT */
+#endif /* CI_ASYNC_CRYPT */
 
 #ifdef THREADED_SNIFFTEST
 
@@ -751,7 +751,7 @@ static int DecodePacket(byte* packet, int length, int packetNumber, char err[])
     void*   chain;
     byte*   data         = NULL; /* pointer to decrypted data */
     SSLInfo sslInfo;
-#ifdef WOLFSSL_SNIFFER_CHAIN_INPUT
+#ifdef CI_SNIFFER_CHAIN_INPUT
     struct iovec chains[CHAIN_INPUT_COUNT];
     unsigned int remainder;
 
@@ -778,7 +778,7 @@ static int DecodePacket(byte* packet, int length, int packetNumber, char err[])
 #endif
 
     /* decode packet */
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     /* For async call the original API again with same data,
      * or call with different sessions for multiple concurrent
      * stream processing */
@@ -799,14 +799,14 @@ static int DecodePacket(byte* packet, int length, int packetNumber, char err[])
         }
     }
 
-#elif defined(WOLFSSL_SNIFFER_CHAIN_INPUT) && \
-      defined(WOLFSSL_SNIFFER_STORE_DATA_CB)
+#elif defined(CI_SNIFFER_CHAIN_INPUT) && \
+      defined(CI_SNIFFER_STORE_DATA_CB)
     ret = ssl_DecodePacketWithChainSessionInfoStoreData(chain, chainSz,
             &data, &sslInfo, err);
-#elif defined(WOLFSSL_SNIFFER_CHAIN_INPUT)
+#elif defined(CI_SNIFFER_CHAIN_INPUT)
     (void)sslInfo;
     ret = ssl_DecodePacketWithChain(chain, chainSz, &data, err);
-#elif defined(WOLFSSL_SNIFFER_STORE_DATA_CB)
+#elif defined(CI_SNIFFER_STORE_DATA_CB)
     ret = ssl_DecodePacketWithSessionInfoStoreData(packet,
             length, &data, &sslInfo, err);
 #else
@@ -847,10 +847,10 @@ static void* snifferWorker(void* arg)
     ssl_InitSniffer_ex2(worker->id);
     ssl_Trace("./tracefile.txt", err);
     ssl_EnableRecovery(1, -1, err);
-#ifdef WOLFSSL_SNIFFER_WATCH
+#ifdef CI_SNIFFER_WATCH
     ssl_SetWatchKeyCallback(myWatchCb, err);
 #endif
-#ifdef WOLFSSL_SNIFFER_STORE_DATA_CB
+#ifdef CI_SNIFFER_STORE_DATA_CB
     ssl_SetStoreDataCallback(myStoreDataCb);
 #endif
 
@@ -865,7 +865,7 @@ static void* snifferWorker(void* arg)
             byte* packet;
             int   length;
             int   packetNumber;
-        #ifdef WOLFSSL_ASYNC_CRYPT
+        #ifdef CI_ASYNC_CRYPT
             SSLInfo sslInfo;
             byte*   data;
             int     queueSz = 0;
@@ -956,9 +956,9 @@ int main(int argc, char** argv)
     char         err[PCAP_ERRBUF_SIZE];
     char         filter[32];
     const char  *keyFilesSrc = NULL;
-#ifdef WOLFSSL_SNIFFER_KEYLOGFILE
+#ifdef CI_SNIFFER_KEYLOGFILE
     const char  *sslKeyLogFile = NULL;
-#endif /* WOLFSSL_SNIFFER_KEYLOGFILE */
+#endif /* CI_SNIFFER_KEYLOGFILE */
     char         keyFilesBuf[MAX_FILENAME_SZ];
     char         keyFilesUser[MAX_FILENAME_SZ];
     const char  *server = DEFAULT_SERVER_IP;
@@ -987,10 +987,10 @@ int main(int argc, char** argv)
     #endif
     ssl_Trace("./tracefile.txt", err);
     ssl_EnableRecovery(1, -1, err);
-    #ifdef WOLFSSL_SNIFFER_WATCH
+    #ifdef CI_SNIFFER_WATCH
     ssl_SetWatchKeyCallback(myWatchCb, err);
     #endif
-    #ifdef WOLFSSL_SNIFFER_STORE_DATA_CB
+    #ifdef CI_SNIFFER_STORE_DATA_CB
     ssl_SetStoreDataCallback(myStoreDataCb);
     #endif
 #endif
@@ -1083,7 +1083,7 @@ int main(int argc, char** argv)
         if (ret != 0) printf("pcap_setfilter failed %s\n", pcap_geterr(pcap));
 
         /* optionally enter the private key to use */
-    #if defined(WOLFSSL_STATIC_EPHEMERAL) && defined(DEFAULT_SERVER_EPH_KEY)
+    #if defined(CI_STATIC_EPHEMERAL) && defined(DEFAULT_SERVER_EPH_KEY)
         keyFilesSrc = DEFAULT_SERVER_EPH_KEY;
     #else
         keyFilesSrc = DEFAULT_SERVER_KEY;
@@ -1100,7 +1100,7 @@ int main(int argc, char** argv)
         XSTRNCPY(keyFilesBuf, keyFilesSrc, sizeof(keyFilesBuf));
 
         /* optionally enter a named key (SNI) */
-    #if !defined(WOLFSSL_SNIFFER_WATCH) && defined(HAVE_SNI)
+    #if !defined(CI_SNIFFER_WATCH) && defined(HAVE_SNI)
         printf("Enter alternate SNI [default: none]: ");
         XMEMSET(cmdLineArg, 0, sizeof(cmdLineArg));
         if (XFGETS(cmdLineArg, sizeof(cmdLineArg), stdin)) {
@@ -1109,7 +1109,7 @@ int main(int argc, char** argv)
                 sniName = cmdLineArg;
             }
         }
-    #endif /* !WOLFSSL_SNIFFER_WATCH && HAVE_SNI */
+    #endif /* !CI_SNIFFER_WATCH && HAVE_SNI */
 
         /* get IPv4 or IPv6 addresses for selected interface */
         for (a = d->addresses; a; a = a->next) {
@@ -1151,11 +1151,11 @@ int main(int argc, char** argv)
             else if (strcmp(argv[i], "-password") == 0 && i + 1 < argc) {
                 passwd = argv[++i];
             }
-#if defined(WOLFSSL_SNIFFER_KEYLOGFILE)
+#if defined(CI_SNIFFER_KEYLOGFILE)
             else if (strcmp(argv[i], "-keylogfile") == 0 && i + 1 < argc) {
                 sslKeyLogFile = argv[++i];
             }
-#endif /* WOLFSSL_SNIFFER_KEYLOGFILE */
+#endif /* CI_SNIFFER_KEYLOGFILE */
 #if defined(THREADED_SNIFFTEST)
             else if (strcmp(argv[i], "-threads") == 0 && i + 1 < argc) {
                 workerThreadCount = XATOI(argv[++i]);
@@ -1165,9 +1165,9 @@ int main(int argc, char** argv)
                 fprintf(stderr, "Invalid option or missing argument: %s\n", argv[i]);
                 fprintf(stderr, "Usage: %s -pcap pcap_arg -key key_arg"
                         " [-password password_arg] [-server server_arg] [-port port_arg]"
-#if defined(WOLFSSL_SNIFFER_KEYLOGFILE)
+#if defined(CI_SNIFFER_KEYLOGFILE)
                         " [-keylogfile keylogfile_arg]"
-#endif /* WOLFSSL_SNIFFER_KEYLOGFILE */
+#endif /* CI_SNIFFER_KEYLOGFILE */
 #if defined(THREADED_SNIFFTEST)
                         " [-threads threads_arg]"
 #endif /* THREADED_SNIFFTEST */
@@ -1181,7 +1181,7 @@ int main(int argc, char** argv)
             exit(EXIT_FAILURE);
         }
 
-#if defined(WOLFSSL_SNIFFER_KEYLOGFILE)
+#if defined(CI_SNIFFER_KEYLOGFILE)
         /* If we offer keylog support, then user must provide EITHER a pubkey
          * OR a keylog file but NOT both */
         if ((!keyFilesSrc && !sslKeyLogFile) || (keyFilesSrc && sslKeyLogFile)) {
@@ -1202,7 +1202,7 @@ int main(int argc, char** argv)
             err_sys(err);
         }
         else {
-#if defined(WOLFSSL_SNIFFER_KEYLOGFILE)
+#if defined(CI_SNIFFER_KEYLOGFILE)
             if (sslKeyLogFile != NULL) {
                 ret = ssl_LoadSecretsFromKeyLogFile(sslKeyLogFile, err);
                 if (ret != 0) {
@@ -1217,7 +1217,7 @@ int main(int argc, char** argv)
                 }
             }
             else
-#endif /* WOLFSSL_SNIFFER_KEYLOGFILE */
+#endif /* CI_SNIFFER_KEYLOGFILE */
             {
                 ret = load_key(NULL, server, port, keyFilesSrc, passwd, err);
                 if (ret != 0) {
@@ -1274,7 +1274,7 @@ int main(int argc, char** argv)
         uint8_t* infoPtr;
         int      threadNum;
 #endif
-#if defined(WOLFSSL_ASYNC_CRYPT)
+#if defined(CI_ASYNC_CRYPT)
         SSLInfo sslInfo;
         int     queueSz = 0;
 
@@ -1345,7 +1345,7 @@ int main(int argc, char** argv)
         }
         /* check if we are done reading file */
         if (packet == NULL && data == NULL && saveFile) {
-        #ifdef WOLFSSL_ASYNC_CRYPT
+        #ifdef CI_ASYNC_CRYPT
             /* if items pending still then keep processing */
             if (queueSz > 0)
                 continue;

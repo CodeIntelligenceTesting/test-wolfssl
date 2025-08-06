@@ -1,0 +1,22 @@
+# vim:ft=automake
+# All paths should be given relative to the root
+#
+
+EXTRA_DIST += \
+         mqx/ci_client/.cproject \
+         mqx/ci_client/.project \
+         mqx/ci_client/Debugger/K70FN1M0.mem \
+         mqx/ci_client/Debugger/init_kinetis.tcl \
+         mqx/ci_client/Debugger/mass_erase_kinetis.tcl \
+         mqx/ci_client/ReferencedRSESystems.xml \
+         mqx/ci_client/ci_client_twrk70f120m_Int_Flash_DDRData_Debug_PnE_U-MultiLink.launch \
+         mqx/ci_client/ci_client_twrk70f120m_Int_Flash_DDRData_Release_PnE_U-MultiLink.launch \
+         mqx/ci_client/ci_client_twrk70f120m_Int_Flash_SramData_Debug_JTrace.jlink \
+         mqx/ci_client/ci_client_twrk70f120m_Int_Flash_SramData_Debug_JTrace.launch \
+         mqx/ci_client/ci_client_twrk70f120m_Int_Flash_SramData_Debug_PnE_U-MultiLink.launch \
+         mqx/ci_client/ci_client_twrk70f120m_Int_Flash_SramData_Release_PnE_U-MultiLink.launch
+
+EXTRA_DIST += \
+         mqx/ci_client/Sources/main.c \
+         mqx/ci_client/Sources/main.h
+

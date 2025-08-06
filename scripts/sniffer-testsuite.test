@@ -59,7 +59,7 @@ has_static_rsa=no
 if [ $? -eq 0 ]; then
     has_static_rsa=yes
 fi
-# ./configure --enable-sniffer CFLAGS="-DWOLFSSL_SNIFFER_KEYLOGFILE"
+# ./configure --enable-sniffer CFLAGS="-DCI_SNIFFER_KEYLOGFILE"
 has_keylog=no
 ./sslSniffer/sslSnifferTest/snifftest -? 2>&1 | grep -- 'ssl_keylog_file'
 if [ $? -eq 0 ]; then

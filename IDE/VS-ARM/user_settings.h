@@ -4,8 +4,8 @@
 /* Enables blinding mode, to prevent timing attacks */
 #define WC_RSA_BLINDING
 
-#define WOLFSSL_SHA384
-#define WOLFSSL_SHA512
+#define CI_SHA384
+#define CI_SHA512
 #define NO_PSK
 #define HAVE_EXTENDED_MASTER
 #define HAVE_TLS_EXTENSIONS

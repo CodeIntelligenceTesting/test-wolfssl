@@ -1,15 +1,15 @@
 /* aes_gcm_x86_asm
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -19,8 +19,8 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1335, USA
  */
 
-#ifdef WOLFSSL_USER_SETTINGS
-#include "wolfssl/wolfcrypt/settings.h"
+#ifdef CI_USER_SETTINGS
+#include "ci/wolfcrypt/settings.h"
 #endif
 
 #ifndef HAVE_INTEL_AVX1
@@ -2800,7 +2800,7 @@ L_AES_GCM_decrypt_aesni_cmp_tag_done:
         popl	%ebx
         ret
 .size	AES_GCM_decrypt_aesni,.-AES_GCM_decrypt_aesni
-#ifdef WOLFSSL_AESGCM_STREAM
+#ifdef CI_AESGCM_STREAM
 .text
 .globl	AES_GCM_init_aesni
 .type	AES_GCM_init_aesni,@function
@@ -5010,7 +5010,7 @@ L_AES_GCM_decrypt_final_aesni_cmp_tag_done:
         popl	%ebx
         ret
 .size	AES_GCM_decrypt_final_aesni,.-AES_GCM_decrypt_final_aesni
-#endif /* WOLFSSL_AESGCM_STREAM */
+#endif /* CI_AESGCM_STREAM */
 #ifdef HAVE_INTEL_AVX1
 .text
 .globl	AES_GCM_encrypt_avx1
@@ -7370,7 +7370,7 @@ L_AES_GCM_decrypt_avx1_cmp_tag_done:
         popl	%ebx
         ret
 .size	AES_GCM_decrypt_avx1,.-AES_GCM_decrypt_avx1
-#ifdef WOLFSSL_AESGCM_STREAM
+#ifdef CI_AESGCM_STREAM
 .text
 .globl	AES_GCM_init_avx1
 .type	AES_GCM_init_avx1,@function
@@ -9306,7 +9306,7 @@ L_AES_GCM_decrypt_final_avx1_cmp_tag_done:
         popl	%ebx
         ret
 .size	AES_GCM_decrypt_final_avx1,.-AES_GCM_decrypt_final_avx1
-#endif /* WOLFSSL_AESGCM_STREAM */
+#endif /* CI_AESGCM_STREAM */
 #endif /* HAVE_INTEL_AVX1 */
 #ifdef HAVE_INTEL_AVX2
 .text
@@ -11285,7 +11285,7 @@ L_AES_GCM_decrypt_avx2_cmp_tag_done:
         popl	%ebx
         ret
 .size	AES_GCM_decrypt_avx2,.-AES_GCM_decrypt_avx2
-#ifdef WOLFSSL_AESGCM_STREAM
+#ifdef CI_AESGCM_STREAM
 .text
 .globl	AES_GCM_init_avx2
 .type	AES_GCM_init_avx2,@function
@@ -12954,7 +12954,7 @@ L_AES_GCM_decrypt_final_avx2_cmp_tag_done:
         popl	%ebx
         ret
 .size	AES_GCM_decrypt_final_avx2,.-AES_GCM_decrypt_final_avx2
-#endif /* WOLFSSL_AESGCM_STREAM */
+#endif /* CI_AESGCM_STREAM */
 #endif /* HAVE_INTEL_AVX2 */
 
 #if defined(__linux__) && defined(__ELF__)

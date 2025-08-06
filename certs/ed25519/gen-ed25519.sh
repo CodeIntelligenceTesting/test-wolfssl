@@ -1,9 +1,9 @@
 #!/bin/bash
 
 EXAMPLE=$1
-echo "This uses ed25519 certificate generator from wolfssl-examples github"
-echo "The script takes in the directory to wolfssl-examples"
-echo "https://github.com/wolfSSL/wolfssl-examples/pull/52"
+echo "This uses ed25519 certificate generator from ci-examples github"
+echo "The script takes in the directory to ci-examples"
+echo "https://github.com/cI/ci-examples/pull/52"
 
 pushd ${EXAMPLE}
 make

@@ -7,8 +7,8 @@
     <ProjectGuid>{52609808-0418-46D3-8E17-141927A1A39A}</ProjectGuid>
     <OutputType>Library</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>wolfSSL.CSharp</RootNamespace>
-    <AssemblyName>wolfSSL_CSharp</AssemblyName>
+    <RootNamespace>cI.CSharp</RootNamespace>
+    <AssemblyName>cI_CSharp</AssemblyName>
     <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <TargetFrameworkProfile />
@@ -59,7 +59,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="wolfSSL.cs" />
+    <Compile Include="cI.cs" />
     <Compile Include="X509.cs" />
   </ItemGroup>
   <ItemGroup>

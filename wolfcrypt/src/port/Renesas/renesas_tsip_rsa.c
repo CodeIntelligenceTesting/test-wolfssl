@@ -1,15 +1,15 @@
 /* renesas_sce_rsa.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -19,11 +19,11 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1335, USA
  */
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #if !defined(NO_RSA) && \
-    (defined(WOLFSSL_RENESAS_TSIP_TLS) || \
-     defined(WOLFSSL_RENESAS_TSIP_CRYPTONLY))
+    (defined(CI_RENESAS_TSIP_TLS) || \
+     defined(CI_RENESAS_TSIP_CRYPTONLY))
 
 #include <string.h>
 #include <stdio.h>
@@ -32,14 +32,14 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/error-ssl.h>
-#include <wolfssl/wolfcrypt/rsa.h>
-#include <wolfssl/wolfcrypt/port/Renesas/renesas-tsip-crypt.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/error-ssl.h>
+#include <ci/wolfcrypt/rsa.h>
+#include <ci/wolfcrypt/port/Renesas/renesas-tsip-crypt.h>
 
-#ifdef WOLFSSL_RENESAS_TSIP_CRYPTONLY
+#ifdef CI_RENESAS_TSIP_CRYPTONLY
 /* Make RSA key for TSIP and set it to callback ctx
  * Assumes to be called by Crypt Callback
  *
@@ -47,7 +47,7 @@
  * ctx    Callback context including pointer to hold generated key
  * return TSIP_SUCCESS(0) on Success, otherwise negative value
  */
-WOLFSSL_LOCAL int wc_tsip_MakeRsaKey(int size, void* ctx)
+CI_LOCAL int wc_tsip_MakeRsaKey(int size, void* ctx)
 {
     e_tsip_err_t     ret;
     TsipUserCtx     *info = (TsipUserCtx*)ctx;
@@ -60,7 +60,7 @@ WOLFSSL_LOCAL int wc_tsip_MakeRsaKey(int size, void* ctx)
         return BAD_FUNC_ARG;
 
     if (size != 1024 && size != 2048) {
-        WOLFSSL_MSG("Failed to generate key pair by TSIP");
+        CI_MSG("Failed to generate key pair by TSIP");
         return CRYPTOCB_UNAVAILABLE;
     }
 
@@ -192,7 +192,7 @@ WOLFSSL_LOCAL int wc_tsip_MakeRsaKey(int size, void* ctx)
  * return FSP_SUCCESS(0) on Success, otherwise negative value
  */
 
-WOLFSSL_LOCAL int wc_tsip_RsaVerifyPkcs(wc_CryptoInfo* info, TsipUserCtx* tuc)
+CI_LOCAL int wc_tsip_RsaVerifyPkcs(wc_CryptoInfo* info, TsipUserCtx* tuc)
 {
     int ret = 0;
     e_tsip_err_t    err = TSIP_SUCCESS;
@@ -220,7 +220,7 @@ WOLFSSL_LOCAL int wc_tsip_RsaVerifyPkcs(wc_CryptoInfo* info, TsipUserCtx* tuc)
             if (tuc->keyflgs_crypt.bits.rsapub1024_key_set != 1) {
                 ret = tsipImportPublicKey(tuc, tuc->wrappedKeyType);
 
-                WOLFSSL_MSG("tsip rsa private key 1024 not set");
+                CI_MSG("tsip rsa private key 1024 not set");
                 if (ret != 0)
                     ret = CRYPTOCB_UNAVAILABLE;
 
@@ -230,13 +230,13 @@ WOLFSSL_LOCAL int wc_tsip_RsaVerifyPkcs(wc_CryptoInfo* info, TsipUserCtx* tuc)
             if (tuc->keyflgs_crypt.bits.rsapub2048_key_set != 1) {
                 ret = tsipImportPublicKey(tuc, tuc->wrappedKeyType);
 
-                WOLFSSL_MSG("tsip rsa private key 2048 not set");
+                CI_MSG("tsip rsa private key 2048 not set");
                 if (ret != 0)
                     ret = CRYPTOCB_UNAVAILABLE;
             }
             break;
         default:
-            WOLFSSL_MSG("wrapped private key is not supported");
+            CI_MSG("wrapped private key is not supported");
             ret = CRYPTOCB_UNAVAILABLE;
             break;
     }
@@ -291,6 +291,6 @@ WOLFSSL_LOCAL int wc_tsip_RsaVerifyPkcs(wc_CryptoInfo* info, TsipUserCtx* tuc)
 
     return ret;
 }
-#endif /* WOLFSSL_RENESAS_TSIP_CRYPTONLY */
-#endif /* WOLFSSL_RENESAS_TSIP_TLS || \
-          WOLFSSL_RENESAS_TSIP_CRYPTONLY */
+#endif /* CI_RENESAS_TSIP_CRYPTONLY */
+#endif /* CI_RENESAS_TSIP_TLS || \
+          CI_RENESAS_TSIP_CRYPTONLY */

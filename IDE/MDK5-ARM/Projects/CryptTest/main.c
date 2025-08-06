@@ -1,15 +1,15 @@
 /* main.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,14 +23,14 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #include <stdio.h>
 #include <time.h>
 
-#if defined(WOLFSSL_CMSIS_RTOS)
+#if defined(CI_CMSIS_RTOS)
     #include "cmsis_os.h"
-#elif defined(WOLFSSL_CMSIS_RTOSv2)
+#elif defined(CI_CMSIS_RTOSv2)
     #include "cmsis_os2.h"
 #endif
 /* Dummy definition for test RTC */
@@ -60,14 +60,14 @@ static void CPU_CACHE_Enable (void) {
 }
 
 
-#if defined(WOLFSSL_CMSIS_RTOS)
+#if defined(CI_CMSIS_RTOS)
 extern uint32_t os_time;
 #endif
 
 uint32_t HAL_GetTick(void) {
-#if defined(WOLFSSL_CMSIS_RTOS)
+#if defined(CI_CMSIS_RTOS)
     return os_time;
-#elif defined(WOLFSSL_CMSIS_RTOSv2)
+#elif defined(CI_CMSIS_RTOSv2)
     return osKernelGetTickCount();
 #endif
 }

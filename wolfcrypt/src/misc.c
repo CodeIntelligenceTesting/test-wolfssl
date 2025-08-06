@@ -1,15 +1,15 @@
 /* misc.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -29,23 +29,23 @@ masking and clearing memory logic.
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #ifndef WOLF_CRYPT_MISC_C
 #define WOLF_CRYPT_MISC_C
 
-#include <wolfssl/wolfcrypt/misc.h>
+#include <ci/wolfcrypt/misc.h>
 
 /* inlining these functions is a huge speed increase and a small size decrease,
    because the functions are smaller than function call setup/cleanup, e.g.,
    md5 benchmark is twice as fast with inline.  If you don't want it, then
-   define NO_INLINE and compile this file into wolfssl, otherwise it's used as
+   define NO_INLINE and compile this file into ci, otherwise it's used as
    a source header
  */
 
 /* Check for if compiling misc.c when not needed. */
-#if !defined(WOLFSSL_MISC_INCLUDED) && !defined(NO_INLINE)
-    #ifndef WOLFSSL_IGNORE_FILE_WARN
+#if !defined(CI_MISC_INCLUDED) && !defined(NO_INLINE)
+    #ifndef CI_IGNORE_FILE_WARN
         #warning misc.c does not need to be compiled when using inline (NO_INLINE not defined)
     #endif
 
@@ -150,7 +150,7 @@ WC_MISC_STATIC WC_INLINE word32 ByteReverseWord32(word32 value)
 #elif defined(WOLF_ALLOW_BUILTIN) && \
         defined(__GNUC_PREREQ) && __GNUC_PREREQ(4, 3)
     return (word32)__builtin_bswap32(value);
-#elif defined(WOLFSSL_BYTESWAP32_ASM) && defined(__GNUC__) && \
+#elif defined(CI_BYTESWAP32_ASM) && defined(__GNUC__) && \
       defined(__aarch64__)
     __asm__ volatile (
         "REV32 %0, %0  \n"
@@ -158,7 +158,7 @@ WC_MISC_STATIC WC_INLINE word32 ByteReverseWord32(word32 value)
         :
     );
     return value;
-#elif defined(WOLFSSL_BYTESWAP32_ASM) && defined(__GNUC__) && \
+#elif defined(CI_BYTESWAP32_ASM) && defined(__GNUC__) && \
       (defined(__thumb__) || defined(__arm__))
     __asm__ volatile (
         "REV %0, %0  \n"
@@ -183,7 +183,7 @@ WC_MISC_STATIC WC_INLINE void ByteReverseWords(word32* out, const word32* in,
 {
     word32 i;
 
-#ifdef WOLFSSL_USE_ALIGN
+#ifdef CI_USE_ALIGN
     if ((((size_t)in & 0x3) == 0) &&
         (((size_t)out & 0x3) == 0))
 #endif
@@ -192,7 +192,7 @@ WC_MISC_STATIC WC_INLINE void ByteReverseWords(word32* out, const word32* in,
         for (i = 0; i < count; i++)
             out[i] = ByteReverseWord32(in[i]);
     }
-#ifdef WOLFSSL_USE_ALIGN
+#ifdef CI_USE_ALIGN
     else {
         byte *in_bytes = (byte *)in;
         byte *out_bytes = (byte *)out;
@@ -209,7 +209,7 @@ WC_MISC_STATIC WC_INLINE void ByteReverseWords(word32* out, const word32* in,
 #endif
 }
 
-#if defined(WORD64_AVAILABLE) && !defined(WOLFSSL_NO_WORD64_OPS)
+#if defined(WORD64_AVAILABLE) && !defined(CI_NO_WORD64_OPS)
 
 
 WC_MISC_STATIC WC_INLINE word64 rotlFixed64(word64 x, word64 y)
@@ -251,13 +251,13 @@ WC_MISC_STATIC WC_INLINE void ByteReverseWords64(word64* out, const word64* in,
 
 }
 
-#endif /* WORD64_AVAILABLE && !WOLFSSL_NO_WORD64_OPS */
+#endif /* WORD64_AVAILABLE && !CI_NO_WORD64_OPS */
 
-#ifndef WOLFSSL_NO_XOR_OPS
+#ifndef CI_NO_XOR_OPS
 /* This routine performs a bitwise XOR operation of <*r> and <*a> for <n> number
-of wolfssl_words, placing the result in <*r>. */
-WC_MISC_STATIC WC_INLINE void XorWordsOut(wolfssl_word** r,
-                       const wolfssl_word** a, const wolfssl_word** b, word32 n)
+of ci_words, placing the result in <*r>. */
+WC_MISC_STATIC WC_INLINE void XorWordsOut(ci_word** r,
+                       const ci_word** a, const ci_word** b, word32 n)
 {
     word32 i;
 
@@ -281,34 +281,34 @@ WC_MISC_STATIC WC_INLINE void xorbufout(void* out, const void* buf,
     m = (const byte*)mask;
 
 
-    if (((wc_ptr_t)o) % WOLFSSL_WORD_SIZE ==
-            ((wc_ptr_t)b) % WOLFSSL_WORD_SIZE &&
-            ((wc_ptr_t)b) % WOLFSSL_WORD_SIZE ==
-                        ((wc_ptr_t)m) % WOLFSSL_WORD_SIZE) {
+    if (((wc_ptr_t)o) % CI_WORD_SIZE ==
+            ((wc_ptr_t)b) % CI_WORD_SIZE &&
+            ((wc_ptr_t)b) % CI_WORD_SIZE ==
+                        ((wc_ptr_t)m) % CI_WORD_SIZE) {
         /* type-punning helpers */
         union {
             byte* bp;
-            wolfssl_word* wp;
+            ci_word* wp;
         } tpo;
         union {
             const byte* bp;
-            const wolfssl_word* wp;
+            const ci_word* wp;
         } tpb, tpm;
         /* Alignment checks out. Possible to XOR words. */
         /* Move alignment so that it lines up with a
-         * WOLFSSL_WORD_SIZE boundary */
-        while (((wc_ptr_t)b) % WOLFSSL_WORD_SIZE != 0 && count > 0) {
+         * CI_WORD_SIZE boundary */
+        while (((wc_ptr_t)b) % CI_WORD_SIZE != 0 && count > 0) {
             *(o++) = (byte)(*(b++) ^ *(m++));
             count--;
         }
         tpo.bp = o;
         tpb.bp = b;
         tpm.bp = m;
-        XorWordsOut( &tpo.wp, &tpb.wp, &tpm.wp, count / WOLFSSL_WORD_SIZE);
+        XorWordsOut( &tpo.wp, &tpb.wp, &tpm.wp, count / CI_WORD_SIZE);
         o = tpo.bp;
         b = tpb.bp;
         m = tpm.bp;
-        count %= WOLFSSL_WORD_SIZE;
+        count %= CI_WORD_SIZE;
     }
 
     for (i = 0; i < count; i++)
@@ -316,8 +316,8 @@ WC_MISC_STATIC WC_INLINE void xorbufout(void* out, const void* buf,
 }
 
 /* This routine performs a bitwise XOR operation of <*r> and <*a> for <n> number
-of wolfssl_words, placing the result in <*r>. */
-WC_MISC_STATIC WC_INLINE void XorWords(wolfssl_word** r, const wolfssl_word** a,
+of ci_words, placing the result in <*r>. */
+WC_MISC_STATIC WC_INLINE void XorWords(ci_word** r, const ci_word** a,
                                        word32 n)
 {
     word32 i;
@@ -338,30 +338,30 @@ WC_MISC_STATIC WC_INLINE void xorbuf(void* buf, const void* mask, word32 count)
     b = (byte*)buf;
     m = (const byte*)mask;
 
-    if (((wc_ptr_t)b) % WOLFSSL_WORD_SIZE ==
-            ((wc_ptr_t)m) % WOLFSSL_WORD_SIZE) {
+    if (((wc_ptr_t)b) % CI_WORD_SIZE ==
+            ((wc_ptr_t)m) % CI_WORD_SIZE) {
         /* type-punning helpers */
         union {
             byte* bp;
-            wolfssl_word* wp;
+            ci_word* wp;
         } tpb;
         union {
             const byte* bp;
-            const wolfssl_word* wp;
+            const ci_word* wp;
         } tpm;
         /* Alignment checks out. Possible to XOR words. */
         /* Move alignment so that it lines up with a
-         * WOLFSSL_WORD_SIZE boundary */
-        while (((wc_ptr_t)buf) % WOLFSSL_WORD_SIZE != 0 && count > 0) {
+         * CI_WORD_SIZE boundary */
+        while (((wc_ptr_t)buf) % CI_WORD_SIZE != 0 && count > 0) {
             *(b++) ^= *(m++);
             count--;
         }
         tpb.bp = b;
         tpm.bp = m;
-        XorWords( &tpb.wp, &tpm.wp, count / WOLFSSL_WORD_SIZE);
+        XorWords( &tpb.wp, &tpm.wp, count / CI_WORD_SIZE);
         b = tpb.bp;
         m = tpm.bp;
-        count %= WOLFSSL_WORD_SIZE;
+        count %= CI_WORD_SIZE;
     }
 
     for (i = 0; i < count; i++)
@@ -369,17 +369,17 @@ WC_MISC_STATIC WC_INLINE void xorbuf(void* buf, const void* mask, word32 count)
 }
 #endif
 
-#ifndef WOLFSSL_NO_FORCE_ZERO
+#ifndef CI_NO_FORCE_ZERO
 /* This routine fills the first len bytes of the memory area pointed by mem
    with zeros. It ensures compiler optimizations doesn't skip it  */
 WC_MISC_STATIC WC_INLINE void ForceZero(void* mem, word32 len)
 {
     volatile byte* z = (volatile byte*)mem;
 
-#if (defined(WOLFSSL_X86_64_BUILD) || defined(WOLFSSL_AARCH64_BUILD)) \
+#if (defined(CI_X86_64_BUILD) || defined(CI_AARCH64_BUILD)) \
             && defined(WORD64_AVAILABLE)
     volatile word64* w;
-    #ifndef WOLFSSL_UNALIGNED_64BIT_ACCESS
+    #ifndef CI_UNALIGNED_64BIT_ACCESS
         word32 l = (sizeof(word64) - ((size_t)z & (sizeof(word64)-1))) &
                                                              (sizeof(word64)-1);
 
@@ -401,7 +401,7 @@ WC_MISC_STATIC WC_INLINE void ForceZero(void* mem, word32 len)
 #endif
 
 
-#ifndef WOLFSSL_NO_CONST_CMP
+#ifndef CI_NO_CONST_CMP
 /* check all length bytes for equality, return 0 on success */
 WC_MISC_STATIC WC_INLINE int ConstantCompare(const byte* a, const byte* b,
                                              int length)
@@ -418,8 +418,8 @@ WC_MISC_STATIC WC_INLINE int ConstantCompare(const byte* a, const byte* b,
 #endif
 
 
-#ifndef WOLFSSL_HAVE_MIN
-    #define WOLFSSL_HAVE_MIN
+#ifndef CI_HAVE_MIN
+    #define CI_HAVE_MIN
     #if defined(HAVE_FIPS) && !defined(min) /* so ifdef check passes */
         #define min min
     #endif
@@ -428,10 +428,10 @@ WC_MISC_STATIC WC_INLINE int ConstantCompare(const byte* a, const byte* b,
     {
         return a > b ? b : a;
     }
-#endif /* !WOLFSSL_HAVE_MIN */
+#endif /* !CI_HAVE_MIN */
 
-#ifndef WOLFSSL_HAVE_MAX
-    #define WOLFSSL_HAVE_MAX
+#ifndef CI_HAVE_MAX
+    #define CI_HAVE_MAX
     #if defined(HAVE_FIPS) && !defined(max) /* so ifdef check passes */
         #define max max
     #endif
@@ -439,9 +439,9 @@ WC_MISC_STATIC WC_INLINE int ConstantCompare(const byte* a, const byte* b,
     {
         return a > b ? a : b;
     }
-#endif /* !WOLFSSL_HAVE_MAX */
+#endif /* !CI_HAVE_MAX */
 
-#ifndef WOLFSSL_NO_INT_ENCODE
+#ifndef CI_NO_INT_ENCODE
 /* converts a 32 bit integer to 24 bit */
 WC_MISC_STATIC WC_INLINE void c32to24(word32 in, word24 out)
 {
@@ -460,7 +460,7 @@ WC_MISC_STATIC WC_INLINE void c16toa(word16 wc_u16, byte* c)
 /* convert 32 bit integer to opaque */
 WC_MISC_STATIC WC_INLINE void c32toa(word32 wc_u32, byte* c)
 {
-#ifdef WOLFSSL_USE_ALIGN
+#ifdef CI_USE_ALIGN
     c[0] = (byte)((wc_u32 >> 24) & 0xff);
     c[1] = (byte)((wc_u32 >> 16) & 0xff);
     c[2] = (byte)((wc_u32 >>  8) & 0xff);
@@ -473,7 +473,7 @@ WC_MISC_STATIC WC_INLINE void c32toa(word32 wc_u32, byte* c)
 }
 #endif
 
-#ifndef WOLFSSL_NO_INT_DECODE
+#ifndef CI_NO_INT_DECODE
 /* convert a 24 bit integer into a 32 bit one */
 WC_MISC_STATIC WC_INLINE void c24to32(const word24 wc_u24, word32* wc_u32)
 {
@@ -498,7 +498,7 @@ WC_MISC_STATIC WC_INLINE void ato16(const byte* c, word16* wc_u16)
 /* convert opaque to 32 bit integer */
 WC_MISC_STATIC WC_INLINE void ato32(const byte* c, word32* wc_u32)
 {
-#ifdef WOLFSSL_USE_ALIGN
+#ifdef CI_USE_ALIGN
     *wc_u32 = ((word32)c[0] << 24) |
               ((word32)c[1] << 16) |
               ((word32)c[2] << 8) |
@@ -569,7 +569,7 @@ WC_MISC_STATIC WC_INLINE int CharIsWhiteSpace(char ch)
     }
 }
 
-#ifndef WOLFSSL_NO_CT_OPS
+#ifndef CI_NO_CT_OPS
 /* Constant time - mask set when a > b. */
 WC_MISC_STATIC WC_INLINE byte ctMaskGT(int a, int b)
 {
@@ -681,8 +681,8 @@ WC_MISC_STATIC WC_INLINE void ctMaskCopy(byte mask, byte* dst, byte* src,
 
 #endif
 
-#if defined(WOLFSSL_W64_WRAPPER)
-#if defined(WORD64_AVAILABLE) && !defined(WOLFSSL_W64_WRAPPER_TEST)
+#if defined(CI_W64_WRAPPER)
+#if defined(WORD64_AVAILABLE) && !defined(CI_W64_WRAPPER_TEST)
 WC_MISC_STATIC WC_INLINE void w64Increment(w64wrapper *n) {
     n->n++;
 }
@@ -961,8 +961,8 @@ WC_MISC_STATIC WC_INLINE w64wrapper w64ShiftLeft(w64wrapper a, int shift)
      return a;
 }
 
-#endif /* WORD64_AVAILABLE && !WOLFSSL_W64_WRAPPER_TEST */
-#endif /* WOLFSSL_W64_WRAPPER */
+#endif /* WORD64_AVAILABLE && !CI_W64_WRAPPER_TEST */
+#endif /* CI_W64_WRAPPER */
 
 #if defined(HAVE_SESSION_TICKET) || !defined(NO_CERTS) || \
     !defined(NO_SESSION_CACHE)
@@ -978,7 +978,7 @@ WC_MISC_STATIC WC_INLINE word32 MakeWordFromHash(const byte* hashID)
 #if !defined(WOLFCRYPT_ONLY) && !defined(NO_HASH_WRAPPER) && \
     (!defined(NO_SESSION_CACHE) || defined(HAVE_SESSION_TICKET))
 
-#include <wolfssl/wolfcrypt/hash.h>
+#include <ci/wolfcrypt/hash.h>
 
 /* some session IDs aren't random after all, let's make them random */
 WC_MISC_STATIC WC_INLINE word32 HashObject(const byte* o, word32 len,
@@ -1020,6 +1020,6 @@ WC_MISC_STATIC WC_INLINE char* CopyString(const char* src, int srcLen,
     return dst;
 }
 
-#endif /* !WOLFSSL_MISC_INCLUDED && !NO_INLINE */
+#endif /* !CI_MISC_INCLUDED && !NO_INLINE */
 
 #endif /* WOLF_CRYPT_MISC_C */

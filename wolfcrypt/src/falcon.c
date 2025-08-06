@@ -1,15 +1,15 @@
 /* falcon.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -26,9 +26,9 @@
 #endif
 
 /* in case user set HAVE_PQC there */
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#include <wolfssl/wolfcrypt/asn.h>
+#include <ci/wolfcrypt/asn.h>
 
 #if defined(HAVE_PQC) && defined(HAVE_FALCON)
 
@@ -36,12 +36,12 @@
 #include <oqs/oqs.h>
 #endif
 
-#include <wolfssl/wolfcrypt/falcon.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/falcon.h>
+#include <ci/wolfcrypt/error-crypt.h>
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
@@ -121,7 +121,7 @@ int wc_falcon_sign_msg(const byte* in, word32 inLen,
     }
 
     if (ret == 0) {
-        ret = wolfSSL_liboqsRngMutexLock(rng);
+        ret = cI_liboqsRngMutexLock(rng);
     }
 
     if ((ret == 0) &&
@@ -134,7 +134,7 @@ int wc_falcon_sign_msg(const byte* in, word32 inLen,
         *outLen = (word32)localOutLen;
     }
 
-    wolfSSL_liboqsRngMutexUnlock();
+    cI_liboqsRngMutexUnlock();
 
     if (oqssig != NULL) {
         OQS_SIG_free(oqssig);

@@ -1,15 +1,15 @@
 /* port.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,91 +24,91 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/types.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/wc_port.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/types.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/wc_port.h>
 #ifdef HAVE_ECC
-    #include <wolfssl/wolfcrypt/ecc.h>
+    #include <ci/wolfcrypt/ecc.h>
 #endif
-#ifdef WOLFSSL_ASYNC_CRYPT
-    #include <wolfssl/wolfcrypt/async.h>
+#ifdef CI_ASYNC_CRYPT
+    #include <ci/wolfcrypt/async.h>
 #endif
 
 #ifdef FREESCALE_LTC_TFM
-    #include <wolfssl/wolfcrypt/port/nxp/ksdk_port.h>
+    #include <ci/wolfcrypt/port/nxp/ksdk_port.h>
 #endif
 
-#ifdef WOLFSSL_PSOC6_CRYPTO
-    #include <wolfssl/wolfcrypt/port/cypress/psoc6_crypto.h>
+#ifdef CI_PSOC6_CRYPTO
+    #include <ci/wolfcrypt/port/cypress/psoc6_crypto.h>
 #endif
 
 #ifdef MAXQ10XX_MODULE_INIT
-    #include <wolfssl/wolfcrypt/port/maxim/maxq10xx.h>
+    #include <ci/wolfcrypt/port/maxim/maxq10xx.h>
 #endif
 
-#if defined(WOLFSSL_ATMEL) || defined(WOLFSSL_ATECC508A) || \
-    defined(WOLFSSL_ATECC608A)
-    #include <wolfssl/wolfcrypt/port/atmel/atmel.h>
+#if defined(CI_ATMEL) || defined(CI_ATECC508A) || \
+    defined(CI_ATECC608A)
+    #include <ci/wolfcrypt/port/atmel/atmel.h>
 #endif
-#if defined(WOLFSSL_RENESAS_TSIP)
-    #include <wolfssl/wolfcrypt/port/Renesas/renesas-tsip-crypt.h>
+#if defined(CI_RENESAS_TSIP)
+    #include <ci/wolfcrypt/port/Renesas/renesas-tsip-crypt.h>
 #endif
-#if defined(WOLFSSL_RENESAS_FSPSM)
-    #include <wolfssl/wolfcrypt/port/Renesas/renesas-fspsm-crypt.h>
+#if defined(CI_RENESAS_FSPSM)
+    #include <ci/wolfcrypt/port/Renesas/renesas-fspsm-crypt.h>
 #endif
-#if defined(WOLFSSL_RENESAS_RX64_HASH)
-    #include <wolfssl/wolfcrypt/port/Renesas/renesas-rx64-hw-crypt.h>
+#if defined(CI_RENESAS_RX64_HASH)
+    #include <ci/wolfcrypt/port/Renesas/renesas-rx64-hw-crypt.h>
 #endif
-#if defined(WOLFSSL_STSAFEA100)
-    #include <wolfssl/wolfcrypt/port/st/stsafe.h>
+#if defined(CI_STSAFEA100)
+    #include <ci/wolfcrypt/port/st/stsafe.h>
 #endif
 
 #if (defined(OPENSSL_EXTRA) || defined(HAVE_WEBSERVER)) \
     && !defined(WOLFCRYPT_ONLY)
-    #include <wolfssl/openssl/evp.h>
+    #include <ci/openssl/evp.h>
 #endif
 
-#include <wolfssl/wolfcrypt/memory.h>
-#if defined(USE_WOLFSSL_MEMORY) && defined(WOLFSSL_TRACK_MEMORY)
-    #include <wolfssl/wolfcrypt/mem_track.h>
+#include <ci/wolfcrypt/memory.h>
+#if defined(USE_CI_MEMORY) && defined(CI_TRACK_MEMORY)
+    #include <ci/wolfcrypt/mem_track.h>
 #endif
 
-#if defined(WOLFSSL_CAAM)
-    #include <wolfssl/wolfcrypt/port/caam/wolfcaam.h>
+#if defined(CI_CAAM)
+    #include <ci/wolfcrypt/port/caam/wolfcaam.h>
 #endif
 #if defined(HAVE_ARIA)
-    #include <wolfssl/wolfcrypt/port/aria/aria-cryptocb.h>
+    #include <ci/wolfcrypt/port/aria/aria-cryptocb.h>
 #endif
-#if defined(WOLFSSL_DEVCRYPTO)
-    #include <wolfssl/wolfcrypt/port/devcrypto/wc_devcrypto.h>
+#if defined(CI_DEVCRYPTO)
+    #include <ci/wolfcrypt/port/devcrypto/wc_devcrypto.h>
 #endif
-#ifdef WOLFSSL_IMXRT_DCP
-    #include <wolfssl/wolfcrypt/port/nxp/dcp_port.h>
+#ifdef CI_IMXRT_DCP
+    #include <ci/wolfcrypt/port/nxp/dcp_port.h>
 #endif
 
 #ifdef WOLF_CRYPTO_CB
-    #include <wolfssl/wolfcrypt/cryptocb.h>
+    #include <ci/wolfcrypt/cryptocb.h>
 #endif
 
 #ifdef HAVE_INTEL_QA_SYNC
-    #include <wolfssl/wolfcrypt/port/intel/quickassist_sync.h>
+    #include <ci/wolfcrypt/port/intel/quickassist_sync.h>
 #endif
 
 #ifdef HAVE_CAVIUM_OCTEON_SYNC
-    #include <wolfssl/wolfcrypt/port/cavium/cavium_octeon_sync.h>
+    #include <ci/wolfcrypt/port/cavium/cavium_octeon_sync.h>
 #endif
 
-#if defined(WOLFSSL_SE050) && defined(WOLFSSL_SE050_INIT)
-#include <wolfssl/wolfcrypt/port/nxp/se050_port.h>
+#if defined(CI_SE050) && defined(CI_SE050_INIT)
+#include <ci/wolfcrypt/port/nxp/se050_port.h>
 #endif
 
-#ifdef WOLFSSL_SCE
+#ifdef CI_SCE
     #include "hal_data.h"
 #endif
 
-#if defined(WOLFSSL_DSP) && !defined(WOLFSSL_DSP_BUILD)
+#if defined(CI_DSP) && !defined(CI_DSP_BUILD)
     #include "rpcmem.h"
 #endif
 
@@ -117,22 +117,22 @@
     #pragma warning(disable: 4996)
 #endif
 
-#if defined(WOLFSSL_HAVE_PSA)
-    #include <wolfssl/wolfcrypt/port/psa/psa.h>
+#if defined(CI_HAVE_PSA)
+    #include <ci/wolfcrypt/port/psa/psa.h>
 #endif
 
 #if defined(HAVE_LIBOQS)
-    #include <wolfssl/wolfcrypt/port/liboqs/liboqs.h>
+    #include <ci/wolfcrypt/port/liboqs/liboqs.h>
 #endif
 
-#if defined(FREERTOS) && defined(WOLFSSL_ESPIDF)
+#if defined(FREERTOS) && defined(CI_ESPIDF)
     #include <freertos/FreeRTOS.h>
     #include <freertos/task.h>
     /* The Espressif-specific platform include: */
     #include <pthread.h>
 #endif
 
-#if defined(WOLFSSL_ZEPHYR)
+#if defined(CI_ZEPHYR)
 #if defined(CONFIG_BOARD_NATIVE_POSIX)
 #include "native_rtc.h"
 #define CONFIG_RTC
@@ -145,30 +145,30 @@ static volatile int initRefCount = 0;
 /* Used to initialize state for wolfcrypt
    return 0 on success
  */
-WOLFSSL_ABI
+CI_ABI
 int wolfCrypt_Init(void)
 {
     int ret = 0;
     if (initRefCount == 0) {
-        WOLFSSL_ENTER("wolfCrypt_Init");
+        CI_ENTER("wolfCrypt_Init");
 
-    #ifdef WOLFSSL_CHECK_MEM_ZERO
+    #ifdef CI_CHECK_MEM_ZERO
         /* Initialize the mutex for access to the list of memory locations that
          * must be freed. */
         wc_MemZero_Init();
     #endif
-    #ifdef WOLFSSL_MEM_FAIL_COUNT
+    #ifdef CI_MEM_FAIL_COUNT
         wc_MemFailCount_Init();
     #endif
 
-    #ifdef WOLFSSL_FORCE_MALLOC_FAIL_TEST
+    #ifdef CI_FORCE_MALLOC_FAIL_TEST
         {
             word32 rngMallocFail;
             time_t seed = time(NULL);
             srand((word32)seed);
             rngMallocFail = rand() % 2000; /* max 2000 */
             fprintf(stderr, "\n--- RNG MALLOC FAIL AT %u ---\n", rngMallocFail);
-            wolfSSL_SetMemFailCount(rngMallocFail);
+            cI_SetMemFailCount(rngMallocFail);
         }
     #endif
 
@@ -176,65 +176,65 @@ int wolfCrypt_Init(void)
         wc_CryptoCb_Init();
     #endif
 
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
         ret = wolfAsync_HardwareStart();
         if (ret != 0) {
-            WOLFSSL_MSG("Async hardware start failed");
+            CI_MSG("Async hardware start failed");
             /* don't return failure, allow operation to continue */
         }
     #endif
 
-    #if defined(WOLFSSL_RENESAS_TSIP)
+    #if defined(CI_RENESAS_TSIP)
         ret = tsip_Open( );
         if( ret != TSIP_SUCCESS ) {
-            WOLFSSL_MSG("RENESAS TSIP Open failed");
-            /* not return 1 since WOLFSSL_SUCCESS=1*/
+            CI_MSG("RENESAS TSIP Open failed");
+            /* not return 1 since CI_SUCCESS=1*/
             ret = -1;/* FATAL ERROR */
             return ret;
         }
     #endif
 
-    #if defined(WOLFSSL_RENESAS_RX64_HASH)
+    #if defined(CI_RENESAS_RX64_HASH)
     ret = rx64_hw_Open();
     if( ret != 0 ) {
-        WOLFSSL_MSG("Renesas RX64 HW Open failed");
-        /* not return 1 since WOLFSSL_SUCCESS=1*/
+        CI_MSG("Renesas RX64 HW Open failed");
+        /* not return 1 since CI_SUCCESS=1*/
         ret = -1;/* FATAL ERROR */
         return ret;
     }
     #endif
 
-    #if defined(WOLFSSL_RENESAS_FSPSM)
+    #if defined(CI_RENESAS_FSPSM)
         ret = wc_fspsm_Open( );
         if( ret != FSP_SUCCESS ) {
-            WOLFSSL_MSG("RENESAS SCE Open failed");
-            /* not return 1 since WOLFSSL_SUCCESS=1*/
+            CI_MSG("RENESAS SCE Open failed");
+            /* not return 1 since CI_SUCCESS=1*/
             ret = -1;/* FATAL ERROR */
             return ret;
         }
     #endif
 
-    #if defined(WOLFSSL_TRACK_MEMORY) && !defined(WOLFSSL_STATIC_MEMORY)
+    #if defined(CI_TRACK_MEMORY) && !defined(CI_STATIC_MEMORY)
         ret = InitMemoryTracker();
         if (ret != 0) {
-            WOLFSSL_MSG("InitMemoryTracker failed");
+            CI_MSG("InitMemoryTracker failed");
             return ret;
         }
     #endif
 
-    #ifdef WOLFSSL_LINUXKM_USE_SAVE_VECTOR_REGISTERS
+    #ifdef CI_LINUXKM_USE_SAVE_VECTOR_REGISTERS
         ret = allocate_wolfcrypt_linuxkm_fpu_states();
         if (ret != 0) {
-            WOLFSSL_MSG("allocate_wolfcrypt_linuxkm_fpu_states failed");
+            CI_MSG("allocate_wolfcrypt_linuxkm_fpu_states failed");
             return ret;
         }
     #endif
 
-    #if WOLFSSL_CRYPT_HW_MUTEX
+    #if CI_CRYPT_HW_MUTEX
         /* If crypto hardware mutex protection is enabled, then initialize it */
-        ret = wolfSSL_CryptHwMutexInit();
+        ret = cI_CryptHwMutexInit();
         if (ret != 0) {
-            WOLFSSL_MSG("Hw crypt mutex init failed");
+            CI_MSG("Hw crypt mutex init failed");
             return ret;
         }
     #endif
@@ -242,35 +242,35 @@ int wolfCrypt_Init(void)
     #if defined(FREESCALE_LTC_TFM) || defined(FREESCALE_LTC_ECC)
         ret = ksdk_port_init();
         if (ret != 0) {
-            WOLFSSL_MSG("KSDK port init failed");
+            CI_MSG("KSDK port init failed");
             return ret;
         }
     #endif
 
-    #if defined(WOLFSSL_ATMEL) || defined(WOLFSSL_ATECC508A) || \
-        defined(WOLFSSL_ATECC608A)
+    #if defined(CI_ATMEL) || defined(CI_ATECC508A) || \
+        defined(CI_ATECC608A)
         ret = atmel_init();
         if (ret != 0) {
-            WOLFSSL_MSG("CryptoAuthLib init failed");
+            CI_MSG("CryptoAuthLib init failed");
             return ret;
         }
     #endif
-    #if defined(WOLFSSL_CRYPTOCELL)
+    #if defined(CI_CRYPTOCELL)
         /* enable and initialize the ARM CryptoCell 3xx runtime library */
         ret = cc310_Init();
         if (ret != 0) {
-            WOLFSSL_MSG("CRYPTOCELL init failed");
+            CI_MSG("CRYPTOCELL init failed");
             return ret;
         }
     #endif
-    #if defined(WOLFSSL_STSAFEA100)
+    #if defined(CI_STSAFEA100)
         stsafe_interface_init();
     #endif
 
-    #if defined(WOLFSSL_PSOC6_CRYPTO)
+    #if defined(CI_PSOC6_CRYPTO)
         ret = psoc6_crypto_port_init();
         if (ret != 0) {
-            WOLFSSL_MSG("PSoC6 crypto engine init failed");
+            CI_MSG("PSoC6 crypto engine init failed");
             return ret;
         }
     #endif
@@ -278,44 +278,44 @@ int wolfCrypt_Init(void)
     #ifdef MAXQ10XX_MODULE_INIT
         ret = maxq10xx_port_init();
         if (ret != 0) {
-            WOLFSSL_MSG("MAXQ10xx port init failed");
+            CI_MSG("MAXQ10xx port init failed");
             return ret;
         }
     #endif
 
-    #ifdef WOLFSSL_SILABS_SE_ACCEL
+    #ifdef CI_SILABS_SE_ACCEL
         /* init handles if it is already initialized */
         ret = sl_se_init();
     #endif
 
-    #if defined(WOLFSSL_SE050) && defined(WOLFSSL_SE050_INIT)
+    #if defined(CI_SE050) && defined(CI_SE050_INIT)
         ret = wc_se050_init(NULL);
         if (ret != 0) {
-            WOLFSSL_MSG("SE050 init failed");
+            CI_MSG("SE050 init failed");
             return ret;
         }
     #endif
 
-    #ifdef WOLFSSL_ARMASM
-        WOLFSSL_MSG("Using ARM hardware acceleration");
+    #ifdef CI_ARMASM
+        CI_MSG("Using ARM hardware acceleration");
     #endif
 
-    #ifdef WOLFSSL_AFALG
-        WOLFSSL_MSG("Using AF_ALG for crypto acceleration");
+    #ifdef CI_AFALG
+        CI_MSG("Using AF_ALG for crypto acceleration");
     #endif
 
     #if !defined(WOLFCRYPT_ONLY) && defined(OPENSSL_EXTRA)
-        wolfSSL_EVP_init();
+        cI_EVP_init();
     #endif
 
-    #if defined(OPENSSL_EXTRA) || defined(DEBUG_WOLFSSL_VERBOSE)
+    #if defined(OPENSSL_EXTRA) || defined(DEBUG_CI_VERBOSE)
         if ((ret = wc_LoggingInit()) != 0) {
-            WOLFSSL_MSG("Error creating logging mutex");
+            CI_MSG("Error creating logging mutex");
             return ret;
         }
     #endif
 
-    #if defined(WOLFSSL_HAVE_PSA)
+    #if defined(CI_HAVE_PSA)
         if ((ret = wc_psa_init()) != 0)
             return ret;
     #endif
@@ -323,7 +323,7 @@ int wolfCrypt_Init(void)
 #ifdef HAVE_ENTROPY_MEMUSE
     ret = Entropy_Init();
     if (ret != 0) {
-        WOLFSSL_MSG("Error initializing entropy");
+        CI_MSG("Error initializing entropy");
         return ret;
     }
 #endif
@@ -334,32 +334,32 @@ int wolfCrypt_Init(void)
     #endif
     #ifdef ECC_CACHE_CURVE
         if ((ret = wc_ecc_curve_cache_init()) != 0) {
-            WOLFSSL_MSG("Error creating curve cache");
+            CI_MSG("Error creating curve cache");
             return ret;
         }
     #endif
 #endif
 
-#ifdef WOLFSSL_SCE
-        ret = (int)WOLFSSL_SCE_GSCE_HANDLE.p_api->open(
-                WOLFSSL_SCE_GSCE_HANDLE.p_ctrl, WOLFSSL_SCE_GSCE_HANDLE.p_cfg);
+#ifdef CI_SCE
+        ret = (int)CI_SCE_GSCE_HANDLE.p_api->open(
+                CI_SCE_GSCE_HANDLE.p_ctrl, CI_SCE_GSCE_HANDLE.p_cfg);
         if (ret == SSP_ERR_CRYPTO_SCE_ALREADY_OPEN) {
-            WOLFSSL_MSG("SCE already open");
+            CI_MSG("SCE already open");
             ret = 0;
         }
         if (ret != SSP_SUCCESS) {
-            WOLFSSL_MSG("Error opening SCE");
+            CI_MSG("Error opening SCE");
             return -1; /* FATAL_ERROR */
         }
 #endif
 
-#if defined(WOLFSSL_DEVCRYPTO)
+#if defined(CI_DEVCRYPTO)
         if ((ret = wc_DevCryptoInit()) != 0) {
             return ret;
         }
 #endif
 
-#if defined(WOLFSSL_CAAM)
+#if defined(CI_CAAM)
         if ((ret = wc_caamInit()) != 0) {
             return ret;
         }
@@ -371,21 +371,21 @@ int wolfCrypt_Init(void)
         }
 #endif
 
-#ifdef WOLFSSL_IMXRT_DCP
+#ifdef CI_IMXRT_DCP
         if ((ret = wc_dcp_init()) != 0) {
             return ret;
         }
 #endif
 
-#if defined(WOLFSSL_DSP) && !defined(WOLFSSL_DSP_BUILD)
-        if ((ret = wolfSSL_InitHandle()) != 0) {
+#if defined(CI_DSP) && !defined(CI_DSP_BUILD)
+        if ((ret = cI_InitHandle()) != 0) {
             return ret;
         }
         rpcmem_init();
 #endif
 
 #if defined(HAVE_LIBOQS)
-        if ((ret = wolfSSL_liboqsInit()) != 0) {
+        if ((ret = cI_liboqsInit()) != 0) {
             return ret;
         }
 #endif
@@ -395,7 +395,7 @@ int wolfCrypt_Init(void)
     return ret;
 }
 
-#if defined(WOLFSSL_TRACK_MEMORY_VERBOSE) && !defined(WOLFSSL_STATIC_MEMORY)
+#if defined(CI_TRACK_MEMORY_VERBOSE) && !defined(CI_STATIC_MEMORY)
 long wolfCrypt_heap_peakAllocs_checkpoint(void) {
     long ret = ourMemStats.peakAllocsTripOdometer;
     ourMemStats.peakAllocsTripOdometer = ourMemStats.totalAllocs -
@@ -410,7 +410,7 @@ long wolfCrypt_heap_peakBytes_checkpoint(void) {
 #endif
 
 /* return success value is the same as wolfCrypt_Init */
-WOLFSSL_ABI
+CI_ABI
 int wolfCrypt_Cleanup(void)
 {
     int ret = 0;
@@ -420,7 +420,7 @@ int wolfCrypt_Cleanup(void)
         initRefCount = 0;
 
     if (initRefCount == 0) {
-        WOLFSSL_ENTER("wolfCrypt_Cleanup");
+        CI_ENTER("wolfCrypt_Cleanup");
 
 #ifdef HAVE_ECC
     #ifdef FP_ECC
@@ -431,54 +431,54 @@ int wolfCrypt_Cleanup(void)
     #endif
 #endif /* HAVE_ECC */
 
-    #if defined(OPENSSL_EXTRA) || defined(DEBUG_WOLFSSL_VERBOSE)
+    #if defined(OPENSSL_EXTRA) || defined(DEBUG_CI_VERBOSE)
         ret = wc_LoggingCleanup();
     #endif
 
-    #if defined(WOLFSSL_TRACK_MEMORY) && !defined(WOLFSSL_STATIC_MEMORY)
+    #if defined(CI_TRACK_MEMORY) && !defined(CI_STATIC_MEMORY)
         ShowMemoryTracker();
     #endif
 
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
         wolfAsync_HardwareStop();
     #endif
 
-    #ifdef WOLFSSL_RENESAS_TSIP
+    #ifdef CI_RENESAS_TSIP
         tsip_Close();
     #endif
 
-    #if defined(WOLFSSL_RENESAS_RX64_HASH)
+    #if defined(CI_RENESAS_RX64_HASH)
         rx64_hw_Close();
     #endif
 
-    #if defined(WOLFSSL_RENESAS_FSPSM)
+    #if defined(CI_RENESAS_FSPSM)
         wc_fspsm_Close();
     #endif
 
-    #ifdef WOLFSSL_SCE
-        WOLFSSL_SCE_GSCE_HANDLE.p_api->close(WOLFSSL_SCE_GSCE_HANDLE.p_ctrl);
+    #ifdef CI_SCE
+        CI_SCE_GSCE_HANDLE.p_api->close(CI_SCE_GSCE_HANDLE.p_ctrl);
     #endif
 
-    #if defined(WOLFSSL_CAAM)
+    #if defined(CI_CAAM)
         wc_caamFree();
     #endif
-    #if defined(WOLFSSL_CRYPTOCELL)
+    #if defined(CI_CRYPTOCELL)
         cc310_Free();
     #endif
-    #ifdef WOLFSSL_SILABS_SE_ACCEL
+    #ifdef CI_SILABS_SE_ACCEL
         ret = sl_se_deinit();
     #endif
-    #if defined(WOLFSSL_RENESAS_TSIP)
+    #if defined(CI_RENESAS_TSIP)
         tsip_Close();
     #endif
-    #if defined(WOLFSSL_DEVCRYPTO)
+    #if defined(CI_DEVCRYPTO)
         wc_DevCryptoCleanup();
     #endif
-    #if defined(WOLFSSL_DSP) && !defined(WOLFSSL_DSP_BUILD)
+    #if defined(CI_DSP) && !defined(CI_DSP_BUILD)
         rpcmem_deinit();
-        wolfSSL_CleanupHandle();
+        cI_CleanupHandle();
     #endif
-    #ifdef WOLFSSL_LINUXKM_USE_SAVE_VECTOR_REGISTERS
+    #ifdef CI_LINUXKM_USE_SAVE_VECTOR_REGISTERS
         free_wolfcrypt_linuxkm_fpu_states();
     #endif
 
@@ -490,10 +490,10 @@ int wolfCrypt_Cleanup(void)
         wc_CryptoCb_Cleanup();
     #endif
 
-    #if defined(WOLFSSL_MEM_FAIL_COUNT) && defined(WOLFCRYPT_ONLY)
+    #if defined(CI_MEM_FAIL_COUNT) && defined(WOLFCRYPT_ONLY)
         wc_MemFailCount_Free();
     #endif
-    #ifdef WOLFSSL_CHECK_MEM_ZERO
+    #ifdef CI_CHECK_MEM_ZERO
         /* Free the mutex for access to the list of memory locations that
          * must be freed. */
         wc_MemZero_Free();
@@ -501,7 +501,7 @@ int wolfCrypt_Cleanup(void)
     }
 
 #if defined(HAVE_LIBOQS)
-    wolfSSL_liboqsClose();
+    cI_liboqsClose();
 #endif
 
     return ret;
@@ -528,23 +528,23 @@ int wc_FileLoad(const char* fname, unsigned char** buf, size_t* bufLen,
     /* open file (read-only binary) */
     f = XFOPEN(fname, "rb");
     if (!f) {
-        WOLFSSL_MSG("wc_LoadFile file load error");
+        CI_MSG("wc_LoadFile file load error");
         return BAD_PATH_ERROR;
     }
 
     if (XFSEEK(f, 0, XSEEK_END) != 0) {
-        WOLFSSL_MSG("wc_LoadFile file seek error");
+        CI_MSG("wc_LoadFile file seek error");
         XFCLOSE(f);
         return BAD_PATH_ERROR;
     }
     fileSz = XFTELL(f);
     if (fileSz < 0) {
-        WOLFSSL_MSG("wc_LoadFile ftell error");
+        CI_MSG("wc_LoadFile ftell error");
         XFCLOSE(f);
         return BAD_PATH_ERROR;
     }
     if (XFSEEK(f, 0, XSEEK_SET) != 0) {
-        WOLFSSL_MSG("wc_LoadFile file seek error");
+        CI_MSG("wc_LoadFile file seek error");
         XFCLOSE(f);
         return BAD_PATH_ERROR;
     }
@@ -552,7 +552,7 @@ int wc_FileLoad(const char* fname, unsigned char** buf, size_t* bufLen,
         *bufLen = (size_t)fileSz;
         *buf = (byte*)XMALLOC(*bufLen, heap, DYNAMIC_TYPE_TMP_BUFFER);
         if (*buf == NULL) {
-            WOLFSSL_MSG("wc_LoadFile memory error");
+            CI_MSG("wc_LoadFile memory error");
             ret = MEMORY_E;
         }
         else {
@@ -572,8 +572,8 @@ int wc_FileLoad(const char* fname, unsigned char** buf, size_t* bufLen,
     return ret;
 }
 
-#if !defined(NO_WOLFSSL_DIR) && \
-    !defined(WOLFSSL_NUCLEUS) && !defined(WOLFSSL_NUCLEUS_1_2)
+#if !defined(NO_CI_DIR) && \
+    !defined(CI_NUCLEUS) && !defined(CI_NUCLEUS_1_2)
 /* File Handling Helper */
 /* returns 0 if file exists, WC_ISFILEEXIST_NOFILE if file doesn't exist */
 int wc_FileExists(const char* fname)
@@ -586,18 +586,18 @@ int wc_FileExists(const char* fname)
         return 0;
 
     if (XSTAT(fname, &ctx.s) != 0) {
-         WOLFSSL_MSG("stat on name failed");
+         CI_MSG("stat on name failed");
          return BAD_PATH_ERROR;
     } else {
 #if defined(USE_WINDOWS_API)
         if (XS_ISREG(ctx.s.st_mode)) {
             return 0;
         }
-#elif defined(WOLFSSL_ZEPHYR)
+#elif defined(CI_ZEPHYR)
         if (XS_ISREG(ctx.s.type)) {
             return 0;
         }
-#elif defined(WOLFSSL_TELIT_M2MB)
+#elif defined(CI_TELIT_M2MB)
         if (XS_ISREG(ctx.s.st_mode)) {
             return 0;
         }
@@ -636,7 +636,7 @@ int wc_ReadDirFirst(ReadDirCtx* ctx, const char* path, char** name)
 
     ctx->hFind = FindFirstFileA(ctx->name, &ctx->FindFileData);
     if (ctx->hFind == INVALID_HANDLE_VALUE) {
-        WOLFSSL_MSG("FindFirstFile for path verify locations failed");
+        CI_MSG("FindFirstFile for path verify locations failed");
         return BAD_PATH_ERROR;
     }
 
@@ -666,7 +666,7 @@ int wc_ReadDirFirst(ReadDirCtx* ctx, const char* path, char** name)
     XSTRNCPY(ctx->name + pathLen, "\\*", MAX_FILENAME_SZ - pathLen);
 
     if (!IntimeFindFirst(ctx->name, &ctx->FindFileData)) {
-        WOLFSSL_MSG("FindFirstFile for path verify locations failed");
+        CI_MSG("FindFirstFile for path verify locations failed");
         return BAD_PATH_ERROR;
     }
 
@@ -688,9 +688,9 @@ int wc_ReadDirFirst(ReadDirCtx* ctx, const char* path, char** name)
         }
     } while (IntimeFindNext(&ctx->FindFileData));
 
-#elif defined(WOLFSSL_ZEPHYR)
+#elif defined(CI_ZEPHYR)
     if (fs_opendir(&ctx->dir, path) != 0) {
-        WOLFSSL_MSG("opendir path verify locations failed");
+        CI_MSG("opendir path verify locations failed");
         return BAD_PATH_ERROR;
     }
     ctx->dirp = &ctx->dir;
@@ -715,10 +715,10 @@ int wc_ReadDirFirst(ReadDirCtx* ctx, const char* path, char** name)
             return 0;
         }
     }
-#elif defined(WOLFSSL_TELIT_M2MB)
+#elif defined(CI_TELIT_M2MB)
     ctx->dir = m2mb_fs_opendir((const CHAR*)path);
     if (ctx->dir == NULL) {
-        WOLFSSL_MSG("opendir path verify locations failed");
+        CI_MSG("opendir path verify locations failed");
         return BAD_PATH_ERROR;
     }
 
@@ -746,7 +746,7 @@ int wc_ReadDirFirst(ReadDirCtx* ctx, const char* path, char** name)
 #else
     ctx->dir = opendir(path);
     if (ctx->dir == NULL) {
-        WOLFSSL_MSG("opendir path verify locations failed");
+        CI_MSG("opendir path verify locations failed");
         return BAD_PATH_ERROR;
     }
 
@@ -830,7 +830,7 @@ int wc_ReadDirNext(ReadDirCtx* ctx, const char* path, char** name)
         }
     }
 
-#elif defined(WOLFSSL_ZEPHYR)
+#elif defined(CI_ZEPHYR)
     while ((fs_readdir(&ctx->dir, &ctx->entry)) != 0) {
         int dnameLen = (int)XSTRLEN(ctx->entry.name);
 
@@ -851,7 +851,7 @@ int wc_ReadDirNext(ReadDirCtx* ctx, const char* path, char** name)
             return 0;
         }
     }
-#elif defined(WOLFSSL_TELIT_M2MB)
+#elif defined(CI_TELIT_M2MB)
     while ((ctx->entry = m2mb_fs_readdir(ctx->dir)) != NULL) {
         int dnameLen = (int)XSTRLEN(ctx->entry->d_name);
 
@@ -916,12 +916,12 @@ void wc_ReadDirClose(ReadDirCtx* ctx)
 #elif defined(INTIME_RTOS)
     IntimeFindClose(&ctx->FindFileData);
 
-#elif defined(WOLFSSL_ZEPHYR)
+#elif defined(CI_ZEPHYR)
     if (ctx->dirp) {
         fs_closedir(ctx->dirp);
         ctx->dirp = NULL;
     }
-#elif defined(WOLFSSL_TELIT_M2MB)
+#elif defined(CI_TELIT_M2MB)
     if (ctx->dir) {
         m2mb_fs_closedir(ctx->dir);
         ctx->dir = NULL;
@@ -929,16 +929,16 @@ void wc_ReadDirClose(ReadDirCtx* ctx)
 #else
     if (ctx->dir) {
         if (closedir(ctx->dir) < 0)
-            WOLFSSL_MSG("closedir() failed");
+            CI_MSG("closedir() failed");
         ctx->dir = NULL;
     }
 #endif
 }
 
-#endif /* !NO_WOLFSSL_DIR */
+#endif /* !NO_CI_DIR */
 #endif /* !NO_FILESYSTEM */
 
-#if !defined(NO_FILESYSTEM) && defined(WOLFSSL_ZEPHYR)
+#if !defined(NO_FILESYSTEM) && defined(CI_ZEPHYR)
 XFILE z_fs_open(const char* filename, const char* mode)
 {
     XFILE file;
@@ -1003,22 +1003,22 @@ int z_fs_close(XFILE file)
     return ret;
 }
 
-#endif /* !NO_FILESYSTEM && !WOLFSSL_ZEPHYR */
+#endif /* !NO_FILESYSTEM && !CI_ZEPHYR */
 
-#if !defined(WOLFSSL_USER_MUTEX)
-wolfSSL_Mutex* wc_InitAndAllocMutex(void)
+#if !defined(CI_USER_MUTEX)
+cI_Mutex* wc_InitAndAllocMutex(void)
 {
-    wolfSSL_Mutex* m = (wolfSSL_Mutex*) XMALLOC(sizeof(wolfSSL_Mutex), NULL,
+    cI_Mutex* m = (cI_Mutex*) XMALLOC(sizeof(cI_Mutex), NULL,
             DYNAMIC_TYPE_MUTEX);
     if (m != NULL) {
         if (wc_InitMutex(m) != 0) {
-            WOLFSSL_MSG("Init Mutex failed");
+            CI_MSG("Init Mutex failed");
             XFREE(m, NULL, DYNAMIC_TYPE_MUTEX);
             m = NULL;
         }
     }
     else {
-        WOLFSSL_MSG("Memory error with Mutex allocation");
+        CI_MSG("Memory error with Mutex allocation");
     }
 
     return m;
@@ -1194,39 +1194,39 @@ char* wc_strdup_ex(const char *src, int memType) {
 }
 #endif
 
-#ifdef WOLFSSL_ATOMIC_OPS
+#ifdef CI_ATOMIC_OPS
 
 #ifdef HAVE_C___ATOMIC
 /* Atomic ops using standard C lib */
 #ifdef __cplusplus
 /* C++ using direct calls to compiler built-in functions */
-void wolfSSL_Atomic_Int_Init(wolfSSL_Atomic_Int* c, int i)
+void cI_Atomic_Int_Init(cI_Atomic_Int* c, int i)
 {
     *c = i;
 }
 
-int wolfSSL_Atomic_Int_FetchAdd(wolfSSL_Atomic_Int* c, int i)
+int cI_Atomic_Int_FetchAdd(cI_Atomic_Int* c, int i)
 {
     return __atomic_fetch_add(c, i, __ATOMIC_RELAXED);
 }
 
-int wolfSSL_Atomic_Int_FetchSub(wolfSSL_Atomic_Int* c, int i)
+int cI_Atomic_Int_FetchSub(cI_Atomic_Int* c, int i)
 {
     return __atomic_fetch_sub(c, i, __ATOMIC_RELAXED);
 }
 #else
 /* Default C Implementation */
-void wolfSSL_Atomic_Int_Init(wolfSSL_Atomic_Int* c, int i)
+void cI_Atomic_Int_Init(cI_Atomic_Int* c, int i)
 {
     atomic_init(c, i);
 }
 
-int wolfSSL_Atomic_Int_FetchAdd(wolfSSL_Atomic_Int* c, int i)
+int cI_Atomic_Int_FetchAdd(cI_Atomic_Int* c, int i)
 {
     return atomic_fetch_add_explicit(c, i, memory_order_relaxed);
 }
 
-int wolfSSL_Atomic_Int_FetchSub(wolfSSL_Atomic_Int* c, int i)
+int cI_Atomic_Int_FetchSub(cI_Atomic_Int* c, int i)
 {
     return atomic_fetch_sub_explicit(c, i, memory_order_relaxed);
 }
@@ -1235,49 +1235,49 @@ int wolfSSL_Atomic_Int_FetchSub(wolfSSL_Atomic_Int* c, int i)
 #elif defined(_MSC_VER)
 
 /* Default C Implementation */
-void wolfSSL_Atomic_Int_Init(wolfSSL_Atomic_Int* c, int i)
+void cI_Atomic_Int_Init(cI_Atomic_Int* c, int i)
 {
     *c = i;
 }
 
-int wolfSSL_Atomic_Int_FetchAdd(wolfSSL_Atomic_Int* c, int i)
+int cI_Atomic_Int_FetchAdd(cI_Atomic_Int* c, int i)
 {
     return (int)_InterlockedExchangeAdd(c, (long)i);
 }
 
-int wolfSSL_Atomic_Int_FetchSub(wolfSSL_Atomic_Int* c, int i)
+int cI_Atomic_Int_FetchSub(cI_Atomic_Int* c, int i)
 {
     return (int)_InterlockedExchangeAdd(c, (long)-i);
 }
 
 #endif
 
-#endif /* WOLFSSL_ATOMIC_OPS */
+#endif /* CI_ATOMIC_OPS */
 
-#if !defined(SINGLE_THREADED) && !defined(WOLFSSL_ATOMIC_OPS)
-void wolfSSL_RefInit(wolfSSL_Ref* ref, int* err)
+#if !defined(SINGLE_THREADED) && !defined(CI_ATOMIC_OPS)
+void cI_RefInit(cI_Ref* ref, int* err)
 {
     int ret = wc_InitMutex(&ref->mutex);
     if (ret != 0) {
-        WOLFSSL_MSG("Failed to create mutex for reference counting!");
+        CI_MSG("Failed to create mutex for reference counting!");
     }
     ref->count = 1;
 
     *err = ret;
 }
 
-void wolfSSL_RefFree(wolfSSL_Ref* ref)
+void cI_RefFree(cI_Ref* ref)
 {
     if (wc_FreeMutex(&ref->mutex) != 0) {
-        WOLFSSL_MSG("Failed to free mutex of reference counting!");
+        CI_MSG("Failed to free mutex of reference counting!");
     }
 }
 
-void wolfSSL_RefInc(wolfSSL_Ref* ref, int* err)
+void cI_RefInc(cI_Ref* ref, int* err)
 {
     int ret = wc_LockMutex(&ref->mutex);
     if (ret != 0) {
-        WOLFSSL_MSG("Failed to lock mutex for reference increment!");
+        CI_MSG("Failed to lock mutex for reference increment!");
     }
     else {
         ref->count++;
@@ -1286,11 +1286,11 @@ void wolfSSL_RefInc(wolfSSL_Ref* ref, int* err)
     *err = ret;
 }
 
-void wolfSSL_RefDec(wolfSSL_Ref* ref, int* isZero, int* err)
+void cI_RefDec(cI_Ref* ref, int* isZero, int* err)
 {
     int ret = wc_LockMutex(&ref->mutex);
     if (ret != 0) {
-        WOLFSSL_MSG("Failed to lock mutex for reference decrement!");
+        CI_MSG("Failed to lock mutex for reference decrement!");
         /* Can't say count is zero. */
         *isZero = 0;
     }
@@ -1305,17 +1305,17 @@ void wolfSSL_RefDec(wolfSSL_Ref* ref, int* isZero, int* err)
 }
 #endif
 
-#if WOLFSSL_CRYPT_HW_MUTEX
+#if CI_CRYPT_HW_MUTEX
 /* Mutex for protection of cryptography hardware */
-static wolfSSL_Mutex wcCryptHwMutex WOLFSSL_MUTEX_INITIALIZER_CLAUSE(wcCryptHwMutex);
-#ifndef WOLFSSL_MUTEX_INITIALIZER
+static cI_Mutex wcCryptHwMutex CI_MUTEX_INITIALIZER_CLAUSE(wcCryptHwMutex);
+#ifndef CI_MUTEX_INITIALIZER
 static int wcCryptHwMutexInit = 0;
 #endif
 
-int wolfSSL_CryptHwMutexInit(void)
+int cI_CryptHwMutexInit(void)
 {
     int ret = 0;
-#ifndef WOLFSSL_MUTEX_INITIALIZER
+#ifndef CI_MUTEX_INITIALIZER
     if (wcCryptHwMutexInit == 0) {
         ret = wc_InitMutex(&wcCryptHwMutex);
         if (ret == 0) {
@@ -1325,16 +1325,16 @@ int wolfSSL_CryptHwMutexInit(void)
 #endif
     return ret;
 }
-int wolfSSL_CryptHwMutexLock(void)
+int cI_CryptHwMutexLock(void)
 {
     /* Make sure HW Mutex has been initialized */
-    int ret = wolfSSL_CryptHwMutexInit();
+    int ret = cI_CryptHwMutexInit();
     if (ret == 0) {
         ret = wc_LockMutex(&wcCryptHwMutex);
     }
     return ret;
 }
-int wolfSSL_CryptHwMutexUnLock(void)
+int cI_CryptHwMutexUnLock(void)
 {
     if (wcCryptHwMutexInit) {
         return wc_UnLockMutex(&wcCryptHwMutex);
@@ -1343,7 +1343,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
         return BAD_MUTEX_E;
     }
 }
-#endif /* WOLFSSL_CRYPT_HW_MUTEX */
+#endif /* CI_CRYPT_HW_MUTEX */
 
 
 /* ---------------------------------------------------------------------------*/
@@ -1366,7 +1366,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
             return 0;
         }
         else {
-            WOLFSSL_MSG("Mutex call back function not set. Call wc_SetMutexCb");
+            CI_MSG("Mutex call back function not set. Call wc_SetMutexCb");
             return BAD_STATE_E;
         }
     }
@@ -1392,27 +1392,27 @@ int wolfSSL_CryptHwMutexUnLock(void)
 #endif /* defined(OPENSSL_EXTRA) || defined(HAVE_WEBSERVER) */
 #ifdef SINGLE_THREADED
 
-    int wc_InitMutex(wolfSSL_Mutex* m)
+    int wc_InitMutex(cI_Mutex* m)
     {
         (void)m;
         return 0;
     }
 
-    int wc_FreeMutex(wolfSSL_Mutex *m)
-    {
-        (void)m;
-        return 0;
-    }
-
-
-    int wc_LockMutex(wolfSSL_Mutex *m)
+    int wc_FreeMutex(cI_Mutex *m)
     {
         (void)m;
         return 0;
     }
 
 
-    int wc_UnLockMutex(wolfSSL_Mutex *m)
+    int wc_LockMutex(cI_Mutex *m)
+    {
+        (void)m;
+        return 0;
+    }
+
+
+    int wc_UnLockMutex(cI_Mutex *m)
     {
         (void)m;
         return 0;
@@ -1421,11 +1421,11 @@ int wolfSSL_CryptHwMutexUnLock(void)
 #elif defined(FREERTOS) || defined(FREERTOS_TCP) || \
   defined(FREESCALE_FREE_RTOS)
 
-    int wc_InitMutex(wolfSSL_Mutex* m)
+    int wc_InitMutex(cI_Mutex* m)
     {
         int iReturn;
 
-        *m = ( wolfSSL_Mutex ) xSemaphoreCreateMutex();
+        *m = ( cI_Mutex ) xSemaphoreCreateMutex();
         if( *m != NULL )
             iReturn = 0;
         else
@@ -1434,20 +1434,20 @@ int wolfSSL_CryptHwMutexUnLock(void)
         return iReturn;
     }
 
-    int wc_FreeMutex(wolfSSL_Mutex* m)
+    int wc_FreeMutex(cI_Mutex* m)
     {
         vSemaphoreDelete( *m );
         return 0;
     }
 
-    int wc_LockMutex(wolfSSL_Mutex* m)
+    int wc_LockMutex(cI_Mutex* m)
     {
         /* Assume an infinite block, or should there be zero block? */
         xSemaphoreTake( *m, portMAX_DELAY );
         return 0;
     }
 
-    int wc_UnLockMutex(wolfSSL_Mutex* m)
+    int wc_UnLockMutex(cI_Mutex* m)
     {
         xSemaphoreGive( *m );
         return 0;
@@ -1455,11 +1455,11 @@ int wolfSSL_CryptHwMutexUnLock(void)
 
 #elif defined(RTTHREAD)
 
-    int wc_InitMutex(wolfSSL_Mutex* m)
+    int wc_InitMutex(cI_Mutex* m)
     {
         int iReturn;
 
-        *m = ( wolfSSL_Mutex ) rt_mutex_create("mutex",RT_IPC_FLAG_FIFO);
+        *m = ( cI_Mutex ) rt_mutex_create("mutex",RT_IPC_FLAG_FIFO);
         if( *m != NULL )
             iReturn = 0;
         else
@@ -1469,27 +1469,27 @@ int wolfSSL_CryptHwMutexUnLock(void)
         return iReturn;
     }
 
-    int wc_FreeMutex(wolfSSL_Mutex* m)
+    int wc_FreeMutex(cI_Mutex* m)
     {
         rt_mutex_delete( *m );
         return 0;
     }
 
 
-    int wc_LockMutex(wolfSSL_Mutex* m)
+    int wc_LockMutex(cI_Mutex* m)
     {
         /* Assume an infinite block, or should there be zero block? */
         return rt_mutex_take( *m, RT_WAITING_FOREVER );
     }
 
-    int wc_UnLockMutex(wolfSSL_Mutex* m)
+    int wc_UnLockMutex(cI_Mutex* m)
     {
         return rt_mutex_release( *m );
     }
 
-#elif defined(WOLFSSL_SAFERTOS)
+#elif defined(CI_SAFERTOS)
 
-    int wc_InitMutex(wolfSSL_Mutex* m)
+    int wc_InitMutex(cI_Mutex* m)
     {
         vSemaphoreCreateBinary(m->mutexBuffer, m->mutex);
         if (m->mutex == NULL)
@@ -1498,49 +1498,49 @@ int wolfSSL_CryptHwMutexUnLock(void)
         return 0;
     }
 
-    int wc_FreeMutex(wolfSSL_Mutex* m)
+    int wc_FreeMutex(cI_Mutex* m)
     {
         (void)m;
         return 0;
     }
 
-    int wc_LockMutex(wolfSSL_Mutex* m)
+    int wc_LockMutex(cI_Mutex* m)
     {
         /* Assume an infinite block */
         xSemaphoreTake(m->mutex, portMAX_DELAY);
         return 0;
     }
 
-    int wc_UnLockMutex(wolfSSL_Mutex* m)
+    int wc_UnLockMutex(cI_Mutex* m)
     {
         xSemaphoreGive(m->mutex);
         return 0;
     }
 
-#elif defined(USE_WINDOWS_API) && !defined(WOLFSSL_PTHREADS)
+#elif defined(USE_WINDOWS_API) && !defined(CI_PTHREADS)
 
-    int wc_InitMutex(wolfSSL_Mutex* m)
+    int wc_InitMutex(cI_Mutex* m)
     {
         InitializeCriticalSection(m);
         return 0;
     }
 
 
-    int wc_FreeMutex(wolfSSL_Mutex* m)
+    int wc_FreeMutex(cI_Mutex* m)
     {
         DeleteCriticalSection(m);
         return 0;
     }
 
 
-    int wc_LockMutex(wolfSSL_Mutex* m)
+    int wc_LockMutex(cI_Mutex* m)
     {
         EnterCriticalSection(m);
         return 0;
     }
 
 
-    int wc_UnLockMutex(wolfSSL_Mutex* m)
+    int wc_UnLockMutex(cI_Mutex* m)
     {
         LeaveCriticalSection(m);
         return 0;
@@ -1563,7 +1563,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
         (void)pthread_key_create(&key_own_hw_mutex, destruct_key);
     }
 
-    int wc_InitMutex(wolfSSL_Mutex* m)
+    int wc_InitMutex(cI_Mutex* m)
     {
         int created = 0;
         void *addr = NULL;
@@ -1584,12 +1584,12 @@ int wolfSSL_CryptHwMutexUnLock(void)
         }
 
         if (shm_fd < 0) {
-            WOLFSSL_MSG("wc_InitMutex: shm_open() failed");
+            CI_MSG("wc_InitMutex: shm_open() failed");
             return BAD_MUTEX_E;
         }
 
         if (ftruncate(shm_fd, sizeof(pthread_mutex_t))) {
-            WOLFSSL_MSG("wc_InitMutex: ftruncate() failed");
+            CI_MSG("wc_InitMutex: ftruncate() failed");
             return BAD_MUTEX_E;
         }
 
@@ -1597,14 +1597,14 @@ int wolfSSL_CryptHwMutexUnLock(void)
                     MAP_SHARED, shm_fd, 0);
 
         if (addr == MAP_FAILED) {
-            WOLFSSL_MSG("wc_InitMutex: mmap() failed");
+            CI_MSG("wc_InitMutex: mmap() failed");
             return BAD_MUTEX_E;
         }
 
         wcCryptHwSharedMutexPtr = (pthread_mutex_t *)addr;
 
         if (close(shm_fd)) {
-            WOLFSSL_MSG("wc_InitMutex: close() failed");
+            CI_MSG("wc_InitMutex: close() failed");
             return BAD_MUTEX_E;
         }
 
@@ -1612,32 +1612,32 @@ int wolfSSL_CryptHwMutexUnLock(void)
             /* initialize mutex */
             pthread_mutexattr_t attr;
             if (pthread_mutexattr_init(&attr)) {
-                WOLFSSL_MSG("wc_InitMutex: pthread_mutexattr_init() failed");
+                CI_MSG("wc_InitMutex: pthread_mutexattr_init() failed");
                 return BAD_MUTEX_E;
             }
 
             if (pthread_mutexattr_setpshared(&attr,
                                              PTHREAD_PROCESS_SHARED)) {
-                WOLFSSL_MSG(
+                CI_MSG(
                     "wc_InitMutex: pthread_mutexattr_setpshared() failed");
                 return BAD_MUTEX_E;
             }
 
             if (pthread_mutex_init(wcCryptHwSharedMutexPtr, &attr)) {
-                WOLFSSL_MSG("wc_InitMutex: pthread_mutex_init() failed");
+                CI_MSG("wc_InitMutex: pthread_mutex_init() failed");
                 return BAD_MUTEX_E;
             }
         }
 
         if (pthread_once(&key_once_own_hw_mutex, make_key_own_hw_mutex)) {
-            WOLFSSL_MSG("wc_InitMutex: pthread_once() failed");
+            CI_MSG("wc_InitMutex: pthread_once() failed");
             return BAD_MUTEX_E;
         }
 
         return 0;
     }
 
-    int wc_FreeMutex(wolfSSL_Mutex* m)
+    int wc_FreeMutex(cI_Mutex* m)
     {
         void *key_ptr = NULL;
         if (m != &wcCryptHwMutex) {
@@ -1650,7 +1650,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
         if (wcCryptHwSharedMutexPtr) {
             if (munmap((void *)wcCryptHwSharedMutexPtr,
                        sizeof(pthread_mutex_t))) {
-                WOLFSSL_MSG("wc_FreeMutex: munmap() failed");
+                CI_MSG("wc_FreeMutex: munmap() failed");
                 return BAD_MUTEX_E;
             }
 
@@ -1665,7 +1665,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
         return 0;
     }
 
-    static int maxq_LockMutex(wolfSSL_Mutex* m, int trylock)
+    static int maxq_LockMutex(cI_Mutex* m, int trylock)
     {
         void *key_ptr = NULL;
         int ret = 0;
@@ -1716,7 +1716,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
         return 0;
     }
 
-    int wc_LockMutex(wolfSSL_Mutex* m)
+    int wc_LockMutex(cI_Mutex* m)
     {
         return maxq_LockMutex(m, 0);
     }
@@ -1724,14 +1724,14 @@ int wolfSSL_CryptHwMutexUnLock(void)
     int maxq_CryptHwMutexTryLock()
     {
         /* Make sure HW Mutex has been initialized */
-        int ret = wolfSSL_CryptHwMutexInit();
+        int ret = cI_CryptHwMutexInit();
         if (ret == 0) {
             ret = maxq_LockMutex(&wcCryptHwMutex, 1);
         }
         return ret;
     }
 
-    int wc_UnLockMutex(wolfSSL_Mutex* m)
+    int wc_UnLockMutex(cI_Mutex* m)
     {
         void *key_ptr = NULL;
 
@@ -1762,10 +1762,10 @@ int wolfSSL_CryptHwMutexUnLock(void)
         return 0;
     }
 
-#elif defined(WOLFSSL_PTHREADS)
+#elif defined(CI_PTHREADS)
 
-    #ifdef WOLFSSL_USE_RWLOCK
-        int wc_InitRwLock(wolfSSL_RwLock* m)
+    #ifdef CI_USE_RWLOCK
+        int wc_InitRwLock(cI_RwLock* m)
         {
             if (pthread_rwlock_init(m, NULL) == 0)
                 return 0;
@@ -1773,7 +1773,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
                 return BAD_MUTEX_E;
         }
 
-        int wc_FreeRwLock(wolfSSL_RwLock* m)
+        int wc_FreeRwLock(cI_RwLock* m)
         {
             if (pthread_rwlock_destroy(m) == 0)
                 return 0;
@@ -1781,7 +1781,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
                 return BAD_MUTEX_E;
         }
 
-        int wc_LockRwLock_Wr(wolfSSL_RwLock* m)
+        int wc_LockRwLock_Wr(cI_RwLock* m)
         {
             if (pthread_rwlock_wrlock(m) == 0)
                 return 0;
@@ -1789,7 +1789,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
                 return BAD_MUTEX_E;
         }
 
-        int wc_LockRwLock_Rd(wolfSSL_RwLock* m)
+        int wc_LockRwLock_Rd(cI_RwLock* m)
         {
             if (pthread_rwlock_rdlock(m) == 0)
                 return 0;
@@ -1797,7 +1797,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
                 return BAD_MUTEX_E;
         }
 
-        int wc_UnLockRwLock(wolfSSL_RwLock* m)
+        int wc_UnLockRwLock(cI_RwLock* m)
         {
             if (pthread_rwlock_unlock(m) == 0)
                 return 0;
@@ -1806,7 +1806,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
         }
     #endif
 
-    int wc_InitMutex(wolfSSL_Mutex* m)
+    int wc_InitMutex(cI_Mutex* m)
     {
         if (pthread_mutex_init(m, NULL) == 0)
             return 0;
@@ -1815,7 +1815,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
     }
 
 
-    int wc_FreeMutex(wolfSSL_Mutex* m)
+    int wc_FreeMutex(cI_Mutex* m)
     {
         if (pthread_mutex_destroy(m) == 0)
             return 0;
@@ -1824,7 +1824,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
     }
 
 
-    int wc_LockMutex(wolfSSL_Mutex* m)
+    int wc_LockMutex(cI_Mutex* m)
     {
         if (pthread_mutex_lock(m) == 0)
             return 0;
@@ -1833,45 +1833,45 @@ int wolfSSL_CryptHwMutexUnLock(void)
     }
 
 
-    int wc_UnLockMutex(wolfSSL_Mutex* m)
+    int wc_UnLockMutex(cI_Mutex* m)
     {
         if (pthread_mutex_unlock(m) == 0)
             return 0;
         else
             return BAD_MUTEX_E;
     }
-#elif defined(WOLFSSL_LINUXKM)
+#elif defined(CI_LINUXKM)
 
     /* Linux kernel mutex routines are voids, alas. */
 
-    int wc_InitMutex(wolfSSL_Mutex* m)
+    int wc_InitMutex(cI_Mutex* m)
     {
         mutex_init(m);
         return 0;
     }
 
-    int wc_FreeMutex(wolfSSL_Mutex* m)
+    int wc_FreeMutex(cI_Mutex* m)
     {
         mutex_destroy(m);
         return 0;
     }
 
-    int wc_LockMutex(wolfSSL_Mutex* m)
+    int wc_LockMutex(cI_Mutex* m)
     {
         mutex_lock(m);
         return 0;
     }
 
 
-    int wc_UnLockMutex(wolfSSL_Mutex* m)
+    int wc_UnLockMutex(cI_Mutex* m)
     {
         mutex_unlock(m);
         return 0;
     }
 
-#elif defined(WOLFSSL_VXWORKS)
+#elif defined(CI_VXWORKS)
 
-    int wc_InitMutex(wolfSSL_Mutex* m)
+    int wc_InitMutex(cI_Mutex* m)
     {
         if (m) {
             if ((*m = semMCreate(0)) != SEM_ID_NULL)
@@ -1881,7 +1881,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
     }
 
 
-    int wc_FreeMutex(wolfSSL_Mutex* m)
+    int wc_FreeMutex(cI_Mutex* m)
     {
         if (m) {
             if (semDelete(*m) == OK)
@@ -1891,7 +1891,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
     }
 
 
-    int wc_LockMutex(wolfSSL_Mutex* m)
+    int wc_LockMutex(cI_Mutex* m)
     {
         if (m) {
             if (semTake(*m, WAIT_FOREVER) == OK)
@@ -1901,7 +1901,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
     }
 
 
-    int wc_UnLockMutex(wolfSSL_Mutex* m)
+    int wc_UnLockMutex(cI_Mutex* m)
     {
         if (m) {
             if (semGive(*m) == OK)
@@ -1912,16 +1912,16 @@ int wolfSSL_CryptHwMutexUnLock(void)
 
 #elif defined(THREADX)
 
-    int wc_InitMutex(wolfSSL_Mutex* m)
+    int wc_InitMutex(cI_Mutex* m)
     {
-        if (tx_mutex_create(m, "wolfSSL Mutex", TX_NO_INHERIT) == 0)
+        if (tx_mutex_create(m, "cI Mutex", TX_NO_INHERIT) == 0)
             return 0;
         else
             return BAD_MUTEX_E;
     }
 
 
-    int wc_FreeMutex(wolfSSL_Mutex* m)
+    int wc_FreeMutex(cI_Mutex* m)
     {
         if (tx_mutex_delete(m) == 0)
             return 0;
@@ -1930,7 +1930,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
     }
 
 
-    int wc_LockMutex(wolfSSL_Mutex* m)
+    int wc_LockMutex(cI_Mutex* m)
     {
         if (tx_mutex_get(m, TX_WAIT_FOREVER) == 0)
             return 0;
@@ -1938,7 +1938,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
             return BAD_MUTEX_E;
     }
 
-    int wc_UnLockMutex(wolfSSL_Mutex* m)
+    int wc_UnLockMutex(cI_Mutex* m)
     {
         if (tx_mutex_put(m) == 0)
             return 0;
@@ -1946,9 +1946,9 @@ int wolfSSL_CryptHwMutexUnLock(void)
             return BAD_MUTEX_E;
     }
 
-#elif defined(WOLFSSL_DEOS)
+#elif defined(CI_DEOS)
 
-    int wc_InitMutex(wolfSSL_Mutex* m)
+    int wc_InitMutex(cI_Mutex* m)
     {
         mutexStatus mutStat;
         /*
@@ -1960,14 +1960,14 @@ int wolfSSL_CryptHwMutexUnLock(void)
             if (mutStat == mutexSuccess)
                 return 0;
             else{
-                WOLFSSL_MSG("wc_InitMutex failed");
+                CI_MSG("wc_InitMutex failed");
                 return mutStat;
             }
         }
         return BAD_MUTEX_E;
     }
 
-    int wc_FreeMutex(wolfSSL_Mutex* m)
+    int wc_FreeMutex(cI_Mutex* m)
     {
         mutexStatus mutStat;
         if (m) {
@@ -1975,14 +1975,14 @@ int wolfSSL_CryptHwMutexUnLock(void)
             if (mutStat == mutexSuccess)
                 return 0;
             else{
-                WOLFSSL_MSG("wc_FreeMutex failed");
+                CI_MSG("wc_FreeMutex failed");
                 return mutStat;
             }
         }
         return BAD_MUTEX_E;
     }
 
-    int wc_LockMutex(wolfSSL_Mutex* m)
+    int wc_LockMutex(cI_Mutex* m)
     {
         mutexStatus mutStat;
         if (m) {
@@ -1990,14 +1990,14 @@ int wolfSSL_CryptHwMutexUnLock(void)
             if (mutStat == mutexSuccess)
                 return 0;
             else{
-                WOLFSSL_MSG("wc_LockMutex failed");
+                CI_MSG("wc_LockMutex failed");
                 return mutStat;
             }
         }
         return BAD_MUTEX_E;
     }
 
-    int wc_UnLockMutex(wolfSSL_Mutex* m)
+    int wc_UnLockMutex(cI_Mutex* m)
     {
         mutexStatus mutStat;
         if (m) {
@@ -2005,7 +2005,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
             if (mutStat== mutexSuccess)
                 return 0;
             else{
-                WOLFSSL_MSG("wc_UnLockMutex failed");
+                CI_MSG("wc_UnLockMutex failed");
                 return mutStat;
             }
         }
@@ -2023,11 +2023,11 @@ int wolfSSL_CryptHwMutexUnLock(void)
         #define MICRIUM_ERR_CODE(err)    RTOS_ERR_CODE_GET(err)
     #endif
 
-    int wc_InitMutex(wolfSSL_Mutex* m)
+    int wc_InitMutex(cI_Mutex* m)
     {
         MICRIUM_ERR_TYPE err;
 
-        OSMutexCreate(m, "wolfSSL Mutex", &err);
+        OSMutexCreate(m, "cI Mutex", &err);
 
         if (MICRIUM_ERR_CODE(err) == MICRIUM_ERR_NONE)
             return 0;
@@ -2035,7 +2035,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
             return BAD_MUTEX_E;
     }
 
-    int wc_FreeMutex(wolfSSL_Mutex* m)
+    int wc_FreeMutex(cI_Mutex* m)
     {
         #if (OS_CFG_MUTEX_DEL_EN == DEF_ENABLED)
             MICRIUM_ERR_TYPE err;
@@ -2052,7 +2052,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
         #endif
     }
 
-    int wc_LockMutex(wolfSSL_Mutex* m)
+    int wc_LockMutex(cI_Mutex* m)
     {
         MICRIUM_ERR_TYPE err;
 
@@ -2064,7 +2064,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
             return BAD_MUTEX_E;
     }
 
-    int wc_UnLockMutex(wolfSSL_Mutex* m)
+    int wc_UnLockMutex(cI_Mutex* m)
     {
         MICRIUM_ERR_TYPE err;
 
@@ -2078,21 +2078,21 @@ int wolfSSL_CryptHwMutexUnLock(void)
 
 #elif defined(EBSNET)
     #if (defined(RTPLATFORM) && (RTPLATFORM != 0))
-    int wc_InitMutex(wolfSSL_Mutex* m)
+    int wc_InitMutex(cI_Mutex* m)
     {
-        if (rtp_sig_mutex_alloc(m, "wolfSSL Mutex") == -1)
+        if (rtp_sig_mutex_alloc(m, "cI Mutex") == -1)
             return BAD_MUTEX_E;
         else
             return 0;
     }
 
-    int wc_FreeMutex(wolfSSL_Mutex* m)
+    int wc_FreeMutex(cI_Mutex* m)
     {
         rtp_sig_mutex_free(*m);
         return 0;
     }
 
-    int wc_LockMutex(wolfSSL_Mutex* m)
+    int wc_LockMutex(cI_Mutex* m)
     {
         if (rtp_sig_mutex_claim_timed(*m, RTIP_INF) == 0)
             return 0;
@@ -2100,7 +2100,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
             return BAD_MUTEX_E;
     }
 
-    int wc_UnLockMutex(wolfSSL_Mutex* m)
+    int wc_UnLockMutex(cI_Mutex* m)
     {
         rtp_sig_mutex_release(*m);
         return 0;
@@ -2119,13 +2119,13 @@ int wolfSSL_CryptHwMutexUnLock(void)
         return(retval);
     }
     #else
-    static int rtip_semaphore_build(wolfSSL_Mutex *m)
+    static int rtip_semaphore_build(cI_Mutex *m)
     {
         KS_SEMAPHORE_BUILD(m)
         return(RTP_TRUE);
     }
 
-    int wc_InitMutex(wolfSSL_Mutex* m)
+    int wc_InitMutex(cI_Mutex* m)
     {
         if (rtip_semaphore_build(m) == RTP_FALSE)
             return BAD_MUTEX_E;
@@ -2133,13 +2133,13 @@ int wolfSSL_CryptHwMutexUnLock(void)
             return 0;
     }
 
-    int wc_FreeMutex(wolfSSL_Mutex* m)
+    int wc_FreeMutex(cI_Mutex* m)
     {
         KS_SEMAPHORE_FREE(*m);
         return 0;
     }
 
-    int wc_LockMutex(wolfSSL_Mutex* m)
+    int wc_LockMutex(cI_Mutex* m)
     {
         if (KS_SEMAPHORE_GET(*m))
             return 0;
@@ -2147,7 +2147,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
             return BAD_MUTEX_E;
     }
 
-    int wc_UnLockMutex(wolfSSL_Mutex* m)
+    int wc_UnLockMutex(cI_Mutex* m)
     {
         KS_SEMAPHORE_GIVE(*m);
         return 0;
@@ -2181,7 +2181,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
 
 #elif defined(FREESCALE_MQX) || defined(FREESCALE_KSDK_MQX)
 
-    int wc_InitMutex(wolfSSL_Mutex* m)
+    int wc_InitMutex(cI_Mutex* m)
     {
         if (_mutex_init(m, NULL) == MQX_EOK)
             return 0;
@@ -2189,7 +2189,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
             return BAD_MUTEX_E;
     }
 
-    int wc_FreeMutex(wolfSSL_Mutex* m)
+    int wc_FreeMutex(cI_Mutex* m)
     {
         if (_mutex_destroy(m) == MQX_EOK)
             return 0;
@@ -2197,7 +2197,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
             return BAD_MUTEX_E;
     }
 
-    int wc_LockMutex(wolfSSL_Mutex* m)
+    int wc_LockMutex(cI_Mutex* m)
     {
         if (_mutex_lock(m) == MQX_EOK)
             return 0;
@@ -2205,7 +2205,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
             return BAD_MUTEX_E;
     }
 
-    int wc_UnLockMutex(wolfSSL_Mutex* m)
+    int wc_UnLockMutex(cI_Mutex* m)
     {
         if (_mutex_unlock(m) == MQX_EOK)
             return 0;
@@ -2213,10 +2213,10 @@ int wolfSSL_CryptHwMutexUnLock(void)
             return BAD_MUTEX_E;
     }
 
-#elif defined(WOLFSSL_TIRTOS)
+#elif defined(CI_TIRTOS)
     #include <xdc/runtime/Error.h>
 
-    int wc_InitMutex(wolfSSL_Mutex* m)
+    int wc_InitMutex(cI_Mutex* m)
     {
         Semaphore_Params params;
         Error_Block eb;
@@ -2235,30 +2235,30 @@ int wolfSSL_CryptHwMutexUnLock(void)
             return 0;
     }
 
-    int wc_FreeMutex(wolfSSL_Mutex* m)
+    int wc_FreeMutex(cI_Mutex* m)
     {
         Semaphore_delete(m);
 
         return 0;
     }
 
-    int wc_LockMutex(wolfSSL_Mutex* m)
+    int wc_LockMutex(cI_Mutex* m)
     {
         Semaphore_pend(*m, BIOS_WAIT_FOREVER);
 
         return 0;
     }
 
-    int wc_UnLockMutex(wolfSSL_Mutex* m)
+    int wc_UnLockMutex(cI_Mutex* m)
     {
         Semaphore_post(*m);
 
         return 0;
     }
 
-#elif defined(WOLFSSL_uITRON4)
+#elif defined(CI_uITRON4)
 
-    int wc_InitMutex(wolfSSL_Mutex* m)
+    int wc_InitMutex(cI_Mutex* m)
     {
         int iReturn;
         m->sem.sematr  = TA_TFIFO;
@@ -2275,34 +2275,34 @@ int wolfSSL_CryptHwMutexUnLock(void)
         return iReturn;
     }
 
-    int wc_FreeMutex(wolfSSL_Mutex* m)
+    int wc_FreeMutex(cI_Mutex* m)
     {
         del_sem( m->id );
         return 0;
     }
 
-    int wc_LockMutex(wolfSSL_Mutex* m)
+    int wc_LockMutex(cI_Mutex* m)
     {
         wai_sem(m->id);
         return 0;
     }
 
-    int wc_UnLockMutex(wolfSSL_Mutex* m)
+    int wc_UnLockMutex(cI_Mutex* m)
     {
         sig_sem(m->id);
         return 0;
     }
 
     /****  uITRON malloc/free ***/
-    static ID ID_wolfssl_MPOOL = 0;
-    static T_CMPL wolfssl_MPOOL = {TA_TFIFO, 0, NULL, "wolfSSL_MPOOL"};
+    static ID ID_ci_MPOOL = 0;
+    static T_CMPL ci_MPOOL = {TA_TFIFO, 0, NULL, "cI_MPOOL"};
 
     int uITRON4_minit(size_t poolsz) {
         ER ercd;
-        wolfssl_MPOOL.mplsz = poolsz;
-        ercd = acre_mpl(&wolfssl_MPOOL);
+        ci_MPOOL.mplsz = poolsz;
+        ercd = acre_mpl(&ci_MPOOL);
         if (ercd > 0) {
-            ID_wolfssl_MPOOL = ercd;
+            ID_ci_MPOOL = ercd;
             return 0;
         } else {
             return -1;
@@ -2312,7 +2312,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
     void *uITRON4_malloc(size_t sz) {
         ER ercd;
         void *p = NULL;
-        ercd = get_mpl(ID_wolfssl_MPOOL, sz, (VP)&p);
+        ercd = get_mpl(ID_ci_MPOOL, sz, (VP)&p);
         if (ercd == E_OK) {
             return p;
         } else {
@@ -2324,10 +2324,10 @@ int wolfSSL_CryptHwMutexUnLock(void)
       ER ercd;
       void *newp = NULL;
       if(p) {
-          ercd = get_mpl(ID_wolfssl_MPOOL, sz, (VP)&newp);
+          ercd = get_mpl(ID_ci_MPOOL, sz, (VP)&newp);
           if ((ercd == E_OK) && (newp != NULL)) {
               XMEMCPY(newp, p, sz);
-              ercd = rel_mpl(ID_wolfssl_MPOOL, (VP)p);
+              ercd = rel_mpl(ID_ci_MPOOL, (VP)p);
               if (ercd == E_OK) {
                   return newp;
               }
@@ -2338,7 +2338,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
 
     void uITRON4_free(void *p) {
         ER ercd;
-        ercd = rel_mpl(ID_wolfssl_MPOOL, (VP)p);
+        ercd = rel_mpl(ID_ci_MPOOL, (VP)p);
         if (ercd == E_OK) {
             return;
         } else {
@@ -2346,9 +2346,9 @@ int wolfSSL_CryptHwMutexUnLock(void)
         }
     }
 
-#elif defined(WOLFSSL_uTKERNEL2)
+#elif defined(CI_uTKERNEL2)
 
-    int wc_InitMutex(wolfSSL_Mutex* m)
+    int wc_InitMutex(cI_Mutex* m)
     {
         int iReturn;
         m->sem.sematr  = TA_TFIFO;
@@ -2364,39 +2364,39 @@ int wolfSSL_CryptHwMutexUnLock(void)
         return iReturn;
     }
 
-    int wc_FreeMutex(wolfSSL_Mutex* m)
+    int wc_FreeMutex(cI_Mutex* m)
     {
         tk_del_sem(m->id);
         return 0;
     }
 
-    int wc_LockMutex(wolfSSL_Mutex* m)
+    int wc_LockMutex(cI_Mutex* m)
     {
         tk_wai_sem(m->id, 1, TMO_FEVR);
         return 0;
     }
 
-    int wc_UnLockMutex(wolfSSL_Mutex* m)
+    int wc_UnLockMutex(cI_Mutex* m)
     {
         tk_sig_sem(m->id, 1);
         return 0;
     }
 
     /****  uT-Kernel malloc/free ***/
-    static ID ID_wolfssl_MPOOL = 0;
-    static T_CMPL wolfssl_MPOOL = {
+    static ID ID_ci_MPOOL = 0;
+    static T_CMPL ci_MPOOL = {
         NULL,       /* Extended information */
         TA_TFIFO,   /* Memory pool attribute */
         0,          /* Size of whole memory pool (byte) */
-        "wolfSSL"   /* Object name (max 8-char) */
+        "cI"   /* Object name (max 8-char) */
     };
 
     int uTKernel_init_mpool(unsigned int sz) {
         ER ercd;
-        wolfssl_MPOOL.mplsz = sz;
-        ercd = tk_cre_mpl(&wolfssl_MPOOL);
+        ci_MPOOL.mplsz = sz;
+        ercd = tk_cre_mpl(&ci_MPOOL);
         if (ercd > 0) {
-            ID_wolfssl_MPOOL = ercd;
+            ID_ci_MPOOL = ercd;
             return 0;
         } else {
             return (int)ercd;
@@ -2406,7 +2406,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
     void *uTKernel_malloc(unsigned int sz) {
         ER ercd;
         void *p = NULL;
-        ercd = tk_get_mpl(ID_wolfssl_MPOOL, sz, (VP)&p, TMO_FEVR);
+        ercd = tk_get_mpl(ID_ci_MPOOL, sz, (VP)&p, TMO_FEVR);
         if (ercd == E_OK) {
             return p;
         } else {
@@ -2418,10 +2418,10 @@ int wolfSSL_CryptHwMutexUnLock(void)
       ER ercd;
       void *newp = NULL;
       if (p) {
-          ercd = tk_get_mpl(ID_wolfssl_MPOOL, sz, (VP)&newp, TMO_FEVR);
+          ercd = tk_get_mpl(ID_ci_MPOOL, sz, (VP)&newp, TMO_FEVR);
           if ((ercd == E_OK) && (newp != NULL)) {
               XMEMCPY(newp, p, sz);
-              ercd = tk_rel_mpl(ID_wolfssl_MPOOL, (VP)p);
+              ercd = tk_rel_mpl(ID_ci_MPOOL, (VP)p);
               if (ercd == E_OK) {
                   return newp;
               }
@@ -2432,7 +2432,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
 
     void uTKernel_free(void *p) {
         ER ercd;
-        ercd = tk_rel_mpl(ID_wolfssl_MPOOL, (VP)p);
+        ercd = tk_rel_mpl(ID_ci_MPOOL, (VP)p);
         if (ercd == E_OK) {
             return;
         } else {
@@ -2440,9 +2440,9 @@ int wolfSSL_CryptHwMutexUnLock(void)
         }
     }
 
-#elif defined (WOLFSSL_FROSTED)
+#elif defined (CI_FROSTED)
 
-    int wc_InitMutex(wolfSSL_Mutex* m)
+    int wc_InitMutex(cI_Mutex* m)
     {
         *m = mutex_init();
         if (*m)
@@ -2451,40 +2451,40 @@ int wolfSSL_CryptHwMutexUnLock(void)
             return -1;
     }
 
-    int wc_FreeMutex(wolfSSL_Mutex* m)
+    int wc_FreeMutex(cI_Mutex* m)
     {
         mutex_destroy(*m);
         return(0);
     }
 
-    int wc_LockMutex(wolfSSL_Mutex* m)
+    int wc_LockMutex(cI_Mutex* m)
     {
         mutex_lock(*m);
         return 0;
     }
 
-    int wc_UnLockMutex(wolfSSL_Mutex* m)
+    int wc_UnLockMutex(cI_Mutex* m)
     {
         mutex_unlock(*m);
         return 0;
     }
 
-#elif defined(WOLFSSL_CMSIS_RTOS)
+#elif defined(CI_CMSIS_RTOS)
 
     #define CMSIS_NMUTEX 10
-    osMutexDef(wolfSSL_mt0);  osMutexDef(wolfSSL_mt1);  osMutexDef(wolfSSL_mt2);
-    osMutexDef(wolfSSL_mt3);  osMutexDef(wolfSSL_mt4);  osMutexDef(wolfSSL_mt5);
-    osMutexDef(wolfSSL_mt6);  osMutexDef(wolfSSL_mt7);  osMutexDef(wolfSSL_mt8);
-    osMutexDef(wolfSSL_mt9);
+    osMutexDef(cI_mt0);  osMutexDef(cI_mt1);  osMutexDef(cI_mt2);
+    osMutexDef(cI_mt3);  osMutexDef(cI_mt4);  osMutexDef(cI_mt5);
+    osMutexDef(cI_mt6);  osMutexDef(cI_mt7);  osMutexDef(cI_mt8);
+    osMutexDef(cI_mt9);
 
-    static const osMutexDef_t *CMSIS_mutex[] = { osMutex(wolfSSL_mt0),
-        osMutex(wolfSSL_mt1),    osMutex(wolfSSL_mt2),   osMutex(wolfSSL_mt3),
-        osMutex(wolfSSL_mt4),    osMutex(wolfSSL_mt5),   osMutex(wolfSSL_mt6),
-        osMutex(wolfSSL_mt7),    osMutex(wolfSSL_mt8),   osMutex(wolfSSL_mt9) };
+    static const osMutexDef_t *CMSIS_mutex[] = { osMutex(cI_mt0),
+        osMutex(cI_mt1),    osMutex(cI_mt2),   osMutex(cI_mt3),
+        osMutex(cI_mt4),    osMutex(cI_mt5),   osMutex(cI_mt6),
+        osMutex(cI_mt7),    osMutex(cI_mt8),   osMutex(cI_mt9) };
 
     static osMutexId CMSIS_mutexID[CMSIS_NMUTEX] = {0};
 
-    int wc_InitMutex(wolfSSL_Mutex* m)
+    int wc_InitMutex(cI_Mutex* m)
     {
         int i;
         for (i=0; i<CMSIS_NMUTEX; i++) {
@@ -2497,7 +2497,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
         return -1;
     }
 
-    int wc_FreeMutex(wolfSSL_Mutex* m)
+    int wc_FreeMutex(cI_Mutex* m)
     {
         int i;
         osMutexDelete   (*m);
@@ -2510,23 +2510,23 @@ int wolfSSL_CryptHwMutexUnLock(void)
         return(-1);
     }
 
-    int wc_LockMutex(wolfSSL_Mutex* m)
+    int wc_LockMutex(cI_Mutex* m)
     {
         osMutexWait(*m, osWaitForever);
         return(0);
     }
 
-    int wc_UnLockMutex(wolfSSL_Mutex* m)
+    int wc_UnLockMutex(cI_Mutex* m)
     {
         osMutexRelease (*m);
         return 0;
     }
 
-#elif defined(WOLFSSL_CMSIS_RTOSv2)
-    int wc_InitMutex(wolfSSL_Mutex *m)
+#elif defined(CI_CMSIS_RTOSv2)
+    int wc_InitMutex(cI_Mutex *m)
     {
         static const osMutexAttr_t attr = {
-            "wolfSSL_mutex", osMutexRecursive, NULL, 0};
+            "cI_mutex", osMutexRecursive, NULL, 0};
 
         if ((*m = osMutexNew(&attr)) != NULL)
             return 0;
@@ -2534,7 +2534,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
             return BAD_MUTEX_E;
     }
 
-    int wc_FreeMutex(wolfSSL_Mutex *m)
+    int wc_FreeMutex(cI_Mutex *m)
     {
         if (osMutexDelete(*m) == osOK)
             return 0;
@@ -2543,7 +2543,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
     }
 
 
-    int wc_LockMutex(wolfSSL_Mutex *m)
+    int wc_LockMutex(cI_Mutex *m)
     {
         if (osMutexAcquire(*m, osWaitForever) == osOK)
             return 0;
@@ -2551,7 +2551,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
             return BAD_MUTEX_E;
     }
 
-    int wc_UnLockMutex(wolfSSL_Mutex *m)
+    int wc_UnLockMutex(cI_Mutex *m)
     {
         if (osMutexRelease(*m) == osOK)
             return 0;
@@ -2559,26 +2559,26 @@ int wolfSSL_CryptHwMutexUnLock(void)
             return BAD_MUTEX_E;
     }
 
-#elif defined(WOLFSSL_MDK_ARM)
+#elif defined(CI_MDK_ARM)
 
-    int wc_InitMutex(wolfSSL_Mutex* m)
+    int wc_InitMutex(cI_Mutex* m)
     {
         os_mut_init (m);
         return 0;
     }
 
-    int wc_FreeMutex(wolfSSL_Mutex* m)
+    int wc_FreeMutex(cI_Mutex* m)
     {
         return(0);
     }
 
-    int wc_LockMutex(wolfSSL_Mutex* m)
+    int wc_LockMutex(cI_Mutex* m)
     {
         os_mut_wait (m, 0xffff);
         return(0);
     }
 
-    int wc_UnLockMutex(wolfSSL_Mutex* m)
+    int wc_UnLockMutex(cI_Mutex* m)
     {
         os_mut_release (m);
         return 0;
@@ -2586,7 +2586,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
 
 #elif defined(INTIME_RTOS)
 
-    int wc_InitMutex(wolfSSL_Mutex* m)
+    int wc_InitMutex(cI_Mutex* m)
     {
         int ret = 0;
 
@@ -2606,7 +2606,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
         return ret;
     }
 
-    int wc_FreeMutex(wolfSSL_Mutex* m)
+    int wc_FreeMutex(cI_Mutex* m)
     {
         int ret = 0;
         BOOLEAN del;
@@ -2623,7 +2623,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
         return ret;
     }
 
-    int wc_LockMutex(wolfSSL_Mutex* m)
+    int wc_LockMutex(cI_Mutex* m)
     {
         int ret = 0;
         DWORD lck;
@@ -2644,7 +2644,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
         return ret;
     }
 
-    int wc_UnLockMutex(wolfSSL_Mutex* m)
+    int wc_UnLockMutex(cI_Mutex* m)
     {
         int ret = 0;
         BOOLEAN rel;
@@ -2662,12 +2662,12 @@ int wolfSSL_CryptHwMutexUnLock(void)
         return ret;
     }
 
-#elif defined(WOLFSSL_NUCLEUS_1_2)
+#elif defined(CI_NUCLEUS_1_2)
 
-    int wc_InitMutex(wolfSSL_Mutex* m)
+    int wc_InitMutex(cI_Mutex* m)
     {
         /* Call the Nucleus function to create the semaphore */
-        if (NU_Create_Semaphore(m, "WOLFSSL_MTX", 1,
+        if (NU_Create_Semaphore(m, "CI_MTX", 1,
                                 NU_PRIORITY) == NU_SUCCESS) {
             return 0;
         }
@@ -2675,7 +2675,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
         return BAD_MUTEX_E;
     }
 
-    int wc_FreeMutex(wolfSSL_Mutex* m)
+    int wc_FreeMutex(cI_Mutex* m)
     {
         if (NU_Delete_Semaphore(m) == NU_SUCCESS)
             return 0;
@@ -2683,7 +2683,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
         return BAD_MUTEX_E;
     }
 
-    int wc_LockMutex(wolfSSL_Mutex* m)
+    int wc_LockMutex(cI_Mutex* m)
     {
         /* passing suspend task option */
         if (NU_Obtain_Semaphore(m, NU_SUSPEND) == NU_SUCCESS)
@@ -2692,7 +2692,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
         return BAD_MUTEX_E;
     }
 
-    int wc_UnLockMutex(wolfSSL_Mutex* m)
+    int wc_UnLockMutex(cI_Mutex* m)
     {
         if (NU_Release_Semaphore(m) == NU_SUCCESS)
             return 0;
@@ -2700,21 +2700,21 @@ int wolfSSL_CryptHwMutexUnLock(void)
         return BAD_MUTEX_E;
     }
 
-#elif defined(WOLFSSL_ZEPHYR)
+#elif defined(CI_ZEPHYR)
 
-    int wc_InitMutex(wolfSSL_Mutex* m)
+    int wc_InitMutex(cI_Mutex* m)
     {
         k_mutex_init(m);
 
         return 0;
     }
 
-    int wc_FreeMutex(wolfSSL_Mutex* m)
+    int wc_FreeMutex(cI_Mutex* m)
     {
         return 0;
     }
 
-    int wc_LockMutex(wolfSSL_Mutex* m)
+    int wc_LockMutex(cI_Mutex* m)
     {
         int ret = 0;
 
@@ -2724,16 +2724,16 @@ int wolfSSL_CryptHwMutexUnLock(void)
         return ret;
     }
 
-    int wc_UnLockMutex(wolfSSL_Mutex* m)
+    int wc_UnLockMutex(cI_Mutex* m)
     {
         k_mutex_unlock(m);
 
         return 0;
     }
 
-#elif defined(WOLFSSL_TELIT_M2MB)
+#elif defined(CI_TELIT_M2MB)
 
-    int wc_InitMutex(wolfSSL_Mutex* m)
+    int wc_InitMutex(cI_Mutex* m)
     {
         M2MB_OS_RESULT_E        osRes;
         M2MB_OS_MTX_ATTR_HANDLE mtxAttrHandle;
@@ -2758,7 +2758,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
         return 0;
     }
 
-    int wc_FreeMutex(wolfSSL_Mutex* m)
+    int wc_FreeMutex(cI_Mutex* m)
     {
         M2MB_OS_RESULT_E osRes;
 
@@ -2773,7 +2773,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
         return 0;
     }
 
-    int wc_LockMutex(wolfSSL_Mutex* m)
+    int wc_LockMutex(cI_Mutex* m)
     {
         M2MB_OS_RESULT_E osRes;
 
@@ -2788,7 +2788,7 @@ int wolfSSL_CryptHwMutexUnLock(void)
         return 0;
     }
 
-    int wc_UnLockMutex(wolfSSL_Mutex* m)
+    int wc_UnLockMutex(cI_Mutex* m)
     {
         M2MB_OS_RESULT_E osRes;
 
@@ -2803,9 +2803,9 @@ int wolfSSL_CryptHwMutexUnLock(void)
         return 0;
     }
 
-#elif defined(WOLFSSL_EMBOS)
+#elif defined(CI_EMBOS)
 
-    int wc_InitMutex(wolfSSL_Mutex* m)
+    int wc_InitMutex(cI_Mutex* m)
     {
         int ret;
 
@@ -2818,19 +2818,19 @@ int wolfSSL_CryptHwMutexUnLock(void)
         return ret;
     }
 
-    int wc_FreeMutex(wolfSSL_Mutex* m)
+    int wc_FreeMutex(cI_Mutex* m)
     {
         OS_MUTEX_Delete((OS_MUTEX*) m);
         return 0;
     }
 
-    int wc_LockMutex(wolfSSL_Mutex* m)
+    int wc_LockMutex(cI_Mutex* m)
     {
         OS_MUTEX_LockBlocked((OS_MUTEX*) m);
         return 0;
     }
 
-    int wc_UnLockMutex(wolfSSL_Mutex* m)
+    int wc_UnLockMutex(cI_Mutex* m)
     {
         OS_MUTEX_Unlock((OS_MUTEX*) m);
         return 0;
@@ -2838,16 +2838,16 @@ int wolfSSL_CryptHwMutexUnLock(void)
 
 #elif defined(NETOS)
 
-    int wc_InitMutex(wolfSSL_Mutex* m)
+    int wc_InitMutex(cI_Mutex* m)
     {
-        if (tx_mutex_create(&ready->mutex, "wolfSSL Lock", TX_INHERIT)
+        if (tx_mutex_create(&ready->mutex, "cI Lock", TX_INHERIT)
                 == TX_SUCCESS)
             return 0;
         else
             return BAD_MUTEX_E;
     }
 
-    int wc_FreeMutex(wolfSSL_Mutex* m)
+    int wc_FreeMutex(cI_Mutex* m)
     {
         if (tx_mutex_delete(&ready->mutex) == TX_SUCCESS)
             return 0;
@@ -2855,53 +2855,53 @@ int wolfSSL_CryptHwMutexUnLock(void)
             return BAD_MUTEX_E;
     }
 
-    int wc_LockMutex(wolfSSL_Mutex* m)
+    int wc_LockMutex(cI_Mutex* m)
     {
 
     }
 
-    int wc_UnLockMutex(wolfSSL_Mutex* m)
+    int wc_UnLockMutex(cI_Mutex* m)
     {
 
     }
 
-#elif defined(WOLFSSL_USER_MUTEX)
+#elif defined(CI_USER_MUTEX)
 
     /* Use user own mutex */
 
     /*
-    int wc_InitMutex(wolfSSL_Mutex* m) { ... }
-    int wc_FreeMutex(wolfSSL_Mutex *m) { ... }
-    int wc_LockMutex(wolfSSL_Mutex *m) { ... }
-    int wc_UnLockMutex(wolfSSL_Mutex *m) { ... }
+    int wc_InitMutex(cI_Mutex* m) { ... }
+    int wc_FreeMutex(cI_Mutex *m) { ... }
+    int wc_LockMutex(cI_Mutex *m) { ... }
+    int wc_UnLockMutex(cI_Mutex *m) { ... }
     */
 
 #else
     #warning No mutex handling defined
 
 #endif
-#if !defined(WOLFSSL_USE_RWLOCK) || defined(SINGLE_THREADED)
-    int wc_InitRwLock(wolfSSL_RwLock* m)
+#if !defined(CI_USE_RWLOCK) || defined(SINGLE_THREADED)
+    int wc_InitRwLock(cI_RwLock* m)
     {
         return wc_InitMutex(m);
     }
 
-    int wc_FreeRwLock(wolfSSL_RwLock* m)
+    int wc_FreeRwLock(cI_RwLock* m)
     {
         return wc_FreeMutex(m);
     }
 
-    int wc_LockRwLock_Wr(wolfSSL_RwLock* m)
+    int wc_LockRwLock_Wr(cI_RwLock* m)
     {
         return wc_LockMutex(m);
     }
 
-    int wc_LockRwLock_Rd(wolfSSL_RwLock* m)
+    int wc_LockRwLock_Rd(cI_RwLock* m)
     {
         return wc_LockMutex(m);
     }
 
-    int wc_UnLockRwLock(wolfSSL_RwLock* m)
+    int wc_UnLockRwLock(cI_RwLock* m)
     {
         return wc_UnLockMutex(m);
     }
@@ -2932,7 +2932,7 @@ time_t windows_time(time_t* timer)
 }
 #endif /*  _WIN32_WCE */
 
-#if defined(WOLFSSL_APACHE_MYNEWT)
+#if defined(CI_APACHE_MYNEWT)
 #include "os/os_time.h"
 
 time_t mynewt_time(time_t* timer)
@@ -2946,9 +2946,9 @@ time_t mynewt_time(time_t* timer)
     }
     return now;
 }
-#endif /* WOLFSSL_APACHE_MYNEWT */
+#endif /* CI_APACHE_MYNEWT */
 
-#if defined(WOLFSSL_GMTIME)
+#if defined(CI_GMTIME)
 struct tm* gmtime_r(const time_t* timer, struct tm *ret)
 {
     #define YEAR0          1900
@@ -2990,7 +2990,7 @@ struct tm* gmtime_r(const time_t* timer, struct tm *ret)
     }
 
     ret->tm_mday  = (int)++dayno;
-#ifndef WOLFSSL_LINUXKM
+#ifndef CI_LINUXKM
     ret->tm_isdst = 0;
 #endif
 
@@ -3002,7 +3002,7 @@ struct tm* gmtime(const time_t* timer) {
     return gmtime_r(timer, &st_time);
 }
 
-#endif /* WOLFSSL_GMTIME */
+#endif /* CI_GMTIME */
 
 
 #if defined(HAVE_RTP_SYS)
@@ -3057,7 +3057,7 @@ time_t pic32_time(time_t* timer)
 
 #endif /* MICROCHIP_TCPIP || MICROCHIP_TCPIP_V5 */
 
-#if defined(WOLFSSL_DEOS) || defined(WOLFSSL_DEOS_RTEMS)
+#if defined(CI_DEOS) || defined(CI_DEOS_RTEMS)
 
 time_t deos_time(time_t* timer)
 {
@@ -3074,7 +3074,7 @@ time_t deos_time(time_t* timer)
         return (time_t) *systemTickPtr/systemTickTimeInHz;
     #endif
 }
-#endif /* WOLFSSL_DEOS || WOLFSSL_DEOS_RTEMS */
+#endif /* CI_DEOS || CI_DEOS_RTEMS */
 
 #if defined(FREESCALE_RTC)
 #include "fsl_rtc.h"
@@ -3146,7 +3146,7 @@ time_t mqx_time(time_t* timer)
 #endif /* FREESCALE_MQX || FREESCALE_KSDK_MQX */
 
 
-#if defined(WOLFSSL_TIRTOS) && defined(USER_TIME)
+#if defined(CI_TIRTOS) && defined(USER_TIME)
 
 time_t XTIME(time_t * timer)
 {
@@ -3160,9 +3160,9 @@ time_t XTIME(time_t * timer)
     return sec;
 }
 
-#endif /* WOLFSSL_TIRTOS */
+#endif /* CI_TIRTOS */
 
-#if defined(WOLFSSL_XILINX)
+#if defined(CI_XILINX)
 #include "xrtcpsu.h"
 
 time_t xilinx_time(time_t * timer)
@@ -3177,7 +3177,7 @@ time_t xilinx_time(time_t * timer)
             sec = (time_t)XRtcPsu_GetCurrentTime(&rtc);
         }
         else {
-            WOLFSSL_MSG("Unable to initialize RTC");
+            CI_MSG("Unable to initialize RTC");
         }
     }
 
@@ -3187,9 +3187,9 @@ time_t xilinx_time(time_t * timer)
     return sec;
 }
 
-#endif /* WOLFSSL_XILINX */
+#endif /* CI_XILINX */
 
-#if defined(WOLFSSL_ZEPHYR)
+#if defined(CI_ZEPHYR)
 
 time_t z_time(time_t * timer)
 {
@@ -3242,28 +3242,28 @@ time_t z_time(time_t * timer)
     return ts.tv_sec;
 }
 
-#endif /* WOLFSSL_ZEPHYR */
+#endif /* CI_ZEPHYR */
 
 
-#if defined(WOLFSSL_WICED)
-    #ifndef WOLFSSL_WICED_PSEUDO_UNIX_EPOCH_TIME
-        #error Please define WOLFSSL_WICED_PSEUDO_UNIX_EPOCH_TIME at build time.
-    #endif /* WOLFSSL_WICED_PSEUDO_UNIX_EPOCH_TIME */
+#if defined(CI_WICED)
+    #ifndef CI_WICED_PSEUDO_UNIX_EPOCH_TIME
+        #error Please define CI_WICED_PSEUDO_UNIX_EPOCH_TIME at build time.
+    #endif /* CI_WICED_PSEUDO_UNIX_EPOCH_TIME */
 
 time_t wiced_pseudo_unix_epoch_time(time_t * timer)
 {
     time_t epoch_time;
     /* The time() function return uptime on WICED platform. */
-    epoch_time = time(NULL) + WOLFSSL_WICED_PSEUDO_UNIX_EPOCH_TIME;
+    epoch_time = time(NULL) + CI_WICED_PSEUDO_UNIX_EPOCH_TIME;
 
     if (timer != NULL) {
         *timer = epoch_time;
     }
     return epoch_time;
 }
-#endif /* WOLFSSL_WICED */
+#endif /* CI_WICED */
 
-#ifdef WOLFSSL_TELIT_M2MB
+#ifdef CI_TELIT_M2MB
     time_t m2mb_xtime(time_t * timer)
     {
         time_t myTime = 0;
@@ -3279,7 +3279,7 @@ time_t wiced_pseudo_unix_epoch_time(time_t * timer)
         }
         return myTime;
     }
-    #ifdef WOLFSSL_TLS13
+    #ifdef CI_TLS13
     time_t m2mb_xtime_ms(time_t * timer)
     {
         time_t myTime = 0;
@@ -3295,7 +3295,7 @@ time_t wiced_pseudo_unix_epoch_time(time_t * timer)
         }
         return myTime;
     }
-    #endif /* WOLFSSL_TLS13 */
+    #endif /* CI_TLS13 */
     #ifndef NO_CRYPT_BENCHMARK
     double m2mb_xtime_bench(int reset)
     {
@@ -3313,10 +3313,10 @@ time_t wiced_pseudo_unix_epoch_time(time_t * timer)
         return myTime;
     }
     #endif /* !NO_CRYPT_BENCHMARK */
-#endif /* WOLFSSL_TELIT_M2MB */
+#endif /* CI_TELIT_M2MB */
 
 
-#if defined(WOLFSSL_LINUXKM)
+#if defined(CI_LINUXKM)
 time_t time(time_t * timer)
 {
     time_t ret;
@@ -3337,7 +3337,7 @@ time_t time(time_t * timer)
         *timer = ret;
     return ret;
 }
-#endif /* WOLFSSL_LINUXKM */
+#endif /* CI_LINUXKM */
 
 #ifdef HAL_RTC_MODULE_ENABLED
 extern RTC_HandleTypeDef hrtc;
@@ -3373,7 +3373,7 @@ time_t stm32_hal_time(time_t *t1)
 
 #endif /* !NO_ASN_TIME */
 
-#if !defined(WOLFSSL_LEANPSK) && !defined(STRING_USER)
+#if !defined(CI_LEANPSK) && !defined(STRING_USER)
 char* mystrnstr(const char* s1, const char* s2, unsigned int n)
 {
     unsigned int s2_len = (unsigned int)XSTRLEN(s2);
@@ -3394,7 +3394,7 @@ char* mystrnstr(const char* s1, const char* s2, unsigned int n)
 #endif
 
 /* custom memory wrappers */
-#ifdef WOLFSSL_NUCLEUS_1_2
+#ifdef CI_NUCLEUS_1_2
 
     /* system memory pool */
     extern NU_MEMORY_POOL System_Memory;
@@ -3450,18 +3450,18 @@ char* mystrnstr(const char* s1, const char* s2, unsigned int n)
             NU_Deallocate_Memory(ptr);
     }
 
-#endif /* WOLFSSL_NUCLEUS_1_2 */
+#endif /* CI_NUCLEUS_1_2 */
 
-#if defined(WOLFSSL_TI_CRYPT) || defined(WOLFSSL_TI_HASH)
+#if defined(CI_TI_CRYPT) || defined(CI_TI_HASH)
     #include <wolfcrypt/src/port/ti/ti-ccm.c>  /* initialize and Mutex for TI Crypt Engine */
     #include <wolfcrypt/src/port/ti/ti-hash.c> /* md5, sha1, sha224, sha256 */
 #endif
 
-#if defined(WOLFSSL_CRYPTOCELL)
-    #define WOLFSSL_CRYPTOCELL_C
+#if defined(CI_CRYPTOCELL)
+    #define CI_CRYPTOCELL_C
     #include <wolfcrypt/src/port/arm/cryptoCell.c> /* CC310, RTC and RNG */
     #if !defined(NO_SHA256)
-        #define WOLFSSL_CRYPTOCELL_HASH_C
+        #define CI_CRYPTOCELL_HASH_C
         #include <wolfcrypt/src/port/arm/cryptoCellHash.c> /* sha256 */
     #endif
 #endif
@@ -3470,9 +3470,9 @@ char* mystrnstr(const char* s1, const char* s2, unsigned int n)
 #ifndef SINGLE_THREADED
 
 /* Environment-specific multi-thread implementation check  */
-#if defined(USE_WINDOWS_API) && !defined(WOLFSSL_PTHREADS) && \
+#if defined(USE_WINDOWS_API) && !defined(CI_PTHREADS) && \
     !defined(_WIN32_WCE)
-    int wolfSSL_NewThread(THREAD_TYPE* thread,
+    int cI_NewThread(THREAD_TYPE* thread,
         THREAD_CB cb, void* arg)
     {
         if (thread == NULL || cb == NULL)
@@ -3495,8 +3495,8 @@ char* mystrnstr(const char* s1, const char* s2, unsigned int n)
         return 0;
     }
 
-#ifdef WOLFSSL_THREAD_NO_JOIN
-    int wolfSSL_NewThreadNoJoin(THREAD_CB_NOJOIN cb, void* arg)
+#ifdef CI_THREAD_NO_JOIN
+    int cI_NewThreadNoJoin(THREAD_CB_NOJOIN cb, void* arg)
     {
         THREAD_TYPE thread;
 
@@ -3512,7 +3512,7 @@ char* mystrnstr(const char* s1, const char* s2, unsigned int n)
     }
 #endif
 
-    int wolfSSL_JoinThread(THREAD_TYPE thread)
+    int cI_JoinThread(THREAD_TYPE thread)
     {
         int ret = 0;
 
@@ -3529,8 +3529,8 @@ char* mystrnstr(const char* s1, const char* s2, unsigned int n)
         return ret;
     }
 
-#ifdef WOLFSSL_COND
-    int wolfSSL_CondInit(COND_TYPE* cond)
+#ifdef CI_COND
+    int cI_CondInit(COND_TYPE* cond)
     {
         if (cond == NULL)
             return BAD_FUNC_ARG;
@@ -3548,7 +3548,7 @@ char* mystrnstr(const char* s1, const char* s2, unsigned int n)
         return 0;
     }
 
-    int wolfSSL_CondFree(COND_TYPE* cond)
+    int cI_CondFree(COND_TYPE* cond)
     {
         if (cond == NULL)
             return BAD_FUNC_ARG;
@@ -3559,7 +3559,7 @@ char* mystrnstr(const char* s1, const char* s2, unsigned int n)
         return 0;
     }
 
-    int wolfSSL_CondStart(COND_TYPE* cond)
+    int cI_CondStart(COND_TYPE* cond)
     {
         if (cond == NULL)
             return BAD_FUNC_ARG;
@@ -3570,7 +3570,7 @@ char* mystrnstr(const char* s1, const char* s2, unsigned int n)
         return 0;
     }
 
-    int wolfSSL_CondSignal(COND_TYPE* cond)
+    int cI_CondSignal(COND_TYPE* cond)
     {
         if (cond == NULL)
             return BAD_FUNC_ARG;
@@ -3587,7 +3587,7 @@ char* mystrnstr(const char* s1, const char* s2, unsigned int n)
         return 0;
     }
 
-    int wolfSSL_CondWait(COND_TYPE* cond)
+    int cI_CondWait(COND_TYPE* cond)
     {
         if (cond == NULL)
             return BAD_FUNC_ARG;
@@ -3604,7 +3604,7 @@ char* mystrnstr(const char* s1, const char* s2, unsigned int n)
         return 0;
     }
 
-    int wolfSSL_CondEnd(COND_TYPE* cond)
+    int cI_CondEnd(COND_TYPE* cond)
     {
         if (cond == NULL)
             return BAD_FUNC_ARG;
@@ -3614,11 +3614,11 @@ char* mystrnstr(const char* s1, const char* s2, unsigned int n)
 
         return 0;
     }
-#endif /* WOLFSSL_COND */
+#endif /* CI_COND */
 
-#elif defined(WOLFSSL_TIRTOS)
+#elif defined(CI_TIRTOS)
 
-    int wolfSSL_NewThread(THREAD_TYPE* thread,
+    int cI_NewThread(THREAD_TYPE* thread,
         THREAD_CB cb, void* arg)
     {
         /* Initialize the defaults and set the parameters. */
@@ -3634,7 +3634,7 @@ char* mystrnstr(const char* s1, const char* s2, unsigned int n)
         return 0;
     }
 
-    int wolfSSL_JoinThread(THREAD_TYPE thread)
+    int cI_JoinThread(THREAD_TYPE thread)
     {
         while(1) {
             if (Task_getMode(thread) == Task_Mode_TERMINATED) {
@@ -3648,17 +3648,17 @@ char* mystrnstr(const char* s1, const char* s2, unsigned int n)
 
 #elif defined(NETOS)
 
-    int wolfSSL_NewThread(THREAD_TYPE* thread,
+    int cI_NewThread(THREAD_TYPE* thread,
         THREAD_CB cb, void* arg)
     {
         /* For backwards compatibility allow using this declaration as well. */
         #ifdef TESTSUITE_THREAD_STACK_SZ
-            #define WOLFSSL_NETOS_STACK_SZ TESTSUITE_THREAD_STACK_SZ
+            #define CI_NETOS_STACK_SZ TESTSUITE_THREAD_STACK_SZ
         #endif
         /* This can be adjusted by defining in user_settings.h, will default to
          * 65k in the event it is undefined */
-        #ifndef WOLFSSL_NETOS_STACK_SZ
-            #define WOLFSSL_NETOS_STACK_SZ 65535
+        #ifndef CI_NETOS_STACK_SZ
+            #define CI_NETOS_STACK_SZ 65535
         #endif
         int result;
 
@@ -3667,7 +3667,7 @@ char* mystrnstr(const char* s1, const char* s2, unsigned int n)
 
         XMEMSET(thread, 0, sizeof(*thread));
 
-        thread->threadStack = (void *)XMALLOC(WOLFSSL_NETOS_STACK_SZ, NULL,
+        thread->threadStack = (void *)XMALLOC(CI_NETOS_STACK_SZ, NULL,
                 DYNAMIC_TYPE_TMP_BUFFER);
         if (thread->threadStack == NULL)
             return MEMORY_E;
@@ -3683,10 +3683,10 @@ char* mystrnstr(const char* s1, const char* s2, unsigned int n)
          * Param7 and 8: priority level and preempt threshold
          * Param9 and 10: time slice and auto-start indicator */
         result = tx_thread_create(&thread->tid,
-                           "wolfSSL thread",
+                           "cI thread",
                            (entry_functionType)cb, (ULONG)arg,
                            thread->threadStack,
-                           WOLFSSL_NETOS_STACK_SZ,
+                           CI_NETOS_STACK_SZ,
                            2, 2,
                            1, TX_AUTO_START);
         if (result != TX_SUCCESS) {
@@ -3698,7 +3698,7 @@ char* mystrnstr(const char* s1, const char* s2, unsigned int n)
         return 0;
     }
 
-    int wolfSSL_JoinThread(THREAD_TYPE thread)
+    int cI_JoinThread(THREAD_TYPE thread)
     {
         /* TODO: maybe have to use tx_thread_delete? */
         free(thread.threadStack);
@@ -3706,15 +3706,15 @@ char* mystrnstr(const char* s1, const char* s2, unsigned int n)
         return 0;
     }
 
-#elif defined(WOLFSSL_ZEPHYR)
+#elif defined(CI_ZEPHYR)
 
-    void* wolfsslThreadHeapHint = NULL;
+    void* ciThreadHeapHint = NULL;
 
-    int wolfSSL_NewThread(THREAD_TYPE* thread,
+    int cI_NewThread(THREAD_TYPE* thread,
         THREAD_CB cb, void* arg)
     {
-        #ifndef WOLFSSL_ZEPHYR_STACK_SZ
-            #define WOLFSSL_ZEPHYR_STACK_SZ (48*1024)
+        #ifndef CI_ZEPHYR_STACK_SZ
+            #define CI_ZEPHYR_STACK_SZ (48*1024)
         #endif
 
         if (thread == NULL || cb == NULL)
@@ -3724,14 +3724,14 @@ char* mystrnstr(const char* s1, const char* s2, unsigned int n)
 
         /* TODO: Use the following once k_thread_stack_alloc makes it into a
          * release.
-         * thread->threadStack = k_thread_stack_alloc(WOLFSSL_ZEPHYR_STACK_SZ,
+         * thread->threadStack = k_thread_stack_alloc(CI_ZEPHYR_STACK_SZ,
          *                                            0);
          */
         thread->threadStack = (void*)XMALLOC(
-                Z_KERNEL_STACK_SIZE_ADJUST(WOLFSSL_ZEPHYR_STACK_SZ),
-                wolfsslThreadHeapHint, DYNAMIC_TYPE_TMP_BUFFER);
+                Z_KERNEL_STACK_SIZE_ADJUST(CI_ZEPHYR_STACK_SZ),
+                ciThreadHeapHint, DYNAMIC_TYPE_TMP_BUFFER);
         if (thread->threadStack == NULL) {
-            WOLFSSL_MSG("error: XMALLOC failed");
+            CI_MSG("error: XMALLOC failed");
             return MEMORY_E;
         }
 
@@ -3739,13 +3739,13 @@ char* mystrnstr(const char* s1, const char* s2, unsigned int n)
         /* Casting to k_thread_entry_t should be fine since we just ignore the
          * extra arguments being passed in */
         k_thread_create(&thread->tid, thread->threadStack,
-                WOLFSSL_ZEPHYR_STACK_SZ, (k_thread_entry_t)cb, arg, NULL, NULL,
+                CI_ZEPHYR_STACK_SZ, (k_thread_entry_t)cb, arg, NULL, NULL,
                 5, 0, K_NO_WAIT);
 
         return 0;
     }
 
-    int wolfSSL_JoinThread(THREAD_TYPE thread)
+    int cI_JoinThread(THREAD_TYPE thread)
     {
         int ret = 0;
         int err;
@@ -3760,7 +3760,7 @@ char* mystrnstr(const char* s1, const char* s2, unsigned int n)
          * if (err != 0)
          *     ret = MEMORY_E;
          */
-        XFREE(thread.threadStack, wolfsslThreadHeapHint,
+        XFREE(thread.threadStack, ciThreadHeapHint,
                 DYNAMIC_TYPE_TMP_BUFFER);
         thread.threadStack = NULL;
 
@@ -3769,15 +3769,15 @@ char* mystrnstr(const char* s1, const char* s2, unsigned int n)
         return ret;
     }
 
-#ifdef WOLFSSL_COND
+#ifdef CI_COND
     /* Use the pthreads translation layer for signaling */
 
-#endif /* WOLFSSL_COND */
+#endif /* CI_COND */
 
-#elif defined(WOLFSSL_PTHREADS) || \
-     (defined(FREERTOS) && defined(WOLFSSL_ESPIDF))
+#elif defined(CI_PTHREADS) || \
+     (defined(FREERTOS) && defined(CI_ESPIDF))
 
-    int wolfSSL_NewThread(THREAD_TYPE* thread,
+    int cI_NewThread(THREAD_TYPE* thread,
         THREAD_CB cb, void* arg)
     {
         if (thread == NULL || cb == NULL)
@@ -3789,20 +3789,20 @@ char* mystrnstr(const char* s1, const char* s2, unsigned int n)
         return 0;
     }
 
-    #ifdef WOLFSSL_THREAD_NO_JOIN
-        int wolfSSL_NewThreadNoJoin(THREAD_CB_NOJOIN cb, void* arg)
+    #ifdef CI_THREAD_NO_JOIN
+        int cI_NewThreadNoJoin(THREAD_CB_NOJOIN cb, void* arg)
         {
             THREAD_TYPE thread;
             int ret;
             XMEMSET(&thread, 0, sizeof(thread));
-            ret = wolfSSL_NewThread(&thread, cb, arg);
+            ret = cI_NewThread(&thread, cb, arg);
             if (ret == 0)
                 ret = pthread_detach(thread);
             return ret;
         }
     #endif
 
-    int wolfSSL_JoinThread(THREAD_TYPE thread)
+    int cI_JoinThread(THREAD_TYPE thread)
     {
         if (thread == INVALID_THREAD_VAL)
             return BAD_FUNC_ARG;
@@ -3813,10 +3813,10 @@ char* mystrnstr(const char* s1, const char* s2, unsigned int n)
         return 0;
     }
 
-#ifdef WOLFSSL_COND
+#ifdef CI_COND
     #ifndef __MACH__
     /* Generic POSIX conditional */
-    int wolfSSL_CondInit(COND_TYPE* cond)
+    int cI_CondInit(COND_TYPE* cond)
     {
         if (cond == NULL)
             return BAD_FUNC_ARG;
@@ -3834,7 +3834,7 @@ char* mystrnstr(const char* s1, const char* s2, unsigned int n)
         return 0;
     }
 
-    int wolfSSL_CondFree(COND_TYPE* cond)
+    int cI_CondFree(COND_TYPE* cond)
     {
         int ret = 0;
 
@@ -3850,7 +3850,7 @@ char* mystrnstr(const char* s1, const char* s2, unsigned int n)
         return ret;
     }
 
-    int wolfSSL_CondStart(COND_TYPE* cond)
+    int cI_CondStart(COND_TYPE* cond)
     {
         if (cond == NULL)
             return BAD_FUNC_ARG;
@@ -3861,7 +3861,7 @@ char* mystrnstr(const char* s1, const char* s2, unsigned int n)
         return 0;
     }
 
-    int wolfSSL_CondSignal(COND_TYPE* cond)
+    int cI_CondSignal(COND_TYPE* cond)
     {
         if (cond == NULL)
             return BAD_FUNC_ARG;
@@ -3872,7 +3872,7 @@ char* mystrnstr(const char* s1, const char* s2, unsigned int n)
         return 0;
     }
 
-    int wolfSSL_CondWait(COND_TYPE* cond)
+    int cI_CondWait(COND_TYPE* cond)
     {
         if (cond == NULL)
             return BAD_FUNC_ARG;
@@ -3883,7 +3883,7 @@ char* mystrnstr(const char* s1, const char* s2, unsigned int n)
         return 0;
     }
 
-    int wolfSSL_CondEnd(COND_TYPE* cond)
+    int cI_CondEnd(COND_TYPE* cond)
     {
         if (cond == NULL)
             return BAD_FUNC_ARG;
@@ -3895,7 +3895,7 @@ char* mystrnstr(const char* s1, const char* s2, unsigned int n)
     }
     #else /* __MACH__ */
     /* Apple style dispatch semaphore */
-    int wolfSSL_CondInit(COND_TYPE* cond)
+    int cI_CondInit(COND_TYPE* cond)
     {
         if (cond == NULL)
             return BAD_FUNC_ARG;
@@ -3917,7 +3917,7 @@ char* mystrnstr(const char* s1, const char* s2, unsigned int n)
         return 0;
     }
 
-    int wolfSSL_CondFree(COND_TYPE* cond)
+    int cI_CondFree(COND_TYPE* cond)
     {
         if (cond == NULL)
             return BAD_FUNC_ARG;
@@ -3932,7 +3932,7 @@ char* mystrnstr(const char* s1, const char* s2, unsigned int n)
         return 0;
     }
 
-    int wolfSSL_CondStart(COND_TYPE* cond)
+    int cI_CondStart(COND_TYPE* cond)
     {
         if (cond == NULL)
             return BAD_FUNC_ARG;
@@ -3943,7 +3943,7 @@ char* mystrnstr(const char* s1, const char* s2, unsigned int n)
         return 0;
     }
 
-    int wolfSSL_CondSignal(COND_TYPE* cond)
+    int cI_CondSignal(COND_TYPE* cond)
     {
         if (cond == NULL)
             return BAD_FUNC_ARG;
@@ -3959,7 +3959,7 @@ char* mystrnstr(const char* s1, const char* s2, unsigned int n)
         return 0;
     }
 
-    int wolfSSL_CondWait(COND_TYPE* cond)
+    int cI_CondWait(COND_TYPE* cond)
     {
         if (cond == NULL)
             return BAD_FUNC_ARG;
@@ -3975,7 +3975,7 @@ char* mystrnstr(const char* s1, const char* s2, unsigned int n)
         return 0;
     }
 
-    int wolfSSL_CondEnd(COND_TYPE* cond)
+    int cI_CondEnd(COND_TYPE* cond)
     {
         if (cond == NULL)
             return BAD_FUNC_ARG;
@@ -3986,7 +3986,7 @@ char* mystrnstr(const char* s1, const char* s2, unsigned int n)
         return 0;
     }
     #endif /* __MACH__ */
-#endif /* WOLFSSL_COND */
+#endif /* CI_COND */
 
 #endif /* Environment check */
 

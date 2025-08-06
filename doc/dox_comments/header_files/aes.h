@@ -72,20 +72,20 @@ int  wc_AesSetIV(Aes* aes, const byte* iv);
     initialized by calling AesSetKey before a message is able to be encrypted.
     This function assumes that the input message is AES block length aligned,
     and expects the input length to be a multiple of the block length, which
-    will optionally be checked and enforced if WOLFSSL_AES_CBC_LENGTH_CHECKS
+    will optionally be checked and enforced if CI_AES_CBC_LENGTH_CHECKS
     is defined in the build configuration.  In order to assure block-multiple
     input, PKCS#7 style padding should be added beforehand. This differs from
     the OpenSSL AES-CBC methods which add the padding for you. To make the
-    wolfSSL and corresponding OpenSSL functions interoperate, one should specify
+    cI and corresponding OpenSSL functions interoperate, one should specify
     the -nopad option in the OpenSSL command line function so that it behaves
-    like the wolfSSL AesCbcEncrypt method and does not add extra padding
+    like the cI AesCbcEncrypt method and does not add extra padding
     during encryption.
 
     \return 0 On successfully encrypting message.
     \return BAD_ALIGN_E: may be returned on block align error
     \return BAD_LENGTH_E will be returned if the input length isn't a
     multiple of the AES block length, when the library is built with
-    WOLFSSL_AES_CBC_LENGTH_CHECKS.
+    CI_AES_CBC_LENGTH_CHECKS.
 
     \param aes pointer to the AES object used to encrypt data
     \param out pointer to the output buffer in which to store the ciphertext
@@ -124,19 +124,19 @@ int  wc_AesCbcEncrypt(Aes* aes, byte* out,
     This function assumes that the original message was AES block length
     aligned, and expects the input length to be a multiple of the block length,
     which will optionally be checked and enforced if
-    WOLFSSL_AES_CBC_LENGTH_CHECKS is defined in the build configuration.
+    CI_AES_CBC_LENGTH_CHECKS is defined in the build configuration.
     This differs from the OpenSSL AES-CBC methods, which add PKCS#7 padding
     automatically, and so do not require block-multiple input. To make the
-    wolfSSL function and equivalent OpenSSL functions interoperate, one
+    cI function and equivalent OpenSSL functions interoperate, one
     should specify the -nopad option in the OpenSSL command line function
-    so that it behaves like the wolfSSL AesCbcEncrypt method and does not
+    so that it behaves like the cI AesCbcEncrypt method and does not
     create errors during decryption.
 
     \return 0 On successfully decrypting message.
     \return BAD_ALIGN_E may be returned on block align error.
     \return BAD_LENGTH_E will be returned if the input length isn't a
     multiple of the AES block length, when the library is built with
-    WOLFSSL_AES_CBC_LENGTH_CHECKS.
+    CI_AES_CBC_LENGTH_CHECKS.
 
     \param aes pointer to the AES object used to decrypt data.
     \param out pointer to the output buffer in which to store the plain text
@@ -172,14 +172,14 @@ int  wc_AesCbcDecrypt(Aes* aes, byte* out,
     \ingroup AES
     \brief Encrypts/Decrypts a message from the input buffer in, and places
     the resulting cipher text in the output buffer out using CTR mode with
-    AES. This function is only enabled if WOLFSSL_AES_COUNTER is enabled at
+    AES. This function is only enabled if CI_AES_COUNTER is enabled at
     compile time. The AES structure should be initialized through AesSetKey
     before calling this function. Note that this function is used for both
     decryption and encryption. _NOTE:_ Regarding using same API for encryption
     and decryption. User should differentiate between Aes structures
     for encrypt/decrypt.
 
-    \return int integer values corresponding to wolfSSL error or success
+    \return int integer values corresponding to cI error or success
     status
 
     \param aes pointer to the AES object used to decrypt data
@@ -220,11 +220,11 @@ int wc_AesCtrEncrypt(Aes* aes, byte* out,
     the output block, out. It uses the key of the provided AES structure, which
     should be initialized with wc_AesSetKey before calling this function.
     wc_AesSetKey should have been called with the iv set to NULL. This is only
-    enabled if the configure option WOLFSSL_AES_DIRECT is enabled. __Warning:__
+    enabled if the configure option CI_AES_DIRECT is enabled. __Warning:__
     In nearly all use cases ECB mode is considered to be less secure. Please
     avoid using ECB API’s directly whenever possible.
 
-    \return int integer values corresponding to wolfSSL error or success
+    \return int integer values corresponding to cI error or success
     status
 
     \param aes pointer to the AES object used to encrypt data
@@ -254,11 +254,11 @@ int wc_AesEncryptDirect(Aes* aes, byte* out, const byte* in);
     the output block, out. It uses the key of the provided AES structure, which
     should be initialized with wc_AesSetKey before calling this function.
     wc_AesSetKey should have been called with the iv set to NULL. This is only
-    enabled if the configure option WOLFSSL_AES_DIRECT is enabled. __Warning:__
+    enabled if the configure option CI_AES_DIRECT is enabled. __Warning:__
     In nearly all use cases ECB mode is considered to be less secure. Please
     avoid using ECB API’s directly whenever possible.
 
-    \return int integer values corresponding to wolfSSL error or success
+    \return int integer values corresponding to cI error or success
     status
 
     \param aes pointer to the AES object used to encrypt data
@@ -288,7 +288,7 @@ int wc_AesDecryptDirect(Aes* aes, byte* out, const byte* in);
     \brief This function is used to set the AES keys for CTR mode with AES.
     It initializes an AES object with the given key, iv
     (initialization vector), and encryption dir (direction). It is only
-    enabled if the configure option WOLFSSL_AES_DIRECT is enabled.
+    enabled if the configure option CI_AES_DIRECT is enabled.
     Currently wc_AesSetKeyDirect uses wc_AesSetKey internally. __Warning:__ In
     nearly all use cases ECB mode is considered to be less secure. Please avoid
     using ECB API’s directly whenever possible
@@ -301,7 +301,7 @@ int wc_AesDecryptDirect(Aes* aes, byte* out, const byte* in);
     \param len length of the key passed in
     \param iv initialization vector used to initialize the key
     \param dir Cipher direction. Set AES_ENCRYPTION to encrypt,  or
-    AES_DECRYPTION to decrypt. (See enum in wolfssl/wolfcrypt/aes.h)
+    AES_DECRYPTION to decrypt. (See enum in ci/wolfcrypt/aes.h)
     (NOTE: If using wc_AesSetKeyDirect with Aes Counter mode (Stream cipher)
     only use AES_ENCRYPTION for both encrypting and decrypting)
 
@@ -1235,7 +1235,7 @@ int wc_AesSivDecrypt(const byte* key, word32 keySz, const byte* assoc,
     \sa wc_AesEaxDecryptAuth
 
 */
-WOLFSSL_API int  wc_AesEaxEncryptAuth(const byte* key, word32 keySz, byte* out,
+CI_API int  wc_AesEaxEncryptAuth(const byte* key, word32 keySz, byte* out,
                                       const byte* in, word32 inSz,
                                       const byte* nonce, word32 nonceSz,
                                       /* output computed auth tag */
@@ -1295,7 +1295,7 @@ WOLFSSL_API int  wc_AesEaxEncryptAuth(const byte* key, word32 keySz, byte* out,
     \sa wc_AesEaxEncryptAuth
 
 */
-WOLFSSL_API int  wc_AesEaxDecryptAuth(const byte* key, word32 keySz, byte* out,
+CI_API int  wc_AesEaxDecryptAuth(const byte* key, word32 keySz, byte* out,
                                       const byte* in, word32 inSz,
                                       const byte* nonce, word32 nonceSz,
                                       /* auth tag to verify against */
@@ -1368,7 +1368,7 @@ WOLFSSL_API int  wc_AesEaxDecryptAuth(const byte* key, word32 keySz, byte* out,
     \sa wc_AesEaxFree
 
 */
-WOLFSSL_API int  wc_AesEaxInit(AesEax* eax,
+CI_API int  wc_AesEaxInit(AesEax* eax,
                                const byte* key, word32 keySz,
                                const byte* nonce, word32 nonceSz,
                                const byte* authIn, word32 authInSz);
@@ -1434,7 +1434,7 @@ WOLFSSL_API int  wc_AesEaxInit(AesEax* eax,
     \sa wc_AesEaxFree
 
 */
-WOLFSSL_API int  wc_AesEaxEncryptUpdate(AesEax* eax, byte* out,
+CI_API int  wc_AesEaxEncryptUpdate(AesEax* eax, byte* out,
                                         const byte* in, word32 inSz,
                                         const byte* authIn, word32 authInSz);
 
@@ -1501,7 +1501,7 @@ WOLFSSL_API int  wc_AesEaxEncryptUpdate(AesEax* eax, byte* out,
     \sa wc_AesEaxFree
 
 */
-WOLFSSL_API int  wc_AesEaxDecryptUpdate(AesEax* eax, byte* out,
+CI_API int  wc_AesEaxDecryptUpdate(AesEax* eax, byte* out,
                                         const byte* in, word32 inSz,
                                         const byte* authIn, word32 authInSz);
 /*!
@@ -1566,7 +1566,7 @@ WOLFSSL_API int  wc_AesEaxDecryptUpdate(AesEax* eax, byte* out,
     \sa wc_AesEaxFree
 
 */
-WOLFSSL_API int  wc_AesEaxAuthDataUpdate(AesEax* eax,
+CI_API int  wc_AesEaxAuthDataUpdate(AesEax* eax,
                                        const byte* authIn, word32 authInSz);
 
 /*!
@@ -1627,7 +1627,7 @@ WOLFSSL_API int  wc_AesEaxAuthDataUpdate(AesEax* eax,
     \sa wc_AesEaxFree
 
 */
-WOLFSSL_API int wc_AesEaxEncryptFinal(AesEax* eax,
+CI_API int wc_AesEaxEncryptFinal(AesEax* eax,
                                       byte* authTag, word32 authTagSz);
 
 /*!
@@ -1692,7 +1692,7 @@ WOLFSSL_API int wc_AesEaxEncryptFinal(AesEax* eax,
     \sa wc_AesEaxFree
 
 */
-WOLFSSL_API int wc_AesEaxDecryptFinal(AesEax* eax,
+CI_API int wc_AesEaxDecryptFinal(AesEax* eax,
                                       const byte* authIn, word32 authInSz);
 /*!
     \ingroup AES
@@ -1723,7 +1723,7 @@ WOLFSSL_API int wc_AesEaxDecryptFinal(AesEax* eax,
     \sa wc_AesEaxEncryptFinal
     \sa wc_AesEaxDecryptFinal
 */
-WOLFSSL_API int wc_AesEaxFree(AesEax* eax);
+CI_API int wc_AesEaxFree(AesEax* eax);
 
 
 

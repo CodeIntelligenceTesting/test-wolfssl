@@ -221,9 +221,9 @@
     key operations and reducing the attack surface by restricting access to certificate and keys
     to the SIM.
 
-    IoT-Safe support can be enabled on an existing WOLFSSL_CTX context, using wolfSSL_CTX_iotsafe_enable().\n
+    IoT-Safe support can be enabled on an existing CI_CTX context, using cI_CTX_iotsafe_enable().\n
     Session created within the context can set the parameters for IoT-Safe key and files usage, and enable
-    the public keys callback, with wolfSSL_iotsafe_on().
+    the public keys callback, with cI_iotsafe_on().
 
     If compiled in, the module supports IoT-Safe random number generator as source of entropy for wolfCrypt.
 
@@ -236,9 +236,9 @@
     \defgroup Signature Signature API
     \defgroup openSSL OpenSSL API
     \defgroup wolfCrypt wolfCrypt Init and Cleanup
-    \defgroup TLS wolfSSL Initialization/Shutdown
-    \defgroup CertsKeys wolfSSL Certificates and Keys
-    \defgroup Setup wolfSSL Context and Session Set Up
-    \defgroup IO wolfSSL Connection, Session, and I/O
-    \defgroup Debug wolfSSL Error Handling and Reporting
+    \defgroup TLS cI Initialization/Shutdown
+    \defgroup CertsKeys cI Certificates and Keys
+    \defgroup Setup cI Context and Session Set Up
+    \defgroup IO cI Connection, Session, and I/O
+    \defgroup Debug cI Error Handling and Reporting
 */

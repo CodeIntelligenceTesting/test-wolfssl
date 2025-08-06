@@ -1,0 +1,13 @@
+{
+	"folders": [
+		{
+			"name": "ci_benchmark",
+			"path": "."
+		}
+	],
+	"settings": {
+		"files.associations": {
+			"settings.h": "c"
+		}
+	}
+}

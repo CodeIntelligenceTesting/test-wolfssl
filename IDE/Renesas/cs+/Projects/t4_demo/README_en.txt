@@ -1,18 +1,18 @@
-wolfSSL/AlphaProject Boad demo setup Guide
+cI/AlphaProject Boad demo setup Guide
 
 This demo is tested with the following condition.
 
   Renesas : CS+ v6.01, v8.01
   Board   : AP-RX71M-0A
-  wolfSSL : 3.15.3, 4.0.0
+  cI : 3.15.3, 4.0.0
 
 Setup process:
 1. Download software
   - Unzip AlphaProject firmware
-  - Unzip wolfssl under the same directory
+  - Unzip ci under the same directory
  
-2. Set up wolfSSL
-  - open wolfssl\IDE\Renesas\cs+\Projects\wolfssl\lib.mtpj with CS+ and build
+2. Set up cI
+  - open ci\IDE\Renesas\cs+\Projects\ci\lib.mtpj with CS+ and build
   - open t4_demo.mtpj and build. This create demo program library.
 
 3. Set up AlphaProject
@@ -23,13 +23,13 @@ Setup process:
   - The demo uses ap_rx71m_0a_sample_cs\Sample\ap_rx71m_0a_ether_sample_cs\
     ap_rx71m_0a_ether_sample_cs.mtpj
   - Open and edit ap_rx71m_0a_sample_cs\Sample\ap_rx71m_0a_ether_sample_cs\src\AP_RX71M_0A.c
-    insert  wolfSSL_init() in echo_srv_init().
+    insert  cI_init() in echo_srv_init().
 
 ===
     sci_init();
     can_init();
     echo_srv_init();
-    wolfSSL_init(); <- insert this line
+    cI_init(); <- insert this line
 ===
 !!** when you use version 2.0 **!!
 ===
@@ -37,7 +37,7 @@ Setup process:
     SciInit();
     EthernetAppInit();
     UsbfInit();
-    wolfSSL_init(); <- insert this line
+    cI_init(); <- insert this line
 ===
 !!******************************!!
 
@@ -66,15 +66,15 @@ Setup process:
 
     - Add project properties of linking library in ap_rx71m_0a_ether_sample_cs.mtpj
     
-wolfssl\IDE\Renesas\cs+\Projects\wolfssl_lib\DefaultBuild\wolfssl_lib.lib
-wolfssl\IDE\Renesas\cs+\Projects\t4_demo\DefaultBuild\t4_demo.lib
+ci\IDE\Renesas\cs+\Projects\ci_lib\DefaultBuild\ci_lib.lib
+ci\IDE\Renesas\cs+\Projects\t4_demo\DefaultBuild\t4_demo.lib
 
    - Set CC-RX(Build Tool)->Library Geberation->Library Configuration to"C99" and enable ctype.h.
 
    - Build the project and start execute. You see message on the console prompting command.
    
 ===
-wolfSSL Demo
+cI Demo
 t: test, b: benchmark, s: server, or c <IP addr> <Port>: client
 $
 ===
@@ -90,7 +90,7 @@ c: simple client. Specify IP address and port as following.
    
 
 4. Testing TLS Connection
-   You can use wolfssl/examples/server and client on your PC for TLS peer test.
+   You can use ci/examples/server and client on your PC for TLS peer test.
    
    
 PC side
@@ -106,7 +106,7 @@ PC side
 $ ./examples/client/client -h <IP Addr> -p 50000
 
 ---
-If you have any question, please contact support@wolfssl.com.
+If you have any question, please contact support@ci.com.
 
-wolfSSL Inc.
+cI Inc.
 

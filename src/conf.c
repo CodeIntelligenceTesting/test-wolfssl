@@ -1,15 +1,15 @@
 /* conf.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,10 +24,10 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#if !defined(WOLFSSL_CONF_INCLUDED)
-    #ifndef WOLFSSL_IGNORE_FILE_WARN
+#if !defined(CI_CONF_INCLUDED)
+    #ifndef CI_IGNORE_FILE_WARN
         #warning conf.c does not need to be compiled separately from ssl.c
     #endif
 #else
@@ -39,14 +39,14 @@
 #if defined(OPENSSL_ALL) && !defined(NO_BIO)
 /**
  * This function reads a tab delimetered CSV input and returns
- * a populated WOLFSSL_TXT_DB structure.
+ * a populated CI_TXT_DB structure.
  * @param in Tab delimetered CSV input
  * @param num Number of fields in each row.
  * @return
  */
-WOLFSSL_TXT_DB *wolfSSL_TXT_DB_read(WOLFSSL_BIO *in, int num)
+CI_TXT_DB *cI_TXT_DB_read(CI_BIO *in, int num)
 {
-    WOLFSSL_TXT_DB *ret = NULL;
+    CI_TXT_DB *ret = NULL;
     char *buf = NULL;
     char *bufEnd = NULL;
     char *idx = NULL;
@@ -55,36 +55,36 @@ WOLFSSL_TXT_DB *wolfSSL_TXT_DB_read(WOLFSSL_BIO *in, int num)
     int failed = 1;
     /* Space in front of str reserved for field pointers + \0 */
     int fieldsSz = (num + 1) * sizeof(char *);
-    WOLFSSL_ENTER("wolfSSL_TXT_DB_read");
+    CI_ENTER("cI_TXT_DB_read");
 
-    if (!in || num <= 0 || num > WOLFSSL_TXT_DB_MAX_FIELDS) {
-        WOLFSSL_MSG("Bad parameter or too many fields");
+    if (!in || num <= 0 || num > CI_TXT_DB_MAX_FIELDS) {
+        CI_MSG("Bad parameter or too many fields");
         return NULL;
     }
 
-    if (!(ret = (WOLFSSL_TXT_DB*)XMALLOC(sizeof(WOLFSSL_TXT_DB), NULL,
+    if (!(ret = (CI_TXT_DB*)XMALLOC(sizeof(CI_TXT_DB), NULL,
             DYNAMIC_TYPE_OPENSSL))) {
-        WOLFSSL_MSG("malloc error");
+        CI_MSG("malloc error");
         goto error;
     }
-    XMEMSET (ret, 0, sizeof(WOLFSSL_TXT_DB));
+    XMEMSET (ret, 0, sizeof(CI_TXT_DB));
     ret->num_fields = num;
 
-    if (!(ret->data = wolfSSL_sk_WOLFSSL_STRING_new())) {
-        WOLFSSL_MSG("wolfSSL_sk_WOLFSSL_STRING_new error");
+    if (!(ret->data = cI_sk_CI_STRING_new())) {
+        CI_MSG("cI_sk_CI_STRING_new error");
         goto error;
     }
 
-    bufSz = wolfSSL_BIO_get_len(in);
+    bufSz = cI_BIO_get_len(in);
     if (bufSz <= 0 ||
             !(buf = (char*)XMALLOC(bufSz+1, NULL,
                     DYNAMIC_TYPE_TMP_BUFFER))) {
-        WOLFSSL_MSG("malloc error or no data in BIO");
+        CI_MSG("malloc error or no data in BIO");
         goto error;
     }
 
-    if (wolfSSL_BIO_read(in, buf, bufSz) != bufSz) {
-        WOLFSSL_MSG("malloc error or no data in BIO");
+    if (cI_BIO_read(in, buf, bufSz) != bufSz) {
+        CI_MSG("malloc error or no data in BIO");
         goto error;
     }
 
@@ -106,7 +106,7 @@ WOLFSSL_TXT_DB *wolfSSL_TXT_DB_read(WOLFSSL_BIO *in, int num)
         strBuf = (char*)XMALLOC(fieldsSz + lineEnd - idx + 1, NULL,
                                 DYNAMIC_TYPE_OPENSSL);
         if (!strBuf) {
-            WOLFSSL_MSG("malloc error");
+            CI_MSG("malloc error");
             goto error;
         }
         XMEMCPY(strBuf + fieldsSz, idx, lineEnd - idx + 1); /* + 1 for NULL */
@@ -121,7 +121,7 @@ WOLFSSL_TXT_DB *wolfSSL_TXT_DB_read(WOLFSSL_BIO *in, int num)
                 fieldPtr[fieldPtrIdx++] = fieldCheckIdx + 1;
                 *fieldCheckIdx = '\0';
                 if (fieldPtrIdx > num) {
-                    WOLFSSL_MSG("too many fields");
+                    CI_MSG("too many fields");
                     XFREE(strBuf, NULL, DYNAMIC_TYPE_OPENSSL);
                     goto error;
                 }
@@ -129,12 +129,12 @@ WOLFSSL_TXT_DB *wolfSSL_TXT_DB_read(WOLFSSL_BIO *in, int num)
             fieldCheckIdx++;
         }
         if (fieldPtrIdx != num) {
-            WOLFSSL_MSG("wrong number of fields");
+            CI_MSG("wrong number of fields");
             XFREE(strBuf, NULL, DYNAMIC_TYPE_OPENSSL);
             goto error;
         }
-        if (wolfSSL_sk_push(ret->data, strBuf) != WOLFSSL_SUCCESS) {
-            WOLFSSL_MSG("wolfSSL_sk_push error");
+        if (cI_sk_push(ret->data, strBuf) != CI_SUCCESS) {
+            CI_MSG("cI_sk_push error");
             XFREE(strBuf, NULL, DYNAMIC_TYPE_OPENSSL);
             goto error;
         }
@@ -143,7 +143,7 @@ WOLFSSL_TXT_DB *wolfSSL_TXT_DB_read(WOLFSSL_BIO *in, int num)
     failed = 0;
 error:
     if (failed && ret) {
-        wolfSSL_TXT_DB_free(ret);
+        cI_TXT_DB_free(ret);
         ret = NULL;
     }
     if (buf) {
@@ -152,19 +152,19 @@ error:
     return ret;
 }
 
-long wolfSSL_TXT_DB_write(WOLFSSL_BIO *out, WOLFSSL_TXT_DB *db)
+long cI_TXT_DB_write(CI_BIO *out, CI_TXT_DB *db)
 {
-    const WOLF_STACK_OF(WOLFSSL_STRING)* data;
+    const WOLF_STACK_OF(CI_STRING)* data;
     long totalLen = 0;
     char buf[512]; /* Should be more than enough for a single row */
     char* bufEnd = buf + sizeof(buf);
     int i;
 
-    WOLFSSL_ENTER("wolfSSL_TXT_DB_write");
+    CI_ENTER("cI_TXT_DB_write");
 
     if (!out || !db || !db->num_fields) {
-        WOLFSSL_MSG("Bad parameter");
-        return WOLFSSL_FAILURE;
+        CI_MSG("Bad parameter");
+        return CI_FAILURE;
     }
 
     data = db->data;
@@ -174,8 +174,8 @@ long wolfSSL_TXT_DB_write(WOLFSSL_BIO *out, WOLFSSL_TXT_DB *db)
         int sz;
 
         if (!fields) {
-            WOLFSSL_MSG("Missing row");
-            return WOLFSSL_FAILURE;
+            CI_MSG("Missing row");
+            return CI_FAILURE;
         }
 
         for (i = 0; i < db->num_fields; i++) {
@@ -192,24 +192,24 @@ long wolfSSL_TXT_DB_write(WOLFSSL_BIO *out, WOLFSSL_TXT_DB *db)
                     *idx++ = *fieldValue++;
                 }
                 else {
-                    WOLFSSL_MSG("Data row is too big");
-                    return WOLFSSL_FAILURE;
+                    CI_MSG("Data row is too big");
+                    return CI_FAILURE;
                 }
             }
             if (idx < bufEnd) {
                 *idx++ = '\t';
             }
             else {
-                WOLFSSL_MSG("Data row is too big");
-                return WOLFSSL_FAILURE;
+                CI_MSG("Data row is too big");
+                return CI_FAILURE;
             }
         }
         idx[-1] = '\n';
         sz = (int)(idx - buf);
 
-        if (wolfSSL_BIO_write(out, buf, sz) != sz) {
-            WOLFSSL_MSG("wolfSSL_BIO_write error");
-            return WOLFSSL_FAILURE;
+        if (cI_BIO_write(out, buf, sz) != sz) {
+            CI_MSG("cI_BIO_write error");
+            return CI_FAILURE;
         }
         totalLen += sz;
 
@@ -219,63 +219,63 @@ long wolfSSL_TXT_DB_write(WOLFSSL_BIO *out, WOLFSSL_TXT_DB *db)
     return totalLen;
 }
 
-int wolfSSL_TXT_DB_insert(WOLFSSL_TXT_DB *db, WOLFSSL_STRING *row)
+int cI_TXT_DB_insert(CI_TXT_DB *db, CI_STRING *row)
 {
-    WOLFSSL_ENTER("wolfSSL_TXT_DB_insert");
+    CI_ENTER("cI_TXT_DB_insert");
 
     if (!db || !row || !db->data) {
-        WOLFSSL_MSG("Bad parameter");
-        return WOLFSSL_FAILURE;
+        CI_MSG("Bad parameter");
+        return CI_FAILURE;
     }
 
-    if (wolfSSL_sk_push(db->data, row) != WOLFSSL_SUCCESS) {
-        WOLFSSL_MSG("wolfSSL_sk_push error");
-        return WOLFSSL_FAILURE;
+    if (cI_sk_push(db->data, row) != CI_SUCCESS) {
+        CI_MSG("cI_sk_push error");
+        return CI_FAILURE;
     }
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
-void wolfSSL_TXT_DB_free(WOLFSSL_TXT_DB *db)
+void cI_TXT_DB_free(CI_TXT_DB *db)
 {
-    WOLFSSL_ENTER("wolfSSL_TXT_DB_free");
+    CI_ENTER("cI_TXT_DB_free");
     if (db) {
         if (db->data) {
-            wolfSSL_sk_pop_free(db->data, NULL);
+            cI_sk_pop_free(db->data, NULL);
         }
         XFREE(db, NULL, DYNAMIC_TYPE_OPENSSL);
     }
 }
 
-int wolfSSL_TXT_DB_create_index(WOLFSSL_TXT_DB *db, int field,
+int cI_TXT_DB_create_index(CI_TXT_DB *db, int field,
         void* qual, wolf_sk_hash_cb hash, wolf_lh_compare_cb cmp)
 {
-    WOLFSSL_ENTER("wolfSSL_TXT_DB_create_index");
+    CI_ENTER("cI_TXT_DB_create_index");
     (void)qual;
     (void)cmp;
 
     if (!db || !hash || !cmp || field >= db->num_fields || field < 0) {
-        WOLFSSL_MSG("Bad parameter");
-        return WOLFSSL_FAILURE;
+        CI_MSG("Bad parameter");
+        return CI_FAILURE;
     }
 
     db->hash_fn[field] = hash;
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
-WOLFSSL_STRING *wolfSSL_TXT_DB_get_by_index(WOLFSSL_TXT_DB *db, int idx,
-        WOLFSSL_STRING *value)
+CI_STRING *cI_TXT_DB_get_by_index(CI_TXT_DB *db, int idx,
+        CI_STRING *value)
 {
-    WOLFSSL_ENTER("wolfSSL_TXT_DB_get_by_index");
+    CI_ENTER("cI_TXT_DB_get_by_index");
 
     if (!db || !db->data || idx < 0 || idx >= db->num_fields) {
-        WOLFSSL_MSG("Bad parameter");
+        CI_MSG("Bad parameter");
         return NULL;
     }
 
     if (!db->hash_fn[idx]) {
-        WOLFSSL_MSG("Missing hash functions");
+        CI_MSG("Missing hash functions");
         return NULL;
     }
 
@@ -283,7 +283,7 @@ WOLFSSL_STRING *wolfSSL_TXT_DB_get_by_index(WOLFSSL_TXT_DB *db, int idx,
      * then assume others do too */
     if (db->data->hash_fn != db->hash_fn[idx]) {
         /* Set the hash and comp functions */
-        WOLF_STACK_OF(WOLFSSL_STRING)* data = db->data;
+        WOLF_STACK_OF(CI_STRING)* data = db->data;
         while (data) {
             if (data->hash_fn != db->hash_fn[idx]) {
                 data->hash_fn = db->hash_fn[idx];
@@ -292,7 +292,7 @@ WOLFSSL_STRING *wolfSSL_TXT_DB_get_by_index(WOLFSSL_TXT_DB *db, int idx,
             data= data->next;
         }
     }
-    return (WOLFSSL_STRING*) wolfSSL_lh_retrieve(db->data, value);
+    return (CI_STRING*) cI_lh_retrieve(db->data, value);
 }
 
 #endif /* OPENSSL_ALL && !NO_BIO */
@@ -305,27 +305,27 @@ WOLFSSL_STRING *wolfSSL_TXT_DB_get_by_index(WOLFSSL_TXT_DB *db, int idx,
  * START OF CONF API
  ******************************************************************************/
 
-#if defined(OPENSSL_ALL) || defined(WOLFSSL_NGINX) || defined(WOLFSSL_HAPROXY) \
+#if defined(OPENSSL_ALL) || defined(CI_NGINX) || defined(CI_HAPROXY) \
  || defined(HAVE_STUNNEL)
-#ifndef NO_WOLFSSL_STUB
-void wolfSSL_OPENSSL_config(char *config_name)
+#ifndef NO_CI_STUB
+void cI_OPENSSL_config(char *config_name)
 {
     (void)config_name;
-    WOLFSSL_STUB("OPENSSL_config");
+    CI_STUB("OPENSSL_config");
 }
-#endif /* !NO_WOLFSSL_STUB */
-#endif /* OPENSSL_ALL || WOLFSSL_NGINX || WOLFSSL_HAPROXY || HAVE_STUNNEL*/
+#endif /* !NO_CI_STUB */
+#endif /* OPENSSL_ALL || CI_NGINX || CI_HAPROXY || HAVE_STUNNEL*/
 
 #if !defined(NO_CERTS) && defined(OPENSSL_EXTRA) && defined(OPENSSL_ALL)
 
 /**
- * This is the same hashing algo for WOLFSSL_CONF_VALUE as OpenSSL
+ * This is the same hashing algo for CI_CONF_VALUE as OpenSSL
  */
-static unsigned long wolfSSL_CONF_VALUE_hash(const WOLFSSL_CONF_VALUE *val)
+static unsigned long cI_CONF_VALUE_hash(const CI_CONF_VALUE *val)
 {
     if (val)
-        return (wolfSSL_LH_strhash(val->section) << 2) ^
-                wolfSSL_LH_strhash(val->name);
+        return (cI_LH_strhash(val->section) << 2) ^
+                cI_LH_strhash(val->name);
     else
         return 0;
 }
@@ -333,9 +333,9 @@ static unsigned long wolfSSL_CONF_VALUE_hash(const WOLFSSL_CONF_VALUE *val)
 /* Use SHA[256] for hashing as OpenSSL uses a hash algorithm that is
  * "not as good as MD5, but still good" so using SHA should be more
  * than good enough for this application. The produced hashes don't
- * need to line up between OpenSSL and wolfSSL. The hashes are for
+ * need to line up between OpenSSL and cI. The hashes are for
  * internal indexing only */
-unsigned long wolfSSL_LH_strhash(const char *str)
+unsigned long cI_LH_strhash(const char *str)
 {
     unsigned long ret = 0;
     int strLen;
@@ -346,7 +346,7 @@ unsigned long wolfSSL_LH_strhash(const char *str)
     wc_Sha256 sha;
     byte digest[WC_SHA256_DIGEST_SIZE];
 #endif
-    WOLFSSL_ENTER("wolfSSL_LH_strhash");
+    CI_ENTER("cI_LH_strhash");
 
     if (!str)
         return 0;
@@ -354,33 +354,33 @@ unsigned long wolfSSL_LH_strhash(const char *str)
 
 #if !defined(NO_SHA)
     if (wc_InitSha_ex(&sha, NULL, 0) != 0) {
-        WOLFSSL_MSG("SHA1 Init failed");
+        CI_MSG("SHA1 Init failed");
         return 0;
     }
 
     ret = wc_ShaUpdate(&sha, (const byte *)str, (word32)strLen);
     if (ret != 0) {
-        WOLFSSL_MSG("SHA1 Update failed");
+        CI_MSG("SHA1 Update failed");
     } else {
         ret = wc_ShaFinal(&sha, digest);
         if (ret != 0) {
-            WOLFSSL_MSG("SHA1 Final failed");
+            CI_MSG("SHA1 Final failed");
         }
     }
     wc_ShaFree(&sha);
 #elif !defined(NO_SHA256)
     if (wc_InitSha256_ex(&sha, NULL, 0) != 0) {
-        WOLFSSL_MSG("SHA256 Init failed");
+        CI_MSG("SHA256 Init failed");
         return 0;
     }
 
     ret = wc_Sha256Update(&sha, (const byte *)str, (word32)strLen);
     if (ret != 0) {
-        WOLFSSL_MSG("SHA256 Update failed");
+        CI_MSG("SHA256 Update failed");
     } else {
         ret = wc_Sha256Final(&sha, digest);
         if (ret != 0) {
-            WOLFSSL_MSG("SHA256 Final failed");
+            CI_MSG("SHA256 Final failed");
         }
     }
     wc_Sha256Free(&sha);
@@ -396,143 +396,143 @@ unsigned long wolfSSL_LH_strhash(const char *str)
     ret |= ((unsigned int)digest[2] << 16);
     ret |= ((unsigned int)digest[3] << 24);
 #else
-    WOLFSSL_MSG("No SHA available for wolfSSL_LH_strhash");
+    CI_MSG("No SHA available for cI_LH_strhash");
 #endif
     return ret;
 }
 
-WOLFSSL_CONF_VALUE *wolfSSL_lh_WOLFSSL_CONF_VALUE_retrieve(
-        WOLF_LHASH_OF(WOLFSSL_CONF_VALUE) *sk, WOLFSSL_CONF_VALUE *data)
+CI_CONF_VALUE *cI_lh_CI_CONF_VALUE_retrieve(
+        WOLF_LHASH_OF(CI_CONF_VALUE) *sk, CI_CONF_VALUE *data)
 {
-    WOLFSSL_ENTER("wolfSSL_lh_WOLFSSL_CONF_VALUE_retrieve");
+    CI_ENTER("cI_lh_CI_CONF_VALUE_retrieve");
 
     if (!sk || !data) {
-        WOLFSSL_MSG("Bad parameter");
+        CI_MSG("Bad parameter");
         return NULL;
     }
 
-    return (WOLFSSL_CONF_VALUE*)wolfSSL_lh_retrieve(sk, data);
+    return (CI_CONF_VALUE*)cI_lh_retrieve(sk, data);
 }
 
-int wolfSSL_CONF_modules_load(const WOLFSSL_CONF *cnf, const char *appname,
+int cI_CONF_modules_load(const CI_CONF *cnf, const char *appname,
                       unsigned long flags)
 {
-    WOLFSSL_ENTER("wolfSSL_CONF_modules_load");
-    WOLFSSL_MSG("All wolfSSL modules are already compiled in. "
-                "wolfSSL_CONF_modules_load doesn't load anything new.");
+    CI_ENTER("cI_CONF_modules_load");
+    CI_MSG("All cI modules are already compiled in. "
+                "cI_CONF_modules_load doesn't load anything new.");
     (void)cnf;
     (void)appname;
     (void)flags;
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
-WOLFSSL_CONF_VALUE *wolfSSL_CONF_VALUE_new(void)
+CI_CONF_VALUE *cI_CONF_VALUE_new(void)
 {
-    WOLFSSL_CONF_VALUE* ret;
+    CI_CONF_VALUE* ret;
 
-    WOLFSSL_ENTER("wolfSSL_CONF_new");
+    CI_ENTER("cI_CONF_new");
 
-    ret = (WOLFSSL_CONF_VALUE*)XMALLOC(sizeof(WOLFSSL_CONF_VALUE),
+    ret = (CI_CONF_VALUE*)XMALLOC(sizeof(CI_CONF_VALUE),
             NULL, DYNAMIC_TYPE_OPENSSL);
     if (ret)
-        XMEMSET(ret, 0, sizeof(WOLFSSL_CONF_VALUE));
+        XMEMSET(ret, 0, sizeof(CI_CONF_VALUE));
     return ret;
 }
 
-int wolfSSL_CONF_add_string(WOLFSSL_CONF *conf,
-        WOLFSSL_CONF_VALUE *section, WOLFSSL_CONF_VALUE *value)
+int cI_CONF_add_string(CI_CONF *conf,
+        CI_CONF_VALUE *section, CI_CONF_VALUE *value)
 {
-    WOLF_STACK_OF(WOLFSSL_CONF_VALUE) *sk = NULL;
+    WOLF_STACK_OF(CI_CONF_VALUE) *sk = NULL;
 
     if (!conf || !section || !value) {
-        WOLFSSL_MSG("Bad parameter");
-        return WOLFSSL_FAILURE;
+        CI_MSG("Bad parameter");
+        return CI_FAILURE;
     }
 
-    sk = (WOLF_STACK_OF(WOLFSSL_CONF_VALUE) *)section->value;
+    sk = (WOLF_STACK_OF(CI_CONF_VALUE) *)section->value;
     value->section = section->section;
 
-    if (wolfSSL_sk_CONF_VALUE_push(sk, value) != WOLFSSL_SUCCESS) {
-        WOLFSSL_MSG("wolfSSL_sk_CONF_VALUE_push error");
-        return WOLFSSL_FAILURE;
+    if (cI_sk_CONF_VALUE_push(sk, value) != CI_SUCCESS) {
+        CI_MSG("cI_sk_CONF_VALUE_push error");
+        return CI_FAILURE;
     }
-    if (wolfSSL_sk_CONF_VALUE_push(conf->data, value) != WOLFSSL_SUCCESS) {
-        WOLFSSL_MSG("wolfSSL_sk_CONF_VALUE_push error");
-        wolfssl_sk_pop_type(sk, STACK_TYPE_CONF_VALUE);
-        return WOLFSSL_FAILURE;
+    if (cI_sk_CONF_VALUE_push(conf->data, value) != CI_SUCCESS) {
+        CI_MSG("cI_sk_CONF_VALUE_push error");
+        ci_sk_pop_type(sk, STACK_TYPE_CONF_VALUE);
+        return CI_FAILURE;
     }
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
-WOLFSSL_CONF_VALUE *wolfSSL_CONF_new_section(WOLFSSL_CONF *conf,
+CI_CONF_VALUE *cI_CONF_new_section(CI_CONF *conf,
         const char *section)
 {
-    WOLFSSL_CONF_VALUE* ret = NULL;
-    WOLF_STACK_OF(WOLFSSL_CONF_VALUE) *sk = NULL;
+    CI_CONF_VALUE* ret = NULL;
+    WOLF_STACK_OF(CI_CONF_VALUE) *sk = NULL;
     int slen;
 
-    WOLFSSL_ENTER("wolfSSL_CONF_new_section");
+    CI_ENTER("cI_CONF_new_section");
 
     if (!conf || !section) {
-        WOLFSSL_MSG("Bad parameter");
+        CI_MSG("Bad parameter");
         return NULL;
     }
 
     slen = (int)XSTRLEN(section);
 
-    if (!(ret = wolfSSL_CONF_VALUE_new())) {
-        WOLFSSL_MSG("wolfSSL_CONF_new error");
+    if (!(ret = cI_CONF_VALUE_new())) {
+        CI_MSG("cI_CONF_new error");
         goto error;
     }
 
     if (!(ret->section = (char*)XMALLOC(slen+1, NULL, DYNAMIC_TYPE_OPENSSL))) {
-        WOLFSSL_MSG("section malloc error");
+        CI_MSG("section malloc error");
         goto error;
     }
     XMEMCPY(ret->section, section, slen+1);
 
-    if (!(sk = wolfSSL_sk_CONF_VALUE_new(NULL))) {
-        WOLFSSL_MSG("wolfSSL_sk_CONF_VALUE_new error");
+    if (!(sk = cI_sk_CONF_VALUE_new(NULL))) {
+        CI_MSG("cI_sk_CONF_VALUE_new error");
         goto error;
     }
 
     ret->value = (char*)sk;
 
-    if (wolfSSL_sk_CONF_VALUE_push(conf->data, ret) != WOLFSSL_SUCCESS) {
-        WOLFSSL_MSG("wolfSSL_sk_CONF_VALUE_push error");
+    if (cI_sk_CONF_VALUE_push(conf->data, ret) != CI_SUCCESS) {
+        CI_MSG("cI_sk_CONF_VALUE_push error");
         goto error;
     }
 
     return ret;
 error:
     if (ret) {
-        /* NULL so that wolfSSL_X509V3_conf_free doesn't attempt to free it */
+        /* NULL so that cI_X509V3_conf_free doesn't attempt to free it */
         ret->value = NULL;
-        wolfSSL_X509V3_conf_free(ret);
+        cI_X509V3_conf_free(ret);
     }
     if (sk) {
-        wolfSSL_sk_CONF_VALUE_free(sk);
+        cI_sk_CONF_VALUE_free(sk);
     }
     return NULL;
 }
 
-WOLFSSL_CONF_VALUE *wolfSSL_CONF_get_section(WOLFSSL_CONF *conf,
+CI_CONF_VALUE *cI_CONF_get_section(CI_CONF *conf,
         const char *section)
 {
-    WOLF_STACK_OF(WOLFSSL_CONF_VALUE) *sk = NULL;
+    WOLF_STACK_OF(CI_CONF_VALUE) *sk = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_CONF_get_section");
+    CI_ENTER("cI_CONF_get_section");
 
     if (!conf || !section) {
-        WOLFSSL_MSG("Bad parameter");
+        CI_MSG("Bad parameter");
         return NULL;
     }
 
     sk = conf->data;
 
     while (sk) {
-        WOLFSSL_CONF_VALUE* val = sk->data.conf;
+        CI_CONF_VALUE* val = sk->data.conf;
         if (val) {
             if (!val->name && XSTRCMP(section, val->section) == 0) {
                 return val;
@@ -544,39 +544,39 @@ WOLFSSL_CONF_VALUE *wolfSSL_CONF_get_section(WOLFSSL_CONF *conf,
     return NULL;
 }
 
-WOLFSSL_CONF *wolfSSL_NCONF_new(void *meth)
+CI_CONF *cI_NCONF_new(void *meth)
 {
-    WOLFSSL_CONF* ret;
-    WOLFSSL_ENTER("wolfSSL_NCONF_new");
+    CI_CONF* ret;
+    CI_ENTER("cI_NCONF_new");
 
     if (meth) {
-        WOLFSSL_MSG("wolfSSL does not support CONF_METHOD");
+        CI_MSG("cI does not support CONF_METHOD");
     }
 
-    ret = (WOLFSSL_CONF*)XMALLOC(sizeof(WOLFSSL_CONF), NULL, DYNAMIC_TYPE_OPENSSL);
+    ret = (CI_CONF*)XMALLOC(sizeof(CI_CONF), NULL, DYNAMIC_TYPE_OPENSSL);
     if (ret) {
-        XMEMSET(ret, 0, sizeof(WOLFSSL_CONF));
-        ret->data = wolfSSL_sk_CONF_VALUE_new(NULL);
+        XMEMSET(ret, 0, sizeof(CI_CONF));
+        ret->data = cI_sk_CONF_VALUE_new(NULL);
         if (!ret->data) {
-            wolfSSL_NCONF_free(ret);
+            cI_NCONF_free(ret);
             return NULL;
         }
     }
     return ret;
 }
 
-char *wolfSSL_NCONF_get_string(const WOLFSSL_CONF *conf,
+char *cI_NCONF_get_string(const CI_CONF *conf,
         const char *group, const char *name)
 {
-    WOLFSSL_CONF_VALUE find_val;
-    WOLFSSL_CONF_VALUE *val;
-    WOLFSSL_ENTER("wolfSSL_NCONF_get_string");
+    CI_CONF_VALUE find_val;
+    CI_CONF_VALUE *val;
+    CI_ENTER("cI_NCONF_get_string");
 
     if (!conf) {
 #ifdef HAVE_SECURE_GETENV
         return secure_getenv(name);
 #else
-        WOLFSSL_MSG("Missing secure_getenv");
+        CI_MSG("Missing secure_getenv");
         return NULL;
 #endif
     }
@@ -584,88 +584,88 @@ char *wolfSSL_NCONF_get_string(const WOLFSSL_CONF *conf,
     find_val.name = (char *)name;
     if (group) {
         find_val.section = (char *)group;
-        val = wolfSSL_lh_WOLFSSL_CONF_VALUE_retrieve(conf->data, &find_val);
+        val = cI_lh_CI_CONF_VALUE_retrieve(conf->data, &find_val);
         if (val)
             return val->value;
         if (XSTRCMP(group, "ENV") == 0) {
 #ifdef HAVE_SECURE_GETENV
             return secure_getenv(name);
 #else
-        WOLFSSL_MSG("Missing secure_getenv");
+        CI_MSG("Missing secure_getenv");
             return NULL;
 #endif
         }
     }
 
     find_val.section = (char *)"default";
-    val = wolfSSL_lh_WOLFSSL_CONF_VALUE_retrieve(conf->data, &find_val);
+    val = cI_lh_CI_CONF_VALUE_retrieve(conf->data, &find_val);
     if (val)
         return val->value;
     else
         return NULL;
 }
 
-int wolfSSL_NCONF_get_number(const CONF *conf, const char *group,
+int cI_NCONF_get_number(const CONF *conf, const char *group,
         const char *name, long *result)
 {
     char *str;
-    WOLFSSL_ENTER("wolfSSL_NCONF_get_number");
+    CI_ENTER("cI_NCONF_get_number");
 
     if (!conf || !name || !result) {
-        WOLFSSL_MSG("Bad parameter");
-        return WOLFSSL_FAILURE;
+        CI_MSG("Bad parameter");
+        return CI_FAILURE;
     }
 
-    if (!(str = wolfSSL_NCONF_get_string(conf, group, name))) {
-        WOLFSSL_MSG("wolfSSL_NCONF_get_string error");
-        return WOLFSSL_FAILURE;
+    if (!(str = cI_NCONF_get_string(conf, group, name))) {
+        CI_MSG("cI_NCONF_get_string error");
+        return CI_FAILURE;
     }
 
     *result = atol(str);
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 /**
- * The WOLFSSL_CONF->value member is treated as a
- * WOLFSSL_STACK_OF(WOLFSSL_CONF_VALUE) which becomes
+ * The CI_CONF->value member is treated as a
+ * CI_STACK_OF(CI_CONF_VALUE) which becomes
  * the return value.
  * @param conf
  * @param section
- * @return WOLFSSL_STACK_OF(WOLFSSL_CONF_VALUE)
+ * @return CI_STACK_OF(CI_CONF_VALUE)
  */
-WOLFSSL_STACK *wolfSSL_NCONF_get_section(
-        const WOLFSSL_CONF *conf, const char *section)
+CI_STACK *cI_NCONF_get_section(
+        const CI_CONF *conf, const char *section)
 {
-    WOLFSSL_CONF_VALUE *val;
-    WOLFSSL_CONF_VALUE find_val;
+    CI_CONF_VALUE *val;
+    CI_CONF_VALUE find_val;
 
-    WOLFSSL_ENTER("wolfSSL_NCONF_get_section");
+    CI_ENTER("cI_NCONF_get_section");
 
     if (!conf || !section) {
-        WOLFSSL_MSG("Bad parameter");
+        CI_MSG("Bad parameter");
         return NULL;
     }
 
     find_val.name = NULL;
     find_val.section = (char*)section;
-    val = wolfSSL_lh_WOLFSSL_CONF_VALUE_retrieve(conf->data, &find_val);
+    val = cI_lh_CI_CONF_VALUE_retrieve(conf->data, &find_val);
     if (val)
-        return (WOLFSSL_STACK*)val->value;
+        return (CI_STACK*)val->value;
     else
         return NULL;
 }
 
 #if  !defined(NO_BIO)
-static WOLFSSL_CONF_VALUE *wolfSSL_CONF_VALUE_new_values(char* section,
+static CI_CONF_VALUE *cI_CONF_VALUE_new_values(char* section,
         char* name, char* value)
 {
-    WOLFSSL_CONF_VALUE* ret;
+    CI_CONF_VALUE* ret;
     int len;
 
-    WOLFSSL_ENTER("wolfSSL_CONF_VALUE_new_values");
+    CI_ENTER("cI_CONF_VALUE_new_values");
 
-    if (!(ret = wolfSSL_CONF_VALUE_new())) {
-        WOLFSSL_MSG("wolfSSL_CONF_VALUE_new error");
+    if (!(ret = cI_CONF_VALUE_new())) {
+        CI_MSG("cI_CONF_VALUE_new error");
         return NULL;
     }
 
@@ -673,8 +673,8 @@ static WOLFSSL_CONF_VALUE *wolfSSL_CONF_VALUE_new_values(char* section,
         len = (int)XSTRLEN(section);
         ret->section = (char*)XMALLOC(len+1, NULL, DYNAMIC_TYPE_OPENSSL);
         if (!ret->section) {
-            WOLFSSL_MSG("malloc error");
-            wolfSSL_X509V3_conf_free(ret);
+            CI_MSG("malloc error");
+            cI_X509V3_conf_free(ret);
             return NULL;
         }
         XMEMCPY(ret->section, section, len+1);
@@ -684,8 +684,8 @@ static WOLFSSL_CONF_VALUE *wolfSSL_CONF_VALUE_new_values(char* section,
         len = (int)XSTRLEN(name);
         ret->name = (char*)XMALLOC(len+1, NULL, DYNAMIC_TYPE_OPENSSL);
         if (!ret->name) {
-            WOLFSSL_MSG("malloc error");
-            wolfSSL_X509V3_conf_free(ret);
+            CI_MSG("malloc error");
+            cI_X509V3_conf_free(ret);
             return NULL;
         }
         XMEMCPY(ret->name, name, len+1);
@@ -695,8 +695,8 @@ static WOLFSSL_CONF_VALUE *wolfSSL_CONF_VALUE_new_values(char* section,
         len = (int)XSTRLEN(value);
         ret->value = (char*)XMALLOC(len+1, NULL, DYNAMIC_TYPE_OPENSSL);
         if (!ret->value) {
-            WOLFSSL_MSG("malloc error");
-            wolfSSL_X509V3_conf_free(ret);
+            CI_MSG("malloc error");
+            cI_X509V3_conf_free(ret);
             return NULL;
         }
         XMEMCPY(ret->value, value, len+1);
@@ -705,7 +705,7 @@ static WOLFSSL_CONF_VALUE *wolfSSL_CONF_VALUE_new_values(char* section,
     return ret;
 }
 
-static char* expandValue(WOLFSSL_CONF *conf, const char* section,
+static char* expandValue(CI_CONF *conf, const char* section,
         char *str)
 {
     int strLen = (int)XSTRLEN(str);
@@ -717,7 +717,7 @@ static char* expandValue(WOLFSSL_CONF *conf, const char* section,
         char* strIdx = str;
         ret = (char*)XMALLOC(strLen + 1, NULL, DYNAMIC_TYPE_OPENSSL);
         if (!ret) {
-            WOLFSSL_MSG("malloc error");
+            CI_MSG("malloc error");
             return str;
         }
 
@@ -736,7 +736,7 @@ static char* expandValue(WOLFSSL_CONF *conf, const char* section,
                     s = ++startIdx;
                     while (*strIdx && *strIdx != ':') strIdx++;
                     if (!*strIdx || s == strIdx || strIdx[1] != ':') {
-                        WOLFSSL_MSG("invalid section name in "
+                        CI_MSG("invalid section name in "
                                     "variable expansion");
                         goto expand_cleanup;
                     }
@@ -748,13 +748,13 @@ static char* expandValue(WOLFSSL_CONF *conf, const char* section,
                     strIdx++;
                 endIdx = strIdx;
                 if (startIdx == endIdx) {
-                    WOLFSSL_MSG("invalid variable name in config");
+                    CI_MSG("invalid variable name in config");
                     goto expand_cleanup;
                 }
                 if (s != section) {
                     /* We are expecting a trailing '}' */
                     if (*strIdx != '}') {
-                        WOLFSSL_MSG("Missing '}' in variable");
+                        CI_MSG("Missing '}' in variable");
                         goto expand_cleanup;
                     }
                     strIdx++;
@@ -763,7 +763,7 @@ static char* expandValue(WOLFSSL_CONF *conf, const char* section,
                  * a null char there. */
                 prevValue = *endIdx;
                 *endIdx = '\0';
-                value = wolfSSL_NCONF_get_string(conf, s, startIdx);
+                value = cI_NCONF_get_string(conf, s, startIdx);
                 *endIdx = prevValue;
                 /* Skip copy if no value or zero-length value */
                 if (value && *value) {
@@ -775,7 +775,7 @@ static char* expandValue(WOLFSSL_CONF *conf, const char* section,
                     newRet = (char*)XREALLOC(ret, strLen + 1, NULL,
                             DYNAMIC_TYPE_OPENSSL);
                     if (!newRet) {
-                        WOLFSSL_MSG("realloc error");
+                        CI_MSG("realloc error");
                         goto expand_cleanup;
                     }
                     ret = newRet;
@@ -801,10 +801,10 @@ expand_cleanup:
 #define SKIP_WHITESPACE(idx, max_idx) \
     while ((idx) < (max_idx) && (*(idx) == ' ' || *(idx) == '\t'))      \
         {(idx)++;}
-int wolfSSL_NCONF_load(WOLFSSL_CONF *conf, const char *file, long *eline)
+int cI_NCONF_load(CI_CONF *conf, const char *file, long *eline)
 {
-    int ret = WOLFSSL_FAILURE;
-    WOLFSSL_BIO *in = NULL;
+    int ret = CI_FAILURE;
+    CI_BIO *in = NULL;
     char* buf = NULL;
     char* idx = NULL;
     char* bufEnd = NULL;
@@ -813,33 +813,33 @@ int wolfSSL_NCONF_load(WOLFSSL_CONF *conf, const char *file, long *eline)
     int bufLen = 0;
 
     if (!conf || !file) {
-        WOLFSSL_MSG("Bad parameter");
-        return WOLFSSL_FAILURE;
+        CI_MSG("Bad parameter");
+        return CI_FAILURE;
     }
 
     /* Open file */
-    if (!(in = wolfSSL_BIO_new_file(file, "rb"))) {
-        WOLFSSL_MSG("wolfSSL_BIO_new_file error");
-        return WOLFSSL_FAILURE;
+    if (!(in = cI_BIO_new_file(file, "rb"))) {
+        CI_MSG("cI_BIO_new_file error");
+        return CI_FAILURE;
     }
 
     /* Read file */
-    bufLen = wolfSSL_BIO_get_len(in);
+    bufLen = cI_BIO_get_len(in);
     if (bufLen <= 0) {
-        WOLFSSL_MSG("wolfSSL_BIO_get_len error");
+        CI_MSG("cI_BIO_get_len error");
         goto cleanup;
     }
     if (!(buf = (char*)XMALLOC(bufLen + 1, NULL, DYNAMIC_TYPE_TMP_BUFFER))) {
-        WOLFSSL_MSG("malloc error");
+        CI_MSG("malloc error");
         goto cleanup;
     }
-    if (wolfSSL_BIO_read(in, buf, bufLen) != bufLen) {
-        WOLFSSL_MSG("wolfSSL_BIO_read error");
+    if (cI_BIO_read(in, buf, bufLen) != bufLen) {
+        CI_MSG("cI_BIO_read error");
         goto cleanup;
     }
 
-    if (!(section = wolfSSL_CONF_new_section(conf, "default"))) {
-        WOLFSSL_MSG("wolfSSL_CONF_new_section error");
+    if (!(section = cI_CONF_new_section(conf, "default"))) {
+        CI_MSG("cI_CONF_new_section error");
         goto cleanup;
     }
 
@@ -870,7 +870,7 @@ int wolfSSL_NCONF_load(WOLFSSL_CONF *conf, const char *file, long *eline)
             if (idx < maxIdx)
                 idx++;
             else {
-                WOLFSSL_MSG("Invalid section definition.");
+                CI_MSG("Invalid section definition.");
                 goto cleanup;
             }
 
@@ -883,14 +883,14 @@ int wolfSSL_NCONF_load(WOLFSSL_CONF *conf, const char *file, long *eline)
             SKIP_WHITESPACE(idx, maxIdx);
 
             if (*idx != ']') {
-                WOLFSSL_MSG("Section definition error. "
+                CI_MSG("Section definition error. "
                             "Closing brace not found.");
                 goto cleanup;
             }
 
             sectionName[sectionNameLen] = '\0';
-            if (!(section = wolfSSL_CONF_get_section(conf, sectionName))) {
-                section = wolfSSL_CONF_new_section(conf, sectionName);
+            if (!(section = cI_CONF_get_section(conf, sectionName))) {
+                section = cI_CONF_new_section(conf, sectionName);
                 if (!section)
                     goto cleanup;
             }
@@ -901,7 +901,7 @@ int wolfSSL_NCONF_load(WOLFSSL_CONF *conf, const char *file, long *eline)
             char* value;
             char* exValue; /* expanded value */
             int   valueLen;
-            WOLFSSL_CONF_VALUE* newVal = NULL;
+            CI_CONF_VALUE* newVal = NULL;
 
             SKIP_WHITESPACE(idx, maxIdx);
             name = idx;
@@ -911,7 +911,7 @@ int wolfSSL_NCONF_load(WOLFSSL_CONF *conf, const char *file, long *eline)
             nameLen = (int)(idx - name);
             SKIP_WHITESPACE(idx, maxIdx);
             if (*idx != '=') {
-                WOLFSSL_MSG("Missing equals sign");
+                CI_MSG("Missing equals sign");
                 goto cleanup;
             }
             idx++;
@@ -925,20 +925,20 @@ int wolfSSL_NCONF_load(WOLFSSL_CONF *conf, const char *file, long *eline)
 
             /* Sanity checks */
             if (nameLen <= 0 || valueLen <= 0) {
-                WOLFSSL_MSG("Sanity checks failed");
+                CI_MSG("Sanity checks failed");
                 goto cleanup;
             }
             name[nameLen] = '\0';
             value[valueLen] = '\0';
 
             if (!(exValue = expandValue(conf, section->section, value))) {
-                WOLFSSL_MSG("Variable expansion failed");
+                CI_MSG("Variable expansion failed");
                 goto cleanup;
             }
 
-            if (!(newVal = wolfSSL_CONF_VALUE_new_values(NULL,
+            if (!(newVal = cI_CONF_VALUE_new_values(NULL,
                     name, exValue))) {
-                WOLFSSL_MSG("wolfSSL_CONF_VALUE_new_values error");
+                CI_MSG("cI_CONF_VALUE_new_values error");
                 if (exValue != value)
                     XFREE(exValue, NULL, DYNAMIC_TYPE_OPENSSL);
                 goto cleanup;
@@ -947,20 +947,20 @@ int wolfSSL_NCONF_load(WOLFSSL_CONF *conf, const char *file, long *eline)
             if (exValue != value)
                 XFREE(exValue, NULL, DYNAMIC_TYPE_OPENSSL);
 
-            if (wolfSSL_CONF_add_string(conf, section, newVal) !=
-                    WOLFSSL_SUCCESS) {
-                wolfSSL_X509V3_conf_free(newVal);
-                WOLFSSL_MSG("wolfSSL_CONF_add_string error");
+            if (cI_CONF_add_string(conf, section, newVal) !=
+                    CI_SUCCESS) {
+                cI_X509V3_conf_free(newVal);
+                CI_MSG("cI_CONF_add_string error");
                 goto cleanup;
             }
         }
         idx = lineEnd + 1;
     }
 
-    ret = WOLFSSL_SUCCESS;
+    ret = CI_SUCCESS;
 cleanup:
     if (in)
-        wolfSSL_BIO_free(in);
+        cI_BIO_free(in);
     if (buf)
         XFREE(buf, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     if (eline)
@@ -969,18 +969,18 @@ cleanup:
 }
 #endif /* !NO_BIO */
 
-void wolfSSL_NCONF_free(WOLFSSL_CONF *conf)
+void cI_NCONF_free(CI_CONF *conf)
 {
-    WOLFSSL_ENTER("wolfSSL_NCONF_free");
+    CI_ENTER("cI_NCONF_free");
     if (conf) {
-        wolfSSL_sk_CONF_VALUE_free(conf->data);
+        cI_sk_CONF_VALUE_free(conf->data);
         XFREE(conf, NULL, DYNAMIC_TYPE_OPENSSL);
     }
 }
 
-void wolfSSL_X509V3_conf_free(WOLFSSL_CONF_VALUE *val)
+void cI_X509V3_conf_free(CI_CONF_VALUE *val)
 {
-    WOLF_STACK_OF(WOLFSSL_CONF_VALUE) *sk = NULL;
+    WOLF_STACK_OF(CI_CONF_VALUE) *sk = NULL;
 
     if (val) {
         if (val->name) {
@@ -994,10 +994,10 @@ void wolfSSL_X509V3_conf_free(WOLFSSL_CONF_VALUE *val)
             if (val->section)
                 XFREE(val->section, NULL, DYNAMIC_TYPE_OPENSSL);
             /* Only free the stack structures. The contained conf values
-             * will be freed in wolfSSL_NCONF_free */
-            sk = (WOLF_STACK_OF(WOLFSSL_CONF_VALUE)*)val->value;
+             * will be freed in cI_NCONF_free */
+            sk = (WOLF_STACK_OF(CI_CONF_VALUE)*)val->value;
             while (sk) {
-                WOLF_STACK_OF(WOLFSSL_CONF_VALUE) *tmp = sk->next;
+                WOLF_STACK_OF(CI_CONF_VALUE) *tmp = sk->next;
                 XFREE(sk, NULL, DYNAMIC_TYPE_OPENSSL);
                 sk = tmp;
             }
@@ -1006,28 +1006,28 @@ void wolfSSL_X509V3_conf_free(WOLFSSL_CONF_VALUE *val)
     }
 }
 
-WOLFSSL_STACK *wolfSSL_sk_CONF_VALUE_new(
-    WOLF_SK_COMPARE_CB(WOLFSSL_CONF_VALUE, compFunc))
+CI_STACK *cI_sk_CONF_VALUE_new(
+    WOLF_SK_COMPARE_CB(CI_CONF_VALUE, compFunc))
 {
-    WOLFSSL_STACK* ret;
-    WOLFSSL_ENTER("wolfSSL_sk_CONF_VALUE_new");
-    ret = wolfSSL_sk_new_node(NULL);
+    CI_STACK* ret;
+    CI_ENTER("cI_sk_CONF_VALUE_new");
+    ret = cI_sk_new_node(NULL);
     if (!ret)
         return NULL;
-    ret->hash_fn = (wolf_sk_hash_cb)wolfSSL_CONF_VALUE_hash;
+    ret->hash_fn = (wolf_sk_hash_cb)cI_CONF_VALUE_hash;
     ret->type = STACK_TYPE_CONF_VALUE;
     (void)compFunc;
     return ret;
 }
 
-/* Free the structure for WOLFSSL_CONF_VALUE stack
+/* Free the structure for CI_CONF_VALUE stack
  *
  * sk  stack to free nodes in
  */
-void wolfSSL_sk_CONF_VALUE_free(WOLF_STACK_OF(WOLFSSL_CONF_VALUE)* sk)
+void cI_sk_CONF_VALUE_free(WOLF_STACK_OF(CI_CONF_VALUE)* sk)
 {
-    WOLFSSL_STACK* tmp;
-    WOLFSSL_ENTER("wolfSSL_sk_CONF_VALUE_free");
+    CI_STACK* tmp;
+    CI_ENTER("cI_sk_CONF_VALUE_free");
 
     if (sk == NULL)
         return;
@@ -1035,113 +1035,113 @@ void wolfSSL_sk_CONF_VALUE_free(WOLF_STACK_OF(WOLFSSL_CONF_VALUE)* sk)
     /* parse through stack freeing each node */
     while (sk) {
         tmp = sk->next;
-        wolfSSL_X509V3_conf_free(sk->data.conf);
+        cI_X509V3_conf_free(sk->data.conf);
         XFREE(sk, NULL, DYNAMIC_TYPE_OPENSSL);
         sk = tmp;
     }
 }
 
-int wolfSSL_sk_CONF_VALUE_num(const WOLFSSL_STACK *sk)
+int cI_sk_CONF_VALUE_num(const CI_STACK *sk)
 {
-    WOLFSSL_ENTER("wolfSSL_sk_CONF_VALUE_num");
+    CI_ENTER("cI_sk_CONF_VALUE_num");
     if (sk)
-        return wolfSSL_sk_num(sk);
+        return cI_sk_num(sk);
     return 0;
 }
 
-WOLFSSL_CONF_VALUE *wolfSSL_sk_CONF_VALUE_value(const WOLFSSL_STACK *sk, int i)
+CI_CONF_VALUE *cI_sk_CONF_VALUE_value(const CI_STACK *sk, int i)
 {
-    WOLFSSL_ENTER("wolfSSL_sk_CONF_VALUE_value");
+    CI_ENTER("cI_sk_CONF_VALUE_value");
     if (sk)
-        return (WOLFSSL_CONF_VALUE*)wolfSSL_sk_value(sk, i);
+        return (CI_CONF_VALUE*)cI_sk_value(sk, i);
     return NULL;
 }
 
 /* return 1 on success 0 on fail */
-int wolfSSL_sk_CONF_VALUE_push(WOLF_STACK_OF(WOLFSSL_CONF_VALUE)* sk,
-        WOLFSSL_CONF_VALUE* val)
+int cI_sk_CONF_VALUE_push(WOLF_STACK_OF(CI_CONF_VALUE)* sk,
+        CI_CONF_VALUE* val)
 {
-    WOLFSSL_ENTER("wolfSSL_sk_CONF_VALUE_push");
+    CI_ENTER("cI_sk_CONF_VALUE_push");
 
     if (sk == NULL || val == NULL) {
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
 
-    return wolfSSL_sk_push(sk, val);
+    return cI_sk_push(sk, val);
 }
 
 #endif /* !NO_CERTS && OPENSSL_EXTRA && OPENSSL_ALL */
 
 #ifdef OPENSSL_EXTRA
-#ifndef NO_WOLFSSL_STUB
+#ifndef NO_CI_STUB
 /* Returns default file name and path of config file. However
-   a wolfssl.cnf file is not currently supported */
-char* wolfSSL_CONF_get1_default_config_file(void)
+   a ci.cnf file is not currently supported */
+char* cI_CONF_get1_default_config_file(void)
 {
-    WOLFSSL_ENTER("wolfSSL_CONF_get1_default_config_file");
-    WOLFSSL_STUB("CONF_get1_default_config_file");
+    CI_ENTER("cI_CONF_get1_default_config_file");
+    CI_STUB("CONF_get1_default_config_file");
     return NULL;
 }
 #endif
 
 /**
- * Allocate WOLFSSL_CONF_CTX instance
- * @return pointer to WOLFSSL_CONF_CTX structure on success and NULL on fail
+ * Allocate CI_CONF_CTX instance
+ * @return pointer to CI_CONF_CTX structure on success and NULL on fail
  */
-WOLFSSL_CONF_CTX* wolfSSL_CONF_CTX_new(void)
+CI_CONF_CTX* cI_CONF_CTX_new(void)
 {
-    WOLFSSL_CONF_CTX* cctx;
+    CI_CONF_CTX* cctx;
 
-    WOLFSSL_ENTER("wolfSSL_CONF_CTX_new");
+    CI_ENTER("cI_CONF_CTX_new");
 
-    cctx = (WOLFSSL_CONF_CTX*)XMALLOC(sizeof(WOLFSSL_CONF_CTX), NULL,
+    cctx = (CI_CONF_CTX*)XMALLOC(sizeof(CI_CONF_CTX), NULL,
                                                     DYNAMIC_TYPE_OPENSSL);
     if (!cctx) {
-        WOLFSSL_MSG("malloc error");
+        CI_MSG("malloc error");
         return NULL;
     }
-    XMEMSET(cctx, 0, sizeof(WOLFSSL_CONF_CTX));
+    XMEMSET(cctx, 0, sizeof(CI_CONF_CTX));
 
     return cctx;
 }
 /**
- * Release WOLFSSL_CONF_CTX instance
- * @param cctx a pointer to WOLFSSL_CONF_CTX structure to be freed
+ * Release CI_CONF_CTX instance
+ * @param cctx a pointer to CI_CONF_CTX structure to be freed
  */
-void wolfSSL_CONF_CTX_free(WOLFSSL_CONF_CTX* cctx)
+void cI_CONF_CTX_free(CI_CONF_CTX* cctx)
 {
-    WOLFSSL_ENTER("wolfSSL_CONF_CTX_free");
+    CI_ENTER("cI_CONF_CTX_free");
 
     XFREE(cctx, NULL, DYNAMIC_TYPE_OPENSSL);
 
-    WOLFSSL_LEAVE("wolfSSL_CONF_CTX_free", 1);
+    CI_LEAVE("cI_CONF_CTX_free", 1);
 }
 /**
- * Set WOLFSSL_CTX instance to WOLFSSL_CONF_CTX
- * @param cctx a pointer to WOLFSSL_CONF_CTX structure to set a WOLFSSL_CTX
+ * Set CI_CTX instance to CI_CONF_CTX
+ * @param cctx a pointer to CI_CONF_CTX structure to set a CI_CTX
  *             pointer to its ctx
- * @param ctx  a pointer to WOLFSSL_CTX structure to be set
+ * @param ctx  a pointer to CI_CTX structure to be set
  */
-void wolfSSL_CONF_CTX_set_ssl_ctx(WOLFSSL_CONF_CTX* cctx, WOLFSSL_CTX *ctx)
+void cI_CONF_CTX_set_ssl_ctx(CI_CONF_CTX* cctx, CI_CTX *ctx)
 {
-    WOLFSSL_ENTER("wolfSSL_CONF_CTX_set_ssl_ctx");
+    CI_ENTER("cI_CONF_CTX_set_ssl_ctx");
 
     /* sanity check */
     if (cctx == NULL) {
-        WOLFSSL_MSG("cctx is null");
+        CI_MSG("cctx is null");
         return;
     }
 
     cctx->ctx = ctx;
-    WOLFSSL_LEAVE("wolfSSL_CONF_CTX_set_ssl_ctx", 1);
+    CI_LEAVE("cI_CONF_CTX_set_ssl_ctx", 1);
 }
 /**
- * set flag value into WOLFSSL_CONF_CTX
- * @param cctx  a pointer to WOLFSSL_CONF_CTX structure to be set
+ * set flag value into CI_CONF_CTX
+ * @param cctx  a pointer to CI_CONF_CTX structure to be set
  * @param flags flag value to be OR'd
  * @return OR'd flag value, otherwise 0
  */
-unsigned int wolfSSL_CONF_CTX_set_flags(WOLFSSL_CONF_CTX* cctx,
+unsigned int cI_CONF_CTX_set_flags(CI_CONF_CTX* cctx,
                                                             unsigned int flags)
 {
     /* sanity check */
@@ -1154,136 +1154,136 @@ unsigned int wolfSSL_CONF_CTX_set_flags(WOLFSSL_CONF_CTX* cctx,
 
 /**
  * finish configuration command operation
- * @param cctx  a pointer to WOLFSSL_CONF_CTX structure to be set
- * @return WOLFSSL_SUCCESS on success
+ * @param cctx  a pointer to CI_CONF_CTX structure to be set
+ * @return CI_SUCCESS on success
  */
-int wolfSSL_CONF_CTX_finish(WOLFSSL_CONF_CTX* cctx)
+int cI_CONF_CTX_finish(CI_CONF_CTX* cctx)
 {
     (void)cctx;
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 /*
  * The following definitions and static functions are used for
- * wolfSSL_CONF_cmd() to handle command.
+ * cI_CONF_cmd() to handle command.
  *
  * Definitions below are a part of conf_cmds_tbl[] contents.
- *  WOLFSSL_CONF_FILE_CMDx  represents command name in configuration file
- *  WOLFSSL_CONF_CMDL_CMDx  represents command name on command line
+ *  CI_CONF_FILE_CMDx  represents command name in configuration file
+ *  CI_CONF_CMDL_CMDx  represents command name on command line
  *
  * The static functions after the definition section process
  *                 those FILE or CMDL which are defined in the conf_cmds_tbl.
  *
  * To add a new command handling:
- *  1. Add new #define to a section of WOLFSSL_CONF_FILE_CMD* and
- *                                      WOLFSSL_CONF_CMDL_CMD*
+ *  1. Add new #define to a section of CI_CONF_FILE_CMD* and
+ *                                      CI_CONF_CMDL_CMD*
  *  2. Add new static function after #define section, before
  *                      "typedef struct conf_cmd_tbl {" line
  *  3. Add new entry to conf_cmds_tbl[] by following other command entries
  */
-#define WOLFSSL_CONF_FILE_CMD1  "Curves"
-#define WOLFSSL_CONF_FILE_CMD2  "Certificate"
-#define WOLFSSL_CONF_FILE_CMD3  "PrivateKey"
-#define WOLFSSL_CONF_FILE_CMD4  "Protocol"
-#define WOLFSSL_CONF_FILE_CMD5  "Options"
-#define WOLFSSL_CONF_FILE_CMD6  "ServerInfoFile"
-#define WOLFSSL_CONF_FILE_CMD7  "SignatureAlgorithms"
-#define WOLFSSL_CONF_FILE_CMD8  "ClientSignatureAlgorithms"
-#define WOLFSSL_CONF_FILE_CMD9  "CipherString"
+#define CI_CONF_FILE_CMD1  "Curves"
+#define CI_CONF_FILE_CMD2  "Certificate"
+#define CI_CONF_FILE_CMD3  "PrivateKey"
+#define CI_CONF_FILE_CMD4  "Protocol"
+#define CI_CONF_FILE_CMD5  "Options"
+#define CI_CONF_FILE_CMD6  "ServerInfoFile"
+#define CI_CONF_FILE_CMD7  "SignatureAlgorithms"
+#define CI_CONF_FILE_CMD8  "ClientSignatureAlgorithms"
+#define CI_CONF_FILE_CMD9  "CipherString"
 
-#define WOLFSSL_CONF_CMDL_CMD1  "curves"
-#define WOLFSSL_CONF_CMDL_CMD2  "cert"
-#define WOLFSSL_CONF_CMDL_CMD3  "key"
-#define WOLFSSL_CONF_CMDL_CMD4  NULL
-#define WOLFSSL_CONF_CMDL_CMD5  NULL
-#define WOLFSSL_CONF_CMDL_CMD6  NULL
-#define WOLFSSL_CONF_CMDL_CMD7  "sigalgs"
-#define WOLFSSL_CONF_CMDL_CMD8  "client_sigalgs"
-#define WOLFSSL_CONF_CMDL_CMD9  "cipher"
+#define CI_CONF_CMDL_CMD1  "curves"
+#define CI_CONF_CMDL_CMD2  "cert"
+#define CI_CONF_CMDL_CMD3  "key"
+#define CI_CONF_CMDL_CMD4  NULL
+#define CI_CONF_CMDL_CMD5  NULL
+#define CI_CONF_CMDL_CMD6  NULL
+#define CI_CONF_CMDL_CMD7  "sigalgs"
+#define CI_CONF_CMDL_CMD8  "client_sigalgs"
+#define CI_CONF_CMDL_CMD9  "cipher"
 
 #if !defined(NO_DH) && !defined(NO_BIO)
-#define WOLFSSL_CONF_FILE_CMD10 "DHParameters"
-#define WOLFSSL_CONF_CMDL_CMD10 "dhparam"
+#define CI_CONF_FILE_CMD10 "DHParameters"
+#define CI_CONF_CMDL_CMD10 "dhparam"
 #endif
 
 #ifdef HAVE_ECC
-#define WOLFSSL_CONF_FILE_CMD11 "ECDHParameters"
-#define WOLFSSL_CONF_CMDL_CMD11 "named_curves"
+#define CI_CONF_FILE_CMD11 "ECDHParameters"
+#define CI_CONF_CMDL_CMD11 "named_curves"
 #endif
 
 /**
  * process Cipher String command
- * @param cctx  a pointer to WOLFSSL_CONF_CTX structure
+ * @param cctx  a pointer to CI_CONF_CTX structure
  * @param value arguments for cmd
- * @return WOLFSSL_SUCCESS on success,
- *     otherwise WOLFSSL_FAILURE or
+ * @return CI_SUCCESS on success,
+ *     otherwise CI_FAILURE or
  *               -3 if value is null or
  *               negative value on other failure
  */
-static int cmdfunc_cipherstring(WOLFSSL_CONF_CTX* cctx, const char* value)
+static int cmdfunc_cipherstring(CI_CONF_CTX* cctx, const char* value)
 {
     int ret = -3;
 
-    WOLFSSL_ENTER("cmdfunc_cipherstring");
+    CI_ENTER("cmdfunc_cipherstring");
 
      /* sanity check */
     if (cctx == NULL)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 
     if (value == NULL) {
-        WOLFSSL_MSG("bad arguments");
+        CI_MSG("bad arguments");
         return ret;
     }
 
     if (cctx->ctx) {
-        ret = wolfSSL_CTX_set_cipher_list(cctx->ctx, value);
+        ret = cI_CTX_set_cipher_list(cctx->ctx, value);
     }
 
-    if (((cctx->ctx  && ret == WOLFSSL_SUCCESS) ||
+    if (((cctx->ctx  && ret == CI_SUCCESS) ||
          (!cctx->ctx && ret == -3)) &&
         cctx->ssl) {
-        ret = wolfSSL_set_cipher_list(cctx->ssl, value);
+        ret = cI_set_cipher_list(cctx->ssl, value);
     }
 
-    WOLFSSL_LEAVE("cmdfunc_cipherstring", ret);
+    CI_LEAVE("cmdfunc_cipherstring", ret);
     return ret;
 }
 
 /**
  * process curves command
- * @param cctx  a pointer to WOLFSSL_CONF_CTX structure
+ * @param cctx  a pointer to CI_CONF_CTX structure
  * @param value arguments for cmd
- * @return WOLFSSL_SUCCESS on success,
- *     otherwise WOLFSSL_FAILURE or
+ * @return CI_SUCCESS on success,
+ *     otherwise CI_FAILURE or
  *               -3 if value is null or
  *               negative value on other failure
  */
 #if defined(HAVE_ECC)
-static int cmdfunc_curves(WOLFSSL_CONF_CTX* cctx, const char* value)
+static int cmdfunc_curves(CI_CONF_CTX* cctx, const char* value)
 {
     int ret = -3;
 
-    WOLFSSL_ENTER("cmdfunc_curves");
+    CI_ENTER("cmdfunc_curves");
 
      /* sanity check */
     if (cctx == NULL)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 
     if (value == NULL) {
-        WOLFSSL_MSG("bad arguments");
+        CI_MSG("bad arguments");
         return ret;
     }
 
     if (cctx->ctx) {
-        ret = wolfSSL_CTX_set1_curves_list(cctx->ctx, value);
+        ret = cI_CTX_set1_curves_list(cctx->ctx, value);
     }
 
-    if (((cctx->ctx  && ret == WOLFSSL_SUCCESS) ||
+    if (((cctx->ctx  && ret == CI_SUCCESS) ||
          (!cctx->ctx && ret == -3)) &&
         cctx->ssl) {
-        ret = wolfSSL_set1_curves_list(cctx->ssl, value);
+        ret = cI_set1_curves_list(cctx->ssl, value);
     }
 
-    WOLFSSL_LEAVE("cmdfunc_curves", ret);
+    CI_LEAVE("cmdfunc_curves", ret);
     return ret;
 }
 #endif
@@ -1291,151 +1291,151 @@ static int cmdfunc_curves(WOLFSSL_CONF_CTX* cctx, const char* value)
 #ifndef NO_FILESYSTEM
 /**
  * process cert command
- * @param cctx  a pointer to WOLFSSL_CONF_CTX structure
+ * @param cctx  a pointer to CI_CONF_CTX structure
  * @param value arguments for cmd
- * @return WOLFSSL_SUCCESS on success,
- *     otherwise WOLFSSL_FAILURE or
+ * @return CI_SUCCESS on success,
+ *     otherwise CI_FAILURE or
  *               -3 if value is null or
  *               negative value on other failure
  */
-static int cmdfunc_cert(WOLFSSL_CONF_CTX* cctx, const char* value)
+static int cmdfunc_cert(CI_CONF_CTX* cctx, const char* value)
 {
     int ret = -3;
 
-    WOLFSSL_ENTER("cmdfunc_cert");
+    CI_ENTER("cmdfunc_cert");
 
     /* sanity check */
     if (cctx == NULL)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 
     if (value == NULL) {
-        WOLFSSL_MSG("bad arguments");
+        CI_MSG("bad arguments");
         return ret;
     }
 
-    if (!(cctx->flags & WOLFSSL_CONF_FLAG_CERTIFICATE)) {
-        WOLFSSL_MSG("certificate flag is not set");
+    if (!(cctx->flags & CI_CONF_FLAG_CERTIFICATE)) {
+        CI_MSG("certificate flag is not set");
         return -2;
     }
 
     if (cctx->ctx) {
-        ret = wolfSSL_CTX_use_certificate_chain_file(cctx->ctx, value);
+        ret = cI_CTX_use_certificate_chain_file(cctx->ctx, value);
     }
 
-    if (((cctx->ctx  && ret == WOLFSSL_SUCCESS) ||
+    if (((cctx->ctx  && ret == CI_SUCCESS) ||
          (!cctx->ctx && ret == -3)) &&
         cctx->ssl) {
-        ret = wolfSSL_use_certificate_file(cctx->ssl, value,
-                                                    WOLFSSL_FILETYPE_PEM);
+        ret = cI_use_certificate_file(cctx->ssl, value,
+                                                    CI_FILETYPE_PEM);
     }
 
-    WOLFSSL_LEAVE("cmdfunc_cert", ret);
+    CI_LEAVE("cmdfunc_cert", ret);
     return ret;
 }
 /**
  * process key command
- * @param cctx  a pointer to WOLFSSL_CONF_CTX structure
+ * @param cctx  a pointer to CI_CONF_CTX structure
  * @param value arguments for cmd
- * @return WOLFSSL_SUCCESS on success,
- *     otherwise WOLFSSL_FAILURE or
+ * @return CI_SUCCESS on success,
+ *     otherwise CI_FAILURE or
  *               -3 if value is null or
  *               negative value on other failure
  */
-static int cmdfunc_key(WOLFSSL_CONF_CTX* cctx, const char* value)
+static int cmdfunc_key(CI_CONF_CTX* cctx, const char* value)
 {
     int ret = -3;
 
-    WOLFSSL_ENTER("cmdfunc_key");
+    CI_ENTER("cmdfunc_key");
 
      /* sanity check */
     if (cctx == NULL)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 
     if (value == NULL) {
-        WOLFSSL_MSG("bad arguments");
+        CI_MSG("bad arguments");
         return ret;
     }
 
-    if (!(cctx->flags & WOLFSSL_CONF_FLAG_CERTIFICATE)) {
-        WOLFSSL_MSG("certificate flag is not set");
+    if (!(cctx->flags & CI_CONF_FLAG_CERTIFICATE)) {
+        CI_MSG("certificate flag is not set");
         return -2;
     }
 
     if (cctx->ctx) {
-        ret = wolfSSL_CTX_use_PrivateKey_file(cctx->ctx, value,
-                                                    WOLFSSL_FILETYPE_PEM);
+        ret = cI_CTX_use_PrivateKey_file(cctx->ctx, value,
+                                                    CI_FILETYPE_PEM);
     }
 
-    if (((cctx->ctx  && ret == WOLFSSL_SUCCESS) ||
+    if (((cctx->ctx  && ret == CI_SUCCESS) ||
          (!cctx->ctx && ret == -3)) &&
         cctx->ssl) {
-        ret = wolfSSL_use_PrivateKey_file(cctx->ssl, value,
-                                                    WOLFSSL_FILETYPE_PEM);
+        ret = cI_use_PrivateKey_file(cctx->ssl, value,
+                                                    CI_FILETYPE_PEM);
     }
 
-    WOLFSSL_LEAVE("cmdfunc_key", ret);
+    CI_LEAVE("cmdfunc_key", ret);
     return ret;
 }
 #endif /* NO_FILESYSTEM */
 /**
  * process DH parameter command
- * @param cctx  a pointer to WOLFSSL_CONF_CTX structure
+ * @param cctx  a pointer to CI_CONF_CTX structure
  * @param value arguments for cmd
- * @return WOLFSSL_SUCCESS on success,
- *     otherwise WOLFSSL_FAILURE or
+ * @return CI_SUCCESS on success,
+ *     otherwise CI_FAILURE or
  *               -3 if value is null or
  *               negative value on other failure
  */
 #if !defined(NO_DH) && !defined(NO_BIO)
-static int cmdfunc_dhparam(WOLFSSL_CONF_CTX* cctx, const char* value)
+static int cmdfunc_dhparam(CI_CONF_CTX* cctx, const char* value)
 {
     int ret = -3;
-    WOLFSSL_DH* dh = NULL;
-    WOLFSSL_BIO* bio = NULL;
+    CI_DH* dh = NULL;
+    CI_BIO* bio = NULL;
 
-    WOLFSSL_MSG("cmdfunc_dhparam");
+    CI_MSG("cmdfunc_dhparam");
 
      /* sanity check */
     if (cctx == NULL)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 
     if (value == NULL) {
-        WOLFSSL_MSG("bad arguments");
+        CI_MSG("bad arguments");
         return ret;
     }
 
     if (cctx->ctx || cctx->ssl) {
-        bio = wolfSSL_BIO_new_file(value, "rb");
+        bio = cI_BIO_new_file(value, "rb");
         if (!bio) {
-            WOLFSSL_MSG("bio new file failed");
-            return WOLFSSL_FAILURE;
+            CI_MSG("bio new file failed");
+            return CI_FAILURE;
         }
-        dh = wolfSSL_PEM_read_bio_DHparams(bio, NULL, NULL, NULL);
+        dh = cI_PEM_read_bio_DHparams(bio, NULL, NULL, NULL);
         if (!dh) {
-            wolfSSL_BIO_free(bio);
-            WOLFSSL_MSG("PEM read bio failed");
-            return WOLFSSL_FAILURE;
+            cI_BIO_free(bio);
+            CI_MSG("PEM read bio failed");
+            return CI_FAILURE;
         }
     } else {
         return 1;
     }
 
     if (cctx->ctx) {
-        ret = (int)wolfSSL_CTX_set_tmp_dh(cctx->ctx, dh);
+        ret = (int)cI_CTX_set_tmp_dh(cctx->ctx, dh);
     }
 
-    if (((cctx->ctx  && ret == WOLFSSL_SUCCESS) ||
+    if (((cctx->ctx  && ret == CI_SUCCESS) ||
          (!cctx->ctx && ret == -3)) &&
         cctx->ssl) {
-        ret = (int)wolfSSL_CTX_set_tmp_dh(cctx->ssl->ctx, dh);
+        ret = (int)cI_CTX_set_tmp_dh(cctx->ssl->ctx, dh);
     }
 
     if (dh)
-        wolfSSL_DH_free(dh);
+        cI_DH_free(dh);
     if (bio)
-        wolfSSL_BIO_free(bio);
+        cI_BIO_free(bio);
 
-    WOLFSSL_LEAVE("cmdfunc_dhparam", ret);
+    CI_LEAVE("cmdfunc_dhparam", ret);
     return ret;
 }
 #endif /* !NO_DH && !NO_BIO */
@@ -1446,66 +1446,66 @@ typedef struct conf_cmd_tbl {
     const char* file_cmd;
     const char* cmdline_cmd;
     word32 data_type;
-    int (*cmdfunc)(WOLFSSL_CONF_CTX* cctx, const char* value);
+    int (*cmdfunc)(CI_CONF_CTX* cctx, const char* value);
 }conf_cmd_tbl;
 
 static const conf_cmd_tbl conf_cmds_tbl[] = {
 #if defined(HAVE_ECC)
     /* cmd Curves */
-    {WOLFSSL_CONF_FILE_CMD1, WOLFSSL_CONF_CMDL_CMD1,
-                                    WOLFSSL_CONF_TYPE_STRING, cmdfunc_curves},
+    {CI_CONF_FILE_CMD1, CI_CONF_CMDL_CMD1,
+                                    CI_CONF_TYPE_STRING, cmdfunc_curves},
 #endif
 #if !defined(NO_FILESYSTEM)
     /* cmd Certificate */
-    {WOLFSSL_CONF_FILE_CMD2, WOLFSSL_CONF_CMDL_CMD2,
-                                    WOLFSSL_CONF_TYPE_FILE, cmdfunc_cert},
+    {CI_CONF_FILE_CMD2, CI_CONF_CMDL_CMD2,
+                                    CI_CONF_TYPE_FILE, cmdfunc_cert},
     /* cmd PrivateKey */
-    {WOLFSSL_CONF_FILE_CMD3, WOLFSSL_CONF_CMDL_CMD3,
-                                    WOLFSSL_CONF_TYPE_FILE, cmdfunc_key},
+    {CI_CONF_FILE_CMD3, CI_CONF_CMDL_CMD3,
+                                    CI_CONF_TYPE_FILE, cmdfunc_key},
 #endif
     /* cmd Protocol */
-    {WOLFSSL_CONF_FILE_CMD4, WOLFSSL_CONF_CMDL_CMD4,
-                                    WOLFSSL_CONF_TYPE_STRING, NULL},
+    {CI_CONF_FILE_CMD4, CI_CONF_CMDL_CMD4,
+                                    CI_CONF_TYPE_STRING, NULL},
     /* cmd Options */
-    {WOLFSSL_CONF_FILE_CMD5, WOLFSSL_CONF_CMDL_CMD5,
-                                    WOLFSSL_CONF_TYPE_STRING, NULL},
+    {CI_CONF_FILE_CMD5, CI_CONF_CMDL_CMD5,
+                                    CI_CONF_TYPE_STRING, NULL},
     /* cmd ServerInfoFile */
-    {WOLFSSL_CONF_FILE_CMD6, WOLFSSL_CONF_CMDL_CMD6,
-                                    WOLFSSL_CONF_TYPE_FILE, NULL},
+    {CI_CONF_FILE_CMD6, CI_CONF_CMDL_CMD6,
+                                    CI_CONF_TYPE_FILE, NULL},
     /* cmd SignatureAlgorithms */
-    {WOLFSSL_CONF_FILE_CMD7, WOLFSSL_CONF_CMDL_CMD7,
-                                    WOLFSSL_CONF_TYPE_STRING, NULL},
+    {CI_CONF_FILE_CMD7, CI_CONF_CMDL_CMD7,
+                                    CI_CONF_TYPE_STRING, NULL},
     /* cmd ClientSignatureAlgorithms */
-    {WOLFSSL_CONF_FILE_CMD8, WOLFSSL_CONF_CMDL_CMD8,
-                                    WOLFSSL_CONF_TYPE_STRING, NULL},
+    {CI_CONF_FILE_CMD8, CI_CONF_CMDL_CMD8,
+                                    CI_CONF_TYPE_STRING, NULL},
     /* cmd CipherString */
-    {WOLFSSL_CONF_FILE_CMD9, WOLFSSL_CONF_CMDL_CMD9,
-                              WOLFSSL_CONF_TYPE_STRING, cmdfunc_cipherstring},
+    {CI_CONF_FILE_CMD9, CI_CONF_CMDL_CMD9,
+                              CI_CONF_TYPE_STRING, cmdfunc_cipherstring},
 #if !defined(NO_DH) && !defined(NO_BIO)
     /* cmd DHParameters */
-    {WOLFSSL_CONF_FILE_CMD10, WOLFSSL_CONF_CMDL_CMD10,
-                                    WOLFSSL_CONF_TYPE_FILE, cmdfunc_dhparam},
+    {CI_CONF_FILE_CMD10, CI_CONF_CMDL_CMD10,
+                                    CI_CONF_TYPE_FILE, cmdfunc_dhparam},
 #endif
 #ifdef HAVE_ECC
     /* cmd ECHDParameters */
-    {WOLFSSL_CONF_FILE_CMD11, WOLFSSL_CONF_CMDL_CMD11,
-                                    WOLFSSL_CONF_TYPE_STRING, NULL},
+    {CI_CONF_FILE_CMD11, CI_CONF_CMDL_CMD11,
+                                    CI_CONF_TYPE_STRING, NULL},
 #endif
 };
 /* size of command table */
 static const size_t size_of_cmd_tbls = sizeof(conf_cmds_tbl)
                                                     / sizeof(conf_cmd_tbl);
 
-static const conf_cmd_tbl* wolfssl_conf_find_cmd(WOLFSSL_CONF_CTX* cctx,
+static const conf_cmd_tbl* ci_conf_find_cmd(CI_CONF_CTX* cctx,
                                          const char* cmd)
 {
     size_t i = 0;
 
-    if (cctx->flags & WOLFSSL_CONF_FLAG_CMDLINE) {
+    if (cctx->flags & CI_CONF_FLAG_CMDLINE) {
         size_t cmdlen = XSTRLEN(cmd);
 
         if (cmdlen < 2) {
-            WOLFSSL_MSG("bad cmdline command");
+            CI_MSG("bad cmdline command");
             return NULL;
         }
         /* skip "-" prefix */
@@ -1514,14 +1514,14 @@ static const conf_cmd_tbl* wolfssl_conf_find_cmd(WOLFSSL_CONF_CTX* cctx,
 
     for (i = 0; i < size_of_cmd_tbls; i++) {
         /* check if the cmd is valid */
-        if (cctx->flags & WOLFSSL_CONF_FLAG_CMDLINE) {
+        if (cctx->flags & CI_CONF_FLAG_CMDLINE) {
             if (conf_cmds_tbl[i].cmdline_cmd != NULL &&
                 XSTRCMP(cmd, conf_cmds_tbl[i].cmdline_cmd) == 0) {
                 return &conf_cmds_tbl[i];
             }
         }
 
-        if (cctx->flags & WOLFSSL_CONF_FLAG_FILE) {
+        if (cctx->flags & CI_CONF_FLAG_FILE) {
             if (conf_cmds_tbl[i].file_cmd != NULL &&
                 XSTRCMP(cmd, conf_cmds_tbl[i].file_cmd) == 0) {
                 return &conf_cmds_tbl[i];
@@ -1534,33 +1534,33 @@ static const conf_cmd_tbl* wolfssl_conf_find_cmd(WOLFSSL_CONF_CTX* cctx,
 
 /**
  * send configuration command
- * @param cctx  a pointer to WOLFSSL_CONF_CTX structure
+ * @param cctx  a pointer to CI_CONF_CTX structure
  * @param cmd   configuration command
  * @param value arguments for cmd
  * @return 1 when cmd is recognised, but value is not used
  *         2 both cmd and value are used
- *  otherwise WOLFSSL_FAILURE
+ *  otherwise CI_FAILURE
  *         -2 if cmd is not recognised
  *         -3 if value is NULL, but cmd is recognized
  */
-int wolfSSL_CONF_cmd(WOLFSSL_CONF_CTX* cctx, const char* cmd, const char* value)
+int cI_CONF_cmd(CI_CONF_CTX* cctx, const char* cmd, const char* value)
 {
-    int ret = WOLFSSL_FAILURE;
+    int ret = CI_FAILURE;
     const conf_cmd_tbl* confcmd = NULL;
-    WOLFSSL_ENTER("wolfSSL_CONF_cmd");
+    CI_ENTER("cI_CONF_cmd");
 
     /* sanity check */
     if (cctx == NULL || cmd == NULL) {
-        WOLFSSL_MSG("bad arguments");
+        CI_MSG("bad arguments");
         return ret;
     }
 
-    confcmd = wolfssl_conf_find_cmd(cctx, cmd);
+    confcmd = ci_conf_find_cmd(cctx, cmd);
     if (confcmd == NULL)
         return -2;
 
     if (confcmd->cmdfunc == NULL) {
-        WOLFSSL_MSG("cmd not yet implemented");
+        CI_MSG("cmd not yet implemented");
         return -2;
     }
 
@@ -1570,23 +1570,23 @@ int wolfSSL_CONF_cmd(WOLFSSL_CONF_CTX* cctx, const char* cmd, const char* value)
     if (ret < -3)
         ret = 0;
 
-    WOLFSSL_LEAVE("wolfSSL_CONF_cmd", ret);
+    CI_LEAVE("cI_CONF_cmd", ret);
     return ret;
 }
 
 /**
  *
- * @param cctx a pointer to WOLFSSL_CONF_CTX structure
+ * @param cctx a pointer to CI_CONF_CTX structure
  * @param cmd  configuration command
  * @return The SSL_CONF_TYPE_* type or SSL_CONF_TYPE_UNKNOWN if an
  *         invalid command
  */
-int wolfSSL_CONF_cmd_value_type(WOLFSSL_CONF_CTX *cctx, const char *cmd)
+int cI_CONF_cmd_value_type(CI_CONF_CTX *cctx, const char *cmd)
 {
     const conf_cmd_tbl* confcmd = NULL;
-    WOLFSSL_ENTER("wolfSSL_CONF_cmd_value_type");
+    CI_ENTER("cI_CONF_cmd_value_type");
 
-    confcmd = wolfssl_conf_find_cmd(cctx, cmd);
+    confcmd = ci_conf_find_cmd(cctx, cmd);
     if (confcmd == NULL)
         return SSL_CONF_TYPE_UNKNOWN;
     return (int)confcmd->data_type;
@@ -1600,7 +1600,7 @@ int wolfSSL_CONF_cmd_value_type(WOLFSSL_CONF_CTX *cctx, const char *cmd)
  ******************************************************************************/
 
 #if defined(OPENSSL_EXTRA)
-OPENSSL_INIT_SETTINGS* wolfSSL_OPENSSL_INIT_new(void)
+OPENSSL_INIT_SETTINGS* cI_OPENSSL_INIT_new(void)
 {
     OPENSSL_INIT_SETTINGS* init = (OPENSSL_INIT_SETTINGS*)XMALLOC(
             sizeof(OPENSSL_INIT_SETTINGS), NULL, DYNAMIC_TYPE_OPENSSL);
@@ -1608,19 +1608,19 @@ OPENSSL_INIT_SETTINGS* wolfSSL_OPENSSL_INIT_new(void)
     return init;
 }
 
-void wolfSSL_OPENSSL_INIT_free(OPENSSL_INIT_SETTINGS* init)
+void cI_OPENSSL_INIT_free(OPENSSL_INIT_SETTINGS* init)
 {
     XFREE(init, NULL, DYNAMIC_TYPE_OPENSSL);
 }
 
-#ifndef NO_WOLFSSL_STUB
-int wolfSSL_OPENSSL_INIT_set_config_appname(OPENSSL_INIT_SETTINGS* init,
+#ifndef NO_CI_STUB
+int cI_OPENSSL_INIT_set_config_appname(OPENSSL_INIT_SETTINGS* init,
         char* appname)
 {
     (void)init;
     (void)appname;
-    WOLFSSL_STUB("OPENSSL_INIT_set_config_appname");
-    return WOLFSSL_SUCCESS;
+    CI_STUB("OPENSSL_INIT_set_config_appname");
+    return CI_SUCCESS;
 }
 #endif
 
@@ -1628,4 +1628,4 @@ int wolfSSL_OPENSSL_INIT_set_config_appname(OPENSSL_INIT_SETTINGS* init,
 
 
 
-#endif /* WOLFSSL_CONF_INCLUDED */
+#endif /* CI_CONF_INCLUDED */

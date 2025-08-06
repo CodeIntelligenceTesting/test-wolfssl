@@ -1,15 +1,15 @@
 /* compress.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -25,18 +25,18 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #ifdef HAVE_LIBZ
 
 
-#include <wolfssl/wolfcrypt/compress.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/compress.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
@@ -272,7 +272,7 @@ int wc_DeCompressDynamic(byte** out, int maxSz, int memoryType,
             byte*  newTmp;
 
             if (maxSz > 0 && i >= maxSz) {
-                WOLFSSL_MSG("Hit max decompress size!");
+                CI_MSG("Hit max decompress size!");
                 break;
             }
             i++;
@@ -280,7 +280,7 @@ int wc_DeCompressDynamic(byte** out, int maxSz, int memoryType,
             newSz = tmpSz + inSz;
             newTmp = (byte*)XMALLOC(newSz, heap, memoryType);
             if (newTmp == NULL) {
-                WOLFSSL_MSG("Memory error with increasing buffer size");
+                CI_MSG("Memory error with increasing buffer size");
                 break;
             }
             XMEMCPY(newTmp, tmp, tmpSz);

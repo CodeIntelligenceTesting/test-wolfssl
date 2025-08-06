@@ -1,15 +1,15 @@
 /* siphash.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,16 +24,16 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/types.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/types.h>
 
-#include <wolfssl/wolfcrypt/siphash.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/siphash.h>
+#include <ci/wolfcrypt/error-crypt.h>
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
@@ -49,18 +49,18 @@
  * SipHash is commonly used in hash tables.
  * Do not use this as a hash not as a general purpose MAC.
  *
- * WOLFSSL_SIPHASH_CROUNDS and WOLFSSL_SIPHASH_DROUNDS can be defined at build
+ * CI_SIPHASH_CROUNDS and CI_SIPHASH_DROUNDS can be defined at build
  * time to change the algorithm.
  * Default is SipHash-2-4:
- *   WOLFSSL_SIPHASH_CROUNDS = 2
- *   WOLFSSL_SIPHASH_DROUNDS = 4
+ *   CI_SIPHASH_CROUNDS = 2
+ *   CI_SIPHASH_DROUNDS = 4
  *
  * Inline assembly implementations of wc_SipHash() written for:
  *   - GCC for Intel x86_64
  *   - GCC for Aarch64.
  */
 
-#ifdef WOLFSSL_SIPHASH
+#ifdef CI_SIPHASH
 
 #ifdef LITTLE_ENDIAN_ORDER
 /**
@@ -227,7 +227,7 @@ static WC_INLINE void SipHashCompress(SipHash* sipHash, const byte* m)
     int i;
 
     sipHash->v[3] ^= GET_U64(m);
-    for (i = 0; i < WOLFSSL_SIPHASH_CROUNDS; i++) {
+    for (i = 0; i < CI_SIPHASH_CROUNDS; i++) {
         SipRound(sipHash);
     }
     sipHash->v[0] ^= GET_U64(m);
@@ -303,7 +303,7 @@ static WC_INLINE void SipHashOut(SipHash* sipHash, byte* out)
     word64 n;
     int i;
 
-    for (i = 0; i < WOLFSSL_SIPHASH_DROUNDS; i++) {
+    for (i = 0; i < CI_SIPHASH_DROUNDS; i++) {
         SipRound(sipHash);
     }
     n = sipHash->v[0] ^ sipHash->v[1] ^ sipHash->v[2] ^ sipHash->v[3];
@@ -353,9 +353,9 @@ int wc_SipHashFinal(SipHash* sipHash, unsigned char* out, unsigned char outSz)
     return ret;
 }
 
-#if !defined(WOLFSSL_NO_ASM) && defined(__GNUC__) && defined(__x86_64__) && \
-    (WOLFSSL_SIPHASH_CROUNDS == 1 || WOLFSSL_SIPHASH_CROUNDS == 2) && \
-    (WOLFSSL_SIPHASH_DROUNDS == 2 || WOLFSSL_SIPHASH_DROUNDS == 4)
+#if !defined(CI_NO_ASM) && defined(__GNUC__) && defined(__x86_64__) && \
+    (CI_SIPHASH_CROUNDS == 1 || CI_SIPHASH_CROUNDS == 2) && \
+    (CI_SIPHASH_DROUNDS == 2 || CI_SIPHASH_DROUNDS == 4)
 
 #define SIPHASH_ROUND(v0, v1, v2, v3)   \
         "addq   " #v1 ", " #v0 "\n\t"   \
@@ -434,9 +434,9 @@ int wc_SipHash(const unsigned char* key, const unsigned char* in, word32 inSz,
         "movq   (%[in]), %[k0]\n\t"
         "addq   $8, %[in]\n\t"
         "xorq   %[k0], %[v3]\n\t"
-#if WOLFSSL_SIPHASH_CROUNDS == 1
+#if CI_SIPHASH_CROUNDS == 1
         SIPHASH_ROUND(%[v0], %[v1], %[v2], %[v3])
-#elif WOLFSSL_SIPHASH_CROUNDS == 2
+#elif CI_SIPHASH_CROUNDS == 2
         SIPHASH_ROUND(%[v0], %[v1], %[v2], %[v3])
         SIPHASH_ROUND(%[v0], %[v1], %[v2], %[v3])
 #endif
@@ -507,9 +507,9 @@ int wc_SipHash(const unsigned char* key, const unsigned char* in, word32 inSz,
         "L_siphash_last_done:\n\t"
 
         "xorq   %[k1], %[v3]\n\t"
-#if WOLFSSL_SIPHASH_CROUNDS == 1
+#if CI_SIPHASH_CROUNDS == 1
         SIPHASH_ROUND(%[v0], %[v1], %[v2], %[v3])
-#elif WOLFSSL_SIPHASH_CROUNDS == 2
+#elif CI_SIPHASH_CROUNDS == 2
         SIPHASH_ROUND(%[v0], %[v1], %[v2], %[v3])
         SIPHASH_ROUND(%[v0], %[v1], %[v2], %[v3])
 #endif
@@ -526,10 +526,10 @@ int wc_SipHash(const unsigned char* key, const unsigned char* in, word32 inSz,
         "je     L_siphash_8_end\n\t"
 
         "xor    $0xee, %b[v2]\n\t"
-#if WOLFSSL_SIPHASH_DROUNDS == 2
+#if CI_SIPHASH_DROUNDS == 2
         SIPHASH_ROUND(%[v0], %[v1], %[v2], %[v3])
         SIPHASH_ROUND(%[v0], %[v1], %[v2], %[v3])
-#elif WOLFSSL_SIPHASH_DROUNDS == 4
+#elif CI_SIPHASH_DROUNDS == 4
         SIPHASH_ROUND(%[v0], %[v1], %[v2], %[v3])
         SIPHASH_ROUND(%[v0], %[v1], %[v2], %[v3])
         SIPHASH_ROUND(%[v0], %[v1], %[v2], %[v3])
@@ -542,10 +542,10 @@ int wc_SipHash(const unsigned char* key, const unsigned char* in, word32 inSz,
         "movq   %[k0], (%[out])\n\t"
 
         "xor    $0xdd, %b[v1]\n\t"
-#if WOLFSSL_SIPHASH_DROUNDS == 2
+#if CI_SIPHASH_DROUNDS == 2
         SIPHASH_ROUND(%[v0], %[v1], %[v2], %[v3])
         SIPHASH_LAST_ROUND(%[v0], %[v1], %[v2], %[v3])
-#elif WOLFSSL_SIPHASH_DROUNDS == 4
+#elif CI_SIPHASH_DROUNDS == 4
         SIPHASH_ROUND(%[v0], %[v1], %[v2], %[v3])
         SIPHASH_ROUND(%[v0], %[v1], %[v2], %[v3])
         SIPHASH_ROUND(%[v0], %[v1], %[v2], %[v3])
@@ -558,10 +558,10 @@ int wc_SipHash(const unsigned char* key, const unsigned char* in, word32 inSz,
 
         "L_siphash_8_end:\n\t"
         "xor    $0xff, %b[v2]\n\t"
-#if WOLFSSL_SIPHASH_DROUNDS == 2
+#if CI_SIPHASH_DROUNDS == 2
         SIPHASH_ROUND(%[v0], %[v1], %[v2], %[v3])
         SIPHASH_LAST_ROUND(%[v0], %[v1], %[v2], %[v3])
-#elif WOLFSSL_SIPHASH_DROUNDS == 4
+#elif CI_SIPHASH_DROUNDS == 4
         SIPHASH_ROUND(%[v0], %[v1], %[v2], %[v3])
         SIPHASH_ROUND(%[v0], %[v1], %[v2], %[v3])
         SIPHASH_ROUND(%[v0], %[v1], %[v2], %[v3])
@@ -582,9 +582,9 @@ int wc_SipHash(const unsigned char* key, const unsigned char* in, word32 inSz,
     return 0;
 }
 
-#elif !defined(WOLFSSL_NO_ASM) && defined(__GNUC__) && defined(__aarch64__) && \
-    (WOLFSSL_SIPHASH_CROUNDS == 1 || WOLFSSL_SIPHASH_CROUNDS == 2) && \
-    (WOLFSSL_SIPHASH_DROUNDS == 2 || WOLFSSL_SIPHASH_DROUNDS == 4)
+#elif !defined(CI_NO_ASM) && defined(__GNUC__) && defined(__aarch64__) && \
+    (CI_SIPHASH_CROUNDS == 1 || CI_SIPHASH_CROUNDS == 2) && \
+    (CI_SIPHASH_DROUNDS == 2 || CI_SIPHASH_DROUNDS == 4)
 
 #define SIPHASH_ROUND(v0, v1, v2, v3)            \
         "add    " #v0 ", " #v0 ", " #v1 "\n\t"   \
@@ -663,9 +663,9 @@ int wc_SipHash(const unsigned char* key, const unsigned char* in, word32 inSz,
         "L_siphash_input:\n\t"
         "ldr    %[k0], [%[in]], #8\n\t"
         "eor    %[v3], %[v3], %[k0]\n\t"
-#if WOLFSSL_SIPHASH_CROUNDS == 1
+#if CI_SIPHASH_CROUNDS == 1
         SIPHASH_ROUND(%[v0], %[v1], %[v2], %[v3])
-#elif WOLFSSL_SIPHASH_CROUNDS == 2
+#elif CI_SIPHASH_CROUNDS == 2
         SIPHASH_ROUND(%[v0], %[v1], %[v2], %[v3])
         SIPHASH_ROUND(%[v0], %[v1], %[v2], %[v3])
 #endif
@@ -725,9 +725,9 @@ int wc_SipHash(const unsigned char* key, const unsigned char* in, word32 inSz,
         "L_siphash_last_done:\n\t"
 
         "eor    %[v3], %[v3], %[k1]\n\t"
-#if WOLFSSL_SIPHASH_CROUNDS == 1
+#if CI_SIPHASH_CROUNDS == 1
         SIPHASH_ROUND(%[v0], %[v1], %[v2], %[v3])
-#elif WOLFSSL_SIPHASH_CROUNDS == 2
+#elif CI_SIPHASH_CROUNDS == 2
         SIPHASH_ROUND(%[v0], %[v1], %[v2], %[v3])
         SIPHASH_ROUND(%[v0], %[v1], %[v2], %[v3])
 #endif
@@ -746,10 +746,10 @@ int wc_SipHash(const unsigned char* key, const unsigned char* in, word32 inSz,
 
         "mov    %w[k1], #0xee\n\t"
         "eor    %[v2], %[v2], %[k1]\n\t"
-#if WOLFSSL_SIPHASH_DROUNDS == 2
+#if CI_SIPHASH_DROUNDS == 2
         SIPHASH_ROUND(%[v0], %[v1], %[v2], %[v3])
         SIPHASH_ROUND(%[v0], %[v1], %[v2], %[v3])
-#elif WOLFSSL_SIPHASH_DROUNDS == 4
+#elif CI_SIPHASH_DROUNDS == 4
         SIPHASH_ROUND(%[v0], %[v1], %[v2], %[v3])
         SIPHASH_ROUND(%[v0], %[v1], %[v2], %[v3])
         SIPHASH_ROUND(%[v0], %[v1], %[v2], %[v3])
@@ -761,10 +761,10 @@ int wc_SipHash(const unsigned char* key, const unsigned char* in, word32 inSz,
 
         "mov    %w[k1], #0xdd\n\t"
         "eor    %[v1], %[v1], %[k1]\n\t"
-#if WOLFSSL_SIPHASH_DROUNDS == 2
+#if CI_SIPHASH_DROUNDS == 2
         SIPHASH_ROUND(%[v0], %[v1], %[v2], %[v3])
         SIPHASH_LAST_ROUND(%[v0], %[v1], %[v2], %[v3])
-#elif WOLFSSL_SIPHASH_DROUNDS == 4
+#elif CI_SIPHASH_DROUNDS == 4
         SIPHASH_ROUND(%[v0], %[v1], %[v2], %[v3])
         SIPHASH_ROUND(%[v0], %[v1], %[v2], %[v3])
         SIPHASH_ROUND(%[v0], %[v1], %[v2], %[v3])
@@ -778,10 +778,10 @@ int wc_SipHash(const unsigned char* key, const unsigned char* in, word32 inSz,
         "L_siphash_8_end:\n\t"
         "mov    %w[k1], #0xff\n\t"
         "eor    %[v2], %[v2], %[k1]\n\t"
-#if WOLFSSL_SIPHASH_DROUNDS == 2
+#if CI_SIPHASH_DROUNDS == 2
         SIPHASH_ROUND(%[v0], %[v1], %[v2], %[v3])
         SIPHASH_LAST_ROUND(%[v0], %[v1], %[v2], %[v3])
-#elif WOLFSSL_SIPHASH_DROUNDS == 4
+#elif CI_SIPHASH_DROUNDS == 4
         SIPHASH_ROUND(%[v0], %[v1], %[v2], %[v3])
         SIPHASH_ROUND(%[v0], %[v1], %[v2], %[v3])
         SIPHASH_ROUND(%[v0], %[v1], %[v2], %[v3])
@@ -824,7 +824,7 @@ int wc_SipHash(const unsigned char* key, const unsigned char* in, word32 inSz,
     do {                                                \
         int i;                                          \
         v3 ^= m;                                        \
-        for (i = 0; i < WOLFSSL_SIPHASH_CROUNDS; i++) { \
+        for (i = 0; i < CI_SIPHASH_CROUNDS; i++) { \
             SipRoundV(v0, v1, v2, v3);                  \
         }                                               \
         v0 ^= m;                                        \
@@ -836,7 +836,7 @@ int wc_SipHash(const unsigned char* key, const unsigned char* in, word32 inSz,
         word64 n;                                       \
         int i;                                          \
                                                         \
-        for (i = 0; i < WOLFSSL_SIPHASH_DROUNDS; i++) { \
+        for (i = 0; i < CI_SIPHASH_DROUNDS; i++) { \
             SipRoundV(v0, v1, v2, v3);                  \
         }                                               \
         n = v0 ^ v1 ^ v2 ^ v3;                          \
@@ -941,4 +941,4 @@ int wc_SipHash(const unsigned char* key, const unsigned char* in, word32 inSz,
 }
 #endif /* !ASM */
 
-#endif /* WOLFSSL_SIPHASH */
+#endif /* CI_SIPHASH */

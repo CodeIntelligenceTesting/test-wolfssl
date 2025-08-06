@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Run this script from the wolfSSL root as `./scripts/memtest.sh`.
+# Run this script from the cI root as `./scripts/memtest.sh`.
 
 ./autogen.sh
 ./configure --enable-debug --disable-shared --enable-memtest \

@@ -169,7 +169,7 @@
         <option>
           <name>CCDefines</name>
           <state>ewarm</state>
-          <state>WOLFSSL_USER_SETTINGS</state>
+          <state>CI_USER_SETTINGS</state>
         </option>
         <option>
           <name>CCPreprocFile</name>
@@ -715,7 +715,7 @@
         </option>
         <option>
           <name>IlinkIcfFile</name>
-          <state>$PROJ_DIR$\..\common\wolfssl.icf</state>
+          <state>$PROJ_DIR$\..\common\ci.icf</state>
         </option>
         <option>
           <name>IlinkIcfFileSlave</name>
@@ -956,7 +956,7 @@
   <group>
     <name>Lib</name>
     <file>
-      <name>$PROJ_DIR$\..\lib\ewarm\Exe\wolfSSL-Lib.a</name>
+      <name>$PROJ_DIR$\..\lib\ewarm\Exe\cI-Lib.a</name>
     </file>
   </group>
   <group>

@@ -1461,7 +1461,7 @@ int wc_RsaKeyToPublicDer_ex(RsaKey* key, byte* output, word32 inLen,
     structure, so that it may be used for encryption/decryption. A secure
     number to use for e is 65537. size is required to be greater than
     RSA_MIN_SIZE and less than RSA_MAX_SIZE. For this function to be
-    available, the option WOLFSSL_KEY_GEN must be enabled at compile time.
+    available, the option CI_KEY_GEN must be enabled at compile time.
     This can be accomplished with --enable-keygen if using ./configure.
 
     \return 0 Returned upon successfully generating a RSA private key

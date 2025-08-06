@@ -1,15 +1,15 @@
 /* armv8-32-sha512-asm
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -19,21 +19,21 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1335, USA
  */
 
-/* Generated using (from wolfssl):
+/* Generated using (from ci):
  *   cd ../scripts
- *   ruby ./sha2/sha512.rb arm32 ../wolfssl/wolfcrypt/src/port/arm/armv8-32-sha512-asm.S
+ *   ruby ./sha2/sha512.rb arm32 ../ci/wolfcrypt/src/port/arm/armv8-32-sha512-asm.S
  */
 
 #ifdef HAVE_CONFIG_H
     #include <config.h>
 #endif /* HAVE_CONFIG_H */
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#ifdef WOLFSSL_ARMASM
+#ifdef CI_ARMASM
 #if !defined(__aarch64__) && defined(__arm__) && !defined(__thumb__)
-#ifndef WOLFSSL_ARMASM_INLINE
-#ifdef WOLFSSL_SHA512
-#ifdef WOLFSSL_ARMASM_NO_NEON
+#ifndef CI_ARMASM_INLINE
+#ifdef CI_SHA512
+#ifdef CI_ARMASM_NO_NEON
 	.text
 	.type	L_SHA512_transform_len_k, %object
 	.size	L_SHA512_transform_len_k, 640
@@ -208,97 +208,97 @@ Transform_Sha512_Len:
 	sub	sp, sp, #0xc0
 	adr	r3, L_SHA512_transform_len_k
 	# Copy digest to add in at end
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0]
 	ldr	r5, [r0, #4]
 #else
 	ldrd	r4, r5, [r0]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #8]
 	ldr	r7, [r0, #12]
 #else
 	ldrd	r6, r7, [r0, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #16]
 	ldr	r9, [r0, #20]
 #else
 	ldrd	r8, r9, [r0, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r0, #24]
 	ldr	r11, [r0, #28]
 #else
 	ldrd	r10, r11, [r0, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [sp, #128]
 	str	r5, [sp, #132]
 #else
 	strd	r4, r5, [sp, #128]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [sp, #136]
 	str	r7, [sp, #140]
 #else
 	strd	r6, r7, [sp, #136]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [sp, #144]
 	str	r9, [sp, #148]
 #else
 	strd	r8, r9, [sp, #144]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r10, [sp, #152]
 	str	r11, [sp, #156]
 #else
 	strd	r10, r11, [sp, #152]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #32]
 	ldr	r5, [r0, #36]
 #else
 	ldrd	r4, r5, [r0, #32]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #40]
 	ldr	r7, [r0, #44]
 #else
 	ldrd	r6, r7, [r0, #40]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #48]
 	ldr	r9, [r0, #52]
 #else
 	ldrd	r8, r9, [r0, #48]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r0, #56]
 	ldr	r11, [r0, #60]
 #else
 	ldrd	r10, r11, [r0, #56]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [sp, #160]
 	str	r5, [sp, #164]
 #else
 	strd	r4, r5, [sp, #160]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [sp, #168]
 	str	r7, [sp, #172]
 #else
 	strd	r6, r7, [sp, #168]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [sp, #176]
 	str	r9, [sp, #180]
 #else
 	strd	r8, r9, [sp, #176]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r10, [sp, #184]
 	str	r11, [sp, #188]
 #else
@@ -307,7 +307,7 @@ Transform_Sha512_Len:
 	# Start of loop processing a block
 L_SHA512_transform_len_begin:
 	# Load, Reverse and Store W - 64 bytes
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	ldr	r4, [r1]
 	ldr	r5, [r1, #4]
 	ldr	r6, [r1, #8]
@@ -597,15 +597,15 @@ L_SHA512_transform_len_begin:
 	str	r8, [sp, #116]
 	str	r11, [sp, #120]
 	str	r10, [sp, #124]
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	# Pre-calc: b ^ c
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r0, #8]
 	ldr	r11, [r0, #12]
 #else
 	ldrd	r10, r11, [r0, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #16]
 	ldr	r5, [r0, #20]
 #else
@@ -617,7 +617,7 @@ L_SHA512_transform_len_begin:
 	# Start of 16 rounds
 L_SHA512_transform_len_start:
 	# Round 0
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #32]
 	ldr	r5, [r0, #36]
 #else
@@ -637,7 +637,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #23
 	orr	r9, r9, r4, lsr #9
 	orr	r8, r8, r5, lsr #9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #56]
 	ldr	r5, [r0, #60]
 #else
@@ -647,25 +647,25 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #56]
 	str	r5, [r0, #60]
 #else
 	strd	r4, r5, [r0, #56]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #32]
 	ldr	r5, [r0, #36]
 #else
 	ldrd	r4, r5, [r0, #32]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #40]
 	ldr	r7, [r0, #44]
 #else
 	ldrd	r6, r7, [r0, #40]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #48]
 	ldr	r9, [r0, #52]
 #else
@@ -677,13 +677,13 @@ L_SHA512_transform_len_start:
 	and	r7, r7, r5
 	eor	r6, r6, r8
 	eor	r7, r7, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #56]
 	ldr	r5, [r0, #60]
 #else
 	ldrd	r4, r5, [r0, #56]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp]
 	ldr	r9, [sp, #4]
 #else
@@ -691,7 +691,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r3]
 	ldr	r7, [r3, #4]
 #else
@@ -699,7 +699,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #24]
 	ldr	r9, [r0, #28]
 #else
@@ -707,7 +707,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #56]
 	str	r5, [r0, #60]
 #else
@@ -715,13 +715,13 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r8, r8, r4
 	adc	r9, r9, r5
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0]
 	ldr	r5, [r0, #4]
 #else
 	ldrd	r4, r5, [r0]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r0, #24]
 	str	r9, [r0, #28]
 #else
@@ -741,7 +741,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #25
 	orr	r9, r9, r4, lsr #7
 	orr	r8, r8, r5, lsr #7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #56]
 	ldr	r5, [r0, #60]
 #else
@@ -751,19 +751,19 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0]
 	ldr	r9, [r0, #4]
 #else
 	ldrd	r8, r9, [r0]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #8]
 	ldr	r7, [r0, #12]
 #else
 	ldrd	r6, r7, [r0, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #56]
 	str	r5, [r0, #60]
 #else
@@ -775,7 +775,7 @@ L_SHA512_transform_len_start:
 	and	r11, r11, r9
 	eor	r10, r10, r6
 	eor	r11, r11, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #56]
 	ldr	r7, [r0, #60]
 #else
@@ -783,7 +783,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r6, r6, r10
 	adc	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0, #56]
 	str	r7, [r0, #60]
 #else
@@ -792,7 +792,7 @@ L_SHA512_transform_len_start:
 	mov	r10, r8
 	mov	r11, r9
 	# Calc new W[0]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #112]
 	ldr	r5, [sp, #116]
 #else
@@ -813,13 +813,13 @@ L_SHA512_transform_len_start:
 	orr	r8, r8, r5, lsl #26
 	eor	r7, r7, r9
 	eor	r6, r6, r8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp]
 	ldr	r5, [sp, #4]
 #else
 	ldrd	r4, r5, [sp]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #72]
 	ldr	r9, [sp, #76]
 #else
@@ -829,13 +829,13 @@ L_SHA512_transform_len_start:
 	adc	r5, r5, r7
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [sp]
 	str	r5, [sp, #4]
 #else
 	strd	r4, r5, [sp]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #8]
 	ldr	r5, [sp, #12]
 #else
@@ -856,7 +856,7 @@ L_SHA512_transform_len_start:
 	orr	r8, r8, r5, lsl #25
 	eor	r7, r7, r9
 	eor	r6, r6, r8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp]
 	ldr	r5, [sp, #4]
 #else
@@ -864,14 +864,14 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [sp]
 	str	r5, [sp, #4]
 #else
 	strd	r4, r5, [sp]
 #endif
 	# Round 1
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #24]
 	ldr	r5, [r0, #28]
 #else
@@ -891,7 +891,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #23
 	orr	r9, r9, r4, lsr #9
 	orr	r8, r8, r5, lsr #9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #48]
 	ldr	r5, [r0, #52]
 #else
@@ -901,25 +901,25 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #48]
 	str	r5, [r0, #52]
 #else
 	strd	r4, r5, [r0, #48]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #24]
 	ldr	r5, [r0, #28]
 #else
 	ldrd	r4, r5, [r0, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #32]
 	ldr	r7, [r0, #36]
 #else
 	ldrd	r6, r7, [r0, #32]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #40]
 	ldr	r9, [r0, #44]
 #else
@@ -931,13 +931,13 @@ L_SHA512_transform_len_start:
 	and	r7, r7, r5
 	eor	r6, r6, r8
 	eor	r7, r7, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #48]
 	ldr	r5, [r0, #52]
 #else
 	ldrd	r4, r5, [r0, #48]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #8]
 	ldr	r9, [sp, #12]
 #else
@@ -945,7 +945,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r3, #8]
 	ldr	r7, [r3, #12]
 #else
@@ -953,7 +953,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #16]
 	ldr	r9, [r0, #20]
 #else
@@ -961,7 +961,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #48]
 	str	r5, [r0, #52]
 #else
@@ -969,13 +969,13 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r8, r8, r4
 	adc	r9, r9, r5
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #56]
 	ldr	r5, [r0, #60]
 #else
 	ldrd	r4, r5, [r0, #56]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r0, #16]
 	str	r9, [r0, #20]
 #else
@@ -995,7 +995,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #25
 	orr	r9, r9, r4, lsr #7
 	orr	r8, r8, r5, lsr #7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #48]
 	ldr	r5, [r0, #52]
 #else
@@ -1005,19 +1005,19 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #56]
 	ldr	r9, [r0, #60]
 #else
 	ldrd	r8, r9, [r0, #56]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0]
 	ldr	r7, [r0, #4]
 #else
 	ldrd	r6, r7, [r0]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #48]
 	str	r5, [r0, #52]
 #else
@@ -1029,7 +1029,7 @@ L_SHA512_transform_len_start:
 	and	r11, r11, r9
 	eor	r10, r10, r6
 	eor	r11, r11, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #48]
 	ldr	r7, [r0, #52]
 #else
@@ -1037,7 +1037,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r6, r6, r10
 	adc	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0, #48]
 	str	r7, [r0, #52]
 #else
@@ -1046,7 +1046,7 @@ L_SHA512_transform_len_start:
 	mov	r10, r8
 	mov	r11, r9
 	# Calc new W[1]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #120]
 	ldr	r5, [sp, #124]
 #else
@@ -1067,13 +1067,13 @@ L_SHA512_transform_len_start:
 	orr	r8, r8, r5, lsl #26
 	eor	r7, r7, r9
 	eor	r6, r6, r8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #8]
 	ldr	r5, [sp, #12]
 #else
 	ldrd	r4, r5, [sp, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #80]
 	ldr	r9, [sp, #84]
 #else
@@ -1083,13 +1083,13 @@ L_SHA512_transform_len_start:
 	adc	r5, r5, r7
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [sp, #8]
 	str	r5, [sp, #12]
 #else
 	strd	r4, r5, [sp, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #16]
 	ldr	r5, [sp, #20]
 #else
@@ -1110,7 +1110,7 @@ L_SHA512_transform_len_start:
 	orr	r8, r8, r5, lsl #25
 	eor	r7, r7, r9
 	eor	r6, r6, r8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #8]
 	ldr	r5, [sp, #12]
 #else
@@ -1118,14 +1118,14 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [sp, #8]
 	str	r5, [sp, #12]
 #else
 	strd	r4, r5, [sp, #8]
 #endif
 	# Round 2
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #16]
 	ldr	r5, [r0, #20]
 #else
@@ -1145,7 +1145,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #23
 	orr	r9, r9, r4, lsr #9
 	orr	r8, r8, r5, lsr #9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #40]
 	ldr	r5, [r0, #44]
 #else
@@ -1155,25 +1155,25 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #40]
 	str	r5, [r0, #44]
 #else
 	strd	r4, r5, [r0, #40]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #16]
 	ldr	r5, [r0, #20]
 #else
 	ldrd	r4, r5, [r0, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #24]
 	ldr	r7, [r0, #28]
 #else
 	ldrd	r6, r7, [r0, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #32]
 	ldr	r9, [r0, #36]
 #else
@@ -1185,13 +1185,13 @@ L_SHA512_transform_len_start:
 	and	r7, r7, r5
 	eor	r6, r6, r8
 	eor	r7, r7, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #40]
 	ldr	r5, [r0, #44]
 #else
 	ldrd	r4, r5, [r0, #40]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #16]
 	ldr	r9, [sp, #20]
 #else
@@ -1199,7 +1199,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r3, #16]
 	ldr	r7, [r3, #20]
 #else
@@ -1207,7 +1207,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #8]
 	ldr	r9, [r0, #12]
 #else
@@ -1215,7 +1215,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #40]
 	str	r5, [r0, #44]
 #else
@@ -1223,13 +1223,13 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r8, r8, r4
 	adc	r9, r9, r5
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #48]
 	ldr	r5, [r0, #52]
 #else
 	ldrd	r4, r5, [r0, #48]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r0, #8]
 	str	r9, [r0, #12]
 #else
@@ -1249,7 +1249,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #25
 	orr	r9, r9, r4, lsr #7
 	orr	r8, r8, r5, lsr #7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #40]
 	ldr	r5, [r0, #44]
 #else
@@ -1259,19 +1259,19 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #48]
 	ldr	r9, [r0, #52]
 #else
 	ldrd	r8, r9, [r0, #48]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #56]
 	ldr	r7, [r0, #60]
 #else
 	ldrd	r6, r7, [r0, #56]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #40]
 	str	r5, [r0, #44]
 #else
@@ -1283,7 +1283,7 @@ L_SHA512_transform_len_start:
 	and	r11, r11, r9
 	eor	r10, r10, r6
 	eor	r11, r11, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #40]
 	ldr	r7, [r0, #44]
 #else
@@ -1291,7 +1291,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r6, r6, r10
 	adc	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0, #40]
 	str	r7, [r0, #44]
 #else
@@ -1300,7 +1300,7 @@ L_SHA512_transform_len_start:
 	mov	r10, r8
 	mov	r11, r9
 	# Calc new W[2]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp]
 	ldr	r5, [sp, #4]
 #else
@@ -1321,13 +1321,13 @@ L_SHA512_transform_len_start:
 	orr	r8, r8, r5, lsl #26
 	eor	r7, r7, r9
 	eor	r6, r6, r8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #16]
 	ldr	r5, [sp, #20]
 #else
 	ldrd	r4, r5, [sp, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #88]
 	ldr	r9, [sp, #92]
 #else
@@ -1337,13 +1337,13 @@ L_SHA512_transform_len_start:
 	adc	r5, r5, r7
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [sp, #16]
 	str	r5, [sp, #20]
 #else
 	strd	r4, r5, [sp, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #24]
 	ldr	r5, [sp, #28]
 #else
@@ -1364,7 +1364,7 @@ L_SHA512_transform_len_start:
 	orr	r8, r8, r5, lsl #25
 	eor	r7, r7, r9
 	eor	r6, r6, r8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #16]
 	ldr	r5, [sp, #20]
 #else
@@ -1372,14 +1372,14 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [sp, #16]
 	str	r5, [sp, #20]
 #else
 	strd	r4, r5, [sp, #16]
 #endif
 	# Round 3
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #8]
 	ldr	r5, [r0, #12]
 #else
@@ -1399,7 +1399,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #23
 	orr	r9, r9, r4, lsr #9
 	orr	r8, r8, r5, lsr #9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #32]
 	ldr	r5, [r0, #36]
 #else
@@ -1409,25 +1409,25 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #32]
 	str	r5, [r0, #36]
 #else
 	strd	r4, r5, [r0, #32]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #8]
 	ldr	r5, [r0, #12]
 #else
 	ldrd	r4, r5, [r0, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #16]
 	ldr	r7, [r0, #20]
 #else
 	ldrd	r6, r7, [r0, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #24]
 	ldr	r9, [r0, #28]
 #else
@@ -1439,13 +1439,13 @@ L_SHA512_transform_len_start:
 	and	r7, r7, r5
 	eor	r6, r6, r8
 	eor	r7, r7, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #32]
 	ldr	r5, [r0, #36]
 #else
 	ldrd	r4, r5, [r0, #32]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #24]
 	ldr	r9, [sp, #28]
 #else
@@ -1453,7 +1453,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r3, #24]
 	ldr	r7, [r3, #28]
 #else
@@ -1461,7 +1461,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0]
 	ldr	r9, [r0, #4]
 #else
@@ -1469,7 +1469,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #32]
 	str	r5, [r0, #36]
 #else
@@ -1477,13 +1477,13 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r8, r8, r4
 	adc	r9, r9, r5
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #40]
 	ldr	r5, [r0, #44]
 #else
 	ldrd	r4, r5, [r0, #40]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r0]
 	str	r9, [r0, #4]
 #else
@@ -1503,7 +1503,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #25
 	orr	r9, r9, r4, lsr #7
 	orr	r8, r8, r5, lsr #7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #32]
 	ldr	r5, [r0, #36]
 #else
@@ -1513,19 +1513,19 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #40]
 	ldr	r9, [r0, #44]
 #else
 	ldrd	r8, r9, [r0, #40]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #48]
 	ldr	r7, [r0, #52]
 #else
 	ldrd	r6, r7, [r0, #48]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #32]
 	str	r5, [r0, #36]
 #else
@@ -1537,7 +1537,7 @@ L_SHA512_transform_len_start:
 	and	r11, r11, r9
 	eor	r10, r10, r6
 	eor	r11, r11, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #32]
 	ldr	r7, [r0, #36]
 #else
@@ -1545,7 +1545,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r6, r6, r10
 	adc	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0, #32]
 	str	r7, [r0, #36]
 #else
@@ -1554,7 +1554,7 @@ L_SHA512_transform_len_start:
 	mov	r10, r8
 	mov	r11, r9
 	# Calc new W[3]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #8]
 	ldr	r5, [sp, #12]
 #else
@@ -1575,13 +1575,13 @@ L_SHA512_transform_len_start:
 	orr	r8, r8, r5, lsl #26
 	eor	r7, r7, r9
 	eor	r6, r6, r8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #24]
 	ldr	r5, [sp, #28]
 #else
 	ldrd	r4, r5, [sp, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #96]
 	ldr	r9, [sp, #100]
 #else
@@ -1591,13 +1591,13 @@ L_SHA512_transform_len_start:
 	adc	r5, r5, r7
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [sp, #24]
 	str	r5, [sp, #28]
 #else
 	strd	r4, r5, [sp, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #32]
 	ldr	r5, [sp, #36]
 #else
@@ -1618,7 +1618,7 @@ L_SHA512_transform_len_start:
 	orr	r8, r8, r5, lsl #25
 	eor	r7, r7, r9
 	eor	r6, r6, r8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #24]
 	ldr	r5, [sp, #28]
 #else
@@ -1626,14 +1626,14 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [sp, #24]
 	str	r5, [sp, #28]
 #else
 	strd	r4, r5, [sp, #24]
 #endif
 	# Round 4
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0]
 	ldr	r5, [r0, #4]
 #else
@@ -1653,7 +1653,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #23
 	orr	r9, r9, r4, lsr #9
 	orr	r8, r8, r5, lsr #9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #24]
 	ldr	r5, [r0, #28]
 #else
@@ -1663,25 +1663,25 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #24]
 	str	r5, [r0, #28]
 #else
 	strd	r4, r5, [r0, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0]
 	ldr	r5, [r0, #4]
 #else
 	ldrd	r4, r5, [r0]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #8]
 	ldr	r7, [r0, #12]
 #else
 	ldrd	r6, r7, [r0, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #16]
 	ldr	r9, [r0, #20]
 #else
@@ -1693,13 +1693,13 @@ L_SHA512_transform_len_start:
 	and	r7, r7, r5
 	eor	r6, r6, r8
 	eor	r7, r7, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #24]
 	ldr	r5, [r0, #28]
 #else
 	ldrd	r4, r5, [r0, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #32]
 	ldr	r9, [sp, #36]
 #else
@@ -1707,7 +1707,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r3, #32]
 	ldr	r7, [r3, #36]
 #else
@@ -1715,7 +1715,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #56]
 	ldr	r9, [r0, #60]
 #else
@@ -1723,7 +1723,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #24]
 	str	r5, [r0, #28]
 #else
@@ -1731,13 +1731,13 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r8, r8, r4
 	adc	r9, r9, r5
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #32]
 	ldr	r5, [r0, #36]
 #else
 	ldrd	r4, r5, [r0, #32]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r0, #56]
 	str	r9, [r0, #60]
 #else
@@ -1757,7 +1757,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #25
 	orr	r9, r9, r4, lsr #7
 	orr	r8, r8, r5, lsr #7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #24]
 	ldr	r5, [r0, #28]
 #else
@@ -1767,19 +1767,19 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #32]
 	ldr	r9, [r0, #36]
 #else
 	ldrd	r8, r9, [r0, #32]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #40]
 	ldr	r7, [r0, #44]
 #else
 	ldrd	r6, r7, [r0, #40]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #24]
 	str	r5, [r0, #28]
 #else
@@ -1791,7 +1791,7 @@ L_SHA512_transform_len_start:
 	and	r11, r11, r9
 	eor	r10, r10, r6
 	eor	r11, r11, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #24]
 	ldr	r7, [r0, #28]
 #else
@@ -1799,7 +1799,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r6, r6, r10
 	adc	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0, #24]
 	str	r7, [r0, #28]
 #else
@@ -1808,7 +1808,7 @@ L_SHA512_transform_len_start:
 	mov	r10, r8
 	mov	r11, r9
 	# Calc new W[4]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #16]
 	ldr	r5, [sp, #20]
 #else
@@ -1829,13 +1829,13 @@ L_SHA512_transform_len_start:
 	orr	r8, r8, r5, lsl #26
 	eor	r7, r7, r9
 	eor	r6, r6, r8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #32]
 	ldr	r5, [sp, #36]
 #else
 	ldrd	r4, r5, [sp, #32]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #104]
 	ldr	r9, [sp, #108]
 #else
@@ -1845,13 +1845,13 @@ L_SHA512_transform_len_start:
 	adc	r5, r5, r7
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [sp, #32]
 	str	r5, [sp, #36]
 #else
 	strd	r4, r5, [sp, #32]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #40]
 	ldr	r5, [sp, #44]
 #else
@@ -1872,7 +1872,7 @@ L_SHA512_transform_len_start:
 	orr	r8, r8, r5, lsl #25
 	eor	r7, r7, r9
 	eor	r6, r6, r8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #32]
 	ldr	r5, [sp, #36]
 #else
@@ -1880,14 +1880,14 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [sp, #32]
 	str	r5, [sp, #36]
 #else
 	strd	r4, r5, [sp, #32]
 #endif
 	# Round 5
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #56]
 	ldr	r5, [r0, #60]
 #else
@@ -1907,7 +1907,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #23
 	orr	r9, r9, r4, lsr #9
 	orr	r8, r8, r5, lsr #9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #16]
 	ldr	r5, [r0, #20]
 #else
@@ -1917,25 +1917,25 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #16]
 	str	r5, [r0, #20]
 #else
 	strd	r4, r5, [r0, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #56]
 	ldr	r5, [r0, #60]
 #else
 	ldrd	r4, r5, [r0, #56]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0]
 	ldr	r7, [r0, #4]
 #else
 	ldrd	r6, r7, [r0]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #8]
 	ldr	r9, [r0, #12]
 #else
@@ -1947,13 +1947,13 @@ L_SHA512_transform_len_start:
 	and	r7, r7, r5
 	eor	r6, r6, r8
 	eor	r7, r7, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #16]
 	ldr	r5, [r0, #20]
 #else
 	ldrd	r4, r5, [r0, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #40]
 	ldr	r9, [sp, #44]
 #else
@@ -1961,7 +1961,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r3, #40]
 	ldr	r7, [r3, #44]
 #else
@@ -1969,7 +1969,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #48]
 	ldr	r9, [r0, #52]
 #else
@@ -1977,7 +1977,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #16]
 	str	r5, [r0, #20]
 #else
@@ -1985,13 +1985,13 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r8, r8, r4
 	adc	r9, r9, r5
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #24]
 	ldr	r5, [r0, #28]
 #else
 	ldrd	r4, r5, [r0, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r0, #48]
 	str	r9, [r0, #52]
 #else
@@ -2011,7 +2011,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #25
 	orr	r9, r9, r4, lsr #7
 	orr	r8, r8, r5, lsr #7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #16]
 	ldr	r5, [r0, #20]
 #else
@@ -2021,19 +2021,19 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #24]
 	ldr	r9, [r0, #28]
 #else
 	ldrd	r8, r9, [r0, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #32]
 	ldr	r7, [r0, #36]
 #else
 	ldrd	r6, r7, [r0, #32]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #16]
 	str	r5, [r0, #20]
 #else
@@ -2045,7 +2045,7 @@ L_SHA512_transform_len_start:
 	and	r11, r11, r9
 	eor	r10, r10, r6
 	eor	r11, r11, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #16]
 	ldr	r7, [r0, #20]
 #else
@@ -2053,7 +2053,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r6, r6, r10
 	adc	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0, #16]
 	str	r7, [r0, #20]
 #else
@@ -2062,7 +2062,7 @@ L_SHA512_transform_len_start:
 	mov	r10, r8
 	mov	r11, r9
 	# Calc new W[5]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #24]
 	ldr	r5, [sp, #28]
 #else
@@ -2083,13 +2083,13 @@ L_SHA512_transform_len_start:
 	orr	r8, r8, r5, lsl #26
 	eor	r7, r7, r9
 	eor	r6, r6, r8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #40]
 	ldr	r5, [sp, #44]
 #else
 	ldrd	r4, r5, [sp, #40]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #112]
 	ldr	r9, [sp, #116]
 #else
@@ -2099,13 +2099,13 @@ L_SHA512_transform_len_start:
 	adc	r5, r5, r7
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [sp, #40]
 	str	r5, [sp, #44]
 #else
 	strd	r4, r5, [sp, #40]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #48]
 	ldr	r5, [sp, #52]
 #else
@@ -2126,7 +2126,7 @@ L_SHA512_transform_len_start:
 	orr	r8, r8, r5, lsl #25
 	eor	r7, r7, r9
 	eor	r6, r6, r8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #40]
 	ldr	r5, [sp, #44]
 #else
@@ -2134,14 +2134,14 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [sp, #40]
 	str	r5, [sp, #44]
 #else
 	strd	r4, r5, [sp, #40]
 #endif
 	# Round 6
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #48]
 	ldr	r5, [r0, #52]
 #else
@@ -2161,7 +2161,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #23
 	orr	r9, r9, r4, lsr #9
 	orr	r8, r8, r5, lsr #9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #8]
 	ldr	r5, [r0, #12]
 #else
@@ -2171,25 +2171,25 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #8]
 	str	r5, [r0, #12]
 #else
 	strd	r4, r5, [r0, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #48]
 	ldr	r5, [r0, #52]
 #else
 	ldrd	r4, r5, [r0, #48]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #56]
 	ldr	r7, [r0, #60]
 #else
 	ldrd	r6, r7, [r0, #56]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0]
 	ldr	r9, [r0, #4]
 #else
@@ -2201,13 +2201,13 @@ L_SHA512_transform_len_start:
 	and	r7, r7, r5
 	eor	r6, r6, r8
 	eor	r7, r7, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #8]
 	ldr	r5, [r0, #12]
 #else
 	ldrd	r4, r5, [r0, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #48]
 	ldr	r9, [sp, #52]
 #else
@@ -2215,7 +2215,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r3, #48]
 	ldr	r7, [r3, #52]
 #else
@@ -2223,7 +2223,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #40]
 	ldr	r9, [r0, #44]
 #else
@@ -2231,7 +2231,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #8]
 	str	r5, [r0, #12]
 #else
@@ -2239,13 +2239,13 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r8, r8, r4
 	adc	r9, r9, r5
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #16]
 	ldr	r5, [r0, #20]
 #else
 	ldrd	r4, r5, [r0, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r0, #40]
 	str	r9, [r0, #44]
 #else
@@ -2265,7 +2265,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #25
 	orr	r9, r9, r4, lsr #7
 	orr	r8, r8, r5, lsr #7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #8]
 	ldr	r5, [r0, #12]
 #else
@@ -2275,19 +2275,19 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #16]
 	ldr	r9, [r0, #20]
 #else
 	ldrd	r8, r9, [r0, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #24]
 	ldr	r7, [r0, #28]
 #else
 	ldrd	r6, r7, [r0, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #8]
 	str	r5, [r0, #12]
 #else
@@ -2299,7 +2299,7 @@ L_SHA512_transform_len_start:
 	and	r11, r11, r9
 	eor	r10, r10, r6
 	eor	r11, r11, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #8]
 	ldr	r7, [r0, #12]
 #else
@@ -2307,7 +2307,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r6, r6, r10
 	adc	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0, #8]
 	str	r7, [r0, #12]
 #else
@@ -2316,7 +2316,7 @@ L_SHA512_transform_len_start:
 	mov	r10, r8
 	mov	r11, r9
 	# Calc new W[6]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #32]
 	ldr	r5, [sp, #36]
 #else
@@ -2337,13 +2337,13 @@ L_SHA512_transform_len_start:
 	orr	r8, r8, r5, lsl #26
 	eor	r7, r7, r9
 	eor	r6, r6, r8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #48]
 	ldr	r5, [sp, #52]
 #else
 	ldrd	r4, r5, [sp, #48]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #120]
 	ldr	r9, [sp, #124]
 #else
@@ -2353,13 +2353,13 @@ L_SHA512_transform_len_start:
 	adc	r5, r5, r7
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [sp, #48]
 	str	r5, [sp, #52]
 #else
 	strd	r4, r5, [sp, #48]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #56]
 	ldr	r5, [sp, #60]
 #else
@@ -2380,7 +2380,7 @@ L_SHA512_transform_len_start:
 	orr	r8, r8, r5, lsl #25
 	eor	r7, r7, r9
 	eor	r6, r6, r8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #48]
 	ldr	r5, [sp, #52]
 #else
@@ -2388,14 +2388,14 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [sp, #48]
 	str	r5, [sp, #52]
 #else
 	strd	r4, r5, [sp, #48]
 #endif
 	# Round 7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #40]
 	ldr	r5, [r0, #44]
 #else
@@ -2415,7 +2415,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #23
 	orr	r9, r9, r4, lsr #9
 	orr	r8, r8, r5, lsr #9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0]
 	ldr	r5, [r0, #4]
 #else
@@ -2425,25 +2425,25 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0]
 	str	r5, [r0, #4]
 #else
 	strd	r4, r5, [r0]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #40]
 	ldr	r5, [r0, #44]
 #else
 	ldrd	r4, r5, [r0, #40]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #48]
 	ldr	r7, [r0, #52]
 #else
 	ldrd	r6, r7, [r0, #48]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #56]
 	ldr	r9, [r0, #60]
 #else
@@ -2455,13 +2455,13 @@ L_SHA512_transform_len_start:
 	and	r7, r7, r5
 	eor	r6, r6, r8
 	eor	r7, r7, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0]
 	ldr	r5, [r0, #4]
 #else
 	ldrd	r4, r5, [r0]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #56]
 	ldr	r9, [sp, #60]
 #else
@@ -2469,7 +2469,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r3, #56]
 	ldr	r7, [r3, #60]
 #else
@@ -2477,7 +2477,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #32]
 	ldr	r9, [r0, #36]
 #else
@@ -2485,7 +2485,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0]
 	str	r5, [r0, #4]
 #else
@@ -2493,13 +2493,13 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r8, r8, r4
 	adc	r9, r9, r5
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #8]
 	ldr	r5, [r0, #12]
 #else
 	ldrd	r4, r5, [r0, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r0, #32]
 	str	r9, [r0, #36]
 #else
@@ -2519,7 +2519,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #25
 	orr	r9, r9, r4, lsr #7
 	orr	r8, r8, r5, lsr #7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0]
 	ldr	r5, [r0, #4]
 #else
@@ -2529,19 +2529,19 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #8]
 	ldr	r9, [r0, #12]
 #else
 	ldrd	r8, r9, [r0, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #16]
 	ldr	r7, [r0, #20]
 #else
 	ldrd	r6, r7, [r0, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0]
 	str	r5, [r0, #4]
 #else
@@ -2553,7 +2553,7 @@ L_SHA512_transform_len_start:
 	and	r11, r11, r9
 	eor	r10, r10, r6
 	eor	r11, r11, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0]
 	ldr	r7, [r0, #4]
 #else
@@ -2561,7 +2561,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r6, r6, r10
 	adc	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0]
 	str	r7, [r0, #4]
 #else
@@ -2570,7 +2570,7 @@ L_SHA512_transform_len_start:
 	mov	r10, r8
 	mov	r11, r9
 	# Calc new W[7]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #40]
 	ldr	r5, [sp, #44]
 #else
@@ -2591,13 +2591,13 @@ L_SHA512_transform_len_start:
 	orr	r8, r8, r5, lsl #26
 	eor	r7, r7, r9
 	eor	r6, r6, r8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #56]
 	ldr	r5, [sp, #60]
 #else
 	ldrd	r4, r5, [sp, #56]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp]
 	ldr	r9, [sp, #4]
 #else
@@ -2607,13 +2607,13 @@ L_SHA512_transform_len_start:
 	adc	r5, r5, r7
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [sp, #56]
 	str	r5, [sp, #60]
 #else
 	strd	r4, r5, [sp, #56]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #64]
 	ldr	r5, [sp, #68]
 #else
@@ -2634,7 +2634,7 @@ L_SHA512_transform_len_start:
 	orr	r8, r8, r5, lsl #25
 	eor	r7, r7, r9
 	eor	r6, r6, r8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #56]
 	ldr	r5, [sp, #60]
 #else
@@ -2642,14 +2642,14 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [sp, #56]
 	str	r5, [sp, #60]
 #else
 	strd	r4, r5, [sp, #56]
 #endif
 	# Round 8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #32]
 	ldr	r5, [r0, #36]
 #else
@@ -2669,7 +2669,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #23
 	orr	r9, r9, r4, lsr #9
 	orr	r8, r8, r5, lsr #9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #56]
 	ldr	r5, [r0, #60]
 #else
@@ -2679,25 +2679,25 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #56]
 	str	r5, [r0, #60]
 #else
 	strd	r4, r5, [r0, #56]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #32]
 	ldr	r5, [r0, #36]
 #else
 	ldrd	r4, r5, [r0, #32]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #40]
 	ldr	r7, [r0, #44]
 #else
 	ldrd	r6, r7, [r0, #40]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #48]
 	ldr	r9, [r0, #52]
 #else
@@ -2709,13 +2709,13 @@ L_SHA512_transform_len_start:
 	and	r7, r7, r5
 	eor	r6, r6, r8
 	eor	r7, r7, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #56]
 	ldr	r5, [r0, #60]
 #else
 	ldrd	r4, r5, [r0, #56]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #64]
 	ldr	r9, [sp, #68]
 #else
@@ -2723,7 +2723,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r3, #64]
 	ldr	r7, [r3, #68]
 #else
@@ -2731,7 +2731,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #24]
 	ldr	r9, [r0, #28]
 #else
@@ -2739,7 +2739,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #56]
 	str	r5, [r0, #60]
 #else
@@ -2747,13 +2747,13 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r8, r8, r4
 	adc	r9, r9, r5
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0]
 	ldr	r5, [r0, #4]
 #else
 	ldrd	r4, r5, [r0]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r0, #24]
 	str	r9, [r0, #28]
 #else
@@ -2773,7 +2773,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #25
 	orr	r9, r9, r4, lsr #7
 	orr	r8, r8, r5, lsr #7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #56]
 	ldr	r5, [r0, #60]
 #else
@@ -2783,19 +2783,19 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0]
 	ldr	r9, [r0, #4]
 #else
 	ldrd	r8, r9, [r0]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #8]
 	ldr	r7, [r0, #12]
 #else
 	ldrd	r6, r7, [r0, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #56]
 	str	r5, [r0, #60]
 #else
@@ -2807,7 +2807,7 @@ L_SHA512_transform_len_start:
 	and	r11, r11, r9
 	eor	r10, r10, r6
 	eor	r11, r11, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #56]
 	ldr	r7, [r0, #60]
 #else
@@ -2815,7 +2815,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r6, r6, r10
 	adc	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0, #56]
 	str	r7, [r0, #60]
 #else
@@ -2824,7 +2824,7 @@ L_SHA512_transform_len_start:
 	mov	r10, r8
 	mov	r11, r9
 	# Calc new W[8]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #48]
 	ldr	r5, [sp, #52]
 #else
@@ -2845,13 +2845,13 @@ L_SHA512_transform_len_start:
 	orr	r8, r8, r5, lsl #26
 	eor	r7, r7, r9
 	eor	r6, r6, r8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #64]
 	ldr	r5, [sp, #68]
 #else
 	ldrd	r4, r5, [sp, #64]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #8]
 	ldr	r9, [sp, #12]
 #else
@@ -2861,13 +2861,13 @@ L_SHA512_transform_len_start:
 	adc	r5, r5, r7
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [sp, #64]
 	str	r5, [sp, #68]
 #else
 	strd	r4, r5, [sp, #64]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #72]
 	ldr	r5, [sp, #76]
 #else
@@ -2888,7 +2888,7 @@ L_SHA512_transform_len_start:
 	orr	r8, r8, r5, lsl #25
 	eor	r7, r7, r9
 	eor	r6, r6, r8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #64]
 	ldr	r5, [sp, #68]
 #else
@@ -2896,14 +2896,14 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [sp, #64]
 	str	r5, [sp, #68]
 #else
 	strd	r4, r5, [sp, #64]
 #endif
 	# Round 9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #24]
 	ldr	r5, [r0, #28]
 #else
@@ -2923,7 +2923,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #23
 	orr	r9, r9, r4, lsr #9
 	orr	r8, r8, r5, lsr #9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #48]
 	ldr	r5, [r0, #52]
 #else
@@ -2933,25 +2933,25 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #48]
 	str	r5, [r0, #52]
 #else
 	strd	r4, r5, [r0, #48]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #24]
 	ldr	r5, [r0, #28]
 #else
 	ldrd	r4, r5, [r0, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #32]
 	ldr	r7, [r0, #36]
 #else
 	ldrd	r6, r7, [r0, #32]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #40]
 	ldr	r9, [r0, #44]
 #else
@@ -2963,13 +2963,13 @@ L_SHA512_transform_len_start:
 	and	r7, r7, r5
 	eor	r6, r6, r8
 	eor	r7, r7, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #48]
 	ldr	r5, [r0, #52]
 #else
 	ldrd	r4, r5, [r0, #48]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #72]
 	ldr	r9, [sp, #76]
 #else
@@ -2977,7 +2977,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r3, #72]
 	ldr	r7, [r3, #76]
 #else
@@ -2985,7 +2985,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #16]
 	ldr	r9, [r0, #20]
 #else
@@ -2993,7 +2993,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #48]
 	str	r5, [r0, #52]
 #else
@@ -3001,13 +3001,13 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r8, r8, r4
 	adc	r9, r9, r5
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #56]
 	ldr	r5, [r0, #60]
 #else
 	ldrd	r4, r5, [r0, #56]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r0, #16]
 	str	r9, [r0, #20]
 #else
@@ -3027,7 +3027,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #25
 	orr	r9, r9, r4, lsr #7
 	orr	r8, r8, r5, lsr #7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #48]
 	ldr	r5, [r0, #52]
 #else
@@ -3037,19 +3037,19 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #56]
 	ldr	r9, [r0, #60]
 #else
 	ldrd	r8, r9, [r0, #56]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0]
 	ldr	r7, [r0, #4]
 #else
 	ldrd	r6, r7, [r0]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #48]
 	str	r5, [r0, #52]
 #else
@@ -3061,7 +3061,7 @@ L_SHA512_transform_len_start:
 	and	r11, r11, r9
 	eor	r10, r10, r6
 	eor	r11, r11, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #48]
 	ldr	r7, [r0, #52]
 #else
@@ -3069,7 +3069,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r6, r6, r10
 	adc	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0, #48]
 	str	r7, [r0, #52]
 #else
@@ -3078,7 +3078,7 @@ L_SHA512_transform_len_start:
 	mov	r10, r8
 	mov	r11, r9
 	# Calc new W[9]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #56]
 	ldr	r5, [sp, #60]
 #else
@@ -3099,13 +3099,13 @@ L_SHA512_transform_len_start:
 	orr	r8, r8, r5, lsl #26
 	eor	r7, r7, r9
 	eor	r6, r6, r8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #72]
 	ldr	r5, [sp, #76]
 #else
 	ldrd	r4, r5, [sp, #72]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #16]
 	ldr	r9, [sp, #20]
 #else
@@ -3115,13 +3115,13 @@ L_SHA512_transform_len_start:
 	adc	r5, r5, r7
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [sp, #72]
 	str	r5, [sp, #76]
 #else
 	strd	r4, r5, [sp, #72]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #80]
 	ldr	r5, [sp, #84]
 #else
@@ -3142,7 +3142,7 @@ L_SHA512_transform_len_start:
 	orr	r8, r8, r5, lsl #25
 	eor	r7, r7, r9
 	eor	r6, r6, r8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #72]
 	ldr	r5, [sp, #76]
 #else
@@ -3150,14 +3150,14 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [sp, #72]
 	str	r5, [sp, #76]
 #else
 	strd	r4, r5, [sp, #72]
 #endif
 	# Round 10
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #16]
 	ldr	r5, [r0, #20]
 #else
@@ -3177,7 +3177,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #23
 	orr	r9, r9, r4, lsr #9
 	orr	r8, r8, r5, lsr #9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #40]
 	ldr	r5, [r0, #44]
 #else
@@ -3187,25 +3187,25 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #40]
 	str	r5, [r0, #44]
 #else
 	strd	r4, r5, [r0, #40]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #16]
 	ldr	r5, [r0, #20]
 #else
 	ldrd	r4, r5, [r0, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #24]
 	ldr	r7, [r0, #28]
 #else
 	ldrd	r6, r7, [r0, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #32]
 	ldr	r9, [r0, #36]
 #else
@@ -3217,13 +3217,13 @@ L_SHA512_transform_len_start:
 	and	r7, r7, r5
 	eor	r6, r6, r8
 	eor	r7, r7, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #40]
 	ldr	r5, [r0, #44]
 #else
 	ldrd	r4, r5, [r0, #40]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #80]
 	ldr	r9, [sp, #84]
 #else
@@ -3231,7 +3231,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r3, #80]
 	ldr	r7, [r3, #84]
 #else
@@ -3239,7 +3239,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #8]
 	ldr	r9, [r0, #12]
 #else
@@ -3247,7 +3247,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #40]
 	str	r5, [r0, #44]
 #else
@@ -3255,13 +3255,13 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r8, r8, r4
 	adc	r9, r9, r5
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #48]
 	ldr	r5, [r0, #52]
 #else
 	ldrd	r4, r5, [r0, #48]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r0, #8]
 	str	r9, [r0, #12]
 #else
@@ -3281,7 +3281,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #25
 	orr	r9, r9, r4, lsr #7
 	orr	r8, r8, r5, lsr #7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #40]
 	ldr	r5, [r0, #44]
 #else
@@ -3291,19 +3291,19 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #48]
 	ldr	r9, [r0, #52]
 #else
 	ldrd	r8, r9, [r0, #48]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #56]
 	ldr	r7, [r0, #60]
 #else
 	ldrd	r6, r7, [r0, #56]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #40]
 	str	r5, [r0, #44]
 #else
@@ -3315,7 +3315,7 @@ L_SHA512_transform_len_start:
 	and	r11, r11, r9
 	eor	r10, r10, r6
 	eor	r11, r11, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #40]
 	ldr	r7, [r0, #44]
 #else
@@ -3323,7 +3323,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r6, r6, r10
 	adc	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0, #40]
 	str	r7, [r0, #44]
 #else
@@ -3332,7 +3332,7 @@ L_SHA512_transform_len_start:
 	mov	r10, r8
 	mov	r11, r9
 	# Calc new W[10]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #64]
 	ldr	r5, [sp, #68]
 #else
@@ -3353,13 +3353,13 @@ L_SHA512_transform_len_start:
 	orr	r8, r8, r5, lsl #26
 	eor	r7, r7, r9
 	eor	r6, r6, r8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #80]
 	ldr	r5, [sp, #84]
 #else
 	ldrd	r4, r5, [sp, #80]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #24]
 	ldr	r9, [sp, #28]
 #else
@@ -3369,13 +3369,13 @@ L_SHA512_transform_len_start:
 	adc	r5, r5, r7
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [sp, #80]
 	str	r5, [sp, #84]
 #else
 	strd	r4, r5, [sp, #80]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #88]
 	ldr	r5, [sp, #92]
 #else
@@ -3396,7 +3396,7 @@ L_SHA512_transform_len_start:
 	orr	r8, r8, r5, lsl #25
 	eor	r7, r7, r9
 	eor	r6, r6, r8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #80]
 	ldr	r5, [sp, #84]
 #else
@@ -3404,14 +3404,14 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [sp, #80]
 	str	r5, [sp, #84]
 #else
 	strd	r4, r5, [sp, #80]
 #endif
 	# Round 11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #8]
 	ldr	r5, [r0, #12]
 #else
@@ -3431,7 +3431,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #23
 	orr	r9, r9, r4, lsr #9
 	orr	r8, r8, r5, lsr #9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #32]
 	ldr	r5, [r0, #36]
 #else
@@ -3441,25 +3441,25 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #32]
 	str	r5, [r0, #36]
 #else
 	strd	r4, r5, [r0, #32]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #8]
 	ldr	r5, [r0, #12]
 #else
 	ldrd	r4, r5, [r0, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #16]
 	ldr	r7, [r0, #20]
 #else
 	ldrd	r6, r7, [r0, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #24]
 	ldr	r9, [r0, #28]
 #else
@@ -3471,13 +3471,13 @@ L_SHA512_transform_len_start:
 	and	r7, r7, r5
 	eor	r6, r6, r8
 	eor	r7, r7, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #32]
 	ldr	r5, [r0, #36]
 #else
 	ldrd	r4, r5, [r0, #32]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #88]
 	ldr	r9, [sp, #92]
 #else
@@ -3485,7 +3485,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r3, #88]
 	ldr	r7, [r3, #92]
 #else
@@ -3493,7 +3493,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0]
 	ldr	r9, [r0, #4]
 #else
@@ -3501,7 +3501,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #32]
 	str	r5, [r0, #36]
 #else
@@ -3509,13 +3509,13 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r8, r8, r4
 	adc	r9, r9, r5
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #40]
 	ldr	r5, [r0, #44]
 #else
 	ldrd	r4, r5, [r0, #40]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r0]
 	str	r9, [r0, #4]
 #else
@@ -3535,7 +3535,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #25
 	orr	r9, r9, r4, lsr #7
 	orr	r8, r8, r5, lsr #7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #32]
 	ldr	r5, [r0, #36]
 #else
@@ -3545,19 +3545,19 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #40]
 	ldr	r9, [r0, #44]
 #else
 	ldrd	r8, r9, [r0, #40]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #48]
 	ldr	r7, [r0, #52]
 #else
 	ldrd	r6, r7, [r0, #48]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #32]
 	str	r5, [r0, #36]
 #else
@@ -3569,7 +3569,7 @@ L_SHA512_transform_len_start:
 	and	r11, r11, r9
 	eor	r10, r10, r6
 	eor	r11, r11, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #32]
 	ldr	r7, [r0, #36]
 #else
@@ -3577,7 +3577,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r6, r6, r10
 	adc	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0, #32]
 	str	r7, [r0, #36]
 #else
@@ -3586,7 +3586,7 @@ L_SHA512_transform_len_start:
 	mov	r10, r8
 	mov	r11, r9
 	# Calc new W[11]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #72]
 	ldr	r5, [sp, #76]
 #else
@@ -3607,13 +3607,13 @@ L_SHA512_transform_len_start:
 	orr	r8, r8, r5, lsl #26
 	eor	r7, r7, r9
 	eor	r6, r6, r8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #88]
 	ldr	r5, [sp, #92]
 #else
 	ldrd	r4, r5, [sp, #88]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #32]
 	ldr	r9, [sp, #36]
 #else
@@ -3623,13 +3623,13 @@ L_SHA512_transform_len_start:
 	adc	r5, r5, r7
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [sp, #88]
 	str	r5, [sp, #92]
 #else
 	strd	r4, r5, [sp, #88]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #96]
 	ldr	r5, [sp, #100]
 #else
@@ -3650,7 +3650,7 @@ L_SHA512_transform_len_start:
 	orr	r8, r8, r5, lsl #25
 	eor	r7, r7, r9
 	eor	r6, r6, r8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #88]
 	ldr	r5, [sp, #92]
 #else
@@ -3658,14 +3658,14 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [sp, #88]
 	str	r5, [sp, #92]
 #else
 	strd	r4, r5, [sp, #88]
 #endif
 	# Round 12
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0]
 	ldr	r5, [r0, #4]
 #else
@@ -3685,7 +3685,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #23
 	orr	r9, r9, r4, lsr #9
 	orr	r8, r8, r5, lsr #9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #24]
 	ldr	r5, [r0, #28]
 #else
@@ -3695,25 +3695,25 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #24]
 	str	r5, [r0, #28]
 #else
 	strd	r4, r5, [r0, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0]
 	ldr	r5, [r0, #4]
 #else
 	ldrd	r4, r5, [r0]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #8]
 	ldr	r7, [r0, #12]
 #else
 	ldrd	r6, r7, [r0, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #16]
 	ldr	r9, [r0, #20]
 #else
@@ -3725,13 +3725,13 @@ L_SHA512_transform_len_start:
 	and	r7, r7, r5
 	eor	r6, r6, r8
 	eor	r7, r7, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #24]
 	ldr	r5, [r0, #28]
 #else
 	ldrd	r4, r5, [r0, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #96]
 	ldr	r9, [sp, #100]
 #else
@@ -3739,7 +3739,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r3, #96]
 	ldr	r7, [r3, #100]
 #else
@@ -3747,7 +3747,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #56]
 	ldr	r9, [r0, #60]
 #else
@@ -3755,7 +3755,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #24]
 	str	r5, [r0, #28]
 #else
@@ -3763,13 +3763,13 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r8, r8, r4
 	adc	r9, r9, r5
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #32]
 	ldr	r5, [r0, #36]
 #else
 	ldrd	r4, r5, [r0, #32]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r0, #56]
 	str	r9, [r0, #60]
 #else
@@ -3789,7 +3789,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #25
 	orr	r9, r9, r4, lsr #7
 	orr	r8, r8, r5, lsr #7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #24]
 	ldr	r5, [r0, #28]
 #else
@@ -3799,19 +3799,19 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #32]
 	ldr	r9, [r0, #36]
 #else
 	ldrd	r8, r9, [r0, #32]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #40]
 	ldr	r7, [r0, #44]
 #else
 	ldrd	r6, r7, [r0, #40]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #24]
 	str	r5, [r0, #28]
 #else
@@ -3823,7 +3823,7 @@ L_SHA512_transform_len_start:
 	and	r11, r11, r9
 	eor	r10, r10, r6
 	eor	r11, r11, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #24]
 	ldr	r7, [r0, #28]
 #else
@@ -3831,7 +3831,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r6, r6, r10
 	adc	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0, #24]
 	str	r7, [r0, #28]
 #else
@@ -3840,7 +3840,7 @@ L_SHA512_transform_len_start:
 	mov	r10, r8
 	mov	r11, r9
 	# Calc new W[12]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #80]
 	ldr	r5, [sp, #84]
 #else
@@ -3861,13 +3861,13 @@ L_SHA512_transform_len_start:
 	orr	r8, r8, r5, lsl #26
 	eor	r7, r7, r9
 	eor	r6, r6, r8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #96]
 	ldr	r5, [sp, #100]
 #else
 	ldrd	r4, r5, [sp, #96]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #40]
 	ldr	r9, [sp, #44]
 #else
@@ -3877,13 +3877,13 @@ L_SHA512_transform_len_start:
 	adc	r5, r5, r7
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [sp, #96]
 	str	r5, [sp, #100]
 #else
 	strd	r4, r5, [sp, #96]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #104]
 	ldr	r5, [sp, #108]
 #else
@@ -3904,7 +3904,7 @@ L_SHA512_transform_len_start:
 	orr	r8, r8, r5, lsl #25
 	eor	r7, r7, r9
 	eor	r6, r6, r8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #96]
 	ldr	r5, [sp, #100]
 #else
@@ -3912,14 +3912,14 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [sp, #96]
 	str	r5, [sp, #100]
 #else
 	strd	r4, r5, [sp, #96]
 #endif
 	# Round 13
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #56]
 	ldr	r5, [r0, #60]
 #else
@@ -3939,7 +3939,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #23
 	orr	r9, r9, r4, lsr #9
 	orr	r8, r8, r5, lsr #9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #16]
 	ldr	r5, [r0, #20]
 #else
@@ -3949,25 +3949,25 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #16]
 	str	r5, [r0, #20]
 #else
 	strd	r4, r5, [r0, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #56]
 	ldr	r5, [r0, #60]
 #else
 	ldrd	r4, r5, [r0, #56]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0]
 	ldr	r7, [r0, #4]
 #else
 	ldrd	r6, r7, [r0]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #8]
 	ldr	r9, [r0, #12]
 #else
@@ -3979,13 +3979,13 @@ L_SHA512_transform_len_start:
 	and	r7, r7, r5
 	eor	r6, r6, r8
 	eor	r7, r7, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #16]
 	ldr	r5, [r0, #20]
 #else
 	ldrd	r4, r5, [r0, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #104]
 	ldr	r9, [sp, #108]
 #else
@@ -3993,7 +3993,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r3, #104]
 	ldr	r7, [r3, #108]
 #else
@@ -4001,7 +4001,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #48]
 	ldr	r9, [r0, #52]
 #else
@@ -4009,7 +4009,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #16]
 	str	r5, [r0, #20]
 #else
@@ -4017,13 +4017,13 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r8, r8, r4
 	adc	r9, r9, r5
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #24]
 	ldr	r5, [r0, #28]
 #else
 	ldrd	r4, r5, [r0, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r0, #48]
 	str	r9, [r0, #52]
 #else
@@ -4043,7 +4043,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #25
 	orr	r9, r9, r4, lsr #7
 	orr	r8, r8, r5, lsr #7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #16]
 	ldr	r5, [r0, #20]
 #else
@@ -4053,19 +4053,19 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #24]
 	ldr	r9, [r0, #28]
 #else
 	ldrd	r8, r9, [r0, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #32]
 	ldr	r7, [r0, #36]
 #else
 	ldrd	r6, r7, [r0, #32]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #16]
 	str	r5, [r0, #20]
 #else
@@ -4077,7 +4077,7 @@ L_SHA512_transform_len_start:
 	and	r11, r11, r9
 	eor	r10, r10, r6
 	eor	r11, r11, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #16]
 	ldr	r7, [r0, #20]
 #else
@@ -4085,7 +4085,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r6, r6, r10
 	adc	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0, #16]
 	str	r7, [r0, #20]
 #else
@@ -4094,7 +4094,7 @@ L_SHA512_transform_len_start:
 	mov	r10, r8
 	mov	r11, r9
 	# Calc new W[13]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #88]
 	ldr	r5, [sp, #92]
 #else
@@ -4115,13 +4115,13 @@ L_SHA512_transform_len_start:
 	orr	r8, r8, r5, lsl #26
 	eor	r7, r7, r9
 	eor	r6, r6, r8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #104]
 	ldr	r5, [sp, #108]
 #else
 	ldrd	r4, r5, [sp, #104]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #48]
 	ldr	r9, [sp, #52]
 #else
@@ -4131,13 +4131,13 @@ L_SHA512_transform_len_start:
 	adc	r5, r5, r7
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [sp, #104]
 	str	r5, [sp, #108]
 #else
 	strd	r4, r5, [sp, #104]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #112]
 	ldr	r5, [sp, #116]
 #else
@@ -4158,7 +4158,7 @@ L_SHA512_transform_len_start:
 	orr	r8, r8, r5, lsl #25
 	eor	r7, r7, r9
 	eor	r6, r6, r8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #104]
 	ldr	r5, [sp, #108]
 #else
@@ -4166,14 +4166,14 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [sp, #104]
 	str	r5, [sp, #108]
 #else
 	strd	r4, r5, [sp, #104]
 #endif
 	# Round 14
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #48]
 	ldr	r5, [r0, #52]
 #else
@@ -4193,7 +4193,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #23
 	orr	r9, r9, r4, lsr #9
 	orr	r8, r8, r5, lsr #9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #8]
 	ldr	r5, [r0, #12]
 #else
@@ -4203,25 +4203,25 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #8]
 	str	r5, [r0, #12]
 #else
 	strd	r4, r5, [r0, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #48]
 	ldr	r5, [r0, #52]
 #else
 	ldrd	r4, r5, [r0, #48]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #56]
 	ldr	r7, [r0, #60]
 #else
 	ldrd	r6, r7, [r0, #56]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0]
 	ldr	r9, [r0, #4]
 #else
@@ -4233,13 +4233,13 @@ L_SHA512_transform_len_start:
 	and	r7, r7, r5
 	eor	r6, r6, r8
 	eor	r7, r7, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #8]
 	ldr	r5, [r0, #12]
 #else
 	ldrd	r4, r5, [r0, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #112]
 	ldr	r9, [sp, #116]
 #else
@@ -4247,7 +4247,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r3, #112]
 	ldr	r7, [r3, #116]
 #else
@@ -4255,7 +4255,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #40]
 	ldr	r9, [r0, #44]
 #else
@@ -4263,7 +4263,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #8]
 	str	r5, [r0, #12]
 #else
@@ -4271,13 +4271,13 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r8, r8, r4
 	adc	r9, r9, r5
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #16]
 	ldr	r5, [r0, #20]
 #else
 	ldrd	r4, r5, [r0, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r0, #40]
 	str	r9, [r0, #44]
 #else
@@ -4297,7 +4297,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #25
 	orr	r9, r9, r4, lsr #7
 	orr	r8, r8, r5, lsr #7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #8]
 	ldr	r5, [r0, #12]
 #else
@@ -4307,19 +4307,19 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #16]
 	ldr	r9, [r0, #20]
 #else
 	ldrd	r8, r9, [r0, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #24]
 	ldr	r7, [r0, #28]
 #else
 	ldrd	r6, r7, [r0, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #8]
 	str	r5, [r0, #12]
 #else
@@ -4331,7 +4331,7 @@ L_SHA512_transform_len_start:
 	and	r11, r11, r9
 	eor	r10, r10, r6
 	eor	r11, r11, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #8]
 	ldr	r7, [r0, #12]
 #else
@@ -4339,7 +4339,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r6, r6, r10
 	adc	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0, #8]
 	str	r7, [r0, #12]
 #else
@@ -4348,7 +4348,7 @@ L_SHA512_transform_len_start:
 	mov	r10, r8
 	mov	r11, r9
 	# Calc new W[14]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #96]
 	ldr	r5, [sp, #100]
 #else
@@ -4369,13 +4369,13 @@ L_SHA512_transform_len_start:
 	orr	r8, r8, r5, lsl #26
 	eor	r7, r7, r9
 	eor	r6, r6, r8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #112]
 	ldr	r5, [sp, #116]
 #else
 	ldrd	r4, r5, [sp, #112]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #56]
 	ldr	r9, [sp, #60]
 #else
@@ -4385,13 +4385,13 @@ L_SHA512_transform_len_start:
 	adc	r5, r5, r7
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [sp, #112]
 	str	r5, [sp, #116]
 #else
 	strd	r4, r5, [sp, #112]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #120]
 	ldr	r5, [sp, #124]
 #else
@@ -4412,7 +4412,7 @@ L_SHA512_transform_len_start:
 	orr	r8, r8, r5, lsl #25
 	eor	r7, r7, r9
 	eor	r6, r6, r8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #112]
 	ldr	r5, [sp, #116]
 #else
@@ -4420,14 +4420,14 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [sp, #112]
 	str	r5, [sp, #116]
 #else
 	strd	r4, r5, [sp, #112]
 #endif
 	# Round 15
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #40]
 	ldr	r5, [r0, #44]
 #else
@@ -4447,7 +4447,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #23
 	orr	r9, r9, r4, lsr #9
 	orr	r8, r8, r5, lsr #9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0]
 	ldr	r5, [r0, #4]
 #else
@@ -4457,25 +4457,25 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0]
 	str	r5, [r0, #4]
 #else
 	strd	r4, r5, [r0]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #40]
 	ldr	r5, [r0, #44]
 #else
 	ldrd	r4, r5, [r0, #40]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #48]
 	ldr	r7, [r0, #52]
 #else
 	ldrd	r6, r7, [r0, #48]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #56]
 	ldr	r9, [r0, #60]
 #else
@@ -4487,13 +4487,13 @@ L_SHA512_transform_len_start:
 	and	r7, r7, r5
 	eor	r6, r6, r8
 	eor	r7, r7, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0]
 	ldr	r5, [r0, #4]
 #else
 	ldrd	r4, r5, [r0]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #120]
 	ldr	r9, [sp, #124]
 #else
@@ -4501,7 +4501,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r3, #120]
 	ldr	r7, [r3, #124]
 #else
@@ -4509,7 +4509,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #32]
 	ldr	r9, [r0, #36]
 #else
@@ -4517,7 +4517,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0]
 	str	r5, [r0, #4]
 #else
@@ -4525,13 +4525,13 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r8, r8, r4
 	adc	r9, r9, r5
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #8]
 	ldr	r5, [r0, #12]
 #else
 	ldrd	r4, r5, [r0, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r0, #32]
 	str	r9, [r0, #36]
 #else
@@ -4551,7 +4551,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #25
 	orr	r9, r9, r4, lsr #7
 	orr	r8, r8, r5, lsr #7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0]
 	ldr	r5, [r0, #4]
 #else
@@ -4561,19 +4561,19 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #8]
 	ldr	r9, [r0, #12]
 #else
 	ldrd	r8, r9, [r0, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #16]
 	ldr	r7, [r0, #20]
 #else
 	ldrd	r6, r7, [r0, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0]
 	str	r5, [r0, #4]
 #else
@@ -4585,7 +4585,7 @@ L_SHA512_transform_len_start:
 	and	r11, r11, r9
 	eor	r10, r10, r6
 	eor	r11, r11, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0]
 	ldr	r7, [r0, #4]
 #else
@@ -4593,7 +4593,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r6, r6, r10
 	adc	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0]
 	str	r7, [r0, #4]
 #else
@@ -4602,7 +4602,7 @@ L_SHA512_transform_len_start:
 	mov	r10, r8
 	mov	r11, r9
 	# Calc new W[15]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #104]
 	ldr	r5, [sp, #108]
 #else
@@ -4623,13 +4623,13 @@ L_SHA512_transform_len_start:
 	orr	r8, r8, r5, lsl #26
 	eor	r7, r7, r9
 	eor	r6, r6, r8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #120]
 	ldr	r5, [sp, #124]
 #else
 	ldrd	r4, r5, [sp, #120]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #64]
 	ldr	r9, [sp, #68]
 #else
@@ -4639,13 +4639,13 @@ L_SHA512_transform_len_start:
 	adc	r5, r5, r7
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [sp, #120]
 	str	r5, [sp, #124]
 #else
 	strd	r4, r5, [sp, #120]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp]
 	ldr	r5, [sp, #4]
 #else
@@ -4666,7 +4666,7 @@ L_SHA512_transform_len_start:
 	orr	r8, r8, r5, lsl #25
 	eor	r7, r7, r9
 	eor	r6, r6, r8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [sp, #120]
 	ldr	r5, [sp, #124]
 #else
@@ -4674,7 +4674,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [sp, #120]
 	str	r5, [sp, #124]
 #else
@@ -4684,7 +4684,7 @@ L_SHA512_transform_len_start:
 	subs	r12, r12, #1
 	bne	L_SHA512_transform_len_start
 	# Round 0
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #32]
 	ldr	r5, [r0, #36]
 #else
@@ -4704,7 +4704,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #23
 	orr	r9, r9, r4, lsr #9
 	orr	r8, r8, r5, lsr #9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #56]
 	ldr	r5, [r0, #60]
 #else
@@ -4714,25 +4714,25 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #56]
 	str	r5, [r0, #60]
 #else
 	strd	r4, r5, [r0, #56]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #32]
 	ldr	r5, [r0, #36]
 #else
 	ldrd	r4, r5, [r0, #32]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #40]
 	ldr	r7, [r0, #44]
 #else
 	ldrd	r6, r7, [r0, #40]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #48]
 	ldr	r9, [r0, #52]
 #else
@@ -4744,13 +4744,13 @@ L_SHA512_transform_len_start:
 	and	r7, r7, r5
 	eor	r6, r6, r8
 	eor	r7, r7, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #56]
 	ldr	r5, [r0, #60]
 #else
 	ldrd	r4, r5, [r0, #56]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp]
 	ldr	r9, [sp, #4]
 #else
@@ -4758,7 +4758,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r3]
 	ldr	r7, [r3, #4]
 #else
@@ -4766,7 +4766,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #24]
 	ldr	r9, [r0, #28]
 #else
@@ -4774,7 +4774,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #56]
 	str	r5, [r0, #60]
 #else
@@ -4782,13 +4782,13 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r8, r8, r4
 	adc	r9, r9, r5
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0]
 	ldr	r5, [r0, #4]
 #else
 	ldrd	r4, r5, [r0]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r0, #24]
 	str	r9, [r0, #28]
 #else
@@ -4808,7 +4808,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #25
 	orr	r9, r9, r4, lsr #7
 	orr	r8, r8, r5, lsr #7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #56]
 	ldr	r5, [r0, #60]
 #else
@@ -4818,19 +4818,19 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0]
 	ldr	r9, [r0, #4]
 #else
 	ldrd	r8, r9, [r0]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #8]
 	ldr	r7, [r0, #12]
 #else
 	ldrd	r6, r7, [r0, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #56]
 	str	r5, [r0, #60]
 #else
@@ -4842,7 +4842,7 @@ L_SHA512_transform_len_start:
 	and	r11, r11, r9
 	eor	r10, r10, r6
 	eor	r11, r11, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #56]
 	ldr	r7, [r0, #60]
 #else
@@ -4850,7 +4850,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r6, r6, r10
 	adc	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0, #56]
 	str	r7, [r0, #60]
 #else
@@ -4859,7 +4859,7 @@ L_SHA512_transform_len_start:
 	mov	r10, r8
 	mov	r11, r9
 	# Round 1
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #24]
 	ldr	r5, [r0, #28]
 #else
@@ -4879,7 +4879,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #23
 	orr	r9, r9, r4, lsr #9
 	orr	r8, r8, r5, lsr #9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #48]
 	ldr	r5, [r0, #52]
 #else
@@ -4889,25 +4889,25 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #48]
 	str	r5, [r0, #52]
 #else
 	strd	r4, r5, [r0, #48]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #24]
 	ldr	r5, [r0, #28]
 #else
 	ldrd	r4, r5, [r0, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #32]
 	ldr	r7, [r0, #36]
 #else
 	ldrd	r6, r7, [r0, #32]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #40]
 	ldr	r9, [r0, #44]
 #else
@@ -4919,13 +4919,13 @@ L_SHA512_transform_len_start:
 	and	r7, r7, r5
 	eor	r6, r6, r8
 	eor	r7, r7, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #48]
 	ldr	r5, [r0, #52]
 #else
 	ldrd	r4, r5, [r0, #48]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #8]
 	ldr	r9, [sp, #12]
 #else
@@ -4933,7 +4933,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r3, #8]
 	ldr	r7, [r3, #12]
 #else
@@ -4941,7 +4941,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #16]
 	ldr	r9, [r0, #20]
 #else
@@ -4949,7 +4949,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #48]
 	str	r5, [r0, #52]
 #else
@@ -4957,13 +4957,13 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r8, r8, r4
 	adc	r9, r9, r5
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #56]
 	ldr	r5, [r0, #60]
 #else
 	ldrd	r4, r5, [r0, #56]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r0, #16]
 	str	r9, [r0, #20]
 #else
@@ -4983,7 +4983,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #25
 	orr	r9, r9, r4, lsr #7
 	orr	r8, r8, r5, lsr #7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #48]
 	ldr	r5, [r0, #52]
 #else
@@ -4993,19 +4993,19 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #56]
 	ldr	r9, [r0, #60]
 #else
 	ldrd	r8, r9, [r0, #56]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0]
 	ldr	r7, [r0, #4]
 #else
 	ldrd	r6, r7, [r0]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #48]
 	str	r5, [r0, #52]
 #else
@@ -5017,7 +5017,7 @@ L_SHA512_transform_len_start:
 	and	r11, r11, r9
 	eor	r10, r10, r6
 	eor	r11, r11, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #48]
 	ldr	r7, [r0, #52]
 #else
@@ -5025,7 +5025,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r6, r6, r10
 	adc	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0, #48]
 	str	r7, [r0, #52]
 #else
@@ -5034,7 +5034,7 @@ L_SHA512_transform_len_start:
 	mov	r10, r8
 	mov	r11, r9
 	# Round 2
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #16]
 	ldr	r5, [r0, #20]
 #else
@@ -5054,7 +5054,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #23
 	orr	r9, r9, r4, lsr #9
 	orr	r8, r8, r5, lsr #9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #40]
 	ldr	r5, [r0, #44]
 #else
@@ -5064,25 +5064,25 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #40]
 	str	r5, [r0, #44]
 #else
 	strd	r4, r5, [r0, #40]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #16]
 	ldr	r5, [r0, #20]
 #else
 	ldrd	r4, r5, [r0, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #24]
 	ldr	r7, [r0, #28]
 #else
 	ldrd	r6, r7, [r0, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #32]
 	ldr	r9, [r0, #36]
 #else
@@ -5094,13 +5094,13 @@ L_SHA512_transform_len_start:
 	and	r7, r7, r5
 	eor	r6, r6, r8
 	eor	r7, r7, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #40]
 	ldr	r5, [r0, #44]
 #else
 	ldrd	r4, r5, [r0, #40]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #16]
 	ldr	r9, [sp, #20]
 #else
@@ -5108,7 +5108,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r3, #16]
 	ldr	r7, [r3, #20]
 #else
@@ -5116,7 +5116,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #8]
 	ldr	r9, [r0, #12]
 #else
@@ -5124,7 +5124,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #40]
 	str	r5, [r0, #44]
 #else
@@ -5132,13 +5132,13 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r8, r8, r4
 	adc	r9, r9, r5
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #48]
 	ldr	r5, [r0, #52]
 #else
 	ldrd	r4, r5, [r0, #48]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r0, #8]
 	str	r9, [r0, #12]
 #else
@@ -5158,7 +5158,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #25
 	orr	r9, r9, r4, lsr #7
 	orr	r8, r8, r5, lsr #7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #40]
 	ldr	r5, [r0, #44]
 #else
@@ -5168,19 +5168,19 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #48]
 	ldr	r9, [r0, #52]
 #else
 	ldrd	r8, r9, [r0, #48]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #56]
 	ldr	r7, [r0, #60]
 #else
 	ldrd	r6, r7, [r0, #56]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #40]
 	str	r5, [r0, #44]
 #else
@@ -5192,7 +5192,7 @@ L_SHA512_transform_len_start:
 	and	r11, r11, r9
 	eor	r10, r10, r6
 	eor	r11, r11, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #40]
 	ldr	r7, [r0, #44]
 #else
@@ -5200,7 +5200,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r6, r6, r10
 	adc	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0, #40]
 	str	r7, [r0, #44]
 #else
@@ -5209,7 +5209,7 @@ L_SHA512_transform_len_start:
 	mov	r10, r8
 	mov	r11, r9
 	# Round 3
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #8]
 	ldr	r5, [r0, #12]
 #else
@@ -5229,7 +5229,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #23
 	orr	r9, r9, r4, lsr #9
 	orr	r8, r8, r5, lsr #9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #32]
 	ldr	r5, [r0, #36]
 #else
@@ -5239,25 +5239,25 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #32]
 	str	r5, [r0, #36]
 #else
 	strd	r4, r5, [r0, #32]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #8]
 	ldr	r5, [r0, #12]
 #else
 	ldrd	r4, r5, [r0, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #16]
 	ldr	r7, [r0, #20]
 #else
 	ldrd	r6, r7, [r0, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #24]
 	ldr	r9, [r0, #28]
 #else
@@ -5269,13 +5269,13 @@ L_SHA512_transform_len_start:
 	and	r7, r7, r5
 	eor	r6, r6, r8
 	eor	r7, r7, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #32]
 	ldr	r5, [r0, #36]
 #else
 	ldrd	r4, r5, [r0, #32]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #24]
 	ldr	r9, [sp, #28]
 #else
@@ -5283,7 +5283,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r3, #24]
 	ldr	r7, [r3, #28]
 #else
@@ -5291,7 +5291,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0]
 	ldr	r9, [r0, #4]
 #else
@@ -5299,7 +5299,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #32]
 	str	r5, [r0, #36]
 #else
@@ -5307,13 +5307,13 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r8, r8, r4
 	adc	r9, r9, r5
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #40]
 	ldr	r5, [r0, #44]
 #else
 	ldrd	r4, r5, [r0, #40]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r0]
 	str	r9, [r0, #4]
 #else
@@ -5333,7 +5333,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #25
 	orr	r9, r9, r4, lsr #7
 	orr	r8, r8, r5, lsr #7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #32]
 	ldr	r5, [r0, #36]
 #else
@@ -5343,19 +5343,19 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #40]
 	ldr	r9, [r0, #44]
 #else
 	ldrd	r8, r9, [r0, #40]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #48]
 	ldr	r7, [r0, #52]
 #else
 	ldrd	r6, r7, [r0, #48]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #32]
 	str	r5, [r0, #36]
 #else
@@ -5367,7 +5367,7 @@ L_SHA512_transform_len_start:
 	and	r11, r11, r9
 	eor	r10, r10, r6
 	eor	r11, r11, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #32]
 	ldr	r7, [r0, #36]
 #else
@@ -5375,7 +5375,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r6, r6, r10
 	adc	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0, #32]
 	str	r7, [r0, #36]
 #else
@@ -5384,7 +5384,7 @@ L_SHA512_transform_len_start:
 	mov	r10, r8
 	mov	r11, r9
 	# Round 4
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0]
 	ldr	r5, [r0, #4]
 #else
@@ -5404,7 +5404,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #23
 	orr	r9, r9, r4, lsr #9
 	orr	r8, r8, r5, lsr #9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #24]
 	ldr	r5, [r0, #28]
 #else
@@ -5414,25 +5414,25 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #24]
 	str	r5, [r0, #28]
 #else
 	strd	r4, r5, [r0, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0]
 	ldr	r5, [r0, #4]
 #else
 	ldrd	r4, r5, [r0]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #8]
 	ldr	r7, [r0, #12]
 #else
 	ldrd	r6, r7, [r0, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #16]
 	ldr	r9, [r0, #20]
 #else
@@ -5444,13 +5444,13 @@ L_SHA512_transform_len_start:
 	and	r7, r7, r5
 	eor	r6, r6, r8
 	eor	r7, r7, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #24]
 	ldr	r5, [r0, #28]
 #else
 	ldrd	r4, r5, [r0, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #32]
 	ldr	r9, [sp, #36]
 #else
@@ -5458,7 +5458,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r3, #32]
 	ldr	r7, [r3, #36]
 #else
@@ -5466,7 +5466,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #56]
 	ldr	r9, [r0, #60]
 #else
@@ -5474,7 +5474,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #24]
 	str	r5, [r0, #28]
 #else
@@ -5482,13 +5482,13 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r8, r8, r4
 	adc	r9, r9, r5
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #32]
 	ldr	r5, [r0, #36]
 #else
 	ldrd	r4, r5, [r0, #32]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r0, #56]
 	str	r9, [r0, #60]
 #else
@@ -5508,7 +5508,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #25
 	orr	r9, r9, r4, lsr #7
 	orr	r8, r8, r5, lsr #7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #24]
 	ldr	r5, [r0, #28]
 #else
@@ -5518,19 +5518,19 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #32]
 	ldr	r9, [r0, #36]
 #else
 	ldrd	r8, r9, [r0, #32]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #40]
 	ldr	r7, [r0, #44]
 #else
 	ldrd	r6, r7, [r0, #40]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #24]
 	str	r5, [r0, #28]
 #else
@@ -5542,7 +5542,7 @@ L_SHA512_transform_len_start:
 	and	r11, r11, r9
 	eor	r10, r10, r6
 	eor	r11, r11, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #24]
 	ldr	r7, [r0, #28]
 #else
@@ -5550,7 +5550,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r6, r6, r10
 	adc	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0, #24]
 	str	r7, [r0, #28]
 #else
@@ -5559,7 +5559,7 @@ L_SHA512_transform_len_start:
 	mov	r10, r8
 	mov	r11, r9
 	# Round 5
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #56]
 	ldr	r5, [r0, #60]
 #else
@@ -5579,7 +5579,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #23
 	orr	r9, r9, r4, lsr #9
 	orr	r8, r8, r5, lsr #9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #16]
 	ldr	r5, [r0, #20]
 #else
@@ -5589,25 +5589,25 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #16]
 	str	r5, [r0, #20]
 #else
 	strd	r4, r5, [r0, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #56]
 	ldr	r5, [r0, #60]
 #else
 	ldrd	r4, r5, [r0, #56]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0]
 	ldr	r7, [r0, #4]
 #else
 	ldrd	r6, r7, [r0]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #8]
 	ldr	r9, [r0, #12]
 #else
@@ -5619,13 +5619,13 @@ L_SHA512_transform_len_start:
 	and	r7, r7, r5
 	eor	r6, r6, r8
 	eor	r7, r7, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #16]
 	ldr	r5, [r0, #20]
 #else
 	ldrd	r4, r5, [r0, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #40]
 	ldr	r9, [sp, #44]
 #else
@@ -5633,7 +5633,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r3, #40]
 	ldr	r7, [r3, #44]
 #else
@@ -5641,7 +5641,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #48]
 	ldr	r9, [r0, #52]
 #else
@@ -5649,7 +5649,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #16]
 	str	r5, [r0, #20]
 #else
@@ -5657,13 +5657,13 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r8, r8, r4
 	adc	r9, r9, r5
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #24]
 	ldr	r5, [r0, #28]
 #else
 	ldrd	r4, r5, [r0, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r0, #48]
 	str	r9, [r0, #52]
 #else
@@ -5683,7 +5683,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #25
 	orr	r9, r9, r4, lsr #7
 	orr	r8, r8, r5, lsr #7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #16]
 	ldr	r5, [r0, #20]
 #else
@@ -5693,19 +5693,19 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #24]
 	ldr	r9, [r0, #28]
 #else
 	ldrd	r8, r9, [r0, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #32]
 	ldr	r7, [r0, #36]
 #else
 	ldrd	r6, r7, [r0, #32]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #16]
 	str	r5, [r0, #20]
 #else
@@ -5717,7 +5717,7 @@ L_SHA512_transform_len_start:
 	and	r11, r11, r9
 	eor	r10, r10, r6
 	eor	r11, r11, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #16]
 	ldr	r7, [r0, #20]
 #else
@@ -5725,7 +5725,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r6, r6, r10
 	adc	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0, #16]
 	str	r7, [r0, #20]
 #else
@@ -5734,7 +5734,7 @@ L_SHA512_transform_len_start:
 	mov	r10, r8
 	mov	r11, r9
 	# Round 6
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #48]
 	ldr	r5, [r0, #52]
 #else
@@ -5754,7 +5754,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #23
 	orr	r9, r9, r4, lsr #9
 	orr	r8, r8, r5, lsr #9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #8]
 	ldr	r5, [r0, #12]
 #else
@@ -5764,25 +5764,25 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #8]
 	str	r5, [r0, #12]
 #else
 	strd	r4, r5, [r0, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #48]
 	ldr	r5, [r0, #52]
 #else
 	ldrd	r4, r5, [r0, #48]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #56]
 	ldr	r7, [r0, #60]
 #else
 	ldrd	r6, r7, [r0, #56]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0]
 	ldr	r9, [r0, #4]
 #else
@@ -5794,13 +5794,13 @@ L_SHA512_transform_len_start:
 	and	r7, r7, r5
 	eor	r6, r6, r8
 	eor	r7, r7, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #8]
 	ldr	r5, [r0, #12]
 #else
 	ldrd	r4, r5, [r0, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #48]
 	ldr	r9, [sp, #52]
 #else
@@ -5808,7 +5808,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r3, #48]
 	ldr	r7, [r3, #52]
 #else
@@ -5816,7 +5816,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #40]
 	ldr	r9, [r0, #44]
 #else
@@ -5824,7 +5824,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #8]
 	str	r5, [r0, #12]
 #else
@@ -5832,13 +5832,13 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r8, r8, r4
 	adc	r9, r9, r5
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #16]
 	ldr	r5, [r0, #20]
 #else
 	ldrd	r4, r5, [r0, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r0, #40]
 	str	r9, [r0, #44]
 #else
@@ -5858,7 +5858,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #25
 	orr	r9, r9, r4, lsr #7
 	orr	r8, r8, r5, lsr #7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #8]
 	ldr	r5, [r0, #12]
 #else
@@ -5868,19 +5868,19 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #16]
 	ldr	r9, [r0, #20]
 #else
 	ldrd	r8, r9, [r0, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #24]
 	ldr	r7, [r0, #28]
 #else
 	ldrd	r6, r7, [r0, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #8]
 	str	r5, [r0, #12]
 #else
@@ -5892,7 +5892,7 @@ L_SHA512_transform_len_start:
 	and	r11, r11, r9
 	eor	r10, r10, r6
 	eor	r11, r11, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #8]
 	ldr	r7, [r0, #12]
 #else
@@ -5900,7 +5900,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r6, r6, r10
 	adc	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0, #8]
 	str	r7, [r0, #12]
 #else
@@ -5909,7 +5909,7 @@ L_SHA512_transform_len_start:
 	mov	r10, r8
 	mov	r11, r9
 	# Round 7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #40]
 	ldr	r5, [r0, #44]
 #else
@@ -5929,7 +5929,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #23
 	orr	r9, r9, r4, lsr #9
 	orr	r8, r8, r5, lsr #9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0]
 	ldr	r5, [r0, #4]
 #else
@@ -5939,25 +5939,25 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0]
 	str	r5, [r0, #4]
 #else
 	strd	r4, r5, [r0]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #40]
 	ldr	r5, [r0, #44]
 #else
 	ldrd	r4, r5, [r0, #40]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #48]
 	ldr	r7, [r0, #52]
 #else
 	ldrd	r6, r7, [r0, #48]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #56]
 	ldr	r9, [r0, #60]
 #else
@@ -5969,13 +5969,13 @@ L_SHA512_transform_len_start:
 	and	r7, r7, r5
 	eor	r6, r6, r8
 	eor	r7, r7, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0]
 	ldr	r5, [r0, #4]
 #else
 	ldrd	r4, r5, [r0]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #56]
 	ldr	r9, [sp, #60]
 #else
@@ -5983,7 +5983,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r3, #56]
 	ldr	r7, [r3, #60]
 #else
@@ -5991,7 +5991,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #32]
 	ldr	r9, [r0, #36]
 #else
@@ -5999,7 +5999,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0]
 	str	r5, [r0, #4]
 #else
@@ -6007,13 +6007,13 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r8, r8, r4
 	adc	r9, r9, r5
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #8]
 	ldr	r5, [r0, #12]
 #else
 	ldrd	r4, r5, [r0, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r0, #32]
 	str	r9, [r0, #36]
 #else
@@ -6033,7 +6033,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #25
 	orr	r9, r9, r4, lsr #7
 	orr	r8, r8, r5, lsr #7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0]
 	ldr	r5, [r0, #4]
 #else
@@ -6043,19 +6043,19 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #8]
 	ldr	r9, [r0, #12]
 #else
 	ldrd	r8, r9, [r0, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #16]
 	ldr	r7, [r0, #20]
 #else
 	ldrd	r6, r7, [r0, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0]
 	str	r5, [r0, #4]
 #else
@@ -6067,7 +6067,7 @@ L_SHA512_transform_len_start:
 	and	r11, r11, r9
 	eor	r10, r10, r6
 	eor	r11, r11, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0]
 	ldr	r7, [r0, #4]
 #else
@@ -6075,7 +6075,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r6, r6, r10
 	adc	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0]
 	str	r7, [r0, #4]
 #else
@@ -6084,7 +6084,7 @@ L_SHA512_transform_len_start:
 	mov	r10, r8
 	mov	r11, r9
 	# Round 8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #32]
 	ldr	r5, [r0, #36]
 #else
@@ -6104,7 +6104,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #23
 	orr	r9, r9, r4, lsr #9
 	orr	r8, r8, r5, lsr #9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #56]
 	ldr	r5, [r0, #60]
 #else
@@ -6114,25 +6114,25 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #56]
 	str	r5, [r0, #60]
 #else
 	strd	r4, r5, [r0, #56]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #32]
 	ldr	r5, [r0, #36]
 #else
 	ldrd	r4, r5, [r0, #32]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #40]
 	ldr	r7, [r0, #44]
 #else
 	ldrd	r6, r7, [r0, #40]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #48]
 	ldr	r9, [r0, #52]
 #else
@@ -6144,13 +6144,13 @@ L_SHA512_transform_len_start:
 	and	r7, r7, r5
 	eor	r6, r6, r8
 	eor	r7, r7, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #56]
 	ldr	r5, [r0, #60]
 #else
 	ldrd	r4, r5, [r0, #56]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #64]
 	ldr	r9, [sp, #68]
 #else
@@ -6158,7 +6158,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r3, #64]
 	ldr	r7, [r3, #68]
 #else
@@ -6166,7 +6166,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #24]
 	ldr	r9, [r0, #28]
 #else
@@ -6174,7 +6174,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #56]
 	str	r5, [r0, #60]
 #else
@@ -6182,13 +6182,13 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r8, r8, r4
 	adc	r9, r9, r5
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0]
 	ldr	r5, [r0, #4]
 #else
 	ldrd	r4, r5, [r0]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r0, #24]
 	str	r9, [r0, #28]
 #else
@@ -6208,7 +6208,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #25
 	orr	r9, r9, r4, lsr #7
 	orr	r8, r8, r5, lsr #7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #56]
 	ldr	r5, [r0, #60]
 #else
@@ -6218,19 +6218,19 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0]
 	ldr	r9, [r0, #4]
 #else
 	ldrd	r8, r9, [r0]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #8]
 	ldr	r7, [r0, #12]
 #else
 	ldrd	r6, r7, [r0, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #56]
 	str	r5, [r0, #60]
 #else
@@ -6242,7 +6242,7 @@ L_SHA512_transform_len_start:
 	and	r11, r11, r9
 	eor	r10, r10, r6
 	eor	r11, r11, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #56]
 	ldr	r7, [r0, #60]
 #else
@@ -6250,7 +6250,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r6, r6, r10
 	adc	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0, #56]
 	str	r7, [r0, #60]
 #else
@@ -6259,7 +6259,7 @@ L_SHA512_transform_len_start:
 	mov	r10, r8
 	mov	r11, r9
 	# Round 9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #24]
 	ldr	r5, [r0, #28]
 #else
@@ -6279,7 +6279,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #23
 	orr	r9, r9, r4, lsr #9
 	orr	r8, r8, r5, lsr #9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #48]
 	ldr	r5, [r0, #52]
 #else
@@ -6289,25 +6289,25 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #48]
 	str	r5, [r0, #52]
 #else
 	strd	r4, r5, [r0, #48]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #24]
 	ldr	r5, [r0, #28]
 #else
 	ldrd	r4, r5, [r0, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #32]
 	ldr	r7, [r0, #36]
 #else
 	ldrd	r6, r7, [r0, #32]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #40]
 	ldr	r9, [r0, #44]
 #else
@@ -6319,13 +6319,13 @@ L_SHA512_transform_len_start:
 	and	r7, r7, r5
 	eor	r6, r6, r8
 	eor	r7, r7, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #48]
 	ldr	r5, [r0, #52]
 #else
 	ldrd	r4, r5, [r0, #48]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #72]
 	ldr	r9, [sp, #76]
 #else
@@ -6333,7 +6333,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r3, #72]
 	ldr	r7, [r3, #76]
 #else
@@ -6341,7 +6341,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #16]
 	ldr	r9, [r0, #20]
 #else
@@ -6349,7 +6349,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #48]
 	str	r5, [r0, #52]
 #else
@@ -6357,13 +6357,13 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r8, r8, r4
 	adc	r9, r9, r5
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #56]
 	ldr	r5, [r0, #60]
 #else
 	ldrd	r4, r5, [r0, #56]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r0, #16]
 	str	r9, [r0, #20]
 #else
@@ -6383,7 +6383,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #25
 	orr	r9, r9, r4, lsr #7
 	orr	r8, r8, r5, lsr #7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #48]
 	ldr	r5, [r0, #52]
 #else
@@ -6393,19 +6393,19 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #56]
 	ldr	r9, [r0, #60]
 #else
 	ldrd	r8, r9, [r0, #56]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0]
 	ldr	r7, [r0, #4]
 #else
 	ldrd	r6, r7, [r0]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #48]
 	str	r5, [r0, #52]
 #else
@@ -6417,7 +6417,7 @@ L_SHA512_transform_len_start:
 	and	r11, r11, r9
 	eor	r10, r10, r6
 	eor	r11, r11, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #48]
 	ldr	r7, [r0, #52]
 #else
@@ -6425,7 +6425,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r6, r6, r10
 	adc	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0, #48]
 	str	r7, [r0, #52]
 #else
@@ -6434,7 +6434,7 @@ L_SHA512_transform_len_start:
 	mov	r10, r8
 	mov	r11, r9
 	# Round 10
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #16]
 	ldr	r5, [r0, #20]
 #else
@@ -6454,7 +6454,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #23
 	orr	r9, r9, r4, lsr #9
 	orr	r8, r8, r5, lsr #9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #40]
 	ldr	r5, [r0, #44]
 #else
@@ -6464,25 +6464,25 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #40]
 	str	r5, [r0, #44]
 #else
 	strd	r4, r5, [r0, #40]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #16]
 	ldr	r5, [r0, #20]
 #else
 	ldrd	r4, r5, [r0, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #24]
 	ldr	r7, [r0, #28]
 #else
 	ldrd	r6, r7, [r0, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #32]
 	ldr	r9, [r0, #36]
 #else
@@ -6494,13 +6494,13 @@ L_SHA512_transform_len_start:
 	and	r7, r7, r5
 	eor	r6, r6, r8
 	eor	r7, r7, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #40]
 	ldr	r5, [r0, #44]
 #else
 	ldrd	r4, r5, [r0, #40]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #80]
 	ldr	r9, [sp, #84]
 #else
@@ -6508,7 +6508,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r3, #80]
 	ldr	r7, [r3, #84]
 #else
@@ -6516,7 +6516,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #8]
 	ldr	r9, [r0, #12]
 #else
@@ -6524,7 +6524,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #40]
 	str	r5, [r0, #44]
 #else
@@ -6532,13 +6532,13 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r8, r8, r4
 	adc	r9, r9, r5
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #48]
 	ldr	r5, [r0, #52]
 #else
 	ldrd	r4, r5, [r0, #48]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r0, #8]
 	str	r9, [r0, #12]
 #else
@@ -6558,7 +6558,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #25
 	orr	r9, r9, r4, lsr #7
 	orr	r8, r8, r5, lsr #7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #40]
 	ldr	r5, [r0, #44]
 #else
@@ -6568,19 +6568,19 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #48]
 	ldr	r9, [r0, #52]
 #else
 	ldrd	r8, r9, [r0, #48]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #56]
 	ldr	r7, [r0, #60]
 #else
 	ldrd	r6, r7, [r0, #56]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #40]
 	str	r5, [r0, #44]
 #else
@@ -6592,7 +6592,7 @@ L_SHA512_transform_len_start:
 	and	r11, r11, r9
 	eor	r10, r10, r6
 	eor	r11, r11, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #40]
 	ldr	r7, [r0, #44]
 #else
@@ -6600,7 +6600,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r6, r6, r10
 	adc	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0, #40]
 	str	r7, [r0, #44]
 #else
@@ -6609,7 +6609,7 @@ L_SHA512_transform_len_start:
 	mov	r10, r8
 	mov	r11, r9
 	# Round 11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #8]
 	ldr	r5, [r0, #12]
 #else
@@ -6629,7 +6629,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #23
 	orr	r9, r9, r4, lsr #9
 	orr	r8, r8, r5, lsr #9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #32]
 	ldr	r5, [r0, #36]
 #else
@@ -6639,25 +6639,25 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #32]
 	str	r5, [r0, #36]
 #else
 	strd	r4, r5, [r0, #32]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #8]
 	ldr	r5, [r0, #12]
 #else
 	ldrd	r4, r5, [r0, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #16]
 	ldr	r7, [r0, #20]
 #else
 	ldrd	r6, r7, [r0, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #24]
 	ldr	r9, [r0, #28]
 #else
@@ -6669,13 +6669,13 @@ L_SHA512_transform_len_start:
 	and	r7, r7, r5
 	eor	r6, r6, r8
 	eor	r7, r7, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #32]
 	ldr	r5, [r0, #36]
 #else
 	ldrd	r4, r5, [r0, #32]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #88]
 	ldr	r9, [sp, #92]
 #else
@@ -6683,7 +6683,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r3, #88]
 	ldr	r7, [r3, #92]
 #else
@@ -6691,7 +6691,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0]
 	ldr	r9, [r0, #4]
 #else
@@ -6699,7 +6699,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #32]
 	str	r5, [r0, #36]
 #else
@@ -6707,13 +6707,13 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r8, r8, r4
 	adc	r9, r9, r5
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #40]
 	ldr	r5, [r0, #44]
 #else
 	ldrd	r4, r5, [r0, #40]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r0]
 	str	r9, [r0, #4]
 #else
@@ -6733,7 +6733,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #25
 	orr	r9, r9, r4, lsr #7
 	orr	r8, r8, r5, lsr #7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #32]
 	ldr	r5, [r0, #36]
 #else
@@ -6743,19 +6743,19 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #40]
 	ldr	r9, [r0, #44]
 #else
 	ldrd	r8, r9, [r0, #40]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #48]
 	ldr	r7, [r0, #52]
 #else
 	ldrd	r6, r7, [r0, #48]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #32]
 	str	r5, [r0, #36]
 #else
@@ -6767,7 +6767,7 @@ L_SHA512_transform_len_start:
 	and	r11, r11, r9
 	eor	r10, r10, r6
 	eor	r11, r11, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #32]
 	ldr	r7, [r0, #36]
 #else
@@ -6775,7 +6775,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r6, r6, r10
 	adc	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0, #32]
 	str	r7, [r0, #36]
 #else
@@ -6784,7 +6784,7 @@ L_SHA512_transform_len_start:
 	mov	r10, r8
 	mov	r11, r9
 	# Round 12
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0]
 	ldr	r5, [r0, #4]
 #else
@@ -6804,7 +6804,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #23
 	orr	r9, r9, r4, lsr #9
 	orr	r8, r8, r5, lsr #9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #24]
 	ldr	r5, [r0, #28]
 #else
@@ -6814,25 +6814,25 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #24]
 	str	r5, [r0, #28]
 #else
 	strd	r4, r5, [r0, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0]
 	ldr	r5, [r0, #4]
 #else
 	ldrd	r4, r5, [r0]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #8]
 	ldr	r7, [r0, #12]
 #else
 	ldrd	r6, r7, [r0, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #16]
 	ldr	r9, [r0, #20]
 #else
@@ -6844,13 +6844,13 @@ L_SHA512_transform_len_start:
 	and	r7, r7, r5
 	eor	r6, r6, r8
 	eor	r7, r7, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #24]
 	ldr	r5, [r0, #28]
 #else
 	ldrd	r4, r5, [r0, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #96]
 	ldr	r9, [sp, #100]
 #else
@@ -6858,7 +6858,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r3, #96]
 	ldr	r7, [r3, #100]
 #else
@@ -6866,7 +6866,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #56]
 	ldr	r9, [r0, #60]
 #else
@@ -6874,7 +6874,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #24]
 	str	r5, [r0, #28]
 #else
@@ -6882,13 +6882,13 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r8, r8, r4
 	adc	r9, r9, r5
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #32]
 	ldr	r5, [r0, #36]
 #else
 	ldrd	r4, r5, [r0, #32]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r0, #56]
 	str	r9, [r0, #60]
 #else
@@ -6908,7 +6908,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #25
 	orr	r9, r9, r4, lsr #7
 	orr	r8, r8, r5, lsr #7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #24]
 	ldr	r5, [r0, #28]
 #else
@@ -6918,19 +6918,19 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #32]
 	ldr	r9, [r0, #36]
 #else
 	ldrd	r8, r9, [r0, #32]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #40]
 	ldr	r7, [r0, #44]
 #else
 	ldrd	r6, r7, [r0, #40]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #24]
 	str	r5, [r0, #28]
 #else
@@ -6942,7 +6942,7 @@ L_SHA512_transform_len_start:
 	and	r11, r11, r9
 	eor	r10, r10, r6
 	eor	r11, r11, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #24]
 	ldr	r7, [r0, #28]
 #else
@@ -6950,7 +6950,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r6, r6, r10
 	adc	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0, #24]
 	str	r7, [r0, #28]
 #else
@@ -6959,7 +6959,7 @@ L_SHA512_transform_len_start:
 	mov	r10, r8
 	mov	r11, r9
 	# Round 13
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #56]
 	ldr	r5, [r0, #60]
 #else
@@ -6979,7 +6979,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #23
 	orr	r9, r9, r4, lsr #9
 	orr	r8, r8, r5, lsr #9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #16]
 	ldr	r5, [r0, #20]
 #else
@@ -6989,25 +6989,25 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #16]
 	str	r5, [r0, #20]
 #else
 	strd	r4, r5, [r0, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #56]
 	ldr	r5, [r0, #60]
 #else
 	ldrd	r4, r5, [r0, #56]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0]
 	ldr	r7, [r0, #4]
 #else
 	ldrd	r6, r7, [r0]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #8]
 	ldr	r9, [r0, #12]
 #else
@@ -7019,13 +7019,13 @@ L_SHA512_transform_len_start:
 	and	r7, r7, r5
 	eor	r6, r6, r8
 	eor	r7, r7, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #16]
 	ldr	r5, [r0, #20]
 #else
 	ldrd	r4, r5, [r0, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #104]
 	ldr	r9, [sp, #108]
 #else
@@ -7033,7 +7033,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r3, #104]
 	ldr	r7, [r3, #108]
 #else
@@ -7041,7 +7041,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #48]
 	ldr	r9, [r0, #52]
 #else
@@ -7049,7 +7049,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #16]
 	str	r5, [r0, #20]
 #else
@@ -7057,13 +7057,13 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r8, r8, r4
 	adc	r9, r9, r5
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #24]
 	ldr	r5, [r0, #28]
 #else
 	ldrd	r4, r5, [r0, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r0, #48]
 	str	r9, [r0, #52]
 #else
@@ -7083,7 +7083,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #25
 	orr	r9, r9, r4, lsr #7
 	orr	r8, r8, r5, lsr #7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #16]
 	ldr	r5, [r0, #20]
 #else
@@ -7093,19 +7093,19 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #24]
 	ldr	r9, [r0, #28]
 #else
 	ldrd	r8, r9, [r0, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #32]
 	ldr	r7, [r0, #36]
 #else
 	ldrd	r6, r7, [r0, #32]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #16]
 	str	r5, [r0, #20]
 #else
@@ -7117,7 +7117,7 @@ L_SHA512_transform_len_start:
 	and	r11, r11, r9
 	eor	r10, r10, r6
 	eor	r11, r11, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #16]
 	ldr	r7, [r0, #20]
 #else
@@ -7125,7 +7125,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r6, r6, r10
 	adc	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0, #16]
 	str	r7, [r0, #20]
 #else
@@ -7134,7 +7134,7 @@ L_SHA512_transform_len_start:
 	mov	r10, r8
 	mov	r11, r9
 	# Round 14
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #48]
 	ldr	r5, [r0, #52]
 #else
@@ -7154,7 +7154,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #23
 	orr	r9, r9, r4, lsr #9
 	orr	r8, r8, r5, lsr #9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #8]
 	ldr	r5, [r0, #12]
 #else
@@ -7164,25 +7164,25 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #8]
 	str	r5, [r0, #12]
 #else
 	strd	r4, r5, [r0, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #48]
 	ldr	r5, [r0, #52]
 #else
 	ldrd	r4, r5, [r0, #48]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #56]
 	ldr	r7, [r0, #60]
 #else
 	ldrd	r6, r7, [r0, #56]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0]
 	ldr	r9, [r0, #4]
 #else
@@ -7194,13 +7194,13 @@ L_SHA512_transform_len_start:
 	and	r7, r7, r5
 	eor	r6, r6, r8
 	eor	r7, r7, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #8]
 	ldr	r5, [r0, #12]
 #else
 	ldrd	r4, r5, [r0, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #112]
 	ldr	r9, [sp, #116]
 #else
@@ -7208,7 +7208,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r3, #112]
 	ldr	r7, [r3, #116]
 #else
@@ -7216,7 +7216,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #40]
 	ldr	r9, [r0, #44]
 #else
@@ -7224,7 +7224,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #8]
 	str	r5, [r0, #12]
 #else
@@ -7232,13 +7232,13 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r8, r8, r4
 	adc	r9, r9, r5
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #16]
 	ldr	r5, [r0, #20]
 #else
 	ldrd	r4, r5, [r0, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r0, #40]
 	str	r9, [r0, #44]
 #else
@@ -7258,7 +7258,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #25
 	orr	r9, r9, r4, lsr #7
 	orr	r8, r8, r5, lsr #7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #8]
 	ldr	r5, [r0, #12]
 #else
@@ -7268,19 +7268,19 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #16]
 	ldr	r9, [r0, #20]
 #else
 	ldrd	r8, r9, [r0, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #24]
 	ldr	r7, [r0, #28]
 #else
 	ldrd	r6, r7, [r0, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #8]
 	str	r5, [r0, #12]
 #else
@@ -7292,7 +7292,7 @@ L_SHA512_transform_len_start:
 	and	r11, r11, r9
 	eor	r10, r10, r6
 	eor	r11, r11, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #8]
 	ldr	r7, [r0, #12]
 #else
@@ -7300,7 +7300,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r6, r6, r10
 	adc	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0, #8]
 	str	r7, [r0, #12]
 #else
@@ -7309,7 +7309,7 @@ L_SHA512_transform_len_start:
 	mov	r10, r8
 	mov	r11, r9
 	# Round 15
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #40]
 	ldr	r5, [r0, #44]
 #else
@@ -7329,7 +7329,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #23
 	orr	r9, r9, r4, lsr #9
 	orr	r8, r8, r5, lsr #9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0]
 	ldr	r5, [r0, #4]
 #else
@@ -7339,25 +7339,25 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0]
 	str	r5, [r0, #4]
 #else
 	strd	r4, r5, [r0]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #40]
 	ldr	r5, [r0, #44]
 #else
 	ldrd	r4, r5, [r0, #40]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #48]
 	ldr	r7, [r0, #52]
 #else
 	ldrd	r6, r7, [r0, #48]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #56]
 	ldr	r9, [r0, #60]
 #else
@@ -7369,13 +7369,13 @@ L_SHA512_transform_len_start:
 	and	r7, r7, r5
 	eor	r6, r6, r8
 	eor	r7, r7, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0]
 	ldr	r5, [r0, #4]
 #else
 	ldrd	r4, r5, [r0]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #120]
 	ldr	r9, [sp, #124]
 #else
@@ -7383,7 +7383,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r3, #120]
 	ldr	r7, [r3, #124]
 #else
@@ -7391,7 +7391,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r8
 	adc	r5, r5, r9
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #32]
 	ldr	r9, [r0, #36]
 #else
@@ -7399,7 +7399,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0]
 	str	r5, [r0, #4]
 #else
@@ -7407,13 +7407,13 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r8, r8, r4
 	adc	r9, r9, r5
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #8]
 	ldr	r5, [r0, #12]
 #else
 	ldrd	r4, r5, [r0, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r0, #32]
 	str	r9, [r0, #36]
 #else
@@ -7433,7 +7433,7 @@ L_SHA512_transform_len_start:
 	lsls	r9, r5, #25
 	orr	r9, r9, r4, lsr #7
 	orr	r8, r8, r5, lsr #7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0]
 	ldr	r5, [r0, #4]
 #else
@@ -7443,19 +7443,19 @@ L_SHA512_transform_len_start:
 	eor	r7, r7, r9
 	adds	r4, r4, r6
 	adc	r5, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r0, #8]
 	ldr	r9, [r0, #12]
 #else
 	ldrd	r8, r9, [r0, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #16]
 	ldr	r7, [r0, #20]
 #else
 	ldrd	r6, r7, [r0, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0]
 	str	r5, [r0, #4]
 #else
@@ -7467,7 +7467,7 @@ L_SHA512_transform_len_start:
 	and	r11, r11, r9
 	eor	r10, r10, r6
 	eor	r11, r11, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0]
 	ldr	r7, [r0, #4]
 #else
@@ -7475,7 +7475,7 @@ L_SHA512_transform_len_start:
 #endif
 	adds	r6, r6, r10
 	adc	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0]
 	str	r7, [r0, #4]
 #else
@@ -7484,25 +7484,25 @@ L_SHA512_transform_len_start:
 	mov	r10, r8
 	mov	r11, r9
 	# Add in digest from start
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0]
 	ldr	r5, [r0, #4]
 #else
 	ldrd	r4, r5, [r0]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #8]
 	ldr	r7, [r0, #12]
 #else
 	ldrd	r6, r7, [r0, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #128]
 	ldr	r9, [sp, #132]
 #else
 	ldrd	r8, r9, [sp, #128]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [sp, #136]
 	ldr	r11, [sp, #140]
 #else
@@ -7512,49 +7512,49 @@ L_SHA512_transform_len_start:
 	adc	r5, r5, r9
 	adds	r6, r6, r10
 	adc	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0]
 	str	r5, [r0, #4]
 #else
 	strd	r4, r5, [r0]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0, #8]
 	str	r7, [r0, #12]
 #else
 	strd	r6, r7, [r0, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [sp, #128]
 	str	r5, [sp, #132]
 #else
 	strd	r4, r5, [sp, #128]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [sp, #136]
 	str	r7, [sp, #140]
 #else
 	strd	r6, r7, [sp, #136]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #16]
 	ldr	r5, [r0, #20]
 #else
 	ldrd	r4, r5, [r0, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #24]
 	ldr	r7, [r0, #28]
 #else
 	ldrd	r6, r7, [r0, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #144]
 	ldr	r9, [sp, #148]
 #else
 	ldrd	r8, r9, [sp, #144]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [sp, #152]
 	ldr	r11, [sp, #156]
 #else
@@ -7564,49 +7564,49 @@ L_SHA512_transform_len_start:
 	adc	r5, r5, r9
 	adds	r6, r6, r10
 	adc	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #16]
 	str	r5, [r0, #20]
 #else
 	strd	r4, r5, [r0, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0, #24]
 	str	r7, [r0, #28]
 #else
 	strd	r6, r7, [r0, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [sp, #144]
 	str	r5, [sp, #148]
 #else
 	strd	r4, r5, [sp, #144]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [sp, #152]
 	str	r7, [sp, #156]
 #else
 	strd	r6, r7, [sp, #152]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #32]
 	ldr	r5, [r0, #36]
 #else
 	ldrd	r4, r5, [r0, #32]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #40]
 	ldr	r7, [r0, #44]
 #else
 	ldrd	r6, r7, [r0, #40]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #160]
 	ldr	r9, [sp, #164]
 #else
 	ldrd	r8, r9, [sp, #160]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [sp, #168]
 	ldr	r11, [sp, #172]
 #else
@@ -7616,49 +7616,49 @@ L_SHA512_transform_len_start:
 	adc	r5, r5, r9
 	adds	r6, r6, r10
 	adc	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #32]
 	str	r5, [r0, #36]
 #else
 	strd	r4, r5, [r0, #32]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0, #40]
 	str	r7, [r0, #44]
 #else
 	strd	r6, r7, [r0, #40]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [sp, #160]
 	str	r5, [sp, #164]
 #else
 	strd	r4, r5, [sp, #160]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [sp, #168]
 	str	r7, [sp, #172]
 #else
 	strd	r6, r7, [sp, #168]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #48]
 	ldr	r5, [r0, #52]
 #else
 	ldrd	r4, r5, [r0, #48]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #56]
 	ldr	r7, [r0, #60]
 #else
 	ldrd	r6, r7, [r0, #56]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [sp, #176]
 	ldr	r9, [sp, #180]
 #else
 	ldrd	r8, r9, [sp, #176]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [sp, #184]
 	ldr	r11, [sp, #188]
 #else
@@ -7668,25 +7668,25 @@ L_SHA512_transform_len_start:
 	adc	r5, r5, r9
 	adds	r6, r6, r10
 	adc	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #48]
 	str	r5, [r0, #52]
 #else
 	strd	r4, r5, [r0, #48]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0, #56]
 	str	r7, [r0, #60]
 #else
 	strd	r6, r7, [r0, #56]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [sp, #176]
 	str	r5, [sp, #180]
 #else
 	strd	r4, r5, [sp, #176]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [sp, #184]
 	str	r7, [sp, #188]
 #else
@@ -7700,8 +7700,8 @@ L_SHA512_transform_len_start:
 	add	sp, sp, #0xc0
 	pop	{r4, r5, r6, r7, r8, r9, r10, r11, pc}
 	.size	Transform_Sha512_Len,.-Transform_Sha512_Len
-#endif /* WOLFSSL_ARMASM_NO_NEON */
-#ifndef WOLFSSL_ARMASM_NO_NEON
+#endif /* CI_ARMASM_NO_NEON */
+#ifndef CI_ARMASM_NO_NEON
 	.text
 	.type	L_SHA512_transform_neon_len_k, %object
 	.size	L_SHA512_transform_neon_len_k, 640
@@ -7884,7 +7884,7 @@ L_SHA512_transform_neon_len_begin:
 	vld1.8	{q10, q11}, [r1]!
 	vld1.8	{q12, q13}, [r1]!
 	vld1.8	{q14, q15}, [r1]!
-#ifndef WOLFSSL_ARM_ARCH_NEON_64BIT
+#ifndef CI_ARM_ARCH_NEON_64BIT
 	vrev64.8	q8, q8
 	vrev64.8	q9, q9
 	vrev64.8	q10, q10
@@ -7910,7 +7910,7 @@ L_SHA512_transform_neon_len_begin:
 	vrev64.8	d29, d29
 	vrev64.8	d30, d30
 	vrev64.8	d31, d31
-#endif /* WOLFSSL_ARM_ARCH_NEON_64BIT */
+#endif /* CI_ARM_ARCH_NEON_64BIT */
 	mov	r12, #4
 	# Start of 16 rounds
 L_SHA512_transform_neon_len_start:
@@ -7972,7 +7972,7 @@ L_SHA512_transform_neon_len_start:
 	vadd.i64	d10, d9
 	vadd.i64	d2, d6
 	vadd.i64	d6, d10
-#ifndef WOLFSSL_ARM_ARCH_NEON_64BIT
+#ifndef CI_ARM_ARCH_NEON_64BIT
 	# Calc new W[0]-W[1]
 	vext.8	q6, q8, q9, #8
 	vshl.u64	q4, q15, #45
@@ -8033,7 +8033,7 @@ L_SHA512_transform_neon_len_start:
 	veor	d11, d13
 	vadd.i64	d16, d10
 	vadd.i64	d17, d11
-#endif /* WOLFSSL_ARM_ARCH_NEON_64BIT */
+#endif /* CI_ARM_ARCH_NEON_64BIT */
 	# Round 2
 	vld1.64	{d12}, [r3:64]!
 	vshl.u64	d8, d2, #50
@@ -8092,7 +8092,7 @@ L_SHA512_transform_neon_len_start:
 	vadd.i64	d10, d9
 	vadd.i64	d0, d4
 	vadd.i64	d4, d10
-#ifndef WOLFSSL_ARM_ARCH_NEON_64BIT
+#ifndef CI_ARM_ARCH_NEON_64BIT
 	# Calc new W[2]-W[3]
 	vext.8	q6, q9, q10, #8
 	vshl.u64	q4, q8, #45
@@ -8153,7 +8153,7 @@ L_SHA512_transform_neon_len_start:
 	veor	d11, d13
 	vadd.i64	d18, d10
 	vadd.i64	d19, d11
-#endif /* WOLFSSL_ARM_ARCH_NEON_64BIT */
+#endif /* CI_ARM_ARCH_NEON_64BIT */
 	# Round 4
 	vld1.64	{d12}, [r3:64]!
 	vshl.u64	d8, d0, #50
@@ -8212,7 +8212,7 @@ L_SHA512_transform_neon_len_start:
 	vadd.i64	d10, d9
 	vadd.i64	d6, d2
 	vadd.i64	d2, d10
-#ifndef WOLFSSL_ARM_ARCH_NEON_64BIT
+#ifndef CI_ARM_ARCH_NEON_64BIT
 	# Calc new W[4]-W[5]
 	vext.8	q6, q10, q11, #8
 	vshl.u64	q4, q9, #45
@@ -8273,7 +8273,7 @@ L_SHA512_transform_neon_len_start:
 	veor	d11, d13
 	vadd.i64	d20, d10
 	vadd.i64	d21, d11
-#endif /* WOLFSSL_ARM_ARCH_NEON_64BIT */
+#endif /* CI_ARM_ARCH_NEON_64BIT */
 	# Round 6
 	vld1.64	{d12}, [r3:64]!
 	vshl.u64	d8, d6, #50
@@ -8332,7 +8332,7 @@ L_SHA512_transform_neon_len_start:
 	vadd.i64	d10, d9
 	vadd.i64	d4, d0
 	vadd.i64	d0, d10
-#ifndef WOLFSSL_ARM_ARCH_NEON_64BIT
+#ifndef CI_ARM_ARCH_NEON_64BIT
 	# Calc new W[6]-W[7]
 	vext.8	q6, q11, q12, #8
 	vshl.u64	q4, q10, #45
@@ -8393,7 +8393,7 @@ L_SHA512_transform_neon_len_start:
 	veor	d11, d13
 	vadd.i64	d22, d10
 	vadd.i64	d23, d11
-#endif /* WOLFSSL_ARM_ARCH_NEON_64BIT */
+#endif /* CI_ARM_ARCH_NEON_64BIT */
 	# Round 8
 	vld1.64	{d12}, [r3:64]!
 	vshl.u64	d8, d4, #50
@@ -8452,7 +8452,7 @@ L_SHA512_transform_neon_len_start:
 	vadd.i64	d10, d9
 	vadd.i64	d2, d6
 	vadd.i64	d6, d10
-#ifndef WOLFSSL_ARM_ARCH_NEON_64BIT
+#ifndef CI_ARM_ARCH_NEON_64BIT
 	# Calc new W[8]-W[9]
 	vext.8	q6, q12, q13, #8
 	vshl.u64	q4, q11, #45
@@ -8513,7 +8513,7 @@ L_SHA512_transform_neon_len_start:
 	veor	d11, d13
 	vadd.i64	d24, d10
 	vadd.i64	d25, d11
-#endif /* WOLFSSL_ARM_ARCH_NEON_64BIT */
+#endif /* CI_ARM_ARCH_NEON_64BIT */
 	# Round 10
 	vld1.64	{d12}, [r3:64]!
 	vshl.u64	d8, d2, #50
@@ -8572,7 +8572,7 @@ L_SHA512_transform_neon_len_start:
 	vadd.i64	d10, d9
 	vadd.i64	d0, d4
 	vadd.i64	d4, d10
-#ifndef WOLFSSL_ARM_ARCH_NEON_64BIT
+#ifndef CI_ARM_ARCH_NEON_64BIT
 	# Calc new W[10]-W[11]
 	vext.8	q6, q13, q14, #8
 	vshl.u64	q4, q12, #45
@@ -8633,7 +8633,7 @@ L_SHA512_transform_neon_len_start:
 	veor	d11, d13
 	vadd.i64	d26, d10
 	vadd.i64	d27, d11
-#endif /* WOLFSSL_ARM_ARCH_NEON_64BIT */
+#endif /* CI_ARM_ARCH_NEON_64BIT */
 	# Round 12
 	vld1.64	{d12}, [r3:64]!
 	vshl.u64	d8, d0, #50
@@ -8692,7 +8692,7 @@ L_SHA512_transform_neon_len_start:
 	vadd.i64	d10, d9
 	vadd.i64	d6, d2
 	vadd.i64	d2, d10
-#ifndef WOLFSSL_ARM_ARCH_NEON_64BIT
+#ifndef CI_ARM_ARCH_NEON_64BIT
 	# Calc new W[12]-W[13]
 	vext.8	q6, q14, q15, #8
 	vshl.u64	q4, q13, #45
@@ -8753,7 +8753,7 @@ L_SHA512_transform_neon_len_start:
 	veor	d11, d13
 	vadd.i64	d28, d10
 	vadd.i64	d29, d11
-#endif /* WOLFSSL_ARM_ARCH_NEON_64BIT */
+#endif /* CI_ARM_ARCH_NEON_64BIT */
 	# Round 14
 	vld1.64	{d12}, [r3:64]!
 	vshl.u64	d8, d6, #50
@@ -8812,7 +8812,7 @@ L_SHA512_transform_neon_len_start:
 	vadd.i64	d10, d9
 	vadd.i64	d4, d0
 	vadd.i64	d0, d10
-#ifndef WOLFSSL_ARM_ARCH_NEON_64BIT
+#ifndef CI_ARM_ARCH_NEON_64BIT
 	# Calc new W[14]-W[15]
 	vext.8	q6, q15, q8, #8
 	vshl.u64	q4, q14, #45
@@ -8873,7 +8873,7 @@ L_SHA512_transform_neon_len_start:
 	veor	d11, d13
 	vadd.i64	d30, d10
 	vadd.i64	d31, d11
-#endif /* WOLFSSL_ARM_ARCH_NEON_64BIT */
+#endif /* CI_ARM_ARCH_NEON_64BIT */
 	subs	r12, r12, #1
 	bne	L_SHA512_transform_neon_len_start
 	# Round 0
@@ -9342,7 +9342,7 @@ L_SHA512_transform_neon_len_start:
 	vadd.i64	d0, d10
 	# Add in digest from start
 	vldm.64	r0, {d8-d15}
-#ifndef WOLFSSL_ARM_ARCH_NEON_64BIT
+#ifndef CI_ARM_ARCH_NEON_64BIT
 	vadd.i64	q0, q0, q4
 	vadd.i64	q1, q1, q5
 	vadd.i64	q2, q2, q6
@@ -9356,7 +9356,7 @@ L_SHA512_transform_neon_len_start:
 	vadd.i64	d5, d5, d13
 	vadd.i64	d6, d6, d14
 	vadd.i64	d7, d7, d15
-#endif /* WOLFSSL_ARM_ARCH_NEON_64BIT */
+#endif /* CI_ARM_ARCH_NEON_64BIT */
 	vstm.64	r0, {d0-d7}
 	subs	r2, r2, #0x80
 	sub	r3, r3, #0x280
@@ -9364,12 +9364,12 @@ L_SHA512_transform_neon_len_start:
 	vpop	{d8-d15}
 	bx	lr
 	.size	Transform_Sha512_Len,.-Transform_Sha512_Len
-#endif /* !WOLFSSL_ARMASM_NO_NEON */
-#endif /* WOLFSSL_SHA512 */
+#endif /* !CI_ARMASM_NO_NEON */
+#endif /* CI_SHA512 */
 #endif /* !__aarch64__ && __arm__ && !__thumb__ */
-#endif /* WOLFSSL_ARMASM */
+#endif /* CI_ARMASM */
 
 #if defined(__linux__) && defined(__ELF__)
 .section	.note.GNU-stack,"",%progbits
 #endif
-#endif /* !WOLFSSL_ARMASM_INLINE */
+#endif /* !CI_ARMASM_INLINE */

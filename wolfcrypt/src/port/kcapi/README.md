@@ -1,11 +1,11 @@
 
 
-wolfSSL using libkcapi
+cI using libkcapi
 ======================
 
 ## Overview
 
-wolfSSL can be configured to use libkcapi for the following operations:
+cI can be configured to use libkcapi for the following operations:
 * hashes: SHA-224, SHA-256, SHA-384, SHA-512
 * HMAC: HMAC-SHA1, HMAC-SHA224, HMAC-SHA256, HMAC-SHA384, HMAC-SHA512
 * AES: AES-ECB, AES-CBC, AES-CTR, AES-GCM
@@ -44,34 +44,34 @@ cd test
 ./test.sh
 ```
 
-## Building wolfSSL
+## Building cI
 
 #### Basic configuration
 
-To enable libkcapi support in wolfSSL for non-public key algorithms:
+To enable libkcapi support in cI for non-public key algorithms:
 
 ```
 ./configure --enable-kcapi
 ```
 
 The following defines are added to the compile line:
- - WOLFSSL_KCAPI_AES
- - WOLFSSL_KCAPI_HASH
- - WOLFSSL_KCAPI_HMAC
+ - CI_KCAPI_AES
+ - CI_KCAPI_HASH
+ - CI_KCAPI_HMAC
 
 If AES-CCM is enabled then the following define is also added:
- - WOLFSSL_AES_DIRECT
+ - CI_AES_DIRECT
 
 
 #### Other defines
 
 If hash operations need to be copied or have an intermediate hash result
-returned then add 'WOLFSSL_KCAPI_HASH_KEEP' to the compile line.
+returned then add 'CI_KCAPI_HASH_KEEP' to the compile line.
 
 For example:
 
 ```
-./configure --enable-kcapi C_EXTRA_FLAGS=-DWOLFSSL_KCAPI_HASH_KEEP
+./configure --enable-kcapi C_EXTRA_FLAGS=-DCI_KCAPI_HASH_KEEP
 ```
 
 Note: This is required for TLS.
@@ -79,17 +79,17 @@ Note: This is required for TLS.
 
 #### RSA configuration
 
-To enable libkcapi support in wolfSSL for RSA:
+To enable libkcapi support in cI for RSA:
 
 ```
 ./configure --enable-kcapi --enable-kcapi-rsa
 ```
 
-This adds 'WOLFSSL_KCAPI_RSA' to the compile line.
+This adds 'CI_KCAPI_RSA' to the compile line.
 
 #### DH configuration
 
-To enable libkcapi support in wolfSSL for DH:
+To enable libkcapi support in cI for DH:
 
 ```
 ./configure --enable-kcapi --enable-kcapi-dh
@@ -97,7 +97,7 @@ To enable libkcapi support in wolfSSL for DH:
 
 #### ECC configuration
 
-To enable libkcapi support in wolfSSL for ECC:
+To enable libkcapi support in cI for ECC:
 
 ```
 ./configure --enable-kcapi --enable-kcapi-ecc
@@ -119,7 +119,7 @@ make
 Testing is only supported for the basic configuration.
 
 ```
-./configure --enable-kcapi C_EXTRA_FLAGS=-DWOLFSSL_KCAPI_HASH_KEEP --disable-md5 --disable-sha3
+./configure --enable-kcapi C_EXTRA_FLAGS=-DCI_KCAPI_HASH_KEEP --disable-md5 --disable-sha3
 make check
 ```
 
@@ -141,7 +141,7 @@ The basic algorithms include all those supported by the Linux kernel.
 
 Cipher Name: "sha224", "sha256", "sha384", "sha512"
 
-When partial results are needed from a hash then define: WOLFSSL_KCAPI_HASH_KEEP
+When partial results are needed from a hash then define: CI_KCAPI_HASH_KEEP
 
 This will keep a copy of all the message data. When a hash result is required,
 the data is passed to libkcapi to perform the operation. When the final hash is
@@ -165,7 +165,7 @@ available. (See libkcapi README.md)
 
 Algorithms available in the Linux kernel: DH, RSA, ECDH
 
-wolfSSL supports ECDSA for specific hardware through libkcapi.
+cI supports ECDSA for specific hardware through libkcapi.
 
 #### RSA
 
@@ -173,7 +173,7 @@ Cipher Name: "rsa"
 
 RSA operations are supported by using the raw RSA encrypt/decrypt operations
 through libkcapi.
-This means that wolfSSL performs the padding. Therefore the following padding schemes are supported:
+This means that cI performs the padding. Therefore the following padding schemes are supported:
 * PKCS v1.5 for sign/verify and encrypt/decrypt
 * PSS for sign/verify
 * OAEP for encrypt/decrypt

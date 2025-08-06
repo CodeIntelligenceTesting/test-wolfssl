@@ -1,14 +1,14 @@
-wolfSSL example: TLS Library
+cI example: TLS Library
 
 Use Configuration Wizard tab
 
 RTE_Device.h: Check SDMMC1 (SD/SDIO/MMC card host interface 1)
 RTE_Device.h: Check ETH (Ethernet Interface)
-user_settings.h for wolfCrypt or wolfSSL options
+user_settings.h for wolfCrypt or cI options
 
-For further options, details, see wolfSSL User Manual.
+For further options, details, see cI User Manual.
 
 
 Support
 -------
-Please send questions or comments to support@wolfssl.com
+Please send questions or comments to support@ci.com

@@ -1,15 +1,15 @@
 /* wolf_client.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,37 +23,37 @@
 #include <string.h>
 #include "r_t4_itcpip.h"
 
-#include "wolfssl/wolfcrypt/settings.h"
-#include "wolfssl/ssl.h"
-#include "wolfssl/certs_test.h"
+#include "ci/wolfcrypt/settings.h"
+#include "ci/ssl.h"
+#include "ci/certs_test.h"
 #include "wolf_demo.h"
 
 ER    t4_tcp_callback(ID cepid, FN fncd , VP p_parblk);
 
-static int my_IORecv(WOLFSSL* ssl, char* buff, int sz, void* ctx)
+static int my_IORecv(CI* ssl, char* buff, int sz, void* ctx)
 {
     int ret;
     ID  cepid;
 
     if(ctx != NULL)cepid = *(ID *)ctx;
-    else return WOLFSSL_CBIO_ERR_GENERAL;
+    else return CI_CBIO_ERR_GENERAL;
 
     ret = tcp_rcv_dat(cepid, buff, sz, TMO_FEVR);
     if(ret > 0)return ret;
-    else         return WOLFSSL_CBIO_ERR_GENERAL;
+    else         return CI_CBIO_ERR_GENERAL;
 }
 
-static int my_IOSend(WOLFSSL* ssl, char* buff, int sz, void* ctx)
+static int my_IOSend(CI* ssl, char* buff, int sz, void* ctx)
 {
     int ret;
     ID  cepid;
 
     if(ctx != NULL)cepid = *(ID *)ctx;
-    else return WOLFSSL_CBIO_ERR_GENERAL;
+    else return CI_CBIO_ERR_GENERAL;
 
     ret = tcp_snd_dat(cepid, buff, sz, TMO_FEVR);
     if(ret == sz)return ret;
-    else         return WOLFSSL_CBIO_ERR_GENERAL;
+    else         return CI_CBIO_ERR_GENERAL;
 }
 
 static int getIPaddr(char *arg)
@@ -72,10 +72,10 @@ static int getPort(char *arg)
     else return 0;
 }
 
-WOLFSSL_CTX *wolfSSL_TLS_client_init()
+CI_CTX *cI_TLS_client_init()
 {
 
-    WOLFSSL_CTX* ctx;
+    CI_CTX* ctx;
     #ifndef NO_FILESYSTEM
         #ifdef USE_ECC_CERT
         char *cert       = "./certs/ca-ecc-cert.pem";
@@ -92,24 +92,24 @@ WOLFSSL_CTX *wolfSSL_TLS_client_init()
         #endif
     #endif
 
-    wolfSSL_Init();
-    #ifdef DEBUG_WOLFSSL
-        wolfSSL_Debugging_ON();
+    cI_Init();
+    #ifdef DEBUG_CI
+        cI_Debugging_ON();
     #endif
 
-    /* Create and initialize WOLFSSL_CTX */
-    if ((ctx = wolfSSL_CTX_new(wolfTLSv1_2_client_method_ex((void *)NULL))) == NULL) {
-        printf("ERROR: failed to create WOLFSSL_CTX\n");
+    /* Create and initialize CI_CTX */
+    if ((ctx = cI_CTX_new(wolfTLSv1_2_client_method_ex((void *)NULL))) == NULL) {
+        printf("ERROR: failed to create CI_CTX\n");
         return NULL;
     }
 
     #if !defined(NO_FILESYSTEM)
-    if (wolfSSL_CTX_load_verify_locations(ctx, cert, 0) != WOLFSSL_SUCCESS) {
+    if (cI_CTX_load_verify_locations(ctx, cert, 0) != CI_SUCCESS) {
         printf("ERROR: can't load \"%s\"\n", cert);
         return NULL;
     }
     #else
-    if (wolfSSL_CTX_load_verify_buffer(ctx, cert, SIZEOF_CERT, SSL_FILETYPE_ASN1) != WOLFSSL_SUCCESS){
+    if (cI_CTX_load_verify_buffer(ctx, cert, SIZEOF_CERT, SSL_FILETYPE_ASN1) != CI_SUCCESS){
            printf("ERROR: can't load certificate data\n");
        return NULL;
     }
@@ -117,20 +117,20 @@ WOLFSSL_CTX *wolfSSL_TLS_client_init()
 
 
     /* Register callbacks */
-    wolfSSL_SetIORecv(ctx, my_IORecv);
-    wolfSSL_SetIOSend(ctx, my_IOSend);
+    cI_SetIORecv(ctx, my_IORecv);
+    cI_SetIOSend(ctx, my_IOSend);
     return (void *)ctx;
 
 }
 
 
-void wolfSSL_TLS_client(void *v_ctx, func_args *args)
+void cI_TLS_client(void *v_ctx, func_args *args)
 {
     ID cepid = 1;
     ER ercd;
     int ret;
-    WOLFSSL_CTX *ctx = (WOLFSSL_CTX *)v_ctx;
-    WOLFSSL *ssl;
+    CI_CTX *ctx = (CI_CTX *)v_ctx;
+    CI *ssl;
     #define BUFF_SIZE 256
     static const char sendBuff[]= "Hello Server\n" ;
     char    rcvBuff[BUFF_SIZE] = {0};
@@ -153,27 +153,27 @@ void wolfSSL_TLS_client(void *v_ctx, func_args *args)
         return;
     }
 
-    if((ssl = wolfSSL_new(ctx)) == NULL) {
-        printf("ERROR wolfSSL_new: %d\n", wolfSSL_get_error(ssl, 0));
+    if((ssl = cI_new(ctx)) == NULL) {
+        printf("ERROR cI_new: %d\n", cI_get_error(ssl, 0));
         return;
     }
 
     /* set callback context */
-    wolfSSL_SetIOReadCtx(ssl, (void *)&cepid);
-    wolfSSL_SetIOWriteCtx(ssl, (void *)&cepid);
+    cI_SetIOReadCtx(ssl, (void *)&cepid);
+    cI_SetIOWriteCtx(ssl, (void *)&cepid);
 
-    if(wolfSSL_connect(ssl) != WOLFSSL_SUCCESS) {
-        printf("ERROR SSL connect: %d\n",  wolfSSL_get_error(ssl, 0));
+    if(cI_connect(ssl) != CI_SUCCESS) {
+        printf("ERROR SSL connect: %d\n",  cI_get_error(ssl, 0));
         return;
     }
 
-    if (wolfSSL_write(ssl, sendBuff, strlen(sendBuff)) != strlen(sendBuff)) {
-        printf("ERROR SSL write: %d\n", wolfSSL_get_error(ssl, 0));
+    if (cI_write(ssl, sendBuff, strlen(sendBuff)) != strlen(sendBuff)) {
+        printf("ERROR SSL write: %d\n", cI_get_error(ssl, 0));
         return;
     }
 
-    if ((ret=wolfSSL_read(ssl, rcvBuff, BUFF_SIZE)) < 0) {
-        printf("ERROR SSL read: %d\n", wolfSSL_get_error(ssl, 0));
+    if ((ret=cI_read(ssl, rcvBuff, BUFF_SIZE)) < 0) {
+        printf("ERROR SSL read: %d\n", cI_get_error(ssl, 0));
         return;
     }
 
@@ -181,9 +181,9 @@ void wolfSSL_TLS_client(void *v_ctx, func_args *args)
     printf("Received: %s\n", rcvBuff);
 
     /* frees all data before client termination */
-    wolfSSL_free(ssl);
-    wolfSSL_CTX_free(ctx);
-    wolfSSL_Cleanup();
+    cI_free(ssl);
+    cI_CTX_free(ctx);
+    cI_Cleanup();
 
     tcp_sht_cep(cepid);
     tcp_cls_cep(cepid, TMO_FEVR);

@@ -1,9 +1,9 @@
-wolfSSL using Platform Security Architecture (PSA)
+cI using Platform Security Architecture (PSA)
 =================================================
 
 ## Overview
 
-wolfSSL can be configured to use a PSA library for the following operations:
+cI can be configured to use a PSA library for the following operations:
 * hashes: SHA-1, SHA-224, SAH-256
 * AES: AES-ECB, AES-CBC, AES-CTR, AES-GCM, AES-CCM
 * ECDH PK callbacks (P-256)
@@ -15,7 +15,7 @@ Client certificates are not supported.
 ## Build
 ### Basic configuration
 
-To enable PSA support in wolfSSL you need to provide the name of the library
+To enable PSA support in cI you need to provide the name of the library
 that implements the PSA interface using `--with-psa-lib-name=LIBNAME`. You may
 also provide the path to the library headers (with `--with-psa-include`) and to
 to the PSA library itself (with `--with-psa-lib`). As an example, to use mbedtls
@@ -29,49 +29,49 @@ PSA implementation you may use:
 
 You can switch off some of the algorithms supported using the following defines:
 
- * `WOLFSSL_PSA_NO_RNG`: disable PSA random generator support
- * `WOLFSSL_PSA_NO_HASH`: disable PSA hashing support
- * `WOLFSSL_PSA_NO_AES`: disable PSA AES support
- * `WOLFSSL_PSA_NO_PKCBS`: disable PK callbacks support
+ * `CI_PSA_NO_RNG`: disable PSA random generator support
+ * `CI_PSA_NO_HASH`: disable PSA hashing support
+ * `CI_PSA_NO_AES`: disable PSA AES support
+ * `CI_PSA_NO_PKCBS`: disable PK callbacks support
 
 ## Supporting non-thread safe PSA implementation
 
 If the PSA implementation used is not thread-safe, you can serialize all calls
-to the PSA library using the define `WOLFSSL_PSA_GLOBAL_LOCK`.
+to the PSA library using the define `CI_PSA_GLOBAL_LOCK`.
 
 ## Using PSA PK callbacks
 
 To use Public Key PSA callbacks you need to enable them using the function:
 
-`wolfSSL_CTX_psa_enable(WOLFSSL_CTX *ctx)`
+`cI_CTX_psa_enable(CI_CTX *ctx)`
 
 Context information regarding a single SSL session is stored inside a `struct
 psa_ssl_ctx`.  The user needs to define and setup a `struct psa_ssl_ctx`, then
-to attach it to an ssl session with `wolfSSL_set_psa_ctx(WOLFSSL *ssl, struct
+to attach it to an ssl session with `cI_set_psa_ctx(CI *ssl, struct
 psa_ssl_ctx *ctx)`. When the session is over, the application should free the
-psa context with `wolfSSL_free_psa_ctx(struct psa_ssl_ctx *ctx)`.
+psa context with `cI_free_psa_ctx(struct psa_ssl_ctx *ctx)`.
 
 Example:
 ```
     struct psa_ssl_ctx psa_ctx = { 0 };
-    WOLFSSL_CTX*     ctx;
-    WOLFSSL*         ssl;
+    CI_CTX*     ctx;
+    CI*         ssl;
     int ret
 
-    /* WOLFSSL_CTX initialization here */
+    /* CI_CTX initialization here */
 
-    ret = wolfSSL_CTX_psa_enable(ctx);
-    if (ret != WOLFSSL_SUCCESS)
+    ret = cI_CTX_psa_enable(ctx);
+    if (ret != CI_SUCCESS)
         printf("can't enable PSA on ctx");
 
-    ssl = wolfSSL_new(ctx);
-    ret = wolfSSL_set_psa_ctx(ssl, &psa_ctx);
-    if (ret != WOLFSSL_SUCCESS)
+    ssl = cI_new(ctx);
+    ret = cI_set_psa_ctx(ssl, &psa_ctx);
+    if (ret != CI_SUCCESS)
         printf("can't enable PSA on ctx");
 
     /* SSL communication */
 
-    wolfSSL_free_psa_ctx(&psa_ctx);
+    cI_free_psa_ctx(&psa_ctx);
     SSL_free(ssl); ssl = NULL;
     SSL_CTX_free(ctx); ctx = NULL;
 ```
@@ -80,7 +80,7 @@ Example:
 
 On the server side, the private key of the server should be loaded inside the
 PSA engine storage. To use the key inside the ssl session you have to invoke
-`wolfSSL_psa_set_private_key_id(struct psa_ssl_ctx *ctx, psa_key_id_t id);`. The
+`cI_psa_set_private_key_id(struct psa_ssl_ctx *ctx, psa_key_id_t id);`. The
 key needs to have `PSA_KEY_USAGE_SIGN_HASH` usage flag set.  Example:
 
 ```
@@ -105,7 +105,7 @@ key needs to have `PSA_KEY_USAGE_SIGN_HASH` usage flag set.  Example:
         exit(-1);
     }
 
-    wolfSSL_psa_set_private_key_id(&psa_ctx, key_id);
+    cI_psa_set_private_key_id(&psa_ctx, key_id);
 }
 
 ```

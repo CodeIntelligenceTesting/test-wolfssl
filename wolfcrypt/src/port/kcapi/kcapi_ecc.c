@@ -1,15 +1,15 @@
 /* kcapi_ecc.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,20 +24,20 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_KCAPI_ECC) && defined(HAVE_ECC)
+#if defined(CI_KCAPI_ECC) && defined(HAVE_ECC)
 
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/port/kcapi/wc_kcapi.h>
-#include <wolfssl/wolfcrypt/port/kcapi/kcapi_ecc.h>
-#include <wolfssl/wolfcrypt/ecc.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/port/kcapi/wc_kcapi.h>
+#include <ci/wolfcrypt/port/kcapi/kcapi_ecc.h>
+#include <ci/wolfcrypt/ecc.h>
 
-#ifndef WOLFSSL_HAVE_ECC_KEY_GET_PRIV
+#ifndef CI_HAVE_ECC_KEY_GET_PRIV
     /* FIPS build has replaced ecc.h. */
     #define wc_ecc_key_get_priv(key) (&((key)->k))
-    #define WOLFSSL_HAVE_ECC_KEY_GET_PRIV
+    #define CI_HAVE_ECC_KEY_GET_PRIV
 #endif
 
 #ifndef ECC_CURVE_NIST_P256
@@ -302,7 +302,7 @@ static int KcapiEcc_SetPrivKey(ecc_key* key)
         priv[1] = kcapiCurveId;
     #ifdef WOLF_PRIVATE_KEY_ID
         if (key->idLen > 0) {
-            WOLFSSL_MSG("Using ID based private key");
+            CI_MSG("Using ID based private key");
             keySz = key->idLen;
             XMEMCPY(priv + KCAPI_PARAM_SZ, key->id, keySz);
         }
@@ -346,7 +346,7 @@ int KcapiEcc_Sign(ecc_key* key, const byte* hash, word32 hashLen, byte* sig,
     if (ret == 0 && key->handle == NULL) {
         ret = kcapi_akcipher_init(&key->handle, WC_NAME_ECDSA, 0);
         if (ret != 0) {
-            WOLFSSL_MSG("KcapiEcc_Sign: Failed to initialize");
+            CI_MSG("KcapiEcc_Sign: Failed to initialize");
         }
         if (ret == 0) {
             handleInit = 1;
@@ -452,7 +452,7 @@ int KcapiEcc_Verify(ecc_key* key, const byte* hash, word32 hashLen, byte* sig,
     if (ret == 0 && key->handle == NULL) {
         ret = kcapi_akcipher_init(&key->handle, WC_NAME_ECDSA, 0);
         if (ret != 0) {
-            WOLFSSL_MSG("KcapiEcc_Verify: Failed to initialize");
+            CI_MSG("KcapiEcc_Verify: Failed to initialize");
         }
         if (ret == 0) {
             handleInit = 1;
@@ -503,4 +503,4 @@ int KcapiEcc_Verify(ecc_key* key, const byte* hash, word32 hashLen, byte* sig,
 }
 #endif
 
-#endif /* WOLFSSL_KCAPI_ECC && HAVE_ECC */
+#endif /* CI_KCAPI_ECC && HAVE_ECC */

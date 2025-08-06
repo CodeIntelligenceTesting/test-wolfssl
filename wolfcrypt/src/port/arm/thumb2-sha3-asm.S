@@ -1,15 +1,15 @@
 /* thumb2-sha3-asm
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -19,22 +19,22 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1335, USA
  */
 
-/* Generated using (from wolfssl):
+/* Generated using (from ci):
  *   cd ../scripts
- *   ruby ./sha3/sha3.rb thumb2 ../wolfssl/wolfcrypt/src/port/arm/thumb2-sha3-asm.S
+ *   ruby ./sha3/sha3.rb thumb2 ../ci/wolfcrypt/src/port/arm/thumb2-sha3-asm.S
  */
 
 #ifdef HAVE_CONFIG_H
     #include <config.h>
 #endif /* HAVE_CONFIG_H */
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#ifdef WOLFSSL_ARMASM
+#ifdef CI_ARMASM
 #if !defined(__aarch64__) && defined(__thumb__)
-#ifndef WOLFSSL_ARMASM_INLINE
+#ifndef CI_ARMASM_INLINE
 	.thumb
 	.syntax unified
-#ifdef WOLFSSL_SHA3
+#ifdef CI_SHA3
 	.text
 	.type	L_sha3_thumb2_rt, %object
 	.size	L_sha3_thumb2_rt, 192
@@ -1166,11 +1166,11 @@ L_sha3_thumb2_begin:
 	POP	{r4, r5, r6, r7, r8, r9, r10, r11, pc}
 	/* Cycle Count = 1505 */
 	.size	BlockSha3,.-BlockSha3
-#endif /* WOLFSSL_SHA3 */
+#endif /* CI_SHA3 */
 #endif /* !__aarch64__ && __thumb__ */
-#endif /* WOLFSSL_ARMASM */
+#endif /* CI_ARMASM */
 
 #if defined(__linux__) && defined(__ELF__)
 .section        .note.GNU-stack,"",%progbits
 #endif
-#endif /* !WOLFSSL_ARMASM_INLINE */
+#endif /* !CI_ARMASM_INLINE */

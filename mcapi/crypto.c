@@ -1,15 +1,15 @@
 /* crypto.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,7 +24,7 @@
 #ifdef HAVE_CONFIG_H
     #include "config.h"
 #endif
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #ifdef MICROCHIP_MPLAB_HARMONY
     #include "system_config.h"
@@ -33,18 +33,18 @@
     #include "crypto.h"
 #endif
 
-#include <wolfssl/wolfcrypt/md5.h>
-#include <wolfssl/wolfcrypt/sha.h>
-#include <wolfssl/wolfcrypt/sha256.h>
-#include <wolfssl/wolfcrypt/sha512.h>
-#include <wolfssl/wolfcrypt/hmac.h>
-#include <wolfssl/wolfcrypt/compress.h>
-#include <wolfssl/wolfcrypt/random.h>
-#include <wolfssl/wolfcrypt/des3.h>
-#include <wolfssl/wolfcrypt/aes.h>
-#include <wolfssl/wolfcrypt/rsa.h>
-#include <wolfssl/wolfcrypt/ecc.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/md5.h>
+#include <ci/wolfcrypt/sha.h>
+#include <ci/wolfcrypt/sha256.h>
+#include <ci/wolfcrypt/sha512.h>
+#include <ci/wolfcrypt/hmac.h>
+#include <ci/wolfcrypt/compress.h>
+#include <ci/wolfcrypt/random.h>
+#include <ci/wolfcrypt/des3.h>
+#include <ci/wolfcrypt/aes.h>
+#include <ci/wolfcrypt/rsa.h>
+#include <ci/wolfcrypt/ecc.h>
+#include <ci/wolfcrypt/error-crypt.h>
 
 #ifndef NO_MD5
 /* Initialize MD5 */
@@ -64,7 +64,7 @@ int CRYPT_MD5_DataSizeSet(CRYPT_MD5_CTX* md5, unsigned int sz)
     if (md5 == NULL)
         return BAD_FUNC_ARG;
 
-#ifdef WOLFSSL_PIC32MZ_HASH
+#ifdef CI_PIC32MZ_HASH
     wc_Md5SizeSet((Md5*)md5, sz);
 #else
     (void)sz;
@@ -113,7 +113,7 @@ int CRYPT_SHA_DataSizeSet(CRYPT_SHA_CTX* sha, unsigned int sz)
     if (sha == NULL)
         return BAD_FUNC_ARG;
 
-#ifdef WOLFSSL_PIC32MZ_HASH
+#ifdef CI_PIC32MZ_HASH
     wc_ShaSizeSet((wc_Sha*)sha, sz);
 #else
     (void)sz;
@@ -162,7 +162,7 @@ int CRYPT_SHA256_DataSizeSet(CRYPT_SHA256_CTX* sha256, unsigned int sz)
     if (sha256 == NULL)
         return BAD_FUNC_ARG;
 
-#ifdef WOLFSSL_PIC32MZ_HASH
+#ifdef CI_PIC32MZ_HASH
     wc_Sha256SizeSet((wc_Sha256*)sha256, sz);
 #else
     (void)sz;
@@ -192,8 +192,8 @@ int CRYPT_SHA256_Finalize(CRYPT_SHA256_CTX* sha256, unsigned char* digest)
 }
 #endif
 
-#ifdef WOLFSSL_SHA512
-#ifdef WOLFSSL_SHA384
+#ifdef CI_SHA512
+#ifdef CI_SHA384
 /* Initialize SHA-384 */
 int CRYPT_SHA384_Initialize(CRYPT_SHA384_CTX* sha384)
 {
@@ -466,7 +466,7 @@ int CRYPT_AES_CBC_Decrypt(CRYPT_AES_CTX* aes, unsigned char* out,
 }
 #endif
 
-#ifdef WOLFSSL_AES_COUNTER
+#ifdef CI_AES_COUNTER
 /* AES CTR Encrypt (used for decrypt too, with ENCRYPT key setup) */
 int CRYPT_AES_CTR_Encrypt(CRYPT_AES_CTX* aes, unsigned char* out,
                           const unsigned char* in, unsigned int inSz)
@@ -478,7 +478,7 @@ int CRYPT_AES_CTR_Encrypt(CRYPT_AES_CTX* aes, unsigned char* out,
 }
 #endif
 
-#ifdef WOLFSSL_AES_DIRECT
+#ifdef CI_AES_DIRECT
 
 /* AES Direct mode encrypt, one block at a time */
 int CRYPT_AES_DIRECT_Encrypt(CRYPT_AES_CTX* aes, unsigned char* out,

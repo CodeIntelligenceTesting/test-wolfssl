@@ -1,15 +1,15 @@
 /* silabs_aes.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -26,14 +26,14 @@
 #endif
 
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_SILABS_SE_ACCEL)
+#if defined(CI_SILABS_SE_ACCEL)
 
 
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/aes.h>
-#include <wolfssl/wolfcrypt/port/silabs/silabs_aes.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/aes.h>
+#include <ci/wolfcrypt/port/silabs/silabs_aes.h>
 
 
 int wc_AesSetKey(Aes* aes, const byte* userKey, word32 keylen,
@@ -65,12 +65,12 @@ int wc_AesSetKey(Aes* aes, const byte* userKey, word32 keylen,
     case 128/8:
         aes->ctx.key.type = SL_SE_KEY_TYPE_AES_128;
         break;
-#ifdef WOLFSSL_AES_192
+#ifdef CI_AES_192
     case 192/8:
         aes->ctx.key.type = SL_SE_KEY_TYPE_AES_192;
         break;
 #endif
-#ifdef WOLFSSL_AES_256
+#ifdef CI_AES_256
     case 256/8:
         aes->ctx.key.type = SL_SE_KEY_TYPE_AES_256;
         break;
@@ -208,4 +208,4 @@ int wc_AesCcmDecrypt_silabs (Aes* aes, byte* out, const byte* in, word32 sz,
 
 #endif /* HAVE_AESGCM */
 
-#endif /* WOLFSSL_SILABS_SE_ACCEL */
+#endif /* CI_SILABS_SE_ACCEL */

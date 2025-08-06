@@ -1,15 +1,15 @@
 /* aria-cryptocb.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -31,15 +31,15 @@ size and a key size of 128, 192, or 256 bits.
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #ifdef HAVE_ARIA
 
-#include <wolfssl/ssl.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/ecc.h>
-#include <wolfssl/wolfcrypt/asn_public.h>
-#include <wolfssl/wolfcrypt/port/aria/aria-cryptocb.h>
+#include <ci/ssl.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/ecc.h>
+#include <ci/wolfcrypt/asn_public.h>
+#include <ci/wolfcrypt/port/aria/aria-cryptocb.h>
 
 int wc_AriaInit(void)
 {
@@ -54,13 +54,13 @@ int wc_AriaInit(void)
 
         #ifdef WOLF_CRYPTO_CB
         if (rv == MC_OK) {
-            rv = wc_CryptoDev_RegisterDevice(WOLFSSL_ARIA_DEVID, wc_AriaCryptoCb, NULL);
+            rv = wc_CryptoDev_RegisterDevice(CI_ARIA_DEVID, wc_AriaCryptoCb, NULL);
         }
         #endif
     }
 
     if (rv != MC_OK) {
-        WOLFSSL_MSG(MC_GetErrorString(rv));
+        CI_MSG(MC_GetErrorString(rv));
         return WC_INIT_E;
     }
     return 0;
@@ -74,7 +74,7 @@ int wc_AriaInitSha(MC_HSESSION* hSession, MC_ALGID algo)
     MC_APIMODE gApimode = MC_MODE_KCMV;
     MC_ALGORITHM mcAlg = {algo, NULL, 0};
 
-    WOLFSSL_MSG_EX("AriaInitSha(0x%X)",algo);
+    CI_MSG_EX("AriaInitSha(0x%X)",algo);
 
     if (hSession == NULL) {
         return BAD_FUNC_ARG;
@@ -93,7 +93,7 @@ int wc_AriaInitSha(MC_HSESSION* hSession, MC_ALGID algo)
         rv = MC_DigestInit(*hSession, &mcAlg);
 
     if (rv != MC_OK) {
-        WOLFSSL_MSG(MC_GetErrorString(rv));
+        CI_MSG(MC_GetErrorString(rv));
         return WC_INIT_E;
     }
     return 0;
@@ -103,7 +103,7 @@ int wc_AriaInitSha(MC_HSESSION* hSession, MC_ALGID algo)
 int wc_AriaShaUpdate(MC_HSESSION hSession, byte* data, word32 len)
 {
     MC_RV rv = MC_OK;
-    WOLFSSL_ENTER("AriaShaUpdate");
+    CI_ENTER("AriaShaUpdate");
 
     if (data == NULL) {
         return BAD_FUNC_ARG;
@@ -113,7 +113,7 @@ int wc_AriaShaUpdate(MC_HSESSION hSession, byte* data, word32 len)
         rv = MC_DigestUpdate(hSession, data, len);
 
     if (rv != MC_OK) {
-        WOLFSSL_MSG(MC_GetErrorString(rv));
+        CI_MSG(MC_GetErrorString(rv));
         return BAD_FUNC_ARG;
     }
     return 0;
@@ -123,7 +123,7 @@ int wc_AriaShaUpdate(MC_HSESSION hSession, byte* data, word32 len)
 int wc_AriaShaFinal(MC_HSESSION hSession, byte* out, word32* len)
 {
     MC_RV rv = MC_OK;
-    WOLFSSL_ENTER("AriaShaFinal");
+    CI_ENTER("AriaShaFinal");
 
     if (out == NULL || len == NULL) {
         return BAD_FUNC_ARG;
@@ -137,10 +137,10 @@ int wc_AriaShaFinal(MC_HSESSION hSession, byte* out, word32* len)
         rv = MC_DigestFinal(hSession, out, len);
 
     if (rv != MC_OK) {
-        WOLFSSL_MSG(MC_GetErrorString(rv));
+        CI_MSG(MC_GetErrorString(rv));
         return BAD_FUNC_ARG;
     }
-    /* WOLFSSL_MSG_EX("Digest len: %d", *len); */
+    /* CI_MSG_EX("Digest len: %d", *len); */
     return 0;
 }
 
@@ -148,7 +148,7 @@ int wc_AriaShaFinal(MC_HSESSION hSession, byte* out, word32* len)
 int wc_AriaFree(MC_HSESSION* hSession, MC_HOBJECT *obj1)
 {
     MC_RV rv = MC_OK;
-    WOLFSSL_ENTER("AriaFree");
+    CI_ENTER("AriaFree");
 
     if (hSession == NULL && obj1 != NULL) {
         return BAD_FUNC_ARG;
@@ -169,7 +169,7 @@ int wc_AriaFree(MC_HSESSION* hSession, MC_HOBJECT *obj1)
     }
 
     if (rv != MC_OK) {
-        WOLFSSL_MSG(MC_GetErrorString(rv));
+        CI_MSG(MC_GetErrorString(rv));
         return BAD_STATE_E;
     }
     return 0;
@@ -188,7 +188,7 @@ int wc_AriaSign(byte* in, word32 inSz, byte* out, word32* outSz, ecc_key* key)
     byte keyarr[ARIA_KEYASN1_MAXSZ];
     word32 keySz=(word32)sizeof(keyarr);
 
-    WOLFSSL_ENTER("AriaSign");
+    CI_ENTER("AriaSign");
 
     if (in == NULL || out == NULL || outSz == NULL || key == NULL) {
         return BAD_FUNC_ARG;
@@ -209,10 +209,10 @@ int wc_AriaSign(byte* in, word32 inSz, byte* out, word32* outSz, ecc_key* key)
         else { keySz = ret; }
     }
 
-    WOLFSSL_MSG_EX("AriaSign key(%d):",keySz);
-    WOLFSSL_BUFFER(keyarr,keySz);
+    CI_MSG_EX("AriaSign key(%d):",keySz);
+    CI_BUFFER(keyarr,keySz);
 
-    WOLFSSL_MSG_EX("AriaSign rv=%d",rv);
+    CI_MSG_EX("AriaSign rv=%d",rv);
 
     if (key->dp != NULL) {
         dp = key->dp;
@@ -231,19 +231,19 @@ int wc_AriaSign(byte* in, word32 inSz, byte* out, word32* outSz, ecc_key* key)
 
     if (rv == MC_OK)
         rv = MC_CreateObject(hSession, keyarr, keySz, &hPrikey);
-    WOLFSSL_MSG_EX("AriaSign CreateObject rv=%d",rv);
+    CI_MSG_EX("AriaSign CreateObject rv=%d",rv);
 
     if (rv == MC_OK)
         rv = MC_SignInit(hSession, &mcAlg, hPrikey);
-    WOLFSSL_MSG_EX("AriaSign SignInit rv=%d",rv);
+    CI_MSG_EX("AriaSign SignInit rv=%d",rv);
 
     if (rv == MC_OK)
         rv = MC_Sign(hSession, in, inSz, out, outSz);
-    WOLFSSL_MSG_EX("AriaSign Sign rv=%d",rv);
+    CI_MSG_EX("AriaSign Sign rv=%d",rv);
 
     wc_AriaFree(&hSession, &hPrikey);
     if (rv != MC_OK) {
-        WOLFSSL_MSG(MC_GetErrorString(rv));
+        CI_MSG(MC_GetErrorString(rv));
         return BAD_STATE_E;
     }
     return 0;
@@ -263,7 +263,7 @@ int wc_AriaVerify(byte* sig, word32 sigSz, byte* hash, word32 hashSz,
     byte keyarr[ARIA_KEYASN1_MAXSZ];
     word32 keySz=sizeof(keyarr);
 
-    WOLFSSL_ENTER("AriaVerify");
+    CI_ENTER("AriaVerify");
 
     if (sig == NULL || hash == NULL || res == NULL || key == NULL) {
         return BAD_FUNC_ARG;
@@ -286,10 +286,10 @@ int wc_AriaVerify(byte* sig, word32 sigSz, byte* hash, word32 hashSz,
         else { keySz = ret; }
     }
 
-    WOLFSSL_MSG_EX("AriaVerify key(%d):",keySz);
-    WOLFSSL_BUFFER(keyarr,keySz);
+    CI_MSG_EX("AriaVerify key(%d):",keySz);
+    CI_BUFFER(keyarr,keySz);
 
-    WOLFSSL_MSG_EX("AriaVerify rv=%d",rv);
+    CI_MSG_EX("AriaVerify rv=%d",rv);
 
     if (key->dp != NULL) {
         dp = key->dp;
@@ -308,19 +308,19 @@ int wc_AriaVerify(byte* sig, word32 sigSz, byte* hash, word32 hashSz,
 
     if (rv == MC_OK)
         rv = MC_CreateObject(hSession, keyarr, keySz, &hPubkey);
-    WOLFSSL_MSG_EX("AriaVerify CreateObject rv=%d",rv);
+    CI_MSG_EX("AriaVerify CreateObject rv=%d",rv);
 
     if (rv == MC_OK)
         rv = MC_VerifyInit(hSession, &mcAlg, hPubkey);
-    WOLFSSL_MSG_EX("AriaVerify VerifyInit rv=%d",rv);
+    CI_MSG_EX("AriaVerify VerifyInit rv=%d",rv);
 
     if (rv == MC_OK)
         rv = MC_Verify(hSession, hash, hashSz, sig, sigSz);
-    WOLFSSL_MSG_EX("AriaVerify Verify rv=%d",rv);
+    CI_MSG_EX("AriaVerify Verify rv=%d",rv);
 
     wc_AriaFree(&hSession, &hPubkey);
     if (rv != MC_OK) {
-        WOLFSSL_MSG(MC_GetErrorString(rv));
+        CI_MSG(MC_GetErrorString(rv));
         return BAD_STATE_E;
     }
     *res = 1; /* Valid signature */
@@ -343,7 +343,7 @@ int wc_AriaDerive(ecc_key* private_key, ecc_key* public_key,
     byte privAsn1[ARIA_KEYASN1_MAXSZ];
     word32 privAsn1Sz=sizeof(privAsn1);
 
-    WOLFSSL_ENTER("AriaDerive");
+    CI_ENTER("AriaDerive");
 
     if (private_key == NULL || public_key == NULL ||
             out == NULL || outSz == NULL) {
@@ -366,10 +366,10 @@ int wc_AriaDerive(ecc_key* private_key, ecc_key* public_key,
         } else {
             pubAsn1Sz = ret;
         }
-        WOLFSSL_MSG_EX("AriaDerive PublicKeyToDer ret=%d",ret);
+        CI_MSG_EX("AriaDerive PublicKeyToDer ret=%d",ret);
     }
-    WOLFSSL_MSG_EX("AriaVerify pubAsn1(%d):",pubAsn1Sz);
-    WOLFSSL_BUFFER(pubAsn1,pubAsn1Sz);
+    CI_MSG_EX("AriaVerify pubAsn1(%d):",pubAsn1Sz);
+    CI_BUFFER(pubAsn1,pubAsn1Sz);
     mcAlg.pParam=pubAsn1;
     mcAlg.nParam=pubAsn1Sz;
 
@@ -380,10 +380,10 @@ int wc_AriaDerive(ecc_key* private_key, ecc_key* public_key,
         } else {
             privAsn1Sz = ret;
         }
-        WOLFSSL_MSG_EX("AriaDerive PrivateKeyToDer ret=%d",ret);
+        CI_MSG_EX("AriaDerive PrivateKeyToDer ret=%d",ret);
     }
-    WOLFSSL_MSG_EX("AriaVerify privAsn1(%d):",privAsn1Sz);
-    WOLFSSL_BUFFER(privAsn1,privAsn1Sz);
+    CI_MSG_EX("AriaVerify privAsn1(%d):",privAsn1Sz);
+    CI_BUFFER(privAsn1,privAsn1Sz);
 
     if (private_key->dp != NULL) {
         dp = private_key->dp;
@@ -402,15 +402,15 @@ int wc_AriaDerive(ecc_key* private_key, ecc_key* public_key,
 
     if (rv == MC_OK)
         rv = MC_CreateObject(hSession, privAsn1, privAsn1Sz, &hPrikey);
-    WOLFSSL_MSG_EX("AriaDerive CreateObject rv=%d",rv);
+    CI_MSG_EX("AriaDerive CreateObject rv=%d",rv);
 
     if (rv == MC_OK)
         rv = MC_DeriveKey(hSession, &mcAlg, hPrikey, out, outSz);
-    WOLFSSL_MSG_EX("AriaDerive DeriveKey rv=%d",rv);
+    CI_MSG_EX("AriaDerive DeriveKey rv=%d",rv);
 
     wc_AriaFree(&hSession, &hPrikey);
     if (rv != MC_OK) {
-        WOLFSSL_MSG(MC_GetErrorString(rv));
+        CI_MSG(MC_GetErrorString(rv));
         return BAD_STATE_E;
     }
     return 0;
@@ -420,9 +420,9 @@ int wc_AriaDerive(ecc_key* private_key, ecc_key* public_key,
     static void printOutput(const char* strName, unsigned char* data,
             unsigned int dataSz)
     {
-        #ifdef DEBUG_WOLFSSL
-        WOLFSSL_MSG_EX("%s (%d):", strName,dataSz);
-        WOLFSSL_BUFFER(data,dataSz);
+        #ifdef DEBUG_CI
+        CI_MSG_EX("%s (%d):", strName,dataSz);
+        CI_BUFFER(data,dataSz);
         #else
         #if 0
             unsigned int i;

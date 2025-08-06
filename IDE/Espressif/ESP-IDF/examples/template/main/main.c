@@ -1,15 +1,15 @@
 /* main.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -22,21 +22,21 @@
 /* Espressif */
 #include <esp_log.h>
 
-/* wolfSSL */
-/* Always include wolfcrypt/settings.h before any other wolfSSL file.    */
+/* cI */
+/* Always include wolfcrypt/settings.h before any other cI file.    */
 /* Reminder: settings.h pulls in user_settings.h; don't include it here. */
-#ifdef WOLFSSL_USER_SETTINGS
-    #include <wolfssl/wolfcrypt/settings.h>
-    #ifndef WOLFSSL_ESPIDF
-        #warning "Problem with wolfSSL user_settings."
-        #warning "Check components/wolfssl/include"
+#ifdef CI_USER_SETTINGS
+    #include <ci/wolfcrypt/settings.h>
+    #ifndef CI_ESPIDF
+        #warning "Problem with cI user_settings."
+        #warning "Check components/ci/include"
     #endif
-    #include <wolfssl/wolfcrypt/port/Espressif/esp32-crypt.h>
+    #include <ci/wolfcrypt/port/Espressif/esp32-crypt.h>
 #else
-    /* Define WOLFSSL_USER_SETTINGS project wide for settings.h to include   */
-    /* wolfSSL user settings in ./components/wolfssl/include/user_settings.h */
-    #error "Missing WOLFSSL_USER_SETTINGS in CMakeLists or Makefile:\
-    CFLAGS +=-DWOLFSSL_USER_SETTINGS"
+    /* Define CI_USER_SETTINGS project wide for settings.h to include   */
+    /* cI user settings in ./components/ci/include/user_settings.h */
+    #error "Missing CI_USER_SETTINGS in CMakeLists or Makefile:\
+    CFLAGS +=-DCI_USER_SETTINGS"
 #endif
 
 
@@ -47,32 +47,32 @@ static const char* const TAG = "My Project";
 
 void app_main(void)
 {
-#ifdef WOLFSSL_ESPIDF_VERBOSE_EXIT_MESSAGE
+#ifdef CI_ESPIDF_VERBOSE_EXIT_MESSAGE
     int ret = 0;
 #endif
-    ESP_LOGI(TAG, "Hello wolfSSL!");
+    ESP_LOGI(TAG, "Hello cI!");
 
 #ifdef HAVE_VERSION_EXTENDED_INFO
     ret = esp_ShowExtendedSystemInfo();
 #endif
 
-#if defined(WOLFSSL_HW_METRICS) && defined(WOLFSSL_HAS_METRICS)
+#if defined(CI_HW_METRICS) && defined(CI_HAS_METRICS)
     ret += esp_hw_show_metrics();
 #endif
 
-#ifdef WOLFSSL_ESPIDF_VERBOSE_EXIT_MESSAGE
+#ifdef CI_ESPIDF_VERBOSE_EXIT_MESSAGE
     if (ret == 0) {
-        ESP_LOGI(TAG, WOLFSSL_ESPIDF_VERBOSE_EXIT_MESSAGE("Success!", ret));
+        ESP_LOGI(TAG, CI_ESPIDF_VERBOSE_EXIT_MESSAGE("Success!", ret));
     }
     else {
-        ESP_LOGE(TAG, WOLFSSL_ESPIDF_VERBOSE_EXIT_MESSAGE("Failed!", ret));
+        ESP_LOGE(TAG, CI_ESPIDF_VERBOSE_EXIT_MESSAGE("Failed!", ret));
     }
-#elif defined(WOLFSSL_ESPIDF_EXIT_MESSAGE)
-    ESP_LOGI(TAG, WOLFSSL_ESPIDF_EXIT_MESSAGE);
+#elif defined(CI_ESPIDF_EXIT_MESSAGE)
+    ESP_LOGI(TAG, CI_ESPIDF_EXIT_MESSAGE);
 #else
     ESP_LOGI(TAG, "\n\nDone!"
                   "If running from idf.py monitor, press twice: Ctrl+]\n\n"
-                  "WOLFSSL_COMPLETE\n" /* exit keyword for wolfssl_monitor.py */
+                  "CI_COMPLETE\n" /* exit keyword for ci_monitor.py */
             );
 #endif
 }

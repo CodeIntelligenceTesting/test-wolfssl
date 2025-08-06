@@ -1,15 +1,15 @@
 /* dcp_port.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,13 +24,13 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#ifdef WOLFSSL_IMXRT_DCP
-#include <wolfssl/wolfcrypt/aes.h>
-#include <wolfssl/wolfcrypt/sha.h>
-#include <wolfssl/wolfcrypt/sha256.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#ifdef CI_IMXRT_DCP
+#include <ci/wolfcrypt/aes.h>
+#include <ci/wolfcrypt/sha.h>
+#include <ci/wolfcrypt/sha256.h>
+#include <ci/wolfcrypt/error-crypt.h>
 
 #if defined(__DCACHE_PRESENT) && (__DCACHE_PRESENT == 1U) && defined(DCP_USE_DCACHE) && (DCP_USE_DCACHE == 1U)
 #error "DCACHE not supported by this driver. Please undefine DCP_USE_DCACHE."
@@ -43,9 +43,9 @@
 #include "fsl_dcp.h"
 
 #ifndef SINGLE_THREADED
-#define dcp_lock_init() wolfSSL_CryptHwMutexInit()
-#define dcp_lock() wolfSSL_CryptHwMutexLock()
-#define dcp_unlock() wolfSSL_CryptHwMutexUnLock()
+#define dcp_lock_init() cI_CryptHwMutexInit()
+#define dcp_lock() cI_CryptHwMutexLock()
+#define dcp_unlock() cI_CryptHwMutexUnLock()
 #else
 #define dcp_lock_init() WC_DO_NOTHING
 #define dcp_lock()      WC_DO_NOTHING
@@ -386,7 +386,7 @@ int wc_Sha256Final(wc_Sha256* sha256, byte* hash)
     return ret;
 }
 
-#ifdef WOLFSSL_HASH_FLAGS
+#ifdef CI_HASH_FLAGS
 int wc_Sha256SetFlags(wc_Sha256* sha256, word32 flags)
 {
     if (sha256) {
@@ -401,7 +401,7 @@ int wc_Sha256GetFlags(wc_Sha256* sha256, word32* flags)
     }
     return 0;
 }
-#endif /* WOLFSSL_HASH_FLAGS */
+#endif /* CI_HASH_FLAGS */
 
 int wc_Sha256Copy(wc_Sha256* src, wc_Sha256* dst)
 {
@@ -498,7 +498,7 @@ int wc_ShaFinal(wc_Sha* sha, byte* hash)
     return ret;
 }
 
-#ifdef WOLFSSL_HASH_FLAGS
+#ifdef CI_HASH_FLAGS
 int wc_ShaSetFlags(wc_Sha* sha, word32 flags)
 {
     if (sha) {
@@ -513,7 +513,7 @@ int wc_ShaGetFlags(wc_Sha* sha, word32* flags)
     }
     return 0;
 }
-#endif /* WOLFSSL_HASH_FLAGS */
+#endif /* CI_HASH_FLAGS */
 
 int wc_ShaCopy(wc_Sha* src, wc_Sha* dst)
 {
@@ -526,4 +526,4 @@ int wc_ShaCopy(wc_Sha* src, wc_Sha* dst)
 }
 #endif /* !NO_SHA */
 
-#endif /* WOLFSSL_IMXRT_DCP */
+#endif /* CI_IMXRT_DCP */

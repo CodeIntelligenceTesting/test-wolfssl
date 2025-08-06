@@ -1,15 +1,15 @@
 /* random.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -29,10 +29,10 @@ This library contains implementation for the random number generator.
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#if defined(DEBUG_WOLFSSL)
-    #include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#if defined(DEBUG_CI)
+    #include <ci/wolfcrypt/logging.h>
 #endif
 
 /* on HPUX 11 you may need to install /dev/random see
@@ -56,10 +56,10 @@ This library contains implementation for the random number generator.
 #endif
 
 
-#include <wolfssl/wolfcrypt/random.h>
-#include <wolfssl/wolfcrypt/cpuid.h>
+#include <ci/wolfcrypt/random.h>
+#include <ci/wolfcrypt/cpuid.h>
 #ifdef HAVE_ENTROPY_MEMUSE
-#include <wolfssl/wolfcrypt/sha3.h>
+#include <ci/wolfcrypt/sha3.h>
 #if defined(__APPLE__) || defined(__MACH__)
 #include <mach/mach_time.h>
 #endif
@@ -68,20 +68,20 @@ This library contains implementation for the random number generator.
 
 #ifndef WC_NO_RNG /* if not FIPS and RNG is disabled then do not compile */
 
-#include <wolfssl/wolfcrypt/sha256.h>
+#include <ci/wolfcrypt/sha256.h>
 
 #ifdef WOLF_CRYPTO_CB
-    #include <wolfssl/wolfcrypt/cryptocb.h>
+    #include <ci/wolfcrypt/cryptocb.h>
 #endif
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
-#if defined(WOLFSSL_SGX)
+#if defined(CI_SGX)
     #include <sgx_trts.h>
 #elif defined(USE_WINDOWS_API)
     #ifndef _WIN32_WINNT
@@ -91,10 +91,10 @@ This library contains implementation for the random number generator.
     #include <wincrypt.h>
 #elif defined(HAVE_WNR)
     #include <wnr.h>
-    #include <wolfssl/wolfcrypt/logging.h>
-    wolfSSL_Mutex wnr_mutex WOLFSSL_MUTEX_INITIALIZER_CLAUSE(wnr_mutex);    /* global netRandom mutex */
+    #include <ci/wolfcrypt/logging.h>
+    cI_Mutex wnr_mutex CI_MUTEX_INITIALIZER_CLAUSE(wnr_mutex);    /* global netRandom mutex */
     int wnr_timeout     = 0;    /* entropy timeout, milliseconds */
-    #ifndef WOLFSSL_MUTEX_INITIALIZER
+    #ifndef CI_MUTEX_INITIALIZER
     int wnr_mutex_inited = 0;   /* flag for mutex init */
     #endif
     int wnr_inited = 0;    /* flag for whether wc_InitNetRandom() has been called */
@@ -103,37 +103,37 @@ This library contains implementation for the random number generator.
     #include "fsl_trng.h"
 #elif defined(FREESCALE_KSDK_2_0_RNGA)
     #include "fsl_rnga.h"
-#elif defined(WOLFSSL_WICED)
+#elif defined(CI_WICED)
     #include "wiced_crypto.h"
-#elif defined(WOLFSSL_NETBURNER)
+#elif defined(CI_NETBURNER)
     #include <predef.h>
     #include <basictypes.h>
     #include <random.h>
-#elif defined(WOLFSSL_XILINX_CRYPT_VERSAL)
-    #include "wolfssl/wolfcrypt/port/xilinx/xil-versal-trng.h"
+#elif defined(CI_XILINX_CRYPT_VERSAL)
+    #include "ci/wolfcrypt/port/xilinx/xil-versal-trng.h"
 #elif defined(NO_DEV_RANDOM)
 #elif defined(CUSTOM_RAND_GENERATE)
 #elif defined(CUSTOM_RAND_GENERATE_BLOCK)
 #elif defined(CUSTOM_RAND_GENERATE_SEED)
-#elif defined(WOLFSSL_GENSEED_FORTEST)
-#elif defined(WOLFSSL_MDK_ARM)
-#elif defined(WOLFSSL_IAR_ARM)
-#elif defined(WOLFSSL_ROWLEY_ARM)
-#elif defined(WOLFSSL_EMBOS)
-#elif defined(WOLFSSL_DEOS)
+#elif defined(CI_GENSEED_FORTEST)
+#elif defined(CI_MDK_ARM)
+#elif defined(CI_IAR_ARM)
+#elif defined(CI_ROWLEY_ARM)
+#elif defined(CI_EMBOS)
+#elif defined(CI_DEOS)
 #elif defined(MICRIUM)
-#elif defined(WOLFSSL_NUCLEUS)
-#elif defined(WOLFSSL_PB)
-#elif defined(WOLFSSL_ZEPHYR)
-#elif defined(WOLFSSL_TELIT_M2MB)
-#elif defined(WOLFSSL_RENESAS_TSIP)
+#elif defined(CI_NUCLEUS)
+#elif defined(CI_PB)
+#elif defined(CI_ZEPHYR)
+#elif defined(CI_TELIT_M2MB)
+#elif defined(CI_RENESAS_TSIP)
     /* for wc_tsip_GenerateRandBlock */
-    #include "wolfssl/wolfcrypt/port/Renesas/renesas-tsip-crypt.h"
-#elif defined(WOLFSSL_SCE) && !defined(WOLFSSL_SCE_NO_TRNG)
-#elif defined(WOLFSSL_IMXRT1170_CAAM)
-#elif defined(CY_USING_HAL) && defined(COMPONENT_WOLFSSL)
+    #include "ci/wolfcrypt/port/Renesas/renesas-tsip-crypt.h"
+#elif defined(CI_SCE) && !defined(CI_SCE_NO_TRNG)
+#elif defined(CI_IMXRT1170_CAAM)
+#elif defined(CY_USING_HAL) && defined(COMPONENT_CI)
     #include "cyhal_trng.h" /* Infineon/Cypress HAL RNG implementation */
-#elif defined(WOLFSSL_GETRANDOM)
+#elif defined(CI_GETRANDOM)
     #include <errno.h>
     #include <sys/random.h>
 #else
@@ -144,16 +144,16 @@ This library contains implementation for the random number generator.
     #endif
 #endif
 
-#if defined(WOLFSSL_SILABS_SE_ACCEL)
-#include <wolfssl/wolfcrypt/port/silabs/silabs_random.h>
+#if defined(CI_SILABS_SE_ACCEL)
+#include <ci/wolfcrypt/port/silabs/silabs_random.h>
 #endif
 
-#if defined(WOLFSSL_IOTSAFE) && defined(HAVE_IOTSAFE_HWRNG)
-#include <wolfssl/wolfcrypt/port/iotsafe/iotsafe.h>
+#if defined(CI_IOTSAFE) && defined(HAVE_IOTSAFE_HWRNG)
+#include <ci/wolfcrypt/port/iotsafe/iotsafe.h>
 #endif
 
-#if defined(WOLFSSL_HAVE_PSA) && !defined(WOLFSSL_PSA_NO_RNG)
-#include <wolfssl/wolfcrypt/port/psa/psa.h>
+#if defined(CI_HAVE_PSA) && !defined(CI_PSA_NO_RNG)
+#include <ci/wolfcrypt/port/psa/psa.h>
 #endif
 
 #if FIPS_VERSION3_GE(6,0,0)
@@ -173,7 +173,7 @@ This library contains implementation for the random number generator.
         intel_flags = cpuid_get_flags();
     }
     #if (defined(HAVE_INTEL_RDSEED) || defined(HAVE_AMD_RDSEED)) && \
-        !defined(WOLFSSL_LINUXKM)
+        !defined(CI_LINUXKM)
     static int wc_GenerateSeed_IntelRD(OS_Seed* os, byte* output, word32 sz);
     #endif
     #ifdef HAVE_INTEL_RDRAND
@@ -344,12 +344,12 @@ static int Hash_df(DRBG_internal* drbg, byte* out, word32 outSz, byte type,
     word32 i;
     word32 len;
     word32 bits = (outSz * 8); /* reverse byte order */
-#ifdef WOLFSSL_SMALL_STACK_CACHE
+#ifdef CI_SMALL_STACK_CACHE
     wc_Sha256* sha = &drbg->sha256;
 #else
     wc_Sha256 sha[1];
 #endif
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte* digest;
 #else
     byte digest[WC_SHA256_DIGEST_SIZE];
@@ -359,7 +359,7 @@ static int Hash_df(DRBG_internal* drbg, byte* out, word32 outSz, byte type,
         return DRBG_FAILURE;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     digest = (byte*)XMALLOC(WC_SHA256_DIGEST_SIZE, drbg->heap,
         DYNAMIC_TYPE_DIGEST);
     if (digest == NULL)
@@ -374,8 +374,8 @@ static int Hash_df(DRBG_internal* drbg, byte* out, word32 outSz, byte type,
 
     ctr = 1;
     for (i = 0; i < len; i++) {
-#ifndef WOLFSSL_SMALL_STACK_CACHE
-    #if defined(WOLFSSL_ASYNC_CRYPT) || defined(WOLF_CRYPTO_CB)
+#ifndef CI_SMALL_STACK_CACHE
+    #if defined(CI_ASYNC_CRYPT) || defined(WOLF_CRYPTO_CB)
         ret = wc_InitSha256_ex(sha, drbg->heap, drbg->devId);
     #else
         ret = wc_InitSha256(sha);
@@ -403,7 +403,7 @@ static int Hash_df(DRBG_internal* drbg, byte* out, word32 outSz, byte type,
         if (ret == 0)
             ret = wc_Sha256Final(sha, digest);
 
-#ifndef WOLFSSL_SMALL_STACK_CACHE
+#ifndef CI_SMALL_STACK_CACHE
         wc_Sha256Free(sha);
 #endif
         if (ret == 0) {
@@ -420,7 +420,7 @@ static int Hash_df(DRBG_internal* drbg, byte* out, word32 outSz, byte type,
 
     ForceZero(digest, WC_SHA256_DIGEST_SIZE);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(digest, drbg->heap, DYNAMIC_TYPE_DIGEST);
 #endif
 
@@ -431,7 +431,7 @@ static int Hash_df(DRBG_internal* drbg, byte* out, word32 outSz, byte type,
 static int Hash_DRBG_Reseed(DRBG_internal* drbg, const byte* seed, word32 seedSz)
 {
     int ret;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte* newV;
 #else
     byte newV[DRBG_SEED_LEN];
@@ -441,7 +441,7 @@ static int Hash_DRBG_Reseed(DRBG_internal* drbg, const byte* seed, word32 seedSz
         return DRBG_FAILURE;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     newV = (byte*)XMALLOC(DRBG_SEED_LEN, drbg->heap, DYNAMIC_TYPE_TMP_BUFFER);
     if (newV == NULL) {
         return MEMORY_E;
@@ -462,7 +462,7 @@ static int Hash_DRBG_Reseed(DRBG_internal* drbg, const byte* seed, word32 seedSz
         drbg->reseedCtr = 1;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(newV, drbg->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
     return ret;
@@ -501,7 +501,7 @@ static WC_INLINE void array_add_one(byte* data, word32 dataSz)
 static int Hash_gen(DRBG_internal* drbg, byte* out, word32 outSz, const byte* V)
 {
     int ret = DRBG_FAILURE;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte* data;
     byte* digest;
 #else
@@ -510,7 +510,7 @@ static int Hash_gen(DRBG_internal* drbg, byte* out, word32 outSz, const byte* V)
 #endif
     word32 i;
     word32 len;
-#ifdef WOLFSSL_SMALL_STACK_CACHE
+#ifdef CI_SMALL_STACK_CACHE
     wc_Sha256* sha = &drbg->sha256;
 #else
     wc_Sha256 sha[1];
@@ -520,7 +520,7 @@ static int Hash_gen(DRBG_internal* drbg, byte* out, word32 outSz, const byte* V)
         return DRBG_FAILURE;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     data = (byte*)XMALLOC(DRBG_SEED_LEN, drbg->heap, DYNAMIC_TYPE_TMP_BUFFER);
     digest = (byte*)XMALLOC(WC_SHA256_DIGEST_SIZE, drbg->heap,
         DYNAMIC_TYPE_DIGEST);
@@ -542,8 +542,8 @@ static int Hash_gen(DRBG_internal* drbg, byte* out, word32 outSz, const byte* V)
 
     XMEMCPY(data, V, DRBG_SEED_LEN);
     for (i = 0; i < len; i++) {
-#ifndef WOLFSSL_SMALL_STACK_CACHE
-    #if defined(WOLFSSL_ASYNC_CRYPT) || defined(WOLF_CRYPTO_CB)
+#ifndef CI_SMALL_STACK_CACHE
+    #if defined(CI_ASYNC_CRYPT) || defined(WOLF_CRYPTO_CB)
         ret = wc_InitSha256_ex(sha, drbg->heap, drbg->devId);
     #else
         ret = wc_InitSha256(sha);
@@ -553,7 +553,7 @@ static int Hash_gen(DRBG_internal* drbg, byte* out, word32 outSz, const byte* V)
             ret = wc_Sha256Update(sha, data, DRBG_SEED_LEN);
         if (ret == 0)
             ret = wc_Sha256Final(sha, digest);
-#ifndef WOLFSSL_SMALL_STACK_CACHE
+#ifndef CI_SMALL_STACK_CACHE
         wc_Sha256Free(sha);
 #endif
 
@@ -578,7 +578,7 @@ static int Hash_gen(DRBG_internal* drbg, byte* out, word32 outSz, const byte* V)
     }
     ForceZero(data, DRBG_SEED_LEN);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(digest, drbg->heap, DYNAMIC_TYPE_DIGEST);
     XFREE(data, drbg->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -612,7 +612,7 @@ static WC_INLINE void array_add(byte* d, word32 dLen, const byte* s, word32 sLen
 static int Hash_DRBG_Generate(DRBG_internal* drbg, byte* out, word32 outSz)
 {
     int ret;
-#ifdef WOLFSSL_SMALL_STACK_CACHE
+#ifdef CI_SMALL_STACK_CACHE
     wc_Sha256* sha = &drbg->sha256;
 #else
     wc_Sha256 sha[1];
@@ -631,7 +631,7 @@ static int Hash_DRBG_Generate(DRBG_internal* drbg, byte* out, word32 outSz)
         return DRBG_NEED_RESEED;
     }
     else {
-    #ifndef WOLFSSL_SMALL_STACK
+    #ifndef CI_SMALL_STACK
         byte digest[WC_SHA256_DIGEST_SIZE];
     #else
         byte* digest = (byte*)XMALLOC(WC_SHA256_DIGEST_SIZE, drbg->heap,
@@ -645,8 +645,8 @@ static int Hash_DRBG_Generate(DRBG_internal* drbg, byte* out, word32 outSz)
 
         ret = Hash_gen(drbg, out, outSz, drbg->V);
         if (ret == DRBG_SUCCESS) {
-#ifndef WOLFSSL_SMALL_STACK_CACHE
-        #if defined(WOLFSSL_ASYNC_CRYPT) || defined(WOLF_CRYPTO_CB)
+#ifndef CI_SMALL_STACK_CACHE
+        #if defined(CI_ASYNC_CRYPT) || defined(WOLF_CRYPTO_CB)
             ret = wc_InitSha256_ex(sha, drbg->heap, drbg->devId);
         #else
             ret = wc_InitSha256(sha);
@@ -659,7 +659,7 @@ static int Hash_DRBG_Generate(DRBG_internal* drbg, byte* out, word32 outSz)
             if (ret == 0)
                 ret = wc_Sha256Final(sha, digest);
 
-#ifndef WOLFSSL_SMALL_STACK_CACHE
+#ifndef CI_SMALL_STACK_CACHE
             wc_Sha256Free(sha);
 #endif
 
@@ -676,7 +676,7 @@ static int Hash_DRBG_Generate(DRBG_internal* drbg, byte* out, word32 outSz)
             drbg->reseedCtr++;
         }
         ForceZero(digest, WC_SHA256_DIGEST_SIZE);
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(digest, drbg->heap, DYNAMIC_TYPE_DIGEST);
     #endif
     }
@@ -693,14 +693,14 @@ static int Hash_DRBG_Instantiate(DRBG_internal* drbg, const byte* seed, word32 s
 
     XMEMSET(drbg, 0, sizeof(DRBG_internal));
     drbg->heap = heap;
-#if defined(WOLFSSL_ASYNC_CRYPT) || defined(WOLF_CRYPTO_CB)
+#if defined(CI_ASYNC_CRYPT) || defined(WOLF_CRYPTO_CB)
     drbg->devId = devId;
 #else
     (void)devId;
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK_CACHE
-    #if defined(WOLFSSL_ASYNC_CRYPT) || defined(WOLF_CRYPTO_CB)
+#ifdef CI_SMALL_STACK_CACHE
+    #if defined(CI_ASYNC_CRYPT) || defined(WOLF_CRYPTO_CB)
         ret = wc_InitSha256_ex(&drbg->sha256, drbg->heap, drbg->devId);
     #else
         ret = wc_InitSha256(&drbg->sha256);
@@ -728,7 +728,7 @@ static int Hash_DRBG_Uninstantiate(DRBG_internal* drbg)
     int    compareSum = 0;
     byte*  compareDrbg = (byte*)drbg;
 
-#ifdef WOLFSSL_SMALL_STACK_CACHE
+#ifdef CI_SMALL_STACK_CACHE
     wc_Sha256Free(&drbg->sha256);
 #endif
 
@@ -876,7 +876,7 @@ static WC_INLINE word64 Entropy_TimeHiRes(void)
     QueryPerformanceCounter(&count);
     return (word64)(count.QuadPart);
 }
-#elif defined(WOLFSSL_THREAD_NO_JOIN)
+#elif defined(CI_THREAD_NO_JOIN)
 
 /* Start and stop thread that counts as a proxy for time counter. */
 #define ENTROPY_MEMUSE_THREADED
@@ -909,7 +909,7 @@ static WC_INLINE word64 Entropy_TimeHiRes(void)
  * @param [in,out] args  Entropy data including: counter and stop flag.
  * @return  NULL always.
  */
-static THREAD_RETURN WOLFSSL_THREAD_NO_JOIN Entropy_IncCounter(void* args)
+static THREAD_RETURN CI_THREAD_NO_JOIN Entropy_IncCounter(void* args)
 {
     (void)args;
 
@@ -919,11 +919,11 @@ static THREAD_RETURN WOLFSSL_THREAD_NO_JOIN Entropy_IncCounter(void* args)
         entropy_thread_data.counter++;
     }
 
-#ifdef WOLFSSL_DEBUG_ENTROPY_MEMUSE
+#ifdef CI_DEBUG_ENTROPY_MEMUSE
     fprintf(stderr, "EXITING ENTROPY COUNTER THREAD\n");
 #endif
     /* Exit from thread. */
-    WOLFSSL_RETURN_FROM_THREAD(0);
+    CI_RETURN_FROM_THREAD(0);
 }
 
 /* Start a thread that increments counter if not one already.
@@ -946,12 +946,12 @@ static int Entropy_StartThread(void)
         /* In case of restarting thread, set stop indicator to false. */
         entropy_thread_data.stop = 0;
 
-    #ifdef WOLFSSL_DEBUG_ENTROPY_MEMUSE
+    #ifdef CI_DEBUG_ENTROPY_MEMUSE
         fprintf(stderr, "STARTING ENTROPY COUNTER THREAD\n");
     #endif
         /* Create a thread that increments the counter in the data. */
         /* Thread resources to be disposed of. */
-        ret = wolfSSL_NewThreadNoJoin(Entropy_IncCounter, NULL);
+        ret = cI_NewThreadNoJoin(Entropy_IncCounter, NULL);
         if (ret == 0) {
             /* Wait for the counter to increase indicating thread started. */
             while (entropy_thread_data.counter == start_counter) {
@@ -1194,7 +1194,7 @@ static int Entropy_HealthTest_Repetition(byte noise)
         rep_cnt++;
         /* Fail if we reach cutoff. */
         if (rep_cnt >= REP_CUTOFF) {
-        #ifdef WOLFSSL_DEBUG_ENTROPY_MEMUSE
+        #ifdef CI_DEBUG_ENTROPY_MEMUSE
             fprintf(stderr, "REPETITION FAILED: %d\n", noise);
         #endif
             Entropy_HealthTest_Repetition_Reset();
@@ -1294,7 +1294,7 @@ static int Entropy_HealthTest_Proportion(byte noise)
         prop_cnt[noise]++;
         /* Check whether removed value has too many repetitions in queue. */
         if (prop_cnt[val] >= PROP_CUTOFF) {
-        #ifdef WOLFSSL_DEBUG_ENTROPY_MEMUSE
+        #ifdef CI_DEBUG_ENTROPY_MEMUSE
             fprintf(stderr, "PROPORTION FAILED: %d %d\n", val, prop_cnt[val]);
         #endif
             Entropy_HealthTest_Proportion_Reset();
@@ -1330,7 +1330,7 @@ static int Entropy_HealthTest_Startup(void)
     byte initial[ENTROPY_INITIAL_COUNT];
     int i;
 
-#ifdef WOLFSSL_DEBUG_ENTROPY_MEMUSE
+#ifdef CI_DEBUG_ENTROPY_MEMUSE
     fprintf(stderr, "STARTUP HEALTH TEST\n");
 #endif
     /* Fill initial sample buffer with noise. */
@@ -1396,7 +1396,7 @@ static int Entropy_Condition(byte* output, word32 len, byte* noise,
 /* Mutex to prevent multiple callers requesting entropy operations at the
  * same time.
  */
-static wolfSSL_Mutex entropy_mutex WOLFSSL_MUTEX_INITIALIZER_CLAUSE(entropy_mutex);
+static cI_Mutex entropy_mutex CI_MUTEX_INITIALIZER_CLAUSE(entropy_mutex);
 
 /* Get entropy of specified strength.
  *
@@ -1523,7 +1523,7 @@ int Entropy_Init(void)
 
     /* Check whether initialization has succeeded before. */
     if (!entropy_memuse_initialized) {
-    #if !defined(SINGLE_THREADED) && !defined(WOLFSSL_MUTEX_INITIALIZER)
+    #if !defined(SINGLE_THREADED) && !defined(CI_MUTEX_INITIALIZER)
         ret = wc_InitMutex(&entropy_mutex);
     #endif
         if (ret == 0) {
@@ -1560,7 +1560,7 @@ void Entropy_Final(void)
     if (entropy_memuse_initialized) {
         /* Dispose of the SHA3-356 hash object. */
         wc_Sha3_256_Free(&entropyHash);
-    #if !defined(SINGLE_THREADED) && !defined(WOLFSSL_MUTEX_INITIALIZER)
+    #if !defined(SINGLE_THREADED) && !defined(CI_MUTEX_INITIALIZER)
         wc_FreeMutex(&entropy_mutex);
     #endif
         /* Clear health test data. */
@@ -1596,13 +1596,13 @@ static int _InitRng(WC_RNG* rng, byte* nonce, word32 nonceSz,
     if (nonce == NULL && nonceSz != 0)
         return BAD_FUNC_ARG;
 
-#ifdef WOLFSSL_HEAP_TEST
-    rng->heap = (void*)WOLFSSL_HEAP_TEST;
+#ifdef CI_HEAP_TEST
+    rng->heap = (void*)CI_HEAP_TEST;
     (void)heap;
 #else
     rng->heap = heap;
 #endif
-#if defined(WOLFSSL_ASYNC_CRYPT) || defined(WOLF_CRYPTO_CB)
+#if defined(CI_ASYNC_CRYPT) || defined(WOLF_CRYPTO_CB)
     rng->devId = devId;
     #if defined(WOLF_CRYPTO_CB)
         rng->seed.devId = devId;
@@ -1624,8 +1624,8 @@ static int _InitRng(WC_RNG* rng, byte* nonce, word32 nonceSz,
 #endif
 
     /* configure async RNG source if available */
-#ifdef WOLFSSL_ASYNC_CRYPT
-    ret = wolfAsync_DevCtxInit(&rng->asyncDev, WOLFSSL_ASYNC_MARKER_RNG,
+#ifdef CI_ASYNC_CRYPT
+    ret = wolfAsync_DevCtxInit(&rng->asyncDev, CI_ASYNC_MARKER_RNG,
                                                         rng->heap, rng->devId);
     if (ret != 0) {
     #ifdef HAVE_HASHDRBG
@@ -1645,7 +1645,7 @@ static int _InitRng(WC_RNG* rng, byte* nonce, word32 nonceSz,
     }
 #endif
 
-#ifdef WOLFSSL_XILINX_CRYPT_VERSAL
+#ifdef CI_XILINX_CRYPT_VERSAL
     ret = wc_VersalTrngInit(nonce, nonceSz);
     if (ret) {
     #ifdef HAVE_HASHDRBG
@@ -1667,13 +1667,13 @@ static int _InitRng(WC_RNG* rng, byte* nonce, word32 nonceSz,
 
     ret = wc_RNG_HealthTestLocal(0, rng->heap, devId);
     if (ret != 0) {
-        #if defined(DEBUG_WOLFSSL)
-        WOLFSSL_MSG_EX("wc_RNG_HealthTestLocal failed err = %d", ret);
+        #if defined(DEBUG_CI)
+        CI_MSG_EX("wc_RNG_HealthTestLocal failed err = %d", ret);
         #endif
         ret = DRBG_CONT_FAILURE;
     }
     else {
-    #ifndef WOLFSSL_SMALL_STACK
+    #ifndef CI_SMALL_STACK
         byte seed[MAX_SEED_SZ];
     #else
         byte* seed = (byte*)XMALLOC(MAX_SEED_SZ, rng->heap,
@@ -1682,13 +1682,13 @@ static int _InitRng(WC_RNG* rng, byte* nonce, word32 nonceSz,
             return MEMORY_E;
     #endif
 
-#if !defined(WOLFSSL_NO_MALLOC) || defined(WOLFSSL_STATIC_MEMORY)
+#if !defined(CI_NO_MALLOC) || defined(CI_STATIC_MEMORY)
         rng->drbg =
                 (struct DRBG*)XMALLOC(sizeof(DRBG_internal), rng->heap,
                                                           DYNAMIC_TYPE_RNG);
         if (rng->drbg == NULL) {
-    #if defined(DEBUG_WOLFSSL)
-            WOLFSSL_MSG_EX("_InitRng XMALLOC failed to allocate %d bytes",
+    #if defined(DEBUG_CI)
+            CI_MSG_EX("_InitRng XMALLOC failed to allocate %d bytes",
                            sizeof(DRBG_internal));
     #endif
             ret = MEMORY_E;
@@ -1696,11 +1696,11 @@ static int _InitRng(WC_RNG* rng, byte* nonce, word32 nonceSz,
         }
 #else
         rng->drbg = (struct DRBG*)&rng->drbg_data;
-#endif /* WOLFSSL_NO_MALLOC or WOLFSSL_STATIC_MEMORY */
+#endif /* CI_NO_MALLOC or CI_STATIC_MEMORY */
 
         if (ret != 0) {
-#if defined(DEBUG_WOLFSSL)
-            WOLFSSL_MSG_EX("_InitRng failed. err = ", ret);
+#if defined(DEBUG_CI)
+            CI_MSG_EX("_InitRng failed. err = ", ret);
 #endif
         }
         else {
@@ -1720,8 +1720,8 @@ static int _InitRng(WC_RNG* rng, byte* nonce, word32 nonceSz,
             if (ret == 0)
                 ret = wc_RNG_TestSeed(seed, seedSz);
             else {
-    #if defined(DEBUG_WOLFSSL)
-                WOLFSSL_MSG_EX("wc_RNG_TestSeed failed... %d", ret);
+    #if defined(DEBUG_CI)
+                CI_MSG_EX("wc_RNG_TestSeed failed... %d", ret);
     #endif
                 ret = DRBG_FAILURE;
                 rng->status = DRBG_FAILED;
@@ -1733,7 +1733,7 @@ static int _InitRng(WC_RNG* rng, byte* nonce, word32 nonceSz,
                             nonce, nonceSz, rng->heap, devId);
 
             if (ret != DRBG_SUCCESS) {
-            #if !defined(WOLFSSL_NO_MALLOC) || defined(WOLFSSL_STATIC_MEMORY)
+            #if !defined(CI_NO_MALLOC) || defined(CI_STATIC_MEMORY)
                 XFREE(rng->drbg, rng->heap, DYNAMIC_TYPE_RNG);
             #endif
                 rng->drbg = NULL;
@@ -1741,13 +1741,13 @@ static int _InitRng(WC_RNG* rng, byte* nonce, word32 nonceSz,
         } /* ret == 0 */
 
         ForceZero(seed, seedSz);
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(seed, rng->heap, DYNAMIC_TYPE_SEED);
     #endif
     } /* else swc_RNG_HealthTestLocal was successful */
 
     if (ret == DRBG_SUCCESS) {
-#ifdef WOLFSSL_CHECK_MEM_ZERO
+#ifdef CI_CHECK_MEM_ZERO
     #ifdef HAVE_HASHDRBG
         struct DRBG_internal* drbg = (struct DRBG_internal*)rng->drbg;
         wc_MemZero_Add("DRBG V", &drbg->V, sizeof(drbg->V));
@@ -1776,7 +1776,7 @@ static int _InitRng(WC_RNG* rng, byte* nonce, word32 nonceSz,
 }
 
 
-WOLFSSL_ABI
+CI_ABI
 WC_RNG* wc_rng_new(byte* nonce, word32 nonceSz, void* heap)
 {
     WC_RNG* rng;
@@ -1814,7 +1814,7 @@ int wc_rng_new_ex(WC_RNG **rng, byte* nonce, word32 nonceSz,
 }
 
 
-WOLFSSL_ABI
+CI_ABI
 void wc_rng_free(WC_RNG* rng)
 {
     if (rng) {
@@ -1827,7 +1827,7 @@ void wc_rng_free(WC_RNG* rng)
     }
 }
 
-WOLFSSL_ABI
+CI_ABI
 int wc_InitRng(WC_RNG* rng)
 {
     return _InitRng(rng, NULL, 0, NULL, INVALID_DEVID);
@@ -1854,7 +1854,7 @@ int wc_InitRngNonce_ex(WC_RNG* rng, byte* nonce, word32 nonceSz,
 
 
 /* place a generated block in output */
-WOLFSSL_ABI
+CI_ABI
 int wc_RNG_GenerateBlock(WC_RNG* rng, byte* output, word32 sz)
 {
     int ret;
@@ -1882,12 +1882,12 @@ int wc_RNG_GenerateBlock(WC_RNG* rng, byte* output, word32 sz)
         return wc_GenerateRand_IntelRD(NULL, output, sz);
 #endif
 
-#if defined(WOLFSSL_SILABS_SE_ACCEL) && defined(WOLFSSL_SILABS_TRNG)
+#if defined(CI_SILABS_SE_ACCEL) && defined(CI_SILABS_TRNG)
     return silabs_GenerateRand(output, sz);
 #endif
 
-#if defined(WOLFSSL_ASYNC_CRYPT)
-    if (rng->asyncDev.marker == WOLFSSL_ASYNC_MARKER_RNG) {
+#if defined(CI_ASYNC_CRYPT)
+    if (rng->asyncDev.marker == CI_ASYNC_MARKER_RNG) {
         /* these are blocking */
     #ifdef HAVE_CAVIUM
         return NitroxRngGenerateBlock(rng, output, sz);
@@ -1914,11 +1914,11 @@ int wc_RNG_GenerateBlock(WC_RNG* rng, byte* output, word32 sz)
     ret = Hash_DRBG_Generate((DRBG_internal *)rng->drbg, output, sz);
     if (ret == DRBG_NEED_RESEED) {
         int devId = INVALID_DEVID;
-    #if defined(WOLFSSL_ASYNC_CRYPT) || defined(WOLF_CRYPTO_CB)
+    #if defined(CI_ASYNC_CRYPT) || defined(WOLF_CRYPTO_CB)
         devId = rng->devId;
     #endif
         if (wc_RNG_HealthTestLocal(1, rng->heap, devId) == 0) {
-        #ifndef WOLFSSL_SMALL_STACK
+        #ifndef CI_SMALL_STACK
             byte newSeed[SEED_SZ + SEED_BLOCK_SZ];
             ret = DRBG_SUCCESS;
         #else
@@ -1953,7 +1953,7 @@ int wc_RNG_GenerateBlock(WC_RNG* rng, byte* output, word32 sz)
             if (ret == DRBG_SUCCESS)
                 ret = Hash_DRBG_Generate((DRBG_internal *)rng->drbg, output, sz);
 
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
             if (newSeed != NULL) {
                 ForceZero(newSeed, SEED_SZ + SEED_BLOCK_SZ);
             }
@@ -2003,8 +2003,8 @@ int wc_FreeRng(WC_RNG* rng)
     if (rng == NULL)
         return BAD_FUNC_ARG;
 
-#if defined(WOLFSSL_ASYNC_CRYPT)
-    wolfAsync_DevCtxFree(&rng->asyncDev, WOLFSSL_ASYNC_MARKER_RNG);
+#if defined(CI_ASYNC_CRYPT)
+    wolfAsync_DevCtxFree(&rng->asyncDev, CI_ASYNC_MARKER_RNG);
 #endif
 
 #ifdef HAVE_HASHDRBG
@@ -2012,9 +2012,9 @@ int wc_FreeRng(WC_RNG* rng)
       if (Hash_DRBG_Uninstantiate((DRBG_internal *)rng->drbg) != DRBG_SUCCESS)
             ret = RNG_FAILURE_E;
 
-    #if !defined(WOLFSSL_NO_MALLOC) || defined(WOLFSSL_STATIC_MEMORY)
+    #if !defined(CI_NO_MALLOC) || defined(CI_STATIC_MEMORY)
         XFREE(rng->drbg, rng->heap, DYNAMIC_TYPE_RNG);
-    #elif defined(WOLFSSL_CHECK_MEM_ZERO)
+    #elif defined(CI_CHECK_MEM_ZERO)
         wc_MemZero_Check(rng->drbg, sizeof(DRBG_internal));
     #endif
         rng->drbg = NULL;
@@ -2023,7 +2023,7 @@ int wc_FreeRng(WC_RNG* rng)
     rng->status = DRBG_NOT_INIT;
 #endif /* HAVE_HASHDRBG */
 
-#ifdef WOLFSSL_XILINX_CRYPT_VERSAL
+#ifdef CI_XILINX_CRYPT_VERSAL
     /* don't overwrite previously set error */
     if (wc_VersalTrngReset() && !ret)
         ret = WC_HW_E;
@@ -2052,7 +2052,7 @@ int wc_RNG_HealthTest_ex(int reseed, const byte* nonce, word32 nonceSz,
 {
     int ret = -1;
     DRBG_internal* drbg;
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
     DRBG_internal  drbg_var;
 #endif
 
@@ -2068,7 +2068,7 @@ int wc_RNG_HealthTest_ex(int reseed, const byte* nonce, word32 nonceSz,
         return ret;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     drbg = (DRBG_internal*)XMALLOC(sizeof(DRBG_internal), heap,
         DYNAMIC_TYPE_RNG);
     if (drbg == NULL) {
@@ -2112,7 +2112,7 @@ exit_rng_ht:
         ret = -1;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(drbg, heap, DYNAMIC_TYPE_RNG);
 #endif
 
@@ -2173,13 +2173,13 @@ const FLASH_QUALIFIER byte outputB_data[] = {
 static int wc_RNG_HealthTestLocal(int reseed, void* heap, int devId)
 {
     int ret = 0;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte* check;
 #else
     byte  check[RNG_HEALTH_TEST_CHECK_SIZE];
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     check = (byte*)XMALLOC(RNG_HEALTH_TEST_CHECK_SIZE, NULL,
                            DYNAMIC_TYPE_TMP_BUFFER);
     if (check == NULL) {
@@ -2188,7 +2188,7 @@ static int wc_RNG_HealthTestLocal(int reseed, void* heap, int devId)
 #endif
 
     if (reseed) {
-#ifdef WOLFSSL_USE_FLASHMEM
+#ifdef CI_USE_FLASHMEM
         byte* seedA = (byte*)XMALLOC(sizeof(seedA_data), heap,
                              DYNAMIC_TYPE_TMP_BUFFER);
         byte* reseedSeedA = (byte*)XMALLOC(sizeof(reseedSeedA_data), heap,
@@ -2222,7 +2222,7 @@ static int wc_RNG_HealthTestLocal(int reseed, void* heap, int devId)
                 ret = -1;
         }
 
-#ifdef WOLFSSL_USE_FLASHMEM
+#ifdef CI_USE_FLASHMEM
             XFREE(seedA, NULL, DYNAMIC_TYPE_TMP_BUFFER);
             XFREE(reseedSeedA, NULL, DYNAMIC_TYPE_TMP_BUFFER);
             XFREE(outputA, NULL, DYNAMIC_TYPE_TMP_BUFFER);
@@ -2230,7 +2230,7 @@ static int wc_RNG_HealthTestLocal(int reseed, void* heap, int devId)
 #endif
     }
     else {
-#ifdef WOLFSSL_USE_FLASHMEM
+#ifdef CI_USE_FLASHMEM
         byte* seedB = (byte*)XMALLOC(sizeof(seedB_data), heap,
                              DYNAMIC_TYPE_TMP_BUFFER);
         byte* outputB = (byte*)XMALLOC(sizeof(outputB_data), heap,
@@ -2248,10 +2248,10 @@ static int wc_RNG_HealthTestLocal(int reseed, void* heap, int devId)
         const byte* seedB = seedB_data;
         const byte* outputB = outputB_data;
 #endif
-#if defined(DEBUG_WOLFSSL)
-        WOLFSSL_MSG_EX("RNG_HEALTH_TEST_CHECK_SIZE = %d",
+#if defined(DEBUG_CI)
+        CI_MSG_EX("RNG_HEALTH_TEST_CHECK_SIZE = %d",
                         RNG_HEALTH_TEST_CHECK_SIZE);
-        WOLFSSL_MSG_EX("sizeof(seedB_data)         = %d",
+        CI_MSG_EX("sizeof(seedB_data)         = %d",
                         (int)sizeof(outputB_data));
 #endif
         ret = wc_RNG_HealthTest_ex(0, NULL, 0,
@@ -2260,16 +2260,16 @@ static int wc_RNG_HealthTestLocal(int reseed, void* heap, int devId)
                                    check, RNG_HEALTH_TEST_CHECK_SIZE,
                                    heap, devId);
         if (ret != 0) {
-            #if defined(DEBUG_WOLFSSL)
-            WOLFSSL_MSG_EX("RNG_HealthTest failed: err = %d", ret);
+            #if defined(DEBUG_CI)
+            CI_MSG_EX("RNG_HealthTest failed: err = %d", ret);
             #endif
         }
         else {
             ret = ConstantCompare(check, outputB,
                                 RNG_HEALTH_TEST_CHECK_SIZE);
             if (ret != 0) {
-                #if defined(DEBUG_WOLFSSL)
-                WOLFSSL_MSG_EX("Random ConstantCompare failed: err = %d", ret);
+                #if defined(DEBUG_CI)
+                CI_MSG_EX("Random ConstantCompare failed: err = %d", ret);
                 #endif
                 ret = -1;
             }
@@ -2292,14 +2292,14 @@ static int wc_RNG_HealthTestLocal(int reseed, void* heap, int devId)
             }
         }
 
-#ifdef WOLFSSL_USE_FLASHMEM
+#ifdef CI_USE_FLASHMEM
             XFREE(seedB, heap, DYNAMIC_TYPE_TMP_BUFFER);
             XFREE(outputB, heap, DYNAMIC_TYPE_TMP_BUFFER);
         }
 #endif
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(check, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -2322,14 +2322,14 @@ int wc_InitNetRandom(const char* configFile, wnr_hmac_key hmac_cb, int timeout)
     if (configFile == NULL || timeout < 0)
         return BAD_FUNC_ARG;
 
-#ifndef WOLFSSL_MUTEX_INITIALIZER
+#ifndef CI_MUTEX_INITIALIZER
     if (wnr_mutex_inited > 0) {
-        WOLFSSL_MSG("netRandom context already created, skipping");
+        CI_MSG("netRandom context already created, skipping");
         return 0;
     }
 
     if (wc_InitMutex(&wnr_mutex) != 0) {
-        WOLFSSL_MSG("Bad Init Mutex wnr_mutex");
+        CI_MSG("Bad Init Mutex wnr_mutex");
         return BAD_MUTEX_E;
     }
 
@@ -2337,12 +2337,12 @@ int wc_InitNetRandom(const char* configFile, wnr_hmac_key hmac_cb, int timeout)
 #endif
 
     if (wnr_inited > 0) {
-        WOLFSSL_MSG("netRandom context already created, skipping");
+        CI_MSG("netRandom context already created, skipping");
         return 0;
     }
 
     if (wc_LockMutex(&wnr_mutex) != 0) {
-        WOLFSSL_MSG("Bad Lock Mutex wnr_mutex");
+        CI_MSG("Bad Lock Mutex wnr_mutex");
         return BAD_MUTEX_E;
     }
 
@@ -2351,14 +2351,14 @@ int wc_InitNetRandom(const char* configFile, wnr_hmac_key hmac_cb, int timeout)
 
     /* create global wnr_context struct */
     if (wnr_create(&wnr_ctx) != WNR_ERROR_NONE) {
-        WOLFSSL_MSG("Error creating global netRandom context");
+        CI_MSG("Error creating global netRandom context");
         ret = RNG_FAILURE_E;
         goto out;
     }
 
     /* load config file */
     if (wnr_config_loadf(wnr_ctx, (char*)configFile) != WNR_ERROR_NONE) {
-        WOLFSSL_MSG("Error loading config file into netRandom context");
+        CI_MSG("Error loading config file into netRandom context");
         wnr_destroy(wnr_ctx);
         wnr_ctx = NULL;
         ret = RNG_FAILURE_E;
@@ -2367,7 +2367,7 @@ int wc_InitNetRandom(const char* configFile, wnr_hmac_key hmac_cb, int timeout)
 
     /* create/init polling mechanism */
     if (wnr_poll_create() != WNR_ERROR_NONE) {
-        WOLFSSL_MSG("Error initializing netRandom polling mechanism");
+        CI_MSG("Error initializing netRandom polling mechanism");
         wnr_destroy(wnr_ctx);
         wnr_ctx = NULL;
         ret = RNG_FAILURE_E;
@@ -2376,7 +2376,7 @@ int wc_InitNetRandom(const char* configFile, wnr_hmac_key hmac_cb, int timeout)
 
     /* validate config, set HMAC callback (optional) */
     if (wnr_setup(wnr_ctx, hmac_cb) != WNR_ERROR_NONE) {
-        WOLFSSL_MSG("Error setting up netRandom context");
+        CI_MSG("Error setting up netRandom context");
         wnr_destroy(wnr_ctx);
         wnr_ctx = NULL;
         wnr_poll_destroy();
@@ -2402,7 +2402,7 @@ int wc_FreeNetRandom(void)
     if (wnr_inited > 0) {
 
         if (wc_LockMutex(&wnr_mutex) != 0) {
-            WOLFSSL_MSG("Bad Lock Mutex wnr_mutex");
+            CI_MSG("Bad Lock Mutex wnr_mutex");
             return BAD_MUTEX_E;
         }
 
@@ -2414,7 +2414,7 @@ int wc_FreeNetRandom(void)
 
         wc_UnLockMutex(&wnr_mutex);
 
-#ifndef WOLFSSL_MUTEX_INITIALIZER
+#ifndef CI_MUTEX_INITIALIZER
         wc_FreeMutex(&wnr_mutex);
         wnr_mutex_inited = 0;
 #endif
@@ -2431,7 +2431,7 @@ int wc_FreeNetRandom(void)
 #if defined(HAVE_INTEL_RDRAND) || defined(HAVE_INTEL_RDSEED) || \
     defined(HAVE_AMD_RDSEED)
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     /* need more retries if multiple cores */
     #define INTELRD_RETRY (32 * 8)
 #else
@@ -2480,7 +2480,7 @@ static WC_INLINE int IntelRDseed64_r(word64* rnd)
     return -1;
 }
 
-#ifndef WOLFSSL_LINUXKM
+#ifndef CI_LINUXKM
 /* return 0 on success */
 static int wc_GenerateSeed_IntelRD(OS_Seed* os, byte* output, word32 sz)
 {
@@ -2651,7 +2651,7 @@ static int wc_GenerateRand_IntelRD(OS_Seed* os, byte* output, word32 sz)
         return 0;
     }
 
-#elif defined(WOLFSSL_SGX)
+#elif defined(CI_SGX)
 
 int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
 {
@@ -2743,10 +2743,10 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
 }
 #endif /* defined(HAVE_RTP_SYS) || (defined(RTPLATFORM) && (RTPLATFORM != 0)) */
 
-#elif (defined(WOLFSSL_ATMEL) || defined(WOLFSSL_ATECC_RNG)) && \
-      !defined(WOLFSSL_PIC32MZ_RNG)
+#elif (defined(CI_ATMEL) || defined(CI_ATECC_RNG)) && \
+      !defined(CI_PIC32MZ_RNG)
     /* enable ATECC RNG unless using PIC32MZ one instead */
-    #include <wolfssl/wolfcrypt/port/atmel/atmel.h>
+    #include <ci/wolfcrypt/port/atmel/atmel.h>
 
     int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
     {
@@ -2772,14 +2772,14 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
             #define PIC32_SEED_COUNT _CP0_GET_COUNT
         #endif
     #else
-        #if !defined(WOLFSSL_MICROCHIP_PIC32MZ)
+        #if !defined(CI_MICROCHIP_PIC32MZ)
             #include <peripheral/timer.h>
         #endif
         extern word32 ReadCoreTimer(void);
         #define PIC32_SEED_COUNT ReadCoreTimer
     #endif
 
-    #ifdef WOLFSSL_PIC32MZ_RNG
+    #ifdef CI_PIC32MZ_RNG
         #include "xc.h"
         int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
         {
@@ -2827,7 +2827,7 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
             } while(size);
             return 0;
         }
-    #else  /* WOLFSSL_PIC32MZ_RNG */
+    #else  /* CI_PIC32MZ_RNG */
         /* uses the core timer, in nanoseconds to seed srand */
         int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
         {
@@ -2841,7 +2841,7 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
             }
             return 0;
         }
-    #endif /* WOLFSSL_PIC32MZ_RNG */
+    #endif /* CI_PIC32MZ_RNG */
 
 #elif defined(FREESCALE_K70_RNGA) || defined(FREESCALE_RNGA)
     /*
@@ -2967,7 +2967,7 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
         return RAN_BLOCK_E;
     }
 
-#elif !defined(WOLFSSL_CAAM) && \
+#elif !defined(CI_CAAM) && \
     (defined(FREESCALE_MQX) || defined(FREESCALE_KSDK_MQX) || \
      defined(FREESCALE_KSDK_BM) || defined(FREESCALE_FREE_RTOS))
     /*
@@ -2976,7 +2976,7 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
      */
     #define USE_TEST_GENSEED
 
-#elif defined(WOLFSSL_SILABS_SE_ACCEL)
+#elif defined(CI_SILABS_SE_ACCEL)
     int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
     {
         (void)os;
@@ -2987,7 +2987,7 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
      /* Generate a RNG seed using the hardware random number generator
       * on the STM32F2/F4/F7/L4. */
 
-    #ifdef WOLFSSL_STM32_CUBEMX
+    #ifdef CI_STM32_CUBEMX
     int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
     {
         int ret;
@@ -2995,7 +2995,7 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
         word32 i = 0;
         (void)os;
 
-        ret = wolfSSL_CryptHwMutexLock();
+        ret = cI_CryptHwMutexLock();
         if (ret != 0) {
             return ret;
         }
@@ -3016,7 +3016,7 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
                 /* Single byte at a time */
                 uint32_t tmpRng = 0;
                 if (HAL_RNG_GenerateRandomNumber(&hrng, &tmpRng) != HAL_OK) {
-                    wolfSSL_CryptHwMutexUnLock();
+                    cI_CryptHwMutexUnLock();
                     return RAN_BLOCK_E;
                 }
                 output[i++] = (byte)tmpRng;
@@ -3024,7 +3024,7 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
             else {
                 /* Use native 32 instruction */
                 if (HAL_RNG_GenerateRandomNumber(&hrng, (uint32_t*)&output[i]) != HAL_OK) {
-                    wolfSSL_CryptHwMutexUnLock();
+                    cI_CryptHwMutexUnLock();
                     return RAN_BLOCK_E;
                 }
                 i += sizeof(word32);
@@ -3033,11 +3033,11 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
 
         HAL_RNG_DeInit(&hrng);
 
-        wolfSSL_CryptHwMutexUnLock();
+        cI_CryptHwMutexUnLock();
 
         return 0;
     }
-    #elif defined(WOLFSSL_STM32F427_RNG) || defined(WOLFSSL_STM32_RNG_NOLIB) \
+    #elif defined(CI_STM32F427_RNG) || defined(CI_STM32_RNG_NOLIB) \
         || defined(STM32_NUTTX_RNG)
 
     #ifdef STM32_NUTTX_RNG
@@ -3063,7 +3063,7 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
         word32 i;
         (void)os;
 
-        ret = wolfSSL_CryptHwMutexLock();
+        ret = cI_CryptHwMutexLock();
         if (ret != 0) {
             return ret;
         }
@@ -3083,7 +3083,7 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
         /* verify no errors, make sure SEIS and CEIS bits are 0
          * in RNG->SR register */
         if (WC_RNG_SR & (RNG_SR_SECS | RNG_SR_CECS)) {
-            wolfSSL_CryptHwMutexUnLock();
+            cI_CryptHwMutexUnLock();
             return RNG_FAILURE_E;
         }
 
@@ -3095,7 +3095,7 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
             output[i] = WC_RNG_DR;
         }
 
-        wolfSSL_CryptHwMutexUnLock();
+        cI_CryptHwMutexUnLock();
 
         return 0;
     }
@@ -3109,7 +3109,7 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
         word32 i;
         (void)os;
 
-        ret = wolfSSL_CryptHwMutexLock();
+        ret = cI_CryptHwMutexLock();
         if (ret != 0) {
             return ret;
         }
@@ -3125,7 +3125,7 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
 
         /* verify no errors with RNG_CLK or Seed */
         if (RNG_GetFlagStatus(RNG_FLAG_SECS | RNG_FLAG_CECS) != RESET) {
-            wolfSSL_CryptHwMutexUnLock();
+            cI_CryptHwMutexUnLock();
             return RNG_FAILURE_E;
         }
 
@@ -3137,13 +3137,13 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
             output[i] = RNG_GetRandomNumber();
         }
 
-        wolfSSL_CryptHwMutexUnLock();
+        cI_CryptHwMutexUnLock();
 
         return 0;
     }
-    #endif /* WOLFSSL_STM32_CUBEMX */
+    #endif /* CI_STM32_CUBEMX */
 
-#elif defined(WOLFSSL_TIRTOS)
+#elif defined(CI_TIRTOS)
     #warning "potential for not enough entropy, currently being used for testing"
     #include <xdc/runtime/Timestamp.h>
     #include <stdlib.h>
@@ -3162,7 +3162,7 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
         return 0;
     }
 
-#elif defined(WOLFSSL_PB)
+#elif defined(CI_PB)
 
     int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
     {
@@ -3175,7 +3175,7 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
         return 0;
     }
 
-#elif defined(WOLFSSL_NUCLEUS)
+#elif defined(CI_NUCLEUS)
 #include "nucleus.h"
 #include "kernel/plus_common.h"
 
@@ -3194,7 +3194,7 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
 
     return 0;
 }
-#elif defined(WOLFSSL_DEOS) && !defined(CUSTOM_RAND_GENERATE)
+#elif defined(CI_DEOS) && !defined(CUSTOM_RAND_GENERATE)
     #include "stdlib.h"
 
     #warning "potential for not enough entropy, currently being used for testing Deos"
@@ -3214,8 +3214,8 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
 
         return 0;
     }
-#elif defined(WOLFSSL_VXWORKS)
-    #ifdef WOLFSSL_VXWORKS_6_x
+#elif defined(CI_VXWORKS)
+    #ifdef CI_VXWORKS_6_x
         #include "stdlib.h"
         #warning "potential for not enough entropy, currently being used for testing"
         int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
@@ -3254,7 +3254,7 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
             #endif
 
             /*
-              wolfSSL can request 52 Bytes of random bytes. We need to add
+              cI can request 52 Bytes of random bytes. We need to add
               buffer to the entropy pool to ensure we can get more than 32 Bytes.
               Because VxWorks has entropy limits (ENTROPY_MIN and ENTROPY_MAX)
               defined as 256 and 1024 bits, see randomSWNumGenLib.c.
@@ -3288,7 +3288,7 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
             return 0;
         }
     #endif
-#elif defined(WOLFSSL_NRF51) || defined(WOLFSSL_NRF5x)
+#elif defined(CI_NRF51) || defined(CI_NRF5x)
     #include "app_error.h"
     #include "nrf_drv_rng.h"
     int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
@@ -3341,12 +3341,12 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
         }
 
         if (wnr_mutex_init == 0) {
-            WOLFSSL_MSG("netRandom context must be created before use");
+            CI_MSG("netRandom context must be created before use");
             return RNG_FAILURE_E;
         }
 
         if (wc_LockMutex(&wnr_mutex) != 0) {
-            WOLFSSL_MSG("Bad Lock Mutex wnr_mutex");
+            CI_MSG("Bad Lock Mutex wnr_mutex");
             return BAD_MUTEX_E;
         }
 
@@ -3393,7 +3393,7 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
         return 0;
     }
 
-#elif defined(WOLFSSL_WICED)
+#elif defined(CI_WICED)
     int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
     {
         int ret;
@@ -3411,7 +3411,7 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
         return ret;
     }
 
-#elif defined(WOLFSSL_NETBURNER)
+#elif defined(CI_NETBURNER)
     #warning using NetBurner pseudo random GetRandomByte for seed
     int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
     {
@@ -3445,9 +3445,9 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
         return 0;
     }
 
-#elif defined(WOLFSSL_CAAM)
+#elif defined(CI_CAAM)
 
-    #include <wolfssl/wolfcrypt/port/caam/wolfcaam.h>
+    #include <ci/wolfcrypt/port/caam/wolfcaam.h>
 
     int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
     {
@@ -3482,7 +3482,7 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
             if (ret != WC_NO_ERR_TRACE(RAN_BLOCK_E) && ret != 0) {
                 return ret;
             }
-#ifndef WOLFSSL_IMXRT1170_CAAM
+#ifndef CI_IMXRT1170_CAAM
             usleep(100);
 #endif
         }
@@ -3497,7 +3497,7 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
         return ret;
     }
 
-#elif defined(WOLFSSL_APACHE_MYNEWT)
+#elif defined(CI_APACHE_MYNEWT)
 
     #include <stdlib.h>
     #include "os/os_time.h"
@@ -3589,10 +3589,10 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
         return ret;
     }
 
-#elif defined(WOLFSSL_ESPIDF)
+#elif defined(CI_ESPIDF)
 
     /* Espressif */
-    #if defined(WOLFSSL_ESP32) || defined(WOLFSSL_ESPWROOM32SE)
+    #if defined(CI_ESP32) || defined(CI_ESPWROOM32SE)
 
         /* Espressif ESP32 */
         #include <esp_system.h>
@@ -3618,15 +3618,15 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
             return 0;
         }
 
-    #elif defined(WOLFSSL_ESP8266)
+    #elif defined(CI_ESP8266)
 
         /* Espressif ESP8266 */
         #include <esp_system.h>
 
         int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
         {
-    #if defined(DEBUG_WOLFSSL)
-            WOLFSSL_ENTER("ESP8266 Random");
+    #if defined(DEBUG_CI)
+            CI_ENTER("ESP8266 Random");
     #endif
             word32 rand;
             while (sz > 0) {
@@ -3642,9 +3642,9 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
 
             return 0;
         }
-    #endif /* end WOLFSSL_ESPIDF */
+    #endif /* end CI_ESPIDF */
 
-#elif defined(WOLFSSL_LINUXKM)
+#elif defined(CI_LINUXKM)
     #include <linux/random.h>
     int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
     {
@@ -3655,7 +3655,7 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
         return 0;
     }
 
-#elif defined(WOLFSSL_RENESAS_TSIP)
+#elif defined(CI_RENESAS_TSIP)
 
     int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
     {
@@ -3664,11 +3664,11 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
     }
 
 
-#elif defined(WOLFSSL_SCE) && !defined(WOLFSSL_SCE_NO_TRNG)
+#elif defined(CI_SCE) && !defined(CI_SCE_NO_TRNG)
     #include "hal_data.h"
 
-    #ifndef WOLFSSL_SCE_TRNG_HANDLE
-        #define WOLFSSL_SCE_TRNG_HANDLE g_sce_trng
+    #ifndef CI_SCE_TRNG_HANDLE
+        #define CI_SCE_TRNG_HANDLE g_sce_trng
     #endif
 
     int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
@@ -3677,8 +3677,8 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
         word32 blocks;
         word32 len = sz;
 
-        ret = WOLFSSL_SCE_TRNG_HANDLE.p_api->open(WOLFSSL_SCE_TRNG_HANDLE.p_ctrl,
-                                                  WOLFSSL_SCE_TRNG_HANDLE.p_cfg);
+        ret = CI_SCE_TRNG_HANDLE.p_api->open(CI_SCE_TRNG_HANDLE.p_ctrl,
+                                                  CI_SCE_TRNG_HANDLE.p_cfg);
         if (ret != SSP_SUCCESS && ret != SSP_ERR_CRYPTO_ALREADY_OPEN) {
             /* error opening TRNG driver */
             return -1;
@@ -3686,7 +3686,7 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
 
         blocks = sz / sizeof(word32);
         if (blocks > 0) {
-            ret = WOLFSSL_SCE_TRNG_HANDLE.p_api->read(WOLFSSL_SCE_TRNG_HANDLE.p_ctrl,
+            ret = CI_SCE_TRNG_HANDLE.p_api->read(CI_SCE_TRNG_HANDLE.p_ctrl,
                                                        (word32*)output, blocks);
             if (ret != SSP_SUCCESS) {
                 return -1;
@@ -3700,7 +3700,7 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
             if (len > sizeof(word32)) {
                 return -1;
             }
-            ret = WOLFSSL_SCE_TRNG_HANDLE.p_api->read(WOLFSSL_SCE_TRNG_HANDLE.p_ctrl,
+            ret = CI_SCE_TRNG_HANDLE.p_api->read(CI_SCE_TRNG_HANDLE.p_ctrl,
                                                       (word32*)&tmp, 1);
             if (ret != SSP_SUCCESS) {
                 return -1;
@@ -3708,7 +3708,7 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
             XMEMCPY(output + (blocks * sizeof(word32)), (byte*)&tmp, len);
         }
 
-        ret = WOLFSSL_SCE_TRNG_HANDLE.p_api->close(WOLFSSL_SCE_TRNG_HANDLE.p_ctrl);
+        ret = CI_SCE_TRNG_HANDLE.p_api->close(CI_SCE_TRNG_HANDLE.p_ctrl);
         if (ret != SSP_SUCCESS) {
             /* error opening TRNG driver */
             return -1;
@@ -3740,7 +3740,7 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
         return 0;
     }
 
-#elif defined(WOLFSSL_ZEPHYR)
+#elif defined(CI_ZEPHYR)
 
     #include <version.h>
 
@@ -3770,7 +3770,7 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
         return 0;
     }
 
-#elif defined(WOLFSSL_TELIT_M2MB)
+#elif defined(CI_TELIT_M2MB)
 
         #include "stdlib.h"
         static long get_timestamp(void) {
@@ -3796,8 +3796,8 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
             }
             return 0;
         }
-#elif defined(WOLFSSL_SE050) && !defined(WOLFSSL_SE050_NO_TRNG)
-     #include <wolfssl/wolfcrypt/port/nxp/se050_port.h>
+#elif defined(CI_SE050) && !defined(CI_SE050_NO_TRNG)
+     #include <ci/wolfcrypt/port/nxp/se050_port.h>
 
     int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz){
         int ret = 0;
@@ -3807,10 +3807,10 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
         if (output == NULL) {
             return BUFFER_E;
         }
-        ret = wolfSSL_CryptHwMutexLock();
+        ret = cI_CryptHwMutexLock();
         if (ret == 0) {
             ret = se050_get_random_number(sz, output);
-            wolfSSL_CryptHwMutexUnLock();
+            cI_CryptHwMutexUnLock();
         }
         return ret;
     }
@@ -3826,7 +3826,7 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
                 output[i] = (byte)rand();
             return 0;
         }
-#elif defined(WOLFSSL_MAXQ108X) || defined(WOLFSSL_MAXQ1065)
+#elif defined(CI_MAXQ108X) || defined(CI_MAXQ1065)
 
     int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
     {
@@ -3834,7 +3834,7 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
 
         return maxq10xx_random(output, sz);
     }
-#elif defined(WOLFSSL_GETRANDOM)
+#elif defined(CI_GETRANDOM)
 
     /* getrandom() was added to the Linux kernel in version 3.17.
      * Added to glibc in version 2.25. */
@@ -3865,7 +3865,7 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
         return ret;
     }
 
-#elif defined(CY_USING_HAL) && defined(COMPONENT_WOLFSSL)
+#elif defined(CY_USING_HAL) && defined(COMPONENT_CI)
 
     /* Infineon/Cypress HAL RNG implementation */
     int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
@@ -3899,13 +3899,13 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
         return 0;
     }
 
-#elif defined(WOLFSSL_SAFERTOS) || defined(WOLFSSL_LEANPSK) || \
-      defined(WOLFSSL_IAR_ARM)  || defined(WOLFSSL_MDK_ARM) || \
-      defined(WOLFSSL_uITRON4)  || defined(WOLFSSL_uTKERNEL2) || \
-      defined(WOLFSSL_LPC43xx)  || defined(NO_STM32_RNG) || \
-      defined(MBED)             || defined(WOLFSSL_EMBOS) || \
-      defined(WOLFSSL_GENSEED_FORTEST) || defined(WOLFSSL_CHIBIOS) || \
-      defined(WOLFSSL_CONTIKI)  || defined(WOLFSSL_AZSPHERE)
+#elif defined(CI_SAFERTOS) || defined(CI_LEANPSK) || \
+      defined(CI_IAR_ARM)  || defined(CI_MDK_ARM) || \
+      defined(CI_uITRON4)  || defined(CI_uTKERNEL2) || \
+      defined(CI_LPC43xx)  || defined(NO_STM32_RNG) || \
+      defined(MBED)             || defined(CI_EMBOS) || \
+      defined(CI_GENSEED_FORTEST) || defined(CI_CHIBIOS) || \
+      defined(CI_CONTIKI)  || defined(CI_AZSPHERE)
 
     /* these platforms do not have a default random seed and
        you'll need to implement your own wc_GenerateSeed or define via
@@ -4002,22 +4002,22 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
 
     #ifndef NO_DEV_URANDOM /* way to disable use of /dev/urandom */
         os->fd = open("/dev/urandom", O_RDONLY);
-        #if defined(DEBUG_WOLFSSL)
-            WOLFSSL_MSG("opened /dev/urandom.");
+        #if defined(DEBUG_CI)
+            CI_MSG("opened /dev/urandom.");
         #endif
         if (os->fd == -1)
     #endif
         {
             /* may still have /dev/random */
             os->fd = open("/dev/random", O_RDONLY);
-    #if defined(DEBUG_WOLFSSL)
-            WOLFSSL_MSG("opened /dev/random.");
+    #if defined(DEBUG_CI)
+            CI_MSG("opened /dev/random.");
     #endif
             if (os->fd == -1)
                 return OPEN_RAN_E;
         }
-    #if defined(DEBUG_WOLFSSL)
-        WOLFSSL_MSG("rnd read...");
+    #if defined(DEBUG_CI)
+        CI_MSG("rnd read...");
     #endif
         while (sz) {
             int len = (int)read(os->fd, output, sz);
@@ -4064,7 +4064,7 @@ int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
 #endif
 /* End wc_GenerateSeed */
 
-#if defined(CUSTOM_RAND_GENERATE_BLOCK) && defined(WOLFSSL_KCAPI)
+#if defined(CUSTOM_RAND_GENERATE_BLOCK) && defined(CI_KCAPI)
 #include <fcntl.h>
 int wc_hwrng_generate_block(byte *output, word32 sz)
 {

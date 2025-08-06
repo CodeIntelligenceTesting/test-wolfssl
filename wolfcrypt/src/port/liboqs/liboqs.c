@@ -1,15 +1,15 @@
 /* liboqs.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -31,12 +31,12 @@ implementations for Post-Quantum cryptography algorithms.
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/types.h>
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/types.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/error-crypt.h>
 
-#include <wolfssl/wolfcrypt/port/liboqs/liboqs.h>
+#include <ci/wolfcrypt/port/liboqs/liboqs.h>
 
 #if defined(HAVE_LIBOQS)
 
@@ -44,12 +44,12 @@ implementations for Post-Quantum cryptography algorithms.
 static WC_RNG liboqsDefaultRNG;
 static WC_RNG* liboqsCurrentRNG;
 
-static wolfSSL_Mutex liboqsRNGMutex;
+static cI_Mutex liboqsRNGMutex;
 
 static int liboqs_init = 0;
 
 
-static void wolfSSL_liboqsGetRandomData(uint8_t* buffer, size_t numOfBytes)
+static void cI_liboqsGetRandomData(uint8_t* buffer, size_t numOfBytes)
 {
     int ret;
     word32 numOfBytes_word32;
@@ -63,16 +63,16 @@ static void wolfSSL_liboqsGetRandomData(uint8_t* buffer, size_t numOfBytes)
             /* ToDo: liboqs exits program if RNG fails,
              * not sure what to do here
              */
-            WOLFSSL_MSG_EX(
+            CI_MSG_EX(
                 "wc_RNG_GenerateBlock(..., %u) failed with ret %d "
-                "in wolfSSL_liboqsGetRandomData().", numOfBytes_word32, ret
+                "in cI_liboqsGetRandomData().", numOfBytes_word32, ret
                 );
             abort();
         }
     }
 }
 
-int wolfSSL_liboqsInit(void)
+int cI_liboqsInit(void)
 {
     int ret = 0;
 
@@ -93,20 +93,20 @@ int wolfSSL_liboqsInit(void)
         liboqsCurrentRNG = &liboqsDefaultRNG;
         wc_UnLockMutex(&liboqsRNGMutex);
 
-        OQS_randombytes_custom_algorithm(wolfSSL_liboqsGetRandomData);
+        OQS_randombytes_custom_algorithm(cI_liboqsGetRandomData);
     }
 
     return ret;
 }
 
-void wolfSSL_liboqsClose(void)
+void cI_liboqsClose(void)
 {
     wc_FreeRng(&liboqsDefaultRNG);
 }
 
-int wolfSSL_liboqsRngMutexLock(WC_RNG* rng)
+int cI_liboqsRngMutexLock(WC_RNG* rng)
 {
-    int ret = wolfSSL_liboqsInit();
+    int ret = cI_liboqsInit();
     if (ret == 0) {
         ret = wc_LockMutex(&liboqsRNGMutex);
     }
@@ -117,7 +117,7 @@ int wolfSSL_liboqsRngMutexLock(WC_RNG* rng)
     return ret;
 }
 
-int wolfSSL_liboqsRngMutexUnlock(void)
+int cI_liboqsRngMutexUnlock(void)
 {
     liboqsCurrentRNG = &liboqsDefaultRNG;
 

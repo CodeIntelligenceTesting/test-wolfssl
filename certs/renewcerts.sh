@@ -63,7 +63,7 @@ run_renewcerts(){
     echo ""
 
     #move the custom cnf into our working directory
-    cp renewcerts/wolfssl.cnf wolfssl.cnf || exit 1
+    cp renewcerts/ci.cnf ci.cnf || exit 1
 
     # To generate these all in sha1 add the flag "-sha1" on appropriate lines
     # That is all lines beginning with:  "openssl req"
@@ -74,10 +74,10 @@ run_renewcerts(){
     echo "Updating 2048-bit client-uri-cert.pem"
     echo ""
     #pipe the following arguments to openssl req...
-    echo -e "US\\nMontana\\nBozeman\\nwolfSSL_2048\\nURI\\nwww.wolfssl.com\\ninfo@wolfssl.com\\n.\\n.\\n" | openssl req -new -key client-key.pem -config ./wolfssl.cnf -nodes -out client-cert.csr
+    echo -e "US\\nMontana\\nBozeman\\ncI_2048\\nURI\\nwww.ci.com\\ninfo@ci.com\\n.\\n.\\n" | openssl req -new -key client-key.pem -config ./ci.cnf -nodes -out client-cert.csr
     check_result $? "Step 1"
 
-    openssl x509 -req -in client-cert.csr -days 1000 -extfile wolfssl.cnf -extensions uri -signkey client-key.pem -out client-uri-cert.pem
+    openssl x509 -req -in client-cert.csr -days 1000 -extfile ci.cnf -extensions uri -signkey client-key.pem -out client-uri-cert.pem
     check_result $? "Step 2"
     rm client-cert.csr
 
@@ -111,11 +111,11 @@ run_renewcerts(){
     echo "Updating 2048-bit client-absolute-urn.pem"
     echo ""
     #pipe the following arguments to openssl req...
-    echo -e "US\\nMontana\\nBozeman\\nwolfSSL_2048\\nABSOLUTE_URN\\nwww.wolfssl.com\\ninfo@wolfssl.com\\n.\\n.\\n" | openssl req -new -key client-key.pem -config ./wolfssl.cnf -nodes -out client-cert.csr
+    echo -e "US\\nMontana\\nBozeman\\ncI_2048\\nABSOLUTE_URN\\nwww.ci.com\\ninfo@ci.com\\n.\\n.\\n" | openssl req -new -key client-key.pem -config ./ci.cnf -nodes -out client-cert.csr
     check_result $? "Step 1"
 
 
-    openssl x509 -req -in client-cert.csr -days 1000 -extfile wolfssl.cnf -extensions absolute_urn -signkey client-key.pem -out client-absolute-urn.pem
+    openssl x509 -req -in client-cert.csr -days 1000 -extfile ci.cnf -extensions absolute_urn -signkey client-key.pem -out client-absolute-urn.pem
     check_result $? "Step 2"
     rm client-cert.csr
 
@@ -131,11 +131,11 @@ run_renewcerts(){
     echo "Updating 2048-bit client-relative-uri.pem"
     echo ""
     #pipe the following arguments to openssl req...
-    echo -e "US\\nMontana\\nBozeman\\nwolfSSL_2048\\nRELATIVE_URI\\nwww.wolfssl.com\\ninfo@wolfssl.com\\n.\\n.\\n" | openssl req -new -key client-key.pem -config ./wolfssl.cnf -nodes -out client-cert.csr
+    echo -e "US\\nMontana\\nBozeman\\ncI_2048\\nRELATIVE_URI\\nwww.ci.com\\ninfo@ci.com\\n.\\n.\\n" | openssl req -new -key client-key.pem -config ./ci.cnf -nodes -out client-cert.csr
     check_result $? "Step 1"
 
 
-    openssl x509 -req -in client-cert.csr -days 1000 -extfile wolfssl.cnf -extensions relative_uri -signkey client-key.pem -out client-relative-uri.pem
+    openssl x509 -req -in client-cert.csr -days 1000 -extfile ci.cnf -extensions relative_uri -signkey client-key.pem -out client-relative-uri.pem
     check_result $? "Step 2"
     rm client-cert.csr
 
@@ -150,11 +150,11 @@ run_renewcerts(){
     echo "Updating 2048-bit client-cert-ext.pem"
     echo ""
     #pipe the following arguments to openssl req...
-    echo -e "US\\nMontana\\nBozeman\\nwolfSSL_2048\\nProgramming-2048\\nwww.wolfssl.com\\ninfo@wolfssl.com\\n.\\n.\\n" | openssl req -new -key client-key.pem -config ./wolfssl.cnf -nodes -out client-cert.csr
+    echo -e "US\\nMontana\\nBozeman\\ncI_2048\\nProgramming-2048\\nwww.ci.com\\ninfo@ci.com\\n.\\n.\\n" | openssl req -new -key client-key.pem -config ./ci.cnf -nodes -out client-cert.csr
     check_result $? "Step 1"
 
 
-    openssl x509 -req -in client-cert.csr -days 1000 -extfile wolfssl.cnf -extensions client_cert_ext -signkey client-key.pem -out client-cert-ext.pem
+    openssl x509 -req -in client-cert.csr -days 1000 -extfile ci.cnf -extensions client_cert_ext -signkey client-key.pem -out client-cert-ext.pem
     check_result $? "Step 2"
     rm client-cert.csr
 
@@ -171,11 +171,11 @@ run_renewcerts(){
     echo "Updating 2048-bit client-crl-dist.pem"
     echo ""
     #pipe the following arguments to openssl req...
-    echo -e "US\\nMontana\\nBozeman\\nwolfSSL_2048\\nCRL_DIST\\nwww.wolfssl.com\\ninfo@wolfssl.com\\n.\\n.\\n" | openssl req -new -key client-key.pem -config ./wolfssl.cnf -nodes -out client-cert.csr
+    echo -e "US\\nMontana\\nBozeman\\ncI_2048\\nCRL_DIST\\nwww.ci.com\\ninfo@ci.com\\n.\\n.\\n" | openssl req -new -key client-key.pem -config ./ci.cnf -nodes -out client-cert.csr
     check_result $? "Step 1"
 
 
-    openssl x509 -req -in client-cert.csr -days 1000 -extfile wolfssl.cnf -extensions crl_dist_points -signkey client-key.pem -out client-crl-dist.pem
+    openssl x509 -req -in client-cert.csr -days 1000 -extfile ci.cnf -extensions crl_dist_points -signkey client-key.pem -out client-crl-dist.pem
     check_result $? "Step 2"
     rm client-cert.csr
 
@@ -192,11 +192,11 @@ run_renewcerts(){
     echo "Updating 2048-bit client-cert.pem"
     echo ""
     #pipe the following arguments to openssl req...
-    echo -e "US\\nMontana\\nBozeman\\nwolfSSL_2048\\nProgramming-2048\\nwww.wolfssl.com\\ninfo@wolfssl.com\\n.\\n.\\n" | openssl req -new -key client-key.pem -config ./wolfssl.cnf -nodes -out client-cert.csr
+    echo -e "US\\nMontana\\nBozeman\\ncI_2048\\nProgramming-2048\\nwww.ci.com\\ninfo@ci.com\\n.\\n.\\n" | openssl req -new -key client-key.pem -config ./ci.cnf -nodes -out client-cert.csr
     check_result $? "Step 1"
 
 
-    openssl x509 -req -in client-cert.csr -days 1000 -extfile wolfssl.cnf -extensions wolfssl_opts -signkey client-key.pem -out client-cert.pem
+    openssl x509 -req -in client-cert.csr -days 1000 -extfile ci.cnf -extensions ci_opts -signkey client-key.pem -out client-cert.pem
     check_result $? "Step 2"
     rm client-cert.csr
 
@@ -212,11 +212,11 @@ run_renewcerts(){
     echo "Updating 1024-bit client-cert.pem"
     echo ""
     #pipe the following arguments to openssl req...
-    echo -e "US\\nMontana\\nBozeman\\nwolfSSL_1024\\nProgramming-1024\\nwww.wolfssl.com\\ninfo@wolfssl.com\\n.\\n.\\n" | openssl req -new -key ./1024/client-key.pem -config ./wolfssl.cnf -nodes -out ./1024/client-cert.csr
+    echo -e "US\\nMontana\\nBozeman\\ncI_1024\\nProgramming-1024\\nwww.ci.com\\ninfo@ci.com\\n.\\n.\\n" | openssl req -new -key ./1024/client-key.pem -config ./ci.cnf -nodes -out ./1024/client-cert.csr
     check_result $? "Step 1"
 
 
-    openssl x509 -req -in ./1024/client-cert.csr -days 1000 -extfile wolfssl.cnf -extensions wolfssl_opts -signkey ./1024/client-key.pem -out ./1024/client-cert.pem
+    openssl x509 -req -in ./1024/client-cert.csr -days 1000 -extfile ci.cnf -extensions ci_opts -signkey ./1024/client-key.pem -out ./1024/client-cert.pem
     check_result $? "Step 2"
     rm ./1024/client-cert.csr
 
@@ -231,10 +231,10 @@ run_renewcerts(){
     echo "Updating 3072-bit client-cert.pem"
     echo ""
     #pipe the following arguments to openssl req...
-    echo -e "US\\nMontana\\nBozeman\\nwolfSSL_3072\\nProgramming-3072\\nwww.wolfssl.com\\ninfo@wolfssl.com\\n.\\n.\\n" | openssl req -new -key ./3072/client-key.pem -config ./wolfssl.cnf -nodes -out ./3072/client-cert.csr
+    echo -e "US\\nMontana\\nBozeman\\ncI_3072\\nProgramming-3072\\nwww.ci.com\\ninfo@ci.com\\n.\\n.\\n" | openssl req -new -key ./3072/client-key.pem -config ./ci.cnf -nodes -out ./3072/client-cert.csr
     check_result $? "Step 1"
 
-    openssl x509 -req -in ./3072/client-cert.csr -days 1000 -extfile wolfssl.cnf -extensions wolfssl_opts -signkey ./3072/client-key.pem -out ./3072/client-cert.pem
+    openssl x509 -req -in ./3072/client-cert.csr -days 1000 -extfile ci.cnf -extensions ci_opts -signkey ./3072/client-key.pem -out ./3072/client-cert.pem
     check_result $? "Step 2"
     rm ./3072/client-cert.csr
 
@@ -255,10 +255,10 @@ run_renewcerts(){
     echo "Updating 4096-bit client-cert.pem"
     echo ""
     #pipe the following arguments to openssl req...
-    echo -e "US\\nMontana\\nBozeman\\nwolfSSL_4096\\nProgramming-4096\\nwww.wolfssl.com\\ninfo@wolfssl.com\\n.\\n.\\n" | openssl req -new -key ./4096/client-key.pem -config ./wolfssl.cnf -nodes -out ./4096/client-cert.csr
+    echo -e "US\\nMontana\\nBozeman\\ncI_4096\\nProgramming-4096\\nwww.ci.com\\ninfo@ci.com\\n.\\n.\\n" | openssl req -new -key ./4096/client-key.pem -config ./ci.cnf -nodes -out ./4096/client-cert.csr
     check_result $? "Step 1"
 
-    openssl x509 -req -in ./4096/client-cert.csr -days 1000 -extfile wolfssl.cnf -extensions wolfssl_opts -signkey ./4096/client-key.pem -out ./4096/client-cert.pem
+    openssl x509 -req -in ./4096/client-cert.csr -days 1000 -extfile ci.cnf -extensions ci_opts -signkey ./4096/client-key.pem -out ./4096/client-cert.pem
     check_result $? "Step 2"
     rm ./4096/client-cert.csr
 
@@ -278,10 +278,10 @@ run_renewcerts(){
     echo "Updating ca-cert.pem"
     echo ""
     #pipe the following arguments to openssl req...
-    echo -e  "US\\nMontana\\nBozeman\\nSawtooth\\nConsulting\\nwww.wolfssl.com\\ninfo@wolfssl.com\\n.\\n.\\n" | openssl req -new -key ca-key.pem -config ./wolfssl.cnf -nodes -out ca-cert.csr
+    echo -e  "US\\nMontana\\nBozeman\\nSawtooth\\nConsulting\\nwww.ci.com\\ninfo@ci.com\\n.\\n.\\n" | openssl req -new -key ca-key.pem -config ./ci.cnf -nodes -out ca-cert.csr
     check_result $? "Step 1"
 
-    openssl x509 -req -in ca-cert.csr -days 1000 -extfile wolfssl.cnf -extensions wolfssl_opts -signkey ca-key.pem -out ca-cert.pem
+    openssl x509 -req -in ca-cert.csr -days 1000 -extfile ci.cnf -extensions ci_opts -signkey ca-key.pem -out ca-cert.pem
     check_result $? "Step 2"
     rm ca-cert.csr
 
@@ -296,10 +296,10 @@ run_renewcerts(){
     echo "Updating ca-cert-chain.der"
     echo ""
     #pipe the following arguments to openssl req...
-    echo -e  "US\\nMontana\\nBozeman\\nSawtooth\\nConsulting\\nwww.wolfssl.com\\ninfo@wolfssl.com\\n.\\n.\\n" | openssl req -new -key 1024/ca-key.pem -config ./wolfssl.cnf -nodes -out ca-cert.csr
+    echo -e  "US\\nMontana\\nBozeman\\nSawtooth\\nConsulting\\nwww.ci.com\\ninfo@ci.com\\n.\\n.\\n" | openssl req -new -key 1024/ca-key.pem -config ./ci.cnf -nodes -out ca-cert.csr
     check_result $? "Step 1"
 
-    openssl x509 -req -in ca-cert.csr -days 1000 -extfile wolfssl.cnf -extensions wolfssl_opts -signkey 1024/ca-key.pem -outform DER -out ca-cert-chain.der
+    openssl x509 -req -in ca-cert.csr -days 1000 -extfile ci.cnf -extensions ci_opts -signkey 1024/ca-key.pem -outform DER -out ca-cert-chain.der
     check_result $? "Step 2"
     rm ca-cert.csr
     echo "End of section"
@@ -310,10 +310,10 @@ run_renewcerts(){
     echo "Updating ca-ecc-cert.pem"
     echo ""
     #pipe the following arguments to openssl req...
-    echo -e  "US\\nWashington\\nSeattle\\nwolfSSL\\nDevelopment\\nwww.wolfssl.com\\ninfo@wolfssl.com\\n.\\n.\\n" | openssl req -new -key ca-ecc-key.pem -config ./wolfssl.cnf -nodes -out ca-ecc-cert.csr
+    echo -e  "US\\nWashington\\nSeattle\\ncI\\nDevelopment\\nwww.ci.com\\ninfo@ci.com\\n.\\n.\\n" | openssl req -new -key ca-ecc-key.pem -config ./ci.cnf -nodes -out ca-ecc-cert.csr
     check_result $? "Step 1"
 
-    openssl x509 -req -in ca-ecc-cert.csr -days 1000 -extfile wolfssl.cnf -extensions ca_ecc_cert -signkey ca-ecc-key.pem -out ca-ecc-cert.pem
+    openssl x509 -req -in ca-ecc-cert.csr -days 1000 -extfile ci.cnf -extensions ca_ecc_cert -signkey ca-ecc-key.pem -out ca-ecc-cert.pem
     check_result $? "Step 2"
     rm ca-ecc-cert.csr
 
@@ -328,10 +328,10 @@ run_renewcerts(){
     echo "Updating ca-ecc384-cert.pem"
     echo ""
     #pipe the following arguments to openssl req...
-    echo -e  "US\\nWashington\\nSeattle\\nwolfSSL\\nDevelopment\\nwww.wolfssl.com\\ninfo@wolfssl.com\\n.\\n.\\n" | openssl req -new -key ca-ecc384-key.pem -config ./wolfssl.cnf -nodes -sha384 -out ca-ecc384-cert.csr
+    echo -e  "US\\nWashington\\nSeattle\\ncI\\nDevelopment\\nwww.ci.com\\ninfo@ci.com\\n.\\n.\\n" | openssl req -new -key ca-ecc384-key.pem -config ./ci.cnf -nodes -sha384 -out ca-ecc384-cert.csr
     check_result $? "Step 1"
 
-    openssl x509 -req -in ca-ecc384-cert.csr -days 1000 -extfile wolfssl.cnf -extensions ca_ecc_cert -signkey ca-ecc384-key.pem -sha384 -out ca-ecc384-cert.pem
+    openssl x509 -req -in ca-ecc384-cert.csr -days 1000 -extfile ci.cnf -extensions ca_ecc_cert -signkey ca-ecc384-key.pem -sha384 -out ca-ecc384-cert.pem
     check_result $? "Step 2"
     rm ca-ecc384-cert.csr
 
@@ -346,10 +346,10 @@ run_renewcerts(){
     echo "Updating 1024-bit ca-cert.pem"
     echo ""
     #pipe the following arguments to openssl req...
-    echo -e  "US\\nMontana\\nBozeman\\nSawtooth\\nConsulting_1024\\nwww.wolfssl.com\\ninfo@wolfssl.com\\n.\\n.\\n" | openssl req -new -key ./1024/ca-key.pem -config ./wolfssl.cnf -nodes -sha1 -out ./1024/ca-cert.csr
+    echo -e  "US\\nMontana\\nBozeman\\nSawtooth\\nConsulting_1024\\nwww.ci.com\\ninfo@ci.com\\n.\\n.\\n" | openssl req -new -key ./1024/ca-key.pem -config ./ci.cnf -nodes -sha1 -out ./1024/ca-cert.csr
     check_result $? "Step 1"
 
-    openssl x509 -req -in ./1024/ca-cert.csr -days 1000 -extfile wolfssl.cnf -extensions wolfssl_opts -signkey ./1024/ca-key.pem -out ./1024/ca-cert.pem
+    openssl x509 -req -in ./1024/ca-cert.csr -days 1000 -extfile ci.cnf -extensions ci_opts -signkey ./1024/ca-key.pem -out ./1024/ca-cert.pem
     check_result $? "Step 2"
     rm ./1024/ca-cert.csr
 
@@ -364,10 +364,10 @@ run_renewcerts(){
     echo "Updating fpki-cert.der"
     echo ""
     #pipe the following arguments to openssl req...
-    echo -e "US\\nMontana\\nBozeman\\nwolfSSL\\nFPKI\\nwww.wolfssl.com\\ninfo@wolfssl.com\\n.\\n.\\n" | openssl req -new -key server-key.pem -config ./wolfssl.cnf -nodes > fpki-req.pem
+    echo -e "US\\nMontana\\nBozeman\\ncI\\nFPKI\\nwww.ci.com\\ninfo@ci.com\\n.\\n.\\n" | openssl req -new -key server-key.pem -config ./ci.cnf -nodes > fpki-req.pem
     check_result $? "Step 1"
 
-    openssl x509 -req -in fpki-req.pem -extfile wolfssl.cnf -extensions fpki_ext -days 1000 -CA ca-cert.pem -CAkey ca-key.pem -set_serial 01 -out fpki-cert.der -outform DER
+    openssl x509 -req -in fpki-req.pem -extfile ci.cnf -extensions fpki_ext -days 1000 -CA ca-cert.pem -CAkey ca-key.pem -set_serial 01 -out fpki-cert.der -outform DER
     check_result $? "Step 2"
     rm fpki-req.pem
     echo "End of section"
@@ -378,10 +378,10 @@ run_renewcerts(){
     echo "Updating rid-cert.der"
     echo ""
     #pipe the following arguments to openssl req...
-    echo -e "US\\nMontana\\nBozeman\\nwolfSSL\\nRID\\nwww.wolfssl.com\\ninfo@wolfssl.com\\n.\\n.\\n" | openssl req -new -key server-key.pem -config ./wolfssl.cnf -nodes > rid-req.pem
+    echo -e "US\\nMontana\\nBozeman\\ncI\\nRID\\nwww.ci.com\\ninfo@ci.com\\n.\\n.\\n" | openssl req -new -key server-key.pem -config ./ci.cnf -nodes > rid-req.pem
     check_result $? "Step 1"
 
-    openssl x509 -req -in rid-req.pem -extfile wolfssl.cnf -extensions rid_ext -days 1000 -CA ca-cert.pem -CAkey ca-key.pem -set_serial 7 -out rid-cert.der -outform DER
+    openssl x509 -req -in rid-req.pem -extfile ci.cnf -extensions rid_ext -days 1000 -CA ca-cert.pem -CAkey ca-key.pem -set_serial 7 -out rid-cert.der -outform DER
     check_result $? "Step 2"
     rm rid-req.pem
     echo "End of section"
@@ -392,10 +392,10 @@ run_renewcerts(){
     echo "Updating server-cert.pem"
     echo ""
     #pipe the following arguments to openssl req...
-    echo -e "US\\nMontana\\nBozeman\\nwolfSSL\\nSupport\\nwww.wolfssl.com\\ninfo@wolfssl.com\\n.\\n.\\n" | openssl req -new -key server-key.pem -config ./wolfssl.cnf -nodes > server-req.pem
+    echo -e "US\\nMontana\\nBozeman\\ncI\\nSupport\\nwww.ci.com\\ninfo@ci.com\\n.\\n.\\n" | openssl req -new -key server-key.pem -config ./ci.cnf -nodes > server-req.pem
     check_result $? "Step 1"
 
-    openssl x509 -req -in server-req.pem -extfile wolfssl.cnf -extensions wolfssl_opts -days 1000 -CA ca-cert.pem -CAkey ca-key.pem -set_serial 01 > server-cert.pem
+    openssl x509 -req -in server-req.pem -extfile ci.cnf -extensions ci_opts -days 1000 -CA ca-cert.pem -CAkey ca-key.pem -set_serial 01 > server-cert.pem
     check_result $? "Step 2"
 
     rm server-req.pem
@@ -415,10 +415,10 @@ run_renewcerts(){
     echo "Updating server-revoked-cert.pem"
     echo ""
     #pipe the following arguments to openssl req...
-    echo -e "US\\nMontana\\nBozeman\\nwolfSSL_revoked\\nSupport_revoked\\nwww.wolfssl.com\\ninfo@wolfssl.com\\n.\\n.\\n" | openssl req -new -key server-revoked-key.pem -config ./wolfssl.cnf -nodes > server-revoked-req.pem
+    echo -e "US\\nMontana\\nBozeman\\ncI_revoked\\nSupport_revoked\\nwww.ci.com\\ninfo@ci.com\\n.\\n.\\n" | openssl req -new -key server-revoked-key.pem -config ./ci.cnf -nodes > server-revoked-req.pem
     check_result $? "Step 1"
 
-    openssl x509 -req -in server-revoked-req.pem -extfile wolfssl.cnf -extensions wolfssl_opts -days 1000 -CA ca-cert.pem -CAkey ca-key.pem -set_serial 02 > server-revoked-cert.pem
+    openssl x509 -req -in server-revoked-req.pem -extfile ci.cnf -extensions ci_opts -days 1000 -CA ca-cert.pem -CAkey ca-key.pem -set_serial 02 > server-revoked-cert.pem
     check_result $? "Step 2"
     rm server-revoked-req.pem
 
@@ -437,10 +437,10 @@ run_renewcerts(){
     echo "Updating server-duplicate-policy.pem"
     echo ""
     #pipe the following arguments to openssl req...
-    echo -e "US\\nMontana\\nBozeman\\nwolfSSL\\ntesting duplicate policy\\nwww.wolfssl.com\\ninfo@wolfssl.com\\n.\\n.\\n" | openssl req -new -key server-key.pem -config ./wolfssl.cnf -nodes > ./test/server-duplicate-policy-req.pem
+    echo -e "US\\nMontana\\nBozeman\\ncI\\ntesting duplicate policy\\nwww.ci.com\\ninfo@ci.com\\n.\\n.\\n" | openssl req -new -key server-key.pem -config ./ci.cnf -nodes > ./test/server-duplicate-policy-req.pem
     check_result $? "Step 1"
 
-    openssl x509 -req -in ./test/server-duplicate-policy-req.pem -extfile wolfssl.cnf -extensions policy_test -days 1000 -CA ca-cert.pem -CAkey ca-key.pem -set_serial 02 > ./test/server-duplicate-policy.pem
+    openssl x509 -req -in ./test/server-duplicate-policy-req.pem -extfile ci.cnf -extensions policy_test -days 1000 -CA ca-cert.pem -CAkey ca-key.pem -set_serial 02 > ./test/server-duplicate-policy.pem
     check_result $? "Step 2"
     rm ./test/server-duplicate-policy-req.pem
 
@@ -459,10 +459,10 @@ run_renewcerts(){
     echo "Updating 1024-bit server-cert.pem"
     echo ""
     #pipe the following arguments to openssl req...
-    echo -e "US\\nMontana\\nBozeman\\nwolfSSL\\nSupport_1024\\nwww.wolfssl.com\\ninfo@wolfssl.com\\n.\\n.\\n" | openssl req -new -key ./1024/server-key.pem -config ./wolfssl.cnf -nodes -sha1 > ./1024/server-req.pem
+    echo -e "US\\nMontana\\nBozeman\\ncI\\nSupport_1024\\nwww.ci.com\\ninfo@ci.com\\n.\\n.\\n" | openssl req -new -key ./1024/server-key.pem -config ./ci.cnf -nodes -sha1 > ./1024/server-req.pem
     check_result $? "Step 1"
 
-    openssl x509 -req -in ./1024/server-req.pem -extfile wolfssl.cnf -extensions wolfssl_opts -days 1000 -CA ./1024/ca-cert.pem -CAkey ./1024/ca-key.pem -set_serial 01 > ./1024/server-cert.pem
+    openssl x509 -req -in ./1024/server-req.pem -extfile ci.cnf -extensions ci_opts -days 1000 -CA ./1024/ca-cert.pem -CAkey ./1024/ca-key.pem -set_serial 01 > ./1024/server-cert.pem
     check_result $? "Step 2"
     rm ./1024/server-req.pem
 
@@ -480,10 +480,10 @@ run_renewcerts(){
     ############################################################
     echo "Updating server-ecc-rsa.pem"
     echo ""
-    echo -e "US\\nMontana\\nBozeman\\nElliptic - RSAsig\\nECC-RSAsig\\nwww.wolfssl.com\\ninfo@wolfssl.com\\n.\\n.\\n" | openssl req -new -key ecc-key.pem -config ./wolfssl.cnf -nodes > server-ecc-req.pem
+    echo -e "US\\nMontana\\nBozeman\\nElliptic - RSAsig\\nECC-RSAsig\\nwww.ci.com\\ninfo@ci.com\\n.\\n.\\n" | openssl req -new -key ecc-key.pem -config ./ci.cnf -nodes > server-ecc-req.pem
     check_result $? "Step 1"
 
-    openssl x509 -req -in server-ecc-req.pem -extfile wolfssl.cnf -extensions wolfssl_opts -days 1000 -CA ca-cert.pem -CAkey ca-key.pem -set_serial 01 > server-ecc-rsa.pem
+    openssl x509 -req -in server-ecc-req.pem -extfile ci.cnf -extensions ci_opts -days 1000 -CA ca-cert.pem -CAkey ca-key.pem -set_serial 01 > server-ecc-rsa.pem
     check_result $? "Step 2"
     rm server-ecc-req.pem
 
@@ -498,10 +498,10 @@ run_renewcerts(){
     echo "Updating client-ecc-cert.pem"
     echo ""
     #pipe the following arguments to openssl req...
-    echo -e "US\\nOregon\\nSalem\\nClient ECC\\nFast\\nwww.wolfssl.com\\ninfo@wolfssl.com\\n.\\n.\\n" | openssl req -new -key ecc-client-key.pem -config ./wolfssl.cnf -nodes -out client-ecc-cert.csr
+    echo -e "US\\nOregon\\nSalem\\nClient ECC\\nFast\\nwww.ci.com\\ninfo@ci.com\\n.\\n.\\n" | openssl req -new -key ecc-client-key.pem -config ./ci.cnf -nodes -out client-ecc-cert.csr
     check_result $? "Step 1"
 
-    openssl x509 -req -in client-ecc-cert.csr -days 1000 -extfile wolfssl.cnf -extensions wolfssl_opts -signkey ecc-client-key.pem -out client-ecc-cert.pem
+    openssl x509 -req -in client-ecc-cert.csr -days 1000 -extfile ci.cnf -extensions ci_opts -signkey ecc-client-key.pem -out client-ecc-cert.pem
     check_result $? "Step 2"
     rm client-ecc-cert.csr
 
@@ -516,10 +516,10 @@ run_renewcerts(){
     echo "Updating server-ecc.pem"
     echo ""
     #pipe the following arguments to openssl req...
-    echo -e "US\\nWashington\\nSeattle\\nElliptic\\nECC\\nwww.wolfssl.com\\ninfo@wolfssl.com\\n.\\n.\\n" | openssl req -new -key ecc-key.pem -config ./wolfssl.cnf -nodes -out server-ecc.csr
+    echo -e "US\\nWashington\\nSeattle\\nElliptic\\nECC\\nwww.ci.com\\ninfo@ci.com\\n.\\n.\\n" | openssl req -new -key ecc-key.pem -config ./ci.cnf -nodes -out server-ecc.csr
     check_result $? "Step 1"
 
-    openssl x509 -req -in server-ecc.csr -days 1000 -extfile wolfssl.cnf -extensions server_ecc -CA ca-ecc-cert.pem -CAkey ca-ecc-key.pem -set_serial 03 -out server-ecc.pem
+    openssl x509 -req -in server-ecc.csr -days 1000 -extfile ci.cnf -extensions server_ecc -CA ca-ecc-cert.pem -CAkey ca-ecc-key.pem -set_serial 03 -out server-ecc.pem
     check_result $? "Step 2"
     rm server-ecc.csr
 
@@ -534,10 +534,10 @@ run_renewcerts(){
     echo "Updating server-ecc-comp.pem"
     echo ""
     #pipe the following arguments to openssl req...
-    echo -e "US\\nMontana\\nBozeman\\nElliptic - comp\\nServer ECC-comp\\nwww.wolfssl.com\\ninfo@wolfssl.com\\n.\\n.\\n" | openssl req -new -key ecc-key-comp.pem -config ./wolfssl.cnf -nodes -out server-ecc-comp.csr
+    echo -e "US\\nMontana\\nBozeman\\nElliptic - comp\\nServer ECC-comp\\nwww.ci.com\\ninfo@ci.com\\n.\\n.\\n" | openssl req -new -key ecc-key-comp.pem -config ./ci.cnf -nodes -out server-ecc-comp.csr
     check_result $? "Step 1"
 
-    openssl x509 -req -in server-ecc-comp.csr -days 1000 -extfile wolfssl.cnf -extensions wolfssl_opts -signkey ecc-key-comp.pem -out server-ecc-comp.pem
+    openssl x509 -req -in server-ecc-comp.csr -days 1000 -extfile ci.cnf -extensions ci_opts -signkey ecc-key-comp.pem -out server-ecc-comp.pem
     check_result $? "Step 2"
     rm server-ecc-comp.csr
 
@@ -560,7 +560,7 @@ run_renewcerts(){
     echo "Updating ecc-privOnlyCert.pem"
     echo ""
     #pipe the following arguments to openssl req...
-    echo -e ".\\n.\\n.\\nWR\\n.\\nDE\\n.\\n.\\n.\\n" | openssl req -new -key ecc-privOnlyKey.pem -config ./wolfssl.cnf -nodes -out ecc-privOnly.csr
+    echo -e ".\\n.\\n.\\nWR\\n.\\nDE\\n.\\n.\\n.\\n" | openssl req -new -key ecc-privOnlyKey.pem -config ./ci.cnf -nodes -out ecc-privOnly.csr
     check_result $? "Step 1"
 
     openssl x509 -req -in ecc-privOnly.csr -days 1000 -signkey ecc-privOnlyKey.pem -out ecc-privOnlyCert.pem
@@ -574,10 +574,10 @@ run_renewcerts(){
     echo "Updating test/digsigku.pem"
     echo ""
     #pipe the following arguments to openssl req...
-    echo -e "US\\nWashington\\nSeattle\\nFoofarah\\nArglebargle\\nfoobarbaz\\ninfo@worlss.com\\n.\\n.\\n" | openssl req -new -key ecc-key.pem -config ./wolfssl.cnf -nodes -sha1 -out digsigku.csr
+    echo -e "US\\nWashington\\nSeattle\\nFoofarah\\nArglebargle\\nfoobarbaz\\ninfo@worlss.com\\n.\\n.\\n" | openssl req -new -key ecc-key.pem -config ./ci.cnf -nodes -sha1 -out digsigku.csr
     check_result $? "Step 1"
 
-    openssl x509 -req -in digsigku.csr -days 1000 -extfile wolfssl.cnf -extensions digsigku -signkey ecc-key.pem -sha1 -set_serial 16393466893990650224 -out digsigku.pem
+    openssl x509 -req -in digsigku.csr -days 1000 -extfile ci.cnf -extensions digsigku -signkey ecc-key.pem -sha1 -set_serial 16393466893990650224 -out digsigku.pem
     check_result $? "Step 2"
     rm digsigku.csr
 
@@ -595,10 +595,10 @@ run_renewcerts(){
     echo "Updating entity-no-ca-bool-cert.pem"
     echo ""
     #pipe the following arguments to openssl req...
-    echo -e "US\\nMontana\\nBozeman\\nwolfSSL\\nNoCaBool\\nwww.wolfssl.com\\ninfo@wolfssl.com\\n.\\n.\\n" | openssl req -new -key entity-no-ca-bool-key.pem -config ./wolfssl.cnf  -nodes > entity-no-ca-bool-req.pem
+    echo -e "US\\nMontana\\nBozeman\\ncI\\nNoCaBool\\nwww.ci.com\\ninfo@ci.com\\n.\\n.\\n" | openssl req -new -key entity-no-ca-bool-key.pem -config ./ci.cnf  -nodes > entity-no-ca-bool-req.pem
     check_result $? "Step 1"
 
-    openssl x509 -req -in entity-no-ca-bool-req.pem -extfile ./wolfssl.cnf -extensions "entity_no_CA_BOOL" -days 1000 -CA ca-cert.pem -CAkey ca-key.pem -set_serial 01 > entity-no-ca-bool-cert.pem
+    openssl x509 -req -in entity-no-ca-bool-req.pem -extfile ./ci.cnf -extensions "entity_no_CA_BOOL" -days 1000 -CA ca-cert.pem -CAkey ca-key.pem -set_serial 01 > entity-no-ca-bool-cert.pem
     check_result $? "Step 2"
 
     rm entity-no-ca-bool-req.pem
@@ -721,18 +721,18 @@ run_renewcerts(){
     ############################################################
     ###### update the test-servercert.p12 file #################
     ############################################################
-    echo "Updating test-servercert.p12 (password is \"wolfSSL test\")"
+    echo "Updating test-servercert.p12 (password is \"cI test\")"
     echo ""
-    echo "wolfSSL test" | openssl pkcs12 -des3 -descert -export -in server-cert.pem -inkey server-key.pem -certfile ca-cert.pem -out test-servercert.p12 -password stdin
+    echo "cI test" | openssl pkcs12 -des3 -descert -export -in server-cert.pem -inkey server-key.pem -certfile ca-cert.pem -out test-servercert.p12 -password stdin
     check_result $? "Step 1"
     echo "End of section"
     echo "---------------------------------------------------------------------"
     ############################################################
     ###### update the test-servercert-rc2.p12 file #############
     ############################################################
-    echo "Updating test-servercert-rc2.p12 (password is \"wolfSSL test\")"
+    echo "Updating test-servercert-rc2.p12 (password is \"cI test\")"
     echo ""
-    echo "wolfSSL test" | openssl pkcs12 -export -in server-cert.pem -inkey server-key.pem -certfile ca-cert.pem -out test-servercert-rc2.p12 -password stdin
+    echo "cI test" | openssl pkcs12 -export -in server-cert.pem -inkey server-key.pem -certfile ca-cert.pem -out test-servercert-rc2.p12 -password stdin
     check_result $? "Step 1"
     echo "End of section"
     echo "---------------------------------------------------------------------"
@@ -814,7 +814,7 @@ run_renewcerts(){
     ############################################################
     ########## store DER files as buffers ######################
     ############################################################
-    echo "Changing directory to wolfssl root..."
+    echo "Changing directory to ci root..."
     echo ""
     cd ../ || exit 1
     echo "Execute ./gencertbuf.pl..."
@@ -827,7 +827,7 @@ run_renewcerts(){
     ########## generate the new crls ###########################
     ############################################################
 
-    echo "Change directory to wolfssl/certs"
+    echo "Change directory to ci/certs"
     echo ""
     cd ./certs || { echo "Failed to switch to dir ./certs"; exit 1; }
     echo "We are back in the certs directory"
@@ -847,7 +847,7 @@ run_renewcerts(){
     ############################################################
     ########## generate PKCS7 bundles ##########################
     ############################################################
-    echo "Changing directory to wolfssl certs..."
+    echo "Changing directory to ci certs..."
     echo ""
     cd ../ || exit 1
     echo "Creating test-degenerate.p7b..."
@@ -865,7 +865,7 @@ run_renewcerts(){
     echo "Performing final steps, cleaning up the file system..."
     echo ""
 
-    rm ../wolfssl.cnf
+    rm ../ci.cnf
     echo "End of Updates. Everything was successfully updated!"
     echo "---------------------------------------------------------------------"
 }
@@ -891,6 +891,6 @@ touch certs/.rnd || exit 1
 
 run_renewcerts
 cd ../ || exit 1
-rm ./certs/wolfssl.cnf
+rm ./certs/ci.cnf
 
 exit 0

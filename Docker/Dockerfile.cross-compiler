@@ -1,4 +1,4 @@
-ARG DOCKER_BASE_IMAGE=wolfssl/wolfssl-builder
+ARG DOCKER_BASE_IMAGE=ci/ci-builder
 FROM $DOCKER_BASE_IMAGE
 
 USER root

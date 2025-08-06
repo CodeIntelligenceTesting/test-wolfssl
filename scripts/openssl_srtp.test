@@ -5,13 +5,13 @@
 
 set -e
 
-if ! test -n "$WOLFSSL_OPENSSL_TEST"; then
-    echo "WOLFSSL_OPENSSL_TEST NOT set, won't run"
+if ! test -n "$CI_OPENSSL_TEST"; then
+    echo "CI_OPENSSL_TEST NOT set, won't run"
     exit 0
 fi
 
 OPENSSL=${OPENSSL:="openssl"}
-WOLFSSL_CLIENT=${WOLFSSL_CLIENT:="./examples/client/client"}
+CI_CLIENT=${CI_CLIENT:="./examples/client/client"}
 
 # need a unique port since may run the same time as testsuite
 generate_port() {
@@ -71,7 +71,7 @@ start_openssl_server() {
     server_output_file=/tmp/openssl_srtp_out
 
     # hackish but OpenSSL doesn't work if input is fed before handshaking and
-    # the wolfSSL client needs a reply to stop
+    # the cI client needs a reply to stop
     (sleep 1;echo -n "I hear you fa shizzle...") | \
         ${OPENSSL} s_server \
                    -${dtls_version} \
@@ -87,10 +87,10 @@ start_openssl_server() {
     sleep 0.1
 }
 
-# Start an wolfssl client dtls with srtp
+# Start an ci client dtls with srtp
 # $1: dtsl version [1.0, 1.2]
 # $2: srtp profile string
-start_wolfssl_client() {
+start_ci_client() {
     srtp_profile=$2
 
     if [ "$1" = "1.0" ]; then
@@ -99,8 +99,8 @@ start_wolfssl_client() {
         dtls_version=3
     fi
 
-    client_output_file=/tmp/wolfssl_srtp_out
-    ${WOLFSSL_CLIENT} -u\
+    client_output_file=/tmp/ci_srtp_out
+    ${CI_CLIENT} -u\
                       -x \
                       -v${dtls_version} \
                       --srtp ${srtp_profile} \
@@ -108,14 +108,14 @@ start_wolfssl_client() {
 }
 
 # $1 openssl file
-# $2 wolfssl file
+# $2 ci file
 check_ekm() {
     openssl_ekm=$(cat "$1" | grep "Keying material: " | cut -d ':' -f 2)
     echo "OPENSSL EKM: $openssl_ekm"
-    wolfssl_ekm=$(cat "$2" | grep "DTLS SRTP: Exported key material: " | cut -d ':' -f 3)
-    echo "WOLFSSL EKM: $wolfssl_ekm"
+    ci_ekm=$(cat "$2" | grep "DTLS SRTP: Exported key material: " | cut -d ':' -f 3)
+    echo "CI EKM: $ci_ekm"
 
-    if [ "$openssl_ekm" = "$wolfssl_ekm" ];then
+    if [ "$openssl_ekm" = "$ci_ekm" ];then
         check_ret=0
     else
         check_ret=1
@@ -126,7 +126,7 @@ check_ekm() {
 # $2 srtp profile
 check_dtls_srtp() {
     start_openssl_server $1 $2
-    start_wolfssl_client $1 $2
+    start_ci_client $1 $2
     check_ekm $server_output_file $client_output_file
     echo -n "check dtls $1 $2... "
     if [ $check_ret -ne 0 ];then

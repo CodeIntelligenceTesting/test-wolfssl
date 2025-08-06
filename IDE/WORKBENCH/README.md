@@ -1,10 +1,10 @@
-## Wind River Workbench using VxWorks with wolfSSL
-#### 1 Steps to Add wolfSSL to Workbench Project
+## Wind River Workbench using VxWorks with cI
+#### 1 Steps to Add cI to Workbench Project
 1. Start by creating a new VxWorks image in Workbench by going to File > New >
 Project and then selecting VxWorks Image Project.
 
 2. Right click on the project and go to Import > General > Filesystem. Click Next.
-Choose the path to the wolfSSL library here. Uncheck everything except the examples,
+Choose the path to the cI library here. Uncheck everything except the examples,
 src and wolfcrypt directories. Uncheck the following:
 
     ```
@@ -18,30 +18,30 @@ src and wolfcrypt directories. Uncheck the following:
     ```
     Uncheck "Create top level folder". Click Finish.
 
-3. To include the path to the wolfSSL header files, right click on the project
+3. To include the path to the cI header files, right click on the project
 and go to Properties > Build Properties and select the "Paths" tab. Click "Add"
 then "Browse" and select:
 
     ```
-    <path_to_wolfssl>/
+    <path_to_ci>/
     ```
     Click "OK" then "OK" again.
 
-4. Create a new `<path_to_wolfssl>/user_settings.h` file and add your custom 
+4. Create a new `<path_to_ci>/user_settings.h` file and add your custom 
 settings. Below is an example but you can expand the settings. For more details,
-see https://github.com/wolfSSL/wolfssl/blob/master/examples/configs/user_settings_template.h
+see https://github.com/cI/ci/blob/master/examples/configs/user_settings_template.h
 
 
     ```c
-    #define WOLFSSL_VXWORKS
-    #define WOLFSSL_VXWORKS_6_x  /* Add for VxWorks 6.x only */
+    #define CI_VXWORKS
+    #define CI_VXWORKS_6_x  /* Add for VxWorks 6.x only */
     #define BIG_ENDIAN_ORDER     /* Required for a big-endian target */
     ```
 
     **Note:** pthreads defined by default
 
 
-5. Define a preprocessor symbol WOLFSSL_USER_SETTINGS in your Workbench IDE so
+5. Define a preprocessor symbol CI_USER_SETTINGS in your Workbench IDE so
 that `settings.h` pulls in your `user_settings.h`
 
 
@@ -55,7 +55,7 @@ that `settings.h` pulls in your `user_settings.h`
     Build Properties and selecting the "Variables" tab. Highlight EXTRA\_DEFINE and
     click "Edit". Enter the above define to the end of the line.
 
-7. Copy the certs folder in `<path_to_wolfssl>/` to the Wind River Workbench
+7. Copy the certs folder in `<path_to_ci>/` to the Wind River Workbench
 workspace folder. This is where the simulator looks for the filesystem.
 
 8. Include Entropy:
@@ -70,7 +70,7 @@ workspace folder. This is where the simulator looks for the filesystem.
     new project you created. Click "Ok".
     - Rebuild the project.
 
-#### 2 Testing wolfSSL with VxWorks:
+#### 2 Testing cI with VxWorks:
 ##### 2.1 wolfCrypt Test and Benchmark Applications
 The wolfCrypt test application will test each of the cryptographic algorithms
 and output the status for each as a success or failure. The benchmark application will output the runtime of the cryptographic algorithms in milliseconds.
@@ -79,9 +79,9 @@ and output the status for each as a success or failure. The benchmark applicatio
 
     ```c
     #include <wolfcrypt/test/test.h>
-    #include <wolfssl/ssl.h>
-    #include <wolfssl/wolfcrypt/settings.h>
-    #include <wolfssl/test.h>
+    #include <ci/ssl.h>
+    #include <ci/wolfcrypt/settings.h>
+    #include <ci/test.h>
     extern int benchmark_test(void* args);
     ```
 2. In `usrAppInit.c`, make a call to the wolfCrypt test and benchmark applications
@@ -107,7 +107,7 @@ by adding the following to the `usrAppInit()` function:
 4. To run the VxWorks simulator, click the dropdown list next to "VxWorks Simulator" at the top of Workbench and go to "Open Connection Details". Add the correct Kernel Image file. This will be located in `workspace/<project_name>/default/vxWorks`. Click Apply. Start the simulator by clicking the green, "Connect 'VxWorks Simulator'" button to the right of the "VxWorks Simulator" dropdown list. Verify in the simulator terminal that all wolfCrypt tests pass.
 
 ##### 2.2 Example Client
-The wolfSSL example client.c file can be found in `<path_to_wolfssl>/wolfssl/examples/client`.
+The cI example client.c file can be found in `<path_to_ci>/ci/examples/client`.
 
 1. Add the following include to `usrAppInit.c`:
 
@@ -132,7 +132,7 @@ section, and add a call to the client function:
 
 5. If using the VxWorks Simulator, localhost will not work. NAT should be selected in the Simulator Connection Advanced setup. To do this, click the dropdown button next to VxWorks Simulator at the top of Workbench and select "Open Connection Details". Make sure the correct kernel image file is selected for you project as stated in section 3.1 step 4. Then click Advanced and select NAT as the Network Config. Click OK and Apply.
 
-6. There is an example server in `<path_to_wolfssl>` that can be used for testing the client. wolfSSL will first need to be built. Follow the instructions [here](https://www.wolfssl.com/wolfSSL/Docs-wolfssl-manual-2-building-wolfssl.html) to do so. See the [wolfSSL manual]( https://wolfssl.com/wolfSSL/Docs-wolfssl-manual-3-getting-started.html) for instructions on setting up the example server. From within `<path_to_wolfssl>/wolfssl`, the following command can be used to run the server on the host machine:
+6. There is an example server in `<path_to_ci>` that can be used for testing the client. cI will first need to be built. Follow the instructions [here](https://www.ci.com/cI/Docs-ci-manual-2-building-ci.html) to do so. See the [cI manual]( https://ci.com/cI/Docs-ci-manual-3-getting-started.html) for instructions on setting up the example server. From within `<path_to_ci>/ci`, the following command can be used to run the server on the host machine:
 
     ```sh
     ./examples/server/server -d -b
@@ -152,7 +152,7 @@ section, and add a call to the client function:
 The example server requires more configuration than the client if using the
 VxWorks simulator.
 
-Note: The wolfSSL example server and client cannot run at the same time on the VxWorks simulator. Either remove or comment out the `client_test(&args);` line.
+Note: The cI example server and client cannot run at the same time on the VxWorks simulator. Either remove or comment out the `client_test(&args);` line.
 
 1. Add the following include to `usrAppInit.c`:
 
@@ -192,7 +192,7 @@ Note: The wolfSSL example server and client cannot run at the same time on the V
 
     This will start the vxsimnetd application. Leave it running in the background.
 
-5. There is an example client in `<path_to_wolfssl>/wolfssl/examples` . Again, wolfSSL will first need to be built. Follow the instructions [here](https://www.wolfssl.com/wolfSSL/Docs-wolfssl-manual-2-building-wolfssl.html) to do so. See the [wolfSSL manual]( https://wolfssl.com/wolfSSL/Docs-wolfssl-manual-3-getting-started.html) for instructions on how to set up the client. From within `<path_to_wolfssl>/wolfssl` , the following command can be used to run the client on the host machine:
+5. There is an example client in `<path_to_ci>/ci/examples` . Again, cI will first need to be built. Follow the instructions [here](https://www.ci.com/cI/Docs-ci-manual-2-building-ci.html) to do so. See the [cI manual]( https://ci.com/cI/Docs-ci-manual-3-getting-started.html) for instructions on how to set up the client. From within `<path_to_ci>/ci` , the following command can be used to run the client on the host machine:
 
     ```sh
     ./examples/client/client -h 192.168.200.1
@@ -203,7 +203,7 @@ Note: The wolfSSL example server and client cannot run at the same time on the V
     ```
     SSL version is TLSv1.2
     SSL cipher suite is TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
-    Client message: hello wolfssl!
+    Client message: hello ci!
     ```
 
 #### 3 Necessary Files if Using VxWorks Simulator

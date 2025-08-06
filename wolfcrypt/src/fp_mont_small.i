@@ -1,15 +1,15 @@
 /* fp_mont_small.i
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -25,7 +25,7 @@
 /* computes x/R == x (mod N) via Montgomery Reduction */
 int fp_montgomery_reduce_small(fp_int *a, fp_int *m, fp_digit mp)
 {
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
    fp_digit c[FP_SIZE];
 #else
    fp_digit *c;
@@ -33,7 +33,7 @@ int fp_montgomery_reduce_small(fp_int *a, fp_int *m, fp_digit mp)
    fp_digit *_c, *tmpm, mu, cy;
    int      oldused, x, y, pa;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
    /* only allocate space for what's needed for window plus res */
    c = (fp_digit*)XMALLOC(sizeof(fp_digit)*FP_SIZE, NULL, DYNAMIC_TYPE_TMP_BUFFER);
    if (c == NULL) {
@@ -3865,7 +3865,7 @@ int fp_montgomery_reduce_small(fp_int *a, fp_int *m, fp_digit mp)
     s_fp_sub (a, m, a);
   }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   XFREE(c, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
   return FP_OKAY;

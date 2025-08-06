@@ -1,4 +1,4 @@
-wolfSSL with Doxygen 1.8.13
+cI with Doxygen 1.8.13
 
 ---- Dependencies ----
 
@@ -22,7 +22,7 @@ additional dependencies will need to be met:
 ---- Generating the Documentation ----
 
 If you are looking to just generate the html documentation and not interested in
-how to add your own just run one of the following commands from the main wolfssl
+how to add your own just run one of the following commands from the main ci
 directory:
 
     make dox (this option will make both html and pdf documentation)
@@ -86,13 +86,13 @@ Below are some the the settings that are currently used:
 
 Doxygen API documentation should be placed in the doc/dox_comments/
 directory. The documentation should be stored in a file in this directory with the
-same name of the file in which the API resides in the wolfssl repository. C code
+same name of the file in which the API resides in the ci repository. C code
 header files (*.h) should be used when writing the API documentation. If API in a
 file is being documented for the first time be sure to add the to the top of the
 original file:
 
     /*!
-        \file wolfssl/PATH_TO_FILE/FILE_NAME
+        \file ci/PATH_TO_FILE/FILE_NAME
     */
 
 This ensures that the file will be linked to in the doxygen generated html.
@@ -144,7 +144,7 @@ to the doxygen_groups.h file located at documentation/formats/pdf/doxygen_groups
         \defgroup <group name> <description>
     */
 
-The general outline when documenting within the wolfssl library in doxygen should
+The general outline when documenting within the ci library in doxygen should
 look like as follows:
 
     /*!

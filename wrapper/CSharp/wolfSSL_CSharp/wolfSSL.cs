@@ -1,15 +1,15 @@
-/* wolfSSL.cs
+/* cI.cs
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -28,10 +28,10 @@ using System.IO;
 using System.Net;
 using System.Net.Sockets;
 
-namespace wolfSSL.CSharp {
-    public class wolfssl
+namespace cI.CSharp {
+    public class ci
     {
-        private const string wolfssl_dll = "wolfssl.dll";
+        private const string ci_dll = "ci.dll";
 
         /* wait for 6 seconds default on TCP socket state poll if timeout not set */
         private const int WC_WAIT = 6000000;
@@ -234,32 +234,32 @@ namespace wolfSSL.CSharp {
 
 
         /********************************
-         * Init wolfSSL library
+         * Init cI library
          */
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static int wolfSSL_Init();
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static int wolfSSL_Cleanup();
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static int cI_Init();
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static int cI_Cleanup();
 
 
         /********************************
          * Methods of connection
          */
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
         private extern static IntPtr wolfTLSv1_2_server_method();
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
         private extern static IntPtr wolfTLSv1_3_server_method();
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static IntPtr wolfSSLv23_server_method();
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static IntPtr cIv23_server_method();
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
         private extern static IntPtr wolfTLSv1_2_client_method();
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
         private extern static IntPtr wolfTLSv1_3_client_method();
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static IntPtr wolfSSLv23_client_method();
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static IntPtr cIv23_client_method();
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
         private extern static IntPtr wolfDTLSv1_2_server_method();
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
         private extern static IntPtr wolfDTLSv1_2_client_method();
 
 
@@ -268,36 +268,36 @@ namespace wolfSSL.CSharp {
          */
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         public delegate int CallbackIORecv_delegate(IntPtr ssl, IntPtr buf, int sz, IntPtr ctx);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static int wolfSSL_CTX_SetIORecv(IntPtr ctx, CallbackIORecv_delegate recv);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static int wolfSSL_SetIOReadCtx(IntPtr ssl, IntPtr rctx);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static IntPtr wolfSSL_GetIOReadCtx(IntPtr ssl);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static int cI_CTX_SetIORecv(IntPtr ctx, CallbackIORecv_delegate recv);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static int cI_SetIOReadCtx(IntPtr ssl, IntPtr rctx);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static IntPtr cI_GetIOReadCtx(IntPtr ssl);
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         public delegate int CallbackIOSend_delegate(IntPtr ssl, IntPtr buf, int sz, IntPtr ctx);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static int wolfSSL_CTX_SetIOSend(IntPtr ctx, CallbackIOSend_delegate send);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static int wolfSSL_SetIOWriteCtx(IntPtr ssl, IntPtr wctx);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static IntPtr wolfSSL_GetIOWriteCtx(IntPtr ssl);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static int cI_CTX_SetIOSend(IntPtr ctx, CallbackIOSend_delegate send);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static int cI_SetIOWriteCtx(IntPtr ssl, IntPtr wctx);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static IntPtr cI_GetIOWriteCtx(IntPtr ssl);
 
 
         /********************************
          * CTX structure
          */
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static IntPtr wolfSSL_CTX_new(IntPtr method);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static int wolfSSL_CTX_use_certificate_file(IntPtr ctx, string file, int type);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static int wolfSSL_CTX_load_verify_locations(IntPtr ctx, string file, string path);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static int wolfSSL_CTX_use_PrivateKey_file(IntPtr ctx, string file, int type);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static void wolfSSL_CTX_free(IntPtr ctx);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static IntPtr cI_CTX_new(IntPtr method);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static int cI_CTX_use_certificate_file(IntPtr ctx, string file, int type);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static int cI_CTX_load_verify_locations(IntPtr ctx, string file, string path);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static int cI_CTX_use_PrivateKey_file(IntPtr ctx, string file, int type);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static void cI_CTX_free(IntPtr ctx);
 
 
 
@@ -308,99 +308,99 @@ namespace wolfSSL.CSharp {
         public delegate uint psk_delegate(IntPtr ssl, string identity, IntPtr key, uint max_sz);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         public delegate uint psk_client_delegate(IntPtr ssl, string hint, IntPtr identity, uint id_max_len, IntPtr key, uint max_sz);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static void wolfSSL_set_psk_server_callback(IntPtr ssl, psk_delegate psk_cb);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static void wolfSSL_CTX_set_psk_server_callback(IntPtr ctx, psk_delegate psk_cb);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static void wolfSSL_CTX_set_psk_client_callback(IntPtr ctx, psk_client_delegate psk_cb);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static int wolfSSL_CTX_use_psk_identity_hint(IntPtr ctx, StringBuilder identity);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static void cI_set_psk_server_callback(IntPtr ssl, psk_delegate psk_cb);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static void cI_CTX_set_psk_server_callback(IntPtr ctx, psk_delegate psk_cb);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static void cI_CTX_set_psk_client_callback(IntPtr ctx, psk_client_delegate psk_cb);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static int cI_CTX_use_psk_identity_hint(IntPtr ctx, StringBuilder identity);
 
         /********************************
          * SNI
          */
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         public delegate int sni_delegate(IntPtr ssl, IntPtr ret, IntPtr exArg);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static void wolfSSL_CTX_set_servername_callback(IntPtr ctx, sni_delegate sni_cb);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static int wolfSSL_CTX_set_servername_arg(IntPtr ctx, IntPtr arg);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static int wolfSSL_CTX_UseSNI(IntPtr ctx, byte type, IntPtr data, ushort size);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static int wolfSSL_UseSNI(IntPtr ssl, byte type, IntPtr data, ushort size);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static ushort wolfSSL_SNI_GetRequest(IntPtr ssl, byte type, ref IntPtr data);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static int wolfSSL_SNI_GetFromBuffer(byte[] clientHello, uint helloSz, byte type, IntPtr sni, IntPtr inOutSz);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static void cI_CTX_set_servername_callback(IntPtr ctx, sni_delegate sni_cb);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static int cI_CTX_set_servername_arg(IntPtr ctx, IntPtr arg);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static int cI_CTX_UseSNI(IntPtr ctx, byte type, IntPtr data, ushort size);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static int cI_UseSNI(IntPtr ssl, byte type, IntPtr data, ushort size);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static ushort cI_SNI_GetRequest(IntPtr ssl, byte type, ref IntPtr data);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static int cI_SNI_GetFromBuffer(byte[] clientHello, uint helloSz, byte type, IntPtr sni, IntPtr inOutSz);
 
         /********************************
          * SSL Structure
          */
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static IntPtr wolfSSL_new(IntPtr ctx);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static int wolfSSL_accept(IntPtr ssl);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static int wolfSSL_connect(IntPtr ssl);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static int wolfSSL_read(IntPtr ssl, IntPtr buf, int sz);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static int wolfSSL_write(IntPtr ssl, IntPtr buf, int sz);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static int wolfSSL_shutdown(IntPtr ssl);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static void wolfSSL_free(IntPtr ssl);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static IntPtr cI_new(IntPtr ctx);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static int cI_accept(IntPtr ssl);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static int cI_connect(IntPtr ssl);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static int cI_read(IntPtr ssl, IntPtr buf, int sz);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static int cI_write(IntPtr ssl, IntPtr buf, int sz);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static int cI_shutdown(IntPtr ssl);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static void cI_free(IntPtr ssl);
 
 
         /********************************
          * Cipher lists
          */
         /* only supports full name from cipher_name[] delimited by : */
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static int wolfSSL_CTX_set_cipher_list(IntPtr ctx, StringBuilder ciphers);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static int wolfSSL_set_cipher_list(IntPtr ssl, StringBuilder ciphers);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static int wolfSSL_get_ciphers(StringBuilder ciphers, int sz);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static IntPtr wolfSSL_get_cipher(IntPtr ssl);
-        [DllImport(wolfssl_dll, CharSet = CharSet.Ansi, CallingConvention = CallingConvention.Cdecl)]
-        private extern static IntPtr wolfSSL_CIPHER_get_name(IntPtr cipher);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static IntPtr wolfSSL_get_current_cipher(IntPtr ssl);
-        [DllImport(wolfssl_dll, CharSet = CharSet.Ansi, CallingConvention = CallingConvention.Cdecl)]
-        private extern static IntPtr wolfSSL_get_version(IntPtr ssl);
-        [DllImport(wolfssl_dll, CharSet = CharSet.Ansi, CallingConvention = CallingConvention.Cdecl)]
-        private extern static IntPtr wolfSSL_get_cipher_list(IntPtr ssl);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static int cI_CTX_set_cipher_list(IntPtr ctx, StringBuilder ciphers);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static int cI_set_cipher_list(IntPtr ssl, StringBuilder ciphers);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static int cI_get_ciphers(StringBuilder ciphers, int sz);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static IntPtr cI_get_cipher(IntPtr ssl);
+        [DllImport(ci_dll, CharSet = CharSet.Ansi, CallingConvention = CallingConvention.Cdecl)]
+        private extern static IntPtr cI_CIPHER_get_name(IntPtr cipher);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static IntPtr cI_get_current_cipher(IntPtr ssl);
+        [DllImport(ci_dll, CharSet = CharSet.Ansi, CallingConvention = CallingConvention.Cdecl)]
+        private extern static IntPtr cI_get_version(IntPtr ssl);
+        [DllImport(ci_dll, CharSet = CharSet.Ansi, CallingConvention = CallingConvention.Cdecl)]
+        private extern static IntPtr cI_get_cipher_list(IntPtr ssl);
 
 
         /********************************
          * Error logging
          */
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
-        private extern static IntPtr wolfSSL_ERR_error_string(uint err, StringBuilder errOut);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static int wolfSSL_get_error(IntPtr ssl, int err);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
+        private extern static IntPtr cI_ERR_error_string(uint err, StringBuilder errOut);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static int cI_get_error(IntPtr ssl, int err);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         public delegate void loggingCb(int lvl, StringBuilder msg);
         private static loggingCb internal_log;
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static void wolfSSL_Debugging_ON();
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static void wolfSSL_Debugging_OFF();
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static void cI_Debugging_ON();
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static void cI_Debugging_OFF();
 
 
         /********************************
          * DH
          */
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static int wolfSSL_CTX_SetMinDhKey_Sz(IntPtr ctx, short size);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static int wolfSSL_SetTmpDH_file(IntPtr ssl, StringBuilder dhParam, int type);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static int wolfSSL_CTX_SetTmpDH_file(IntPtr ctx, StringBuilder dhParam, int type);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static int cI_CTX_SetMinDhKey_Sz(IntPtr ctx, short size);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static int cI_SetTmpDH_file(IntPtr ssl, StringBuilder dhParam, int type);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static int cI_CTX_SetTmpDH_file(IntPtr ctx, StringBuilder dhParam, int type);
 
 
         /********************************
@@ -408,31 +408,31 @@ namespace wolfSSL.CSharp {
          */
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         public delegate int CallbackVerify_delegate(int ret, IntPtr x509_ctx);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static void wolfSSL_CTX_set_verify(IntPtr ctx, int mode, CallbackVerify_delegate vc);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static void wolfSSL_set_verify(IntPtr ssl, int mode, CallbackVerify_delegate vc);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static void cI_CTX_set_verify(IntPtr ctx, int mode, CallbackVerify_delegate vc);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static void cI_set_verify(IntPtr ssl, int mode, CallbackVerify_delegate vc);
 
 
         /********************************
          * X509 Store
          */
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static IntPtr wolfSSL_X509_STORE_CTX_get_current_cert(IntPtr x509Ctx);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static int wolfSSL_X509_STORE_CTX_get_error(IntPtr sk);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static IntPtr wolfSSL_X509_STORE_GetCerts(IntPtr x509Ctx);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static int wolfSSL_sk_X509_num(IntPtr sk);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static void wolfSSL_sk_X509_free(IntPtr sk);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static IntPtr wolfSSL_sk_X509_pop(IntPtr sk);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static IntPtr cI_X509_STORE_CTX_get_current_cert(IntPtr x509Ctx);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static int cI_X509_STORE_CTX_get_error(IntPtr sk);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static IntPtr cI_X509_STORE_GetCerts(IntPtr x509Ctx);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static int cI_sk_X509_num(IntPtr sk);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static void cI_sk_X509_free(IntPtr sk);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static IntPtr cI_sk_X509_pop(IntPtr sk);
 
 
         /********************************
-         * Enum types from wolfSSL library
+         * Enum types from cI library
          */
         public static readonly int SSL_FILETYPE_PEM = 1;
         public static readonly int SSL_FILETYPE_ASN1 = 2;
@@ -461,7 +461,7 @@ namespace wolfSSL.CSharp {
 
         public static readonly int SUCCESS = 1;
         public static readonly int FAILURE = 0;
-        public static readonly int WOLFSSL_SNI_HOST_NAME = 0;
+        public static readonly int CI_SNI_HOST_NAME = 0;
 
 
         private static IntPtr unwrap_ctx(IntPtr ctx)
@@ -472,7 +472,7 @@ namespace wolfSSL.CSharp {
                 return handles.get_ctx();
             } catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl ctx pointer is incorrect " + e);
+                log(ERROR_LOG, "ci ctx pointer is incorrect " + e);
                 return IntPtr.Zero;
             }
         }
@@ -484,7 +484,7 @@ namespace wolfSSL.CSharp {
                 return handles.get_ssl();
             } catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl pointer is incorrect " + e);
+                log(ERROR_LOG, "ci pointer is incorrect " + e);
                 return IntPtr.Zero;
             }
         }
@@ -518,12 +518,12 @@ namespace wolfSSL.CSharp {
         /// <param name="sz">size of buffer</param>
         /// <param name="ctx">optional information passed in</param>
         /// <returns>size of message received</returns>
-        private static int wolfSSLCbIORecv(IntPtr ssl, IntPtr buf, int sz, IntPtr ctx)
+        private static int cICbIORecv(IntPtr ssl, IntPtr buf, int sz, IntPtr ctx)
         {
             if (sz <= 0)
             {
-                log(ERROR_LOG, "wolfssl receive error, size less than 0");
-                return wolfssl.CBIO_ERR_GENERAL;
+                log(ERROR_LOG, "ci receive error, size less than 0");
+                return ci.CBIO_ERR_GENERAL;
             }
 
             int amtRecv = 0;
@@ -541,7 +541,7 @@ namespace wolfSSL.CSharp {
                     if (con.Poll((con.ReceiveTimeout > 0) ? con.ReceiveTimeout : WC_WAIT, SelectMode.SelectRead))
                     {
                         log(ERROR_LOG, "socket connection issue, suspected connection termination.");
-                        return wolfssl.CBIO_ERR_CONN_CLOSE;
+                        return ci.CBIO_ERR_CONN_CLOSE;
                     }
                 }
                 Marshal.Copy(msg, 0, buf, sz);
@@ -549,7 +549,7 @@ namespace wolfSSL.CSharp {
             catch (Exception e)
             {
                 log(ERROR_LOG, "Error in receive " + e.ToString());
-                return wolfssl.CBIO_ERR_CONN_CLOSE;
+                return ci.CBIO_ERR_CONN_CLOSE;
             }
 
             return amtRecv;
@@ -564,12 +564,12 @@ namespace wolfSSL.CSharp {
         /// <param name="sz">size of buffer to send</param>
         /// <param name="ctx">optional information</param>
         /// <returns>amount of information sent</returns>
-        private static int wolfSSLCbIOSend(IntPtr ssl, IntPtr buf, int sz, IntPtr ctx)
+        private static int cICbIOSend(IntPtr ssl, IntPtr buf, int sz, IntPtr ctx)
         {
             if (sz <= 0)
             {
-                log(ERROR_LOG, "wolfssl send error, size less than 0");
-                return wolfssl.CBIO_ERR_GENERAL;
+                log(ERROR_LOG, "ci send error, size less than 0");
+                return ci.CBIO_ERR_GENERAL;
             }
 
             try
@@ -586,7 +586,7 @@ namespace wolfSSL.CSharp {
                     if (con.Poll((con.SendTimeout > 0) ? con.SendTimeout : WC_WAIT, SelectMode.SelectWrite))
                     {
                         log(ERROR_LOG, "socket connection issue, suspect connection termination");
-                        return wolfssl.CBIO_ERR_CONN_CLOSE;
+                        return ci.CBIO_ERR_CONN_CLOSE;
                     }
                 }
                 return sz;
@@ -594,7 +594,7 @@ namespace wolfSSL.CSharp {
             catch (Exception e)
             {
                 log(ERROR_LOG, "socket connection issue " + e.ToString());
-                return wolfssl.CBIO_ERR_CONN_CLOSE;
+                return ci.CBIO_ERR_CONN_CLOSE;
             }
         }
 
@@ -607,12 +607,12 @@ namespace wolfSSL.CSharp {
         /// <param name="sz">size of buffer to send</param>
         /// <param name="ctx">optional information</param>
         /// <returns>amount of information sent</returns>
-        private static int wolfSSL_dtlsCbIOSend(IntPtr ssl, IntPtr buf, int sz, IntPtr ctx)
+        private static int cI_dtlsCbIOSend(IntPtr ssl, IntPtr buf, int sz, IntPtr ctx)
         {
             if (sz <= 0)
             {
-                log(ERROR_LOG, "wolfssl dtls send error, size less than 0");
-                return wolfssl.CBIO_ERR_GENERAL;
+                log(ERROR_LOG, "ci dtls send error, size less than 0");
+                return ci.CBIO_ERR_GENERAL;
             }
 
             try
@@ -630,7 +630,7 @@ namespace wolfSSL.CSharp {
             catch (Exception e)
             {
                 log(ERROR_LOG, "socket connection issue " + e.ToString());
-                return wolfssl.CBIO_ERR_CONN_CLOSE;
+                return ci.CBIO_ERR_CONN_CLOSE;
             }
         }
 
@@ -643,12 +643,12 @@ namespace wolfSSL.CSharp {
         /// <param name="sz">size of buffer</param>
         /// <param name="ctx">optional information passed in</param>
         /// <returns>size of message received</returns>
-        private static int wolfSSL_dtlsCbIORecv(IntPtr ssl, IntPtr buf, int sz, IntPtr ctx)
+        private static int cI_dtlsCbIORecv(IntPtr ssl, IntPtr buf, int sz, IntPtr ctx)
         {
             if (sz <= 0)
             {
-                log(ERROR_LOG, "wolfssl dtls receive error, size less than 0");
-                return wolfssl.CBIO_ERR_GENERAL;
+                log(ERROR_LOG, "ci dtls receive error, size less than 0");
+                return ci.CBIO_ERR_GENERAL;
             }
 
             try
@@ -660,8 +660,8 @@ namespace wolfSSL.CSharp {
                 Byte[] msg = con.udp.Receive(ref con.ep);
                 if (msg.Length > sz)
                 {
-                    log(ERROR_LOG, "wolfssl DTLS packet received was larger than buffer");
-                    return wolfssl.CBIO_ERR_GENERAL;
+                    log(ERROR_LOG, "ci DTLS packet received was larger than buffer");
+                    return ci.CBIO_ERR_GENERAL;
                 }
 
                 Marshal.Copy(msg, 0, buf, msg.Length);
@@ -671,7 +671,7 @@ namespace wolfSSL.CSharp {
             {
                 /* issue with receive or size of buffer */
                 log(ERROR_LOG, "socket read issue " + e.ToString());
-                return wolfssl.CBIO_ERR_CONN_CLOSE;
+                return ci.CBIO_ERR_CONN_CLOSE;
             }
         }
 
@@ -697,7 +697,7 @@ namespace wolfSSL.CSharp {
                 }
 
                 io = new ssl_handle();
-                io.set_ssl(wolfSSL_new(local_ctx));
+                io.set_ssl(cI_new(local_ctx));
 
                 /* check if null */
                 if (io.get_ssl() == IntPtr.Zero)
@@ -734,7 +734,7 @@ namespace wolfSSL.CSharp {
                     return FAILURE;
                 }
 
-                return wolfSSL_accept(sslCtx);
+                return cI_accept(sslCtx);
             }
             catch (Exception e)
             {
@@ -762,7 +762,7 @@ namespace wolfSSL.CSharp {
                     return FAILURE;
                 }
 
-                return wolfSSL_connect(sslCtx);
+                return cI_connect(sslCtx);
             }
             catch (Exception e)
             {
@@ -799,7 +799,7 @@ namespace wolfSSL.CSharp {
                 }
                 data = Marshal.AllocHGlobal(sz);
 
-                ret = wolfSSL_read(sslCtx, data, sz);
+                ret = cI_read(sslCtx, data, sz);
 
                 if (ret >= 0)
                 {
@@ -820,7 +820,7 @@ namespace wolfSSL.CSharp {
             }
             catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl read error " + e.ToString());
+                log(ERROR_LOG, "ci read error " + e.ToString());
                 return FAILURE;
             }
         }
@@ -850,7 +850,7 @@ namespace wolfSSL.CSharp {
                 }
                 data = Marshal.AllocHGlobal(sz);
 
-                ret = wolfSSL_read(sslCtx, data, sz);
+                ret = cI_read(sslCtx, data, sz);
 
                 if (ret >= 0)
                 {
@@ -862,7 +862,7 @@ namespace wolfSSL.CSharp {
             }
             catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl read error " + e.ToString());
+                log(ERROR_LOG, "ci read error " + e.ToString());
                 return FAILURE;
             }
         }
@@ -895,14 +895,14 @@ namespace wolfSSL.CSharp {
                 data = Marshal.AllocHGlobal(sz);
                 Marshal.Copy(System.Text.Encoding.Default.GetBytes(buf.ToString()), 0,
                        data, System.Text.Encoding.Default.GetByteCount(buf.ToString()));
-                ret = wolfSSL_write(sslCtx, data, sz);
+                ret = cI_write(sslCtx, data, sz);
                 Marshal.FreeHGlobal(data);
                 return ret;
 
             }
             catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl write error " + e.ToString());
+                log(ERROR_LOG, "ci write error " + e.ToString());
                 return FAILURE;
             }
         }
@@ -932,14 +932,14 @@ namespace wolfSSL.CSharp {
                 }
                 data = Marshal.AllocHGlobal(sz);
                 Marshal.Copy(buf, 0, data, sz);
-                ret = wolfSSL_write(sslCtx, data, sz);
+                ret = cI_write(sslCtx, data, sz);
                 Marshal.FreeHGlobal(data);
                 return ret;
 
             }
             catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl write error " + e.ToString());
+                log(ERROR_LOG, "ci write error " + e.ToString());
                 return FAILURE;
             }
         }
@@ -958,13 +958,13 @@ namespace wolfSSL.CSharp {
                 ssl_handle handles = (ssl_handle)gch.Target;
 
                 sslCtx = handles.get_ssl();
-                wolfSSL_free(sslCtx);
+                cI_free(sslCtx);
                 handles.free();
                 gch.Free();
             }
             catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl free error " + e.ToString());
+                log(ERROR_LOG, "ci free error " + e.ToString());
             }
         }
 
@@ -987,11 +987,11 @@ namespace wolfSSL.CSharp {
                     return FAILURE;
                 }
 
-                return wolfSSL_shutdown(sslCtx);
+                return cI_shutdown(sslCtx);
             }
             catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl shutdwon error " + e.ToString());
+                log(ERROR_LOG, "ci shutdwon error " + e.ToString());
                 return FAILURE;
             }
         }
@@ -1019,11 +1019,11 @@ namespace wolfSSL.CSharp {
                 /* keep new function alive */
                 handles.set_receive(GCHandle.Alloc(func));
 
-                wolfSSL_CTX_SetIORecv(handles.get_ctx(), func);
+                cI_CTX_SetIORecv(handles.get_ctx(), func);
             }
             catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl setIORecv error " + e.ToString());
+                log(ERROR_LOG, "ci setIORecv error " + e.ToString());
             }
         }
 
@@ -1050,11 +1050,11 @@ namespace wolfSSL.CSharp {
                 /* keep new function alive */
                 handles.set_send(GCHandle.Alloc(func));
 
-                wolfSSL_CTX_SetIOSend(handles.get_ctx(), func);
+                cI_CTX_SetIOSend(handles.get_ctx(), func);
             }
             catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl setIOSend error " + e.ToString());
+                log(ERROR_LOG, "ci setIOSend error " + e.ToString());
             }
         }
 
@@ -1068,20 +1068,20 @@ namespace wolfSSL.CSharp {
         {
             try
             {
-                IntPtr ctx = wolfSSL_CTX_new(method);
+                IntPtr ctx = cI_CTX_new(method);
                 if (ctx == IntPtr.Zero)
                     return ctx;
 
                 ctx_handle io = new ctx_handle();
                 io.set_ctx(ctx);
 
-                CallbackIORecv_delegate recv = new CallbackIORecv_delegate(wolfssl.wolfSSLCbIORecv);
+                CallbackIORecv_delegate recv = new CallbackIORecv_delegate(ci.cICbIORecv);
                 io.set_receive(GCHandle.Alloc(recv));
-                wolfSSL_CTX_SetIORecv(ctx, recv);
+                cI_CTX_SetIORecv(ctx, recv);
 
-                CallbackIOSend_delegate send = new CallbackIOSend_delegate(wolfssl.wolfSSLCbIOSend);
+                CallbackIOSend_delegate send = new CallbackIOSend_delegate(ci.cICbIOSend);
                 io.set_send(GCHandle.Alloc(send));
-                wolfSSL_CTX_SetIOSend(ctx, send);
+                cI_CTX_SetIOSend(ctx, send);
 
                 /* keep memory pinned */
                 return GCHandle.ToIntPtr(GCHandle.Alloc(io, GCHandleType.Pinned));
@@ -1103,20 +1103,20 @@ namespace wolfSSL.CSharp {
         {
             try
             {
-                IntPtr ctx = wolfSSL_CTX_new(method);
+                IntPtr ctx = cI_CTX_new(method);
                 if (ctx == IntPtr.Zero)
                     return ctx;
 
                 ctx_handle io = new ctx_handle();
                 io.set_ctx(ctx);
 
-                CallbackIORecv_delegate recv = new CallbackIORecv_delegate(wolfssl.wolfSSL_dtlsCbIORecv);
+                CallbackIORecv_delegate recv = new CallbackIORecv_delegate(ci.cI_dtlsCbIORecv);
                 io.set_receive(GCHandle.Alloc(recv));
-                wolfSSL_CTX_SetIORecv(ctx, recv);
+                cI_CTX_SetIORecv(ctx, recv);
 
-                CallbackIOSend_delegate send = new CallbackIOSend_delegate(wolfssl.wolfSSL_dtlsCbIOSend);
+                CallbackIOSend_delegate send = new CallbackIOSend_delegate(ci.cI_dtlsCbIOSend);
                 io.set_send(GCHandle.Alloc(send));
-                wolfSSL_CTX_SetIOSend(ctx, send);
+                cI_CTX_SetIOSend(ctx, send);
 
                 /* keep memory pinned */
                 return GCHandle.ToIntPtr(GCHandle.Alloc(io, GCHandleType.Pinned));
@@ -1139,13 +1139,13 @@ namespace wolfSSL.CSharp {
             {
                 GCHandle gch = GCHandle.FromIntPtr(ctx);
                 ctx_handle handles = (ctx_handle)gch.Target;
-                wolfSSL_CTX_free(handles.get_ctx());
+                cI_CTX_free(handles.get_ctx());
                 handles.free();
                 gch.Free();
             }
             catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl ctx free error " + e.ToString());
+                log(ERROR_LOG, "ci ctx free error " + e.ToString());
             }
         }
 
@@ -1157,9 +1157,9 @@ namespace wolfSSL.CSharp {
 
                 handles.set_sni(GCHandle.Alloc(sni_cb));
 
-                wolfSSL_CTX_set_servername_callback(handles.get_ctx(), sni_cb);
+                cI_CTX_set_servername_callback(handles.get_ctx(), sni_cb);
             } catch (Exception e) {
-                log(ERROR_LOG, "wolfssl servername callback error: " + e.ToString());
+                log(ERROR_LOG, "ci servername callback error: " + e.ToString());
             }
         }
 
@@ -1171,9 +1171,9 @@ namespace wolfSSL.CSharp {
 
                 handles.set_arg(GCHandle.Alloc(arg));
 
-                return wolfSSL_CTX_set_servername_arg(handles.get_ctx(), arg);
+                return cI_CTX_set_servername_arg(handles.get_ctx(), arg);
             } catch (Exception e) {
-                log(ERROR_LOG, "wolfssl arg servername callback error: " + e.ToString());
+                log(ERROR_LOG, "ci arg servername callback error: " + e.ToString());
                 return FAILURE;
             }
         }
@@ -1184,9 +1184,9 @@ namespace wolfSSL.CSharp {
                 GCHandle gch = GCHandle.FromIntPtr(ctx);
                 ctx_handle handles = (ctx_handle)gch.Target;
 
-                return  wolfSSL_CTX_UseSNI(handles.get_ctx(), type, data, size);
+                return  cI_CTX_UseSNI(handles.get_ctx(), type, data, size);
             } catch (Exception e) {
-                log(ERROR_LOG, "wolfssl ctx use sni error: " + e.ToString());
+                log(ERROR_LOG, "ci ctx use sni error: " + e.ToString());
                 return FAILURE;
             }
         }
@@ -1197,9 +1197,9 @@ namespace wolfSSL.CSharp {
                 GCHandle gch = GCHandle.FromIntPtr(ssl);
                 ssl_handle handles = (ssl_handle)gch.Target;
 
-                return  wolfSSL_UseSNI(handles.get_ssl(), type, data, size);
+                return  cI_UseSNI(handles.get_ssl(), type, data, size);
             } catch (Exception e) {
-                log(ERROR_LOG, "wolfssl use sni error: " + e.ToString());
+                log(ERROR_LOG, "ci use sni error: " + e.ToString());
                 return FAILURE;
             }
         }
@@ -1210,9 +1210,9 @@ namespace wolfSSL.CSharp {
                 GCHandle gch = GCHandle.FromIntPtr(ssl);
                 ssl_handle handles = (ssl_handle)gch.Target;
 
-                return  wolfSSL_SNI_GetRequest(handles.get_ssl(), type, ref data);
+                return  cI_SNI_GetRequest(handles.get_ssl(), type, ref data);
             } catch (Exception e) {
-                log(ERROR_LOG, "wolfssl sni get request error: " + e.ToString());
+                log(ERROR_LOG, "ci sni get request error: " + e.ToString());
                 return ushort.MaxValue;
             }
         }
@@ -1220,9 +1220,9 @@ namespace wolfSSL.CSharp {
         public static int SNI_GetFromBuffer(byte []clientHello, uint helloSz, byte type, IntPtr sni, IntPtr inOutSz) 
         {
             try {
-                return wolfSSL_SNI_GetFromBuffer(clientHello, helloSz, type, sni, inOutSz);
+                return cI_SNI_GetFromBuffer(clientHello, helloSz, type, sni, inOutSz);
             } catch(Exception e) {
-                log(ERROR_LOG, "wolfssl sni get from buffer error: " + e.ToString());
+                log(ERROR_LOG, "ci sni get from buffer error: " + e.ToString());
                 return FAILURE;
             }
         }
@@ -1244,11 +1244,11 @@ namespace wolfSSL.CSharp {
                     return FAILURE;
                 }
 
-                return wolfSSL_CTX_use_psk_identity_hint(local_ctx, hint);
+                return cI_CTX_use_psk_identity_hint(local_ctx, hint);
             }
             catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl psk identity hint error " + e.ToString());
+                log(ERROR_LOG, "ci psk identity hint error " + e.ToString());
                 return FAILURE;
             }
         }
@@ -1267,11 +1267,11 @@ namespace wolfSSL.CSharp {
                 ctx_handle handles = (ctx_handle)gch.Target;
 
                 handles.set_psk(GCHandle.Alloc(psk_cb));
-                wolfSSL_CTX_set_psk_server_callback(handles.get_ctx(), psk_cb);
+                cI_CTX_set_psk_server_callback(handles.get_ctx(), psk_cb);
             }
             catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl psk server callback error " + e.ToString());
+                log(ERROR_LOG, "ci psk server callback error " + e.ToString());
             }
         }
 
@@ -1289,11 +1289,11 @@ namespace wolfSSL.CSharp {
                 ctx_handle handles = (ctx_handle)gch.Target;
 
                 handles.set_psk(GCHandle.Alloc(psk_cb));
-                wolfSSL_CTX_set_psk_client_callback(handles.get_ctx(), psk_cb);
+                cI_CTX_set_psk_client_callback(handles.get_ctx(), psk_cb);
             }
             catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl psk client callback error " + e.ToString());
+                log(ERROR_LOG, "ci psk client callback error " + e.ToString());
             }
         }
 
@@ -1311,11 +1311,11 @@ namespace wolfSSL.CSharp {
                 ssl_handle handles = (ssl_handle)gch.Target;
 
                 handles.set_psk(GCHandle.Alloc(psk_cb));
-                wolfSSL_set_psk_server_callback(handles.get_ssl(), psk_cb);
+                cI_set_psk_server_callback(handles.get_ssl(), psk_cb);
             }
             catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl psk server callback error " + e.ToString());
+                log(ERROR_LOG, "ci psk server callback error " + e.ToString());
             }
         }
 
@@ -1346,14 +1346,14 @@ namespace wolfSSL.CSharp {
 
                     if (sslCtx == IntPtr.Zero)
                     {
-                        log(ERROR_LOG, "wolfssl error setting up fd!!");
+                        log(ERROR_LOG, "ci error setting up fd!!");
                         return FAILURE;
                     }
 
                     handles.set_fd(fd_pin);
                     ptr = GCHandle.ToIntPtr(fd_pin);
-                    wolfSSL_SetIOWriteCtx(sslCtx, ptr); //pass along the socket for writing to
-                    wolfSSL_SetIOReadCtx(sslCtx, ptr); //pass along the socket for reading from
+                    cI_SetIOWriteCtx(sslCtx, ptr); //pass along the socket for writing to
+                    cI_SetIOReadCtx(sslCtx, ptr); //pass along the socket for reading from
 
                     return SUCCESS;
                 }
@@ -1381,11 +1381,11 @@ namespace wolfSSL.CSharp {
                 IntPtr sslCtx = unwrap_ssl(ssl);
                 if (sslCtx == IntPtr.Zero)
                 {
-                    log(ERROR_LOG, "wolfssl get_fd error");
+                    log(ERROR_LOG, "ci get_fd error");
                     return null;
                 }
 
-                ptr = wolfSSL_GetIOReadCtx(sslCtx);
+                ptr = cI_GetIOReadCtx(sslCtx);
                 if (ptr != IntPtr.Zero)
                 {
                     GCHandle gch = GCHandle.FromIntPtr(ptr);
@@ -1395,7 +1395,7 @@ namespace wolfSSL.CSharp {
             }
             catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl get_fd error " + e.ToString());
+                log(ERROR_LOG, "ci get_fd error " + e.ToString());
                 return null;
             }
         }
@@ -1433,8 +1433,8 @@ namespace wolfSSL.CSharp {
                     fd_pin = GCHandle.Alloc(con);
                     handles.set_fd(fd_pin);
                     ptr = GCHandle.ToIntPtr(fd_pin);
-                    wolfSSL_SetIOWriteCtx(handles.get_ssl(), ptr); //pass along the socket for writing to
-                    wolfSSL_SetIOReadCtx(handles.get_ssl(), ptr); //pass along the socket for reading from
+                    cI_SetIOWriteCtx(handles.get_ssl(), ptr); //pass along the socket for writing to
+                    cI_SetIOReadCtx(handles.get_ssl(), ptr); //pass along the socket for reading from
 
                     return SUCCESS;
                 }
@@ -1461,11 +1461,11 @@ namespace wolfSSL.CSharp {
                 IntPtr sslCtx = unwrap_ssl(ssl);
                 if (sslCtx == IntPtr.Zero)
                 {
-                    log(ERROR_LOG, "wolfssl get_dtls_fd error");
+                    log(ERROR_LOG, "ci get_dtls_fd error");
                     return null;
                 }
 
-                ptr = wolfSSL_GetIOReadCtx(sslCtx);
+                ptr = cI_GetIOReadCtx(sslCtx);
                 if (ptr != IntPtr.Zero)
                 {
                     GCHandle gch = GCHandle.FromIntPtr(ptr);
@@ -1475,7 +1475,7 @@ namespace wolfSSL.CSharp {
             }
             catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl get_dtls_fd error " + e.ToString());
+                log(ERROR_LOG, "ci get_dtls_fd error " + e.ToString());
                 return null;
             }
         }
@@ -1491,47 +1491,47 @@ namespace wolfSSL.CSharp {
         {
             try
             {
-                return wolfSSL_get_ciphers(list, sz);
+                return cI_get_ciphers(list, sz);
             }
             catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl get_ciphers error " + e.ToString());
+                log(ERROR_LOG, "ci get_ciphers error " + e.ToString());
                 return FAILURE;
             }
         }
 
 
         /// <summary>
-        /// Initialize wolfSSL library
+        /// Initialize cI library
         /// </summary>
         /// <returns>1 on success</returns>
         public static int Init()
         {
             try
             {
-                return wolfSSL_Init();
+                return cI_Init();
             }
             catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl init error " + e.ToString());
+                log(ERROR_LOG, "ci init error " + e.ToString());
                 return FAILURE;
             }
         }
 
 
         /// <summary>
-        /// Clean up wolfSSL library memory
+        /// Clean up cI library memory
         /// </summary>
         /// <returns>1 on success</returns>
         public static int Cleanup()
         {
             try
             {
-                return wolfSSL_Cleanup();
+                return cI_Cleanup();
             }
             catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl cleanup error " + e.ToString());
+                log(ERROR_LOG, "ci cleanup error " + e.ToString());
                 return FAILURE;
             }
         }
@@ -1549,7 +1549,7 @@ namespace wolfSSL.CSharp {
             }
             catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl error " + e.ToString());
+                log(ERROR_LOG, "ci error " + e.ToString());
                 return IntPtr.Zero;
             }
         }
@@ -1566,7 +1566,7 @@ namespace wolfSSL.CSharp {
             }
             catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl error " + e.ToString());
+                log(ERROR_LOG, "ci error " + e.ToString());
                 return IntPtr.Zero;
             }
         }
@@ -1580,11 +1580,11 @@ namespace wolfSSL.CSharp {
         {
             try
             {
-                return wolfSSLv23_server_method();
+                return cIv23_server_method();
             }
             catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl error " + e.ToString());
+                log(ERROR_LOG, "ci error " + e.ToString());
                 return IntPtr.Zero;
             }
         }
@@ -1602,7 +1602,7 @@ namespace wolfSSL.CSharp {
             }
             catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl error " + e.ToString());
+                log(ERROR_LOG, "ci error " + e.ToString());
                 return IntPtr.Zero;
             }
         }
@@ -1619,7 +1619,7 @@ namespace wolfSSL.CSharp {
             }
             catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl error " + e.ToString());
+                log(ERROR_LOG, "ci error " + e.ToString());
                 return IntPtr.Zero;
             }
         }
@@ -1632,11 +1632,11 @@ namespace wolfSSL.CSharp {
         {
             try
             {
-                return wolfSSLv23_client_method();
+                return cIv23_client_method();
             }
             catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl error " + e.ToString());
+                log(ERROR_LOG, "ci error " + e.ToString());
                 return IntPtr.Zero;
             }
         }
@@ -1654,7 +1654,7 @@ namespace wolfSSL.CSharp {
             }
             catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl error " + e.ToString());
+                log(ERROR_LOG, "ci error " + e.ToString());
                 return IntPtr.Zero;
             }
         }
@@ -1672,7 +1672,7 @@ namespace wolfSSL.CSharp {
             }
             catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl error " + e.ToString());
+                log(ERROR_LOG, "ci error " + e.ToString());
                 return IntPtr.Zero;
             }
         }
@@ -1696,19 +1696,19 @@ namespace wolfSSL.CSharp {
                 IntPtr sslCtx = unwrap_ssl(ssl);
                 if (sslCtx == IntPtr.Zero)
                 {
-                    log(ERROR_LOG, "wolfssl get_current_cipher error");
+                    log(ERROR_LOG, "ci get_current_cipher error");
                     return null;
                 }
 
-                ssl_cipher = wolfSSL_get_current_cipher(sslCtx);
-                ssl_cipher_ptr = wolfSSL_CIPHER_get_name(ssl_cipher);
+                ssl_cipher = cI_get_current_cipher(sslCtx);
+                ssl_cipher_ptr = cI_CIPHER_get_name(ssl_cipher);
                 ssl_cipher_str = Marshal.PtrToStringAnsi(ssl_cipher_ptr);
 
                 return ssl_cipher_str;
             }
             catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl get current cipher error " + e.ToString());
+                log(ERROR_LOG, "ci get current cipher error " + e.ToString());
                 return null;
             }
         }
@@ -1731,11 +1731,11 @@ namespace wolfSSL.CSharp {
                     return FAILURE;
                 }
 
-                return wolfSSL_CTX_set_cipher_list(local_ctx, list);
+                return cI_CTX_set_cipher_list(local_ctx, list);
             }
             catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl ctx set cipher list error " + e.ToString());
+                log(ERROR_LOG, "ci ctx set cipher list error " + e.ToString());
                 return FAILURE;
             }
         }
@@ -1754,15 +1754,15 @@ namespace wolfSSL.CSharp {
                 IntPtr sslCtx = unwrap_ssl(ssl);
                 if (sslCtx == IntPtr.Zero)
                 {
-                    log(ERROR_LOG, "wolfssl set_cipher_list error");
+                    log(ERROR_LOG, "ci set_cipher_list error");
                     return FAILURE;
                 }
 
-                return wolfSSL_set_cipher_list(sslCtx, list);
+                return cI_set_cipher_list(sslCtx, list);
             }
             catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl set cipher error " + e.ToString());
+                log(ERROR_LOG, "ci set cipher error " + e.ToString());
                 return FAILURE;
             }
         }
@@ -1786,18 +1786,18 @@ namespace wolfSSL.CSharp {
                 IntPtr sslCtx = unwrap_ssl(ssl);
                 if (sslCtx == IntPtr.Zero)
                 {
-                    log(ERROR_LOG, "wolfssl get_version error");
+                    log(ERROR_LOG, "ci get_version error");
                     return null;
                 }
 
-                version_ptr = wolfSSL_get_version(sslCtx);
+                version_ptr = cI_get_version(sslCtx);
                 version = Marshal.PtrToStringAnsi(version_ptr);
 
                 return version;
             }
             catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl get version error " + e.ToString());
+                log(ERROR_LOG, "ci get version error " + e.ToString());
                 return null;
             }
         }
@@ -1822,22 +1822,22 @@ namespace wolfSSL.CSharp {
                 IntPtr sslCtx = unwrap_ssl(ssl);
                 if (sslCtx == IntPtr.Zero)
                 {
-                    log(ERROR_LOG, "wolfssl get_error error");
+                    log(ERROR_LOG, "ci get_error error");
                     return null;
                 }
 
-                /* wolfSSL max error length is 80 */
+                /* cI max error length is 80 */
                 ret = new StringBuilder(' ', 100);
-                err = wolfSSL_get_error(sslCtx, 0);
+                err = cI_get_error(sslCtx, 0);
                 err_name = new StringBuilder(new String(' ', 80));
-                wolfSSL_ERR_error_string((uint)err, err_name);
+                cI_ERR_error_string((uint)err, err_name);
                 ret.Append("Error " + err + " " + err_name.ToString());
 
                 return ret.ToString();
             }
             catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl get error, error " + e.ToString());
+                log(ERROR_LOG, "ci get error, error " + e.ToString());
                 return null;
             }
         }
@@ -1861,11 +1861,11 @@ namespace wolfSSL.CSharp {
                     return FAILURE;
                 }
 
-                return wolfSSL_CTX_use_certificate_file(local_ctx, fileCert, type);
+                return cI_CTX_use_certificate_file(local_ctx, fileCert, type);
             }
             catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl ctx use cert file error " + e.ToString());
+                log(ERROR_LOG, "ci ctx use cert file error " + e.ToString());
                 return FAILURE;
             }
         }
@@ -1889,11 +1889,11 @@ namespace wolfSSL.CSharp {
                     return FAILURE;
                 }
 
-                return wolfSSL_CTX_load_verify_locations(local_ctx, fileCert, path);
+                return cI_CTX_load_verify_locations(local_ctx, fileCert, path);
             }
             catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl ctx load verify locations file error " + e.ToString());
+                log(ERROR_LOG, "ci ctx load verify locations file error " + e.ToString());
                 return FAILURE;
             }
         }
@@ -1916,11 +1916,11 @@ namespace wolfSSL.CSharp {
                     return FAILURE;
                 }
 
-                return wolfSSL_CTX_use_PrivateKey_file(local_ctx, fileKey, type);
+                return cI_CTX_use_PrivateKey_file(local_ctx, fileKey, type);
             }
             catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl ctx use key file error " + e.ToString());
+                log(ERROR_LOG, "ci ctx use key file error " + e.ToString());
                 return FAILURE;
             }
         }
@@ -1944,7 +1944,7 @@ namespace wolfSSL.CSharp {
                     return FAILURE;
                 }
 
-                return wolfSSL_SetTmpDH_file(sslCtx, dhparam, file_type);
+                return cI_SetTmpDH_file(sslCtx, dhparam, file_type);
             }
             catch (Exception e)
             {
@@ -1971,7 +1971,7 @@ namespace wolfSSL.CSharp {
                     return FAILURE;
                 }
 
-                return wolfSSL_CTX_SetTmpDH_file(local_ctx, dhparam, file_type);
+                return cI_CTX_SetTmpDH_file(local_ctx, dhparam, file_type);
             }
             catch (Exception e)
             {
@@ -1998,11 +1998,11 @@ namespace wolfSSL.CSharp {
                     return FAILURE;
                 }
 
-                return wolfSSL_CTX_SetMinDhKey_Sz(local_ctx, minDhKey);
+                return cI_CTX_SetMinDhKey_Sz(local_ctx, minDhKey);
             }
             catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl ctx set min dh key error " + e.ToString());
+                log(ERROR_LOG, "ci ctx set min dh key error " + e.ToString());
                 return FAILURE;
             }
         }
@@ -2033,12 +2033,12 @@ namespace wolfSSL.CSharp {
                     handles.set_vrf(GCHandle.Alloc(vc));
                 }
 
-                wolfSSL_CTX_set_verify(local_ctx, mode, vc);
+                cI_CTX_set_verify(local_ctx, mode, vc);
                 return SUCCESS;
             }
             catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl ctx set verify error " + e.ToString());
+                log(ERROR_LOG, "ci ctx set verify error " + e.ToString());
                 return FAILURE;
             }
         }
@@ -2069,12 +2069,12 @@ namespace wolfSSL.CSharp {
                     handles.set_vrf(GCHandle.Alloc(vc));
                 }
 
-                wolfSSL_set_verify(local_ssl, mode, vc);
+                cI_set_verify(local_ssl, mode, vc);
                 return SUCCESS;
             }
             catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl set verify error " + e.ToString());
+                log(ERROR_LOG, "ci set verify error " + e.ToString());
                 return FAILURE;
             }
         }
@@ -2096,7 +2096,7 @@ namespace wolfSSL.CSharp {
                     log(ERROR_LOG, "pointer passed in was not set");
                     return ret;
                 }
-                IntPtr x509 = wolfSSL_X509_STORE_CTX_get_current_cert(x509Ctx);
+                IntPtr x509 = cI_X509_STORE_CTX_get_current_cert(x509Ctx);
                 if (x509 != IntPtr.Zero) {
                     return new X509(x509, false);
                 }
@@ -2104,7 +2104,7 @@ namespace wolfSSL.CSharp {
             }
             catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl WOLFSSL_X509_STORE_CTX error " + e.ToString());
+                log(ERROR_LOG, "ci CI_X509_STORE_CTX error " + e.ToString());
                 return ret;
             }
         }
@@ -2124,34 +2124,34 @@ namespace wolfSSL.CSharp {
                     log(ERROR_LOG, "pointer passed in was not set");
                     return ret;
                 }
-                IntPtr sk = wolfSSL_X509_STORE_GetCerts(x509Ctx);
+                IntPtr sk = cI_X509_STORE_GetCerts(x509Ctx);
                 if (sk != IntPtr.Zero) {
                     int i;
-                    int numCerts = wolfSSL_sk_X509_num(sk);
+                    int numCerts = cI_sk_X509_num(sk);
                     ret = new X509[numCerts];
 
                     for (i = 0; i < numCerts; i++) {
-                        IntPtr current = wolfSSL_sk_X509_pop(sk);
+                        IntPtr current = cI_sk_X509_pop(sk);
                         if (current != IntPtr.Zero)
                         {
                             ret[i] = new X509(current, true);
                         }
                     }
-                    wolfSSL_sk_X509_free(sk);
+                    cI_sk_X509_free(sk);
                 }
                 return ret;
 
             }
             catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl WOLFSSL_X509_STORE_CTX error " + e.ToString());
+                log(ERROR_LOG, "ci CI_X509_STORE_CTX error " + e.ToString());
                 return ret;
             }
         }
 
 
         /// <summary>
-        /// Get the current WOLFSSL_X509_STORE_CTX error value
+        /// Get the current CI_X509_STORE_CTX error value
         /// </summary>
         /// <param name="x509Ctx">pointer to store to get error from</param>
         public static int X509_STORE_CTX_get_error(IntPtr x509Ctx)
@@ -2163,21 +2163,21 @@ namespace wolfSSL.CSharp {
                     log(ERROR_LOG, "pointer passed in was not set");
                     return -1;
                 }
-                return wolfSSL_X509_STORE_CTX_get_error(x509Ctx);
+                return cI_X509_STORE_CTX_get_error(x509Ctx);
             }
             catch (Exception e)
             {
-                log(ERROR_LOG, "wolfssl WOLFSSL_X509_STORE_CTX error " + e.ToString());
+                log(ERROR_LOG, "ci CI_X509_STORE_CTX error " + e.ToString());
                 return -1;
             }
         }
 
         /// <summary>
-        /// Print low level C library debug messages to stdout when compiled with macro DEBUG_WOLFSSL
+        /// Print low level C library debug messages to stdout when compiled with macro DEBUG_CI
         /// </summary>
         public static void Debugging_ON()
         {
-            wolfSSL_Debugging_ON();
+            cI_Debugging_ON();
         }
 
         /// <summary>
@@ -2185,7 +2185,7 @@ namespace wolfSSL.CSharp {
         /// </summary>
         public static void Debugging_OFF()
         {
-            wolfSSL_Debugging_OFF();
+            cI_Debugging_OFF();
         }
 
         /// <summary>

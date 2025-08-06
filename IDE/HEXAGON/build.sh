@@ -27,9 +27,9 @@ else
      printf "done\n"
 fi
 
-printf "Trying to push libwolfssl_Dsp_skel.so, libwolfssl.so, benchmark, eccverify, eccbenchmark\n"
-adb push DSP/hexagon_$1_dynamic_toolv83_v65/ship/libwolfssl_dsp_skel.so /data/rfsa/adsp/
-adb push UbuntuARM_$1_aarch64/ship/libwolfssl.so /data/
+printf "Trying to push libci_Dsp_skel.so, libci.so, benchmark, eccverify, eccbenchmark\n"
+adb push DSP/hexagon_$1_dynamic_toolv83_v65/ship/libci_dsp_skel.so /data/rfsa/adsp/
+adb push UbuntuARM_$1_aarch64/ship/libci.so /data/
 adb push UbuntuARM_$1_aarch64/ship/benchmark /data/
 adb push UbuntuARM_$1_aarch64/ship/eccverify /data/
 adb push UbuntuARM_$1_aarch64/ship/eccbenchmark /data/

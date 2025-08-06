@@ -1,10 +1,10 @@
-if(CONFIG_WOLFSSL)
-  zephyr_interface_library_named(wolfSSL)
+if(CONFIG_CI)
+  zephyr_interface_library_named(cI)
 
-  if(CONFIG_WOLFSSL_BUILTIN)
-    if(CONFIG_WOLFSSL_SETTINGS_FILE)
-      target_compile_definitions(wolfSSL INTERFACE
-        WOLFSSL_SETTINGS_FILE="${CONFIG_WOLFSSL_SETTINGS_FILE}"
+  if(CONFIG_CI_BUILTIN)
+    if(CONFIG_CI_SETTINGS_FILE)
+      target_compile_definitions(cI INTERFACE
+        CI_SETTINGS_FILE="${CONFIG_CI_SETTINGS_FILE}"
       )
       zephyr_include_directories(
         ${APPLICATION_CONFIG_DIR}
@@ -14,7 +14,7 @@ if(CONFIG_WOLFSSL)
 
     zephyr_include_directories(
   	${ZEPHYR_CURRENT_MODULE_DIR}
-  	${ZEPHYR_CURRENT_MODULE_DIR}/wolfssl
+  	${ZEPHYR_CURRENT_MODULE_DIR}/ci
   	${ZEPHYR_CURRENT_MODULE_DIR}/zephyr
   	)
 
@@ -162,34 +162,34 @@ if(CONFIG_WOLFSSL)
       set(TOOLCHAIN_C_FLAGS "-march=native -maes -msse4 -mpclmul ")
     endif()
 
-    zephyr_library_link_libraries(wolfSSL)
+    zephyr_library_link_libraries(cI)
 
-  	target_compile_definitions(wolfSSL INTERFACE WOLFSSL_ZEPHYR)
-  	target_compile_definitions(wolfSSL INTERFACE WOLFSSL_USER_SETTINGS)
-    if(CONFIG_WOLFSSL_DEBUG)
-      target_compile_definitions(wolfSSL INTERFACE DEBUG_WOLFSSL)
+  	target_compile_definitions(cI INTERFACE CI_ZEPHYR)
+  	target_compile_definitions(cI INTERFACE CI_USER_SETTINGS)
+    if(CONFIG_CI_DEBUG)
+      target_compile_definitions(cI INTERFACE DEBUG_CI)
       zephyr_library_compile_options(-g3 -O0)
     endif()
   else()
-    assert(CONFIG_WOLFSSL_LIBRARY "wolfSSL was enabled, but neither BUILTIN or LIBRARY was selected.")
+    assert(CONFIG_CI_LIBRARY "cI was enabled, but neither BUILTIN or LIBRARY was selected.")
 
-    # NB: CONFIG_WOLFSSL_LIBRARY is not regression tested and is
+    # NB: CONFIG_CI_LIBRARY is not regression tested and is
     # therefore susceptible to bit rot
 
-    target_include_directories(wolfSSL INTERFACE
-  	${CONFIG_WOLFSSL_INSTALL_PATH}
+    target_include_directories(cI INTERFACE
+  	${CONFIG_CI_INSTALL_PATH}
   	)
 
     zephyr_link_libraries(
-      wolfssl_external
-      -L${CONFIG_WOLFSSL_INSTALL_PATH}
+      ci_external
+      -L${CONFIG_CI_INSTALL_PATH}
       gcc
       )
-    # Lib wolfssl depends on libgcc so to allow
-    # wolfssl to link with gcc we need to ensure it is placed
-    # after wolfssl_external on the linkers command line.
+    # Lib ci depends on libgcc so to allow
+    # ci to link with gcc we need to ensure it is placed
+    # after ci_external on the linkers command line.
   endif()
 
-  target_link_libraries(wolfSSL INTERFACE zephyr_interface)
+  target_link_libraries(cI INTERFACE zephyr_interface)
 
 endif()

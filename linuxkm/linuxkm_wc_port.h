@@ -1,15 +1,15 @@
 /* linuxkm_wc_port.h
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -19,7 +19,7 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1335, USA
  */
 
-/* included by wolfssl/wolfcrypt/wc_port.h */
+/* included by ci/wolfcrypt/wc_port.h */
 
 #ifndef LINUXKM_WC_PORT_H
 #define LINUXKM_WC_PORT_H
@@ -47,14 +47,14 @@
     #define _GCC_STDINT_H
     #define WC_PTR_TYPE uintptr_t
 
-    /* needed to suppress inclusion of stdio.h in wolfssl/wolfcrypt/types.h */
+    /* needed to suppress inclusion of stdio.h in ci/wolfcrypt/types.h */
     #define XSNPRINTF snprintf
 
     /* the rigmarole around kstrtoll() here is to accommodate its
      * warn-unused-result attribute.
      *
      * also needed to suppress inclusion of stdlib.h in
-     * wolfssl/wolfcrypt/types.h.
+     * ci/wolfcrypt/types.h.
      */
     #define XATOI(s) ({                                 \
           long long _xatoi_res = 0;                     \
@@ -78,11 +78,11 @@
     #endif
 
     /* kernel printf doesn't implement fp. */
-    #ifndef WOLFSSL_NO_FLOAT_FMT
-        #define WOLFSSL_NO_FLOAT_FMT
+    #ifndef CI_NO_FLOAT_FMT
+        #define CI_NO_FLOAT_FMT
     #endif
 
-    #ifdef BUILDING_WOLFSSL
+    #ifdef BUILDING_CI
 
     #if defined(CONFIG_MIPS) && defined(HAVE_LINUXKM_PIE_SUPPORT)
         /* __ZBOOT__ disables some unhelpful macros around the mem*() funcs in
@@ -131,7 +131,7 @@
         #endif
 
         /* the _FORTIFY_SOURCE macros and implementations for several string
-         * functions are incompatible with libwolfssl, so just reimplement with
+         * functions are incompatible with libci, so just reimplement with
          * inlines and remap with macros.
          */
 
@@ -297,42 +297,42 @@
         #endif
     #endif
 
-    #if defined(WOLFSSL_AESNI) || defined(USE_INTEL_SPEEDUP) || \
-        defined(WOLFSSL_SP_X86_64_ASM)
+    #if defined(CI_AESNI) || defined(USE_INTEL_SPEEDUP) || \
+        defined(CI_SP_X86_64_ASM)
         #ifndef CONFIG_X86
             #error X86 SIMD extensions requested, but CONFIG_X86 is not set.
         #endif
-        #define WOLFSSL_LINUXKM_SIMD
-        #define WOLFSSL_LINUXKM_SIMD_X86
-        #ifndef WOLFSSL_LINUXKM_USE_SAVE_VECTOR_REGISTERS
-            #define WOLFSSL_LINUXKM_USE_SAVE_VECTOR_REGISTERS
+        #define CI_LINUXKM_SIMD
+        #define CI_LINUXKM_SIMD_X86
+        #ifndef CI_LINUXKM_USE_SAVE_VECTOR_REGISTERS
+            #define CI_LINUXKM_USE_SAVE_VECTOR_REGISTERS
         #endif
-    #elif defined(WOLFSSL_ARMASM) || defined(WOLFSSL_SP_ARM32_ASM) || \
-          defined(WOLFSSL_SP_ARM64_ASM) || defined(WOLFSSL_SP_ARM_THUMB_ASM) ||\
-          defined(WOLFSSL_SP_ARM_CORTEX_M_ASM)
+    #elif defined(CI_ARMASM) || defined(CI_SP_ARM32_ASM) || \
+          defined(CI_SP_ARM64_ASM) || defined(CI_SP_ARM_THUMB_ASM) ||\
+          defined(CI_SP_ARM_CORTEX_M_ASM)
         #if !defined(CONFIG_ARM) && !defined(CONFIG_ARM64)
             #error ARM SIMD extensions requested, but CONFIG_ARM* is not set.
         #endif
-        #define WOLFSSL_LINUXKM_SIMD
-        #define WOLFSSL_LINUXKM_SIMD_ARM
-        #ifndef WOLFSSL_LINUXKM_USE_SAVE_VECTOR_REGISTERS
-            #define WOLFSSL_LINUXKM_USE_SAVE_VECTOR_REGISTERS
+        #define CI_LINUXKM_SIMD
+        #define CI_LINUXKM_SIMD_ARM
+        #ifndef CI_LINUXKM_USE_SAVE_VECTOR_REGISTERS
+            #define CI_LINUXKM_USE_SAVE_VECTOR_REGISTERS
         #endif
     #else
-        #ifndef WOLFSSL_NO_ASM
-            #define WOLFSSL_NO_ASM
+        #ifndef CI_NO_ASM
+            #define CI_NO_ASM
         #endif
     #endif
 
     /* benchmarks.c uses floating point math, so needs a working
      * SAVE_VECTOR_REGISTERS().
      */
-    #if defined(WOLFSSL_LINUXKM_BENCHMARKS) && \
-        !defined(WOLFSSL_LINUXKM_USE_SAVE_VECTOR_REGISTERS)
-        #define WOLFSSL_LINUXKM_USE_SAVE_VECTOR_REGISTERS
+    #if defined(CI_LINUXKM_BENCHMARKS) && \
+        !defined(CI_LINUXKM_USE_SAVE_VECTOR_REGISTERS)
+        #define CI_LINUXKM_USE_SAVE_VECTOR_REGISTERS
     #endif
 
-    #if defined(WOLFSSL_LINUXKM_USE_SAVE_VECTOR_REGISTERS) && \
+    #if defined(CI_LINUXKM_USE_SAVE_VECTOR_REGISTERS) && \
         defined(CONFIG_X86)
 
         extern __must_check int allocate_wolfcrypt_linuxkm_fpu_states(void);
@@ -377,7 +377,7 @@
             #define RESTORE_VECTOR_REGISTERS() restore_vector_registers_x86()
         #endif
 
-    #elif defined(WOLFSSL_LINUXKM_USE_SAVE_VECTOR_REGISTERS) && (defined(CONFIG_ARM) || defined(CONFIG_ARM64))
+    #elif defined(CI_LINUXKM_USE_SAVE_VECTOR_REGISTERS) && (defined(CONFIG_ARM) || defined(CONFIG_ARM64))
 
         #error kernel module ARM SIMD is not yet tested or usable.
 
@@ -413,9 +413,9 @@
             #define RESTORE_VECTOR_REGISTERS() restore_vector_registers_arm()
         #endif
 
-    #elif defined(WOLFSSL_LINUXKM_USE_SAVE_VECTOR_REGISTERS)
-        #error WOLFSSL_LINUXKM_USE_SAVE_VECTOR_REGISTERS is set for an unsupported architecture.
-    #endif /* WOLFSSL_LINUXKM_USE_SAVE_VECTOR_REGISTERS */
+    #elif defined(CI_LINUXKM_USE_SAVE_VECTOR_REGISTERS)
+        #error CI_LINUXKM_USE_SAVE_VECTOR_REGISTERS is set for an unsupported architecture.
+    #endif /* CI_LINUXKM_USE_SAVE_VECTOR_REGISTERS */
 
     _Pragma("GCC diagnostic pop");
 
@@ -464,7 +464,7 @@
         #endif
     #endif
 
-    #if defined(__PIE__) && !defined(USE_WOLFSSL_LINUXKM_PIE_REDIRECT_TABLE)
+    #if defined(__PIE__) && !defined(USE_CI_LINUXKM_PIE_REDIRECT_TABLE)
         #error "compiling -fPIE requires PIE redirect table."
     #endif
 
@@ -472,7 +472,7 @@
         #error "FIPS build requires PIE support."
     #endif
 
-    #ifdef USE_WOLFSSL_LINUXKM_PIE_REDIRECT_TABLE
+    #ifdef USE_CI_LINUXKM_PIE_REDIRECT_TABLE
 
 #ifdef CONFIG_MIPS
     #undef __ARCH_MEMCMP_NO_REDIRECT
@@ -480,7 +480,7 @@
     extern int memcmp(const void *s1, const void *s2, size_t n);
 #endif
 
-    struct wolfssl_linuxkm_pie_redirect_table {
+    struct ci_linuxkm_pie_redirect_table {
     #ifndef __ARCH_MEMCMP_NO_REDIRECT
         typeof(memcmp) *memcmp;
     #endif
@@ -570,7 +570,7 @@
 
         struct task_struct *(*get_current)(void);
 
-        #ifdef WOLFSSL_LINUXKM_USE_SAVE_VECTOR_REGISTERS
+        #ifdef CI_LINUXKM_USE_SAVE_VECTOR_REGISTERS
 
             #ifdef CONFIG_X86
                 typeof(allocate_wolfcrypt_linuxkm_fpu_states) *allocate_wolfcrypt_linuxkm_fpu_states;
@@ -579,10 +579,10 @@
                 typeof(restore_vector_registers_x86) *restore_vector_registers_x86;
                 typeof(save_vector_registers_x86) *save_vector_registers_x86;
             #else /* !CONFIG_X86 */
-                #error WOLFSSL_LINUXKM_USE_SAVE_VECTOR_REGISTERS is set for an unsupported architecture.
+                #error CI_LINUXKM_USE_SAVE_VECTOR_REGISTERS is set for an unsupported architecture.
             #endif /* arch */
 
-        #endif /* WOLFSSL_LINUXKM_USE_SAVE_VECTOR_REGISTERS */
+        #endif /* CI_LINUXKM_USE_SAVE_VECTOR_REGISTERS */
 
         typeof(__mutex_init) *__mutex_init;
         #if LINUX_VERSION_CODE < KERNEL_VERSION(4, 0, 0)
@@ -629,123 +629,123 @@
         const void *_last_slot;
     };
 
-    extern const struct wolfssl_linuxkm_pie_redirect_table *wolfssl_linuxkm_get_pie_redirect_table(void);
+    extern const struct ci_linuxkm_pie_redirect_table *ci_linuxkm_get_pie_redirect_table(void);
 
     #ifdef __PIE__
 
     #ifndef __ARCH_MEMCMP_NO_REDIRECT
-        #define memcmp (wolfssl_linuxkm_get_pie_redirect_table()->memcmp)
+        #define memcmp (ci_linuxkm_get_pie_redirect_table()->memcmp)
     #endif
     #ifndef __ARCH_MEMCPY_NO_REDIRECT
-        #define memcpy (wolfssl_linuxkm_get_pie_redirect_table()->memcpy)
+        #define memcpy (ci_linuxkm_get_pie_redirect_table()->memcpy)
     #endif
     #ifndef __ARCH_MEMSET_NO_REDIRECT
-        #define memset (wolfssl_linuxkm_get_pie_redirect_table()->memset)
+        #define memset (ci_linuxkm_get_pie_redirect_table()->memset)
     #endif
     #ifndef __ARCH_MEMMOVE_NO_REDIRECT
-        #define memmove (wolfssl_linuxkm_get_pie_redirect_table()->memmove)
+        #define memmove (ci_linuxkm_get_pie_redirect_table()->memmove)
     #endif
     #ifndef __ARCH_STRCMP_NO_REDIRECT
-        #define strcmp (wolfssl_linuxkm_get_pie_redirect_table()->strcmp)
+        #define strcmp (ci_linuxkm_get_pie_redirect_table()->strcmp)
     #endif
     #ifndef __ARCH_STRNCMP_NO_REDIRECT
-        #define strncmp (wolfssl_linuxkm_get_pie_redirect_table()->strncmp)
+        #define strncmp (ci_linuxkm_get_pie_redirect_table()->strncmp)
     #endif
     #ifndef __ARCH_STRCASECMP_NO_REDIRECT
-        #define strcasecmp (wolfssl_linuxkm_get_pie_redirect_table()->strcasecmp)
+        #define strcasecmp (ci_linuxkm_get_pie_redirect_table()->strcasecmp)
     #endif
     #ifndef __ARCH_STRNCASECMP_NO_REDIRECT
-        #define strncasecmp (wolfssl_linuxkm_get_pie_redirect_table()->strncasecmp)
+        #define strncasecmp (ci_linuxkm_get_pie_redirect_table()->strncasecmp)
     #endif
     #ifndef __ARCH_STRLEN_NO_REDIRECT
-        #define strlen (wolfssl_linuxkm_get_pie_redirect_table()->strlen)
+        #define strlen (ci_linuxkm_get_pie_redirect_table()->strlen)
     #endif
     #ifndef __ARCH_STRSTR_NO_REDIRECT
-        #define strstr (wolfssl_linuxkm_get_pie_redirect_table()->strstr)
+        #define strstr (ci_linuxkm_get_pie_redirect_table()->strstr)
     #endif
     #ifndef __ARCH_STRNCPY_NO_REDIRECT
-        #define strncpy (wolfssl_linuxkm_get_pie_redirect_table()->strncpy)
+        #define strncpy (ci_linuxkm_get_pie_redirect_table()->strncpy)
     #endif
     #ifndef __ARCH_STRNCAT_NO_REDIRECT
-        #define strncat (wolfssl_linuxkm_get_pie_redirect_table()->strncat)
+        #define strncat (ci_linuxkm_get_pie_redirect_table()->strncat)
     #endif
-    #define kstrtoll (wolfssl_linuxkm_get_pie_redirect_table()->kstrtoll)
+    #define kstrtoll (ci_linuxkm_get_pie_redirect_table()->kstrtoll)
 
     #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 15, 0)
-        #define _printk (wolfssl_linuxkm_get_pie_redirect_table()->_printk)
+        #define _printk (ci_linuxkm_get_pie_redirect_table()->_printk)
     #else
-        #define printk (wolfssl_linuxkm_get_pie_redirect_table()->printk)
+        #define printk (ci_linuxkm_get_pie_redirect_table()->printk)
     #endif
 
     #ifdef CONFIG_FORTIFY_SOURCE
-        #define __warn_printk (wolfssl_linuxkm_get_pie_redirect_table()->__warn_printk)
+        #define __warn_printk (ci_linuxkm_get_pie_redirect_table()->__warn_printk)
     #endif
 
-    #define snprintf (wolfssl_linuxkm_get_pie_redirect_table()->snprintf)
+    #define snprintf (ci_linuxkm_get_pie_redirect_table()->snprintf)
 
-    #define _ctype (wolfssl_linuxkm_get_pie_redirect_table()->_ctype)
+    #define _ctype (ci_linuxkm_get_pie_redirect_table()->_ctype)
 
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 10, 0)
     /* see include/linux/alloc_tag.h and include/linux/slab.h */
-    #define kmalloc_noprof (wolfssl_linuxkm_get_pie_redirect_table()->kmalloc_noprof)
-    #define krealloc_noprof (wolfssl_linuxkm_get_pie_redirect_table()->krealloc_noprof)
-    #define kzalloc_noprof (wolfssl_linuxkm_get_pie_redirect_table()->kzalloc_noprof)
-    #define kvmalloc_node_noprof (wolfssl_linuxkm_get_pie_redirect_table()->kvmalloc_node_noprof)
-    #define kmalloc_trace_noprof (wolfssl_linuxkm_get_pie_redirect_table()->kmalloc_trace_noprof)
+    #define kmalloc_noprof (ci_linuxkm_get_pie_redirect_table()->kmalloc_noprof)
+    #define krealloc_noprof (ci_linuxkm_get_pie_redirect_table()->krealloc_noprof)
+    #define kzalloc_noprof (ci_linuxkm_get_pie_redirect_table()->kzalloc_noprof)
+    #define kvmalloc_node_noprof (ci_linuxkm_get_pie_redirect_table()->kvmalloc_node_noprof)
+    #define kmalloc_trace_noprof (ci_linuxkm_get_pie_redirect_table()->kmalloc_trace_noprof)
 #else /* <6.10.0 */
-    #define kmalloc (wolfssl_linuxkm_get_pie_redirect_table()->kmalloc)
-    #define krealloc (wolfssl_linuxkm_get_pie_redirect_table()->krealloc)
+    #define kmalloc (ci_linuxkm_get_pie_redirect_table()->kmalloc)
+    #define krealloc (ci_linuxkm_get_pie_redirect_table()->krealloc)
     #define kzalloc(size, flags) kmalloc(size, (flags) | __GFP_ZERO)
     #ifdef HAVE_KVMALLOC
-        #define kvmalloc_node (wolfssl_linuxkm_get_pie_redirect_table()->kvmalloc_node)
+        #define kvmalloc_node (ci_linuxkm_get_pie_redirect_table()->kvmalloc_node)
     #endif
     #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 1, 0)
-        #define kmalloc_trace (wolfssl_linuxkm_get_pie_redirect_table()->kmalloc_trace)
+        #define kmalloc_trace (ci_linuxkm_get_pie_redirect_table()->kmalloc_trace)
     #else
-        #define kmem_cache_alloc_trace (wolfssl_linuxkm_get_pie_redirect_table()->kmem_cache_alloc_trace)
-        #define kmalloc_order_trace (wolfssl_linuxkm_get_pie_redirect_table()->kmalloc_order_trace)
+        #define kmem_cache_alloc_trace (ci_linuxkm_get_pie_redirect_table()->kmem_cache_alloc_trace)
+        #define kmalloc_order_trace (ci_linuxkm_get_pie_redirect_table()->kmalloc_order_trace)
     #endif
 #endif /* <6.10.0 */
 
-    #define kfree (wolfssl_linuxkm_get_pie_redirect_table()->kfree)
+    #define kfree (ci_linuxkm_get_pie_redirect_table()->kfree)
     #ifdef HAVE_KVMALLOC
-        #define kvfree (wolfssl_linuxkm_get_pie_redirect_table()->kvfree)
+        #define kvfree (ci_linuxkm_get_pie_redirect_table()->kvfree)
     #endif
-    #define ksize (wolfssl_linuxkm_get_pie_redirect_table()->ksize)
+    #define ksize (ci_linuxkm_get_pie_redirect_table()->ksize)
 
-    #define is_vmalloc_addr (wolfssl_linuxkm_get_pie_redirect_table()->is_vmalloc_addr)
+    #define is_vmalloc_addr (ci_linuxkm_get_pie_redirect_table()->is_vmalloc_addr)
 
-    #define get_random_bytes (wolfssl_linuxkm_get_pie_redirect_table()->get_random_bytes)
+    #define get_random_bytes (ci_linuxkm_get_pie_redirect_table()->get_random_bytes)
     #if LINUX_VERSION_CODE < KERNEL_VERSION(4, 0, 0)
-        #define getnstimeofday (wolfssl_linuxkm_get_pie_redirect_table()->getnstimeofday)
+        #define getnstimeofday (ci_linuxkm_get_pie_redirect_table()->getnstimeofday)
     #elif LINUX_VERSION_CODE < KERNEL_VERSION(5, 0, 0)
-        #define current_kernel_time64 (wolfssl_linuxkm_get_pie_redirect_table()->current_kernel_time64)
+        #define current_kernel_time64 (ci_linuxkm_get_pie_redirect_table()->current_kernel_time64)
     #else
-        #define ktime_get_coarse_real_ts64 (wolfssl_linuxkm_get_pie_redirect_table()->ktime_get_coarse_real_ts64)
+        #define ktime_get_coarse_real_ts64 (ci_linuxkm_get_pie_redirect_table()->ktime_get_coarse_real_ts64)
     #endif
 
     #undef get_current
-    #define get_current (wolfssl_linuxkm_get_pie_redirect_table()->get_current)
+    #define get_current (ci_linuxkm_get_pie_redirect_table()->get_current)
 
-    #if defined(WOLFSSL_LINUXKM_USE_SAVE_VECTOR_REGISTERS) && defined(CONFIG_X86)
-        #define allocate_wolfcrypt_linuxkm_fpu_states (wolfssl_linuxkm_get_pie_redirect_table()->allocate_wolfcrypt_linuxkm_fpu_states)
-        #define can_save_vector_registers_x86 (wolfssl_linuxkm_get_pie_redirect_table()->can_save_vector_registers_x86)
-        #define free_wolfcrypt_linuxkm_fpu_states (wolfssl_linuxkm_get_pie_redirect_table()->free_wolfcrypt_linuxkm_fpu_states)
-        #define restore_vector_registers_x86 (wolfssl_linuxkm_get_pie_redirect_table()->restore_vector_registers_x86)
-        #define save_vector_registers_x86 (wolfssl_linuxkm_get_pie_redirect_table()->save_vector_registers_x86)
-    #elif defined(WOLFSSL_LINUXKM_USE_SAVE_VECTOR_REGISTERS)
-        #error WOLFSSL_LINUXKM_USE_SAVE_VECTOR_REGISTERS is set for an unsupported architecture.
-    #endif /* WOLFSSL_LINUXKM_USE_SAVE_VECTOR_REGISTERS */
+    #if defined(CI_LINUXKM_USE_SAVE_VECTOR_REGISTERS) && defined(CONFIG_X86)
+        #define allocate_wolfcrypt_linuxkm_fpu_states (ci_linuxkm_get_pie_redirect_table()->allocate_wolfcrypt_linuxkm_fpu_states)
+        #define can_save_vector_registers_x86 (ci_linuxkm_get_pie_redirect_table()->can_save_vector_registers_x86)
+        #define free_wolfcrypt_linuxkm_fpu_states (ci_linuxkm_get_pie_redirect_table()->free_wolfcrypt_linuxkm_fpu_states)
+        #define restore_vector_registers_x86 (ci_linuxkm_get_pie_redirect_table()->restore_vector_registers_x86)
+        #define save_vector_registers_x86 (ci_linuxkm_get_pie_redirect_table()->save_vector_registers_x86)
+    #elif defined(CI_LINUXKM_USE_SAVE_VECTOR_REGISTERS)
+        #error CI_LINUXKM_USE_SAVE_VECTOR_REGISTERS is set for an unsupported architecture.
+    #endif /* CI_LINUXKM_USE_SAVE_VECTOR_REGISTERS */
 
-    #define __mutex_init (wolfssl_linuxkm_get_pie_redirect_table()->__mutex_init)
+    #define __mutex_init (ci_linuxkm_get_pie_redirect_table()->__mutex_init)
     #if LINUX_VERSION_CODE < KERNEL_VERSION(4, 0, 0)
-        #define mutex_lock_nested (wolfssl_linuxkm_get_pie_redirect_table()->mutex_lock_nested)
+        #define mutex_lock_nested (ci_linuxkm_get_pie_redirect_table()->mutex_lock_nested)
     #else
-        #define mutex_lock (wolfssl_linuxkm_get_pie_redirect_table()->mutex_lock)
+        #define mutex_lock (ci_linuxkm_get_pie_redirect_table()->mutex_lock)
     #endif
-    #define mutex_unlock (wolfssl_linuxkm_get_pie_redirect_table()->mutex_unlock)
+    #define mutex_unlock (ci_linuxkm_get_pie_redirect_table()->mutex_unlock)
     #if LINUX_VERSION_CODE < KERNEL_VERSION(4, 0, 0)
-        #define mutex_destroy (wolfssl_linuxkm_get_pie_redirect_table()->mutex_destroy)
+        #define mutex_destroy (ci_linuxkm_get_pie_redirect_table()->mutex_destroy)
     #endif
 
     /* per linux/ctype.h, tolower() and toupper() are macros bound to static inlines
@@ -758,20 +758,20 @@
     #define toupper(c) (isupper(c) ? (c) : ((c) - ('a'-'A')))
 
     #if !defined(WOLFCRYPT_ONLY) && !defined(NO_CERTS)
-        #define GetCA (wolfssl_linuxkm_get_pie_redirect_table()->GetCA)
+        #define GetCA (ci_linuxkm_get_pie_redirect_table()->GetCA)
         #ifndef NO_SKID
-            #define GetCAByName (wolfssl_linuxkm_get_pie_redirect_table()->GetCAByName)
+            #define GetCAByName (ci_linuxkm_get_pie_redirect_table()->GetCAByName)
         #endif
     #endif
 
     #endif /* __PIE__ */
 
-    #endif /* USE_WOLFSSL_LINUXKM_PIE_REDIRECT_TABLE */
+    #endif /* USE_CI_LINUXKM_PIE_REDIRECT_TABLE */
 
     /* remove this multifariously conflicting macro, picked up from
      * Linux arch/<arch>/include/asm/current.h.
      */
-    #ifndef WOLFSSL_NEED_LINUX_CURRENT
+    #ifndef CI_NEED_LINUX_CURRENT
         #undef current
     #endif
 
@@ -781,12 +781,12 @@
     #undef min
     #undef max
 
-    /* work around namespace conflict between wolfssl/internal.h (enum HandShakeType)
+    /* work around namespace conflict between ci/internal.h (enum HandShakeType)
      * and linux/key.h (extern int()).
      */
     #define key_update wc_key_update
 
-    #define lkm_printf(format, args...) printk(KERN_INFO "wolfssl: %s(): " format, __func__, ## args)
+    #define lkm_printf(format, args...) printk(KERN_INFO "ci: %s(): " format, __func__, ## args)
     #define printf(...) lkm_printf(__VA_ARGS__)
 
     #ifdef HAVE_FIPS
@@ -808,19 +808,19 @@
     #endif
     extern time_t time(time_t * timer);
     #define XTIME time
-    #define WOLFSSL_GMTIME
+    #define CI_GMTIME
     #define XGMTIME(c, t) gmtime(c)
     #define NO_TIMEVAL 1
 
-    #endif /* BUILDING_WOLFSSL */
+    #endif /* BUILDING_CI */
 
-    /* if BUILDING_WOLFSSL, mutex.h will have already been included recursively
+    /* if BUILDING_CI, mutex.h will have already been included recursively
      * above, with the bevy of warnings suppressed, and the below include will
      * be a redundant no-op.
      */
     #include <linux/mutex.h>
-    typedef struct mutex wolfSSL_Mutex;
-    #define WOLFSSL_MUTEX_INITIALIZER(lockname) __MUTEX_INITIALIZER(lockname)
+    typedef struct mutex cI_Mutex;
+    #define CI_MUTEX_INITIALIZER(lockname) __MUTEX_INITIALIZER(lockname)
 
     /* prevent gcc's mm_malloc.h from being included, since it unconditionally
      * includes stdlib.h, which is kernel-incompatible.
@@ -854,19 +854,19 @@
         #define __static_assert(expr, msg, ...) _Static_assert(expr, msg)
     #endif
 
-    #include <wolfssl/wolfcrypt/memory.h>
+    #include <ci/wolfcrypt/memory.h>
 
-#ifdef WOLFSSL_TRACK_MEMORY
-    #define XMALLOC(s, h, t)     ({(void)(h); (void)(t); wolfSSL_Malloc(s);})
-    #ifdef WOLFSSL_XFREE_NO_NULLNESS_CHECK
-        #define XFREE(p, h, t)       ({(void)(h); (void)(t); wolfSSL_Free(p);})
+#ifdef CI_TRACK_MEMORY
+    #define XMALLOC(s, h, t)     ({(void)(h); (void)(t); cI_Malloc(s);})
+    #ifdef CI_XFREE_NO_NULLNESS_CHECK
+        #define XFREE(p, h, t)       ({(void)(h); (void)(t); cI_Free(p);})
     #else
-        #define XFREE(p, h, t)       ({void* _xp; (void)(h); _xp = (p); if(_xp) wolfSSL_Free(_xp);})
+        #define XFREE(p, h, t)       ({void* _xp; (void)(h); _xp = (p); if(_xp) cI_Free(_xp);})
     #endif
-    #define XREALLOC(p, n, h, t) ({(void)(h); (void)(t); wolfSSL_Realloc(p, n);})
+    #define XREALLOC(p, n, h, t) ({(void)(h); (void)(t); cI_Realloc(p, n);})
 #else
     #define XMALLOC(s, h, t)     ({(void)(h); (void)(t); malloc(s);})
-    #ifdef WOLFSSL_XFREE_NO_NULLNESS_CHECK
+    #ifdef CI_XFREE_NO_NULLNESS_CHECK
         #define XFREE(p, h, t)       ({(void)(h); (void)(t); free(p);})
     #else
         #define XFREE(p, h, t)       ({void* _xp; (void)(h); (void)(t); _xp = (p); if(_xp) free(_xp);})

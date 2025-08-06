@@ -15,20 +15,20 @@
 
 
 /* Used for getting random value for seeding RNG */
-#define WOLFSSL_NETBURNER
-#define WOLFSSL_MCF5441X
+#define CI_NETBURNER
+#define CI_MCF5441X
 
 /* environment settings */
 #define NO_WRITEV
-#define WOLFSSL_NO_SOCK
-#define NO_WOLFSSL_DIR
+#define CI_NO_SOCK
+#define NO_CI_DIR
 
 /* with USE_FAST_MATH smallstack is used to fit in the default stack size */
-#define WOLFSSL_SMALL_STACK
+#define CI_SMALL_STACK
 
 
 /* enable features off by default */
-#define WOLFSSL_SHA512
+#define CI_SHA512
 // OPENSSL_EXTRA uses a lot more memory but is needed in order to enable
 // compatibility layer API
 #define OPENSSL_EXTRA
@@ -37,8 +37,8 @@
 #define WC_RSA_NO_PADDING
 #define WC_RSA_PSS
 
-// uncomment and add wolfSSL_Debugging_ON() to app for debug messages
-//#define DEBUG_WOLFSSL
+// uncomment and add cI_Debugging_ON() to app for debug messages
+//#define DEBUG_CI
 
 
 /* disable features that are on by default */
@@ -65,7 +65,7 @@
 #endif
 
 #ifdef BUILD_C
-    #define WOLFSSL_HAVE_SP_RSA
+    #define CI_HAVE_SP_RSA
     #define SP_WORD_SIZE 32
 #endif
 

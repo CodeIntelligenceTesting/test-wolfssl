@@ -4,8 +4,8 @@
 
 EXTRA_DIST += \
 	     certs/ecc/genecc.sh \
-	     certs/ecc/wolfssl.cnf \
-	     certs/ecc/wolfssl_384.cnf
+	     certs/ecc/ci.cnf \
+	     certs/ecc/ci_384.cnf
 
 # Koblitz Curves
 EXTRA_DIST += \

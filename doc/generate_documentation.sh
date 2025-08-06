@@ -70,7 +70,7 @@ cd ..
 export PATH="./build/bin/:$PATH"
 fi
 
-# Runs script to check that all API with documentation match wolfSSL API
+# Runs script to check that all API with documentation match cI API
 if [ $CHECK_API = true ]; then
 ./check_api.sh
 fi

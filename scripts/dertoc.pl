@@ -4,7 +4,7 @@
 # version 1.0
 # Updated 07/31/2018
 #
-# Copyright (C) 2006-2018 wolfSSL Inc.
+# Copyright (C) 2006-2018 cI Inc.
 #
 
 use strict;

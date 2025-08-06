@@ -1,11 +1,11 @@
 
-- Open MCUEXPRESSO and set the workspace to wolfssl/IDE/MCUEXPRESSO or to wolfssl/IDE/MCUEXPRESSO/RT1170 (for RT1170)
-- File -> Open Projects From File System... -> Directory : and set the browse to wolfssl/IDE/MCUEXPRESSO directory then click "select directory"
-	- For RT1170 use the directory wolfssl/IDE/MCUEXPRESSO/RT1170
-- Select MCUEXPRESSO\wolfssl, MCUEXPRESSO\benchmark and MCUEXPRESSO\wolfcrypt_test then click "Finish"
-	- For RT1170 select wolfssl_cm7, wolfcrypt_test_cm7
+- Open MCUEXPRESSO and set the workspace to ci/IDE/MCUEXPRESSO or to ci/IDE/MCUEXPRESSO/RT1170 (for RT1170)
+- File -> Open Projects From File System... -> Directory : and set the browse to ci/IDE/MCUEXPRESSO directory then click "select directory"
+	- For RT1170 use the directory ci/IDE/MCUEXPRESSO/RT1170
+- Select MCUEXPRESSO\ci, MCUEXPRESSO\benchmark and MCUEXPRESSO\wolfcrypt_test then click "Finish"
+	- For RT1170 select ci_cm7, wolfcrypt_test_cm7
 - Right click the projects -> SDK Management -> Refresh SDK Components and click "yes"
-- MCUEXPRESSO fails to generate the files for wolfssl/MIMXRT685S with RT685 build, just copy the files from either benchmark or wolfcrypt_test into the directory
+- MCUEXPRESSO fails to generate the files for ci/MIMXRT685S with RT685 build, just copy the files from either benchmark or wolfcrypt_test into the directory
 - increase the size of configTOTAL_HEAP_SIZE in FreeRTOSConfig.h to be 200000 for wolfcrypt_test and benchmark projects
 - (note board files need to be recreated .... this can be done by creating a new project that has the same settings and copying over the generated board/* files)
 - Build the projects
@@ -23,11 +23,11 @@ the patch. The following is an example of applying the patch to the PKCS7 exampl
 using Cygwin (cd wolfcrypt_test_cm7/drivers/ && /bin/patch < ../../fsl_caam_c.patch && /bin/patch < ../../fsl_caam_h.patch).
 
 In the patch for fsl_caam.h there are macros defined for both the ECC and Blob
-expansion (CAAM_ECC_EXPANSION and CAAM_BLOB_EXPANSION). When wolfSSL code finds
+expansion (CAAM_ECC_EXPANSION and CAAM_BLOB_EXPANSION). When cI code finds
 that these macros are defined (the patch has been applied) then it tries to
 compile in use of the expanded driver.
 
 ### CMake example
 
-See the cmake directory in https://github.com/wolfssl/wolfssl-examples for an example of
+See the cmake directory in https://github.com/ci/ci-examples for an example of
 building with CMake and CSR/PKCS7 examples.

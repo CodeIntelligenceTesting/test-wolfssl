@@ -1,15 +1,15 @@
 /* pkcs7.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,30 +24,30 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #ifdef HAVE_PKCS7
 
-#include <wolfssl/wolfcrypt/pkcs7.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/hash.h>
+#include <ci/wolfcrypt/pkcs7.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/hash.h>
 #ifndef NO_RSA
-    #include <wolfssl/wolfcrypt/rsa.h>
+    #include <ci/wolfcrypt/rsa.h>
 #endif
 #ifdef HAVE_ECC
-    #include <wolfssl/wolfcrypt/ecc.h>
+    #include <ci/wolfcrypt/ecc.h>
 #endif
 #ifdef HAVE_LIBZ
-    #include <wolfssl/wolfcrypt/compress.h>
+    #include <ci/wolfcrypt/compress.h>
 #endif
 #ifndef NO_PWDBASED
-    #include <wolfssl/wolfcrypt/pwdbased.h>
+    #include <ci/wolfcrypt/pwdbased.h>
 #endif
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
@@ -67,12 +67,12 @@ struct PKCS7SignerInfo {
 };
 
 
-#ifndef WOLFSSL_PKCS7_MAX_DECOMPRESSION
+#ifndef CI_PKCS7_MAX_DECOMPRESSION
     /* 1031 comes from "Maximum Compression Factor" in the zlib tech document,
      * typical compression is from 2:1 to 5:1 but there is rare cases where
      * 1030.3:1 could happen (like a file with all 0's)
      */
-    #define WOLFSSL_PKCS7_MAX_DECOMPRESSION 1031
+    #define CI_PKCS7_MAX_DECOMPRESSION 1031
 #endif
 
 #ifndef NO_PKCS7_STREAM
@@ -130,7 +130,7 @@ struct PKCS7State {
 /* creates a PKCS7State structure and returns 0 on success */
 static int wc_PKCS7_CreateStream(PKCS7* pkcs7)
 {
-    WOLFSSL_MSG("creating PKCS7 stream structure");
+    CI_MSG("creating PKCS7 stream structure");
     pkcs7->stream = (PKCS7State*)XMALLOC(sizeof(PKCS7State), pkcs7->heap,
         DYNAMIC_TYPE_PKCS7);
     if (pkcs7->stream == NULL) {
@@ -367,7 +367,7 @@ static int wc_PKCS7_SetMaxStream(PKCS7* pkcs7, byte* in, word32 defSz)
         maxIdx = (word32)length;
 
         if (length < MAX_SEQ_SZ) {
-            WOLFSSL_MSG("PKCS7 Error not enough data for SEQ peek");
+            CI_MSG("PKCS7 Error not enough data for SEQ peek");
             return 0;
         }
 
@@ -416,7 +416,7 @@ static int wc_PKCS7_StreamEndCase(PKCS7* pkcs7, word32* tmpIdx, word32* idx)
 
     if (pkcs7->stream->length > 0) {
         if (pkcs7->stream->length < *idx) {
-            WOLFSSL_MSG("PKCS7 read too much data from internal buffer");
+            CI_MSG("PKCS7 read too much data from internal buffer");
             ret = BUFFER_E;
         }
         else {
@@ -621,12 +621,12 @@ static int wc_SetContentType(int pkcs7TypeOID, byte* output, word32 outputSz)
 #endif
 
         default:
-            WOLFSSL_MSG("Unknown PKCS#7 Type");
+            CI_MSG("Unknown PKCS#7 Type");
             return 0;
     };
 
     if (outputSz < (MAX_LENGTH_SZ + 1 + typeSz)) {
-        WOLFSSL_MSG("CMS content type buffer too small");
+        CI_MSG("CMS content type buffer too small");
         return BAD_FUNC_ARG;
     }
 
@@ -645,9 +645,9 @@ static int wc_SetContentType(int pkcs7TypeOID, byte* output, word32 outputSz)
 static int wc_GetContentType(const byte* input, word32* inOutIdx, word32* oid,
                              word32 maxIdx)
 {
-    WOLFSSL_ENTER("wc_GetContentType");
+    CI_ENTER("wc_GetContentType");
     if (GetObjectId(input, inOutIdx, oid, oidIgnoreType, maxIdx) < 0) {
-        WOLFSSL_LEAVE("wc_GetContentType", ASN_PARSE_E);
+        CI_LEAVE("wc_GetContentType", ASN_PARSE_E);
         return ASN_PARSE_E;
     }
 
@@ -662,7 +662,7 @@ static int wc_PKCS7_GetOIDBlockSize(int oid)
 
     switch (oid) {
 #ifndef NO_AES
-    #ifdef WOLFSSL_AES_128
+    #ifdef CI_AES_128
         #ifdef HAVE_AES_CBC
         case AES128CBCb:
         #endif
@@ -673,7 +673,7 @@ static int wc_PKCS7_GetOIDBlockSize(int oid)
         case AES128CCMb:
         #endif
     #endif
-    #ifdef WOLFSSL_AES_192
+    #ifdef CI_AES_192
         #ifdef HAVE_AES_CBC
         case AES192CBCb:
         #endif
@@ -684,7 +684,7 @@ static int wc_PKCS7_GetOIDBlockSize(int oid)
         case AES192CCMb:
         #endif
     #endif
-    #ifdef WOLFSSL_AES_256
+    #ifdef CI_AES_256
         #ifdef HAVE_AES_CBC
         case AES256CBCb:
         #endif
@@ -706,7 +706,7 @@ static int wc_PKCS7_GetOIDBlockSize(int oid)
             break;
 #endif
         default:
-            WOLFSSL_MSG("Unsupported content cipher type");
+            CI_MSG("Unsupported content cipher type");
             return ALGO_ID_E;
     };
 
@@ -721,7 +721,7 @@ static int wc_PKCS7_GetOIDKeySize(int oid)
 
     switch (oid) {
 #ifndef NO_AES
-    #ifdef WOLFSSL_AES_128
+    #ifdef CI_AES_128
         #ifdef HAVE_AES_CBC
         case AES128CBCb:
         #endif
@@ -735,7 +735,7 @@ static int wc_PKCS7_GetOIDKeySize(int oid)
             blockKeySz = 16;
             break;
     #endif
-    #ifdef WOLFSSL_AES_192
+    #ifdef CI_AES_192
         #ifdef HAVE_AES_CBC
         case AES192CBCb:
         #endif
@@ -749,7 +749,7 @@ static int wc_PKCS7_GetOIDKeySize(int oid)
             blockKeySz = 24;
             break;
     #endif
-    #ifdef WOLFSSL_AES_256
+    #ifdef CI_AES_256
         #ifdef HAVE_AES_CBC
         case AES256CBCb:
         #endif
@@ -774,7 +774,7 @@ static int wc_PKCS7_GetOIDKeySize(int oid)
             break;
 #endif
         default:
-            WOLFSSL_MSG("Unsupported content cipher type");
+            CI_MSG("Unsupported content cipher type");
             return ALGO_ID_E;
     };
 
@@ -811,7 +811,7 @@ int wc_PKCS7_Init(PKCS7* pkcs7, void* heap, int devId)
 {
     word16 isDynamic;
 
-    WOLFSSL_ENTER("wc_PKCS7_Init");
+    CI_ENTER("wc_PKCS7_Init");
 
     if (pkcs7 == NULL) {
         return BAD_FUNC_ARG;
@@ -820,8 +820,8 @@ int wc_PKCS7_Init(PKCS7* pkcs7, void* heap, int devId)
     isDynamic = pkcs7->isDynamic;
     XMEMSET(pkcs7, 0, sizeof(PKCS7));
     pkcs7->isDynamic = isDynamic;
-#ifdef WOLFSSL_HEAP_TEST
-    pkcs7->heap = (void*)WOLFSSL_HEAP_TEST;
+#ifdef CI_HEAP_TEST
+    pkcs7->heap = (void*)CI_HEAP_TEST;
 #else
     pkcs7->heap = heap;
 #endif
@@ -830,7 +830,7 @@ int wc_PKCS7_Init(PKCS7* pkcs7, void* heap, int devId)
     return 0;
 }
 
-#if defined(WOLFSSL_CUSTOM_OID) && defined(WOLFSSL_ASN_TEMPLATE) \
+#if defined(CI_CUSTOM_OID) && defined(CI_ASN_TEMPLATE) \
     && defined(HAVE_OID_DECODING)
 void wc_PKCS7_SetUnknownExtCallback(PKCS7* pkcs7, wc_UnknownExtCallback cb)
 {
@@ -985,7 +985,7 @@ static int wc_PKCS7_CheckPublicKeyDer(PKCS7* pkcs7, int keyOID,
 {
     int ret = 0;
     word32 scratch = 0;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     #ifndef NO_RSA
         RsaKey* rsa;
     #endif
@@ -1005,7 +1005,7 @@ static int wc_PKCS7_CheckPublicKeyDer(PKCS7* pkcs7, int keyOID,
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     #ifndef NO_RSA
         rsa = (RsaKey*)XMALLOC(sizeof(RsaKey), pkcs7->heap,
                                DYNAMIC_TYPE_TMP_BUFFER);
@@ -1050,7 +1050,7 @@ static int wc_PKCS7_CheckPublicKeyDer(PKCS7* pkcs7, int keyOID,
 
             /* Try to decode public key and check with wc_ecc_check_key() */
             ret = wc_EccPublicKeyDecode(key, &scratch, ecc, keySz);
-        #if defined(WOLFSSL_VALIDATE_ECC_IMPORT)
+        #if defined(CI_VALIDATE_ECC_IMPORT)
             if (ret == 0) {
                 ret = wc_ecc_check_key(ecc);
             }
@@ -1061,7 +1061,7 @@ static int wc_PKCS7_CheckPublicKeyDer(PKCS7* pkcs7, int keyOID,
 #endif
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     #ifndef NO_RSA
         XFREE(rsa, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
     #endif
@@ -1083,7 +1083,7 @@ int wc_PKCS7_InitWithCert(PKCS7* pkcs7, byte* derCert, word32 derCertSz)
     int devId;
     Pkcs7Cert* cert;
     Pkcs7Cert* lastCert;
-#if defined(WOLFSSL_CUSTOM_OID) && defined(WOLFSSL_ASN_TEMPLATE) \
+#if defined(CI_CUSTOM_OID) && defined(CI_ASN_TEMPLATE) \
     && defined(HAVE_OID_DECODING)
     wc_UnknownExtCallback cb;
 #endif
@@ -1095,7 +1095,7 @@ int wc_PKCS7_InitWithCert(PKCS7* pkcs7, byte* derCert, word32 derCertSz)
     heap = pkcs7->heap;
     devId = pkcs7->devId;
     cert = pkcs7->certList;
-#if defined(WOLFSSL_CUSTOM_OID) && defined(WOLFSSL_ASN_TEMPLATE) \
+#if defined(CI_CUSTOM_OID) && defined(CI_ASN_TEMPLATE) \
     && defined(HAVE_OID_DECODING)
     cb = pkcs7->unknownExtCallback;
 #endif
@@ -1103,14 +1103,14 @@ int wc_PKCS7_InitWithCert(PKCS7* pkcs7, byte* derCert, word32 derCertSz)
     if (ret != 0)
         return ret;
 
-#if defined(WOLFSSL_CUSTOM_OID) && defined(WOLFSSL_ASN_TEMPLATE) \
+#if defined(CI_CUSTOM_OID) && defined(CI_ASN_TEMPLATE) \
     && defined(HAVE_OID_DECODING)
     pkcs7->unknownExtCallback = cb;
 #endif
     pkcs7->certList = cert;
 
     if (derCert != NULL && derCertSz > 0) {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         DecodedCert* dCert;
 
         dCert = (DecodedCert*)XMALLOC(sizeof(DecodedCert), pkcs7->heap,
@@ -1130,7 +1130,7 @@ int wc_PKCS7_InitWithCert(PKCS7* pkcs7, byte* derCert, word32 derCertSz)
         cert = (Pkcs7Cert*)XMALLOC(sizeof(Pkcs7Cert), pkcs7->heap,
                                    DYNAMIC_TYPE_PKCS7);
         if (cert == NULL) {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
             XFREE(dCert, pkcs7->heap, DYNAMIC_TYPE_DCERT);
 #endif
             return MEMORY_E;
@@ -1155,7 +1155,7 @@ int wc_PKCS7_InitWithCert(PKCS7* pkcs7, byte* derCert, word32 derCertSz)
         }
 
         InitDecodedCert(dCert, derCert, derCertSz, pkcs7->heap);
-#if defined(WOLFSSL_CUSTOM_OID) && defined(WOLFSSL_ASN_TEMPLATE) \
+#if defined(CI_CUSTOM_OID) && defined(CI_ASN_TEMPLATE) \
     && defined(HAVE_OID_DECODING)
         if (pkcs7->unknownExtCallback != NULL)
             wc_SetUnknownExtCallback(dCert, pkcs7->unknownExtCallback);
@@ -1163,7 +1163,7 @@ int wc_PKCS7_InitWithCert(PKCS7* pkcs7, byte* derCert, word32 derCertSz)
         ret = ParseCert(dCert, CA_TYPE, NO_VERIFY, 0);
         if (ret < 0) {
             FreeDecodedCert(dCert);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
             XFREE(dCert, pkcs7->heap, DYNAMIC_TYPE_DCERT);
 #endif
             return ret;
@@ -1173,9 +1173,9 @@ int wc_PKCS7_InitWithCert(PKCS7* pkcs7, byte* derCert, word32 derCertSz)
         ret = wc_PKCS7_CheckPublicKeyDer(pkcs7, dCert->keyOID,
                                          dCert->publicKey, dCert->pubKeySize);
         if (ret != 0) {
-            WOLFSSL_MSG("Invalid public key, check pkcs7->cert");
+            CI_MSG("Invalid public key, check pkcs7->cert");
             FreeDecodedCert(dCert);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
             XFREE(dCert, pkcs7->heap, DYNAMIC_TYPE_DCERT);
 #endif
             return ret;
@@ -1183,9 +1183,9 @@ int wc_PKCS7_InitWithCert(PKCS7* pkcs7, byte* derCert, word32 derCertSz)
 
         if (dCert->pubKeySize > (MAX_RSA_INT_SZ + MAX_RSA_E_SZ) ||
             dCert->serialSz > MAX_SN_SZ) {
-            WOLFSSL_MSG("Invalid size in certificate");
+            CI_MSG("Invalid size in certificate");
             FreeDecodedCert(dCert);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
             XFREE(dCert, pkcs7->heap, DYNAMIC_TYPE_DCERT);
 #endif
             return ASN_PARSE_E;
@@ -1209,7 +1209,7 @@ int wc_PKCS7_InitWithCert(PKCS7* pkcs7, byte* derCert, word32 derCertSz)
 
         FreeDecodedCert(dCert);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(dCert, pkcs7->heap, DYNAMIC_TYPE_DCERT);
 #endif
     }
@@ -1295,7 +1295,7 @@ static int wc_PKCS7_SignerInfoNew(PKCS7* pkcs7)
     pkcs7->signerInfo = (PKCS7SignerInfo*)XMALLOC(sizeof(PKCS7SignerInfo),
             pkcs7->heap, DYNAMIC_TYPE_PKCS7);
     if (pkcs7->signerInfo == NULL) {
-        WOLFSSL_MSG("Unable to malloc memory for signer info");
+        CI_MSG("Unable to malloc memory for signer info");
         return MEMORY_E;
     }
     XMEMSET(pkcs7->signerInfo, 0, sizeof(PKCS7SignerInfo));
@@ -1424,12 +1424,12 @@ static PKCS7DecodedAttrib* findAttrib(PKCS7* pkcs7, const byte* oid, word32 oidS
             return NULL;
         }
         if (tag != ASN_OBJECT_ID) {
-            WOLFSSL_MSG("Bad attribute ASN1 syntax");
+            CI_MSG("Bad attribute ASN1 syntax");
             return NULL;
         }
 
         if (GetLength(list->oid, &idx, &length, list->oidSz) < 0) {
-            WOLFSSL_MSG("Bad attribute length");
+            CI_MSG("Bad attribute length");
             return NULL;
         }
 
@@ -1696,12 +1696,12 @@ static int FlattenEncodedAttribs(PKCS7* pkcs7, FlatAttrib** derArr, int rows,
     FlatAttrib* fa = NULL;
 
     if (pkcs7 == NULL || derArr == NULL || ea == NULL) {
-        WOLFSSL_MSG("Invalid arguments to FlattenEncodedAttribs");
+        CI_MSG("Invalid arguments to FlattenEncodedAttribs");
         return BAD_FUNC_ARG;
     }
 
     if (rows != eaSz) {
-        WOLFSSL_MSG("DER array not large enough to hold attribute count");
+        CI_MSG("DER array not large enough to hold attribute count");
         return BAD_FUNC_ARG;
     }
 
@@ -1804,11 +1804,11 @@ static int wc_PKCS7_ImportRSA(PKCS7* pkcs7, RsaKey* privKey)
             /* If not using old FIPS or CAVP selftest, or not using FAST,
              * or USER RSA, able to check RSA key. */
             if (ret == 0) {
-        #ifdef WOLFSSL_RSA_KEY_CHECK
+        #ifdef CI_RSA_KEY_CHECK
                 /* verify imported private key is a valid key before using it */
                 ret = wc_CheckRsaKey(privKey);
                 if (ret != 0) {
-                    WOLFSSL_MSG("Invalid RSA private key, check "
+                    CI_MSG("Invalid RSA private key, check "
                                 "pkcs7->privateKey");
                 }
         #endif
@@ -1836,7 +1836,7 @@ static int wc_PKCS7_ImportRSA(PKCS7* pkcs7, RsaKey* privKey)
 static int wc_PKCS7_RsaSign(PKCS7* pkcs7, byte* in, word32 inSz, ESD* esd)
 {
     int ret;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     RsaKey* privKey;
 #else
     RsaKey  privKey[1];
@@ -1846,7 +1846,7 @@ static int wc_PKCS7_RsaSign(PKCS7* pkcs7, byte* in, word32 inSz, ESD* esd)
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     privKey = (RsaKey*)XMALLOC(sizeof(RsaKey), pkcs7->heap,
         DYNAMIC_TYPE_TMP_BUFFER);
     if (privKey == NULL)
@@ -1855,7 +1855,7 @@ static int wc_PKCS7_RsaSign(PKCS7* pkcs7, byte* in, word32 inSz, ESD* esd)
 
     ret = wc_PKCS7_ImportRSA(pkcs7, privKey);
     if (ret == 0) {
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
         do {
             ret = wc_AsyncWait(ret, &privKey->asyncDev,
                 WC_ASYNC_FLAG_CALL_AGAIN);
@@ -1866,13 +1866,13 @@ static int wc_PKCS7_RsaSign(PKCS7* pkcs7, byte* in, word32 inSz, ESD* esd)
                                      sizeof(esd->encContentDigest),
                                      privKey, pkcs7->rng);
             }
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
         } while (ret == WC_NO_ERR_TRACE(WC_PENDING_E));
     #endif
     }
 
     wc_FreeRsaKey(privKey);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(privKey, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -1899,7 +1899,7 @@ static int wc_PKCS7_ImportECC(PKCS7* pkcs7, ecc_key* privKey)
             if (ret == 0) {
                 ret = wc_ecc_check_key(privKey);
                 if (ret != 0) {
-                    WOLFSSL_MSG("Invalid ECC private key, check "
+                    CI_MSG("Invalid ECC private key, check "
                                 "pkcs7->privateKey");
                 }
             }
@@ -1927,7 +1927,7 @@ static int wc_PKCS7_EcdsaSign(PKCS7* pkcs7, byte* in, word32 inSz, ESD* esd)
 {
     int ret;
     word32 outSz;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     ecc_key* privKey;
 #else
     ecc_key  privKey[1];
@@ -1937,7 +1937,7 @@ static int wc_PKCS7_EcdsaSign(PKCS7* pkcs7, byte* in, word32 inSz, ESD* esd)
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     privKey = (ecc_key*)XMALLOC(sizeof(ecc_key), pkcs7->heap,
         DYNAMIC_TYPE_TMP_BUFFER);
     if (privKey == NULL)
@@ -1947,7 +1947,7 @@ static int wc_PKCS7_EcdsaSign(PKCS7* pkcs7, byte* in, word32 inSz, ESD* esd)
     ret = wc_PKCS7_ImportECC(pkcs7, privKey);
     if (ret == 0) {
         outSz = sizeof(esd->encContentDigest);
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
         do {
             ret = wc_AsyncWait(ret, &privKey->asyncDev,
                 WC_ASYNC_FLAG_CALL_AGAIN);
@@ -1957,7 +1957,7 @@ static int wc_PKCS7_EcdsaSign(PKCS7* pkcs7, byte* in, word32 inSz, ESD* esd)
                 ret = wc_ecc_sign_hash(in, inSz, esd->encContentDigest,
                                        &outSz, pkcs7->rng, privKey);
             }
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
         } while (ret == WC_NO_ERR_TRACE(WC_PENDING_E));
     #endif
         if (ret == 0)
@@ -1965,7 +1965,7 @@ static int wc_PKCS7_EcdsaSign(PKCS7* pkcs7, byte* in, word32 inSz, ESD* esd)
     }
 
     wc_ecc_free(privKey);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(privKey, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -1984,7 +1984,7 @@ static int wc_PKCS7_GetSignSize(PKCS7* pkcs7)
     #ifndef NO_RSA
         case RSAk:
         {
-        #ifndef WOLFSSL_SMALL_STACK
+        #ifndef CI_SMALL_STACK
             RsaKey  privKey[1];
         #else
             RsaKey* privKey;
@@ -1999,7 +1999,7 @@ static int wc_PKCS7_GetSignSize(PKCS7* pkcs7)
                 ret = wc_RsaEncryptSize(privKey);
             }
             wc_FreeRsaKey(privKey);
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
             XFREE(privKey, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
         #endif
         }
@@ -2009,7 +2009,7 @@ static int wc_PKCS7_GetSignSize(PKCS7* pkcs7)
     #ifdef HAVE_ECC
         case ECDSAk:
         {
-        #ifndef WOLFSSL_SMALL_STACK
+        #ifndef CI_SMALL_STACK
             ecc_key  privKey[1];
         #else
             ecc_key* privKey;
@@ -2024,7 +2024,7 @@ static int wc_PKCS7_GetSignSize(PKCS7* pkcs7)
                 ret = wc_ecc_sig_size(privKey);
             }
             wc_ecc_free(privKey);
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
             XFREE(privKey, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
         #endif
         }
@@ -2067,7 +2067,7 @@ static int wc_PKCS7_BuildSignedAttributes(PKCS7* pkcs7, ESD* esd,
         return BAD_FUNC_ARG;
     }
 
-    if (pkcs7->defaultSignedAttribs != WOLFSSL_NO_ATTRIBUTES) {
+    if (pkcs7->defaultSignedAttribs != CI_NO_ATTRIBUTES) {
         hashSz = wc_HashGetDigestSize(esd->hashType);
         if (hashSz < 0)
             return hashSz;
@@ -2084,7 +2084,7 @@ static int wc_PKCS7_BuildSignedAttributes(PKCS7* pkcs7, ESD* esd,
 
         cannedAttribsCount = sizeof(cannedAttribs)/sizeof(PKCS7Attrib);
 
-        if ((pkcs7->defaultSignedAttribs & WOLFSSL_CONTENT_TYPE_ATTRIBUTE) ||
+        if ((pkcs7->defaultSignedAttribs & CI_CONTENT_TYPE_ATTRIBUTE) ||
             pkcs7->defaultSignedAttribs == 0) {
             cannedAttribs[idx].oid     = contentTypeOid;
             cannedAttribs[idx].oidSz   = contentTypeOidSz;
@@ -2094,7 +2094,7 @@ static int wc_PKCS7_BuildSignedAttributes(PKCS7* pkcs7, ESD* esd,
         }
 
     #ifndef NO_ASN_TIME
-        if ((pkcs7->defaultSignedAttribs & WOLFSSL_SIGNING_TIME_ATTRIBUTE) ||
+        if ((pkcs7->defaultSignedAttribs & CI_SIGNING_TIME_ATTRIBUTE) ||
             pkcs7->defaultSignedAttribs == 0) {
             cannedAttribs[idx].oid     = signingTimeOid;
             cannedAttribs[idx].oidSz   = signingTimeOidSz;
@@ -2104,7 +2104,7 @@ static int wc_PKCS7_BuildSignedAttributes(PKCS7* pkcs7, ESD* esd,
         }
     #endif
 
-        if ((pkcs7->defaultSignedAttribs & WOLFSSL_MESSAGE_DIGEST_ATTRIBUTE) ||
+        if ((pkcs7->defaultSignedAttribs & CI_MESSAGE_DIGEST_ATTRIBUTE) ||
             pkcs7->defaultSignedAttribs == 0) {
             cannedAttribs[idx].oid     = messageDigestOid;
             cannedAttribs[idx].oidSz   = messageDigestOidSz;
@@ -2167,7 +2167,7 @@ static int wc_PKCS7_SignedDataGetEncAlgoId(PKCS7* pkcs7, int* digEncAlgoId,
                 algoId = CTC_SHAwRSA;
                 break;
         #endif
-        #ifdef WOLFSSL_SHA224
+        #ifdef CI_SHA224
             case SHA224h:
                 algoId = CTC_SHA224wRSA;
                 break;
@@ -2177,33 +2177,33 @@ static int wc_PKCS7_SignedDataGetEncAlgoId(PKCS7* pkcs7, int* digEncAlgoId,
                 algoId = CTC_SHA256wRSA;
                 break;
         #endif
-        #ifdef WOLFSSL_SHA384
+        #ifdef CI_SHA384
             case SHA384h:
                 algoId = CTC_SHA384wRSA;
                 break;
         #endif
-        #ifdef WOLFSSL_SHA512
+        #ifdef CI_SHA512
             case SHA512h:
                 algoId = CTC_SHA512wRSA;
                 break;
         #endif
-        #ifdef WOLFSSL_SHA3
-        #ifndef WOLFSSL_NOSHA3_224
+        #ifdef CI_SHA3
+        #ifndef CI_NOSHA3_224
             case SHA3_224h:
                 algoId = CTC_SHA3_224wRSA;
                 break;
         #endif
-        #ifndef WOLFSSL_NOSHA3_256
+        #ifndef CI_NOSHA3_256
             case SHA3_256h:
                 algoId = CTC_SHA3_256wRSA;
                 break;
         #endif
-        #ifndef WOLFSSL_NOSHA3_384
+        #ifndef CI_NOSHA3_384
             case SHA3_384h:
                 algoId = CTC_SHA3_384wRSA;
                 break;
         #endif
-        #ifndef WOLFSSL_NOSHA3_512
+        #ifndef CI_NOSHA3_512
             case SHA3_512h:
                 algoId = CTC_SHA3_512wRSA;
                 break;
@@ -2223,7 +2223,7 @@ static int wc_PKCS7_SignedDataGetEncAlgoId(PKCS7* pkcs7, int* digEncAlgoId,
                 algoId = CTC_SHAwECDSA;
                 break;
         #endif
-        #ifdef WOLFSSL_SHA224
+        #ifdef CI_SHA224
             case SHA224h:
                 algoId = CTC_SHA224wECDSA;
                 break;
@@ -2233,33 +2233,33 @@ static int wc_PKCS7_SignedDataGetEncAlgoId(PKCS7* pkcs7, int* digEncAlgoId,
                 algoId = CTC_SHA256wECDSA;
                 break;
         #endif
-        #ifdef WOLFSSL_SHA384
+        #ifdef CI_SHA384
             case SHA384h:
                 algoId = CTC_SHA384wECDSA;
                 break;
         #endif
-        #ifdef WOLFSSL_SHA512
+        #ifdef CI_SHA512
             case SHA512h:
                 algoId = CTC_SHA512wECDSA;
                 break;
         #endif
-        #ifdef WOLFSSL_SHA3
-        #ifndef WOLFSSL_NOSHA3_224
+        #ifdef CI_SHA3
+        #ifndef CI_NOSHA3_224
             case SHA3_224h:
                 algoId = CTC_SHA3_224wECDSA;
                 break;
         #endif
-        #ifndef WOLFSSL_NOSHA3_256
+        #ifndef CI_NOSHA3_256
             case SHA3_256h:
                 algoId = CTC_SHA3_256wECDSA;
                 break;
         #endif
-        #ifndef WOLFSSL_NOSHA3_384
+        #ifndef CI_NOSHA3_384
             case SHA3_384h:
                 algoId = CTC_SHA3_384wECDSA;
                 break;
         #endif
-        #ifndef WOLFSSL_NOSHA3_512
+        #ifndef CI_NOSHA3_512
             case SHA3_512h:
                 algoId = CTC_SHA3_512wECDSA;
                 break;
@@ -2270,7 +2270,7 @@ static int wc_PKCS7_SignedDataGetEncAlgoId(PKCS7* pkcs7, int* digEncAlgoId,
 #endif /* HAVE_ECC */
 
     if (algoId == 0) {
-        WOLFSSL_MSG("Invalid signature algorithm type");
+        CI_MSG("Invalid signature algorithm type");
         return BAD_FUNC_ARG;
     }
 
@@ -2389,7 +2389,7 @@ static int wc_PKCS7_SignedDataBuildSignature(PKCS7* pkcs7,
     int hashOID;
 #endif
     word32 digestInfoSz = MAX_PKCS7_DIGEST_SZ;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte* digestInfo;
 #else
     byte  digestInfo[MAX_PKCS7_DIGEST_SZ];
@@ -2398,7 +2398,7 @@ static int wc_PKCS7_SignedDataBuildSignature(PKCS7* pkcs7,
     if (pkcs7 == NULL || esd == NULL)
         return BAD_FUNC_ARG;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     digestInfo = (byte*)XMALLOC(digestInfoSz, pkcs7->heap,
         DYNAMIC_TYPE_TMP_BUFFER);
     if (digestInfo == NULL) {
@@ -2411,7 +2411,7 @@ static int wc_PKCS7_SignedDataBuildSignature(PKCS7* pkcs7,
                                    flatSignedAttribsSz, esd, digestInfo,
                                    &digestInfoSz);
     if (ret < 0) {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(digestInfo, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
         return ret;
@@ -2422,7 +2422,7 @@ static int wc_PKCS7_SignedDataBuildSignature(PKCS7* pkcs7,
     /* get digest size from hash type */
     hashSz = wc_HashGetDigestSize(esd->hashType);
     if (hashSz < 0) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(digestInfo, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
     #endif
         return hashSz;
@@ -2462,11 +2462,11 @@ static int wc_PKCS7_SignedDataBuildSignature(PKCS7* pkcs7,
 #endif
 
         default:
-            WOLFSSL_MSG("Unsupported public key type");
+            CI_MSG("Unsupported public key type");
             ret = BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(digestInfo, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -2519,7 +2519,7 @@ static int wc_PKCS7_EncodeContentStreamHelper(PKCS7* pkcs7, int cipherType,
             break;
     #endif
 
-    #ifdef WOLFSSL_AESGCM_STREAM
+    #ifdef CI_AESGCM_STREAM
         case WC_CIPHER_AES_GCM:
             ret = wc_AesGcmEncryptUpdate(aes, encContentOut,
                     contentData, (word32)contentDataSz, NULL, 0);
@@ -2527,7 +2527,7 @@ static int wc_PKCS7_EncodeContentStreamHelper(PKCS7* pkcs7, int cipherType,
     #endif
     }
 
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
         /* async encrypt not available here, so block till done */
         if (ret == WC_NO_ERR_TRACE(WC_PENDING_E) &&
             cipherType != WC_CIPHER_NONE) {
@@ -2555,7 +2555,7 @@ static int wc_PKCS7_EncodeContentStreamHelper(PKCS7* pkcs7, int cipherType,
  *      - WC_CIPHER_NONE, used for encoding signed bundle where no encryption is
  *                        done.
  *      - WC_CIPHER_AES_CBC
- *      - WC_CIPHER_AES_GCM, requires WOLFSSL_AESGCM_STREAM for streaming
+ *      - WC_CIPHER_AES_GCM, requires CI_AESGCM_STREAM for streaming
  *                           encryption
  * If ESD is passed in then hash of the conentet is collected as processed.
  *
@@ -2602,7 +2602,7 @@ static int wc_PKCS7_EncodeContentStream(PKCS7* pkcs7, ESD* esd, void* aes,
         if (encContentOut == NULL || contentData == NULL) {
             XFREE(encContentOut, heap, DYNAMIC_TYPE_PKCS7);
             XFREE(contentData, heap, DYNAMIC_TYPE_PKCS7);
-            WOLFSSL_MSG("Memory allocation failed for content data");
+            CI_MSG("Memory allocation failed for content data");
             return MEMORY_E;
         }
 
@@ -2616,7 +2616,7 @@ static int wc_PKCS7_EncodeContentStream(PKCS7* pkcs7, ESD* esd, void* aes,
                                                       &buf, pkcs7->streamCtx);
 
                 if (buf == NULL) {
-                    WOLFSSL_MSG("Get content callback returned null "
+                    CI_MSG("Get content callback returned null "
                         "buffer pointer");
                     XFREE(encContentOut, heap, DYNAMIC_TYPE_PKCS7);
                     XFREE(contentData, heap, DYNAMIC_TYPE_PKCS7);
@@ -2734,13 +2734,13 @@ static int wc_PKCS7_EncodeContentStream(PKCS7* pkcs7, ESD* esd, void* aes,
                 break;
         #endif
 
-        #ifdef WOLFSSL_AESGCM_STREAM
+        #ifdef CI_AESGCM_STREAM
             case WC_CIPHER_AES_GCM:
                 ret = wc_AesGcmEncryptUpdate(aes, out, in, (word32)inSz, NULL, 0);
                 break;
         #endif
         }
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
         /* async encrypt not available here, so block till done */
         if (cipherType != WC_CIPHER_NONE) {
             ret = wc_AsyncWait(ret, &aes->asyncDev, WC_ASYNC_FLAG_NONE);
@@ -2787,7 +2787,7 @@ static int PKCS7_EncodeSigned(PKCS7* pkcs7,
     byte* flatSignedAttribs = NULL;
     word32 flatSignedAttribsSz = 0;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     ESD* esd = NULL;
 #else
     ESD  esd[1];
@@ -2795,7 +2795,7 @@ static int PKCS7_EncodeSigned(PKCS7* pkcs7,
 #ifdef ASN_BER_TO_DER
     word32 streamSz = 0;
 #endif
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte *signedDataOid = NULL;
 #else
     byte signedDataOid[MAX_OID_SZ];
@@ -2806,7 +2806,7 @@ static int PKCS7_EncodeSigned(PKCS7* pkcs7,
 
     if (pkcs7 == NULL || pkcs7->hashOID == 0 ||
         outputSz == NULL) {
-        WOLFSSL_MSG("PKCS7 struct / outputSz null, or hashOID is 0");
+        CI_MSG("PKCS7 struct / outputSz null, or hashOID is 0");
         return BAD_FUNC_ARG;
     }
 
@@ -2819,18 +2819,18 @@ static int PKCS7_EncodeSigned(PKCS7* pkcs7,
      * properly before writing out the content and generating the hash on the
      * fly and then creating the signature */
     if (hashBuf == NULL && pkcs7->publicKeyOID == ECDSAk) {
-        WOLFSSL_MSG("Pre-calculated content hash is needed in this case");
+        CI_MSG("Pre-calculated content hash is needed in this case");
         return BAD_FUNC_ARG;
     }
 
-#if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3)
+#if defined(CI_SM2) && defined(CI_SM3)
     keyIdSize = wc_HashGetDigestSize(wc_HashTypeConvert(HashIdAlg(
            pkcs7->publicKeyOID)));
 #else
     keyIdSize = KEYID_SIZE;
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     signedDataOid = (byte *)XMALLOC(MAX_OID_SZ, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
     if (signedDataOid == NULL) {
         idx = MEMORY_E;
@@ -2876,7 +2876,7 @@ static int PKCS7_EncodeSigned(PKCS7* pkcs7,
         esd->hashType = wc_OidGetHash(pkcs7->hashOID);
         if (hashBuf != NULL &&
                 wc_HashGetDigestSize(esd->hashType) != (int)hashSz) {
-            WOLFSSL_MSG("hashSz did not match hashOID");
+            CI_MSG("hashSz did not match hashOID");
             idx = BUFFER_E;
             goto out;
         }
@@ -3333,7 +3333,7 @@ static int PKCS7_EncodeSigned(PKCS7* pkcs7,
 
     if (hashBuf == NULL && pkcs7->sidType != DEGENERATE_SID) {
         /* Calculate the final hash and encrypt it. */
-        WOLFSSL_MSG("Recreating signature with new hash");
+        CI_MSG("Recreating signature with new hash");
         ret = wc_PKCS7_SignedDataBuildSignature(pkcs7, flatSignedAttribs,
                                                 flatSignedAttribsSz, esd);
         if (ret < 0) {
@@ -3386,7 +3386,7 @@ static int PKCS7_EncodeSigned(PKCS7* pkcs7,
     if (flatSignedAttribs != NULL)
         XFREE(flatSignedAttribs, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if (esd)
         XFREE(esd, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
     if (signedDataOid)
@@ -3467,7 +3467,7 @@ int wc_PKCS7_SetDetached(PKCS7* pkcs7, word16 flag)
  * Returns 0 on success, negative upon error. */
 int wc_PKCS7_NoDefaultSignedAttribs(PKCS7* pkcs7)
 {
-    return wc_PKCS7_SetDefaultSignedAttribs(pkcs7, WOLFSSL_NO_ATTRIBUTES);
+    return wc_PKCS7_SetDefaultSignedAttribs(pkcs7, CI_NO_ATTRIBUTES);
 }
 
 
@@ -3488,9 +3488,9 @@ int  wc_PKCS7_SetDefaultSignedAttribs(PKCS7* pkcs7, word16 flag)
         return BAD_FUNC_ARG;
     }
 
-    if (flag & WOLFSSL_NO_ATTRIBUTES) {
-        if (flag ^ WOLFSSL_NO_ATTRIBUTES) {
-            WOLFSSL_MSG("Error, can not have additional flags with no "
+    if (flag & CI_NO_ATTRIBUTES) {
+        if (flag ^ CI_NO_ATTRIBUTES) {
+            CI_MSG("Error, can not have additional flags with no "
                 "attributes flag set");
             return BAD_FUNC_ARG;
         }
@@ -3498,10 +3498,10 @@ int  wc_PKCS7_SetDefaultSignedAttribs(PKCS7* pkcs7, word16 flag)
     }
 
     /* check for unknown flags */
-    if (flag & ~(WOLFSSL_CONTENT_TYPE_ATTRIBUTE |
-                WOLFSSL_SIGNING_TIME_ATTRIBUTE |
-                WOLFSSL_MESSAGE_DIGEST_ATTRIBUTE | WOLFSSL_NO_ATTRIBUTES)) {
-        WOLFSSL_MSG("Unknown attribute flags found");
+    if (flag & ~(CI_CONTENT_TYPE_ATTRIBUTE |
+                CI_SIGNING_TIME_ATTRIBUTE |
+                CI_MESSAGE_DIGEST_ATTRIBUTE | CI_NO_ATTRIBUTES)) {
+        CI_MSG("Unknown attribute flags found");
         return BAD_FUNC_ARG;
     }
 
@@ -3611,7 +3611,7 @@ int wc_PKCS7_EncodeSignedFPD(PKCS7* pkcs7, byte* privateKey,
 
     ret = wc_PKCS7_EncodeSignedData(pkcs7, output, outputSz);
     if (ret <= 0) {
-        WOLFSSL_MSG("Error encoding CMS SignedData content type");
+        CI_MSG("Error encoding CMS SignedData content type");
     }
 
     pkcs7->rng = NULL;
@@ -3686,7 +3686,7 @@ int wc_PKCS7_EncodeSignedEncryptedFPD(PKCS7* pkcs7, byte* encryptKey,
 
     encryptedSz = wc_PKCS7_EncodeEncryptedData(pkcs7, output, outputSz);
     if (encryptedSz < 0) {
-        WOLFSSL_MSG("Error encoding CMS EncryptedData content type");
+        CI_MSG("Error encoding CMS EncryptedData content type");
         return encryptedSz;
     }
 
@@ -3721,7 +3721,7 @@ int wc_PKCS7_EncodeSignedEncryptedFPD(PKCS7* pkcs7, byte* encryptKey,
 
     ret = wc_PKCS7_EncodeSignedData(pkcs7, output, outputSz);
     if (ret <= 0) {
-        WOLFSSL_MSG("Error encoding CMS SignedData content type");
+        CI_MSG("Error encoding CMS SignedData content type");
     }
 
     ForceZero(encrypted, (word32)encryptedSz);
@@ -3784,7 +3784,7 @@ int wc_PKCS7_EncodeSignedCompressedFPD(PKCS7* pkcs7, byte* privateKey,
 
     compressedSz = wc_PKCS7_EncodeCompressedData(pkcs7, output, outputSz);
     if (compressedSz < 0) {
-        WOLFSSL_MSG("Error encoding CMS CompressedData content type");
+        CI_MSG("Error encoding CMS CompressedData content type");
         return compressedSz;
     }
 
@@ -3819,7 +3819,7 @@ int wc_PKCS7_EncodeSignedCompressedFPD(PKCS7* pkcs7, byte* privateKey,
 
     ret = wc_PKCS7_EncodeSignedData(pkcs7, output, outputSz);
     if (ret <= 0) {
-        WOLFSSL_MSG("Error encoding CMS SignedData content type");
+        CI_MSG("Error encoding CMS SignedData content type");
     }
 
     ForceZero(compressed, compressedSz);
@@ -3891,7 +3891,7 @@ int  wc_PKCS7_EncodeSignedEncryptedCompressedFPD(PKCS7* pkcs7, byte* encryptKey,
 
     compressedSz = wc_PKCS7_EncodeCompressedData(pkcs7, output, outputSz);
     if (compressedSz < 0) {
-        WOLFSSL_MSG("Error encoding CMS CompressedData content type");
+        CI_MSG("Error encoding CMS CompressedData content type");
         return compressedSz;
     }
 
@@ -3916,7 +3916,7 @@ int  wc_PKCS7_EncodeSignedEncryptedCompressedFPD(PKCS7* pkcs7, byte* encryptKey,
 
     encryptedSz = wc_PKCS7_EncodeEncryptedData(pkcs7, output, outputSz);
     if (encryptedSz < 0) {
-        WOLFSSL_MSG("Error encoding CMS EncryptedData content type");
+        CI_MSG("Error encoding CMS EncryptedData content type");
         XFREE(compressed, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
         return encryptedSz;
     }
@@ -3955,7 +3955,7 @@ int  wc_PKCS7_EncodeSignedEncryptedCompressedFPD(PKCS7* pkcs7, byte* encryptKey,
 
     ret = wc_PKCS7_EncodeSignedData(pkcs7, output, outputSz);
     if (ret <= 0) {
-        WOLFSSL_MSG("Error encoding CMS SignedData content type");
+        CI_MSG("Error encoding CMS SignedData content type");
     }
 
     ForceZero(encrypted, encryptedSz);
@@ -3992,7 +3992,7 @@ static int wc_PKCS7_RsaVerify(PKCS7* pkcs7, byte* sig, int sigSz,
 {
     int ret = 0, i;
     word32 scratch = 0, verified = 0;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte* digest;
     RsaKey* key;
     DecodedCert* dCert;
@@ -4007,7 +4007,7 @@ static int wc_PKCS7_RsaVerify(PKCS7* pkcs7, byte* sig, int sigSz,
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     digest = (byte*)XMALLOC(MAX_PKCS7_DIGEST_SZ, pkcs7->heap,
                             DYNAMIC_TYPE_TMP_BUFFER);
     if (digest == NULL)
@@ -4042,7 +4042,7 @@ static int wc_PKCS7_RsaVerify(PKCS7* pkcs7, byte* sig, int sigSz,
 
         ret = wc_InitRsaKey_ex(key, pkcs7->heap, pkcs7->devId);
         if (ret != 0) {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
             XFREE(digest, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
             XFREE(key,    pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
             XFREE(dCert,  pkcs7->heap, DYNAMIC_TYPE_DCERT);
@@ -4054,7 +4054,7 @@ static int wc_PKCS7_RsaVerify(PKCS7* pkcs7, byte* sig, int sigSz,
         /* not verifying, only using this to extract public key */
         ret = ParseCert(dCert, CA_TYPE, NO_VERIFY, 0);
         if (ret < 0) {
-            WOLFSSL_MSG("ASN RSA cert parse error");
+            CI_MSG("ASN RSA cert parse error");
             FreeDecodedCert(dCert);
             wc_FreeRsaKey(key);
             continue;
@@ -4062,13 +4062,13 @@ static int wc_PKCS7_RsaVerify(PKCS7* pkcs7, byte* sig, int sigSz,
 
         if (wc_RsaPublicKeyDecode(dCert->publicKey, &scratch, key,
                                   dCert->pubKeySize) < 0) {
-            WOLFSSL_MSG("ASN RSA key decode error");
+            CI_MSG("ASN RSA key decode error");
             FreeDecodedCert(dCert);
             wc_FreeRsaKey(key);
             continue;
         }
 
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
         do {
             ret = wc_AsyncWait(ret, &key->asyncDev,
                 WC_ASYNC_FLAG_CALL_AGAIN);
@@ -4077,7 +4077,7 @@ static int wc_PKCS7_RsaVerify(PKCS7* pkcs7, byte* sig, int sigSz,
                 ret = wc_RsaSSL_Verify(sig, (word32)sigSz, digest, MAX_PKCS7_DIGEST_SZ,
                     key);
             }
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
         } while (ret == WC_NO_ERR_TRACE(WC_PENDING_E));
     #endif
         FreeDecodedCert(dCert);
@@ -4098,7 +4098,7 @@ static int wc_PKCS7_RsaVerify(PKCS7* pkcs7, byte* sig, int sigSz,
         ret = SIG_VERIFY_E;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(digest, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
     XFREE(key,    pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
     XFREE(dCert,  pkcs7->heap, DYNAMIC_TYPE_DCERT);
@@ -4119,7 +4119,7 @@ static int wc_PKCS7_EcdsaVerify(PKCS7* pkcs7, byte* sig, int sigSz,
     int ret = 0, i;
     int res = 0;
     int verified = 0;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte* digest;
     ecc_key* key;
     DecodedCert* dCert;
@@ -4134,7 +4134,7 @@ static int wc_PKCS7_EcdsaVerify(PKCS7* pkcs7, byte* sig, int sigSz,
     if (pkcs7 == NULL || sig == NULL)
         return BAD_FUNC_ARG;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     digest = (byte*)XMALLOC(MAX_PKCS7_DIGEST_SZ, pkcs7->heap,
                             DYNAMIC_TYPE_TMP_BUFFER);
     if (digest == NULL)
@@ -4170,7 +4170,7 @@ static int wc_PKCS7_EcdsaVerify(PKCS7* pkcs7, byte* sig, int sigSz,
 
         ret = wc_ecc_init_ex(key, pkcs7->heap, pkcs7->devId);
         if (ret != 0) {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
             XFREE(digest, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
             XFREE(key,    pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
             XFREE(dCert,  pkcs7->heap, DYNAMIC_TYPE_DCERT);
@@ -4182,7 +4182,7 @@ static int wc_PKCS7_EcdsaVerify(PKCS7* pkcs7, byte* sig, int sigSz,
         /* not verifying, only using this to extract public key */
         ret = ParseCert(dCert, CA_TYPE, NO_VERIFY, 0);
         if (ret < 0) {
-            WOLFSSL_MSG("ASN ECC cert parse error");
+            CI_MSG("ASN ECC cert parse error");
             FreeDecodedCert(dCert);
             wc_ecc_free(key);
             continue;
@@ -4190,13 +4190,13 @@ static int wc_PKCS7_EcdsaVerify(PKCS7* pkcs7, byte* sig, int sigSz,
 
         if (wc_EccPublicKeyDecode(dCert->publicKey, &idx, key,
                                   dCert->pubKeySize) < 0) {
-            WOLFSSL_MSG("ASN ECC key decode error");
+            CI_MSG("ASN ECC key decode error");
             FreeDecodedCert(dCert);
             wc_ecc_free(key);
             continue;
         }
 
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
         do {
             ret = wc_AsyncWait(ret, &key->asyncDev,
                 WC_ASYNC_FLAG_CALL_AGAIN);
@@ -4204,7 +4204,7 @@ static int wc_PKCS7_EcdsaVerify(PKCS7* pkcs7, byte* sig, int sigSz,
             if (ret >= 0) {
                 ret = wc_ecc_verify_hash(sig, (word32)sigSz, hash, hashSz, &res, key);
             }
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
         } while (ret == WC_NO_ERR_TRACE(WC_PENDING_E));
     #endif
 
@@ -4224,7 +4224,7 @@ static int wc_PKCS7_EcdsaVerify(PKCS7* pkcs7, byte* sig, int sigSz,
         ret = SIG_VERIFY_E;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(digest, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
     XFREE(key,    pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
     XFREE(dCert,  pkcs7->heap, DYNAMIC_TYPE_DCERT);
@@ -4262,7 +4262,7 @@ static int wc_PKCS7_BuildSignedDataDigest(PKCS7* pkcs7, byte* signedAttrib,
     byte digestStr[MAX_OCTET_STR_SZ];
     byte algoId[MAX_ALGO_SZ];
     word32 digestInfoSeqSz, digestStrSz, algoIdSz;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte* digestInfo;
 #else
     byte  digestInfo[MAX_PKCS7_DIGEST_SZ];
@@ -4296,7 +4296,7 @@ static int wc_PKCS7_BuildSignedDataDigest(PKCS7* pkcs7, byte* signedAttrib,
             return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     digestInfo = (byte*)XMALLOC(MAX_PKCS7_DIGEST_SZ, pkcs7->heap,
         DYNAMIC_TYPE_TMP_BUFFER);
     if (digestInfo == NULL)
@@ -4315,7 +4315,7 @@ static int wc_PKCS7_BuildSignedDataDigest(PKCS7* pkcs7, byte* signedAttrib,
     else {
         ret = wc_HashInit(&hash, hashType);
         if (ret < 0) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
             XFREE(digestInfo, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
     #endif
             return ret;
@@ -4338,7 +4338,7 @@ static int wc_PKCS7_BuildSignedDataDigest(PKCS7* pkcs7, byte* signedAttrib,
 
         wc_HashFree(&hash, hashType);
         if (ret < 0) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
             XFREE(digestInfo, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
     #endif
             return ret;
@@ -4368,7 +4368,7 @@ static int wc_PKCS7_BuildSignedDataDigest(PKCS7* pkcs7, byte* signedAttrib,
     *plainDigest = pkcs7Digest + digIdx - hashSz;
     *plainDigestSz = hashSz;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(digestInfo, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
     return 0;
@@ -4396,7 +4396,7 @@ static int wc_PKCS7_VerifyContentMessageDigest(PKCS7* pkcs7,
     word32 contentIdx = 0;
     byte* content = NULL;
     byte* digestBuf = NULL;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte* digest = NULL;
 #else
     byte  digest[MAX_PKCS7_DIGEST_SZ];
@@ -4413,14 +4413,14 @@ static int wc_PKCS7_VerifyContentMessageDigest(PKCS7* pkcs7,
 
     if ((pkcs7->content == NULL || pkcs7->contentSz == 0) &&
         (hashBuf == NULL || hashSz == 0)) {
-        WOLFSSL_MSG("SignedData bundle has no content or hash to verify");
+        CI_MSG("SignedData bundle has no content or hash to verify");
         return BAD_FUNC_ARG;
     }
 
     /* lookup messageDigest attribute */
     attrib = findAttrib(pkcs7, mdOid, sizeof(mdOid));
     if (attrib == NULL) {
-        WOLFSSL_MSG("messageDigest attribute not in bundle, must be when "
+        CI_MSG("messageDigest attribute not in bundle, must be when "
                     "signed attribs are present");
         return ASN_PARSE_E;
     }
@@ -4438,14 +4438,14 @@ static int wc_PKCS7_VerifyContentMessageDigest(PKCS7* pkcs7,
     /* get hash type and size */
     hashType = wc_OidGetHash(pkcs7->hashOID);
     if (hashType == WC_HASH_TYPE_NONE) {
-        WOLFSSL_MSG("Error getting hash type for PKCS7 content verification");
+        CI_MSG("Error getting hash type for PKCS7 content verification");
         return BAD_FUNC_ARG;
     }
 
     /* build content hash if needed, or use existing hash value */
     if (hashBuf == NULL) {
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         digest = (byte*)XMALLOC(MAX_PKCS7_DIGEST_SZ, pkcs7->heap,
                                 DYNAMIC_TYPE_TMP_BUFFER);
         if (digest == NULL)
@@ -4468,7 +4468,7 @@ static int wc_PKCS7_VerifyContentMessageDigest(PKCS7* pkcs7,
 
             if (GetLength_ex(content, &contentIdx, &contentLen,
                     (word32)contentLen, 1) < 0) {
-                #ifdef WOLFSSL_SMALL_STACK
+                #ifdef CI_SMALL_STACK
                     XFREE(digest, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
                 #endif
                 return ASN_PARSE_E;
@@ -4478,8 +4478,8 @@ static int wc_PKCS7_VerifyContentMessageDigest(PKCS7* pkcs7,
         ret = wc_Hash(hashType, content + contentIdx, (word32)contentLen, digest,
                       MAX_PKCS7_DIGEST_SZ);
         if (ret < 0) {
-            WOLFSSL_MSG("Error hashing PKCS7 content for verification");
-#ifdef WOLFSSL_SMALL_STACK
+            CI_MSG("Error hashing PKCS7 content for verification");
+#ifdef CI_SMALL_STACK
             XFREE(digest, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
             return ret;
@@ -4488,8 +4488,8 @@ static int wc_PKCS7_VerifyContentMessageDigest(PKCS7* pkcs7,
         digestBuf = digest;
         digestSz = wc_HashGetDigestSize(hashType);
         if (digestSz < 0) {
-            WOLFSSL_MSG("Invalid hash type");
-#ifdef WOLFSSL_SMALL_STACK
+            CI_MSG("Invalid hash type");
+#ifdef CI_SMALL_STACK
             XFREE(digest, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
             return digestSz;
@@ -4504,15 +4504,15 @@ static int wc_PKCS7_VerifyContentMessageDigest(PKCS7* pkcs7,
     /* compare generated to hash in messageDigest attribute */
     if ((innerAttribSz != digestSz) ||
         (XMEMCMP(attrib->value + idx, digestBuf, (size_t)digestSz) != 0)) {
-        WOLFSSL_MSG("Content digest does not match messageDigest attrib value");
-#ifdef WOLFSSL_SMALL_STACK
+        CI_MSG("Content digest does not match messageDigest attrib value");
+#ifdef CI_SMALL_STACK
         XFREE(digest, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
         return SIG_VERIFY_E;
     }
 
     if (hashBuf == NULL) {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(digest, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
     }
@@ -4539,7 +4539,7 @@ static int wc_PKCS7_SignedDataVerifySignature(PKCS7* pkcs7, byte* sig,
     int ret = 0;
     word32 plainDigestSz = 0, pkcs7DigestSz;
     byte* plainDigest = NULL; /* offset into pkcs7Digest */
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte* pkcs7Digest;
 #else
     byte  pkcs7Digest[MAX_PKCS7_DIGEST_SZ];
@@ -4550,7 +4550,7 @@ static int wc_PKCS7_SignedDataVerifySignature(PKCS7* pkcs7, byte* sig,
 
     /* allocate space to build hash */
     pkcs7DigestSz = MAX_PKCS7_DIGEST_SZ;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     pkcs7Digest = (byte*)XMALLOC(pkcs7DigestSz, pkcs7->heap,
                                  DYNAMIC_TYPE_TMP_BUFFER);
     if (pkcs7Digest == NULL)
@@ -4563,7 +4563,7 @@ static int wc_PKCS7_SignedDataVerifySignature(PKCS7* pkcs7, byte* sig,
     if (signedAttrib != NULL) {
         ret = wc_PKCS7_VerifyContentMessageDigest(pkcs7, hashBuf, hashSz);
         if (ret != 0) {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
             XFREE(pkcs7Digest, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
             return ret;
@@ -4576,7 +4576,7 @@ static int wc_PKCS7_SignedDataVerifySignature(PKCS7* pkcs7, byte* sig,
                                          &pkcs7DigestSz, &plainDigest,
                                          &plainDigestSz, hashBuf, hashSz);
     if (ret < 0) {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(pkcs7Digest, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
         return ret;
@@ -4596,7 +4596,7 @@ static int wc_PKCS7_SignedDataVerifySignature(PKCS7* pkcs7, byte* sig,
         }
 
         if (!haveCert) {
-            WOLFSSL_MSG("No certificates in bundle to verify signature");
+            CI_MSG("No certificates in bundle to verify signature");
 
             /* store signature */
             XFREE(pkcs7->signature, pkcs7->heap, DYNAMIC_TYPE_SIGNATURE);
@@ -4605,7 +4605,7 @@ static int wc_PKCS7_SignedDataVerifySignature(PKCS7* pkcs7, byte* sig,
             pkcs7->signature = (byte*)XMALLOC(sigSz, pkcs7->heap,
                     DYNAMIC_TYPE_SIGNATURE);
             if (pkcs7->signature == NULL) {
-            #ifdef WOLFSSL_SMALL_STACK
+            #ifdef CI_SMALL_STACK
                 XFREE(pkcs7Digest, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
             #endif
                 return MEMORY_E;
@@ -4620,7 +4620,7 @@ static int wc_PKCS7_SignedDataVerifySignature(PKCS7* pkcs7, byte* sig,
             pkcs7->plainDigest = (byte*)XMALLOC(plainDigestSz, pkcs7->heap,
                     DYNAMIC_TYPE_DIGEST);
             if (pkcs7->plainDigest == NULL) {
-            #ifdef WOLFSSL_SMALL_STACK
+            #ifdef CI_SMALL_STACK
                 XFREE(pkcs7Digest, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
             #endif
                 return MEMORY_E;
@@ -4635,7 +4635,7 @@ static int wc_PKCS7_SignedDataVerifySignature(PKCS7* pkcs7, byte* sig,
             pkcs7->pkcs7Digest = (byte*)XMALLOC(pkcs7DigestSz, pkcs7->heap,
                     DYNAMIC_TYPE_DIGEST);
             if (pkcs7->pkcs7Digest == NULL) {
-            #ifdef WOLFSSL_SMALL_STACK
+            #ifdef CI_SMALL_STACK
                 XFREE(pkcs7Digest, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
             #endif
                 return MEMORY_E;
@@ -4643,7 +4643,7 @@ static int wc_PKCS7_SignedDataVerifySignature(PKCS7* pkcs7, byte* sig,
             XMEMCPY(pkcs7->pkcs7Digest, pkcs7Digest, pkcs7DigestSz);
             pkcs7->pkcs7DigestSz = pkcs7DigestSz;
 
-            #ifdef WOLFSSL_SMALL_STACK
+            #ifdef CI_SMALL_STACK
             XFREE(pkcs7Digest, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
             #endif
             return PKCS7_SIGNEEDS_CHECK;
@@ -4659,7 +4659,7 @@ static int wc_PKCS7_SignedDataVerifySignature(PKCS7* pkcs7, byte* sig,
             ret = wc_PKCS7_RsaVerify(pkcs7, sig, (int)sigSz, pkcs7Digest,
                                      pkcs7DigestSz);
             if (ret < 0) {
-                WOLFSSL_MSG("PKCS#7 verification failed, trying CMS");
+                CI_MSG("PKCS#7 verification failed, trying CMS");
                 ret = wc_PKCS7_RsaVerify(pkcs7, sig, (int)sigSz, plainDigest,
                                          plainDigestSz);
             }
@@ -4674,11 +4674,11 @@ static int wc_PKCS7_SignedDataVerifySignature(PKCS7* pkcs7, byte* sig,
 #endif
 
         default:
-            WOLFSSL_MSG("Unsupported public key type");
+            CI_MSG("Unsupported public key type");
             ret = BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
      XFREE(pkcs7Digest, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
     return ret;
@@ -4751,7 +4751,7 @@ static int wc_PKCS7_SetPublicKeyOID(PKCS7* pkcs7, int sigOID)
     #endif
 
         default:
-            WOLFSSL_MSG("Unsupported public key algorithm");
+            CI_MSG("Unsupported public key algorithm");
             return ASN_SIG_KEY_E;
     }
 
@@ -4891,15 +4891,15 @@ static int wc_PKCS7_ParseSignerInfo(PKCS7* pkcs7, byte* in, word32 inSz,
     word32 idx = *idxIn, localIdx;
     byte tag;
 
-    WOLFSSL_ENTER("wc_PKCS7_ParseSignerInfo");
+    CI_ENTER("wc_PKCS7_ParseSignerInfo");
     /* require a signer if degenerate case not allowed */
     if (inSz == 0 && pkcs7->noDegenerate == 1) {
-        WOLFSSL_MSG("Set to not allow degenerate cases");
+        CI_MSG("Set to not allow degenerate cases");
         return PKCS7_NO_SIGNER_E;
     }
 
     if (inSz == 0 && degenerate == 0) {
-        WOLFSSL_MSG("PKCS7 signers expected");
+        CI_MSG("PKCS7 signers expected");
         return PKCS7_NO_SIGNER_E;
     }
 
@@ -4966,7 +4966,7 @@ static int wc_PKCS7_ParseSignerInfo(PKCS7* pkcs7, byte* in, word32 inSz,
                 }
                 else {
                     if (pkcs7->version != 3) {
-                        WOLFSSL_MSG("Unexpected signer info found with version");
+                        CI_MSG("Unexpected signer info found with version");
                         ret = ASN_PARSE_E;
                     }
 
@@ -4986,7 +4986,7 @@ static int wc_PKCS7_ParseSignerInfo(PKCS7* pkcs7, byte* in, word32 inSz,
             }
 
         } else {
-            WOLFSSL_MSG("PKCS#7 signerInfo version must be 1 or 3");
+            CI_MSG("PKCS#7 signerInfo version must be 1 or 3");
             ret = ASN_VERSION_E;
         }
 
@@ -5011,7 +5011,7 @@ static int wc_PKCS7_ParseSignerInfo(PKCS7* pkcs7, byte* in, word32 inSz,
 
             if (ret == 0 && wc_PKCS7_ParseAttribs(pkcs7, *signedAttrib,
                         *signedAttribSz) < 0) {
-                WOLFSSL_MSG("Error parsing signed attributes");
+                CI_MSG("Error parsing signed attributes");
                 ret = ASN_PARSE_E;
             }
 
@@ -5027,7 +5027,7 @@ static int wc_PKCS7_ParseSignerInfo(PKCS7* pkcs7, byte* in, word32 inSz,
         if (ret == 0) {
             ret = wc_PKCS7_SetPublicKeyOID(pkcs7, (int)sigOID);
             if (ret < 0) {
-                WOLFSSL_MSG("Failed to set public key OID from signature");
+                CI_MSG("Failed to set public key OID from signature");
             }
             else {
                 /* if previous return was positive then was success */
@@ -5080,7 +5080,7 @@ static int wc_PKCS7_HandleOctetStrings(PKCS7* pkcs7, byte* in, word32 inSz,
             pkcs7->stream->content = (byte*)XMALLOC(pkcs7->contentSz,
                                             pkcs7->heap, DYNAMIC_TYPE_PKCS7);
             if (pkcs7->stream->content == NULL) {
-                WOLFSSL_MSG("Failed to grow content buffer.");
+                CI_MSG("Failed to grow content buffer.");
                 return MEMORY_E;
             }
             XMEMCPY(pkcs7->stream->content, pkcs7->content, pkcs7->contentSz);
@@ -5227,7 +5227,7 @@ static int wc_PKCS7_HandleOctetStrings(PKCS7* pkcs7, byte* in, word32 inSz,
                                             pkcs7->heap, DYNAMIC_TYPE_PKCS7);
 
                 if (pkcs7->stream->content == NULL) {
-                    WOLFSSL_MSG("failed to grow content buffer.");
+                    CI_MSG("failed to grow content buffer.");
                     if (tempBuf != NULL) {
                         XFREE(tempBuf, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
                         tempBuf = NULL;
@@ -5459,7 +5459,7 @@ static int PKCS7_VerifySignedData(PKCS7* pkcs7, const byte* hashBuf,
                 ret = ASN_PARSE_E;
 
             if (ret == 0 && outerContentType != SIGNED_DATA) {
-                WOLFSSL_MSG("PKCS#7 input not of type SignedData");
+                CI_MSG("PKCS#7 input not of type SignedData");
                 ret = PKCS7_OID_E;
             }
 
@@ -5487,7 +5487,7 @@ static int PKCS7_VerifySignedData(PKCS7* pkcs7, const byte* hashBuf,
             /* version 1 follows RFC 2315 */
             /* version 3 follows RFC 4108 */
             if (ret == 0 && (version != 1 && version != 3)) {
-                WOLFSSL_MSG("PKCS#7 signedData needs to be version 1 or 3");
+                CI_MSG("PKCS#7 signedData needs to be version 1 or 3");
                 ret = ASN_VERSION_E;
             }
             pkcs7->version = (byte)version;
@@ -5513,12 +5513,12 @@ static int PKCS7_VerifySignedData(PKCS7* pkcs7, const byte* hashBuf,
                 hashType = wc_OidGetHash(pkcs7->hashOID);
 
                 if (hashType == WC_HASH_TYPE_NONE) {
-                    WOLFSSL_MSG("Error getting hash type for PKCS7 content"
+                    CI_MSG("Error getting hash type for PKCS7 content"
                                                             " verification");
                     ret = ASN_PARSE_E;
                 }
                 if (wc_HashGetDigestSize(hashType) < 0) {
-                    WOLFSSL_MSG("Error getting digest size");
+                    CI_MSG("Error getting digest size");
                     ret = ASN_PARSE_E;
                 }
                 /* store hashType for later hashing */
@@ -5527,7 +5527,7 @@ static int PKCS7_VerifySignedData(PKCS7* pkcs7, const byte* hashBuf,
                 /* restore idx */
                 idx = localIdx;
 
-                WOLFSSL_MSG("DigestAlgorithmIdentifier found in bundle");
+                CI_MSG("DigestAlgorithmIdentifier found in bundle");
             }
         #endif /* !NO_PKCS7_STREAM */
 
@@ -5799,7 +5799,7 @@ static int PKCS7_VerifySignedData(PKCS7* pkcs7, const byte* hashBuf,
                 if (!degenerate &&
                     ((pkcs7->content != NULL && pkcs7->contentSz != 0) ||
                      (hashBuf != NULL && hashSz > 0)) ) {
-                    WOLFSSL_MSG("Trying to process as detached signature");
+                    CI_MSG("Trying to process as detached signature");
                     detached = 1;
                 }
 
@@ -5965,7 +5965,7 @@ static int PKCS7_VerifySignedData(PKCS7* pkcs7, const byte* hashBuf,
                     content = NULL;
                     localIdx = 0;
                     if (contentSz != (int)pkcs7->contentSz) {
-                        WOLFSSL_MSG("Data signed does not match contentSz"
+                        CI_MSG("Data signed does not match contentSz"
                                                                 " provided");
                         ret = BUFFER_E;
                     }
@@ -6083,7 +6083,7 @@ static int PKCS7_VerifySignedData(PKCS7* pkcs7, const byte* hashBuf,
                                                 NO_USER_CHECK) < 0)
                     ret = ASN_PARSE_E;
 
-                        WOLFSSL_MSG("certificate set found");
+                        CI_MSG("certificate set found");
 
                         /* adjust cert length */
                         length += localIdx - certIdx;
@@ -6501,7 +6501,7 @@ static int PKCS7_VerifySignedData(PKCS7* pkcs7, const byte* hashBuf,
 
             /* parse out the signature if present and verify it */
             if (ret == 0 && length > 0 && degenerate == 0) {
-                WOLFSSL_MSG("Parsing signature and verifying");
+                CI_MSG("Parsing signature and verifying");
                 if (idx >= pkiMsg2Sz)
                     ret = BUFFER_E;
 
@@ -6557,7 +6557,7 @@ static int PKCS7_VerifySignedData(PKCS7* pkcs7, const byte* hashBuf,
             break;
 
         default:
-            WOLFSSL_MSG("PKCS7 Unknown verify state");
+            CI_MSG("PKCS7 Unknown verify state");
             ret = BAD_FUNC_ARG;
     }
 
@@ -6585,13 +6585,13 @@ int wc_PKCS7_GetSignerSID(PKCS7* pkcs7, byte* out, word32* outSz)
     }
 
     if (pkcs7->signerInfo == NULL) {
-        WOLFSSL_MSG("Either the bundle had no signers or"
+        CI_MSG("Either the bundle had no signers or"
                 "wc_PKCS7_VerifySignedData needs called yet");
         return PKCS7_NO_SIGNER_E;
     }
 
     if (pkcs7->signerInfo->sidSz == 0) {
-        WOLFSSL_MSG("Bundle had no signer SID set");
+        CI_MSG("Bundle had no signer SID set");
         return PKCS7_NO_SIGNER_E;
     }
 
@@ -6601,7 +6601,7 @@ int wc_PKCS7_GetSignerSID(PKCS7* pkcs7, byte* out, word32* outSz)
     }
 
     if (*outSz < pkcs7->signerInfo->sidSz) {
-        WOLFSSL_MSG("Buffer being passed in is not large enough for SKID");
+        CI_MSG("Buffer being passed in is not large enough for SKID");
         return BUFFER_E;
     }
     XMEMCPY(out, pkcs7->signerInfo->sid, pkcs7->signerInfo->sidSz);
@@ -6666,7 +6666,7 @@ static int PKCS7_GenerateContentEncryptionKey(PKCS7* pkcs7, word32 len)
 
         /* if key exists, but is different size, return error */
         if (pkcs7->cekSz != len) {
-            WOLFSSL_MSG("Random content-encryption key size is inconsistent "
+            CI_MSG("Random content-encryption key size is inconsistent "
                         "between CMS recipients");
             return WC_KEY_SIZE_E;
         }
@@ -6716,13 +6716,13 @@ static int wc_PKCS7_KeyWrap(byte* cek, word32 cekSz, byte* kek,
 
     switch (keyWrapAlgo) {
 #ifndef NO_AES
-    #ifdef WOLFSSL_AES_128
+    #ifdef CI_AES_128
         case AES128_WRAP:
     #endif
-    #ifdef WOLFSSL_AES_192
+    #ifdef CI_AES_192
         case AES192_WRAP:
     #endif
-    #ifdef WOLFSSL_AES_256
+    #ifdef CI_AES_256
         case AES256_WRAP:
     #endif
 
@@ -6736,7 +6736,7 @@ static int wc_PKCS7_KeyWrap(byte* cek, word32 cekSz, byte* kek,
                 ret = wc_AesKeyUnWrap(kek, kekSz, cek, cekSz,
                                       out, outSz, NULL);
             } else {
-                WOLFSSL_MSG("Bad key un/wrap direction");
+                CI_MSG("Bad key un/wrap direction");
                 return BAD_FUNC_ARG;
             }
 
@@ -6746,7 +6746,7 @@ static int wc_PKCS7_KeyWrap(byte* cek, word32 cekSz, byte* kek,
 #endif /* NO_AES */
 
         default:
-            WOLFSSL_MSG("Unsupported key wrap algorithm");
+            CI_MSG("Unsupported key wrap algorithm");
             return BAD_KEYWRAP_ALG_E;
     };
 
@@ -6795,14 +6795,14 @@ static WC_PKCS7_KARI* wc_PKCS7_KariNew(PKCS7* pkcs7, byte direction)
     kari = (WC_PKCS7_KARI*)XMALLOC(sizeof(WC_PKCS7_KARI), pkcs7->heap,
                                    DYNAMIC_TYPE_PKCS7);
     if (kari == NULL) {
-        WOLFSSL_MSG("Failed to allocate WC_PKCS7_KARI");
+        CI_MSG("Failed to allocate WC_PKCS7_KARI");
         return NULL;
     }
 
     kari->decoded = (DecodedCert*)XMALLOC(sizeof(DecodedCert), pkcs7->heap,
                                           DYNAMIC_TYPE_PKCS7);
     if (kari->decoded == NULL) {
-        WOLFSSL_MSG("Failed to allocate DecodedCert");
+        CI_MSG("Failed to allocate DecodedCert");
         XFREE(kari, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
         return NULL;
     }
@@ -6811,7 +6811,7 @@ static WC_PKCS7_KARI* wc_PKCS7_KariNew(PKCS7* pkcs7, byte direction)
     kari->recipKey = (ecc_key*)XMALLOC(sizeof(ecc_key), pkcs7->heap,
                                        DYNAMIC_TYPE_PKCS7);
     if (kari->recipKey == NULL) {
-        WOLFSSL_MSG("Failed to allocate recipient ecc_key");
+        CI_MSG("Failed to allocate recipient ecc_key");
         XFREE(kari->decoded, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
         XFREE(kari, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
         return NULL;
@@ -6820,7 +6820,7 @@ static WC_PKCS7_KARI* wc_PKCS7_KariNew(PKCS7* pkcs7, byte direction)
     kari->senderKey = (ecc_key*)XMALLOC(sizeof(ecc_key), pkcs7->heap,
                                         DYNAMIC_TYPE_PKCS7);
     if (kari->senderKey == NULL) {
-        WOLFSSL_MSG("Failed to allocate sender ecc_key");
+        CI_MSG("Failed to allocate sender ecc_key");
         XFREE(kari->recipKey, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
         XFREE(kari->decoded, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
         XFREE(kari, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
@@ -6924,13 +6924,13 @@ static int wc_PKCS7_KariParseRecipCert(WC_PKCS7_KARI* kari, const byte* cert,
 
         /* only supports ECDSA for now */
         if (kari->decoded->keyOID != ECDSAk) {
-            WOLFSSL_MSG("CMS KARI only supports ECDSA key types");
+            CI_MSG("CMS KARI only supports ECDSA key types");
             return BAD_FUNC_ARG;
         }
 
         /* make sure subject key id was read from cert */
         if (kari->decoded->extSubjKeyIdSet == 0) {
-            WOLFSSL_MSG("Failed to read subject key ID from recipient cert");
+            CI_MSG("Failed to read subject key ID from recipient cert");
             return BAD_FUNC_ARG;
         }
     }
@@ -6943,7 +6943,7 @@ static int wc_PKCS7_KariParseRecipCert(WC_PKCS7_KARI* kari, const byte* cert,
     /* get recip public key */
     if (kari->direction == WC_PKCS7_ENCODE) {
         if (cert == NULL) {
-            WOLFSSL_MSG("Error recipient cert can not be null with encode");
+            CI_MSG("Error recipient cert can not be null with encode");
             return BAD_FUNC_ARG;
         }
 
@@ -7216,7 +7216,7 @@ static int wc_PKCS7_KariGenerateKEK(WC_PKCS7_KARI* kari, WC_RNG* rng,
             kdfType = WC_HASH_TYPE_SHA;
             break;
     #endif
-    #ifndef WOLFSSL_SHA224
+    #ifndef CI_SHA224
         case dhSinglePass_stdDH_sha224kdf_scheme:
             kdfType = WC_HASH_TYPE_SHA224;
             break;
@@ -7226,18 +7226,18 @@ static int wc_PKCS7_KariGenerateKEK(WC_PKCS7_KARI* kari, WC_RNG* rng,
             kdfType = WC_HASH_TYPE_SHA256;
             break;
     #endif
-    #ifdef WOLFSSL_SHA384
+    #ifdef CI_SHA384
         case dhSinglePass_stdDH_sha384kdf_scheme:
             kdfType = WC_HASH_TYPE_SHA384;
             break;
     #endif
-    #ifdef WOLFSSL_SHA512
+    #ifdef CI_SHA512
         case dhSinglePass_stdDH_sha512kdf_scheme:
             kdfType = WC_HASH_TYPE_SHA512;
             break;
     #endif
         default:
-            WOLFSSL_MSG("Unsupported key agreement algorithm");
+            CI_MSG("Unsupported key agreement algorithm");
             XFREE(secret, kari->heap, DYNAMIC_TYPE_PKCS7);
             return BAD_FUNC_ARG;
     };
@@ -7313,7 +7313,7 @@ int wc_PKCS7_AddRecipient_KARI(PKCS7* pkcs7, const byte* cert, word32 certSz,
     int encryptedKeyOctetSz = 0;
     byte encryptedKeyOctet[MAX_OCTET_STR_SZ];
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte* encryptedKey;
 
     encryptedKey = (byte*)XMALLOC(MAX_ENCRYPTED_KEY_SZ, pkcs7->heap,
@@ -7325,7 +7325,7 @@ int wc_PKCS7_AddRecipient_KARI(PKCS7* pkcs7, const byte* cert, word32 certSz,
     byte encryptedKey[MAX_ENCRYPTED_KEY_SZ];
 #endif
 
-#if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3)
+#if defined(CI_SM2) && defined(CI_SM3)
     keyIdSize = wc_HashGetDigestSize(wc_HashTypeConvert(HashIdAlg(
            pkcs7->publicKeyOID)));
 #else
@@ -7336,7 +7336,7 @@ int wc_PKCS7_AddRecipient_KARI(PKCS7* pkcs7, const byte* cert, word32 certSz,
     recip = (Pkcs7EncodedRecip*)XMALLOC(sizeof(Pkcs7EncodedRecip), pkcs7->heap,
                                  DYNAMIC_TYPE_PKCS7);
     if (recip == NULL) {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(encryptedKey, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
         return MEMORY_E;
@@ -7346,7 +7346,7 @@ int wc_PKCS7_AddRecipient_KARI(PKCS7* pkcs7, const byte* cert, word32 certSz,
     /* get key size for content-encryption key based on algorithm */
     blockKeySz = wc_PKCS7_GetOIDKeySize(pkcs7->encryptOID);
     if (blockKeySz < 0) {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(encryptedKey, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
         XFREE(recip, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
@@ -7356,7 +7356,7 @@ int wc_PKCS7_AddRecipient_KARI(PKCS7* pkcs7, const byte* cert, word32 certSz,
     /* generate random content encryption key, if needed */
     ret = PKCS7_GenerateContentEncryptionKey(pkcs7, (word32)blockKeySz);
     if (ret < 0) {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(encryptedKey, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
         XFREE(recip, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
@@ -7366,21 +7366,21 @@ int wc_PKCS7_AddRecipient_KARI(PKCS7* pkcs7, const byte* cert, word32 certSz,
     /* set direction based on keyWrapAlgo */
     switch (keyWrapOID) {
 #ifndef NO_AES
-    #ifdef WOLFSSL_AES_128
+    #ifdef CI_AES_128
         case AES128_WRAP:
     #endif
-    #ifdef WOLFSSL_AES_192
+    #ifdef CI_AES_192
         case AES192_WRAP:
     #endif
-    #ifdef WOLFSSL_AES_256
+    #ifdef CI_AES_256
         case AES256_WRAP:
     #endif
             direction = AES_ENCRYPTION;
             break;
 #endif
         default:
-            WOLFSSL_MSG("Unsupported key wrap algorithm");
-#ifdef WOLFSSL_SMALL_STACK
+            CI_MSG("Unsupported key wrap algorithm");
+#ifdef CI_SMALL_STACK
             XFREE(encryptedKey, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
             XFREE(recip, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
@@ -7389,7 +7389,7 @@ int wc_PKCS7_AddRecipient_KARI(PKCS7* pkcs7, const byte* cert, word32 certSz,
 
     kari = wc_PKCS7_KariNew(pkcs7, WC_PKCS7_ENCODE);
     if (kari == NULL) {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(encryptedKey, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
         XFREE(recip, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
@@ -7407,7 +7407,7 @@ int wc_PKCS7_AddRecipient_KARI(PKCS7* pkcs7, const byte* cert, word32 certSz,
     ret = wc_PKCS7_KariParseRecipCert(kari, cert, certSz, NULL, 0);
     if (ret != 0) {
         wc_PKCS7_KariFree(kari);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(encryptedKey, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
         XFREE(recip, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
@@ -7418,7 +7418,7 @@ int wc_PKCS7_AddRecipient_KARI(PKCS7* pkcs7, const byte* cert, word32 certSz,
     ret = wc_PKCS7_KariGenerateEphemeralKey(kari);
     if (ret != 0) {
         wc_PKCS7_KariFree(kari);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(encryptedKey, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
         XFREE(recip, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
@@ -7429,7 +7429,7 @@ int wc_PKCS7_AddRecipient_KARI(PKCS7* pkcs7, const byte* cert, word32 certSz,
     ret = wc_PKCS7_KariGenerateKEK(kari, pkcs7->rng, keyWrapOID, keyAgreeOID);
     if (ret != 0) {
         wc_PKCS7_KariFree(kari);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(encryptedKey, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
         XFREE(recip, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
@@ -7442,7 +7442,7 @@ int wc_PKCS7_AddRecipient_KARI(PKCS7* pkcs7, const byte* cert, word32 certSz,
                              keyWrapOID, direction);
     if (keySz <= 0) {
         wc_PKCS7_KariFree(kari);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(encryptedKey, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
         XFREE(recip, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
@@ -7534,9 +7534,9 @@ int wc_PKCS7_AddRecipient_KARI(PKCS7* pkcs7, const byte* cert, word32 certSz,
     totalSz += kariSeqSz;
 
     if (totalSz > MAX_RECIP_SZ) {
-        WOLFSSL_MSG("KeyAgreeRecipientInfo output buffer too small");
+        CI_MSG("KeyAgreeRecipientInfo output buffer too small");
         wc_PKCS7_KariFree(kari);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(encryptedKey, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
         XFREE(recip, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
@@ -7595,7 +7595,7 @@ int wc_PKCS7_AddRecipient_KARI(PKCS7* pkcs7, const byte* cert, word32 certSz,
     idx += encryptedKeySz;
 
     wc_PKCS7_KariFree(kari);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(encryptedKey, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -7655,7 +7655,7 @@ int wc_PKCS7_AddRecipient_KTRI(PKCS7* pkcs7, const byte* cert, word32 certSz,
 
     byte*   encryptedKey;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte*   serial;
     byte*   keyAlgArray;
     RsaKey* pubKey;
@@ -7684,7 +7684,7 @@ int wc_PKCS7_AddRecipient_KTRI(PKCS7* pkcs7, const byte* cert, word32 certSz,
     encryptedKey = (byte*)XMALLOC(MAX_ENCRYPTED_KEY_SZ, pkcs7->heap,
                                   DYNAMIC_TYPE_WOLF_BIGINT);
     if (encryptedKey == NULL) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(serial, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(keyAlgArray, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(decoded, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -7713,7 +7713,7 @@ int wc_PKCS7_AddRecipient_KTRI(PKCS7* pkcs7, const byte* cert, word32 certSz,
     recip = (Pkcs7EncodedRecip*)XMALLOC(sizeof(Pkcs7EncodedRecip), pkcs7->heap,
                                  DYNAMIC_TYPE_PKCS7);
     if (recip == NULL) {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(serial,       pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(keyAlgArray,  pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(decoded,      pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -7726,7 +7726,7 @@ int wc_PKCS7_AddRecipient_KTRI(PKCS7* pkcs7, const byte* cert, word32 certSz,
     /* get key size for content-encryption key based on algorithm */
     blockKeySz = wc_PKCS7_GetOIDKeySize(pkcs7->encryptOID);
     if (blockKeySz < 0) {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(serial,       pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(keyAlgArray,  pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(decoded,      pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -7739,7 +7739,7 @@ int wc_PKCS7_AddRecipient_KTRI(PKCS7* pkcs7, const byte* cert, word32 certSz,
     /* generate random content encryption key, if needed */
     ret = PKCS7_GenerateContentEncryptionKey(pkcs7, (word32)blockKeySz);
     if (ret < 0) {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(serial,       pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(keyAlgArray,  pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(decoded,      pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -7753,7 +7753,7 @@ int wc_PKCS7_AddRecipient_KTRI(PKCS7* pkcs7, const byte* cert, word32 certSz,
     ret = ParseCert(decoded, CA_TYPE, NO_VERIFY, 0);
     if (ret < 0) {
         FreeDecodedCert(decoded);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(serial,       pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(keyAlgArray,  pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(decoded,      pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -7763,7 +7763,7 @@ int wc_PKCS7_AddRecipient_KTRI(PKCS7* pkcs7, const byte* cert, word32 certSz,
         return ret;
     }
 
-#if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3)
+#if defined(CI_SM2) && defined(CI_SM3)
     keyIdSize = wc_HashGetDigestSize(wc_HashTypeConvert(HashIdAlg(
            decoded->signatureOID)));
 #else
@@ -7778,9 +7778,9 @@ int wc_PKCS7_AddRecipient_KTRI(PKCS7* pkcs7, const byte* cert, word32 certSz,
 
         /* IssuerAndSerialNumber */
         if (decoded->issuerRaw == NULL || decoded->issuerRawLen == 0) {
-            WOLFSSL_MSG("DecodedCert lacks raw issuer pointer and length");
+            CI_MSG("DecodedCert lacks raw issuer pointer and length");
             FreeDecodedCert(decoded);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
             XFREE(serial,       pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
             XFREE(keyAlgArray,  pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
             XFREE(decoded,      pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -7793,9 +7793,9 @@ int wc_PKCS7_AddRecipient_KTRI(PKCS7* pkcs7, const byte* cert, word32 certSz,
         issuerSeqSz = (int)SetSequence((word32)issuerSz, issuerSeq);
 
         if (decoded->serialSz == 0) {
-            WOLFSSL_MSG("DecodedCert missing serial number");
+            CI_MSG("DecodedCert missing serial number");
             FreeDecodedCert(decoded);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
             XFREE(serial,       pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
             XFREE(keyAlgArray,  pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
             XFREE(decoded,      pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -7807,9 +7807,9 @@ int wc_PKCS7_AddRecipient_KTRI(PKCS7* pkcs7, const byte* cert, word32 certSz,
         snSz = SetSerialNumber(decoded->serial, decoded->serialSz, serial,
                                MAX_SN_SZ, MAX_SN_SZ);
         if (snSz < 0) {
-            WOLFSSL_MSG("Error setting the serial number");
+            CI_MSG("Error setting the serial number");
             FreeDecodedCert(decoded);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
             XFREE(serial,       pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
             XFREE(keyAlgArray,  pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
             XFREE(decoded,      pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -7829,7 +7829,7 @@ int wc_PKCS7_AddRecipient_KTRI(PKCS7* pkcs7, const byte* cert, word32 certSz,
         issuerSKIDSz = SetLength((word32)keyIdSize, issuerSKID);
     } else {
         FreeDecodedCert(decoded);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(serial,       pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(keyAlgArray,  pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(decoded,      pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -7844,7 +7844,7 @@ int wc_PKCS7_AddRecipient_KTRI(PKCS7* pkcs7, const byte* cert, word32 certSz,
     /* KeyEncryptionAlgorithmIdentifier, only support RSA now */
     if (pkcs7->publicKeyOID != RSAk) {
         FreeDecodedCert(decoded);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(serial,       pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(keyAlgArray,  pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(decoded,      pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -7857,7 +7857,7 @@ int wc_PKCS7_AddRecipient_KTRI(PKCS7* pkcs7, const byte* cert, word32 certSz,
     keyEncAlgSz = SetAlgoID(pkcs7->publicKeyOID, keyAlgArray, oidKeyType, 0);
     if (keyEncAlgSz == 0) {
         FreeDecodedCert(decoded);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(serial,       pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(keyAlgArray,  pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(decoded,      pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -7867,7 +7867,7 @@ int wc_PKCS7_AddRecipient_KTRI(PKCS7* pkcs7, const byte* cert, word32 certSz,
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     pubKey = (RsaKey*)XMALLOC(sizeof(RsaKey), pkcs7->heap,
             DYNAMIC_TYPE_TMP_BUFFER);
     if (pubKey == NULL) {
@@ -7885,7 +7885,7 @@ int wc_PKCS7_AddRecipient_KTRI(PKCS7* pkcs7, const byte* cert, word32 certSz,
     ret = wc_InitRsaKey_ex(pubKey, pkcs7->heap, pkcs7->devId);
     if (ret != 0) {
         FreeDecodedCert(decoded);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(pubKey,       pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(serial,       pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(keyAlgArray,  pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -7898,10 +7898,10 @@ int wc_PKCS7_AddRecipient_KTRI(PKCS7* pkcs7, const byte* cert, word32 certSz,
 
     if (wc_RsaPublicKeyDecode(decoded->publicKey, &idx, pubKey,
                               decoded->pubKeySize) < 0) {
-        WOLFSSL_MSG("ASN RSA key decode error");
+        CI_MSG("ASN RSA key decode error");
         wc_FreeRsaKey(pubKey);
         FreeDecodedCert(decoded);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(pubKey,       pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(serial,       pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(keyAlgArray,  pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -7916,7 +7916,7 @@ int wc_PKCS7_AddRecipient_KTRI(PKCS7* pkcs7, const byte* cert, word32 certSz,
     if (ret != 0) {
         wc_FreeRsaKey(pubKey);
         FreeDecodedCert(decoded);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(pubKey,       pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(serial,       pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(keyAlgArray,  pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -7928,7 +7928,7 @@ int wc_PKCS7_AddRecipient_KTRI(PKCS7* pkcs7, const byte* cert, word32 certSz,
     }
 
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     /* Currently the call to RSA public encrypt here is blocking @TODO */
     do {
         ret = wc_AsyncWait(ret, &pubKey->asyncDev, WC_ASYNC_FLAG_CALL_AGAIN);
@@ -7938,20 +7938,20 @@ int wc_PKCS7_AddRecipient_KTRI(PKCS7* pkcs7, const byte* cert, word32 certSz,
             ret = wc_RsaPublicEncrypt(pkcs7->cek, pkcs7->cekSz, encryptedKey,
                               encryptedKeySz, pubKey, &rng);
         }
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     } while (ret == WC_NO_ERR_TRACE(WC_PENDING_E));
 #endif
     wc_FreeRsaKey(pubKey);
     wc_FreeRng(&rng);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(pubKey, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
     if (ret < 0) {
-        WOLFSSL_MSG("RSA Public Encrypt failed");
+        CI_MSG("RSA Public Encrypt failed");
         FreeDecodedCert(decoded);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(serial,       pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(keyAlgArray,  pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(decoded,      pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -7972,9 +7972,9 @@ int wc_PKCS7_AddRecipient_KTRI(PKCS7* pkcs7, const byte* cert, word32 certSz,
 
         if (recipSeqSz + verSz + issuerSerialSeqSz + issuerSeqSz + snSz +
             keyEncAlgSz + encKeyOctetStrSz + encryptedKeySz > MAX_RECIP_SZ) {
-            WOLFSSL_MSG("RecipientInfo output buffer too small");
+            CI_MSG("RecipientInfo output buffer too small");
             FreeDecodedCert(decoded);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
             XFREE(serial,       pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
             XFREE(keyAlgArray,  pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
             XFREE(decoded,      pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -7991,9 +7991,9 @@ int wc_PKCS7_AddRecipient_KTRI(PKCS7* pkcs7, const byte* cert, word32 certSz,
 
         if (recipSeqSz + verSz + ASN_TAG_SZ + issuerSKIDSz + keyIdSize +
             keyEncAlgSz + encKeyOctetStrSz + encryptedKeySz > MAX_RECIP_SZ) {
-            WOLFSSL_MSG("RecipientInfo output buffer too small");
+            CI_MSG("RecipientInfo output buffer too small");
             FreeDecodedCert(decoded);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
             XFREE(serial,       pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
             XFREE(keyAlgArray,  pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
             XFREE(decoded,      pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -8035,7 +8035,7 @@ int wc_PKCS7_AddRecipient_KTRI(PKCS7* pkcs7, const byte* cert, word32 certSz,
 
     FreeDecodedCert(decoded);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(serial,       pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
     XFREE(keyAlgArray,  pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
     XFREE(decoded,      pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -8074,7 +8074,7 @@ int wc_PKCS7_WriteOut(PKCS7* pkcs7, byte* output, const byte* input,
         return 0;
 
     if (input == NULL) {
-        WOLFSSL_MSG("Internal error, trying to write out NULL buffer");
+        CI_MSG("Internal error, trying to write out NULL buffer");
         return -1;
     }
 
@@ -8083,7 +8083,7 @@ int wc_PKCS7_WriteOut(PKCS7* pkcs7, byte* output, const byte* input,
         ret = pkcs7->streamOutCb(pkcs7, input, inputSz, pkcs7->streamCtx);
         /* sanity check on user provided ret value */
         if (ret < 0) {
-            WOLFSSL_MSG("Return value error from stream out callback");
+            CI_MSG("Return value error from stream out callback");
             ret = BUFFER_E;
         }
     }
@@ -8093,7 +8093,7 @@ int wc_PKCS7_WriteOut(PKCS7* pkcs7, byte* output, const byte* input,
         XMEMCPY(output, input, inputSz);
     }
     else {
-        WOLFSSL_MSG("No way provided to output bundle");
+        CI_MSG("No way provided to output bundle");
         ret = BUFFER_E;
     }
 
@@ -8111,7 +8111,7 @@ static int wc_PKCS7_EncryptContent(PKCS7* pkcs7, int encryptOID, byte* key,
 {
     int ret;
 #ifndef NO_AES
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     Aes* aes;
 #else
     Aes  aes[1];
@@ -8130,7 +8130,7 @@ static int wc_PKCS7_EncryptContent(PKCS7* pkcs7, int encryptOID, byte* key,
 #ifdef ASN_BER_TO_DER
     if ((in == NULL && pkcs7->getContentCb == NULL) ||
         (out == NULL && pkcs7->streamOutCb == NULL)) {
-        WOLFSSL_MSG("No input or output set for encrypt");
+        CI_MSG("No input or output set for encrypt");
         return BAD_FUNC_ARG;
     }
 #else
@@ -8141,29 +8141,29 @@ static int wc_PKCS7_EncryptContent(PKCS7* pkcs7, int encryptOID, byte* key,
     switch (encryptOID) {
 #ifndef NO_AES
     #ifdef HAVE_AES_CBC
-    #ifdef WOLFSSL_AES_128
+    #ifdef CI_AES_128
         case AES128CBCb:
     #endif
-    #ifdef WOLFSSL_AES_192
+    #ifdef CI_AES_192
         case AES192CBCb:
     #endif
-    #ifdef WOLFSSL_AES_256
+    #ifdef CI_AES_256
         case AES256CBCb:
     #endif
             if (
-                #ifdef WOLFSSL_AES_128
+                #ifdef CI_AES_128
                     (encryptOID == AES128CBCb && keySz != 16 ) ||
                 #endif
-                #ifdef WOLFSSL_AES_192
+                #ifdef CI_AES_192
                     (encryptOID == AES192CBCb && keySz != 24 ) ||
                 #endif
-                #ifdef WOLFSSL_AES_256
+                #ifdef CI_AES_256
                     (encryptOID == AES256CBCb && keySz != 32 ) ||
                 #endif
                     (ivSz  != AES_BLOCK_SIZE) )
                 return BAD_FUNC_ARG;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
             if ((aes = (Aes *)XMALLOC(sizeof *aes, NULL,
                                       DYNAMIC_TYPE_AES)) == NULL)
                 return MEMORY_E;
@@ -8177,27 +8177,27 @@ static int wc_PKCS7_EncryptContent(PKCS7* pkcs7, int encryptOID, byte* key,
                 }
                 wc_AesFree(aes);
             }
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
             XFREE(aes, NULL, DYNAMIC_TYPE_AES);
 #endif
             break;
     #endif /* HAVE_AES_CBC */
     #ifdef HAVE_AESGCM
-        #ifdef WOLFSSL_AES_128
+        #ifdef CI_AES_128
         case AES128GCMb:
         #endif
-        #ifdef WOLFSSL_AES_192
+        #ifdef CI_AES_192
         case AES192GCMb:
         #endif
-        #ifdef WOLFSSL_AES_256
+        #ifdef CI_AES_256
         case AES256GCMb:
         #endif
-        #if defined(WOLFSSL_AES_128) || defined(WOLFSSL_AES_192) || \
-            defined(WOLFSSL_AES_256)
+        #if defined(CI_AES_128) || defined(CI_AES_192) || \
+            defined(CI_AES_256)
             if (authTag == NULL)
                 return BAD_FUNC_ARG;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
             if ((aes = (Aes *)XMALLOC(sizeof *aes, NULL,
                                       DYNAMIC_TYPE_AES)) == NULL)
                 return MEMORY_E;
@@ -8206,15 +8206,15 @@ static int wc_PKCS7_EncryptContent(PKCS7* pkcs7, int encryptOID, byte* key,
             if (ret == 0) {
                 ret = wc_AesGcmSetKey(aes, key, (word32)keySz);
                 if (ret == 0) {
-                #ifndef WOLFSSL_AESGCM_STREAM
+                #ifndef CI_AESGCM_STREAM
                     if (pkcs7->encodeStream) {
-                        WOLFSSL_MSG("Not AES-GCM stream support compiled in");
+                        CI_MSG("Not AES-GCM stream support compiled in");
                         ret = NOT_COMPILED_IN;
                     }
                     else {
                         ret = wc_AesGcmEncrypt(aes, out, in, inSz, iv, ivSz,
                                            authTag, authTagSz, aad, aadSz);
-                    #ifdef WOLFSSL_ASYNC_CRYPT
+                    #ifdef CI_ASYNC_CRYPT
                         /* async encrypt not available here, so block till done */
                         ret = wc_AsyncWait(ret, &aes->asyncDev,
                             WC_ASYNC_FLAG_NONE);
@@ -8238,33 +8238,33 @@ static int wc_PKCS7_EncryptContent(PKCS7* pkcs7, int encryptOID, byte* key,
                 }
                 wc_AesFree(aes);
             }
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
             XFREE(aes, NULL, DYNAMIC_TYPE_AES);
 #endif
             break;
         #endif
     #endif /* HAVE_AESGCM */
     #ifdef HAVE_AESCCM
-        #ifdef WOLFSSL_AES_128
+        #ifdef CI_AES_128
         case AES128CCMb:
         #endif
-        #ifdef WOLFSSL_AES_192
+        #ifdef CI_AES_192
         case AES192CCMb:
         #endif
-        #ifdef WOLFSSL_AES_256
+        #ifdef CI_AES_256
         case AES256CCMb:
         #endif
-        #if defined(WOLFSSL_AES_128) || defined(WOLFSSL_AES_192) || \
-            defined(WOLFSSL_AES_256)
+        #if defined(CI_AES_128) || defined(CI_AES_192) || \
+            defined(CI_AES_256)
             if (authTag == NULL)
                 return BAD_FUNC_ARG;
 
             if (pkcs7->encodeStream) {
-                WOLFSSL_MSG("Streaming encoding not supported with AES-CCM");
+                CI_MSG("Streaming encoding not supported with AES-CCM");
                 return BAD_FUNC_ARG;
             }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
             if ((aes = (Aes *)XMALLOC(sizeof *aes, NULL,
                                       DYNAMIC_TYPE_AES)) == NULL)
                 return MEMORY_E;
@@ -8275,14 +8275,14 @@ static int wc_PKCS7_EncryptContent(PKCS7* pkcs7, int encryptOID, byte* key,
                 if (ret == 0) {
                     ret = wc_AesCcmEncrypt(aes, out, in, (word32)inSz, iv, ivSz,
                                            authTag, authTagSz, aad, aadSz);
-                #ifdef WOLFSSL_ASYNC_CRYPT
+                #ifdef CI_ASYNC_CRYPT
                     /* async encrypt not available here, so block till done */
                     ret = wc_AsyncWait(ret, &aes->asyncDev, WC_ASYNC_FLAG_NONE);
                 #endif
                 }
                 wc_AesFree(aes);
             }
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
             XFREE(aes, NULL, DYNAMIC_TYPE_AES);
 #endif
             break;
@@ -8295,7 +8295,7 @@ static int wc_PKCS7_EncryptContent(PKCS7* pkcs7, int encryptOID, byte* key,
                 return BAD_FUNC_ARG;
 
             if (pkcs7->encodeStream) {
-                WOLFSSL_MSG("Streaming encoding not supported with DES3");
+                CI_MSG("Streaming encoding not supported with DES3");
                 return BAD_FUNC_ARG;
             }
 
@@ -8310,7 +8310,7 @@ static int wc_PKCS7_EncryptContent(PKCS7* pkcs7, int encryptOID, byte* key,
                 return BAD_FUNC_ARG;
 
             if (pkcs7->encodeStream) {
-                WOLFSSL_MSG("Streaming encoding not supported with DES3");
+                CI_MSG("Streaming encoding not supported with DES3");
                 return BAD_FUNC_ARG;
             }
 
@@ -8319,7 +8319,7 @@ static int wc_PKCS7_EncryptContent(PKCS7* pkcs7, int encryptOID, byte* key,
                 ret = wc_Des3_SetKey(&des3, key, iv, DES_ENCRYPTION);
                 if (ret == 0) {
                     ret = wc_Des3_CbcEncrypt(&des3, out, in, (word32)inSz);
-                #ifdef WOLFSSL_ASYNC_CRYPT
+                #ifdef CI_ASYNC_CRYPT
                     /* async encrypt not available here, so block till done */
                     ret = wc_AsyncWait(ret, &des3.asyncDev, WC_ASYNC_FLAG_NONE);
                 #endif
@@ -8329,7 +8329,7 @@ static int wc_PKCS7_EncryptContent(PKCS7* pkcs7, int encryptOID, byte* key,
             break;
 #endif /* !NO_DES3 */
         default:
-            WOLFSSL_MSG("Unsupported content cipher type");
+            CI_MSG("Unsupported content cipher type");
             return ALGO_ID_E;
     };
 
@@ -8351,7 +8351,7 @@ static int wc_PKCS7_DecryptContent(PKCS7* pkcs7, int encryptOID, byte* key,
 {
     int ret;
 #ifndef NO_AES
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     Aes  *aes;
 #else
     Aes  aes[1];
@@ -8377,28 +8377,28 @@ static int wc_PKCS7_DecryptContent(PKCS7* pkcs7, int encryptOID, byte* key,
     switch (encryptOID) {
 #ifndef NO_AES
     #ifdef HAVE_AES_CBC
-    #ifdef WOLFSSL_AES_128
+    #ifdef CI_AES_128
         case AES128CBCb:
     #endif
-    #ifdef WOLFSSL_AES_192
+    #ifdef CI_AES_192
         case AES192CBCb:
     #endif
-    #ifdef WOLFSSL_AES_256
+    #ifdef CI_AES_256
         case AES256CBCb:
     #endif
             if (
-                #ifdef WOLFSSL_AES_128
+                #ifdef CI_AES_128
                     (encryptOID == AES128CBCb && keySz != 16 ) ||
                 #endif
-                #ifdef WOLFSSL_AES_192
+                #ifdef CI_AES_192
                     (encryptOID == AES192CBCb && keySz != 24 ) ||
                 #endif
-                #ifdef WOLFSSL_AES_256
+                #ifdef CI_AES_256
                     (encryptOID == AES256CBCb && keySz != 32 ) ||
                 #endif
                     (ivSz  != AES_BLOCK_SIZE) )
                 return BAD_FUNC_ARG;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
             if ((aes = (Aes *)XMALLOC(sizeof *aes, NULL,
                                       DYNAMIC_TYPE_AES)) == NULL)
                 return MEMORY_E;
@@ -8408,34 +8408,34 @@ static int wc_PKCS7_DecryptContent(PKCS7* pkcs7, int encryptOID, byte* key,
                 ret = wc_AesSetKey(aes, key, (word32)keySz, iv, AES_DECRYPTION);
                 if (ret == 0) {
                     ret = wc_AesCbcDecrypt(aes, out, in, (word32)inSz);
-                #ifdef WOLFSSL_ASYNC_CRYPT
+                #ifdef CI_ASYNC_CRYPT
                     /* async decrypt not available here, so block till done */
                     ret = wc_AsyncWait(ret, &aes->asyncDev, WC_ASYNC_FLAG_NONE);
                 #endif
                 }
                 wc_AesFree(aes);
             }
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
             XFREE(aes, NULL, DYNAMIC_TYPE_AES);
 #endif
             break;
     #endif /* HAVE_AES_CBC */
     #ifdef HAVE_AESGCM
-        #ifdef WOLFSSL_AES_128
+        #ifdef CI_AES_128
         case AES128GCMb:
         #endif
-        #ifdef WOLFSSL_AES_192
+        #ifdef CI_AES_192
         case AES192GCMb:
         #endif
-        #ifdef WOLFSSL_AES_256
+        #ifdef CI_AES_256
         case AES256GCMb:
         #endif
-        #if defined(WOLFSSL_AES_128) || defined(WOLFSSL_AES_192) || \
-            defined(WOLFSSL_AES_256)
+        #if defined(CI_AES_128) || defined(CI_AES_192) || \
+            defined(CI_AES_256)
             if (authTag == NULL)
                 return BAD_FUNC_ARG;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
             if ((aes = (Aes *)XMALLOC(sizeof *aes, NULL,
                                       DYNAMIC_TYPE_AES)) == NULL)
                 return MEMORY_E;
@@ -8446,35 +8446,35 @@ static int wc_PKCS7_DecryptContent(PKCS7* pkcs7, int encryptOID, byte* key,
                 if (ret == 0) {
                     ret = wc_AesGcmDecrypt(aes, out, in, (word32)inSz, iv, ivSz,
                                            authTag, authTagSz, aad, aadSz);
-                #ifdef WOLFSSL_ASYNC_CRYPT
+                #ifdef CI_ASYNC_CRYPT
                     /* async decrypt not available here, so block till done */
                     ret = wc_AsyncWait(ret, &aes->asyncDev, WC_ASYNC_FLAG_NONE);
                 #endif
                 }
                 wc_AesFree(aes);
             }
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
             XFREE(aes, NULL, DYNAMIC_TYPE_AES);
 #endif
             break;
         #endif
     #endif /* HAVE_AESGCM */
     #ifdef HAVE_AESCCM
-        #ifdef WOLFSSL_AES_128
+        #ifdef CI_AES_128
         case AES128CCMb:
         #endif
-        #ifdef WOLFSSL_AES_192
+        #ifdef CI_AES_192
         case AES192CCMb:
         #endif
-        #ifdef WOLFSSL_AES_256
+        #ifdef CI_AES_256
         case AES256CCMb:
         #endif
-        #if defined(WOLFSSL_AES_128) || defined(WOLFSSL_AES_192) || \
-            defined(WOLFSSL_AES_256)
+        #if defined(CI_AES_128) || defined(CI_AES_192) || \
+            defined(CI_AES_256)
             if (authTag == NULL)
                 return BAD_FUNC_ARG;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
             if ((aes = (Aes *)XMALLOC(sizeof *aes, NULL,
                                       DYNAMIC_TYPE_AES)) == NULL)
                 return MEMORY_E;
@@ -8485,14 +8485,14 @@ static int wc_PKCS7_DecryptContent(PKCS7* pkcs7, int encryptOID, byte* key,
                 if (ret == 0) {
                     ret = wc_AesCcmDecrypt(aes, out, in, (word32)inSz, iv, ivSz,
                                            authTag, authTagSz, aad, aadSz);
-                #ifdef WOLFSSL_ASYNC_CRYPT
+                #ifdef CI_ASYNC_CRYPT
                     /* async decrypt not available here, so block till done */
                     ret = wc_AsyncWait(ret, &aes->asyncDev, WC_ASYNC_FLAG_NONE);
                 #endif
                 }
                 wc_AesFree(aes);
             }
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
             XFREE(aes, NULL, DYNAMIC_TYPE_AES);
 #endif
             break;
@@ -8518,7 +8518,7 @@ static int wc_PKCS7_DecryptContent(PKCS7* pkcs7, int encryptOID, byte* key,
                 ret = wc_Des3_SetKey(&des3, key, iv, DES_DECRYPTION);
                 if (ret == 0) {
                     ret = wc_Des3_CbcDecrypt(&des3, out, in, (word32)inSz);
-                #ifdef WOLFSSL_ASYNC_CRYPT
+                #ifdef CI_ASYNC_CRYPT
                     /* async decrypt not available here, so block till done */
                     ret = wc_AsyncWait(ret, &des3.asyncDev, WC_ASYNC_FLAG_NONE);
                 #endif
@@ -8529,7 +8529,7 @@ static int wc_PKCS7_DecryptContent(PKCS7* pkcs7, int encryptOID, byte* key,
             break;
 #endif /* !NO_DES3 */
         default:
-            WOLFSSL_MSG("Unsupported content cipher type");
+            CI_MSG("Unsupported content cipher type");
             return ALGO_ID_E;
     };
 
@@ -8624,7 +8624,7 @@ int wc_PKCS7_SetContentType(PKCS7* pkcs7, byte* contentType, word32 sz)
         return BAD_FUNC_ARG;
 
     if (sz > MAX_OID_SZ) {
-        WOLFSSL_MSG("input array too large, bounded by MAX_OID_SZ");
+        CI_MSG("input array too large, bounded by MAX_OID_SZ");
         return BAD_FUNC_ARG;
     }
 
@@ -8798,7 +8798,7 @@ static int wc_PKCS7_GenerateKEK_PWRI(PKCS7* pkcs7, byte* passwd, word32 pLen,
             break;
 
         default:
-            WOLFSSL_MSG("Unsupported KDF OID");
+            CI_MSG("Unsupported KDF OID");
             return PKCS7_OID_E;
     }
 
@@ -8923,7 +8923,7 @@ static int wc_PKCS7_PwriKek_KeyUnWrap(PKCS7* pkcs7, const byte* kek,
 
     /* input needs to be blockSz multiple and at least 2 * blockSz */
     if (((inSz % blockSz) != 0) || (inSz < (2 * (word32)blockSz))) {
-        WOLFSSL_MSG("PWRI-KEK unwrap input must of block size and >= 2 "
+        CI_MSG("PWRI-KEK unwrap input must of block size and >= 2 "
                     "times block size");
         XFREE(outTmp, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
         return BAD_FUNC_ARG;
@@ -9198,7 +9198,7 @@ int wc_PKCS7_AddRecipient_PWRI(PKCS7* pkcs7, byte* passwd, word32 pLen,
     totalSz += recipSeqSz;
 
     if (totalSz > MAX_RECIP_SZ) {
-        WOLFSSL_MSG("CMS Recipient output buffer too small");
+        CI_MSG("CMS Recipient output buffer too small");
         XFREE(recip, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
         XFREE(kek, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
         XFREE(encryptedKey, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
@@ -9313,7 +9313,7 @@ int wc_PKCS7_AddRecipient_KEKRI(PKCS7* pkcs7, int keyWrapOID, byte* kek,
     byte otherAttSeq[MAX_SEQ_SZ];
     byte encAlgoId[MAX_ALGO_SZ];
     byte encKeyOctetStr[MAX_OCTET_STR_SZ];
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte* encryptedKey;
 #else
     byte encryptedKey[MAX_ENCRYPTED_KEY_SZ];
@@ -9357,7 +9357,7 @@ int wc_PKCS7_AddRecipient_KEKRI(PKCS7* pkcs7, int keyWrapOID, byte* kek,
     }
 
     /* EncryptedKey */
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     encryptedKey = (byte*)XMALLOC(MAX_ENCRYPTED_KEY_SZ, pkcs7->heap,
                                   DYNAMIC_TYPE_PKCS7);
     if (encryptedKey == NULL) {
@@ -9378,7 +9378,7 @@ int wc_PKCS7_AddRecipient_KEKRI(PKCS7* pkcs7, int keyWrapOID, byte* kek,
                                       encryptedKey, (word32)encryptedKeySz, keyWrapOID,
                                       direction);
     if (encryptedKeySz < 0) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(encryptedKey, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
     #endif
         XFREE(recip, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
@@ -9386,7 +9386,7 @@ int wc_PKCS7_AddRecipient_KEKRI(PKCS7* pkcs7, int keyWrapOID, byte* kek,
     }
     /* handle a zero size encKey case as WC_KEY_SIZE_E */
     if (encryptedKeySz == 0 || encryptedKeySz > MAX_ENCRYPTED_KEY_SZ) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(encryptedKey, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
     #endif
         XFREE(recip, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
@@ -9411,7 +9411,7 @@ int wc_PKCS7_AddRecipient_KEKRI(PKCS7* pkcs7, int keyWrapOID, byte* kek,
         timeSz = GetAsnTimeString(tm, genTime, sizeof(genTime));
         if (timeSz < 0) {
             XFREE(recip, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
             XFREE(encryptedKey, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
         #endif
             return timeSz;
@@ -9441,9 +9441,9 @@ int wc_PKCS7_AddRecipient_KEKRI(PKCS7* pkcs7, int keyWrapOID, byte* kek,
     totalSz += recipSeqSz;
 
     if (totalSz > MAX_RECIP_SZ) {
-        WOLFSSL_MSG("CMS Recipient output buffer too small");
+        CI_MSG("CMS Recipient output buffer too small");
         XFREE(recip, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(encryptedKey, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
     #endif
         return BUFFER_E;
@@ -9478,7 +9478,7 @@ int wc_PKCS7_AddRecipient_KEKRI(PKCS7* pkcs7, int keyWrapOID, byte* kek,
     XMEMCPY(recip->recip + idx, encryptedKey, encryptedKeySz);
     idx += encryptedKeySz;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(encryptedKey, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
 #endif
 
@@ -9643,12 +9643,12 @@ int wc_PKCS7_EncodeEnvelopedData(PKCS7* pkcs7, byte* output, word32 outputSz)
         #endif
 
             default:
-                WOLFSSL_MSG("Unsupported RecipientInfo public key type");
+                CI_MSG("Unsupported RecipientInfo public key type");
                 return BAD_FUNC_ARG;
         };
 
         if (ret < 0) {
-            WOLFSSL_MSG("Failed to create RecipientInfo");
+            CI_MSG("Failed to create RecipientInfo");
             return ret;
         }
     }
@@ -9658,7 +9658,7 @@ int wc_PKCS7_EncodeEnvelopedData(PKCS7* pkcs7, byte* output, word32 outputSz)
         return ret;
 
     } else if (recipSz == 0) {
-        WOLFSSL_MSG("You must add at least one CMS recipient");
+        CI_MSG("You must add at least one CMS recipient");
         return PKCS7_RECIP_E;
     }
     recipSetSz = (int)SetSet((word32)recipSz, recipSet);
@@ -9667,7 +9667,7 @@ int wc_PKCS7_EncodeEnvelopedData(PKCS7* pkcs7, byte* output, word32 outputSz)
     kariVersion = wc_PKCS7_GetCMSVersion(pkcs7, ENVELOPED_DATA);
     if (kariVersion < 0) {
         wc_PKCS7_FreeEncodedRecipientSet(pkcs7);
-        WOLFSSL_MSG("Failed to set CMS EnvelopedData version");
+        CI_MSG("Failed to set CMS EnvelopedData version");
         return PKCS7_RECIP_E;
     }
 
@@ -9829,7 +9829,7 @@ int wc_PKCS7_EncodeEnvelopedData(PKCS7* pkcs7, byte* output, word32 outputSz)
          && (pkcs7->streamOutCb == NULL)
     #endif
     ) {
-        WOLFSSL_MSG("Pkcs7_encrypt output buffer too small");
+        CI_MSG("Pkcs7_encrypt output buffer too small");
         XFREE(encryptedContent, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
         XFREE(plain, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
         wc_PKCS7_FreeEncodedRecipientSet(pkcs7);
@@ -9982,7 +9982,7 @@ static int wc_PKCS7_DecryptKtri(PKCS7* pkcs7, byte* in, word32 inSz,
 
     byte* encryptedKey = NULL;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     mp_int* serialNum  = NULL;
     RsaKey* privKey    = NULL;
 #else
@@ -9991,7 +9991,7 @@ static int wc_PKCS7_DecryptKtri(PKCS7* pkcs7, byte* in, word32 inSz,
 #endif
     XMEMSET(issuerHash, 0, sizeof(issuerHash));
 
-#if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3)
+#if defined(CI_SM2) && defined(CI_SM3)
     keyIdSize = wc_HashGetDigestSize(wc_HashTypeConvert(HashIdAlg(
            pkcs7->publicKeyOID)));
 #else
@@ -10027,7 +10027,7 @@ static int wc_PKCS7_DecryptKtri(PKCS7* pkcs7, byte* in, word32 inSz,
             /* @TODO getting total amount left because of GetInt call later on
              * this could be optimized to stream better */
             if (pkcs7->stream->totalRd > pkcs7->stream->maxLen) {
-                WOLFSSL_MSG("PKCS7 read more than expected");
+                CI_MSG("PKCS7 read more than expected");
                 ret = BUFFER_E;
                 break;
             }
@@ -10094,7 +10094,7 @@ static int wc_PKCS7_DecryptKtri(PKCS7* pkcs7, byte* in, word32 inSz,
                     *recipFound = 1;
                 }
 
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
                 serialNum = (mp_int*)XMALLOC(sizeof(mp_int), pkcs7->heap,
                                              DYNAMIC_TYPE_TMP_BUFFER);
                 if (serialNum == NULL)
@@ -10102,7 +10102,7 @@ static int wc_PKCS7_DecryptKtri(PKCS7* pkcs7, byte* in, word32 inSz,
         #endif
 
                 if (GetInt(serialNum, pkiMsg, idx, pkiMsgSz) < 0) {
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
                     XFREE(serialNum, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
         #endif
                     return ASN_PARSE_E;
@@ -10110,7 +10110,7 @@ static int wc_PKCS7_DecryptKtri(PKCS7* pkcs7, byte* in, word32 inSz,
 
                 mp_clear(serialNum);
 
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
                 XFREE(serialNum, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
         #endif
 
@@ -10166,8 +10166,8 @@ static int wc_PKCS7_DecryptKtri(PKCS7* pkcs7, byte* in, word32 inSz,
                     return ASN_PARSE_E;
                 }
                 if (length > 0) {
-                    WOLFSSL_MSG("only supported default OAEP");
-                    WOLFSSL_ERROR(ALGO_ID_E);
+                    CI_MSG("only supported default OAEP");
+                    CI_ERROR(ALGO_ID_E);
                     return ALGO_ID_E;
                 }
             }
@@ -10217,7 +10217,7 @@ static int wc_PKCS7_DecryptKtri(PKCS7* pkcs7, byte* in, word32 inSz,
             *idx += encryptedKeySz;
 
             /* load private key */
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
             privKey = (RsaKey*)XMALLOC(sizeof(RsaKey), pkcs7->heap,
                 DYNAMIC_TYPE_TMP_BUFFER);
             if (privKey == NULL) {
@@ -10229,7 +10229,7 @@ static int wc_PKCS7_DecryptKtri(PKCS7* pkcs7, byte* in, word32 inSz,
             ret = wc_InitRsaKey_ex(privKey, pkcs7->heap, pkcs7->devId);
             if (ret != 0) {
                 XFREE(encryptedKey, pkcs7->heap, DYNAMIC_TYPE_WOLF_BIGINT);
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
                 XFREE(privKey, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
         #endif
                 return ret;
@@ -10244,10 +10244,10 @@ static int wc_PKCS7_DecryptKtri(PKCS7* pkcs7, byte* in, word32 inSz,
                 ret = BAD_FUNC_ARG;
             }
             if (ret != 0) {
-                WOLFSSL_MSG("Failed to decode RSA private key");
+                CI_MSG("Failed to decode RSA private key");
                 wc_FreeRsaKey(privKey);
                 XFREE(encryptedKey, pkcs7->heap, DYNAMIC_TYPE_WOLF_BIGINT);
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
                 XFREE(privKey, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
         #endif
                 return ret;
@@ -10261,7 +10261,7 @@ static int wc_PKCS7_DecryptKtri(PKCS7* pkcs7, byte* in, word32 inSz,
             }
             #endif
             if (ret == 0) {
-            #ifdef WOLFSSL_ASYNC_CRYPT
+            #ifdef CI_ASYNC_CRYPT
                 /* Currently the call to RSA decrypt here is blocking @TODO */
                 keySz = 0; /* set initial "ret" value to 0 */
                 do {
@@ -10283,15 +10283,15 @@ static int wc_PKCS7_DecryptKtri(PKCS7* pkcs7, byte* in, word32 inSz,
                         outKey = (byte*)XMALLOC(outLen, pkcs7->heap,
                                                     DYNAMIC_TYPE_TMP_BUFFER);
                         if (!outKey) {
-                            WOLFSSL_MSG("Failed to allocate out key buffer");
+                            CI_MSG("Failed to allocate out key buffer");
                             wc_FreeRsaKey(privKey);
                             XFREE(encryptedKey, pkcs7->heap,
                                                     DYNAMIC_TYPE_WOLF_BIGINT);
-                            #ifdef WOLFSSL_SMALL_STACK
+                            #ifdef CI_SMALL_STACK
                                     XFREE(privKey, pkcs7->heap,
                                                     DYNAMIC_TYPE_TMP_BUFFER);
                             #endif
-                            WOLFSSL_ERROR_VERBOSE(MEMORY_E);
+                            CI_ERROR_VERBOSE(MEMORY_E);
                             return MEMORY_E;
                         }
 
@@ -10302,7 +10302,7 @@ static int wc_PKCS7_DecryptKtri(PKCS7* pkcs7, byte* in, word32 inSz,
                     }
             #endif
                 }
-            #ifdef WOLFSSL_ASYNC_CRYPT
+            #ifdef CI_ASYNC_CRYPT
                 } while (keySz == WC_NO_ERR_TRACE(WC_PENDING_E));
             #endif
                 #ifdef WC_RSA_BLINDING
@@ -10316,7 +10316,7 @@ static int wc_PKCS7_DecryptKtri(PKCS7* pkcs7, byte* in, word32 inSz,
             if (keySz <= 0 || outKey == NULL) {
                 ForceZero(encryptedKey, (word32)encryptedKeySz);
                 XFREE(encryptedKey, pkcs7->heap, DYNAMIC_TYPE_WOLF_BIGINT);
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
                 XFREE(privKey, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
         #endif
         #ifndef WC_NO_RSA_OAEP
@@ -10334,7 +10334,7 @@ static int wc_PKCS7_DecryptKtri(PKCS7* pkcs7, byte* in, word32 inSz,
             }
 
             XFREE(encryptedKey, pkcs7->heap, DYNAMIC_TYPE_WOLF_BIGINT);
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
             XFREE(privKey, pkcs7->heap, DYNAMIC_TYPE_TMP_BUFFER);
         #endif
         #ifndef WC_NO_RSA_OAEP
@@ -10353,7 +10353,7 @@ static int wc_PKCS7_DecryptKtri(PKCS7* pkcs7, byte* in, word32 inSz,
             break;
 
         default:
-            WOLFSSL_MSG("PKCS7 Unknown KTRI decrypt state");
+            CI_MSG("PKCS7 Unknown KTRI decrypt state");
             ret = BAD_FUNC_ARG;
     }
 
@@ -10561,7 +10561,7 @@ static int wc_PKCS7_KariGetSubjectKeyIdentifier(WC_PKCS7_KARI* kari,
             rid == NULL)
         return BAD_FUNC_ARG;
 
-#if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3)
+#if defined(CI_SM2) && defined(CI_SM3)
     keyIdSize = wc_HashGetDigestSize(wc_HashTypeConvert(HashIdAlg(
            kari->decoded->signatureOID)));
 #else
@@ -10615,7 +10615,7 @@ static int wc_PKCS7_KariGetIssuerAndSerialNumber(WC_PKCS7_KARI* kari,
 {
     int length, ret;
     int keyIdSize;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     mp_int* serial;
     mp_int* recipSerial;
 #else
@@ -10627,7 +10627,7 @@ static int wc_PKCS7_KariGetIssuerAndSerialNumber(WC_PKCS7_KARI* kari,
         return BAD_FUNC_ARG;
     }
 
-#if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3)
+#if defined(CI_SM2) && defined(CI_SM3)
     keyIdSize = wc_HashGetDigestSize(wc_HashTypeConvert(HashIdAlg(
            kari->decoded->signatureOID)));
 #else
@@ -10651,11 +10651,11 @@ static int wc_PKCS7_KariGetIssuerAndSerialNumber(WC_PKCS7_KARI* kari,
     }
     else {
         /* can not confirm recipient serial number with no cert provided */
-        WOLFSSL_MSG("No recipient cert loaded to match with CMS serial number");
+        CI_MSG("No recipient cert loaded to match with CMS serial number");
         *recipFound = 1;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     serial = (mp_int*)XMALLOC(sizeof(mp_int), kari->heap,
                               DYNAMIC_TYPE_TMP_BUFFER);
     if (serial == NULL)
@@ -10670,7 +10670,7 @@ static int wc_PKCS7_KariGetIssuerAndSerialNumber(WC_PKCS7_KARI* kari,
 #endif
 
     if (GetInt(serial, pkiMsg, idx, pkiMsgSz) < 0) {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(serial,      kari->heap, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(recipSerial, kari->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -10683,8 +10683,8 @@ static int wc_PKCS7_KariGetIssuerAndSerialNumber(WC_PKCS7_KARI* kari,
                              kari->decoded->serialSz);
     if (ret != MP_OKAY) {
         mp_clear(serial);
-        WOLFSSL_MSG("Failed to parse CMS recipient serial number");
-#ifdef WOLFSSL_SMALL_STACK
+        CI_MSG("Failed to parse CMS recipient serial number");
+#ifdef CI_SMALL_STACK
         XFREE(serial,      kari->heap, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(recipSerial, kari->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -10695,8 +10695,8 @@ static int wc_PKCS7_KariGetIssuerAndSerialNumber(WC_PKCS7_KARI* kari,
             mp_cmp(recipSerial, serial) != MP_EQ) {
         mp_clear(serial);
         mp_clear(recipSerial);
-        WOLFSSL_MSG("CMS serial number does not match recipient");
-#ifdef WOLFSSL_SMALL_STACK
+        CI_MSG("CMS serial number does not match recipient");
+#ifdef CI_SMALL_STACK
         XFREE(serial,      kari->heap, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(recipSerial, kari->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -10706,7 +10706,7 @@ static int wc_PKCS7_KariGetIssuerAndSerialNumber(WC_PKCS7_KARI* kari,
     mp_clear(serial);
     mp_clear(recipSerial);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(serial,      kari->heap, DYNAMIC_TYPE_TMP_BUFFER);
     XFREE(recipSerial, kari->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -10859,7 +10859,7 @@ static int wc_PKCS7_DecryptOri(PKCS7* pkcs7, byte* in, word32 inSz,
 #endif
 
     if (pkcs7->oriDecryptCb == NULL) {
-        WOLFSSL_MSG("You must register an ORI Decrypt callback");
+        CI_MSG("You must register an ORI Decrypt callback");
         return BAD_FUNC_ARG;
     }
 
@@ -10917,7 +10917,7 @@ static int wc_PKCS7_DecryptOri(PKCS7* pkcs7, byte* in, word32 inSz,
             break;
 
         default:
-            WOLFSSL_MSG("PKCS7 ORI unknown state");
+            CI_MSG("PKCS7 ORI unknown state");
             ret = BAD_FUNC_ARG;
 
     }
@@ -11059,7 +11059,7 @@ static int wc_PKCS7_DecryptPwri(PKCS7* pkcs7, byte* in, word32 inSz,
             }
 
             if (length != blockSz) {
-                WOLFSSL_MSG("Incorrect IV length, must be of content alg block size");
+                CI_MSG("Incorrect IV length, must be of content alg block size");
                 XFREE(salt, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
                 return ASN_PARSE_E;
             }
@@ -11123,7 +11123,7 @@ static int wc_PKCS7_DecryptPwri(PKCS7* pkcs7, byte* in, word32 inSz,
             cekSz = (word32)ret;
 
             if (*decryptedKeySz < cekSz) {
-                WOLFSSL_MSG("Decrypted key buffer too small for CEK");
+                CI_MSG("Decrypted key buffer too small for CEK");
                 XFREE(salt, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
                 XFREE(kek, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
                 XFREE(cek, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
@@ -11149,7 +11149,7 @@ static int wc_PKCS7_DecryptPwri(PKCS7* pkcs7, byte* in, word32 inSz,
             break;
 
         default:
-            WOLFSSL_MSG("PKCS7 PWRI unknown state");
+            CI_MSG("PKCS7 PWRI unknown state");
             ret = BAD_FUNC_ARG;
     }
 
@@ -11177,7 +11177,7 @@ static int wc_PKCS7_DecryptKekri(PKCS7* pkcs7, byte* in, word32 inSz,
     word32 tmpIdx = *idx;
 #endif
 
-    WOLFSSL_ENTER("wc_PKCS7_DecryptKekri");
+    CI_ENTER("wc_PKCS7_DecryptKekri");
     switch (pkcs7->state) {
         case WC_PKCS7_DECRYPT_KEKRI:
         #ifndef NO_PKCS7_STREAM
@@ -11290,7 +11290,7 @@ static int wc_PKCS7_DecryptKekri(PKCS7* pkcs7, byte* in, word32 inSz,
             break;
 
         default:
-            WOLFSSL_MSG("PKCS7 KEKRI unknown state");
+            CI_MSG("PKCS7 KEKRI unknown state");
             ret = BAD_FUNC_ARG;
 
     }
@@ -11314,7 +11314,7 @@ static int wc_PKCS7_DecryptKari(PKCS7* pkcs7, byte* in, word32 inSz,
     word32 keyAgreeOID, keyWrapOID;
     byte rid[KEYID_SIZE];
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte* encryptedKey;
 #else
     byte  encryptedKey[MAX_ENCRYPTED_KEY_SZ];
@@ -11326,13 +11326,13 @@ static int wc_PKCS7_DecryptKari(PKCS7* pkcs7, byte* in, word32 inSz,
     word32 tmpIdx = (idx) ? *idx : 0;
 #endif
 
-    WOLFSSL_ENTER("wc_PKCS7_DecryptKari");
+    CI_ENTER("wc_PKCS7_DecryptKari");
     if (pkcs7 == NULL || pkiMsg == NULL ||
         idx == NULL || decryptedKey == NULL || decryptedKeySz == NULL) {
         return BAD_FUNC_ARG;
     }
 
-#if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3)
+#if defined(CI_SM2) && defined(CI_SM3)
     keyIdSize = wc_HashGetDigestSize(wc_HashTypeConvert(HashIdAlg(
            pkcs7->publicKeyOID)));
 #else
@@ -11357,7 +11357,7 @@ static int wc_PKCS7_DecryptKari(PKCS7* pkcs7, byte* in, word32 inSz,
             if (kari == NULL)
                 return MEMORY_E;
 
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
             encryptedKey = (byte*)XMALLOC(MAX_ENCRYPTED_KEY_SZ, pkcs7->heap,
                                           DYNAMIC_TYPE_PKCS7);
             if (encryptedKey == NULL) {
@@ -11373,7 +11373,7 @@ static int wc_PKCS7_DecryptKari(PKCS7* pkcs7, byte* in, word32 inSz,
                                           pkcs7->privateKeySz);
             if (ret != 0) {
                 wc_PKCS7_KariFree(kari);
-            #ifdef WOLFSSL_SMALL_STACK
+            #ifdef CI_SMALL_STACK
                 XFREE(encryptedKey, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
             #endif
                 return ret;
@@ -11384,7 +11384,7 @@ static int wc_PKCS7_DecryptKari(PKCS7* pkcs7, byte* in, word32 inSz,
                                                             pkiMsgSz, idx);
             if (ret != 0) {
                 wc_PKCS7_KariFree(kari);
-                #ifdef WOLFSSL_SMALL_STACK
+                #ifdef CI_SMALL_STACK
                     XFREE(encryptedKey, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
                 #endif
                 return ret;
@@ -11394,7 +11394,7 @@ static int wc_PKCS7_DecryptKari(PKCS7* pkcs7, byte* in, word32 inSz,
             ret = wc_PKCS7_KariGetUserKeyingMaterial(kari, pkiMsg, pkiMsgSz, idx);
             if (ret != 0) {
                 wc_PKCS7_KariFree(kari);
-                #ifdef WOLFSSL_SMALL_STACK
+                #ifdef CI_SMALL_STACK
                     XFREE(encryptedKey, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
                 #endif
                 return ret;
@@ -11405,7 +11405,7 @@ static int wc_PKCS7_DecryptKari(PKCS7* pkcs7, byte* in, word32 inSz,
                     pkiMsgSz, idx, &keyAgreeOID, &keyWrapOID);
             if (ret != 0) {
                 wc_PKCS7_KariFree(kari);
-                #ifdef WOLFSSL_SMALL_STACK
+                #ifdef CI_SMALL_STACK
                     XFREE(encryptedKey, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
                 #endif
                 return ret;
@@ -11418,29 +11418,29 @@ static int wc_PKCS7_DecryptKari(PKCS7* pkcs7, byte* in, word32 inSz,
             /* set direction based on key wrap algorithm */
             switch (keyWrapOID) {
         #ifndef NO_AES
-            #ifdef WOLFSSL_AES_128
+            #ifdef CI_AES_128
                 case AES128_WRAP:
             #endif
-            #ifdef WOLFSSL_AES_192
+            #ifdef CI_AES_192
                 case AES192_WRAP:
             #endif
-            #ifdef WOLFSSL_AES_256
+            #ifdef CI_AES_256
                 case AES256_WRAP:
             #endif
                     direction = AES_DECRYPTION;
                     break;
         #endif
                 default:
-                    WOLFSSL_MSG("AES key wrap algorithm unsupported");
+                    CI_MSG("AES key wrap algorithm unsupported");
                     if (pkcs7->wrapCEKCb) {
-                        WOLFSSL_MSG("Direction not set!");
+                        CI_MSG("Direction not set!");
                         break; /* if unwrapping callback is set then do not
                                 * force restriction of supported wrap
                                 * algorithms */
                     }
 
                     wc_PKCS7_KariFree(kari);
-                    #ifdef WOLFSSL_SMALL_STACK
+                    #ifdef CI_SMALL_STACK
                         XFREE(encryptedKey, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
                     #endif
                     return BAD_KEYWRAP_ALG_E;
@@ -11451,7 +11451,7 @@ static int wc_PKCS7_DecryptKari(PKCS7* pkcs7, byte* in, word32 inSz,
                            idx, recipFound, encryptedKey, &encryptedKeySz, rid);
             if (ret != 0) {
                 wc_PKCS7_KariFree(kari);
-                #ifdef WOLFSSL_SMALL_STACK
+                #ifdef CI_SMALL_STACK
                     XFREE(encryptedKey, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
                 #endif
                 return ret;
@@ -11511,7 +11511,7 @@ static int wc_PKCS7_DecryptKari(PKCS7* pkcs7, byte* in, word32 inSz,
                                                pkcs7->keyAgreeOID);
                 if (ret != 0) {
                     wc_PKCS7_KariFree(kari);
-                    #ifdef WOLFSSL_SMALL_STACK
+                    #ifdef CI_SMALL_STACK
                         XFREE(encryptedKey, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
                     #endif
                     return ret;
@@ -11524,7 +11524,7 @@ static int wc_PKCS7_DecryptKari(PKCS7* pkcs7, byte* in, word32 inSz,
             }
             if (keySz <= 0) {
                 wc_PKCS7_KariFree(kari);
-                #ifdef WOLFSSL_SMALL_STACK
+                #ifdef CI_SMALL_STACK
                     XFREE(encryptedKey, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
                 #endif
                 return keySz;
@@ -11532,7 +11532,7 @@ static int wc_PKCS7_DecryptKari(PKCS7* pkcs7, byte* in, word32 inSz,
             *decryptedKeySz = (word32)keySz;
 
             wc_PKCS7_KariFree(kari);
-            #ifdef WOLFSSL_SMALL_STACK
+            #ifdef CI_SMALL_STACK
                 XFREE(encryptedKey, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
             #endif
             #ifndef NO_PKCS7_STREAM
@@ -11545,7 +11545,7 @@ static int wc_PKCS7_DecryptKari(PKCS7* pkcs7, byte* in, word32 inSz,
         break;
 
         default:
-            WOLFSSL_MSG("PKCS7 kari unknown state");
+            CI_MSG("PKCS7 kari unknown state");
             ret = BAD_FUNC_ARG;
 
     }
@@ -11588,7 +11588,7 @@ static int wc_PKCS7_DecryptRecipientInfos(PKCS7* pkcs7, byte* in,
         return BAD_FUNC_ARG;
     }
 
-    WOLFSSL_ENTER("wc_PKCS7_DecryptRecipientInfos");
+    CI_ENTER("wc_PKCS7_DecryptRecipientInfos");
 #ifndef NO_PKCS7_STREAM
     tmpIdx = *idx;
 #endif
@@ -11847,7 +11847,7 @@ static int wc_PKCS7_ParseToRecipientInfoSet(PKCS7* pkcs7, byte* in,
             break;
 
         default:
-            WOLFSSL_MSG("Warning, setting PKCS7 info state to start");
+            CI_MSG("Warning, setting PKCS7 info state to start");
             wc_PKCS7_ChangeState(pkcs7, WC_PKCS7_INFOSET_START);
     }
 
@@ -11936,11 +11936,11 @@ static int wc_PKCS7_ParseToRecipientInfoSet(PKCS7* pkcs7, byte* in,
 
                 if (ret == 0) {
                     if (type == ENVELOPED_DATA && contentType != ENVELOPED_DATA) {
-                        WOLFSSL_MSG("PKCS#7 input not of type EnvelopedData");
+                        CI_MSG("PKCS#7 input not of type EnvelopedData");
                         ret = PKCS7_OID_E;
                     } else if (type == AUTH_ENVELOPED_DATA &&
                            contentType != AUTH_ENVELOPED_DATA) {
-                        WOLFSSL_MSG("PKCS#7 input not of type AuthEnvelopedData");
+                        CI_MSG("PKCS#7 input not of type AuthEnvelopedData");
                         ret = PKCS7_OID_E;
                     }
                 }
@@ -12019,13 +12019,13 @@ static int wc_PKCS7_ParseToRecipientInfoSet(PKCS7* pkcs7, byte* in,
                             (version != 0 && version != 2 && version != 3))
                 #endif
                         ) {
-                    WOLFSSL_MSG("PKCS#7 envelopedData version incorrect");
+                    CI_MSG("PKCS#7 envelopedData version incorrect");
                     ret = ASN_VERSION_E;
                 }
             } else {
                 /* AuthEnvelopedData version MUST be 0 */
                 if (version != 0) {
-                    WOLFSSL_MSG("PKCS#7 AuthEnvelopedData needs to be of version 0");
+                    CI_MSG("PKCS#7 AuthEnvelopedData needs to be of version 0");
                     ret = ASN_VERSION_E;
                 }
             }
@@ -12050,7 +12050,7 @@ static int wc_PKCS7_ParseToRecipientInfoSet(PKCS7* pkcs7, byte* in,
             break;
 
         default:
-            WOLFSSL_MSG("Bad PKCS7 info set state");
+            CI_MSG("Bad PKCS7 info set state");
             ret = BAD_FUNC_ARG;
             break;
     }
@@ -12063,7 +12063,7 @@ static int wc_PKCS7_ParseToRecipientInfoSet(PKCS7* pkcs7, byte* in,
  * the secret key for decryption a EnvelopedData KEKRI RecipientInfo.
  *
  * Returns 0 on success, negative upon error */
-WOLFSSL_API int wc_PKCS7_SetKey(PKCS7* pkcs7, byte* key, word32 keySz)
+CI_API int wc_PKCS7_SetKey(PKCS7* pkcs7, byte* key, word32 keySz)
 {
     if (pkcs7 == NULL || key == NULL || keySz == 0)
         return BAD_FUNC_ARG;
@@ -12111,7 +12111,7 @@ static int PKCS7_CacheEncryptedContent(PKCS7* pkcs7, byte* in, word32 inSz)
 
 
 /* unwrap and decrypt PKCS#7 envelopedData object, return decoded size */
-WOLFSSL_API int wc_PKCS7_DecodeEnvelopedData(PKCS7* pkcs7, byte* in,
+CI_API int wc_PKCS7_DecodeEnvelopedData(PKCS7* pkcs7, byte* in,
                                          word32 inSz, byte* output,
                                          word32 outputSz)
 {
@@ -12216,7 +12216,7 @@ WOLFSSL_API int wc_PKCS7_DecodeEnvelopedData(PKCS7* pkcs7, byte* in,
                                         decryptedKey, &decryptedKeySz,
                                         &recipFound);
             if (ret == 0 && recipFound == 0) {
-                WOLFSSL_MSG("No recipient found in envelopedData that matches input");
+                CI_MSG("No recipient found in envelopedData that matches input");
                 ret = PKCS7_RECIP_E;
             }
 
@@ -12288,7 +12288,7 @@ WOLFSSL_API int wc_PKCS7_DecodeEnvelopedData(PKCS7* pkcs7, byte* in,
             }
 
             if (ret == 0 && length != expBlockSz) {
-                WOLFSSL_MSG("Incorrect IV length, must be of content alg block size");
+                CI_MSG("Incorrect IV length, must be of content alg block size");
                 ret = ASN_PARSE_E;
             }
 
@@ -12472,7 +12472,7 @@ WOLFSSL_API int wc_PKCS7_DecodeEnvelopedData(PKCS7* pkcs7, byte* in,
             break;
 
         default:
-            WOLFSSL_MSG("PKCS#7 unknown decode enveloped state");
+            CI_MSG("PKCS#7 unknown decode enveloped state");
             ret = BAD_FUNC_ARG;
     }
 
@@ -12577,35 +12577,35 @@ int wc_PKCS7_EncodeAuthEnvelopedData(PKCS7* pkcs7, byte* output,
 
     switch (pkcs7->encryptOID) {
 #ifdef HAVE_AESGCM
-    #ifdef WOLFSSL_AES_128
+    #ifdef CI_AES_128
         case AES128GCMb:
             break;
     #endif
-    #ifdef WOLFSSL_AES_192
+    #ifdef CI_AES_192
         case AES192GCMb:
             break;
     #endif
-    #ifdef WOLFSSL_AES_256
+    #ifdef CI_AES_256
         case AES256GCMb:
             break;
     #endif
 #endif
 #ifdef HAVE_AESCCM
-    #ifdef WOLFSSL_AES_128
+    #ifdef CI_AES_128
         case AES128CCMb:
             break;
     #endif
-    #ifdef WOLFSSL_AES_192
+    #ifdef CI_AES_192
         case AES192CCMb:
             break;
     #endif
-    #ifdef WOLFSSL_AES_256
+    #ifdef CI_AES_256
         case AES256CCMb:
             break;
     #endif
 #endif
         default:
-            WOLFSSL_MSG("CMS AuthEnvelopedData must use AES-GCM or AES-CCM");
+            CI_MSG("CMS AuthEnvelopedData must use AES-GCM or AES-CCM");
             return BAD_FUNC_ARG;
     }
 
@@ -12654,12 +12654,12 @@ int wc_PKCS7_EncodeAuthEnvelopedData(PKCS7* pkcs7, byte* output,
         #endif
 
             default:
-                WOLFSSL_MSG("Unsupported RecipientInfo public key type");
+                CI_MSG("Unsupported RecipientInfo public key type");
                 return BAD_FUNC_ARG;
         };
 
         if (ret < 0) {
-            WOLFSSL_MSG("Failed to create RecipientInfo");
+            CI_MSG("Failed to create RecipientInfo");
             return ret;
         }
     }
@@ -12669,7 +12669,7 @@ int wc_PKCS7_EncodeAuthEnvelopedData(PKCS7* pkcs7, byte* output,
         return ret;
 
     } else if (recipSz == 0) {
-        WOLFSSL_MSG("You must add at least one CMS recipient");
+        CI_MSG("You must add at least one CMS recipient");
         return PKCS7_RECIP_E;
     }
     recipSetSz = (int)SetSet((word32)recipSz, recipSet);
@@ -12677,38 +12677,38 @@ int wc_PKCS7_EncodeAuthEnvelopedData(PKCS7* pkcs7, byte* output,
     /* generate random nonce and IV for encryption */
     switch (pkcs7->encryptOID) {
 #ifdef HAVE_AESGCM
-    #ifdef WOLFSSL_AES_128
+    #ifdef CI_AES_128
         case AES128GCMb:
             FALL_THROUGH;
     #endif
-    #ifdef WOLFSSL_AES_192
+    #ifdef CI_AES_192
         case AES192GCMb:
             FALL_THROUGH;
     #endif
-    #ifdef WOLFSSL_AES_256
+    #ifdef CI_AES_256
         case AES256GCMb:
     #endif
-    #if defined(WOLFSSL_AES_128) || defined(WOLFSSL_AES_192) || \
-        defined(WOLFSSL_AES_256)
+    #if defined(CI_AES_128) || defined(CI_AES_192) || \
+        defined(CI_AES_256)
             /* GCM nonce is GCM_NONCE_MID_SZ (12) */
             nonceSz = GCM_NONCE_MID_SZ;
             break;
     #endif
 #endif /* HAVE_AESGCM */
 #ifdef HAVE_AESCCM
-    #ifdef WOLFSSL_AES_128
+    #ifdef CI_AES_128
         case AES128CCMb:
             FALL_THROUGH;
     #endif
-    #ifdef WOLFSSL_AES_192
+    #ifdef CI_AES_192
         case AES192CCMb:
             FALL_THROUGH;
     #endif
-    #ifdef WOLFSSL_AES_256
+    #ifdef CI_AES_256
         case AES256CCMb:
     #endif
-    #if defined(WOLFSSL_AES_128) || defined(WOLFSSL_AES_192) || \
-        defined(WOLFSSL_AES_256)
+    #if defined(CI_AES_128) || defined(CI_AES_192) || \
+        defined(CI_AES_256)
             /* CCM nonce is CCM_NONCE_MIN_SZ (7) */
             nonceSz = CCM_NONCE_MIN_SZ;
             break;
@@ -12749,7 +12749,7 @@ int wc_PKCS7_EncodeAuthEnvelopedData(PKCS7* pkcs7, byte* output,
         /* otherwise, try to set from custom content type */
         } else {
             if (pkcs7->contentTypeSz == 0) {
-                WOLFSSL_MSG("CMS pkcs7->contentType must be set if "
+                CI_MSG("CMS pkcs7->contentType must be set if "
                             "contentOID is not");
                 wc_PKCS7_FreeEncodedRecipientSet(pkcs7);
                 return BAD_FUNC_ARG;
@@ -12976,7 +12976,7 @@ int wc_PKCS7_EncodeAuthEnvelopedData(PKCS7* pkcs7, byte* output,
     totalSz += contentInfoSeqSz;
 
     if (totalSz > (int)outputSz) {
-        WOLFSSL_MSG("Pkcs7_encrypt output buffer too small");
+        CI_MSG("Pkcs7_encrypt output buffer too small");
         wc_PKCS7_FreeEncodedRecipientSet(pkcs7);
         if (flatUnauthAttribs)
             XFREE(flatUnauthAttribs, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
@@ -13058,7 +13058,7 @@ int wc_PKCS7_EncodeAuthEnvelopedData(PKCS7* pkcs7, byte* output,
     return idx;
 
 #else
-    WOLFSSL_MSG("AuthEnvelopedData requires AES-GCM or AES-CCM to be enabled");
+    CI_MSG("AuthEnvelopedData requires AES-GCM or AES-CCM to be enabled");
     (void)pkcs7;
     (void)output;
     (void)outputSz;
@@ -13069,7 +13069,7 @@ int wc_PKCS7_EncodeAuthEnvelopedData(PKCS7* pkcs7, byte* output,
 
 
 /* unwrap and decrypt PKCS#7 AuthEnvelopedData object, return decoded size */
-WOLFSSL_API int wc_PKCS7_DecodeAuthEnvelopedData(PKCS7* pkcs7, byte* in,
+CI_API int wc_PKCS7_DecodeAuthEnvelopedData(PKCS7* pkcs7, byte* in,
                                                  word32 inSz, byte* output,
                                                  word32 outputSz)
 {
@@ -13090,7 +13090,7 @@ WOLFSSL_API int wc_PKCS7_DecodeAuthEnvelopedData(PKCS7* pkcs7, byte* in,
     byte nonce[GCM_NONCE_MID_SZ];       /* GCM nonce is larger than CCM */
     int nonceSz = 0, authTagSz = 0, macSz = 0;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte* decryptedKey = NULL;
 #else
     byte  decryptedKey[MAX_ENCRYPTED_KEY_SZ];
@@ -13146,7 +13146,7 @@ WOLFSSL_API int wc_PKCS7_DecodeAuthEnvelopedData(PKCS7* pkcs7, byte* in,
                 break;
             }
         #endif
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
             decryptedKey = (byte*)XMALLOC(MAX_ENCRYPTED_KEY_SZ, pkcs7->heap,
                                                                DYNAMIC_TYPE_PKCS7);
             if (decryptedKey == NULL) {
@@ -13172,7 +13172,7 @@ WOLFSSL_API int wc_PKCS7_DecodeAuthEnvelopedData(PKCS7* pkcs7, byte* in,
         case WC_PKCS7_DECRYPT_ORI:
 
             decryptedKeySz = MAX_ENCRYPTED_KEY_SZ;
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
             #ifndef NO_PKCS7_STREAM
             decryptedKey = pkcs7->stream->key;
             #endif
@@ -13186,7 +13186,7 @@ WOLFSSL_API int wc_PKCS7_DecodeAuthEnvelopedData(PKCS7* pkcs7, byte* in,
             }
 
             if (recipFound == 0) {
-                WOLFSSL_MSG("No recipient found in envelopedData that matches input");
+                CI_MSG("No recipient found in envelopedData that matches input");
                 ret = PKCS7_RECIP_E;
                 break;
             }
@@ -13252,7 +13252,7 @@ WOLFSSL_API int wc_PKCS7_DecodeAuthEnvelopedData(PKCS7* pkcs7, byte* in,
 
 
             if (ret == 0 && tag != (ASN_CONSTRUCTED | ASN_SEQUENCE)) {
-                WOLFSSL_MSG("Optional parameters is not wrapped in a sequence");
+                CI_MSG("Optional parameters is not wrapped in a sequence");
                 ret = ASN_PARSE_E;
             }
 
@@ -13290,7 +13290,7 @@ WOLFSSL_API int wc_PKCS7_DecodeAuthEnvelopedData(PKCS7* pkcs7, byte* in,
             }
 
             if (ret == 0 && nonceSz > (int)sizeof(nonce)) {
-                WOLFSSL_MSG("AuthEnvelopedData nonce too large for buffer");
+                CI_MSG("AuthEnvelopedData nonce too large for buffer");
                 ret = ASN_PARSE_E;
             }
 
@@ -13486,7 +13486,7 @@ WOLFSSL_API int wc_PKCS7_DecodeAuthEnvelopedData(PKCS7* pkcs7, byte* in,
             authAttribSz = length;
 
             if (ret == 0 && wc_PKCS7_ParseAttribs(pkcs7, authAttrib, authAttribSz) < 0) {
-                WOLFSSL_MSG("Error parsing authenticated attributes");
+                CI_MSG("Error parsing authenticated attributes");
                 ret = ASN_PARSE_E;
                 break;
             }
@@ -13535,7 +13535,7 @@ authenv_atrbend:
             }
 
             if (ret == 0 && authTagSz > (int)sizeof(authTag)) {
-                WOLFSSL_MSG("AuthEnvelopedData authTag too large for buffer");
+                CI_MSG("AuthEnvelopedData authTag too large for buffer");
                 ret = ASN_PARSE_E;
             }
 
@@ -13592,7 +13592,7 @@ authenv_atrbend:
             if (pkcs7->stream->nonceSz > 0) {
                 nonceSz = (int)pkcs7->stream->nonceSz;
                 if (nonceSz > GCM_NONCE_MID_SZ) {
-                    WOLFSSL_MSG("PKCS7 saved nonce is too large");
+                    CI_MSG("PKCS7 saved nonce is too large");
                     ret = BUFFER_E;
                     break;
                 }
@@ -13604,7 +13604,7 @@ authenv_atrbend:
             if (pkcs7->stream->tagSz > 0) {
                 authTagSz = (int)pkcs7->stream->tagSz;
                 if (authTagSz > AES_BLOCK_SIZE) {
-                    WOLFSSL_MSG("PKCS7 saved tag is too large");
+                    CI_MSG("PKCS7 saved tag is too large");
                     ret = BUFFER_E;
                     break;
                 }
@@ -13621,7 +13621,7 @@ authenv_atrbend:
             wc_PKCS7_StreamGetVar(pkcs7, &encOID, &blockKeySz,
                                   &encryptedContentSz);
             encryptedContent   = pkcs7->stream->bufferPt;
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
             decryptedKey = pkcs7->stream->key;
         #endif
         #endif
@@ -13648,7 +13648,7 @@ authenv_atrbend:
             ForceZero(encryptedContent, (word32)encryptedContentSz);
             XFREE(encryptedContent, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
             ForceZero(decryptedKey, MAX_ENCRYPTED_KEY_SZ);
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
             XFREE(decryptedKey, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
             decryptedKey = NULL;
             #ifndef NO_PKCS7_STREAM
@@ -13662,11 +13662,11 @@ authenv_atrbend:
             wc_PKCS7_ChangeState(pkcs7, WC_PKCS7_START);
             break;
         default:
-            WOLFSSL_MSG("Unknown PKCS7 state");
+            CI_MSG("Unknown PKCS7 state");
             ret = BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if (ret != 0 && ret != WC_NO_ERR_TRACE(WC_PKCS7_WANT_READ_E)) {
         if (decryptedKey != NULL) {
             ForceZero(decryptedKey, MAX_ENCRYPTED_KEY_SZ);
@@ -13683,7 +13683,7 @@ authenv_atrbend:
     return ret;
 
 #else
-    WOLFSSL_MSG("AuthEnvelopedData requires AES-GCM or AES-CCM to be enabled");
+    CI_MSG("AuthEnvelopedData requires AES-GCM or AES-CCM to be enabled");
     (void)pkcs7;
     (void)in;
     (void)inSz;
@@ -13813,7 +13813,7 @@ int wc_PKCS7_EncodeEncryptedData(PKCS7* pkcs7, byte* output, word32 outputSz)
     }
 
     /* encrypt content */
-    WOLFSSL_MSG("Encrypting the content");
+    CI_MSG("Encrypting the content");
     ret = wc_PKCS7_GenerateBlock(pkcs7, NULL, tmpIv, (word32)blockSz);
     if (ret != 0) {
         XFREE(encryptedContent, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
@@ -13907,7 +13907,7 @@ int wc_PKCS7_EncodeEncryptedData(PKCS7* pkcs7, byte* output, word32 outputSz)
     }
 
     if (totalSz > (int)outputSz) {
-        WOLFSSL_MSG("PKCS#7 output buffer too small");
+        CI_MSG("PKCS#7 output buffer too small");
         if (attribs != NULL)
             XFREE(attribs, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
         if (flatAttribs != NULL)
@@ -14062,7 +14062,7 @@ int wc_PKCS7_DecodeEncryptedData(PKCS7* pkcs7, byte* in, word32 inSz,
                     ret = ASN_PARSE_E;
 
                 if (ret == 0 && contentType != ENCRYPTED_DATA) {
-                    WOLFSSL_MSG("PKCS#7 input not of type EncryptedData");
+                    CI_MSG("PKCS#7 input not of type EncryptedData");
                     ret = PKCS7_OID_E;
                 }
             }
@@ -14183,7 +14183,7 @@ int wc_PKCS7_DecodeEncryptedData(PKCS7* pkcs7, byte* in, word32 inSz,
                 ret = ASN_PARSE_E;
 
             if (ret == 0 && length != expBlockSz) {
-                WOLFSSL_MSG("Incorrect IV length, must be of content alg block size");
+                CI_MSG("Incorrect IV length, must be of content alg block size");
                 ret = ASN_PARSE_E;
             }
 
@@ -14287,7 +14287,7 @@ int wc_PKCS7_DecodeEncryptedData(PKCS7* pkcs7, byte* in, word32 inSz,
                 padLen = encryptedContent[encryptedContentSz-1];
 
                 if (padLen > encryptedContentSz) {
-                    WOLFSSL_MSG("Bad padding size found");
+                    CI_MSG("Bad padding size found");
                     ret = BUFFER_E;
                     XFREE(encryptedContent, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
                     break;
@@ -14323,14 +14323,14 @@ int wc_PKCS7_DecodeEncryptedData(PKCS7* pkcs7, byte* in, word32 inSz,
 
                 /* go back and check the version now that attribs have been processed */
                 if (pkcs7->version == 3 && version != 0) {
-                    WOLFSSL_MSG("Wrong PKCS#7 FirmwareEncryptedData version");
+                    CI_MSG("Wrong PKCS#7 FirmwareEncryptedData version");
                     return ASN_VERSION_E;
                 }
 
                 if (pkcs7->version != 3 &&
                    ((haveAttribs == 0 && version != 0) ||
                     (haveAttribs == 1 && version != 2))) {
-                    WOLFSSL_MSG("Wrong PKCS#7 EncryptedData version");
+                    CI_MSG("Wrong PKCS#7 EncryptedData version");
                     return ASN_VERSION_E;
                 }
                 ret = encryptedContentSz - padLen;
@@ -14344,7 +14344,7 @@ int wc_PKCS7_DecodeEncryptedData(PKCS7* pkcs7, byte* in, word32 inSz,
             break;
 
         default:
-            WOLFSSL_MSG("Error in unknown PKCS#7 Decode Encrypted Data state");
+            CI_MSG("Error in unknown PKCS#7 Decode Encrypted Data state");
             return BAD_STATE_E;
     }
 
@@ -14484,7 +14484,7 @@ int wc_PKCS7_EncodeCompressedData(PKCS7* pkcs7, byte* output, word32 outputSz)
     compressedSz = (pkcs7->contentSz + (word32)(pkcs7->contentSz * 0.001) + 12);
     compressed = (byte*)XMALLOC(compressedSz, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
     if (compressed == NULL) {
-        WOLFSSL_MSG("Error allocating memory for CMS compressed content");
+        CI_MSG("Error allocating memory for CMS compressed content");
         return MEMORY_E;
     }
 
@@ -14688,7 +14688,7 @@ int wc_PKCS7_DecodeCompressedData(PKCS7* pkcs7, byte* pkiMsg, word32 pkiMsgSz,
         return ASN_PARSE_E;
 
     if (version != 0) {
-        WOLFSSL_MSG("CMS CompressedData version MUST be 0, but is not");
+        CI_MSG("CMS CompressedData version MUST be 0, but is not");
         return ASN_PARSE_E;
     }
 
@@ -14699,7 +14699,7 @@ int wc_PKCS7_DecodeCompressedData(PKCS7* pkcs7, byte* pkiMsg, word32 pkiMsgSz,
     /* Only supports zlib for compression currently:
      * id-alg-zlibCompress (1.2.840.113549.1.9.16.3.8) */
     if (algOID != ZLIBc) {
-        WOLFSSL_MSG("CMS CompressedData only supports zlib algorithm");
+        CI_MSG("CMS CompressedData only supports zlib algorithm");
         return ASN_PARSE_E;
     }
 
@@ -14734,7 +14734,7 @@ int wc_PKCS7_DecodeCompressedData(PKCS7* pkcs7, byte* pkiMsg, word32 pkiMsgSz,
         return ASN_PARSE_E;
 
     /* decompress content */
-    ret = wc_DeCompressDynamic(&decompressed, WOLFSSL_PKCS7_MAX_DECOMPRESSION,
+    ret = wc_DeCompressDynamic(&decompressed, CI_PKCS7_MAX_DECOMPRESSION,
             DYNAMIC_TYPE_PKCS7, &pkiMsg[idx], length, 0, pkcs7->heap);
     if (ret < 0) {
         return ret;
@@ -14743,7 +14743,7 @@ int wc_PKCS7_DecodeCompressedData(PKCS7* pkcs7, byte* pkiMsg, word32 pkiMsgSz,
 
     /* get content */
     if (outputSz < decompressedSz) {
-        WOLFSSL_MSG("CMS output buffer too small to hold decompressed data");
+        CI_MSG("CMS output buffer too small to hold decompressed data");
         XFREE(decompressed, pkcs7->heap, DYNAMIC_TYPE_PKCS7);
         return BUFFER_E;
     }

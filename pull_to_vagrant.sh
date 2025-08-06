@@ -1,6 +1,6 @@
 #!/bin/bash
 SRC=vagrant
-DST=wolfssl
+DST=ci
 
 # synchronize without .git and .gitignore to avoid output files
 rsync --exclude .git --exclude-from .gitignore -rvt /$SRC/ ~/$DST/

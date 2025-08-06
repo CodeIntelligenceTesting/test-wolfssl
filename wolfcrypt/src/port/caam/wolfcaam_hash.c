@@ -1,15 +1,15 @@
 /* wolfcaam_hash.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,38 +23,38 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_CAAM) && defined(WOLFSSL_CAAM_HASH) \
-        && !defined(WOLFSSL_IMXRT1170_CAAM)
+#if defined(CI_CAAM) && defined(CI_CAAM_HASH) \
+        && !defined(CI_IMXRT1170_CAAM)
 
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/error-crypt.h>
 
 #if defined(__INTEGRITY) || defined(INTEGRITY)
 #include <INTEGRITY.h>
 #endif
-#include <wolfssl/wolfcrypt/port/caam/wolfcaam.h>
-#include <wolfssl/wolfcrypt/port/caam/wolfcaam_hash.h>
+#include <ci/wolfcrypt/port/caam/wolfcaam.h>
+#include <ci/wolfcrypt/port/caam/wolfcaam_hash.h>
 
-#if defined(WOLFSSL_CAAM_DEBUG) || defined(WOLFSSL_CAAM_PRINT)
+#if defined(CI_CAAM_DEBUG) || defined(CI_CAAM_PRINT)
 #include <stdio.h>
 #endif
 
 #ifndef NO_SHA
-#include <wolfssl/wolfcrypt/sha.h>
+#include <ci/wolfcrypt/sha.h>
 #endif
 
-#if !defined(NO_SHA256) || defined(WOLFSSL_SHA224)
-#include <wolfssl/wolfcrypt/sha256.h>
+#if !defined(NO_SHA256) || defined(CI_SHA224)
+#include <ci/wolfcrypt/sha256.h>
 #endif
 
-#if defined(WOLFSSL_SHA384) || defined(WOLFSSL_SHA512)
-#include <wolfssl/wolfcrypt/sha512.h>
+#if defined(CI_SHA384) || defined(CI_SHA512)
+#include <ci/wolfcrypt/sha512.h>
 #endif
 
 #ifndef NO_MD5
-#include <wolfssl/wolfcrypt/md5.h>
+#include <ci/wolfcrypt/md5.h>
 #endif
 
 #ifndef WC_CAAM_CTXLEN
@@ -65,7 +65,7 @@
   Common Code Between SHA Functions
   ****************************************************************************/
 
-#ifndef WOLFSSL_HASH_KEEP
+#ifndef CI_HASH_KEEP
 static int _ShaUpdate(byte* buffer, word32* buffLen, const byte* ctx,
     const byte* data, word32 len, word32 digestSz, word32 type)
 {
@@ -111,7 +111,7 @@ static int _ShaUpdate(byte* buffer, word32* buffLen, const byte* ctx,
             arg[1] = digestSz + WC_CAAM_CTXLEN;
 
             if ((ret = wc_caamAddAndWait(buf, idx, arg, type)) != 0) {
-                WOLFSSL_MSG("Error with CAAM SHA update");
+                CI_MSG("Error with CAAM SHA update");
                 return ret;
             }
             *buffLen = 0; /* cleared out buffer */
@@ -146,7 +146,7 @@ static int _ShaUpdate(byte* buffer, word32* buffLen, const byte* ctx,
         arg[1] = digestSz + WC_CAAM_CTXLEN;
 
         if ((ret = wc_caamAddAndWait(buf, idx, arg, type)) != 0) {
-            WOLFSSL_MSG("Error with CAAM SHA update");
+            CI_MSG("Error with CAAM SHA update");
             return ret;
         }
 
@@ -163,7 +163,7 @@ static int _ShaUpdate(byte* buffer, word32* buffLen, const byte* ctx,
 
     return 0;
 }
-#endif /* !WOLFSSL_HASH_KEEP */
+#endif /* !CI_HASH_KEEP */
 
 
 static int _ShaFinal(byte* ctx, word32 ctxSz, byte* in, word32 inSz, byte* out,
@@ -199,7 +199,7 @@ static int _ShaFinal(byte* ctx, word32 ctxSz, byte* in, word32 inSz, byte* out,
     arg[1] = ctxSz + WC_CAAM_CTXLEN;
 
     if ((ret = wc_caamAddAndWait(buf, idx, arg, type)) != 0) {
-        WOLFSSL_MSG("Error with CAAM SHA Final");
+        CI_MSG("Error with CAAM SHA Final");
         return ret;
     }
     XMEMCPY(out, ctx, ctxSz);
@@ -218,7 +218,7 @@ int wc_CAAM_ShaHash(wc_Sha* sha, const byte* in, word32 inSz, byte* digest)
 
     /* in the case of update's just store up all data */
     if (in != NULL) {
-    #ifdef WOLFSSL_HASH_KEEP
+    #ifdef CI_HASH_KEEP
         ret = _wc_Hash_Grow(&(sha->msg), &(sha->used), &(sha->len), in,
                         inSz, sha->heap);
     #else
@@ -228,7 +228,7 @@ int wc_CAAM_ShaHash(wc_Sha* sha, const byte* in, word32 inSz, byte* digest)
     }
 
     if (digest != NULL) {
-    #ifdef WOLFSSL_HASH_KEEP
+    #ifdef CI_HASH_KEEP
         int devId  = sha->devId;
         void* heap = sha->heap;
 
@@ -250,7 +250,7 @@ int wc_CAAM_ShaHash(wc_Sha* sha, const byte* in, word32 inSz, byte* digest)
 /******************************************************************************
   SHA 224
   ****************************************************************************/
-#ifdef WOLFSSL_SHA224
+#ifdef CI_SHA224
 int wc_CAAM_Sha224Hash(wc_Sha224* sha224, const byte* in, word32 inSz,
     byte* digest)
 {
@@ -258,7 +258,7 @@ int wc_CAAM_Sha224Hash(wc_Sha224* sha224, const byte* in, word32 inSz,
 
     /* in the case of update's just store up all data */
     if (in != NULL) {
-    #ifdef WOLFSSL_HASH_KEEP
+    #ifdef CI_HASH_KEEP
         ret = wc_Sha224_Grow(sha224, in, inSz);
     #else
         ret = _ShaUpdate(sha224->buffer, &sha224->bufferLen,
@@ -267,7 +267,7 @@ int wc_CAAM_Sha224Hash(wc_Sha224* sha224, const byte* in, word32 inSz,
     }
 
     if (digest != NULL) {
-    #ifdef WOLFSSL_HASH_KEEP
+    #ifdef CI_HASH_KEEP
         int devId  = sha224->devId;
         void* heap = sha224->heap;
 
@@ -282,7 +282,7 @@ int wc_CAAM_Sha224Hash(wc_Sha224* sha224, const byte* in, word32 inSz,
     }
     return ret;
 }
-#endif /* WOLFSSL_SHA224 */
+#endif /* CI_SHA224 */
 
 
 /******************************************************************************
@@ -296,7 +296,7 @@ int wc_CAAM_Sha256Hash(wc_Sha256* sha256, const byte* in, word32 inSz,
 
     /* in the case of update's just store up all data */
     if (in != NULL) {
-    #ifdef WOLFSSL_HASH_KEEP
+    #ifdef CI_HASH_KEEP
         ret = wc_Sha256_Grow(sha256, in, inSz);
     #else
         ret = _ShaUpdate((byte*)sha256->buffer, &sha256->buffLen,
@@ -305,7 +305,7 @@ int wc_CAAM_Sha256Hash(wc_Sha256* sha256, const byte* in, word32 inSz,
     }
 
     if (digest != NULL) {
-    #ifdef WOLFSSL_HASH_KEEP
+    #ifdef CI_HASH_KEEP
         int devId  = sha256->devId;
         void* heap = sha256->heap;
 
@@ -327,7 +327,7 @@ int wc_CAAM_Sha256Hash(wc_Sha256* sha256, const byte* in, word32 inSz,
 /******************************************************************************
   SHA 384
   ****************************************************************************/
-#ifdef WOLFSSL_SHA384
+#ifdef CI_SHA384
 int wc_CAAM_Sha384Hash(wc_Sha384* sha384, const byte* in, word32 inSz,
     byte* digest)
 {
@@ -335,7 +335,7 @@ int wc_CAAM_Sha384Hash(wc_Sha384* sha384, const byte* in, word32 inSz,
 
     /* in the case of update's just store up all data */
     if (in != NULL) {
-    #ifdef WOLFSSL_HASH_KEEP
+    #ifdef CI_HASH_KEEP
         ret = wc_Sha384_Grow(sha384, in, inSz);
     #else
         ret = _ShaUpdate((byte*)sha384->buffer, &sha384->buffLen,
@@ -344,7 +344,7 @@ int wc_CAAM_Sha384Hash(wc_Sha384* sha384, const byte* in, word32 inSz,
     }
 
     if (digest != NULL) {
-    #ifdef WOLFSSL_HASH_KEEP
+    #ifdef CI_HASH_KEEP
         int devId  = sha384->devId;
         void* heap = sha384->heap;
 
@@ -359,14 +359,14 @@ int wc_CAAM_Sha384Hash(wc_Sha384* sha384, const byte* in, word32 inSz,
     }
     return ret;
 }
-#endif /* WOLFSSL_SHA384 */
+#endif /* CI_SHA384 */
 
 
 
 /******************************************************************************
   SHA 512
   ****************************************************************************/
-#ifdef WOLFSSL_SHA512
+#ifdef CI_SHA512
 int wc_CAAM_Sha512Hash(wc_Sha512* sha512, const byte* in, word32 inSz,
     byte* digest)
 {
@@ -374,7 +374,7 @@ int wc_CAAM_Sha512Hash(wc_Sha512* sha512, const byte* in, word32 inSz,
 
     /* in the case of update's just store up all data */
     if (in != NULL) {
-    #ifdef WOLFSSL_HASH_KEEP
+    #ifdef CI_HASH_KEEP
         ret = wc_Sha512_Grow(sha512, in, inSz);
     #else
         ret = _ShaUpdate((byte*)sha512->buffer, &sha512->buffLen,
@@ -383,7 +383,7 @@ int wc_CAAM_Sha512Hash(wc_Sha512* sha512, const byte* in, word32 inSz,
     }
 
     if (digest != NULL) {
-    #ifdef WOLFSSL_HASH_KEEP
+    #ifdef CI_HASH_KEEP
         int devId  = sha512->devId;
         void* heap = sha512->heap;
 
@@ -398,7 +398,7 @@ int wc_CAAM_Sha512Hash(wc_Sha512* sha512, const byte* in, word32 inSz,
     }
     return ret;
 }
-#endif /* WOLFSSL_SHA512 */
+#endif /* CI_SHA512 */
 
-#endif /* WOLFSSL_CAAM && WOLFSSL_CAAM_HASH */
+#endif /* CI_CAAM && CI_CAAM_HASH */
 

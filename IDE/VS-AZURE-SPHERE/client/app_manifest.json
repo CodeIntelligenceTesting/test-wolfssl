@@ -1,12 +1,12 @@
 {
   "SchemaVersion": 1,
-  "Name": "wolfSSL_Client",
+  "Name": "cI_Client",
   "ComponentId": "00000000-0000-0000-0000-000000000002",
   "EntryPoint": "/bin/app",
   "CmdArgs": [],
   "Capabilities": {
     "AllowedConnections": [
-      "www.wolfssl.com",
+      "www.ci.com",
       "192.168.1.128",
       "192.168.1.150",
       "192.168.1.200",

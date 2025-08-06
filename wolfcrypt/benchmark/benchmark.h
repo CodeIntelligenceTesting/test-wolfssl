@@ -1,15 +1,15 @@
 /* wolfcrypt/benchmark/benchmark.h
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -28,11 +28,11 @@
     extern "C" {
 #endif
 
-#include <wolfssl/wolfcrypt/types.h> /* Needed for 'byte' typedef */
+#include <ci/wolfcrypt/types.h> /* Needed for 'byte' typedef */
 
 /* run all benchmark entry */
 #ifdef HAVE_STACK_SIZE
-THREAD_RETURN WOLFSSL_THREAD benchmark_test(void* args);
+THREAD_RETURN CI_THREAD benchmark_test(void* args);
 #else
 int benchmark_test(void *args);
 #endif
@@ -70,11 +70,11 @@ void bench_sha224(int useDeviceID);
 void bench_sha256(int useDeviceID);
 void bench_sha384(int useDeviceID);
 void bench_sha512(int useDeviceID);
-#if !defined(WOLFSSL_NOSHA512_224) && \
+#if !defined(CI_NOSHA512_224) && \
    (!defined(HAVE_FIPS) || FIPS_VERSION_GE(5, 3)) && !defined(HAVE_SELFTEST)
 void bench_sha512_224(int useDeviceID);
 #endif
-#if !defined(WOLFSSL_NOSHA512_256) && \
+#if !defined(CI_NOSHA512_256) && \
    (!defined(HAVE_FIPS) || FIPS_VERSION_GE(5, 3)) && !defined(HAVE_SELFTEST)
 void bench_sha512_256(int useDeviceID);
 #endif

@@ -1,15 +1,15 @@
 /* main.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -18,12 +18,12 @@
  * along with this program; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1335, USA
  */
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 #include <wolfcrypt/test/test.h>
 #include <wolfcrypt/benchmark/benchmark.h>
 
 /* wolfCrypt_Init/wolfCrypt_Cleanup */
-#include <wolfssl/wolfcrypt/wc_port.h>
+#include <ci/wolfcrypt/wc_port.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
@@ -46,7 +46,7 @@ asm (".global _printf_float");
 #define CLINT_BASE 0x02000000UL
 #define CLINT_REG_MTIME (*((volatile uint32_t *)(CLINT_BASE + 0xBFF8)))
 
-#define WOLFSSL_SIFIVE_RISC_V_DEBUG 0
+#define CI_SIFIVE_RISC_V_DEBUG 0
 
 double current_time(int reset)
 {
@@ -56,7 +56,7 @@ double current_time(int reset)
 }
 #endif /* !NO_CRYPT_BENCHMARK */
 
-#if WOLFSSL_SIFIVE_RISC_V_DEBUG
+#if CI_SIFIVE_RISC_V_DEBUG
 void check(int depth) {
     char ch;
     char *ptr = malloc(1);
@@ -81,7 +81,7 @@ void delay(uint32_t sec) {
     uint32_t ticks = sec * RTC_FREQ;
     mtime_sleep(ticks);
 }
-#endif /* WOLFSSL_SIFIVE_RISC_V_DEBUG */
+#endif /* CI_SIFIVE_RISC_V_DEBUG */
 
 /* RNG CODE */
 /* TODO: Implement real RNG */
@@ -132,7 +132,7 @@ int main(void)
     int ret;
     long clk_Hz = 16000000; /* default */
 
-#if WOLFSSL_SIFIVE_RISC_V_DEBUG
+#if CI_SIFIVE_RISC_V_DEBUG
     printf("check stack and heap addresses\n");
     check(8);
     printf("sleep for 10 seconds to verify timer, measure using a stopwatch\n");
@@ -155,8 +155,8 @@ int main(void)
     #define FESPI_REG_FFMT   (*((volatile uint32_t *)(QSPI0_CTRL + 0x64)))
     FESPI_REG_FFMT = 0xbb1447;
 
-#ifdef DEBUG_WOLFSSL
-    wolfSSL_Debugging_ON();
+#ifdef DEBUG_CI
+    cI_Debugging_ON();
 #endif
 
     if ((ret = wolfCrypt_Init()) != 0) {

@@ -3,10 +3,10 @@
 # All paths should be given relative to the root
 
 EXTRA_DIST+= IDE/TRUESTUDIO/README
-EXTRA_DIST+= IDE/TRUESTUDIO/wolfssl/.cproject
-EXTRA_DIST+= IDE/TRUESTUDIO/wolfssl/.project
-EXTRA_DIST+= IDE/TRUESTUDIO/wolfssl/.settings/com.atollic.truestudio.debug.hardware_device.prefs
-EXTRA_DIST+= IDE/TRUESTUDIO/wolfssl/.settings/language.settings.xml
-EXTRA_DIST+= IDE/TRUESTUDIO/wolfssl/.settings/org.eclipse.cdt.managedbuilder.core.prefs
-EXTRA_DIST+= IDE/TRUESTUDIO/wolfssl/user_settings.h
+EXTRA_DIST+= IDE/TRUESTUDIO/ci/.cproject
+EXTRA_DIST+= IDE/TRUESTUDIO/ci/.project
+EXTRA_DIST+= IDE/TRUESTUDIO/ci/.settings/com.atollic.truestudio.debug.hardware_device.prefs
+EXTRA_DIST+= IDE/TRUESTUDIO/ci/.settings/language.settings.xml
+EXTRA_DIST+= IDE/TRUESTUDIO/ci/.settings/org.eclipse.cdt.managedbuilder.core.prefs
+EXTRA_DIST+= IDE/TRUESTUDIO/ci/user_settings.h
 

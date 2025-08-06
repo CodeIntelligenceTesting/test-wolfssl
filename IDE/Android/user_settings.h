@@ -12,23 +12,23 @@
     #if !defined(__clang__) || \
         (defined(__clang__) && defined(__clang_major__) && __clang_major__ >= 5)
         /* older clang v4 has issue with inline assembly constraints */
-        #define WOLFSSL_ARMASM
+        #define CI_ARMASM
     #endif
 #endif
 
 #if 1 /* SP Assembly Speedups (wPAA) */
-    #define WOLFSSL_SP
-    #define WOLFSSL_SP_SMALL      /* use smaller version of code */
-    #define WOLFSSL_HAVE_SP_RSA
-    #define WOLFSSL_HAVE_SP_DH
-    #define WOLFSSL_HAVE_SP_ECC
-    #ifdef WOLFSSL_ARMASM
-        #define WOLFSSL_SP_ARM64_ASM
+    #define CI_SP
+    #define CI_SP_SMALL      /* use smaller version of code */
+    #define CI_HAVE_SP_RSA
+    #define CI_HAVE_SP_DH
+    #define CI_HAVE_SP_ECC
+    #ifdef CI_ARMASM
+        #define CI_SP_ARM64_ASM
     #endif
 #endif
 
 /* WPA Supplicant Support */
-#define WOLFSSL_WPAS_SMALL
+#define CI_WPAS_SMALL
 #define OPENSSL_ALL
 #define HAVE_THREAD_LS
 
@@ -41,7 +41,7 @@
 #define HAVE_HASHDRBG
 
 #if 1
-    #define WOLFSSL_TLS13
+    #define CI_TLS13
 #endif
 #define WC_RSA_PSS
 #define HAVE_SESSION_TICKET
@@ -49,7 +49,7 @@
 #define HAVE_SUPPORTED_CURVES
 #define HAVE_EXTENDED_MASTER
 #define HAVE_ENCRYPT_THEN_MAC
-#define WOLFSSL_ENCRYPTED_KEYS
+#define CI_ENCRYPTED_KEYS
 #define HAVE_KEYING_MATERIAL
 #define NO_OLD_TLS
 #define NO_CHECK_PRIVATE_KEY
@@ -63,37 +63,37 @@
 
 #define KEEP_OUR_CERT
 #define KEEP_PEER_CERT
-#define WOLFSSL_ALWAYS_VERIFY_CB
-#define WOLFSSL_ALWAYS_KEEP_SNI
+#define CI_ALWAYS_VERIFY_CB
+#define CI_ALWAYS_KEEP_SNI
 #define HAVE_EX_DATA
 #define HAVE_EXT_CACHE
-#define WOLFSSL_EITHER_SIDE
-#define WOLFSSL_PUBLIC_MP
-#define WOLFSSL_DER_LOAD
+#define CI_EITHER_SIDE
+#define CI_PUBLIC_MP
+#define CI_DER_LOAD
 
-#define WOLFSSL_CERT_GEN
-#define WOLFSSL_CERT_EXT
-#define WOLFSSL_CERT_REQ
+#define CI_CERT_GEN
+#define CI_CERT_EXT
+#define CI_CERT_REQ
 
-#define WOLFSSL_KEY_GEN
+#define CI_KEY_GEN
 #define WC_RSA_NO_PADDING
 
-#define WOLFSSL_DH_CONST
+#define CI_DH_CONST
 #define HAVE_FFDHE_2048
 #define HAVE_FFDHE_3072
 #define HAVE_FFDHE_4096
 #define HAVE_DH_DEFAULT_PARAMS
 #ifdef HAVE_FIPS
-    #define WOLFSSL_VALIDATE_FFC_IMPORT
+    #define CI_VALIDATE_FFC_IMPORT
     #define HAVE_FFDHE_Q
 #endif
 
-#define WOLFSSL_SHA224
-#define WOLFSSL_SHA512
-#define WOLFSSL_SHA384
-#define WOLFSSL_NOSHA512_256
-#define WOLFSSL_NOSHA512_224
-#define WOLFSSL_SHA3
+#define CI_SHA224
+#define CI_SHA512
+#define CI_SHA384
+#define CI_NOSHA512_256
+#define CI_NOSHA512_224
+#define CI_SHA3
 
 #define HAVE_HKDF
 #define HAVE_PKCS8
@@ -104,7 +104,7 @@
 #define HAVE_COMP_KEY
 #ifdef HAVE_FIPS
     #define HAVE_ECC_CDH
-    #define WOLFSSL_VALIDATE_ECC_IMPORT
+    #define CI_VALIDATE_ECC_IMPORT
 #endif
 #ifdef __i386
     #define TFM_NO_ASM
@@ -112,18 +112,18 @@
 
 #define HAVE_AESGCM
 #define HAVE_AESCCM
-#define WOLFSSL_AES_DIRECT
-#define WOLFSSL_AES_COUNTER
+#define CI_AES_DIRECT
+#define CI_AES_COUNTER
 #define HAVE_AES_ECB
-#define WOLFSSL_CMAC
+#define CI_CMAC
 
-#define WOLFSSL_BASE64_ENCODE
+#define CI_BASE64_ENCODE
 #define HAVE_CRL
 
 #define NO_DSA
 #define NO_RC4
 #define NO_PSK
-#define WOLFSSL_NO_SHAKE256
+#define CI_NO_SHAKE256
 #define NO_MD4
 #define NO_OLD_MD5_NAME
 #define NO_OLD_SHA_NAMES
@@ -131,8 +131,8 @@
 #define NO_OLD_WC_NAMES
 
 #if 0
-    #define DEBUG_WOLFSSL
-    #define WOLFSSL_ANDROID_DEBUG
+    #define DEBUG_CI
+    #define CI_ANDROID_DEBUG
 #endif
 
 #endif /* _WOLF_USER_SETTINGS_H_ */

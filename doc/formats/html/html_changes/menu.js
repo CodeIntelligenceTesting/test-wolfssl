@@ -5,7 +5,7 @@ function initMenu(relPath,searchEnabled,serverSide,searchPage,search) {
       result+='<ul>';
         if (searchEnabled) {
         if (serverSide) {
-          result += '<li id="wolfssl_search"><div id="MSearchBox" class="MSearchBoxInactive">' +
+          result += '<li id="ci_search"><div id="MSearchBox" class="MSearchBoxInactive">' +
                     '<div class="left">' +
                     '<form id="FSearchBox" action="' + searchPage + '" method="get">' +
                     '<img id="MSearchSelect" src="' + relPath + 'search/mag.png" alt=""/>' +
@@ -16,7 +16,7 @@ function initMenu(relPath,searchEnabled,serverSide,searchPage,search) {
                     '</div><div class="right"></div>' +
                     '</div></li>';
         } else {
-          result += '<li id="wolfssl_search"><div id="MSearchBox" class="MSearchBoxInactive">' +
+          result += '<li id="ci_search"><div id="MSearchBox" class="MSearchBoxInactive">' +
                     '<span class="left">' +
                     '<img id="MSearchSelect" src="' + relPath + 'search/mag_sel.png" ' +
                     'onmouseover="return searchBox.OnSearchSelectShow()" ' +

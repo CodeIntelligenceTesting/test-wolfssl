@@ -1,5 +1,5 @@
 /*!
-    \page wolfssl_API wolfSSL API Reference
+    \page ci_API cI API Reference
     - \ref CertManager
     - \ref Memory
     - \ref openSSL

@@ -2,7 +2,7 @@
     \ingroup Logging
 
     \brief This function registers a logging callback that will be used to
-    handle the wolfSSL log message. By default, if the system supports it
+    handle the cI log message. By default, if the system supports it
     fprintf() to stderr is used but by using this function anything
     can be done by the user.
 
@@ -18,8 +18,8 @@
     int ret = 0;
     // Logging callback prototype
     void MyLoggingCallback(const int logLevel, const char* const logMessage);
-    // Register the custom logging callback with wolfSSL
-    ret = wolfSSL_SetLoggingCb(MyLoggingCallback);
+    // Register the custom logging callback with cI
+    ret = cI_SetLoggingCb(MyLoggingCallback);
     if (ret != 0) {
 	    // failed to set logging callback
     }
@@ -29,17 +29,17 @@
     }
     \endcode
 
-    \sa wolfSSL_Debugging_ON
-    \sa wolfSSL_Debugging_OFF
+    \sa cI_Debugging_ON
+    \sa cI_Debugging_OFF
 */
-int wolfSSL_SetLoggingCb(wolfSSL_Logging_cb log_function);
+int cI_SetLoggingCb(cI_Logging_cb log_function);
 
 /*!
     \ingroup Debug
 
     \brief If logging has been enabled at build time this function turns on
     logging at runtime.  To enable logging at build time use --enable-debug
-    or define DEBUG_WOLFSSL.
+    or define DEBUG_CI.
 
     \return 0 upon success.
     \return NOT_COMPILED_IN is the error that will be returned if logging
@@ -49,13 +49,13 @@ int wolfSSL_SetLoggingCb(wolfSSL_Logging_cb log_function);
 
     _Example_
     \code
-    wolfSSL_Debugging_ON();
+    cI_Debugging_ON();
     \endcode
 
-    \sa wolfSSL_Debugging_OFF
-    \sa wolfSSL_SetLoggingCb
+    \sa cI_Debugging_OFF
+    \sa cI_SetLoggingCb
 */
-int  wolfSSL_Debugging_ON(void);
+int  cI_Debugging_ON(void);
 
 /*!
     \ingroup Debug
@@ -69,10 +69,10 @@ int  wolfSSL_Debugging_ON(void);
 
     _Example_
     \code
-    wolfSSL_Debugging_OFF();
+    cI_Debugging_OFF();
     \endcode
 
-    \sa wolfSSL_Debugging_ON
-    \sa wolfSSL_SetLoggingCb
+    \sa cI_Debugging_ON
+    \sa cI_SetLoggingCb
 */
-void wolfSSL_Debugging_OFF(void);
+void cI_Debugging_OFF(void);

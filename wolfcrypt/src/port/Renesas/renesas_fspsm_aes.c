@@ -1,15 +1,15 @@
 /* renesas_fspsm_aes.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -22,37 +22,37 @@
 #ifdef HAVE_CONFIG_H
     #include <config.h>
 #endif
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #ifndef NO_AES
 
-#if (defined(WOLFSSL_RENESAS_FSPSM_TLS) || \
-     defined(WOLFSSL_RENESAS_FSPSM_CRYPTONLY)) && \
-    !defined(NO_WOLFSSL_RENESAS_FSPSM_AES)
+#if (defined(CI_RENESAS_FSPSM_TLS) || \
+     defined(CI_RENESAS_FSPSM_CRYPTONLY)) && \
+    !defined(NO_CI_RENESAS_FSPSM_AES)
 
-#include <wolfssl/wolfcrypt/wc_port.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/internal.h>
-#include <wolfssl/wolfcrypt/aes.h>
+#include <ci/wolfcrypt/wc_port.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/internal.h>
+#include <ci/wolfcrypt/aes.h>
 #ifdef WOLF_CRYPTO_CB
-    #include <wolfssl/wolfcrypt/cryptocb.h>
+    #include <ci/wolfcrypt/cryptocb.h>
 #endif
-#include "wolfssl/wolfcrypt/port/Renesas/renesas-fspsm-crypt.h"
+#include "ci/wolfcrypt/port/Renesas/renesas-fspsm-crypt.h"
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
 struct Aes;
 
-WOLFSSL_LOCAL void *Renesas_cmn_GetCbCtxBydevId(int devId);
+CI_LOCAL void *Renesas_cmn_GetCbCtxBydevId(int devId);
 
 #define SCE_AES_GCM_AUTH_TAG_SIZE  16
 
-#if defined(WOLFSSL_RENESAS_RSIP)
+#if defined(CI_RENESAS_RSIP)
 extern FSPSM_INSTANCE   gFSPSM_ctrl;
 #endif
 
@@ -70,7 +70,7 @@ typedef fsp_err_t (*aesGcmDecUpdateFn)
 typedef fsp_err_t (*aesGcmDecFinalFn)
         (FSPSM_AESGCM_HANDLE*, uint8_t*, uint32_t*, uint8_t*, uint32_t);
 
-#if defined(WOLFSSL_RENESAS_RSIP)
+#if defined(CI_RENESAS_RSIP)
 /* wrapper for Gcm encrypt init */
 static fsp_err_t _R_RSIP_AES_GCM_EncryptInit(FSPSM_AESGCM_HANDLE* h,
                                         FSPSM_AES_PWKEY k, uint8_t* iv,
@@ -211,7 +211,7 @@ static fsp_err_t _R_RSIP_AESCBC_Cipher_DecryptFinal(FSPSM_AES_HANDLE* h,
  * ctx    The callback context
  * return FSP_SUCCESS(0) on Success, otherwise negative value
  */
-WOLFSSL_LOCAL int  wc_fspsm_AesGcmEncrypt(struct Aes* aes, byte* out,
+CI_LOCAL int  wc_fspsm_AesGcmEncrypt(struct Aes* aes, byte* out,
                               const byte* in, word32 sz,
                               byte* iv, word32 ivSz,
                               byte* authTag, word32 authTagSz,
@@ -234,7 +234,7 @@ WOLFSSL_LOCAL int  wc_fspsm_AesGcmEncrypt(struct Aes* aes, byte* out,
     const uint8_t* iv_l = NULL;
     uint32_t ivSz_l = 0;
 
-#ifdef WOLFSSL_RENESAS_FSPSM_TLS
+#ifdef CI_RENESAS_FSPSM_TLS
     FSPSM_HMAC_WKEY key_client_mac;
     FSPSM_HMAC_WKEY key_server_mac;
 #endif
@@ -247,13 +247,13 @@ WOLFSSL_LOCAL int  wc_fspsm_AesGcmEncrypt(struct Aes* aes, byte* out,
         return BAD_FUNC_ARG;
     }
 
-    if (authTagSz < WOLFSSL_MIN_AUTH_TAG_SZ) {
-        WOLFSSL_MSG("GcmEncrypt authTagSz too small error");
+    if (authTagSz < CI_MIN_AUTH_TAG_SZ) {
+        CI_MSG("GcmEncrypt authTagSz too small error");
         return BAD_FUNC_ARG;
     }
 
     if (aes->ctx.keySize != 16 && aes->ctx.keySize != 32) {
-        WOLFSSL_MSG("keySize is invalid, neither 16 or 32.");
+        CI_MSG("keySize is invalid, neither 16 or 32.");
         return BAD_FUNC_ARG;
     }
 
@@ -284,7 +284,7 @@ WOLFSSL_LOCAL int  wc_fspsm_AesGcmEncrypt(struct Aes* aes, byte* out,
 
         if ((sz > 0 && plainBuf == NULL) ||
             ((sz + delta) > 0 && cipherBuf == NULL) || aTagBuf == NULL) {
-            WOLFSSL_MSG("wc_fspsm_AesGcmEncrypt: buffer allocation failed");
+            CI_MSG("wc_fspsm_AesGcmEncrypt: buffer allocation failed");
             ret = -1;
         }
 
@@ -294,7 +294,7 @@ WOLFSSL_LOCAL int  wc_fspsm_AesGcmEncrypt(struct Aes* aes, byte* out,
             XMEMSET((void*)authTag,   0, authTagSz);
         }
 
-      #if defined(WOLFSSL_RENESAS_FSPSM_TLS)
+      #if defined(CI_RENESAS_FSPSM_TLS)
        if (ret == 0 &&
            info->keyflgs_tls.bits.session_key_set == 1) {
             /* generate AES-GCM session key. The key stored in
@@ -323,7 +323,7 @@ WOLFSSL_LOCAL int  wc_fspsm_AesGcmEncrypt(struct Aes* aes, byte* out,
                     key_server_aes,
                     NULL, NULL);
             if (ret != FSP_SUCCESS) {
-                WOLFSSL_MSG("R_XXX_TLS_SessionKeyGenerate failed");
+                CI_MSG("R_XXX_TLS_SessionKeyGenerate failed");
                 ret = -1;
             }
 
@@ -339,7 +339,7 @@ WOLFSSL_LOCAL int  wc_fspsm_AesGcmEncrypt(struct Aes* aes, byte* out,
                 ivSz_l = ivSz;
             }
             else {
-                WOLFSSL_MSG("AES key for FSP SM is not set.");
+                CI_MSG("AES key for FSP SM is not set.");
                 ret = -1;
             }
         }
@@ -359,7 +359,7 @@ WOLFSSL_LOCAL int  wc_fspsm_AesGcmEncrypt(struct Aes* aes, byte* out,
                 ret = updateFn(&_handle, plainBuf, cipherBuf, sz, NULL, 0UL);
             }
             if (ret != FSP_SUCCESS) {
-                WOLFSSL_MSG("R_XXXX_AesXXXGcmEncryptUpdate2: failed");
+                CI_MSG("R_XXXX_AesXXXGcmEncryptUpdate2: failed");
                 ret = -1;
             }
 
@@ -378,7 +378,7 @@ WOLFSSL_LOCAL int  wc_fspsm_AesGcmEncrypt(struct Aes* aes, byte* out,
                 if (ret == FSP_SUCCESS) {
                    /* copy encrypted data to out */
                     if (sz != dataLen) {
-                        WOLFSSL_MSG("sz is not equal to dataLen!!!!");
+                        CI_MSG("sz is not equal to dataLen!!!!");
                         ret = -1;
                     } else {
                         XMEMCPY(out, cipherBuf, dataLen);
@@ -388,7 +388,7 @@ WOLFSSL_LOCAL int  wc_fspsm_AesGcmEncrypt(struct Aes* aes, byte* out,
                     }
                 }
                 else {
-                    WOLFSSL_MSG("R_SCE_AesxxxGcmEncryptFinal: failed");
+                    CI_MSG("R_SCE_AesxxxGcmEncryptFinal: failed");
                     ret = -1;
                 }
             }
@@ -421,7 +421,7 @@ WOLFSSL_LOCAL int  wc_fspsm_AesGcmEncrypt(struct Aes* aes, byte* out,
  * ctx    The Callback context
  * return FSP_SUCCESS(0) on Success, otherwise negative value
  */
-WOLFSSL_LOCAL int  wc_fspsm_AesGcmDecrypt(struct Aes* aes, byte* out,
+CI_LOCAL int  wc_fspsm_AesGcmDecrypt(struct Aes* aes, byte* out,
                           const byte* in, word32 sz,
                           const byte* iv, word32 ivSz,
                           const byte* authTag, word32 authTagSz,
@@ -444,7 +444,7 @@ WOLFSSL_LOCAL int  wc_fspsm_AesGcmDecrypt(struct Aes* aes, byte* out,
     const uint8_t* iv_l = NULL;
     uint32_t ivSz_l = 0;
 
-#ifdef WOLFSSL_RENESAS_FSPSM_TLS
+#ifdef CI_RENESAS_FSPSM_TLS
     FSPSM_HMAC_WKEY key_client_mac;
     FSPSM_HMAC_WKEY key_server_mac;
 #endif
@@ -456,13 +456,13 @@ WOLFSSL_LOCAL int  wc_fspsm_AesGcmDecrypt(struct Aes* aes, byte* out,
         return BAD_FUNC_ARG;
     }
 
-    if (authTagSz < WOLFSSL_MIN_AUTH_TAG_SZ) {
-        WOLFSSL_MSG("GcmEncrypt authTagSz too small error");
+    if (authTagSz < CI_MIN_AUTH_TAG_SZ) {
+        CI_MSG("GcmEncrypt authTagSz too small error");
         return BAD_FUNC_ARG;
     }
 
     if (aes->ctx.keySize != 16 && aes->ctx.keySize != 32) {
-        WOLFSSL_MSG("keySize is invalid, neither 16 or 32.");
+        CI_MSG("keySize is invalid, neither 16 or 32.");
         return BAD_FUNC_ARG;
     }
 
@@ -498,7 +498,7 @@ WOLFSSL_LOCAL int  wc_fspsm_AesGcmDecrypt(struct Aes* aes, byte* out,
             XMEMCPY(cipherBuf, in, sz);
             XMEMCPY(aTagBuf, authTag, authTagSz);
         }
-       #if defined(WOLFSSL_RENESAS_FSPSM_TLS)
+       #if defined(CI_RENESAS_FSPSM_TLS)
         if (ret == 0 &&
             info->keyflgs_tls.bits.session_key_set == 1) {
             /* generate AES-GCM session key. The key stored in
@@ -527,7 +527,7 @@ WOLFSSL_LOCAL int  wc_fspsm_AesGcmDecrypt(struct Aes* aes, byte* out,
                     key_server_aes,
                     NULL, NULL);
             if (ret != FSP_SUCCESS) {
-                WOLFSSL_MSG("R_XXXX_TLS_SessionKeyGenerate failed");
+                CI_MSG("R_XXXX_TLS_SessionKeyGenerate failed");
                 ret = -1;
             }
         }
@@ -543,7 +543,7 @@ WOLFSSL_LOCAL int  wc_fspsm_AesGcmDecrypt(struct Aes* aes, byte* out,
                 ivSz_l = ivSz;
             }
             else {
-                WOLFSSL_MSG("AES key for FSP SM is not set.");
+                CI_MSG("AES key for FSP SM is not set.");
                 ret = -1;
             }
         }
@@ -564,7 +564,7 @@ WOLFSSL_LOCAL int  wc_fspsm_AesGcmDecrypt(struct Aes* aes, byte* out,
                 ret = updateFn(&_handle, cipherBuf, plainBuf, sz, NULL, 0UL);
             }
             if (ret != FSP_SUCCESS) {
-                WOLFSSL_MSG("R_XXXX_AesXXXGcmDecryptUpdate: failed in decrypt");
+                CI_MSG("R_XXXX_AesXXXGcmDecryptUpdate: failed in decrypt");
                 ret = -1;
             }
 
@@ -579,7 +579,7 @@ WOLFSSL_LOCAL int  wc_fspsm_AesGcmDecrypt(struct Aes* aes, byte* out,
                 if (ret == FSP_SUCCESS) {
                     /* copy plain data to out */
                     if (sz != dataLen) {
-                        WOLFSSL_MSG("sz is not equal to dataLen!!!!");
+                        CI_MSG("sz is not equal to dataLen!!!!");
                         ret = -1;
                     }
                     else {
@@ -587,7 +587,7 @@ WOLFSSL_LOCAL int  wc_fspsm_AesGcmDecrypt(struct Aes* aes, byte* out,
                     }
                 }
                 else {
-                    WOLFSSL_MSG("R_XXXX_AesXXXGcmDecryptFinal: failed");
+                    CI_MSG("R_XXXX_AesXXXGcmDecryptFinal: failed");
                     ret = -1;
                 }
             }
@@ -615,7 +615,7 @@ WOLFSSL_LOCAL int  wc_fspsm_AesGcmDecrypt(struct Aes* aes, byte* out,
  * sz     Length of cipher text/plaintext in bytes
  * return FSP_SUCCESS(0) on Success, otherwise negative value
  */
-WOLFSSL_LOCAL int wc_fspsm_AesCbcEncrypt(struct Aes* aes, byte* out,
+CI_LOCAL int wc_fspsm_AesCbcEncrypt(struct Aes* aes, byte* out,
                                                 const byte* in, word32 sz)
 {
     FSPSM_AES_HANDLE _handle;
@@ -632,7 +632,7 @@ WOLFSSL_LOCAL int wc_fspsm_AesCbcEncrypt(struct Aes* aes, byte* out,
     iv = (uint8_t*)aes->reg;
 
     if ((ret = wc_fspsm_hw_lock()) != 0) {
-        WOLFSSL_MSG("Failed to lock");
+        CI_MSG("Failed to lock");
         return ret;
     }
 
@@ -647,7 +647,7 @@ WOLFSSL_LOCAL int wc_fspsm_AesCbcEncrypt(struct Aes* aes, byte* out,
             iv);
     }
     else {
-        WOLFSSL_MSG("invalid key Size for SCE. Key size is neither 16 or 32.");
+        CI_MSG("invalid key Size for SCE. Key size is neither 16 or 32.");
         wc_fspsm_hw_unlock();
         return -1;
     }
@@ -674,7 +674,7 @@ WOLFSSL_LOCAL int wc_fspsm_AesCbcEncrypt(struct Aes* aes, byte* out,
         }
     }
     else {
-        WOLFSSL_MSG("SCE AES CBC encryption failed");
+        CI_MSG("SCE AES CBC encryption failed");
         ret = -1;
     }
 
@@ -689,7 +689,7 @@ WOLFSSL_LOCAL int wc_fspsm_AesCbcEncrypt(struct Aes* aes, byte* out,
  * sz     Length of cipher text/plaintext in bytes
  * return FSP_SUCCESS(0) on Success, otherwise negative value
  */
-WOLFSSL_LOCAL int wc_fspsm_AesCbcDecrypt(struct Aes* aes, byte* out,
+CI_LOCAL int wc_fspsm_AesCbcDecrypt(struct Aes* aes, byte* out,
                                                     const byte* in, word32 sz)
 {
     FSPSM_AES_HANDLE _handle;
@@ -704,7 +704,7 @@ WOLFSSL_LOCAL int wc_fspsm_AesCbcDecrypt(struct Aes* aes, byte* out,
     iv = (uint8_t*)aes->reg;
 
     if ((ret = wc_fspsm_hw_lock()) != 0) {
-        WOLFSSL_MSG("Failed to lock");
+        CI_MSG("Failed to lock");
         return ret;
     }
 
@@ -743,7 +743,7 @@ WOLFSSL_LOCAL int wc_fspsm_AesCbcDecrypt(struct Aes* aes, byte* out,
             ret = FSPSM_AES256CBCDec_Final(&_handle, out, &dataLength);
     }
     else {
-        WOLFSSL_MSG("SCE AES CBC decryption failed");
+        CI_MSG("SCE AES CBC decryption failed");
         ret = -1;
     }
 
@@ -757,9 +757,9 @@ WOLFSSL_LOCAL int wc_fspsm_AesCbcDecrypt(struct Aes* aes, byte* out,
  * aes    The AES object.
  * return none
  */
-WOLFSSL_LOCAL void wc_fspsm_Aesfree(Aes* aes)
+CI_LOCAL void wc_fspsm_Aesfree(Aes* aes)
 {
-#if defined(WOLFSSL_RENESAS_FSPSM_TLS)
+#if defined(CI_RENESAS_FSPSM_TLS)
     /* In the case of session key, memory is allocated
      * therefore, it should be freed here
      */
@@ -779,7 +779,7 @@ WOLFSSL_LOCAL void wc_fspsm_Aesfree(Aes* aes)
 #endif
 }
 
-#if defined(WOLFSSL_RENESAS_FSPSM_CRYPTONLY)
+#if defined(CI_RENESAS_FSPSM_CRYPTONLY)
 int wc_AesSetKey(Aes* aes, const byte* userKey, word32 keylen,
     const byte* iv, int dir)
 {
@@ -795,7 +795,7 @@ int wc_AesSetKey(Aes* aes, const byte* userKey, word32 keylen,
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_AES_COUNTER
+#ifdef CI_AES_COUNTER
     aes->left = 0;
 #endif
 
@@ -810,7 +810,7 @@ int wc_AesSetKey(Aes* aes, const byte* userKey, word32 keylen,
     return wc_AesSetIV(aes, iv);
 }
 #endif
-#endif /* WOLFSSL_RENESAS_FSPSM_TLS
-          WOLFSSL_RENESAS_FSPSM_CRYPTONLY
-          NO_WOLFSSL_RENESAS_FSPSM_AES */
+#endif /* CI_RENESAS_FSPSM_TLS
+          CI_RENESAS_FSPSM_CRYPTONLY
+          NO_CI_RENESAS_FSPSM_AES */
 #endif /* NO_AES */

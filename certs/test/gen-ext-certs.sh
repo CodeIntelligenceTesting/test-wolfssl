@@ -33,16 +33,16 @@ x509_extensions    = v3_ca
 C             = AU
 ST            = Queensland
 L             = Brisbane
-O             = wolfSSL Inc
+O             = cI Inc
 OU            = Engineering
-CN            = www.wolfssl.com
+CN            = www.ci.com
 
 [ v3_ca ]
 subjectKeyIdentifier = hash
 authorityKeyIdentifier = keyid:always,issuer
 basicConstraints = critical, CA:true, pathlen:0
 keyUsage = critical, digitalSignature, cRLSign, keyCertSign
-nameConstraints = critical,permitted;email:.wolfssl.com
+nameConstraints = critical,permitted;email:.ci.com
 nsComment       = "Testing name constraints"
 
 EOF
@@ -62,16 +62,16 @@ x509_extensions    = v3_ca
 C             = AU
 ST            = Queensland
 L             = Brisbane
-O             = wolfSSL Inc
+O             = cI Inc
 OU            = Engineering
-CN            = www.wolfssl.com
+CN            = www.ci.com
 
 [ v3_ca ]
 subjectKeyIdentifier = hash
 authorityKeyIdentifier = keyid:always,issuer
 basicConstraints = critical, CA:true, pathlen:0
 keyUsage = critical, digitalSignature, cRLSign, keyCertSign
-nameConstraints = critical,permitted;email:.wolfssl.com, permitted;email:.example.com
+nameConstraints = critical,permitted;email:.ci.com, permitted;email:.example.com
 nsComment       = "Testing name constraints"
 
 EOF
@@ -93,16 +93,16 @@ x509_extensions    = v3_ca
 C             = AU
 ST            = Queensland
 L             = Brisbane
-O             = wolfSSL Inc
+O             = cI Inc
 OU            = Engineering
-CN            = www.wolfssl.com
+CN            = www.ci.com
 
 [ v3_ca ]
 subjectKeyIdentifier = hash
 authorityKeyIdentifier = keyid:always,issuer
 basicConstraints = critical, CA:true, pathlen:0
 keyUsage = critical, digitalSignature, cRLSign, keyCertSign
-nameConstraints = critical,permitted;DNS:wolfssl.com, permitted;DNS:example.com
+nameConstraints = critical,permitted;DNS:ci.com, permitted;DNS:example.com
 nsComment       = "Testing name constraints"
 
 EOF
@@ -123,16 +123,16 @@ x509_extensions    = v3_ca
 C             = AU
 ST            = Queensland
 L             = Brisbane
-O             = wolfSSL Inc
+O             = cI Inc
 OU            = Engineering
-CN            = www.wolfssl.com
+CN            = www.ci.com
 
 [ v3_ca ]
 subjectKeyIdentifier = hash
 authorityKeyIdentifier = keyid:always,issuer
 basicConstraints = critical, CA:true, pathlen:0
 keyUsage = critical, digitalSignature, cRLSign, keyCertSign
-nameConstraints = critical,permitted;DNS:example, permitted;email:.wolfssl.com
+nameConstraints = critical,permitted;DNS:example, permitted;email:.ci.com
 nsComment       = "Testing name constraints"
 
 EOF
@@ -153,10 +153,10 @@ x509_extensions    = v3_ca
 C             = AU
 ST            = Queensland
 L             = Brisbane
-O             = wolfSSL Inc
+O             = cI Inc
 OU            = Engineering
-CN            = www.wolfssl.com
-emailAddress  = support@wolfssl.com
+CN            = www.ci.com
+emailAddress  = support@ci.com
 
 [ v3_ca ]
 inhibitAnyPolicy = critical,1
@@ -178,10 +178,10 @@ x509_extensions    = v3_ca
 C             = AU
 ST            = Queensland
 L             = Brisbane
-O             = wolfSSL Inc
+O             = cI Inc
 OU            = Engineering
-CN            = www.wolfssl.com
-emailAddress  = support@wolfssl.com
+CN            = www.ci.com
+emailAddress  = support@ci.com
 
 [ v3_ca ]
 nsCertType       = critical,server
@@ -206,7 +206,7 @@ ST            = Montana
 L             = Bozeman
 O             = Sawtooth
 OU            = Consulting
-CN            = www.wolfssl.com
+CN            = www.ci.com
 emailAddress  = info@wolfsssl.com
 
 [constraints]
@@ -236,7 +236,7 @@ ST            = Montana
 L             = Bozeman
 O             = Sawtooth
 OU            = Consulting
-CN            = www.wolfssl.com
+CN            = www.ci.com
 emailAddress  = info@wolfsssl.com
 
 [constraints]
@@ -267,7 +267,7 @@ ST            = Montana
 L             = Bozeman
 O             = Sawtooth
 OU            = Consulting
-CN            = www.wolfssl.com
+CN            = www.ci.com
 emailAddress  = info@wolfsssl.com
 jurisdictionC = US
 jurisdictionST = California
@@ -293,16 +293,16 @@ x509_extensions    = v3_ca
 C             = AU
 ST            = Queensland
 L             = Brisbane
-O             = wolfSSL Inc
+O             = cI Inc
 OU            = Engineering
-CN            = www.wolfssl.com
-emailAddress  = support@wolfssl.com
+CN            = www.ci.com
+emailAddress  = support@ci.com
 postalCode    = 56-131
 street        = Main St
 
 [ v3_ca ]
 nsCertType       = server
-crlDistributionPoints = URI:http://www.wolfssl.com/crl.pem
+crlDistributionPoints = URI:http://www.ci.com/crl.pem
 extendedKeyUsage = serverAuth
 subjectKeyIdentifier = hash
 authorityKeyIdentifier = keyid:always,issuer:always
@@ -325,9 +325,9 @@ x509_extensions     = extensions
 C  = US
 ST = Montana
 L  = Bozeman
-O  = wolfSSL Inc
+O  = cI Inc
 OU = Engineering
-CN = www.wolfssl.com
+CN = www.ci.com
 
 [ extensions ]
 basicConstraints=critical,CA:true
@@ -393,9 +393,9 @@ x509_extensions     = extensions
 C  = US
 ST = Montana
 L  = Bozeman
-O  = wolfSSL Inc
+O  = cI Inc
 OU = Engineering
-CN = www.wolfssl.com
+CN = www.ci.com
 
 [ extensions ]
 subjectAltName = @alt_names

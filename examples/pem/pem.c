@@ -1,15 +1,15 @@
 /* pem.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,21 +23,21 @@
     #include <config.h>
 #endif
 
-#ifndef WOLFSSL_USER_SETTINGS
-    #include <wolfssl/options.h>
+#ifndef CI_USER_SETTINGS
+    #include <ci/options.h>
 #endif
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/asn_public.h>
-#include <wolfssl/wolfcrypt/coding.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/random.h>
-#include <wolfssl/wolfcrypt/wc_encrypt.h>
-#ifdef DEBUG_WOLFSSL
-    #include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/asn_public.h>
+#include <ci/wolfcrypt/coding.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/random.h>
+#include <ci/wolfcrypt/wc_encrypt.h>
+#ifdef DEBUG_CI
+    #include <ci/wolfcrypt/logging.h>
 #endif
 #include <stdio.h>
 
-#if defined(WOLFSSL_PEM_TO_DER) && !defined(NO_FILESYSTEM)
+#if defined(CI_PEM_TO_DER) && !defined(NO_FILESYSTEM)
 
 /* Increment allocated data by this much. */
 #define DATA_INC_LEN        256
@@ -170,7 +170,7 @@ static int WriteFile(FILE* fp, const char* data, word32 len)
 /* List of known PEM types. */
 static const String2Val type_map[] = {
     { "CERTIFICATE"          , CERT_TYPE                 },
-#ifdef WOLFSSL_CERT_REQ
+#ifdef CI_CERT_REQ
     { "CERTIFICATE REQUEST"  , CERTREQ_TYPE              },
 #endif
 #ifndef NO_DH
@@ -220,7 +220,7 @@ static int StringToType(const char* str, int* type)
     return ret;
 }
 
-#if defined(WOLFSSL_ENCRYPTED_KEYS) && !defined(NO_PWDBASED)
+#if defined(CI_ENCRYPTED_KEYS) && !defined(NO_PWDBASED)
 /* Password callback for returning the password set in the user data.
  *
  * @param [out] passwd    Password buffer.
@@ -423,8 +423,8 @@ static int ConvPemToDer(char* in, word32 offset, word32 len, DerBuffer** der,
     return ret;
 }
 
-#ifdef WOLFSSL_DER_TO_PEM
-#if defined(WOLFSSL_ENCRYPTED_KEYS) && !defined(NO_PWDBASED)
+#ifdef CI_DER_TO_PEM
+#if defined(CI_ENCRYPTED_KEYS) && !defined(NO_PWDBASED)
 /* List of known PBE algorithms. */
 static const String2Val pbe_map[] = {
 #ifndef NO_SHA
@@ -652,12 +652,12 @@ const char* usage[] = {
     "  -in              name of file to read (uses stdin otherwise)",
     "  -out             name of file to write to (uses stdout otherwise)",
     "  -o --offset      offset into file where data to convert starts",
-#if defined(WOLFSSL_ENCRYPTED_KEYS) && !defined(NO_PWDBASED)
+#if defined(CI_ENCRYPTED_KEYS) && !defined(NO_PWDBASED)
     "  -p --pass        password to use with encrypted keys",
 #endif
-#ifdef WOLFSSL_DER_TO_PEM
+#ifdef CI_DER_TO_PEM
     "  -d --der         input is DER and output is PEM",
-#if defined(WOLFSSL_ENCRYPTED_KEYS) && !defined(NO_PWDBASED)
+#if defined(CI_ENCRYPTED_KEYS) && !defined(NO_PWDBASED)
     "  --padding        Remove padding on decrypted data",
     "  -e --encrypt     DER key is to be encrypted",
     "  -v --pbe-ver     PBE version to use when encrypting key (see below)",
@@ -667,8 +667,8 @@ const char* usage[] = {
     "  -s --salt-sz     length, in bytes, of salt to generate - 0-64",
 #endif
 #endif
-#ifdef DEBUG_WOLFSSL
-    "  -l --log         turn on wolfSSL logging",
+#ifdef DEBUG_CI
+    "  -l --log         turn on cI logging",
 #endif
     "",
 };
@@ -681,7 +681,7 @@ const struct string_usage_st {
     int len;
 } known_strings[] = {
     { "Known PEM header/trailer strings:", type_map   , TYPE_MAP_LEN    },
-#if defined(WOLFSSL_DER_TO_PEM) && defined(WOLFSSL_ENCRYPTED_KEYS) && \
+#if defined(CI_DER_TO_PEM) && defined(CI_ENCRYPTED_KEYS) && \
     !defined(NO_PWDBASED)
     { "Known PBE version strings:"       , pbe_ver_map, PBE_VER_MAP_LEN },
     { "Known PBE strings:"               , pbe_map    , PBE_MAP_LEN     },
@@ -738,7 +738,7 @@ int main(int argc, char* argv[])
     DerBuffer* der = NULL;
     EncryptedInfo info;
     int padding = 0;
-#if defined(WOLFSSL_DER_TO_PEM) && defined(WOLFSSL_ENCRYPTED_KEYS) && \
+#if defined(CI_DER_TO_PEM) && defined(CI_ENCRYPTED_KEYS) && \
     !defined(NO_PWDBASED)
     int enc_der = 0;
     unsigned char* enc = NULL;
@@ -749,7 +749,7 @@ int main(int argc, char* argv[])
     int pbe = ENC_PKCS8_PBES2;
     int pbe_alg = ENC_PKCS8_ALG_AES256CBC;
 #endif
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     int log = 0;
 #endif
 
@@ -809,7 +809,7 @@ int main(int argc, char* argv[])
             }
             offset = (word32)strtoul(argv[0], NULL, 10);
         }
-#if defined(WOLFSSL_ENCRYPTED_KEYS) && !defined(NO_PWDBASED)
+#if defined(CI_ENCRYPTED_KEYS) && !defined(NO_PWDBASED)
         /* Password to use when encrypting or decrypting keys with PEM. */
         else if ((strcmp(argv[0], "-p") == 0) ||
                  (strcmp(argv[0], "--pass") == 0)) {
@@ -823,13 +823,13 @@ int main(int argc, char* argv[])
             info.passwd_userdata = argv[0];
         }
 #endif
-#ifdef WOLFSSL_DER_TO_PEM
+#ifdef CI_DER_TO_PEM
         /* Input is DER and we are converting to PEM. */
         else if ((strcmp(argv[0], "-d") == 0) ||
                  (strcmp(argv[0], "--der") == 0)) {
             pem = 0;
         }
-#if defined(WOLFSSL_ENCRYPTED_KEYS) && !defined(NO_PWDBASED)
+#if defined(CI_ENCRYPTED_KEYS) && !defined(NO_PWDBASED)
         /* Remove padding leftover from decryption. */
         else if (strcmp(argv[0], "--padding") == 0) {
             padding = 1;
@@ -905,9 +905,9 @@ int main(int argc, char* argv[])
                 return 1;
             }
         }
-#endif /* WOLFSSL_ENCRYPTED_KEYS !NO_PWDBASED */
-#endif /* WOLFSSL_DER_TO_PEM */
-#ifdef DEBUG_WOLFSSL
+#endif /* CI_ENCRYPTED_KEYS !NO_PWDBASED */
+#endif /* CI_DER_TO_PEM */
+#ifdef DEBUG_CI
         /* Turn on logging. */
         else if ((strcmp(argv[0], "-l") == 0) ||
                  (strcmp(argv[0], "--log") == 0)) {
@@ -931,9 +931,9 @@ int main(int argc, char* argv[])
         argv++;
     }
 
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     if (log) {
-        wolfSSL_Debugging_ON();
+        cI_Debugging_ON();
     }
 #endif
 
@@ -941,7 +941,7 @@ int main(int argc, char* argv[])
     if (type_str != NULL) {
         ret = StringToType(type_str, &type);
     }
-#if defined(WOLFSSL_DER_TO_PEM) && defined(WOLFSSL_ENCRYPTED_KEYS) && \
+#if defined(CI_DER_TO_PEM) && defined(CI_ENCRYPTED_KEYS) && \
     !defined(NO_PWDBASED)
     /* Check whether we are encrypting DER. */
     if ((!pem) && (type == PKCS8_ENC_PRIVATEKEY_TYPE)) {
@@ -964,8 +964,8 @@ int main(int argc, char* argv[])
         }
     }
     else {
-#ifdef WOLFSSL_DER_TO_PEM
-    #if defined(WOLFSSL_ENCRYPTED_KEYS) && !defined(NO_PWDBASED)
+#ifdef CI_DER_TO_PEM
+    #if defined(CI_ENCRYPTED_KEYS) && !defined(NO_PWDBASED)
         if (enc_der) {
             /* Encrypt DER first. */
             ret = EncryptDer(in + offset, in_len - offset,
@@ -978,13 +978,13 @@ int main(int argc, char* argv[])
             }
         }
         else
-    #endif /* WOLFSSL_ENCRYPTED_KEYS && !NO_PWDBASED */
+    #endif /* CI_ENCRYPTED_KEYS && !NO_PWDBASED */
         {
             /* Convert DER data to PEM. */
             ret = ConvDerToPem(in, offset, in_len, &out, &out_len, type, NULL);
         }
 #else
-        fprintf(stderr, "DER to PEM not supported by wolfSSL\n");
+        fprintf(stderr, "DER to PEM not supported by cI\n");
         ret = 1;
 #endif
     }
@@ -1012,7 +1012,7 @@ int main(int argc, char* argv[])
     else if (out != NULL) {
         free(out);
     }
-#if defined(WOLFSSL_DER_TO_PEM) && defined(WOLFSSL_ENCRYPTED_KEYS) && \
+#if defined(CI_DER_TO_PEM) && defined(CI_ENCRYPTED_KEYS) && \
     !defined(NO_PWDBASED)
     if (enc != NULL) {
         free(enc);
@@ -1045,4 +1045,4 @@ int main(int argc, char* argv[])
     return 0;
 }
 
-#endif /* WOLFSSL_PEM_TO_DER && !NO_FILESYSTEM */
+#endif /* CI_PEM_TO_DER && !NO_FILESYSTEM */

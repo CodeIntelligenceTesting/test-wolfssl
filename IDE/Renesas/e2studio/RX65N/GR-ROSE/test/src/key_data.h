@@ -1,15 +1,15 @@
 /* key_data.h
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -26,10 +26,10 @@
 #ifndef KEY_DATA_H_
 #define KEY_DATA_H_
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 
-#if defined(WOLFSSL_RENESAS_TSIP)
+#if defined(CI_RENESAS_TSIP)
 
 #include "r_tsip_rx_if.h"
 
@@ -63,6 +63,6 @@ extern const unsigned char          client_cert_der_sign[];
 extern const int                    sizeof_ca_cert_der;
 
 
-#endif /* WOLFSSL_RENESAS_TSIP */
+#endif /* CI_RENESAS_TSIP */
 #endif /* KEY_DATA_H_ */
 

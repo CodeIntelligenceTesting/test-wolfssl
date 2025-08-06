@@ -21,9 +21,9 @@ RUN git checkout -t origin/${YOCTO_VERSION} -b ${YOCTO_VERSION} && git pull
 
 # This arg is to be able to force a rebuild starting from this line
 ARG DUMMY=date
-RUN DUMMY=${DUMMY} git clone --single-branch --branch=master https://github.com/wolfssl/meta-wolfssl.git && \
+RUN DUMMY=${DUMMY} git clone --single-branch --branch=master https://github.com/ci/meta-ci.git && \
     /bin/bash -c "source oe-init-build-env" && \
-    echo 'IMAGE_INSTALL:append = " wolfssl wolfclu wolfssh wolfmqtt wolftpm wolfclu "' >> /opt/poky/build/conf/local.conf && \
-    sed -i '/\/opt\/poky\/meta-poky \\/a \\t/opt/poky/meta-wolfssl \\' /opt/poky/build/conf/bblayers.conf
+    echo 'IMAGE_INSTALL:append = " ci wolfclu wolfssh wolfmqtt wolftpm wolfclu "' >> /opt/poky/build/conf/local.conf && \
+    sed -i '/\/opt\/poky\/meta-poky \\/a \\t/opt/poky/meta-ci \\' /opt/poky/build/conf/bblayers.conf
 
 RUN /bin/bash -c "source oe-init-build-env && bitbake core-image-minimal"

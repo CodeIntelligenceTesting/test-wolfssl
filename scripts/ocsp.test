@@ -70,7 +70,7 @@ else
     GR_RESULT=1
 fi
 
-if test -n "$WOLFSSL_OCSP_TEST"; then
+if test -n "$CI_OCSP_TEST"; then
     # check that both passed
     if [ $GL_RESULT -eq 0 ] && [ $GR_RESULT -eq 0 ]; then
         printf '\n\n%s\n' "Both OCSP connection to globalsign and google passed"
@@ -81,12 +81,12 @@ if test -n "$WOLFSSL_OCSP_TEST"; then
         printf '%s\n' "this continues to occur should be investigated"
         exit 0
     else
-        # Unlike other environment variables the intent of WOLFSSL_OCSP_TEST
+        # Unlike other environment variables the intent of CI_OCSP_TEST
         # is to indicate a requirement for both tests to pass. If variable is
         # set and either tests fail then whole case fails. Do not set the
         # variable if either case passing is to be considered a success.
         printf '\n\n%s\n' "One of the OCSP connections to either globalsign or"
-        printf '%s\n' "google failed, however since WOLFSSL_OCSP_TEST is set"
+        printf '%s\n' "google failed, however since CI_OCSP_TEST is set"
         printf '%s\n' "the test is considered to have failed"
         printf '%s\n' "Test Failed!"
         exit 1
@@ -98,7 +98,7 @@ else
         printf '%s\n' "Test Failed!"
         exit 77
     else
-        printf '\n\n%s\n' "WOLFSSL_OCSP_TEST NOT set, and 1 of the tests passed"
+        printf '\n\n%s\n' "CI_OCSP_TEST NOT set, and 1 of the tests passed"
         printf '%s\n' "Test Passed!"
         exit 0
     fi

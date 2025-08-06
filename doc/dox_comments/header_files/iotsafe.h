@@ -2,24 +2,24 @@
     \ingroup IoTSafe
     \brief This function enables the IoT-Safe support on the given context.
 
-    \param ctx pointer to the WOLFSSL_CTX object on which the IoT-safe support must be enabled
+    \param ctx pointer to the CI_CTX object on which the IoT-safe support must be enabled
     \return 0 on success
     \return WC_HW_E on hardware error
 
     _Example_
     \code
-    WOLFSSL_CTX *ctx;
-    ctx = wolfSSL_CTX_new(wolfTLSv1_2_client_method());
+    CI_CTX *ctx;
+    ctx = cI_CTX_new(wolfTLSv1_2_client_method());
     if (!ctx)
         return NULL;
-    wolfSSL_CTX_iotsafe_enable(ctx);
+    cI_CTX_iotsafe_enable(ctx);
     \endcode
 
-    \sa wolfSSL_iotsafe_on
+    \sa cI_iotsafe_on
     \sa wolfIoTSafe_SetCSIM_read_cb
     \sa wolfIoTSafe_SetCSIM_write_cb
 */
-int wolfSSL_CTX_iotsafe_enable(WOLFSSL_CTX *ctx);
+int cI_CTX_iotsafe_enable(CI_CTX *ctx);
 
 
 /*!
@@ -27,10 +27,10 @@ int wolfSSL_CTX_iotsafe_enable(WOLFSSL_CTX *ctx);
     \brief This function connects the IoT-Safe TLS callbacks to the given SSL session.
     \brief This should be called to connect a SSL session to IoT-Safe applet when the
            ID of the slots are one-byte long.
-           If IoT-SAFE slots have an ID of two or more bytes, \ref wolfSSL_iotsafe_on_ex "wolfSSL_iotsafe_on_ex()"
+           If IoT-SAFE slots have an ID of two or more bytes, \ref cI_iotsafe_on_ex "cI_iotsafe_on_ex()"
            should be used instead.
 
-    \param ssl pointer to the WOLFSSL object where the callbacks will be enabled
+    \param ssl pointer to the CI object where the callbacks will be enabled
     \param privkey_id id of the iot-safe applet slot containing the private key for the host
     \param ecdh_keypair_slot id of the iot-safe applet slot to store the ECDH keypair
     \param peer_pubkey_slot id of the iot-safe applet slot to store the other endpoint's public key for ECDH
@@ -47,33 +47,33 @@ int wolfSSL_CTX_iotsafe_enable(WOLFSSL_CTX *ctx);
     #define PEER_PUBKEY_ID 0x04
     #define PEER_CERT_ID 0x05
     // Create new ssl session
-    WOLFSSL *ssl;
-    ssl = wolfSSL_new(ctx);
+    CI *ssl;
+    ssl = cI_new(ctx);
     if (!ssl)
         return NULL;
     // Enable IoT-Safe and associate key slots
-    ret = wolfSSL_CTX_iotsafe_enable(ctx);
+    ret = cI_CTX_iotsafe_enable(ctx);
     if (ret == 0) {
-        ret = wolfSSL_iotsafe_on(ssl, PRIVKEY_ID, ECDH_KEYPAIR_ID, PEER_PUBKEY_ID, PEER_CERT_ID);
+        ret = cI_iotsafe_on(ssl, PRIVKEY_ID, ECDH_KEYPAIR_ID, PEER_PUBKEY_ID, PEER_CERT_ID);
     }
     \endcode
 
-    \sa wolfSSL_iotsafe_on_ex
-    \sa wolfSSL_CTX_iotsafe_enable
+    \sa cI_iotsafe_on_ex
+    \sa cI_CTX_iotsafe_enable
 */
-int wolfSSL_iotsafe_on(WOLFSSL *ssl, byte privkey_id,
+int cI_iotsafe_on(CI *ssl, byte privkey_id,
        byte ecdh_keypair_slot, byte peer_pubkey_slot, byte peer_cert_slot);
 
 
 /*!
     \ingroup IoTSafe
     \brief This function connects the IoT-Safe TLS callbacks to the given SSL session.
-           This is equivalent to \ref wolfSSL_iotsafe_on "wolfSSL_iotsafe_on" except that the IDs for the IoT-SAFE
+           This is equivalent to \ref cI_iotsafe_on "cI_iotsafe_on" except that the IDs for the IoT-SAFE
            slots can be passed by reference, and the length of the ID fields can be specified via
            the parameter "id_size".
 
 
-    \param ssl pointer to the WOLFSSL object where the callbacks will be enabled
+    \param ssl pointer to the CI object where the callbacks will be enabled
     \param privkey_id pointer to the id of the iot-safe applet slot containing the private key for the host
     \param ecdh_keypair_slot pointer to the id of the iot-safe applet slot to store the ECDH keypair
     \param peer_pubkey_slot pointer to the of id the iot-safe applet slot to store the other endpoint's public key for ECDH
@@ -100,21 +100,21 @@ int wolfSSL_iotsafe_on(WOLFSSL *ssl, byte privkey_id,
 
 
     // Create new ssl session
-    WOLFSSL *ssl;
-    ssl = wolfSSL_new(ctx);
+    CI *ssl;
+    ssl = cI_new(ctx);
     if (!ssl)
         return NULL;
     // Enable IoT-Safe and associate key slots
-    ret = wolfSSL_CTX_iotsafe_enable(ctx);
+    ret = cI_CTX_iotsafe_enable(ctx);
     if (ret == 0) {
-        ret = wolfSSL_CTX_iotsafe_on_ex(ssl, &privkey, &ecdh_keypair, &peer_pubkey, &peer_cert, ID_SIZE);
+        ret = cI_CTX_iotsafe_on_ex(ssl, &privkey, &ecdh_keypair, &peer_pubkey, &peer_cert, ID_SIZE);
     }
     \endcode
 
-    \sa wolfSSL_iotsafe_on
-    \sa wolfSSL_CTX_iotsafe_enable
+    \sa cI_iotsafe_on
+    \sa cI_CTX_iotsafe_enable
 */
-int wolfSSL_iotsafe_on_ex(WOLFSSL *ssl, byte *privkey_id,
+int cI_iotsafe_on_ex(CI *ssl, byte *privkey_id,
        byte *ecdh_keypair_slot, byte *peer_pubkey_slot, byte *peer_cert_slot, word16 id_size);
 
 
@@ -141,7 +141,7 @@ int wolfSSL_iotsafe_on_ex(WOLFSSL *ssl, byte *privkey_id,
 
     \sa wolfIoTSafe_SetCSIM_write_cb
 */
-void wolfIoTSafe_SetCSIM_read_cb(wolfSSL_IOTSafe_CSIM_read_cb rf);
+void wolfIoTSafe_SetCSIM_read_cb(cI_IOTSafe_CSIM_read_cb rf);
 
 /*!
     \ingroup IoTSafe
@@ -161,7 +161,7 @@ void wolfIoTSafe_SetCSIM_read_cb(wolfSSL_IOTSafe_CSIM_read_cb rf);
 
     \sa wolfIoTSafe_SetCSIM_read_cb
 */
-void wolfIoTSafe_SetCSIM_write_cb(wolfSSL_IOTSafe_CSIM_write_cb wf);
+void wolfIoTSafe_SetCSIM_write_cb(cI_IOTSafe_CSIM_write_cb wf);
 
 
 
@@ -202,7 +202,7 @@ int wolfIoTSafe_GetRandom(unsigned char* out, word32 sz);
     printf("Loaded Client certificate from IoT-Safe, size = %lu\n", cert_buffer_size);
 
     // Use the certificate buffer as identity for the TLS client context
-    if (wolfSSL_CTX_use_certificate_buffer(cli_ctx, cert_buffer,
+    if (cI_CTX_use_certificate_buffer(cli_ctx, cert_buffer,
                 cert_buffer_size, SSL_FILETYPE_ASN1) != SSL_SUCCESS) {
         printf("Cannot load client cert\n");
         return -1;
@@ -245,7 +245,7 @@ int wolfIoTSafe_GetCert(uint8_t id, unsigned char *output, unsigned long sz);
     printf("Loaded Client certificate from IoT-Safe, size = %lu\n", cert_buffer_size);
 
     // Use the certificate buffer as identity for the TLS client context
-    if (wolfSSL_CTX_use_certificate_buffer(cli_ctx, cert_buffer,
+    if (cI_CTX_use_certificate_buffer(cli_ctx, cert_buffer,
                 cert_buffer_size, SSL_FILETYPE_ASN1) != SSL_SUCCESS) {
         printf("Cannot load client cert\n");
         return -1;

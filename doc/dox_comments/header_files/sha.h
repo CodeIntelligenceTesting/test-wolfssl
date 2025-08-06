@@ -12,7 +12,7 @@
     \code
     Sha sha[1];
     if ((ret = wc_InitSha(sha)) != 0) {
-       WOLFSSL_MSG("wc_InitSha failed");
+       CI_MSG("wc_InitSha failed");
     }
     else {
        wc_ShaUpdate(sha, data, len);
@@ -45,7 +45,7 @@ int wc_InitSha(wc_Sha*);
     word32 len = sizeof(data);
 
     if ((ret = wc_InitSha(sha)) != 0) {
-       WOLFSSL_MSG("wc_InitSha failed");
+       CI_MSG("wc_InitSha failed");
     }
     else {
        wc_ShaUpdate(sha, data, len);
@@ -77,7 +77,7 @@ int wc_ShaUpdate(wc_Sha* sha, const byte* data, word32 len);
     word32 len = sizeof(data);
 
     if ((ret = wc_InitSha(sha)) != 0) {
-       WOLFSSL_MSG("wc_InitSha failed");
+       CI_MSG("wc_InitSha failed");
     }
     else {
        wc_ShaUpdate(sha, data, len);
@@ -95,7 +95,7 @@ int wc_ShaFinal(wc_Sha* sha, byte* hash);
     \ingroup SHA
 
     \brief Used to clean up memory used by an initialized Sha struct.
-    Note: this is only supported if you have WOLFSSL_TI_HASH defined.
+    Note: this is only supported if you have CI_TI_HASH defined.
 
     \return No returns.
 
@@ -130,7 +130,7 @@ void wc_ShaFree(wc_Sha*);
     \code
     Sha sha[1];
     if ((ret = wc_InitSha(sha)) != 0) {
-    WOLFSSL_MSG("wc_InitSha failed");
+    CI_MSG("wc_InitSha failed");
     }
     else {
         wc_ShaUpdate(sha, data, len);

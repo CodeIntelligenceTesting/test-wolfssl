@@ -1,21 +1,21 @@
 
 /* wolfSSH */
-#define WOLFSSL_PUBLIC_MP
+#define CI_PUBLIC_MP
 
 /* TLS1.3 */
-#define WOLFSSL_TLS13
+#define CI_TLS13
 #define HAVE_TLS_EXTENSIONS
 #define HAVE_SUPPORTED_CURVES
 #define HAVE_FFDHE_2048
 #define HAVE_THREAD_LS
 
 /* SP optimization */
-#define WOLFSSL_HAVE_SP_RSA
-#define WOLFSSL_HAVE_SP_DH
-#define WOLFSSL_SP_4096
-#define WOLFSSL_HAVE_SP_ECC
+#define CI_HAVE_SP_RSA
+#define CI_HAVE_SP_DH
+#define CI_SP_4096
+#define CI_HAVE_SP_ECC
 #define HAVE_ECC384
-#define WOLFSSL_SP_384
+#define CI_SP_384
 
 /* Hardening */
 #define TFM_TIMING_RESISTANT
@@ -24,19 +24,19 @@
 
 /* Default Cyphers */
 #define HAVE_AESGCM
-#define WOLFSSL_SHA512
-#define WOLFSSL_SHA384
+#define CI_SHA512
+#define CI_SHA384
 #define HAVE_HKDF
 #define NO_DSA
 #define HAVE_ECC
 #define TFM_ECC256
 #define ECC_SHAMIR
 #define WC_RSA_PSS
-#define WOLFSSL_BASE64_ENCODE
+#define CI_BASE64_ENCODE
 #define NO_RC4
-#define WOLFSSL_SHA224
-#define WOLFSSL_SHA3
-#define WOLFSSL_SHAKE256
+#define CI_SHA224
+#define CI_SHA3
+#define CI_SHAKE256
 #define HAVE_POLY1305
 #define HAVE_ONE_TIME_AUTH
 #define HAVE_CHACHA
@@ -53,7 +53,7 @@
 #define WC_NO_ASYNC_THREADING
 #define HAVE_DH_DEFAULT_PARAMS
 #define NO_DES3
-#define WOLFSSL_DH_CONST
+#define CI_DH_CONST
 
 /* MQX */
 #define FREESCALE_MQX

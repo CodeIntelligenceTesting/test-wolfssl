@@ -1,15 +1,15 @@
 /* dtls13.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,23 +23,23 @@
 #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
 
-#include <wolfssl/error-ssl.h>
-#include <wolfssl/internal.h>
-#include <wolfssl/ssl.h>
-#include <wolfssl/wolfcrypt/aes.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/kdf.h>
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/types.h>
+#include <ci/error-ssl.h>
+#include <ci/internal.h>
+#include <ci/ssl.h>
+#include <ci/wolfcrypt/aes.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/kdf.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/types.h>
 
 #ifdef NO_INLINE
-#include <wolfssl/wolfcrypt/misc.h>
+#include <ci/wolfcrypt/misc.h>
 #else
-#define WOLFSSL_MISC_INCLUDED
+#define CI_MISC_INCLUDED
 #include <wolfcrypt/src/misc.c>
 #endif
 
@@ -117,15 +117,15 @@ typedef struct Dtls13RecordPlaintextHeader {
 #define DTLS13_MIN_CIPHERTEXT 16
 #define DTLS13_MIN_RTX_INTERVAL 1
 
-#ifndef NO_WOLFSSL_CLIENT
-WOLFSSL_METHOD* wolfDTLSv1_3_client_method_ex(void* heap)
+#ifndef NO_CI_CLIENT
+CI_METHOD* wolfDTLSv1_3_client_method_ex(void* heap)
 {
-    WOLFSSL_METHOD* method;
+    CI_METHOD* method;
 
-    WOLFSSL_ENTER("DTLSv1_3_client_method_ex");
+    CI_ENTER("DTLSv1_3_client_method_ex");
     (void)heap;
 
-    method = (WOLFSSL_METHOD*)XMALLOC(sizeof(WOLFSSL_METHOD), heap,
+    method = (CI_METHOD*)XMALLOC(sizeof(CI_METHOD), heap,
         DYNAMIC_TYPE_METHOD);
     if (method)
         InitSSL_Method(method, MakeDTLSv1_3());
@@ -133,38 +133,38 @@ WOLFSSL_METHOD* wolfDTLSv1_3_client_method_ex(void* heap)
     return method;
 }
 
-WOLFSSL_METHOD* wolfDTLSv1_3_client_method(void)
+CI_METHOD* wolfDTLSv1_3_client_method(void)
 {
     return wolfDTLSv1_3_client_method_ex(NULL);
 }
-#endif /* !NO_WOLFSSL_CLIENT */
+#endif /* !NO_CI_CLIENT */
 
 
-#ifndef NO_WOLFSSL_SERVER
-WOLFSSL_METHOD* wolfDTLSv1_3_server_method_ex(void* heap)
+#ifndef NO_CI_SERVER
+CI_METHOD* wolfDTLSv1_3_server_method_ex(void* heap)
 {
-    WOLFSSL_METHOD* method;
+    CI_METHOD* method;
 
-    WOLFSSL_ENTER("DTLSv1_3_server_method_ex");
+    CI_ENTER("DTLSv1_3_server_method_ex");
     (void)heap;
 
-    method = (WOLFSSL_METHOD*)XMALLOC(sizeof(WOLFSSL_METHOD), heap,
+    method = (CI_METHOD*)XMALLOC(sizeof(CI_METHOD), heap,
         DYNAMIC_TYPE_METHOD);
     if (method) {
         InitSSL_Method(method, MakeDTLSv1_3());
-        method->side = WOLFSSL_SERVER_END;
+        method->side = CI_SERVER_END;
     }
 
     return method;
 }
 
-WOLFSSL_METHOD* wolfDTLSv1_3_server_method(void)
+CI_METHOD* wolfDTLSv1_3_server_method(void)
 {
     return wolfDTLSv1_3_server_method_ex(NULL);
 }
-#endif /* !NO_WOLFSSL_SERVER */
+#endif /* !NO_CI_SERVER */
 
-int Dtls13RlAddPlaintextHeader(WOLFSSL* ssl, byte* out,
+int Dtls13RlAddPlaintextHeader(CI* ssl, byte* out,
     enum ContentType content_type, word16 length)
 {
     Dtls13RecordPlaintextHeader* hdr;
@@ -191,7 +191,7 @@ int Dtls13RlAddPlaintextHeader(WOLFSSL* ssl, byte* out,
     return 0;
 }
 
-static int Dtls13HandshakeAddHeaderFrag(WOLFSSL* ssl, byte* output,
+static int Dtls13HandshakeAddHeaderFrag(CI* ssl, byte* output,
     enum HandShakeType msg_type, word32 frag_offset, word32 frag_length,
     word32 msg_length)
 {
@@ -241,7 +241,7 @@ static byte Dtls13TypeIsEncrypted(enum HandShakeType hs_type)
     return ret;
 }
 
-static int Dtls13GetRnMask(WOLFSSL* ssl, const byte* ciphertext, byte* mask,
+static int Dtls13GetRnMask(CI* ssl, const byte* ciphertext, byte* mask,
     enum rnDirection dir)
 {
     RecordNumberCiphers* c;
@@ -252,8 +252,8 @@ static int Dtls13GetRnMask(WOLFSSL* ssl, const byte* ciphertext, byte* mask,
         c = &ssl->dtlsRecordNumberDecrypt;
 
 #if defined(HAVE_AESGCM) || defined(HAVE_AESCCM)
-    if (ssl->specs.bulk_cipher_algorithm == wolfssl_aes_gcm ||
-        ssl->specs.bulk_cipher_algorithm == wolfssl_aes_ccm) {
+    if (ssl->specs.bulk_cipher_algorithm == ci_aes_gcm ||
+        ssl->specs.bulk_cipher_algorithm == ci_aes_ccm) {
 
         if (c->aes == NULL)
             return BAD_STATE_E;
@@ -268,7 +268,7 @@ static int Dtls13GetRnMask(WOLFSSL* ssl, const byte* ciphertext, byte* mask,
 #endif /* HAVE_AESGCM || HAVE_AESCCM */
 
 #ifdef HAVE_CHACHA
-    if (ssl->specs.bulk_cipher_algorithm == wolfssl_chacha) {
+    if (ssl->specs.bulk_cipher_algorithm == ci_chacha) {
         word32 counter;
         int ret;
 
@@ -293,7 +293,7 @@ static int Dtls13GetRnMask(WOLFSSL* ssl, const byte* ciphertext, byte* mask,
     return NOT_COMPILED_IN;
 }
 
-static int Dtls13EncryptDecryptRecordNumber(WOLFSSL* ssl, byte* seq,
+static int Dtls13EncryptDecryptRecordNumber(CI* ssl, byte* seq,
     int SeqLength, const byte* ciphertext, enum rnDirection dir)
 {
     byte mask[DTLS13_RN_MASK_SIZE];
@@ -301,7 +301,7 @@ static int Dtls13EncryptDecryptRecordNumber(WOLFSSL* ssl, byte* seq,
 
 #ifdef HAVE_NULL_CIPHER
     /* Do not encrypt record numbers with null cipher. See RFC 9150 Sec 9 */
-    if (ssl->specs.bulk_cipher_algorithm == wolfssl_cipher_null)
+    if (ssl->specs.bulk_cipher_algorithm == ci_cipher_null)
         return 0;
 #endif /*HAVE_NULL_CIPHER */
 
@@ -314,19 +314,19 @@ static int Dtls13EncryptDecryptRecordNumber(WOLFSSL* ssl, byte* seq,
     return 0;
 }
 
-static byte Dtls13RtxMsgNeedsAck(WOLFSSL* ssl, enum HandShakeType hs)
+static byte Dtls13RtxMsgNeedsAck(CI* ssl, enum HandShakeType hs)
 {
 
-#ifndef NO_WOLFSSL_SERVER
+#ifndef NO_CI_SERVER
     /* we send an ACK when processing the finished message. In this case either
        we already sent an ACK for client's Certificate/CertificateVerify or they
        are in our list of seen records and will be included in the ACK
        message */
-    if (ssl->options.side == WOLFSSL_SERVER_END && (hs == finished))
+    if (ssl->options.side == CI_SERVER_END && (hs == finished))
         return 1;
 #else
     (void)ssl;
-#endif /* NO_WOLFSSL_SERVER */
+#endif /* NO_CI_SERVER */
 
     if (hs == session_ticket || hs == key_update)
         return 1;
@@ -334,7 +334,7 @@ static byte Dtls13RtxMsgNeedsAck(WOLFSSL* ssl, enum HandShakeType hs)
     return 0;
 }
 
-static void Dtls13MsgWasProcessed(WOLFSSL* ssl, enum HandShakeType hs)
+static void Dtls13MsgWasProcessed(CI* ssl, enum HandShakeType hs)
 {
     if (ssl->options.dtlsStateful)
         ssl->keys.dtls_expected_peer_handshake_number++;
@@ -344,13 +344,13 @@ static void Dtls13MsgWasProcessed(WOLFSSL* ssl, enum HandShakeType hs)
     ssl->dtls13Rtx.sendAcks = Dtls13RtxMsgNeedsAck(ssl, hs);
 }
 
-int Dtls13ProcessBufferedMessages(WOLFSSL* ssl)
+int Dtls13ProcessBufferedMessages(CI* ssl)
 {
     DtlsMsg* msg = ssl->dtls_rx_msg_list;
     word32 idx = 0;
     int ret = 0;
 
-    WOLFSSL_ENTER("Dtls13ProcessBufferedMessages");
+    CI_ENTER("Dtls13ProcessBufferedMessages");
 
     while (msg != NULL) {
         int downgraded = 0;
@@ -364,7 +364,7 @@ int Dtls13ProcessBufferedMessages(WOLFSSL* ssl)
         if (!msg->ready)
             break;
 
-#ifndef WOLFSSL_DISABLE_EARLY_SANITY_CHECKS
+#ifndef CI_DISABLE_EARLY_SANITY_CHECKS
         ret = MsgCheckEncryption(ssl, msg->type, msg->encrypted);
         if (ret != 0) {
             SendAlert(ssl, alert_fatal, unexpected_message);
@@ -381,12 +381,12 @@ int Dtls13ProcessBufferedMessages(WOLFSSL* ssl)
                 downgraded = 1;
         }
         else {
-#if !defined(WOLFSSL_NO_TLS12)
+#if !defined(CI_NO_TLS12)
             ret = DoHandShakeMsgType(ssl, msg->fullMsg, &idx, msg->type,
                     msg->sz, msg->sz);
 #else
-            WOLFSSL_MSG("DTLS1.2 disabled with WOLFSSL_NO_TLS12");
-            WOLFSSL_ERROR_VERBOSE(NOT_COMPILED_IN);
+            CI_MSG("DTLS1.2 disabled with CI_NO_TLS12");
+            CI_ERROR_VERBOSE(NOT_COMPILED_IN);
             ret = NOT_COMPILED_IN;
 #endif
         }
@@ -416,12 +416,12 @@ int Dtls13ProcessBufferedMessages(WOLFSSL* ssl)
             break;
     }
 
-    WOLFSSL_LEAVE("dtls13_process_buffered_messages()", ret);
+    CI_LEAVE("dtls13_process_buffered_messages()", ret);
 
     return ret;
 }
 
-static int Dtls13NextMessageComplete(WOLFSSL* ssl)
+static int Dtls13NextMessageComplete(CI* ssl)
 {
     return ssl->dtls_rx_msg_list != NULL &&
            ssl->dtls_rx_msg_list->ready &&
@@ -429,7 +429,7 @@ static int Dtls13NextMessageComplete(WOLFSSL* ssl)
                ssl->keys.dtls_expected_peer_handshake_number;
 }
 
-static WC_INLINE int FragIsInOutputBuffer(WOLFSSL* ssl, const byte* frag)
+static WC_INLINE int FragIsInOutputBuffer(CI* ssl, const byte* frag)
 {
     const byte* OutputBuffer = ssl->buffers.outputBuffer.buffer;
     word32 OutputBufferSize = ssl->buffers.outputBuffer.bufferSize;
@@ -437,7 +437,7 @@ static WC_INLINE int FragIsInOutputBuffer(WOLFSSL* ssl, const byte* frag)
     return frag >= OutputBuffer && frag < OutputBuffer + OutputBufferSize;
 }
 
-static int Dtls13SendFragFromBuffer(WOLFSSL* ssl, byte* output, word16 length)
+static int Dtls13SendFragFromBuffer(CI* ssl, byte* output, word16 length)
 {
     byte* buf;
     int ret;
@@ -458,7 +458,7 @@ static int Dtls13SendFragFromBuffer(WOLFSSL* ssl, byte* output, word16 length)
     return SendBuffered(ssl);
 }
 
-static int Dtls13SendNow(WOLFSSL* ssl, enum HandShakeType handshakeType)
+static int Dtls13SendNow(CI* ssl, enum HandShakeType handshakeType)
 {
     if (!ssl->options.groupMessages || ssl->dtls13SendingFragments)
         return 1;
@@ -475,14 +475,14 @@ static int Dtls13SendNow(WOLFSSL* ssl, enum HandShakeType handshakeType)
 
 /* Handshake header DTLS only fields are not included in the transcript hash.
  * body points to the body of the DTLSHandshake message. */
-int Dtls13HashClientHello(const WOLFSSL* ssl, byte* hash, int* hashSz,
+int Dtls13HashClientHello(const CI* ssl, byte* hash, int* hashSz,
         const byte* body, word32 length, CipherSpecs* specs)
 {
     /* msg_type(1) + length (3) */
     byte header[OPAQUE32_LEN];
     int ret;
     wc_HashAlg hashCtx;
-    int type = wolfSSL_GetHmacType_ex(specs);
+    int type = cI_GetHmacType_ex(specs);
 
     header[0] = (byte)client_hello;
     c32to24(length, header + 1);
@@ -505,7 +505,7 @@ int Dtls13HashClientHello(const WOLFSSL* ssl, byte* hash, int* hashSz,
 }
 
 /* Handshake header DTLS only fields are not included in the transcript hash */
-int Dtls13HashHandshake(WOLFSSL* ssl, const byte* input, word16 length)
+int Dtls13HashHandshake(CI* ssl, const byte* input, word16 length)
 {
     int ret;
 
@@ -527,7 +527,7 @@ int Dtls13HashHandshake(WOLFSSL* ssl, const byte* input, word16 length)
     return HashRaw(ssl, input, length);
 }
 
-static int Dtls13SendFragment(WOLFSSL* ssl, byte* output, word16 output_size,
+static int Dtls13SendFragment(CI* ssl, byte* output, word16 output_size,
     word16 length, enum HandShakeType handshakeType, int hashOutput,
     int sendImmediately)
 {
@@ -586,7 +586,7 @@ static int Dtls13SendFragment(WOLFSSL* ssl, byte* output, word16 output_size,
     return ret;
 }
 
-static void Dtls13FreeFragmentsBuffer(WOLFSSL* ssl)
+static void Dtls13FreeFragmentsBuffer(CI* ssl)
 {
     XFREE(ssl->dtls13FragmentsBuffer.buffer, ssl->heap,
         DYNAMIC_TYPE_TMP_BUFFER);
@@ -595,7 +595,7 @@ static void Dtls13FreeFragmentsBuffer(WOLFSSL* ssl)
     ssl->dtls13MessageLength = ssl->dtls13FragOffset = 0;
 }
 
-static WC_INLINE void Dtls13FreeRtxBufferRecord(WOLFSSL* ssl,
+static WC_INLINE void Dtls13FreeRtxBufferRecord(CI* ssl,
     Dtls13RtxRecord* r)
 {
     (void)ssl;
@@ -604,13 +604,13 @@ static WC_INLINE void Dtls13FreeRtxBufferRecord(WOLFSSL* ssl,
     XFREE(r, ssl->heap, DYNAMIC_TYPE_DTLS_MSG);
 }
 
-static Dtls13RtxRecord* Dtls13RtxNewRecord(WOLFSSL* ssl, byte* data,
+static Dtls13RtxRecord* Dtls13RtxNewRecord(CI* ssl, byte* data,
     word16 length, enum HandShakeType handshakeType, w64wrapper seq)
 {
     w64wrapper epochNumber;
     Dtls13RtxRecord* r;
 
-    WOLFSSL_ENTER("Dtls13RtxNewRecord");
+    CI_ENTER("Dtls13RtxNewRecord");
 
     if (ssl->dtls13EncryptEpoch == NULL)
         return NULL;
@@ -640,14 +640,14 @@ static Dtls13RtxRecord* Dtls13RtxNewRecord(WOLFSSL* ssl, byte* data,
 
 static void Dtls13RtxAddRecord(Dtls13Rtx* fsm, Dtls13RtxRecord* r)
 {
-    WOLFSSL_ENTER("Dtls13RtxAddRecord");
+    CI_ENTER("Dtls13RtxAddRecord");
 
     *fsm->rtxRecordTailPtr = r;
     fsm->rtxRecordTailPtr = &r->next;
     r->next = NULL;
 }
 
-static void Dtls13RtxRecordUnlink(WOLFSSL* ssl, Dtls13RtxRecord** prevNext,
+static void Dtls13RtxRecordUnlink(CI* ssl, Dtls13RtxRecord** prevNext,
     Dtls13RtxRecord* r)
 {
     /* if r was at the tail of the list, update the tail pointer */
@@ -658,11 +658,11 @@ static void Dtls13RtxRecordUnlink(WOLFSSL* ssl, Dtls13RtxRecord** prevNext,
     *prevNext = r->next;
 }
 
-void Dtls13RtxFlushBuffered(WOLFSSL* ssl, byte keepNewSessionTicket)
+void Dtls13RtxFlushBuffered(CI* ssl, byte keepNewSessionTicket)
 {
     Dtls13RtxRecord *r, **prevNext;
 
-    WOLFSSL_ENTER("Dtls13RtxFlushBuffered");
+    CI_ENTER("Dtls13RtxFlushBuffered");
 
     prevNext = &ssl->dtls13Rtx.rtxRecords;
     r = ssl->dtls13Rtx.rtxRecords;
@@ -703,11 +703,11 @@ static Dtls13RecordNumber* Dtls13NewRecordNumber(w64wrapper epoch,
     return rn;
 }
 
-static int Dtls13RtxAddAck(WOLFSSL* ssl, w64wrapper epoch, w64wrapper seq)
+static int Dtls13RtxAddAck(CI* ssl, w64wrapper epoch, w64wrapper seq)
 {
     Dtls13RecordNumber* rn;
 
-    WOLFSSL_ENTER("Dtls13RtxAddAck");
+    CI_ENTER("Dtls13RtxAddAck");
 
     rn = Dtls13NewRecordNumber(epoch, seq, ssl->heap);
     if (rn == NULL)
@@ -719,13 +719,13 @@ static int Dtls13RtxAddAck(WOLFSSL* ssl, w64wrapper epoch, w64wrapper seq)
     return 0;
 }
 
-static void Dtls13RtxFlushAcks(WOLFSSL* ssl)
+static void Dtls13RtxFlushAcks(CI* ssl)
 {
     Dtls13RecordNumber *list, *rn;
 
     (void)ssl;
 
-    WOLFSSL_ENTER("Dtls13RtxFlushAcks");
+    CI_ENTER("Dtls13RtxFlushAcks");
 
     list = ssl->dtls13Rtx.seenRecords;
 
@@ -738,7 +738,7 @@ static void Dtls13RtxFlushAcks(WOLFSSL* ssl)
     ssl->dtls13Rtx.seenRecords = NULL;
 }
 
-static int Dtls13DetectDisruption(WOLFSSL* ssl, word32 fragOffset)
+static int Dtls13DetectDisruption(CI* ssl, word32 fragOffset)
 {
     /* retransmission. The other peer may have lost our flight or our ACKs. We
        don't account this as a disruption */
@@ -777,7 +777,7 @@ static int Dtls13DetectDisruption(WOLFSSL* ssl, word32 fragOffset)
     return 0;
 }
 
-static void Dtls13RtxRemoveCurAck(WOLFSSL* ssl)
+static void Dtls13RtxRemoveCurAck(CI* ssl)
 {
     Dtls13RecordNumber *rn, **prevNext;
 
@@ -797,14 +797,14 @@ static void Dtls13RtxRemoveCurAck(WOLFSSL* ssl)
     }
 }
 
-static void Dtls13MaybeSaveClientHello(WOLFSSL* ssl)
+static void Dtls13MaybeSaveClientHello(CI* ssl)
 {
     Dtls13RtxRecord *r, **prev_next;
 
     r = ssl->dtls13Rtx.rtxRecords;
     prev_next = &ssl->dtls13Rtx.rtxRecords;
 
-    if (ssl->options.side == WOLFSSL_CLIENT_END &&
+    if (ssl->options.side == CI_CLIENT_END &&
         ssl->options.connectState >= CLIENT_HELLO_SENT &&
         ssl->options.connectState <= HELLO_AGAIN_REPLY &&
         ssl->options.downgrade && ssl->options.minDowngrade >= DTLSv1_2_MINOR) {
@@ -826,10 +826,10 @@ static void Dtls13MaybeSaveClientHello(WOLFSSL* ssl)
     }
 }
 
-static int Dtls13RtxMsgRecvd(WOLFSSL* ssl, enum HandShakeType hs,
+static int Dtls13RtxMsgRecvd(CI* ssl, enum HandShakeType hs,
     word32 fragOffset)
 {
-    WOLFSSL_ENTER("Dtls13RtxMsgRecvd");
+    CI_ENTER("Dtls13RtxMsgRecvd");
 
     if (!ssl->options.handShakeDone &&
         ssl->keys.dtls_peer_handshake_number >=
@@ -882,14 +882,14 @@ static int Dtls13RtxMsgRecvd(WOLFSSL* ssl, enum HandShakeType hs,
 
     if (ssl->options.dtls13SendMoreAcks &&
         Dtls13DetectDisruption(ssl, fragOffset)) {
-        WOLFSSL_MSG("Disruption detected");
+        CI_MSG("Disruption detected");
         ssl->dtls13Rtx.sendAcks = 1;
     }
 
     return 0;
 }
 
-void Dtls13FreeFsmResources(WOLFSSL* ssl)
+void Dtls13FreeFsmResources(CI* ssl)
 {
     Dtls13RtxFlushAcks(ssl);
     /* Use 1.2 API to clear 1.2 buffers too */
@@ -897,7 +897,7 @@ void Dtls13FreeFsmResources(WOLFSSL* ssl)
     Dtls13RtxFlushBuffered(ssl, 0);
 }
 
-static int Dtls13SendOneFragmentRtx(WOLFSSL* ssl,
+static int Dtls13SendOneFragmentRtx(CI* ssl,
     enum HandShakeType handshakeType, word16 outputSize, byte* message,
     word32 length, int hashOutput)
 {
@@ -930,7 +930,7 @@ static int Dtls13SendOneFragmentRtx(WOLFSSL* ssl,
     return ret;
 }
 
-static int Dtls13SendFragmentedInternal(WOLFSSL* ssl)
+static int Dtls13SendFragmentedInternal(CI* ssl)
 {
     int fragLength, rlHeaderLength;
     int remainingSize, maxFragment;
@@ -942,7 +942,7 @@ static int Dtls13SendFragmentedInternal(WOLFSSL* ssl)
     isEncrypted = Dtls13TypeIsEncrypted(
         (enum HandShakeType)ssl->dtls13FragHandshakeType);
     rlHeaderLength = Dtls13GetRlHeaderLength(ssl, isEncrypted);
-    maxFragment = wolfSSL_GetMaxFragSize(ssl, MAX_RECORD_SIZE);
+    maxFragment = cI_GetMaxFragSize(ssl, MAX_RECORD_SIZE);
 
     remainingSize = ssl->dtls13MessageLength - ssl->dtls13FragOffset;
 
@@ -1000,7 +1000,7 @@ static int Dtls13SendFragmentedInternal(WOLFSSL* ssl)
     return 0;
 }
 
-static int Dtls13SendFragmented(WOLFSSL* ssl, byte* message, word16 length,
+static int Dtls13SendFragmented(CI* ssl, byte* message, word16 length,
     enum HandShakeType handshake_type, int hash_output)
 {
     int rlHeaderLength;
@@ -1009,7 +1009,7 @@ static int Dtls13SendFragmented(WOLFSSL* ssl, byte* message, word16 length,
     int ret;
 
     if (ssl->dtls13SendingFragments != 0) {
-        WOLFSSL_MSG(
+        CI_MSG(
             "dtls13_send_fragmented() invoked while already sending fragments");
         return BAD_STATE_E;
     }
@@ -1052,33 +1052,33 @@ static WC_INLINE word8 Dtls13GetEpochBits(w64wrapper epoch)
     return w64GetLow32(epoch) & EE_MASK;
 }
 
-#ifdef WOLFSSL_DTLS_CID
-static byte Dtls13GetCidTxSize(WOLFSSL* ssl)
+#ifdef CI_DTLS_CID
+static byte Dtls13GetCidTxSize(CI* ssl)
 {
     unsigned int cidSz;
     int ret;
-    ret = wolfSSL_dtls_cid_get_tx_size(ssl, &cidSz);
-    if (ret != WOLFSSL_SUCCESS)
+    ret = cI_dtls_cid_get_tx_size(ssl, &cidSz);
+    if (ret != CI_SUCCESS)
         return 0;
     return (byte)cidSz;
 }
 
-static byte Dtls13GetCidRxSize(WOLFSSL* ssl)
+static byte Dtls13GetCidRxSize(CI* ssl)
 {
     unsigned int cidSz;
     int ret;
-    ret = wolfSSL_dtls_cid_get_rx_size(ssl, &cidSz);
-    if (ret != WOLFSSL_SUCCESS)
+    ret = cI_dtls_cid_get_rx_size(ssl, &cidSz);
+    if (ret != CI_SUCCESS)
         return 0;
     return (byte)cidSz;
 }
 
-static int Dtls13AddCID(WOLFSSL* ssl, byte* flags, byte* out, word16* idx)
+static int Dtls13AddCID(CI* ssl, byte* flags, byte* out, word16* idx)
 {
     byte cidSize;
     int ret;
 
-    if (!wolfSSL_dtls_cid_is_enabled(ssl))
+    if (!cI_dtls_cid_is_enabled(ssl))
         return 0;
 
     cidSize = Dtls13GetCidTxSize(ssl);
@@ -1088,32 +1088,32 @@ static int Dtls13AddCID(WOLFSSL* ssl, byte* flags, byte* out, word16* idx)
         return 0;
     *flags |= DTLS13_CID_BIT;
     /* we know that we have at least cidSize of space */
-    ret = wolfSSL_dtls_cid_get_tx(ssl, out + *idx, cidSize);
-    if (ret != WOLFSSL_SUCCESS)
+    ret = cI_dtls_cid_get_tx(ssl, out + *idx, cidSize);
+    if (ret != CI_SUCCESS)
         return ret;
     *idx += cidSize;
     return 0;
 }
 
-static int Dtls13UnifiedHeaderParseCID(WOLFSSL* ssl, byte flags,
+static int Dtls13UnifiedHeaderParseCID(CI* ssl, byte flags,
     const byte* input, word16 inputSize, word16* idx)
 {
     unsigned int _cidSz;
     int ret;
 
     if (flags & DTLS13_CID_BIT) {
-        if (!wolfSSL_dtls_cid_is_enabled(ssl)) {
-            WOLFSSL_MSG("CID while no negotiated CID, ignoring");
+        if (!cI_dtls_cid_is_enabled(ssl)) {
+            CI_MSG("CID while no negotiated CID, ignoring");
             return DTLS_CID_ERROR;
         }
 
         if (!DtlsCIDCheck(ssl, input + *idx, inputSize - *idx)) {
-            WOLFSSL_MSG("Not matching or wrong CID, ignoring");
+            CI_MSG("Not matching or wrong CID, ignoring");
             return DTLS_CID_ERROR;
         }
 
-        ret = wolfSSL_dtls_cid_get_rx_size(ssl, &_cidSz);
-        if (ret != WOLFSSL_SUCCESS)
+        ret = cI_dtls_cid_get_rx_size(ssl, &_cidSz);
+        if (ret != CI_SUCCESS)
             return ret;
 
         *idx += (word16)_cidSz;
@@ -1121,13 +1121,13 @@ static int Dtls13UnifiedHeaderParseCID(WOLFSSL* ssl, byte flags,
     }
 
     /* CID not present */
-    if (wolfSSL_dtls_cid_is_enabled(ssl)) {
-        ret = wolfSSL_dtls_cid_get_rx_size(ssl, &_cidSz);
-        if (ret != WOLFSSL_SUCCESS)
+    if (cI_dtls_cid_is_enabled(ssl)) {
+        ret = cI_dtls_cid_get_rx_size(ssl, &_cidSz);
+        if (ret != CI_SUCCESS)
             return ret;
 
         if (_cidSz != 0) {
-            WOLFSSL_MSG("expecting CID, ignoring");
+            CI_MSG("expecting CID, ignoring");
             return DTLS_CID_ERROR;
         }
     }
@@ -1140,7 +1140,7 @@ static int Dtls13UnifiedHeaderParseCID(WOLFSSL* ssl, byte flags,
 #define Dtls13GetCidRxSize(a) 0
 #define Dtls13GetCidTxSize(a) 0
 #define Dtls13UnifiedHeaderParseCID(a, b, c, d, e) 0
-#endif /* WOLFSSL_DTLS_CID */
+#endif /* CI_DTLS_CID */
 
 /**
  * dtls13RlAddCiphertextHeader() - add record layer header in the buffer
@@ -1148,7 +1148,7 @@ static int Dtls13UnifiedHeaderParseCID(WOLFSSL* ssl, byte flags,
  * @out: output buffer where to put the header
  * @length: length of the record
  */
-int Dtls13RlAddCiphertextHeader(WOLFSSL* ssl, byte* out, word16 length)
+int Dtls13RlAddCiphertextHeader(CI* ssl, byte* out, word16 length)
 {
     word16 seqNumber, idx;
     byte* flags;
@@ -1192,7 +1192,7 @@ int Dtls13RlAddCiphertextHeader(WOLFSSL* ssl, byte* out, word16 length)
  * @msg_type: handshake type
  * @length: length of the message
  */
-int Dtls13HandshakeAddHeader(WOLFSSL* ssl, byte* output,
+int Dtls13HandshakeAddHeader(CI* ssl, byte* output,
     enum HandShakeType msg_type, word32 length)
 {
     Dtls13HandshakeHeader* hdr;
@@ -1217,7 +1217,7 @@ int Dtls13HandshakeAddHeader(WOLFSSL* ssl, byte* output,
  *
  * Further info rfc draft 43 sec 4.2.3
  */
-int Dtls13EncryptRecordNumber(WOLFSSL* ssl, byte* hdr, word16 recordLength)
+int Dtls13EncryptRecordNumber(CI* ssl, byte* hdr, word16 recordLength)
 {
     int seqLength;
     int hdrLength;
@@ -1257,7 +1257,7 @@ int Dtls13EncryptRecordNumber(WOLFSSL* ssl, byte* hdr, word16 recordLength)
  *
  * returns the length of the record layer header in bytes.
  */
-word16 Dtls13GetRlHeaderLength(WOLFSSL* ssl, byte isEncrypted)
+word16 Dtls13GetRlHeaderLength(CI* ssl, byte isEncrypted)
 {
     (void)ssl;
 
@@ -1272,7 +1272,7 @@ word16 Dtls13GetRlHeaderLength(WOLFSSL* ssl, byte isEncrypted)
  * @ssl: ssl object
  * @type: type of handshake in the message
  */
-word16 Dtls13GetHeadersLength(WOLFSSL* ssl, enum HandShakeType type)
+word16 Dtls13GetHeadersLength(CI* ssl, enum HandShakeType type)
 {
     byte isEncrypted;
 
@@ -1296,7 +1296,7 @@ int Dtls13IsUnifiedHeader(byte hdrFirstByte)
     return ((hdrFirstByte & DTLS13_FIXED_BITS_MASK) == DTLS13_FIXED_BITS);
 }
 
-int Dtls13ReconstructSeqNumber(WOLFSSL* ssl, Dtls13UnifiedHdrInfo* hdrInfo,
+int Dtls13ReconstructSeqNumber(CI* ssl, Dtls13UnifiedHdrInfo* hdrInfo,
     w64wrapper* out)
 {
     word16 expectedLowBits;
@@ -1345,7 +1345,7 @@ int Dtls13ReconstructSeqNumber(WOLFSSL* ssl, Dtls13UnifiedHdrInfo* hdrInfo,
     return 0;
 }
 
-int Dtls13ReconstructEpochNumber(WOLFSSL* ssl, byte epochBits,
+int Dtls13ReconstructEpochNumber(CI* ssl, byte epochBits,
     w64wrapper* epoch)
 {
     w64wrapper _epoch;
@@ -1383,7 +1383,7 @@ int Dtls13ReconstructEpochNumber(WOLFSSL* ssl, byte epochBits,
     return SEQUENCE_ERROR;
 }
 
-int Dtls13GetUnifiedHeaderSize(WOLFSSL* ssl, const byte input, word16* size)
+int Dtls13GetUnifiedHeaderSize(CI* ssl, const byte input, word16* size)
 {
     (void)ssl;
 
@@ -1412,7 +1412,7 @@ int Dtls13GetUnifiedHeaderSize(WOLFSSL* ssl, const byte input, word16* size)
  *
  * return 0 on success
  */
-int Dtls13ParseUnifiedRecordLayer(WOLFSSL* ssl, const byte* input,
+int Dtls13ParseUnifiedRecordLayer(CI* ssl, const byte* input,
     word16 inputSize, Dtls13UnifiedHdrInfo* hdrInfo)
 {
     byte seqLen, hasLength;
@@ -1479,7 +1479,7 @@ int Dtls13ParseUnifiedRecordLayer(WOLFSSL* ssl, const byte* input,
     return 0;
 }
 
-int Dtls13RecordRecvd(WOLFSSL* ssl)
+int Dtls13RecordRecvd(CI* ssl)
 {
     int ret;
 
@@ -1491,12 +1491,12 @@ int Dtls13RecordRecvd(WOLFSSL* ssl)
 
     ret = Dtls13RtxAddAck(ssl, ssl->keys.curEpoch64, ssl->keys.curSeq);
     if (ret != 0)
-        WOLFSSL_MSG("can't save ack fragment");
+        CI_MSG("can't save ack fragment");
 
     return ret;
 }
 
-static void Dtls13RtxMoveToEndOfList(WOLFSSL* ssl, Dtls13RtxRecord** prevNext,
+static void Dtls13RtxMoveToEndOfList(CI* ssl, Dtls13RtxRecord** prevNext,
     Dtls13RtxRecord* r)
 {
     /* already at the end */
@@ -1508,7 +1508,7 @@ static void Dtls13RtxMoveToEndOfList(WOLFSSL* ssl, Dtls13RtxRecord** prevNext,
     Dtls13RtxAddRecord(&ssl->dtls13Rtx, r);
 }
 
-static int Dtls13RtxSendBuffered(WOLFSSL* ssl)
+static int Dtls13RtxSendBuffered(CI* ssl)
 {
     word16 headerLength;
     Dtls13RtxRecord *r, **prevNext;
@@ -1519,13 +1519,13 @@ static int Dtls13RtxSendBuffered(WOLFSSL* ssl)
     word32 now;
     int ret;
 
-    WOLFSSL_ENTER("Dtls13RtxSendBuffered");
+    CI_ENTER("Dtls13RtxSendBuffered");
 
     now = LowResTimer();
     if (now - ssl->dtls13Rtx.lastRtx < DTLS13_MIN_RTX_INTERVAL) {
-#ifdef WOLFSSL_DEBUG_TLS
-        WOLFSSL_MSG("Avoid too fast retransmission");
-#endif /* WOLFSSL_DEBUG_TLS */
+#ifdef CI_DEBUG_TLS
+        CI_MSG("Avoid too fast retransmission");
+#endif /* CI_DEBUG_TLS */
         return 0;
     }
 
@@ -1535,7 +1535,7 @@ static int Dtls13RtxSendBuffered(WOLFSSL* ssl)
     prevNext = &ssl->dtls13Rtx.rtxRecords;
     while (r != NULL) {
         isLast = r->next == NULL;
-        WOLFSSL_MSG("Dtls13Rtx One Record");
+        CI_MSG("Dtls13Rtx One Record");
 
         headerLength = Dtls13GetRlHeaderLength(ssl, !w64IsZero(r->epoch));
 
@@ -1569,10 +1569,10 @@ static int Dtls13RtxSendBuffered(WOLFSSL* ssl)
         if (r->rnIdx >= DTLS13_RETRANS_RN_SIZE)
             r->rnIdx = 0;
 
-#ifdef WOLFSSL_DEBUG_TLS
-        WOLFSSL_MSG_EX("tracking r hs: %d with seq: %ld", r->handshakeType,
+#ifdef CI_DEBUG_TLS
+        CI_MSG_EX("tracking r hs: %d with seq: %ld", r->handshakeType,
             seq);
-#endif /* WOLFSSL_DEBUG_TLS */
+#endif /* CI_DEBUG_TLS */
 
         r->seq[r->rnIdx] = seq;
         r->rnIdx++;
@@ -1591,14 +1591,14 @@ static int Dtls13RtxSendBuffered(WOLFSSL* ssl)
     return 0;
 }
 
-static int Dtls13AcceptFragmented(WOLFSSL *ssl, enum HandShakeType type)
+static int Dtls13AcceptFragmented(CI *ssl, enum HandShakeType type)
 {
     if (IsEncryptionOn(ssl, 0))
         return 1;
-    if (ssl->options.side == WOLFSSL_CLIENT_END && type == server_hello)
+    if (ssl->options.side == CI_CLIENT_END && type == server_hello)
         return 1;
-#ifdef WOLFSSL_DTLS_CH_FRAG
-    if (ssl->options.side == WOLFSSL_SERVER_END && type == client_hello &&
+#ifdef CI_DTLS_CH_FRAG
+    if (ssl->options.side == CI_SERVER_END && type == client_hello &&
             ssl->options.dtls13ChFrag && ssl->options.dtlsStateful)
         return 1;
 #endif
@@ -1615,7 +1615,7 @@ static int Dtls13AcceptFragmented(WOLFSSL *ssl, enum HandShakeType type)
  *
  * returns 0 on success
  */
-static int _Dtls13HandshakeRecv(WOLFSSL* ssl, byte* input, word32 size,
+static int _Dtls13HandshakeRecv(CI* ssl, byte* input, word32 size,
     word32* processedSize)
 {
     word32 fragOff, fragLength;
@@ -1635,14 +1635,14 @@ static int _Dtls13HandshakeRecv(WOLFSSL* ssl, byte* input, word32 size,
     /* Need idx + fragLength as we don't advance the inputBuffer idx value */
     ret = EarlySanityCheckMsgReceived(ssl, handshakeType, idx + fragLength);
     if (ret != 0) {
-        WOLFSSL_ERROR(ret);
+        CI_ERROR(ret);
         return ret;
     }
 
-    if (ssl->options.side == WOLFSSL_SERVER_END &&
+    if (ssl->options.side == CI_SERVER_END &&
             ssl->options.acceptState < TLS13_ACCEPT_FIRST_REPLY_DONE) {
         if (handshakeType != client_hello) {
-            WOLFSSL_MSG("Ignoring other messages before we verify a ClientHello");
+            CI_MSG("Ignoring other messages before we verify a ClientHello");
             *processedSize = size;
             return 0;
         }
@@ -1656,7 +1656,7 @@ static int _Dtls13HandshakeRecv(WOLFSSL* ssl, byte* input, word32 size,
     }
 
     if (idx + fragLength > size) {
-        WOLFSSL_ERROR(INCOMPLETE_DATA);
+        CI_ERROR(INCOMPLETE_DATA);
         return INCOMPLETE_DATA;
     }
 
@@ -1670,10 +1670,10 @@ static int _Dtls13HandshakeRecv(WOLFSSL* ssl, byte* input, word32 size,
     if (ssl->keys.dtls_peer_handshake_number <
         ssl->keys.dtls_expected_peer_handshake_number) {
 
-#ifdef WOLFSSL_DEBUG_TLS
-        WOLFSSL_MSG(
+#ifdef CI_DEBUG_TLS
+        CI_MSG(
             "DTLS1.3 retransmission detected - discard and schedule a rtx");
-#endif /* WOLFSSL_DEBUG_TLS */
+#endif /* CI_DEBUG_TLS */
 
         /* ignore the message */
         *processedSize = idx + fragLength + ssl->keys.padSz;
@@ -1685,7 +1685,7 @@ static int _Dtls13HandshakeRecv(WOLFSSL* ssl, byte* input, word32 size,
     isComplete = isFirst && fragLength == messageLength;
 
     if (!isComplete && !Dtls13AcceptFragmented(ssl, handshakeType)) {
-#ifdef WOLFSSL_DTLS_CH_FRAG
+#ifdef CI_DTLS_CH_FRAG
         byte tls13 = 0;
         /* check if the first CH fragment contains a valid cookie */
         if (ssl->options.dtls13ChFrag && !ssl->options.dtlsStateful &&
@@ -1697,18 +1697,18 @@ static int _Dtls13HandshakeRecv(WOLFSSL* ssl, byte* input, word32 size,
                 int cbret = ssl->chGoodCb(ssl, ssl->chGoodCtx);
                 if (cbret < 0) {
                     ssl->error = cbret;
-                    WOLFSSL_MSG("ClientHello Good Cb don't continue error");
-                    return WOLFSSL_FATAL_ERROR;
+                    CI_MSG("ClientHello Good Cb don't continue error");
+                    return CI_FATAL_ERROR;
                 }
             }
-            WOLFSSL_MSG("ClientHello fragment verified");
+            CI_MSG("ClientHello fragment verified");
         }
         else
 #endif
         {
-#ifdef WOLFSSL_DEBUG_TLS
-            WOLFSSL_MSG("DTLS1.3 not accepting fragmented plaintext message");
-#endif /* WOLFSSL_DEBUG_TLS */
+#ifdef CI_DEBUG_TLS
+            CI_MSG("DTLS1.3 not accepting fragmented plaintext message");
+#endif /* CI_DEBUG_TLS */
             /* ignore the message */
             *processedSize = idx + fragLength + ssl->keys.padSz;
             return 0;
@@ -1760,7 +1760,7 @@ static int _Dtls13HandshakeRecv(WOLFSSL* ssl, byte* input, word32 size,
     return 0;
 }
 
-int Dtls13HandshakeRecv(WOLFSSL* ssl, byte* input, word32* inOutIdx,
+int Dtls13HandshakeRecv(CI* ssl, byte* input, word32* inOutIdx,
     word32 totalSz)
 {
     word32 maxSize, processedSize = 0;
@@ -1781,7 +1781,7 @@ int Dtls13HandshakeRecv(WOLFSSL* ssl, byte* input, word32* inOutIdx,
  * Dtls13FragmentsContinue() - keep sending pending fragments
  * @ssl: ssl object
  */
-int Dtls13FragmentsContinue(WOLFSSL* ssl)
+int Dtls13FragmentsContinue(CI* ssl)
 {
     int ret;
 
@@ -1806,7 +1806,7 @@ int Dtls13FragmentsContinue(WOLFSSL* ssl)
  * returns 0 on success, -1 otherwise
  */
 int Dtls13AddHeaders(byte* output, word32 length, enum HandShakeType hsType,
-    WOLFSSL* ssl)
+    CI* ssl)
 {
     word16 handshakeOffset;
     byte isEncrypted;
@@ -1832,7 +1832,7 @@ int Dtls13AddHeaders(byte* output, word32 length, enum HandShakeType hsType,
  * @hashOutput: if true add the message to the transcript hash
  *
  */
-int Dtls13HandshakeSend(WOLFSSL* ssl, byte* message, word16 outputSize,
+int Dtls13HandshakeSend(CI* ssl, byte* message, word16 outputSize,
     word16 length, enum HandShakeType handshakeType, int hashOutput)
 {
     int maxFrag;
@@ -1867,7 +1867,7 @@ int Dtls13HandshakeSend(WOLFSSL* ssl, byte* message, word16 outputSize,
             return ret;
     }
 
-    maxFrag = wolfSSL_GetMaxFragSize(ssl, MAX_RECORD_SIZE);
+    maxFrag = cI_GetMaxFragSize(ssl, MAX_RECORD_SIZE);
     maxLen = length;
 
     if (handshakeType == key_update)
@@ -1897,16 +1897,16 @@ static const byte snLabel[SN_LABEL_SZ + 1] = "sn";
  * @ssl: ssl object
  * @provision: which side (CLIENT or SERVER) to provision
  */
-int Dtls13DeriveSnKeys(WOLFSSL* ssl, int provision)
+int Dtls13DeriveSnKeys(CI* ssl, int provision)
 {
     byte key_dig[MAX_PRF_DIG];
     int ret = 0;
 
     if (provision & PROVISION_CLIENT) {
-        WOLFSSL_MSG("Derive SN Client key");
+        CI_MSG("Derive SN Client key");
         ret = Tls13DeriveKey(ssl, key_dig, ssl->specs.key_size,
             ssl->clientSecret, snLabel, SN_LABEL_SZ, ssl->specs.mac_algorithm,
-            0, WOLFSSL_CLIENT_END);
+            0, CI_CLIENT_END);
         if (ret != 0)
             goto end;
 
@@ -1914,10 +1914,10 @@ int Dtls13DeriveSnKeys(WOLFSSL* ssl, int provision)
     }
 
     if (provision & PROVISION_SERVER) {
-        WOLFSSL_MSG("Derive SN Server key");
+        CI_MSG("Derive SN Server key");
         ret = Tls13DeriveKey(ssl, key_dig, ssl->specs.key_size,
             ssl->serverSecret, snLabel, SN_LABEL_SZ, ssl->specs.mac_algorithm,
-            0, WOLFSSL_SERVER_END);
+            0, CI_SERVER_END);
         if (ret != 0)
             goto end;
 
@@ -1929,7 +1929,7 @@ end:
     return ret;
 }
 
-static int Dtls13InitAesCipher(WOLFSSL* ssl, RecordNumberCiphers* cipher,
+static int Dtls13InitAesCipher(CI* ssl, RecordNumberCiphers* cipher,
     const byte* key, word16 keySize)
 {
     int ret;
@@ -1969,7 +1969,7 @@ static int Dtls13InitChaChaCipher(RecordNumberCiphers* c, byte* key,
 }
 #endif /* HAVE_CHACHA */
 
-struct Dtls13Epoch* Dtls13GetEpoch(WOLFSSL* ssl, w64wrapper epochNumber)
+struct Dtls13Epoch* Dtls13GetEpoch(CI* ssl, w64wrapper epochNumber)
 {
     Dtls13Epoch* e;
     int i;
@@ -1983,7 +1983,7 @@ struct Dtls13Epoch* Dtls13GetEpoch(WOLFSSL* ssl, w64wrapper epochNumber)
     return NULL;
 }
 
-void Dtls13SetOlderEpochSide(WOLFSSL* ssl, w64wrapper epochNumber,
+void Dtls13SetOlderEpochSide(CI* ssl, w64wrapper epochNumber,
                                     int side)
 {
     Dtls13Epoch* e;
@@ -1997,29 +1997,29 @@ void Dtls13SetOlderEpochSide(WOLFSSL* ssl, w64wrapper epochNumber,
     }
 }
 
-static void Dtls13EpochCopyKeys(WOLFSSL* ssl, Dtls13Epoch* e, Keys* k, int side)
+static void Dtls13EpochCopyKeys(CI* ssl, Dtls13Epoch* e, Keys* k, int side)
 {
     byte clientWrite, serverWrite;
     byte enc, dec;
 
-    WOLFSSL_ENTER("Dtls13SetEpochKeys");
+    CI_ENTER("Dtls13SetEpochKeys");
 
     clientWrite = serverWrite = 0;
     enc = dec = 0;
     switch (side) {
 
     case ENCRYPT_SIDE_ONLY:
-        if (ssl->options.side == WOLFSSL_CLIENT_END)
+        if (ssl->options.side == CI_CLIENT_END)
             clientWrite = 1;
-        if (ssl->options.side == WOLFSSL_SERVER_END)
+        if (ssl->options.side == CI_SERVER_END)
             serverWrite = 1;
         enc = 1;
         break;
 
     case DECRYPT_SIDE_ONLY:
-        if (ssl->options.side == WOLFSSL_CLIENT_END)
+        if (ssl->options.side == CI_CLIENT_END)
             serverWrite = 1;
-        if (ssl->options.side == WOLFSSL_SERVER_END)
+        if (ssl->options.side == CI_SERVER_END)
             clientWrite = 1;
         dec = 1;
         break;
@@ -2059,7 +2059,7 @@ static void Dtls13EpochCopyKeys(WOLFSSL* ssl, Dtls13Epoch* e, Keys* k, int side)
 
 /* For storing the sequence number we use a word32[2] array here, instead of
    word64. This is to reuse existing code */
-int Dtls13GetSeq(WOLFSSL* ssl, int order, word32* seq, byte increment)
+int Dtls13GetSeq(CI* ssl, int order, word32* seq, byte increment)
 {
     w64wrapper* nativeSeq;
 
@@ -2084,9 +2084,9 @@ int Dtls13GetSeq(WOLFSSL* ssl, int order, word32* seq, byte increment)
     seq[0] = w64GetHigh32(*nativeSeq);
     seq[1] = w64GetLow32(*nativeSeq);
 
-#ifdef WOLFSSL_DEBUG_TLS
-    WOLFSSL_MSG_EX("Dtls13GetSeq(): using seq: %ld", *nativeSeq);
-#endif /* WOLFSSL_DEBUG_TLS */
+#ifdef CI_DEBUG_TLS
+    CI_MSG_EX("Dtls13GetSeq(): using seq: %ld", *nativeSeq);
+#endif /* CI_DEBUG_TLS */
 
     if (increment) {
         w64Increment(nativeSeq);
@@ -2099,7 +2099,7 @@ int Dtls13GetSeq(WOLFSSL* ssl, int order, word32* seq, byte increment)
     return 0;
 }
 
-static Dtls13Epoch* Dtls13NewEpochSlot(WOLFSSL* ssl)
+static Dtls13Epoch* Dtls13NewEpochSlot(CI* ssl)
 {
     Dtls13Epoch *e, *oldest = NULL;
     w64wrapper oldestNumber;
@@ -2125,22 +2125,22 @@ static Dtls13Epoch* Dtls13NewEpochSlot(WOLFSSL* ssl)
 
     e = oldest;
 
-#ifdef WOLFSSL_DEBUG_TLS
-    WOLFSSL_MSG_EX("Delete epoch: %d", e->epochNumber);
-#endif /* WOLFSSL_DEBUG_TLS */
+#ifdef CI_DEBUG_TLS
+    CI_MSG_EX("Delete epoch: %d", e->epochNumber);
+#endif /* CI_DEBUG_TLS */
 
     XMEMSET(e, 0, sizeof(*e));
 
     return e;
 }
 
-int Dtls13NewEpoch(WOLFSSL* ssl, w64wrapper epochNumber, int side)
+int Dtls13NewEpoch(CI* ssl, w64wrapper epochNumber, int side)
 {
     Dtls13Epoch* e;
 
-#ifdef WOLFSSL_DEBUG_TLS
-    WOLFSSL_MSG_EX("New epoch: %d", w64GetLow32(epochNumber));
-#endif /* WOLFSSL_DEBUG_TLS */
+#ifdef CI_DEBUG_TLS
+    CI_MSG_EX("New epoch: %d", w64GetLow32(epochNumber));
+#endif /* CI_DEBUG_TLS */
 
     e = Dtls13GetEpoch(ssl, epochNumber);
     if (e == NULL) {
@@ -2173,31 +2173,31 @@ int Dtls13NewEpoch(WOLFSSL* ssl, w64wrapper epochNumber, int side)
     return 0;
 }
 
-int Dtls13SetEpochKeys(WOLFSSL* ssl, w64wrapper epochNumber,
+int Dtls13SetEpochKeys(CI* ssl, w64wrapper epochNumber,
     enum encrypt_side side)
 {
     byte clientWrite, serverWrite;
     Dtls13Epoch* e;
     byte enc, dec;
 
-    WOLFSSL_ENTER("Dtls13SetEpochKeys");
+    CI_ENTER("Dtls13SetEpochKeys");
 
     clientWrite = serverWrite = 0;
     enc = dec = 0;
     switch (side) {
 
     case ENCRYPT_SIDE_ONLY:
-        if (ssl->options.side == WOLFSSL_CLIENT_END)
+        if (ssl->options.side == CI_CLIENT_END)
             clientWrite = 1;
-        if (ssl->options.side == WOLFSSL_SERVER_END)
+        if (ssl->options.side == CI_SERVER_END)
             serverWrite = 1;
         enc = 1;
         break;
 
     case DECRYPT_SIDE_ONLY:
-        if (ssl->options.side == WOLFSSL_CLIENT_END)
+        if (ssl->options.side == CI_CLIENT_END)
             serverWrite = 1;
-        if (ssl->options.side == WOLFSSL_SERVER_END)
+        if (ssl->options.side == CI_SERVER_END)
             clientWrite = 1;
         dec = 1;
         break;
@@ -2257,7 +2257,7 @@ int Dtls13SetEpochKeys(WOLFSSL* ssl, w64wrapper epochNumber,
     return SetKeysSide(ssl, side);
 }
 
-int Dtls13SetRecordNumberKeys(WOLFSSL* ssl, enum encrypt_side side)
+int Dtls13SetRecordNumberKeys(CI* ssl, enum encrypt_side side)
 {
     RecordNumberCiphers* enc = NULL;
     RecordNumberCiphers* dec = NULL;
@@ -2282,14 +2282,14 @@ int Dtls13SetRecordNumberKeys(WOLFSSL* ssl, enum encrypt_side side)
     }
 
     if (enc) {
-        if (ssl->options.side == WOLFSSL_CLIENT_END)
+        if (ssl->options.side == CI_CLIENT_END)
             encKey = ssl->keys.client_sn_key;
         else
             encKey = ssl->keys.server_sn_key;
     }
 
     if (dec) {
-        if (ssl->options.side == WOLFSSL_CLIENT_END)
+        if (ssl->options.side == CI_CLIENT_END)
             decKey = ssl->keys.server_sn_key;
         else
             decKey = ssl->keys.client_sn_key;
@@ -2297,27 +2297,27 @@ int Dtls13SetRecordNumberKeys(WOLFSSL* ssl, enum encrypt_side side)
 
     /* DTLSv1.3 supports only AEAD algorithm.  */
 #if defined(BUILD_AESGCM) || defined(HAVE_AESCCM)
-    if (ssl->specs.bulk_cipher_algorithm == wolfssl_aes_gcm ||
-        ssl->specs.bulk_cipher_algorithm == wolfssl_aes_ccm) {
+    if (ssl->specs.bulk_cipher_algorithm == ci_aes_gcm ||
+        ssl->specs.bulk_cipher_algorithm == ci_aes_ccm) {
 
         if (enc) {
             ret = Dtls13InitAesCipher(ssl, enc, encKey, ssl->specs.key_size);
             if (ret != 0)
                 return ret;
-#ifdef WOLFSSL_DEBUG_TLS
-            WOLFSSL_MSG("Provisioning AES Record Number enc key:");
-            WOLFSSL_BUFFER(encKey, ssl->specs.key_size);
-#endif /* WOLFSSL_DEBUG_TLS */
+#ifdef CI_DEBUG_TLS
+            CI_MSG("Provisioning AES Record Number enc key:");
+            CI_BUFFER(encKey, ssl->specs.key_size);
+#endif /* CI_DEBUG_TLS */
         }
 
         if (dec) {
             ret = Dtls13InitAesCipher(ssl, dec, decKey, ssl->specs.key_size);
             if (ret != 0)
                 return ret;
-#ifdef WOLFSSL_DEBUG_TLS
-            WOLFSSL_MSG("Provisioning AES Record Number dec key:");
-            WOLFSSL_BUFFER(decKey, ssl->specs.key_size);
-#endif /* WOLFSSL_DEBUG_TLS */
+#ifdef CI_DEBUG_TLS
+            CI_MSG("Provisioning AES Record Number dec key:");
+            CI_BUFFER(decKey, ssl->specs.key_size);
+#endif /* CI_DEBUG_TLS */
         }
 
         return 0;
@@ -2325,16 +2325,16 @@ int Dtls13SetRecordNumberKeys(WOLFSSL* ssl, enum encrypt_side side)
 #endif /* BUILD_AESGCM || HAVE_AESCCM */
 
 #ifdef HAVE_CHACHA
-    if (ssl->specs.bulk_cipher_algorithm == wolfssl_chacha) {
+    if (ssl->specs.bulk_cipher_algorithm == ci_chacha) {
         if (enc) {
             ret = Dtls13InitChaChaCipher(enc, encKey, ssl->specs.key_size,
                 ssl->heap);
             if (ret != 0)
                 return ret;
-#ifdef WOLFSSL_DEBUG_TLS
-            WOLFSSL_MSG("Provisioning CHACHA Record Number enc key:");
-            WOLFSSL_BUFFER(encKey, ssl->specs.key_size);
-#endif /* WOLFSSL_DEBUG_TLS */
+#ifdef CI_DEBUG_TLS
+            CI_MSG("Provisioning CHACHA Record Number enc key:");
+            CI_BUFFER(encKey, ssl->specs.key_size);
+#endif /* CI_DEBUG_TLS */
         }
 
         if (dec) {
@@ -2342,10 +2342,10 @@ int Dtls13SetRecordNumberKeys(WOLFSSL* ssl, enum encrypt_side side)
                 ssl->heap);
             if (ret != 0)
                 return ret;
-#ifdef WOLFSSL_DEBUG_TLS
-            WOLFSSL_MSG("Provisioning CHACHA Record Number dec key:");
-            WOLFSSL_BUFFER(decKey, ssl->specs.key_size);
-#endif /* WOLFSSL_DEBUG_TLS */
+#ifdef CI_DEBUG_TLS
+            CI_MSG("Provisioning CHACHA Record Number dec key:");
+            CI_BUFFER(decKey, ssl->specs.key_size);
+#endif /* CI_DEBUG_TLS */
         }
 
         return 0;
@@ -2353,10 +2353,10 @@ int Dtls13SetRecordNumberKeys(WOLFSSL* ssl, enum encrypt_side side)
 #endif /* HAVE_CHACHA */
 
 #ifdef HAVE_NULL_CIPHER
-    if (ssl->specs.bulk_cipher_algorithm == wolfssl_cipher_null) {
-#ifdef WOLFSSL_DEBUG_TLS
-        WOLFSSL_MSG("Skipping Record Number key provisioning with null cipher");
-#endif /* WOLFSSL_DEBUG_TLS */
+    if (ssl->specs.bulk_cipher_algorithm == ci_cipher_null) {
+#ifdef CI_DEBUG_TLS
+        CI_MSG("Skipping Record Number key provisioning with null cipher");
+#endif /* CI_DEBUG_TLS */
         return 0;
     }
 #endif /* HAVE_NULL_CIPHER */
@@ -2384,7 +2384,7 @@ static int Dtls13GetAckListLength(Dtls13RecordNumber* list, word16* length)
     return 0;
 }
 
-static int Dtls13WriteAckMessage(WOLFSSL* ssl,
+static int Dtls13WriteAckMessage(CI* ssl,
     Dtls13RecordNumber* recordNumberList, word32* length)
 {
     word16 msgSz, headerLength;
@@ -2429,10 +2429,10 @@ static int Dtls13WriteAckMessage(WOLFSSL* ssl,
     c16toa(msgSz, ackMessage);
     ackMessage += OPAQUE16_LEN;
 
-    WOLFSSL_MSG("write ack records");
+    CI_MSG("write ack records");
 
     while (recordNumberList != NULL) {
-        WOLFSSL_MSG_EX("epoch %d seq %d", recordNumberList->epoch,
+        CI_MSG_EX("epoch %d seq %d", recordNumberList->epoch,
                 recordNumberList->seq);
         c64toa(&recordNumberList->epoch, ackMessage);
         ackMessage += OPAQUE64_LEN;
@@ -2461,7 +2461,7 @@ static int Dtls13RtxIsTrackedByRn(const Dtls13RtxRecord* r, w64wrapper epoch,
     return 0;
 }
 
-static int Dtls13KeyUpdateAckReceived(WOLFSSL* ssl)
+static int Dtls13KeyUpdateAckReceived(CI* ssl)
 {
     int ret;
     w64Increment(&ssl->dtls13Epoch);
@@ -2481,18 +2481,18 @@ static int Dtls13KeyUpdateAckReceived(WOLFSSL* ssl)
     return Dtls13SetEpochKeys(ssl, ssl->dtls13Epoch, ENCRYPT_SIDE_ONLY);
 }
 
-#ifdef WOLFSSL_DEBUG_TLS
+#ifdef CI_DEBUG_TLS
 static void Dtls13PrintRtxRecord(Dtls13RtxRecord* r)
 {
     int i;
 
-    WOLFSSL_MSG_EX("r: hs: %d epoch: %ld", r->handshakeType, r->epoch);
+    CI_MSG_EX("r: hs: %d epoch: %ld", r->handshakeType, r->epoch);
     for (i = 0; i < r->rnIdx; i++)
-        WOLFSSL_MSG_EX("seq: %ld", r->seq[i]);
+        CI_MSG_EX("seq: %ld", r->seq[i]);
 }
-#endif /* WOLFSSL_DEBUG_TLS */
+#endif /* CI_DEBUG_TLS */
 
-static void Dtls13RtxRemoveRecord(WOLFSSL* ssl, w64wrapper epoch,
+static void Dtls13RtxRemoveRecord(CI* ssl, w64wrapper epoch,
     w64wrapper seq)
 {
     Dtls13RtxRecord *r, **prevNext;
@@ -2501,14 +2501,14 @@ static void Dtls13RtxRemoveRecord(WOLFSSL* ssl, w64wrapper epoch,
     r = ssl->dtls13Rtx.rtxRecords;
 
     while (r != NULL) {
-#ifdef WOLFSSL_DEBUG_TLS
+#ifdef CI_DEBUG_TLS
         Dtls13PrintRtxRecord(r);
-#endif /* WOLFSSL_DEBUG_TLS */
+#endif /* CI_DEBUG_TLS */
 
         if (Dtls13RtxIsTrackedByRn(r, epoch, seq)) {
-#ifdef WOLFSSL_DEBUG_TLS
-            WOLFSSL_MSG("removing record");
-#endif /* WOLFSSL_DEBUG_TLS */
+#ifdef CI_DEBUG_TLS
+            CI_MSG("removing record");
+#endif /* CI_DEBUG_TLS */
             Dtls13RtxRecordUnlink(ssl, prevNext, r);
             Dtls13FreeRtxBufferRecord(ssl, r);
             return;
@@ -2520,11 +2520,11 @@ static void Dtls13RtxRemoveRecord(WOLFSSL* ssl, w64wrapper epoch,
     return;
 }
 
-int Dtls13DoScheduledWork(WOLFSSL* ssl)
+int Dtls13DoScheduledWork(CI* ssl)
 {
     int ret;
 
-    WOLFSSL_ENTER("Dtls13DoScheduledWork");
+    CI_ENTER("Dtls13DoScheduledWork");
 
     ssl->dtls13SendingAckOrRtx = 1;
 
@@ -2556,7 +2556,7 @@ int Dtls13DoScheduledWork(WOLFSSL* ssl)
 
 /* Send ACKs when available after a timeout but only retransmit the last
  * flight after a long timeout */
-int Dtls13RtxTimeout(WOLFSSL* ssl)
+int Dtls13RtxTimeout(CI* ssl)
 {
     int ret = 0;
 
@@ -2591,7 +2591,7 @@ int Dtls13RtxTimeout(WOLFSSL* ssl)
     return Dtls13RtxSendBuffered(ssl);
 }
 
-static int Dtls13RtxHasKeyUpdateBuffered(WOLFSSL* ssl)
+static int Dtls13RtxHasKeyUpdateBuffered(CI* ssl)
 {
     Dtls13RtxRecord* r = ssl->dtls13Rtx.rtxRecords;
 
@@ -2605,7 +2605,7 @@ static int Dtls13RtxHasKeyUpdateBuffered(WOLFSSL* ssl)
     return 0;
 }
 
-int DoDtls13Ack(WOLFSSL* ssl, const byte* input, word32 inputSize,
+int DoDtls13Ack(CI* ssl, const byte* input, word32 inputSize,
     word32* processedSize)
 {
     const byte* ackMessage;
@@ -2625,19 +2625,19 @@ int DoDtls13Ack(WOLFSSL* ssl, const byte* input, word32 inputSize,
     if (length % (DTLS13_RN_SIZE) != 0)
         return PARSE_ERROR;
 
-    WOLFSSL_MSG("read ack records");
+    CI_MSG("read ack records");
 
     ackMessage = input + OPAQUE16_LEN;
     for (i = 0; i < length; i += DTLS13_RN_SIZE) {
         ato64(ackMessage + i, &epoch);
         ato64(ackMessage + i + OPAQUE64_LEN, &seq);
-        WOLFSSL_MSG_EX("epoch %d seq %d", epoch, seq);
+        CI_MSG_EX("epoch %d seq %d", epoch, seq);
         Dtls13RtxRemoveRecord(ssl, epoch, seq);
     }
 
     /* last client flight was completely acknowledged by the server. Handshake
        is complete. */
-    if (ssl->options.side == WOLFSSL_CLIENT_END &&
+    if (ssl->options.side == CI_CLIENT_END &&
         ssl->options.connectState == WAIT_FINISHED_ACK &&
         ssl->dtls13Rtx.rtxRecords == NULL) {
         ssl->options.serverState = SERVER_FINISHED_ACKED;
@@ -2671,7 +2671,7 @@ int DoDtls13Ack(WOLFSSL* ssl, const byte* input, word32 inputSize,
     return 0;
 }
 
-int SendDtls13Ack(WOLFSSL* ssl)
+int SendDtls13Ack(CI* ssl)
 {
     word32 outputSize;
     int headerSize;
@@ -2682,13 +2682,13 @@ int SendDtls13Ack(WOLFSSL* ssl)
     if (ssl->dtls13EncryptEpoch == NULL)
         return BAD_STATE_E;
 
-    WOLFSSL_ENTER("SendDtls13Ack");
+    CI_ENTER("SendDtls13Ack");
 
     ret = 0;
 
     /* The handshake is not complete and the client didn't setup the TRAFFIC0
        epoch yet */
-    if (ssl->options.side == WOLFSSL_SERVER_END &&
+    if (ssl->options.side == CI_SERVER_END &&
         !ssl->options.handShakeDone &&
         w64GTE(ssl->dtls13Epoch, w64From32(0, DTLS13_EPOCH_TRAFFIC0))) {
         ret = Dtls13SetEpochKeys(ssl, w64From32(0, DTLS13_EPOCH_HANDSHAKE),
@@ -2745,23 +2745,23 @@ static int Dtls13RtxRecordMatchesReqCtx(Dtls13RtxRecord* r, byte* ctx,
     return XMEMCMP(ctx, r->data + 1, ctxLen) == 0;
 }
 
-int Dtls13RtxProcessingCertificate(WOLFSSL* ssl, byte* input, word32 inputSize)
+int Dtls13RtxProcessingCertificate(CI* ssl, byte* input, word32 inputSize)
 {
     Dtls13RtxRecord* rtxRecord = ssl->dtls13Rtx.rtxRecords;
     Dtls13RtxRecord** prevNext = &ssl->dtls13Rtx.rtxRecords;
     byte ctxLength;
 
-    WOLFSSL_ENTER("Dtls13RtxProcessingCertificate");
+    CI_ENTER("Dtls13RtxProcessingCertificate");
 
     if (inputSize <= 1) {
-        WOLFSSL_MSG("Malformed Certificate");
+        CI_MSG("Malformed Certificate");
         return BAD_FUNC_ARG;
     }
 
     ctxLength = *input;
 
     if (inputSize < (word32)ctxLength + OPAQUE8_LEN) {
-        WOLFSSL_MSG("Malformed Certificate");
+        CI_MSG("Malformed Certificate");
         return BAD_FUNC_ARG;
     }
 
@@ -2778,34 +2778,34 @@ int Dtls13RtxProcessingCertificate(WOLFSSL* ssl, byte* input, word32 inputSize)
     /* This isn't an error since we just can't find a Dtls13RtxRecord that
      * matches the Request Context. Request Context validity is checked
      * later. */
-    WOLFSSL_MSG("Can't find any previous Certificate Request");
+    CI_MSG("Can't find any previous Certificate Request");
     return 0;
 }
 
-int wolfSSL_dtls13_has_pending_msg(WOLFSSL* ssl)
+int cI_dtls13_has_pending_msg(CI* ssl)
 {
     return ssl->dtls13Rtx.rtxRecords != NULL;
 }
 
-#ifndef WOLFSSL_TLS13_IGNORE_AEAD_LIMITS
+#ifndef CI_TLS13_IGNORE_AEAD_LIMITS
 /* Limits specified by
  * https://www.rfc-editor.org/rfc/rfc9147.html#name-aead-limits
  * We specify the limit by which we need to do a key update as the halfway point
  * to the hard decryption fail limit. */
-int Dtls13CheckAEADFailLimit(WOLFSSL* ssl)
+int Dtls13CheckAEADFailLimit(CI* ssl)
 {
     w64wrapper keyUpdateLimit;
     w64wrapper hardLimit;
     switch (ssl->specs.bulk_cipher_algorithm) {
 #if defined(BUILD_AESGCM) || (defined(HAVE_CHACHA) && defined(HAVE_POLY1305))
-        case wolfssl_aes_gcm:
-        case wolfssl_chacha:
+        case ci_aes_gcm:
+        case ci_chacha:
             hardLimit = DTLS_AEAD_AES_GCM_CHACHA_FAIL_LIMIT;
             keyUpdateLimit = DTLS_AEAD_AES_GCM_CHACHA_FAIL_KU_LIMIT;
             break;
 #endif
 #ifdef HAVE_AESCCM
-        case wolfssl_aes_ccm:
+        case ci_aes_ccm:
             if (ssl->specs.aead_mac_size == AES_CCM_8_AUTH_SZ) {
                 /* Limit is 2^7. The RFC recommends that
                  * "TLS_AES_128_CCM_8_SHA256 is not suitable for general use".
@@ -2822,29 +2822,29 @@ int Dtls13CheckAEADFailLimit(WOLFSSL* ssl)
             }
             break;
 #endif
-        case wolfssl_cipher_null:
+        case ci_cipher_null:
             /* No encryption being done. The MAC check must have failed. */
             return 0;
         default:
-            WOLFSSL_MSG("Unrecognized ciphersuite for AEAD limit check");
-            WOLFSSL_ERROR_VERBOSE(DECRYPT_ERROR);
+            CI_MSG("Unrecognized ciphersuite for AEAD limit check");
+            CI_ERROR_VERBOSE(DECRYPT_ERROR);
             return DECRYPT_ERROR;
     }
     if (ssl->dtls13DecryptEpoch == NULL) {
-        WOLFSSL_MSG("Dtls13CheckAEADFailLimit: ssl->dtls13DecryptEpoch should "
+        CI_MSG("Dtls13CheckAEADFailLimit: ssl->dtls13DecryptEpoch should "
                     "not be NULL");
-        WOLFSSL_ERROR_VERBOSE(BAD_STATE_E);
+        CI_ERROR_VERBOSE(BAD_STATE_E);
         return BAD_STATE_E;
     }
     w64Increment(&ssl->dtls13DecryptEpoch->dropCount);
     if (w64GT(ssl->dtls13DecryptEpoch->dropCount, hardLimit)) {
         /* We have reached the hard limit for failed decryptions. */
-        WOLFSSL_MSG("Connection exceeded hard AEAD limit");
-        WOLFSSL_ERROR_VERBOSE(DECRYPT_ERROR);
+        CI_MSG("Connection exceeded hard AEAD limit");
+        CI_ERROR_VERBOSE(DECRYPT_ERROR);
         return DECRYPT_ERROR;
     }
     else if (w64GT(ssl->dtls13DecryptEpoch->dropCount, keyUpdateLimit)) {
-        WOLFSSL_MSG("Connection exceeded key update limit. Issuing key update");
+        CI_MSG("Connection exceeded key update limit. Issuing key update");
         /* If not waiting for a response then request a key update. */
         if (!ssl->keys.updateResponseReq) {
             ssl->dtls13DoKeyUpdate = 1;
@@ -2856,26 +2856,26 @@ int Dtls13CheckAEADFailLimit(WOLFSSL* ssl)
 }
 #endif
 
-#ifdef WOLFSSL_DTLS_CH_FRAG
-int wolfSSL_dtls13_allow_ch_frag(WOLFSSL *ssl, int enabled)
+#ifdef CI_DTLS_CH_FRAG
+int cI_dtls13_allow_ch_frag(CI *ssl, int enabled)
 {
-    if (ssl->options.side == WOLFSSL_CLIENT_END) {
-        return WOLFSSL_FAILURE;
+    if (ssl->options.side == CI_CLIENT_END) {
+        return CI_FAILURE;
     }
     ssl->options.dtls13ChFrag = !!enabled;
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 #endif
 
-#ifdef WOLFSSL_DTLS13_NO_HRR_ON_RESUME
-int wolfSSL_dtls13_no_hrr_on_resume(WOLFSSL *ssl, int enabled)
+#ifdef CI_DTLS13_NO_HRR_ON_RESUME
+int cI_dtls13_no_hrr_on_resume(CI *ssl, int enabled)
 {
-    if (ssl->options.side == WOLFSSL_CLIENT_END) {
-        return WOLFSSL_FAILURE;
+    if (ssl->options.side == CI_CLIENT_END) {
+        return CI_FAILURE;
     }
     ssl->options.dtls13NoHrrOnResume = !!enabled;
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 #endif
 
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */

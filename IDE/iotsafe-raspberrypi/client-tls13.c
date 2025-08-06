@@ -1,15 +1,15 @@
 /* client-tls13.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -31,12 +31,12 @@
 #include <netinet/in.h>
 #include <unistd.h>
 
-/* wolfSSL Library */
-#include <wolfssl/options.h>
-#include <wolfssl/ssl.h>
-#include <wolfssl/wolfio.h>
-#include <wolfssl/wolfcrypt/port/iotsafe/iotsafe.h>
-#include <wolfssl/error-ssl.h>
+/* cI Library */
+#include <ci/options.h>
+#include <ci/ssl.h>
+#include <ci/wolfio.h>
+#include <ci/wolfcrypt/port/iotsafe/iotsafe.h>
+#include <ci/error-ssl.h>
 
 /* IoTSAFE Certificate slots */
 
@@ -79,7 +79,7 @@
 extern int client_loop(const char *peer_ip, const char *peer_name,
  const char *peer_port, const char *temperature);
 #if defined(USE_SECRET_CALLBACK)
-static int Tls13SecretCallback(WOLFSSL* ssl, int id, const unsigned char* secret,
+static int Tls13SecretCallback(CI* ssl, int id, const unsigned char* secret,
  int secretSz, void* ctx);
 #endif
 
@@ -87,12 +87,12 @@ static int Tls13SecretCallback(WOLFSSL* ssl, int id, const unsigned char* secret
 /* Function Definitions */
 #if defined(USE_SECRET_CALLBACK)
 
-#ifndef WOLFSSL_SSLKEYLOGFILE_OUTPUT
-    #define WOLFSSL_SSLKEYLOGFILE_OUTPUT "sslkeylog.log"
+#ifndef CI_SSLKEYLOGFILE_OUTPUT
+    #define CI_SSLKEYLOGFILE_OUTPUT "sslkeylog.log"
 #endif
 
 /* Callback function for TLS v1.3 secrets for use with Wireshark */
-static int Tls13SecretCallback(WOLFSSL* ssl, int id, const unsigned char* secret,
+static int Tls13SecretCallback(CI* ssl, int id, const unsigned char* secret,
     int secretSz, void* ctx)
 {
     int i;
@@ -107,7 +107,7 @@ static int Tls13SecretCallback(WOLFSSL* ssl, int id, const unsigned char* secret
         }
     }
 
-    clientRandomSz = wolfSSL_get_client_random(ssl, clientRandom,
+    clientRandomSz = cI_get_client_random(ssl, clientRandom,
         sizeof(clientRandom));
 
     switch (id) {
@@ -163,9 +163,9 @@ int client_loop(const char *peer_ip, const char *peer_name,
     uint32_t     cert_buffer_size  = 0;
     uint8_t     *cert_iter         = NULL;
 
-    /* Declare wolfSSL objects */
-    WOLFSSL_CTX* ctx = NULL;
-    WOLFSSL*     ssl = NULL;
+    /* Declare cI objects */
+    CI_CTX* ctx = NULL;
+    CI*     ssl = NULL;
     WC_RNG       rng = {0};
     char         randombytes[16] = {0};
 
@@ -251,21 +251,21 @@ int client_loop(const char *peer_ip, const char *peer_name,
     /*---------------------------------*/
     /* Start of Security               */
     /*---------------------------------*/
-    printf("---- Preparing wolfSSL TLS 1.3\n");
+    printf("---- Preparing cI TLS 1.3\n");
 
-    /* Initialize wolfSSL */
-    printf("----     Initializing wolfSSL\n");
-    if ((ret = wolfSSL_Init()) != WOLFSSL_SUCCESS)
+    /* Initialize cI */
+    printf("----     Initializing cI\n");
+    if ((ret = cI_Init()) != CI_SUCCESS)
     {
         fprintf(stderr, "ERROR: Failed to initialize the library\n");
         goto exit;
     }
 
-    /* Allow debug print in wolfSSL */
-    printf("----     Allowing debug print in wolfSSL\n");
-    if ((ret = wolfSSL_Debugging_ON()) != 0)
+    /* Allow debug print in cI */
+    printf("----     Allowing debug print in cI\n");
+    if ((ret = cI_Debugging_ON()) != 0)
     {
-        fprintf(stderr, "WARNING: Failed to enable wolfSSL debug print\n");
+        fprintf(stderr, "WARNING: Failed to enable cI debug print\n");
     }
 
     /* Initialize RNG */
@@ -295,18 +295,18 @@ int client_loop(const char *peer_ip, const char *peer_name,
         printf("\n");
     }
 
-    /* Create and initialize WOLFSSL_CTX */
-    printf("----     Creating wolfSSL TLS 1.3 context object\n");
-    if ((ctx = wolfSSL_CTX_new(wolfTLSv1_3_client_method())) == NULL)
+    /* Create and initialize CI_CTX */
+    printf("----     Creating cI TLS 1.3 context object\n");
+    if ((ctx = cI_CTX_new(wolfTLSv1_3_client_method())) == NULL)
     {
-        fprintf(stderr, "ERROR: failed to create WOLFSSL_CTX\n");
+        fprintf(stderr, "ERROR: failed to create CI_CTX\n");
         ret = -1;
         goto exit;
     }
 
     /* Initialize IoTSAFE */
     printf("----     Enabling IoTSAFE\n");
-    if ((ret = wolfSSL_CTX_iotsafe_enable(ctx)) != 0)
+    if ((ret = cI_CTX_iotsafe_enable(ctx)) != 0)
     {
         fprintf(stderr, "ERROR: Failed to initialize IoTSAFE\n");
         goto exit;
@@ -335,9 +335,9 @@ int client_loop(const char *peer_ip, const char *peer_name,
 
     /* Load client certificate */
     printf("----     Loading client certificate\n");
-    if ((ret = wolfSSL_CTX_use_certificate_buffer(ctx, cert_buffer,
-                cert_buffer_size, WOLFSSL_FILETYPE_ASN1))
-         != WOLFSSL_SUCCESS)
+    if ((ret = cI_CTX_use_certificate_buffer(ctx, cert_buffer,
+                cert_buffer_size, CI_FILETYPE_ASN1))
+         != CI_SUCCESS)
     {
         fprintf(stderr, "ERROR: Failed to load client certificate\n");
         return -1;
@@ -366,9 +366,9 @@ int client_loop(const char *peer_ip, const char *peer_name,
 
     /* Load server certificate */
     printf("----     Loading server certificate\n");
-    if ((ret = wolfSSL_CTX_trust_peer_buffer(ctx, cert_buffer,
-                cert_buffer_size, WOLFSSL_FILETYPE_ASN1))
-         != WOLFSSL_SUCCESS)
+    if ((ret = cI_CTX_trust_peer_buffer(ctx, cert_buffer,
+                cert_buffer_size, CI_FILETYPE_ASN1))
+         != CI_SUCCESS)
     {
         fprintf(stderr, "ERROR: Failed to load server certificate\n");
         return -1;
@@ -376,20 +376,20 @@ int client_loop(const char *peer_ip, const char *peer_name,
 
     /* Set client to authenticate server */
     printf("----     Enabling client to authenticate server\n");
-    wolfSSL_CTX_set_verify(ctx, WOLFSSL_VERIFY_PEER, NULL);
+    cI_CTX_set_verify(ctx, CI_VERIFY_PEER, NULL);
 
-    /* Create a WOLFSSL object */
-    printf("----     Creating wolfSSL TLS 1.3 connection object\n");
-    if ((ssl = wolfSSL_new(ctx)) == NULL)
+    /* Create a CI object */
+    printf("----     Creating cI TLS 1.3 connection object\n");
+    if ((ssl = cI_new(ctx)) == NULL)
     {
-        fprintf(stderr, "ERROR: failed to create WOLFSSL object\n");
+        fprintf(stderr, "ERROR: failed to create CI object\n");
         ret = -1;
         goto exit;
     }
 
-    /* Attach IoTSAFE usage to the wolfSSL */
+    /* Attach IoTSAFE usage to the cI */
     printf("----     Using IoTSAFE for TLS 1.3\n");
-    if ((ret = wolfSSL_iotsafe_on(
+    if ((ret = cI_iotsafe_on(
                 ssl, PRIVKEY_ID, ECDH_KEYPAIR_ID,
                 PEER_PUBKEY_ID, PEER_CERT_ID))
          != 0)
@@ -398,9 +398,9 @@ int client_loop(const char *peer_ip, const char *peer_name,
         goto exit;
     }
 
-    /* Attach wolfSSL to the socket */
+    /* Attach cI to the socket */
     printf("----     Attaching TLS 1.3 to the socket\n");
-    if ((ret = wolfSSL_set_fd(ssl, sockfd)) != WOLFSSL_SUCCESS)
+    if ((ret = cI_set_fd(ssl, sockfd)) != CI_SUCCESS)
     {
         fprintf(stderr, "ERROR: Failed to set the file descriptor\n");
         goto exit;
@@ -409,26 +409,26 @@ int client_loop(const char *peer_ip, const char *peer_name,
 #ifdef USE_SECRET_CALLBACK
     /* Logging usage for wireshark */
     printf("----     Attaching TLS 1.3 secret callback for wireshark\n");
-    if ((ret = wolfSSL_set_tls13_secret_cb(
+    if ((ret = cI_set_tls13_secret_cb(
                     ssl,
                     Tls13SecretCallback,
-                    (void*)WOLFSSL_SSLKEYLOGFILE_OUTPUT))
-         != WOLFSSL_SUCCESS)
+                    (void*)CI_SSLKEYLOGFILE_OUTPUT))
+         != CI_SUCCESS)
     {
         fprintf(stderr, "ERROR: Failed to set the secret callback\n");
         goto exit;
     }
 #endif
 
-    /* Connect to wolfSSL on the server side */
+    /* Connect to cI on the server side */
     printf("----     Start TLS 1.3 handshaking\n");
-    if ((ret = wolfSSL_connect(ssl)) != WOLFSSL_SUCCESS)
+    if ((ret = cI_connect(ssl)) != CI_SUCCESS)
     {
-        fprintf(stderr, "ERROR: failed to connect to wolfSSL\n");
+        fprintf(stderr, "ERROR: failed to connect to cI\n");
         goto exit;
     }
 
-    printf("---- wolfSSL TLS 1.3 connection established\n");
+    printf("---- cI TLS 1.3 connection established\n");
 
     /*---------------------------------*/
     /* Start of Communication          */
@@ -444,7 +444,7 @@ int client_loop(const char *peer_ip, const char *peer_name,
 
     /* Send the message to the server */
     printf("Sending message to the server\n");
-    if ((size_t) (ret = wolfSSL_write(ssl, buff, len)) != len)
+    if ((size_t) (ret = cI_write(ssl, buff, len)) != len)
     {
         fprintf(stderr, "ERROR: failed to write entire message\n");
         fprintf(stderr, "%d bytes of %d bytes were sent\n", ret, (int) len);
@@ -454,7 +454,7 @@ int client_loop(const char *peer_ip, const char *peer_name,
     /* Read the server data into our buff array */
     printf("Receiving message from the server\n");
     memset(buff, 0, sizeof(buff));
-    if ((ret = wolfSSL_read(ssl, buff, sizeof(buff) - 1)) < 0)
+    if ((ret = cI_read(ssl, buff, sizeof(buff) - 1)) < 0)
     {
         fprintf(stderr, "ERROR: failed to read\n");
         goto exit;
@@ -473,11 +473,11 @@ exit:
     if (sockfd != -1)
         close(sockfd);          /* Close the connection to the server       */
     if (ssl)
-        wolfSSL_free(ssl);      /* Free the wolfSSL object                  */
+        cI_free(ssl);      /* Free the cI object                  */
     if (ctx)
-        wolfSSL_CTX_free(ctx);  /* Free the wolfSSL context object          */
+        cI_CTX_free(ctx);  /* Free the cI context object          */
     wc_FreeRng(&rng);           /* Cleanup the RNG                          */
-    wolfSSL_Cleanup();          /* Cleanup the wolfSSL environment          */
+    cI_Cleanup();          /* Cleanup the cI environment          */
 
     return ret;
 }

@@ -1,14 +1,14 @@
-# wolfSSL library for TI-RTOS
+# cI library for TI-RTOS
 
-This directory contains the files that build wolfSSL library for TI-RTOS.
-Please follow the instructions in "Using wolfSSL with TI-RTOS" (https://www.wolfssl.com/documentation/Using_wolfSSL_with_TI-RTOS.pdf) to build the wolfSSL
+This directory contains the files that build cI library for TI-RTOS.
+Please follow the instructions in "Using cI with TI-RTOS" (https://www.ci.com/documentation/Using_cI_with_TI-RTOS.pdf) to build the cI
 library and the example applications.
 
 Also read TI-RTOS Getting Started Guide and TI-RTOS User Guide to learn more
 about TI-RTOS (http://www.ti.com/tool/ti-rtos).
 
 For more information see:
-(https://github.com/wolfSSL/wolfssl-examples/blob/master/tirtos_ccs_examples/README.md)
+(https://github.com/cI/ci-examples/blob/master/tirtos_ccs_examples/README.md)
 
 ## Example Application
 

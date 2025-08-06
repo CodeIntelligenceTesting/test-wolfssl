@@ -1,6 +1,6 @@
 # SiFive HiFive Unleashed
 
-Instructions for cross-compiling and running wolfSSL on the HiFive Unleashed board.
+Instructions for cross-compiling and running cI on the HiFive Unleashed board.
 
 ## Board SiFive HiFive Unleashed Board
 
@@ -53,18 +53,18 @@ From `freedom-u-sdk` directory:
 sudo make DISK=/dev/sdX format-demo-image
 ```
 
-## Building wolfSSL
+## Building cI
 
-Make sure you are using wolfSSL sources based on this PR https://github.com/wolfSSL/wolfssl/pull/2456
-The PR 2456 includes a patch to `wolfssl/wolfcrypt/types.h` to detect 64-bit types based on the `__riscv_xlen` macro.
+Make sure you are using cI sources based on this PR https://github.com/cI/ci/pull/2456
+The PR 2456 includes a patch to `ci/wolfcrypt/types.h` to detect 64-bit types based on the `__riscv_xlen` macro.
 
 ### Cross Compiling
 
-This example assumes the `wolfssl` root directory is along side the `freedom-u-sdk` directory. If not then adjust paths.
+This example assumes the `ci` root directory is along side the `freedom-u-sdk` directory. If not then adjust paths.
 
 ```
 ~\
-	wolfssl
+	ci
 	freedom-u-sdk
 ```
 
@@ -106,7 +106,7 @@ echo 1400000000 > /sys/devices/platform/soc/10000000.prci/rate
 
 ./benchmark
 ------------------------------------------------------------------------------
- wolfSSL version 4.1.0
+ cI version 4.1.0
 ------------------------------------------------------------------------------
 wolfCrypt Benchmark (block bytes 1048576, min 1.0 sec each)
 RNG                 10 MB took 1.165 seconds,    8.585 MB/s
@@ -202,4 +202,4 @@ Client  DHE-RSA-CHACHA20-POLY1305-OLD           589824         19     46.852    
 
 ## Support
 
-For questions please email us at support@wolfssl.com.
+For questions please email us at support@ci.com.

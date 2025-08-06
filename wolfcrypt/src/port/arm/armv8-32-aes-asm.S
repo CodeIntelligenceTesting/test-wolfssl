@@ -1,15 +1,15 @@
 /* armv8-32-aes-asm
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -19,19 +19,19 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1335, USA
  */
 
-/* Generated using (from wolfssl):
+/* Generated using (from ci):
  *   cd ../scripts
- *   ruby ./aes/aes.rb arm32 ../wolfssl/wolfcrypt/src/port/arm/armv8-32-aes-asm.S
+ *   ruby ./aes/aes.rb arm32 ../ci/wolfcrypt/src/port/arm/armv8-32-aes-asm.S
  */
 
 #ifdef HAVE_CONFIG_H
     #include <config.h>
 #endif /* HAVE_CONFIG_H */
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#ifdef WOLFSSL_ARMASM
+#ifdef CI_ARMASM
 #if !defined(__aarch64__) && defined(__arm__) && !defined(__thumb__)
-#ifndef WOLFSSL_ARMASM_INLINE
+#ifndef CI_ARMASM_INLINE
 #ifndef NO_AES
 #ifdef HAVE_AES_DECRYPT
 	.text
@@ -296,7 +296,7 @@ L_AES_ARM32_td_data:
 	.word	0x74486c5c
 	.word	0x42d0b857
 #endif /* HAVE_AES_DECRYPT */
-#if defined(HAVE_AES_DECRYPT) || defined(HAVE_AES_CBC) || defined(HAVE_AESCCM) || defined(HAVE_AESGCM) || defined(WOLFSSL_AES_DIRECT) || defined(WOLFSSL_AES_COUNTER)
+#if defined(HAVE_AES_DECRYPT) || defined(HAVE_AES_CBC) || defined(HAVE_AESCCM) || defined(HAVE_AESGCM) || defined(CI_AES_DIRECT) || defined(CI_AES_COUNTER)
 	.text
 	.type	L_AES_ARM32_te_data, %object
 	.size	L_AES_ARM32_te_data, 1024
@@ -558,7 +558,7 @@ L_AES_ARM32_te_data:
 	.word	0xfca85454
 	.word	0xd66dbbbb
 	.word	0x3a2c1616
-#endif /* HAVE_AES_DECRYPT || HAVE_AES_CBC || HAVE_AESCCM || HAVE_AESGCM || WOLFSSL_AES_DIRECT || WOLFSSL_AES_COUNTER */
+#endif /* HAVE_AES_DECRYPT || HAVE_AES_CBC || HAVE_AESCCM || HAVE_AESGCM || CI_AES_DIRECT || CI_AES_COUNTER */
 #ifdef HAVE_AES_DECRYPT
 	.text
 	.type	L_AES_ARM32_td, %object
@@ -567,14 +567,14 @@ L_AES_ARM32_te_data:
 L_AES_ARM32_td:
 	.word	L_AES_ARM32_td_data
 #endif /* HAVE_AES_DECRYPT */
-#if defined(HAVE_AES_DECRYPT) || defined(HAVE_AES_CBC) || defined(HAVE_AESCCM) || defined(HAVE_AESGCM) || defined(WOLFSSL_AES_DIRECT) || defined(WOLFSSL_AES_COUNTER)
+#if defined(HAVE_AES_DECRYPT) || defined(HAVE_AES_CBC) || defined(HAVE_AESCCM) || defined(HAVE_AESGCM) || defined(CI_AES_DIRECT) || defined(CI_AES_COUNTER)
 	.text
 	.type	L_AES_ARM32_te, %object
 	.size	L_AES_ARM32_te, 12
 	.align	4
 L_AES_ARM32_te:
 	.word	L_AES_ARM32_te_data
-#endif /* HAVE_AES_DECRYPT || HAVE_AES_CBC || HAVE_AESCCM || HAVE_AESGCM || WOLFSSL_AES_DIRECT || WOLFSSL_AES_COUNTER */
+#endif /* HAVE_AES_DECRYPT || HAVE_AES_CBC || HAVE_AESCCM || HAVE_AESGCM || CI_AES_DIRECT || CI_AES_COUNTER */
 #ifdef HAVE_AES_DECRYPT
 	.text
 	.align	4
@@ -601,8 +601,8 @@ L_AES_invert_key_loop:
 	sub	r11, r1, #1
 L_AES_invert_key_mix_loop:
 	ldm	r0, {r2, r3, r4, r5}
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r6, r2, #24
 	lsr	r6, r6, #24
 #else
@@ -611,8 +611,8 @@ L_AES_invert_key_mix_loop:
 #else
 	ubfx	r6, r2, #0, #8
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r7, r2, #16
 	lsr	r7, r7, #24
 #else
@@ -621,8 +621,8 @@ L_AES_invert_key_mix_loop:
 #else
 	ubfx	r7, r2, #8, #8
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r8, r2, #8
 	lsr	r8, r8, #24
 #else
@@ -644,8 +644,8 @@ L_AES_invert_key_mix_loop:
 	eor	r8, r8, r7, ror #8
 	eor	r8, r8, r9, ror #24
 	str	r8, [r0], #4
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r6, r3, #24
 	lsr	r6, r6, #24
 #else
@@ -654,8 +654,8 @@ L_AES_invert_key_mix_loop:
 #else
 	ubfx	r6, r3, #0, #8
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r7, r3, #16
 	lsr	r7, r7, #24
 #else
@@ -664,8 +664,8 @@ L_AES_invert_key_mix_loop:
 #else
 	ubfx	r7, r3, #8, #8
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r8, r3, #8
 	lsr	r8, r8, #24
 #else
@@ -687,8 +687,8 @@ L_AES_invert_key_mix_loop:
 	eor	r8, r8, r7, ror #8
 	eor	r8, r8, r9, ror #24
 	str	r8, [r0], #4
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r6, r4, #24
 	lsr	r6, r6, #24
 #else
@@ -697,8 +697,8 @@ L_AES_invert_key_mix_loop:
 #else
 	ubfx	r6, r4, #0, #8
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r7, r4, #16
 	lsr	r7, r7, #24
 #else
@@ -707,8 +707,8 @@ L_AES_invert_key_mix_loop:
 #else
 	ubfx	r7, r4, #8, #8
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r8, r4, #8
 	lsr	r8, r8, #24
 #else
@@ -730,8 +730,8 @@ L_AES_invert_key_mix_loop:
 	eor	r8, r8, r7, ror #8
 	eor	r8, r8, r9, ror #24
 	str	r8, [r0], #4
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r6, r5, #24
 	lsr	r6, r6, #24
 #else
@@ -740,8 +740,8 @@ L_AES_invert_key_mix_loop:
 #else
 	ubfx	r6, r5, #0, #8
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r7, r5, #16
 	lsr	r7, r7, #24
 #else
@@ -750,8 +750,8 @@ L_AES_invert_key_mix_loop:
 #else
 	ubfx	r7, r5, #8, #8
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r8, r5, #8
 	lsr	r8, r8, #24
 #else
@@ -806,19 +806,19 @@ AES_set_encrypt_key:
 	beq	L_AES_set_encrypt_key_start_128
 	cmp	r1, #0xc0
 	beq	L_AES_set_encrypt_key_start_192
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0]
 	ldr	r5, [r0, #4]
 #else
 	ldrd	r4, r5, [r0]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #8]
 	ldr	r7, [r0, #12]
 #else
 	ldrd	r6, r7, [r0, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	# REV r4, r4
 	eor	r3, r4, r4, ror #16
 	bic	r3, r3, #0xff0000
@@ -844,21 +844,21 @@ AES_set_encrypt_key:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	stm	r2!, {r4, r5, r6, r7}
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #16]
 	ldr	r5, [r0, #20]
 #else
 	ldrd	r4, r5, [r0, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #24]
 	ldr	r7, [r0, #28]
 #else
 	ldrd	r6, r7, [r0, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	# REV r4, r4
 	eor	r3, r4, r4, ror #16
 	bic	r3, r3, #0xff0000
@@ -884,13 +884,13 @@ AES_set_encrypt_key:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	stm	r2, {r4, r5, r6, r7}
 	sub	r2, r2, #16
 	mov	r12, #6
 L_AES_set_encrypt_key_loop_256:
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r4, r7, #24
 	lsr	r4, r4, #24
 #else
@@ -899,8 +899,8 @@ L_AES_set_encrypt_key_loop_256:
 #else
 	ubfx	r4, r7, #0, #8
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r5, r7, #16
 	lsr	r5, r5, #24
 #else
@@ -909,8 +909,8 @@ L_AES_set_encrypt_key_loop_256:
 #else
 	ubfx	r5, r7, #8, #8
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r6, r7, #8
 	lsr	r6, r6, #24
 #else
@@ -938,8 +938,8 @@ L_AES_set_encrypt_key_loop_256:
 	stm	r2, {r4, r5, r6, r7}
 	sub	r2, r2, #16
 	mov	r3, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r4, r3, #16
 	lsr	r4, r4, #24
 #else
@@ -948,8 +948,8 @@ L_AES_set_encrypt_key_loop_256:
 #else
 	ubfx	r4, r3, #8, #8
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r5, r3, #8
 	lsr	r5, r5, #24
 #else
@@ -959,8 +959,8 @@ L_AES_set_encrypt_key_loop_256:
 	ubfx	r5, r3, #16, #8
 #endif
 	lsr	r6, r3, #24
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r3, r3, #24
 	lsr	r3, r3, #24
 #else
@@ -986,8 +986,8 @@ L_AES_set_encrypt_key_loop_256:
 	sub	r2, r2, #16
 	subs	r12, r12, #1
 	bne	L_AES_set_encrypt_key_loop_256
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r4, r7, #24
 	lsr	r4, r4, #24
 #else
@@ -996,8 +996,8 @@ L_AES_set_encrypt_key_loop_256:
 #else
 	ubfx	r4, r7, #0, #8
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r5, r7, #16
 	lsr	r5, r5, #24
 #else
@@ -1006,8 +1006,8 @@ L_AES_set_encrypt_key_loop_256:
 #else
 	ubfx	r5, r7, #8, #8
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r6, r7, #8
 	lsr	r6, r6, #24
 #else
@@ -1036,25 +1036,25 @@ L_AES_set_encrypt_key_loop_256:
 	sub	r2, r2, #16
 	b	L_AES_set_encrypt_key_end
 L_AES_set_encrypt_key_start_192:
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0]
 	ldr	r5, [r0, #4]
 #else
 	ldrd	r4, r5, [r0]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #8]
 	ldr	r7, [r0, #12]
 #else
 	ldrd	r6, r7, [r0, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r1, [r0, #20]
 	ldr	r0, [r0, #16]
 #else
 	ldrd	r0, r1, [r0, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	# REV r4, r4
 	eor	r3, r4, r4, ror #16
 	bic	r3, r3, #0xff0000
@@ -1092,9 +1092,9 @@ L_AES_set_encrypt_key_start_192:
 	rev	r7, r7
 	rev	r0, r0
 	rev	r1, r1
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	stm	r2, {r4, r5, r6, r7}
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r0, [r2, #16]
 	str	r1, [r2, #20]
 #else
@@ -1103,8 +1103,8 @@ L_AES_set_encrypt_key_start_192:
 	mov	r7, r1
 	mov	r12, #7
 L_AES_set_encrypt_key_loop_192:
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r0, r7, #24
 	lsr	r0, r0, #24
 #else
@@ -1113,8 +1113,8 @@ L_AES_set_encrypt_key_loop_192:
 #else
 	ubfx	r0, r7, #0, #8
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r1, r7, #16
 	lsr	r1, r1, #24
 #else
@@ -1123,8 +1123,8 @@ L_AES_set_encrypt_key_loop_192:
 #else
 	ubfx	r1, r7, #8, #8
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r4, r7, #8
 	lsr	r4, r4, #24
 #else
@@ -1153,8 +1153,8 @@ L_AES_set_encrypt_key_loop_192:
 	stm	r2, {r0, r1, r4, r5, r6, r7}
 	subs	r12, r12, #1
 	bne	L_AES_set_encrypt_key_loop_192
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r0, r7, #24
 	lsr	r0, r0, #24
 #else
@@ -1163,8 +1163,8 @@ L_AES_set_encrypt_key_loop_192:
 #else
 	ubfx	r0, r7, #0, #8
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r1, r7, #16
 	lsr	r1, r1, #24
 #else
@@ -1173,8 +1173,8 @@ L_AES_set_encrypt_key_loop_192:
 #else
 	ubfx	r1, r7, #8, #8
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r4, r7, #8
 	lsr	r4, r4, #24
 #else
@@ -1201,19 +1201,19 @@ L_AES_set_encrypt_key_loop_192:
 	stm	r2, {r0, r1, r4, r5}
 	b	L_AES_set_encrypt_key_end
 L_AES_set_encrypt_key_start_128:
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0]
 	ldr	r5, [r0, #4]
 #else
 	ldrd	r4, r5, [r0]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #8]
 	ldr	r7, [r0, #12]
 #else
 	ldrd	r6, r7, [r0, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	# REV r4, r4
 	eor	r3, r4, r4, ror #16
 	bic	r3, r3, #0xff0000
@@ -1239,12 +1239,12 @@ L_AES_set_encrypt_key_start_128:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	stm	r2, {r4, r5, r6, r7}
 	mov	r12, #10
 L_AES_set_encrypt_key_loop_128:
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r4, r7, #24
 	lsr	r4, r4, #24
 #else
@@ -1253,8 +1253,8 @@ L_AES_set_encrypt_key_loop_128:
 #else
 	ubfx	r4, r7, #0, #8
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r5, r7, #16
 	lsr	r5, r5, #24
 #else
@@ -1263,8 +1263,8 @@ L_AES_set_encrypt_key_loop_128:
 #else
 	ubfx	r5, r7, #8, #8
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r6, r7, #8
 	lsr	r6, r6, #24
 #else
@@ -1301,8 +1301,8 @@ L_AES_set_encrypt_key_end:
 AES_encrypt_block:
 	push	{lr}
 L_AES_encrypt_block_nr:
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r8, r5, #8
 	lsr	r8, r8, #24
 #else
@@ -1312,8 +1312,8 @@ L_AES_encrypt_block_nr:
 	ubfx	r8, r5, #16, #8
 #endif
 	lsr	r11, r4, #24
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	lr, r6, #16
 	lsr	lr, lr, #24
 #else
@@ -1322,8 +1322,8 @@ L_AES_encrypt_block_nr:
 #else
 	ubfx	lr, r6, #8, #8
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r2, r7, #24
 	lsr	r2, r2, #24
 #else
@@ -1336,8 +1336,8 @@ L_AES_encrypt_block_nr:
 	ldr	r11, [r0, r11, lsl #2]
 	ldr	lr, [r0, lr, lsl #2]
 	ldr	r2, [r0, r2, lsl #2]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r9, r6, #8
 	lsr	r9, r9, #24
 #else
@@ -1349,8 +1349,8 @@ L_AES_encrypt_block_nr:
 	eor	r8, r8, r11, ror #24
 	lsr	r11, r5, #24
 	eor	r8, r8, lr, ror #8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	lr, r7, #16
 	lsr	lr, lr, #24
 #else
@@ -1360,8 +1360,8 @@ L_AES_encrypt_block_nr:
 	ubfx	lr, r7, #8, #8
 #endif
 	eor	r8, r8, r2, ror #16
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r2, r4, #24
 	lsr	r2, r2, #24
 #else
@@ -1374,8 +1374,8 @@ L_AES_encrypt_block_nr:
 	ldr	r11, [r0, r11, lsl #2]
 	ldr	lr, [r0, lr, lsl #2]
 	ldr	r2, [r0, r2, lsl #2]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r10, r7, #8
 	lsr	r10, r10, #24
 #else
@@ -1387,8 +1387,8 @@ L_AES_encrypt_block_nr:
 	eor	r9, r9, r11, ror #24
 	lsr	r11, r6, #24
 	eor	r9, r9, lr, ror #8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	lr, r4, #16
 	lsr	lr, lr, #24
 #else
@@ -1398,8 +1398,8 @@ L_AES_encrypt_block_nr:
 	ubfx	lr, r4, #8, #8
 #endif
 	eor	r9, r9, r2, ror #16
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r2, r5, #24
 	lsr	r2, r2, #24
 #else
@@ -1412,8 +1412,8 @@ L_AES_encrypt_block_nr:
 	ldr	r11, [r0, r11, lsl #2]
 	ldr	lr, [r0, lr, lsl #2]
 	ldr	r2, [r0, r2, lsl #2]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r6, r6, #24
 	lsr	r6, r6, #24
 #else
@@ -1423,8 +1423,8 @@ L_AES_encrypt_block_nr:
 	ubfx	r6, r6, #0, #8
 #endif
 	eor	r10, r10, r11, ror #24
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r11, r4, #8
 	lsr	r11, r11, #24
 #else
@@ -1436,8 +1436,8 @@ L_AES_encrypt_block_nr:
 	eor	r10, r10, lr, ror #8
 	lsr	lr, r7, #24
 	eor	r10, r10, r2, ror #16
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r2, r5, #16
 	lsr	r2, r2, #24
 #else
@@ -1459,8 +1459,8 @@ L_AES_encrypt_block_nr:
 	eor	r9, r9, r5
 	eor	r10, r10, r6
 	eor	r11, r11, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r4, r9, #8
 	lsr	r4, r4, #24
 #else
@@ -1470,8 +1470,8 @@ L_AES_encrypt_block_nr:
 	ubfx	r4, r9, #16, #8
 #endif
 	lsr	r7, r8, #24
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	lr, r10, #16
 	lsr	lr, lr, #24
 #else
@@ -1480,8 +1480,8 @@ L_AES_encrypt_block_nr:
 #else
 	ubfx	lr, r10, #8, #8
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r2, r11, #24
 	lsr	r2, r2, #24
 #else
@@ -1494,8 +1494,8 @@ L_AES_encrypt_block_nr:
 	ldr	r7, [r0, r7, lsl #2]
 	ldr	lr, [r0, lr, lsl #2]
 	ldr	r2, [r0, r2, lsl #2]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r5, r10, #8
 	lsr	r5, r5, #24
 #else
@@ -1507,8 +1507,8 @@ L_AES_encrypt_block_nr:
 	eor	r4, r4, r7, ror #24
 	lsr	r7, r9, #24
 	eor	r4, r4, lr, ror #8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	lr, r11, #16
 	lsr	lr, lr, #24
 #else
@@ -1518,8 +1518,8 @@ L_AES_encrypt_block_nr:
 	ubfx	lr, r11, #8, #8
 #endif
 	eor	r4, r4, r2, ror #16
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r2, r8, #24
 	lsr	r2, r2, #24
 #else
@@ -1532,8 +1532,8 @@ L_AES_encrypt_block_nr:
 	ldr	r7, [r0, r7, lsl #2]
 	ldr	lr, [r0, lr, lsl #2]
 	ldr	r2, [r0, r2, lsl #2]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r6, r11, #8
 	lsr	r6, r6, #24
 #else
@@ -1545,8 +1545,8 @@ L_AES_encrypt_block_nr:
 	eor	r5, r5, r7, ror #24
 	lsr	r7, r10, #24
 	eor	r5, r5, lr, ror #8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	lr, r8, #16
 	lsr	lr, lr, #24
 #else
@@ -1556,8 +1556,8 @@ L_AES_encrypt_block_nr:
 	ubfx	lr, r8, #8, #8
 #endif
 	eor	r5, r5, r2, ror #16
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r2, r9, #24
 	lsr	r2, r2, #24
 #else
@@ -1570,8 +1570,8 @@ L_AES_encrypt_block_nr:
 	ldr	r7, [r0, r7, lsl #2]
 	ldr	lr, [r0, lr, lsl #2]
 	ldr	r2, [r0, r2, lsl #2]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r10, r10, #24
 	lsr	r10, r10, #24
 #else
@@ -1581,8 +1581,8 @@ L_AES_encrypt_block_nr:
 	ubfx	r10, r10, #0, #8
 #endif
 	eor	r6, r6, r7, ror #24
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r7, r8, #8
 	lsr	r7, r7, #24
 #else
@@ -1594,8 +1594,8 @@ L_AES_encrypt_block_nr:
 	eor	r6, r6, lr, ror #8
 	lsr	lr, r11, #24
 	eor	r6, r6, r2, ror #16
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r2, r9, #16
 	lsr	r2, r2, #24
 #else
@@ -1619,8 +1619,8 @@ L_AES_encrypt_block_nr:
 	eor	r7, r7, r11
 	subs	r1, r1, #1
 	bne	L_AES_encrypt_block_nr
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r8, r5, #8
 	lsr	r8, r8, #24
 #else
@@ -1630,8 +1630,8 @@ L_AES_encrypt_block_nr:
 	ubfx	r8, r5, #16, #8
 #endif
 	lsr	r11, r4, #24
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	lr, r6, #16
 	lsr	lr, lr, #24
 #else
@@ -1640,8 +1640,8 @@ L_AES_encrypt_block_nr:
 #else
 	ubfx	lr, r6, #8, #8
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r2, r7, #24
 	lsr	r2, r2, #24
 #else
@@ -1654,8 +1654,8 @@ L_AES_encrypt_block_nr:
 	ldr	r11, [r0, r11, lsl #2]
 	ldr	lr, [r0, lr, lsl #2]
 	ldr	r2, [r0, r2, lsl #2]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r9, r6, #8
 	lsr	r9, r9, #24
 #else
@@ -1667,8 +1667,8 @@ L_AES_encrypt_block_nr:
 	eor	r8, r8, r11, ror #24
 	lsr	r11, r5, #24
 	eor	r8, r8, lr, ror #8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	lr, r7, #16
 	lsr	lr, lr, #24
 #else
@@ -1678,8 +1678,8 @@ L_AES_encrypt_block_nr:
 	ubfx	lr, r7, #8, #8
 #endif
 	eor	r8, r8, r2, ror #16
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r2, r4, #24
 	lsr	r2, r2, #24
 #else
@@ -1692,8 +1692,8 @@ L_AES_encrypt_block_nr:
 	ldr	r11, [r0, r11, lsl #2]
 	ldr	lr, [r0, lr, lsl #2]
 	ldr	r2, [r0, r2, lsl #2]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r10, r7, #8
 	lsr	r10, r10, #24
 #else
@@ -1705,8 +1705,8 @@ L_AES_encrypt_block_nr:
 	eor	r9, r9, r11, ror #24
 	lsr	r11, r6, #24
 	eor	r9, r9, lr, ror #8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	lr, r4, #16
 	lsr	lr, lr, #24
 #else
@@ -1716,8 +1716,8 @@ L_AES_encrypt_block_nr:
 	ubfx	lr, r4, #8, #8
 #endif
 	eor	r9, r9, r2, ror #16
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r2, r5, #24
 	lsr	r2, r2, #24
 #else
@@ -1730,8 +1730,8 @@ L_AES_encrypt_block_nr:
 	ldr	r11, [r0, r11, lsl #2]
 	ldr	lr, [r0, lr, lsl #2]
 	ldr	r2, [r0, r2, lsl #2]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r6, r6, #24
 	lsr	r6, r6, #24
 #else
@@ -1741,8 +1741,8 @@ L_AES_encrypt_block_nr:
 	ubfx	r6, r6, #0, #8
 #endif
 	eor	r10, r10, r11, ror #24
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r11, r4, #8
 	lsr	r11, r11, #24
 #else
@@ -1754,8 +1754,8 @@ L_AES_encrypt_block_nr:
 	eor	r10, r10, lr, ror #8
 	lsr	lr, r7, #24
 	eor	r10, r10, r2, ror #16
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r2, r5, #16
 	lsr	r2, r2, #24
 #else
@@ -1777,8 +1777,8 @@ L_AES_encrypt_block_nr:
 	eor	r9, r9, r5
 	eor	r10, r10, r6
 	eor	r11, r11, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r4, r11, #24
 	lsr	r4, r4, #24
 #else
@@ -1787,8 +1787,8 @@ L_AES_encrypt_block_nr:
 #else
 	ubfx	r4, r11, #0, #8
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r7, r10, #16
 	lsr	r7, r7, #24
 #else
@@ -1797,8 +1797,8 @@ L_AES_encrypt_block_nr:
 #else
 	ubfx	r7, r10, #8, #8
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	lr, r9, #8
 	lsr	lr, lr, #24
 #else
@@ -1812,8 +1812,8 @@ L_AES_encrypt_block_nr:
 	ldrb	r7, [r0, r7, lsl #2]
 	ldrb	lr, [r0, lr, lsl #2]
 	ldrb	r2, [r0, r2, lsl #2]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r5, r8, #24
 	lsr	r5, r5, #24
 #else
@@ -1823,8 +1823,8 @@ L_AES_encrypt_block_nr:
 	ubfx	r5, r8, #0, #8
 #endif
 	eor	r4, r4, r7, lsl #8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r7, r11, #16
 	lsr	r7, r7, #24
 #else
@@ -1834,8 +1834,8 @@ L_AES_encrypt_block_nr:
 	ubfx	r7, r11, #8, #8
 #endif
 	eor	r4, r4, lr, lsl #16
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	lr, r10, #8
 	lsr	lr, lr, #24
 #else
@@ -1850,8 +1850,8 @@ L_AES_encrypt_block_nr:
 	ldrb	r7, [r0, r7, lsl #2]
 	ldrb	lr, [r0, lr, lsl #2]
 	ldrb	r2, [r0, r2, lsl #2]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r6, r9, #24
 	lsr	r6, r6, #24
 #else
@@ -1861,8 +1861,8 @@ L_AES_encrypt_block_nr:
 	ubfx	r6, r9, #0, #8
 #endif
 	eor	r5, r5, r7, lsl #8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r7, r8, #16
 	lsr	r7, r7, #24
 #else
@@ -1872,8 +1872,8 @@ L_AES_encrypt_block_nr:
 	ubfx	r7, r8, #8, #8
 #endif
 	eor	r5, r5, lr, lsl #16
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	lr, r11, #8
 	lsr	lr, lr, #24
 #else
@@ -1890,8 +1890,8 @@ L_AES_encrypt_block_nr:
 	ldrb	r2, [r0, r2, lsl #2]
 	lsr	r11, r11, #24
 	eor	r6, r6, r7, lsl #8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r7, r10, #24
 	lsr	r7, r7, #24
 #else
@@ -1901,8 +1901,8 @@ L_AES_encrypt_block_nr:
 	ubfx	r7, r10, #0, #8
 #endif
 	eor	r6, r6, lr, lsl #16
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	lr, r9, #16
 	lsr	lr, lr, #24
 #else
@@ -1912,8 +1912,8 @@ L_AES_encrypt_block_nr:
 	ubfx	lr, r9, #8, #8
 #endif
 	eor	r6, r6, r2, lsl #24
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r2, r8, #8
 	lsr	r2, r2, #24
 #else
@@ -1937,7 +1937,7 @@ L_AES_encrypt_block_nr:
 	eor	r7, r7, r11
 	pop	{pc}
 	.size	AES_encrypt_block,.-AES_encrypt_block
-#if defined(HAVE_AESCCM) || defined(HAVE_AESGCM) || defined(WOLFSSL_AES_DIRECT) || defined(WOLFSSL_AES_COUNTER)
+#if defined(HAVE_AESCCM) || defined(HAVE_AESGCM) || defined(CI_AES_DIRECT) || defined(CI_AES_COUNTER)
 	.text
 	.type	L_AES_ARM32_te_ecb, %object
 	.size	L_AES_ARM32_te_ecb, 12
@@ -1964,7 +1964,7 @@ L_AES_ECB_encrypt_loop_block_256:
 	ldr	r5, [lr, #4]
 	ldr	r6, [lr, #8]
 	ldr	r7, [lr, #12]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	eor	r8, r4, r4, ror #16
 	eor	r9, r5, r5, ror #16
 	eor	r10, r6, r6, ror #16
@@ -1986,7 +1986,7 @@ L_AES_ECB_encrypt_loop_block_256:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	push	{r1, r2, lr}
 	ldm	r3!, {r8, r9, r10, r11}
 	# Round: 0 - XOR in key schedule
@@ -1998,7 +1998,7 @@ L_AES_ECB_encrypt_loop_block_256:
 	bl	AES_encrypt_block
 	pop	{r1, r2, lr}
 	ldr	r3, [sp]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	eor	r8, r4, r4, ror #16
 	eor	r9, r5, r5, ror #16
 	eor	r10, r6, r6, ror #16
@@ -2020,7 +2020,7 @@ L_AES_ECB_encrypt_loop_block_256:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	str	r4, [r1]
 	str	r5, [r1, #4]
 	str	r6, [r1, #8]
@@ -2036,7 +2036,7 @@ L_AES_ECB_encrypt_loop_block_192:
 	ldr	r5, [lr, #4]
 	ldr	r6, [lr, #8]
 	ldr	r7, [lr, #12]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	eor	r8, r4, r4, ror #16
 	eor	r9, r5, r5, ror #16
 	eor	r10, r6, r6, ror #16
@@ -2058,7 +2058,7 @@ L_AES_ECB_encrypt_loop_block_192:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	push	{r1, r2, lr}
 	ldm	r3!, {r8, r9, r10, r11}
 	# Round: 0 - XOR in key schedule
@@ -2070,7 +2070,7 @@ L_AES_ECB_encrypt_loop_block_192:
 	bl	AES_encrypt_block
 	pop	{r1, r2, lr}
 	ldr	r3, [sp]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	eor	r8, r4, r4, ror #16
 	eor	r9, r5, r5, ror #16
 	eor	r10, r6, r6, ror #16
@@ -2092,7 +2092,7 @@ L_AES_ECB_encrypt_loop_block_192:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	str	r4, [r1]
 	str	r5, [r1, #4]
 	str	r6, [r1, #8]
@@ -2108,7 +2108,7 @@ L_AES_ECB_encrypt_loop_block_128:
 	ldr	r5, [lr, #4]
 	ldr	r6, [lr, #8]
 	ldr	r7, [lr, #12]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	eor	r8, r4, r4, ror #16
 	eor	r9, r5, r5, ror #16
 	eor	r10, r6, r6, ror #16
@@ -2130,7 +2130,7 @@ L_AES_ECB_encrypt_loop_block_128:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	push	{r1, r2, lr}
 	ldm	r3!, {r8, r9, r10, r11}
 	# Round: 0 - XOR in key schedule
@@ -2142,7 +2142,7 @@ L_AES_ECB_encrypt_loop_block_128:
 	bl	AES_encrypt_block
 	pop	{r1, r2, lr}
 	ldr	r3, [sp]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	eor	r8, r4, r4, ror #16
 	eor	r9, r5, r5, ror #16
 	eor	r10, r6, r6, ror #16
@@ -2164,7 +2164,7 @@ L_AES_ECB_encrypt_loop_block_128:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	str	r4, [r1]
 	str	r5, [r1, #4]
 	str	r6, [r1, #8]
@@ -2177,7 +2177,7 @@ L_AES_ECB_encrypt_end:
 	pop	{r3}
 	pop	{r4, r5, r6, r7, r8, r9, r10, r11, pc}
 	.size	AES_ECB_encrypt,.-AES_ECB_encrypt
-#endif /* HAVE_AESCCM || HAVE_AESGCM || WOLFSSL_AES_DIRECT || WOLFSSL_AES_COUNTER */
+#endif /* HAVE_AESCCM || HAVE_AESGCM || CI_AES_DIRECT || CI_AES_COUNTER */
 #ifdef HAVE_AES_CBC
 	.text
 	.type	L_AES_ARM32_te_cbc, %object
@@ -2212,7 +2212,7 @@ L_AES_CBC_encrypt_loop_block_256:
 	eor	r6, r6, r10
 	eor	r7, r7, r11
 	push	{r1, r2, lr}
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	eor	r8, r4, r4, ror #16
 	eor	r9, r5, r5, ror #16
 	eor	r10, r6, r6, ror #16
@@ -2234,7 +2234,7 @@ L_AES_CBC_encrypt_loop_block_256:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	ldm	r3!, {r8, r9, r10, r11}
 	# Round: 0 - XOR in key schedule
 	eor	r4, r4, r8
@@ -2245,7 +2245,7 @@ L_AES_CBC_encrypt_loop_block_256:
 	bl	AES_encrypt_block
 	pop	{r1, r2, lr}
 	ldr	r3, [sp]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	eor	r8, r4, r4, ror #16
 	eor	r9, r5, r5, ror #16
 	eor	r10, r6, r6, ror #16
@@ -2267,7 +2267,7 @@ L_AES_CBC_encrypt_loop_block_256:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	str	r4, [r1]
 	str	r5, [r1, #4]
 	str	r6, [r1, #8]
@@ -2288,7 +2288,7 @@ L_AES_CBC_encrypt_loop_block_192:
 	eor	r6, r6, r10
 	eor	r7, r7, r11
 	push	{r1, r2, lr}
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	eor	r8, r4, r4, ror #16
 	eor	r9, r5, r5, ror #16
 	eor	r10, r6, r6, ror #16
@@ -2310,7 +2310,7 @@ L_AES_CBC_encrypt_loop_block_192:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	ldm	r3!, {r8, r9, r10, r11}
 	# Round: 0 - XOR in key schedule
 	eor	r4, r4, r8
@@ -2321,7 +2321,7 @@ L_AES_CBC_encrypt_loop_block_192:
 	bl	AES_encrypt_block
 	pop	{r1, r2, lr}
 	ldr	r3, [sp]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	eor	r8, r4, r4, ror #16
 	eor	r9, r5, r5, ror #16
 	eor	r10, r6, r6, ror #16
@@ -2343,7 +2343,7 @@ L_AES_CBC_encrypt_loop_block_192:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	str	r4, [r1]
 	str	r5, [r1, #4]
 	str	r6, [r1, #8]
@@ -2364,7 +2364,7 @@ L_AES_CBC_encrypt_loop_block_128:
 	eor	r6, r6, r10
 	eor	r7, r7, r11
 	push	{r1, r2, lr}
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	eor	r8, r4, r4, ror #16
 	eor	r9, r5, r5, ror #16
 	eor	r10, r6, r6, ror #16
@@ -2386,7 +2386,7 @@ L_AES_CBC_encrypt_loop_block_128:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	ldm	r3!, {r8, r9, r10, r11}
 	# Round: 0 - XOR in key schedule
 	eor	r4, r4, r8
@@ -2397,7 +2397,7 @@ L_AES_CBC_encrypt_loop_block_128:
 	bl	AES_encrypt_block
 	pop	{r1, r2, lr}
 	ldr	r3, [sp]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	eor	r8, r4, r4, ror #16
 	eor	r9, r5, r5, ror #16
 	eor	r10, r6, r6, ror #16
@@ -2419,7 +2419,7 @@ L_AES_CBC_encrypt_loop_block_128:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	str	r4, [r1]
 	str	r5, [r1, #4]
 	str	r6, [r1, #8]
@@ -2434,7 +2434,7 @@ L_AES_CBC_encrypt_end:
 	pop	{r4, r5, r6, r7, r8, r9, r10, r11, pc}
 	.size	AES_CBC_encrypt,.-AES_CBC_encrypt
 #endif /* HAVE_AES_CBC */
-#ifdef WOLFSSL_AES_COUNTER
+#ifdef CI_AES_COUNTER
 	.text
 	.type	L_AES_ARM32_te_ctr, %object
 	.size	L_AES_ARM32_te_ctr, 12
@@ -2453,7 +2453,7 @@ AES_CTR_encrypt:
 	adr	r0, L_AES_ARM32_te_ctr
 	ldr	r0, [r0]
 	ldm	r8, {r4, r5, r6, r7}
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	eor	r10, r4, r4, ror #16
 	eor	r11, r5, r5, ror #16
 	bic	r10, r10, #0xff0000
@@ -2475,7 +2475,7 @@ AES_CTR_encrypt:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	stm	r8, {r4, r5, r6, r7}
 	push	{r3, r8}
 	cmp	r12, #10
@@ -2500,7 +2500,7 @@ L_AES_CTR_encrypt_loop_block_256:
 	bl	AES_encrypt_block
 	pop	{r1, r2, lr}
 	ldr	r3, [sp]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	eor	r8, r4, r4, ror #16
 	eor	r9, r5, r5, ror #16
 	eor	r10, r6, r6, ror #16
@@ -2522,7 +2522,7 @@ L_AES_CTR_encrypt_loop_block_256:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	ldr	r8, [lr]
 	ldr	r9, [lr, #4]
 	ldr	r10, [lr, #8]
@@ -2561,7 +2561,7 @@ L_AES_CTR_encrypt_loop_block_192:
 	bl	AES_encrypt_block
 	pop	{r1, r2, lr}
 	ldr	r3, [sp]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	eor	r8, r4, r4, ror #16
 	eor	r9, r5, r5, ror #16
 	eor	r10, r6, r6, ror #16
@@ -2583,7 +2583,7 @@ L_AES_CTR_encrypt_loop_block_192:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	ldr	r8, [lr]
 	ldr	r9, [lr, #4]
 	ldr	r10, [lr, #8]
@@ -2622,7 +2622,7 @@ L_AES_CTR_encrypt_loop_block_128:
 	bl	AES_encrypt_block
 	pop	{r1, r2, lr}
 	ldr	r3, [sp]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	eor	r8, r4, r4, ror #16
 	eor	r9, r5, r5, ror #16
 	eor	r10, r6, r6, ror #16
@@ -2644,7 +2644,7 @@ L_AES_CTR_encrypt_loop_block_128:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	ldr	r8, [lr]
 	ldr	r9, [lr, #4]
 	ldr	r10, [lr, #8]
@@ -2665,7 +2665,7 @@ L_AES_CTR_encrypt_loop_block_128:
 	bne	L_AES_CTR_encrypt_loop_block_128
 L_AES_CTR_encrypt_end:
 	pop	{r3, r8}
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	eor	r10, r4, r4, ror #16
 	eor	r11, r5, r5, ror #16
 	bic	r10, r10, #0xff0000
@@ -2687,13 +2687,13 @@ L_AES_CTR_encrypt_end:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	stm	r8, {r4, r5, r6, r7}
 	pop	{r4, r5, r6, r7, r8, r9, r10, r11, pc}
 	.size	AES_CTR_encrypt,.-AES_CTR_encrypt
-#endif /* WOLFSSL_AES_COUNTER */
+#endif /* CI_AES_COUNTER */
 #ifdef HAVE_AES_DECRYPT
-#if defined(WOLFSSL_AES_DIRECT) || defined(WOLFSSL_AES_COUNTER) || defined(HAVE_AES_CBC)
+#if defined(CI_AES_DIRECT) || defined(CI_AES_COUNTER) || defined(HAVE_AES_CBC)
 	.text
 	.align	4
 	.globl	AES_decrypt_block
@@ -2701,8 +2701,8 @@ L_AES_CTR_encrypt_end:
 AES_decrypt_block:
 	push	{lr}
 L_AES_decrypt_block_nr:
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r8, r7, #8
 	lsr	r8, r8, #24
 #else
@@ -2712,8 +2712,8 @@ L_AES_decrypt_block_nr:
 	ubfx	r8, r7, #16, #8
 #endif
 	lsr	r11, r4, #24
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r12, r6, #16
 	lsr	r12, r12, #24
 #else
@@ -2722,8 +2722,8 @@ L_AES_decrypt_block_nr:
 #else
 	ubfx	r12, r6, #8, #8
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	lr, r5, #24
 	lsr	lr, lr, #24
 #else
@@ -2736,8 +2736,8 @@ L_AES_decrypt_block_nr:
 	ldr	r11, [r0, r11, lsl #2]
 	ldr	r12, [r0, r12, lsl #2]
 	ldr	lr, [r0, lr, lsl #2]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r9, r4, #8
 	lsr	r9, r9, #24
 #else
@@ -2749,8 +2749,8 @@ L_AES_decrypt_block_nr:
 	eor	r8, r8, r11, ror #24
 	lsr	r11, r5, #24
 	eor	r8, r8, r12, ror #8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r12, r7, #16
 	lsr	r12, r12, #24
 #else
@@ -2760,8 +2760,8 @@ L_AES_decrypt_block_nr:
 	ubfx	r12, r7, #8, #8
 #endif
 	eor	r8, r8, lr, ror #16
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	lr, r6, #24
 	lsr	lr, lr, #24
 #else
@@ -2774,8 +2774,8 @@ L_AES_decrypt_block_nr:
 	ldr	r11, [r0, r11, lsl #2]
 	ldr	r12, [r0, r12, lsl #2]
 	ldr	lr, [r0, lr, lsl #2]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r10, r5, #8
 	lsr	r10, r10, #24
 #else
@@ -2787,8 +2787,8 @@ L_AES_decrypt_block_nr:
 	eor	r9, r9, r11, ror #24
 	lsr	r11, r6, #24
 	eor	r9, r9, r12, ror #8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r12, r4, #16
 	lsr	r12, r12, #24
 #else
@@ -2798,8 +2798,8 @@ L_AES_decrypt_block_nr:
 	ubfx	r12, r4, #8, #8
 #endif
 	eor	r9, r9, lr, ror #16
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	lr, r7, #24
 	lsr	lr, lr, #24
 #else
@@ -2812,8 +2812,8 @@ L_AES_decrypt_block_nr:
 	ldr	r11, [r0, r11, lsl #2]
 	ldr	r12, [r0, r12, lsl #2]
 	ldr	lr, [r0, lr, lsl #2]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r4, r4, #24
 	lsr	r4, r4, #24
 #else
@@ -2823,8 +2823,8 @@ L_AES_decrypt_block_nr:
 	ubfx	r4, r4, #0, #8
 #endif
 	eor	r10, r10, r11, ror #24
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r11, r6, #8
 	lsr	r11, r11, #24
 #else
@@ -2836,8 +2836,8 @@ L_AES_decrypt_block_nr:
 	eor	r10, r10, r12, ror #8
 	lsr	r12, r7, #24
 	eor	r10, r10, lr, ror #16
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	lr, r5, #16
 	lsr	lr, lr, #24
 #else
@@ -2859,8 +2859,8 @@ L_AES_decrypt_block_nr:
 	eor	r9, r9, r5
 	eor	r10, r10, r6
 	eor	r11, r11, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r4, r11, #8
 	lsr	r4, r4, #24
 #else
@@ -2870,8 +2870,8 @@ L_AES_decrypt_block_nr:
 	ubfx	r4, r11, #16, #8
 #endif
 	lsr	r7, r8, #24
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r12, r10, #16
 	lsr	r12, r12, #24
 #else
@@ -2880,8 +2880,8 @@ L_AES_decrypt_block_nr:
 #else
 	ubfx	r12, r10, #8, #8
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	lr, r9, #24
 	lsr	lr, lr, #24
 #else
@@ -2894,8 +2894,8 @@ L_AES_decrypt_block_nr:
 	ldr	r7, [r0, r7, lsl #2]
 	ldr	r12, [r0, r12, lsl #2]
 	ldr	lr, [r0, lr, lsl #2]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r5, r8, #8
 	lsr	r5, r5, #24
 #else
@@ -2907,8 +2907,8 @@ L_AES_decrypt_block_nr:
 	eor	r4, r4, r7, ror #24
 	lsr	r7, r9, #24
 	eor	r4, r4, r12, ror #8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r12, r11, #16
 	lsr	r12, r12, #24
 #else
@@ -2918,8 +2918,8 @@ L_AES_decrypt_block_nr:
 	ubfx	r12, r11, #8, #8
 #endif
 	eor	r4, r4, lr, ror #16
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	lr, r10, #24
 	lsr	lr, lr, #24
 #else
@@ -2932,8 +2932,8 @@ L_AES_decrypt_block_nr:
 	ldr	r7, [r0, r7, lsl #2]
 	ldr	r12, [r0, r12, lsl #2]
 	ldr	lr, [r0, lr, lsl #2]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r6, r9, #8
 	lsr	r6, r6, #24
 #else
@@ -2945,8 +2945,8 @@ L_AES_decrypt_block_nr:
 	eor	r5, r5, r7, ror #24
 	lsr	r7, r10, #24
 	eor	r5, r5, r12, ror #8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r12, r8, #16
 	lsr	r12, r12, #24
 #else
@@ -2956,8 +2956,8 @@ L_AES_decrypt_block_nr:
 	ubfx	r12, r8, #8, #8
 #endif
 	eor	r5, r5, lr, ror #16
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	lr, r11, #24
 	lsr	lr, lr, #24
 #else
@@ -2970,8 +2970,8 @@ L_AES_decrypt_block_nr:
 	ldr	r7, [r0, r7, lsl #2]
 	ldr	r12, [r0, r12, lsl #2]
 	ldr	lr, [r0, lr, lsl #2]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r8, r8, #24
 	lsr	r8, r8, #24
 #else
@@ -2981,8 +2981,8 @@ L_AES_decrypt_block_nr:
 	ubfx	r8, r8, #0, #8
 #endif
 	eor	r6, r6, r7, ror #24
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r7, r10, #8
 	lsr	r7, r7, #24
 #else
@@ -2994,8 +2994,8 @@ L_AES_decrypt_block_nr:
 	eor	r6, r6, r12, ror #8
 	lsr	r12, r11, #24
 	eor	r6, r6, lr, ror #16
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	lr, r9, #16
 	lsr	lr, lr, #24
 #else
@@ -3019,8 +3019,8 @@ L_AES_decrypt_block_nr:
 	eor	r7, r7, r11
 	subs	r1, r1, #1
 	bne	L_AES_decrypt_block_nr
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r8, r7, #8
 	lsr	r8, r8, #24
 #else
@@ -3030,8 +3030,8 @@ L_AES_decrypt_block_nr:
 	ubfx	r8, r7, #16, #8
 #endif
 	lsr	r11, r4, #24
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r12, r6, #16
 	lsr	r12, r12, #24
 #else
@@ -3040,8 +3040,8 @@ L_AES_decrypt_block_nr:
 #else
 	ubfx	r12, r6, #8, #8
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	lr, r5, #24
 	lsr	lr, lr, #24
 #else
@@ -3054,8 +3054,8 @@ L_AES_decrypt_block_nr:
 	ldr	r11, [r0, r11, lsl #2]
 	ldr	r12, [r0, r12, lsl #2]
 	ldr	lr, [r0, lr, lsl #2]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r9, r4, #8
 	lsr	r9, r9, #24
 #else
@@ -3067,8 +3067,8 @@ L_AES_decrypt_block_nr:
 	eor	r8, r8, r11, ror #24
 	lsr	r11, r5, #24
 	eor	r8, r8, r12, ror #8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r12, r7, #16
 	lsr	r12, r12, #24
 #else
@@ -3078,8 +3078,8 @@ L_AES_decrypt_block_nr:
 	ubfx	r12, r7, #8, #8
 #endif
 	eor	r8, r8, lr, ror #16
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	lr, r6, #24
 	lsr	lr, lr, #24
 #else
@@ -3092,8 +3092,8 @@ L_AES_decrypt_block_nr:
 	ldr	r11, [r0, r11, lsl #2]
 	ldr	r12, [r0, r12, lsl #2]
 	ldr	lr, [r0, lr, lsl #2]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r10, r5, #8
 	lsr	r10, r10, #24
 #else
@@ -3105,8 +3105,8 @@ L_AES_decrypt_block_nr:
 	eor	r9, r9, r11, ror #24
 	lsr	r11, r6, #24
 	eor	r9, r9, r12, ror #8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r12, r4, #16
 	lsr	r12, r12, #24
 #else
@@ -3116,8 +3116,8 @@ L_AES_decrypt_block_nr:
 	ubfx	r12, r4, #8, #8
 #endif
 	eor	r9, r9, lr, ror #16
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	lr, r7, #24
 	lsr	lr, lr, #24
 #else
@@ -3130,8 +3130,8 @@ L_AES_decrypt_block_nr:
 	ldr	r11, [r0, r11, lsl #2]
 	ldr	r12, [r0, r12, lsl #2]
 	ldr	lr, [r0, lr, lsl #2]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r4, r4, #24
 	lsr	r4, r4, #24
 #else
@@ -3141,8 +3141,8 @@ L_AES_decrypt_block_nr:
 	ubfx	r4, r4, #0, #8
 #endif
 	eor	r10, r10, r11, ror #24
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r11, r6, #8
 	lsr	r11, r11, #24
 #else
@@ -3154,8 +3154,8 @@ L_AES_decrypt_block_nr:
 	eor	r10, r10, r12, ror #8
 	lsr	r12, r7, #24
 	eor	r10, r10, lr, ror #16
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	lr, r5, #16
 	lsr	lr, lr, #24
 #else
@@ -3177,8 +3177,8 @@ L_AES_decrypt_block_nr:
 	eor	r9, r9, r5
 	eor	r10, r10, r6
 	eor	r11, r11, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r4, r9, #24
 	lsr	r4, r4, #24
 #else
@@ -3187,8 +3187,8 @@ L_AES_decrypt_block_nr:
 #else
 	ubfx	r4, r9, #0, #8
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r7, r10, #16
 	lsr	r7, r7, #24
 #else
@@ -3197,8 +3197,8 @@ L_AES_decrypt_block_nr:
 #else
 	ubfx	r7, r10, #8, #8
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r12, r11, #8
 	lsr	r12, r12, #24
 #else
@@ -3212,8 +3212,8 @@ L_AES_decrypt_block_nr:
 	ldrb	r7, [r2, r7]
 	ldrb	r12, [r2, r12]
 	ldrb	lr, [r2, lr]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r5, r10, #24
 	lsr	r5, r5, #24
 #else
@@ -3223,8 +3223,8 @@ L_AES_decrypt_block_nr:
 	ubfx	r5, r10, #0, #8
 #endif
 	eor	r4, r4, r7, lsl #8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r7, r11, #16
 	lsr	r7, r7, #24
 #else
@@ -3234,8 +3234,8 @@ L_AES_decrypt_block_nr:
 	ubfx	r7, r11, #8, #8
 #endif
 	eor	r4, r4, r12, lsl #16
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r12, r8, #8
 	lsr	r12, r12, #24
 #else
@@ -3250,8 +3250,8 @@ L_AES_decrypt_block_nr:
 	ldrb	lr, [r2, lr]
 	ldrb	r5, [r2, r5]
 	ldrb	r12, [r2, r12]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r6, r11, #24
 	lsr	r6, r6, #24
 #else
@@ -3261,8 +3261,8 @@ L_AES_decrypt_block_nr:
 	ubfx	r6, r11, #0, #8
 #endif
 	eor	r5, r5, r7, lsl #8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r7, r8, #16
 	lsr	r7, r7, #24
 #else
@@ -3272,8 +3272,8 @@ L_AES_decrypt_block_nr:
 	ubfx	r7, r8, #8, #8
 #endif
 	eor	r5, r5, r12, lsl #16
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r12, r9, #8
 	lsr	r12, r12, #24
 #else
@@ -3290,8 +3290,8 @@ L_AES_decrypt_block_nr:
 	ldrb	r12, [r2, r12]
 	lsr	r11, r11, #24
 	eor	r6, r6, r7, lsl #8
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r7, r8, #24
 	lsr	r7, r7, #24
 #else
@@ -3301,8 +3301,8 @@ L_AES_decrypt_block_nr:
 	ubfx	r7, r8, #0, #8
 #endif
 	eor	r6, r6, r12, lsl #16
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r12, r9, #16
 	lsr	r12, r12, #24
 #else
@@ -3312,8 +3312,8 @@ L_AES_decrypt_block_nr:
 	ubfx	r12, r9, #8, #8
 #endif
 	eor	r6, r6, lr, lsl #24
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	lr, r10, #8
 	lsr	lr, lr, #24
 #else
@@ -3604,7 +3604,7 @@ L_AES_ARM32_td4:
 	.byte	0x21
 	.byte	0xc
 	.byte	0x7d
-#if defined(WOLFSSL_AES_DIRECT) || defined(WOLFSSL_AES_COUNTER)
+#if defined(CI_AES_DIRECT) || defined(CI_AES_COUNTER)
 	.text
 	.align	4
 	.globl	AES_ECB_decrypt
@@ -3626,7 +3626,7 @@ L_AES_ECB_decrypt_loop_block_256:
 	ldr	r5, [lr, #4]
 	ldr	r6, [lr, #8]
 	ldr	r7, [lr, #12]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	eor	r8, r4, r4, ror #16
 	eor	r9, r5, r5, ror #16
 	eor	r10, r6, r6, ror #16
@@ -3648,7 +3648,7 @@ L_AES_ECB_decrypt_loop_block_256:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	push	{r1, r3, r12, lr}
 	ldm	r3!, {r8, r9, r10, r11}
 	# Round: 0 - XOR in key schedule
@@ -3659,7 +3659,7 @@ L_AES_ECB_decrypt_loop_block_256:
 	mov	r1, #6
 	bl	AES_decrypt_block
 	pop	{r1, r3, r12, lr}
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	eor	r8, r4, r4, ror #16
 	eor	r9, r5, r5, ror #16
 	eor	r10, r6, r6, ror #16
@@ -3681,7 +3681,7 @@ L_AES_ECB_decrypt_loop_block_256:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	str	r4, [r1]
 	str	r5, [r1, #4]
 	str	r6, [r1, #8]
@@ -3697,7 +3697,7 @@ L_AES_ECB_decrypt_loop_block_192:
 	ldr	r5, [lr, #4]
 	ldr	r6, [lr, #8]
 	ldr	r7, [lr, #12]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	eor	r8, r4, r4, ror #16
 	eor	r9, r5, r5, ror #16
 	eor	r10, r6, r6, ror #16
@@ -3719,7 +3719,7 @@ L_AES_ECB_decrypt_loop_block_192:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	push	{r1, r3, r12, lr}
 	ldm	r3!, {r8, r9, r10, r11}
 	# Round: 0 - XOR in key schedule
@@ -3730,7 +3730,7 @@ L_AES_ECB_decrypt_loop_block_192:
 	mov	r1, #5
 	bl	AES_decrypt_block
 	pop	{r1, r3, r12, lr}
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	eor	r8, r4, r4, ror #16
 	eor	r9, r5, r5, ror #16
 	eor	r10, r6, r6, ror #16
@@ -3752,7 +3752,7 @@ L_AES_ECB_decrypt_loop_block_192:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	str	r4, [r1]
 	str	r5, [r1, #4]
 	str	r6, [r1, #8]
@@ -3768,7 +3768,7 @@ L_AES_ECB_decrypt_loop_block_128:
 	ldr	r5, [lr, #4]
 	ldr	r6, [lr, #8]
 	ldr	r7, [lr, #12]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	eor	r8, r4, r4, ror #16
 	eor	r9, r5, r5, ror #16
 	eor	r10, r6, r6, ror #16
@@ -3790,7 +3790,7 @@ L_AES_ECB_decrypt_loop_block_128:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	push	{r1, r3, r12, lr}
 	ldm	r3!, {r8, r9, r10, r11}
 	# Round: 0 - XOR in key schedule
@@ -3801,7 +3801,7 @@ L_AES_ECB_decrypt_loop_block_128:
 	mov	r1, #4
 	bl	AES_decrypt_block
 	pop	{r1, r3, r12, lr}
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	eor	r8, r4, r4, ror #16
 	eor	r9, r5, r5, ror #16
 	eor	r10, r6, r6, ror #16
@@ -3823,7 +3823,7 @@ L_AES_ECB_decrypt_loop_block_128:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	str	r4, [r1]
 	str	r5, [r1, #4]
 	str	r6, [r1, #8]
@@ -3835,7 +3835,7 @@ L_AES_ECB_decrypt_loop_block_128:
 L_AES_ECB_decrypt_end:
 	pop	{r4, r5, r6, r7, r8, r9, r10, r11, pc}
 	.size	AES_ECB_decrypt,.-AES_ECB_decrypt
-#endif /* WOLFSSL_AES_DIRECT || WOLFSSL_AES_COUNTER */
+#endif /* CI_AES_DIRECT || CI_AES_COUNTER */
 #ifdef HAVE_AES_CBC
 	.text
 	.align	4
@@ -3862,19 +3862,19 @@ L_AES_CBC_decrypt_loop_block_256:
 	ldr	r6, [lr, #8]
 	ldr	r7, [lr, #12]
 	ldr	lr, [sp, #16]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [lr, #16]
 	str	r5, [lr, #20]
 #else
 	strd	r4, r5, [lr, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [lr, #24]
 	str	r7, [lr, #28]
 #else
 	strd	r6, r7, [lr, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	eor	r8, r4, r4, ror #16
 	eor	r9, r5, r5, ror #16
 	eor	r10, r6, r6, ror #16
@@ -3896,7 +3896,7 @@ L_AES_CBC_decrypt_loop_block_256:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	ldm	r3!, {r8, r9, r10, r11}
 	# Round: 0 - XOR in key schedule
 	eor	r4, r4, r8
@@ -3906,7 +3906,7 @@ L_AES_CBC_decrypt_loop_block_256:
 	mov	r1, #6
 	bl	AES_decrypt_block
 	ldr	lr, [sp, #16]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	eor	r8, r4, r4, ror #16
 	eor	r9, r5, r5, ror #16
 	eor	r10, r6, r6, ror #16
@@ -3928,7 +3928,7 @@ L_AES_CBC_decrypt_loop_block_256:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	ldm	lr, {r8, r9, r10, r11}
 	pop	{r1, r12, lr}
 	ldr	r3, [sp]
@@ -3950,19 +3950,19 @@ L_AES_CBC_decrypt_loop_block_256:
 	ldr	r6, [lr, #8]
 	ldr	r7, [lr, #12]
 	ldr	lr, [sp, #16]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [lr]
 	str	r5, [lr, #4]
 #else
 	strd	r4, r5, [lr]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [lr, #8]
 	str	r7, [lr, #12]
 #else
 	strd	r6, r7, [lr, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	eor	r8, r4, r4, ror #16
 	eor	r9, r5, r5, ror #16
 	eor	r10, r6, r6, ror #16
@@ -3984,7 +3984,7 @@ L_AES_CBC_decrypt_loop_block_256:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	ldm	r3!, {r8, r9, r10, r11}
 	# Round: 0 - XOR in key schedule
 	eor	r4, r4, r8
@@ -3994,7 +3994,7 @@ L_AES_CBC_decrypt_loop_block_256:
 	mov	r1, #6
 	bl	AES_decrypt_block
 	ldr	lr, [sp, #16]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	eor	r8, r4, r4, ror #16
 	eor	r9, r5, r5, ror #16
 	eor	r10, r6, r6, ror #16
@@ -4016,14 +4016,14 @@ L_AES_CBC_decrypt_loop_block_256:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [lr, #16]
 	ldr	r9, [lr, #20]
 #else
 	ldrd	r8, r9, [lr, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [lr, #24]
 	ldr	r11, [lr, #28]
 #else
@@ -4051,19 +4051,19 @@ L_AES_CBC_decrypt_loop_block_192:
 	ldr	r6, [lr, #8]
 	ldr	r7, [lr, #12]
 	ldr	lr, [sp, #16]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [lr, #16]
 	str	r5, [lr, #20]
 #else
 	strd	r4, r5, [lr, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [lr, #24]
 	str	r7, [lr, #28]
 #else
 	strd	r6, r7, [lr, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	eor	r8, r4, r4, ror #16
 	eor	r9, r5, r5, ror #16
 	eor	r10, r6, r6, ror #16
@@ -4085,7 +4085,7 @@ L_AES_CBC_decrypt_loop_block_192:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	ldm	r3!, {r8, r9, r10, r11}
 	# Round: 0 - XOR in key schedule
 	eor	r4, r4, r8
@@ -4095,7 +4095,7 @@ L_AES_CBC_decrypt_loop_block_192:
 	mov	r1, #5
 	bl	AES_decrypt_block
 	ldr	lr, [sp, #16]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	eor	r8, r4, r4, ror #16
 	eor	r9, r5, r5, ror #16
 	eor	r10, r6, r6, ror #16
@@ -4117,7 +4117,7 @@ L_AES_CBC_decrypt_loop_block_192:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	ldm	lr, {r8, r9, r10, r11}
 	pop	{r1, r12, lr}
 	ldr	r3, [sp]
@@ -4139,19 +4139,19 @@ L_AES_CBC_decrypt_loop_block_192:
 	ldr	r6, [lr, #8]
 	ldr	r7, [lr, #12]
 	ldr	lr, [sp, #16]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [lr]
 	str	r5, [lr, #4]
 #else
 	strd	r4, r5, [lr]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [lr, #8]
 	str	r7, [lr, #12]
 #else
 	strd	r6, r7, [lr, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	eor	r8, r4, r4, ror #16
 	eor	r9, r5, r5, ror #16
 	eor	r10, r6, r6, ror #16
@@ -4173,7 +4173,7 @@ L_AES_CBC_decrypt_loop_block_192:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	ldm	r3!, {r8, r9, r10, r11}
 	# Round: 0 - XOR in key schedule
 	eor	r4, r4, r8
@@ -4183,7 +4183,7 @@ L_AES_CBC_decrypt_loop_block_192:
 	mov	r1, #5
 	bl	AES_decrypt_block
 	ldr	lr, [sp, #16]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	eor	r8, r4, r4, ror #16
 	eor	r9, r5, r5, ror #16
 	eor	r10, r6, r6, ror #16
@@ -4205,14 +4205,14 @@ L_AES_CBC_decrypt_loop_block_192:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [lr, #16]
 	ldr	r9, [lr, #20]
 #else
 	ldrd	r8, r9, [lr, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [lr, #24]
 	ldr	r11, [lr, #28]
 #else
@@ -4240,19 +4240,19 @@ L_AES_CBC_decrypt_loop_block_128:
 	ldr	r6, [lr, #8]
 	ldr	r7, [lr, #12]
 	ldr	lr, [sp, #16]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [lr, #16]
 	str	r5, [lr, #20]
 #else
 	strd	r4, r5, [lr, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [lr, #24]
 	str	r7, [lr, #28]
 #else
 	strd	r6, r7, [lr, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	eor	r8, r4, r4, ror #16
 	eor	r9, r5, r5, ror #16
 	eor	r10, r6, r6, ror #16
@@ -4274,7 +4274,7 @@ L_AES_CBC_decrypt_loop_block_128:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	ldm	r3!, {r8, r9, r10, r11}
 	# Round: 0 - XOR in key schedule
 	eor	r4, r4, r8
@@ -4284,7 +4284,7 @@ L_AES_CBC_decrypt_loop_block_128:
 	mov	r1, #4
 	bl	AES_decrypt_block
 	ldr	lr, [sp, #16]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	eor	r8, r4, r4, ror #16
 	eor	r9, r5, r5, ror #16
 	eor	r10, r6, r6, ror #16
@@ -4306,7 +4306,7 @@ L_AES_CBC_decrypt_loop_block_128:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	ldm	lr, {r8, r9, r10, r11}
 	pop	{r1, r12, lr}
 	ldr	r3, [sp]
@@ -4328,19 +4328,19 @@ L_AES_CBC_decrypt_loop_block_128:
 	ldr	r6, [lr, #8]
 	ldr	r7, [lr, #12]
 	ldr	lr, [sp, #16]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [lr]
 	str	r5, [lr, #4]
 #else
 	strd	r4, r5, [lr]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [lr, #8]
 	str	r7, [lr, #12]
 #else
 	strd	r6, r7, [lr, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	eor	r8, r4, r4, ror #16
 	eor	r9, r5, r5, ror #16
 	eor	r10, r6, r6, ror #16
@@ -4362,7 +4362,7 @@ L_AES_CBC_decrypt_loop_block_128:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	ldm	r3!, {r8, r9, r10, r11}
 	# Round: 0 - XOR in key schedule
 	eor	r4, r4, r8
@@ -4372,7 +4372,7 @@ L_AES_CBC_decrypt_loop_block_128:
 	mov	r1, #4
 	bl	AES_decrypt_block
 	ldr	lr, [sp, #16]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	eor	r8, r4, r4, ror #16
 	eor	r9, r5, r5, ror #16
 	eor	r10, r6, r6, ror #16
@@ -4394,14 +4394,14 @@ L_AES_CBC_decrypt_loop_block_128:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [lr, #16]
 	ldr	r9, [lr, #20]
 #else
 	ldrd	r8, r9, [lr, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [lr, #24]
 	ldr	r11, [lr, #28]
 #else
@@ -4424,25 +4424,25 @@ L_AES_CBC_decrypt_loop_block_128:
 	b	L_AES_CBC_decrypt_end
 L_AES_CBC_decrypt_end_odd:
 	ldr	r4, [sp, #4]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r8, [r4, #16]
 	ldr	r9, [r4, #20]
 #else
 	ldrd	r8, r9, [r4, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r4, #24]
 	ldr	r11, [r4, #28]
 #else
 	ldrd	r10, r11, [r4, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r4]
 	str	r9, [r4, #4]
 #else
 	strd	r8, r9, [r4]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r10, [r4, #8]
 	str	r11, [r4, #12]
 #else
@@ -4453,7 +4453,7 @@ L_AES_CBC_decrypt_end:
 	pop	{r4, r5, r6, r7, r8, r9, r10, r11, pc}
 	.size	AES_CBC_decrypt,.-AES_CBC_decrypt
 #endif /* HAVE_AES_CBC */
-#endif /* WOLFSSL_AES_DIRECT || WOLFSSL_AES_COUNTER || HAVE_AES_CBC */
+#endif /* CI_AES_DIRECT || CI_AES_COUNTER || HAVE_AES_CBC */
 #endif /* HAVE_AES_DECRYPT */
 #ifdef HAVE_AESGCM
 	.text
@@ -5021,7 +5021,7 @@ L_GCM_gmult_len_start_block:
 	eor	r9, r9, r5
 	eor	r10, r10, r6
 	eor	r11, r11, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	# REV r8, r8
 	eor	r3, r8, r8, ror #16
 	bic	r3, r3, #0xff0000
@@ -5047,7 +5047,7 @@ L_GCM_gmult_len_start_block:
 	rev	r9, r9
 	rev	r10, r10
 	rev	r11, r11
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	stm	r0, {r8, r9, r10, r11}
 	pop	{r3}
 	subs	r3, r3, #16
@@ -5073,7 +5073,7 @@ AES_GCM_encrypt:
 	adr	r0, L_AES_ARM32_te_gcm
 	ldr	r0, [r0]
 	ldm	r8, {r4, r5, r6, r7}
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	eor	r10, r4, r4, ror #16
 	eor	r11, r5, r5, ror #16
 	bic	r10, r10, #0xff0000
@@ -5095,7 +5095,7 @@ AES_GCM_encrypt:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	stm	r8, {r4, r5, r6, r7}
 	push	{r3, r8}
 	cmp	r12, #10
@@ -5117,7 +5117,7 @@ L_AES_GCM_encrypt_loop_block_256:
 	bl	AES_encrypt_block
 	pop	{r1, r2, lr}
 	ldr	r3, [sp]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	eor	r8, r4, r4, ror #16
 	eor	r9, r5, r5, ror #16
 	eor	r10, r6, r6, ror #16
@@ -5139,7 +5139,7 @@ L_AES_GCM_encrypt_loop_block_256:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	ldr	r8, [lr]
 	ldr	r9, [lr, #4]
 	ldr	r10, [lr, #8]
@@ -5175,7 +5175,7 @@ L_AES_GCM_encrypt_loop_block_192:
 	bl	AES_encrypt_block
 	pop	{r1, r2, lr}
 	ldr	r3, [sp]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	eor	r8, r4, r4, ror #16
 	eor	r9, r5, r5, ror #16
 	eor	r10, r6, r6, ror #16
@@ -5197,7 +5197,7 @@ L_AES_GCM_encrypt_loop_block_192:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	ldr	r8, [lr]
 	ldr	r9, [lr, #4]
 	ldr	r10, [lr, #8]
@@ -5233,7 +5233,7 @@ L_AES_GCM_encrypt_loop_block_128:
 	bl	AES_encrypt_block
 	pop	{r1, r2, lr}
 	ldr	r3, [sp]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	eor	r8, r4, r4, ror #16
 	eor	r9, r5, r5, ror #16
 	eor	r10, r6, r6, ror #16
@@ -5255,7 +5255,7 @@ L_AES_GCM_encrypt_loop_block_128:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	ldr	r8, [lr]
 	ldr	r9, [lr, #4]
 	ldr	r10, [lr, #8]
@@ -5276,7 +5276,7 @@ L_AES_GCM_encrypt_loop_block_128:
 	bne	L_AES_GCM_encrypt_loop_block_128
 L_AES_GCM_encrypt_end:
 	pop	{r3, r8}
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	eor	r10, r4, r4, ror #16
 	eor	r11, r5, r5, ror #16
 	bic	r10, r10, #0xff0000
@@ -5298,16 +5298,16 @@ L_AES_GCM_encrypt_end:
 	rev	r5, r5
 	rev	r6, r6
 	rev	r7, r7
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	stm	r8, {r4, r5, r6, r7}
 	pop	{r4, r5, r6, r7, r8, r9, r10, r11, pc}
 	.size	AES_GCM_encrypt,.-AES_GCM_encrypt
 #endif /* HAVE_AESGCM */
 #endif /* !NO_AES */
 #endif /* !__aarch64__ && __arm__ && !__thumb__ */
-#endif /* WOLFSSL_ARMASM */
+#endif /* CI_ARMASM */
 
 #if defined(__linux__) && defined(__ELF__)
 .section	.note.GNU-stack,"",%progbits
 #endif
-#endif /* !WOLFSSL_ARMASM_INLINE */
+#endif /* !CI_ARMASM_INLINE */

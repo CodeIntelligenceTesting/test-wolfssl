@@ -1,15 +1,15 @@
 /* user_settings.h
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,14 +23,14 @@
 
 
 /* Temporary defines. Not suitable for production. */
-#define WOLFSSL_GENSEED_FORTEST /* Warning: define your own seed gen */
+#define CI_GENSEED_FORTEST /* Warning: define your own seed gen */
 /* End temporary defines */
 
 /* TLS 1.3 */
-#define WOLFSSL_TLS13
+#define CI_TLS13
 #define HAVE_HKDF
 #define WC_RSA_PSS
-#if defined(WOLFSSL_TLS13)
+#if defined(CI_TLS13)
     #include <sys/time.h>
 #endif
 /* Operating Environment and Threading */
@@ -42,8 +42,8 @@
 #define BENCH_EMBEDDED
 
 /* Filesystem and IO */
-#define NO_WOLFSSL_DIR
-#define WOLFSSL_NO_CURRDIR
+#define NO_CI_DIR
+#define CI_NO_CURRDIR
 #define NO_FILESYSTEM
 
 /* Cryptography Enable Options */
@@ -68,8 +68,8 @@
 #define TFM_TIMING_RESISTANT
 #define ECC_TIMING_RESISTANT
 #define WC_RSA_BLINDING
-#define WOLFSSL_SMALL_STACK
-#define WOLFSSL_DH_CONST
+#define CI_SMALL_STACK
+#define CI_DH_CONST
 
 /* Cryptography Disable options */
 #define NO_PWDBASED
@@ -78,7 +78,7 @@
 #define NO_RC4
 #define NO_MD4
 
-void wolfssl_thread_entry(void *pvParameters);
+void ci_thread_entry(void *pvParameters);
 extern void initialise_monitor_handles(void);
 int strncasecmp(const char *s1, const char * s2, unsigned int sz);
 

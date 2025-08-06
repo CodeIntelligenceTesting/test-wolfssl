@@ -12,7 +12,7 @@
     \code
     md4 md4[1];
     if ((ret = wc_InitMd4(md4)) != 0) {
-       WOLFSSL_MSG("wc_Initmd4 failed");
+       CI_MSG("wc_Initmd4 failed");
     }
     else {
        wc_Md4Update(md4, data, len);
@@ -45,7 +45,7 @@ void wc_InitMd4(Md4*);
     word32 len = sizeof(data);
 
     if ((ret = wc_InitMd4(md4)) != 0) {
-       WOLFSSL_MSG("wc_Initmd4 failed");
+       CI_MSG("wc_Initmd4 failed");
     }
     else {
        wc_Md4Update(md4, data, len);
@@ -73,7 +73,7 @@ void wc_Md4Update(Md4* md4, const byte* data, word32 len);
     \code
     md4 md4[1];
     if ((ret = wc_InitMd4(md4)) != 0) {
-        WOLFSSL_MSG("wc_Initmd4 failed");
+        CI_MSG("wc_Initmd4 failed");
     }
     else {
         wc_Md4Update(md4, data, len);

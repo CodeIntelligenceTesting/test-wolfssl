@@ -1,7 +1,7 @@
 #!/usr/bin/perl
 
 # genhexbuf.pl
-# Copyright (C) 2020 wolfSSL Inc.
+# Copyright (C) 2020 cI Inc.
 #
 
 use strict;
@@ -31,8 +31,8 @@ my $num = @fileList;
 open OUT_FILE, "+>", $outputFile  or die $!;
 
 print OUT_FILE "/* certs_sig_data.h */\n\n";
-print OUT_FILE "#ifndef WOLFSSL_CERTS_SIG_DATA_H\n";
-print OUT_FILE "#define WOLFSSL_CERTS_SIG_DATA_H\n\n";
+print OUT_FILE "#ifndef CI_CERTS_SIG_DATA_H\n";
+print OUT_FILE "#define CI_CERTS_SIG_DATA_H\n\n";
 
 
 # convert and print 1024-bit cert/keys
@@ -48,7 +48,7 @@ for (my $i = 0; $i < $num; $i++) {
     print OUT_FILE "};\n";
     print OUT_FILE "static const int sizeof_$sname = sizeof($sname);\n\n";
 }
-print OUT_FILE "#endif /* WOLFSSL_CERTS_SIG_DATA_H */\n\n";
+print OUT_FILE "#endif /* CI_CERTS_SIG_DATA_H */\n\n";
 
 
 # print file as hex, comma-separated, as needed by C buffer

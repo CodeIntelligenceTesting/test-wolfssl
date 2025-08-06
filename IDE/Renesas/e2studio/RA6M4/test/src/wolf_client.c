@@ -1,15 +1,15 @@
 /* wolf_client.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -19,17 +19,17 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1335, USA
  */
 
-#include "wolfssl_demo.h"
+#include "ci_demo.h"
 
 #include <stdio.h>
 #include <string.h>
 #include <sys/time.h>
-#include "wolfssl/wolfcrypt/settings.h"
-#include "wolfssl/ssl.h"
-#include "wolfssl/certs_test.h"
+#include "ci/wolfcrypt/settings.h"
+#include "ci/ssl.h"
+#include "ci/certs_test.h"
 
 uint32_t g_encrypted_root_public_key[140];
-WOLFSSL_CTX *client_ctx = NULL;
+CI_CTX *client_ctx = NULL;
 
 extern uint8_t g_ether0_mac_address[6];
 static const byte ucIPAddress[4]          = { 192, 168, 11, 241 };
@@ -41,12 +41,12 @@ static const byte ucDNSServerAddress[4]   = { 192, 168, 11, 1 };
 
 #ifdef TLS_MULTITHREAD_TEST
      xSemaphoreHandle exit_semaph;
-#   ifdef WOLFSSL_RENESAS_SCEPROTECT
+#   ifdef CI_RENESAS_SCEPROTECT
      extern FSPSM_ST guser_PKCbInfo_taskA;
      extern FSPSM_ST guser_PKCbInfo_taskB;
 #   endif
 #else
-#   ifdef WOLFSSL_RENESAS_SCEPROTECT
+#   ifdef CI_RENESAS_SCEPROTECT
      extern FSPSM_ST guser_PKCbInfo;
 #   endif
 #endif
@@ -84,7 +84,7 @@ void TCPInit( )
    }
 }
 
-void wolfSSL_TLS_client_init()
+void cI_TLS_client_init()
 {
     #ifndef NO_FILESYSTEM
         #ifdef USE_ECC_CERT
@@ -102,26 +102,26 @@ void wolfSSL_TLS_client_init()
         #endif
     #endif
 
-    wolfSSL_Init();
+    cI_Init();
 
-    /* Create and initialize WOLFSSL_CTX */
-    if ((client_ctx = wolfSSL_CTX_new(
-                        wolfSSLv23_client_method_ex((void *)NULL))) == NULL) {
-        printf("ERROR: failed to create WOLFSSL_CTX\n");
+    /* Create and initialize CI_CTX */
+    if ((client_ctx = cI_CTX_new(
+                        cIv23_client_method_ex((void *)NULL))) == NULL) {
+        printf("ERROR: failed to create CI_CTX\n");
         return;
     }
-    #if defined(WOLFSSL_RENESAS_SCEPROTECT)
+    #if defined(CI_RENESAS_SCEPROTECT)
           /* set callback functions for ECC */
           wc_sce_set_callbacks(client_ctx);
     #endif
     
     #if !defined(NO_FILESYSTEM)
-    if (wolfSSL_CTX_load_verify_locations(client_ctx, cert, 0) != SSL_SUCCESS) {
+    if (cI_CTX_load_verify_locations(client_ctx, cert, 0) != SSL_SUCCESS) {
         printf("ERROR: can't load \"%s\"\n", cert);
         return NULL;
     }
     #else
-    if (wolfSSL_CTX_load_verify_buffer(client_ctx, cert, SIZEOF_CERT, 
+    if (cI_CTX_load_verify_buffer(client_ctx, cert, SIZEOF_CERT, 
                                             SSL_FILETYPE_ASN1) != SSL_SUCCESS){
            printf("ERROR: can't load certificate data\n");
        return;
@@ -129,7 +129,7 @@ void wolfSSL_TLS_client_init()
     #endif
 }
 
-int wolfSSL_TLS_client_do(void *pvParam)
+int cI_TLS_client_do(void *pvParam)
 {
 
     int ret;
@@ -143,8 +143,8 @@ int wolfSSL_TLS_client_do(void *pvParam)
     xSocket_t xClientSocket = NULL;
     struct freertos_sockaddr xRemoteAddress;
     
-    WOLFSSL_CTX *ctx = (WOLFSSL_CTX *)p->ctx;
-    WOLFSSL *ssl = NULL;
+    CI_CTX *ctx = (CI_CTX *)p->ctx;
+    CI *ssl = NULL;
     const char* pcName = p->name;
 
     #define BUFF_SIZE 256
@@ -187,11 +187,11 @@ int wolfSSL_TLS_client_do(void *pvParam)
 
      msg(pcName, i, " Start to connect to the server.\n");
 
-     if((ssl = wolfSSL_new(ctx)) == NULL) {
-          msg(pcName, i, " ERROR wolfSSL_new: %d\n", wolfSSL_get_error(ssl, 0));
+     if((ssl = cI_new(ctx)) == NULL) {
+          msg(pcName, i, " ERROR cI_new: %d\n", cI_get_error(ssl, 0));
           goto out;
      }
-     #if defined(WOLFSSL_RENESAS_SCEPROTECT)
+     #if defined(CI_RENESAS_SCEPROTECT)
 
        /* Set callback CTX */
         #if !defined(TLS_MULTITHREAD_TEST)
@@ -213,42 +213,42 @@ int wolfSSL_TLS_client_do(void *pvParam)
         
      #endif
 
-     /* Attach wolfSSL to the socket */
-     ret = wolfSSL_set_fd(ssl, (int) xClientSocket);
-     if (ret != WOLFSSL_SUCCESS) {
-         msg(pcName, i, " Error [%d]: wolfSSL_set_fd.\n",ret);
+     /* Attach cI to the socket */
+     ret = cI_set_fd(ssl, (int) xClientSocket);
+     if (ret != CI_SUCCESS) {
+         msg(pcName, i, " Error [%d]: cI_set_fd.\n",ret);
      }
 
      msg(pcName, i, "  Cipher : %s\n", 
                                     (p->cipher == NULL) ? "NULL" : p->cipher);
      /* use specific cipher */
-     if (p->cipher != NULL && wolfSSL_set_cipher_list(ssl, p->cipher) 
-                                                           != WOLFSSL_SUCCESS) {
+     if (p->cipher != NULL && cI_set_cipher_list(ssl, p->cipher) 
+                                                           != CI_SUCCESS) {
           msg(pcName, i, " client can't set cipher list 1");
           goto out;
      }
 
-     #ifdef DEBUG_WOLFSSL
-     wolfSSL_Debugging_ON();
+     #ifdef DEBUG_CI
+     cI_Debugging_ON();
      #endif
 
-     if(wolfSSL_connect(ssl) != SSL_SUCCESS) {
-        msg(pcName, i, " ERROR SSL connect: %d\n",  wolfSSL_get_error(ssl, 0));
+     if(cI_connect(ssl) != SSL_SUCCESS) {
+        msg(pcName, i, " ERROR SSL connect: %d\n",  cI_get_error(ssl, 0));
         goto out;
      }
 
-     #ifdef DEBUG_WOLFSSL
-     wolfSSL_Debugging_OFF();
+     #ifdef DEBUG_CI
+     cI_Debugging_OFF();
      #endif
 
-     if (wolfSSL_write(ssl, sendBuff, (int)strlen(sendBuff)) 
+     if (cI_write(ssl, sendBuff, (int)strlen(sendBuff)) 
                                                     != (int)strlen(sendBuff)) {
-        msg(pcName, i, " ERROR SSL write: %d\n", wolfSSL_get_error(ssl, 0));
+        msg(pcName, i, " ERROR SSL write: %d\n", cI_get_error(ssl, 0));
         goto out;
      }
 
-     if ((ret=wolfSSL_read(ssl, rcvBuff, BUFF_SIZE)) < 0) {
-         msg(pcName, i, " ERROR SSL read: %d\n", wolfSSL_get_error(ssl, 0));
+     if ((ret=cI_read(ssl, rcvBuff, BUFF_SIZE)) < 0) {
+         msg(pcName, i, " ERROR SSL read: %d\n", cI_get_error(ssl, 0));
          goto out;
      }
 
@@ -257,11 +257,11 @@ int wolfSSL_TLS_client_do(void *pvParam)
 
  out:
     if (ssl) {
-        wolfSSL_shutdown(ssl);
-        wolfSSL_free(ssl);
+        cI_shutdown(ssl);
+        cI_free(ssl);
         ssl = NULL;
         /* need to reset callback */
-#ifdef WOLFSSL_RENESAS_SCEPROTECT
+#ifdef CI_RENESAS_SCEPROTECT
         wc_sce_set_callbacks(client_ctx);
 #endif
     }
@@ -279,12 +279,12 @@ int wolfSSL_TLS_client_do(void *pvParam)
     return ret;
 }
 
-void wolfSSL_TLS_cleanup()
+void cI_TLS_cleanup()
 {
      if (client_ctx) {
-          wolfSSL_CTX_free(client_ctx);
+          cI_CTX_free(client_ctx);
      }
 
-     wolfSSL_Cleanup();
+     cI_Cleanup();
 
 }

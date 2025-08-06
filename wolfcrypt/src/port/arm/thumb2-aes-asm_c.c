@@ -1,15 +1,15 @@
 /* thumb2-aes-asm
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -19,32 +19,32 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1335, USA
  */
 
-/* Generated using (from wolfssl):
+/* Generated using (from ci):
  *   cd ../scripts
- *   ruby ./aes/aes.rb thumb2 ../wolfssl/wolfcrypt/src/port/arm/thumb2-aes-asm.c
+ *   ruby ./aes/aes.rb thumb2 ../ci/wolfcrypt/src/port/arm/thumb2-aes-asm.c
  */
 
 #ifdef HAVE_CONFIG_H
     #include <config.h>
 #endif /* HAVE_CONFIG_H */
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/error-crypt.h>
 
-#ifdef WOLFSSL_ARMASM
+#ifdef CI_ARMASM
 #if !defined(__aarch64__) && defined(__thumb__)
-#ifdef WOLFSSL_ARMASM_INLINE
+#ifdef CI_ARMASM_INLINE
 
 #ifdef __IAR_SYSTEMS_ICC__
 #define __asm__        asm
 #define __volatile__   volatile
-#define WOLFSSL_NO_VAR_ASSIGN_REG
+#define CI_NO_VAR_ASSIGN_REG
 #endif /* __IAR_SYSTEMS_ICC__ */
 #ifdef __KEIL__
 #define __asm__        __asm
 #define __volatile__   volatile
 #endif /* __KEIL__ */
 #ifndef NO_AES
-#include <wolfssl/wolfcrypt/aes.h>
+#include <ci/wolfcrypt/aes.h>
 
 #ifdef HAVE_AES_DECRYPT
 XALIGNED(16) static const uint32_t L_AES_Thumb2_td_data[] = {
@@ -115,7 +115,7 @@ XALIGNED(16) static const uint32_t L_AES_Thumb2_td_data[] = {
 };
 
 #endif /* HAVE_AES_DECRYPT */
-#if defined(HAVE_AES_DECRYPT) || defined(HAVE_AES_CBC) || defined(HAVE_AESCCM) || defined(HAVE_AESGCM) || defined(WOLFSSL_AES_DIRECT) || defined(WOLFSSL_AES_COUNTER)
+#if defined(HAVE_AES_DECRYPT) || defined(HAVE_AES_CBC) || defined(HAVE_AESCCM) || defined(HAVE_AESGCM) || defined(CI_AES_DIRECT) || defined(CI_AES_COUNTER)
 XALIGNED(16) static const uint32_t L_AES_Thumb2_te_data[] = {
     0xa5c66363, 0x84f87c7c, 0x99ee7777, 0x8df67b7b,
     0x0dfff2f2, 0xbdd66b6b, 0xb1de6f6f, 0x5491c5c5,
@@ -183,27 +183,27 @@ XALIGNED(16) static const uint32_t L_AES_Thumb2_te_data[] = {
     0xcb7bb0b0, 0xfca85454, 0xd66dbbbb, 0x3a2c1616,
 };
 
-#endif /* HAVE_AES_DECRYPT || HAVE_AES_CBC || HAVE_AESCCM || HAVE_AESGCM || WOLFSSL_AES_DIRECT || WOLFSSL_AES_COUNTER */
+#endif /* HAVE_AES_DECRYPT || HAVE_AES_CBC || HAVE_AESCCM || HAVE_AESGCM || CI_AES_DIRECT || CI_AES_COUNTER */
 #ifdef HAVE_AES_DECRYPT
 static const uint32_t* L_AES_Thumb2_td = L_AES_Thumb2_td_data;
 #endif /* HAVE_AES_DECRYPT */
-#if defined(HAVE_AES_DECRYPT) || defined(HAVE_AES_CBC) || defined(HAVE_AESCCM) || defined(HAVE_AESGCM) || defined(WOLFSSL_AES_DIRECT) || defined(WOLFSSL_AES_COUNTER)
+#if defined(HAVE_AES_DECRYPT) || defined(HAVE_AES_CBC) || defined(HAVE_AESCCM) || defined(HAVE_AESGCM) || defined(CI_AES_DIRECT) || defined(CI_AES_COUNTER)
 static const uint32_t* L_AES_Thumb2_te = L_AES_Thumb2_te_data;
-#endif /* HAVE_AES_DECRYPT || HAVE_AES_CBC || HAVE_AESCCM || HAVE_AESGCM || WOLFSSL_AES_DIRECT || WOLFSSL_AES_COUNTER */
+#endif /* HAVE_AES_DECRYPT || HAVE_AES_CBC || HAVE_AESCCM || HAVE_AESGCM || CI_AES_DIRECT || CI_AES_COUNTER */
 #ifdef HAVE_AES_DECRYPT
 void AES_invert_key(unsigned char* ks, word32 rounds);
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void AES_invert_key(unsigned char* ks_p, word32 rounds_p)
 #else
 void AES_invert_key(unsigned char* ks, word32 rounds)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register unsigned char* ks __asm__ ("r0") = (unsigned char*)ks_p;
     register word32 rounds __asm__ ("r1") = (word32)rounds_p;
     register uint32_t* L_AES_Thumb2_te_c __asm__ ("r2") = (uint32_t*)L_AES_Thumb2_te;
     register uint32_t* L_AES_Thumb2_td_c __asm__ ("r3") = (uint32_t*)L_AES_Thumb2_td;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r12, %[L_AES_Thumb2_te]\n\t"
@@ -311,7 +311,7 @@ void AES_invert_key(unsigned char* ks, word32 rounds)
 #else
         "BNE.W	L_AES_invert_key_mix_loop_%=\n\t"
 #endif
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
         : [ks] "+r" (ks), [rounds] "+r" (rounds),
           [L_AES_Thumb2_te] "+r" (L_AES_Thumb2_te_c), [L_AES_Thumb2_td] "+r" (L_AES_Thumb2_td_c)
         :
@@ -320,7 +320,7 @@ void AES_invert_key(unsigned char* ks, word32 rounds)
         : [ks] "+r" (ks), [rounds] "+r" (rounds)
         : [L_AES_Thumb2_te] "r" (L_AES_Thumb2_te), [L_AES_Thumb2_td] "r" (L_AES_Thumb2_td)
         : "memory", "r12", "lr", "r4", "r5", "r6", "r7", "r8", "r9", "r10", "r11", "cc"
-#endif /* WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* CI_NO_VAR_ASSIGN_REG */
     );
 }
 
@@ -333,19 +333,19 @@ XALIGNED(16) static const uint32_t L_AES_Thumb2_rcon[] = {
 
 void AES_set_encrypt_key(const unsigned char* key, word32 len,
         unsigned char* ks);
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void AES_set_encrypt_key(const unsigned char* key_p, word32 len_p, unsigned char* ks_p)
 #else
 void AES_set_encrypt_key(const unsigned char* key, word32 len, unsigned char* ks)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register const unsigned char* key __asm__ ("r0") = (const unsigned char*)key_p;
     register word32 len __asm__ ("r1") = (word32)len_p;
     register unsigned char* ks __asm__ ("r2") = (unsigned char*)ks_p;
     register uint32_t* L_AES_Thumb2_te_c __asm__ ("r3") = (uint32_t*)L_AES_Thumb2_te;
     register uint32_t* L_AES_Thumb2_rcon_c __asm__ ("r4") = (uint32_t*)&L_AES_Thumb2_rcon;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r10, %[L_AES_Thumb2_te]\n\t"
@@ -607,7 +607,7 @@ void AES_set_encrypt_key(const unsigned char* key, word32 len, unsigned char* ks
 #else
     "L_AES_set_encrypt_key_end_%=:\n\t"
 #endif
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
         : [key] "+r" (key), [len] "+r" (len), [ks] "+r" (ks),
           [L_AES_Thumb2_te] "+r" (L_AES_Thumb2_te_c), [L_AES_Thumb2_rcon] "+r" (L_AES_Thumb2_rcon_c)
         :
@@ -616,23 +616,23 @@ void AES_set_encrypt_key(const unsigned char* key, word32 len, unsigned char* ks
         : [key] "+r" (key), [len] "+r" (len), [ks] "+r" (ks)
         : [L_AES_Thumb2_te] "r" (L_AES_Thumb2_te), [L_AES_Thumb2_rcon] "r" (L_AES_Thumb2_rcon)
         : "memory", "r12", "lr", "r5", "r6", "r7", "r8", "r9", "r10", "cc"
-#endif /* WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* CI_NO_VAR_ASSIGN_REG */
     );
 }
 
 void AES_encrypt_block(const uint32_t* te, int nr, int len, const uint32_t* ks);
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void AES_encrypt_block(const uint32_t* te_p, int nr_p, int len_p, const uint32_t* ks_p)
 #else
 void AES_encrypt_block(const uint32_t* te, int nr, int len, const uint32_t* ks)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register const uint32_t* te __asm__ ("r0") = (const uint32_t*)te_p;
     register int nr __asm__ ("r1") = (int)nr_p;
     register int len __asm__ ("r2") = (int)len_p;
     register const uint32_t* ks __asm__ ("r3") = (const uint32_t*)ks_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "\n"
@@ -855,35 +855,35 @@ void AES_encrypt_block(const uint32_t* te, int nr, int len, const uint32_t* ks)
     );
 }
 
-#if defined(HAVE_AES_CBC) || defined(HAVE_AESCCM) || defined(HAVE_AESGCM) || defined(WOLFSSL_AES_DIRECT) || defined(WOLFSSL_AES_COUNTER)
+#if defined(HAVE_AES_CBC) || defined(HAVE_AESCCM) || defined(HAVE_AESGCM) || defined(CI_AES_DIRECT) || defined(CI_AES_COUNTER)
 static const uint32_t* L_AES_Thumb2_te_ecb = L_AES_Thumb2_te_data;
-#endif /* HAVE_AES_CBC || HAVE_AESCCM || HAVE_AESGCM || WOLFSSL_AES_DIRECT || WOLFSSL_AES_COUNTER */
-#if defined(HAVE_AESCCM) || defined(HAVE_AESGCM) || defined(WOLFSSL_AES_DIRECT) || defined(WOLFSSL_AES_COUNTER)
+#endif /* HAVE_AES_CBC || HAVE_AESCCM || HAVE_AESGCM || CI_AES_DIRECT || CI_AES_COUNTER */
+#if defined(HAVE_AESCCM) || defined(HAVE_AESGCM) || defined(CI_AES_DIRECT) || defined(CI_AES_COUNTER)
 void AES_ECB_encrypt(const unsigned char* in, unsigned char* out,
         unsigned long len, const unsigned char* ks, int nr);
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void AES_ECB_encrypt(const unsigned char* in_p, unsigned char* out_p, unsigned long len_p, const unsigned char* ks_p, int nr_p)
 #else
 void AES_ECB_encrypt(const unsigned char* in, unsigned char* out, unsigned long len, const unsigned char* ks, int nr)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register const unsigned char* in __asm__ ("r0") = (const unsigned char*)in_p;
     register unsigned char* out __asm__ ("r1") = (unsigned char*)out_p;
     register unsigned long len __asm__ ("r2") = (unsigned long)len_p;
     register const unsigned char* ks __asm__ ("r3") = (const unsigned char*)ks_p;
     register int nr __asm__ ("r4") = (int)nr_p;
     register uint32_t* L_AES_Thumb2_te_ecb_c __asm__ ("r5") = (uint32_t*)L_AES_Thumb2_te_ecb;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	lr, %[in]\n\t"
         "MOV	r0, %[L_AES_Thumb2_te_ecb]\n\t"
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
         "MOV	r12, r4\n\t"
 #else
         "LDR	r12, [sp, #36]\n\t"
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
         "PUSH	{%[ks]}\n\t"
         "CMP	r12, #0xa\n\t"
 #if defined(__GNUC__)
@@ -1063,7 +1063,7 @@ void AES_ECB_encrypt(const unsigned char* in, unsigned char* out, unsigned long 
     "L_AES_ECB_encrypt_end_%=:\n\t"
 #endif
         "POP	{%[ks]}\n\t"
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
         : [in] "+r" (in), [out] "+r" (out), [len] "+r" (len), [ks] "+r" (ks), [nr] "+r" (nr),
           [L_AES_Thumb2_te_ecb] "+r" (L_AES_Thumb2_te_ecb_c)
         :
@@ -1072,24 +1072,24 @@ void AES_ECB_encrypt(const unsigned char* in, unsigned char* out, unsigned long 
         : [in] "+r" (in), [out] "+r" (out), [len] "+r" (len), [ks] "+r" (ks)
         : [L_AES_Thumb2_te_ecb] "r" (L_AES_Thumb2_te_ecb)
         : "memory", "r12", "lr", "r4", "r6", "r7", "r8", "r9", "r10", "r11", "cc"
-#endif /* WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* CI_NO_VAR_ASSIGN_REG */
     );
-#ifdef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifdef CI_NO_VAR_ASSIGN_REG
     (void)nr;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 }
 
-#endif /* HAVE_AESCCM || HAVE_AESGCM || WOLFSSL_AES_DIRECT || WOLFSSL_AES_COUNTER */
+#endif /* HAVE_AESCCM || HAVE_AESGCM || CI_AES_DIRECT || CI_AES_COUNTER */
 #ifdef HAVE_AES_CBC
 void AES_CBC_encrypt(const unsigned char* in, unsigned char* out,
         unsigned long len, const unsigned char* ks, int nr, unsigned char* iv);
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void AES_CBC_encrypt(const unsigned char* in_p, unsigned char* out_p, unsigned long len_p, const unsigned char* ks_p, int nr_p, unsigned char* iv_p)
 #else
 void AES_CBC_encrypt(const unsigned char* in, unsigned char* out, unsigned long len, const unsigned char* ks, int nr, unsigned char* iv)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register const unsigned char* in __asm__ ("r0") = (const unsigned char*)in_p;
     register unsigned char* out __asm__ ("r1") = (unsigned char*)out_p;
     register unsigned long len __asm__ ("r2") = (unsigned long)len_p;
@@ -1097,19 +1097,19 @@ void AES_CBC_encrypt(const unsigned char* in, unsigned char* out, unsigned long 
     register int nr __asm__ ("r4") = (int)nr_p;
     register unsigned char* iv __asm__ ("r5") = (unsigned char*)iv_p;
     register uint32_t* L_AES_Thumb2_te_ecb_c __asm__ ("r6") = (uint32_t*)L_AES_Thumb2_te_ecb;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
         "MOV	r8, r4\n\t"
 #else
         "LDR	r8, [sp, #36]\n\t"
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#endif /* !CI_NO_VAR_ASSIGN_REG */
+#ifndef CI_NO_VAR_ASSIGN_REG
         "MOV	r9, r5\n\t"
 #else
         "LDR	r9, [sp, #40]\n\t"
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
         "MOV	lr, %[in]\n\t"
         "MOV	r0, %[L_AES_Thumb2_te_ecb]\n\t"
         "LDM	r9, {r4, r5, r6, r7}\n\t"
@@ -1305,7 +1305,7 @@ void AES_CBC_encrypt(const unsigned char* in, unsigned char* out, unsigned long 
 #endif
         "POP	{%[ks], r9}\n\t"
         "STM	r9, {r4, r5, r6, r7}\n\t"
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
         : [in] "+r" (in), [out] "+r" (out), [len] "+r" (len), [ks] "+r" (ks), [nr] "+r" (nr), [iv] "+r" (iv),
           [L_AES_Thumb2_te_ecb] "+r" (L_AES_Thumb2_te_ecb_c)
         :
@@ -1314,27 +1314,27 @@ void AES_CBC_encrypt(const unsigned char* in, unsigned char* out, unsigned long 
         : [in] "+r" (in), [out] "+r" (out), [len] "+r" (len), [ks] "+r" (ks)
         : [L_AES_Thumb2_te_ecb] "r" (L_AES_Thumb2_te_ecb)
         : "memory", "r12", "lr", "r4", "r5", "r7", "r8", "r9", "r10", "r11", "cc"
-#endif /* WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* CI_NO_VAR_ASSIGN_REG */
     );
-#ifdef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifdef CI_NO_VAR_ASSIGN_REG
     (void)nr;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
-#ifdef WOLFSSL_NO_VAR_ASSIGN_REG
+#endif /* !CI_NO_VAR_ASSIGN_REG */
+#ifdef CI_NO_VAR_ASSIGN_REG
     (void)iv;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 }
 
 #endif /* HAVE_AES_CBC */
-#ifdef WOLFSSL_AES_COUNTER
+#ifdef CI_AES_COUNTER
 void AES_CTR_encrypt(const unsigned char* in, unsigned char* out,
         unsigned long len, const unsigned char* ks, int nr, unsigned char* ctr);
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void AES_CTR_encrypt(const unsigned char* in_p, unsigned char* out_p, unsigned long len_p, const unsigned char* ks_p, int nr_p, unsigned char* ctr_p)
 #else
 void AES_CTR_encrypt(const unsigned char* in, unsigned char* out, unsigned long len, const unsigned char* ks, int nr, unsigned char* ctr)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register const unsigned char* in __asm__ ("r0") = (const unsigned char*)in_p;
     register unsigned char* out __asm__ ("r1") = (unsigned char*)out_p;
     register unsigned long len __asm__ ("r2") = (unsigned long)len_p;
@@ -1342,19 +1342,19 @@ void AES_CTR_encrypt(const unsigned char* in, unsigned char* out, unsigned long 
     register int nr __asm__ ("r4") = (int)nr_p;
     register unsigned char* ctr __asm__ ("r5") = (unsigned char*)ctr_p;
     register uint32_t* L_AES_Thumb2_te_ecb_c __asm__ ("r6") = (uint32_t*)L_AES_Thumb2_te_ecb;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
         "MOV	r12, r4\n\t"
 #else
         "LDR	r12, [sp, #36]\n\t"
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#endif /* !CI_NO_VAR_ASSIGN_REG */
+#ifndef CI_NO_VAR_ASSIGN_REG
         "MOV	r8, r5\n\t"
 #else
         "LDR	r8, [sp, #40]\n\t"
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
         "MOV	lr, %[in]\n\t"
         "MOV	r0, %[L_AES_Thumb2_te_ecb]\n\t"
         "LDM	r8, {r4, r5, r6, r7}\n\t"
@@ -1571,7 +1571,7 @@ void AES_CTR_encrypt(const unsigned char* in, unsigned char* out, unsigned long 
         "REV	r6, r6\n\t"
         "REV	r7, r7\n\t"
         "STM	r8, {r4, r5, r6, r7}\n\t"
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
         : [in] "+r" (in), [out] "+r" (out), [len] "+r" (len), [ks] "+r" (ks), [nr] "+r" (nr), [ctr] "+r" (ctr),
           [L_AES_Thumb2_te_ecb] "+r" (L_AES_Thumb2_te_ecb_c)
         :
@@ -1580,31 +1580,31 @@ void AES_CTR_encrypt(const unsigned char* in, unsigned char* out, unsigned long 
         : [in] "+r" (in), [out] "+r" (out), [len] "+r" (len), [ks] "+r" (ks)
         : [L_AES_Thumb2_te_ecb] "r" (L_AES_Thumb2_te_ecb)
         : "memory", "r12", "lr", "r4", "r5", "r7", "r8", "r9", "r10", "r11", "cc"
-#endif /* WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* CI_NO_VAR_ASSIGN_REG */
     );
-#ifdef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifdef CI_NO_VAR_ASSIGN_REG
     (void)nr;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
-#ifdef WOLFSSL_NO_VAR_ASSIGN_REG
+#endif /* !CI_NO_VAR_ASSIGN_REG */
+#ifdef CI_NO_VAR_ASSIGN_REG
     (void)ctr;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 }
 
-#endif /* WOLFSSL_AES_COUNTER */
+#endif /* CI_AES_COUNTER */
 #ifdef HAVE_AES_DECRYPT
-#if defined(WOLFSSL_AES_DIRECT) || defined(WOLFSSL_AES_COUNTER) || defined(HAVE_AES_CBC)
+#if defined(CI_AES_DIRECT) || defined(CI_AES_COUNTER) || defined(HAVE_AES_CBC)
 void AES_decrypt_block(const uint32_t* td, int nr, const uint8_t* td4);
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void AES_decrypt_block(const uint32_t* td_p, int nr_p, const uint8_t* td4_p)
 #else
 void AES_decrypt_block(const uint32_t* td, int nr, const uint8_t* td4)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register const uint32_t* td __asm__ ("r0") = (const uint32_t*)td_p;
     register int nr __asm__ ("r1") = (int)nr_p;
     register const uint8_t* td4 __asm__ ("r2") = (const uint8_t*)td4_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "\n"
@@ -1863,16 +1863,16 @@ static const unsigned char L_AES_Thumb2_td4[] = {
     0xe1, 0x69, 0x14, 0x63, 0x55, 0x21, 0x0c, 0x7d,
 };
 
-#if defined(WOLFSSL_AES_DIRECT) || defined(WOLFSSL_AES_COUNTER)
+#if defined(CI_AES_DIRECT) || defined(CI_AES_COUNTER)
 void AES_ECB_decrypt(const unsigned char* in, unsigned char* out,
         unsigned long len, const unsigned char* ks, int nr);
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void AES_ECB_decrypt(const unsigned char* in_p, unsigned char* out_p, unsigned long len_p, const unsigned char* ks_p, int nr_p)
 #else
 void AES_ECB_decrypt(const unsigned char* in, unsigned char* out, unsigned long len, const unsigned char* ks, int nr)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register const unsigned char* in __asm__ ("r0") = (const unsigned char*)in_p;
     register unsigned char* out __asm__ ("r1") = (unsigned char*)out_p;
     register unsigned long len __asm__ ("r2") = (unsigned long)len_p;
@@ -1880,14 +1880,14 @@ void AES_ECB_decrypt(const unsigned char* in, unsigned char* out, unsigned long 
     register int nr __asm__ ("r4") = (int)nr_p;
     register uint32_t* L_AES_Thumb2_td_ecb_c __asm__ ("r5") = (uint32_t*)L_AES_Thumb2_td_ecb;
     register unsigned char* L_AES_Thumb2_td4_c __asm__ ("r6") = (unsigned char*)&L_AES_Thumb2_td4;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
         "MOV	r8, r4\n\t"
 #else
         "LDR	r8, [sp, #36]\n\t"
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
         "MOV	lr, %[in]\n\t"
         "MOV	r0, %[L_AES_Thumb2_td_ecb]\n\t"
         "MOV	r12, %[len]\n\t"
@@ -2066,7 +2066,7 @@ void AES_ECB_decrypt(const unsigned char* in, unsigned char* out, unsigned long 
 #else
     "L_AES_ECB_decrypt_end_%=:\n\t"
 #endif
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
         : [in] "+r" (in), [out] "+r" (out), [len] "+r" (len), [ks] "+r" (ks), [nr] "+r" (nr),
           [L_AES_Thumb2_td_ecb] "+r" (L_AES_Thumb2_td_ecb_c), [L_AES_Thumb2_td4] "+r" (L_AES_Thumb2_td4_c)
         :
@@ -2075,24 +2075,24 @@ void AES_ECB_decrypt(const unsigned char* in, unsigned char* out, unsigned long 
         : [in] "+r" (in), [out] "+r" (out), [len] "+r" (len), [ks] "+r" (ks)
         : [L_AES_Thumb2_td_ecb] "r" (L_AES_Thumb2_td_ecb), [L_AES_Thumb2_td4] "r" (L_AES_Thumb2_td4)
         : "memory", "r12", "lr", "r4", "r7", "r8", "r9", "r10", "r11", "cc"
-#endif /* WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* CI_NO_VAR_ASSIGN_REG */
     );
-#ifdef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifdef CI_NO_VAR_ASSIGN_REG
     (void)nr;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 }
 
-#endif /* WOLFSSL_AES_DIRECT || WOLFSSL_AES_COUNTER */
+#endif /* CI_AES_DIRECT || CI_AES_COUNTER */
 #ifdef HAVE_AES_CBC
 void AES_CBC_decrypt(const unsigned char* in, unsigned char* out,
         unsigned long len, const unsigned char* ks, int nr, unsigned char* iv);
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void AES_CBC_decrypt(const unsigned char* in_p, unsigned char* out_p, unsigned long len_p, const unsigned char* ks_p, int nr_p, unsigned char* iv_p)
 #else
 void AES_CBC_decrypt(const unsigned char* in, unsigned char* out, unsigned long len, const unsigned char* ks, int nr, unsigned char* iv)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register const unsigned char* in __asm__ ("r0") = (const unsigned char*)in_p;
     register unsigned char* out __asm__ ("r1") = (unsigned char*)out_p;
     register unsigned long len __asm__ ("r2") = (unsigned long)len_p;
@@ -2101,19 +2101,19 @@ void AES_CBC_decrypt(const unsigned char* in, unsigned char* out, unsigned long 
     register unsigned char* iv __asm__ ("r5") = (unsigned char*)iv_p;
     register uint32_t* L_AES_Thumb2_td_ecb_c __asm__ ("r6") = (uint32_t*)L_AES_Thumb2_td_ecb;
     register unsigned char* L_AES_Thumb2_td4_c __asm__ ("r7") = (unsigned char*)&L_AES_Thumb2_td4;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
         "MOV	r8, r4\n\t"
 #else
         "LDR	r8, [sp, #36]\n\t"
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#endif /* !CI_NO_VAR_ASSIGN_REG */
+#ifndef CI_NO_VAR_ASSIGN_REG
         "MOV	r4, r5\n\t"
 #else
         "LDR	r4, [sp, #40]\n\t"
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
         "MOV	lr, %[in]\n\t"
         "MOV	r0, %[L_AES_Thumb2_td_ecb]\n\t"
         "MOV	r12, %[len]\n\t"
@@ -2471,7 +2471,7 @@ void AES_CBC_decrypt(const unsigned char* in, unsigned char* out, unsigned long 
     "L_AES_CBC_decrypt_end_%=:\n\t"
 #endif
         "POP	{%[ks], r4}\n\t"
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
         : [in] "+r" (in), [out] "+r" (out), [len] "+r" (len), [ks] "+r" (ks), [nr] "+r" (nr), [iv] "+r" (iv),
           [L_AES_Thumb2_td_ecb] "+r" (L_AES_Thumb2_td_ecb_c), [L_AES_Thumb2_td4] "+r" (L_AES_Thumb2_td4_c)
         :
@@ -2480,18 +2480,18 @@ void AES_CBC_decrypt(const unsigned char* in, unsigned char* out, unsigned long 
         : [in] "+r" (in), [out] "+r" (out), [len] "+r" (len), [ks] "+r" (ks)
         : [L_AES_Thumb2_td_ecb] "r" (L_AES_Thumb2_td_ecb), [L_AES_Thumb2_td4] "r" (L_AES_Thumb2_td4)
         : "memory", "r12", "lr", "r4", "r5", "r8", "r9", "r10", "r11", "cc"
-#endif /* WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* CI_NO_VAR_ASSIGN_REG */
     );
-#ifdef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifdef CI_NO_VAR_ASSIGN_REG
     (void)nr;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
-#ifdef WOLFSSL_NO_VAR_ASSIGN_REG
+#endif /* !CI_NO_VAR_ASSIGN_REG */
+#ifdef CI_NO_VAR_ASSIGN_REG
     (void)iv;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 }
 
 #endif /* HAVE_AES_CBC */
-#endif /* WOLFSSL_AES_DIRECT || WOLFSSL_AES_COUNTER || HAVE_AES_CBC */
+#endif /* CI_AES_DIRECT || CI_AES_COUNTER || HAVE_AES_CBC */
 #endif /* HAVE_AES_DECRYPT */
 #ifdef HAVE_AESGCM
 XALIGNED(16) static const uint32_t L_GCM_gmult_len_r[] = {
@@ -2503,19 +2503,19 @@ XALIGNED(16) static const uint32_t L_GCM_gmult_len_r[] = {
 
 void GCM_gmult_len(unsigned char* x, const unsigned char** m,
         const unsigned char* data, unsigned long len);
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void GCM_gmult_len(unsigned char* x_p, const unsigned char** m_p, const unsigned char* data_p, unsigned long len_p)
 #else
 void GCM_gmult_len(unsigned char* x, const unsigned char** m, const unsigned char* data, unsigned long len)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register unsigned char* x __asm__ ("r0") = (unsigned char*)x_p;
     register const unsigned char** m __asm__ ("r1") = (const unsigned char**)m_p;
     register const unsigned char* data __asm__ ("r2") = (const unsigned char*)data_p;
     register unsigned long len __asm__ ("r3") = (unsigned long)len_p;
     register uint32_t* L_GCM_gmult_len_r_c __asm__ ("r4") = (uint32_t*)&L_GCM_gmult_len_r;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	lr, %[L_GCM_gmult_len_r]\n\t"
@@ -3076,7 +3076,7 @@ void GCM_gmult_len(unsigned char* x, const unsigned char** m, const unsigned cha
 #else
         "BNE.W	L_GCM_gmult_len_start_block_%=\n\t"
 #endif
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
         : [x] "+r" (x), [m] "+r" (m), [data] "+r" (data), [len] "+r" (len),
           [L_GCM_gmult_len_r] "+r" (L_GCM_gmult_len_r_c)
         :
@@ -3085,20 +3085,20 @@ void GCM_gmult_len(unsigned char* x, const unsigned char** m, const unsigned cha
         : [x] "+r" (x), [m] "+r" (m), [data] "+r" (data), [len] "+r" (len)
         : [L_GCM_gmult_len_r] "r" (L_GCM_gmult_len_r)
         : "memory", "r12", "lr", "r5", "r6", "r7", "r8", "r9", "r10", "r11", "cc"
-#endif /* WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* CI_NO_VAR_ASSIGN_REG */
     );
 }
 
 static const uint32_t* L_AES_Thumb2_te_gcm = L_AES_Thumb2_te_data;
 void AES_GCM_encrypt(const unsigned char* in, unsigned char* out,
         unsigned long len, const unsigned char* ks, int nr, unsigned char* ctr);
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void AES_GCM_encrypt(const unsigned char* in_p, unsigned char* out_p, unsigned long len_p, const unsigned char* ks_p, int nr_p, unsigned char* ctr_p)
 #else
 void AES_GCM_encrypt(const unsigned char* in, unsigned char* out, unsigned long len, const unsigned char* ks, int nr, unsigned char* ctr)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register const unsigned char* in __asm__ ("r0") = (const unsigned char*)in_p;
     register unsigned char* out __asm__ ("r1") = (unsigned char*)out_p;
     register unsigned long len __asm__ ("r2") = (unsigned long)len_p;
@@ -3106,19 +3106,19 @@ void AES_GCM_encrypt(const unsigned char* in, unsigned char* out, unsigned long 
     register int nr __asm__ ("r4") = (int)nr_p;
     register unsigned char* ctr __asm__ ("r5") = (unsigned char*)ctr_p;
     register uint32_t* L_AES_Thumb2_te_gcm_c __asm__ ("r6") = (uint32_t*)L_AES_Thumb2_te_gcm;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
         "MOV	r12, r4\n\t"
 #else
         "LDR	r12, [sp, #36]\n\t"
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#endif /* !CI_NO_VAR_ASSIGN_REG */
+#ifndef CI_NO_VAR_ASSIGN_REG
         "MOV	r8, r5\n\t"
 #else
         "LDR	r8, [sp, #40]\n\t"
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
         "MOV	lr, %[in]\n\t"
         "MOV	r0, %[L_AES_Thumb2_te_gcm]\n\t"
         "LDM	r8, {r4, r5, r6, r7}\n\t"
@@ -3326,7 +3326,7 @@ void AES_GCM_encrypt(const unsigned char* in, unsigned char* out, unsigned long 
         "REV	r6, r6\n\t"
         "REV	r7, r7\n\t"
         "STM	r8, {r4, r5, r6, r7}\n\t"
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
         : [in] "+r" (in), [out] "+r" (out), [len] "+r" (len), [ks] "+r" (ks), [nr] "+r" (nr), [ctr] "+r" (ctr),
           [L_AES_Thumb2_te_gcm] "+r" (L_AES_Thumb2_te_gcm_c)
         :
@@ -3335,18 +3335,18 @@ void AES_GCM_encrypt(const unsigned char* in, unsigned char* out, unsigned long 
         : [in] "+r" (in), [out] "+r" (out), [len] "+r" (len), [ks] "+r" (ks)
         : [L_AES_Thumb2_te_gcm] "r" (L_AES_Thumb2_te_gcm)
         : "memory", "r12", "lr", "r4", "r5", "r7", "r8", "r9", "r10", "r11", "cc"
-#endif /* WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* CI_NO_VAR_ASSIGN_REG */
     );
-#ifdef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifdef CI_NO_VAR_ASSIGN_REG
     (void)nr;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
-#ifdef WOLFSSL_NO_VAR_ASSIGN_REG
+#endif /* !CI_NO_VAR_ASSIGN_REG */
+#ifdef CI_NO_VAR_ASSIGN_REG
     (void)ctr;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 }
 
 #endif /* HAVE_AESGCM */
 #endif /* !NO_AES */
 #endif /* !__aarch64__ && __thumb__ */
-#endif /* WOLFSSL_ARMASM */
-#endif /* WOLFSSL_ARMASM_INLINE */
+#endif /* CI_ARMASM */
+#endif /* CI_ARMASM_INLINE */

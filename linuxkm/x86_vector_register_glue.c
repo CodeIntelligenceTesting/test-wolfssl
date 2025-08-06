@@ -1,16 +1,16 @@
 /* x86_vector_register_glue.c -- glue logic to save and restore vector registers
  * on x86
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -22,7 +22,7 @@
 
 /* included by linuxkm/module_hooks.c */
 
-#if !defined(WOLFSSL_LINUXKM_USE_SAVE_VECTOR_REGISTERS) || !defined(CONFIG_X86)
+#if !defined(CI_LINUXKM_USE_SAVE_VECTOR_REGISTERS) || !defined(CONFIG_X86)
     #error x86_vector_register_glue.c included in non-vectorized/non-x86 project.
 #endif
 
@@ -30,7 +30,7 @@
  * checks in __kernel_fpu_begin(), and lacks TIF_NEED_FPU_LOAD.
  */
 #if (LINUX_VERSION_CODE < KERNEL_VERSION(5, 4, 0))
-    #error WOLFSSL_LINUXKM_USE_SAVE_VECTOR_REGISTERS on x86 requires kernel 5.4.0 or higher.
+    #error CI_LINUXKM_USE_SAVE_VECTOR_REGISTERS on x86 requires kernel 5.4.0 or higher.
 #endif
 
 static unsigned int wc_linuxkm_fpu_states_n_tracked = 0;
@@ -41,10 +41,10 @@ struct wc_thread_fpu_count_ent {
 };
 struct wc_thread_fpu_count_ent *wc_linuxkm_fpu_states = NULL;
 
-#ifdef WOLFSSL_COMMERCIAL_LICENSE
+#ifdef CI_COMMERCIAL_LICENSE
 
 #ifndef LINUXKM_FPU_STATES_FOLLOW_THREADS
-    #error WOLFSSL_COMMERCIAL_LICENSE requires LINUXKM_FPU_STATES_FOLLOW_THREADS
+    #error CI_COMMERCIAL_LICENSE requires LINUXKM_FPU_STATES_FOLLOW_THREADS
 #endif
 
 #pragma GCC diagnostic push
@@ -61,7 +61,7 @@ static union wc_linuxkm_fpu_savebuf {
     struct fpstate fpstate;
 } *wc_linuxkm_fpu_savebufs = NULL;
 
-#endif /* WOLFSSL_COMMERCIAL_LICENSE */
+#endif /* CI_COMMERCIAL_LICENSE */
 
 #define WC_FPU_COUNT_MASK 0x7fffffffU
 #define WC_FPU_SAVED_MASK 0x80000000U
@@ -106,7 +106,7 @@ WARN_UNUSED_RESULT int allocate_wolfcrypt_linuxkm_fpu_states(void)
     memset(wc_linuxkm_fpu_states, 0, wc_linuxkm_fpu_states_n_tracked
            * sizeof(wc_linuxkm_fpu_states[0]));
 
-#ifdef WOLFSSL_COMMERCIAL_LICENSE
+#ifdef CI_COMMERCIAL_LICENSE
     wc_linuxkm_fpu_savebufs = (union wc_linuxkm_fpu_savebuf *)malloc(
         wc_linuxkm_fpu_states_n_tracked * sizeof(*wc_linuxkm_fpu_savebufs));
     if (! wc_linuxkm_fpu_savebufs) {
@@ -163,7 +163,7 @@ void free_wolfcrypt_linuxkm_fpu_states(void) {
         }
     }
 
-#ifdef WOLFSSL_COMMERCIAL_LICENSE
+#ifdef CI_COMMERCIAL_LICENSE
     free(wc_linuxkm_fpu_savebufs);
     wc_linuxkm_fpu_savebufs = NULL;
 #endif
@@ -366,7 +366,7 @@ static inline struct wc_thread_fpu_count_ent *wc_linuxkm_fpu_state_assoc(
 
 #endif /* !LINUXKM_FPU_STATES_FOLLOW_THREADS */
 
-#ifdef WOLFSSL_COMMERCIAL_LICENSE
+#ifdef CI_COMMERCIAL_LICENSE
 static struct fpstate *wc_linuxkm_fpstate_buf_from_fpu_state(
     struct wc_thread_fpu_count_ent *state)
 {
@@ -450,12 +450,12 @@ WARN_UNUSED_RESULT int save_vector_registers_x86(void)
 #endif
         )
     {
-#ifdef WOLFSSL_COMMERCIAL_LICENSE
+#ifdef CI_COMMERCIAL_LICENSE
         struct fpstate *fpstate = wc_linuxkm_fpstate_buf_from_fpu_state(pstate);
         fpregs_lock();
         fpstate->xfeatures = ~0UL;
         os_xsave(fpstate);
-#else /* !WOLFSSL_COMMERCIAL_LICENSE */
+#else /* !CI_COMMERCIAL_LICENSE */
     #if defined(CONFIG_SMP) && !defined(CONFIG_PREEMPT_COUNT) && \
         (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 7, 0))
         /* inhibit migration, which gums up the algorithm in
@@ -471,14 +471,14 @@ WARN_UNUSED_RESULT int save_vector_registers_x86(void)
             kernel_fpu_end();
     #if defined(CONFIG_SMP) && !defined(CONFIG_PREEMPT_COUNT) && \
         (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 7, 0)) && \
-        !defined(WOLFSSL_COMMERCIAL_LICENSE)
+        !defined(CI_COMMERCIAL_LICENSE)
             migrate_enable();
     #endif
             return BAD_STATE_E;
         }
 #endif
 
-#endif /* !WOLFSSL_COMMERCIAL_LICENSE */
+#endif /* !CI_COMMERCIAL_LICENSE */
         /* set msb to 0 to trigger kernel_fpu_end() at cleanup. */
         pstate->fpu_state = 1U;
     } else if (in_nmi() || (hardirq_count() > 0) || (softirq_count() > 0)) {
@@ -505,7 +505,7 @@ WARN_UNUSED_RESULT int save_vector_registers_x86(void)
         preempt_disable();
 #if defined(CONFIG_SMP) && !defined(CONFIG_PREEMPT_COUNT) && \
     (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 7, 0)) && \
-    !defined(WOLFSSL_COMMERCIAL_LICENSE)
+    !defined(CI_COMMERCIAL_LICENSE)
         migrate_disable();
 #endif
 #ifndef LINUXKM_FPU_STATES_FOLLOW_THREADS
@@ -513,7 +513,7 @@ WARN_UNUSED_RESULT int save_vector_registers_x86(void)
         if (pstate == NULL) {
         #if defined(CONFIG_SMP) && !defined(CONFIG_PREEMPT_COUNT) && \
             (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 7, 0)) && \
-            !defined(WOLFSSL_COMMERCIAL_LICENSE)
+            !defined(CI_COMMERCIAL_LICENSE)
             migrate_enable();
         #endif
             preempt_enable();
@@ -543,7 +543,7 @@ void restore_vector_registers_x86(void)
     }
 
     if (pstate->fpu_state == 0U) {
-#ifdef WOLFSSL_COMMERCIAL_LICENSE
+#ifdef CI_COMMERCIAL_LICENSE
         struct fpstate *fpstate = wc_linuxkm_fpstate_buf_from_fpu_state(pstate);
         os_xrstor(fpstate, fpstate->xfeatures);
         fpregs_unlock();
@@ -562,7 +562,7 @@ void restore_vector_registers_x86(void)
     }
 #if defined(CONFIG_SMP) && !defined(CONFIG_PREEMPT_COUNT) && \
     (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 7, 0)) && \
-    !defined(WOLFSSL_COMMERCIAL_LICENSE)
+    !defined(CI_COMMERCIAL_LICENSE)
     migrate_enable();
 #endif
 

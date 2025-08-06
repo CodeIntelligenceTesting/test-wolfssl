@@ -1,15 +1,15 @@
 /* pk.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,15 +23,15 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#include <wolfssl/internal.h>
+#include <ci/internal.h>
 #ifndef WC_NO_RNG
-    #include <wolfssl/wolfcrypt/random.h>
+    #include <ci/wolfcrypt/random.h>
 #endif
 
 #ifdef HAVE_ECC
-    #include <wolfssl/wolfcrypt/ecc.h>
+    #include <ci/wolfcrypt/ecc.h>
     #ifdef HAVE_SELFTEST
         /* point compression types. */
         #define ECC_POINT_COMP_EVEN 0x02
@@ -39,20 +39,20 @@
         #define ECC_POINT_UNCOMP    0x04
     #endif
 #endif
-#ifndef WOLFSSL_HAVE_ECC_KEY_GET_PRIV
+#ifndef CI_HAVE_ECC_KEY_GET_PRIV
     /* FIPS build has replaced ecc.h. */
     #define wc_ecc_key_get_priv(key) (&((key)->k))
-    #define WOLFSSL_HAVE_ECC_KEY_GET_PRIV
+    #define CI_HAVE_ECC_KEY_GET_PRIV
 #endif
 
-#if !defined(WOLFSSL_PK_INCLUDED)
-    #ifndef WOLFSSL_IGNORE_FILE_WARN
+#if !defined(CI_PK_INCLUDED)
+    #ifndef CI_IGNORE_FILE_WARN
         #warning pk.c does not need to be compiled separately from ssl.c
     #endif
 #else
 
 #ifndef NO_RSA
-    #include <wolfssl/wolfcrypt/rsa.h>
+    #include <ci/wolfcrypt/rsa.h>
 #endif
 
 /*******************************************************************************
@@ -89,11 +89,11 @@
 static int pem_mem_to_der(const char* pem, int pemSz, wc_pem_password_cb* cb,
     void* pass, int keyType, int* keyFormat, DerBuffer** der)
 {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     EncryptedInfo* info = NULL;
 #else
     EncryptedInfo info[1];
-#endif /* WOLFSSL_SMALL_STACK */
+#endif /* CI_SMALL_STACK */
     wc_pem_password_cb* localCb = NULL;
     int ret = 0;
 
@@ -101,17 +101,17 @@ static int pem_mem_to_der(const char* pem, int pemSz, wc_pem_password_cb* cb,
         localCb = cb;
     }
     else if (pass != NULL) {
-        localCb = wolfSSL_PEM_def_callback;
+        localCb = cI_PEM_def_callback;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     info = (EncryptedInfo*)XMALLOC(sizeof(EncryptedInfo), NULL,
         DYNAMIC_TYPE_ENCRYPTEDINFO);
     if (info == NULL) {
-        WOLFSSL_ERROR_MSG("Error getting memory for EncryptedInfo structure");
+        CI_ERROR_MSG("Error getting memory for EncryptedInfo structure");
         ret = MEMORY_E;
     }
-#endif /* WOLFSSL_SMALL_STACK */
+#endif /* CI_SMALL_STACK */
 
     if (ret == 0) {
         XMEMSET(info, 0, sizeof(EncryptedInfo));
@@ -122,14 +122,14 @@ static int pem_mem_to_der(const char* pem, int pemSz, wc_pem_password_cb* cb,
         ret = PemToDer((const unsigned char *)pem, pemSz, keyType, der, NULL,
             info, keyFormat);
         if (ret < 0) {
-            WOLFSSL_ERROR_MSG("Bad PEM To DER");
+            CI_ERROR_MSG("Bad PEM To DER");
         }
     }
     if (ret >= 0) {
         ret = (int)info->consumed;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(info, NULL, DYNAMIC_TYPE_ENCRYPTEDINFO);
 #endif
 
@@ -151,7 +151,7 @@ static int pem_mem_to_der(const char* pem, int pemSz, wc_pem_password_cb* cb,
  * @return  Negative on failure.
  * @return  Number of bytes consumed on success.
  */
-static int pem_read_bio_key(WOLFSSL_BIO* bio, wc_pem_password_cb* cb,
+static int pem_read_bio_key(CI_BIO* bio, wc_pem_password_cb* cb,
     void* pass, int keyType, int* keyFormat, DerBuffer** der)
 {
     int ret;
@@ -159,15 +159,15 @@ static int pem_read_bio_key(WOLFSSL_BIO* bio, wc_pem_password_cb* cb,
     int memSz;
     int alloced = 0;
 
-    ret = wolfssl_read_bio(bio, &mem, &memSz, &alloced);
+    ret = ci_read_bio(bio, &mem, &memSz, &alloced);
     if (ret == 0) {
         ret = pem_mem_to_der(mem, memSz, cb, pass, keyType, keyFormat, der);
         /* Write left over data back to BIO if not a file BIO */
         if ((ret > 0) && ((memSz - ret) > 0) &&
-                 (bio->type != WOLFSSL_BIO_FILE)) {
-            int res = wolfSSL_BIO_write(bio, mem + ret, memSz - ret);
+                 (bio->type != CI_BIO_FILE)) {
+            int res = cI_BIO_write(bio, mem + ret, memSz - ret);
             if (res != memSz - ret) {
-                WOLFSSL_ERROR_MSG("Unable to write back excess data");
+                CI_ERROR_MSG("Unable to write back excess data");
                 if (res < 0) {
                     ret = res;
                 }
@@ -205,7 +205,7 @@ static int pem_read_file_key(XFILE fp, wc_pem_password_cb* cb, void* pass,
     char* mem = NULL;
     int memSz;
 
-    ret = wolfssl_read_file(fp, &mem, &memSz);
+    ret = ci_read_file(fp, &mem, &memSz);
     if (ret == 0) {
         ret = pem_mem_to_der(mem, memSz, cb, pass, keyType, keyFormat, der);
         XFREE(mem, NULL, DYNAMIC_TYPE_OPENSSL);
@@ -216,7 +216,7 @@ static int pem_read_file_key(XFILE fp, wc_pem_password_cb* cb, void* pass,
 #endif /* !NO_FILESYSTEM */
 #endif
 
-#if defined(OPENSSL_EXTRA) && ((!defined(NO_RSA) && defined(WOLFSSL_KEY_GEN)) \
+#if defined(OPENSSL_EXTRA) && ((!defined(NO_RSA) && defined(CI_KEY_GEN)) \
     || !defined(WOLFCRYPT_ONLY))
 /* Convert DER data to PEM in an allocated buffer.
  *
@@ -276,7 +276,7 @@ static int der_to_pem_alloc(const unsigned char* der, int derSz, int type,
  * @return  0 on error.
  */
 static int der_write_to_bio_as_pem(const unsigned char* der, int derSz,
-    WOLFSSL_BIO* bio, int type)
+    CI_BIO* bio, int type)
 {
     int ret;
     int pemSz;
@@ -284,9 +284,9 @@ static int der_write_to_bio_as_pem(const unsigned char* der, int derSz,
 
     ret = der_to_pem_alloc(der, derSz, type, bio->heap, &pem, &pemSz);
     if (ret == 1) {
-        int len = wolfSSL_BIO_write(bio, pem, pemSz);
+        int len = cI_BIO_write(bio, pem, pemSz);
         if (len != pemSz) {
-            WOLFSSL_ERROR_MSG("Unable to write full PEM to BIO");
+            CI_ERROR_MSG("Unable to write full PEM to BIO");
             ret = 0;
         }
     }
@@ -297,9 +297,9 @@ static int der_write_to_bio_as_pem(const unsigned char* der, int derSz,
 #endif
 #endif
 
-#if (!defined(NO_RSA) && defined(WOLFSSL_KEY_GEN)) || \
-     (!defined(NO_DH) && defined(WOLFSSL_DH_EXTRA)) || \
-     (defined(HAVE_ECC) && defined(WOLFSSL_KEY_GEN))
+#if (!defined(NO_RSA) && defined(CI_KEY_GEN)) || \
+     (!defined(NO_DH) && defined(CI_DH_EXTRA)) || \
+     (defined(HAVE_ECC) && defined(CI_KEY_GEN))
 #if !defined(NO_FILESYSTEM)
 /* Write the DER data as PEM into file pointer.
  *
@@ -322,7 +322,7 @@ static int der_write_to_file_as_pem(const unsigned char* der, int derSz,
     if (ret == 1) {
         int len = (int)XFWRITE(pem, 1, (size_t)pemSz, fp);
         if (len != pemSz) {
-            WOLFSSL_ERROR_MSG("Unable to write full PEM to BIO");
+            CI_ERROR_MSG("Unable to write full PEM to BIO");
             ret = 0;
         }
     }
@@ -333,7 +333,7 @@ static int der_write_to_file_as_pem(const unsigned char* der, int derSz,
 #endif
 #endif
 
-#if defined(WOLFSSL_KEY_GEN) && defined(WOLFSSL_PEM_TO_DER)
+#if defined(CI_KEY_GEN) && defined(CI_PEM_TO_DER)
 /* Encrypt private key into PEM format.
  *
  * DER is encrypted in place.
@@ -355,13 +355,13 @@ int EncryptDerKey(byte *der, int *derSz, const EVP_CIPHER* cipher,
     int paddingSz = 0;
     word32 idx;
     word32 cipherInfoSz;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     EncryptedInfo* info = NULL;
 #else
     EncryptedInfo  info[1];
 #endif
 
-    WOLFSSL_ENTER("EncryptDerKey");
+    CI_ENTER("EncryptDerKey");
 
     /* Validate parameters. */
     if ((der == NULL) || (derSz == NULL) || (cipher == NULL) ||
@@ -369,13 +369,13 @@ int EncryptDerKey(byte *der, int *derSz, const EVP_CIPHER* cipher,
         ret = BAD_FUNC_ARG;
     }
 
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
     if (ret == 0) {
         /* Allocate encrypted info. */
         info = (EncryptedInfo*)XMALLOC(sizeof(EncryptedInfo), NULL,
             DYNAMIC_TYPE_ENCRYPTEDINFO);
         if (info == NULL) {
-            WOLFSSL_MSG("malloc failed");
+            CI_MSG("malloc failed");
             ret = MEMORY_E;
         }
     }
@@ -389,14 +389,14 @@ int EncryptDerKey(byte *der, int *derSz, const EVP_CIPHER* cipher,
         /* Get encrypted info from name. */
         ret = wc_EncryptedInfoGet(info, info->name);
         if (ret != 0) {
-            WOLFSSL_MSG("unsupported cipher");
+            CI_MSG("unsupported cipher");
         }
     }
 
     if (ret == 0) {
         /* Generate a random salt. */
-        if (wolfSSL_RAND_bytes(info->iv, info->ivSz) != 1) {
-            WOLFSSL_MSG("generate iv failed");
+        if (cI_RAND_bytes(info->iv, info->ivSz) != 1) {
+            CI_MSG("generate iv failed");
             ret = -1;
         }
     }
@@ -406,7 +406,7 @@ int EncryptDerKey(byte *der, int *derSz, const EVP_CIPHER* cipher,
         paddingSz = info->ivSz - ((*derSz) % info->ivSz);
         /* Check der is big enough. */
         if (maxDerSz < (*derSz) + paddingSz) {
-            WOLFSSL_MSG("not enough DER buffer allocated");
+            CI_MSG("not enough DER buffer allocated");
             ret = BAD_FUNC_ARG;
         }
     }
@@ -420,7 +420,7 @@ int EncryptDerKey(byte *der, int *derSz, const EVP_CIPHER* cipher,
         ret = wc_BufferKeyEncrypt(info, der, (word32)*derSz, passwd, passwdSz,
             WC_MD5);
         if (ret != 0) {
-            WOLFSSL_MSG("encrypt key failed");
+            CI_MSG("encrypt key failed");
         }
     }
 
@@ -430,7 +430,7 @@ int EncryptDerKey(byte *der, int *derSz, const EVP_CIPHER* cipher,
         /* Allocate memory for PEM encryption lines. */
         *cipherInfo = (byte*)XMALLOC(cipherInfoSz, NULL, DYNAMIC_TYPE_STRING);
         if (*cipherInfo == NULL) {
-            WOLFSSL_MSG("malloc failed");
+            CI_MSG("malloc failed");
             ret = MEMORY_E;
         }
     }
@@ -448,23 +448,23 @@ int EncryptDerKey(byte *der, int *derSz, const EVP_CIPHER* cipher,
         ret = Base16_Encode(info->iv, info->ivSz, *cipherInfo + idx,
             &cipherInfoSz);
         if (ret != 0) {
-            WOLFSSL_MSG("Base16_Encode failed");
+            CI_MSG("Base16_Encode failed");
             XFREE(*cipherInfo, NULL, DYNAMIC_TYPE_STRING);
             *cipherInfo = NULL;
         }
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     /* Free dynamically allocated info. */
     XFREE(info, NULL, DYNAMIC_TYPE_ENCRYPTEDINFO);
 #endif
     return ret == 0;
 }
-#endif /* WOLFSSL_KEY_GEN || WOLFSSL_PEM_TO_DER */
+#endif /* CI_KEY_GEN || CI_PEM_TO_DER */
 
 
-#if defined(WOLFSSL_KEY_GEN) && \
-    (defined(WOLFSSL_PEM_TO_DER) || defined(WOLFSSL_DER_TO_PEM)) && \
+#if defined(CI_KEY_GEN) && \
+    (defined(CI_PEM_TO_DER) || defined(CI_DER_TO_PEM)) && \
     (!defined(NO_RSA) || defined(HAVE_ECC))
 /* Encrypt the DER in PEM format.
  *
@@ -495,14 +495,14 @@ static int der_to_enc_pem_alloc(unsigned char* der, int derSz,
 
     /* Encrypt DER buffer if required. */
     if ((ret == 1) && (passwd != NULL) && (passwdSz > 0) && (cipher != NULL)) {
-        int blockSz = wolfSSL_EVP_CIPHER_block_size(cipher);
+        int blockSz = cI_EVP_CIPHER_block_size(cipher);
         byte *tmpBuf;
 
         /* Add space for padding. */
         tmpBuf = (byte*)XREALLOC(der, (size_t)(derSz + blockSz), heap,
             DYNAMIC_TYPE_TMP_BUFFER);
         if (tmpBuf == NULL) {
-            WOLFSSL_ERROR_MSG("Extending DER buffer failed");
+            CI_ERROR_MSG("Extending DER buffer failed");
             ret = 0; /* der buffer is free'd at the end of the function */
         }
         else {
@@ -512,7 +512,7 @@ static int der_to_enc_pem_alloc(unsigned char* der, int derSz,
             ret = EncryptDerKey(der, &derSz, cipher, passwd, passwdSz,
                 &cipherInfo, derSz + blockSz);
             if (ret != 1) {
-                WOLFSSL_ERROR_MSG("EncryptDerKey failed");
+                CI_ERROR_MSG("EncryptDerKey failed");
             }
         }
     }
@@ -521,7 +521,7 @@ static int der_to_enc_pem_alloc(unsigned char* der, int derSz,
         /* Calculate PEM encoding size. */
         pemSz = wc_DerToPemEx(der, (word32)derSz, NULL, 0, cipherInfo, type);
         if (pemSz <= 0) {
-            WOLFSSL_ERROR_MSG("wc_DerToPemEx failed");
+            CI_ERROR_MSG("wc_DerToPemEx failed");
             ret = 0;
         }
     }
@@ -529,7 +529,7 @@ static int der_to_enc_pem_alloc(unsigned char* der, int derSz,
         /* Allocate space for PEM encoding plus a NUL terminator. */
         tmp = (byte*)XMALLOC((size_t)(pemSz + 1), NULL, DYNAMIC_TYPE_KEY);
         if (tmp == NULL) {
-            WOLFSSL_ERROR_MSG("malloc failed");
+            CI_ERROR_MSG("malloc failed");
             ret = 0;
         }
     }
@@ -538,7 +538,7 @@ static int der_to_enc_pem_alloc(unsigned char* der, int derSz,
         pemSz = wc_DerToPemEx(der, (word32)derSz, tmp, (word32)pemSz,
             cipherInfo, type);
         if (pemSz <= 0) {
-            WOLFSSL_ERROR_MSG("wc_DerToPemEx failed");
+            CI_ERROR_MSG("wc_DerToPemEx failed");
             ret = 0;
         }
     }
@@ -567,8 +567,8 @@ static int der_to_enc_pem_alloc(unsigned char* der, int derSz,
     defined(HAVE_ECC)) && defined(OPENSSL_EXTRA)
 /* Print the number bn in hex with name field and indentation indent to file fp.
  *
- * Used by wolfSSL_DSA_print_fp, wolfSSL_RSA_print_fp and
- * wolfSSL_EC_KEY_print_fp to print DSA, RSA and ECC keys and parameters.
+ * Used by cI_DSA_print_fp, cI_RSA_print_fp and
+ * cI_EC_KEY_print_fp to print DSA, RSA and ECC keys and parameters.
  *
  * @param [in] fp      File pointer to write to.
  * @param [in] indent  Number of spaces to prepend to each line.
@@ -580,7 +580,7 @@ static int der_to_enc_pem_alloc(unsigned char* der, int derSz,
  *          bn or NULL.
  */
 static int pk_bn_field_print_fp(XFILE fp, int indent, const char* field,
-    const WOLFSSL_BIGNUM* bn)
+    const CI_BIGNUM* bn)
 {
     static const int HEX_INDENT = 4;
     static const int MAX_DIGITS_PER_LINE = 30;
@@ -592,7 +592,7 @@ static int pk_bn_field_print_fp(XFILE fp, int indent, const char* field,
     /* Internal function - assume parameters are valid. */
 
     /* Convert BN to hexadecimal character array (allocates buffer). */
-    buf = wolfSSL_BN_bn2hex(bn);
+    buf = cI_BN_bn2hex(bn);
     if (buf == NULL) {
         ret = 0;
     }
@@ -697,7 +697,7 @@ static int pk_bn_field_print_fp(XFILE fp, int indent, const char* field,
  * @return  1 on success.
  * @return  0 on failure.
  */
-static int wolfssl_print_indent(WOLFSSL_BIO* bio, char* line, int lineLen,
+static int ci_print_indent(CI_BIO* bio, char* line, int lineLen,
     int indent)
 {
     int ret = 1;
@@ -706,12 +706,12 @@ static int wolfssl_print_indent(WOLFSSL_BIO* bio, char* line, int lineLen,
         /* Print indent spaces. */
         int len_wanted = XSNPRINTF(line, (size_t)lineLen, "%*s", indent, " ");
         if (len_wanted >= lineLen) {
-            WOLFSSL_ERROR_MSG("Buffer overflow formatting indentation");
+            CI_ERROR_MSG("Buffer overflow formatting indentation");
             ret = 0;
         }
         else {
             /* Write indents string to BIO */
-            if (wolfSSL_BIO_write(bio, line, len_wanted) <= 0) {
+            if (cI_BIO_write(bio, line, len_wanted) <= 0) {
                 ret = 0;
             }
         }
@@ -729,7 +729,7 @@ static int wolfssl_print_indent(WOLFSSL_BIO* bio, char* line, int lineLen,
  * @return  1 on success.
  * @return  0 on failure.
  */
-static int wolfssl_print_value(WOLFSSL_BIO* bio, mp_int* value,
+static int ci_print_value(CI_BIO* bio, mp_int* value,
     const char* name, int indent)
 {
     int ret = 1;
@@ -740,12 +740,12 @@ static int wolfssl_print_value(WOLFSSL_BIO* bio, mp_int* value,
     len = mp_unsigned_bin_size(value);
     /* Value must no more than 32-bits - 4 bytes. */
     if ((len < 0) || (len > 4)) {
-        WOLFSSL_ERROR_MSG("Error getting exponent size");
+        CI_ERROR_MSG("Error getting exponent size");
         ret = 0;
     }
     if (ret == 1) {
         /* Print any indent spaces. */
-        ret = wolfssl_print_indent(bio, line, sizeof(line), indent);
+        ret = ci_print_indent(bio, line, sizeof(line), indent);
     }
     if (ret == 1) {
         /* Get 32-bits of value. */
@@ -754,11 +754,11 @@ static int wolfssl_print_value(WOLFSSL_BIO* bio, mp_int* value,
         len = (int)XSNPRINTF(line, sizeof(line), "%s %u (0x%x)\n", name, v,
             v);
         if (len >= (int)sizeof(line)) {
-            WOLFSSL_ERROR_MSG("Buffer overflow while formatting value");
+            CI_ERROR_MSG("Buffer overflow while formatting value");
             ret = 0;
         } else {
             /* Write string to BIO */
-            if (wolfSSL_BIO_write(bio, line, len) <= 0) {
+            if (cI_BIO_write(bio, line, len) <= 0) {
                 ret = 0;
             }
         }
@@ -776,7 +776,7 @@ static int wolfssl_print_value(WOLFSSL_BIO* bio, mp_int* value,
  * @return  1 on success.
  * @return  0 on failure.
  */
-static int wolfssl_print_number(WOLFSSL_BIO* bio, mp_int* num, const char* name,
+static int ci_print_number(CI_BIO* bio, mp_int* num, const char* name,
     int indent)
 {
     int ret = 1;
@@ -789,13 +789,13 @@ static int wolfssl_print_number(WOLFSSL_BIO* bio, mp_int* num, const char* name,
     /* Allocate a buffer to hold binary encoded data. */
     rawLen = mp_unsigned_bin_size(num);
     if (rawLen == 0) {
-        WOLFSSL_ERROR_MSG("Invalid number");
+        CI_ERROR_MSG("Invalid number");
         ret = 0;
     }
     if (ret == 1) {
         rawKey = (byte*)XMALLOC((size_t)rawLen, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         if (rawKey == NULL) {
-            WOLFSSL_ERROR_MSG("Memory allocation error");
+            CI_ERROR_MSG("Memory allocation error");
             ret = 0;
         }
     }
@@ -806,24 +806,24 @@ static int wolfssl_print_number(WOLFSSL_BIO* bio, mp_int* num, const char* name,
 
     if (ret == 1) {
         /* Print any indent spaces. */
-        ret = wolfssl_print_indent(bio, line, sizeof(line), indent);
+        ret = ci_print_indent(bio, line, sizeof(line), indent);
     }
     if (ret == 1) {
         /* Print header string line to string. */
         li = XSNPRINTF(line, sizeof(line), "%s\n", name);
         if (li >= (int)sizeof(line)) {
-            WOLFSSL_ERROR_MSG("Buffer overflow formatting name");
+            CI_ERROR_MSG("Buffer overflow formatting name");
             ret = 0;
         }
         else {
-            if (wolfSSL_BIO_write(bio, line, li) <= 0) {
+            if (cI_BIO_write(bio, line, li) <= 0) {
                 ret = 0;
             }
         }
     }
     if (ret == 1) {
         /* Print any indent spaces. */
-        ret = wolfssl_print_indent(bio, line, sizeof(line), indent);
+        ret = ci_print_indent(bio, line, sizeof(line), indent);
     }
     if (ret == 1) {
         /* Start first digit line with spaces.
@@ -831,7 +831,7 @@ static int wolfssl_print_number(WOLFSSL_BIO* bio, mp_int* num, const char* name,
         li = XSNPRINTF(line, sizeof(line), PRINT_NUM_INDENT "%s",
             mp_leading_bit(num) ?  "00:" : "");
         if (li >= (int)sizeof(line)) {
-            WOLFSSL_ERROR_MSG("Buffer overflow formatting spaces");
+            CI_ERROR_MSG("Buffer overflow formatting spaces");
             ret = 0;
         }
     }
@@ -850,12 +850,12 @@ static int wolfssl_print_number(WOLFSSL_BIO* bio, mp_int* num, const char* name,
             /* More bytes coming so add a line break. */
             line[li++] = '\n';
             /* Write out the line. */
-            if (wolfSSL_BIO_write(bio, line, li) <= 0) {
+            if (cI_BIO_write(bio, line, li) <= 0) {
                 ret = 0;
             }
             if (ret == 1) {
                 /* Print any indent spaces. */
-                ret = wolfssl_print_indent(bio, line, sizeof(line), indent);
+                ret = ci_print_indent(bio, line, sizeof(line), indent);
             }
             /* Put the leading spaces on new line. */
             XSTRNCPY(line, PRINT_NUM_INDENT, PRINT_NUM_INDENT_CNT + 1);
@@ -869,7 +869,7 @@ static int wolfssl_print_number(WOLFSSL_BIO* bio, mp_int* num, const char* name,
     if (ret == 1) {
         /* Put out last line - replace last colon with carriage return. */
         line[li-1] = '\n';
-        if (wolfSSL_BIO_write(bio, line, li) <= 0) {
+        if (cI_BIO_write(bio, line, li) <= 0) {
             ret = 0;
         }
     }
@@ -897,7 +897,7 @@ static int wolfssl_print_number(WOLFSSL_BIO* bio, mp_int* num, const char* name,
  * @return  Size of complete DER encoding on success.
  * @return  0 on failure.
  */
-static int wolfssl_der_length(const unsigned char* seq, int len)
+static int ci_der_length(const unsigned char* seq, int len)
 {
     int ret = 0;
     word32 i = 0;
@@ -937,9 +937,9 @@ static int wolfssl_der_length(const unsigned char* seq, int len)
  * @return  Newly allocated RSA method on success.
  * @return  NULL on failure.
  */
-WOLFSSL_RSA_METHOD *wolfSSL_RSA_meth_new(const char *name, int flags)
+CI_RSA_METHOD *cI_RSA_meth_new(const char *name, int flags)
 {
-    WOLFSSL_RSA_METHOD* meth = NULL;
+    CI_RSA_METHOD* meth = NULL;
     int name_len = 0;
     int err;
 
@@ -947,7 +947,7 @@ WOLFSSL_RSA_METHOD *wolfSSL_RSA_meth_new(const char *name, int flags)
     err = (name == NULL);
     if (!err) {
         /* Allocate an RSA METHOD to return. */
-        meth = (WOLFSSL_RSA_METHOD*)XMALLOC(sizeof(WOLFSSL_RSA_METHOD), NULL,
+        meth = (CI_RSA_METHOD*)XMALLOC(sizeof(CI_RSA_METHOD), NULL,
             DYNAMIC_TYPE_OPENSSL);
         err = (meth == NULL);
     }
@@ -973,26 +973,26 @@ WOLFSSL_RSA_METHOD *wolfSSL_RSA_meth_new(const char *name, int flags)
     return meth;
 }
 
-/* Default RSA method is one with wolfSSL name and no flags.
+/* Default RSA method is one with cI name and no flags.
  *
- * @return  Newly allocated wolfSSL RSA method on success.
+ * @return  Newly allocated cI RSA method on success.
  * @return  NULL on failure.
  */
-const WOLFSSL_RSA_METHOD* wolfSSL_RSA_get_default_method(void)
+const CI_RSA_METHOD* cI_RSA_get_default_method(void)
 {
-    static const WOLFSSL_RSA_METHOD wolfssl_rsa_meth = {
+    static const CI_RSA_METHOD ci_rsa_meth = {
         0, /* No flags. */
-        (char*)"wolfSSL RSA",
+        (char*)"cI RSA",
         0  /* Static definition. */
     };
-    return &wolfssl_rsa_meth;
+    return &ci_rsa_meth;
 }
 
 /* Dispose of RSA method and allocated data.
  *
  * @param [in] meth  RSA method to free.
  */
-void wolfSSL_RSA_meth_free(WOLFSSL_RSA_METHOD *meth)
+void cI_RSA_meth_free(CI_RSA_METHOD *meth)
 {
     /* Free method if available and dynamically allocated. */
     if ((meth != NULL) && meth->dynamic) {
@@ -1003,7 +1003,7 @@ void wolfSSL_RSA_meth_free(WOLFSSL_RSA_METHOD *meth)
     }
 }
 
-#ifndef NO_WOLFSSL_STUB
+#ifndef NO_CI_STUB
 /* Stub function for any RSA method setting function.
  *
  * Nothing is stored - not even flags or name.
@@ -1012,16 +1012,16 @@ void wolfSSL_RSA_meth_free(WOLFSSL_RSA_METHOD *meth)
  * @param [in] p     A pointer.
  * @return  1 to indicate success.
  */
-int wolfSSL_RSA_meth_set(WOLFSSL_RSA_METHOD *meth, void* p)
+int cI_RSA_meth_set(CI_RSA_METHOD *meth, void* p)
 {
-    WOLFSSL_STUB("RSA_METHOD is not implemented.");
+    CI_STUB("RSA_METHOD is not implemented.");
 
     (void)meth;
     (void)p;
 
     return 1;
 }
-#endif /* !NO_WOLFSSL_STUB */
+#endif /* !NO_CI_STUB */
 #endif /* OPENSSL_EXTRA */
 
 /*
@@ -1035,11 +1035,11 @@ int wolfSSL_RSA_meth_set(WOLFSSL_RSA_METHOD *meth, void* p)
  *
  * @param [in] rsa  RSA key to free.
  */
-void wolfSSL_RSA_free(WOLFSSL_RSA* rsa)
+void cI_RSA_free(CI_RSA* rsa)
 {
     int doFree = 1;
 
-    WOLFSSL_ENTER("wolfSSL_RSA_free");
+    CI_ENTER("cI_RSA_free");
 
     /* Validate parameter. */
     if (rsa == NULL) {
@@ -1049,8 +1049,8 @@ void wolfSSL_RSA_free(WOLFSSL_RSA* rsa)
         int err;
 
         /* Decrement reference count. */
-        wolfSSL_RefDec(&rsa->ref, &doFree, &err);
-    #ifndef WOLFSSL_REFCNT_ERROR_RETURN
+        cI_RefDec(&rsa->ref, &doFree, &err);
+    #ifndef CI_REFCNT_ERROR_RETURN
         (void)err;
     #endif
     }
@@ -1058,10 +1058,10 @@ void wolfSSL_RSA_free(WOLFSSL_RSA* rsa)
         void* heap = rsa->heap;
 
         /* Dispose of allocated reference counting data. */
-        wolfSSL_RefFree(&rsa->ref);
+        cI_RefFree(&rsa->ref);
 
     #ifdef HAVE_EX_DATA_CLEANUP_HOOKS
-        wolfSSL_CRYPTO_cleanup_ex_data(&rsa->ex_data);
+        cI_CRYPTO_cleanup_ex_data(&rsa->ex_data);
     #endif
 
         if (rsa->internal != NULL) {
@@ -1069,7 +1069,7 @@ void wolfSSL_RSA_free(WOLFSSL_RSA* rsa)
             /* Check if RNG is owned before freeing it. */
             if (rsa->ownRng) {
                 WC_RNG* rng = ((RsaKey*)(rsa->internal))->rng;
-                if ((rng != NULL) && (rng != wolfssl_get_global_rng())) {
+                if ((rng != NULL) && (rng != ci_get_global_rng())) {
                     wc_FreeRng(rng);
                     XFREE(rng, heap, DYNAMIC_TYPE_RNG);
                 }
@@ -1083,18 +1083,18 @@ void wolfSSL_RSA_free(WOLFSSL_RSA* rsa)
         }
 
         /* Dispose of external representation of RSA values. */
-        wolfSSL_BN_clear_free(rsa->iqmp);
-        wolfSSL_BN_clear_free(rsa->dmq1);
-        wolfSSL_BN_clear_free(rsa->dmp1);
-        wolfSSL_BN_clear_free(rsa->q);
-        wolfSSL_BN_clear_free(rsa->p);
-        wolfSSL_BN_clear_free(rsa->d);
-        wolfSSL_BN_free(rsa->e);
-        wolfSSL_BN_free(rsa->n);
+        cI_BN_clear_free(rsa->iqmp);
+        cI_BN_clear_free(rsa->dmq1);
+        cI_BN_clear_free(rsa->dmp1);
+        cI_BN_clear_free(rsa->q);
+        cI_BN_clear_free(rsa->p);
+        cI_BN_clear_free(rsa->d);
+        cI_BN_free(rsa->e);
+        cI_BN_free(rsa->n);
 
     #if defined(OPENSSL_EXTRA)
         if (rsa->meth) {
-            wolfSSL_RSA_meth_free((WOLFSSL_RSA_METHOD*)rsa->meth);
+            cI_RSA_meth_free((CI_RSA_METHOD*)rsa->meth);
         }
     #endif
 
@@ -1115,49 +1115,49 @@ void wolfSSL_RSA_free(WOLFSSL_RSA* rsa)
  * @return  RSA key on success.
  * @return  NULL on failure.
  */
-WOLFSSL_RSA* wolfSSL_RSA_new_ex(void* heap, int devId)
+CI_RSA* cI_RSA_new_ex(void* heap, int devId)
 {
-    WOLFSSL_RSA* rsa = NULL;
+    CI_RSA* rsa = NULL;
     RsaKey* key = NULL;
     int err = 0;
     int rsaKeyInited = 0;
 
-    WOLFSSL_ENTER("wolfSSL_RSA_new");
+    CI_ENTER("cI_RSA_new");
 
     /* Allocate memory for new wolfCrypt RSA key. */
     key = (RsaKey*)XMALLOC(sizeof(RsaKey), heap, DYNAMIC_TYPE_RSA);
     if (key == NULL) {
-        WOLFSSL_ERROR_MSG("wolfSSL_RSA_new malloc RsaKey failure");
+        CI_ERROR_MSG("cI_RSA_new malloc RsaKey failure");
         err = 1;
     }
     if (!err) {
         /* Allocate memory for new RSA key. */
-        rsa = (WOLFSSL_RSA*)XMALLOC(sizeof(WOLFSSL_RSA), heap,
+        rsa = (CI_RSA*)XMALLOC(sizeof(CI_RSA), heap,
             DYNAMIC_TYPE_RSA);
         if (rsa == NULL) {
-            WOLFSSL_ERROR_MSG("wolfSSL_RSA_new malloc WOLFSSL_RSA failure");
+            CI_ERROR_MSG("cI_RSA_new malloc CI_RSA failure");
             err = 1;
         }
     }
     if (!err) {
         /* Clear all fields of RSA key. */
-        XMEMSET(rsa, 0, sizeof(WOLFSSL_RSA));
+        XMEMSET(rsa, 0, sizeof(CI_RSA));
         /* Cache heap to use for all allocations. */
         rsa->heap = heap;
     #ifdef OPENSSL_EXTRA
         /* Always have a method set. */
-        rsa->meth = wolfSSL_RSA_get_default_method();
+        rsa->meth = cI_RSA_get_default_method();
     #endif
 
         /* Initialize reference counting. */
-        wolfSSL_RefInit(&rsa->ref, &err);
-#ifdef WOLFSSL_REFCNT_ERROR_RETURN
+        cI_RefInit(&rsa->ref, &err);
+#ifdef CI_REFCNT_ERROR_RETURN
     }
     if (!err) {
 #endif
         /* Initialize wolfCrypt RSA key. */
         if (wc_InitRsaKey_ex(key, heap, devId) != 0) {
-            WOLFSSL_ERROR_MSG("InitRsaKey WOLFSSL_RSA failure");
+            CI_ERROR_MSG("InitRsaKey CI_RSA failure");
             err = 1;
         }
         else {
@@ -1171,20 +1171,20 @@ WOLFSSL_RSA* wolfSSL_RSA_new_ex(void* heap, int devId)
         /* Create a local RNG. */
         rng = (WC_RNG*)XMALLOC(sizeof(WC_RNG), heap, DYNAMIC_TYPE_RNG);
         if ((rng != NULL) && (wc_InitRng_ex(rng, heap, devId) != 0)) {
-            WOLFSSL_MSG("InitRng failure, attempting to use global RNG");
+            CI_MSG("InitRng failure, attempting to use global RNG");
             XFREE(rng, heap, DYNAMIC_TYPE_RNG);
             rng = NULL;
         }
 
         rsa->ownRng = 1;
         if (rng == NULL) {
-            /* Get the wolfSSL global RNG - not thread safe. */
-            rng = wolfssl_get_global_rng();
+            /* Get the cI global RNG - not thread safe. */
+            rng = ci_get_global_rng();
             rsa->ownRng = 0;
         }
         if (rng == NULL) {
             /* Couldn't create global either. */
-            WOLFSSL_ERROR_MSG("wolfSSL_RSA_new no WC_RNG for blinding");
+            CI_ERROR_MSG("cI_RSA_new no WC_RNG for blinding");
             err = 1;
         }
         else {
@@ -1220,10 +1220,10 @@ WOLFSSL_RSA* wolfSSL_RSA_new_ex(void* heap, int devId)
  * @return  RSA key on success.
  * @return  NULL on failure.
  */
-WOLFSSL_RSA* wolfSSL_RSA_new(void)
+CI_RSA* cI_RSA_new(void)
 {
-    /* Call wolfSSL API to do work. */
-    return wolfSSL_RSA_new_ex(NULL, INVALID_DEVID);
+    /* Call cI API to do work. */
+    return cI_RSA_new_ex(NULL, INVALID_DEVID);
 }
 
 /* Increments ref count of RSA key.
@@ -1232,11 +1232,11 @@ WOLFSSL_RSA* wolfSSL_RSA_new(void)
  * @return  1 on success
  * @return  0 on error
  */
-int wolfSSL_RSA_up_ref(WOLFSSL_RSA* rsa)
+int cI_RSA_up_ref(CI_RSA* rsa)
 {
     int err = 0;
     if (rsa != NULL) {
-        wolfSSL_RefInc(&rsa->ref, &err);
+        cI_RefInc(&rsa->ref, &err);
     }
     return !err;
 }
@@ -1245,7 +1245,7 @@ int wolfSSL_RSA_up_ref(WOLFSSL_RSA* rsa)
 
 #ifdef OPENSSL_EXTRA
 
-#if defined(WOLFSSL_KEY_GEN)
+#if defined(CI_KEY_GEN)
 
 /* Allocate a new RSA key and make it a copy.
  *
@@ -1255,36 +1255,36 @@ int wolfSSL_RSA_up_ref(WOLFSSL_RSA* rsa)
  * @return  RSA key on success.
  * @return  NULL on error.
  */
-WOLFSSL_RSA* wolfSSL_RSAPublicKey_dup(WOLFSSL_RSA *rsa)
+CI_RSA* cI_RSAPublicKey_dup(CI_RSA *rsa)
 {
-    WOLFSSL_RSA* ret = NULL;
+    CI_RSA* ret = NULL;
     int derSz = 0;
     byte* derBuf = NULL;
     int err;
 
-    WOLFSSL_ENTER("wolfSSL_RSAPublicKey_dup");
+    CI_ENTER("cI_RSAPublicKey_dup");
 
     err = (rsa == NULL);
     if (!err) {
         /* Create a new RSA key to return. */
-        ret = wolfSSL_RSA_new();
+        ret = cI_RSA_new();
         if (ret == NULL) {
-            WOLFSSL_ERROR_MSG("Error creating a new WOLFSSL_RSA structure");
+            CI_ERROR_MSG("Error creating a new CI_RSA structure");
             err = 1;
         }
     }
     if (!err) {
         /* Encode RSA public key to copy to DER - allocates DER buffer. */
-        if ((derSz = wolfSSL_RSA_To_Der(rsa, &derBuf, 1, rsa->heap)) < 0) {
-            WOLFSSL_ERROR_MSG("wolfSSL_RSA_To_Der failed");
+        if ((derSz = cI_RSA_To_Der(rsa, &derBuf, 1, rsa->heap)) < 0) {
+            CI_ERROR_MSG("cI_RSA_To_Der failed");
             err = 1;
         }
     }
     if (!err) {
         /* Decode DER of the RSA public key into new key. */
-        if (wolfSSL_RSA_LoadDer_ex(ret, derBuf, derSz,
-                WOLFSSL_RSA_LOAD_PUBLIC) != 1) {
-            WOLFSSL_ERROR_MSG("wolfSSL_RSA_LoadDer_ex failed");
+        if (cI_RSA_LoadDer_ex(ret, derBuf, derSz,
+                CI_RSA_LOAD_PUBLIC) != 1) {
+            CI_ERROR_MSG("cI_RSA_LoadDer_ex failed");
             err = 1;
         }
     }
@@ -1293,17 +1293,17 @@ WOLFSSL_RSA* wolfSSL_RSAPublicKey_dup(WOLFSSL_RSA *rsa)
     XFREE(derBuf, rsa ? rsa->heap : NULL, DYNAMIC_TYPE_ASN1);
     if (err) {
         /* Disposes of any created RSA key - on error. */
-        wolfSSL_RSA_free(ret);
+        cI_RSA_free(ret);
         ret = NULL;
     }
     return ret;
 }
 
-/* wolfSSL_RSAPrivateKey_dup not supported */
+/* cI_RSAPrivateKey_dup not supported */
 
-#endif /* WOLFSSL_KEY_GEN */
+#endif /* CI_KEY_GEN */
 
-static int wolfSSL_RSA_To_Der_ex(WOLFSSL_RSA* rsa, byte** outBuf, int publicKey,
+static int cI_RSA_To_Der_ex(CI_RSA* rsa, byte** outBuf, int publicKey,
     void* heap);
 
 /*
@@ -1320,40 +1320,40 @@ static int wolfSSL_RSA_To_Der_ex(WOLFSSL_RSA* rsa, byte** outBuf, int publicKey,
  * @return  RSA key on success.
  * @return  NULL on failure.
  */
-WOLFSSL_RSA *wolfSSL_d2i_RSAPublicKey(WOLFSSL_RSA **out,
+CI_RSA *cI_d2i_RSAPublicKey(CI_RSA **out,
     const unsigned char **derBuf, long derSz)
 {
-    WOLFSSL_RSA *rsa = NULL;
+    CI_RSA *rsa = NULL;
     int err = 0;
 
-    WOLFSSL_ENTER("wolfSSL_d2i_RSAPublicKey");
+    CI_ENTER("cI_d2i_RSAPublicKey");
 
     /* Validate parameters. */
     if (derBuf == NULL) {
-        WOLFSSL_ERROR_MSG("Bad argument");
+        CI_ERROR_MSG("Bad argument");
         err = 1;
     }
     /* Create a new RSA key to return. */
-    if ((!err) && ((rsa = wolfSSL_RSA_new()) == NULL)) {
-        WOLFSSL_ERROR_MSG("RSA_new failed");
+    if ((!err) && ((rsa = cI_RSA_new()) == NULL)) {
+        CI_ERROR_MSG("RSA_new failed");
         err = 1;
     }
     /* Decode RSA key from DER. */
-    if ((!err) && (wolfSSL_RSA_LoadDer_ex(rsa, *derBuf, (int)derSz,
-            WOLFSSL_RSA_LOAD_PUBLIC) != 1)) {
-        WOLFSSL_ERROR_MSG("RSA_LoadDer failed");
+    if ((!err) && (cI_RSA_LoadDer_ex(rsa, *derBuf, (int)derSz,
+            CI_RSA_LOAD_PUBLIC) != 1)) {
+        CI_ERROR_MSG("RSA_LoadDer failed");
         err = 1;
     }
     if ((!err) && (out != NULL)) {
         /* Return through parameter too. */
         *out = rsa;
         /* Move buffer on by the used amount. */
-        *derBuf += wolfssl_der_length(*derBuf, (int)derSz);
+        *derBuf += ci_der_length(*derBuf, (int)derSz);
     }
 
     if (err) {
         /* Dispose of any created RSA key. */
-        wolfSSL_RSA_free(rsa);
+        cI_RSA_free(rsa);
         rsa = NULL;
     }
     return rsa;
@@ -1369,40 +1369,40 @@ WOLFSSL_RSA *wolfSSL_d2i_RSAPublicKey(WOLFSSL_RSA **out,
  * @return  RSA key on success.
  * @return  NULL on failure.
  */
-WOLFSSL_RSA *wolfSSL_d2i_RSAPrivateKey(WOLFSSL_RSA **out,
+CI_RSA *cI_d2i_RSAPrivateKey(CI_RSA **out,
     const unsigned char **derBuf, long derSz)
 {
-    WOLFSSL_RSA *rsa = NULL;
+    CI_RSA *rsa = NULL;
     int err = 0;
 
-    WOLFSSL_ENTER("wolfSSL_d2i_RSAPublicKey");
+    CI_ENTER("cI_d2i_RSAPublicKey");
 
     /* Validate parameters. */
     if (derBuf == NULL) {
-        WOLFSSL_ERROR_MSG("Bad argument");
+        CI_ERROR_MSG("Bad argument");
         err = 1;
     }
     /* Create a new RSA key to return. */
-    if ((!err) && ((rsa = wolfSSL_RSA_new()) == NULL)) {
-        WOLFSSL_ERROR_MSG("RSA_new failed");
+    if ((!err) && ((rsa = cI_RSA_new()) == NULL)) {
+        CI_ERROR_MSG("RSA_new failed");
         err = 1;
     }
     /* Decode RSA key from DER. */
-    if ((!err) && (wolfSSL_RSA_LoadDer_ex(rsa, *derBuf, (int)derSz,
-            WOLFSSL_RSA_LOAD_PRIVATE) != 1)) {
-        WOLFSSL_ERROR_MSG("RSA_LoadDer failed");
+    if ((!err) && (cI_RSA_LoadDer_ex(rsa, *derBuf, (int)derSz,
+            CI_RSA_LOAD_PRIVATE) != 1)) {
+        CI_ERROR_MSG("RSA_LoadDer failed");
         err = 1;
     }
     if ((!err) && (out != NULL)) {
         /* Return through parameter too. */
         *out = rsa;
         /* Move buffer on by the used amount. */
-        *derBuf += wolfssl_der_length(*derBuf, (int)derSz);
+        *derBuf += ci_der_length(*derBuf, (int)derSz);
     }
 
     if (err) {
         /* Dispose of any created RSA key. */
-        wolfSSL_RSA_free(rsa);
+        cI_RSA_free(rsa);
         rsa = NULL;
     }
     return rsa;
@@ -1424,21 +1424,21 @@ WOLFSSL_RSA *wolfSSL_d2i_RSAPrivateKey(WOLFSSL_RSA **out,
  * @return  BAD_FUNC_ARG when rsa is NULL.
  * @return  0 on failure.
  */
-int wolfSSL_i2d_RSAPrivateKey(WOLFSSL_RSA *rsa, unsigned char **pp)
+int cI_i2d_RSAPrivateKey(CI_RSA *rsa, unsigned char **pp)
 {
     int ret;
 
-    WOLFSSL_ENTER("wolfSSL_i2d_RSAPrivateKey");
+    CI_ENTER("cI_i2d_RSAPrivateKey");
 
     /* Validate parameters. */
     if (rsa == NULL) {
-        WOLFSSL_ERROR_MSG("Bad Function Arguments");
+        CI_ERROR_MSG("Bad Function Arguments");
         ret = BAD_FUNC_ARG;
     }
     /* Encode the RSA key as a DER. Call allocates buffer into pp.
      * No heap hint as this gets returned to the user */
-    else if ((ret = wolfSSL_RSA_To_Der_ex(rsa, pp, 0, NULL)) < 0) {
-        WOLFSSL_ERROR_MSG("wolfSSL_RSA_To_Der failed");
+    else if ((ret = cI_RSA_To_Der_ex(rsa, pp, 0, NULL)) < 0) {
+        CI_ERROR_MSG("cI_RSA_To_Der failed");
         ret = 0;
     }
 
@@ -1461,21 +1461,21 @@ int wolfSSL_i2d_RSAPrivateKey(WOLFSSL_RSA *rsa, unsigned char **pp)
  * @return  BAD_FUNC_ARG when rsa is NULL.
  * @return  0 on failure.
  */
-int wolfSSL_i2d_RSAPublicKey(WOLFSSL_RSA *rsa, unsigned char **pp)
+int cI_i2d_RSAPublicKey(CI_RSA *rsa, unsigned char **pp)
 {
     int ret;
 
-    WOLFSSL_ENTER("wolfSSL_i2d_RSAPublicKey");
+    CI_ENTER("cI_i2d_RSAPublicKey");
 
     /* check for bad functions arguments */
     if (rsa == NULL) {
-        WOLFSSL_ERROR_MSG("Bad Function Arguments");
+        CI_ERROR_MSG("Bad Function Arguments");
         ret = BAD_FUNC_ARG;
     }
     /* Encode the RSA key as a DER. Call allocates buffer into pp.
      * No heap hint as this gets returned to the user */
-    else if ((ret = wolfSSL_RSA_To_Der_ex(rsa, pp, 1, NULL)) < 0) {
-        WOLFSSL_ERROR_MSG("wolfSSL_RSA_To_Der failed");
+    else if ((ret = cI_RSA_To_Der_ex(rsa, pp, 1, NULL)) < 0) {
+        CI_ERROR_MSG("cI_RSA_To_Der failed");
         ret = 0;
     }
 
@@ -1488,12 +1488,12 @@ int wolfSSL_i2d_RSAPublicKey(WOLFSSL_RSA *rsa, unsigned char **pp)
  * RSA to/from BIO APIs
  */
 
-/* wolfSSL_d2i_RSAPublicKey_bio not supported */
+/* cI_d2i_RSAPublicKey_bio not supported */
 
-#if defined(OPENSSL_ALL) || defined(WOLFSSL_ASIO) || defined(WOLFSSL_HAPROXY) \
-    || defined(WOLFSSL_NGINX) || defined(WOLFSSL_QT)
+#if defined(OPENSSL_ALL) || defined(CI_ASIO) || defined(CI_HAPROXY) \
+    || defined(CI_NGINX) || defined(CI_QT)
 
-#if defined(WOLFSSL_KEY_GEN) && !defined(NO_BIO)
+#if defined(CI_KEY_GEN) && !defined(NO_BIO)
 
 /* Read DER data from a BIO.
  *
@@ -1505,7 +1505,7 @@ int wolfSSL_i2d_RSAPublicKey(WOLFSSL_RSA *rsa, unsigned char **pp)
  * @return  Number of bytes to DER encoding on success.
  * @return  0 on failure.
  */
-static int wolfssl_read_der_bio(WOLFSSL_BIO* bio, unsigned char** out)
+static int ci_read_der_bio(CI_BIO* bio, unsigned char** out)
 {
     int err = 0;
     unsigned char seq[MAX_SEQ_SZ];
@@ -1513,19 +1513,19 @@ static int wolfssl_read_der_bio(WOLFSSL_BIO* bio, unsigned char** out)
     int derLen = 0;
 
     /* Read in a minimal amount to get a SEQUENCE header of any size. */
-    if (wolfSSL_BIO_read(bio, seq, sizeof(seq)) != sizeof(seq)) {
-        WOLFSSL_ERROR_MSG("wolfSSL_BIO_read() of sequence failure");
+    if (cI_BIO_read(bio, seq, sizeof(seq)) != sizeof(seq)) {
+        CI_ERROR_MSG("cI_BIO_read() of sequence failure");
         err = 1;
     }
     /* Calculate complete DER encoding length. */
-    if ((!err) && ((derLen = wolfssl_der_length(seq, sizeof(seq))) <= 0)) {
-        WOLFSSL_ERROR_MSG("DER SEQUENCE decode failed");
+    if ((!err) && ((derLen = ci_der_length(seq, sizeof(seq))) <= 0)) {
+        CI_ERROR_MSG("DER SEQUENCE decode failed");
         err = 1;
     }
     /* Allocate a buffer to read DER data into. */
     if ((!err) && ((der = (unsigned char*)XMALLOC((size_t)derLen, bio->heap,
             DYNAMIC_TYPE_TMP_BUFFER)) == NULL)) {
-        WOLFSSL_ERROR_MSG("Malloc failure");
+        CI_ERROR_MSG("Malloc failure");
         err = 1;
     }
     if (!err) {
@@ -1534,8 +1534,8 @@ static int wolfssl_read_der_bio(WOLFSSL_BIO* bio, unsigned char** out)
         /* Copy the previously read data into the buffer. */
         XMEMCPY(der, seq, sizeof(seq));
         /* Read rest of DER data from BIO. */
-        if (wolfSSL_BIO_read(bio, der + sizeof(seq), len) != len) {
-            WOLFSSL_ERROR_MSG("wolfSSL_BIO_read() failure");
+        if (cI_BIO_read(bio, der + sizeof(seq), len) != len) {
+            CI_ERROR_MSG("cI_BIO_read() failure");
             err = 1;
         }
     }
@@ -1561,26 +1561,26 @@ static int wolfssl_read_der_bio(WOLFSSL_BIO* bio, unsigned char** out)
  * @return  RSA key on success.
  * @return  NULL on failure.
  */
-WOLFSSL_RSA* wolfSSL_d2i_RSAPrivateKey_bio(WOLFSSL_BIO *bio, WOLFSSL_RSA **out)
+CI_RSA* cI_d2i_RSAPrivateKey_bio(CI_BIO *bio, CI_RSA **out)
 {
-    WOLFSSL_RSA* key = NULL;
+    CI_RSA* key = NULL;
     unsigned char* der = NULL;
     int derLen = 0;
     int err;
 
-    WOLFSSL_ENTER("wolfSSL_d2i_RSAPrivateKey_bio");
+    CI_ENTER("cI_d2i_RSAPrivateKey_bio");
 
     /* Validate parameters. */
     err = (bio == NULL);
     /* Read just DER encoding from BIO - buffer allocated in call. */
-    if ((!err) && ((derLen = wolfssl_read_der_bio(bio, &der)) == 0)) {
+    if ((!err) && ((derLen = ci_read_der_bio(bio, &der)) == 0)) {
         err = 1;
     }
     if (!err) {
         /* Keep der for call to deallocate. */
         const unsigned char* cder = der;
         /* Create an RSA key from the data from the BIO. */
-        key = wolfSSL_d2i_RSAPrivateKey(NULL, &cder, derLen);
+        key = cI_d2i_RSAPrivateKey(NULL, &cder, derLen);
         err = (key == NULL);
     }
     if ((!err) && (out != NULL)) {
@@ -1590,16 +1590,16 @@ WOLFSSL_RSA* wolfSSL_d2i_RSAPrivateKey_bio(WOLFSSL_BIO *bio, WOLFSSL_RSA **out)
 
     if (err) {
         /* Dispose of created key on error. */
-        wolfSSL_RSA_free(key);
+        cI_RSA_free(key);
         key = NULL;
     }
     /* Dispose of allocated data. */
     XFREE(der, bio ? bio->heap : NULL, DYNAMIC_TYPE_TMP_BUFFER);
     return key;
 }
-#endif /* defined(WOLFSSL_KEY_GEN) && !NO_BIO */
+#endif /* defined(CI_KEY_GEN) && !NO_BIO */
 
-#endif /* OPENSSL_ALL || WOLFSSL_ASIO || WOLFSSL_HAPROXY || WOLFSSL_QT */
+#endif /* OPENSSL_ALL || CI_ASIO || CI_HAPROXY || CI_QT */
 
 /*
  * RSA DER APIs
@@ -1619,7 +1619,7 @@ WOLFSSL_RSA* wolfSSL_d2i_RSAPrivateKey_bio(WOLFSSL_BIO *bio, WOLFSSL_RSA **out)
  * @return  Encoding size on success.
  * @return  Negative on failure.
  */
-int wolfSSL_RSA_To_Der(WOLFSSL_RSA* rsa, byte** outBuf, int publicKey,
+int cI_RSA_To_Der(CI_RSA* rsa, byte** outBuf, int publicKey,
     void* heap)
 {
     byte* p = NULL;
@@ -1628,7 +1628,7 @@ int wolfSSL_RSA_To_Der(WOLFSSL_RSA* rsa, byte** outBuf, int publicKey,
     if (outBuf != NULL) {
         p = *outBuf;
     }
-    ret = wolfSSL_RSA_To_Der_ex(rsa, outBuf, publicKey, heap);
+    ret = cI_RSA_To_Der_ex(rsa, outBuf, publicKey, heap);
     if ((ret > 0) && (p != NULL)) {
         *outBuf = p;
     }
@@ -1649,21 +1649,21 @@ int wolfSSL_RSA_To_Der(WOLFSSL_RSA* rsa, byte** outBuf, int publicKey,
  * @return  Encoding size on success.
  * @return  Negative on failure.
  */
-static int wolfSSL_RSA_To_Der_ex(WOLFSSL_RSA* rsa, byte** outBuf, int publicKey,
+static int cI_RSA_To_Der_ex(CI_RSA* rsa, byte** outBuf, int publicKey,
     void* heap)
 {
     int ret = 1;
     int derSz = 0;
     byte* derBuf = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_RSA_To_Der");
+    CI_ENTER("cI_RSA_To_Der");
 
     /* Unused if memory is disabled. */
     (void)heap;
 
     /* Validate parameters. */
     if ((rsa == NULL) || ((publicKey != 0) && (publicKey != 1))) {
-        WOLFSSL_LEAVE("wolfSSL_RSA_To_Der", BAD_FUNC_ARG);
+        CI_LEAVE("cI_RSA_To_Der", BAD_FUNC_ARG);
         ret = BAD_FUNC_ARG;
     }
     /* Push external RSA data into internal RSA key if not set. */
@@ -1681,7 +1681,7 @@ static int wolfSSL_RSA_To_Der_ex(WOLFSSL_RSA* rsa, byte** outBuf, int publicKey,
             /* Calculate length of DER encoded RSA public key. */
             derSz = wc_RsaPublicKeyDerSize((RsaKey*)rsa->internal, 1);
             if (derSz < 0) {
-                WOLFSSL_ERROR_MSG("wc_RsaPublicKeyDerSize failed");
+                CI_ERROR_MSG("wc_RsaPublicKeyDerSize failed");
                 ret = derSz;
             }
         }
@@ -1689,7 +1689,7 @@ static int wolfSSL_RSA_To_Der_ex(WOLFSSL_RSA* rsa, byte** outBuf, int publicKey,
             /* Calculate length of DER encoded RSA private key. */
             derSz = wc_RsaKeyToDer((RsaKey*)rsa->internal, NULL, 0);
             if (derSz < 0) {
-                WOLFSSL_ERROR_MSG("wc_RsaKeyToDer failed");
+                CI_ERROR_MSG("wc_RsaKeyToDer failed");
                 ret = derSz;
             }
         }
@@ -1702,7 +1702,7 @@ static int wolfSSL_RSA_To_Der_ex(WOLFSSL_RSA* rsa, byte** outBuf, int publicKey,
             derBuf = (byte*)XMALLOC((size_t)derSz, heap,
                 DYNAMIC_TYPE_TMP_BUFFER);
             if (derBuf == NULL) {
-                WOLFSSL_ERROR_MSG("Memory allocation failed");
+                CI_ERROR_MSG("Memory allocation failed");
                 ret = MEMORY_ERROR;
             }
         }
@@ -1719,7 +1719,7 @@ static int wolfSSL_RSA_To_Der_ex(WOLFSSL_RSA* rsa, byte** outBuf, int publicKey,
                 (word32)derSz);
         }
         if (derSz < 0) {
-            WOLFSSL_ERROR_MSG("RSA key encoding failed");
+            CI_ERROR_MSG("RSA key encoding failed");
             ret = derSz;
         }
         else if ((*outBuf) != NULL) {
@@ -1740,7 +1740,7 @@ static int wolfSSL_RSA_To_Der_ex(WOLFSSL_RSA* rsa, byte** outBuf, int publicKey,
         /* Not returning buffer, needs to be disposed of. */
         XFREE(derBuf, heap, DYNAMIC_TYPE_TMP_BUFFER);
     }
-    WOLFSSL_LEAVE("wolfSSL_RSA_To_Der", ret);
+    CI_LEAVE("cI_RSA_To_Der", ret);
     return ret;
 }
 
@@ -1757,11 +1757,11 @@ static int wolfSSL_RSA_To_Der_ex(WOLFSSL_RSA* rsa, byte** outBuf, int publicKey,
  * @return  1 on success.
  * @return  -1 on failure.
  */
-int wolfSSL_RSA_LoadDer(WOLFSSL_RSA* rsa, const unsigned char* derBuf,
+int cI_RSA_LoadDer(CI_RSA* rsa, const unsigned char* derBuf,
     int derSz)
 {
     /* Call implementation that handles both private and public keys. */
-    return wolfSSL_RSA_LoadDer_ex(rsa, derBuf, derSz, WOLFSSL_RSA_LOAD_PRIVATE);
+    return cI_RSA_LoadDer_ex(rsa, derBuf, derSz, CI_RSA_LOAD_PRIVATE);
 }
 
 /* Load the DER encoded public or private RSA key.
@@ -1772,11 +1772,11 @@ int wolfSSL_RSA_LoadDer(WOLFSSL_RSA* rsa, const unsigned char* derBuf,
  * @param [in] derBuf  Buffer holding DER encoding.
  * @param [in] derSz   Length of DER encoding.
  * @param [in] opt     Indicates public or private key.
- *                     (WOLFSSL_RSA_LOAD_PUBLIC or WOLFSSL_RSA_LOAD_PRIVATE)
+ *                     (CI_RSA_LOAD_PUBLIC or CI_RSA_LOAD_PRIVATE)
  * @return  1 on success.
  * @return  -1 on failure.
  */
-int wolfSSL_RSA_LoadDer_ex(WOLFSSL_RSA* rsa, const unsigned char* derBuf,
+int cI_RSA_LoadDer_ex(CI_RSA* rsa, const unsigned char* derBuf,
     int derSz, int opt)
 {
     int ret = 1;
@@ -1784,12 +1784,12 @@ int wolfSSL_RSA_LoadDer_ex(WOLFSSL_RSA* rsa, const unsigned char* derBuf,
     word32 idx = 0;
     word32 algId;
 
-    WOLFSSL_ENTER("wolfSSL_RSA_LoadDer");
+    CI_ENTER("cI_RSA_LoadDer");
 
     /* Validate parameters. */
     if ((rsa == NULL) || (rsa->internal == NULL) || (derBuf == NULL) ||
             (derSz <= 0)) {
-        WOLFSSL_ERROR_MSG("Bad function arguments");
+        CI_ERROR_MSG("Bad function arguments");
         ret = -1;
     }
 
@@ -1801,20 +1801,20 @@ int wolfSSL_RSA_LoadDer_ex(WOLFSSL_RSA* rsa, const unsigned char* derBuf,
             &algId);
         if (res > 0) {
             /* Store size of PKCS#8 header for encoding. */
-            WOLFSSL_MSG("Found PKCS8 header");
+            CI_MSG("Found PKCS8 header");
             rsa->pkcs8HeaderSz = (word16)idx;
         }
         /* When decoding and not PKCS#8, return will be ASN_PARSE_E. */
         else if (res != WC_NO_ERR_TRACE(ASN_PARSE_E)) {
             /* Something went wrong while decoding. */
-            WOLFSSL_ERROR_MSG("Unexpected error with trying to remove PKCS#8 "
+            CI_ERROR_MSG("Unexpected error with trying to remove PKCS#8 "
                               "header");
             ret = -1;
         }
     }
     if (ret == 1) {
         /* Decode private or public key data. */
-        if (opt == WOLFSSL_RSA_LOAD_PRIVATE) {
+        if (opt == CI_RSA_LOAD_PRIVATE) {
             res = wc_RsaPrivateKeyDecode(derBuf, &idx, (RsaKey*)rsa->internal,
                 (word32)derSz);
         }
@@ -1824,13 +1824,13 @@ int wolfSSL_RSA_LoadDer_ex(WOLFSSL_RSA* rsa, const unsigned char* derBuf,
         }
         /* Check for error. */
         if (res < 0) {
-            if (opt == WOLFSSL_RSA_LOAD_PRIVATE) {
-                 WOLFSSL_ERROR_MSG("RsaPrivateKeyDecode failed");
+            if (opt == CI_RSA_LOAD_PRIVATE) {
+                 CI_ERROR_MSG("RsaPrivateKeyDecode failed");
             }
             else {
-                 WOLFSSL_ERROR_MSG("RsaPublicKeyDecode failed");
+                 CI_ERROR_MSG("RsaPublicKeyDecode failed");
             }
-            WOLFSSL_ERROR_VERBOSE(res);
+            CI_ERROR_VERBOSE(res);
             ret = -1;
         }
     }
@@ -1849,39 +1849,39 @@ int wolfSSL_RSA_LoadDer_ex(WOLFSSL_RSA* rsa, const unsigned char* derBuf,
 
 #endif /* OPENSSL_EXTRA || OPENSSL_EXTRA_X509_SMALL */
 
-#if defined(OPENSSL_EXTRA) || defined(WOLFSSL_WPAS_SMALL)
+#if defined(OPENSSL_EXTRA) || defined(CI_WPAS_SMALL)
 
 #if !defined(NO_BIO) || !defined(NO_FILESYSTEM)
-/* Load DER encoded data into WOLFSSL_RSA object.
+/* Load DER encoded data into CI_RSA object.
  *
- * Creates a new WOLFSSL_RSA object if one is not passed in.
+ * Creates a new CI_RSA object if one is not passed in.
  *
- * @param [in, out] rsa   WOLFSSL_RSA object to load into.
+ * @param [in, out] rsa   CI_RSA object to load into.
  *                        When rsa or *rsa is NULL a new object is created.
  *                        When not NULL and *rsa is NULL then new object
  *                        returned through pointer.
  * @param [in]      in    DER encoded RSA key data.
  * @param [in]      inSz  Size of DER encoded data in bytes.
  * @param [in]      opt   Public or private key encoded in data. Valid values:
- *                        WOLFSSL_RSA_LOAD_PRIVATE, WOLFSSL_RSA_LOAD_PUBLIC.
+ *                        CI_RSA_LOAD_PRIVATE, CI_RSA_LOAD_PUBLIC.
  * @return  NULL on failure.
- * @return  WOLFSSL_RSA object on success.
+ * @return  CI_RSA object on success.
  */
-static WOLFSSL_RSA* wolfssl_rsa_d2i(WOLFSSL_RSA** rsa, const unsigned char* in,
+static CI_RSA* ci_rsa_d2i(CI_RSA** rsa, const unsigned char* in,
     long inSz, int opt)
 {
-    WOLFSSL_RSA* ret = NULL;
+    CI_RSA* ret = NULL;
 
     if ((rsa != NULL) && (*rsa != NULL)) {
         ret = *rsa;
     }
     else {
-        ret = wolfSSL_RSA_new();
+        ret = cI_RSA_new();
     }
-    if ((ret != NULL) && (wolfSSL_RSA_LoadDer_ex(ret, in, (int)inSz, opt)
+    if ((ret != NULL) && (cI_RSA_LoadDer_ex(ret, in, (int)inSz, opt)
             != 1)) {
         if ((rsa == NULL) || (ret != *rsa)) {
-            wolfSSL_RSA_free(ret);
+            cI_RSA_free(ret);
         }
         ret = NULL;
     }
@@ -1893,7 +1893,7 @@ static WOLFSSL_RSA* wolfssl_rsa_d2i(WOLFSSL_RSA** rsa, const unsigned char* in,
 }
 #endif
 
-#endif /* OPENSSL_EXTRA || WOLFSSL_WPAS_SMALL */
+#endif /* OPENSSL_EXTRA || CI_WPAS_SMALL */
 
 /*
  * RSA PEM APIs
@@ -1902,7 +1902,7 @@ static WOLFSSL_RSA* wolfssl_rsa_d2i(WOLFSSL_RSA** rsa, const unsigned char* in,
 #ifdef OPENSSL_EXTRA
 
 #ifndef NO_BIO
-#if defined(WOLFSSL_KEY_GEN)
+#if defined(CI_KEY_GEN)
 /* Writes PEM encoding of an RSA public key to a BIO.
  *
  * @param [in] bio  BIO object to write to.
@@ -1910,26 +1910,26 @@ static WOLFSSL_RSA* wolfssl_rsa_d2i(WOLFSSL_RSA** rsa, const unsigned char* in,
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_PEM_write_bio_RSA_PUBKEY(WOLFSSL_BIO* bio, WOLFSSL_RSA* rsa)
+int cI_PEM_write_bio_RSA_PUBKEY(CI_BIO* bio, CI_RSA* rsa)
 {
     int ret = 1;
     int derSz = 0;
     byte* derBuf = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_PEM_write_bio_RSA_PUBKEY");
+    CI_ENTER("cI_PEM_write_bio_RSA_PUBKEY");
 
     /* Validate parameters. */
     if ((bio == NULL) || (rsa == NULL)) {
-        WOLFSSL_ERROR_MSG("Bad Function Arguments");
+        CI_ERROR_MSG("Bad Function Arguments");
         return 0;
     }
 
-    if ((derSz = wolfSSL_RSA_To_Der(rsa, &derBuf, 1, bio->heap)) < 0) {
-        WOLFSSL_ERROR_MSG("wolfSSL_RSA_To_Der failed");
+    if ((derSz = cI_RSA_To_Der(rsa, &derBuf, 1, bio->heap)) < 0) {
+        CI_ERROR_MSG("cI_RSA_To_Der failed");
         ret = 0;
     }
     if (derBuf == NULL) {
-        WOLFSSL_ERROR_MSG("wolfSSL_RSA_To_Der failed to get buffer");
+        CI_ERROR_MSG("cI_RSA_To_Der failed to get buffer");
         ret = 0;
     }
     if ((ret == 1) && (der_write_to_bio_as_pem(derBuf, derSz, bio,
@@ -1942,10 +1942,10 @@ int wolfSSL_PEM_write_bio_RSA_PUBKEY(WOLFSSL_BIO* bio, WOLFSSL_RSA* rsa)
     return ret;
 }
 
-#endif /* WOLFSSL_KEY_GEN */
+#endif /* CI_KEY_GEN */
 #endif /* !NO_BIO */
 
-#if defined(WOLFSSL_KEY_GEN)
+#if defined(CI_KEY_GEN)
 #ifndef NO_FILESYSTEM
 
 /* Writes PEM encoding of an RSA public key to a file pointer.
@@ -1956,7 +1956,7 @@ int wolfSSL_PEM_write_bio_RSA_PUBKEY(WOLFSSL_BIO* bio, WOLFSSL_RSA* rsa)
  * @return  1 on success.
  * @return  0 on failure.
  */
-static int wolfssl_pem_write_rsa_public_key(XFILE fp, WOLFSSL_RSA* rsa,
+static int ci_pem_write_rsa_public_key(XFILE fp, CI_RSA* rsa,
     int type)
 {
     int ret = 1;
@@ -1965,16 +1965,16 @@ static int wolfssl_pem_write_rsa_public_key(XFILE fp, WOLFSSL_RSA* rsa,
 
     /* Validate parameters. */
     if ((fp == XBADFILE) || (rsa == NULL)) {
-        WOLFSSL_ERROR_MSG("Bad Function Arguments");
+        CI_ERROR_MSG("Bad Function Arguments");
         return 0;
     }
 
-    if ((derSz = wolfSSL_RSA_To_Der(rsa, &derBuf, 1, rsa->heap)) < 0) {
-        WOLFSSL_ERROR_MSG("wolfSSL_RSA_To_Der failed");
+    if ((derSz = cI_RSA_To_Der(rsa, &derBuf, 1, rsa->heap)) < 0) {
+        CI_ERROR_MSG("cI_RSA_To_Der failed");
         ret = 0;
     }
     if (derBuf == NULL) {
-        WOLFSSL_ERROR_MSG("wolfSSL_RSA_To_Der failed to get buffer");
+        CI_ERROR_MSG("cI_RSA_To_Der failed to get buffer");
         ret = 0;
     }
     if ((ret == 1) && (der_write_to_file_as_pem(derBuf, derSz, fp, type,
@@ -1997,9 +1997,9 @@ static int wolfssl_pem_write_rsa_public_key(XFILE fp, WOLFSSL_RSA* rsa,
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_PEM_write_RSA_PUBKEY(XFILE fp, WOLFSSL_RSA* rsa)
+int cI_PEM_write_RSA_PUBKEY(XFILE fp, CI_RSA* rsa)
 {
-    return wolfssl_pem_write_rsa_public_key(fp, rsa, PUBLICKEY_TYPE);
+    return ci_pem_write_rsa_public_key(fp, rsa, PUBLICKEY_TYPE);
 }
 
 /* Writes PEM encoding of an RSA public key to a file pointer.
@@ -2011,12 +2011,12 @@ int wolfSSL_PEM_write_RSA_PUBKEY(XFILE fp, WOLFSSL_RSA* rsa)
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_PEM_write_RSAPublicKey(XFILE fp, WOLFSSL_RSA* rsa)
+int cI_PEM_write_RSAPublicKey(XFILE fp, CI_RSA* rsa)
 {
-    return wolfssl_pem_write_rsa_public_key(fp, rsa, RSA_PUBLICKEY_TYPE);
+    return ci_pem_write_rsa_public_key(fp, rsa, RSA_PUBLICKEY_TYPE);
 }
 #endif /* !NO_FILESYSTEM */
-#endif /* WOLFSSL_KEY_GEN */
+#endif /* CI_KEY_GEN */
 
 #ifndef NO_BIO
 /* Create an RSA public key by reading the PEM encoded data from the BIO.
@@ -2028,21 +2028,21 @@ int wolfSSL_PEM_write_RSAPublicKey(XFILE fp, WOLFSSL_RSA* rsa)
  * @return  RSA key on success.
  * @return  NULL on failure.
  */
-WOLFSSL_RSA *wolfSSL_PEM_read_bio_RSA_PUBKEY(WOLFSSL_BIO* bio,
-    WOLFSSL_RSA** out, wc_pem_password_cb* cb, void *pass)
+CI_RSA *cI_PEM_read_bio_RSA_PUBKEY(CI_BIO* bio,
+    CI_RSA** out, wc_pem_password_cb* cb, void *pass)
 {
-    WOLFSSL_RSA* rsa = NULL;
+    CI_RSA* rsa = NULL;
     DerBuffer*   der = NULL;
     int          keyFormat = 0;
 
-    WOLFSSL_ENTER("wolfSSL_PEM_read_bio_RSA_PUBKEY");
+    CI_ENTER("cI_PEM_read_bio_RSA_PUBKEY");
 
     if ((bio != NULL) && (pem_read_bio_key(bio, cb, pass, PUBLICKEY_TYPE,
             &keyFormat, &der) >= 0)) {
-        rsa = wolfssl_rsa_d2i(out, der->buffer, der->length,
-            WOLFSSL_RSA_LOAD_PUBLIC);
+        rsa = ci_rsa_d2i(out, der->buffer, der->length,
+            CI_RSA_LOAD_PUBLIC);
         if (rsa == NULL) {
-            WOLFSSL_ERROR_MSG("Error loading DER buffer into WOLFSSL_RSA");
+            CI_ERROR_MSG("Error loading DER buffer into CI_RSA");
         }
     }
 
@@ -2067,21 +2067,21 @@ WOLFSSL_RSA *wolfSSL_PEM_read_bio_RSA_PUBKEY(WOLFSSL_BIO* bio,
  * @return  RSA key on success.
  * @return  NULL on failure.
  */
-WOLFSSL_RSA *wolfSSL_PEM_read_RSA_PUBKEY(XFILE fp,
-    WOLFSSL_RSA** out, wc_pem_password_cb* cb, void *pass)
+CI_RSA *cI_PEM_read_RSA_PUBKEY(XFILE fp,
+    CI_RSA** out, wc_pem_password_cb* cb, void *pass)
 {
-    WOLFSSL_RSA* rsa = NULL;
+    CI_RSA* rsa = NULL;
     DerBuffer*   der = NULL;
     int          keyFormat = 0;
 
-    WOLFSSL_ENTER("wolfSSL_PEM_read_RSA_PUBKEY");
+    CI_ENTER("cI_PEM_read_RSA_PUBKEY");
 
     if ((fp != XBADFILE) && (pem_read_file_key(fp, cb, pass, PUBLICKEY_TYPE,
             &keyFormat, &der) >= 0)) {
-        rsa = wolfssl_rsa_d2i(out, der->buffer, der->length,
-            WOLFSSL_RSA_LOAD_PUBLIC);
+        rsa = ci_rsa_d2i(out, der->buffer, der->length,
+            CI_RSA_LOAD_PUBLIC);
         if (rsa == NULL) {
-            WOLFSSL_ERROR_MSG("Error loading DER buffer into WOLFSSL_RSA");
+            CI_ERROR_MSG("Error loading DER buffer into CI_RSA");
         }
     }
 
@@ -2105,16 +2105,16 @@ WOLFSSL_RSA *wolfSSL_PEM_read_RSA_PUBKEY(XFILE fp,
  * @return  RSA key on success.
  * @return  NULL on failure.
  */
-WOLFSSL_RSA* wolfSSL_PEM_read_RSAPublicKey(XFILE fp, WOLFSSL_RSA** rsa,
+CI_RSA* cI_PEM_read_RSAPublicKey(XFILE fp, CI_RSA** rsa,
     wc_pem_password_cb* cb, void* pass)
 {
-    return wolfSSL_PEM_read_RSA_PUBKEY(fp, rsa, cb, pass);
+    return cI_PEM_read_RSA_PUBKEY(fp, rsa, cb, pass);
 }
 
 #endif /* NO_FILESYSTEM */
 
-#if defined(WOLFSSL_KEY_GEN) && \
-    (defined(WOLFSSL_PEM_TO_DER) || defined(WOLFSSL_DER_TO_PEM))
+#if defined(CI_KEY_GEN) && \
+    (defined(CI_PEM_TO_DER) || defined(CI_DER_TO_PEM))
 
 /* Writes PEM encoding of an RSA private key to newly allocated buffer.
  *
@@ -2129,19 +2129,19 @@ WOLFSSL_RSA* wolfSSL_PEM_read_RSAPublicKey(XFILE fp, WOLFSSL_RSA** rsa,
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_PEM_write_mem_RSAPrivateKey(RSA* rsa, const EVP_CIPHER* cipher,
+int cI_PEM_write_mem_RSAPrivateKey(RSA* rsa, const EVP_CIPHER* cipher,
     unsigned char* passwd, int passwdSz, unsigned char **pem, int *pLen)
 {
     int ret = 1;
     byte* derBuf = NULL;
     int  derSz = 0;
 
-    WOLFSSL_ENTER("wolfSSL_PEM_write_mem_RSAPrivateKey");
+    CI_ENTER("cI_PEM_write_mem_RSAPrivateKey");
 
     /* Validate parameters. */
     if ((pem == NULL) || (pLen == NULL) || (rsa == NULL) ||
             (rsa->internal == NULL)) {
-        WOLFSSL_ERROR_MSG("Bad function arguments");
+        CI_ERROR_MSG("Bad function arguments");
         ret = 0;
     }
 
@@ -2151,15 +2151,15 @@ int wolfSSL_PEM_write_mem_RSAPrivateKey(RSA* rsa, const EVP_CIPHER* cipher,
     }
 
     /* Encode wolfCrypt RSA key to DER - derBuf allocated in call. */
-    if ((ret == 1) && ((derSz = wolfSSL_RSA_To_Der(rsa, &derBuf, 0,
+    if ((ret == 1) && ((derSz = cI_RSA_To_Der(rsa, &derBuf, 0,
             rsa->heap)) < 0)) {
-        WOLFSSL_ERROR_MSG("wolfSSL_RSA_To_Der failed");
+        CI_ERROR_MSG("cI_RSA_To_Der failed");
         ret = 0;
     }
 
     if ((ret == 1) && (der_to_enc_pem_alloc(derBuf, derSz, cipher, passwd,
             passwdSz, PRIVATEKEY_TYPE, NULL, pem, pLen) != 1)) {
-        WOLFSSL_ERROR_MSG("der_to_enc_pem_alloc failed");
+        CI_ERROR_MSG("der_to_enc_pem_alloc failed");
         ret = 0;
     }
 
@@ -2179,8 +2179,8 @@ int wolfSSL_PEM_write_mem_RSAPrivateKey(RSA* rsa, const EVP_CIPHER* cipher,
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_PEM_write_bio_RSAPrivateKey(WOLFSSL_BIO* bio, WOLFSSL_RSA* rsa,
-    const WOLFSSL_EVP_CIPHER* cipher, unsigned char* passwd, int len,
+int cI_PEM_write_bio_RSAPrivateKey(CI_BIO* bio, CI_RSA* rsa,
+    const CI_EVP_CIPHER* cipher, unsigned char* passwd, int len,
     wc_pem_password_cb* cb, void* arg)
 {
     int ret = 1;
@@ -2190,25 +2190,25 @@ int wolfSSL_PEM_write_bio_RSAPrivateKey(WOLFSSL_BIO* bio, WOLFSSL_RSA* rsa,
     (void)cb;
     (void)arg;
 
-    WOLFSSL_ENTER("wolfSSL_PEM_write_bio_RSAPrivateKey");
+    CI_ENTER("cI_PEM_write_bio_RSAPrivateKey");
 
     /* Validate parameters. */
     if ((bio == NULL) || (rsa == NULL) || (rsa->internal == NULL)) {
-        WOLFSSL_ERROR_MSG("Bad function arguments");
+        CI_ERROR_MSG("Bad function arguments");
         ret = 0;
     }
 
     if (ret == 1) {
         /* Write PEM to buffer that is allocated in the call. */
-        ret = wolfSSL_PEM_write_mem_RSAPrivateKey(rsa, cipher, passwd, len,
+        ret = cI_PEM_write_mem_RSAPrivateKey(rsa, cipher, passwd, len,
             &pem, &pLen);
         if (ret != 1) {
-            WOLFSSL_ERROR_MSG("wolfSSL_PEM_write_mem_RSAPrivateKey failed");
+            CI_ERROR_MSG("cI_PEM_write_mem_RSAPrivateKey failed");
         }
     }
     /* Write PEM to BIO. */
-    if ((ret == 1) && (wolfSSL_BIO_write(bio, pem, pLen) <= 0)) {
-        WOLFSSL_ERROR_MSG("RSA private key BIO write failed");
+    if ((ret == 1) && (cI_BIO_write(bio, pem, pLen) <= 0)) {
+        CI_ERROR_MSG("RSA private key BIO write failed");
         ret = 0;
     }
 
@@ -2234,7 +2234,7 @@ int wolfSSL_PEM_write_bio_RSAPrivateKey(WOLFSSL_BIO* bio, WOLFSSL_RSA* rsa,
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_PEM_write_RSAPrivateKey(XFILE fp, WOLFSSL_RSA *rsa,
+int cI_PEM_write_RSAPrivateKey(XFILE fp, CI_RSA *rsa,
     const EVP_CIPHER *cipher, unsigned char *passwd, int passwdSz,
     wc_pem_password_cb *cb, void *arg)
 {
@@ -2245,25 +2245,25 @@ int wolfSSL_PEM_write_RSAPrivateKey(XFILE fp, WOLFSSL_RSA *rsa,
     (void)cb;
     (void)arg;
 
-    WOLFSSL_ENTER("wolfSSL_PEM_write_RSAPrivateKey");
+    CI_ENTER("cI_PEM_write_RSAPrivateKey");
 
     /* Validate parameters. */
     if ((fp == XBADFILE) || (rsa == NULL) || (rsa->internal == NULL)) {
-        WOLFSSL_ERROR_MSG("Bad function arguments");
+        CI_ERROR_MSG("Bad function arguments");
         ret = 0;
     }
 
     if (ret == 1) {
         /* Write PEM to buffer that is allocated in the call. */
-        ret = wolfSSL_PEM_write_mem_RSAPrivateKey(rsa, cipher, passwd, passwdSz,
+        ret = cI_PEM_write_mem_RSAPrivateKey(rsa, cipher, passwd, passwdSz,
             &pem, &pLen);
         if (ret != 1) {
-            WOLFSSL_ERROR_MSG("wolfSSL_PEM_write_mem_RSAPrivateKey failed");
+            CI_ERROR_MSG("cI_PEM_write_mem_RSAPrivateKey failed");
         }
     }
     /* Write PEM to file pointer. */
     if ((ret == 1) && ((int)XFWRITE(pem, 1, (size_t)pLen, fp) != pLen)) {
-        WOLFSSL_ERROR_MSG("RSA private key file write failed");
+        CI_ERROR_MSG("RSA private key file write failed");
         ret = 0;
     }
 
@@ -2272,7 +2272,7 @@ int wolfSSL_PEM_write_RSAPrivateKey(XFILE fp, WOLFSSL_RSA *rsa,
     return ret;
 }
 #endif /* NO_FILESYSTEM */
-#endif /* WOLFSSL_KEY_GEN && WOLFSSL_PEM_TO_DER */
+#endif /* CI_KEY_GEN && CI_PEM_TO_DER */
 
 #ifndef NO_BIO
 /* Create an RSA private key by reading the PEM encoded data from the BIO.
@@ -2284,21 +2284,21 @@ int wolfSSL_PEM_write_RSAPrivateKey(XFILE fp, WOLFSSL_RSA *rsa,
  * @return  RSA key on success.
  * @return  NULL on failure.
  */
-WOLFSSL_RSA* wolfSSL_PEM_read_bio_RSAPrivateKey(WOLFSSL_BIO* bio,
-    WOLFSSL_RSA** out, wc_pem_password_cb* cb, void* pass)
+CI_RSA* cI_PEM_read_bio_RSAPrivateKey(CI_BIO* bio,
+    CI_RSA** out, wc_pem_password_cb* cb, void* pass)
 {
-    WOLFSSL_RSA* rsa = NULL;
+    CI_RSA* rsa = NULL;
     DerBuffer*   der = NULL;
     int          keyFormat = 0;
 
-    WOLFSSL_ENTER("wolfSSL_PEM_read_bio_RSAPrivateKey");
+    CI_ENTER("cI_PEM_read_bio_RSAPrivateKey");
 
     if ((bio != NULL) && (pem_read_bio_key(bio, cb, pass, PRIVATEKEY_TYPE,
             &keyFormat, &der) >= 0)) {
-        rsa = wolfssl_rsa_d2i(out, der->buffer, der->length,
-            WOLFSSL_RSA_LOAD_PRIVATE);
+        rsa = ci_rsa_d2i(out, der->buffer, der->length,
+            CI_RSA_LOAD_PRIVATE);
         if (rsa == NULL) {
-            WOLFSSL_ERROR_MSG("Error loading DER buffer into WOLFSSL_RSA");
+            CI_ERROR_MSG("Error loading DER buffer into CI_RSA");
         }
     }
 
@@ -2321,21 +2321,21 @@ WOLFSSL_RSA* wolfSSL_PEM_read_bio_RSAPrivateKey(WOLFSSL_BIO* bio,
  * @return  NULL on failure.
  */
 #ifndef NO_FILESYSTEM
-WOLFSSL_RSA* wolfSSL_PEM_read_RSAPrivateKey(XFILE fp, WOLFSSL_RSA** out,
+CI_RSA* cI_PEM_read_RSAPrivateKey(XFILE fp, CI_RSA** out,
     wc_pem_password_cb* cb, void* pass)
 {
-    WOLFSSL_RSA* rsa = NULL;
+    CI_RSA* rsa = NULL;
     DerBuffer*   der = NULL;
     int          keyFormat = 0;
 
-    WOLFSSL_ENTER("wolfSSL_PEM_read_RSAPrivateKey");
+    CI_ENTER("cI_PEM_read_RSAPrivateKey");
 
     if ((fp != XBADFILE) && (pem_read_file_key(fp, cb, pass, PRIVATEKEY_TYPE,
             &keyFormat, &der) >= 0)) {
-        rsa = wolfssl_rsa_d2i(out, der->buffer, der->length,
-            WOLFSSL_RSA_LOAD_PRIVATE);
+        rsa = ci_rsa_d2i(out, der->buffer, der->length,
+            CI_RSA_LOAD_PRIVATE);
         if (rsa == NULL) {
-            WOLFSSL_ERROR_MSG("Error loading DER buffer into WOLFSSL_RSA");
+            CI_ERROR_MSG("Error loading DER buffer into CI_RSA");
         }
     }
 
@@ -2361,11 +2361,11 @@ WOLFSSL_RSA* wolfSSL_PEM_read_RSAPrivateKey(XFILE fp, WOLFSSL_RSA** out,
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_RSA_print_fp(XFILE fp, WOLFSSL_RSA* rsa, int indent)
+int cI_RSA_print_fp(XFILE fp, CI_RSA* rsa, int indent)
 {
     int ret = 1;
 
-    WOLFSSL_ENTER("wolfSSL_RSA_print_fp");
+    CI_ENTER("cI_RSA_print_fp");
 
     /* Validate parameters. */
     if ((fp == XBADFILE) || (rsa == NULL)) {
@@ -2379,7 +2379,7 @@ int wolfSSL_RSA_print_fp(XFILE fp, WOLFSSL_RSA* rsa, int indent)
 
     /* Get the key size from modulus if available. */
     if ((ret == 1) && (rsa->n != NULL)) {
-        int keySize = wolfSSL_BN_num_bits(rsa->n);
+        int keySize = cI_BN_num_bits(rsa->n);
         if (keySize == 0) {
             ret = 0;
         }
@@ -2414,7 +2414,7 @@ int wolfSSL_RSA_print_fp(XFILE fp, WOLFSSL_RSA* rsa, int indent)
         ret = pk_bn_field_print_fp(fp, indent, "coefficient", rsa->iqmp);
     }
 
-    WOLFSSL_LEAVE("wolfSSL_RSA_print_fp", ret);
+    CI_LEAVE("cI_RSA_print_fp", ret);
 
     return ret;
 }
@@ -2434,7 +2434,7 @@ int wolfSSL_RSA_print_fp(XFILE fp, WOLFSSL_RSA* rsa, int indent)
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_RSA_print(WOLFSSL_BIO* bio, WOLFSSL_RSA* rsa, int indent)
+int cI_RSA_print(CI_BIO* bio, CI_RSA* rsa, int indent)
 {
     int ret = 1;
     int sz = 0;
@@ -2448,7 +2448,7 @@ int wolfSSL_RSA_print(WOLFSSL_BIO* bio, WOLFSSL_RSA* rsa, int indent)
         "Exponent1:", "Exponent2:", "Coefficient:"
     };
 
-    WOLFSSL_ENTER("wolfSSL_RSA_print");
+    CI_ENTER("cI_RSA_print");
 
     /* Validate parameters. */
     if ((bio == NULL) || (rsa == NULL) || (indent > PRINT_NUM_MAX_INDENT)) {
@@ -2459,26 +2459,26 @@ int wolfSSL_RSA_print(WOLFSSL_BIO* bio, WOLFSSL_RSA* rsa, int indent)
         key = (RsaKey*)rsa->internal;
 
         /* Get size in bits of key for printing out. */
-        sz = wolfSSL_RSA_bits(rsa);
+        sz = cI_RSA_bits(rsa);
         if (sz <= 0) {
-            WOLFSSL_ERROR_MSG("Error getting RSA key size");
+            CI_ERROR_MSG("Error getting RSA key size");
             ret = 0;
         }
     }
     if (ret == 1) {
         /* Print any indent spaces. */
-        ret = wolfssl_print_indent(bio, line, sizeof(line), indent);
+        ret = ci_print_indent(bio, line, sizeof(line), indent);
     }
     if (ret == 1) {
         /* Print header line. */
         int len = XSNPRINTF(line, sizeof(line), "\nRSA %s: (%d bit)\n",
             (!mp_iszero(&key->d)) ? "Private-Key" : "Public-Key", sz);
         if (len >= (int)sizeof(line)) {
-            WOLFSSL_ERROR_MSG("Buffer overflow while formatting key preamble");
+            CI_ERROR_MSG("Buffer overflow while formatting key preamble");
             ret = 0;
         }
         else {
-            if (wolfSSL_BIO_write(bio, line, len) <= 0) {
+            if (cI_BIO_write(bio, line, len) <= 0) {
                 ret = 0;
             }
         }
@@ -2513,16 +2513,16 @@ int wolfSSL_RSA_print(WOLFSSL_BIO* bio, WOLFSSL_RSA* rsa, int indent)
                 num = &key->u;
                 break;
             default:
-                WOLFSSL_ERROR_MSG("Bad index value");
+                CI_ERROR_MSG("Bad index value");
         }
 
         if (i == 1) {
             /* Print exponent as a 32-bit value. */
-            ret = wolfssl_print_value(bio, num, name[i], indent);
+            ret = ci_print_value(bio, num, name[i], indent);
         }
         else if (!mp_iszero(num)) {
             /* Print name and MP integer. */
-            ret = wolfssl_print_number(bio, num, name[i], indent);
+            ret = ci_print_number(bio, num, name[i], indent);
         }
     }
 
@@ -2543,15 +2543,15 @@ int wolfSSL_RSA_print(WOLFSSL_BIO* bio, WOLFSSL_RSA* rsa, int indent)
  * @return  1 on success.
  * @return  0 on failure.
  */
-int SetRsaExternal(WOLFSSL_RSA* rsa)
+int SetRsaExternal(CI_RSA* rsa)
 {
     int ret = 1;
 
-    WOLFSSL_ENTER("SetRsaExternal");
+    CI_ENTER("SetRsaExternal");
 
     /* Validate parameters. */
     if ((rsa == NULL) || (rsa->internal == NULL)) {
-        WOLFSSL_ERROR_MSG("rsa key NULL error");
+        CI_ERROR_MSG("rsa key NULL error");
         ret = -1;
     }
 
@@ -2559,60 +2559,60 @@ int SetRsaExternal(WOLFSSL_RSA* rsa)
         RsaKey* key = (RsaKey*)rsa->internal;
 
         /* Copy modulus. */
-        ret = wolfssl_bn_set_value(&rsa->n, &key->n);
+        ret = ci_bn_set_value(&rsa->n, &key->n);
         if (ret != 1) {
-            WOLFSSL_ERROR_MSG("rsa n error");
+            CI_ERROR_MSG("rsa n error");
         }
         if (ret == 1) {
             /* Copy public exponent. */
-            ret = wolfssl_bn_set_value(&rsa->e, &key->e);
+            ret = ci_bn_set_value(&rsa->e, &key->e);
             if (ret != 1) {
-                WOLFSSL_ERROR_MSG("rsa e error");
+                CI_ERROR_MSG("rsa e error");
             }
         }
 
         if (key->type == RSA_PRIVATE) {
             if (ret == 1) {
                 /* Copy private exponent. */
-                ret = wolfssl_bn_set_value(&rsa->d, &key->d);
+                ret = ci_bn_set_value(&rsa->d, &key->d);
                 if (ret != 1) {
-                    WOLFSSL_ERROR_MSG("rsa d error");
+                    CI_ERROR_MSG("rsa d error");
                 }
             }
             if (ret == 1) {
                 /* Copy first prime. */
-                ret = wolfssl_bn_set_value(&rsa->p, &key->p);
+                ret = ci_bn_set_value(&rsa->p, &key->p);
                 if (ret != 1) {
-                    WOLFSSL_ERROR_MSG("rsa p error");
+                    CI_ERROR_MSG("rsa p error");
                 }
             }
             if (ret == 1) {
                 /* Copy second prime. */
-                ret = wolfssl_bn_set_value(&rsa->q, &key->q);
+                ret = ci_bn_set_value(&rsa->q, &key->q);
                 if (ret != 1) {
-                    WOLFSSL_ERROR_MSG("rsa q error");
+                    CI_ERROR_MSG("rsa q error");
                 }
             }
         #ifndef RSA_LOW_MEM
             if (ret == 1) {
                 /* Copy d mod p-1. */
-                ret = wolfssl_bn_set_value(&rsa->dmp1, &key->dP);
+                ret = ci_bn_set_value(&rsa->dmp1, &key->dP);
                 if (ret != 1) {
-                    WOLFSSL_ERROR_MSG("rsa dP error");
+                    CI_ERROR_MSG("rsa dP error");
                 }
             }
             if (ret == 1) {
                 /* Copy d mod q-1. */
-                ret = wolfssl_bn_set_value(&rsa->dmq1, &key->dQ);
+                ret = ci_bn_set_value(&rsa->dmq1, &key->dQ);
                 if (ret != 1) {
-                    WOLFSSL_ERROR_MSG("rsa dq error");
+                    CI_ERROR_MSG("rsa dq error");
                 }
             }
             if (ret == 1) {
                 /* Copy 1/q mod p. */
-                ret = wolfssl_bn_set_value(&rsa->iqmp, &key->u);
+                ret = ci_bn_set_value(&rsa->iqmp, &key->u);
                 if (ret != 1) {
-                    WOLFSSL_ERROR_MSG("rsa u error");
+                    CI_ERROR_MSG("rsa u error");
                 }
             }
         #endif /* !RSA_LOW_MEM */
@@ -2639,15 +2639,15 @@ int SetRsaExternal(WOLFSSL_RSA* rsa)
  * @return  1 on success.
  * @return  0 on failure.
  */
-int SetRsaInternal(WOLFSSL_RSA* rsa)
+int SetRsaInternal(CI_RSA* rsa)
 {
     int ret = 1;
 
-    WOLFSSL_ENTER("SetRsaInternal");
+    CI_ENTER("SetRsaInternal");
 
     /* Validate parameters. */
     if ((rsa == NULL) || (rsa->internal == NULL)) {
-        WOLFSSL_ERROR_MSG("rsa key NULL error");
+        CI_ERROR_MSG("rsa key NULL error");
         ret = -1;
     }
 
@@ -2655,15 +2655,15 @@ int SetRsaInternal(WOLFSSL_RSA* rsa)
         RsaKey* key = (RsaKey*)rsa->internal;
 
         /* Copy down modulus if available. */
-        if ((rsa->n != NULL) && (wolfssl_bn_get_value(rsa->n, &key->n) != 1)) {
-            WOLFSSL_ERROR_MSG("rsa n key error");
+        if ((rsa->n != NULL) && (ci_bn_get_value(rsa->n, &key->n) != 1)) {
+            CI_ERROR_MSG("rsa n key error");
             ret = -1;
         }
 
         /* Copy down public exponent if available. */
         if ((ret == 1) && (rsa->e != NULL) &&
-                (wolfssl_bn_get_value(rsa->e, &key->e) != 1)) {
-            WOLFSSL_ERROR_MSG("rsa e key error");
+                (ci_bn_get_value(rsa->e, &key->e) != 1)) {
+            CI_ERROR_MSG("rsa e key error");
             ret = -1;
         }
 
@@ -2672,8 +2672,8 @@ int SetRsaInternal(WOLFSSL_RSA* rsa)
 
         /* Copy down private exponent if available. */
         if ((ret == 1) && (rsa->d != NULL)) {
-            if (wolfssl_bn_get_value(rsa->d, &key->d) != 1) {
-                WOLFSSL_ERROR_MSG("rsa d key error");
+            if (ci_bn_get_value(rsa->d, &key->d) != 1) {
+                CI_ERROR_MSG("rsa d key error");
                 ret = -1;
             }
             else {
@@ -2684,37 +2684,37 @@ int SetRsaInternal(WOLFSSL_RSA* rsa)
 
         /* Copy down first prime if available. */
         if ((ret == 1) && (rsa->p != NULL) &&
-                (wolfssl_bn_get_value(rsa->p, &key->p) != 1)) {
-            WOLFSSL_ERROR_MSG("rsa p key error");
+                (ci_bn_get_value(rsa->p, &key->p) != 1)) {
+            CI_ERROR_MSG("rsa p key error");
             ret = -1;
         }
 
         /* Copy down second prime if available. */
         if ((ret == 1) && (rsa->q != NULL) &&
-                (wolfssl_bn_get_value(rsa->q, &key->q) != 1)) {
-            WOLFSSL_ERROR_MSG("rsa q key error");
+                (ci_bn_get_value(rsa->q, &key->q) != 1)) {
+            CI_ERROR_MSG("rsa q key error");
             ret = -1;
         }
 
     #ifndef RSA_LOW_MEM
         /* Copy down d mod p-1 if available. */
         if ((ret == 1) && (rsa->dmp1 != NULL) &&
-                (wolfssl_bn_get_value(rsa->dmp1, &key->dP) != 1)) {
-            WOLFSSL_ERROR_MSG("rsa dP key error");
+                (ci_bn_get_value(rsa->dmp1, &key->dP) != 1)) {
+            CI_ERROR_MSG("rsa dP key error");
             ret = -1;
         }
 
         /* Copy down d mod q-1 if available. */
         if ((ret == 1) && (rsa->dmq1 != NULL) &&
-                (wolfssl_bn_get_value(rsa->dmq1, &key->dQ) != 1)) {
-            WOLFSSL_ERROR_MSG("rsa dQ key error");
+                (ci_bn_get_value(rsa->dmq1, &key->dQ) != 1)) {
+            CI_ERROR_MSG("rsa dQ key error");
             ret = -1;
         }
 
         /* Copy down 1/q mod p if available. */
         if ((ret == 1) && (rsa->iqmp != NULL) &&
-                (wolfssl_bn_get_value(rsa->iqmp, &key->u) != 1)) {
-            WOLFSSL_ERROR_MSG("rsa u key error");
+                (ci_bn_get_value(rsa->iqmp, &key->u) != 1)) {
+            CI_ERROR_MSG("rsa u key error");
             ret = -1;
         }
     #endif /* !RSA_LOW_MEM */
@@ -2734,7 +2734,7 @@ int SetRsaInternal(WOLFSSL_RSA* rsa)
  * @param [in]      meth  RSA method.
  * @return  1 always.
  */
-int wolfSSL_RSA_set_method(WOLFSSL_RSA *rsa, WOLFSSL_RSA_METHOD *meth)
+int cI_RSA_set_method(CI_RSA *rsa, CI_RSA_METHOD *meth)
 {
     if (rsa != NULL) {
         /* Store the method into object. */
@@ -2752,7 +2752,7 @@ int wolfSSL_RSA_set_method(WOLFSSL_RSA *rsa, WOLFSSL_RSA_METHOD *meth)
  * @return  RSA method on success.
  * @return  NULL when RSA is NULL or no method set.
  */
-const WOLFSSL_RSA_METHOD* wolfSSL_RSA_get_method(const WOLFSSL_RSA *rsa)
+const CI_RSA_METHOD* cI_RSA_get_method(const CI_RSA *rsa)
 {
     return (rsa != NULL) ? rsa->meth : NULL;
 }
@@ -2765,15 +2765,15 @@ const WOLFSSL_RSA_METHOD* wolfSSL_RSA_get_method(const WOLFSSL_RSA *rsa)
  * @return  RSA modulus size in bytes.
  * @return  0 on error.
  */
-int wolfSSL_RSA_size(const WOLFSSL_RSA* rsa)
+int cI_RSA_size(const CI_RSA* rsa)
 {
     int ret = 0;
 
-    WOLFSSL_ENTER("wolfSSL_RSA_size");
+    CI_ENTER("cI_RSA_size");
 
     if (rsa != NULL) {
         /* Make sure we have set the RSA values into wolfCrypt RSA key. */
-        if (rsa->inSet || (SetRsaInternal((WOLFSSL_RSA*)rsa) == 1)) {
+        if (rsa->inSet || (SetRsaInternal((CI_RSA*)rsa) == 1)) {
             /* Get key size in bytes using wolfCrypt RSA key. */
             ret = wc_RsaEncryptSize((RsaKey*)rsa->internal);
         }
@@ -2790,15 +2790,15 @@ int wolfSSL_RSA_size(const WOLFSSL_RSA* rsa)
  * @return  RSA modulus size in bits.
  * @return  0 on error.
  */
-int wolfSSL_RSA_bits(const WOLFSSL_RSA* rsa)
+int cI_RSA_bits(const CI_RSA* rsa)
 {
     int ret = 0;
 
-    WOLFSSL_ENTER("wolfSSL_RSA_bits");
+    CI_ENTER("cI_RSA_bits");
 
     if (rsa != NULL) {
         /* Get number of bits in external modulus. */
-        ret = wolfSSL_BN_num_bits(rsa->n);
+        ret = cI_BN_num_bits(rsa->n);
     }
 
     return ret;
@@ -2813,11 +2813,11 @@ int wolfSSL_RSA_bits(const WOLFSSL_RSA* rsa)
  * @param [out] dmq1  BN that is d mod (q - 1). May be NULL.
  * @param [out] iqmp  BN that is 1/q mod p. May be NULL.
  */
-void wolfSSL_RSA_get0_crt_params(const WOLFSSL_RSA *rsa,
-    const WOLFSSL_BIGNUM **dmp1, const WOLFSSL_BIGNUM **dmq1,
-    const WOLFSSL_BIGNUM **iqmp)
+void cI_RSA_get0_crt_params(const CI_RSA *rsa,
+    const CI_BIGNUM **dmp1, const CI_BIGNUM **dmq1,
+    const CI_BIGNUM **iqmp)
 {
-    WOLFSSL_ENTER("wolfSSL_RSA_get0_crt_params");
+    CI_ENTER("cI_RSA_get0_crt_params");
 
     /* For any parameters not NULL, return the BN from the key or NULL. */
     if (dmp1 != NULL) {
@@ -2843,33 +2843,33 @@ void wolfSSL_RSA_get0_crt_params(const WOLFSSL_RSA *rsa,
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_RSA_set0_crt_params(WOLFSSL_RSA *rsa, WOLFSSL_BIGNUM *dmp1,
-                                WOLFSSL_BIGNUM *dmq1, WOLFSSL_BIGNUM *iqmp)
+int cI_RSA_set0_crt_params(CI_RSA *rsa, CI_BIGNUM *dmp1,
+                                CI_BIGNUM *dmq1, CI_BIGNUM *iqmp)
 {
     int ret = 1;
 
-    WOLFSSL_ENTER("wolfSSL_RSA_set0_crt_params");
+    CI_ENTER("cI_RSA_set0_crt_params");
 
     /* If a param is NULL in rsa then it must be non-NULL in the
      * corresponding user input. */
     if ((rsa == NULL) || ((rsa->dmp1 == NULL) && (dmp1 == NULL)) ||
             ((rsa->dmq1 == NULL) && (dmq1 == NULL)) ||
             ((rsa->iqmp == NULL) && (iqmp == NULL))) {
-        WOLFSSL_ERROR_MSG("Bad parameters");
+        CI_ERROR_MSG("Bad parameters");
         ret = 0;
     }
     if (ret == 1) {
         /* Replace the BNs. */
         if (dmp1 != NULL) {
-            wolfSSL_BN_clear_free(rsa->dmp1);
+            cI_BN_clear_free(rsa->dmp1);
             rsa->dmp1 = dmp1;
         }
         if (dmq1 != NULL) {
-            wolfSSL_BN_clear_free(rsa->dmq1);
+            cI_BN_clear_free(rsa->dmq1);
             rsa->dmq1 = dmq1;
         }
         if (iqmp != NULL) {
-            wolfSSL_BN_clear_free(rsa->iqmp);
+            cI_BN_clear_free(rsa->iqmp);
             rsa->iqmp = iqmp;
         }
 
@@ -2897,10 +2897,10 @@ int wolfSSL_RSA_set0_crt_params(WOLFSSL_RSA *rsa, WOLFSSL_BIGNUM *dmp1,
  * @param [out] p    BN that is first prime. May be NULL.
  * @param [out] q    BN that is second prime. May be NULL.
  */
-void wolfSSL_RSA_get0_factors(const WOLFSSL_RSA *rsa, const WOLFSSL_BIGNUM **p,
-                              const WOLFSSL_BIGNUM **q)
+void cI_RSA_get0_factors(const CI_RSA *rsa, const CI_BIGNUM **p,
+                              const CI_BIGNUM **q)
 {
-    WOLFSSL_ENTER("wolfSSL_RSA_get0_factors");
+    CI_ENTER("cI_RSA_get0_factors");
 
     /* For any primes not NULL, return the BN from the key or NULL. */
     if (p != NULL) {
@@ -2921,28 +2921,28 @@ void wolfSSL_RSA_get0_factors(const WOLFSSL_RSA *rsa, const WOLFSSL_BIGNUM **p,
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_RSA_set0_factors(WOLFSSL_RSA *rsa, WOLFSSL_BIGNUM *p,
-    WOLFSSL_BIGNUM *q)
+int cI_RSA_set0_factors(CI_RSA *rsa, CI_BIGNUM *p,
+    CI_BIGNUM *q)
 {
     int ret = 1;
 
-    WOLFSSL_ENTER("wolfSSL_RSA_set0_factors");
+    CI_ENTER("cI_RSA_set0_factors");
 
     /* If a param is null in r then it must be non-null in the
      * corresponding user input. */
     if (rsa == NULL || ((rsa->p == NULL) && (p == NULL)) ||
             ((rsa->q == NULL) && (q == NULL))) {
-        WOLFSSL_ERROR_MSG("Bad parameters");
+        CI_ERROR_MSG("Bad parameters");
         ret = 0;
     }
     if (ret == 1) {
         /* Replace the BNs. */
         if (p != NULL) {
-            wolfSSL_BN_clear_free(rsa->p);
+            cI_BN_clear_free(rsa->p);
             rsa->p = p;
         }
         if (q != NULL) {
-            wolfSSL_BN_clear_free(rsa->q);
+            cI_BN_clear_free(rsa->q);
             rsa->q = q;
         }
 
@@ -2969,10 +2969,10 @@ int wolfSSL_RSA_set0_factors(WOLFSSL_RSA *rsa, WOLFSSL_BIGNUM *p,
  * @param [out] e    BN that is the public exponent. May be NULL.
  * @param [out] d    BN that is the private exponent. May be NULL.
  */
-void wolfSSL_RSA_get0_key(const WOLFSSL_RSA *rsa, const WOLFSSL_BIGNUM **n,
-    const WOLFSSL_BIGNUM **e, const WOLFSSL_BIGNUM **d)
+void cI_RSA_get0_key(const CI_RSA *rsa, const CI_BIGNUM **n,
+    const CI_BIGNUM **e, const CI_BIGNUM **d)
 {
-    WOLFSSL_ENTER("wolfSSL_RSA_get0_key");
+    CI_ENTER("cI_RSA_get0_key");
 
     /* For any parameters not NULL, return the BN from the key or NULL. */
     if (n != NULL) {
@@ -2998,8 +2998,8 @@ void wolfSSL_RSA_get0_key(const WOLFSSL_RSA *rsa, const WOLFSSL_BIGNUM **n,
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_RSA_set0_key(WOLFSSL_RSA *rsa, WOLFSSL_BIGNUM *n, WOLFSSL_BIGNUM *e,
-     WOLFSSL_BIGNUM *d)
+int cI_RSA_set0_key(CI_RSA *rsa, CI_BIGNUM *n, CI_BIGNUM *e,
+     CI_BIGNUM *d)
 {
     int ret = 1;
 
@@ -3014,16 +3014,16 @@ int wolfSSL_RSA_set0_key(WOLFSSL_RSA *rsa, WOLFSSL_BIGNUM *n, WOLFSSL_BIGNUM *e,
     if (ret == 1) {
         /* Replace the BNs. */
         if (n != NULL) {
-            wolfSSL_BN_free(rsa->n);
+            cI_BN_free(rsa->n);
             rsa->n = n;
         }
         if (e != NULL) {
-            wolfSSL_BN_free(rsa->e);
+            cI_BN_free(rsa->e);
             rsa->e = e;
         }
         if (d != NULL) {
             /* Private key is sensitive data. */
-            wolfSSL_BN_clear_free(rsa->d);
+            cI_BN_clear_free(rsa->d);
             rsa->d = d;
         }
 
@@ -3051,7 +3051,7 @@ int wolfSSL_RSA_set0_key(WOLFSSL_RSA *rsa, WOLFSSL_BIGNUM *n, WOLFSSL_BIGNUM *e,
  * @return  Flags set in RSA key on success.
  * @return  0 when RSA key is NULL.
  */
-int wolfSSL_RSA_flags(const WOLFSSL_RSA *rsa)
+int cI_RSA_flags(const CI_RSA *rsa)
 {
     int ret = 0;
 
@@ -3068,7 +3068,7 @@ int wolfSSL_RSA_flags(const WOLFSSL_RSA *rsa)
  * @param [in, out] rsa    RSA key.
  * @param [in]      flags  Flags to set.
  */
-void wolfSSL_RSA_set_flags(WOLFSSL_RSA *rsa, int flags)
+void cI_RSA_set_flags(CI_RSA *rsa, int flags)
 {
     /* Add the flags into RSA key if available. */
     if (rsa != NULL) {
@@ -3081,7 +3081,7 @@ void wolfSSL_RSA_set_flags(WOLFSSL_RSA *rsa, int flags)
  * @param [in, out] rsa    RSA key.
  * @param [in]      flags  Flags to clear.
  */
-void wolfSSL_RSA_clear_flags(WOLFSSL_RSA *rsa, int flags)
+void cI_RSA_clear_flags(CI_RSA *rsa, int flags)
 {
     /* Clear the flags passed in that are on the RSA key if available. */
     if (rsa != NULL) {
@@ -3095,7 +3095,7 @@ void wolfSSL_RSA_clear_flags(WOLFSSL_RSA *rsa, int flags)
  * @return  Matching flags of RSA key on success.
  * @return  0 when RSA key is NULL.
  */
-int wolfSSL_RSA_test_flags(const WOLFSSL_RSA *rsa, int flags)
+int cI_RSA_test_flags(const CI_RSA *rsa, int flags)
 {
     /* Return the flags passed in that are set on the RSA key if available. */
     return (rsa != NULL) ?  (rsa->flags & flags) : 0;
@@ -3108,13 +3108,13 @@ int wolfSSL_RSA_test_flags(const WOLFSSL_RSA *rsa, int flags)
  * @return  Extra data (anonymous type) on success.
  * @return  NULL on failure.
  */
-void* wolfSSL_RSA_get_ex_data(const WOLFSSL_RSA *rsa, int idx)
+void* cI_RSA_get_ex_data(const CI_RSA *rsa, int idx)
 {
-    WOLFSSL_ENTER("wolfSSL_RSA_get_ex_data");
+    CI_ENTER("cI_RSA_get_ex_data");
 
 #ifdef HAVE_EX_DATA
     return (rsa == NULL) ? NULL :
-        wolfSSL_CRYPTO_get_ex_data(&rsa->ex_data, idx);
+        cI_CRYPTO_get_ex_data(&rsa->ex_data, idx);
 #else
     (void)rsa;
     (void)idx;
@@ -3131,13 +3131,13 @@ void* wolfSSL_RSA_get_ex_data(const WOLFSSL_RSA *rsa, int idx)
  * @return 1 on success.
  * @return 0 on failure.
  */
-int wolfSSL_RSA_set_ex_data(WOLFSSL_RSA *rsa, int idx, void *data)
+int cI_RSA_set_ex_data(CI_RSA *rsa, int idx, void *data)
 {
-    WOLFSSL_ENTER("wolfSSL_RSA_set_ex_data");
+    CI_ENTER("cI_RSA_set_ex_data");
 
 #ifdef HAVE_EX_DATA
     return (rsa == NULL) ? 0 :
-        wolfSSL_CRYPTO_set_ex_data(&rsa->ex_data, idx, data);
+        cI_CRYPTO_set_ex_data(&rsa->ex_data, idx, data);
 #else
     (void)rsa;
     (void)idx;
@@ -3159,13 +3159,13 @@ int wolfSSL_RSA_set_ex_data(WOLFSSL_RSA *rsa, int idx, void *data)
  * @return 1 on success.
  * @return 0 on failure.
  */
-int wolfSSL_RSA_set_ex_data_with_cleanup(WOLFSSL_RSA *rsa, int idx, void *data,
-    wolfSSL_ex_data_cleanup_routine_t freeCb)
+int cI_RSA_set_ex_data_with_cleanup(CI_RSA *rsa, int idx, void *data,
+    cI_ex_data_cleanup_routine_t freeCb)
 {
-    WOLFSSL_ENTER("wolfSSL_RSA_set_ex_data_with_cleanup");
+    CI_ENTER("cI_RSA_set_ex_data_with_cleanup");
 
     return (rsa == NULL) ? 0 :
-        wolfSSL_CRYPTO_set_ex_data_with_cleanup(&rsa->ex_data, idx, data,
+        cI_CRYPTO_set_ex_data_with_cleanup(&rsa->ex_data, idx, data,
             freeCb);
 }
 #endif /* HAVE_EX_DATA_CLEANUP_HOOKS */
@@ -3174,18 +3174,18 @@ int wolfSSL_RSA_set_ex_data_with_cleanup(WOLFSSL_RSA *rsa, int idx, void *data,
  * RSA check key APIs
  */
 
-#ifdef WOLFSSL_RSA_KEY_CHECK
+#ifdef CI_RSA_KEY_CHECK
 /* Check that the RSA key is valid using wolfCrypt.
  *
  * @param [in] rsa  RSA key.
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_RSA_check_key(const WOLFSSL_RSA* rsa)
+int cI_RSA_check_key(const CI_RSA* rsa)
 {
     int ret = 1;
 
-    WOLFSSL_ENTER("wolfSSL_RSA_check_key");
+    CI_ENTER("cI_RSA_check_key");
 
     /* Validate parameters. */
     if ((rsa == NULL) || (rsa->internal == NULL)) {
@@ -3199,11 +3199,11 @@ int wolfSSL_RSA_check_key(const WOLFSSL_RSA* rsa)
         ret = 0;
     }
 
-    WOLFSSL_LEAVE("wolfSSL_RSA_check_key", ret);
+    CI_LEAVE("cI_RSA_check_key", ret);
 
     return ret;
 }
-#endif /* WOLFSSL_RSA_KEY_CHECK */
+#endif /* CI_RSA_KEY_CHECK */
 
 /*
  * RSA generate APIs
@@ -3213,7 +3213,7 @@ int wolfSSL_RSA_check_key(const WOLFSSL_RSA* rsa)
  *
  * If not able, then get the global if possible.
  * *tmpRng must not be an initialized RNG.
- * *tmpRng is allocated when WOLFSSL_SMALL_STACK is defined and an RNG isn't
+ * *tmpRng is allocated when CI_SMALL_STACK is defined and an RNG isn't
  * associated with the wolfCrypt RSA key.
  *
  * @param [in]  rsa         RSA key.
@@ -3223,7 +3223,7 @@ int wolfSSL_RSA_check_key(const WOLFSSL_RSA* rsa)
  * @return  A wolfCrypt RNG to use on success.
  * @return  NULL on error.
  */
-WC_RNG* WOLFSSL_RSA_GetRNG(WOLFSSL_RSA* rsa, WC_RNG** tmpRng, int* initTmpRng)
+WC_RNG* CI_RSA_GetRNG(CI_RSA* rsa, WC_RNG** tmpRng, int* initTmpRng)
 {
     WC_RNG* rng = NULL;
     int err = 0;
@@ -3243,7 +3243,7 @@ WC_RNG* WOLFSSL_RSA_GetRNG(WOLFSSL_RSA* rsa, WC_RNG** tmpRng, int* initTmpRng)
     }
     if ((!err) && (rng == NULL) && (tmpRng != NULL)) {
         /* Make an RNG with tmpRng or get global. */
-        rng = wolfssl_make_rng(*tmpRng, initTmpRng);
+        rng = ci_make_rng(*tmpRng, initTmpRng);
         if ((rng != NULL) && *initTmpRng) {
             *tmpRng = rng;
         }
@@ -3259,14 +3259,14 @@ WC_RNG* WOLFSSL_RSA_GetRNG(WOLFSSL_RSA* rsa, WC_RNG** tmpRng, int* initTmpRng)
  * @param [in]      e     A BN object holding the public exponent to use.
  * @param [in]      cb    Status callback. Unused.
  * @return 0 on success.
- * @return wolfSSL native error code on error.
+ * @return cI native error code on error.
  */
-static int wolfssl_rsa_generate_key_native(WOLFSSL_RSA* rsa, int bits,
-    WOLFSSL_BIGNUM* e, void* cb)
+static int ci_rsa_generate_key_native(CI_RSA* rsa, int bits,
+    CI_BIGNUM* e, void* cb)
 {
-#ifdef WOLFSSL_KEY_GEN
+#ifdef CI_KEY_GEN
     int ret = 0;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     WC_RNG* tmpRng = NULL;
 #else
     WC_RNG  _tmpRng[1];
@@ -3279,23 +3279,23 @@ static int wolfssl_rsa_generate_key_native(WOLFSSL_RSA* rsa, int bits,
 
     (void)cb;
 
-    WOLFSSL_ENTER("wolfssl_rsa_generate_key_native");
+    CI_ENTER("ci_rsa_generate_key_native");
 
-#ifdef WOLFSSL_KEY_GEN
+#ifdef CI_KEY_GEN
     /* Get RNG in wolfCrypt RSA key or initialize a new one (or global). */
-    rng = WOLFSSL_RSA_GetRNG(rsa, (WC_RNG**)&tmpRng, &initTmpRng);
+    rng = CI_RSA_GetRNG(rsa, (WC_RNG**)&tmpRng, &initTmpRng);
     if (rng == NULL) {
         /* Something went wrong so return memory error. */
         ret = MEMORY_E;
     }
-    if ((ret == 0) && ((en = (long)wolfSSL_BN_get_word(e)) <= 0)) {
+    if ((ret == 0) && ((en = (long)cI_BN_get_word(e)) <= 0)) {
         ret = BAD_FUNC_ARG;
     }
     if (ret == 0) {
         /* Generate an RSA key. */
         ret = wc_MakeRsaKey((RsaKey*)rsa->internal, bits, en, rng);
         if (ret != MP_OKAY) {
-            WOLFSSL_ERROR_MSG("wc_MakeRsaKey failed");
+            CI_ERROR_MSG("wc_MakeRsaKey failed");
         }
     }
     if (ret == 0) {
@@ -3313,18 +3313,18 @@ static int wolfssl_rsa_generate_key_native(WOLFSSL_RSA* rsa, int bits,
         }
     }
 
-    /* Finalize RNG if initialized in WOLFSSL_RSA_GetRNG(). */
+    /* Finalize RNG if initialized in CI_RSA_GetRNG(). */
     if (initTmpRng) {
         wc_FreeRng(tmpRng);
     }
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     /* Dispose of any allocated RNG. */
     XFREE(tmpRng, NULL, DYNAMIC_TYPE_RNG);
 #endif
 
     return ret;
 #else
-    WOLFSSL_ERROR_MSG("No Key Gen built in");
+    CI_ERROR_MSG("No Key Gen built in");
 
     (void)rsa;
     (void)e;
@@ -3347,52 +3347,52 @@ static int wolfssl_rsa_generate_key_native(WOLFSSL_RSA* rsa, int bits,
  * @return  A new RSA key on success.
  * @return  NULL on failure.
  */
-WOLFSSL_RSA* wolfSSL_RSA_generate_key(int bits, unsigned long e,
+CI_RSA* cI_RSA_generate_key(int bits, unsigned long e,
     void(*cb)(int, int, void*), void* data)
 {
-    WOLFSSL_RSA*    rsa = NULL;
-    WOLFSSL_BIGNUM* bn  = NULL;
+    CI_RSA*    rsa = NULL;
+    CI_BIGNUM* bn  = NULL;
     int             err = 0;
 
-    WOLFSSL_ENTER("wolfSSL_RSA_generate_key");
+    CI_ENTER("cI_RSA_generate_key");
 
     (void)cb;
     (void)data;
 
     /* Validate bits. */
     if (bits < 0) {
-        WOLFSSL_ERROR_MSG("Bad argument: bits was less than 0");
+        CI_ERROR_MSG("Bad argument: bits was less than 0");
         err = 1;
     }
     /* Create a new BN to hold public exponent - for when wolfCrypt supports
      * longer values. */
-    if ((!err) && ((bn = wolfSSL_BN_new()) == NULL)) {
-        WOLFSSL_ERROR_MSG("Error creating big number");
+    if ((!err) && ((bn = cI_BN_new()) == NULL)) {
+        CI_ERROR_MSG("Error creating big number");
         err = 1;
     }
     /* Set public exponent. */
-    if ((!err) && (wolfSSL_BN_set_word(bn, e) != 1)) {
-        WOLFSSL_ERROR_MSG("Error using e value");
+    if ((!err) && (cI_BN_set_word(bn, e) != 1)) {
+        CI_ERROR_MSG("Error using e value");
         err = 1;
     }
 
     /* Create an RSA key object to hold generated key. */
-    if ((!err) && ((rsa = wolfSSL_RSA_new()) == NULL)) {
-        WOLFSSL_ERROR_MSG("memory error");
+    if ((!err) && ((rsa = cI_RSA_new()) == NULL)) {
+        CI_ERROR_MSG("memory error");
         err = 1;
     }
     while (!err) {
         int ret;
 
         /* Use wolfCrypt to generate RSA key. */
-        ret = wolfssl_rsa_generate_key_native(rsa, bits, bn, NULL);
+        ret = ci_rsa_generate_key_native(rsa, bits, bn, NULL);
     #ifdef HAVE_FIPS
         /* Keep trying if failed to find a prime. */
         if (ret == WC_NO_ERR_TRACE(PRIME_GEN_E)) {
             continue;
         }
     #endif
-        if (ret != WOLFSSL_ERROR_NONE) {
+        if (ret != CI_ERROR_NONE) {
             /* Unrecoverable error in generation. */
             err = 1;
         }
@@ -3401,12 +3401,12 @@ WOLFSSL_RSA* wolfSSL_RSA_generate_key(int bits, unsigned long e,
     }
     if (err) {
         /* Dispose of RSA key object if generation didn't work. */
-        wolfSSL_RSA_free(rsa);
+        cI_RSA_free(rsa);
         /* Returning NULL on error. */
         rsa = NULL;
     }
     /* Dispose of the temporary BN used for the public exponent. */
-    wolfSSL_BN_free(bn);
+    cI_BN_free(bn);
 
     return rsa;
 }
@@ -3423,27 +3423,27 @@ WOLFSSL_RSA* wolfSSL_RSA_generate_key(int bits, unsigned long e,
  * @return 1 on success.
  * @return 0 on failure.
  */
-int wolfSSL_RSA_generate_key_ex(WOLFSSL_RSA* rsa, int bits, WOLFSSL_BIGNUM* e,
+int cI_RSA_generate_key_ex(CI_RSA* rsa, int bits, CI_BIGNUM* e,
     void* cb)
 {
     int ret = 1;
 
     /* Validate parameters. */
     if ((rsa == NULL) || (rsa->internal == NULL)) {
-        WOLFSSL_ERROR_MSG("bad arguments");
+        CI_ERROR_MSG("bad arguments");
         ret = 0;
     }
     else {
         for (;;) {
             /* Use wolfCrypt to generate RSA key. */
-            int gen_ret = wolfssl_rsa_generate_key_native(rsa, bits, e, cb);
+            int gen_ret = ci_rsa_generate_key_native(rsa, bits, e, cb);
         #ifdef HAVE_FIPS
             /* Keep trying again if public key value didn't work. */
             if (gen_ret == WC_NO_ERR_TRACE(PRIME_GEN_E)) {
                 continue;
             }
         #endif
-            if (gen_ret != WOLFSSL_ERROR_NONE) {
+            if (gen_ret != CI_ERROR_NONE) {
                 /* Unrecoverable error in generation. */
                 ret = 0;
             }
@@ -3461,8 +3461,8 @@ int wolfSSL_RSA_generate_key_ex(WOLFSSL_RSA* rsa, int bits, WOLFSSL_BIGNUM* e,
  * RSA padding APIs
  */
 
-#if defined(WC_RSA_PSS) && (defined(OPENSSL_ALL) || defined(WOLFSSL_ASIO) || \
-        defined(WOLFSSL_HAPROXY) || defined(WOLFSSL_NGINX))
+#if defined(WC_RSA_PSS) && (defined(OPENSSL_ALL) || defined(CI_ASIO) || \
+        defined(CI_HAPROXY) || defined(CI_NGINX))
 #if !defined(HAVE_FIPS) || FIPS_VERSION_GT(2,0)
 /* Add PKCS#1 PSS padding to hash.
  *
@@ -3501,8 +3501,8 @@ int wolfSSL_RSA_generate_key_ex(WOLFSSL_RSA* rsa, int bits, WOLFSSL_BIGNUM* e,
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_RSA_padding_add_PKCS1_PSS(WOLFSSL_RSA *rsa, unsigned char *em,
-    const unsigned char *mHash, const WOLFSSL_EVP_MD *hashAlg, int saltLen)
+int cI_RSA_padding_add_PKCS1_PSS(CI_RSA *rsa, unsigned char *em,
+    const unsigned char *mHash, const CI_EVP_MD *hashAlg, int saltLen)
 {
     int ret = 1;
     enum wc_HashType hashType;
@@ -3511,14 +3511,14 @@ int wolfSSL_RSA_padding_add_PKCS1_PSS(WOLFSSL_RSA *rsa, unsigned char *em,
     int mgf = 0;
     int initTmpRng = 0;
     WC_RNG *rng = NULL;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     WC_RNG* tmpRng = NULL;
 #else
     WC_RNG  _tmpRng[1];
     WC_RNG* tmpRng = _tmpRng;
 #endif
 
-    WOLFSSL_ENTER("wolfSSL_RSA_padding_add_PKCS1_PSS");
+    CI_ENTER("cI_RSA_padding_add_PKCS1_PSS");
 
     /* Validate parameters. */
     if ((rsa == NULL) || (em == NULL) || (mHash == NULL) || (hashAlg == NULL)) {
@@ -3527,9 +3527,9 @@ int wolfSSL_RSA_padding_add_PKCS1_PSS(WOLFSSL_RSA *rsa, unsigned char *em,
 
     if (ret == 1) {
         /* Get/create an RNG. */
-        rng = WOLFSSL_RSA_GetRNG(rsa, (WC_RNG**)&tmpRng, &initTmpRng);
+        rng = CI_RSA_GetRNG(rsa, (WC_RNG**)&tmpRng, &initTmpRng);
         if (rng == NULL) {
-            WOLFSSL_ERROR_MSG("WOLFSSL_RSA_GetRNG error");
+            CI_ERROR_MSG("CI_RSA_GetRNG error");
             ret = 0;
         }
     }
@@ -3544,7 +3544,7 @@ int wolfSSL_RSA_padding_add_PKCS1_PSS(WOLFSSL_RSA *rsa, unsigned char *em,
         /* Get the wolfCrypt hash algorithm type. */
         hashType = EvpMd2MacType(hashAlg);
         if (hashType > WC_HASH_TYPE_MAX) {
-            WOLFSSL_ERROR_MSG("EvpMd2MacType error");
+            CI_ERROR_MSG("EvpMd2MacType error");
             ret = 0;
         }
     }
@@ -3552,24 +3552,24 @@ int wolfSSL_RSA_padding_add_PKCS1_PSS(WOLFSSL_RSA *rsa, unsigned char *em,
         /* Get the wolfCrypt MGF algorithm from hash algorithm. */
         mgf = wc_hash2mgf(hashType);
         if (mgf == WC_MGF1NONE) {
-            WOLFSSL_ERROR_MSG("wc_hash2mgf error");
+            CI_ERROR_MSG("wc_hash2mgf error");
             ret = 0;
         }
     }
     if (ret == 1) {
         /* Get the length of the hash output. */
-        hashLen = wolfSSL_EVP_MD_size(hashAlg);
+        hashLen = cI_EVP_MD_size(hashAlg);
         if (hashLen < 0) {
-            WOLFSSL_ERROR_MSG("wolfSSL_EVP_MD_size error");
+            CI_ERROR_MSG("cI_EVP_MD_size error");
             ret = 0;
         }
     }
 
     if (ret == 1) {
         /* Get length of RSA key - encrypted message length. */
-        emLen = wolfSSL_RSA_size(rsa);
+        emLen = cI_RSA_size(rsa);
         if (emLen <= 0) {
-            WOLFSSL_ERROR_MSG("wolfSSL_RSA_size error");
+            CI_ERROR_MSG("cI_RSA_size error");
             ret = 0;
         }
     }
@@ -3584,7 +3584,7 @@ int wolfSSL_RSA_padding_add_PKCS1_PSS(WOLFSSL_RSA *rsa, unsigned char *em,
             break;
         case RSA_PSS_SALTLEN_MAX_SIGN:
         case RSA_PSS_SALTLEN_MAX:
-        #ifdef WOLFSSL_PSS_LONG_SALT
+        #ifdef CI_PSS_LONG_SALT
             saltLen = emLen - hashLen - 2;
         #else
             saltLen = hashLen;
@@ -3593,7 +3593,7 @@ int wolfSSL_RSA_padding_add_PKCS1_PSS(WOLFSSL_RSA *rsa, unsigned char *em,
         default:
             if (saltLen < 0) {
                 /* No other negative values implemented. */
-                WOLFSSL_ERROR_MSG("invalid saltLen");
+                CI_ERROR_MSG("invalid saltLen");
                 ret = 0;
             }
         }
@@ -3603,17 +3603,17 @@ int wolfSSL_RSA_padding_add_PKCS1_PSS(WOLFSSL_RSA *rsa, unsigned char *em,
         /* Generate RSA PKCS#1 PSS padding for hash using wolfCrypt. */
         if (wc_RsaPad_ex(mHash, (word32)hashLen, em, (word32)emLen,
                 RSA_BLOCK_TYPE_1, rng, WC_RSA_PSS_PAD, hashType, mgf, NULL, 0,
-                saltLen, wolfSSL_BN_num_bits(rsa->n), NULL) != MP_OKAY) {
-            WOLFSSL_ERROR_MSG("wc_RsaPad_ex error");
+                saltLen, cI_BN_num_bits(rsa->n), NULL) != MP_OKAY) {
+            CI_ERROR_MSG("wc_RsaPad_ex error");
             ret = 0;
         }
     }
 
-    /* Finalize RNG if initialized in WOLFSSL_RSA_GetRNG(). */
+    /* Finalize RNG if initialized in CI_RSA_GetRNG(). */
     if (initTmpRng) {
         wc_FreeRng(tmpRng);
     }
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     /* Dispose of any allocated RNG. */
     XFREE(tmpRng, NULL, DYNAMIC_TYPE_RNG);
 #endif
@@ -3623,7 +3623,7 @@ int wolfSSL_RSA_padding_add_PKCS1_PSS(WOLFSSL_RSA *rsa, unsigned char *em,
 
 /* Checks that the hash is valid for the RSA PKCS#1 PSS encoded message.
  *
- * Refer to wolfSSL_RSA_padding_add_PKCS1_PSS for a diagram.
+ * Refer to cI_RSA_padding_add_PKCS1_PSS for a diagram.
  *
  * @param [in]  rsa      RSA key.
  * @param [in[  mHash    Message hash.
@@ -3633,8 +3633,8 @@ int wolfSSL_RSA_padding_add_PKCS1_PSS(WOLFSSL_RSA *rsa, unsigned char *em,
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_RSA_verify_PKCS1_PSS(WOLFSSL_RSA *rsa, const unsigned char *mHash,
-                                 const WOLFSSL_EVP_MD *hashAlg,
+int cI_RSA_verify_PKCS1_PSS(CI_RSA *rsa, const unsigned char *mHash,
+                                 const CI_EVP_MD *hashAlg,
                                  const unsigned char *em, int saltLen)
 {
     int ret = 1;
@@ -3646,7 +3646,7 @@ int wolfSSL_RSA_verify_PKCS1_PSS(WOLFSSL_RSA *rsa, const unsigned char *mHash,
     byte *mPrime = NULL;
     byte *buf = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_RSA_verify_PKCS1_PSS");
+    CI_ENTER("cI_RSA_verify_PKCS1_PSS");
 
     /* Validate parameters. */
     if ((rsa == NULL) || (mHash == NULL) || (hashAlg == NULL) || (em == NULL)) {
@@ -3661,7 +3661,7 @@ int wolfSSL_RSA_verify_PKCS1_PSS(WOLFSSL_RSA *rsa, const unsigned char *mHash,
 
     if (ret == 1) {
         /* Get hash length for hash algorithm. */
-        hashLen = wolfSSL_EVP_MD_size(hashAlg);
+        hashLen = cI_EVP_MD_size(hashAlg);
         if (hashLen < 0) {
             ret = 0;
         }
@@ -3669,9 +3669,9 @@ int wolfSSL_RSA_verify_PKCS1_PSS(WOLFSSL_RSA *rsa, const unsigned char *mHash,
 
     if (ret == 1) {
         /* Get length of RSA key - encrypted message length. */
-        emLen = wolfSSL_RSA_size(rsa);
+        emLen = cI_RSA_size(rsa);
         if (emLen <= 0) {
-            WOLFSSL_ERROR_MSG("wolfSSL_RSA_size error");
+            CI_ERROR_MSG("cI_RSA_size error");
             ret = 0;
         }
     }
@@ -3684,12 +3684,12 @@ int wolfSSL_RSA_verify_PKCS1_PSS(WOLFSSL_RSA *rsa, const unsigned char *mHash,
             saltLen = hashLen;
             break;
         case RSA_PSS_SALTLEN_AUTO:
-        #ifdef WOLFSSL_PSS_SALT_LEN_DISCOVER
+        #ifdef CI_PSS_SALT_LEN_DISCOVER
             saltLen = RSA_PSS_SALT_LEN_DISCOVER;
             break;
         #endif
         case RSA_PSS_SALTLEN_MAX:
-        #ifdef WOLFSSL_PSS_LONG_SALT
+        #ifdef CI_PSS_LONG_SALT
             saltLen = emLen - hashLen - 2;
         #else
             saltLen = hashLen;
@@ -3698,7 +3698,7 @@ int wolfSSL_RSA_verify_PKCS1_PSS(WOLFSSL_RSA *rsa, const unsigned char *mHash,
         default:
             if (saltLen < 0) {
                 /* No other negative values implemented. */
-                WOLFSSL_ERROR_MSG("invalid saltLen");
+                CI_ERROR_MSG("invalid saltLen");
                 ret = 0;
             }
         }
@@ -3708,7 +3708,7 @@ int wolfSSL_RSA_verify_PKCS1_PSS(WOLFSSL_RSA *rsa, const unsigned char *mHash,
         /* Get the wolfCrypt hash algorithm type. */
         hashType = EvpMd2MacType(hashAlg);
         if (hashType > WC_HASH_TYPE_MAX) {
-            WOLFSSL_ERROR_MSG("EvpMd2MacType error");
+            CI_ERROR_MSG("EvpMd2MacType error");
             ret = 0;
         }
     }
@@ -3716,7 +3716,7 @@ int wolfSSL_RSA_verify_PKCS1_PSS(WOLFSSL_RSA *rsa, const unsigned char *mHash,
     if (ret == 1) {
         /* Get the wolfCrypt MGF algorithm from hash algorithm. */
         if ((mgf = wc_hash2mgf(hashType)) == WC_MGF1NONE) {
-            WOLFSSL_ERROR_MSG("wc_hash2mgf error");
+            CI_ERROR_MSG("wc_hash2mgf error");
             ret = 0;
         }
     }
@@ -3725,7 +3725,7 @@ int wolfSSL_RSA_verify_PKCS1_PSS(WOLFSSL_RSA *rsa, const unsigned char *mHash,
         /* Allocate buffer to unpad inline with. */
         buf = (byte*)XMALLOC((size_t)emLen, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         if (buf == NULL) {
-            WOLFSSL_ERROR_MSG("malloc error");
+            CI_ERROR_MSG("malloc error");
             ret = 0;
         }
     }
@@ -3737,9 +3737,9 @@ int wolfSSL_RSA_verify_PKCS1_PSS(WOLFSSL_RSA *rsa, const unsigned char *mHash,
         /* Remove and verify the PSS padding. */
         mPrimeLen = wc_RsaUnPad_ex(buf, (word32)emLen, &mPrime,
             RSA_BLOCK_TYPE_1, WC_RSA_PSS_PAD, hashType, mgf, NULL, 0, saltLen,
-            wolfSSL_BN_num_bits(rsa->n), NULL);
+            cI_BN_num_bits(rsa->n), NULL);
         if (mPrimeLen < 0) {
-            WOLFSSL_ERROR_MSG("wc_RsaPad_ex error");
+            CI_ERROR_MSG("wc_RsaPad_ex error");
             ret = 0;
         }
     }
@@ -3748,8 +3748,8 @@ int wolfSSL_RSA_verify_PKCS1_PSS(WOLFSSL_RSA *rsa, const unsigned char *mHash,
         /* Verify the hash is correct. */
         if (wc_RsaPSS_CheckPadding_ex(mHash, (word32)hashLen, mPrime,
                 (word32)mPrimeLen, hashType, saltLen,
-                wolfSSL_BN_num_bits(rsa->n)) != MP_OKAY) {
-            WOLFSSL_ERROR_MSG("wc_RsaPSS_CheckPadding_ex error");
+                cI_BN_num_bits(rsa->n)) != MP_OKAY) {
+            CI_ERROR_MSG("wc_RsaPSS_CheckPadding_ex error");
             ret = 0;
         }
     }
@@ -3759,14 +3759,14 @@ int wolfSSL_RSA_verify_PKCS1_PSS(WOLFSSL_RSA *rsa, const unsigned char *mHash,
     return ret;
 }
 #endif /* !HAVE_FIPS || FIPS_VERSION_GT(2,0) */
-#endif /* WC_RSA_PSS && (OPENSSL_ALL || WOLFSSL_ASIO || WOLFSSL_HAPROXY ||
-        *                WOLFSSL_NGINX) */
+#endif /* WC_RSA_PSS && (OPENSSL_ALL || CI_ASIO || CI_HAPROXY ||
+        *                CI_NGINX) */
 
 /*
  * RSA sign/verify APIs
  */
 
-#ifndef WOLFSSL_PSS_SALT_LEN_DISCOVER
+#ifndef CI_PSS_SALT_LEN_DISCOVER
     #define DEF_PSS_SALT_LEN    RSA_PSS_SALT_LEN_DEFAULT
 #else
     #define DEF_PSS_SALT_LEN    RSA_PSS_SALT_LEN_DISCOVER
@@ -3787,7 +3787,7 @@ int wolfSSL_RSA_verify_PKCS1_PSS(WOLFSSL_RSA *rsa, const unsigned char *mHash,
  * @return  1 on success.
  * @return  0 on failure.
  */
-static int wolfssl_rsa_sig_encode(int hashAlg, const unsigned char* hash,
+static int ci_rsa_sig_encode(int hashAlg, const unsigned char* hash,
     unsigned int hLen, unsigned char* enc, unsigned int* encLen, int padding)
 {
     int ret = 1;
@@ -3810,7 +3810,7 @@ static int wolfssl_rsa_sig_encode(int hashAlg, const unsigned char* hash,
         /* PKCS#1.5 encoding. */
         word32 encSz = wc_EncodeSignature(enc, hash, hLen, hType);
         if (encSz == 0) {
-            WOLFSSL_ERROR_MSG("Bad Encode Signature");
+            CI_ERROR_MSG("Bad Encode Signature");
             ret = 0;
         }
         else  {
@@ -3837,15 +3837,15 @@ static int wolfssl_rsa_sig_encode(int hashAlg, const unsigned char* hash,
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_RSA_sign(int hashAlg, const unsigned char* hash, unsigned int hLen,
-    unsigned char* sigRet, unsigned int* sigLen, WOLFSSL_RSA* rsa)
+int cI_RSA_sign(int hashAlg, const unsigned char* hash, unsigned int hLen,
+    unsigned char* sigRet, unsigned int* sigLen, CI_RSA* rsa)
 {
     if (sigLen != NULL) {
         /* No size checking in this API */
         *sigLen = RSA_MAX_SIZE / CHAR_BIT;
     }
     /* flag is 1: output complete signature. */
-    return wolfSSL_RSA_sign_generic_padding(hashAlg, hash, hLen, sigRet,
+    return cI_RSA_sign_generic_padding(hashAlg, hash, hLen, sigRet,
         sigLen, rsa, 1, RSA_PKCS1_PADDING);
 }
 
@@ -3864,9 +3864,9 @@ int wolfSSL_RSA_sign(int hashAlg, const unsigned char* hash, unsigned int hLen,
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_RSA_sign_ex(int hashAlg, const unsigned char* hash,
+int cI_RSA_sign_ex(int hashAlg, const unsigned char* hash,
     unsigned int hLen, unsigned char* sigRet, unsigned int* sigLen,
-    WOLFSSL_RSA* rsa, int flag)
+    CI_RSA* rsa, int flag)
 {
     int ret = 0;
 
@@ -3875,7 +3875,7 @@ int wolfSSL_RSA_sign_ex(int hashAlg, const unsigned char* hash,
             /* No size checking in this API */
             *sigLen = RSA_MAX_SIZE / CHAR_BIT;
         }
-        ret = wolfSSL_RSA_sign_generic_padding(hashAlg, hash, hLen, sigRet,
+        ret = cI_RSA_sign_generic_padding(hashAlg, hash, hLen, sigRet,
             sigLen, rsa, flag, RSA_PKCS1_PADDING);
     }
 
@@ -3903,16 +3903,16 @@ int wolfSSL_RSA_sign_ex(int hashAlg, const unsigned char* hash,
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_RSA_sign_generic_padding(int hashAlg, const unsigned char* hash,
+int cI_RSA_sign_generic_padding(int hashAlg, const unsigned char* hash,
     unsigned int hLen, unsigned char* sigRet, unsigned int* sigLen,
-    WOLFSSL_RSA* rsa, int flag, int padding)
+    CI_RSA* rsa, int flag, int padding)
 {
     int     ret        = 1;
     word32  outLen     = 0;
     int     signSz     = 0;
     WC_RNG* rng        = NULL;
     int     initTmpRng = 0;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     WC_RNG* tmpRng     = NULL;
     byte*   encodedSig = NULL;
 #else
@@ -3923,17 +3923,17 @@ int wolfSSL_RSA_sign_generic_padding(int hashAlg, const unsigned char* hash,
     unsigned int encSz = 0;
 
 
-    WOLFSSL_ENTER("wolfSSL_RSA_sign_generic_padding");
+    CI_ENTER("cI_RSA_sign_generic_padding");
 
     if (flag == 0) {
         /* Only encode message. */
-        return wolfssl_rsa_sig_encode(hashAlg, hash, hLen, sigRet, sigLen,
+        return ci_rsa_sig_encode(hashAlg, hash, hLen, sigRet, sigLen,
             padding);
     }
 
     /* Validate parameters. */
     if ((hash == NULL) || (sigRet == NULL) || sigLen == NULL || rsa == NULL) {
-        WOLFSSL_ERROR_MSG("Bad function arguments");
+        CI_ERROR_MSG("Bad function arguments");
         ret = 0;
     }
 
@@ -3944,20 +3944,20 @@ int wolfSSL_RSA_sign_generic_padding(int hashAlg, const unsigned char* hash,
 
     if (ret == 1) {
         /* Get the maximum signature length. */
-        outLen = (word32)wolfSSL_BN_num_bytes(rsa->n);
+        outLen = (word32)cI_BN_num_bytes(rsa->n);
         /* Check not an error return. */
         if (outLen == 0) {
-            WOLFSSL_ERROR_MSG("Bad RSA size");
+            CI_ERROR_MSG("Bad RSA size");
             ret = 0;
         }
         /* Check signature buffer is big enough. */
         else if (outLen > *sigLen) {
-            WOLFSSL_ERROR_MSG("Output buffer too small");
+            CI_ERROR_MSG("Output buffer too small");
             ret = 0;
         }
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if (ret == 1) {
         /* Allocate encoded signature buffer if doing PKCS#1 padding. */
         encodedSig = (byte*)XMALLOC(MAX_ENCODED_SIG_SZ, NULL,
@@ -3970,17 +3970,17 @@ int wolfSSL_RSA_sign_generic_padding(int hashAlg, const unsigned char* hash,
 
     if (ret == 1) {
         /* Get/create an RNG. */
-        rng = WOLFSSL_RSA_GetRNG(rsa, (WC_RNG**)&tmpRng, &initTmpRng);
+        rng = CI_RSA_GetRNG(rsa, (WC_RNG**)&tmpRng, &initTmpRng);
         if (rng == NULL) {
-            WOLFSSL_ERROR_MSG("WOLFSSL_RSA_GetRNG error");
+            CI_ERROR_MSG("CI_RSA_GetRNG error");
             ret = 0;
         }
     }
 
     /* Either encodes with PKCS#1.5 or copies hash into encodedSig. */
-    if ((ret == 1) && (wolfssl_rsa_sig_encode(hashAlg, hash, hLen, encodedSig,
+    if ((ret == 1) && (ci_rsa_sig_encode(hashAlg, hash, hLen, encodedSig,
             &encSz, padding) == 0)) {
-        WOLFSSL_ERROR_MSG("Bad Encode Signature");
+        CI_ERROR_MSG("Bad Encode Signature");
         ret = 0;
     }
 
@@ -3990,7 +3990,7 @@ int wolfSSL_RSA_sign_generic_padding(int hashAlg, const unsigned char* hash,
         case RSA_NO_PADDING:
             if ((signSz = wc_RsaDirect(encodedSig, encSz, sigRet, &outLen,
                 (RsaKey*)rsa->internal, RSA_PRIVATE_ENCRYPT, rng)) <= 0) {
-                WOLFSSL_ERROR_MSG("Bad Rsa Sign no pad");
+                CI_ERROR_MSG("Bad Rsa Sign no pad");
                 ret = 0;
             }
             break;
@@ -4001,15 +4001,15 @@ int wolfSSL_RSA_sign_generic_padding(int hashAlg, const unsigned char* hash,
         {
             enum wc_HashType hType =
                 wc_OidGetHash((int)nid2oid(hashAlg, oidHashType));
-        #ifndef WOLFSSL_PSS_SALT_LEN_DISCOVER
-            WOLFSSL_MSG("Using RSA-PSS with hash length salt. "
+        #ifndef CI_PSS_SALT_LEN_DISCOVER
+            CI_MSG("Using RSA-PSS with hash length salt. "
                         "OpenSSL uses max length by default.");
         #endif
             /* Create RSA PSS signature. */
             if ((signSz = wc_RsaPSS_Sign_ex(encodedSig, encSz, sigRet, outLen,
                     hType, wc_hash2mgf(hType), DEF_PSS_SALT_LEN,
                     (RsaKey*)rsa->internal, rng)) <= 0) {
-                WOLFSSL_ERROR_MSG("Bad Rsa Sign");
+                CI_ERROR_MSG("Bad Rsa Sign");
                 ret = 0;
             }
             break;
@@ -4018,7 +4018,7 @@ int wolfSSL_RSA_sign_generic_padding(int hashAlg, const unsigned char* hash,
     #ifndef WC_NO_RSA_OAEP
         case RSA_PKCS1_OAEP_PADDING:
             /* Not a signature padding scheme. */
-            WOLFSSL_ERROR_MSG("RSA_PKCS1_OAEP_PADDING not supported for "
+            CI_ERROR_MSG("RSA_PKCS1_OAEP_PADDING not supported for "
                               "signing");
             ret = 0;
             break;
@@ -4028,13 +4028,13 @@ int wolfSSL_RSA_sign_generic_padding(int hashAlg, const unsigned char* hash,
             /* Sign (private encrypt) PKCS#1 encoded signature. */
             if ((signSz = wc_RsaSSL_Sign(encodedSig, encSz, sigRet, outLen,
                     (RsaKey*)rsa->internal, rng)) <= 0) {
-                WOLFSSL_ERROR_MSG("Bad Rsa Sign");
+                CI_ERROR_MSG("Bad Rsa Sign");
                 ret = 0;
             }
             break;
         }
         default:
-            WOLFSSL_ERROR_MSG("Unsupported padding");
+            CI_ERROR_MSG("Unsupported padding");
             ret = 0;
             break;
         }
@@ -4045,17 +4045,17 @@ int wolfSSL_RSA_sign_generic_padding(int hashAlg, const unsigned char* hash,
         *sigLen = (unsigned int)signSz;
     }
 
-    /* Finalize RNG if initialized in WOLFSSL_RSA_GetRNG(). */
+    /* Finalize RNG if initialized in CI_RSA_GetRNG(). */
     if (initTmpRng) {
         wc_FreeRng(tmpRng);
     }
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     /* Dispose of any allocated RNG and encoded signature. */
     XFREE(tmpRng,     NULL, DYNAMIC_TYPE_RNG);
     XFREE(encodedSig, NULL, DYNAMIC_TYPE_SIGNATURE);
 #endif
 
-    WOLFSSL_LEAVE("wolfSSL_RSA_sign_generic_padding", ret);
+    CI_LEAVE("cI_RSA_sign_generic_padding", ret);
     return ret;
 }
 
@@ -4071,11 +4071,11 @@ int wolfSSL_RSA_sign_generic_padding(int hashAlg, const unsigned char* hash,
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_RSA_verify(int hashAlg, const unsigned char* hash,
+int cI_RSA_verify(int hashAlg, const unsigned char* hash,
     unsigned int hLen, const unsigned char* sig, unsigned int sigLen,
-    WOLFSSL_RSA* rsa)
+    CI_RSA* rsa)
 {
-    return wolfSSL_RSA_verify_ex(hashAlg, hash, hLen, sig, sigLen, rsa,
+    return cI_RSA_verify_ex(hashAlg, hash, hLen, sig, sigLen, rsa,
         RSA_PKCS1_PADDING);
 }
 
@@ -4096,12 +4096,12 @@ int wolfSSL_RSA_verify(int hashAlg, const unsigned char* hash,
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_RSA_verify_ex(int hashAlg, const unsigned char* hash,
+int cI_RSA_verify_ex(int hashAlg, const unsigned char* hash,
     unsigned int hLen, const unsigned char* sig, unsigned int sigLen,
-    WOLFSSL_RSA* rsa, int padding)
+    CI_RSA* rsa, int padding)
 {
     int              ret    = 1;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     unsigned char*   encodedSig = NULL;
 #else
     unsigned char    encodedSig[MAX_ENCODED_SIG_SZ];
@@ -4113,11 +4113,11 @@ int wolfSSL_RSA_verify_ex(int hashAlg, const unsigned char* hash,
     enum wc_HashType hType = WC_HASH_TYPE_NONE;
 #endif
 
-    WOLFSSL_ENTER("wolfSSL_RSA_verify");
+    CI_ENTER("cI_RSA_verify");
 
     /* Validate parameters. */
     if ((hash == NULL) || (sig == NULL) || (rsa == NULL)) {
-        WOLFSSL_ERROR_MSG("Bad function arguments");
+        CI_ERROR_MSG("Bad function arguments");
         ret = 0;
     }
 
@@ -4126,26 +4126,26 @@ int wolfSSL_RSA_verify_ex(int hashAlg, const unsigned char* hash,
         sigDec = (unsigned char *)XMALLOC(sigLen, NULL,
             DYNAMIC_TYPE_TMP_BUFFER);
         if (sigDec == NULL) {
-            WOLFSSL_ERROR_MSG("Memory allocation failure");
+            CI_ERROR_MSG("Memory allocation failure");
             ret = 0;
         }
     }
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if ((ret == 1) && (padding != RSA_PKCS1_PSS_PADDING)) {
         /* Allocate memory for encoded signature. */
         encodedSig = (unsigned char *)XMALLOC(len, NULL,
             DYNAMIC_TYPE_TMP_BUFFER);
         if (encodedSig == NULL) {
-            WOLFSSL_ERROR_MSG("Memory allocation failure");
+            CI_ERROR_MSG("Memory allocation failure");
             ret = 0;
         }
     }
 #endif
     if ((ret == 1) && (padding != RSA_PKCS1_PSS_PADDING)) {
         /* Make encoded signature to compare with decrypted signature. */
-        if (wolfssl_rsa_sig_encode(hashAlg, hash, hLen, encodedSig, &len,
+        if (ci_rsa_sig_encode(hashAlg, hash, hLen, encodedSig, &len,
                 padding) <= 0) {
-            WOLFSSL_ERROR_MSG("Message Digest Error");
+            CI_ERROR_MSG("Message Digest Error");
             ret = 0;
         }
     }
@@ -4156,7 +4156,7 @@ int wolfSSL_RSA_verify_ex(int hashAlg, const unsigned char* hash,
         hType = wc_OidGetHash((int)nid2oid(hashAlg, oidHashType));
         if ((verLen = wc_RsaSSL_Verify_ex2(sig, sigLen, (unsigned char *)sigDec,
                 sigLen, (RsaKey*)rsa->internal, padding, hType)) <= 0) {
-            WOLFSSL_ERROR_MSG("RSA Decrypt error");
+            CI_ERROR_MSG("RSA Decrypt error");
             ret = 0;
         }
     #else
@@ -4175,7 +4175,7 @@ int wolfSSL_RSA_verify_ex(int hashAlg, const unsigned char* hash,
             if (wc_RsaPSS_CheckPadding_ex(hash, hLen, sigDec, (word32)verLen,
                     hType, DEF_PSS_SALT_LEN,
                     mp_count_bits(&((RsaKey*)rsa->internal)->n)) != 0) {
-                WOLFSSL_ERROR_MSG("wc_RsaPSS_CheckPadding_ex error");
+                CI_ERROR_MSG("wc_RsaPSS_CheckPadding_ex error");
                 ret = 0;
             }
         }
@@ -4185,13 +4185,13 @@ int wolfSSL_RSA_verify_ex(int hashAlg, const unsigned char* hash,
         /* Compare decrypted signature to encoded signature. */
         if (((int)len != verLen) ||
                 (XMEMCMP(encodedSig, sigDec, (size_t)verLen) != 0)) {
-            WOLFSSL_ERROR_MSG("wolfSSL_RSA_verify_ex failed");
+            CI_ERROR_MSG("cI_RSA_verify_ex failed");
             ret = 0;
         }
     }
 
     /* Dispose of any allocated data. */
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(encodedSig, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
     XFREE(sigDec, NULL, DYNAMIC_TYPE_TMP_BUFFER);
@@ -4214,13 +4214,13 @@ int wolfSSL_RSA_verify_ex(int hashAlg, const unsigned char* hash,
  * @return  Size of encrypted data on success.
  * @return  -1 on failure.
  */
-int wolfSSL_RSA_public_encrypt(int len, const unsigned char* from,
-    unsigned char* to, WOLFSSL_RSA* rsa, int padding)
+int cI_RSA_public_encrypt(int len, const unsigned char* from,
+    unsigned char* to, CI_RSA* rsa, int padding)
 {
     int ret = 0;
     int initTmpRng = 0;
     WC_RNG *rng = NULL;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     WC_RNG* tmpRng = NULL;
 #else
     WC_RNG  _tmpRng[1];
@@ -4233,12 +4233,12 @@ int wolfSSL_RSA_public_encrypt(int len, const unsigned char* from,
 #endif
     int outLen = 0;
 
-    WOLFSSL_ENTER("wolfSSL_RSA_public_encrypt");
+    CI_ENTER("cI_RSA_public_encrypt");
 
     /* Validate parameters. */
     if ((len < 0) || (rsa == NULL) || (rsa->internal == NULL) ||
             (from == NULL)) {
-        WOLFSSL_ERROR_MSG("Bad function arguments");
+        CI_ERROR_MSG("Bad function arguments");
         ret = -1;
     }
 
@@ -4258,7 +4258,7 @@ int wolfSSL_RSA_public_encrypt(int len, const unsigned char* from,
             pad_type = WC_RSA_NO_PAD;
             break;
         default:
-            WOLFSSL_ERROR_MSG("RSA_public_encrypt doesn't support padding "
+            CI_ERROR_MSG("RSA_public_encrypt doesn't support padding "
                               "scheme");
             ret = -1;
         }
@@ -4266,7 +4266,7 @@ int wolfSSL_RSA_public_encrypt(int len, const unsigned char* from,
         /* Check for supported padding schemes in FIPS. */
         /* TODO: Do we support more schemes in later versions of FIPS? */
         if (padding != RSA_PKCS1_PADDING) {
-            WOLFSSL_ERROR_MSG("RSA_public_encrypt pad type not supported in "
+            CI_ERROR_MSG("RSA_public_encrypt pad type not supported in "
                               "FIPS");
             ret = -1;
         }
@@ -4280,16 +4280,16 @@ int wolfSSL_RSA_public_encrypt(int len, const unsigned char* from,
 
     if (ret == 0) {
         /* Calculate maximum length of encrypted data. */
-        outLen = wolfSSL_RSA_size(rsa);
+        outLen = cI_RSA_size(rsa);
         if (outLen == 0) {
-            WOLFSSL_ERROR_MSG("Bad RSA size");
+            CI_ERROR_MSG("Bad RSA size");
             ret = -1;
         }
     }
 
     if (ret == 0) {
         /* Get an RNG. */
-        rng = WOLFSSL_RSA_GetRNG(rsa, (WC_RNG**)&tmpRng, &initTmpRng);
+        rng = CI_RSA_GetRNG(rsa, (WC_RNG**)&tmpRng, &initTmpRng);
         if (rng == NULL) {
             ret = -1;
         }
@@ -4306,11 +4306,11 @@ int wolfSSL_RSA_public_encrypt(int len, const unsigned char* from,
     #endif
     }
 
-    /* Finalize RNG if initialized in WOLFSSL_RSA_GetRNG(). */
+    /* Finalize RNG if initialized in CI_RSA_GetRNG(). */
     if (initTmpRng) {
         wc_FreeRng(tmpRng);
     }
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     /* Dispose of any allocated RNG. */
     XFREE(tmpRng, NULL, DYNAMIC_TYPE_RNG);
 #endif
@@ -4319,7 +4319,7 @@ int wolfSSL_RSA_public_encrypt(int len, const unsigned char* from,
     if (ret <= 0) {
         ret = -1;
     }
-    WOLFSSL_LEAVE("wolfSSL_RSA_public_encrypt", ret);
+    CI_LEAVE("cI_RSA_public_encrypt", ret);
     return ret;
 }
 
@@ -4335,8 +4335,8 @@ int wolfSSL_RSA_public_encrypt(int len, const unsigned char* from,
  * @return  Size of decrypted data on success.
  * @return  -1 on failure.
  */
-int wolfSSL_RSA_private_decrypt(int len, const unsigned char* from,
-    unsigned char* to, WOLFSSL_RSA* rsa, int padding)
+int cI_RSA_private_decrypt(int len, const unsigned char* from,
+    unsigned char* to, CI_RSA* rsa, int padding)
 {
     int ret = 0;
 #if !defined(HAVE_FIPS)
@@ -4346,12 +4346,12 @@ int wolfSSL_RSA_private_decrypt(int len, const unsigned char* from,
 #endif
     int outLen = 0;
 
-    WOLFSSL_ENTER("wolfSSL_RSA_private_decrypt");
+    CI_ENTER("cI_RSA_private_decrypt");
 
     /* Validate parameters. */
     if ((len < 0) || (rsa == NULL) || (rsa->internal == NULL) ||
             (from == NULL)) {
-        WOLFSSL_ERROR_MSG("Bad function arguments");
+        CI_ERROR_MSG("Bad function arguments");
         ret = -1;
     }
 
@@ -4370,14 +4370,14 @@ int wolfSSL_RSA_private_decrypt(int len, const unsigned char* from,
             pad_type = WC_RSA_NO_PAD;
             break;
         default:
-            WOLFSSL_ERROR_MSG("RSA_private_decrypt unsupported padding");
+            CI_ERROR_MSG("RSA_private_decrypt unsupported padding");
             ret = -1;
         }
     #else
         /* Check for supported padding schemes in FIPS. */
         /* TODO: Do we support more schemes in later versions of FIPS? */
         if (padding != RSA_PKCS1_PADDING) {
-            WOLFSSL_ERROR_MSG("RSA_public_encrypt pad type not supported in "
+            CI_ERROR_MSG("RSA_public_encrypt pad type not supported in "
                               "FIPS");
             ret = -1;
         }
@@ -4391,9 +4391,9 @@ int wolfSSL_RSA_private_decrypt(int len, const unsigned char* from,
 
     if (ret == 0) {
         /* Calculate maximum length of decrypted data. */
-        outLen = wolfSSL_RSA_size(rsa);
+        outLen = cI_RSA_size(rsa);
         if (outLen == 0) {
-            WOLFSSL_ERROR_MSG("Bad RSA size");
+            CI_ERROR_MSG("Bad RSA size");
             ret = -1;
         }
     }
@@ -4414,7 +4414,7 @@ int wolfSSL_RSA_private_decrypt(int len, const unsigned char* from,
     if (ret <= 0) {
         ret = -1;
     }
-    WOLFSSL_LEAVE("wolfSSL_RSA_private_decrypt", ret);
+    CI_LEAVE("cI_RSA_private_decrypt", ret);
     return ret;
 }
 
@@ -4428,8 +4428,8 @@ int wolfSSL_RSA_private_decrypt(int len, const unsigned char* from,
  * @return  Size of decrypted data on success.
  * @return  -1 on failure.
  */
-int wolfSSL_RSA_public_decrypt(int len, const unsigned char* from,
-    unsigned char* to, WOLFSSL_RSA* rsa, int padding)
+int cI_RSA_public_decrypt(int len, const unsigned char* from,
+    unsigned char* to, CI_RSA* rsa, int padding)
 {
     int ret = 0;
 #if !defined(HAVE_SELFTEST) && (!defined(HAVE_FIPS) || FIPS_VERSION_GT(2,0))
@@ -4437,12 +4437,12 @@ int wolfSSL_RSA_public_decrypt(int len, const unsigned char* from,
 #endif
     int outLen = 0;
 
-    WOLFSSL_ENTER("wolfSSL_RSA_public_decrypt");
+    CI_ENTER("cI_RSA_public_decrypt");
 
     /* Validate parameters. */
     if ((len < 0) || (rsa == NULL) || (rsa->internal == NULL) ||
             (from == NULL)) {
-        WOLFSSL_ERROR_MSG("Bad function arguments");
+        CI_ERROR_MSG("Bad function arguments");
         ret = -1;
     }
 
@@ -4457,12 +4457,12 @@ int wolfSSL_RSA_public_decrypt(int len, const unsigned char* from,
             break;
         /* TODO: RSA_X931_PADDING not supported */
         default:
-            WOLFSSL_ERROR_MSG("RSA_public_decrypt unsupported padding");
+            CI_ERROR_MSG("RSA_public_decrypt unsupported padding");
             ret = -1;
         }
     #else
         if (padding != RSA_PKCS1_PADDING) {
-            WOLFSSL_ERROR_MSG("RSA_public_decrypt pad type not supported in "
+            CI_ERROR_MSG("RSA_public_decrypt pad type not supported in "
                               "FIPS");
             ret = -1;
         }
@@ -4476,9 +4476,9 @@ int wolfSSL_RSA_public_decrypt(int len, const unsigned char* from,
 
     if (ret == 0) {
         /* Calculate maximum length of encrypted data. */
-        outLen = wolfSSL_RSA_size(rsa);
+        outLen = cI_RSA_size(rsa);
         if (outLen == 0) {
-            WOLFSSL_ERROR_MSG("Bad RSA size");
+            CI_ERROR_MSG("Bad RSA size");
             ret = -1;
         }
     }
@@ -4500,7 +4500,7 @@ int wolfSSL_RSA_public_decrypt(int len, const unsigned char* from,
     if (ret <= 0) {
         ret = -1;
     }
-    WOLFSSL_LEAVE("wolfSSL_RSA_public_decrypt", ret);
+    CI_LEAVE("cI_RSA_public_decrypt", ret);
     return ret;
 }
 
@@ -4516,25 +4516,25 @@ int wolfSSL_RSA_public_decrypt(int len, const unsigned char* from,
  * @return  Size of encrypted data on success.
  * @return  -1 on failure.
  */
-int wolfSSL_RSA_private_encrypt(int len, const unsigned char* from,
-    unsigned char* to, WOLFSSL_RSA* rsa, int padding)
+int cI_RSA_private_encrypt(int len, const unsigned char* from,
+    unsigned char* to, CI_RSA* rsa, int padding)
 {
     int ret = 0;
     int initTmpRng = 0;
     WC_RNG *rng = NULL;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     WC_RNG* tmpRng = NULL;
 #else
     WC_RNG  _tmpRng[1];
     WC_RNG* tmpRng = _tmpRng;
 #endif
 
-    WOLFSSL_ENTER("wolfSSL_RSA_private_encrypt");
+    CI_ENTER("cI_RSA_private_encrypt");
 
     /* Validate parameters. */
     if ((len < 0) || (rsa == NULL) || (rsa->internal == NULL) ||
             (from == NULL)) {
-        WOLFSSL_ERROR_MSG("Bad function arguments");
+        CI_ERROR_MSG("Bad function arguments");
         ret = -1;
     }
 
@@ -4547,7 +4547,7 @@ int wolfSSL_RSA_private_encrypt(int len, const unsigned char* from,
             break;
         /* TODO: RSA_X931_PADDING not supported */
         default:
-            WOLFSSL_ERROR_MSG("RSA_private_encrypt unsupported padding");
+            CI_ERROR_MSG("RSA_private_encrypt unsupported padding");
             ret = -1;
         }
     }
@@ -4559,7 +4559,7 @@ int wolfSSL_RSA_private_encrypt(int len, const unsigned char* from,
 
     if (ret == 0) {
         /* Get an RNG. */
-        rng = WOLFSSL_RSA_GetRNG(rsa, (WC_RNG**)&tmpRng, &initTmpRng);
+        rng = CI_RSA_GetRNG(rsa, (WC_RNG**)&tmpRng, &initTmpRng);
         if (rng == NULL) {
             ret = -1;
         }
@@ -4570,11 +4570,11 @@ int wolfSSL_RSA_private_encrypt(int len, const unsigned char* from,
          * Size of output buffer must be size of RSA key. */
         if (padding == RSA_PKCS1_PADDING) {
             ret = wc_RsaSSL_Sign(from, (word32)len, to,
-                (word32)wolfSSL_RSA_size(rsa), (RsaKey*)rsa->internal, rng);
+                (word32)cI_RSA_size(rsa), (RsaKey*)rsa->internal, rng);
         }
     #ifdef WC_RSA_NO_PADDING
         else if (padding == RSA_NO_PADDING) {
-            word32 outLen = (word32)wolfSSL_RSA_size(rsa);
+            word32 outLen = (word32)cI_RSA_size(rsa);
             ret = wc_RsaFunction(from, (word32)len, to, &outLen,
                     RSA_PRIVATE_ENCRYPT, (RsaKey*)rsa->internal, rng);
             if (ret == 0)
@@ -4583,11 +4583,11 @@ int wolfSSL_RSA_private_encrypt(int len, const unsigned char* from,
     #endif
     }
 
-    /* Finalize RNG if initialized in WOLFSSL_RSA_GetRNG(). */
+    /* Finalize RNG if initialized in CI_RSA_GetRNG(). */
     if (initTmpRng) {
         wc_FreeRng(tmpRng);
     }
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     /* Dispose of any allocated RNG. */
     XFREE(tmpRng, NULL, DYNAMIC_TYPE_RNG);
 #endif
@@ -4596,7 +4596,7 @@ int wolfSSL_RSA_private_encrypt(int len, const unsigned char* from,
     if (ret <= 0) {
         ret = -1;
     }
-    WOLFSSL_LEAVE("wolfSSL_RSA_private_encrypt", ret);
+    CI_LEAVE("cI_RSA_private_encrypt", ret);
     return ret;
 }
 
@@ -4612,32 +4612,32 @@ int wolfSSL_RSA_private_encrypt(int len, const unsigned char* from,
  * @return 1 on success.
  * @return -1 on failure.
  */
-int wolfSSL_RSA_GenAdd(WOLFSSL_RSA* rsa)
+int cI_RSA_GenAdd(CI_RSA* rsa)
 {
     int     ret = 1;
     int     err;
     mp_int* t = NULL;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     mp_int  *tmp = NULL;
 #else
     mp_int  tmp[1];
 #endif
 
-    WOLFSSL_ENTER("wolfSSL_RsaGenAdd");
+    CI_ENTER("cI_RsaGenAdd");
 
     /* Validate parameters. */
     if ((rsa == NULL) || (rsa->p == NULL) || (rsa->q == NULL) ||
             (rsa->d == NULL) || (rsa->dmp1 == NULL) || (rsa->dmq1 == NULL)) {
-        WOLFSSL_ERROR_MSG("rsa no init error");
+        CI_ERROR_MSG("rsa no init error");
         ret = -1;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if (ret == 1) {
         tmp = (mp_int *)XMALLOC(sizeof(*tmp), rsa->heap,
                                      DYNAMIC_TYPE_TMP_BUFFER);
         if (tmp == NULL) {
-            WOLFSSL_ERROR_MSG("Memory allocation failure");
+            CI_ERROR_MSG("Memory allocation failure");
             ret = -1;
         }
     }
@@ -4646,7 +4646,7 @@ int wolfSSL_RSA_GenAdd(WOLFSSL_RSA* rsa)
     if (ret == 1) {
         /* Initialize temp MP integer. */
         if (mp_init(tmp) != MP_OKAY) {
-            WOLFSSL_ERROR_MSG("mp_init error");
+            CI_ERROR_MSG("mp_init error");
             ret = -1;
         }
     }
@@ -4657,7 +4657,7 @@ int wolfSSL_RSA_GenAdd(WOLFSSL_RSA* rsa)
         /* Sub 1 from p into temp. */
         err = mp_sub_d((mp_int*)rsa->p->internal, 1, tmp);
         if (err != MP_OKAY) {
-            WOLFSSL_ERROR_MSG("mp_sub_d error");
+            CI_ERROR_MSG("mp_sub_d error");
             ret = -1;
         }
     }
@@ -4666,7 +4666,7 @@ int wolfSSL_RSA_GenAdd(WOLFSSL_RSA* rsa)
         err = mp_mod((mp_int*)rsa->d->internal, tmp,
             (mp_int*)rsa->dmp1->internal);
         if (err != MP_OKAY) {
-            WOLFSSL_ERROR_MSG("mp_mod error");
+            CI_ERROR_MSG("mp_mod error");
             ret = -1;
         }
     }
@@ -4674,7 +4674,7 @@ int wolfSSL_RSA_GenAdd(WOLFSSL_RSA* rsa)
         /* Sub 1 from q into temp. */
         err = mp_sub_d((mp_int*)rsa->q->internal, 1, tmp);
         if (err != MP_OKAY) {
-            WOLFSSL_ERROR_MSG("mp_sub_d error");
+            CI_ERROR_MSG("mp_sub_d error");
             ret = -1;
         }
     }
@@ -4683,14 +4683,14 @@ int wolfSSL_RSA_GenAdd(WOLFSSL_RSA* rsa)
         err = mp_mod((mp_int*)rsa->d->internal, tmp,
             (mp_int*)rsa->dmq1->internal);
         if (err != MP_OKAY) {
-            WOLFSSL_ERROR_MSG("mp_mod error");
+            CI_ERROR_MSG("mp_mod error");
             ret = -1;
         }
     }
 
     mp_clear(t);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if (tmp != NULL)
         XFREE(tmp, rsa->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -4699,7 +4699,7 @@ int wolfSSL_RSA_GenAdd(WOLFSSL_RSA* rsa)
 }
 
 
-#ifndef NO_WOLFSSL_STUB
+#ifndef NO_CI_STUB
 /* Enable blinding for RSA key operations.
  *
  * Blinding is a compile time option in wolfCrypt.
@@ -4708,10 +4708,10 @@ int wolfSSL_RSA_GenAdd(WOLFSSL_RSA* rsa)
  * @param [in] bnCtx  BN context to use for blinding. Unused.
  * @return 1 always.
  */
-int wolfSSL_RSA_blinding_on(WOLFSSL_RSA* rsa, WOLFSSL_BN_CTX* bnCtx)
+int cI_RSA_blinding_on(CI_RSA* rsa, CI_BN_CTX* bnCtx)
 {
-    WOLFSSL_STUB("RSA_blinding_on");
-    WOLFSSL_ENTER("wolfSSL_RSA_blinding_on");
+    CI_STUB("RSA_blinding_on");
+    CI_ENTER("cI_RSA_blinding_on");
 
     (void)rsa;
     (void)bnCtx;
@@ -4740,18 +4740,18 @@ int wolfSSL_RSA_blinding_on(WOLFSSL_RSA* rsa, WOLFSSL_BN_CTX* bnCtx)
 /* return code compliant with OpenSSL :
  *   1 if success, 0 if error
  */
-int wolfSSL_DSA_print_fp(XFILE fp, WOLFSSL_DSA* dsa, int indent)
+int cI_DSA_print_fp(XFILE fp, CI_DSA* dsa, int indent)
 {
     int ret = 1;
 
-    WOLFSSL_ENTER("wolfSSL_DSA_print_fp");
+    CI_ENTER("cI_DSA_print_fp");
 
     if (fp == XBADFILE || dsa == NULL) {
         ret = 0;
     }
 
     if (ret == 1 && dsa->p != NULL) {
-        int pBits = wolfSSL_BN_num_bits(dsa->p);
+        int pBits = cI_BN_num_bits(dsa->p);
         if (pBits == 0) {
             ret = 0;
         }
@@ -4778,14 +4778,14 @@ int wolfSSL_DSA_print_fp(XFILE fp, WOLFSSL_DSA* dsa, int indent)
         ret = pk_bn_field_print_fp(fp, indent, "G", dsa->g);
     }
 
-    WOLFSSL_LEAVE("wolfSSL_DSA_print_fp", ret);
+    CI_LEAVE("cI_DSA_print_fp", ret);
 
     return ret;
 }
 #endif /* OPENSSL_EXTRA && XSNPRINTF && !NO_FILESYSTEM && NO_STDIO_FILESYSTEM */
 
 #if defined(OPENSSL_EXTRA) || defined(OPENSSL_EXTRA_X509_SMALL)
-static void InitwolfSSL_DSA(WOLFSSL_DSA* dsa)
+static void InitcI_DSA(CI_DSA* dsa)
 {
     if (dsa) {
         dsa->p        = NULL;
@@ -4800,32 +4800,32 @@ static void InitwolfSSL_DSA(WOLFSSL_DSA* dsa)
 }
 
 
-WOLFSSL_DSA* wolfSSL_DSA_new(void)
+CI_DSA* cI_DSA_new(void)
 {
-    WOLFSSL_DSA* external;
+    CI_DSA* external;
     DsaKey*     key;
 
-    WOLFSSL_MSG("wolfSSL_DSA_new");
+    CI_MSG("cI_DSA_new");
 
     key = (DsaKey*) XMALLOC(sizeof(DsaKey), NULL, DYNAMIC_TYPE_DSA);
     if (key == NULL) {
-        WOLFSSL_MSG("wolfSSL_DSA_new malloc DsaKey failure");
+        CI_MSG("cI_DSA_new malloc DsaKey failure");
         return NULL;
     }
 
-    external = (WOLFSSL_DSA*) XMALLOC(sizeof(WOLFSSL_DSA), NULL,
+    external = (CI_DSA*) XMALLOC(sizeof(CI_DSA), NULL,
                                     DYNAMIC_TYPE_DSA);
     if (external == NULL) {
-        WOLFSSL_MSG("wolfSSL_DSA_new malloc WOLFSSL_DSA failure");
+        CI_MSG("cI_DSA_new malloc CI_DSA failure");
         XFREE(key, NULL, DYNAMIC_TYPE_DSA);
         return NULL;
     }
 
-    InitwolfSSL_DSA(external);
+    InitcI_DSA(external);
     if (wc_InitDsaKey(key) != 0) {
-        WOLFSSL_MSG("wolfSSL_DSA_new InitDsaKey failure");
+        CI_MSG("cI_DSA_new InitDsaKey failure");
         XFREE(key, NULL, DYNAMIC_TYPE_DSA);
-        wolfSSL_DSA_free(external);
+        cI_DSA_free(external);
         return NULL;
     }
     external->internal = key;
@@ -4834,9 +4834,9 @@ WOLFSSL_DSA* wolfSSL_DSA_new(void)
 }
 
 
-void wolfSSL_DSA_free(WOLFSSL_DSA* dsa)
+void cI_DSA_free(CI_DSA* dsa)
 {
-    WOLFSSL_MSG("wolfSSL_DSA_free");
+    CI_MSG("cI_DSA_free");
 
     if (dsa) {
         if (dsa->internal) {
@@ -4844,12 +4844,12 @@ void wolfSSL_DSA_free(WOLFSSL_DSA* dsa)
             XFREE(dsa->internal, NULL, DYNAMIC_TYPE_DSA);
             dsa->internal = NULL;
         }
-        wolfSSL_BN_free(dsa->priv_key);
-        wolfSSL_BN_free(dsa->pub_key);
-        wolfSSL_BN_free(dsa->g);
-        wolfSSL_BN_free(dsa->q);
-        wolfSSL_BN_free(dsa->p);
-        InitwolfSSL_DSA(dsa);  /* set back to NULLs for safety */
+        cI_BN_free(dsa->priv_key);
+        cI_BN_free(dsa->pub_key);
+        cI_BN_free(dsa->g);
+        cI_BN_free(dsa->q);
+        cI_BN_free(dsa->p);
+        InitcI_DSA(dsa);  /* set back to NULLs for safety */
 
         XFREE(dsa, NULL, DYNAMIC_TYPE_DSA);
 
@@ -4857,41 +4857,41 @@ void wolfSSL_DSA_free(WOLFSSL_DSA* dsa)
     }
 }
 
-/* wolfSSL -> OpenSSL */
-int SetDsaExternal(WOLFSSL_DSA* dsa)
+/* cI -> OpenSSL */
+int SetDsaExternal(CI_DSA* dsa)
 {
     DsaKey* key;
-    WOLFSSL_MSG("Entering SetDsaExternal");
+    CI_MSG("Entering SetDsaExternal");
 
     if (dsa == NULL || dsa->internal == NULL) {
-        WOLFSSL_MSG("dsa key NULL error");
+        CI_MSG("dsa key NULL error");
         return -1;
     }
 
     key = (DsaKey*)dsa->internal;
 
-    if (wolfssl_bn_set_value(&dsa->p, &key->p) != 1) {
-        WOLFSSL_MSG("dsa p key error");
+    if (ci_bn_set_value(&dsa->p, &key->p) != 1) {
+        CI_MSG("dsa p key error");
         return -1;
     }
 
-    if (wolfssl_bn_set_value(&dsa->q, &key->q) != 1) {
-        WOLFSSL_MSG("dsa q key error");
+    if (ci_bn_set_value(&dsa->q, &key->q) != 1) {
+        CI_MSG("dsa q key error");
         return -1;
     }
 
-    if (wolfssl_bn_set_value(&dsa->g, &key->g) != 1) {
-        WOLFSSL_MSG("dsa g key error");
+    if (ci_bn_set_value(&dsa->g, &key->g) != 1) {
+        CI_MSG("dsa g key error");
         return -1;
     }
 
-    if (wolfssl_bn_set_value(&dsa->pub_key, &key->y) != 1) {
-        WOLFSSL_MSG("dsa y key error");
+    if (ci_bn_set_value(&dsa->pub_key, &key->y) != 1) {
+        CI_MSG("dsa y key error");
         return -1;
     }
 
-    if (wolfssl_bn_set_value(&dsa->priv_key, &key->x) != 1) {
-        WOLFSSL_MSG("dsa x key error");
+    if (ci_bn_set_value(&dsa->priv_key, &key->x) != 1) {
+        CI_MSG("dsa x key error");
         return -1;
     }
 
@@ -4903,39 +4903,39 @@ int SetDsaExternal(WOLFSSL_DSA* dsa)
 
 #ifdef OPENSSL_EXTRA
 /* Openssl -> WolfSSL */
-int SetDsaInternal(WOLFSSL_DSA* dsa)
+int SetDsaInternal(CI_DSA* dsa)
 {
     DsaKey* key;
-    WOLFSSL_MSG("Entering SetDsaInternal");
+    CI_MSG("Entering SetDsaInternal");
 
     if (dsa == NULL || dsa->internal == NULL) {
-        WOLFSSL_MSG("dsa key NULL error");
+        CI_MSG("dsa key NULL error");
         return -1;
     }
 
     key = (DsaKey*)dsa->internal;
 
     if (dsa->p != NULL &&
-        wolfssl_bn_get_value(dsa->p, &key->p) != 1) {
-        WOLFSSL_MSG("rsa p key error");
+        ci_bn_get_value(dsa->p, &key->p) != 1) {
+        CI_MSG("rsa p key error");
         return -1;
     }
 
     if (dsa->q != NULL &&
-        wolfssl_bn_get_value(dsa->q, &key->q) != 1) {
-        WOLFSSL_MSG("rsa q key error");
+        ci_bn_get_value(dsa->q, &key->q) != 1) {
+        CI_MSG("rsa q key error");
         return -1;
     }
 
     if (dsa->g != NULL &&
-        wolfssl_bn_get_value(dsa->g, &key->g) != 1) {
-        WOLFSSL_MSG("rsa g key error");
+        ci_bn_get_value(dsa->g, &key->g) != 1) {
+        CI_MSG("rsa g key error");
         return -1;
     }
 
     if (dsa->pub_key != NULL) {
-        if (wolfssl_bn_get_value(dsa->pub_key, &key->y) != 1) {
-            WOLFSSL_MSG("rsa pub_key error");
+        if (ci_bn_get_value(dsa->pub_key, &key->y) != 1) {
+            CI_MSG("rsa pub_key error");
             return -1;
         }
 
@@ -4944,8 +4944,8 @@ int SetDsaInternal(WOLFSSL_DSA* dsa)
     }
 
     if (dsa->priv_key != NULL) {
-        if (wolfssl_bn_get_value(dsa->priv_key, &key->x) != 1) {
-            WOLFSSL_MSG("rsa priv_key error");
+        if (ci_bn_get_value(dsa->priv_key, &key->x) != 1) {
+            CI_MSG("rsa priv_key error");
             return -1;
         }
 
@@ -4961,37 +4961,37 @@ int SetDsaInternal(WOLFSSL_DSA* dsa)
 /* return code compliant with OpenSSL :
  *   1 if success, 0 if error
  */
-int wolfSSL_DSA_generate_key(WOLFSSL_DSA* dsa)
+int cI_DSA_generate_key(CI_DSA* dsa)
 {
     int ret = 0;
 
-    WOLFSSL_ENTER("wolfSSL_DSA_generate_key");
+    CI_ENTER("cI_DSA_generate_key");
 
     if (dsa == NULL || dsa->internal == NULL) {
-        WOLFSSL_MSG("Bad arguments");
+        CI_MSG("Bad arguments");
         return 0;
     }
 
     if (dsa->inSet == 0) {
-        WOLFSSL_MSG("No DSA internal set, do it");
+        CI_MSG("No DSA internal set, do it");
 
         if (SetDsaInternal(dsa) != 1) {
-            WOLFSSL_MSG("SetDsaInternal failed");
+            CI_MSG("SetDsaInternal failed");
             return ret;
         }
     }
 
-#ifdef WOLFSSL_KEY_GEN
+#ifdef CI_KEY_GEN
     {
         int initTmpRng = 0;
         WC_RNG *rng = NULL;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         WC_RNG *tmpRng;
 #else
         WC_RNG tmpRng[1];
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         tmpRng = (WC_RNG*)XMALLOC(sizeof(WC_RNG), NULL, DYNAMIC_TYPE_RNG);
         if (tmpRng == NULL)
             return -1;
@@ -5001,8 +5001,8 @@ int wolfSSL_DSA_generate_key(WOLFSSL_DSA* dsa)
             initTmpRng = 1;
         }
         else {
-            WOLFSSL_MSG("Bad RNG Init, trying global");
-            rng = wolfssl_get_global_rng();
+            CI_MSG("Bad RNG Init, trying global");
+            rng = ci_get_global_rng();
         }
 
         if (rng) {
@@ -5013,9 +5013,9 @@ int wolfSSL_DSA_generate_key(WOLFSSL_DSA* dsa)
             mp_clear(&((DsaKey*)dsa->internal)->y);
 
             if (wc_MakeDsaKey(rng, (DsaKey*)dsa->internal) != MP_OKAY)
-                WOLFSSL_MSG("wc_MakeDsaKey failed");
+                CI_MSG("wc_MakeDsaKey failed");
             else if (SetDsaExternal(dsa) != 1)
-                WOLFSSL_MSG("SetDsaExternal failed");
+                CI_MSG("SetDsaExternal failed");
             else
                 ret = 1;
         }
@@ -5023,37 +5023,37 @@ int wolfSSL_DSA_generate_key(WOLFSSL_DSA* dsa)
         if (initTmpRng)
             wc_FreeRng(tmpRng);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(tmpRng, NULL, DYNAMIC_TYPE_RNG);
 #endif
     }
-#else /* WOLFSSL_KEY_GEN */
-    WOLFSSL_MSG("No Key Gen built in");
+#else /* CI_KEY_GEN */
+    CI_MSG("No Key Gen built in");
 #endif
     return ret;
 }
 
 
-/* Returns a pointer to a new WOLFSSL_DSA structure on success and NULL on fail
+/* Returns a pointer to a new CI_DSA structure on success and NULL on fail
  */
-WOLFSSL_DSA* wolfSSL_DSA_generate_parameters(int bits, unsigned char* seed,
+CI_DSA* cI_DSA_generate_parameters(int bits, unsigned char* seed,
         int seedLen, int* counterRet, unsigned long* hRet,
-        WOLFSSL_BN_CB cb, void* CBArg)
+        CI_BN_CB cb, void* CBArg)
 {
-    WOLFSSL_DSA* dsa;
+    CI_DSA* dsa;
 
-    WOLFSSL_ENTER("wolfSSL_DSA_generate_parameters");
+    CI_ENTER("cI_DSA_generate_parameters");
 
     (void)cb;
     (void)CBArg;
-    dsa = wolfSSL_DSA_new();
+    dsa = cI_DSA_new();
     if (dsa == NULL) {
         return NULL;
     }
 
-    if (wolfSSL_DSA_generate_parameters_ex(dsa, bits, seed, seedLen,
+    if (cI_DSA_generate_parameters_ex(dsa, bits, seed, seedLen,
                                   counterRet, hRet, NULL) != 1) {
-        wolfSSL_DSA_free(dsa);
+        cI_DSA_free(dsa);
         return NULL;
     }
 
@@ -5064,7 +5064,7 @@ WOLFSSL_DSA* wolfSSL_DSA_generate_parameters(int bits, unsigned char* seed,
 /* return code compliant with OpenSSL :
  *   1 if success, 0 if error
  */
-int wolfSSL_DSA_generate_parameters_ex(WOLFSSL_DSA* dsa, int bits,
+int cI_DSA_generate_parameters_ex(CI_DSA* dsa, int bits,
                                        unsigned char* seed, int seedLen,
                                        int* counterRet,
                                        unsigned long* hRet, void* cb)
@@ -5078,24 +5078,24 @@ int wolfSSL_DSA_generate_parameters_ex(WOLFSSL_DSA* dsa, int bits,
     (void)hRet;
     (void)cb;
 
-    WOLFSSL_ENTER("wolfSSL_DSA_generate_parameters_ex");
+    CI_ENTER("cI_DSA_generate_parameters_ex");
 
     if (dsa == NULL || dsa->internal == NULL) {
-        WOLFSSL_MSG("Bad arguments");
+        CI_MSG("Bad arguments");
         return 0;
     }
 
-#ifdef WOLFSSL_KEY_GEN
+#ifdef CI_KEY_GEN
     {
         int initTmpRng = 0;
         WC_RNG *rng = NULL;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         WC_RNG *tmpRng;
 #else
         WC_RNG tmpRng[1];
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         tmpRng = (WC_RNG*)XMALLOC(sizeof(WC_RNG), NULL, DYNAMIC_TYPE_RNG);
         if (tmpRng == NULL)
             return -1;
@@ -5105,16 +5105,16 @@ int wolfSSL_DSA_generate_parameters_ex(WOLFSSL_DSA* dsa, int bits,
             initTmpRng = 1;
         }
         else {
-            WOLFSSL_MSG("Bad RNG Init, trying global");
-            rng = wolfssl_get_global_rng();
+            CI_MSG("Bad RNG Init, trying global");
+            rng = ci_get_global_rng();
         }
 
         if (rng) {
             if (wc_MakeDsaParameters(rng, bits,
                                      (DsaKey*)dsa->internal) != MP_OKAY)
-                WOLFSSL_MSG("wc_MakeDsaParameters failed");
+                CI_MSG("wc_MakeDsaParameters failed");
             else if (SetDsaExternal(dsa) != 1)
-                WOLFSSL_MSG("SetDsaExternal failed");
+                CI_MSG("SetDsaExternal failed");
             else
                 ret = 1;
         }
@@ -5122,21 +5122,21 @@ int wolfSSL_DSA_generate_parameters_ex(WOLFSSL_DSA* dsa, int bits,
         if (initTmpRng)
             wc_FreeRng(tmpRng);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(tmpRng, NULL, DYNAMIC_TYPE_RNG);
 #endif
     }
-#else /* WOLFSSL_KEY_GEN */
-    WOLFSSL_MSG("No Key Gen built in");
+#else /* CI_KEY_GEN */
+    CI_MSG("No Key Gen built in");
 #endif
 
     return ret;
 }
 
-void wolfSSL_DSA_get0_pqg(const WOLFSSL_DSA *d, const WOLFSSL_BIGNUM **p,
-        const WOLFSSL_BIGNUM **q, const WOLFSSL_BIGNUM **g)
+void cI_DSA_get0_pqg(const CI_DSA *d, const CI_BIGNUM **p,
+        const CI_BIGNUM **q, const CI_BIGNUM **g)
 {
-    WOLFSSL_ENTER("wolfSSL_DSA_get0_pqg");
+    CI_ENTER("cI_DSA_get0_pqg");
     if (d != NULL) {
         if (p != NULL)
             *p = d->p;
@@ -5147,27 +5147,27 @@ void wolfSSL_DSA_get0_pqg(const WOLFSSL_DSA *d, const WOLFSSL_BIGNUM **p,
     }
 }
 
-int wolfSSL_DSA_set0_pqg(WOLFSSL_DSA *d, WOLFSSL_BIGNUM *p,
-        WOLFSSL_BIGNUM *q, WOLFSSL_BIGNUM *g)
+int cI_DSA_set0_pqg(CI_DSA *d, CI_BIGNUM *p,
+        CI_BIGNUM *q, CI_BIGNUM *g)
 {
-    WOLFSSL_ENTER("wolfSSL_DSA_set0_pqg");
+    CI_ENTER("cI_DSA_set0_pqg");
     if (d == NULL || p == NULL || q == NULL || g == NULL) {
-        WOLFSSL_MSG("Bad parameter");
+        CI_MSG("Bad parameter");
         return 0;
     }
-    wolfSSL_BN_free(d->p);
-    wolfSSL_BN_free(d->q);
-    wolfSSL_BN_free(d->g);
+    cI_BN_free(d->p);
+    cI_BN_free(d->q);
+    cI_BN_free(d->g);
     d->p = p;
     d->q = q;
     d->g = g;
     return 1;
 }
 
-void wolfSSL_DSA_get0_key(const WOLFSSL_DSA *d,
-        const WOLFSSL_BIGNUM **pub_key, const WOLFSSL_BIGNUM **priv_key)
+void cI_DSA_get0_key(const CI_DSA *d,
+        const CI_BIGNUM **pub_key, const CI_BIGNUM **priv_key)
 {
-    WOLFSSL_ENTER("wolfSSL_DSA_get0_key");
+    CI_ENTER("cI_DSA_get0_key");
     if (d != NULL) {
         if (pub_key != NULL)
             *pub_key = d->pub_key;
@@ -5176,75 +5176,75 @@ void wolfSSL_DSA_get0_key(const WOLFSSL_DSA *d,
     }
 }
 
-int wolfSSL_DSA_set0_key(WOLFSSL_DSA *d, WOLFSSL_BIGNUM *pub_key,
-        WOLFSSL_BIGNUM *priv_key)
+int cI_DSA_set0_key(CI_DSA *d, CI_BIGNUM *pub_key,
+        CI_BIGNUM *priv_key)
 {
-    WOLFSSL_ENTER("wolfSSL_DSA_set0_key");
+    CI_ENTER("cI_DSA_set0_key");
 
     /* The private key may be NULL */
     if (d->pub_key == NULL && pub_key == NULL) {
-        WOLFSSL_MSG("Bad parameter");
+        CI_MSG("Bad parameter");
         return 0;
     }
 
     if (pub_key != NULL) {
-        wolfSSL_BN_free(d->pub_key);
+        cI_BN_free(d->pub_key);
         d->pub_key = pub_key;
     }
     if (priv_key != NULL) {
-        wolfSSL_BN_free(d->priv_key);
+        cI_BN_free(d->priv_key);
         d->priv_key = priv_key;
     }
 
     return 1;
 }
 
-WOLFSSL_DSA_SIG* wolfSSL_DSA_SIG_new(void)
+CI_DSA_SIG* cI_DSA_SIG_new(void)
 {
-    WOLFSSL_DSA_SIG* sig;
-    WOLFSSL_ENTER("wolfSSL_DSA_SIG_new");
-    sig = (WOLFSSL_DSA_SIG*)XMALLOC(sizeof(WOLFSSL_DSA_SIG), NULL,
+    CI_DSA_SIG* sig;
+    CI_ENTER("cI_DSA_SIG_new");
+    sig = (CI_DSA_SIG*)XMALLOC(sizeof(CI_DSA_SIG), NULL,
         DYNAMIC_TYPE_OPENSSL);
     if (sig)
-        XMEMSET(sig, 0, sizeof(WOLFSSL_DSA_SIG));
+        XMEMSET(sig, 0, sizeof(CI_DSA_SIG));
     return sig;
 }
 
-void wolfSSL_DSA_SIG_free(WOLFSSL_DSA_SIG *sig)
+void cI_DSA_SIG_free(CI_DSA_SIG *sig)
 {
-    WOLFSSL_ENTER("wolfSSL_DSA_SIG_free");
+    CI_ENTER("cI_DSA_SIG_free");
     if (sig) {
         if (sig->r) {
-            wolfSSL_BN_free(sig->r);
+            cI_BN_free(sig->r);
         }
         if (sig->s) {
-            wolfSSL_BN_free(sig->s);
+            cI_BN_free(sig->s);
         }
         XFREE(sig, NULL, DYNAMIC_TYPE_OPENSSL);
     }
 }
 
-void wolfSSL_DSA_SIG_get0(const WOLFSSL_DSA_SIG *sig,
-        const WOLFSSL_BIGNUM **r, const WOLFSSL_BIGNUM **s)
+void cI_DSA_SIG_get0(const CI_DSA_SIG *sig,
+        const CI_BIGNUM **r, const CI_BIGNUM **s)
 {
-    WOLFSSL_ENTER("wolfSSL_DSA_SIG_get0");
+    CI_ENTER("cI_DSA_SIG_get0");
     if (sig != NULL) {
         *r = sig->r;
         *s = sig->s;
     }
 }
 
-int wolfSSL_DSA_SIG_set0(WOLFSSL_DSA_SIG *sig, WOLFSSL_BIGNUM *r,
-        WOLFSSL_BIGNUM *s)
+int cI_DSA_SIG_set0(CI_DSA_SIG *sig, CI_BIGNUM *r,
+        CI_BIGNUM *s)
 {
-    WOLFSSL_ENTER("wolfSSL_DSA_SIG_set0");
+    CI_ENTER("cI_DSA_SIG_set0");
     if (r == NULL || s == NULL) {
-        WOLFSSL_MSG("Bad parameter");
+        CI_MSG("Bad parameter");
         return 0;
     }
 
-    wolfSSL_BN_clear_free(sig->r);
-    wolfSSL_BN_clear_free(sig->s);
+    cI_BN_clear_free(sig->r);
+    cI_BN_clear_free(sig->s);
     sig->r = r;
     sig->s = s;
 
@@ -5259,30 +5259,30 @@ int wolfSSL_DSA_SIG_set0(WOLFSSL_DSA_SIG *sig, WOLFSSL_BIGNUM *r,
  *            allocated. Otherwise the output is written to the buffer.
  * @return length on success and -1 on error
  */
-int wolfSSL_i2d_DSA_SIG(const WOLFSSL_DSA_SIG *sig, byte **out)
+int cI_i2d_DSA_SIG(const CI_DSA_SIG *sig, byte **out)
 {
     /* Space for sequence + two asn ints */
     byte buf[MAX_SEQ_SZ + 2*(ASN_TAG_SZ + MAX_LENGTH_SZ + DSA_MAX_HALF_SIZE)];
     word32 bufLen = sizeof(buf);
 
-    WOLFSSL_ENTER("wolfSSL_i2d_DSA_SIG");
+    CI_ENTER("cI_i2d_DSA_SIG");
 
     if (sig == NULL || sig->r == NULL || sig->s == NULL ||
             out == NULL) {
-        WOLFSSL_MSG("Bad function arguments");
+        CI_MSG("Bad function arguments");
         return -1;
     }
 
     if (StoreECC_DSA_Sig(buf, &bufLen,
             (mp_int*)sig->r->internal, (mp_int*)sig->s->internal) != 0) {
-        WOLFSSL_MSG("StoreECC_DSA_Sig error");
+        CI_MSG("StoreECC_DSA_Sig error");
         return -1;
     }
 
     if (*out == NULL) {
         byte* tmp = (byte*)XMALLOC(bufLen, NULL, DYNAMIC_TYPE_ASN1);
         if (tmp == NULL) {
-            WOLFSSL_MSG("malloc error");
+            CI_MSG("malloc error");
             return -1;
         }
         *out = tmp;
@@ -5294,27 +5294,27 @@ int wolfSSL_i2d_DSA_SIG(const WOLFSSL_DSA_SIG *sig, byte **out)
 }
 
 /**
- * Same as wolfSSL_DSA_SIG_new but also initializes the internal bignums as well.
- * @return New WOLFSSL_DSA_SIG with r and s created as well
+ * Same as cI_DSA_SIG_new but also initializes the internal bignums as well.
+ * @return New CI_DSA_SIG with r and s created as well
  */
-static WOLFSSL_DSA_SIG* wolfSSL_DSA_SIG_new_bn(void)
+static CI_DSA_SIG* cI_DSA_SIG_new_bn(void)
 {
-    WOLFSSL_DSA_SIG* ret;
+    CI_DSA_SIG* ret;
 
-    if ((ret = wolfSSL_DSA_SIG_new()) == NULL) {
-        WOLFSSL_MSG("wolfSSL_DSA_SIG_new error");
+    if ((ret = cI_DSA_SIG_new()) == NULL) {
+        CI_MSG("cI_DSA_SIG_new error");
         return NULL;
     }
 
-    if ((ret->r = wolfSSL_BN_new()) == NULL) {
-        WOLFSSL_MSG("wolfSSL_BN_new error");
-        wolfSSL_DSA_SIG_free(ret);
+    if ((ret->r = cI_BN_new()) == NULL) {
+        CI_MSG("cI_BN_new error");
+        cI_DSA_SIG_free(ret);
         return NULL;
     }
 
-    if ((ret->s = wolfSSL_BN_new()) == NULL) {
-        WOLFSSL_MSG("wolfSSL_BN_new error");
-        wolfSSL_DSA_SIG_free(ret);
+    if ((ret->s = cI_BN_new()) == NULL) {
+        CI_MSG("cI_BN_new error");
+        cI_DSA_SIG_free(ret);
         return NULL;
     }
 
@@ -5329,27 +5329,27 @@ static WOLFSSL_DSA_SIG* wolfSSL_DSA_SIG_new_bn(void)
  * Alternatively, if the input is DSA_160_SIG_SIZE or DSA_256_SIG_SIZE in
  * length then this API interprets this as two unsigned binary numbers.
  * @param sig    If non-null then free'd first and then newly created
- *               WOLFSSL_DSA_SIG is assigned
+ *               CI_DSA_SIG is assigned
  * @param pp     Input buffer that is moved forward on success
  * @param length Length of input buffer
- * @return Newly created WOLFSSL_DSA_SIG on success or NULL on failure
+ * @return Newly created CI_DSA_SIG on success or NULL on failure
  */
-WOLFSSL_DSA_SIG* wolfSSL_d2i_DSA_SIG(WOLFSSL_DSA_SIG **sig,
+CI_DSA_SIG* cI_d2i_DSA_SIG(CI_DSA_SIG **sig,
         const unsigned char **pp, long length)
 {
-    WOLFSSL_DSA_SIG* ret;
+    CI_DSA_SIG* ret;
     mp_int* r;
     mp_int* s;
 
-    WOLFSSL_ENTER("wolfSSL_d2i_DSA_SIG");
+    CI_ENTER("cI_d2i_DSA_SIG");
 
     if (pp == NULL || *pp == NULL || length < 0) {
-        WOLFSSL_MSG("Bad function arguments");
+        CI_MSG("Bad function arguments");
         return NULL;
     }
 
-    if ((ret = wolfSSL_DSA_SIG_new_bn()) == NULL) {
-        WOLFSSL_MSG("wolfSSL_DSA_SIG_new_bn error");
+    if ((ret = cI_DSA_SIG_new_bn()) == NULL) {
+        CI_MSG("cI_DSA_SIG_new_bn error");
         return NULL;
     }
 
@@ -5360,23 +5360,23 @@ WOLFSSL_DSA_SIG* wolfSSL_d2i_DSA_SIG(WOLFSSL_DSA_SIG **sig,
         if (length == DSA_160_SIG_SIZE || length == DSA_256_SIG_SIZE) {
             /* Two raw numbers of length/2 size each */
             if (mp_read_unsigned_bin(r, *pp, (word32)length/2) != 0) {
-                WOLFSSL_MSG("r mp_read_unsigned_bin error");
-                wolfSSL_DSA_SIG_free(ret);
+                CI_MSG("r mp_read_unsigned_bin error");
+                cI_DSA_SIG_free(ret);
                 return NULL;
             }
 
             if (mp_read_unsigned_bin(s, *pp + (length/2), (word32)length/2) !=
                     0) {
-                WOLFSSL_MSG("s mp_read_unsigned_bin error");
-                wolfSSL_DSA_SIG_free(ret);
+                CI_MSG("s mp_read_unsigned_bin error");
+                cI_DSA_SIG_free(ret);
                 return NULL;
             }
 
             *pp += length;
         }
         else {
-            WOLFSSL_MSG("DecodeECC_DSA_Sig error");
-            wolfSSL_DSA_SIG_free(ret);
+            CI_MSG("DecodeECC_DSA_Sig error");
+            cI_DSA_SIG_free(ret);
             return NULL;
         }
     }
@@ -5390,8 +5390,8 @@ WOLFSSL_DSA_SIG* wolfSSL_d2i_DSA_SIG(WOLFSSL_DSA_SIG **sig,
             word32 idx = 0;
             int len = 0;
             if (GetSequence(*pp, &idx, &len, (word32)length) < 0) {
-                WOLFSSL_MSG("GetSequence error");
-                wolfSSL_DSA_SIG_free(ret);
+                CI_MSG("GetSequence error");
+                cI_DSA_SIG_free(ret);
                 return NULL;
             }
             *pp += len;
@@ -5401,7 +5401,7 @@ WOLFSSL_DSA_SIG* wolfSSL_d2i_DSA_SIG(WOLFSSL_DSA_SIG **sig,
 
     if (sig != NULL) {
         if (*sig != NULL)
-            wolfSSL_DSA_SIG_free(*sig);
+            cI_DSA_SIG_free(*sig);
         *sig = ret;
     }
 
@@ -5410,34 +5410,34 @@ WOLFSSL_DSA_SIG* wolfSSL_d2i_DSA_SIG(WOLFSSL_DSA_SIG **sig,
 #endif /* HAVE_SELFTEST */
 
 /* return 1 on success, < 0 otherwise */
-int wolfSSL_DSA_do_sign(const unsigned char* d, unsigned char* sigRet,
-                       WOLFSSL_DSA* dsa)
+int cI_DSA_do_sign(const unsigned char* d, unsigned char* sigRet,
+                       CI_DSA* dsa)
 {
     int     ret = -1;
     int     initTmpRng = 0;
     WC_RNG* rng = NULL;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     WC_RNG* tmpRng = NULL;
 #else
     WC_RNG  tmpRng[1];
 #endif
 
-    WOLFSSL_ENTER("wolfSSL_DSA_do_sign");
+    CI_ENTER("cI_DSA_do_sign");
 
     if (d == NULL || sigRet == NULL || dsa == NULL) {
-        WOLFSSL_MSG("Bad function arguments");
+        CI_MSG("Bad function arguments");
         return ret;
     }
 
     if (dsa->inSet == 0) {
-        WOLFSSL_MSG("No DSA internal set, do it");
+        CI_MSG("No DSA internal set, do it");
         if (SetDsaInternal(dsa) != 1) {
-            WOLFSSL_MSG("SetDsaInternal failed");
+            CI_MSG("SetDsaInternal failed");
             return ret;
         }
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     tmpRng = (WC_RNG*)XMALLOC(sizeof(WC_RNG), NULL, DYNAMIC_TYPE_RNG);
     if (tmpRng == NULL)
         return -1;
@@ -5448,20 +5448,20 @@ int wolfSSL_DSA_do_sign(const unsigned char* d, unsigned char* sigRet,
         initTmpRng = 1;
     }
     else {
-        WOLFSSL_MSG("Bad RNG Init, trying global");
-        rng = wolfssl_get_global_rng();
+        CI_MSG("Bad RNG Init, trying global");
+        rng = ci_get_global_rng();
     }
 
     if (rng) {
         if (wc_DsaSign(d, sigRet, (DsaKey*)dsa->internal, rng) < 0)
-            WOLFSSL_MSG("DsaSign failed");
+            CI_MSG("DsaSign failed");
         else
             ret = 1;
     }
 
     if (initTmpRng)
         wc_FreeRng(tmpRng);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(tmpRng, NULL, DYNAMIC_TYPE_RNG);
 #endif
 
@@ -5469,65 +5469,65 @@ int wolfSSL_DSA_do_sign(const unsigned char* d, unsigned char* sigRet,
 }
 
 #ifndef HAVE_SELFTEST
-WOLFSSL_DSA_SIG* wolfSSL_DSA_do_sign_ex(const unsigned char* digest,
-                                        int inLen, WOLFSSL_DSA* dsa)
+CI_DSA_SIG* cI_DSA_do_sign_ex(const unsigned char* digest,
+                                        int inLen, CI_DSA* dsa)
 {
     byte sigBin[DSA_MAX_SIG_SIZE];
     const byte *tmp = sigBin;
     int sigLen;
 
-    WOLFSSL_ENTER("wolfSSL_DSA_do_sign_ex");
+    CI_ENTER("cI_DSA_do_sign_ex");
 
     if (!digest || !dsa || inLen != WC_SHA_DIGEST_SIZE) {
-        WOLFSSL_MSG("Bad function arguments");
+        CI_MSG("Bad function arguments");
         return NULL;
     }
 
-    if (wolfSSL_DSA_do_sign(digest, sigBin, dsa) != 1) {
-        WOLFSSL_MSG("wolfSSL_DSA_do_sign error");
+    if (cI_DSA_do_sign(digest, sigBin, dsa) != 1) {
+        CI_MSG("cI_DSA_do_sign error");
         return NULL;
     }
 
     if (dsa->internal == NULL) {
-        WOLFSSL_MSG("dsa->internal is null");
+        CI_MSG("dsa->internal is null");
         return NULL;
     }
 
     sigLen = mp_unsigned_bin_size(&((DsaKey*)dsa->internal)->q);
     if (sigLen <= 0) {
-        WOLFSSL_MSG("mp_unsigned_bin_size error");
+        CI_MSG("mp_unsigned_bin_size error");
         return NULL;
     }
 
     /* 2 * sigLen for the two points r and s */
-    return wolfSSL_d2i_DSA_SIG(NULL, &tmp, 2 * sigLen);
+    return cI_d2i_DSA_SIG(NULL, &tmp, 2 * sigLen);
 }
 #endif /* !HAVE_SELFTEST */
 
-int wolfSSL_DSA_do_verify(const unsigned char* d, unsigned char* sig,
-                        WOLFSSL_DSA* dsa, int *dsacheck)
+int cI_DSA_do_verify(const unsigned char* d, unsigned char* sig,
+                        CI_DSA* dsa, int *dsacheck)
 {
     int    ret = -1;
 
-    WOLFSSL_ENTER("wolfSSL_DSA_do_verify");
+    CI_ENTER("cI_DSA_do_verify");
 
     if (d == NULL || sig == NULL || dsa == NULL) {
-        WOLFSSL_MSG("Bad function arguments");
+        CI_MSG("Bad function arguments");
         return -1;
     }
     if (dsa->inSet == 0)
     {
-        WOLFSSL_MSG("No DSA internal set, do it");
+        CI_MSG("No DSA internal set, do it");
 
         if (SetDsaInternal(dsa) != 1) {
-            WOLFSSL_MSG("SetDsaInternal failed");
+            CI_MSG("SetDsaInternal failed");
             return -1;
         }
     }
 
     ret = DsaVerify(d, sig, (DsaKey*)dsa->internal, dsacheck);
     if (ret != 0 || *dsacheck != 1) {
-        WOLFSSL_MSG("DsaVerify failed");
+        CI_MSG("DsaVerify failed");
         return ret;
     }
 
@@ -5535,18 +5535,18 @@ int wolfSSL_DSA_do_verify(const unsigned char* d, unsigned char* sig,
 }
 
 
-int wolfSSL_DSA_bits(const WOLFSSL_DSA *d)
+int cI_DSA_bits(const CI_DSA *d)
 {
     if (!d)
         return 0;
-    if (!d->exSet && SetDsaExternal((WOLFSSL_DSA*)d) != 1)
+    if (!d->exSet && SetDsaExternal((CI_DSA*)d) != 1)
         return 0;
-    return wolfSSL_BN_num_bits(d->p);
+    return cI_BN_num_bits(d->p);
 }
 
 #ifndef HAVE_SELFTEST
-int wolfSSL_DSA_do_verify_ex(const unsigned char* digest, int digest_len,
-                             WOLFSSL_DSA_SIG* sig, WOLFSSL_DSA* dsa)
+int cI_DSA_do_verify_ex(const unsigned char* digest, int digest_len,
+                             CI_DSA_SIG* sig, CI_DSA* dsa)
 {
     int dsacheck, sz;
     byte sigBin[DSA_MAX_SIG_SIZE];
@@ -5554,22 +5554,22 @@ int wolfSSL_DSA_do_verify_ex(const unsigned char* digest, int digest_len,
     DsaKey* key;
     int qSz;
 
-    WOLFSSL_ENTER("wolfSSL_DSA_do_verify_ex");
+    CI_ENTER("cI_DSA_do_verify_ex");
 
     if (!digest || !sig || !dsa || digest_len != WC_SHA_DIGEST_SIZE) {
-        WOLFSSL_MSG("Bad function arguments");
+        CI_MSG("Bad function arguments");
         return 0;
     }
 
     if (!sig->r || !sig->s) {
-        WOLFSSL_MSG("No signature found in DSA_SIG");
+        CI_MSG("No signature found in DSA_SIG");
         return 0;
     }
 
     if (dsa->inSet == 0) {
-        WOLFSSL_MSG("No DSA internal set, do it");
+        CI_MSG("No DSA internal set, do it");
         if (SetDsaInternal(dsa) != 1) {
-            WOLFSSL_MSG("SetDsaInternal failed");
+            CI_MSG("SetDsaInternal failed");
             return 0;
         }
     }
@@ -5577,23 +5577,23 @@ int wolfSSL_DSA_do_verify_ex(const unsigned char* digest, int digest_len,
     key = (DsaKey*)dsa->internal;
 
     if (key == NULL) {
-        WOLFSSL_MSG("dsa->internal is null");
+        CI_MSG("dsa->internal is null");
         return 0;
     }
 
     qSz = mp_unsigned_bin_size(&key->q);
     if (qSz < 0 || qSz > DSA_MAX_HALF_SIZE) {
-        WOLFSSL_MSG("mp_unsigned_bin_size error");
+        CI_MSG("mp_unsigned_bin_size error");
         return 0;
     }
 
     /* read r */
     /* front pad with zeros */
-    if ((sz = wolfSSL_BN_num_bytes(sig->r)) < 0 || sz > DSA_MAX_HALF_SIZE)
+    if ((sz = cI_BN_num_bytes(sig->r)) < 0 || sz > DSA_MAX_HALF_SIZE)
         return 0;
     while (sz++ < qSz)
         *sigBinPtr++ = 0;
-    if (wolfSSL_BN_bn2bin(sig->r, sigBinPtr) == -1)
+    if (cI_BN_bn2bin(sig->r, sigBinPtr) == -1)
         return 0;
 
     /* Move to s */
@@ -5601,14 +5601,14 @@ int wolfSSL_DSA_do_verify_ex(const unsigned char* digest, int digest_len,
 
     /* read s */
     /* front pad with zeros */
-    if ((sz = wolfSSL_BN_num_bytes(sig->s)) < 0 || sz > DSA_MAX_HALF_SIZE)
+    if ((sz = cI_BN_num_bytes(sig->s)) < 0 || sz > DSA_MAX_HALF_SIZE)
         return 0;
     while (sz++ < qSz)
         *sigBinPtr++ = 0;
-    if (wolfSSL_BN_bn2bin(sig->s, sigBinPtr) == -1)
+    if (cI_BN_bn2bin(sig->s, sigBinPtr) == -1)
         return 0;
 
-    if ((wolfSSL_DSA_do_verify(digest, sigBin, dsa, &dsacheck)
+    if ((cI_DSA_do_verify(digest, sigBin, dsa, &dsacheck)
                                          != 1) || dsacheck != 1) {
         return 0;
     }
@@ -5617,7 +5617,7 @@ int wolfSSL_DSA_do_verify_ex(const unsigned char* digest, int digest_len,
 }
 #endif /* !HAVE_SELFTEST */
 
-int wolfSSL_i2d_DSAparams(const WOLFSSL_DSA* dsa,
+int cI_i2d_DSAparams(const CI_DSA* dsa,
     unsigned char** out)
 {
     int ret = 0;
@@ -5625,7 +5625,7 @@ int wolfSSL_i2d_DSAparams(const WOLFSSL_DSA* dsa,
     int preAllocated = 1;
     DsaKey* key = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_i2d_DSAparams");
+    CI_ENTER("cI_i2d_DSAparams");
 
     if (dsa == NULL || dsa->internal == NULL || out == NULL) {
         ret = BAD_FUNC_ARG;
@@ -5659,27 +5659,27 @@ int wolfSSL_i2d_DSAparams(const WOLFSSL_DSA* dsa,
         XFREE(*out, key ? key->heap : NULL, DYNAMIC_TYPE_OPENSSL);
     }
 
-    WOLFSSL_LEAVE("wolfSSL_i2d_DSAparams", ret);
+    CI_LEAVE("cI_i2d_DSAparams", ret);
 
     return ret;
 }
 
-WOLFSSL_DSA* wolfSSL_d2i_DSAparams(WOLFSSL_DSA** dsa, const unsigned char** der,
+CI_DSA* cI_d2i_DSAparams(CI_DSA** dsa, const unsigned char** der,
     long derLen)
 {
-    WOLFSSL_DSA* ret = NULL;
+    CI_DSA* ret = NULL;
     int err = 0;
     word32 idx = 0;
     int asnLen;
     DsaKey* internalKey = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_d2i_DSAparams");
+    CI_ENTER("cI_d2i_DSAparams");
 
     if (der == NULL || *der == NULL || derLen <= 0) {
         err = 1;
     }
     if (err == 0) {
-        ret = wolfSSL_DSA_new();
+        ret = cI_DSA_new();
         err = ret == NULL;
     }
     if (err == 0) {
@@ -5696,15 +5696,15 @@ WOLFSSL_DSA* wolfSSL_d2i_DSAparams(WOLFSSL_DSA** dsa, const unsigned char** der,
         err = GetInt(&internalKey->g, *der, &idx, (word32)derLen) != 0;
     }
     if (err == 0) {
-        err = wolfssl_bn_set_value(&ret->p, &internalKey->p)
+        err = ci_bn_set_value(&ret->p, &internalKey->p)
                 != 1;
     }
     if (err == 0) {
-        err = wolfssl_bn_set_value(&ret->q, &internalKey->q)
+        err = ci_bn_set_value(&ret->q, &internalKey->q)
                 != 1;
     }
     if (err == 0) {
-        err = wolfssl_bn_set_value(&ret->g, &internalKey->g)
+        err = ci_bn_set_value(&ret->g, &internalKey->g)
                 != 1;
     }
     if (err == 0 && dsa != NULL) {
@@ -5712,20 +5712,20 @@ WOLFSSL_DSA* wolfSSL_d2i_DSAparams(WOLFSSL_DSA** dsa, const unsigned char** der,
     }
 
     if (err != 0 && ret != NULL) {
-        wolfSSL_DSA_free(ret);
+        cI_DSA_free(ret);
         ret = NULL;
     }
 
     return ret;
 }
 
-#if defined(WOLFSSL_KEY_GEN)
+#if defined(CI_KEY_GEN)
 #ifndef NO_BIO
 
-/* Takes a DSA Privatekey and writes it out to a WOLFSSL_BIO
+/* Takes a DSA Privatekey and writes it out to a CI_BIO
  * Returns 1 or 0
  */
-int wolfSSL_PEM_write_bio_DSAPrivateKey(WOLFSSL_BIO* bio, WOLFSSL_DSA* dsa,
+int cI_PEM_write_bio_DSAPrivateKey(CI_BIO* bio, CI_DSA* dsa,
     const EVP_CIPHER* cipher, unsigned char* passwd, int passwdSz,
     wc_pem_password_cb* cb, void* arg)
 {
@@ -5733,25 +5733,25 @@ int wolfSSL_PEM_write_bio_DSAPrivateKey(WOLFSSL_BIO* bio, WOLFSSL_DSA* dsa,
     byte *pem = NULL;
     int pLen = 0;
 
-    WOLFSSL_ENTER("wolfSSL_PEM_write_bio_DSAPrivateKey");
+    CI_ENTER("cI_PEM_write_bio_DSAPrivateKey");
 
     (void)cb;
     (void)arg;
 
     /* Validate parameters. */
     if ((bio == NULL) || (dsa == NULL)) {
-        WOLFSSL_MSG("Bad Function Arguments");
+        CI_MSG("Bad Function Arguments");
         ret = 0;
     }
 
     if (ret == 1) {
-        ret = wolfSSL_PEM_write_mem_DSAPrivateKey(dsa, cipher, passwd, passwdSz,
+        ret = cI_PEM_write_mem_DSAPrivateKey(dsa, cipher, passwd, passwdSz,
             &pem, &pLen);
     }
 
     /* Write PEM to BIO. */
-    if ((ret == 1) && (wolfSSL_BIO_write(bio, pem, pLen) != pLen)) {
-        WOLFSSL_ERROR_MSG("DSA private key BIO write failed");
+    if ((ret == 1) && (cI_BIO_write(bio, pem, pLen) != pLen)) {
+        CI_ERROR_MSG("DSA private key BIO write failed");
         ret = 0;
     }
 
@@ -5768,7 +5768,7 @@ int wolfSSL_PEM_write_bio_DSAPrivateKey(WOLFSSL_BIO* bio, WOLFSSL_DSA* dsa,
  * @return  Size of encoding on success.
  * @return  0 on error.
  */
-static int wolfssl_dsa_key_to_pubkey_der(WOLFSSL_DSA* key, unsigned char** der,
+static int ci_dsa_key_to_pubkey_der(CI_DSA* key, unsigned char** der,
     void* heap)
 {
     int sz;
@@ -5779,14 +5779,14 @@ static int wolfssl_dsa_key_to_pubkey_der(WOLFSSL_DSA* key, unsigned char** der,
     /* Allocate memory to hold encoding. */
     buf = (byte*)XMALLOC((size_t)sz, heap, DYNAMIC_TYPE_TMP_BUFFER);
     if (buf == NULL) {
-        WOLFSSL_MSG("malloc failed");
+        CI_MSG("malloc failed");
         sz = 0;
     }
     if (sz > 0) {
-        /* Encode public key to DER using wolfSSL.  */
+        /* Encode public key to DER using cI.  */
         sz = wc_DsaKeyToPublicDer((DsaKey*)key->internal, buf, (word32)sz);
         if (sz < 0) {
-            WOLFSSL_MSG("wc_DsaKeyToPublicDer failed");
+            CI_MSG("wc_DsaKeyToPublicDer failed");
             sz = 0;
         }
     }
@@ -5803,25 +5803,25 @@ static int wolfssl_dsa_key_to_pubkey_der(WOLFSSL_DSA* key, unsigned char** der,
     return sz;
 }
 
-/* Takes a DSA public key and writes it out to a WOLFSSL_BIO
+/* Takes a DSA public key and writes it out to a CI_BIO
  * Returns 1 or 0
  */
-int wolfSSL_PEM_write_bio_DSA_PUBKEY(WOLFSSL_BIO* bio, WOLFSSL_DSA* dsa)
+int cI_PEM_write_bio_DSA_PUBKEY(CI_BIO* bio, CI_DSA* dsa)
 {
     int ret = 1;
     unsigned char* derBuf = NULL;
     int derSz = 0;
 
-    WOLFSSL_ENTER("wolfSSL_PEM_write_bio_DSA_PUBKEY");
+    CI_ENTER("cI_PEM_write_bio_DSA_PUBKEY");
 
     /* Validate parameters. */
     if ((bio == NULL) || (dsa == NULL)) {
-        WOLFSSL_MSG("Bad Function Arguments");
+        CI_MSG("Bad Function Arguments");
         return 0;
     }
 
     /* Encode public key in EC key as DER. */
-    derSz = wolfssl_dsa_key_to_pubkey_der(dsa, &derBuf, bio->heap);
+    derSz = ci_dsa_key_to_pubkey_der(dsa, &derBuf, bio->heap);
     if (derSz == 0) {
         ret = 0;
     }
@@ -5843,22 +5843,22 @@ int wolfSSL_PEM_write_bio_DSA_PUBKEY(WOLFSSL_BIO* bio, WOLFSSL_DSA* dsa)
 /* return code compliant with OpenSSL :
  *   1 if success, 0 if error
  */
-int wolfSSL_PEM_write_mem_DSAPrivateKey(WOLFSSL_DSA* dsa,
+int cI_PEM_write_mem_DSAPrivateKey(CI_DSA* dsa,
                                         const EVP_CIPHER* cipher,
                                         unsigned char* passwd, int passwdSz,
                                         unsigned char **pem, int *pLen)
 {
-#if defined(WOLFSSL_PEM_TO_DER) || defined(WOLFSSL_DER_TO_PEM)
+#if defined(CI_PEM_TO_DER) || defined(CI_DER_TO_PEM)
     byte *derBuf, *tmp, *cipherInfo = NULL;
     int  der_max_len = 0, derSz = 0;
     const int type = DSA_PRIVATEKEY_TYPE;
     const char* header = NULL;
     const char* footer = NULL;
 
-    WOLFSSL_MSG("wolfSSL_PEM_write_mem_DSAPrivateKey");
+    CI_MSG("cI_PEM_write_mem_DSAPrivateKey");
 
     if (pem == NULL || pLen == NULL || dsa == NULL || dsa->internal == NULL) {
-        WOLFSSL_MSG("Bad function arguments");
+        CI_MSG("Bad function arguments");
         return 0;
     }
 
@@ -5866,10 +5866,10 @@ int wolfSSL_PEM_write_mem_DSAPrivateKey(WOLFSSL_DSA* dsa,
         return 0;
 
     if (dsa->inSet == 0) {
-        WOLFSSL_MSG("No DSA internal set, do it");
+        CI_MSG("No DSA internal set, do it");
 
         if (SetDsaInternal(dsa) != 1) {
-            WOLFSSL_MSG("SetDsaInternal failed");
+            CI_MSG("SetDsaInternal failed");
             return 0;
         }
     }
@@ -5878,14 +5878,14 @@ int wolfSSL_PEM_write_mem_DSAPrivateKey(WOLFSSL_DSA* dsa,
 
     derBuf = (byte*)XMALLOC((size_t)der_max_len, NULL, DYNAMIC_TYPE_DER);
     if (derBuf == NULL) {
-        WOLFSSL_MSG("malloc failed");
+        CI_MSG("malloc failed");
         return 0;
     }
 
     /* Key to DER */
     derSz = wc_DsaKeyToDer((DsaKey*)dsa->internal, derBuf, (word32)der_max_len);
     if (derSz < 0) {
-        WOLFSSL_MSG("wc_DsaKeyToDer failed");
+        CI_MSG("wc_DsaKeyToDer failed");
         XFREE(derBuf, NULL, DYNAMIC_TYPE_DER);
         return 0;
     }
@@ -5897,7 +5897,7 @@ int wolfSSL_PEM_write_mem_DSAPrivateKey(WOLFSSL_DSA* dsa,
         ret = EncryptDerKey(derBuf, &derSz, cipher,
                             passwd, passwdSz, &cipherInfo, der_max_len);
         if (ret != 1) {
-            WOLFSSL_MSG("EncryptDerKey failed");
+            CI_MSG("EncryptDerKey failed");
             XFREE(derBuf, NULL, DYNAMIC_TYPE_DER);
             return ret;
         }
@@ -5912,7 +5912,7 @@ int wolfSSL_PEM_write_mem_DSAPrivateKey(WOLFSSL_DSA* dsa,
 
     tmp = (byte*)XMALLOC((size_t)*pLen, NULL, DYNAMIC_TYPE_PEM);
     if (tmp == NULL) {
-        WOLFSSL_MSG("malloc failed");
+        CI_MSG("malloc failed");
         XFREE(derBuf, NULL, DYNAMIC_TYPE_DER);
         if (cipherInfo != NULL)
             XFREE(cipherInfo, NULL, DYNAMIC_TYPE_STRING);
@@ -5923,7 +5923,7 @@ int wolfSSL_PEM_write_mem_DSAPrivateKey(WOLFSSL_DSA* dsa,
     *pLen = wc_DerToPemEx(derBuf, (word32)derSz, tmp, (word32)*pLen, cipherInfo,
         type);
     if (*pLen <= 0) {
-        WOLFSSL_MSG("wc_DerToPemEx failed");
+        CI_MSG("wc_DerToPemEx failed");
         XFREE(derBuf, NULL, DYNAMIC_TYPE_DER);
         XFREE(tmp, NULL, DYNAMIC_TYPE_PEM);
         if (cipherInfo != NULL)
@@ -5936,14 +5936,14 @@ int wolfSSL_PEM_write_mem_DSAPrivateKey(WOLFSSL_DSA* dsa,
 
     *pem = (byte*)XMALLOC((size_t)((*pLen)+1), NULL, DYNAMIC_TYPE_KEY);
     if (*pem == NULL) {
-        WOLFSSL_MSG("malloc failed");
+        CI_MSG("malloc failed");
         XFREE(tmp, NULL, DYNAMIC_TYPE_PEM);
         return 0;
     }
     XMEMSET(*pem, 0, (size_t)((*pLen)+1));
 
     if (XMEMCPY(*pem, tmp, (size_t)*pLen) == NULL) {
-        WOLFSSL_MSG("XMEMCPY failed");
+        CI_MSG("XMEMCPY failed");
         XFREE(pem, NULL, DYNAMIC_TYPE_KEY);
         XFREE(tmp, NULL, DYNAMIC_TYPE_PEM);
         return 0;
@@ -5959,14 +5959,14 @@ int wolfSSL_PEM_write_mem_DSAPrivateKey(WOLFSSL_DSA* dsa,
     (void)pem;
     (void)pLen;
     return 0;
-#endif /* WOLFSSL_PEM_TO_DER || WOLFSSL_DER_TO_PEM */
+#endif /* CI_PEM_TO_DER || CI_DER_TO_PEM */
 }
 
 #ifndef NO_FILESYSTEM
 /* return code compliant with OpenSSL :
  *   1 if success, 0 if error
  */
-int wolfSSL_PEM_write_DSAPrivateKey(XFILE fp, WOLFSSL_DSA *dsa,
+int cI_PEM_write_DSAPrivateKey(XFILE fp, CI_DSA *dsa,
                                     const EVP_CIPHER *enc,
                                     unsigned char *kstr, int klen,
                                     wc_pem_password_cb *cb, void *u)
@@ -5977,23 +5977,23 @@ int wolfSSL_PEM_write_DSAPrivateKey(XFILE fp, WOLFSSL_DSA *dsa,
     (void)cb;
     (void)u;
 
-    WOLFSSL_MSG("wolfSSL_PEM_write_DSAPrivateKey");
+    CI_MSG("cI_PEM_write_DSAPrivateKey");
 
     if (fp == XBADFILE || dsa == NULL || dsa->internal == NULL) {
-        WOLFSSL_MSG("Bad function arguments");
+        CI_MSG("Bad function arguments");
         return 0;
     }
 
-    ret = wolfSSL_PEM_write_mem_DSAPrivateKey(dsa, enc, kstr, klen, &pem,
+    ret = cI_PEM_write_mem_DSAPrivateKey(dsa, enc, kstr, klen, &pem,
         &pLen);
     if (ret != 1) {
-        WOLFSSL_MSG("wolfSSL_PEM_write_mem_DSAPrivateKey failed");
+        CI_MSG("cI_PEM_write_mem_DSAPrivateKey failed");
         return 0;
     }
 
     ret = (int)XFWRITE(pem, (size_t)pLen, 1, fp);
     if (ret != 1) {
-        WOLFSSL_MSG("DSA private key file write failed");
+        CI_MSG("DSA private key file write failed");
         return 0;
     }
 
@@ -6002,19 +6002,19 @@ int wolfSSL_PEM_write_DSAPrivateKey(XFILE fp, WOLFSSL_DSA *dsa,
 }
 
 #endif /* NO_FILESYSTEM */
-#endif /* defined(WOLFSSL_KEY_GEN) */
+#endif /* defined(CI_KEY_GEN) */
 
 #ifndef NO_FILESYSTEM
 /* return code compliant with OpenSSL :
  *   1 if success, 0 if error
  */
-#ifndef NO_WOLFSSL_STUB
-int wolfSSL_PEM_write_DSA_PUBKEY(XFILE fp, WOLFSSL_DSA *x)
+#ifndef NO_CI_STUB
+int cI_PEM_write_DSA_PUBKEY(XFILE fp, CI_DSA *x)
 {
     (void)fp;
     (void)x;
-    WOLFSSL_STUB("PEM_write_DSA_PUBKEY");
-    WOLFSSL_MSG("wolfSSL_PEM_write_DSA_PUBKEY not implemented");
+    CI_STUB("PEM_write_DSA_PUBKEY");
+    CI_MSG("cI_PEM_write_DSA_PUBKEY not implemented");
 
     return 0;
 }
@@ -6024,8 +6024,8 @@ int wolfSSL_PEM_write_DSA_PUBKEY(XFILE fp, WOLFSSL_DSA *x)
 #ifndef NO_BIO
 
 #if (defined(OPENSSL_EXTRA) || defined(OPENSSL_ALL)) && (!defined(NO_CERTS) && \
-       !defined(NO_FILESYSTEM) && defined(WOLFSSL_KEY_GEN))
-/* Uses the same format of input as wolfSSL_PEM_read_bio_PrivateKey but expects
+       !defined(NO_FILESYSTEM) && defined(CI_KEY_GEN))
+/* Uses the same format of input as cI_PEM_read_bio_PrivateKey but expects
  * the results to be an DSA key.
  *
  * bio  structure to read DSA private key from
@@ -6033,53 +6033,53 @@ int wolfSSL_PEM_write_DSA_PUBKEY(XFILE fp, WOLFSSL_DSA *x)
  * cb   password callback for reading PEM
  * pass password string
  *
- * returns a pointer to a new WOLFSSL_DSA structure on success and NULL on fail
+ * returns a pointer to a new CI_DSA structure on success and NULL on fail
  */
-WOLFSSL_DSA* wolfSSL_PEM_read_bio_DSAPrivateKey(WOLFSSL_BIO* bio,
-                                                WOLFSSL_DSA** dsa,
+CI_DSA* cI_PEM_read_bio_DSAPrivateKey(CI_BIO* bio,
+                                                CI_DSA** dsa,
                                                 wc_pem_password_cb* cb,
                                                 void* pass)
 {
-    WOLFSSL_EVP_PKEY* pkey = NULL;
-    WOLFSSL_DSA* local;
-    WOLFSSL_ENTER("wolfSSL_PEM_read_bio_DSAPrivateKey");
+    CI_EVP_PKEY* pkey = NULL;
+    CI_DSA* local;
+    CI_ENTER("cI_PEM_read_bio_DSAPrivateKey");
 
 
-    pkey = wolfSSL_PEM_read_bio_PrivateKey(bio, NULL, cb, pass);
+    pkey = cI_PEM_read_bio_PrivateKey(bio, NULL, cb, pass);
     if (pkey == NULL) {
-        WOLFSSL_MSG("Error in PEM_read_bio_PrivateKey");
+        CI_MSG("Error in PEM_read_bio_PrivateKey");
          return NULL;
      }
-     /* Since the WOLFSSL_DSA structure is being taken from WOLFSSL_EVP_PKEY the
-     * flag indicating that the WOLFSSL_DSA structure is owned should be FALSE
+     /* Since the CI_DSA structure is being taken from CI_EVP_PKEY the
+     * flag indicating that the CI_DSA structure is owned should be FALSE
      * to avoid having it free'd */
     pkey->ownDsa = 0;
     local = pkey->dsa;
     if (dsa != NULL) {
         *dsa = local;
     }
-     wolfSSL_EVP_PKEY_free(pkey);
+     cI_EVP_PKEY_free(pkey);
     return local;
 }
 
-/* Reads an DSA public key from a WOLFSSL_BIO into a WOLFSSL_DSA.
+/* Reads an DSA public key from a CI_BIO into a CI_DSA.
  * Returns 1 or 0
  */
-WOLFSSL_DSA *wolfSSL_PEM_read_bio_DSA_PUBKEY(WOLFSSL_BIO* bio,WOLFSSL_DSA** dsa,
+CI_DSA *cI_PEM_read_bio_DSA_PUBKEY(CI_BIO* bio,CI_DSA** dsa,
                                              wc_pem_password_cb* cb, void* pass)
 {
-    WOLFSSL_EVP_PKEY* pkey;
-    WOLFSSL_DSA* local;
-    WOLFSSL_ENTER("wolfSSL_PEM_read_bio_DSA_PUBKEY");
+    CI_EVP_PKEY* pkey;
+    CI_DSA* local;
+    CI_ENTER("cI_PEM_read_bio_DSA_PUBKEY");
 
-    pkey = wolfSSL_PEM_read_bio_PUBKEY(bio, NULL, cb, pass);
+    pkey = cI_PEM_read_bio_PUBKEY(bio, NULL, cb, pass);
     if (pkey == NULL) {
-        WOLFSSL_MSG("wolfSSL_PEM_read_bio_PUBKEY failed");
+        CI_MSG("cI_PEM_read_bio_PUBKEY failed");
         return NULL;
     }
 
-    /* Since the WOLFSSL_DSA structure is being taken from WOLFSSL_EVP_PKEY the
-     * flag indicating that the WOLFSSL_DSA structure is owned should be FALSE
+    /* Since the CI_DSA structure is being taken from CI_EVP_PKEY the
+     * flag indicating that the CI_DSA structure is owned should be FALSE
      * to avoid having it free'd */
     pkey->ownDsa = 0;
     local = pkey->dsa;
@@ -6087,11 +6087,11 @@ WOLFSSL_DSA *wolfSSL_PEM_read_bio_DSA_PUBKEY(WOLFSSL_BIO* bio,WOLFSSL_DSA** dsa,
         *dsa = local;
     }
 
-    wolfSSL_EVP_PKEY_free(pkey);
+    cI_EVP_PKEY_free(pkey);
     return local;
 }
 #endif /* (OPENSSL_EXTRA || OPENSSL_ALL) && (!NO_CERTS &&
-          !NO_FILESYSTEM && WOLFSSL_KEY_GEN) */
+          !NO_FILESYSTEM && CI_KEY_GEN) */
 
 #endif /* NO_BIO */
 
@@ -6099,27 +6099,27 @@ WOLFSSL_DSA *wolfSSL_PEM_read_bio_DSA_PUBKEY(WOLFSSL_BIO* bio,WOLFSSL_DSA** dsa,
 
 #if defined(OPENSSL_EXTRA) || defined(OPENSSL_EXTRA_X509_SMALL)
 /* return 1 if success, -1 if error */
-int wolfSSL_DSA_LoadDer(WOLFSSL_DSA* dsa, const unsigned char* derBuf, int derSz)
+int cI_DSA_LoadDer(CI_DSA* dsa, const unsigned char* derBuf, int derSz)
 {
     word32 idx = 0;
     int    ret;
 
-    WOLFSSL_ENTER("wolfSSL_DSA_LoadDer");
+    CI_ENTER("cI_DSA_LoadDer");
 
     if (dsa == NULL || dsa->internal == NULL || derBuf == NULL || derSz <= 0) {
-        WOLFSSL_MSG("Bad function arguments");
+        CI_MSG("Bad function arguments");
         return -1;
     }
 
     ret = DsaPrivateKeyDecode(derBuf, &idx, (DsaKey*)dsa->internal,
         (word32)derSz);
     if (ret < 0) {
-        WOLFSSL_MSG("DsaPrivateKeyDecode failed");
+        CI_MSG("DsaPrivateKeyDecode failed");
         return -1;
     }
 
     if (SetDsaExternal(dsa) != 1) {
-        WOLFSSL_MSG("SetDsaExternal failed");
+        CI_MSG("SetDsaExternal failed");
         return -1;
     }
 
@@ -6130,20 +6130,20 @@ int wolfSSL_DSA_LoadDer(WOLFSSL_DSA* dsa, const unsigned char* derBuf, int derSz
 
 /* Loads DSA key from DER buffer. opt = DSA_LOAD_PRIVATE or DSA_LOAD_PUBLIC.
     returns 1 on success, or 0 on failure.  */
-int wolfSSL_DSA_LoadDer_ex(WOLFSSL_DSA* dsa, const unsigned char* derBuf,
+int cI_DSA_LoadDer_ex(CI_DSA* dsa, const unsigned char* derBuf,
                                                             int derSz, int opt)
 {
     word32 idx = 0;
     int    ret;
 
-    WOLFSSL_ENTER("wolfSSL_DSA_LoadDer");
+    CI_ENTER("cI_DSA_LoadDer");
 
     if (dsa == NULL || dsa->internal == NULL || derBuf == NULL || derSz <= 0) {
-        WOLFSSL_MSG("Bad function arguments");
+        CI_MSG("Bad function arguments");
         return -1;
     }
 
-    if (opt == WOLFSSL_DSA_LOAD_PRIVATE) {
+    if (opt == CI_DSA_LOAD_PRIVATE) {
         ret = DsaPrivateKeyDecode(derBuf, &idx, (DsaKey*)dsa->internal,
             (word32)derSz);
     }
@@ -6152,19 +6152,19 @@ int wolfSSL_DSA_LoadDer_ex(WOLFSSL_DSA* dsa, const unsigned char* derBuf,
             (word32)derSz);
     }
 
-    if (ret < 0 && opt == WOLFSSL_DSA_LOAD_PRIVATE) {
-        WOLFSSL_ERROR_VERBOSE(ret);
-        WOLFSSL_MSG("DsaPrivateKeyDecode failed");
+    if (ret < 0 && opt == CI_DSA_LOAD_PRIVATE) {
+        CI_ERROR_VERBOSE(ret);
+        CI_MSG("DsaPrivateKeyDecode failed");
         return -1;
     }
-    else if (ret < 0 && opt == WOLFSSL_DSA_LOAD_PUBLIC) {
-        WOLFSSL_ERROR_VERBOSE(ret);
-        WOLFSSL_MSG("DsaPublicKeyDecode failed");
+    else if (ret < 0 && opt == CI_DSA_LOAD_PUBLIC) {
+        CI_ERROR_VERBOSE(ret);
+        CI_MSG("DsaPublicKeyDecode failed");
         return -1;
     }
 
     if (SetDsaExternal(dsa) != 1) {
-        WOLFSSL_MSG("SetDsaExternal failed");
+        CI_MSG("SetDsaExternal failed");
         return -1;
     }
 
@@ -6176,10 +6176,10 @@ int wolfSSL_DSA_LoadDer_ex(WOLFSSL_DSA* dsa, const unsigned char* derBuf,
 
 #ifdef OPENSSL_EXTRA
 #ifndef NO_BIO
-WOLFSSL_DSA *wolfSSL_PEM_read_bio_DSAparams(WOLFSSL_BIO *bp, WOLFSSL_DSA **x,
+CI_DSA *cI_PEM_read_bio_DSAparams(CI_BIO *bp, CI_DSA **x,
         wc_pem_password_cb *cb, void *u)
 {
-    WOLFSSL_DSA* dsa;
+    CI_DSA* dsa;
     DsaKey* key;
     int    length;
     unsigned char*  buf;
@@ -6188,11 +6188,11 @@ WOLFSSL_DSA *wolfSSL_PEM_read_bio_DSAparams(WOLFSSL_BIO *bp, WOLFSSL_DSA **x,
     word32 idx = 0;
     DerBuffer* pDer;
 
-    WOLFSSL_ENTER("wolfSSL_PEM_read_bio_DSAparams");
+    CI_ENTER("cI_PEM_read_bio_DSAparams");
 
-    ret = wolfSSL_BIO_get_mem_data(bp, &buf);
+    ret = cI_BIO_get_mem_data(bp, &buf);
     if (ret <= 0) {
-        WOLFSSL_LEAVE("wolfSSL_PEM_read_bio_DSAparams", ret);
+        CI_LEAVE("cI_PEM_read_bio_DSAparams", ret);
         return NULL;
     }
 
@@ -6203,63 +6203,63 @@ WOLFSSL_DSA *wolfSSL_PEM_read_bio_DSAparams(WOLFSSL_BIO *bp, WOLFSSL_DSA **x,
          * cb is for a call back when encountering encrypted PEM files
          * if cb == NULL and u != NULL then u = null terminated password string
          */
-        WOLFSSL_MSG("Not yet supporting call back or password for encrypted PEM");
+        CI_MSG("Not yet supporting call back or password for encrypted PEM");
     }
 
     if (PemToDer(buf, (long)bufSz, DSA_PARAM_TYPE, &pDer, NULL, NULL,
                     NULL) < 0 ) {
-        WOLFSSL_MSG("Issue converting from PEM to DER");
+        CI_MSG("Issue converting from PEM to DER");
         return NULL;
     }
 
     if (GetSequence(pDer->buffer, &idx, &length, pDer->length) < 0) {
-        WOLFSSL_LEAVE("wolfSSL_PEM_read_bio_DSAparams", ret);
+        CI_LEAVE("cI_PEM_read_bio_DSAparams", ret);
         FreeDer(&pDer);
         return NULL;
     }
 
-    dsa = wolfSSL_DSA_new();
+    dsa = cI_DSA_new();
     if (dsa == NULL) {
         FreeDer(&pDer);
-        WOLFSSL_MSG("Error creating DSA struct");
+        CI_MSG("Error creating DSA struct");
         return NULL;
     }
 
     key = (DsaKey*)dsa->internal;
     if (key == NULL) {
         FreeDer(&pDer);
-        wolfSSL_DSA_free(dsa);
-        WOLFSSL_MSG("Error finding DSA key struct");
+        cI_DSA_free(dsa);
+        CI_MSG("Error finding DSA key struct");
         return NULL;
     }
 
     if (GetInt(&key->p,  pDer->buffer, &idx, pDer->length) < 0 ||
         GetInt(&key->q,  pDer->buffer, &idx, pDer->length) < 0 ||
         GetInt(&key->g,  pDer->buffer, &idx, pDer->length) < 0 ) {
-        WOLFSSL_MSG("dsa key error");
+        CI_MSG("dsa key error");
         FreeDer(&pDer);
-        wolfSSL_DSA_free(dsa);
+        cI_DSA_free(dsa);
         return NULL;
     }
 
-    if (wolfssl_bn_set_value(&dsa->p, &key->p) != 1) {
-        WOLFSSL_MSG("dsa p key error");
+    if (ci_bn_set_value(&dsa->p, &key->p) != 1) {
+        CI_MSG("dsa p key error");
         FreeDer(&pDer);
-        wolfSSL_DSA_free(dsa);
+        cI_DSA_free(dsa);
         return NULL;
     }
 
-    if (wolfssl_bn_set_value(&dsa->q, &key->q) != 1) {
-        WOLFSSL_MSG("dsa q key error");
+    if (ci_bn_set_value(&dsa->q, &key->q) != 1) {
+        CI_MSG("dsa q key error");
         FreeDer(&pDer);
-        wolfSSL_DSA_free(dsa);
+        cI_DSA_free(dsa);
         return NULL;
     }
 
-    if (wolfssl_bn_set_value(&dsa->g, &key->g) != 1) {
-        WOLFSSL_MSG("dsa g key error");
+    if (ci_bn_set_value(&dsa->g, &key->g) != 1) {
+        CI_MSG("dsa g key error");
         FreeDer(&pDer);
-        wolfSSL_DSA_free(dsa);
+        cI_DSA_free(dsa);
         return NULL;
     }
 
@@ -6273,46 +6273,46 @@ WOLFSSL_DSA *wolfSSL_PEM_read_bio_DSAparams(WOLFSSL_BIO *bp, WOLFSSL_DSA **x,
 #endif /* !NO_BIO */
 
 #if !defined(NO_DH)
-WOLFSSL_DH *wolfSSL_DSA_dup_DH(const WOLFSSL_DSA *dsa)
+CI_DH *cI_DSA_dup_DH(const CI_DSA *dsa)
 {
-    WOLFSSL_DH* dh;
+    CI_DH* dh;
     DhKey*      key;
 
-    WOLFSSL_ENTER("wolfSSL_DSA_dup_DH");
+    CI_ENTER("cI_DSA_dup_DH");
 
     if (dsa == NULL) {
         return NULL;
     }
 
-    dh = wolfSSL_DH_new();
+    dh = cI_DH_new();
     if (dh == NULL) {
         return NULL;
     }
     key = (DhKey*)dh->internal;
 
     if (dsa->p != NULL &&
-        wolfssl_bn_get_value(((WOLFSSL_DSA*)dsa)->p, &key->p)
+        ci_bn_get_value(((CI_DSA*)dsa)->p, &key->p)
                                                            != 1) {
-        WOLFSSL_MSG("rsa p key error");
-        wolfSSL_DH_free(dh);
+        CI_MSG("rsa p key error");
+        cI_DH_free(dh);
         return NULL;
     }
     if (dsa->g != NULL &&
-        wolfssl_bn_get_value(((WOLFSSL_DSA*)dsa)->g, &key->g)
+        ci_bn_get_value(((CI_DSA*)dsa)->g, &key->g)
                                                            != 1) {
-        WOLFSSL_MSG("rsa g key error");
-        wolfSSL_DH_free(dh);
+        CI_MSG("rsa g key error");
+        cI_DH_free(dh);
         return NULL;
     }
 
-    if (wolfssl_bn_set_value(&dh->p, &key->p) != 1) {
-        WOLFSSL_MSG("dsa p key error");
-        wolfSSL_DH_free(dh);
+    if (ci_bn_set_value(&dh->p, &key->p) != 1) {
+        CI_MSG("dsa p key error");
+        cI_DH_free(dh);
         return NULL;
     }
-    if (wolfssl_bn_set_value(&dh->g, &key->g) != 1) {
-        WOLFSSL_MSG("dsa g key error");
-        wolfSSL_DH_free(dh);
+    if (ci_bn_set_value(&dh->g, &key->g) != 1) {
+        CI_MSG("dsa g key error");
+        cI_DH_free(dh);
         return NULL;
     }
 
@@ -6346,42 +6346,42 @@ WOLFSSL_DH *wolfSSL_DSA_dup_DH(const WOLFSSL_DSA *dsa)
  * @return  DH key on success.
  * @return  NULL on failure.
  */
-WOLFSSL_DH* wolfSSL_DH_new(void)
+CI_DH* cI_DH_new(void)
 {
     int err = 0;
-    WOLFSSL_DH* dh = NULL;
+    CI_DH* dh = NULL;
     DhKey* key = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_DH_new");
+    CI_ENTER("cI_DH_new");
 
     /* Allocate OpenSSL DH key. */
-    dh = (WOLFSSL_DH*)XMALLOC(sizeof(WOLFSSL_DH), NULL, DYNAMIC_TYPE_DH);
+    dh = (CI_DH*)XMALLOC(sizeof(CI_DH), NULL, DYNAMIC_TYPE_DH);
     if (dh == NULL) {
-        WOLFSSL_ERROR_MSG("wolfSSL_DH_new malloc WOLFSSL_DH failure");
+        CI_ERROR_MSG("cI_DH_new malloc CI_DH failure");
         err = 1;
     }
 
     if (!err) {
         /* Clear key data. */
-        XMEMSET(dh, 0, sizeof(WOLFSSL_DH));
+        XMEMSET(dh, 0, sizeof(CI_DH));
         /* Initialize reference counting. */
-        wolfSSL_RefInit(&dh->ref, &err);
-#ifdef WOLFSSL_REFCNT_ERROR_RETURN
+        cI_RefInit(&dh->ref, &err);
+#ifdef CI_REFCNT_ERROR_RETURN
     }
     if (!err) {
 #endif
-        /* Allocate wolfSSL DH key. */
+        /* Allocate cI DH key. */
         key = (DhKey*)XMALLOC(sizeof(DhKey), NULL, DYNAMIC_TYPE_DH);
         if (key == NULL) {
-            WOLFSSL_ERROR_MSG("wolfSSL_DH_new malloc DhKey failure");
+            CI_ERROR_MSG("cI_DH_new malloc DhKey failure");
             err = 1;
         }
     }
     if (!err) {
-        /* Set and initialize wolfSSL DH key. */
+        /* Set and initialize cI DH key. */
         dh->internal = key;
         if (wc_InitDhKey(key) != 0) {
-            WOLFSSL_ERROR_MSG("wolfSSL_DH_new InitDhKey failure");
+            CI_ERROR_MSG("cI_DH_new InitDhKey failure");
             err = 1;
         }
     }
@@ -6389,7 +6389,7 @@ WOLFSSL_DH* wolfSSL_DH_new(void)
     if (err && (dh != NULL)) {
         /* Dispose of the allocated memory. */
         XFREE(key, NULL, DYNAMIC_TYPE_DH);
-        wolfSSL_RefFree(&dh->ref);
+        cI_RefFree(&dh->ref);
         XFREE(dh, NULL, DYNAMIC_TYPE_DH);
         dh = NULL;
     }
@@ -6404,7 +6404,7 @@ WOLFSSL_DH* wolfSSL_DH_new(void)
  * @return  0 on success.
  * @return  1 on failure.
  */
-static int wolfssl_dh_set_nid(WOLFSSL_DH* dh, int nid)
+static int ci_dh_set_nid(CI_DH* dh, int nid)
 {
     int err = 0;
     const DhParams* params = NULL;
@@ -6431,32 +6431,32 @@ static int wolfssl_dh_set_nid(WOLFSSL_DH* dh, int nid)
         break;
     }
     if (params == NULL) {
-        WOLFSSL_ERROR_MSG("Unable to find DH params for nid.");
+        CI_ERROR_MSG("Unable to find DH params for nid.");
         err = 1;
     }
 
     if (!err) {
         /* Set prime from data retrieved. */
-        dh->p = wolfSSL_BN_bin2bn(params->p, (int)params->p_len, NULL);
+        dh->p = cI_BN_bin2bn(params->p, (int)params->p_len, NULL);
         if (dh->p == NULL) {
-            WOLFSSL_ERROR_MSG("Error converting p hex to WOLFSSL_BIGNUM.");
+            CI_ERROR_MSG("Error converting p hex to CI_BIGNUM.");
             err = 1;
         }
     }
     if (!err) {
         /* Set generator from data retrieved. */
-        dh->g = wolfSSL_BN_bin2bn(params->g, (int)params->g_len, NULL);
+        dh->g = cI_BN_bin2bn(params->g, (int)params->g_len, NULL);
         if (dh->g == NULL) {
-            WOLFSSL_ERROR_MSG("Error converting g hex to WOLFSSL_BIGNUM.");
+            CI_ERROR_MSG("Error converting g hex to CI_BIGNUM.");
             err = 1;
         }
     }
 #ifdef HAVE_FFDHE_Q
     if (!err) {
         /* Set order from data retrieved. */
-        dh->q = wolfSSL_BN_bin2bn(params->q, params->q_len, NULL);
+        dh->q = cI_BN_bin2bn(params->q, params->q_len, NULL);
         if (dh->q == NULL) {
-            WOLFSSL_ERROR_MSG("Error converting q hex to WOLFSSL_BIGNUM.");
+            CI_ERROR_MSG("Error converting q hex to CI_BIGNUM.");
             err = 1;
         }
     }
@@ -6464,7 +6464,7 @@ static int wolfssl_dh_set_nid(WOLFSSL_DH* dh, int nid)
 
     /* Synchronize the external into internal DH key's parameters. */
     if ((!err) && (SetDhInternal(dh) != 1)) {
-        WOLFSSL_ERROR_MSG("Failed to set internal DH params.");
+        CI_ERROR_MSG("Failed to set internal DH params.");
         err = 1;
     }
     if (!err) {
@@ -6475,12 +6475,12 @@ static int wolfssl_dh_set_nid(WOLFSSL_DH* dh, int nid)
     if (err == 1) {
         /* Dispose of any external parameters. */
     #ifdef HAVE_FFDHE_Q
-        wolfSSL_BN_free(dh->q);
+        cI_BN_free(dh->q);
         dh->q = NULL;
     #endif
-        wolfSSL_BN_free(dh->p);
+        cI_BN_free(dh->p);
         dh->p = NULL;
-        wolfSSL_BN_free(dh->g);
+        cI_BN_free(dh->g);
         dh->g = NULL;
     }
 
@@ -6497,7 +6497,7 @@ static int wolfssl_dh_set_nid(WOLFSSL_DH* dh, int nid)
  * @return  0 on success.
  * @return  1 on failure.
  */
-static int wolfssl_dh_set_nid(WOLFSSL_DH* dh, int nid)
+static int ci_dh_set_nid(CI_DH* dh, int nid)
 {
     int err = 0;
     int name = 0;
@@ -6525,17 +6525,17 @@ static int wolfssl_dh_set_nid(WOLFSSL_DH* dh, int nid)
 #endif /* HAVE_FFDHE_4096 */
     default:
         err = 1;
-        WOLFSSL_ERROR_MSG("Unable to find DH params for nid.");
+        CI_ERROR_MSG("Unable to find DH params for nid.");
         break;
     }
     /* Set the internal DH key's parameters based on name. */
     if ((!err) && (wc_DhSetNamedKey((DhKey*)dh->internal, name) != 0)) {
-        WOLFSSL_ERROR_MSG("wc_DhSetNamedKey failed.");
+        CI_ERROR_MSG("wc_DhSetNamedKey failed.");
         err = 1;
     }
     /* Synchronize the internal into external DH key's parameters. */
     if (!err && (SetDhExternal_ex(dh, elements) != 1)) {
-        WOLFSSL_ERROR_MSG("Failed to set external DH params.");
+        CI_ERROR_MSG("Failed to set external DH params.");
         err = 1;
     }
 
@@ -6550,7 +6550,7 @@ static int wolfssl_dh_set_nid(WOLFSSL_DH* dh, int nid)
  * @param [in]      nid  Numeric ID of predefined DH parameters.
  * @return  1 for failure.
  */
-static int wolfssl_dh_set_nid(WOLFSSL_DH* dh, int nid)
+static int ci_dh_set_nid(CI_DH* dh, int nid)
 {
     return 1;
 }
@@ -6563,31 +6563,31 @@ static int wolfssl_dh_set_nid(WOLFSSL_DH* dh, int nid)
  * @return  DH key on success.
  * @return  NULL on failure.
  */
-WOLFSSL_DH* wolfSSL_DH_new_by_nid(int nid)
+CI_DH* cI_DH_new_by_nid(int nid)
 {
-    WOLFSSL_DH* dh = NULL;
+    CI_DH* dh = NULL;
     int err = 0;
 
-    WOLFSSL_ENTER("wolfSSL_DH_new_by_nid");
+    CI_ENTER("cI_DH_new_by_nid");
 
     /* Allocate a new DH key. */
-    dh = wolfSSL_DH_new();
+    dh = cI_DH_new();
     if (dh == NULL) {
-        WOLFSSL_ERROR_MSG("Failed to create WOLFSSL_DH.");
+        CI_ERROR_MSG("Failed to create CI_DH.");
         err = 1;
     }
     if (!err) {
         /* Set the parameters based on NID. */
-        err = wolfssl_dh_set_nid(dh, nid);
+        err = ci_dh_set_nid(dh, nid);
     }
 
     if (err && (dh != NULL)) {
         /* Dispose of the key on failure to set. */
-        wolfSSL_DH_free(dh);
+        cI_DH_free(dh);
         dh = NULL;
     }
 
-    WOLFSSL_LEAVE("wolfSSL_DH_new_by_nid", err);
+    CI_LEAVE("cI_DH_new_by_nid", err);
 
     return dh;
 }
@@ -6598,25 +6598,25 @@ WOLFSSL_DH* wolfSSL_DH_new_by_nid(int nid)
  *
  * @param [in] dh  DH key to free.
  */
-void wolfSSL_DH_free(WOLFSSL_DH* dh)
+void cI_DH_free(CI_DH* dh)
 {
     int doFree = 0;
 
-    WOLFSSL_ENTER("wolfSSL_DH_free");
+    CI_ENTER("cI_DH_free");
 
     if (dh != NULL) {
         int err;
 
         /* Only free if all references to it are done */
-        wolfSSL_RefDec(&dh->ref, &doFree, &err);
+        cI_RefDec(&dh->ref, &doFree, &err);
         /* Ignore errors - doFree will be 0 on error. */
         (void)err;
     }
     if (doFree) {
         /* Dispose of allocated reference counting data. */
-        wolfSSL_RefFree(&dh->ref);
+        cI_RefFree(&dh->ref);
 
-        /* Dispose of wolfSSL DH key. */
+        /* Dispose of cI DH key. */
         if (dh->internal) {
             wc_FreeDhKey((DhKey*)dh->internal);
             XFREE(dh->internal, NULL, DYNAMIC_TYPE_DH);
@@ -6624,13 +6624,13 @@ void wolfSSL_DH_free(WOLFSSL_DH* dh)
         }
 
         /* Dispose of any allocated BNs. */
-        wolfSSL_BN_free(dh->priv_key);
-        wolfSSL_BN_free(dh->pub_key);
-        wolfSSL_BN_free(dh->g);
-        wolfSSL_BN_free(dh->p);
-        wolfSSL_BN_free(dh->q);
+        cI_BN_free(dh->priv_key);
+        cI_BN_free(dh->pub_key);
+        cI_BN_free(dh->g);
+        cI_BN_free(dh->p);
+        cI_BN_free(dh->q);
         /* Set back to NULLs for safety. */
-        XMEMSET(dh, 0, sizeof(WOLFSSL_DH));
+        XMEMSET(dh, 0, sizeof(CI_DH));
 
         XFREE(dh, NULL, DYNAMIC_TYPE_DH);
     }
@@ -6642,23 +6642,23 @@ void wolfSSL_DH_free(WOLFSSL_DH* dh)
  * @return  1 on success
  * @return  0 on error
  */
-int wolfSSL_DH_up_ref(WOLFSSL_DH* dh)
+int cI_DH_up_ref(CI_DH* dh)
 {
     int err = 1;
 
-    WOLFSSL_ENTER("wolfSSL_DH_up_ref");
+    CI_ENTER("cI_DH_up_ref");
 
     if (dh != NULL) {
-        wolfSSL_RefInc(&dh->ref, &err);
+        cI_RefInc(&dh->ref, &err);
     }
 
     return !err;
 }
 
-#if defined(WOLFSSL_QT) || defined(OPENSSL_ALL) || defined(WOLFSSL_OPENSSH) || \
+#if defined(CI_QT) || defined(OPENSSL_ALL) || defined(CI_OPENSSH) || \
     defined(OPENSSL_EXTRA)
 
-#ifdef WOLFSSL_DH_EXTRA
+#ifdef CI_DH_EXTRA
 /* Duplicate the DH key.
  *
  * Internal DH key in 'dh' is updated if necessary.
@@ -6667,34 +6667,34 @@ int wolfSSL_DH_up_ref(WOLFSSL_DH* dh)
  * @return  NULL on failure.
  * @return  DH key on success.
  */
-WOLFSSL_DH* wolfSSL_DH_dup(WOLFSSL_DH* dh)
+CI_DH* cI_DH_dup(CI_DH* dh)
 {
-    WOLFSSL_DH* ret = NULL;
+    CI_DH* ret = NULL;
     int err = 0;
 
-    WOLFSSL_ENTER("wolfSSL_DH_dup");
+    CI_ENTER("cI_DH_dup");
 
     /* Validate parameters. */
     if (dh == NULL) {
-        WOLFSSL_ERROR_MSG("Bad parameter");
+        CI_ERROR_MSG("Bad parameter");
         err = 1;
     }
 
     /* Ensure internal DH key is set. */
     if ((!err) && (dh->inSet == 0) && (SetDhInternal(dh) != 1)) {
-        WOLFSSL_ERROR_MSG("Bad DH set internal");
+        CI_ERROR_MSG("Bad DH set internal");
         err = 1;
     }
 
     /* Create a new DH key object. */
-    if ((!err) && (!(ret = wolfSSL_DH_new()))) {
-        WOLFSSL_ERROR_MSG("wolfSSL_DH_new error");
+    if ((!err) && (!(ret = cI_DH_new()))) {
+        CI_ERROR_MSG("cI_DH_new error");
         err = 1;
     }
     /* Copy internal DH key from original to new. */
     if ((!err) && (wc_DhKeyCopy((DhKey*)dh->internal, (DhKey*)ret->internal) !=
             MP_OKAY)) {
-        WOLFSSL_ERROR_MSG("wc_DhKeyCopy error");
+        CI_ERROR_MSG("wc_DhKeyCopy error");
         err = 1;
     }
     if (!err) {
@@ -6702,19 +6702,19 @@ WOLFSSL_DH* wolfSSL_DH_dup(WOLFSSL_DH* dh)
 
          /* Synchronize the internal into external DH key's parameters. */
         if (SetDhExternal(ret) != 1) {
-            WOLFSSL_ERROR_MSG("SetDhExternal error");
+            CI_ERROR_MSG("SetDhExternal error");
             err = 1;
         }
     }
 
     /* Dispose of any allocated DH key on error. */
     if (err && (ret != NULL)) {
-        wolfSSL_DH_free(ret);
+        cI_DH_free(ret);
         ret = NULL;
     }
     return ret;
 }
-#endif /* WOLFSSL_DH_EXTRA */
+#endif /* CI_DH_EXTRA */
 
 #endif
 
@@ -6726,9 +6726,9 @@ WOLFSSL_DH* wolfSSL_DH_dup(WOLFSSL_DH* dh)
  * @return  NULL on failure.
  * @return  DH Key on success.
  */
-WOLFSSL_DH* wolfSSL_DH_get_2048_256(void)
+CI_DH* cI_DH_get_2048_256(void)
 {
-    WOLFSSL_DH* dh;
+    CI_DH* dh;
     int err = 0;
     static const byte pHex[] = {
         0x87, 0xA8, 0xE6, 0x1D, 0xB4, 0xB6, 0x66, 0x3C, 0xFF, 0xBB, 0xD1, 0x9C,
@@ -6785,37 +6785,37 @@ WOLFSSL_DH* wolfSSL_DH_get_2048_256(void)
     };
 
     /* Create a new DH key to return. */
-    dh = wolfSSL_DH_new();
+    dh = cI_DH_new();
     if (dh == NULL) {
         err = 1;
     }
     if (!err) {
         /* Set prime. */
-        dh->p = wolfSSL_BN_bin2bn(pHex, (int)sizeof(pHex), NULL);
+        dh->p = cI_BN_bin2bn(pHex, (int)sizeof(pHex), NULL);
         if (dh->p == NULL) {
-            WOLFSSL_ERROR_MSG("Error converting p hex to WOLFSSL_BIGNUM.");
+            CI_ERROR_MSG("Error converting p hex to CI_BIGNUM.");
             err = 1;
         }
     }
     if (!err) {
         /* Set generator. */
-        dh->g = wolfSSL_BN_bin2bn(gHex, (int)sizeof(gHex), NULL);
+        dh->g = cI_BN_bin2bn(gHex, (int)sizeof(gHex), NULL);
         if (dh->g == NULL) {
-            WOLFSSL_ERROR_MSG("Error converting g hex to WOLFSSL_BIGNUM.");
+            CI_ERROR_MSG("Error converting g hex to CI_BIGNUM.");
             err = 1;
         }
     }
     if (!err) {
         /* Set order. */
-        dh->q = wolfSSL_BN_bin2bn(qHex, (int)sizeof(qHex), NULL);
+        dh->q = cI_BN_bin2bn(qHex, (int)sizeof(qHex), NULL);
         if (dh->q == NULL) {
-            WOLFSSL_ERROR_MSG("Error converting q hex to WOLFSSL_BIGNUM.");
+            CI_ERROR_MSG("Error converting q hex to CI_BIGNUM.");
             err = 1;
         }
     }
-    /* Set values into wolfSSL DH key. */
+    /* Set values into cI DH key. */
     if ((!err) && (SetDhInternal(dh) != 1)) {
-        WOLFSSL_ERROR_MSG("Error setting DH parameters.");
+        CI_ERROR_MSG("Error setting DH parameters.");
         err = 1;
     }
     if (!err) {
@@ -6825,7 +6825,7 @@ WOLFSSL_DH* wolfSSL_DH_get_2048_256(void)
 
     /* Dispose of any allocated DH key on error. */
     if (err && (dh != NULL)) {
-        wolfSSL_DH_free(dh);
+        cI_DH_free(dh);
         dh = NULL;
     }
 
@@ -6840,11 +6840,11 @@ WOLFSSL_DH* wolfSSL_DH_get_2048_256(void)
  *                      If NULL then a new BN is created, set and returned.
  *
  * @return  NULL on failure.
- * @return  WOLFSSL_BIGNUM with value set to 768-bit prime on success.
+ * @return  CI_BIGNUM with value set to 768-bit prime on success.
  */
-WOLFSSL_BIGNUM* wolfSSL_DH_768_prime(WOLFSSL_BIGNUM* bn)
+CI_BIGNUM* cI_DH_768_prime(CI_BIGNUM* bn)
 {
-#if WOLFSSL_MAX_BN_BITS >= 768
+#if CI_MAX_BN_BITS >= 768
     static const char prm[] = {
         "FFFFFFFFFFFFFFFFC90FDAA22168C234"
         "C4C6628B80DC1CD129024E088A67CC74"
@@ -6854,11 +6854,11 @@ WOLFSSL_BIGNUM* wolfSSL_DH_768_prime(WOLFSSL_BIGNUM* bn)
         "F44C42E9A63A3620FFFFFFFFFFFFFFFF"
     };
 
-    WOLFSSL_ENTER("wolfSSL_DH_768_prime");
+    CI_ENTER("cI_DH_768_prime");
 
     /* Set prime into BN. Creates a new BN when bn is NULL. */
-    if (wolfSSL_BN_hex2bn(&bn, prm) != 1) {
-        WOLFSSL_ERROR_MSG("Error converting DH 768 prime to big number");
+    if (cI_BN_hex2bn(&bn, prm) != 1) {
+        CI_ERROR_MSG("Error converting DH 768 prime to big number");
         bn = NULL;
     }
 
@@ -6875,11 +6875,11 @@ WOLFSSL_BIGNUM* wolfSSL_DH_768_prime(WOLFSSL_BIGNUM* bn)
  *                      If NULL then a new BN is created, set and returned.
  *
  * @return  NULL on failure.
- * @return  WOLFSSL_BIGNUM with value set to 1024-bit prime on success.
+ * @return  CI_BIGNUM with value set to 1024-bit prime on success.
  */
-WOLFSSL_BIGNUM* wolfSSL_DH_1024_prime(WOLFSSL_BIGNUM* bn)
+CI_BIGNUM* cI_DH_1024_prime(CI_BIGNUM* bn)
 {
-#if WOLFSSL_MAX_BN_BITS >= 1024
+#if CI_MAX_BN_BITS >= 1024
     static const char prm[] = {
         "FFFFFFFFFFFFFFFFC90FDAA22168C234"
         "C4C6628B80DC1CD129024E088A67CC74"
@@ -6891,11 +6891,11 @@ WOLFSSL_BIGNUM* wolfSSL_DH_1024_prime(WOLFSSL_BIGNUM* bn)
         "49286651ECE65381FFFFFFFFFFFFFFFF"
     };
 
-    WOLFSSL_ENTER("wolfSSL_DH_1024_prime");
+    CI_ENTER("cI_DH_1024_prime");
 
     /* Set prime into BN. Creates a new BN when bn is NULL. */
-    if (wolfSSL_BN_hex2bn(&bn, prm) != 1) {
-        WOLFSSL_ERROR_MSG("Error converting DH 1024 prime to big number");
+    if (cI_BN_hex2bn(&bn, prm) != 1) {
+        CI_ERROR_MSG("Error converting DH 1024 prime to big number");
         bn = NULL;
     }
 
@@ -6912,11 +6912,11 @@ WOLFSSL_BIGNUM* wolfSSL_DH_1024_prime(WOLFSSL_BIGNUM* bn)
  *                      If NULL then a new BN is created, set and returned.
  *
  * @return  NULL on failure.
- * @return  WOLFSSL_BIGNUM with value set to 1536-bit prime on success.
+ * @return  CI_BIGNUM with value set to 1536-bit prime on success.
  */
-WOLFSSL_BIGNUM* wolfSSL_DH_1536_prime(WOLFSSL_BIGNUM* bn)
+CI_BIGNUM* cI_DH_1536_prime(CI_BIGNUM* bn)
 {
-#if WOLFSSL_MAX_BN_BITS >= 1536
+#if CI_MAX_BN_BITS >= 1536
     static const char prm[] = {
         "FFFFFFFFFFFFFFFFC90FDAA22168C234"
         "C4C6628B80DC1CD129024E088A67CC74"
@@ -6932,11 +6932,11 @@ WOLFSSL_BIGNUM* wolfSSL_DH_1536_prime(WOLFSSL_BIGNUM* bn)
         "F1746C08CA237327FFFFFFFFFFFFFFFF"
     };
 
-    WOLFSSL_ENTER("wolfSSL_DH_1536_prime");
+    CI_ENTER("cI_DH_1536_prime");
 
     /* Set prime into BN. Creates a new BN when bn is NULL. */
-    if (wolfSSL_BN_hex2bn(&bn, prm) != 1) {
-        WOLFSSL_ERROR_MSG("Error converting DH 1536 prime to big number");
+    if (cI_BN_hex2bn(&bn, prm) != 1) {
+        CI_ERROR_MSG("Error converting DH 1536 prime to big number");
         bn = NULL;
     }
 
@@ -6953,11 +6953,11 @@ WOLFSSL_BIGNUM* wolfSSL_DH_1536_prime(WOLFSSL_BIGNUM* bn)
  *                      If NULL then a new BN is created, set and returned.
  *
  * @return  NULL on failure.
- * @return  WOLFSSL_BIGNUM with value set to 2048-bit prime on success.
+ * @return  CI_BIGNUM with value set to 2048-bit prime on success.
  */
-WOLFSSL_BIGNUM* wolfSSL_DH_2048_prime(WOLFSSL_BIGNUM* bn)
+CI_BIGNUM* cI_DH_2048_prime(CI_BIGNUM* bn)
 {
-#if WOLFSSL_MAX_BN_BITS >= 2048
+#if CI_MAX_BN_BITS >= 2048
     static const char prm[] = {
         "FFFFFFFFFFFFFFFFC90FDAA22168C234"
         "C4C6628B80DC1CD129024E088A67CC74"
@@ -6977,11 +6977,11 @@ WOLFSSL_BIGNUM* wolfSSL_DH_2048_prime(WOLFSSL_BIGNUM* bn)
         "15728E5A8AACAA68FFFFFFFFFFFFFFFF"
     };
 
-    WOLFSSL_ENTER("wolfSSL_DH_2048_prime");
+    CI_ENTER("cI_DH_2048_prime");
 
     /* Set prime into BN. Creates a new BN when bn is NULL. */
-    if (wolfSSL_BN_hex2bn(&bn, prm) != 1) {
-        WOLFSSL_ERROR_MSG("Error converting DH 2048 prime to big number");
+    if (cI_BN_hex2bn(&bn, prm) != 1) {
+        CI_ERROR_MSG("Error converting DH 2048 prime to big number");
         bn = NULL;
     }
 
@@ -6998,11 +6998,11 @@ WOLFSSL_BIGNUM* wolfSSL_DH_2048_prime(WOLFSSL_BIGNUM* bn)
  *                      If NULL then a new BN is created, set and returned.
  *
  * @return  NULL on failure.
- * @return  WOLFSSL_BIGNUM with value set to 3072-bit prime on success.
+ * @return  CI_BIGNUM with value set to 3072-bit prime on success.
  */
-WOLFSSL_BIGNUM* wolfSSL_DH_3072_prime(WOLFSSL_BIGNUM* bn)
+CI_BIGNUM* cI_DH_3072_prime(CI_BIGNUM* bn)
 {
-#if WOLFSSL_MAX_BN_BITS >= 3072
+#if CI_MAX_BN_BITS >= 3072
     static const char prm[] = {
         "FFFFFFFFFFFFFFFFC90FDAA22168C234"
         "C4C6628B80DC1CD129024E088A67CC74"
@@ -7030,11 +7030,11 @@ WOLFSSL_BIGNUM* wolfSSL_DH_3072_prime(WOLFSSL_BIGNUM* bn)
         "4B82D120A93AD2CAFFFFFFFFFFFFFFFF"
     };
 
-    WOLFSSL_ENTER("wolfSSL_DH_3072_prime");
+    CI_ENTER("cI_DH_3072_prime");
 
     /* Set prime into BN. Creates a new BN when bn is NULL. */
-    if (wolfSSL_BN_hex2bn(&bn, prm) != 1) {
-        WOLFSSL_ERROR_MSG("Error converting DH 3072 prime to big number");
+    if (cI_BN_hex2bn(&bn, prm) != 1) {
+        CI_ERROR_MSG("Error converting DH 3072 prime to big number");
         bn = NULL;
     }
 
@@ -7051,11 +7051,11 @@ WOLFSSL_BIGNUM* wolfSSL_DH_3072_prime(WOLFSSL_BIGNUM* bn)
  *                      If NULL then a new BN is created, set and returned.
  *
  * @return  NULL on failure.
- * @return  WOLFSSL_BIGNUM with value set to 4096-bit prime on success.
+ * @return  CI_BIGNUM with value set to 4096-bit prime on success.
  */
-WOLFSSL_BIGNUM* wolfSSL_DH_4096_prime(WOLFSSL_BIGNUM* bn)
+CI_BIGNUM* cI_DH_4096_prime(CI_BIGNUM* bn)
 {
-#if WOLFSSL_MAX_BN_BITS >= 4096
+#if CI_MAX_BN_BITS >= 4096
     static const char prm[] = {
         "FFFFFFFFFFFFFFFFC90FDAA22168C234"
         "C4C6628B80DC1CD129024E088A67CC74"
@@ -7091,11 +7091,11 @@ WOLFSSL_BIGNUM* wolfSSL_DH_4096_prime(WOLFSSL_BIGNUM* bn)
         "4DF435C934063199FFFFFFFFFFFFFFFF"
     };
 
-    WOLFSSL_ENTER("wolfSSL_DH_4096_prime");
+    CI_ENTER("cI_DH_4096_prime");
 
     /* Set prime into BN. Creates a new BN when bn is NULL. */
-    if (wolfSSL_BN_hex2bn(&bn, prm) != 1) {
-        WOLFSSL_ERROR_MSG("Error converting DH 4096 prime to big number");
+    if (cI_BN_hex2bn(&bn, prm) != 1) {
+        CI_ERROR_MSG("Error converting DH 4096 prime to big number");
         bn = NULL;
     }
 
@@ -7112,11 +7112,11 @@ WOLFSSL_BIGNUM* wolfSSL_DH_4096_prime(WOLFSSL_BIGNUM* bn)
  *                      If NULL then a new BN is created, set and returned.
  *
  * @return  NULL on failure.
- * @return  WOLFSSL_BIGNUM with value set to 6144-bit prime on success.
+ * @return  CI_BIGNUM with value set to 6144-bit prime on success.
  */
-WOLFSSL_BIGNUM* wolfSSL_DH_6144_prime(WOLFSSL_BIGNUM* bn)
+CI_BIGNUM* cI_DH_6144_prime(CI_BIGNUM* bn)
 {
-#if WOLFSSL_MAX_BN_BITS >= 6144
+#if CI_MAX_BN_BITS >= 6144
     static const char prm[] = {
         "FFFFFFFFFFFFFFFFC90FDAA22168C234"
         "C4C6628B80DC1CD129024E088A67CC74"
@@ -7168,11 +7168,11 @@ WOLFSSL_BIGNUM* wolfSSL_DH_6144_prime(WOLFSSL_BIGNUM* bn)
         "E694F91E6DCC4024FFFFFFFFFFFFFFFF"
     };
 
-    WOLFSSL_ENTER("wolfSSL_DH_6144_prime");
+    CI_ENTER("cI_DH_6144_prime");
 
     /* Set prime into BN. Creates a new BN when bn is NULL. */
-    if (wolfSSL_BN_hex2bn(&bn, prm) != 1) {
-        WOLFSSL_ERROR_MSG("Error converting DH 6144 prime to big number");
+    if (cI_BN_hex2bn(&bn, prm) != 1) {
+        CI_ERROR_MSG("Error converting DH 6144 prime to big number");
         bn = NULL;
     }
 
@@ -7190,11 +7190,11 @@ WOLFSSL_BIGNUM* wolfSSL_DH_6144_prime(WOLFSSL_BIGNUM* bn)
  *                      If NULL then a new BN is created, set and returned.
  *
  * @return  NULL on failure.
- * @return  WOLFSSL_BIGNUM with value set to 8192-bit prime on success.
+ * @return  CI_BIGNUM with value set to 8192-bit prime on success.
  */
-WOLFSSL_BIGNUM* wolfSSL_DH_8192_prime(WOLFSSL_BIGNUM* bn)
+CI_BIGNUM* cI_DH_8192_prime(CI_BIGNUM* bn)
 {
-#if WOLFSSL_MAX_BN_BITS >= 8192
+#if CI_MAX_BN_BITS >= 8192
     static const char prm[] = {
         "FFFFFFFFFFFFFFFFC90FDAA22168C234"
         "C4C6628B80DC1CD129024E088A67CC74"
@@ -7262,11 +7262,11 @@ WOLFSSL_BIGNUM* wolfSSL_DH_8192_prime(WOLFSSL_BIGNUM* bn)
         "60C980DD98EDD3DFFFFFFFFFFFFFFFFF"
     };
 
-    WOLFSSL_ENTER("wolfSSL_DH_8192_prime");
+    CI_ENTER("cI_DH_8192_prime");
 
     /* Set prime into BN. Creates a new BN when bn is NULL. */
-    if (wolfSSL_BN_hex2bn(&bn, prm) != 1) {
-        WOLFSSL_ERROR_MSG("Error converting DH 8192 prime to big number");
+    if (cI_BN_hex2bn(&bn, prm) != 1) {
+        CI_ERROR_MSG("Error converting DH 8192 prime to big number");
         bn = NULL;
     }
 
@@ -7294,7 +7294,7 @@ WOLFSSL_BIGNUM* wolfSSL_DH_8192_prime(WOLFSSL_BIGNUM* bn)
  * @return  0 on success.
  * @return  1 when decoding DER or setting the external key fails.
  */
-static int wolfssl_dh_load_params(WOLFSSL_DH* dh, const unsigned char* der,
+static int ci_dh_load_params(CI_DH* dh, const unsigned char* der,
     word32* idx, word32 derSz)
 {
     int err = 0;
@@ -7305,16 +7305,16 @@ static int wolfssl_dh_load_params(WOLFSSL_DH* dh, const unsigned char* der,
     /* Decode DH parameters/key from DER. */
     ret = wc_DhKeyDecode(der, idx, (DhKey*)dh->internal, derSz);
     if (ret != 0) {
-        WOLFSSL_ERROR_MSG("DhKeyDecode() failed");
+        CI_ERROR_MSG("DhKeyDecode() failed");
         err = 1;
     }
     if (!err) {
-        /* wolfSSL DH key set. */
+        /* cI DH key set. */
         dh->inSet = 1;
 
-        /* Set the external DH key based on wolfSSL DH key. */
+        /* Set the external DH key based on cI DH key. */
         if (SetDhExternal(dh) != 1) {
-            WOLFSSL_ERROR_MSG("SetDhExternal failed");
+            CI_ERROR_MSG("SetDhExternal failed");
             err = 1;
         }
     }
@@ -7339,15 +7339,15 @@ static int wolfssl_dh_load_params(WOLFSSL_DH* dh, const unsigned char* der,
     if (!err) {
         /* Put p and g in as big numbers - free existing BNs. */
         if (dh->p != NULL) {
-            wolfSSL_BN_free(dh->p);
+            cI_BN_free(dh->p);
             dh->p = NULL;
         }
         if (dh->g != NULL) {
-            wolfSSL_BN_free(dh->g);
+            cI_BN_free(dh->g);
             dh->g = NULL;
         }
-        dh->p = wolfSSL_BN_bin2bn(p, (int)pSz, NULL);
-        dh->g = wolfSSL_BN_bin2bn(g, (int)gSz, NULL);
+        dh->p = cI_BN_bin2bn(p, (int)pSz, NULL);
+        dh->g = cI_BN_bin2bn(g, (int)gSz, NULL);
         if (dh->p == NULL || dh->g == NULL) {
             err = 1;
         }
@@ -7359,12 +7359,12 @@ static int wolfssl_dh_load_params(WOLFSSL_DH* dh, const unsigned char* der,
 
     /* Set internal as the outside has been updated. */
     if ((!err) && (SetDhInternal(dh) != 1)) {
-        WOLFSSL_ERROR_MSG("Unable to set internal DH structure");
+        CI_ERROR_MSG("Unable to set internal DH structure");
         err = 1;
     }
 
     if (!err) {
-        *idx += wolfssl_der_length(der + *idx, derSz - *idx);
+        *idx += ci_der_length(der + *idx, derSz - *idx);
     }
 
     XFREE(p, NULL, DYNAMIC_TYPE_PUBLIC_KEY);
@@ -7377,7 +7377,7 @@ static int wolfssl_dh_load_params(WOLFSSL_DH* dh, const unsigned char* der,
 #ifdef OPENSSL_ALL
 
 #if !defined(HAVE_FIPS) || FIPS_VERSION_GT(2,0)
-/* Convert DER encoded DH parameters to a WOLFSSL_DH structure.
+/* Convert DER encoded DH parameters to a CI_DH structure.
  *
  * @param [out]     dh      DH key to put parameters into. May be NULL.
  * @param [in, out] pp      Pointer to DER encoded DH parameters.
@@ -7387,29 +7387,29 @@ static int wolfssl_dh_load_params(WOLFSSL_DH* dh, const unsigned char* der,
  * @return  DH key on success.
  * @return  NULL on failure.
  */
-WOLFSSL_DH *wolfSSL_d2i_DHparams(WOLFSSL_DH** dh, const unsigned char** pp,
+CI_DH *cI_d2i_DHparams(CI_DH** dh, const unsigned char** pp,
     long length)
 {
-    WOLFSSL_DH *newDh = NULL;
+    CI_DH *newDh = NULL;
     word32 idx = 0;
     int err = 0;
 
-    WOLFSSL_ENTER("wolfSSL_d2i_DHparams");
+    CI_ENTER("cI_d2i_DHparams");
 
     /* Validate parameters. */
     if ((pp == NULL) || (length <= 0)) {
-        WOLFSSL_ERROR_MSG("bad argument");
+        CI_ERROR_MSG("bad argument");
         err = 1;
     }
 
     /* Create new DH key to return. */
-    if ((!err) && ((newDh = wolfSSL_DH_new()) == NULL)) {
-        WOLFSSL_ERROR_MSG("wolfSSL_DH_new() failed");
+    if ((!err) && ((newDh = cI_DH_new()) == NULL)) {
+        CI_ERROR_MSG("cI_DH_new() failed");
         err = 1;
     }
-    if ((!err) && (wolfssl_dh_load_params(newDh, *pp, &idx,
+    if ((!err) && (ci_dh_load_params(newDh, *pp, &idx,
             (word32)length) != 0)) {
-        WOLFSSL_ERROR_MSG("Loading DH parameters failed");
+        CI_ERROR_MSG("Loading DH parameters failed");
         err = 1;
     }
 
@@ -7422,14 +7422,14 @@ WOLFSSL_DH *wolfSSL_d2i_DHparams(WOLFSSL_DH** dh, const unsigned char** pp,
 
     if (err && (newDh != NULL)) {
         /* Dispose of any created DH key. */
-        wolfSSL_DH_free(newDh);
+        cI_DH_free(newDh);
         newDh = NULL;
     }
     return newDh;
 }
 #endif /* !HAVE_FIPS || FIPS_VERSION_GT(2,0) */
 
-/* Converts internal WOLFSSL_DH structure to DER encoded DH parameters.
+/* Converts internal CI_DH structure to DER encoded DH parameters.
  *
  * @params [in]      dh   DH key with parameters to encode.
  * @params [in, out] out  Pointer to buffer to encode into.
@@ -7437,22 +7437,22 @@ WOLFSSL_DH *wolfSSL_d2i_DHparams(WOLFSSL_DH** dh, const unsigned char** pp,
  * @return  0 on error.
  * @return  Size of DER encoding in bytes on success.
  */
-int wolfSSL_i2d_DHparams(const WOLFSSL_DH *dh, unsigned char **out)
+int cI_i2d_DHparams(const CI_DH *dh, unsigned char **out)
 {
-#if (!defined(HAVE_FIPS) || FIPS_VERSION_GT(5,0)) && defined(WOLFSSL_DH_EXTRA)
+#if (!defined(HAVE_FIPS) || FIPS_VERSION_GT(5,0)) && defined(CI_DH_EXTRA)
     /* Set length to an arbitrarily large value for wc_DhParamsToDer(). */
     word32 len = (word32)-1;
     int err = 0;
 
     /* Validate parameters. */
     if (dh == NULL) {
-        WOLFSSL_ERROR_MSG("Bad parameters");
+        CI_ERROR_MSG("Bad parameters");
         err = 1;
     }
 
     /* Push external DH data into internal DH key if not set. */
-    if ((!err) && (!dh->inSet) && (SetDhInternal((WOLFSSL_DH*)dh) != 1)) {
-        WOLFSSL_ERROR_MSG("Bad DH set internal");
+    if ((!err) && (!dh->inSet) && (SetDhInternal((CI_DH*)dh) != 1)) {
+        CI_ERROR_MSG("Bad DH set internal");
         err = 1;
     }
     if (!err) {
@@ -7486,11 +7486,11 @@ int wolfSSL_i2d_DHparams(const WOLFSSL_DH *dh, unsigned char **out)
     int pSz;
     int gSz;
 
-    WOLFSSL_ENTER("wolfSSL_i2d_DHparams");
+    CI_ENTER("cI_i2d_DHparams");
 
     /* Validate parameters. */
     if (dh == NULL) {
-        WOLFSSL_ERROR_MSG("Bad parameters");
+        CI_ERROR_MSG("Bad parameters");
         len = 0;
     }
     else {
@@ -7517,7 +7517,7 @@ int wolfSSL_i2d_DHparams(const WOLFSSL_DH *dh, unsigned char **out)
             ret = StoreDHparams(*out, &len, (mp_int*)dh->p->internal,
                 (mp_int*)dh->g->internal);
             if (ret != MP_OKAY) {
-                WOLFSSL_ERROR_MSG("StoreDHparams error");
+                CI_ERROR_MSG("StoreDHparams error");
                 len = 0;
             }
             else {
@@ -7540,7 +7540,7 @@ int wolfSSL_i2d_DHparams(const WOLFSSL_DH *dh, unsigned char **out)
 #if defined(OPENSSL_EXTRA) ||  \
  ((!defined(NO_BIO) || !defined(NO_FILESYSTEM)) && \
   defined(HAVE_LIGHTY) || defined(HAVE_STUNNEL) || \
-  defined(WOLFSSL_MYSQL_COMPATIBLE))
+  defined(CI_MYSQL_COMPATIBLE))
 
 /* Load the DER encoded DH parameters into DH key.
  *
@@ -7555,7 +7555,7 @@ int wolfSSL_i2d_DHparams(const WOLFSSL_DH *dh, unsigned char **out)
  *                  error decoding DER data or
  *                  setting external parameter values fails.
  */
-int wolfSSL_DH_LoadDer(WOLFSSL_DH* dh, const unsigned char* derBuf, int derSz)
+int cI_DH_LoadDer(CI_DH* dh, const unsigned char* derBuf, int derSz)
 {
     int    ret = 1;
     word32 idx = 0;
@@ -7563,13 +7563,13 @@ int wolfSSL_DH_LoadDer(WOLFSSL_DH* dh, const unsigned char* derBuf, int derSz)
     /* Validate parameters. */
     if ((dh == NULL) || (dh->internal == NULL) || (derBuf == NULL) ||
             (derSz <= 0)) {
-        WOLFSSL_ERROR_MSG("Bad function arguments");
+        CI_ERROR_MSG("Bad function arguments");
         ret = -1;
     }
 
-    if ((ret == 1) && (wolfssl_dh_load_params(dh, derBuf, &idx,
+    if ((ret == 1) && (ci_dh_load_params(dh, derBuf, &idx,
             (word32)derSz) != 0)) {
-        WOLFSSL_ERROR_MSG("DH key decode failed");
+        CI_ERROR_MSG("DH key decode failed");
         ret = -1;
     }
 
@@ -7583,7 +7583,7 @@ int wolfSSL_DH_LoadDer(WOLFSSL_DH* dh, const unsigned char* derBuf, int derSz)
  */
 
 #if defined(HAVE_LIGHTY) || defined(HAVE_STUNNEL) \
-    || defined(WOLFSSL_MYSQL_COMPATIBLE) || defined(OPENSSL_EXTRA)
+    || defined(CI_MYSQL_COMPATIBLE) || defined(OPENSSL_EXTRA)
 
 #if !defined(NO_BIO) || !defined(NO_FILESYSTEM)
 /* Create a DH key by reading the PEM encoded data from the BIO.
@@ -7597,10 +7597,10 @@ int wolfSSL_DH_LoadDer(WOLFSSL_DH* dh, const unsigned char* derBuf, int derSz)
  * @return  DH key on success.
  * @return  NULL on failure.
  */
-static WOLFSSL_DH *wolfssl_dhparams_read_pem(WOLFSSL_DH **dh,
+static CI_DH *ci_dhparams_read_pem(CI_DH **dh,
     unsigned char* pem, int pemSz, int memAlloced)
 {
-    WOLFSSL_DH* localDh = NULL;
+    CI_DH* localDh = NULL;
     DerBuffer *der = NULL;
     int err = 0;
 
@@ -7629,18 +7629,18 @@ static WOLFSSL_DH *wolfssl_dhparams_read_pem(WOLFSSL_DH **dh,
             localDh = *dh;
         }
         if (localDh == NULL) {
-            localDh = wolfSSL_DH_new();
+            localDh = cI_DH_new();
             if (localDh == NULL) {
                 err = 1;
             }
         }
     }
     /* Load the DER encoded DH parameters from buffer into a DH key. */
-    if ((!err) && (wolfSSL_DH_LoadDer(localDh, der->buffer, (int)der->length)
+    if ((!err) && (cI_DH_LoadDer(localDh, der->buffer, (int)der->length)
             != 1)) {
         /* Free an allocated DH key. */
         if ((dh == NULL) || (localDh != *dh)) {
-            wolfSSL_DH_free(localDh);
+            cI_DH_free(localDh);
         }
         localDh = NULL;
         err = 1;
@@ -7672,35 +7672,35 @@ static WOLFSSL_DH *wolfssl_dhparams_read_pem(WOLFSSL_DH **dh,
  * @return  DH key on success.
  * @return  NULL on failure.
  */
-WOLFSSL_DH *wolfSSL_PEM_read_bio_DHparams(WOLFSSL_BIO *bio, WOLFSSL_DH **dh,
+CI_DH *cI_PEM_read_bio_DHparams(CI_BIO *bio, CI_DH **dh,
     wc_pem_password_cb *cb, void *pass)
 {
-    WOLFSSL_DH* localDh = NULL;
+    CI_DH* localDh = NULL;
     int err = 0;
     unsigned char* mem = NULL;
     int size = 0;
     int memAlloced = 0;
 
-    WOLFSSL_ENTER("wolfSSL_PEM_read_bio_DHparams");
+    CI_ENTER("cI_PEM_read_bio_DHparams");
 
     (void)cb;
     (void)pass;
 
     /* Validate parameters. */
     if (bio == NULL) {
-        WOLFSSL_ERROR_MSG("Bad Function Argument bio is NULL");
+        CI_ERROR_MSG("Bad Function Argument bio is NULL");
         err = 1;
     }
 
     /* Get buffer of data from BIO or read data from the BIO into a new buffer.
      */
-    if ((!err) && (wolfssl_read_bio(bio, (char**)&mem, &size, &memAlloced)
+    if ((!err) && (ci_read_bio(bio, (char**)&mem, &size, &memAlloced)
             != 0)) {
         err = 1;
     }
     if (!err) {
         /* Create a DH key from the PEM - try two different headers. */
-        localDh = wolfssl_dhparams_read_pem(dh, mem, size, memAlloced);
+        localDh = ci_dhparams_read_pem(dh, mem, size, memAlloced);
     }
 
     return localDh;
@@ -7723,10 +7723,10 @@ WOLFSSL_DH *wolfSSL_PEM_read_bio_DHparams(WOLFSSL_BIO *bio, WOLFSSL_DH **dh,
  * @return  NULL on failure.
  * @return  DH key with parameters set on success.
  */
-WOLFSSL_DH* wolfSSL_PEM_read_DHparams(XFILE fp, WOLFSSL_DH** dh,
+CI_DH* cI_PEM_read_DHparams(XFILE fp, CI_DH** dh,
     wc_pem_password_cb* cb, void* pass)
 {
-    WOLFSSL_DH* localDh = NULL;
+    CI_DH* localDh = NULL;
     int err = 0;
     unsigned char* mem = NULL;
     int size = 0;
@@ -7735,18 +7735,18 @@ WOLFSSL_DH* wolfSSL_PEM_read_DHparams(XFILE fp, WOLFSSL_DH** dh,
     (void)pass;
 
     /* Read data from file pointer. */
-    if (wolfssl_read_file(fp, (char**)&mem, &size) != 0) {
+    if (ci_read_file(fp, (char**)&mem, &size) != 0) {
         err = 1;
     }
     if (!err) {
-        localDh = wolfssl_dhparams_read_pem(dh, mem, size, 1);
+        localDh = ci_dhparams_read_pem(dh, mem, size, 1);
     }
 
     return localDh;
 }
 #endif /* !NO_FILESYSTEM */
 
-#if defined(WOLFSSL_DH_EXTRA) && !defined(NO_FILESYSTEM)
+#if defined(CI_DH_EXTRA) && !defined(NO_FILESYSTEM)
 /* Encoded parameter data in DH key as DER.
  *
  * @param [in, out] dh    DH key object to encode.
@@ -7755,7 +7755,7 @@ WOLFSSL_DH* wolfSSL_PEM_read_DHparams(XFILE fp, WOLFSSL_DH** dh,
  * @return  <0 on error.
  * @return  Length of DER encoded DH parameters in bytes.
  */
-static int wolfssl_dhparams_to_der(WOLFSSL_DH* dh, unsigned char** out,
+static int ci_dhparams_to_der(CI_DH* dh, unsigned char** out,
     void* heap)
 {
     int ret = -1;
@@ -7768,15 +7768,15 @@ static int wolfssl_dhparams_to_der(WOLFSSL_DH* dh, unsigned char** out,
 
     /* Set internal parameters based on external parameters. */
     if ((dh->inSet == 0) && (SetDhInternal(dh) != 1)) {
-        WOLFSSL_ERROR_MSG("Unable to set internal DH structure");
+        CI_ERROR_MSG("Unable to set internal DH structure");
         err = 1;
     }
     if (!err) {
-        /* Use wolfSSL API to get length of DER encode DH parameters. */
+        /* Use cI API to get length of DER encode DH parameters. */
         key = (DhKey*)dh->internal;
         ret = wc_DhParamsToDer(key, NULL, &derSz);
         if (ret != WC_NO_ERR_TRACE(LENGTH_ONLY_E)) {
-            WOLFSSL_ERROR_MSG("Failed to get size of DH params");
+            CI_ERROR_MSG("Failed to get size of DH params");
             err = 1;
         }
     }
@@ -7785,7 +7785,7 @@ static int wolfssl_dhparams_to_der(WOLFSSL_DH* dh, unsigned char** out,
         /* Allocate memory for DER encoding. */
         der = (byte*)XMALLOC(derSz, heap, DYNAMIC_TYPE_TMP_BUFFER);
         if (der == NULL) {
-            WOLFSSL_LEAVE("wolfssl_dhparams_to_der", MEMORY_E);
+            CI_LEAVE("ci_dhparams_to_der", MEMORY_E);
             err = 1;
         }
     }
@@ -7793,7 +7793,7 @@ static int wolfssl_dhparams_to_der(WOLFSSL_DH* dh, unsigned char** out,
         /* Encode DH parameters into DER buffer. */
         ret = wc_DhParamsToDer(key, der, &derSz);
         if (ret < 0) {
-            WOLFSSL_ERROR_MSG("Failed to export DH params");
+            CI_ERROR_MSG("Failed to export DH params");
             err = 1;
         }
     }
@@ -7817,18 +7817,18 @@ static int wolfssl_dhparams_to_der(WOLFSSL_DH* dh, unsigned char** out,
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_PEM_write_DHparams(XFILE fp, WOLFSSL_DH* dh)
+int cI_PEM_write_DHparams(XFILE fp, CI_DH* dh)
 {
     int ret = 1;
     int derSz;
     byte* derBuf = NULL;
     void* heap = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_PEM_write_DHparams");
+    CI_ENTER("cI_PEM_write_DHparams");
 
     /* Validate parameters. */
     if ((fp == XBADFILE) || (dh == NULL)) {
-        WOLFSSL_ERROR_MSG("Bad Function Arguments");
+        CI_ERROR_MSG("Bad Function Arguments");
         ret = 0;
     }
 
@@ -7836,12 +7836,12 @@ int wolfSSL_PEM_write_DHparams(XFILE fp, WOLFSSL_DH* dh)
         DhKey* key = (DhKey*)dh->internal;
         if (key)
             heap = key->heap;
-        if ((derSz = wolfssl_dhparams_to_der(dh, &derBuf, heap)) < 0) {
-            WOLFSSL_ERROR_MSG("DER encoding failed");
+        if ((derSz = ci_dhparams_to_der(dh, &derBuf, heap)) < 0) {
+            CI_ERROR_MSG("DER encoding failed");
             ret = 0;
         }
         if (derBuf == NULL) {
-            WOLFSSL_ERROR_MSG("DER encoding failed to get buffer");
+            CI_ERROR_MSG("DER encoding failed to get buffer");
             ret = 0;
         }
     }
@@ -7853,13 +7853,13 @@ int wolfSSL_PEM_write_DHparams(XFILE fp, WOLFSSL_DH* dh)
     /* Dispose of DER buffer. */
     XFREE(derBuf, heap, DYNAMIC_TYPE_TMP_BUFFER);
 
-    WOLFSSL_LEAVE("wolfSSL_PEM_write_DHparams", ret);
+    CI_LEAVE("cI_PEM_write_DHparams", ret);
 
     return ret;
 }
-#endif /* WOLFSSL_DH_EXTRA && !NO_FILESYSTEM */
+#endif /* CI_DH_EXTRA && !NO_FILESYSTEM */
 
-#endif /* HAVE_LIGHTY || HAVE_STUNNEL || WOLFSSL_MYSQL_COMPATIBLE ||
+#endif /* HAVE_LIGHTY || HAVE_STUNNEL || CI_MYSQL_COMPATIBLE ||
         * OPENSSL_EXTRA */
 
 /*
@@ -7868,10 +7868,10 @@ int wolfSSL_PEM_write_DHparams(XFILE fp, WOLFSSL_DH* dh)
 
 #ifdef OPENSSL_EXTRA
 
-#if defined(WOLFSSL_QT) || defined(OPENSSL_ALL) \
-    || defined(WOLFSSL_OPENSSH) || defined(OPENSSL_EXTRA)
+#if defined(CI_QT) || defined(OPENSSL_ALL) \
+    || defined(CI_OPENSSH) || defined(OPENSSL_EXTRA)
 
-/* Set the members of DhKey into WOLFSSL_DH
+/* Set the members of DhKey into CI_DH
  * Specify elements to set via the 2nd parameter
  *
  * @param [in, out] dh   DH key to synchronize.
@@ -7879,61 +7879,61 @@ int wolfSSL_PEM_write_DHparams(XFILE fp, WOLFSSL_DH* dh)
  * @return  1 on success.
  * @return  -1 on failure.
  */
-int SetDhExternal_ex(WOLFSSL_DH *dh, int elm)
+int SetDhExternal_ex(CI_DH *dh, int elm)
 {
     int ret = 1;
     DhKey *key = NULL;
 
-    WOLFSSL_ENTER("SetDhExternal_ex");
+    CI_ENTER("SetDhExternal_ex");
 
     /* Validate parameters. */
     if ((dh == NULL) || (dh->internal == NULL)) {
-        WOLFSSL_ERROR_MSG("dh key NULL error");
+        CI_ERROR_MSG("dh key NULL error");
         ret = -1;
     }
 
     if (ret == 1) {
-        /* Get the wolfSSL DH key. */
+        /* Get the cI DH key. */
         key = (DhKey*)dh->internal;
     }
 
     if ((ret == 1) && (elm & ELEMENT_P)) {
         /* Set the prime. */
-        if (wolfssl_bn_set_value(&dh->p, &key->p) != 1) {
-            WOLFSSL_ERROR_MSG("dh param p error");
+        if (ci_bn_set_value(&dh->p, &key->p) != 1) {
+            CI_ERROR_MSG("dh param p error");
             ret = -1;
         }
     }
     if ((ret == 1) && (elm & ELEMENT_G)) {
         /* Set the generator. */
-        if (wolfssl_bn_set_value(&dh->g, &key->g) != 1) {
-            WOLFSSL_ERROR_MSG("dh param g error");
+        if (ci_bn_set_value(&dh->g, &key->g) != 1) {
+            CI_ERROR_MSG("dh param g error");
             ret = -1;
         }
     }
     if ((ret == 1) && (elm & ELEMENT_Q)) {
         /* Set the order. */
-        if (wolfssl_bn_set_value(&dh->q, &key->q) != 1) {
-            WOLFSSL_ERROR_MSG("dh param q error");
+        if (ci_bn_set_value(&dh->q, &key->q) != 1) {
+            CI_ERROR_MSG("dh param q error");
             ret = -1;
         }
     }
-#ifdef WOLFSSL_DH_EXTRA
+#ifdef CI_DH_EXTRA
     if ((ret == 1) && (elm & ELEMENT_PRV)) {
         /* Set the private key. */
-        if (wolfssl_bn_set_value(&dh->priv_key, &key->priv) != 1) {
-            WOLFSSL_ERROR_MSG("No DH Private Key");
+        if (ci_bn_set_value(&dh->priv_key, &key->priv) != 1) {
+            CI_ERROR_MSG("No DH Private Key");
             ret = -1;
         }
     }
     if ((ret == 1) && (elm & ELEMENT_PUB)) {
         /* Set the public key. */
-        if (wolfssl_bn_set_value(&dh->pub_key, &key->pub) != 1) {
-            WOLFSSL_ERROR_MSG("No DH Public Key");
+        if (ci_bn_set_value(&dh->pub_key, &key->pub) != 1) {
+            CI_ERROR_MSG("No DH Public Key");
             ret = -1;
         }
     }
-#endif /* WOLFSSL_DH_EXTRA */
+#endif /* CI_DH_EXTRA */
 
     if (ret == 1) {
         /* On success record that the external values have been set. */
@@ -7942,7 +7942,7 @@ int SetDhExternal_ex(WOLFSSL_DH *dh, int elm)
 
     return ret;
 }
-/* Set the members of DhKey into WOLFSSL_DH
+/* Set the members of DhKey into CI_DH
  * DhKey was populated from wc_DhKeyDecode
  * p, g, pub_key and priv_key are set.
  *
@@ -7950,35 +7950,35 @@ int SetDhExternal_ex(WOLFSSL_DH *dh, int elm)
  * @return  1 on success.
  * @return  -1 on failure.
  */
-int SetDhExternal(WOLFSSL_DH *dh)
+int SetDhExternal(CI_DH *dh)
 {
     /* Assuming Q not required when using this API. */
     int elements = ELEMENT_P | ELEMENT_G | ELEMENT_PUB | ELEMENT_PRV;
-    WOLFSSL_ENTER("SetDhExternal");
+    CI_ENTER("SetDhExternal");
     return SetDhExternal_ex(dh, elements);
 }
-#endif /* WOLFSSL_QT || OPENSSL_ALL || WOLFSSL_OPENSSH || OPENSSL_EXTRA */
+#endif /* CI_QT || OPENSSL_ALL || CI_OPENSSH || OPENSSL_EXTRA */
 
-/* Set the internal/wolfSSL DH key with data from the external parts.
+/* Set the internal/cI DH key with data from the external parts.
  *
  * @param [in, out] dh   DH key to synchronize.
  * @return  1 on success.
  * @return  -1 on failure.
  */
-int SetDhInternal(WOLFSSL_DH* dh)
+int SetDhInternal(CI_DH* dh)
 {
     int ret = 1;
     DhKey *key = NULL;
 
-    WOLFSSL_ENTER("SetDhInternal");
+    CI_ENTER("SetDhInternal");
 
     /* Validate parameters. */
     if ((dh == NULL) || (dh->p == NULL) || (dh->g == NULL)) {
-        WOLFSSL_ERROR_MSG("Bad function arguments");
+        CI_ERROR_MSG("Bad function arguments");
         ret = -1;
     }
     if (ret == 1) {
-        /* Get the wolfSSL DH key. */
+        /* Get the cI DH key. */
         key = (DhKey*)dh->internal;
 
         /* Clear out key and initialize. */
@@ -7989,40 +7989,40 @@ int SetDhInternal(WOLFSSL_DH* dh)
     }
     if (ret == 1) {
         /* Transfer prime. */
-        if (wolfssl_bn_get_value(dh->p, &key->p) != 1) {
+        if (ci_bn_get_value(dh->p, &key->p) != 1) {
             ret = -1;
         }
     }
     if (ret == 1) {
         /* Transfer generator. */
-        if (wolfssl_bn_get_value(dh->g, &key->g) != 1) {
+        if (ci_bn_get_value(dh->g, &key->g) != 1) {
             ret = -1;
         }
     }
 #ifdef HAVE_FFDHE_Q
     /* Transfer order if available. */
     if ((ret == 1) && (dh->q != NULL)) {
-        if (wolfssl_bn_get_value(dh->q, &key->q) != 1) {
+        if (ci_bn_get_value(dh->q, &key->q) != 1) {
             ret = -1;
         }
     }
 #endif
-#ifdef WOLFSSL_DH_EXTRA
+#ifdef CI_DH_EXTRA
     /* Transfer private key if available. */
     if ((ret == 1) && (dh->priv_key != NULL) &&
-            (!wolfSSL_BN_is_zero(dh->priv_key))) {
-        if (wolfssl_bn_get_value(dh->priv_key, &key->priv) != 1) {
+            (!cI_BN_is_zero(dh->priv_key))) {
+        if (ci_bn_get_value(dh->priv_key, &key->priv) != 1) {
             ret = -1;
         }
     }
     /* Transfer public key if available. */
     if ((ret == 1) && (dh->pub_key != NULL) &&
-            (!wolfSSL_BN_is_zero(dh->pub_key))) {
-        if (wolfssl_bn_get_value(dh->pub_key, &key->pub) != 1) {
+            (!cI_BN_is_zero(dh->pub_key))) {
+        if (ci_bn_get_value(dh->pub_key, &key->pub) != 1) {
             ret = -1;
         }
     }
-#endif /* WOLFSSL_DH_EXTRA */
+#endif /* CI_DH_EXTRA */
 
     if (ret == 1) {
         /* On success record that the internal values have been set. */
@@ -8040,16 +8040,16 @@ int SetDhInternal(WOLFSSL_DH* dh)
  * @return  -1 on error.
  * @return  Size of DH key in bytes on success.
  */
-int wolfSSL_DH_size(WOLFSSL_DH* dh)
+int cI_DH_size(CI_DH* dh)
 {
     int ret = -1;
 
-    WOLFSSL_ENTER("wolfSSL_DH_size");
+    CI_ENTER("cI_DH_size");
 
     /* Validate parameter. */
     if (dh != NULL) {
         /* Size of key is size of prime in bytes. */
-        ret = wolfSSL_BN_num_bytes(dh->p);
+        ret = cI_BN_num_bytes(dh->p);
     }
 
     return ret;
@@ -8063,10 +8063,10 @@ int wolfSSL_DH_size(WOLFSSL_DH* dh)
  * @param [out] q   Pointer to return order in. May be NULL.
  * @param [out] g   Pointer to return generator in. May be NULL.
  */
-void wolfSSL_DH_get0_pqg(const WOLFSSL_DH *dh, const WOLFSSL_BIGNUM **p,
-    const WOLFSSL_BIGNUM **q, const WOLFSSL_BIGNUM **g)
+void cI_DH_get0_pqg(const CI_DH *dh, const CI_BIGNUM **p,
+    const CI_BIGNUM **q, const CI_BIGNUM **g)
 {
-    WOLFSSL_ENTER("wolfSSL_DH_get0_pqg");
+    CI_ENTER("cI_DH_get0_pqg");
 
     if (dh != NULL) {
         /* Return prime if required. */
@@ -8084,14 +8084,14 @@ void wolfSSL_DH_get0_pqg(const WOLFSSL_DH *dh, const WOLFSSL_BIGNUM **p,
     }
 }
 
-#if !defined(HAVE_FIPS) || (defined(HAVE_FIPS) && !defined(WOLFSSL_DH_EXTRA)) \
+#if !defined(HAVE_FIPS) || (defined(HAVE_FIPS) && !defined(CI_DH_EXTRA)) \
  || (defined(HAVE_FIPS_VERSION) && FIPS_VERSION_GT(2,0))
 #if defined(OPENSSL_ALL) || \
     defined(OPENSSL_VERSION_NUMBER) && OPENSSL_VERSION_NUMBER >= 0x10100000L
 /* Sets the parameters p, g and optionally q into the DH key.
  *
  * Ownership of p, q and g get taken over by "dh" on success and should be
- * free'd with a call to wolfSSL_DH_free -- not individually.
+ * free'd with a call to cI_DH_free -- not individually.
  *
  * @param [in, out] dh   DH key to set.
  * @param [in]      p    Prime value to set. May be NULL when value already
@@ -8102,26 +8102,26 @@ void wolfSSL_DH_get0_pqg(const WOLFSSL_DH *dh, const WOLFSSL_BIGNUM **p,
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_DH_set0_pqg(WOLFSSL_DH *dh, WOLFSSL_BIGNUM *p,
-    WOLFSSL_BIGNUM *q, WOLFSSL_BIGNUM *g)
+int cI_DH_set0_pqg(CI_DH *dh, CI_BIGNUM *p,
+    CI_BIGNUM *q, CI_BIGNUM *g)
 {
     int ret = 1;
 
-    WOLFSSL_ENTER("wolfSSL_DH_set0_pqg");
+    CI_ENTER("cI_DH_set0_pqg");
 
     /* Validate parameters - q is optional. */
     if (dh == NULL) {
-        WOLFSSL_ERROR_MSG("Bad function arguments");
+        CI_ERROR_MSG("Bad function arguments");
         ret = 0;
     }
     /* p can be NULL if we already have one set. */
     if ((ret == 1) && (p == NULL) && (dh->p == NULL)) {
-        WOLFSSL_ERROR_MSG("Bad function arguments");
+        CI_ERROR_MSG("Bad function arguments");
         ret = 0;
     }
     /* g can be NULL if we already have one set. */
     if ((ret == 1) && (g == NULL) && (dh->g == NULL)) {
-        WOLFSSL_ERROR_MSG("Bad function arguments");
+        CI_ERROR_MSG("Bad function arguments");
         ret = 0;
     }
 
@@ -8132,23 +8132,23 @@ int wolfSSL_DH_set0_pqg(WOLFSSL_DH *dh, WOLFSSL_BIGNUM *p,
         /* Free external representation of parameters and set with those passed
          * in. */
         if (p != NULL) {
-            wolfSSL_BN_free(dh->p);
+            cI_BN_free(dh->p);
             dh->p = p;
         }
         if (q != NULL) {
-            wolfSSL_BN_free(dh->q);
+            cI_BN_free(dh->q);
             dh->q = q;
         }
         if (g != NULL) {
-            wolfSSL_BN_free(dh->g);
+            cI_BN_free(dh->g);
             dh->g = g;
         }
         /* External DH key parameters were set. */
         dh->exSet = 1;
 
-        /* Set internal/wolfSSL DH key as well. */
+        /* Set internal/cI DH key as well. */
         if (SetDhInternal(dh) != 1) {
-            WOLFSSL_ERROR_MSG("Unable to set internal DH key");
+            CI_ERROR_MSG("Unable to set internal DH key");
             /* Don't keep parameters on failure. */
             dh->p = NULL;
             dh->q = NULL;
@@ -8172,15 +8172,15 @@ int wolfSSL_DH_set0_pqg(WOLFSSL_DH *dh, WOLFSSL_BIGNUM *p,
  * @return  0 on failure.
  * @return  1 on success.
  */
-int wolfSSL_DH_set_length(WOLFSSL_DH *dh, long len)
+int cI_DH_set_length(CI_DH *dh, long len)
 {
     int ret = 1;
 
-    WOLFSSL_ENTER("wolfSSL_DH_set_length");
+    CI_ENTER("cI_DH_set_length");
 
     /* Validate parameter. */
     if (dh == NULL) {
-        WOLFSSL_ERROR_MSG("Bad function arguments");
+        CI_ERROR_MSG("Bad function arguments");
         ret = 0;
     }
     else {
@@ -8199,10 +8199,10 @@ int wolfSSL_DH_set_length(WOLFSSL_DH *dh, long len)
  * @param [out] pub_key    Pointer to return public key in. May be NULL.
  * @param [out] priv_key   Pointer to return private key in. May be NULL.
  */
-void wolfSSL_DH_get0_key(const WOLFSSL_DH *dh, const WOLFSSL_BIGNUM **pub_key,
-    const WOLFSSL_BIGNUM **priv_key)
+void cI_DH_get0_key(const CI_DH *dh, const CI_BIGNUM **pub_key,
+    const CI_BIGNUM **priv_key)
 {
-    WOLFSSL_ENTER("wolfSSL_DH_get0_key");
+    CI_ENTER("cI_DH_get0_key");
 
     /* Get only when valid DH passed in. */
     if (dh != NULL) {
@@ -8225,21 +8225,21 @@ void wolfSSL_DH_get0_key(const WOLFSSL_DH *dh, const WOLFSSL_BIGNUM **pub_key,
  * @return  0 on failure.
  * @return  1 on success.
  */
-int wolfSSL_DH_set0_key(WOLFSSL_DH *dh, WOLFSSL_BIGNUM *pub_key,
-    WOLFSSL_BIGNUM *priv_key)
+int cI_DH_set0_key(CI_DH *dh, CI_BIGNUM *pub_key,
+    CI_BIGNUM *priv_key)
 {
     int ret = 1;
-#ifdef WOLFSSL_DH_EXTRA
+#ifdef CI_DH_EXTRA
     DhKey *key = NULL;
 #endif
 
-    WOLFSSL_ENTER("wolfSSL_DH_set0_key");
+    CI_ENTER("cI_DH_set0_key");
 
     /* Validate parameters. */
     if (dh == NULL) {
         ret = 0;
     }
-#ifdef WOLFSSL_DH_EXTRA
+#ifdef CI_DH_EXTRA
     else {
         key = (DhKey*)dh->internal;
     }
@@ -8247,10 +8247,10 @@ int wolfSSL_DH_set0_key(WOLFSSL_DH *dh, WOLFSSL_BIGNUM *pub_key,
 
     /* Replace public key when one passed in. */
     if ((ret == 1) && (pub_key != NULL)) {
-        wolfSSL_BN_free(dh->pub_key);
+        cI_BN_free(dh->pub_key);
         dh->pub_key = pub_key;
-    #ifdef WOLFSSL_DH_EXTRA
-        if (wolfssl_bn_get_value(dh->pub_key, &key->pub) != 1) {
+    #ifdef CI_DH_EXTRA
+        if (ci_bn_get_value(dh->pub_key, &key->pub) != 1) {
             ret = 0;
         }
     #endif
@@ -8258,10 +8258,10 @@ int wolfSSL_DH_set0_key(WOLFSSL_DH *dh, WOLFSSL_BIGNUM *pub_key,
 
     /* Replace private key when one passed in. */
     if ((ret == 1) && (priv_key != NULL)) {
-        wolfSSL_BN_clear_free(dh->priv_key);
+        cI_BN_clear_free(dh->priv_key);
         dh->priv_key = priv_key;
-    #ifdef WOLFSSL_DH_EXTRA
-        if (wolfssl_bn_get_value(dh->priv_key, &key->priv) != 1) {
+    #ifdef CI_DH_EXTRA
+        if (ci_bn_get_value(dh->priv_key, &key->priv) != 1) {
             ret = 0;
         }
     #endif
@@ -8288,10 +8288,10 @@ int wolfSSL_DH_set0_key(WOLFSSL_DH *dh, WOLFSSL_BIGNUM *pub_key,
  * @return  1 on success.
  * @return  0 on error.
  */
-static int wolfssl_dh_check_prime(WOLFSSL_BIGNUM* n, int* isPrime)
+static int ci_dh_check_prime(CI_BIGNUM* n, int* isPrime)
 {
     int ret = 1;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     WC_RNG* tmpRng = NULL;
 #else
     WC_RNG  tmpRng[1];
@@ -8300,7 +8300,7 @@ static int wolfssl_dh_check_prime(WOLFSSL_BIGNUM* n, int* isPrime)
     int localRng;
 
     /* Make an RNG with tmpRng or get global. */
-    rng = wolfssl_make_rng(tmpRng, &localRng);
+    rng = ci_make_rng(tmpRng, &localRng);
     if (rng == NULL) {
         ret = 0;
     }
@@ -8313,7 +8313,7 @@ static int wolfssl_dh_check_prime(WOLFSSL_BIGNUM* n, int* isPrime)
         /* Free local random number generator if created. */
         if (localRng) {
             wc_FreeRng(rng);
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
             XFREE(rng, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         #endif
         }
@@ -8334,12 +8334,12 @@ static int wolfssl_dh_check_prime(WOLFSSL_BIGNUM* n, int* isPrime)
  * @return  0 when DH is NULL, there were errors or failed to create a random
  *          number generator.
  */
-int wolfSSL_DH_check(const WOLFSSL_DH *dh, int *codes)
+int cI_DH_check(const CI_DH *dh, int *codes)
 {
     int ret = 1;
     int errors = 0;
 
-    WOLFSSL_ENTER("wolfSSL_DH_check");
+    CI_ENTER("cI_DH_check");
 
     /* Validate parameters. */
     if (dh == NULL) {
@@ -8359,7 +8359,7 @@ int wolfSSL_DH_check(const WOLFSSL_DH *dh, int *codes)
         else {
             /* Test if dh->p is prime. */
             int isPrime = MP_NO;
-            ret = wolfssl_dh_check_prime(dh->p, &isPrime);
+            ret = ci_dh_check_prime(dh->p, &isPrime);
             /* Set error code if parameter p is not prime. */
             if ((ret == 1) && (isPrime != MP_YES)) {
                 errors |= DH_CHECK_P_NOT_PRIME;
@@ -8389,11 +8389,11 @@ int wolfSSL_DH_check(const WOLFSSL_DH *dh, int *codes)
  */
 
 #if defined(OPENSSL_ALL) || (defined(OPENSSL_EXTRA) && \
-    (defined(HAVE_STUNNEL) || defined(WOLFSSL_NGINX) || \
-    defined(HAVE_LIGHTY) || defined(WOLFSSL_HAPROXY) || \
-    defined(WOLFSSL_OPENSSH) || defined(HAVE_SBLIM_SFCB)))
+    (defined(HAVE_STUNNEL) || defined(CI_NGINX) || \
+    defined(HAVE_LIGHTY) || defined(CI_HAPROXY) || \
+    defined(CI_OPENSSH) || defined(HAVE_SBLIM_SFCB)))
 
-#if defined(WOLFSSL_KEY_GEN) && !defined(HAVE_SELFTEST)
+#if defined(CI_KEY_GEN) && !defined(HAVE_SELFTEST)
 /* Generate DH parameters.
  *
  * @param [in] prime_len  Length of prime in bits.
@@ -8403,25 +8403,25 @@ int wolfSSL_DH_check(const WOLFSSL_DH *dh, int *codes)
  * @return  NULL on failure.
  * @return  DH key on success.
  */
-WOLFSSL_DH *wolfSSL_DH_generate_parameters(int prime_len, int generator,
+CI_DH *cI_DH_generate_parameters(int prime_len, int generator,
                            void (*callback) (int, int, void *), void *cb_arg)
 {
-    WOLFSSL_DH* dh = NULL;
+    CI_DH* dh = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_DH_generate_parameters");
+    CI_ENTER("cI_DH_generate_parameters");
     /* Not supported by wolfSSl APIs. */
     (void)callback;
     (void)cb_arg;
 
     /* Create an empty DH key. */
-    if ((dh = wolfSSL_DH_new()) == NULL) {
-        WOLFSSL_ERROR_MSG("wolfSSL_DH_new error");
+    if ((dh = cI_DH_new()) == NULL) {
+        CI_ERROR_MSG("cI_DH_new error");
     }
     /* Generate parameters into DH key. */
-    else if (wolfSSL_DH_generate_parameters_ex(dh, prime_len, generator, NULL)
+    else if (cI_DH_generate_parameters_ex(dh, prime_len, generator, NULL)
             != 1) {
-        WOLFSSL_ERROR_MSG("wolfSSL_DH_generate_parameters_ex error");
-        wolfSSL_DH_free(dh);
+        CI_ERROR_MSG("cI_DH_generate_parameters_ex error");
+        cI_DH_free(dh);
         dh = NULL;
     }
 
@@ -8438,12 +8438,12 @@ WOLFSSL_DH *wolfSSL_DH_generate_parameters(int prime_len, int generator,
  * @return  0 on failure.
  * @return  1 on success.
  */
-int wolfSSL_DH_generate_parameters_ex(WOLFSSL_DH* dh, int prime_len,
+int cI_DH_generate_parameters_ex(CI_DH* dh, int prime_len,
     int generator, void (*callback) (int, int, void *))
 {
     int ret = 1;
     DhKey* key = NULL;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     WC_RNG* tmpRng = NULL;
 #else
     WC_RNG  tmpRng[1];
@@ -8451,28 +8451,28 @@ int wolfSSL_DH_generate_parameters_ex(WOLFSSL_DH* dh, int prime_len,
     WC_RNG* rng = NULL;
     int localRng = 0;
 
-    WOLFSSL_ENTER("wolfSSL_DH_generate_parameters_ex");
-    /* Not supported by wolfSSL APIs. */
+    CI_ENTER("cI_DH_generate_parameters_ex");
+    /* Not supported by cI APIs. */
     (void)callback;
     (void)generator;
 
     /* Validate parameters. */
     if (dh == NULL) {
-        WOLFSSL_ERROR_MSG("Bad parameter");
+        CI_ERROR_MSG("Bad parameter");
         ret = 0;
     }
 
     if (ret == 1) {
         /* Make an RNG with tmpRng or get global. */
-        rng = wolfssl_make_rng(tmpRng, &localRng);
+        rng = ci_make_rng(tmpRng, &localRng);
         if (rng == NULL) {
-            WOLFSSL_ERROR_MSG("No RNG to use");
+            CI_ERROR_MSG("No RNG to use");
             ret = 0;
         }
     }
 
     if (ret == 1) {
-        /* Get internal/wolfSSL DH key. */
+        /* Get internal/cI DH key. */
         key = (DhKey*)dh->internal;
 
         /* Clear out data from internal DH key. */
@@ -8485,7 +8485,7 @@ int wolfSSL_DH_generate_parameters_ex(WOLFSSL_DH* dh, int prime_len,
     if (ret == 1) {
         /* Generate parameters into internal DH key. */
         if (wc_DhGenerateParams(rng, prime_len, key) != 0) {
-            WOLFSSL_ERROR_MSG("wc_DhGenerateParams error");
+            CI_ERROR_MSG("wc_DhGenerateParams error");
             ret = 0;
         }
     }
@@ -8493,7 +8493,7 @@ int wolfSSL_DH_generate_parameters_ex(WOLFSSL_DH* dh, int prime_len,
     /* Free local random number generator if created. */
     if (localRng) {
         wc_FreeRng(rng);
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(rng, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     #endif
     }
@@ -8502,26 +8502,26 @@ int wolfSSL_DH_generate_parameters_ex(WOLFSSL_DH* dh, int prime_len,
         /* Internal parameters set by generation. */
         dh->inSet = 1;
 
-        WOLFSSL_MSG("wolfSSL does not support using a custom generator.");
+        CI_MSG("cI does not support using a custom generator.");
 
         /* Synchronize the external to the internal parameters. */
         if (SetDhExternal(dh) != 1) {
-            WOLFSSL_ERROR_MSG("SetDhExternal error");
+            CI_ERROR_MSG("SetDhExternal error");
             ret = 0;
         }
     }
 
     return ret;
 }
-#endif /* WOLFSSL_KEY_GEN && !HAVE_SELFTEST */
+#endif /* CI_KEY_GEN && !HAVE_SELFTEST */
 
-#endif /* OPENSSL_ALL || (OPENSSL_EXTRA && (HAVE_STUNNEL || WOLFSSL_NGINX ||
-        * HAVE_LIGHTY || WOLFSSL_HAPROXY || WOLFSSL_OPENSSH ||
+#endif /* OPENSSL_ALL || (OPENSSL_EXTRA && (HAVE_STUNNEL || CI_NGINX ||
+        * HAVE_LIGHTY || CI_HAPROXY || CI_OPENSSH ||
         * HAVE_SBLIM_SFCB)) */
 
 #ifdef OPENSSL_EXTRA
 
-#if !defined(HAVE_FIPS) || (defined(HAVE_FIPS) && !defined(WOLFSSL_DH_EXTRA)) \
+#if !defined(HAVE_FIPS) || (defined(HAVE_FIPS) && !defined(CI_DH_EXTRA)) \
  || (defined(HAVE_FIPS_VERSION) && FIPS_VERSION_GT(2,0))
 /* Generate a public/private key pair base on parameters.
  *
@@ -8529,14 +8529,14 @@ int wolfSSL_DH_generate_parameters_ex(WOLFSSL_DH* dh, int prime_len,
  * @return  1 on success.
  * @return  0 on error.
  */
-int wolfSSL_DH_generate_key(WOLFSSL_DH* dh)
+int cI_DH_generate_key(CI_DH* dh)
 {
     int     ret    = 1;
     word32  pubSz  = 0;
     word32  privSz = 0;
     int     localRng = 0;
     WC_RNG* rng    = NULL;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     WC_RNG* tmpRng = NULL;
 #else
     WC_RNG  tmpRng[1];
@@ -8544,23 +8544,23 @@ int wolfSSL_DH_generate_key(WOLFSSL_DH* dh)
     unsigned char* pub    = NULL;
     unsigned char* priv   = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_DH_generate_key");
+    CI_ENTER("cI_DH_generate_key");
 
     /* Validate parameters. */
     if ((dh == NULL) || (dh->p == NULL) || (dh->g == NULL)) {
-        WOLFSSL_ERROR_MSG("Bad function arguments");
+        CI_ERROR_MSG("Bad function arguments");
         ret = 0;
     }
 
     /* Synchronize the external and internal parameters. */
     if ((ret == 1) && (dh->inSet == 0) && (SetDhInternal(dh) != 1)) {
-        WOLFSSL_ERROR_MSG("Bad DH set internal");
+        CI_ERROR_MSG("Bad DH set internal");
         ret = 0;
     }
 
     if (ret == 1) {
         /* Make a new RNG or use global. */
-        rng = wolfssl_make_rng(tmpRng, &localRng);
+        rng = ci_make_rng(tmpRng, &localRng);
         /* Check we have a random number generator. */
         if (rng == NULL) {
             ret = 0;
@@ -8569,9 +8569,9 @@ int wolfSSL_DH_generate_key(WOLFSSL_DH* dh)
 
     if (ret == 1) {
         /* Get the size of the prime in bytes. */
-        pubSz = (word32)wolfSSL_BN_num_bytes(dh->p);
+        pubSz = (word32)cI_BN_num_bytes(dh->p);
         if (pubSz == 0) {
-            WOLFSSL_ERROR_MSG("Prime parameter invalid");
+            CI_ERROR_MSG("Prime parameter invalid");
             ret = 0;
         }
     }
@@ -8587,24 +8587,24 @@ int wolfSSL_DH_generate_key(WOLFSSL_DH* dh)
         pub = (unsigned char*)XMALLOC(pubSz, NULL, DYNAMIC_TYPE_PUBLIC_KEY);
         priv = (unsigned char*)XMALLOC(privSz, NULL, DYNAMIC_TYPE_PRIVATE_KEY);
         if (pub == NULL || priv == NULL) {
-            WOLFSSL_ERROR_MSG("Unable to malloc memory");
+            CI_ERROR_MSG("Unable to malloc memory");
             ret = 0;
         }
     }
     if (ret == 1) {
         /* Dispose of old public and private keys. */
-        wolfSSL_BN_free(dh->pub_key);
-        wolfSSL_BN_free(dh->priv_key);
+        cI_BN_free(dh->pub_key);
+        cI_BN_free(dh->priv_key);
 
         /* Allocate new public and private keys. */
-        dh->pub_key = wolfSSL_BN_new();
-        dh->priv_key = wolfSSL_BN_new();
+        dh->pub_key = cI_BN_new();
+        dh->priv_key = cI_BN_new();
         if (dh->pub_key == NULL) {
-            WOLFSSL_ERROR_MSG("Bad DH new pub");
+            CI_ERROR_MSG("Bad DH new pub");
             ret = 0;
         }
         if (dh->priv_key == NULL) {
-            WOLFSSL_ERROR_MSG("Bad DH new priv");
+            CI_ERROR_MSG("Bad DH new priv");
             ret = 0;
         }
     }
@@ -8613,19 +8613,19 @@ int wolfSSL_DH_generate_key(WOLFSSL_DH* dh)
     /* Generate public and private keys into arrays. */
     if ((ret == 1) && (wc_DhGenerateKeyPair((DhKey*)dh->internal, rng, priv,
             &privSz, pub, &pubSz) < 0)) {
-        WOLFSSL_ERROR_MSG("Bad wc_DhGenerateKeyPair");
+        CI_ERROR_MSG("Bad wc_DhGenerateKeyPair");
         ret = 0;
     }
     /* Set public key from array. */
-    if ((ret == 1) && (wolfSSL_BN_bin2bn(pub, (int)pubSz, dh->pub_key) ==
+    if ((ret == 1) && (cI_BN_bin2bn(pub, (int)pubSz, dh->pub_key) ==
             NULL)) {
-        WOLFSSL_ERROR_MSG("Bad DH bn2bin error pub");
+        CI_ERROR_MSG("Bad DH bn2bin error pub");
         ret = 0;
     }
     /* Set private key from array. */
-    if ((ret == 1) && (wolfSSL_BN_bin2bn(priv, (int)privSz, dh->priv_key) ==
+    if ((ret == 1) && (cI_BN_bin2bn(priv, (int)privSz, dh->priv_key) ==
             NULL)) {
-        WOLFSSL_ERROR_MSG("Bad DH bn2bin error priv");
+        CI_ERROR_MSG("Bad DH bn2bin error priv");
         ret = 0;
     }
     PRIVATE_KEY_LOCK();
@@ -8633,7 +8633,7 @@ int wolfSSL_DH_generate_key(WOLFSSL_DH* dh)
     if (localRng) {
         /* Free an initialized local random number generator. */
         wc_FreeRng(rng);
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(rng, NULL, DYNAMIC_TYPE_RNG);
     #endif
     }
@@ -8657,15 +8657,15 @@ int wolfSSL_DH_generate_key(WOLFSSL_DH* dh)
  * @return  -1 on error.
  * @return  Size of shared secret in bytes on success.
  */
-int wolfSSL_DH_compute_key(unsigned char* key, const WOLFSSL_BIGNUM* otherPub,
-    WOLFSSL_DH* dh)
+int cI_DH_compute_key(unsigned char* key, const CI_BIGNUM* otherPub,
+    CI_DH* dh)
 {
     int            ret    = 0;
     word32         keySz  = 0;
     int            pubSz  = MAX_DHKEY_SZ;
     int            privSz = MAX_DHKEY_SZ;
     int            sz     = 0;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     unsigned char* pub    = NULL;
     unsigned char* priv   = NULL;
 #else
@@ -8673,42 +8673,42 @@ int wolfSSL_DH_compute_key(unsigned char* key, const WOLFSSL_BIGNUM* otherPub,
     unsigned char  priv[MAX_DHKEY_SZ];
 #endif
 
-    WOLFSSL_ENTER("wolfSSL_DH_compute_key");
+    CI_ENTER("cI_DH_compute_key");
 
     /* Validate parameters. */
     if ((dh == NULL) || (dh->priv_key == NULL) || (otherPub == NULL)) {
-        WOLFSSL_ERROR_MSG("Bad function arguments");
+        CI_ERROR_MSG("Bad function arguments");
         ret = -1;
     }
     /* Get the maximum size of computed DH key. */
     if ((ret == 0) && ((keySz = (word32)DH_size(dh)) == 0)) {
-        WOLFSSL_ERROR_MSG("Bad DH_size");
+        CI_ERROR_MSG("Bad DH_size");
         ret = -1;
     }
     if (ret == 0) {
         /* Validate the size of the private key. */
-        sz = wolfSSL_BN_num_bytes(dh->priv_key);
+        sz = cI_BN_num_bytes(dh->priv_key);
         if (sz > (int)privSz) {
-            WOLFSSL_ERROR_MSG("Bad priv internal size");
+            CI_ERROR_MSG("Bad priv internal size");
             ret = -1;
         }
     }
     if (ret == 0) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         /* Keep real private key size to minimize amount allocated. */
         privSz = sz;
     #endif
 
         /* Validate the size of the public key. */
-        sz = wolfSSL_BN_num_bytes(otherPub);
+        sz = cI_BN_num_bytes(otherPub);
         if (sz > pubSz) {
-            WOLFSSL_ERROR_MSG("Bad otherPub size");
+            CI_ERROR_MSG("Bad otherPub size");
             ret = -1;
         }
     }
 
     if (ret == 0) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         /* Allocate memory for the public key array. */
         pub = (unsigned char*)XMALLOC((size_t)sz, NULL,
             DYNAMIC_TYPE_PUBLIC_KEY);
@@ -8726,21 +8726,21 @@ int wolfSSL_DH_compute_key(unsigned char* key, const WOLFSSL_BIGNUM* otherPub,
     if (ret == 0) {
     #endif
         /* Get the private key into the array. */
-        privSz = wolfSSL_BN_bn2bin(dh->priv_key, priv);
+        privSz = cI_BN_bn2bin(dh->priv_key, priv);
         if (privSz <= 0) {
             ret = -1;
         }
     }
     if (ret == 0) {
         /* Get the public key into the array. */
-        pubSz  = wolfSSL_BN_bn2bin(otherPub, pub);
+        pubSz  = cI_BN_bn2bin(otherPub, pub);
         if (pubSz <= 0) {
             ret = -1;
         }
     }
     /* Synchronize the external into the internal parameters. */
     if ((ret == 0) && ((dh->inSet == 0) && (SetDhInternal(dh) != 1))) {
-        WOLFSSL_ERROR_MSG("Bad DH set internal");
+        CI_ERROR_MSG("Bad DH set internal");
         ret = -1;
     }
 
@@ -8748,7 +8748,7 @@ int wolfSSL_DH_compute_key(unsigned char* key, const WOLFSSL_BIGNUM* otherPub,
     /* Calculate shared secret from private and public keys. */
     if ((ret == 0) && (wc_DhAgree((DhKey*)dh->internal, key, &keySz, priv,
             (word32)privSz, pub, (word32)pubSz) < 0)) {
-        WOLFSSL_ERROR_MSG("wc_DhAgree failed");
+        CI_ERROR_MSG("wc_DhAgree failed");
         ret = -1;
     }
     if (ret == 0) {
@@ -8757,23 +8757,23 @@ int wolfSSL_DH_compute_key(unsigned char* key, const WOLFSSL_BIGNUM* otherPub,
     }
     PRIVATE_KEY_LOCK();
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if (priv != NULL)
 #endif
     {
         /* Zeroize sensitive data. */
         ForceZero(priv, (word32)privSz);
     }
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(pub,  NULL, DYNAMIC_TYPE_PUBLIC_KEY);
     XFREE(priv, NULL, DYNAMIC_TYPE_PRIVATE_KEY);
 #endif
 
-    WOLFSSL_LEAVE("wolfSSL_DH_compute_key", ret);
+    CI_LEAVE("cI_DH_compute_key", ret);
 
     return ret;
 }
-#endif /* !HAVE_FIPS || (HAVE_FIPS && !WOLFSSL_DH_EXTRA) ||
+#endif /* !HAVE_FIPS || (HAVE_FIPS && !CI_DH_EXTRA) ||
         * HAVE_FIPS_VERSION > 2 */
 
 #endif /* OPENSSL_EXTRA */
@@ -8801,7 +8801,7 @@ int wolfSSL_DH_compute_key(unsigned char* key, const WOLFSSL_BIGNUM* otherPub,
  * @return  String representing NIST name of EC curve on success.
  * @return  NULL on error.
  */
-const char* wolfSSL_EC_curve_nid2nist(int nid)
+const char* cI_EC_curve_nid2nist(int nid)
 {
     const char* name = NULL;
     const WOLF_EC_NIST_NAME* nist_name;
@@ -8824,7 +8824,7 @@ const char* wolfSSL_EC_curve_nid2nist(int nid)
  * @return  NID matching NIST name on success.
  * @return  0 on error.
  */
-int wolfSSL_EC_curve_nist2nid(const char* name)
+int cI_EC_curve_nist2nid(const char* name)
 {
     int nid = 0;
     const WOLF_EC_NIST_NAME* nist_name;
@@ -8850,14 +8850,14 @@ int wolfSSL_EC_curve_nist2nid(const char* name)
 #if defined(OPENSSL_EXTRA) || defined(OPENSSL_EXTRA_X509_SMALL)
 /* Get the EC method of the EC group object.
  *
- * wolfSSL doesn't use method tables. Implementation used is dependent upon
+ * cI doesn't use method tables. Implementation used is dependent upon
  * the NID.
  *
  * @param [in] group  EC group object.
  * @return  EC method.
  */
-const WOLFSSL_EC_METHOD* wolfSSL_EC_GROUP_method_of(
-    const WOLFSSL_EC_GROUP *group)
+const CI_EC_METHOD* cI_EC_GROUP_method_of(
+    const CI_EC_GROUP *group)
 {
     /* No method table used so just return the same object. */
     return group;
@@ -8871,7 +8871,7 @@ const WOLFSSL_EC_METHOD* wolfSSL_EC_GROUP_method_of(
  * @return  X9.63 prime field NID on success.
  * @return  0 on error.
  */
-int wolfSSL_EC_METHOD_get_field_type(const WOLFSSL_EC_METHOD *meth)
+int cI_EC_METHOD_get_field_type(const CI_EC_METHOD *meth)
 {
     int nid = 0;
 
@@ -8897,7 +8897,7 @@ int wolfSSL_EC_METHOD_get_field_type(const WOLFSSL_EC_METHOD *meth)
  */
 int EccEnumToNID(int n)
 {
-    WOLFSSL_ENTER("EccEnumToNID");
+    CI_ENTER("EccEnumToNID");
 
     switch(n) {
         case ECC_SECP192R1:
@@ -8954,18 +8954,18 @@ int EccEnumToNID(int n)
             return NID_brainpoolP384r1;
         case ECC_BRAINPOOLP512R1:
             return NID_brainpoolP512r1;
-    #ifdef WOLFSSL_SM2
+    #ifdef CI_SM2
         case ECC_SM2P256V1:
             return NID_sm2;
     #endif
         default:
-            WOLFSSL_MSG("NID not found");
+            CI_MSG("NID not found");
             return -1;
     }
 }
 #endif /* OPENSSL_EXTRA || OPENSSL_EXTRA_X509_SMALL */
 
-#if defined(OPENSSL_EXTRA) || defined(WOLFSSL_WPAS_SMALL)
+#if defined(OPENSSL_EXTRA) || defined(CI_WPAS_SMALL)
 /* Converts OpenSSL NID of EC curve to the enum value in ecc_curve_id
  *
  * Used by ecc_sets[].
@@ -8979,7 +8979,7 @@ int NIDToEccEnum(int nid)
     /* -1 on error. */
     int id = -1;
 
-    WOLFSSL_ENTER("NIDToEccEnum");
+    CI_ENTER("NIDToEccEnum");
 
     switch (nid) {
         case NID_X9_62_prime192v1:
@@ -9064,7 +9064,7 @@ int NIDToEccEnum(int nid)
             id = ECC_BRAINPOOLP512R1;
             break;
         default:
-            WOLFSSL_MSG("NID not found");
+            CI_MSG("NID not found");
     }
 
     return id;
@@ -9075,7 +9075,7 @@ int NIDToEccEnum(int nid)
  * @param [in, out] group  EC group.
  * @param [in]      nid    Numeric ID of an EC curve.
  */
-static void ec_group_set_nid(WOLFSSL_EC_GROUP* group, int nid)
+static void ec_group_set_nid(CI_EC_GROUP* group, int nid)
 {
     int eccEnum;
     int realNid;
@@ -9119,24 +9119,24 @@ static void ec_group_set_nid(WOLFSSL_EC_GROUP* group, int nid)
  * @return  New, allocated EC group on success.
  * @return  NULL on error.
  */
-WOLFSSL_EC_GROUP* wolfSSL_EC_GROUP_new_by_curve_name(int nid)
+CI_EC_GROUP* cI_EC_GROUP_new_by_curve_name(int nid)
 {
     int err = 0;
-    WOLFSSL_EC_GROUP* group;
+    CI_EC_GROUP* group;
 
-    WOLFSSL_ENTER("wolfSSL_EC_GROUP_new_by_curve_name");
+    CI_ENTER("cI_EC_GROUP_new_by_curve_name");
 
     /* Allocate EC group. */
-    group = (WOLFSSL_EC_GROUP*)XMALLOC(sizeof(WOLFSSL_EC_GROUP), NULL,
+    group = (CI_EC_GROUP*)XMALLOC(sizeof(CI_EC_GROUP), NULL,
         DYNAMIC_TYPE_ECC);
     if (group == NULL) {
-        WOLFSSL_MSG("wolfSSL_EC_GROUP_new_by_curve_name malloc failure");
+        CI_MSG("cI_EC_GROUP_new_by_curve_name malloc failure");
         err = 1;
     }
 
     if (!err) {
         /* Reset all fields. */
-        XMEMSET(group, 0, sizeof(WOLFSSL_EC_GROUP));
+        XMEMSET(group, 0, sizeof(CI_EC_GROUP));
 
         /* Set the fields of group based on the numeric ID. */
         ec_group_set_nid(group, nid);
@@ -9144,7 +9144,7 @@ WOLFSSL_EC_GROUP* wolfSSL_EC_GROUP_new_by_curve_name(int nid)
 
     return group;
 }
-#endif /* OPENSSL_EXTRA || WOLFSSL_WPAS_SMALL */
+#endif /* OPENSSL_EXTRA || CI_WPAS_SMALL */
 
 #if defined(OPENSSL_EXTRA) || defined(OPENSSL_EXTRA_X509_SMALL)
 /* Dispose of the EC group.
@@ -9153,9 +9153,9 @@ WOLFSSL_EC_GROUP* wolfSSL_EC_GROUP_new_by_curve_name(int nid)
  *
  * @param [in] group  EC group to free.
  */
-void wolfSSL_EC_GROUP_free(WOLFSSL_EC_GROUP *group)
+void cI_EC_GROUP_free(CI_EC_GROUP *group)
 {
-    WOLFSSL_ENTER("wolfSSL_EC_GROUP_free");
+    CI_ENTER("cI_EC_GROUP_free");
 
     /* Dispose of EC group. */
     XFREE(group, NULL, DYNAMIC_TYPE_ECC);
@@ -9175,11 +9175,11 @@ void wolfSSL_EC_GROUP_free(WOLFSSL_EC_GROUP *group)
  * @return  EC group on success.
  * @return  NULL on error.
  */
-static WOLFSSL_EC_GROUP* wolfssl_ec_group_d2i(WOLFSSL_EC_GROUP** group,
+static CI_EC_GROUP* ci_ec_group_d2i(CI_EC_GROUP** group,
     const unsigned char* in, long inSz)
 {
     int err = 0;
-    WOLFSSL_EC_GROUP* ret = NULL;
+    CI_EC_GROUP* ret = NULL;
     word32 idx = 0;
     word32 oid = 0;
     int id = 0;
@@ -9191,7 +9191,7 @@ static WOLFSSL_EC_GROUP* wolfssl_ec_group_d2i(WOLFSSL_EC_GROUP** group,
 
     /* Only support named curves. */
     if (in[0] != ASN_OBJECT_ID) {
-        WOLFSSL_ERROR_MSG("Invalid or unsupported encoding");
+        CI_ERROR_MSG("Invalid or unsupported encoding");
         err = 1;
     }
     /* Decode the OBJECT ID - expecting an EC curve OID. */
@@ -9211,7 +9211,7 @@ static WOLFSSL_EC_GROUP* wolfssl_ec_group_d2i(WOLFSSL_EC_GROUP** group,
         int nid = EccEnumToNID(id);
         if (ret == NULL) {
             /* Create a new EC group with the numeric ID. */
-            ret = wolfSSL_EC_GROUP_new_by_curve_name(nid);
+            ret = cI_EC_GROUP_new_by_curve_name(nid);
             if (ret == NULL) {
                 err = 1;
             }
@@ -9227,7 +9227,7 @@ static WOLFSSL_EC_GROUP* wolfssl_ec_group_d2i(WOLFSSL_EC_GROUP** group,
 
     if (err) {
         if ((ret != NULL) && (ret != *group)) {
-            wolfSSL_EC_GROUP_free(ret);
+            cI_EC_GROUP_free(ret);
         }
         ret = NULL;
     }
@@ -9243,11 +9243,11 @@ static WOLFSSL_EC_GROUP* wolfssl_ec_group_d2i(WOLFSSL_EC_GROUP** group,
  * @return  EC group on success.
  * @return  NULL on error.
  */
-WOLFSSL_EC_GROUP* wolfSSL_PEM_read_bio_ECPKParameters(WOLFSSL_BIO* bio,
-    WOLFSSL_EC_GROUP** group, wc_pem_password_cb* cb, void* pass)
+CI_EC_GROUP* cI_PEM_read_bio_ECPKParameters(CI_BIO* bio,
+    CI_EC_GROUP** group, wc_pem_password_cb* cb, void* pass)
 {
     int err = 0;
-    WOLFSSL_EC_GROUP* ret = NULL;
+    CI_EC_GROUP* ret = NULL;
     DerBuffer*        der = NULL;
     int               keyFormat = 0;
 
@@ -9262,9 +9262,9 @@ WOLFSSL_EC_GROUP* wolfSSL_PEM_read_bio_ECPKParameters(WOLFSSL_BIO* bio,
     }
     if (!err) {
         /* Create EC group from DER encoding. */
-        ret = wolfssl_ec_group_d2i(group, der->buffer, der->length);
+        ret = ci_ec_group_d2i(group, der->buffer, der->length);
         if (ret == NULL) {
-            WOLFSSL_ERROR_MSG("Error loading DER buffer into WOLFSSL_EC_GROUP");
+            CI_ERROR_MSG("Error loading DER buffer into CI_EC_GROUP");
         }
     }
 
@@ -9278,14 +9278,14 @@ WOLFSSL_EC_GROUP* wolfSSL_PEM_read_bio_ECPKParameters(WOLFSSL_BIO* bio,
 #if defined(OPENSSL_ALL) && !defined(NO_CERTS)
 /* Copy an EC group.
  *
- * Only used by wolfSSL_EC_KEY_dup at this time.
+ * Only used by cI_EC_KEY_dup at this time.
  *
  * @param [in, out] dst  Destination EC group.
  * @param [in]      src  Source EC group.
  * @return  0 on success.
  */
-static int wolfssl_ec_group_copy(WOLFSSL_EC_GROUP* dst,
-    const WOLFSSL_EC_GROUP* src)
+static int ci_ec_group_copy(CI_EC_GROUP* dst,
+    const CI_EC_GROUP* src)
 {
     /* Copy the fields. */
     dst->curve_idx = src->curve_idx;
@@ -9296,20 +9296,20 @@ static int wolfssl_ec_group_copy(WOLFSSL_EC_GROUP* dst,
 }
 #endif /* OPENSSL_ALL && !NO_CERTS */
 
-/* Copies ecc_key into new WOLFSSL_EC_GROUP object
+/* Copies ecc_key into new CI_EC_GROUP object
  *
  * @param [in] src  EC group to duplicate.
  *
  * @return  EC group on success.
  * @return  NULL on error.
  */
-WOLFSSL_EC_GROUP* wolfSSL_EC_GROUP_dup(const WOLFSSL_EC_GROUP *src)
+CI_EC_GROUP* cI_EC_GROUP_dup(const CI_EC_GROUP *src)
 {
-    WOLFSSL_EC_GROUP* newGroup = NULL;
+    CI_EC_GROUP* newGroup = NULL;
 
     if (src != NULL) {
         /* Create new group base on NID in original EC group. */
-        newGroup = wolfSSL_EC_GROUP_new_by_curve_name(src->curve_nid);
+        newGroup = cI_EC_GROUP_new_by_curve_name(src->curve_nid);
      }
 
     return newGroup;
@@ -9327,23 +9327,23 @@ WOLFSSL_EC_GROUP* wolfSSL_EC_GROUP_dup(const WOLFSSL_EC_GROUP *src)
  * @return  1 if not equal.
  * @return  -1 on error.
  */
-int wolfSSL_EC_GROUP_cmp(const WOLFSSL_EC_GROUP *a, const WOLFSSL_EC_GROUP *b,
-                         WOLFSSL_BN_CTX *ctx)
+int cI_EC_GROUP_cmp(const CI_EC_GROUP *a, const CI_EC_GROUP *b,
+                         CI_BN_CTX *ctx)
 {
     int ret;
 
     /* No BN operations performed. */
     (void)ctx;
 
-    WOLFSSL_ENTER("wolfSSL_EC_GROUP_cmp");
+    CI_ENTER("cI_EC_GROUP_cmp");
 
     /* Validate parameters. */
     if ((a == NULL) || (b == NULL)) {
-        WOLFSSL_MSG("wolfSSL_EC_GROUP_cmp Bad arguments");
+        CI_MSG("cI_EC_GROUP_cmp Bad arguments");
         /* Return error value. */
         ret = -1;
     }
-    /* Compare NID and wolfSSL curve index. */
+    /* Compare NID and cI curve index. */
     else {
         /* 0 when same, 1 when not. */
         ret = ((a->curve_nid == b->curve_nid) &&
@@ -9353,7 +9353,7 @@ int wolfSSL_EC_GROUP_cmp(const WOLFSSL_EC_GROUP *a, const WOLFSSL_EC_GROUP *b,
     return ret;
 }
 
-#ifndef NO_WOLFSSL_STUB
+#ifndef NO_CI_STUB
 /* Set the ASN.1 flag that indicate encoding of curve.
  *
  * Stub function - flag not used elsewhere.
@@ -9363,13 +9363,13 @@ int wolfSSL_EC_GROUP_cmp(const WOLFSSL_EC_GROUP *a, const WOLFSSL_EC_GROUP *b,
  * @param [in] flag   ASN.1 flag to set. Valid values:
  *                    OPENSSL_EC_EXPLICIT_CURVE, OPENSSL_EC_NAMED_CURVE
  */
-void wolfSSL_EC_GROUP_set_asn1_flag(WOLFSSL_EC_GROUP *group, int flag)
+void cI_EC_GROUP_set_asn1_flag(CI_EC_GROUP *group, int flag)
 {
     (void)group;
     (void)flag;
 
-    WOLFSSL_ENTER("wolfSSL_EC_GROUP_set_asn1_flag");
-    WOLFSSL_STUB("EC_GROUP_set_asn1_flag");
+    CI_ENTER("cI_EC_GROUP_set_asn1_flag");
+    CI_STUB("EC_GROUP_set_asn1_flag");
 }
 #endif
 
@@ -9381,13 +9381,13 @@ void wolfSSL_EC_GROUP_set_asn1_flag(WOLFSSL_EC_GROUP *group, int flag)
  * @return  Curve NID on success.
  * @return  0 on error.
  */
-int wolfSSL_EC_GROUP_get_curve_name(const WOLFSSL_EC_GROUP *group)
+int cI_EC_GROUP_get_curve_name(const CI_EC_GROUP *group)
 {
     int nid = 0;
-    WOLFSSL_ENTER("wolfSSL_EC_GROUP_get_curve_name");
+    CI_ENTER("cI_EC_GROUP_get_curve_name");
 
     if (group == NULL) {
-        WOLFSSL_MSG("wolfSSL_EC_GROUP_get_curve_name Bad arguments");
+        CI_MSG("cI_EC_GROUP_get_curve_name Bad arguments");
     }
     else {
         nid = group->curve_nid;
@@ -9403,14 +9403,14 @@ int wolfSSL_EC_GROUP_get_curve_name(const WOLFSSL_EC_GROUP *group)
  * @return  Degree of the curve on success.
  * @return  0 on error.
  */
-int wolfSSL_EC_GROUP_get_degree(const WOLFSSL_EC_GROUP *group)
+int cI_EC_GROUP_get_degree(const CI_EC_GROUP *group)
 {
     int degree = 0;
 
-    WOLFSSL_ENTER("wolfSSL_EC_GROUP_get_degree");
+    CI_ENTER("cI_EC_GROUP_get_degree");
 
     if (group == NULL) {
-        WOLFSSL_MSG("wolfSSL_EC_GROUP_get_degree Bad arguments");
+        CI_MSG("cI_EC_GROUP_get_degree Bad arguments");
     }
     else {
         switch (group->curve_nid) {
@@ -9470,7 +9470,7 @@ int wolfSSL_EC_GROUP_get_degree(const WOLFSSL_EC_GROUP *group)
 }
 #endif /* OPENSSL_EXTRA */
 
-#if defined(OPENSSL_EXTRA) || defined(WOLFSSL_WPAS_SMALL)
+#if defined(OPENSSL_EXTRA) || defined(CI_WPAS_SMALL)
 /* Get the length of the order in bits of the EC group.
  *
  * TODO: consider switch statement or calculating directly from hex string
@@ -9480,10 +9480,10 @@ int wolfSSL_EC_GROUP_get_degree(const WOLFSSL_EC_GROUP *group)
  * @return  Length of order in bits on success.
  * @return  0 on error.
  */
-int wolfSSL_EC_GROUP_order_bits(const WOLFSSL_EC_GROUP *group)
+int cI_EC_GROUP_order_bits(const CI_EC_GROUP *group)
 {
     int ret = 0;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     mp_int *order = NULL;
 #else
     mp_int order[1];
@@ -9491,11 +9491,11 @@ int wolfSSL_EC_GROUP_order_bits(const WOLFSSL_EC_GROUP *group)
 
     /* Validate parameter. */
     if ((group == NULL) || (group->curve_idx < 0)) {
-        WOLFSSL_MSG("wolfSSL_EC_GROUP_order_bits NULL error");
+        CI_MSG("cI_EC_GROUP_order_bits NULL error");
         ret = -1;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if (ret == 0) {
         /* Allocate memory for mp_int that will hold order value. */
         order = (mp_int *)XMALLOC(sizeof(*order), NULL,
@@ -9523,7 +9523,7 @@ int wolfSSL_EC_GROUP_order_bits(const WOLFSSL_EC_GROUP *group)
         mp_clear(order);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     /* Deallocate order. */
     XFREE(order, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -9535,7 +9535,7 @@ int wolfSSL_EC_GROUP_order_bits(const WOLFSSL_EC_GROUP *group)
 
     return ret;
 }
-#endif /* OPENSSL_EXTRA || WOLFSSL_WPAS_SMALL */
+#endif /* OPENSSL_EXTRA || CI_WPAS_SMALL */
 
 #if defined(OPENSSL_EXTRA)
 /* Get the order of the group as a BN.
@@ -9548,8 +9548,8 @@ int wolfSSL_EC_GROUP_order_bits(const WOLFSSL_EC_GROUP *group)
  * @return  1 on success.
  * @return  0 on error.
  */
-int wolfSSL_EC_GROUP_get_order(const WOLFSSL_EC_GROUP *group,
-    WOLFSSL_BIGNUM *order, WOLFSSL_BN_CTX *ctx)
+int cI_EC_GROUP_get_order(const CI_EC_GROUP *group,
+    CI_BIGNUM *order, CI_BN_CTX *ctx)
 {
     int ret = 1;
     mp_int* mp = NULL;
@@ -9559,7 +9559,7 @@ int wolfSSL_EC_GROUP_get_order(const WOLFSSL_EC_GROUP *group,
 
     /* Validate parameters. */
     if ((group == NULL) || (order == NULL) || (order->internal == NULL)) {
-        WOLFSSL_MSG("wolfSSL_EC_GROUP_get_order NULL error");
+        CI_MSG("cI_EC_GROUP_get_order NULL error");
         ret = 0;
     }
 
@@ -9568,13 +9568,13 @@ int wolfSSL_EC_GROUP_get_order(const WOLFSSL_EC_GROUP *group,
     }
     /* Initialize */
     if ((ret == 1) && (mp_init(mp) != MP_OKAY)) {
-        WOLFSSL_MSG("wolfSSL_EC_GROUP_get_order mp_init failure");
+        CI_MSG("cI_EC_GROUP_get_order mp_init failure");
         ret = 0;
     }
     /* Read hex string of order from wolfCrypt array of curves. */
     if ((ret == 1) && (mp_read_radix(mp, ecc_sets[group->curve_idx].order,
             MP_RADIX_HEX) != MP_OKAY)) {
-        WOLFSSL_MSG("wolfSSL_EC_GROUP_get_order mp_read order failure");
+        CI_MSG("cI_EC_GROUP_get_order mp_read order failure");
         /* Zero out any partial value but don't free. */
         mp_zero(mp);
         ret = 0;
@@ -9599,15 +9599,15 @@ int wolfSSL_EC_GROUP_get_order(const WOLFSSL_EC_GROUP *group,
  * @return  1 on success.
  * @return  -1 on failure.
  */
-static int ec_point_internal_set(WOLFSSL_EC_POINT *p)
+static int ec_point_internal_set(CI_EC_POINT *p)
 {
     int ret = 1;
 
-    WOLFSSL_ENTER("ec_point_internal_set");
+    CI_ENTER("ec_point_internal_set");
 
     /* Validate parameter. */
     if ((p == NULL) || (p->internal == NULL)) {
-        WOLFSSL_MSG("ECPoint NULL error");
+        CI_MSG("ECPoint NULL error");
         ret = -1;
     }
     else {
@@ -9615,20 +9615,20 @@ static int ec_point_internal_set(WOLFSSL_EC_POINT *p)
         ecc_point* point = (ecc_point*)p->internal;
 
         /* Set X ordinate if available. */
-        if ((p->X != NULL) && (wolfssl_bn_get_value(p->X, point->x) != 1)) {
-            WOLFSSL_MSG("ecc point X error");
+        if ((p->X != NULL) && (ci_bn_get_value(p->X, point->x) != 1)) {
+            CI_MSG("ecc point X error");
             ret = -1;
         }
         /* Set Y ordinate if available. */
-        if ((ret == 1) && (p->Y != NULL) && (wolfssl_bn_get_value(p->Y,
+        if ((ret == 1) && (p->Y != NULL) && (ci_bn_get_value(p->Y,
                 point->y) != 1)) {
-            WOLFSSL_MSG("ecc point Y error");
+            CI_MSG("ecc point Y error");
             ret = -1;
         }
         /* Set Z ordinate if available. */
-        if ((ret == 1) && (p->Z != NULL) && (wolfssl_bn_get_value(p->Z,
+        if ((ret == 1) && (p->Z != NULL) && (ci_bn_get_value(p->Z,
                 point->z) != 1)) {
-            WOLFSSL_MSG("ecc point Z error");
+            CI_MSG("ecc point Z error");
             ret = -1;
         }
         /* Internal values set when operations succeeded. */
@@ -9646,15 +9646,15 @@ static int ec_point_internal_set(WOLFSSL_EC_POINT *p)
  * @return  1 on success.
  * @return  -1 on failure.
  */
-static int ec_point_external_set(WOLFSSL_EC_POINT *p)
+static int ec_point_external_set(CI_EC_POINT *p)
 {
     int ret = 1;
 
-    WOLFSSL_ENTER("ec_point_external_set");
+    CI_ENTER("ec_point_external_set");
 
     /* Validate parameter. */
     if ((p == NULL) || (p->internal == NULL)) {
-        WOLFSSL_MSG("ECPoint NULL error");
+        CI_MSG("ECPoint NULL error");
         ret = -1;
     }
     else {
@@ -9662,18 +9662,18 @@ static int ec_point_external_set(WOLFSSL_EC_POINT *p)
         ecc_point* point = (ecc_point*)p->internal;
 
         /* Set X ordinate. */
-        if (wolfssl_bn_set_value(&p->X, point->x) != 1) {
-            WOLFSSL_MSG("ecc point X error");
+        if (ci_bn_set_value(&p->X, point->x) != 1) {
+            CI_MSG("ecc point X error");
             ret = -1;
         }
         /* Set Y ordinate. */
-        if ((ret == 1) && (wolfssl_bn_set_value(&p->Y, point->y) != 1)) {
-            WOLFSSL_MSG("ecc point Y error");
+        if ((ret == 1) && (ci_bn_set_value(&p->Y, point->y) != 1)) {
+            CI_MSG("ecc point Y error");
             ret = -1;
         }
         /* Set Z ordinate. */
-        if ((ret == 1) && (wolfssl_bn_set_value(&p->Z, point->z) != 1)) {
-            WOLFSSL_MSG("ecc point Z error");
+        if ((ret == 1) && (ci_bn_set_value(&p->Z, point->z) != 1)) {
+            CI_MSG("ecc point Z error");
             ret = -1;
         }
         /* External values set when operations succeeded. */
@@ -9691,16 +9691,16 @@ static int ec_point_external_set(WOLFSSL_EC_POINT *p)
  * @return  1 on success.
  * @return  0 on failure.
  */
-static int ec_point_setup(const WOLFSSL_EC_POINT *point) {
+static int ec_point_setup(const CI_EC_POINT *point) {
     int ret = 1;
 
     /* Check if internal values need setting. */
     if (!point->inSet) {
-        WOLFSSL_MSG("No ECPoint internal set, do it");
+        CI_MSG("No ECPoint internal set, do it");
 
         /* Forcing to non-constant type to update internals. */
-        if (ec_point_internal_set((WOLFSSL_EC_POINT *)point) != 1) {
-            WOLFSSL_MSG("ec_point_internal_set failed");
+        if (ec_point_internal_set((CI_EC_POINT *)point) != 1) {
+            CI_MSG("ec_point_internal_set failed");
             ret = 0;
         }
     }
@@ -9714,36 +9714,36 @@ static int ec_point_setup(const WOLFSSL_EC_POINT *point) {
  * @return  EC point on success.
  * @return  NULL on error.
  */
-WOLFSSL_EC_POINT* wolfSSL_EC_POINT_new(const WOLFSSL_EC_GROUP* group)
+CI_EC_POINT* cI_EC_POINT_new(const CI_EC_GROUP* group)
 {
     int err = 0;
-    WOLFSSL_EC_POINT* point = NULL;
+    CI_EC_POINT* point = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_EC_POINT_new");
+    CI_ENTER("cI_EC_POINT_new");
 
     /* Validate parameter. */
     if (group == NULL) {
-        WOLFSSL_MSG("wolfSSL_EC_POINT_new NULL error");
+        CI_MSG("cI_EC_POINT_new NULL error");
         err = 1;
     }
 
     if (!err) {
         /* Allocate memory for new EC point. */
-        point = (WOLFSSL_EC_POINT*)XMALLOC(sizeof(WOLFSSL_EC_POINT), NULL,
+        point = (CI_EC_POINT*)XMALLOC(sizeof(CI_EC_POINT), NULL,
             DYNAMIC_TYPE_ECC);
         if (point == NULL) {
-            WOLFSSL_MSG("wolfSSL_EC_POINT_new malloc ecc point failure");
+            CI_MSG("cI_EC_POINT_new malloc ecc point failure");
             err = 1;
         }
     }
     if (!err) {
         /* Clear fields of EC point. */
-        XMEMSET(point, 0, sizeof(WOLFSSL_EC_POINT));
+        XMEMSET(point, 0, sizeof(CI_EC_POINT));
 
         /* Allocate internal EC point. */
         point->internal = wc_ecc_new_point();
         if (point->internal == NULL) {
-            WOLFSSL_MSG("ecc_new_point failure");
+            CI_MSG("ecc_new_point failure");
             err = 1;
         }
     }
@@ -9764,9 +9764,9 @@ WOLFSSL_EC_POINT* wolfSSL_EC_POINT_new(const WOLFSSL_EC_GROUP* group)
  *
  * @param [in, out] point  EC point to free.
  */
-void wolfSSL_EC_POINT_free(WOLFSSL_EC_POINT *point)
+void cI_EC_POINT_free(CI_EC_POINT *point)
 {
-    WOLFSSL_ENTER("wolfSSL_EC_POINT_free");
+    CI_ENTER("cI_EC_POINT_free");
 
     if (point != NULL) {
         if (point->internal != NULL) {
@@ -9775,9 +9775,9 @@ void wolfSSL_EC_POINT_free(WOLFSSL_EC_POINT *point)
         }
 
         /* Free ordinates. */
-        wolfSSL_BN_free(point->X);
-        wolfSSL_BN_free(point->Y);
-        wolfSSL_BN_free(point->Z);
+        cI_BN_free(point->X);
+        cI_BN_free(point->Y);
+        cI_BN_free(point->Z);
         /* Clear fields. */
         point->X = NULL;
         point->Y = NULL;
@@ -9799,9 +9799,9 @@ void wolfSSL_EC_POINT_free(WOLFSSL_EC_POINT *point)
  *
  * @param [in, out] point  EC point to free.
  */
-void wolfSSL_EC_POINT_clear_free(WOLFSSL_EC_POINT *point)
+void cI_EC_POINT_clear_free(CI_EC_POINT *point)
 {
-    WOLFSSL_ENTER("wolfSSL_EC_POINT_clear_free");
+    CI_ENTER("cI_EC_POINT_clear_free");
 
     if (point != NULL) {
         if (point->internal != NULL) {
@@ -9819,9 +9819,9 @@ void wolfSSL_EC_POINT_clear_free(WOLFSSL_EC_POINT *point)
         }
 
         /* Clear the ordinates before freeing. */
-        wolfSSL_BN_clear_free(point->X);
-        wolfSSL_BN_clear_free(point->Y);
-        wolfSSL_BN_clear_free(point->Z);
+        cI_BN_clear_free(point->X);
+        cI_BN_clear_free(point->Y);
+        cI_BN_clear_free(point->Z);
         /* Clear fields. */
         point->X = NULL;
         point->Y = NULL;
@@ -9838,39 +9838,39 @@ void wolfSSL_EC_POINT_clear_free(WOLFSSL_EC_POINT *point)
  *
  * Not an OpenSSL API.
  *
- * TODO: Use WOLFSSL_MSG_EX()?
+ * TODO: Use CI_MSG_EX()?
  *
  * @param [in] msg    Message to prepend.
  * @param [in] point  EC point to print.
  */
-void wolfSSL_EC_POINT_dump(const char *msg, const WOLFSSL_EC_POINT *point)
+void cI_EC_POINT_dump(const char *msg, const CI_EC_POINT *point)
 {
-#if defined(DEBUG_WOLFSSL)
+#if defined(DEBUG_CI)
     char *num;
 
-    WOLFSSL_ENTER("wolfSSL_EC_POINT_dump");
+    CI_ENTER("cI_EC_POINT_dump");
 
     /* Only print when debugging on. */
-    if (WOLFSSL_IS_DEBUG_ON()) {
+    if (CI_IS_DEBUG_ON()) {
         if (point == NULL) {
             /* No point passed in so just put out "NULL". */
-            WOLFSSL_MSG_EX("%s = NULL\n", msg);
+            CI_MSG_EX("%s = NULL\n", msg);
         }
         else {
             /* Put out message and status of internal/external data set. */
-            WOLFSSL_MSG_EX("%s:\n\tinSet=%d, exSet=%d\n", msg, point->inSet,
+            CI_MSG_EX("%s:\n\tinSet=%d, exSet=%d\n", msg, point->inSet,
                 point->exSet);
             /* Get x-ordinate as a hex string and print. */
-            num = wolfSSL_BN_bn2hex(point->X);
-            WOLFSSL_MSG_EX("\tX = %s\n", num);
+            num = cI_BN_bn2hex(point->X);
+            CI_MSG_EX("\tX = %s\n", num);
             XFREE(num, NULL, DYNAMIC_TYPE_OPENSSL);
             /* Get x-ordinate as a hex string and print. */
-            num = wolfSSL_BN_bn2hex(point->Y);
-            WOLFSSL_MSG_EX("\tY = %s\n", num);
+            num = cI_BN_bn2hex(point->Y);
+            CI_MSG_EX("\tY = %s\n", num);
             XFREE(num, NULL, DYNAMIC_TYPE_OPENSSL);
             /* Get z-ordinate as a hex string and print. */
-            num = wolfSSL_BN_bn2hex(point->Z);
-            WOLFSSL_MSG_EX("\tZ = %s\n", num);
+            num = cI_BN_bn2hex(point->Z);
+            CI_MSG_EX("\tZ = %s\n", num);
             XFREE(num, NULL, DYNAMIC_TYPE_OPENSSL);
         }
     }
@@ -9892,8 +9892,8 @@ void wolfSSL_EC_POINT_dump(const char *msg, const WOLFSSL_EC_POINT *point)
  * @return  Allocated hex string on success.
  * @return  NULL on error.
  */
-char* wolfSSL_EC_POINT_point2hex(const WOLFSSL_EC_GROUP* group,
-    const WOLFSSL_EC_POINT* point, int form, WOLFSSL_BN_CTX* ctx)
+char* cI_EC_POINT_point2hex(const CI_EC_GROUP* group,
+    const CI_EC_POINT* point, int form, CI_BN_CTX* ctx)
 {
     static const char* hexDigit = "0123456789ABCDEF";
     char* hex = NULL;
@@ -10000,7 +10000,7 @@ static size_t hex_to_bytes(const char *hex, unsigned char *output, size_t sz)
         ch1 = HexCharToByte(hex[i * 2]);
         ch2 = HexCharToByte(hex[i * 2 + 1]);
         if ((ch1 < 0) || (ch2 < 0)) {
-            WOLFSSL_MSG("hex_to_bytes: syntax error");
+            CI_MSG("hex_to_bytes: syntax error");
             return 0;
         }
         output[i] = (unsigned char)((ch1 << 4) + ch2);
@@ -10008,8 +10008,8 @@ static size_t hex_to_bytes(const char *hex, unsigned char *output, size_t sz)
     return sz;
 }
 
-WOLFSSL_EC_POINT* wolfSSL_EC_POINT_hex2point(const EC_GROUP *group,
-            const char *hex, WOLFSSL_EC_POINT*p, WOLFSSL_BN_CTX *ctx)
+CI_EC_POINT* cI_EC_POINT_hex2point(const EC_GROUP *group,
+            const char *hex, CI_EC_POINT*p, CI_BN_CTX *ctx)
 {
     /* for uncompressed mode */
     size_t str_sz;
@@ -10024,37 +10024,37 @@ WOLFSSL_EC_POINT* wolfSSL_EC_POINT_hex2point(const EC_GROUP *group,
     int p_alloc = 0;
     int ret;
 
-    WOLFSSL_ENTER("wolfSSL_EC_POINT_hex2point");
+    CI_ENTER("cI_EC_POINT_hex2point");
 
     if (group == NULL || hex == NULL || ctx == NULL)
         return NULL;
 
     if (p == NULL) {
-        if ((p = wolfSSL_EC_POINT_new(group)) == NULL) {
-            WOLFSSL_MSG("wolfSSL_EC_POINT_new");
+        if ((p = cI_EC_POINT_new(group)) == NULL) {
+            CI_MSG("cI_EC_POINT_new");
             goto err;
         }
         p_alloc = 1;
     }
 
-    key_sz = (wolfSSL_EC_GROUP_get_degree(group) + 7) / 8;
+    key_sz = (cI_EC_GROUP_get_degree(group) + 7) / 8;
     if (hex[0] ==  '0' && hex[1] == '4') { /* uncompressed mode */
         str_sz = key_sz * 2;
 
         XMEMSET(strGx, 0x0, str_sz + 1);
         XMEMCPY(strGx, hex + 2, str_sz);
 
-        if (wolfSSL_BN_hex2bn(&Gx, strGx) == 0)
+        if (cI_BN_hex2bn(&Gx, strGx) == 0)
             goto err;
 
-        if (wolfSSL_BN_hex2bn(&Gy, hex + 2 + str_sz) == 0)
+        if (cI_BN_hex2bn(&Gy, hex + 2 + str_sz) == 0)
             goto err;
 
-        ret = wolfSSL_EC_POINT_set_affine_coordinates_GFp
+        ret = cI_EC_POINT_set_affine_coordinates_GFp
                                             (group, p, Gx, Gy, ctx);
 
-        if (ret != WOLFSSL_SUCCESS) {
-            WOLFSSL_MSG("wolfSSL_EC_POINT_set_affine_coordinates_GFp");
+        if (ret != CI_SUCCESS) {
+            CI_MSG("cI_EC_POINT_set_affine_coordinates_GFp");
             goto err;
         }
     }
@@ -10065,21 +10065,21 @@ WOLFSSL_EC_POINT* wolfSSL_EC_POINT_hex2point(const EC_GROUP *group,
         if (hex_to_bytes(hex + 2, octGx + 1, sz) != sz) {
             goto err;
         }
-        if (wolfSSL_ECPoint_d2i(octGx, key_sz + 1, group, p)
-                                            != WOLFSSL_SUCCESS) {
+        if (cI_ECPoint_d2i(octGx, key_sz + 1, group, p)
+                                            != CI_SUCCESS) {
             goto err;
         }
     }
     else
         goto err;
 
-    wolfSSL_BN_free(Gx);
-    wolfSSL_BN_free(Gy);
+    cI_BN_free(Gx);
+    cI_BN_free(Gy);
     return p;
 
 err:
-    wolfSSL_BN_free(Gx);
-    wolfSSL_BN_free(Gy);
+    cI_BN_free(Gx);
+    cI_BN_free(Gy);
     if (p_alloc) {
         EC_POINT_free(p);
     }
@@ -10100,16 +10100,16 @@ err:
  * @return  1 on success.
  * @return  0 on error.
  */
-int wolfSSL_ECPoint_i2d(const WOLFSSL_EC_GROUP *group,
-    const WOLFSSL_EC_POINT *point, unsigned char *out, unsigned int *len)
+int cI_ECPoint_i2d(const CI_EC_GROUP *group,
+    const CI_EC_POINT *point, unsigned char *out, unsigned int *len)
 {
     int res = 1;
 
-    WOLFSSL_ENTER("wolfSSL_ECPoint_i2d");
+    CI_ENTER("cI_ECPoint_i2d");
 
     /* Validate parameters. */
     if ((group == NULL) || (point == NULL) || (len == NULL)) {
-        WOLFSSL_MSG("wolfSSL_ECPoint_i2d NULL error");
+        CI_MSG("cI_ECPoint_i2d NULL error");
         res = 0;
     }
 
@@ -10120,7 +10120,7 @@ int wolfSSL_ECPoint_i2d(const WOLFSSL_EC_GROUP *group,
 
     /* Dump the point if encoding. */
     if ((res == 1) && (out != NULL)) {
-        wolfSSL_EC_POINT_dump("i2d p", point);
+        cI_EC_POINT_dump("i2d p", point);
     }
 
     if (res == 1) {
@@ -10130,7 +10130,7 @@ int wolfSSL_ECPoint_i2d(const WOLFSSL_EC_GROUP *group,
         /* Check return. When out is NULL, return will be length only error. */
         if ((ret != MP_OKAY) && ((out != NULL) ||
                                  (ret != WC_NO_ERR_TRACE(LENGTH_ONLY_E)))) {
-            WOLFSSL_MSG("wolfSSL_ECPoint_i2d wc_ecc_export_point_der failed");
+            CI_MSG("cI_ECPoint_i2d wc_ecc_export_point_der failed");
             res = 0;
         }
     }
@@ -10150,19 +10150,19 @@ int wolfSSL_ECPoint_i2d(const WOLFSSL_EC_GROUP *group,
  * @return  1 on success.
  * @return  0 on error.
  */
-int wolfSSL_ECPoint_d2i(const unsigned char *in, unsigned int len,
-    const WOLFSSL_EC_GROUP *group, WOLFSSL_EC_POINT *point)
+int cI_ECPoint_d2i(const unsigned char *in, unsigned int len,
+    const CI_EC_GROUP *group, CI_EC_POINT *point)
 {
     int ret = 1;
-    WOLFSSL_BIGNUM* x = NULL;
-    WOLFSSL_BIGNUM* y = NULL;
+    CI_BIGNUM* x = NULL;
+    CI_BIGNUM* y = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_ECPoint_d2i");
+    CI_ENTER("cI_ECPoint_d2i");
 
     /* Validate parameters. */
     if ((in == NULL) || (group == NULL) || (point == NULL) ||
             (point->internal == NULL)) {
-        WOLFSSL_MSG("wolfSSL_ECPoint_d2i NULL error");
+        CI_MSG("cI_ECPoint_d2i NULL error");
         ret = 0;
     }
 
@@ -10171,7 +10171,7 @@ int wolfSSL_ECPoint_d2i(const unsigned char *in, unsigned int len,
         /* Import point into internal EC point. */
         if (wc_ecc_import_point_der_ex(in, len, group->curve_idx,
                 (ecc_point*)point->internal, 0) != MP_OKAY) {
-            WOLFSSL_MSG("wc_ecc_import_point_der_ex failed");
+            CI_MSG("wc_ecc_import_point_der_ex failed");
             ret = 0;
         }
     #else
@@ -10180,12 +10180,12 @@ int wolfSSL_ECPoint_d2i(const unsigned char *in, unsigned int len,
             /* Import point into internal EC point. */
             if (wc_ecc_import_point_der((unsigned char *)in, len,
                     group->curve_idx, (ecc_point*)point->internal) != MP_OKAY) {
-                WOLFSSL_MSG("wc_ecc_import_point_der failed");
+                CI_MSG("wc_ecc_import_point_der failed");
                 ret = 0;
             }
         }
         else {
-            WOLFSSL_MSG("Only uncompressed points supported with "
+            CI_MSG("Only uncompressed points supported with "
                         "HAVE_SELFTEST");
             ret = 0;
         }
@@ -10197,43 +10197,43 @@ int wolfSSL_ECPoint_d2i(const unsigned char *in, unsigned int len,
 
     /* Set new external point. */
     if (ret == 1 && ec_point_external_set(point) != 1) {
-        WOLFSSL_MSG("ec_point_external_set failed");
+        CI_MSG("ec_point_external_set failed");
         ret = 0;
     }
 
-    if (ret == 1 && !wolfSSL_BN_is_one(point->Z)) {
-#if !defined(WOLFSSL_SP_MATH) && !defined(WOLF_CRYPTO_CB_ONLY_ECC)
-        x = wolfSSL_BN_new();
-        y = wolfSSL_BN_new();
+    if (ret == 1 && !cI_BN_is_one(point->Z)) {
+#if !defined(CI_SP_MATH) && !defined(WOLF_CRYPTO_CB_ONLY_ECC)
+        x = cI_BN_new();
+        y = cI_BN_new();
         if (x == NULL || y == NULL)
             ret = 0;
 
-        if (ret == 1 && wolfSSL_EC_POINT_get_affine_coordinates_GFp(group,
+        if (ret == 1 && cI_EC_POINT_get_affine_coordinates_GFp(group,
                 point, x, y, NULL) != 1) {
-            WOLFSSL_MSG("wolfSSL_EC_POINT_get_affine_coordinates_GFp failed");
+            CI_MSG("cI_EC_POINT_get_affine_coordinates_GFp failed");
             ret = 0;
         }
 
-        /* wolfSSL_EC_POINT_set_affine_coordinates_GFp check that the point is
+        /* cI_EC_POINT_set_affine_coordinates_GFp check that the point is
          * on the curve. */
-        if (ret == 1 && wolfSSL_EC_POINT_set_affine_coordinates_GFp(group,
+        if (ret == 1 && cI_EC_POINT_set_affine_coordinates_GFp(group,
                 point, x, y, NULL) != 1) {
-            WOLFSSL_MSG("wolfSSL_EC_POINT_set_affine_coordinates_GFp failed");
+            CI_MSG("cI_EC_POINT_set_affine_coordinates_GFp failed");
             ret = 0;
         }
 #else
-        WOLFSSL_MSG("Importing non-affine point. This may cause issues in math "
+        CI_MSG("Importing non-affine point. This may cause issues in math "
                     "operations later on.");
 #endif
     }
 
     if (ret == 1) {
         /* Dump new point. */
-        wolfSSL_EC_POINT_dump("d2i p", point);
+        cI_EC_POINT_dump("d2i p", point);
     }
 
-    wolfSSL_BN_free(x);
-    wolfSSL_BN_free(y);
+    cI_BN_free(x);
+    cI_BN_free(y);
 
     return ret;
 }
@@ -10252,9 +10252,9 @@ int wolfSSL_ECPoint_d2i(const unsigned char *in, unsigned int len,
  * @return  Length of encoded data on success.
  * @return  0 on error.
  */
-size_t wolfSSL_EC_POINT_point2oct(const WOLFSSL_EC_GROUP *group,
-   const WOLFSSL_EC_POINT *point, int form, byte *buf, size_t len,
-   WOLFSSL_BN_CTX *ctx)
+size_t cI_EC_POINT_point2oct(const CI_EC_GROUP *group,
+   const CI_EC_POINT *point, int form, byte *buf, size_t len,
+   CI_BN_CTX *ctx)
 {
     int err = 0;
     word32 enc_len = (word32)len;
@@ -10262,7 +10262,7 @@ size_t wolfSSL_EC_POINT_point2oct(const WOLFSSL_EC_GROUP *group,
     int compressed = ((form == POINT_CONVERSION_COMPRESSED) ? 1 : 0);
 #endif /* !HAVE_SELFTEST */
 
-    WOLFSSL_ENTER("wolfSSL_EC_POINT_point2oct");
+    CI_ENTER("cI_EC_POINT_point2oct");
 
     /* No BN operations performed. */
     (void)ctx;
@@ -10278,7 +10278,7 @@ size_t wolfSSL_EC_POINT_point2oct(const WOLFSSL_EC_GROUP *group,
     }
 
     /* Special case when point is infinity. */
-    if ((!err) && wolfSSL_EC_POINT_is_at_infinity(group, point)) {
+    if ((!err) && cI_EC_POINT_is_at_infinity(group, point)) {
         /* Encoding is a single octet: 0x00. */
         enc_len = 1;
         if (buf != NULL) {
@@ -10301,7 +10301,7 @@ size_t wolfSSL_EC_POINT_point2oct(const WOLFSSL_EC_GROUP *group,
                 && form != POINT_CONVERSION_COMPRESSED
         #endif /* !HAVE_SELFTEST */
             ) {
-            WOLFSSL_MSG("Unsupported point form");
+            CI_MSG("Unsupported point form");
             err = 1;
         }
 
@@ -10326,11 +10326,11 @@ size_t wolfSSL_EC_POINT_point2oct(const WOLFSSL_EC_GROUP *group,
         }
     }
 
-#if defined(DEBUG_WOLFSSL)
+#if defined(DEBUG_CI)
     if (!err) {
-        wolfSSL_EC_POINT_dump("wolfSSL_EC_POINT_point2oct point", point);
-        WOLFSSL_MSG("\twolfSSL_EC_POINT_point2oct output:");
-        WOLFSSL_BUFFER(buf, enc_len);
+        cI_EC_POINT_dump("cI_EC_POINT_point2oct point", point);
+        CI_MSG("\tcI_EC_POINT_point2oct output:");
+        CI_BUFFER(buf, enc_len);
     }
 #endif
 
@@ -10350,13 +10350,13 @@ size_t wolfSSL_EC_POINT_point2oct(const WOLFSSL_EC_GROUP *group,
  * @param [in]      len    Length of data in buffer in bytes.
  * @param [in]      ctx    Context to use for BN operations. Unused.
  */
-int wolfSSL_EC_POINT_oct2point(const WOLFSSL_EC_GROUP *group,
-    WOLFSSL_EC_POINT *point, const unsigned char *buf, size_t len,
-    WOLFSSL_BN_CTX *ctx)
+int cI_EC_POINT_oct2point(const CI_EC_GROUP *group,
+    CI_EC_POINT *point, const unsigned char *buf, size_t len,
+    CI_BN_CTX *ctx)
 {
     int ret;
 
-    WOLFSSL_ENTER("wolfSSL_EC_POINT_oct2point");
+    CI_ENTER("cI_EC_POINT_oct2point");
 
     /* No BN operations performed. */
     (void)ctx;
@@ -10367,7 +10367,7 @@ int wolfSSL_EC_POINT_oct2point(const WOLFSSL_EC_GROUP *group,
     }
     else {
         /* Decode DER encoding into EC point. */
-        ret = wolfSSL_ECPoint_d2i((unsigned char*)buf, (unsigned int)len, group,
+        ret = cI_ECPoint_d2i((unsigned char*)buf, (unsigned int)len, group,
             point);
     }
 
@@ -10388,16 +10388,16 @@ int wolfSSL_EC_POINT_oct2point(const WOLFSSL_EC_GROUP *group,
  * @return  BN object with point as a value on success.
  * @return  NULL on error.
  */
-WOLFSSL_BIGNUM *wolfSSL_EC_POINT_point2bn(const WOLFSSL_EC_GROUP* group,
-    const WOLFSSL_EC_POINT* point, int form, WOLFSSL_BIGNUM* bn,
-    WOLFSSL_BN_CTX* ctx)
+CI_BIGNUM *cI_EC_POINT_point2bn(const CI_EC_GROUP* group,
+    const CI_EC_POINT* point, int form, CI_BIGNUM* bn,
+    CI_BN_CTX* ctx)
 {
     int err = 0;
     size_t len = 0;
     byte *buf = NULL;
-    WOLFSSL_BIGNUM *ret = NULL;
+    CI_BIGNUM *ret = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_EC_POINT_oct2point");
+    CI_ENTER("cI_EC_POINT_oct2point");
 
     /* Validate parameters. */
     if ((group == NULL) || (point == NULL)) {
@@ -10405,24 +10405,24 @@ WOLFSSL_BIGNUM *wolfSSL_EC_POINT_point2bn(const WOLFSSL_EC_GROUP* group,
     }
 
     /* Calculate length of octet encoding. */
-    if ((!err) && ((len = wolfSSL_EC_POINT_point2oct(group, point, form, NULL,
+    if ((!err) && ((len = cI_EC_POINT_point2oct(group, point, form, NULL,
             0, ctx)) == 0)) {
         err = 1;
     }
     /* Allocate buffer to hold octet encoding. */
     if ((!err) && ((buf = (byte*)XMALLOC(len, NULL, DYNAMIC_TYPE_TMP_BUFFER)) ==
             NULL)) {
-        WOLFSSL_MSG("malloc failed");
+        CI_MSG("malloc failed");
         err = 1;
     }
     /* Encode EC point as an octet string. */
-    if ((!err) && (wolfSSL_EC_POINT_point2oct(group, point, form, buf, len,
+    if ((!err) && (cI_EC_POINT_point2oct(group, point, form, buf, len,
             ctx) != len)) {
         err = 1;
     }
     /* Load BN with octet string data. */
     if (!err) {
-        ret = wolfSSL_BN_bin2bn(buf, (int)len, bn);
+        ret = cI_BN_bin2bn(buf, (int)len, bn);
     }
 
     /* Dispose of any allocated data. */
@@ -10441,26 +10441,26 @@ WOLFSSL_BIGNUM *wolfSSL_EC_POINT_point2bn(const WOLFSSL_EC_GROUP* group,
  * @return  1 when point is on curve.
  * @return  0 when point is not on curve or error.
  */
-int wolfSSL_EC_POINT_is_on_curve(const WOLFSSL_EC_GROUP *group,
-    const WOLFSSL_EC_POINT *point, WOLFSSL_BN_CTX *ctx)
+int cI_EC_POINT_is_on_curve(const CI_EC_GROUP *group,
+    const CI_EC_POINT *point, CI_BN_CTX *ctx)
 {
     int err = 0;
 
-    WOLFSSL_ENTER("wolfSSL_EC_POINT_is_on_curve");
+    CI_ENTER("cI_EC_POINT_is_on_curve");
 
     /* No BN operations performed. */
     (void)ctx;
 
     /* Validate parameters. */
     if ((group == NULL) || (point == NULL)) {
-        WOLFSSL_MSG("Invalid arguments");
+        CI_MSG("Invalid arguments");
         err = 1;
     }
 
     /* Ensure internal EC point set. */
     if ((!err) && (!point->inSet) && ec_point_internal_set(
-            (WOLFSSL_EC_POINT*)point) != 1) {
-        WOLFSSL_MSG("ec_point_internal_set error");
+            (CI_EC_POINT*)point) != 1) {
+        CI_MSG("ec_point_internal_set error");
         err = 1;
     }
 
@@ -10475,7 +10475,7 @@ int wolfSSL_EC_POINT_is_on_curve(const WOLFSSL_EC_GROUP *group,
 }
 #endif /* USE_ECC_B_PARAM && !HAVE_SELFTEST && !(FIPS_VERSION <= 2) */
 
-#if !defined(WOLFSSL_SP_MATH) && !defined(WOLF_CRYPTO_CB_ONLY_ECC)
+#if !defined(CI_SP_MATH) && !defined(WOLF_CRYPTO_CB_ONLY_ECC)
 /* Convert Jacobian ordinates to affine.
  *
  * @param [in]      group  EC group.
@@ -10483,18 +10483,18 @@ int wolfSSL_EC_POINT_is_on_curve(const WOLFSSL_EC_GROUP *group,
  * @return  1 on success.
  * @return  0 on error.
  */
-int ec_point_convert_to_affine(const WOLFSSL_EC_GROUP *group,
-    WOLFSSL_EC_POINT *point)
+int ec_point_convert_to_affine(const CI_EC_GROUP *group,
+    CI_EC_POINT *point)
 {
     int err = 0;
     mp_digit mp = 0;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     mp_int* modulus;
 #else
     mp_int modulus[1];
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     /* Allocate memory for curve's prime modulus. */
     modulus = (mp_int*)XMALLOC(sizeof(mp_int), NULL, DYNAMIC_TYPE_BIGINT);
     if (modulus == NULL) {
@@ -10503,7 +10503,7 @@ int ec_point_convert_to_affine(const WOLFSSL_EC_GROUP *group,
 #endif
     /* Initialize the MP integer. */
     if ((!err) && (mp_init(modulus) != MP_OKAY)) {
-        WOLFSSL_MSG("mp_init failed");
+        CI_MSG("mp_init failed");
         err = 1;
     }
 
@@ -10511,25 +10511,25 @@ int ec_point_convert_to_affine(const WOLFSSL_EC_GROUP *group,
         /* Get the modulus from the hex string in the EC curve set. */
         if (mp_read_radix(modulus, ecc_sets[group->curve_idx].prime,
                 MP_RADIX_HEX) != MP_OKAY) {
-            WOLFSSL_MSG("mp_read_radix failed");
+            CI_MSG("mp_read_radix failed");
             err = 1;
         }
         /* Get Montgomery multiplier for the modulus as ordinates in
          * Montgomery form.
          */
         if ((!err) && (mp_montgomery_setup(modulus, &mp) != MP_OKAY)) {
-            WOLFSSL_MSG("mp_montgomery_setup failed");
+            CI_MSG("mp_montgomery_setup failed");
             err = 1;
         }
         /* Map internal EC point from Jacobian to affine. */
         if ((!err) && (ecc_map((ecc_point*)point->internal, modulus, mp) !=
                 MP_OKAY)) {
-            WOLFSSL_MSG("ecc_map failed");
+            CI_MSG("ecc_map failed");
             err = 1;
         }
         /* Set new ordinates into external EC point. */
-        if ((!err) && (ec_point_external_set((WOLFSSL_EC_POINT *)point) != 1)) {
-            WOLFSSL_MSG("ec_point_external_set failed");
+        if ((!err) && (ec_point_external_set((CI_EC_POINT *)point) != 1)) {
+            CI_MSG("ec_point_external_set failed");
             err = 1;
         }
 
@@ -10537,7 +10537,7 @@ int ec_point_convert_to_affine(const WOLFSSL_EC_GROUP *group,
         mp_clear(modulus);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(modulus, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
 
@@ -10561,25 +10561,25 @@ int ec_point_convert_to_affine(const WOLFSSL_EC_GROUP *group,
  * @return  1 on success.
  * @return  0 on error.
  */
-int wolfSSL_EC_POINT_get_affine_coordinates_GFp(const WOLFSSL_EC_GROUP* group,
-    const WOLFSSL_EC_POINT* point, WOLFSSL_BIGNUM* x, WOLFSSL_BIGNUM* y,
-    WOLFSSL_BN_CTX* ctx)
+int cI_EC_POINT_get_affine_coordinates_GFp(const CI_EC_GROUP* group,
+    const CI_EC_POINT* point, CI_BIGNUM* x, CI_BIGNUM* y,
+    CI_BN_CTX* ctx)
 {
     int ret = 1;
 
     /* BN operations don't need context. */
     (void)ctx;
 
-    WOLFSSL_ENTER("wolfSSL_EC_POINT_get_affine_coordinates_GFp");
+    CI_ENTER("cI_EC_POINT_get_affine_coordinates_GFp");
 
     /* Validate parameters. */
     if ((group == NULL) || (point == NULL) || (point->internal == NULL) ||
             (x == NULL) || (y == NULL)) {
-        WOLFSSL_MSG("wolfSSL_EC_POINT_get_affine_coordinates_GFp NULL error");
+        CI_MSG("cI_EC_POINT_get_affine_coordinates_GFp NULL error");
         ret = 0;
     }
     /* Don't return point at infinity. */
-    if ((ret == 1) && wolfSSL_EC_POINT_is_at_infinity(group, point)) {
+    if ((ret == 1) && cI_EC_POINT_is_at_infinity(group, point)) {
         ret = 0;
     }
 
@@ -10589,9 +10589,9 @@ int wolfSSL_EC_POINT_get_affine_coordinates_GFp(const WOLFSSL_EC_GROUP* group,
     }
 
     /* Check whether ordinates are in Jacobian form. */
-    if ((ret == 1) && (!wolfSSL_BN_is_one(point->Z))) {
+    if ((ret == 1) && (!cI_BN_is_one(point->Z))) {
         /* Convert from Jacobian to affine. */
-        if (ec_point_convert_to_affine(group, (WOLFSSL_EC_POINT*)point) == 1) {
+        if (ec_point_convert_to_affine(group, (CI_EC_POINT*)point) == 1) {
             ret = 0;
         }
     }
@@ -10606,7 +10606,7 @@ int wolfSSL_EC_POINT_get_affine_coordinates_GFp(const WOLFSSL_EC_GROUP* group,
 
     return ret;
 }
-#endif /* !WOLFSSL_SP_MATH && !WOLF_CRYPTO_CB_ONLY_ECC */
+#endif /* !CI_SP_MATH && !WOLF_CRYPTO_CB_ONLY_ECC */
 
 /* Sets the affine coordinates that belong on a prime curve.
  *
@@ -10618,71 +10618,71 @@ int wolfSSL_EC_POINT_get_affine_coordinates_GFp(const WOLFSSL_EC_GROUP* group,
  * @return  1 on success.
  * @return  0 on error.
  */
-int wolfSSL_EC_POINT_set_affine_coordinates_GFp(const WOLFSSL_EC_GROUP* group,
-    WOLFSSL_EC_POINT* point, const WOLFSSL_BIGNUM* x, const WOLFSSL_BIGNUM* y,
-    WOLFSSL_BN_CTX* ctx)
+int cI_EC_POINT_set_affine_coordinates_GFp(const CI_EC_GROUP* group,
+    CI_EC_POINT* point, const CI_BIGNUM* x, const CI_BIGNUM* y,
+    CI_BN_CTX* ctx)
 {
     int ret = 1;
 
     /* BN operations don't need context. */
     (void)ctx;
 
-    WOLFSSL_ENTER("wolfSSL_EC_POINT_set_affine_coordinates_GFp");
+    CI_ENTER("cI_EC_POINT_set_affine_coordinates_GFp");
 
     /* Validate parameters. */
     if ((group == NULL) || (point == NULL) || (point->internal == NULL) ||
             (x == NULL) || (y == NULL)) {
-        WOLFSSL_MSG("wolfSSL_EC_POINT_set_affine_coordinates_GFp NULL error");
+        CI_MSG("cI_EC_POINT_set_affine_coordinates_GFp NULL error");
         ret = 0;
     }
 
     /* Ensure we have a object for x-ordinate. */
     if ((ret == 1) && (point->X == NULL) &&
-            ((point->X = wolfSSL_BN_new()) == NULL)) {
-        WOLFSSL_MSG("wolfSSL_BN_new failed");
+            ((point->X = cI_BN_new()) == NULL)) {
+        CI_MSG("cI_BN_new failed");
         ret = 0;
     }
     /* Ensure we have a object for y-ordinate. */
     if ((ret == 1) && (point->Y == NULL) &&
-            ((point->Y = wolfSSL_BN_new()) == NULL)) {
-        WOLFSSL_MSG("wolfSSL_BN_new failed");
+            ((point->Y = cI_BN_new()) == NULL)) {
+        CI_MSG("cI_BN_new failed");
         ret = 0;
     }
     /* Ensure we have a object for z-ordinate. */
     if ((ret == 1) && (point->Z == NULL) &&
-            ((point->Z = wolfSSL_BN_new()) == NULL)) {
-        WOLFSSL_MSG("wolfSSL_BN_new failed");
+            ((point->Z = cI_BN_new()) == NULL)) {
+        CI_MSG("cI_BN_new failed");
         ret = 0;
     }
 
     /* Copy the x-ordinate. */
-    if ((ret == 1) && ((wolfSSL_BN_copy(point->X, x)) == NULL)) {
-        WOLFSSL_MSG("wolfSSL_BN_copy failed");
+    if ((ret == 1) && ((cI_BN_copy(point->X, x)) == NULL)) {
+        CI_MSG("cI_BN_copy failed");
         ret = 0;
     }
     /* Copy the y-ordinate. */
-    if ((ret == 1) && ((wolfSSL_BN_copy(point->Y, y)) == NULL)) {
-        WOLFSSL_MSG("wolfSSL_BN_copy failed");
+    if ((ret == 1) && ((cI_BN_copy(point->Y, y)) == NULL)) {
+        CI_MSG("cI_BN_copy failed");
         ret = 0;
     }
     /* z-ordinate is one for affine coordinates. */
-    if ((ret == 1) && ((wolfSSL_BN_one(point->Z)) == 0)) {
-        WOLFSSL_MSG("wolfSSL_BN_one failed");
+    if ((ret == 1) && ((cI_BN_one(point->Z)) == 0)) {
+        CI_MSG("cI_BN_one failed");
         ret = 0;
     }
 
     /* Copy the new point data to internal object. */
-    if ((ret == 1) && (ec_point_internal_set((WOLFSSL_EC_POINT *)point) != 1)) {
-        WOLFSSL_MSG("ec_point_internal_set failed");
+    if ((ret == 1) && (ec_point_internal_set((CI_EC_POINT *)point) != 1)) {
+        CI_MSG("ec_point_internal_set failed");
         ret = 0;
     }
 
 #if defined(USE_ECC_B_PARAM) && !defined(HAVE_SELFTEST) && \
     (!defined(HAVE_FIPS) || FIPS_VERSION_GT(2,0))
     /* Check that the point is valid. */
-    if ((ret == 1) && (wolfSSL_EC_POINT_is_on_curve(group,
-            (WOLFSSL_EC_POINT *)point, ctx) != 1)) {
-        WOLFSSL_MSG("EC_POINT_is_on_curve failed");
+    if ((ret == 1) && (cI_EC_POINT_is_on_curve(group,
+            (CI_EC_POINT *)point, ctx) != 1)) {
+        CI_MSG("EC_POINT_is_on_curve failed");
         ret = 0;
     }
 #endif
@@ -10690,8 +10690,8 @@ int wolfSSL_EC_POINT_set_affine_coordinates_GFp(const WOLFSSL_EC_GROUP* group,
     return ret;
 }
 
-#if !defined(WOLFSSL_ATECC508A) && !defined(WOLFSSL_ATECC608A) && \
-    !defined(HAVE_SELFTEST) && !defined(WOLFSSL_SP_MATH) && \
+#if !defined(CI_ATECC508A) && !defined(CI_ATECC608A) && \
+    !defined(HAVE_SELFTEST) && !defined(CI_SP_MATH) && \
     !defined(WOLF_CRYPTO_CB_ONLY_ECC)
 /* Add two points on the same together.
  *
@@ -10702,11 +10702,11 @@ int wolfSSL_EC_POINT_set_affine_coordinates_GFp(const WOLFSSL_EC_GROUP* group,
  * @return  1 on success.
  * @return  0 on error.
  */
-static int wolfssl_ec_point_add(int curveIdx, ecc_point* r, ecc_point* p1,
+static int ci_ec_point_add(int curveIdx, ecc_point* r, ecc_point* p1,
     ecc_point* p2)
 {
     int ret = 1;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     mp_int* a = NULL;
     mp_int* prime = NULL;
     mp_int* mu = NULL;
@@ -10719,12 +10719,12 @@ static int wolfssl_ec_point_add(int curveIdx, ecc_point* r, ecc_point* p1,
     ecc_point* montP1 = NULL;
     ecc_point* montP2 = NULL;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if (ret == 1) {
         /* Allocate memory for curve parameter: a. */
         a = (mp_int*)XMALLOC(sizeof(mp_int), NULL, DYNAMIC_TYPE_BIGINT);
         if (a == NULL) {
-            WOLFSSL_MSG("Failed to allocate memory for mp_int a");
+            CI_MSG("Failed to allocate memory for mp_int a");
             ret = 0;
         }
     }
@@ -10732,7 +10732,7 @@ static int wolfssl_ec_point_add(int curveIdx, ecc_point* r, ecc_point* p1,
         /* Allocate memory for curve parameter: prime. */
         prime = (mp_int*)XMALLOC(sizeof(mp_int), NULL, DYNAMIC_TYPE_BIGINT);
         if (prime == NULL) {
-            WOLFSSL_MSG("Failed to allocate memory for mp_int prime");
+            CI_MSG("Failed to allocate memory for mp_int prime");
             ret = 0;
         }
     }
@@ -10740,7 +10740,7 @@ static int wolfssl_ec_point_add(int curveIdx, ecc_point* r, ecc_point* p1,
         /* Allocate memory for mu (Montgomery normalizer). */
         mu = (mp_int*)XMALLOC(sizeof(mp_int), NULL, DYNAMIC_TYPE_BIGINT);
         if (mu == NULL) {
-            WOLFSSL_MSG("Failed to allocate memory for mp_int mu");
+            CI_MSG("Failed to allocate memory for mp_int mu");
             ret = 0;
         }
     }
@@ -10755,27 +10755,27 @@ static int wolfssl_ec_point_add(int curveIdx, ecc_point* r, ecc_point* p1,
     /* Initialize the MP ints. */
     if ((ret == 1) && (mp_init_multi(prime, a, mu, NULL, NULL, NULL) !=
             MP_OKAY)) {
-        WOLFSSL_MSG("mp_init_multi error");
+        CI_MSG("mp_init_multi error");
         ret = 0;
     }
 
     /* Read the curve parameter: a. */
     if ((ret == 1) && (mp_read_radix(a, ecc_sets[curveIdx].Af, MP_RADIX_HEX) !=
             MP_OKAY)) {
-        WOLFSSL_MSG("mp_read_radix a error");
+        CI_MSG("mp_read_radix a error");
         ret = 0;
     }
 
     /* Read the curve parameter: prime. */
     if ((ret == 1) && (mp_read_radix(prime, ecc_sets[curveIdx].prime,
             MP_RADIX_HEX) != MP_OKAY)) {
-        WOLFSSL_MSG("mp_read_radix prime error");
+        CI_MSG("mp_read_radix prime error");
         ret = 0;
     }
 
     /* Calculate the Montgomery product. */
     if ((ret == 1) && (mp_montgomery_setup(prime, &mp) != MP_OKAY)) {
-        WOLFSSL_MSG("mp_montgomery_setup nqm error");
+        CI_MSG("mp_montgomery_setup nqm error");
         ret = 0;
     }
 
@@ -10783,14 +10783,14 @@ static int wolfssl_ec_point_add(int curveIdx, ecc_point* r, ecc_point* p1,
     /* Allocate new points to hold the Montgomery form values. */
     if ((ret == 1) && (((montP1 = wc_ecc_new_point_h(NULL)) == NULL) ||
             ((montP2 = wc_ecc_new_point_h(NULL)) == NULL))) {
-        WOLFSSL_MSG("wc_ecc_new_point_h nqm error");
+        CI_MSG("wc_ecc_new_point_h nqm error");
         ret = 0;
     }
 
     /* Calculate the Montgomery normalizer. */
     if ((ret == 1) && (mp_montgomery_calc_normalization(mu, prime) !=
             MP_OKAY)) {
-        WOLFSSL_MSG("mp_montgomery_calc_normalization error");
+        CI_MSG("mp_montgomery_calc_normalization error");
         ret = 0;
     }
 
@@ -10799,7 +10799,7 @@ static int wolfssl_ec_point_add(int curveIdx, ecc_point* r, ecc_point* p1,
         /* Copy the points if the normalizer is 1.  */
         if ((wc_ecc_copy_point(p1, montP1) != MP_OKAY) ||
                 (wc_ecc_copy_point(p2, montP2) != MP_OKAY)) {
-            WOLFSSL_MSG("wc_ecc_copy_point error");
+            CI_MSG("wc_ecc_copy_point error");
             ret = 0;
         }
     }
@@ -10808,14 +10808,14 @@ static int wolfssl_ec_point_add(int curveIdx, ecc_point* r, ecc_point* p1,
         if ((mp_mulmod(p1->x, mu, prime, montP1->x) != MP_OKAY) ||
                 (mp_mulmod(p1->y, mu, prime, montP1->y) != MP_OKAY) ||
                 (mp_mulmod(p1->z, mu, prime, montP1->z) != MP_OKAY)) {
-            WOLFSSL_MSG("mp_mulmod error");
+            CI_MSG("mp_mulmod error");
             ret = 0;
         }
         /* Multiply each ordinate by the Montgomery normalizer.  */
         if ((mp_mulmod(p2->x, mu, prime, montP2->x) != MP_OKAY) ||
                 (mp_mulmod(p2->y, mu, prime, montP2->y) != MP_OKAY) ||
                 (mp_mulmod(p2->z, mu, prime, montP2->z) != MP_OKAY)) {
-            WOLFSSL_MSG("mp_mulmod error");
+            CI_MSG("mp_mulmod error");
             ret = 0;
         }
     }
@@ -10825,13 +10825,13 @@ static int wolfssl_ec_point_add(int curveIdx, ecc_point* r, ecc_point* p1,
      */
     if ((ret == 1) && (ecc_projective_add_point(montP1, montP2, r, a, prime,
             mp) != MP_OKAY)) {
-        WOLFSSL_MSG("ecc_projective_add_point error");
+        CI_MSG("ecc_projective_add_point error");
         ret = 0;
     }
 
     /* Map point back to affine coordinates. Converts from Montogomery form. */
     if ((ret == 1) && (ecc_map(r, prime, mp) != MP_OKAY)) {
-        WOLFSSL_MSG("ecc_map error");
+        CI_MSG("ecc_map error");
         ret = 0;
     }
 
@@ -10841,7 +10841,7 @@ static int wolfssl_ec_point_add(int curveIdx, ecc_point* r, ecc_point* p1,
     mp_clear(mu);
     wc_ecc_del_point_h(montP1, NULL);
     wc_ecc_del_point_h(montP2, NULL);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(a, NULL, DYNAMIC_TYPE_BIGINT);
     XFREE(prime, NULL, DYNAMIC_TYPE_BIGINT);
     XFREE(mu, NULL, DYNAMIC_TYPE_BIGINT);
@@ -10859,8 +10859,8 @@ static int wolfssl_ec_point_add(int curveIdx, ecc_point* r, ecc_point* p1,
  * @return  1 on success.
  * @return  0 on error.
  */
-int wolfSSL_EC_POINT_add(const WOLFSSL_EC_GROUP* group, WOLFSSL_EC_POINT* r,
-    const WOLFSSL_EC_POINT* p1, const WOLFSSL_EC_POINT* p2, WOLFSSL_BN_CTX* ctx)
+int cI_EC_POINT_add(const CI_EC_GROUP* group, CI_EC_POINT* r,
+    const CI_EC_POINT* p1, const CI_EC_POINT* p2, CI_BN_CTX* ctx)
 {
     int ret = 1;
 
@@ -10869,46 +10869,46 @@ int wolfSSL_EC_POINT_add(const WOLFSSL_EC_GROUP* group, WOLFSSL_EC_POINT* r,
 
     /* Validate parameters. */
     if ((group == NULL) || (r == NULL) || (p1 == NULL) || (p2 == NULL)) {
-        WOLFSSL_MSG("wolfSSL_EC_POINT_add error");
+        CI_MSG("cI_EC_POINT_add error");
         ret = 0;
     }
 
     /* Ensure the internal objects of the EC points are setup. */
     if ((ret == 1) && ((ec_point_setup(r) != 1) || (ec_point_setup(p1) != 1) ||
             (ec_point_setup(p2) != 1))) {
-        WOLFSSL_MSG("ec_point_setup error");
+        CI_MSG("ec_point_setup error");
         ret = 0;
     }
 
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     if (ret == 1) {
-        int nid = wolfSSL_EC_GROUP_get_curve_name(group);
-        const char* curve = wolfSSL_OBJ_nid2ln(nid);
-        const char* nistName = wolfSSL_EC_curve_nid2nist(nid);
-        wolfSSL_EC_POINT_dump("wolfSSL_EC_POINT_add p1", p1);
-        wolfSSL_EC_POINT_dump("wolfSSL_EC_POINT_add p2", p2);
+        int nid = cI_EC_GROUP_get_curve_name(group);
+        const char* curve = cI_OBJ_nid2ln(nid);
+        const char* nistName = cI_EC_curve_nid2nist(nid);
+        cI_EC_POINT_dump("cI_EC_POINT_add p1", p1);
+        cI_EC_POINT_dump("cI_EC_POINT_add p2", p2);
         if (curve != NULL)
-            WOLFSSL_MSG_EX("curve name: %s", curve);
+            CI_MSG_EX("curve name: %s", curve);
         if (nistName != NULL)
-            WOLFSSL_MSG_EX("nist curve name: %s", nistName);
+            CI_MSG_EX("nist curve name: %s", nistName);
     }
 #endif
 
     if (ret == 1) {
         /* Add points using wolfCrypt objects. */
-        ret = wolfssl_ec_point_add(group->curve_idx, (ecc_point*)r->internal,
+        ret = ci_ec_point_add(group->curve_idx, (ecc_point*)r->internal,
             (ecc_point*)p1->internal, (ecc_point*)p2->internal);
     }
 
     /* Copy internal EC point values out to external EC point. */
     if ((ret == 1) && (ec_point_external_set(r) != 1)) {
-        WOLFSSL_MSG("ec_point_external_set error");
+        CI_MSG("ec_point_external_set error");
         ret = 0;
     }
 
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     if (ret == 1) {
-        wolfSSL_EC_POINT_dump("wolfSSL_EC_POINT_add result", r);
+        cI_EC_POINT_dump("cI_EC_POINT_add result", r);
     }
 #endif
 
@@ -10933,9 +10933,9 @@ static int ec_mul2add(ecc_point* r, ecc_point* b, mp_int* n, ecc_point* q,
     mp_int* m, mp_int* a, mp_int* prime)
 {
     int ret = 1;
-#if defined(ECC_SHAMIR) && !defined(WOLFSSL_KCAPI_ECC)
+#if defined(ECC_SHAMIR) && !defined(CI_KCAPI_ECC)
     if (ecc_mul2add(b, n, q, m, r, a, prime, NULL) != MP_OKAY) {
-        WOLFSSL_MSG("ecc_mul2add error");
+        CI_MSG("ecc_mul2add error");
         ret = 0;
     }
 #else
@@ -10944,35 +10944,35 @@ static int ec_mul2add(ecc_point* r, ecc_point* b, mp_int* n, ecc_point* q,
 
     /* Calculate Montgomery product. */
     if (mp_montgomery_setup(prime, &mp) != MP_OKAY) {
-        WOLFSSL_MSG("mp_montgomery_setup nqm error");
+        CI_MSG("mp_montgomery_setup nqm error");
         ret = 0;
     }
     /* Create temporary point to hold: q * m */
     if ((ret == 1) && ((tmp = wc_ecc_new_point()) == NULL)) {
-        WOLFSSL_MSG("wolfSSL_EC_POINT_new nqm error");
+        CI_MSG("cI_EC_POINT_new nqm error");
         ret = 0;
     }
     /* r = base point * n */
     if ((ret == 1) && (wc_ecc_mulmod(n, b, r, a, prime, 0) !=
             MP_OKAY)) {
-        WOLFSSL_MSG("wc_ecc_mulmod nqm error");
+        CI_MSG("wc_ecc_mulmod nqm error");
         ret = 0;
     }
     /* tmp = q * m */
     if ((ret == 1) && (wc_ecc_mulmod(m, q, tmp, a, prime, 0) != MP_OKAY)) {
-        WOLFSSL_MSG("wc_ecc_mulmod nqm error");
+        CI_MSG("wc_ecc_mulmod nqm error");
         ret = 0;
     }
     /* r = r + tmp */
     if ((ret == 1) && (ecc_projective_add_point(tmp, r, r, a, prime, mp) !=
             MP_OKAY)) {
-        WOLFSSL_MSG("wc_ecc_mulmod nqm error");
+        CI_MSG("wc_ecc_mulmod nqm error");
         ret = 0;
     }
     /* Map point back to affine coordinates. Converts from Montogomery
      * form. */
     if ((ret == 1) && (ecc_map(r, prime, mp) != MP_OKAY)) {
-        WOLFSSL_MSG("ecc_map nqm error");
+        CI_MSG("ecc_map nqm error");
         ret = 0;
     }
 
@@ -10995,18 +10995,18 @@ static int ec_mul2add(ecc_point* r, ecc_point* b, mp_int* n, ecc_point* q,
  * @return  1 on success.
  * @return  0 on error.
  */
-static int wolfssl_ec_point_mul(int curveIdx, ecc_point* r, mp_int* n,
+static int ci_ec_point_mul(int curveIdx, ecc_point* r, mp_int* n,
     ecc_point* q, mp_int* m)
 {
     int ret = 1;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     mp_int* a = NULL;
     mp_int* prime = NULL;
 #else
     mp_int a[1], prime[1];
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     /* Allocate MP integer for curve parameter: a. */
     a = (mp_int*)XMALLOC(sizeof(mp_int), NULL, DYNAMIC_TYPE_BIGINT);
     if (a == NULL) {
@@ -11024,21 +11024,21 @@ static int wolfssl_ec_point_mul(int curveIdx, ecc_point* r, mp_int* n,
     /* Initialize the MP ints. */
     if ((ret == 1) && (mp_init_multi(prime, a, NULL, NULL, NULL, NULL) !=
              MP_OKAY)) {
-        WOLFSSL_MSG("mp_init_multi error");
+        CI_MSG("mp_init_multi error");
         ret = 0;
     }
 
     /* Read the curve parameter: prime. */
     if ((ret == 1) && (mp_read_radix(prime, ecc_sets[curveIdx].prime,
             MP_RADIX_HEX) != MP_OKAY)) {
-        WOLFSSL_MSG("mp_read_radix prime error");
+        CI_MSG("mp_read_radix prime error");
         ret = 0;
     }
 
     /* Read the curve parameter: a. */
     if ((ret == 1) && (mp_read_radix(a, ecc_sets[curveIdx].Af,
             MP_RADIX_HEX) != MP_OKAY)) {
-        WOLFSSL_MSG("mp_read_radix a error");
+        CI_MSG("mp_read_radix a error");
         ret = 0;
     }
 
@@ -11046,7 +11046,7 @@ static int wolfssl_ec_point_mul(int curveIdx, ecc_point* r, mp_int* n,
         /* Get generator - base point. */
     #if !defined(HAVE_FIPS) || FIPS_VERSION_GT(2,0)
         if ((ret == 1) && (wc_ecc_get_generator(r, curveIdx) != MP_OKAY)) {
-            WOLFSSL_MSG("wc_ecc_get_generator error");
+            CI_MSG("wc_ecc_get_generator error");
             ret = 0;
         }
     #else
@@ -11054,18 +11054,18 @@ static int wolfssl_ec_point_mul(int curveIdx, ecc_point* r, mp_int* n,
         /* Read generator (base point) x-ordinate. */
         if ((ret == 1) && (mp_read_radix(r->x, ecc_sets[curveIdx].Gx,
                 MP_RADIX_HEX) != MP_OKAY)) {
-            WOLFSSL_MSG("mp_read_radix Gx error");
+            CI_MSG("mp_read_radix Gx error");
             ret = 0;
         }
         /* Read generator (base point) y-ordinate. */
         if ((ret == 1) && (mp_read_radix(r->y, ecc_sets[curveIdx].Gy,
                 MP_RADIX_HEX) != MP_OKAY)) {
-            WOLFSSL_MSG("mp_read_radix Gy error");
+            CI_MSG("mp_read_radix Gy error");
             ret = 0;
         }
         /* z-ordinate is one as point is affine. */
         if ((ret == 1) && (mp_set(r->z, 1) != MP_OKAY)) {
-            WOLFSSL_MSG("mp_set Gz error");
+            CI_MSG("mp_set Gz error");
             ret = 0;
         }
     #endif /* NOPT_FIPS_VERSION == 2 */
@@ -11079,7 +11079,7 @@ static int wolfssl_ec_point_mul(int curveIdx, ecc_point* r, mp_int* n,
     else if ((ret == 1) && (n != NULL)) {
         /* r = base point * n */
         if (wc_ecc_mulmod(n, r, r, a, prime, 1) != MP_OKAY) {
-            WOLFSSL_MSG("wc_ecc_mulmod gn error");
+            CI_MSG("wc_ecc_mulmod gn error");
             ret = 0;
         }
     }
@@ -11087,7 +11087,7 @@ static int wolfssl_ec_point_mul(int curveIdx, ecc_point* r, mp_int* n,
     else if ((ret == 1) && (q != NULL) && (m != NULL)) {
         /* r = q * m */
         if (wc_ecc_mulmod(m, q, r, a, prime, 1) != MP_OKAY) {
-            WOLFSSL_MSG("wc_ecc_mulmod qm error");
+            CI_MSG("wc_ecc_mulmod qm error");
             ret = 0;
         }
     }
@@ -11101,7 +11101,7 @@ static int wolfssl_ec_point_mul(int curveIdx, ecc_point* r, mp_int* n,
 
     mp_clear(a);
     mp_clear(prime);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(a, NULL, DYNAMIC_TYPE_BIGINT);
     XFREE(prime, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
@@ -11123,46 +11123,46 @@ static int wolfssl_ec_point_mul(int curveIdx, ecc_point* r, mp_int* n,
  * @return  1 on success.
  * @return  0 on error.
  */
-int wolfSSL_EC_POINT_mul(const WOLFSSL_EC_GROUP *group, WOLFSSL_EC_POINT *r,
-    const WOLFSSL_BIGNUM *n, const WOLFSSL_EC_POINT *q, const WOLFSSL_BIGNUM *m,
-    WOLFSSL_BN_CTX *ctx)
+int cI_EC_POINT_mul(const CI_EC_GROUP *group, CI_EC_POINT *r,
+    const CI_BIGNUM *n, const CI_EC_POINT *q, const CI_BIGNUM *m,
+    CI_BN_CTX *ctx)
 {
     int ret = 1;
 
     /* No BN operations performed. */
     (void)ctx;
 
-    WOLFSSL_ENTER("wolfSSL_EC_POINT_mul");
+    CI_ENTER("cI_EC_POINT_mul");
 
     /* Validate parameters. */
     if ((group == NULL) || (r == NULL)) {
-        WOLFSSL_MSG("wolfSSL_EC_POINT_mul NULL error");
+        CI_MSG("cI_EC_POINT_mul NULL error");
         ret = 0;
     }
 
     /* Ensure the internal representation of the EC point q is setup. */
     if ((ret == 1) && (q != NULL) && (ec_point_setup(q) != 1)) {
-        WOLFSSL_MSG("ec_point_setup error");
+        CI_MSG("ec_point_setup error");
         ret = 0;
     }
 
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     if (ret == 1) {
-        int nid = wolfSSL_EC_GROUP_get_curve_name(group);
-        const char* curve = wolfSSL_OBJ_nid2ln(nid);
-        const char* nistName = wolfSSL_EC_curve_nid2nist(nid);
+        int nid = cI_EC_GROUP_get_curve_name(group);
+        const char* curve = cI_OBJ_nid2ln(nid);
+        const char* nistName = cI_EC_curve_nid2nist(nid);
         char* num;
-        wolfSSL_EC_POINT_dump("wolfSSL_EC_POINT_mul input q", q);
-        num = wolfSSL_BN_bn2hex(n);
-        WOLFSSL_MSG_EX("\tn = %s", num);
+        cI_EC_POINT_dump("cI_EC_POINT_mul input q", q);
+        num = cI_BN_bn2hex(n);
+        CI_MSG_EX("\tn = %s", num);
         XFREE(num, NULL, DYNAMIC_TYPE_OPENSSL);
-        num = wolfSSL_BN_bn2hex(m);
-        WOLFSSL_MSG_EX("\tm = %s", num);
+        num = cI_BN_bn2hex(m);
+        CI_MSG_EX("\tm = %s", num);
         XFREE(num, NULL, DYNAMIC_TYPE_OPENSSL);
         if (curve != NULL)
-            WOLFSSL_MSG_EX("curve name: %s", curve);
+            CI_MSG_EX("curve name: %s", curve);
         if (nistName != NULL)
-            WOLFSSL_MSG_EX("nist curve name: %s", nistName);
+            CI_MSG_EX("nist curve name: %s", nistName);
     }
 #endif
 
@@ -11172,7 +11172,7 @@ int wolfSSL_EC_POINT_mul(const WOLFSSL_EC_GROUP *group, WOLFSSL_EC_POINT *r,
         mp_int* mi = (m != NULL) ? (mp_int*)m->internal : NULL;
 
         /* Perform multiplication with wolfCrypt objects. */
-        ret = wolfssl_ec_point_mul(group->curve_idx, (ecc_point*)r->internal,
+        ret = ci_ec_point_mul(group->curve_idx, (ecc_point*)r->internal,
             ni, qi, mi);
     }
 
@@ -11182,20 +11182,20 @@ int wolfSSL_EC_POINT_mul(const WOLFSSL_EC_GROUP *group, WOLFSSL_EC_POINT *r,
     }
     /* Copy internal EC point values out to external EC point. */
     if ((ret == 1) && (ec_point_external_set(r) != 1)) {
-        WOLFSSL_MSG("ec_point_external_set error");
+        CI_MSG("ec_point_external_set error");
         ret = 0;
     }
 
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     if (ret == 1) {
-        wolfSSL_EC_POINT_dump("wolfSSL_EC_POINT_mul result", r);
+        cI_EC_POINT_dump("cI_EC_POINT_mul result", r);
     }
 #endif
 
     return ret;
 }
-#endif /* !WOLFSSL_ATECC508A && !WOLFSSL_ATECC608A && !HAVE_SELFTEST &&
-        * !WOLFSSL_SP_MATH */
+#endif /* !CI_ATECC508A && !CI_ATECC608A && !HAVE_SELFTEST &&
+        * !CI_SP_MATH */
 
 /* Invert the point on the curve.
  * (x, y) -> (x, -y) = (x, (prime - y) % prime)
@@ -11205,16 +11205,16 @@ int wolfSSL_EC_POINT_mul(const WOLFSSL_EC_GROUP *group, WOLFSSL_EC_POINT *r,
  * @return  1 on success.
  * @return  0 on error.
  */
-static int wolfssl_ec_point_invert(int curveIdx, ecc_point* point)
+static int ci_ec_point_invert(int curveIdx, ecc_point* point)
 {
     int ret = 1;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     mp_int* prime = NULL;
 #else
     mp_int prime[1];
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     /* Allocate memory for an MP int to hold the prime of the curve. */
     prime = (mp_int*)XMALLOC(sizeof(mp_int), NULL, DYNAMIC_TYPE_BIGINT);
     if (prime == NULL) {
@@ -11224,27 +11224,27 @@ static int wolfssl_ec_point_invert(int curveIdx, ecc_point* point)
 
     /* Initialize MP int. */
     if ((ret == 1) && (mp_init(prime) != MP_OKAY)) {
-        WOLFSSL_MSG("mp_init_multi error");
+        CI_MSG("mp_init_multi error");
         ret = 0;
     }
 
     /* Read the curve parameter: prime. */
     if ((ret == 1) && (mp_read_radix(prime, ecc_sets[curveIdx].prime,
             MP_RADIX_HEX) != MP_OKAY)) {
-        WOLFSSL_MSG("mp_read_radix prime error");
+        CI_MSG("mp_read_radix prime error");
         ret = 0;
     }
 
     /* y = (prime - y) mod prime. */
     if ((ret == 1) && (!mp_iszero(point->y)) && (mp_sub(prime, point->y,
             point->y) != MP_OKAY)) {
-        WOLFSSL_MSG("mp_sub error");
+        CI_MSG("mp_sub error");
         ret = 0;
     }
 
     /* Dispose of memory associated with MP. */
     mp_free(prime);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     /* Dispose of dynamically allocated temporaries. */
     XFREE(prime, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
@@ -11260,15 +11260,15 @@ static int wolfssl_ec_point_invert(int curveIdx, ecc_point* point)
  * @return  1 on success.
  * @return  0 on error.
  */
-int wolfSSL_EC_POINT_invert(const WOLFSSL_EC_GROUP *group,
-    WOLFSSL_EC_POINT *point, WOLFSSL_BN_CTX *ctx)
+int cI_EC_POINT_invert(const CI_EC_GROUP *group,
+    CI_EC_POINT *point, CI_BN_CTX *ctx)
 {
     int ret = 1;
 
     /* No BN operations performed. */
     (void)ctx;
 
-    WOLFSSL_ENTER("wolfSSL_EC_POINT_invert");
+    CI_ENTER("cI_EC_POINT_invert");
 
     /* Validate parameters. */
     if ((group == NULL) || (point == NULL) || (point->internal == NULL)) {
@@ -11280,52 +11280,52 @@ int wolfSSL_EC_POINT_invert(const WOLFSSL_EC_GROUP *group,
         ret = 0;
     }
 
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     if (ret == 1) {
-        int nid = wolfSSL_EC_GROUP_get_curve_name(group);
-        const char* curve = wolfSSL_OBJ_nid2ln(nid);
-        const char* nistName = wolfSSL_EC_curve_nid2nist(nid);
-        wolfSSL_EC_POINT_dump("wolfSSL_EC_POINT_invert input", point);
+        int nid = cI_EC_GROUP_get_curve_name(group);
+        const char* curve = cI_OBJ_nid2ln(nid);
+        const char* nistName = cI_EC_curve_nid2nist(nid);
+        cI_EC_POINT_dump("cI_EC_POINT_invert input", point);
         if (curve != NULL)
-            WOLFSSL_MSG_EX("curve name: %s", curve);
+            CI_MSG_EX("curve name: %s", curve);
         if (nistName != NULL)
-            WOLFSSL_MSG_EX("nist curve name: %s", nistName);
+            CI_MSG_EX("nist curve name: %s", nistName);
 
     }
 #endif
 
-    if (ret == 1 && !wolfSSL_BN_is_one(point->Z)) {
-#if !defined(WOLFSSL_SP_MATH) && !defined(WOLF_CRYPTO_CB_ONLY_ECC)
+    if (ret == 1 && !cI_BN_is_one(point->Z)) {
+#if !defined(CI_SP_MATH) && !defined(WOLF_CRYPTO_CB_ONLY_ECC)
         if (ec_point_convert_to_affine(group, point) != 0)
             ret = 0;
 #else
-        WOLFSSL_MSG("wolfSSL_EC_POINT_invert called on non-affine point");
+        CI_MSG("cI_EC_POINT_invert called on non-affine point");
         ret = 0;
 #endif
     }
 
     if (ret == 1) {
         /* Perform inversion using wolfCrypt objects. */
-        ret = wolfssl_ec_point_invert(group->curve_idx,
+        ret = ci_ec_point_invert(group->curve_idx,
             (ecc_point*)point->internal);
     }
 
     /* Set the external EC point representation based on internal. */
     if ((ret == 1) && (ec_point_external_set(point) != 1)) {
-        WOLFSSL_MSG("ec_point_external_set error");
+        CI_MSG("ec_point_external_set error");
         ret = 0;
     }
 
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     if (ret == 1) {
-        wolfSSL_EC_POINT_dump("wolfSSL_EC_POINT_invert result", point);
+        cI_EC_POINT_dump("cI_EC_POINT_invert result", point);
     }
 #endif
 
     return ret;
 }
 
-#ifdef WOLFSSL_EC_POINT_CMP_JACOBIAN
+#ifdef CI_EC_POINT_CMP_JACOBIAN
 /* Compare two points on a the same curve.
  *
  * (Ax, Ay, Az) => (Ax / (Az ^ 2), Ay / (Az ^ 3))
@@ -11341,8 +11341,8 @@ int wolfSSL_EC_POINT_invert(const WOLFSSL_EC_GROUP *group,
  * @return  1 when different.
  * @return  -1 on error.
  */
-static int ec_point_cmp_jacobian(const WOLFSSL_EC_GROUP* group,
-    const WOLFSSL_EC_POINT *a, const WOLFSSL_EC_POINT *b, WOLFSSL_BN_CTX *ctx)
+static int ec_point_cmp_jacobian(const CI_EC_GROUP* group,
+    const CI_EC_POINT *a, const CI_EC_POINT *b, CI_BN_CTX *ctx)
 {
     int ret = 0;
     BIGNUM* at = BN_new();
@@ -11455,21 +11455,21 @@ static int ec_point_cmp_jacobian(const WOLFSSL_EC_GROUP* group,
  * @return  1 when different.
  * @return  -1 on error.
  */
-int wolfSSL_EC_POINT_cmp(const WOLFSSL_EC_GROUP *group,
-    const WOLFSSL_EC_POINT *a, const WOLFSSL_EC_POINT *b, WOLFSSL_BN_CTX *ctx)
+int cI_EC_POINT_cmp(const CI_EC_GROUP *group,
+    const CI_EC_POINT *a, const CI_EC_POINT *b, CI_BN_CTX *ctx)
 {
     int ret = 0;
 
-    WOLFSSL_ENTER("wolfSSL_EC_POINT_cmp");
+    CI_ENTER("cI_EC_POINT_cmp");
 
     /* Validate parameters. */
     if ((group == NULL) || (a == NULL) || (a->internal == NULL) ||
             (b == NULL) || (b->internal == NULL)) {
-        WOLFSSL_MSG("wolfSSL_EC_POINT_cmp Bad arguments");
+        CI_MSG("cI_EC_POINT_cmp Bad arguments");
         ret = -1;
     }
     if (ret != -1) {
-    #ifdef WOLFSSL_EC_POINT_CMP_JACOBIAN
+    #ifdef CI_EC_POINT_CMP_JACOBIAN
         /* If same Z ordinate then no need to convert to affine. */
         if (BN_cmp(a->Z, b->Z) == 0) {
             /* Compare */
@@ -11497,11 +11497,11 @@ int wolfSSL_EC_POINT_cmp(const WOLFSSL_EC_GROUP *group,
  * @return  1 on success.
  * @return  0 on error.
  */
-int wolfSSL_EC_POINT_copy(WOLFSSL_EC_POINT *dest, const WOLFSSL_EC_POINT *src)
+int cI_EC_POINT_copy(CI_EC_POINT *dest, const CI_EC_POINT *src)
 {
     int ret = 1;
 
-    WOLFSSL_ENTER("wolfSSL_EC_POINT_copy");
+    CI_ENTER("cI_EC_POINT_copy");
 
     /* Validate parameters. */
     if ((dest == NULL) || (src == NULL)) {
@@ -11541,16 +11541,16 @@ int wolfSSL_EC_POINT_copy(WOLFSSL_EC_POINT *dest, const WOLFSSL_EC_POINT *src)
  * @return  1 when at infinity.
  * @return  0 when not at infinity.
  */
-int wolfSSL_EC_POINT_is_at_infinity(const WOLFSSL_EC_GROUP *group,
-    const WOLFSSL_EC_POINT *point)
+int cI_EC_POINT_is_at_infinity(const CI_EC_GROUP *group,
+    const CI_EC_POINT *point)
 {
     int ret = 1;
 
-    WOLFSSL_ENTER("wolfSSL_EC_POINT_is_at_infinity");
+    CI_ENTER("cI_EC_POINT_is_at_infinity");
 
     /* Validate parameters. */
     if ((group == NULL) || (point == NULL) || (point->internal == NULL)) {
-        WOLFSSL_MSG("wolfSSL_EC_POINT_is_at_infinity NULL error");
+        CI_MSG("cI_EC_POINT_is_at_infinity NULL error");
         ret = 0;
     }
 
@@ -11563,12 +11563,12 @@ int wolfSSL_EC_POINT_is_at_infinity(const WOLFSSL_EC_GROUP *group,
         /* Check for infinity. */
         ret = wc_ecc_point_is_at_infinity((ecc_point*)point->internal);
         if (ret < 0) {
-            WOLFSSL_MSG("ecc_point_is_at_infinity failure");
+            CI_MSG("ecc_point_is_at_infinity failure");
             /* Error return is 0 by OpenSSL. */
             ret = 0;
         }
     #else
-        WOLFSSL_MSG("ecc_point_is_at_infinitiy compiled out");
+        CI_MSG("ecc_point_is_at_infinitiy compiled out");
         ret = 0;
     #endif
     }
@@ -11597,31 +11597,31 @@ int wolfSSL_EC_POINT_is_at_infinity(const WOLFSSL_EC_GROUP *group,
  * @return  New, allocated EC key on success.
  * @return  NULL on error.
  */
-WOLFSSL_EC_KEY *wolfSSL_EC_KEY_new_ex(void* heap, int devId)
+CI_EC_KEY *cI_EC_KEY_new_ex(void* heap, int devId)
 {
-    WOLFSSL_EC_KEY *key = NULL;
+    CI_EC_KEY *key = NULL;
     int err = 0;
 
-    WOLFSSL_ENTER("wolfSSL_EC_KEY_new");
+    CI_ENTER("cI_EC_KEY_new");
 
     /* Allocate memory for EC key. */
-    key = (WOLFSSL_EC_KEY*)XMALLOC(sizeof(WOLFSSL_EC_KEY), heap,
+    key = (CI_EC_KEY*)XMALLOC(sizeof(CI_EC_KEY), heap,
         DYNAMIC_TYPE_ECC);
     if (key == NULL) {
-        WOLFSSL_MSG("wolfSSL_EC_KEY_new malloc WOLFSSL_EC_KEY failure");
+        CI_MSG("cI_EC_KEY_new malloc CI_EC_KEY failure");
         err = 1;
     }
     if (!err) {
         /* Reset all fields to 0. */
-        XMEMSET(key, 0, sizeof(WOLFSSL_EC_KEY));
+        XMEMSET(key, 0, sizeof(CI_EC_KEY));
         /* Cache heap hint. */
         key->heap = heap;
         /* Initialize fields to defaults. */
         key->form     = POINT_CONVERSION_UNCOMPRESSED;
 
         /* Initialize reference count. */
-        wolfSSL_RefInit(&key->ref, &err);
-#ifdef WOLFSSL_REFCNT_ERROR_RETURN
+        cI_RefInit(&key->ref, &err);
+#ifdef CI_REFCNT_ERROR_RETURN
     }
     if (!err) {
 #endif
@@ -11629,48 +11629,48 @@ WOLFSSL_EC_KEY *wolfSSL_EC_KEY_new_ex(void* heap, int devId)
         key->internal = (ecc_key*)XMALLOC(sizeof(ecc_key), heap,
             DYNAMIC_TYPE_ECC);
         if (key->internal == NULL) {
-            WOLFSSL_MSG("wolfSSL_EC_KEY_new malloc ecc key failure");
+            CI_MSG("cI_EC_KEY_new malloc ecc key failure");
             err = 1;
         }
     }
     if (!err) {
         /* Initialize wolfCrypt EC key. */
         if (wc_ecc_init_ex((ecc_key*)key->internal, heap, devId) != 0) {
-            WOLFSSL_MSG("wolfSSL_EC_KEY_new init ecc key failure");
+            CI_MSG("cI_EC_KEY_new init ecc key failure");
             err = 1;
         }
     }
 
     if (!err) {
         /* Group unknown at creation */
-        key->group = wolfSSL_EC_GROUP_new_by_curve_name(NID_undef);
+        key->group = cI_EC_GROUP_new_by_curve_name(NID_undef);
         if (key->group == NULL) {
-            WOLFSSL_MSG("wolfSSL_EC_KEY_new malloc WOLFSSL_EC_GROUP failure");
+            CI_MSG("cI_EC_KEY_new malloc CI_EC_GROUP failure");
             err = 1;
         }
     }
 
     if (!err) {
         /* Allocate a point as public key. */
-        key->pub_key = wolfSSL_EC_POINT_new(key->group);
+        key->pub_key = cI_EC_POINT_new(key->group);
         if (key->pub_key == NULL) {
-            WOLFSSL_MSG("wolfSSL_EC_POINT_new failure");
+            CI_MSG("cI_EC_POINT_new failure");
             err = 1;
         }
     }
 
     if (!err) {
         /* Allocate a BN as private key. */
-        key->priv_key = wolfSSL_BN_new();
+        key->priv_key = cI_BN_new();
         if (key->priv_key == NULL) {
-            WOLFSSL_MSG("wolfSSL_BN_new failure");
+            CI_MSG("cI_BN_new failure");
             err = 1;
         }
     }
 
     if (err) {
         /* Dispose of EC key on error. */
-        wolfSSL_EC_KEY_free(key);
+        cI_EC_KEY_free(key);
         key = NULL;
     }
     /* Return new EC key object. */
@@ -11682,9 +11682,9 @@ WOLFSSL_EC_KEY *wolfSSL_EC_KEY_new_ex(void* heap, int devId)
  * @return  New, allocated EC key on success.
  * @return  NULL on error.
  */
-WOLFSSL_EC_KEY *wolfSSL_EC_KEY_new(void)
+CI_EC_KEY *cI_EC_KEY_new(void)
 {
-    return wolfSSL_EC_KEY_new_ex(NULL, INVALID_DEVID);
+    return cI_EC_KEY_new_ex(NULL, INVALID_DEVID);
 }
 
 /* Create new EC key with the group having the specified numeric ID.
@@ -11693,17 +11693,17 @@ WOLFSSL_EC_KEY *wolfSSL_EC_KEY_new(void)
  * @return  New, allocated EC key on success.
  * @return  NULL on error.
  */
-WOLFSSL_EC_KEY *wolfSSL_EC_KEY_new_by_curve_name(int nid)
+CI_EC_KEY *cI_EC_KEY_new_by_curve_name(int nid)
 {
-    WOLFSSL_EC_KEY *key;
+    CI_EC_KEY *key;
     int err = 0;
 
-    WOLFSSL_ENTER("wolfSSL_EC_KEY_new_by_curve_name");
+    CI_ENTER("cI_EC_KEY_new_by_curve_name");
 
     /* Allocate empty, EC key. */
-    key = wolfSSL_EC_KEY_new();
+    key = cI_EC_KEY_new();
     if (key == NULL) {
-        WOLFSSL_MSG("wolfSSL_EC_KEY_new failure");
+        CI_MSG("cI_EC_KEY_new failure");
         err = 1;
     }
 
@@ -11711,7 +11711,7 @@ WOLFSSL_EC_KEY *wolfSSL_EC_KEY_new_by_curve_name(int nid)
         /* Set group to be nid. */
         ec_group_set_nid(key->group, nid);
         if (key->group->curve_idx == -1) {
-            wolfSSL_EC_KEY_free(key);
+            cI_EC_KEY_free(key);
             key = NULL;
         }
     }
@@ -11726,28 +11726,28 @@ WOLFSSL_EC_KEY *wolfSSL_EC_KEY_new_by_curve_name(int nid)
  *
  * @param [in] key  EC key to free.
  */
-void wolfSSL_EC_KEY_free(WOLFSSL_EC_KEY *key)
+void cI_EC_KEY_free(CI_EC_KEY *key)
 {
     int doFree = 0;
     int err;
 
     (void)err;
 
-    WOLFSSL_ENTER("wolfSSL_EC_KEY_free");
+    CI_ENTER("cI_EC_KEY_free");
 
     if (key != NULL) {
         void* heap = key->heap;
 
         /* Decrement reference count. */
-        wolfSSL_RefDec(&key->ref, &doFree, &err);
+        cI_RefDec(&key->ref, &doFree, &err);
         if (doFree) {
             /* Dispose of allocated reference counting data. */
-            wolfSSL_RefFree(&key->ref);
+            cI_RefFree(&key->ref);
 
             /* Dispose of private key. */
-            wolfSSL_BN_free(key->priv_key);
-            wolfSSL_EC_POINT_free(key->pub_key);
-            wolfSSL_EC_GROUP_free(key->group);
+            cI_BN_free(key->priv_key);
+            cI_EC_POINT_free(key->pub_key);
+            cI_EC_GROUP_free(key->group);
             if (key->internal != NULL) {
                 /* Dispose of wolfCrypt representation of EC key. */
                 wc_ecc_free((ecc_key*)key->internal);
@@ -11770,12 +11770,12 @@ void wolfSSL_EC_KEY_free(WOLFSSL_EC_KEY *key)
  * @return  1 on success
  * @return  0 on error
  */
-int wolfSSL_EC_KEY_up_ref(WOLFSSL_EC_KEY* key)
+int cI_EC_KEY_up_ref(CI_EC_KEY* key)
 {
     int err = 1;
 
     if (key != NULL) {
-        wolfSSL_RefInc(&key->ref, &err);
+        cI_RefInc(&key->ref, &err);
     }
 
     return !err;
@@ -11791,7 +11791,7 @@ int wolfSSL_EC_KEY_up_ref(WOLFSSL_EC_KEY* key)
  * @return  0 on success.
  * @return  Negative on error.
  */
-static int wolfssl_ec_key_int_copy(ecc_key* dst, const ecc_key* src)
+static int ci_ec_key_int_copy(ecc_key* dst, const ecc_key* src)
 {
     int ret;
 
@@ -11802,7 +11802,7 @@ static int wolfssl_ec_key_int_copy(ecc_key* dst, const ecc_key* src)
     ret = wc_ecc_copy_point((ecc_point*)&src->pubkey, &dst->pubkey);
 #endif
     if (ret != MP_OKAY) {
-        WOLFSSL_MSG("wc_ecc_copy_point error");
+        CI_MSG("wc_ecc_copy_point error");
     }
 
     if (ret == 0) {
@@ -11810,7 +11810,7 @@ static int wolfssl_ec_key_int_copy(ecc_key* dst, const ecc_key* src)
         ret = mp_copy(wc_ecc_key_get_priv((ecc_key*)src),
             wc_ecc_key_get_priv(dst));
         if (ret != MP_OKAY) {
-            WOLFSSL_MSG("mp_copy error");
+            CI_MSG("mp_copy error");
         }
     }
 
@@ -11819,7 +11819,7 @@ static int wolfssl_ec_key_int_copy(ecc_key* dst, const ecc_key* src)
         if (src->dp) {
             ret = wc_ecc_set_curve(dst, 0, src->dp->id);
             if (ret != 0) {
-                WOLFSSL_MSG("wc_ecc_set_curve error");
+                CI_MSG("wc_ecc_set_curve error");
             }
         }
     }
@@ -11835,7 +11835,7 @@ static int wolfssl_ec_key_int_copy(ecc_key* dst, const ecc_key* src)
     return ret;
 }
 
-/* Copies ecc_key into new WOLFSSL_EC_KEY object
+/* Copies ecc_key into new CI_EC_KEY object
  *
  * Copies the internal representation as well.
  *
@@ -11844,34 +11844,34 @@ static int wolfssl_ec_key_int_copy(ecc_key* dst, const ecc_key* src)
  * @return  EC key on success.
  * @return  NULL on error.
  */
-WOLFSSL_EC_KEY *wolfSSL_EC_KEY_dup(const WOLFSSL_EC_KEY *src)
+CI_EC_KEY *cI_EC_KEY_dup(const CI_EC_KEY *src)
 {
     int err = 0;
-    WOLFSSL_EC_KEY* newKey = NULL;
+    CI_EC_KEY* newKey = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_EC_KEY_dup");
+    CI_ENTER("cI_EC_KEY_dup");
 
     /* Validate EC key. */
     if ((src == NULL) || (src->internal == NULL) || (src->group == NULL) ||
          (src->pub_key == NULL) || (src->priv_key == NULL)) {
-        WOLFSSL_MSG("src NULL error");
+        CI_MSG("src NULL error");
         err = 1;
     }
 
     if (!err) {
         /* Create a new, empty key. */
-        newKey = wolfSSL_EC_KEY_new();
+        newKey = cI_EC_KEY_new();
         if (newKey == NULL) {
-            WOLFSSL_MSG("wolfSSL_EC_KEY_new error");
+            CI_MSG("cI_EC_KEY_new error");
             err = 1;
         }
     }
 
     if (!err) {
         /* Copy internal EC key. */
-        if (wolfssl_ec_key_int_copy((ecc_key*)newKey->internal,
+        if (ci_ec_key_int_copy((ecc_key*)newKey->internal,
                 (ecc_key*)src->internal) != 0) {
-            WOLFSSL_MSG("Copying internal EC key error");
+            CI_MSG("Copying internal EC key error");
             err = 1;
         }
     }
@@ -11880,11 +11880,11 @@ WOLFSSL_EC_KEY *wolfSSL_EC_KEY_dup(const WOLFSSL_EC_KEY *src)
         newKey->inSet = 1;
 
         /* Copy group */
-        err = wolfssl_ec_group_copy(newKey->group, src->group);
+        err = ci_ec_group_copy(newKey->group, src->group);
     }
     /* Copy public key. */
-    if ((!err) && (wolfSSL_EC_POINT_copy(newKey->pub_key, src->pub_key) != 1)) {
-        WOLFSSL_MSG("Copying EC public key error");
+    if ((!err) && (cI_EC_POINT_copy(newKey->pub_key, src->pub_key) != 1)) {
+        CI_MSG("Copying EC public key error");
         err = 1;
     }
 
@@ -11893,15 +11893,15 @@ WOLFSSL_EC_KEY *wolfSSL_EC_KEY_dup(const WOLFSSL_EC_KEY *src)
         newKey->pkcs8HeaderSz = src->pkcs8HeaderSz;
 
         /* Copy private key. */
-        if (wolfSSL_BN_copy(newKey->priv_key, src->priv_key) == NULL) {
-            WOLFSSL_MSG("Copying EC private key error");
+        if (cI_BN_copy(newKey->priv_key, src->priv_key) == NULL) {
+            CI_MSG("Copying EC private key error");
             err = 1;
         }
     }
 
     if (err) {
         /* Dispose of EC key on error. */
-        wolfSSL_EC_KEY_free(newKey);
+        cI_EC_KEY_free(newKey);
         newKey = NULL;
     }
     /* Return the new EC key. */
@@ -11929,18 +11929,18 @@ WOLFSSL_EC_KEY *wolfSSL_EC_KEY_dup(const WOLFSSL_EC_KEY *src)
  * @return  Allocated EC key on success.
  * @return  NULL on error.
  */
-WOLFSSL_EC_KEY *wolfSSL_o2i_ECPublicKey(WOLFSSL_EC_KEY **key,
+CI_EC_KEY *cI_o2i_ECPublicKey(CI_EC_KEY **key,
    const unsigned char **in, long len)
 {
     int err = 0;
-    WOLFSSL_EC_KEY* ret = NULL;
+    CI_EC_KEY* ret = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_o2i_ECPublicKey");
+    CI_ENTER("cI_o2i_ECPublicKey");
 
     /* Validate parameters: EC group needed to perform import. */
     if ((key == NULL) || (*key == NULL) || ((*key)->group == NULL) ||
             (in == NULL) || (*in == NULL) || (len <= 0)) {
-        WOLFSSL_MSG("wolfSSL_o2i_ECPublicKey Bad arguments");
+        CI_MSG("cI_o2i_ECPublicKey Bad arguments");
         err = 1;
     }
 
@@ -11949,9 +11949,9 @@ WOLFSSL_EC_KEY *wolfSSL_o2i_ECPublicKey(WOLFSSL_EC_KEY **key,
         ret = *key;
 
         /* Import point into public key field. */
-        if (wolfSSL_EC_POINT_oct2point(ret->group, ret->pub_key, *in,
+        if (cI_EC_POINT_oct2point(ret->group, ret->pub_key, *in,
                 (size_t)len, NULL) != 1) {
-            WOLFSSL_MSG("wolfSSL_EC_POINT_oct2point error");
+            CI_MSG("cI_EC_POINT_oct2point error");
             ret = NULL;
             err = 1;
         }
@@ -11976,24 +11976,24 @@ WOLFSSL_EC_KEY *wolfSSL_o2i_ECPublicKey(WOLFSSL_EC_KEY **key,
  * @return  Length of encoding in bytes on success.
  * @return  0 on error.
  */
-int wolfSSL_i2o_ECPublicKey(const WOLFSSL_EC_KEY *key, unsigned char **out)
+int cI_i2o_ECPublicKey(const CI_EC_KEY *key, unsigned char **out)
 {
     int ret = 1;
     size_t len = 0;
     int form = POINT_CONVERSION_UNCOMPRESSED;
 
-    WOLFSSL_ENTER("wolfSSL_i2o_ECPublicKey");
+    CI_ENTER("cI_i2o_ECPublicKey");
 
     /* Validate parameters. */
     if (key == NULL) {
-        WOLFSSL_MSG("wolfSSL_i2o_ECPublicKey Bad arguments");
+        CI_MSG("cI_i2o_ECPublicKey Bad arguments");
         ret = 0;
     }
 
     /* Ensure the external key data is set from the internal EC key. */
-    if ((ret == 1) && (!key->exSet) && (SetECKeyExternal((WOLFSSL_EC_KEY*)
+    if ((ret == 1) && (!key->exSet) && (SetECKeyExternal((CI_EC_KEY*)
             key) != 1)) {
-        WOLFSSL_MSG("SetECKeyExternal failure");
+        CI_MSG("SetECKeyExternal failure");
         ret = 0;
     }
 
@@ -12006,7 +12006,7 @@ int wolfSSL_i2o_ECPublicKey(const WOLFSSL_EC_KEY *key, unsigned char **out)
     #endif
 
         /* Calculate length of point encoding. */
-        len = wolfSSL_EC_POINT_point2oct(key->group, key->pub_key, form, NULL,
+        len = cI_EC_POINT_point2oct(key->group, key->pub_key, form, NULL,
             0, NULL);
     }
     /* Encode if length calculated and pointer supplied to update. */
@@ -12017,7 +12017,7 @@ int wolfSSL_i2o_ECPublicKey(const WOLFSSL_EC_KEY *key, unsigned char **out)
         if (*out == NULL) {
             tmp = (unsigned char*)XMALLOC(len, NULL, DYNAMIC_TYPE_OPENSSL);
             if (tmp == NULL) {
-                WOLFSSL_MSG("malloc failed");
+                CI_MSG("malloc failed");
                 ret = 0;
             }
         }
@@ -12027,7 +12027,7 @@ int wolfSSL_i2o_ECPublicKey(const WOLFSSL_EC_KEY *key, unsigned char **out)
         }
 
         /* Encode public key into buffer. */
-        if ((ret == 1) && (wolfSSL_EC_POINT_point2oct(key->group, key->pub_key,
+        if ((ret == 1) && (cI_EC_POINT_point2oct(key->group, key->pub_key,
                 form, tmp, len, NULL) == 0)) {
             ret = 0;
         }
@@ -12066,31 +12066,31 @@ int wolfSSL_i2o_ECPublicKey(const WOLFSSL_EC_KEY *key, unsigned char **out)
  * @return  Allocated EC key on success.
  * @return  NULL on error.
  */
-WOLFSSL_EC_KEY* wolfSSL_d2i_ECPrivateKey(WOLFSSL_EC_KEY** key,
+CI_EC_KEY* cI_d2i_ECPrivateKey(CI_EC_KEY** key,
     const unsigned char** in, long len)
 {
     int err = 0;
     word32 idx = 0;
-    WOLFSSL_EC_KEY* ret = NULL;
+    CI_EC_KEY* ret = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_d2i_ECPrivateKey");
+    CI_ENTER("cI_d2i_ECPrivateKey");
 
     /* Validate parameters. */
     if ((in == NULL) || (*in == NULL) || (len <= 0)) {
-        WOLFSSL_MSG("wolfSSL_d2i_ECPrivateKey Bad arguments");
+        CI_MSG("cI_d2i_ECPrivateKey Bad arguments");
         err = 1;
     }
 
     /* Create a new, empty EC key.  */
-    if ((!err) && ((ret = wolfSSL_EC_KEY_new()) == NULL)) {
-        WOLFSSL_MSG("wolfSSL_EC_KEY_new error");
+    if ((!err) && ((ret = cI_EC_KEY_new()) == NULL)) {
+        CI_MSG("cI_EC_KEY_new error");
         err = 1;
     }
 
     /* Decode the private key DER data into internal EC key. */
     if ((!err) && (wc_EccPrivateKeyDecode(*in, &idx, (ecc_key*)ret->internal,
             (word32)len) != 0)) {
-        WOLFSSL_MSG("wc_EccPrivateKeyDecode error");
+        CI_MSG("wc_EccPrivateKeyDecode error");
         err = 1;
     }
 
@@ -12100,7 +12100,7 @@ WOLFSSL_EC_KEY* wolfSSL_d2i_ECPrivateKey(WOLFSSL_EC_KEY** key,
 
         /* Set the EC key from the internal values. */
         if (SetECKeyExternal(ret) != 1) {
-            WOLFSSL_MSG("SetECKeyExternal error");
+            CI_MSG("SetECKeyExternal error");
             err = 1;
         }
     }
@@ -12116,7 +12116,7 @@ WOLFSSL_EC_KEY* wolfSSL_d2i_ECPrivateKey(WOLFSSL_EC_KEY** key,
 
     if (err && (ret != NULL)) {
         /* Dispose of allocated EC key. */
-        wolfSSL_EC_KEY_free(ret);
+        cI_EC_KEY_free(ret);
         ret = NULL;
     }
     return ret;
@@ -12132,23 +12132,23 @@ WOLFSSL_EC_KEY* wolfSSL_d2i_ECPrivateKey(WOLFSSL_EC_KEY** key,
  * @return  Length of DER encoding on success.
  * @return  0 on error.
  */
-int wolfSSL_i2d_ECPrivateKey(const WOLFSSL_EC_KEY *key, unsigned char **out)
+int cI_i2d_ECPrivateKey(const CI_EC_KEY *key, unsigned char **out)
 {
     int err = 0;
     word32 len = 0;
 
-    WOLFSSL_ENTER("wolfSSL_i2d_ECPrivateKey");
+    CI_ENTER("cI_i2d_ECPrivateKey");
 
     /* Validate parameters. */
     if (key == NULL) {
-        WOLFSSL_MSG("wolfSSL_i2d_ECPrivateKey Bad arguments");
+        CI_MSG("cI_i2d_ECPrivateKey Bad arguments");
         err = 1;
     }
 
     /* Update the internal EC key if not set. */
-    if ((!err) && (!key->inSet) && (SetECKeyInternal((WOLFSSL_EC_KEY*)key) !=
+    if ((!err) && (!key->inSet) && (SetECKeyInternal((CI_EC_KEY*)key) !=
             1)) {
-        WOLFSSL_MSG("SetECKeyInternal error");
+        CI_MSG("SetECKeyInternal error");
         err = 1;
     }
 
@@ -12156,7 +12156,7 @@ int wolfSSL_i2d_ECPrivateKey(const WOLFSSL_EC_KEY *key, unsigned char **out)
      * key. */
     if ((!err) && ((int)(len = (word32)wc_EccKeyDerSize((ecc_key*)key->internal,
            0)) <= 0)) {
-        WOLFSSL_MSG("wc_EccKeyDerSize error");
+        CI_MSG("wc_EccKeyDerSize error");
         err = 1;
     }
 
@@ -12181,7 +12181,7 @@ int wolfSSL_i2d_ECPrivateKey(const WOLFSSL_EC_KEY *key, unsigned char **out)
         /* Encode the internal EC key as a private key in DER format. */
         if ((!err) && wc_EccPrivateKeyToDer((ecc_key*)key->internal, *out,
                 len) < 0) {
-            WOLFSSL_MSG("wc_EccPrivateKeyToDer error");
+            CI_MSG("wc_EccPrivateKeyToDer error");
             err = 1;
         }
         else if (buf != *out) {
@@ -12209,11 +12209,11 @@ int wolfSSL_i2d_ECPrivateKey(const WOLFSSL_EC_KEY *key, unsigned char **out)
  * @return  1 on success.
  * @return  -1 on error.
  */
-int wolfSSL_EC_KEY_LoadDer(WOLFSSL_EC_KEY* key, const unsigned char* derBuf,
+int cI_EC_KEY_LoadDer(CI_EC_KEY* key, const unsigned char* derBuf,
                            int derSz)
 {
-    return wolfSSL_EC_KEY_LoadDer_ex(key, derBuf, derSz,
-        WOLFSSL_EC_KEY_LOAD_PRIVATE);
+    return cI_EC_KEY_LoadDer_ex(key, derBuf, derSz,
+        CI_EC_KEY_LOAD_PRIVATE);
 }
 
 /* Load private/public key into EC key from DER encoding.
@@ -12224,12 +12224,12 @@ int wolfSSL_EC_KEY_LoadDer(WOLFSSL_EC_KEY* key, const unsigned char* derBuf,
  * @param [in]      derBuf  Buffer holding DER encoding.
  * @param [in]      derSz   Size of DER encoding in bytes.
  * @param [in]      opt     Key type option. Valid values:
- *                            WOLFSSL_EC_KEY_LOAD_PRIVATE,
- *                            WOLFSSL_EC_KEY_LOAD_PUBLIC.
+ *                            CI_EC_KEY_LOAD_PRIVATE,
+ *                            CI_EC_KEY_LOAD_PUBLIC.
  * @return  1 on success.
  * @return  -1 on error.
  */
-int wolfSSL_EC_KEY_LoadDer_ex(WOLFSSL_EC_KEY* key, const unsigned char* derBuf,
+int cI_EC_KEY_LoadDer_ex(CI_EC_KEY* key, const unsigned char* derBuf,
                               int derSz, int opt)
 {
     int res = 1;
@@ -12237,16 +12237,16 @@ int wolfSSL_EC_KEY_LoadDer_ex(WOLFSSL_EC_KEY* key, const unsigned char* derBuf,
     word32 idx = 0;
     word32 algId;
 
-    WOLFSSL_ENTER("wolfSSL_EC_KEY_LoadDer");
+    CI_ENTER("cI_EC_KEY_LoadDer");
 
     /* Validate parameters. */
     if ((key == NULL) || (key->internal == NULL) || (derBuf == NULL) ||
             (derSz <= 0)) {
-        WOLFSSL_MSG("Bad function arguments");
+        CI_MSG("Bad function arguments");
         res = -1;
     }
-    if ((res == 1) && (opt != WOLFSSL_EC_KEY_LOAD_PRIVATE) &&
-            (opt != WOLFSSL_EC_KEY_LOAD_PUBLIC)) {
+    if ((res == 1) && (opt != CI_EC_KEY_LOAD_PRIVATE) &&
+            (opt != CI_EC_KEY_LOAD_PUBLIC)) {
         res = -1;
     }
 
@@ -12259,20 +12259,20 @@ int wolfSSL_EC_KEY_LoadDer_ex(WOLFSSL_EC_KEY* key, const unsigned char* derBuf,
          */
         if ((ret = ToTraditionalInline_ex((const byte*)derBuf, &idx,
                 (word32)derSz, &algId)) > 0) {
-            WOLFSSL_MSG("Found PKCS8 header");
+            CI_MSG("Found PKCS8 header");
             key->pkcs8HeaderSz = (word16)idx;
             res = 1;
         }
         /* Error out on parsing error. */
         else if (ret != WC_NO_ERR_TRACE(ASN_PARSE_E)) {
-            WOLFSSL_MSG("Unexpected error with trying to remove PKCS8 header");
+            CI_MSG("Unexpected error with trying to remove PKCS8 header");
             res = -1;
         }
     }
 
     if (res == 1) {
         /* Load into internal EC key based on key type option. */
-        if (opt == WOLFSSL_EC_KEY_LOAD_PRIVATE) {
+        if (opt == CI_EC_KEY_LOAD_PRIVATE) {
             ret = wc_EccPrivateKeyDecode(derBuf, &idx, (ecc_key*)key->internal,
                 (word32)derSz);
         }
@@ -12308,12 +12308,12 @@ int wolfSSL_EC_KEY_LoadDer_ex(WOLFSSL_EC_KEY* key, const unsigned char* derBuf,
             }
         }
         if (ret < 0) {
-            /* Error returned from wolfSSL. */
-            if (opt == WOLFSSL_EC_KEY_LOAD_PRIVATE) {
-                WOLFSSL_MSG("wc_EccPrivateKeyDecode failed");
+            /* Error returned from cI. */
+            if (opt == CI_EC_KEY_LOAD_PRIVATE) {
+                CI_MSG("wc_EccPrivateKeyDecode failed");
             }
             else {
-                WOLFSSL_MSG("wc_EccPublicKeyDecode failed");
+                CI_MSG("wc_EccPublicKeyDecode failed");
             }
             res = -1;
         }
@@ -12324,7 +12324,7 @@ int wolfSSL_EC_KEY_LoadDer_ex(WOLFSSL_EC_KEY* key, const unsigned char* derBuf,
 
     /* Set the external EC key based on value in internal. */
     if ((res == 1) && (SetECKeyExternal(key) != 1)) {
-        WOLFSSL_MSG("SetECKeyExternal failed");
+        CI_MSG("SetECKeyExternal failed");
         res = -1;
     }
 
@@ -12336,7 +12336,7 @@ int wolfSSL_EC_KEY_LoadDer_ex(WOLFSSL_EC_KEY* key, const unsigned char* derBuf,
  */
 
 #ifdef HAVE_ECC_KEY_EXPORT
-#if defined(WOLFSSL_KEY_GEN) && (!defined(NO_FILESYSTEM) || !defined(NO_BIO))
+#if defined(CI_KEY_GEN) && (!defined(NO_FILESYSTEM) || !defined(NO_BIO))
 /* Encode the EC public key as DER.
  *
  * @param [in]  key   EC key to encode.
@@ -12345,7 +12345,7 @@ int wolfSSL_EC_KEY_LoadDer_ex(WOLFSSL_EC_KEY* key, const unsigned char* derBuf,
  * @return  Size of encoding on success.
  * @return  0 on error.
  */
-static int wolfssl_ec_key_to_pubkey_der(WOLFSSL_EC_KEY* key,
+static int ci_ec_key_to_pubkey_der(CI_EC_KEY* key,
     unsigned char** der, void* heap)
 {
     int sz;
@@ -12356,22 +12356,22 @@ static int wolfssl_ec_key_to_pubkey_der(WOLFSSL_EC_KEY* key,
     /* Calculate encoded size to allocate. */
     sz = wc_EccPublicKeyDerSize((ecc_key*)key->internal, 1);
     if (sz <= 0) {
-        WOLFSSL_MSG("wc_EccPublicKeyDerSize failed");
+        CI_MSG("wc_EccPublicKeyDerSize failed");
         sz = 0;
     }
     if (sz > 0) {
         /* Allocate memory to hold encoding. */
         buf = (byte*)XMALLOC((size_t)sz, heap, DYNAMIC_TYPE_TMP_BUFFER);
         if (buf == NULL) {
-            WOLFSSL_MSG("malloc failed");
+            CI_MSG("malloc failed");
             sz = 0;
         }
     }
     if (sz > 0) {
-        /* Encode public key to DER using wolfSSL.  */
+        /* Encode public key to DER using cI.  */
         sz = wc_EccPublicKeyToDer((ecc_key*)key->internal, buf, (word32)sz, 1);
         if (sz < 0) {
-            WOLFSSL_MSG("wc_EccPublicKeyToDer failed");
+            CI_MSG("wc_EccPublicKeyToDer failed");
             sz = 0;
         }
     }
@@ -12389,7 +12389,7 @@ static int wolfssl_ec_key_to_pubkey_der(WOLFSSL_EC_KEY* key,
 }
 #endif
 
-#if !defined(NO_FILESYSTEM) && defined(WOLFSSL_KEY_GEN)
+#if !defined(NO_FILESYSTEM) && defined(CI_KEY_GEN)
 /*
  * Return code compliant with OpenSSL.
  *
@@ -12398,22 +12398,22 @@ static int wolfssl_ec_key_to_pubkey_der(WOLFSSL_EC_KEY* key,
  * @return  1 on success.
  * @return  0 on error.
  */
-int wolfSSL_PEM_write_EC_PUBKEY(XFILE fp, WOLFSSL_EC_KEY* key)
+int cI_PEM_write_EC_PUBKEY(XFILE fp, CI_EC_KEY* key)
 {
     int ret = 1;
     unsigned char* derBuf = NULL;
     int derSz = 0;
 
-    WOLFSSL_ENTER("wolfSSL_PEM_write_EC_PUBKEY");
+    CI_ENTER("cI_PEM_write_EC_PUBKEY");
 
     /* Validate parameters. */
     if ((fp == XBADFILE) || (key == NULL)) {
-        WOLFSSL_MSG("Bad argument.");
+        CI_MSG("Bad argument.");
         return 0;
     }
 
     /* Encode public key in EC key as DER. */
-    derSz = wolfssl_ec_key_to_pubkey_der(key, &derBuf, key->heap);
+    derSz = ci_ec_key_to_pubkey_der(key, &derBuf, key->heap);
     if (derSz == 0) {
         ret = 0;
     }
@@ -12427,7 +12427,7 @@ int wolfSSL_PEM_write_EC_PUBKEY(XFILE fp, WOLFSSL_EC_KEY* key)
     /* Dispose of any dynamically allocated data. */
     XFREE(derBuf, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
 
-    WOLFSSL_LEAVE("wolfSSL_PEM_write_EC_PUBKEY", ret);
+    CI_LEAVE("cI_PEM_write_EC_PUBKEY", ret);
 
     return ret;
 }
@@ -12445,15 +12445,15 @@ int wolfSSL_PEM_write_EC_PUBKEY(XFILE fp, WOLFSSL_EC_KEY* key)
  * @return  New EC key object on success.
  * @return  NULL on error.
  */
-WOLFSSL_EC_KEY* wolfSSL_PEM_read_bio_EC_PUBKEY(WOLFSSL_BIO* bio,
-    WOLFSSL_EC_KEY** out, wc_pem_password_cb* cb, void *pass)
+CI_EC_KEY* cI_PEM_read_bio_EC_PUBKEY(CI_BIO* bio,
+    CI_EC_KEY** out, wc_pem_password_cb* cb, void *pass)
 {
     int             err = 0;
-    WOLFSSL_EC_KEY* ec = NULL;
+    CI_EC_KEY* ec = NULL;
     DerBuffer*      der = NULL;
     int             keyFormat = 0;
 
-    WOLFSSL_ENTER("wolfSSL_PEM_read_bio_EC_PUBKEY");
+    CI_ENTER("cI_PEM_read_bio_EC_PUBKEY");
 
     /* Validate parameters. */
     if (bio == NULL) {
@@ -12462,7 +12462,7 @@ WOLFSSL_EC_KEY* wolfSSL_PEM_read_bio_EC_PUBKEY(WOLFSSL_BIO* bio,
 
     if (!err) {
         /* Create an empty EC key. */
-        ec = wolfSSL_EC_KEY_new();
+        ec = cI_EC_KEY_new();
         if (ec == NULL) {
             err = 1;
         }
@@ -12473,16 +12473,16 @@ WOLFSSL_EC_KEY* wolfSSL_PEM_read_bio_EC_PUBKEY(WOLFSSL_BIO* bio,
         err = 1;
     }
     /* Load the EC key with the public key from the DER encoding. */
-    if ((!err) && (wolfSSL_EC_KEY_LoadDer_ex(ec, der->buffer, (int)der->length,
-            WOLFSSL_EC_KEY_LOAD_PUBLIC) != 1)) {
-        WOLFSSL_ERROR_MSG("Error loading DER buffer into WOLFSSL_EC_KEY");
+    if ((!err) && (cI_EC_KEY_LoadDer_ex(ec, der->buffer, (int)der->length,
+            CI_EC_KEY_LOAD_PUBLIC) != 1)) {
+        CI_ERROR_MSG("Error loading DER buffer into CI_EC_KEY");
         err = 1;
     }
 
     /* Dispose of dynamically allocated data not needed anymore. */
     FreeDer(&der);
     if (err) {
-        wolfSSL_EC_KEY_free(ec);
+        cI_EC_KEY_free(ec);
         ec = NULL;
     }
 
@@ -12503,15 +12503,15 @@ WOLFSSL_EC_KEY* wolfSSL_PEM_read_bio_EC_PUBKEY(WOLFSSL_BIO* bio,
  * @return  New EC key object on success.
  * @return  NULL on error.
  */
-WOLFSSL_EC_KEY* wolfSSL_PEM_read_bio_ECPrivateKey(WOLFSSL_BIO* bio,
-   WOLFSSL_EC_KEY** out, wc_pem_password_cb* cb, void *pass)
+CI_EC_KEY* cI_PEM_read_bio_ECPrivateKey(CI_BIO* bio,
+   CI_EC_KEY** out, wc_pem_password_cb* cb, void *pass)
 {
     int             err = 0;
-    WOLFSSL_EC_KEY* ec = NULL;
+    CI_EC_KEY* ec = NULL;
     DerBuffer*      der = NULL;
     int             keyFormat = 0;
 
-    WOLFSSL_ENTER("wolfSSL_PEM_read_bio_ECPrivateKey");
+    CI_ENTER("cI_PEM_read_bio_ECPrivateKey");
 
     /* Validate parameters. */
     if (bio == NULL) {
@@ -12520,7 +12520,7 @@ WOLFSSL_EC_KEY* wolfSSL_PEM_read_bio_ECPrivateKey(WOLFSSL_BIO* bio,
 
     if (!err) {
         /* Create an empty EC key. */
-        ec = wolfSSL_EC_KEY_new();
+        ec = cI_EC_KEY_new();
         if (ec == NULL) {
             err = 1;
         }
@@ -12534,20 +12534,20 @@ WOLFSSL_EC_KEY* wolfSSL_PEM_read_bio_ECPrivateKey(WOLFSSL_BIO* bio,
         err = 1;
     }
     if (keyFormat != ECDSAk) {
-        WOLFSSL_ERROR_MSG("Error not EC key format");
+        CI_ERROR_MSG("Error not EC key format");
         err = 1;
     }
     /* Load the EC key with the private key from the DER encoding. */
-    if ((!err) && (wolfSSL_EC_KEY_LoadDer_ex(ec, der->buffer, (int)der->length,
-            WOLFSSL_EC_KEY_LOAD_PRIVATE) != 1)) {
-        WOLFSSL_ERROR_MSG("Error loading DER buffer into WOLFSSL_EC_KEY");
+    if ((!err) && (cI_EC_KEY_LoadDer_ex(ec, der->buffer, (int)der->length,
+            CI_EC_KEY_LOAD_PRIVATE) != 1)) {
+        CI_ERROR_MSG("Error loading DER buffer into CI_EC_KEY");
         err = 1;
     }
 
     /* Dispose of dynamically allocated data not needed anymore. */
     FreeDer(&der);
     if (err) {
-        wolfSSL_EC_KEY_free(ec);
+        cI_EC_KEY_free(ec);
         ec = NULL;
     }
 
@@ -12559,7 +12559,7 @@ WOLFSSL_EC_KEY* wolfSSL_PEM_read_bio_ECPrivateKey(WOLFSSL_BIO* bio,
 }
 #endif /* !NO_BIO */
 
-#if defined(WOLFSSL_KEY_GEN) && defined(HAVE_ECC_KEY_EXPORT)
+#if defined(CI_KEY_GEN) && defined(HAVE_ECC_KEY_EXPORT)
 #ifndef NO_BIO
 /* Write out the EC public key as PEM to the BIO.
  *
@@ -12568,22 +12568,22 @@ WOLFSSL_EC_KEY* wolfSSL_PEM_read_bio_ECPrivateKey(WOLFSSL_BIO* bio,
  * @return  1 on success.
  * @return  0 on error.
  */
-int wolfSSL_PEM_write_bio_EC_PUBKEY(WOLFSSL_BIO* bio, WOLFSSL_EC_KEY* ec)
+int cI_PEM_write_bio_EC_PUBKEY(CI_BIO* bio, CI_EC_KEY* ec)
 {
     int ret = 1;
     unsigned char* derBuf = NULL;
     int derSz = 0;
 
-    WOLFSSL_ENTER("wolfSSL_PEM_write_bio_EC_PUBKEY");
+    CI_ENTER("cI_PEM_write_bio_EC_PUBKEY");
 
     /* Validate parameters. */
     if ((bio == NULL) || (ec == NULL)) {
-        WOLFSSL_MSG("Bad Function Arguments");
+        CI_MSG("Bad Function Arguments");
         return 0;
     }
 
     /* Encode public key in EC key as DER. */
-    derSz = wolfssl_ec_key_to_pubkey_der(ec, &derBuf, ec->heap);
+    derSz = ci_ec_key_to_pubkey_der(ec, &derBuf, ec->heap);
     if (derSz == 0) {
         ret = 0;
     }
@@ -12615,7 +12615,7 @@ int wolfSSL_PEM_write_bio_EC_PUBKEY(WOLFSSL_BIO* bio, WOLFSSL_EC_KEY* ec)
  * @return  1 on success.
  * @return  0 on error.
  */
-int wolfSSL_PEM_write_bio_ECPrivateKey(WOLFSSL_BIO* bio, WOLFSSL_EC_KEY* ec,
+int cI_PEM_write_bio_ECPrivateKey(CI_BIO* bio, CI_EC_KEY* ec,
     const EVP_CIPHER* cipher, unsigned char* passwd, int passwdSz,
     wc_pem_password_cb* cb, void* arg)
 {
@@ -12632,13 +12632,13 @@ int wolfSSL_PEM_write_bio_ECPrivateKey(WOLFSSL_BIO* bio, WOLFSSL_EC_KEY* ec,
     }
 
     /* Write EC private key to PEM. */
-    if ((ret == 1) && (wolfSSL_PEM_write_mem_ECPrivateKey(ec, cipher, passwd,
+    if ((ret == 1) && (cI_PEM_write_mem_ECPrivateKey(ec, cipher, passwd,
             passwdSz, &pem, &pLen) != 1)) {
        ret = 0;
     }
     /* Write PEM to BIO. */
-    if ((ret == 1) && (wolfSSL_BIO_write(bio, pem, pLen) != pLen)) {
-        WOLFSSL_ERROR_MSG("EC private key BIO write failed");
+    if ((ret == 1) && (cI_BIO_write(bio, pem, pLen) != pLen)) {
+        CI_ERROR_MSG("EC private key BIO write failed");
         ret = 0;
     }
 
@@ -12663,31 +12663,31 @@ int wolfSSL_PEM_write_bio_ECPrivateKey(WOLFSSL_BIO* bio, WOLFSSL_EC_KEY* ec,
  * @return  1 on success.
  * @return  0 on error.
  */
-int wolfSSL_PEM_write_mem_ECPrivateKey(WOLFSSL_EC_KEY* ec,
+int cI_PEM_write_mem_ECPrivateKey(CI_EC_KEY* ec,
     const EVP_CIPHER* cipher, unsigned char* passwd, int passwdSz,
     unsigned char **pem, int *pLen)
 {
-#if defined(WOLFSSL_PEM_TO_DER) || defined(WOLFSSL_DER_TO_PEM)
+#if defined(CI_PEM_TO_DER) || defined(CI_DER_TO_PEM)
     int ret = 1;
     byte* derBuf = NULL;
     word32 der_max_len = 0;
     int derSz = 0;
 
-    WOLFSSL_MSG("wolfSSL_PEM_write_mem_ECPrivateKey");
+    CI_MSG("cI_PEM_write_mem_ECPrivateKey");
 
     /* Validate parameters. */
     if ((pem == NULL) || (pLen == NULL) || (ec == NULL) ||
             (ec->internal == NULL)) {
-        WOLFSSL_MSG("Bad function arguments");
+        CI_MSG("Bad function arguments");
         ret = 0;
     }
 
     /* Ensure internal EC key is set from external. */
     if ((ret == 1) && (ec->inSet == 0)) {
-        WOLFSSL_MSG("No ECC internal set, do it");
+        CI_MSG("No ECC internal set, do it");
 
         if (SetECKeyInternal(ec) != 1) {
-            WOLFSSL_MSG("SetECKeyInternal failed");
+            CI_MSG("SetECKeyInternal failed");
             ret = 0;
         }
     }
@@ -12702,7 +12702,7 @@ int wolfSSL_PEM_write_mem_ECPrivateKey(WOLFSSL_EC_KEY* ec,
         derBuf = (byte*)XMALLOC((size_t)der_max_len, NULL,
             DYNAMIC_TYPE_TMP_BUFFER);
         if (derBuf == NULL) {
-            WOLFSSL_MSG("malloc failed");
+            CI_MSG("malloc failed");
             ret = 0;
         }
     }
@@ -12711,7 +12711,7 @@ int wolfSSL_PEM_write_mem_ECPrivateKey(WOLFSSL_EC_KEY* ec,
         /* Encode EC private key as DER. */
         derSz = wc_EccKeyToDer((ecc_key*)ec->internal, derBuf, der_max_len);
         if (derSz < 0) {
-            WOLFSSL_MSG("wc_EccKeyToDer failed");
+            CI_MSG("wc_EccKeyToDer failed");
             XFREE(derBuf, NULL, DYNAMIC_TYPE_DER);
             ret = 0;
         }
@@ -12720,7 +12720,7 @@ int wolfSSL_PEM_write_mem_ECPrivateKey(WOLFSSL_EC_KEY* ec,
     /* Convert DER to PEM - possibly encrypting. */
     if ((ret == 1) && (der_to_enc_pem_alloc(derBuf, derSz, cipher, passwd,
             passwdSz, ECC_PRIVATEKEY_TYPE, NULL, pem, pLen) != 1)) {
-        WOLFSSL_ERROR_MSG("der_to_enc_pem_alloc failed");
+        CI_ERROR_MSG("der_to_enc_pem_alloc failed");
         ret = 0;
     }
 
@@ -12733,7 +12733,7 @@ int wolfSSL_PEM_write_mem_ECPrivateKey(WOLFSSL_EC_KEY* ec,
     (void)pem;
     (void)pLen;
     return 0;
-#endif /* WOLFSSL_PEM_TO_DER || WOLFSSL_DER_TO_PEM */
+#endif /* CI_PEM_TO_DER || CI_DER_TO_PEM */
 }
 
 #ifndef NO_FILESYSTEM
@@ -12752,7 +12752,7 @@ int wolfSSL_PEM_write_mem_ECPrivateKey(WOLFSSL_EC_KEY* ec,
  * @return  1 on success.
  * @return  0 on error.
  */
-int wolfSSL_PEM_write_ECPrivateKey(XFILE fp, WOLFSSL_EC_KEY *ec,
+int cI_PEM_write_ECPrivateKey(XFILE fp, CI_EC_KEY *ec,
     const EVP_CIPHER *cipher, unsigned char *passwd, int passwdSz,
     wc_pem_password_cb *cb, void *pass)
 {
@@ -12763,24 +12763,24 @@ int wolfSSL_PEM_write_ECPrivateKey(XFILE fp, WOLFSSL_EC_KEY *ec,
     (void)cb;
     (void)pass;
 
-    WOLFSSL_MSG("wolfSSL_PEM_write_ECPrivateKey");
+    CI_MSG("cI_PEM_write_ECPrivateKey");
 
     /* Validate parameters. */
     if ((fp == XBADFILE) || (ec == NULL) || (ec->internal == NULL)) {
-        WOLFSSL_MSG("Bad function arguments");
+        CI_MSG("Bad function arguments");
         ret = 0;
     }
 
     /* Write EC private key to PEM. */
-    if ((ret == 1) && (wolfSSL_PEM_write_mem_ECPrivateKey(ec, cipher, passwd,
+    if ((ret == 1) && (cI_PEM_write_mem_ECPrivateKey(ec, cipher, passwd,
             passwdSz, &pem, &pLen) != 1)) {
-        WOLFSSL_MSG("wolfSSL_PEM_write_mem_ECPrivateKey failed");
+        CI_MSG("cI_PEM_write_mem_ECPrivateKey failed");
         ret = 0;
     }
 
     /* Write out to file the PEM encoding of the EC private key. */
     if ((ret == 1) && ((int)XFWRITE(pem, 1, (size_t)pLen, fp) != pLen)) {
-        WOLFSSL_MSG("ECC private key file write failed");
+        CI_MSG("ECC private key file write failed");
         ret = 0;
     }
 
@@ -12791,7 +12791,7 @@ int wolfSSL_PEM_write_ECPrivateKey(XFILE fp, WOLFSSL_EC_KEY *ec,
 }
 
 #endif /* NO_FILESYSTEM */
-#endif /* WOLFSSL_KEY_GEN && HAVE_ECC_KEY_EXPORT */
+#endif /* CI_KEY_GEN && HAVE_ECC_KEY_EXPORT */
 
 /*
  * EC key print APIs
@@ -12809,13 +12809,13 @@ int wolfSSL_PEM_write_ECPrivateKey(XFILE fp, WOLFSSL_EC_KEY *ec,
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_EC_KEY_print_fp(XFILE fp, WOLFSSL_EC_KEY* key, int indent)
+int cI_EC_KEY_print_fp(XFILE fp, CI_EC_KEY* key, int indent)
 {
     int ret = 1;
     int bits = 0;
     int priv = 0;
 
-    WOLFSSL_ENTER("wolfSSL_EC_KEY_print_fp");
+    CI_ENTER("cI_EC_KEY_print_fp");
 
     /* Validate parameters. */
     if ((fp == XBADFILE) || (key == NULL) || (key->group == NULL) ||
@@ -12825,9 +12825,9 @@ int wolfSSL_EC_KEY_print_fp(XFILE fp, WOLFSSL_EC_KEY* key, int indent)
 
     if (ret == 1) {
         /* Get EC groups order size in bits. */
-        bits = wolfSSL_EC_GROUP_order_bits(key->group);
+        bits = cI_EC_GROUP_order_bits(key->group);
         if (bits <= 0) {
-            WOLFSSL_MSG("Failed to get group order bits.");
+            CI_MSG("Failed to get group order bits.");
             ret = 0;
         }
     }
@@ -12835,7 +12835,7 @@ int wolfSSL_EC_KEY_print_fp(XFILE fp, WOLFSSL_EC_KEY* key, int indent)
         const char* keyType;
 
         /* Determine whether this is a private or public key. */
-        if ((key->priv_key != NULL) && (!wolfSSL_BN_is_zero(key->priv_key))) {
+        if ((key->priv_key != NULL) && (!cI_BN_is_zero(key->priv_key))) {
             keyType = "Private-Key";
             priv = 1;
         }
@@ -12855,25 +12855,25 @@ int wolfSSL_EC_KEY_print_fp(XFILE fp, WOLFSSL_EC_KEY* key, int indent)
     /* Check for public key data in EC key. */
     if ((ret == 1) && (key->pub_key != NULL) && (key->pub_key->exSet)) {
         /* Get the public key point as one BN. */
-        WOLFSSL_BIGNUM* pubBn = wolfSSL_EC_POINT_point2bn(key->group,
+        CI_BIGNUM* pubBn = cI_EC_POINT_point2bn(key->group,
             key->pub_key, POINT_CONVERSION_UNCOMPRESSED, NULL, NULL);
         if (pubBn == NULL) {
-            WOLFSSL_MSG("wolfSSL_EC_POINT_point2bn failed.");
+            CI_MSG("cI_EC_POINT_point2bn failed.");
             ret = 0;
         }
         else {
             /* Print the public key in a BN. */
             ret = pk_bn_field_print_fp(fp, indent, "pub", pubBn);
-            wolfSSL_BN_free(pubBn);
+            cI_BN_free(pubBn);
         }
     }
     if (ret == 1) {
         /* Get the NID of the group. */
-        int nid = wolfSSL_EC_GROUP_get_curve_name(key->group);
+        int nid = cI_EC_GROUP_get_curve_name(key->group);
         if (nid > 0) {
             /* Convert the NID into a long name and NIST name. */
-            const char* curve = wolfSSL_OBJ_nid2ln(nid);
-            const char* nistName = wolfSSL_EC_curve_nid2nist(nid);
+            const char* curve = cI_OBJ_nid2ln(nid);
+            const char* nistName = cI_EC_curve_nid2nist(nid);
 
             /* Print OID name if known. */
             if ((curve != NULL) &&
@@ -12890,7 +12890,7 @@ int wolfSSL_EC_KEY_print_fp(XFILE fp, WOLFSSL_EC_KEY* key, int indent)
     }
 
 
-    WOLFSSL_LEAVE("wolfSSL_EC_KEY_print_fp", ret);
+    CI_LEAVE("cI_EC_KEY_print_fp", ret);
 
     return ret;
 }
@@ -12904,21 +12904,21 @@ int wolfSSL_EC_KEY_print_fp(XFILE fp, WOLFSSL_EC_KEY* key, int indent)
 
 /* Set data of internal, wolfCrypt EC key object into EC key.
  *
- * EC_KEY wolfSSL -> OpenSSL
+ * EC_KEY cI -> OpenSSL
  *
  * @param [in, out] p  EC key to update.
  * @return  1 on success.
  * @return  -1 on failure.
  */
-int SetECKeyExternal(WOLFSSL_EC_KEY* eckey)
+int SetECKeyExternal(CI_EC_KEY* eckey)
 {
     int ret = 1;
 
-    WOLFSSL_ENTER("SetECKeyExternal");
+    CI_ENTER("SetECKeyExternal");
 
     /* Validate parameter. */
     if ((eckey == NULL) || (eckey->internal == NULL)) {
-        WOLFSSL_MSG("ec key NULL error");
+        CI_MSG("ec key NULL error");
         ret = -1;
     }
     else {
@@ -12933,22 +12933,22 @@ int SetECKeyExternal(WOLFSSL_EC_KEY* eckey)
             /* Copy internal public point from internal key's public point. */
             if (wc_ecc_copy_point(&key->pubkey,
                     (ecc_point*)eckey->pub_key->internal) != MP_OKAY) {
-                WOLFSSL_MSG("SetECKeyExternal ecc_copy_point failed");
+                CI_MSG("SetECKeyExternal ecc_copy_point failed");
                 ret = -1;
             }
 
             /* Set external public key from internal wolfCrypt, public key. */
             if ((ret == 1) && (ec_point_external_set(eckey->pub_key) != 1)) {
-                WOLFSSL_MSG("SetECKeyExternal ec_point_external_set failed");
+                CI_MSG("SetECKeyExternal ec_point_external_set failed");
                 ret = -1;
             }
         }
 
         /* set the external privkey */
         if ((ret == 1) && (key->type == ECC_PRIVATEKEY) &&
-                (wolfssl_bn_set_value(&eckey->priv_key,
+                (ci_bn_set_value(&eckey->priv_key,
                 wc_ecc_key_get_priv(key)) != 1)) {
-            WOLFSSL_MSG("ec priv key error");
+            CI_MSG("ec priv key error");
             ret = -1;
         }
 
@@ -12967,16 +12967,16 @@ int SetECKeyExternal(WOLFSSL_EC_KEY* eckey)
  * @return  1 on success.
  * @return  -1 on failure.
  */
-int SetECKeyInternal(WOLFSSL_EC_KEY* eckey)
+int SetECKeyInternal(CI_EC_KEY* eckey)
 {
     int ret = 1;
 
-    WOLFSSL_ENTER("SetECKeyInternal");
+    CI_ENTER("SetECKeyInternal");
 
     /* Validate parameter. */
     if ((eckey == NULL) || (eckey->internal == NULL) ||
             (eckey->group == NULL)) {
-        WOLFSSL_MSG("ec key NULL error");
+        CI_MSG("ec key NULL error");
         ret = -1;
     }
     else {
@@ -12986,7 +12986,7 @@ int SetECKeyInternal(WOLFSSL_EC_KEY* eckey)
         /* Validate group. */
         if ((eckey->group->curve_idx < 0) ||
             (wc_ecc_is_valid_idx(eckey->group->curve_idx) == 0)) {
-            WOLFSSL_MSG("invalid curve idx");
+            CI_MSG("invalid curve idx");
             ret = -1;
         }
 
@@ -12999,14 +12999,14 @@ int SetECKeyInternal(WOLFSSL_EC_KEY* eckey)
         /* Set public key (point). */
         if ((ret == 1) && pubSet) {
             if (ec_point_internal_set(eckey->pub_key) != 1) {
-                WOLFSSL_MSG("ec key pub error");
+                CI_MSG("ec key pub error");
                 ret = -1;
             }
             /* Copy public point to key. */
             if ((ret == 1) && (wc_ecc_copy_point(
                     (ecc_point*)eckey->pub_key->internal, &key->pubkey) !=
                     MP_OKAY)) {
-                WOLFSSL_MSG("wc_ecc_copy_point error");
+                CI_MSG("wc_ecc_copy_point error");
                 ret = -1;
             }
 
@@ -13018,9 +13018,9 @@ int SetECKeyInternal(WOLFSSL_EC_KEY* eckey)
 
         /* set privkey */
         if ((ret == 1) && (eckey->priv_key != NULL)) {
-            if (wolfssl_bn_get_value(eckey->priv_key,
+            if (ci_bn_get_value(eckey->priv_key,
                     wc_ecc_key_get_priv(key)) != 1) {
-                WOLFSSL_MSG("ec key priv error");
+                CI_MSG("ec key priv error");
                 ret = -1;
             }
             /* private key */
@@ -13047,7 +13047,7 @@ int SetECKeyInternal(WOLFSSL_EC_KEY* eckey)
  * @return  Point conversion format on success.
  * @return  -1 on error.
  */
-point_conversion_form_t wolfSSL_EC_KEY_get_conv_form(const WOLFSSL_EC_KEY* key)
+point_conversion_form_t cI_EC_KEY_get_conv_form(const CI_EC_KEY* key)
 {
     int ret = -1;
 
@@ -13065,10 +13065,10 @@ point_conversion_form_t wolfSSL_EC_KEY_get_conv_form(const WOLFSSL_EC_KEY* key)
  *                          POINT_CONVERSION_UNCOMPRESSED,
  *                          POINT_CONVERSION_COMPRESSED (when HAVE_COMP_KEY)
  */
-void wolfSSL_EC_KEY_set_conv_form(WOLFSSL_EC_KEY *key, int form)
+void cI_EC_KEY_set_conv_form(CI_EC_KEY *key, int form)
 {
     if (key == NULL) {
-        WOLFSSL_MSG("Key passed in NULL");
+        CI_MSG("Key passed in NULL");
     }
     else if (form == POINT_CONVERSION_UNCOMPRESSED
 #ifdef HAVE_COMP_KEY
@@ -13078,7 +13078,7 @@ void wolfSSL_EC_KEY_set_conv_form(WOLFSSL_EC_KEY *key, int form)
         key->form = (unsigned char)form;
     }
     else {
-        WOLFSSL_MSG("Incorrect form or HAVE_COMP_KEY not compiled in");
+        CI_MSG("Incorrect form or HAVE_COMP_KEY not compiled in");
     }
 }
 
@@ -13088,11 +13088,11 @@ void wolfSSL_EC_KEY_set_conv_form(WOLFSSL_EC_KEY *key, int form)
  * @return  EC group object on success.
  * @return  NULL when key is NULL.
  */
-const WOLFSSL_EC_GROUP *wolfSSL_EC_KEY_get0_group(const WOLFSSL_EC_KEY *key)
+const CI_EC_GROUP *cI_EC_KEY_get0_group(const CI_EC_KEY *key)
 {
-    WOLFSSL_EC_GROUP* group = NULL;
+    CI_EC_GROUP* group = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_EC_KEY_get0_group");
+    CI_ENTER("cI_EC_KEY_get0_group");
 
     if (key != NULL) {
         group = key->group;
@@ -13101,18 +13101,18 @@ const WOLFSSL_EC_GROUP *wolfSSL_EC_KEY_get0_group(const WOLFSSL_EC_KEY *key)
     return group;
 }
 
-/* Set the group in WOLFSSL_EC_KEY
+/* Set the group in CI_EC_KEY
  *
  * @param [in, out] key    EC key to update.
  * @param [in]      group  EC group to copy.
  * @return  1 on success
  * @return  0 on failure.
  */
-int wolfSSL_EC_KEY_set_group(WOLFSSL_EC_KEY *key, WOLFSSL_EC_GROUP *group)
+int cI_EC_KEY_set_group(CI_EC_KEY *key, CI_EC_GROUP *group)
 {
     int ret = 1;
 
-    WOLFSSL_ENTER("wolfSSL_EC_KEY_set_group");
+    CI_ENTER("cI_EC_KEY_set_group");
 
     /* Validate parameters. */
     if ((key == NULL) || (group == NULL)) {
@@ -13122,10 +13122,10 @@ int wolfSSL_EC_KEY_set_group(WOLFSSL_EC_KEY *key, WOLFSSL_EC_GROUP *group)
     if (ret == 1) {
         /* Dispose of the current group. */
         if (key->group != NULL) {
-            wolfSSL_EC_GROUP_free(key->group);
+            cI_EC_GROUP_free(key->group);
         }
         /* Duplicate the passed in group into EC key. */
-        key->group = wolfSSL_EC_GROUP_dup(group);
+        key->group = cI_EC_GROUP_dup(group);
         if (key->group == NULL) {
             ret = 0;
         }
@@ -13140,18 +13140,18 @@ int wolfSSL_EC_KEY_set_group(WOLFSSL_EC_KEY *key, WOLFSSL_EC_GROUP *group)
  * @return  BN object on success.
  * @return  NULL when key is NULL or private key is not set.
  */
-WOLFSSL_BIGNUM *wolfSSL_EC_KEY_get0_private_key(const WOLFSSL_EC_KEY *key)
+CI_BIGNUM *cI_EC_KEY_get0_private_key(const CI_EC_KEY *key)
 {
-    WOLFSSL_BIGNUM* priv_key = NULL;
+    CI_BIGNUM* priv_key = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_EC_KEY_get0_private_key");
+    CI_ENTER("cI_EC_KEY_get0_private_key");
 
     /* Validate parameter. */
     if (key == NULL) {
-        WOLFSSL_MSG("wolfSSL_EC_KEY_get0_private_key Bad arguments");
+        CI_MSG("cI_EC_KEY_get0_private_key Bad arguments");
     }
     /* Only return private key if it is not 0. */
-    else if (!wolfSSL_BN_is_zero(key->priv_key)) {
+    else if (!cI_BN_is_zero(key->priv_key)) {
         priv_key = key->priv_key;
     }
 
@@ -13167,44 +13167,44 @@ WOLFSSL_BIGNUM *wolfSSL_EC_KEY_get0_private_key(const WOLFSSL_EC_KEY *key)
  * @return  1 on success
  * @return  0 on failure.
  */
-int wolfSSL_EC_KEY_set_private_key(WOLFSSL_EC_KEY *key,
-    const WOLFSSL_BIGNUM *priv_key)
+int cI_EC_KEY_set_private_key(CI_EC_KEY *key,
+    const CI_BIGNUM *priv_key)
 {
     int ret = 1;
 
-    WOLFSSL_ENTER("wolfSSL_EC_KEY_set_private_key");
+    CI_ENTER("cI_EC_KEY_set_private_key");
 
     /* Validate parameters. */
     if ((key == NULL) || (priv_key == NULL)) {
-        WOLFSSL_MSG("Bad arguments");
+        CI_MSG("Bad arguments");
         ret = 0;
     }
 
     /* Check for obvious invalid values. */
-    if (wolfSSL_BN_is_negative(priv_key) || wolfSSL_BN_is_zero(priv_key) ||
-            wolfSSL_BN_is_one(priv_key)) {
-        WOLFSSL_MSG("Invalid private key value");
+    if (cI_BN_is_negative(priv_key) || cI_BN_is_zero(priv_key) ||
+            cI_BN_is_one(priv_key)) {
+        CI_MSG("Invalid private key value");
         ret = 0;
     }
 
     if (ret == 1) {
         /* Free key if previously set. */
         if (key->priv_key != NULL) {
-            wolfSSL_BN_free(key->priv_key);
+            cI_BN_free(key->priv_key);
         }
 
         /* Duplicate the BN passed in. */
-        key->priv_key = wolfSSL_BN_dup(priv_key);
+        key->priv_key = cI_BN_dup(priv_key);
         if (key->priv_key == NULL) {
-            WOLFSSL_MSG("key ecc priv key NULL");
+            CI_MSG("key ecc priv key NULL");
             ret = 0;
         }
     }
     /* Set the external values into internal EC key. */
     if ((ret == 1) && (SetECKeyInternal(key) != 1)) {
-        WOLFSSL_MSG("SetECKeyInternal failed");
+        CI_MSG("SetECKeyInternal failed");
         /* Dispose of new private key on error. */
-        wolfSSL_BN_free(key->priv_key);
+        cI_BN_free(key->priv_key);
         key->priv_key = NULL;
         ret = 0;
     }
@@ -13218,11 +13218,11 @@ int wolfSSL_EC_KEY_set_private_key(WOLFSSL_EC_KEY *key,
  * @return  EC point object that is the public key on success.
  * @return  NULL when key is NULL.
  */
-WOLFSSL_EC_POINT* wolfSSL_EC_KEY_get0_public_key(const WOLFSSL_EC_KEY *key)
+CI_EC_POINT* cI_EC_KEY_get0_public_key(const CI_EC_KEY *key)
 {
-    WOLFSSL_EC_POINT* pub_key = NULL;
+    CI_EC_POINT* pub_key = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_EC_KEY_get0_public_key");
+    CI_ENTER("cI_EC_KEY_get0_public_key");
 
     if (key != NULL) {
         pub_key = key->pub_key;
@@ -13239,25 +13239,25 @@ WOLFSSL_EC_POINT* wolfSSL_EC_KEY_get0_public_key(const WOLFSSL_EC_KEY *key)
  * @return  1 on success
  * @return  0 on failure.
  */
-int wolfSSL_EC_KEY_set_public_key(WOLFSSL_EC_KEY *key,
-    const WOLFSSL_EC_POINT *pub)
+int cI_EC_KEY_set_public_key(CI_EC_KEY *key,
+    const CI_EC_POINT *pub)
 {
     int ret = 1;
     ecc_point *pub_p = NULL;
     ecc_point *key_p = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_EC_KEY_set_public_key");
+    CI_ENTER("cI_EC_KEY_set_public_key");
 
     /* Validate parameters. */
     if ((key == NULL) || (key->internal == NULL) || (pub == NULL) ||
             (pub->internal == NULL)) {
-        WOLFSSL_MSG("wolfSSL_EC_KEY_set_public_key Bad arguments");
+        CI_MSG("cI_EC_KEY_set_public_key Bad arguments");
         ret = 0;
     }
 
     /* Ensure the internal EC key is set. */
     if ((ret == 1) && (key->inSet == 0) && (SetECKeyInternal(key) != 1)) {
-        WOLFSSL_MSG("SetECKeyInternal failed");
+        CI_MSG("SetECKeyInternal failed");
         ret = 0;
     }
 
@@ -13278,39 +13278,39 @@ int wolfSSL_EC_KEY_set_public_key(WOLFSSL_EC_KEY *key,
         }
         /* Check point available. */
         if (key_p == NULL) {
-            WOLFSSL_MSG("key ecc point NULL");
+            CI_MSG("key ecc point NULL");
             ret = 0;
         }
     }
 
     /* Copy the internal pub point into internal key point. */
     if ((ret == 1) && (wc_ecc_copy_point(pub_p, key_p) != MP_OKAY)) {
-        WOLFSSL_MSG("ecc_copy_point failure");
+        CI_MSG("ecc_copy_point failure");
         ret = 0;
     }
 
     /* Copy the internal point data into external. */
     if ((ret == 1) && (ec_point_external_set(key->pub_key) != 1)) {
-        WOLFSSL_MSG("SetECKeyInternal failed");
+        CI_MSG("SetECKeyInternal failed");
         ret = 0;
     }
 
     /* Copy the internal key into external. */
     if ((ret == 1) && (SetECKeyInternal(key) != 1)) {
-        WOLFSSL_MSG("SetECKeyInternal failed");
+        CI_MSG("SetECKeyInternal failed");
         ret = 0;
     }
 
     if (ret == 1) {
         /* Dump out the point and the key's public key for debug. */
-        wolfSSL_EC_POINT_dump("pub", pub);
-        wolfSSL_EC_POINT_dump("key->pub_key", key->pub_key);
+        cI_EC_POINT_dump("pub", pub);
+        cI_EC_POINT_dump("key->pub_key", key->pub_key);
     }
 
     return ret;
 }
 
-#ifndef NO_WOLFSSL_STUB
+#ifndef NO_CI_STUB
 /* Set the ASN.1 encoding flag against the EC key.
  *
  * No implementation as only named curves supported for encoding.
@@ -13319,13 +13319,13 @@ int wolfSSL_EC_KEY_set_public_key(WOLFSSL_EC_KEY *key,
  * @param [in]      flag  ASN.1 flag to set. Valid values:
  *                        OPENSSL_EC_EXPLICIT_CURVE, OPENSSL_EC_NAMED_CURVE
  */
-void wolfSSL_EC_KEY_set_asn1_flag(WOLFSSL_EC_KEY *key, int asn1_flag)
+void cI_EC_KEY_set_asn1_flag(CI_EC_KEY *key, int asn1_flag)
 {
     (void)key;
     (void)asn1_flag;
 
-    WOLFSSL_ENTER("wolfSSL_EC_KEY_set_asn1_flag");
-    WOLFSSL_STUB("EC_KEY_set_asn1_flag");
+    CI_ENTER("cI_EC_KEY_set_asn1_flag");
+    CI_STUB("EC_KEY_set_asn1_flag");
 }
 #endif
 
@@ -13341,22 +13341,22 @@ void wolfSSL_EC_KEY_set_asn1_flag(WOLFSSL_EC_KEY *key, int asn1_flag)
  * @return  1 on success
  * @return  0 on failure.
  */
-int wolfSSL_EC_KEY_generate_key(WOLFSSL_EC_KEY *key)
+int cI_EC_KEY_generate_key(CI_EC_KEY *key)
 {
     int res = 1;
     int initTmpRng = 0;
     WC_RNG* rng = NULL;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     WC_RNG* tmpRng = NULL;
 #else
     WC_RNG  tmpRng[1];
 #endif
 
-    WOLFSSL_ENTER("wolfSSL_EC_KEY_generate_key");
+    CI_ENTER("cI_EC_KEY_generate_key");
 
     /* Validate parameters. */
     if ((key == NULL) || (key->internal == NULL) || (key->group == NULL)) {
-        WOLFSSL_MSG("wolfSSL_EC_KEY_generate_key Bad arguments");
+        CI_MSG("cI_EC_KEY_generate_key Bad arguments");
         res = 0;
     }
     if (res == 1) {
@@ -13371,9 +13371,9 @@ int wolfSSL_EC_KEY_generate_key(WOLFSSL_EC_KEY *key)
         }
 
         /* Create a random number generator. */
-        rng = wolfssl_make_rng(tmpRng, &initTmpRng);
+        rng = ci_make_rng(tmpRng, &initTmpRng);
         if (rng == NULL) {
-            WOLFSSL_MSG("wolfSSL_EC_KEY_generate_key failed to make RNG");
+            CI_MSG("cI_EC_KEY_generate_key failed to make RNG");
             res = 0;
         }
     }
@@ -13395,7 +13395,7 @@ int wolfSSL_EC_KEY_generate_key(WOLFSSL_EC_KEY *key)
         /* In the case of FIPS only allow key generation with approved curves */
         if (eccEnum != ECC_SECP256R1 && eccEnum != ECC_SECP224R1 &&
             eccEnum != ECC_SECP384R1 && eccEnum != ECC_SECP521R1) {
-            WOLFSSL_MSG("Unsupported curve selected in FIPS mode");
+            CI_MSG("Unsupported curve selected in FIPS mode");
             res = 0;
         }
         if (res == 1) {
@@ -13405,12 +13405,12 @@ int wolfSSL_EC_KEY_generate_key(WOLFSSL_EC_KEY *key)
         }
 #endif
 
-    #if defined(WOLFSSL_ASYNC_CRYPT)
+    #if defined(CI_ASYNC_CRYPT)
         /* Wait on asynchronouse operation. */
         ret = wc_AsyncWait(ret, &ecKey->asyncDev, WC_ASYNC_FLAG_NONE);
     #endif
         if (ret != 0) {
-            WOLFSSL_MSG("wolfSSL_EC_KEY_generate_key wc_ecc_make_key failed");
+            CI_MSG("cI_EC_KEY_generate_key wc_ecc_make_key failed");
             res = 0;
         }
     }
@@ -13418,14 +13418,14 @@ int wolfSSL_EC_KEY_generate_key(WOLFSSL_EC_KEY *key)
     /* Dispose of local random number generator if initialized. */
     if (initTmpRng) {
         wc_FreeRng(rng);
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(rng, NULL, DYNAMIC_TYPE_RNG);
     #endif
     }
 
     /* Set the external key from new internal key values. */
     if ((res == 1) && (SetECKeyExternal(key) != 1)) {
-        WOLFSSL_MSG("wolfSSL_EC_KEY_generate_key SetECKeyExternal failed");
+        CI_MSG("cI_EC_KEY_generate_key SetECKeyExternal failed");
         res = 0;
     }
 
@@ -13442,22 +13442,22 @@ int wolfSSL_EC_KEY_generate_key(WOLFSSL_EC_KEY *key)
  * @return  1 on valid.
  * @return  0 on invalid or error.
  */
-int wolfSSL_EC_KEY_check_key(const WOLFSSL_EC_KEY *key)
+int cI_EC_KEY_check_key(const CI_EC_KEY *key)
 {
     int ret = 1;
 
-    WOLFSSL_ENTER("wolfSSL_EC_KEY_check_key");
+    CI_ENTER("cI_EC_KEY_check_key");
 
     /* Validate parameter. */
     if ((key == NULL) || (key->internal == NULL)) {
-        WOLFSSL_MSG("Bad parameter");
+        CI_MSG("Bad parameter");
         ret = 0;
     }
 
     /* Set the external EC key values into internal if not already. */
     if ((ret == 1) && (key->inSet == 0) && (SetECKeyInternal(
-            (WOLFSSL_EC_KEY*)key) != 1)) {
-        WOLFSSL_MSG("SetECKeyInternal failed");
+            (CI_EC_KEY*)key) != 1)) {
+        CI_MSG("SetECKeyInternal failed");
         ret = 0;
     }
 
@@ -13479,7 +13479,7 @@ int wolfSSL_EC_KEY_check_key(const WOLFSSL_EC_KEY *key)
  * @return  Number of built-in EC curves when curves is NULL or len is 0.
  * @return  Number of items placed in list otherwise.
  */
-size_t wolfSSL_EC_get_builtin_curves(WOLFSSL_EC_BUILTIN_CURVE *curves,
+size_t cI_EC_get_builtin_curves(CI_EC_BUILTIN_CURVE *curves,
     size_t len)
 {
     size_t i;
@@ -13507,7 +13507,7 @@ size_t wolfSSL_EC_get_builtin_curves(WOLFSSL_EC_BUILTIN_CURVE *curves,
         /* Put in built-in EC curve nid and short name. */
         for (i = 0; i < cnt; i++) {
             curves[i].nid = EccEnumToNID(ecc_sets[i].id);
-            curves[i].comment = wolfSSL_OBJ_nid2sn(curves[i].nid);
+            curves[i].comment = cI_OBJ_nid2sn(curves[i].nid);
         }
     }
 
@@ -13522,18 +13522,18 @@ size_t wolfSSL_EC_get_builtin_curves(WOLFSSL_EC_BUILTIN_CURVE *curves,
  * @return  New, allocated ECDSA signature object on success.
  * @return  NULL on error.
  */
-WOLFSSL_ECDSA_SIG *wolfSSL_ECDSA_SIG_new(void)
+CI_ECDSA_SIG *cI_ECDSA_SIG_new(void)
 {
     int err = 0;
-    WOLFSSL_ECDSA_SIG *sig;
+    CI_ECDSA_SIG *sig;
 
-    WOLFSSL_ENTER("wolfSSL_ECDSA_SIG_new");
+    CI_ENTER("cI_ECDSA_SIG_new");
 
     /* Allocate memory for ECDSA signature object. */
-    sig = (WOLFSSL_ECDSA_SIG*)XMALLOC(sizeof(WOLFSSL_ECDSA_SIG), NULL,
+    sig = (CI_ECDSA_SIG*)XMALLOC(sizeof(CI_ECDSA_SIG), NULL,
         DYNAMIC_TYPE_ECC);
     if (sig == NULL) {
-        WOLFSSL_MSG("wolfSSL_ECDSA_SIG_new malloc ECDSA signature failure");
+        CI_MSG("cI_ECDSA_SIG_new malloc ECDSA signature failure");
         err = 1;
     }
 
@@ -13541,24 +13541,24 @@ WOLFSSL_ECDSA_SIG *wolfSSL_ECDSA_SIG_new(void)
         /* Set s to NULL in case of error. */
         sig->s = NULL;
         /* Allocate BN into r. */
-        sig->r = wolfSSL_BN_new();
+        sig->r = cI_BN_new();
         if (sig->r == NULL) {
-            WOLFSSL_MSG("wolfSSL_ECDSA_SIG_new malloc ECDSA r failure");
+            CI_MSG("cI_ECDSA_SIG_new malloc ECDSA r failure");
             err = 1;
         }
     }
     if (!err) {
         /* Allocate BN into s. */
-        sig->s = wolfSSL_BN_new();
+        sig->s = cI_BN_new();
         if (sig->s == NULL) {
-            WOLFSSL_MSG("wolfSSL_ECDSA_SIG_new malloc ECDSA s failure");
+            CI_MSG("cI_ECDSA_SIG_new malloc ECDSA s failure");
             err = 1;
         }
     }
 
     if (err && (sig != NULL)) {
         /* Dispose of allocated memory. */
-        wolfSSL_ECDSA_SIG_free(sig);
+        cI_ECDSA_SIG_free(sig);
         sig = NULL;
     }
     return sig;
@@ -13570,14 +13570,14 @@ WOLFSSL_ECDSA_SIG *wolfSSL_ECDSA_SIG_new(void)
  *
  * @param [in] sig  ECDSA signature object to free.
  */
-void wolfSSL_ECDSA_SIG_free(WOLFSSL_ECDSA_SIG *sig)
+void cI_ECDSA_SIG_free(CI_ECDSA_SIG *sig)
 {
-    WOLFSSL_ENTER("wolfSSL_ECDSA_SIG_free");
+    CI_ENTER("cI_ECDSA_SIG_free");
 
     if (sig != NULL) {
         /* Dispose of BNs allocated for r and s. */
-        wolfSSL_BN_free(sig->r);
-        wolfSSL_BN_free(sig->s);
+        cI_BN_free(sig->r);
+        cI_BN_free(sig->s);
 
         /* Dispose of memory associated with ECDSA signature object. */
         XFREE(sig, NULL, DYNAMIC_TYPE_ECC);
@@ -13594,12 +13594,12 @@ void wolfSSL_ECDSA_SIG_free(WOLFSSL_ECDSA_SIG *sig)
  * @return  ECDSA signature object on success.
  * @return  NULL on error.
  */
-WOLFSSL_ECDSA_SIG* wolfSSL_d2i_ECDSA_SIG(WOLFSSL_ECDSA_SIG** sig,
+CI_ECDSA_SIG* cI_d2i_ECDSA_SIG(CI_ECDSA_SIG** sig,
     const unsigned char** pp, long len)
 {
     int err = 0;
     /* ECDSA signature object to return. */
-    WOLFSSL_ECDSA_SIG *s = NULL;
+    CI_ECDSA_SIG *s = NULL;
 
     /* Validate parameter. */
     if (pp == NULL) {
@@ -13612,7 +13612,7 @@ WOLFSSL_ECDSA_SIG* wolfSSL_d2i_ECDSA_SIG(WOLFSSL_ECDSA_SIG** sig,
         }
         if (s == NULL) {
             /* No ECDSA signature object passed in - create a new one. */
-            s = wolfSSL_ECDSA_SIG_new();
+            s = cI_ECDSA_SIG_new();
             if (s == NULL) {
                 err = 1;
             }
@@ -13632,7 +13632,7 @@ WOLFSSL_ECDSA_SIG* wolfSSL_d2i_ECDSA_SIG(WOLFSSL_ECDSA_SIG** sig,
 
     if (!err) {
         /* Move pointer passed signature data successfully decoded. */
-        *pp += wolfssl_der_length(*pp, (int)len);
+        *pp += ci_der_length(*pp, (int)len);
         if (sig != NULL) {
             /* Update reference to ECDSA signature object. */
             *sig = s;
@@ -13642,7 +13642,7 @@ WOLFSSL_ECDSA_SIG* wolfSSL_d2i_ECDSA_SIG(WOLFSSL_ECDSA_SIG** sig,
     /* Dispose of newly allocated object on error. */
     if (err) {
         if ((s != NULL) && ((sig == NULL) || (*sig != s))) {
-            wolfSSL_ECDSA_SIG_free(s);
+            cI_ECDSA_SIG_free(s);
         }
         /* Return NULL for object on error. */
         s = NULL;
@@ -13660,7 +13660,7 @@ WOLFSSL_ECDSA_SIG* wolfSSL_d2i_ECDSA_SIG(WOLFSSL_ECDSA_SIG** sig,
  * @return  Length of encoding on success.
  * @return  0 on error.
  */
-int wolfSSL_i2d_ECDSA_SIG(const WOLFSSL_ECDSA_SIG *sig, unsigned char **pp)
+int cI_i2d_ECDSA_SIG(const CI_ECDSA_SIG *sig, unsigned char **pp)
 {
     word32 len = 0;
     int    update_p = 1;
@@ -13683,11 +13683,11 @@ int wolfSSL_i2d_ECDSA_SIG(const WOLFSSL_ECDSA_SIG *sig, unsigned char **pp)
         /* Add in the length of the SEQUENCE. */
         len += (word32)1 + ASN_LEN_SIZE(len);
 
-        #ifdef WOLFSSL_I2D_ECDSA_SIG_ALLOC
+        #ifdef CI_I2D_ECDSA_SIG_ALLOC
         if ((pp != NULL) && (*pp == NULL)) {
             *pp = (unsigned char *)XMALLOC(len, NULL, DYNAMIC_TYPE_OPENSSL);
             if (*pp != NULL) {
-                WOLFSSL_MSG("malloc error");
+                CI_MSG("malloc error");
                 return 0;
             }
             update_p = 0;
@@ -13720,8 +13720,8 @@ int wolfSSL_i2d_ECDSA_SIG(const WOLFSSL_ECDSA_SIG *sig, unsigned char **pp)
  * @param [out] r    R field of ECDSA signature as a BN. May be NULL.
  * @param [out] s    S field of ECDSA signature as a BN. May be NULL.
  */
-void wolfSSL_ECDSA_SIG_get0(const WOLFSSL_ECDSA_SIG* sig,
-    const WOLFSSL_BIGNUM** r, const WOLFSSL_BIGNUM** s)
+void cI_ECDSA_SIG_get0(const CI_ECDSA_SIG* sig,
+    const CI_BIGNUM** r, const CI_BIGNUM** s)
 {
     /* Validate parameter. */
     if (sig != NULL) {
@@ -13744,8 +13744,8 @@ void wolfSSL_ECDSA_SIG_get0(const WOLFSSL_ECDSA_SIG* sig,
  * @return  1 on success.
  * @return  0 on error.
  */
-int wolfSSL_ECDSA_SIG_set0(WOLFSSL_ECDSA_SIG* sig, WOLFSSL_BIGNUM* r,
-    WOLFSSL_BIGNUM* s)
+int cI_ECDSA_SIG_set0(CI_ECDSA_SIG* sig, CI_BIGNUM* r,
+    CI_BIGNUM* s)
 {
     int ret = 1;
 
@@ -13756,8 +13756,8 @@ int wolfSSL_ECDSA_SIG_set0(WOLFSSL_ECDSA_SIG* sig, WOLFSSL_BIGNUM* r,
 
     if (ret == 1) {
         /* Dispose of old BN objects. */
-        wolfSSL_BN_free(sig->r);
-        wolfSSL_BN_free(sig->s);
+        cI_BN_free(sig->r);
+        cI_BN_free(sig->s);
 
         /* Assign new BN objects. */
         sig->r = r;
@@ -13777,7 +13777,7 @@ int wolfSSL_ECDSA_SIG_set0(WOLFSSL_ECDSA_SIG* sig, WOLFSSL_BIGNUM* r,
  * @return  Size of DER encoded signature on success.
  * @return  0 on error.
  */
-int wolfSSL_ECDSA_size(const WOLFSSL_EC_KEY *key)
+int cI_ECDSA_size(const CI_EC_KEY *key)
 {
     int err = 0;
     int len = 0;
@@ -13790,11 +13790,11 @@ int wolfSSL_ECDSA_size(const WOLFSSL_EC_KEY *key)
     }
 
     /* Get group from key to get order bits. */
-    if ((!err) && ((group = wolfSSL_EC_KEY_get0_group(key)) == NULL)) {
+    if ((!err) && ((group = cI_EC_KEY_get0_group(key)) == NULL)) {
         err = 1;
     }
     /* Get order bits of group. */
-    if ((!err) && ((bits = wolfSSL_EC_GROUP_order_bits(group)) == 0)) {
+    if ((!err) && ((bits = cI_EC_GROUP_order_bits(group)) == 0)) {
         /* Group is not set. */
         err = 1;
     }
@@ -13818,37 +13818,37 @@ int wolfSSL_ECDSA_size(const WOLFSSL_EC_KEY *key)
  * @return  ECDSA signature object on success.
  * @return  NULL on error.
  */
-WOLFSSL_ECDSA_SIG *wolfSSL_ECDSA_do_sign(const unsigned char *dgst, int dLen,
-    WOLFSSL_EC_KEY *key)
+CI_ECDSA_SIG *cI_ECDSA_do_sign(const unsigned char *dgst, int dLen,
+    CI_EC_KEY *key)
 {
     int err = 0;
-    WOLFSSL_ECDSA_SIG *sig = NULL;
-#ifdef WOLFSSL_SMALL_STACK
+    CI_ECDSA_SIG *sig = NULL;
+#ifdef CI_SMALL_STACK
     byte*   out = NULL;
 #else
     byte    out[ECC_BUFSIZE];
 #endif
     unsigned int outLen = ECC_BUFSIZE;
 
-    WOLFSSL_ENTER("wolfSSL_ECDSA_do_sign");
+    CI_ENTER("cI_ECDSA_do_sign");
 
     /* Validate parameters. */
     if ((dgst == NULL) || (key == NULL) || (key->internal == NULL)) {
-        WOLFSSL_MSG("wolfSSL_ECDSA_do_sign Bad arguments");
+        CI_MSG("cI_ECDSA_do_sign Bad arguments");
         err = 1;
     }
 
     /* Ensure internal EC key is set from external. */
     if ((!err) && (key->inSet == 0)) {
-        WOLFSSL_MSG("wolfSSL_ECDSA_do_sign No EC key internal set, do it");
+        CI_MSG("cI_ECDSA_do_sign No EC key internal set, do it");
 
         if (SetECKeyInternal(key) != 1) {
-            WOLFSSL_MSG("wolfSSL_ECDSA_do_sign SetECKeyInternal failed");
+            CI_MSG("cI_ECDSA_do_sign SetECKeyInternal failed");
             err = 1;
         }
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if (!err) {
         /* Allocate buffer to hold encoded signature. */
         out = (byte*)XMALLOC(outLen, NULL, DYNAMIC_TYPE_TMP_BUFFER);
@@ -13859,17 +13859,17 @@ WOLFSSL_ECDSA_SIG *wolfSSL_ECDSA_do_sign(const unsigned char *dgst, int dLen,
 #endif
 
     /* Sign the digest with the key to create encoded ECDSA signature. */
-    if ((!err) && (wolfSSL_ECDSA_sign(0, dgst, dLen, out, &outLen, key) != 1)) {
+    if ((!err) && (cI_ECDSA_sign(0, dgst, dLen, out, &outLen, key) != 1)) {
         err = 1;
     }
 
     if (!err) {
         const byte* p = out;
         /* Decode the ECDSA signature into a new object. */
-        sig = wolfSSL_d2i_ECDSA_SIG(NULL, &p, outLen);
+        sig = cI_d2i_ECDSA_SIG(NULL, &p, outLen);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     /* Dispose of any temporary dynamically allocated data. */
     XFREE(out, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -13889,8 +13889,8 @@ WOLFSSL_ECDSA_SIG *wolfSSL_ECDSA_do_sign(const unsigned char *dgst, int dLen,
  * @return  0 when signature is invalid.
  * @return  -1 on error.
  */
-int wolfSSL_ECDSA_do_verify(const unsigned char *dgst, int dLen,
-    const WOLFSSL_ECDSA_SIG *sig, WOLFSSL_EC_KEY *key)
+int cI_ECDSA_do_verify(const unsigned char *dgst, int dLen,
+    const CI_ECDSA_SIG *sig, CI_EC_KEY *key)
 {
     int ret = 1;
     int verified = 0;
@@ -13900,21 +13900,21 @@ int wolfSSL_ECDSA_do_verify(const unsigned char *dgst, int dLen,
     byte* p = signature;
 #endif
 
-    WOLFSSL_ENTER("wolfSSL_ECDSA_do_verify");
+    CI_ENTER("cI_ECDSA_do_verify");
 
     /* Validate parameters. */
     if ((dgst == NULL) || (sig == NULL) || (key == NULL) ||
             (key->internal == NULL)) {
-        WOLFSSL_MSG("wolfSSL_ECDSA_do_verify Bad arguments");
+        CI_MSG("cI_ECDSA_do_verify Bad arguments");
         ret = -1;
     }
 
     /* Ensure internal EC key is set from external. */
     if ((ret == 1) && (key->inSet == 0)) {
-        WOLFSSL_MSG("No EC key internal set, do it");
+        CI_MSG("No EC key internal set, do it");
 
         if (SetECKeyInternal(key) != 1) {
-            WOLFSSL_MSG("SetECKeyInternal failed");
+            CI_MSG("SetECKeyInternal failed");
             ret = -1;
         }
     }
@@ -13925,11 +13925,11 @@ int wolfSSL_ECDSA_do_verify(const unsigned char *dgst, int dLen,
         if (wc_ecc_verify_hash_ex((mp_int*)sig->r->internal,
                 (mp_int*)sig->s->internal, dgst, (word32)dLen, &verified,
                 (ecc_key *)key->internal) != MP_OKAY) {
-            WOLFSSL_MSG("wc_ecc_verify_hash failed");
+            CI_MSG("wc_ecc_verify_hash failed");
             ret = -1;
         }
         else if (verified == 0) {
-            WOLFSSL_MSG("wc_ecc_verify_hash incorrect signature detected");
+            CI_MSG("wc_ecc_verify_hash incorrect signature detected");
             ret = 0;
         }
 #else
@@ -13939,11 +13939,11 @@ int wolfSSL_ECDSA_do_verify(const unsigned char *dgst, int dLen,
             ret = wc_ecc_verify_hash(signature, signatureLen, dgst,
                 (word32)dLen, &verified, (ecc_key*)key->internal);
             if (ret != MP_OKAY) {
-                WOLFSSL_MSG("wc_ecc_verify_hash failed");
+                CI_MSG("wc_ecc_verify_hash failed");
                 ret = -1;
             }
             else if (verified == 0) {
-                WOLFSSL_MSG("wc_ecc_verify_hash incorrect signature detected");
+                CI_MSG("wc_ecc_verify_hash incorrect signature detected");
                 ret = 0;
             }
         }
@@ -13965,19 +13965,19 @@ int wolfSSL_ECDSA_do_verify(const unsigned char *dgst, int dLen,
  * @return  1 on success.
  * @return  0 on error.
  */
-int wolfSSL_ECDSA_sign(int type, const unsigned char *digest, int digestSz,
-    unsigned char *sig, unsigned int *sigSz, WOLFSSL_EC_KEY *key)
+int cI_ECDSA_sign(int type, const unsigned char *digest, int digestSz,
+    unsigned char *sig, unsigned int *sigSz, CI_EC_KEY *key)
 {
     int ret = 1;
     WC_RNG* rng = NULL;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     WC_RNG* tmpRng = NULL;
 #else
     WC_RNG  tmpRng[1];
 #endif
     int initTmpRng = 0;
 
-    WOLFSSL_ENTER("wolfSSL_ECDSA_sign");
+    CI_ENTER("cI_ECDSA_sign");
 
     /* Digest algorithm not used in DER encoding. */
     (void)type;
@@ -13989,7 +13989,7 @@ int wolfSSL_ECDSA_sign(int type, const unsigned char *digest, int digestSz,
 
     if (ret == 1) {
         /* Make an RNG - create local or get global. */
-        rng = wolfssl_make_rng(tmpRng, &initTmpRng);
+        rng = ci_make_rng(tmpRng, &initTmpRng);
         if (rng == NULL) {
             ret = 0;
         }
@@ -14004,7 +14004,7 @@ int wolfSSL_ECDSA_sign(int type, const unsigned char *digest, int digestSz,
 
     if (initTmpRng) {
         wc_FreeRng(rng);
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(rng, NULL, DYNAMIC_TYPE_RNG);
     #endif
     }
@@ -14023,13 +14023,13 @@ int wolfSSL_ECDSA_sign(int type, const unsigned char *digest, int digestSz,
  * @return  1 when signature is valid.
  * @return  0 when signature is invalid or error.
  */
-int wolfSSL_ECDSA_verify(int type, const unsigned char *digest, int digestSz,
-    const unsigned char *sig, int sigSz, WOLFSSL_EC_KEY *key)
+int cI_ECDSA_verify(int type, const unsigned char *digest, int digestSz,
+    const unsigned char *sig, int sigSz, CI_EC_KEY *key)
 {
     int ret = 1;
     int verify = 0;
 
-    WOLFSSL_ENTER("wolfSSL_ECDSA_verify");
+    CI_ENTER("cI_ECDSA_verify");
 
     /* Digest algorithm not used in DER encoding. */
     (void)type;
@@ -14046,7 +14046,7 @@ int wolfSSL_ECDSA_verify(int type, const unsigned char *digest, int digestSz,
     }
     /* When no error, verification may still have failed - check now. */
     if ((ret == 1) && (verify != 1)) {
-        WOLFSSL_MSG("wolfSSL_ECDSA_verify failed");
+        CI_MSG("cI_ECDSA_verify failed");
         ret = 0;
     }
 
@@ -14072,8 +14072,8 @@ int wolfSSL_ECDSA_verify(int type, const unsigned char *digest, int digestSz,
  * @return  Length of computed key on success
  * @return  0 on error.
  */
-int wolfSSL_ECDH_compute_key(void *out, size_t outLen,
-    const WOLFSSL_EC_POINT *pubKey, WOLFSSL_EC_KEY *privKey,
+int cI_ECDH_compute_key(void *out, size_t outLen,
+    const CI_EC_POINT *pubKey, CI_EC_KEY *privKey,
     void *(*kdf) (const void *in, size_t inlen, void *out, size_t *outLen))
 {
     int err = 0;
@@ -14087,21 +14087,21 @@ int wolfSSL_ECDH_compute_key(void *out, size_t outLen,
     /* TODO: support using the KDF. */
     (void)kdf;
 
-    WOLFSSL_ENTER("wolfSSL_ECDH_compute_key");
+    CI_ENTER("cI_ECDH_compute_key");
 
     /* Validate parameters. */
     if ((out == NULL) || (pubKey == NULL) || (pubKey->internal == NULL) ||
         (privKey == NULL) || (privKey->internal == NULL)) {
-        WOLFSSL_MSG("Bad function arguments");
+        CI_MSG("Bad function arguments");
         err = 1;
     }
 
     /* Ensure internal EC key is set from external. */
     if ((!err) && (privKey->inSet == 0)) {
-        WOLFSSL_MSG("No EC key internal set, do it");
+        CI_MSG("No EC key internal set, do it");
 
         if (SetECKeyInternal(privKey) != 1) {
-            WOLFSSL_MSG("SetECKeyInternal failed");
+            CI_MSG("SetECKeyInternal failed");
             err = 1;
         }
     }
@@ -14111,26 +14111,26 @@ int wolfSSL_ECDH_compute_key(void *out, size_t outLen,
 
         /* Get the internal key. */
         key = (ecc_key*)privKey->internal;
-        /* Set length into variable of type suitable for wolfSSL API. */
+        /* Set length into variable of type suitable for cI API. */
         len = (word32)outLen;
 
     #if defined(ECC_TIMING_RESISTANT) && !defined(HAVE_SELFTEST) && \
         (!defined(HAVE_FIPS) || FIPS_VERSION_GE(5,0))
         /* An RNG is needed. */
         if (key->rng == NULL) {
-            key->rng = wolfssl_make_global_rng();
+            key->rng = ci_make_global_rng();
             /* RNG set and needs to be unset. */
             setGlobalRNG = 1;
         }
     #endif
 
         PRIVATE_KEY_UNLOCK();
-        /* Create secret using wolfSSL. */
+        /* Create secret using cI. */
         ret = wc_ecc_shared_secret_ex(key, (ecc_point*)pubKey->internal,
             (byte *)out, &len);
         PRIVATE_KEY_LOCK();
         if (ret != MP_OKAY) {
-            WOLFSSL_MSG("wc_ecc_shared_secret failed");
+            CI_MSG("wc_ecc_shared_secret failed");
             err = 1;
         }
     }
@@ -14153,35 +14153,35 @@ int wolfSSL_ECDH_compute_key(void *out, size_t outLen,
 
 /* End ECDH */
 
-#ifndef NO_WOLFSSL_STUB
-const WOLFSSL_EC_KEY_METHOD *wolfSSL_EC_KEY_OpenSSL(void)
+#ifndef NO_CI_STUB
+const CI_EC_KEY_METHOD *cI_EC_KEY_OpenSSL(void)
 {
-    WOLFSSL_STUB("wolfSSL_EC_KEY_OpenSSL");
+    CI_STUB("cI_EC_KEY_OpenSSL");
 
     return NULL;
 }
 
-WOLFSSL_EC_KEY_METHOD *wolfSSL_EC_KEY_METHOD_new(
-        const WOLFSSL_EC_KEY_METHOD *meth)
+CI_EC_KEY_METHOD *cI_EC_KEY_METHOD_new(
+        const CI_EC_KEY_METHOD *meth)
 {
-    WOLFSSL_STUB("wolfSSL_EC_KEY_METHOD_new");
+    CI_STUB("cI_EC_KEY_METHOD_new");
 
     (void)meth;
 
     return NULL;
 }
 
-void wolfSSL_EC_KEY_METHOD_free(WOLFSSL_EC_KEY_METHOD *meth)
+void cI_EC_KEY_METHOD_free(CI_EC_KEY_METHOD *meth)
 {
-    WOLFSSL_STUB("wolfSSL_EC_KEY_METHOD_free");
+    CI_STUB("cI_EC_KEY_METHOD_free");
 
     (void)meth;
 }
 
-void wolfSSL_EC_KEY_METHOD_set_init(WOLFSSL_EC_KEY_METHOD *meth,
+void cI_EC_KEY_METHOD_set_init(CI_EC_KEY_METHOD *meth,
         void* a1, void* a2, void* a3, void* a4, void* a5, void* a6)
 {
-    WOLFSSL_STUB("wolfSSL_EC_KEY_METHOD_set_init");
+    CI_STUB("cI_EC_KEY_METHOD_set_init");
 
     (void)meth;
     (void)a1;
@@ -14192,10 +14192,10 @@ void wolfSSL_EC_KEY_METHOD_set_init(WOLFSSL_EC_KEY_METHOD *meth,
     (void)a6;
 }
 
-void wolfSSL_EC_KEY_METHOD_set_sign(WOLFSSL_EC_KEY_METHOD *meth,
+void cI_EC_KEY_METHOD_set_sign(CI_EC_KEY_METHOD *meth,
         void* a1, void* a2, void* a3)
 {
-    WOLFSSL_STUB("wolfSSL_EC_KEY_METHOD_set_sign");
+    CI_STUB("cI_EC_KEY_METHOD_set_sign");
 
     (void)meth;
     (void)a1;
@@ -14203,20 +14203,20 @@ void wolfSSL_EC_KEY_METHOD_set_sign(WOLFSSL_EC_KEY_METHOD *meth,
     (void)a3;
 }
 
-const WOLFSSL_EC_KEY_METHOD *wolfSSL_EC_KEY_get_method(
-        const WOLFSSL_EC_KEY *key)
+const CI_EC_KEY_METHOD *cI_EC_KEY_get_method(
+        const CI_EC_KEY *key)
 {
-    WOLFSSL_STUB("wolfSSL_EC_KEY_get_method");
+    CI_STUB("cI_EC_KEY_get_method");
 
     (void)key;
 
     return NULL;
 }
 
-int wolfSSL_EC_KEY_set_method(WOLFSSL_EC_KEY *key,
-        const WOLFSSL_EC_KEY_METHOD *meth)
+int cI_EC_KEY_set_method(CI_EC_KEY *key,
+        const CI_EC_KEY_METHOD *meth)
 {
-    WOLFSSL_STUB("wolfSSL_EC_KEY_set_method");
+    CI_STUB("cI_EC_KEY_set_method");
 
     (void)key;
     (void)meth;
@@ -14224,7 +14224,7 @@ int wolfSSL_EC_KEY_set_method(WOLFSSL_EC_KEY *key,
     return 0;
 }
 
-#endif /* !NO_WOLFSSL_STUB */
+#endif /* !NO_CI_STUB */
 
 #endif /* OPENSSL_EXTRA */
 
@@ -14253,48 +14253,48 @@ int wolfSSL_EC_KEY_set_method(WOLFSSL_EC_KEY *key,
  * @return  1 on success
  * @return  0 on failure.
  */
-int wolfSSL_EC25519_generate_key(unsigned char *priv, unsigned int *privSz,
+int cI_EC25519_generate_key(unsigned char *priv, unsigned int *privSz,
     unsigned char *pub, unsigned int *pubSz)
 {
-#ifdef WOLFSSL_KEY_GEN
+#ifdef CI_KEY_GEN
     int res = 1;
     int initTmpRng = 0;
     WC_RNG *rng = NULL;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     WC_RNG *tmpRng = NULL;
 #else
     WC_RNG tmpRng[1];
 #endif
     curve25519_key key;
 
-    WOLFSSL_ENTER("wolfSSL_EC25519_generate_key");
+    CI_ENTER("cI_EC25519_generate_key");
 
     /* Validate parameters. */
     if ((priv == NULL) || (privSz == NULL) || (*privSz < CURVE25519_KEYSIZE) ||
             (pub == NULL) || (pubSz == NULL) || (*pubSz < CURVE25519_KEYSIZE)) {
-        WOLFSSL_MSG("Bad arguments");
+        CI_MSG("Bad arguments");
         res = 0;
     }
 
     if (res) {
         /* Create a random number generator. */
-        rng = wolfssl_make_rng(tmpRng, &initTmpRng);
+        rng = ci_make_rng(tmpRng, &initTmpRng);
         if (rng == NULL) {
-            WOLFSSL_MSG("wolfSSL_EC_KEY_generate_key failed to make RNG");
+            CI_MSG("cI_EC_KEY_generate_key failed to make RNG");
             res = 0;
         }
     }
 
     /* Initialize a Curve25519 key. */
     if (res && (wc_curve25519_init(&key) != 0)) {
-        WOLFSSL_MSG("wc_curve25519_init failed");
+        CI_MSG("wc_curve25519_init failed");
         res = 0;
     }
     if (res) {
         /* Make a Curve25519 key pair. */
         int ret = wc_curve25519_make_key(rng, CURVE25519_KEYSIZE, &key);
         if (ret != MP_OKAY) {
-            WOLFSSL_MSG("wc_curve25519_make_key failed");
+            CI_MSG("wc_curve25519_make_key failed");
             res = 0;
         }
         if (res) {
@@ -14302,7 +14302,7 @@ int wolfSSL_EC25519_generate_key(unsigned char *priv, unsigned int *privSz,
             ret = wc_curve25519_export_key_raw_ex(&key, priv, privSz, pub,
                 pubSz, EC25519_LITTLE_ENDIAN);
             if (ret != MP_OKAY) {
-                WOLFSSL_MSG("wc_curve25519_export_key_raw_ex failed");
+                CI_MSG("wc_curve25519_export_key_raw_ex failed");
                 res = 0;
             }
         }
@@ -14313,14 +14313,14 @@ int wolfSSL_EC25519_generate_key(unsigned char *priv, unsigned int *privSz,
 
     if (initTmpRng) {
         wc_FreeRng(rng);
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(rng, NULL, DYNAMIC_TYPE_RNG);
     #endif
     }
 
     return res;
 #else
-    WOLFSSL_MSG("No Key Gen built in");
+    CI_MSG("No Key Gen built in");
 
     (void)priv;
     (void)privSz;
@@ -14328,7 +14328,7 @@ int wolfSSL_EC25519_generate_key(unsigned char *priv, unsigned int *privSz,
     (void)pubSz;
 
     return 0;
-#endif /* WOLFSSL_KEY_GEN */
+#endif /* CI_KEY_GEN */
 }
 
 /* Compute a shared secret from private and public EC25519 keys.
@@ -14345,35 +14345,35 @@ int wolfSSL_EC25519_generate_key(unsigned char *priv, unsigned int *privSz,
  * @return  1 on success
  * @return  0 on failure.
  */
-int wolfSSL_EC25519_shared_key(unsigned char *shared, unsigned int *sharedSz,
+int cI_EC25519_shared_key(unsigned char *shared, unsigned int *sharedSz,
     const unsigned char *priv, unsigned int privSz, const unsigned char *pub,
     unsigned int pubSz)
 {
-#ifdef WOLFSSL_KEY_GEN
+#ifdef CI_KEY_GEN
     int res = 1;
     curve25519_key privkey;
     curve25519_key pubkey;
 
-    WOLFSSL_ENTER("wolfSSL_EC25519_shared_key");
+    CI_ENTER("cI_EC25519_shared_key");
 
     /* Validate parameters. */
     if ((shared == NULL) || (sharedSz == NULL) ||
             (*sharedSz < CURVE25519_KEYSIZE) || (priv == NULL) ||
             (privSz < CURVE25519_KEYSIZE) || (pub == NULL) ||
             (pubSz < CURVE25519_KEYSIZE)) {
-        WOLFSSL_MSG("Bad arguments");
+        CI_MSG("Bad arguments");
         res = 0;
     }
 
     /* Initialize private key object. */
     if (res && (wc_curve25519_init(&privkey) != 0)) {
-        WOLFSSL_MSG("wc_curve25519_init privkey failed");
+        CI_MSG("wc_curve25519_init privkey failed");
         res = 0;
     }
     if (res) {
         /* Initialize public key object. */
         if (wc_curve25519_init(&pubkey) != MP_OKAY) {
-            WOLFSSL_MSG("wc_curve25519_init pubkey failed");
+            CI_MSG("wc_curve25519_init pubkey failed");
             res = 0;
         }
         if (res) {
@@ -14381,7 +14381,7 @@ int wolfSSL_EC25519_shared_key(unsigned char *shared, unsigned int *sharedSz,
             int ret = wc_curve25519_import_private_ex(priv, privSz, &privkey,
                 EC25519_LITTLE_ENDIAN);
             if (ret != 0) {
-                WOLFSSL_MSG("wc_curve25519_import_private_ex failed");
+                CI_MSG("wc_curve25519_import_private_ex failed");
                 res = 0;
             }
 
@@ -14390,7 +14390,7 @@ int wolfSSL_EC25519_shared_key(unsigned char *shared, unsigned int *sharedSz,
                 ret = wc_curve25519_import_public_ex(pub, pubSz, &pubkey,
                     EC25519_LITTLE_ENDIAN);
                 if (ret != 0) {
-                    WOLFSSL_MSG("wc_curve25519_import_public_ex failed");
+                    CI_MSG("wc_curve25519_import_public_ex failed");
                     res = 0;
                 }
             }
@@ -14399,7 +14399,7 @@ int wolfSSL_EC25519_shared_key(unsigned char *shared, unsigned int *sharedSz,
                 ret = wc_curve25519_shared_secret_ex(&privkey, &pubkey, shared,
                     sharedSz, EC25519_LITTLE_ENDIAN);
                 if (ret != 0) {
-                    WOLFSSL_MSG("wc_curve25519_shared_secret_ex failed");
+                    CI_MSG("wc_curve25519_shared_secret_ex failed");
                     res = 0;
                 }
             }
@@ -14411,7 +14411,7 @@ int wolfSSL_EC25519_shared_key(unsigned char *shared, unsigned int *sharedSz,
 
     return res;
 #else
-    WOLFSSL_MSG("No Key Gen built in");
+    CI_MSG("No Key Gen built in");
 
     (void)shared;
     (void)sharedSz;
@@ -14421,7 +14421,7 @@ int wolfSSL_EC25519_shared_key(unsigned char *shared, unsigned int *sharedSz,
     (void)pubSz;
 
     return 0;
-#endif /* WOLFSSL_KEY_GEN */
+#endif /* CI_KEY_GEN */
 }
 #endif /* OPENSSL_EXTRA && HAVE_CURVE25519 */
 
@@ -14447,56 +14447,56 @@ int wolfSSL_EC25519_shared_key(unsigned char *shared, unsigned int *sharedSz,
  * @return  1 on success
  * @return  0 on failure.
  */
-int wolfSSL_ED25519_generate_key(unsigned char *priv, unsigned int *privSz,
+int cI_ED25519_generate_key(unsigned char *priv, unsigned int *privSz,
     unsigned char *pub, unsigned int *pubSz)
 {
-#if defined(WOLFSSL_KEY_GEN) && defined(HAVE_ED25519_KEY_EXPORT)
+#if defined(CI_KEY_GEN) && defined(HAVE_ED25519_KEY_EXPORT)
     int res = 1;
     int initTmpRng = 0;
     WC_RNG *rng = NULL;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     WC_RNG *tmpRng = NULL;
 #else
     WC_RNG tmpRng[1];
 #endif
     ed25519_key key;
 
-    WOLFSSL_ENTER("wolfSSL_ED25519_generate_key");
+    CI_ENTER("cI_ED25519_generate_key");
 
     /* Validate parameters. */
     if ((priv == NULL) || (privSz == NULL) ||
             (*privSz < ED25519_PRV_KEY_SIZE) || (pub == NULL) ||
             (pubSz == NULL) || (*pubSz < ED25519_PUB_KEY_SIZE)) {
-        WOLFSSL_MSG("Bad arguments");
+        CI_MSG("Bad arguments");
         res = 0;
     }
 
     if (res) {
         /* Create a random number generator. */
-        rng = wolfssl_make_rng(tmpRng, &initTmpRng);
+        rng = ci_make_rng(tmpRng, &initTmpRng);
         if (rng == NULL) {
-            WOLFSSL_MSG("wolfSSL_EC_KEY_generate_key failed to make RNG");
+            CI_MSG("cI_EC_KEY_generate_key failed to make RNG");
             res = 0;
         }
     }
 
     /* Initialize an Ed25519 key. */
     if (res && (wc_ed25519_init(&key) != 0)) {
-        WOLFSSL_MSG("wc_ed25519_init failed");
+        CI_MSG("wc_ed25519_init failed");
         res = 0;
     }
     if (res) {
         /* Make an Ed25519 key pair. */
         int ret = wc_ed25519_make_key(rng, ED25519_KEY_SIZE, &key);
         if (ret != 0) {
-            WOLFSSL_MSG("wc_ed25519_make_key failed");
+            CI_MSG("wc_ed25519_make_key failed");
             res = 0;
         }
         if (res) {
             /* Export Curve25519 key pair to buffers. */
             ret = wc_ed25519_export_key(&key, priv, privSz, pub, pubSz);
             if (ret != 0) {
-                WOLFSSL_MSG("wc_ed25519_export_key failed");
+                CI_MSG("wc_ed25519_export_key failed");
                 res = 0;
             }
         }
@@ -14506,17 +14506,17 @@ int wolfSSL_ED25519_generate_key(unsigned char *priv, unsigned int *privSz,
 
     if (initTmpRng) {
         wc_FreeRng(rng);
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(rng, NULL, DYNAMIC_TYPE_RNG);
     #endif
     }
 
     return res;
 #else
-#ifndef WOLFSSL_KEY_GEN
-    WOLFSSL_MSG("No Key Gen built in");
+#ifndef CI_KEY_GEN
+    CI_MSG("No Key Gen built in");
 #else
-    WOLFSSL_MSG("No ED25519 key export built in");
+    CI_MSG("No ED25519 key export built in");
 #endif
 
     (void)priv;
@@ -14525,7 +14525,7 @@ int wolfSSL_ED25519_generate_key(unsigned char *priv, unsigned int *privSz,
     (void)pubSz;
 
     return 0;
-#endif /* WOLFSSL_KEY_GEN && HAVE_ED25519_KEY_EXPORT */
+#endif /* CI_KEY_GEN && HAVE_ED25519_KEY_EXPORT */
 }
 
 /* Sign a message with Ed25519 using the private key.
@@ -14543,28 +14543,28 @@ int wolfSSL_ED25519_generate_key(unsigned char *priv, unsigned int *privSz,
  * @return  1 on success
  * @return  0 on failure.
  */
-int wolfSSL_ED25519_sign(const unsigned char *msg, unsigned int msgSz,
+int cI_ED25519_sign(const unsigned char *msg, unsigned int msgSz,
     const unsigned char *priv, unsigned int privSz, unsigned char *sig,
     unsigned int *sigSz)
 {
-#if defined(HAVE_ED25519_SIGN) && defined(WOLFSSL_KEY_GEN) && \
+#if defined(HAVE_ED25519_SIGN) && defined(CI_KEY_GEN) && \
     defined(HAVE_ED25519_KEY_IMPORT)
     ed25519_key key;
     int res = 1;
 
-    WOLFSSL_ENTER("wolfSSL_ED25519_sign");
+    CI_ENTER("cI_ED25519_sign");
 
     /* Validate parameters. */
     if ((priv == NULL) || (privSz != ED25519_PRV_KEY_SIZE) ||
             (msg == NULL) || (sig == NULL) || (sigSz == NULL) ||
             (*sigSz < ED25519_SIG_SIZE)) {
-        WOLFSSL_MSG("Bad arguments");
+        CI_MSG("Bad arguments");
         res = 0;
     }
 
     /* Initialize Ed25519 key. */
     if (res && (wc_ed25519_init(&key) != 0)) {
-        WOLFSSL_MSG("wc_curve25519_init failed");
+        CI_MSG("wc_curve25519_init failed");
         res = 0;
     }
     if (res) {
@@ -14572,7 +14572,7 @@ int wolfSSL_ED25519_sign(const unsigned char *msg, unsigned int msgSz,
         int ret = wc_ed25519_import_private_key(priv, privSz / 2,
             priv + (privSz / 2), ED25519_PUB_KEY_SIZE, &key);
         if (ret != 0) {
-            WOLFSSL_MSG("wc_ed25519_import_private failed");
+            CI_MSG("wc_ed25519_import_private failed");
             res = 0;
         }
 
@@ -14580,7 +14580,7 @@ int wolfSSL_ED25519_sign(const unsigned char *msg, unsigned int msgSz,
             /* Sign message with Ed25519. */
             ret = wc_ed25519_sign_msg(msg, msgSz, sig, sigSz, &key);
             if (ret != 0) {
-                WOLFSSL_MSG("wc_curve25519_shared_secret_ex failed");
+                CI_MSG("wc_curve25519_shared_secret_ex failed");
                 res = 0;
             }
         }
@@ -14591,11 +14591,11 @@ int wolfSSL_ED25519_sign(const unsigned char *msg, unsigned int msgSz,
     return res;
 #else
 #if !defined(HAVE_ED25519_SIGN)
-    WOLFSSL_MSG("No ED25519 sign built in");
-#elif !defined(WOLFSSL_KEY_GEN)
-    WOLFSSL_MSG("No Key Gen built in");
+    CI_MSG("No ED25519 sign built in");
+#elif !defined(CI_KEY_GEN)
+    CI_MSG("No Key Gen built in");
 #elif !defined(HAVE_ED25519_KEY_IMPORT)
-    WOLFSSL_MSG("No ED25519 Key import built in");
+    CI_MSG("No ED25519 Key import built in");
 #endif
 
     (void)msg;
@@ -14606,7 +14606,7 @@ int wolfSSL_ED25519_sign(const unsigned char *msg, unsigned int msgSz,
     (void)sigSz;
 
     return 0;
-#endif /* HAVE_ED25519_SIGN && WOLFSSL_KEY_GEN && HAVE_ED25519_KEY_IMPORT */
+#endif /* HAVE_ED25519_SIGN && CI_KEY_GEN && HAVE_ED25519_KEY_IMPORT */
 }
 
 /* Verify a message with Ed25519 using the public key.
@@ -14622,34 +14622,34 @@ int wolfSSL_ED25519_sign(const unsigned char *msg, unsigned int msgSz,
  * @return  1 on success
  * @return  0 on failure.
  */
-int wolfSSL_ED25519_verify(const unsigned char *msg, unsigned int msgSz,
+int cI_ED25519_verify(const unsigned char *msg, unsigned int msgSz,
     const unsigned char *pub, unsigned int pubSz, const unsigned char *sig,
     unsigned int sigSz)
 {
-#if defined(HAVE_ED25519_VERIFY) && defined(WOLFSSL_KEY_GEN) && \
+#if defined(HAVE_ED25519_VERIFY) && defined(CI_KEY_GEN) && \
     defined(HAVE_ED25519_KEY_IMPORT)
     ed25519_key key;
     int res = 1;
 
-    WOLFSSL_ENTER("wolfSSL_ED25519_verify");
+    CI_ENTER("cI_ED25519_verify");
 
     /* Validate parameters. */
     if ((pub == NULL) || (pubSz != ED25519_PUB_KEY_SIZE) || (msg == NULL) ||
             (sig == NULL) || (sigSz != ED25519_SIG_SIZE)) {
-        WOLFSSL_MSG("Bad arguments");
+        CI_MSG("Bad arguments");
         res = 0;
     }
 
     /* Initialize Ed25519 key. */
     if (res && (wc_ed25519_init(&key) != 0)) {
-        WOLFSSL_MSG("wc_curve25519_init failed");
+        CI_MSG("wc_curve25519_init failed");
         res = 0;
     }
     if (res) {
         /* Import public key. */
         int ret = wc_ed25519_import_public(pub, pubSz, &key);
         if (ret != 0) {
-            WOLFSSL_MSG("wc_ed25519_import_public failed");
+            CI_MSG("wc_ed25519_import_public failed");
             res = 0;
         }
 
@@ -14661,12 +14661,12 @@ int wolfSSL_ED25519_verify(const unsigned char *msg, unsigned int msgSz,
                 &key);
             /* Check for errors in verification process. */
             if (ret != 0) {
-                WOLFSSL_MSG("wc_ed25519_verify_msg failed");
+                CI_MSG("wc_ed25519_verify_msg failed");
                 res = 0;
             }
             /* Check signature is valid. */
             else if (!check) {
-                WOLFSSL_MSG("wc_ed25519_verify_msg failed (signature invalid)");
+                CI_MSG("wc_ed25519_verify_msg failed (signature invalid)");
                 res = 0;
             }
         }
@@ -14677,11 +14677,11 @@ int wolfSSL_ED25519_verify(const unsigned char *msg, unsigned int msgSz,
     return res;
 #else
 #if !defined(HAVE_ED25519_VERIFY)
-    WOLFSSL_MSG("No ED25519 verify built in");
-#elif !defined(WOLFSSL_KEY_GEN)
-    WOLFSSL_MSG("No Key Gen built in");
+    CI_MSG("No ED25519 verify built in");
+#elif !defined(CI_KEY_GEN)
+    CI_MSG("No Key Gen built in");
 #elif !defined(HAVE_ED25519_KEY_IMPORT)
-    WOLFSSL_MSG("No ED25519 Key import built in");
+    CI_MSG("No ED25519 Key import built in");
 #endif
 
     (void)msg;
@@ -14692,7 +14692,7 @@ int wolfSSL_ED25519_verify(const unsigned char *msg, unsigned int msgSz,
     (void)sigSz;
 
     return 0;
-#endif /* HAVE_ED25519_VERIFY && WOLFSSL_KEY_GEN && HAVE_ED25519_KEY_IMPORT */
+#endif /* HAVE_ED25519_VERIFY && CI_KEY_GEN && HAVE_ED25519_KEY_IMPORT */
 }
 
 #endif /* OPENSSL_EXTRA && HAVE_ED25519 */
@@ -14719,48 +14719,48 @@ int wolfSSL_ED25519_verify(const unsigned char *msg, unsigned int msgSz,
  * @return  1 on success
  * @return  0 on failure.
  */
-int wolfSSL_EC448_generate_key(unsigned char *priv, unsigned int *privSz,
+int cI_EC448_generate_key(unsigned char *priv, unsigned int *privSz,
                                unsigned char *pub, unsigned int *pubSz)
 {
-#ifdef WOLFSSL_KEY_GEN
+#ifdef CI_KEY_GEN
     int res = 1;
     int initTmpRng = 0;
     WC_RNG *rng = NULL;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     WC_RNG *tmpRng = NULL;
 #else
     WC_RNG tmpRng[1];
 #endif
     curve448_key key;
 
-    WOLFSSL_ENTER("wolfSSL_EC448_generate_key");
+    CI_ENTER("cI_EC448_generate_key");
 
     /* Validate parameters. */
     if ((priv == NULL) || (privSz == NULL) || (*privSz < CURVE448_KEY_SIZE) ||
             (pub == NULL) || (pubSz == NULL) || (*pubSz < CURVE448_KEY_SIZE)) {
-        WOLFSSL_MSG("Bad arguments");
+        CI_MSG("Bad arguments");
         res = 0;
     }
 
     if (res) {
         /* Create a random number generator. */
-        rng = wolfssl_make_rng(tmpRng, &initTmpRng);
+        rng = ci_make_rng(tmpRng, &initTmpRng);
         if (rng == NULL) {
-            WOLFSSL_MSG("wolfSSL_EC_KEY_generate_key failed to make RNG");
+            CI_MSG("cI_EC_KEY_generate_key failed to make RNG");
             res = 0;
         }
     }
 
     /* Initialize a Curve448 key. */
     if (res && (wc_curve448_init(&key) != 0)) {
-        WOLFSSL_MSG("wc_curve448_init failed");
+        CI_MSG("wc_curve448_init failed");
         res = 0;
     }
     if (res) {
         /* Make a Curve448 key pair. */
         int ret = wc_curve448_make_key(rng, CURVE448_KEY_SIZE, &key);
         if (ret != 0) {
-            WOLFSSL_MSG("wc_curve448_make_key failed");
+            CI_MSG("wc_curve448_make_key failed");
             res = 0;
         }
         if (res) {
@@ -14768,7 +14768,7 @@ int wolfSSL_EC448_generate_key(unsigned char *priv, unsigned int *privSz,
             ret = wc_curve448_export_key_raw_ex(&key, priv, privSz, pub, pubSz,
                 EC448_LITTLE_ENDIAN);
             if (ret != 0) {
-                WOLFSSL_MSG("wc_curve448_export_key_raw_ex failed");
+                CI_MSG("wc_curve448_export_key_raw_ex failed");
                 res = 0;
             }
         }
@@ -14779,14 +14779,14 @@ int wolfSSL_EC448_generate_key(unsigned char *priv, unsigned int *privSz,
 
     if (initTmpRng) {
         wc_FreeRng(rng);
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(rng, NULL, DYNAMIC_TYPE_RNG);
     #endif
     }
 
     return res;
 #else
-    WOLFSSL_MSG("No Key Gen built in");
+    CI_MSG("No Key Gen built in");
 
     (void)priv;
     (void)privSz;
@@ -14794,7 +14794,7 @@ int wolfSSL_EC448_generate_key(unsigned char *priv, unsigned int *privSz,
     (void)pubSz;
 
     return 0;
-#endif /* WOLFSSL_KEY_GEN */
+#endif /* CI_KEY_GEN */
 }
 
 /* Compute a shared secret from private and public EC448 keys.
@@ -14811,35 +14811,35 @@ int wolfSSL_EC448_generate_key(unsigned char *priv, unsigned int *privSz,
  * @return  1 on success
  * @return  0 on failure.
  */
-int wolfSSL_EC448_shared_key(unsigned char *shared, unsigned int *sharedSz,
+int cI_EC448_shared_key(unsigned char *shared, unsigned int *sharedSz,
                              const unsigned char *priv, unsigned int privSz,
                              const unsigned char *pub, unsigned int pubSz)
 {
-#ifdef WOLFSSL_KEY_GEN
+#ifdef CI_KEY_GEN
     int res = 1;
     curve448_key privkey;
     curve448_key pubkey;
 
-    WOLFSSL_ENTER("wolfSSL_EC448_shared_key");
+    CI_ENTER("cI_EC448_shared_key");
 
     /* Validate parameters. */
     if ((shared == NULL) || (sharedSz == NULL) ||
             (*sharedSz < CURVE448_KEY_SIZE) || (priv == NULL) ||
             (privSz < CURVE448_KEY_SIZE) || (pub == NULL) ||
             (pubSz < CURVE448_KEY_SIZE)) {
-        WOLFSSL_MSG("Bad arguments");
+        CI_MSG("Bad arguments");
         res = 0;
     }
 
     /* Initialize private key object. */
     if (res && (wc_curve448_init(&privkey) != 0)) {
-        WOLFSSL_MSG("wc_curve448_init privkey failed");
+        CI_MSG("wc_curve448_init privkey failed");
         res = 0;
     }
     if (res) {
         /* Initialize public key object. */
         if (wc_curve448_init(&pubkey) != MP_OKAY) {
-            WOLFSSL_MSG("wc_curve448_init pubkey failed");
+            CI_MSG("wc_curve448_init pubkey failed");
             res = 0;
         }
         if (res) {
@@ -14847,7 +14847,7 @@ int wolfSSL_EC448_shared_key(unsigned char *shared, unsigned int *sharedSz,
             int ret = wc_curve448_import_private_ex(priv, privSz, &privkey,
                 EC448_LITTLE_ENDIAN);
             if (ret != 0) {
-                WOLFSSL_MSG("wc_curve448_import_private_ex failed");
+                CI_MSG("wc_curve448_import_private_ex failed");
                 res = 0;
             }
 
@@ -14856,7 +14856,7 @@ int wolfSSL_EC448_shared_key(unsigned char *shared, unsigned int *sharedSz,
                 ret = wc_curve448_import_public_ex(pub, pubSz, &pubkey,
                     EC448_LITTLE_ENDIAN);
                 if (ret != 0) {
-                    WOLFSSL_MSG("wc_curve448_import_public_ex failed");
+                    CI_MSG("wc_curve448_import_public_ex failed");
                     res = 0;
                 }
             }
@@ -14865,7 +14865,7 @@ int wolfSSL_EC448_shared_key(unsigned char *shared, unsigned int *sharedSz,
                 ret = wc_curve448_shared_secret_ex(&privkey, &pubkey, shared,
                     sharedSz, EC448_LITTLE_ENDIAN);
                 if (ret != 0) {
-                    WOLFSSL_MSG("wc_curve448_shared_secret_ex failed");
+                    CI_MSG("wc_curve448_shared_secret_ex failed");
                     res = 0;
                 }
             }
@@ -14877,7 +14877,7 @@ int wolfSSL_EC448_shared_key(unsigned char *shared, unsigned int *sharedSz,
 
     return res;
 #else
-    WOLFSSL_MSG("No Key Gen built in");
+    CI_MSG("No Key Gen built in");
 
     (void)shared;
     (void)sharedSz;
@@ -14887,7 +14887,7 @@ int wolfSSL_EC448_shared_key(unsigned char *shared, unsigned int *sharedSz,
     (void)pubSz;
 
     return 0;
-#endif /* WOLFSSL_KEY_GEN */
+#endif /* CI_KEY_GEN */
 }
 #endif /* OPENSSL_EXTRA && HAVE_CURVE448 */
 
@@ -14913,56 +14913,56 @@ int wolfSSL_EC448_shared_key(unsigned char *shared, unsigned int *sharedSz,
  * @return  1 on success
  * @return  0 on failure.
  */
-int wolfSSL_ED448_generate_key(unsigned char *priv, unsigned int *privSz,
+int cI_ED448_generate_key(unsigned char *priv, unsigned int *privSz,
     unsigned char *pub, unsigned int *pubSz)
 {
-#if defined(WOLFSSL_KEY_GEN) && defined(HAVE_ED448_KEY_EXPORT)
+#if defined(CI_KEY_GEN) && defined(HAVE_ED448_KEY_EXPORT)
     int res = 1;
     int initTmpRng = 0;
     WC_RNG *rng = NULL;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     WC_RNG *tmpRng = NULL;
 #else
     WC_RNG tmpRng[1];
 #endif
     ed448_key key;
 
-    WOLFSSL_ENTER("wolfSSL_ED448_generate_key");
+    CI_ENTER("cI_ED448_generate_key");
 
     /* Validate parameters. */
     if ((priv == NULL) || (privSz == NULL) ||
             (*privSz < ED448_PRV_KEY_SIZE) || (pub == NULL) ||
             (pubSz == NULL) || (*pubSz < ED448_PUB_KEY_SIZE)) {
-        WOLFSSL_MSG("Bad arguments");
+        CI_MSG("Bad arguments");
         res = 0;
     }
 
     if (res) {
         /* Create a random number generator. */
-        rng = wolfssl_make_rng(tmpRng, &initTmpRng);
+        rng = ci_make_rng(tmpRng, &initTmpRng);
         if (rng == NULL) {
-            WOLFSSL_MSG("wolfSSL_EC_KEY_generate_key failed to make RNG");
+            CI_MSG("cI_EC_KEY_generate_key failed to make RNG");
             res = 0;
         }
     }
 
     /* Initialize an Ed448 key. */
     if (res && (wc_ed448_init(&key) != 0)) {
-        WOLFSSL_MSG("wc_ed448_init failed");
+        CI_MSG("wc_ed448_init failed");
         res = 0;
     }
     if (res) {
         /* Make an Ed448 key pair. */
         int ret = wc_ed448_make_key(rng, ED448_KEY_SIZE, &key);
         if (ret != 0) {
-            WOLFSSL_MSG("wc_ed448_make_key failed");
+            CI_MSG("wc_ed448_make_key failed");
             res = 0;
         }
         if (res) {
             /* Export Curve448 key pair to buffers. */
             ret = wc_ed448_export_key(&key, priv, privSz, pub, pubSz);
             if (ret != 0) {
-                WOLFSSL_MSG("wc_ed448_export_key failed");
+                CI_MSG("wc_ed448_export_key failed");
                 res = 0;
             }
         }
@@ -14972,17 +14972,17 @@ int wolfSSL_ED448_generate_key(unsigned char *priv, unsigned int *privSz,
 
     if (initTmpRng) {
         wc_FreeRng(rng);
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(rng, NULL, DYNAMIC_TYPE_RNG);
     #endif
     }
 
     return res;
 #else
-#ifndef WOLFSSL_KEY_GEN
-    WOLFSSL_MSG("No Key Gen built in");
+#ifndef CI_KEY_GEN
+    CI_MSG("No Key Gen built in");
 #else
-    WOLFSSL_MSG("No ED448 key export built in");
+    CI_MSG("No ED448 key export built in");
 #endif
 
     (void)priv;
@@ -14991,7 +14991,7 @@ int wolfSSL_ED448_generate_key(unsigned char *priv, unsigned int *privSz,
     (void)pubSz;
 
     return 0;
-#endif /* WOLFSSL_KEY_GEN && HAVE_ED448_KEY_EXPORT */
+#endif /* CI_KEY_GEN && HAVE_ED448_KEY_EXPORT */
 }
 
 /* Sign a message with Ed448 using the private key.
@@ -15009,28 +15009,28 @@ int wolfSSL_ED448_generate_key(unsigned char *priv, unsigned int *privSz,
  * @return  1 on success
  * @return  0 on failure.
  */
-int wolfSSL_ED448_sign(const unsigned char *msg, unsigned int msgSz,
+int cI_ED448_sign(const unsigned char *msg, unsigned int msgSz,
     const unsigned char *priv, unsigned int privSz, unsigned char *sig,
     unsigned int *sigSz)
 {
-#if defined(HAVE_ED448_SIGN) && defined(WOLFSSL_KEY_GEN) && \
+#if defined(HAVE_ED448_SIGN) && defined(CI_KEY_GEN) && \
     defined(HAVE_ED448_KEY_IMPORT)
     ed448_key key;
     int res = 1;
 
-    WOLFSSL_ENTER("wolfSSL_ED448_sign");
+    CI_ENTER("cI_ED448_sign");
 
     /* Validate parameters. */
     if ((priv == NULL) || (privSz != ED448_PRV_KEY_SIZE) ||
             (msg == NULL) || (sig == NULL) || (sigSz == NULL) ||
             (*sigSz < ED448_SIG_SIZE)) {
-        WOLFSSL_MSG("Bad arguments");
+        CI_MSG("Bad arguments");
         res = 0;
     }
 
     /* Initialize Ed448 key. */
     if (res && (wc_ed448_init(&key) != 0)) {
-        WOLFSSL_MSG("wc_curve448_init failed");
+        CI_MSG("wc_curve448_init failed");
         res = 0;
     }
     if (res) {
@@ -15038,7 +15038,7 @@ int wolfSSL_ED448_sign(const unsigned char *msg, unsigned int msgSz,
         int ret = wc_ed448_import_private_key(priv, privSz / 2,
             priv + (privSz / 2), ED448_PUB_KEY_SIZE, &key);
         if (ret != 0) {
-            WOLFSSL_MSG("wc_ed448_import_private failed");
+            CI_MSG("wc_ed448_import_private failed");
             res = 0;
         }
 
@@ -15046,7 +15046,7 @@ int wolfSSL_ED448_sign(const unsigned char *msg, unsigned int msgSz,
             /* Sign message with Ed448 - no context. */
             ret = wc_ed448_sign_msg(msg, msgSz, sig, sigSz, &key, NULL, 0);
             if (ret != 0) {
-                WOLFSSL_MSG("wc_curve448_shared_secret_ex failed");
+                CI_MSG("wc_curve448_shared_secret_ex failed");
                 res = 0;
             }
         }
@@ -15057,11 +15057,11 @@ int wolfSSL_ED448_sign(const unsigned char *msg, unsigned int msgSz,
     return res;
 #else
 #if !defined(HAVE_ED448_SIGN)
-    WOLFSSL_MSG("No ED448 sign built in");
-#elif !defined(WOLFSSL_KEY_GEN)
-    WOLFSSL_MSG("No Key Gen built in");
+    CI_MSG("No ED448 sign built in");
+#elif !defined(CI_KEY_GEN)
+    CI_MSG("No Key Gen built in");
 #elif !defined(HAVE_ED448_KEY_IMPORT)
-    WOLFSSL_MSG("No ED448 Key import built in");
+    CI_MSG("No ED448 Key import built in");
 #endif
 
     (void)msg;
@@ -15072,7 +15072,7 @@ int wolfSSL_ED448_sign(const unsigned char *msg, unsigned int msgSz,
     (void)sigSz;
 
     return 0;
-#endif /* HAVE_ED448_SIGN && WOLFSSL_KEY_GEN && HAVE_ED448_KEY_IMPORT */
+#endif /* HAVE_ED448_SIGN && CI_KEY_GEN && HAVE_ED448_KEY_IMPORT */
 }
 
 /* Verify a message with Ed448 using the public key.
@@ -15088,34 +15088,34 @@ int wolfSSL_ED448_sign(const unsigned char *msg, unsigned int msgSz,
  * @return  1 on success
  * @return  0 on failure.
  */
-int wolfSSL_ED448_verify(const unsigned char *msg, unsigned int msgSz,
+int cI_ED448_verify(const unsigned char *msg, unsigned int msgSz,
     const unsigned char *pub, unsigned int pubSz, const unsigned char *sig,
     unsigned int sigSz)
 {
-#if defined(HAVE_ED448_VERIFY) && defined(WOLFSSL_KEY_GEN) && \
+#if defined(HAVE_ED448_VERIFY) && defined(CI_KEY_GEN) && \
     defined(HAVE_ED448_KEY_IMPORT)
     ed448_key key;
     int res = 1;
 
-    WOLFSSL_ENTER("wolfSSL_ED448_verify");
+    CI_ENTER("cI_ED448_verify");
 
     /* Validate parameters. */
     if ((pub == NULL) || (pubSz != ED448_PUB_KEY_SIZE) || (msg == NULL) ||
             (sig == NULL) || (sigSz != ED448_SIG_SIZE)) {
-        WOLFSSL_MSG("Bad arguments");
+        CI_MSG("Bad arguments");
         res = 0;
     }
 
     /* Initialize Ed448 key. */
     if (res && (wc_ed448_init(&key) != 0)) {
-        WOLFSSL_MSG("wc_curve448_init failed");
+        CI_MSG("wc_curve448_init failed");
         res = 0;
     }
     if (res) {
         /* Import public key. */
         int ret = wc_ed448_import_public(pub, pubSz, &key);
         if (ret != 0) {
-            WOLFSSL_MSG("wc_ed448_import_public failed");
+            CI_MSG("wc_ed448_import_public failed");
             res = 0;
         }
 
@@ -15127,12 +15127,12 @@ int wolfSSL_ED448_verify(const unsigned char *msg, unsigned int msgSz,
                 &key, NULL, 0);
             /* Check for errors in verification process. */
             if (ret != 0) {
-                WOLFSSL_MSG("wc_ed448_verify_msg failed");
+                CI_MSG("wc_ed448_verify_msg failed");
                 res = 0;
             }
             /* Check signature is valid. */
             else if (!check) {
-                WOLFSSL_MSG("wc_ed448_verify_msg failed (signature invalid)");
+                CI_MSG("wc_ed448_verify_msg failed (signature invalid)");
                 res = 0;
             }
         }
@@ -15143,11 +15143,11 @@ int wolfSSL_ED448_verify(const unsigned char *msg, unsigned int msgSz,
     return res;
 #else
 #if !defined(HAVE_ED448_VERIFY)
-    WOLFSSL_MSG("No ED448 verify built in");
-#elif !defined(WOLFSSL_KEY_GEN)
-    WOLFSSL_MSG("No Key Gen built in");
+    CI_MSG("No ED448 verify built in");
+#elif !defined(CI_KEY_GEN)
+    CI_MSG("No Key Gen built in");
 #elif !defined(HAVE_ED448_KEY_IMPORT)
-    WOLFSSL_MSG("No ED448 Key import built in");
+    CI_MSG("No ED448 Key import built in");
 #endif
 
     (void)msg;
@@ -15158,7 +15158,7 @@ int wolfSSL_ED448_verify(const unsigned char *msg, unsigned int msgSz,
     (void)sigSz;
 
     return 0;
-#endif /* HAVE_ED448_VERIFY && WOLFSSL_KEY_GEN && HAVE_ED448_KEY_IMPORT */
+#endif /* HAVE_ED448_VERIFY && CI_KEY_GEN && HAVE_ED448_KEY_IMPORT */
 }
 #endif /* OPENSSL_EXTRA && HAVE_ED448 */
 
@@ -15180,11 +15180,11 @@ int wolfSSL_ED448_verify(const unsigned char *msg, unsigned int msgSz,
  * @return  Password size on success.
  * @return  0 on failure.
  */
-int wolfSSL_PEM_def_callback(char* buf, int num, int rwFlag, void* userData)
+int cI_PEM_def_callback(char* buf, int num, int rwFlag, void* userData)
 {
     int sz = 0;
 
-    WOLFSSL_ENTER("wolfSSL_PEM_def_callback");
+    CI_ENTER("cI_PEM_def_callback");
 
     (void)rwFlag;
 
@@ -15195,54 +15195,54 @@ int wolfSSL_PEM_def_callback(char* buf, int num, int rwFlag, void* userData)
         XMEMCPY(buf, userData, sz);
     }
     else {
-        WOLFSSL_MSG("Error, default password cannot be created.");
+        CI_MSG("Error, default password cannot be created.");
     }
 
     return sz;
 }
 
 #ifndef NO_BIO
-/* Writes a public key to a WOLFSSL_BIO encoded in PEM format.
+/* Writes a public key to a CI_BIO encoded in PEM format.
  *
  * @param [in] bio  BIO to write to.
  * @param [in] key  Public key to write in PEM format.
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_PEM_write_bio_PUBKEY(WOLFSSL_BIO* bio, WOLFSSL_EVP_PKEY* key)
+int cI_PEM_write_bio_PUBKEY(CI_BIO* bio, CI_EVP_PKEY* key)
 {
     int ret = 0;
 
-    WOLFSSL_ENTER("wolfSSL_PEM_write_bio_PUBKEY");
+    CI_ENTER("cI_PEM_write_bio_PUBKEY");
 
     if ((bio != NULL) && (key != NULL)) {
         switch (key->type) {
-#if defined(WOLFSSL_KEY_GEN) && !defined(NO_RSA)
+#if defined(CI_KEY_GEN) && !defined(NO_RSA)
             case EVP_PKEY_RSA:
-                ret = wolfSSL_PEM_write_bio_RSA_PUBKEY(bio, key->rsa);
+                ret = cI_PEM_write_bio_RSA_PUBKEY(bio, key->rsa);
                 break;
-#endif /* WOLFSSL_KEY_GEN && !NO_RSA */
+#endif /* CI_KEY_GEN && !NO_RSA */
 #if !defined(NO_DSA) && !defined(HAVE_SELFTEST) && \
-    (defined(WOLFSSL_KEY_GEN) || defined(WOLFSSL_CERT_GEN))
+    (defined(CI_KEY_GEN) || defined(CI_CERT_GEN))
             case EVP_PKEY_DSA:
-                ret = wolfSSL_PEM_write_bio_DSA_PUBKEY(bio, key->dsa);
+                ret = cI_PEM_write_bio_DSA_PUBKEY(bio, key->dsa);
                 break;
-#endif /* !NO_DSA && !HAVE_SELFTEST && (WOLFSSL_KEY_GEN || WOLFSSL_CERT_GEN) */
+#endif /* !NO_DSA && !HAVE_SELFTEST && (CI_KEY_GEN || CI_CERT_GEN) */
 #if defined(HAVE_ECC) && defined(HAVE_ECC_KEY_EXPORT) && \
-    defined(WOLFSSL_KEY_GEN)
+    defined(CI_KEY_GEN)
             case EVP_PKEY_EC:
-                ret = wolfSSL_PEM_write_bio_EC_PUBKEY(bio, key->ecc);
+                ret = cI_PEM_write_bio_EC_PUBKEY(bio, key->ecc);
                 break;
 #endif /* HAVE_ECC && HAVE_ECC_KEY_EXPORT */
-#if !defined(NO_DH) && (defined(WOLFSSL_QT) || defined(OPENSSL_ALL))
+#if !defined(NO_DH) && (defined(CI_QT) || defined(OPENSSL_ALL))
             case EVP_PKEY_DH:
                 /* DH public key not supported. */
-                WOLFSSL_MSG("Writing DH PUBKEY not supported!");
+                CI_MSG("Writing DH PUBKEY not supported!");
                 break;
-#endif /* !NO_DH && (WOLFSSL_QT || OPENSSL_ALL) */
+#endif /* !NO_DH && (CI_QT || OPENSSL_ALL) */
             default:
                 /* Key type not supported. */
-                WOLFSSL_MSG("Unknown Key type!");
+                CI_MSG("Unknown Key type!");
                 break;
         }
     }
@@ -15250,7 +15250,7 @@ int wolfSSL_PEM_write_bio_PUBKEY(WOLFSSL_BIO* bio, WOLFSSL_EVP_PKEY* key)
     return ret;
 }
 
-/* Writes a private key to a WOLFSSL_BIO encoded in PEM format.
+/* Writes a private key to a CI_BIO encoded in PEM format.
  *
  * @param [in] bio     BIO to write to.
  * @param [in] key     Public key to write in PEM format.
@@ -15262,13 +15262,13 @@ int wolfSSL_PEM_write_bio_PUBKEY(WOLFSSL_BIO* bio, WOLFSSL_EVP_PKEY* key)
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_PEM_write_bio_PrivateKey(WOLFSSL_BIO* bio, WOLFSSL_EVP_PKEY* key,
-    const WOLFSSL_EVP_CIPHER* cipher, unsigned char* passwd, int len,
+int cI_PEM_write_bio_PrivateKey(CI_BIO* bio, CI_EVP_PKEY* key,
+    const CI_EVP_CIPHER* cipher, unsigned char* passwd, int len,
     wc_pem_password_cb* cb, void* arg)
 {
     int ret = 1;
 
-    WOLFSSL_ENTER("wolfSSL_PEM_write_bio_PrivateKey");
+    CI_ENTER("cI_PEM_write_bio_PrivateKey");
 
     (void)cipher;
     (void)passwd;
@@ -15278,24 +15278,24 @@ int wolfSSL_PEM_write_bio_PrivateKey(WOLFSSL_BIO* bio, WOLFSSL_EVP_PKEY* key,
 
     /* Validate parameters. */
     if ((bio == NULL) || (key == NULL)) {
-        WOLFSSL_MSG("Bad Function Arguments");
+        CI_MSG("Bad Function Arguments");
         ret = 0;
     }
 
     if (ret == 1) {
-    #ifdef WOLFSSL_KEY_GEN
+    #ifdef CI_KEY_GEN
         switch (key->type) {
         #ifndef NO_RSA
             case EVP_PKEY_RSA:
                 /* Write using RSA specific API. */
-                ret = wolfSSL_PEM_write_bio_RSAPrivateKey(bio, key->rsa,
+                ret = cI_PEM_write_bio_RSAPrivateKey(bio, key->rsa,
                     cipher, passwd, len, cb, arg);
                 break;
         #endif
         #ifndef NO_DSA
             case EVP_PKEY_DSA:
                 /* Write using DSA specific API. */
-                ret = wolfSSL_PEM_write_bio_DSAPrivateKey(bio, key->dsa,
+                ret = cI_PEM_write_bio_DSAPrivateKey(bio, key->dsa,
                     cipher, passwd, len, cb, arg);
                 break;
         #endif
@@ -15303,7 +15303,7 @@ int wolfSSL_PEM_write_bio_PrivateKey(WOLFSSL_BIO* bio, WOLFSSL_EVP_PKEY* key,
             case EVP_PKEY_EC:
             #if defined(HAVE_ECC_KEY_EXPORT)
                 /* Write using EC specific API. */
-                ret = wolfSSL_PEM_write_bio_ECPrivateKey(bio, key->ecc,
+                ret = cI_PEM_write_bio_ECPrivateKey(bio, key->ecc,
                     cipher, passwd, len, cb, arg);
             #else
                 ret = der_write_to_bio_as_pem((byte*)key->pkey.ptr,
@@ -15319,7 +15319,7 @@ int wolfSSL_PEM_write_bio_PrivateKey(WOLFSSL_BIO* bio, WOLFSSL_EVP_PKEY* key,
                 break;
         #endif
             default:
-                WOLFSSL_MSG("Unknown Key type!");
+                CI_MSG("Unknown Key type!");
                 ret = 0;
                 break;
         }
@@ -15370,17 +15370,17 @@ int wolfSSL_PEM_write_bio_PrivateKey(WOLFSSL_BIO* bio, WOLFSSL_EVP_PKEY* key,
  * @param [in, out] key   Public key object. Object used if passed in.
  * @param [in]      cb    Password callback.
  * @param [in]      arg   Password callback argument.
- * @return  A WOLFSSL_EVP_PKEY object on success.
+ * @return  A CI_EVP_PKEY object on success.
  * @return  NULL on failure.
  */
-WOLFSSL_EVP_PKEY* wolfSSL_PEM_read_bio_PUBKEY(WOLFSSL_BIO* bio,
-    WOLFSSL_EVP_PKEY **key, wc_pem_password_cb *cb, void *arg)
+CI_EVP_PKEY* cI_PEM_read_bio_PUBKEY(CI_BIO* bio,
+    CI_EVP_PKEY **key, wc_pem_password_cb *cb, void *arg)
 {
     int err = 0;
-    WOLFSSL_EVP_PKEY* pkey = NULL;
+    CI_EVP_PKEY* pkey = NULL;
     DerBuffer* der = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_PEM_read_bio_PUBKEY");
+    CI_ENTER("cI_PEM_read_bio_PUBKEY");
 
     if (bio == NULL) {
         err = 1;
@@ -15401,8 +15401,8 @@ WOLFSSL_EVP_PKEY* wolfSSL_PEM_read_bio_PUBKEY(WOLFSSL_BIO* bio,
         }
 
         /* Convert DER data to a public key object. */
-        if (wolfSSL_d2i_PUBKEY(&pkey, &ptr, der->length) == NULL) {
-            WOLFSSL_MSG("Error loading DER buffer into WOLFSSL_EVP_PKEY");
+        if (cI_d2i_PUBKEY(&pkey, &ptr, der->length) == NULL) {
+            CI_MSG("Error loading DER buffer into CI_EVP_PKEY");
             pkey = NULL;
             err = 1;
         }
@@ -15415,7 +15415,7 @@ WOLFSSL_EVP_PKEY* wolfSSL_PEM_read_bio_PUBKEY(WOLFSSL_BIO* bio,
     /* Dispose of the DER encoding. */
     FreeDer(&der);
 
-    WOLFSSL_LEAVE("wolfSSL_PEM_read_bio_PUBKEY", 0);
+    CI_LEAVE("cI_PEM_read_bio_PUBKEY", 0);
 
     return pkey;
 }
@@ -15426,18 +15426,18 @@ WOLFSSL_EVP_PKEY* wolfSSL_PEM_read_bio_PUBKEY(WOLFSSL_BIO* bio,
  * @param [in, out] key   Private key object. Object used if passed in.
  * @param [in]      cb    Password callback.
  * @param [in]      arg   Password callback argument.
- * @return  A WOLFSSL_EVP_PKEY object on success.
+ * @return  A CI_EVP_PKEY object on success.
  * @return  NULL on failure.
  */
-WOLFSSL_EVP_PKEY* wolfSSL_PEM_read_bio_PrivateKey(WOLFSSL_BIO* bio,
-    WOLFSSL_EVP_PKEY** key, wc_pem_password_cb* cb, void* arg)
+CI_EVP_PKEY* cI_PEM_read_bio_PrivateKey(CI_BIO* bio,
+    CI_EVP_PKEY** key, wc_pem_password_cb* cb, void* arg)
 {
     int err = 0;
-    WOLFSSL_EVP_PKEY* pkey = NULL;
+    CI_EVP_PKEY* pkey = NULL;
     DerBuffer* der = NULL;
     int keyFormat = 0;
 
-    WOLFSSL_ENTER("wolfSSL_PEM_read_bio_PrivateKey");
+    CI_ENTER("cI_PEM_read_bio_PrivateKey");
 
     /* Validate parameters. */
     if (bio == NULL) {
@@ -15480,8 +15480,8 @@ WOLFSSL_EVP_PKEY* wolfSSL_PEM_read_bio_PrivateKey(WOLFSSL_BIO* bio,
         }
 
         /* Convert DER data to a private key object. */
-        if (wolfSSL_d2i_PrivateKey(type, &pkey, &ptr, der->length) == NULL) {
-            WOLFSSL_MSG("Error loading DER buffer into WOLFSSL_EVP_PKEY");
+        if (cI_d2i_PrivateKey(type, &pkey, &ptr, der->length) == NULL) {
+            CI_MSG("Error loading DER buffer into CI_EVP_PKEY");
             pkey = NULL;
             err = 1;
         }
@@ -15494,7 +15494,7 @@ WOLFSSL_EVP_PKEY* wolfSSL_PEM_read_bio_PrivateKey(WOLFSSL_BIO* bio,
     /* Dispose of the DER encoding. */
     FreeDer(&der);
 
-    WOLFSSL_LEAVE("wolfSSL_PEM_read_bio_PrivateKey", err);
+    CI_LEAVE("cI_PEM_read_bio_PrivateKey", err);
 
     return pkey;
 }
@@ -15507,17 +15507,17 @@ WOLFSSL_EVP_PKEY* wolfSSL_PEM_read_bio_PrivateKey(WOLFSSL_BIO* bio,
  * @param [in, out] key   Public key object. Object used if passed in.
  * @param [in]      cb    Password callback.
  * @param [in]      arg   Password callback argument.
- * @return  A WOLFSSL_EVP_PKEY object on success.
+ * @return  A CI_EVP_PKEY object on success.
  * @return  NULL on failure.
  */
-WOLFSSL_EVP_PKEY *wolfSSL_PEM_read_PUBKEY(XFILE fp, WOLFSSL_EVP_PKEY **key,
+CI_EVP_PKEY *cI_PEM_read_PUBKEY(XFILE fp, CI_EVP_PKEY **key,
     wc_pem_password_cb *cb, void *arg)
 {
     int err = 0;
-    WOLFSSL_EVP_PKEY* pkey = NULL;
+    CI_EVP_PKEY* pkey = NULL;
     DerBuffer* der = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_PEM_read_PUBKEY");
+    CI_ENTER("cI_PEM_read_PUBKEY");
 
     /* Validate parameters. */
     if (fp == XBADFILE) {
@@ -15538,8 +15538,8 @@ WOLFSSL_EVP_PKEY *wolfSSL_PEM_read_PUBKEY(XFILE fp, WOLFSSL_EVP_PKEY **key,
         }
 
         /* Convert DER data to a public key object. */
-        if (wolfSSL_d2i_PUBKEY(&pkey, &ptr, der->length) == NULL) {
-            WOLFSSL_MSG("Error loading DER buffer into WOLFSSL_EVP_PKEY");
+        if (cI_d2i_PUBKEY(&pkey, &ptr, der->length) == NULL) {
+            CI_MSG("Error loading DER buffer into CI_EVP_PKEY");
             pkey = NULL;
             err = 1;
         }
@@ -15552,7 +15552,7 @@ WOLFSSL_EVP_PKEY *wolfSSL_PEM_read_PUBKEY(XFILE fp, WOLFSSL_EVP_PKEY **key,
     /* Dispose of the DER encoding. */
     FreeDer(&der);
 
-    WOLFSSL_LEAVE("wolfSSL_PEM_read_PUBKEY", 0);
+    CI_LEAVE("cI_PEM_read_PUBKEY", 0);
 
     return pkey;
 }
@@ -15564,18 +15564,18 @@ WOLFSSL_EVP_PKEY *wolfSSL_PEM_read_PUBKEY(XFILE fp, WOLFSSL_EVP_PKEY **key,
  * @param [in, out] key   Private key object. Object used if passed in.
  * @param [in]      cb    Password callback.
  * @param [in]      arg   Password callback argument.
- * @return  A WOLFSSL_EVP_PKEY object on success.
+ * @return  A CI_EVP_PKEY object on success.
  * @return  NULL on failure.
  */
-WOLFSSL_EVP_PKEY* wolfSSL_PEM_read_PrivateKey(XFILE fp, WOLFSSL_EVP_PKEY **key,
+CI_EVP_PKEY* cI_PEM_read_PrivateKey(XFILE fp, CI_EVP_PKEY **key,
     wc_pem_password_cb *cb, void *arg)
 {
     int err = 0;
-    WOLFSSL_EVP_PKEY* pkey = NULL;
+    CI_EVP_PKEY* pkey = NULL;
     DerBuffer* der = NULL;
     int keyFormat = 0;
 
-    WOLFSSL_ENTER("wolfSSL_PEM_read_PrivateKey");
+    CI_ENTER("cI_PEM_read_PrivateKey");
 
     /* Validate parameters. */
     if (fp == XBADFILE) {
@@ -15618,8 +15618,8 @@ WOLFSSL_EVP_PKEY* wolfSSL_PEM_read_PrivateKey(XFILE fp, WOLFSSL_EVP_PKEY **key,
         }
 
         /* Convert DER data to a private key object. */
-        if (wolfSSL_d2i_PrivateKey(type, &pkey, &ptr, der->length) == NULL) {
-            WOLFSSL_MSG("Error loading DER buffer into WOLFSSL_EVP_PKEY");
+        if (cI_d2i_PrivateKey(type, &pkey, &ptr, der->length) == NULL) {
+            CI_MSG("Error loading DER buffer into CI_EVP_PKEY");
             pkey = NULL;
             err = 1;
         }
@@ -15632,7 +15632,7 @@ WOLFSSL_EVP_PKEY* wolfSSL_PEM_read_PrivateKey(XFILE fp, WOLFSSL_EVP_PKEY **key,
     /* Dispose of the DER encoding. */
     FreeDer(&der);
 
-    WOLFSSL_LEAVE("wolfSSL_PEM_read_PrivateKey", 0);
+    CI_LEAVE("cI_PEM_read_PrivateKey", 0);
 
     return pkey;
 }
@@ -15880,7 +15880,7 @@ static int pem_write_data(const char *name, const char *header,
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_PEM_read_bio(WOLFSSL_BIO* bio, char **name, char **header,
+int cI_PEM_read_bio(CI_BIO* bio, char **name, char **header,
     unsigned char **data, long *len)
 {
     int res = 1;
@@ -15895,7 +15895,7 @@ int wolfSSL_PEM_read_bio(WOLFSSL_BIO* bio, char **name, char **header,
     }
 
     /* Load all the data from the BIO. */
-    if ((res == 1) && (wolfssl_read_bio(bio, &pem, &pemLen, &memAlloced) !=
+    if ((res == 1) && (ci_read_bio(bio, &pem, &pemLen, &memAlloced) !=
              0)) {
         res = 0;
     }
@@ -15936,7 +15936,7 @@ int wolfSSL_PEM_read_bio(WOLFSSL_BIO* bio, char **name, char **header,
  * @param [in] len     Length of DER data.
  * @return  0 on failure.
  */
-int wolfSSL_PEM_write_bio(WOLFSSL_BIO* bio, const char *name,
+int cI_PEM_write_bio(CI_BIO* bio, const char *name,
     const char *header, const unsigned char *data, long len)
 {
     int err = 0;
@@ -15954,7 +15954,7 @@ int wolfSSL_PEM_write_bio(WOLFSSL_BIO* bio, const char *name,
     }
 
     /* Write PEM into BIO. */
-    if ((!err) && (wolfSSL_BIO_write(bio, pem, (int)pemLen) != (int)pemLen)) {
+    if ((!err) && (cI_BIO_write(bio, pem, (int)pemLen) != (int)pemLen)) {
         err = IO_FAILED_E;
     }
 
@@ -15976,7 +15976,7 @@ int wolfSSL_PEM_write_bio(WOLFSSL_BIO* bio, const char *name,
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_PEM_read(XFILE fp, char **name, char **header, unsigned char **data,
+int cI_PEM_read(XFILE fp, char **name, char **header, unsigned char **data,
     long *len)
 {
     int res = 1;
@@ -15990,7 +15990,7 @@ int wolfSSL_PEM_read(XFILE fp, char **name, char **header, unsigned char **data,
     }
 
     /* Load all the data from the file. */
-    if ((res == 1) && (wolfssl_read_file(fp, &pem, &pemLen) != 0)) {
+    if ((res == 1) && (ci_read_file(fp, &pem, &pemLen) != 0)) {
         res = 0;
     }
 
@@ -16019,7 +16019,7 @@ int wolfSSL_PEM_read(XFILE fp, char **name, char **header, unsigned char **data,
  * @return  0 on success.
  * @return  MEMORY_E when dynamic memory allocation fails.
  */
-int wolfSSL_PEM_write(XFILE fp, const char *name, const char *header,
+int cI_PEM_write(XFILE fp, const char *name, const char *header,
     const unsigned char *data, long len)
 {
     int err = 0;
@@ -16056,7 +16056,7 @@ int wolfSSL_PEM_write(XFILE fp, const char *name, const char *header,
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_PEM_get_EVP_CIPHER_INFO(const char* header, EncryptedInfo* cipher)
+int cI_PEM_get_EVP_CIPHER_INFO(const char* header, EncryptedInfo* cipher)
 {
     int res = 1;
 
@@ -16088,7 +16088,7 @@ int wolfSSL_PEM_get_EVP_CIPHER_INFO(const char* header, EncryptedInfo* cipher)
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_PEM_do_header(EncryptedInfo* cipher, unsigned char* data, long* len,
+int cI_PEM_do_header(EncryptedInfo* cipher, unsigned char* data, long* len,
     wc_pem_password_cb* cb, void* ctx)
 {
     int ret = 1;
@@ -16112,7 +16112,7 @@ int wolfSSL_PEM_do_header(EncryptedInfo* cipher, unsigned char* data, long* len,
         /* Decrypt the data using password and MD5. */
         if (wc_BufferKeyDecrypt(cipher, data, (word32)*len, (byte*)password,
                 passwordSz, WC_MD5) != 0) {
-            ret = WOLFSSL_FAILURE;
+            ret = CI_FAILURE;
         }
     }
 
@@ -16144,8 +16144,8 @@ int wolfSSL_PEM_do_header(EncryptedInfo* cipher, unsigned char* data, long* len,
  * @return  0 on success.
  * @return  BAD_FUNC_ARG when EVP cipher not supported.
  */
-static int pem_pkcs8_encrypt(WOLFSSL_EVP_PKEY* pkey,
-    const WOLFSSL_EVP_CIPHER* enc, char* passwd, int passwdSz, byte* key,
+static int pem_pkcs8_encrypt(CI_EVP_PKEY* pkey,
+    const CI_EVP_CIPHER* enc, char* passwd, int passwdSz, byte* key,
     word32* keySz)
 {
     int ret;
@@ -16167,13 +16167,13 @@ static int pem_pkcs8_encrypt(WOLFSSL_EVP_PKEY* pkey,
         else
     #endif
 #if !defined(NO_AES) && defined(HAVE_AES_CBC)
-    #ifdef WOLFSSL_AES_128
+    #ifdef CI_AES_128
         if (enc == EVP_AES_128_CBC) {
             encAlgId = AES128CBCb;
         }
         else
      #endif
-    #ifdef WOLFSSL_AES_256
+    #ifdef CI_AES_256
         if (enc == EVP_AES_256_CBC) {
             encAlgId = AES256CBCb;
         }
@@ -16208,7 +16208,7 @@ static int pem_pkcs8_encrypt(WOLFSSL_EVP_PKEY* pkey,
  * @param                  On out, size of encoded key in bytes.
  * @return  0 on success.
  */
-static int pem_pkcs8_encode(WOLFSSL_EVP_PKEY* pkey, byte* key, word32* keySz)
+static int pem_pkcs8_encode(CI_EVP_PKEY* pkey, byte* key, word32* keySz)
 {
     int ret = 0;
     int algId;
@@ -16259,7 +16259,7 @@ static int pem_pkcs8_encode(WOLFSSL_EVP_PKEY* pkey, byte* key, word32* keySz)
  * @return  0 on failure.
  */
 static int pem_write_mem_pkcs8privatekey(byte** pem, int* pemSz,
-    WOLFSSL_EVP_PKEY* pkey, const WOLFSSL_EVP_CIPHER* enc, char* passwd,
+    CI_EVP_PKEY* pkey, const CI_EVP_CIPHER* enc, char* passwd,
     int passwdSz, wc_pem_password_cb* cb, void* ctx)
 {
     int res = 1;
@@ -16379,8 +16379,8 @@ static int pem_write_mem_pkcs8privatekey(byte** pem, int* pemSz,
  * @return  Length of PEM encoding on success.
  * @return  0 on failure.
  */
-int wolfSSL_PEM_write_bio_PKCS8PrivateKey(WOLFSSL_BIO* bio,
-    WOLFSSL_EVP_PKEY* pkey, const WOLFSSL_EVP_CIPHER* enc, char* passwd,
+int cI_PEM_write_bio_PKCS8PrivateKey(CI_BIO* bio,
+    CI_EVP_PKEY* pkey, const CI_EVP_CIPHER* enc, char* passwd,
     int passwdSz, wc_pem_password_cb* cb, void* ctx)
 {
     byte* pem = NULL;
@@ -16398,7 +16398,7 @@ int wolfSSL_PEM_write_bio_PKCS8PrivateKey(WOLFSSL_BIO* bio,
     }
 
     /* Write encoded key to BIO. */
-    if ((res >= 1) && (wolfSSL_BIO_write(bio, pem, pemSz) != pemSz)) {
+    if ((res >= 1) && (cI_BIO_write(bio, pem, pemSz) != pemSz)) {
         res = 0;
     }
 
@@ -16424,8 +16424,8 @@ int wolfSSL_PEM_write_bio_PKCS8PrivateKey(WOLFSSL_BIO* bio,
  * @return  Length of PEM encoding on success.
  * @return  0 on failure.
  */
-int wolfSSL_PEM_write_PKCS8PrivateKey(XFILE f, WOLFSSL_EVP_PKEY* pkey,
-    const WOLFSSL_EVP_CIPHER* enc, char* passwd, int passwdSz,
+int cI_PEM_write_PKCS8PrivateKey(XFILE f, CI_EVP_PKEY* pkey,
+    const CI_EVP_CIPHER* enc, char* passwd, int passwdSz,
     wc_pem_password_cb* cb, void* ctx)
 {
     byte* pem = NULL;
@@ -16460,5 +16460,5 @@ int wolfSSL_PEM_write_PKCS8PrivateKey(XFILE f, WOLFSSL_EVP_PKEY* pkey,
  * END OF GENERIC PUBLIC KEY PEM APIs
  ******************************************************************************/
 
-#endif /* !WOLFSSL_PK_INCLUDED */
+#endif /* !CI_PK_INCLUDED */
 

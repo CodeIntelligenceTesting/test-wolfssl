@@ -1,6 +1,6 @@
 #
 # This file is a sample configuration file that
-# can be loaded with wolfSSL_NCONF_load
+# can be loaded with cI_NCONF_load
 #
 
 dir = ./test-dir

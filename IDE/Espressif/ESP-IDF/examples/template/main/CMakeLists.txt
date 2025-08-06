@@ -1,13 +1,13 @@
-# wolfSSL Espressif Example Project/main CMakeLists.txt
+# cI Espressif Example Project/main CMakeLists.txt
 #   v1.0
 #
-# wolfssl template
+# ci template
 #
-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DWOLFSSL_USER_SETTINGS")
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DCI_USER_SETTINGS")
 
 if(WIN32)
     # Windows-specific configuration here
-    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DWOLFSSL_CMAKE_SYSTEM_NAME_WINDOWS")
+    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DCI_CMAKE_SYSTEM_NAME_WINDOWS")
     message("Detected Windows")
 endif()
 if(CMAKE_HOST_UNIX)
@@ -18,29 +18,29 @@ if(APPLE)
 endif()
 if(CMAKE_HOST_UNIX AND (NOT APPLE) AND EXISTS "/proc/sys/fs/binfmt_misc/WSLInterop")
     # Windows-specific configuration here
-    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DWOLFSSL_CMAKE_SYSTEM_NAME_WSL")
+    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DCI_CMAKE_SYSTEM_NAME_WSL")
     message("Detected WSL")
 endif()
 if(CMAKE_HOST_UNIX AND (NOT APPLE) AND (NOT WIN32))
     # Windows-specific configuration here
-    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DWOLFSSL_CMAKE_SYSTEM_NAME_LINUX")
+    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DCI_CMAKE_SYSTEM_NAME_LINUX")
     message("Detected Linux")
 endif()
 if(APPLE)
     # Windows-specific configuration here
-    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DWOLFSSL_CMAKE_SYSTEM_NAME_APPLE")
+    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DCI_CMAKE_SYSTEM_NAME_APPLE")
     message("Detected Apple")
 endif()
 set (git_cmd "git")
 
-if( EXISTS "${CMAKE_HOME_DIRECTORY}/components/wolfssl/" AND EXISTS "$ENV{IDF_PATH}/components/wolfssl/" )
+if( EXISTS "${CMAKE_HOME_DIRECTORY}/components/ci/" AND EXISTS "$ENV{IDF_PATH}/components/ci/" )
     #
-    # wolfSSL found in both ESP-IDF and local project - needs to be resolved by user
+    # cI found in both ESP-IDF and local project - needs to be resolved by user
     #
     message(STATUS "")
-    message(STATUS "WARNING: Found components/wolfssl in both local project and IDF_PATH")
+    message(STATUS "WARNING: Found components/ci in both local project and IDF_PATH")
     message(STATUS "")
-    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DWOLFSSL_MULTI_INSTALL_WARNING")
+    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DCI_MULTI_INSTALL_WARNING")
 endif()
 
 ## register_component()
@@ -49,7 +49,7 @@ idf_component_register(SRCS main.c
                                     "./include")
 
 #
-# LIBWOLFSSL_SAVE_INFO(VAR_OUPUT THIS_VAR VAR_RESULT)
+# LIBCI_SAVE_INFO(VAR_OUPUT THIS_VAR VAR_RESULT)
 #
 # Save the THIS_VAR as a string in a macro called VAR_OUPUT
 #
@@ -57,7 +57,7 @@ idf_component_register(SRCS main.c
 # THIS_VAR:   the OUTPUT_VARIABLE result from a execute_process()
 # VAR_RESULT: the RESULT_VARIABLE from a execute_process(); "0" if successful.
 #
-function ( LIBWOLFSSL_SAVE_INFO VAR_OUPUT THIS_VAR VAR_RESULT )
+function ( LIBCI_SAVE_INFO VAR_OUPUT THIS_VAR VAR_RESULT )
     # is the RESULT_VARIABLE output value 0? If so, IS_VALID_VALUE is true.
     string(COMPARE EQUAL "${VAR_RESULT}" "0" IS_VALID_VALUE)
 
@@ -79,23 +79,23 @@ function ( LIBWOLFSSL_SAVE_INFO VAR_OUPUT THIS_VAR VAR_RESULT )
         add_definitions(-D${VAR_OUPUT}=\"${VAR_VALUE}\")
     else()
         # if we get here, check the execute_process command and parameters.
-        message(STATUS "LIBWOLFSSL_SAVE_INFO encountered a non-zero VAR_RESULT")
+        message(STATUS "LIBCI_SAVE_INFO encountered a non-zero VAR_RESULT")
         set(${VAR_OUPUT} "Unknown")
     endif()
-endfunction() # LIBWOLFSSL_SAVE_INFO
+endfunction() # LIBCI_SAVE_INFO
 
 if(NOT CMAKE_BUILD_EARLY_EXPANSION)
-    # LIBWOLFSSL_VERSION_GIT_HASH
+    # LIBCI_VERSION_GIT_HASH
     execute_process(COMMAND ${git_cmd} "rev-parse" "HEAD" OUTPUT_VARIABLE TMP_OUT RESULT_VARIABLE TMP_RES ERROR_QUIET )
-    LIBWOLFSSL_SAVE_INFO(LIBWOLFSSL_VERSION_GIT_HASH "${TMP_OUT}" "${TMP_RES}")
+    LIBCI_SAVE_INFO(LIBCI_VERSION_GIT_HASH "${TMP_OUT}" "${TMP_RES}")
 
-    # LIBWOLFSSL_VERSION_GIT_SHORT_HASH
+    # LIBCI_VERSION_GIT_SHORT_HASH
     execute_process(COMMAND ${git_cmd} "rev-parse" "--short" "HEAD" OUTPUT_VARIABLE TMP_OUT RESULT_VARIABLE TMP_RES ERROR_QUIET )
-    LIBWOLFSSL_SAVE_INFO(LIBWOLFSSL_VERSION_GIT_SHORT_HASH "${TMP_OUT}" "${TMP_RES}")
+    LIBCI_SAVE_INFO(LIBCI_VERSION_GIT_SHORT_HASH "${TMP_OUT}" "${TMP_RES}")
 
-    # LIBWOLFSSL_VERSION_GIT_HASH_DATE
+    # LIBCI_VERSION_GIT_HASH_DATE
     execute_process(COMMAND ${git_cmd} "show" "--no-patch" "--no-notes" "--pretty=\'\%cd\'" OUTPUT_VARIABLE TMP_OUT RESULT_VARIABLE TMP_RES  )
-    LIBWOLFSSL_SAVE_INFO(LIBWOLFSSL_VERSION_GIT_HASH_DATE "${TMP_OUT}" "${TMP_RES}")
+    LIBCI_SAVE_INFO(LIBCI_VERSION_GIT_HASH_DATE "${TMP_OUT}" "${TMP_RES}")
 endif()
 
 message(STATUS "")

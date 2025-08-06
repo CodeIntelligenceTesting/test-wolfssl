@@ -1,15 +1,15 @@
 /* integer.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -32,27 +32,27 @@
 #endif
 
 /* in case user set USE_FAST_MATH there */
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #ifndef NO_BIG_INT
 
 #if !defined(USE_FAST_MATH) && defined(USE_INTEGER_HEAP_MATH)
 
-#ifndef WOLFSSL_SP_MATH
+#ifndef CI_SP_MATH
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
-#include <wolfssl/wolfcrypt/wolfmath.h>
+#include <ci/wolfcrypt/wolfmath.h>
 
 #if defined(FREESCALE_LTC_TFM)
-    #include <wolfssl/wolfcrypt/port/nxp/ksdk_port.h>
+    #include <ci/wolfcrypt/port/nxp/ksdk_port.h>
 #endif
-#ifdef WOLFSSL_DEBUG_MATH
+#ifdef CI_DEBUG_MATH
     #include <stdio.h>
 #endif
 
@@ -62,19 +62,19 @@
     #endif
 #endif
 
-#if defined(WOLFSSL_HAVE_SP_RSA) || defined(WOLFSSL_HAVE_SP_DH)
+#if defined(CI_HAVE_SP_RSA) || defined(CI_HAVE_SP_DH)
 #ifdef __cplusplus
     extern "C" {
 #endif
-WOLFSSL_LOCAL int sp_ModExp_1024(mp_int* base, mp_int* exp, mp_int* mod,
+CI_LOCAL int sp_ModExp_1024(mp_int* base, mp_int* exp, mp_int* mod,
     mp_int* res);
-WOLFSSL_LOCAL int sp_ModExp_1536(mp_int* base, mp_int* exp, mp_int* mod,
+CI_LOCAL int sp_ModExp_1536(mp_int* base, mp_int* exp, mp_int* mod,
     mp_int* res);
-WOLFSSL_LOCAL int sp_ModExp_2048(mp_int* base, mp_int* exp, mp_int* mod,
+CI_LOCAL int sp_ModExp_2048(mp_int* base, mp_int* exp, mp_int* mod,
     mp_int* res);
-WOLFSSL_LOCAL int sp_ModExp_3072(mp_int* base, mp_int* exp, mp_int* mod,
+CI_LOCAL int sp_ModExp_3072(mp_int* base, mp_int* exp, mp_int* mod,
     mp_int* res);
-WOLFSSL_LOCAL int sp_ModExp_4096(mp_int* base, mp_int* exp, mp_int* mod,
+CI_LOCAL int sp_ModExp_4096(mp_int* base, mp_int* exp, mp_int* mod,
     mp_int* res);
 #ifdef __cplusplus
     } /* extern "C" */
@@ -2006,7 +2006,7 @@ int mp_exptmod_fast (mp_int * G, mp_int * X, mp_int * P, mp_int * Y,
   mp_int res;
   mp_digit buf, mp;
   int     err, bitbuf, bitcpy, bitcnt, mode, digidx, x, y, winsize;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   mp_int* M;
 #else
   mp_int M[TAB_SIZE];
@@ -2017,7 +2017,7 @@ int mp_exptmod_fast (mp_int * G, mp_int * X, mp_int * P, mp_int * Y,
    */
   int     (*redux)(mp_int*,mp_int*,mp_digit) = NULL;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   M = (mp_int*) XMALLOC(sizeof(mp_int) * TAB_SIZE, NULL,
                                                        DYNAMIC_TYPE_BIGINT);
   if (M == NULL)
@@ -2051,7 +2051,7 @@ int mp_exptmod_fast (mp_int * G, mp_int * X, mp_int * P, mp_int * Y,
   /* init M array */
   /* init first cell */
   if ((err = mp_init_size(&M[1], P->alloc)) != MP_OKAY) {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
      XFREE(M, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
 
@@ -2066,7 +2066,7 @@ int mp_exptmod_fast (mp_int * G, mp_int * X, mp_int * P, mp_int * Y,
       }
       mp_clear(&M[1]);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
       XFREE(M, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
 
@@ -2307,7 +2307,7 @@ LBL_M:
     mp_clear (&M[x]);
   }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   XFREE(M, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
 
@@ -2517,7 +2517,7 @@ int mp_montgomery_setup (mp_int * n, mp_digit * rho)
 int fast_mp_montgomery_reduce (mp_int * x, mp_int * n, mp_digit rho)
 {
   int     ix, res, olduse;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   mp_word* W;    /* uses dynamic memory and slower */
 #else
   mp_word W[MP_WARRAY];
@@ -2533,7 +2533,7 @@ int fast_mp_montgomery_reduce (mp_int * x, mp_int * n, mp_digit rho)
     }
   }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   W = (mp_word*)XMALLOC(sizeof(mp_word) * (n->used * 2 + 2), NULL,
     DYNAMIC_TYPE_BIGINT);
   if (W == NULL)
@@ -2658,7 +2658,7 @@ int fast_mp_montgomery_reduce (mp_int * x, mp_int * n, mp_digit rho)
   x->used = n->used + 1;
   mp_clamp (x);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   XFREE(W, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
 
@@ -3374,7 +3374,7 @@ After that loop you do the squares and add them in.
 int fast_s_mp_sqr (mp_int * a, mp_int * b)
 {
   int       olduse, res, pa, ix, iz;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   mp_digit* W;    /* uses dynamic memory and slower */
 #else
   mp_digit W[MP_WARRAY];
@@ -3399,7 +3399,7 @@ int fast_s_mp_sqr (mp_int * a, mp_int * b)
     return MP_OKAY;
   }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   W = (mp_digit*)XMALLOC(sizeof(mp_digit) * pa, NULL, DYNAMIC_TYPE_BIGINT);
   if (W == NULL)
     return MP_MEM;
@@ -3472,7 +3472,7 @@ int fast_s_mp_sqr (mp_int * a, mp_int * b)
   }
   mp_clamp (b);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   XFREE(W, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
 
@@ -3499,7 +3499,7 @@ int fast_s_mp_sqr (mp_int * a, mp_int * b)
 int fast_s_mp_mul_digs (mp_int * a, mp_int * b, mp_int * c, int digs)
 {
   int     olduse, res, pa, ix, iz;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   mp_digit* W;    /* uses dynamic memory and slower */
 #else
   mp_digit W[MP_WARRAY];
@@ -3524,7 +3524,7 @@ int fast_s_mp_mul_digs (mp_int * a, mp_int * b, mp_int * c, int digs)
     return MP_OKAY;
   }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   W = (mp_digit*)XMALLOC(sizeof(mp_digit) * pa, NULL, DYNAMIC_TYPE_BIGINT);
   if (W == NULL)
     return MP_MEM;
@@ -3584,7 +3584,7 @@ int fast_s_mp_mul_digs (mp_int * a, mp_int * b, mp_int * c, int digs)
   }
   mp_clamp (c);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   XFREE(W, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
 
@@ -4237,7 +4237,7 @@ int s_mp_mul_high_digs (mp_int * a, mp_int * b, mp_int * c, int digs)
 int fast_s_mp_mul_high_digs (mp_int * a, mp_int * b, mp_int * c, int digs)
 {
   int     olduse, res, pa, ix, iz;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   mp_digit* W;    /* uses dynamic memory and slower */
 #else
   mp_digit W[MP_WARRAY];
@@ -4259,7 +4259,7 @@ int fast_s_mp_mul_high_digs (mp_int * a, mp_int * b, mp_int * c, int digs)
   if (pa > (int)MP_WARRAY)
     return MP_RANGE;  /* TAO range check */
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   W = (mp_digit*)XMALLOC(sizeof(mp_digit) * pa, NULL, DYNAMIC_TYPE_BIGINT);
   if (W == NULL)
     return MP_MEM;
@@ -4316,7 +4316,7 @@ int fast_s_mp_mul_high_digs (mp_int * a, mp_int * b, mp_int * c, int digs)
   }
   mp_clamp (c);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   XFREE(W, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
 
@@ -4360,7 +4360,7 @@ int mp_set_int (mp_int * a, unsigned long b)
 }
 
 
-#if defined(WOLFSSL_KEY_GEN) || defined(HAVE_ECC) || !defined(NO_RSA) || \
+#if defined(CI_KEY_GEN) || defined(HAVE_ECC) || !defined(NO_RSA) || \
     !defined(NO_DSA) | !defined(NO_DH)
 
 /* c = a * a (mod b) */
@@ -4385,8 +4385,8 @@ int mp_sqrmod (mp_int * a, mp_int * b, mp_int * c)
 #endif
 
 
-#if defined(HAVE_ECC) || !defined(NO_PWDBASED) || defined(WOLFSSL_SNIFFER) || \
-    defined(WOLFSSL_HAVE_WOLFSCEP) || defined(WOLFSSL_KEY_GEN) || \
+#if defined(HAVE_ECC) || !defined(NO_PWDBASED) || defined(CI_SNIFFER) || \
+    defined(CI_HAVE_WOLFSCEP) || defined(CI_KEY_GEN) || \
     defined(OPENSSL_EXTRA) || defined(WC_RSA_BLINDING) || \
     (!defined(NO_RSA) && !defined(NO_RSA_BOUNDS_CHECK))
 
@@ -4567,8 +4567,8 @@ int mp_sub_d (mp_int * a, mp_digit b, mp_int * c) /* //NOLINT(misc-no-recursion)
 #endif /* defined(HAVE_ECC) || !defined(NO_PWDBASED) */
 
 
-#if defined(WOLFSSL_KEY_GEN) || defined(HAVE_COMP_KEY) || defined(HAVE_ECC) || \
-    defined(DEBUG_WOLFSSL) || !defined(NO_RSA) || !defined(NO_DSA) || \
+#if defined(CI_KEY_GEN) || defined(HAVE_COMP_KEY) || defined(HAVE_ECC) || \
+    defined(DEBUG_CI) || !defined(NO_RSA) || !defined(NO_DSA) || \
     !defined(NO_DH) || defined(WC_MP_TO_RADIX)
 
 static const int lnz[16] = {
@@ -4687,7 +4687,7 @@ static int mp_div_d (mp_int * a, mp_digit b, mp_int * c, mp_digit * d)
      w = (w << ((mp_word)DIGIT_BIT)) | ((mp_word)a->dp[ix]);
 
      if (w >= b) {
-#ifdef WOLFSSL_LINUXKM
+#ifdef CI_LINUXKM
         t = (mp_digit)w;
         /* Linux kernel macro for in-place 64 bit integer division. */
         do_div(t, b);
@@ -4721,9 +4721,9 @@ int mp_mod_d (mp_int * a, mp_digit b, mp_digit * c)
   return mp_div_d(a, b, NULL, c);
 }
 
-#endif /* WOLFSSL_KEY_GEN || HAVE_COMP_KEY || HAVE_ECC || DEBUG_WOLFSSL */
+#endif /* CI_KEY_GEN || HAVE_COMP_KEY || HAVE_ECC || DEBUG_CI */
 
-#if (defined(WOLFSSL_KEY_GEN) && !defined(NO_RSA)) || !defined(NO_DH) || !defined(NO_DSA)
+#if (defined(CI_KEY_GEN) && !defined(NO_RSA)) || !defined(NO_DH) || !defined(NO_DSA)
 
 const FLASH_QUALIFIER mp_digit ltm_prime_tab[PRIME_SIZE] = {
   0x0002, 0x0003, 0x0005, 0x0007, 0x000B, 0x000D, 0x0011, 0x0013,
@@ -4814,22 +4814,22 @@ static int mp_prime_miller_rabin (mp_int * a, mp_int * b, int *result)
   if ((err = mp_init (&y)) != MP_OKAY) {
     goto LBL_R;
   }
-#if defined(WOLFSSL_HAVE_SP_RSA) || defined(WOLFSSL_HAVE_SP_DH)
-#ifndef WOLFSSL_SP_NO_2048
+#if defined(CI_HAVE_SP_RSA) || defined(CI_HAVE_SP_DH)
+#ifndef CI_SP_NO_2048
   if (mp_count_bits(a) == 1024 && mp_isodd(a))
       err = sp_ModExp_1024(b, &r, a, &y);
   else if (mp_count_bits(a) == 2048 && mp_isodd(a))
       err = sp_ModExp_2048(b, &r, a, &y);
   else
 #endif
-#ifndef WOLFSSL_SP_NO_3072
+#ifndef CI_SP_NO_3072
   if (mp_count_bits(a) == 1536 && mp_isodd(a))
       err = sp_ModExp_1536(b, &r, a, &y);
   else if (mp_count_bits(a) == 3072 && mp_isodd(a))
       err = sp_ModExp_3072(b, &r, a, &y);
   else
 #endif
-#ifdef WOLFSSL_SP_4096
+#ifdef CI_SP_4096
   if (mp_count_bits(a) == 4096 && mp_isodd(a))
       err = sp_ModExp_4096(b, &r, a, &y);
   else
@@ -5074,9 +5074,9 @@ LBL_B:mp_clear (&b);
   return err;
 }
 
-#endif /* (WOLFSSL_KEY_GEN && !NO_RSA) || !NO_DH || !NO_DSA */
+#endif /* (CI_KEY_GEN && !NO_RSA) || !NO_DH || !NO_DSA */
 
-#if defined(WOLFSSL_KEY_GEN) && (!defined(NO_DH) || !defined(NO_DSA))
+#if defined(CI_KEY_GEN) && (!defined(NO_DH) || !defined(NO_DSA))
 
 static const int USE_BBS = 1;
 
@@ -5149,7 +5149,7 @@ int mp_rand_prime(mp_int* a, int len, WC_RNG* rng, void* heap)
 
 #endif
 
-#if defined(WOLFSSL_KEY_GEN)
+#if defined(CI_KEY_GEN)
 
 /* computes least common multiple as |a*b|/(a, b) */
 int mp_lcm (mp_int * a, mp_int * b, mp_int * c)
@@ -5286,12 +5286,12 @@ LBL_U:mp_clear (&u);
     return res;
 }
 
-#endif /* WOLFSSL_KEY_GEN */
+#endif /* CI_KEY_GEN */
 
 
-#if !defined(NO_DSA) || defined(HAVE_ECC) || defined(WOLFSSL_KEY_GEN) || \
-    defined(HAVE_COMP_KEY) || defined(WOLFSSL_DEBUG_MATH) || \
-    defined(DEBUG_WOLFSSL) || defined(OPENSSL_EXTRA) || defined(WC_MP_TO_RADIX)
+#if !defined(NO_DSA) || defined(HAVE_ECC) || defined(CI_KEY_GEN) || \
+    defined(HAVE_COMP_KEY) || defined(CI_DEBUG_MATH) || \
+    defined(DEBUG_CI) || defined(OPENSSL_EXTRA) || defined(WC_MP_TO_RADIX)
 
 /* chars used in radix conversions */
 const char *mp_s_rmap = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
@@ -5512,7 +5512,7 @@ int mp_toradix (mp_int *a, char *str, int radix)
     return MP_OKAY;
 }
 
-#ifdef WOLFSSL_DEBUG_MATH
+#ifdef CI_DEBUG_MATH
 void mp_dump(const char* desc, mp_int* a, byte verbose)
 {
   char *buffer;
@@ -5539,11 +5539,11 @@ void mp_dump(const char* desc, mp_int* a, byte verbose)
 
   XFREE(buffer, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 }
-#endif /* WOLFSSL_DEBUG_MATH */
+#endif /* CI_DEBUG_MATH */
 
 #endif /* WC_MP_TO_RADIX */
 
-#endif /* WOLFSSL_SP_MATH */
+#endif /* CI_SP_MATH */
 
 #endif /* !USE_FAST_MATH && USE_INTEGER_HEAP_MATH */
 

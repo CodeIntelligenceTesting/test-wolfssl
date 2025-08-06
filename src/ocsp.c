@@ -1,15 +1,15 @@
 /* ocsp.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -26,10 +26,10 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 /*
- * WOLFSSL_NO_OCSP_ISSUER_CHAIN_CHECK:
+ * CI_NO_OCSP_ISSUER_CHAIN_CHECK:
  *     Disable looking for an authorized responder in the verification path of
  *     the issuer. This will make the authorized responder only look at the
  *     OCSP response signer and direct issuer.
@@ -38,23 +38,23 @@
 #ifndef WOLFCRYPT_ONLY
 #ifdef HAVE_OCSP
 
-#include <wolfssl/error-ssl.h>
-#include <wolfssl/ocsp.h>
-#include <wolfssl/internal.h>
+#include <ci/error-ssl.h>
+#include <ci/ocsp.h>
+#include <ci/internal.h>
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
 
-int InitOCSP(WOLFSSL_OCSP* ocsp, WOLFSSL_CERT_MANAGER* cm)
+int InitOCSP(CI_OCSP* ocsp, CI_CERT_MANAGER* cm)
 {
-    WOLFSSL_ENTER("InitOCSP");
+    CI_ENTER("InitOCSP");
 
-    ForceZero(ocsp, sizeof(WOLFSSL_OCSP));
+    ForceZero(ocsp, sizeof(CI_OCSP));
 
     if (wc_InitMutex(&ocsp->ocspLock) != 0)
         return BAD_MUTEX_E;
@@ -67,7 +67,7 @@ int InitOCSP(WOLFSSL_OCSP* ocsp, WOLFSSL_CERT_MANAGER* cm)
 
 static int InitOcspEntry(OcspEntry* entry, OcspRequest* request)
 {
-    WOLFSSL_ENTER("InitOcspEntry");
+    CI_ENTER("InitOcspEntry");
 
     ForceZero(entry, sizeof(OcspEntry));
 
@@ -85,7 +85,7 @@ static void FreeOcspEntry(OcspEntry* entry, void* heap)
     if (entry == NULL || !entry->ownStatus)
         return;
 
-    WOLFSSL_ENTER("FreeOcspEntry");
+    CI_ENTER("FreeOcspEntry");
 
     for (status = entry->status; status; status = next) {
         next = status->next;
@@ -110,11 +110,11 @@ static void FreeOcspEntry(OcspEntry* entry, void* heap)
 }
 
 
-void FreeOCSP(WOLFSSL_OCSP* ocsp, int dynamic)
+void FreeOCSP(CI_OCSP* ocsp, int dynamic)
 {
     OcspEntry *entry, *next;
 
-    WOLFSSL_ENTER("FreeOCSP");
+    CI_ENTER("FreeOCSP");
 
     for (entry = ocsp->ocspList; entry; entry = next) {
         next = entry->next;
@@ -142,24 +142,24 @@ static int xstat2err(int st)
     }
 }
 
-int CheckCertOCSP_ex(WOLFSSL_OCSP* ocsp, DecodedCert* cert, WOLFSSL* ssl)
+int CheckCertOCSP_ex(CI_OCSP* ocsp, DecodedCert* cert, CI* ssl)
 {
     int ret = WC_NO_ERR_TRACE(OCSP_LOOKUP_FAIL);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     OcspRequest* ocspRequest;
 #else
     OcspRequest ocspRequest[1];
 #endif
 
-    WOLFSSL_ENTER("CheckCertOCSP");
+    CI_ENTER("CheckCertOCSP");
 
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     ocspRequest = (OcspRequest*)XMALLOC(sizeof(OcspRequest), NULL,
                                                        DYNAMIC_TYPE_TMP_BUFFER);
     if (ocspRequest == NULL) {
-        WOLFSSL_LEAVE("CheckCertOCSP", MEMORY_ERROR);
+        CI_LEAVE("CheckCertOCSP", MEMORY_ERROR);
         return MEMORY_E;
     }
 #endif
@@ -172,27 +172,27 @@ int CheckCertOCSP_ex(WOLFSSL_OCSP* ocsp, DecodedCert* cert, WOLFSSL* ssl)
         FreeOcspRequest(ocspRequest);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(ocspRequest, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
-    WOLFSSL_LEAVE("CheckCertOCSP", ret);
+    CI_LEAVE("CheckCertOCSP", ret);
     return ret;
 }
-int CheckCertOCSP(WOLFSSL_OCSP* ocsp, DecodedCert* cert)
+int CheckCertOCSP(CI_OCSP* ocsp, DecodedCert* cert)
 {
     return CheckCertOCSP_ex(ocsp, cert, NULL);
 }
 
-static int GetOcspEntry(WOLFSSL_OCSP* ocsp, OcspRequest* request,
+static int GetOcspEntry(CI_OCSP* ocsp, OcspRequest* request,
                                                               OcspEntry** entry)
 {
-    WOLFSSL_ENTER("GetOcspEntry");
+    CI_ENTER("GetOcspEntry");
 
     *entry = NULL;
 
     if (wc_LockMutex(&ocsp->ocspLock) != 0) {
-        WOLFSSL_LEAVE("CheckCertOCSP", BAD_MUTEX_E);
+        CI_LEAVE("CheckCertOCSP", BAD_MUTEX_E);
         return BAD_MUTEX_E;
     }
 
@@ -223,19 +223,19 @@ static int GetOcspEntry(WOLFSSL_OCSP* ocsp, OcspRequest* request,
  *
  * Returns OCSP status
  */
-static int GetOcspStatus(WOLFSSL_OCSP* ocsp, OcspRequest* request,
+static int GetOcspStatus(CI_OCSP* ocsp, OcspRequest* request,
                   OcspEntry* entry, CertStatus** status, buffer* responseBuffer,
                   void* heap)
 {
     int ret = WC_NO_ERR_TRACE(OCSP_INVALID_STATUS);
 
-    WOLFSSL_ENTER("GetOcspStatus");
+    CI_ENTER("GetOcspStatus");
 
     (void)heap;
     *status = NULL;
 
     if (wc_LockMutex(&ocsp->ocspLock) != 0) {
-        WOLFSSL_LEAVE("CheckCertOCSP", BAD_MUTEX_E);
+        CI_LEAVE("CheckCertOCSP", BAD_MUTEX_E);
         return BAD_MUTEX_E;
     }
 
@@ -291,11 +291,11 @@ static int GetOcspStatus(WOLFSSL_OCSP* ocsp, OcspRequest* request,
  * heap           Heap hint used for responseBuffer
  * returns OCSP_LOOKUP_FAIL when the response is bad and 0 otherwise.
  */
-int CheckOcspResponse(WOLFSSL_OCSP *ocsp, byte *response, int responseSz,
-                      WOLFSSL_BUFFER_INFO *responseBuffer, CertStatus *status,
+int CheckOcspResponse(CI_OCSP *ocsp, byte *response, int responseSz,
+                      CI_BUFFER_INFO *responseBuffer, CertStatus *status,
                       OcspEntry *entry, OcspRequest *ocspRequest, void* heap)
 {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     CertStatus*   newStatus;
     OcspEntry*    newSingle;
     OcspResponse* ocspResponse;
@@ -309,7 +309,7 @@ int CheckOcspResponse(WOLFSSL_OCSP *ocsp, byte *response, int responseSz,
 
     (void)heap;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     newStatus = (CertStatus*)XMALLOC(sizeof(CertStatus), NULL,
                                                        DYNAMIC_TYPE_OCSP_STATUS);
     newSingle = (OcspEntry*)XMALLOC(sizeof(OcspEntry), NULL,
@@ -322,7 +322,7 @@ int CheckOcspResponse(WOLFSSL_OCSP *ocsp, byte *response, int responseSz,
         if (newSingle) XFREE(newSingle, NULL, DYNAMIC_TYPE_OCSP_ENTRY);
         if (ocspResponse) XFREE(ocspResponse, NULL, DYNAMIC_TYPE_OCSP_REQUEST);
 
-        WOLFSSL_LEAVE("CheckCertOCSP", MEMORY_ERROR);
+        CI_LEAVE("CheckCertOCSP", MEMORY_ERROR);
         return MEMORY_E;
     }
 #endif
@@ -330,19 +330,19 @@ int CheckOcspResponse(WOLFSSL_OCSP *ocsp, byte *response, int responseSz,
                      (word32)responseSz, ocsp->cm->heap);
 #if defined(HAVE_CERTIFICATE_STATUS_REQUEST_V2)
     if (ocspRequest != NULL && ocspRequest->ssl != NULL &&
-           TLSX_CSR2_IsMulti(((WOLFSSL*)ocspRequest->ssl)->extensions)) {
-        ocspResponse->pendingCAs = TLSX_CSR2_GetPendingSigners(((WOLFSSL*)ocspRequest->ssl)->extensions);
+           TLSX_CSR2_IsMulti(((CI*)ocspRequest->ssl)->extensions)) {
+        ocspResponse->pendingCAs = TLSX_CSR2_GetPendingSigners(((CI*)ocspRequest->ssl)->extensions);
     }
 #endif
     ret = OcspResponseDecode(ocspResponse, ocsp->cm, ocsp->cm->heap, 0);
     if (ret != 0) {
         ocsp->error = ret;
-        WOLFSSL_LEAVE("OcspResponseDecode failed", ocsp->error);
+        CI_LEAVE("OcspResponseDecode failed", ocsp->error);
         goto end;
     }
 
     if (ocspResponse->responseStatus != OCSP_SUCCESSFUL) {
-        WOLFSSL_MSG("OcspResponse status bad");
+        CI_MSG("OcspResponse status bad");
         goto end;
     }
     if (ocspRequest != NULL) {
@@ -413,21 +413,21 @@ int CheckOcspResponse(WOLFSSL_OCSP *ocsp, byte *response, int responseSz,
 
 end:
     if (ret == 0 && validated == 1) {
-        WOLFSSL_MSG("New OcspResponse validated");
+        CI_MSG("New OcspResponse validated");
     }
     else if (ret == WC_NO_ERR_TRACE(OCSP_CERT_REVOKED)) {
-        WOLFSSL_MSG("OCSP revoked");
+        CI_MSG("OCSP revoked");
     }
     else if (ret == WC_NO_ERR_TRACE(OCSP_CERT_UNKNOWN)) {
-        WOLFSSL_MSG("OCSP unknown");
+        CI_MSG("OCSP unknown");
     }
     else {
-        WOLFSSL_MSG("OCSP lookup failure");
+        CI_MSG("OCSP lookup failure");
         ret = OCSP_LOOKUP_FAIL;
     }
 
     FreeOcspResponse(ocspResponse);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(newStatus,    NULL, DYNAMIC_TYPE_OCSP_STATUS);
     XFREE(newSingle,    NULL, DYNAMIC_TYPE_OCSP_ENTRY);
     XFREE(ocspResponse, NULL, DYNAMIC_TYPE_OCSP_REQUEST);
@@ -440,7 +440,7 @@ end:
 #ifndef OCSP_MAX_REQUEST_SZ
 #define OCSP_MAX_REQUEST_SZ 2048
 #endif
-int CheckOcspRequest(WOLFSSL_OCSP* ocsp, OcspRequest* ocspRequest,
+int CheckOcspRequest(CI_OCSP* ocsp, OcspRequest* ocspRequest,
                      buffer* responseBuffer, void* heap)
 {
     OcspEntry*  entry          = NULL;
@@ -452,10 +452,10 @@ int CheckOcspRequest(WOLFSSL_OCSP* ocsp, OcspRequest* ocspRequest,
     const char* url            = NULL;
     int         urlSz          = 0;
     int         ret            = -1;
-    WOLFSSL*    ssl;
+    CI*    ssl;
     void*       ioCtx;
 
-    WOLFSSL_ENTER("CheckOcspRequest");
+    CI_ENTER("CheckOcspRequest");
 
     if (ocsp == NULL || ocspRequest == NULL)
         return BAD_FUNC_ARG;
@@ -480,17 +480,17 @@ int CheckOcspRequest(WOLFSSL_OCSP* ocsp, OcspRequest* ocspRequest,
     }
 
     /* get SSL and IOCtx */
-    ssl = (WOLFSSL*)ocspRequest->ssl;
+    ssl = (CI*)ocspRequest->ssl;
     ioCtx = (ssl && ssl->ocspIOCtx != NULL) ?
                                         ssl->ocspIOCtx : ocsp->cm->ocspIOCtx;
 
-#if defined(OPENSSL_ALL) || defined(WOLFSSL_NGINX) || defined(WOLFSSL_HAPROXY)
+#if defined(OPENSSL_ALL) || defined(CI_NGINX) || defined(CI_HAPROXY)
     if (ocsp->statusCb != NULL && ssl != NULL) {
-        WOLFSSL_MSG("Calling ocsp->statusCb");
+        CI_MSG("Calling ocsp->statusCb");
         ret = ocsp->statusCb(ssl, ioCtx);
         switch (ret) {
             case SSL_TLSEXT_ERR_OK:
-                ret = wolfSSL_get_ocsp_response(ssl, &response);
+                ret = cI_get_ocsp_response(ssl, &response);
                 ret = CheckOcspResponse(ocsp, response, ret, responseBuffer,
                                         status, entry, NULL, heap);
                 if (response != NULL)
@@ -501,11 +501,11 @@ int CheckOcspRequest(WOLFSSL_OCSP* ocsp, OcspRequest* ocspRequest,
                 break;
             case SSL_TLSEXT_ERR_ALERT_FATAL:
             default:
-                WOLFSSL_LEAVE("CheckOcspRequest", ocsp->error);
-                ret = WOLFSSL_FATAL_ERROR;
+                CI_LEAVE("CheckOcspRequest", ocsp->error);
+                ret = CI_FATAL_ERROR;
                 break;
         }
-        WOLFSSL_LEAVE("CheckOcspRequest", ret);
+        CI_LEAVE("CheckOcspRequest", ret);
         return ret;
     }
 #endif
@@ -523,13 +523,13 @@ int CheckOcspRequest(WOLFSSL_OCSP* ocsp, OcspRequest* ocspRequest,
     }
     else {
         /* cert doesn't have extAuthInfo, assuming CERT_GOOD */
-        WOLFSSL_MSG("Cert has no OCSP URL, assuming CERT_GOOD");
+        CI_MSG("Cert has no OCSP URL, assuming CERT_GOOD");
         return 0;
     }
 
     request = (byte*)XMALLOC((size_t)requestSz, ocsp->cm->heap, DYNAMIC_TYPE_OCSP);
     if (request == NULL) {
-        WOLFSSL_LEAVE("CheckCertOCSP", MEMORY_ERROR);
+        CI_LEAVE("CheckCertOCSP", MEMORY_ERROR);
         return MEMORY_ERROR;
     }
 
@@ -538,7 +538,7 @@ int CheckOcspRequest(WOLFSSL_OCSP* ocsp, OcspRequest* ocspRequest,
         responseSz = ocsp->cm->ocspIOCb(ioCtx, url, urlSz,
                                         request, requestSz, &response);
     }
-    if (responseSz == WOLFSSL_CBIO_ERR_WANT_READ) {
+    if (responseSz == CI_CBIO_ERR_WANT_READ) {
         ret = OCSP_WANT_READ;
     }
 
@@ -554,15 +554,15 @@ int CheckOcspRequest(WOLFSSL_OCSP* ocsp, OcspRequest* ocspRequest,
 
     /* Keep responseBuffer in the case of getting to response check. Caller
      * should free responseBuffer after checking OCSP return value in "ret" */
-    WOLFSSL_LEAVE("CheckOcspRequest", ret);
+    CI_LEAVE("CheckOcspRequest", ret);
     return ret;
 }
 
-#ifndef WOLFSSL_NO_OCSP_ISSUER_CHAIN_CHECK
+#ifndef CI_NO_OCSP_ISSUER_CHAIN_CHECK
 static int CheckOcspResponderChain(OcspEntry* single, DecodedCert *cert,
         void* vp, Signer* pendingCAs) {
     /* Attempt to build a chain up to cert's issuer */
-    WOLFSSL_CERT_MANAGER* cm = (WOLFSSL_CERT_MANAGER*)vp;
+    CI_CERT_MANAGER* cm = (CI_CERT_MANAGER*)vp;
     Signer* ca = NULL;
     Signer* prev = NULL;
     int passed = 0;
@@ -591,7 +591,7 @@ static int CheckOcspResponderChain(OcspEntry* single, DecodedCert *cert,
             prev = ca) {
         if (XMEMCMP(cert->issuerHash, ca->issuerNameHash,
                 OCSP_DIGEST_SIZE) == 0) {
-            WOLFSSL_MSG("\tOCSP Response signed by authorized "
+            CI_MSG("\tOCSP Response signed by authorized "
                     "responder delegated by issuer "
                     "(found in chain)");
             passed = 1;
@@ -620,11 +620,11 @@ int CheckOcspResponder(OcspResponse *bs, DecodedCert *cert, void* vp)
     OcspEntry* single;
 
     /* Both evaluate to enum values so can't use a pre-processor check */
-    WOLFSSL_ASSERT_EQ(OCSP_DIGEST_SIZE, SIGNER_DIGEST_SIZE);
+    CI_ASSERT_EQ(OCSP_DIGEST_SIZE, SIGNER_DIGEST_SIZE);
 
     (void)vp;
 
-    WOLFSSL_ENTER("CheckOcspResponder");
+    CI_ENTER("CheckOcspResponder");
 
     /* In the future if this API is used more then it could be beneficial to
      * implement calling InitDecodedCert and ParseCertRelative here
@@ -639,17 +639,17 @@ int CheckOcspResponder(OcspResponse *bs, DecodedCert *cert, void* vp)
 
         if (XMEMCMP(cert->subjectHash, single->issuerHash, OCSP_DIGEST_SIZE)
                 == 0) {
-            WOLFSSL_MSG("\tOCSP Response signed by issuer");
+            CI_MSG("\tOCSP Response signed by issuer");
             passed = 1;
         }
         else if ((cert->extExtKeyUsage & EXTKEYUSE_OCSP_SIGN) != 0) {
             if (XMEMCMP(cert->issuerHash, single->issuerHash,
                         OCSP_DIGEST_SIZE) == 0) {
-                WOLFSSL_MSG("\tOCSP Response signed by authorized responder "
+                CI_MSG("\tOCSP Response signed by authorized responder "
                             "delegated by issuer");
                 passed = 1;
             }
-#ifndef WOLFSSL_NO_OCSP_ISSUER_CHAIN_CHECK
+#ifndef CI_NO_OCSP_ISSUER_CHAIN_CHECK
             else if (vp != NULL) {
                 passed = CheckOcspResponderChain(single, cert, vp, bs->pendingCAs);
             }
@@ -657,7 +657,7 @@ int CheckOcspResponder(OcspResponse *bs, DecodedCert *cert, void* vp)
         }
 
         if (!passed) {
-            WOLFSSL_MSG("\tOCSP Responder not authorized");
+            CI_MSG("\tOCSP Responder not authorized");
 #ifdef OPENSSL_EXTRA
             bs->verifyError = OCSP_BAD_ISSUER;
 #endif
@@ -668,17 +668,17 @@ int CheckOcspResponder(OcspResponse *bs, DecodedCert *cert, void* vp)
     return ret;
 }
 
-#if defined(OPENSSL_ALL) || defined(WOLFSSL_NGINX) || defined(WOLFSSL_HAPROXY) || \
-    defined(WOLFSSL_APACHE_HTTPD) || defined(HAVE_LIGHTY)
-int wolfSSL_OCSP_resp_find_status(WOLFSSL_OCSP_BASICRESP *bs,
-    WOLFSSL_OCSP_CERTID* id, int* status, int* reason,
-    WOLFSSL_ASN1_TIME** revtime, WOLFSSL_ASN1_TIME** thisupd,
-    WOLFSSL_ASN1_TIME** nextupd)
+#if defined(OPENSSL_ALL) || defined(CI_NGINX) || defined(CI_HAPROXY) || \
+    defined(CI_APACHE_HTTPD) || defined(HAVE_LIGHTY)
+int cI_OCSP_resp_find_status(CI_OCSP_BASICRESP *bs,
+    CI_OCSP_CERTID* id, int* status, int* reason,
+    CI_ASN1_TIME** revtime, CI_ASN1_TIME** thisupd,
+    CI_ASN1_TIME** nextupd)
 {
-    WOLFSSL_OCSP_SINGLERESP* single;
+    CI_OCSP_SINGLERESP* single;
 
     if (bs == NULL || id == NULL)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 
     single = bs->single;
     while (single != NULL) {
@@ -691,7 +691,7 @@ int wolfSSL_OCSP_resp_find_status(WOLFSSL_OCSP_BASICRESP *bs,
     }
 
     if (single == NULL)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 
     if (status != NULL)
         *status = single->status->status;
@@ -706,10 +706,10 @@ int wolfSSL_OCSP_resp_find_status(WOLFSSL_OCSP_BASICRESP *bs,
     if (revtime != NULL)
         *revtime = NULL;
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
-const char *wolfSSL_OCSP_cert_status_str(long s)
+const char *cI_OCSP_cert_status_str(long s)
 {
     switch (s) {
         case CERT_GOOD:
@@ -723,33 +723,33 @@ const char *wolfSSL_OCSP_cert_status_str(long s)
     }
 }
 
-int wolfSSL_OCSP_check_validity(WOLFSSL_ASN1_TIME* thisupd,
-    WOLFSSL_ASN1_TIME* nextupd, long sec, long maxsec)
+int cI_OCSP_check_validity(CI_ASN1_TIME* thisupd,
+    CI_ASN1_TIME* nextupd, long sec, long maxsec)
 {
     (void)thisupd;
     (void)nextupd;
     (void)sec;
     (void)maxsec;
     /* Dates validated in DecodeSingleResponse. */
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
-void wolfSSL_OCSP_CERTID_free(WOLFSSL_OCSP_CERTID* certId)
+void cI_OCSP_CERTID_free(CI_OCSP_CERTID* certId)
 {
     FreeOcspEntry(certId, NULL);
     XFREE(certId, NULL, DYNAMIC_TYPE_OPENSSL);
 }
 
-WOLFSSL_OCSP_CERTID* wolfSSL_OCSP_cert_to_id(
-    const WOLFSSL_EVP_MD *dgst, const WOLFSSL_X509 *subject,
-    const WOLFSSL_X509 *issuer)
+CI_OCSP_CERTID* cI_OCSP_cert_to_id(
+    const CI_EVP_MD *dgst, const CI_X509 *subject,
+    const CI_X509 *issuer)
 {
-    WOLFSSL_OCSP_CERTID* certId = NULL;
+    CI_OCSP_CERTID* certId = NULL;
     CertStatus* certStatus = NULL;
-    WOLFSSL_CERT_MANAGER* cm = NULL;
+    CI_CERT_MANAGER* cm = NULL;
     int ret = -1;
     DerBuffer* derCert = NULL;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     DecodedCert *cert = NULL;
 #else
     DecodedCert cert[1];
@@ -757,13 +757,13 @@ WOLFSSL_OCSP_CERTID* wolfSSL_OCSP_cert_to_id(
 
     (void)dgst;
 
-    cm = wolfSSL_CertManagerNew();
+    cm = cI_CertManagerNew();
     if (cm == NULL
             || subject == NULL || subject->derCert == NULL
             || issuer  == NULL || issuer->derCert  == NULL)
         goto out;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     cert = (DecodedCert *)XMALLOC(sizeof(*cert), cm->heap, DYNAMIC_TYPE_DCERT);
     if (cert == NULL)
         goto out;
@@ -775,8 +775,8 @@ WOLFSSL_OCSP_CERTID* wolfSSL_OCSP_cert_to_id(
         /* AddCA() frees the buffer. */
         XMEMCPY(derCert->buffer, issuer->derCert->buffer,
                 issuer->derCert->length);
-        ret = AddCA(cm, &derCert, WOLFSSL_USER_CA, 1);
-        if (ret != WOLFSSL_SUCCESS) {
+        ret = AddCA(cm, &derCert, CI_USER_CA, 1);
+        if (ret != CI_SUCCESS) {
             goto out;
         }
         derCert = NULL;
@@ -784,7 +784,7 @@ WOLFSSL_OCSP_CERTID* wolfSSL_OCSP_cert_to_id(
 
     ret = -1;
 
-    certId = (WOLFSSL_OCSP_CERTID*)XMALLOC(sizeof(WOLFSSL_OCSP_CERTID),
+    certId = (CI_OCSP_CERTID*)XMALLOC(sizeof(CI_OCSP_CERTID),
                                            cm->heap, DYNAMIC_TYPE_OPENSSL);
     if (certId == NULL)
         goto out;
@@ -794,7 +794,7 @@ WOLFSSL_OCSP_CERTID* wolfSSL_OCSP_cert_to_id(
     if (certStatus == NULL)
         goto out;
 
-    XMEMSET(certId, 0, sizeof(WOLFSSL_OCSP_CERTID));
+    XMEMSET(certId, 0, sizeof(CI_OCSP_CERTID));
     XMEMSET(certStatus, 0, sizeof(CertStatus));
 
     certId->status = certStatus;
@@ -829,29 +829,29 @@ out:
             XFREE(certStatus, cm->heap, DYNAMIC_TYPE_OPENSSL);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if (cert != NULL)
         XFREE(cert, cm->heap, DYNAMIC_TYPE_DCERT);
 #endif
 
     if (cm != NULL)
-        wolfSSL_CertManagerFree(cm);
+        cI_CertManagerFree(cm);
 
     return certId;
 }
 
-void wolfSSL_OCSP_BASICRESP_free(WOLFSSL_OCSP_BASICRESP* basicResponse)
+void cI_OCSP_BASICRESP_free(CI_OCSP_BASICRESP* basicResponse)
 {
-    wolfSSL_OCSP_RESPONSE_free(basicResponse);
+    cI_OCSP_RESPONSE_free(basicResponse);
 }
 
 /* Signature verified in DecodeBasicOcspResponse.
  * But no store available to verify certificate. */
-int wolfSSL_OCSP_basic_verify(WOLFSSL_OCSP_BASICRESP *bs,
-    WOLF_STACK_OF(WOLFSSL_X509) *certs, WOLFSSL_X509_STORE *st, unsigned long flags)
+int cI_OCSP_basic_verify(CI_OCSP_BASICRESP *bs,
+    WOLF_STACK_OF(CI_X509) *certs, CI_X509_STORE *st, unsigned long flags)
 {
-    int         ret = WOLFSSL_FAILURE;
-#ifdef WOLFSSL_SMALL_STACK
+    int         ret = CI_FAILURE;
+#ifdef CI_SMALL_STACK
     DecodedCert *cert;
 #else
     DecodedCert cert[1];
@@ -862,14 +862,14 @@ int wolfSSL_OCSP_basic_verify(WOLFSSL_OCSP_BASICRESP *bs,
     (void)certs;
 
     if (flags & OCSP_NOVERIFY)
-        return WOLFSSL_SUCCESS;
+        return CI_SUCCESS;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     cert = (DecodedCert *)
         XMALLOC(sizeof(*cert), (st && st->cm) ? st->cm->heap : NULL,
                 DYNAMIC_TYPE_DCERT);
     if (cert == NULL)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 #endif
 
 #ifdef OPENSSL_EXTRA
@@ -878,13 +878,13 @@ int wolfSSL_OCSP_basic_verify(WOLFSSL_OCSP_BASICRESP *bs,
 #endif
 
     if (flags & OCSP_TRUSTOTHER) {
-        for (idx = 0; idx < wolfSSL_sk_X509_num(certs); idx++) {
-            WOLFSSL_X509* x = wolfSSL_sk_X509_value(certs, idx);
+        for (idx = 0; idx < cI_sk_X509_num(certs); idx++) {
+            CI_X509* x = cI_sk_X509_value(certs, idx);
             int derSz = 0;
-            const byte* der = wolfSSL_X509_get_der(x, &derSz);
+            const byte* der = cI_X509_get_der(x, &derSz);
             if (der != NULL && derSz == (int)bs->certSz &&
                     XMEMCMP(bs->cert, der, (size_t)derSz) == 0) {
-                ret = WOLFSSL_SUCCESS;
+                ret = CI_SUCCESS;
                 goto out;
             }
         }
@@ -900,19 +900,19 @@ int wolfSSL_OCSP_basic_verify(WOLFSSL_OCSP_BASICRESP *bs,
             goto out;
     }
 
-    ret = WOLFSSL_SUCCESS;
+    ret = CI_SUCCESS;
 out:
     if (certInit)
         FreeDecodedCert(cert);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(cert, (st && st->cm) ? st->cm->heap : NULL, DYNAMIC_TYPE_DCERT);
 #endif
 
     return ret;
 }
 
-void wolfSSL_OCSP_RESPONSE_free(OcspResponse* response)
+void cI_OCSP_RESPONSE_free(OcspResponse* response)
 {
     if (response == NULL)
         return;
@@ -929,7 +929,7 @@ void wolfSSL_OCSP_RESPONSE_free(OcspResponse* response)
 }
 
 #ifndef NO_BIO
-OcspResponse* wolfSSL_d2i_OCSP_RESPONSE_bio(WOLFSSL_BIO* bio,
+OcspResponse* cI_d2i_OCSP_RESPONSE_bio(CI_BIO* bio,
     OcspResponse** response)
 {
     byte*         data;
@@ -941,14 +941,14 @@ OcspResponse* wolfSSL_d2i_OCSP_RESPONSE_bio(WOLFSSL_BIO* bio,
     if (bio == NULL)
         return NULL;
 
-    if (bio->type == WOLFSSL_BIO_MEMORY) {
-        len = wolfSSL_BIO_get_mem_data(bio, &data);
+    if (bio->type == CI_BIO_MEMORY) {
+        len = cI_BIO_get_mem_data(bio, &data);
         if (len <= 0 || data == NULL) {
             return NULL;
         }
     }
 #ifndef NO_FILESYSTEM
-    else if (bio->type == WOLFSSL_BIO_FILE) {
+    else if (bio->type == CI_BIO_FILE) {
         long fcur;
         long flen;
 
@@ -968,7 +968,7 @@ OcspResponse* wolfSSL_d2i_OCSP_RESPONSE_bio(WOLFSSL_BIO* bio,
 
         /* check calculated length */
         fcur = flen - fcur;
-        if (fcur > MAX_WOLFSSL_FILE_SIZE || fcur <= 0)
+        if (fcur > MAX_CI_FILE_SIZE || fcur <= 0)
             return NULL;
 
         data = (byte*)XMALLOC((size_t)fcur, 0, DYNAMIC_TYPE_TMP_BUFFER);
@@ -976,7 +976,7 @@ OcspResponse* wolfSSL_d2i_OCSP_RESPONSE_bio(WOLFSSL_BIO* bio,
             return NULL;
         dataAlloced = 1;
 
-        len = wolfSSL_BIO_read(bio, (char *)data, (int)flen);
+        len = cI_BIO_read(bio, (char *)data, (int)flen);
     }
 #endif
     else
@@ -984,7 +984,7 @@ OcspResponse* wolfSSL_d2i_OCSP_RESPONSE_bio(WOLFSSL_BIO* bio,
 
     if (len > 0) {
         p = data;
-        ret = wolfSSL_d2i_OCSP_RESPONSE(response, (const unsigned char **)&p,
+        ret = cI_d2i_OCSP_RESPONSE(response, (const unsigned char **)&p,
             len);
     }
 
@@ -995,7 +995,7 @@ OcspResponse* wolfSSL_d2i_OCSP_RESPONSE_bio(WOLFSSL_BIO* bio,
 }
 #endif /* !NO_BIO */
 
-OcspResponse* wolfSSL_d2i_OCSP_RESPONSE(OcspResponse** response,
+OcspResponse* cI_d2i_OCSP_RESPONSE(OcspResponse** response,
     const unsigned char** data, int len)
 {
     OcspResponse *resp = NULL;
@@ -1047,7 +1047,7 @@ OcspResponse* wolfSSL_d2i_OCSP_RESPONSE(OcspResponse** response,
     if (ret != 0 && ret != WC_NO_ERR_TRACE(ASN_OCSP_CONFIRM_E)) {
         /* for just converting from a DER to an internal structure the CA may
          * not yet be known to this function for signature verification */
-        wolfSSL_OCSP_RESPONSE_free(resp);
+        cI_OCSP_RESPONSE_free(resp);
         return NULL;
     }
 
@@ -1057,7 +1057,7 @@ OcspResponse* wolfSSL_d2i_OCSP_RESPONSE(OcspResponse** response,
     return resp;
 }
 
-int wolfSSL_i2d_OCSP_RESPONSE(OcspResponse* response,
+int cI_i2d_OCSP_RESPONSE(OcspResponse* response,
     unsigned char** data)
 {
     if (data == NULL)
@@ -1067,12 +1067,12 @@ int wolfSSL_i2d_OCSP_RESPONSE(OcspResponse* response,
     return (int)response->maxIdx;
 }
 
-int wolfSSL_OCSP_response_status(OcspResponse *response)
+int cI_OCSP_response_status(OcspResponse *response)
 {
     return response->responseStatus;
 }
 
-const char *wolfSSL_OCSP_response_status_str(long s)
+const char *cI_OCSP_response_status_str(long s)
 {
     switch (s) {
         case OCSP_SUCCESSFUL:
@@ -1092,11 +1092,11 @@ const char *wolfSSL_OCSP_response_status_str(long s)
     }
 }
 
-WOLFSSL_OCSP_BASICRESP* wolfSSL_OCSP_response_get1_basic(OcspResponse* response)
+CI_OCSP_BASICRESP* cI_OCSP_response_get1_basic(OcspResponse* response)
 {
-    WOLFSSL_OCSP_BASICRESP* bs;
+    CI_OCSP_BASICRESP* bs;
 
-    bs = (WOLFSSL_OCSP_BASICRESP*)XMALLOC(sizeof(WOLFSSL_OCSP_BASICRESP), NULL,
+    bs = (CI_OCSP_BASICRESP*)XMALLOC(sizeof(CI_OCSP_BASICRESP), NULL,
                                           DYNAMIC_TYPE_OCSP_REQUEST);
     if (bs == NULL)
         return NULL;
@@ -1110,7 +1110,7 @@ WOLFSSL_OCSP_BASICRESP* wolfSSL_OCSP_response_get1_basic(OcspResponse* response)
             XFREE(bs->single, NULL, DYNAMIC_TYPE_OCSP_ENTRY);
             bs->single = NULL;
         }
-        wolfSSL_OCSP_RESPONSE_free(bs);
+        cI_OCSP_RESPONSE_free(bs);
         bs = NULL;
     }
     else {
@@ -1121,7 +1121,7 @@ WOLFSSL_OCSP_BASICRESP* wolfSSL_OCSP_response_get1_basic(OcspResponse* response)
     return bs;
 }
 
-OcspRequest* wolfSSL_OCSP_REQUEST_new(void)
+OcspRequest* cI_OCSP_REQUEST_new(void)
 {
     OcspRequest* request;
 
@@ -1133,13 +1133,13 @@ OcspRequest* wolfSSL_OCSP_REQUEST_new(void)
     return request;
 }
 
-void wolfSSL_OCSP_REQUEST_free(OcspRequest* request)
+void cI_OCSP_REQUEST_free(OcspRequest* request)
 {
     FreeOcspRequest(request);
     XFREE(request, NULL, DYNAMIC_TYPE_OPENSSL);
 }
 
-int wolfSSL_i2d_OCSP_REQUEST(OcspRequest* request, unsigned char** data)
+int cI_i2d_OCSP_REQUEST(OcspRequest* request, unsigned char** data)
 {
     int size;
 
@@ -1150,14 +1150,14 @@ int wolfSSL_i2d_OCSP_REQUEST(OcspRequest* request, unsigned char** data)
     return EncodeOcspRequest(request, *data, (word32) size);
 }
 
-WOLFSSL_OCSP_ONEREQ* wolfSSL_OCSP_request_add0_id(OcspRequest *req,
-    WOLFSSL_OCSP_CERTID *cid)
+CI_OCSP_ONEREQ* cI_OCSP_request_add0_id(OcspRequest *req,
+    CI_OCSP_CERTID *cid)
 {
     if (req == NULL || cid == NULL || cid->status == NULL)
         return NULL;
 
     if (req->cid != NULL)
-        wolfSSL_OCSP_CERTID_free((WOLFSSL_OCSP_CERTID*)req->cid);
+        cI_OCSP_CERTID_free((CI_OCSP_CERTID*)req->cid);
     /* Keep to free */
     req->cid = (void*)cid;
 
@@ -1177,63 +1177,63 @@ WOLFSSL_OCSP_ONEREQ* wolfSSL_OCSP_request_add0_id(OcspRequest *req,
     return req;
 }
 
-WOLFSSL_OCSP_CERTID* wolfSSL_OCSP_CERTID_dup(WOLFSSL_OCSP_CERTID* id)
+CI_OCSP_CERTID* cI_OCSP_CERTID_dup(CI_OCSP_CERTID* id)
 {
-    WOLFSSL_OCSP_CERTID* certId;
+    CI_OCSP_CERTID* certId;
 
     if (id == NULL)
         return NULL;
 
-    certId = (WOLFSSL_OCSP_CERTID*)XMALLOC(sizeof(WOLFSSL_OCSP_CERTID),
+    certId = (CI_OCSP_CERTID*)XMALLOC(sizeof(CI_OCSP_CERTID),
         NULL, DYNAMIC_TYPE_OPENSSL);
     if (certId) {
-        XMEMCPY(certId, id, sizeof(WOLFSSL_OCSP_CERTID));
+        XMEMCPY(certId, id, sizeof(CI_OCSP_CERTID));
     }
     return certId;
 }
 #endif
 
-#if defined(OPENSSL_ALL) || defined(APACHE_HTTPD) || defined(WOLFSSL_HAPROXY)
+#if defined(OPENSSL_ALL) || defined(APACHE_HTTPD) || defined(CI_HAPROXY)
 #ifndef NO_BIO
-int wolfSSL_i2d_OCSP_REQUEST_bio(WOLFSSL_BIO* out,
-        WOLFSSL_OCSP_REQUEST *req)
+int cI_i2d_OCSP_REQUEST_bio(CI_BIO* out,
+        CI_OCSP_REQUEST *req)
 {
     int size = -1;
     unsigned char* data = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_i2d_OCSP_REQUEST_bio");
+    CI_ENTER("cI_i2d_OCSP_REQUEST_bio");
     if (out == NULL || req == NULL)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 
-    size = wolfSSL_i2d_OCSP_REQUEST(req, NULL);
+    size = cI_i2d_OCSP_REQUEST(req, NULL);
     if (size > 0) {
         data = (unsigned char*) XMALLOC((size_t)size, out->heap,
                 DYNAMIC_TYPE_TMP_BUFFER);
     }
 
     if (data != NULL) {
-        size = wolfSSL_i2d_OCSP_REQUEST(req, &data);
+        size = cI_i2d_OCSP_REQUEST(req, &data);
     }
 
     if (size <= 0) {
         XFREE(data, out->heap, DYNAMIC_TYPE_TMP_BUFFER);
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
 
-    if (wolfSSL_BIO_write(out, data, size) == (int)size) {
+    if (cI_BIO_write(out, data, size) == (int)size) {
         XFREE(data, out->heap, DYNAMIC_TYPE_TMP_BUFFER);
-        return WOLFSSL_SUCCESS;
+        return CI_SUCCESS;
     }
 
     XFREE(data, out->heap, DYNAMIC_TYPE_TMP_BUFFER);
-    return WOLFSSL_FAILURE;
+    return CI_FAILURE;
 }
 #endif /* !NO_BIO */
 
-int wolfSSL_i2d_OCSP_CERTID(WOLFSSL_OCSP_CERTID* id, unsigned char** data)
+int cI_i2d_OCSP_CERTID(CI_OCSP_CERTID* id, unsigned char** data)
 {
     if (id == NULL || data == NULL)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 
     if (*data != NULL) {
         XMEMCPY(*data, id->rawCertId, (size_t)id->rawCertIdSize);
@@ -1242,7 +1242,7 @@ int wolfSSL_i2d_OCSP_CERTID(WOLFSSL_OCSP_CERTID* id, unsigned char** data)
     else {
         *data = (unsigned char*)XMALLOC((size_t)id->rawCertIdSize, NULL, DYNAMIC_TYPE_OPENSSL);
         if (*data == NULL) {
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
         }
         XMEMCPY(*data, id->rawCertId, (size_t)id->rawCertIdSize);
     }
@@ -1250,11 +1250,11 @@ int wolfSSL_i2d_OCSP_CERTID(WOLFSSL_OCSP_CERTID* id, unsigned char** data)
     return id->rawCertIdSize;
 }
 
-WOLFSSL_OCSP_CERTID* wolfSSL_d2i_OCSP_CERTID(WOLFSSL_OCSP_CERTID** cidOut,
+CI_OCSP_CERTID* cI_d2i_OCSP_CERTID(CI_OCSP_CERTID** cidOut,
                                              const unsigned char** derIn,
                                              int length)
 {
-    WOLFSSL_OCSP_CERTID *cid = NULL;
+    CI_OCSP_CERTID *cid = NULL;
 
     if ((cidOut != NULL) && (derIn != NULL) && (*derIn != NULL) &&
         (length > 0)) {
@@ -1263,7 +1263,7 @@ WOLFSSL_OCSP_CERTID* wolfSSL_d2i_OCSP_CERTID(WOLFSSL_OCSP_CERTID** cidOut,
 
         /* If a NULL is passed we allocate the memory for the caller. */
         if (cid == NULL) {
-            cid = (WOLFSSL_OCSP_CERTID*)XMALLOC(sizeof(*cid), NULL,
+            cid = (CI_OCSP_CERTID*)XMALLOC(sizeof(*cid), NULL,
                                                 DYNAMIC_TYPE_OPENSSL);
         }
         else if (cid->rawCertId != NULL) {
@@ -1295,23 +1295,23 @@ WOLFSSL_OCSP_CERTID* wolfSSL_d2i_OCSP_CERTID(WOLFSSL_OCSP_CERTID** cidOut,
     return NULL;
 }
 
-const WOLFSSL_OCSP_CERTID* wolfSSL_OCSP_SINGLERESP_get0_id(const WOLFSSL_OCSP_SINGLERESP *single)
+const CI_OCSP_CERTID* cI_OCSP_SINGLERESP_get0_id(const CI_OCSP_SINGLERESP *single)
 {
     return single;
 }
 
 /**
- * Compare two WOLFSSL_OCSP_CERTID objects
+ * Compare two CI_OCSP_CERTID objects
  * @param a
  * @param b
  * @return 0 on success and when objects have the same id otherwise either
  *         the id's don't match or an error occurred
  */
-int wolfSSL_OCSP_id_cmp(WOLFSSL_OCSP_CERTID *a, WOLFSSL_OCSP_CERTID *b)
+int cI_OCSP_id_cmp(CI_OCSP_CERTID *a, CI_OCSP_CERTID *b)
 {
     int ret = 0;
     if (a == NULL || b == NULL)
-        return WOLFSSL_FATAL_ERROR;
+        return CI_FATAL_ERROR;
 
     ret = a->hashAlgoOID != b->hashAlgoOID;
     if (ret == 0)
@@ -1334,14 +1334,14 @@ int wolfSSL_OCSP_id_cmp(WOLFSSL_OCSP_CERTID *a, WOLFSSL_OCSP_CERTID *b)
     return ret;
 }
 
-int wolfSSL_OCSP_single_get0_status(WOLFSSL_OCSP_SINGLERESP *single,
+int cI_OCSP_single_get0_status(CI_OCSP_SINGLERESP *single,
                                     int *reason,
-                                    WOLFSSL_ASN1_TIME **revtime,
-                                    WOLFSSL_ASN1_TIME **thisupd,
-                                    WOLFSSL_ASN1_TIME **nextupd)
+                                    CI_ASN1_TIME **revtime,
+                                    CI_ASN1_TIME **thisupd,
+                                    CI_ASN1_TIME **nextupd)
 {
     if (single == NULL)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 
     if (thisupd != NULL)
         *thisupd = &single->status->thisDateParsed;
@@ -1356,13 +1356,13 @@ int wolfSSL_OCSP_single_get0_status(WOLFSSL_OCSP_SINGLERESP *single,
     return single->status->status;
 }
 
-int wolfSSL_OCSP_resp_count(WOLFSSL_OCSP_BASICRESP *bs)
+int cI_OCSP_resp_count(CI_OCSP_BASICRESP *bs)
 {
-    WOLFSSL_OCSP_SINGLERESP* single;
+    CI_OCSP_SINGLERESP* single;
     int count = 0;
 
     if (bs == NULL)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 
     single = bs->single;
     while(single != NULL)
@@ -1374,9 +1374,9 @@ int wolfSSL_OCSP_resp_count(WOLFSSL_OCSP_BASICRESP *bs)
     return count;
 }
 
-WOLFSSL_OCSP_SINGLERESP* wolfSSL_OCSP_resp_get0(WOLFSSL_OCSP_BASICRESP *bs, int idx)
+CI_OCSP_SINGLERESP* cI_OCSP_resp_get0(CI_OCSP_BASICRESP *bs, int idx)
 {
-    WOLFSSL_OCSP_SINGLERESP* single;
+    CI_OCSP_SINGLERESP* single;
     int currIdx = 0;
 
     if (bs == NULL)
@@ -1392,36 +1392,36 @@ WOLFSSL_OCSP_SINGLERESP* wolfSSL_OCSP_resp_get0(WOLFSSL_OCSP_BASICRESP *bs, int 
     return single;
 }
 
-#endif /* OPENSSL_ALL || APACHE_HTTPD || WOLFSSL_HAPROXY */
+#endif /* OPENSSL_ALL || APACHE_HTTPD || CI_HAPROXY */
 
 #ifdef OPENSSL_EXTRA
-#ifndef NO_WOLFSSL_STUB
-int wolfSSL_OCSP_REQUEST_add_ext(OcspRequest* req, WOLFSSL_X509_EXTENSION* ext,
+#ifndef NO_CI_STUB
+int cI_OCSP_REQUEST_add_ext(OcspRequest* req, CI_X509_EXTENSION* ext,
         int idx)
 {
-    WOLFSSL_STUB("wolfSSL_OCSP_REQUEST_add_ext");
+    CI_STUB("cI_OCSP_REQUEST_add_ext");
     (void)req;
     (void)ext;
     (void)idx;
-    return WOLFSSL_FATAL_ERROR;
+    return CI_FATAL_ERROR;
 }
 #endif
 
-#ifndef NO_WOLFSSL_STUB
-OcspResponse* wolfSSL_OCSP_response_create(int status,
-    WOLFSSL_OCSP_BASICRESP* bs)
+#ifndef NO_CI_STUB
+OcspResponse* cI_OCSP_response_create(int status,
+    CI_OCSP_BASICRESP* bs)
 {
-    WOLFSSL_STUB("wolfSSL_OCSP_response_create");
+    CI_STUB("cI_OCSP_response_create");
     (void)status;
     (void)bs;
     return NULL;
 }
 #endif
 
-#ifndef NO_WOLFSSL_STUB
-const char* wolfSSL_OCSP_crl_reason_str(long s)
+#ifndef NO_CI_STUB
+const char* cI_OCSP_crl_reason_str(long s)
 {
-    WOLFSSL_STUB("wolfSSL_OCSP_crl_reason_str");
+    CI_STUB("cI_OCSP_crl_reason_str");
     (void)s;
     return NULL;
 }
@@ -1431,11 +1431,11 @@ const char* wolfSSL_OCSP_crl_reason_str(long s)
  * returning the serial number, and returns an error if user requests
  * any of name, pmd, and/or keyHash.
  * Return 1 on success, 0 on failure */
-int wolfSSL_OCSP_id_get0_info(WOLFSSL_ASN1_STRING **name,
-  WOLFSSL_ASN1_OBJECT **pmd, WOLFSSL_ASN1_STRING **keyHash,
-  WOLFSSL_ASN1_INTEGER **serial, WOLFSSL_OCSP_CERTID *cid)
+int cI_OCSP_id_get0_info(CI_ASN1_STRING **name,
+  CI_ASN1_OBJECT **pmd, CI_ASN1_STRING **keyHash,
+  CI_ASN1_INTEGER **serial, CI_OCSP_CERTID *cid)
 {
-    WOLFSSL_ENTER("wolfSSL_OCSP_id_get0_info");
+    CI_ENTER("cI_OCSP_id_get0_info");
 
     if (cid == NULL)
         return 0;
@@ -1443,18 +1443,18 @@ int wolfSSL_OCSP_id_get0_info(WOLFSSL_ASN1_STRING **name,
     /* build up ASN1_INTEGER for serial */
     if (serial != NULL) {
         int i = 0;
-        WOLFSSL_ASN1_INTEGER* ser;
+        CI_ASN1_INTEGER* ser;
 
-        ser = wolfSSL_ASN1_INTEGER_new();
+        ser = cI_ASN1_INTEGER_new();
         if (ser == NULL)
             return 0;
 
-        if (cid->status->serialSz > (WOLFSSL_ASN1_INTEGER_MAX - 2)) {
+        if (cid->status->serialSz > (CI_ASN1_INTEGER_MAX - 2)) {
             /* allocate data buffer, +2 for type and length */
             ser->data = (unsigned char*)XMALLOC((size_t)cid->status->serialSz + 2, NULL,
                 DYNAMIC_TYPE_OPENSSL);
             if (ser->data == NULL) {
-                wolfSSL_ASN1_INTEGER_free(ser);
+                cI_ASN1_INTEGER_free(ser);
                 return 0;
             }
             ser->dataMax = (unsigned int)cid->status->serialSz + 2;
@@ -1462,10 +1462,10 @@ int wolfSSL_OCSP_id_get0_info(WOLFSSL_ASN1_STRING **name,
         } else {
             /* Use array instead of dynamic memory */
             ser->data    = ser->intData;
-            ser->dataMax = WOLFSSL_ASN1_INTEGER_MAX;
+            ser->dataMax = CI_ASN1_INTEGER_MAX;
         }
 
-        #if defined(WOLFSSL_QT) || defined(WOLFSSL_HAPROXY)
+        #if defined(CI_QT) || defined(CI_HAPROXY)
             /* Serial number starts at 0 index of ser->data */
             XMEMCPY(&ser->data[i], cid->status->serial, (size_t)cid->status->serialSz);
             ser->length = cid->status->serialSz;
@@ -1496,16 +1496,16 @@ int wolfSSL_OCSP_id_get0_info(WOLFSSL_ASN1_STRING **name,
     return 1;
 }
 
-int wolfSSL_OCSP_request_add1_nonce(OcspRequest* req, unsigned char* val,
+int cI_OCSP_request_add1_nonce(OcspRequest* req, unsigned char* val,
         int sz)
 {
     WC_RNG rng;
 
-    WOLFSSL_ENTER("wolfSSL_OCSP_request_add1_nonce");
+    CI_ENTER("cI_OCSP_request_add1_nonce");
 
     if (req == NULL || sz > MAX_OCSP_NONCE_SZ) {
-        WOLFSSL_MSG("Bad parameter");
-        return WOLFSSL_FAILURE;
+        CI_MSG("Bad parameter");
+        return CI_FAILURE;
     }
 
     if (sz <= 0)
@@ -1522,19 +1522,19 @@ int wolfSSL_OCSP_request_add1_nonce(OcspRequest* req, unsigned char* val,
             wc_InitRng(&rng)
 #endif
             != 0) {
-            WOLFSSL_MSG("RNG init failed");
-            return WOLFSSL_FAILURE;
+            CI_MSG("RNG init failed");
+            return CI_FAILURE;
         }
         if (wc_RNG_GenerateBlock(&rng, req->nonce, (word32)sz) != 0) {
-            WOLFSSL_MSG("wc_RNG_GenerateBlock failed");
+            CI_MSG("wc_RNG_GenerateBlock failed");
             wc_FreeRng(&rng);
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
         }
         wc_FreeRng(&rng);
     }
     req->nonceSz = sz;
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 /* Returns result of OCSP nonce comparison. Return values:
@@ -1544,14 +1544,14 @@ int wolfSSL_OCSP_request_add1_nonce(OcspRequest* req, unsigned char* val,
  * -1 - nonce only present in request
  *  0 - both nonces present and equal
  */
-int wolfSSL_OCSP_check_nonce(OcspRequest* req, WOLFSSL_OCSP_BASICRESP* bs)
+int cI_OCSP_check_nonce(OcspRequest* req, CI_OCSP_BASICRESP* bs)
 {
     byte* reqNonce = NULL;
     byte* rspNonce = NULL;
     int reqNonceSz = 0;
     int rspNonceSz = 0;
 
-    WOLFSSL_ENTER("wolfSSL_OCSP_check_nonce");
+    CI_ENTER("cI_OCSP_check_nonce");
 
     if (req != NULL) {
         reqNonce = req->nonce;

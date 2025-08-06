@@ -1,15 +1,15 @@
 /* eccsi.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -25,25 +25,25 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
 #ifdef WOLFCRYPT_HAVE_ECCSI
 
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/eccsi.h>
-#include <wolfssl/wolfcrypt/asn_public.h>
-#ifdef WOLFSSL_HAVE_SP_ECC
-    #include <wolfssl/wolfcrypt/sp.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/eccsi.h>
+#include <ci/wolfcrypt/asn_public.h>
+#ifdef CI_HAVE_SP_ECC
+    #include <ci/wolfcrypt/sp.h>
 #endif
 
-#if defined(WOLFSSL_LINUXKM) && !defined(WOLFSSL_SP_ASM)
+#if defined(CI_LINUXKM) && !defined(CI_SP_ASM)
     /* force off unneeded vector register save/restore. */
     #undef SAVE_VECTOR_REGISTERS
     #define SAVE_VECTOR_REGISTERS(...) WC_DO_NOTHING
@@ -51,10 +51,10 @@
     #define RESTORE_VECTOR_REGISTERS() WC_DO_NOTHING
 #endif
 
-#ifndef WOLFSSL_HAVE_ECC_KEY_GET_PRIV
+#ifndef CI_HAVE_ECC_KEY_GET_PRIV
     /* FIPS build has replaced ecc.h. */
     #define wc_ecc_key_get_priv(key) (&((key)->k))
-    #define WOLFSSL_HAVE_ECC_KEY_GET_PRIV
+    #define CI_HAVE_ECC_KEY_GET_PRIV
 #endif
 
 /**
@@ -301,7 +301,7 @@ static int eccsi_encode_base(EccsiKey* key, byte* data, word32* dataSz)
     return err;
 }
 
-#ifndef WOLFSSL_HAVE_SP_ECC
+#ifndef CI_HAVE_SP_ECC
 /*
  * Convert the KPAK to montgomery form.
  *
@@ -600,7 +600,7 @@ static int eccsi_decode_point(ecc_point* point, word32 size, const byte* data,
  * @param  [in]      key   ECCSI key.
  * @param  [out]     data  Buffer to hold encoded ECCSI key.
  * @return  0 on success.
- * @return  MEMORY_E when dynamic memory allocation fails (WOLFSSL_SMALL_STACK).
+ * @return  MEMORY_E when dynamic memory allocation fails (CI_SMALL_STACK).
  */
 static int eccsi_encode_key(EccsiKey* key, byte* data)
 {
@@ -638,7 +638,7 @@ static int eccsi_encode_key(EccsiKey* key, byte* data)
  * @return  BAD_STATE_E when no key to export.
  * @return  LENGTH_ONLY_E when data is NULL - sz is set.
  * @return  BUFFER_E when the buffer passed in is too small.
- * @return  MEMORY_E when dynamic memory allocation fails (WOLFSSL_SMALL_STACK).
+ * @return  MEMORY_E when dynamic memory allocation fails (CI_SMALL_STACK).
  */
 int wc_ExportEccsiKey(EccsiKey* key, byte* data, word32* sz)
 {
@@ -760,7 +760,7 @@ int wc_ImportEccsiKey(EccsiKey* key, const byte* data, word32 sz)
  * @return  BAD_STATE_E when no key to export.
  * @return  LENGTH_ONLY_E when data is NULL - sz is set.
  * @return  BUFFER_E when the buffer passed in is too small.
- * @return  MEMORY_E when dynamic memory allocation fails (WOLFSSL_SMALL_STACK).
+ * @return  MEMORY_E when dynamic memory allocation fails (CI_SMALL_STACK).
  */
 int wc_ExportEccsiPrivateKey(EccsiKey* key, byte* data, word32* sz)
 {
@@ -1060,7 +1060,7 @@ int wc_EncodeEccsiPair(const EccsiKey* key, mp_int* ssk, ecc_point* pvt,
  * @return  BAD_STATE_E when no key to export.
  * @return  LENGTH_ONLY_E when data is NULL - sz is set.
  * @return  BUFFER_E when the buffer passed in is too small.
- * @return  MEMORY_E when dynamic memory allocation fails (WOLFSSL_SMALL_STACK).
+ * @return  MEMORY_E when dynamic memory allocation fails (CI_SMALL_STACK).
  */
 int wc_EncodeEccsiSsk(const EccsiKey* key, mp_int* ssk, byte* data, word32* sz)
 {
@@ -1358,14 +1358,14 @@ static int eccsi_mulmod_base_add(EccsiKey* key, const mp_int* n,
 {
     int err = 0;
 
-#if defined(WOLFSSL_HAVE_SP_ECC) && !defined(WOLFSSL_SP_NO_256)
+#if defined(CI_HAVE_SP_ECC) && !defined(CI_SP_NO_256)
     if ((key->ecc.idx != ECC_CUSTOM_IDX) &&
             (ecc_sets[key->ecc.idx].id == ECC_SECP256R1)) {
         err = sp_ecc_mulmod_base_add_256(n, a, 1, res, map, key->heap);
     }
     else
 #endif
-#ifndef WOLFSSL_SP_MATH
+#ifndef CI_SP_MATH
     {
         EccsiKeyParams* params = &key->params;
         err = wc_ecc_mulmod(n, params->base, params->base, &params->a,
@@ -1412,7 +1412,7 @@ static int eccsi_mulmod_point(EccsiKey* key, const mp_int* n, ecc_point* point,
 {
     int err;
 
-#if defined(WOLFSSL_HAVE_SP_ECC) && !defined(WOLFSSL_SP_NO_256)
+#if defined(CI_HAVE_SP_ECC) && !defined(CI_SP_NO_256)
     if ((key->ecc.idx != ECC_CUSTOM_IDX) &&
             (ecc_sets[key->ecc.idx].id == ECC_SECP256R1)) {
         err = sp_ecc_mulmod_256(n, point, res, map, key->heap);
@@ -1446,7 +1446,7 @@ static int eccsi_mulmod_point(EccsiKey* key, const mp_int* n, ecc_point* point,
 static int eccsi_mulmod_point_add(EccsiKey* key, const mp_int* n,
         ecc_point* point, ecc_point* a, ecc_point* res, mp_digit mp, int map)
 {
-#if defined(WOLFSSL_HAVE_SP_ECC) && !defined(WOLFSSL_SP_NO_256)
+#if defined(CI_HAVE_SP_ECC) && !defined(CI_SP_NO_256)
     int err = WC_NO_ERR_TRACE(NOT_COMPILED_IN);
 
     if ((key->ecc.idx != ECC_CUSTOM_IDX) &&
@@ -2129,7 +2129,7 @@ static int eccsi_calc_y(EccsiKey* key, ecc_point* pvt, mp_digit mp,
     mp_int* hs = &key->ssk;
 
     err = mp_read_unsigned_bin(hs, key->idHash, key->idHashSz);
-#ifndef WOLFSSL_HAVE_SP_ECC
+#ifndef CI_HAVE_SP_ECC
     /* Need KPAK in montgomery form. */
     if (err == 0) {
         err = eccsi_kpak_to_mont(key);

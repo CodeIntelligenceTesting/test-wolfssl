@@ -114,12 +114,12 @@ int wc_HmacFinal(Hmac* hmac, byte* out);
 
     _Example_
     \code
-    int maxDigestSz = wolfSSL_GetHmacMaxSize();
+    int maxDigestSz = cI_GetHmacMaxSize();
     \endcode
 
     \sa none
 */
-int wolfSSL_GetHmacMaxSize(void);
+int cI_GetHmacMaxSize(void);
 
 /*!
     \ingroup HMAC

@@ -113,7 +113,7 @@ div.navtab {
 
 /* @group Link Styling */
 
-/* added for wolfssl*/
+/* added for ci*/
 #MSearchBox .right {
     display: block;
     position: inherit;
@@ -124,7 +124,7 @@ div.navtab {
     background-position: left;
 }
 
-/* added for wolfssl*/
+/* added for ci*/
 #MSearchBox {
     white-space : nowrap;
     margin-top: 8px;
@@ -134,29 +134,29 @@ div.navtab {
     z-index: 102;
 }
 
-/* added for wolfssl */
+/* added for ci */
 #top {
     width: 100%;
     margin: auto;
     text-align:center;
 }
 
-/* added for wolfssl */
+/* added for ci */
 a:visited {
     color: #c46715;
 }
 
-/* added for wolfssl */
+/* added for ci */
 a:link {
     color: #1ca7b0;
 }
 
-/* added for wolfssl */
+/* added for ci */
 a {
     color: #1ca7b0;
 }
 
-/* added for wolfssl*/
+/* added for ci*/
 .sm-dox a {
 	color: #1fbeca;
 	background-color: #000;
@@ -168,12 +168,12 @@ a {
 	text-transform: uppercase;
 }
 
-/* added for wolfssl*/
+/* added for ci*/
 h1,h2,h3 {
     color: #1ca7b0;
 }
 
-/* added for wolfssl */
+/* added for ci */
 h4,h5 {
     color: #c46715
 }
@@ -182,7 +182,7 @@ h4,h5 {
 	color: #c46715;
 }
 
-/* added for wolfssl*/
+/* added for ci*/
 .sm-dox a:hover {
 	background-image: none;
     font-family: Droid Sans,sans-serif !important;
@@ -194,7 +194,7 @@ h4,h5 {
     background-color: #c46715;
 }
 
-/* added for wolfssl*/
+/* added for ci*/
 .sm-dox li {
     margin-right: 3px;
     vertical-align: bottom;
@@ -202,19 +202,19 @@ h4,h5 {
     right: 0;
 }
 
-/* added for wolfssl*/
-#wolfssl_search {
+/* added for ci*/
+#ci_search {
     float: right;
 }
 
-/* added for wolfssl*/
+/* added for ci*/
 #main-menu{
     background-image: none;
     padding-left: 5px;
     padding-right: 0px;
 }
 
-/* added for wolfssl*/
+/* added for ci*/
 #main-nav{
     display: inline-block;
     background-image: none;
@@ -436,31 +436,31 @@ div.center img {
 	border: 0px;
 }
 
-/* added for wolfssl */
+/* added for ci */
 #footer {
     width:100%%;
     margin: 0 auto;
     text-align:center;
 }
 
-/* added for wolfssl */
+/* added for ci */
 div.lowNav {
     display: inline-block;
     vertical-align: top;
 }
 
-/* added for wolfssl*/
+/* added for ci*/
 ul.lowNavList {
     list-style:none;
 }
 
-/* added for wolfssl */
+/* added for ci */
 div#lowCenter {
     display: inline-block;
     list-style: none;
 }
 
-/* added for wolfssl */
+/* added for ci */
 p#center.footText {
     display: inline-block;
     vertical-align: top;
@@ -471,12 +471,12 @@ div#lowCenter {
     list-style: none;
 }
 
-/* added for wolfssl */
+/* added for ci */
 #footer.lowCenter p {
     display: inline-block;
 }
 
-/* added for wolfssl */
+/* added for ci */
 #footer.lowCenter#lowNav {
     display: inline-block;
 }
@@ -1638,12 +1638,12 @@ tr.heading h2 {
 	margin-top: -11px;
 }
 
-/* added for wolfssl */
+/* added for ci */
 @media (max-width: 720px) {
     #main-nav {
         float: none;
     }
-    #wolfssl_search {
+    #ci_search {
         float: right;
         position: absolute;
     }

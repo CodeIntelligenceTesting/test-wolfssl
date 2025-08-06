@@ -1,15 +1,15 @@
 /* se050_port.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -25,21 +25,21 @@
 
 #include <stdint.h>
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#ifdef WOLFSSL_SE050
+#ifdef CI_SE050
 
-#include <wolfssl/wolfcrypt/types.h> /* for MATH_INT_T */
-#include <wolfssl/wolfcrypt/wc_port.h>
-#include <wolfssl/wolfcrypt/aes.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/ed25519.h>
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/curve25519.h>
+#include <ci/wolfcrypt/types.h> /* for MATH_INT_T */
+#include <ci/wolfcrypt/wc_port.h>
+#include <ci/wolfcrypt/aes.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/ed25519.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/curve25519.h>
 
-#include <wolfssl/wolfcrypt/port/nxp/se050_port.h>
+#include <ci/wolfcrypt/port/nxp/se050_port.h>
 
-#ifdef WOLFSSL_SE050_INIT
+#ifdef CI_SE050_INIT
     #ifndef SE050_DEFAULT_PORT
     #define SE050_DEFAULT_PORT "/dev/i2c-1"
     #endif
@@ -48,17 +48,17 @@
 #endif
 
 #ifdef HAVE_ECC
-    #include <wolfssl/wolfcrypt/ecc.h>
+    #include <ci/wolfcrypt/ecc.h>
     struct ecc_key;
     #ifndef SE050_ECC_DER_MAX
     #define SE050_ECC_DER_MAX 256
     #endif
 #endif
 #ifndef NO_RSA
-    #include <wolfssl/wolfcrypt/rsa.h>
+    #include <ci/wolfcrypt/rsa.h>
     struct RsaKey;
 #endif
-#include <wolfssl/wolfcrypt/asn.h>
+#include <ci/wolfcrypt/asn.h>
 
 #ifndef SE050_KEYID_START
 #define SE050_KEYID_START 100
@@ -67,7 +67,7 @@
 /* enable for debugging */
 /* #define SE050_DEBUG*/
 /* enable to factory erase chip */
-/* #define WOLFSSL_SE050_FACTORY_RESET */
+/* #define CI_SE050_FACTORY_RESET */
 
 /* Global variables */
 static sss_session_t *cfg_se050_i2c_pi;
@@ -77,7 +77,7 @@ static sss_key_store_t *gHeyStore;
 int wc_se050_set_config(sss_session_t *pSession, sss_key_store_t *pHostKeyStore,
     sss_key_store_t *pKeyStore)
 {
-    WOLFSSL_MSG("Setting SE050 session configuration");
+    CI_MSG("Setting SE050 session configuration");
 
     cfg_se050_i2c_pi = pSession;
     gHostKeyStore = pHostKeyStore;
@@ -86,7 +86,7 @@ int wc_se050_set_config(sss_session_t *pSession, sss_key_store_t *pHostKeyStore,
     return 0;
 }
 
-#ifdef WOLFSSL_SE050_INIT
+#ifdef CI_SE050_INIT
 int wc_se050_init(const char* portName)
 {
     int ret;
@@ -107,12 +107,12 @@ int wc_se050_init(const char* portName)
         #endif
             &pCtx.ks);
 
-    #ifdef WOLFSSL_SE050_FACTORY_RESET
+    #ifdef CI_SE050_FACTORY_RESET
         ex_sss_boot_factory_reset(&pCtx);
     #endif
     }
     else {
-        WOLFSSL_MSG("Failed to open SE050 context");
+        CI_MSG("Failed to open SE050 context");
         ret = WC_HW_E;
     }
     return ret;
@@ -141,7 +141,7 @@ int wc_se050_erase_object(word32 id)
         return BAD_FUNC_ARG;
     }
 
-    if (wolfSSL_CryptHwMutexLock() != 0) {
+    if (cI_CryptHwMutexLock() != 0) {
         return BAD_MUTEX_E;
     }
 
@@ -160,7 +160,7 @@ int wc_se050_erase_object(word32 id)
         sss_key_store_erase_key(&host_keystore, &object);
         sss_key_object_free(&object);
     }
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 
     if (status != kStatus_SSS_Success) {
         ret = WC_HW_E;
@@ -189,7 +189,7 @@ word32 se050_allocate_key(int keyType)
     return keyId;
 }
 
-#if !defined(WC_NO_RNG) && !defined(WOLFSSL_SE050_NO_TRNG)
+#if !defined(WC_NO_RNG) && !defined(CI_SE050_NO_TRNG)
 int se050_get_random_number(uint32_t count, uint8_t* rand_out)
 {
     int ret = 0;
@@ -204,7 +204,7 @@ int se050_get_random_number(uint32_t count, uint8_t* rand_out)
         return WC_HW_E;
     }
 
-    if (wolfSSL_CryptHwMutexLock() != 0) {
+    if (cI_CryptHwMutexLock() != 0) {
         return BAD_MUTEX_E;
     }
     status = sss_rng_context_init(&rng, cfg_se050_i2c_pi);
@@ -218,13 +218,13 @@ int se050_get_random_number(uint32_t count, uint8_t* rand_out)
         ret = RNG_FAILURE_E;
     }
 
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 
     return ret;
 }
-#endif /* !WC_NO_RNG && !WOLFSSL_SE050_NO_TRNG */
+#endif /* !WC_NO_RNG && !CI_SE050_NO_TRNG */
 
-#ifdef WOLFSSL_SE050_HASH
+#ifdef CI_SE050_HASH
 
 /* Used for sha/sha224/sha384/sha512 */
 int se050_hash_init(SE050_HASH_Context* se050Ctx, void* heap)
@@ -316,7 +316,7 @@ int se050_hash_final(SE050_HASH_Context* se050Ctx, byte* hash, size_t digestLen,
         return WC_HW_E;
     }
 
-    if (wolfSSL_CryptHwMutexLock() != 0) {
+    if (cI_CryptHwMutexLock() != 0) {
         return BAD_MUTEX_E;
     }
 
@@ -347,7 +347,7 @@ int se050_hash_final(SE050_HASH_Context* se050Ctx, byte* hash, size_t digestLen,
         ret = WC_HW_E;
     }
 
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 
     return ret;
 }
@@ -360,9 +360,9 @@ void se050_hash_free(SE050_HASH_Context* se050Ctx)
     se050Ctx->used = 0;
 }
 
-#endif /* WOLFSSL_SE050_HASH */
+#endif /* CI_SE050_HASH */
 
-#if defined(WOLFSSL_SE050_CRYPT) && !defined(NO_AES)
+#if defined(CI_SE050_CRYPT) && !defined(NO_AES)
 
 int se050_aes_set_key(Aes* aes, const byte* key, word32 keylen,
                                         const byte* iv, int dir)
@@ -378,7 +378,7 @@ int se050_aes_set_key(Aes* aes, const byte* key, word32 keylen,
         return WC_HW_E;
     }
 
-    if (wolfSSL_CryptHwMutexLock() != 0) {
+    if (cI_CryptHwMutexLock() != 0) {
         return BAD_MUTEX_E;
     }
 
@@ -426,7 +426,7 @@ int se050_aes_set_key(Aes* aes, const byte* key, word32 keylen,
         ret = WC_HW_E;
     }
 
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 
     return ret;
 }
@@ -446,7 +446,7 @@ int se050_aes_crypt(Aes* aes, const byte* in, byte* out, word32 sz, int dir,
         return BAD_FUNC_ARG;
     }
 
-    if (wolfSSL_CryptHwMutexLock() != 0) {
+    if (cI_CryptHwMutexLock() != 0) {
         return BAD_MUTEX_E;
     }
 
@@ -489,7 +489,7 @@ int se050_aes_crypt(Aes* aes, const byte* in, byte* out, word32 sz, int dir,
 
     ret = (status == kStatus_SSS_Success) ? 0 : WC_HW_E;
 
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 
     return ret;
 }
@@ -511,7 +511,7 @@ void se050_aes_free(Aes* aes)
     aes->keyIdSet = 0;
 }
 
-#endif /* WOLFSSL_SE050_CRYPT && !NO_AES */
+#endif /* CI_SE050_CRYPT && !NO_AES */
 
 /**
  * Get size of a SE05X secure object at specified object ID.
@@ -563,7 +563,7 @@ int wc_se050_insert_binary_object(word32 keyId, const byte* object,
     sss_key_store_t host_keystore;
     sss_status_t    status = kStatus_SSS_Success;
 
-    if (wolfSSL_CryptHwMutexLock() != 0) {
+    if (cI_CryptHwMutexLock() != 0) {
         return BAD_MUTEX_E;
     }
 
@@ -585,7 +585,7 @@ int wc_se050_insert_binary_object(word32 keyId, const byte* object,
         status = sss_key_store_set_key(&host_keystore, &newObj, object,
                                        objectSz, (objectSz * 8), NULL, 0);
     }
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 
     if (status != kStatus_SSS_Success) {
         ret = WC_HW_E;
@@ -617,7 +617,7 @@ int wc_se050_get_binary_object(word32 keyId, byte* out, word32* outSz)
         return BAD_FUNC_ARG;
     }
 
-    if (wolfSSL_CryptHwMutexLock() != 0) {
+    if (cI_CryptHwMutexLock() != 0) {
         return BAD_MUTEX_E;
     }
 
@@ -636,7 +636,7 @@ int wc_se050_get_binary_object(word32 keyId, byte* out, word32* outSz)
                 return LENGTH_ONLY_E;
             }
             if ((word32)ret > *outSz) {
-                WOLFSSL_MSG("Output buffer not large enough for object");
+                CI_MSG("Output buffer not large enough for object");
                 return BAD_LENGTH_E;
             }
             ret = 0;
@@ -650,7 +650,7 @@ int wc_se050_get_binary_object(word32 keyId, byte* out, word32* outSz)
         status = sss_key_store_get_key(&host_keystore, &object, out,
                                        (size_t*)outSz, &outBitSz);
     }
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 
     if (status != kStatus_SSS_Success) {
         ret = WC_HW_E;
@@ -693,7 +693,7 @@ int se050_rsa_use_key_id(struct RsaKey* key, word32 keyId)
         return WC_HW_E;
     }
 
-    if (wolfSSL_CryptHwMutexLock() != 0) {
+    if (cI_CryptHwMutexLock() != 0) {
         return BAD_MUTEX_E;
     }
 
@@ -719,7 +719,7 @@ int se050_rsa_use_key_id(struct RsaKey* key, word32 keyId)
             derBuf = (uint8_t*)XMALLOC(derSz, key->heap,
                                        DYNAMIC_TYPE_TMP_BUFFER);
             if (derBuf == NULL) {
-                WOLFSSL_MSG("Error calling malloc for RSA DER buffer");
+                CI_MSG("Error calling malloc for RSA DER buffer");
                 status = kStatus_SSS_Fail;
             }
         }
@@ -754,7 +754,7 @@ int se050_rsa_use_key_id(struct RsaKey* key, word32 keyId)
 
     sss_key_object_free(&keyObject);
 
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 
 #ifdef SE050_DEBUG
     printf("se050_rsa_use_key_id: ret %d\n", ret);
@@ -786,7 +786,7 @@ int se050_rsa_get_key_id(struct RsaKey* key, word32* keyId)
         *keyId = key->keyId;
 
     } else {
-        WOLFSSL_MSG("SE050 key ID not set for RsaKey struct");
+        CI_MSG("SE050 key ID not set for RsaKey struct");
         ret = WC_HW_E;
     }
 
@@ -824,11 +824,11 @@ int se050_rsa_create_key(struct RsaKey* key, int size, long e)
     }
 
     if (e != 65537) {
-        WOLFSSL_MSG("SE050 RSA key create only supports exponent of 65537");
+        CI_MSG("SE050 RSA key create only supports exponent of 65537");
         return WC_HW_E;
     }
 
-    if (wolfSSL_CryptHwMutexLock() != 0) {
+    if (cI_CryptHwMutexLock() != 0) {
         return BAD_MUTEX_E;
     }
 
@@ -866,7 +866,7 @@ int se050_rsa_create_key(struct RsaKey* key, int size, long e)
             derBuf = (uint8_t*)XMALLOC(derSz, key->heap,
                                        DYNAMIC_TYPE_TMP_BUFFER);
             if (derBuf == NULL) {
-                WOLFSSL_MSG("Error calling malloc for RSA DER buffer");
+                CI_MSG("Error calling malloc for RSA DER buffer");
                 status = kStatus_SSS_Fail;
             }
         }
@@ -904,7 +904,7 @@ int se050_rsa_create_key(struct RsaKey* key, int size, long e)
         }
     }
 
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 
 #ifdef SE050_DEBUG
     printf("se050_rsa_create_key: key %p, ret %d, keyId %d\n",
@@ -926,7 +926,7 @@ static int se050_rsa_insert_key(word32 keyId, const byte* rsaDer,
     struct RsaKey   key;
     sss_key_part_t  keyPart = kSSS_KeyPart_Pair;
 
-    if (wolfSSL_CryptHwMutexLock() != 0) {
+    if (cI_CryptHwMutexLock() != 0) {
         return BAD_MUTEX_E;
     }
 
@@ -978,7 +978,7 @@ static int se050_rsa_insert_key(word32 keyId, const byte* rsaDer,
         status = sss_key_store_set_key(&host_keystore, &newKey, rsaDer,
                                        rsaDerSize, (keySize * 8), NULL, 0);
     }
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 
     wc_FreeRsaKey(&key);
     if (status != kStatus_SSS_Success) {
@@ -1124,7 +1124,7 @@ static sss_algorithm_t se050_get_rsa_encrypt_type(int padType,
  * pad_value should be RSA_BLOCK_TYPE_1 for signing
  * pad_type  type of padding: WC_RSA_PKCSV15_PAD, WC_RSA_OAEP_PAD,
  *           WC_RSA_NO_PAD, WC_RSA_PSS_PAD
- * hash      type of hash algorithm, found in wolfssl/wolfcrypt/hash.h
+ * hash      type of hash algorithm, found in ci/wolfcrypt/hash.h
  * mgf       type of mask generation function to use
  * label     optional label, not supported by SE050, must be NULL
  * labelSz   size of label, not supported by SE050, must be 0
@@ -1169,13 +1169,13 @@ int se050_rsa_sign(const byte* in, word32 inLen, byte* out,
         return WC_HW_E;
     }
 
-    if (wolfSSL_CryptHwMutexLock() != 0) {
+    if (cI_CryptHwMutexLock() != 0) {
         return BAD_MUTEX_E;
     }
 
     algorithm = se050_get_rsa_signature_type(pad_type, hash, mgf);
     if (algorithm == kAlgorithm_None) {
-        WOLFSSL_MSG("Unsupported padding/hash/mgf combination for SE050");
+        CI_MSG("Unsupported padding/hash/mgf combination for SE050");
         return BAD_FUNC_ARG;
     }
 
@@ -1200,7 +1200,7 @@ int se050_rsa_sign(const byte* in, word32 inLen, byte* out,
                 derBuf = (byte*)XMALLOC(derSz, key->heap,
                                         DYNAMIC_TYPE_TMP_BUFFER);
                 if (derBuf == NULL) {
-                    WOLFSSL_MSG("malloc failed when converting RsaKey to DER");
+                    CI_MSG("malloc failed when converting RsaKey to DER");
                     status = kStatus_SSS_Fail;
                     ret = MEMORY_E;
                 }
@@ -1263,7 +1263,7 @@ int se050_rsa_sign(const byte* in, word32 inLen, byte* out,
         }
     }
 
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 
 #ifdef SE050_DEBUG
     printf("se050_rsa_sign: ret %d, outLen %d\n", ret, outLen);
@@ -1284,7 +1284,7 @@ int se050_rsa_sign(const byte* in, word32 inLen, byte* out,
  * pad_value should be RSA_BLOCK_TYPE_1 for sign/verify
  * pad_type  type of padding: WC_RSA_PKCSV15_PAD, WC_RSA_OAEP_PAD,
  *           WC_RSA_NO_PAD, WC_RSA_PSS_PAD
- * hash      type of hash algorithm, found in wolfssl/wolfcrypt/hash.h
+ * hash      type of hash algorithm, found in ci/wolfcrypt/hash.h
  * mgf       type of mask generation function to use
  * label     optional label, not supported by SE050, must be NULL
  * labelSz   size of label, not supported by SE050, must be 0
@@ -1326,13 +1326,13 @@ int se050_rsa_verify(const byte* in, word32 inLen, byte* out, word32 outLen,
         return WC_HW_E;
     }
 
-    if (wolfSSL_CryptHwMutexLock() != 0) {
+    if (cI_CryptHwMutexLock() != 0) {
         return BAD_MUTEX_E;
     }
 
     algorithm = se050_get_rsa_signature_type(pad_type, hash, mgf);
     if (algorithm == kAlgorithm_None) {
-        WOLFSSL_MSG("Unsupported padding/hash/mgf combination for SE050");
+        CI_MSG("Unsupported padding/hash/mgf combination for SE050");
         return BAD_FUNC_ARG;
     }
 
@@ -1346,7 +1346,7 @@ int se050_rsa_verify(const byte* in, word32 inLen, byte* out, word32 outLen,
     if (status == kStatus_SSS_Success) {
         keySz = wc_RsaEncryptSize(key);
         if (keySz < 0) {
-            WOLFSSL_MSG("Failed to get RSA key size from struct");
+            CI_MSG("Failed to get RSA key size from struct");
             status = kStatus_SSS_Fail;
         }
     }
@@ -1364,7 +1364,7 @@ int se050_rsa_verify(const byte* in, word32 inLen, byte* out, word32 outLen,
                 derBuf = (byte*)XMALLOC(derSz, key->heap,
                                         DYNAMIC_TYPE_TMP_BUFFER);
                 if (derBuf == NULL) {
-                    WOLFSSL_MSG("malloc failed when converting RsaKey to DER");
+                    CI_MSG("malloc failed when converting RsaKey to DER");
                     status = kStatus_SSS_Fail;
                     ret = MEMORY_E;
                 }
@@ -1423,12 +1423,12 @@ int se050_rsa_verify(const byte* in, word32 inLen, byte* out, word32 outLen,
                     XMEMCPY(out, pad, ret);
                 }
                 else {
-                    WOLFSSL_MSG("Error in wc_RsaUnPad_ex for RSA verify");
+                    CI_MSG("Error in wc_RsaUnPad_ex for RSA verify");
                     status = kStatus_SSS_Fail;
                 }
             }
             else {
-                WOLFSSL_MSG("Se05x_API_RSAEncrypt failed");
+                CI_MSG("Se05x_API_RSAEncrypt failed");
                 status = kStatus_SSS_Fail;
             }
         }
@@ -1450,7 +1450,7 @@ int se050_rsa_verify(const byte* in, word32 inLen, byte* out, word32 outLen,
         }
     }
 
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 
 #ifdef SE050_DEBUG
     printf("se050_rsa_verify: key %p, ret %d\n", key, ret);
@@ -1471,7 +1471,7 @@ int se050_rsa_verify(const byte* in, word32 inLen, byte* out, word32 outLen,
  * pad_value should be RSA_BLOCK_TYPE_2 for encrypting
  * pad_type  type of padding: WC_RSA_PKCSV15_PAD, WC_RSA_OAEP_PAD,
  *           WC_RSA_NO_PAD, WC_RSA_PSS_PAD
- * hash      type of hash algorithm, found in wolfssl/wolfcrypt/hash.h
+ * hash      type of hash algorithm, found in ci/wolfcrypt/hash.h
  * mgf       type of mask generation function to use
  * label     optional label, not supported by SE050, must be NULL
  * labelSz   size of label, not supported by SE050, must be 0
@@ -1516,13 +1516,13 @@ int se050_rsa_public_encrypt(const byte* in, word32 inLen, byte* out,
         return WC_HW_E;
     }
 
-    if (wolfSSL_CryptHwMutexLock() != 0) {
+    if (cI_CryptHwMutexLock() != 0) {
         return BAD_MUTEX_E;
     }
 
     algorithm = se050_get_rsa_encrypt_type(pad_type, hash);
     if (algorithm == kAlgorithm_None) {
-        WOLFSSL_MSG("Unsupported padding/hash/mgf combination for SE050");
+        CI_MSG("Unsupported padding/hash/mgf combination for SE050");
         return BAD_FUNC_ARG;
     }
 
@@ -1547,7 +1547,7 @@ int se050_rsa_public_encrypt(const byte* in, word32 inLen, byte* out,
                 derBuf = (byte*)XMALLOC(derSz, key->heap,
                                         DYNAMIC_TYPE_TMP_BUFFER);
                 if (derBuf == NULL) {
-                    WOLFSSL_MSG("malloc failed when converting RsaKey to DER");
+                    CI_MSG("malloc failed when converting RsaKey to DER");
                     status = kStatus_SSS_Fail;
                     ret = MEMORY_E;
                 }
@@ -1610,7 +1610,7 @@ int se050_rsa_public_encrypt(const byte* in, word32 inLen, byte* out,
         }
     }
 
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 
 #ifdef SE050_DEBUG
     printf("se050_rsa_public_encrypt: ret %d, outLen %d\n", ret, outLen);
@@ -1631,7 +1631,7 @@ int se050_rsa_public_encrypt(const byte* in, word32 inLen, byte* out,
  * pad_value should be RSA_BLOCK_TYPE_2 for encrypting
  * pad_type  type of padding: WC_RSA_PKCSV15_PAD, WC_RSA_OAEP_PAD,
  *           WC_RSA_NO_PAD, WC_RSA_PSS_PAD
- * hash      type of hash algorithm, found in wolfssl/wolfcrypt/hash.h
+ * hash      type of hash algorithm, found in ci/wolfcrypt/hash.h
  * mgf       type of mask generation function to use
  * label     optional label, not supported by SE050, must be NULL
  * labelSz   size of label, not supported by SE050, must be 0
@@ -1676,13 +1676,13 @@ int se050_rsa_private_decrypt(const byte* in, word32 inLen, byte* out,
         return WC_HW_E;
     }
 
-    if (wolfSSL_CryptHwMutexLock() != 0) {
+    if (cI_CryptHwMutexLock() != 0) {
         return BAD_MUTEX_E;
     }
 
     algorithm = se050_get_rsa_encrypt_type(pad_type, hash);
     if (algorithm == kAlgorithm_None) {
-        WOLFSSL_MSG("Unsupported padding/hash/mgf combination for SE050");
+        CI_MSG("Unsupported padding/hash/mgf combination for SE050");
         return BAD_FUNC_ARG;
     }
 
@@ -1696,7 +1696,7 @@ int se050_rsa_private_decrypt(const byte* in, word32 inLen, byte* out,
     if (status == kStatus_SSS_Success) {
         keySz = wc_RsaEncryptSize(key);
         if (keySz < 0) {
-            WOLFSSL_MSG("Failed to get RSA key size from struct");
+            CI_MSG("Failed to get RSA key size from struct");
             status = kStatus_SSS_Fail;
         }
     }
@@ -1714,7 +1714,7 @@ int se050_rsa_private_decrypt(const byte* in, word32 inLen, byte* out,
                 derBuf = (byte*)XMALLOC(derSz, key->heap,
                                         DYNAMIC_TYPE_TMP_BUFFER);
                 if (derBuf == NULL) {
-                    WOLFSSL_MSG("malloc failed when converting RsaKey to DER");
+                    CI_MSG("malloc failed when converting RsaKey to DER");
                     status = kStatus_SSS_Fail;
                     ret = MEMORY_E;
                 }
@@ -1777,7 +1777,7 @@ int se050_rsa_private_decrypt(const byte* in, word32 inLen, byte* out,
         }
     }
 
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 
 #ifdef SE050_DEBUG
     printf("se050_rsa_public_decrypt: ret %d, outLen %d\n", ret, outLen);
@@ -1877,7 +1877,7 @@ static int se050_ecc_insert_key(word32 keyId, const byte* eccDer,
     sss_cipher_type_t curveType = kSSS_CipherType_NONE;
     sss_key_part_t    keyPart = kSSS_KeyPart_Pair;
 
-    if (wolfSSL_CryptHwMutexLock() != 0) {
+    if (cI_CryptHwMutexLock() != 0) {
         return BAD_MUTEX_E;
     }
 
@@ -1928,7 +1928,7 @@ static int se050_ecc_insert_key(word32 keyId, const byte* eccDer,
                                        eccDerSize, keySizeBits,
                                        NULL, 0);
     }
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 
     wc_ecc_free(&key);
     if (status != kStatus_SSS_Success) {
@@ -2028,7 +2028,7 @@ int se050_ecc_sign_hash_ex(const byte* in, word32 inLen, MATH_INT_T* r, MATH_INT
         return ECC_CURVE_OID_E;
     }
 
-    if (wolfSSL_CryptHwMutexLock() != 0) {
+    if (cI_CryptHwMutexLock() != 0) {
         return BAD_MUTEX_E;
     }
 
@@ -2130,7 +2130,7 @@ int se050_ecc_sign_hash_ex(const byte* in, word32 inLen, MATH_INT_T* r, MATH_INT
             ret = WC_HW_E;
     }
 
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 
 #ifdef SE050_DEBUG
     printf("se050_ecc_sign_hash_ex: ret %d, outLen %d\n", ret, *outLen);
@@ -2199,7 +2199,7 @@ int se050_ecc_verify_hash_ex(const byte* hash, word32 hashLen, MATH_INT_T* r,
         return ECC_CURVE_OID_E;
     }
 
-    if (wolfSSL_CryptHwMutexLock() != 0) {
+    if (cI_CryptHwMutexLock() != 0) {
         return BAD_MUTEX_E;
     }
 
@@ -2260,7 +2260,7 @@ int se050_ecc_verify_hash_ex(const byte* hash, word32 hashLen, MATH_INT_T* r,
             sBufSz = mp_unsigned_bin_size(s);
 
             if (rBufSz > sizeof(rBuf) || sBufSz > sizeof(sBuf)) {
-                WOLFSSL_MSG("Internal R/S buffers too small for signature");
+                CI_MSG("Internal R/S buffers too small for signature");
                 ret = BUFFER_E;
             }
 
@@ -2302,7 +2302,7 @@ int se050_ecc_verify_hash_ex(const byte* hash, word32 hashLen, MATH_INT_T* r,
             ret = WC_HW_E;
     }
 
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 
 #ifdef SE050_DEBUG
     printf("se050_ecc_verify_hash_ex: key %p, ret %d, res %d\n",
@@ -2330,7 +2330,7 @@ void se050_ecc_free_key(struct ecc_key* key)
         return;
     }
 
-    if (wolfSSL_CryptHwMutexLock() != 0) {
+    if (cI_CryptHwMutexLock() != 0) {
         return;
     }
 
@@ -2349,7 +2349,7 @@ void se050_ecc_free_key(struct ecc_key* key)
         key->keyId = 0;
         key->keyIdSet = 0;
     }
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 }
 
 /**
@@ -2384,7 +2384,7 @@ int se050_ecc_use_key_id(struct ecc_key* key, word32 keyId)
         return WC_HW_E;
     }
 
-    if (wolfSSL_CryptHwMutexLock() != 0) {
+    if (cI_CryptHwMutexLock() != 0) {
         return BAD_MUTEX_E;
     }
 
@@ -2421,7 +2421,7 @@ int se050_ecc_use_key_id(struct ecc_key* key, word32 keyId)
 
     sss_key_object_free(&keyObject);
 
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 
 #ifdef SE050_DEBUG
     printf("se050_ecc_use_key_id: ret %d\n", ret);
@@ -2453,7 +2453,7 @@ int se050_ecc_get_key_id(struct ecc_key* key, word32* keyId)
         *keyId = key->keyId;
 
     } else {
-        WOLFSSL_MSG("SE050 key ID not set for ecc_key struct");
+        CI_MSG("SE050 key ID not set for ecc_key struct");
         ret = WC_HW_E;
     }
 
@@ -2487,7 +2487,7 @@ int se050_ecc_create_key(struct ecc_key* key, int curve_id, int keySize)
         return ret;
     }
 
-    if (wolfSSL_CryptHwMutexLock() != 0) {
+    if (cI_CryptHwMutexLock() != 0) {
         return BAD_MUTEX_E;
     }
 
@@ -2541,7 +2541,7 @@ int se050_ecc_create_key(struct ecc_key* key, int curve_id, int keySize)
             ret = WC_HW_E;
     }
 
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 
 #ifdef SE050_DEBUG
     printf("se050_ecc_create_key: key %p, ret %d, keyId %d\n",
@@ -2589,7 +2589,7 @@ int se050_ecc_shared_secret(ecc_key* private_key, ecc_key* public_key,
         return ret;
     }
 
-    if (wolfSSL_CryptHwMutexLock() != 0) {
+    if (cI_CryptHwMutexLock() != 0) {
         return BAD_MUTEX_E;
     }
 
@@ -2697,7 +2697,7 @@ int se050_ecc_shared_secret(ecc_key* private_key, ecc_key* public_key,
         }
     }
 
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 
 #ifdef SE050_DEBUG
     printf("se050_ecc_shared_secret: ret %d, outlen %d\n", ret, *outlen);
@@ -2727,7 +2727,7 @@ int se050_ed25519_create_key(ed25519_key* key)
         return WC_HW_E;
     }
 
-    if (wolfSSL_CryptHwMutexLock() != 0) {
+    if (cI_CryptHwMutexLock() != 0) {
         return BAD_MUTEX_E;
     }
 
@@ -2763,7 +2763,7 @@ int se050_ed25519_create_key(ed25519_key* key)
         ret = WC_HW_E;
     }
 
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 
 #ifdef SE050_DEBUG
     printf("se050_ed25519_create_key: ret %d, keyId %ld\n", ret, key->keyId);
@@ -2789,7 +2789,7 @@ void se050_ed25519_free_key(ed25519_key* key)
         return;
     }
 
-    if (wolfSSL_CryptHwMutexLock() != 0) {
+    if (cI_CryptHwMutexLock() != 0) {
         return;
     }
 
@@ -2809,7 +2809,7 @@ void se050_ed25519_free_key(ed25519_key* key)
         key->keyId = 0;
         key->keyIdSet = 0;
     }
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 }
 
 int se050_ed25519_sign_msg(const byte* in, word32 inLen, byte* out,
@@ -2833,7 +2833,7 @@ int se050_ed25519_sign_msg(const byte* in, word32 inLen, byte* out,
         return WC_HW_E;
     }
 
-    if (wolfSSL_CryptHwMutexLock() != 0) {
+    if (cI_CryptHwMutexLock() != 0) {
         return BAD_MUTEX_E;
     }
 
@@ -2900,7 +2900,7 @@ int se050_ed25519_sign_msg(const byte* in, word32 inLen, byte* out,
         key->keyIdSet = 1;
     }
 
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 
 #ifdef SE050_DEBUG
     printf("se050_ed25519_sign_msg: ret %d, outLen %d\n", ret, *outLen);
@@ -2930,7 +2930,7 @@ int se050_ed25519_verify_msg(const byte* signature, word32 signatureLen,
         return WC_HW_E;
     }
 
-    if (wolfSSL_CryptHwMutexLock() != 0) {
+    if (cI_CryptHwMutexLock() != 0) {
         return BAD_MUTEX_E;
     }
 
@@ -3000,7 +3000,7 @@ int se050_ed25519_verify_msg(const byte* signature, word32 signatureLen,
             ret = WC_HW_E;
     }
 
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 
 #ifdef SE050_DEBUG
     printf("se050_ed25519_verify_msg: ret %d, res %d\n", ret, *res);
@@ -3033,7 +3033,7 @@ int se050_curve25519_create_key(curve25519_key* key, int keySize)
     if (cfg_se050_i2c_pi == NULL) {
         return WC_HW_E;
     }
-    if (wolfSSL_CryptHwMutexLock() != 0) {
+    if (cI_CryptHwMutexLock() != 0) {
         return BAD_MUTEX_E;
     }
 
@@ -3090,7 +3090,7 @@ int se050_curve25519_create_key(curve25519_key* key, int keySize)
         }
         ret = WC_HW_E;
     }
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 
 #ifdef SE050_DEBUG
     printf("se050_curve25519_create_key: key %p, ret %d, keyId %ld\n",
@@ -3129,7 +3129,7 @@ int se050_curve25519_shared_secret(curve25519_key* private_key,
         return BAD_FUNC_ARG;
     }
 
-    if (wolfSSL_CryptHwMutexLock() != 0) {
+    if (cI_CryptHwMutexLock() != 0) {
         return BAD_MUTEX_E;
     }
 
@@ -3237,7 +3237,7 @@ int se050_curve25519_shared_secret(curve25519_key* private_key,
             ret = WC_HW_E;
     }
 
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 
 #ifdef SE050_DEBUG
     printf("se050_curve25519_shared_secret: ret %d, outlen %d\n",
@@ -3261,7 +3261,7 @@ void se050_curve25519_free_key(struct curve25519_key* key)
         return;
     }
 
-    if (wolfSSL_CryptHwMutexLock() != 0) {
+    if (cI_CryptHwMutexLock() != 0) {
         return;
     }
 
@@ -3282,8 +3282,8 @@ void se050_curve25519_free_key(struct curve25519_key* key)
         key->keyId = 0;
         key->keyIdSet = 0;
     }
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 }
 #endif /* HAVE_CURVE25519 */
 
-#endif /* WOLFSSL_SE050 */
+#endif /* CI_SE050 */

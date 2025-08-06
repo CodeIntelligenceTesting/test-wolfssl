@@ -17,7 +17,7 @@ modprobe cryptodev
 ```
 
 
-## Options for building wolfSSL
+## Options for building cI
 
 For default build with all supported features use:
 
@@ -34,7 +34,7 @@ Or for more control over features used:
 ./configure --enable-devcrypto=all
 ```
 
-Then build the wolfSSL library with:
+Then build the cI library with:
 
 ```
 make

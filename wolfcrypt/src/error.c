@@ -1,15 +1,15 @@
 /* error.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,9 +24,9 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/error-crypt.h>
 
 #ifdef _MSC_VER
     /* 4996 warning to use MS extensions e.g., strcpy_s instead of XSTRNCPY */
@@ -35,11 +35,11 @@
 
 #ifndef NO_ERROR_STRINGS
 
-#ifdef WOLFSSL_DEBUG_TRACE_ERROR_CODES_H
-#include <wolfssl/debug-untrace-error-codes.h>
+#ifdef CI_DEBUG_TRACE_ERROR_CODES_H
+#include <ci/debug-untrace-error-codes.h>
 #endif
 
-WOLFSSL_ABI
+CI_ABI
 const char* wc_GetErrorString(int error)
 {
     switch (error) {
@@ -636,14 +636,14 @@ const char* wc_GetErrorString(int error)
     }
 }
 
-#ifdef WOLFSSL_DEBUG_TRACE_ERROR_CODES
-#include <wolfssl/debug-trace-error-codes.h>
+#ifdef CI_DEBUG_TRACE_ERROR_CODES
+#include <ci/debug-trace-error-codes.h>
 #endif
 
 void wc_ErrorString(int error, char* buffer)
 {
-    XSTRNCPY(buffer, wc_GetErrorString(error), WOLFSSL_MAX_ERROR_SZ);
-    buffer[WOLFSSL_MAX_ERROR_SZ-1] = 0;
+    XSTRNCPY(buffer, wc_GetErrorString(error), CI_MAX_ERROR_SZ);
+    buffer[CI_MAX_ERROR_SZ-1] = 0;
 }
 #endif /* !NO_ERROR_STRINGS */
 

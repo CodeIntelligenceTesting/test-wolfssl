@@ -1,15 +1,15 @@
 /* w64wrapper.c w64wrapper unit tests
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -22,16 +22,16 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 #include <tests/unit.h>
 
-#ifdef WOLFSSL_W64_WRAPPER
+#ifdef CI_W64_WRAPPER
 
 #ifndef NO_INLINE
-#define WOLFSSL_MISC_INCLUDED
+#define CI_MISC_INCLUDED
 #include <wolfcrypt/src/misc.c>
 #else
-#include <wolfssl/wolfcrypt/misc.h>
+#include <ci/wolfcrypt/misc.h>
 #endif
 
 int w64wrapper_test(void)
@@ -40,13 +40,13 @@ int w64wrapper_test(void)
     byte wrap, raw[8];
 
     a = w64From32(0x01020304, 0x05060708);
-#if defined(WORD64_AVAILABLE) && !defined(WOLFSSL_W64_WRAPPER_TEST)
+#if defined(WORD64_AVAILABLE) && !defined(CI_W64_WRAPPER_TEST)
     if (a.n != 0x0102030405060708LL)
         return -1;
 #else
     if (a.n[0] != 0x01020304 || a.n[1] != 0x05060708)
         return -1;
-#endif /* WORD64_AVAILABLE && WOLFSSL_W64_WRAPPER_TEST */
+#endif /* WORD64_AVAILABLE && CI_W64_WRAPPER_TEST */
 
     if (w64GetLow32(a) != 0x05060708)
         return -2;
@@ -215,4 +215,4 @@ int w64wrapper_test(void)
     return 0;
 }
 
-#endif /* WOLFSSL_W64_WRAPPER */
+#endif /* CI_W64_WRAPPER */

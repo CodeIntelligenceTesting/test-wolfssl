@@ -1,15 +1,15 @@
 /* wc_xmss_impl.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -33,21 +33,21 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
 
-#include <wolfssl/wolfcrypt/wc_xmss.h>
-#include <wolfssl/wolfcrypt/hash.h>
+#include <ci/wolfcrypt/wc_xmss.h>
+#include <ci/wolfcrypt/hash.h>
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
-#if defined(WOLFSSL_HAVE_XMSS)
+#if defined(CI_HAVE_XMSS)
 
 /* Indices into Hash Address. */
 #define XMSS_ADDR_LAYER                 0
@@ -135,17 +135,17 @@ do {                            \
 
 /* Index of 32 or 64 bits. */
 typedef union wc_Idx {
-#if WOLFSSL_XMSS_MAX_HEIGHT > 32
+#if CI_XMSS_MAX_HEIGHT > 32
     /* 64-bit representation. */
     w64wrapper u64;
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 32
+#if CI_XMSS_MIN_HEIGHT <= 32
     /* 32-bit representation. */
     word32     u32;
 #endif
 } wc_Idx;
 
-#if WOLFSSL_XMSS_MAX_HEIGHT > 32
+#if CI_XMSS_MAX_HEIGHT > 32
 /* Set index to zero.
  *
  * Index is up to 64-bits.
@@ -163,7 +163,7 @@ typedef union wc_Idx {
 #define WC_IDX_ZERO(idx)    idx.u32 = 0
 #endif
 
-#if WOLFSSL_XMSS_MAX_HEIGHT > 32
+#if CI_XMSS_MAX_HEIGHT > 32
 /* Decode 64-bit index.
  *
  * @param [out] i    Index from encoding.
@@ -220,9 +220,9 @@ do {                                                    \
         (a)[XMSS_ADDR_TREE_HI] = w64GetHigh32(i);       \
         (a)[XMSS_ADDR_TREE] = w64GetLow32(i);           \
     }
-#endif /* WOLFSSL_XMSS_MAX_HEIGHT > 32 */
+#endif /* CI_XMSS_MAX_HEIGHT > 32 */
 
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 32
+#if CI_XMSS_MIN_HEIGHT <= 32
 /* Decode 32-bit index.
  *
  * @param [out] i    Index from encoding.
@@ -277,9 +277,9 @@ do {                                                    \
         (a)[XMSS_ADDR_TREE] = (i);                      \
     }
 
-#endif /* WOLFSSL_XMSS_MIN_HEIGHT <= 32 */
+#endif /* CI_XMSS_MIN_HEIGHT <= 32 */
 
-#if (WOLFSSL_XMSS_MAX_HEIGHT > 32) && (WOLFSSL_XMSS_MIN_HEIGHT <= 32)
+#if (CI_XMSS_MAX_HEIGHT > 32) && (CI_XMSS_MIN_HEIGHT <= 32)
 
 /* Decode 32/64-bit index.
  *
@@ -323,7 +323,7 @@ do {                                                    \
     IDX32_SET_ADDR_TREE((idx).u32, c, h, a, l)          \
 } while (0)
 
-#elif WOLFSSL_XMSS_MAX_HEIGHT > 32
+#elif CI_XMSS_MAX_HEIGHT > 32
 
 /* Decode 64-bit index.
  *
@@ -398,9 +398,9 @@ do {                                                    \
     IDX32_SET_ADDR_TREE(idx.u32, c, h, a, l)            \
 } while (0)
 
-#endif /* (WOLFSSL_XMSS_MAX_HEIGHT > 32) && (WOLFSSL_XMSS_MIN_HEIGHT <= 32) */
+#endif /* (CI_XMSS_MAX_HEIGHT > 32) && (CI_XMSS_MIN_HEIGHT <= 32) */
 
-#ifndef WOLFSSL_XMSS_VERIFY_ONLY
+#ifndef CI_XMSS_VERIFY_ONLY
 /* Update index by adding one to big-endian encoded value.
  *
  * @param [in, out] a  Array index is encoded in.
@@ -521,7 +521,7 @@ static void wc_xmss_addr_encode(const HashAddress addr, byte* bytes)
  * HASHING
  ********************************************/
 
-#if !defined(WOLFSSL_WC_XMSS_SMALL) && defined(WC_XMSS_SHA256) && \
+#if !defined(CI_WC_XMSS_SMALL) && defined(WC_XMSS_SHA256) && \
     !defined(WC_XMSS_FULL_HASH)
 
 /* Set hash data and length into SHA-256 digest.
@@ -592,7 +592,7 @@ do {                                                                \
     XMSS_SHA256_SET_DATA(state, data, len, total_len);              \
 } while (0)
 
-#endif /* !WOLFSSL_WC_XMSS_SMALL && WC_XMSS_SHA256 && !WC_XMSS_FULL_HASH */
+#endif /* !CI_WC_XMSS_SMALL && WC_XMSS_SHA256 && !WC_XMSS_FULL_HASH */
 
 /* Hash the data into output buffer.
  *
@@ -616,7 +616,7 @@ static WC_INLINE void wc_xmss_hash(XmssState* state, const byte* in,
             ret = wc_Sha256Final(&state->digest.sha256, out);
         }
     }
-#if WOLFSSL_WC_XMSS_MIN_HASH_SIZE <= 192 && WOLFSSL_WC_XMSS_MAX_HASH_SIZE >= 192
+#if CI_WC_XMSS_MIN_HASH_SIZE <= 192 && CI_WC_XMSS_MAX_HASH_SIZE >= 192
     /* Partial SHA-256 digest. */
     else if (params->hash == WC_HASH_TYPE_SHA256) {
         byte buf[WC_SHA256_DIGEST_SIZE];
@@ -672,7 +672,7 @@ static WC_INLINE void wc_xmss_hash(XmssState* state, const byte* in,
     }
 }
 
-#if !defined(WOLFSSL_WC_XMSS_SMALL) && defined(WC_XMSS_SHA256)
+#if !defined(CI_WC_XMSS_SMALL) && defined(WC_XMSS_SHA256)
 #ifndef WC_XMSS_FULL_HASH
 /* Chain hashing.
  *
@@ -772,7 +772,7 @@ static void wc_xmss_chain_hash_sha256_32(XmssState* state, const byte* tmp,
     wc_xmss_hash(state, state->buf, XMSS_CHAIN_HASH_DATA_LEN_SHA256_32, hash);
 }
 #endif /* !WC_XMSS_FULL_HASH */
-#endif /* !WOLFSSL_WC_XMSS_SMALL && WC_XMSS_SHA256 */
+#endif /* !CI_WC_XMSS_SMALL && WC_XMSS_SHA256 */
 
 /* Chain hashing.
  *
@@ -813,7 +813,7 @@ static void wc_xmss_chain_hash(XmssState* state, const byte* tmp, byte* hash)
     wc_xmss_hash(state, state->buf, XMSS_CHAIN_HASH_DATA_LEN(params), hash);
 }
 
-#if !defined(WOLFSSL_WC_XMSS_SMALL) && defined(WC_XMSS_SHA256)
+#if !defined(CI_WC_XMSS_SMALL) && defined(WC_XMSS_SHA256)
 #ifndef WC_XMSS_FULL_HASH
 /* Randomized tree hashing.
  *
@@ -1002,7 +1002,7 @@ static void wc_xmss_rand_hash_sha256_32(XmssState* state, const byte* data,
     wc_xmss_hash(state, state->buf, XMSS_RAND_HASH_DATA_LEN_SHA256_32, hash);
 #endif /* WC_XMSS_FULL_HASH */
 }
-#endif /* !WOLFSSL_WC_XMSS_SMALL && WC_XMSS_SHA256 */
+#endif /* !CI_WC_XMSS_SMALL && WC_XMSS_SHA256 */
 
 /* Randomized tree hashing.
  *
@@ -1027,14 +1027,14 @@ static void wc_xmss_rand_hash(XmssState* state, const byte* data,
 {
     const XmssParams* params = state->params;
 
-#if !defined(WOLFSSL_WC_XMSS_SMALL) && defined(WC_XMSS_SHA256)
+#if !defined(CI_WC_XMSS_SMALL) && defined(WC_XMSS_SHA256)
     if ((params->pad_len == XMSS_SHA256_32_PAD_LEN) &&
             (params->n == XMSS_SHA256_32_N) &&
             (params->hash == WC_HASH_TYPE_SHA256)) {
         wc_xmss_rand_hash_sha256_32(state, data, pk_seed, addr, hash);
     }
     else
-#endif /* !WOLFSSL_WC_XMSS_SMALL && WC_XMSS_SHA256 */
+#endif /* !CI_WC_XMSS_SMALL && WC_XMSS_SHA256 */
     {
         byte* addr_buf = state->prf_buf + params->pad_len + params->n;
         /* Offsets into rand hash data. */
@@ -1069,8 +1069,8 @@ static void wc_xmss_rand_hash(XmssState* state, const byte* data,
     }
 }
 
-#if !defined(WOLFSSL_WC_XMSS_SMALL) || defined(WOLFSSL_XMSS_VERIFY_ONLY)
-#if !defined(WOLFSSL_WC_XMSS_SMALL) && defined(WC_XMSS_SHA256)
+#if !defined(CI_WC_XMSS_SMALL) || defined(CI_XMSS_VERIFY_ONLY)
+#if !defined(CI_WC_XMSS_SMALL) && defined(WC_XMSS_SHA256)
 /* Randomized tree hashing.
  *
  * RFC 8391: 4.1.4, Algorithm 7: RAND_HASH
@@ -1188,7 +1188,7 @@ static void wc_xmss_rand_hash_lr_sha256_32(XmssState* state, const byte* left,
     wc_xmss_hash(state, state->buf, XMSS_RAND_HASH_DATA_LEN_SHA256_32, hash);
 #endif /* WC_XMSS_FULL_HASH */
 }
-#endif /* !WOLFSSL_WC_XMSS_SMALL && WC_XMSS_SHA256 */
+#endif /* !CI_WC_XMSS_SMALL && WC_XMSS_SHA256 */
 /* Randomized tree hashing - left and right separate parameters.
  *
  * RFC 8391: 4.1.4, Algorithm 7: RAND_HASH
@@ -1213,14 +1213,14 @@ static void wc_xmss_rand_hash_lr(XmssState* state, const byte* left,
 {
     const XmssParams* params = state->params;
 
-#if !defined(WOLFSSL_WC_XMSS_SMALL) && defined(WC_XMSS_SHA256)
+#if !defined(CI_WC_XMSS_SMALL) && defined(WC_XMSS_SHA256)
     if ((params->pad_len == XMSS_SHA256_32_PAD_LEN) &&
             (params->n == XMSS_SHA256_32_N) &&
             (params->hash == WC_HASH_TYPE_SHA256)) {
         wc_xmss_rand_hash_lr_sha256_32(state, left, right, pk_seed, addr, hash);
     }
     else
-#endif /* !WOLFSSL_WC_XMSS_SMALL && WC_XMSS_SHA256 */
+#endif /* !CI_WC_XMSS_SMALL && WC_XMSS_SHA256 */
     {
         byte* addr_buf = state->prf_buf + params->pad_len + params->n;
         /* Offsets into rand hash data. */
@@ -1256,7 +1256,7 @@ static void wc_xmss_rand_hash_lr(XmssState* state, const byte* left,
             hash);
     }
 }
-#endif /* !WOLFSSL_WC_XMSS_SMALL || WOLFSSL_XMSS_VERIFY_ONLY */
+#endif /* !CI_WC_XMSS_SMALL || CI_XMSS_VERIFY_ONLY */
 
 /* Compute message hash from the random r, root, index and message.
  *
@@ -1338,7 +1338,7 @@ static void wc_xmss_hash_message(XmssState* state, const byte* random,
     }
 }
 
-#ifndef WOLFSSL_XMSS_VERIFY_ONLY
+#ifndef CI_XMSS_VERIFY_ONLY
 
 /* Compute PRF with key and message.
  *
@@ -1404,15 +1404,15 @@ static void wc_xmss_prf_keygen(XmssState* state, const byte* key,
 }
 #endif /* XMSS_CALL_PRF_KEYGEN */
 
-#endif /* !WOLFSSL_XMSS_VERIFY_ONLY */
+#endif /* !CI_XMSS_VERIFY_ONLY */
 
 /********************************************
  * WOTS
  ********************************************/
 
-#ifndef WOLFSSL_XMSS_VERIFY_ONLY
+#ifndef CI_XMSS_VERIFY_ONLY
 
-#if !defined(WOLFSSL_WC_XMSS_SMALL) && defined(WC_XMSS_SHA256)
+#if !defined(CI_WC_XMSS_SMALL) && defined(WC_XMSS_SHA256)
 /* Expand private seed with PRF keygen.
  *
  * RFC 8391: 4.1.3
@@ -1494,7 +1494,7 @@ static void wc_xmss_wots_get_wots_sk_sha256_32(XmssState* state,
         state->ret = ret;
     }
 }
-#endif /* !WOLFSSL_WC_XMSS_SMALL && WC_XMSS_SHA256 */
+#endif /* !CI_WC_XMSS_SMALL && WC_XMSS_SHA256 */
 
 /* Expand private seed with PRF keygen.
  *
@@ -1563,9 +1563,9 @@ static void wc_xmss_wots_get_wots_sk(XmssState* state, const byte* sk_seed,
 #endif /* XMSS_CALL_PRF_KEYGEN */
 }
 
-#endif /* !WOLFSSL_XMSS_VERIFY_ONLY */
+#endif /* !CI_XMSS_VERIFY_ONLY */
 
-#if !defined(WOLFSSL_WC_XMSS_SMALL) && defined(WC_XMSS_SHA256)
+#if !defined(CI_WC_XMSS_SMALL) && defined(WC_XMSS_SHA256)
 /* Chain hashing to calculate node hash.
  *
  * RFC 8391: 3.1.2, Algorithm 2 - recursive.
@@ -1643,7 +1643,7 @@ static void wc_xmss_chain_sha256_32(XmssState* state, const byte* data,
         XMEMCPY(hash, data, XMSS_SHA256_32_N);
     }
 }
-#endif /* !WOLFSSL_WC_XMSS_SMALL && WC_XMSS_SHA256 */
+#endif /* !CI_WC_XMSS_SMALL && WC_XMSS_SHA256 */
 
 /* Chain hashing to calculate node hash.
  *
@@ -1758,7 +1758,7 @@ static void wc_xmss_msg_convert(const byte* m, word8 n, word8* msg)
     msg[2] = (csum     ) & 0x0f;
 }
 
-#ifndef WOLFSSL_XMSS_VERIFY_ONLY
+#ifndef CI_XMSS_VERIFY_ONLY
 
 /* WOTS+ generate public key with private seed.
  *
@@ -1793,7 +1793,7 @@ static void wc_xmss_wots_gen_pk(XmssState* state, const byte* sk,
     addr[XMSS_ADDR_CHAIN] = 0;
     wc_xmss_addr_encode(addr, addr_buf);
 
-#if !defined(WOLFSSL_WC_XMSS_SMALL) && defined(WC_XMSS_SHA256)
+#if !defined(CI_WC_XMSS_SMALL) && defined(WC_XMSS_SHA256)
     if ((params->pad_len == XMSS_SHA256_32_PAD_LEN) &&
             (params->n == XMSS_SHA256_32_N) &&
             (params->hash == WC_HASH_TYPE_SHA256)) {
@@ -1812,7 +1812,7 @@ static void wc_xmss_wots_gen_pk(XmssState* state, const byte* sk,
         }
     }
     else
-#endif /* !WOLFSSL_WC_XMSS_SMALL && WC_XMSS_SHA256 */
+#endif /* !CI_WC_XMSS_SMALL && WC_XMSS_SHA256 */
     {
         /* Expand the private seed - getWOTS_SK */
         wc_xmss_wots_get_wots_sk(state, sk, seed, addr_buf, pk);
@@ -1864,7 +1864,7 @@ static void wc_xmss_wots_sign(XmssState* state, const byte* m,
     addr[XMSS_ADDR_CHAIN] = 0;
     wc_xmss_addr_encode(addr, addr_buf);
 
-#if !defined(WOLFSSL_WC_XMSS_SMALL) && defined(WC_XMSS_SHA256)
+#if !defined(CI_WC_XMSS_SMALL) && defined(WC_XMSS_SHA256)
     if ((params->pad_len == XMSS_SHA256_32_PAD_LEN) &&
             (params->n == XMSS_SHA256_32_N) &&
             (params->hash == WC_HASH_TYPE_SHA256)) {
@@ -1882,7 +1882,7 @@ static void wc_xmss_wots_sign(XmssState* state, const byte* m,
         }
     }
     else
-#endif /* !WOLFSSL_WC_XMSS_SMALL && WC_XMSS_SHA256 */
+#endif /* !CI_WC_XMSS_SMALL && WC_XMSS_SHA256 */
     {
         /* Expand the private seed - getWOTS_SK */
         wc_xmss_wots_get_wots_sk(state, sk, seed, addr_buf, sig);
@@ -1897,7 +1897,7 @@ static void wc_xmss_wots_sign(XmssState* state, const byte* m,
     }
 }
 
-#endif /* !WOLFSSL_XMSS_VERIFY_ONLY */
+#endif /* !CI_XMSS_VERIFY_ONLY */
 
 /* Compute WOTS+ public key value from signature and message.
  *
@@ -1932,7 +1932,7 @@ static void wc_xmss_wots_pk_from_sig(XmssState* state, const byte* sig,
     addr[XMSS_ADDR_CHAIN] = 0;
     wc_xmss_addr_encode(addr, addr_buf);
 
-#if !defined(WOLFSSL_WC_XMSS_SMALL) && defined(WC_XMSS_SHA256)
+#if !defined(CI_WC_XMSS_SMALL) && defined(WC_XMSS_SHA256)
     if ((params->pad_len == XMSS_SHA256_32_PAD_LEN) &&
             (params->n == XMSS_SHA256_32_N) &&
             (params->hash == WC_HASH_TYPE_SHA256)) {
@@ -1949,7 +1949,7 @@ static void wc_xmss_wots_pk_from_sig(XmssState* state, const byte* sig,
         }
     }
     else
-#endif /* !WOLFSSL_WC_XMSS_SMALL && WC_XMSS_SHA256 */
+#endif /* !CI_WC_XMSS_SMALL && WC_XMSS_SHA256 */
     {
         /* Calculate chain hash. */
         wc_xmss_chain(state, sig, state->encMsg[0],
@@ -2000,7 +2000,7 @@ static void wc_xmss_ltree(XmssState* state, byte* pk, const byte* seed,
     word8 len = params->wots_len;
     word32 h = 0;
 
-#if !defined(WOLFSSL_WC_XMSS_SMALL) && defined(WC_XMSS_SHA256) && \
+#if !defined(CI_WC_XMSS_SMALL) && defined(WC_XMSS_SHA256) && \
     !defined(WC_XMSS_FULL_HASH)
     /* Precompute hash state after first 64 bytes (common to all hashes). */
     if ((params->pad_len == XMSS_SHA256_32_PAD_LEN) &&
@@ -2023,7 +2023,7 @@ static void wc_xmss_ltree(XmssState* state, byte* pk, const byte* seed,
             state->ret = ret;
         }
     }
-#endif /* !WOLFSSL_WC_XMSS_SMALL && WC_XMSS_SHA256 && !WC_XMSS_FULL_HASH */
+#endif /* !CI_WC_XMSS_SMALL && WC_XMSS_SHA256 && !WC_XMSS_FULL_HASH */
     while (len > 1) {
         word8 i;
         word8 len2 = len >> 1;
@@ -2032,7 +2032,7 @@ static void wc_xmss_ltree(XmssState* state, byte* pk, const byte* seed,
 
         for (i = 0; i < len2; i++) {
             addr[XMSS_ADDR_TREE_INDEX] = i;
-        #if !defined(WOLFSSL_WC_XMSS_SMALL) && defined(WC_XMSS_SHA256) && \
+        #if !defined(CI_WC_XMSS_SMALL) && defined(WC_XMSS_SHA256) && \
             !defined(WC_XMSS_FULL_HASH)
             if ((params->pad_len == XMSS_SHA256_32_PAD_LEN) &&
                     (params->n == XMSS_SHA256_32_N) &&
@@ -2042,7 +2042,7 @@ static void wc_xmss_ltree(XmssState* state, byte* pk, const byte* seed,
                     pk + i * XMSS_SHA256_32_N);
             }
             else
-        #endif /* !WOLFSSL_WC_XMSS_SMALL && WC_XMSS_SHA256 &&
+        #endif /* !CI_WC_XMSS_SMALL && WC_XMSS_SHA256 &&
                 * !WC_XMSS_FULL_HASH */
             {
                 wc_xmss_rand_hash(state, pk + i * 2 * params->n,
@@ -2059,15 +2059,15 @@ static void wc_xmss_ltree(XmssState* state, byte* pk, const byte* seed,
     XMEMCPY(pk0, pk, params->n);
 }
 
-#ifndef WOLFSSL_XMSS_VERIFY_ONLY
+#ifndef CI_XMSS_VERIFY_ONLY
 
-#ifdef WOLFSSL_WC_XMSS_SMALL
+#ifdef CI_WC_XMSS_SMALL
 
 /********************************************
  * TREE HASH
  ********************************************/
 
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
 /* Compute internal nodes of Merkle tree.
  *
  * Implementation always starts at index 0. (s = 0)
@@ -2280,7 +2280,7 @@ static void wc_xmss_treehash(XmssState* state, const byte* sk_seed,
     /* Copy the root node. */
     XMEMCPY(root, state->stack, n);
 }
-#endif /* !WOLFSSL_SMALL_STACK */
+#endif /* !CI_SMALL_STACK */
 
 /********************************************
  * MAKE KEY
@@ -3279,19 +3279,19 @@ static void wc_xmss_bds_auth_path(XmssState* state, BdsState* bds,
 int wc_xmss_keygen(XmssState* state, const unsigned char* seed,
     unsigned char* sk, unsigned char* pk)
 {
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 32
+#if CI_XMSS_MIN_HEIGHT <= 32
     int ret = 0;
     const XmssParams* params = state->params;
     const word8 n = params->n;
     /* Offset of root node in public key. */
     byte* pk_root = pk;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     BdsState* bds = NULL;
 #else
     BdsState bds[1];
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     /* Allocate memory for tree hash instances and put in BDS state. */
     ret = wc_xmss_bds_state_alloc(params, &bds);
     if (ret == 0)
@@ -3336,7 +3336,7 @@ int wc_xmss_keygen(XmssState* state, const unsigned char* seed,
         wc_xmss_bds_state_store(state, sk, bds);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     /* Dispose of allocated data of BDS states. */
     wc_xmss_bds_state_free(bds);
 #endif
@@ -3348,7 +3348,7 @@ int wc_xmss_keygen(XmssState* state, const unsigned char* seed,
     (void)seed;
 
     return NOT_COMPILED_IN;
-#endif /* WOLFSSL_XMSS_MIN_HEIGHT <= 32 */
+#endif /* CI_XMSS_MIN_HEIGHT <= 32 */
 }
 
 /* Sign a message with XMSS.
@@ -3388,7 +3388,7 @@ int wc_xmss_keygen(XmssState* state, const unsigned char* seed,
 int wc_xmss_sign(XmssState* state, const unsigned char* m, word32 mlen,
     unsigned char* sk, unsigned char* sig)
 {
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 32
+#if CI_XMSS_MIN_HEIGHT <= 32
     int ret = 0;
     const XmssParams* params = state->params;
     const word8 n = params->n;
@@ -3399,13 +3399,13 @@ int wc_xmss_sign(XmssState* state, const unsigned char* m, word32 mlen,
     byte node[WC_XMSS_MAX_N];
     word32 idx;
     byte* sig_r = sig + XMSS_IDX_LEN;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     BdsState* bds = NULL;
 #else
     BdsState bds[1];
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     /* Allocate memory for tree hash instances and put in BDS state. */
     ret = wc_xmss_bds_state_alloc(params, &bds);
     if (ret == 0)
@@ -3493,7 +3493,7 @@ int wc_xmss_sign(XmssState* state, const unsigned char* m, word32 mlen,
         wc_xmss_bds_state_store(state, sk, bds);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     /* Dispose of allocated data of BDS states. */
     wc_xmss_bds_state_free(bds);
 #endif
@@ -3506,7 +3506,7 @@ int wc_xmss_sign(XmssState* state, const unsigned char* m, word32 mlen,
     (void)sig;
 
     return NOT_COMPILED_IN;
-#endif /* WOLFSSL_XMSS_MIN_HEIGHT <= 32 */
+#endif /* CI_XMSS_MIN_HEIGHT <= 32 */
 }
 
 /********************************************
@@ -3639,11 +3639,11 @@ int wc_xmssmt_keygen(XmssState* state, const unsigned char* seed,
 }
 
 
-#if !defined(WORD64_AVAILABLE) && (WOLFSSL_XMSS_MAX_HEIGHT > 32)
+#if !defined(WORD64_AVAILABLE) && (CI_XMSS_MAX_HEIGHT > 32)
     #error "Support not available - use XMSS small code option"
 #endif
 
-#if (WOLFSSL_XMSS_MAX_HEIGHT > 32)
+#if (CI_XMSS_MAX_HEIGHT > 32)
     typedef word64 XmssIdx;
     #define IDX_MAX_BITS    64
 #else
@@ -4040,7 +4040,7 @@ int wc_xmssmt_sign(XmssState* state, const unsigned char* m, word32 mlen,
     return ret;
 }
 
-#endif /* WOLFSSL_WC_XMSS_SMALL */
+#endif /* CI_WC_XMSS_SMALL */
 
 /* Check if more signatures are possible with secret/private key.
  *
@@ -4065,13 +4065,13 @@ int wc_xmss_sigsleft(const XmssParams* params, unsigned char* sk)
 
     return ret == 0;
 }
-#endif /* !WOLFSSL_XMSS_VERIFY_ONLY */
+#endif /* !CI_XMSS_VERIFY_ONLY */
 
 /********************************************
  * SIGN OPEN - Verify
  ********************************************/
 
-#if !defined(WOLFSSL_WC_XMSS_SMALL) || defined(WOLFSSL_XMSS_VERIFY_ONLY)
+#if !defined(CI_WC_XMSS_SMALL) || defined(CI_XMSS_VERIFY_ONLY)
 /* Compute root node with leaf and authentication path.
  *
  * RFC 8391: 4.1.10, Algorithm 13: XMSS_rootFromSig
@@ -4178,7 +4178,7 @@ static void wc_xmss_compute_root(XmssState* state, word32 idx_leaf,
     /* Last iteration into output node. */
     wc_xmss_rand_hash(state, buffer, pk_seed, addr, node);
 }
-#endif /* !WOLFSSL_WC_XMSS_SMALL || WOLFSSL_XMSS_VERIFY_ONLY */
+#endif /* !CI_WC_XMSS_SMALL || CI_XMSS_VERIFY_ONLY */
 
 /* Compute a root node from a tree signature.
  *
@@ -4335,5 +4335,5 @@ int wc_xmssmt_verify(XmssState* state, const unsigned char* m, word32 mlen,
 
     return ret;
 }
-#endif /* WOLFSSL_HAVE_XMSS */
+#endif /* CI_HAVE_XMSS */
 

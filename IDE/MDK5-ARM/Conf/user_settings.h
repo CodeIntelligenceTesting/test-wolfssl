@@ -1,15 +1,15 @@
 /* user_settings.h
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,15 +24,15 @@
 #define SIZEOF_LONG_LONG 8
 #define NO_WRITEV
 #define NO_DEV_RANDOM
-#define WOLFSSL_IGNORE_FILE_WARN
+#define CI_IGNORE_FILE_WARN
 
 #define TFM_TIMING_RESISTANT
 #define ECC_TIMING_RESISTANT
 #define WC_RSA_BLINDING
 
-#define WOLFSSL_USER_CURRTIME /* for benchmark */
-#define WOLFSSL_CURRTIME_OSTICK /* use OS tick for current_time */
-#define WOLFSSL_GMTIME
+#define CI_USER_CURRTIME /* for benchmark */
+#define CI_CURRTIME_OSTICK /* use OS tick for current_time */
+#define CI_GMTIME
 #define NO_MULTIBYTE_PRINT
 
 // <<< Use Configuration Wizard in Context Menu >>>
@@ -44,13 +44,13 @@
 #if     MDK_CONF_MPU == 0
 
 #elif   MDK_CONF_MPU == 1
-#define WOLFSSL_STM32_CUBEMX
+#define CI_STM32_CUBEMX
 #define STM32F2xx
 #elif MDK_CONF_MPU == 2
-#define WOLFSSL_STM32_CUBEMX
+#define CI_STM32_CUBEMX
 #define STM32F4xx
 #elif MDK_CONF_MPU == 3
-#define WOLFSSL_STM32_CUBEMX
+#define CI_STM32_CUBEMX
 #define STM32F7xx
 #endif
 
@@ -65,11 +65,11 @@
 #elif MDK_CONF_THREAD == 1
 #define FREERTOS
 #elif MDK_CONF_THREAD == 3
-#define WOLFSSL_SAFERTOS
+#define CI_SAFERTOS
 #elif MDK_CONF_THREAD == 4
 #define USE_WINDOWS_API
 #elif MDK_CONF_THREAD == 5
-#define WOLFSSL_PTHREADS
+#define CI_PTHREADS
 #elif MDK_CONF_THREAD == 6
 #define THREADX
 #define NETX
@@ -81,17 +81,17 @@
 #define FREESCALE_MQX
 #define FREESCALE_KSDK_MQX
 #elif MDK_CONF_THREAD == 10
-#define WOLFSSL_TIRTOS
+#define CI_TIRTOS
 #elif MDK_CONF_THREAD == 11
-#define WOLFSSL_uITRON4
+#define CI_uITRON4
 #elif MDK_CONF_THREAD == 12
-#define WOLFSSL_uTKERNEL2
+#define CI_uTKERNEL2
 #elif MDK_CONF_THREAD == 13
-#define WOLFSSL_FROSTED
+#define CI_FROSTED
 #elif MDK_CONF_THREAD == 14
-#define WOLFSSL_CMSIS_RTOS
+#define CI_CMSIS_RTOS
 #elif MDK_CONF_THREAD == 15
-#define WOLFSSL_CMSIS_RTOSv2
+#define CI_CMSIS_RTOSv2
 #elif MDK_CONF_THREAD == 16
 #define SINGLE_THREADED
 #endif
@@ -102,8 +102,8 @@
 #if MDK_CONF_FILESYSTEM == 0
 #define NO_FILESYSTEM
 #else
-#define WOLFSSL_KEIL_FS
-#define NO_WOLFSSL_DIR
+#define CI_KEIL_FS
+#define NO_CI_DIR
 #endif
 //  </e>
 
@@ -113,9 +113,9 @@
 #endif
 #if   MDK_CONF_NETWORK == 0
 #elif MDK_CONF_NETWORK == 1
-#define WOLFSSL_KEIL_TCP_NET
+#define CI_KEIL_TCP_NET
 #elif MDK_CONF_NETWORK == 2
-#define WOLFSSL_USER_IO
+#define CI_USER_IO
 #endif
 
 //  <h>Debug options
@@ -123,14 +123,14 @@
 //              <e>Debug Message
 #define MDK_CONF_DebugMessage 0
 #if MDK_CONF_DebugMessage == 1
-#define DEBUG_WOLFSSL
+#define DEBUG_CI
 #endif
 //         </e>
 //              <e>Check malloc
 #define MDK_CONF_CheckMalloc 1
 #if MDK_CONF_CheckMalloc == 1
-#define WOLFSSL_MALLOC_CHECK
-#define USE_WOLFSSL_MEMORY
+#define CI_MALLOC_CHECK
+#define USE_CI_MEMORY
 #endif
 //         </e>
 //      <e>ErrNo.h
@@ -156,7 +156,7 @@
 //      <e>MD2
 #define MDK_CONF_MD2 0
 #if MDK_CONF_MD2 == 1
-#define WOLFSSL_MD2
+#define CI_MD2
 #endif
 //  </e>
 //      <e>MD4
@@ -186,13 +186,13 @@
 //      <e>SHA-384
 #define MDK_CONF_SHA384 1
 #if MDK_CONF_SHA384 == 1
-#define WOLFSSL_SHA384
+#define CI_SHA384
 #endif
 //  </e>
 //      <e>SHA-512
 #define MDK_CONF_SHA512     1
 #if MDK_CONF_SHA512     == 1
-#define WOLFSSL_SHA512
+#define CI_SHA512
 #endif
 //  </e>
 //      <e>Hash DRBG
@@ -204,7 +204,7 @@
 //      <e>RIPEMD
 #define MDK_CONF_RIPEMD 0
 #if MDK_CONF_RIPEMD == 1
-#define WOLFSSL_RIPEMD
+#define CI_RIPEMD
 #endif
 //  </e>
 //      <e>BLAKE2
@@ -363,7 +363,7 @@
 //      <e>Random Seed, for TEST Only
 #define MDK_CONF_RNDSEED 1
 #if MDK_CONF_RNDSEED == 1
-#define WOLFSSL_GENSEED_FORTEST
+#define CI_GENSEED_FORTEST
 #endif
 //  </e>
 
@@ -371,17 +371,17 @@
 //      <e>Hardware RNG
 #define MDK_CONF_STM32F2_RNG 0
 #if MDK_CONF_STM32F2_RNG == 1
-#define WOLFSSL_STM32_CUBEMX
+#define CI_STM32_CUBEMX
 #define STM32_RNG
 #define WC_ASYNC_DEV_SIZE 320+24
 #define STM32_HAL_TIMEOUT 0xFF
 
 #if defined(STM32F2xx)
-#define WOLFSSL_STM32F2
+#define CI_STM32F2
 #elif defined(STM32F4xx)
-#define WOLFSSL_STM32F4
+#define CI_STM32F4
 #elif defined(STM32F7xx)
-#define WOLFSSL_STM32F7
+#define CI_STM32F7
 #endif
 
 #endif
@@ -389,17 +389,17 @@
 //      <e>Hardware Crypt
 #define MDK_CONF_STM32F2_CRYPTO 0
 #if MDK_CONF_STM32F2_CRYPTO == 1
-#define WOLFSSL_STM32_CUBEMX
+#define CI_STM32_CUBEMX
 #define STM32_CRYPTO
 #define WC_ASYNC_DEV_SIZE 320+24
 #define STM32_HAL_TIMEOUT 0xFF
 
 #if defined(STM32F2xx)
-#define WOLFSSL_STM32F2
+#define CI_STM32F2
 #elif defined(STM32F4xx)
-#define WOLFSSL_STM32F4
+#define CI_STM32F4
 #elif defined(STM32F7xx)
-#define WOLFSSL_STM32F7
+#define CI_STM32F7
 #endif
 
 #endif
@@ -407,17 +407,17 @@
 //      <e>Hardware Hash
 #define MDK_CONF_STM32F2_HASH 0
 #if MDK_CONF_STM32F2_HASH == 1
-#define WOLFSSL_STM32_CUBEMX
+#define CI_STM32_CUBEMX
 #define STM32_HASH
 #define WC_ASYNC_DEV_SIZE 320+24
 #define STM32_HAL_TIMEOUT 0xFF
 
 #if defined(STM32F2xx)
-#define WOLFSSL_STM32F2
+#define CI_STM32F2
 #elif defined(STM32F4xx)
-#define WOLFSSL_STM32F4
+#define CI_STM32F4
 #elif defined(STM32F7xx)
-#define WOLFSSL_STM32F7
+#define CI_STM32F7
 #endif
 
 #endif
@@ -437,14 +437,14 @@
 //      <e>CertGen
 #define MDK_CONF_CERT_GEN 0
 #if MDK_CONF_CERT_GEN == 1
-#define WOLFSSL_CERT_GEN
+#define CI_CERT_GEN
 #endif
 //  </e>
 //      <e>KeyGen
 #define MDK_CONF_KEY_GEN 0
 #if MDK_CONF_KEY_GEN == 1
-#define WOLFSSL_KEY_GEN
-#define WOLFSSL_OLD_PRIME_CHECK /* use older prime check (faster) */
+#define CI_KEY_GEN
+#define CI_OLD_PRIME_CHECK /* use older prime check (faster) */
 #endif
 //  </e>
 // </h>
@@ -458,58 +458,58 @@
 //        <4=>SP Math +ASM (faster)
 #define MDK_CONF_MATH 0
 #if MDK_CONF_MATH == 0
-    #define WOLFSSL_SP_MATH_ALL /* use SP math for all key sizes and curves */
+    #define CI_SP_MATH_ALL /* use SP math for all key sizes and curves */
 #elif MDK_CONF_MATH == 1
     #define USE_FAST_MATH
 #elif MDK_CONF_MATH == 2
     #define USE_INTEGER_HEAP_MATH
 #elif MDK_CONF_MATH == 3 || MDK_CONF_MATH == 4
-    #define WOLFSSL_SP_MATH     /* only SP math - disables integer.c/tfm.c */
-    #define WOLFSSL_HAVE_SP_RSA
-    #define WOLFSSL_HAVE_SP_DH
-    #define WOLFSSL_HAVE_SP_ECC
+    #define CI_SP_MATH     /* only SP math - disables integer.c/tfm.c */
+    #define CI_HAVE_SP_RSA
+    #define CI_HAVE_SP_DH
+    #define CI_HAVE_SP_ECC
 
-    //#define WOLFSSL_SP_NO_2048
-    //#define WOLFSSL_SP_NO_3072
-    #define WOLFSSL_SP_4096
-    //#define WOLFSSL_SP_NO_256
-    //#define WOLFSSL_SP_384
-    //#define WOLFSSL_SP_521
+    //#define CI_SP_NO_2048
+    //#define CI_SP_NO_3072
+    #define CI_SP_4096
+    //#define CI_SP_NO_256
+    //#define CI_SP_384
+    //#define CI_SP_521
 
-    #define WOLFSSL_SP_SMALL /* use smaller version of code */
-    //#define WOLFSSL_SP_NO_MALLOC /* do not use heap */
-    //#define WOLFSSL_SP_DIV_32 /* do not use 64-bit divides */
+    #define CI_SP_SMALL /* use smaller version of code */
+    //#define CI_SP_NO_MALLOC /* do not use heap */
+    //#define CI_SP_DIV_32 /* do not use 64-bit divides */
 
     #if MDK_CONF_MATH == 4
         /* SP Assembly Speedups - specific to chip type */
-        #define WOLFSSL_SP_ASM
+        #define CI_SP_ASM
 
-        //#define WOLFSSL_SP_ARM32_ASM
-        //#define WOLFSSL_SP_ARM64_ASM
-        //#define WOLFSSL_SP_ARM_THUMB_ASM
-        //#define WOLFSSL_SP_ARM_CORTEX_M_ASM
+        //#define CI_SP_ARM32_ASM
+        //#define CI_SP_ARM64_ASM
+        //#define CI_SP_ARM_THUMB_ASM
+        //#define CI_SP_ARM_CORTEX_M_ASM
     #endif
 #endif
 
 //      <e>Small Stack
 #define MDK_CONF_SmallStack 1
 #if MDK_CONF_SmallStack == 0
-    #define NO_WOLFSSL_SMALL_STACK
+    #define NO_CI_SMALL_STACK
 #else
-    #define WOLFSSL_SMALL_STACK
+    #define CI_SMALL_STACK
 #endif
 //      </e>
 //  </h>
 //  </h>
 
-/**** wolfSSL Configuration ****/
+/**** cI Configuration ****/
 
-// <h> wolfSSL Configuration
+// <h> cI Configuration
 
 //      <e>TLS 1.3
 #define MDK_CONF_TLS 1
 #if MDK_CONF_TLS == 1
-#define WOLFSSL_TLS13
+#define CI_TLS13
 #define HAVE_TLS_EXTENSIONS
 #define HAVE_SUPPORTED_CURVES
 #define WC_RSA_PSS
@@ -529,7 +529,7 @@
 #define MDK_CONF_CRL 0
 #if MDK_CONF_CRL == 1
 #define HAVE_CRL
-#define WOLFSSL_DER_LOAD
+#define CI_DER_LOAD
 #endif
 //  </e>
 //      <e>OCSP

@@ -1,15 +1,15 @@
 /* md5.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -25,24 +25,24 @@
 #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #if !defined(NO_MD5)
 
-#if defined(WOLFSSL_TI_HASH)
+#if defined(CI_TI_HASH)
 /* #include <wolfcrypt/src/port/ti/ti-hash.c> included by wc_port.c */
 
 #else
 
-#include <wolfssl/wolfcrypt/md5.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/hash.h>
+#include <ci/wolfcrypt/md5.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/hash.h>
 
 #ifdef NO_INLINE
-#include <wolfssl/wolfcrypt/misc.h>
+#include <ci/wolfcrypt/misc.h>
 #else
-#define WOLFSSL_MISC_INCLUDED
+#define CI_MISC_INCLUDED
 #include <wolfcrypt/src/misc.c>
 #endif
 
@@ -75,11 +75,11 @@ int wc_Md5Update(wc_Md5* md5, const byte* data, word32 len)
         return BAD_FUNC_ARG;
     }
 
-    ret = wolfSSL_CryptHwMutexLock();
+    ret = cI_CryptHwMutexLock();
     if (ret == 0) {
         ret = wc_Stm32_Hash_Update(&md5->stmCtx, HASH_AlgoSelection_MD5,
                                    data, len, WC_MD5_BLOCK_SIZE);
-        wolfSSL_CryptHwMutexUnLock();
+        cI_CryptHwMutexUnLock();
     }
     return ret;
 }
@@ -92,11 +92,11 @@ int wc_Md5Final(wc_Md5* md5, byte* hash)
         return BAD_FUNC_ARG;
     }
 
-    ret = wolfSSL_CryptHwMutexLock();
+    ret = cI_CryptHwMutexLock();
     if (ret == 0) {
         ret = wc_Stm32_Hash_Final(&md5->stmCtx, HASH_AlgoSelection_MD5,
                                   hash, WC_MD5_DIGEST_SIZE);
-        wolfSSL_CryptHwMutexUnLock();
+        cI_CryptHwMutexUnLock();
     }
 
     (void)wc_InitMd5(md5);  /* reset state */
@@ -122,21 +122,21 @@ int wc_Md5Final(wc_Md5* md5, byte* hash)
 
 static int Transform(wc_Md5* md5, const byte* data)
 {
-    int ret = wolfSSL_CryptHwMutexLock();
+    int ret = cI_CryptHwMutexLock();
     if (ret == 0) {
 #ifdef FREESCALE_MMCAU_CLASSIC_SHA
         cau_md5_hash_n((byte*)data, 1, (unsigned char*)md5->digest);
 #else
         MMCAU_MD5_HashN((byte*)data, 1, (uint32_t*)md5->digest);
 #endif
-        wolfSSL_CryptHwMutexUnLock();
+        cI_CryptHwMutexUnLock();
     }
     return ret;
 }
 
 static int Transform_Len(wc_Md5* md5, const byte* data, word32 len)
 {
-    int ret = wolfSSL_CryptHwMutexLock();
+    int ret = cI_CryptHwMutexLock();
     if (ret == 0) {
     #if defined(WC_HASH_DATA_ALIGNMENT) && WC_HASH_DATA_ALIGNMENT > 0
         if ((wc_ptr_t)data % WC_HASH_DATA_ALIGNMENT) {
@@ -165,17 +165,17 @@ static int Transform_Len(wc_Md5* md5, const byte* data, word32 len)
             (uint32_t*)md5->digest);
 #endif
         }
-        wolfSSL_CryptHwMutexUnLock();
+        cI_CryptHwMutexUnLock();
     }
     return ret;
 }
 
-#elif defined(WOLFSSL_PIC32MZ_HASH)
-#include <wolfssl/wolfcrypt/port/pic32/pic32mz-crypt.h>
+#elif defined(CI_PIC32MZ_HASH)
+#include <ci/wolfcrypt/port/pic32/pic32mz-crypt.h>
 #define HAVE_MD5_CUST_API
 
-#elif defined(WOLFSSL_IMX6_CAAM) && !defined(NO_IMX6_CAAM_HASH) && \
-    !defined(WOLFSSL_QNX_CAAM)
+#elif defined(CI_IMX6_CAAM) && !defined(NO_IMX6_CAAM_HASH) && \
+    !defined(CI_QNX_CAAM)
 /* functions implemented in wolfcrypt/src/port/caam/caam_sha.c */
 #define HAVE_MD5_CUST_API
 #else
@@ -303,7 +303,7 @@ static int _InitMd5(wc_Md5* md5)
     md5->buffLen = 0;
     md5->loLen   = 0;
     md5->hiLen   = 0;
-#ifdef WOLFSSL_HASH_FLAGS
+#ifdef CI_HASH_FLAGS
     md5->flags = 0;
 #endif
 
@@ -323,8 +323,8 @@ int wc_InitMd5_ex(wc_Md5* md5, void* heap, int devId)
     if (ret != 0)
         return ret;
 
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_MD5)
-    ret = wolfAsync_DevCtxInit(&md5->asyncDev, WOLFSSL_ASYNC_MARKER_MD5,
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_MD5)
+    ret = wolfAsync_DevCtxInit(&md5->asyncDev, CI_ASYNC_MARKER_MD5,
                                md5->heap, devId);
 #else
     (void)devId;
@@ -343,13 +343,13 @@ int wc_Md5Update(wc_Md5* md5, const byte* data, word32 len)
         return BAD_FUNC_ARG;
     }
 
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_MD5)
-    if (md5->asyncDev.marker == WOLFSSL_ASYNC_MARKER_MD5) {
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_MD5)
+    if (md5->asyncDev.marker == CI_ASYNC_MARKER_MD5) {
 #if defined(HAVE_INTEL_QA)
         return IntelQaSymMd5(&md5->asyncDev, NULL, data, len);
 #endif
     }
-#endif /* WOLFSSL_ASYNC_CRYPT */
+#endif /* CI_ASYNC_CRYPT */
 
     /* check that internal buffLen is valid */
     if (md5->buffLen >= WC_MD5_BLOCK_SIZE)
@@ -442,13 +442,13 @@ int wc_Md5Final(wc_Md5* md5, byte* hash)
         return BAD_FUNC_ARG;
     }
 
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_MD5)
-    if (md5->asyncDev.marker == WOLFSSL_ASYNC_MARKER_MD5) {
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_MD5)
+    if (md5->asyncDev.marker == CI_ASYNC_MARKER_MD5) {
 #if defined(HAVE_INTEL_QA)
         return IntelQaSymMd5(&md5->asyncDev, hash, NULL, WC_MD5_DIGEST_SIZE);
 #endif
     }
-#endif /* WOLFSSL_ASYNC_CRYPT */
+#endif /* CI_ASYNC_CRYPT */
 
     local = (byte*)md5->buffer; /* buffer allocated in word32 size */
 
@@ -513,11 +513,11 @@ void wc_Md5Free(wc_Md5* md5)
 {
     if (md5 == NULL)
         return;
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_MD5)
-    wolfAsync_DevCtxFree(&md5->asyncDev, WOLFSSL_ASYNC_MARKER_MD5);
-#endif /* WOLFSSL_ASYNC_CRYPT */
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_MD5)
+    wolfAsync_DevCtxFree(&md5->asyncDev, CI_ASYNC_MARKER_MD5);
+#endif /* CI_ASYNC_CRYPT */
 
-#ifdef WOLFSSL_PIC32MZ_HASH
+#ifdef CI_PIC32MZ_HASH
     wc_Md5Pic32Free(md5);
 #endif
 }
@@ -547,13 +547,13 @@ int wc_Md5Copy(wc_Md5* src, wc_Md5* dst)
 
     XMEMCPY(dst, src, sizeof(wc_Md5));
 
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_MD5)
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_MD5)
     ret = wolfAsync_DevCopy(&src->asyncDev, &dst->asyncDev);
 #endif
-#ifdef WOLFSSL_PIC32MZ_HASH
+#ifdef CI_PIC32MZ_HASH
     ret = wc_Pic32HashCopy(&src->cache, &dst->cache);
 #endif
-#ifdef WOLFSSL_HASH_FLAGS
+#ifdef CI_HASH_FLAGS
     dst->flags |= WC_HASH_FLAG_ISCOPY;
 #endif
 
@@ -579,7 +579,7 @@ int wc_Md5Transform(wc_Md5* md5, const byte* data)
 }
 #endif /* OPENSSL_EXTRA */
 
-#ifdef WOLFSSL_HASH_FLAGS
+#ifdef CI_HASH_FLAGS
 int wc_Md5SetFlags(wc_Md5* md5, word32 flags)
 {
     if (md5) {
@@ -596,5 +596,5 @@ int wc_Md5GetFlags(wc_Md5* md5, word32* flags)
 }
 #endif
 
-#endif /* WOLFSSL_TI_HASH */
+#endif /* CI_TI_HASH */
 #endif /* NO_MD5 */

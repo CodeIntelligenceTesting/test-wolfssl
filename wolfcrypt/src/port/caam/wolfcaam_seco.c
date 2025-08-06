@@ -1,15 +1,15 @@
 /* wolfcaam_seco.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,23 +23,23 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_SECO_CAAM)
+#if defined(CI_SECO_CAAM)
 
 #include <hsm/hsm_api.h>
 #include <seco_nvm.h>
 
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/port/caam/wolfcaam.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/port/caam/wolfcaam.h>
 
-#include <wolfssl/wolfcrypt/cmac.h>
-#include <wolfssl/wolfcrypt/aes.h>
+#include <ci/wolfcrypt/cmac.h>
+#include <ci/wolfcrypt/aes.h>
 
 #define MAX_SECO_TIMEOUT 1000
 
-static wolfSSL_Mutex caamMutex;
+static cI_Mutex caamMutex;
 static pthread_t tid;
 static uint32_t nvm_status = 0;
 static hsm_hdl_t hsm_session;
@@ -63,7 +63,7 @@ int wc_SECOInitInterface()
 
     nvm_status = NVM_STATUS_UNDEF;
     if (wc_InitMutex(&caamMutex) != 0) {
-        WOLFSSL_MSG("Could not init mutex");
+        CI_MSG("Could not init mutex");
         return -1;
     }
 
@@ -75,12 +75,12 @@ int wc_SECOInitInterface()
         usleep(1000);
     }
     if (i == MAX_SECO_TIMEOUT) {
-        WOLFSSL_MSG("Timed out waiting for SECO setup");
+        CI_MSG("Timed out waiting for SECO setup");
         return -1;
     }
 
     if (nvm_status == NVM_STATUS_STOPPED) {
-        WOLFSSL_MSG("Error with SECO setup");
+        CI_MSG("Error with SECO setup");
         return -1;
     }
 
@@ -89,10 +89,10 @@ int wc_SECOInitInterface()
 
     err = hsm_open_session(&session_args, &hsm_session);
     if (err != HSM_NO_ERROR) {
-        WOLFSSL_MSG("Error with HSM session open");
+        CI_MSG("Error with HSM session open");
         return -1;
     }
-    WOLFSSL_MSG("SECO HSM setup done");
+    CI_MSG("SECO HSM setup done");
 
     return 0;
 }
@@ -104,18 +104,18 @@ void wc_SECOFreeInterface()
 
     err = hsm_close_session(hsm_session);
     if (err != HSM_NO_ERROR) {
-        WOLFSSL_MSG("Error with HSM session close");
+        CI_MSG("Error with HSM session close");
     }
 
 
     if (nvm_status != NVM_STATUS_STOPPED) {
         if (pthread_cancel(tid) != 0) {
-            WOLFSSL_MSG("SECO HSM thread shutdown failed");
+            CI_MSG("SECO HSM thread shutdown failed");
         }
     }
 
     seco_nvm_close_session();
-    WOLFSSL_MSG("SECO HSM shutdown");
+    CI_MSG("SECO HSM shutdown");
 
     wc_FreeMutex(&caamMutex);
 }
@@ -145,7 +145,7 @@ int wc_SECO_OpenHSM(word32 keyStoreId, word32 nonce, word16 maxUpdates,
         #endif
             break;
         default:
-            WOLFSSL_MSG("Unknown flag");
+            CI_MSG("Unknown flag");
             return -1;
     }
 
@@ -219,7 +219,7 @@ static hsm_err_t wc_SECO_Hash(unsigned args[4], CAAM_BUFFER *buf, int sz,
     open_svc_hash_args_t sessionArgs = {0};
 
     if (args[0] != CAAM_ALG_FINAL) {
-        WOLFSSL_MSG("Only expecting to call the HSM on final");
+        CI_MSG("Only expecting to call the HSM on final");
         err = HSM_GENERAL_ERROR;
     }
 
@@ -253,7 +253,7 @@ static hsm_err_t wc_SECO_Hash(unsigned args[4], CAAM_BUFFER *buf, int sz,
 
         err = hsm_hash_one_go(hash, &hashArgs);
         if (err != HSM_NO_ERROR) {
-            WOLFSSL_MSG("Error with HSM hash call");
+            CI_MSG("Error with HSM hash call");
         }
 
     #ifdef DEBUG_SECO
@@ -270,7 +270,7 @@ static hsm_err_t wc_SECO_Hash(unsigned args[4], CAAM_BUFFER *buf, int sz,
 
         /* always try to close the hash handle */
         if (hsm_close_hash_service(hash) != HSM_NO_ERROR) {
-            WOLFSSL_MSG("Error with HSM hash close");
+            CI_MSG("Error with HSM hash close");
             if (err == HSM_NO_ERROR) {
                 err = HSM_GENERAL_ERROR;
             }
@@ -289,7 +289,7 @@ static hsm_key_type_t ECDSELtoHSM(int ecdsel)
     switch (ecdsel) {
         case CAAM_ECDSA_P192:
         case CAAM_ECDSA_P224:
-            WOLFSSL_MSG("P192 and P224 are not supported");
+            CI_MSG("P192 and P224 are not supported");
             break;
 
         case CAAM_ECDSA_P256:
@@ -415,7 +415,7 @@ int wc_SECO_GenerateKey(int flags, int group, byte* out, int outSz,
     hsm_key_info_t keyInfo;
 
     if (flags == CAAM_UPDATE_KEY && group != 0) {
-        WOLFSSL_MSG("Group must be 0 if updating key");
+        CI_MSG("Group must be 0 if updating key");
         return BAD_FUNC_ARG;
     }
 
@@ -455,7 +455,7 @@ int wc_SECO_GenerateKey(int flags, int group, byte* out, int outSz,
     #endif
         err = hsm_generate_key(key_mgmt_hdl, &key_args);
         if (err != HSM_NO_ERROR) {
-            WOLFSSL_MSG("Key generation error");
+            CI_MSG("Key generation error");
         }
     #ifdef DEBUG_SECO
         if (err == HSM_NO_ERROR) {
@@ -469,7 +469,7 @@ int wc_SECO_GenerateKey(int flags, int group, byte* out, int outSz,
         }
     }
     else {
-        WOLFSSL_MSG("Could not open key management");
+        CI_MSG("Could not open key management");
     }
 
     wc_UnLockMutex(&caamMutex);
@@ -526,7 +526,7 @@ int wc_SECO_DeleteKey(unsigned int keyId, int group, int keyTypeIn)
 }
 
 
-#if defined(WOLFSSL_CMAC)
+#if defined(CI_CMAC)
 void wc_SECO_CMACSetKeyID(Cmac* cmac, int keyId)
 {
     cmac->blackKey = keyId;
@@ -615,12 +615,12 @@ static hsm_err_t wc_SECO_ECDSA_Sign(unsigned int args[4], CAAM_BUFFER *buf,
     byte sigOut[2*MAX_ECC_BYTES];
 
     if (args[3] != 32 && args[3] != 48) {
-        WOLFSSL_MSG("Unexpected key size");
+        CI_MSG("Unexpected key size");
         return BAD_FUNC_ARG;
     }
 
     if (buf[1].Length != (int)args[3]) {
-        WOLFSSL_MSG("Bad message input size");
+        CI_MSG("Bad message input size");
         return BAD_FUNC_ARG;
     }
 
@@ -695,12 +695,12 @@ static hsm_err_t wc_SECO_ECDSA_Verify(unsigned int args[4], CAAM_BUFFER *buf,
     word32 rsRSz = 2*MAX_ECC_BYTES;
 
     if (args[3] != 32 && args[3] != 48) {
-        WOLFSSL_MSG("Unexpected key size");
+        CI_MSG("Unexpected key size");
         return BAD_FUNC_ARG;
     }
 
     if (buf[1].Length != (int)args[3]) {
-        WOLFSSL_MSG("Bad message input size");
+        CI_MSG("Bad message input size");
         return BAD_FUNC_ARG;
     }
 
@@ -753,7 +753,7 @@ static hsm_err_t wc_SECO_ECDSA_Verify(unsigned int args[4], CAAM_BUFFER *buf,
         err = hsm_verify_signature (sig_ver_hdl, &sig_ver_args,
                 &verify);
         if (verify != HSM_VERIFICATION_STATUS_SUCCESS) {
-            WOLFSSL_MSG("Verification found bad signature");
+            CI_MSG("Verification found bad signature");
             err = HSM_GENERAL_ERROR;
         }
 
@@ -780,7 +780,7 @@ static hsm_err_t wc_SECO_CMAC(unsigned int args[4], CAAM_BUFFER* buf, int sz)
     hsm_mac_verification_status_t status;
 
     if ((args[0] & CAAM_ALG_FINAL) == 0) {
-        WOLFSSL_MSG("CMAC expected only in final case!");
+        CI_MSG("CMAC expected only in final case!");
         return HSM_GENERAL_ERROR;
     }
 
@@ -794,12 +794,12 @@ static hsm_err_t wc_SECO_CMAC(unsigned int args[4], CAAM_BUFFER* buf, int sz)
         WC_RNG rng;
 
         if (wc_InitRng(&rng) != 0) {
-            WOLFSSL_MSG("RNG init for IV failed");
+            CI_MSG("RNG init for IV failed");
             return HSM_GENERAL_ERROR;
         }
 
         if (wc_RNG_GenerateBlock(&rng, importIV, importIVSz) != 0) {
-            WOLFSSL_MSG("Generate IV failed");
+            CI_MSG("Generate IV failed");
             wc_FreeRng(&rng);
             return HSM_GENERAL_ERROR;
         }
@@ -843,7 +843,7 @@ static hsm_err_t wc_SECO_CMAC(unsigned int args[4], CAAM_BUFFER* buf, int sz)
 
         /* always try to close mac service if open */
         if (hsm_close_mac_service(mac_hdl) != HSM_NO_ERROR) {
-            WOLFSSL_MSG("Error closing down mac service handle");
+            CI_MSG("Error closing down mac service handle");
             err = HSM_GENERAL_ERROR;
         }
     }
@@ -943,17 +943,17 @@ static hsm_err_t wc_SECO_AESCCM(unsigned int args[4], CAAM_BUFFER* buf, int sz)
     int   cipherAndTagSz = 0;
 
     if (buf[1].Length != 12) {
-        WOLFSSL_MSG("SECO expecting nonce size of 12");
+        CI_MSG("SECO expecting nonce size of 12");
         return HSM_GENERAL_ERROR;
     }
 
     if (buf[4].Length != 16) {
-        WOLFSSL_MSG("SECO expecting tag size of 16");
+        CI_MSG("SECO expecting tag size of 16");
         return HSM_GENERAL_ERROR;
     }
 
     if (buf[5].Length != 0) {
-        WOLFSSL_MSG("SECO expecting adata size of 0");
+        CI_MSG("SECO expecting adata size of 0");
         return HSM_GENERAL_ERROR;
     }
 
@@ -1095,12 +1095,12 @@ word32 wc_SECO_WrapKey(word32 keyId, byte* in, word32 inSz, byte* iv,
     hsm_err_t err;
 
     if (group > MAX_GROUP) {
-        WOLFSSL_MSG("group number is too large");
+        CI_MSG("group number is too large");
         return 0;
     }
 
     if (ivSz != (word32)GCM_NONCE_MID_SZ) {
-        WOLFSSL_MSG("expected an IV size of 12");
+        CI_MSG("expected an IV size of 12");
         return 0;
     }
 
@@ -1108,7 +1108,7 @@ word32 wc_SECO_WrapKey(word32 keyId, byte* in, word32 inSz, byte* iv,
     wrappedKeySz = GCM_NONCE_MID_SZ + inSz + AES_BLOCK_SIZE;
     wrappedKey = (byte*)XMALLOC(wrappedKeySz, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     if (wrappedKey == NULL) {
-        WOLFSSL_MSG("Error malloc'ing buffer for wrapped key");
+        CI_MSG("Error malloc'ing buffer for wrapped key");
         return 0;
     }
 
@@ -1127,7 +1127,7 @@ word32 wc_SECO_WrapKey(word32 keyId, byte* in, word32 inSz, byte* iv,
 
         ret = wc_SECO_ExportKEK(KEK, KEKSz, 0);
         if (ret != 0) {
-            WOLFSSL_MSG("error with getting KEK from device");
+            CI_MSG("error with getting KEK from device");
         }
 
         if (ret == 0) {
@@ -1138,7 +1138,7 @@ word32 wc_SECO_WrapKey(word32 keyId, byte* in, word32 inSz, byte* iv,
         if (ret == 0) {
             ret = wc_AesGcmSetKey(&aes, KEK, KEKSz);
             if (ret != 0) {
-                WOLFSSL_MSG("error with AES-GCM set key");
+                CI_MSG("error with AES-GCM set key");
             }
         }
 
@@ -1149,7 +1149,7 @@ word32 wc_SECO_WrapKey(word32 keyId, byte* in, word32 inSz, byte* iv,
         #endif
     }
     else {
-        wc_AesInit(&aes, NULL, WOLFSSL_SECO_DEVID);
+        wc_AesInit(&aes, NULL, CI_SECO_DEVID);
         wc_SECO_AesSetKeyID(&aes, keyId);
     }
 
@@ -1158,7 +1158,7 @@ word32 wc_SECO_WrapKey(word32 keyId, byte* in, word32 inSz, byte* iv,
                 wrappedKey, ivSz, wrappedKey + ivSz + inSz, AES_BLOCK_SIZE,
                 NULL, 0);
         if (ret != 0) {
-            WOLFSSL_MSG("error with AES-GCM encrypt when wrapping key");
+            CI_MSG("error with AES-GCM encrypt when wrapping key");
         }
     }
 
@@ -1228,7 +1228,7 @@ word32 wc_SECO_WrapKey(word32 keyId, byte* in, word32 inSz, byte* iv,
 }
 
 
-/* Translates the HSM error to wolfSSL error and does debug print out */
+/* Translates the HSM error to cI error and does debug print out */
 int wc_TranslateHSMError(int current, hsm_err_t err)
 {
     int ret = -1;
@@ -1239,95 +1239,95 @@ int wc_TranslateHSMError(int current, hsm_err_t err)
             break;
 
         case HSM_INVALID_MESSAGE:
-            WOLFSSL_MSG("SECO HSM: Invalid/unknown msg");
+            CI_MSG("SECO HSM: Invalid/unknown msg");
             break;
 
         case HSM_INVALID_ADDRESS:
-            WOLFSSL_MSG("SECO HSM: Invalid address");
+            CI_MSG("SECO HSM: Invalid address");
             break;
 
         case HSM_UNKNOWN_ID:
-            WOLFSSL_MSG("SECO HSM: unknown ID");
+            CI_MSG("SECO HSM: unknown ID");
             break;
 
         case HSM_INVALID_PARAM:
-            WOLFSSL_MSG("SECO HSM: invalid param");
+            CI_MSG("SECO HSM: invalid param");
             break;
 
         case HSM_NVM_ERROR:
-            WOLFSSL_MSG("SECO HSM: generic nvm error");
+            CI_MSG("SECO HSM: generic nvm error");
             break;
 
         case HSM_OUT_OF_MEMORY:
-            WOLFSSL_MSG("SECO HSM: out of memory");
+            CI_MSG("SECO HSM: out of memory");
             break;
 
         case HSM_UNKNOWN_HANDLE:
-            WOLFSSL_MSG("SECO HSM: unknown handle");
+            CI_MSG("SECO HSM: unknown handle");
             break;
 
         case HSM_UNKNOWN_KEY_STORE:
-            WOLFSSL_MSG("SECO HSM: unknown key store");
+            CI_MSG("SECO HSM: unknown key store");
             break;
 
         case HSM_KEY_STORE_AUTH:
-            WOLFSSL_MSG("SECO HSM: key store auth error");
+            CI_MSG("SECO HSM: key store auth error");
             break;
 
         case HSM_KEY_STORE_ERROR:
-            WOLFSSL_MSG("SECO HSM: key store error");
+            CI_MSG("SECO HSM: key store error");
             break;
 
         case HSM_ID_CONFLICT:
-            WOLFSSL_MSG("SECO HSM: id conflict");
+            CI_MSG("SECO HSM: id conflict");
             break;
 
         case HSM_RNG_NOT_STARTED:
-            WOLFSSL_MSG("SECO HSM: RNG not started");
+            CI_MSG("SECO HSM: RNG not started");
             break;
 
         case HSM_CMD_NOT_SUPPORTED:
-            WOLFSSL_MSG("SECO HSM: CMD not support");
+            CI_MSG("SECO HSM: CMD not support");
             break;
 
         case HSM_INVALID_LIFECYCLE:
-            WOLFSSL_MSG("SECO HSM: invalid lifecycle");
+            CI_MSG("SECO HSM: invalid lifecycle");
             break;
 
         case HSM_KEY_STORE_CONFLICT:
-            WOLFSSL_MSG("SECO HSM: store conflict");
+            CI_MSG("SECO HSM: store conflict");
             break;
 
         case HSM_KEY_STORE_COUNTER:
-            WOLFSSL_MSG("SECO HSM: key store counter error");
+            CI_MSG("SECO HSM: key store counter error");
             break;
 
         case HSM_FEATURE_NOT_SUPPORTED:
-            WOLFSSL_MSG("SECO HSM: feature not supported");
+            CI_MSG("SECO HSM: feature not supported");
             break;
 
         case HSM_SELF_TEST_FAILURE:
-            WOLFSSL_MSG("SECO HSM: self test failure");
+            CI_MSG("SECO HSM: self test failure");
             break;
 
         case HSM_NOT_READY_RATING:
-            WOLFSSL_MSG("SECO HSM: not ready");
+            CI_MSG("SECO HSM: not ready");
             break;
 
         case HSM_FEATURE_DISABLED:
-            WOLFSSL_MSG("SECO HSM: feature is disabled error");
+            CI_MSG("SECO HSM: feature is disabled error");
             break;
 
         case HSM_GENERAL_ERROR:
-            WOLFSSL_MSG("SECO HSM: general error found");
+            CI_MSG("SECO HSM: general error found");
             break;
 
         default:
-            WOLFSSL_MSG("SECO HSM: unknown error value found");
+            CI_MSG("SECO HSM: unknown error value found");
     }
 
     if (current != 0) {
-        WOLFSSL_MSG("In an error state before SECO HSM error");
+        CI_MSG("In an error state before SECO HSM error");
         ret = current;
     }
 
@@ -1404,7 +1404,7 @@ int SynchronousSendRequest(int type, unsigned int args[4], CAAM_BUFFER *buf,
 
     case CAAM_FIFO_S:
     default:
-        WOLFSSL_MSG("Unknown/unsupported type");
+        CI_MSG("Unknown/unsupported type");
         ret = -1;
     }
 
@@ -1413,5 +1413,5 @@ int SynchronousSendRequest(int type, unsigned int args[4], CAAM_BUFFER *buf,
     (void)sz;
     return wc_TranslateHSMError(ret, err);
 }
-#endif /* WOLFSSL_SECO_CAAM */
+#endif /* CI_SECO_CAAM */
 

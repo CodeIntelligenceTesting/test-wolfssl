@@ -1,15 +1,15 @@
 /* nrf51.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,10 +24,10 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/types.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/types.h>
 
-#if defined(WOLFSSL_NRF51) || defined(WOLFSSL_NRF5x)
+#if defined(CI_NRF51) || defined(CI_NRF5x)
 
 #include "bsp.h"
 #include "nrf_delay.h"
@@ -51,7 +51,7 @@ const nrf_drv_rtc_t rtc = NRF_DRV_RTC_INSTANCE(0); /**< Declaring an instance of
 #endif /* !NO_CRYPT_BENCHMARK */
 
 /* AES */
-#if !defined(NO_AES) && defined(WOLFSSL_NRF51_AES) && !defined(SOFTDEVICE_PRESENT)
+#if !defined(NO_AES) && defined(CI_NRF51_AES) && !defined(SOFTDEVICE_PRESENT)
     static byte mAesInitDone = 0;
 #endif
 
@@ -91,7 +91,7 @@ int nrf51_random_generate(byte* output, word32 size)
     return (err_code == NRF_SUCCESS) ? 0 : -1;
 }
 
-#if !defined(NO_AES) && defined(WOLFSSL_NRF51_AES)
+#if !defined(NO_AES) && defined(CI_NRF51_AES)
 
 #ifdef SOFTDEVICE_PRESENT
 static const byte* nRF51AesKey = NULL;
@@ -147,7 +147,7 @@ int nrf51_aes_encrypt(const byte* in, const byte* key, word32 rounds, byte* out)
     return err_code;
 }
 
-#endif /* !NO_AES && WOLFSSL_NRF51_AES */
+#endif /* !NO_AES && CI_NRF51_AES */
 
 
 #ifndef NO_CRYPT_BENCHMARK
@@ -225,4 +225,4 @@ double current_time(int reset)
 }
 #endif /* !NO_CRYPT_BENCHMARK */
 
-#endif /* WOLFSSL_NRF51 || WOLFSSL_NRF5x */
+#endif /* CI_NRF51 || CI_NRF5x */

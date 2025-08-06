@@ -1,15 +1,15 @@
 /* armv8-32-sha3-asm
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -19,28 +19,28 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1335, USA
  */
 
-/* Generated using (from wolfssl):
+/* Generated using (from ci):
  *   cd ../scripts
- *   ruby ./sha3/sha3.rb arm32 ../wolfssl/wolfcrypt/src/port/arm/armv8-32-sha3-asm.c
+ *   ruby ./sha3/sha3.rb arm32 ../ci/wolfcrypt/src/port/arm/armv8-32-sha3-asm.c
  */
 
 #ifdef HAVE_CONFIG_H
     #include <config.h>
 #endif /* HAVE_CONFIG_H */
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/error-crypt.h>
 
-#ifdef WOLFSSL_ARMASM
+#ifdef CI_ARMASM
 #if !defined(__aarch64__) && defined(__arm__) && !defined(__thumb__)
 #include <stdint.h>
 #ifdef HAVE_CONFIG_H
     #include <config.h>
 #endif /* HAVE_CONFIG_H */
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#ifdef WOLFSSL_ARMASM_INLINE
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#ifdef CI_ARMASM_INLINE
 
-#ifdef WOLFSSL_ARMASM
+#ifdef CI_ARMASM
 #if !defined(__aarch64__) && defined(__arm__) && !defined(__thumb__)
 
 #ifdef __IAR_SYSTEMS_ICC__
@@ -81,9 +81,9 @@ static const uint64_t L_sha3_arm2_rt[] = {
     0x0000000080000001UL, 0x8000000080008008UL,
 };
 
-#include <wolfssl/wolfcrypt/sha3.h>
+#include <ci/wolfcrypt/sha3.h>
 
-#ifndef WOLFSSL_ARMASM_NO_NEON
+#ifndef CI_ARMASM_NO_NEON
 void BlockSha3(word64* state_p)
 {
     register word64* state asm ("r0") = (word64*)state_p;
@@ -354,10 +354,10 @@ void BlockSha3(word64* state_p)
     );
 }
 
-#endif /* WOLFSSL_ARMASM_NO_NEON */
-#include <wolfssl/wolfcrypt/sha3.h>
+#endif /* CI_ARMASM_NO_NEON */
+#include <ci/wolfcrypt/sha3.h>
 
-#ifdef WOLFSSL_ARMASM_NO_NEON
+#ifdef CI_ARMASM_NO_NEON
 void BlockSha3(word64* state_p)
 {
     register word64* state asm ("r0") = (word64*)state_p;
@@ -373,25 +373,25 @@ void BlockSha3(word64* state_p)
         "str	r2, [sp, #200]\n\t"
         /* Round even */
         /* Calc b[4] */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r4, [%[state], #32]\n\t"
         "ldr	r5, [%[state], #36]\n\t"
 #else
         "ldrd	r4, r5, [%[state], #32]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r6, [%[state], #72]\n\t"
         "ldr	r7, [%[state], #76]\n\t"
 #else
         "ldrd	r6, r7, [%[state], #72]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r8, [%[state], #112]\n\t"
         "ldr	r9, [%[state], #116]\n\t"
 #else
         "ldrd	r8, r9, [%[state], #112]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[state], #152]\n\t"
         "ldr	r11, [%[state], #156]\n\t"
 #else
@@ -407,32 +407,32 @@ void BlockSha3(word64* state_p)
         "eor	r3, r3, r11\n\t"
         "eor	r2, r2, r12\n\t"
         "eor	r3, r3, lr\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r2, [sp, #32]\n\t"
         "str	r3, [sp, #36]\n\t"
 #else
         "strd	r2, r3, [sp, #32]\n\t"
 #endif
         /* Calc b[1] */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r4, [%[state], #8]\n\t"
         "ldr	r5, [%[state], #12]\n\t"
 #else
         "ldrd	r4, r5, [%[state], #8]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r6, [%[state], #48]\n\t"
         "ldr	r7, [%[state], #52]\n\t"
 #else
         "ldrd	r6, r7, [%[state], #48]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r8, [%[state], #88]\n\t"
         "ldr	r9, [%[state], #92]\n\t"
 #else
         "ldrd	r8, r9, [%[state], #88]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[state], #128]\n\t"
         "ldr	r11, [%[state], #132]\n\t"
 #else
@@ -448,7 +448,7 @@ void BlockSha3(word64* state_p)
         "eor	r5, r5, r11\n\t"
         "eor	r4, r4, r12\n\t"
         "eor	r5, r5, lr\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r4, [sp, #8]\n\t"
         "str	r5, [sp, #12]\n\t"
 #else
@@ -460,25 +460,25 @@ void BlockSha3(word64* state_p)
         "eor	r2, r2, r4, lsl #1\n\t"
         "eor	r3, r3, r5, lsl #1\n\t"
         /* Calc b[0] and XOR t[0] into s[x*5+0] */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r4, [%[state]]\n\t"
         "ldr	r5, [%[state], #4]\n\t"
 #else
         "ldrd	r4, r5, [%[state]]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r6, [%[state], #40]\n\t"
         "ldr	r7, [%[state], #44]\n\t"
 #else
         "ldrd	r6, r7, [%[state], #40]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r8, [%[state], #80]\n\t"
         "ldr	r9, [%[state], #84]\n\t"
 #else
         "ldrd	r8, r9, [%[state], #80]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[state], #120]\n\t"
         "ldr	r11, [%[state], #124]\n\t"
 #else
@@ -498,31 +498,31 @@ void BlockSha3(word64* state_p)
         "eor	r9, r9, r3\n\t"
         "eor	r10, r10, r2\n\t"
         "eor	r11, r11, r3\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r4, [%[state]]\n\t"
         "str	r5, [%[state], #4]\n\t"
 #else
         "strd	r4, r5, [%[state]]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r6, [%[state], #40]\n\t"
         "str	r7, [%[state], #44]\n\t"
 #else
         "strd	r6, r7, [%[state], #40]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r8, [%[state], #80]\n\t"
         "str	r9, [%[state], #84]\n\t"
 #else
         "strd	r8, r9, [%[state], #80]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r10, [%[state], #120]\n\t"
         "str	r11, [%[state], #124]\n\t"
 #else
         "strd	r10, r11, [%[state], #120]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[state], #160]\n\t"
         "ldr	r11, [%[state], #164]\n\t"
 #else
@@ -532,7 +532,7 @@ void BlockSha3(word64* state_p)
         "eor	lr, lr, r11\n\t"
         "eor	r10, r10, r2\n\t"
         "eor	r11, r11, r3\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r10, [%[state], #160]\n\t"
         "str	r11, [%[state], #164]\n\t"
 #else
@@ -541,25 +541,25 @@ void BlockSha3(word64* state_p)
         "str	r12, [sp]\n\t"
         "str	lr, [sp, #4]\n\t"
         /* Calc b[3] */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r4, [%[state], #24]\n\t"
         "ldr	r5, [%[state], #28]\n\t"
 #else
         "ldrd	r4, r5, [%[state], #24]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r6, [%[state], #64]\n\t"
         "ldr	r7, [%[state], #68]\n\t"
 #else
         "ldrd	r6, r7, [%[state], #64]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r8, [%[state], #104]\n\t"
         "ldr	r9, [%[state], #108]\n\t"
 #else
         "ldrd	r8, r9, [%[state], #104]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[state], #144]\n\t"
         "ldr	r11, [%[state], #148]\n\t"
 #else
@@ -575,14 +575,14 @@ void BlockSha3(word64* state_p)
         "eor	r5, r5, r11\n\t"
         "eor	r4, r4, r12\n\t"
         "eor	r5, r5, lr\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r4, [sp, #24]\n\t"
         "str	r5, [sp, #28]\n\t"
 #else
         "strd	r4, r5, [sp, #24]\n\t"
 #endif
         /* Calc t[2] */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r2, [sp, #8]\n\t"
         "ldr	r3, [sp, #12]\n\t"
 #else
@@ -593,25 +593,25 @@ void BlockSha3(word64* state_p)
         "eor	r2, r2, r4, lsl #1\n\t"
         "eor	r3, r3, r5, lsl #1\n\t"
         /* Calc b[2] and XOR t[2] into s[x*5+2] */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r4, [%[state], #16]\n\t"
         "ldr	r5, [%[state], #20]\n\t"
 #else
         "ldrd	r4, r5, [%[state], #16]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r6, [%[state], #56]\n\t"
         "ldr	r7, [%[state], #60]\n\t"
 #else
         "ldrd	r6, r7, [%[state], #56]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r8, [%[state], #96]\n\t"
         "ldr	r9, [%[state], #100]\n\t"
 #else
         "ldrd	r8, r9, [%[state], #96]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[state], #136]\n\t"
         "ldr	r11, [%[state], #140]\n\t"
 #else
@@ -631,31 +631,31 @@ void BlockSha3(word64* state_p)
         "eor	r9, r9, r3\n\t"
         "eor	r10, r10, r2\n\t"
         "eor	r11, r11, r3\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r4, [%[state], #16]\n\t"
         "str	r5, [%[state], #20]\n\t"
 #else
         "strd	r4, r5, [%[state], #16]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r6, [%[state], #56]\n\t"
         "str	r7, [%[state], #60]\n\t"
 #else
         "strd	r6, r7, [%[state], #56]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r8, [%[state], #96]\n\t"
         "str	r9, [%[state], #100]\n\t"
 #else
         "strd	r8, r9, [%[state], #96]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r10, [%[state], #136]\n\t"
         "str	r11, [%[state], #140]\n\t"
 #else
         "strd	r10, r11, [%[state], #136]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[state], #176]\n\t"
         "ldr	r11, [%[state], #180]\n\t"
 #else
@@ -665,7 +665,7 @@ void BlockSha3(word64* state_p)
         "eor	lr, lr, r11\n\t"
         "eor	r10, r10, r2\n\t"
         "eor	r11, r11, r3\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r10, [%[state], #176]\n\t"
         "str	r11, [%[state], #180]\n\t"
 #else
@@ -674,7 +674,7 @@ void BlockSha3(word64* state_p)
         "str	r12, [sp, #16]\n\t"
         "str	lr, [sp, #20]\n\t"
         /* Calc t[1] */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r2, [sp]\n\t"
         "ldr	r3, [sp, #4]\n\t"
 #else
@@ -685,25 +685,25 @@ void BlockSha3(word64* state_p)
         "eor	r2, r2, r12, lsl #1\n\t"
         "eor	r3, r3, lr, lsl #1\n\t"
         /* XOR t[1] into s[x*5+1] */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r4, [%[state], #8]\n\t"
         "ldr	r5, [%[state], #12]\n\t"
 #else
         "ldrd	r4, r5, [%[state], #8]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r6, [%[state], #48]\n\t"
         "ldr	r7, [%[state], #52]\n\t"
 #else
         "ldrd	r6, r7, [%[state], #48]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r8, [%[state], #88]\n\t"
         "ldr	r9, [%[state], #92]\n\t"
 #else
         "ldrd	r8, r9, [%[state], #88]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[state], #128]\n\t"
         "ldr	r11, [%[state], #132]\n\t"
 #else
@@ -721,25 +721,25 @@ void BlockSha3(word64* state_p)
         "eor	r11, r11, r3\n\t"
         "eor	r12, r12, r2\n\t"
         "eor	lr, lr, r3\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r4, [%[state], #8]\n\t"
         "str	r5, [%[state], #12]\n\t"
 #else
         "strd	r4, r5, [%[state], #8]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r6, [%[state], #48]\n\t"
         "str	r7, [%[state], #52]\n\t"
 #else
         "strd	r6, r7, [%[state], #48]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r8, [%[state], #88]\n\t"
         "str	r9, [%[state], #92]\n\t"
 #else
         "strd	r8, r9, [%[state], #88]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r10, [%[state], #128]\n\t"
         "str	r11, [%[state], #132]\n\t"
 #else
@@ -748,13 +748,13 @@ void BlockSha3(word64* state_p)
         "str	r12, [%[state], #168]\n\t"
         "str	lr, [%[state], #172]\n\t"
         /* Calc t[3] */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r2, [sp, #16]\n\t"
         "ldr	r3, [sp, #20]\n\t"
 #else
         "ldrd	r2, r3, [sp, #16]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r4, [sp, #32]\n\t"
         "ldr	r5, [sp, #36]\n\t"
 #else
@@ -765,25 +765,25 @@ void BlockSha3(word64* state_p)
         "eor	r2, r2, r4, lsl #1\n\t"
         "eor	r3, r3, r5, lsl #1\n\t"
         /* XOR t[3] into s[x*5+3] */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r4, [%[state], #24]\n\t"
         "ldr	r5, [%[state], #28]\n\t"
 #else
         "ldrd	r4, r5, [%[state], #24]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r6, [%[state], #64]\n\t"
         "ldr	r7, [%[state], #68]\n\t"
 #else
         "ldrd	r6, r7, [%[state], #64]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r8, [%[state], #104]\n\t"
         "ldr	r9, [%[state], #108]\n\t"
 #else
         "ldrd	r8, r9, [%[state], #104]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[state], #144]\n\t"
         "ldr	r11, [%[state], #148]\n\t"
 #else
@@ -801,25 +801,25 @@ void BlockSha3(word64* state_p)
         "eor	r11, r11, r3\n\t"
         "eor	r12, r12, r2\n\t"
         "eor	lr, lr, r3\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r4, [%[state], #24]\n\t"
         "str	r5, [%[state], #28]\n\t"
 #else
         "strd	r4, r5, [%[state], #24]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r6, [%[state], #64]\n\t"
         "str	r7, [%[state], #68]\n\t"
 #else
         "strd	r6, r7, [%[state], #64]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r8, [%[state], #104]\n\t"
         "str	r9, [%[state], #108]\n\t"
 #else
         "strd	r8, r9, [%[state], #104]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r10, [%[state], #144]\n\t"
         "str	r11, [%[state], #148]\n\t"
 #else
@@ -828,13 +828,13 @@ void BlockSha3(word64* state_p)
         "str	r12, [%[state], #184]\n\t"
         "str	lr, [%[state], #188]\n\t"
         /* Calc t[4] */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r2, [sp, #24]\n\t"
         "ldr	r3, [sp, #28]\n\t"
 #else
         "ldrd	r2, r3, [sp, #24]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r4, [sp]\n\t"
         "ldr	r5, [sp, #4]\n\t"
 #else
@@ -845,25 +845,25 @@ void BlockSha3(word64* state_p)
         "eor	r2, r2, r4, lsl #1\n\t"
         "eor	r3, r3, r5, lsl #1\n\t"
         /* XOR t[4] into s[x*5+4] */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r4, [%[state], #32]\n\t"
         "ldr	r5, [%[state], #36]\n\t"
 #else
         "ldrd	r4, r5, [%[state], #32]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r6, [%[state], #72]\n\t"
         "ldr	r7, [%[state], #76]\n\t"
 #else
         "ldrd	r6, r7, [%[state], #72]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r8, [%[state], #112]\n\t"
         "ldr	r9, [%[state], #116]\n\t"
 #else
         "ldrd	r8, r9, [%[state], #112]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[state], #152]\n\t"
         "ldr	r11, [%[state], #156]\n\t"
 #else
@@ -881,25 +881,25 @@ void BlockSha3(word64* state_p)
         "eor	r11, r11, r3\n\t"
         "eor	r12, r12, r2\n\t"
         "eor	lr, lr, r3\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r4, [%[state], #32]\n\t"
         "str	r5, [%[state], #36]\n\t"
 #else
         "strd	r4, r5, [%[state], #32]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r6, [%[state], #72]\n\t"
         "str	r7, [%[state], #76]\n\t"
 #else
         "strd	r6, r7, [%[state], #72]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r8, [%[state], #112]\n\t"
         "str	r9, [%[state], #116]\n\t"
 #else
         "strd	r8, r9, [%[state], #112]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r10, [%[state], #152]\n\t"
         "str	r11, [%[state], #156]\n\t"
 #else
@@ -909,31 +909,31 @@ void BlockSha3(word64* state_p)
         "str	lr, [%[state], #196]\n\t"
         /* Row Mix */
         /* Row 0 */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r2, [%[state]]\n\t"
         "ldr	r3, [%[state], #4]\n\t"
 #else
         "ldrd	r2, r3, [%[state]]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r4, [%[state], #48]\n\t"
         "ldr	r5, [%[state], #52]\n\t"
 #else
         "ldrd	r4, r5, [%[state], #48]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r6, [%[state], #96]\n\t"
         "ldr	r7, [%[state], #100]\n\t"
 #else
         "ldrd	r6, r7, [%[state], #96]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r8, [%[state], #144]\n\t"
         "ldr	r9, [%[state], #148]\n\t"
 #else
         "ldrd	r8, r9, [%[state], #144]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[state], #192]\n\t"
         "ldr	r11, [%[state], #196]\n\t"
 #else
@@ -986,7 +986,7 @@ void BlockSha3(word64* state_p)
         "str	r12, [sp, #32]\n\t"
         "str	lr, [sp, #36]\n\t"
         /* Get constant */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [r1]\n\t"
         "ldr	r11, [r1, #4]\n\t"
 #else
@@ -1003,31 +1003,31 @@ void BlockSha3(word64* state_p)
         "str	r12, [sp]\n\t"
         "str	lr, [sp, #4]\n\t"
         /* Row 1 */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r2, [%[state], #24]\n\t"
         "ldr	r3, [%[state], #28]\n\t"
 #else
         "ldrd	r2, r3, [%[state], #24]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r4, [%[state], #72]\n\t"
         "ldr	r5, [%[state], #76]\n\t"
 #else
         "ldrd	r4, r5, [%[state], #72]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r6, [%[state], #80]\n\t"
         "ldr	r7, [%[state], #84]\n\t"
 #else
         "ldrd	r6, r7, [%[state], #80]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r8, [%[state], #128]\n\t"
         "ldr	r9, [%[state], #132]\n\t"
 #else
         "ldrd	r8, r9, [%[state], #128]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[state], #176]\n\t"
         "ldr	r11, [%[state], #180]\n\t"
 #else
@@ -1091,31 +1091,31 @@ void BlockSha3(word64* state_p)
         "str	r12, [sp, #40]\n\t"
         "str	lr, [sp, #44]\n\t"
         /* Row 2 */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r2, [%[state], #8]\n\t"
         "ldr	r3, [%[state], #12]\n\t"
 #else
         "ldrd	r2, r3, [%[state], #8]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r4, [%[state], #56]\n\t"
         "ldr	r5, [%[state], #60]\n\t"
 #else
         "ldrd	r4, r5, [%[state], #56]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r6, [%[state], #104]\n\t"
         "ldr	r7, [%[state], #108]\n\t"
 #else
         "ldrd	r6, r7, [%[state], #104]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r8, [%[state], #152]\n\t"
         "ldr	r9, [%[state], #156]\n\t"
 #else
         "ldrd	r8, r9, [%[state], #152]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[state], #160]\n\t"
         "ldr	r11, [%[state], #164]\n\t"
 #else
@@ -1177,31 +1177,31 @@ void BlockSha3(word64* state_p)
         "str	r12, [sp, #80]\n\t"
         "str	lr, [sp, #84]\n\t"
         /* Row 3 */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r2, [%[state], #32]\n\t"
         "ldr	r3, [%[state], #36]\n\t"
 #else
         "ldrd	r2, r3, [%[state], #32]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r4, [%[state], #40]\n\t"
         "ldr	r5, [%[state], #44]\n\t"
 #else
         "ldrd	r4, r5, [%[state], #40]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r6, [%[state], #88]\n\t"
         "ldr	r7, [%[state], #92]\n\t"
 #else
         "ldrd	r6, r7, [%[state], #88]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r8, [%[state], #136]\n\t"
         "ldr	r9, [%[state], #140]\n\t"
 #else
         "ldrd	r8, r9, [%[state], #136]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[state], #184]\n\t"
         "ldr	r11, [%[state], #188]\n\t"
 #else
@@ -1265,31 +1265,31 @@ void BlockSha3(word64* state_p)
         "str	r12, [sp, #120]\n\t"
         "str	lr, [sp, #124]\n\t"
         /* Row 4 */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r2, [%[state], #16]\n\t"
         "ldr	r3, [%[state], #20]\n\t"
 #else
         "ldrd	r2, r3, [%[state], #16]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r4, [%[state], #64]\n\t"
         "ldr	r5, [%[state], #68]\n\t"
 #else
         "ldrd	r4, r5, [%[state], #64]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r6, [%[state], #112]\n\t"
         "ldr	r7, [%[state], #116]\n\t"
 #else
         "ldrd	r6, r7, [%[state], #112]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r8, [%[state], #120]\n\t"
         "ldr	r9, [%[state], #124]\n\t"
 #else
         "ldrd	r8, r9, [%[state], #120]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[state], #168]\n\t"
         "ldr	r11, [%[state], #172]\n\t"
 #else
@@ -1356,25 +1356,25 @@ void BlockSha3(word64* state_p)
         "str	lr, [sp, #164]\n\t"
         /* Round odd */
         /* Calc b[4] */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r4, [sp, #32]\n\t"
         "ldr	r5, [sp, #36]\n\t"
 #else
         "ldrd	r4, r5, [sp, #32]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r6, [sp, #72]\n\t"
         "ldr	r7, [sp, #76]\n\t"
 #else
         "ldrd	r6, r7, [sp, #72]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r8, [sp, #112]\n\t"
         "ldr	r9, [sp, #116]\n\t"
 #else
         "ldrd	r8, r9, [sp, #112]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [sp, #152]\n\t"
         "ldr	r11, [sp, #156]\n\t"
 #else
@@ -1390,32 +1390,32 @@ void BlockSha3(word64* state_p)
         "eor	r3, r3, r11\n\t"
         "eor	r2, r2, r12\n\t"
         "eor	r3, r3, lr\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r2, [%[state], #32]\n\t"
         "str	r3, [%[state], #36]\n\t"
 #else
         "strd	r2, r3, [%[state], #32]\n\t"
 #endif
         /* Calc b[1] */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r4, [sp, #8]\n\t"
         "ldr	r5, [sp, #12]\n\t"
 #else
         "ldrd	r4, r5, [sp, #8]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r6, [sp, #48]\n\t"
         "ldr	r7, [sp, #52]\n\t"
 #else
         "ldrd	r6, r7, [sp, #48]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r8, [sp, #88]\n\t"
         "ldr	r9, [sp, #92]\n\t"
 #else
         "ldrd	r8, r9, [sp, #88]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [sp, #128]\n\t"
         "ldr	r11, [sp, #132]\n\t"
 #else
@@ -1431,7 +1431,7 @@ void BlockSha3(word64* state_p)
         "eor	r5, r5, r11\n\t"
         "eor	r4, r4, r12\n\t"
         "eor	r5, r5, lr\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r4, [%[state], #8]\n\t"
         "str	r5, [%[state], #12]\n\t"
 #else
@@ -1443,25 +1443,25 @@ void BlockSha3(word64* state_p)
         "eor	r2, r2, r4, lsl #1\n\t"
         "eor	r3, r3, r5, lsl #1\n\t"
         /* Calc b[0] and XOR t[0] into s[x*5+0] */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r4, [sp]\n\t"
         "ldr	r5, [sp, #4]\n\t"
 #else
         "ldrd	r4, r5, [sp]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r6, [sp, #40]\n\t"
         "ldr	r7, [sp, #44]\n\t"
 #else
         "ldrd	r6, r7, [sp, #40]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r8, [sp, #80]\n\t"
         "ldr	r9, [sp, #84]\n\t"
 #else
         "ldrd	r8, r9, [sp, #80]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [sp, #120]\n\t"
         "ldr	r11, [sp, #124]\n\t"
 #else
@@ -1481,31 +1481,31 @@ void BlockSha3(word64* state_p)
         "eor	r9, r9, r3\n\t"
         "eor	r10, r10, r2\n\t"
         "eor	r11, r11, r3\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r4, [sp]\n\t"
         "str	r5, [sp, #4]\n\t"
 #else
         "strd	r4, r5, [sp]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r6, [sp, #40]\n\t"
         "str	r7, [sp, #44]\n\t"
 #else
         "strd	r6, r7, [sp, #40]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r8, [sp, #80]\n\t"
         "str	r9, [sp, #84]\n\t"
 #else
         "strd	r8, r9, [sp, #80]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r10, [sp, #120]\n\t"
         "str	r11, [sp, #124]\n\t"
 #else
         "strd	r10, r11, [sp, #120]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [sp, #160]\n\t"
         "ldr	r11, [sp, #164]\n\t"
 #else
@@ -1515,7 +1515,7 @@ void BlockSha3(word64* state_p)
         "eor	lr, lr, r11\n\t"
         "eor	r10, r10, r2\n\t"
         "eor	r11, r11, r3\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r10, [sp, #160]\n\t"
         "str	r11, [sp, #164]\n\t"
 #else
@@ -1524,25 +1524,25 @@ void BlockSha3(word64* state_p)
         "str	r12, [%[state]]\n\t"
         "str	lr, [%[state], #4]\n\t"
         /* Calc b[3] */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r4, [sp, #24]\n\t"
         "ldr	r5, [sp, #28]\n\t"
 #else
         "ldrd	r4, r5, [sp, #24]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r6, [sp, #64]\n\t"
         "ldr	r7, [sp, #68]\n\t"
 #else
         "ldrd	r6, r7, [sp, #64]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r8, [sp, #104]\n\t"
         "ldr	r9, [sp, #108]\n\t"
 #else
         "ldrd	r8, r9, [sp, #104]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [sp, #144]\n\t"
         "ldr	r11, [sp, #148]\n\t"
 #else
@@ -1558,14 +1558,14 @@ void BlockSha3(word64* state_p)
         "eor	r5, r5, r11\n\t"
         "eor	r4, r4, r12\n\t"
         "eor	r5, r5, lr\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r4, [%[state], #24]\n\t"
         "str	r5, [%[state], #28]\n\t"
 #else
         "strd	r4, r5, [%[state], #24]\n\t"
 #endif
         /* Calc t[2] */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r2, [%[state], #8]\n\t"
         "ldr	r3, [%[state], #12]\n\t"
 #else
@@ -1576,25 +1576,25 @@ void BlockSha3(word64* state_p)
         "eor	r2, r2, r4, lsl #1\n\t"
         "eor	r3, r3, r5, lsl #1\n\t"
         /* Calc b[2] and XOR t[2] into s[x*5+2] */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r4, [sp, #16]\n\t"
         "ldr	r5, [sp, #20]\n\t"
 #else
         "ldrd	r4, r5, [sp, #16]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r6, [sp, #56]\n\t"
         "ldr	r7, [sp, #60]\n\t"
 #else
         "ldrd	r6, r7, [sp, #56]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r8, [sp, #96]\n\t"
         "ldr	r9, [sp, #100]\n\t"
 #else
         "ldrd	r8, r9, [sp, #96]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [sp, #136]\n\t"
         "ldr	r11, [sp, #140]\n\t"
 #else
@@ -1614,31 +1614,31 @@ void BlockSha3(word64* state_p)
         "eor	r9, r9, r3\n\t"
         "eor	r10, r10, r2\n\t"
         "eor	r11, r11, r3\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r4, [sp, #16]\n\t"
         "str	r5, [sp, #20]\n\t"
 #else
         "strd	r4, r5, [sp, #16]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r6, [sp, #56]\n\t"
         "str	r7, [sp, #60]\n\t"
 #else
         "strd	r6, r7, [sp, #56]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r8, [sp, #96]\n\t"
         "str	r9, [sp, #100]\n\t"
 #else
         "strd	r8, r9, [sp, #96]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r10, [sp, #136]\n\t"
         "str	r11, [sp, #140]\n\t"
 #else
         "strd	r10, r11, [sp, #136]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [sp, #176]\n\t"
         "ldr	r11, [sp, #180]\n\t"
 #else
@@ -1648,7 +1648,7 @@ void BlockSha3(word64* state_p)
         "eor	lr, lr, r11\n\t"
         "eor	r10, r10, r2\n\t"
         "eor	r11, r11, r3\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r10, [sp, #176]\n\t"
         "str	r11, [sp, #180]\n\t"
 #else
@@ -1657,7 +1657,7 @@ void BlockSha3(word64* state_p)
         "str	r12, [%[state], #16]\n\t"
         "str	lr, [%[state], #20]\n\t"
         /* Calc t[1] */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r2, [%[state]]\n\t"
         "ldr	r3, [%[state], #4]\n\t"
 #else
@@ -1668,25 +1668,25 @@ void BlockSha3(word64* state_p)
         "eor	r2, r2, r12, lsl #1\n\t"
         "eor	r3, r3, lr, lsl #1\n\t"
         /* XOR t[1] into s[x*5+1] */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r4, [sp, #8]\n\t"
         "ldr	r5, [sp, #12]\n\t"
 #else
         "ldrd	r4, r5, [sp, #8]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r6, [sp, #48]\n\t"
         "ldr	r7, [sp, #52]\n\t"
 #else
         "ldrd	r6, r7, [sp, #48]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r8, [sp, #88]\n\t"
         "ldr	r9, [sp, #92]\n\t"
 #else
         "ldrd	r8, r9, [sp, #88]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [sp, #128]\n\t"
         "ldr	r11, [sp, #132]\n\t"
 #else
@@ -1704,25 +1704,25 @@ void BlockSha3(word64* state_p)
         "eor	r11, r11, r3\n\t"
         "eor	r12, r12, r2\n\t"
         "eor	lr, lr, r3\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r4, [sp, #8]\n\t"
         "str	r5, [sp, #12]\n\t"
 #else
         "strd	r4, r5, [sp, #8]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r6, [sp, #48]\n\t"
         "str	r7, [sp, #52]\n\t"
 #else
         "strd	r6, r7, [sp, #48]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r8, [sp, #88]\n\t"
         "str	r9, [sp, #92]\n\t"
 #else
         "strd	r8, r9, [sp, #88]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r10, [sp, #128]\n\t"
         "str	r11, [sp, #132]\n\t"
 #else
@@ -1731,13 +1731,13 @@ void BlockSha3(word64* state_p)
         "str	r12, [sp, #168]\n\t"
         "str	lr, [sp, #172]\n\t"
         /* Calc t[3] */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r2, [%[state], #16]\n\t"
         "ldr	r3, [%[state], #20]\n\t"
 #else
         "ldrd	r2, r3, [%[state], #16]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r4, [%[state], #32]\n\t"
         "ldr	r5, [%[state], #36]\n\t"
 #else
@@ -1748,25 +1748,25 @@ void BlockSha3(word64* state_p)
         "eor	r2, r2, r4, lsl #1\n\t"
         "eor	r3, r3, r5, lsl #1\n\t"
         /* XOR t[3] into s[x*5+3] */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r4, [sp, #24]\n\t"
         "ldr	r5, [sp, #28]\n\t"
 #else
         "ldrd	r4, r5, [sp, #24]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r6, [sp, #64]\n\t"
         "ldr	r7, [sp, #68]\n\t"
 #else
         "ldrd	r6, r7, [sp, #64]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r8, [sp, #104]\n\t"
         "ldr	r9, [sp, #108]\n\t"
 #else
         "ldrd	r8, r9, [sp, #104]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [sp, #144]\n\t"
         "ldr	r11, [sp, #148]\n\t"
 #else
@@ -1784,25 +1784,25 @@ void BlockSha3(word64* state_p)
         "eor	r11, r11, r3\n\t"
         "eor	r12, r12, r2\n\t"
         "eor	lr, lr, r3\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r4, [sp, #24]\n\t"
         "str	r5, [sp, #28]\n\t"
 #else
         "strd	r4, r5, [sp, #24]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r6, [sp, #64]\n\t"
         "str	r7, [sp, #68]\n\t"
 #else
         "strd	r6, r7, [sp, #64]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r8, [sp, #104]\n\t"
         "str	r9, [sp, #108]\n\t"
 #else
         "strd	r8, r9, [sp, #104]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r10, [sp, #144]\n\t"
         "str	r11, [sp, #148]\n\t"
 #else
@@ -1811,13 +1811,13 @@ void BlockSha3(word64* state_p)
         "str	r12, [sp, #184]\n\t"
         "str	lr, [sp, #188]\n\t"
         /* Calc t[4] */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r2, [%[state], #24]\n\t"
         "ldr	r3, [%[state], #28]\n\t"
 #else
         "ldrd	r2, r3, [%[state], #24]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r4, [%[state]]\n\t"
         "ldr	r5, [%[state], #4]\n\t"
 #else
@@ -1828,25 +1828,25 @@ void BlockSha3(word64* state_p)
         "eor	r2, r2, r4, lsl #1\n\t"
         "eor	r3, r3, r5, lsl #1\n\t"
         /* XOR t[4] into s[x*5+4] */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r4, [sp, #32]\n\t"
         "ldr	r5, [sp, #36]\n\t"
 #else
         "ldrd	r4, r5, [sp, #32]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r6, [sp, #72]\n\t"
         "ldr	r7, [sp, #76]\n\t"
 #else
         "ldrd	r6, r7, [sp, #72]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r8, [sp, #112]\n\t"
         "ldr	r9, [sp, #116]\n\t"
 #else
         "ldrd	r8, r9, [sp, #112]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [sp, #152]\n\t"
         "ldr	r11, [sp, #156]\n\t"
 #else
@@ -1864,25 +1864,25 @@ void BlockSha3(word64* state_p)
         "eor	r11, r11, r3\n\t"
         "eor	r12, r12, r2\n\t"
         "eor	lr, lr, r3\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r4, [sp, #32]\n\t"
         "str	r5, [sp, #36]\n\t"
 #else
         "strd	r4, r5, [sp, #32]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r6, [sp, #72]\n\t"
         "str	r7, [sp, #76]\n\t"
 #else
         "strd	r6, r7, [sp, #72]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r8, [sp, #112]\n\t"
         "str	r9, [sp, #116]\n\t"
 #else
         "strd	r8, r9, [sp, #112]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r10, [sp, #152]\n\t"
         "str	r11, [sp, #156]\n\t"
 #else
@@ -1892,31 +1892,31 @@ void BlockSha3(word64* state_p)
         "str	lr, [sp, #196]\n\t"
         /* Row Mix */
         /* Row 0 */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r2, [sp]\n\t"
         "ldr	r3, [sp, #4]\n\t"
 #else
         "ldrd	r2, r3, [sp]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r4, [sp, #48]\n\t"
         "ldr	r5, [sp, #52]\n\t"
 #else
         "ldrd	r4, r5, [sp, #48]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r6, [sp, #96]\n\t"
         "ldr	r7, [sp, #100]\n\t"
 #else
         "ldrd	r6, r7, [sp, #96]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r8, [sp, #144]\n\t"
         "ldr	r9, [sp, #148]\n\t"
 #else
         "ldrd	r8, r9, [sp, #144]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [sp, #192]\n\t"
         "ldr	r11, [sp, #196]\n\t"
 #else
@@ -1969,7 +1969,7 @@ void BlockSha3(word64* state_p)
         "str	r12, [%[state], #32]\n\t"
         "str	lr, [%[state], #36]\n\t"
         /* Get constant */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [r1]\n\t"
         "ldr	r11, [r1, #4]\n\t"
 #else
@@ -1986,31 +1986,31 @@ void BlockSha3(word64* state_p)
         "str	r12, [%[state]]\n\t"
         "str	lr, [%[state], #4]\n\t"
         /* Row 1 */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r2, [sp, #24]\n\t"
         "ldr	r3, [sp, #28]\n\t"
 #else
         "ldrd	r2, r3, [sp, #24]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r4, [sp, #72]\n\t"
         "ldr	r5, [sp, #76]\n\t"
 #else
         "ldrd	r4, r5, [sp, #72]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r6, [sp, #80]\n\t"
         "ldr	r7, [sp, #84]\n\t"
 #else
         "ldrd	r6, r7, [sp, #80]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r8, [sp, #128]\n\t"
         "ldr	r9, [sp, #132]\n\t"
 #else
         "ldrd	r8, r9, [sp, #128]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [sp, #176]\n\t"
         "ldr	r11, [sp, #180]\n\t"
 #else
@@ -2074,31 +2074,31 @@ void BlockSha3(word64* state_p)
         "str	r12, [%[state], #40]\n\t"
         "str	lr, [%[state], #44]\n\t"
         /* Row 2 */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r2, [sp, #8]\n\t"
         "ldr	r3, [sp, #12]\n\t"
 #else
         "ldrd	r2, r3, [sp, #8]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r4, [sp, #56]\n\t"
         "ldr	r5, [sp, #60]\n\t"
 #else
         "ldrd	r4, r5, [sp, #56]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r6, [sp, #104]\n\t"
         "ldr	r7, [sp, #108]\n\t"
 #else
         "ldrd	r6, r7, [sp, #104]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r8, [sp, #152]\n\t"
         "ldr	r9, [sp, #156]\n\t"
 #else
         "ldrd	r8, r9, [sp, #152]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [sp, #160]\n\t"
         "ldr	r11, [sp, #164]\n\t"
 #else
@@ -2160,31 +2160,31 @@ void BlockSha3(word64* state_p)
         "str	r12, [%[state], #80]\n\t"
         "str	lr, [%[state], #84]\n\t"
         /* Row 3 */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r2, [sp, #32]\n\t"
         "ldr	r3, [sp, #36]\n\t"
 #else
         "ldrd	r2, r3, [sp, #32]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r4, [sp, #40]\n\t"
         "ldr	r5, [sp, #44]\n\t"
 #else
         "ldrd	r4, r5, [sp, #40]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r6, [sp, #88]\n\t"
         "ldr	r7, [sp, #92]\n\t"
 #else
         "ldrd	r6, r7, [sp, #88]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r8, [sp, #136]\n\t"
         "ldr	r9, [sp, #140]\n\t"
 #else
         "ldrd	r8, r9, [sp, #136]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [sp, #184]\n\t"
         "ldr	r11, [sp, #188]\n\t"
 #else
@@ -2248,31 +2248,31 @@ void BlockSha3(word64* state_p)
         "str	r12, [%[state], #120]\n\t"
         "str	lr, [%[state], #124]\n\t"
         /* Row 4 */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r2, [sp, #16]\n\t"
         "ldr	r3, [sp, #20]\n\t"
 #else
         "ldrd	r2, r3, [sp, #16]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r4, [sp, #64]\n\t"
         "ldr	r5, [sp, #68]\n\t"
 #else
         "ldrd	r4, r5, [sp, #64]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r6, [sp, #112]\n\t"
         "ldr	r7, [sp, #116]\n\t"
 #else
         "ldrd	r6, r7, [sp, #112]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r8, [sp, #120]\n\t"
         "ldr	r9, [sp, #124]\n\t"
 #else
         "ldrd	r8, r9, [sp, #120]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [sp, #168]\n\t"
         "ldr	r11, [sp, #172]\n\t"
 #else
@@ -2347,10 +2347,10 @@ void BlockSha3(word64* state_p)
     );
 }
 
-#endif /* WOLFSSL_ARMASM_NO_NEON */
+#endif /* CI_ARMASM_NO_NEON */
 #endif /* !__aarch64__ && __arm__ && !__thumb__ */
-#endif /* WOLFSSL_ARMASM */
+#endif /* CI_ARMASM */
 #endif /* !defined(__aarch64__) && defined(__arm__) && !defined(__thumb__) */
-#endif /* WOLFSSL_ARMASM */
+#endif /* CI_ARMASM */
 
-#endif /* WOLFSSL_ARMASM_INLINE */
+#endif /* CI_ARMASM_INLINE */

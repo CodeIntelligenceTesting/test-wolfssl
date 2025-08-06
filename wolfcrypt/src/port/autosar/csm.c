@@ -1,15 +1,15 @@
 /* csm.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,18 +24,18 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/version.h>
-#include <wolfssl/wolfcrypt/port/autosar/Csm.h>
-#include <wolfssl/wolfcrypt/port/autosar/CryIf.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/version.h>
+#include <ci/wolfcrypt/port/autosar/Csm.h>
+#include <ci/wolfcrypt/port/autosar/CryIf.h>
 
-#ifdef WOLFSSL_AUTOSAR
-#ifndef NO_WOLFSSL_AUTOSAR_CSM
+#ifdef CI_AUTOSAR
+#ifndef NO_CI_AUTOSAR_CSM
 
 
 /* AutoSAR 4.4 */
-/* basic shim layer to plug in wolfSSL crypto */
+/* basic shim layer to plug in cI crypto */
 
 #ifndef REDIRECTION_CONFIG
 Crypto_JobRedirectionInfoType redirect = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
@@ -124,27 +124,27 @@ void ReportToDET(int err)
     if (CsmDevErrorDetect == 1) {
         switch (err) {
             case CSM_E_PARAM_POINTER:
-                WOLFSSL_MSG("AutoSAR CSM_E_PARAM_POINTER error");
+                CI_MSG("AutoSAR CSM_E_PARAM_POINTER error");
                 break;
 
             case CSM_E_SMALL_BUFFER:
-                WOLFSSL_MSG("AutoSAR CSM_E_SMALL_BUFFER error");
+                CI_MSG("AutoSAR CSM_E_SMALL_BUFFER error");
                 break;
 
             case CSM_E_UNINT:
-                WOLFSSL_MSG("AutoSAR CSM_E_UNINT error");
+                CI_MSG("AutoSAR CSM_E_UNINT error");
                 break;
 
             case CSM_E_INIT_FAILED:
-                WOLFSSL_MSG("AutoSAR CSM_E_INIT_FAILED error");
+                CI_MSG("AutoSAR CSM_E_INIT_FAILED error");
                 break;
 
             case CSM_E_PROCESSING_MODE:
-                WOLFSSL_MSG("AutoSAR CSM_E_PROCESSING_MODE error");
+                CI_MSG("AutoSAR CSM_E_PROCESSING_MODE error");
                 break;
 
             default:
-                WOLFSSL_MSG("AutoSAR Unknown error");
+                CI_MSG("AutoSAR Unknown error");
         }
     }
 }
@@ -163,9 +163,9 @@ void Csm_GetVersionInfo(Std_VersionInfoType* version)
     if (version != NULL) {
         version->vendorID = 0; /* no vendor or module ID */
         version->moduleID = 0;
-        version->sw_major_version = (LIBWOLFSSL_VERSION_HEX >> 24) & 0xFFF;
-        version->sw_minor_version = (LIBWOLFSSL_VERSION_HEX >> 12) & 0xFFF;
-        version->sw_patch_version = (LIBWOLFSSL_VERSION_HEX) & 0xFFF;
+        version->sw_major_version = (LIBCI_VERSION_HEX >> 24) & 0xFFF;
+        version->sw_minor_version = (LIBCI_VERSION_HEX >> 12) & 0xFFF;
+        version->sw_patch_version = (LIBCI_VERSION_HEX) & 0xFFF;
     }
 }
 
@@ -179,10 +179,10 @@ static Std_ReturnType CreateAndRunJobType(uint32 id,
         const uint8* data, uint32 dataSz, uint8* out, uint32* outSz,
         Crypto_OperationModeType mode)
 {
-    WOLFSSL_JOBIO   jobIO;
-    WOLFSSL_JOBTYPE jobType;
+    CI_JOBIO   jobIO;
+    CI_JOBTYPE jobType;
 
-    XMEMSET(&jobIO, 0, sizeof(WOLFSSL_JOBIO));
+    XMEMSET(&jobIO, 0, sizeof(CI_JOBIO));
     jobIO.inputPtr    = data;
     jobIO.inputLength = dataSz;
     jobIO.outputPtr   = out;
@@ -239,7 +239,7 @@ static Std_ReturnType Csm_CBC_Operation(uint32 id, Crypto_OperationModeType mode
 Std_ReturnType Csm_Encrypt(uint32 id, Crypto_OperationModeType mode,
         const uint8* data, uint32 dataSz, uint8* out, uint32* outSz)
 {
-    WOLFSSL_ENTER("Csm_Encrypt");
+    CI_ENTER("Csm_Encrypt");
     return Csm_CBC_Operation(id, mode, data, dataSz, out, outSz,CRYPTO_ENCRYPT);
 }
 
@@ -249,7 +249,7 @@ Std_ReturnType Csm_Encrypt(uint32 id, Crypto_OperationModeType mode,
 Std_ReturnType Csm_Decrypt(uint32 id, Crypto_OperationModeType mode,
         const uint8* data, uint32 dataSz, uint8* out, uint32* outSz)
 {
-    WOLFSSL_ENTER("Csm_Decrypt");
+    CI_ENTER("Csm_Decrypt");
     return Csm_CBC_Operation(id, mode, data, dataSz, out, outSz,CRYPTO_DECRYPT);
 }
 
@@ -293,6 +293,6 @@ Std_ReturnType Csm_KeyElementSet(uint32 keyId, uint32 eId,
     return CryIf_KeyElementSet(keyId, eId, key, keySz);
 }
 
-#endif /* NO_WOLFSSL_AUTOSAR_CSM */
-#endif /* WOLFSSL_AUTOSAR */
+#endif /* NO_CI_AUTOSAR_CSM */
+#endif /* CI_AUTOSAR */
 

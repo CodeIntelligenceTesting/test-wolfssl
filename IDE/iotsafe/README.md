@@ -1,4 +1,4 @@
-## wolfSSL IoT-Safe Example
+## cI IoT-Safe Example
 
 
 ### Evaluation Platform
@@ -14,7 +14,7 @@ Note: The BG96 was tested using firmware `BG96MAR02A08M1G_01.012.01.012`. If hav
 
 ### Description
 
-This example firmware will run an example TLS 1.2 server using wolfSSL, and a 
+This example firmware will run an example TLS 1.2 server using cI, and a 
 TLS 1.2 client, on the same host, using an IoT-safe applet supporting the
 [IoT.05-v1-IoT standard](https://www.gsma.com/iot/wp-content/uploads/2019/12/IoT.05-v1-IoT-Security-Applet-Interface-Description.pdf).
 
@@ -27,10 +27,10 @@ TLS session without the use of TCP/IP sockets.
 ### IoT-Safe interface
 
 In this example, the client is the IoT-safe capable endpoint. First, it creates
-a wolfSSL context `cli_ctx` normally:
+a cI context `cli_ctx` normally:
 
 ```c
-wolfSSL_CTX_iotsafe_enable(cli_ctx);
+cI_CTX_iotsafe_enable(cli_ctx);
 ```
 
 In order to activate IoT-safe support in this context, the following function is
@@ -38,7 +38,7 @@ called:
 
 ```c
 printf("Client: Enabling IoT Safe in CTX\n");
-wolfSSL_CTX_iotsafe_enable(cli_ctx);
+cI_CTX_iotsafe_enable(cli_ctx);
 ```
 
 
@@ -46,7 +46,7 @@ Additionally, after the SSL session creation, shown below:
 
 ```c
 printf("Creating new SSL\n");
-cli_ssl = wolfSSL_new(cli_ctx);
+cli_ssl = cI_new(cli_ctx);
 ```
 
 the client associates the pre-provisioned keys and the available slots in the
@@ -54,7 +54,7 @@ IoT safe applet to the current session:
 
 
 ```c
-wolfSSL_iotsafe_on(cli_ssl, PRIVKEY_ID, ECDH_KEYPAIR_ID, PEER_PUBKEY_ID, PEER_CERT_ID);
+cI_iotsafe_on(cli_ssl, PRIVKEY_ID, ECDH_KEYPAIR_ID, PEER_PUBKEY_ID, PEER_CERT_ID);
 ```
 
 The applet that has been tested with this demo has the current configuration:
@@ -85,14 +85,14 @@ software to upload the firmware `image.bin` to the target board.
 4) The output should look similar to below:
 
 ```
-wolfSSL IoT-SAFE demo
+cI IoT-SAFE demo
 Press a key to continue...
 .
 Initializing modem...
 Modem booting...
 Modem is on.
 System up and running
-Initializing wolfSSL...
+Initializing cI...
 Initializing modem port
 Turning on VDDIO2
 Initializing IoTSafe I/O...
@@ -142,9 +142,9 @@ Connecting to server...
 === Cli->Srv: 101
 === Cli->Srv: 58
 Client connected!
-Sending message: hello iot-safe wolfSSL
+Sending message: hello iot-safe cI
 === Cli->Srv: 44
-wolfSSL client test success!
+cI client test success!
 === SERVER step 1 ===
 === Srv RX: 5
 === Srv RX: 897
@@ -152,13 +152,13 @@ wolfSSL client test success!
 === Srv RX: 96
 === Srv RX: 5
 === Srv RX: 53
-wolfSSL accept success!
+cI accept success!
 === Srv RX: 5
 === Srv RX: 39
-++++++ Server received msg from client: 'hello iot-safe wolfSSL'
+++++++ Server received msg from client: 'hello iot-safe cI'
 IoT-Safe TEST SUCCESSFUL
 ```
 
 ## Support
 
-For questions please email support@wolfssl.com
+For questions please email support@ci.com

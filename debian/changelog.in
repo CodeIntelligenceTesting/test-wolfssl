@@ -1,7 +1,7 @@
-wolfssl (@VERSION@) stable; urgency=medium
+ci (@VERSION@) stable; urgency=medium
 
   * For a full changelog see
-    https://github.com/wolfSSL/wolfssl/blob/master/ChangeLog.md
+    https://github.com/cI/ci/blob/master/ChangeLog.md
 
- -- wolfSSL <support@wolfssl.com>  @WOLFSSL_BUILD_DATE@
+ -- cI <support@ci.com>  @CI_BUILD_DATE@
 

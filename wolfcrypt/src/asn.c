@@ -1,15 +1,15 @@
 /* asn.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -38,14 +38,14 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 /*
 ASN Options:
  * NO_ASN_TIME_CHECK: Disables ASN time checks (avoiding the ASN_BEFORE_DATE_E
  * and ASN_AFTER_DATE_E errors). Safer ways to avoid date errors would be to
- * set the WOLFSSL_LOAD_FLAG_DATE_ERR_OKAY flag when calling the _ex versions of
- * cert loading functions or to define the WOLFSSL_NO_OCSP_DATE_CHECK macro to
+ * set the CI_LOAD_FLAG_DATE_ERR_OKAY flag when calling the _ex versions of
+ * cert loading functions or to define the CI_NO_OCSP_DATE_CHECK macro to
  * skip OCSP date errors. Defining NO_ASN_TIME_CHECK will skip ALL date checks
  * and could pose a security risk.
  * NO_ASN_TIME: Disables time parts of the ASN code for systems without an RTC
@@ -53,158 +53,158 @@ ASN Options:
  * IGNORE_NAME_CONSTRAINTS: Skip ASN name checks.
  * ASN_DUMP_OID: Allows dump of OID information for debugging.
  * RSA_DECODE_EXTRA: Decodes extra information in RSA public key.
- * WOLFSSL_CERT_GEN: Cert generation. Saves extra certificate info in GetName.
- * WOLFSSL_NO_ASN_STRICT: Disable strict RFC compliance checks to
+ * CI_CERT_GEN: Cert generation. Saves extra certificate info in GetName.
+ * CI_NO_ASN_STRICT: Disable strict RFC compliance checks to
     restore 3.13.0 behavior.
- * WOLFSSL_NO_OCSP_OPTIONAL_CERTS: Skip optional OCSP certs (responder issuer
+ * CI_NO_OCSP_OPTIONAL_CERTS: Skip optional OCSP certs (responder issuer
     must still be trusted)
- * WOLFSSL_NO_TRUSTED_CERTS_VERIFY: Workaround for situation where entire cert
+ * CI_NO_TRUSTED_CERTS_VERIFY: Workaround for situation where entire cert
     chain is not loaded. This only matches on subject and public key and
     does not perform a PKI validation, so it is not a secure solution.
     Only enabled for OCSP.
- * WOLFSSL_NO_OCSP_ISSUER_CHECK: Can be defined for backwards compatibility to
+ * CI_NO_OCSP_ISSUER_CHECK: Can be defined for backwards compatibility to
     disable checking of https://www.rfc-editor.org/rfc/rfc6960#section-4.2.2.2.
- * WOLFSSL_SMALL_CERT_VERIFY: Verify the certificate signature without using
+ * CI_SMALL_CERT_VERIFY: Verify the certificate signature without using
     DecodedCert. Doubles up on some code but allows smaller dynamic memory
     usage.
- * WOLFSSL_NO_OCSP_DATE_CHECK: Disable date checks for OCSP responses. This
+ * CI_NO_OCSP_DATE_CHECK: Disable date checks for OCSP responses. This
     may be required when the system's real-time clock is not very accurate.
     It is recommended to enforce the nonce check instead if possible.
- * WOLFSSL_NO_CRL_DATE_CHECK: Disable date checks for CRL's.
- * WOLFSSL_NO_CRL_NEXT_DATE: Do not fail if CRL next date is missing
- * WOLFSSL_FORCE_OCSP_NONCE_CHECK: Require nonces to be available in OCSP
+ * CI_NO_CRL_DATE_CHECK: Disable date checks for CRL's.
+ * CI_NO_CRL_NEXT_DATE: Do not fail if CRL next date is missing
+ * CI_FORCE_OCSP_NONCE_CHECK: Require nonces to be available in OCSP
     responses. The nonces are optional and may not be supported by all
     responders. If it can be ensured that the used responder sends nonces this
     option may improve security.
- * WOLFSSL_ASN_TEMPLATE: Encoding and decoding using a template.
- * WOLFSSL_DEBUG_ASN_TEMPLATE: Enables debugging output when using ASN.1
+ * CI_ASN_TEMPLATE: Encoding and decoding using a template.
+ * CI_DEBUG_ASN_TEMPLATE: Enables debugging output when using ASN.1
     templates.
- * WOLFSSL_ASN_TEMPLATE_TYPE_CHECK: Use ASN functions to better test compiler
+ * CI_ASN_TEMPLATE_TYPE_CHECK: Use ASN functions to better test compiler
     type issues for testing
  * CRLDP_VALIDATE_DATA: For ASN template only, validates the reason data
- * WOLFSSL_AKID_NAME: Enable support for full AuthorityKeyIdentifier extension.
+ * CI_AKID_NAME: Enable support for full AuthorityKeyIdentifier extension.
     Only supports copying full AKID from an existing certificate.
- * WOLFSSL_CUSTOM_OID: Enable custom OID support for subject and request
+ * CI_CUSTOM_OID: Enable custom OID support for subject and request
     extensions
- * WOLFSSL_HAVE_ISSUER_NAMES: Store pointers to issuer name components and their
+ * CI_HAVE_ISSUER_NAMES: Store pointers to issuer name components and their
     lengths and encodings.
- * WOLFSSL_SUBJ_DIR_ATTR: Enable support for SubjectDirectoryAttributes
+ * CI_SUBJ_DIR_ATTR: Enable support for SubjectDirectoryAttributes
     extension.
- * WOLFSSL_SUBJ_INFO_ACC: Enable support for SubjectInfoAccess extension.
- * WOLFSSL_FPKI: Enable support for FPKI (Federal PKI) extensions.
- * WOLFSSL_CERT_NAME_ALL: Adds more certificate name capability at the
+ * CI_SUBJ_INFO_ACC: Enable support for SubjectInfoAccess extension.
+ * CI_FPKI: Enable support for FPKI (Federal PKI) extensions.
+ * CI_CERT_NAME_ALL: Adds more certificate name capability at the
     cost of taking up more memory. Adds initials, givenname, dnQualifer for
     example.
  * WC_ASN_HASH_SHA256: Force use of SHA2-256 for the internal hash ID calcs.
- * WOLFSSL_ALLOW_ENCODING_CA_FALSE: Allow encoding BasicConstraints CA:FALSE
+ * CI_ALLOW_ENCODING_CA_FALSE: Allow encoding BasicConstraints CA:FALSE
  *  which is discouraged by X.690 specification - default values shall not
  *  be encoded.
  * NO_TIME_SIGNEDNESS_CHECK: Disabled the time_t signedness check.
 */
 
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/error-crypt.h>
 #ifndef NO_RSA
-    #include <wolfssl/wolfcrypt/rsa.h>
-    #if defined(WOLFSSL_XILINX_CRYPT) || defined(WOLFSSL_CRYPTOCELL)
+    #include <ci/wolfcrypt/rsa.h>
+    #if defined(CI_XILINX_CRYPT) || defined(CI_CRYPTOCELL)
         extern int wc_InitRsaHw(RsaKey* key);
     #endif
 #endif
 
 #ifndef NO_ASN
 
-#include <wolfssl/wolfcrypt/asn.h>
-#include <wolfssl/wolfcrypt/coding.h>
-#include <wolfssl/wolfcrypt/md2.h>
-#include <wolfssl/wolfcrypt/hmac.h>
-#include <wolfssl/wolfcrypt/pwdbased.h>
-#include <wolfssl/wolfcrypt/des3.h>
-#include <wolfssl/wolfcrypt/aes.h>
-#include <wolfssl/wolfcrypt/rc2.h>
-#include <wolfssl/wolfcrypt/wc_encrypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/asn.h>
+#include <ci/wolfcrypt/coding.h>
+#include <ci/wolfcrypt/md2.h>
+#include <ci/wolfcrypt/hmac.h>
+#include <ci/wolfcrypt/pwdbased.h>
+#include <ci/wolfcrypt/des3.h>
+#include <ci/wolfcrypt/aes.h>
+#include <ci/wolfcrypt/rc2.h>
+#include <ci/wolfcrypt/wc_encrypt.h>
+#include <ci/wolfcrypt/logging.h>
 
-#include <wolfssl/wolfcrypt/random.h>
-#include <wolfssl/wolfcrypt/hash.h>
+#include <ci/wolfcrypt/random.h>
+#include <ci/wolfcrypt/hash.h>
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
 #ifndef NO_RC4
-    #include <wolfssl/wolfcrypt/arc4.h>
+    #include <ci/wolfcrypt/arc4.h>
 #endif
 
-#if defined(WOLFSSL_SHA512) || defined(WOLFSSL_SHA384)
-    #include <wolfssl/wolfcrypt/sha512.h>
+#if defined(CI_SHA512) || defined(CI_SHA384)
+    #include <ci/wolfcrypt/sha512.h>
 #endif
 
 #ifndef NO_SHA256
-    #include <wolfssl/wolfcrypt/sha256.h>
+    #include <ci/wolfcrypt/sha256.h>
 #endif
 
 #ifdef HAVE_ECC
-    #include <wolfssl/wolfcrypt/ecc.h>
+    #include <ci/wolfcrypt/ecc.h>
 #endif
 
-#ifdef WOLFSSL_SM2
-    #include <wolfssl/wolfcrypt/sm2.h>
+#ifdef CI_SM2
+    #include <ci/wolfcrypt/sm2.h>
 #endif
 
 #ifdef HAVE_ED25519
-    #include <wolfssl/wolfcrypt/ed25519.h>
+    #include <ci/wolfcrypt/ed25519.h>
 #endif
 #ifdef HAVE_CURVE25519
-    #include <wolfssl/wolfcrypt/curve25519.h>
+    #include <ci/wolfcrypt/curve25519.h>
 #endif
 
 #ifdef HAVE_ED448
-    #include <wolfssl/wolfcrypt/ed448.h>
+    #include <ci/wolfcrypt/ed448.h>
 #endif
 #ifdef HAVE_CURVE448
-    #include <wolfssl/wolfcrypt/curve448.h>
+    #include <ci/wolfcrypt/curve448.h>
 #endif
 
 #if defined(HAVE_FALCON)
-    #include <wolfssl/wolfcrypt/falcon.h>
+    #include <ci/wolfcrypt/falcon.h>
 #endif
 #if defined(HAVE_DILITHIUM)
-    #include <wolfssl/wolfcrypt/dilithium.h>
+    #include <ci/wolfcrypt/dilithium.h>
 #endif
 #if defined(HAVE_SPHINCS)
-    #include <wolfssl/wolfcrypt/sphincs.h>
+    #include <ci/wolfcrypt/sphincs.h>
 #endif
 
-#ifdef WOLFSSL_QNX_CAAM
-    #include <wolfssl/wolfcrypt/port/caam/wolfcaam.h>
+#ifdef CI_QNX_CAAM
+    #include <ci/wolfcrypt/port/caam/wolfcaam.h>
 #endif
 
-#if defined(WOLFSSL_RENESAS_FSPSM_TLS) || defined(WOLFSSL_RENESAS_TSIP_TLS)
-    #include <wolfssl/wolfcrypt/port/Renesas/renesas_cmn.h>
+#if defined(CI_RENESAS_FSPSM_TLS) || defined(CI_RENESAS_TSIP_TLS)
+    #include <ci/wolfcrypt/port/Renesas/renesas_cmn.h>
 #endif
 
 #ifndef NO_DSA
-    #include <wolfssl/wolfcrypt/dsa.h>
+    #include <ci/wolfcrypt/dsa.h>
 #else
     typedef void* DsaKey;
 #endif
 
 #ifdef WOLF_CRYPTO_CB
-    #include <wolfssl/wolfcrypt/cryptocb.h>
+    #include <ci/wolfcrypt/cryptocb.h>
 #endif
 
 #ifndef WOLFCRYPT_ONLY
-    #include <wolfssl/internal.h>
+    #include <ci/internal.h>
 #endif
 
 #if defined(OPENSSL_EXTRA) || defined(OPENSSL_EXTRA_X509_SMALL)
-    #include <wolfssl/openssl/objects.h>
+    #include <ci/openssl/objects.h>
 #endif
 
 #if (defined(OPENSSL_EXTRA) || defined(OPENSSL_EXTRA_X509_SMALL)) && \
         !defined(WOLFCRYPT_ONLY)
-    #define WOLFSSL_X509_NAME_AVAILABLE
+    #define CI_X509_NAME_AVAILABLE
 #endif
 
 #ifdef _MSC_VER
@@ -218,8 +218,8 @@ ASN Options:
     #if !defined(HAVE_SELFTEST) || (defined(HAVE_SELFTEST) && \
                                    (!defined(HAVE_SELFTEST_VERSION) || \
                                     HAVE_SELFTEST_VERSION < 2))
-    #ifndef WOLFSSL_AES_KEY_SIZE_ENUM
-    #define WOLFSSL_AES_KEY_SIZE_ENUM
+    #ifndef CI_AES_KEY_SIZE_ENUM
+    #define CI_AES_KEY_SIZE_ENUM
     enum Asn_Misc {
         AES_IV_SIZE         = 16,
         AES_128_KEY_SIZE    = 16,
@@ -230,7 +230,7 @@ ASN Options:
     #endif /* HAVE_SELFTEST */
 #endif
 
-#if defined(WOLFSSL_ASN_PRINT) || defined(WOLFSSL_DEBUG_ASN_TEMPLATE)
+#if defined(CI_ASN_PRINT) || defined(CI_DEBUG_ASN_TEMPLATE)
 
 /* String representations of tags. */
 static const char* tagString[4][32] = {
@@ -322,7 +322,7 @@ static word32 BytePrecision(word32 value)
 {
     word32 i;
     for (i = (word32)sizeof(value); i; --i)
-        if (value >> ((i - 1) * WOLFSSL_BIT_SIZE))
+        if (value >> ((i - 1) * CI_BIT_SIZE))
             break;
 
     return i;
@@ -337,7 +337,7 @@ static word32 BytePrecision(word32 value)
  * @param [in, out] output  Buffer to encode into.
  * @return  Number of bytes used in encoding.
  */
-WOLFSSL_LOCAL word32 SetASNLength(word32 length, byte* output)
+CI_LOCAL word32 SetASNLength(word32 length, byte* output)
 {
     word32 i = 0;
 
@@ -349,7 +349,7 @@ WOLFSSL_LOCAL word32 SetASNLength(word32 length, byte* output)
         output[i++] = (byte)(BytePrecision(length) | ASN_LONG_LENGTH);
 
         for (j = BytePrecision(length); j; --j) {
-            output[i] = (byte)(length >> ((j - 1) * WOLFSSL_BIT_SIZE));
+            output[i] = (byte)(length >> ((j - 1) * CI_BIT_SIZE));
             i++;
         }
     }
@@ -357,7 +357,7 @@ WOLFSSL_LOCAL word32 SetASNLength(word32 length, byte* output)
     return i;
 }
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* Calculate the size of a DER encoded length value.
  *
  *    0 ->  2^7-1: <length byte>.
@@ -382,8 +382,8 @@ static word32 SizeASNLength(word32 length)
     (1 + SizeASNLength(length))
 #endif
 
-#ifdef WOLFSSL_ASN_TEMPLATE
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_ASN_TEMPLATE
+#ifdef CI_SMALL_STACK
     /* Declare the variable that is the dynamic data for decoding BER data.
      *
      * @param [in] name  Variable name to declare.
@@ -566,14 +566,14 @@ static word32 SizeASNLength(word32 length)
 #endif
 
 
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     /* Enable this when debugging the parsing or creation of ASN.1 data. */
     #if 0
-        #define WOLFSSL_DEBUG_ASN_TEMPLATE
+        #define CI_DEBUG_ASN_TEMPLATE
     #endif
 #endif
 
-#ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
+#ifdef CI_DEBUG_ASN_TEMPLATE
 
 #include <stdarg.h>
 
@@ -581,12 +581,12 @@ static word32 SizeASNLength(word32 length)
  *
  * @param [in] <va_args>  printf style arguments.
  */
-#define WOLFSSL_MSG_VSNPRINTF(...)                    \
+#define CI_MSG_VSNPRINTF(...)                    \
     do {                                              \
       char line[81];                                  \
       snprintf(line, sizeof(line) - 1, __VA_ARGS__);  \
       line[sizeof(line) - 1] = '\0';                  \
-      WOLFSSL_MSG(line);                              \
+      CI_MSG(line);                              \
     }                                                 \
     while (0)
 #endif
@@ -685,8 +685,8 @@ int SizeASN_Items(const ASNItem* asn, ASNSetData *data, int count, int* encSz)
     word32 dataLen;
     int    length;
 
-#ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
-    WOLFSSL_ENTER("SizeASN_Items");
+#ifdef CI_DEBUG_ASN_TEMPLATE
+    CI_ENTER("SizeASN_Items");
 #endif
 
     for (i = count - 1; i >= 0; i--) {
@@ -706,7 +706,7 @@ int SizeASN_Items(const ASNItem* asn, ASNSetData *data, int count, int* encSz)
             case ASN_DATA_TYPE_WORD16:
                 len = SizeASN_Num(data[i].data.u16, 16, asn[i].tag);
                 break;
-        #ifdef WOLFSSL_ASN_TEMPLATE_NEED_SET_INT32
+        #ifdef CI_ASN_TEMPLATE_NEED_SET_INT32
             /* Not used yet! */
             case ASN_DATA_TYPE_WORD32:
                 len = SizeASN_Num(data[i].data.u32, 32, asn[i].tag);
@@ -773,11 +773,11 @@ int SizeASN_Items(const ASNItem* asn, ASNSetData *data, int count, int* encSz)
                 }
                 break;
 
-        #ifdef DEBUG_WOLFSSL
+        #ifdef DEBUG_CI
             default:
-            #ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
-                WOLFSSL_MSG_VSNPRINTF("%2d: %d", i, data[i].dataType);
-                WOLFSSL_MSG("Bad data type");
+            #ifdef CI_DEBUG_ASN_TEMPLATE
+                CI_MSG_VSNPRINTF("%2d: %d", i, data[i].dataType);
+                CI_MSG("Bad data type");
             #endif
                 return BAD_STATE_E;
         #endif
@@ -790,8 +790,8 @@ int SizeASN_Items(const ASNItem* asn, ASNSetData *data, int count, int* encSz)
         /* Set the offset to the current size - used in writing DER. */
         data[i].offset = sz;
 
-    #ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
-        WOLFSSL_MSG_VSNPRINTF("%2d: %4d %4d %c %*s %-16s", i,
+    #ifdef CI_DEBUG_ASN_TEMPLATE
+        CI_MSG_VSNPRINTF("%2d: %4d %4d %c %*s %-16s", i,
                 data[i].offset, data[i].length, asn[i].constructed ? '+' : ' ',
                 asn[i].depth, "", TagString(asn[i].tag));
     #endif
@@ -884,8 +884,8 @@ int SetASN_Items(const ASNItem* asn, ASNSetData *data, int count, byte* output)
     word32 idx;
     byte*  out;
 
-#ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
-    WOLFSSL_ENTER("SetASN_Items");
+#ifdef CI_DEBUG_ASN_TEMPLATE
+    CI_ENTER("SetASN_Items");
 #endif
 
     /* Offset of first item is the total length.
@@ -909,8 +909,8 @@ int SetASN_Items(const ASNItem* asn, ASNSetData *data, int count, byte* output)
                          (asn[i].constructed ? ASN_CONSTRUCTED : 0);
         }
 
-    #ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
-        WOLFSSL_MSG_VSNPRINTF("%2d: %4d %4d %c %*s %-16s", i,
+    #ifdef CI_DEBUG_ASN_TEMPLATE
+        CI_MSG_VSNPRINTF("%2d: %4d %4d %c %*s %-16s", i,
                 sz - data[i].offset,
                 data[i].length, asn[i].constructed ? '+' : ' ', asn[i].depth,
                 "", TagString(asn[i].tag));
@@ -924,7 +924,7 @@ int SetASN_Items(const ASNItem* asn, ASNSetData *data, int count, byte* output)
             case ASN_DATA_TYPE_WORD16:
                 SetASN_Num(data[i].data.u16, 16, out, asn[i].tag);
                 break;
-        #ifdef WOLFSSL_ASN_TEMPLATE_NEED_SET_INT32
+        #ifdef CI_ASN_TEMPLATE_NEED_SET_INT32
             /* Not used yet! */
             case ASN_DATA_TYPE_WORD32:
                 SetASN_Num(data[i].data.u32, 32, out, asn[i].tag);
@@ -946,7 +946,7 @@ int SetASN_Items(const ASNItem* asn, ASNSetData *data, int count, byte* output)
                 /* Encode number in big-endian byte array. */
                 err = mp_to_unsigned_bin(data[i].data.mp, out + idx);
                 if (err != MP_OKAY) {
-                    WOLFSSL_MSG("SetASN_Items: Failed to write mp_int");
+                    CI_MSG("SetASN_Items: Failed to write mp_int");
                     return MP_TO_E;
                 }
                 break;
@@ -1006,10 +1006,10 @@ int SetASN_Items(const ASNItem* asn, ASNSetData *data, int count, byte* output)
                 }
                 break;
 
-        #ifdef DEBUG_WOLFSSL
+        #ifdef DEBUG_CI
             default:
-            #ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
-                WOLFSSL_MSG_VSNPRINTF("Bad data type: %d", data[i].dataType);
+            #ifdef CI_DEBUG_ASN_TEMPLATE
+                CI_MSG_VSNPRINTF("Bad data type: %d", data[i].dataType);
             #endif
                 return BAD_STATE_E;
         #endif
@@ -1050,15 +1050,15 @@ static int GetASN_Integer(const byte* input, word32 idx, int length,
     (defined(HAVE_FIPS_VERSION) && (HAVE_FIPS_VERSION > 2))
     /* Check contents consist of one or more octets. */
     if (length == 0) {
-        WOLFSSL_MSG("Zero length INTEGER not allowed");
+        CI_MSG("Zero length INTEGER not allowed");
         return ASN_PARSE_E;
     }
 #endif
     if (input[idx] == 0) {
         /* Check leading zero byte required. */
         if ((length > 1) && ((input[idx + 1] & 0x80) == 0)) {
-            WOLFSSL_MSG("Zero not required on INTEGER");
-        #ifndef WOLFSSL_ASN_INT_LEAD_0_ANY
+            CI_MSG("Zero not required on INTEGER");
+        #ifndef CI_ASN_INT_LEAD_0_ANY
             return ASN_PARSE_E;
         #endif
         }
@@ -1068,17 +1068,17 @@ static int GetASN_Integer(const byte* input, word32 idx, int length,
      */
     else if ((length > 1) && (input[idx] == 0xff) &&
              ((input[idx + 1] & 0x80) != 0)) {
-        WOLFSSL_MSG("Bad INTEGER encoding of negative");
-    #ifndef WOLFSSL_ASN_INT_LEAD_0_ANY
+        CI_MSG("Bad INTEGER encoding of negative");
+    #ifndef CI_ASN_INT_LEAD_0_ANY
         return ASN_EXPECT_0_E;
-    #endif /* WOLFSSL_ASN_INT_LEAD_0_ANY */
+    #endif /* CI_ASN_INT_LEAD_0_ANY */
     }
     /* Check whether a leading zero byte was required. */
     else if (positive && (input[idx] & 0x80)) {
-        WOLFSSL_MSG("INTEGER is negative");
-    #ifndef WOLFSSL_ASN_INT_LEAD_0_ANY
+        CI_MSG("INTEGER is negative");
+    #ifndef CI_ASN_INT_LEAD_0_ANY
         return ASN_EXPECT_0_E;
-    #endif /* WOLFSSL_ASN_INT_LEAD_0_ANY */
+    #endif /* CI_ASN_INT_LEAD_0_ANY */
     }
 
     return 0;
@@ -1098,24 +1098,24 @@ static int GetASN_BitString(const byte* input, word32 idx, int length)
     (defined(HAVE_FIPS_VERSION) && (HAVE_FIPS_VERSION > 2))
     /* Check contents consist of one or more octets. */
     if (length == 0) {
-    #ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
-        WOLFSSL_MSG("Zero length BIT STRING not allowed");
+    #ifdef CI_DEBUG_ASN_TEMPLATE
+        CI_MSG("Zero length BIT STRING not allowed");
     #endif
         return ASN_PARSE_E;
     }
 #endif
     /* Ensure unused bits value is valid range. */
     if (input[idx] > 7) {
-    #ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
-        WOLFSSL_MSG_VSNPRINTF("BIT STRING unused bits too big: %d > 7",
+    #ifdef CI_DEBUG_ASN_TEMPLATE
+        CI_MSG_VSNPRINTF("BIT STRING unused bits too big: %d > 7",
                 input[idx]);
     #endif
         return ASN_PARSE_E;
     }
     /* Ensure unused bits are zero. */
     if ((byte)(input[idx + (word32)length - 1] << (8 - input[idx])) != 0) {
-    #ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
-        WOLFSSL_MSG_VSNPRINTF("BIT STRING unused bits used: %d %02x",
+    #ifdef CI_DEBUG_ASN_TEMPLATE
+        CI_MSG_VSNPRINTF("BIT STRING unused bits used: %d %02x",
                 input[idx], input[idx + length - 1]);
     #endif
         return ASN_PARSE_E;
@@ -1124,7 +1124,7 @@ static int GetASN_BitString(const byte* input, word32 idx, int length)
     return 0;
 }
 
-#ifndef WOLFSSL_NO_ASN_STRICT
+#ifndef CI_NO_ASN_STRICT
 /* Check a UTF8STRING's data is valid.
  *
  * @param [in] input   BER encoded data.
@@ -1155,7 +1155,7 @@ static int GetASN_UTF8String(const byte* input, word32 idx, int length)
             cnt = 3;
         }
         else {
-            WOLFSSL_MSG("Invalid character in UTF8STRING\n");
+            CI_MSG("Invalid character in UTF8STRING\n");
             ret = ASN_PARSE_E;
             break;
         }
@@ -1166,13 +1166,13 @@ static int GetASN_UTF8String(const byte* input, word32 idx, int length)
         for (; cnt > 0; cnt--) {
             /* Check we have enough data. */
             if ((int)i == length) {
-                WOLFSSL_MSG("Missing character in UTF8STRING\n");
+                CI_MSG("Missing character in UTF8STRING\n");
                 ret = ASN_PARSE_E;
                 break;
             }
             /* Check following byte has top bit set. */
             if ((input[idx + i] & 0x80) != 0x80) {
-                WOLFSSL_MSG("Invalid character in UTF8STRING\n");
+                CI_MSG("Invalid character in UTF8STRING\n");
                 ret = ASN_PARSE_E;
                 break;
             }
@@ -1200,10 +1200,10 @@ static int GetASN_ObjectId(const byte* input, word32 idx, int length)
 
     /* OID data must be at least 3 bytes. */
     if (length < 3) {
-    #ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
-        WOLFSSL_MSG_VSNPRINTF("OID length must be 3 or more: %d", length);
+    #ifdef CI_DEBUG_ASN_TEMPLATE
+        CI_MSG_VSNPRINTF("OID length must be 3 or more: %d", length);
     #else
-        WOLFSSL_MSG("OID length less than 3");
+        CI_MSG("OID length less than 3");
     #endif
         ret = ASN_PARSE_E;
     }
@@ -1211,7 +1211,7 @@ static int GetASN_ObjectId(const byte* input, word32 idx, int length)
      * of a subidentifier. Ensure last octet hasn't got top bit set.
      */
     else if ((input[(int)idx + length - 1] & 0x80) == 0x80) {
-        WOLFSSL_MSG("OID last octet has top bit set");
+        CI_MSG("OID last octet has top bit set");
         ret = ASN_PARSE_E;
     }
 
@@ -1247,8 +1247,8 @@ static int GetASN_StoreData(const ASNItem* asn, ASNGetData* data,
         case ASN_DATA_TYPE_WORD8:
             /* Check data is small enough to fit. */
             if (len != 1) {
-            #ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
-                WOLFSSL_MSG_VSNPRINTF("Expecting one byte: %d", len);
+            #ifdef CI_DEBUG_ASN_TEMPLATE
+                CI_MSG_VSNPRINTF("Expecting one byte: %d", len);
             #endif
                 return ASN_PARSE_E;
             }
@@ -1258,8 +1258,8 @@ static int GetASN_StoreData(const ASNItem* asn, ASNGetData* data,
         case ASN_DATA_TYPE_WORD16:
             /* Check data is small enough to fit. */
             if (len == 0 || len > 2) {
-            #ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
-                WOLFSSL_MSG_VSNPRINTF("Expecting 1 or 2 bytes: %d", len);
+            #ifdef CI_DEBUG_ASN_TEMPLATE
+                CI_MSG_VSNPRINTF("Expecting 1 or 2 bytes: %d", len);
             #endif
                 return ASN_PARSE_E;
             }
@@ -1273,8 +1273,8 @@ static int GetASN_StoreData(const ASNItem* asn, ASNGetData* data,
         case ASN_DATA_TYPE_WORD32:
             /* Check data is small enough to fit. */
             if (len == 0 || len > 4) {
-            #ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
-                WOLFSSL_MSG_VSNPRINTF("Expecting 1 to 4 bytes: %d", len);
+            #ifdef CI_DEBUG_ASN_TEMPLATE
+                CI_MSG_VSNPRINTF("Expecting 1 to 4 bytes: %d", len);
             #endif
                 return ASN_PARSE_E;
             }
@@ -1289,8 +1289,8 @@ static int GetASN_StoreData(const ASNItem* asn, ASNGetData* data,
         case ASN_DATA_TYPE_BUFFER:
             /* Check buffer is big enough to hold data. */
             if (len > (int)*data->data.buffer.length) {
-            #ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
-                WOLFSSL_MSG_VSNPRINTF("Buffer too small for data: %d %d", len,
+            #ifdef CI_DEBUG_ASN_TEMPLATE
+                CI_MSG_VSNPRINTF("Buffer too small for data: %d %d", len,
                         *data->data.buffer.length);
             #endif
                 return ASN_PARSE_E;
@@ -1303,16 +1303,16 @@ static int GetASN_StoreData(const ASNItem* asn, ASNGetData* data,
         case ASN_DATA_TYPE_EXP_BUFFER:
             /* Check data is same size expected. */
             if (len != (int)data->data.ref.length) {
-            #ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
-                WOLFSSL_MSG_VSNPRINTF("Data not expected length: %d %d", len,
+            #ifdef CI_DEBUG_ASN_TEMPLATE
+                CI_MSG_VSNPRINTF("Data not expected length: %d %d", len,
                         data->data.ref.length);
             #endif
                 return ASN_PARSE_E;
             }
             /* Check data is same as expected. */
             if (XMEMCMP(data->data.ref.data, input + idx, (size_t)len) != 0) {
-            #ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
-                WOLFSSL_MSG("Data not as expected");
+            #ifdef CI_DEBUG_ASN_TEMPLATE
+                CI_MSG("Data not as expected");
             #endif
                 return ASN_PARSE_E;
             }
@@ -1322,8 +1322,8 @@ static int GetASN_StoreData(const ASNItem* asn, ASNGetData* data,
         case ASN_DATA_TYPE_MP_POS_NEG:
             /* Initialize mp_int and read in big-endian byte array. */
             if (mp_init(data->data.mp) != MP_OKAY) {
-            #ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
-                WOLFSSL_MSG_VSNPRINTF("Failed to init mp: %p", data->data.mp);
+            #ifdef CI_DEBUG_ASN_TEMPLATE
+                CI_MSG_VSNPRINTF("Failed to init mp: %p", data->data.mp);
             #endif
                 return MP_INIT_E;
             }
@@ -1332,8 +1332,8 @@ static int GetASN_StoreData(const ASNItem* asn, ASNGetData* data,
             err = mp_read_unsigned_bin(data->data.mp, (byte*)input + idx,
                                        (word32)len);
             if (err != 0) {
-            #ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
-                WOLFSSL_MSG_VSNPRINTF("Failed to read mp: %d", err);
+            #ifdef CI_DEBUG_ASN_TEMPLATE
+                CI_MSG_VSNPRINTF("Failed to read mp: %d", err);
             #endif
                 mp_clear(data->data.mp);
                 return ASN_GETINT_E;
@@ -1342,15 +1342,15 @@ static int GetASN_StoreData(const ASNItem* asn, ASNGetData* data,
             err = wc_bigint_from_unsigned_bin(&data->data.mp->raw, input + idx,
                     len);
             if (err != 0) {
-            #ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
-                WOLFSSL_MSG_VSNPRINTF("Failed to create bigint: %d", err);
+            #ifdef CI_DEBUG_ASN_TEMPLATE
+                CI_MSG_VSNPRINTF("Failed to create bigint: %d", err);
             #endif
                 mp_clear(data->data.mp);
                 return ASN_GETINT_E;
             }
         #endif /* HAVE_WOLF_BIGINT */
 
-        #ifdef WOLFSSL_SP_INT_NEGATIVE
+        #ifdef CI_SP_INT_NEGATIVE
             /* Don't always read as positive. */
             if ((data->dataType == ASN_DATA_TYPE_MP_POS_NEG) && (!zeroPadded) &&
                 (input[idx] & 0x80)) {
@@ -1358,13 +1358,13 @@ static int GetASN_StoreData(const ASNItem* asn, ASNGetData* data,
                     data->data.mp->sign = MP_NEG;
                 #else
                     #ifdef OPENSSL_EXTRA
-                        /* public API wolfSSL_ASN1_INTEGER_get() depends
+                        /* public API cI_ASN1_INTEGER_get() depends
                          * indirectly on negative bignum handling here.
                          */
                         #error OPENSSL_EXTRA requires negative bignum support.
                     #endif
-                    #ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
-                    WOLFSSL_MSG_VSNPRINTF("ASN negative integer without bignum support.");
+                    #ifdef CI_DEBUG_ASN_TEMPLATE
+                    CI_MSG_VSNPRINTF("ASN negative integer without bignum support.");
                     #endif
                     mp_clear(data->data.mp);
                     return ASN_GETINT_E;
@@ -1381,8 +1381,8 @@ static int GetASN_StoreData(const ASNItem* asn, ASNGetData* data,
                 if (data->data.choice[i] == data->tag)
                     break;
             if (data->data.choice[i] == 0) {
-            #ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
-                WOLFSSL_MSG("Tag didn't match a choice");
+            #ifdef CI_DEBUG_ASN_TEMPLATE
+                CI_MSG("Tag didn't match a choice");
             #endif
                 return ASN_PARSE_E;
             }
@@ -1397,8 +1397,8 @@ static int GetASN_StoreData(const ASNItem* asn, ASNGetData* data,
             if (asn->tag == ASN_BOOLEAN) {
                 /* BOOLEAN has only one byte of data in BER. */
                 if (len != 1) {
-                #ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
-                    WOLFSSL_MSG_VSNPRINTF("BOOLEAN length too long: %d", len);
+                #ifdef CI_DEBUG_ASN_TEMPLATE
+                    CI_MSG_VSNPRINTF("BOOLEAN length too long: %d", len);
                 #endif
                     return ASN_PARSE_E;
                 }
@@ -1411,8 +1411,8 @@ static int GetASN_StoreData(const ASNItem* asn, ASNGetData* data,
             if (asn->tag == ASN_TAG_NULL) {
                 /* NULL has no data in BER. */
                 if (len != 0) {
-                #ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
-                    WOLFSSL_MSG_VSNPRINTF("NULL length too long: %d", len);
+                #ifdef CI_DEBUG_ASN_TEMPLATE
+                    CI_MSG_VSNPRINTF("NULL length too long: %d", len);
                 #endif
                     return ASN_EXPECT_0_E;
                 }
@@ -1428,8 +1428,8 @@ static int GetASN_StoreData(const ASNItem* asn, ASNGetData* data,
                 err = GetOID(input + idx, &oidIdx, &data->data.oid.sum,
                         data->data.oid.type, len);
                 if (err < 0) {
-                #ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
-                    WOLFSSL_MSG_VSNPRINTF("OID check failed: %d", err);
+                #ifdef CI_DEBUG_ASN_TEMPLATE
+                    CI_MSG_VSNPRINTF("OID check failed: %d", err);
                 #endif
                     return err;
                 }
@@ -1441,11 +1441,11 @@ static int GetASN_StoreData(const ASNItem* asn, ASNGetData* data,
             data->data.ref.length = (word32)len;
             break;
 
-    #ifdef DEBUG_WOLFSSL
+    #ifdef DEBUG_CI
         default:
             /* Bad ASN data type. */
-        #ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
-            WOLFSSL_MSG_VSNPRINTF("Bad data type: %d", data->dataType);
+        #ifdef CI_DEBUG_ASN_TEMPLATE
+            CI_MSG_VSNPRINTF("Bad data type: %d", data->dataType);
         #endif
             return BAD_STATE_E;
     #endif
@@ -1499,8 +1499,8 @@ int GetASN_Items(const ASNItem* asn, ASNGetData *data, int count, int complete,
     /* Integer had a zero prepended. */
     int    zeroPadded;
 
-#ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
-    WOLFSSL_ENTER("GetASN_Items");
+#ifdef CI_DEBUG_ASN_TEMPLATE
+    CI_ENTER("GetASN_Items");
 #endif
 
     /* Set the end index at each depth to be the length. */
@@ -1518,9 +1518,9 @@ int GetASN_Items(const ASNItem* asn, ASNGetData *data, int count, int complete,
         data[i].length = 0;
         /* Get current item depth. */
         depth = asn[i].depth;
-    #ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
+    #ifdef CI_DEBUG_ASN_TEMPLATE
         if (depth > GET_ASN_MAX_DEPTH) {
-            WOLFSSL_MSG("Depth in template too large");
+            CI_MSG("Depth in template too large");
             return ASN_PARSE_E;
         }
     #endif
@@ -1559,20 +1559,20 @@ int GetASN_Items(const ASNItem* asn, ASNGetData *data, int count, int complete,
 
             /* Check for end of data. */
             if (idx == length) {
-        #ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
-                WOLFSSL_MSG_VSNPRINTF(
+        #ifdef CI_DEBUG_ASN_TEMPLATE
+                CI_MSG_VSNPRINTF(
                     "%2d: %4d %4d %c %*s %-16s%*s  (index past end)",
                     i, data[i].offset, data[i].length,
                     asn[i].constructed ? '+' : ' ', asn[i].depth, "",
                     TagString(asn[i].tag), 6 - asn[i].depth, "");
-                WOLFSSL_MSG_VSNPRINTF("Index past end of data: %d %d", idx,
+                CI_MSG_VSNPRINTF("Index past end of data: %d %d", idx,
                         length);
         #endif
                 return BUFFER_E;
             }
-        #ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
+        #ifdef CI_DEBUG_ASN_TEMPLATE
             /* Show expected versus found. */
-            WOLFSSL_MSG_VSNPRINTF(
+            CI_MSG_VSNPRINTF(
                 "%2d: %4d %4d %c %*s %-16s%*s  Tag=0x%02x (%s)",
                 i, data[i].offset, data[i].length,
                 asn[i].constructed ? '+' : ' ', asn[i].depth, "",
@@ -1581,8 +1581,8 @@ int GetASN_Items(const ASNItem* asn, ASNGetData *data, int count, int complete,
         #endif
             /* Check for end of data at this depth. */
             if (idx == endIdx[depth]) {
-            #ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
-                WOLFSSL_MSG_VSNPRINTF("Index past outer item: %d %d", idx,
+            #ifdef CI_DEBUG_ASN_TEMPLATE
+                CI_MSG_VSNPRINTF("Index past outer item: %d %d", idx,
                         endIdx[depth]);
             #endif
                 return ASN_PARSE_E;
@@ -1590,21 +1590,21 @@ int GetASN_Items(const ASNItem* asn, ASNGetData *data, int count, int complete,
 
             /* Expecting an OBJECT_ID */
             if (asn[i].tag == ASN_OBJECT_ID) {
-            #ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
-                WOLFSSL_MSG("Expecting OBJECT ID");
+            #ifdef CI_DEBUG_ASN_TEMPLATE
+                CI_MSG("Expecting OBJECT ID");
             #endif
                 return ASN_OBJECT_ID_E;
             }
             /* Expecting a BIT_STRING */
             if (asn[i].tag == ASN_BIT_STRING) {
-            #ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
-                WOLFSSL_MSG("Expecting BIT STRING");
+            #ifdef CI_DEBUG_ASN_TEMPLATE
+                CI_MSG("Expecting BIT STRING");
             #endif
                 return ASN_BITSTR_E;
             }
             /* Not the expected tag. */
-        #ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
-            WOLFSSL_MSG("Bad tag");
+        #ifdef CI_DEBUG_ASN_TEMPLATE
+            CI_MSG("Bad tag");
         #endif
             return ASN_PARSE_E;
         }
@@ -1615,18 +1615,18 @@ int GetASN_Items(const ASNItem* asn, ASNGetData *data, int count, int complete,
             int constructed = (input[idx] & ASN_CONSTRUCTED) == ASN_CONSTRUCTED;
             /* Check constructed match expected for non-choice ASN.1 item. */
             if (asn[i].constructed != constructed) {
-            #ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
-                WOLFSSL_MSG_VSNPRINTF(
+            #ifdef CI_DEBUG_ASN_TEMPLATE
+                CI_MSG_VSNPRINTF(
                         "%2d: %4d %4d %c %*s %-16s%*s  Tag=0x%02x (%s)",
                         i, data[i].offset, data[i].length,
                         asn[i].constructed ? '+' : ' ', asn[i].depth, "",
                         TagString(asn[i].tag), 6 - asn[i].depth, "",
                         input[idx], TagString(input[idx]));
                 if (!constructed) {
-                    WOLFSSL_MSG("Not constructed");
+                    CI_MSG("Not constructed");
                 }
                 else {
-                    WOLFSSL_MSG("Not expected to be constructed");
+                    CI_MSG("Not expected to be constructed");
                 }
             #endif
                 return ASN_PARSE_E;
@@ -1636,8 +1636,8 @@ int GetASN_Items(const ASNItem* asn, ASNGetData *data, int count, int complete,
         idx++;
         /* Get the encoded length. */
         if (GetASN_Length(input, &idx, &len, endIdx[depth], 1) < 0) {
-        #ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
-            WOLFSSL_MSG_VSNPRINTF("%2d: idx=%d len=%d end=%d", i, idx, len,
+        #ifdef CI_DEBUG_ASN_TEMPLATE
+            CI_MSG_VSNPRINTF("%2d: idx=%d len=%d end=%d", i, idx, len,
                     endIdx[depth]);
         #endif
             return ASN_PARSE_E;
@@ -1651,8 +1651,8 @@ int GetASN_Items(const ASNItem* asn, ASNGetData *data, int count, int complete,
             choiceMet[choice - 2] = 1;
         }
 
-    #ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
-        WOLFSSL_MSG_VSNPRINTF("%2d: %4d %4d %c %*s %-16s", i,
+    #ifdef CI_DEBUG_ASN_TEMPLATE
+        CI_MSG_VSNPRINTF("%2d: %4d %4d %c %*s %-16s", i,
                 data[i].offset, data[i].length, asn[i].constructed ? '+' : ' ',
                 asn[i].depth, "", TagString(data[i].tag));
     #endif
@@ -1683,7 +1683,7 @@ int GetASN_Items(const ASNItem* asn, ASNGetData *data, int count, int complete,
             idx++;
             len--;
         }
-    #ifndef WOLFSSL_NO_ASN_STRICT
+    #ifndef CI_NO_ASN_STRICT
         else if ((asn[i].tag == ASN_UTF8STRING) ||
                  (data[i].tag == ASN_UTF8STRING)) {
             /* Check validity of data. */
@@ -1733,8 +1733,8 @@ int GetASN_Items(const ASNItem* asn, ASNGetData *data, int count, int complete,
         /* When expecting ASN.1 items to completely use data, check we did. */
         for (j = depth; j > minDepth; j--) {
             if (idx < endIdx[j]) {
-            #ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
-                WOLFSSL_MSG_VSNPRINTF(
+            #ifdef CI_DEBUG_ASN_TEMPLATE
+                CI_MSG_VSNPRINTF(
                     "More data in constructed item at depth: %d", j - 1);
             #endif
                 return ASN_PARSE_E;
@@ -1745,8 +1745,8 @@ int GetASN_Items(const ASNItem* asn, ASNGetData *data, int count, int complete,
     /* Check all choices where met - found an item for them. */
     for (j = 0; j < GET_ASN_MAX_CHOICES; j++) {
         if (choiceMet[j] == 0) {
-        #ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
-            WOLFSSL_MSG_VSNPRINTF("No choice seen: %d", j + 2);
+        #ifdef CI_DEBUG_ASN_TEMPLATE
+            CI_MSG_VSNPRINTF("No choice seen: %d", j + 2);
         #endif
             return ASN_PARSE_E;
         }
@@ -1758,7 +1758,7 @@ int GetASN_Items(const ASNItem* asn, ASNGetData *data, int count, int complete,
     return 0;
 }
 
-#ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
+#ifdef CI_DEBUG_ASN_TEMPLATE
 /* Calculate the size of the DER encoding.
  *
  * Call SetASN_Items() to write encoding to a buffer.
@@ -1773,7 +1773,7 @@ int GetASN_Items(const ASNItem* asn, ASNGetData *data, int count, int complete,
 static int SizeASN_ItemsDebug(const char* name, const ASNItem* asn,
     ASNSetData *data, int count, int* encSz)
 {
-    WOLFSSL_MSG_VSNPRINTF("TEMPLATE: %s", name);
+    CI_MSG_VSNPRINTF("TEMPLATE: %s", name);
     return SizeASN_Items(asn, data, count, encSz);
 }
 
@@ -1794,7 +1794,7 @@ static int SizeASN_ItemsDebug(const char* name, const ASNItem* asn,
 static int SetASN_ItemsDebug(const char* name, const ASNItem* asn,
     ASNSetData *data, int count, byte* output)
 {
-    WOLFSSL_MSG_VSNPRINTF("TEMPLATE: %s", name);
+    CI_MSG_VSNPRINTF("TEMPLATE: %s", name);
     return SetASN_Items(asn, data, count, output);
 }
 
@@ -1827,7 +1827,7 @@ static int GetASN_ItemsDebug(const char* name, const ASNItem* asn,
     ASNGetData *data, int count, int complete, const byte* input,
     word32* inOutIdx, word32 maxIdx)
 {
-    WOLFSSL_MSG_VSNPRINTF("TEMPLATE: %s", name);
+    CI_MSG_VSNPRINTF("TEMPLATE: %s", name);
     return GetASN_Items(asn, data, count, complete, input, inOutIdx, maxIdx);
 }
 
@@ -1889,7 +1889,7 @@ static int GetASN_ItemsDebug(const char* name, const ASNItem* asn,
  */
 #define GetASN_Items(asn, data, count, complete, input, inOutIdx, maxIdx)  \
     GetASN_ItemsDebug(#asn, asn, data, count, complete, input, inOutIdx, maxIdx)
-#endif /* WOLFSSL_DEBUG_ASN_TEMPLATE */
+#endif /* CI_DEBUG_ASN_TEMPLATE */
 
 /* Decode a BER encoded constructed sequence.
  *
@@ -1934,7 +1934,7 @@ static int GetASN_Sequence(const byte* input, word32* inOutIdx, int* len,
 }
 
 
-#ifdef WOLFSSL_ASN_TEMPLATE_TYPE_CHECK
+#ifdef CI_ASN_TEMPLATE_TYPE_CHECK
 /* Setup ASN data item to get an 8-bit number.
  *
  * @param [in] dataASN  Dynamic ASN data item.
@@ -2177,7 +2177,7 @@ void SetASN_OID(ASNSetData *dataASN, int oid, int oidType)
     dataASN->data.buffer.data = OidFromId(oid, oidType,
                                                   &dataASN->data.buffer.length);
 }
-#endif /* WOLFSSL_ASN_TEMPLATE_TYPE_CHECK */
+#endif /* CI_ASN_TEMPLATE_TYPE_CHECK */
 
 #ifdef CRLDP_VALIDATE_DATA
 /* Get the data of the BIT_STRING as a 16-bit number.
@@ -2204,8 +2204,8 @@ static int GetASN_BitString_Int16Bit(ASNGetData* dataASN, word16* val)
 
         /* Check the data is usable. */
         if (length == 0 || length > 2) {
-#ifdef WOLFSSL_DEBUG_ASN_TEMPLATE
-            WOLFSSL_MSG_VSNPRINTF("Expecting 1 or 2 bytes: %d", length);
+#ifdef CI_DEBUG_ASN_TEMPLATE
+            CI_MSG_VSNPRINTF("Expecting 1 or 2 bytes: %d", length);
 #endif
             ret = ASN_PARSE_E;
         }
@@ -2222,7 +2222,7 @@ static int GetASN_BitString_Int16Bit(ASNGetData* dataASN, word16* val)
 }
 #endif /* CRLDP_VALIDATE_DATA */
 
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 
 
 /* Decode the BER/DER length field.
@@ -2274,7 +2274,7 @@ int GetLength_ex(const byte* input, word32* inOutIdx, int* len, word32 maxIdx,
     /* Check there is at least one byte available containing length information.
      */
     if ((idx + 1) > maxIdx) {
-        WOLFSSL_MSG("GetLength - bad index on input");
+        CI_MSG("GetLength - bad index on input");
         return BUFFER_E;
     }
 
@@ -2298,7 +2298,7 @@ int GetLength_ex(const byte* input, word32* inOutIdx, int* len, word32 maxIdx,
         }
         /* Only support up to the number of bytes that fit into return var. */
         else if (bytes > (int)sizeof(length)) {
-            WOLFSSL_MSG("GetLength - overlong data length spec");
+            CI_MSG("GetLength - overlong data length spec");
             return ASN_PARSE_E;
         }
         else {
@@ -2307,7 +2307,7 @@ int GetLength_ex(const byte* input, word32* inOutIdx, int* len, word32 maxIdx,
 
         /* Check the number of bytes required are available. */
         if ((idx + (word32)bytes) > maxIdx) {
-            WOLFSSL_MSG("GetLength - bad long length");
+            CI_MSG("GetLength - bad long length");
             return BUFFER_E;
         }
 
@@ -2332,7 +2332,7 @@ int GetLength_ex(const byte* input, word32* inOutIdx, int* len, word32 maxIdx,
 
     /* When requested, check the buffer has at least length bytes left. */
     if (check && ((idx + (word32)length) > maxIdx)) {
-        WOLFSSL_MSG("GetLength - value exceeds buffer length");
+        CI_MSG("GetLength - value exceeds buffer length");
         return BUFFER_E;
     }
 
@@ -2375,7 +2375,7 @@ int GetASNTag(const byte* input, word32* inOutIdx, byte* tag, word32 maxIdx)
         /* Get index and ensure space for tag. */
         idx = *inOutIdx;
         if (idx + ASN_TAG_SZ > maxIdx) {
-            WOLFSSL_MSG("Buffer too small for ASN tag");
+            CI_MSG("Buffer too small for ASN tag");
             ret = BUFFER_E;
         }
     }
@@ -2433,13 +2433,13 @@ static int GetASNHeader_ex(const byte* input, byte tag, word32* inOutIdx,
     if (ret == 0 && tag == ASN_OBJECT_ID) {
         if (length < 3) {
             /* OID data must be at least 3 bytes. */
-            WOLFSSL_MSG("OID length less than 3");
+            CI_MSG("OID length less than 3");
             ret = ASN_PARSE_E;
         }
         else if ((input[(int)idx + length - 1] & 0x80) == 0x80) {
             /* Last octet of a sub-identifier has bit 8 clear. Last octet must be
             * last of a subidentifier. Ensure last octet hasn't got top bit set. */
-            WOLFSSL_MSG("OID last octet has top bit set");
+            CI_MSG("OID last octet has top bit set");
             ret = ASN_PARSE_E;
         }
     }
@@ -2477,7 +2477,7 @@ static int GetASNHeader(const byte* input, byte tag, word32* inOutIdx, int* len,
     return GetASNHeader_ex(input, tag, inOutIdx, len, maxIdx, 1);
 }
 
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
 static int GetHeader(const byte* input, byte* tag, word32* inOutIdx, int* len,
                      word32 maxIdx, int check)
 {
@@ -2574,7 +2574,7 @@ int GetSet_ex(const byte* input, word32* inOutIdx, int* len,
                         maxIdx, check);
 }
 
-#if !defined(WOLFSSL_ASN_TEMPLATE) || defined(HAVE_OCSP)
+#if !defined(CI_ASN_TEMPLATE) || defined(HAVE_OCSP)
 /* Decode the BER/DER encoded NULL.
  *
  * No data in a NULL ASN.1 item.
@@ -2615,7 +2615,7 @@ static int GetASNNull(const byte* input, word32* inOutIdx, word32 maxIdx)
 }
 #endif
 
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
 /* Set the DER/BER encoding of the ASN.1 NULL element.
  *
  * output  Buffer to write into.
@@ -2631,7 +2631,7 @@ static int SetASNNull(byte* output)
 #endif
 
 #ifndef NO_CERTS
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
 /* Get the DER/BER encoding of an ASN.1 BOOLEAN.
  *
  * input     Buffer holding DER/BER encoded data.
@@ -2704,13 +2704,13 @@ int GetASNInt(const byte* input, word32* inOutIdx, int* len,
         return ret;
 
     if (*len > 0) {
-#ifndef WOLFSSL_ASN_INT_LEAD_0_ANY
+#ifndef CI_ASN_INT_LEAD_0_ANY
         /* check for invalid padding on negative integer.
          * c.f. X.690 (ISO/IEC 8825-2:2003 (E)) 10.4.6; RFC 5280 4.1
          */
         if (*len > 1) {
             if ((input[*inOutIdx] == 0xff) && (input[*inOutIdx + 1] & 0x80)) {
-                WOLFSSL_MSG("Bad INTEGER encoding of negative");
+                CI_MSG("Bad INTEGER encoding of negative");
                 return ASN_EXPECT_0_E;
             }
         }
@@ -2721,9 +2721,9 @@ int GetASNInt(const byte* input, word32* inOutIdx, int* len,
             (*inOutIdx)++;
             (*len)--;
 
-#ifndef WOLFSSL_ASN_INT_LEAD_0_ANY
+#ifndef CI_ASN_INT_LEAD_0_ANY
             if (*len > 0 && (input[*inOutIdx] & 0x80) == 0) {
-                WOLFSSL_MSG("INTEGER is negative");
+                CI_MSG("INTEGER is negative");
                 return ASN_EXPECT_0_E;
             }
 #endif
@@ -2733,7 +2733,7 @@ int GetASNInt(const byte* input, word32* inOutIdx, int* len,
     return 0;
 }
 
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
 #ifndef NO_CERTS
 /* Get the DER/BER encoding of an ASN.1 INTEGER that has a value of no more than
  * 7 bits.
@@ -2812,14 +2812,14 @@ static int GetInteger16Bit(const byte* input, word32* inOutIdx, word32 maxIdx)
     return n;
 }
 #endif /* WC_RSA_PSS && !NO_RSA */
-#endif /* !WOLFSSL_ASN_TEMPLATE */
+#endif /* !CI_ASN_TEMPLATE */
 
 #if !defined(NO_DSA) && !defined(NO_SHA)
 static const char sigSha1wDsaName[] = "SHAwDSA";
 static const char sigSha256wDsaName[] = "SHA256wDSA";
 #endif /* NO_DSA */
 #ifndef NO_RSA
-#ifdef WOLFSSL_MD2
+#ifdef CI_MD2
     static const char  sigMd2wRsaName[] = "md2WithRSAEncryption";
 #endif
 #ifndef NO_MD5
@@ -2828,29 +2828,29 @@ static const char sigSha256wDsaName[] = "SHA256wDSA";
 #ifndef NO_SHA
     static const char  sigSha1wRsaName[] = "sha1WithRSAEncryption";
 #endif
-#ifdef WOLFSSL_SHA224
+#ifdef CI_SHA224
     static const char sigSha224wRsaName[] = "sha224WithRSAEncryption";
 #endif
 #ifndef NO_SHA256
     static const char sigSha256wRsaName[] = "sha256WithRSAEncryption";
 #endif
-#ifdef WOLFSSL_SHA384
+#ifdef CI_SHA384
     static const char sigSha384wRsaName[] = "sha384WithRSAEncryption";
 #endif
-#ifdef WOLFSSL_SHA512
+#ifdef CI_SHA512
     static const char sigSha512wRsaName[] = "sha512WithRSAEncryption";
 #endif
-#ifdef WOLFSSL_SHA3
-#ifndef WOLFSSL_NOSHA3_224
+#ifdef CI_SHA3
+#ifndef CI_NOSHA3_224
     static const char sigSha3_224wRsaName[] = "sha3_224WithRSAEncryption";
 #endif
-#ifndef WOLFSSL_NOSHA3_256
+#ifndef CI_NOSHA3_256
     static const char sigSha3_256wRsaName[] = "sha3_256WithRSAEncryption";
 #endif
-#ifndef WOLFSSL_NOSHA3_384
+#ifndef CI_NOSHA3_384
     static const char sigSha3_384wRsaName[] = "sha3_384WithRSAEncryption";
 #endif
-#ifndef WOLFSSL_NOSHA3_512
+#ifndef CI_NOSHA3_512
     static const char sigSha3_512wRsaName[] = "sha3_512WithRSAEncryption";
 #endif
 #endif
@@ -2862,29 +2862,29 @@ static const char sigSha256wDsaName[] = "SHA256wDSA";
 #ifndef NO_SHA
     static const char sigSha1wEcdsaName[] = "SHAwECDSA";
 #endif
-#ifdef WOLFSSL_SHA224
+#ifdef CI_SHA224
     static const char sigSha224wEcdsaName[] = "SHA224wECDSA";
 #endif
 #ifndef NO_SHA256
     static const char sigSha256wEcdsaName[] = "SHA256wECDSA";
 #endif
-#ifdef WOLFSSL_SHA384
+#ifdef CI_SHA384
     static const char sigSha384wEcdsaName[] = "SHA384wECDSA";
 #endif
-#ifdef WOLFSSL_SHA512
+#ifdef CI_SHA512
     static const char sigSha512wEcdsaName[] = "SHA512wECDSA";
 #endif
-#ifdef WOLFSSL_SHA3
-#ifndef WOLFSSL_NOSHA3_224
+#ifdef CI_SHA3
+#ifndef CI_NOSHA3_224
     static const char sigSha3_224wEcdsaName[] = "SHA3_224wECDSA";
 #endif
-#ifndef WOLFSSL_NOSHA3_256
+#ifndef CI_NOSHA3_256
     static const char sigSha3_256wEcdsaName[] = "SHA3_256wECDSA";
 #endif
-#ifndef WOLFSSL_NOSHA3_384
+#ifndef CI_NOSHA3_384
     static const char sigSha3_384wEcdsaName[] = "SHA3_384wECDSA";
 #endif
-#ifndef WOLFSSL_NOSHA3_512
+#ifndef CI_NOSHA3_512
     static const char sigSha3_512wEcdsaName[] = "SHA3_512wECDSA";
 #endif
 #endif
@@ -2905,7 +2905,7 @@ const char* GetSigName(int oid) {
             return sigSha256wDsaName;
     #endif /* NO_DSA && NO_SHA */
     #ifndef NO_RSA
-        #ifdef WOLFSSL_MD2
+        #ifdef CI_MD2
         case CTC_MD2wRSA:
             return sigMd2wRsaName;
         #endif
@@ -2917,7 +2917,7 @@ const char* GetSigName(int oid) {
         case CTC_SHAwRSA:
             return sigSha1wRsaName;
         #endif
-        #ifdef WOLFSSL_SHA224
+        #ifdef CI_SHA224
         case CTC_SHA224wRSA:
             return sigSha224wRsaName;
         #endif
@@ -2925,28 +2925,28 @@ const char* GetSigName(int oid) {
         case CTC_SHA256wRSA:
             return sigSha256wRsaName;
         #endif
-        #ifdef WOLFSSL_SHA384
+        #ifdef CI_SHA384
         case CTC_SHA384wRSA:
             return sigSha384wRsaName;
         #endif
-        #ifdef WOLFSSL_SHA512
+        #ifdef CI_SHA512
         case CTC_SHA512wRSA:
             return sigSha512wRsaName;
         #endif
-        #ifdef WOLFSSL_SHA3
-        #ifndef WOLFSSL_NOSHA3_224
+        #ifdef CI_SHA3
+        #ifndef CI_NOSHA3_224
         case CTC_SHA3_224wRSA:
             return sigSha3_224wRsaName;
         #endif
-        #ifndef WOLFSSL_NOSHA3_256
+        #ifndef CI_NOSHA3_256
         case CTC_SHA3_256wRSA:
             return sigSha3_256wRsaName;
         #endif
-        #ifndef WOLFSSL_NOSHA3_384
+        #ifndef CI_NOSHA3_384
         case CTC_SHA3_384wRSA:
             return sigSha3_384wRsaName;
         #endif
-        #ifndef WOLFSSL_NOSHA3_512
+        #ifndef CI_NOSHA3_512
         case CTC_SHA3_512wRSA:
             return sigSha3_512wRsaName;
         #endif
@@ -2961,7 +2961,7 @@ const char* GetSigName(int oid) {
         case CTC_SHAwECDSA:
             return sigSha1wEcdsaName;
         #endif
-        #ifdef WOLFSSL_SHA224
+        #ifdef CI_SHA224
         case CTC_SHA224wECDSA:
             return sigSha224wEcdsaName;
         #endif
@@ -2969,28 +2969,28 @@ const char* GetSigName(int oid) {
         case CTC_SHA256wECDSA:
             return sigSha256wEcdsaName;
         #endif
-        #ifdef WOLFSSL_SHA384
+        #ifdef CI_SHA384
         case CTC_SHA384wECDSA:
             return sigSha384wEcdsaName;
         #endif
-        #ifdef WOLFSSL_SHA512
+        #ifdef CI_SHA512
         case CTC_SHA512wECDSA:
             return sigSha512wEcdsaName;
         #endif
-        #ifdef WOLFSSL_SHA3
-        #ifndef WOLFSSL_NOSHA3_224
+        #ifdef CI_SHA3
+        #ifndef CI_NOSHA3_224
         case CTC_SHA3_224wECDSA:
             return sigSha3_224wEcdsaName;
         #endif
-        #ifndef WOLFSSL_NOSHA3_256
+        #ifndef CI_NOSHA3_256
         case CTC_SHA3_256wECDSA:
             return sigSha3_256wEcdsaName;
         #endif
-        #ifndef WOLFSSL_NOSHA3_384
+        #ifndef CI_NOSHA3_384
         case CTC_SHA3_384wECDSA:
             return sigSha3_384wEcdsaName;
         #endif
-        #ifndef WOLFSSL_NOSHA3_512
+        #ifndef CI_NOSHA3_512
         case CTC_SHA3_512wECDSA:
             return sigSha3_512wEcdsaName;
         #endif
@@ -3002,12 +3002,12 @@ const char* GetSigName(int oid) {
 }
 
 
-#if !defined(WOLFSSL_ASN_TEMPLATE) || defined(HAVE_PKCS7) || \
+#if !defined(CI_ASN_TEMPLATE) || defined(HAVE_PKCS7) || \
     defined(OPENSSL_EXTRA)
 #if !defined(NO_DSA) || defined(HAVE_ECC) || !defined(NO_CERTS) || \
    (!defined(NO_RSA) && \
-        (defined(WOLFSSL_CERT_GEN) || \
-        ((defined(WOLFSSL_KEY_GEN) || defined(OPENSSL_EXTRA)))))
+        (defined(CI_CERT_GEN) || \
+        ((defined(CI_KEY_GEN) || defined(OPENSSL_EXTRA)))))
 /* Set the DER/BER encoding of the ASN.1 INTEGER header.
  *
  * When output is NULL, calculate the header length only.
@@ -3052,10 +3052,10 @@ int SetASNInt(int len, byte firstByte, byte* output)
 #endif
 #endif
 
-#ifndef WOLFSSL_ASN_TEMPLATE
-#if !defined(NO_DSA) || defined(HAVE_ECC) || (defined(WOLFSSL_CERT_GEN) && \
-    !defined(NO_RSA)) || ((defined(WOLFSSL_KEY_GEN) || \
-    (!defined(NO_DH) && defined(WOLFSSL_DH_EXTRA)) || \
+#ifndef CI_ASN_TEMPLATE
+#if !defined(NO_DSA) || defined(HAVE_ECC) || (defined(CI_CERT_GEN) && \
+    !defined(NO_RSA)) || ((defined(CI_KEY_GEN) || \
+    (!defined(NO_DH) && defined(CI_DH_EXTRA)) || \
     defined(OPENSSL_EXTRA)) && !defined(NO_RSA))
 /* Set the DER/BER encoding of the ASN.1 INTEGER element with an mp_int.
  * The number is assumed to be positive.
@@ -3092,9 +3092,9 @@ static int SetASNIntMP(mp_int* n, int maxSz, byte* output)
     return idx;
 }
 #endif
-#endif /* !WOLFSSL_ASN_TEMPLATE */
+#endif /* !CI_ASN_TEMPLATE */
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for an INTEGER. */
 static const ASNItem intASN[] = {
 /* INT */ { 0, ASN_INTEGER, 0, 0, 0 }
@@ -3105,7 +3105,7 @@ enum {
 
 /* Number of items in ASN.1 template for an INTEGER. */
 #define intASN_Length (sizeof(intASN) / sizeof(ASNItem))
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 
 /* Windows header clash for WinCE using GetVersion */
 /* Decode Version - one byte INTEGER.
@@ -3123,7 +3123,7 @@ enum {
 int GetMyVersion(const byte* input, word32* inOutIdx,
                                int* version, word32 maxIdx)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     word32 idx = *inOutIdx;
     byte   tag;
 
@@ -3160,7 +3160,7 @@ int GetMyVersion(const byte* input, word32* inOutIdx,
         ret = num;
     }
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 
 
@@ -3179,7 +3179,7 @@ int GetMyVersion(const byte* input, word32* inOutIdx,
  */
 int GetShortInt(const byte* input, word32* inOutIdx, int* number, word32 maxIdx)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     word32 idx = *inOutIdx;
     word32 len;
     byte   tag;
@@ -3231,7 +3231,7 @@ int GetShortInt(const byte* input, word32* inOutIdx, int* number, word32 maxIdx)
 }
 
 
-#if !defined(WOLFSSL_ASN_TEMPLATE) || defined(HAVE_PKCS8) || \
+#if !defined(CI_ASN_TEMPLATE) || defined(HAVE_PKCS8) || \
      defined(HAVE_PKCS12)
 /* Set small integer, 32 bits or less. DER encoding with no leading 0s
  * returns total amount written including ASN tag and length byte on success */
@@ -3258,17 +3258,17 @@ int SetShortInt(byte* output, word32* inOutIdx, word32 number, word32 maxIdx)
     output[idx++] = (byte)len;
 
     for (i = (int)len - 1; i >= 0; --i)
-        output[idx++] = (byte)(number >> (i * WOLFSSL_BIT_SIZE));
+        output[idx++] = (byte)(number >> (i * CI_BIT_SIZE));
 
     len = idx - *inOutIdx;
     *inOutIdx = idx;
 
     return (int)len;
 }
-#endif /* !WOLFSSL_ASN_TEMPLATE || HAVE_PKCS8 || HAVE_PKCS12 */
+#endif /* !CI_ASN_TEMPLATE || HAVE_PKCS8 || HAVE_PKCS12 */
 #endif /* !NO_PWDBASED */
 
-#if !defined(WOLFSSL_ASN_TEMPLATE) && !defined(NO_CERTS)
+#if !defined(CI_ASN_TEMPLATE) && !defined(NO_CERTS)
 /* May not have one, not an error */
 static int GetExplicitVersion(const byte* input, word32* inOutIdx, int* version,
                               word32 maxIdx)
@@ -3276,7 +3276,7 @@ static int GetExplicitVersion(const byte* input, word32* inOutIdx, int* version,
     word32 idx = *inOutIdx;
     byte tag;
 
-    WOLFSSL_ENTER("GetExplicitVersion");
+    CI_ENTER("GetExplicitVersion");
 
     if (GetASNTag(input, &idx, &tag, maxIdx) != 0)
         return ASN_PARSE_E;
@@ -3289,8 +3289,8 @@ static int GetExplicitVersion(const byte* input, word32* inOutIdx, int* version,
         if (ret >= 0) {
             /* check if version is expected value rfc 5280 4.1 {0, 1, 2} */
             if (*version > MAX_X509_VERSION || *version < MIN_X509_VERSION) {
-                WOLFSSL_MSG("Unexpected certificate version");
-                WOLFSSL_ERROR_VERBOSE(ASN_VERSION_E);
+                CI_MSG("Unexpected certificate version");
+                CI_ERROR_VERBOSE(ASN_VERSION_E);
                 ret = ASN_VERSION_E;
             }
         }
@@ -3322,7 +3322,7 @@ static int GetExplicitVersion(const byte* input, word32* inOutIdx, int* version,
  */
 int GetInt(mp_int* mpi, const byte* input, word32* inOutIdx, word32 maxIdx)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     word32 idx = *inOutIdx;
     int    ret;
     int    length;
@@ -3361,7 +3361,7 @@ int GetInt(mp_int* mpi, const byte* input, word32* inOutIdx, word32 maxIdx)
 #endif
 }
 
-#if (defined(HAVE_ECC) || !defined(NO_DSA)) && !defined(WOLFSSL_ASN_TEMPLATE)
+#if (defined(HAVE_ECC) || !defined(NO_DSA)) && !defined(CI_ASN_TEMPLATE)
 static int GetIntPositive(mp_int* mpi, const byte* input, word32* inOutIdx,
     word32 maxIdx, int initNum)
 {
@@ -3410,9 +3410,9 @@ static int GetIntPositive(mp_int* mpi, const byte* input, word32* inOutIdx,
 
     return 0;
 }
-#endif /* (ECC || !NO_DSA) && !WOLFSSL_ASN_TEMPLATE */
+#endif /* (ECC || !NO_DSA) && !CI_ASN_TEMPLATE */
 
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
 #if !defined(NO_RSA) || !defined(NO_DSA)
 static int SkipInt(const byte* input, word32* inOutIdx, word32 maxIdx)
 {
@@ -3429,9 +3429,9 @@ static int SkipInt(const byte* input, word32* inOutIdx, word32 maxIdx)
     return 0;
 }
 #endif
-#endif /* !WOLFSSL_ASN_TEMPLATE */
+#endif /* !CI_ASN_TEMPLATE */
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for a BIT_STRING. */
 static const ASNItem bitStringASN[] = {
 /* BIT_STR */ { 0, ASN_BIT_STRING, 0, 1, 0 }
@@ -3462,7 +3462,7 @@ enum {
 int CheckBitString(const byte* input, word32* inOutIdx, int* len,
                           word32 maxIdx, int zeroBits, byte* unusedBits)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     word32 idx = *inOutIdx;
     int    length;
     byte   b;
@@ -3480,12 +3480,12 @@ int CheckBitString(const byte* input, word32* inOutIdx, int* len,
 
     /* extra sanity check that length is greater than 0 */
     if (length <= 0) {
-        WOLFSSL_MSG("Error length was 0 in CheckBitString");
+        CI_MSG("Error length was 0 in CheckBitString");
         return BUFFER_E;
     }
 
     if (idx + 1 > maxIdx) {
-        WOLFSSL_MSG("Attempted buffer read larger than input buffer");
+        CI_MSG("Attempted buffer read larger than input buffer");
         return BUFFER_E;
     }
 
@@ -3543,15 +3543,15 @@ int CheckBitString(const byte* input, word32* inOutIdx, int* len,
 /* RSA (with CertGen or KeyGen) OR ECC OR ED25519 OR ED448 (with CertGen or
  * KeyGen) */
 #if (!defined(NO_RSA) && \
-     (defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_KEY_GEN) || \
+     (defined(CI_CERT_GEN) || defined(CI_KEY_GEN) || \
       defined(OPENSSL_EXTRA))) || \
     (defined(HAVE_ECC) && defined(HAVE_ECC_KEY_EXPORT)) || \
     ((defined(HAVE_ED25519) || defined(HAVE_ED448)) && \
-     (defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_KEY_GEN) || \
+     (defined(CI_CERT_GEN) || defined(CI_KEY_GEN) || \
       defined(OPENSSL_EXTRA))) || \
     (defined(WC_ENABLE_ASYM_KEY_EXPORT) && !defined(NO_CERTS)) || \
-    (!defined(NO_DSA) && !defined(HAVE_SELFTEST) && defined(WOLFSSL_KEY_GEN)) || \
-    (!defined(NO_DH) && defined(WOLFSSL_DH_EXTRA))
+    (!defined(NO_DSA) && !defined(HAVE_SELFTEST) && defined(CI_KEY_GEN)) || \
+    (!defined(NO_DH) && defined(CI_DH_EXTRA))
 
 /* Set the DER/BER encoding of the ASN.1 BIT STRING header.
  *
@@ -3820,7 +3820,7 @@ int wc_BerToDer(const byte* ber, word32 berSz, byte* der, word32* derSz)
 {
     int ret = 0;
     word32 i, j;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     IndefItems* indefItems = NULL;
 #else
     IndefItems indefItems[1];
@@ -3832,7 +3832,7 @@ int wc_BerToDer(const byte* ber, word32 berSz, byte* der, word32* derSz)
     if (ber == NULL || derSz == NULL)
         return BAD_FUNC_ARG;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     indefItems = (IndefItems *)XMALLOC(sizeof(IndefItems), NULL,
                                                        DYNAMIC_TYPE_TMP_BUFFER);
     if (indefItems == NULL) {
@@ -4024,7 +4024,7 @@ int wc_BerToDer(const byte* ber, word32 berSz, byte* der, word32* derSz)
         ret = LENGTH_ONLY_E;
     }
 end:
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if (indefItems != NULL) {
         XFREE(indefItems, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     }
@@ -4033,8 +4033,8 @@ end:
 }
 #endif
 
-#ifndef WOLFSSL_ASN_TEMPLATE
-#if defined(WOLFSSL_CERT_EXT) && defined(WOLFSSL_CERT_GEN)
+#ifndef CI_ASN_TEMPLATE
+#if defined(CI_CERT_EXT) && defined(CI_CERT_GEN)
 /* Set the DER/BER encoding of the ASN.1 BIT_STRING with a 16-bit value.
  *
  * val         16-bit value to encode.
@@ -4067,11 +4067,11 @@ static word32 SetBitString16Bit(word16 val, byte* output)
 
     return idx;
 }
-#endif /* WOLFSSL_CERT_EXT || WOLFSSL_CERT_GEN */
-#endif /* !WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_CERT_EXT || CI_CERT_GEN */
+#endif /* !CI_ASN_TEMPLATE */
 
 /* hashType */
-#ifdef WOLFSSL_MD2
+#ifdef CI_MD2
     static const byte hashMd2hOid[] = {42, 134, 72, 134, 247, 13, 2, 2};
 #endif
 #ifndef NO_MD5
@@ -4080,51 +4080,51 @@ static word32 SetBitString16Bit(word16 val, byte* output)
 #ifndef NO_SHA
     static const byte hashSha1hOid[] = {43, 14, 3, 2, 26};
 #endif
-#ifdef WOLFSSL_SHA224
+#ifdef CI_SHA224
     static const byte hashSha224hOid[] = {96, 134, 72, 1, 101, 3, 4, 2, 4};
 #endif
 #ifndef NO_SHA256
     static const byte hashSha256hOid[] = {96, 134, 72, 1, 101, 3, 4, 2, 1};
 #endif
-#ifdef WOLFSSL_SHA384
+#ifdef CI_SHA384
     static const byte hashSha384hOid[] = {96, 134, 72, 1, 101, 3, 4, 2, 2};
 #endif
-#ifdef WOLFSSL_SHA512
+#ifdef CI_SHA512
     static const byte hashSha512hOid[] = {96, 134, 72, 1, 101, 3, 4, 2, 3};
-    #ifndef WOLFSSL_NOSHA512_224
+    #ifndef CI_NOSHA512_224
     static const byte hashSha512_224hOid[] = {96, 134, 72, 1, 101, 3, 4, 2, 5};
     #endif
-    #ifndef WOLFSSL_NOSHA512_256
+    #ifndef CI_NOSHA512_256
     static const byte hashSha512_256hOid[] = {96, 134, 72, 1, 101, 3, 4, 2, 6};
     #endif
 #endif
-#ifdef WOLFSSL_SHA3
-#ifndef WOLFSSL_NOSHA3_224
+#ifdef CI_SHA3
+#ifndef CI_NOSHA3_224
     static const byte hashSha3_224hOid[] = {96, 134, 72, 1, 101, 3, 4, 2, 7};
-#endif /* WOLFSSL_NOSHA3_224 */
-#ifndef WOLFSSL_NOSHA3_256
+#endif /* CI_NOSHA3_224 */
+#ifndef CI_NOSHA3_256
     static const byte hashSha3_256hOid[] = {96, 134, 72, 1, 101, 3, 4, 2, 8};
-#endif /* WOLFSSL_NOSHA3_256 */
-#ifndef WOLFSSL_NOSHA3_384
+#endif /* CI_NOSHA3_256 */
+#ifndef CI_NOSHA3_384
     static const byte hashSha3_384hOid[] = {96, 134, 72, 1, 101, 3, 4, 2, 9};
-#endif /* WOLFSSL_NOSHA3_384 */
-#ifndef WOLFSSL_NOSHA3_512
+#endif /* CI_NOSHA3_384 */
+#ifndef CI_NOSHA3_512
     static const byte hashSha3_512hOid[] = {96, 134, 72, 1, 101, 3, 4, 2, 10};
-#endif /* WOLFSSL_NOSHA3_512 */
-#endif /* WOLFSSL_SHA3 */
+#endif /* CI_NOSHA3_512 */
+#endif /* CI_SHA3 */
 
 /* hmacType */
 #ifndef NO_HMAC
-    #ifdef WOLFSSL_SHA224
+    #ifdef CI_SHA224
     static const byte hmacSha224Oid[] = {42, 134, 72, 134, 247, 13, 2, 8};
     #endif
     #ifndef NO_SHA256
     static const byte hmacSha256Oid[] = {42, 134, 72, 134, 247, 13, 2, 9};
     #endif
-    #ifdef WOLFSSL_SHA384
+    #ifdef CI_SHA384
     static const byte hmacSha384Oid[] = {42, 134, 72, 134, 247, 13, 2, 10};
     #endif
-    #ifdef WOLFSSL_SHA512
+    #ifdef CI_SHA512
     static const byte hmacSha512Oid[] = {42, 134, 72, 134, 247, 13, 2, 11};
     #endif
 #endif
@@ -4135,7 +4135,7 @@ static word32 SetBitString16Bit(word16 val, byte* output)
     static const byte sigSha256wDsaOid[] = {96, 134, 72, 1, 101, 3, 4, 3, 2};
 #endif /* NO_DSA */
 #ifndef NO_RSA
-    #ifdef WOLFSSL_MD2
+    #ifdef CI_MD2
     static const byte sigMd2wRsaOid[] = {42, 134, 72, 134, 247, 13, 1, 1, 2};
     #endif
     #ifndef NO_MD5
@@ -4144,29 +4144,29 @@ static word32 SetBitString16Bit(word16 val, byte* output)
     #ifndef NO_SHA
     static const byte sigSha1wRsaOid[] = {42, 134, 72, 134, 247, 13, 1, 1, 5};
     #endif
-    #ifdef WOLFSSL_SHA224
+    #ifdef CI_SHA224
     static const byte sigSha224wRsaOid[] = {42, 134, 72, 134, 247, 13, 1, 1,14};
     #endif
     #ifndef NO_SHA256
     static const byte sigSha256wRsaOid[] = {42, 134, 72, 134, 247, 13, 1, 1,11};
     #endif
-    #ifdef WOLFSSL_SHA384
+    #ifdef CI_SHA384
     static const byte sigSha384wRsaOid[] = {42, 134, 72, 134, 247, 13, 1, 1,12};
     #endif
-    #ifdef WOLFSSL_SHA512
+    #ifdef CI_SHA512
     static const byte sigSha512wRsaOid[] = {42, 134, 72, 134, 247, 13, 1, 1,13};
     #endif
-    #ifdef WOLFSSL_SHA3
-    #ifndef WOLFSSL_NOSHA3_224
+    #ifdef CI_SHA3
+    #ifndef CI_NOSHA3_224
     static const byte sigSha3_224wRsaOid[] = {96, 134, 72, 1, 101, 3, 4, 3, 13};
     #endif
-    #ifndef WOLFSSL_NOSHA3_256
+    #ifndef CI_NOSHA3_256
     static const byte sigSha3_256wRsaOid[] = {96, 134, 72, 1, 101, 3, 4, 3, 14};
     #endif
-    #ifndef WOLFSSL_NOSHA3_384
+    #ifndef CI_NOSHA3_384
     static const byte sigSha3_384wRsaOid[] = {96, 134, 72, 1, 101, 3, 4, 3, 15};
     #endif
-    #ifndef WOLFSSL_NOSHA3_512
+    #ifndef CI_NOSHA3_512
     static const byte sigSha3_512wRsaOid[] = {96, 134, 72, 1, 101, 3, 4, 3, 16};
     #endif
     #endif
@@ -4178,33 +4178,33 @@ static word32 SetBitString16Bit(word16 val, byte* output)
     #ifndef NO_SHA
     static const byte sigSha1wEcdsaOid[] = {42, 134, 72, 206, 61, 4, 1};
     #endif
-    #ifdef WOLFSSL_SHA224
+    #ifdef CI_SHA224
     static const byte sigSha224wEcdsaOid[] = {42, 134, 72, 206, 61, 4, 3, 1};
     #endif
     #ifndef NO_SHA256
     static const byte sigSha256wEcdsaOid[] = {42, 134, 72, 206, 61, 4, 3, 2};
     #endif
-    #ifdef WOLFSSL_SHA384
+    #ifdef CI_SHA384
     static const byte sigSha384wEcdsaOid[] = {42, 134, 72, 206, 61, 4, 3, 3};
     #endif
-    #ifdef WOLFSSL_SHA512
+    #ifdef CI_SHA512
     static const byte sigSha512wEcdsaOid[] = {42, 134, 72, 206, 61, 4, 3, 4};
     #endif
-    #ifdef WOLFSSL_SHA3
-    #ifndef WOLFSSL_NOSHA3_224
+    #ifdef CI_SHA3
+    #ifndef CI_NOSHA3_224
     static const byte sigSha3_224wEcdsaOid[] = {96, 134, 72, 1, 101, 3, 4, 3, 9};
     #endif
-    #ifndef WOLFSSL_NOSHA3_256
+    #ifndef CI_NOSHA3_256
     static const byte sigSha3_256wEcdsaOid[] = {96, 134, 72, 1, 101, 3, 4, 3, 10};
     #endif
-    #ifndef WOLFSSL_NOSHA3_384
+    #ifndef CI_NOSHA3_384
     static const byte sigSha3_384wEcdsaOid[] = {96, 134, 72, 1, 101, 3, 4, 3, 11};
     #endif
-    #ifndef WOLFSSL_NOSHA3_512
+    #ifndef CI_NOSHA3_512
     static const byte sigSha3_512wEcdsaOid[] = {96, 134, 72, 1, 101, 3, 4, 3, 12};
     #endif
     #endif
-    #if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3)
+    #if defined(CI_SM2) && defined(CI_SM3)
     /* 0x2A, 0x81, 0x1C, 0xCF, 0x55, 0x01, 0x83, 0x75 */
     static const byte sigSm3wSm2Oid[] = {42, 129, 28, 207, 85, 1, 131, 117};
     #endif
@@ -4342,35 +4342,35 @@ static word32 SetBitString16Bit(word16 val, byte* output)
 
 #ifdef HAVE_AES_CBC
 /* blkType */
-    #ifdef WOLFSSL_AES_128
+    #ifdef CI_AES_128
     static const byte blkAes128CbcOid[] = {96, 134, 72, 1, 101, 3, 4, 1, 2};
     #endif
-    #ifdef WOLFSSL_AES_192
+    #ifdef CI_AES_192
     static const byte blkAes192CbcOid[] = {96, 134, 72, 1, 101, 3, 4, 1, 22};
     #endif
-    #ifdef WOLFSSL_AES_256
+    #ifdef CI_AES_256
     static const byte blkAes256CbcOid[] = {96, 134, 72, 1, 101, 3, 4, 1, 42};
     #endif
 #endif /* HAVE_AES_CBC */
 #ifdef HAVE_AESGCM
-    #ifdef WOLFSSL_AES_128
+    #ifdef CI_AES_128
     static const byte blkAes128GcmOid[] = {96, 134, 72, 1, 101, 3, 4, 1, 6};
     #endif
-    #ifdef WOLFSSL_AES_192
+    #ifdef CI_AES_192
     static const byte blkAes192GcmOid[] = {96, 134, 72, 1, 101, 3, 4, 1, 26};
     #endif
-    #ifdef WOLFSSL_AES_256
+    #ifdef CI_AES_256
     static const byte blkAes256GcmOid[] = {96, 134, 72, 1, 101, 3, 4, 1, 46};
     #endif
 #endif /* HAVE_AESGCM */
 #ifdef HAVE_AESCCM
-    #ifdef WOLFSSL_AES_128
+    #ifdef CI_AES_128
     static const byte blkAes128CcmOid[] = {96, 134, 72, 1, 101, 3, 4, 1, 7};
     #endif
-    #ifdef WOLFSSL_AES_192
+    #ifdef CI_AES_192
     static const byte blkAes192CcmOid[] = {96, 134, 72, 1, 101, 3, 4, 1, 27};
     #endif
-    #ifdef WOLFSSL_AES_256
+    #ifdef CI_AES_256
     static const byte blkAes256CcmOid[] = {96, 134, 72, 1, 101, 3, 4, 1, 47};
     #endif
 #endif /* HAVE_AESCCM */
@@ -4381,13 +4381,13 @@ static word32 SetBitString16Bit(word16 val, byte* output)
 #endif
 
 /* keyWrapType */
-#ifdef WOLFSSL_AES_128
+#ifdef CI_AES_128
     static const byte wrapAes128Oid[] = {96, 134, 72, 1, 101, 3, 4, 1, 5};
 #endif
-#ifdef WOLFSSL_AES_192
+#ifdef CI_AES_192
     static const byte wrapAes192Oid[] = {96, 134, 72, 1, 101, 3, 4, 1, 25};
 #endif
-#ifdef WOLFSSL_AES_256
+#ifdef CI_AES_256
     static const byte wrapAes256Oid[] = {96, 134, 72, 1, 101, 3, 4, 1, 45};
 #endif
 #ifdef HAVE_PKCS7
@@ -4400,16 +4400,16 @@ static const byte wrapPwriKekOid[] = {42, 134, 72, 134, 247, 13, 1, 9, 16, 3,9};
     static const byte dhSinglePass_stdDH_sha1kdf_Oid[]   =
                                           {43, 129, 5, 16, 134, 72, 63, 0, 2};
 #endif
-#ifdef WOLFSSL_SHA224
+#ifdef CI_SHA224
     static const byte dhSinglePass_stdDH_sha224kdf_Oid[] = {43, 129, 4, 1, 11, 0};
 #endif
 #ifndef NO_SHA256
     static const byte dhSinglePass_stdDH_sha256kdf_Oid[] = {43, 129, 4, 1, 11, 1};
 #endif
-#ifdef WOLFSSL_SHA384
+#ifdef CI_SHA384
     static const byte dhSinglePass_stdDH_sha384kdf_Oid[] = {43, 129, 4, 1, 11, 2};
 #endif
-#ifdef WOLFSSL_SHA512
+#ifdef CI_SHA512
     static const byte dhSinglePass_stdDH_sha512kdf_Oid[] = {43, 129, 4, 1, 11, 3};
 #endif
 
@@ -4437,23 +4437,23 @@ static const byte extExtKeyUsageOid[] = {85, 29, 37};
 #ifdef HAVE_CRL
 static const byte extCrlNumberOid[] = {85, 29, 20};
 #endif
-#ifdef WOLFSSL_SUBJ_DIR_ATTR
+#ifdef CI_SUBJ_DIR_ATTR
     static const byte extSubjDirAttrOid[] = {85, 29, 9};
 #endif
-#ifdef WOLFSSL_SUBJ_INFO_ACC
+#ifdef CI_SUBJ_INFO_ACC
     static const byte extSubjInfoAccessOid[] = {43, 6, 1, 5, 5, 7, 1, 11};
 #endif
 
 /* certAuthInfoType */
 static const byte extAuthInfoOcspOid[] = {43, 6, 1, 5, 5, 7, 48, 1};
 static const byte extAuthInfoCaIssuerOid[] = {43, 6, 1, 5, 5, 7, 48, 2};
-#ifdef WOLFSSL_SUBJ_INFO_ACC
+#ifdef CI_SUBJ_INFO_ACC
     static const byte extAuthInfoCaRespOid[] = {43, 6, 1, 5, 5, 7, 48, 5};
-#endif /* WOLFSSL_SUBJ_INFO_ACC */
+#endif /* CI_SUBJ_INFO_ACC */
 
 /* certPolicyType */
 static const byte extCertPolicyAnyOid[] = {85, 29, 32, 0};
-#ifdef WOLFSSL_FPKI
+#ifdef CI_FPKI
 #define CERT_POLICY_TYPE_OID_BASE(num) {96, 134, 72, 1, 101, 3, 2, 1, 3, num}
     static const byte extCertPolicyFpkiCommonAuthOid[] =
             CERT_POLICY_TYPE_OID_BASE(13);
@@ -4463,7 +4463,7 @@ static const byte extCertPolicyAnyOid[] = {85, 29, 32, 0};
             CERT_POLICY_TYPE_OID_BASE(41);
     static const byte extCertPolicyFpkiPiviAuthOid[] =
             CERT_POLICY_TYPE_OID_BASE(45);
-#endif /* WOLFSSL_FPKI */
+#endif /* CI_FPKI */
 
 /* certAltNameType */
 static const byte extAltNamesHwNameOid[] = {43, 6, 1, 5, 5, 7, 8, 4};
@@ -4476,7 +4476,7 @@ static const byte extExtKeyUsageCodeSigningOid[]  = {43, 6, 1, 5, 5, 7, 3, 3};
 static const byte extExtKeyUsageEmailProtectOid[] = {43, 6, 1, 5, 5, 7, 3, 4};
 static const byte extExtKeyUsageTimestampOid[]    = {43, 6, 1, 5, 5, 7, 3, 8};
 static const byte extExtKeyUsageOcspSignOid[]     = {43, 6, 1, 5, 5, 7, 3, 9};
-#ifdef WOLFSSL_WOLFSSH
+#ifdef CI_WOLFSSH
 #define EXT_KEY_USAGE_OID_BASE(num) {43, 6, 1, 5, 5, 7, 3, num}
     static const byte extExtKeyUsageSshClientAuthOid[] =
             EXT_KEY_USAGE_OID_BASE(21);
@@ -4484,9 +4484,9 @@ static const byte extExtKeyUsageOcspSignOid[]     = {43, 6, 1, 5, 5, 7, 3, 9};
             {43, 6, 1, 4, 1, 130, 55, 20, 2, 2};
     static const byte extExtKeyUsageSshKpClientAuthOid[] =
             {43, 6, 1, 5, 2, 3, 4};
-#endif /* WOLFSSL_WOLFSSH */
+#endif /* CI_WOLFSSH */
 
-#ifdef WOLFSSL_SUBJ_DIR_ATTR
+#ifdef CI_SUBJ_DIR_ATTR
 #define SUBJ_DIR_ATTR_TYPE_OID_BASE(num) {43, 6, 1, 5, 5, 7, 9, num}
     static const byte extSubjDirAttrDobOid[] = SUBJ_DIR_ATTR_TYPE_OID_BASE(1);
     static const byte extSubjDirAttrPobOid[] = SUBJ_DIR_ATTR_TYPE_OID_BASE(2);
@@ -4496,17 +4496,17 @@ static const byte extExtKeyUsageOcspSignOid[]     = {43, 6, 1, 5, 5, 7, 3, 9};
     static const byte extSubjDirAttrCorOid[] = SUBJ_DIR_ATTR_TYPE_OID_BASE(5);
 #endif
 
-#if defined(WOLFSSL_CERT_REQ) || defined(WOLFSSL_CERT_GEN) || \
-    defined(WOLFSSL_ASN_TEMPLATE) || defined(OPENSSL_EXTRA) || \
+#if defined(CI_CERT_REQ) || defined(CI_CERT_GEN) || \
+    defined(CI_ASN_TEMPLATE) || defined(OPENSSL_EXTRA) || \
     defined(OPENSSL_EXTRA_X509_SMALL)
 /* csrAttrType */
 #define CSR_ATTR_TYPE_OID_BASE(num) {42, 134, 72, 134, 247, 13, 1, 9, num}
-#if !defined(WOLFSSL_CERT_REQ) || defined(WOLFSSL_CERT_GEN) || \
+#if !defined(CI_CERT_REQ) || defined(CI_CERT_GEN) || \
     defined(OPENSSL_EXTRA) || defined(OPENSSL_EXTRA_X509_SMALL) || \
-    defined(WOLFSSL_ASN_TEMPLATE)
+    defined(CI_ASN_TEMPLATE)
 static const byte attrEmailOid[] =             CSR_ATTR_TYPE_OID_BASE(1);
 #endif
-#ifdef WOLFSSL_CERT_REQ
+#ifdef CI_CERT_REQ
 static const byte attrUnstructuredNameOid[] =  CSR_ATTR_TYPE_OID_BASE(2);
 static const byte attrPkcs9ContentTypeOid[] =  CSR_ATTR_TYPE_OID_BASE(3);
 static const byte attrChallengePasswordOid[] = CSR_ATTR_TYPE_OID_BASE(7);
@@ -4546,25 +4546,25 @@ static const byte pbe40Rc2Cbc[] = {42, 134, 72, 134, 247, 13, 1, 12, 1, 6};
 /* zlib compression */
 static const byte zlibCompress[] = {42, 134, 72, 134, 247, 13, 1, 9, 16, 3, 8};
 #endif
-#ifdef WOLFSSL_APACHE_HTTPD
+#ifdef CI_APACHE_HTTPD
 /* tlsExtType */
 static const byte tlsFeatureOid[] = {43, 6, 1, 5, 5, 7, 1, 24};
 /* certNameType */
 static const byte dnsSRVOid[] = {43, 6, 1, 5, 5, 7, 8, 7};
 #endif
 
-#if defined(WOLFSSL_CERT_REQ) || defined(WOLFSSL_CERT_GEN) || \
+#if defined(CI_CERT_REQ) || defined(CI_CERT_GEN) || \
     defined(OPENSSL_EXTRA) || defined(OPENSSL_EXTRA_X509_SMALL) || \
-    defined(WOLFSSL_ASN_TEMPLATE)
+    defined(CI_ASN_TEMPLATE)
 /* Pilot attribute types (0.9.2342.19200300.100.1.*) */
 #define PLT_ATTR_TYPE_OID_BASE(num) {9, 146, 38, 137, 147, 242, 44, 100, 1, num}
 static const byte uidOid[] = PLT_ATTR_TYPE_OID_BASE(1); /* user id */
 static const byte fvrtDrk[] = PLT_ATTR_TYPE_OID_BASE(5);/* favourite drink*/
 #endif
 
-#if defined(WOLFSSL_CERT_GEN) || \
+#if defined(CI_CERT_GEN) || \
     defined(OPENSSL_EXTRA) || defined(OPENSSL_EXTRA_X509_SMALL) || \
-    defined(WOLFSSL_ASN_TEMPLATE)
+    defined(CI_ASN_TEMPLATE)
 static const byte dcOid[] = {9, 146, 38, 137, 147, 242, 44, 100, 1, 25}; /* domain component */
 #endif
 
@@ -4592,7 +4592,7 @@ const byte* OidFromId(word32 id, word32 type, word32* oidSz)
 
         case oidHashType:
             switch (id) {
-            #ifdef WOLFSSL_MD2
+            #ifdef CI_MD2
                 case MD2h:
                     oid = hashMd2hOid;
                     *oidSz = sizeof(hashMd2hOid);
@@ -4610,7 +4610,7 @@ const byte* OidFromId(word32 id, word32 type, word32* oidSz)
                     *oidSz = sizeof(hashSha1hOid);
                     break;
             #endif
-            #ifdef WOLFSSL_SHA224
+            #ifdef CI_SHA224
                 case SHA224h:
                     oid = hashSha224hOid;
                     *oidSz = sizeof(hashSha224hOid);
@@ -4622,20 +4622,20 @@ const byte* OidFromId(word32 id, word32 type, word32* oidSz)
                     *oidSz = sizeof(hashSha256hOid);
                     break;
             #endif
-            #ifdef WOLFSSL_SHA384
+            #ifdef CI_SHA384
                 case SHA384h:
                     oid = hashSha384hOid;
                     *oidSz = sizeof(hashSha384hOid);
                     break;
             #endif
-            #ifdef WOLFSSL_SHA512
-                #ifndef WOLFSSL_NOSHA512_224
+            #ifdef CI_SHA512
+                #ifndef CI_NOSHA512_224
                 case SHA512_224h:
                     oid = hashSha512_224hOid;
                     *oidSz = sizeof(hashSha512_224hOid);
                     break;
                 #endif
-                #ifndef WOLFSSL_NOSHA512_256
+                #ifndef CI_NOSHA512_256
                 case SHA512_256h:
                     oid = hashSha512_256hOid;
                     *oidSz = sizeof(hashSha512_256hOid);
@@ -4646,32 +4646,32 @@ const byte* OidFromId(word32 id, word32 type, word32* oidSz)
                     *oidSz = sizeof(hashSha512hOid);
                     break;
             #endif
-            #ifdef WOLFSSL_SHA3
-            #ifndef WOLFSSL_NOSHA3_224
+            #ifdef CI_SHA3
+            #ifndef CI_NOSHA3_224
                 case SHA3_224h:
                     oid = hashSha3_224hOid;
                     *oidSz = sizeof(hashSha3_224hOid);
                     break;
-            #endif /* WOLFSSL_NOSHA3_224 */
-            #ifndef WOLFSSL_NOSHA3_256
+            #endif /* CI_NOSHA3_224 */
+            #ifndef CI_NOSHA3_256
                 case SHA3_256h:
                     oid = hashSha3_256hOid;
                     *oidSz = sizeof(hashSha3_256hOid);
                     break;
-            #endif /* WOLFSSL_NOSHA3_256 */
-            #ifndef WOLFSSL_NOSHA3_384
+            #endif /* CI_NOSHA3_256 */
+            #ifndef CI_NOSHA3_384
                 case SHA3_384h:
                     oid = hashSha3_384hOid;
                     *oidSz = sizeof(hashSha3_384hOid);
                     break;
-            #endif /* WOLFSSL_NOSHA3_384 */
-            #ifndef WOLFSSL_NOSHA3_512
+            #endif /* CI_NOSHA3_384 */
+            #ifndef CI_NOSHA3_512
                 case SHA3_512h:
                     oid = hashSha3_512hOid;
                     *oidSz = sizeof(hashSha3_512hOid);
                     break;
-            #endif /* WOLFSSL_NOSHA3_512 */
-            #endif /* WOLFSSL_SHA3 */
+            #endif /* CI_NOSHA3_512 */
+            #endif /* CI_SHA3 */
                 default:
                     break;
             }
@@ -4690,7 +4690,7 @@ const byte* OidFromId(word32 id, word32 type, word32* oidSz)
                     break;
                 #endif /* NO_DSA */
                 #ifndef NO_RSA
-                #ifdef WOLFSSL_MD2
+                #ifdef CI_MD2
                 case CTC_MD2wRSA:
                     oid = sigMd2wRsaOid;
                     *oidSz = sizeof(sigMd2wRsaOid);
@@ -4708,7 +4708,7 @@ const byte* OidFromId(word32 id, word32 type, word32* oidSz)
                     *oidSz = sizeof(sigSha1wRsaOid);
                     break;
                 #endif
-                #ifdef WOLFSSL_SHA224
+                #ifdef CI_SHA224
                 case CTC_SHA224wRSA:
                     oid = sigSha224wRsaOid;
                     *oidSz = sizeof(sigSha224wRsaOid);
@@ -4720,38 +4720,38 @@ const byte* OidFromId(word32 id, word32 type, word32* oidSz)
                     *oidSz = sizeof(sigSha256wRsaOid);
                     break;
                 #endif
-                #ifdef WOLFSSL_SHA384
+                #ifdef CI_SHA384
                 case CTC_SHA384wRSA:
                     oid = sigSha384wRsaOid;
                     *oidSz = sizeof(sigSha384wRsaOid);
                     break;
                 #endif
-                #ifdef WOLFSSL_SHA512
+                #ifdef CI_SHA512
                 case CTC_SHA512wRSA:
                     oid = sigSha512wRsaOid;
                     *oidSz = sizeof(sigSha512wRsaOid);
                     break;
-                #endif /* WOLFSSL_SHA512 */
-                #ifdef WOLFSSL_SHA3
-                #ifndef WOLFSSL_NOSHA3_224
+                #endif /* CI_SHA512 */
+                #ifdef CI_SHA3
+                #ifndef CI_NOSHA3_224
                 case CTC_SHA3_224wRSA:
                     oid = sigSha3_224wRsaOid;
                     *oidSz = sizeof(sigSha3_224wRsaOid);
                     break;
                 #endif
-                #ifndef WOLFSSL_NOSHA3_256
+                #ifndef CI_NOSHA3_256
                 case CTC_SHA3_256wRSA:
                     oid = sigSha3_256wRsaOid;
                     *oidSz = sizeof(sigSha3_256wRsaOid);
                     break;
                 #endif
-                #ifndef WOLFSSL_NOSHA3_384
+                #ifndef CI_NOSHA3_384
                 case CTC_SHA3_384wRSA:
                     oid = sigSha3_384wRsaOid;
                     *oidSz = sizeof(sigSha3_384wRsaOid);
                     break;
                 #endif
-                #ifndef WOLFSSL_NOSHA3_512
+                #ifndef CI_NOSHA3_512
                 case CTC_SHA3_512wRSA:
                     oid = sigSha3_512wRsaOid;
                     *oidSz = sizeof(sigSha3_512wRsaOid);
@@ -4772,7 +4772,7 @@ const byte* OidFromId(word32 id, word32 type, word32* oidSz)
                     *oidSz = sizeof(sigSha1wEcdsaOid);
                     break;
                 #endif
-                #ifdef WOLFSSL_SHA224
+                #ifdef CI_SHA224
                 case CTC_SHA224wECDSA:
                     oid = sigSha224wEcdsaOid;
                     *oidSz = sizeof(sigSha224wEcdsaOid);
@@ -4784,45 +4784,45 @@ const byte* OidFromId(word32 id, word32 type, word32* oidSz)
                     *oidSz = sizeof(sigSha256wEcdsaOid);
                     break;
                 #endif
-                #ifdef WOLFSSL_SHA384
+                #ifdef CI_SHA384
                 case CTC_SHA384wECDSA:
                     oid = sigSha384wEcdsaOid;
                     *oidSz = sizeof(sigSha384wEcdsaOid);
                     break;
                 #endif
-                #ifdef WOLFSSL_SHA512
+                #ifdef CI_SHA512
                 case CTC_SHA512wECDSA:
                     oid = sigSha512wEcdsaOid;
                     *oidSz = sizeof(sigSha512wEcdsaOid);
                     break;
                 #endif
-                #ifdef WOLFSSL_SHA3
-                #ifndef WOLFSSL_NOSHA3_224
+                #ifdef CI_SHA3
+                #ifndef CI_NOSHA3_224
                 case CTC_SHA3_224wECDSA:
                     oid = sigSha3_224wEcdsaOid;
                     *oidSz = sizeof(sigSha3_224wEcdsaOid);
                     break;
                 #endif
-                #ifndef WOLFSSL_NOSHA3_256
+                #ifndef CI_NOSHA3_256
                 case CTC_SHA3_256wECDSA:
                     oid = sigSha3_256wEcdsaOid;
                     *oidSz = sizeof(sigSha3_256wEcdsaOid);
                     break;
                 #endif
-                #ifndef WOLFSSL_NOSHA3_384
+                #ifndef CI_NOSHA3_384
                 case CTC_SHA3_384wECDSA:
                     oid = sigSha3_384wEcdsaOid;
                     *oidSz = sizeof(sigSha3_384wEcdsaOid);
                     break;
                 #endif
-                #ifndef WOLFSSL_NOSHA3_512
+                #ifndef CI_NOSHA3_512
                 case CTC_SHA3_512wECDSA:
                     oid = sigSha3_512wEcdsaOid;
                     *oidSz = sizeof(sigSha3_512wEcdsaOid);
                     break;
                 #endif
                 #endif
-                #if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3)
+                #if defined(CI_SM2) && defined(CI_SM3)
                 case CTC_SM3wSM2:
                     oid = sigSm3wSm2Oid;
                     *oidSz = sizeof(sigSm3wSm2Oid);
@@ -5010,7 +5010,7 @@ const byte* OidFromId(word32 id, word32 type, word32* oidSz)
         #ifdef HAVE_ECC
         case oidCurveType:
             if (wc_ecc_get_oid(id, &oid, oidSz) < 0) {
-                WOLFSSL_MSG("ECC OID not found");
+                CI_MSG("ECC OID not found");
             }
             break;
         #endif /* HAVE_ECC */
@@ -5018,19 +5018,19 @@ const byte* OidFromId(word32 id, word32 type, word32* oidSz)
         case oidBlkType:
             switch (id) {
     #ifdef HAVE_AES_CBC
-        #ifdef WOLFSSL_AES_128
+        #ifdef CI_AES_128
                 case AES128CBCb:
                     oid = blkAes128CbcOid;
                     *oidSz = sizeof(blkAes128CbcOid);
                     break;
         #endif
-        #ifdef WOLFSSL_AES_192
+        #ifdef CI_AES_192
                 case AES192CBCb:
                     oid = blkAes192CbcOid;
                     *oidSz = sizeof(blkAes192CbcOid);
                     break;
         #endif
-        #ifdef WOLFSSL_AES_256
+        #ifdef CI_AES_256
                 case AES256CBCb:
                     oid = blkAes256CbcOid;
                     *oidSz = sizeof(blkAes256CbcOid);
@@ -5038,19 +5038,19 @@ const byte* OidFromId(word32 id, word32 type, word32* oidSz)
         #endif
     #endif /* HAVE_AES_CBC */
     #ifdef HAVE_AESGCM
-        #ifdef WOLFSSL_AES_128
+        #ifdef CI_AES_128
                 case AES128GCMb:
                     oid = blkAes128GcmOid;
                     *oidSz = sizeof(blkAes128GcmOid);
                     break;
         #endif
-        #ifdef WOLFSSL_AES_192
+        #ifdef CI_AES_192
                 case AES192GCMb:
                     oid = blkAes192GcmOid;
                     *oidSz = sizeof(blkAes192GcmOid);
                     break;
         #endif
-        #ifdef WOLFSSL_AES_256
+        #ifdef CI_AES_256
                 case AES256GCMb:
                     oid = blkAes256GcmOid;
                     *oidSz = sizeof(blkAes256GcmOid);
@@ -5058,19 +5058,19 @@ const byte* OidFromId(word32 id, word32 type, word32* oidSz)
         #endif
     #endif /* HAVE_AESGCM */
     #ifdef HAVE_AESCCM
-        #ifdef WOLFSSL_AES_128
+        #ifdef CI_AES_128
                 case AES128CCMb:
                     oid = blkAes128CcmOid;
                     *oidSz = sizeof(blkAes128CcmOid);
                     break;
         #endif
-        #ifdef WOLFSSL_AES_192
+        #ifdef CI_AES_192
                 case AES192CCMb:
                     oid = blkAes192CcmOid;
                     *oidSz = sizeof(blkAes192CcmOid);
                     break;
         #endif
-        #ifdef WOLFSSL_AES_256
+        #ifdef CI_AES_256
                 case AES256CCMb:
                     oid = blkAes256CcmOid;
                     *oidSz = sizeof(blkAes256CcmOid);
@@ -5163,13 +5163,13 @@ const byte* OidFromId(word32 id, word32 type, word32* oidSz)
                     *oidSz = sizeof(ocspNoCheckOid);
                     break;
             #endif
-            #ifdef WOLFSSL_SUBJ_DIR_ATTR
+            #ifdef CI_SUBJ_DIR_ATTR
                 case SUBJ_DIR_ATTR_OID:
                     oid = extSubjDirAttrOid;
                     *oidSz = sizeof(extSubjDirAttrOid);
                     break;
             #endif
-            #ifdef WOLFSSL_SUBJ_INFO_ACC
+            #ifdef CI_SUBJ_INFO_ACC
                 case SUBJ_INFO_ACC_OID:
                     oid = extSubjInfoAccessOid;
                     *oidSz = sizeof(extSubjInfoAccessOid);
@@ -5207,12 +5207,12 @@ const byte* OidFromId(word32 id, word32 type, word32* oidSz)
                     oid = extAuthInfoCaIssuerOid;
                     *oidSz = sizeof(extAuthInfoCaIssuerOid);
                     break;
-                #ifdef WOLFSSL_SUBJ_INFO_ACC
+                #ifdef CI_SUBJ_INFO_ACC
                 case AIA_CA_REPO_OID:
                     oid = extAuthInfoCaRespOid;
                     *oidSz = sizeof(extAuthInfoCaRespOid);
                     break;
-                #endif /* WOLFSSL_SUBJ_INFO_ACC */
+                #endif /* CI_SUBJ_INFO_ACC */
                 default:
                     break;
             }
@@ -5224,7 +5224,7 @@ const byte* OidFromId(word32 id, word32 type, word32* oidSz)
                     oid = extCertPolicyAnyOid;
                     *oidSz = sizeof(extCertPolicyAnyOid);
                     break;
-                #if defined(WOLFSSL_FPKI)
+                #if defined(CI_FPKI)
                 case CP_FPKI_COMMON_AUTH_OID:
                     oid = extCertPolicyFpkiCommonAuthOid;
                     *oidSz = sizeof(extCertPolicyFpkiCommonAuthOid);
@@ -5241,7 +5241,7 @@ const byte* OidFromId(word32 id, word32 type, word32* oidSz)
                     oid = extCertPolicyFpkiPiviAuthOid;
                     *oidSz = sizeof(extCertPolicyFpkiPiviAuthOid);
                     break;
-                #endif /* WOLFSSL_FPKI */
+                #endif /* CI_FPKI */
                 default:
                     break;
             }
@@ -5288,7 +5288,7 @@ const byte* OidFromId(word32 id, word32 type, word32* oidSz)
                     oid = extExtKeyUsageOcspSignOid;
                     *oidSz = sizeof(extExtKeyUsageOcspSignOid);
                     break;
-                #ifdef WOLFSSL_WOLFSSH
+                #ifdef CI_WOLFSSH
                 case EKU_SSH_CLIENT_AUTH_OID:
                     oid = extExtKeyUsageSshClientAuthOid;
                     *oidSz = sizeof(extExtKeyUsageSshClientAuthOid);
@@ -5301,7 +5301,7 @@ const byte* OidFromId(word32 id, word32 type, word32* oidSz)
                     oid = extExtKeyUsageSshKpClientAuthOid;
                     *oidSz = sizeof(extExtKeyUsageSshKpClientAuthOid);
                     break;
-                #endif /* WOLFSSL_WOLFSSH */
+                #endif /* CI_WOLFSSH */
                 default:
                     break;
             }
@@ -5369,19 +5369,19 @@ const byte* OidFromId(word32 id, word32 type, word32* oidSz)
 
         case oidKeyWrapType:
             switch (id) {
-            #ifdef WOLFSSL_AES_128
+            #ifdef CI_AES_128
                 case AES128_WRAP:
                     oid = wrapAes128Oid;
                     *oidSz = sizeof(wrapAes128Oid);
                     break;
             #endif
-            #ifdef WOLFSSL_AES_192
+            #ifdef CI_AES_192
                 case AES192_WRAP:
                     oid = wrapAes192Oid;
                     *oidSz = sizeof(wrapAes192Oid);
                     break;
             #endif
-            #ifdef WOLFSSL_AES_256
+            #ifdef CI_AES_256
                 case AES256_WRAP:
                     oid = wrapAes256Oid;
                     *oidSz = sizeof(wrapAes256Oid);
@@ -5406,7 +5406,7 @@ const byte* OidFromId(word32 id, word32 type, word32* oidSz)
                     *oidSz = sizeof(dhSinglePass_stdDH_sha1kdf_Oid);
                     break;
             #endif
-            #ifdef WOLFSSL_SHA224
+            #ifdef CI_SHA224
                 case dhSinglePass_stdDH_sha224kdf_scheme:
                     oid = dhSinglePass_stdDH_sha224kdf_Oid;
                     *oidSz = sizeof(dhSinglePass_stdDH_sha224kdf_Oid);
@@ -5418,13 +5418,13 @@ const byte* OidFromId(word32 id, word32 type, word32* oidSz)
                     *oidSz = sizeof(dhSinglePass_stdDH_sha256kdf_Oid);
                     break;
             #endif
-            #ifdef WOLFSSL_SHA384
+            #ifdef CI_SHA384
                 case dhSinglePass_stdDH_sha384kdf_scheme:
                     oid = dhSinglePass_stdDH_sha384kdf_Oid;
                     *oidSz = sizeof(dhSinglePass_stdDH_sha384kdf_Oid);
                     break;
             #endif
-            #ifdef WOLFSSL_SHA512
+            #ifdef CI_SHA512
                 case dhSinglePass_stdDH_sha512kdf_scheme:
                     oid = dhSinglePass_stdDH_sha512kdf_Oid;
                     *oidSz = sizeof(dhSinglePass_stdDH_sha512kdf_Oid);
@@ -5438,7 +5438,7 @@ const byte* OidFromId(word32 id, word32 type, word32* oidSz)
 #ifndef NO_HMAC
         case oidHmacType:
             switch (id) {
-        #ifdef WOLFSSL_SHA224
+        #ifdef CI_SHA224
                 case HMAC_SHA224_OID:
                     oid = hmacSha224Oid;
                     *oidSz = sizeof(hmacSha224Oid);
@@ -5450,13 +5450,13 @@ const byte* OidFromId(word32 id, word32 type, word32* oidSz)
                     *oidSz = sizeof(hmacSha256Oid);
                     break;
         #endif
-        #ifdef WOLFSSL_SHA384
+        #ifdef CI_SHA384
                 case HMAC_SHA384_OID:
                     oid = hmacSha384Oid;
                     *oidSz = sizeof(hmacSha384Oid);
                     break;
         #endif
-        #ifdef WOLFSSL_SHA512
+        #ifdef CI_SHA512
                 case HMAC_SHA512_OID:
                     oid = hmacSha512Oid;
                     *oidSz = sizeof(hmacSha512Oid);
@@ -5480,7 +5480,7 @@ const byte* OidFromId(word32 id, word32 type, word32* oidSz)
             }
             break;
 #endif /* HAVE_LIBZ */
-#ifdef WOLFSSL_APACHE_HTTPD
+#ifdef CI_APACHE_HTTPD
         case oidCertNameType:
             switch (id) {
                  case NID_id_on_dnsSRV:
@@ -5501,8 +5501,8 @@ const byte* OidFromId(word32 id, word32 type, word32* oidSz)
                     break;
             }
             break;
-#endif /* WOLFSSL_APACHE_HTTPD */
-#ifdef WOLFSSL_CERT_REQ
+#endif /* CI_APACHE_HTTPD */
+#ifdef CI_CERT_REQ
         case oidCsrAttrType:
             switch (id) {
                 case GIVEN_NAME_OID:
@@ -5550,7 +5550,7 @@ const byte* OidFromId(word32 id, word32 type, word32* oidSz)
             }
             break;
 #endif
-#ifdef WOLFSSL_SUBJ_DIR_ATTR
+#ifdef CI_SUBJ_DIR_ATTR
         case oidSubjDirAttrType:
             switch (id) {
                 case SDA_DOB_OID:
@@ -5577,7 +5577,7 @@ const byte* OidFromId(word32 id, word32 type, word32* oidSz)
                     break;
             }
             break;
-#endif /* WOLFSSL_SUBJ_DIR_ATTR */
+#endif /* CI_SUBJ_DIR_ATTR */
         case oidIgnoreType:
         default:
             break;
@@ -5603,8 +5603,8 @@ static int CheckCurve(word32 oid)
     ret = wc_ecc_get_oid(oid, NULL, &oidSz);
     /* Check for error or zero length OID size (can't get OID for encoding). */
     if ((ret < 0) || (oidSz == 0)) {
-        WOLFSSL_MSG("CheckCurve not found");
-        WOLFSSL_ERROR_VERBOSE(ECC_CURVE_OID_E);
+        CI_MSG("CheckCurve not found");
+        CI_ERROR_VERBOSE(ECC_CURVE_OID_E);
         ret = ECC_CURVE_OID_E;
     }
 
@@ -5706,7 +5706,7 @@ int EncodeObjectId(const word16* in, word32 inSz, byte* out, word32* outSz)
 }
 #endif /* HAVE_OID_ENCODING */
 
-#if defined(HAVE_OID_DECODING) || defined(WOLFSSL_ASN_PRINT) || \
+#if defined(HAVE_OID_DECODING) || defined(CI_ASN_PRINT) || \
     defined(OPENSSL_ALL)
 /* Encode dotted form of OID into byte array version.
  *
@@ -5754,7 +5754,7 @@ int DecodeObjectId(const byte* in, word32 inSz, word16* out, word32* outSz)
 
     return 0;
 }
-#endif /* HAVE_OID_DECODING || WOLFSSL_ASN_PRINT || OPENSSL_ALL */
+#endif /* HAVE_OID_DECODING || CI_ASN_PRINT || OPENSSL_ALL */
 
 /* Decode the header of a BER/DER encoded OBJECT ID.
  *
@@ -5932,12 +5932,12 @@ static int GetOID(const byte* input, word32* inOutIdx, word32* oid,
         /* Get the OID data for the id-type. */
         checkOid = OidFromId(*oid, oidType, &checkOidSz);
 
-    #if defined(WOLFSSL_FPKI)
+    #if defined(CI_FPKI)
         /* Handle OID sum collision of
             AES256CBCb (454) 2.16.840.1.101.3.4.1.42
             CP_FPKI_PIV_AUTH_HW_OID (454) 2.16.840.1.101.3.2.1.3.41
         */
-        #if defined(HAVE_AES_CBC) && defined(WOLFSSL_AES_256)
+        #if defined(HAVE_AES_CBC) && defined(CI_AES_256)
         if ((actualOidSz == (word32)sizeof(blkAes256CbcOid)) &&
                 (XMEMCMP(actualOid, blkAes256CbcOid,
                  sizeof(blkAes256CbcOid)) == 0)) {
@@ -5946,7 +5946,7 @@ static int GetOID(const byte* input, word32* inOutIdx, word32* oid,
             checkOidSz = sizeof(blkAes256CbcOid);
         }
         #endif /* HAVE_AES_CBC */
-    #endif /* WOLFSSL_FPKI */
+    #endif /* CI_FPKI */
 
     #ifdef ASN_DUMP_OID
         /* Dump out the data for debug. */
@@ -5960,8 +5960,8 @@ static int GetOID(const byte* input, word32* inOutIdx, word32* oid,
         /* Check that the OID data matches what we found for the OID id. */
         if ((ret == 0) && (checkOid != NULL) && ((checkOidSz != actualOidSz) ||
                 (XMEMCMP(actualOid, checkOid, checkOidSz) != 0))) {
-            WOLFSSL_MSG("OID Check Failed");
-            WOLFSSL_ERROR_VERBOSE(ASN_UNKNOWN_OID_E);
+            CI_MSG("OID Check Failed");
+            CI_ERROR_VERBOSE(ASN_UNKNOWN_OID_E);
             ret = ASN_UNKNOWN_OID_E;
         }
     }
@@ -5970,7 +5970,7 @@ static int GetOID(const byte* input, word32* inOutIdx, word32* oid,
     return ret;
 }
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for an OBJECT_ID. */
 static const ASNItem objectIdASN[] = {
 /* OID */ { 0, ASN_OBJECT_ID, 0, 0, 0 }
@@ -5998,10 +5998,10 @@ enum {
 int GetObjectId(const byte* input, word32* inOutIdx, word32* oid,
                                   word32 oidType, word32 maxIdx)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     int ret, length;
 
-    WOLFSSL_ENTER("GetObjectId");
+    CI_ENTER("GetObjectId");
 
     ret = GetASNObjectId(input, inOutIdx, &length, maxIdx);
     if (ret != 0)
@@ -6012,7 +6012,7 @@ int GetObjectId(const byte* input, word32* inOutIdx, word32* oid,
     ASNGetData dataASN[objectIdASN_Length];
     int ret;
 
-    WOLFSSL_ENTER("GetObjectId");
+    CI_ENTER("GetObjectId");
 
     /* Clear dynamic data and set OID type expected. */
     XMEMSET(dataASN, 0, sizeof(dataASN));
@@ -6026,10 +6026,10 @@ int GetObjectId(const byte* input, word32* inOutIdx, word32* oid,
     }
 
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
 static int SkipObjectId(const byte* input, word32* inOutIdx, word32 maxIdx)
 {
     word32 idx = *inOutIdx;
@@ -6047,7 +6047,7 @@ static int SkipObjectId(const byte* input, word32* inOutIdx, word32 maxIdx)
 }
 #endif
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for an algorithm identifier. */
 static const ASNItem algoIdASN[] = {
 /*  SEQ  */    { 0, ASN_SEQUENCE, 1, 1, 0 },
@@ -6081,13 +6081,13 @@ enum {
 int GetAlgoId(const byte* input, word32* inOutIdx, word32* oid,
                      word32 oidType, word32 maxIdx)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     int    length;
     word32 idx = *inOutIdx;
     int    ret;
     *oid = 0;
 
-    WOLFSSL_ENTER("GetAlgoId");
+    CI_ENTER("GetAlgoId");
 
     if (GetSequence(input, &idx, &length, maxIdx) < 0)
         return ASN_PARSE_E;
@@ -6116,7 +6116,7 @@ int GetAlgoId(const byte* input, word32* inOutIdx, word32* oid,
     DECL_ASNGETDATA(dataASN, algoIdASN_Length);
     int ret = 0;
 
-    WOLFSSL_ENTER("GetAlgoId");
+    CI_ENTER("GetAlgoId");
 
     CALLOC_ASNGETDATA(dataASN, algoIdASN_Length, ret, NULL);
     if (ret == 0) {
@@ -6133,7 +6133,7 @@ int GetAlgoId(const byte* input, word32* inOutIdx, word32* oid,
 
     FREE_ASNGETDATA(dataASN, NULL);
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 
 #ifndef NO_RSA
@@ -6154,7 +6154,7 @@ static int RsaPssHashOidToType(word32 oid, enum wc_HashType* type)
 
     switch (oid) {
     /* SHA-1 is missing as it is the default is not allowed to appear. */
-#ifdef WOLFSSL_SHA224
+#ifdef CI_SHA224
     case SHA224h:
         *type = WC_HASH_TYPE_SHA224;
         break;
@@ -6164,12 +6164,12 @@ static int RsaPssHashOidToType(word32 oid, enum wc_HashType* type)
         *type = WC_HASH_TYPE_SHA256;
         break;
 #endif
-#ifdef WOLFSSL_SHA384
+#ifdef CI_SHA384
     case SHA384h:
         *type = WC_HASH_TYPE_SHA384;
         break;
 #endif
-#ifdef WOLFSSL_SHA512
+#ifdef CI_SHA512
     case SHA512h:
         *type = WC_HASH_TYPE_SHA512;
         break;
@@ -6197,7 +6197,7 @@ static int RsaPssHashOidToMgf1(word32 oid, int* mgf)
 
     switch (oid) {
     /* SHA-1 is missing as it is the default is not allowed to appear. */
-#ifdef WOLFSSL_SHA224
+#ifdef CI_SHA224
     case SHA224h:
         *mgf = WC_MGF1SHA224;
         break;
@@ -6207,12 +6207,12 @@ static int RsaPssHashOidToMgf1(word32 oid, int* mgf)
         *mgf = WC_MGF1SHA256;
         break;
 #endif
-#ifdef WOLFSSL_SHA384
+#ifdef CI_SHA384
     case SHA384h:
         *mgf = WC_MGF1SHA384;
         break;
 #endif
-#ifdef WOLFSSL_SHA512
+#ifdef CI_SHA512
     case SHA512h:
         *mgf = WC_MGF1SHA512;
         break;
@@ -6245,7 +6245,7 @@ static int RsaPssHashOidToSigOid(word32 oid, word32* sigOid)
         *sigOid = CTC_SHAwRSA;
         break;
 #endif
-#ifdef WOLFSSL_SHA224
+#ifdef CI_SHA224
     case WC_HASH_TYPE_SHA224:
         *sigOid = CTC_SHA224wRSA;
         break;
@@ -6255,12 +6255,12 @@ static int RsaPssHashOidToSigOid(word32 oid, word32* sigOid)
         *sigOid = CTC_SHA256wRSA;
         break;
 #endif
-#ifdef WOLFSSL_SHA384
+#ifdef CI_SHA384
     case WC_HASH_TYPE_SHA384:
         *sigOid = CTC_SHA384wRSA;
         break;
 #endif
-#ifdef WOLFSSL_SHA512
+#ifdef CI_SHA512
     case WC_HASH_TYPE_SHA512:
         *sigOid = CTC_SHA512wRSA;
         break;
@@ -6277,7 +6277,7 @@ static int RsaPssHashOidToSigOid(word32 oid, word32* sigOid)
 }
 #endif
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN tag for hashAlgorigthm. */
 #define ASN_TAG_RSA_PSS_HASH        (ASN_CONTEXT_SPECIFIC | 0)
 /* ASN tag for maskGenAlgorithm. */
@@ -6350,7 +6350,7 @@ enum {
 static int DecodeRsaPssParams(const byte* params, word32 sz,
     enum wc_HashType* hash, int* mgf, int* saltLen)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     int ret = 0;
     word32 idx = 0;
     int len = 0;
@@ -6487,22 +6487,22 @@ static int DecodeRsaPssParams(const byte* params, word32 sz,
 
     FREE_ASNGETDATA(dataASN, NULL);
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 #endif /* WC_RSA_PSS */
 
-#if defined(WOLFSSL_ASN_TEMPLATE) || (!defined(NO_CERTS) && \
-    (defined(WOLFSSL_KEY_GEN) || defined(OPENSSL_EXTRA) || \
-     defined(WOLFSSL_KCAPI_RSA) || defined(WOLFSSL_SE050)))
+#if defined(CI_ASN_TEMPLATE) || (!defined(NO_CERTS) && \
+    (defined(CI_KEY_GEN) || defined(OPENSSL_EXTRA) || \
+     defined(CI_KCAPI_RSA) || defined(CI_SE050)))
 /* Byte offset of numbers in RSA key. */
 size_t rsaIntOffset[] = {
     OFFSETOF(RsaKey, n),
     OFFSETOF(RsaKey, e),
-#ifndef WOLFSSL_RSA_PUBLIC_ONLY
+#ifndef CI_RSA_PUBLIC_ONLY
     OFFSETOF(RsaKey, d),
     OFFSETOF(RsaKey, p),
     OFFSETOF(RsaKey, q),
-#if defined(WOLFSSL_KEY_GEN) || defined(OPENSSL_EXTRA) || !defined(RSA_LOW_MEM)
+#if defined(CI_KEY_GEN) || defined(OPENSSL_EXTRA) || !defined(RSA_LOW_MEM)
     OFFSETOF(RsaKey, dP),
     OFFSETOF(RsaKey, dQ),
     OFFSETOF(RsaKey, u)
@@ -6528,7 +6528,7 @@ static mp_int* GetRsaInt(RsaKey* key, int idx)
 }
 #endif
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for an RSA private key.
  * PKCS #1: RFC 8017, A.1.2 - RSAPrivateKey
  */
@@ -6539,7 +6539,7 @@ static const ASNItem rsaKeyASN[] = {
                  * as asn code depends on this. */
 /*  N   */        { 1, ASN_INTEGER, 0, 0, 0 },
 /*  E   */        { 1, ASN_INTEGER, 0, 0, 0 },
-#if !defined(WOLFSSL_RSA_PUBLIC_ONLY) || defined(WOLFSSL_KEY_GEN)
+#if !defined(CI_RSA_PUBLIC_ONLY) || defined(CI_KEY_GEN)
 /*  D   */        { 1, ASN_INTEGER, 0, 0, 0 },
 /*  P   */        { 1, ASN_INTEGER, 0, 0, 0 },
 /*  Q   */        { 1, ASN_INTEGER, 0, 0, 0 },
@@ -6557,7 +6557,7 @@ enum {
      * as asn code depends on this. */
     RSAKEYASN_IDX_N,
     RSAKEYASN_IDX_E,
-#if !defined(WOLFSSL_RSA_PUBLIC_ONLY) || defined(WOLFSSL_KEY_GEN)
+#if !defined(CI_RSA_PUBLIC_ONLY) || defined(CI_KEY_GEN)
     RSAKEYASN_IDX_D,
     RSAKEYASN_IDX_P,
     RSAKEYASN_IDX_Q,
@@ -6576,7 +6576,7 @@ enum {
  *
  * PKCS #1: RFC 8017, A.1.2 - RSAPrivateKey
  *
- * Compiling with WOLFSSL_RSA_PUBLIC_ONLY will result in only the public fields
+ * Compiling with CI_RSA_PUBLIC_ONLY will result in only the public fields
  * being extracted.
  *
  * @param [in]      input     Buffer holding BER encoded data.
@@ -6599,7 +6599,7 @@ enum {
 static int _RsaPrivateKeyDecode(const byte* input, word32* inOutIdx,
     RsaKey* key, int* keySz, word32 inSz)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     int version, length;
     word32 algId = 0;
 
@@ -6635,12 +6635,12 @@ static int _RsaPrivateKeyDecode(const byte* input, word32* inOutIdx,
     else {
         key->type = RSA_PRIVATE;
 
-    #ifdef WOLFSSL_CHECK_MEM_ZERO
+    #ifdef CI_CHECK_MEM_ZERO
         mp_memzero_add("Decode RSA key d", &key->d);
         mp_memzero_add("Decode RSA key p", &key->p);
         mp_memzero_add("Decode RSA key q", &key->q);
-    #if (defined(WOLFSSL_KEY_GEN) || defined(OPENSSL_EXTRA) || \
-        !defined(RSA_LOW_MEM)) && !defined(WOLFSSL_RSA_PUBLIC_ONLY)
+    #if (defined(CI_KEY_GEN) || defined(OPENSSL_EXTRA) || \
+        !defined(RSA_LOW_MEM)) && !defined(CI_RSA_PUBLIC_ONLY)
         mp_memzero_add("Decode RSA key dP", &key->dP);
         mp_memzero_add("Decode RSA key dQ", &key->dQ);
         mp_memzero_add("Decode RSA key u", &key->u);
@@ -6649,7 +6649,7 @@ static int _RsaPrivateKeyDecode(const byte* input, word32* inOutIdx,
 
         if (GetInt(&key->n,  input, inOutIdx, inSz) < 0 ||
             GetInt(&key->e,  input, inOutIdx, inSz) < 0 ||
-    #ifndef WOLFSSL_RSA_PUBLIC_ONLY
+    #ifndef CI_RSA_PUBLIC_ONLY
             GetInt(&key->d,  input, inOutIdx, inSz) < 0 ||
             GetInt(&key->p,  input, inOutIdx, inSz) < 0 ||
             GetInt(&key->q,  input, inOutIdx, inSz) < 0
@@ -6661,8 +6661,8 @@ static int _RsaPrivateKeyDecode(const byte* input, word32* inOutIdx,
            ) {
                 return ASN_RSA_KEY_E;
            }
-    #if (defined(WOLFSSL_KEY_GEN) || defined(OPENSSL_EXTRA) || !defined(RSA_LOW_MEM)) \
-        && !defined(WOLFSSL_RSA_PUBLIC_ONLY)
+    #if (defined(CI_KEY_GEN) || defined(OPENSSL_EXTRA) || !defined(RSA_LOW_MEM)) \
+        && !defined(CI_RSA_PUBLIC_ONLY)
         if (GetInt(&key->dP, input, inOutIdx, inSz) < 0 ||
             GetInt(&key->dQ, input, inOutIdx, inSz) < 0 ||
             GetInt(&key->u,  input, inOutIdx, inSz) < 0 )  return ASN_RSA_KEY_E;
@@ -6672,7 +6672,7 @@ static int _RsaPrivateKeyDecode(const byte* input, word32* inOutIdx,
             SkipInt(input, inOutIdx, inSz) < 0 )  return ASN_RSA_KEY_E;
     #endif
 
-    #if defined(WOLFSSL_XILINX_CRYPT) || defined(WOLFSSL_CRYPTOCELL)
+    #if defined(CI_XILINX_CRYPT) || defined(CI_CRYPTOCELL)
         if (wc_InitRsaHw(key) != 0) {
             return BAD_STATE_E;
         }
@@ -6715,7 +6715,7 @@ static int _RsaPrivateKeyDecode(const byte* input, word32* inOutIdx,
         /* Register variable to hold version field. */
         GetASN_Int8Bit(&dataASN[RSAKEYASN_IDX_VER], &version);
         /* Setup data to store INTEGER data in mp_int's in RSA object. */
-    #if defined(WOLFSSL_RSA_PUBLIC_ONLY)
+    #if defined(CI_RSA_PUBLIC_ONLY)
         #define RSA_ASN_INTS        RSA_PUB_INTS
         /* Not extracting all data from BER encoding. */
         #define RSA_ASN_COMPLETE    0
@@ -6744,7 +6744,7 @@ static int _RsaPrivateKeyDecode(const byte* input, word32* inOutIdx,
         ret = ASN_PARSE_E;
     }
     if ((ret == 0) && (key != NULL)) {
-    #if !defined(WOLFSSL_RSA_PUBLIC_ONLY)
+    #if !defined(CI_RSA_PUBLIC_ONLY)
         /* RSA key object has all private key values. */
         key->type = RSA_PRIVATE;
     #else
@@ -6752,7 +6752,7 @@ static int _RsaPrivateKeyDecode(const byte* input, word32* inOutIdx,
         key->type = RSA_PUBLIC;
     #endif
 
-    #ifdef WOLFSSL_XILINX_CRYPT
+    #ifdef CI_XILINX_CRYPT
         if (wc_InitRsaHw(key) != 0)
             ret = BAD_STATE_E;
     #endif
@@ -6768,14 +6768,14 @@ static int _RsaPrivateKeyDecode(const byte* input, word32* inOutIdx,
 
     FREE_ASNGETDATA(dataASN, heap);
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 
 /* Decode RSA private key.
  *
  * PKCS #1: RFC 8017, A.1.2 - RSAPrivateKey
  *
- * Compiling with WOLFSSL_RSA_PUBLIC_ONLY will result in only the public fields
+ * Compiling with CI_RSA_PUBLIC_ONLY will result in only the public fields
  * being extracted.
  *
  * @param [in]      input     Buffer holding BER encoded data.
@@ -6806,7 +6806,7 @@ int wc_RsaPrivateKeyDecode(const byte* input, word32* inOutIdx, RsaKey* key,
  *
  * PKCS #1: RFC 8017, A.1.2 - RSAPrivateKey
  *
- * Compiling with WOLFSSL_RSA_PUBLIC_ONLY will result in only the public fields
+ * Compiling with CI_RSA_PUBLIC_ONLY will result in only the public fields
  * being extracted.
  *
  * @param [in]      input     Buffer holding BER encoded data.
@@ -6830,7 +6830,7 @@ int wc_RsaPrivateKeyValidate(const byte* input, word32* inOutIdx, int* keySz,
 }
 #endif /* NO_RSA */
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for a PKCS #8 key.
  * Ignoring optional attributes and public key.
  * PKCS #8: RFC 5958, 2 - PrivateKeyInfo
@@ -6887,7 +6887,7 @@ enum {
 int ToTraditionalInline_ex2(const byte* input, word32* inOutIdx, word32 sz,
                             word32* algId, word32* eccOid)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     word32 idx;
     int    version, length;
     int    ret;
@@ -6950,7 +6950,7 @@ int ToTraditionalInline_ex2(const byte* input, word32* inOutIdx, word32 sz,
         if (ret == WC_NO_ERR_TRACE(BUFFER_E))
             return ASN_PARSE_E;
         /* Some private keys don't expect an octet string */
-        WOLFSSL_MSG("Couldn't find Octet string");
+        CI_MSG("Couldn't find Octet string");
     }
 
     *inOutIdx = idx;
@@ -7183,7 +7183,7 @@ int wc_GetPkcs8TraditionalOffset(byte* input, word32* inOutIdx, word32 sz)
 int wc_CreatePKCS8Key(byte* out, word32* outSz, byte* key, word32 keySz,
         int algoID, const byte* curveOID, word32 oidSz)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     word32 keyIdx = 0;
     word32 tmpSz  = 0;
     word32 sz;
@@ -7198,12 +7198,12 @@ int wc_CreatePKCS8Key(byte* out, word32* outSz, byte* key, word32 keySz,
         if (curveOID != NULL)
             *outSz += oidSz + MAX_LENGTH_SZ + 1;
 
-        WOLFSSL_MSG("Checking size of PKCS8");
+        CI_MSG("Checking size of PKCS8");
 
         return LENGTH_ONLY_E;
     }
 
-    WOLFSSL_ENTER("wc_CreatePKCS8Key");
+    CI_ENTER("wc_CreatePKCS8Key");
 
     if (key == NULL || out == NULL || outSz == NULL) {
         return BAD_FUNC_ARG;
@@ -7276,7 +7276,7 @@ int wc_CreatePKCS8Key(byte* out, word32* outSz, byte* key, word32 keySz,
     word32 keyIdx = 0;
     word32 tmpAlgId = 0;
 
-    WOLFSSL_ENTER("wc_CreatePKCS8Key");
+    CI_ENTER("wc_CreatePKCS8Key");
 
     /* Check validity of parameters. */
     if (out == NULL && outSz != NULL) {
@@ -7325,7 +7325,7 @@ int wc_CreatePKCS8Key(byte* out, word32* outSz, byte* key, word32 keySz,
     }
     /* Check for buffer to encoded into. */
     if ((ret == 0) && (out == NULL)) {
-        WOLFSSL_MSG("Checking size of PKCS8");
+        CI_MSG("Checking size of PKCS8");
         ret = LENGTH_ONLY_E;
     }
     if (ret == 0) {
@@ -7336,7 +7336,7 @@ int wc_CreatePKCS8Key(byte* out, word32* outSz, byte* key, word32 keySz,
 
     FREE_ASNSETDATA(dataASN, NULL);
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 
 #endif /* HAVE_PKCS8 */
@@ -7370,7 +7370,7 @@ int wc_CheckPrivateKey(const byte* privKey, word32 privKeySz,
         || ks == RSAPSSk
     #endif
         ) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         RsaKey* a;
         RsaKey* b = NULL;
     #else
@@ -7378,7 +7378,7 @@ int wc_CheckPrivateKey(const byte* privKey, word32 privKeySz,
     #endif
         word32 keyIdx = 0;
 
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         a = (RsaKey*)XMALLOC(sizeof(RsaKey), NULL, DYNAMIC_TYPE_RSA);
         if (a == NULL)
             return MEMORY_E;
@@ -7390,7 +7390,7 @@ int wc_CheckPrivateKey(const byte* privKey, word32 privKeySz,
     #endif
 
         if ((ret = wc_InitRsaKey(a, NULL)) < 0) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
             XFREE(b, NULL, DYNAMIC_TYPE_RSA);
             XFREE(a, NULL, DYNAMIC_TYPE_RSA);
     #endif
@@ -7398,14 +7398,14 @@ int wc_CheckPrivateKey(const byte* privKey, word32 privKeySz,
         }
         if ((ret = wc_InitRsaKey(b, NULL)) < 0) {
             wc_FreeRsaKey(a);
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
             XFREE(b, NULL, DYNAMIC_TYPE_RSA);
             XFREE(a, NULL, DYNAMIC_TYPE_RSA);
     #endif
             return ret;
         }
         if ((ret = wc_RsaPrivateKeyDecode(privKey, &keyIdx, a, privKeySz)) == 0) {
-            WOLFSSL_MSG("Checking RSA key pair");
+            CI_MSG("Checking RSA key pair");
             keyIdx = 0; /* reset to 0 for parsing public key */
 
             if ((ret = wc_RsaPublicKeyDecode(pubKey, &keyIdx, b,
@@ -7415,18 +7415,18 @@ int wc_CheckPrivateKey(const byte* privKey, word32 privKeySz,
                 if (mp_cmp(&(a->n), &(b->n)) != MP_EQ ||
                     mp_cmp(&(a->e), &(b->e)) != MP_EQ) {
                     ret = MP_CMP_E;
-                    WOLFSSL_ERROR_VERBOSE(ret);
+                    CI_ERROR_VERBOSE(ret);
                 }
                 else
                     ret = 1;
             }
             else {
-                WOLFSSL_ERROR_VERBOSE(ret);
+                CI_ERROR_VERBOSE(ret);
             }
         }
         wc_FreeRsaKey(b);
         wc_FreeRsaKey(a);
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(b, NULL, DYNAMIC_TYPE_RSA);
         XFREE(a, NULL, DYNAMIC_TYPE_RSA);
     #endif
@@ -7436,7 +7436,7 @@ int wc_CheckPrivateKey(const byte* privKey, word32 privKeySz,
 
     #if defined(HAVE_ECC) && defined(HAVE_ECC_KEY_EXPORT) && !defined(NO_ASN_CRYPT)
     if (ks == ECDSAk) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         ecc_key* key_pair;
         byte*    privDer;
     #else
@@ -7446,7 +7446,7 @@ int wc_CheckPrivateKey(const byte* privKey, word32 privKeySz,
         word32   privSz = MAX_ECC_BYTES;
         word32   keyIdx = 0;
 
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         key_pair = (ecc_key*)XMALLOC(sizeof(ecc_key), NULL, DYNAMIC_TYPE_ECC);
         if (key_pair == NULL)
             return MEMORY_E;
@@ -7458,7 +7458,7 @@ int wc_CheckPrivateKey(const byte* privKey, word32 privKeySz,
     #endif
 
         if ((ret = wc_ecc_init(key_pair)) < 0) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
             XFREE(privDer, NULL, DYNAMIC_TYPE_TMP_BUFFER);
             XFREE(key_pair, NULL, DYNAMIC_TYPE_ECC);
     #endif
@@ -7467,11 +7467,11 @@ int wc_CheckPrivateKey(const byte* privKey, word32 privKeySz,
 
         if ((ret = wc_EccPrivateKeyDecode(privKey, &keyIdx, key_pair,
                 privKeySz)) == 0) {
-            WOLFSSL_MSG("Checking ECC key pair");
+            CI_MSG("Checking ECC key pair");
 
             if ((ret = wc_ecc_export_private_only(key_pair, privDer, &privSz))
                                                                          == 0) {
-            #ifdef WOLFSSL_CHECK_MEM_ZERO
+            #ifdef CI_CHECK_MEM_ZERO
                 wc_MemZero_Add("wc_CheckPrivateKey privDer", privDer, privSz);
             #endif
                 wc_ecc_free(key_pair);
@@ -7490,20 +7490,20 @@ int wc_CheckPrivateKey(const byte* privKey, word32 privKeySz,
                         ret = 1;
                     }
                     else {
-                        WOLFSSL_ERROR_VERBOSE(ret);
+                        CI_ERROR_VERBOSE(ret);
                     }
                 }
                 ForceZero(privDer, privSz);
             }
         }
         else {
-            WOLFSSL_ERROR_VERBOSE(ret);
+            CI_ERROR_VERBOSE(ret);
         }
         wc_ecc_free(key_pair);
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(privDer, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(key_pair, NULL, DYNAMIC_TYPE_ECC);
-    #elif defined(WOLFSSL_CHECK_MEM_ZERO)
+    #elif defined(CI_CHECK_MEM_ZERO)
         wc_MemZero_Check(privDer, MAX_ECC_BYTES);
     #endif
     }
@@ -7512,14 +7512,14 @@ int wc_CheckPrivateKey(const byte* privKey, word32 privKeySz,
 
     #if defined(HAVE_ED25519) && defined(HAVE_ED25519_KEY_IMPORT) && !defined(NO_ASN_CRYPT)
     if (ks == ED25519k) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         ed25519_key* key_pair;
     #else
         ed25519_key  key_pair[1];
     #endif
         word32       keyIdx = 0;
 
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         key_pair = (ed25519_key*)XMALLOC(sizeof(ed25519_key), NULL,
                                                           DYNAMIC_TYPE_ED25519);
         if (key_pair == NULL)
@@ -7527,14 +7527,14 @@ int wc_CheckPrivateKey(const byte* privKey, word32 privKeySz,
     #endif
 
         if ((ret = wc_ed25519_init(key_pair)) < 0) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
             XFREE(key_pair, NULL, DYNAMIC_TYPE_ED25519);
     #endif
             return ret;
         }
         if ((ret = wc_Ed25519PrivateKeyDecode(privKey, &keyIdx, key_pair,
                 privKeySz)) == 0) {
-            WOLFSSL_MSG("Checking ED25519 key pair");
+            CI_MSG("Checking ED25519 key pair");
             keyIdx = 0;
             if ((ret = wc_ed25519_import_public(pubKey, pubKeySz,
                     key_pair)) == 0) {
@@ -7545,15 +7545,15 @@ int wc_CheckPrivateKey(const byte* privKey, word32 privKeySz,
                     ret = 1;
                 }
                 else {
-                    WOLFSSL_ERROR_VERBOSE(ret);
+                    CI_ERROR_VERBOSE(ret);
                 }
             }
         }
         else {
-            WOLFSSL_ERROR_VERBOSE(ret);
+            CI_ERROR_VERBOSE(ret);
         }
         wc_ed25519_free(key_pair);
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(key_pair, NULL, DYNAMIC_TYPE_ED25519);
     #endif
     }
@@ -7562,14 +7562,14 @@ int wc_CheckPrivateKey(const byte* privKey, word32 privKeySz,
 
     #if defined(HAVE_ED448) && defined(HAVE_ED448_KEY_IMPORT) && !defined(NO_ASN_CRYPT)
     if (ks == ED448k) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         ed448_key* key_pair = NULL;
     #else
         ed448_key  key_pair[1];
     #endif
         word32     keyIdx = 0;
 
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         key_pair = (ed448_key*)XMALLOC(sizeof(ed448_key), NULL,
                                                             DYNAMIC_TYPE_ED448);
         if (key_pair == NULL)
@@ -7577,14 +7577,14 @@ int wc_CheckPrivateKey(const byte* privKey, word32 privKeySz,
     #endif
 
         if ((ret = wc_ed448_init(key_pair)) < 0) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
             XFREE(key_pair, NULL, DYNAMIC_TYPE_ED448);
     #endif
             return ret;
         }
         if ((ret = wc_Ed448PrivateKeyDecode(privKey, &keyIdx, key_pair,
                 privKeySz)) == 0) {
-            WOLFSSL_MSG("Checking ED448 key pair");
+            CI_MSG("Checking ED448 key pair");
             keyIdx = 0;
             if ((ret = wc_ed448_import_public(pubKey, pubKeySz,
                     key_pair)) == 0) {
@@ -7595,15 +7595,15 @@ int wc_CheckPrivateKey(const byte* privKey, word32 privKeySz,
                     ret = 1;
                 }
                 else {
-                    WOLFSSL_ERROR_VERBOSE(ret);
+                    CI_ERROR_VERBOSE(ret);
                 }
             }
         }
         else {
-            WOLFSSL_ERROR_VERBOSE(ret);
+            CI_ERROR_VERBOSE(ret);
         }
         wc_ed448_free(key_pair);
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(key_pair, NULL, DYNAMIC_TYPE_ED448);
     #endif
     }
@@ -7611,14 +7611,14 @@ int wc_CheckPrivateKey(const byte* privKey, word32 privKeySz,
     #endif /* HAVE_ED448 && HAVE_ED448_KEY_IMPORT && !NO_ASN_CRYPT */
     #if defined(HAVE_FALCON)
     if ((ks == FALCON_LEVEL1k) || (ks == FALCON_LEVEL5k)) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         falcon_key* key_pair = NULL;
     #else
         falcon_key  key_pair[1];
     #endif
         word32     keyIdx = 0;
 
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         key_pair = (falcon_key*)XMALLOC(sizeof(falcon_key), NULL,
                                         DYNAMIC_TYPE_FALCON);
         if (key_pair == NULL)
@@ -7626,7 +7626,7 @@ int wc_CheckPrivateKey(const byte* privKey, word32 privKeySz,
     #endif
         ret = wc_falcon_init(key_pair);
         if (ret  < 0) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
             XFREE(key_pair, NULL, DYNAMIC_TYPE_FALCON);
     #endif
             return ret;
@@ -7640,14 +7640,14 @@ int wc_CheckPrivateKey(const byte* privKey, word32 privKeySz,
         }
 
         if (ret  < 0) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
             XFREE(key_pair, NULL, DYNAMIC_TYPE_FALCON);
     #endif
             return ret;
         }
         if ((ret = wc_Falcon_PrivateKeyDecode(privKey, &keyIdx, key_pair,
                                              privKeySz)) == 0) {
-            WOLFSSL_MSG("Checking Falcon key pair");
+            CI_MSG("Checking Falcon key pair");
             keyIdx = 0;
             if ((ret = wc_falcon_import_public(pubKey, pubKeySz,
                                                key_pair)) == 0) {
@@ -7656,33 +7656,33 @@ int wc_CheckPrivateKey(const byte* privKey, word32 privKeySz,
                     ret = 1;
                 }
                 else {
-                    WOLFSSL_ERROR_VERBOSE(ret);
+                    CI_ERROR_VERBOSE(ret);
                 }
             }
         }
         else {
-            WOLFSSL_ERROR_VERBOSE(ret);
+            CI_ERROR_VERBOSE(ret);
         }
         wc_falcon_free(key_pair);
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(key_pair, NULL, DYNAMIC_TYPE_FALCON);
     #endif
     }
     else
     #endif /* HAVE_FALCON */
-#if defined(HAVE_DILITHIUM) && !defined(WOLFSSL_DILITHIUM_NO_SIGN) && \
-    !defined(WOLFSSL_DILITHIUM_NO_VERIFY) && !defined(WOLFSSL_DILITHIUM_NO_ASN1)
+#if defined(HAVE_DILITHIUM) && !defined(CI_DILITHIUM_NO_SIGN) && \
+    !defined(CI_DILITHIUM_NO_VERIFY) && !defined(CI_DILITHIUM_NO_ASN1)
     if ((ks == DILITHIUM_LEVEL2k) ||
         (ks == DILITHIUM_LEVEL3k) ||
         (ks == DILITHIUM_LEVEL5k)) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         dilithium_key* key_pair = NULL;
     #else
         dilithium_key  key_pair[1];
     #endif
         word32     keyIdx = 0;
 
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         key_pair = (dilithium_key*)XMALLOC(sizeof(dilithium_key), NULL,
                                         DYNAMIC_TYPE_DILITHIUM);
         if (key_pair == NULL)
@@ -7690,7 +7690,7 @@ int wc_CheckPrivateKey(const byte* privKey, word32 privKeySz,
     #endif
         ret = wc_dilithium_init(key_pair);
         if (ret  < 0) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
             XFREE(key_pair, NULL, DYNAMIC_TYPE_DILITHIUM);
     #endif
             return ret;
@@ -7707,14 +7707,14 @@ int wc_CheckPrivateKey(const byte* privKey, word32 privKeySz,
         }
 
         if (ret  < 0) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
             XFREE(key_pair, NULL, DYNAMIC_TYPE_DILITHIUM);
     #endif
             return ret;
         }
         if ((ret = wc_Dilithium_PrivateKeyDecode(privKey, &keyIdx, key_pair,
                                              privKeySz)) == 0) {
-            WOLFSSL_MSG("Checking Dilithium key pair");
+            CI_MSG("Checking Dilithium key pair");
             keyIdx = 0;
             if ((ret = wc_dilithium_import_public(pubKey, pubKeySz,
                                                key_pair)) == 0) {
@@ -7724,12 +7724,12 @@ int wc_CheckPrivateKey(const byte* privKey, word32 privKeySz,
             }
         }
         wc_dilithium_free(key_pair);
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(key_pair, NULL, DYNAMIC_TYPE_DILITHIUM);
     #endif
     }
     else
-#endif /* HAVE_DILITHIUM && !WOLFSSL_DILITHIUM_VERIFY_ONLY */
+#endif /* HAVE_DILITHIUM && !CI_DILITHIUM_VERIFY_ONLY */
     #if defined(HAVE_SPHINCS)
     if ((ks == SPHINCS_FAST_LEVEL1k) ||
         (ks == SPHINCS_FAST_LEVEL3k) ||
@@ -7737,14 +7737,14 @@ int wc_CheckPrivateKey(const byte* privKey, word32 privKeySz,
         (ks == SPHINCS_SMALL_LEVEL1k) ||
         (ks == SPHINCS_SMALL_LEVEL3k) ||
         (ks == SPHINCS_SMALL_LEVEL5k)) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         sphincs_key* key_pair = NULL;
     #else
         sphincs_key  key_pair[1];
     #endif
         word32     keyIdx = 0;
 
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         key_pair = (sphincs_key*)XMALLOC(sizeof(sphincs_key), NULL,
                                         DYNAMIC_TYPE_SPHINCS);
         if (key_pair == NULL)
@@ -7752,7 +7752,7 @@ int wc_CheckPrivateKey(const byte* privKey, word32 privKeySz,
     #endif
         ret = wc_sphincs_init(key_pair);
         if (ret  < 0) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
             XFREE(key_pair, NULL, DYNAMIC_TYPE_SPHINCS);
     #endif
             return ret;
@@ -7778,14 +7778,14 @@ int wc_CheckPrivateKey(const byte* privKey, word32 privKeySz,
         }
 
         if (ret  < 0) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
             XFREE(key_pair, NULL, DYNAMIC_TYPE_SPHINCS);
     #endif
             return ret;
         }
         if ((ret = wc_Sphincs_PrivateKeyDecode(privKey, &keyIdx, key_pair,
                                              privKeySz)) == 0) {
-            WOLFSSL_MSG("Checking Sphincs key pair");
+            CI_MSG("Checking Sphincs key pair");
             keyIdx = 0;
             if ((ret = wc_sphincs_import_public(pubKey, pubKeySz,
                                                key_pair)) == 0) {
@@ -7795,7 +7795,7 @@ int wc_CheckPrivateKey(const byte* privKey, word32 privKeySz,
             }
         }
         wc_sphincs_free(key_pair);
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(key_pair, NULL, DYNAMIC_TYPE_SPHINCS);
     #endif
     }
@@ -7827,7 +7827,7 @@ int wc_CheckPrivateKeyCert(const byte* key, word32 keySz, DecodedCert* der,
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_DUAL_ALG_CERTS
+#ifdef CI_DUAL_ALG_CERTS
     if (checkAlt && der->sapkiDer != NULL) {
         /* We have to decode the public key first */
         word32 idx = 0;
@@ -7873,7 +7873,7 @@ int wc_CheckPrivateKeyCert(const byte* key, word32 keySz, DecodedCert* der,
 #ifndef NO_PWDBASED
 
 #if defined(HAVE_PKCS8) || defined(HAVE_PKCS12)
-/* Check the PBE algorithm is supported and return wolfSSL id, version and block
+/* Check the PBE algorithm is supported and return cI id, version and block
  * size of encryption algorithm.
  *
  * When PBES2, version is PKCS5v2, CheckAlgoV2() must be called to get id and
@@ -7881,7 +7881,7 @@ int wc_CheckPrivateKeyCert(const byte* key, word32 keySz, DecodedCert* der,
  *
  * @param [in]  first    First byte of OID to use in check.
  * @param [in]  second   Second byte of OID to use in check.
- * @param [out] id       wolfSSL id for PBE algorithm.
+ * @param [out] id       cI id for PBE algorithm.
  * @param [out] version  Version of PBE OID:
  *                       PKCS12v1 (PBE), PKCS5 (PBES1), PKCS5v2 (PBES2).
  * @param [out] blockSz  Block size of encryption algorithm.
@@ -7985,10 +7985,10 @@ static int CheckAlgo(int first, int second, int* id, int* version, int* blockSz)
 #ifdef HAVE_PKCS8
 
 /* Check the encryption algorithm with PBES2 is supported and return block size
- * and wolfSSL id for the PBE.
+ * and cI id for the PBE.
  *
  * @param [in]  oid      Encryption algorithm OID id.
- * @param [out] id       wolfSSL id for PBE algorithm.
+ * @param [out] id       cI id for PBE algorithm.
  * @param [out] version  Version of PBE OID:
  *                       PKCS12v1 (PBE), PKCS5 (PBES1), PKCS5v2 (PBES2).
  * @return  0 on success.
@@ -8016,7 +8016,7 @@ static int CheckAlgoV2(int oid, int* id, int* blockSz)
         }
         break;
 #endif
-#ifdef WOLFSSL_AES_256
+#ifdef CI_AES_256
     case AES256CBCb:
         *id = PBE_AES256_CBC;
         if (blockSz != NULL) {
@@ -8024,7 +8024,7 @@ static int CheckAlgoV2(int oid, int* id, int* blockSz)
         }
         break;
 #endif
-#ifdef WOLFSSL_AES_128
+#ifdef CI_AES_128
     case AES128CBCb:
         *id = PBE_AES128_CBC;
         if (blockSz != NULL) {
@@ -8033,7 +8033,7 @@ static int CheckAlgoV2(int oid, int* id, int* blockSz)
         break;
 #endif
     default:
-        WOLFSSL_MSG("No PKCS v2 algo found");
+        CI_MSG("No PKCS v2 algo found");
         ret = ALGO_ID_E;
         break;
     }
@@ -8067,7 +8067,7 @@ int wc_GetKeyOID(byte* key, word32 keySz, const byte** curveOID, word32* oidSz,
             *algoID = RSAk;
         }
         else {
-            WOLFSSL_MSG("Not RSA DER key");
+            CI_MSG("Not RSA DER key");
         }
         wc_FreeRsaKey(rsa);
         XFREE(rsa, heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -8086,14 +8086,14 @@ int wc_GetKeyOID(byte* key, word32 keySz, const byte** curveOID, word32* oidSz,
 
             /* now find oid */
             if (wc_ecc_get_oid(ecc->dp->oidSum, curveOID, oidSz) < 0) {
-                WOLFSSL_MSG("Error getting ECC curve OID");
+                CI_MSG("Error getting ECC curve OID");
                 wc_ecc_free(ecc);
                 XFREE(ecc, heap, DYNAMIC_TYPE_TMP_BUFFER);
                 return BAD_FUNC_ARG;
             }
         }
         else {
-            WOLFSSL_MSG("Not ECC DER key either");
+            CI_MSG("Not ECC DER key either");
         }
         wc_ecc_free(ecc);
         XFREE(ecc, heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -8112,12 +8112,12 @@ int wc_GetKeyOID(byte* key, word32 keySz, const byte** curveOID, word32* oidSz,
                 *algoID = ED25519k;
             }
             else {
-                WOLFSSL_MSG("Not ED25519 DER key");
+                CI_MSG("Not ED25519 DER key");
             }
             wc_ed25519_free(ed25519);
         }
         else {
-            WOLFSSL_MSG("GetKeyOID wc_ed25519_init failed");
+            CI_MSG("GetKeyOID wc_ed25519_init failed");
         }
         XFREE(ed25519, heap, DYNAMIC_TYPE_TMP_BUFFER);
     }
@@ -8135,12 +8135,12 @@ int wc_GetKeyOID(byte* key, word32 keySz, const byte** curveOID, word32* oidSz,
                 *algoID = ED448k;
             }
             else {
-                WOLFSSL_MSG("Not ED448 DER key");
+                CI_MSG("Not ED448 DER key");
             }
             wc_ed448_free(ed448);
         }
         else {
-            WOLFSSL_MSG("GetKeyOID wc_ed448_init failed");
+            CI_MSG("GetKeyOID wc_ed448_init failed");
         }
         XFREE(ed448, heap, DYNAMIC_TYPE_TMP_BUFFER);
     }
@@ -8160,7 +8160,7 @@ int wc_GetKeyOID(byte* key, word32 keySz, const byte** curveOID, word32* oidSz,
                     *algoID = FALCON_LEVEL1k;
                 }
                 else {
-                    WOLFSSL_MSG("Not Falcon Level 1 DER key");
+                    CI_MSG("Not Falcon Level 1 DER key");
                 }
             }
             else if (wc_falcon_set_level(falcon, 5) == 0) {
@@ -8169,19 +8169,19 @@ int wc_GetKeyOID(byte* key, word32 keySz, const byte** curveOID, word32* oidSz,
                     *algoID = FALCON_LEVEL5k;
                 }
                 else {
-                    WOLFSSL_MSG("Not Falcon Level 5 DER key");
+                    CI_MSG("Not Falcon Level 5 DER key");
                 }
             }
             else {
-                WOLFSSL_MSG("GetKeyOID falcon initialization failed");
+                CI_MSG("GetKeyOID falcon initialization failed");
             }
             wc_falcon_free(falcon);
         }
         XFREE(falcon, heap, DYNAMIC_TYPE_TMP_BUFFER);
     }
 #endif /* HAVE_FALCON */
-#if defined(HAVE_DILITHIUM) && !defined(WOLFSSL_DILITHIUM_NO_SIGN) && \
-    !defined(WOLFSSL_DILITHIUM_NO_VERIFY) && !defined(WOLFSSL_DILITHIUM_NO_ASN1)
+#if defined(HAVE_DILITHIUM) && !defined(CI_DILITHIUM_NO_SIGN) && \
+    !defined(CI_DILITHIUM_NO_VERIFY) && !defined(CI_DILITHIUM_NO_ASN1)
     if (*algoID == 0) {
         dilithium_key *dilithium = (dilithium_key *)XMALLOC(sizeof(*dilithium),
              heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -8197,7 +8197,7 @@ int wc_GetKeyOID(byte* key, word32 keySz, const byte** curveOID, word32* oidSz,
                     *algoID = DILITHIUM_LEVEL2k;
                 }
                 else {
-                    WOLFSSL_MSG("Not Dilithium Level 2 DER key");
+                    CI_MSG("Not Dilithium Level 2 DER key");
                 }
             }
             else if (wc_dilithium_set_level(dilithium, 3)
@@ -8207,7 +8207,7 @@ int wc_GetKeyOID(byte* key, word32 keySz, const byte** curveOID, word32* oidSz,
                     *algoID = DILITHIUM_LEVEL3k;
                 }
                 else {
-                    WOLFSSL_MSG("Not Dilithium Level 3 DER key");
+                    CI_MSG("Not Dilithium Level 3 DER key");
                 }
             }
             else if (wc_dilithium_set_level(dilithium, 5)
@@ -8217,17 +8217,17 @@ int wc_GetKeyOID(byte* key, word32 keySz, const byte** curveOID, word32* oidSz,
                     *algoID = DILITHIUM_LEVEL5k;
                 }
                 else {
-                    WOLFSSL_MSG("Not Dilithium Level 5 DER key");
+                    CI_MSG("Not Dilithium Level 5 DER key");
                 }
             }
             else {
-                WOLFSSL_MSG("GetKeyOID dilithium initialization failed");
+                CI_MSG("GetKeyOID dilithium initialization failed");
             }
             wc_dilithium_free(dilithium);
         }
         XFREE(dilithium, heap, DYNAMIC_TYPE_TMP_BUFFER);
     }
-#endif /* HAVE_DILITHIUM && !WOLFSSL_DILITHIUM_VERIFY_ONLY */
+#endif /* HAVE_DILITHIUM && !CI_DILITHIUM_VERIFY_ONLY */
 #if defined(HAVE_SPHINCS)
     if (*algoID == 0) {
         sphincs_key *sphincs = (sphincs_key *)XMALLOC(sizeof(*sphincs),
@@ -8244,7 +8244,7 @@ int wc_GetKeyOID(byte* key, word32 keySz, const byte** curveOID, word32* oidSz,
                     *algoID = SPHINCS_FAST_LEVEL1k;
                 }
                 else {
-                    WOLFSSL_MSG("Not Sphincs-fast Level 1 DER key");
+                    CI_MSG("Not Sphincs-fast Level 1 DER key");
                 }
             }
             else if (wc_sphincs_set_level_and_optim(sphincs, 3, FAST_VARIANT)
@@ -8254,7 +8254,7 @@ int wc_GetKeyOID(byte* key, word32 keySz, const byte** curveOID, word32* oidSz,
                     *algoID = SPHINCS_FAST_LEVEL3k;
                 }
                 else {
-                    WOLFSSL_MSG("Not Sphincs-fast Level 3 DER key");
+                    CI_MSG("Not Sphincs-fast Level 3 DER key");
                 }
             }
             else if (wc_sphincs_set_level_and_optim(sphincs, 5, FAST_VARIANT)
@@ -8264,7 +8264,7 @@ int wc_GetKeyOID(byte* key, word32 keySz, const byte** curveOID, word32* oidSz,
                     *algoID = SPHINCS_FAST_LEVEL5k;
                 }
                 else {
-                    WOLFSSL_MSG("Not Sphincs-fast Level 5 DER key");
+                    CI_MSG("Not Sphincs-fast Level 5 DER key");
                 }
             }
             else if (wc_sphincs_set_level_and_optim(sphincs, 1, SMALL_VARIANT)
@@ -8274,7 +8274,7 @@ int wc_GetKeyOID(byte* key, word32 keySz, const byte** curveOID, word32* oidSz,
                     *algoID = SPHINCS_SMALL_LEVEL1k;
                 }
                 else {
-                    WOLFSSL_MSG("Not Sphincs-small Level 1 DER key");
+                    CI_MSG("Not Sphincs-small Level 1 DER key");
                 }
             }
             else if (wc_sphincs_set_level_and_optim(sphincs, 3, SMALL_VARIANT)
@@ -8284,7 +8284,7 @@ int wc_GetKeyOID(byte* key, word32 keySz, const byte** curveOID, word32* oidSz,
                     *algoID = SPHINCS_SMALL_LEVEL3k;
                 }
                 else {
-                    WOLFSSL_MSG("Not Sphincs-small Level 3 DER key");
+                    CI_MSG("Not Sphincs-small Level 3 DER key");
                 }
             }
             else if (wc_sphincs_set_level_and_optim(sphincs, 5, SMALL_VARIANT)
@@ -8294,11 +8294,11 @@ int wc_GetKeyOID(byte* key, word32 keySz, const byte** curveOID, word32* oidSz,
                     *algoID = SPHINCS_SMALL_LEVEL5k;
                 }
                 else {
-                    WOLFSSL_MSG("Not Sphincs-small Level 5 DER key");
+                    CI_MSG("Not Sphincs-small Level 5 DER key");
                 }
             }
             else {
-                WOLFSSL_MSG("GetKeyOID sphincs initialization failed");
+                CI_MSG("GetKeyOID sphincs initialization failed");
             }
             wc_sphincs_free(sphincs);
         }
@@ -8308,7 +8308,7 @@ int wc_GetKeyOID(byte* key, word32 keySz, const byte** curveOID, word32* oidSz,
 
     /* if flag is not set then this is not a key that we understand. */
     if (*algoID == 0) {
-        WOLFSSL_MSG("Bad key DER or compile options");
+        CI_MSG("Bad key DER or compile options");
         return BAD_FUNC_ARG;
     }
 
@@ -8323,7 +8323,7 @@ int wc_GetKeyOID(byte* key, word32 keySz, const byte** curveOID, word32* oidSz,
 
 #endif /* HAVE_PKCS8 || HAVE_PKCS12 */
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 #if defined(HAVE_PKCS8) || defined(HAVE_PKCS12)
 /* ASN.1 template for PBES2 parameters.
  * PKCS #5: RFC 8018, A.4 - PBES2-params without outer SEQUENCE
@@ -8387,14 +8387,14 @@ enum {
 /* Number of items in ASN.1 template for PBES1 parameters. */
 #define pbes1ParamsASN_Length (sizeof(pbes1ParamsASN) / sizeof(ASNItem))
 #endif /* HAVE_PKCS8 || HAVE_PKCS12 */
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 
 #ifdef HAVE_PKCS8
 
 /*
  * Equivalent to calling TraditionalEnc with the same parameters but with
  * encAlgId set to 0. This function must be kept alive because it's sometimes
- * part of the API (WOLFSSL_ASN_API).
+ * part of the API (CI_ASN_API).
  */
 int UnTraditionalEnc(byte* key, word32 keySz, byte* out, word32* outSz,
         const char* password, int passwordSz, int vPKCS, int vAlgo,
@@ -8424,7 +8424,7 @@ static int GetAlgoV2(int encAlgId, const byte** oid, int *len, int* id,
         *blkSz = 8;
         break;
 #endif
-#if defined(WOLFSSL_AES_128) && defined(HAVE_AES_CBC)
+#if defined(CI_AES_128) && defined(HAVE_AES_CBC)
     case AES128CBCb:
         *len = sizeof(blkAes128CbcOid);
         *oid = blkAes128CbcOid;
@@ -8432,7 +8432,7 @@ static int GetAlgoV2(int encAlgId, const byte** oid, int *len, int* id,
         *blkSz = 16;
         break;
 #endif
-#if defined(WOLFSSL_AES_256) && defined(HAVE_AES_CBC)
+#if defined(CI_AES_256) && defined(HAVE_AES_CBC)
     case AES256CBCb:
         *len = sizeof(blkAes256CbcOid);
         *oid = blkAes256CbcOid;
@@ -8456,7 +8456,7 @@ int wc_EncryptPKCS8Key(byte* key, word32 keySz, byte* out, word32* outSz,
         int encAlgId, byte* salt, word32 saltSz, int itt, WC_RNG* rng,
         void* heap)
 {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte* saltTmp = NULL;
 #else
     byte saltTmp[MAX_SALT_SIZE];
@@ -8481,7 +8481,7 @@ int wc_EncryptPKCS8Key(byte* key, word32 keySz, byte* out, word32* outSz,
 
     (void)heap;
 
-    WOLFSSL_ENTER("wc_EncryptPKCS8Key");
+    CI_ENTER("wc_EncryptPKCS8Key");
 
     if (key == NULL || outSz == NULL || password == NULL) {
         ret = BAD_FUNC_ARG;
@@ -8548,7 +8548,7 @@ int wc_EncryptPKCS8Key(byte* key, word32 keySz, byte* out, word32* outSz,
         }
 
         if (genSalt == 1) {
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
             saltTmp = (byte*)XMALLOC(saltSz, heap, DYNAMIC_TYPE_TMP_BUFFER);
             if (saltTmp == NULL) {
                 ret = MEMORY_E;
@@ -8558,7 +8558,7 @@ int wc_EncryptPKCS8Key(byte* key, word32 keySz, byte* out, word32* outSz,
             {
                 salt = saltTmp;
                 if ((ret = wc_RNG_GenerateBlock(rng, saltTmp, saltSz)) != 0) {
-                    WOLFSSL_MSG("Error generating random salt");
+                    CI_MSG("Error generating random salt");
                 }
             }
         }
@@ -8615,13 +8615,13 @@ int wc_EncryptPKCS8Key(byte* key, word32 keySz, byte* out, word32* outSz,
         ret = (int)idx;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if (saltTmp != NULL) {
         XFREE(saltTmp, heap, DYNAMIC_TYPE_TMP_BUFFER);
     }
 #endif
 
-    WOLFSSL_LEAVE("wc_EncryptPKCS8Key", ret);
+    CI_LEAVE("wc_EncryptPKCS8Key", ret);
 
     return ret;
 }
@@ -8705,7 +8705,7 @@ int TraditionalEnc(byte* key, word32 keySz, byte* out, word32* outSz,
             ret = 0;
         }
     }
-#ifdef WOLFSSL_CHECK_MEM_ZERO
+#ifdef CI_CHECK_MEM_ZERO
     if (ret == 0) {
         wc_MemZero_Add("TraditionalEnc pkcs8Key", pkcs8Key, pkcs8KeySz);
     }
@@ -8736,7 +8736,7 @@ int wc_CreateEncryptedPKCS8Key(byte* key, word32 keySz, byte* out,
 }
 
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for PKCS #8/#7 encrypted key for decrypting
  * PKCS #8: RFC 5958, 3 - EncryptedPrivateKeyInfo without outer SEQUENCE
  * PKCS #7: RFC 2315, 10.1 - EncryptedContentInfo without outer SEQUENCE
@@ -8786,11 +8786,11 @@ enum {
  */
 int DecryptContent(byte* input, word32 sz, const char* password, int passwordSz)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     word32 inOutIdx = 0, seqEnd, oid, shaOid = 0;
     int    ret = 0, first, second, length = 0, version, saltSz, id = 0;
     int    iterations = 0, keySz = 0;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte*  salt = NULL;
     byte*  cbcIv = NULL;
 #else
@@ -8800,7 +8800,7 @@ int DecryptContent(byte* input, word32 sz, const char* password, int passwordSz)
     byte   tag;
 
     if (passwordSz < 0) {
-        WOLFSSL_MSG("Bad password size");
+        CI_MSG("Bad password size");
         return BAD_FUNC_ARG;
     }
 
@@ -8844,7 +8844,7 @@ int DecryptContent(byte* input, word32 sz, const char* password, int passwordSz)
         ERROR_OUT(ASN_PARSE_E, exit_dc);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     salt = (byte*)XMALLOC(MAX_SALT_SIZE, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     if (salt == NULL) {
         ERROR_OUT(MEMORY_E, exit_dc);
@@ -8881,7 +8881,7 @@ int DecryptContent(byte* input, word32 sz, const char* password, int passwordSz)
         shaOid = oid;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     cbcIv = (byte*)XMALLOC(MAX_IV_SIZE, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     if (cbcIv == NULL) {
         ERROR_OUT(MEMORY_E, exit_dc);
@@ -8929,7 +8929,7 @@ int DecryptContent(byte* input, word32 sz, const char* password, int passwordSz)
                    input + inOutIdx, length, version, cbcIv, 0, (int)shaOid);
 
 exit_dc:
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(salt,  NULL, DYNAMIC_TYPE_TMP_BUFFER);
     XFREE(cbcIv, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -8957,7 +8957,7 @@ exit_dc:
     byte   cbcIv[MAX_IV_SIZE];
     byte*  params = NULL;
 
-    WOLFSSL_ENTER("DecryptContent");
+    CI_ENTER("DecryptContent");
 
     CALLOC_ASNGETDATA(dataASN, pbes2ParamsASN_Length, ret, NULL);
 
@@ -9103,7 +9103,7 @@ static int Pkcs8Pad(byte* buf, int sz, int blockSz)
     return sz + padSz;
 }
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for PKCS #8 encrypted key with PBES1 parameters.
  * PKCS #8: RFC 5958, 3 - EncryptedPrivateKeyInfo
  * PKCS #5: RFC 8018, A.3 - PBEParameter
@@ -9169,7 +9169,7 @@ int EncryptContent(byte* input, word32 inputSz, byte* out, word32* outSz,
         const char* password, int passwordSz, int vPKCS, int vAlgo,
         byte* salt, word32 saltSz, int itt, WC_RNG* rng, void* heap)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     word32 sz;
     word32 inOutIdx = 0;
     word32 tmpIdx   = 0;
@@ -9178,7 +9178,7 @@ int EncryptContent(byte* input, word32 inputSz, byte* out, word32* outSz,
     word32 innerSz;
     int    ret;
     int    version, id, blockSz = 0;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte*  saltTmp = NULL;
     byte*  cbcIv   = NULL;
 #else
@@ -9193,13 +9193,13 @@ int EncryptContent(byte* input, word32 inputSz, byte* out, word32* outSz,
 
     (void)heap;
 
-    WOLFSSL_ENTER("EncryptContent");
+    CI_ENTER("EncryptContent");
 
     if (CheckAlgo(vPKCS, vAlgo, &id, &version, &blockSz) < 0)
         return ASN_INPUT_E;  /* Algo ID error */
 
     if (version == PKCS5v2) {
-        WOLFSSL_MSG("PKCS#5 version 2 not supported yet");
+        CI_MSG("PKCS#5 version 2 not supported yet");
         return BAD_FUNC_ARG;
     }
 
@@ -9220,7 +9220,7 @@ int EncryptContent(byte* input, word32 inputSz, byte* out, word32* outSz,
     /* size of sequence holding object id and sub sequence of salt and itt */
     algoName = OidFromId((word32)id, oidPBEType, &algoSz);
     if (algoName == NULL) {
-        WOLFSSL_MSG("Unknown Algorithm");
+        CI_MSG("Unknown Algorithm");
         return 0;
     }
     innerSz = (word32)SetObjectId((int)algoSz, seq);
@@ -9265,7 +9265,7 @@ int EncryptContent(byte* input, word32 inputSz, byte* out, word32* outSz,
     /* create random salt if one not provided */
     if (salt == NULL || saltSz == 0) {
         saltSz = 8;
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         saltTmp = (byte*)XMALLOC(saltSz, heap, DYNAMIC_TYPE_TMP_BUFFER);
         if (saltTmp == NULL)
             return MEMORY_E;
@@ -9273,8 +9273,8 @@ int EncryptContent(byte* input, word32 inputSz, byte* out, word32* outSz,
         salt = saltTmp;
 
         if ((ret = wc_RNG_GenerateBlock(rng, saltTmp, saltSz)) != 0) {
-            WOLFSSL_MSG("Error generating random salt");
-        #ifdef WOLFSSL_SMALL_STACK
+            CI_MSG("Error generating random salt");
+        #ifdef CI_SMALL_STACK
             XFREE(saltTmp, heap, DYNAMIC_TYPE_TMP_BUFFER);
         #endif
             return ret;
@@ -9282,7 +9282,7 @@ int EncryptContent(byte* input, word32 inputSz, byte* out, word32* outSz,
     }
     inOutIdx += SetOctetString(saltSz, out + inOutIdx);
     if (saltSz + inOutIdx > *outSz) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(saltTmp, heap, DYNAMIC_TYPE_TMP_BUFFER);
     #endif
         return BUFFER_E;
@@ -9293,14 +9293,14 @@ int EncryptContent(byte* input, word32 inputSz, byte* out, word32* outSz,
     /* place iteration setting in buffer */
     ret = SetShortInt(out, &inOutIdx, (word32)itt, *outSz);
     if (ret < 0) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(saltTmp, heap, DYNAMIC_TYPE_TMP_BUFFER);
     #endif
         return ret;
     }
 
     if (inOutIdx + 1 > *outSz) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(saltTmp, heap, DYNAMIC_TYPE_TMP_BUFFER);
     #endif
         return BUFFER_E;
@@ -9310,7 +9310,7 @@ int EncryptContent(byte* input, word32 inputSz, byte* out, word32* outSz,
     /* get pad size and verify buffer room */
     sz = (word32)Pkcs8Pad(NULL, (int)inputSz, blockSz);
     if (sz + inOutIdx > *outSz) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(saltTmp, heap, DYNAMIC_TYPE_TMP_BUFFER);
     #endif
         return BUFFER_E;
@@ -9320,7 +9320,7 @@ int EncryptContent(byte* input, word32 inputSz, byte* out, word32* outSz,
     /* copy input to output buffer and pad end */
     XMEMCPY(out + inOutIdx, input, inputSz);
     sz = (word32)Pkcs8Pad(out + inOutIdx, (int)inputSz, blockSz);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     cbcIv = (byte*)XMALLOC(MAX_IV_SIZE, heap, DYNAMIC_TYPE_TMP_BUFFER);
     if (cbcIv == NULL) {
         XFREE(saltTmp, heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -9332,14 +9332,14 @@ int EncryptContent(byte* input, word32 inputSz, byte* out, word32* outSz,
     if ((ret = wc_CryptKey(password, passwordSz, salt, (int)saltSz, itt, id,
                    out + inOutIdx, (int)sz, version, cbcIv, 1, 0)) < 0) {
 
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(cbcIv,   heap, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(saltTmp, heap, DYNAMIC_TYPE_TMP_BUFFER);
     #endif
         return ret;  /* encrypt failure */
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(cbcIv,   heap, DYNAMIC_TYPE_TMP_BUFFER);
     XFREE(saltTmp, heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -9358,7 +9358,7 @@ int EncryptContent(byte* input, word32 inputSz, byte* out, word32* outSz,
 
     (void)heap;
 
-    WOLFSSL_ENTER("EncryptContent");
+    CI_ENTER("EncryptContent");
 
     /* Must have a output size to return or check. */
     if (outSz == NULL) {
@@ -9444,7 +9444,7 @@ int EncryptContent(byte* input, word32 inputSz, byte* out, word32* outSz,
 
     FREE_ASNSETDATA(dataASN, heap);
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 
 
@@ -9453,7 +9453,7 @@ int EncryptContent(byte* input, word32 inputSz, byte* out, word32* outSz,
 
 #ifndef NO_RSA
 
-#if defined(WOLFSSL_RENESAS_TSIP_TLS) || defined(WOLFSSL_RENESAS_FSPSM_TLS)
+#if defined(CI_RENESAS_TSIP_TLS) || defined(CI_RENESAS_FSPSM_TLS)
 /* This function is to retrieve key position information in a cert.*
  * The information will be used to call TSIP TLS-linked API for    *
  * certificate verification.                                       */
@@ -9530,9 +9530,9 @@ static int RsaPublicKeyDecodeRawIndex(const byte* input, word32* inOutIdx,
 
     return ret;
 }
-#endif /* WOLFSSL_RENESAS_TSIP */
+#endif /* CI_RENESAS_TSIP */
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for an RSA public key.
  * X.509: RFC 5280, 4.1 - SubjectPublicKeyInfo
  * PKCS #1: RFC 8017, A.1.1 - RSAPublicKey
@@ -9595,7 +9595,7 @@ enum {
 int wc_RsaPublicKeyDecode_ex(const byte* input, word32* inOutIdx, word32 inSz,
     const byte** n, word32* nSz, const byte** e, word32* eSz)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     int ret = 0;
     int length = 0;
 #if defined(OPENSSL_EXTRA) || defined(RSA_DECODE_EXTRA)
@@ -9764,7 +9764,7 @@ int wc_RsaPublicKeyDecode_ex(const byte* input, word32* inOutIdx, word32 inSz,
 
     FREE_ASNGETDATA(dataASN, NULL);
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 
 /* Decode RSA public key.
@@ -9807,7 +9807,7 @@ int wc_RsaPublicKeyDecode(const byte* input, word32* inOutIdx, RsaKey* key,
 #endif /* !NO_RSA */
 
 #ifndef NO_DH
-#if defined(WOLFSSL_DH_EXTRA)
+#if defined(CI_DH_EXTRA)
 /*
  * Decodes DH public key to fill specified DhKey.
  *
@@ -9845,7 +9845,7 @@ int wc_DhPublicKeyDecode(const byte* input, word32* inOutIdx,
     }
     ret = (CheckBitString(input, inOutIdx, &length, inSz, 0, NULL) == 0);
     if (ret > 0) {
-        /* Found Bit String WOLFSSL_DH_EXTRA is required to access DhKey.pub */
+        /* Found Bit String CI_DH_EXTRA is required to access DhKey.pub */
         if (GetInt(&key->pub, input, inOutIdx, inSz) < 0) {
             mp_clear(&key->p);
             mp_clear(&key->g);
@@ -9859,9 +9859,9 @@ int wc_DhPublicKeyDecode(const byte* input, word32* inOutIdx,
     }
     return 0;
 }
-#endif /* WOLFSSL_DH_EXTRA */
+#endif /* CI_DH_EXTRA */
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for DH key.
  * PKCS #3, 9 - DHParameter.
  * (Also in: RFC 2786, 3)
@@ -9885,7 +9885,7 @@ enum {
 /* Number of items in ASN.1 template for DH key. */
 #define dhParamASN_Length (sizeof(dhParamASN) / sizeof(ASNItem))
 
-#ifdef WOLFSSL_DH_EXTRA
+#ifdef CI_DH_EXTRA
 /* ASN.1 template for DH key wrapped in PKCS #8 or SubjectPublicKeyInfo.
  * PKCS #8: RFC 5208, 5 - PrivateKeyInfo
  * X.509: RFC 5280, 4.1 - SubjectPublicKeyInfo
@@ -9936,7 +9936,7 @@ enum {
 #endif
 #endif
 
-/* Decodes either PKCS#3 DH parameters or PKCS#8 DH key file (WOLFSSL_DH_EXTRA).
+/* Decodes either PKCS#3 DH parameters or PKCS#8 DH key file (CI_DH_EXTRA).
  *
  * See also wc_DhParamsLoad(). Loads directly into buffers rather than key
  * object.
@@ -9962,17 +9962,17 @@ enum {
  */
 int wc_DhKeyDecode(const byte* input, word32* inOutIdx, DhKey* key, word32 inSz)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     int ret = 0;
     int length;
-#ifdef WOLFSSL_DH_EXTRA
+#ifdef CI_DH_EXTRA
     #if !defined(HAVE_FIPS) || \
         (defined(HAVE_FIPS_VERSION) && (HAVE_FIPS_VERSION > 2))
     word32 oid = 0, temp = 0;
     #endif
 #endif
 
-    WOLFSSL_ENTER("wc_DhKeyDecode");
+    CI_ENTER("wc_DhKeyDecode");
 
     if (inOutIdx == NULL)
         return BAD_FUNC_ARG;
@@ -9980,7 +9980,7 @@ int wc_DhKeyDecode(const byte* input, word32* inOutIdx, DhKey* key, word32 inSz)
     if (GetSequence(input, inOutIdx, &length, inSz) < 0)
         return ASN_PARSE_E;
 
-#ifdef WOLFSSL_DH_EXTRA
+#ifdef CI_DH_EXTRA
     #if !defined(HAVE_FIPS) || \
         (defined(HAVE_FIPS_VERSION) && (HAVE_FIPS_VERSION > 2))
     temp = *inOutIdx;
@@ -9995,7 +9995,7 @@ int wc_DhKeyDecode(const byte* input, word32* inOutIdx, DhKey* key, word32 inSz)
         ret = ASN_DH_KEY_E;
     }
 
-#ifdef WOLFSSL_DH_EXTRA
+#ifdef CI_DH_EXTRA
     #if !defined(HAVE_FIPS) || \
         (defined(HAVE_FIPS_VERSION) && (HAVE_FIPS_VERSION > 2))
     /* If ASN_DH_KEY_E: Check if input started at beginning of key */
@@ -10033,7 +10033,7 @@ int wc_DhKeyDecode(const byte* input, word32* inOutIdx, DhKey* key, word32 inSz)
     if (ret > 0) {
         /* Found Bit String */
         if (GetInt(&key->pub, input, inOutIdx, inSz) == 0) {
-            WOLFSSL_MSG("Found Public Key");
+            CI_MSG("Found Public Key");
             ret = 0;
         }
     } else {
@@ -10042,7 +10042,7 @@ int wc_DhKeyDecode(const byte* input, word32* inOutIdx, DhKey* key, word32 inSz)
         if (ret > 0) {
             /* Found Octet String */
             if (GetInt(&key->priv, input, inOutIdx, inSz) == 0) {
-                WOLFSSL_MSG("Found Private Key");
+                CI_MSG("Found Private Key");
 
                 /* Compute public */
                 ret = mp_exptmod(&key->g, &key->priv, &key->p, &key->pub);
@@ -10054,13 +10054,13 @@ int wc_DhKeyDecode(const byte* input, word32* inOutIdx, DhKey* key, word32 inSz)
         }
     }
     #endif /* !HAVE_FIPS || HAVE_FIPS_VERSION > 2 */
-#endif /* WOLFSSL_DH_EXTRA */
+#endif /* CI_DH_EXTRA */
 
-    WOLFSSL_LEAVE("wc_DhKeyDecode", ret);
+    CI_LEAVE("wc_DhKeyDecode", ret);
 
     return ret;
 #else
-#ifdef WOLFSSL_DH_EXTRA
+#ifdef CI_DH_EXTRA
     DECL_ASNGETDATA(dataASN, dhKeyPkcs8ASN_Length);
 #else
     DECL_ASNGETDATA(dataASN, dhParamASN_Length);
@@ -10072,7 +10072,7 @@ int wc_DhKeyDecode(const byte* input, word32* inOutIdx, DhKey* key, word32 inSz)
         ret = BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_DH_EXTRA
+#ifdef CI_DH_EXTRA
     ALLOC_ASNGETDATA(dataASN, dhKeyPkcs8ASN_Length, ret, key->heap);
 #else
     ALLOC_ASNGETDATA(dataASN, dhParamASN_Length, ret, key->heap);
@@ -10086,7 +10086,7 @@ int wc_DhKeyDecode(const byte* input, word32* inOutIdx, DhKey* key, word32 inSz)
         /* Try simple PKCS #3 template. */
         ret = GetASN_Items(dhParamASN, dataASN, dhParamASN_Length, 1, input,
                            inOutIdx, inSz);
-#ifdef WOLFSSL_DH_EXTRA
+#ifdef CI_DH_EXTRA
         if (ret != 0) {
             mp_free(&key->p);
             mp_free(&key->g);
@@ -10123,15 +10123,15 @@ int wc_DhKeyDecode(const byte* input, word32* inOutIdx, DhKey* key, word32 inSz)
 
     FREE_ASNGETDATA(dataASN, key->heap);
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 
-#ifdef WOLFSSL_DH_EXTRA
+#ifdef CI_DH_EXTRA
 
 /* Export DH Key (private or public) */
 int wc_DhKeyToDer(DhKey* key, byte* output, word32* outSz, int exportPriv)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     int ret, privSz = 0, pubSz = 0;
     word32 keySz, idx, len, total;
 
@@ -10227,7 +10227,7 @@ int wc_DhKeyToDer(DhKey* key, byte* output, word32* outSz, int exportPriv)
     int ret = 0;
     int sz;
 
-    WOLFSSL_ENTER("wc_DhKeyToDer");
+    CI_ENTER("wc_DhKeyToDer");
 
     XMEMSET(dataASN, 0, sizeof(dataASN));
     SetASN_Int8Bit(&dataASN[DHKEYPKCS8ASN_IDX_VER], 0);
@@ -10294,7 +10294,7 @@ int wc_DhPrivKeyToDer(DhKey* key, byte* out, word32* outSz)
  * return bytes written on success */
 int wc_DhParamsToDer(DhKey* key, byte* output, word32* outSz)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     int ret;
     word32 idx, total;
 
@@ -10348,7 +10348,7 @@ int wc_DhParamsToDer(DhKey* key, byte* output, word32* outSz)
     int ret = 0;
     int sz = 0;
 
-    WOLFSSL_ENTER("wc_DhParamsToDer");
+    CI_ENTER("wc_DhParamsToDer");
 
     if (key == NULL || outSz == NULL) {
         ret = BAD_FUNC_ARG;
@@ -10386,7 +10386,7 @@ int wc_DhParamsToDer(DhKey* key, byte* output, word32* outSz)
 #endif
 }
 
-#endif /* WOLFSSL_DH_EXTRA */
+#endif /* CI_DH_EXTRA */
 
 /* Decode DH parameters.
  *
@@ -10412,7 +10412,7 @@ int wc_DhParamsToDer(DhKey* key, byte* output, word32* outSz)
 int wc_DhParamsLoad(const byte* input, word32 inSz, byte* p, word32* pInOutSz,
                  byte* g, word32* gInOutSz)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     word32 idx = 0;
     int    ret;
     int    length;
@@ -10470,7 +10470,7 @@ int wc_DhParamsLoad(const byte* input, word32 inSz, byte* p, word32* pInOutSz,
 
     FREE_ASNGETDATA(dataASN, NULL);
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 #endif /* !NO_DH */
 
@@ -10493,7 +10493,7 @@ static mp_int* GetDsaInt(DsaKey* key, int idx)
     return NULL;
 }
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for DSA public and private keys.
  * Public key: seq, p, q, g, y
  * Private key: seq, version, p, q, g, y, x
@@ -10556,7 +10556,7 @@ enum {
 
 /* Number of items in ASN.1 template for PublicKeyInfo with DSA. */
 #define dsaPubKeyASN_Length (sizeof(dsaPubKeyASN) / sizeof(ASNItem))
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 
 /* Decode DSA public key.
  *
@@ -10581,7 +10581,7 @@ enum {
 int wc_DsaPublicKeyDecode(const byte* input, word32* inOutIdx, DsaKey* key,
                           word32 inSz)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     int    length;
     int    ret = 0;
     word32 oid;
@@ -10702,7 +10702,7 @@ int wc_DsaParamsDecode(const byte* input, word32* inOutIdx, DsaKey* key,
 }
 
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for a DSA key holding private key in an OCTET_STRING. */
 static const ASNItem dsaKeyOctASN[] = {
 /*  SEQ      */ { 0, ASN_SEQUENCE, 1, 1, 0 },
@@ -10747,7 +10747,7 @@ enum {
 int wc_DsaPrivateKeyDecode(const byte* input, word32* inOutIdx, DsaKey* key,
                            word32 inSz)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     int length, version, ret = 0, temp = 0;
     word32 algId = 0;
 
@@ -10877,7 +10877,7 @@ int wc_DsaPrivateKeyDecode(const byte* input, word32* inOutIdx, DsaKey* key,
 #endif
 }
 
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
 /* Release Tmp DSA resources */
 static WC_INLINE void FreeTmpDsas(byte** tmps, void* heap, int ints)
 {
@@ -10888,10 +10888,10 @@ static WC_INLINE void FreeTmpDsas(byte** tmps, void* heap, int ints)
 
     (void)heap;
 }
-#endif /* !WOLFSSL_ASN_TEMPLATE */
+#endif /* !CI_ASN_TEMPLATE */
 
-#if !defined(HAVE_SELFTEST) && (defined(WOLFSSL_KEY_GEN) || \
-        defined(WOLFSSL_CERT_GEN))
+#if !defined(HAVE_SELFTEST) && (defined(CI_KEY_GEN) || \
+        defined(CI_CERT_GEN))
 /* Encode a DSA public key into buffer.
  *
  * @param [out] output       Buffer to hold encoded data.
@@ -10906,9 +10906,9 @@ static WC_INLINE void FreeTmpDsas(byte** tmps, void* heap, int ints)
  */
 int wc_SetDsaPublicKey(byte* output, DsaKey* key, int outLen, int with_header)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     /* p, g, q = DSA params, y = public exponent */
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte* p = NULL;
     byte* g = NULL;
     byte* q = NULL;
@@ -10924,35 +10924,35 @@ int wc_SetDsaPublicKey(byte* output, DsaKey* key, int outLen, int with_header)
     byte bitString[1 + MAX_LENGTH_SZ + 1];
     int pSz, gSz, qSz, ySz;
     word32 idx, innerSeqSz, outerSeqSz, bitStringSz = 0;
-    WOLFSSL_ENTER("wc_SetDsaPublicKey");
+    CI_ENTER("wc_SetDsaPublicKey");
 
     if (output == NULL || key == NULL || outLen < MAX_SEQ_SZ) {
         return BAD_FUNC_ARG;
     }
 
     /* p */
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     p = (byte*)XMALLOC(MAX_DSA_INT_SZ, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
     if (p == NULL)
         return MEMORY_E;
 #endif
     if ((pSz = SetASNIntMP(&key->p, MAX_DSA_INT_SZ, p)) < 0) {
-        WOLFSSL_MSG("SetASNIntMP Error with p");
-#ifdef WOLFSSL_SMALL_STACK
+        CI_MSG("SetASNIntMP Error with p");
+#ifdef CI_SMALL_STACK
         XFREE(p, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
         return pSz;
     }
 
     /* q */
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     q = (byte*)XMALLOC(MAX_DSA_INT_SZ, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
     if (q == NULL)
         return MEMORY_E;
 #endif
     if ((qSz = SetASNIntMP(&key->q, MAX_DSA_INT_SZ, q)) < 0) {
-        WOLFSSL_MSG("SetASNIntMP Error with q");
-#ifdef WOLFSSL_SMALL_STACK
+        CI_MSG("SetASNIntMP Error with q");
+#ifdef CI_SMALL_STACK
         XFREE(p, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(q, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -10960,14 +10960,14 @@ int wc_SetDsaPublicKey(byte* output, DsaKey* key, int outLen, int with_header)
     }
 
     /* g */
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     g = (byte*)XMALLOC(MAX_DSA_INT_SZ, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
     if (g == NULL)
         return MEMORY_E;
 #endif
     if ((gSz = SetASNIntMP(&key->g, MAX_DSA_INT_SZ, g)) < 0) {
-        WOLFSSL_MSG("SetASNIntMP Error with g");
-#ifdef WOLFSSL_SMALL_STACK
+        CI_MSG("SetASNIntMP Error with g");
+#ifdef CI_SMALL_STACK
         XFREE(p, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(q, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(g, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -10976,14 +10976,14 @@ int wc_SetDsaPublicKey(byte* output, DsaKey* key, int outLen, int with_header)
     }
 
     /* y */
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     y = (byte*)XMALLOC(MAX_DSA_INT_SZ, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
     if (y == NULL)
         return MEMORY_E;
 #endif
     if ((ySz = SetASNIntMP(&key->y, MAX_DSA_INT_SZ, y)) < 0) {
-        WOLFSSL_MSG("SetASNIntMP Error with y");
-#ifdef WOLFSSL_SMALL_STACK
+        CI_MSG("SetASNIntMP Error with y");
+#ifdef CI_SMALL_STACK
         XFREE(p, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(q, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(g, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -10994,7 +10994,7 @@ int wc_SetDsaPublicKey(byte* output, DsaKey* key, int outLen, int with_header)
 
     if (with_header) {
         word32 algoSz;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         byte* algo = NULL;
 
         algo = (byte*)XMALLOC(MAX_ALGO_SZ, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -11021,14 +11021,14 @@ int wc_SetDsaPublicKey(byte* output, DsaKey* key, int outLen, int with_header)
         if ((idx + algoSz + bitStringSz + innerSeqSz +
              (word32)(pSz + qSz + gSz + ySz)) > (word32)outLen)
         {
-            #ifdef WOLFSSL_SMALL_STACK
+            #ifdef CI_SMALL_STACK
                 XFREE(p,    key->heap, DYNAMIC_TYPE_TMP_BUFFER);
                 XFREE(q,    key->heap, DYNAMIC_TYPE_TMP_BUFFER);
                 XFREE(g,    key->heap, DYNAMIC_TYPE_TMP_BUFFER);
                 XFREE(y,    key->heap, DYNAMIC_TYPE_TMP_BUFFER);
                 XFREE(algo, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
             #endif
-            WOLFSSL_MSG("Error, output size smaller than outlen");
+            CI_MSG("Error, output size smaller than outlen");
             return BUFFER_E;
         }
 
@@ -11038,7 +11038,7 @@ int wc_SetDsaPublicKey(byte* output, DsaKey* key, int outLen, int with_header)
         /* algo */
         XMEMCPY(output + idx, algo, algoSz);
         idx += algoSz;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(algo, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
     } else {
@@ -11046,13 +11046,13 @@ int wc_SetDsaPublicKey(byte* output, DsaKey* key, int outLen, int with_header)
 
         /* check output size */
         if ((innerSeqSz + (word32)(pSz + qSz + gSz + ySz)) > (word32)outLen) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
             XFREE(p,    key->heap, DYNAMIC_TYPE_TMP_BUFFER);
             XFREE(q,    key->heap, DYNAMIC_TYPE_TMP_BUFFER);
             XFREE(g,    key->heap, DYNAMIC_TYPE_TMP_BUFFER);
             XFREE(y,    key->heap, DYNAMIC_TYPE_TMP_BUFFER);
     #endif
-            WOLFSSL_MSG("Error, output size smaller than outlen");
+            CI_MSG("Error, output size smaller than outlen");
             return BUFFER_E;
         }
 
@@ -11080,7 +11080,7 @@ int wc_SetDsaPublicKey(byte* output, DsaKey* key, int outLen, int with_header)
     XMEMCPY(output + idx, y, (size_t)ySz);
     idx += (word32)ySz;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(p,    key->heap, DYNAMIC_TYPE_TMP_BUFFER);
     XFREE(q,    key->heap, DYNAMIC_TYPE_TMP_BUFFER);
     XFREE(g,    key->heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -11095,7 +11095,7 @@ int wc_SetDsaPublicKey(byte* output, DsaKey* key, int outLen, int with_header)
     const ASNItem *data = NULL;
     int count = 0;
 
-    WOLFSSL_ENTER("wc_SetDsaPublicKey");
+    CI_ENTER("wc_SetDsaPublicKey");
 
     if ((output == NULL) || (key == NULL) || (outLen < MAX_SEQ_SZ)) {
         ret = BAD_FUNC_ARG;
@@ -11142,7 +11142,7 @@ int wc_SetDsaPublicKey(byte* output, DsaKey* key, int outLen, int with_header)
 
     FREE_ASNSETDATA(dataASN, key->heap);
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 
 /* Encode a DSA public key into buffer.
@@ -11161,12 +11161,12 @@ int wc_DsaKeyToPublicDer(DsaKey* key, byte* output, word32 inLen)
 {
     return wc_SetDsaPublicKey(output, key, (int)inLen, 1);
 }
-#endif /* !HAVE_SELFTEST && (WOLFSSL_KEY_GEN || WOLFSSL_CERT_GEN) */
+#endif /* !HAVE_SELFTEST && (CI_KEY_GEN || CI_CERT_GEN) */
 
 static int DsaKeyIntsToDer(DsaKey* key, byte* output, word32* inLen,
                            int ints, int includeVersion)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     word32 seqSz = 0, verSz = 0, intTotalLen = 0, outLen, j;
     word32 sizes[DSA_INTS];
     int    i, ret = 0;
@@ -11295,7 +11295,7 @@ static int DsaKeyIntsToDer(DsaKey* key, byte* output, word32* inLen,
 
     FREE_ASNSETDATA(dataASN, key->heap);
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 
 /* Encode a DSA private key into buffer.
@@ -11378,9 +11378,9 @@ void InitDecodedCert_ex(DecodedCert* cert,
         cert->source          = source;  /* don't own */
         cert->maxIdx          = inSz;    /* can't go over this index */
         cert->heap            = heap;
-        cert->maxPathLen      = WOLFSSL_MAX_PATH_LEN;
-    #if defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
-        #ifdef WOLFSSL_CERT_NAME_ALL
+        cert->maxPathLen      = CI_MAX_PATH_LEN;
+    #if defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
+        #ifdef CI_CERT_NAME_ALL
         cert->subjectNEnc     = CTC_UTF8;
         cert->subjectIEnc     = CTC_UTF8;
         cert->subjectDNQEnc   = CTC_UTF8;
@@ -11392,15 +11392,15 @@ void InitDecodedCert_ex(DecodedCert* cert,
         cert->subjectSTEnc    = CTC_UTF8;
         cert->subjectOEnc     = CTC_UTF8;
         cert->subjectOUEnc    = CTC_UTF8;
-    #ifdef WOLFSSL_HAVE_ISSUER_NAMES
+    #ifdef CI_HAVE_ISSUER_NAMES
         cert->issuerSNEnc    = CTC_UTF8;
         cert->issuerCEnc     = CTC_PRINTABLE;
         cert->issuerLEnc     = CTC_UTF8;
         cert->issuerSTEnc    = CTC_UTF8;
         cert->issuerOEnc     = CTC_UTF8;
         cert->issuerOUEnc    = CTC_UTF8;
-    #endif /* WOLFSSL_HAVE_ISSUER_NAMES */
-    #endif /* WOLFSSL_CERT_GEN || WOLFSSL_CERT_EXT */
+    #endif /* CI_HAVE_ISSUER_NAMES */
+    #endif /* CI_CERT_GEN || CI_CERT_EXT */
 
         InitSignatureCtx(&cert->sigCtx, heap, devId);
     }
@@ -11427,7 +11427,7 @@ void FreeAltNames(DNS_entry* altNames, void* heap)
         DNS_entry* tmp = altNames->next;
 
         XFREE(altNames->name, heap, DYNAMIC_TYPE_ALTNAME);
-    #if defined(OPENSSL_ALL) || defined(WOLFSSL_IP_ALT_NAME)
+    #if defined(OPENSSL_ALL) || defined(CI_IP_ALT_NAME)
         XFREE(altNames->ipString, heap, DYNAMIC_TYPE_ALTNAME);
     #endif
     #if defined(OPENSSL_ALL)
@@ -11456,7 +11456,7 @@ DNS_entry* AltNameDup(DNS_entry* from, void* heap)
 
     ret = AltNameNew(heap);
     if (ret == NULL) {
-        WOLFSSL_MSG("\tOut of Memory");
+        CI_MSG("\tOut of Memory");
         return NULL;
     }
 
@@ -11465,26 +11465,26 @@ DNS_entry* AltNameDup(DNS_entry* from, void* heap)
 
 
     ret->name = CopyString(from->name, from->len, heap, DYNAMIC_TYPE_ALTNAME);
-#if defined(OPENSSL_ALL) || defined(WOLFSSL_IP_ALT_NAME)
+#if defined(OPENSSL_ALL) || defined(CI_IP_ALT_NAME)
     ret->ipString = CopyString(from->ipString, 0, heap, DYNAMIC_TYPE_ALTNAME);
 #endif
 #ifdef OPENSSL_ALL
     ret->ridString = CopyString(from->ridString, 0, heap, DYNAMIC_TYPE_ALTNAME);
 #endif
     if (ret->name == NULL
-#if defined(OPENSSL_ALL) || defined(WOLFSSL_IP_ALT_NAME)
+#if defined(OPENSSL_ALL) || defined(CI_IP_ALT_NAME)
             || (from->ipString != NULL && ret->ipString == NULL)
 #endif
 #ifdef OPENSSL_ALL
             || (from->ridString != NULL && ret->ridString == NULL)
 #endif
             ) {
-        WOLFSSL_MSG("\tOut of Memory");
+        CI_MSG("\tOut of Memory");
         FreeAltNames(ret, heap);
         return NULL;
     }
 
-#ifdef WOLFSSL_FPKI
+#ifdef CI_FPKI
     ret->oidSum = from->oidSum;
 #endif
 
@@ -11542,18 +11542,18 @@ void FreeDecodedCert(DecodedCert* cert)
     if (cert->excludedNames)
         FreeNameSubtrees(cert->excludedNames, cert->heap);
 #endif /* IGNORE_NAME_CONSTRAINTS */
-#ifdef WOLFSSL_SEP
+#ifdef CI_SEP
     XFREE(cert->deviceType, cert->heap, DYNAMIC_TYPE_X509_EXT);
     XFREE(cert->hwType, cert->heap, DYNAMIC_TYPE_X509_EXT);
     XFREE(cert->hwSerialNum, cert->heap, DYNAMIC_TYPE_X509_EXT);
-#endif /* WOLFSSL_SEP */
-#ifdef WOLFSSL_X509_NAME_AVAILABLE
+#endif /* CI_SEP */
+#ifdef CI_X509_NAME_AVAILABLE
     if (cert->issuerName != NULL)
-        wolfSSL_X509_NAME_free((WOLFSSL_X509_NAME*)cert->issuerName);
+        cI_X509_NAME_free((CI_X509_NAME*)cert->issuerName);
     if (cert->subjectName != NULL)
-        wolfSSL_X509_NAME_free((WOLFSSL_X509_NAME*)cert->subjectName);
-#endif /* WOLFSSL_X509_NAME_AVAILABLE */
-#if defined(WOLFSSL_RENESAS_TSIP_TLS) || defined(WOLFSSL_RENESAS_FSPSM_TLS)
+        cI_X509_NAME_free((CI_X509_NAME*)cert->subjectName);
+#endif /* CI_X509_NAME_AVAILABLE */
+#if defined(CI_RENESAS_TSIP_TLS) || defined(CI_RENESAS_FSPSM_TLS)
     if (cert->sce_tsip_encRsaKeyIdx != NULL)
         XFREE(cert->sce_tsip_encRsaKeyIdx, cert->heap, DYNAMIC_TYPE_RSA);
 #endif
@@ -11565,7 +11565,7 @@ void wc_FreeDecodedCert(DecodedCert* cert)
     FreeDecodedCert(cert);
 }
 
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
 static int GetCertHeader(DecodedCert* cert)
 {
     int ret = 0, len;
@@ -11694,7 +11694,7 @@ static int SetCurve(ecc_key* key, byte* output, size_t outSz)
 #endif /* HAVE_ECC && HAVE_ECC_KEY_EXPORT */
 
 #ifdef HAVE_ECC
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for ECC public key (SubjectPublicKeyInfo).
  * RFC 5480, 2 - Subject Public Key Information Fields
  *           2.1.1 - Unrestricted Algorithm Identifier and Parameters
@@ -11725,7 +11725,7 @@ enum {
 
 /* Number of items in ASN.1 template for ECC public key. */
 #define eccPublicKeyASN_Length (sizeof(eccPublicKeyASN) / sizeof(ASNItem))
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 #endif /* HAVE_ECC */
 
 #if defined(HAVE_ECC) && defined(HAVE_ECC_KEY_EXPORT)
@@ -11748,7 +11748,7 @@ enum {
 static int SetEccPublicKey(byte* output, ecc_key* key, int outLen,
                            int with_header, int comp)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     int ret;
     word32 idx = 0, curveSz, algoSz, pubSz, bitStringSz;
     byte bitString[1 + MAX_LENGTH_SZ + 1]; /* 6 */
@@ -11936,7 +11936,7 @@ static int SetEccPublicKey(byte* output, ecc_key* key, int outLen,
  * @return  BAD_FUNC_ARG when key or key's parameters is NULL.
  * @return  MEMORY_E when dynamic memory allocation failed.
  */
-WOLFSSL_ABI
+CI_ABI
 int wc_EccPublicKeyToDer(ecc_key* key, byte* output, word32 inLen,
                                                               int with_AlgCurve)
 {
@@ -11956,7 +11956,7 @@ int wc_EccPublicKeyDerSize(ecc_key* key, int with_AlgCurve)
 
 #endif /* HAVE_ECC && HAVE_ECC_KEY_EXPORT */
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 #if defined(WC_ENABLE_ASYM_KEY_EXPORT) || defined(WC_ENABLE_ASYM_KEY_IMPORT)
 /* ASN.1 template for Ed25519 and Ed448 public key (SubkectPublicKeyInfo).
  * RFC 8410, 4 - Subject Public Key Fields
@@ -11981,7 +11981,7 @@ enum {
 /* Number of items in ASN.1 template for Ed25519 and Ed448 public key. */
 #define edPubKeyASN_Length (sizeof(edPubKeyASN) / sizeof(ASNItem))
 #endif /* WC_ENABLE_ASYM_KEY_EXPORT || WC_ENABLE_ASYM_KEY_IMPORT */
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 
 #ifdef WC_ENABLE_ASYM_KEY_EXPORT
 
@@ -12003,7 +12003,7 @@ int SetAsymKeyDerPublic(const byte* pubKey, word32 pubKeyLen,
     byte* output, word32 outLen, int keyType, int withHeader)
 {
     int ret = 0;
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     word32 idx = 0;
     word32 seqDataSz = 0;
     word32 sz;
@@ -12020,7 +12020,7 @@ int SetAsymKeyDerPublic(const byte* pubKey, word32 pubKeyLen,
         return BUFFER_E;
     }
 
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     /* calculate size */
     if (withHeader) {
         word32 algoSz      = SetAlgoID(keyType, NULL, oidKeyType, 0);
@@ -12098,7 +12098,7 @@ int SetAsymKeyDerPublic(const byte* pubKey, word32 pubKeyLen,
     if (ret == 0) {
         ret = sz;
     }
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
     return ret;
 }
 #endif /* WC_ENABLE_ASYM_KEY_EXPORT */
@@ -12169,7 +12169,7 @@ int wc_Ed448PublicKeyToDer(ed448_key* key, byte* output, word32 inLen,
 }
 #endif /* HAVE_ED448 && HAVE_ED448_KEY_EXPORT */
 #if !defined(NO_RSA) && !defined(NO_CERTS)
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for header before RSA key in certificate. */
 static const ASNItem rsaCertKeyASN[] = {
 /* STR */ { 0, ASN_BIT_STRING, 0, 1, 0 },
@@ -12202,7 +12202,7 @@ enum {
 static int StoreRsaKey(DecodedCert* cert, const byte* source, word32* srcIdx,
                        word32 maxIdx)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     int    length;
     int    pubLen;
     word32 pubIdx;
@@ -12214,13 +12214,13 @@ static int StoreRsaKey(DecodedCert* cert, const byte* source, word32* srcIdx,
     if (GetSequence(source, srcIdx, &length, pubIdx + (word32)pubLen) < 0)
         return ASN_PARSE_E;
 
-#if defined(WOLFSSL_RENESAS_TSIP_TLS) || defined(WOLFSSL_RENESAS_FSPSM_TLS)
+#if defined(CI_RENESAS_TSIP_TLS) || defined(CI_RENESAS_FSPSM_TLS)
     cert->sigCtx.CertAtt.pubkey_n_start =
             cert->sigCtx.CertAtt.pubkey_e_start = pubIdx;
 #endif
     cert->pubKeySize = (word32)pubLen;
     cert->publicKey = source + pubIdx;
-#ifdef WOLFSSL_MAXQ10XX_TLS
+#ifdef CI_MAXQ10XX_TLS
     cert->publicKeyIndex = pubIdx;
 #endif
     *srcIdx += (word32)length;
@@ -12246,11 +12246,11 @@ static int StoreRsaKey(DecodedCert* cert, const byte* source, word32* srcIdx,
         GetASN_GetConstRef(&dataASN[RSACERTKEYASN_IDX_STR],
                 &cert->publicKey, &cert->pubKeySize);
 
-#ifdef WOLFSSL_MAXQ10XX_TLS
+#ifdef CI_MAXQ10XX_TLS
     cert->publicKeyIndex = dataASN[RSACERTKEYASN_IDX_SEQ].offset;
 #endif
 
-    #if defined(WOLFSSL_RENESAS_TSIP_TLS) || defined(WOLFSSL_RENESAS_FSPSM_TLS)
+    #if defined(CI_RENESAS_TSIP_TLS) || defined(CI_RENESAS_FSPSM_TLS)
         /* Start of SEQUENCE. */
         cert->sigCtx.CertAtt.pubkey_n_start =
             cert->sigCtx.CertAtt.pubkey_e_start = dataASN[RSACERTKEYASN_IDX_SEQ].offset;
@@ -12263,13 +12263,13 @@ static int StoreRsaKey(DecodedCert* cert, const byte* source, word32* srcIdx,
     }
 
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 #endif /* !NO_RSA && !NO_CERTS */
 
 #if defined(HAVE_ECC) && !defined(NO_CERTS)
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for header before ECC key in certificate. */
 static const ASNItem eccCertKeyASN[] = {
 /* OID        */     { 1, ASN_OBJECT_ID, 0, 0, 2 },
@@ -12287,11 +12287,11 @@ enum {
 /* Number of items in ASN.1 template for header before ECC key in cert. */
 #define eccCertKeyASN_Length (sizeof(eccCertKeyASN) / sizeof(ASNItem))
 
-#ifdef WOLFSSL_CUSTOM_CURVES
+#ifdef CI_CUSTOM_CURVES
 static int EccSpecifiedECDomainDecode(const byte* input, word32 inSz,
                                       ecc_key* key, void* heap, int* curveSz);
-#endif /* WOLFSSL_CUSTOM_CURVES */
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_CUSTOM_CURVES */
+#endif /* CI_ASN_TEMPLATE */
 
 /* Store public ECC key in certificate object.
  *
@@ -12318,7 +12318,7 @@ static int EccSpecifiedECDomainDecode(const byte* input, word32 inSz,
 static int StoreEccKey(DecodedCert* cert, const byte* source, word32* srcIdx,
                        word32 maxIdx, const byte* pubKey, word32 pubKeyLen)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     int ret;
     word32 localIdx;
     byte* publicKey;
@@ -12341,7 +12341,7 @@ static int StoreEccKey(DecodedCert* cert, const byte* source, word32* srcIdx,
         if ((ret = CheckCurve(cert->pkCurveOID)) < 0)
             return ECC_CURVE_OID_E;
 
-    #if defined(WOLFSSL_RENESAS_FSPSM_TLS) || defined(WOLFSSL_RENESAS_TSIP_TLS)
+    #if defined(CI_RENESAS_FSPSM_TLS) || defined(CI_RENESAS_TSIP_TLS)
         cert->sigCtx.CertAtt.curve_id = ret;
     #else
         (void)ret;
@@ -12350,7 +12350,7 @@ static int StoreEccKey(DecodedCert* cert, const byte* source, word32* srcIdx,
         ret = CheckBitString(source, srcIdx, &length, maxIdx, 1, NULL);
         if (ret != 0)
             return ret;
-    #if defined(WOLFSSL_RENESAS_FSPSM_TLS) || defined(WOLFSSL_RENESAS_TSIP_TLS)
+    #if defined(CI_RENESAS_FSPSM_TLS) || defined(CI_RENESAS_TSIP_TLS)
         cert->sigCtx.CertAtt.pubkey_n_start =
                 cert->sigCtx.CertAtt.pubkey_e_start = (*srcIdx + 1);
         cert->sigCtx.CertAtt.pubkey_n_len = ((length - 1) >> 1);
@@ -12359,7 +12359,7 @@ static int StoreEccKey(DecodedCert* cert, const byte* source, word32* srcIdx,
         cert->sigCtx.CertAtt.pubkey_e_len   =
                 cert->sigCtx.CertAtt.pubkey_n_len;
     #endif
-    #ifdef WOLFSSL_MAXQ10XX_TLS
+    #ifdef CI_MAXQ10XX_TLS
         cert->publicKeyIndex = *srcIdx + 1;
     #endif
 
@@ -12405,7 +12405,7 @@ static int StoreEccKey(DecodedCert* cert, const byte* source, word32* srcIdx,
             cert->pkCurveOID = dataASN[ECCCERTKEYASN_IDX_OID].data.oid.sum;
         }
         else {
-    #ifdef WOLFSSL_CUSTOM_CURVES
+    #ifdef CI_CUSTOM_CURVES
             /* Parse explicit parameters. */
             ret = EccSpecifiedECDomainDecode(
                     dataASN[ECCCERTKEYASN_IDX_PARAMS].data.ref.data,
@@ -12417,7 +12417,7 @@ static int StoreEccKey(DecodedCert* cert, const byte* source, word32* srcIdx,
     #endif
         }
 
-    #ifdef WOLFSSL_MAXQ10XX_TLS
+    #ifdef CI_MAXQ10XX_TLS
         cert->publicKeyIndex =
             GetASNItem_DataIdx(dataASN[ECCCERTKEYASN_IDX_SUBJPUBKEY], source)
             + 1;
@@ -12454,13 +12454,13 @@ static int StoreEccKey(DecodedCert* cert, const byte* source, word32* srcIdx,
     FREE_ASNGETDATA(dataASN, cert->heap);
 
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 #endif /* HAVE_ECC && !NO_CERTS */
 
 #ifndef NO_CERTS
 #if !defined(NO_DSA)
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for DSA key in certificate.
  * X.509: RFC 5280, 4.1 - SubjectPublicKeyInfo
  * RFC 3279, 2.3.2 - DSA in SubjectPublicKeyInfo
@@ -12476,7 +12476,7 @@ static const ASNItem dsaCertKeyASN[] = {
 
 /* Number of items in ASN.1 template for DSA key in certificate. */
 #define dsaCertKeyASN_Length (sizeof(dsaCertKeyASN) / sizeof(ASNItem))
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 
 /* Parse DSA parameters to ensure valid.
  *
@@ -12496,7 +12496,7 @@ static const ASNItem dsaCertKeyASN[] = {
 static int ParseDsaKey(const byte* source, word32* srcIdx, word32 maxIdx,
                        void* heap)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     int ret;
     int length;
 
@@ -12542,7 +12542,7 @@ static int ParseDsaKey(const byte* source, word32* srcIdx, word32 maxIdx,
 
     FREE_ASNGETDATA(dataASN, heap);
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 #endif /* !NO_DSA */
 
@@ -12579,7 +12579,7 @@ static int GetCertKey(DecodedCert* cert, const byte* source, word32* inOutIdx,
         return ASN_PARSE_E;
     }
 
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     if (GetSequence(source, &srcIdx, &length, maxIdx) < 0)
 #else
     /* Get SEQUENCE and expect all data to be accounted for. */
@@ -12636,15 +12636,15 @@ static int GetCertKey(DecodedCert* cert, const byte* source, word32* inOutIdx,
                 }
                 /* Validated signature params match public key params. */
                 if (hash != WC_HASH_TYPE_NONE && hash != sigHash) {
-                    WOLFSSL_MSG("RSA PSS: hash not matching signature hash");
+                    CI_MSG("RSA PSS: hash not matching signature hash");
                     return ASN_PARSE_E;
                 }
                 if (mgf != -1 && mgf != sigMgf) {
-                    WOLFSSL_MSG("RSA PSS: MGF not matching signature MGF");
+                    CI_MSG("RSA PSS: MGF not matching signature MGF");
                     return ASN_PARSE_E;
                 }
                 if (saltLen > sigSaltLen) {
-                    WOLFSSL_MSG("RSA PSS: sig salt length too small");
+                    CI_MSG("RSA PSS: sig salt length too small");
                     return ASN_PARSE_E;
                 }
                 srcIdx += (word32)seqLen;
@@ -12656,7 +12656,7 @@ static int GetCertKey(DecodedCert* cert, const byte* source, word32* inOutIdx,
             break;
 #endif /* NO_RSA */
     #ifdef HAVE_ECC
-    #if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3)
+    #if defined(CI_SM2) && defined(CI_SM3)
         case SM2k:
     #endif
         case ECDSAk:
@@ -12734,8 +12734,8 @@ static int GetCertKey(DecodedCert* cert, const byte* source, word32* inOutIdx,
             break;
     #endif /* NO_DSA */
         default:
-            WOLFSSL_MSG("Unknown or not compiled in key OID");
-            WOLFSSL_ERROR_VERBOSE(ASN_UNKNOWN_OID_E);
+            CI_MSG("Unknown or not compiled in key OID");
+            CI_ERROR_VERBOSE(ASN_UNKNOWN_OID_E);
             ret = ASN_UNKNOWN_OID_E;
     }
 
@@ -12756,7 +12756,7 @@ int HashIdAlg(word32 oidSum)
 {
     (void)oidSum;
 
-#if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3)
+#if defined(CI_SM2) && defined(CI_SM3)
     if (oidSum == CTC_SM3wSM2) {
         return WC_SM3;
     }
@@ -12803,7 +12803,7 @@ int CalcHashId_ex(const byte* data, word32 len, byte* hash, int hashAlg)
 {
     int ret;
 
-#if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3)
+#if defined(CI_SM2) && defined(CI_SM3)
     if (hashAlg == WC_SM3) {
         ret = wc_Sm3Hash(data, len, hash);
     }
@@ -12816,7 +12816,7 @@ int CalcHashId_ex(const byte* data, word32 len, byte* hash, int hashAlg)
     else
 #elif !defined(NO_SHA)
     if (hashAlg == WC_SHA) {
-    #if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3)
+    #if defined(CI_SM2) && defined(CI_SM3)
         XMEMSET(hash + WC_SHA_DIGEST_SIZE, 0, KEYID_SIZE - WC_SHA_DIGEST_SIZE);
     #endif
         ret = wc_ShaHash(data, len, hash);
@@ -12849,13 +12849,13 @@ static int GetHashId(const byte* id, int length, byte* hash, int hashAlg)
 {
     int ret;
 
-#if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3)
+#if defined(CI_SM2) && defined(CI_SM3)
     if (length == wc_HashGetDigestSize(wc_HashTypeConvert(hashAlg)))
 #else
     if (length == KEYID_SIZE)
 #endif
     {
-    #if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3)
+    #if defined(CI_SM2) && defined(CI_SM3)
         XMEMSET(hash + length, 0, KEYID_SIZE - length);
     #endif
         XMEMCPY(hash, id, (size_t)length);
@@ -12869,7 +12869,7 @@ static int GetHashId(const byte* id, int length, byte* hash, int hashAlg)
 }
 #endif /* !NO_CERTS */
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* Id for email address. */
 #define ASN_EMAIL     0x100
 /* Id for domain component. */
@@ -12920,14 +12920,14 @@ typedef struct CertNameData {
     const char* str;
     /* Length of type string of name component. */
     byte        strLen;
-#if defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
+#if defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
     /* Offset of data in subject name component. */
     size_t      data;
     /* Offset of length in subject name component. */
     size_t      len;
     /* Offset of encoding in subject name component. */
     size_t      enc;
-#ifdef WOLFSSL_HAVE_ISSUER_NAMES
+#ifdef CI_HAVE_ISSUER_NAMES
     /* Offset of data in subject name component. */
     size_t      dataI;
     /* Offset of length in subject name component. */
@@ -12936,7 +12936,7 @@ typedef struct CertNameData {
     size_t      encI;
 #endif
 #endif
-#ifdef WOLFSSL_X509_NAME_AVAILABLE
+#ifdef CI_X509_NAME_AVAILABLE
     /* NID of type for subject name component. */
     int         nid;
 #endif
@@ -12947,345 +12947,345 @@ static const CertNameData certNameSubject[] = {
     /* Common Name */
     {
         "/CN=", 4,
-#if defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
+#if defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
         OFFSETOF(DecodedCert, subjectCN),
         OFFSETOF(DecodedCert, subjectCNLen),
         OFFSETOF(DecodedCert, subjectCNEnc),
-#ifdef WOLFSSL_HAVE_ISSUER_NAMES
+#ifdef CI_HAVE_ISSUER_NAMES
         OFFSETOF(DecodedCert, issuerCN),
         OFFSETOF(DecodedCert, issuerCNLen),
         OFFSETOF(DecodedCert, issuerCNEnc),
 #endif
 #endif
-#ifdef WOLFSSL_X509_NAME_AVAILABLE
+#ifdef CI_X509_NAME_AVAILABLE
         NID_commonName
 #endif
     },
     /* Surname */
     {
         "/SN=", 4,
-#if defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
+#if defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
         OFFSETOF(DecodedCert, subjectSN),
         OFFSETOF(DecodedCert, subjectSNLen),
         OFFSETOF(DecodedCert, subjectSNEnc),
-#ifdef WOLFSSL_HAVE_ISSUER_NAMES
+#ifdef CI_HAVE_ISSUER_NAMES
         OFFSETOF(DecodedCert, issuerSN),
         OFFSETOF(DecodedCert, issuerSNLen),
         OFFSETOF(DecodedCert, issuerSNEnc),
 #endif
 #endif
-#ifdef WOLFSSL_X509_NAME_AVAILABLE
+#ifdef CI_X509_NAME_AVAILABLE
         NID_surname
 #endif
     },
     /* Serial Number */
     {
         "/serialNumber=", 14,
-#if defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
+#if defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
         OFFSETOF(DecodedCert, subjectSND),
         OFFSETOF(DecodedCert, subjectSNDLen),
         OFFSETOF(DecodedCert, subjectSNDEnc),
-#ifdef WOLFSSL_HAVE_ISSUER_NAMES
+#ifdef CI_HAVE_ISSUER_NAMES
         OFFSETOF(DecodedCert, issuerSND),
         OFFSETOF(DecodedCert, issuerSNDLen),
         OFFSETOF(DecodedCert, issuerSNDEnc),
 #endif
 #endif
-#ifdef WOLFSSL_X509_NAME_AVAILABLE
+#ifdef CI_X509_NAME_AVAILABLE
         NID_serialNumber
 #endif
     },
     /* Country Name */
     {
         "/C=", 3,
-#if defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
+#if defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
         OFFSETOF(DecodedCert, subjectC),
         OFFSETOF(DecodedCert, subjectCLen),
         OFFSETOF(DecodedCert, subjectCEnc),
-#ifdef WOLFSSL_HAVE_ISSUER_NAMES
+#ifdef CI_HAVE_ISSUER_NAMES
         OFFSETOF(DecodedCert, issuerC),
         OFFSETOF(DecodedCert, issuerCLen),
         OFFSETOF(DecodedCert, issuerCEnc),
 #endif
 #endif
-#ifdef WOLFSSL_X509_NAME_AVAILABLE
+#ifdef CI_X509_NAME_AVAILABLE
         NID_countryName
 #endif
     },
     /* Locality Name */
     {
         "/L=", 3,
-#if defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
+#if defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
         OFFSETOF(DecodedCert, subjectL),
         OFFSETOF(DecodedCert, subjectLLen),
         OFFSETOF(DecodedCert, subjectLEnc),
-#ifdef WOLFSSL_HAVE_ISSUER_NAMES
+#ifdef CI_HAVE_ISSUER_NAMES
         OFFSETOF(DecodedCert, issuerL),
         OFFSETOF(DecodedCert, issuerLLen),
         OFFSETOF(DecodedCert, issuerLEnc),
 #endif
 #endif
-#ifdef WOLFSSL_X509_NAME_AVAILABLE
+#ifdef CI_X509_NAME_AVAILABLE
         NID_localityName
 #endif
     },
     /* State Name */
     {
         "/ST=", 4,
-#if defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
+#if defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
         OFFSETOF(DecodedCert, subjectST),
         OFFSETOF(DecodedCert, subjectSTLen),
         OFFSETOF(DecodedCert, subjectSTEnc),
-#ifdef WOLFSSL_HAVE_ISSUER_NAMES
+#ifdef CI_HAVE_ISSUER_NAMES
         OFFSETOF(DecodedCert, issuerST),
         OFFSETOF(DecodedCert, issuerSTLen),
         OFFSETOF(DecodedCert, issuerSTEnc),
 #endif
 #endif
-#ifdef WOLFSSL_X509_NAME_AVAILABLE
+#ifdef CI_X509_NAME_AVAILABLE
         NID_stateOrProvinceName
 #endif
     },
     /* Street Address */
     {
         "/street=", 8,
-#if defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
+#if defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
         OFFSETOF(DecodedCert, subjectStreet),
         OFFSETOF(DecodedCert, subjectStreetLen),
         OFFSETOF(DecodedCert, subjectStreetEnc),
-#ifdef WOLFSSL_HAVE_ISSUER_NAMES
+#ifdef CI_HAVE_ISSUER_NAMES
         0,
         0,
         0,
 #endif
 #endif
-#ifdef WOLFSSL_X509_NAME_AVAILABLE
+#ifdef CI_X509_NAME_AVAILABLE
         NID_streetAddress
 #endif
     },
     /* Organization Name */
     {
         "/O=", 3,
-#if defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
+#if defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
         OFFSETOF(DecodedCert, subjectO),
         OFFSETOF(DecodedCert, subjectOLen),
         OFFSETOF(DecodedCert, subjectOEnc),
-#ifdef WOLFSSL_HAVE_ISSUER_NAMES
+#ifdef CI_HAVE_ISSUER_NAMES
         OFFSETOF(DecodedCert, issuerO),
         OFFSETOF(DecodedCert, issuerOLen),
         OFFSETOF(DecodedCert, issuerOEnc),
 #endif
 #endif
-#ifdef WOLFSSL_X509_NAME_AVAILABLE
+#ifdef CI_X509_NAME_AVAILABLE
         NID_organizationName
 #endif
     },
     /* Organization Unit Name */
     {
         "/OU=", 4,
-#if defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
+#if defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
         OFFSETOF(DecodedCert, subjectOU),
         OFFSETOF(DecodedCert, subjectOULen),
         OFFSETOF(DecodedCert, subjectOUEnc),
-#ifdef WOLFSSL_HAVE_ISSUER_NAMES
+#ifdef CI_HAVE_ISSUER_NAMES
         OFFSETOF(DecodedCert, issuerOU),
         OFFSETOF(DecodedCert, issuerOULen),
         OFFSETOF(DecodedCert, issuerOUEnc),
 #endif
 #endif
-#ifdef WOLFSSL_X509_NAME_AVAILABLE
+#ifdef CI_X509_NAME_AVAILABLE
         NID_organizationalUnitName
 #endif
     },
     /* Title */
     {
         NULL, 0,
-#if defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
+#if defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
         0,
         0,
         0,
-#ifdef WOLFSSL_HAVE_ISSUER_NAMES
-        0,
-        0,
-        0,
-#endif
-#endif
-#ifdef WOLFSSL_X509_NAME_AVAILABLE
-        0,
-#endif
-    },
-    /* Undefined */
-    {
-        NULL, 0,
-#if defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
-        0,
-        0,
-        0,
-#ifdef WOLFSSL_HAVE_ISSUER_NAMES
+#ifdef CI_HAVE_ISSUER_NAMES
         0,
         0,
         0,
 #endif
 #endif
-#ifdef WOLFSSL_X509_NAME_AVAILABLE
+#ifdef CI_X509_NAME_AVAILABLE
         0,
 #endif
     },
     /* Undefined */
     {
         NULL, 0,
-#if defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
+#if defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
         0,
         0,
         0,
-#ifdef WOLFSSL_HAVE_ISSUER_NAMES
+#ifdef CI_HAVE_ISSUER_NAMES
         0,
         0,
         0,
 #endif
 #endif
-#ifdef WOLFSSL_X509_NAME_AVAILABLE
+#ifdef CI_X509_NAME_AVAILABLE
+        0,
+#endif
+    },
+    /* Undefined */
+    {
+        NULL, 0,
+#if defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
+        0,
+        0,
+        0,
+#ifdef CI_HAVE_ISSUER_NAMES
+        0,
+        0,
+        0,
+#endif
+#endif
+#ifdef CI_X509_NAME_AVAILABLE
         0,
 #endif
     },
     /* Business Category */
     {
         "/businessCategory=", 18,
-#if defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
+#if defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
         OFFSETOF(DecodedCert, subjectBC),
         OFFSETOF(DecodedCert, subjectBCLen),
         OFFSETOF(DecodedCert, subjectBCEnc),
-#ifdef WOLFSSL_HAVE_ISSUER_NAMES
+#ifdef CI_HAVE_ISSUER_NAMES
         0,
         0,
         0,
 #endif
 #endif
-#ifdef WOLFSSL_X509_NAME_AVAILABLE
+#ifdef CI_X509_NAME_AVAILABLE
         NID_businessCategory
 #endif
     },
     /* Undefined */
     {
         NULL, 0,
-#if defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
+#if defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
         0,
         0,
         0,
-#ifdef WOLFSSL_HAVE_ISSUER_NAMES
+#ifdef CI_HAVE_ISSUER_NAMES
         0,
         0,
         0,
 #endif
 #endif
-#ifdef WOLFSSL_X509_NAME_AVAILABLE
+#ifdef CI_X509_NAME_AVAILABLE
         0,
 #endif
     },
     /* Postal Code */
     {
         "/postalCode=", 12,
-#if defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
+#if defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
         OFFSETOF(DecodedCert, subjectPC),
         OFFSETOF(DecodedCert, subjectPCLen),
         OFFSETOF(DecodedCert, subjectPCEnc),
-#ifdef WOLFSSL_HAVE_ISSUER_NAMES
+#ifdef CI_HAVE_ISSUER_NAMES
         0,
         0,
         0,
 #endif
 #endif
-#ifdef WOLFSSL_X509_NAME_AVAILABLE
+#ifdef CI_X509_NAME_AVAILABLE
         NID_postalCode
 #endif
     },
     /* User Id */
     {
         "/userid=", 8,
-#if defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
+#if defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
         OFFSETOF(DecodedCert, subjectUID),
         OFFSETOF(DecodedCert, subjectUIDLen),
         OFFSETOF(DecodedCert, subjectUIDEnc),
-#ifdef WOLFSSL_HAVE_ISSUER_NAMES
+#ifdef CI_HAVE_ISSUER_NAMES
         0,
         0,
         0,
 #endif
 #endif
-#ifdef WOLFSSL_X509_NAME_AVAILABLE
+#ifdef CI_X509_NAME_AVAILABLE
         NID_userId
 #endif
     },
-#ifdef WOLFSSL_CERT_NAME_ALL
+#ifdef CI_CERT_NAME_ALL
     /* Name, id 41 */
     {
         "/N=", 3,
-    #if defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
+    #if defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
         OFFSETOF(DecodedCert, subjectN),
         OFFSETOF(DecodedCert, subjectNLen),
         OFFSETOF(DecodedCert, subjectNEnc),
-#ifdef WOLFSSL_HAVE_ISSUER_NAMES
+#ifdef CI_HAVE_ISSUER_NAMES
         0,
         0,
         0,
 #endif
     #endif
-    #ifdef WOLFSSL_X509_NAME_AVAILABLE
+    #ifdef CI_X509_NAME_AVAILABLE
         NID_name
     #endif
     },
     /* Given Name, id 42 */
     {
         "/GN=", 4,
-    #if defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
+    #if defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
         OFFSETOF(DecodedCert, subjectGN),
         OFFSETOF(DecodedCert, subjectGNLen),
         OFFSETOF(DecodedCert, subjectGNEnc),
-#ifdef WOLFSSL_HAVE_ISSUER_NAMES
+#ifdef CI_HAVE_ISSUER_NAMES
         0,
         0,
         0,
 #endif
     #endif
-    #ifdef WOLFSSL_X509_NAME_AVAILABLE
+    #ifdef CI_X509_NAME_AVAILABLE
         NID_givenName
     #endif
     },
     /* initials, id 43 */
     {
         "/initials=", 10,
-    #if defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
+    #if defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
         OFFSETOF(DecodedCert, subjectI),
         OFFSETOF(DecodedCert, subjectILen),
         OFFSETOF(DecodedCert, subjectIEnc),
-#ifdef WOLFSSL_HAVE_ISSUER_NAMES
+#ifdef CI_HAVE_ISSUER_NAMES
         0,
         0,
         0,
 #endif
     #endif
-    #ifdef WOLFSSL_X509_NAME_AVAILABLE
+    #ifdef CI_X509_NAME_AVAILABLE
         NID_initials
     #endif
     },
     /* DN Qualifier Name, id 46 */
     {
         "/dnQualifier=", 13,
-    #if defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
+    #if defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
         OFFSETOF(DecodedCert, subjectDNQ),
         OFFSETOF(DecodedCert, subjectDNQLen),
         OFFSETOF(DecodedCert, subjectDNQEnc),
-#ifdef WOLFSSL_HAVE_ISSUER_NAMES
+#ifdef CI_HAVE_ISSUER_NAMES
         0,
         0,
         0,
 #endif
     #endif
-    #ifdef WOLFSSL_X509_NAME_AVAILABLE
+    #ifdef CI_X509_NAME_AVAILABLE
         NID_dnQualifier
     #endif
     },
-#endif /* WOLFSSL_CERT_NAME_ALL */
+#endif /* CI_CERT_NAME_ALL */
 };
 
 static const int certNameSubjectSz =
@@ -13324,7 +13324,7 @@ static const byte rdnChoice[] = {
 };
 #endif
 
-#if defined(OPENSSL_ALL) || defined(WOLFSSL_IP_ALT_NAME)
+#if defined(OPENSSL_ALL) || defined(CI_IP_ALT_NAME)
 /* used to set the human readable string for the IP address with a ASN_IP_TYPE
  * DNS entry
  * return 0 on success
@@ -13333,32 +13333,32 @@ static int GenerateDNSEntryIPString(DNS_entry* entry, void* heap)
 {
     int ret = 0;
     size_t nameSz = 0;
-    char tmpName[WOLFSSL_MAX_IPSTR] = {0};
+    char tmpName[CI_MAX_IPSTR] = {0};
     unsigned char* ip;
 
     if (entry == NULL || entry->type != ASN_IP_TYPE) {
         return BAD_FUNC_ARG;
     }
 
-    if (entry->len != WOLFSSL_IP4_ADDR_LEN &&
-            entry->len != WOLFSSL_IP6_ADDR_LEN) {
-        WOLFSSL_MSG("Unexpected IP size");
+    if (entry->len != CI_IP4_ADDR_LEN &&
+            entry->len != CI_IP6_ADDR_LEN) {
+        CI_MSG("Unexpected IP size");
         return BAD_FUNC_ARG;
     }
     ip = (unsigned char*)entry->name;
 
     /* store IP addresses as a string */
-    if (entry->len == WOLFSSL_IP4_ADDR_LEN) {
+    if (entry->len == CI_IP4_ADDR_LEN) {
         if (XSNPRINTF(tmpName, sizeof(tmpName), "%u.%u.%u.%u", 0xFFU & ip[0],
                       0xFFU & ip[1], 0xFFU & ip[2], 0xFFU & ip[3])
             >= (int)sizeof(tmpName))
         {
-            WOLFSSL_MSG("IP buffer overrun");
+            CI_MSG("IP buffer overrun");
             return BUFFER_E;
         }
     }
 
-    if (entry->len == WOLFSSL_IP6_ADDR_LEN) {
+    if (entry->len == CI_IP6_ADDR_LEN) {
         size_t i;
         for (i = 0; i < 8; i++) {
             if (XSNPRINTF(tmpName + i * 5, sizeof(tmpName) - i * 5,
@@ -13366,7 +13366,7 @@ static int GenerateDNSEntryIPString(DNS_entry* entry, void* heap)
                     (i < 7) ? ":" : "")
                 >= (int)sizeof(tmpName))
             {
-                WOLFSSL_MSG("IPv6 buffer overrun");
+                CI_MSG("IPv6 buffer overrun");
                 return BUFFER_E;
             }
         }
@@ -13388,7 +13388,7 @@ static int GenerateDNSEntryIPString(DNS_entry* entry, void* heap)
 
     return ret;
 }
-#endif /* OPENSSL_ALL || WOLFSSL_IP_ALT_NAME */
+#endif /* OPENSSL_ALL || CI_IP_ALT_NAME */
 
 #if defined(OPENSSL_ALL)
 /* used to set the human readable string for the registeredID with an
@@ -13422,7 +13422,7 @@ static int GenerateDNSEntryRIDString(DNS_entry* entry, void* heap)
 
     if (ret == 0 && (nid = oid2nid(oid, oidCsrAttrType)) > 0) {
         /* OID has known string value */
-        finalName = (char*)wolfSSL_OBJ_nid2ln(nid);
+        finalName = (char*)cI_OBJ_nid2ln(nid);
     }
     else {
         /* Decode OBJECT_ID into dotted form array. */
@@ -13473,11 +13473,11 @@ static int GenerateDNSEntryRIDString(DNS_entry* entry, void* heap)
 
     return ret;
 }
-#endif /* OPENSSL_ALL && WOLFSSL_ASN_TEMPLATE */
+#endif /* OPENSSL_ALL && CI_ASN_TEMPLATE */
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 
-#if defined(WOLFSSL_CERT_GEN) || !defined(NO_CERTS)
+#if defined(CI_CERT_GEN) || !defined(NO_CERTS)
 
 /* Adds a DNS entry to a list of DNS entries
  *
@@ -13487,7 +13487,7 @@ static int GenerateDNSEntryRIDString(DNS_entry* entry, void* heap)
  */
 static int AddDNSEntryToList(DNS_entry** lst, DNS_entry* entry)
 {
-#if defined(OPENSSL_EXTRA) && !defined(WOLFSSL_ALT_NAMES_NO_REV)
+#if defined(OPENSSL_EXTRA) && !defined(CI_ALT_NAMES_NO_REV)
     entry->next = NULL;
     if (*lst == NULL) {
         /* First on list */
@@ -13562,7 +13562,7 @@ static int SetDNSEntry(DecodedCert* cert, const char* str, int strLen,
             }
         }
 #endif
-#if defined(OPENSSL_ALL) || defined(WOLFSSL_IP_ALT_NAME)
+#if defined(OPENSSL_ALL) || defined(CI_IP_ALT_NAME)
         /* store IP addresses as a string */
         if (type == ASN_IP_TYPE) {
             if ((ret = GenerateDNSEntryIPString(dnsEntry, cert->heap)) != 0) {
@@ -13600,7 +13600,7 @@ static int SetSubject(DecodedCert* cert, int id, byte* str, int strLen,
         cert->subjectCNLen = (int)strLen;
         cert->subjectCNEnc = (char)tag;
     }
-#if defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
+#if defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
     else if (id > ASN_COMMON_NAME && id <= ASN_USER_ID) {
         /* Use table and offsets to put data into appropriate fields. */
         SetCertNameSubject(cert, id, (char*)str);
@@ -13609,13 +13609,13 @@ static int SetSubject(DecodedCert* cert, int id, byte* str, int strLen,
     }
 #endif
 #if !defined(IGNORE_NAME_CONSTRAINTS) || \
-     defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
+     defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
     else if (id == ASN_EMAIL) {
         cert->subjectEmail = (char*)str;
         cert->subjectEmailLen = strLen;
     }
 #endif
-#ifdef WOLFSSL_CERT_EXT
+#ifdef CI_CERT_EXT
     /* TODO: consider mapping id to an index and using SetCertNameSubect*(). */
     else if (id == ASN_JURIS_C) {
         cert->subjectJC = (char*)str;
@@ -13632,8 +13632,8 @@ static int SetSubject(DecodedCert* cert, int id, byte* str, int strLen,
     return ret;
 }
 
-#if (defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)) && \
-    defined(WOLFSSL_HAVE_ISSUER_NAMES)
+#if (defined(CI_CERT_GEN) || defined(CI_CERT_EXT)) && \
+    defined(CI_HAVE_ISSUER_NAMES)
 /* Set the details of an issuer name component into a certificate.
  *
  * @param [in, out] cert    Certificate object.
@@ -13704,7 +13704,7 @@ static int GetRDN(DecodedCert* cert, char* full, word32* idx, int* nid,
             /* Get the type string, length and NID from table. */
             typeStr = GetCertNameSubjectStr(id);
             typeStrLen = GetCertNameSubjectStrLen(id);
-        #ifdef WOLFSSL_X509_NAME_AVAILABLE
+        #ifdef CI_X509_NAME_AVAILABLE
             *nid = GetCertNameSubjectNID(id);
         #endif
         }
@@ -13712,55 +13712,55 @@ static int GetRDN(DecodedCert* cert, char* full, word32* idx, int* nid,
     else if (oidSz == sizeof(attrEmailOid) && XMEMCMP(oid, attrEmailOid, oidSz) == 0) {
         /* Set the email id, type string, length and NID. */
         id = ASN_EMAIL;
-        typeStr =  WOLFSSL_EMAIL_ADDR;
-        typeStrLen = sizeof(WOLFSSL_EMAIL_ADDR) - 1;
-    #ifdef WOLFSSL_X509_NAME_AVAILABLE
+        typeStr =  CI_EMAIL_ADDR;
+        typeStrLen = sizeof(CI_EMAIL_ADDR) - 1;
+    #ifdef CI_X509_NAME_AVAILABLE
         *nid = NID_emailAddress;
     #endif
     }
     else if (oidSz == sizeof(uidOid) && XMEMCMP(oid, uidOid, oidSz) == 0) {
         /* Set the user id, type string, length and NID. */
         id = ASN_USER_ID;
-        typeStr = WOLFSSL_USER_ID;
-        typeStrLen = sizeof(WOLFSSL_USER_ID) - 1;
-    #ifdef WOLFSSL_X509_NAME_AVAILABLE
+        typeStr = CI_USER_ID;
+        typeStrLen = sizeof(CI_USER_ID) - 1;
+    #ifdef CI_X509_NAME_AVAILABLE
         *nid = NID_userId;
     #endif
     }
     else if (oidSz == sizeof(dcOid) && XMEMCMP(oid, dcOid, oidSz) == 0) {
         /* Set the domain component, type string, length and NID. */
         id = ASN_DC;
-        typeStr = WOLFSSL_DOMAIN_COMPONENT;
-        typeStrLen = sizeof(WOLFSSL_DOMAIN_COMPONENT) - 1;
-    #ifdef WOLFSSL_X509_NAME_AVAILABLE
+        typeStr = CI_DOMAIN_COMPONENT;
+        typeStrLen = sizeof(CI_DOMAIN_COMPONENT) - 1;
+    #ifdef CI_X509_NAME_AVAILABLE
         *nid = NID_domainComponent;
     #endif
     }
     else if (oidSz == sizeof(fvrtDrk) && XMEMCMP(oid, fvrtDrk, oidSz) == 0) {
         /* Set the favourite drink, type string, length and NID. */
         id = ASN_FAVOURITE_DRINK;
-        typeStr = WOLFSSL_FAVOURITE_DRINK;
-        typeStrLen = sizeof(WOLFSSL_FAVOURITE_DRINK) - 1;
-    #ifdef WOLFSSL_X509_NAME_AVAILABLE
+        typeStr = CI_FAVOURITE_DRINK;
+        typeStrLen = sizeof(CI_FAVOURITE_DRINK) - 1;
+    #ifdef CI_X509_NAME_AVAILABLE
         *nid = NID_favouriteDrink;
     #endif
     }
-#ifdef WOLFSSL_CERT_REQ
+#ifdef CI_CERT_REQ
     else if (oidSz == sizeof(attrPkcs9ContentTypeOid) &&
              XMEMCMP(oid, attrPkcs9ContentTypeOid, oidSz) == 0) {
         /* Set the pkcs9_contentType, type string, length and NID. */
         id = ASN_CONTENT_TYPE;
-        typeStr = WOLFSSL_CONTENT_TYPE;
-        typeStrLen = sizeof(WOLFSSL_CONTENT_TYPE) - 1;
-    #ifdef WOLFSSL_X509_NAME_AVAILABLE
+        typeStr = CI_CONTENT_TYPE;
+        typeStrLen = sizeof(CI_CONTENT_TYPE) - 1;
+    #ifdef CI_X509_NAME_AVAILABLE
         *nid = NID_pkcs9_contentType;
     #endif
     }
 #endif
     /* Other OIDs that start with the same values. */
     else if (oidSz == sizeof(dcOid) && XMEMCMP(oid, dcOid, oidSz-1) == 0) {
-        WOLFSSL_MSG("Unknown pilot attribute type");
-        WOLFSSL_ERROR_VERBOSE(ASN_PARSE_E);
+        CI_MSG("Unknown pilot attribute type");
+        CI_ERROR_VERBOSE(ASN_PARSE_E);
         ret = ASN_PARSE_E;
     }
     else if (oidSz == ASN_JOI_PREFIX_SZ + 1 &&
@@ -13770,21 +13770,21 @@ static int GetRDN(DecodedCert* cert, char* full, word32* idx, int* nid,
 
         /* Set the jurisdiction type string, length and NID if known. */
         if (oid[ASN_JOI_PREFIX_SZ] == ASN_JOI_C) {
-            typeStr = WOLFSSL_JOI_C;
-            typeStrLen = sizeof(WOLFSSL_JOI_C) - 1;
-        #ifdef WOLFSSL_X509_NAME_AVAILABLE
+            typeStr = CI_JOI_C;
+            typeStrLen = sizeof(CI_JOI_C) - 1;
+        #ifdef CI_X509_NAME_AVAILABLE
             *nid = NID_jurisdictionCountryName;
-        #endif /* WOLFSSL_X509_NAME_AVAILABLE */
+        #endif /* CI_X509_NAME_AVAILABLE */
         }
         else if (oid[ASN_JOI_PREFIX_SZ] == ASN_JOI_ST) {
-            typeStr = WOLFSSL_JOI_ST;
-            typeStrLen = sizeof(WOLFSSL_JOI_ST) - 1;
-        #ifdef WOLFSSL_X509_NAME_AVAILABLE
+            typeStr = CI_JOI_ST;
+            typeStrLen = sizeof(CI_JOI_ST) - 1;
+        #ifdef CI_X509_NAME_AVAILABLE
             *nid = NID_jurisdictionStateOrProvinceName;
-        #endif /* WOLFSSL_X509_NAME_AVAILABLE */
+        #endif /* CI_X509_NAME_AVAILABLE */
         }
         else {
-            WOLFSSL_MSG("Unknown Jurisdiction, skipping");
+            CI_MSG("Unknown Jurisdiction, skipping");
         }
     }
 
@@ -13801,8 +13801,8 @@ static int GetRDN(DecodedCert* cert, char* full, word32* idx, int* nid,
             /* Store subject field components. */
             ret = SetSubject(cert, id, str, (int)strLen, tag);
         }
-    #if (defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)) && \
-        defined(WOLFSSL_HAVE_ISSUER_NAMES)
+    #if (defined(CI_CERT_GEN) || defined(CI_CERT_EXT)) && \
+        defined(CI_HAVE_ISSUER_NAMES)
         /* Put issuer common name string and encoding into certificate. */
         else {
             ret = SetIssuer(cert, id, str, (int)strLen, tag);
@@ -13820,14 +13820,14 @@ static int GetRDN(DecodedCert* cert, char* full, word32* idx, int* nid,
                 *idx += strLen;
             }
             else {
-                WOLFSSL_MSG("ASN Name too big, skipping");
+                CI_MSG("ASN Name too big, skipping");
             }
         }
     }
 
     return ret;
 }
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 
 /* Get a certificate name into the certificate object.
  *
@@ -13850,7 +13850,7 @@ static int GetRDN(DecodedCert* cert, char* full, word32* idx, int* nid,
 static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
                        const byte* input, word32* inOutIdx, word32 maxIdx)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     int    length;  /* length of all distinguished names */
     int    dummy;
     int    ret;
@@ -13858,10 +13858,10 @@ static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
     word32 srcIdx = *inOutIdx;
 #if (defined(OPENSSL_EXTRA) || defined(OPENSSL_EXTRA_X509_SMALL)) && \
     !defined(WOLFCRYPT_ONLY)
-    WOLFSSL_X509_NAME* dName = NULL;
+    CI_X509_NAME* dName = NULL;
 #endif
 
-    WOLFSSL_MSG("Getting Cert Name");
+    CI_MSG("Getting Cert Name");
 
     /* For OCSP, RFC2560 section 4.1.1 states the issuer hash should be
      * calculated over the entire DER encoding of the Name field, including
@@ -13873,7 +13873,7 @@ static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
 
 #if (defined(OPENSSL_EXTRA) || defined(OPENSSL_EXTRA_X509_SMALL)) && \
     !defined(WOLFCRYPT_ONLY)
-    dName = wolfSSL_X509_NAME_new_ex(cert->heap);
+    dName = cI_X509_NAME_new_ex(cert->heap);
     if (dName == NULL) {
         return MEMORY_E;
     }
@@ -13882,19 +13882,19 @@ static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
     if (GetSequence(input, &srcIdx, &length, maxIdx) < 0) {
 #if (defined(OPENSSL_EXTRA) || defined(OPENSSL_EXTRA_X509_SMALL)) && \
             !defined(WOLFCRYPT_ONLY)
-        wolfSSL_X509_NAME_free(dName);
+        cI_X509_NAME_free(dName);
 #endif /* OPENSSL_EXTRA */
         return ASN_PARSE_E;
     }
 
-#if defined(HAVE_PKCS7) || defined(WOLFSSL_CERT_EXT)
+#if defined(HAVE_PKCS7) || defined(CI_CERT_EXT)
     /* store pointer to raw issuer */
     if (nameType == ASN_ISSUER) {
         cert->issuerRaw = &input[srcIdx];
         cert->issuerRawLen = length;
     }
 #endif
-#if !defined(IGNORE_NAME_CONSTRAINTS) || defined(WOLFSSL_CERT_EXT)
+#if !defined(IGNORE_NAME_CONSTRAINTS) || defined(CI_CERT_EXT)
     if (nameType == ASN_SUBJECT) {
         cert->subjectRaw = &input[srcIdx];
         cert->subjectRawLen = length;
@@ -13920,13 +13920,13 @@ static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
     #endif /* OPENSSL_EXTRA */
 
         if (GetSet(input, &srcIdx, &dummy, maxIdx) < 0) {
-            WOLFSSL_MSG("Cert name lacks set header, trying sequence");
+            CI_MSG("Cert name lacks set header, trying sequence");
         }
 
         if (GetSequence(input, &srcIdx, &dummy, maxIdx) <= 0) {
         #if (defined(OPENSSL_EXTRA) || defined(OPENSSL_EXTRA_X509_SMALL)) && \
             !defined(WOLFCRYPT_ONLY)
-            wolfSSL_X509_NAME_free(dName);
+            cI_X509_NAME_free(dName);
         #endif /* OPENSSL_EXTRA */
             return ASN_PARSE_E;
         }
@@ -13935,7 +13935,7 @@ static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
         if (ret != 0) {
         #if (defined(OPENSSL_EXTRA) || defined(OPENSSL_EXTRA_X509_SMALL)) && \
             !defined(WOLFCRYPT_ONLY)
-            wolfSSL_X509_NAME_free(dName);
+            cI_X509_NAME_free(dName);
         #endif /* OPENSSL_EXTRA */
             return ret;
         }
@@ -13944,7 +13944,7 @@ static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
         if ((srcIdx + sizeof(joint)) > (word32)maxIdx) {
         #if (defined(OPENSSL_EXTRA) || defined(OPENSSL_EXTRA_X509_SMALL)) && \
             !defined(WOLFCRYPT_ONLY)
-            wolfSSL_X509_NAME_free(dName);
+            cI_X509_NAME_free(dName);
         #endif /* OPENSSL_EXTRA */
             return ASN_PARSE_E;
         }
@@ -13958,18 +13958,18 @@ static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
             if (GetHeader(input, &b, &srcIdx, &strLen, maxIdx, 1) < 0) {
             #if (defined(OPENSSL_EXTRA) || defined(OPENSSL_EXTRA_X509_SMALL)) && \
             !defined(WOLFCRYPT_ONLY)
-                wolfSSL_X509_NAME_free(dName);
+                cI_X509_NAME_free(dName);
             #endif /* OPENSSL_EXTRA */
                 return ASN_PARSE_E;
             }
 
-        #ifndef WOLFSSL_NO_ASN_STRICT
+        #ifndef CI_NO_ASN_STRICT
             /* RFC 5280 section 4.1.2.4 lists a DirecotryString as being
              * 1..MAX in length */
             if (strLen < 1) {
-                WOLFSSL_MSG("Non conforming DirectoryString of length 0 was"
+                CI_MSG("Non conforming DirectoryString of length 0 was"
                             " found");
-                WOLFSSL_MSG("Use WOLFSSL_NO_ASN_STRICT if wanting to allow"
+                CI_MSG("Use CI_NO_ASN_STRICT if wanting to allow"
                             " empty DirectoryString's");
                 return ASN_PARSE_E;
             }
@@ -13981,8 +13981,8 @@ static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
                     cert->subjectCNLen = strLen;
                     cert->subjectCNEnc = (char)b;
                 }
-            #if (defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)) && \
-                defined(WOLFSSL_HAVE_ISSUER_NAMES)
+            #if (defined(CI_CERT_GEN) || defined(CI_CERT_EXT)) && \
+                defined(CI_HAVE_ISSUER_NAMES)
                 else if (nameType == ASN_ISSUER) {
                     cert->issuerCN = (char*)&input[srcIdx];
                     cert->issuerCNLen = strLen;
@@ -13990,24 +13990,24 @@ static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
                 }
             #endif
 
-                copy = WOLFSSL_COMMON_NAME;
-                copyLen = sizeof(WOLFSSL_COMMON_NAME) - 1;
+                copy = CI_COMMON_NAME;
+                copyLen = sizeof(CI_COMMON_NAME) - 1;
             #if (defined(OPENSSL_EXTRA) || defined(OPENSSL_EXTRA_X509_SMALL)) \
                 && !defined(WOLFCRYPT_ONLY)
                 nid = NID_commonName;
             #endif /* OPENSSL_EXTRA */
             }
-        #ifdef WOLFSSL_CERT_NAME_ALL
+        #ifdef CI_CERT_NAME_ALL
             else if (id == ASN_NAME) {
-                copy = WOLFSSL_NAME;
-                copyLen = sizeof(WOLFSSL_NAME) - 1;
-                #if defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
+                copy = CI_NAME;
+                copyLen = sizeof(CI_NAME) - 1;
+                #if defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
                     if (nameType == ASN_SUBJECT) {
                         cert->subjectN = (char*)&input[srcIdx];
                         cert->subjectNLen = strLen;
                         cert->subjectNEnc = b;
                     }
-                #endif /* WOLFSSL_CERT_GEN || WOLFSSL_CERT_EXT */
+                #endif /* CI_CERT_GEN || CI_CERT_EXT */
                 #if (defined(OPENSSL_EXTRA) || \
                         defined(OPENSSL_EXTRA_X509_SMALL)) \
                         && !defined(WOLFCRYPT_ONLY)
@@ -14015,15 +14015,15 @@ static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
                 #endif /* OPENSSL_EXTRA */
             }
             else if (id == ASN_INITIALS) {
-                copy = WOLFSSL_INITIALS;
-                copyLen = sizeof(WOLFSSL_INITIALS) - 1;
-                #if defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
+                copy = CI_INITIALS;
+                copyLen = sizeof(CI_INITIALS) - 1;
+                #if defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
                     if (nameType == ASN_SUBJECT) {
                         cert->subjectI = (char*)&input[srcIdx];
                         cert->subjectILen = strLen;
                         cert->subjectIEnc = b;
                     }
-                #endif /* WOLFSSL_CERT_GEN || WOLFSSL_CERT_EXT */
+                #endif /* CI_CERT_GEN || CI_CERT_EXT */
                 #if (defined(OPENSSL_EXTRA) || \
                         defined(OPENSSL_EXTRA_X509_SMALL)) \
                         && !defined(WOLFCRYPT_ONLY)
@@ -14031,15 +14031,15 @@ static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
                 #endif /* OPENSSL_EXTRA */
             }
             else if (id == ASN_GIVEN_NAME) {
-                copy = WOLFSSL_GIVEN_NAME;
-                copyLen = sizeof(WOLFSSL_GIVEN_NAME) - 1;
-                #if defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
+                copy = CI_GIVEN_NAME;
+                copyLen = sizeof(CI_GIVEN_NAME) - 1;
+                #if defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
                     if (nameType == ASN_SUBJECT) {
                         cert->subjectGN = (char*)&input[srcIdx];
                         cert->subjectGNLen = strLen;
                         cert->subjectGNEnc = b;
                     }
-                #endif /* WOLFSSL_CERT_GEN || WOLFSSL_CERT_EXT */
+                #endif /* CI_CERT_GEN || CI_CERT_EXT */
                 #if (defined(OPENSSL_EXTRA) || \
                         defined(OPENSSL_EXTRA_X509_SMALL)) \
                         && !defined(WOLFCRYPT_ONLY)
@@ -14047,39 +14047,39 @@ static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
                 #endif /* OPENSSL_EXTRA */
             }
             else if (id == ASN_DNQUALIFIER) {
-                copy = WOLFSSL_DNQUALIFIER;
-                copyLen = sizeof(WOLFSSL_DNQUALIFIER) - 1;
-                #if defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
+                copy = CI_DNQUALIFIER;
+                copyLen = sizeof(CI_DNQUALIFIER) - 1;
+                #if defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
                     if (nameType == ASN_SUBJECT) {
                         cert->subjectDNQ = (char*)&input[srcIdx];
                         cert->subjectDNQLen = strLen;
                         cert->subjectDNQEnc = b;
                     }
-                #endif /* WOLFSSL_CERT_GEN || WOLFSSL_CERT_EXT */
+                #endif /* CI_CERT_GEN || CI_CERT_EXT */
                 #if (defined(OPENSSL_EXTRA) || \
                         defined(OPENSSL_EXTRA_X509_SMALL)) \
                         && !defined(WOLFCRYPT_ONLY)
                     nid = NID_dnQualifier;
                 #endif /* OPENSSL_EXTRA */
             }
-        #endif /* WOLFSSL_CERT_NAME_ALL */
+        #endif /* CI_CERT_NAME_ALL */
             else if (id == ASN_SUR_NAME) {
-                copy = WOLFSSL_SUR_NAME;
-                copyLen = sizeof(WOLFSSL_SUR_NAME) - 1;
-                #if defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
+                copy = CI_SUR_NAME;
+                copyLen = sizeof(CI_SUR_NAME) - 1;
+                #if defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
                     if (nameType == ASN_SUBJECT) {
                         cert->subjectSN = (char*)&input[srcIdx];
                         cert->subjectSNLen = strLen;
                         cert->subjectSNEnc = (char)b;
                     }
-                #if defined(WOLFSSL_HAVE_ISSUER_NAMES)
+                #if defined(CI_HAVE_ISSUER_NAMES)
                     else if (nameType == ASN_ISSUER) {
                         cert->issuerSN = (char*)&input[srcIdx];
                         cert->issuerSNLen = strLen;
                         cert->issuerSNEnc = (char)b;
                     }
-                #endif /* WOLFSSL_HAVE_ISSUER_NAMES */
-                #endif /* WOLFSSL_CERT_GEN || WOLFSSL_CERT_EXT */
+                #endif /* CI_HAVE_ISSUER_NAMES */
+                #endif /* CI_CERT_GEN || CI_CERT_EXT */
                 #if (defined(OPENSSL_EXTRA) || \
                         defined(OPENSSL_EXTRA_X509_SMALL)) \
                         && !defined(WOLFCRYPT_ONLY)
@@ -14087,22 +14087,22 @@ static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
                 #endif /* OPENSSL_EXTRA */
             }
             else if (id == ASN_COUNTRY_NAME) {
-                copy = WOLFSSL_COUNTRY_NAME;
-                copyLen = sizeof(WOLFSSL_COUNTRY_NAME) - 1;
-                #if defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
+                copy = CI_COUNTRY_NAME;
+                copyLen = sizeof(CI_COUNTRY_NAME) - 1;
+                #if defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
                     if (nameType == ASN_SUBJECT) {
                         cert->subjectC = (char*)&input[srcIdx];
                         cert->subjectCLen = strLen;
                         cert->subjectCEnc = (char)b;
                     }
-                #if defined(WOLFSSL_HAVE_ISSUER_NAMES)
+                #if defined(CI_HAVE_ISSUER_NAMES)
                     else if (nameType == ASN_ISSUER) {
                         cert->issuerC = (char*)&input[srcIdx];
                         cert->issuerCLen = strLen;
                         cert->issuerCEnc = (char)b;
                     }
-                #endif /* WOLFSSL_HAVE_ISSUER_NAMES */
-                #endif /* WOLFSSL_CERT_GEN || WOLFSSL_CERT_EXT */
+                #endif /* CI_HAVE_ISSUER_NAMES */
+                #endif /* CI_CERT_GEN || CI_CERT_EXT */
                 #if (defined(OPENSSL_EXTRA) || \
                         defined(OPENSSL_EXTRA_X509_SMALL)) \
                         && !defined(WOLFCRYPT_ONLY)
@@ -14110,22 +14110,22 @@ static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
                 #endif /* OPENSSL_EXTRA */
             }
             else if (id == ASN_LOCALITY_NAME) {
-                copy = WOLFSSL_LOCALITY_NAME;
-                copyLen = sizeof(WOLFSSL_LOCALITY_NAME) - 1;
-                #if defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
+                copy = CI_LOCALITY_NAME;
+                copyLen = sizeof(CI_LOCALITY_NAME) - 1;
+                #if defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
                     if (nameType == ASN_SUBJECT) {
                         cert->subjectL = (char*)&input[srcIdx];
                         cert->subjectLLen = strLen;
                         cert->subjectLEnc = (char)b;
                     }
-                    #if defined(WOLFSSL_HAVE_ISSUER_NAMES)
+                    #if defined(CI_HAVE_ISSUER_NAMES)
                     else if (nameType == ASN_ISSUER) {
                         cert->issuerL = (char*)&input[srcIdx];
                         cert->issuerLLen = strLen;
                         cert->issuerLEnc = (char)b;
                     }
-                    #endif /* WOLFSSL_HAVE_ISSUER_NAMES */
-                #endif /* WOLFSSL_CERT_GEN || WOLFSSL_CERT_EXT */
+                    #endif /* CI_HAVE_ISSUER_NAMES */
+                #endif /* CI_CERT_GEN || CI_CERT_EXT */
                 #if (defined(OPENSSL_EXTRA) || \
                         defined(OPENSSL_EXTRA_X509_SMALL)) \
                         && !defined(WOLFCRYPT_ONLY)
@@ -14133,22 +14133,22 @@ static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
                 #endif /* OPENSSL_EXTRA */
             }
             else if (id == ASN_STATE_NAME) {
-                copy = WOLFSSL_STATE_NAME;
-                copyLen = sizeof(WOLFSSL_STATE_NAME) - 1;
-                #if defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
+                copy = CI_STATE_NAME;
+                copyLen = sizeof(CI_STATE_NAME) - 1;
+                #if defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
                     if (nameType == ASN_SUBJECT) {
                         cert->subjectST = (char*)&input[srcIdx];
                         cert->subjectSTLen = strLen;
                         cert->subjectSTEnc = (char)b;
                     }
-                #if defined(WOLFSSL_HAVE_ISSUER_NAMES)
+                #if defined(CI_HAVE_ISSUER_NAMES)
                     else if (nameType == ASN_ISSUER) {
                         cert->issuerST = (char*)&input[srcIdx];
                         cert->issuerSTLen = strLen;
                         cert->issuerSTEnc = (char)b;
                     }
-                #endif /* WOLFSSL_HAVE_ISSUER_NAMES */
-                #endif /* WOLFSSL_CERT_GEN || WOLFSSL_CERT_EXT*/
+                #endif /* CI_HAVE_ISSUER_NAMES */
+                #endif /* CI_CERT_GEN || CI_CERT_EXT*/
                 #if (defined(OPENSSL_EXTRA) || \
                         defined(OPENSSL_EXTRA_X509_SMALL)) \
                         && !defined(WOLFCRYPT_ONLY)
@@ -14156,22 +14156,22 @@ static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
                 #endif /* OPENSSL_EXTRA */
             }
             else if (id == ASN_ORG_NAME) {
-                copy = WOLFSSL_ORG_NAME;
-                copyLen = sizeof(WOLFSSL_ORG_NAME) - 1;
-                #if defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
+                copy = CI_ORG_NAME;
+                copyLen = sizeof(CI_ORG_NAME) - 1;
+                #if defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
                     if (nameType == ASN_SUBJECT) {
                         cert->subjectO = (char*)&input[srcIdx];
                         cert->subjectOLen = strLen;
                         cert->subjectOEnc = (char)b;
                     }
-                #if defined(WOLFSSL_HAVE_ISSUER_NAMES)
+                #if defined(CI_HAVE_ISSUER_NAMES)
                     else if (nameType == ASN_ISSUER) {
                         cert->issuerO = (char*)&input[srcIdx];
                         cert->issuerOLen = strLen;
                         cert->issuerOEnc = (char)b;
                     }
-                #endif /* WOLFSSL_HAVE_ISSUER_NAMES */
-                #endif /* WOLFSSL_CERT_GEN || WOLFSSL_CERT_EXT */
+                #endif /* CI_HAVE_ISSUER_NAMES */
+                #endif /* CI_CERT_GEN || CI_CERT_EXT */
                 #if (defined(OPENSSL_EXTRA) || \
                         defined(OPENSSL_EXTRA_X509_SMALL)) \
                         && !defined(WOLFCRYPT_ONLY)
@@ -14179,22 +14179,22 @@ static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
                 #endif /* OPENSSL_EXTRA */
             }
             else if (id == ASN_ORGUNIT_NAME) {
-                copy = WOLFSSL_ORGUNIT_NAME;
-                copyLen = sizeof(WOLFSSL_ORGUNIT_NAME) - 1;
-                #if defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
+                copy = CI_ORGUNIT_NAME;
+                copyLen = sizeof(CI_ORGUNIT_NAME) - 1;
+                #if defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
                     if (nameType == ASN_SUBJECT) {
                         cert->subjectOU = (char*)&input[srcIdx];
                         cert->subjectOULen = strLen;
                         cert->subjectOUEnc = (char)b;
                     }
-                #if defined(WOLFSSL_HAVE_ISSUER_NAMES)
+                #if defined(CI_HAVE_ISSUER_NAMES)
                     else if (nameType == ASN_ISSUER) {
                         cert->issuerOU = (char*)&input[srcIdx];
                         cert->issuerOULen = strLen;
                         cert->issuerOUEnc = (char)b;
                     }
-                #endif /* WOLFSSL_HAVE_ISSUER_NAMES */
-                #endif /* WOLFSSL_CERT_GEN || WOLFSSL_CERT_EXT */
+                #endif /* CI_HAVE_ISSUER_NAMES */
+                #endif /* CI_CERT_GEN || CI_CERT_EXT */
                 #if (defined(OPENSSL_EXTRA) || \
                         defined(OPENSSL_EXTRA_X509_SMALL)) \
                         && !defined(WOLFCRYPT_ONLY)
@@ -14202,22 +14202,22 @@ static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
                 #endif /* OPENSSL_EXTRA */
             }
             else if (id == ASN_SERIAL_NUMBER) {
-                copy = WOLFSSL_SERIAL_NUMBER;
-                copyLen = sizeof(WOLFSSL_SERIAL_NUMBER) - 1;
-                #if defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
+                copy = CI_SERIAL_NUMBER;
+                copyLen = sizeof(CI_SERIAL_NUMBER) - 1;
+                #if defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
                     if (nameType == ASN_SUBJECT) {
                         cert->subjectSND = (char*)&input[srcIdx];
                         cert->subjectSNDLen = strLen;
                         cert->subjectSNDEnc = (char)b;
                     }
-                #if defined(WOLFSSL_HAVE_ISSUER_NAMES)
+                #if defined(CI_HAVE_ISSUER_NAMES)
                     else if (nameType == ASN_ISSUER) {
                         cert->issuerSND = (char*)&input[srcIdx];
                         cert->issuerSNDLen = strLen;
                         cert->issuerSNDEnc = (char)b;
                     }
-                #endif /* WOLFSSL_HAVE_ISSUER_NAMES */
-                #endif /* WOLFSSL_CERT_GEN || WOLFSSL_CERT_EXT */
+                #endif /* CI_HAVE_ISSUER_NAMES */
+                #endif /* CI_CERT_GEN || CI_CERT_EXT */
                 #if (defined(OPENSSL_EXTRA) || \
                         defined(OPENSSL_EXTRA_X509_SMALL)) \
                         && !defined(WOLFCRYPT_ONLY)
@@ -14225,32 +14225,32 @@ static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
                 #endif /* OPENSSL_EXTRA */
             }
             else if (id == ASN_USER_ID) {
-                copy = WOLFSSL_USER_ID;
-                copyLen = sizeof(WOLFSSL_USER_ID) - 1;
-                #if defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
+                copy = CI_USER_ID;
+                copyLen = sizeof(CI_USER_ID) - 1;
+                #if defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
                     if (nameType == ASN_SUBJECT) {
                         cert->subjectUID = (char*)&input[srcIdx];
                         cert->subjectUIDLen = strLen;
                         cert->subjectUIDEnc = (char)b;
                     }
-                #endif /* WOLFSSL_CERT_GEN || WOLFSSL_CERT_EXT */
+                #endif /* CI_CERT_GEN || CI_CERT_EXT */
                 #if (defined(OPENSSL_EXTRA) || \
                         defined(OPENSSL_EXTRA_X509_SMALL)) \
                         && !defined(WOLFCRYPT_ONLY)
                     nid = NID_userId;
                 #endif /* OPENSSL_EXTRA */
             }
-        #ifdef WOLFSSL_CERT_EXT
+        #ifdef CI_CERT_EXT
             else if (id == ASN_STREET_ADDR) {
-                copy = WOLFSSL_STREET_ADDR_NAME;
-                copyLen = sizeof(WOLFSSL_STREET_ADDR_NAME) - 1;
-                #if defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
+                copy = CI_STREET_ADDR_NAME;
+                copyLen = sizeof(CI_STREET_ADDR_NAME) - 1;
+                #if defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
                     if (nameType == ASN_SUBJECT) {
                         cert->subjectStreet = (char*)&input[srcIdx];
                         cert->subjectStreetLen = strLen;
                         cert->subjectStreetEnc = (char)b;
                     }
-                #endif /* WOLFSSL_CERT_GEN || WOLFSSL_CERT_EXT */
+                #endif /* CI_CERT_GEN || CI_CERT_EXT */
                 #if (defined(OPENSSL_EXTRA) || \
                         defined(OPENSSL_EXTRA_X509_SMALL)) \
                         && !defined(WOLFCRYPT_ONLY)
@@ -14258,39 +14258,39 @@ static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
                 #endif /* OPENSSL_EXTRA */
             }
             else if (id == ASN_BUS_CAT) {
-                copy = WOLFSSL_BUS_CAT;
-                copyLen = sizeof(WOLFSSL_BUS_CAT) - 1;
-            #if defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
+                copy = CI_BUS_CAT;
+                copyLen = sizeof(CI_BUS_CAT) - 1;
+            #if defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
                 if (nameType == ASN_SUBJECT) {
                     cert->subjectBC = (char*)&input[srcIdx];
                     cert->subjectBCLen = strLen;
                     cert->subjectBCEnc = (char)b;
                 }
-            #endif /* WOLFSSL_CERT_GEN || WOLFSSL_CERT_EXT */
+            #endif /* CI_CERT_GEN || CI_CERT_EXT */
             #if (defined(OPENSSL_EXTRA) || defined(OPENSSL_EXTRA_X509_SMALL)) \
                         && !defined(WOLFCRYPT_ONLY)
                 nid = NID_businessCategory;
             #endif /* OPENSSL_EXTRA */
             }
             else if (id == ASN_POSTAL_CODE) {
-                copy = WOLFSSL_POSTAL_NAME;
-                copyLen = sizeof(WOLFSSL_POSTAL_NAME) - 1;
-                #if defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
+                copy = CI_POSTAL_NAME;
+                copyLen = sizeof(CI_POSTAL_NAME) - 1;
+                #if defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
                     if (nameType == ASN_SUBJECT) {
                         cert->subjectPC = (char*)&input[srcIdx];
                         cert->subjectPCLen = strLen;
                         cert->subjectPCEnc = (char)b;
                     }
-                #endif /* WOLFSSL_CERT_GEN || WOLFSSL_CERT_EXT*/
+                #endif /* CI_CERT_GEN || CI_CERT_EXT*/
                 #if (defined(OPENSSL_EXTRA) || \
                         defined(OPENSSL_EXTRA_X509_SMALL)) \
                         && !defined(WOLFCRYPT_ONLY)
                     nid = NID_postalCode;
                 #endif /* OPENSSL_EXTRA */
             }
-        #endif /* WOLFSSL_CERT_EXT */
+        #endif /* CI_CERT_EXT */
         }
-    #ifdef WOLFSSL_CERT_EXT
+    #ifdef CI_CERT_EXT
         else if ((srcIdx + ASN_JOI_PREFIX_SZ + 2 <= (word32)maxIdx) &&
                  (0 == XMEMCMP(&input[srcIdx], ASN_JOI_PREFIX,
                                ASN_JOI_PREFIX_SZ)) &&
@@ -14305,22 +14305,22 @@ static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
                           maxIdx) < 0) {
             #if (defined(OPENSSL_EXTRA) || defined(OPENSSL_EXTRA_X509_SMALL)) && \
             !defined(WOLFCRYPT_ONLY)
-                wolfSSL_X509_NAME_free(dName);
+                cI_X509_NAME_free(dName);
             #endif /* OPENSSL_EXTRA */
                 return ASN_PARSE_E;
             }
 
             /* Check for jurisdiction of incorporation country name */
             if (id == ASN_JOI_C) {
-                copy = WOLFSSL_JOI_C;
-                copyLen = sizeof(WOLFSSL_JOI_C) - 1;
-                #if defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
+                copy = CI_JOI_C;
+                copyLen = sizeof(CI_JOI_C) - 1;
+                #if defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
                     if (nameType == ASN_SUBJECT) {
                         cert->subjectJC = (char*)&input[srcIdx];
                         cert->subjectJCLen = strLen;
                         cert->subjectJCEnc = (char)b;
                     }
-                #endif /* WOLFSSL_CERT_GEN || WOLFSSL_CERT_EXT */
+                #endif /* CI_CERT_GEN || CI_CERT_EXT */
                 #if (defined(OPENSSL_EXTRA) || \
                         defined(OPENSSL_EXTRA_X509_SMALL)) \
                         && !defined(WOLFCRYPT_ONLY)
@@ -14330,15 +14330,15 @@ static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
 
             /* Check for jurisdiction of incorporation state name */
             else if (id == ASN_JOI_ST) {
-                copy = WOLFSSL_JOI_ST;
-                copyLen = sizeof(WOLFSSL_JOI_ST) - 1;
-                #if defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
+                copy = CI_JOI_ST;
+                copyLen = sizeof(CI_JOI_ST) - 1;
+                #if defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
                     if (nameType == ASN_SUBJECT) {
                         cert->subjectJS = (char*)&input[srcIdx];
                         cert->subjectJSLen = strLen;
                         cert->subjectJSEnc = (char)b;
                     }
-                #endif /* WOLFSSL_CERT_GEN || WOLFSSL_CERT_EXT */
+                #endif /* CI_CERT_GEN || CI_CERT_EXT */
                 #if (defined(OPENSSL_EXTRA) || \
                         defined(OPENSSL_EXTRA_X509_SMALL)) \
                         && !defined(WOLFCRYPT_ONLY)
@@ -14347,11 +14347,11 @@ static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
             }
 
             if ((strLen + copyLen) > (int)(WC_ASN_NAME_MAX - idx)) {
-                WOLFSSL_MSG("ASN Name too big, skipping");
+                CI_MSG("ASN Name too big, skipping");
                 tooBig = TRUE;
             }
         }
-    #endif /* WOLFSSL_CERT_EXT */
+    #endif /* CI_CERT_EXT */
         else {
             /* skip */
             byte email = FALSE;
@@ -14375,40 +14375,40 @@ static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
             if (GetLength(input, &srcIdx, &strLen, maxIdx) < 0) {
             #if (defined(OPENSSL_EXTRA) || defined(OPENSSL_EXTRA_X509_SMALL)) && \
             !defined(WOLFCRYPT_ONLY)
-                wolfSSL_X509_NAME_free(dName);
+                cI_X509_NAME_free(dName);
             #endif /* OPENSSL_EXTRA */
                 return ASN_PARSE_E;
             }
 
             if (strLen > (int)(WC_ASN_NAME_MAX - idx)) {
-                WOLFSSL_MSG("ASN name too big, skipping");
+                CI_MSG("ASN name too big, skipping");
                 tooBig = TRUE;
             }
 
             if (email) {
-                copyLen = sizeof(WOLFSSL_EMAIL_ADDR) - 1;
+                copyLen = sizeof(CI_EMAIL_ADDR) - 1;
                 if ((copyLen + strLen) > (int)(WC_ASN_NAME_MAX - idx)) {
-                    WOLFSSL_MSG("ASN name too big, skipping");
+                    CI_MSG("ASN name too big, skipping");
                     tooBig = TRUE;
                 }
                 else {
-                    copy = WOLFSSL_EMAIL_ADDR;
+                    copy = CI_EMAIL_ADDR;
                 }
 
                 #if !defined(IGNORE_NAME_CONSTRAINTS) || \
-                     defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT)
+                     defined(CI_CERT_GEN) || defined(CI_CERT_EXT)
                     if (nameType == ASN_SUBJECT) {
                         cert->subjectEmail = (char*)&input[srcIdx];
                         cert->subjectEmailLen = strLen;
                     }
-                #if defined(WOLFSSL_HAVE_ISSUER_NAMES) && \
-                    (defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT))
+                #if defined(CI_HAVE_ISSUER_NAMES) && \
+                    (defined(CI_CERT_GEN) || defined(CI_CERT_EXT))
                     else if (nameType == ASN_ISSUER) {
                         cert->issuerEmail = (char*)&input[srcIdx];
                         cert->issuerEmailLen = strLen;
                     }
-                #endif /* WOLFSSL_HAVE_ISSUER_NAMES */
-                #endif /* WOLFSSL_CERT_GEN || WOLFSSL_CERT_EXT */
+                #endif /* CI_HAVE_ISSUER_NAMES */
+                #endif /* CI_CERT_GEN || CI_CERT_EXT */
                 #if (defined(OPENSSL_EXTRA) || \
                         defined(OPENSSL_EXTRA_X509_SMALL)) \
                         && !defined(WOLFCRYPT_ONLY)
@@ -14419,8 +14419,8 @@ static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
             if (pilot) {
                 switch (id) {
                     case ASN_USER_ID:
-                        copy = WOLFSSL_USER_ID;
-                        copyLen = sizeof(WOLFSSL_USER_ID) - 1;
+                        copy = CI_USER_ID;
+                        copyLen = sizeof(CI_USER_ID) - 1;
                     #if (defined(OPENSSL_EXTRA) || \
                         defined(OPENSSL_EXTRA_X509_SMALL)) \
                         && !defined(WOLFCRYPT_ONLY)
@@ -14428,8 +14428,8 @@ static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
                     #endif /* OPENSSL_EXTRA */
                         break;
                     case ASN_DOMAIN_COMPONENT:
-                        copy = WOLFSSL_DOMAIN_COMPONENT;
-                        copyLen = sizeof(WOLFSSL_DOMAIN_COMPONENT) - 1;
+                        copy = CI_DOMAIN_COMPONENT;
+                        copyLen = sizeof(CI_DOMAIN_COMPONENT) - 1;
                     #if (defined(OPENSSL_EXTRA) || \
                         defined(OPENSSL_EXTRA_X509_SMALL)) \
                         && !defined(WOLFCRYPT_ONLY)
@@ -14437,8 +14437,8 @@ static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
                     #endif /* OPENSSL_EXTRA */
                         break;
                     case ASN_FAVOURITE_DRINK:
-                        copy = WOLFSSL_FAVOURITE_DRINK;
-                        copyLen = sizeof(WOLFSSL_FAVOURITE_DRINK) - 1;
+                        copy = CI_FAVOURITE_DRINK;
+                        copyLen = sizeof(CI_FAVOURITE_DRINK) - 1;
                     #if (defined(OPENSSL_EXTRA) || \
                         defined(OPENSSL_EXTRA_X509_SMALL)) \
                         && !defined(WOLFCRYPT_ONLY)
@@ -14446,8 +14446,8 @@ static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
                     #endif /* OPENSSL_EXTRA */
                         break;
                     case ASN_CONTENT_TYPE:
-                        copy = WOLFSSL_CONTENT_TYPE;
-                        copyLen = sizeof(WOLFSSL_CONTENT_TYPE) - 1;
+                        copy = CI_CONTENT_TYPE;
+                        copyLen = sizeof(CI_CONTENT_TYPE) - 1;
                     #if (defined(OPENSSL_EXTRA) || \
                         defined(OPENSSL_EXTRA_X509_SMALL)) \
                         && !defined(WOLFCRYPT_ONLY)
@@ -14455,11 +14455,11 @@ static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
                     #endif /* OPENSSL_EXTRA */
                         break;
                     default:
-                        WOLFSSL_MSG("Unknown pilot attribute type");
+                        CI_MSG("Unknown pilot attribute type");
                     #if (defined(OPENSSL_EXTRA) || \
                                 defined(OPENSSL_EXTRA_X509_SMALL)) && \
                                 !defined(WOLFCRYPT_ONLY)
-                        wolfSSL_X509_NAME_free(dName);
+                        cI_X509_NAME_free(dName);
                     #endif /* OPENSSL_EXTRA */
                         return ASN_PARSE_E;
                 }
@@ -14467,7 +14467,7 @@ static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
         }
         if ((copyLen + strLen) > (int)(WC_ASN_NAME_MAX - idx))
         {
-            WOLFSSL_MSG("ASN Name too big, skipping");
+            CI_MSG("ASN Name too big, skipping");
             tooBig = TRUE;
         }
         if ((copy != NULL) && !tooBig) {
@@ -14486,15 +14486,15 @@ static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
                 enc = V_ASN1_PRINTABLESTRING;
                 break;
             default:
-                WOLFSSL_MSG("Unknown encoding type, using UTF8 by default");
+                CI_MSG("Unknown encoding type, using UTF8 by default");
                 enc = MBSTRING_UTF8;
         }
 
         if (nid != NID_undef) {
-            if (wolfSSL_X509_NAME_add_entry_by_NID(dName, nid, enc,
+            if (cI_X509_NAME_add_entry_by_NID(dName, nid, enc,
                             &input[srcIdx], strLen, -1, -1) !=
-                            WOLFSSL_SUCCESS) {
-                wolfSSL_X509_NAME_free(dName);
+                            CI_SUCCESS) {
+                cI_X509_NAME_free(dName);
                 return ASN_PARSE_E;
             }
         }
@@ -14506,15 +14506,15 @@ static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
 #if (defined(OPENSSL_EXTRA) || defined(OPENSSL_EXTRA_X509_SMALL)) && \
             !defined(WOLFCRYPT_ONLY)
     if (nameType == ASN_ISSUER) {
-#if (defined(OPENSSL_ALL) || defined(WOLFSSL_NGINX) || defined(HAVE_LIGHTY)) && \
-    (defined(HAVE_PKCS7) || defined(WOLFSSL_CERT_EXT))
+#if (defined(OPENSSL_ALL) || defined(CI_NGINX) || defined(HAVE_LIGHTY)) && \
+    (defined(HAVE_PKCS7) || defined(CI_CERT_EXT))
         dName->rawLen = min(cert->issuerRawLen, WC_ASN_NAME_MAX);
         XMEMCPY(dName->raw, cert->issuerRaw, dName->rawLen);
 #endif
         cert->issuerName = dName;
     }
     else {
-#if defined(OPENSSL_ALL) || defined(WOLFSSL_NGINX)
+#if defined(OPENSSL_ALL) || defined(CI_NGINX)
         dName->rawLen = min(cert->subjectRawLen, WC_ASN_NAME_MAX);
         XMEMCPY(dName->raw, cert->subjectRaw, dName->rawLen);
 #endif
@@ -14531,11 +14531,11 @@ static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
     word32 idx = 0;
     int    len = 0;
     word32 srcIdx = *inOutIdx;
-#ifdef WOLFSSL_X509_NAME_AVAILABLE
-    WOLFSSL_X509_NAME* dName = NULL;
-#endif /* WOLFSSL_X509_NAME_AVAILABLE */
+#ifdef CI_X509_NAME_AVAILABLE
+    CI_X509_NAME* dName = NULL;
+#endif /* CI_X509_NAME_AVAILABLE */
 
-    WOLFSSL_MSG("Getting Cert Name");
+    CI_MSG("Getting Cert Name");
 
     /* For OCSP, RFC2560 section 4.1.1 states the issuer hash should be
      * calculated over the entire DER encoding of the Name field, including
@@ -14547,29 +14547,29 @@ static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
 
     CALLOC_ASNGETDATA(dataASN, rdnASN_Length, ret, cert->heap);
 
-#ifdef WOLFSSL_X509_NAME_AVAILABLE
+#ifdef CI_X509_NAME_AVAILABLE
     if (ret == 0) {
         /* Create an X509_NAME to hold data for OpenSSL compatibility APIs. */
-        dName = wolfSSL_X509_NAME_new_ex(cert->heap);
+        dName = cI_X509_NAME_new_ex(cert->heap);
         if (dName == NULL) {
             ret = MEMORY_E;
         }
     }
-#endif /* WOLFSSL_X509_NAME_AVAILABLE */
+#endif /* CI_X509_NAME_AVAILABLE */
 
     if (ret == 0) {
         /* Expecting a SEQUENCE using up all data. */
         ret = GetASN_Sequence(input, &srcIdx, &len, maxIdx, 1);
     }
     if (ret == 0) {
-    #if defined(HAVE_PKCS7) || defined(WOLFSSL_CERT_EXT)
+    #if defined(HAVE_PKCS7) || defined(CI_CERT_EXT)
         /* Store pointer and length to raw issuer. */
         if (nameType == ASN_ISSUER) {
             cert->issuerRaw = &input[srcIdx];
             cert->issuerRawLen = len;
         }
     #endif
-    #if !defined(IGNORE_NAME_CONSTRAINTS) || defined(WOLFSSL_CERT_EXT)
+    #if !defined(IGNORE_NAME_CONSTRAINTS) || defined(CI_CERT_EXT)
         /* Store pointer and length to raw subject. */
         if (nameType == ASN_SUBJECT) {
             cert->subjectRaw = &input[srcIdx];
@@ -14593,9 +14593,9 @@ static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
                 ret = GetRDN(cert, full, &idx, &nid, nameType == ASN_SUBJECT,
                              dataASN);
             }
-        #ifdef WOLFSSL_X509_NAME_AVAILABLE
+        #ifdef CI_X509_NAME_AVAILABLE
             /* TODO: push this back up to ssl.c
-             * (do parsing for WOLFSSL_X509_NAME on demand) */
+             * (do parsing for CI_X509_NAME on demand) */
             if (ret == 0) {
                 int enc;
                 byte*  str;
@@ -14605,13 +14605,13 @@ static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
                 /* Get string reference. */
                 GetASN_GetRef(&dataASN[RDNASN_IDX_ATTR_VAL], &str, &strLen);
 
-            #ifndef WOLFSSL_NO_ASN_STRICT
+            #ifndef CI_NO_ASN_STRICT
                 /* RFC 5280 section 4.1.2.4 lists a DirecotryString as being
                  * 1..MAX in length */
                 if (ret == 0 && strLen < 1) {
-                    WOLFSSL_MSG("Non conforming DirectoryString of length 0 was"
+                    CI_MSG("Non conforming DirectoryString of length 0 was"
                                 " found");
-                    WOLFSSL_MSG("Use WOLFSSL_NO_ASN_STRICT if wanting to allow"
+                    CI_MSG("Use CI_NO_ASN_STRICT if wanting to allow"
                                 " empty DirectoryString's");
                     ret = ASN_PARSE_E;
                 }
@@ -14626,13 +14626,13 @@ static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
                         enc = V_ASN1_PRINTABLESTRING;
                         break;
                     default:
-                        WOLFSSL_MSG("Unknown encoding type, default UTF8");
+                        CI_MSG("Unknown encoding type, default UTF8");
                         enc = MBSTRING_UTF8;
                 }
                 if (nid != 0) {
                     /* Add an entry to the X509_NAME. */
-                    if (wolfSSL_X509_NAME_add_entry_by_NID(dName, nid, enc, str,
-                            (int)strLen, -1, -1) != WOLFSSL_SUCCESS) {
+                    if (cI_X509_NAME_add_entry_by_NID(dName, nid, enc, str,
+                            (int)strLen, -1, -1) != CI_SUCCESS) {
                         ret = ASN_PARSE_E;
                     }
                 }
@@ -14646,12 +14646,12 @@ static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
         /* Return index into encoding after name. */
         *inOutIdx = srcIdx;
 
-#ifdef WOLFSSL_X509_NAME_AVAILABLE
+#ifdef CI_X509_NAME_AVAILABLE
         /* Store X509_NAME in certificate. */
         if (nameType == ASN_ISSUER) {
-        #if (defined(OPENSSL_ALL) || defined(WOLFSSL_NGINX) || \
+        #if (defined(OPENSSL_ALL) || defined(CI_NGINX) || \
              defined(HAVE_LIGHTY)) && \
-            (defined(HAVE_PKCS7) || defined(WOLFSSL_CERT_EXT))
+            (defined(HAVE_PKCS7) || defined(CI_CERT_EXT))
             dName->rawLen = (int)min((word32)cert->issuerRawLen,
                 WC_ASN_NAME_MAX);
             XMEMCPY(dName->raw, cert->issuerRaw, (size_t)dName->rawLen);
@@ -14659,7 +14659,7 @@ static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
             cert->issuerName = dName;
         }
         else {
-        #if defined(OPENSSL_ALL) || defined(WOLFSSL_NGINX)
+        #if defined(OPENSSL_ALL) || defined(CI_NGINX)
             dName->rawLen = (int)min((word32)cert->subjectRawLen,
                 WC_ASN_NAME_MAX);
             XMEMCPY(dName->raw, cert->subjectRaw, (size_t)dName->rawLen);
@@ -14669,16 +14669,16 @@ static int GetCertName(DecodedCert* cert, char* full, byte* hash, int nameType,
     }
     else {
         /* Dispose of unused X509_NAME. */
-        wolfSSL_X509_NAME_free(dName);
+        cI_X509_NAME_free(dName);
 #endif
     }
 
     FREE_ASNGETDATA(dataASN, cert->heap);
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for certificate name. */
 static const ASNItem certNameASN[] = {
 /* OID  */ { 0, ASN_OBJECT_ID, 0, 0, 1 },
@@ -14710,14 +14710,14 @@ enum {
  */
 int GetName(DecodedCert* cert, int nameType, int maxIdx)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     char*  full;
     byte*  hash;
     int    length;
     word32 localIdx;
     byte   tag;
 
-    WOLFSSL_MSG("Getting Name");
+    CI_MSG("Getting Name");
 
     if (nameType == ASN_ISSUER) {
         full = cert->issuer;
@@ -14738,11 +14738,11 @@ int GetName(DecodedCert* cert, int nameType, int maxIdx)
     }
 
     if (tag == ASN_OBJECT_ID) {
-        WOLFSSL_MSG("Trying optional prefix...");
+        CI_MSG("Trying optional prefix...");
 
         if (SkipObjectId(cert->source, &cert->srcIdx, (word32)maxIdx) < 0)
             return ASN_PARSE_E;
-        WOLFSSL_MSG("Got optional prefix");
+        CI_MSG("Got optional prefix");
     }
 
     localIdx = cert->srcIdx;
@@ -14762,7 +14762,7 @@ int GetName(DecodedCert* cert, int nameType, int maxIdx)
     word32 idx = cert->srcIdx;
     int    ret = 0;
 
-    WOLFSSL_MSG("Getting Name");
+    CI_MSG("Getting Name");
 
     XMEMSET(dataASN, 0, sizeof(dataASN));
     /* Initialize for data and don't check optional prefix OID. */
@@ -14815,7 +14815,7 @@ static WC_INLINE int GetTime(int* value, const byte* date, int* idx)
     return 0;
 }
 
-#ifdef WOLFSSL_LINUXKM
+#ifdef CI_LINUXKM
 static WC_INLINE int GetTime_Long(long* value, const byte* date, int* idx)
 {
     int i = *idx;
@@ -14851,7 +14851,7 @@ int ExtractDate(const unsigned char* date, unsigned char format,
     }
     else {
         /* format == GENERALIZED_TIME */
-#ifdef WOLFSSL_LINUXKM
+#ifdef CI_LINUXKM
         if (GetTime_Long(&certTime->tm_year, date, idx) != 0) return 0;
 #else
         if (GetTime(&certTime->tm_year, date, idx) != 0) return 0;
@@ -14886,7 +14886,7 @@ int ExtractDate(const unsigned char* date, unsigned char format,
     certTime->tm_sec  = tm_sec;
 #else /* !AVR */
     /* Get the next two bytes of the year. */
-    #ifdef WOLFSSL_LINUXKM
+    #ifdef CI_LINUXKM
         if (GetTime_Long(&certTime->tm_year, date, idx) != 0) return 0;
     #else
         if (GetTime(&certTime->tm_year, date, idx) != 0) return 0;
@@ -14907,8 +14907,8 @@ int ExtractDate(const unsigned char* date, unsigned char format,
 }
 
 
-#if defined(OPENSSL_ALL) || defined(WOLFSSL_MYSQL_COMPATIBLE) || \
-    defined(OPENSSL_EXTRA) || defined(WOLFSSL_NGINX) || defined(WOLFSSL_HAPROXY)
+#if defined(OPENSSL_ALL) || defined(CI_MYSQL_COMPATIBLE) || \
+    defined(OPENSSL_EXTRA) || defined(CI_NGINX) || defined(CI_HAPROXY)
 int GetTimeString(byte* date, int format, char* buf, int len)
 {
     struct tm t;
@@ -14919,7 +14919,7 @@ int GetTimeString(byte* date, int format, char* buf, int len)
     }
 
     if (date[idx] != 'Z') {
-        WOLFSSL_MSG("UTCtime, not Zulu") ;
+        CI_MSG("UTCtime, not Zulu") ;
         return 0;
     }
 
@@ -14948,14 +14948,14 @@ int GetTimeString(byte* date, int format, char* buf, int len)
               t.tm_mday, t.tm_hour, t.tm_min, t.tm_sec, (int)t.tm_year + 1900)
         >= len - idx)
     {
-        WOLFSSL_MSG("buffer overrun in GetTimeString");
+        CI_MSG("buffer overrun in GetTimeString");
         return 0;
     }
 
     return 1;
 }
-#endif /* OPENSSL_ALL || WOLFSSL_MYSQL_COMPATIBLE ||
-        * OPENSSL_EXTRA || WOLFSSL_NGINX || WOLFSSL_HAPROXY */
+#endif /* OPENSSL_ALL || CI_MYSQL_COMPATIBLE ||
+        * OPENSSL_EXTRA || CI_NGINX || CI_HAPROXY */
 
 /* Check time struct for valid values. Returns 0 for success */
 static int ValidateGmtime(struct tm* inTime)
@@ -14987,7 +14987,7 @@ int GetAsnTimeString(void* currTime, byte* buf, word32 len)
     byte  uf_time[ASN_GENERALIZED_TIME_SIZE];
     int data_len = 0;
 
-    WOLFSSL_ENTER("GetAsnTimeString");
+    CI_ENTER("GetAsnTimeString");
 
     if (buf == NULL || len == 0)
         return BAD_FUNC_ARG;
@@ -15020,7 +15020,7 @@ int GetAsnTimeString(void* currTime, byte* buf, word32 len)
         data_ptr += ASN_GENERALIZED_TIME_SIZE - 1;
     }
     else {
-        WOLFSSL_MSG("Invalid time size returned");
+        CI_MSG("Invalid time size returned");
         return ASN_TIME_E;
     }
     /* append null terminator */
@@ -15044,14 +15044,14 @@ int GetFormattedTime(void* currTime, byte* buf, word32 len)
     /* Needed in case XGMTIME does not use the tmpTime argument. */
     (void)tmpTime;
 
-    WOLFSSL_ENTER("GetFormattedTime");
+    CI_ENTER("GetFormattedTime");
 
     if (buf == NULL || len == 0)
         return BAD_FUNC_ARG;
 
     ts = (struct tm *)XGMTIME((time_t*)currTime, tmpTime);
     if (ValidateGmtime(ts)) {
-        WOLFSSL_MSG("failed to get time data.");
+        CI_MSG("failed to get time data.");
         return ASN_TIME_E;
     }
 
@@ -15072,7 +15072,7 @@ int GetFormattedTime(void* currTime, byte* buf, word32 len)
         mini = ts->tm_min;
         sec  = ts->tm_sec;
         if (len < ASN_UTC_TIME_SIZE) {
-            WOLFSSL_MSG("buffer for GetFormattedTime is too short.");
+            CI_MSG("buffer for GetFormattedTime is too short.");
             return BUFFER_E;
         }
         ret = XSNPRINTF((char*)buf, len,
@@ -15088,7 +15088,7 @@ int GetFormattedTime(void* currTime, byte* buf, word32 len)
         mini = ts->tm_min;
         sec  = ts->tm_sec;
         if (len < ASN_GENERALIZED_TIME_SIZE) {
-            WOLFSSL_MSG("buffer for GetFormattedTime is too short.");
+            CI_MSG("buffer for GetFormattedTime is too short.");
             return BUFFER_E;
         }
         ret = XSNPRINTF((char*)buf, len,
@@ -15168,34 +15168,34 @@ int wc_ValidateDate(const byte* date, byte format, int dateType)
     if (sizeof(ltime) == sizeof(word32) && (sword32)ltime < 0){
         /* A negative response here could be due to a 32-bit time_t
          * where the year is 2038 or later. */
-        WOLFSSL_MSG("wc_Time failed to return a valid value");
+        CI_MSG("wc_Time failed to return a valid value");
         return 0;
     }
 #endif
 
-#ifdef WOLFSSL_BEFORE_DATE_CLOCK_SKEW
+#ifdef CI_BEFORE_DATE_CLOCK_SKEW
     if (dateType == ASN_BEFORE) {
-        WOLFSSL_MSG("Skewing local time for before date check");
-        ltime += WOLFSSL_BEFORE_DATE_CLOCK_SKEW;
+        CI_MSG("Skewing local time for before date check");
+        ltime += CI_BEFORE_DATE_CLOCK_SKEW;
     }
 #endif
 
-#ifdef WOLFSSL_AFTER_DATE_CLOCK_SKEW
+#ifdef CI_AFTER_DATE_CLOCK_SKEW
     if (dateType == ASN_AFTER) {
-        WOLFSSL_MSG("Skewing local time for after date check");
-        ltime -= WOLFSSL_AFTER_DATE_CLOCK_SKEW;
+        CI_MSG("Skewing local time for after date check");
+        ltime -= CI_AFTER_DATE_CLOCK_SKEW;
     }
 #endif
 
     if (!ExtractDate(date, format, &certTime, &i)) {
-        WOLFSSL_MSG("Error extracting the date");
+        CI_MSG("Error extracting the date");
         return 0;
     }
 
     if ((date[i] == '+') || (date[i] == '-')) {
         int diffSign;
 
-        WOLFSSL_MSG("Using time differential, not Zulu") ;
+        CI_MSG("Using time differential, not Zulu") ;
         diffSign = date[i++] == '+' ? 1 : -1 ;
         if (GetTime(&diffHH, date, &i) != 0)
             return 0;
@@ -15203,7 +15203,7 @@ int wc_ValidateDate(const byte* date, byte format, int dateType)
             return 0;
         timeDiff = diffSign * (diffHH*60 + diffMM) * 60 ;
     } else if (date[i] != 'Z') {
-        WOLFSSL_MSG("UTCtime, neither Zulu or time differential") ;
+        CI_MSG("UTCtime, neither Zulu or time differential") ;
         return 0;
     }
 
@@ -15211,19 +15211,19 @@ int wc_ValidateDate(const byte* date, byte format, int dateType)
     localTime = XGMTIME(&ltime, tmpTime);
 
     if (ValidateGmtime(localTime)) {
-        WOLFSSL_MSG("XGMTIME failed");
+        CI_MSG("XGMTIME failed");
         return 0;
     }
 
     if (dateType == ASN_BEFORE) {
         if (DateLessThan(localTime, &certTime)) {
-            WOLFSSL_MSG("Date BEFORE check failed");
+            CI_MSG("Date BEFORE check failed");
             return 0;
         }
     }
     else {  /* dateType == ASN_AFTER */
         if (DateGreaterThan(localTime, &certTime)) {
-            WOLFSSL_MSG("Date AFTER check failed");
+            CI_MSG("Date AFTER check failed");
             return 0;
         }
     }
@@ -15275,7 +15275,7 @@ time_t wc_Time(time_t* t)
 #endif /* !NO_ASN_TIME */
 
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* TODO: use a CHOICE instead of two items? */
 /* ASN.1 template for a date - either UTC or Generalized Time. */
 static const ASNItem dateASN[] = {
@@ -15289,7 +15289,7 @@ enum {
 
 /* Number of items in ASN.1 template for a date. */
 #define dateASN_Length (sizeof(dateASN) / sizeof(ASNItem))
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 
 /* Get date buffer, format and length. Returns 0=success or error */
 /* Decode a DateInfo - choice of UTC TIME or GENERALIZED TIME.
@@ -15310,7 +15310,7 @@ enum {
 static int GetDateInfo(const byte* source, word32* idx, const byte** pDate,
                         byte* pFormat, int* pLength, word32 maxIdx)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     int length;
     byte format;
 
@@ -15323,7 +15323,7 @@ static int GetDateInfo(const byte* source, word32* idx, const byte** pDate,
     format = source[*idx];
     *idx += 1;
     if (format != ASN_UTC_TIME && format != ASN_GENERALIZED_TIME) {
-        WOLFSSL_ERROR_VERBOSE(ASN_TIME_E);
+        CI_ERROR_VERBOSE(ASN_TIME_E);
         return ASN_TIME_E;
     }
 
@@ -15378,7 +15378,7 @@ static int GetDateInfo(const byte* source, word32* idx, const byte** pDate,
 #endif
 }
 
-#if !defined(NO_CERTS) && !defined(WOLFSSL_ASN_TEMPLATE)
+#if !defined(NO_CERTS) && !defined(CI_ASN_TEMPLATE)
 static int GetDate(DecodedCert* cert, int dateType, int verify, int maxIdx)
 {
     int    ret, length;
@@ -15410,11 +15410,11 @@ static int GetDate(DecodedCert* cert, int dateType, int verify, int maxIdx)
     if (verify != NO_VERIFY && verify != VERIFY_SKIP_DATE &&
             !XVALIDATE_DATE(date, format, dateType)) {
         if (dateType == ASN_BEFORE) {
-            WOLFSSL_ERROR_VERBOSE(ASN_BEFORE_DATE_E);
+            CI_ERROR_VERBOSE(ASN_BEFORE_DATE_E);
             return ASN_BEFORE_DATE_E;
         }
         else {
-            WOLFSSL_ERROR_VERBOSE(ASN_AFTER_DATE_E);
+            CI_ERROR_VERBOSE(ASN_AFTER_DATE_E);
             return ASN_AFTER_DATE_E;
         }
     }
@@ -15446,7 +15446,7 @@ static int GetValidity(DecodedCert* cert, int verify, int maxIdx)
 
     return 0;
 }
-#endif /* !NO_CERTS && !WOLFSSL_ASN_TEMPLATE */
+#endif /* !NO_CERTS && !CI_ASN_TEMPLATE */
 
 
 int wc_GetDateInfo(const byte* certDate, int certDateSz, const byte** date,
@@ -15471,7 +15471,7 @@ int wc_GetDateAsCalendarTime(const byte* date, int length, byte format,
     return 0;
 }
 
-#if defined(WOLFSSL_CERT_GEN) && defined(WOLFSSL_ALT_NAMES)
+#if defined(CI_CERT_GEN) && defined(CI_ALT_NAMES)
 int wc_GetCertDates(Cert* cert, struct tm* before, struct tm* after)
 {
     int ret = 0;
@@ -15497,10 +15497,10 @@ int wc_GetCertDates(Cert* cert, struct tm* before, struct tm* after)
 
     return ret;
 }
-#endif /* WOLFSSL_CERT_GEN && WOLFSSL_ALT_NAMES */
+#endif /* CI_CERT_GEN && CI_ALT_NAMES */
 #endif /* !NO_ASN_TIME */
 
-#if !defined(WOLFSSL_ASN_TEMPLATE) && !defined(NO_CERTS)
+#if !defined(CI_ASN_TEMPLATE) && !defined(NO_CERTS)
 static int GetSigAlg(DecodedCert* cert, word32* sigOid, word32 maxIdx)
 {
     int length;
@@ -15542,7 +15542,7 @@ static int GetSigAlg(DecodedCert* cert, word32* sigOid, word32 maxIdx)
 #endif
 
 #ifndef NO_CERTS
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* TODO: move code around to not require this. */
 static int DecodeCertInternal(DecodedCert* cert, int verify, int* criticalExt,
                               int* badDateRet, int stopAtPubKey,
@@ -15564,7 +15564,7 @@ int TryDecodeRPKToKey(DecodedCert* cert)
     word32 tmpIdx;
     word32 oid;
 
-    WOLFSSL_ENTER("TryDecodeRPKToKey");
+    CI_ENTER("TryDecodeRPKToKey");
 
     if (cert == NULL)
         return BAD_FUNC_ARG;
@@ -15589,10 +15589,10 @@ int TryDecodeRPKToKey(DecodedCert* cert)
     }
     /* consume cert->srcIdx */
     if (ret == 0) {
-        WOLFSSL_MSG("Looks like RPK certificate");
+        CI_MSG("Looks like RPK certificate");
         cert->srcIdx = tmpIdx;
     }
-    WOLFSSL_LEAVE("TryDecodeRPKToKey", ret);
+    CI_LEAVE("TryDecodeRPKToKey", ret);
     return ret;
 }
 #endif /* HAVE_RPK */
@@ -15616,7 +15616,7 @@ int TryDecodeRPKToKey(DecodedCert* cert)
  */
 int wc_GetPubX509(DecodedCert* cert, int verify, int* badDate)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     int ret;
 
     if (cert == NULL || badDate == NULL)
@@ -15626,9 +15626,9 @@ int wc_GetPubX509(DecodedCert* cert, int verify, int* badDate)
     if ( (ret = GetCertHeader(cert)) < 0)
         return ret;
 
-    WOLFSSL_MSG("Got Cert Header");
+    CI_MSG("Got Cert Header");
 
-#ifdef WOLFSSL_CERT_REQ
+#ifdef CI_CERT_REQ
     if (!cert->isCSR) {
 #endif
         /* Using the sigIndex as the upper bound because that's where the
@@ -15636,21 +15636,21 @@ int wc_GetPubX509(DecodedCert* cert, int verify, int* badDate)
         if ((ret = GetSigAlg(cert, &cert->signatureOID, cert->sigIndex)) < 0)
             return ret;
 
-        WOLFSSL_MSG("Got Algo ID");
+        CI_MSG("Got Algo ID");
 
         if ( (ret = GetName(cert, ASN_ISSUER, (int)cert->sigIndex)) < 0)
             return ret;
 
         if ( (ret = GetValidity(cert, verify, (int)cert->sigIndex)) < 0)
             *badDate = ret;
-#ifdef WOLFSSL_CERT_REQ
+#ifdef CI_CERT_REQ
     }
 #endif
 
     if ( (ret = GetName(cert, ASN_SUBJECT, (int)cert->sigIndex)) < 0)
         return ret;
 
-    WOLFSSL_MSG("Got Subject Name");
+    CI_MSG("Got Subject Name");
     return ret;
 #else
     /* Use common decode routine and stop at public key. */
@@ -15664,7 +15664,7 @@ int wc_GetPubX509(DecodedCert* cert, int verify, int* badDate)
         cert->srcIdx = (word32)ret;
     }
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 
 /* Parse the certificate up to and including X.509 public key.
@@ -15685,7 +15685,7 @@ int wc_GetPubX509(DecodedCert* cert, int verify, int* badDate)
  */
 int DecodeToKey(DecodedCert* cert, int verify)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     int badDate = 0;
     int ret;
 
@@ -15697,7 +15697,7 @@ int DecodeToKey(DecodedCert* cert, int verify)
      * x509 cert. */
     ret = GetCertKey(cert, cert->source, &cert->srcIdx, cert->maxIdx);
     if (ret == 0) {
-        WOLFSSL_MSG("Raw Public Key certificate found and parsed");
+        CI_MSG("Raw Public Key certificate found and parsed");
         cert->isRPK = 1;
         return ret;
     }
@@ -15707,7 +15707,7 @@ int DecodeToKey(DecodedCert* cert, int verify)
         return ret;
 
     /* Determine if self signed */
-#ifdef WOLFSSL_CERT_REQ
+#ifdef CI_CERT_REQ
     if (cert->isCSR)
         cert->selfSigned = 1;
     else
@@ -15721,7 +15721,7 @@ int DecodeToKey(DecodedCert* cert, int verify)
     if (ret != 0)
         return ret;
 
-    WOLFSSL_MSG("Got Key");
+    CI_MSG("Got Key");
 
     if (badDate != 0)
         return badDate;
@@ -15731,7 +15731,7 @@ int DecodeToKey(DecodedCert* cert, int verify)
     int ret;
     int badDate = 0;
 
-#ifdef WOLFSSL_DUAL_ALG_CERTS
+#ifdef CI_DUAL_ALG_CERTS
     /* Call internal version and decode completely to also handle extensions.
      * This is required to parse a potential alternative public key in the
      * SubjectAlternativeKey extension. */
@@ -15745,10 +15745,10 @@ int DecodeToKey(DecodedCert* cert, int verify)
         ret = badDate;
     }
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 
-#if !defined(WOLFSSL_ASN_TEMPLATE)
+#if !defined(CI_ASN_TEMPLATE)
 static int GetSignature(DecodedCert* cert)
 {
     int length;
@@ -15768,10 +15768,10 @@ static int GetSignature(DecodedCert* cert)
 
     return 0;
 }
-#endif /* !WOLFSSL_ASN_TEMPLATE */
+#endif /* !CI_ASN_TEMPLATE */
 #endif /* !NO_CERTS */
 
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
 static word32 SetOctetString8Bit(word32 len, byte* output)
 {
     output[0] = ASN_OCTET_STRING;
@@ -15823,7 +15823,7 @@ word32 SetLength(word32 length, byte* output)
         for (; j > 0; --j) {
             if (output) {
                 /* Encode next most-significant byte. */
-                output[i] = (byte)(length >> ((j - 1) * WOLFSSL_BIT_SIZE));
+                output[i] = (byte)(length >> ((j - 1) * CI_BIT_SIZE));
             }
             /* Skip over byte. */
             i++;
@@ -15956,20 +15956,20 @@ word32 SetExplicit(byte number, word32 len, byte* output, byte isIndef)
 #if defined(OPENSSL_EXTRA)
 /* Encode an Othername into DER.
  *
- * @param [in]  name    Pointer to the WOLFSSL_ASN1_OTHERNAME to be encoded.
+ * @param [in]  name    Pointer to the CI_ASN1_OTHERNAME to be encoded.
  * @param [out] output  Buffer to encode into. If NULL, don't encode.
- * @return  Number of bytes encoded or WOLFSSL_FAILURE if name parameter is bad.
+ * @return  Number of bytes encoded or CI_FAILURE if name parameter is bad.
  */
 word32 SetOthername(void *name, byte *output)
 {
-    WOLFSSL_ASN1_OTHERNAME *nm = (WOLFSSL_ASN1_OTHERNAME *)name;
+    CI_ASN1_OTHERNAME *nm = (CI_ASN1_OTHERNAME *)name;
     char *nameStr = NULL;
     word32 nameSz = 0;
     word32 len = 0;
 
     if ((nm == NULL) || (nm->value == NULL)) {
-        WOLFSSL_MSG("otherName value is NULL");
-        return WOLFSSL_FAILURE;
+        CI_MSG("otherName value is NULL");
+        return CI_FAILURE;
     }
 
     nameStr = nm->value->value.utf8string->data;
@@ -16031,7 +16031,7 @@ static WC_INLINE int IsSigAlgoECC(word32 algoOID)
         #ifdef HAVE_ECC
               || IsSigAlgoECDSA(algoOID)
         #endif
-        #ifdef WOLFSSL_SM2
+        #ifdef CI_SM2
               || (algoOID == SM2k)
         #endif
         #ifdef HAVE_ED25519
@@ -16079,7 +16079,7 @@ static WC_INLINE int IsSigAlgoECC(word32 algoOID)
  */
 word32 SetAlgoID(int algoOID, byte* output, int type, int curveSz)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     word32 tagSz, idSz, seqSz, algoSz = 0;
     const  byte* algoName = 0;
     byte   ID_Length[1 + MAX_LENGTH_SZ];
@@ -16091,7 +16091,7 @@ word32 SetAlgoID(int algoOID, byte* output, int type, int curveSz)
              (type == oidKeyType && algoOID == RSAk)) ? 2U : 0U;
     algoName = OidFromId((word32)algoOID, (word32)type, &algoSz);
     if (algoName == NULL) {
-        WOLFSSL_MSG("Unknown Algorithm");
+        CI_MSG("Unknown Algorithm");
         return 0;
     }
 
@@ -16129,7 +16129,7 @@ word32 SetAlgoID(int algoOID, byte* output, int type, int curveSz)
 
     algoName = OidFromId((word32)algoOID, (word32)type, &algoSz);
     if (algoName == NULL) {
-        WOLFSSL_MSG("Unknown Algorithm");
+        CI_MSG("Unknown Algorithm");
     }
     else {
         int sz;
@@ -16183,10 +16183,10 @@ word32 SetAlgoID(int algoOID, byte* output, int type, int curveSz)
 
     FREE_ASNSETDATA(dataASN, NULL);
     return (word32)ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* Always encode PKCS#1 v1.5 RSA signature and compare to encoded data. */
 /* ASN.1 template for DigestInfo for a PKCS#1 v1.5 RSA signature.
  * PKCS#1 v2.2: RFC 8017, A.2.4 - DigestInfo
@@ -16223,7 +16223,7 @@ enum {
 word32 wc_EncodeSignature(byte* out, const byte* digest, word32 digSz,
                           int hashOID)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     byte digArray[MAX_ENCODED_DIG_SZ];
     byte algoArray[MAX_ALGO_SZ];
     byte seqArray[MAX_SEQ_SZ];
@@ -16350,16 +16350,16 @@ void FreeSignatureCtx(SignatureCtx* sigCtx)
         #endif
         #ifdef HAVE_ECC
             case ECDSAk:
-        #ifdef WOLFSSL_SM2
+        #ifdef CI_SM2
             case SM2k:
         #endif
-            #if defined(WC_ECC_NONBLOCK) && defined(WOLFSSL_ASYNC_CRYPT_SW) && \
+            #if defined(WC_ECC_NONBLOCK) && defined(CI_ASYNC_CRYPT_SW) && \
                 defined(WC_ASYNC_ENABLE_ECC)
                 if (sigCtx->key.ecc->nb_ctx != NULL) {
                     XFREE(sigCtx->key.ecc->nb_ctx, sigCtx->heap,
                           DYNAMIC_TYPE_TMP_BUFFER);
                 }
-            #endif /* WC_ECC_NONBLOCK && WOLFSSL_ASYNC_CRYPT_SW &&
+            #endif /* WC_ECC_NONBLOCK && CI_ASYNC_CRYPT_SW &&
                       WC_ASYNC_ENABLE_ECC */
                 wc_ecc_free(sigCtx->key.ecc);
                 XFREE(sigCtx->key.ecc, sigCtx->heap, DYNAMIC_TYPE_ECC);
@@ -16430,11 +16430,11 @@ static int HashForSignature(const byte* buf, word32 bufSz, word32 sigOID,
     int ret = 0;
 
     switch (sigOID) {
-    #if defined(WOLFSSL_MD2)
+    #if defined(CI_MD2)
         case CTC_MD2wRSA:
             if (!verify) {
                 ret = HASH_TYPE_E;
-                WOLFSSL_MSG("MD2 not supported for signing");
+                CI_MSG("MD2 not supported for signing");
             }
             else if ((ret = wc_Md2Hash(buf, bufSz, digest)) == 0) {
                 *typeH    = MD2h;
@@ -16460,7 +16460,7 @@ static int HashForSignature(const byte* buf, word32 bufSz, word32 sigOID,
             }
             break;
     #endif
-    #ifdef WOLFSSL_SHA224
+    #ifdef CI_SHA224
         case CTC_SHA224wRSA:
         case CTC_SHA224wECDSA:
             if ((ret = wc_Sha224Hash(buf, bufSz, digest)) == 0) {
@@ -16479,7 +16479,7 @@ static int HashForSignature(const byte* buf, word32 bufSz, word32 sigOID,
             }
             break;
     #endif
-    #ifdef WOLFSSL_SHA384
+    #ifdef CI_SHA384
         case CTC_SHA384wRSA:
         case CTC_SHA384wECDSA:
             if ((ret = wc_Sha384Hash(buf, bufSz, digest)) == 0) {
@@ -16488,7 +16488,7 @@ static int HashForSignature(const byte* buf, word32 bufSz, word32 sigOID,
             }
             break;
     #endif
-    #ifdef WOLFSSL_SHA512
+    #ifdef CI_SHA512
         case CTC_SHA512wRSA:
         case CTC_SHA512wECDSA:
             if ((ret = wc_Sha512Hash(buf, bufSz, digest)) == 0) {
@@ -16497,8 +16497,8 @@ static int HashForSignature(const byte* buf, word32 bufSz, word32 sigOID,
             }
             break;
     #endif
-    #ifdef WOLFSSL_SHA3
-    #ifndef WOLFSSL_NOSHA3_224
+    #ifdef CI_SHA3
+    #ifndef CI_NOSHA3_224
         case CTC_SHA3_224wRSA:
         case CTC_SHA3_224wECDSA:
             if ((ret = wc_Sha3_224Hash(buf, bufSz, digest)) == 0) {
@@ -16507,7 +16507,7 @@ static int HashForSignature(const byte* buf, word32 bufSz, word32 sigOID,
             }
             break;
     #endif
-    #ifndef WOLFSSL_NOSHA3_256
+    #ifndef CI_NOSHA3_256
         case CTC_SHA3_256wRSA:
         case CTC_SHA3_256wECDSA:
             if ((ret = wc_Sha3_256Hash(buf, bufSz, digest)) == 0) {
@@ -16516,7 +16516,7 @@ static int HashForSignature(const byte* buf, word32 bufSz, word32 sigOID,
             }
             break;
     #endif
-    #ifndef WOLFSSL_NOSHA3_384
+    #ifndef CI_NOSHA3_384
         case CTC_SHA3_384wRSA:
         case CTC_SHA3_384wECDSA:
             if ((ret = wc_Sha3_384Hash(buf, bufSz, digest)) == 0) {
@@ -16525,7 +16525,7 @@ static int HashForSignature(const byte* buf, word32 bufSz, word32 sigOID,
             }
             break;
     #endif
-    #ifndef WOLFSSL_NOSHA3_512
+    #ifndef CI_NOSHA3_512
         case CTC_SHA3_512wRSA:
         case CTC_SHA3_512wECDSA:
             if ((ret = wc_Sha3_512Hash(buf, bufSz, digest)) == 0) {
@@ -16535,7 +16535,7 @@ static int HashForSignature(const byte* buf, word32 bufSz, word32 sigOID,
             break;
     #endif
     #endif
-    #if defined(WOLFSSL_SM2) & defined(WOLFSSL_SM3)
+    #if defined(CI_SM2) & defined(CI_SM3)
         case CTC_SM3wSM2:
             if ((ret = wc_Sm3Hash(buf, bufSz, digest)) == 0) {
                 *typeH    = SM3h;
@@ -16583,7 +16583,7 @@ static int HashForSignature(const byte* buf, word32 bufSz, word32 sigOID,
 
         default:
             ret = HASH_TYPE_E;
-            WOLFSSL_MSG("Hash for Signature has unsupported type");
+            CI_MSG("Hash for Signature has unsupported type");
     }
 
     (void)buf;
@@ -16607,7 +16607,7 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
     byte* rsaKeyIdx)
 {
     int ret = 0;
-#if defined(WOLFSSL_RENESAS_TSIP_TLS) || defined(WOLFSSL_RENESAS_FSPSM_TLS)
+#if defined(CI_RENESAS_TSIP_TLS) || defined(CI_RENESAS_FSPSM_TLS)
     CertAttribute* certatt = NULL;
 #endif
 
@@ -16623,9 +16623,9 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
     (void)sigParams;
     (void)sigParamsSz;
 
-    WOLFSSL_ENTER("ConfirmSignature");
+    CI_ENTER("ConfirmSignature");
 
-#if !defined(WOLFSSL_RENESAS_TSIP_TLS) && !defined(WOLFSSL_RENESAS_FSPSM_TLS)
+#if !defined(CI_RENESAS_TSIP_TLS) && !defined(CI_RENESAS_FSPSM_TLS)
     (void)rsaKeyIdx;
 #else
     #if !defined(NO_RSA) || defined(HAVE_ECC)
@@ -16684,7 +16684,7 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
             }
             else
         #endif
-        #if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3)
+        #if defined(CI_SM2) && defined(CI_SM3)
             if (sigOID == CTC_SM3wSM2) {
                 ; /* SM2 hash requires public key. Done later. */
             }
@@ -16728,19 +16728,19 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                         ERROR_OUT(MEMORY_E, exit_cs);
                     }
                     if (sigSz > MAX_ENCODED_SIG_SZ) {
-                        WOLFSSL_MSG("Verify Signature is too big");
+                        CI_MSG("Verify Signature is too big");
                         ERROR_OUT(BUFFER_E, exit_cs);
                     }
                     if ((ret = wc_RsaPublicKeyDecode(key, &idx, sigCtx->key.rsa,
                                                                  keySz)) != 0) {
-                        WOLFSSL_MSG("ASN Key decode error RSA");
-                        WOLFSSL_ERROR_VERBOSE(ret);
+                        CI_MSG("ASN Key decode error RSA");
+                        CI_ERROR_VERBOSE(ret);
                         goto exit_cs;
                     }
                     XMEMCPY(sigCtx->sigCpy, sig, sigSz);
                     sigCtx->out = NULL;
 
-                #ifdef WOLFSSL_ASYNC_CRYPT
+                #ifdef CI_ASYNC_CRYPT
                     sigCtx->asyncDev = &sigCtx->key.rsa->asyncDev;
                 #endif
                     break;
@@ -16752,7 +16752,7 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                     word32 idx = 0;
 
                     if (sigSz < DSA_MIN_SIG_SIZE) {
-                        WOLFSSL_MSG("Verify Signature is too small");
+                        CI_MSG("Verify Signature is too small");
                         ERROR_OUT(BUFFER_E, exit_cs);
                     }
                     sigCtx->key.dsa = (DsaKey*)XMALLOC(sizeof(DsaKey),
@@ -16761,7 +16761,7 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                         ERROR_OUT(MEMORY_E, exit_cs);
                     }
                     if ((ret = wc_InitDsaKey_h(sigCtx->key.dsa, sigCtx->heap)) != 0) {
-                        WOLFSSL_MSG("wc_InitDsaKey_h error");
+                        CI_MSG("wc_InitDsaKey_h error");
                         goto exit_cs;
                     }
                     sigCtx->sigCpy = (byte*)XMALLOC(sigSz,
@@ -16771,14 +16771,14 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                     }
                     if ((ret = wc_DsaPublicKeyDecode(key, &idx, sigCtx->key.dsa,
                                                                  keySz)) != 0) {
-                        WOLFSSL_MSG("ASN Key decode error DSA");
-                        WOLFSSL_ERROR_VERBOSE(ret);
+                        CI_MSG("ASN Key decode error DSA");
+                        CI_ERROR_VERBOSE(ret);
                         goto exit_cs;
                     }
                     if (sigSz != DSA_160_SIG_SIZE &&
                             sigSz != DSA_256_SIG_SIZE) {
                         /* Try to parse it as the contents of a bitstring */
-                    #ifdef WOLFSSL_SMALL_STACK
+                    #ifdef CI_SMALL_STACK
                         mp_int* r;
                         mp_int* s;
                     #else
@@ -16788,7 +16788,7 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                         int rSz;
                         int sSz;
 
-                    #ifdef WOLFSSL_SMALL_STACK
+                    #ifdef CI_SMALL_STACK
                         r = (mp_int*)XMALLOC(sizeof(*r), sigCtx->heap,
                                                        DYNAMIC_TYPE_TMP_BUFFER);
                         if (r == NULL) {
@@ -16808,11 +16808,11 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                         idx = 0;
                         if (DecodeECC_DSA_Sig(sig + idx, sigSz - idx, r, s)
                                               != 0) {
-                            WOLFSSL_MSG("DSA Sig is in unrecognized or "
+                            CI_MSG("DSA Sig is in unrecognized or "
                                         "incorrect format");
                             mp_free(r);
                             mp_free(s);
-                    #ifdef WOLFSSL_SMALL_STACK
+                    #ifdef CI_SMALL_STACK
                             XFREE(r, sigCtx->heap, DYNAMIC_TYPE_TMP_BUFFER);
                             XFREE(s, sigCtx->heap, DYNAMIC_TYPE_TMP_BUFFER);
                     #endif
@@ -16821,11 +16821,11 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                         rSz = mp_unsigned_bin_size(r);
                         sSz = mp_unsigned_bin_size(s);
                         if (rSz + sSz > (int)sigSz) {
-                            WOLFSSL_MSG("DSA Sig is in unrecognized or "
+                            CI_MSG("DSA Sig is in unrecognized or "
                                         "incorrect format");
                             mp_free(r);
                             mp_free(s);
-                    #ifdef WOLFSSL_SMALL_STACK
+                    #ifdef CI_SMALL_STACK
                             XFREE(r, sigCtx->heap, DYNAMIC_TYPE_TMP_BUFFER);
                             XFREE(s, sigCtx->heap, DYNAMIC_TYPE_TMP_BUFFER);
                     #endif
@@ -16834,11 +16834,11 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                         if (mp_to_unsigned_bin(r, sigCtx->sigCpy) != MP_OKAY ||
                                 mp_to_unsigned_bin(s,
                                         sigCtx->sigCpy + rSz) != MP_OKAY) {
-                            WOLFSSL_MSG("DSA Sig is in unrecognized or "
+                            CI_MSG("DSA Sig is in unrecognized or "
                                         "incorrect format");
                             mp_free(r);
                             mp_free(s);
-                    #ifdef WOLFSSL_SMALL_STACK
+                    #ifdef CI_SMALL_STACK
                             XFREE(r, sigCtx->heap, DYNAMIC_TYPE_TMP_BUFFER);
                             XFREE(s, sigCtx->heap, DYNAMIC_TYPE_TMP_BUFFER);
                     #endif
@@ -16846,7 +16846,7 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                         }
                         mp_free(r);
                         mp_free(s);
-                    #ifdef WOLFSSL_SMALL_STACK
+                    #ifdef CI_SMALL_STACK
                         XFREE(r, sigCtx->heap, DYNAMIC_TYPE_TMP_BUFFER);
                         XFREE(s, sigCtx->heap, DYNAMIC_TYPE_TMP_BUFFER);
                     #endif
@@ -16858,16 +16858,16 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                 }
             #endif /* !NO_DSA && !HAVE_SELFTEST */
             #ifdef HAVE_ECC
-            #if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3)
+            #if defined(CI_SM2) && defined(CI_SM3)
                 case SM2k:
             #endif
                 case ECDSAk:
                 {
                     word32 idx = 0;
-            #if defined(WC_ECC_NONBLOCK) && defined(WOLFSSL_ASYNC_CRYPT_SW) && \
+            #if defined(WC_ECC_NONBLOCK) && defined(CI_ASYNC_CRYPT_SW) && \
                 defined(WC_ASYNC_ENABLE_ECC)
                     ecc_nb_ctx_t* nbCtx;
-            #endif /* WC_ECC_NONBLOCK && WOLFSSL_ASYNC_CRYPT_SW &&
+            #endif /* WC_ECC_NONBLOCK && CI_ASYNC_CRYPT_SW &&
                       WC_ASYNC_ENABLE_ECC */
 
                     sigCtx->verify = 0;
@@ -16880,7 +16880,7 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                                                           sigCtx->devId)) < 0) {
                         goto exit_cs;
                     }
-            #if defined(WC_ECC_NONBLOCK) && defined(WOLFSSL_ASYNC_CRYPT_SW) && \
+            #if defined(WC_ECC_NONBLOCK) && defined(CI_ASYNC_CRYPT_SW) && \
                 defined(WC_ASYNC_ENABLE_ECC)
                     nbCtx = (ecc_nb_ctx_t*)XMALLOC(sizeof(ecc_nb_ctx_t),
                                 sigCtx->heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -16893,16 +16893,16 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                             goto exit_cs;
                         }
                     }
-            #endif /* WC_ECC_NONBLOCK && WOLFSSL_ASYNC_CRYPT_SW &&
+            #endif /* WC_ECC_NONBLOCK && CI_ASYNC_CRYPT_SW &&
                       WC_ASYNC_ENABLE_ECC */
                     ret = wc_EccPublicKeyDecode(key, &idx, sigCtx->key.ecc,
                                                                          keySz);
                     if (ret < 0) {
-                        WOLFSSL_MSG("ASN Key import error ECC");
-                        WOLFSSL_ERROR_VERBOSE(ret);
+                        CI_MSG("ASN Key import error ECC");
+                        CI_ERROR_VERBOSE(ret);
                         goto exit_cs;
                     }
-                #ifdef WOLFSSL_ASYNC_CRYPT
+                #ifdef CI_ASYNC_CRYPT
                     sigCtx->asyncDev = &sigCtx->key.ecc->asyncDev;
                 #endif
                     break;
@@ -16924,11 +16924,11 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                     }
                     if ((ret = wc_ed25519_import_public(key, keySz,
                                                     sigCtx->key.ed25519)) < 0) {
-                        WOLFSSL_MSG("ASN Key import error ED25519");
-                        WOLFSSL_ERROR_VERBOSE(ret);
+                        CI_MSG("ASN Key import error ED25519");
+                        CI_ERROR_VERBOSE(ret);
                         goto exit_cs;
                     }
-                #ifdef WOLFSSL_ASYNC_CRYPT
+                #ifdef CI_ASYNC_CRYPT
                     sigCtx->asyncDev = &sigCtx->key.ed25519->asyncDev;
                 #endif
                     break;
@@ -16949,11 +16949,11 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                     }
                     if ((ret = wc_ed448_import_public(key, keySz,
                                                       sigCtx->key.ed448)) < 0) {
-                        WOLFSSL_MSG("ASN Key import error ED448");
-                        WOLFSSL_ERROR_VERBOSE(ret);
+                        CI_MSG("ASN Key import error ED448");
+                        CI_ERROR_VERBOSE(ret);
                         goto exit_cs;
                     }
-                #ifdef WOLFSSL_ASYNC_CRYPT
+                #ifdef CI_ASYNC_CRYPT
                     sigCtx->asyncDev = &sigCtx->key.ed448->asyncDev;
                 #endif
                     break;
@@ -16981,8 +16981,8 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                     }
                     if ((ret = wc_Falcon_PublicKeyDecode(key, &idx,
                         sigCtx->key.falcon, keySz)) < 0) {
-                        WOLFSSL_MSG("ASN Key import error Falcon Level 1");
-                        WOLFSSL_ERROR_VERBOSE(ret);
+                        CI_MSG("ASN Key import error Falcon Level 1");
+                        CI_ERROR_VERBOSE(ret);
                         goto exit_cs;
                     }
                     break;
@@ -17008,16 +17008,16 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                     }
                     if ((ret = wc_Falcon_PublicKeyDecode(key, &idx,
                         sigCtx->key.falcon, keySz)) < 0) {
-                        WOLFSSL_MSG("ASN Key import error Falcon Level 5");
-                        WOLFSSL_ERROR_VERBOSE(ret);
+                        CI_MSG("ASN Key import error Falcon Level 5");
+                        CI_ERROR_VERBOSE(ret);
                         goto exit_cs;
                     }
                     break;
                 }
             #endif /* HAVE_FALCON */
             #if defined(HAVE_DILITHIUM) && \
-                !defined(WOLFSSL_DILITHIUM_NO_VERIFY) && \
-                !defined(WOLFSSL_DILITHIUM_NO_ASN1)
+                !defined(CI_DILITHIUM_NO_VERIFY) && \
+                !defined(CI_DILITHIUM_NO_ASN1)
                 case DILITHIUM_LEVEL2k:
                 {
                     word32 idx = 0;
@@ -17040,7 +17040,7 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                     }
                     if ((ret = wc_Dilithium_PublicKeyDecode(key, &idx,
                         sigCtx->key.dilithium, keySz)) < 0) {
-                        WOLFSSL_MSG("ASN Key import error Dilithium Level 2");
+                        CI_MSG("ASN Key import error Dilithium Level 2");
                         goto exit_cs;
                     }
                     break;
@@ -17067,7 +17067,7 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                     }
                     if ((ret = wc_Dilithium_PublicKeyDecode(key, &idx,
                         sigCtx->key.dilithium, keySz)) < 0) {
-                        WOLFSSL_MSG("ASN Key import error Dilithium Level 3");
+                        CI_MSG("ASN Key import error Dilithium Level 3");
                         goto exit_cs;
                     }
                     break;
@@ -17094,7 +17094,7 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                     }
                     if ((ret = wc_Dilithium_PublicKeyDecode(key, &idx,
                         sigCtx->key.dilithium, keySz)) < 0) {
-                        WOLFSSL_MSG("ASN Key import error Dilithium Level 5");
+                        CI_MSG("ASN Key import error Dilithium Level 5");
                         goto exit_cs;
                     }
                     break;
@@ -17122,7 +17122,7 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                     }
                     if ((ret = wc_Sphincs_PublicKeyDecode(key, &idx,
                         sigCtx->key.sphincs, keySz)) < 0) {
-                        WOLFSSL_MSG("ASN Key import err: Sphincs-fast Level1");
+                        CI_MSG("ASN Key import err: Sphincs-fast Level1");
                         goto exit_cs;
                     }
                     break;
@@ -17148,7 +17148,7 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                     }
                     if ((ret = wc_Sphincs_PublicKeyDecode(key, &idx,
                         sigCtx->key.sphincs, keySz)) < 0) {
-                        WOLFSSL_MSG("ASN Key import err: Sphincs-fast Level3");
+                        CI_MSG("ASN Key import err: Sphincs-fast Level3");
                         goto exit_cs;
                     }
                     break;
@@ -17174,7 +17174,7 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                     }
                     if ((ret = wc_Sphincs_PublicKeyDecode(key, &idx,
                         sigCtx->key.sphincs, keySz)) < 0) {
-                        WOLFSSL_MSG("ASN Key import err: Sphincs-fast Level5");
+                        CI_MSG("ASN Key import err: Sphincs-fast Level5");
                         goto exit_cs;
                     }
                     break;
@@ -17200,7 +17200,7 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                     }
                     if ((ret = wc_Sphincs_PublicKeyDecode(key, &idx,
                         sigCtx->key.sphincs, keySz)) < 0) {
-                        WOLFSSL_MSG("ASN Key import err: Sphincs-fast Level1");
+                        CI_MSG("ASN Key import err: Sphincs-fast Level1");
                         goto exit_cs;
                     }
                     break;
@@ -17226,7 +17226,7 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                     }
                     if ((ret = wc_Sphincs_PublicKeyDecode(key, &idx,
                         sigCtx->key.sphincs, keySz)) < 0) {
-                        WOLFSSL_MSG("ASN Key import err: Sphincs-fast Level3");
+                        CI_MSG("ASN Key import err: Sphincs-fast Level3");
                         goto exit_cs;
                     }
                     break;
@@ -17252,16 +17252,16 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                     }
                     if ((ret = wc_Sphincs_PublicKeyDecode(key, &idx,
                         sigCtx->key.sphincs, keySz)) < 0) {
-                        WOLFSSL_MSG("ASN Key import err: Sphincs-fast Level5");
+                        CI_MSG("ASN Key import err: Sphincs-fast Level5");
                         goto exit_cs;
                     }
                     break;
                 }
             #endif /* HAVE_SPHINCS */
                 default:
-                    WOLFSSL_MSG("Verify Key type unknown");
+                    CI_MSG("Verify Key type unknown");
                     ret = ASN_UNKNOWN_OID_E;
-                    WOLFSSL_ERROR_VERBOSE(ret);
+                    CI_ERROR_VERBOSE(ret);
                     break;
             } /* switch (keyOID) */
 
@@ -17271,11 +17271,11 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
 
             sigCtx->state = SIG_STATE_DO;
 
-        #ifdef WOLFSSL_ASYNC_CRYPT
+        #ifdef CI_ASYNC_CRYPT
             if (sigCtx->devId != INVALID_DEVID && sigCtx->asyncDev && sigCtx->asyncCtx) {
                 /* make sure event is initialized */
                 WOLF_EVENT* event = &sigCtx->asyncDev->event;
-                ret = wolfAsync_EventInit(event, WOLF_EVENT_TYPE_ASYNC_WOLFSSL,
+                ret = wolfAsync_EventInit(event, WOLF_EVENT_TYPE_ASYNC_CI,
                     sigCtx->asyncCtx, WC_ASYNC_FLAG_CALL_AGAIN);
             }
         #endif
@@ -17305,13 +17305,13 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                                 key, keySz,
                                 sigCtx->pkCtxRsa);
                     }
-                #if !defined(WOLFSSL_RENESAS_FSPSM_TLS) && \
-                    !defined(WOLFSSL_RENESAS_TSIP_TLS)
+                #if !defined(CI_RENESAS_FSPSM_TLS) && \
+                    !defined(CI_RENESAS_TSIP_TLS)
                     else
                 #else
                     if (!sigCtx->pkCbRsa ||
                         ret == WC_NO_ERR_TRACE(CRYPTOCB_UNAVAILABLE))
-                #endif /* WOLFSSL_RENESAS_FSPSM_TLS */
+                #endif /* CI_RENESAS_FSPSM_TLS */
                 #endif /* HAVE_PK_CALLBACKS */
                     {
                         ret = wc_RsaSSL_VerifyInline(sigCtx->sigCpy, sigSz,
@@ -17328,7 +17328,7 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                     break;
                 }
             #endif /* !NO_DSA && !HAVE_SELFTEST */
-            #if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3)
+            #if defined(CI_SM2) && defined(CI_SM3)
                 case SM2k:
                 {
                     /* OpenSSL creates signature without CERT_SIG_ID. */
@@ -17340,8 +17340,8 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                         sigCtx->digestSz = WC_SM3_DIGEST_SIZE;
                     }
                     else {
-                        WOLFSSL_MSG("SM2wSM3 create digest failed");
-                        WOLFSSL_ERROR_VERBOSE(ret);
+                        CI_MSG("SM2wSM3 create digest failed");
+                        CI_ERROR_VERBOSE(ret);
                         goto exit_cs;
                     }
                     ret = wc_ecc_sm2_verify_hash(sig, sigSz, sigCtx->digest,
@@ -17352,7 +17352,7 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
             #if defined(HAVE_ECC) && defined(HAVE_ECC_VERIFY)
                 case ECDSAk:
                 {
-                #if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3)
+                #if defined(CI_SM2) && defined(CI_SM3)
                     if (sigOID == CTC_SM3wSM2) {
                         ret = wc_ecc_sm2_create_digest(CERT_SIG_ID,
                             CERT_SIG_ID_SZ, buf, bufSz, WC_HASH_TYPE_SM3,
@@ -17363,8 +17363,8 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                             sigCtx->digestSz = WC_SM3_DIGEST_SIZE;
                         }
                         else {
-                            WOLFSSL_MSG("SM2wSM3 create digest failed");
-                            WOLFSSL_ERROR_VERBOSE(ret);
+                            CI_MSG("SM2wSM3 create digest failed");
+                            CI_ERROR_VERBOSE(ret);
                             goto exit_cs;
                         }
                         ret = wc_ecc_sm2_verify_hash(sig, sigSz, sigCtx->digest,
@@ -17380,13 +17380,13 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                                 key, keySz, &sigCtx->verify,
                                 sigCtx->pkCtxEcc);
                     }
-                #if !defined(WOLFSSL_RENESAS_FSPSM_TLS) && \
-                    !defined(WOLFSSL_RENESAS_TSIP_TLS)
+                #if !defined(CI_RENESAS_FSPSM_TLS) && \
+                    !defined(CI_RENESAS_TSIP_TLS)
                     else
                 #else
                     if (!sigCtx->pkCbEcc ||
                         ret == WC_NO_ERR_TRACE(CRYPTOCB_UNAVAILABLE))
-                #endif /* WOLFSSL_RENESAS_FSPSM_TLS */
+                #endif /* CI_RENESAS_FSPSM_TLS */
                 #endif /* HAVE_PK_CALLBACKS */
                     {
                         ret = wc_ecc_verify_hash(sig, sigSz, sigCtx->digest,
@@ -17423,7 +17423,7 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                     break;
                 }
             #endif /* HAVE_FALCON */
-            #if defined(HAVE_DILITHIUM) && !defined(WOLFSSL_DILITHIUM_NO_VERIFY)
+            #if defined(HAVE_DILITHIUM) && !defined(CI_DILITHIUM_NO_VERIFY)
                 case DILITHIUM_LEVEL2k:
                 case DILITHIUM_LEVEL3k:
                 case DILITHIUM_LEVEL5k:
@@ -17452,7 +17452,7 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                     break;
             }  /* switch (keyOID) */
 
-        #ifdef WOLFSSL_ASYNC_CRYPT
+        #ifdef CI_ASYNC_CRYPT
             if (ret == WC_NO_ERR_TRACE(WC_PENDING_E)) {
                 goto exit_cs;
             }
@@ -17461,7 +17461,7 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
             if (ret < 0) {
                 /* treat all errors as ASN_SIG_CONFIRM_E */
                 ret = ASN_SIG_CONFIRM_E;
-                WOLFSSL_ERROR_VERBOSE(ret);
+                CI_ERROR_VERBOSE(ret);
                 goto exit_cs;
             }
 
@@ -17504,11 +17504,11 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                 #endif
                 {
                     int encodedSigSz, verifySz;
-                #if defined(WOLFSSL_RENESAS_TSIP_TLS) || \
-                                            defined(WOLFSSL_RENESAS_FSPSM_TLS)
+                #if defined(CI_RENESAS_TSIP_TLS) || \
+                                            defined(CI_RENESAS_FSPSM_TLS)
                     if (sigCtx->CertAtt.verifyByTSIP_SCE == 1) break;
                 #endif
-                #ifdef WOLFSSL_SMALL_STACK
+                #ifdef CI_SMALL_STACK
                     byte* encodedSig = (byte*)XMALLOC(MAX_ENCODED_SIG_SZ,
                                         sigCtx->heap, DYNAMIC_TYPE_TMP_BUFFER);
                     if (encodedSig == NULL) {
@@ -17530,12 +17530,12 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                         ret = 0;
                     }
                     else {
-                        WOLFSSL_MSG("RSA SSL verify match encode error");
+                        CI_MSG("RSA SSL verify match encode error");
                         ret = ASN_SIG_CONFIRM_E;
-                        WOLFSSL_ERROR_VERBOSE(ret);
+                        CI_ERROR_VERBOSE(ret);
                     }
 
-                #ifdef WOLFSSL_SMALL_STACK
+                #ifdef CI_SMALL_STACK
                     XFREE(encodedSig, sigCtx->heap, DYNAMIC_TYPE_TMP_BUFFER);
                 #endif
                     break;
@@ -17548,15 +17548,15 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                         ret = 0;
                     }
                     else {
-                        WOLFSSL_MSG("DSA Verify didn't match");
+                        CI_MSG("DSA Verify didn't match");
                         ret = ASN_SIG_CONFIRM_E;
-                        WOLFSSL_ERROR_VERBOSE(ret);
+                        CI_ERROR_VERBOSE(ret);
                     }
                     break;
                 }
             #endif /* !NO_DSA && !HAVE_SELFTEST */
             #ifdef HAVE_ECC
-            #if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3)
+            #if defined(CI_SM2) && defined(CI_SM3)
                 case SM2k:
             #endif
                 case ECDSAk:
@@ -17565,9 +17565,9 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                         ret = 0;
                     }
                     else {
-                        WOLFSSL_MSG("ECC Verify didn't match");
+                        CI_MSG("ECC Verify didn't match");
                         ret = ASN_SIG_CONFIRM_E;
-                        WOLFSSL_ERROR_VERBOSE(ret);
+                        CI_ERROR_VERBOSE(ret);
                     }
                     break;
                 }
@@ -17579,9 +17579,9 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                         ret = 0;
                     }
                     else {
-                        WOLFSSL_MSG("ED25519 Verify didn't match");
+                        CI_MSG("ED25519 Verify didn't match");
                         ret = ASN_SIG_CONFIRM_E;
-                        WOLFSSL_ERROR_VERBOSE(ret);
+                        CI_ERROR_VERBOSE(ret);
                     }
                     break;
                 }
@@ -17593,9 +17593,9 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                         ret = 0;
                     }
                     else {
-                        WOLFSSL_MSG("ED448 Verify didn't match");
+                        CI_MSG("ED448 Verify didn't match");
                         ret = ASN_SIG_CONFIRM_E;
-                        WOLFSSL_ERROR_VERBOSE(ret);
+                        CI_ERROR_VERBOSE(ret);
                     }
                     break;
                 }
@@ -17607,9 +17607,9 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                         ret = 0;
                     }
                     else {
-                        WOLFSSL_MSG("FALCON_LEVEL1 Verify didn't match");
+                        CI_MSG("FALCON_LEVEL1 Verify didn't match");
                         ret = ASN_SIG_CONFIRM_E;
-                        WOLFSSL_ERROR_VERBOSE(ret);
+                        CI_ERROR_VERBOSE(ret);
                     }
                     break;
                 }
@@ -17619,9 +17619,9 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                         ret = 0;
                     }
                     else {
-                        WOLFSSL_MSG("FALCON_LEVEL5 Verify didn't match");
+                        CI_MSG("FALCON_LEVEL5 Verify didn't match");
                         ret = ASN_SIG_CONFIRM_E;
-                        WOLFSSL_ERROR_VERBOSE(ret);
+                        CI_ERROR_VERBOSE(ret);
                     }
                     break;
                 }
@@ -17633,7 +17633,7 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                         ret = 0;
                     }
                     else {
-                        WOLFSSL_MSG("DILITHIUM_LEVEL2 Verify didn't match");
+                        CI_MSG("DILITHIUM_LEVEL2 Verify didn't match");
                         ret = ASN_SIG_CONFIRM_E;
                     }
                     break;
@@ -17644,7 +17644,7 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                         ret = 0;
                     }
                     else {
-                        WOLFSSL_MSG("DILITHIUM_LEVEL3 Verify didn't match");
+                        CI_MSG("DILITHIUM_LEVEL3 Verify didn't match");
                         ret = ASN_SIG_CONFIRM_E;
                     }
                     break;
@@ -17655,7 +17655,7 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                         ret = 0;
                     }
                     else {
-                        WOLFSSL_MSG("DILITHIUM_LEVEL5 Verify didn't match");
+                        CI_MSG("DILITHIUM_LEVEL5 Verify didn't match");
                         ret = ASN_SIG_CONFIRM_E;
                     }
                     break;
@@ -17668,7 +17668,7 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                         ret = 0;
                     }
                     else {
-                        WOLFSSL_MSG("SPHINCS_FAST_LEVEL1 Verify didn't match");
+                        CI_MSG("SPHINCS_FAST_LEVEL1 Verify didn't match");
                         ret = ASN_SIG_CONFIRM_E;
                     }
                     break;
@@ -17679,7 +17679,7 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                         ret = 0;
                     }
                     else {
-                        WOLFSSL_MSG("SPHINCS_FAST_LEVEL3 Verify didn't match");
+                        CI_MSG("SPHINCS_FAST_LEVEL3 Verify didn't match");
                         ret = ASN_SIG_CONFIRM_E;
                     }
                     break;
@@ -17690,7 +17690,7 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                         ret = 0;
                     }
                     else {
-                        WOLFSSL_MSG("SPHINCS_FAST_LEVEL5 Verify didn't match");
+                        CI_MSG("SPHINCS_FAST_LEVEL5 Verify didn't match");
                         ret = ASN_SIG_CONFIRM_E;
                     }
                     break;
@@ -17701,7 +17701,7 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                         ret = 0;
                     }
                     else {
-                        WOLFSSL_MSG("SPHINCS_SMALL_LEVEL1 Verify didn't match");
+                        CI_MSG("SPHINCS_SMALL_LEVEL1 Verify didn't match");
                         ret = ASN_SIG_CONFIRM_E;
                     }
                     break;
@@ -17712,7 +17712,7 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                         ret = 0;
                     }
                     else {
-                        WOLFSSL_MSG("SPHINCS_SMALL_LEVEL3 Verify didn't match");
+                        CI_MSG("SPHINCS_SMALL_LEVEL3 Verify didn't match");
                         ret = ASN_SIG_CONFIRM_E;
                     }
                     break;
@@ -17723,7 +17723,7 @@ static int ConfirmSignature(SignatureCtx* sigCtx,
                         ret = 0;
                     }
                     else {
-                        WOLFSSL_MSG("SPHINCS_SMALL_LEVEL5 Verify didn't match");
+                        CI_MSG("SPHINCS_SMALL_LEVEL5 Verify didn't match");
                         ret = ASN_SIG_CONFIRM_E;
                     }
                     break;
@@ -17747,9 +17747,9 @@ exit_cs:
     (void)keyOID;
     (void)sigOID;
 
-    WOLFSSL_LEAVE("ConfirmSignature", ret);
+    CI_LEAVE("ConfirmSignature", ret);
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     if (ret == WC_NO_ERR_TRACE(WC_PENDING_E))
         return ret;
 #endif
@@ -17759,7 +17759,7 @@ exit_cs:
     return ret;
 }
 
-#ifdef WOLFSSL_DUAL_ALG_CERTS
+#ifdef CI_DUAL_ALG_CERTS
 int wc_ConfirmAltSignature(
     const byte* buf, word32 bufSz,
     const byte* key, word32 keySz, word32 keyOID,
@@ -17767,7 +17767,7 @@ int wc_ConfirmAltSignature(
     void *heap)
 {
     int ret = 0;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     SignatureCtx* sigCtx = (SignatureCtx*)XMALLOC(sizeof(*sigCtx), heap,
         DYNAMIC_TYPE_SIGNATURE);
     if (sigCtx == NULL) {
@@ -17787,13 +17787,13 @@ int wc_ConfirmAltSignature(
         FreeSignatureCtx(sigCtx);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if (sigCtx != NULL)
         XFREE(sigCtx, heap, DYNAMIC_TYPE_SIGNATURE);
 #endif
     return ret;
 }
-#endif /* WOLFSSL_DUAL_ALG_CERTS */
+#endif /* CI_DUAL_ALG_CERTS */
 
 #ifndef IGNORE_NAME_CONSTRAINTS
 
@@ -17976,7 +17976,7 @@ static int ConfirmNameConstraints(Signer* signer, DecodedCert* cert)
                 }
                 break;
             case ASN_DIR_TYPE:
-            #ifndef WOLFSSL_NO_ASN_STRICT
+            #ifndef CI_NO_ASN_STRICT
                 name = cert->altDirNames;
             #endif
 
@@ -18002,13 +18002,13 @@ static int ConfirmNameConstraints(Signer* signer, DecodedCert* cert)
 
         while (name != NULL) {
             if (IsInExcludedList(name, signer->excludedNames, nameType) == 1) {
-                WOLFSSL_MSG("Excluded name was found!");
+                CI_MSG("Excluded name was found!");
                 return 0;
             }
 
             /* Check against the permitted list */
             if (PermittedListOk(name, signer->permittedNames, nameType) != 1) {
-                WOLFSSL_MSG("Permitted name was not found!");
+                CI_MSG("Permitted name was not found!");
                 return 0;
             }
 
@@ -18019,14 +18019,14 @@ static int ConfirmNameConstraints(Signer* signer, DecodedCert* cert)
         if (subjectDnsName.len > 0 && subjectDnsName.name != NULL) {
             if (IsInExcludedList(&subjectDnsName, signer->excludedNames,
                         nameType) == 1) {
-                WOLFSSL_MSG("Excluded name was found!");
+                CI_MSG("Excluded name was found!");
                 return 0;
             }
 
             /* Check against the permitted list */
             if (PermittedListOk(&subjectDnsName, signer->permittedNames,
                         nameType) != 1) {
-                WOLFSSL_MSG("Permitted name was not found!");
+                CI_MSG("Permitted name was not found!");
                 return 0;
             }
         }
@@ -18037,10 +18037,10 @@ static int ConfirmNameConstraints(Signer* signer, DecodedCert* cert)
 
 #endif /* IGNORE_NAME_CONSTRAINTS */
 
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
 static void AddAltName(DecodedCert* cert, DNS_entry* dnsEntry)
 {
-#if defined(OPENSSL_EXTRA) && !defined(WOLFSSL_ALT_NAMES_NO_REV)
+#if defined(OPENSSL_EXTRA) && !defined(CI_ALT_NAMES_NO_REV)
     dnsEntry->next = NULL;
     if (cert->altNames == NULL) {
         /* First on list */
@@ -18062,8 +18062,8 @@ static void AddAltName(DecodedCert* cert, DNS_entry* dnsEntry)
 }
 #endif
 
-#ifdef WOLFSSL_ASN_TEMPLATE
-#if defined(WOLFSSL_SEP) || defined(WOLFSSL_FPKI)
+#ifdef CI_ASN_TEMPLATE
+#if defined(CI_SEP) || defined(CI_FPKI)
 /* ASN.1 template for OtherName of an X.509 certificate.
  * X.509: RFC 5280, 4.2.1.6 - OtherName (without implicit outer SEQUENCE).
  * HW Name: RFC 4108, 5 - Hardware Module Name
@@ -18097,7 +18097,7 @@ enum {
 /* Number of items in ASN.1 template for OtherName of an X.509 certificate. */
 #define otherNameASN_Length (sizeof(otherNameASN) / sizeof(ASNItem))
 
-#ifdef WOLFSSL_SEP
+#ifdef CI_SEP
 static int DecodeSEP(ASNGetData* dataASN, DecodedCert* cert)
 {
     int ret = 0;
@@ -18123,7 +18123,7 @@ static int DecodeSEP(ASNGetData* dataASN, DecodedCert* cert)
         cert->hwSerialNum = (byte*)XMALLOC(serialLen + 1, cert->heap,
                                            DYNAMIC_TYPE_X509_EXT);
         if (cert->hwSerialNum == NULL) {
-            WOLFSSL_MSG("\tOut of Memory");
+            CI_MSG("\tOut of Memory");
             ret = MEMORY_E;
         }
     }
@@ -18136,7 +18136,7 @@ static int DecodeSEP(ASNGetData* dataASN, DecodedCert* cert)
     }
     return ret;
 }
-#endif /* WOLFSSL_SEP */
+#endif /* CI_SEP */
 
 static int DecodeOtherHelper(ASNGetData* dataASN, DecodedCert* cert, int oid)
 {
@@ -18146,18 +18146,18 @@ static int DecodeOtherHelper(ASNGetData* dataASN, DecodedCert* cert, int oid)
     const char* buf = NULL;
 
     switch (oid) {
-#ifdef WOLFSSL_FPKI
+#ifdef CI_FPKI
         case FASCN_OID:
             bufLen = dataASN[OTHERNAMEASN_IDX_FASCN].data.ref.length;
             buf    = (const char*)dataASN[OTHERNAMEASN_IDX_FASCN].data.ref.data;
             break;
-#endif /* WOLFSSL_FPKI */
+#endif /* CI_FPKI */
         case UPN_OID:
             bufLen = dataASN[OTHERNAMEASN_IDX_UPN].data.ref.length;
             buf    = (const char*)dataASN[OTHERNAMEASN_IDX_UPN].data.ref.data;
             break;
         default:
-            WOLFSSL_ERROR_VERBOSE(ASN_UNKNOWN_OID_E);
+            CI_ERROR_VERBOSE(ASN_UNKNOWN_OID_E);
             ret = ASN_UNKNOWN_OID_E;
             break;
     }
@@ -18165,7 +18165,7 @@ static int DecodeOtherHelper(ASNGetData* dataASN, DecodedCert* cert, int oid)
     if (ret == 0) {
         ret = SetDNSEntry(cert, buf, (int)bufLen, ASN_OTHER_TYPE, &entry);
         if (ret == 0) {
-        #ifdef WOLFSSL_FPKI
+        #ifdef CI_FPKI
             entry->oidSum = oid;
         #endif
             AddDNSEntryToList(&cert->altNames, entry);
@@ -18207,22 +18207,22 @@ static int DecodeOtherName(DecodedCert* cert, const byte* input,
     if (ret == 0) {
         /* Ensure expected OID. */
         switch (dataASN[OTHERNAMEASN_IDX_TYPEID].data.oid.sum) {
-        #ifdef WOLFSSL_SEP
+        #ifdef CI_SEP
             case HW_NAME_OID:
                 /* Only support HW serial number. */
                 GetASN_OID(&dataASN[OTHERNAMEASN_IDX_HWN_TYPE], oidIgnoreType);
                 ret = DecodeSEP(dataASN, cert);
                 break;
-        #endif /* WOLFSSL_SEP */
-        #ifdef WOLFSSL_FPKI
+        #endif /* CI_SEP */
+        #ifdef CI_FPKI
             case FASCN_OID:
-        #endif /* WOLFSSL_FPKI */
+        #endif /* CI_FPKI */
             case UPN_OID:
                 ret = DecodeOtherHelper(dataASN, cert,
                            (int)dataASN[OTHERNAMEASN_IDX_TYPEID].data.oid.sum);
                 break;
             default:
-                WOLFSSL_MSG("\tunsupported OID skipping");
+                CI_MSG("\tunsupported OID skipping");
                 break;
         }
     }
@@ -18230,7 +18230,7 @@ static int DecodeOtherName(DecodedCert* cert, const byte* input,
     FREE_ASNGETDATA(dataASN, cert->heap);
     return ret;
 }
-#endif /* WOLFSSL_SEP || WOLFSSL_FPKI */
+#endif /* CI_SEP || CI_FPKI */
 
 /* Decode a GeneralName.
  *
@@ -18269,7 +18269,7 @@ static int DecodeGeneralName(const byte* input, word32* inOutIdx, byte tag,
         /* Expecting a SEQUENCE using up all data. */
         if (GetASN_Sequence(input, &idxDir, &strLen, idx + (word32)len, 1) < 0)
         {
-            WOLFSSL_MSG("\tfail: seq length");
+            CI_MSG("\tfail: seq length");
             return ASN_PARSE_E;
         }
 
@@ -18289,9 +18289,9 @@ static int DecodeGeneralName(const byte* input, word32* inOutIdx, byte tag,
     }
     /* GeneralName choice: uniformResourceIdentifier */
     else if (tag == (ASN_CONTEXT_SPECIFIC | ASN_URI_TYPE)) {
-        WOLFSSL_MSG("\tPutting URI into list but not using");
+        CI_MSG("\tPutting URI into list but not using");
 
-    #if !defined(WOLFSSL_NO_ASN_STRICT) && !defined(WOLFSSL_FPKI)
+    #if !defined(CI_NO_ASN_STRICT) && !defined(CI_FPKI)
         /* Verify RFC 5280 Sec 4.2.1.6 rule:
             "The name MUST NOT be a relative URI"
             As per RFC 3986 Sec 4.3, an absolute URI is only required to contain
@@ -18315,15 +18315,15 @@ static int DecodeGeneralName(const byte* input, word32* inOutIdx, byte tag,
 
             /* test hier-part is empty */
             if (i == 0 || i == len) {
-                WOLFSSL_MSG("\tEmpty or malformed URI");
-                WOLFSSL_ERROR_VERBOSE(ASN_ALT_NAME_E);
+                CI_MSG("\tEmpty or malformed URI");
+                CI_ERROR_VERBOSE(ASN_ALT_NAME_E);
                 return ASN_ALT_NAME_E;
             }
 
             /* test if scheme is missing  */
             if (input[idx + (word32)i] != ':') {
-                WOLFSSL_MSG("\tAlt Name must be absolute URI");
-                WOLFSSL_ERROR_VERBOSE(ASN_ALT_NAME_E);
+                CI_MSG("\tAlt Name must be absolute URI");
+                CI_ERROR_VERBOSE(ASN_ALT_NAME_E);
                 return ASN_ALT_NAME_E;
             }
         }
@@ -18335,8 +18335,8 @@ static int DecodeGeneralName(const byte* input, word32* inOutIdx, byte tag,
             idx += (word32)len;
         }
     }
-    #if defined(WOLFSSL_QT) || defined(OPENSSL_ALL) || \
-                                            defined(WOLFSSL_IP_ALT_NAME)
+    #if defined(CI_QT) || defined(OPENSSL_ALL) || \
+                                            defined(CI_IP_ALT_NAME)
     /* GeneralName choice: iPAddress */
     else if (tag == (ASN_CONTEXT_SPECIFIC | ASN_IP_TYPE)) {
         ret = SetDNSEntry(cert, (const char*)(input + idx), len, ASN_IP_TYPE,
@@ -18345,7 +18345,7 @@ static int DecodeGeneralName(const byte* input, word32* inOutIdx, byte tag,
             idx += (word32)len;
         }
     }
-    #endif /* WOLFSSL_QT || OPENSSL_ALL */
+    #endif /* CI_QT || OPENSSL_ALL */
 
     #ifdef OPENSSL_ALL
     /* GeneralName choice: registeredID */
@@ -18358,7 +18358,7 @@ static int DecodeGeneralName(const byte* input, word32* inOutIdx, byte tag,
     }
     #endif
 #endif /* IGNORE_NAME_CONSTRAINTS */
-#if defined(WOLFSSL_SEP) || defined(WOLFSSL_FPKI)
+#if defined(CI_SEP) || defined(CI_FPKI)
     /* GeneralName choice: otherName */
     else if (tag == (ASN_CONTEXT_SPECIFIC | ASN_CONSTRUCTED | ASN_OTHER_TYPE)) {
         /* TODO: test data for code path */
@@ -18367,7 +18367,7 @@ static int DecodeGeneralName(const byte* input, word32* inOutIdx, byte tag,
 #endif
     /* GeneralName choice: dNSName, x400Address, ediPartyName */
     else {
-        WOLFSSL_MSG("\tUnsupported name type, skipping");
+        CI_MSG("\tUnsupported name type, skipping");
         idx += (word32)len;
     }
 
@@ -18406,9 +18406,9 @@ enum {
 
 /* Number of items in ASN.1 template for GeneralName. */
 #define altNameASN_Length (sizeof(altNameASN) / sizeof(ASNItem))
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 
-#if defined(WOLFSSL_SEP) && !defined(WOLFSSL_ASN_TEMPLATE)
+#if defined(CI_SEP) && !defined(CI_ASN_TEMPLATE)
 /* return 0 on success */
 static int DecodeSepHwAltName(DecodedCert* cert, const byte* input,
     word32* idxIn, word32 sz)
@@ -18422,7 +18422,7 @@ static int DecodeSepHwAltName(DecodedCert* cert, const byte* input,
      * verifying signatures created on a module.
      * RFC 4108 Section 5. */
     if (cert->hwType != NULL) {
-        WOLFSSL_MSG("\tAlready seen Hardware Module Name");
+        CI_MSG("\tAlready seen Hardware Module Name");
         return ASN_PARSE_E;
     }
 
@@ -18431,30 +18431,30 @@ static int DecodeSepHwAltName(DecodedCert* cert, const byte* input,
     }
 
     if (tag != (ASN_CONTEXT_SPECIFIC | ASN_CONSTRUCTED)) {
-        WOLFSSL_MSG("\twrong type");
+        CI_MSG("\twrong type");
         return ASN_PARSE_E;
     }
 
     if (GetLength(input, &idx, &strLen, sz) < 0) {
-        WOLFSSL_MSG("\tfail: str len");
+        CI_MSG("\tfail: str len");
         return ASN_PARSE_E;
     }
 
     if (GetSequence(input, &idx, &strLen, sz) < 0) {
-        WOLFSSL_MSG("\tBad Sequence");
+        CI_MSG("\tBad Sequence");
         return ASN_PARSE_E;
     }
 
     ret = GetASNObjectId(input, &idx, &strLen, sz);
     if (ret != 0) {
-        WOLFSSL_MSG("\tbad OID");
+        CI_MSG("\tbad OID");
         return ret;
     }
 
     cert->hwType = (byte*)XMALLOC((size_t)strLen, cert->heap,
                                   DYNAMIC_TYPE_X509_EXT);
     if (cert->hwType == NULL) {
-        WOLFSSL_MSG("\tOut of Memory");
+        CI_MSG("\tOut of Memory");
         return MEMORY_E;
     }
 
@@ -18472,7 +18472,7 @@ static int DecodeSepHwAltName(DecodedCert* cert, const byte* input,
     cert->hwSerialNum = (byte*)XMALLOC((size_t)strLen + 1, cert->heap,
                                        DYNAMIC_TYPE_X509_EXT);
     if (cert->hwSerialNum == NULL) {
-        WOLFSSL_MSG("\tOut of Memory");
+        CI_MSG("\tOut of Memory");
         XFREE(cert->hwType, cert->heap, DYNAMIC_TYPE_X509_EXT);
         cert->hwType = NULL;
         return MEMORY_E;
@@ -18486,9 +18486,9 @@ static int DecodeSepHwAltName(DecodedCert* cert, const byte* input,
     *idxIn = idx;
     return 0;
 }
-#endif /* WOLFSSL_SEP */
+#endif /* CI_SEP */
 
-#if !defined(WOLFSSL_ASN_TEMPLATE)
+#if !defined(CI_ASN_TEMPLATE)
 /* return 0 on success */
 static int DecodeConstructedOtherName(DecodedCert* cert, const byte* input,
         word32* idx, word32 sz, int oid)
@@ -18513,19 +18513,19 @@ static int DecodeConstructedOtherName(DecodedCert* cert, const byte* input,
     if (ret == 0) {
         dnsEntry = AltNameNew(cert->heap);
         if (dnsEntry == NULL) {
-            WOLFSSL_MSG("\tOut of Memory");
+            CI_MSG("\tOut of Memory");
             return MEMORY_E;
         }
 
         switch (oid) {
-        #ifdef WOLFSSL_FPKI
+        #ifdef CI_FPKI
             case FASCN_OID:
                 ret = GetOctetString(input, idx, &strLen, sz);
                 if (ret > 0) {
                     ret = 0;
                 }
                 break;
-        #endif /* WOLFSSL_FPKI */
+        #endif /* CI_FPKI */
             case UPN_OID:
                 if (GetASNTag(input, idx, &tag, sz) < 0) {
                     ret = ASN_PARSE_E;
@@ -18534,18 +18534,18 @@ static int DecodeConstructedOtherName(DecodedCert* cert, const byte* input,
                 if (ret == 0 &&
                         tag != ASN_PRINTABLE_STRING && tag != ASN_UTF8STRING &&
                                     tag != ASN_IA5_STRING) {
-                    WOLFSSL_MSG("Was expecting a string for UPN");
+                    CI_MSG("Was expecting a string for UPN");
                     ret = ASN_PARSE_E;
                 }
 
                 if (ret == 0 && (GetLength(input, idx, &strLen, sz) < 0)) {
-                    WOLFSSL_MSG("Was expecting a string for UPN");
+                    CI_MSG("Was expecting a string for UPN");
                     ret = ASN_PARSE_E;
                 }
                 break;
 
             default:
-                WOLFSSL_MSG("Unknown constructed other name, skipping");
+                CI_MSG("Unknown constructed other name, skipping");
                 XFREE(dnsEntry, cert->heap, DYNAMIC_TYPE_ALTNAME);
                 dnsEntry = NULL;
         }
@@ -18556,11 +18556,11 @@ static int DecodeConstructedOtherName(DecodedCert* cert, const byte* input,
         dnsEntry->len = strLen;
         dnsEntry->name = (char*)XMALLOC((size_t)strLen + 1, cert->heap,
             DYNAMIC_TYPE_ALTNAME);
-    #ifdef WOLFSSL_FPKI
+    #ifdef CI_FPKI
         dnsEntry->oidSum = oid;
-    #endif /* WOLFSSL_FPKI */
+    #endif /* CI_FPKI */
         if (dnsEntry->name == NULL) {
-            WOLFSSL_MSG("\tOut of Memory");
+            CI_MSG("\tOut of Memory");
             ret = MEMORY_E;
         }
         else {
@@ -18597,15 +18597,15 @@ static int DecodeConstructedOtherName(DecodedCert* cert, const byte* input,
  */
 static int DecodeAltNames(const byte* input, word32 sz, DecodedCert* cert)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     word32 idx = 0;
     int length = 0;
     word32 numNames = 0;
 
-    WOLFSSL_ENTER("DecodeAltNames");
+    CI_ENTER("DecodeAltNames");
 
     if (GetSequence(input, &idx, &length, sz) < 0) {
-        WOLFSSL_MSG("\tBad Sequence");
+        CI_MSG("\tBad Sequence");
         return ASN_PARSE_E;
     }
 
@@ -18613,7 +18613,7 @@ static int DecodeAltNames(const byte* input, word32 sz, DecodedCert* cert)
         /* RFC 5280 4.2.1.6.  Subject Alternative Name
            If the subjectAltName extension is present, the sequence MUST
            contain at least one entry. */
-        WOLFSSL_ERROR_VERBOSE(ASN_PARSE_E);
+        CI_ERROR_VERBOSE(ASN_PARSE_E);
         return ASN_PARSE_E;
     }
 
@@ -18629,13 +18629,13 @@ static int DecodeAltNames(const byte* input, word32 sz, DecodedCert* cert)
 
         /* Verify idx can't overflow input buffer */
         if (idx >= (word32)sz) {
-            WOLFSSL_MSG("\tBad Index");
+            CI_MSG("\tBad Index");
             return BUFFER_E;
         }
 
         numNames++;
-        if (numNames > WOLFSSL_MAX_ALT_NAMES) {
-            WOLFSSL_MSG("\tToo many subject alternative names");
+        if (numNames > CI_MAX_ALT_NAMES) {
+            CI_MSG("\tToo many subject alternative names");
             return ASN_ALT_NAME_E;
         }
 
@@ -18650,14 +18650,14 @@ static int DecodeAltNames(const byte* input, word32 sz, DecodedCert* cert)
             word32 lenStartIdx = idx;
 
             if (GetLength(input, &idx, &strLen, sz) < 0) {
-                WOLFSSL_MSG("\tfail: str length");
+                CI_MSG("\tfail: str length");
                 return ASN_PARSE_E;
             }
             length -= (int)(idx - lenStartIdx);
 
             dnsEntry = AltNameNew(cert->heap);
             if (dnsEntry == NULL) {
-                WOLFSSL_MSG("\tOut of Memory");
+                CI_MSG("\tOut of Memory");
                 return MEMORY_E;
             }
 
@@ -18665,7 +18665,7 @@ static int DecodeAltNames(const byte* input, word32 sz, DecodedCert* cert)
             dnsEntry->name = (char*)XMALLOC((size_t)strLen + 1, cert->heap,
                                          DYNAMIC_TYPE_ALTNAME);
             if (dnsEntry->name == NULL) {
-                WOLFSSL_MSG("\tOut of Memory");
+                CI_MSG("\tOut of Memory");
                 XFREE(dnsEntry, cert->heap, DYNAMIC_TYPE_ALTNAME);
                 return MEMORY_E;
             }
@@ -18686,19 +18686,19 @@ static int DecodeAltNames(const byte* input, word32 sz, DecodedCert* cert)
             word32 lenStartIdx = idx;
 
             if (GetLength(input, &idx, &strLen, sz) < 0) {
-                WOLFSSL_MSG("\tfail: str length");
+                CI_MSG("\tfail: str length");
                 return ASN_PARSE_E;
             }
 
             if (GetSequence(input, &idx, &strLen, sz) < 0) {
-                WOLFSSL_MSG("\tfail: seq length");
+                CI_MSG("\tfail: seq length");
                 return ASN_PARSE_E;
             }
             length -= (int)(idx - lenStartIdx);
 
             dirEntry = AltNameNew(cert->heap);
             if (dirEntry == NULL) {
-                WOLFSSL_MSG("\tOut of Memory");
+                CI_MSG("\tOut of Memory");
                 return MEMORY_E;
             }
 
@@ -18706,7 +18706,7 @@ static int DecodeAltNames(const byte* input, word32 sz, DecodedCert* cert)
             dirEntry->name = (char*)XMALLOC((size_t)strLen + 1, cert->heap,
                                          DYNAMIC_TYPE_ALTNAME);
             if (dirEntry->name == NULL) {
-                WOLFSSL_MSG("\tOut of Memory");
+                CI_MSG("\tOut of Memory");
                 XFREE(dirEntry, cert->heap, DYNAMIC_TYPE_ALTNAME);
                 return MEMORY_E;
             }
@@ -18725,14 +18725,14 @@ static int DecodeAltNames(const byte* input, word32 sz, DecodedCert* cert)
             word32 lenStartIdx = idx;
 
             if (GetLength(input, &idx, &strLen, sz) < 0) {
-                WOLFSSL_MSG("\tfail: str length");
+                CI_MSG("\tfail: str length");
                 return ASN_PARSE_E;
             }
             length -= (int)(idx - lenStartIdx);
 
             emailEntry = AltNameNew(cert->heap);
             if (emailEntry == NULL) {
-                WOLFSSL_MSG("\tOut of Memory");
+                CI_MSG("\tOut of Memory");
                 return MEMORY_E;
             }
 
@@ -18740,7 +18740,7 @@ static int DecodeAltNames(const byte* input, word32 sz, DecodedCert* cert)
             emailEntry->name = (char*)XMALLOC((size_t)strLen + 1, cert->heap,
                                          DYNAMIC_TYPE_ALTNAME);
             if (emailEntry->name == NULL) {
-                WOLFSSL_MSG("\tOut of Memory");
+                CI_MSG("\tOut of Memory");
                 XFREE(emailEntry, cert->heap, DYNAMIC_TYPE_ALTNAME);
                 return MEMORY_E;
             }
@@ -18759,9 +18759,9 @@ static int DecodeAltNames(const byte* input, word32 sz, DecodedCert* cert)
             int strLen;
             word32 lenStartIdx = idx;
 
-            WOLFSSL_MSG("\tPutting URI into list but not using");
+            CI_MSG("\tPutting URI into list but not using");
             if (GetLength(input, &idx, &strLen, sz) < 0) {
-                WOLFSSL_MSG("\tfail: str length");
+                CI_MSG("\tfail: str length");
                 return ASN_PARSE_E;
             }
             length -= (int)(idx - lenStartIdx);
@@ -18771,7 +18771,7 @@ static int DecodeAltNames(const byte* input, word32 sz, DecodedCert* cert)
                 return BUFFER_E;
             }
 
-        #if !defined(WOLFSSL_NO_ASN_STRICT) && !defined(WOLFSSL_FPKI)
+        #if !defined(CI_NO_ASN_STRICT) && !defined(CI_FPKI)
             /* Verify RFC 5280 Sec 4.2.1.6 rule:
                 "The name MUST NOT be a relative URI"
                 As per RFC 3986 Sec 4.3, an absolute URI is only required to contain
@@ -18788,23 +18788,23 @@ static int DecodeAltNames(const byte* input, word32 sz, DecodedCert* cert)
                         break;
                     }
                     if (input[idx + i] == '/') {
-                        WOLFSSL_MSG("\tAlt Name must be absolute URI");
-                        WOLFSSL_ERROR_VERBOSE(ASN_ALT_NAME_E);
+                        CI_MSG("\tAlt Name must be absolute URI");
+                        CI_ERROR_VERBOSE(ASN_ALT_NAME_E);
                         return ASN_ALT_NAME_E;
                     }
                 }
 
                 /* test hier-part is empty */
                 if (i == 0 || i == (word32)strLen) {
-                    WOLFSSL_MSG("\tEmpty or malformed URI");
-                    WOLFSSL_ERROR_VERBOSE(ASN_ALT_NAME_E);
+                    CI_MSG("\tEmpty or malformed URI");
+                    CI_ERROR_VERBOSE(ASN_ALT_NAME_E);
                     return ASN_ALT_NAME_E;
                 }
 
                 /* test if scheme is missing */
                 if (input[idx + i] != ':') {
-                    WOLFSSL_MSG("\tAlt Name must be absolute URI");
-                    WOLFSSL_ERROR_VERBOSE(ASN_ALT_NAME_E);
+                    CI_MSG("\tAlt Name must be absolute URI");
+                    CI_ERROR_VERBOSE(ASN_ALT_NAME_E);
                     return ASN_ALT_NAME_E;
                 }
             }
@@ -18812,7 +18812,7 @@ static int DecodeAltNames(const byte* input, word32 sz, DecodedCert* cert)
 
             uriEntry = AltNameNew(cert->heap);
             if (uriEntry == NULL) {
-                WOLFSSL_MSG("\tOut of Memory");
+                CI_MSG("\tOut of Memory");
                 return MEMORY_E;
             }
 
@@ -18820,7 +18820,7 @@ static int DecodeAltNames(const byte* input, word32 sz, DecodedCert* cert)
             uriEntry->name = (char*)XMALLOC((size_t)strLen + 1, cert->heap,
                                          DYNAMIC_TYPE_ALTNAME);
             if (uriEntry->name == NULL) {
-                WOLFSSL_MSG("\tOut of Memory");
+                CI_MSG("\tOut of Memory");
                 XFREE(uriEntry, cert->heap, DYNAMIC_TYPE_ALTNAME);
                 return MEMORY_E;
             }
@@ -18833,15 +18833,15 @@ static int DecodeAltNames(const byte* input, word32 sz, DecodedCert* cert)
             length -= strLen;
             idx    += (word32)strLen;
         }
-#if defined(WOLFSSL_QT) || defined(OPENSSL_ALL) || defined(WOLFSSL_IP_ALT_NAME)
+#if defined(CI_QT) || defined(OPENSSL_ALL) || defined(CI_IP_ALT_NAME)
         else if (current_byte == (ASN_CONTEXT_SPECIFIC | ASN_IP_TYPE)) {
             DNS_entry* ipAddr;
             int strLen;
             word32 lenStartIdx = idx;
-            WOLFSSL_MSG("Decoding Subject Alt. Name: IP Address");
+            CI_MSG("Decoding Subject Alt. Name: IP Address");
 
             if (GetLength(input, &idx, &strLen, sz) < 0) {
-                WOLFSSL_MSG("\tfail: str length");
+                CI_MSG("\tfail: str length");
                 return ASN_PARSE_E;
             }
             length -= (idx - lenStartIdx);
@@ -18852,7 +18852,7 @@ static int DecodeAltNames(const byte* input, word32 sz, DecodedCert* cert)
 
             ipAddr = AltNameNew(cert->heap);
             if (ipAddr == NULL) {
-                WOLFSSL_MSG("\tOut of Memory");
+                CI_MSG("\tOut of Memory");
                 return MEMORY_E;
             }
 
@@ -18860,7 +18860,7 @@ static int DecodeAltNames(const byte* input, word32 sz, DecodedCert* cert)
             ipAddr->name = (char*)XMALLOC((size_t)strLen + 1, cert->heap,
                                          DYNAMIC_TYPE_ALTNAME);
             if (ipAddr->name == NULL) {
-                WOLFSSL_MSG("\tOut of Memory");
+                CI_MSG("\tOut of Memory");
                 XFREE(ipAddr, cert->heap, DYNAMIC_TYPE_ALTNAME);
                 return MEMORY_E;
             }
@@ -18868,29 +18868,29 @@ static int DecodeAltNames(const byte* input, word32 sz, DecodedCert* cert)
             XMEMCPY(ipAddr->name, &input[idx], strLen);
             ipAddr->name[strLen] = '\0';
 
-        #if defined(OPENSSL_ALL) || defined(WOLFSSL_IP_ALT_NAME)
+        #if defined(OPENSSL_ALL) || defined(CI_IP_ALT_NAME)
             if (GenerateDNSEntryIPString(ipAddr, cert->heap) != 0) {
-                WOLFSSL_MSG("\tOut of Memory for IP string");
+                CI_MSG("\tOut of Memory for IP string");
                 XFREE(ipAddr->name, cert->heap, DYNAMIC_TYPE_ALTNAME);
                 XFREE(ipAddr, cert->heap, DYNAMIC_TYPE_ALTNAME);
                 return MEMORY_E;
             }
-        #endif /* OPENSSL_ALL || WOLFSSL_IP_ALT_NAME */
+        #endif /* OPENSSL_ALL || CI_IP_ALT_NAME */
             AddAltName(cert, ipAddr);
 
             length -= strLen;
             idx    += (word32)strLen;
         }
-#endif /* WOLFSSL_QT || OPENSSL_ALL || WOLFSSL_IP_ALT_NAME */
+#endif /* CI_QT || OPENSSL_ALL || CI_IP_ALT_NAME */
 #if defined(OPENSSL_ALL)
         else if (current_byte == (ASN_CONTEXT_SPECIFIC | ASN_RID_TYPE)) {
             DNS_entry* rid;
             int strLen;
             word32 lenStartIdx = idx;
-            WOLFSSL_MSG("Decoding Subject Alt. Name: Registered Id");
+            CI_MSG("Decoding Subject Alt. Name: Registered Id");
 
             if (GetLength(input, &idx, &strLen, sz) < 0) {
-                WOLFSSL_MSG("\tfail: str length");
+                CI_MSG("\tfail: str length");
                 return ASN_PARSE_E;
             }
             length -= (idx - lenStartIdx);
@@ -18901,7 +18901,7 @@ static int DecodeAltNames(const byte* input, word32 sz, DecodedCert* cert)
 
             rid = AltNameNew(cert->heap);
             if (rid == NULL) {
-                WOLFSSL_MSG("\tOut of Memory");
+                CI_MSG("\tOut of Memory");
                 return MEMORY_E;
             }
 
@@ -18909,7 +18909,7 @@ static int DecodeAltNames(const byte* input, word32 sz, DecodedCert* cert)
             rid->name = (char*)XMALLOC((size_t)strLen + 1, cert->heap,
                                          DYNAMIC_TYPE_ALTNAME);
             if (rid->name == NULL) {
-                WOLFSSL_MSG("\tOut of Memory");
+                CI_MSG("\tOut of Memory");
                 XFREE(rid, cert->heap, DYNAMIC_TYPE_ALTNAME);
                 return MEMORY_E;
             }
@@ -18918,7 +18918,7 @@ static int DecodeAltNames(const byte* input, word32 sz, DecodedCert* cert)
             rid->name[strLen] = '\0';
 
             if (GenerateDNSEntryRIDString(rid, cert->heap) != 0) {
-                WOLFSSL_MSG("\tOut of Memory for registered Id string");
+                CI_MSG("\tOut of Memory for registered Id string");
                 XFREE(rid->name, cert->heap, DYNAMIC_TYPE_ALTNAME);
                 XFREE(rid, cert->heap, DYNAMIC_TYPE_ALTNAME);
                 return MEMORY_E;
@@ -18939,27 +18939,27 @@ static int DecodeAltNames(const byte* input, word32 sz, DecodedCert* cert)
             int    ret = 0;
 
             if (GetLength(input, &idx, &strLen, sz) < 0) {
-                WOLFSSL_MSG("\tfail: other name length");
+                CI_MSG("\tfail: other name length");
                 return ASN_PARSE_E;
             }
             /* Consume the rest of this sequence. */
             length -= (int)(((word32)strLen + idx - lenStartIdx));
 
             if (GetObjectId(input, &idx, &oid, oidCertAltNameType, sz) < 0) {
-                WOLFSSL_MSG("\tbad OID");
+                CI_MSG("\tbad OID");
                 return ASN_PARSE_E;
             }
 
             /* handle parsing other type alt names */
             switch (oid) {
-            #ifdef WOLFSSL_SEP
+            #ifdef CI_SEP
                 case HW_NAME_OID:
                     ret = DecodeSepHwAltName(cert, input, &idx, sz);
                     if (ret != 0)
                         return ret;
                     break;
-            #endif /* WOLFSSL_SEP */
-            #ifdef WOLFSSL_FPKI
+            #endif /* CI_SEP */
+            #ifdef CI_FPKI
                 case FASCN_OID:
                 case UPN_OID:
                     ret = DecodeConstructedOtherName(cert, input, &idx, sz,
@@ -18967,15 +18967,15 @@ static int DecodeAltNames(const byte* input, word32 sz, DecodedCert* cert)
                     if (ret != 0)
                         return ret;
                     break;
-            #endif /* WOLFSSL_FPKI */
+            #endif /* CI_FPKI */
 
                 default:
-                    WOLFSSL_MSG("\tUnsupported other name type, skipping");
+                    CI_MSG("\tUnsupported other name type, skipping");
                     if (GetLength(input, &idx, &strLen, sz) < 0) {
                         /* check to skip constructed other names too */
                         if (DecodeConstructedOtherName(cert, input, &idx, sz,
                                     (int)oid) != 0) {
-                            WOLFSSL_MSG("\tfail: unsupported other name length");
+                            CI_MSG("\tfail: unsupported other name length");
                             return ASN_PARSE_E;
                         }
                     }
@@ -18989,10 +18989,10 @@ static int DecodeAltNames(const byte* input, word32 sz, DecodedCert* cert)
             int strLen;
             word32 lenStartIdx = idx;
 
-            WOLFSSL_MSG("\tUnsupported name type, skipping");
+            CI_MSG("\tUnsupported name type, skipping");
 
             if (GetLength(input, &idx, &strLen, sz) < 0) {
-                WOLFSSL_MSG("\tfail: unsupported name length");
+                CI_MSG("\tfail: unsupported name length");
                 return ASN_PARSE_E;
             }
             length -= (int)((word32)strLen + idx - lenStartIdx);
@@ -19007,11 +19007,11 @@ static int DecodeAltNames(const byte* input, word32 sz, DecodedCert* cert)
     int ret = 0;
     word32 numNames = 0;
 
-    WOLFSSL_ENTER("DecodeAltNames");
+    CI_ENTER("DecodeAltNames");
 
     /* Get SEQUENCE and expect all data to be accounted for. */
     if (GetASN_Sequence(input, &idx, &length, sz, 1) != 0) {
-        WOLFSSL_MSG("\tBad Sequence");
+        CI_MSG("\tBad Sequence");
         ret = ASN_PARSE_E;
     }
 
@@ -19019,7 +19019,7 @@ static int DecodeAltNames(const byte* input, word32 sz, DecodedCert* cert)
         /* RFC 5280 4.2.1.6.  Subject Alternative Name
            If the subjectAltName extension is present, the sequence MUST
            contain at least one entry. */
-        WOLFSSL_ERROR_VERBOSE(ASN_PARSE_E);
+        CI_ERROR_VERBOSE(ASN_PARSE_E);
         ret = ASN_PARSE_E;
     }
     if (ret == 0) {
@@ -19039,8 +19039,8 @@ static int DecodeAltNames(const byte* input, word32 sz, DecodedCert* cert)
         ASNGetData dataASN[altNameASN_Length];
 
         numNames++;
-        if (numNames > WOLFSSL_MAX_ALT_NAMES) {
-            WOLFSSL_MSG("\tToo many subject alternative names");
+        if (numNames > CI_MAX_ALT_NAMES) {
+            CI_MSG("\tToo many subject alternative names");
             ret = ASN_ALT_NAME_E;
             break;
         }
@@ -19062,7 +19062,7 @@ static int DecodeAltNames(const byte* input, word32 sz, DecodedCert* cert)
 #endif
 }
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for BasicConstraints.
  * X.509: RFC 5280, 4.2.1.9 - BasicConstraints.
  */
@@ -19092,7 +19092,7 @@ enum {
  * @return  MEMORY_E on dynamic memory allocation failure.
  * @return  ASN_PARSE_E when CA boolean is present and false (default is false).
  * @return  ASN_PARSE_E when CA boolean is not present unless
- *          WOLFSSL_X509_BASICCONS_INT is defined. Only a CA extension.
+ *          CI_X509_BASICCONS_INT is defined. Only a CA extension.
  * @return  ASN_PARSE_E when path length more than 7 bits.
  * @return  ASN_PARSE_E when BER encoded data does not match ASN.1 items or
  *          is invalid.
@@ -19102,15 +19102,15 @@ enum {
  */
 static int DecodeBasicCaConstraint(const byte* input, int sz, DecodedCert* cert)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     word32 idx = 0;
     int length = 0;
     int ret;
 
-    WOLFSSL_ENTER("DecodeBasicCaConstraint");
+    CI_ENTER("DecodeBasicCaConstraint");
 
     if (GetSequence(input, &idx, &length, (word32)sz) < 0) {
-        WOLFSSL_MSG("\tfail: bad SEQUENCE");
+        CI_MSG("\tfail: bad SEQUENCE");
         return ASN_PARSE_E;
     }
 
@@ -19122,11 +19122,11 @@ static int DecodeBasicCaConstraint(const byte* input, int sz, DecodedCert* cert)
 
     ret = GetBoolean(input, &idx, (word32)sz);
 
-    /* Removed logic for WOLFSSL_X509_BASICCONS_INT which was mistreating the
+    /* Removed logic for CI_X509_BASICCONS_INT which was mistreating the
      * pathlen value as if it were the CA Boolean value 7/2/2021 - KH.
      * When CA Boolean not asserted use the default value "False" */
     if (ret < 0) {
-        WOLFSSL_MSG("\tfail: constraint not valid BOOLEAN, set default FALSE");
+        CI_MSG("\tfail: constraint not valid BOOLEAN, set default FALSE");
         ret = 0;
     }
 
@@ -19150,7 +19150,7 @@ static int DecodeBasicCaConstraint(const byte* input, int sz, DecodedCert* cert)
     word32 idx = 0;
     byte isCA = 0;
 
-    WOLFSSL_ENTER("DecodeBasicCaConstraint");
+    CI_ENTER("DecodeBasicCaConstraint");
 
     CALLOC_ASNGETDATA(dataASN, basicConsASN_Length, ret, cert->heap);
 
@@ -19168,19 +19168,19 @@ static int DecodeBasicCaConstraint(const byte* input, int sz, DecodedCert* cert)
         /* Bad encoding when CA Boolean is false
          * (default when not present). */
 #if !defined(ASN_TEMPLATE_SKIP_ISCA_CHECK) && \
-    !defined(WOLFSSL_ALLOW_ENCODING_CA_FALSE)
+    !defined(CI_ALLOW_ENCODING_CA_FALSE)
         if ((dataASN[BASICCONSASN_IDX_CA].length != 0) && (!isCA)) {
-            WOLFSSL_ERROR_VERBOSE(ASN_PARSE_E);
+            CI_ERROR_VERBOSE(ASN_PARSE_E);
             ret = ASN_PARSE_E;
         }
 #endif
         /* Path length must be a 7-bit value. */
         if ((ret == 0) && (cert->pathLength >= (1 << 7))) {
-            WOLFSSL_ERROR_VERBOSE(ASN_PARSE_E);
+            CI_ERROR_VERBOSE(ASN_PARSE_E);
             ret = ASN_PARSE_E;
         }
-        if ((ret == 0) && cert->pathLength > WOLFSSL_MAX_PATH_LEN) {
-            WOLFSSL_ERROR_VERBOSE(ASN_PATHLEN_SIZE_E);
+        if ((ret == 0) && cert->pathLength > CI_MAX_PATH_LEN) {
+            CI_ERROR_VERBOSE(ASN_PATHLEN_SIZE_E);
             ret = ASN_PATHLEN_SIZE_E;
         }
         /* Store CA boolean and whether a path length was seen. */
@@ -19205,10 +19205,10 @@ static int DecodePolicyConstraints(const byte* input, int sz, DecodedCert* cert)
     int ret;
     byte tag;
 
-    WOLFSSL_ENTER("DecodePolicyConstraints");
+    CI_ENTER("DecodePolicyConstraints");
 
     if (GetSequence(input, &idx, &length, (word32)sz) < 0) {
-        WOLFSSL_MSG("\tfail: bad SEQUENCE");
+        CI_MSG("\tfail: bad SEQUENCE");
         return ASN_PARSE_E;
     }
 
@@ -19216,7 +19216,7 @@ static int DecodePolicyConstraints(const byte* input, int sz, DecodedCert* cert)
         return ASN_PARSE_E;
 
     if (GetASNTag(input, &idx, &tag, (word32)sz) < 0) {
-        WOLFSSL_MSG("\tfail: bad TAG");
+        CI_MSG("\tfail: bad TAG");
         return ASN_PARSE_E;
     }
 
@@ -19229,21 +19229,21 @@ static int DecodePolicyConstraints(const byte* input, int sz, DecodedCert* cert)
         cert->extPolicyConstIpmSet = 1;
     }
     else {
-        WOLFSSL_MSG("\tfail: invalid TAG");
+        CI_MSG("\tfail: invalid TAG");
         return ASN_PARSE_E;
     }
 
     ret = GetLength(input, &idx, &skipLength, (word32)sz);
     if (ret < 0) {
-        WOLFSSL_MSG("\tfail: invalid length");
+        CI_MSG("\tfail: invalid length");
         return ret;
     }
     if (skipLength > 1) {
-        WOLFSSL_MSG("\tfail: skip value too big");
+        CI_MSG("\tfail: skip value too big");
         return BUFFER_E;
     }
     if (idx >= (word32)sz) {
-        WOLFSSL_MSG("\tfail: no policy const skip to read");
+        CI_MSG("\tfail: no policy const skip to read");
         return BUFFER_E;
     }
     cert->policyConstSkip = input[idx];
@@ -19262,7 +19262,7 @@ static int DecodePolicyConstraints(const byte* input, int sz, DecodedCert* cert)
  * From RFC3280 SS4.2.1.7, GeneralName */
 #define GENERALNAME_URI     (ASN_CONTEXT_SPECIFIC | 6)
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for CRL distribution points.
  * X.509: RFC 5280, 4.2.1.13 - CRL Distribution Points.
  */
@@ -19314,12 +19314,12 @@ enum {
  */
 static int DecodeCrlDist(const byte* input, word32 sz, DecodedCert* cert)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     word32 idx = 0, localIdx;
     int length = 0;
     byte tag   = 0;
 
-    WOLFSSL_ENTER("DecodeCrlDist");
+    CI_ENTER("DecodeCrlDist");
 
     cert->extCrlInfoRaw = input;
     cert->extCrlInfoRawSz = (int)sz;
@@ -19399,7 +19399,7 @@ static int DecodeCrlDist(const byte* input, word32 sz, DecodedCert* cert)
 
     if (idx < (word32)sz)
     {
-        WOLFSSL_MSG("\tThere are more CRL Distribution Point records, "
+        CI_MSG("\tThere are more CRL Distribution Point records, "
                    "but we only use the first one.");
     }
 
@@ -19412,7 +19412,7 @@ static int DecodeCrlDist(const byte* input, word32 sz, DecodedCert* cert)
     word16 reason;
 #endif
 
-    WOLFSSL_ENTER("DecodeCrlDist");
+    CI_ENTER("DecodeCrlDist");
 
     CALLOC_ASNGETDATA(dataASN, crlDistASN_Length, ret, cert->heap);
 
@@ -19443,7 +19443,7 @@ static int DecodeCrlDist(const byte* input, word32 sz, DecodedCert* cert)
                      &reason);
              /* First bit (LSB) unused and eight other bits defined. */
              if ((ret == 0) && ((reason >> 9) || (reason & 0x01))) {
-                WOLFSSL_ERROR_VERBOSE(ASN_PARSE_E);
+                CI_ERROR_VERBOSE(ASN_PARSE_E);
                 ret = ASN_PARSE_E;
              }
         }
@@ -19452,17 +19452,17 @@ static int DecodeCrlDist(const byte* input, word32 sz, DecodedCert* cert)
 
     /* Only parsing the first one. */
     if (ret == 0 && idx < (word32)sz) {
-        WOLFSSL_MSG("\tThere are more CRL Distribution Point records, "
+        CI_MSG("\tThere are more CRL Distribution Point records, "
                     "but we only use the first one.");
     }
     /* TODO: validate other points. */
 
     FREE_ASNGETDATA(dataASN, cert->heap);
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for the access description.
  * X.509: RFC 5280, 4.2.2.1 - Authority Information Access.
  */
@@ -19500,13 +19500,13 @@ enum {
  */
 static int DecodeAuthInfo(const byte* input, word32 sz, DecodedCert* cert)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     word32 idx = 0;
     int length = 0;
     byte b = 0;
     word32 oid;
 
-    WOLFSSL_ENTER("DecodeAuthInfo");
+    CI_ENTER("DecodeAuthInfo");
 
     /* Unwrap the list of AIAs */
     if (GetSequence(input, &idx, &length, sz) < 0)
@@ -19535,11 +19535,11 @@ static int DecodeAuthInfo(const byte* input, word32 sz, DecodedCert* cert)
         {
             cert->extAuthInfoSz = length;
             cert->extAuthInfo = input + idx;
-        #if !defined(OPENSSL_ALL) && !defined(WOLFSSL_QT)
+        #if !defined(OPENSSL_ALL) && !defined(CI_QT)
             break;
         #endif
         }
-        #if defined(OPENSSL_ALL) || defined(WOLFSSL_QT)
+        #if defined(OPENSSL_ALL) || defined(CI_QT)
         /* Set CaIssuers entry */
         else if ((b == GENERALNAME_URI) && oid == AIA_CA_ISSUER_OID &&
                 cert->extAuthInfoCaIssuer == NULL)
@@ -19557,7 +19557,7 @@ static int DecodeAuthInfo(const byte* input, word32 sz, DecodedCert* cert)
     int length = 0;
     int ret    = 0;
 
-    WOLFSSL_ENTER("DecodeAuthInfo");
+    CI_ENTER("DecodeAuthInfo");
 
     /* Unwrap the list of AIAs */
     if (GetASN_Sequence(input, &idx, &length, sz, 1) < 0) {
@@ -19585,11 +19585,11 @@ static int DecodeAuthInfo(const byte* input, word32 sz, DecodedCert* cert)
                 GetASN_GetConstRef(&dataASN[ACCESSDESCASN_IDX_LOC],
                         &cert->extAuthInfo, &sz32);
                 cert->extAuthInfoSz = (int)sz32;
-            #if !defined(OPENSSL_ALL) && !defined(WOLFSSL_QT)
+            #if !defined(OPENSSL_ALL) && !defined(CI_QT)
                 break;
             #endif
             }
-            #if defined(OPENSSL_ALL) || defined(WOLFSSL_QT)
+            #if defined(OPENSSL_ALL) || defined(CI_QT)
             /* Check we have CA Issuer and URI. */
             else if ((dataASN[ACCESSDESCASN_IDX_METH].data.oid.sum ==
                         AIA_CA_ISSUER_OID) &&
@@ -19610,7 +19610,7 @@ static int DecodeAuthInfo(const byte* input, word32 sz, DecodedCert* cert)
 }
 
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for AuthorityKeyIdentifier.
  * X.509: RFC 5280, 4.2.1.1 - Authority Key Identifier.
  */
@@ -19649,15 +19649,15 @@ enum {
  */
 static int DecodeAuthKeyId(const byte* input, word32 sz, DecodedCert* cert)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     word32 idx = 0;
     int length = 0;
     byte tag;
 
-    WOLFSSL_ENTER("DecodeAuthKeyId");
+    CI_ENTER("DecodeAuthKeyId");
 
     if (GetSequence(input, &idx, &length, sz) < 0) {
-        WOLFSSL_MSG("\tfail: should be a SEQUENCE");
+        CI_MSG("\tfail: should be a SEQUENCE");
         return ASN_PARSE_E;
     }
 
@@ -19666,18 +19666,18 @@ static int DecodeAuthKeyId(const byte* input, word32 sz, DecodedCert* cert)
     }
 
     if (tag != (ASN_CONTEXT_SPECIFIC | 0)) {
-        WOLFSSL_MSG("\tinfo: OPTIONAL item 0, not available");
+        CI_MSG("\tinfo: OPTIONAL item 0, not available");
         cert->extAuthKeyIdSet = 0;
         return 0;
     }
 
     if (GetLength(input, &idx, &length, sz) <= 0) {
-        WOLFSSL_MSG("\tfail: extension data length");
+        CI_MSG("\tfail: extension data length");
         return ASN_PARSE_E;
     }
 
 #if defined(OPENSSL_EXTRA) || defined(OPENSSL_EXTRA_X509_SMALL)
-#ifdef WOLFSSL_AKID_NAME
+#ifdef CI_AKID_NAME
     cert->extRawAuthKeyIdSrc = input;
     cert->extRawAuthKeyIdSz = sz;
 #endif
@@ -19691,7 +19691,7 @@ static int DecodeAuthKeyId(const byte* input, word32 sz, DecodedCert* cert)
     DECL_ASNGETDATA(dataASN, authKeyIdASN_Length);
     int ret = 0;
 
-    WOLFSSL_ENTER("DecodeAuthKeyId");
+    CI_ENTER("DecodeAuthKeyId");
 
     CALLOC_ASNGETDATA(dataASN, authKeyIdASN_Length, ret, cert->heap);
 
@@ -19712,7 +19712,7 @@ static int DecodeAuthKeyId(const byte* input, word32 sz, DecodedCert* cert)
                     (int)dataASN[AUTHKEYIDASN_IDX_KEYID].data.ref.length,
                     cert->extAuthKeyId, HashIdAlg(cert->signatureOID));
     }
-#ifdef WOLFSSL_AKID_NAME
+#ifdef CI_AKID_NAME
     if (ret == 0 && dataASN[AUTHKEYIDASN_IDX_ISSUER].data.ref.data != NULL) {
         /* We only support using one (first) name. Parse the name to perform
          * a sanity check. */
@@ -19738,13 +19738,13 @@ static int DecodeAuthKeyId(const byte* input, word32 sz, DecodedCert* cert)
     if (ret == 0) {
         if ((cert->extAuthKeyIdIssuerSz > 0) ^
                 (cert->extAuthKeyIdIssuerSNSz > 0)) {
-            WOLFSSL_MSG("authorityCertIssuer and authorityCertSerialNumber MUST"
+            CI_MSG("authorityCertIssuer and authorityCertSerialNumber MUST"
                        " both be present or both be absent");
         }
     }
-#endif /* WOLFSSL_AKID_NAME */
+#endif /* CI_AKID_NAME */
     if (ret == 0) {
-#if defined(OPENSSL_EXTRA) && defined(WOLFSSL_AKID_NAME)
+#if defined(OPENSSL_EXTRA) && defined(CI_AKID_NAME)
         /* Store the raw authority key id. */
         cert->extRawAuthKeyIdSrc = input;
         cert->extRawAuthKeyIdSz = sz;
@@ -19753,7 +19753,7 @@ static int DecodeAuthKeyId(const byte* input, word32 sz, DecodedCert* cert)
 
     FREE_ASNGETDATA(dataASN, cert->heap);
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 
 /* Decode subject key id extension in a certificate.
@@ -19774,7 +19774,7 @@ static int DecodeSubjKeyId(const byte* input, word32 sz, DecodedCert* cert)
     int length = 0;
     int ret = 0;
 
-    WOLFSSL_ENTER("DecodeSubjKeyId");
+    CI_ENTER("DecodeSubjKeyId");
 
     ret = GetOctetString(input, &idx, &length, sz);
     if (ret > 0) {
@@ -19791,7 +19791,7 @@ static int DecodeSubjKeyId(const byte* input, word32 sz, DecodedCert* cert)
     return ret;
 }
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for KeyUsage.
  * X.509: RFC 5280, 4.2.1.3 - Key Usage.
  */
@@ -19821,11 +19821,11 @@ enum {
  */
 static int DecodeKeyUsage(const byte* input, word32 sz, DecodedCert* cert)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     word32 idx = 0;
     int length;
     int ret;
-    WOLFSSL_ENTER("DecodeKeyUsage");
+    CI_ENTER("DecodeKeyUsage");
 
     ret = CheckBitString(input, &idx, &length, sz, 0, NULL);
     if (ret != 0)
@@ -19845,7 +19845,7 @@ static int DecodeKeyUsage(const byte* input, word32 sz, DecodedCert* cert)
     byte keyUsage[2];
     word32 keyUsageSz = sizeof(keyUsage);
     int ret;
-    WOLFSSL_ENTER("DecodeKeyUsage");
+    CI_ENTER("DecodeKeyUsage");
 
     /* Clear dynamic data and set where to store extended key usage. */
     XMEMSET(dataASN, 0, sizeof(dataASN));
@@ -19861,10 +19861,10 @@ static int DecodeKeyUsage(const byte* input, word32 sz, DecodedCert* cert)
             cert->extKeyUsage |= (word16)(keyUsage[1] << 8);
     }
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for KeyPurposeId.
  * X.509: RFC 5280, 4.2.1.12 - Extended Key Usage.
  */
@@ -19894,14 +19894,14 @@ enum {
  */
 static int DecodeExtKeyUsage(const byte* input, word32 sz, DecodedCert* cert)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     word32 idx = 0, oid;
     int length, ret;
 
-    WOLFSSL_ENTER("DecodeExtKeyUsage");
+    CI_ENTER("DecodeExtKeyUsage");
 
     if (GetSequence(input, &idx, &length, sz) < 0) {
-        WOLFSSL_MSG("\tfail: should be a SEQUENCE");
+        CI_MSG("\tfail: should be a SEQUENCE");
         return ASN_PARSE_E;
     }
 
@@ -19939,7 +19939,7 @@ static int DecodeExtKeyUsage(const byte* input, word32 sz, DecodedCert* cert)
             case EKU_OCSP_SIGN_OID:
                 cert->extExtKeyUsage |= EXTKEYUSE_OCSP_SIGN;
                 break;
-            #ifdef WOLFSSL_WOLFSSH
+            #ifdef CI_WOLFSSH
             case EKU_SSH_CLIENT_AUTH_OID:
                 cert->extExtKeyUsageSsh |= EXTKEYUSE_SSH_CLIENT_AUTH;
                 break;
@@ -19949,7 +19949,7 @@ static int DecodeExtKeyUsage(const byte* input, word32 sz, DecodedCert* cert)
             case EKU_SSH_KP_CLIENT_AUTH_OID:
                 cert->extExtKeyUsageSsh |= EXTKEYUSE_SSH_KP_CLIENT_AUTH;
                 break;
-            #endif /* WOLFSSL_WOLFSSH */
+            #endif /* CI_WOLFSSH */
             default:
                 break;
         }
@@ -19965,17 +19965,17 @@ static int DecodeExtKeyUsage(const byte* input, word32 sz, DecodedCert* cert)
     int length;
     int ret = 0;
 
-    WOLFSSL_ENTER("DecodeExtKeyUsage");
+    CI_ENTER("DecodeExtKeyUsage");
 
     /* Strip SEQUENCE OF and expect to account for all the data. */
     if (GetASN_Sequence(input, &idx, &length, sz, 1) < 0) {
-        WOLFSSL_MSG("\tfail: should be a SEQUENCE");
+        CI_MSG("\tfail: should be a SEQUENCE");
         ret = ASN_PARSE_E;
     }
 
     if (ret == 0) {
     #if defined(OPENSSL_EXTRA) || defined(OPENSSL_EXTRA_X509_SMALL)
-        /* Keep reference for WOLFSSL_X509. */
+        /* Keep reference for CI_X509. */
         cert->extExtKeyUsageSrc = input + idx;
         cert->extExtKeyUsageSz = (word32)length;
     #endif
@@ -20022,14 +20022,14 @@ static int DecodeExtKeyUsage(const byte* input, word32 sz, DecodedCert* cert)
             }
 
         #if defined(OPENSSL_EXTRA) || defined(OPENSSL_EXTRA_X509_SMALL)
-            /* Keep count for WOLFSSL_X509. */
+            /* Keep count for CI_X509. */
             cert->extExtKeyUsageCount++;
         #endif
         }
     }
 
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 
 #ifndef IGNORE_NETSCAPE_CERT_TYPE
@@ -20039,7 +20039,7 @@ static int DecodeNsCertType(const byte* input, int sz, DecodedCert* cert)
     word32 idx = 0;
     int len = 0;
 
-    WOLFSSL_ENTER("DecodeNsCertType");
+    CI_ENTER("DecodeNsCertType");
 
     if (CheckBitString(input, &idx, &len, (word32)sz, 0, NULL) < 0)
         return ASN_PARSE_E;
@@ -20057,7 +20057,7 @@ static int DecodeNsCertType(const byte* input, int sz, DecodedCert* cert)
 
 
 #ifndef IGNORE_NAME_CONSTRAINTS
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for GeneralSubtree.
  * X.509: RFC 5280, 4.2.1.10 - Name Constraints.
  */
@@ -20081,7 +20081,7 @@ enum {
 #define subTreeASN_Length (sizeof(subTreeASN) / sizeof(ASNItem))
 #endif
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* Decode the Subtree's GeneralName.
  *
  * @param [in]      input  Buffer holding data.
@@ -20166,7 +20166,7 @@ static int DecodeSubtreeGeneralName(const byte* input, word32 sz, byte tag,
 static int DecodeSubtree(const byte* input, word32 sz, Base_entry** head,
                          word32 limit, void* heap)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     word32 idx = 0;
     int ret = 0;
     word32 cnt = 0;
@@ -20181,18 +20181,18 @@ static int DecodeSubtree(const byte* input, word32 sz, Base_entry** head,
         if (limit > 0) {
             cnt++;
             if (cnt > limit) {
-                WOLFSSL_MSG("too many name constraints");
+                CI_MSG("too many name constraints");
                 return ASN_NAME_INVALID_E;
             }
         }
 
         if (GetSequence(input, &idx, &seqLength, sz) < 0) {
-            WOLFSSL_MSG("\tfail: should be a SEQUENCE");
+            CI_MSG("\tfail: should be a SEQUENCE");
             return ASN_PARSE_E;
         }
 
         if (idx >= (word32)sz) {
-            WOLFSSL_MSG("\tfail: expecting tag");
+            CI_MSG("\tfail: expecting tag");
             return ASN_PARSE_E;
         }
 
@@ -20200,7 +20200,7 @@ static int DecodeSubtree(const byte* input, word32 sz, Base_entry** head,
         b = input[nameIdx++];
 
         if (GetLength(input, &nameIdx, &strLength, sz) <= 0) {
-            WOLFSSL_MSG("\tinvalid length");
+            CI_MSG("\tinvalid length");
             return ASN_PARSE_E;
         }
 
@@ -20214,7 +20214,7 @@ static int DecodeSubtree(const byte* input, word32 sz, Base_entry** head,
             /* if constructed has leading sequence */
             if (b & ASN_CONSTRUCTED) {
                 if (GetSequence(input, &nameIdx, &strLength, sz) < 0) {
-                    WOLFSSL_MSG("\tfail: constructed be a SEQUENCE");
+                    CI_MSG("\tfail: constructed be a SEQUENCE");
                     return ASN_PARSE_E;
                 }
             }
@@ -20222,14 +20222,14 @@ static int DecodeSubtree(const byte* input, word32 sz, Base_entry** head,
             entry = (Base_entry*)XMALLOC(sizeof(Base_entry), heap,
                                                           DYNAMIC_TYPE_ALTNAME);
             if (entry == NULL) {
-                WOLFSSL_MSG("allocate error");
+                CI_MSG("allocate error");
                 return MEMORY_E;
             }
 
             entry->name = (char*)XMALLOC((size_t)strLength+1, heap,
                 DYNAMIC_TYPE_ALTNAME);
             if (entry->name == NULL) {
-                WOLFSSL_MSG("allocate error");
+                CI_MSG("allocate error");
                 XFREE(entry, heap, DYNAMIC_TYPE_ALTNAME);
                 return MEMORY_E;
             }
@@ -20264,7 +20264,7 @@ static int DecodeSubtree(const byte* input, word32 sz, Base_entry** head,
         if (limit > 0) {
             cnt++;
             if (cnt > limit) {
-                WOLFSSL_MSG("too many name constraints");
+                CI_MSG("too many name constraints");
                 ret = ASN_NAME_INVALID_E;
                 break;
             }
@@ -20301,7 +20301,7 @@ static int DecodeSubtree(const byte* input, word32 sz, Base_entry** head,
 #endif
 }
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for NameConstraints.
  * X.509: RFC 5280, 4.2.1.10 - Name Constraints.
  */
@@ -20337,14 +20337,14 @@ enum {
 static int DecodeNameConstraints(const byte* input, word32 sz,
     DecodedCert* cert)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     word32 idx = 0;
     int length = 0;
 
-    WOLFSSL_ENTER("DecodeNameConstraints");
+    CI_ENTER("DecodeNameConstraints");
 
     if (GetSequence(input, &idx, &length, sz) < 0) {
-        WOLFSSL_MSG("\tfail: should be a SEQUENCE");
+        CI_MSG("\tfail: should be a SEQUENCE");
         return ASN_PARSE_E;
     }
 
@@ -20353,7 +20353,7 @@ static int DecodeNameConstraints(const byte* input, word32 sz,
         Base_entry** subtree = NULL;
 
         if (GetLength(input, &idx, &length, sz) <= 0) {
-            WOLFSSL_MSG("\tinvalid length");
+            CI_MSG("\tinvalid length");
             return ASN_PARSE_E;
         }
 
@@ -20362,13 +20362,13 @@ static int DecodeNameConstraints(const byte* input, word32 sz,
         else if (b == (ASN_CONTEXT_SPECIFIC | ASN_CONSTRUCTED | 1))
             subtree = &cert->excludedNames;
         else {
-            WOLFSSL_MSG("\tinvalid subtree");
+            CI_MSG("\tinvalid subtree");
             return ASN_PARSE_E;
         }
 
         if (DecodeSubtree(input + idx, (word32)length, subtree,
-                WOLFSSL_MAX_NAME_CONSTRAINTS, cert->heap) < 0) {
-            WOLFSSL_MSG("\terror parsing subtree");
+                CI_MAX_NAME_CONSTRAINTS, cert->heap) < 0) {
+            CI_MSG("\terror parsing subtree");
             return ASN_PARSE_E;
         }
 
@@ -20394,7 +20394,7 @@ static int DecodeNameConstraints(const byte* input, word32 sz,
             ret = DecodeSubtree(
                     dataASN[NAMECONSTRAINTSASN_IDX_PERMIT].data.ref.data,
                     dataASN[NAMECONSTRAINTSASN_IDX_PERMIT].data.ref.length,
-                    &cert->permittedNames, WOLFSSL_MAX_NAME_CONSTRAINTS,
+                    &cert->permittedNames, CI_MAX_NAME_CONSTRAINTS,
                     cert->heap);
         }
     }
@@ -20404,7 +20404,7 @@ static int DecodeNameConstraints(const byte* input, word32 sz,
             ret = DecodeSubtree(
                     dataASN[NAMECONSTRAINTSASN_IDX_EXCLUDE].data.ref.data,
                     dataASN[NAMECONSTRAINTSASN_IDX_EXCLUDE].data.ref.length,
-                    &cert->excludedNames, WOLFSSL_MAX_NAME_CONSTRAINTS,
+                    &cert->excludedNames, CI_MAX_NAME_CONSTRAINTS,
                     cert->heap);
         }
     }
@@ -20412,11 +20412,11 @@ static int DecodeNameConstraints(const byte* input, word32 sz,
     FREE_ASNGETDATA(dataASN, cert->heap);
 
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 #endif /* IGNORE_NAME_CONSTRAINTS */
 
-#if (defined(WOLFSSL_CERT_EXT) && !defined(WOLFSSL_SEP)) || \
+#if (defined(CI_CERT_EXT) && !defined(CI_SEP)) || \
     defined(OPENSSL_EXTRA) || defined(OPENSSL_EXTRA_X509_SMALL)
 
 /* Decode ITU-T X.690 OID format to a string representation
@@ -20469,10 +20469,10 @@ int DecodePolicyOID(char *out, word32 outSz, const byte *in, word32 inSz)
 exit:
     return w;
 }
-#endif /* WOLFSSL_CERT_EXT && !WOLFSSL_SEP */
+#endif /* CI_CERT_EXT && !CI_SEP */
 
-#if defined(WOLFSSL_SEP) || defined(WOLFSSL_CERT_EXT) || defined(WOLFSSL_QT)
-    #ifdef WOLFSSL_ASN_TEMPLATE
+#if defined(CI_SEP) || defined(CI_CERT_EXT) || defined(CI_QT)
+    #ifdef CI_ASN_TEMPLATE
     /* ASN.1 template for PolicyInformation.
      * X.509: RFC 5280, 4.2.1.4 - Certificate Policies.
      */
@@ -20496,20 +20496,20 @@ exit:
     /* Reference: https://tools.ietf.org/html/rfc5280#section-4.2.1.4 */
     static int DecodeCertPolicy(const byte* input, word32 sz, DecodedCert* cert)
     {
-    #ifndef WOLFSSL_ASN_TEMPLATE
+    #ifndef CI_ASN_TEMPLATE
         word32 idx = 0;
         word32 oldIdx;
         int policy_length = 0;
         int ret;
         int total_length = 0;
-    #if !defined(WOLFSSL_SEP) && defined(WOLFSSL_CERT_EXT) && \
-        !defined(WOLFSSL_DUP_CERTPOL)
+    #if !defined(CI_SEP) && defined(CI_CERT_EXT) && \
+        !defined(CI_DUP_CERTPOL)
         int i;
     #endif
 
-        WOLFSSL_ENTER("DecodeCertPolicy");
+        CI_ENTER("DecodeCertPolicy");
 
-    #if defined(WOLFSSL_SEP) || defined(WOLFSSL_CERT_EXT)
+    #if defined(CI_SEP) || defined(CI_CERT_EXT)
         /* Check if cert is null before dereferencing below */
         if (cert == NULL)
             return BAD_FUNC_ARG;
@@ -20517,18 +20517,18 @@ exit:
         (void)cert;
     #endif
 
-    #if defined(WOLFSSL_CERT_EXT)
+    #if defined(CI_CERT_EXT)
          cert->extCertPoliciesNb = 0;
     #endif
 
         if (GetSequence(input, &idx, &total_length, sz) < 0) {
-            WOLFSSL_MSG("\tGet CertPolicy total seq failed");
+            CI_MSG("\tGet CertPolicy total seq failed");
             return ASN_PARSE_E;
         }
 
         /* Validate total length */
         if (total_length > (int)(sz - idx)) {
-            WOLFSSL_MSG("\tCertPolicy length mismatch");
+            CI_MSG("\tCertPolicy length mismatch");
             return ASN_PARSE_E;
         }
 
@@ -20537,7 +20537,7 @@ exit:
             int length = 0;
 
             if (GetSequence(input, &idx, &policy_length, sz) < 0) {
-                WOLFSSL_MSG("\tGet CertPolicy seq failed");
+                CI_MSG("\tGet CertPolicy seq failed");
                 return ASN_PARSE_E;
             }
 
@@ -20550,30 +20550,30 @@ exit:
             if (length > 0) {
                 /* Verify length won't overrun buffer */
                 if (length > (int)(sz - idx)) {
-                    WOLFSSL_MSG("\tCertPolicy length exceeds input buffer");
+                    CI_MSG("\tCertPolicy length exceeds input buffer");
                     return ASN_PARSE_E;
                 }
 
-        #if defined(WOLFSSL_SEP)
+        #if defined(CI_SEP)
                 cert->deviceType = (byte*)XMALLOC((size_t)length, cert->heap,
                                                          DYNAMIC_TYPE_X509_EXT);
                 if (cert->deviceType == NULL) {
-                    WOLFSSL_MSG("\tCouldn't alloc memory for deviceType");
+                    CI_MSG("\tCouldn't alloc memory for deviceType");
                     return MEMORY_E;
                 }
                 cert->deviceTypeSz = length;
                 XMEMCPY(cert->deviceType, input + idx, (size_t)length);
                 break;
-        #elif defined(WOLFSSL_CERT_EXT)
+        #elif defined(CI_CERT_EXT)
                 /* decode cert policy */
                 if (DecodePolicyOID(cert->extCertPolicies[
                                        cert->extCertPoliciesNb], MAX_CERTPOL_SZ,
                                        input + idx, length) <= 0) {
-                    WOLFSSL_MSG("\tCouldn't decode CertPolicy");
-                    WOLFSSL_ERROR_VERBOSE(ASN_PARSE_E);
+                    CI_MSG("\tCouldn't decode CertPolicy");
+                    CI_ERROR_VERBOSE(ASN_PARSE_E);
                     return ASN_PARSE_E;
                 }
-            #ifndef WOLFSSL_DUP_CERTPOL
+            #ifndef CI_DUP_CERTPOL
                 /* From RFC 5280 section 4.2.1.4 "A certificate policy OID MUST
                  * NOT appear more than once in a certificate policies
                  * extension". This is a sanity check for duplicates.
@@ -20583,46 +20583,46 @@ exit:
                     if (XMEMCMP(cert->extCertPolicies[i],
                             cert->extCertPolicies[cert->extCertPoliciesNb],
                             MAX_CERTPOL_SZ) == 0) {
-                            WOLFSSL_MSG("Duplicate policy OIDs not allowed");
-                            WOLFSSL_MSG("Use WOLFSSL_DUP_CERTPOL if wanted");
-                            WOLFSSL_ERROR_VERBOSE(CERTPOLICIES_E);
+                            CI_MSG("Duplicate policy OIDs not allowed");
+                            CI_MSG("Use CI_DUP_CERTPOL if wanted");
+                            CI_ERROR_VERBOSE(CERTPOLICIES_E);
                             return CERTPOLICIES_E;
                     }
                 }
-            #endif /* !WOLFSSL_DUP_CERTPOL */
+            #endif /* !CI_DUP_CERTPOL */
                 cert->extCertPoliciesNb++;
         #else
-                WOLFSSL_LEAVE("DecodeCertPolicy : unsupported mode", 0);
+                CI_LEAVE("DecodeCertPolicy : unsupported mode", 0);
                 return 0;
         #endif
             }
             idx += (word32)policy_length;
         } while((int)idx < total_length
-    #if defined(WOLFSSL_CERT_EXT)
+    #if defined(CI_CERT_EXT)
             && cert->extCertPoliciesNb < MAX_CERTPOL_NB
     #endif
         );
 
-        WOLFSSL_LEAVE("DecodeCertPolicy", 0);
+        CI_LEAVE("DecodeCertPolicy", 0);
         return 0;
-    #else /* WOLFSSL_ASN_TEMPLATE */
+    #else /* CI_ASN_TEMPLATE */
         word32 idx = 0;
         int ret = 0;
         int total_length = 0;
-    #if !defined(WOLFSSL_SEP) && defined(WOLFSSL_CERT_EXT) && \
-        !defined(WOLFSSL_DUP_CERTPOL)
+    #if !defined(CI_SEP) && defined(CI_CERT_EXT) && \
+        !defined(CI_DUP_CERTPOL)
         int i;
     #endif
 
-        WOLFSSL_ENTER("DecodeCertPolicy");
-        #if defined(WOLFSSL_SEP) || defined(WOLFSSL_CERT_EXT)
+        CI_ENTER("DecodeCertPolicy");
+        #if defined(CI_SEP) || defined(CI_CERT_EXT)
         /* Check if cert is null before dereferencing below */
         if (cert == NULL)
             ret = BAD_FUNC_ARG;
         #endif
 
         if (ret == 0) {
-        #if defined(WOLFSSL_CERT_EXT)
+        #if defined(CI_CERT_EXT)
             cert->extCertPoliciesNb = 0;
         #endif
 
@@ -20635,7 +20635,7 @@ exit:
 
         /* Unwrap certificatePolicies */
         while ((ret == 0) && ((int)idx < total_length)
-        #if defined(WOLFSSL_CERT_EXT)
+        #if defined(CI_CERT_EXT)
             && (cert->extCertPoliciesNb < MAX_CERTPOL_NB)
         #endif
                ) {
@@ -20655,13 +20655,13 @@ exit:
                     ret = ASN_PARSE_E;
                 }
             }
-            #if defined(WOLFSSL_SEP)
+            #if defined(CI_SEP)
             /* Store OID in device type. */
             if (ret == 0) {
                 cert->deviceType = (byte*)XMALLOC(length, cert->heap,
                                                   DYNAMIC_TYPE_X509_EXT);
                 if (cert->deviceType == NULL) {
-                    WOLFSSL_MSG("\tCouldn't alloc memory for deviceType");
+                    CI_MSG("\tCouldn't alloc memory for deviceType");
                     ret = MEMORY_E;
                 }
             }
@@ -20671,18 +20671,18 @@ exit:
                 XMEMCPY(cert->deviceType, data, length);
                 break;
             }
-            #elif defined(WOLFSSL_CERT_EXT)
+            #elif defined(CI_CERT_EXT)
             if (ret == 0) {
                 /* Decode cert policy. */
                 if (DecodePolicyOID(
                                  cert->extCertPolicies[cert->extCertPoliciesNb],
                                  MAX_CERTPOL_SZ, data, length) <= 0) {
-                    WOLFSSL_MSG("\tCouldn't decode CertPolicy");
-                    WOLFSSL_ERROR_VERBOSE(ASN_PARSE_E);
+                    CI_MSG("\tCouldn't decode CertPolicy");
+                    CI_ERROR_VERBOSE(ASN_PARSE_E);
                     ret = ASN_PARSE_E;
                 }
             }
-            #ifndef WOLFSSL_DUP_CERTPOL
+            #ifndef CI_DUP_CERTPOL
             /* From RFC 5280 section 4.2.1.4 "A certificate policy OID MUST
              * NOT appear more than once in a certificate policies
              * extension". This is a sanity check for duplicates.
@@ -20692,32 +20692,32 @@ exit:
                 if (XMEMCMP(cert->extCertPolicies[i],
                             cert->extCertPolicies[cert->extCertPoliciesNb],
                             MAX_CERTPOL_SZ) == 0) {
-                    WOLFSSL_MSG("Duplicate policy OIDs not allowed");
-                    WOLFSSL_MSG("Use WOLFSSL_DUP_CERTPOL if wanted");
-                    WOLFSSL_ERROR_VERBOSE(CERTPOLICIES_E);
+                    CI_MSG("Duplicate policy OIDs not allowed");
+                    CI_MSG("Use CI_DUP_CERTPOL if wanted");
+                    CI_ERROR_VERBOSE(CERTPOLICIES_E);
                     ret = CERTPOLICIES_E;
                 }
             }
-            #endif /* !defined(WOLFSSL_DUP_CERTPOL) */
+            #endif /* !defined(CI_DUP_CERTPOL) */
             if (ret == 0) {
                 /* Keep count of policies seen. */
                 cert->extCertPoliciesNb++;
             }
             #else
                 (void)data;
-                WOLFSSL_LEAVE("DecodeCertPolicy : unsupported mode", 0);
+                CI_LEAVE("DecodeCertPolicy : unsupported mode", 0);
                 break;
             #endif
         }
 
-        WOLFSSL_LEAVE("DecodeCertPolicy", 0);
+        CI_LEAVE("DecodeCertPolicy", 0);
         return ret;
-    #endif /* WOLFSSL_ASN_TEMPLATE */
+    #endif /* CI_ASN_TEMPLATE */
     }
-#endif /* WOLFSSL_SEP */
+#endif /* CI_SEP */
 
-#ifdef WOLFSSL_SUBJ_DIR_ATTR
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_SUBJ_DIR_ATTR
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for subject dir attribute.
  * X.509: RFC 5280, 4.2.1.8 - Subject Directory Attributes.
  */
@@ -20748,12 +20748,12 @@ enum {
  */
 static int DecodeSubjDirAttr(const byte* input, word32 sz, DecodedCert* cert)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     word32 idx = 0;
     int length = 0;
     int ret = 0;
 
-    WOLFSSL_ENTER("DecodeSubjDirAttr");
+    CI_ENTER("DecodeSubjDirAttr");
 
 #ifdef OPENSSL_ALL
     cert->extSubjDirAttrSrc = input;
@@ -20768,7 +20768,7 @@ static int DecodeSubjDirAttr(const byte* input, word32 sz, DecodedCert* cert)
         /* RFC 5280 4.2.1.8.  Subject Directory Attributes
            If the subjectDirectoryAttributes extension is present, the
            sequence MUST contain at least one entry. */
-        WOLFSSL_ERROR_VERBOSE(ASN_PARSE_E);
+        CI_ERROR_VERBOSE(ASN_PARSE_E);
         return ASN_PARSE_E;
     }
 
@@ -20812,7 +20812,7 @@ static int DecodeSubjDirAttr(const byte* input, word32 sz, DecodedCert* cert)
     word32 idx = 0;
     int length;
 
-    WOLFSSL_ENTER("DecodeSubjDirAttr");
+    CI_ENTER("DecodeSubjDirAttr");
 
     CALLOC_ASNGETDATA(dataASN, subjDirAttrASN_Length, ret, cert->heap);
 
@@ -20851,11 +20851,11 @@ static int DecodeSubjDirAttr(const byte* input, word32 sz, DecodedCert* cert)
     }
     FREE_ASNGETDATA(dataASN, cert->heap);
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
-#endif /* WOLFSSL_SUBJ_DIR_ATTR */
+#endif /* CI_SUBJ_DIR_ATTR */
 
-#ifdef WOLFSSL_SUBJ_INFO_ACC
+#ifdef CI_SUBJ_INFO_ACC
 /* Decode subject information access extension in a certificate.
  *
  * X.509: RFC 5280, 4.2.2.2 - Subject Information Access.
@@ -20875,7 +20875,7 @@ static int DecodeSubjInfoAcc(const byte* input, word32 sz, DecodedCert* cert)
     int length = 0;
     int ret = 0;
 
-    WOLFSSL_ENTER("DecodeSubjInfoAcc");
+    CI_ENTER("DecodeSubjInfoAcc");
 
 #ifdef OPENSSL_ALL
     cert->extSubjAltNameSrc = input;
@@ -20890,7 +20890,7 @@ static int DecodeSubjInfoAcc(const byte* input, word32 sz, DecodedCert* cert)
         /* RFC 5280 4.2.2.2.  Subject Information Access
            If the subjectInformationAccess extension is present, the
            sequence MUST contain at least one entry. */
-        WOLFSSL_ERROR_VERBOSE(ASN_PARSE_E);
+        CI_ERROR_VERBOSE(ASN_PARSE_E);
         return ASN_PARSE_E;
     }
 
@@ -20931,16 +20931,16 @@ static int DecodeSubjInfoAcc(const byte* input, word32 sz, DecodedCert* cert)
 
     if (cert->extSubjInfoAccCaRepo == NULL ||
             cert->extSubjInfoAccCaRepoSz == 0) {
-        WOLFSSL_MSG("SubjectInfoAccess missing an URL.");
+        CI_MSG("SubjectInfoAccess missing an URL.");
         ret = ASN_PARSE_E;
     }
 
-    WOLFSSL_LEAVE("DecodeSubjInfoAcc", ret);
+    CI_LEAVE("DecodeSubjInfoAcc", ret);
     return ret;
 }
-#endif /* WOLFSSL_SUBJ_INFO_ACC */
+#endif /* CI_SUBJ_INFO_ACC */
 
-#ifdef WOLFSSL_DUAL_ALG_CERTS
+#ifdef CI_DUAL_ALG_CERTS
 /* The subject alternative public key is an extension that holds the same thing
  * as a subject public key. */
 static const ASNItem subjAltPubKeyInfoASN[] = {
@@ -20982,7 +20982,7 @@ static int DecodeSubjAltPubKeyInfo(const byte* input, int sz, DecodedCert* cert)
     word32 idx = 0;
     DECL_ASNGETDATA(dataASN, subjAltPubKeyInfoASN_Length);
 
-    WOLFSSL_ENTER("DecodeSubjAltPubKeyInfo");
+    CI_ENTER("DecodeSubjAltPubKeyInfo");
 
     if (ret == 0) {
         CALLOC_ASNGETDATA(dataASN, subjAltPubKeyInfoASN_Length, ret,
@@ -21008,7 +21008,7 @@ static int DecodeSubjAltPubKeyInfo(const byte* input, int sz, DecodedCert* cert)
     }
 
     FREE_ASNGETDATA(dataASN, cert->heap);
-    WOLFSSL_LEAVE("DecodeSubjAltPubKeyInfo", ret);
+    CI_LEAVE("DecodeSubjAltPubKeyInfo", ret);
     return ret;
 }
 
@@ -21044,7 +21044,7 @@ static int DecodeAltSigAlg(const byte* input, int sz, DecodedCert* cert)
     word32 idx = 0;
     DECL_ASNGETDATA(dataASN, altSigAlgASN_Length);
 
-    WOLFSSL_ENTER("DecodeAltSigAlg");
+    CI_ENTER("DecodeAltSigAlg");
 
     if (ret == 0) {
         CALLOC_ASNGETDATA(dataASN, altSigAlgASN_Length, ret, cert->heap);
@@ -21067,7 +21067,7 @@ static int DecodeAltSigAlg(const byte* input, int sz, DecodedCert* cert)
     }
 
     FREE_ASNGETDATA(dataASN, cert->heap);
-    WOLFSSL_LEAVE("DecodeAltSigAlg", ret);
+    CI_LEAVE("DecodeAltSigAlg", ret);
     return ret;
 }
 
@@ -21080,7 +21080,7 @@ static int DecodeAltSigVal(const byte* input, int sz, DecodedCert* cert)
     word32 idx = 0;
     int len = 0;
 
-    WOLFSSL_ENTER("DecodeAltSigVal");
+    CI_ENTER("DecodeAltSigVal");
 
     if (ret == 0) {
         ret = CheckBitString(input, &idx, &len, sz, 1, NULL);
@@ -21091,15 +21091,15 @@ static int DecodeAltSigVal(const byte* input, int sz, DecodedCert* cert)
         cert->altSigValLen = len;
     }
 
-    WOLFSSL_LEAVE("DecodeAltSigVal", ret);
+    CI_LEAVE("DecodeAltSigVal", ret);
     return ret;
 }
-#endif /* WOLFSSL_DUAL_ALG_CERTS */
+#endif /* CI_DUAL_ALG_CERTS */
 
 /* Macro to check if bit is set, if not sets and return success.
     Otherwise returns failure */
 /* Macro required here because bit-field operation */
-#ifndef WOLFSSL_NO_ASN_STRICT
+#ifndef CI_NO_ASN_STRICT
     #define VERIFY_AND_SET_OID(bit) \
         if ((bit) == 0) \
             (bit) = 1; \
@@ -21177,15 +21177,15 @@ static int DecodeExtensionType(const byte* input, word32 length, word32 oid,
         case AUTH_INFO_OID:
             VERIFY_AND_SET_OID(cert->extAuthInfoSet);
             cert->extAuthInfoCrit = critical ? 1 : 0;
-        #ifndef WOLFSSL_ALLOW_CRIT_AIA
+        #ifndef CI_ALLOW_CRIT_AIA
             /* This check is added due to RFC 5280 section 4.2.2.1
             * stating that conforming CA's must mark this extension
             * as non-critical. When parsing extensions check that
             * certificate was made in compliance with this. */
             if (critical) {
-                WOLFSSL_MSG("Critical Authority Information Access is not"
+                CI_MSG("Critical Authority Information Access is not"
                             "allowed");
-                WOLFSSL_MSG("Use macro WOLFSSL_ALLOW_CRIT_AIA if wanted");
+                CI_MSG("Use macro CI_ALLOW_CRIT_AIA if wanted");
                 ret = ASN_CRIT_EXT_E;
             }
         #endif
@@ -21205,14 +21205,14 @@ static int DecodeExtensionType(const byte* input, word32 length, word32 oid,
         case AUTH_KEY_OID:
             VERIFY_AND_SET_OID(cert->extAuthKeyIdSet);
             cert->extAuthKeyIdCrit = critical ? 1 : 0;
-        #ifndef WOLFSSL_ALLOW_CRIT_AKID
+        #ifndef CI_ALLOW_CRIT_AKID
             /* This check is added due to RFC 5280 section 4.2.1.1
              * stating that conforming CA's must mark this extension
              * as non-critical. When parsing extensions check that
              * certificate was made in compliance with this. */
             if (critical) {
-                WOLFSSL_MSG("Critical Auth Key ID is not allowed");
-                WOLFSSL_MSG("Use macro WOLFSSL_ALLOW_CRIT_AKID if wanted");
+                CI_MSG("Critical Auth Key ID is not allowed");
+                CI_MSG("Use macro CI_ALLOW_CRIT_AKID if wanted");
                 ret = ASN_CRIT_EXT_E;
             }
         #endif
@@ -21225,14 +21225,14 @@ static int DecodeExtensionType(const byte* input, word32 length, word32 oid,
         case SUBJ_KEY_OID:
             VERIFY_AND_SET_OID(cert->extSubjKeyIdSet);
             cert->extSubjKeyIdCrit = critical ? 1 : 0;
-        #ifndef WOLFSSL_ALLOW_CRIT_SKID
+        #ifndef CI_ALLOW_CRIT_SKID
             /* This check is added due to RFC 5280 section 4.2.1.2
              * stating that conforming CA's must mark this extension
              * as non-critical. When parsing extensions check that
              * certificate was made in compliance with this. */
             if (critical) {
-                WOLFSSL_MSG("Critical Subject Key ID is not allowed");
-                WOLFSSL_MSG("Use macro WOLFSSL_ALLOW_CRIT_SKID if wanted");
+                CI_MSG("Critical Subject Key ID is not allowed");
+                CI_MSG("Use macro CI_ALLOW_CRIT_SKID if wanted");
                 ret = ASN_CRIT_EXT_E;
             }
         #endif
@@ -21244,23 +21244,23 @@ static int DecodeExtensionType(const byte* input, word32 length, word32 oid,
 
         /* Certificate policies. */
         case CERT_POLICY_OID:
-        #if defined(WOLFSSL_SEP) || defined(WOLFSSL_QT)
+        #if defined(CI_SEP) || defined(CI_QT)
             VERIFY_AND_SET_OID(cert->extCertPolicySet);
             #if defined(OPENSSL_EXTRA) || \
                 defined(OPENSSL_EXTRA_X509_SMALL)
                 cert->extCertPolicyCrit = critical ? 1 : 0;
             #endif
         #endif
-        #if defined(WOLFSSL_SEP) || defined(WOLFSSL_CERT_EXT) || \
-            defined(WOLFSSL_QT)
+        #if defined(CI_SEP) || defined(CI_CERT_EXT) || \
+            defined(CI_QT)
             if (DecodeCertPolicy(input, length, cert) < 0) {
                 ret = ASN_PARSE_E;
             }
         #else
-            WOLFSSL_MSG("Certificate Policy extension not supported.");
-            #ifndef WOLFSSL_NO_ASN_STRICT
+            CI_MSG("Certificate Policy extension not supported.");
+            #ifndef CI_NO_ASN_STRICT
             if (critical) {
-                WOLFSSL_ERROR_VERBOSE(ASN_CRIT_EXT_E);
+                CI_ERROR_VERBOSE(ASN_CRIT_EXT_E);
                 ret = ASN_CRIT_EXT_E;
             }
             #endif
@@ -21288,13 +21288,13 @@ static int DecodeExtensionType(const byte* input, word32 length, word32 oid,
         #ifndef IGNORE_NAME_CONSTRAINTS
         /* Name constraints. */
         case NAME_CONS_OID:
-        #ifndef WOLFSSL_NO_ASN_STRICT
+        #ifndef CI_NO_ASN_STRICT
             /* Verify RFC 5280 Sec 4.2.1.10 rule:
                 "The name constraints extension,
                 which MUST be used only in a CA certificate" */
             if (!cert->isCA) {
-                WOLFSSL_MSG("Name constraints allowed only for CA certs");
-                WOLFSSL_ERROR_VERBOSE(ASN_NAME_INVALID_E);
+                CI_MSG("Name constraints allowed only for CA certs");
+                CI_ERROR_VERBOSE(ASN_NAME_INVALID_E);
                 ret = ASN_NAME_INVALID_E;
             }
         #endif
@@ -21309,7 +21309,7 @@ static int DecodeExtensionType(const byte* input, word32 length, word32 oid,
         /* Inhibit anyPolicy. */
         case INHIBIT_ANY_OID:
             VERIFY_AND_SET_OID(cert->inhibitAnyOidSet);
-            WOLFSSL_MSG("Inhibit anyPolicy extension not supported yet.");
+            CI_MSG("Inhibit anyPolicy extension not supported yet.");
             break;
 
    #ifndef IGNORE_NETSCAPE_CERT_TYPE
@@ -21335,21 +21335,21 @@ static int DecodeExtensionType(const byte* input, word32 length, word32 oid,
             if (DecodePolicyConstraints(&input[idx], (int)length, cert) < 0)
                 return ASN_PARSE_E;
             break;
-    #ifdef WOLFSSL_SUBJ_DIR_ATTR
+    #ifdef CI_SUBJ_DIR_ATTR
         case SUBJ_DIR_ATTR_OID:
             VERIFY_AND_SET_OID(cert->extSubjDirAttrSet);
             if (DecodeSubjDirAttr(&input[idx], length, cert) < 0)
                 return ASN_PARSE_E;
             break;
     #endif
-    #ifdef WOLFSSL_SUBJ_INFO_ACC
+    #ifdef CI_SUBJ_INFO_ACC
         case SUBJ_INFO_ACC_OID:
             VERIFY_AND_SET_OID(cert->extSubjInfoAccSet);
             if (DecodeSubjInfoAcc(&input[idx], length, cert) < 0)
                 return ASN_PARSE_E;
             break;
     #endif
-    #ifdef WOLFSSL_DUAL_ALG_CERTS
+    #ifdef CI_DUAL_ALG_CERTS
         case SUBJ_ALT_PUB_KEY_INFO_OID:
             VERIFY_AND_SET_OID(cert->extSapkiSet);
             if (DecodeSubjAltPubKeyInfo(&input[idx], length, cert) < 0)
@@ -21365,17 +21365,17 @@ static int DecodeExtensionType(const byte* input, word32 length, word32 oid,
             if (DecodeAltSigVal(&input[idx], length, cert) < 0)
                 return ASN_PARSE_E;
             break;
-    #endif /* WOLFSSL_DUAL_ALG_CERTS */
+    #endif /* CI_DUAL_ALG_CERTS */
         default:
             if (isUnknownExt != NULL)
                 *isUnknownExt = 1;
-        #ifndef WOLFSSL_NO_ASN_STRICT
+        #ifndef CI_NO_ASN_STRICT
             /* While it is a failure to not support critical extensions,
              * still parse the certificate ignoring the unsupported
              * extension to allow caller to accept it with the verify
              * callback. */
             if (critical) {
-                WOLFSSL_ERROR_VERBOSE(ASN_CRIT_EXT_E);
+                CI_ERROR_VERBOSE(ASN_CRIT_EXT_E);
                 ret = ASN_CRIT_EXT_E;
             }
         #endif
@@ -21385,7 +21385,7 @@ static int DecodeExtensionType(const byte* input, word32 length, word32 oid,
     return ret;
 }
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for extensions.
  * X.509: RFC 5280, 4.1 - Basic Certificate Fields.
  */
@@ -21424,7 +21424,7 @@ enum {
 #define certExtASN_Length (sizeof(certExtASN) / sizeof(ASNItem))
 #endif
 
-#if defined(WOLFSSL_CUSTOM_OID) && defined(WOLFSSL_ASN_TEMPLATE) \
+#if defined(CI_CUSTOM_OID) && defined(CI_ASN_TEMPLATE) \
     && defined(HAVE_OID_DECODING)
 int wc_SetUnknownExtCallback(DecodedCert* cert,
                              wc_UnknownExtCallback cb) {
@@ -21454,7 +21454,7 @@ int wc_SetUnknownExtCallbackEx(DecodedCert* cert,
  */
 static int DecodeCertExtensions(DecodedCert* cert)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     int ret = 0;
     word32 idx = 0;
     word32 sz = (word32)cert->extensionsSz;
@@ -21465,12 +21465,12 @@ static int DecodeCertExtensions(DecodedCert* cert)
     byte criticalFail = 0;
     byte tag = 0;
 
-    WOLFSSL_ENTER("DecodeCertExtensions");
+    CI_ENTER("DecodeCertExtensions");
 
     if (input == NULL || sz == 0)
         return BAD_FUNC_ARG;
 
-#ifdef WOLFSSL_CERT_REQ
+#ifdef CI_CERT_REQ
     if (!cert->isCSR)
 #endif
     { /* Not included in CSR */
@@ -21479,18 +21479,18 @@ static int DecodeCertExtensions(DecodedCert* cert)
         }
 
         if (tag != ASN_EXTENSIONS) {
-            WOLFSSL_MSG("\tfail: should be an EXTENSIONS");
+            CI_MSG("\tfail: should be an EXTENSIONS");
             return ASN_PARSE_E;
         }
 
         if (GetLength(input, &idx, &length, sz) < 0) {
-            WOLFSSL_MSG("\tfail: invalid length");
+            CI_MSG("\tfail: invalid length");
             return ASN_PARSE_E;
         }
     }
 
     if (GetSequence(input, &idx, &length, sz) < 0) {
-        WOLFSSL_MSG("\tfail: should be a SEQUENCE (1)");
+        CI_MSG("\tfail: should be a SEQUENCE (1)");
         return ASN_PARSE_E;
     }
 
@@ -21498,20 +21498,20 @@ static int DecodeCertExtensions(DecodedCert* cert)
         word32 localIdx;
 
         if (GetSequence(input, &idx, &length, sz) < 0) {
-            WOLFSSL_MSG("\tfail: should be a SEQUENCE");
+            CI_MSG("\tfail: should be a SEQUENCE");
             return ASN_PARSE_E;
         }
 
         oid = 0;
         if ((ret = GetObjectId(input, &idx, &oid, oidCertExtType, sz)) < 0) {
-            WOLFSSL_MSG("\tfail: OBJECT ID");
+            CI_MSG("\tfail: OBJECT ID");
             return ret;
         }
 
         /* check for critical flag */
         critical = 0;
         if ((idx + 1) > (word32)sz) {
-            WOLFSSL_MSG("\tfail: malformed buffer");
+            CI_MSG("\tfail: malformed buffer");
             return BUFFER_E;
         }
 
@@ -21520,7 +21520,7 @@ static int DecodeCertExtensions(DecodedCert* cert)
             if (tag == ASN_BOOLEAN) {
                 ret = GetBoolean(input, &idx, sz);
                 if (ret < 0) {
-                    WOLFSSL_MSG("\tfail: critical boolean");
+                    CI_MSG("\tfail: critical boolean");
                     return ret;
                 }
 
@@ -21531,7 +21531,7 @@ static int DecodeCertExtensions(DecodedCert* cert)
         /* process the extension based on the OID */
         ret = GetOctetString(input, &idx, &length, sz);
         if (ret < 0) {
-            WOLFSSL_MSG("\tfail: bad OCTET STRING");
+            CI_MSG("\tfail: bad OCTET STRING");
             return ret;
         }
 
@@ -21559,14 +21559,14 @@ end:
     int criticalRet = 0;
     int offset = 0;
 
-    WOLFSSL_ENTER("DecodeCertExtensions");
+    CI_ENTER("DecodeCertExtensions");
 
     if (input == NULL || sz == 0)
         ret = BAD_FUNC_ARG;
 
     ALLOC_ASNGETDATA(dataASN, certExtASN_Length, ret, cert->heap);
 
-#ifdef WOLFSSL_CERT_REQ
+#ifdef CI_CERT_REQ
     if (cert->isCSR) {
         offset = CERTEXTHDRASN_IDX_EXTSEQ;
     }
@@ -21600,7 +21600,7 @@ end:
             /* Decode the extension by type. */
             ret = DecodeExtensionType(input + idx, length, oid, critical, cert,
                                       &isUnknownExt);
-#if defined(WOLFSSL_CUSTOM_OID) && defined(HAVE_OID_DECODING)
+#if defined(CI_CUSTOM_OID) && defined(HAVE_OID_DECODING)
             if (isUnknownExt && (cert->unknownExtCallback != NULL ||
                                  cert->unknownExtCallbackEx != NULL)) {
                 word16 decOid[MAX_OID_SZ];
@@ -21612,8 +21612,8 @@ end:
                 if (ret != 0) {
                     /* Should never get here as the extension was successfully
                      * decoded earlier. Something might be corrupted. */
-                    WOLFSSL_MSG("DecodeObjectId() failed. Corruption?");
-                    WOLFSSL_ERROR(ret);
+                    CI_MSG("DecodeObjectId() failed. Corruption?");
+                    CI_ERROR(ret);
                 }
 
                 if ((ret == 0) && (cert->unknownExtCallback != NULL)) {
@@ -21653,7 +21653,7 @@ end:
 #endif
 }
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 
 #if defined(HAVE_RPK)
 /* ASN template for a Raw Public Key certificate defined RFC7250. */
@@ -21916,7 +21916,7 @@ static int DecodeCertInternal(DecodedCert* cert, int verify, int* criticalExt,
         pubKeyEnd = cert->maxIdx;
         ret = GetCertKey(cert, cert->source, &pubKeyOffset, pubKeyEnd);
         if (ret == 0) {
-            WOLFSSL_MSG("Raw Public Key certificate found and parsed");
+            CI_MSG("Raw Public Key certificate found and parsed");
             cert->isRPK = 1;
         }
     }
@@ -21951,7 +21951,7 @@ static int DecodeCertInternal(DecodedCert* cert, int verify, int* criticalExt,
         /* Parse the X509 certificate. */
         ret = GetASN_Items(x509CertASN, dataASN, x509CertASN_Length, 1,
                            cert->source, &cert->srcIdx, cert->maxIdx);
-#ifdef WOLFSSL_CLANG_TIDY
+#ifdef CI_CLANG_TIDY
         /* work around clang-tidy false positive re cert->source. */
         if ((ret == 0) && (cert->source == NULL)) {
             ret = ASN_PARSE_E;
@@ -21960,8 +21960,8 @@ static int DecodeCertInternal(DecodedCert* cert, int verify, int* criticalExt,
     }
     /* Check version is valid/supported - can't be negative. */
     if ((ret == 0) && (version > MAX_X509_VERSION)) {
-        WOLFSSL_MSG("Unexpected certificate version");
-        WOLFSSL_ERROR_VERBOSE(ASN_PARSE_E);
+        CI_MSG("Unexpected certificate version");
+        CI_ERROR_VERBOSE(ASN_PARSE_E);
         ret = ASN_PARSE_E;
     }
     if (ret == 0) {
@@ -21972,13 +21972,13 @@ static int DecodeCertInternal(DecodedCert* cert, int verify, int* criticalExt,
         cert->version = version;
         cert->serialSz = (int)serialSz;
 
-    #if !defined(WOLFSSL_NO_ASN_STRICT) && !defined(WOLFSSL_PYTHON)
+    #if !defined(CI_NO_ASN_STRICT) && !defined(CI_PYTHON)
         /* RFC 5280 section 4.1.2.2 states that non-conforming CAs may issue
          * a negative or zero serial number and should be handled gracefully.
          * Since it is a non-conforming CA that issues a serial of 0 then we
          * treat it as an error here. */
         if (cert->serialSz == 1 && cert->serial[0] == 0) {
-            WOLFSSL_MSG("Error serial number of 0, use WOLFSSL_NO_ASN_STRICT "
+            CI_MSG("Error serial number of 0, use CI_NO_ASN_STRICT "
                 "if wanted");
             ret = ASN_PARSE_E;
         }
@@ -22043,7 +22043,7 @@ static int DecodeCertInternal(DecodedCert* cert, int verify, int* criticalExt,
         /* Make sure 'signature' and 'signatureAlgorithm' are the same. */
         if (dataASN[X509CERTASN_IDX_SIGALGO_OID].data.oid.sum
                 != cert->signatureOID) {
-            WOLFSSL_ERROR_VERBOSE(ASN_SIG_OID_E);
+            CI_ERROR_VERBOSE(ASN_SIG_OID_E);
             ret = ASN_SIG_OID_E;
         }
         /* Parameters not allowed after ECDSA or EdDSA algorithm OID. */
@@ -22053,7 +22053,7 @@ static int DecodeCertInternal(DecodedCert* cert, int verify, int* criticalExt,
                 || (dataASN[X509CERTASN_IDX_SIGALGO_PARAMS].tag != 0)
         #endif
                 ) {
-                WOLFSSL_ERROR_VERBOSE(ASN_PARSE_E);
+                CI_ERROR_VERBOSE(ASN_PARSE_E);
                 ret = ASN_PARSE_E;
             }
         }
@@ -22065,7 +22065,7 @@ static int DecodeCertInternal(DecodedCert* cert, int verify, int* criticalExt,
 
             /* Parameters only with RSA PSS. */
             if (oid != CTC_RSASSAPSS) {
-                WOLFSSL_ERROR_VERBOSE(ASN_PARSE_E);
+                CI_ERROR_VERBOSE(ASN_PARSE_E);
                 ret = ASN_PARSE_E;
             }
             if (ret == 0) {
@@ -22088,7 +22088,7 @@ static int DecodeCertInternal(DecodedCert* cert, int verify, int* criticalExt,
                         cert->source);
                 if ((tbsParamsSz != sigAlgParamsSz) ||
                         (XMEMCMP(tbsParams, sigAlgParams, tbsParamsSz) != 0)) {
-                    WOLFSSL_ERROR_VERBOSE(ASN_PARSE_E);
+                    CI_ERROR_VERBOSE(ASN_PARSE_E);
                     ret = ASN_PARSE_E;
                 }
             }
@@ -22118,8 +22118,8 @@ static int DecodeCertInternal(DecodedCert* cert, int verify, int* criticalExt,
     #ifndef ALLOW_V1_EXTENSIONS
         /* Certificate extensions were only defined in version 2. */
         if (cert->version < 2) {
-            WOLFSSL_MSG("\tv1 and v2 certs not allowed extensions");
-            WOLFSSL_ERROR_VERBOSE(ASN_VERSION_E);
+            CI_MSG("\tv1 and v2 certs not allowed extensions");
+            CI_ERROR_VERBOSE(ASN_VERSION_E);
             ret = ASN_VERSION_E;
         }
     #endif
@@ -22152,7 +22152,7 @@ static int DecodeCertInternal(DecodedCert* cert, int verify, int* criticalExt,
     }
     if (ret == 0) {
         /* Determine if self signed by comparing issuer and subject hashes. */
-    #ifdef WOLFSSL_CERT_REQ
+    #ifdef CI_CERT_REQ
         if (cert->isCSR) {
             cert->selfSigned = 1;
         }
@@ -22225,7 +22225,7 @@ int DecodeCert(DecodedCert* cert, int verify, int* criticalExt)
     return DecodeCertInternal(cert, verify, criticalExt, NULL, 0, 0);
 }
 
-#ifdef WOLFSSL_CERT_REQ
+#ifdef CI_CERT_REQ
 /* ASN.1 template for certificate request Attribute.
  * PKCS #10: RFC 2986, 4.1 - CertificationRequestInfo
  */
@@ -22413,7 +22413,7 @@ static int DecodeCertReqAttributes(DecodedCert* cert, int* criticalExt,
     DECL_ASNGETDATA(dataASN, reqAttrASN_Length);
     int ret = 0;
 
-    WOLFSSL_ENTER("DecodeCertReqAttributes");
+    CI_ENTER("DecodeCertReqAttributes");
 
     ALLOC_ASNGETDATA(dataASN, reqAttrASN_Length, ret, cert->heap);
 
@@ -22541,7 +22541,7 @@ static int DecodeCertReq(DecodedCert* cert, int* criticalExt)
     }
     /* Check version is valid/supported - can't be negative. */
     if ((ret == 0) && (version > MAX_X509_VERSION)) {
-        WOLFSSL_MSG("Unexpected certificate request version");
+        CI_MSG("Unexpected certificate request version");
         ret = ASN_PARSE_E;
     }
     if (ret == 0) {
@@ -22583,15 +22583,15 @@ static int DecodeCertReq(DecodedCert* cert, int* criticalExt)
     return ret;
 }
 
-#endif /* WOLFSSL_CERT_REQ */
+#endif /* CI_CERT_REQ */
 
 #endif
 
 int ParseCert(DecodedCert* cert, int type, int verify, void* cm)
 {
     int   ret;
-#if (!defined(WOLFSSL_NO_MALLOC) && !defined(NO_WOLFSSL_CM_VERIFY)) || \
-    defined(WOLFSSL_DYN_CERT)
+#if (!defined(CI_NO_MALLOC) && !defined(NO_CI_CM_VERIFY)) || \
+    defined(CI_DYN_CERT)
     char* ptr;
 #endif
 
@@ -22599,9 +22599,9 @@ int ParseCert(DecodedCert* cert, int type, int verify, void* cm)
     if (ret < 0)
         return ret;
 
-#if (!defined(WOLFSSL_NO_MALLOC) && !defined(NO_WOLFSSL_CM_VERIFY)) || \
-    defined(WOLFSSL_DYN_CERT)
-    /* cert->subjectCN not stored as copy of WOLFSSL_NO_MALLOC defined */
+#if (!defined(CI_NO_MALLOC) && !defined(NO_CI_CM_VERIFY)) || \
+    defined(CI_DYN_CERT)
+    /* cert->subjectCN not stored as copy of CI_NO_MALLOC defined */
     if (cert->subjectCNLen > 0) {
         ptr = (char*)XMALLOC((size_t)cert->subjectCNLen + 1, cert->heap,
                               DYNAMIC_TYPE_SUBJECT_CN);
@@ -22614,9 +22614,9 @@ int ParseCert(DecodedCert* cert, int type, int verify, void* cm)
     }
 #endif
 
-#if (!defined(WOLFSSL_NO_MALLOC) && !defined(NO_WOLFSSL_CM_VERIFY)) || \
-    defined(WOLFSSL_DYN_CERT)
-    /* cert->publicKey not stored as copy if WOLFSSL_NO_MALLOC defined */
+#if (!defined(CI_NO_MALLOC) && !defined(NO_CI_CM_VERIFY)) || \
+    defined(CI_DYN_CERT)
+    /* cert->publicKey not stored as copy if CI_NO_MALLOC defined */
     if ((cert->keyOID == RSAk
     #ifdef WC_RSA_PSS
          || cert->keyOID == RSAPSSk
@@ -22642,7 +22642,7 @@ int wc_ParseCert(DecodedCert* cert, int type, int verify, void* cm)
 
 #ifdef WOLFCRYPT_ONLY
 
-/* dummy functions, not using wolfSSL so don't need actual ones */
+/* dummy functions, not using cI so don't need actual ones */
 Signer* GetCA(void* signers, byte* hash);
 Signer* GetCA(void* signers, byte* hash)
 {
@@ -22661,7 +22661,7 @@ Signer* GetCAByName(void* signers, byte* hash)
 }
 #endif /* NO_SKID */
 
-#ifdef WOLFSSL_AKID_NAME
+#ifdef CI_AKID_NAME
 Signer* GetCAByAKID(void* vp, const byte* issuer, word32 issuerSz,
         const byte* serial, word32 serialSz);
 Signer* GetCAByAKID(void* vp, const byte* issuer, word32 issuerSz,
@@ -22678,7 +22678,7 @@ Signer* GetCAByAKID(void* vp, const byte* issuer, word32 issuerSz,
 
 #endif /* WOLFCRYPT_ONLY */
 
-#if defined(WOLFSSL_NO_TRUSTED_CERTS_VERIFY) && !defined(NO_SKID)
+#if defined(CI_NO_TRUSTED_CERTS_VERIFY) && !defined(NO_SKID)
 static Signer* GetCABySubjectAndPubKey(DecodedCert* cert, void* cm)
 {
     Signer* ca = NULL;
@@ -22696,8 +22696,8 @@ static Signer* GetCABySubjectAndPubKey(DecodedCert* cert, void* cm)
 }
 #endif
 
-#if defined(WOLFSSL_SMALL_CERT_VERIFY) || defined(OPENSSL_EXTRA)
-#ifdef WOLFSSL_ASN_TEMPLATE
+#if defined(CI_SMALL_CERT_VERIFY) || defined(OPENSSL_EXTRA)
+#ifdef CI_ASN_TEMPLATE
 /* Get the Hash of the Authority Key Identifier from the list of extensions.
  *
  * @param [in]  input   Input data.
@@ -22787,8 +22787,8 @@ static int GetAKIHash(const byte* input, word32 maxIdx, word32 sigOID,
 static int CheckCertSignature_ex(const byte* cert, word32 certSz, void* heap,
         void* cm, const byte* pubKey, word32 pubKeySz, int pubKeyOID, int req)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_ASN_TEMPLATE
+#ifndef CI_SMALL_STACK
     SignatureCtx  sigCtx[1];
 #else
     SignatureCtx* sigCtx;
@@ -22820,7 +22820,7 @@ static int CheckCertSignature_ex(const byte* cert, word32 certSz, void* heap,
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     sigCtx = (SignatureCtx*)XMALLOC(sizeof(*sigCtx), heap, DYNAMIC_TYPE_SIGNATURE);
     if (sigCtx == NULL)
         return MEMORY_E;
@@ -23121,21 +23121,21 @@ static int CheckCertSignature_ex(const byte* cert, word32 certSz, void* heap,
                 sigParamsSz, NULL);
         }
         if (ret != 0) {
-            WOLFSSL_ERROR_VERBOSE(ret);
-            WOLFSSL_MSG("Confirm signature failed");
+            CI_ERROR_VERBOSE(ret);
+            CI_MSG("Confirm signature failed");
         }
     }
 
     FreeSignatureCtx(sigCtx);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if (sigCtx != NULL)
         XFREE(sigCtx, heap, DYNAMIC_TYPE_SIGNATURE);
 #endif
     return ret;
-#else /* WOLFSSL_ASN_TEMPLATE */
+#else /* CI_ASN_TEMPLATE */
     /* X509 ASN.1 template longer than Certificate Request template. */
     DECL_ASNGETDATA(dataASN, x509CertASN_Length);
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
     SignatureCtx  sigCtx[1];
 #else
     SignatureCtx* sigCtx = NULL;
@@ -23236,7 +23236,7 @@ static int CheckCertSignature_ex(const byte* cert, word32 certSz, void* heap,
         }
     }
     else if (ret == 0) {
-#ifndef WOLFSSL_CERT_REQ
+#ifndef CI_CERT_REQ
         ret = NOT_COMPILED_IN;
 #else
         /* Clear dynamic data for certificate request items. */
@@ -23318,7 +23318,7 @@ static int CheckCertSignature_ex(const byte* cert, word32 certSz, void* heap,
     }
 
     if (ret == 0) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         sigCtx = (SignatureCtx*)XMALLOC(sizeof(*sigCtx), heap,
             DYNAMIC_TYPE_SIGNATURE);
         if (sigCtx == NULL) {
@@ -23334,18 +23334,18 @@ static int CheckCertSignature_ex(const byte* cert, word32 certSz, void* heap,
                 (word32)pubKeyOID, sig, sigSz, sigOID, sigParams, sigParamsSz,
                 NULL);
             if (ret != 0) {
-                WOLFSSL_MSG("Confirm signature failed");
+                CI_MSG("Confirm signature failed");
             }
 
             FreeSignatureCtx(sigCtx);
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
             XFREE(sigCtx, heap, DYNAMIC_TYPE_SIGNATURE);
         #endif
         }
     }
 
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 
 /* Call CheckCertSignature_ex using a public key buffer for verification */
@@ -23364,21 +23364,21 @@ int wc_CheckCertSigPubKey(const byte* cert, word32 certSz, void* heap,
                                         pubKeyOID);
 }
 
-#ifdef WOLFSSL_CERT_REQ
+#ifdef CI_CERT_REQ
 int CheckCSRSignaturePubKey(const byte* cert, word32 certSz, void* heap,
         const byte* pubKey, word32 pubKeySz, int pubKeyOID)
 {
     return CheckCertSignature_ex(cert, certSz, heap, NULL,
             pubKey, pubKeySz, pubKeyOID, 1);
 }
-#endif /* WOLFSSL_CERT_REQ */
+#endif /* CI_CERT_REQ */
 
 /* Call CheckCertSignature_ex using a certificate manager (cm) */
 int wc_CheckCertSignature(const byte* cert, word32 certSz, void* heap, void* cm)
 {
     return CheckCertSignature_ex(cert, certSz, heap, cm, NULL, 0, 0, 0);
 }
-#endif /* WOLFSSL_SMALL_CERT_VERIFY || OPENSSL_EXTRA */
+#endif /* CI_SMALL_CERT_VERIFY || OPENSSL_EXTRA */
 
 #if (defined(HAVE_ED25519) && defined(HAVE_ED25519_KEY_IMPORT) || \
     (defined(HAVE_ED448) && defined(HAVE_ED448_KEY_IMPORT)))
@@ -23496,13 +23496,13 @@ Signer* findSignerByName(Signer *list, byte *hash)
 int ParseCertRelative(DecodedCert* cert, int type, int verify, void* cm, Signer *extraCAList)
 {
     int    ret = 0;
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     word32 confirmOID = 0;
-#ifdef WOLFSSL_CERT_REQ
+#ifdef CI_CERT_REQ
     int    len = 0;
 #endif
 #endif
-#if defined(WOLFSSL_RENESAS_TSIP_TLS) || defined(WOLFSSL_RENESAS_FSPSM_TLS)
+#if defined(CI_RENESAS_TSIP_TLS) || defined(CI_RENESAS_FSPSM_TLS)
     int    idx = 0;
 #endif
     byte*  sce_tsip_encRsaKeyIdx;
@@ -23512,13 +23512,13 @@ int ParseCertRelative(DecodedCert* cert, int type, int verify, void* cm, Signer 
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_CERT_REQ
+#ifdef CI_CERT_REQ
     if (type == CERTREQ_TYPE)
         cert->isCSR = 1;
 #endif
 
     if (cert->sigCtx.state == SIG_STATE_BEGIN) {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
         cert->badDate = 0;
         cert->criticalExt = 0;
         if ((ret = DecodeToKey(cert, verify)) < 0) {
@@ -23532,20 +23532,20 @@ int ParseCertRelative(DecodedCert* cert, int type, int verify, void* cm, Signer 
                 return ret;
         }
 
-        WOLFSSL_MSG("Parsed Past Key");
+        CI_MSG("Parsed Past Key");
 #if defined(HAVE_RPK)
         if (cert->isRPK) {
             return ret;
         }
 #endif /* HAVE_RPK */
 
-#ifdef WOLFSSL_CERT_REQ
+#ifdef CI_CERT_REQ
         /* Read attributes */
         if (cert->isCSR) {
             if (GetASNHeader_ex(cert->source,
                     ASN_CONTEXT_SPECIFIC | ASN_CONSTRUCTED, &cert->srcIdx,
                     &len, cert->maxIdx, 1) < 0) {
-                WOLFSSL_MSG("GetASNHeader_ex error");
+                CI_MSG("GetASNHeader_ex error");
                 return ASN_PARSE_E;
             }
 
@@ -23555,7 +23555,7 @@ int ParseCertRelative(DecodedCert* cert, int type, int verify, void* cm, Signer 
                 byte   tag;
 
                 if (attrMaxIdx > cert->maxIdx) {
-                    WOLFSSL_MSG("Attribute length greater than CSR length");
+                    CI_MSG("Attribute length greater than CSR length");
                     return ASN_PARSE_E;
                 }
 
@@ -23564,29 +23564,29 @@ int ParseCertRelative(DecodedCert* cert, int type, int verify, void* cm, Signer 
                      * SEQ -> OID -> SET -> ATTRIBUTE */
                     if (GetSequence(cert->source, &cert->srcIdx, &len,
                             attrMaxIdx) < 0) {
-                        WOLFSSL_MSG("attr GetSequence error");
+                        CI_MSG("attr GetSequence error");
                         return ASN_PARSE_E;
                     }
                     if (GetObjectId(cert->source, &cert->srcIdx, &oid,
                             oidCsrAttrType, attrMaxIdx) < 0) {
-                        WOLFSSL_MSG("attr GetObjectId error");
+                        CI_MSG("attr GetObjectId error");
                         return ASN_PARSE_E;
                     }
                     if (GetSet(cert->source, &cert->srcIdx, &len,
                             attrMaxIdx) < 0) {
-                        WOLFSSL_MSG("attr GetSet error");
+                        CI_MSG("attr GetSet error");
                         return ASN_PARSE_E;
                     }
                     switch (oid) {
                     case PKCS9_CONTENT_TYPE_OID:
                         if (GetHeader(cert->source, &tag,
                                 &cert->srcIdx, &len, attrMaxIdx, 1) < 0) {
-                            WOLFSSL_MSG("attr GetHeader error");
+                            CI_MSG("attr GetHeader error");
                             return ASN_PARSE_E;
                         }
                         if (tag != ASN_PRINTABLE_STRING && tag != ASN_UTF8STRING &&
                                 tag != ASN_IA5_STRING) {
-                            WOLFSSL_MSG("Unsupported attribute value format");
+                            CI_MSG("Unsupported attribute value format");
                             return ASN_PARSE_E;
                         }
                         cert->contentType = (char*)cert->source + cert->srcIdx;
@@ -23596,12 +23596,12 @@ int ParseCertRelative(DecodedCert* cert, int type, int verify, void* cm, Signer 
                     case CHALLENGE_PASSWORD_OID:
                         if (GetHeader(cert->source, &tag,
                                 &cert->srcIdx, &len, attrMaxIdx, 1) < 0) {
-                            WOLFSSL_MSG("attr GetHeader error");
+                            CI_MSG("attr GetHeader error");
                             return ASN_PARSE_E;
                         }
                         if (tag != ASN_PRINTABLE_STRING && tag != ASN_UTF8STRING &&
                                 tag != ASN_IA5_STRING) {
-                            WOLFSSL_MSG("Unsupported attribute value format");
+                            CI_MSG("Unsupported attribute value format");
                             return ASN_PARSE_E;
                         }
                         cert->cPwd = (char*)cert->source + cert->srcIdx;
@@ -23611,12 +23611,12 @@ int ParseCertRelative(DecodedCert* cert, int type, int verify, void* cm, Signer 
                     case SERIAL_NUMBER_OID:
                         if (GetHeader(cert->source, &tag,
                                 &cert->srcIdx, &len, attrMaxIdx, 1) < 0) {
-                            WOLFSSL_MSG("attr GetHeader error");
+                            CI_MSG("attr GetHeader error");
                             return ASN_PARSE_E;
                         }
                         if (tag != ASN_PRINTABLE_STRING && tag != ASN_UTF8STRING &&
                                 tag != ASN_IA5_STRING) {
-                            WOLFSSL_MSG("Unsupported attribute value format");
+                            CI_MSG("Unsupported attribute value format");
                             return ASN_PARSE_E;
                         }
                         cert->sNum = (char*)cert->source + cert->srcIdx;
@@ -23631,7 +23631,7 @@ int ParseCertRelative(DecodedCert* cert, int type, int verify, void* cm, Signer 
                     case DNQUALIFIER_OID:
                         if (GetHeader(cert->source, &tag,
                                 &cert->srcIdx, &len, attrMaxIdx, 1) < 0) {
-                            WOLFSSL_MSG("attr GetHeader error");
+                            CI_MSG("attr GetHeader error");
                             return ASN_PARSE_E;
                         }
                         cert->dnQualifier = (char*)cert->source + cert->srcIdx;
@@ -23641,7 +23641,7 @@ int ParseCertRelative(DecodedCert* cert, int type, int verify, void* cm, Signer 
                     case INITIALS_OID:
                         if (GetHeader(cert->source, &tag,
                                 &cert->srcIdx, &len, attrMaxIdx, 1) < 0) {
-                            WOLFSSL_MSG("attr GetHeader error");
+                            CI_MSG("attr GetHeader error");
                             return ASN_PARSE_E;
                         }
                         cert->initials = (char*)cert->source + cert->srcIdx;
@@ -23651,7 +23651,7 @@ int ParseCertRelative(DecodedCert* cert, int type, int verify, void* cm, Signer 
                     case SURNAME_OID:
                         if (GetHeader(cert->source, &tag,
                                 &cert->srcIdx, &len, attrMaxIdx, 1) < 0) {
-                            WOLFSSL_MSG("attr GetHeader error");
+                            CI_MSG("attr GetHeader error");
                             return ASN_PARSE_E;
                         }
                         cert->surname = (char*)cert->source + cert->srcIdx;
@@ -23661,7 +23661,7 @@ int ParseCertRelative(DecodedCert* cert, int type, int verify, void* cm, Signer 
                     case GIVEN_NAME_OID:
                         if (GetHeader(cert->source, &tag,
                                 &cert->srcIdx, &len, attrMaxIdx, 1) < 0) {
-                            WOLFSSL_MSG("attr GetHeader error");
+                            CI_MSG("attr GetHeader error");
                             return ASN_PARSE_E;
                         }
                         cert->givenName = (char*)cert->source + cert->srcIdx;
@@ -23671,7 +23671,7 @@ int ParseCertRelative(DecodedCert* cert, int type, int verify, void* cm, Signer 
                     case UNSTRUCTURED_NAME_OID:
                         if (GetHeader(cert->source, &tag,
                                 &cert->srcIdx, &len, attrMaxIdx, 1) < 0) {
-                            WOLFSSL_MSG("attr GetHeader error");
+                            CI_MSG("attr GetHeader error");
                             return ASN_PARSE_E;
                         }
                         cert->unstructuredName =
@@ -23696,8 +23696,8 @@ int ParseCertRelative(DecodedCert* cert, int type, int verify, void* cm, Signer 
                         cert->srcIdx += (word32)len;
                         break;
                     default:
-                        WOLFSSL_MSG("Unsupported attribute type");
-                        WOLFSSL_ERROR_VERBOSE(ASN_PARSE_E);
+                        CI_MSG("Unsupported attribute type");
+                        CI_ERROR_VERBOSE(ASN_PARSE_E);
                         return ASN_PARSE_E;
                     }
                 }
@@ -23708,8 +23708,8 @@ int ParseCertRelative(DecodedCert* cert, int type, int verify, void* cm, Signer 
         if (cert->srcIdx < cert->sigIndex) {
         #ifndef ALLOW_V1_EXTENSIONS
             if (cert->version < 2) {
-                WOLFSSL_MSG("\tv1 and v2 certs not allowed extensions");
-                WOLFSSL_ERROR_VERBOSE(ASN_VERSION_E);
+                CI_MSG("\tv1 and v2 certs not allowed extensions");
+                CI_ERROR_VERBOSE(ASN_VERSION_E);
                 return ASN_VERSION_E;
             }
         #endif
@@ -23740,7 +23740,7 @@ int ParseCertRelative(DecodedCert* cert, int type, int verify, void* cm, Signer 
         }
 
         if ((ret = GetSigAlg(cert,
-#ifdef WOLFSSL_CERT_REQ
+#ifdef CI_CERT_REQ
                 !cert->isCSR ? &confirmOID : &cert->signatureOID,
 #else
                 &confirmOID,
@@ -23754,15 +23754,15 @@ int ParseCertRelative(DecodedCert* cert, int type, int verify, void* cm, Signer 
         }
 
         if (confirmOID != cert->signatureOID
-#ifdef WOLFSSL_CERT_REQ
+#ifdef CI_CERT_REQ
                 && !cert->isCSR
 #endif
                 ) {
-            WOLFSSL_ERROR_VERBOSE(ASN_SIG_OID_E);
+            CI_ERROR_VERBOSE(ASN_SIG_OID_E);
             return ASN_SIG_OID_E;
         }
 #else
-#ifdef WOLFSSL_CERT_REQ
+#ifdef CI_CERT_REQ
         if (cert->isCSR) {
             ret = DecodeCertReq(cert, &cert->criticalExt);
             if (ret < 0) {
@@ -23780,7 +23780,7 @@ int ParseCertRelative(DecodedCert* cert, int type, int verify, void* cm, Signer 
                     ret = 0;
             }
             else if (ret < 0) {
-                WOLFSSL_ERROR_VERBOSE(ret);
+                CI_ERROR_VERBOSE(ret);
                 return ret;
             }
 #if defined(HAVE_RPK)
@@ -23797,7 +23797,7 @@ int ParseCertRelative(DecodedCert* cert, int type, int verify, void* cm, Signer 
          *   key usage extension MUST NOT be asserted. */
         if (!cert->isCA && cert->extKeyUsageSet &&
                 (cert->extKeyUsage & KEYUSE_KEY_CERT_SIGN) != 0) {
-            WOLFSSL_ERROR_VERBOSE(KEYUSAGE_E);
+            CI_ERROR_VERBOSE(KEYUSAGE_E);
             return KEYUSAGE_E;
         }
     #endif
@@ -23816,7 +23816,7 @@ int ParseCertRelative(DecodedCert* cert, int type, int verify, void* cm, Signer 
                     cert->extSubjKeyId, HashIdAlg(cert->signatureOID));
             }
             if (ret != 0) {
-                WOLFSSL_ERROR_VERBOSE(ret);
+                CI_ERROR_VERBOSE(ret);
                 return ret;
             }
         }
@@ -23833,7 +23833,7 @@ int ParseCertRelative(DecodedCert* cert, int type, int verify, void* cm, Signer 
     #ifndef NO_SKID
             if (cert->ca == NULL && cert->extAuthKeyIdSet) {
                 cert->ca = GetCA(cm, cert->extAuthKeyId);
-        #ifdef WOLFSSL_AKID_NAME
+        #ifdef CI_AKID_NAME
                 if (cert->ca == NULL) {
                     cert->ca = GetCAByAKID(cm, cert->extAuthKeyIdIssuer,
                         cert->extAuthKeyIdIssuerSz, cert->extAuthKeyIdIssuerSN,
@@ -23854,13 +23854,13 @@ int ParseCertRelative(DecodedCert* cert, int type, int verify, void* cm, Signer 
                 /* If AKID is available then this CA doesn't have the public
                  * key required */
                 if (cert->ca && cert->extAuthKeyIdSet) {
-                    WOLFSSL_MSG("CA SKID doesn't match AKID");
+                    CI_MSG("CA SKID doesn't match AKID");
                     cert->ca = NULL;
                 }
             }
 
             /* OCSP Only: alt lookup using subject and pub key w/o sig check */
-        #ifdef WOLFSSL_NO_TRUSTED_CERTS_VERIFY
+        #ifdef CI_NO_TRUSTED_CERTS_VERIFY
             if (cert->ca == NULL && verify == VERIFY_OCSP) {
                 cert->ca = GetCABySubjectAndPubKey(cert, cm);
                 if (cert->ca) {
@@ -23868,17 +23868,17 @@ int ParseCertRelative(DecodedCert* cert, int type, int verify, void* cm, Signer 
                     goto exit_pcr;
                 }
             }
-        #endif /* WOLFSSL_NO_TRUSTED_CERTS_VERIFY */
+        #endif /* CI_NO_TRUSTED_CERTS_VERIFY */
     #else
             cert->ca = GetCA(cm, cert->issuerHash);
     #endif /* !NO_SKID */
 
             if (cert->ca) {
-                WOLFSSL_MSG("CA found");
+                CI_MSG("CA found");
             }
         }
 
-        /* Set to WOLFSSL_MAX_PATH_LEN by default in InitDecodedCert_ex */
+        /* Set to CI_MAX_PATH_LEN by default in InitDecodedCert_ex */
         if (cert->pathLengthSet)
             cert->maxPathLen = cert->pathLength;
 
@@ -23894,9 +23894,9 @@ int ParseCertRelative(DecodedCert* cert, int type, int verify, void* cm, Signer 
                      * issuer does not allow it. */
                     cert->maxPathLen = 0;
                     if (verify != NO_VERIFY) {
-                        WOLFSSL_MSG("\tNon-entity cert, maxPathLen is 0");
-                        WOLFSSL_MSG("\tmaxPathLen status: ERROR");
-                        WOLFSSL_ERROR_VERBOSE(ASN_PATHLEN_INV_E);
+                        CI_MSG("\tNon-entity cert, maxPathLen is 0");
+                        CI_MSG("\tmaxPathLen status: ERROR");
+                        CI_ERROR_VERBOSE(ASN_PATHLEN_INV_E);
                         return ASN_PATHLEN_INV_E;
                     }
                 }
@@ -23918,7 +23918,7 @@ int ParseCertRelative(DecodedCert* cert, int type, int verify, void* cm, Signer 
         }
         #endif /* HAVE_OCSP */
     }
-#if defined(WOLFSSL_RENESAS_TSIP_TLS) || defined(WOLFSSL_RENESAS_FSPSM_TLS)
+#if defined(CI_RENESAS_TSIP_TLS) || defined(CI_RENESAS_FSPSM_TLS)
     /* prepare for TSIP TLS cert verification API use */
     if (cert->keyOID == RSAk) {
         /* to call TSIP API, it needs keys position info in bytes */
@@ -23928,7 +23928,7 @@ int ParseCertRelative(DecodedCert* cert, int type, int verify, void* cm, Signer 
                                    &cert->sigCtx.CertAtt.pubkey_n_len,
                                    &cert->sigCtx.CertAtt.pubkey_e_start,
                                    &cert->sigCtx.CertAtt.pubkey_e_len)) != 0) {
-            WOLFSSL_MSG("Decoding index from cert failed.");
+            CI_MSG("Decoding index from cert failed.");
             return ret;
         }
         cert->sigCtx.CertAtt.certBegin = cert->certBegin;
@@ -23955,13 +23955,13 @@ int ParseCertRelative(DecodedCert* cert, int type, int verify, void* cm, Signer 
         if (cert->ca) {
             /* TSIP isn't usable */
             if (Renesas_cmn_checkCA(cert->ca->cm_idx) == 0)
-                WOLFSSL_MSG("SCE-TSIP isn't usable because the ca isn't verified "
+                CI_MSG("SCE-TSIP isn't usable because the ca isn't verified "
                             "by TSIP.");
             else if (cert->sigCtx.CertAtt.pubkey_n_len != 256)
-                WOLFSSL_MSG("SCE-TSIP isn't usable because the ca isn't signed by "
+                CI_MSG("SCE-TSIP isn't usable because the ca isn't signed by "
                             "RSA 2048.");
             else
-                WOLFSSL_MSG("SCE-TSIP isn't usable");
+                CI_MSG("SCE-TSIP isn't usable");
         }
         cert->sce_tsip_encRsaKeyIdx = NULL;
     }
@@ -23977,7 +23977,7 @@ int ParseCertRelative(DecodedCert* cert, int type, int verify, void* cm, Signer 
             if (verify == VERIFY || verify == VERIFY_OCSP ||
                                                  verify == VERIFY_SKIP_DATE) {
                 word32 keyOID = cert->ca->keyOID;
-            #if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3)
+            #if defined(CI_SM2) && defined(CI_SM3)
                 if (cert->selfSigned && (cert->signatureOID == CTC_SM3wSM2)) {
                     keyOID = SM2k;
                 }
@@ -23997,16 +23997,16 @@ int ParseCertRelative(DecodedCert* cert, int type, int verify, void* cm, Signer 
                     #endif
                         sce_tsip_encRsaKeyIdx)) != 0) {
                     if (ret != WC_NO_ERR_TRACE(WC_PENDING_E)) {
-                        WOLFSSL_MSG("Confirm signature failed");
+                        CI_MSG("Confirm signature failed");
                     }
-                    WOLFSSL_ERROR_VERBOSE(ret);
+                    CI_ERROR_VERBOSE(ret);
                     return ret;
                 }
 
-            #ifdef WOLFSSL_DUAL_ALG_CERTS
+            #ifdef CI_DUAL_ALG_CERTS
                 if ((ret == 0) && cert->extAltSigAlgSet &&
                     cert->extAltSigValSet) {
-                #ifndef WOLFSSL_SMALL_STACK
+                #ifndef CI_SMALL_STACK
                     byte der[MAX_CERT_VERIFY_SZ];
                 #else
                     byte *der = (byte*)XMALLOC(MAX_CERT_VERIFY_SZ, cert->heap,
@@ -24014,7 +24014,7 @@ int ParseCertRelative(DecodedCert* cert, int type, int verify, void* cm, Signer 
                     if (der == NULL) {
                         ret = MEMORY_E;
                     } else
-                #endif /* ! WOLFSSL_SMALL_STACK */
+                #endif /* ! CI_SMALL_STACK */
                     {
                         ret = wc_GeneratePreTBS(cert, der, MAX_CERT_VERIFY_SZ);
 
@@ -24025,21 +24025,21 @@ int ParseCertRelative(DecodedCert* cert, int type, int verify, void* cm, Signer 
                                     cert->altSigValLen, cert->altSigAlgOID,
                                     NULL, 0, NULL);
                         }
-                #ifdef WOLFSSL_SMALL_STACK
+                #ifdef CI_SMALL_STACK
                         XFREE(der, cert->heap, DYNAMIC_TYPE_DCERT);
-                #endif /* WOLFSSL_SMALL_STACK */
+                #endif /* CI_SMALL_STACK */
 
                         if (ret != 0) {
-                            WOLFSSL_MSG("Confirm alternative signature failed");
-                            WOLFSSL_ERROR_VERBOSE(ret);
+                            CI_MSG("Confirm alternative signature failed");
+                            CI_ERROR_VERBOSE(ret);
                             return ret;
                         }
                         else {
-                            WOLFSSL_MSG("Alt signature has been verified!");
+                            CI_MSG("Alt signature has been verified!");
                         }
                     }
                 }
-            #endif /* WOLFSSL_DUAL_ALG_CERTS */
+            #endif /* CI_DUAL_ALG_CERTS */
             }
         #ifndef IGNORE_NAME_CONSTRAINTS
             if (verify == VERIFY || verify == VERIFY_OCSP ||
@@ -24047,14 +24047,14 @@ int ParseCertRelative(DecodedCert* cert, int type, int verify, void* cm, Signer 
                 /* check that this cert's name is permitted by the signer's
                  * name constraints */
                 if (!ConfirmNameConstraints(cert->ca, cert)) {
-                    WOLFSSL_MSG("Confirm name constraint failed");
-                    WOLFSSL_ERROR_VERBOSE(ASN_NAME_INVALID_E);
+                    CI_MSG("Confirm name constraint failed");
+                    CI_ERROR_VERBOSE(ASN_NAME_INVALID_E);
                     return ASN_NAME_INVALID_E;
                 }
             }
         #endif /* IGNORE_NAME_CONSTRAINTS */
         }
-#ifdef WOLFSSL_CERT_REQ
+#ifdef CI_CERT_REQ
         else if (type == CERTREQ_TYPE) {
             /* try to confirm/verify signature */
             if ((ret = ConfirmSignature(&cert->sigCtx,
@@ -24070,16 +24070,16 @@ int ParseCertRelative(DecodedCert* cert, int type, int verify, void* cm, Signer 
                 #endif
                     sce_tsip_encRsaKeyIdx)) != 0) {
                 if (ret != WC_NO_ERR_TRACE(WC_PENDING_E)) {
-                    WOLFSSL_MSG("Confirm signature failed");
+                    CI_MSG("Confirm signature failed");
                 }
-                WOLFSSL_ERROR_VERBOSE(ret);
+                CI_ERROR_VERBOSE(ret);
                 return ret;
             }
 
-        #ifdef WOLFSSL_DUAL_ALG_CERTS
+        #ifdef CI_DUAL_ALG_CERTS
             if ((ret == 0) && cert->extAltSigAlgSet &&
                 cert->extAltSigValSet) {
-            #ifndef WOLFSSL_SMALL_STACK
+            #ifndef CI_SMALL_STACK
                 byte der[MAX_CERT_VERIFY_SZ];
             #else
                 byte *der = (byte*)XMALLOC(MAX_CERT_VERIFY_SZ, cert->heap,
@@ -24087,7 +24087,7 @@ int ParseCertRelative(DecodedCert* cert, int type, int verify, void* cm, Signer 
                 if (der == NULL) {
                     ret = MEMORY_E;
                 } else
-            #endif /* ! WOLFSSL_SMALL_STACK */
+            #endif /* ! CI_SMALL_STACK */
                 {
                     ret = wc_GeneratePreTBS(cert, der, MAX_CERT_VERIFY_SZ);
 
@@ -24098,44 +24098,44 @@ int ParseCertRelative(DecodedCert* cert, int type, int verify, void* cm, Signer 
                                 cert->altSigValLen, cert->altSigAlgOID,
                                 NULL, 0, NULL);
                     }
-            #ifdef WOLFSSL_SMALL_STACK
+            #ifdef CI_SMALL_STACK
                     XFREE(der, cert->heap, DYNAMIC_TYPE_DCERT);
-            #endif /* WOLFSSL_SMALL_STACK */
+            #endif /* CI_SMALL_STACK */
 
                     if (ret != 0) {
-                        WOLFSSL_MSG("Confirm alternative signature failed");
-                        WOLFSSL_ERROR_VERBOSE(ret);
+                        CI_MSG("Confirm alternative signature failed");
+                        CI_ERROR_VERBOSE(ret);
                         return ret;
                     }
                     else {
-                        WOLFSSL_MSG("Alt signature has been verified!");
+                        CI_MSG("Alt signature has been verified!");
                     }
                 }
             }
-        #endif /* WOLFSSL_DUAL_ALG_CERTS */
+        #endif /* CI_DUAL_ALG_CERTS */
         }
 #endif
         else {
             /* no signer */
-            WOLFSSL_MSG("No CA signer to verify with");
+            CI_MSG("No CA signer to verify with");
             /* If you end up here with error -188,
-             * consider using WOLFSSL_ALT_CERT_CHAINS. */
-#if defined(OPENSSL_ALL) || defined(WOLFSSL_QT)
+             * consider using CI_ALT_CERT_CHAINS. */
+#if defined(OPENSSL_ALL) || defined(CI_QT)
             /* ret needs to be self-signer error for Qt compat */
             if (cert->selfSigned) {
-                WOLFSSL_ERROR_VERBOSE(ASN_SELF_SIGNED_E);
+                CI_ERROR_VERBOSE(ASN_SELF_SIGNED_E);
                 return ASN_SELF_SIGNED_E;
             }
             else
 #endif
             {
-                WOLFSSL_ERROR_VERBOSE(ASN_NO_SIGNER_E);
+                CI_ERROR_VERBOSE(ASN_NO_SIGNER_E);
                 return ASN_NO_SIGNER_E;
             }
         }
     }
 
-#if defined(WOLFSSL_NO_TRUSTED_CERTS_VERIFY) && !defined(NO_SKID)
+#if defined(CI_NO_TRUSTED_CERTS_VERIFY) && !defined(NO_SKID)
 exit_pcr:
 #endif
 
@@ -24143,7 +24143,7 @@ exit_pcr:
         if (verify != VERIFY_SKIP_DATE) {
             return cert->badDate;
         }
-        WOLFSSL_MSG("Date error: Verify option is skipping");
+        CI_MSG("Date error: Verify option is skipping");
     }
 
     if (cert->criticalExt != 0)
@@ -24159,7 +24159,7 @@ int FillSigner(Signer* signer, DecodedCert* cert, int type, DerBuffer *der)
     if (signer == NULL || cert == NULL)
         return BAD_FUNC_ARG;
 
-#ifdef WOLFSSL_DUAL_ALG_CERTS
+#ifdef CI_DUAL_ALG_CERTS
     if (ret == 0 && signer != NULL) {
         if (cert->extSapkiSet && cert->sapkiLen > 0) {
             /* Allocated space for alternative public key. */
@@ -24175,15 +24175,15 @@ int FillSigner(Signer* signer, DecodedCert* cert, int type, DerBuffer *der)
             }
         }
     }
-#endif /* WOLFSSL_DUAL_ALG_CERTS */
+#endif /* CI_DUAL_ALG_CERTS */
 
-#if defined(WOLFSSL_AKID_NAME) || defined(HAVE_CRL)
+#if defined(CI_AKID_NAME) || defined(HAVE_CRL)
     if (ret == 0 && signer != NULL)
         ret = CalcHashId(cert->serial, (word32)cert->serialSz,
                          signer->serialHash);
 #endif
     if (ret == 0 && signer != NULL) {
-    #ifdef WOLFSSL_SIGNER_DER_CERT
+    #ifdef CI_SIGNER_DER_CERT
         ret = AllocDer(&signer->derCert, der->length, der->type, NULL);
     }
     if (ret == 0 && signer != NULL) {
@@ -24263,7 +24263,7 @@ void FreeSigner(Signer* signer, void* heap)
     (void)heap;
     XFREE(signer->name, heap, DYNAMIC_TYPE_SUBJECT_CN);
     XFREE((void*)signer->publicKey, heap, DYNAMIC_TYPE_PUBLIC_KEY);
-#ifdef WOLFSSL_DUAL_ALG_CERTS
+#ifdef CI_DUAL_ALG_CERTS
     XFREE(signer->sapkiDer, heap, DYNAMIC_TYPE_PUBLIC_KEY);
 #endif
 #ifndef IGNORE_NAME_CONSTRAINTS
@@ -24272,7 +24272,7 @@ void FreeSigner(Signer* signer, void* heap)
     if (signer->excludedNames)
         FreeNameSubtrees(signer->excludedNames, heap);
 #endif
-#ifdef WOLFSSL_SIGNER_DER_CERT
+#ifdef CI_SIGNER_DER_CERT
     FreeDer(&signer->derCert);
 #endif
     XFREE(signer, heap, DYNAMIC_TYPE_SIGNER);
@@ -24325,7 +24325,7 @@ void FreeSignerTableType(Signer** table, int rows, byte type, void* heap)
     }
 }
 
-#ifdef WOLFSSL_TRUST_PEER_CERT
+#ifdef CI_TRUST_PEER_CERT
 /* Free an individual trusted peer cert.
  *
  * @param [in, out] tp    Trusted peer certificate object.
@@ -24378,9 +24378,9 @@ void FreeTrustedPeerTable(TrustedPeerCert** table, int rows, void* heap)
         table[i] = NULL;
     }
 }
-#endif /* WOLFSSL_TRUST_PEER_CERT */
+#endif /* CI_TRUST_PEER_CERT */
 
-#if !defined(WOLFSSL_ASN_TEMPLATE) || defined(HAVE_PKCS7)
+#if !defined(CI_ASN_TEMPLATE) || defined(HAVE_PKCS7)
 int SetSerialNumber(const byte* sn, word32 snSz, byte* output,
     word32 outputSz, int maxSnSz)
 {
@@ -24398,7 +24398,7 @@ int SetSerialNumber(const byte* sn, word32 snSz, byte* output,
     /* RFC 5280 - 4.1.2.2:
      *   Serial numbers must be a positive value (and not zero) */
     if (snSzInt == 0) {
-        WOLFSSL_ERROR_VERBOSE(BAD_FUNC_ARG);
+        CI_ERROR_VERBOSE(BAD_FUNC_ARG);
         return BAD_FUNC_ARG;
     }
 
@@ -24426,11 +24426,11 @@ int SetSerialNumber(const byte* sn, word32 snSz, byte* output,
 
     return i;
 }
-#endif /* !WOLFSSL_ASN_TEMPLATE */
+#endif /* !CI_ASN_TEMPLATE */
 
 #endif /* !NO_CERTS */
 
-#if defined(WOLFSSL_ASN_TEMPLATE) || defined(HAVE_PKCS12) || \
+#if defined(CI_ASN_TEMPLATE) || defined(HAVE_PKCS12) || \
     (defined(HAVE_ECC_KEY_EXPORT) && !defined(NO_ASN_CRYPT))
 int SetMyVersion(word32 version, byte* output, int header)
 {
@@ -24451,14 +24451,14 @@ int SetMyVersion(word32 version, byte* output, int header)
 }
 #endif
 
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
 int wc_GetSerialNumber(const byte* input, word32* inOutIdx,
     byte* serial, int* serialSz, word32 maxIdx)
 {
     int result = 0;
     int ret;
 
-    WOLFSSL_ENTER("wc_GetSerialNumber");
+    CI_ENTER("wc_GetSerialNumber");
 
     if (serial == NULL || input == NULL || serialSz == NULL) {
         return BAD_FUNC_ARG;
@@ -24466,7 +24466,7 @@ int wc_GetSerialNumber(const byte* input, word32* inOutIdx,
 
     /* First byte is ASN type */
     if ((*inOutIdx+1) > maxIdx) {
-        WOLFSSL_MSG("Bad idx first");
+        CI_MSG("Bad idx first");
         return BUFFER_E;
     }
 
@@ -24475,8 +24475,8 @@ int wc_GetSerialNumber(const byte* input, word32* inOutIdx,
         return ret;
 
     if (*serialSz > EXTERNAL_SERIAL_SIZE || *serialSz <= 0) {
-        WOLFSSL_MSG("Serial size bad");
-        WOLFSSL_ERROR_VERBOSE(ASN_PARSE_E);
+        CI_MSG("Serial size bad");
+        CI_ERROR_VERBOSE(ASN_PARSE_E);
         return ASN_PARSE_E;
     }
 
@@ -24570,14 +24570,14 @@ void wc_FreeDer(DerBuffer** pDer)
 }
 
 
-#if defined(WOLFSSL_PEM_TO_DER) || defined(WOLFSSL_DER_TO_PEM)
+#if defined(CI_PEM_TO_DER) || defined(CI_DER_TO_PEM)
 
 /* Note: If items added make sure MAX_X509_HEADER_SZ is
     updated to reflect maximum length and pem_struct_min_sz
     to reflect minimum size */
 wcchar BEGIN_CERT           = "-----BEGIN CERTIFICATE-----";
 wcchar END_CERT             = "-----END CERTIFICATE-----";
-#ifdef WOLFSSL_CERT_REQ
+#ifdef CI_CERT_REQ
     wcchar BEGIN_CERT_REQ   = "-----BEGIN CERTIFICATE REQUEST-----";
     wcchar END_CERT_REQ     = "-----END CERTIFICATE REQUEST-----";
 #endif
@@ -24662,7 +24662,7 @@ wcchar END_PUB_KEY          = "-----END PUBLIC KEY-----";
 const int pem_struct_min_sz = XSTR_SIZEOF("-----BEGIN X509 CRL-----"
                                              "-----END X509 CRL-----");
 
-#ifdef WOLFSSL_PEM_TO_DER
+#ifdef CI_PEM_TO_DER
 static WC_INLINE const char* SkipEndOfLineChars(const char* line,
                                                 const char* endOfLine)
 {
@@ -24713,7 +24713,7 @@ int wc_PemGetHeaderFooter(int type, const char** header, const char** footer)
             ret = 0;
             break;
     #endif
-    #ifdef WOLFSSL_CERT_REQ
+    #ifdef CI_CERT_REQ
         case CERTREQ_TYPE:
             if (header) *header = BEGIN_CERT_REQ;
             if (footer) *footer = END_CERT_REQ;
@@ -24752,7 +24752,7 @@ int wc_PemGetHeaderFooter(int type, const char** header, const char** footer)
     #endif
         case RSA_TYPE:
         case PRIVATEKEY_TYPE:
-    #ifdef WOLFSSL_DUAL_ALG_CERTS
+    #ifdef CI_DUAL_ALG_CERTS
         case ALT_PRIVATEKEY_TYPE:
     #endif
             if (header) *header = BEGIN_RSA_PRIV;
@@ -24864,23 +24864,23 @@ int wc_PemGetHeaderFooter(int type, const char** header, const char** footer)
     return ret;
 }
 
-#ifdef WOLFSSL_ENCRYPTED_KEYS
+#ifdef CI_ENCRYPTED_KEYS
 
 static wcchar kProcTypeHeader = "Proc-Type";
 static wcchar kDecInfoHeader = "DEK-Info";
 
-#ifdef WOLFSSL_PEM_TO_DER
+#ifdef CI_PEM_TO_DER
 #ifndef NO_DES3
     static wcchar kEncTypeDes = "DES-CBC";
     static wcchar kEncTypeDes3 = "DES-EDE3-CBC";
 #endif
-#if !defined(NO_AES) && defined(HAVE_AES_CBC) && defined(WOLFSSL_AES_128)
+#if !defined(NO_AES) && defined(HAVE_AES_CBC) && defined(CI_AES_128)
     static wcchar kEncTypeAesCbc128 = "AES-128-CBC";
 #endif
-#if !defined(NO_AES) && defined(HAVE_AES_CBC) && defined(WOLFSSL_AES_192)
+#if !defined(NO_AES) && defined(HAVE_AES_CBC) && defined(CI_AES_192)
     static wcchar kEncTypeAesCbc192 = "AES-192-CBC";
 #endif
-#if !defined(NO_AES) && defined(HAVE_AES_CBC) && defined(WOLFSSL_AES_256)
+#if !defined(NO_AES) && defined(HAVE_AES_CBC) && defined(CI_AES_256)
     static wcchar kEncTypeAesCbc256 = "AES-256-CBC";
 #endif
 
@@ -24915,7 +24915,7 @@ int wc_EncryptedInfoGet(EncryptedInfo* info, const char* cipherInfo)
     }
     else
 #endif /* !NO_DES3 */
-#if !defined(NO_AES) && defined(HAVE_AES_CBC) && defined(WOLFSSL_AES_128)
+#if !defined(NO_AES) && defined(HAVE_AES_CBC) && defined(CI_AES_128)
     if (XSTRCMP(cipherInfo, kEncTypeAesCbc128) == 0) {
         info->cipherType = WC_CIPHER_AES_CBC;
         info->keySz = AES_128_KEY_SIZE;
@@ -24923,7 +24923,7 @@ int wc_EncryptedInfoGet(EncryptedInfo* info, const char* cipherInfo)
     }
     else
 #endif
-#if !defined(NO_AES) && defined(HAVE_AES_CBC) && defined(WOLFSSL_AES_192)
+#if !defined(NO_AES) && defined(HAVE_AES_CBC) && defined(CI_AES_192)
     if (XSTRCMP(cipherInfo, kEncTypeAesCbc192) == 0) {
         info->cipherType = WC_CIPHER_AES_CBC;
         info->keySz = AES_192_KEY_SIZE;
@@ -24931,7 +24931,7 @@ int wc_EncryptedInfoGet(EncryptedInfo* info, const char* cipherInfo)
     }
     else
 #endif
-#if !defined(NO_AES) && defined(HAVE_AES_CBC) && defined(WOLFSSL_AES_256)
+#if !defined(NO_AES) && defined(HAVE_AES_CBC) && defined(CI_AES_256)
     if (XSTRCMP(cipherInfo, kEncTypeAesCbc256) == 0) {
         info->cipherType = WC_CIPHER_AES_CBC;
         info->keySz = AES_256_KEY_SIZE;
@@ -25052,9 +25052,9 @@ int wc_EncryptedInfoParse(EncryptedInfo* info, const char** pBuffer,
 
     return err;
 }
-#endif /* WOLFSSL_PEM_TO_DER */
+#endif /* CI_PEM_TO_DER */
 
-#ifdef WOLFSSL_DER_TO_PEM
+#ifdef CI_DER_TO_PEM
 static int wc_EncryptedInfoAppend(char* dest, int destSz, char* cipherInfo)
 {
     if (cipherInfo != NULL) {
@@ -25075,13 +25075,13 @@ static int wc_EncryptedInfoAppend(char* dest, int destSz, char* cipherInfo)
     }
     return 0;
 }
-#endif /* WOLFSSL_DER_TO_PEM */
-#endif /* WOLFSSL_ENCRYPTED_KEYS */
+#endif /* CI_DER_TO_PEM */
+#endif /* CI_ENCRYPTED_KEYS */
 
-#ifdef WOLFSSL_DER_TO_PEM
+#ifdef CI_DER_TO_PEM
 
 /* Used for compatibility API */
-WOLFSSL_ABI
+CI_ABI
 int wc_DerToPem(const byte* der, word32 derSz,
                 byte* output, word32 outSz, int type)
 {
@@ -25095,7 +25095,7 @@ int wc_DerToPemEx(const byte* der, word32 derSz, byte* output, word32 outSz,
 {
     const char* headerStr = NULL;
     const char* footerStr = NULL;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     char* header = NULL;
     char* footer = NULL;
 #else
@@ -25117,7 +25117,7 @@ int wc_DerToPemEx(const byte* der, word32 derSz, byte* output, word32 outSz,
     if (err != 0)
         return err;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     header = (char*)XMALLOC(headerLen, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     if (header == NULL)
         return MEMORY_E;
@@ -25139,10 +25139,10 @@ int wc_DerToPemEx(const byte* der, word32 derSz, byte* output, word32 outSz,
     XSTRNCAT(header, "\n", 2);
     XSTRNCAT(footer, "\n", 2);
 
-#ifdef WOLFSSL_ENCRYPTED_KEYS
+#ifdef CI_ENCRYPTED_KEYS
     err = wc_EncryptedInfoAppend(header, headerLen, (char*)cipher_info);
     if (err != 0) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(header, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(footer, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     #endif
@@ -25155,21 +25155,21 @@ int wc_DerToPemEx(const byte* der, word32 derSz, byte* output, word32 outSz,
 
     /* if null output and 0 size passed in then return size needed */
     if (!output && outSz == 0) {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(header, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(footer, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
         outLen = 0;
         if ((err = Base64_Encode(der, derSz, NULL, (word32*)&outLen))
                 != WC_NO_ERR_TRACE(LENGTH_ONLY_E)) {
-            WOLFSSL_ERROR_VERBOSE(err);
+            CI_ERROR_VERBOSE(err);
             return err;
         }
         return headerLen + footerLen + outLen;
     }
 
     if (!der || !output) {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(header, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(footer, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -25178,7 +25178,7 @@ int wc_DerToPemEx(const byte* der, word32 derSz, byte* output, word32 outSz,
 
     /* don't even try if outSz too short */
     if (outSz < (word32)headerLen + (word32)footerLen + derSz) {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(header, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(footer, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -25189,40 +25189,40 @@ int wc_DerToPemEx(const byte* der, word32 derSz, byte* output, word32 outSz,
     XMEMCPY(output, header, (size_t)headerLen);
     i = headerLen;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(header, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
     /* body */
     outLen = (int)outSz - (headerLen + footerLen);  /* input to Base64_Encode */
     if ( (err = Base64_Encode(der, derSz, output + i, (word32*)&outLen)) < 0) {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(footer, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
-        WOLFSSL_ERROR_VERBOSE(err);
+        CI_ERROR_VERBOSE(err);
         return err;
     }
     i += outLen;
 
     /* footer */
     if ( (i + footerLen) > (int)outSz) {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(footer, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
         return BAD_FUNC_ARG;
     }
     XMEMCPY(output + i, footer, (size_t)footerLen);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(footer, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
     return outLen + headerLen + footerLen;
 }
 
-#endif /* WOLFSSL_DER_TO_PEM */
+#endif /* CI_DER_TO_PEM */
 
-#ifdef WOLFSSL_PEM_TO_DER
+#ifdef CI_PEM_TO_DER
 
 /* Remove PEM header/footer, convert to ASN1, store any encrypted data
    info->consumed tracks of PEM bytes consumed in case multiple parts */
@@ -25247,7 +25247,7 @@ int PemToDer(const unsigned char* buff, long longSz, int type,
     char        endBuf[PEM_LINE_LEN + 1];   /* add 1 for null terminator */
 #endif
 
-    WOLFSSL_ENTER("PemToDer");
+    CI_ENTER("PemToDer");
 
     /* get PEM header and footer based on type */
     ret = wc_PemGetHeaderFooter(type, &header, &footer);
@@ -25262,7 +25262,7 @@ int PemToDer(const unsigned char* buff, long longSz, int type,
         }
 
         if (type == PRIVATEKEY_TYPE
-#ifdef WOLFSSL_DUAL_ALG_CERTS
+#ifdef CI_DUAL_ALG_CERTS
             || type == ALT_PRIVATEKEY_TYPE
 #endif
            ) {
@@ -25339,7 +25339,7 @@ int PemToDer(const unsigned char* buff, long longSz, int type,
     if (!headerEnd) {
 #ifdef OPENSSL_EXTRA
         if (type == PRIVATEKEY_TYPE
-#ifdef WOLFSSL_DUAL_ALG_CERTS
+#ifdef CI_DUAL_ALG_CERTS
             || type == ALT_PRIVATEKEY_TYPE
 #endif
            ) {
@@ -25365,8 +25365,8 @@ int PemToDer(const unsigned char* buff, long longSz, int type,
                         XSTRNCMP(headerEnd, BEGIN_PRIV_KEY_PREFIX,
                         XSTR_SIZEOF(BEGIN_PRIV_KEY_PREFIX)) != 0 ||
                         beginEnd - headerEnd > PEM_LINE_LEN) {
-                    WOLFSSL_MSG("Couldn't find PEM header");
-                    WOLFSSL_ERROR(ASN_NO_PEM_HEADER);
+                    CI_MSG("Couldn't find PEM header");
+                    CI_ERROR(ASN_NO_PEM_HEADER);
                     return ASN_NO_PEM_HEADER;
                 }
 
@@ -25378,8 +25378,8 @@ int PemToDer(const unsigned char* buff, long longSz, int type,
                                 beginBuf + XSTR_SIZEOF(BEGIN_PRIV_KEY_PREFIX),
                                 (unsigned int)((char*)buff + sz - beginEnd));
                 if (!footer) {
-                    WOLFSSL_MSG("Couldn't find PEM footer");
-                    WOLFSSL_ERROR(ASN_NO_PEM_HEADER);
+                    CI_MSG("Couldn't find PEM footer");
+                    CI_ERROR(ASN_NO_PEM_HEADER);
                     return ASN_NO_PEM_HEADER;
                 }
 
@@ -25387,7 +25387,7 @@ int PemToDer(const unsigned char* buff, long longSz, int type,
                 if (footer > (char*)buff + sz - XSTR_SIZEOF(END_PRIV_KEY_PREFIX)
                         || XSTRNCMP(footer, END_PRIV_KEY_PREFIX,
                             XSTR_SIZEOF(END_PRIV_KEY_PREFIX)) != 0) {
-                    WOLFSSL_MSG("Unexpected footer for PEM");
+                    CI_MSG("Unexpected footer for PEM");
                     return BUFFER_E;
                 }
 
@@ -25404,12 +25404,12 @@ int PemToDer(const unsigned char* buff, long longSz, int type,
         }
 
         if (!headerEnd) {
-            WOLFSSL_MSG("Couldn't find PEM header");
-            WOLFSSL_ERROR(ASN_NO_PEM_HEADER);
+            CI_MSG("Couldn't find PEM header");
+            CI_ERROR(ASN_NO_PEM_HEADER);
             return ASN_NO_PEM_HEADER;
         }
 #else
-        WOLFSSL_MSG("Couldn't find PEM header");
+        CI_MSG("Couldn't find PEM header");
         return ASN_NO_PEM_HEADER;
 #endif
     } else {
@@ -25422,7 +25422,7 @@ int PemToDer(const unsigned char* buff, long longSz, int type,
     if (keyFormat) {
         /* keyFormat is Key_Sum enum */
         if (type == PRIVATEKEY_TYPE
-        #ifdef WOLFSSL_DUAL_ALG_CERTS
+        #ifdef CI_DUAL_ALG_CERTS
             || type == ALT_PRIVATEKEY_TYPE
         #endif
            ) {
@@ -25449,7 +25449,7 @@ int PemToDer(const unsigned char* buff, long longSz, int type,
     #endif
     }
 
-#ifdef WOLFSSL_ENCRYPTED_KEYS
+#ifdef CI_ENCRYPTED_KEYS
     if (info) {
         ret = wc_EncryptedInfoParse(info, &headerEnd,
                                     (size_t)(bufferEnd - headerEnd));
@@ -25458,7 +25458,7 @@ int PemToDer(const unsigned char* buff, long longSz, int type,
         if (info->set)
             encrypted_key = 1;
     }
-#endif /* WOLFSSL_ENCRYPTED_KEYS */
+#endif /* CI_ENCRYPTED_KEYS */
 
     /* find footer */
     footerEnd = XSTRNSTR(headerEnd, footer, (unsigned int)((char*)buff +
@@ -25495,7 +25495,7 @@ int PemToDer(const unsigned char* buff, long longSz, int type,
 
     if (Base64_Decode((byte*)headerEnd, (word32)neededSz,
                       der->buffer, &der->length) < 0) {
-        WOLFSSL_ERROR(BUFFER_E);
+        CI_ERROR(BUFFER_E);
         return BUFFER_E;
     }
 
@@ -25522,22 +25522,22 @@ int PemToDer(const unsigned char* buff, long longSz, int type,
         return 0;
     }
 
-#ifdef WOLFSSL_ENCRYPTED_KEYS
+#ifdef CI_ENCRYPTED_KEYS
     if (encrypted_key || header == BEGIN_ENC_PRIV_KEY) {
         int   passwordSz = NAME_SZ;
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         char* password = NULL;
     #else
         char  password[NAME_SZ];
     #endif
 
         if (!info || !info->passwd_cb) {
-            WOLFSSL_MSG("No password callback set");
-            WOLFSSL_ERROR_VERBOSE(NO_PASSWORD);
+            CI_MSG("No password callback set");
+            CI_ERROR_VERBOSE(NO_PASSWORD);
             return NO_PASSWORD;
         }
 
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         password = (char*)XMALLOC(passwordSz, heap, DYNAMIC_TYPE_STRING);
         if (password == NULL) {
             return MEMORY_E;
@@ -25549,7 +25549,7 @@ int PemToDer(const unsigned char* buff, long longSz, int type,
             info->passwd_userdata);
         if (ret >= 0) {
             passwordSz = ret;
-        #ifdef WOLFSSL_CHECK_MEM_ZERO
+        #ifdef CI_CHECK_MEM_ZERO
             wc_MemZero_Add("PEM password", password, passwordSz);
         #endif
 
@@ -25573,7 +25573,7 @@ int PemToDer(const unsigned char* buff, long longSz, int type,
                     }
                 }
             #else
-                WOLFSSL_ERROR_VERBOSE(NOT_COMPILED_IN);
+                CI_ERROR_VERBOSE(NOT_COMPILED_IN);
                 ret = NOT_COMPILED_IN;
             #endif
             }
@@ -25581,22 +25581,22 @@ int PemToDer(const unsigned char* buff, long longSz, int type,
             else {
                 if (passwordSz == 0) {
                     /* The key is encrypted but does not have a password */
-                    WOLFSSL_MSG("No password for encrypted key");
-                    WOLFSSL_ERROR_VERBOSE(NO_PASSWORD);
+                    CI_MSG("No password for encrypted key");
+                    CI_ERROR_VERBOSE(NO_PASSWORD);
                     ret = NO_PASSWORD;
                 }
                 else {
-                #if ((defined(WOLFSSL_ENCRYPTED_KEYS) && !defined(NO_DES3)) || \
+                #if ((defined(CI_ENCRYPTED_KEYS) && !defined(NO_DES3)) || \
                          (!defined(NO_AES) && defined(HAVE_AES_CBC) && \
                           defined(HAVE_AES_DECRYPT))) && \
-                        !defined(NO_WOLFSSL_SKIP_TRAILING_PAD)
+                        !defined(NO_CI_SKIP_TRAILING_PAD)
                     int     padVal = 0;
                 #endif
 
                     ret = wc_BufferKeyDecrypt(info, der->buffer, der->length,
                         (byte*)password, passwordSz, WC_MD5);
 
-#ifndef NO_WOLFSSL_SKIP_TRAILING_PAD
+#ifndef NO_CI_SKIP_TRAILING_PAD
                 #ifndef NO_DES3
                     if (info->cipherType == WC_CIPHER_DES3) {
                         /* Assuming there is padding:
@@ -25629,7 +25629,7 @@ int PemToDer(const unsigned char* buff, long longSz, int type,
                         }
                     }
                 #endif
-#endif /* !NO_WOLFSSL_SKIP_TRAILING_PAD */
+#endif /* !NO_CI_SKIP_TRAILING_PAD */
                 }
             }
 #ifdef OPENSSL_EXTRA
@@ -25645,13 +25645,13 @@ int PemToDer(const unsigned char* buff, long longSz, int type,
         }
 #endif
 
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(password, heap, DYNAMIC_TYPE_STRING);
-    #elif defined(WOLFSSL_CHECK_MEM_ZERO)
+    #elif defined(CI_CHECK_MEM_ZERO)
         wc_MemZero_Check(password, NAME_SZ);
     #endif
     }
-#endif /* WOLFSSL_ENCRYPTED_KEYS */
+#endif /* CI_ENCRYPTED_KEYS */
 
     return ret;
 }
@@ -25674,7 +25674,7 @@ int wc_PemToDer(const unsigned char* buff, long longSz, int type,
     return ret;
 }
 
-#ifdef WOLFSSL_ENCRYPTED_KEYS
+#ifdef CI_ENCRYPTED_KEYS
 /* our KeyPemToDer password callback, password in userData */
 static int KeyPemToDerPassCb(char* passwd, int sz, int rw, void* userdata)
 {
@@ -25694,20 +25694,20 @@ int wc_KeyPemToDer(const unsigned char* pem, int pemSz,
 {
     int ret;
     DerBuffer* der = NULL;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     EncryptedInfo* info = NULL;
 #else
     EncryptedInfo  info[1];
 #endif
 
-    WOLFSSL_ENTER("wc_KeyPemToDer");
+    CI_ENTER("wc_KeyPemToDer");
 
     if (pem == NULL || (buff != NULL && buffSz <= 0)) {
-        WOLFSSL_MSG("Bad pem der args");
+        CI_MSG("Bad pem der args");
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     info = (EncryptedInfo*)XMALLOC(sizeof(EncryptedInfo), NULL,
                                    DYNAMIC_TYPE_ENCRYPTEDINFO);
     if (info == NULL)
@@ -25715,7 +25715,7 @@ int wc_KeyPemToDer(const unsigned char* pem, int pemSz,
 #endif
 
     XMEMSET(info, 0, sizeof(EncryptedInfo));
-#ifdef WOLFSSL_ENCRYPTED_KEYS
+#ifdef CI_ENCRYPTED_KEYS
     info->passwd_cb = KeyPemToDerPassCb;
     info->passwd_userdata = (void*)pass;
 #else
@@ -25724,15 +25724,15 @@ int wc_KeyPemToDer(const unsigned char* pem, int pemSz,
 
     ret = PemToDer(pem, pemSz, PRIVATEKEY_TYPE, &der, NULL, info, NULL);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(info, NULL, DYNAMIC_TYPE_ENCRYPTEDINFO);
 #endif
 
     if (ret < 0 || der == NULL) {
-        WOLFSSL_MSG("Bad Pem To Der");
+        CI_MSG("Bad Pem To Der");
     }
     else if (buff == NULL) {
-        WOLFSSL_MSG("Return needed der buff length");
+        CI_MSG("Return needed der buff length");
         ret = (int)der->length;
     }
     else if (der->length <= (word32)buffSz) {
@@ -25740,7 +25740,7 @@ int wc_KeyPemToDer(const unsigned char* pem, int pemSz,
         ret = (int)der->length;
     }
     else {
-        WOLFSSL_MSG("Bad der length");
+        CI_MSG("Bad der length");
         ret = BAD_FUNC_ARG;
     }
 
@@ -25756,23 +25756,23 @@ int wc_CertPemToDer(const unsigned char* pem, int pemSz,
     int ret;
     DerBuffer* der = NULL;
 
-    WOLFSSL_ENTER("wc_CertPemToDer");
+    CI_ENTER("wc_CertPemToDer");
 
     if (pem == NULL || buff == NULL || buffSz <= 0) {
-        WOLFSSL_MSG("Bad pem der args");
+        CI_MSG("Bad pem der args");
         return BAD_FUNC_ARG;
     }
 
     if (type != CERT_TYPE && type != CHAIN_CERT_TYPE && type != CA_TYPE &&
             type != CERTREQ_TYPE && type != PKCS7_TYPE) {
-        WOLFSSL_MSG("Bad cert type");
+        CI_MSG("Bad cert type");
         return BAD_FUNC_ARG;
     }
 
 
     ret = PemToDer(pem, pemSz, type, &der, NULL, NULL, NULL);
     if (ret < 0 || der == NULL) {
-        WOLFSSL_MSG("Bad Pem To Der");
+        CI_MSG("Bad Pem To Der");
     }
     else {
         if (der->length <= (word32)buffSz) {
@@ -25780,7 +25780,7 @@ int wc_CertPemToDer(const unsigned char* pem, int pemSz,
             ret = (int)der->length;
         }
         else {
-            WOLFSSL_MSG("Bad der length");
+            CI_MSG("Bad der length");
             ret = BAD_FUNC_ARG;
         }
     }
@@ -25789,12 +25789,12 @@ int wc_CertPemToDer(const unsigned char* pem, int pemSz,
     return ret;
 }
 
-#endif /* WOLFSSL_PEM_TO_DER */
-#endif /* WOLFSSL_PEM_TO_DER || WOLFSSL_DER_TO_PEM */
+#endif /* CI_PEM_TO_DER */
+#endif /* CI_PEM_TO_DER || CI_DER_TO_PEM */
 
 
-#ifdef WOLFSSL_PEM_TO_DER
-#if defined(WOLFSSL_CERT_EXT) || defined(WOLFSSL_PUB_PEM_TO_DER)
+#ifdef CI_PEM_TO_DER
+#if defined(CI_CERT_EXT) || defined(CI_PUB_PEM_TO_DER)
 /* Return bytes written to buff, needed buff size if buff is NULL, or less than
    zero for error */
 int wc_PubKeyPemToDer(const unsigned char* pem, int pemSz,
@@ -25803,19 +25803,19 @@ int wc_PubKeyPemToDer(const unsigned char* pem, int pemSz,
     int ret;
     DerBuffer* der = NULL;
 
-    WOLFSSL_ENTER("wc_PubKeyPemToDer");
+    CI_ENTER("wc_PubKeyPemToDer");
 
     if (pem == NULL || (buff != NULL && buffSz <= 0)) {
-        WOLFSSL_MSG("Bad pem der args");
+        CI_MSG("Bad pem der args");
         return BAD_FUNC_ARG;
     }
 
     ret = PemToDer(pem, pemSz, PUBLICKEY_TYPE, &der, NULL, NULL, NULL);
     if (ret < 0 || der == NULL) {
-        WOLFSSL_MSG("Bad Pem To Der");
+        CI_MSG("Bad Pem To Der");
     }
     else if (buff == NULL) {
-        WOLFSSL_MSG("Return needed der buff length");
+        CI_MSG("Return needed der buff length");
         ret = (int)der->length;
     }
     else if (der->length <= (word32)buffSz) {
@@ -25823,22 +25823,22 @@ int wc_PubKeyPemToDer(const unsigned char* pem, int pemSz,
         ret = (int)der->length;
     }
     else {
-        WOLFSSL_MSG("Bad der length");
+        CI_MSG("Bad der length");
         ret = BAD_FUNC_ARG;
     }
 
     FreeDer(&der);
     return ret;
 }
-#endif /* WOLFSSL_CERT_EXT || WOLFSSL_PUB_PEM_TO_DER */
-#endif /* WOLFSSL_PEM_TO_DER */
+#endif /* CI_CERT_EXT || CI_PUB_PEM_TO_DER */
+#endif /* CI_PEM_TO_DER */
 
-#if !defined(NO_FILESYSTEM) && defined(WOLFSSL_PEM_TO_DER)
+#if !defined(NO_FILESYSTEM) && defined(CI_PEM_TO_DER)
 
-#ifdef WOLFSSL_CERT_GEN
+#ifdef CI_CERT_GEN
 int wc_PemCertToDer_ex(const char* fileName, DerBuffer** der)
 {
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
     byte   staticBuffer[FILE_BUFFER_SIZE];
 #endif
     byte*  fileBuf = NULL;
@@ -25847,7 +25847,7 @@ int wc_PemCertToDer_ex(const char* fileName, DerBuffer** der)
     int    dynamic = 0;
     long   sz      = 0;
 
-    WOLFSSL_ENTER("wc_PemCertToDer");
+    CI_ENTER("wc_PemCertToDer");
 
     if (fileName == NULL) {
         ret = BAD_FUNC_ARG;
@@ -25876,7 +25876,7 @@ int wc_PemCertToDer_ex(const char* fileName, DerBuffer** der)
         }
     }
     if (ret == 0) {
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
         if (sz <= (long)sizeof(staticBuffer))
             fileBuf = staticBuffer;
         else
@@ -25923,13 +25923,13 @@ int wc_PemCertToDer(const char* fileName, unsigned char* derBuf, int derSz)
     }
     return ret;
 }
-#endif /* WOLFSSL_CERT_GEN */
+#endif /* CI_CERT_GEN */
 
-#if defined(WOLFSSL_CERT_EXT) || defined(WOLFSSL_PUB_PEM_TO_DER)
+#if defined(CI_CERT_EXT) || defined(CI_PUB_PEM_TO_DER)
 /* load pem public key from file into der buffer, return der size or error */
 int wc_PemPubKeyToDer_ex(const char* fileName, DerBuffer** der)
 {
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
     byte   staticBuffer[FILE_BUFFER_SIZE];
 #endif
     byte*  fileBuf = NULL;
@@ -25938,7 +25938,7 @@ int wc_PemPubKeyToDer_ex(const char* fileName, DerBuffer** der)
     long   sz      = 0;
     XFILE  file    = XBADFILE;
 
-    WOLFSSL_ENTER("wc_PemPubKeyToDer");
+    CI_ENTER("wc_PemPubKeyToDer");
 
     if (fileName == NULL) {
         ret = BAD_FUNC_ARG;
@@ -25967,7 +25967,7 @@ int wc_PemPubKeyToDer_ex(const char* fileName, DerBuffer** der)
         }
     }
     if (ret == 0) {
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
         if (sz <= (long)sizeof(staticBuffer))
             fileBuf = staticBuffer;
         else
@@ -26016,9 +26016,9 @@ int wc_PemPubKeyToDer(const char* fileName,
     }
     return ret;
 }
-#endif /* WOLFSSL_CERT_EXT || WOLFSSL_PUB_PEM_TO_DER */
+#endif /* CI_CERT_EXT || CI_PUB_PEM_TO_DER */
 
-#endif /* !NO_FILESYSTEM && WOLFSSL_PEM_TO_DER */
+#endif /* !NO_FILESYSTEM && CI_PEM_TO_DER */
 
 /* Get public key in DER format from a populated DecodedCert struct.
  *
@@ -26048,7 +26048,7 @@ int wc_GetPubKeyDerFromCert(struct DecodedCert* cert,
     }
 
     if (cert->publicKey == NULL) {
-        WOLFSSL_MSG("DecodedCert does not contain public key\n");
+        CI_MSG("DecodedCert does not contain public key\n");
         return BAD_FUNC_ARG;
     }
 
@@ -26060,7 +26060,7 @@ int wc_GetPubKeyDerFromCert(struct DecodedCert* cert,
 
     if (ret == 0) {
         if (cert->pubKeySize > *derKeySz) {
-            WOLFSSL_MSG("Output buffer not large enough for public key DER");
+            CI_MSG("Output buffer not large enough for public key DER");
             ret = BAD_FUNC_ARG;
         }
         else {
@@ -26072,7 +26072,7 @@ int wc_GetPubKeyDerFromCert(struct DecodedCert* cert,
     return ret;
 }
 
-#ifdef WOLFSSL_FPKI
+#ifdef CI_FPKI
 /* Search through list for first matching alt name of the same type
  * If 'current' is null then the search starts at the head of the list
  * otherwise the search starts from the node after 'current' alt name.
@@ -26164,11 +26164,11 @@ int wc_GetFASCNFromCert(struct DecodedCert* cert, byte* fascn, word32* fascnSz)
 
     return ret;
 }
-#endif /* WOLFSSL_FPKI */
+#endif /* CI_FPKI */
 
-#if !defined(NO_RSA) && (defined(WOLFSSL_CERT_GEN) || \
-    defined(WOLFSSL_KCAPI_RSA) || \
-    ((defined(WOLFSSL_KEY_GEN) || defined(OPENSSL_EXTRA))))
+#if !defined(NO_RSA) && (defined(CI_CERT_GEN) || \
+    defined(CI_KCAPI_RSA) || \
+    ((defined(CI_KEY_GEN) || defined(OPENSSL_EXTRA))))
 /* USER RSA ifdef portions used instead of refactor in consideration for
    possible fips build */
 /* Encode a public RSA key to output.
@@ -26191,7 +26191,7 @@ int wc_GetFASCNFromCert(struct DecodedCert* cert, byte* fascn, word32* fascnSz)
 static int SetRsaPublicKey(byte* output, RsaKey* key, int outLen,
                            int with_header)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     int  nSz, eSz;
     word32 seqSz, algoSz = 0, headSz = 0, bitStringSz = 0, idx;
     byte seq[MAX_SEQ_SZ];
@@ -26303,7 +26303,7 @@ static int SetRsaPublicKey(byte* output, RsaKey* key, int outLen,
 
     FREE_ASNSETDATA(dataASN, key->heap);
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 
 /* Calculate size of encoded public RSA key in bytes.
@@ -26350,12 +26350,12 @@ int wc_RsaKeyToPublicDer_ex(RsaKey* key, byte* output, word32 inLen,
     return SetRsaPublicKey(output, key, (int)inLen, with_header);
 }
 
-#endif /* !NO_RSA && (WOLFSSL_CERT_GEN || WOLFSSL_KCAPI_RSA ||
-            ((OPENSSL_EXTRA || WOLFSSL_KEY_GEN))) */
+#endif /* !NO_RSA && (CI_CERT_GEN || CI_KCAPI_RSA ||
+            ((OPENSSL_EXTRA || CI_KEY_GEN))) */
 #endif /* NO_CERTS */
 
-#if (defined(WOLFSSL_KEY_GEN) || defined(OPENSSL_EXTRA) || \
-     defined(WOLFSSL_KCAPI_RSA) || defined(WOLFSSL_SE050)) && \
+#if (defined(CI_KEY_GEN) || defined(OPENSSL_EXTRA) || \
+     defined(CI_KCAPI_RSA) || defined(CI_SE050)) && \
      !defined(NO_RSA)
 
 /* Encode private RSA key in DER format.
@@ -26371,7 +26371,7 @@ int wc_RsaKeyToPublicDer_ex(RsaKey* key, byte* output, word32 inLen,
  */
 int wc_RsaKeyToDer(RsaKey* key, byte* output, word32 inLen)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     int ret = 0, i;
     int mpSz;
     word32 seqSz = 0, verSz = 0, intTotalLen = 0, outLen = 0;
@@ -26379,7 +26379,7 @@ int wc_RsaKeyToDer(RsaKey* key, byte* output, word32 inLen)
     byte  seq[MAX_SEQ_SZ];
     byte  ver[MAX_VERSION_SZ];
     mp_int* keyInt;
-#ifndef WOLFSSL_NO_MALLOC
+#ifndef CI_NO_MALLOC
     word32 rawLen;
     byte* tmps[RSA_INTS];
 #endif
@@ -26390,7 +26390,7 @@ int wc_RsaKeyToDer(RsaKey* key, byte* output, word32 inLen)
     if (key->type != RSA_PRIVATE)
         return BAD_FUNC_ARG;
 
-#ifndef WOLFSSL_NO_MALLOC
+#ifndef CI_NO_MALLOC
     for (i = 0; i < RSA_INTS; i++)
         tmps[i] = NULL;
 #endif
@@ -26401,7 +26401,7 @@ int wc_RsaKeyToDer(RsaKey* key, byte* output, word32 inLen)
         ret = mp_unsigned_bin_size(keyInt);
         if (ret < 0)
             break;
-#ifndef WOLFSSL_NO_MALLOC
+#ifndef CI_NO_MALLOC
         rawLen = (word32)ret + 1;
         ret = 0;
         if (output != NULL) {
@@ -26449,7 +26449,7 @@ int wc_RsaKeyToDer(RsaKey* key, byte* output, word32 inLen)
 
         for (i = 0; i < RSA_INTS; i++) {
 /* copy from tmps if we have malloc, otherwise re-export with buffer */
-#ifndef WOLFSSL_NO_MALLOC
+#ifndef CI_NO_MALLOC
             XMEMCPY(output + j, tmps[i], sizes[i]);
             j += sizes[i];
 #else
@@ -26469,7 +26469,7 @@ int wc_RsaKeyToDer(RsaKey* key, byte* output, word32 inLen)
         }
     }
 
-#ifndef WOLFSSL_NO_MALLOC
+#ifndef CI_NO_MALLOC
     for (i = 0; i < RSA_INTS; i++) {
         if (tmps[i])
             XFREE(tmps[i], key->heap, DYNAMIC_TYPE_RSA);
@@ -26521,11 +26521,11 @@ int wc_RsaKeyToDer(RsaKey* key, byte* output, word32 inLen)
 #endif
 }
 
-#endif /* (WOLFSSL_KEY_GEN || OPENSSL_EXTRA) && !NO_RSA */
+#endif /* (CI_KEY_GEN || OPENSSL_EXTRA) && !NO_RSA */
 
 #ifndef NO_CERTS
 
-#ifdef WOLFSSL_CERT_GEN
+#ifdef CI_CERT_GEN
 
 /* Initialize and Set Certificate defaults:
    version    = 3 (0x2)
@@ -26538,7 +26538,7 @@ int wc_RsaKeyToDer(RsaKey* key, byte* output, word32 inLen)
 */
 int wc_InitCert_ex(Cert* cert, void* heap, int devId)
 {
-#ifdef WOLFSSL_MULTI_ATTRIB
+#ifdef CI_MULTI_ATTRIB
     int i = 0;
 #endif
     if (cert == NULL) {
@@ -26564,7 +26564,7 @@ int wc_InitCert_ex(Cert* cert, void* heap, int devId)
     cert->issuer.streetEnc = CTC_UTF8;
     cert->issuer.localityEnc = CTC_UTF8;
     cert->issuer.surEnc = CTC_UTF8;
-#ifdef WOLFSSL_CERT_NAME_ALL
+#ifdef CI_CERT_NAME_ALL
     cert->issuer.givenNameEnc = CTC_UTF8;
     cert->issuer.initialsEnc = CTC_UTF8;
     cert->issuer.dnQualifierEnc = CTC_UTF8;
@@ -26576,7 +26576,7 @@ int wc_InitCert_ex(Cert* cert, void* heap, int devId)
     cert->issuer.serialDevEnc = CTC_PRINTABLE;
     cert->issuer.userIdEnc = CTC_UTF8;
     cert->issuer.postalCodeEnc = CTC_UTF8;
-#ifdef WOLFSSL_CERT_EXT
+#ifdef CI_CERT_EXT
     cert->issuer.busCatEnc = CTC_UTF8;
     cert->issuer.joiCEnc = CTC_UTF8;
     cert->issuer.joiStEnc = CTC_UTF8;
@@ -26587,7 +26587,7 @@ int wc_InitCert_ex(Cert* cert, void* heap, int devId)
     cert->subject.streetEnc = CTC_UTF8;
     cert->subject.localityEnc = CTC_UTF8;
     cert->subject.surEnc = CTC_UTF8;
-#ifdef WOLFSSL_CERT_NAME_ALL
+#ifdef CI_CERT_NAME_ALL
     cert->subject.givenNameEnc = CTC_UTF8;
     cert->subject.initialsEnc = CTC_UTF8;
     cert->subject.dnQualifierEnc = CTC_UTF8;
@@ -26599,18 +26599,18 @@ int wc_InitCert_ex(Cert* cert, void* heap, int devId)
     cert->subject.serialDevEnc = CTC_PRINTABLE;
     cert->subject.userIdEnc = CTC_UTF8;
     cert->subject.postalCodeEnc = CTC_UTF8;
-#ifdef WOLFSSL_CERT_EXT
+#ifdef CI_CERT_EXT
     cert->subject.busCatEnc = CTC_UTF8;
     cert->subject.joiCEnc = CTC_UTF8;
     cert->subject.joiStEnc = CTC_UTF8;
 #endif
 
-#ifdef WOLFSSL_MULTI_ATTRIB
+#ifdef CI_MULTI_ATTRIB
     for (i = 0; i < CTC_MAX_ATTRIB; i++) {
         cert->issuer.name[i].type   = CTC_UTF8;
         cert->subject.name[i].type  = CTC_UTF8;
     }
-#endif /* WOLFSSL_MULTI_ATTRIB */
+#endif /* CI_MULTI_ATTRIB */
 
     cert->heap = heap;
     (void)devId; /* future */
@@ -26618,13 +26618,13 @@ int wc_InitCert_ex(Cert* cert, void* heap, int devId)
     return 0;
 }
 
-WOLFSSL_ABI
+CI_ABI
 int wc_InitCert(Cert* cert)
 {
     return wc_InitCert_ex(cert, NULL, INVALID_DEVID);
 }
 
-WOLFSSL_ABI
+CI_ABI
 Cert* wc_CertNew(void* heap)
 {
     Cert* certNew;
@@ -26641,7 +26641,7 @@ Cert* wc_CertNew(void* heap)
     return certNew;
 }
 
-WOLFSSL_ABI
+CI_ABI
 void  wc_CertFree(Cert* cert)
 {
     if (cert) {
@@ -26665,10 +26665,10 @@ typedef struct DerCert {
     byte publicKey[MAX_PUBLIC_KEY_SZ]; /* rsa public key encoded */
     byte ca[MAX_CA_SZ];                /* basic constraint CA true size */
     byte extensions[MAX_EXTENSIONS_SZ]; /* all extensions */
-#ifdef WOLFSSL_CERT_EXT
+#ifdef CI_CERT_EXT
     byte skid[MAX_KID_SZ];             /* Subject Key Identifier extension */
     byte akid[MAX_KID_SZ
-#ifdef WOLFSSL_AKID_NAME
+#ifdef CI_AKID_NAME
               + sizeof(CertName) + CTC_SERIAL_SIZE
 #endif
               ]; /* Authority Key Identifier extension */
@@ -26680,13 +26680,13 @@ typedef struct DerCert {
     byte certPolicies[MAX_CERTPOL_NB*MAX_CERTPOL_SZ]; /* Certificate Policies */
     byte crlInfo[CTC_MAX_CRLINFO_SZ];  /* CRL Distribution Points */
 #endif
-#ifdef WOLFSSL_CERT_REQ
+#ifdef CI_CERT_REQ
     byte attrib[MAX_ATTRIB_SZ];        /* Cert req attributes encoded */
-    #ifdef WOLFSSL_CUSTOM_OID
+    #ifdef CI_CUSTOM_OID
     byte extCustom[MAX_ATTRIB_SZ];     /* Encoded user oid and value */
     #endif
 #endif
-#ifdef WOLFSSL_ALT_NAMES
+#ifdef CI_ALT_NAMES
     byte altNames[CTC_MAX_ALT_SIZE];   /* Alternative Names encoded */
 #endif
     int  sizeSz;                       /* encoded size length */
@@ -26698,7 +26698,7 @@ typedef struct DerCert {
     int  validitySz;                   /* encoded validity length */
     int  publicKeySz;                  /* encoded public key length */
     int  caSz;                         /* encoded CA extension length */
-#ifdef WOLFSSL_CERT_EXT
+#ifdef CI_CERT_EXT
     int  skidSz;                       /* encoded SKID extension length */
     int  akidSz;                       /* encoded SKID extension length */
     int  keyUsageSz;                   /* encoded KeyUsage extension length */
@@ -26710,22 +26710,22 @@ typedef struct DerCert {
     int  certPoliciesSz;               /* encoded CertPolicies extension length*/
     int  crlInfoSz;                    /* encoded CRL Dist Points length */
 #endif
-#ifdef WOLFSSL_ALT_NAMES
+#ifdef CI_ALT_NAMES
     int  altNamesSz;                   /* encoded AltNames extension length */
 #endif
     int  extensionsSz;                 /* encoded extensions total length */
     int  total;                        /* total encoded lengths */
-#ifdef WOLFSSL_CERT_REQ
+#ifdef CI_CERT_REQ
     int  attribSz;
-    #ifdef WOLFSSL_CUSTOM_OID
+    #ifdef CI_CUSTOM_OID
     int  extCustomSz;
     #endif
 #endif
 } DerCert;
 
 
-#ifdef WOLFSSL_CERT_REQ
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_CERT_REQ
+#ifndef CI_ASN_TEMPLATE
 
 /* Write a set header to output */
 static word32 SetPrintableString(word32 len, byte* output)
@@ -26741,14 +26741,14 @@ static word32 SetUTF8String(word32 len, byte* output)
 }
 
 #endif
-#endif /* WOLFSSL_CERT_REQ */
+#endif /* CI_CERT_REQ */
 
 
-#ifndef WOLFSSL_CERT_GEN_CACHE
-/* wc_SetCert_Free is only public when WOLFSSL_CERT_GEN_CACHE is not defined */
+#ifndef CI_CERT_GEN_CACHE
+/* wc_SetCert_Free is only public when CI_CERT_GEN_CACHE is not defined */
 static
 #endif
-WOLFSSL_ABI
+CI_ABI
 void wc_SetCert_Free(Cert* cert)
 {
     if (cert != NULL) {
@@ -26797,9 +26797,9 @@ static int wc_SetCert_LoadDer(Cert* cert, const byte* der, word32 derSz,
     return ret;
 }
 
-#endif /* WOLFSSL_CERT_GEN */
+#endif /* CI_CERT_GEN */
 
-#ifdef WOLFSSL_CERT_GEN
+#ifdef CI_CERT_GEN
 
 #ifndef NO_ASN_TIME
 static WC_INLINE byte itob(int number)
@@ -26837,14 +26837,14 @@ static void SetTime(struct tm* date, byte* output)
 }
 #endif
 
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
 
 /* Copy Dates from cert, return bytes written */
 static int CopyValidity(byte* output, Cert* cert)
 {
     word32 seqSz;
 
-    WOLFSSL_ENTER("CopyValidity");
+    CI_ENTER("CopyValidity");
 
     /* headers and output */
     seqSz = SetSequence((word32)(cert->beforeDateSz + cert->afterDateSz),
@@ -26857,7 +26857,7 @@ static int CopyValidity(byte* output, Cert* cert)
     return (int)seqSz + cert->beforeDateSz + cert->afterDateSz;
 }
 
-#endif /* !WOLFSSL_ASN_TEMPLATE */
+#endif /* !CI_ASN_TEMPLATE */
 
 
 /* Simple name OID size. */
@@ -26869,7 +26869,7 @@ static const byte nameOid[][NAME_OID_SZ] = {
     { 0x55, 0x04, ASN_STATE_NAME },
     { 0x55, 0x04, ASN_STREET_ADDR },
     { 0x55, 0x04, ASN_LOCALITY_NAME },
-#ifdef WOLFSSL_CERT_NAME_ALL
+#ifdef CI_CERT_NAME_ALL
     { 0x55, 0x04, ASN_NAME },
     { 0x55, 0x04, ASN_GIVEN_NAME },
     { 0x55, 0x04, ASN_INITIALS },
@@ -26882,13 +26882,13 @@ static const byte nameOid[][NAME_OID_SZ] = {
     { 0x55, 0x04, ASN_ORGUNIT_NAME },
     { 0x55, 0x04, ASN_COMMON_NAME },
     { 0x55, 0x04, ASN_SERIAL_NUMBER },
-#ifdef WOLFSSL_CERT_EXT
+#ifdef CI_CERT_EXT
     { 0x55, 0x04, ASN_BUS_CAT },
 #endif
     { 0x55, 0x04, ASN_POSTAL_CODE },
     { 0x00, 0x00, ASN_EMAIL_NAME},       /* not actual OID - see attrEmailOid */
     { 0x00, 0x00, ASN_USER_ID},          /* not actual OID - see uidOid */
-#ifdef WOLFSSL_CUSTOM_OID
+#ifdef CI_CUSTOM_OID
     { 0x00, 0x00, ASN_CUSTOM_NAME} /* OID comes from CertOidField */
 #endif
 };
@@ -26916,7 +26916,7 @@ const char* GetOneCertName(CertName* name, int idx)
        return name->street;
     case ASN_LOCALITY_NAME:
        return name->locality;
-#ifdef WOLFSSL_CERT_NAME_ALL
+#ifdef CI_CERT_NAME_ALL
     case ASN_NAME:
        return name->dnName;
     case ASN_GIVEN_NAME:
@@ -26925,7 +26925,7 @@ const char* GetOneCertName(CertName* name, int idx)
        return name->initials;
     case ASN_DNQUALIFIER:
        return name->dnQualifier;
-#endif /* WOLFSSL_CERT_NAME_ALL */
+#endif /* CI_CERT_NAME_ALL */
     case ASN_SUR_NAME:
        return name->sur;
     case ASN_ORG_NAME:
@@ -26942,11 +26942,11 @@ const char* GetOneCertName(CertName* name, int idx)
        return name->postalCode;
     case ASN_EMAIL_NAME:
        return name->email;
-#ifdef WOLFSSL_CERT_EXT
+#ifdef CI_CERT_EXT
     case ASN_BUS_CAT:
        return name->busCat;
 #endif
-#ifdef WOLFSSL_CUSTOM_OID
+#ifdef CI_CUSTOM_OID
     case ASN_CUSTOM_NAME:
         return (const char*)name->custom.val;
 #endif
@@ -26969,7 +26969,7 @@ static char GetNameType(CertName* name, int idx)
        return name->streetEnc;
     case ASN_LOCALITY_NAME:
        return name->localityEnc;
-#ifdef WOLFSSL_CERT_NAME_ALL
+#ifdef CI_CERT_NAME_ALL
     case ASN_NAME:
        return name->dnNameEnc;
     case ASN_GIVEN_NAME:
@@ -26978,7 +26978,7 @@ static char GetNameType(CertName* name, int idx)
        return name->initialsEnc;
     case ASN_DNQUALIFIER:
        return name->dnQualifierEnc;
-#endif /* WOLFSSL_CERT_NAME_ALL */
+#endif /* CI_CERT_NAME_ALL */
     case ASN_SUR_NAME:
        return name->surEnc;
     case ASN_ORG_NAME:
@@ -26995,11 +26995,11 @@ static char GetNameType(CertName* name, int idx)
        return name->postalCodeEnc;
     case ASN_EMAIL_NAME:
        return 0; /* special */
-#ifdef WOLFSSL_CERT_EXT
+#ifdef CI_CERT_EXT
     case ASN_BUS_CAT:
        return name->busCatEnc;
 #endif
-#ifdef WOLFSSL_CUSTOM_OID
+#ifdef CI_CUSTOM_OID
     case ASN_CUSTOM_NAME:
         return name->custom.enc;
 #endif
@@ -27008,7 +27008,7 @@ static char GetNameType(CertName* name, int idx)
     }
 }
 
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
 /*
  Extensions ::= SEQUENCE OF Extension
 
@@ -27145,8 +27145,8 @@ static int SetBC(byte* out, word32 outSz)
 #endif
 
 
-#ifdef WOLFSSL_CERT_EXT
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_CERT_EXT
+#ifndef CI_ASN_TEMPLATE
 /* encode OID and associated value, return total bytes written */
 static int SetOidValue(byte* out, word32 outSz, const byte *oid, word32 oidSz,
                        byte *in, word32 inSz)
@@ -27236,7 +27236,7 @@ static int SetAKID(byte* output, word32 outSz, byte *input, word32 length,
     if (output == NULL || input == NULL)
         return BAD_FUNC_ARG;
 
-#ifdef WOLFSSL_AKID_NAME
+#ifdef CI_AKID_NAME
     if (rawAkid) {
         enc_val = input;
         enc_valSz = length;
@@ -27308,7 +27308,7 @@ static int SetOjectIdValue(byte* output, word32 outSz, word32* idx,
 }
 #endif
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for extended key usage.
  * X.509: RFC 5280, 4.2.12 - Extended Key Usage
  * Dynamic creation of template for encoding.
@@ -27337,12 +27337,12 @@ struct {
 
 #define EKU_OID_LO      1
 #define EKU_OID_HI      6
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 
 /* encode Extended Key Usage (RFC 5280 4.2.1.12), return total bytes written */
 static int SetExtKeyUsage(Cert* cert, byte* output, word32 outSz, byte input)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     word32 idx = 0, oidListSz = 0, totalSz;
     int ret = 0;
     const byte extkeyusage_oid[] = { 0x06, 0x03, 0x55, 0x1d, 0x25 };
@@ -27379,7 +27379,7 @@ static int SetExtKeyUsage(Cert* cert, byte* output, word32 outSz, byte input)
         if (input & EXTKEYUSE_OCSP_SIGN)
             ret |= SetOjectIdValue(output, outSz, &idx,
                 extExtKeyUsageOcspSignOid, sizeof(extExtKeyUsageOcspSignOid));
-    #ifdef WOLFSSL_EKU_OID
+    #ifdef CI_EKU_OID
         /* iterate through OID values */
         if (input & EXTKEYUSE_USER) {
             int i, sz;
@@ -27391,7 +27391,7 @@ static int SetExtKeyUsage(Cert* cert, byte* output, word32 outSz, byte input)
                 }
             }
         }
-    #endif /* WOLFSSL_EKU_OID */
+    #endif /* CI_EKU_OID */
     }
     if (ret != 0)
         return ASN_PARSE_E;
@@ -27429,7 +27429,7 @@ static int SetExtKeyUsage(Cert* cert, byte* output, word32 outSz, byte input)
     int ret = 0;
     int sz = 0;
 
-#ifdef WOLFSSL_EKU_OID
+#ifdef CI_EKU_OID
     cnt += CTC_MAX_EKU_NB;
 #endif
 
@@ -27478,7 +27478,7 @@ static int SetExtKeyUsage(Cert* cert, byte* output, word32 outSz, byte input)
                     asnIdx++;
                 }
             }
-        #ifdef WOLFSSL_EKU_OID
+        #ifdef CI_EKU_OID
             if (input & EXTKEYUSE_USER) {
                 /* Iterate through OID values */
                 for (i = 0; i < CTC_MAX_EKU_NB; i++) {
@@ -27494,7 +27494,7 @@ static int SetExtKeyUsage(Cert* cert, byte* output, word32 outSz, byte input)
                     }
                 }
             }
-        #endif /* WOLFSSL_EKU_OID */
+        #endif /* CI_EKU_OID */
             (void)cert;
         }
 
@@ -27528,7 +27528,7 @@ static int SetExtKeyUsage(Cert* cert, byte* output, word32 outSz, byte input)
 }
 
 #ifndef IGNORE_NETSCAPE_CERT_TYPE
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
 static int SetNsCertType(Cert* cert, byte* output, word32 outSz, byte input)
 {
     word32 idx;
@@ -27575,7 +27575,7 @@ static int SetNsCertType(Cert* cert, byte* output, word32 outSz, byte input)
 #endif
 #endif
 
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
 static int SetCRLInfo(Cert* cert, byte* output, word32 outSz, byte* input,
                       int inSz)
 {
@@ -27621,7 +27621,7 @@ static int SetCertificatePolicies(byte *output,
                                   word16 nb_certpol,
                                   void* heap)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     byte    oid[MAX_OID_SZ];
     byte    der_oid[MAX_CERTPOL_NB][MAX_OID_SZ];
     byte    out[MAX_CERTPOL_SZ];
@@ -27713,12 +27713,12 @@ static int SetCertificatePolicies(byte *output,
     return ret;
 #endif
 }
-#endif /* WOLFSSL_CERT_EXT */
+#endif /* CI_CERT_EXT */
 
 
-#ifdef WOLFSSL_ALT_NAMES
+#ifdef CI_ALT_NAMES
 
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
 /* encode Alternative Names, return total bytes written */
 static int SetAltNames(byte *output, word32 outSz,
         const byte *input, word32 length, int critical)
@@ -27767,7 +27767,7 @@ static int SetAltNames(byte *output, word32 outSz,
 
     return (int)idx;
 }
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 
 
 int FlattenAltNames(byte* output, word32 outputSz, const DNS_entry* names)
@@ -27775,7 +27775,7 @@ int FlattenAltNames(byte* output, word32 outputSz, const DNS_entry* names)
     word32 idx;
     const DNS_entry* curName;
     word32 namesSz = 0;
-#ifdef WOLFSSL_ALT_NAMES_NO_REV
+#ifdef CI_ALT_NAMES_NO_REV
     word32 i;
 #endif
 
@@ -27797,14 +27797,14 @@ int FlattenAltNames(byte* output, word32 outputSz, const DNS_entry* names)
         return BUFFER_E;
 
     idx = SetSequence(namesSz, output);
-#ifdef WOLFSSL_ALT_NAMES_NO_REV
+#ifdef CI_ALT_NAMES_NO_REV
     namesSz += idx;
     i = namesSz;
 #endif
 
     curName = names;
     do {
-#ifdef WOLFSSL_ALT_NAMES_NO_REV
+#ifdef CI_ALT_NAMES_NO_REV
         word32 len = SetLength(curName->len, NULL);
         idx = i - curName->len - len - 1;
         i = idx;
@@ -27816,22 +27816,22 @@ int FlattenAltNames(byte* output, word32 outputSz, const DNS_entry* names)
         idx++;
         idx += SetLength((word32)curName->len, output + idx);
         XMEMCPY(output + idx, curName->name, (size_t)curName->len);
-#ifndef WOLFSSL_ALT_NAMES_NO_REV
+#ifndef CI_ALT_NAMES_NO_REV
         idx += (word32)curName->len;
 #endif
         curName = curName->next;
     } while (curName != NULL);
 
-#ifdef WOLFSSL_ALT_NAMES_NO_REV
+#ifdef CI_ALT_NAMES_NO_REV
     idx = namesSz;
 #endif
     return (int)idx;
 }
 
-#endif /* WOLFSSL_ALT_NAMES */
-#endif /* WOLFSSL_CERT_GEN */
+#endif /* CI_ALT_NAMES */
+#endif /* CI_CERT_GEN */
 
-#if defined(WOLFSSL_CERT_GEN) || defined(OPENSSL_EXTRA) || defined(OPENSSL_EXTRA_X509_SMALL)
+#if defined(CI_CERT_GEN) || defined(OPENSSL_EXTRA) || defined(OPENSSL_EXTRA_X509_SMALL)
 /* Simple domain name OID size. */
 #define DN_OID_SZ     3
 
@@ -27847,7 +27847,7 @@ int FlattenAltNames(byte* output, word32 outputSz, const DNS_entry* names)
 static int EncodeName(EncodedName* name, const char* nameStr,
                     byte nameTag, byte type, byte emailTag, CertName* cname)
 {
-#if !defined(WOLFSSL_ASN_TEMPLATE)
+#if !defined(CI_ASN_TEMPLATE)
     word32 idx = 0;
     /* bottom up */
     byte firstLen[1 + MAX_LENGTH_SZ];
@@ -27865,7 +27865,7 @@ static int EncodeName(EncodedName* name, const char* nameStr,
     }
 
     thisLen = strLen = (word32)XSTRLEN(nameStr);
-#ifdef WOLFSSL_CUSTOM_OID
+#ifdef CI_CUSTOM_OID
     if (type == ASN_CUSTOM_NAME) {
         if (cname == NULL || cname->custom.oidSz == 0) {
             name->used = 0;
@@ -27884,8 +27884,8 @@ static int EncodeName(EncodedName* name, const char* nameStr,
 
     /* Restrict country code size */
     if (type == ASN_COUNTRY_NAME && strLen != CTC_COUNTRY_SIZE) {
-        WOLFSSL_MSG("Country code size error");
-        WOLFSSL_ERROR_VERBOSE(ASN_COUNTRY_SIZE_E);
+        CI_MSG("Country code size error");
+        CI_ERROR_VERBOSE(ASN_COUNTRY_SIZE_E);
         return ASN_COUNTRY_SIZE_E;
     }
 
@@ -27908,13 +27908,13 @@ static int EncodeName(EncodedName* name, const char* nameStr,
             thisLen += (int)sizeof(fvrtDrk);
             firstSz  = (int)sizeof(fvrtDrk);
             break;
-    #ifdef WOLFSSL_CUSTOM_OID
+    #ifdef CI_CUSTOM_OID
         case ASN_CUSTOM_NAME:
             thisLen += cname->custom.oidSz;
             firstSz = cname->custom.oidSz;
             break;
     #endif
-    #ifdef WOLFSSL_CERT_REQ
+    #ifdef CI_CERT_REQ
         case ASN_CONTENT_TYPE:
             thisLen += (int)sizeof(attrPkcs9ContentTypeOid);
             firstSz  = (int)sizeof(attrPkcs9ContentTypeOid);
@@ -27975,7 +27975,7 @@ static int EncodeName(EncodedName* name, const char* nameStr,
             /* str type */
             name->encoded[idx++] = nameTag;
             break;
-    #ifdef WOLFSSL_CUSTOM_OID
+    #ifdef CI_CUSTOM_OID
         case ASN_CUSTOM_NAME:
             XMEMCPY(name->encoded + idx, cname->custom.oid,
                     cname->custom.oidSz);
@@ -27984,7 +27984,7 @@ static int EncodeName(EncodedName* name, const char* nameStr,
             name->encoded[idx++] = nameTag;
             break;
     #endif
-    #ifdef WOLFSSL_CERT_REQ
+    #ifdef CI_CERT_REQ
         case ASN_CONTENT_TYPE:
             XMEMCPY(name->encoded + idx, attrPkcs9ContentTypeOid,
                     sizeof(attrPkcs9ContentTypeOid));
@@ -28028,7 +28028,7 @@ static int EncodeName(EncodedName* name, const char* nameStr,
         ret = BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_CUSTOM_OID
+#ifdef CI_CUSTOM_OID
     if (ret == 0 && type == ASN_CUSTOM_NAME) {
         if (cname == NULL || cname->custom.oidSz == 0) {
             name->used = 0;
@@ -28069,14 +28069,14 @@ static int EncodeName(EncodedName* name, const char* nameStr,
                 oid = fvrtDrk;
                 oidSz = sizeof(fvrtDrk);
                 break;
-        #ifdef WOLFSSL_CUSTOM_OID
+        #ifdef CI_CUSTOM_OID
             case ASN_CUSTOM_NAME:
                 nameSz = cname->custom.valSz;
                 oid = cname->custom.oid;
                 oidSz = cname->custom.oidSz;
                 break;
         #endif
-        #ifdef WOLFSSL_CERT_REQ
+        #ifdef CI_CERT_REQ
             case ASN_CONTENT_TYPE:
                 oid = attrPkcs9ContentTypeOid;
                 oidSz = sizeof(attrPkcs9ContentTypeOid);
@@ -28119,7 +28119,7 @@ static int EncodeName(EncodedName* name, const char* nameStr,
 
     FREE_ASNSETDATA(dataASN, NULL);
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 
 /* canonical encoding one attribute of the name (issuer/subject)
@@ -28138,9 +28138,9 @@ int wc_EncodeNameCanonical(EncodedName* name, const char* nameStr,
     return EncodeName(name, nameStr, (byte)nameType, type,
         ASN_UTF8STRING, NULL);
 }
-#endif /* WOLFSSL_CERT_GEN || OPENSSL_EXTRA || OPENSSL_EXTRA_X509_SMALL */
+#endif /* CI_CERT_GEN || OPENSSL_EXTRA || OPENSSL_EXTRA_X509_SMALL */
 
-#if (defined(WOLFSSL_CERT_GEN) && defined(WOLFSSL_CERT_EXT)) || \
+#if (defined(CI_CERT_GEN) && defined(CI_CERT_EXT)) || \
     (defined(OPENSSL_ALL) || defined(OPENSSL_EXTRA))
 
 /* Convert key usage string (comma delimited, null terminated) to word16
@@ -28266,7 +28266,7 @@ int ParseExtKeyUsageStr(const char* value, byte* extKeyUsage, void* heap)
 
 #endif /* (CERT_GEN && CERT_EXT) || (OPENSSL_ALL || OPENSSL_EXTRA) */
 
-#ifdef WOLFSSL_CERT_GEN
+#ifdef CI_CERT_GEN
 /* Encodes one attribute of the name (issuer/subject)
  * call we_EncodeName_ex with 0x16, IA5String for email type
  * name     structure to hold result of encoding
@@ -28283,7 +28283,7 @@ int wc_EncodeName(EncodedName* name, const char* nameStr, char nameType,
         ASN_IA5_STRING, NULL);
 }
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 static void SetRdnItems(ASNItem* namesASN, ASNSetData* dataASN, const byte* oid,
     word32 oidSz, byte tag, const byte* data, word32 sz)
 {
@@ -28293,7 +28293,7 @@ static void SetRdnItems(ASNItem* namesASN, ASNSetData* dataASN, const byte* oid,
     SetASN_Buffer(&dataASN[RDNASN_IDX_ATTR_VAL], data, sz);
 }
 
-#ifdef WOLFSSL_MULTI_ATTRIB
+#ifdef CI_MULTI_ATTRIB
 static int FindMultiAttrib(CertName* name, int id, int* idx)
 {
     int i;
@@ -28330,7 +28330,7 @@ static int SetNameRdnItems(ASNSetData* dataASN, ASNItem* namesASN,
     int         idx;
     int         ret = 0;
     word32      nameLen[NAME_ENTRIES];
-#ifdef WOLFSSL_MULTI_ATTRIB
+#ifdef CI_MULTI_ATTRIB
     int         j;
 #endif
 
@@ -28344,7 +28344,7 @@ static int SetNameRdnItems(ASNSetData* dataASN, ASNItem* namesASN,
     for (i = 0; i < NAME_ENTRIES; i++) {
         int type = GetCertNameId(i);
 
-    #ifdef WOLFSSL_MULTI_ATTRIB
+    #ifdef CI_MULTI_ATTRIB
         j = -1;
         /* Put DomainComponents before OrgUnitName. */
         while (FindMultiAttrib(name, type, &j)) {
@@ -28353,7 +28353,7 @@ static int SetNameRdnItems(ASNSetData* dataASN, ASNItem* namesASN,
             }
             if (dataASN != NULL && namesASN != NULL) {
                 if (idx > maxIdx - (int)rdnASN_Length) {
-                    WOLFSSL_MSG("Wanted to write more ASN than allocated");
+                    CI_MSG("Wanted to write more ASN than allocated");
                     ret = BUFFER_E;
                     break;
                 }
@@ -28372,7 +28372,7 @@ static int SetNameRdnItems(ASNSetData* dataASN, ASNItem* namesASN,
         if (nameLen[i] > 0) {
             if (dataASN != NULL) {
                 if (idx > maxIdx - (int)rdnASN_Length) {
-                    WOLFSSL_MSG("Wanted to write more ASN than allocated");
+                    CI_MSG("Wanted to write more ASN than allocated");
                     ret = BUFFER_E;
                     break;
                 }
@@ -28396,7 +28396,7 @@ static int SetNameRdnItems(ASNSetData* dataASN, ASNItem* namesASN,
                         (const byte*)GetOneCertName(name, i), nameLen[i]);
                 }
                 else if (type == ASN_CUSTOM_NAME) {
-                #ifdef WOLFSSL_CUSTOM_OID
+                #ifdef CI_CUSTOM_OID
                     SetRdnItems(namesASN + idx, dataASN + idx, name->custom.oid,
                         name->custom.oidSz, name->custom.enc,
                         name->custom.val, name->custom.valSz);
@@ -28412,7 +28412,7 @@ static int SetNameRdnItems(ASNSetData* dataASN, ASNItem* namesASN,
             idx += (int)rdnASN_Length;
         }
 
-    #ifdef WOLFSSL_MULTI_ATTRIB
+    #ifdef CI_MULTI_ATTRIB
         j = -1;
         /* Write all other attributes of this type. */
         while (FindMultiAttrib(name, type, &j)) {
@@ -28421,7 +28421,7 @@ static int SetNameRdnItems(ASNSetData* dataASN, ASNItem* namesASN,
             }
             if (dataASN != NULL && namesASN != NULL) {
                 if (idx > maxIdx - (int)rdnASN_Length) {
-                    WOLFSSL_MSG("Wanted to write more ASN than allocated");
+                    CI_MSG("Wanted to write more ASN than allocated");
                     ret = BUFFER_E;
                     break;
                 }
@@ -28445,16 +28445,16 @@ static int SetNameRdnItems(ASNSetData* dataASN, ASNItem* namesASN,
 /* encode CertName into output, return total bytes written */
 int SetNameEx(byte* output, word32 outputSz, CertName* name, void* heap)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     int ret;
     int i;
     word32 idx, totalBytes = 0;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     EncodedName* names = NULL;
 #else
     EncodedName  names[NAME_ENTRIES];
 #endif
-#ifdef WOLFSSL_MULTI_ATTRIB
+#ifdef CI_MULTI_ATTRIB
     EncodedName addNames[CTC_MAX_ATTRIB];
     int j, type;
 #endif
@@ -28465,7 +28465,7 @@ int SetNameEx(byte* output, word32 outputSz, CertName* name, void* heap)
     if (outputSz < 3)
         return BUFFER_E;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     names = (EncodedName*)XMALLOC(sizeof(EncodedName) * NAME_ENTRIES, NULL,
                                                        DYNAMIC_TYPE_TMP_BUFFER);
     if (names == NULL)
@@ -28478,25 +28478,25 @@ int SetNameEx(byte* output, word32 outputSz, CertName* name, void* heap)
         ret = EncodeName(&names[i], nameStr, (byte)GetNameType(name, i),
                           GetCertNameId(i), ASN_IA5_STRING, name);
         if (ret < 0) {
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
             XFREE(names, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         #endif
-            WOLFSSL_MSG("EncodeName failed");
+            CI_MSG("EncodeName failed");
             return BUFFER_E;
         }
         totalBytes += (word32)ret;
     }
-#ifdef WOLFSSL_MULTI_ATTRIB
+#ifdef CI_MULTI_ATTRIB
     for (i = 0; i < CTC_MAX_ATTRIB; i++) {
         if (name->name[i].sz > 0) {
             ret = EncodeName(&addNames[i], name->name[i].value,
                              (byte)name->name[i].type, (byte)name->name[i].id,
                         ASN_IA5_STRING, NULL);
             if (ret < 0) {
-            #ifdef WOLFSSL_SMALL_STACK
+            #ifdef CI_SMALL_STACK
                 XFREE(names, NULL, DYNAMIC_TYPE_TMP_BUFFER);
             #endif
-                WOLFSSL_MSG("EncodeName on multiple attributes failed");
+                CI_MSG("EncodeName on multiple attributes failed");
                 return BUFFER_E;
             }
             totalBytes += (word32)ret;
@@ -28505,29 +28505,29 @@ int SetNameEx(byte* output, word32 outputSz, CertName* name, void* heap)
             addNames[i].used = 0;
         }
     }
-#endif /* WOLFSSL_MULTI_ATTRIB */
+#endif /* CI_MULTI_ATTRIB */
 
     /* header */
     idx = SetSequence(totalBytes, output);
     totalBytes += idx;
     if (totalBytes > WC_ASN_NAME_MAX) {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(names, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
-        WOLFSSL_MSG("Total Bytes is greater than WC_ASN_NAME_MAX");
+        CI_MSG("Total Bytes is greater than WC_ASN_NAME_MAX");
         return BUFFER_E;
     }
 
     for (i = 0; i < NAME_ENTRIES; i++) {
-    #ifdef WOLFSSL_MULTI_ATTRIB
+    #ifdef CI_MULTI_ATTRIB
         type = GetCertNameId(i);
         for (j = 0; j < CTC_MAX_ATTRIB; j++) {
             if (name->name[j].sz > 0 && type == name->name[j].id) {
                 if (outputSz < idx + (word32)addNames[j].totalLen) {
-                #ifdef WOLFSSL_SMALL_STACK
+                #ifdef CI_SMALL_STACK
                     XFREE(names, NULL, DYNAMIC_TYPE_TMP_BUFFER);
                 #endif
-                    WOLFSSL_MSG("Not enough space left for DC value");
+                    CI_MSG("Not enough space left for DC value");
                     return BUFFER_E;
                 }
 
@@ -28536,11 +28536,11 @@ int SetNameEx(byte* output, word32 outputSz, CertName* name, void* heap)
                 idx += (word32)addNames[j].totalLen;
             }
         }
-    #endif /* WOLFSSL_MULTI_ATTRIB */
+    #endif /* CI_MULTI_ATTRIB */
 
         if (names[i].used) {
             if (outputSz < idx + (word32)names[i].totalLen) {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
                 XFREE(names, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
                 return BUFFER_E;
@@ -28551,7 +28551,7 @@ int SetNameEx(byte* output, word32 outputSz, CertName* name, void* heap)
         }
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(names, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
     (void)heap;
@@ -28598,7 +28598,7 @@ int SetNameEx(byte* output, word32 outputSz, CertName* name, void* heap)
         if (ret == (int)items)
             ret = 0;
         else if (ret > 0) {
-            WOLFSSL_MSG("SetNameRdnItems returned different length");
+            CI_MSG("SetNameRdnItems returned different length");
             ret = BUFFER_E;
         }
     }
@@ -28634,7 +28634,7 @@ int SetName(byte* output, word32 outputSz, CertName* name)
     return SetNameEx(output, outputSz, name, NULL);
 }
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 static int EncodePublicKey(int keyType, byte* output, int outLen,
                            RsaKey* rsaKey, ecc_key* eccKey,
                            ed25519_key* ed25519Key, ed448_key* ed448Key,
@@ -28697,7 +28697,7 @@ static int EncodePublicKey(int keyType, byte* output, int outLen,
             }
             break;
     #endif /* HAVE_FALCON */
-    #if defined(HAVE_DILITHIUM) && !defined(WOLFSSL_DILITHIUM_NO_ASN1)
+    #if defined(HAVE_DILITHIUM) && !defined(CI_DILITHIUM_NO_ASN1)
         case DILITHIUM_LEVEL2_KEY:
         case DILITHIUM_LEVEL3_KEY:
         case DILITHIUM_LEVEL5_KEY:
@@ -28783,7 +28783,7 @@ static const ASNItem static_certExtsASN[] = {
 /* CRLINFO_SEQ   */    { 0, ASN_SEQUENCE, 1, 1, 0 },
 /* CRLINFO_OID   */        { 1, ASN_OBJECT_ID, 0, 0, 0 },
 /* CRLINFO_STR   */        { 1, ASN_OCTET_STRING, 0, 0, 0 },
-#ifdef WOLFSSL_DUAL_ALG_CERTS
+#ifdef CI_DUAL_ALG_CERTS
 /* SAPKI_SEQ     */    { 0, ASN_SEQUENCE, 1, 1, 0 },
 /* SAPKI_OID     */        { 1, ASN_OBJECT_ID, 0, 0, 0 },
 /* SAPKI_STR     */        { 1, ASN_OCTET_STRING, 0, 0, 0 },
@@ -28793,7 +28793,7 @@ static const ASNItem static_certExtsASN[] = {
 /* ALTSIGVAL_SEQ */    { 0, ASN_SEQUENCE, 1, 1, 0 },
 /* ALTSIGVAL_OID */        { 1, ASN_OBJECT_ID, 0, 0, 0 },
 /* ALTSIGVAL_STR */        { 1, ASN_OCTET_STRING, 0, 0, 0 },
-#endif /* WOLFSSL_DUAL_ALG_CERTS */
+#endif /* CI_DUAL_ALG_CERTS */
 /* CUSTOM_SEQ    */    { 0, ASN_SEQUENCE, 1, 1, 0 },
 /* CUSTOM_OID    */        { 1, ASN_OBJECT_ID, 0, 0, 0 },
 /* CUSTOM_STR    */        { 1, ASN_OCTET_STRING, 0, 0, 0 },
@@ -28837,7 +28837,7 @@ enum {
     CERTEXTSASN_IDX_CRLINFO_SEQ,
     CERTEXTSASN_IDX_CRLINFO_OID,
     CERTEXTSASN_IDX_CRLINFO_STR,
-#ifdef WOLFSSL_DUAL_ALG_CERTS
+#ifdef CI_DUAL_ALG_CERTS
     CERTEXTSASN_IDX_SAPKI_SEQ,
     CERTEXTSASN_IDX_SAPKI_OID,
     CERTEXTSASN_IDX_SAPKI_STR,
@@ -28847,7 +28847,7 @@ enum {
     CERTEXTSASN_IDX_ALTSIGVAL_SEQ,
     CERTEXTSASN_IDX_ALTSIGVAL_OID,
     CERTEXTSASN_IDX_ALTSIGVAL_STR,
-#endif /* WOLFSSL_DUAL_ALG_CERTS */
+#endif /* CI_DUAL_ALG_CERTS */
     CERTEXTSASN_IDX_CUSTOM_SEQ,
     CERTEXTSASN_IDX_CUSTOM_OID,
     CERTEXTSASN_IDX_CUSTOM_STR,
@@ -28874,10 +28874,10 @@ static int EncodeExtensions(Cert* cert, byte* output, word32 maxSz,
     int ret = 0;
     int i = 0;
     static const byte bcOID[]   = { 0x55, 0x1d, 0x13 };
-#ifdef WOLFSSL_ALT_NAMES
+#ifdef CI_ALT_NAMES
     static const byte sanOID[]  = { 0x55, 0x1d, 0x11 };
 #endif
-#ifdef WOLFSSL_CERT_EXT
+#ifdef CI_CERT_EXT
     static const byte skidOID[] = { 0x55, 0x1d, 0x0e };
     static const byte akidOID[] = { 0x55, 0x1d, 0x23 };
     static const byte kuOID[]   = { 0x55, 0x1d, 0x0f };
@@ -28886,15 +28886,15 @@ static int EncodeExtensions(Cert* cert, byte* output, word32 maxSz,
     static const byte nsCertOID[] = { 0x60, 0x86, 0x48, 0x01,
                                       0x86, 0xF8, 0x42, 0x01, 0x01 };
     static const byte crlInfoOID[] = { 0x55, 0x1D, 0x1F };
-#ifdef WOLFSSL_DUAL_ALG_CERTS
+#ifdef CI_DUAL_ALG_CERTS
     static const byte sapkiOID[] = { 0x55, 0x1d, 0x48 };
     static const byte altSigAlgOID[] = { 0x55, 0x1d, 0x49 };
     static const byte altSigValOID[] = { 0x55, 0x1d, 0x4a };
-#endif /* WOLFSSL_DUAL_ALG_CERTS */
-#endif /* WOLFSSL_CERT_EXT */
+#endif /* CI_DUAL_ALG_CERTS */
+#endif /* CI_CERT_EXT */
 
-#ifdef WOLFSSL_SMALL_STACK
-#if defined(WOLFSSL_CUSTOM_OID) && defined(WOLFSSL_CERT_EXT)
+#ifdef CI_SMALL_STACK
+#if defined(CI_CUSTOM_OID) && defined(CI_CERT_EXT)
     byte *encodedOids;
 #endif
     ASNItem *certExtsASN = (ASNItem *)XMALLOC(certExtsASN_Length *
@@ -28904,7 +28904,7 @@ static int EncodeExtensions(Cert* cert, byte* output, word32 maxSz,
         return MEMORY_E;
     }
 
-#if defined(WOLFSSL_CUSTOM_OID) && defined(WOLFSSL_CERT_EXT)
+#if defined(CI_CUSTOM_OID) && defined(CI_CERT_EXT)
     encodedOids = (byte *)XMALLOC(NUM_CUSTOM_EXT * MAX_OID_SZ, cert->heap,
                                   DYNAMIC_TYPE_TMP_BUFFER);
     if (encodedOids == NULL) {
@@ -28914,7 +28914,7 @@ static int EncodeExtensions(Cert* cert, byte* output, word32 maxSz,
 #endif
 #else
     ASNItem certExtsASN[certExtsASN_Length];
-#if defined(WOLFSSL_CUSTOM_OID) && defined(WOLFSSL_CERT_EXT)
+#if defined(CI_CUSTOM_OID) && defined(CI_CERT_EXT)
     byte encodedOids[NUM_CUSTOM_EXT * MAX_OID_SZ];
 #endif
 #endif
@@ -28938,7 +28938,7 @@ static int EncodeExtensions(Cert* cert, byte* output, word32 maxSz,
             SetASN_Boolean(&dataASN[CERTEXTSASN_IDX_BC_CA], 1);
             SetASN_Buffer(&dataASN[CERTEXTSASN_IDX_BC_OID], bcOID, sizeof(bcOID));
             if (cert->pathLenSet
-            #ifdef WOLFSSL_CERT_EXT
+            #ifdef CI_CERT_EXT
                 && ((cert->keyUsage & KEYUSE_KEY_CERT_SIGN) || (!cert->keyUsage))
             #endif
             ) {
@@ -28949,7 +28949,7 @@ static int EncodeExtensions(Cert* cert, byte* output, word32 maxSz,
                 dataASN[CERTEXTSASN_IDX_BC_PATHLEN].noOut = 1;
             }
         }
-    #ifdef WOLFSSL_ALLOW_ENCODING_CA_FALSE
+    #ifdef CI_ALLOW_ENCODING_CA_FALSE
         else if (cert->isCaSet) {
             SetASN_Boolean(&dataASN[CERTEXTSASN_IDX_BC_CA], 0);
             SetASN_Buffer(&dataASN[CERTEXTSASN_IDX_BC_OID], bcOID, sizeof(bcOID));
@@ -28967,7 +28967,7 @@ static int EncodeExtensions(Cert* cert, byte* output, word32 maxSz,
             SetASNItem_NoOut(dataASN, CERTEXTSASN_IDX_BC_SEQ,
                     CERTEXTSASN_IDX_BC_PATHLEN);
         }
-    #ifdef WOLFSSL_ALT_NAMES
+    #ifdef CI_ALT_NAMES
         if (cert->altNamesSz > 0) {
             /* Set Subject Alternative Name OID and data. */
             SetASN_Buffer(&dataASN[CERTEXTSASN_IDX_SAN_OID],
@@ -28988,7 +28988,7 @@ static int EncodeExtensions(Cert* cert, byte* output, word32 maxSz,
             SetASNItem_NoOut(dataASN, CERTEXTSASN_IDX_SAN_SEQ,
                     CERTEXTSASN_IDX_SAN_STR);
         }
-    #ifdef WOLFSSL_CERT_EXT
+    #ifdef CI_CERT_EXT
         if (cert->skidSz > 0) {
             /* Set Subject Key Identifier OID and data. */
             SetASN_Buffer(&dataASN[CERTEXTSASN_IDX_SKID_OID],
@@ -29003,12 +29003,12 @@ static int EncodeExtensions(Cert* cert, byte* output, word32 maxSz,
             SetASNItem_NoOut(dataASN, CERTEXTSASN_IDX_SKID_SEQ,
                     CERTEXTSASN_IDX_SKID_KEYID);
         }
-    #ifdef WOLFSSL_CERT_EXT
+    #ifdef CI_CERT_EXT
         if (cert->akidSz > 0) {
             /* Set Authority Key Identifier OID and data. */
             SetASN_Buffer(&dataASN[CERTEXTSASN_IDX_AKID_OID],
                     akidOID, sizeof(akidOID));
-        #ifdef WOLFSSL_AKID_NAME
+        #ifdef CI_AKID_NAME
             if (cert->rawAkid) {
                 SetASN_Buffer(&dataASN[CERTEXTSASN_IDX_AKID_STR],
                         cert->akid, (word32)cert->akidSz);
@@ -29030,7 +29030,7 @@ static int EncodeExtensions(Cert* cert, byte* output, word32 maxSz,
             SetASNItem_NoOut(dataASN, CERTEXTSASN_IDX_AKID_SEQ,
                     CERTEXTSASN_IDX_AKID_KEYID);
         }
-    #ifdef WOLFSSL_CERT_EXT
+    #ifdef CI_CERT_EXT
         if (cert->keyUsage != 0) {
             /* Set Key Usage OID, critical and value. */
             SetASN_Buffer(&dataASN[CERTEXTSASN_IDX_KU_OID],
@@ -29046,7 +29046,7 @@ static int EncodeExtensions(Cert* cert, byte* output, word32 maxSz,
             SetASNItem_NoOut(dataASN, CERTEXTSASN_IDX_KU_SEQ,
                     CERTEXTSASN_IDX_KU_USAGE);
         }
-    #ifdef WOLFSSL_CERT_EXT
+    #ifdef CI_CERT_EXT
         if (cert->extKeyUsage != 0) {
             /* Calculate size of Extended Key Usage data. */
             sz = SetExtKeyUsage(cert, NULL, 0, cert->extKeyUsage);
@@ -29067,7 +29067,7 @@ static int EncodeExtensions(Cert* cert, byte* output, word32 maxSz,
                     CERTEXTSASN_IDX_EKU_STR);
         }
 
-    #ifdef WOLFSSL_CERT_EXT
+    #ifdef CI_CERT_EXT
         if ((!forRequest) && (cert->certPoliciesNb > 0)) {
             /* Calculate size of certificate policies. */
             sz = SetCertificatePolicies(NULL, 0, cert->certPolicies,
@@ -29091,7 +29091,7 @@ static int EncodeExtensions(Cert* cert, byte* output, word32 maxSz,
             SetASNItem_NoOut(dataASN, CERTEXTSASN_IDX_POLICIES_SEQ,
                     CERTEXTSASN_IDX_POLICIES_INFO);
         }
-    #if defined(WOLFSSL_CERT_EXT) && !defined(IGNORE_NETSCAPE_CERT_TYPE)
+    #if defined(CI_CERT_EXT) && !defined(IGNORE_NETSCAPE_CERT_TYPE)
         /* Netscape Certificate Type */
         if (cert->nsCertType != 0) {
             /* Set Netscape Certificate Type OID and data. */
@@ -29107,7 +29107,7 @@ static int EncodeExtensions(Cert* cert, byte* output, word32 maxSz,
             SetASNItem_NoOut(dataASN, CERTEXTSASN_IDX_NSTYPE_SEQ,
                     CERTEXTSASN_IDX_NSTYPE_USAGE);
         }
-    #ifdef WOLFSSL_CERT_EXT
+    #ifdef CI_CERT_EXT
         if (cert->crlInfoSz > 0) {
             /* Set CRL Distribution Points OID and data. */
             SetASN_Buffer(&dataASN[CERTEXTSASN_IDX_CRLINFO_OID],
@@ -29123,7 +29123,7 @@ static int EncodeExtensions(Cert* cert, byte* output, word32 maxSz,
                     CERTEXTSASN_IDX_CRLINFO_STR);
         }
 
-    #ifdef WOLFSSL_DUAL_ALG_CERTS
+    #ifdef CI_DUAL_ALG_CERTS
         if (cert->sapkiDer != NULL) {
             /* Set subject alternative public key info OID and data. */
             SetASN_Buffer(&dataASN[CERTEXTSASN_IDX_SAPKI_OID], sapkiOID,
@@ -29162,9 +29162,9 @@ static int EncodeExtensions(Cert* cert, byte* output, word32 maxSz,
             SetASNItem_NoOut(dataASN, CERTEXTSASN_IDX_ALTSIGVAL_SEQ,
                     CERTEXTSASN_IDX_ALTSIGVAL_STR);
         }
-    #endif /* WOLFSSL_DUAL_ALG_CERTS */
+    #endif /* CI_DUAL_ALG_CERTS */
 
-    #if defined(WOLFSSL_CERT_EXT) && defined(WOLFSSL_CUSTOM_OID)
+    #if defined(CI_CERT_EXT) && defined(CI_CUSTOM_OID)
         /* encode a custom oid and value */
         if (cert->extCustom.oidSz > 0) {
             /* Set CRL Distribution Points OID and data. */
@@ -29182,7 +29182,7 @@ static int EncodeExtensions(Cert* cert, byte* output, word32 maxSz,
         }
 
         i = 0;
-    #if defined(WOLFSSL_CERT_EXT) && defined(WOLFSSL_CUSTOM_OID)
+    #if defined(CI_CERT_EXT) && defined(CI_CUSTOM_OID)
         for (; i < cert->customCertExtCount; i++) {
              int idx = CERTEXTSASN_IDX_START_CUSTOM + (i * 4);
              word32 encodedOidSz = MAX_OID_SZ;
@@ -29231,7 +29231,7 @@ static int EncodeExtensions(Cert* cert, byte* output, word32 maxSz,
         /* Encode certificate extensions into buffer. */
         SetASN_Items(certExtsASN, dataASN, certExtsASN_Length, output);
 
-    #ifdef WOLFSSL_CERT_EXT
+    #ifdef CI_CERT_EXT
         if (cert->extKeyUsage != 0){
             /* Encode Extended Key Usage into space provided. */
             if (SetExtKeyUsage(cert,
@@ -29258,8 +29258,8 @@ static int EncodeExtensions(Cert* cert, byte* output, word32 maxSz,
     }
 
     FREE_ASNSETDATA(dataASN, cert->heap);
-#ifdef WOLFSSL_SMALL_STACK
-#if defined(WOLFSSL_CUSTOM_OID) && defined(WOLFSSL_CERT_EXT)
+#ifdef CI_SMALL_STACK
+#if defined(CI_CUSTOM_OID) && defined(CI_CERT_EXT)
     XFREE(encodedOids, cert->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
     XFREE(certExtsASN, cert->heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -29267,9 +29267,9 @@ static int EncodeExtensions(Cert* cert, byte* output, word32 maxSz,
 
     return ret;
 }
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
 /* Set Date validity from now until now + daysValid
  * return size in bytes written to output, 0 on error */
 /* TODO https://datatracker.ietf.org/doc/html/rfc5280#section-4.1.2.5
@@ -29309,7 +29309,7 @@ static int SetValidity(byte* output, int daysValid)
     then = now - 86400;
     expandedTime = XGMTIME(&then, tmpTime);
     if (ValidateGmtime(expandedTime)) {
-        WOLFSSL_MSG("XGMTIME failed");
+        CI_MSG("XGMTIME failed");
         return 0;   /* error */
     }
     localTime = *expandedTime;
@@ -29328,7 +29328,7 @@ static int SetValidity(byte* output, int daysValid)
     then = now + (daysValid * (time_t)86400);
     expandedTime = XGMTIME(&then, tmpTime);
     if (ValidateGmtime(expandedTime)) {
-        WOLFSSL_MSG("XGMTIME failed");
+        CI_MSG("XGMTIME failed");
         return 0;   /* error */
     }
     localTime = *expandedTime;
@@ -29377,7 +29377,7 @@ static int SetValidity(byte* before, byte* after, int daysValid)
     then = now - 86400;
     expandedTime = XGMTIME(&then, tmpTime);
     if (ValidateGmtime(expandedTime)) {
-        WOLFSSL_MSG("XGMTIME failed");
+        CI_MSG("XGMTIME failed");
         ret = DATE_E;
     }
     if (ret == 0) {
@@ -29393,7 +29393,7 @@ static int SetValidity(byte* before, byte* after, int daysValid)
         then = now + (daysValid * (time_t)86400);
         expandedTime = XGMTIME(&then, tmpTime);
         if (ValidateGmtime(expandedTime)) {
-            WOLFSSL_MSG("XGMTIME failed");
+            CI_MSG("XGMTIME failed");
             ret = DATE_E;
         }
     }
@@ -29415,10 +29415,10 @@ static int SetValidity(byte* before, byte* after, int daysValid)
     return NOT_COMPILED_IN;
 #endif
 }
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 
 
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
 /* encode info from cert into DER encoded format */
 static int EncodeCert(Cert* cert, DerCert* der, RsaKey* rsaKey, ecc_key* eccKey,
                       WC_RNG* rng, DsaKey* dsaKey, ed25519_key* ed25519Key,
@@ -29521,7 +29521,7 @@ static int EncodeCert(Cert* cert, DerCert* der, RsaKey* rsaKey, ecc_key* eccKey,
                                      (word32)sizeof(der->publicKey), 1);
     }
 #endif /* HAVE_FALCON */
-#if defined(HAVE_DILITHIUM) && !defined(WOLFSSL_DILITHIUM_NO_ASN1)
+#if defined(HAVE_DILITHIUM) && !defined(CI_DILITHIUM_NO_ASN1)
     if ((cert->keyType == DILITHIUM_LEVEL2_KEY) ||
         (cert->keyType == DILITHIUM_LEVEL3_KEY) ||
         (cert->keyType == DILITHIUM_LEVEL5_KEY)) {
@@ -29568,7 +29568,7 @@ static int EncodeCert(Cert* cert, DerCert* der, RsaKey* rsaKey, ecc_key* eccKey,
     }
 
     /* subject name */
-#if defined(WOLFSSL_CERT_EXT) || defined(OPENSSL_EXTRA)
+#if defined(CI_CERT_EXT) || defined(OPENSSL_EXTRA)
     if (XSTRLEN((const char*)cert->sbjRaw) > 0) {
         /* Use the raw subject */
         word32 idx;
@@ -29596,7 +29596,7 @@ static int EncodeCert(Cert* cert, DerCert* der, RsaKey* rsaKey, ecc_key* eccKey,
         return SUBJECT_E;
 
     /* issuer name */
-#if defined(WOLFSSL_CERT_EXT) || defined(OPENSSL_EXTRA)
+#if defined(CI_CERT_EXT) || defined(OPENSSL_EXTRA)
     if (XSTRLEN((const char*)cert->issRaw) > 0) {
         /* Use the raw issuer */
         word32 idx;
@@ -29633,7 +29633,7 @@ static int EncodeCert(Cert* cert, DerCert* der, RsaKey* rsaKey, ecc_key* eccKey,
      * keyCertSign bit */
     /* Set CA and path length */
     if ((cert->isCA) && (cert->pathLenSet)
-#ifdef WOLFSSL_CERT_EXT
+#ifdef CI_CERT_EXT
         && ((cert->keyUsage & KEYUSE_KEY_CERT_SIGN) || (!cert->keyUsage))
 #endif
         ) {
@@ -29643,7 +29643,7 @@ static int EncodeCert(Cert* cert, DerCert* der, RsaKey* rsaKey, ecc_key* eccKey,
 
         der->extensionsSz += der->caSz;
     }
-#ifdef WOLFSSL_ALLOW_ENCODING_CA_FALSE
+#ifdef CI_ALLOW_ENCODING_CA_FALSE
     /* Set CA */
     else if (cert->isCaSet) {
         der->caSz = SetCaEx(der->ca, sizeof(der->ca), cert->isCA);
@@ -29672,7 +29672,7 @@ static int EncodeCert(Cert* cert, DerCert* der, RsaKey* rsaKey, ecc_key* eccKey,
     else
         der->caSz = 0;
 
-#ifdef WOLFSSL_ALT_NAMES
+#ifdef CI_ALT_NAMES
     /* Alternative Name */
     if (cert->altNamesSz) {
         der->altNamesSz = SetAltNames(der->altNames, sizeof(der->altNames),
@@ -29687,7 +29687,7 @@ static int EncodeCert(Cert* cert, DerCert* der, RsaKey* rsaKey, ecc_key* eccKey,
         der->altNamesSz = 0;
 #endif
 
-#ifdef WOLFSSL_CERT_EXT
+#ifdef CI_CERT_EXT
     /* SKID */
     if (cert->skidSz) {
         /* check the provided SKID size */
@@ -29710,11 +29710,11 @@ static int EncodeCert(Cert* cert, DerCert* der, RsaKey* rsaKey, ecc_key* eccKey,
     if (cert->akidSz) {
         /* check the provided AKID size */
         if ((
-#ifdef WOLFSSL_AKID_NAME
+#ifdef CI_AKID_NAME
              !cert->rawAkid &&
 #endif
               cert->akidSz > (int)min(CTC_MAX_AKID_SIZE, sizeof(der->akid)))
-#ifdef WOLFSSL_AKID_NAME
+#ifdef CI_AKID_NAME
           || (cert->rawAkid && cert->akidSz > (int)sizeof(der->akid))
 #endif
              )
@@ -29722,7 +29722,7 @@ static int EncodeCert(Cert* cert, DerCert* der, RsaKey* rsaKey, ecc_key* eccKey,
 
         der->akidSz = SetAKID(der->akid, sizeof(der->akid), cert->akid,
                               (word32)cert->akidSz,
-#ifdef WOLFSSL_AKID_NAME
+#ifdef CI_AKID_NAME
                               cert->rawAkid
 #else
                               0
@@ -29799,7 +29799,7 @@ static int EncodeCert(Cert* cert, DerCert* der, RsaKey* rsaKey, ecc_key* eccKey,
     }
     else
         der->certPoliciesSz = 0;
-#endif /* WOLFSSL_CERT_EXT */
+#endif /* CI_CERT_EXT */
 
     /* put extensions */
     if (der->extensionsSz > 0) {
@@ -29820,7 +29820,7 @@ static int EncodeCert(Cert* cert, DerCert* der, RsaKey* rsaKey, ecc_key* eccKey,
                 return EXTENSIONS_E;
         }
 
-#ifdef WOLFSSL_ALT_NAMES
+#ifdef CI_ALT_NAMES
         /* put Alternative Names */
         if (der->altNamesSz) {
             ret = SetExtensions(der->extensions, sizeof(der->extensions),
@@ -29831,7 +29831,7 @@ static int EncodeCert(Cert* cert, DerCert* der, RsaKey* rsaKey, ecc_key* eccKey,
         }
 #endif
 
-#ifdef WOLFSSL_CERT_EXT
+#ifdef CI_CERT_EXT
         /* put SKID */
         if (der->skidSz) {
             ret = SetExtensions(der->extensions, sizeof(der->extensions),
@@ -29896,7 +29896,7 @@ static int EncodeCert(Cert* cert, DerCert* der, RsaKey* rsaKey, ecc_key* eccKey,
             if (ret <= 0)
                 return EXTENSIONS_E;
         }
-#endif /* WOLFSSL_CERT_EXT */
+#endif /* CI_CERT_EXT */
     }
 
     der->total = der->versionSz + der->serialSz + der->sigAlgoSz +
@@ -29945,7 +29945,7 @@ static int WriteCertBody(DerCert* der, byte* buf)
 
     return (int)idx;
 }
-#endif /* !WOLFSSL_ASN_TEMPLATE */
+#endif /* !CI_ASN_TEMPLATE */
 
 
 /* Make signature from buffer (sz), write to sig (sigSz) */
@@ -30085,7 +30085,7 @@ static int MakeSignature(CertSignCtx* certSignCtx, const byte* buf, word32 sz,
 
 exit_ms:
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     if (ret == WC_NO_ERR_TRACE(WC_PENDING_E)) {
         return ret;
     }
@@ -30104,14 +30104,14 @@ exit_ms:
     certSignCtx->state = CERTSIGN_STATE_BEGIN;
 
     if (ret < 0) {
-        WOLFSSL_ERROR_VERBOSE(ret);
+        CI_ERROR_VERBOSE(ret);
     }
 
     return ret;
 }
 
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* Generate a random integer value of at most len bytes.
  *
  * Most-significant bit will not be set when maximum size.
@@ -30182,7 +30182,7 @@ enum {
 int AddSignature(byte* buf, int bodySz, const byte* sig, int sigSz,
                         int sigAlgoType)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     byte seq[MAX_SEQ_SZ];
     word32 idx, seqSz;
 
@@ -30263,7 +30263,7 @@ int AddSignature(byte* buf, int bodySz, const byte* sig, int sigSz,
 
     FREE_ASNSETDATA(dataASN, NULL);
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 
 
@@ -30274,9 +30274,9 @@ static int MakeAnyCert(Cert* cert, byte* derBuffer, word32 derSz,
                        ed448_key* ed448Key, falcon_key* falconKey,
                        dilithium_key* dilithiumKey, sphincs_key* sphincsKey)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     int ret;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     DerCert* der;
 #else
     DerCert der[1];
@@ -30332,7 +30332,7 @@ static int MakeAnyCert(Cert* cert, byte* derBuffer, word32 derSz,
     else
         return BAD_FUNC_ARG;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     der = (DerCert*)XMALLOC(sizeof(DerCert), cert->heap, DYNAMIC_TYPE_TMP_BUFFER);
     if (der == NULL)
         return MEMORY_E;
@@ -30347,7 +30347,7 @@ static int MakeAnyCert(Cert* cert, byte* derBuffer, word32 derSz,
             ret = cert->bodySz = WriteCertBody(der, derBuffer);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(der, cert->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -30444,8 +30444,8 @@ static int MakeAnyCert(Cert* cert, byte* derBuffer, word32 derSz,
     }
     if (ret == 0) {
         /* Determine issuer name size. */
-    #if defined(WOLFSSL_CERT_EXT) || defined(OPENSSL_EXTRA) || \
-        defined(WOLFSSL_CERT_REQ)
+    #if defined(CI_CERT_EXT) || defined(OPENSSL_EXTRA) || \
+        defined(CI_CERT_REQ)
         issRawLen = (word32)XSTRLEN((const char*)cert->issRaw);
         if (issRawLen > 0) {
             issuerSz = min(sizeof(cert->issRaw), issRawLen);
@@ -30462,8 +30462,8 @@ static int MakeAnyCert(Cert* cert, byte* derBuffer, word32 derSz,
     }
     if (ret >= 0) {
         /* Determine subject name size. */
-    #if defined(WOLFSSL_CERT_EXT) || defined(OPENSSL_EXTRA) || \
-        defined(WOLFSSL_CERT_REQ)
+    #if defined(CI_CERT_EXT) || defined(OPENSSL_EXTRA) || \
+        defined(CI_CERT_REQ)
         sbjRawLen = (word32)XSTRLEN((const char*)cert->sbjRaw);
         if (sbjRawLen > 0) {
             subjectSz = min(sizeof(cert->sbjRaw), sbjRawLen);
@@ -30497,7 +30497,7 @@ static int MakeAnyCert(Cert* cert, byte* derBuffer, word32 derSz,
                        (byte)cert->version);
         SetASN_Buffer(&dataASN[X509CERTASN_IDX_TBS_SERIAL], cert->serial,
                 (word32)cert->serialSz);
-#ifdef WOLFSSL_DUAL_ALG_CERTS
+#ifdef CI_DUAL_ALG_CERTS
         if (cert->sigType == 0) {
             /* sigOID being 0 indicates preTBS. Do not encode signature. */
             dataASN[X509CERTASN_IDX_TBS_ALGOID_SEQ].noOut = 1;
@@ -30509,7 +30509,7 @@ static int MakeAnyCert(Cert* cert, byte* derBuffer, word32 derSz,
 
         }
         else
-#endif /* WOLFSSL_DUAL_ALG_CERTS */
+#endif /* CI_DUAL_ALG_CERTS */
         {
             SetASN_OID(&dataASN[X509CERTASN_IDX_TBS_ALGOID_OID],
                        (word32)cert->sigType, oidSigType);
@@ -30524,8 +30524,8 @@ static int MakeAnyCert(Cert* cert, byte* derBuffer, word32 derSz,
         dataASN[X509CERTASN_IDX_TBS_ALGOID_PARAMS].noOut = 1;
     #endif
         if (issRawLen > 0) {
-    #if defined(WOLFSSL_CERT_EXT) || defined(OPENSSL_EXTRA) || \
-        defined(WOLFSSL_CERT_REQ)
+    #if defined(CI_CERT_EXT) || defined(OPENSSL_EXTRA) || \
+        defined(CI_CERT_REQ)
             /* Put in encoded issuer name. */
             SetASN_Buffer(&dataASN[X509CERTASN_IDX_TBS_ISSUER_SEQ],
                     cert->issRaw, issuerSz);
@@ -30582,8 +30582,8 @@ static int MakeAnyCert(Cert* cert, byte* derBuffer, word32 derSz,
         }
         if (sbjRawLen > 0) {
             /* Put in encoded subject name. */
-    #if defined(WOLFSSL_CERT_EXT) || defined(OPENSSL_EXTRA) || \
-        defined(WOLFSSL_CERT_REQ)
+    #if defined(CI_CERT_EXT) || defined(OPENSSL_EXTRA) || \
+        defined(CI_CERT_REQ)
             SetASN_Buffer(&dataASN[X509CERTASN_IDX_TBS_SUBJECT_SEQ],
                     cert->sbjRaw, subjectSz);
     #endif
@@ -30735,7 +30735,7 @@ int wc_MakeCert_ex(Cert* cert, byte* derBuffer, word32 derSz, int keyType,
 }
 
 /* Make an x509 Certificate v3 RSA or ECC from cert input, write to buffer */
-WOLFSSL_ABI
+CI_ABI
 int wc_MakeCert(Cert* cert, byte* derBuffer, word32 derSz, RsaKey* rsaKey,
              ecc_key* eccKey, WC_RNG* rng)
 {
@@ -30744,9 +30744,9 @@ int wc_MakeCert(Cert* cert, byte* derBuffer, word32 derSz, RsaKey* rsaKey,
 }
 
 
-#ifdef WOLFSSL_CERT_REQ
+#ifdef CI_CERT_REQ
 
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
 /* return size of data set on success
  * if getting size only then attr and oid should be NULL
  */
@@ -30833,7 +30833,7 @@ static int SetReqAttrib(byte* output, Cert* cert, word32 extSz)
     /* Put the pieces together. */
     sz += SetLength(setSz, &output[sz]);
     if (sz + setSz - extSz > MAX_ATTRIB_SZ) {
-        WOLFSSL_MSG("Attribute Buffer is not big enough!");
+        CI_MSG("Attribute Buffer is not big enough!");
         return REQ_ATTRIBUTE_E;
     }
 
@@ -30861,7 +30861,7 @@ static int SetReqAttrib(byte* output, Cert* cert, word32 extSz)
     return (int)sz;
 }
 
-#ifdef WOLFSSL_CUSTOM_OID
+#ifdef CI_CUSTOM_OID
 /* encode a custom oid and value */
 static int SetCustomObjectId(Cert* cert, byte* output, word32 outSz,
     CertOidField* custom)
@@ -30901,7 +30901,7 @@ static int SetCustomObjectId(Cert* cert, byte* output, word32 outSz,
 
     return idx;
 }
-#endif /* WOLFSSL_CUSTOM_OID */
+#endif /* CI_CUSTOM_OID */
 
 
 /* encode info from cert into DER encoded format */
@@ -30936,7 +30936,7 @@ static int EncodeCertReq(Cert* cert, DerCert* der, RsaKey* rsaKey,
     der->versionSz = SetMyVersion((word32)cert->version, der->version, FALSE);
 
     /* subject name */
-#if defined(WOLFSSL_CERT_EXT) || defined(OPENSSL_EXTRA)
+#if defined(CI_CERT_EXT) || defined(OPENSSL_EXTRA)
     if (XSTRLEN((const char*)cert->sbjRaw) > 0) {
         /* Use the raw subject */
         int idx;
@@ -31016,7 +31016,7 @@ static int EncodeCertReq(Cert* cert, DerCert* der, RsaKey* rsaKey,
             der->publicKey, (word32)sizeof(der->publicKey), 1);
     }
 #endif
-#if defined(HAVE_DILITHIUM) && !defined(WOLFSSL_DILITHIUM_NO_ASN1)
+#if defined(HAVE_DILITHIUM) && !defined(CI_DILITHIUM_NO_ASN1)
     if ((cert->keyType == DILITHIUM_LEVEL2_KEY) ||
         (cert->keyType == DILITHIUM_LEVEL3_KEY) ||
         (cert->keyType == DILITHIUM_LEVEL5_KEY)) {
@@ -31052,7 +31052,7 @@ static int EncodeCertReq(Cert* cert, DerCert* der, RsaKey* rsaKey,
      * keyCertSign bit */
     /* Set CA and path length */
     if ((cert->isCA) && (cert->pathLenSet)
-#ifdef WOLFSSL_CERT_EXT
+#ifdef CI_CERT_EXT
         && ((cert->keyUsage & KEYUSE_KEY_CERT_SIGN) || (!cert->keyUsage))
 #endif
         ) {
@@ -31062,7 +31062,7 @@ static int EncodeCertReq(Cert* cert, DerCert* der, RsaKey* rsaKey,
 
         der->extensionsSz += der->caSz;
     }
-#ifdef WOLFSSL_ALLOW_ENCODING_CA_FALSE
+#ifdef CI_ALLOW_ENCODING_CA_FALSE
     /* Set CA */
     else if (cert->isCaSet) {
         der->caSz = SetCaEx(der->ca, sizeof(der->ca), cert->isCA);
@@ -31091,7 +31091,7 @@ static int EncodeCertReq(Cert* cert, DerCert* der, RsaKey* rsaKey,
     else
         der->caSz = 0;
 
-#ifdef WOLFSSL_ALT_NAMES
+#ifdef CI_ALT_NAMES
     /* Alternative Name */
     if (cert->altNamesSz) {
         der->altNamesSz = SetAltNames(der->altNames, sizeof(der->altNames),
@@ -31106,7 +31106,7 @@ static int EncodeCertReq(Cert* cert, DerCert* der, RsaKey* rsaKey,
         der->altNamesSz = 0;
 #endif
 
-#ifdef WOLFSSL_CERT_EXT
+#ifdef CI_CERT_EXT
     /* SKID */
     if (cert->skidSz) {
         /* check the provided SKID size */
@@ -31147,9 +31147,9 @@ static int EncodeCertReq(Cert* cert, DerCert* der, RsaKey* rsaKey,
     else
         der->extKeyUsageSz = 0;
 
-#endif /* WOLFSSL_CERT_EXT */
+#endif /* CI_CERT_EXT */
 
-#ifdef WOLFSSL_CUSTOM_OID
+#ifdef CI_CUSTOM_OID
     /* encode a custom oid and value */
     /* zero returns, means none set */
     ret = SetCustomObjectId(cert, der->extCustom,
@@ -31177,7 +31177,7 @@ static int EncodeCertReq(Cert* cert, DerCert* der, RsaKey* rsaKey,
                 return EXTENSIONS_E;
         }
 
-#ifdef WOLFSSL_ALT_NAMES
+#ifdef CI_ALT_NAMES
         /* put Alternative Names */
         if (der->altNamesSz) {
             ret = SetExtensions(der->extensions, sizeof(der->extensions),
@@ -31188,7 +31188,7 @@ static int EncodeCertReq(Cert* cert, DerCert* der, RsaKey* rsaKey,
         }
 #endif
 
-#ifdef WOLFSSL_CERT_EXT
+#ifdef CI_CERT_EXT
         /* put SKID */
         if (der->skidSz) {
             ret = SetExtensions(der->extensions, sizeof(der->extensions),
@@ -31225,7 +31225,7 @@ static int EncodeCertReq(Cert* cert, DerCert* der, RsaKey* rsaKey,
                 return EXTENSIONS_E;
         }
 
-    #ifdef WOLFSSL_CUSTOM_OID
+    #ifdef CI_CUSTOM_OID
         if (der->extCustomSz) {
             ret = SetExtensions(der->extensions, sizeof(der->extensions),
                                 &der->extensionsSz,
@@ -31234,7 +31234,7 @@ static int EncodeCertReq(Cert* cert, DerCert* der, RsaKey* rsaKey,
                 return EXTENSIONS_E;
         }
     #endif
-#endif /* WOLFSSL_CERT_EXT */
+#endif /* CI_CERT_EXT */
     }
 
     der->attribSz = SetReqAttrib(der->attrib, cert, (word32)der->extensionsSz);
@@ -31283,7 +31283,7 @@ static int WriteCertReqBody(DerCert* der, byte* buf)
 }
 #endif
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for Certificate Request body.
  * PKCS #10: RFC 2986, 4.1 - CertificationRequestInfo
  */
@@ -31346,9 +31346,9 @@ static int MakeCertReq(Cert* cert, byte* derBuffer, word32 derSz,
                    falcon_key* falconKey, dilithium_key* dilithiumKey,
                    sphincs_key* sphincsKey)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     int ret;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     DerCert* der;
 #else
     DerCert der[1];
@@ -31401,7 +31401,7 @@ static int MakeCertReq(Cert* cert, byte* derBuffer, word32 derSz,
     else
         return BAD_FUNC_ARG;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     der = (DerCert*)XMALLOC(sizeof(DerCert), cert->heap,
                                                     DYNAMIC_TYPE_TMP_BUFFER);
     if (der == NULL)
@@ -31418,7 +31418,7 @@ static int MakeCertReq(Cert* cert, byte* derBuffer, word32 derSz,
             ret = cert->bodySz = WriteCertReqBody(der, derBuffer);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(der, cert->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -31430,7 +31430,7 @@ static int MakeCertReq(Cert* cert, byte* derBuffer, word32 derSz,
     word32 extSz = 0;
     int sz = 0;
     int ret = 0;
-#if defined(WOLFSSL_CERT_EXT) || defined(OPENSSL_EXTRA)
+#if defined(CI_CERT_EXT) || defined(OPENSSL_EXTRA)
     word32 sbjRawSz = 0;
 #endif
 
@@ -31509,7 +31509,7 @@ static int MakeCertReq(Cert* cert, byte* derBuffer, word32 derSz,
     }
     if (ret == 0) {
         /* Determine subject name size. */
-    #if defined(WOLFSSL_CERT_EXT) || defined(OPENSSL_EXTRA)
+    #if defined(CI_CERT_EXT) || defined(OPENSSL_EXTRA)
         sbjRawSz = (word32)XSTRLEN((const char*)cert->sbjRaw);
         if (sbjRawSz > 0) {
             subjectSz = min(sizeof(cert->sbjRaw), sbjRawSz);
@@ -31536,7 +31536,7 @@ static int MakeCertReq(Cert* cert, byte* derBuffer, word32 derSz,
     if (ret >= 0) {
         /* Set version. */
         SetASN_Int8Bit(&dataASN[CERTREQBODYASN_IDX_VER], (byte)cert->version);
-    #if defined(WOLFSSL_CERT_EXT) || defined(OPENSSL_EXTRA)
+    #if defined(CI_CERT_EXT) || defined(OPENSSL_EXTRA)
         if (sbjRawSz > 0) {
             /* Put in encoded subject name. */
             SetASN_Buffer(&dataASN[CERTREQBODYASN_IDX_SUBJ_SEQ], cert->sbjRaw,
@@ -31623,7 +31623,7 @@ static int MakeCertReq(Cert* cert, byte* derBuffer, word32 derSz,
         SetASN_Items(certReqBodyASN, dataASN, certReqBodyASN_Length, derBuffer);
 
         /* Put in generated data */
-    #if defined(WOLFSSL_CERT_EXT) || defined(OPENSSL_EXTRA)
+    #if defined(CI_CERT_EXT) || defined(OPENSSL_EXTRA)
         if (sbjRawSz == 0)
     #endif
         {
@@ -31658,7 +31658,7 @@ static int MakeCertReq(Cert* cert, byte* derBuffer, word32 derSz,
 
     FREE_ASNSETDATA(dataASN, cert->heap);
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 
 int wc_MakeCertReq_ex(Cert* cert, byte* derBuffer, word32 derSz, int keyType,
@@ -31711,14 +31711,14 @@ int wc_MakeCertReq_ex(Cert* cert, byte* derBuffer, word32 derSz, int keyType,
                        sphincsKey);
 }
 
-WOLFSSL_ABI
+CI_ABI
 int wc_MakeCertReq(Cert* cert, byte* derBuffer, word32 derSz,
                    RsaKey* rsaKey, ecc_key* eccKey)
 {
     return MakeCertReq(cert, derBuffer, derSz, rsaKey, NULL, eccKey, NULL,
                        NULL, NULL, NULL, NULL);
 }
-#endif /* WOLFSSL_CERT_REQ */
+#endif /* CI_CERT_REQ */
 
 
 static int SignCert(int requestSz, int sType, byte* buf, word32 buffSz,
@@ -31740,7 +31740,7 @@ static int SignCert(int requestSz, int sType, byte* buf, word32 buffSz,
     /* locate ctx */
     if (rsaKey) {
     #ifndef NO_RSA
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
         certSignCtx = &rsaKey->certSignCtx;
     #endif
         heap = rsaKey->heap;
@@ -31750,7 +31750,7 @@ static int SignCert(int requestSz, int sType, byte* buf, word32 buffSz,
     }
     else if (eccKey) {
     #ifdef HAVE_ECC
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
         certSignCtx = &eccKey->certSignCtx;
     #endif
         heap = eccKey->heap;
@@ -31769,7 +31769,7 @@ static int SignCert(int requestSz, int sType, byte* buf, word32 buffSz,
     sigSz = MakeSignature(certSignCtx, buf, (word32)requestSz, certSignCtx->sig,
         MAX_ENCODED_SIG_SZ, rsaKey, eccKey, ed25519Key, ed448Key,
         falconKey, dilithiumKey, sphincsKey, rng, (word32)sType, heap);
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     if (sigSz == WC_NO_ERR_TRACE(WC_PENDING_E)) {
         /* Not free'ing certSignCtx->sig here because it could still be in use
          * with async operations. */
@@ -31791,7 +31791,7 @@ static int SignCert(int requestSz, int sType, byte* buf, word32 buffSz,
     return sigSz;
 }
 
-#ifdef WOLFSSL_DUAL_ALG_CERTS
+#ifdef CI_DUAL_ALG_CERTS
 int wc_MakeSigWithBitStr(byte *sig, int sigSz, int sType, byte* buf,
                          word32 bufSz, int keyType, void* key, WC_RNG* rng)
 {
@@ -31853,7 +31853,7 @@ int wc_MakeSigWithBitStr(byte *sig, int sigSz, int sType, byte* buf,
     /* locate ctx */
     if (rsaKey) {
     #ifndef NO_RSA
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
         certSignCtx = &rsaKey->certSignCtx;
     #endif
         heap = rsaKey->heap;
@@ -31863,7 +31863,7 @@ int wc_MakeSigWithBitStr(byte *sig, int sigSz, int sType, byte* buf,
     }
     else if (eccKey) {
     #ifdef HAVE_ECC
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
         certSignCtx = &eccKey->certSignCtx;
     #endif
         heap = eccKey->heap;
@@ -31882,7 +31882,7 @@ int wc_MakeSigWithBitStr(byte *sig, int sigSz, int sType, byte* buf,
     ret = MakeSignature(certSignCtx, buf, (word32)bufSz, certSignCtx->sig,
         MAX_ENCODED_SIG_SZ, rsaKey, eccKey, ed25519Key, ed448Key,
         falconKey, dilithiumKey, sphincsKey, rng, (word32)sType, heap);
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     if (ret == WC_NO_ERR_TRACE(WC_PENDING_E)) {
         /* Not free'ing certSignCtx->sig here because it could still be in use
          * with async operations. */
@@ -31911,7 +31911,7 @@ int wc_MakeSigWithBitStr(byte *sig, int sigSz, int sType, byte* buf,
     certSignCtx->sig = NULL;
     return ret;
 }
-#endif /* WOLFSSL_DUAL_ALG_CERTS */
+#endif /* CI_DUAL_ALG_CERTS */
 
 int wc_SignCert_ex(int requestSz, int sType, byte* buf, word32 buffSz,
                    int keyType, void* key, WC_RNG* rng)
@@ -31967,7 +31967,7 @@ int wc_SignCert(int requestSz, int sType, byte* buf, word32 buffSz,
 }
 
 
-WOLFSSL_ABI
+CI_ABI
 int wc_MakeSelfCert(Cert* cert, byte* buf, word32 buffSz,
                     RsaKey* key, WC_RNG* rng)
 {
@@ -31982,11 +31982,11 @@ int wc_MakeSelfCert(Cert* cert, byte* buf, word32 buffSz,
 }
 
 
-#ifdef WOLFSSL_CERT_EXT
+#ifdef CI_CERT_EXT
 
 /* Get raw subject from cert, which may contain OIDs not parsed by Decode.
    The raw subject pointer will only be valid while "cert" is valid. */
-WOLFSSL_ABI
+CI_ABI
 int wc_GetSubjectRaw(byte **subjectRaw, Cert *cert)
 {
     int rc = BAD_FUNC_ARG;
@@ -32049,7 +32049,7 @@ static int SetKeyIdFromPublicKey(Cert *cert, RsaKey *rsakey, ecc_key *eckey,
                                             0);
     }
 #endif
-#if defined(HAVE_DILITHIUM) && !defined(WOLFSSL_DILITHIUM_NO_ASN1)
+#if defined(HAVE_DILITHIUM) && !defined(CI_DILITHIUM_NO_ASN1)
     if (dilithiumKey != NULL) {
         bufferSz = wc_Dilithium_PublicKeyToDer(dilithiumKey, buf,
                                                MAX_PUBLIC_KEY_SZ, 0);
@@ -32071,7 +32071,7 @@ static int SetKeyIdFromPublicKey(Cert *cert, RsaKey *rsakey, ecc_key *eckey,
     if (kid_type == SKID_TYPE) {
         int hashId = HashIdAlg((word32)cert->sigType);
         ret = CalcHashId_ex(buf, (word32)bufferSz, cert->skid, hashId);
-    #if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3)
+    #if defined(CI_SM2) && defined(CI_SM3)
         cert->skidSz = wc_HashGetDigestSize(wc_HashTypeConvert(hashId));
     #else
         cert->skidSz = KEYID_SIZE;
@@ -32080,7 +32080,7 @@ static int SetKeyIdFromPublicKey(Cert *cert, RsaKey *rsakey, ecc_key *eckey,
     else if (kid_type == AKID_TYPE) {
         int hashId = HashIdAlg((word32)cert->sigType);
         ret = CalcHashId_ex(buf, (word32)bufferSz, cert->akid, hashId);
-    #if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3)
+    #if defined(CI_SM2) && defined(CI_SM3)
         cert->akidSz = wc_HashGetDigestSize(wc_HashTypeConvert(hashId));
     #else
         cert->akidSz = KEYID_SIZE;
@@ -32216,7 +32216,7 @@ int wc_SetSubjectKeyId(Cert *cert, const char* file)
 
     der = (byte*)XMALLOC(MAX_PUBLIC_KEY_SZ, cert->heap, DYNAMIC_TYPE_CERT);
     if (der == NULL) {
-        WOLFSSL_MSG("wc_SetSubjectKeyId memory Problem");
+        CI_MSG("wc_SetSubjectKeyId memory Problem");
         return MEMORY_E;
     }
     derSz = MAX_PUBLIC_KEY_SZ;
@@ -32237,7 +32237,7 @@ int wc_SetSubjectKeyId(Cert *cert, const char* file)
     }
 
     if (wc_InitRsaKey(rsakey, cert->heap) != 0) {
-        WOLFSSL_MSG("wc_InitRsaKey failure");
+        CI_MSG("wc_InitRsaKey failure");
         XFREE(rsakey, cert->heap, DYNAMIC_TYPE_RSA);
         XFREE(der, cert->heap, DYNAMIC_TYPE_CERT);
         return MEMORY_E;
@@ -32249,7 +32249,7 @@ int wc_SetSubjectKeyId(Cert *cert, const char* file)
 #endif
     {
 #ifndef NO_RSA
-        WOLFSSL_MSG("wc_RsaPublicKeyDecode failed");
+        CI_MSG("wc_RsaPublicKeyDecode failed");
         wc_FreeRsaKey(rsakey);
         XFREE(rsakey, cert->heap, DYNAMIC_TYPE_RSA);
         rsakey = NULL;
@@ -32264,7 +32264,7 @@ int wc_SetSubjectKeyId(Cert *cert, const char* file)
         }
 
         if (wc_ecc_init(eckey) != 0) {
-            WOLFSSL_MSG("wc_ecc_init failure");
+            CI_MSG("wc_ecc_init failure");
             wc_ecc_free(eckey);
             XFREE(eckey, cert->heap, DYNAMIC_TYPE_ECC);
             XFREE(der, cert->heap, DYNAMIC_TYPE_CERT);
@@ -32274,7 +32274,7 @@ int wc_SetSubjectKeyId(Cert *cert, const char* file)
         idx = 0;
         ret = wc_EccPublicKeyDecode(der, &idx, eckey, (word32)derSz);
         if (ret != 0) {
-            WOLFSSL_MSG("wc_EccPublicKeyDecode failed");
+            CI_MSG("wc_EccPublicKeyDecode failed");
             XFREE(der, cert->heap, DYNAMIC_TYPE_CERT);
             wc_ecc_free(eckey);
             XFREE(eckey, cert->heap, DYNAMIC_TYPE_ECC);
@@ -32321,7 +32321,7 @@ static int SetAuthKeyIdFromDcert(Cert* cert, DecodedCert* decoded)
     }
 
     else {
-    #if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3)
+    #if defined(CI_SM2) && defined(CI_SM3)
         cert->akidSz = wc_HashGetDigestSize(wc_HashTypeConvert(HashIdAlg(
             cert->sigType)));
     #else
@@ -32351,7 +32351,7 @@ int wc_SetAuthKeyIdFromCert(Cert *cert, const byte *der, int derSz)
 
         if (ret >= 0) {
             ret = SetAuthKeyIdFromDcert(cert, (DecodedCert*)cert->decodedCert);
-#ifndef WOLFSSL_CERT_GEN_CACHE
+#ifndef CI_CERT_GEN_CACHE
             wc_SetCert_Free(cert);
 #endif
         }
@@ -32414,7 +32414,7 @@ int wc_SetExtKeyUsage(Cert *cert, const char *value)
     return ret;
 }
 
-#ifdef WOLFSSL_EKU_OID
+#ifdef CI_EKU_OID
 /*
  * cert structure to set EKU oid in
  * oid  the oid in byte representation
@@ -32430,7 +32430,7 @@ int wc_SetExtKeyUsageOID(Cert *cert, const char *in, word32 sz, byte idx,
     word32 oidSz = CTC_MAX_EKU_OID_SZ;
 
     if (idx >= CTC_MAX_EKU_NB || sz >= CTC_MAX_EKU_OID_SZ) {
-        WOLFSSL_MSG("Either idx or sz was too large");
+        CI_MSG("Either idx or sz was too large");
         return BAD_FUNC_ARG;
     }
 
@@ -32444,11 +32444,11 @@ int wc_SetExtKeyUsageOID(Cert *cert, const char *in, word32 sz, byte idx,
 
     return 0;
 }
-#endif /* WOLFSSL_EKU_OID */
+#endif /* CI_EKU_OID */
 
-#if defined(WOLFSSL_ASN_TEMPLATE) && defined(WOLFSSL_CERT_GEN) && \
-    defined(WOLFSSL_CUSTOM_OID) && defined(HAVE_OID_ENCODING) && \
-    defined(WOLFSSL_CERT_EXT)
+#if defined(CI_ASN_TEMPLATE) && defined(CI_CERT_GEN) && \
+    defined(CI_CUSTOM_OID) && defined(HAVE_OID_ENCODING) && \
+    defined(CI_CERT_EXT)
 int wc_SetCustomExtension(Cert *cert, int critical, const char *oid,
                           const byte *der, word32 derSz) {
     CertExtension *ext;
@@ -32482,10 +32482,10 @@ int wc_SetCustomExtension(Cert *cert, int critical, const char *oid,
 }
 #endif
 
-#endif /* WOLFSSL_CERT_EXT */
+#endif /* CI_CERT_EXT */
 
 
-#ifdef WOLFSSL_ALT_NAMES
+#ifdef CI_ALT_NAMES
 
 static int SetAltNamesFromDcert(Cert* cert, DecodedCert* decoded)
 {
@@ -32511,7 +32511,7 @@ static int SetAltNamesFromCert(Cert* cert, const byte* der, int derSz,
     int devId)
 {
     int ret;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     DecodedCert* decoded;
 #else
     DecodedCert decoded[1];
@@ -32520,7 +32520,7 @@ static int SetAltNamesFromCert(Cert* cert, const byte* der, int derSz,
     if (derSz < 0)
         return derSz;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     decoded = (DecodedCert*)XMALLOC(sizeof(DecodedCert), cert->heap,
                                                        DYNAMIC_TYPE_TMP_BUFFER);
     if (decoded == NULL)
@@ -32531,14 +32531,14 @@ static int SetAltNamesFromCert(Cert* cert, const byte* der, int derSz,
     ret = ParseCertRelative(decoded, CA_TYPE, NO_VERIFY, 0, NULL);
 
     if (ret < 0) {
-        WOLFSSL_MSG("ParseCertRelative error");
+        CI_MSG("ParseCertRelative error");
     }
     else {
         ret = SetAltNamesFromDcert(cert, decoded);
     }
 
     FreeDecodedCert(decoded);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(decoded, cert->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -32552,12 +32552,12 @@ static int SetDatesFromDcert(Cert* cert, DecodedCert* decoded)
     int ret = 0;
 
     if (decoded->beforeDate == NULL || decoded->afterDate == NULL) {
-        WOLFSSL_MSG("Couldn't extract dates");
+        CI_MSG("Couldn't extract dates");
         ret = -1;
     }
     else if (decoded->beforeDateLen > MAX_DATE_SIZE ||
                                         decoded->afterDateLen > MAX_DATE_SIZE) {
-        WOLFSSL_MSG("Bad date size");
+        CI_MSG("Bad date size");
         ret = -1;
     }
     else {
@@ -32573,7 +32573,7 @@ static int SetDatesFromDcert(Cert* cert, DecodedCert* decoded)
     return ret;
 }
 
-#endif /* WOLFSSL_ALT_NAMES */
+#endif /* CI_ALT_NAMES */
 
 static void SetNameFromDcert(CertName* cn, DecodedCert* decoded)
 {
@@ -32642,7 +32642,7 @@ static void SetNameFromDcert(CertName* cn, DecodedCert* decoded)
         cn->userId[sz] = '\0';
         cn->userIdEnc = decoded->subjectUIDEnc;
     }
-#ifdef WOLFSSL_CERT_EXT
+#ifdef CI_CERT_EXT
     if (decoded->subjectBC) {
         sz = (decoded->subjectBCLen < CTC_NAME_SIZE) ? decoded->subjectBCLen
                                                      : CTC_NAME_SIZE - 1;
@@ -32671,8 +32671,8 @@ static void SetNameFromDcert(CertName* cn, DecodedCert* decoded)
         XSTRNCPY(cn->email, decoded->subjectEmail, (size_t)sz);
         cn->email[sz] = '\0';
     }
-#if defined(WOLFSSL_CERT_NAME_ALL) && \
-    (defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_EXT))
+#if defined(CI_CERT_NAME_ALL) && \
+    (defined(CI_CERT_GEN) || defined(CI_CERT_EXT))
     if (decoded->subjectN) {
         sz = (decoded->subjectNLen < CTC_NAME_SIZE) ? decoded->subjectNLen
                                                      : CTC_NAME_SIZE - 1;
@@ -32701,7 +32701,7 @@ static void SetNameFromDcert(CertName* cn, DecodedCert* decoded)
         cn->dnQualifier[sz] = '\0';
         cn->dnQualifierEnc = decoded->subjectDNQEnc;
     }
-#endif /* WOLFSSL_CERT_NAME_ALL */
+#endif /* CI_CERT_NAME_ALL */
 }
 
 #ifndef NO_FILESYSTEM
@@ -32710,7 +32710,7 @@ static void SetNameFromDcert(CertName* cn, DecodedCert* decoded)
 static int SetNameFromCert(CertName* cn, const byte* der, int derSz, int devId)
 {
     int ret;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     DecodedCert* decoded;
 #else
     DecodedCert decoded[1];
@@ -32719,7 +32719,7 @@ static int SetNameFromCert(CertName* cn, const byte* der, int derSz, int devId)
     if (derSz < 0)
         return derSz;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     decoded = (DecodedCert*)XMALLOC(sizeof(DecodedCert), NULL,
                                                        DYNAMIC_TYPE_TMP_BUFFER);
     if (decoded == NULL)
@@ -32730,7 +32730,7 @@ static int SetNameFromCert(CertName* cn, const byte* der, int derSz, int devId)
     ret = ParseCertRelative(decoded, CA_TYPE, NO_VERIFY, 0, NULL);
 
     if (ret < 0) {
-        WOLFSSL_MSG("ParseCertRelative error");
+        CI_MSG("ParseCertRelative error");
     }
     else {
         SetNameFromDcert(cn, decoded);
@@ -32738,7 +32738,7 @@ static int SetNameFromCert(CertName* cn, const byte* der, int derSz, int devId)
 
     FreeDecodedCert(decoded);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(decoded, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -32746,7 +32746,7 @@ static int SetNameFromCert(CertName* cn, const byte* der, int derSz, int devId)
 }
 
 /* Set cert issuer from issuerFile in PEM */
-WOLFSSL_ABI
+CI_ABI
 int wc_SetIssuer(Cert* cert, const char* issuerFile)
 {
     int         ret;
@@ -32769,7 +32769,7 @@ int wc_SetIssuer(Cert* cert, const char* issuerFile)
 
 
 /* Set cert subject from subjectFile in PEM */
-WOLFSSL_ABI
+CI_ABI
 int wc_SetSubject(Cert* cert, const char* subjectFile)
 {
     int         ret;
@@ -32789,10 +32789,10 @@ int wc_SetSubject(Cert* cert, const char* subjectFile)
     return ret;
 }
 
-#ifdef WOLFSSL_ALT_NAMES
+#ifdef CI_ALT_NAMES
 
 /* Set alt names from file in PEM */
-WOLFSSL_ABI
+CI_ABI
 int wc_SetAltNames(Cert* cert, const char* file)
 {
     int         ret;
@@ -32813,12 +32813,12 @@ int wc_SetAltNames(Cert* cert, const char* file)
     return ret;
 }
 
-#endif /* WOLFSSL_ALT_NAMES */
+#endif /* CI_ALT_NAMES */
 
 #endif /* !NO_FILESYSTEM */
 
 /* Set cert issuer from DER buffer */
-WOLFSSL_ABI
+CI_ABI
 int wc_SetIssuerBuffer(Cert* cert, const byte* der, int derSz)
 {
     int ret = 0;
@@ -32837,7 +32837,7 @@ int wc_SetIssuerBuffer(Cert* cert, const byte* der, int derSz)
 
         if (ret >= 0) {
             SetNameFromDcert(&cert->issuer, (DecodedCert*)cert->decodedCert);
-#ifndef WOLFSSL_CERT_GEN_CACHE
+#ifndef CI_CERT_GEN_CACHE
             wc_SetCert_Free(cert);
 #endif
         }
@@ -32847,7 +32847,7 @@ int wc_SetIssuerBuffer(Cert* cert, const byte* der, int derSz)
 }
 
 /* Set cert subject from DER buffer */
-WOLFSSL_ABI
+CI_ABI
 int wc_SetSubjectBuffer(Cert* cert, const byte* der, int derSz)
 {
     int ret = 0;
@@ -32864,7 +32864,7 @@ int wc_SetSubjectBuffer(Cert* cert, const byte* der, int derSz)
 
         if (ret >= 0) {
             SetNameFromDcert(&cert->subject, (DecodedCert*)cert->decodedCert);
-#ifndef WOLFSSL_CERT_GEN_CACHE
+#ifndef CI_CERT_GEN_CACHE
             wc_SetCert_Free(cert);
 #endif
         }
@@ -32872,9 +32872,9 @@ int wc_SetSubjectBuffer(Cert* cert, const byte* der, int derSz)
 
     return ret;
 }
-#ifdef WOLFSSL_CERT_EXT
+#ifdef CI_CERT_EXT
 /* Set cert raw subject from DER buffer */
-WOLFSSL_ABI
+CI_ABI
 int wc_SetSubjectRaw(Cert* cert, const byte* der, int derSz)
 {
     int ret = 0;
@@ -32898,7 +32898,7 @@ int wc_SetSubjectRaw(Cert* cert, const byte* der, int derSz)
                         (size_t)((DecodedCert*)cert->decodedCert)->
                         subjectRawLen);
             }
-#ifndef WOLFSSL_CERT_GEN_CACHE
+#ifndef CI_CERT_GEN_CACHE
             wc_SetCert_Free(cert);
 #endif
         }
@@ -32908,7 +32908,7 @@ int wc_SetSubjectRaw(Cert* cert, const byte* der, int derSz)
 }
 
 /* Set cert raw issuer from DER buffer */
-WOLFSSL_ABI
+CI_ABI
 int wc_SetIssuerRaw(Cert* cert, const byte* der, int derSz)
 {
     int ret = 0;
@@ -32933,7 +32933,7 @@ int wc_SetIssuerRaw(Cert* cert, const byte* der, int derSz)
                         (size_t)((DecodedCert*)cert->decodedCert)->
                         subjectRawLen);
             }
-#ifndef WOLFSSL_CERT_GEN_CACHE
+#ifndef CI_CERT_GEN_CACHE
             wc_SetCert_Free(cert);
 #endif
         }
@@ -32942,10 +32942,10 @@ int wc_SetIssuerRaw(Cert* cert, const byte* der, int derSz)
 }
 #endif
 
-#ifdef WOLFSSL_ALT_NAMES
+#ifdef CI_ALT_NAMES
 
 /* Set cert alt names from DER buffer */
-WOLFSSL_ABI
+CI_ABI
 int wc_SetAltNamesBuffer(Cert* cert, const byte* der, int derSz)
 {
     int ret = 0;
@@ -32962,7 +32962,7 @@ int wc_SetAltNamesBuffer(Cert* cert, const byte* der, int derSz)
 
         if (ret >= 0) {
             ret = SetAltNamesFromDcert(cert, (DecodedCert*)cert->decodedCert);
-#ifndef WOLFSSL_CERT_GEN_CACHE
+#ifndef CI_CERT_GEN_CACHE
             wc_SetCert_Free(cert);
 #endif
        }
@@ -32972,7 +32972,7 @@ int wc_SetAltNamesBuffer(Cert* cert, const byte* der, int derSz)
 }
 
 /* Set cert dates from DER buffer */
-WOLFSSL_ABI
+CI_ABI
 int wc_SetDatesBuffer(Cert* cert, const byte* der, int derSz)
 {
     int ret = 0;
@@ -32989,7 +32989,7 @@ int wc_SetDatesBuffer(Cert* cert, const byte* der, int derSz)
 
         if (ret >= 0) {
             ret = SetDatesFromDcert(cert, (DecodedCert*)cert->decodedCert);
-#ifndef WOLFSSL_CERT_GEN_CACHE
+#ifndef CI_CERT_GEN_CACHE
             wc_SetCert_Free(cert);
 #endif
         }
@@ -32998,11 +32998,11 @@ int wc_SetDatesBuffer(Cert* cert, const byte* der, int derSz)
     return(ret);
 }
 
-#endif /* WOLFSSL_ALT_NAMES */
+#endif /* CI_ALT_NAMES */
 
-#endif /* WOLFSSL_CERT_GEN */
+#endif /* CI_CERT_GEN */
 
-#if (defined(WOLFSSL_CERT_GEN) && defined(WOLFSSL_CERT_EXT)) \
+#if (defined(CI_CERT_GEN) && defined(CI_CERT_EXT)) \
         || defined(OPENSSL_EXTRA)
 /* Encode OID string representation to ITU-T X.690 format */
 int EncodePolicyOID(byte *out, word32 *outSz, const char *in, void* heap)
@@ -33084,22 +33084,22 @@ int EncodePolicyOID(byte *out, word32 *outSz, const char *in, void* heap)
     XFREE(str, heap, DYNAMIC_TYPE_TMP_BUFFER);
     return 0;
 }
-#endif /* WOLFSSL_CERT_EXT || OPENSSL_EXTRA */
+#endif /* CI_CERT_EXT || OPENSSL_EXTRA */
 
 #endif /* !NO_CERTS */
 
-#if !defined(NO_DH) && (defined(WOLFSSL_QT) || defined(OPENSSL_ALL))
-/* Helper function for wolfSSL_i2d_DHparams */
+#if !defined(NO_DH) && (defined(CI_QT) || defined(OPENSSL_ALL))
+/* Helper function for cI_i2d_DHparams */
 int StoreDHparams(byte* out, word32* outLen, mp_int* p, mp_int* g)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     word32 idx = 0;
     word32 total;
 
-    WOLFSSL_ENTER("StoreDHparams");
+    CI_ENTER("StoreDHparams");
 
     if (out == NULL) {
-        WOLFSSL_MSG("Null buffer error");
+        CI_MSG("Null buffer error");
         return BUFFER_E;
     }
 
@@ -33132,7 +33132,7 @@ int StoreDHparams(byte* out, word32* outLen, mp_int* p, mp_int* g)
     int ret = 0;
     int sz = 0;
 
-    WOLFSSL_ENTER("StoreDHparams");
+    CI_ENTER("StoreDHparams");
     if (out == NULL) {
         ret = BUFFER_E;
     }
@@ -33159,13 +33159,13 @@ int StoreDHparams(byte* out, word32* outLen, mp_int* p, mp_int* g)
     }
 
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
-#endif /* !NO_DH && (WOLFSSL_QT || OPENSSL_ALL) */
+#endif /* !NO_DH && (CI_QT || OPENSSL_ALL) */
 
 #if defined(HAVE_ECC) || !defined(NO_DSA)
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for DSA signature.
  * RFC 5912, 6 - DSA-Sig-Value
  */
@@ -33188,7 +33188,7 @@ enum {
 /* Der Encode r & s ints into out, outLen is (in/out) size */
 int StoreECC_DSA_Sig(byte* out, word32* outLen, mp_int* r, mp_int* s)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     word32 idx = 0;
     int    rSz;                           /* encoding size */
     int    sSz;
@@ -33253,10 +33253,10 @@ int StoreECC_DSA_Sig(byte* out, word32* outLen, mp_int* r, mp_int* s)
     }
 
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
 /* determine if leading bit is set */
 static word32 is_leading_bit_set(const byte* input, word32 sz)
 {
@@ -33290,7 +33290,7 @@ static word32 trim_leading_zeros(const byte** input, word32 sz)
 int StoreECC_DSA_Sig_Bin(byte* out, word32* outLen, const byte* r, word32 rLen,
     const byte* s, word32 sLen)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     int ret;
     word32 idx;
     word32 headerSz = 4;   /* 2*ASN_TAG + 2*LEN(ENUM) */
@@ -33364,7 +33364,7 @@ int StoreECC_DSA_Sig_Bin(byte* out, word32* outLen, const byte* r, word32 rLen,
     }
 
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 
 /* Der Decode ECC-DSA Signature with R/S as unsigned bin */
@@ -33372,7 +33372,7 @@ int StoreECC_DSA_Sig_Bin(byte* out, word32* outLen, const byte* r, word32 rLen,
 int DecodeECC_DSA_Sig_Bin(const byte* sig, word32 sigLen, byte* r, word32* rLen,
     byte* s, word32* sLen)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     int    ret;
     word32 idx = 0;
     int    len = 0;
@@ -33431,7 +33431,7 @@ int DecodeECC_DSA_Sig_Bin(const byte* sig, word32 sigLen, byte* r, word32* rLen,
     /* Decode the DSA signature. */
     return GetASN_Items(dsaSigASN, dataASN, dsaSigASN_Length, 1, sig, &idx,
                         sigLen);
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 
 int DecodeECC_DSA_Sig(const byte* sig, word32 sigLen, mp_int* r, mp_int* s)
@@ -33442,7 +33442,7 @@ int DecodeECC_DSA_Sig(const byte* sig, word32 sigLen, mp_int* r, mp_int* s)
 int DecodeECC_DSA_Sig_Ex(const byte* sig, word32 sigLen, mp_int* r, mp_int* s,
     int init)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     word32 idx = 0;
     int    len = 0;
 
@@ -33519,13 +33519,13 @@ int DecodeECC_DSA_Sig_Ex(const byte* sig, word32 sigLen, mp_int* r, mp_int* s,
     }
 
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 #endif
 
 
-#ifdef WOLFSSL_ASN_TEMPLATE
-#if defined(HAVE_ECC) && defined(WOLFSSL_CUSTOM_CURVES)
+#ifdef CI_ASN_TEMPLATE
+#if defined(HAVE_ECC) && defined(CI_CUSTOM_CURVES)
 /* Convert data to hex string.
  *
  * Big-endian byte array is converted to big-endian hexadecimal string.
@@ -33549,7 +33549,7 @@ static void DataToHexString(const byte* input, word32 inSz, char* out)
     out[i * 2] = '\0';
 }
 
-#ifndef WOLFSSL_ECC_CURVE_STATIC
+#ifndef CI_ECC_CURVE_STATIC
 /* Convert data to hex string and place in allocated buffer.
  *
  * Big-endian byte array is converted to big-endian hexadecimal string.
@@ -33584,7 +33584,7 @@ static int DataToHexStringAlloc(const byte* input, word32 inSz, char** out,
 
     return ret;
 }
-#endif /* WOLFSSL_ECC_CURVE_STATIC */
+#endif /* CI_ECC_CURVE_STATIC */
 
 /* ASN.1 template for SpecifiedECDomain.
  * SEC 1 Ver. 2.0, C.2 - Syntax for Elliptic Curve Domain Parameters
@@ -33667,7 +33667,7 @@ static int EccSpecifiedECDomainDecode(const byte* input, word32 inSz,
 
     if (ret == 0) {
         /* Set name to be: "Custom" */
-    #ifndef WOLFSSL_ECC_CURVE_STATIC
+    #ifndef CI_ECC_CURVE_STATIC
         curve->name = ecSetCustomName;
     #else
         XMEMCPY((void*)curve->name, ecSetCustomName, sizeof(ecSetCustomName));
@@ -33687,7 +33687,7 @@ static int EccSpecifiedECDomainDecode(const byte* input, word32 inSz,
     if ((ret == 0) && (version < 1 || version > 3)) {
         ret = ASN_PARSE_E;
     }
-#ifndef WOLFSSL_NO_ASN_STRICT
+#ifndef CI_NO_ASN_STRICT
     /* Only version 2 and above can have a seed. */
     if (ret == 0) {
         if ((dataASN[ECCSPECIFIEDASN_IDX_PARAM_SEED].tag != 0) &&
@@ -33721,7 +33721,7 @@ static int EccSpecifiedECDomainDecode(const byte* input, word32 inSz,
     /* Put the curve parameters into the set.
      * Convert the big-endian number byte array to a big-endian string.
      */
-    #ifndef WOLFSSL_ECC_CURVE_STATIC
+    #ifndef CI_ECC_CURVE_STATIC
     /* Allocate buffer to put hex strings into. */
     if (ret == 0) {
         /* Base X-ordinate */
@@ -33786,7 +33786,7 @@ static int EccSpecifiedECDomainDecode(const byte* input, word32 inSz,
                         dataASN[ECCSPECIFIEDASN_IDX_ORDER].data.ref.length,
                         curve->order);
     }
-    #endif /* WOLFSSL_ECC_CURVE_STATIC */
+    #endif /* CI_ECC_CURVE_STATIC */
 
     if (key) {
         /* Store parameter set in key. */
@@ -33811,11 +33811,11 @@ static int EccSpecifiedECDomainDecode(const byte* input, word32 inSz,
     FREE_ASNGETDATA(dataASN, heap);
     return ret;
 }
-#endif /* WOLFSSL_CUSTOM_CURVES */
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_CUSTOM_CURVES */
+#endif /* CI_ASN_TEMPLATE */
 #ifdef HAVE_ECC
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for ECC private key.
  * SEC.1 Ver 2.0, C.4 - Syntax for Elliptic Curve Private Keys
  */
@@ -33851,18 +33851,18 @@ enum {
 #define eccKeyASN_Length (sizeof(eccKeyASN) / sizeof(ASNItem))
 #endif
 
-WOLFSSL_ABI
+CI_ABI
 int wc_EccPrivateKeyDecode(const byte* input, word32* inOutIdx, ecc_key* key,
                         word32 inSz)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     word32 oidSum;
     int    version, length;
     int    privSz, pubSz = 0;
     byte   b;
     int    ret = 0;
     int    curve_id = ECC_CURVE_DEF;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte* priv;
     byte* pub = NULL;
 #else
@@ -33906,7 +33906,7 @@ int wc_EccPrivateKeyDecode(const byte* input, word32* inOutIdx, ecc_key* key,
     if (privSz > ECC_MAXSIZE)
         return BUFFER_E;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     priv = (byte*)XMALLOC(privSz, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
     if (priv == NULL)
         return MEMORY_E;
@@ -33959,7 +33959,7 @@ int wc_EccPrivateKeyDecode(const byte* input, word32* inOutIdx, ecc_key* key,
                 if (pubSz > 2*(ECC_MAXSIZE+1))
                     ret = BUFFER_E;
                 else {
-            #ifdef WOLFSSL_SMALL_STACK
+            #ifdef CI_SMALL_STACK
                     pub = (byte*)XMALLOC(pubSz, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
                     if (pub == NULL)
                         ret = MEMORY_E;
@@ -33980,7 +33980,7 @@ int wc_EccPrivateKeyDecode(const byte* input, word32* inOutIdx, ecc_key* key,
             (word32)pubSz, key, curve_id);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(priv, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
     XFREE(pub,  key->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -34037,7 +34037,7 @@ int wc_EccPrivateKeyDecode(const byte* input, word32* inOutIdx, ecc_key* key,
             }
         }
         else {
-    #ifdef WOLFSSL_CUSTOM_CURVES
+    #ifdef CI_CUSTOM_CURVES
             /* Parse explicit parameters. */
             ret = EccSpecifiedECDomainDecode(
                     dataASN[ECCKEYASN_IDX_CURVEPARAMS].data.ref.data,
@@ -34065,8 +34065,8 @@ int wc_EccPrivateKeyDecode(const byte* input, word32* inOutIdx, ecc_key* key,
 }
 
 
-#ifdef WOLFSSL_CUSTOM_CURVES
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_CUSTOM_CURVES
+#ifndef CI_ASN_TEMPLATE
 /* returns 0 on success */
 static int ASNToHexString(const byte* input, word32* inOutIdx, char** out,
                           word32 inSz, void* heap, int heapType)
@@ -34112,19 +34112,19 @@ static int ASNToHexString(const byte* input, word32* inOutIdx, char** out,
 static int EccKeyParamCopy(char** dst, char* src, void* heap)
 {
     int ret = 0;
-#ifdef WOLFSSL_ECC_CURVE_STATIC
+#ifdef CI_ECC_CURVE_STATIC
     word32 length;
 #endif
 
     if (dst == NULL || src == NULL)
         return BAD_FUNC_ARG;
 
-#ifndef WOLFSSL_ECC_CURVE_STATIC
+#ifndef CI_ECC_CURVE_STATIC
     *dst = src;
 #else
     length = (int)XSTRLEN(src) + 1;
     if (length > MAX_ECC_STRING) {
-        WOLFSSL_MSG("ECC Param too large for buffer");
+        CI_MSG("ECC Param too large for buffer");
         ret = BUFFER_E;
     }
     else {
@@ -34136,14 +34136,14 @@ static int EccKeyParamCopy(char** dst, char* src, void* heap)
 
     return ret;
 }
-#endif /* !WOLFSSL_ASN_TEMPLATE */
-#endif /* WOLFSSL_CUSTOM_CURVES */
+#endif /* !CI_ASN_TEMPLATE */
+#endif /* CI_CUSTOM_CURVES */
 
-WOLFSSL_ABI
+CI_ABI
 int wc_EccPublicKeyDecode(const byte* input, word32* inOutIdx,
                           ecc_key* key, word32 inSz)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     int    ret;
     int    version, length;
     int    curve_id = ECC_CURVE_DEF;
@@ -34202,7 +34202,7 @@ int wc_EccPublicKeyDecode(const byte* input, word32* inOutIdx,
     localIdx = *inOutIdx;
     if (GetASNTag(input, &localIdx, &tag, inSz) == 0 &&
             tag == (ASN_SEQUENCE | ASN_CONSTRUCTED)) {
-#ifdef WOLFSSL_CUSTOM_CURVES
+#ifdef CI_CUSTOM_CURVES
         ecc_set_type* curve;
         int len;
         char* point = NULL;
@@ -34217,7 +34217,7 @@ int wc_EccPublicKeyDecode(const byte* input, word32* inOutIdx,
         if (ret == 0) {
             static const char customName[] = "Custom";
             XMEMSET(curve, 0, sizeof(*curve));
-        #ifndef WOLFSSL_ECC_CURVE_STATIC
+        #ifndef CI_ECC_CURVE_STATIC
             curve->name = customName;
         #else
             XMEMCPY((void*)curve->name, customName, sizeof(customName));
@@ -34239,7 +34239,7 @@ int wc_EccPublicKeyDecode(const byte* input, word32* inOutIdx,
             ret = ASNToHexString(input, inOutIdx, &p, inSz,
                                             key->heap, DYNAMIC_TYPE_ECC_BUFFER);
             if (ret == 0) {
-#ifndef WOLFSSL_ECC_CURVE_STATIC
+#ifndef CI_ECC_CURVE_STATIC
                 ret = EccKeyParamCopy((char**)&curve->prime, p, key->heap);
 #else
                 const char *_tmp_ptr = &curve->prime[0];
@@ -34258,7 +34258,7 @@ int wc_EccPublicKeyDecode(const byte* input, word32* inOutIdx,
             ret = ASNToHexString(input, inOutIdx, &af, inSz,
                                             key->heap, DYNAMIC_TYPE_ECC_BUFFER);
             if (ret == 0) {
-#ifndef WOLFSSL_ECC_CURVE_STATIC
+#ifndef CI_ECC_CURVE_STATIC
                 ret = EccKeyParamCopy((char**)&curve->Af, af, key->heap);
 #else
                 const char *_tmp_ptr = &curve->Af[0];
@@ -34271,7 +34271,7 @@ int wc_EccPublicKeyDecode(const byte* input, word32* inOutIdx,
             ret = ASNToHexString(input, inOutIdx, &bf, inSz,
                                             key->heap, DYNAMIC_TYPE_ECC_BUFFER);
             if (ret == 0) {
-#ifndef WOLFSSL_ECC_CURVE_STATIC
+#ifndef CI_ECC_CURVE_STATIC
                 ret = EccKeyParamCopy((char**)&curve->Bf, bf, key->heap);
 #else
                 const char *_tmp_ptr = &curve->Bf[0];
@@ -34303,7 +34303,7 @@ int wc_EccPublicKeyDecode(const byte* input, word32* inOutIdx,
             }
         }
         if (ret == 0) {
-        #ifndef WOLFSSL_ECC_CURVE_STATIC
+        #ifndef CI_ECC_CURVE_STATIC
             curve->Gx = (const char*)XMALLOC((size_t)curve->size * 2 + 2,
                                             key->heap, DYNAMIC_TYPE_ECC_BUFFER);
             curve->Gy = (const char*)XMALLOC((size_t)curve->size * 2 + 2,
@@ -34314,7 +34314,7 @@ int wc_EccPublicKeyDecode(const byte* input, word32* inOutIdx,
             }
         #else
             if (curve->size * 2 + 2 > MAX_ECC_STRING) {
-                WOLFSSL_MSG("curve size is too large to fit in buffer");
+                CI_MSG("curve size is too large to fit in buffer");
                 ret = BUFFER_E;
             }
         #endif
@@ -34331,7 +34331,7 @@ int wc_EccPublicKeyDecode(const byte* input, word32* inOutIdx,
             ret = ASNToHexString(input, inOutIdx, &o, inSz,
                                             key->heap, DYNAMIC_TYPE_ECC_BUFFER);
             if (ret == 0) {
-#ifndef WOLFSSL_ECC_CURVE_STATIC
+#ifndef CI_ECC_CURVE_STATIC
                 ret = EccKeyParamCopy((char**)&curve->order, o, key->heap);
 #else
                 const char *_tmp_ptr = &curve->order[0];
@@ -34342,7 +34342,7 @@ int wc_EccPublicKeyDecode(const byte* input, word32* inOutIdx,
         if (ret == 0) {
             curve->cofactor = GetInteger7Bit(input, inOutIdx, inSz);
 
-        #ifndef WOLFSSL_ECC_CURVE_STATIC
+        #ifndef CI_ECC_CURVE_STATIC
             curve->oid = NULL;
         #else
             XMEMSET((void*)curve->oid, 0, sizeof(curve->oid));
@@ -34365,7 +34365,7 @@ int wc_EccPublicKeyDecode(const byte* input, word32* inOutIdx,
             return ret;
 #else
         return ASN_PARSE_E;
-#endif /* WOLFSSL_CUSTOM_CURVES */
+#endif /* CI_CUSTOM_CURVES */
     }
     else {
         /* ecc params information */
@@ -34413,7 +34413,7 @@ int wc_EccPublicKeyDecode(const byte* input, word32* inOutIdx,
     int ret = 0;
     int curve_id = ECC_CURVE_DEF;
     int oidIdx = ECCPUBLICKEYASN_IDX_ALGOID_CURVEID;
-#ifdef WOLFSSL_CUSTOM_CURVES
+#ifdef CI_CUSTOM_CURVES
     int specIdx = ECCPUBLICKEYASN_IDX_ALGOID_PARAMS;
 #endif
     int pubIdx = ECCPUBLICKEYASN_IDX_PUBKEY;
@@ -34427,7 +34427,7 @@ int wc_EccPublicKeyDecode(const byte* input, word32* inOutIdx,
     if (ret == 0) {
         /* Clear dynamic data for ECC public key. */
         XMEMSET(dataASN, 0, sizeof(*dataASN) * eccPublicKeyASN_Length);
-#if !defined(WOLFSSL_SM2) || !defined(WOLFSSL_SM3)
+#if !defined(CI_SM2) || !defined(CI_SM3)
         /* Set required ECDSA OID and ignore the curve OID type. */
         GetASN_ExpBuffer(&dataASN[ECCPUBLICKEYASN_IDX_ALGOID_OID], keyEcdsaOid,
                 sizeof(keyEcdsaOid));
@@ -34440,7 +34440,7 @@ int wc_EccPublicKeyDecode(const byte* input, word32* inOutIdx,
                            input, inOutIdx, inSz);
         if (ret != 0) {
             oidIdx = ECCKEYASN_IDX_CURVEID;
-        #ifdef WOLFSSL_CUSTOM_CURVES
+        #ifdef CI_CUSTOM_CURVES
             specIdx = ECCKEYASN_IDX_CURVEPARAMS;
         #endif
             pubIdx = ECCKEYASN_IDX_PUBKEY_VAL;
@@ -34458,7 +34458,7 @@ int wc_EccPublicKeyDecode(const byte* input, word32* inOutIdx,
         }
     }
 
-#if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3)
+#if defined(CI_SM2) && defined(CI_SM3)
     if ((ret == 0) && (oidIdx == ECCPUBLICKEYASN_IDX_ALGOID_CURVEID)) {
         int oidSum = dataASN[ECCPUBLICKEYASN_IDX_ALGOID_OID].data.oid.sum;
         if ((oidSum != ECDSAk) && (oidSum != SM2k)) {
@@ -34475,7 +34475,7 @@ int wc_EccPublicKeyDecode(const byte* input, word32* inOutIdx,
             }
         }
         else {
-        #ifdef WOLFSSL_CUSTOM_CURVES
+        #ifdef CI_CUSTOM_CURVES
             /* Parse explicit parameters. */
             ret = EccSpecifiedECDomainDecode(dataASN[specIdx].data.ref.data,
                                          dataASN[specIdx].data.ref.length, key,
@@ -34497,7 +34497,7 @@ int wc_EccPublicKeyDecode(const byte* input, word32* inOutIdx,
 
     FREE_ASNGETDATA(dataASN, key->heap);
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 
 #if defined(HAVE_ECC_KEY_EXPORT) && !defined(NO_ASN_CRYPT)
@@ -34506,7 +34506,7 @@ int wc_EccPublicKeyDecode(const byte* input, word32* inOutIdx,
 int wc_BuildEccKeyDer(ecc_key* key, byte* output, word32 *inLen,
                              int pubIn, int curveIn)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     byte   curve[MAX_ALGO_SZ+2];
     byte   ver[MAX_VERSION_SZ];
     byte   seq[MAX_SEQ_SZ];
@@ -34514,7 +34514,7 @@ int wc_BuildEccKeyDer(ecc_key* key, byte* output, word32 *inLen,
     word32 totalSz;
     int    privHdrSz  = ASN_ECC_HEADER_SZ;
     int    pubHdrSz   = ASN_ECC_CONTEXT_SZ + ASN_ECC_HEADER_SZ;
-#ifdef WOLFSSL_NO_MALLOC
+#ifdef CI_NO_MALLOC
     byte   prv[MAX_ECC_BYTES + ASN_ECC_HEADER_SZ + MAX_SEQ_SZ];
     byte   pub[(MAX_ECC_BYTES * 2) + 1 + ASN_ECC_CONTEXT_SZ +
                               ASN_ECC_HEADER_SZ + MAX_SEQ_SZ];
@@ -34543,14 +34543,14 @@ int wc_BuildEccKeyDer(ecc_key* key, byte* output, word32 *inLen,
     /* private */
     privSz = (word32)key->dp->size;
 
-#ifdef WOLFSSL_QNX_CAAM
+#ifdef CI_QNX_CAAM
     /* check if is a black key, and add MAC size if needed */
     if (key->blackKey > 0 && key->blackKey != CAAM_BLACK_KEY_ECB) {
         privSz = privSz + WC_CAAM_MAC_SZ;
     }
 #endif
 
-#ifndef WOLFSSL_NO_MALLOC
+#ifndef CI_NO_MALLOC
     prv = (byte*)XMALLOC(privSz + (word32)privHdrSz + MAX_SEQ_SZ,
                          key->heap, DYNAMIC_TYPE_TMP_BUFFER);
     if (prv == NULL) {
@@ -34569,7 +34569,7 @@ int wc_BuildEccKeyDer(ecc_key* key, byte* output, word32 *inLen,
     }
     ret = wc_ecc_export_private_only(key, prv + prvidx, &privSz);
     if (ret < 0) {
-    #ifndef WOLFSSL_NO_MALLOC
+    #ifndef CI_NO_MALLOC
         XFREE(prv, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
     #endif
         return ret;
@@ -34582,13 +34582,13 @@ int wc_BuildEccKeyDer(ecc_key* key, byte* output, word32 *inLen,
         ret = wc_ecc_export_x963(key, NULL, &pubSz);
         PRIVATE_KEY_LOCK();
         if (ret != WC_NO_ERR_TRACE(LENGTH_ONLY_E)) {
-        #ifndef WOLFSSL_NO_MALLOC
+        #ifndef CI_NO_MALLOC
             XFREE(prv, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
         #endif
             return ret;
         }
 
-    #ifndef WOLFSSL_NO_MALLOC
+    #ifndef CI_NO_MALLOC
         pub = (byte*)XMALLOC(pubSz + (word32)pubHdrSz + MAX_SEQ_SZ,
                              key->heap, DYNAMIC_TYPE_TMP_BUFFER);
         if (pub == NULL) {
@@ -34613,7 +34613,7 @@ int wc_BuildEccKeyDer(ecc_key* key, byte* output, word32 *inLen,
         ret = wc_ecc_export_x963(key, pub + pubidx, &pubSz);
         PRIVATE_KEY_LOCK();
         if (ret != 0) {
-        #ifndef WOLFSSL_NO_MALLOC
+        #ifndef CI_NO_MALLOC
             XFREE(prv, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
             XFREE(pub, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
         #endif
@@ -34629,7 +34629,7 @@ int wc_BuildEccKeyDer(ecc_key* key, byte* output, word32 *inLen,
     totalSz = prvidx + pubidx + curveidx + (word32)verSz + seqSz;
     if (output == NULL) {
         *inLen = totalSz;
-    #ifndef WOLFSSL_NO_MALLOC
+    #ifndef CI_NO_MALLOC
         XFREE(prv, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
         if (pubIn) {
             XFREE(pub, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -34638,7 +34638,7 @@ int wc_BuildEccKeyDer(ecc_key* key, byte* output, word32 *inLen,
         return LENGTH_ONLY_E;
     }
     if (inLen != NULL && totalSz > *inLen) {
-        #ifndef WOLFSSL_NO_MALLOC
+        #ifndef CI_NO_MALLOC
         XFREE(prv, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
         if (pubIn) {
             XFREE(pub, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -34659,7 +34659,7 @@ int wc_BuildEccKeyDer(ecc_key* key, byte* output, word32 *inLen,
     /* private */
     XMEMCPY(output + idx, prv, prvidx);
     idx += prvidx;
-#ifndef WOLFSSL_NO_MALLOC
+#ifndef CI_NO_MALLOC
     XFREE(prv, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -34671,7 +34671,7 @@ int wc_BuildEccKeyDer(ecc_key* key, byte* output, word32 *inLen,
     if (pubIn) {
         XMEMCPY(output + idx, pub, pubidx);
         /* idx += pubidx;  not used after write, if more data remove comment */
-    #ifndef WOLFSSL_NO_MALLOC
+    #ifndef CI_NO_MALLOC
         XFREE(pub, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
     #endif
     }
@@ -34792,7 +34792,7 @@ int wc_BuildEccKeyDer(ecc_key* key, byte* output, word32 *inLen,
 
 /* Write a Private ecc key, including public to DER format,
  * length on success else < 0 */
-WOLFSSL_ABI
+CI_ABI
 int wc_EccKeyToDer(ecc_key* key, byte* output, word32 inLen)
 {
     return wc_BuildEccKeyDer(key, output, &inLen, 1, 1);
@@ -34838,7 +34838,7 @@ static int eccToPKCS8(ecc_key* key, byte* output, word32* outLen,
     word32 oidSz = 0;
     word32 pkcs8Sz = 0;
     const byte* curveOID = NULL;
-#ifdef WOLFSSL_NO_MALLOC
+#ifdef CI_NO_MALLOC
     byte  tmpDer[ECC_BUFSIZE];
 #else
     byte* tmpDer = NULL;
@@ -34854,7 +34854,7 @@ static int eccToPKCS8(ecc_key* key, byte* output, word32* outLen,
     if (ret < 0)
         return ret;
 
-#ifndef WOLFSSL_NO_MALLOC
+#ifndef CI_NO_MALLOC
     /* temp buffer for plain DER key */
     tmpDer = (byte*)XMALLOC(ECC_BUFSIZE, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
     if (tmpDer == NULL)
@@ -34864,7 +34864,7 @@ static int eccToPKCS8(ecc_key* key, byte* output, word32* outLen,
 
     ret = wc_BuildEccKeyDer(key, tmpDer, &sz, includePublic, 0);
     if (ret < 0) {
-    #ifndef WOLFSSL_NO_MALLOC
+    #ifndef CI_NO_MALLOC
         XFREE(tmpDer, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
     #endif
         return ret;
@@ -34875,14 +34875,14 @@ static int eccToPKCS8(ecc_key* key, byte* output, word32* outLen,
     ret = wc_CreatePKCS8Key(NULL, &pkcs8Sz, tmpDer, tmpDerSz, algoID,
                             curveOID, oidSz);
     if (ret != WC_NO_ERR_TRACE(LENGTH_ONLY_E)) {
-    #ifndef WOLFSSL_NO_MALLOC
+    #ifndef CI_NO_MALLOC
         XFREE(tmpDer, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
     #endif
         return ret;
     }
 
     if (output == NULL) {
-    #ifndef WOLFSSL_NO_MALLOC
+    #ifndef CI_NO_MALLOC
         XFREE(tmpDer, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
     #endif
         *outLen = pkcs8Sz;
@@ -34890,23 +34890,23 @@ static int eccToPKCS8(ecc_key* key, byte* output, word32* outLen,
 
     }
     else if (*outLen < pkcs8Sz) {
-    #ifndef WOLFSSL_NO_MALLOC
+    #ifndef CI_NO_MALLOC
         XFREE(tmpDer, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
     #endif
-        WOLFSSL_MSG("Input buffer too small for ECC PKCS#8 key");
+        CI_MSG("Input buffer too small for ECC PKCS#8 key");
         return BUFFER_E;
     }
 
     ret = wc_CreatePKCS8Key(output, &pkcs8Sz, tmpDer, tmpDerSz,
                             algoID, curveOID, oidSz);
     if (ret < 0) {
-    #ifndef WOLFSSL_NO_MALLOC
+    #ifndef CI_NO_MALLOC
         XFREE(tmpDer, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
     #endif
         return ret;
     }
 
-#ifndef WOLFSSL_NO_MALLOC
+#ifndef CI_NO_MALLOC
     XFREE(tmpDer, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -34935,7 +34935,7 @@ int wc_EccKeyToPKCS8(ecc_key* key, byte* output,
 #endif /* HAVE_ECC */
 
 #ifdef WC_ENABLE_ASYM_KEY_IMPORT
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for Ed25519 and Ed448 private key.
  * RFC 8410, 7 - Private Key Format (but public value is EXPLICIT OCTET_STRING)
  */
@@ -34980,7 +34980,7 @@ int DecodeAsymKey_Assign(const byte* input, word32* inOutIdx, word32 inSz,
     const byte** privKey, word32* privKeyLen,
     const byte** pubKey, word32* pubKeyLen, int keyType)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     word32 oid;
     int version, length, endKeyIdx, privSz, pubSz;
     const byte* priv;
@@ -34993,20 +34993,20 @@ int DecodeAsymKey_Assign(const byte* input, word32* inOutIdx, word32 inSz,
 
     if (input == NULL || inOutIdx == NULL || inSz == 0 ||
         privKey == NULL || privKeyLen == NULL) {
-    #ifdef WOLFSSL_ASN_TEMPLATE
+    #ifdef CI_ASN_TEMPLATE
         FREE_ASNGETDATA(dataASN, NULL);
     #endif
         return BAD_FUNC_ARG;
     }
 
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     if (GetSequence(input, inOutIdx, &length, inSz) >= 0) {
         endKeyIdx = (int)*inOutIdx + length;
 
         if (GetMyVersion(input, inOutIdx, &version, inSz) < 0)
             return ASN_PARSE_E;
         if (version != 0) {
-            WOLFSSL_MSG("Unrecognized version of ED25519 private key");
+            CI_MSG("Unrecognized version of ED25519 private key");
             return ASN_PARSE_E;
         }
 
@@ -35100,7 +35100,7 @@ int DecodeAsymKey_Assign(const byte* input, word32* inOutIdx, word32 inSz,
 
     FREE_ASNGETDATA(dataASN, NULL);
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 
 int DecodeAsymKey(const byte* input, word32* inOutIdx, word32 inSz,
@@ -35145,7 +35145,7 @@ int DecodeAsymKeyPublic_Assign(const byte* input, word32* inOutIdx, word32 inSz,
     const byte** pubKey, word32* pubKeyLen, int keyType)
 {
     int ret = 0;
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     int length;
     word32 oid;
 #else
@@ -35158,7 +35158,7 @@ int DecodeAsymKeyPublic_Assign(const byte* input, word32* inOutIdx, word32 inSz,
         return BAD_FUNC_ARG;
     }
 
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     if (GetSequence(input, inOutIdx, &length, inSz) < 0)
         return ASN_PARSE_E;
 
@@ -35213,7 +35213,7 @@ int DecodeAsymKeyPublic_Assign(const byte* input, word32* inOutIdx, word32 inSz,
     }
 
     FREE_ASNGETDATA(dataASN, NULL);
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
     return ret;
 }
 
@@ -35355,7 +35355,7 @@ int SetAsymKeyDer(const byte* privKey, word32 privKeyLen,
     byte* output, word32 outLen, int keyType)
 {
     int ret = 0;
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     word32 idx = 0, seqSz, verSz, algoSz, privSz, pubSz = 0, sz;
 #else
     DECL_ASNSETDATA(dataASN, edKeyASN_Length);
@@ -35370,7 +35370,7 @@ int SetAsymKeyDer(const byte* privKey, word32 privKeyLen,
         return BUFFER_E;
     }
 
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     /* calculate size */
     if (pubKey) {
         pubSz = 2 + pubKeyLen;
@@ -35694,7 +35694,7 @@ int wc_Curve448PublicKeyToDer(curve448_key* key, byte* output, word32 inLen,
 #endif /* HAVE_CURVE448 && HAVE_CURVE448_KEY_EXPORT */
 
 
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
 #if (defined(HAVE_OCSP) || defined(HAVE_CRL)) && !defined(WOLFCRYPT_ONLY)
 
 /* Get raw Date only, no processing, 0 on success */
@@ -35704,7 +35704,7 @@ static int GetBasicDate(const byte* source, word32* idx, byte* date,
     int    ret, length;
     const byte *datePtr = NULL;
 
-    WOLFSSL_ENTER("GetBasicDate");
+    CI_ENTER("GetBasicDate");
 
     ret = GetDateInfo(source, idx, &datePtr, format, &length, maxIdx);
     if (ret < 0)
@@ -35716,12 +35716,12 @@ static int GetBasicDate(const byte* source, word32* idx, byte* date,
 }
 
 #endif /* HAVE_OCSP || HAVE_CRL */
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 
 
 #if defined(HAVE_OCSP) && !defined(WOLFCRYPT_ONLY)
 
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
 static int GetEnumerated(const byte* input, word32* inOutIdx, int *value,
         int sz)
 {
@@ -35729,7 +35729,7 @@ static int GetEnumerated(const byte* input, word32* inOutIdx, int *value,
     word32 len;
     byte   tag;
 
-    WOLFSSL_ENTER("GetEnumerated");
+    CI_ENTER("GetEnumerated");
 
     *value = 0;
 
@@ -35754,10 +35754,10 @@ static int GetEnumerated(const byte* input, word32* inOutIdx, int *value,
 
     return *value;
 }
-#endif /* !WOLFSSL_ASN_TEMPLATE */
+#endif /* !CI_ASN_TEMPLATE */
 
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for OCSP single response.
  * RFC 6960, 4.2.1 - ASN.1 Specification of the OCSP Response
  */
@@ -35825,13 +35825,13 @@ enum {
 static int DecodeSingleResponse(byte* source, word32* ioIndex, word32 size,
                                 int wrapperSz, OcspEntry* single)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     word32 idx = *ioIndex, prevIndex, oid, localIdx, certIdIdx;
     int length;
     int ret;
     byte tag;
 
-    WOLFSSL_ENTER("DecodeSingleResponse");
+    CI_ENTER("DecodeSingleResponse");
 
     prevIndex = idx;
 
@@ -35899,7 +35899,7 @@ static int DecodeSingleResponse(byte* source, word32* ioIndex, word32 size,
     if (idx >= size)
         return BUFFER_E;
 
-#if defined(OPENSSL_ALL) || defined(WOLFSSL_NGINX) || defined(WOLFSSL_HAPROXY)
+#if defined(OPENSSL_ALL) || defined(CI_NGINX) || defined(CI_HAPROXY)
     single->status->thisDateAsn = source + idx;
     localIdx = 0;
     if (GetDateInfo(single->status->thisDateAsn, &localIdx, NULL,
@@ -35919,7 +35919,7 @@ static int DecodeSingleResponse(byte* source, word32* ioIndex, word32 size,
         return ASN_PARSE_E;
 
 #ifndef NO_ASN_TIME_CHECK
-#ifndef WOLFSSL_NO_OCSP_DATE_CHECK
+#ifndef CI_NO_OCSP_DATE_CHECK
     if (!XVALIDATE_DATE(single->status->thisDate, single->status->thisDateFormat, ASN_BEFORE))
         return ASN_BEFORE_DATE_E;
 #endif
@@ -35935,7 +35935,7 @@ static int DecodeSingleResponse(byte* source, word32* ioIndex, word32 size,
         idx++;
         if (GetLength(source, &idx, &length, size) < 0)
             return ASN_PARSE_E;
-#if defined(OPENSSL_ALL) || defined(WOLFSSL_NGINX) || defined(WOLFSSL_HAPROXY)
+#if defined(OPENSSL_ALL) || defined(CI_NGINX) || defined(CI_HAPROXY)
         single->status->nextDateAsn = source + idx;
         localIdx = 0;
         if (GetDateInfo(single->status->nextDateAsn, &localIdx, NULL,
@@ -35955,7 +35955,7 @@ static int DecodeSingleResponse(byte* source, word32* ioIndex, word32 size,
             return ASN_PARSE_E;
 
 #ifndef NO_ASN_TIME_CHECK
-#ifndef WOLFSSL_NO_OCSP_DATE_CHECK
+#ifndef CI_NO_OCSP_DATE_CHECK
         if (!XVALIDATE_DATE(single->status->nextDate, single->status->nextDateFormat, ASN_AFTER))
             return ASN_AFTER_DATE_E;
 #endif
@@ -35987,14 +35987,14 @@ static int DecodeSingleResponse(byte* source, word32* ioIndex, word32 size,
     word32 issuerKeyHashLen;
     word32 thisDateLen;
     word32 nextDateLen;
-#if defined(OPENSSL_ALL) || defined(WOLFSSL_NGINX) || \
-    defined(WOLFSSL_HAPROXY) || defined(HAVE_LIGHTY)
-    WOLFSSL_ASN1_TIME *at;
+#if defined(OPENSSL_ALL) || defined(CI_NGINX) || \
+    defined(CI_HAPROXY) || defined(HAVE_LIGHTY)
+    CI_ASN1_TIME *at;
 #endif
 
     (void)wrapperSz;
 
-    WOLFSSL_ENTER("DecodeSingleResponse");
+    CI_ENTER("DecodeSingleResponse");
 
     CALLOC_ASNGETDATA(dataASN, singleResponseASN_Length, ret, NULL);
 
@@ -36063,7 +36063,7 @@ static int DecodeSingleResponse(byte* source, word32* ioIndex, word32 size,
 
         /* Store the thisDate format - only one possible. */
         cs->thisDateFormat = ASN_GENERALIZED_TIME;
-    #if !defined(NO_ASN_TIME_CHECK) && !defined(WOLFSSL_NO_OCSP_DATE_CHECK)
+    #if !defined(NO_ASN_TIME_CHECK) && !defined(CI_NO_OCSP_DATE_CHECK)
         /* Check date is a valid string and ASN_BEFORE now. */
         if (!XVALIDATE_DATE(cs->thisDate, ASN_GENERALIZED_TIME, ASN_BEFORE)) {
             ret = ASN_BEFORE_DATE_E;
@@ -36071,8 +36071,8 @@ static int DecodeSingleResponse(byte* source, word32* ioIndex, word32 size,
     }
     if (ret == 0) {
     #endif
-    #if defined(OPENSSL_ALL) || defined(WOLFSSL_NGINX) || \
-        defined(WOLFSSL_HAPROXY) || defined(HAVE_LIGHTY)
+    #if defined(OPENSSL_ALL) || defined(CI_NGINX) || \
+        defined(CI_HAPROXY) || defined(HAVE_LIGHTY)
         /* Store ASN.1 version of thisDate. */
         cs->thisDateAsn = GetASNItem_Addr(
                 dataASN[SINGLERESPONSEASN_IDX_THISUPDATE_GT], source);
@@ -36086,7 +36086,7 @@ static int DecodeSingleResponse(byte* source, word32* ioIndex, word32 size,
             (dataASN[SINGLERESPONSEASN_IDX_NEXTUPDATE_GT].tag != 0)) {
         /* Store the nextDate format - only one possible. */
         cs->nextDateFormat = ASN_GENERALIZED_TIME;
-    #if !defined(NO_ASN_TIME_CHECK) && !defined(WOLFSSL_NO_OCSP_DATE_CHECK)
+    #if !defined(NO_ASN_TIME_CHECK) && !defined(CI_NO_OCSP_DATE_CHECK)
         /* Check date is a valid string and ASN_AFTER now. */
         if (!XVALIDATE_DATE(cs->nextDate, ASN_GENERALIZED_TIME, ASN_AFTER)) {
             ret = ASN_AFTER_DATE_E;
@@ -36095,8 +36095,8 @@ static int DecodeSingleResponse(byte* source, word32* ioIndex, word32 size,
     if ((ret == 0) &&
             (dataASN[SINGLERESPONSEASN_IDX_NEXTUPDATE_GT].tag != 0)) {
     #endif
-    #if defined(OPENSSL_ALL) || defined(WOLFSSL_NGINX) || \
-        defined(WOLFSSL_HAPROXY) || defined(HAVE_LIGHTY)
+    #if defined(OPENSSL_ALL) || defined(CI_NGINX) || \
+        defined(CI_HAPROXY) || defined(HAVE_LIGHTY)
         /* Store ASN.1 version of thisDate. */
         cs->nextDateAsn = GetASNItem_Addr(
                 dataASN[SINGLERESPONSEASN_IDX_NEXTUPDATE_GT], source);
@@ -36116,7 +36116,7 @@ static int DecodeSingleResponse(byte* source, word32* ioIndex, word32 size,
 #endif
 }
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for OCSP response extension header.
  * RFC 6960, 4.2.1 - ASN.1 Specification of the OCSP Response
  */
@@ -36138,7 +36138,7 @@ enum {
 static int DecodeOcspRespExtensions(byte* source, word32* ioIndex,
                                     OcspResponse* resp, word32 sz)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     word32 idx = *ioIndex;
     int length;
     int ext_bound; /* boundary index for the sequence of extensions */
@@ -36146,7 +36146,7 @@ static int DecodeOcspRespExtensions(byte* source, word32* ioIndex,
     int ret;
     byte tag;
 
-    WOLFSSL_ENTER("DecodeOcspRespExtensions");
+    CI_ENTER("DecodeOcspRespExtensions");
 
     if ((idx + 1) > sz)
         return BUFFER_E;
@@ -36169,25 +36169,25 @@ static int DecodeOcspRespExtensions(byte* source, word32* ioIndex,
         word32 localIdx;
 
         if (GetSequence(source, &idx, &length, sz) < 0) {
-            WOLFSSL_MSG("\tfail: should be a SEQUENCE");
+            CI_MSG("\tfail: should be a SEQUENCE");
             return ASN_PARSE_E;
         }
 
         oid = 0;
         if (GetObjectId(source, &idx, &oid, oidOcspType, sz) < 0) {
-            WOLFSSL_MSG("\tfail: OBJECT ID");
+            CI_MSG("\tfail: OBJECT ID");
             return ASN_PARSE_E;
         }
 
         /* check for critical flag */
         if ((idx + 1) > (word32)sz) {
-            WOLFSSL_MSG("\tfail: malformed buffer");
+            CI_MSG("\tfail: malformed buffer");
             return BUFFER_E;
         }
 
         localIdx = idx;
         if (GetASNTag(source, &localIdx, &tag, sz) == 0 && tag == ASN_BOOLEAN) {
-            WOLFSSL_MSG("\tfound optional critical flag, moving past");
+            CI_MSG("\tfound optional critical flag, moving past");
             ret = GetBoolean(source, &idx, sz);
             if (ret < 0)
                 return ret;
@@ -36219,7 +36219,7 @@ static int DecodeOcspRespExtensions(byte* source, word32* ioIndex,
     word32 idx = *ioIndex;
     word32 maxIdx = 0;
 
-    WOLFSSL_ENTER("DecodeOcspRespExtensions");
+    CI_ENTER("DecodeOcspRespExtensions");
 
     CALLOC_ASNGETDATA(dataASN, certExtASN_Length, ret, resp->heap);
 
@@ -36271,7 +36271,7 @@ static int DecodeOcspRespExtensions(byte* source, word32* ioIndex,
 #endif
 }
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for OCSP ResponseData.
  * RFC 6960, 4.2.1 - ASN.1 Specification of the OCSP Response
  */
@@ -36309,7 +36309,7 @@ enum {
 static int DecodeResponseData(byte* source, word32* ioIndex,
                               OcspResponse* resp, word32 size)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     word32 idx = *ioIndex, prev_idx, localIdx;
     int length;
     int version;
@@ -36318,7 +36318,7 @@ static int DecodeResponseData(byte* source, word32* ioIndex,
     int wrapperSz;
     OcspEntry* single;
 
-    WOLFSSL_ENTER("DecodeResponseData");
+    CI_ENTER("DecodeResponseData");
 
     resp->response = source + idx;
     prev_idx = idx;
@@ -36409,7 +36409,7 @@ static int DecodeResponseData(byte* source, word32* ioIndex,
     word32 idx = *ioIndex;
     OcspEntry* single = NULL;
 
-    WOLFSSL_ENTER("DecodeResponseData");
+    CI_ENTER("DecodeResponseData");
 
     CALLOC_ASNGETDATA(dataASN, ocspRespDataASN_Length, ret, resp->heap);
 
@@ -36507,8 +36507,8 @@ static int DecodeResponseData(byte* source, word32* ioIndex,
 }
 
 
-#ifndef WOLFSSL_ASN_TEMPLATE
-#ifndef WOLFSSL_NO_OCSP_OPTIONAL_CERTS
+#ifndef CI_ASN_TEMPLATE
+#ifndef CI_NO_OCSP_OPTIONAL_CERTS
 
 static int DecodeCerts(byte* source,
                             word32* ioIndex, OcspResponse* resp, word32 size)
@@ -36516,7 +36516,7 @@ static int DecodeCerts(byte* source,
     word32 idx = *ioIndex;
     byte tag;
 
-    WOLFSSL_ENTER("DecodeCerts");
+    CI_ENTER("DecodeCerts");
 
     if (GetASNTag(source, &idx, &tag, size) < 0)
         return ASN_PARSE_E;
@@ -36540,10 +36540,10 @@ static int DecodeCerts(byte* source,
     return 0;
 }
 
-#endif /* WOLFSSL_NO_OCSP_OPTIONAL_CERTS */
-#endif /* !WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_NO_OCSP_OPTIONAL_CERTS */
+#endif /* !CI_ASN_TEMPLATE */
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for BasicOCSPResponse.
  * RFC 6960, 4.2.1 - ASN.1 Specification of the OCSP Response
  */
@@ -36581,22 +36581,22 @@ enum {
 
 /* Number of items in ASN.1 template for BasicOCSPResponse. */
 #define ocspBasicRespASN_Length (sizeof(ocspBasicRespASN) / sizeof(ASNItem))
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 
 static int DecodeBasicOcspResponse(byte* source, word32* ioIndex,
             OcspResponse* resp, word32 size, void* cm, void* heap, int noVerify)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     int    length;
     word32 idx = *ioIndex;
-    #ifndef WOLFSSL_NO_OCSP_OPTIONAL_CERTS
+    #ifndef CI_NO_OCSP_OPTIONAL_CERTS
     word32 end_index;
     #endif
     int    ret;
     int    sigLength;
     const byte*   sigParams = NULL;
     word32        sigParamsSz = 0;
-    WOLFSSL_ENTER("DecodeBasicOcspResponse");
+    CI_ENTER("DecodeBasicOcspResponse");
     (void)heap;
 
     if (GetSequence(source, &idx, &length, size) < 0)
@@ -36604,7 +36604,7 @@ static int DecodeBasicOcspResponse(byte* source, word32* ioIndex,
 
     if (idx + length > size)
         return ASN_INPUT_E;
-    #ifndef WOLFSSL_NO_OCSP_OPTIONAL_CERTS
+    #ifndef CI_NO_OCSP_OPTIONAL_CERTS
     end_index = idx + length;
     #endif
 
@@ -36645,11 +36645,11 @@ static int DecodeBasicOcspResponse(byte* source, word32* ioIndex,
      * Check the length of the BasicOcspResponse against the current index to
      * see if there are certificates, they are optional.
      */
-#ifndef WOLFSSL_NO_OCSP_OPTIONAL_CERTS
+#ifndef CI_NO_OCSP_OPTIONAL_CERTS
     if (idx < end_index)
     {
         int cert_inited = 0;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         DecodedCert *cert = (DecodedCert*)XMALLOC(sizeof(DecodedCert), NULL,
                                                   DYNAMIC_TYPE_TMP_BUFFER);
         if (cert == NULL)
@@ -36672,18 +36672,18 @@ static int DecodeBasicOcspResponse(byte* source, word32* ioIndex,
                                     noVerify ? NO_VERIFY : VERIFY_OCSP_CERT,
                                     cm, resp->pendingCAs);
             if (ret < 0) {
-                WOLFSSL_MSG("\tOCSP Responder certificate parsing failed");
+                CI_MSG("\tOCSP Responder certificate parsing failed");
                 break;
             }
 
-#ifndef WOLFSSL_NO_OCSP_ISSUER_CHECK
+#ifndef CI_NO_OCSP_ISSUER_CHECK
             if ((cert->extExtKeyUsage & EXTKEYUSE_OCSP_SIGN) == 0) {
                 if (XMEMCMP(cert->subjectHash,
                             resp->single->issuerHash, OCSP_DIGEST_SIZE) == 0) {
-                    WOLFSSL_MSG("\tOCSP Response signed by issuer");
+                    CI_MSG("\tOCSP Response signed by issuer");
                 }
                 else {
-                    WOLFSSL_MSG("\tOCSP Responder key usage check failed");
+                    CI_MSG("\tOCSP Responder key usage check failed");
     #ifdef OPENSSL_EXTRA
                     resp->verifyError = OCSP_BAD_ISSUER;
     #else
@@ -36703,7 +36703,7 @@ static int DecodeBasicOcspResponse(byte* source, word32* ioIndex,
                 NULL);
 
             if (ret != 0) {
-                WOLFSSL_MSG("\tOCSP Confirm signature failed");
+                CI_MSG("\tOCSP Confirm signature failed");
                 ret = ASN_OCSP_CONFIRM_E;
                 break;
             }
@@ -36711,7 +36711,7 @@ static int DecodeBasicOcspResponse(byte* source, word32* ioIndex,
 
         if (cert_inited)
             FreeDecodedCert(cert);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(cert, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -36719,7 +36719,7 @@ static int DecodeBasicOcspResponse(byte* source, word32* ioIndex,
             return ret;
     }
     else
-#endif /* WOLFSSL_NO_OCSP_OPTIONAL_CERTS */
+#endif /* CI_NO_OCSP_OPTIONAL_CERTS */
     {
         Signer* ca;
         int sigValid = -1;
@@ -36745,7 +36745,7 @@ static int DecodeBasicOcspResponse(byte* source, word32* ioIndex,
                 NULL);
         }
         if (ca == NULL || sigValid != 0) {
-            WOLFSSL_MSG("\tOCSP Confirm signature failed");
+            CI_MSG("\tOCSP Confirm signature failed");
             return ASN_OCSP_CONFIRM_E;
         }
 
@@ -36760,8 +36760,8 @@ static int DecodeBasicOcspResponse(byte* source, word32* ioIndex,
     word32 idx = *ioIndex;
     const byte*   sigParams = NULL;
     word32        sigParamsSz = 0;
-#ifndef WOLFSSL_NO_OCSP_OPTIONAL_CERTS
-    #ifdef WOLFSSL_SMALL_STACK
+#ifndef CI_NO_OCSP_OPTIONAL_CERTS
+    #ifdef CI_SMALL_STACK
         DecodedCert* cert = NULL;
     #else
         DecodedCert cert[1];
@@ -36769,7 +36769,7 @@ static int DecodeBasicOcspResponse(byte* source, word32* ioIndex,
     int certInit = 0;
 #endif
 
-    WOLFSSL_ENTER("DecodeBasicOcspResponse");
+    CI_ENTER("DecodeBasicOcspResponse");
     (void)heap;
 
     CALLOC_ASNGETDATA(dataASN, ocspBasicRespASN_Length, ret, heap);
@@ -36806,7 +36806,7 @@ static int DecodeBasicOcspResponse(byte* source, word32* ioIndex,
         GetASN_GetRef(&dataASN[OCSPBASICRESPASN_IDX_SIGNATURE], &resp->sig,
                 &resp->sigSz);
     }
-#ifndef WOLFSSL_NO_OCSP_OPTIONAL_CERTS
+#ifndef CI_NO_OCSP_OPTIONAL_CERTS
     if ((ret == 0) &&
             (dataASN[OCSPBASICRESPASN_IDX_CERTS_SEQ].data.ref.data != NULL)) {
         /* TODO: support more than one certificate. */
@@ -36815,7 +36815,7 @@ static int DecodeBasicOcspResponse(byte* source, word32* ioIndex,
                 &resp->certSz);
 
         /* Allocate a certificate object to decode cert into. */
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         cert = (DecodedCert*)XMALLOC(sizeof(DecodedCert), heap,
                 DYNAMIC_TYPE_TMP_BUFFER);
         if (cert == NULL) {
@@ -36833,16 +36833,16 @@ static int DecodeBasicOcspResponse(byte* source, word32* ioIndex,
         ret = ParseCertRelative(cert, CERT_TYPE, noVerify ? NO_VERIFY : VERIFY,
                 cm, resp->pendingCAs);
         if (ret < 0) {
-            WOLFSSL_MSG("\tOCSP Responder certificate parsing failed");
+            CI_MSG("\tOCSP Responder certificate parsing failed");
         }
     }
-#ifndef WOLFSSL_NO_OCSP_ISSUER_CHECK
+#ifndef CI_NO_OCSP_ISSUER_CHECK
     if ((ret == 0) &&
             (dataASN[OCSPBASICRESPASN_IDX_CERTS_SEQ].data.ref.data != NULL) &&
             !noVerify) {
         ret = CheckOcspResponder(resp, cert, cm);
     }
-#endif /* WOLFSSL_NO_OCSP_ISSUER_CHECK */
+#endif /* CI_NO_OCSP_ISSUER_CHECK */
     if ((ret == 0) &&
             (dataASN[OCSPBASICRESPASN_IDX_CERTS_SEQ].data.ref.data != NULL)) {
         /* TODO: ConfirmSignature is blocking here */
@@ -36851,7 +36851,7 @@ static int DecodeBasicOcspResponse(byte* source, word32* ioIndex,
             cert->publicKey, cert->pubKeySize, cert->keyOID, resp->sig,
             resp->sigSz, resp->sigOID, NULL, 0, NULL);
         if (ret != 0) {
-            WOLFSSL_MSG("\tOCSP Confirm signature failed");
+            CI_MSG("\tOCSP Confirm signature failed");
             ret = ASN_OCSP_CONFIRM_E;
         }
     }
@@ -36859,7 +36859,7 @@ static int DecodeBasicOcspResponse(byte* source, word32* ioIndex,
             (dataASN[OCSPBASICRESPASN_IDX_CERTS_SEQ].data.ref.data == NULL))
 #else
     if (ret == 0)
-#endif /* WOLFSSL_NO_OCSP_OPTIONAL_CERTS */
+#endif /* CI_NO_OCSP_OPTIONAL_CERTS */
     {
         Signer* ca;
         int sigValid = -1;
@@ -36892,7 +36892,7 @@ static int DecodeBasicOcspResponse(byte* source, word32* ioIndex,
         }
         if ((ca == NULL) || (sigValid != 0)) {
             /* Didn't find certificate or signature verificate failed. */
-            WOLFSSL_MSG("\tOCSP Confirm signature failed");
+            CI_MSG("\tOCSP Confirm signature failed");
             ret = ASN_OCSP_CONFIRM_E;
         }
     }
@@ -36902,11 +36902,11 @@ static int DecodeBasicOcspResponse(byte* source, word32* ioIndex,
         *ioIndex = idx;
     }
 
-#ifndef WOLFSSL_NO_OCSP_OPTIONAL_CERTS
+#ifndef CI_NO_OCSP_OPTIONAL_CERTS
     if (certInit) {
         FreeDecodedCert(cert);
     }
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
     if (cert != NULL) {
         /* Dispose of certificate object. */
         XFREE(cert, heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -36915,14 +36915,14 @@ static int DecodeBasicOcspResponse(byte* source, word32* ioIndex,
 #endif
     FREE_ASNGETDATA(dataASN, heap);
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 
 
 void InitOcspResponse(OcspResponse* resp, OcspEntry* single, CertStatus* status,
                       byte* source, word32 inSz, void* heap)
 {
-    WOLFSSL_ENTER("InitOcspResponse");
+    CI_ENTER("InitOcspResponse");
 
     XMEMSET(status, 0, sizeof(CertStatus));
     XMEMSET(single,  0, sizeof(OcspEntry));
@@ -36952,7 +36952,7 @@ void FreeOcspResponse(OcspResponse* resp)
     }
 }
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for OCSPResponse.
  * RFC 6960, 4.2.1 - ASN.1 Specification of the OCSP Response
  */
@@ -36986,11 +36986,11 @@ enum {
 
 /* Number of items in ASN.1 template for OCSPResponse. */
 #define ocspResponseASN_Length (sizeof(ocspResponseASN) / sizeof(ASNItem))
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 
 int OcspResponseDecode(OcspResponse* resp, void* cm, void* heap, int noVerify)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     int ret;
     int length = 0;
     word32 idx = 0;
@@ -36999,71 +36999,71 @@ int OcspResponseDecode(OcspResponse* resp, void* cm, void* heap, int noVerify)
     word32 oid;
     byte   tag;
 
-    WOLFSSL_ENTER("OcspResponseDecode");
+    CI_ENTER("OcspResponseDecode");
 
     /* peel the outer SEQUENCE wrapper */
     if (GetSequence(source, &idx, &length, size) < 0) {
-        WOLFSSL_LEAVE("OcspResponseDecode", ASN_PARSE_E);
+        CI_LEAVE("OcspResponseDecode", ASN_PARSE_E);
         return ASN_PARSE_E;
     }
 
     /* First get the responseStatus, an ENUMERATED */
     if (GetEnumerated(source, &idx, &resp->responseStatus, size) < 0) {
-        WOLFSSL_LEAVE("OcspResponseDecode", ASN_PARSE_E);
+        CI_LEAVE("OcspResponseDecode", ASN_PARSE_E);
         return ASN_PARSE_E;
     }
 
     if (resp->responseStatus != OCSP_SUCCESSFUL) {
-        WOLFSSL_LEAVE("OcspResponseDecode", 0);
+        CI_LEAVE("OcspResponseDecode", 0);
         return 0;
     }
 
     /* Next is an EXPLICIT record called ResponseBytes, OPTIONAL */
     if (idx >= size) {
-        WOLFSSL_LEAVE("OcspResponseDecode", ASN_PARSE_E);
+        CI_LEAVE("OcspResponseDecode", ASN_PARSE_E);
         return ASN_PARSE_E;
     }
     if (GetASNTag(source, &idx, &tag, size) < 0) {
-        WOLFSSL_LEAVE("OcspResponseDecode", ASN_PARSE_E);
+        CI_LEAVE("OcspResponseDecode", ASN_PARSE_E);
         return ASN_PARSE_E;
     }
     if (tag != (ASN_CONSTRUCTED | ASN_CONTEXT_SPECIFIC)) {
-        WOLFSSL_LEAVE("OcspResponseDecode", ASN_PARSE_E);
+        CI_LEAVE("OcspResponseDecode", ASN_PARSE_E);
         return ASN_PARSE_E;
     }
     if (GetLength(source, &idx, &length, size) < 0) {
-        WOLFSSL_LEAVE("OcspResponseDecode", ASN_PARSE_E);
+        CI_LEAVE("OcspResponseDecode", ASN_PARSE_E);
         return ASN_PARSE_E;
     }
 
     /* Get the responseBytes SEQUENCE */
     if (GetSequence(source, &idx, &length, size) < 0) {
-        WOLFSSL_LEAVE("OcspResponseDecode", ASN_PARSE_E);
+        CI_LEAVE("OcspResponseDecode", ASN_PARSE_E);
         return ASN_PARSE_E;
     }
 
     /* Check ObjectID for the resposeBytes */
     if (GetObjectId(source, &idx, &oid, oidOcspType, size) < 0) {
-        WOLFSSL_LEAVE("OcspResponseDecode", ASN_PARSE_E);
+        CI_LEAVE("OcspResponseDecode", ASN_PARSE_E);
         return ASN_PARSE_E;
     }
     if (oid != OCSP_BASIC_OID) {
-        WOLFSSL_LEAVE("OcspResponseDecode", ASN_PARSE_E);
+        CI_LEAVE("OcspResponseDecode", ASN_PARSE_E);
         return ASN_PARSE_E;
     }
     ret = GetOctetString(source, &idx, &length, size);
     if (ret < 0) {
-        WOLFSSL_LEAVE("OcspResponseDecode", ret);
+        CI_LEAVE("OcspResponseDecode", ret);
         return ret;
     }
 
     ret = DecodeBasicOcspResponse(source, &idx, resp, size, cm, heap, noVerify);
     if (ret < 0) {
-        WOLFSSL_LEAVE("OcspResponseDecode", ret);
+        CI_LEAVE("OcspResponseDecode", ret);
         return ret;
     }
 
-    WOLFSSL_LEAVE("OcspResponseDecode", 0);
+    CI_LEAVE("OcspResponseDecode", 0);
     return 0;
 #else
     DECL_ASNGETDATA(dataASN, ocspResponseASN_Length);
@@ -37074,7 +37074,7 @@ int OcspResponseDecode(OcspResponse* resp, void* cm, void* heap, int noVerify)
     byte* basic;
     word32 basicSz;
 
-    WOLFSSL_ENTER("OcspResponseDecode");
+    CI_ENTER("OcspResponseDecode");
 
     CALLOC_ASNGETDATA(dataASN, ocspResponseASN_Length, ret, resp->heap);
 
@@ -37106,12 +37106,12 @@ int OcspResponseDecode(OcspResponse* resp, void* cm, void* heap, int noVerify)
     }
 
     FREE_ASNGETDATA(dataASN, resp->heap);
-    WOLFSSL_LEAVE("OcspResponseDecode", ret);
+    CI_LEAVE("OcspResponseDecode", ret);
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for OCSP nonce extension.
  * RFC 6960, 4.4.1 - Nonce
  * X.509: RFC 5280, 4.1 - Basic Certificate Fields. (Extension)
@@ -37138,17 +37138,17 @@ enum {
 
 /* Number of items in ASN.1 template for OCSP nonce extension. */
 #define ocspNonceExtASN_Length (sizeof(ocspNonceExtASN) / sizeof(ASNItem))
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 
 word32 EncodeOcspRequestExtensions(OcspRequest* req, byte* output, word32 size)
 {
     const byte NonceObjId[] = { 0x2b, 0x06, 0x01, 0x05, 0x05, 0x07,
                                        0x30, 0x01, 0x02 };
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     byte seqArray[5][MAX_SEQ_SZ];
     word32 seqSz[5], totalSz = (word32)sizeof(NonceObjId);
 
-    WOLFSSL_ENTER("SetOcspReqExtensions");
+    CI_ENTER("SetOcspReqExtensions");
 
     if (!req || !output || !req->nonceSz)
         return 0;
@@ -37190,7 +37190,7 @@ word32 EncodeOcspRequestExtensions(OcspRequest* req, byte* output, word32 size)
 #else
     int ret = 0;
 
-    WOLFSSL_ENTER("SetOcspReqExtensions");
+    CI_ENTER("SetOcspReqExtensions");
 
     /* Check request has nonce to write in extension. */
     if (req != NULL && req->nonceSz != 0) {
@@ -37227,11 +37227,11 @@ word32 EncodeOcspRequestExtensions(OcspRequest* req, byte* output, word32 size)
     }
 
     return (word32)ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for OCSPRequest.
  * RFC 6960, 4.1.1 - ASN.1 Specification of the OCSP Request
  */
@@ -37281,7 +37281,7 @@ enum {
 
 int EncodeOcspRequest(OcspRequest* req, byte* output, word32 size)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     byte seqArray[5][MAX_SEQ_SZ];
     /* The ASN.1 of the OCSP Request is an onion of sequences */
     byte algoArray[MAX_ALGO_SZ];
@@ -37293,7 +37293,7 @@ int EncodeOcspRequest(OcspRequest* req, byte* output, word32 size)
     int i, snSz;
     int keyIdSz;
 
-    WOLFSSL_ENTER("EncodeOcspRequest");
+    CI_ENTER("EncodeOcspRequest");
 
 #ifdef NO_SHA
     algoSz = SetAlgoID(SHA256h, algoArray, oidHashType, 0);
@@ -37364,7 +37364,7 @@ int EncodeOcspRequest(OcspRequest* req, byte* output, word32 size)
     int ret = 0;
     word32 keyIdSz;
 
-    WOLFSSL_ENTER("EncodeOcspRequest");
+    CI_ENTER("EncodeOcspRequest");
 
     CALLOC_ASNSETDATA(dataASN, ocspRequestASN_Length, ret, req->heap);
 
@@ -37431,7 +37431,7 @@ int EncodeOcspRequest(OcspRequest* req, byte* output, word32 size)
 
     FREE_ASNSETDATA(dataASN, req->heap);
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 
 
@@ -37440,7 +37440,7 @@ int InitOcspRequest(OcspRequest* req, DecodedCert* cert, byte useNonce,
 {
     int ret;
 
-    WOLFSSL_ENTER("InitOcspRequest");
+    CI_ENTER("InitOcspRequest");
 
     if (req == NULL)
         return BAD_FUNC_ARG;
@@ -37484,10 +37484,10 @@ int InitOcspRequest(OcspRequest* req, DecodedCert* cert, byte useNonce,
         ret = wc_InitRng(&rng);
     #endif
         if (ret != 0) {
-            WOLFSSL_MSG("\tCannot initialize RNG. Skipping the OCSP Nonce.");
+            CI_MSG("\tCannot initialize RNG. Skipping the OCSP Nonce.");
         } else {
             if (wc_RNG_GenerateBlock(&rng, req->nonce, MAX_OCSP_NONCE_SZ) != 0)
-                WOLFSSL_MSG("\tCannot run RNG. Skipping the OCSP Nonce.");
+                CI_MSG("\tCannot run RNG. Skipping the OCSP Nonce.");
             else
                 req->nonceSz = MAX_OCSP_NONCE_SZ;
 
@@ -37500,7 +37500,7 @@ int InitOcspRequest(OcspRequest* req, DecodedCert* cert, byte useNonce,
 
 void FreeOcspRequest(OcspRequest* req)
 {
-    WOLFSSL_ENTER("FreeOcspRequest");
+    CI_ENTER("FreeOcspRequest");
 
     if (req) {
         if (req->serial)
@@ -37521,11 +37521,11 @@ void FreeOcspRequest(OcspRequest* req)
             XFREE(req->url, req->heap, DYNAMIC_TYPE_OCSP_REQUEST);
         req->url = NULL;
 
-#if defined(OPENSSL_ALL) || defined(WOLFSSL_NGINX) || \
-    defined(WOLFSSL_HAPROXY) || defined(WOLFSSL_APACHE_HTTPD) || \
+#if defined(OPENSSL_ALL) || defined(CI_NGINX) || \
+    defined(CI_HAPROXY) || defined(CI_APACHE_HTTPD) || \
     defined(HAVE_LIGHTY)
         if (req->cid != NULL)
-            wolfSSL_OCSP_CERTID_free((WOLFSSL_OCSP_CERTID*)req->cid);
+            cI_OCSP_CERTID_free((CI_OCSP_CERTID*)req->cid);
         req->cid = NULL;
 #endif
     }
@@ -37538,40 +37538,40 @@ int CompareOcspReqResp(OcspRequest* req, OcspResponse* resp)
     int ocspDigestSize;
     OcspEntry *single, *next, *prev = NULL, *top;
 
-    WOLFSSL_ENTER("CompareOcspReqResp");
+    CI_ENTER("CompareOcspReqResp");
 
     if (req == NULL) {
-        WOLFSSL_MSG("\tReq missing");
+        CI_MSG("\tReq missing");
         return -1;
     }
     if (resp == NULL || resp->single == NULL) {
-        WOLFSSL_MSG("\tResp missing");
+        CI_MSG("\tResp missing");
         return 1;
     }
 
     /* Nonces are not critical. The responder may not necessarily add
      * the nonce to the response. */
     if (req->nonceSz && resp->nonce != NULL
-#ifndef WOLFSSL_FORCE_OCSP_NONCE_CHECK
+#ifndef CI_FORCE_OCSP_NONCE_CHECK
             && resp->nonceSz != 0
 #endif
     ) {
         cmp = req->nonceSz - resp->nonceSz;
         if (cmp != 0) {
-            WOLFSSL_MSG("\tnonceSz mismatch");
+            CI_MSG("\tnonceSz mismatch");
             return cmp;
         }
 
         cmp = XMEMCMP(req->nonce, resp->nonce, (size_t)req->nonceSz);
         if (cmp != 0) {
-            WOLFSSL_MSG("\tnonce mismatch");
+            CI_MSG("\tnonce mismatch");
             return cmp;
         }
     }
 
     /* match based on found status and return */
     for (single = resp->single; single; single = next) {
-    #if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3)
+    #if defined(CI_SM2) && defined(CI_SM3)
         ocspDigestSize = wc_HashGetDigestSize(
             wc_OidGetHash(single->hashAlgoOID));
     #else
@@ -37602,7 +37602,7 @@ int CompareOcspReqResp(OcspRequest* req, OcspResponse* resp)
     }
 
     if (cmp != 0) {
-        WOLFSSL_MSG("\trequest and response mismatch");
+        CI_MSG("\trequest and response mismatch");
         return cmp;
     }
 
@@ -37612,7 +37612,7 @@ int CompareOcspReqResp(OcspRequest* req, OcspResponse* resp)
 #endif /* HAVE_OCSP */
 
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for certificate name hash. */
 static const ASNItem nameHashASN[] = {
 /* OID  */ { 0, ASN_OBJECT_ID, 0, 0, 1 },
@@ -37625,7 +37625,7 @@ enum {
 
 /* Number of items in ASN.1 template for certificate name hash. */
 #define nameHashASN_Length (sizeof(nameHashASN) / sizeof(ASNItem))
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 
 /* store WC_SHA hash of NAME */
 int GetNameHash(const byte* source, word32* idx, byte* hash, int maxIdx)
@@ -37638,24 +37638,24 @@ int GetNameHash(const byte* source, word32* idx, byte* hash, int maxIdx)
 int GetNameHash_ex(const byte* source, word32* idx, byte* hash, int maxIdx,
     word32 sigOID)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     int    length;  /* length of all distinguished names */
     int    ret;
     word32 dummy;
     byte   tag;
 
-    WOLFSSL_ENTER("GetNameHash");
+    CI_ENTER("GetNameHash");
 
     dummy = *idx;
     if (GetASNTag(source, &dummy, &tag, (word32)maxIdx) == 0 &&
             tag == ASN_OBJECT_ID) {
-        WOLFSSL_MSG("Trying optional prefix...");
+        CI_MSG("Trying optional prefix...");
 
         if (GetLength(source, idx, &length, (word32)maxIdx) < 0)
             return ASN_PARSE_E;
 
         *idx += (word32)length;
-        WOLFSSL_MSG("Got optional prefix");
+        CI_MSG("Got optional prefix");
     }
 
     /* For OCSP, RFC2560 section 4.1.1 states the issuer hash should be
@@ -37693,7 +37693,7 @@ int GetNameHash_ex(const byte* source, word32* idx, byte* hash, int maxIdx,
     }
 
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 
 #if defined(HAVE_CRL) && !defined(WOLFCRYPT_ONLY)
@@ -37705,7 +37705,7 @@ static char* GetNameFromDer(const byte* source, int sz)
 
     out = (char*)XMALLOC((size_t)sz, NULL, DYNAMIC_TYPE_OPENSSL);
     if (out == NULL) {
-        WOLFSSL_MSG("Name malloc failed");
+        CI_MSG("Name malloc failed");
         return NULL;
     }
 
@@ -37718,12 +37718,12 @@ static char* GetNameFromDer(const byte* source, int sz)
 /* initialize decoded CRL */
 void InitDecodedCRL(DecodedCRL* dcrl, void* heap)
 {
-    WOLFSSL_MSG("InitDecodedCRL");
+    CI_MSG("InitDecodedCRL");
 
     XMEMSET(dcrl, 0, sizeof(DecodedCRL));
     dcrl->heap = heap;
-#ifdef WOLFSSL_HEAP_TEST
-    dcrl->heap = (void*)WOLFSSL_HEAP_TEST;
+#ifdef CI_HEAP_TEST
+    dcrl->heap = (void*)CI_HEAP_TEST;
 #endif
 }
 
@@ -37733,7 +37733,7 @@ void FreeDecodedCRL(DecodedCRL* dcrl)
 {
     RevokedCert* tmp = dcrl->certs;
 
-    WOLFSSL_MSG("FreeDecodedCRL");
+    CI_MSG("FreeDecodedCRL");
 
     while(tmp) {
         RevokedCert* next = tmp->next;
@@ -37747,7 +37747,7 @@ void FreeDecodedCRL(DecodedCRL* dcrl)
 }
 
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for revoked certificates.
  * X.509: RFC 5280, 5.1 - CRL Fields
  */
@@ -37777,7 +37777,7 @@ enum {
 static int GetRevoked(RevokedCert* rcert, const byte* buff, word32* idx,
                       DecodedCRL* dcrl, word32 maxIdx)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     int ret;
     int len;
     word32 end;
@@ -37785,7 +37785,7 @@ static int GetRevoked(RevokedCert* rcert, const byte* buff, word32* idx,
 #ifdef CRL_STATIC_REVOKED_LIST
     int totalCerts = 0;
 #endif
-    WOLFSSL_ENTER("GetRevoked");
+    CI_ENTER("GetRevoked");
 
     if (GetSequence(buff, idx, &len, maxIdx) < 0)
         return ASN_PARSE_E;
@@ -37802,7 +37802,7 @@ static int GetRevoked(RevokedCert* rcert, const byte* buff, word32* idx,
     rc = &rcert[totalCerts];
     ret = wc_GetSerialNumber(buff, idx, rc->serialNumber, &rc->serialSz,maxIdx);
     if (ret < 0) {
-        WOLFSSL_MSG("wc_GetSerialNumber error");
+        CI_MSG("wc_GetSerialNumber error");
         return ret;
     }
 #else
@@ -37810,12 +37810,12 @@ static int GetRevoked(RevokedCert* rcert, const byte* buff, word32* idx,
     rc = (RevokedCert*)XMALLOC(sizeof(RevokedCert), dcrl->heap,
                                                           DYNAMIC_TYPE_REVOKED);
     if (rc == NULL) {
-        WOLFSSL_MSG("Alloc Revoked Cert failed");
+        CI_MSG("Alloc Revoked Cert failed");
         return MEMORY_E;
     }
     ret = wc_GetSerialNumber(buff, idx, rc->serialNumber, &rc->serialSz,maxIdx);
     if (ret < 0) {
-        WOLFSSL_MSG("wc_GetSerialNumber error");
+        CI_MSG("wc_GetSerialNumber error");
         XFREE(rc, dcrl->heap, DYNAMIC_TYPE_REVOKED);
         return ret;
     }
@@ -37830,7 +37830,7 @@ static int GetRevoked(RevokedCert* rcert, const byte* buff, word32* idx,
 #ifndef NO_ASN_TIME
     ret = GetBasicDate(buff, idx, rc->revDate, &rc->revDateFormat, maxIdx);
     if (ret < 0) {
-        WOLFSSL_MSG("Expecting Date");
+        CI_MSG("Expecting Date");
         return ret;
     }
 #endif
@@ -37901,10 +37901,10 @@ static int GetRevoked(RevokedCert* rcert, const byte* buff, word32* idx,
     (void)rcert;
 #endif
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* Parse the revoked certificates of a CRL.
  *
  * @param [in] dcrl    Decoded CRL object.
@@ -37929,9 +37929,9 @@ static int ParseCRL_RevokedCerts(RevokedCert* rcert, DecodedCRL* dcrl,
 
     return ret;
 }
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
 /* Get CRL Signature, 0 on success */
 static int GetCRL_Signature(const byte* source, word32* idx, DecodedCRL* dcrl,
                             int maxIdx)
@@ -37939,7 +37939,7 @@ static int GetCRL_Signature(const byte* source, word32* idx, DecodedCRL* dcrl,
     int    length;
     int    ret;
 
-    WOLFSSL_ENTER("GetCRL_Signature");
+    CI_ENTER("GetCRL_Signature");
 
     ret = CheckBitString(source, idx, &length, maxIdx, 1, NULL);
     if (ret != 0)
@@ -37951,7 +37951,7 @@ static int GetCRL_Signature(const byte* source, word32* idx, DecodedCRL* dcrl,
 
     return 0;
 }
-#endif /* !WOLFSSL_ASN_TEMPLATE */
+#endif /* !CI_ASN_TEMPLATE */
 
 int VerifyCRL_Signature(SignatureCtx* sigCtx, const byte* toBeSigned,
                         word32 tbsSz, const byte* signature, word32 sigSz,
@@ -37961,8 +37961,8 @@ int VerifyCRL_Signature(SignatureCtx* sigCtx, const byte* toBeSigned,
     /* try to confirm/verify signature */
 #ifndef IGNORE_KEY_EXTENSIONS
     if ((ca->keyUsage & KEYUSE_CRL_SIGN) == 0) {
-        WOLFSSL_MSG("CA cannot sign CRLs");
-        WOLFSSL_ERROR_VERBOSE(ASN_CRL_NO_SIGNER_E);
+        CI_MSG("CA cannot sign CRLs");
+        CI_ERROR_VERBOSE(ASN_CRL_NO_SIGNER_E);
         return ASN_CRL_NO_SIGNER_E;
     }
 #endif /* IGNORE_KEY_EXTENSIONS */
@@ -37971,15 +37971,15 @@ int VerifyCRL_Signature(SignatureCtx* sigCtx, const byte* toBeSigned,
     if (ConfirmSignature(sigCtx, toBeSigned, tbsSz, ca->publicKey,
                          ca->pubKeySize, ca->keyOID, signature, sigSz,
                          signatureOID, sigParams, (word32)sigParamsSz, NULL) != 0) {
-        WOLFSSL_MSG("CRL Confirm signature failed");
-        WOLFSSL_ERROR_VERBOSE(ASN_CRL_CONFIRM_E);
+        CI_MSG("CRL Confirm signature failed");
+        CI_ERROR_VERBOSE(ASN_CRL_CONFIRM_E);
         return ASN_CRL_CONFIRM_E;
     }
 
     return 0;
 }
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* Find the signer for the CRL and verify the signature.
  *
  * @param [in] dcrl  Decoded CRL object.
@@ -37998,7 +37998,7 @@ static int PaseCRL_CheckSignature(DecodedCRL* dcrl, const byte* sigParams,
 
     /* OpenSSL doesn't add skid by default for CRLs cause firefox chokes.
      * If experiencing issues uncomment NO_SKID define in CRL section of
-     * wolfssl/wolfcrypt/settings.h */
+     * ci/wolfcrypt/settings.h */
 #ifndef NO_SKID
     if (dcrl->extAuthKeyIdSet) {
         /* more unique than issuerHash */
@@ -38014,23 +38014,23 @@ static int PaseCRL_CheckSignature(DecodedCRL* dcrl, const byte* sigParams,
         /* If AKID is available then this CA doesn't have the public
          * key required */
         if (ca && dcrl->extAuthKeyIdSet) {
-            WOLFSSL_MSG("CA SKID doesn't match AKID");
+            CI_MSG("CA SKID doesn't match AKID");
             ca = NULL;
         }
     }
 #else
     ca = GetCA(cm, dcrl->issuerHash);
 #endif /* !NO_SKID */
-    WOLFSSL_MSG("About to verify CRL signature");
+    CI_MSG("About to verify CRL signature");
 
     if (ca == NULL) {
-        WOLFSSL_MSG("Did NOT find CRL issuer CA");
+        CI_MSG("Did NOT find CRL issuer CA");
         ret = ASN_CRL_NO_SIGNER_E;
-        WOLFSSL_ERROR_VERBOSE(ret);
+        CI_ERROR_VERBOSE(ret);
     }
 
     if (ret == 0) {
-        WOLFSSL_MSG("Found CRL issuer CA");
+        CI_MSG("Found CRL issuer CA");
         /* Verify CRL signature with CA. */
         ret = VerifyCRL_Signature(&sigCtx, buff + dcrl->certBegin,
            dcrl->sigIndex - dcrl->certBegin, dcrl->signature, dcrl->sigLength,
@@ -38041,13 +38041,13 @@ static int PaseCRL_CheckSignature(DecodedCRL* dcrl, const byte* sigParams,
 }
 #endif
 
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
 static int ParseCRL_CertList(RevokedCert* rcert, DecodedCRL* dcrl,
                            const byte* buf,word32* inOutIdx, int sz, int verify)
 {
     word32 oid, dateIdx, idx, checkIdx;
     int length;
-#ifdef WOLFSSL_NO_CRL_NEXT_DATE
+#ifdef CI_NO_CRL_NEXT_DATE
     int doNextDate = 1;
 #endif
     byte tag;
@@ -38104,7 +38104,7 @@ static int ParseCRL_CertList(RevokedCert* rcert, DecodedCRL* dcrl,
 
     if (GetBasicDate(buf, &idx, dcrl->nextDate, &dcrl->nextDateFormat, sz) < 0)
     {
-#ifndef WOLFSSL_NO_CRL_NEXT_DATE
+#ifndef CI_NO_CRL_NEXT_DATE
         (void)dateIdx;
         return ASN_PARSE_E;
 #else
@@ -38114,15 +38114,15 @@ static int ParseCRL_CertList(RevokedCert* rcert, DecodedCRL* dcrl,
 #endif
     }
 
-#ifdef WOLFSSL_NO_CRL_NEXT_DATE
+#ifdef CI_NO_CRL_NEXT_DATE
     if (doNextDate)
 #endif
     {
-#if !defined(NO_ASN_TIME) && !defined(WOLFSSL_NO_CRL_DATE_CHECK)
+#if !defined(NO_ASN_TIME) && !defined(CI_NO_CRL_DATE_CHECK)
         if (verify != NO_VERIFY &&
                 !XVALIDATE_DATE(dcrl->nextDate, dcrl->nextDateFormat, ASN_AFTER)) {
-            WOLFSSL_MSG("CRL after date is no longer valid");
-            WOLFSSL_ERROR_VERBOSE(CRL_CERT_DATE_ERR);
+            CI_MSG("CRL after date is no longer valid");
+            CI_ERROR_VERBOSE(CRL_CERT_DATE_ERR);
             return CRL_CERT_DATE_ERR;
         }
 #else
@@ -38150,21 +38150,21 @@ static int ParseCRL_CertList(RevokedCert* rcert, DecodedCRL* dcrl,
 
     return 0;
 }
-#endif /* !WOLFSSL_ASN_TEMPLATE */
+#endif /* !CI_ASN_TEMPLATE */
 
 
 #ifndef NO_SKID
 static int ParseCRL_AuthKeyIdExt(const byte* input, int sz, DecodedCRL* dcrl)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     word32 idx = 0;
     int length = 0, ret = 0;
     byte tag;
 
-    WOLFSSL_ENTER("ParseCRL_AuthKeyIdExt");
+    CI_ENTER("ParseCRL_AuthKeyIdExt");
 
     if (GetSequence(input, &idx, &length, sz) < 0) {
-        WOLFSSL_MSG("\tfail: should be a SEQUENCE");
+        CI_MSG("\tfail: should be a SEQUENCE");
         return ASN_PARSE_E;
     }
 
@@ -38173,12 +38173,12 @@ static int ParseCRL_AuthKeyIdExt(const byte* input, int sz, DecodedCRL* dcrl)
     }
 
     if (tag != (ASN_CONTEXT_SPECIFIC | 0)) {
-        WOLFSSL_MSG("\tinfo: OPTIONAL item 0, not available");
+        CI_MSG("\tinfo: OPTIONAL item 0, not available");
         return 0;
     }
 
     if (GetLength(input, &idx, &length, sz) <= 0) {
-        WOLFSSL_MSG("\tfail: extension data length");
+        CI_MSG("\tfail: extension data length");
         return ASN_PARSE_E;
     }
 
@@ -38194,7 +38194,7 @@ static int ParseCRL_AuthKeyIdExt(const byte* input, int sz, DecodedCRL* dcrl)
     int ret = 0;
     word32 idx = 0;
 
-    WOLFSSL_ENTER("ParseCRL_AuthKeyIdExt");
+    CI_ENTER("ParseCRL_AuthKeyIdExt");
 
     CALLOC_ASNGETDATA(dataASN, authKeyIdASN_Length, ret, dcrl->heap);
 
@@ -38206,7 +38206,7 @@ static int ParseCRL_AuthKeyIdExt(const byte* input, int sz, DecodedCRL* dcrl)
     if (ret == 0) {
         /* Key id is optional. */
         if (dataASN[AUTHKEYIDASN_IDX_KEYID].data.ref.data == NULL) {
-            WOLFSSL_MSG("\tinfo: OPTIONAL item 0, not available");
+            CI_MSG("\tinfo: OPTIONAL item 0, not available");
         }
         else {
             dcrl->extAuthKeyIdSet = 1;
@@ -38220,12 +38220,12 @@ static int ParseCRL_AuthKeyIdExt(const byte* input, int sz, DecodedCRL* dcrl)
 
     FREE_ASNGETDATA(dataASN, dcrl->heap);
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 #endif
 
 
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
 static int ParseCRL_Extensions(DecodedCRL* dcrl, const byte* buf,
         word32* inOutIdx, word32 sz)
 {
@@ -38235,7 +38235,7 @@ static int ParseCRL_Extensions(DecodedCRL* dcrl, const byte* buf,
     word32 oid;
     byte tag;
 
-    WOLFSSL_ENTER("ParseCRL_Extensions");
+    CI_ENTER("ParseCRL_Extensions");
     (void)dcrl;
 
     if (inOutIdx == NULL)
@@ -38268,25 +38268,25 @@ static int ParseCRL_Extensions(DecodedCRL* dcrl, const byte* buf,
         int ret;
 
         if (GetSequence(buf, &idx, &length, sz) < 0) {
-            WOLFSSL_MSG("\tfail: should be a SEQUENCE");
+            CI_MSG("\tfail: should be a SEQUENCE");
             return ASN_PARSE_E;
         }
 
         oid = 0;
         if (GetObjectId(buf, &idx, &oid, oidCrlExtType, sz) < 0) {
-            WOLFSSL_MSG("\tfail: OBJECT ID");
+            CI_MSG("\tfail: OBJECT ID");
             return ASN_PARSE_E;
         }
 
         /* check for critical flag */
         if ((idx + 1) > (word32)sz) {
-            WOLFSSL_MSG("\tfail: malformed buffer");
+            CI_MSG("\tfail: malformed buffer");
             return BUFFER_E;
         }
 
         localIdx = idx;
         if (GetASNTag(buf, &localIdx, &tag, sz) == 0 && tag == ASN_BOOLEAN) {
-            WOLFSSL_MSG("\tfound optional critical flag, moving past");
+            CI_MSG("\tfound optional critical flag, moving past");
             ret = GetBoolean(buf, &idx, sz);
             if (ret < 0)
                 return ret;
@@ -38300,7 +38300,7 @@ static int ParseCRL_Extensions(DecodedCRL* dcrl, const byte* buf,
         #ifndef NO_SKID
             ret = ParseCRL_AuthKeyIdExt(buf + idx, length, dcrl);
             if (ret < 0) {
-                WOLFSSL_MSG("\tcouldn't parse AuthKeyId extension");
+                CI_MSG("\tcouldn't parse AuthKeyId extension");
                 return ret;
             }
         #endif
@@ -38311,13 +38311,13 @@ static int ParseCRL_Extensions(DecodedCRL* dcrl, const byte* buf,
                     tag == ASN_INTEGER) {
                 ret = GetASNInt(buf, &idx, &length, sz);
                 if (ret < 0) {
-                    WOLFSSL_MSG("\tcouldn't parse CRL number extension");
+                    CI_MSG("\tcouldn't parse CRL number extension");
                     return ret;
                 }
                 else {
                     if (length > 1) {
                         int    i;
-                    #ifdef WOLFSSL_SMALL_STACK
+                    #ifdef CI_SMALL_STACK
                         mp_int* m = (mp_int*)XMALLOC(sizeof(*m), NULL,
                                 DYNAMIC_TYPE_BIGINT);
                         if (m == NULL) {
@@ -38349,7 +38349,7 @@ static int ParseCRL_Extensions(DecodedCRL* dcrl, const byte* buf,
                         }
 
                         mp_free(m);
-                    #ifdef WOLFSSL_SMALL_STACK
+                    #ifdef CI_SMALL_STACK
                         XFREE(m, NULL, DYNAMIC_TYPE_BIGINT);
                     #endif
 
@@ -38412,7 +38412,7 @@ static int ParseCRL_Extensions(DecodedCRL* dcrl, const byte* buf, word32 idx,
                  * idx is at start of OCTET_STRING data. */
                 ret = ParseCRL_AuthKeyIdExt(buf + idx, length, dcrl);
                 if (ret != 0) {
-                    WOLFSSL_MSG("\tcouldn't parse AuthKeyId extension");
+                    CI_MSG("\tcouldn't parse AuthKeyId extension");
                 }
             #endif
             }
@@ -38431,10 +38431,10 @@ static int ParseCRL_Extensions(DecodedCRL* dcrl, const byte* buf, word32 idx,
 
     return ret;
 }
-#endif /* !WOLFSSL_ASN_TEMPLATE */
+#endif /* !CI_ASN_TEMPLATE */
 
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* ASN.1 template for a CRL- CertificateList.
  * X.509: RFC 5280, 5.1 - CRL Fields
  */
@@ -38510,7 +38510,7 @@ enum {
 int ParseCRL(RevokedCert* rcert, DecodedCRL* dcrl, const byte* buff, word32 sz,
              int verify, void* cm)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     Signer*      ca = NULL;
     SignatureCtx sigCtx;
     int          ret = 0;
@@ -38521,7 +38521,7 @@ int ParseCRL(RevokedCert* rcert, DecodedCRL* dcrl, const byte* buff, word32 sz,
     int sigParamsSz = 0;
 #endif
 
-    WOLFSSL_MSG("ParseCRL");
+    CI_MSG("ParseCRL");
 
     /* raw crl hash */
     /* hash here if needed for optimized comparisons
@@ -38573,7 +38573,7 @@ int ParseCRL(RevokedCert* rcert, DecodedCRL* dcrl, const byte* buff, word32 sz,
 
     /* openssl doesn't add skid by default for CRLs cause firefox chokes
        if experiencing issues uncomment NO_SKID define in CRL section of
-       wolfssl/wolfcrypt/settings.h */
+       ci/wolfcrypt/settings.h */
 #ifndef NO_SKID
     if (dcrl->extAuthKeyIdSet) {
         ca = GetCA(cm, dcrl->extAuthKeyId); /* more unique than issuerHash */
@@ -38587,23 +38587,23 @@ int ParseCRL(RevokedCert* rcert, DecodedCRL* dcrl, const byte* buff, word32 sz,
         /* If AKID is available then this CA doesn't have the public
          * key required */
         if (ca && dcrl->extAuthKeyIdSet) {
-            WOLFSSL_MSG("CA SKID doesn't match AKID");
+            CI_MSG("CA SKID doesn't match AKID");
             ca = NULL;
         }
     }
 #else
     ca = GetCA(cm, dcrl->issuerHash);
 #endif /* !NO_SKID */
-    WOLFSSL_MSG("About to verify CRL signature");
+    CI_MSG("About to verify CRL signature");
 
     if (ca == NULL) {
-        WOLFSSL_MSG("Did NOT find CRL issuer CA");
+        CI_MSG("Did NOT find CRL issuer CA");
         ret = ASN_CRL_NO_SIGNER_E;
-        WOLFSSL_ERROR_VERBOSE(ret);
+        CI_ERROR_VERBOSE(ret);
         goto end;
     }
 
-    WOLFSSL_MSG("Found CRL issuer CA");
+    CI_MSG("Found CRL issuer CA");
     ret = VerifyCRL_Signature(&sigCtx, buff + dcrl->certBegin,
            dcrl->sigIndex - dcrl->certBegin, dcrl->signature, dcrl->sigLength,
            dcrl->signatureOID, sigParams, sigParamsSz, ca, dcrl->heap);
@@ -38629,7 +38629,7 @@ end:
     /* When NO_ASN_TIME is defined, verify not used. */
     (void)verify;
 
-    WOLFSSL_MSG("ParseCRL");
+    CI_MSG("ParseCRL");
 
     CALLOC_ASNGETDATA(dataASN, crlASN_Length, ret, dcrl->heap);
 
@@ -38710,17 +38710,17 @@ end:
     #ifdef WC_RSA_PSS
         /* Sanity check on parameters found */
         if (tbsParamsSz != sigParamsSz) {
-            WOLFSSL_MSG("CRL TBS and signature parameter sizes mismatch");
+            CI_MSG("CRL TBS and signature parameter sizes mismatch");
             ret = ASN_PARSE_E;
         }
         else if ((tbsParamsSz > 0) &&
           (dataASN[CRLASN_IDX_TBS_SIGALGO_OID].data.oid.sum != CTC_RSASSAPSS)) {
-            WOLFSSL_MSG("CRL unexpected signature parameters found");
+            CI_MSG("CRL unexpected signature parameters found");
             ret = ASN_PARSE_E;
         }
         else if ((tbsParamsSz > 0) &&
                  (XMEMCMP(tbsParams, sigParams, tbsParamsSz) != 0)) {
-            WOLFSSL_MSG("CRL TBS and signature parameter mismatch");
+            CI_MSG("CRL TBS and signature parameter mismatch");
             ret = ASN_PARSE_E;
         }
     #endif
@@ -38732,19 +38732,19 @@ end:
         dcrl->nextDateFormat = (dataASN[CRLASN_IDX_TBS_NEXTUPDATE_UTC].tag != 0)
                 ? dataASN[CRLASN_IDX_TBS_NEXTUPDATE_UTC].tag
                 : dataASN[CRLASN_IDX_TBS_NEXTUPDATE_GT].tag;
-    #if !defined(NO_ASN_TIME) && !defined(WOLFSSL_NO_CRL_DATE_CHECK)
+    #if !defined(NO_ASN_TIME) && !defined(CI_NO_CRL_DATE_CHECK)
         if (dcrl->nextDateFormat != 0) {
             /* Next date was set, so validate it. */
             if (verify != NO_VERIFY &&
                  !XVALIDATE_DATE(dcrl->nextDate, dcrl->nextDateFormat, ASN_AFTER)) {
-                WOLFSSL_MSG("CRL after date is no longer valid");
+                CI_MSG("CRL after date is no longer valid");
                 ret = CRL_CERT_DATE_ERR;
-                WOLFSSL_ERROR_VERBOSE(ret);
+                CI_ERROR_VERBOSE(ret);
             }
         }
     }
     if (ret == 0) { /* in "no time" cases above "ret" is not set */
-    #endif /* !NO_ASN_TIME && !WOLFSSL_NO_CRL_DATE_CHECK */
+    #endif /* !NO_ASN_TIME && !CI_NO_CRL_DATE_CHECK */
     #ifdef OPENSSL_EXTRA
         /* Parse and store the issuer name. */
         dcrl->issuerSz = GetASNItem_Length(dataASN[CRLASN_IDX_TBS_ISSUER],
@@ -38782,16 +38782,16 @@ end:
 
     FREE_ASNGETDATA(dataASN, dcrl->heap);
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 
 #endif /* HAVE_CRL */
 
 
 
-#ifdef WOLFSSL_CERT_PIV
+#ifdef CI_CERT_PIV
 
-#ifdef WOLFSSL_ASN_TEMPLATE
+#ifdef CI_ASN_TEMPLATE
 /* Template for PIV. */
 static const ASNItem pivASN[] = {
 /* CERT        */ { 0, ASN_PIV_CERT, 0, 0, 0 },
@@ -38828,11 +38828,11 @@ enum {
 
 int wc_ParseCertPIV(wc_CertPIV* piv, const byte* buf, word32 totalSz)
 {
-#ifndef WOLFSSL_ASN_TEMPLATE
+#ifndef CI_ASN_TEMPLATE
     int length = 0;
     word32 idx = 0;
 
-    WOLFSSL_ENTER("wc_ParseCertPIV");
+    CI_ENTER("wc_ParseCertPIV");
 
     if (piv == NULL || buf == NULL || totalSz == 0)
         return BAD_FUNC_ARG;
@@ -38909,7 +38909,7 @@ int wc_ParseCertPIV(wc_CertPIV* piv, const byte* buf, word32 totalSz)
     word32 idx;
     byte info;
 
-    WOLFSSL_ENTER("wc_ParseCertPIV");
+    CI_ENTER("wc_ParseCertPIV");
 
     ALLOC_ASNGETDATA(dataASN, pivCertASN_Length, ret, NULL);
 
@@ -38968,10 +38968,10 @@ int wc_ParseCertPIV(wc_CertPIV* piv, const byte* buf, word32 totalSz)
 
     FREE_ASNGETDATA(dataASN, NULL);
     return ret;
-#endif /* WOLFSSL_ASN_TEMPLATE */
+#endif /* CI_ASN_TEMPLATE */
 }
 
-#endif /* WOLFSSL_CERT_PIV */
+#endif /* CI_CERT_PIV */
 
 
 
@@ -39322,7 +39322,7 @@ int wc_MIME_free_hdrs(MimeHdr* head)
 #undef ERROR_OUT
 
 
-#ifdef WOLFSSL_ASN_PRINT
+#ifdef CI_ASN_PRINT
 
 /*******************************************************************************
  * ASN.1 Parsing and Printing Implementation
@@ -39402,7 +39402,7 @@ int wc_Asn1PrintOptions_Set(Asn1PrintOptions* opts, enum Asn1PrintOpt opt,
             /* Boolean value. */
             opts->show_header_data = (val > 0);
             break;
-        /* Show the wolfSSL OID value for OBJECT_ID. */
+        /* Show the cI OID value for OBJECT_ID. */
         case ASN1_PRINT_OPT_SHOW_OID:
             /* Boolean value. */
             opts->show_oid = (val > 0);
@@ -39503,7 +39503,7 @@ static void PrintObjectIdNum(XFILE file, unsigned char* oid, word32 len)
 
 /* OID value to name mapping. */
 typedef struct OidName {
-    /* wolfSSL OID value. */
+    /* cI OID value. */
     word32 oid;
     /* Long name to print when OID seen. */
     const char* name;
@@ -39579,7 +39579,7 @@ static void PrintObjectIdText(Asn1* asn1, Asn1PrintOptions* opts)
     /* Lookup NID for OID value. */
     if ((nid = oid2nid(oid, oidIgnoreType)) != -1) {
         /* Lookup long name for NID. */
-        ln = wolfSSL_OBJ_nid2ln(nid);
+        ln = cI_OBJ_nid2ln(nid);
     }
     else
 #endif
@@ -40086,11 +40086,11 @@ int wc_Asn1_PrintAll(Asn1* asn1, Asn1PrintOptions* opts, unsigned char* data,
     return ret;
 }
 
-#endif /* WOLFSSL_ASN_PRINT */
+#endif /* CI_ASN_PRINT */
 #endif /* !NO_ASN */
 
 /* Functions that parse, but are not using ASN.1 */
-#if !defined(NO_RSA) && (!defined(NO_BIG_INT) || defined(WOLFSSL_SP_MATH))
+#if !defined(NO_RSA) && (!defined(NO_BIG_INT) || defined(CI_SP_MATH))
 /* import RSA public key elements (n, e) into RsaKey structure (key) */
 /* this function does not use any ASN.1 parsing */
 int wc_RsaPublicKeyDecodeRaw(const byte* n, word32 nSz, const byte* e,
@@ -40133,7 +40133,7 @@ int wc_RsaPublicKeyDecodeRaw(const byte* n, word32 nSz, const byte* e,
     }
 #endif /* HAVE_WOLF_BIGINT */
 
-#ifdef WOLFSSL_XILINX_CRYPT
+#ifdef CI_XILINX_CRYPT
     if (wc_InitRsaHw(key) != 0) {
         return BAD_STATE_E;
     }
@@ -40141,10 +40141,10 @@ int wc_RsaPublicKeyDecodeRaw(const byte* n, word32 nSz, const byte* e,
 
     return 0;
 }
-#endif /* !NO_RSA && (!NO_BIG_INT || WOLFSSL_SP_MATH) */
+#endif /* !NO_RSA && (!NO_BIG_INT || CI_SP_MATH) */
 
 
-#ifdef WOLFSSL_SEP
+#ifdef CI_SEP
 
 
-#endif /* WOLFSSL_SEP */
+#endif /* CI_SEP */

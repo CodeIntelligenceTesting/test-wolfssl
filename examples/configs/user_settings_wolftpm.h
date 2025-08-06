@@ -1,15 +1,15 @@
 /* user_settings_wolftpm.h
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -20,7 +20,7 @@
  */
 
 
-/* To use the rename file to user_settings.h and define WOLFSSL_USER_SETTINGS */
+/* To use the rename file to user_settings.h and define CI_USER_SETTINGS */
 
 /* Test using:
 cp ./examples/configs/user_settings_wolftpm.h user_settings.h
@@ -28,14 +28,14 @@ cp ./examples/configs/user_settings_wolftpm.h user_settings.h
 make
 */
 
-/* Options generated from configure and wolfssl/options.h using:
+/* Options generated from configure and ci/options.h using:
 ./configure --enable-wolftpm --disable-dh --disable-oldtls \
   --disable-sha3 --disable-sha512 --disable-sha384 --disable-sha224 \
   --disable-pkcs12 --disable-chacha --disable-poly1305 \
   --disable-sys-ca-certs --disable-examples
 */
 
-/* Options for USE_LOW_RESOURCE generated with configure and wolfssl/options.h
+/* Options for USE_LOW_RESOURCE generated with configure and ci/options.h
  * using:
 ./configure --enable-lowresource --enable-cryptonly --enable-aescfb \
   --enable-hmac --enable-cryptocb --enable-singlethreaded \
@@ -51,7 +51,7 @@ make
   --disable-oldtls --disable-errorstrings --disable-memory --disable-coding \
   --disable-examples --disable-optflags \
   CFLAGS="-Os -DNO_SIG_WRAPPER -DNO_AES_192 -DNO_AES_256 \
-  -DWOLFSSL_RSA_PUBLIC_ONLY -DWOLFSSL_RSA_VERIFY_INLINE -DNO_CHECK_PRIVATE_KEY"
+  -DCI_RSA_PUBLIC_ONLY -DCI_RSA_VERIFY_INLINE -DNO_CHECK_PRIVATE_KEY"
  */
 
 /* For the wolfTPM build:
@@ -76,8 +76,8 @@ extern "C" {
     #define WOLFCRYPT_ONLY
 #else
     /* wolfTPM with TLS example (v1.3 only) */
-    #define WOLFSSL_TLS13
-    #define WOLFSSL_NO_TLS12
+    #define CI_TLS13
+    #define CI_NO_TLS12
     #define NO_OLD_TLS
 
     #define HAVE_TLS_EXTENSIONS
@@ -87,7 +87,7 @@ extern "C" {
 
     #define HAVE_HKDF
     #define WC_RSA_PSS
-    #define WOLFSSL_PSS_LONG_SALT
+    #define CI_PSS_LONG_SALT
 #endif
 
 /* No threading or file system */
@@ -98,13 +98,13 @@ extern "C" {
 
 #ifdef USE_LOW_RESOURCE
     /* Single Precision math for RSA 2048 only (small) */
-    #define WOLFSSL_HAVE_SP_RSA
-    #define WOLFSSL_SP_MATH
-    #define WOLFSSL_SP_SMALL
-    #define WOLFSSL_SP_NO_3072 /* 2048-only */
+    #define CI_HAVE_SP_RSA
+    #define CI_SP_MATH
+    #define CI_SP_SMALL
+    #define CI_SP_NO_3072 /* 2048-only */
 #else
     /* Enable SP math all (sp_int.c) with multi-precision support */
-    #define WOLFSSL_SP_MATH_ALL
+    #define CI_SP_MATH_ALL
 #endif
 
 /* Enable hardening (timing resistance) */
@@ -124,8 +124,8 @@ extern "C" {
 #if 1 /* RSA - needed to encrypt salt */
     #undef  NO_RSA
     #ifdef USE_LOW_RESOURCE
-        #define WOLFSSL_RSA_PUBLIC_ONLY
-        #define WOLFSSL_RSA_VERIFY_INLINE
+        #define CI_RSA_PUBLIC_ONLY
+        #define CI_RSA_VERIFY_INLINE
         #define NO_CHECK_PRIVATE_KEY
     #endif
 #else
@@ -147,16 +147,16 @@ extern "C" {
 #undef NO_SHA
 #undef NO_SHA256
 #ifndef USE_LOW_RESOURCE
-    #define WOLFSSL_SHA512
-    #define WOLFSSL_SHA384
+    #define CI_SHA512
+    #define CI_SHA384
 #endif
 
 /* Symmetric Cipher */
-#define WOLFSSL_AES_CFB
+#define CI_AES_CFB
 #define HAVE_AES_DECRYPT
 #ifndef USE_LOW_RESOURCE
     #define HAVE_AES_KEYWRAP
-    #define WOLFSSL_AES_DIRECT
+    #define CI_AES_DIRECT
     #define HAVE_AESGCM
     #define GCM_TABLE_4BIT
 #else
@@ -169,16 +169,16 @@ extern "C" {
 #endif
 
 /* Features */
-#define WOLFSSL_ASN_TEMPLATE
-#define WOLFSSL_USER_IO /* user recv/send callbacks for network IO */
+#define CI_ASN_TEMPLATE
+#define CI_USER_IO /* user recv/send callbacks for network IO */
 #ifndef USE_LOW_RESOURCE
-    #define WOLFSSL_CERT_GEN
-    #define WOLFSSL_CERT_REQ
-    #define WOLFSSL_CERT_EXT
+    #define CI_CERT_GEN
+    #define CI_CERT_REQ
+    #define CI_CERT_EXT
 
     #define HAVE_PKCS7
     #define HAVE_X963_KDF
-    #define WOLFSSL_BASE64_ENCODE
+    #define CI_BASE64_ENCODE
 #endif
 
 /* Disables */
@@ -191,21 +191,21 @@ extern "C" {
 #define NO_PSK
 #define NO_MD4
 #define NO_MD5
-#define WOLFSSL_NO_SHAKE128
-#define WOLFSSL_NO_SHAKE256
+#define CI_NO_SHAKE128
+#define CI_NO_SHAKE256
 #define NO_WRITEV
 
 /* Low Resource Options */
 #ifdef USE_LOW_RESOURCE
     #define NO_FILESYSTEM /* File system disable */
     #define NO_ERROR_STRINGS
-    #define WOLFSSL_NO_ASM
+    #define CI_NO_ASM
     #define TFM_NO_ASM
-    #define NO_WOLFSSL_MEMORY
+    #define NO_CI_MEMORY
     #define NO_SESSION_CACHE
     #define RSA_LOW_MEM
-    #define WOLFSSL_AES_SMALL_TABLES
-    #define WOLFSSL_AES_NO_UNROLL
+    #define CI_AES_SMALL_TABLES
+    #define CI_AES_NO_UNROLL
     #define GCM_SMALL
     #undef  GCM_TABLE_4BIT
     #define NO_AES_192

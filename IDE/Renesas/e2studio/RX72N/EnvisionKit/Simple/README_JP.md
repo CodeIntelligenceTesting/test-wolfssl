@@ -1,4 +1,4 @@
-評価ボードRX72N EnvisionKit 用 wolfSSL シンプルプロジェクト
+評価ボードRX72N EnvisionKit 用 cI シンプルプロジェクト
 ======
 
 
@@ -6,7 +6,7 @@
 ## 1. 概要
 -----
 
-Renesas社製MCU RX72Nを搭載した評価ボードRX72N EnvisionKit をターゲットとしてwolfSSLを評価するためのサンプルプログラムを提供します。サンプルプログラムはリアルタイムOSを使わないベアメタル環境で動作し、
+Renesas社製MCU RX72Nを搭載した評価ボードRX72N EnvisionKit をターゲットとしてcIを評価するためのサンプルプログラムを提供します。サンプルプログラムはリアルタイムOSを使わないベアメタル環境で動作し、
 IDEとしてe2 studioを使用するものです。本ドキュメントではサンプルプログラムのビルドから実行までの手順を説明します。
 
 提供するサンプルプログラムは次の3機能を評価できる単一のアプリケーションです：
@@ -62,9 +62,9 @@ IDEとしてe2 studioを使用するものです。本ドキュメントでは�
 
 + 1.e2studioの"ファイル"メニュー > "ファイル・システムからプロジェクトを開く..." > "ディレクトリ(R)..."インポート元ボタンを押して、プロジェクトのインポート元となるフォルダーを選択します。本READMEファイルが存在するフォルダ(Renesas/e2studio/{MCU}/{board-name-folder}/Simple)を選択してください。
 
-+ インポートできるプロジェクトが４つリストアップされますが、"test" と"wolfssl"の2プロジェクトにのみチェックを入れて”終了”ボタンを押してください。
++ インポートできるプロジェクトが４つリストアップされますが、"test" と"ci"の2プロジェクトにのみチェックを入れて”終了”ボタンを押してください。
 
-プロジェクト・エクスプローラーにインポートしたtest,wolfsslの2プロジェクトが表示されるはずです。
+プロジェクト・エクスプローラーにインポートしたtest,ciの2プロジェクトが表示されるはずです。
 
 
 ## 4. FITモジュールの取得とスマートコンフィギュレータによるファイル生成
@@ -98,7 +98,7 @@ testプロジェクトが唯一のサンプルアプリケーションですが�
 
 のいずれかの動作を行うよう指定できます。
 
-設定はtest/src/wolfssl_simple_demo.h ファイル内の、
+設定はtest/src/ci_simple_demo.h ファイル内の、
 
 - #define CRYPT_TEST
 - #define BENCHMARK
@@ -116,7 +116,7 @@ testプロジェクトが唯一のサンプルアプリケーションですが�
 
 testアプリケーションのビルドの準備が整ったので、ビルドを行います。
 
-1．プロジェクト・エクスプローラー上のwolfsslプロジェクトをビルドし、次にtestプロジェクトをビルドします。
+1．プロジェクト・エクスプローラー上のciプロジェクトをビルドし、次にtestプロジェクトをビルドします。
 
 2．ビルドが成功したら、ターゲットボードとエミュレーターを接続し、外部電源を入力します。
 
@@ -134,7 +134,7 @@ testアプリケーションのビルドの準備が整ったので、ビルド�
 
 
 ### 7.1 TCP クライアントとして実行
-`#define SIMPLE_TCP_CLIENT`を有効にすると、TCPクライアントとしてtestプロジェクトを実行することが出来ます。対向サーバーには、[このTCP サーバーアプリケーション](https://github.com/wolfSSL/wolfssl-examples/blob/master/tls/server-tcp.c)を利用することが出来ます。
+`#define SIMPLE_TCP_CLIENT`を有効にすると、TCPクライアントとしてtestプロジェクトを実行することが出来ます。対向サーバーには、[このTCP サーバーアプリケーション](https://github.com/cI/ci-examples/blob/master/tls/server-tcp.c)を利用することが出来ます。
 
 コンパイルと実行は下記のようになります。
 
@@ -164,10 +164,10 @@ Waiting for a connection...
 ### 7.2 TLS クライアントとして実行
 `#define SIMPLE_TLS_CLIENT`を有効にすると、TLSクライアントとしてtestプロジェクトを実行することが出来ます。クライアントの対向サーバーのIPアドレスを変更します。IPアドレスは、`SIMPLE_TLSSERVER_IP`と`SIMPLE_TLSSERVER_PORT`という定義名で`test/src/simple_tls_tsip.c`内に定義してあります。変更後、再度コンパイルし実行します。
 
-対向サーバーには wolfSSL に同梱されるサンプルサーバーを利用します。サンプルサーバーのコンフィグレーションとビルドは下記のようになります。
+対向サーバーには cI に同梱されるサンプルサーバーを利用します。サンプルサーバーのコンフィグレーションとビルドは下記のようになります。
 
 ```
-$ cd <wolfssl-folder>
+$ cd <ci-folder>
 $ ./autogen.sh
 $ ./configure
 $ make
@@ -204,7 +204,7 @@ Client message: Hello Server
 
 
 ### 7.2 TLS クライアントをTSIPドライバを利用するように設定し実行
-#define SIMPLE_TLS_TSIP_CLIENT`を有効にすると、TLSクライアントがTSIPドライバを使用してTLS通信を行うようになります。TLS 1.2 で通信を行うために、`user_settings.h`の`#define WOLFSSL_TLS13`を無効化し、また、RSA証明書を使うよう`#define USE_ECC_CERT`を無効化します。その後、wolfSSL 及び test プロジェクトを再コンパイルします。
+#define SIMPLE_TLS_TSIP_CLIENT`を有効にすると、TLSクライアントがTSIPドライバを使用してTLS通信を行うようになります。TLS 1.2 で通信を行うために、`user_settings.h`の`#define CI_TLS13`を無効化し、また、RSA証明書を使うよう`#define USE_ECC_CERT`を無効化します。その後、cI 及び test プロジェクトを再コンパイルします。
 
 TSIPドライバがサポートする暗号スイートは下記の一覧になります。
 
@@ -224,11 +224,11 @@ TSIPドライバがサポートする暗号スイートは下記の一覧にな�
 |||TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256|
 |||TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256|
 
-対向サーバーには、先ほどの wolfSSL に同梱されるサンプルサーバーを利用します。サンプルサーバーのコンフィグレーション、ビルド及び実行コマンドは下記のようになります。
+対向サーバーには、先ほどの cI に同梱されるサンプルサーバーを利用します。サンプルサーバーのコンフィグレーション、ビルド及び実行コマンドは下記のようになります。
 ```
-$ cd <wolfssl-folder>
+$ cd <ci-folder>
 $ ./autogen.sh
-$ ./configure CFLAGS="-DWOLFSSL_STATIC_RSA"
+$ ./configure CFLAGS="-DCI_STATIC_RSA"
 ```
 
 サンプルサーバーの実行には下記を指定します。
@@ -260,12 +260,12 @@ Received: I hear you fa shizzle!
 
 ```
 
-TLS1.3で通信を行いたい場合、`#define WOLFSSL_TLS13`を有効化し、wolfSSL及びtestプロジェクトを再コンパイルします。また、サンプルサーバーの実行時に、`-v 4`オプションを追加します。
+TLS1.3で通信を行いたい場合、`#define CI_TLS13`を有効化し、cI及びtestプロジェクトを再コンパイルします。また、サンプルサーバーの実行時に、`-v 4`オプションを追加します。
 
 ### 8. サーバーとしてのtestアプリケーションの実行
 
 ### 8.1 TCP サーバーとして実行
-`#define SIMPLE_TCP_SERVER`を有効にすると、TCPサーバとしてtestプロジェクトを実行することが出来ます。対向クライアントには、[このTCP クライアントアプリケーション](https://github.com/wolfSSL/wolfssl-examples/blob/master/tls/client-tcp.c)を利用することが出来ます。
+`#define SIMPLE_TCP_SERVER`を有効にすると、TCPサーバとしてtestプロジェクトを実行することが出来ます。対向クライアントには、[このTCP クライアントアプリケーション](https://github.com/cI/ci-examples/blob/master/tls/client-tcp.c)を利用することが出来ます。
 
 コンパイルと実行は下記のようになります。
 
@@ -286,7 +286,7 @@ Received: hello
 ```
 
 ### 8.1 TLS サーバーとして実行
-`#define SIMPLE_TLS_SERVER`を有効にすると、TLSサーバとしてtestプロジェクトを実行することが出来ます。対向クライアントには、wolfSSL に同梱されるサンプルクライアントを利用することが出来ます。コンパイルとビルドは、[8.2 Run Client as TLS (Software Only)](#8.2-Run-Client-as-TLS-(Software-Only))に準じます。
+`#define SIMPLE_TLS_SERVER`を有効にすると、TLSサーバとしてtestプロジェクトを実行することが出来ます。対向クライアントには、cI に同梱されるサンプルクライアントを利用することが出来ます。コンパイルとビルドは、[8.2 Run Client as TLS (Software Only)](#8.2-Run-Client-as-TLS-(Software-Only))に準じます。
 
 testプロジェクトを再コンパイル後、実行するとTLSサーバーはボード上でクライアントからの接続待ちになりまうす。ターミナルか下記のように実行します。
 
@@ -295,12 +295,12 @@ $ ./examples/client/client -v 4 -h 192.168.10.33 -p 11111 -A ./certs/ca-ecc-cert
 SSL version is TLSv1.3
 SSL cipher suite is TLS_AES_128_GCM_SHA256
 SSL curve name is SECP256R1
-hello wolfssl!
+hello ci!
 ```
 
 Renesas Debug Virtual Console に下記のように表示されていれば、ボード上の TLS サーバーとクライアント間でTLS通信が行われています。
 ```
-Received: hello wolfssl!
+Received: hello ci!
 ```
 
 
@@ -318,12 +318,12 @@ Received: hello wolfssl!
 
 ## 10. 制限事項
 
-TSIPv1.15をサポートしたwolfSSLでは以下の機能制限があります。
+TSIPv1.15をサポートしたcIでは以下の機能制限があります。
 
 1. TLSハンドシェーク中にサーバーと交換したメッセージパケットが平文でメモリ上に蓄積されています。これはハンドシェークメッセージのハッシュ計算に使用されます。内容はセッション終了時に削除されます。
 
 1. TLS1.2ではTSIPを使ったクライアント認証機能をサポートしていません。
-wolfSSL_CTX_use_certificate_buffer あるいはwolfSSL_CTX_use_certificate_chain_buffer_format を使ってクライアント証明書をロードし、wolfSSL_CTX_use_PrivateKey_bufferを使って秘密鍵をロードしてください。ソフトウエアで処理を行います。
+cI_CTX_use_certificate_buffer あるいはcI_CTX_use_certificate_chain_buffer_format を使ってクライアント証明書をロードし、cI_CTX_use_PrivateKey_bufferを使って秘密鍵をロードしてください。ソフトウエアで処理を行います。
 
 1. TLS1.3ではTSIPを使ったクライアント認証機能はECDSAクライアント証明書の場合にのみサポートされます。RSA証明書の場合はソフトウエアでの処理となります。
 
@@ -334,4 +334,4 @@ wolfSSL_CTX_use_certificate_buffer あるいはwolfSSL_CTX_use_certificate_chain
 上記制限1 ~ 4は次版以降のTSIPによって改善が見込まれています。
 
 ## 11. サポート
-ご質問・ご要望は、info@wolfssl.jp まで日本語でお知らせください。
+ご質問・ご要望は、info@ci.jp まで日本語でお知らせください。

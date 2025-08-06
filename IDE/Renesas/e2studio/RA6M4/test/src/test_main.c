@@ -1,15 +1,15 @@
 /* test_main.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -21,13 +21,13 @@
 
 #include "stdio.h"
 #include "stdint.h"
-#include "wolfssl_demo.h"
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/types.h>
+#include "ci_demo.h"
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/types.h>
 
-#if defined(WOLFSSL_RENESAS_SCEPROTECT) || \
-defined(WOLFSSL_RENESAS_SCEPROTECT_CRYPTONLY)
- #include <wolfssl/wolfcrypt/port/Renesas/renesas-fspsm-crypt.h>
+#if defined(CI_RENESAS_SCEPROTECT) || \
+defined(CI_RENESAS_SCEPROTECT_CRYPTONLY)
+ #include <ci/wolfcrypt/port/Renesas/renesas-fspsm-crypt.h>
 #if defined(TLS_MULTITHREAD_TEST)
  FSPSM_ST guser_PKCbInfo_taskA;
  FSPSM_ST guser_PKCbInfo_taskB;
@@ -36,7 +36,7 @@ defined(WOLFSSL_RENESAS_SCEPROTECT_CRYPTONLY)
 #endif
 #endif
 
-#include <wolfssl_demo.h>
+#include <ci_demo.h>
 #include "key_data.h"
 #include "hal_data.h"
 
@@ -73,7 +73,7 @@ uint32_t              encrypted_user_key_type = 0;
 
 static int SetScetlsKey()
 {
-#if defined(WOLFSSL_RENESAS_SCEPROTECT)
+#if defined(CI_RENESAS_SCEPROTECT)
 
     #if defined(TLS_CLIENT)
 
@@ -123,7 +123,7 @@ static void my_Logging_cb(const int logLevel, const char *const logMessage)
 }
 #endif
 
-#if defined(WOLFSSL_RENESAS_SCEPROTECT)
+#if defined(CI_RENESAS_SCEPROTECT)
 void Clr_CallbackCtx(FSPSM_ST *g);
 void SCE_KeyGeneration(FSPSM_ST *g);
 
@@ -150,7 +150,7 @@ void Clr_CallbackCtx(FSPSM_ST *g)
 {
     (void) g;
 
-   #if defined(WOLFSSL_RENESAS_SCEPROTECT_CRYPTONLY)
+   #if defined(CI_RENESAS_SCEPROTECT_CRYPTONLY)
     if (g->wrapped_key_rsapri2048 != NULL)
         XFREE(g->wrapped_key_rsapri2048,
                             NULL, DYNAMIC_TYPE_TMP_BUFFER);
@@ -175,8 +175,8 @@ void sce_test(void)
 {
 
 #if defined(SCE_CRYPT_UNIT_TEST) && \
-        (defined(WOLFSSL_RENESAS_SCEPROTECT) || \
-        defined(WOLFSSL_RENESAS_SCEPROTECT_CRYPTONLY))
+        (defined(CI_RENESAS_SCEPROTECT) || \
+        defined(CI_RENESAS_SCEPROTECT_CRYPTONLY))
     int ret = 0;
 
     if ((ret = wolfCrypt_Init()) != 0) {
@@ -196,8 +196,8 @@ void sce_test(void)
     }
 
 #elif defined(CRYPT_TEST)  && \
-        (defined(WOLFSSL_RENESAS_SCEPROTECT) || \
-        defined(WOLFSSL_RENESAS_SCEPROTECT_CRYPTONLY))
+        (defined(CI_RENESAS_SCEPROTECT) || \
+        defined(CI_RENESAS_SCEPROTECT_CRYPTONLY))
     int ret;
     func_args args = { 0 };
 
@@ -210,12 +210,12 @@ void sce_test(void)
 
     Clr_CallbackCtx(&guser_PKCbInfo);
 
-    #if defined(WOLFSSL_AES_128)
+    #if defined(CI_AES_128)
         sce_aes_wrapped_key_t user_aes128_key_index;
         guser_PKCbInfo.wrapped_key_aes128 = &user_aes128_key_index;
     #endif
 
-    #if defined(WOLFSSL_AES_256)
+    #if defined(CI_AES_256)
        sce_aes_wrapped_key_t user_aes256_key_index;
         guser_PKCbInfo.wrapped_key_aes256 = &user_aes256_key_index;
     #endif
@@ -236,8 +236,8 @@ void sce_test(void)
     Clr_CallbackCtx(&guser_PKCbInfo);
 
 #elif defined(BENCHMARK)  && \
-        (defined(WOLFSSL_RENESAS_SCEPROTECT) || \
-        defined(WOLFSSL_RENESAS_SCEPROTECT_CRYPTONLY))
+        (defined(CI_RENESAS_SCEPROTECT) || \
+        defined(CI_RENESAS_SCEPROTECT_CRYPTONLY))
     #include "hal_data.h"
     #include "r_sce.h"
 
@@ -251,12 +251,12 @@ void sce_test(void)
 
     Clr_CallbackCtx(&guser_PKCbInfo);
 
-    #if defined(WOLFSSL_AES_128)
+    #if defined(CI_AES_128)
         sce_aes_wrapped_key_t user_aes128_key_index;
         guser_PKCbInfo.wrapped_key_aes128 = &user_aes128_key_index;
     #endif
 
-    #if defined(WOLFSSL_AES_256)
+    #if defined(CI_AES_256)
        sce_aes_wrapped_key_t user_aes256_key_index;
         guser_PKCbInfo.wrapped_key_aes256 = &user_aes256_key_index;
     #endif
@@ -275,7 +275,7 @@ void sce_test(void)
     #include "hal_data.h"
     #include "r_sce.h"
     
-#if defined(WOLFSSL_TLS13)
+#if defined(CI_TLS13)
     /* TLS1.3 needs RSA_PSS enabled.
      * SCE doesn't support RSA PSS Padding
      */
@@ -345,7 +345,7 @@ void sce_test(void)
 
     #ifdef TLS_MULTITHREAD_TEST
 
-    wolfSSL_TLS_client_init();
+    cI_TLS_client_init();
 
     exit_semaph = xSemaphoreCreateCounting(cipherlist_sz, 0);
 
@@ -364,7 +364,7 @@ void sce_test(void)
 
             printf(" %s connecting to %d port\n", info[j].name, info[j].port);
 
-            xReturned = xTaskCreate(wolfSSL_TLS_client_do, info[j].name, 
+            xReturned = xTaskCreate(cI_TLS_client_do, info[j].name, 
                                     THREAD_STACK_SIZE, &info[j], 2, NULL);
             if (xReturned != pdPASS) {
                  printf("Failed to create task\n");
@@ -392,7 +392,7 @@ void sce_test(void)
     #else
 
     int TCP_connect_retry = 0;
-    wolfSSL_TLS_client_init();
+    cI_TLS_client_init();
 
     do {
 
@@ -402,9 +402,9 @@ void sce_test(void)
         info[i].id = i;
 
         XMEMSET(info[i].name, 0, sizeof(info[i].name));
-        XSPRINTF(info[i].name, "wolfSSL_TLS_client_do(%02d)", i);
+        XSPRINTF(info[i].name, "cI_TLS_client_do(%02d)", i);
 
-        if(wolfSSL_TLS_client_do(&info[i]) == -116) {
+        if(cI_TLS_client_do(&info[i]) == -116) {
             TCP_connect_retry++;
             continue;
         }
@@ -416,7 +416,7 @@ void sce_test(void)
 
     printf("\n End of Client Example");
 
-    wolfSSL_TLS_cleanup();
+    cI_TLS_cleanup();
 
 #endif
 }

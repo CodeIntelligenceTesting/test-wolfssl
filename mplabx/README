@@ -1,34 +1,34 @@
-wolfSSL MPLAB X Project Files
+cI MPLAB X Project Files
 
 This directory contains project files for the Microchip MPLAB X IDE. These
 projects have been set up to use the Microchip PIC32 Ethernet Starter Kit
 and the Microchip XC32 compiler.
 
 In order to generate the necessary auto-generated MPLAB X files, make sure
-to import the wolfssl.X project into your MPLAB X workspace before trying to
+to import the ci.X project into your MPLAB X workspace before trying to
 build either the wolfCrypt test or benchmark applications. This will
 correctly set up the respective project's Makefiles.
 
 Included Project Files
 -----------------------
 
-1. wolfSSL library (wolfssl.X)
+1. cI library (ci.X)
 
-    This project builds a static wolfSSL library. The settings for this project
+    This project builds a static cI library. The settings for this project
     are in `user_settings.h`:
 
-    <wolfssl_root>/wolfssl/wolfcrypt/settings.h
+    <ci_root>/ci/wolfcrypt/settings.h
 
     After this project has been built, the compiled library will be located
     at:
 
-    <wolfssl_root>/mplabx/wolfssl.X/dist/default/production/wolfssl.X.a
+    <ci_root>/mplabx/ci.X/dist/default/production/ci.X.a
 
 2. wolfCrypt Test App (wolfcrypt_test.X)
 
     This project tests the wolfCrypt cryptography modules. It is generally
     a good idea to run this first on an embedded system after compiling
-    wolfSSL in order to verify all underlying crypto is working correctly.
+    cI in order to verify all underlying crypto is working correctly.
 
 3. wolfCrypt Benchmark App (wolfcrypt_benchmark.X)
 
@@ -40,7 +40,7 @@ PIC32MX/PIC32MZ
 ---------------
 
 The projects are set for PIC32MZ by default. For PIC32MX, comment out the
-`WOLFSSL_MICROCHIP_PIC32MZ` line in `user_settings.h`.
+`CI_MICROCHIP_PIC32MZ` line in `user_settings.h`.
 
 You also need to adjust the microcontroller device in the project properties.
 
@@ -62,5 +62,5 @@ can enable wrappers in benchmark_main.c and test_main.c.
 
 Support
 -------
-Please send questions or comments to support@wolfssl.com
+Please send questions or comments to support@ci.com
 

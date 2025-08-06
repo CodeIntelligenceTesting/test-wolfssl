@@ -1323,7 +1323,7 @@ word32 wc_EncodeSignature(byte* out, const byte* digest,
 
     hashOID = wc_GetCTC_HashOID(WC_SHA512);
     if (hashOID == 0) {
-	    // WOLFSSL_SHA512 not defined
+	    // CI_SHA512 not defined
     }
     \endcode
 
@@ -1335,7 +1335,7 @@ int wc_GetCTC_HashOID(int type);
     \ingroup ASN
 
     \brief この関数はキャッシュされていたCert構造体で使用されたメモリとリソースをクリーンアップします。
-     WOLFSSL_CERT_GEN_CACHEが定義されている場合にはDecodedCert構造体がCert構造体内部にキャッシュされ、後続するset系関数の呼び出しの都度DecodedCert構造体がパースされることを防ぎます。
+     CI_CERT_GEN_CACHEが定義されている場合にはDecodedCert構造体がCert構造体内部にキャッシュされ、後続するset系関数の呼び出しの都度DecodedCert構造体がパースされることを防ぎます。
 
     \return 0 成功時に返されます。
     \return BAD_FUNC_ARG 引数として無効な値が渡された場合に返されます。
@@ -1409,7 +1409,7 @@ int wc_GetPkcs8TraditionalOffset(byte* input,
 
     _Example_
     \code
-    ecc_key eccKey;              // wolfSSL ECC key object.
+    ecc_key eccKey;              // cI ECC key object.
     byte* der;                   // DER-encoded ECC key.
     word32 derSize;              // Size of der.
     const byte* curveOid = NULL; // OID of curve used by eccKey.
@@ -1672,7 +1672,7 @@ void wc_FreeDecodedCert(struct DecodedCert* cert);
 /*!
     \ingroup ASN
 
-    \brief この関数はタイムコールバック関数を登録します。wolfSSLが現在時刻を必要としたタイミングでこのコールバックを呼び出します。
+    \brief この関数はタイムコールバック関数を登録します。cIが現在時刻を必要としたタイミングでこのコールバックを呼び出します。
     このタイムコールバック関数のプロトタイプ（シグネチャ）はC標準ライブラリの"time"関数と同一です。
 
 
@@ -1772,7 +1772,7 @@ int wc_SetCustomExtension(Cert *cert, int critical, const char *oid,
 /*!
     \ingroup ASN
 
-    \brief この関数はwolfSSLが証明書の解析中に未知のX.509拡張に遭遇した際に呼び出すコールバック関数を登録します。
+    \brief この関数はcIが証明書の解析中に未知のX.509拡張に遭遇した際に呼び出すコールバック関数を登録します。
     コールバック関数のプロトタイプは使用例を参照してください。
 
     \return 0 成功時に返します。
@@ -1804,7 +1804,7 @@ int wc_SetCustomExtension(Cert *cert, int critical, const char *oid,
 
         // 拡張を解析するロジックはここに記述します
 
-        // NOTE: コールバック関数から0を返すとwolfSSLに対してこの拡張を受け入れ可能と
+        // NOTE: コールバック関数から0を返すとcIに対してこの拡張を受け入れ可能と
         // 表明することになります。この拡張を処理できると判断できない場合にはエラーを
         // 返してください。クリティカルとマークされている未知の拡張に遭遇した際の標準的
         // な振る舞いはASN_CRIT_EXT_Eを返すことです。

@@ -1,15 +1,15 @@
 /* cryif.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -20,23 +20,23 @@
  */
 
 /* AutoSAR 4.4 */
-/* shim layer for use of wolfSSL crypto driver */
+/* shim layer for use of cI crypto driver */
 
 
 #ifdef HAVE_CONFIG_H
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/version.h>
-#include <wolfssl/wolfcrypt/port/autosar/Csm.h>
-#include <wolfssl/wolfcrypt/port/autosar/CryIf.h>
-#include <wolfssl/wolfcrypt/port/autosar/Crypto.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/version.h>
+#include <ci/wolfcrypt/port/autosar/Csm.h>
+#include <ci/wolfcrypt/port/autosar/CryIf.h>
+#include <ci/wolfcrypt/port/autosar/Crypto.h>
 
-#ifdef WOLFSSL_AUTOSAR
-#ifndef NO_WOLFSSL_AUTOSAR_CRYIF
+#ifdef CI_AUTOSAR
+#ifndef NO_CI_AUTOSAR_CRYIF
 
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/logging.h>
 
 /* initialization function */
 void CryIf_Init(const CryIf_ConfigType* in)
@@ -51,9 +51,9 @@ void CryIf_GetVersionInfo(Std_VersionInfoType* ver)
     if (ver != NULL) {
         ver->vendorID = 0; /* no vendor or module ID */
         ver->moduleID = 0;
-        ver->sw_major_version = (LIBWOLFSSL_VERSION_HEX >> 24) & 0xFFF;
-        ver->sw_minor_version = (LIBWOLFSSL_VERSION_HEX >> 12) & 0xFFF;
-        ver->sw_patch_version = (LIBWOLFSSL_VERSION_HEX) & 0xFFF;
+        ver->sw_major_version = (LIBCI_VERSION_HEX >> 24) & 0xFFF;
+        ver->sw_minor_version = (LIBCI_VERSION_HEX >> 12) & 0xFFF;
+        ver->sw_patch_version = (LIBCI_VERSION_HEX) & 0xFFF;
     }
 }
 
@@ -61,14 +61,14 @@ void CryIf_GetVersionInfo(Std_VersionInfoType* ver)
 /* returns E_OK on success */
 Std_ReturnType CryIf_ProcessJob(uint32 id, Crypto_JobType* job)
 {
-    WOLFSSL_ENTER("CryIf_ProcessJob");
+    CI_ENTER("CryIf_ProcessJob");
     if (job == NULL) {
         return E_NOT_OK;
     }
 
     /* only handle synchronous jobs */
     if (job->jobPrimitiveInfo->processingType != CRYPTO_PROCESSING_SYNC) {
-        WOLFSSL_MSG("Crypto Interface only supporting synchronous jobs");
+        CI_MSG("Crypto Interface only supporting synchronous jobs");
         return E_NOT_OK;
     }
 
@@ -81,7 +81,7 @@ Std_ReturnType CryIf_CancelJob(uint32 id, Crypto_JobType* job)
 {
     (void)id;
     (void)job;
-    WOLFSSL_STUB("CryIf_CancelJob");
+    CI_STUB("CryIf_CancelJob");
 
     return E_NOT_OK;
 }
@@ -98,6 +98,6 @@ Std_ReturnType CryIf_KeyElementSet(uint32 keyId, uint32 eId, const uint8* key,
 
     return Crypto_KeyElementSet(keyId, eId, key, keySz);
 }
-#endif /* NO_WOLFSSL_AUTOSAR_CRYIF */
-#endif /* WOLFSSL_AUTOSAR */
+#endif /* NO_CI_AUTOSAR_CRYIF */
+#endif /* CI_AUTOSAR */
 

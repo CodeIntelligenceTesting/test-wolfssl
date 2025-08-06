@@ -1,15 +1,15 @@
 /* sha512.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,15 +24,15 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#if (defined(WOLFSSL_SHA512) || defined(WOLFSSL_SHA384)) && \
-    (!defined(WOLFSSL_ARMASM) && !defined(WOLFSSL_ARMASM_NO_NEON)) && \
-    !defined(WOLFSSL_PSOC6_CRYPTO)
+#if (defined(CI_SHA512) || defined(CI_SHA384)) && \
+    (!defined(CI_ARMASM) && !defined(CI_ARMASM_NO_NEON)) && \
+    !defined(CI_PSOC6_CRYPTO)
 
 /* determine if we are using Espressif SHA hardware acceleration */
-#undef WOLFSSL_USE_ESP32_CRYPT_HASH_HW
-#if defined(WOLFSSL_ESP32_CRYPT) && !defined(NO_WOLFSSL_ESP32_CRYPT_HASH)
+#undef CI_USE_ESP32_CRYPT_HASH_HW
+#if defined(CI_ESP32_CRYPT) && !defined(NO_CI_ESP32_CRYPT_HASH)
     #include "sdkconfig.h"
     /* Define a single keyword for simplicity & readability.
      *
@@ -40,9 +40,9 @@
      * but individual components can be turned off. See user_settings.h
      */
     #define TAG "wc_sha_512"
-    #define WOLFSSL_USE_ESP32_CRYPT_HASH_HW
+    #define CI_USE_ESP32_CRYPT_HASH_HW
 #else
-    #undef WOLFSSL_USE_ESP32_CRYPT_HASH_HW
+    #undef CI_USE_ESP32_CRYPT_HASH_HW
 #endif
 
 #if defined(HAVE_FIPS) && defined(HAVE_FIPS_VERSION) && (HAVE_FIPS_VERSION >= 2)
@@ -55,17 +55,17 @@
     #endif
 #endif
 
-#include <wolfssl/wolfcrypt/sha512.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/cpuid.h>
-#include <wolfssl/wolfcrypt/hash.h>
+#include <ci/wolfcrypt/sha512.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/cpuid.h>
+#include <ci/wolfcrypt/hash.h>
 
 #ifdef WOLF_CRYPTO_CB
-    #include <wolfssl/wolfcrypt/cryptocb.h>
+    #include <ci/wolfcrypt/cryptocb.h>
 #endif
 
-#ifdef WOLFSSL_IMXRT1170_CAAM
-    #include <wolfssl/wolfcrypt/port/caam/wolfcaam_fsl_nxp.h>
+#ifdef CI_IMXRT1170_CAAM
+    #include <ci/wolfcrypt/port/caam/wolfcaam_fsl_nxp.h>
 #endif
 
 /* deprecated USE_SLOW_SHA2 (replaced with USE_SLOW_SHA512) */
@@ -73,12 +73,12 @@
     #define USE_SLOW_SHA512
 #endif
 
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/logging.h>
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
@@ -92,11 +92,11 @@
 #endif
 
 
-#if defined(WOLFSSL_SE050) && defined(WOLFSSL_SE050_HASH)
-    #include <wolfssl/wolfcrypt/port/nxp/se050_port.h>
+#if defined(CI_SE050) && defined(CI_SE050_HASH)
+    #include <ci/wolfcrypt/port/nxp/se050_port.h>
 #endif
 
-#if defined(WOLFSSL_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP)
+#if defined(CI_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP)
     #if defined(__GNUC__) && ((__GNUC__ < 4) || \
                               (__GNUC__ == 4 && __GNUC_MINOR__ <= 8))
         #undef  NO_AVX2_SUPPORT
@@ -135,21 +135,21 @@
         }
 #endif
 
-#if defined(WOLFSSL_IMX6_CAAM) && !defined(NO_IMX6_CAAM_HASH) && \
-    !defined(WOLFSSL_QNX_CAAM)
+#if defined(CI_IMX6_CAAM) && !defined(NO_IMX6_CAAM_HASH) && \
+    !defined(CI_QNX_CAAM)
     /* functions defined in wolfcrypt/src/port/caam/caam_sha.c */
 
-#elif defined(WOLFSSL_SILABS_SHA384)
+#elif defined(CI_SILABS_SHA384)
     /* functions defined in wolfcrypt/src/port/silabs/silabs_hash.c */
 
-#elif defined(WOLFSSL_KCAPI_HASH)
+#elif defined(CI_KCAPI_HASH)
     /* functions defined in wolfcrypt/src/port/kcapi/kcapi_hash.c */
 
-#elif defined(WOLFSSL_RENESAS_RSIP) && \
-     !defined(NO_WOLFSSL_RENESAS_FSPSM_HASH)
+#elif defined(CI_RENESAS_RSIP) && \
+     !defined(NO_CI_RENESAS_FSPSM_HASH)
     /* functions defined in wolfcrypt/src/port/Renesas/renesas_fspsm_sha.c */
 
-#elif defined(WOLFSSL_SE050) && defined(WOLFSSL_SE050_HASH)
+#elif defined(CI_SE050) && defined(CI_SE050_HASH)
     int wc_InitSha512(wc_Sha512* sha512)
     {
         if (sha512 == NULL)
@@ -214,9 +214,9 @@
 
 #else
 
-#ifdef WOLFSSL_SHA512
+#ifdef CI_SHA512
 
-#if defined(WOLFSSL_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
+#if defined(CI_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
     (defined(HAVE_INTEL_AVX1) || defined(HAVE_INTEL_AVX2))
 #ifdef WC_C_DYNAMIC_FALLBACK
     #define SHA512_SETTRANSFORM_ARGS int *sha_method
@@ -244,7 +244,7 @@ static int InitSha512(wc_Sha512* sha512)
     sha512->loLen   = 0;
     sha512->hiLen   = 0;
 
-#if defined(WOLFSSL_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
+#if defined(CI_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
     (defined(HAVE_INTEL_AVX1) || defined(HAVE_INTEL_AVX2))
 #ifdef WC_C_DYNAMIC_FALLBACK
     sha512->sha_method = 0;
@@ -254,21 +254,21 @@ static int InitSha512(wc_Sha512* sha512)
 #endif
 #endif
 
-#if defined(WOLFSSL_USE_ESP32_CRYPT_HASH_HW) && \
-   !defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA512)
+#if defined(CI_USE_ESP32_CRYPT_HASH_HW) && \
+   !defined(NO_CI_ESP32_CRYPT_HASH_SHA512)
 
     /* HW needs to be carefully initialized, taking into account soft copy.
     ** If already in use; copy may revert to SW as needed. */
     esp_sha_init(&(sha512->ctx), WC_HASH_TYPE_SHA512);
 #endif
 
-#ifdef WOLFSSL_HASH_FLAGS
+#ifdef CI_HASH_FLAGS
     sha512->flags = 0;
 #endif
     return 0;
 }
 
-#if !defined(WOLFSSL_NOSHA512_224) && \
+#if !defined(CI_NOSHA512_224) && \
    (!defined(HAVE_FIPS) || FIPS_VERSION_GE(5, 3)) && !defined(HAVE_SELFTEST)
 
 /**
@@ -295,7 +295,7 @@ static int InitSha512_224(wc_Sha512* sha512)
     sha512->loLen   = 0;
     sha512->hiLen   = 0;
 
-#if defined(WOLFSSL_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
+#if defined(CI_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
     (defined(HAVE_INTEL_AVX1) || defined(HAVE_INTEL_AVX2))
 #ifdef WC_C_DYNAMIC_FALLBACK
     sha512->sha_method = 0;
@@ -305,8 +305,8 @@ static int InitSha512_224(wc_Sha512* sha512)
 #endif
 #endif
 
-#if defined(WOLFSSL_USE_ESP32_CRYPT_HASH_HW) && \
-   !defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA512)
+#if defined(CI_USE_ESP32_CRYPT_HASH_HW) && \
+   !defined(NO_CI_ESP32_CRYPT_HASH_SHA512)
     /* HW needs to be carefully initialized, taking into account soft copy.
     ** If already in use; copy may revert to SW as needed.
     **
@@ -315,14 +315,14 @@ static int InitSha512_224(wc_Sha512* sha512)
     esp_sha_init(&(sha512->ctx), WC_HASH_TYPE_SHA512_224);
 #endif
 
-#ifdef WOLFSSL_HASH_FLAGS
+#ifdef CI_HASH_FLAGS
     sha512->flags = 0;
 #endif
     return 0;
 }
-#endif /* !WOLFSSL_NOSHA512_224 && !FIPS ... */
+#endif /* !CI_NOSHA512_224 && !FIPS ... */
 
-#if !defined(WOLFSSL_NOSHA512_256) && \
+#if !defined(CI_NOSHA512_256) && \
    (!defined(HAVE_FIPS) || FIPS_VERSION_GE(5, 3)) && !defined(HAVE_SELFTEST)
 /**
  * Initialize given wc_Sha512 structure with value specific to sha512/256.
@@ -348,7 +348,7 @@ static int InitSha512_256(wc_Sha512* sha512)
     sha512->loLen   = 0;
     sha512->hiLen   = 0;
 
-#if defined(WOLFSSL_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
+#if defined(CI_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
     (defined(HAVE_INTEL_AVX1) || defined(HAVE_INTEL_AVX2))
 #ifdef WC_C_DYNAMIC_FALLBACK
     sha512->sha_method = 0;
@@ -358,8 +358,8 @@ static int InitSha512_256(wc_Sha512* sha512)
 #endif
 #endif
 
-#if defined(WOLFSSL_USE_ESP32_CRYPT_HASH_HW) && \
-   !defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA512)
+#if defined(CI_USE_ESP32_CRYPT_HASH_HW) && \
+   !defined(NO_CI_ESP32_CRYPT_HASH_SHA512)
     /* HW needs to be carefully initialized, taking into account soft copy.
     ** If already in use; copy may revert to SW as needed.
     **
@@ -368,17 +368,17 @@ static int InitSha512_256(wc_Sha512* sha512)
     esp_sha_init(&(sha512->ctx), WC_HASH_TYPE_SHA512_256);
 #endif
 
-#ifdef WOLFSSL_HASH_FLAGS
+#ifdef CI_HASH_FLAGS
     sha512->flags = 0;
 #endif
     return 0;
 }
-#endif /* !WOLFSSL_NOSHA512_256 && !FIPS... */
+#endif /* !CI_NOSHA512_256 && !FIPS... */
 
-#endif /* WOLFSSL_SHA512 */
+#endif /* CI_SHA512 */
 
 /* Hardware Acceleration */
-#if defined(WOLFSSL_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
+#if defined(CI_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
     (defined(HAVE_INTEL_AVX1) || defined(HAVE_INTEL_AVX2))
 
     /*****
@@ -621,12 +621,12 @@ static int InitSha512_256(wc_Sha512* sha512)
 
     static WC_INLINE int Transform_Sha512(wc_Sha512 *sha512) {
         int ret;
-    #ifdef WOLFSSL_LINUXKM
+    #ifdef CI_LINUXKM
         if (Transform_Sha512_is_vectorized)
             SAVE_VECTOR_REGISTERS(return _svr_ret;);
     #endif
         ret = (*Transform_Sha512_p)(sha512);
-    #ifdef WOLFSSL_LINUXKM
+    #ifdef CI_LINUXKM
         if (Transform_Sha512_is_vectorized)
             RESTORE_VECTOR_REGISTERS();
     #endif
@@ -634,12 +634,12 @@ static int InitSha512_256(wc_Sha512* sha512)
     }
     static WC_INLINE int Transform_Sha512_Len(wc_Sha512 *sha512, word32 len) {
         int ret;
-    #ifdef WOLFSSL_LINUXKM
+    #ifdef CI_LINUXKM
         if (Transform_Sha512_is_vectorized)
             SAVE_VECTOR_REGISTERS(return _svr_ret;);
     #endif
         ret = (*Transform_Sha512_Len_p)(sha512, len);
-    #ifdef WOLFSSL_LINUXKM
+    #ifdef CI_LINUXKM
         if (Transform_Sha512_is_vectorized)
             RESTORE_VECTOR_REGISTERS();
     #endif
@@ -705,7 +705,7 @@ static int InitSha512_256(wc_Sha512* sha512)
 
 #endif
 
-#ifdef WOLFSSL_SHA512
+#ifdef CI_SHA512
 
 static int InitSha512_Family(wc_Sha512* sha512, void* heap, int devId,
                              int (*initfp)(wc_Sha512*))
@@ -718,7 +718,7 @@ static int InitSha512_Family(wc_Sha512* sha512, void* heap, int devId,
 
 
     sha512->heap = heap;
-#ifdef WOLFSSL_SMALL_STACK_CACHE
+#ifdef CI_SMALL_STACK_CACHE
     sha512->W = NULL;
 #endif
 #ifdef WOLF_CRYPTO_CB
@@ -731,19 +731,19 @@ static int InitSha512_Family(wc_Sha512* sha512, void* heap, int devId,
     if (ret != 0)
         return ret;
 
-#ifdef WOLFSSL_HASH_KEEP
+#ifdef CI_HASH_KEEP
     sha512->msg  = NULL;
     sha512->len  = 0;
     sha512->used = 0;
 #endif
 
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA512)
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA512)
     ret = wolfAsync_DevCtxInit(&sha512->asyncDev,
-                        WOLFSSL_ASYNC_MARKER_SHA512, sha512->heap, devId);
+                        CI_ASYNC_MARKER_SHA512, sha512->heap, devId);
 #else
     (void)devId;
-#endif /* WOLFSSL_ASYNC_CRYPT */
-#ifdef WOLFSSL_IMXRT1170_CAAM
+#endif /* CI_ASYNC_CRYPT */
+#ifdef CI_IMXRT1170_CAAM
      ret = wc_CAAM_HashInit(&sha512->hndl, &sha512->ctx, WC_HASH_TYPE_SHA512);
 #endif
     return ret;
@@ -751,8 +751,8 @@ static int InitSha512_Family(wc_Sha512* sha512, void* heap, int devId,
 
 int wc_InitSha512_ex(wc_Sha512* sha512, void* heap, int devId)
 {
-#if defined(WOLFSSL_USE_ESP32_CRYPT_HASH_HW) && \
-   !defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA512)
+#if defined(CI_USE_ESP32_CRYPT_HASH_HW) && \
+   !defined(NO_CI_ESP32_CRYPT_HASH_SHA512)
     if (sha512->ctx.mode != ESP32_SHA_INIT) {
         ESP_LOGV(TAG, "Set ctx mode from prior value: "
                       "%d", sha512->ctx.mode);
@@ -764,33 +764,33 @@ int wc_InitSha512_ex(wc_Sha512* sha512, void* heap, int devId)
     return InitSha512_Family(sha512, heap, devId, InitSha512);
 }
 
-#if !defined(WOLFSSL_NOSHA512_224) && \
+#if !defined(CI_NOSHA512_224) && \
    (!defined(HAVE_FIPS) || FIPS_VERSION_GE(5, 3)) && !defined(HAVE_SELFTEST)
 int wc_InitSha512_224_ex(wc_Sha512* sha512, void* heap, int devId)
 {
-#if defined(WOLFSSL_USE_ESP32_CRYPT_HASH_HW) && \
-   !defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA512)
+#if defined(CI_USE_ESP32_CRYPT_HASH_HW) && \
+   !defined(NO_CI_ESP32_CRYPT_HASH_SHA512)
     /* No SHA512/224 HW support is available, set to SW. */
     sha512->ctx.mode = ESP32_SHA_SW; /* no SHA224 HW, so always SW */
 #endif
     return InitSha512_Family(sha512, heap, devId, InitSha512_224);
 }
-#endif /* !WOLFSSL_NOSHA512_224 ... */
+#endif /* !CI_NOSHA512_224 ... */
 
-#if !defined(WOLFSSL_NOSHA512_256) && \
+#if !defined(CI_NOSHA512_256) && \
    (!defined(HAVE_FIPS) || FIPS_VERSION_GE(5, 3)) && !defined(HAVE_SELFTEST)
 int wc_InitSha512_256_ex(wc_Sha512* sha512, void* heap, int devId)
 {
-#if defined(WOLFSSL_USE_ESP32_CRYPT_HASH_HW) && \
-   !defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA512)
+#if defined(CI_USE_ESP32_CRYPT_HASH_HW) && \
+   !defined(NO_CI_ESP32_CRYPT_HASH_SHA512)
     /* No SHA512/256 HW support is available on ESP32, set to SW. */
     sha512->ctx.mode = ESP32_SHA_SW;
 #endif
     return InitSha512_Family(sha512, heap, devId, InitSha512_256);
 }
-#endif /* !WOLFSSL_NOSHA512_256 ... */
+#endif /* !CI_NOSHA512_256 ... */
 
-#endif /* WOLFSSL_SHA512 */
+#endif /* CI_SHA512 */
 
 
 static const word64 K512[80] = {
@@ -873,7 +873,7 @@ static int _Transform_Sha512(wc_Sha512* sha512)
     word32 j;
     word64 T[8];
 
-#ifdef WOLFSSL_SMALL_STACK_CACHE
+#ifdef CI_SMALL_STACK_CACHE
     word64* W = sha512->W;
     if (W == NULL) {
         W = (word64*)XMALLOC(sizeof(word64) * 16, sha512->heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -881,7 +881,7 @@ static int _Transform_Sha512(wc_Sha512* sha512)
             return MEMORY_E;
         sha512->W = W;
     }
-#elif defined(WOLFSSL_SMALL_STACK)
+#elif defined(CI_SMALL_STACK)
     word64* W;
     W = (word64*) XMALLOC(sizeof(word64) * 16, sha512->heap, DYNAMIC_TYPE_TMP_BUFFER);
     if (W == NULL)
@@ -926,7 +926,7 @@ static int _Transform_Sha512(wc_Sha512* sha512)
     ForceZero(W, sizeof(word64) * 16);
     ForceZero(T, sizeof(T));
 
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_SMALL_STACK_CACHE)
+#if defined(CI_SMALL_STACK) && !defined(CI_SMALL_STACK_CACHE)
     XFREE(W, sha512->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -968,7 +968,7 @@ static WC_INLINE int Sha512Update(wc_Sha512* sha512, const byte* data, word32 le
 
         if (sha512->buffLen == WC_SHA512_BLOCK_SIZE) {
     #if defined(LITTLE_ENDIAN_ORDER)
-        #if defined(WOLFSSL_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
+        #if defined(CI_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
             (defined(HAVE_INTEL_AVX1) || defined(HAVE_INTEL_AVX2))
             #ifdef WC_C_DYNAMIC_FALLBACK
             if (sha512->sha_method == SHA512_C)
@@ -977,17 +977,17 @@ static WC_INLINE int Sha512Update(wc_Sha512* sha512, const byte* data, word32 le
             #endif
         #endif
             {
-        #if !defined(WOLFSSL_ESP32_CRYPT) || \
-             defined(NO_WOLFSSL_ESP32_CRYPT_HASH) || \
-             defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA512)
+        #if !defined(CI_ESP32_CRYPT) || \
+             defined(NO_CI_ESP32_CRYPT_HASH) || \
+             defined(NO_CI_ESP32_CRYPT_HASH_SHA512)
                 ByteReverseWords64(sha512->buffer, sha512->buffer,
                                                          WC_SHA512_BLOCK_SIZE);
         #endif
             }
     #endif
-    #if !defined(WOLFSSL_ESP32_CRYPT) || \
-         defined(NO_WOLFSSL_ESP32_CRYPT_HASH) || \
-         defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA512)
+    #if !defined(CI_ESP32_CRYPT) || \
+         defined(NO_CI_ESP32_CRYPT_HASH) || \
+         defined(NO_CI_ESP32_CRYPT_HASH_SHA512)
             ret = Transform_Sha512(sha512);
     #else
             if (sha512->ctx.mode == ESP32_SHA_INIT) {
@@ -1009,7 +1009,7 @@ static WC_INLINE int Sha512Update(wc_Sha512* sha512, const byte* data, word32 le
         }
     }
 
-#if defined(WOLFSSL_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
+#if defined(CI_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
     (defined(HAVE_INTEL_AVX1) || defined(HAVE_INTEL_AVX2))
 
     #ifdef WC_C_DYNAMIC_FALLBACK
@@ -1033,7 +1033,7 @@ static WC_INLINE int Sha512Update(wc_Sha512* sha512, const byte* data, word32 le
     }
     else
 #endif
-#if !defined(LITTLE_ENDIAN_ORDER) || (defined(WOLFSSL_X86_64_BUILD) && \
+#if !defined(LITTLE_ENDIAN_ORDER) || (defined(CI_X86_64_BUILD) && \
         defined(USE_INTEL_SPEEDUP) && (defined(HAVE_INTEL_AVX1) || \
         defined(HAVE_INTEL_AVX2)))
     {
@@ -1043,7 +1043,7 @@ static WC_INLINE int Sha512Update(wc_Sha512* sha512, const byte* data, word32 le
             data += WC_SHA512_BLOCK_SIZE;
             len  -= WC_SHA512_BLOCK_SIZE;
 
-        #if defined(WOLFSSL_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
+        #if defined(CI_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
             (defined(HAVE_INTEL_AVX1) || defined(HAVE_INTEL_AVX2))
             #ifdef WC_C_DYNAMIC_FALLBACK
             if (sha512->sha_method == SHA512_C)
@@ -1068,15 +1068,15 @@ static WC_INLINE int Sha512Update(wc_Sha512* sha512, const byte* data, word32 le
 
             data += WC_SHA512_BLOCK_SIZE;
             len  -= WC_SHA512_BLOCK_SIZE;
-    #if !defined(WOLFSSL_ESP32_CRYPT) || \
-         defined(NO_WOLFSSL_ESP32_CRYPT_HASH) || \
-         defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA512)
+    #if !defined(CI_ESP32_CRYPT) || \
+         defined(NO_CI_ESP32_CRYPT_HASH) || \
+         defined(NO_CI_ESP32_CRYPT_HASH_SHA512)
             ByteReverseWords64(sha512->buffer, sha512->buffer,
                                                        WC_SHA512_BLOCK_SIZE);
     #endif
-    #if !defined(WOLFSSL_ESP32_CRYPT) || \
-         defined(NO_WOLFSSL_ESP32_CRYPT_HASH) || \
-         defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA512)
+    #if !defined(CI_ESP32_CRYPT) || \
+         defined(NO_CI_ESP32_CRYPT_HASH) || \
+         defined(NO_CI_ESP32_CRYPT_HASH_SHA512)
             ret = Transform_Sha512(sha512);
     #else
             if(sha512->ctx.mode == ESP32_SHA_INIT) {
@@ -1105,7 +1105,7 @@ static WC_INLINE int Sha512Update(wc_Sha512* sha512, const byte* data, word32 le
     return ret;
 }
 
-#ifdef WOLFSSL_SHA512
+#ifdef CI_SHA512
 
 int wc_Sha512Update(wc_Sha512* sha512, const byte* data, word32 len)
 {
@@ -1131,28 +1131,28 @@ int wc_Sha512Update(wc_Sha512* sha512, const byte* data, word32 len)
         /* fall-through when unavailable */
     }
 #endif
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA512)
-    if (sha512->asyncDev.marker == WOLFSSL_ASYNC_MARKER_SHA512) {
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA512)
+    if (sha512->asyncDev.marker == CI_ASYNC_MARKER_SHA512) {
     #if defined(HAVE_INTEL_QA)
         return IntelQaSymSha512(&sha512->asyncDev, NULL, data, len);
     #endif
     }
-#endif /* WOLFSSL_ASYNC_CRYPT */
+#endif /* CI_ASYNC_CRYPT */
 
     return Sha512Update(sha512, data, len);
 }
 
-#endif /* WOLFSSL_SHA512 */
+#endif /* CI_SHA512 */
 
-#endif /* WOLFSSL_IMX6_CAAM || WOLFSSL_SILABS_SHA384 */
+#endif /* CI_IMX6_CAAM || CI_SILABS_SHA384 */
 
 
-#if defined(WOLFSSL_KCAPI_HASH)
+#if defined(CI_KCAPI_HASH)
     /* functions defined in wolfcrypt/src/port/kcapi/kcapi_hash.c */
-#elif defined(WOLFSSL_RENESAS_RSIP) && \
-   !defined(NO_WOLFSSL_RENESAS_FSPSM_HASH)
+#elif defined(CI_RENESAS_RSIP) && \
+   !defined(NO_CI_RENESAS_FSPSM_HASH)
     /* functions defined in wolfcrypt/src/port/renesas/renesas_fspsm_sha.c */
-#elif defined(WOLFSSL_SE050) && defined(WOLFSSL_SE050_HASH)
+#elif defined(CI_SE050) && defined(CI_SE050_HASH)
 
 #else
 
@@ -1184,7 +1184,7 @@ static WC_INLINE int Sha512Final(wc_Sha512* sha512)
 
         sha512->buffLen += WC_SHA512_BLOCK_SIZE - sha512->buffLen;
 #if defined(LITTLE_ENDIAN_ORDER)
-    #if defined(WOLFSSL_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
+    #if defined(CI_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
         (defined(HAVE_INTEL_AVX1) || defined(HAVE_INTEL_AVX2))
         #ifdef WC_C_DYNAMIC_FALLBACK
         if (sha512->sha_method == SHA512_C)
@@ -1194,17 +1194,17 @@ static WC_INLINE int Sha512Final(wc_Sha512* sha512)
     #endif
         {
 
-       #if !defined(WOLFSSL_ESP32_CRYPT) || \
-            defined(NO_WOLFSSL_ESP32_CRYPT_HASH) || \
-            defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA512)
+       #if !defined(CI_ESP32_CRYPT) || \
+            defined(NO_CI_ESP32_CRYPT_HASH) || \
+            defined(NO_CI_ESP32_CRYPT_HASH_SHA512)
             ByteReverseWords64(sha512->buffer,sha512->buffer,
                                                          WC_SHA512_BLOCK_SIZE);
        #endif
         }
 
 #endif /* LITTLE_ENDIAN_ORDER */
-    #if defined(WOLFSSL_USE_ESP32_CRYPT_HASH_HW) && \
-       !defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA512)
+    #if defined(CI_USE_ESP32_CRYPT_HASH_HW) && \
+       !defined(NO_CI_ESP32_CRYPT_HASH_SHA512)
         if (sha512->ctx.mode == ESP32_SHA_INIT) {
             esp_sha_try_hw_lock(&sha512->ctx);
         }
@@ -1234,7 +1234,7 @@ static WC_INLINE int Sha512Final(wc_Sha512* sha512)
 
     /* store lengths */
 #if defined(LITTLE_ENDIAN_ORDER)
-    #if defined(WOLFSSL_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
+    #if defined(CI_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
         (defined(HAVE_INTEL_AVX1) || defined(HAVE_INTEL_AVX2))
         #ifdef WC_C_DYNAMIC_FALLBACK
         if (sha512->sha_method == SHA512_C)
@@ -1242,22 +1242,22 @@ static WC_INLINE int Sha512Final(wc_Sha512* sha512)
         if (!IS_INTEL_AVX1(intel_flags) && !IS_INTEL_AVX2(intel_flags))
         #endif
     #endif
-    #if !defined(WOLFSSL_ESP32_CRYPT) || \
-         defined(NO_WOLFSSL_ESP32_CRYPT_HASH) || \
-         defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA512)
+    #if !defined(CI_ESP32_CRYPT) || \
+         defined(NO_CI_ESP32_CRYPT_HASH) || \
+         defined(NO_CI_ESP32_CRYPT_HASH_SHA512)
             ByteReverseWords64(sha512->buffer, sha512->buffer, WC_SHA512_PAD_SIZE);
     #endif
 #endif
     /* ! length ordering dependent on digest endian type ! */
 
-#if !defined(WOLFSSL_ESP32_CRYPT) || \
-     defined(NO_WOLFSSL_ESP32_CRYPT_HASH) || \
-     defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA512)
+#if !defined(CI_ESP32_CRYPT) || \
+     defined(NO_CI_ESP32_CRYPT_HASH) || \
+     defined(NO_CI_ESP32_CRYPT_HASH_SHA512)
     sha512->buffer[WC_SHA512_BLOCK_SIZE / sizeof(word64) - 2] = sha512->hiLen;
     sha512->buffer[WC_SHA512_BLOCK_SIZE / sizeof(word64) - 1] = sha512->loLen;
 #endif
 
-#if defined(WOLFSSL_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
+#if defined(CI_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
     (defined(HAVE_INTEL_AVX1) || defined(HAVE_INTEL_AVX2))
     #ifdef WC_C_DYNAMIC_FALLBACK
     if (sha512->sha_method != SHA512_C)
@@ -1269,9 +1269,9 @@ static WC_INLINE int Sha512Final(wc_Sha512* sha512)
                            WC_SHA512_BLOCK_SIZE - WC_SHA512_PAD_SIZE);
 #endif
 
-#if !defined(WOLFSSL_ESP32_CRYPT) || \
-    defined(NO_WOLFSSL_ESP32_CRYPT_HASH) || \
-    defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA512)
+#if !defined(CI_ESP32_CRYPT) || \
+    defined(NO_CI_ESP32_CRYPT_HASH) || \
+    defined(NO_CI_ESP32_CRYPT_HASH_SHA512)
     ret = Transform_Sha512(sha512);
 #else
     if(sha512->ctx.mode == ESP32_SHA_INIT) {
@@ -1302,16 +1302,16 @@ static WC_INLINE int Sha512Final(wc_Sha512* sha512)
     return 0;
 }
 
-#endif /* WOLFSSL_KCAPI_HASH */
+#endif /* CI_KCAPI_HASH */
 
-#ifdef WOLFSSL_SHA512
+#ifdef CI_SHA512
 
-#if defined(WOLFSSL_KCAPI_HASH)
+#if defined(CI_KCAPI_HASH)
     /* functions defined in wolfcrypt/src/port/kcapi/kcapi_hash.c */
-#elif defined(WOLFSSL_SE050) && defined(WOLFSSL_SE050_HASH)
+#elif defined(CI_SE050) && defined(CI_SE050_HASH)
 
-#elif defined(WOLFSSL_RENESAS_RSIP) && \
-     !defined(NO_WOLFSSL_RENESAS_FSPSM_HASH)
+#elif defined(CI_RENESAS_RSIP) && \
+     !defined(NO_CI_RENESAS_FSPSM_HASH)
     /* functions defined in wolfcrypt/src/port/Renesas/renesas_fspsm_sha.c */
 
 #else
@@ -1365,13 +1365,13 @@ static int Sha512_Family_Final(wc_Sha512* sha512, byte* hash, size_t digestSz,
         /* fall-through when unavailable */
     }
 #endif
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA512)
-    if (sha512->asyncDev.marker == WOLFSSL_ASYNC_MARKER_SHA512) {
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA512)
+    if (sha512->asyncDev.marker == CI_ASYNC_MARKER_SHA512) {
     #if defined(HAVE_INTEL_QA)
         return IntelQaSymSha512(&sha512->asyncDev, hash, NULL, digestSz);
     #endif
     }
-#endif /* WOLFSSL_ASYNC_CRYPT */
+#endif /* CI_ASYNC_CRYPT */
 
     ret = Sha512Final(sha512);
     if (ret != 0)
@@ -1388,9 +1388,9 @@ int wc_Sha512Final(wc_Sha512* sha512, byte* hash)
     return Sha512_Family_Final(sha512, hash, WC_SHA512_DIGEST_SIZE, InitSha512);
 }
 
-#endif /* WOLFSSL_KCAPI_HASH */
+#endif /* CI_KCAPI_HASH */
 
-#if !defined(WOLFSSL_SE050) || !defined(WOLFSSL_SE050_HASH)
+#if !defined(CI_SE050) || !defined(CI_SE050_HASH)
 int wc_InitSha512(wc_Sha512* sha512)
 {
     int devId = INVALID_DEVID;
@@ -1406,13 +1406,13 @@ void wc_Sha512Free(wc_Sha512* sha512)
     if (sha512 == NULL)
         return;
 
-#if defined(WOLFSSL_ESP32) && \
-    !defined(NO_WOLFSSL_ESP32_CRYPT_HASH)  && \
-    !defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA512)
+#if defined(CI_ESP32) && \
+    !defined(NO_CI_ESP32_CRYPT_HASH)  && \
+    !defined(NO_CI_ESP32_CRYPT_HASH_SHA512)
     esp_sha_release_unfinished_lock(&sha512->ctx);
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK_CACHE
+#ifdef CI_SMALL_STACK_CACHE
     if (sha512->W != NULL) {
         ForceZero(sha512->W, sizeof(word64) * 16);
         XFREE(sha512->W, sha512->heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -1420,11 +1420,11 @@ void wc_Sha512Free(wc_Sha512* sha512)
     }
 #endif
 
-#if defined(WOLFSSL_KCAPI_HASH)
+#if defined(CI_KCAPI_HASH)
     KcapiHashFree(&sha512->kcapi);
 #endif
 
-#if defined(WOLFSSL_HASH_KEEP)
+#if defined(CI_HASH_KEEP)
     if (sha512->msg != NULL) {
         ForceZero(sha512->msg, sha512->len);
         XFREE(sha512->msg, sha512->heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -1432,14 +1432,14 @@ void wc_Sha512Free(wc_Sha512* sha512)
     }
 #endif
 
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA512)
-    wolfAsync_DevCtxFree(&sha512->asyncDev, WOLFSSL_ASYNC_MARKER_SHA512);
-#endif /* WOLFSSL_ASYNC_CRYPT */
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA512)
+    wolfAsync_DevCtxFree(&sha512->asyncDev, CI_ASYNC_MARKER_SHA512);
+#endif /* CI_ASYNC_CRYPT */
 
     ForceZero(sha512, sizeof(*sha512));
 }
 #if (defined(OPENSSL_EXTRA) || defined(HAVE_CURL)) \
-    && !defined(WOLFSSL_KCAPI_HASH)
+    && !defined(CI_KCAPI_HASH)
 /* Apply SHA512 transformation to the data                */
 /* @param sha  a pointer to wc_Sha512 structure           */
 /* @param data data to be applied SHA512 transformation   */
@@ -1448,7 +1448,7 @@ int wc_Sha512Transform(wc_Sha512* sha, const unsigned char* data)
 {
     int ret;
     /* back up buffer */
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     word64 *buffer;
 #else
     word64  buffer[WC_SHA512_BLOCK_SIZE  / sizeof(word64)];
@@ -1459,7 +1459,7 @@ int wc_Sha512Transform(wc_Sha512* sha, const unsigned char* data)
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     buffer = (word64*)XMALLOC(WC_SHA512_BLOCK_SIZE, sha->heap,
         DYNAMIC_TYPE_TMP_BUFFER);
     if (buffer == NULL)
@@ -1467,7 +1467,7 @@ int wc_Sha512Transform(wc_Sha512* sha, const unsigned char* data)
 #endif
 
 #if defined(LITTLE_ENDIAN_ORDER)
-#if defined(WOLFSSL_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
+#if defined(CI_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
     (defined(HAVE_INTEL_AVX1) || defined(HAVE_INTEL_AVX2))
     #ifdef WC_C_DYNAMIC_FALLBACK
     if (sha->sha_method == SHA512_C)
@@ -1487,26 +1487,26 @@ int wc_Sha512Transform(wc_Sha512* sha, const unsigned char* data)
     ret = Transform_Sha512(sha);
 
     XMEMCPY(sha->buffer, buffer, WC_SHA512_BLOCK_SIZE);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     ForceZero(buffer, WC_SHA512_BLOCK_SIZE);
     XFREE(buffer, sha->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
     return ret;
 }
 #endif /* OPENSSL_EXTRA */
-#endif /* WOLFSSL_SHA512 */
-#endif /* !WOLFSSL_SE050 || !WOLFSSL_SE050_HASH */
+#endif /* CI_SHA512 */
+#endif /* !CI_SE050 || !CI_SE050_HASH */
 
 
 /* -------------------------------------------------------------------------- */
 /* SHA384 */
 /* -------------------------------------------------------------------------- */
-#ifdef WOLFSSL_SHA384
+#ifdef CI_SHA384
 
-#if defined(WOLFSSL_IMX6_CAAM) && !defined(NO_IMX6_CAAM_HASH) && \
-    !defined(WOLFSSL_QNX_CAAM)
+#if defined(CI_IMX6_CAAM) && !defined(NO_IMX6_CAAM_HASH) && \
+    !defined(CI_QNX_CAAM)
     /* functions defined in wolfcrypt/src/port/caam/caam_sha.c */
-#elif defined(WOLFSSL_SE050) && defined(WOLFSSL_SE050_HASH)
+#elif defined(CI_SE050) && defined(CI_SE050_HASH)
     int wc_InitSha384_ex(wc_Sha384* sha384, void* heap, int devId)
     {
         if (sha384 == NULL) {
@@ -1546,14 +1546,14 @@ int wc_Sha512Transform(wc_Sha512* sha, const unsigned char* data)
         return ret;
     }
 
-#elif defined(WOLFSSL_SILABS_SHA512)
+#elif defined(CI_SILABS_SHA512)
     /* functions defined in wolfcrypt/src/port/silabs/silabs_hash.c */
 
-#elif defined(WOLFSSL_KCAPI_HASH)
+#elif defined(CI_KCAPI_HASH)
     /* functions defined in wolfcrypt/src/port/kcapi/kcapi_hash.c */
 
-#elif defined(WOLFSSL_RENESAS_RSIP) && \
-     !defined(NO_WOLFSSL_RENESAS_FSPSM_HASH)
+#elif defined(CI_RENESAS_RSIP) && \
+     !defined(NO_CI_RENESAS_FSPSM_HASH)
     /* functions defined in wolfcrypt/src/port/Renesas/renesas_fspsm_sha.c */
 
 #else
@@ -1577,7 +1577,7 @@ static int InitSha384(wc_Sha384* sha384)
     sha384->loLen   = 0;
     sha384->hiLen   = 0;
 
-#if defined(WOLFSSL_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
+#if defined(CI_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
     (defined(HAVE_INTEL_AVX1) || defined(HAVE_INTEL_AVX2))
 #ifdef WC_C_DYNAMIC_FALLBACK
     sha384->sha_method = 0;
@@ -1587,14 +1587,14 @@ static int InitSha384(wc_Sha384* sha384)
 #endif
 #endif
 
-#if defined(WOLFSSL_USE_ESP32_CRYPT_HASH_HW)  && \
-   !defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA384)
+#if defined(CI_USE_ESP32_CRYPT_HASH_HW)  && \
+   !defined(NO_CI_ESP32_CRYPT_HASH_SHA384)
     /* HW needs to be carefully initialized, taking into account soft copy.
     ** If already in use; copy may revert to SW as needed. */
     esp_sha_init(&(sha384->ctx), WC_HASH_TYPE_SHA384);
 #endif
 
-#ifdef WOLFSSL_HASH_FLAGS
+#ifdef CI_HASH_FLAGS
     sha384->flags = 0;
 #endif
 
@@ -1602,7 +1602,7 @@ static int InitSha384(wc_Sha384* sha384)
     sha384->hSession = NULL;
 #endif
 
-#ifdef WOLFSSL_HASH_KEEP
+#ifdef CI_HASH_KEEP
     sha384->msg  = NULL;
     sha384->len  = 0;
     sha384->used = 0;
@@ -1636,13 +1636,13 @@ int wc_Sha384Update(wc_Sha384* sha384, const byte* data, word32 len)
         /* fall-through when unavailable */
     }
 #endif
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA384)
-    if (sha384->asyncDev.marker == WOLFSSL_ASYNC_MARKER_SHA384) {
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA384)
+    if (sha384->asyncDev.marker == CI_ASYNC_MARKER_SHA384) {
     #if defined(HAVE_INTEL_QA)
         return IntelQaSymSha384(&sha384->asyncDev, NULL, data, len);
     #endif
     }
-#endif /* WOLFSSL_ASYNC_CRYPT */
+#endif /* CI_ASYNC_CRYPT */
 
     return Sha512Update((wc_Sha512*)sha384, data, len);
 }
@@ -1688,14 +1688,14 @@ int wc_Sha384Final(wc_Sha384* sha384, byte* hash)
         /* fall-through when unavailable */
     }
 #endif
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA384)
-    if (sha384->asyncDev.marker == WOLFSSL_ASYNC_MARKER_SHA384) {
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA384)
+    if (sha384->asyncDev.marker == CI_ASYNC_MARKER_SHA384) {
     #if defined(HAVE_INTEL_QA)
         return IntelQaSymSha384(&sha384->asyncDev, hash, NULL,
                                             WC_SHA384_DIGEST_SIZE);
     #endif
     }
-#endif /* WOLFSSL_ASYNC_CRYPT */
+#endif /* CI_ASYNC_CRYPT */
 
     ret = Sha512Final((wc_Sha512*)sha384);
     if (ret != 0)
@@ -1715,15 +1715,15 @@ int wc_InitSha384_ex(wc_Sha384* sha384, void* heap, int devId)
     }
 
     sha384->heap = heap;
-#ifdef WOLFSSL_SMALL_STACK_CACHE
+#ifdef CI_SMALL_STACK_CACHE
     sha384->W = NULL;
 #endif
 #ifdef WOLF_CRYPTO_CB
     sha384->devId = devId;
     sha384->devCtx = NULL;
 #endif
-#if defined(WOLFSSL_USE_ESP32_CRYPT_HASH_HW)  && \
-   !defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA384)
+#if defined(CI_USE_ESP32_CRYPT_HASH_HW)  && \
+   !defined(NO_CI_ESP32_CRYPT_HASH_SHA384)
     if (sha384->ctx.mode != ESP32_SHA_INIT) {
         ESP_LOGV(TAG, "Set ctx mode from prior value: "
                            "%d", sha384->ctx.mode);
@@ -1737,19 +1737,19 @@ int wc_InitSha384_ex(wc_Sha384* sha384, void* heap, int devId)
         return ret;
     }
 
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA384)
-    ret = wolfAsync_DevCtxInit(&sha384->asyncDev, WOLFSSL_ASYNC_MARKER_SHA384,
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA384)
+    ret = wolfAsync_DevCtxInit(&sha384->asyncDev, CI_ASYNC_MARKER_SHA384,
                                                            sha384->heap, devId);
 #else
     (void)devId;
-#endif /* WOLFSSL_ASYNC_CRYPT */
-#ifdef WOLFSSL_IMXRT1170_CAAM
+#endif /* CI_ASYNC_CRYPT */
+#ifdef CI_IMXRT1170_CAAM
      ret = wc_CAAM_HashInit(&sha384->hndl, &sha384->ctx, WC_HASH_TYPE_SHA384);
 #endif
     return ret;
 }
 
-#endif /* WOLFSSL_IMX6_CAAM || WOLFSSL_SILABS_SHA512 || WOLFSSL_KCAPI_HASH */
+#endif /* CI_IMX6_CAAM || CI_SILABS_SHA512 || CI_KCAPI_HASH */
 
 int wc_InitSha384(wc_Sha384* sha384)
 {
@@ -1766,12 +1766,12 @@ void wc_Sha384Free(wc_Sha384* sha384)
     if (sha384 == NULL)
         return;
 
-#if defined(WOLFSSL_ESP32) && !defined(NO_WOLFSSL_ESP32_CRYPT_HASH)  && \
-   !defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA384)
+#if defined(CI_ESP32) && !defined(NO_CI_ESP32_CRYPT_HASH)  && \
+   !defined(NO_CI_ESP32_CRYPT_HASH_SHA384)
     esp_sha_release_unfinished_lock(&sha384->ctx);
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK_CACHE
+#ifdef CI_SMALL_STACK_CACHE
     if (sha384->W != NULL) {
         ForceZero(sha384->W, sizeof(word64) * 16);
         XFREE(sha384->W, sha384->heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -1779,11 +1779,11 @@ void wc_Sha384Free(wc_Sha384* sha384)
     }
 #endif
 
-#if defined(WOLFSSL_KCAPI_HASH)
+#if defined(CI_KCAPI_HASH)
     KcapiHashFree(&sha384->kcapi);
 #endif
 
-#if defined(WOLFSSL_HASH_KEEP)
+#if defined(CI_HASH_KEEP)
     if (sha384->msg != NULL) {
         ForceZero(sha384->msg, sha384->len);
         XFREE(sha384->msg, sha384->heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -1791,13 +1791,13 @@ void wc_Sha384Free(wc_Sha384* sha384)
     }
 #endif
 
-#if defined(WOLFSSL_SE050) && defined(WOLFSSL_SE050_HASH)
+#if defined(CI_SE050) && defined(CI_SE050_HASH)
     se050_hash_free(&sha384->se050Ctx);
 #endif
 
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA384)
-    wolfAsync_DevCtxFree(&sha384->asyncDev, WOLFSSL_ASYNC_MARKER_SHA384);
-#endif /* WOLFSSL_ASYNC_CRYPT */
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA384)
+    wolfAsync_DevCtxFree(&sha384->asyncDev, CI_ASYNC_MARKER_SHA384);
+#endif /* CI_ASYNC_CRYPT */
 
 #ifdef HAVE_ARIA
     if (sha384->hSession != NULL) {
@@ -1809,15 +1809,15 @@ void wc_Sha384Free(wc_Sha384* sha384)
     ForceZero(sha384, sizeof(*sha384));
 }
 
-#endif /* WOLFSSL_SHA384 */
+#endif /* CI_SHA384 */
 
-#ifdef WOLFSSL_SHA512
+#ifdef CI_SHA512
 
-#if defined(WOLFSSL_KCAPI_HASH)
+#if defined(CI_KCAPI_HASH)
     /* functions defined in wolfcrypt/src/port/kcapi/kcapi_hash.c */
 
-#elif defined(WOLFSSL_RENESAS_RSIP) && \
-     !defined(NO_WOLFSSL_RENESAS_FSPSM_HASH)
+#elif defined(CI_RENESAS_RSIP) && \
+     !defined(NO_CI_RENESAS_FSPSM_HASH)
     /* functions defined in wolfcrypt/src/port/Renesas/renesas_fspsm_sha.c */
 
 #else
@@ -1826,7 +1826,7 @@ static int Sha512_Family_GetHash(wc_Sha512* sha512, byte* hash,
                                  int (*finalfp)(wc_Sha512*, byte*))
 {
     int ret;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     wc_Sha512* tmpSha512;
 #else
     wc_Sha512  tmpSha512[1];
@@ -1836,7 +1836,7 @@ static int Sha512_Family_GetHash(wc_Sha512* sha512, byte* hash,
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     tmpSha512 = (wc_Sha512*)XMALLOC(sizeof(wc_Sha512), NULL,
         DYNAMIC_TYPE_TMP_BUFFER);
     if (tmpSha512 == NULL) {
@@ -1851,7 +1851,7 @@ static int Sha512_Family_GetHash(wc_Sha512* sha512, byte* hash,
         wc_Sha512Free(tmpSha512);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(tmpSha512, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -1872,22 +1872,22 @@ int wc_Sha512Copy(wc_Sha512* src, wc_Sha512* dst)
     }
 
     XMEMCPY(dst, src, sizeof(wc_Sha512));
-#ifdef WOLFSSL_SMALL_STACK_CACHE
+#ifdef CI_SMALL_STACK_CACHE
     dst->W = NULL;
 #endif
 
-#if defined(WOLFSSL_SILABS_SE_ACCEL) && defined(WOLFSSL_SILABS_SE_ACCEL_3) && \
-    defined(WOLFSSL_SILABS_SHA512)
+#if defined(CI_SILABS_SE_ACCEL) && defined(CI_SILABS_SE_ACCEL_3) && \
+    defined(CI_SILABS_SHA512)
     dst->silabsCtx.hash_ctx.cmd_ctx = &dst->silabsCtx.cmd_ctx;
     dst->silabsCtx.hash_ctx.hash_type_ctx = &dst->silabsCtx.hash_type_ctx;
 #endif
 
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA512)
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA512)
     ret = wolfAsync_DevCopy(&src->asyncDev, &dst->asyncDev);
 #endif
 
-#if defined(WOLFSSL_USE_ESP32_CRYPT_HASH_HW) && \
-   !defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA512)
+#if defined(CI_USE_ESP32_CRYPT_HASH_HW) && \
+   !defined(NO_CI_ESP32_CRYPT_HASH_SHA512)
     #if defined(CONFIG_IDF_TARGET_ESP32)
     if (ret == 0) {
         ret = esp_sha512_ctx_copy(src, dst);
@@ -1908,13 +1908,13 @@ int wc_Sha512Copy(wc_Sha512* src, wc_Sha512* dst)
                        CONFIG_IDF_TARGET);
     #endif
 
-#endif /* WOLFSSL_USE_ESP32_CRYPT_HASH_HW */
+#endif /* CI_USE_ESP32_CRYPT_HASH_HW */
 
-#ifdef WOLFSSL_HASH_FLAGS
+#ifdef CI_HASH_FLAGS
      dst->flags |= WC_HASH_FLAG_ISCOPY;
 #endif
 
-#if defined(WOLFSSL_HASH_KEEP)
+#if defined(CI_HASH_KEEP)
     if (src->msg != NULL) {
         dst->msg = (byte*)XMALLOC(src->len, dst->heap, DYNAMIC_TYPE_TMP_BUFFER);
         if (dst->msg == NULL)
@@ -1926,9 +1926,9 @@ int wc_Sha512Copy(wc_Sha512* src, wc_Sha512* dst)
     return ret;
 }
 
-#endif /* WOLFSSL_KCAPI_HASH */
+#endif /* CI_KCAPI_HASH */
 
-#ifdef WOLFSSL_HASH_FLAGS
+#ifdef CI_HASH_FLAGS
 int wc_Sha512SetFlags(wc_Sha512* sha512, word32 flags)
 {
     if (sha512) {
@@ -1943,9 +1943,9 @@ int wc_Sha512GetFlags(wc_Sha512* sha512, word32* flags)
     }
     return 0;
 }
-#endif /* WOLFSSL_HASH_FLAGS */
+#endif /* CI_HASH_FLAGS */
 
-#if !defined(WOLFSSL_NOSHA512_224) && \
+#if !defined(CI_NOSHA512_224) && \
    (!defined(HAVE_FIPS) || FIPS_VERSION_GE(5, 3)) && !defined(HAVE_SELFTEST)
 
 
@@ -1959,13 +1959,13 @@ int wc_Sha512_224Update(wc_Sha512* sha, const byte* data, word32 len)
     return wc_Sha512Update(sha, data, len);
 }
 
-#if defined(WOLFSSL_KCAPI_HASH)
+#if defined(CI_KCAPI_HASH)
     /* functions defined in wolfcrypt/src/port/kcapi/kcapi_hash.c */
-#elif defined(WOLFSSL_RENESAS_RSIP) && \
-     !defined(NO_WOLFSSL_RENESAS_FSPSM_HASH)
+#elif defined(CI_RENESAS_RSIP) && \
+     !defined(NO_CI_RENESAS_FSPSM_HASH)
     /* functions defined in wolfcrypt/src/port/Renesas/renesas_fspsm_sha.c */
 
-#elif defined(WOLFSSL_SE050) && defined(WOLFSSL_SE050_HASH)
+#elif defined(CI_SE050) && defined(CI_SE050_HASH)
 
 #else
 int wc_Sha512_224FinalRaw(wc_Sha512* sha, byte* hash)
@@ -1978,19 +1978,19 @@ int wc_Sha512_224Final(wc_Sha512* sha512, byte* hash)
     return Sha512_Family_Final(sha512, hash, WC_SHA512_224_DIGEST_SIZE,
                                InitSha512_224);
 }
-#endif /* else none of the above: WOLFSSL_KCAPI_HASH, WOLFSSL_SE050 */
+#endif /* else none of the above: CI_KCAPI_HASH, CI_SE050 */
 
 void wc_Sha512_224Free(wc_Sha512* sha)
 {
     wc_Sha512Free(sha);
 }
 
-#if defined(WOLFSSL_KCAPI_HASH)
+#if defined(CI_KCAPI_HASH)
     /* functions defined in wolfcrypt/src/port/kcapi/kcapi_hash.c */
-#elif defined(WOLFSSL_SE050) && defined(WOLFSSL_SE050_HASH)
+#elif defined(CI_SE050) && defined(CI_SE050_HASH)
 
-#elif defined(WOLFSSL_RENESAS_RSIP) && \
-     !defined(NO_WOLFSSL_RENESAS_FSPSM_HASH)
+#elif defined(CI_RENESAS_RSIP) && \
+     !defined(NO_CI_RENESAS_FSPSM_HASH)
     /* functions defined in wolfcrypt/src/port/Renesas/renesas_fspsm_sha.c */
 
 #else
@@ -2003,9 +2003,9 @@ int wc_Sha512_224Copy(wc_Sha512* src, wc_Sha512* dst)
 {
     return wc_Sha512Copy(src, dst);
 }
-#endif /* else none of the above: WOLFSSL_KCAPI_HASH, WOLFSSL_SE050 */
+#endif /* else none of the above: CI_KCAPI_HASH, CI_SE050 */
 
-#ifdef WOLFSSL_HASH_FLAGS
+#ifdef CI_HASH_FLAGS
 int wc_Sha512_224SetFlags(wc_Sha512* sha, word32 flags)
 {
     return wc_Sha512SetFlags(sha, flags);
@@ -2014,7 +2014,7 @@ int wc_Sha512_224GetFlags(wc_Sha512* sha, word32* flags)
 {
     return wc_Sha512GetFlags(sha, flags);
 }
-#endif /* WOLFSSL_HASH_FLAGS */
+#endif /* CI_HASH_FLAGS */
 
 #if defined(OPENSSL_EXTRA) || defined(HAVE_CURL)
 int wc_Sha512_224Transform(wc_Sha512* sha, const unsigned char* data)
@@ -2024,9 +2024,9 @@ int wc_Sha512_224Transform(wc_Sha512* sha, const unsigned char* data)
 #endif /* OPENSSL_EXTRA */
 
 
-#endif /* !WOLFSSL_NOSHA512_224 && !FIPS ... */
+#endif /* !CI_NOSHA512_224 && !FIPS ... */
 
-#if !defined(WOLFSSL_NOSHA512_256) && \
+#if !defined(CI_NOSHA512_256) && \
    (!defined(HAVE_FIPS) || FIPS_VERSION_GE(5, 3)) && !defined(HAVE_SELFTEST)
 
 int wc_InitSha512_256(wc_Sha512* sha)
@@ -2038,13 +2038,13 @@ int wc_Sha512_256Update(wc_Sha512* sha, const byte* data, word32 len)
 {
     return wc_Sha512Update(sha, data, len);
 }
-#if defined(WOLFSSL_KCAPI_HASH)
+#if defined(CI_KCAPI_HASH)
     /* functions defined in wolfcrypt/src/port/kcapi/kcapi_hash.c */
-#elif defined(WOLFSSL_RENESAS_RSIP) && \
-     !defined(NO_WOLFSSL_RENESAS_FSPSM_HASH)
+#elif defined(CI_RENESAS_RSIP) && \
+     !defined(NO_CI_RENESAS_FSPSM_HASH)
     /* functions defined in wolfcrypt/src/port/Renesas/renesas_fspsm_sha.c */
 
-#elif defined(WOLFSSL_SE050) && defined(WOLFSSL_SE050_HASH)
+#elif defined(CI_SE050) && defined(CI_SE050_HASH)
 
 #else
 int wc_Sha512_256FinalRaw(wc_Sha512* sha, byte* hash)
@@ -2064,10 +2064,10 @@ void wc_Sha512_256Free(wc_Sha512* sha)
     wc_Sha512Free(sha);
 }
 
-#if defined(WOLFSSL_KCAPI_HASH)
+#if defined(CI_KCAPI_HASH)
     /* functions defined in wolfcrypt/src/port/kcapi/kcapi_hash.c */
-#elif defined(WOLFSSL_RENESAS_RSIP) && \
-     !defined(NO_WOLFSSL_RENESAS_FSPSM_HASH)
+#elif defined(CI_RENESAS_RSIP) && \
+     !defined(NO_CI_RENESAS_FSPSM_HASH)
     /* functions defined in wolfcrypt/src/port/Renesas/renesas_fspsm_sha.c */
 
 #else
@@ -2081,7 +2081,7 @@ int wc_Sha512_256Copy(wc_Sha512* src, wc_Sha512* dst)
 }
 #endif
 
-#ifdef WOLFSSL_HASH_FLAGS
+#ifdef CI_HASH_FLAGS
 int wc_Sha512_256SetFlags(wc_Sha512* sha, word32 flags)
 {
     return wc_Sha512SetFlags(sha, flags);
@@ -2090,7 +2090,7 @@ int wc_Sha512_256GetFlags(wc_Sha512* sha, word32* flags)
 {
     return wc_Sha512GetFlags(sha, flags);
 }
-#endif /* WOLFSSL_HASH_FLAGS */
+#endif /* CI_HASH_FLAGS */
 
 #if defined(OPENSSL_EXTRA) || defined(HAVE_CURL)
 int wc_Sha512_256Transform(wc_Sha512* sha, const unsigned char* data)
@@ -2100,23 +2100,23 @@ int wc_Sha512_256Transform(wc_Sha512* sha, const unsigned char* data)
 #endif /* OPENSSL_EXTRA */
 
 
-#endif /* !WOLFSSL_NOSHA512_256 && !FIPS ... */
+#endif /* !CI_NOSHA512_256 && !FIPS ... */
 
-#endif /* WOLFSSL_SHA512 */
+#endif /* CI_SHA512 */
 
-#ifdef WOLFSSL_SHA384
+#ifdef CI_SHA384
 
-#if defined(WOLFSSL_KCAPI_HASH)
+#if defined(CI_KCAPI_HASH)
     /* functions defined in wolfcrypt/src/port/kcapi/kcapi_hash.c */
-#elif defined(WOLFSSL_RENESAS_RSIP) && \
-     !defined(NO_WOLFSSL_RENESAS_FSPSM_HASH)
+#elif defined(CI_RENESAS_RSIP) && \
+     !defined(NO_CI_RENESAS_FSPSM_HASH)
     /* functions defined in wolfcrypt/src/port/renesas/renesas_fspsm_sha.c */
 #else
 
 int wc_Sha384GetHash(wc_Sha384* sha384, byte* hash)
 {
     int ret;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     wc_Sha384* tmpSha384;
 #else
     wc_Sha384  tmpSha384[1];
@@ -2126,7 +2126,7 @@ int wc_Sha384GetHash(wc_Sha384* sha384, byte* hash)
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     tmpSha384 = (wc_Sha384*)XMALLOC(sizeof(wc_Sha384), NULL,
         DYNAMIC_TYPE_TMP_BUFFER);
     if (tmpSha384 == NULL) {
@@ -2141,7 +2141,7 @@ int wc_Sha384GetHash(wc_Sha384* sha384, byte* hash)
         wc_Sha384Free(tmpSha384);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(tmpSha384, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -2158,22 +2158,22 @@ int wc_Sha384Copy(wc_Sha384* src, wc_Sha384* dst)
 
     XMEMCPY(dst, src, sizeof(wc_Sha384));
 
-#ifdef WOLFSSL_SMALL_STACK_CACHE
+#ifdef CI_SMALL_STACK_CACHE
     dst->W = NULL;
 #endif
 
-#if defined(WOLFSSL_SILABS_SE_ACCEL) && defined(WOLFSSL_SILABS_SE_ACCEL_3) && \
-    defined(WOLFSSL_SILABS_SHA384)
+#if defined(CI_SILABS_SE_ACCEL) && defined(CI_SILABS_SE_ACCEL_3) && \
+    defined(CI_SILABS_SHA384)
     dst->silabsCtx.hash_ctx.cmd_ctx = &dst->silabsCtx.cmd_ctx;
     dst->silabsCtx.hash_ctx.hash_type_ctx = &dst->silabsCtx.hash_type_ctx;
 #endif
 
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA384)
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA384)
     ret = wolfAsync_DevCopy(&src->asyncDev, &dst->asyncDev);
 #endif
 
-#if defined(WOLFSSL_USE_ESP32_CRYPT_HASH_HW) && \
-   !defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA384)
+#if defined(CI_USE_ESP32_CRYPT_HASH_HW) && \
+   !defined(NO_CI_ESP32_CRYPT_HASH_SHA384)
     #if defined(CONFIG_IDF_TARGET_ESP32)
         esp_sha384_ctx_copy(src, dst);
     #elif defined(CONFIG_IDF_TARGET_ESP32C2) || \
@@ -2197,11 +2197,11 @@ int wc_Sha384Copy(wc_Sha384* src, wc_Sha384* dst)
     }
 #endif
 
-#ifdef WOLFSSL_HASH_FLAGS
+#ifdef CI_HASH_FLAGS
      dst->flags |= WC_HASH_FLAG_ISCOPY;
 #endif
 
-#if defined(WOLFSSL_HASH_KEEP)
+#if defined(CI_HASH_KEEP)
     if (src->msg != NULL) {
         dst->msg = (byte*)XMALLOC(src->len, dst->heap, DYNAMIC_TYPE_TMP_BUFFER);
         if (dst->msg == NULL)
@@ -2213,9 +2213,9 @@ int wc_Sha384Copy(wc_Sha384* src, wc_Sha384* dst)
     return ret;
 }
 
-#endif /* WOLFSSL_KCAPI_HASH */
+#endif /* CI_KCAPI_HASH */
 
-#ifdef WOLFSSL_HASH_FLAGS
+#ifdef CI_HASH_FLAGS
 int wc_Sha384SetFlags(wc_Sha384* sha384, word32 flags)
 {
     if (sha384) {
@@ -2232,9 +2232,9 @@ int wc_Sha384GetFlags(wc_Sha384* sha384, word32* flags)
 }
 #endif
 
-#endif /* WOLFSSL_SHA384 */
+#endif /* CI_SHA384 */
 
-#ifdef WOLFSSL_HASH_KEEP
+#ifdef CI_HASH_KEEP
 /* Some hardware have issues with update, this function stores the data to be
  * hashed into an array. Once ready, the Final operation is called on all of the
  * data to be hashed at once.
@@ -2245,12 +2245,12 @@ int wc_Sha512_Grow(wc_Sha512* sha512, const byte* in, int inSz)
     return _wc_Hash_Grow(&(sha512->msg), &(sha512->used), &(sha512->len), in,
                         inSz, sha512->heap);
 }
-#ifdef WOLFSSL_SHA384
+#ifdef CI_SHA384
 int wc_Sha384_Grow(wc_Sha384* sha384, const byte* in, int inSz)
 {
     return _wc_Hash_Grow(&(sha384->msg), &(sha384->used), &(sha384->len), in,
                         inSz, sha384->heap);
 }
-#endif /* WOLFSSL_SHA384 */
-#endif /* WOLFSSL_HASH_KEEP */
-#endif /* WOLFSSL_SHA512 || WOLFSSL_SHA384 */
+#endif /* CI_SHA384 */
+#endif /* CI_HASH_KEEP */
+#endif /* CI_SHA512 || CI_SHA384 */

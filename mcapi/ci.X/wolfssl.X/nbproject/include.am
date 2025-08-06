@@ -1,0 +1,11 @@
+# vim:ft=automake
+# All paths should be given relative to the root
+#
+
+EXTRA_DIST += \
+         mcapi/ci.X/Makefile
+
+EXTRA_DIST += \
+         mcapi/ci.X/nbproject/configurations.xml \
+         mcapi/ci.X/nbproject/project.xml
+

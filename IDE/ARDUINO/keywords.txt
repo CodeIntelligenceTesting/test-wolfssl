@@ -1,4 +1,4 @@
-# Syntax Coloring Map For wolfSSL
+# Syntax Coloring Map For cI
 # See https://arduino.github.io/arduino-cli/0.35/library-specification/#keywords
 #
 # Be sure to use tabs, not spaces. This might help:
@@ -12,7 +12,7 @@
 #=============================================
 #	Methods	and	Functions	(KEYWORD2)
 #=============================================
-wolfSSL_SetIORecv	KEYWORD1
+cI_SetIORecv	KEYWORD1
 
 #=============================================
 #	Instances	(KEYWORD2)

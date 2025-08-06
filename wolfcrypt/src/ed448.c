@@ -1,15 +1,15 @@
 /* ed448.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -26,7 +26,7 @@
  */
 
 /* Possible Ed448 enable options:
- *   WOLFSSL_EDDSA_CHECK_PRIV_ON_SIGN                               Default: OFF
+ *   CI_EDDSA_CHECK_PRIV_ON_SIGN                               Default: OFF
  *     Check that the private key didn't change during the signing operations.
  */
 
@@ -35,7 +35,7 @@
 #endif
 
 /* in case user set HAVE_ED448 there */
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #ifdef HAVE_ED448
 #if FIPS_VERSION3_GE(6,0,0)
@@ -48,13 +48,13 @@
        #endif
 #endif
 
-#include <wolfssl/wolfcrypt/ed448.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/hash.h>
+#include <ci/wolfcrypt/ed448.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/hash.h>
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
@@ -86,7 +86,7 @@ static int ed448_hash_init(ed448_key* key, wc_Shake *sha)
 #endif
         );
 
-#ifdef WOLFSSL_ED448_PERSISTENT_SHA
+#ifdef CI_ED448_PERSISTENT_SHA
     if (ret == 0)
         key->sha_clean_flag = 1;
 #endif
@@ -94,7 +94,7 @@ static int ed448_hash_init(ed448_key* key, wc_Shake *sha)
     return ret;
 }
 
-#ifdef WOLFSSL_ED448_PERSISTENT_SHA
+#ifdef CI_ED448_PERSISTENT_SHA
 static int ed448_hash_reset(ed448_key* key)
 {
     int ret;
@@ -115,12 +115,12 @@ static int ed448_hash_reset(ed448_key* key)
     }
     return ret;
 }
-#endif /* WOLFSSL_ED448_PERSISTENT_SHA */
+#endif /* CI_ED448_PERSISTENT_SHA */
 
 static int ed448_hash_update(ed448_key* key, wc_Shake *sha, const byte* data,
                              word32 len)
 {
-#ifdef WOLFSSL_ED448_PERSISTENT_SHA
+#ifdef CI_ED448_PERSISTENT_SHA
     if (key->sha_clean_flag)
         key->sha_clean_flag = 0;
 #else
@@ -133,7 +133,7 @@ static int ed448_hash_final(ed448_key* key, wc_Shake *sha, byte* hash,
                             word32 hashLen)
 {
     int ret = wc_Shake256_Final(sha, hash, hashLen);
-#ifdef WOLFSSL_ED448_PERSISTENT_SHA
+#ifdef CI_ED448_PERSISTENT_SHA
     if (ret == 0)
         key->sha_clean_flag = 1;
 #else
@@ -145,7 +145,7 @@ static int ed448_hash_final(ed448_key* key, wc_Shake *sha, byte* hash,
 static void ed448_hash_free(ed448_key* key, wc_Shake *sha)
 {
     wc_Shake256_Free(sha);
-#ifdef WOLFSSL_ED448_PERSISTENT_SHA
+#ifdef CI_ED448_PERSISTENT_SHA
     key->sha_clean_flag = 0;
 #else
     (void)key;
@@ -157,7 +157,7 @@ static int ed448_hash(ed448_key* key, const byte* in, word32 inLen,
                       byte* hash, word32 hashLen)
 {
     int ret;
-#ifndef WOLFSSL_ED448_PERSISTENT_SHA
+#ifndef CI_ED448_PERSISTENT_SHA
     wc_Shake sha[1];
 #else
     wc_Shake *sha;
@@ -167,7 +167,7 @@ static int ed448_hash(ed448_key* key, const byte* in, word32 inLen,
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_ED448_PERSISTENT_SHA
+#ifdef CI_ED448_PERSISTENT_SHA
     sha = &key->sha;
     ret = ed448_hash_reset(key);
 #else
@@ -180,7 +180,7 @@ static int ed448_hash(ed448_key* key, const byte* in, word32 inLen,
     if (ret == 0)
         ret = ed448_hash_final(key, sha, hash, hashLen);
 
-#ifndef WOLFSSL_ED448_PERSISTENT_SHA
+#ifndef CI_ED448_PERSISTENT_SHA
     ed448_hash_free(key, sha);
 #endif
 
@@ -361,7 +361,7 @@ int wc_ed448_sign_msg_ex(const byte* in, word32 inLen, byte* out,
     byte     hram[ED448_SIG_SIZE];
     byte     az[ED448_PRV_KEY_SIZE];
     int      ret = 0;
-#ifdef WOLFSSL_EDDSA_CHECK_PRIV_ON_SIGN
+#ifdef CI_EDDSA_CHECK_PRIV_ON_SIGN
     byte     orig_k[ED448_KEY_SIZE];
 #endif
 
@@ -383,7 +383,7 @@ int wc_ed448_sign_msg_ex(const byte* in, word32 inLen, byte* out,
     if (ret == 0) {
         *outLen = ED448_SIG_SIZE;
 
-#ifdef WOLFSSL_EDDSA_CHECK_PRIV_ON_SIGN
+#ifdef CI_EDDSA_CHECK_PRIV_ON_SIGN
         XMEMCPY(orig_k, key->k, ED448_KEY_SIZE);
 #endif
 
@@ -392,7 +392,7 @@ int wc_ed448_sign_msg_ex(const byte* in, word32 inLen, byte* out,
         ret = ed448_hash(key, key->k, ED448_KEY_SIZE, az, sizeof(az));
     }
     if (ret == 0) {
-#ifdef WOLFSSL_ED448_PERSISTENT_SHA
+#ifdef CI_ED448_PERSISTENT_SHA
         wc_Shake *sha = &key->sha;
 #else
         wc_Shake sha[1];
@@ -425,12 +425,12 @@ int wc_ed448_sign_msg_ex(const byte* in, word32 inLen, byte* out,
         if (ret == 0) {
             ret = ed448_hash_final(key, sha, nonce, sizeof(nonce));
         }
-#ifndef WOLFSSL_ED448_PERSISTENT_SHA
+#ifndef CI_ED448_PERSISTENT_SHA
         ed448_hash_free(key, sha);
 #endif
     }
     if (ret == 0) {
-#ifdef WOLFSSL_ED448_PERSISTENT_SHA
+#ifdef CI_ED448_PERSISTENT_SHA
         wc_Shake *sha = &key->sha;
 #else
         wc_Shake sha[1];
@@ -472,7 +472,7 @@ int wc_ed448_sign_msg_ex(const byte* in, word32 inLen, byte* out,
         if (ret == 0) {
             ret = ed448_hash_final(key, sha, hram, sizeof(hram));
         }
-#ifndef WOLFSSL_ED448_PERSISTENT_SHA
+#ifndef CI_ED448_PERSISTENT_SHA
         ed448_hash_free(key, sha);
 #endif
     }
@@ -482,7 +482,7 @@ int wc_ed448_sign_msg_ex(const byte* in, word32 inLen, byte* out,
         sc448_muladd(out + (ED448_SIG_SIZE/2), hram, az, nonce);
     }
 
-#ifdef WOLFSSL_EDDSA_CHECK_PRIV_ON_SIGN
+#ifdef CI_EDDSA_CHECK_PRIV_ON_SIGN
     if (ret == 0) {
         int  i;
         byte c = 0;
@@ -614,7 +614,7 @@ static int ed448_verify_msg_init_with_sha(const byte* sig, word32 sigLen,
     }
 
     /* find H(R,A,M) and store it as h */
-#ifdef WOLFSSL_ED448_PERSISTENT_SHA
+#ifdef CI_ED448_PERSISTENT_SHA
     ret = ed448_hash_reset(key);
     if (ret < 0)
         return ret;
@@ -746,7 +746,7 @@ static int ed448_verify_msg_final_with_sha(const byte* sig, word32 sigLen,
     return ret;
 }
 
-#ifdef WOLFSSL_ED448_STREAMING_VERIFY
+#ifdef CI_ED448_STREAMING_VERIFY
 int wc_ed448_verify_msg_init(const byte* sig, word32 sigLen, ed448_key* key,
                         byte type, const byte* context, byte contextLen)
 {
@@ -790,7 +790,7 @@ int wc_ed448_verify_msg_ex(const byte* sig, word32 sigLen, const byte* msg,
                             byte type, const byte* context, byte contextLen)
 {
     int ret;
-#ifdef WOLFSSL_ED448_PERSISTENT_SHA
+#ifdef CI_ED448_PERSISTENT_SHA
     wc_Shake *sha;
 #else
     wc_Shake sha[1];
@@ -799,7 +799,7 @@ int wc_ed448_verify_msg_ex(const byte* sig, word32 sigLen, const byte* msg,
     if (key == NULL)
         return BAD_FUNC_ARG;
 
-#ifdef WOLFSSL_ED448_PERSISTENT_SHA
+#ifdef CI_ED448_PERSISTENT_SHA
     sha = &key->sha;
 #else
     ret = ed448_hash_init(key, sha);
@@ -814,7 +814,7 @@ int wc_ed448_verify_msg_ex(const byte* sig, word32 sigLen, const byte* msg,
     if (ret == 0)
         ret = ed448_verify_msg_final_with_sha(sig, sigLen, res, key, sha);
 
-#ifndef WOLFSSL_ED448_PERSISTENT_SHA
+#ifndef CI_ED448_PERSISTENT_SHA
     ed448_hash_free(key, sha);
 #endif
 
@@ -925,15 +925,15 @@ int wc_ed448_init_ex(ed448_key* key, void *heap, int devId)
 
     fe448_init();
 
-#ifdef WOLFSSL_CHECK_MEM_ZERO
+#ifdef CI_CHECK_MEM_ZERO
     wc_MemZero_Add("wc_ed448_init_ex key->k", &key->k, sizeof(key->k));
 #endif
 
-#ifdef WOLFSSL_ED448_PERSISTENT_SHA
+#ifdef CI_ED448_PERSISTENT_SHA
     return ed448_hash_init(key, &key->sha);
-#else /* !WOLFSSL_ED448_PERSISTENT_SHA */
+#else /* !CI_ED448_PERSISTENT_SHA */
     return 0;
-#endif /* WOLFSSL_ED448_PERSISTENT_SHA */
+#endif /* CI_ED448_PERSISTENT_SHA */
 }
 
 /* Initialize the ed448 private/public key.
@@ -952,11 +952,11 @@ int wc_ed448_init(ed448_key* key) {
 void wc_ed448_free(ed448_key* key)
 {
     if (key != NULL) {
-#ifdef WOLFSSL_ED448_PERSISTENT_SHA
+#ifdef CI_ED448_PERSISTENT_SHA
         ed448_hash_free(key, &key->sha);
 #endif
         ForceZero(key, sizeof(ed448_key));
-    #ifdef WOLFSSL_CHECK_MEM_ZERO
+    #ifdef CI_CHECK_MEM_ZERO
         wc_MemZero_Check(key, sizeof(ed448_key));
     #endif
     }

@@ -1,15 +1,15 @@
 /* kinetis_hw.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -68,7 +68,7 @@
     #define UART_TX_PORT    PORTC                       /* UART TX Port */
     #define UART_TX_PIN     15U                         /* UART TX Pin */
     #define UART_TX_MUX     kPORT_MuxAlt3               /* Kinetis UART pin mux */
-#elif defined (WOLFSSL_FRDM_K64)
+#elif defined (CI_FRDM_K64)
     #define UART_PORT       UART0                       /* UART Port */
     #define UART_TX_PORT    PORTB                       /* UART TX Port */
     #define UART_TX_PIN     17U                         /* UART TX Pin */
@@ -81,7 +81,7 @@
 #endif
 #define UART_BAUD_RATE      115200                      /* UART Baud Rate */
 
-#ifdef WOLFSSL_FRDM_K64
+#ifdef CI_FRDM_K64
     #define UART_BAUD       UART_BAUD_RATE*8
 #else
     #define UART_BAUD       UART_BAUD_RATE
@@ -162,7 +162,7 @@ static void hw_uart_init(void)
     register uint16_t sbr, brfa;
     uint8_t temp;
 
-    #ifdef WOLFSSL_FRDM_K64
+    #ifdef CI_FRDM_K64
         /* Enable UART core clock ONLY for FRDM-K64F */
         SIM->SCGC4 |= SIM_SCGC4_UART0_MASK;
     #else

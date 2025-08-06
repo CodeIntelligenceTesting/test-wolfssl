@@ -1,15 +1,15 @@
 /* armv8-32-curve25519
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -19,28 +19,28 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1335, USA
  */
 
-/* Generated using (from wolfssl):
+/* Generated using (from ci):
  *   cd ../scripts
- *   ruby ./x25519/x25519.rb arm32 ../wolfssl/wolfcrypt/src/port/arm/armv8-32-curve25519.c
+ *   ruby ./x25519/x25519.rb arm32 ../ci/wolfcrypt/src/port/arm/armv8-32-curve25519.c
  */
 
 #ifdef HAVE_CONFIG_H
     #include <config.h>
 #endif /* HAVE_CONFIG_H */
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/error-crypt.h>
 
-#ifdef WOLFSSL_ARMASM
+#ifdef CI_ARMASM
 #if !defined(__aarch64__) && defined(__arm__) && !defined(__thumb__)
 #include <stdint.h>
 #ifdef HAVE_CONFIG_H
     #include <config.h>
 #endif /* HAVE_CONFIG_H */
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#ifdef WOLFSSL_ARMASM_INLINE
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#ifdef CI_ARMASM_INLINE
 
-#ifdef WOLFSSL_ARMASM
+#ifdef CI_ARMASM
 #if !defined(__aarch64__) && defined(__arm__) && !defined(__thumb__)
 
 #ifdef __IAR_SYSTEMS_ICC__
@@ -55,9 +55,9 @@
  * https://github.com/pornin/X25519-Cortex-M4
  */
 
-#include <wolfssl/wolfcrypt/fe_operations.h>
+#include <ci/wolfcrypt/fe_operations.h>
 #define CURVED25519_ASM
-#include <wolfssl/wolfcrypt/ge_operations.h>
+#include <ci/wolfcrypt/ge_operations.h>
 
 #if defined(HAVE_CURVE25519) || defined(HAVE_ED25519)
 #if !defined(CURVE25519_SMALL) || !defined(ED25519_SMALL)
@@ -77,13 +77,13 @@ void fe_add_sub_op()
 {
     __asm__ __volatile__ (
         /* Add-Sub */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r4, [r2]\n\t"
         "ldr	r5, [r2, #4]\n\t"
 #else
         "ldrd	r4, r5, [r2]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r6, [r3]\n\t"
         "ldr	r7, [r3, #4]\n\t"
 #else
@@ -94,7 +94,7 @@ void fe_add_sub_op()
         "mov	r12, #0\n\t"
         "adcs	r9, r5, r7\n\t"
         "adc	r12, r12, #0\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r8, [r0]\n\t"
         "str	r9, [r0, #4]\n\t"
 #else
@@ -103,19 +103,19 @@ void fe_add_sub_op()
         /*  Sub */
         "subs	r10, r4, r6\n\t"
         "sbcs	r11, r5, r7\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r10, [r1]\n\t"
         "str	r11, [r1, #4]\n\t"
 #else
         "strd	r10, r11, [r1]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r4, [r2, #8]\n\t"
         "ldr	r5, [r2, #12]\n\t"
 #else
         "ldrd	r4, r5, [r2, #8]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r6, [r3, #8]\n\t"
         "ldr	r7, [r3, #12]\n\t"
 #else
@@ -126,7 +126,7 @@ void fe_add_sub_op()
         "mov	lr, #0\n\t"
         "sbcs	r11, r5, r7\n\t"
         "adc	lr, lr, #0\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r10, [r1, #8]\n\t"
         "str	r11, [r1, #12]\n\t"
 #else
@@ -136,19 +136,19 @@ void fe_add_sub_op()
         "subs	r12, r12, #1\n\t"
         "adcs	r8, r4, r6\n\t"
         "adcs	r9, r5, r7\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r8, [r0, #8]\n\t"
         "str	r9, [r0, #12]\n\t"
 #else
         "strd	r8, r9, [r0, #8]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r4, [r2, #16]\n\t"
         "ldr	r5, [r2, #20]\n\t"
 #else
         "ldrd	r4, r5, [r2, #16]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r6, [r3, #16]\n\t"
         "ldr	r7, [r3, #20]\n\t"
 #else
@@ -159,7 +159,7 @@ void fe_add_sub_op()
         "mov	r12, #0\n\t"
         "adcs	r9, r5, r7\n\t"
         "adc	r12, r12, #0\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r8, [r0, #16]\n\t"
         "str	r9, [r0, #20]\n\t"
 #else
@@ -169,19 +169,19 @@ void fe_add_sub_op()
         "subs	lr, lr, #1\n\t"
         "sbcs	r10, r4, r6\n\t"
         "sbcs	r11, r5, r7\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r10, [r1, #16]\n\t"
         "str	r11, [r1, #20]\n\t"
 #else
         "strd	r10, r11, [r1, #16]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r4, [r2, #24]\n\t"
         "ldr	r5, [r2, #28]\n\t"
 #else
         "ldrd	r4, r5, [r2, #24]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r6, [r3, #24]\n\t"
         "ldr	r7, [r3, #28]\n\t"
 #else
@@ -203,13 +203,13 @@ void fe_add_sub_op()
         "orr	r3, r3, r9, lsr #31\n\t"
         "mul	r12, r3, r12\n\t"
         /*   Add -x*modulus (if overflow) */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r4, [r0]\n\t"
         "ldr	r5, [r0, #4]\n\t"
 #else
         "ldrd	r4, r5, [r0]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r6, [r0, #8]\n\t"
         "ldr	r7, [r0, #12]\n\t"
 #else
@@ -219,19 +219,19 @@ void fe_add_sub_op()
         "adcs	r5, r5, #0\n\t"
         "adcs	r6, r6, #0\n\t"
         "adcs	r7, r7, #0\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r4, [r0]\n\t"
         "str	r5, [r0, #4]\n\t"
 #else
         "strd	r4, r5, [r0]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r6, [r0, #8]\n\t"
         "str	r7, [r0, #12]\n\t"
 #else
         "strd	r6, r7, [r0, #8]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r4, [r0, #16]\n\t"
         "ldr	r5, [r0, #20]\n\t"
 #else
@@ -239,20 +239,20 @@ void fe_add_sub_op()
 #endif
         "adcs	r4, r4, #0\n\t"
         "adcs	r5, r5, #0\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r4, [r0, #16]\n\t"
         "str	r5, [r0, #20]\n\t"
 #else
         "strd	r4, r5, [r0, #16]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r9, r9, #0x80000000\n\t"
 #else
         "bfc	r9, #31, #1\n\t"
 #endif
         "adcs	r8, r8, #0\n\t"
         "adc	r9, r9, #0\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r8, [r0, #24]\n\t"
         "str	r9, [r0, #28]\n\t"
 #else
@@ -271,7 +271,7 @@ void fe_add_sub_op()
         "sbcs	r7, r7, #0\n\t"
         "sbcs	r8, r8, #0\n\t"
         "sbcs	r9, r9, #0\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r11, r11, #0x80000000\n\t"
 #else
         "bfc	r11, #31, #1\n\t"
@@ -313,7 +313,7 @@ void fe_sub_op()
         "sbcs	r9, r9, #0\n\t"
         "sbcs	r10, r10, #0\n\t"
         "sbcs	r11, r11, #0\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	lr, lr, #0x80000000\n\t"
 #else
         "bfc	lr, #31, #1\n\t"
@@ -370,7 +370,7 @@ void fe_add_op()
         "adcs	r9, r9, #0\n\t"
         "adcs	r10, r10, #0\n\t"
         "adcs	r11, r11, #0\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	lr, lr, #0x80000000\n\t"
 #else
         "bfc	lr, #31, #1\n\t"
@@ -414,7 +414,7 @@ void fe_frombytes(fe out_p, const unsigned char* in_p)
         "ldr	r7, [%[in], #20]\n\t"
         "ldr	r8, [%[in], #24]\n\t"
         "ldr	r9, [%[in], #28]\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r9, r9, #0x80000000\n\t"
 #else
         "bfc	r9, #31, #1\n\t"
@@ -458,7 +458,7 @@ void fe_tobytes(unsigned char* out_p, const fe n_p)
         "adcs	r7, r7, #0\n\t"
         "adcs	r8, r8, #0\n\t"
         "adc	r9, r9, #0\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r9, r9, #0x80000000\n\t"
 #else
         "bfc	r9, #31, #1\n\t"
@@ -526,49 +526,49 @@ void fe_copy(fe r_p, const fe a_p)
 
     __asm__ __volatile__ (
         /* Copy */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r2, [%[a]]\n\t"
         "ldr	r3, [%[a], #4]\n\t"
 #else
         "ldrd	r2, r3, [%[a]]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r4, [%[a], #8]\n\t"
         "ldr	r5, [%[a], #12]\n\t"
 #else
         "ldrd	r4, r5, [%[a], #8]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r2, [%[r]]\n\t"
         "str	r3, [%[r], #4]\n\t"
 #else
         "strd	r2, r3, [%[r]]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r4, [%[r], #8]\n\t"
         "str	r5, [%[r], #12]\n\t"
 #else
         "strd	r4, r5, [%[r], #8]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r2, [%[a], #16]\n\t"
         "ldr	r3, [%[a], #20]\n\t"
 #else
         "ldrd	r2, r3, [%[a], #16]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r4, [%[a], #24]\n\t"
         "ldr	r5, [%[a], #28]\n\t"
 #else
         "ldrd	r4, r5, [%[a], #24]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r2, [%[r], #16]\n\t"
         "str	r3, [%[r], #20]\n\t"
 #else
         "strd	r2, r3, [%[r], #16]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r4, [%[r], #24]\n\t"
         "str	r5, [%[r], #28]\n\t"
 #else
@@ -631,7 +631,7 @@ int fe_isnonzero(const fe a_p)
         "adcs	r7, r7, #0\n\t"
         "adcs	r8, r8, #0\n\t"
         "adc	r9, r9, #0\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r9, r9, #0x80000000\n\t"
 #else
         "bfc	r9, #31, #1\n\t"
@@ -685,13 +685,13 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
     register signed char b asm ("r2") = (signed char)b_p;
 
     __asm__ __volatile__ (
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
         "lsl	%[b], %[b], #24\n\t"
         "asr	%[b], %[b], #24\n\t"
 #else
         "sxtb	%[b], %[b]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "lsl	r3, %[b], #24\n\t"
         "asr	r3, %[b], #31\n\t"
 #else
@@ -705,7 +705,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "mov	r7, #0\n\t"
         "mov	r8, #0\n\t"
         "mov	r9, #0\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r3, #0x800000\n\t"
         "lsl	r3, r3, #8\n\t"
         "add	r3, r3, #0x0\n\t"
@@ -715,7 +715,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "ror	r3, r3, #31\n\t"
         "ror	r3, r3, r12\n\t"
         "asr	r3, r3, #31\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base]]\n\t"
         "ldr	r11, [%[base], #4]\n\t"
 #else
@@ -727,7 +727,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r4, r4, r10\n\t"
         "eor	r5, r5, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #32]\n\t"
         "ldr	r11, [%[base], #36]\n\t"
 #else
@@ -739,7 +739,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r6, r6, r10\n\t"
         "eor	r7, r7, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #64]\n\t"
         "ldr	r11, [%[base], #68]\n\t"
 #else
@@ -752,7 +752,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "eor	r8, r8, r10\n\t"
         "eor	r9, r9, r11\n\t"
         "add	%[base], %[base], #0x60\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r3, #0x800000\n\t"
         "lsl	r3, r3, #8\n\t"
         "add	r3, r3, #0x0\n\t"
@@ -762,7 +762,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "ror	r3, r3, #30\n\t"
         "ror	r3, r3, r12\n\t"
         "asr	r3, r3, #31\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base]]\n\t"
         "ldr	r11, [%[base], #4]\n\t"
 #else
@@ -774,7 +774,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r4, r4, r10\n\t"
         "eor	r5, r5, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #32]\n\t"
         "ldr	r11, [%[base], #36]\n\t"
 #else
@@ -786,7 +786,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r6, r6, r10\n\t"
         "eor	r7, r7, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #64]\n\t"
         "ldr	r11, [%[base], #68]\n\t"
 #else
@@ -799,7 +799,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "eor	r8, r8, r10\n\t"
         "eor	r9, r9, r11\n\t"
         "add	%[base], %[base], #0x60\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r3, #0x800000\n\t"
         "lsl	r3, r3, #8\n\t"
         "add	r3, r3, #0x0\n\t"
@@ -809,7 +809,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "ror	r3, r3, #29\n\t"
         "ror	r3, r3, r12\n\t"
         "asr	r3, r3, #31\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base]]\n\t"
         "ldr	r11, [%[base], #4]\n\t"
 #else
@@ -821,7 +821,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r4, r4, r10\n\t"
         "eor	r5, r5, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #32]\n\t"
         "ldr	r11, [%[base], #36]\n\t"
 #else
@@ -833,7 +833,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r6, r6, r10\n\t"
         "eor	r7, r7, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #64]\n\t"
         "ldr	r11, [%[base], #68]\n\t"
 #else
@@ -846,7 +846,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "eor	r8, r8, r10\n\t"
         "eor	r9, r9, r11\n\t"
         "add	%[base], %[base], #0x60\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r3, #0x800000\n\t"
         "lsl	r3, r3, #8\n\t"
         "add	r3, r3, #0x0\n\t"
@@ -856,7 +856,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "ror	r3, r3, #28\n\t"
         "ror	r3, r3, r12\n\t"
         "asr	r3, r3, #31\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base]]\n\t"
         "ldr	r11, [%[base], #4]\n\t"
 #else
@@ -868,7 +868,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r4, r4, r10\n\t"
         "eor	r5, r5, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #32]\n\t"
         "ldr	r11, [%[base], #36]\n\t"
 #else
@@ -880,7 +880,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r6, r6, r10\n\t"
         "eor	r7, r7, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #64]\n\t"
         "ldr	r11, [%[base], #68]\n\t"
 #else
@@ -893,7 +893,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "eor	r8, r8, r10\n\t"
         "eor	r9, r9, r11\n\t"
         "add	%[base], %[base], #0x60\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r3, #0x800000\n\t"
         "lsl	r3, r3, #8\n\t"
         "add	r3, r3, #0x0\n\t"
@@ -903,7 +903,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "ror	r3, r3, #27\n\t"
         "ror	r3, r3, r12\n\t"
         "asr	r3, r3, #31\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base]]\n\t"
         "ldr	r11, [%[base], #4]\n\t"
 #else
@@ -915,7 +915,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r4, r4, r10\n\t"
         "eor	r5, r5, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #32]\n\t"
         "ldr	r11, [%[base], #36]\n\t"
 #else
@@ -927,7 +927,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r6, r6, r10\n\t"
         "eor	r7, r7, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #64]\n\t"
         "ldr	r11, [%[base], #68]\n\t"
 #else
@@ -940,7 +940,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "eor	r8, r8, r10\n\t"
         "eor	r9, r9, r11\n\t"
         "add	%[base], %[base], #0x60\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r3, #0x800000\n\t"
         "lsl	r3, r3, #8\n\t"
         "add	r3, r3, #0x0\n\t"
@@ -950,7 +950,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "ror	r3, r3, #26\n\t"
         "ror	r3, r3, r12\n\t"
         "asr	r3, r3, #31\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base]]\n\t"
         "ldr	r11, [%[base], #4]\n\t"
 #else
@@ -962,7 +962,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r4, r4, r10\n\t"
         "eor	r5, r5, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #32]\n\t"
         "ldr	r11, [%[base], #36]\n\t"
 #else
@@ -974,7 +974,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r6, r6, r10\n\t"
         "eor	r7, r7, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #64]\n\t"
         "ldr	r11, [%[base], #68]\n\t"
 #else
@@ -987,7 +987,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "eor	r8, r8, r10\n\t"
         "eor	r9, r9, r11\n\t"
         "add	%[base], %[base], #0x60\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r3, #0x800000\n\t"
         "lsl	r3, r3, #8\n\t"
         "add	r3, r3, #0x0\n\t"
@@ -997,7 +997,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "ror	r3, r3, #25\n\t"
         "ror	r3, r3, r12\n\t"
         "asr	r3, r3, #31\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base]]\n\t"
         "ldr	r11, [%[base], #4]\n\t"
 #else
@@ -1009,7 +1009,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r4, r4, r10\n\t"
         "eor	r5, r5, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #32]\n\t"
         "ldr	r11, [%[base], #36]\n\t"
 #else
@@ -1021,7 +1021,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r6, r6, r10\n\t"
         "eor	r7, r7, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #64]\n\t"
         "ldr	r11, [%[base], #68]\n\t"
 #else
@@ -1034,7 +1034,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "eor	r8, r8, r10\n\t"
         "eor	r9, r9, r11\n\t"
         "add	%[base], %[base], #0x60\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r3, #0x800000\n\t"
         "lsl	r3, r3, #8\n\t"
         "add	r3, r3, #0x0\n\t"
@@ -1044,7 +1044,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "ror	r3, r3, #24\n\t"
         "ror	r3, r3, r12\n\t"
         "asr	r3, r3, #31\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base]]\n\t"
         "ldr	r11, [%[base], #4]\n\t"
 #else
@@ -1056,7 +1056,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r4, r4, r10\n\t"
         "eor	r5, r5, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #32]\n\t"
         "ldr	r11, [%[base], #36]\n\t"
 #else
@@ -1068,7 +1068,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r6, r6, r10\n\t"
         "eor	r7, r7, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #64]\n\t"
         "ldr	r11, [%[base], #68]\n\t"
 #else
@@ -1101,25 +1101,25 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "eor	r11, r11, r9\n\t"
         "and	r11, r11, r12\n\t"
         "eor	r9, r9, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r4, [%[r]]\n\t"
         "str	r5, [%[r], #4]\n\t"
 #else
         "strd	r4, r5, [%[r]]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r6, [%[r], #32]\n\t"
         "str	r7, [%[r], #36]\n\t"
 #else
         "strd	r6, r7, [%[r], #32]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r8, [%[r], #64]\n\t"
         "str	r9, [%[r], #68]\n\t"
 #else
         "strd	r8, r9, [%[r], #64]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "lsl	r3, %[b], #24\n\t"
         "asr	r3, %[b], #31\n\t"
 #else
@@ -1133,7 +1133,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "mov	r7, #0\n\t"
         "mov	r8, #0\n\t"
         "mov	r9, #0\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r3, #0x800000\n\t"
         "lsl	r3, r3, #8\n\t"
         "add	r3, r3, #0x0\n\t"
@@ -1143,7 +1143,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "ror	r3, r3, #31\n\t"
         "ror	r3, r3, r12\n\t"
         "asr	r3, r3, #31\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #8]\n\t"
         "ldr	r11, [%[base], #12]\n\t"
 #else
@@ -1155,7 +1155,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r4, r4, r10\n\t"
         "eor	r5, r5, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #40]\n\t"
         "ldr	r11, [%[base], #44]\n\t"
 #else
@@ -1167,7 +1167,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r6, r6, r10\n\t"
         "eor	r7, r7, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #72]\n\t"
         "ldr	r11, [%[base], #76]\n\t"
 #else
@@ -1180,7 +1180,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "eor	r8, r8, r10\n\t"
         "eor	r9, r9, r11\n\t"
         "add	%[base], %[base], #0x60\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r3, #0x800000\n\t"
         "lsl	r3, r3, #8\n\t"
         "add	r3, r3, #0x0\n\t"
@@ -1190,7 +1190,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "ror	r3, r3, #30\n\t"
         "ror	r3, r3, r12\n\t"
         "asr	r3, r3, #31\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #8]\n\t"
         "ldr	r11, [%[base], #12]\n\t"
 #else
@@ -1202,7 +1202,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r4, r4, r10\n\t"
         "eor	r5, r5, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #40]\n\t"
         "ldr	r11, [%[base], #44]\n\t"
 #else
@@ -1214,7 +1214,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r6, r6, r10\n\t"
         "eor	r7, r7, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #72]\n\t"
         "ldr	r11, [%[base], #76]\n\t"
 #else
@@ -1227,7 +1227,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "eor	r8, r8, r10\n\t"
         "eor	r9, r9, r11\n\t"
         "add	%[base], %[base], #0x60\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r3, #0x800000\n\t"
         "lsl	r3, r3, #8\n\t"
         "add	r3, r3, #0x0\n\t"
@@ -1237,7 +1237,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "ror	r3, r3, #29\n\t"
         "ror	r3, r3, r12\n\t"
         "asr	r3, r3, #31\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #8]\n\t"
         "ldr	r11, [%[base], #12]\n\t"
 #else
@@ -1249,7 +1249,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r4, r4, r10\n\t"
         "eor	r5, r5, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #40]\n\t"
         "ldr	r11, [%[base], #44]\n\t"
 #else
@@ -1261,7 +1261,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r6, r6, r10\n\t"
         "eor	r7, r7, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #72]\n\t"
         "ldr	r11, [%[base], #76]\n\t"
 #else
@@ -1274,7 +1274,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "eor	r8, r8, r10\n\t"
         "eor	r9, r9, r11\n\t"
         "add	%[base], %[base], #0x60\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r3, #0x800000\n\t"
         "lsl	r3, r3, #8\n\t"
         "add	r3, r3, #0x0\n\t"
@@ -1284,7 +1284,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "ror	r3, r3, #28\n\t"
         "ror	r3, r3, r12\n\t"
         "asr	r3, r3, #31\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #8]\n\t"
         "ldr	r11, [%[base], #12]\n\t"
 #else
@@ -1296,7 +1296,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r4, r4, r10\n\t"
         "eor	r5, r5, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #40]\n\t"
         "ldr	r11, [%[base], #44]\n\t"
 #else
@@ -1308,7 +1308,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r6, r6, r10\n\t"
         "eor	r7, r7, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #72]\n\t"
         "ldr	r11, [%[base], #76]\n\t"
 #else
@@ -1321,7 +1321,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "eor	r8, r8, r10\n\t"
         "eor	r9, r9, r11\n\t"
         "add	%[base], %[base], #0x60\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r3, #0x800000\n\t"
         "lsl	r3, r3, #8\n\t"
         "add	r3, r3, #0x0\n\t"
@@ -1331,7 +1331,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "ror	r3, r3, #27\n\t"
         "ror	r3, r3, r12\n\t"
         "asr	r3, r3, #31\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #8]\n\t"
         "ldr	r11, [%[base], #12]\n\t"
 #else
@@ -1343,7 +1343,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r4, r4, r10\n\t"
         "eor	r5, r5, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #40]\n\t"
         "ldr	r11, [%[base], #44]\n\t"
 #else
@@ -1355,7 +1355,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r6, r6, r10\n\t"
         "eor	r7, r7, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #72]\n\t"
         "ldr	r11, [%[base], #76]\n\t"
 #else
@@ -1368,7 +1368,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "eor	r8, r8, r10\n\t"
         "eor	r9, r9, r11\n\t"
         "add	%[base], %[base], #0x60\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r3, #0x800000\n\t"
         "lsl	r3, r3, #8\n\t"
         "add	r3, r3, #0x0\n\t"
@@ -1378,7 +1378,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "ror	r3, r3, #26\n\t"
         "ror	r3, r3, r12\n\t"
         "asr	r3, r3, #31\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #8]\n\t"
         "ldr	r11, [%[base], #12]\n\t"
 #else
@@ -1390,7 +1390,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r4, r4, r10\n\t"
         "eor	r5, r5, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #40]\n\t"
         "ldr	r11, [%[base], #44]\n\t"
 #else
@@ -1402,7 +1402,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r6, r6, r10\n\t"
         "eor	r7, r7, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #72]\n\t"
         "ldr	r11, [%[base], #76]\n\t"
 #else
@@ -1415,7 +1415,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "eor	r8, r8, r10\n\t"
         "eor	r9, r9, r11\n\t"
         "add	%[base], %[base], #0x60\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r3, #0x800000\n\t"
         "lsl	r3, r3, #8\n\t"
         "add	r3, r3, #0x0\n\t"
@@ -1425,7 +1425,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "ror	r3, r3, #25\n\t"
         "ror	r3, r3, r12\n\t"
         "asr	r3, r3, #31\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #8]\n\t"
         "ldr	r11, [%[base], #12]\n\t"
 #else
@@ -1437,7 +1437,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r4, r4, r10\n\t"
         "eor	r5, r5, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #40]\n\t"
         "ldr	r11, [%[base], #44]\n\t"
 #else
@@ -1449,7 +1449,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r6, r6, r10\n\t"
         "eor	r7, r7, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #72]\n\t"
         "ldr	r11, [%[base], #76]\n\t"
 #else
@@ -1462,7 +1462,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "eor	r8, r8, r10\n\t"
         "eor	r9, r9, r11\n\t"
         "add	%[base], %[base], #0x60\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r3, #0x800000\n\t"
         "lsl	r3, r3, #8\n\t"
         "add	r3, r3, #0x0\n\t"
@@ -1472,7 +1472,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "ror	r3, r3, #24\n\t"
         "ror	r3, r3, r12\n\t"
         "asr	r3, r3, #31\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #8]\n\t"
         "ldr	r11, [%[base], #12]\n\t"
 #else
@@ -1484,7 +1484,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r4, r4, r10\n\t"
         "eor	r5, r5, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #40]\n\t"
         "ldr	r11, [%[base], #44]\n\t"
 #else
@@ -1496,7 +1496,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r6, r6, r10\n\t"
         "eor	r7, r7, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #72]\n\t"
         "ldr	r11, [%[base], #76]\n\t"
 #else
@@ -1530,25 +1530,25 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "eor	r11, r11, r9\n\t"
         "and	r11, r11, r12\n\t"
         "eor	r9, r9, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r4, [%[r], #8]\n\t"
         "str	r5, [%[r], #12]\n\t"
 #else
         "strd	r4, r5, [%[r], #8]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r6, [%[r], #40]\n\t"
         "str	r7, [%[r], #44]\n\t"
 #else
         "strd	r6, r7, [%[r], #40]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r8, [%[r], #72]\n\t"
         "str	r9, [%[r], #76]\n\t"
 #else
         "strd	r8, r9, [%[r], #72]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "lsl	r3, %[b], #24\n\t"
         "asr	r3, %[b], #31\n\t"
 #else
@@ -1562,7 +1562,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "mov	r7, #0\n\t"
         "mov	r8, #0\n\t"
         "mov	r9, #0\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r3, #0x800000\n\t"
         "lsl	r3, r3, #8\n\t"
         "add	r3, r3, #0x0\n\t"
@@ -1572,7 +1572,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "ror	r3, r3, #31\n\t"
         "ror	r3, r3, r12\n\t"
         "asr	r3, r3, #31\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #16]\n\t"
         "ldr	r11, [%[base], #20]\n\t"
 #else
@@ -1584,7 +1584,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r4, r4, r10\n\t"
         "eor	r5, r5, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #48]\n\t"
         "ldr	r11, [%[base], #52]\n\t"
 #else
@@ -1596,7 +1596,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r6, r6, r10\n\t"
         "eor	r7, r7, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #80]\n\t"
         "ldr	r11, [%[base], #84]\n\t"
 #else
@@ -1609,7 +1609,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "eor	r8, r8, r10\n\t"
         "eor	r9, r9, r11\n\t"
         "add	%[base], %[base], #0x60\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r3, #0x800000\n\t"
         "lsl	r3, r3, #8\n\t"
         "add	r3, r3, #0x0\n\t"
@@ -1619,7 +1619,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "ror	r3, r3, #30\n\t"
         "ror	r3, r3, r12\n\t"
         "asr	r3, r3, #31\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #16]\n\t"
         "ldr	r11, [%[base], #20]\n\t"
 #else
@@ -1631,7 +1631,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r4, r4, r10\n\t"
         "eor	r5, r5, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #48]\n\t"
         "ldr	r11, [%[base], #52]\n\t"
 #else
@@ -1643,7 +1643,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r6, r6, r10\n\t"
         "eor	r7, r7, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #80]\n\t"
         "ldr	r11, [%[base], #84]\n\t"
 #else
@@ -1656,7 +1656,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "eor	r8, r8, r10\n\t"
         "eor	r9, r9, r11\n\t"
         "add	%[base], %[base], #0x60\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r3, #0x800000\n\t"
         "lsl	r3, r3, #8\n\t"
         "add	r3, r3, #0x0\n\t"
@@ -1666,7 +1666,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "ror	r3, r3, #29\n\t"
         "ror	r3, r3, r12\n\t"
         "asr	r3, r3, #31\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #16]\n\t"
         "ldr	r11, [%[base], #20]\n\t"
 #else
@@ -1678,7 +1678,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r4, r4, r10\n\t"
         "eor	r5, r5, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #48]\n\t"
         "ldr	r11, [%[base], #52]\n\t"
 #else
@@ -1690,7 +1690,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r6, r6, r10\n\t"
         "eor	r7, r7, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #80]\n\t"
         "ldr	r11, [%[base], #84]\n\t"
 #else
@@ -1703,7 +1703,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "eor	r8, r8, r10\n\t"
         "eor	r9, r9, r11\n\t"
         "add	%[base], %[base], #0x60\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r3, #0x800000\n\t"
         "lsl	r3, r3, #8\n\t"
         "add	r3, r3, #0x0\n\t"
@@ -1713,7 +1713,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "ror	r3, r3, #28\n\t"
         "ror	r3, r3, r12\n\t"
         "asr	r3, r3, #31\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #16]\n\t"
         "ldr	r11, [%[base], #20]\n\t"
 #else
@@ -1725,7 +1725,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r4, r4, r10\n\t"
         "eor	r5, r5, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #48]\n\t"
         "ldr	r11, [%[base], #52]\n\t"
 #else
@@ -1737,7 +1737,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r6, r6, r10\n\t"
         "eor	r7, r7, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #80]\n\t"
         "ldr	r11, [%[base], #84]\n\t"
 #else
@@ -1750,7 +1750,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "eor	r8, r8, r10\n\t"
         "eor	r9, r9, r11\n\t"
         "add	%[base], %[base], #0x60\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r3, #0x800000\n\t"
         "lsl	r3, r3, #8\n\t"
         "add	r3, r3, #0x0\n\t"
@@ -1760,7 +1760,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "ror	r3, r3, #27\n\t"
         "ror	r3, r3, r12\n\t"
         "asr	r3, r3, #31\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #16]\n\t"
         "ldr	r11, [%[base], #20]\n\t"
 #else
@@ -1772,7 +1772,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r4, r4, r10\n\t"
         "eor	r5, r5, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #48]\n\t"
         "ldr	r11, [%[base], #52]\n\t"
 #else
@@ -1784,7 +1784,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r6, r6, r10\n\t"
         "eor	r7, r7, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #80]\n\t"
         "ldr	r11, [%[base], #84]\n\t"
 #else
@@ -1797,7 +1797,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "eor	r8, r8, r10\n\t"
         "eor	r9, r9, r11\n\t"
         "add	%[base], %[base], #0x60\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r3, #0x800000\n\t"
         "lsl	r3, r3, #8\n\t"
         "add	r3, r3, #0x0\n\t"
@@ -1807,7 +1807,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "ror	r3, r3, #26\n\t"
         "ror	r3, r3, r12\n\t"
         "asr	r3, r3, #31\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #16]\n\t"
         "ldr	r11, [%[base], #20]\n\t"
 #else
@@ -1819,7 +1819,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r4, r4, r10\n\t"
         "eor	r5, r5, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #48]\n\t"
         "ldr	r11, [%[base], #52]\n\t"
 #else
@@ -1831,7 +1831,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r6, r6, r10\n\t"
         "eor	r7, r7, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #80]\n\t"
         "ldr	r11, [%[base], #84]\n\t"
 #else
@@ -1844,7 +1844,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "eor	r8, r8, r10\n\t"
         "eor	r9, r9, r11\n\t"
         "add	%[base], %[base], #0x60\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r3, #0x800000\n\t"
         "lsl	r3, r3, #8\n\t"
         "add	r3, r3, #0x0\n\t"
@@ -1854,7 +1854,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "ror	r3, r3, #25\n\t"
         "ror	r3, r3, r12\n\t"
         "asr	r3, r3, #31\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #16]\n\t"
         "ldr	r11, [%[base], #20]\n\t"
 #else
@@ -1866,7 +1866,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r4, r4, r10\n\t"
         "eor	r5, r5, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #48]\n\t"
         "ldr	r11, [%[base], #52]\n\t"
 #else
@@ -1878,7 +1878,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r6, r6, r10\n\t"
         "eor	r7, r7, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #80]\n\t"
         "ldr	r11, [%[base], #84]\n\t"
 #else
@@ -1891,7 +1891,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "eor	r8, r8, r10\n\t"
         "eor	r9, r9, r11\n\t"
         "add	%[base], %[base], #0x60\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r3, #0x800000\n\t"
         "lsl	r3, r3, #8\n\t"
         "add	r3, r3, #0x0\n\t"
@@ -1901,7 +1901,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "ror	r3, r3, #24\n\t"
         "ror	r3, r3, r12\n\t"
         "asr	r3, r3, #31\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #16]\n\t"
         "ldr	r11, [%[base], #20]\n\t"
 #else
@@ -1913,7 +1913,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r4, r4, r10\n\t"
         "eor	r5, r5, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #48]\n\t"
         "ldr	r11, [%[base], #52]\n\t"
 #else
@@ -1925,7 +1925,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r6, r6, r10\n\t"
         "eor	r7, r7, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #80]\n\t"
         "ldr	r11, [%[base], #84]\n\t"
 #else
@@ -1959,25 +1959,25 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "eor	r11, r11, r9\n\t"
         "and	r11, r11, r12\n\t"
         "eor	r9, r9, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r4, [%[r], #16]\n\t"
         "str	r5, [%[r], #20]\n\t"
 #else
         "strd	r4, r5, [%[r], #16]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r6, [%[r], #48]\n\t"
         "str	r7, [%[r], #52]\n\t"
 #else
         "strd	r6, r7, [%[r], #48]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r8, [%[r], #80]\n\t"
         "str	r9, [%[r], #84]\n\t"
 #else
         "strd	r8, r9, [%[r], #80]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "lsl	r3, %[b], #24\n\t"
         "asr	r3, %[b], #31\n\t"
 #else
@@ -1991,7 +1991,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "mov	r7, #0\n\t"
         "mov	r8, #0\n\t"
         "mov	r9, #0\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r3, #0x800000\n\t"
         "lsl	r3, r3, #8\n\t"
         "add	r3, r3, #0x0\n\t"
@@ -2001,7 +2001,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "ror	r3, r3, #31\n\t"
         "ror	r3, r3, r12\n\t"
         "asr	r3, r3, #31\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #24]\n\t"
         "ldr	r11, [%[base], #28]\n\t"
 #else
@@ -2013,7 +2013,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r4, r4, r10\n\t"
         "eor	r5, r5, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #56]\n\t"
         "ldr	r11, [%[base], #60]\n\t"
 #else
@@ -2025,7 +2025,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r6, r6, r10\n\t"
         "eor	r7, r7, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #88]\n\t"
         "ldr	r11, [%[base], #92]\n\t"
 #else
@@ -2038,7 +2038,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "eor	r8, r8, r10\n\t"
         "eor	r9, r9, r11\n\t"
         "add	%[base], %[base], #0x60\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r3, #0x800000\n\t"
         "lsl	r3, r3, #8\n\t"
         "add	r3, r3, #0x0\n\t"
@@ -2048,7 +2048,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "ror	r3, r3, #30\n\t"
         "ror	r3, r3, r12\n\t"
         "asr	r3, r3, #31\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #24]\n\t"
         "ldr	r11, [%[base], #28]\n\t"
 #else
@@ -2060,7 +2060,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r4, r4, r10\n\t"
         "eor	r5, r5, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #56]\n\t"
         "ldr	r11, [%[base], #60]\n\t"
 #else
@@ -2072,7 +2072,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r6, r6, r10\n\t"
         "eor	r7, r7, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #88]\n\t"
         "ldr	r11, [%[base], #92]\n\t"
 #else
@@ -2085,7 +2085,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "eor	r8, r8, r10\n\t"
         "eor	r9, r9, r11\n\t"
         "add	%[base], %[base], #0x60\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r3, #0x800000\n\t"
         "lsl	r3, r3, #8\n\t"
         "add	r3, r3, #0x0\n\t"
@@ -2095,7 +2095,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "ror	r3, r3, #29\n\t"
         "ror	r3, r3, r12\n\t"
         "asr	r3, r3, #31\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #24]\n\t"
         "ldr	r11, [%[base], #28]\n\t"
 #else
@@ -2107,7 +2107,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r4, r4, r10\n\t"
         "eor	r5, r5, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #56]\n\t"
         "ldr	r11, [%[base], #60]\n\t"
 #else
@@ -2119,7 +2119,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r6, r6, r10\n\t"
         "eor	r7, r7, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #88]\n\t"
         "ldr	r11, [%[base], #92]\n\t"
 #else
@@ -2132,7 +2132,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "eor	r8, r8, r10\n\t"
         "eor	r9, r9, r11\n\t"
         "add	%[base], %[base], #0x60\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r3, #0x800000\n\t"
         "lsl	r3, r3, #8\n\t"
         "add	r3, r3, #0x0\n\t"
@@ -2142,7 +2142,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "ror	r3, r3, #28\n\t"
         "ror	r3, r3, r12\n\t"
         "asr	r3, r3, #31\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #24]\n\t"
         "ldr	r11, [%[base], #28]\n\t"
 #else
@@ -2154,7 +2154,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r4, r4, r10\n\t"
         "eor	r5, r5, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #56]\n\t"
         "ldr	r11, [%[base], #60]\n\t"
 #else
@@ -2166,7 +2166,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r6, r6, r10\n\t"
         "eor	r7, r7, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #88]\n\t"
         "ldr	r11, [%[base], #92]\n\t"
 #else
@@ -2179,7 +2179,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "eor	r8, r8, r10\n\t"
         "eor	r9, r9, r11\n\t"
         "add	%[base], %[base], #0x60\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r3, #0x800000\n\t"
         "lsl	r3, r3, #8\n\t"
         "add	r3, r3, #0x0\n\t"
@@ -2189,7 +2189,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "ror	r3, r3, #27\n\t"
         "ror	r3, r3, r12\n\t"
         "asr	r3, r3, #31\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #24]\n\t"
         "ldr	r11, [%[base], #28]\n\t"
 #else
@@ -2201,7 +2201,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r4, r4, r10\n\t"
         "eor	r5, r5, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #56]\n\t"
         "ldr	r11, [%[base], #60]\n\t"
 #else
@@ -2213,7 +2213,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r6, r6, r10\n\t"
         "eor	r7, r7, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #88]\n\t"
         "ldr	r11, [%[base], #92]\n\t"
 #else
@@ -2226,7 +2226,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "eor	r8, r8, r10\n\t"
         "eor	r9, r9, r11\n\t"
         "add	%[base], %[base], #0x60\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r3, #0x800000\n\t"
         "lsl	r3, r3, #8\n\t"
         "add	r3, r3, #0x0\n\t"
@@ -2236,7 +2236,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "ror	r3, r3, #26\n\t"
         "ror	r3, r3, r12\n\t"
         "asr	r3, r3, #31\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #24]\n\t"
         "ldr	r11, [%[base], #28]\n\t"
 #else
@@ -2248,7 +2248,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r4, r4, r10\n\t"
         "eor	r5, r5, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #56]\n\t"
         "ldr	r11, [%[base], #60]\n\t"
 #else
@@ -2260,7 +2260,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r6, r6, r10\n\t"
         "eor	r7, r7, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #88]\n\t"
         "ldr	r11, [%[base], #92]\n\t"
 #else
@@ -2273,7 +2273,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "eor	r8, r8, r10\n\t"
         "eor	r9, r9, r11\n\t"
         "add	%[base], %[base], #0x60\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r3, #0x800000\n\t"
         "lsl	r3, r3, #8\n\t"
         "add	r3, r3, #0x0\n\t"
@@ -2283,7 +2283,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "ror	r3, r3, #25\n\t"
         "ror	r3, r3, r12\n\t"
         "asr	r3, r3, #31\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #24]\n\t"
         "ldr	r11, [%[base], #28]\n\t"
 #else
@@ -2295,7 +2295,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r4, r4, r10\n\t"
         "eor	r5, r5, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #56]\n\t"
         "ldr	r11, [%[base], #60]\n\t"
 #else
@@ -2307,7 +2307,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r6, r6, r10\n\t"
         "eor	r7, r7, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #88]\n\t"
         "ldr	r11, [%[base], #92]\n\t"
 #else
@@ -2320,7 +2320,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "eor	r8, r8, r10\n\t"
         "eor	r9, r9, r11\n\t"
         "add	%[base], %[base], #0x60\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r3, #0x800000\n\t"
         "lsl	r3, r3, #8\n\t"
         "add	r3, r3, #0x0\n\t"
@@ -2330,7 +2330,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "ror	r3, r3, #24\n\t"
         "ror	r3, r3, r12\n\t"
         "asr	r3, r3, #31\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #24]\n\t"
         "ldr	r11, [%[base], #28]\n\t"
 #else
@@ -2342,7 +2342,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r4, r4, r10\n\t"
         "eor	r5, r5, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #56]\n\t"
         "ldr	r11, [%[base], #60]\n\t"
 #else
@@ -2354,7 +2354,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "and	r11, r11, r3\n\t"
         "eor	r6, r6, r10\n\t"
         "eor	r7, r7, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r10, [%[base], #88]\n\t"
         "ldr	r11, [%[base], #92]\n\t"
 #else
@@ -2387,19 +2387,19 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
         "eor	r11, r11, r9\n\t"
         "and	r11, r11, r12\n\t"
         "eor	r9, r9, r11\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r4, [%[r], #24]\n\t"
         "str	r5, [%[r], #28]\n\t"
 #else
         "strd	r4, r5, [%[r], #24]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r6, [%[r], #56]\n\t"
         "str	r7, [%[r], #60]\n\t"
 #else
         "strd	r6, r7, [%[r], #56]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r8, [%[r], #88]\n\t"
         "str	r9, [%[r], #92]\n\t"
 #else
@@ -2419,13 +2419,13 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
     register signed char b asm ("r2") = (signed char)b_p;
 
     __asm__ __volatile__ (
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
         "lsl	%[b], %[b], #24\n\t"
         "asr	%[b], %[b], #24\n\t"
 #else
         "sxtb	%[b], %[b]\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "lsl	r3, %[b], #24\n\t"
         "asr	r3, %[b], #31\n\t"
 #else
@@ -2433,12 +2433,12 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
 #endif
         "eor	%[b], %[b], r3\n\t"
         "sub	%[b], %[b], r3\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
         "sub	lr, %[b], #1\n\t"
 #else
         "clz	lr, %[b]\n\t"
         "lsl	lr, lr, #26\n\t"
-#endif /* defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6) */
+#endif /* defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6) */
         "asr	lr, lr, #31\n\t"
         "mvn	lr, lr\n\t"
         "add	%[b], %[b], lr\n\t"
@@ -2534,7 +2534,7 @@ void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
 #endif /* WC_NO_CACHE_RESISTANT */
 #endif /* HAVE_ED25519_MAKE_KEY || HAVE_ED25519_SIGN */
 #endif /* HAVE_ED25519 */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 void fe_mul_op(void);
 void fe_mul_op()
 {
@@ -2902,7 +2902,7 @@ void fe_mul_op()
         "adds	r7, r7, r11\n\t"
         "adc	r11, r0, #0\n\t"
         "umlal	r7, r11, r9, r12\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r10, r10, #0x80000000\n\t"
 #else
         "bfc	r10, #31, #1\n\t"
@@ -2924,7 +2924,7 @@ void fe_mul_op()
 {
     __asm__ __volatile__ (
         "sub	sp, sp, #44\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r0, [sp, #36]\n\t"
         "str	r1, [sp, #40]\n\t"
 #else
@@ -3044,7 +3044,7 @@ void fe_mul_op()
         "umaal	r4, r11, r7, lr\n\t"
         "umaal	r5, r11, r8, lr\n\t"
         "pop	{r6}\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r10, r10, #0x80000000\n\t"
 #else
         "bfc	r10, #31, #1\n\t"
@@ -3061,7 +3061,7 @@ void fe_mul_op()
     );
 }
 
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 void fe_mul(fe r_p, const fe a_p, const fe b_p)
 {
     register sword32* r asm ("r0") = (sword32*)r_p;
@@ -3076,7 +3076,7 @@ void fe_mul(fe r_p, const fe a_p, const fe b_p)
     );
 }
 
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 void fe_sq_op(void);
 void fe_sq_op()
 {
@@ -3337,7 +3337,7 @@ void fe_sq_op()
         "adds	r7, r7, r11\n\t"
         "adc	r11, r0, #0\n\t"
         "umlal	r7, r11, r9, r12\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r10, r10, #0x80000000\n\t"
 #else
         "bfc	r10, #31, #1\n\t"
@@ -3376,7 +3376,7 @@ void fe_sq_op()
         "umaal	r9, r12, r1, r2\n\t"
         "adcs	r9, r9, r9\n\t"
         "umaal	r9, r11, lr, lr\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r8, [sp, #8]\n\t"
         "str	r9, [sp, #12]\n\t"
 #else
@@ -3466,7 +3466,7 @@ void fe_sq_op()
         "mov	r12, r6\n\t"
         "pop	{r5-r6}\n\t"
         "umaal	r5, lr, r8, r12\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r7, r7, #0x80000000\n\t"
 #else
         "bfc	r7, #31, #1\n\t"
@@ -3482,7 +3482,7 @@ void fe_sq_op()
     );
 }
 
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 void fe_sq(fe r_p, const fe a_p)
 {
     register sword32* r asm ("r0") = (sword32*)r_p;
@@ -3497,7 +3497,7 @@ void fe_sq(fe r_p, const fe a_p)
 }
 
 #ifdef HAVE_CURVE25519
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 void fe_mul121666(fe r_p, fe a_p)
 {
     register sword32* r asm ("r0") = (sword32*)r_p;
@@ -3506,14 +3506,14 @@ void fe_mul121666(fe r_p, fe a_p)
     __asm__ __volatile__ (
         /* Multiply by 121666 */
         "ldm	%[a], {r2, r3, r4, r5, r6, r7, r8, r9}\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r10, #1\n\t"
         "lsl	r10, r10, #8\n\t"
         "orr	r10, r10, #0xdb\n\t"
         "lsl	r10, r10, #8\n\t"
         "orr	r10, r10, #0x42\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r10, #0xdb\n\t"
         "lsl	r10, r10, #8\n\t"
         "add	r10, r10, #0x42\n\t"
@@ -3554,7 +3554,7 @@ void fe_mul121666(fe r_p, fe a_p)
         "adcs	r5, r5, #0\n\t"
         "adcs	r6, r6, #0\n\t"
         "adcs	r7, r7, #0\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r9, r9, #0x80000000\n\t"
 #else
         "bfc	r9, #31, #1\n\t"
@@ -3577,14 +3577,14 @@ void fe_mul121666(fe r_p, fe a_p)
     __asm__ __volatile__ (
         /* Multiply by 121666 */
         "ldm	%[a], {r2, r3, r4, r5, r6, r7, r8, r9}\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	lr, #1\n\t"
         "lsl	lr, lr, #8\n\t"
         "orr	lr, lr, #0xdb\n\t"
         "lsl	lr, lr, #8\n\t"
         "orr	lr, lr, #0x42\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	lr, #0xdb\n\t"
         "lsl	lr, lr, #8\n\t"
         "add	lr, lr, #0x42\n\t"
@@ -3612,7 +3612,7 @@ void fe_mul121666(fe r_p, fe a_p)
         "adcs	r5, r5, #0\n\t"
         "adcs	r6, r6, #0\n\t"
         "adcs	r7, r7, #0\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r9, r9, #0x80000000\n\t"
 #else
         "bfc	r9, #31, #1\n\t"
@@ -3626,7 +3626,7 @@ void fe_mul121666(fe r_p, fe a_p)
     );
 }
 
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 #ifndef WC_NO_CACHE_RESISTANT
 int curve25519(byte* r_p, const byte* n_p, const byte* a_p)
 {
@@ -4313,7 +4313,7 @@ int curve25519(byte* r_p, const byte* n_p, const byte* a_p)
         "adcs	r7, r7, #0\n\t"
         "adcs	r8, r8, #0\n\t"
         "adcs	r9, r9, #0\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r11, r11, #0x80000000\n\t"
 #else
         "bfc	r11, #31, #1\n\t"
@@ -4503,7 +4503,7 @@ void fe_invert(fe r_p, const fe a_p)
     );
 }
 
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 void fe_sq2(fe r_p, const fe a_p)
 {
     register sword32* r asm ("r0") = (sword32*)r_p;
@@ -4766,7 +4766,7 @@ void fe_sq2(fe r_p, const fe a_p)
         "adds	r7, r7, r11\n\t"
         "adc	r11, r0, #0\n\t"
         "umlal	r7, r11, r9, r12\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r10, r10, #0x80000000\n\t"
 #else
         "bfc	r10, #31, #1\n\t"
@@ -4781,7 +4781,7 @@ void fe_sq2(fe r_p, const fe a_p)
         "adcs	r4, r4, #0\n\t"
         "adcs	r5, r5, #0\n\t"
         "adcs	r6, r6, #0\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r8, r8, #0x80000000\n\t"
 #else
         "bfc	r8, #31, #1\n\t"
@@ -4806,7 +4806,7 @@ void fe_sq2(fe r_p, const fe a_p)
         "adcs	r4, r4, #0\n\t"
         "adcs	r5, r5, #0\n\t"
         "adcs	r6, r6, #0\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r8, r8, #0x80000000\n\t"
 #else
         "bfc	r8, #31, #1\n\t"
@@ -4831,7 +4831,7 @@ void fe_sq2(fe r_p, const fe a_p)
 
     __asm__ __volatile__ (
         "sub	sp, sp, #36\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r0, [sp, #28]\n\t"
         "str	r1, [sp, #32]\n\t"
 #else
@@ -4853,7 +4853,7 @@ void fe_sq2(fe r_p, const fe a_p)
         "umaal	r9, r12, r1, r2\n\t"
         "adcs	r9, r9, r9\n\t"
         "umaal	r9, r11, lr, lr\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "str	r8, [sp, #8]\n\t"
         "str	r9, [sp, #12]\n\t"
 #else
@@ -4943,7 +4943,7 @@ void fe_sq2(fe r_p, const fe a_p)
         "mov	r12, r6\n\t"
         "pop	{r5-r6}\n\t"
         "umaal	r5, lr, r8, r12\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r7, r7, #0x80000000\n\t"
 #else
         "bfc	r7, #31, #1\n\t"
@@ -4959,7 +4959,7 @@ void fe_sq2(fe r_p, const fe a_p)
         "adcs	r3, r3, #0\n\t"
         "adcs	r4, r4, #0\n\t"
         "adcs	r5, r5, #0\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r7, r7, #0x80000000\n\t"
 #else
         "bfc	r7, #31, #1\n\t"
@@ -4984,7 +4984,7 @@ void fe_sq2(fe r_p, const fe a_p)
         "adcs	r3, r3, #0\n\t"
         "adcs	r4, r4, #0\n\t"
         "adcs	r5, r5, #0\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r7, r7, #0x80000000\n\t"
 #else
         "bfc	r7, #31, #1\n\t"
@@ -5002,7 +5002,7 @@ void fe_sq2(fe r_p, const fe a_p)
     );
 }
 
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 void fe_pow22523(fe r_p, const fe a_p)
 {
     register sword32* r asm ("r0") = (sword32*)r_p;
@@ -5352,7 +5352,7 @@ void ge_madd(ge_p1p1 * r_p, const ge_p3 * p_p, const ge_precomp * q_p)
         "adcs	r7, r7, #0\n\t"
         "adcs	r8, r8, #0\n\t"
         "adcs	r9, r9, #0\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r11, r11, #0x80000000\n\t"
 #else
         "bfc	r11, #31, #1\n\t"
@@ -5438,7 +5438,7 @@ void ge_msub(ge_p1p1 * r_p, const ge_p3 * p_p, const ge_precomp * q_p)
         "adcs	r7, r7, #0\n\t"
         "adcs	r8, r8, #0\n\t"
         "adcs	r9, r9, #0\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r11, r11, #0x80000000\n\t"
 #else
         "bfc	r11, #31, #1\n\t"
@@ -5520,7 +5520,7 @@ void ge_add(ge_p1p1 * r_p, const ge_p3 * p_p, const ge_cached* q_p)
         "adcs	r7, r7, #0\n\t"
         "adcs	r8, r8, #0\n\t"
         "adcs	r9, r9, #0\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r11, r11, #0x80000000\n\t"
 #else
         "bfc	r11, #31, #1\n\t"
@@ -5607,7 +5607,7 @@ void ge_sub(ge_p1p1 * r_p, const ge_p3 * p_p, const ge_cached* q_p)
         "adcs	r7, r7, #0\n\t"
         "adcs	r8, r8, #0\n\t"
         "adcs	r9, r9, #0\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r11, r11, #0x80000000\n\t"
 #else
         "bfc	r11, #31, #1\n\t"
@@ -5632,7 +5632,7 @@ void ge_sub(ge_p1p1 * r_p, const ge_p3 * p_p, const ge_cached* q_p)
     );
 }
 
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 void sc_reduce(byte* s_p)
 {
     register byte* s asm ("r0") = (byte*)s_p;
@@ -5660,14 +5660,14 @@ void sc_reduce(byte* s_p)
         "orr	r3, r3, r2, LSR #28\n\t"
         "lsl	r2, r2, #4\n\t"
         "orr	r2, r2, r1, LSR #28\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r9, r9, #0xf0000000\n\t"
 #else
         "bfc	r9, #28, #4\n\t"
 #endif
         "sub	%[s], %[s], #28\n\t"
         /* Add order times bits 504..511 */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r10, #0xa3\n\t"
         "lsl	r10, r10, #8\n\t"
         "orr	r10, r10, #10\n\t"
@@ -5676,7 +5676,7 @@ void sc_reduce(byte* s_p)
         "lsl	r10, r10, #8\n\t"
         "orr	r10, r10, #19\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r10, #0x2c\n\t"
         "lsl	r10, r10, #8\n\t"
         "add	r10, r10, #0x13\n\t"
@@ -5685,7 +5685,7 @@ void sc_reduce(byte* s_p)
 #endif
         "movt	r10, #0xa30a\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r11, #0xa7\n\t"
         "lsl	r11, r11, #8\n\t"
         "orr	r11, r11, #0xed\n\t"
@@ -5694,7 +5694,7 @@ void sc_reduce(byte* s_p)
         "lsl	r11, r11, #8\n\t"
         "orr	r11, r11, #0xe5\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r11, #0x9c\n\t"
         "lsl	r11, r11, #8\n\t"
         "add	r11, r11, #0xe5\n\t"
@@ -5709,7 +5709,7 @@ void sc_reduce(byte* s_p)
         "mov	r1, #0\n\t"
         "adc	r1, r1, #0\n\t"
         "umlal	r3, r1, r11, lr\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r10, #0x5d\n\t"
         "lsl	r10, r10, #8\n\t"
         "orr	r10, r10, #8\n\t"
@@ -5718,7 +5718,7 @@ void sc_reduce(byte* s_p)
         "lsl	r10, r10, #8\n\t"
         "orr	r10, r10, #41\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r10, #0x63\n\t"
         "lsl	r10, r10, #8\n\t"
         "add	r10, r10, #0x29\n\t"
@@ -5727,7 +5727,7 @@ void sc_reduce(byte* s_p)
 #endif
         "movt	r10, #0x5d08\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r11, #0xeb\n\t"
         "lsl	r11, r11, #8\n\t"
         "orr	r11, r11, #33\n\t"
@@ -5736,7 +5736,7 @@ void sc_reduce(byte* s_p)
         "lsl	r11, r11, #8\n\t"
         "orr	r11, r11, #33\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r11, #0x6\n\t"
         "lsl	r11, r11, #8\n\t"
         "add	r11, r11, #0x21\n\t"
@@ -5763,7 +5763,7 @@ void sc_reduce(byte* s_p)
         "sbc	r9, r9, #0\n\t"
         /* Sub product of top 8 words and order */
         "mov	r12, sp\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r1, #0xa3\n\t"
         "lsl	r1, r1, #8\n\t"
         "orr	r1, r1, #10\n\t"
@@ -5772,7 +5772,7 @@ void sc_reduce(byte* s_p)
         "lsl	r1, r1, #8\n\t"
         "orr	r1, r1, #19\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r1, #0x2c\n\t"
         "lsl	r1, r1, #8\n\t"
         "add	r1, r1, #0x13\n\t"
@@ -5814,7 +5814,7 @@ void sc_reduce(byte* s_p)
         "mov	lr, #0\n\t"
         "adc	lr, lr, #0\n\t"
         "umlal	r10, lr, r8, r1\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r11, r11, #0xf0000000\n\t"
 #else
         "bfc	r11, #28, #4\n\t"
@@ -5826,7 +5826,7 @@ void sc_reduce(byte* s_p)
         "stm	r12!, {r10, r11, lr}\n\t"
         "sub	%[s], %[s], #16\n\t"
         "sub	r12, r12, #32\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r1, #0xa7\n\t"
         "lsl	r1, r1, #8\n\t"
         "orr	r1, r1, #0xed\n\t"
@@ -5835,7 +5835,7 @@ void sc_reduce(byte* s_p)
         "lsl	r1, r1, #8\n\t"
         "orr	r1, r1, #0xe5\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r1, #0x9c\n\t"
         "lsl	r1, r1, #8\n\t"
         "add	r1, r1, #0xe5\n\t"
@@ -5883,7 +5883,7 @@ void sc_reduce(byte* s_p)
         "umlal	r11, lr, r9, r1\n\t"
         "stm	r12!, {r10, r11, lr}\n\t"
         "sub	r12, r12, #32\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r1, #0x5d\n\t"
         "lsl	r1, r1, #8\n\t"
         "orr	r1, r1, #8\n\t"
@@ -5892,7 +5892,7 @@ void sc_reduce(byte* s_p)
         "lsl	r1, r1, #8\n\t"
         "orr	r1, r1, #41\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r1, #0x63\n\t"
         "lsl	r1, r1, #8\n\t"
         "add	r1, r1, #0x29\n\t"
@@ -5940,7 +5940,7 @@ void sc_reduce(byte* s_p)
         "umlal	r11, lr, r9, r1\n\t"
         "stm	r12!, {r10, r11, lr}\n\t"
         "sub	r12, r12, #32\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r1, #0xeb\n\t"
         "lsl	r1, r1, #8\n\t"
         "orr	r1, r1, #33\n\t"
@@ -5949,7 +5949,7 @@ void sc_reduce(byte* s_p)
         "lsl	r1, r1, #8\n\t"
         "orr	r1, r1, #33\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r1, #0x6\n\t"
         "lsl	r1, r1, #8\n\t"
         "add	r1, r1, #0x21\n\t"
@@ -6017,14 +6017,14 @@ void sc_reduce(byte* s_p)
         "sub	r12, r12, #36\n\t"
         "asr	lr, r11, #25\n\t"
         /* Conditionally subtract order starting at bit 125 */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r1, #0xa00000\n\t"
         "lsl	r1, r1, #8\n\t"
         "add	r1, r1, #0x0\n\t"
 #else
         "mov	r1, #0xa0000000\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r2, #0x4b\n\t"
         "lsl	r2, r2, #8\n\t"
         "orr	r2, r2, #0x9e\n\t"
@@ -6033,7 +6033,7 @@ void sc_reduce(byte* s_p)
         "lsl	r2, r2, #8\n\t"
         "orr	r2, r2, #0x7d\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r2, #0xba\n\t"
         "lsl	r2, r2, #8\n\t"
         "add	r2, r2, #0x7d\n\t"
@@ -6042,7 +6042,7 @@ void sc_reduce(byte* s_p)
 #endif
         "movt	r2, #0x4b9e\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r3, #0xcb\n\t"
         "lsl	r3, r3, #8\n\t"
         "orr	r3, r3, #2\n\t"
@@ -6051,7 +6051,7 @@ void sc_reduce(byte* s_p)
         "lsl	r3, r3, #8\n\t"
         "orr	r3, r3, #0x63\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r3, #0x4c\n\t"
         "lsl	r3, r3, #8\n\t"
         "add	r3, r3, #0x63\n\t"
@@ -6060,7 +6060,7 @@ void sc_reduce(byte* s_p)
 #endif
         "movt	r3, #0xcb02\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r4, #0xd4\n\t"
         "lsl	r4, r4, #8\n\t"
         "orr	r4, r4, #0x5e\n\t"
@@ -6069,7 +6069,7 @@ void sc_reduce(byte* s_p)
         "lsl	r4, r4, #8\n\t"
         "orr	r4, r4, #0x9a\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r4, #0xf3\n\t"
         "lsl	r4, r4, #8\n\t"
         "add	r4, r4, #0x9a\n\t"
@@ -6078,7 +6078,7 @@ void sc_reduce(byte* s_p)
 #endif
         "movt	r4, #0xd45e\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r5, #2\n\t"
         "lsl	r5, r5, #8\n\t"
         "orr	r5, r5, #0x9b\n\t"
@@ -6087,7 +6087,7 @@ void sc_reduce(byte* s_p)
         "lsl	r5, r5, #8\n\t"
         "orr	r5, r5, #59\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r5, #0xdf\n\t"
         "lsl	r5, r5, #8\n\t"
         "add	r5, r5, #0x3b\n\t"
@@ -6096,7 +6096,7 @@ void sc_reduce(byte* s_p)
 #endif
         "movt	r5, #0x29b\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r9, #0x20000\n\t"
         "lsl	r9, r9, #8\n\t"
         "add	r9, r9, #0x0\n\t"
@@ -6141,7 +6141,7 @@ void sc_reduce(byte* s_p)
         "orr	r3, r3, r2, lsr #28\n\t"
         "lsl	r2, r2, #4\n\t"
         "orr	r2, r2, r1, lsr #28\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r5, r5, #0xe0000000\n\t"
 #else
         "bfc	r5, #29, #3\n\t"
@@ -6150,7 +6150,7 @@ void sc_reduce(byte* s_p)
         /* Sub product of top 4 words and order */
         "mov	%[s], sp\n\t"
         /*   * -5cf5d3ed */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r1, #0xa3\n\t"
         "lsl	r1, r1, #8\n\t"
         "orr	r1, r1, #10\n\t"
@@ -6159,7 +6159,7 @@ void sc_reduce(byte* s_p)
         "lsl	r1, r1, #8\n\t"
         "orr	r1, r1, #19\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r1, #0x2c\n\t"
         "lsl	r1, r1, #8\n\t"
         "add	r1, r1, #0x13\n\t"
@@ -6186,7 +6186,7 @@ void sc_reduce(byte* s_p)
         "stm	%[s], {r6, r7, r8, r9}\n\t"
         "add	%[s], %[s], #4\n\t"
         /*   * -5812631b */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r1, #0xa7\n\t"
         "lsl	r1, r1, #8\n\t"
         "orr	r1, r1, #0xed\n\t"
@@ -6195,7 +6195,7 @@ void sc_reduce(byte* s_p)
         "lsl	r1, r1, #8\n\t"
         "orr	r1, r1, #0xe5\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r1, #0x9c\n\t"
         "lsl	r1, r1, #8\n\t"
         "add	r1, r1, #0xe5\n\t"
@@ -6222,7 +6222,7 @@ void sc_reduce(byte* s_p)
         "stm	%[s], {r6, r7, r8, r9}\n\t"
         "add	%[s], %[s], #4\n\t"
         /*   * -a2f79cd7 */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r1, #0x5d\n\t"
         "lsl	r1, r1, #8\n\t"
         "orr	r1, r1, #8\n\t"
@@ -6231,7 +6231,7 @@ void sc_reduce(byte* s_p)
         "lsl	r1, r1, #8\n\t"
         "orr	r1, r1, #41\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r1, #0x63\n\t"
         "lsl	r1, r1, #8\n\t"
         "add	r1, r1, #0x29\n\t"
@@ -6258,7 +6258,7 @@ void sc_reduce(byte* s_p)
         "stm	%[s], {r6, r7, r8, r9}\n\t"
         "add	%[s], %[s], #4\n\t"
         /*   * -14def9df */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r1, #0xeb\n\t"
         "lsl	r1, r1, #8\n\t"
         "orr	r1, r1, #33\n\t"
@@ -6267,7 +6267,7 @@ void sc_reduce(byte* s_p)
         "lsl	r1, r1, #8\n\t"
         "orr	r1, r1, #33\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r1, #0x6\n\t"
         "lsl	r1, r1, #8\n\t"
         "add	r1, r1, #0x21\n\t"
@@ -6295,7 +6295,7 @@ void sc_reduce(byte* s_p)
         "add	%[s], %[s], #4\n\t"
         /* Add overflows at 4 * 32 */
         "ldm	%[s], {r6, r7, r8, r9}\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r9, r9, #0xf0000000\n\t"
 #else
         "bfc	r9, #28, #4\n\t"
@@ -6312,7 +6312,7 @@ void sc_reduce(byte* s_p)
         "sbc	r1, r1, r1\n\t"
         "sub	%[s], %[s], #16\n\t"
         "ldm	%[s], {r2, r3, r4, r5}\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r10, #0x5c\n\t"
         "lsl	r10, r10, #8\n\t"
         "orr	r10, r10, #0xf5\n\t"
@@ -6321,7 +6321,7 @@ void sc_reduce(byte* s_p)
         "lsl	r10, r10, #8\n\t"
         "orr	r10, r10, #0xed\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r10, #0xd3\n\t"
         "lsl	r10, r10, #8\n\t"
         "add	r10, r10, #0xed\n\t"
@@ -6330,7 +6330,7 @@ void sc_reduce(byte* s_p)
 #endif
         "movt	r10, #0x5cf5\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r11, #0x58\n\t"
         "lsl	r11, r11, #8\n\t"
         "orr	r11, r11, #18\n\t"
@@ -6339,7 +6339,7 @@ void sc_reduce(byte* s_p)
         "lsl	r11, r11, #8\n\t"
         "orr	r11, r11, #26\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r11, #0x63\n\t"
         "lsl	r11, r11, #8\n\t"
         "add	r11, r11, #0x1a\n\t"
@@ -6348,7 +6348,7 @@ void sc_reduce(byte* s_p)
 #endif
         "movt	r11, #0x5812\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r12, #0xa2\n\t"
         "lsl	r12, r12, #8\n\t"
         "orr	r12, r12, #0xf7\n\t"
@@ -6357,7 +6357,7 @@ void sc_reduce(byte* s_p)
         "lsl	r12, r12, #8\n\t"
         "orr	r12, r12, #0xd6\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r12, #0x9c\n\t"
         "lsl	r12, r12, #8\n\t"
         "add	r12, r12, #0xd6\n\t"
@@ -6366,7 +6366,7 @@ void sc_reduce(byte* s_p)
 #endif
         "movt	r12, #0xa2f7\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	lr, #20\n\t"
         "lsl	lr, lr, #8\n\t"
         "orr	lr, lr, #0xde\n\t"
@@ -6375,7 +6375,7 @@ void sc_reduce(byte* s_p)
         "lsl	lr, lr, #8\n\t"
         "orr	lr, lr, #0xde\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	lr, #0xf9\n\t"
         "lsl	lr, lr, #8\n\t"
         "add	lr, lr, #0xde\n\t"
@@ -6397,7 +6397,7 @@ void sc_reduce(byte* s_p)
         "and	r1, r1, #0x10000000\n\t"
         "adcs	r8, r8, #0\n\t"
         "adc	r9, r9, r1\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r9, r9, #0xf0000000\n\t"
 #else
         "bfc	r9, #28, #4\n\t"
@@ -6440,14 +6440,14 @@ void sc_reduce(byte* s_p)
         "orr	r3, r3, r2, LSR #28\n\t"
         "lsl	r2, r2, #4\n\t"
         "orr	r2, r2, r1, LSR #28\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r9, r9, #0xf0000000\n\t"
 #else
         "bfc	r9, #28, #4\n\t"
 #endif
         "sub	%[s], %[s], #28\n\t"
         /* Add order times bits 504..511 */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r10, #0xa3\n\t"
         "lsl	r10, r10, #8\n\t"
         "orr	r10, r10, #10\n\t"
@@ -6456,7 +6456,7 @@ void sc_reduce(byte* s_p)
         "lsl	r10, r10, #8\n\t"
         "orr	r10, r10, #19\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r10, #0x2c\n\t"
         "lsl	r10, r10, #8\n\t"
         "add	r10, r10, #0x13\n\t"
@@ -6465,7 +6465,7 @@ void sc_reduce(byte* s_p)
 #endif
         "movt	r10, #0xa30a\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r11, #0xa7\n\t"
         "lsl	r11, r11, #8\n\t"
         "orr	r11, r11, #0xed\n\t"
@@ -6474,7 +6474,7 @@ void sc_reduce(byte* s_p)
         "lsl	r11, r11, #8\n\t"
         "orr	r11, r11, #0xe5\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r11, #0x9c\n\t"
         "lsl	r11, r11, #8\n\t"
         "add	r11, r11, #0xe5\n\t"
@@ -6486,7 +6486,7 @@ void sc_reduce(byte* s_p)
         "mov	r1, #0\n\t"
         "umlal	r2, r1, r10, lr\n\t"
         "umaal	r3, r1, r11, lr\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r10, #0x5d\n\t"
         "lsl	r10, r10, #8\n\t"
         "orr	r10, r10, #8\n\t"
@@ -6495,7 +6495,7 @@ void sc_reduce(byte* s_p)
         "lsl	r10, r10, #8\n\t"
         "orr	r10, r10, #41\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r10, #0x63\n\t"
         "lsl	r10, r10, #8\n\t"
         "add	r10, r10, #0x29\n\t"
@@ -6504,7 +6504,7 @@ void sc_reduce(byte* s_p)
 #endif
         "movt	r10, #0x5d08\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r11, #0xeb\n\t"
         "lsl	r11, r11, #8\n\t"
         "orr	r11, r11, #33\n\t"
@@ -6513,7 +6513,7 @@ void sc_reduce(byte* s_p)
         "lsl	r11, r11, #8\n\t"
         "orr	r11, r11, #33\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r11, #0x6\n\t"
         "lsl	r11, r11, #8\n\t"
         "add	r11, r11, #0x21\n\t"
@@ -6534,7 +6534,7 @@ void sc_reduce(byte* s_p)
         "sbc	r9, r9, #0\n\t"
         /* Sub product of top 8 words and order */
         "mov	r12, sp\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r1, #0xa3\n\t"
         "lsl	r1, r1, #8\n\t"
         "orr	r1, r1, #10\n\t"
@@ -6543,7 +6543,7 @@ void sc_reduce(byte* s_p)
         "lsl	r1, r1, #8\n\t"
         "orr	r1, r1, #19\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r1, #0x2c\n\t"
         "lsl	r1, r1, #8\n\t"
         "add	r1, r1, #0x13\n\t"
@@ -6567,7 +6567,7 @@ void sc_reduce(byte* s_p)
         "stm	r12!, {r10, r11}\n\t"
         "ldm	%[s]!, {r10, r11}\n\t"
         "umaal	r10, lr, r8, r1\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r11, r11, #0xf0000000\n\t"
 #else
         "bfc	r11, #28, #4\n\t"
@@ -6576,7 +6576,7 @@ void sc_reduce(byte* s_p)
         "stm	r12!, {r10, r11, lr}\n\t"
         "sub	%[s], %[s], #16\n\t"
         "sub	r12, r12, #32\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r1, #0xa7\n\t"
         "lsl	r1, r1, #8\n\t"
         "orr	r1, r1, #0xed\n\t"
@@ -6585,7 +6585,7 @@ void sc_reduce(byte* s_p)
         "lsl	r1, r1, #8\n\t"
         "orr	r1, r1, #0xe5\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r1, #0x9c\n\t"
         "lsl	r1, r1, #8\n\t"
         "add	r1, r1, #0xe5\n\t"
@@ -6612,7 +6612,7 @@ void sc_reduce(byte* s_p)
         "umaal	r11, lr, r9, r1\n\t"
         "stm	r12!, {r10, r11, lr}\n\t"
         "sub	r12, r12, #32\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r1, #0x5d\n\t"
         "lsl	r1, r1, #8\n\t"
         "orr	r1, r1, #8\n\t"
@@ -6621,7 +6621,7 @@ void sc_reduce(byte* s_p)
         "lsl	r1, r1, #8\n\t"
         "orr	r1, r1, #41\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r1, #0x63\n\t"
         "lsl	r1, r1, #8\n\t"
         "add	r1, r1, #0x29\n\t"
@@ -6648,7 +6648,7 @@ void sc_reduce(byte* s_p)
         "umaal	r11, lr, r9, r1\n\t"
         "stm	r12!, {r10, r11, lr}\n\t"
         "sub	r12, r12, #32\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r1, #0xeb\n\t"
         "lsl	r1, r1, #8\n\t"
         "orr	r1, r1, #33\n\t"
@@ -6657,7 +6657,7 @@ void sc_reduce(byte* s_p)
         "lsl	r1, r1, #8\n\t"
         "orr	r1, r1, #33\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r1, #0x6\n\t"
         "lsl	r1, r1, #8\n\t"
         "add	r1, r1, #0x21\n\t"
@@ -6704,14 +6704,14 @@ void sc_reduce(byte* s_p)
         "sub	r12, r12, #36\n\t"
         "asr	lr, r11, #25\n\t"
         /* Conditionally subtract order starting at bit 125 */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r1, #0xa00000\n\t"
         "lsl	r1, r1, #8\n\t"
         "add	r1, r1, #0x0\n\t"
 #else
         "mov	r1, #0xa0000000\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r2, #0x4b\n\t"
         "lsl	r2, r2, #8\n\t"
         "orr	r2, r2, #0x9e\n\t"
@@ -6720,7 +6720,7 @@ void sc_reduce(byte* s_p)
         "lsl	r2, r2, #8\n\t"
         "orr	r2, r2, #0x7d\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r2, #0xba\n\t"
         "lsl	r2, r2, #8\n\t"
         "add	r2, r2, #0x7d\n\t"
@@ -6729,7 +6729,7 @@ void sc_reduce(byte* s_p)
 #endif
         "movt	r2, #0x4b9e\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r3, #0xcb\n\t"
         "lsl	r3, r3, #8\n\t"
         "orr	r3, r3, #2\n\t"
@@ -6738,7 +6738,7 @@ void sc_reduce(byte* s_p)
         "lsl	r3, r3, #8\n\t"
         "orr	r3, r3, #0x63\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r3, #0x4c\n\t"
         "lsl	r3, r3, #8\n\t"
         "add	r3, r3, #0x63\n\t"
@@ -6747,7 +6747,7 @@ void sc_reduce(byte* s_p)
 #endif
         "movt	r3, #0xcb02\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r4, #0xd4\n\t"
         "lsl	r4, r4, #8\n\t"
         "orr	r4, r4, #0x5e\n\t"
@@ -6756,7 +6756,7 @@ void sc_reduce(byte* s_p)
         "lsl	r4, r4, #8\n\t"
         "orr	r4, r4, #0x9a\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r4, #0xf3\n\t"
         "lsl	r4, r4, #8\n\t"
         "add	r4, r4, #0x9a\n\t"
@@ -6765,7 +6765,7 @@ void sc_reduce(byte* s_p)
 #endif
         "movt	r4, #0xd45e\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r5, #2\n\t"
         "lsl	r5, r5, #8\n\t"
         "orr	r5, r5, #0x9b\n\t"
@@ -6774,7 +6774,7 @@ void sc_reduce(byte* s_p)
         "lsl	r5, r5, #8\n\t"
         "orr	r5, r5, #59\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r5, #0xdf\n\t"
         "lsl	r5, r5, #8\n\t"
         "add	r5, r5, #0x3b\n\t"
@@ -6783,7 +6783,7 @@ void sc_reduce(byte* s_p)
 #endif
         "movt	r5, #0x29b\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r9, #0x20000\n\t"
         "lsl	r9, r9, #8\n\t"
         "add	r9, r9, #0x0\n\t"
@@ -6828,7 +6828,7 @@ void sc_reduce(byte* s_p)
         "orr	r3, r3, r2, lsr #28\n\t"
         "lsl	r2, r2, #4\n\t"
         "orr	r2, r2, r1, lsr #28\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r5, r5, #0xe0000000\n\t"
 #else
         "bfc	r5, #29, #3\n\t"
@@ -6837,7 +6837,7 @@ void sc_reduce(byte* s_p)
         /* Sub product of top 4 words and order */
         "mov	%[s], sp\n\t"
         /*   * -5cf5d3ed */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r1, #0xa3\n\t"
         "lsl	r1, r1, #8\n\t"
         "orr	r1, r1, #10\n\t"
@@ -6846,7 +6846,7 @@ void sc_reduce(byte* s_p)
         "lsl	r1, r1, #8\n\t"
         "orr	r1, r1, #19\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r1, #0x2c\n\t"
         "lsl	r1, r1, #8\n\t"
         "add	r1, r1, #0x13\n\t"
@@ -6864,7 +6864,7 @@ void sc_reduce(byte* s_p)
         "stm	%[s], {r6, r7, r8, r9}\n\t"
         "add	%[s], %[s], #4\n\t"
         /*   * -5812631b */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r1, #0xa7\n\t"
         "lsl	r1, r1, #8\n\t"
         "orr	r1, r1, #0xed\n\t"
@@ -6873,7 +6873,7 @@ void sc_reduce(byte* s_p)
         "lsl	r1, r1, #8\n\t"
         "orr	r1, r1, #0xe5\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r1, #0x9c\n\t"
         "lsl	r1, r1, #8\n\t"
         "add	r1, r1, #0xe5\n\t"
@@ -6891,7 +6891,7 @@ void sc_reduce(byte* s_p)
         "stm	%[s], {r6, r7, r8, r9}\n\t"
         "add	%[s], %[s], #4\n\t"
         /*   * -a2f79cd7 */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r1, #0x5d\n\t"
         "lsl	r1, r1, #8\n\t"
         "orr	r1, r1, #8\n\t"
@@ -6900,7 +6900,7 @@ void sc_reduce(byte* s_p)
         "lsl	r1, r1, #8\n\t"
         "orr	r1, r1, #41\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r1, #0x63\n\t"
         "lsl	r1, r1, #8\n\t"
         "add	r1, r1, #0x29\n\t"
@@ -6918,7 +6918,7 @@ void sc_reduce(byte* s_p)
         "stm	%[s], {r6, r7, r8, r9}\n\t"
         "add	%[s], %[s], #4\n\t"
         /*   * -14def9df */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r1, #0xeb\n\t"
         "lsl	r1, r1, #8\n\t"
         "orr	r1, r1, #33\n\t"
@@ -6927,7 +6927,7 @@ void sc_reduce(byte* s_p)
         "lsl	r1, r1, #8\n\t"
         "orr	r1, r1, #33\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r1, #0x6\n\t"
         "lsl	r1, r1, #8\n\t"
         "add	r1, r1, #0x21\n\t"
@@ -6946,7 +6946,7 @@ void sc_reduce(byte* s_p)
         "add	%[s], %[s], #4\n\t"
         /* Add overflows at 4 * 32 */
         "ldm	%[s], {r6, r7, r8, r9}\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r9, r9, #0xf0000000\n\t"
 #else
         "bfc	r9, #28, #4\n\t"
@@ -6963,7 +6963,7 @@ void sc_reduce(byte* s_p)
         "sbc	r1, r1, r1\n\t"
         "sub	%[s], %[s], #16\n\t"
         "ldm	%[s], {r2, r3, r4, r5}\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r10, #0x5c\n\t"
         "lsl	r10, r10, #8\n\t"
         "orr	r10, r10, #0xf5\n\t"
@@ -6972,7 +6972,7 @@ void sc_reduce(byte* s_p)
         "lsl	r10, r10, #8\n\t"
         "orr	r10, r10, #0xed\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r10, #0xd3\n\t"
         "lsl	r10, r10, #8\n\t"
         "add	r10, r10, #0xed\n\t"
@@ -6981,7 +6981,7 @@ void sc_reduce(byte* s_p)
 #endif
         "movt	r10, #0x5cf5\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r11, #0x58\n\t"
         "lsl	r11, r11, #8\n\t"
         "orr	r11, r11, #18\n\t"
@@ -6990,7 +6990,7 @@ void sc_reduce(byte* s_p)
         "lsl	r11, r11, #8\n\t"
         "orr	r11, r11, #26\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r11, #0x63\n\t"
         "lsl	r11, r11, #8\n\t"
         "add	r11, r11, #0x1a\n\t"
@@ -6999,7 +6999,7 @@ void sc_reduce(byte* s_p)
 #endif
         "movt	r11, #0x5812\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r12, #0xa2\n\t"
         "lsl	r12, r12, #8\n\t"
         "orr	r12, r12, #0xf7\n\t"
@@ -7008,7 +7008,7 @@ void sc_reduce(byte* s_p)
         "lsl	r12, r12, #8\n\t"
         "orr	r12, r12, #0xd6\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r12, #0x9c\n\t"
         "lsl	r12, r12, #8\n\t"
         "add	r12, r12, #0xd6\n\t"
@@ -7017,7 +7017,7 @@ void sc_reduce(byte* s_p)
 #endif
         "movt	r12, #0xa2f7\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	lr, #20\n\t"
         "lsl	lr, lr, #8\n\t"
         "orr	lr, lr, #0xde\n\t"
@@ -7026,7 +7026,7 @@ void sc_reduce(byte* s_p)
         "lsl	lr, lr, #8\n\t"
         "orr	lr, lr, #0xde\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	lr, #0xf9\n\t"
         "lsl	lr, lr, #8\n\t"
         "add	lr, lr, #0xde\n\t"
@@ -7048,7 +7048,7 @@ void sc_reduce(byte* s_p)
         "and	r1, r1, #0x10000000\n\t"
         "adcs	r8, r8, #0\n\t"
         "adc	r9, r9, r1\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r9, r9, #0xf0000000\n\t"
 #else
         "bfc	r9, #28, #4\n\t"
@@ -7063,9 +7063,9 @@ void sc_reduce(byte* s_p)
     );
 }
 
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 #ifdef HAVE_ED25519_SIGN
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
 {
     register byte* s asm ("r0") = (byte*)s_p;
@@ -7447,13 +7447,13 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "orr	%[c], %[c], %[b], LSR #28\n\t"
         "lsl	%[b], %[b], #4\n\t"
         "orr	%[b], %[b], %[a], LSR #28\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r9, r9, #0xf0000000\n\t"
 #else
         "bfc	r9, #28, #4\n\t"
 #endif
         /* Add order times bits 504..507 */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r10, #0xa3\n\t"
         "lsl	r10, r10, #8\n\t"
         "orr	r10, r10, #10\n\t"
@@ -7462,7 +7462,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "lsl	r10, r10, #8\n\t"
         "orr	r10, r10, #19\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r10, #0x2c\n\t"
         "lsl	r10, r10, #8\n\t"
         "add	r10, r10, #0x13\n\t"
@@ -7471,7 +7471,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
 #endif
         "movt	r10, #0xa30a\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r11, #0xa7\n\t"
         "lsl	r11, r11, #8\n\t"
         "orr	r11, r11, #0xed\n\t"
@@ -7480,7 +7480,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "lsl	r11, r11, #8\n\t"
         "orr	r11, r11, #0xe5\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r11, #0x9c\n\t"
         "lsl	r11, r11, #8\n\t"
         "add	r11, r11, #0xe5\n\t"
@@ -7495,7 +7495,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "mov	%[a], #0\n\t"
         "adc	%[a], %[a], #0\n\t"
         "umlal	%[c], %[a], r11, lr\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r10, #0x5d\n\t"
         "lsl	r10, r10, #8\n\t"
         "orr	r10, r10, #8\n\t"
@@ -7504,7 +7504,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "lsl	r10, r10, #8\n\t"
         "orr	r10, r10, #41\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r10, #0x63\n\t"
         "lsl	r10, r10, #8\n\t"
         "add	r10, r10, #0x29\n\t"
@@ -7513,7 +7513,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
 #endif
         "movt	r10, #0x5d08\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r11, #0xeb\n\t"
         "lsl	r11, r11, #8\n\t"
         "orr	r11, r11, #33\n\t"
@@ -7522,7 +7522,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "lsl	r11, r11, #8\n\t"
         "orr	r11, r11, #33\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r11, #0x6\n\t"
         "lsl	r11, r11, #8\n\t"
         "add	r11, r11, #0x21\n\t"
@@ -7549,7 +7549,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "sbc	r9, r9, #0\n\t"
         /* Sub product of top 8 words and order */
         "mov	r12, sp\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[a], #0xa3\n\t"
         "lsl	%[a], %[a], #8\n\t"
         "orr	%[a], %[a], #10\n\t"
@@ -7558,7 +7558,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "lsl	%[a], %[a], #8\n\t"
         "orr	%[a], %[a], #19\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[a], #0x2c\n\t"
         "lsl	%[a], %[a], #8\n\t"
         "add	%[a], %[a], #0x13\n\t"
@@ -7600,7 +7600,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "mov	lr, #0\n\t"
         "adc	lr, lr, #0\n\t"
         "umlal	r10, lr, r8, %[a]\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r11, r11, #0xf0000000\n\t"
 #else
         "bfc	r11, #28, #4\n\t"
@@ -7612,7 +7612,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "stm	r12!, {r10, r11, lr}\n\t"
         "sub	%[s], %[s], #16\n\t"
         "sub	r12, r12, #32\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[a], #0xa7\n\t"
         "lsl	%[a], %[a], #8\n\t"
         "orr	%[a], %[a], #0xed\n\t"
@@ -7621,7 +7621,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "lsl	%[a], %[a], #8\n\t"
         "orr	%[a], %[a], #0xe5\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[a], #0x9c\n\t"
         "lsl	%[a], %[a], #8\n\t"
         "add	%[a], %[a], #0xe5\n\t"
@@ -7669,7 +7669,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "umlal	r11, lr, r9, %[a]\n\t"
         "stm	r12!, {r10, r11, lr}\n\t"
         "sub	r12, r12, #32\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[a], #0x5d\n\t"
         "lsl	%[a], %[a], #8\n\t"
         "orr	%[a], %[a], #8\n\t"
@@ -7678,7 +7678,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "lsl	%[a], %[a], #8\n\t"
         "orr	%[a], %[a], #41\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[a], #0x63\n\t"
         "lsl	%[a], %[a], #8\n\t"
         "add	%[a], %[a], #0x29\n\t"
@@ -7726,7 +7726,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "umlal	r11, lr, r9, %[a]\n\t"
         "stm	r12!, {r10, r11, lr}\n\t"
         "sub	r12, r12, #32\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[a], #0xeb\n\t"
         "lsl	%[a], %[a], #8\n\t"
         "orr	%[a], %[a], #33\n\t"
@@ -7735,7 +7735,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "lsl	%[a], %[a], #8\n\t"
         "orr	%[a], %[a], #33\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[a], #0x6\n\t"
         "lsl	%[a], %[a], #8\n\t"
         "add	%[a], %[a], #0x21\n\t"
@@ -7803,14 +7803,14 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "sub	r12, r12, #36\n\t"
         "asr	lr, r11, #25\n\t"
         /* Conditionally subtract order starting at bit 125 */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[a], #0xa00000\n\t"
         "lsl	%[a], %[a], #8\n\t"
         "add	%[a], %[a], #0x0\n\t"
 #else
         "mov	%[a], #0xa0000000\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[b], #0x4b\n\t"
         "lsl	%[b], %[b], #8\n\t"
         "orr	%[b], %[b], #0x9e\n\t"
@@ -7819,7 +7819,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "lsl	%[b], %[b], #8\n\t"
         "orr	%[b], %[b], #0x7d\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[b], #0xba\n\t"
         "lsl	%[b], %[b], #8\n\t"
         "add	%[b], %[b], #0x7d\n\t"
@@ -7828,7 +7828,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
 #endif
         "movt	%[b], #0x4b9e\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[c], #0xcb\n\t"
         "lsl	%[c], %[c], #8\n\t"
         "orr	%[c], %[c], #2\n\t"
@@ -7837,7 +7837,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "lsl	%[c], %[c], #8\n\t"
         "orr	%[c], %[c], #0x63\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[c], #0x4c\n\t"
         "lsl	%[c], %[c], #8\n\t"
         "add	%[c], %[c], #0x63\n\t"
@@ -7846,7 +7846,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
 #endif
         "movt	%[c], #0xcb02\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r4, #0xd4\n\t"
         "lsl	r4, r4, #8\n\t"
         "orr	r4, r4, #0x5e\n\t"
@@ -7855,7 +7855,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "lsl	r4, r4, #8\n\t"
         "orr	r4, r4, #0x9a\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r4, #0xf3\n\t"
         "lsl	r4, r4, #8\n\t"
         "add	r4, r4, #0x9a\n\t"
@@ -7864,7 +7864,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
 #endif
         "movt	r4, #0xd45e\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r5, #2\n\t"
         "lsl	r5, r5, #8\n\t"
         "orr	r5, r5, #0x9b\n\t"
@@ -7873,7 +7873,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "lsl	r5, r5, #8\n\t"
         "orr	r5, r5, #59\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r5, #0xdf\n\t"
         "lsl	r5, r5, #8\n\t"
         "add	r5, r5, #0x3b\n\t"
@@ -7882,7 +7882,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
 #endif
         "movt	r5, #0x29b\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r9, #0x20000\n\t"
         "lsl	r9, r9, #8\n\t"
         "add	r9, r9, #0x0\n\t"
@@ -7927,7 +7927,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "orr	%[c], %[c], %[b], lsr #28\n\t"
         "lsl	%[b], %[b], #4\n\t"
         "orr	%[b], %[b], %[a], lsr #28\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r5, r5, #0xe0000000\n\t"
 #else
         "bfc	r5, #29, #3\n\t"
@@ -7936,7 +7936,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         /* Sub product of top 4 words and order */
         "mov	%[s], sp\n\t"
         /*   * -5cf5d3ed */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[a], #0xa3\n\t"
         "lsl	%[a], %[a], #8\n\t"
         "orr	%[a], %[a], #10\n\t"
@@ -7945,7 +7945,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "lsl	%[a], %[a], #8\n\t"
         "orr	%[a], %[a], #19\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[a], #0x2c\n\t"
         "lsl	%[a], %[a], #8\n\t"
         "add	%[a], %[a], #0x13\n\t"
@@ -7972,7 +7972,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "stm	%[s], {r6, r7, r8, r9}\n\t"
         "add	%[s], %[s], #4\n\t"
         /*   * -5812631b */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[a], #0xa7\n\t"
         "lsl	%[a], %[a], #8\n\t"
         "orr	%[a], %[a], #0xed\n\t"
@@ -7981,7 +7981,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "lsl	%[a], %[a], #8\n\t"
         "orr	%[a], %[a], #0xe5\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[a], #0x9c\n\t"
         "lsl	%[a], %[a], #8\n\t"
         "add	%[a], %[a], #0xe5\n\t"
@@ -8008,7 +8008,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "stm	%[s], {r6, r7, r8, r9}\n\t"
         "add	%[s], %[s], #4\n\t"
         /*   * -a2f79cd7 */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[a], #0x5d\n\t"
         "lsl	%[a], %[a], #8\n\t"
         "orr	%[a], %[a], #8\n\t"
@@ -8017,7 +8017,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "lsl	%[a], %[a], #8\n\t"
         "orr	%[a], %[a], #41\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[a], #0x63\n\t"
         "lsl	%[a], %[a], #8\n\t"
         "add	%[a], %[a], #0x29\n\t"
@@ -8044,7 +8044,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "stm	%[s], {r6, r7, r8, r9}\n\t"
         "add	%[s], %[s], #4\n\t"
         /*   * -14def9df */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[a], #0xeb\n\t"
         "lsl	%[a], %[a], #8\n\t"
         "orr	%[a], %[a], #33\n\t"
@@ -8053,7 +8053,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "lsl	%[a], %[a], #8\n\t"
         "orr	%[a], %[a], #33\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[a], #0x6\n\t"
         "lsl	%[a], %[a], #8\n\t"
         "add	%[a], %[a], #0x21\n\t"
@@ -8081,7 +8081,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "add	%[s], %[s], #4\n\t"
         /* Add overflows at 4 * 32 */
         "ldm	%[s], {r6, r7, r8, r9}\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r9, r9, #0xf0000000\n\t"
 #else
         "bfc	r9, #28, #4\n\t"
@@ -8098,7 +8098,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "sbc	%[a], %[a], %[a]\n\t"
         "sub	%[s], %[s], #16\n\t"
         "ldm	%[s], {%[b], %[c], r4, r5}\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r10, #0x5c\n\t"
         "lsl	r10, r10, #8\n\t"
         "orr	r10, r10, #0xf5\n\t"
@@ -8107,7 +8107,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "lsl	r10, r10, #8\n\t"
         "orr	r10, r10, #0xed\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r10, #0xd3\n\t"
         "lsl	r10, r10, #8\n\t"
         "add	r10, r10, #0xed\n\t"
@@ -8116,7 +8116,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
 #endif
         "movt	r10, #0x5cf5\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r11, #0x58\n\t"
         "lsl	r11, r11, #8\n\t"
         "orr	r11, r11, #18\n\t"
@@ -8125,7 +8125,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "lsl	r11, r11, #8\n\t"
         "orr	r11, r11, #26\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r11, #0x63\n\t"
         "lsl	r11, r11, #8\n\t"
         "add	r11, r11, #0x1a\n\t"
@@ -8134,7 +8134,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
 #endif
         "movt	r11, #0x5812\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r12, #0xa2\n\t"
         "lsl	r12, r12, #8\n\t"
         "orr	r12, r12, #0xf7\n\t"
@@ -8143,7 +8143,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "lsl	r12, r12, #8\n\t"
         "orr	r12, r12, #0xd6\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r12, #0x9c\n\t"
         "lsl	r12, r12, #8\n\t"
         "add	r12, r12, #0xd6\n\t"
@@ -8152,7 +8152,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
 #endif
         "movt	r12, #0xa2f7\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	lr, #20\n\t"
         "lsl	lr, lr, #8\n\t"
         "orr	lr, lr, #0xde\n\t"
@@ -8161,7 +8161,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "lsl	lr, lr, #8\n\t"
         "orr	lr, lr, #0xde\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	lr, #0xf9\n\t"
         "lsl	lr, lr, #8\n\t"
         "add	lr, lr, #0xde\n\t"
@@ -8183,7 +8183,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "and	%[a], %[a], #0x10000000\n\t"
         "adcs	r8, r8, #0\n\t"
         "adc	r9, r9, %[a]\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r9, r9, #0xf0000000\n\t"
 #else
         "bfc	r9, #28, #4\n\t"
@@ -8360,13 +8360,13 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "orr	%[c], %[c], %[b], LSR #28\n\t"
         "lsl	%[b], %[b], #4\n\t"
         "orr	%[b], %[b], %[a], LSR #28\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r9, r9, #0xf0000000\n\t"
 #else
         "bfc	r9, #28, #4\n\t"
 #endif
         /* Add order times bits 504..507 */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r10, #0xa3\n\t"
         "lsl	r10, r10, #8\n\t"
         "orr	r10, r10, #10\n\t"
@@ -8375,7 +8375,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "lsl	r10, r10, #8\n\t"
         "orr	r10, r10, #19\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r10, #0x2c\n\t"
         "lsl	r10, r10, #8\n\t"
         "add	r10, r10, #0x13\n\t"
@@ -8384,7 +8384,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
 #endif
         "movt	r10, #0xa30a\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r11, #0xa7\n\t"
         "lsl	r11, r11, #8\n\t"
         "orr	r11, r11, #0xed\n\t"
@@ -8393,7 +8393,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "lsl	r11, r11, #8\n\t"
         "orr	r11, r11, #0xe5\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r11, #0x9c\n\t"
         "lsl	r11, r11, #8\n\t"
         "add	r11, r11, #0xe5\n\t"
@@ -8405,7 +8405,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "mov	%[a], #0\n\t"
         "umlal	%[b], %[a], r10, lr\n\t"
         "umaal	%[c], %[a], r11, lr\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r10, #0x5d\n\t"
         "lsl	r10, r10, #8\n\t"
         "orr	r10, r10, #8\n\t"
@@ -8414,7 +8414,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "lsl	r10, r10, #8\n\t"
         "orr	r10, r10, #41\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r10, #0x63\n\t"
         "lsl	r10, r10, #8\n\t"
         "add	r10, r10, #0x29\n\t"
@@ -8423,7 +8423,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
 #endif
         "movt	r10, #0x5d08\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r11, #0xeb\n\t"
         "lsl	r11, r11, #8\n\t"
         "orr	r11, r11, #33\n\t"
@@ -8432,7 +8432,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "lsl	r11, r11, #8\n\t"
         "orr	r11, r11, #33\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r11, #0x6\n\t"
         "lsl	r11, r11, #8\n\t"
         "add	r11, r11, #0x21\n\t"
@@ -8453,7 +8453,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "sbc	r9, r9, #0\n\t"
         /* Sub product of top 8 words and order */
         "mov	r12, sp\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[a], #0xa3\n\t"
         "lsl	%[a], %[a], #8\n\t"
         "orr	%[a], %[a], #10\n\t"
@@ -8462,7 +8462,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "lsl	%[a], %[a], #8\n\t"
         "orr	%[a], %[a], #19\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[a], #0x2c\n\t"
         "lsl	%[a], %[a], #8\n\t"
         "add	%[a], %[a], #0x13\n\t"
@@ -8486,7 +8486,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "stm	r12!, {r10, r11}\n\t"
         "ldm	%[s]!, {r10, r11}\n\t"
         "umaal	r10, lr, r8, %[a]\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r11, r11, #0xf0000000\n\t"
 #else
         "bfc	r11, #28, #4\n\t"
@@ -8495,7 +8495,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "stm	r12!, {r10, r11, lr}\n\t"
         "sub	%[s], %[s], #16\n\t"
         "sub	r12, r12, #32\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[a], #0xa7\n\t"
         "lsl	%[a], %[a], #8\n\t"
         "orr	%[a], %[a], #0xed\n\t"
@@ -8504,7 +8504,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "lsl	%[a], %[a], #8\n\t"
         "orr	%[a], %[a], #0xe5\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[a], #0x9c\n\t"
         "lsl	%[a], %[a], #8\n\t"
         "add	%[a], %[a], #0xe5\n\t"
@@ -8531,7 +8531,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "umaal	r11, lr, r9, %[a]\n\t"
         "stm	r12!, {r10, r11, lr}\n\t"
         "sub	r12, r12, #32\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[a], #0x5d\n\t"
         "lsl	%[a], %[a], #8\n\t"
         "orr	%[a], %[a], #8\n\t"
@@ -8540,7 +8540,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "lsl	%[a], %[a], #8\n\t"
         "orr	%[a], %[a], #41\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[a], #0x63\n\t"
         "lsl	%[a], %[a], #8\n\t"
         "add	%[a], %[a], #0x29\n\t"
@@ -8567,7 +8567,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "umaal	r11, lr, r9, %[a]\n\t"
         "stm	r12!, {r10, r11, lr}\n\t"
         "sub	r12, r12, #32\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[a], #0xeb\n\t"
         "lsl	%[a], %[a], #8\n\t"
         "orr	%[a], %[a], #33\n\t"
@@ -8576,7 +8576,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "lsl	%[a], %[a], #8\n\t"
         "orr	%[a], %[a], #33\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[a], #0x6\n\t"
         "lsl	%[a], %[a], #8\n\t"
         "add	%[a], %[a], #0x21\n\t"
@@ -8623,14 +8623,14 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "sub	r12, r12, #36\n\t"
         "asr	lr, r11, #25\n\t"
         /* Conditionally subtract order starting at bit 125 */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[a], #0xa00000\n\t"
         "lsl	%[a], %[a], #8\n\t"
         "add	%[a], %[a], #0x0\n\t"
 #else
         "mov	%[a], #0xa0000000\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[b], #0x4b\n\t"
         "lsl	%[b], %[b], #8\n\t"
         "orr	%[b], %[b], #0x9e\n\t"
@@ -8639,7 +8639,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "lsl	%[b], %[b], #8\n\t"
         "orr	%[b], %[b], #0x7d\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[b], #0xba\n\t"
         "lsl	%[b], %[b], #8\n\t"
         "add	%[b], %[b], #0x7d\n\t"
@@ -8648,7 +8648,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
 #endif
         "movt	%[b], #0x4b9e\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[c], #0xcb\n\t"
         "lsl	%[c], %[c], #8\n\t"
         "orr	%[c], %[c], #2\n\t"
@@ -8657,7 +8657,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "lsl	%[c], %[c], #8\n\t"
         "orr	%[c], %[c], #0x63\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[c], #0x4c\n\t"
         "lsl	%[c], %[c], #8\n\t"
         "add	%[c], %[c], #0x63\n\t"
@@ -8666,7 +8666,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
 #endif
         "movt	%[c], #0xcb02\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r4, #0xd4\n\t"
         "lsl	r4, r4, #8\n\t"
         "orr	r4, r4, #0x5e\n\t"
@@ -8675,7 +8675,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "lsl	r4, r4, #8\n\t"
         "orr	r4, r4, #0x9a\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r4, #0xf3\n\t"
         "lsl	r4, r4, #8\n\t"
         "add	r4, r4, #0x9a\n\t"
@@ -8684,7 +8684,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
 #endif
         "movt	r4, #0xd45e\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r5, #2\n\t"
         "lsl	r5, r5, #8\n\t"
         "orr	r5, r5, #0x9b\n\t"
@@ -8693,7 +8693,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "lsl	r5, r5, #8\n\t"
         "orr	r5, r5, #59\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r5, #0xdf\n\t"
         "lsl	r5, r5, #8\n\t"
         "add	r5, r5, #0x3b\n\t"
@@ -8702,7 +8702,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
 #endif
         "movt	r5, #0x29b\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r9, #0x20000\n\t"
         "lsl	r9, r9, #8\n\t"
         "add	r9, r9, #0x0\n\t"
@@ -8747,7 +8747,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "orr	%[c], %[c], %[b], lsr #28\n\t"
         "lsl	%[b], %[b], #4\n\t"
         "orr	%[b], %[b], %[a], lsr #28\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r5, r5, #0xe0000000\n\t"
 #else
         "bfc	r5, #29, #3\n\t"
@@ -8756,7 +8756,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         /* Sub product of top 4 words and order */
         "mov	%[s], sp\n\t"
         /*   * -5cf5d3ed */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[a], #0xa3\n\t"
         "lsl	%[a], %[a], #8\n\t"
         "orr	%[a], %[a], #10\n\t"
@@ -8765,7 +8765,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "lsl	%[a], %[a], #8\n\t"
         "orr	%[a], %[a], #19\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[a], #0x2c\n\t"
         "lsl	%[a], %[a], #8\n\t"
         "add	%[a], %[a], #0x13\n\t"
@@ -8783,7 +8783,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "stm	%[s], {r6, r7, r8, r9}\n\t"
         "add	%[s], %[s], #4\n\t"
         /*   * -5812631b */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[a], #0xa7\n\t"
         "lsl	%[a], %[a], #8\n\t"
         "orr	%[a], %[a], #0xed\n\t"
@@ -8792,7 +8792,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "lsl	%[a], %[a], #8\n\t"
         "orr	%[a], %[a], #0xe5\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[a], #0x9c\n\t"
         "lsl	%[a], %[a], #8\n\t"
         "add	%[a], %[a], #0xe5\n\t"
@@ -8810,7 +8810,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "stm	%[s], {r6, r7, r8, r9}\n\t"
         "add	%[s], %[s], #4\n\t"
         /*   * -a2f79cd7 */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[a], #0x5d\n\t"
         "lsl	%[a], %[a], #8\n\t"
         "orr	%[a], %[a], #8\n\t"
@@ -8819,7 +8819,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "lsl	%[a], %[a], #8\n\t"
         "orr	%[a], %[a], #41\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[a], #0x63\n\t"
         "lsl	%[a], %[a], #8\n\t"
         "add	%[a], %[a], #0x29\n\t"
@@ -8837,7 +8837,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "stm	%[s], {r6, r7, r8, r9}\n\t"
         "add	%[s], %[s], #4\n\t"
         /*   * -14def9df */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[a], #0xeb\n\t"
         "lsl	%[a], %[a], #8\n\t"
         "orr	%[a], %[a], #33\n\t"
@@ -8846,7 +8846,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "lsl	%[a], %[a], #8\n\t"
         "orr	%[a], %[a], #33\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	%[a], #0x6\n\t"
         "lsl	%[a], %[a], #8\n\t"
         "add	%[a], %[a], #0x21\n\t"
@@ -8865,7 +8865,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "add	%[s], %[s], #4\n\t"
         /* Add overflows at 4 * 32 */
         "ldm	%[s], {r6, r7, r8, r9}\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r9, r9, #0xf0000000\n\t"
 #else
         "bfc	r9, #28, #4\n\t"
@@ -8882,7 +8882,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "sbc	%[a], %[a], %[a]\n\t"
         "sub	%[s], %[s], #16\n\t"
         "ldm	%[s], {%[b], %[c], r4, r5}\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r10, #0x5c\n\t"
         "lsl	r10, r10, #8\n\t"
         "orr	r10, r10, #0xf5\n\t"
@@ -8891,7 +8891,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "lsl	r10, r10, #8\n\t"
         "orr	r10, r10, #0xed\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r10, #0xd3\n\t"
         "lsl	r10, r10, #8\n\t"
         "add	r10, r10, #0xed\n\t"
@@ -8900,7 +8900,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
 #endif
         "movt	r10, #0x5cf5\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r11, #0x58\n\t"
         "lsl	r11, r11, #8\n\t"
         "orr	r11, r11, #18\n\t"
@@ -8909,7 +8909,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "lsl	r11, r11, #8\n\t"
         "orr	r11, r11, #26\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r11, #0x63\n\t"
         "lsl	r11, r11, #8\n\t"
         "add	r11, r11, #0x1a\n\t"
@@ -8918,7 +8918,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
 #endif
         "movt	r11, #0x5812\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r12, #0xa2\n\t"
         "lsl	r12, r12, #8\n\t"
         "orr	r12, r12, #0xf7\n\t"
@@ -8927,7 +8927,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "lsl	r12, r12, #8\n\t"
         "orr	r12, r12, #0xd6\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	r12, #0x9c\n\t"
         "lsl	r12, r12, #8\n\t"
         "add	r12, r12, #0xd6\n\t"
@@ -8936,7 +8936,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
 #endif
         "movt	r12, #0xa2f7\n\t"
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	lr, #20\n\t"
         "lsl	lr, lr, #8\n\t"
         "orr	lr, lr, #0xde\n\t"
@@ -8945,7 +8945,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "lsl	lr, lr, #8\n\t"
         "orr	lr, lr, #0xde\n\t"
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "mov	lr, #0xf9\n\t"
         "lsl	lr, lr, #8\n\t"
         "add	lr, lr, #0xde\n\t"
@@ -8967,7 +8967,7 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
         "and	%[a], %[a], #0x10000000\n\t"
         "adcs	r8, r8, #0\n\t"
         "adc	r9, r9, %[a]\n\t"
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "bic	r9, r9, #0xf0000000\n\t"
 #else
         "bfc	r9, #28, #4\n\t"
@@ -8989,15 +8989,15 @@ void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
     );
 }
 
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 #endif /* HAVE_ED25519_SIGN */
 #endif /* HAVE_ED25519 */
 
 #endif /* !CURVE25519_SMALL || !ED25519_SMALL */
 #endif /* HAVE_CURVE25519 || HAVE_ED25519 */
 #endif /* !__aarch64__ && __arm__ && !__thumb__ */
-#endif /* WOLFSSL_ARMASM */
+#endif /* CI_ARMASM */
 #endif /* !defined(__aarch64__) && defined(__arm__) && !defined(__thumb__) */
-#endif /* WOLFSSL_ARMASM */
+#endif /* CI_ARMASM */
 
-#endif /* WOLFSSL_ARMASM_INLINE */
+#endif /* CI_ARMASM_INLINE */

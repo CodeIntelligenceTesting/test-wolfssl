@@ -8,8 +8,8 @@
 
 CERT_DIR="$PWD/$(dirname "$0")/../certs"
 
-if ! test -n "$WOLFSSL_OPENSSL_TEST"; then
-    echo "WOLFSSL_OPENSSL_TEST NOT set, won't run"
+if ! test -n "$CI_OPENSSL_TEST"; then
+    echo "CI_OPENSSL_TEST NOT set, won't run"
     exit 77
 fi
 
@@ -28,7 +28,7 @@ elif [ "${AM_BWRAPPED-}" != "yes" ]; then
     unset AM_BWRAPPED
 fi
 
-echo "WOLFSSL_OPENSSL_TEST set, running test..."
+echo "CI_OPENSSL_TEST set, running test..."
 
 # need a unique port since may run the same time as testsuite
 generate_port() {
@@ -54,13 +54,13 @@ ecdsa_openssl_pid=$no_pid
 ed25519_openssl_pid=$no_pid
 ed448_openssl_pid=$no_pid
 tls13_psk_openssl_pid=$no_pid
-wolfssl_pid=$no_pid
-ecdh_wolfssl_pid=$no_pid
-ecdsa_wolfssl_pid=$no_pid
-ed25519_wolfssl_pid=$no_pid
-ed448_wolfssl_pid=$no_pid
-tls13_psk_wolfssl_pid=$no_pid
-anon_wolfssl_pid=$no_pid
+ci_pid=$no_pid
+ecdh_ci_pid=$no_pid
+ecdsa_ci_pid=$no_pid
+ed25519_ci_pid=$no_pid
+ed448_ci_pid=$no_pid
+tls13_psk_ci_pid=$no_pid
+anon_ci_pid=$no_pid
 wolf_cases_tested=0
 wolf_cases_total=0
 counter=0
@@ -69,8 +69,8 @@ versionName="Invalid"
 if [ "$OPENSSL" = "" ]; then
     OPENSSL=openssl
 fi
-WOLFSSL_SERVER=./examples/server/server
-WOLFSSL_CLIENT=./examples/client/client
+CI_SERVER=./examples/server/server
+CI_CLIENT=./examples/client/client
 
 version_name() {
     case $version in "0")
@@ -139,7 +139,7 @@ check_process_running() {
 # Start an OpenSSL server
 #
 start_openssl_server() {
-    if [ "$wolfssl_client_avail" = "" ]
+    if [ "$ci_client_avail" = "" ]
     then
         return
     fi
@@ -211,29 +211,29 @@ start_openssl_server() {
 }
 
 #
-# Start a wolfSSL server
+# Start a cI server
 #
-start_wolfssl_server() {
-    if [ "$wolfssl_server_avail" = "" ]
+start_ci_server() {
+    if [ "$ci_server_avail" = "" ]
     then
-        echo "# wolfSSL server not available"
+        echo "# cI server not available"
         return
     fi
 
-    wolfssl_cert=""
-    wolfssl_key=""
-    wolfssl_caCert=""
+    ci_cert=""
+    ci_key=""
+    ci_caCert=""
     if [ "$cert_file" != "" ]
     then
-        wolfssl_cert="-c$cert_file"
+        ci_cert="-c$cert_file"
     fi
     if [ "$key_file" != "" ]
     then
-        wolfssl_key="-k$key_file"
+        ci_key="-k$key_file"
     fi
     if [ "$ca_file" != "" ]
     then
-        wolfssl_caCert="-A$ca_file"
+        ci_caCert="-A$ca_file"
     fi
 
     generate_port
@@ -241,11 +241,11 @@ start_wolfssl_server() {
     found_free_port=0
     counter=0
     while [ "$counter" -lt 20 ]; do
-        echo -e "\n# Trying to start $wolfssl_suite wolfSSL server on port $server_port..."
+        echo -e "\n# Trying to start $ci_suite cI server on port $server_port..."
 
         echo "#"
-        echo "# $WOLFSSL_SERVER -p $server_port -g -v d -x -i $psk $crl -l ALL \"$wolfssl_cert\" \"$wolfssl_key\" \"$wolfssl_caCert\""
-        $WOLFSSL_SERVER -p $server_port -g -v d -x -i $psk $crl -l ALL "$wolfssl_cert" "$wolfssl_key" "$wolfssl_caCert" &
+        echo "# $CI_SERVER -p $server_port -g -v d -x -i $psk $crl -l ALL \"$ci_cert\" \"$ci_key\" \"$ci_caCert\""
+        $CI_SERVER -p $server_port -g -v d -x -i $psk $crl -l ALL "$ci_cert" "$ci_key" "$ci_caCert" &
         server_pid=$!
         # wait to see if server successfully starts before continuing
         sleep 0.1
@@ -253,7 +253,7 @@ start_wolfssl_server() {
         check_process_running
         if [ "$PS_EXIT" = "0" ]
         then
-            echo "wolfSSL server started successfully on port $server_port"
+            echo "cI server started successfully on port $server_port"
             found_free_port=1
             break
         else
@@ -271,7 +271,7 @@ start_wolfssl_server() {
         exit 1
     fi
 
-    servers="$servers wolfSSL_$wolfssl_suite:$server_pid:$server_port"
+    servers="$servers cI_$ci_suite:$server_pid:$server_port"
 }
 
 check_server_ready() {
@@ -300,44 +300,44 @@ check_server_ready() {
 }
 
 #
-# Run wolfSSL client against OpenSSL server
+# Run cI client against OpenSSL server
 #
-do_wolfssl_client() {
-    if [ "$wolfssl_client_avail" = "" ]
+do_ci_client() {
+    if [ "$ci_client_avail" = "" ]
     then
         return
     fi
 
-    wolfssl_cert=""
-    wolfssl_key=""
-    wolfssl_caCert=""
+    ci_cert=""
+    ci_key=""
+    ci_caCert=""
     if [ "$cert" != "" ]
     then
-        wolfssl_cert="-c$cert"
+        ci_cert="-c$cert"
     fi
     if [ "$key" != "" ]
     then
-        wolfssl_key="-k$key"
+        ci_key="-k$key"
     fi
     if [ "$caCert" != "" ]
     then
-        wolfssl_caCert="-A$caCert"
+        ci_caCert="-A$caCert"
     fi
-    wolfssl_resume="-r"
+    ci_resume="-r"
     if [ "$openssl_psk_resume_bug" != "" -a "$tls13_suite" != "" ]
     then
-        wolfssl_resume=
+        ci_resume=
     fi
     if [ "$version" != "5" -a "$version" != "" ]
     then
         echo "#"
-        echo "# $WOLFSSL_CLIENT -p $port -g $wolfssl_resume -l $wolfSuite -v $version $psk $adh \"$wolfssl_cert\" \"$wolfssl_key\" \"$wolfssl_caCert\" $crl"
-        $WOLFSSL_CLIENT -p $port -g $wolfssl_resume -l $wolfSuite -v $version $psk $adh "$wolfssl_cert" "$wolfssl_key" "$wolfssl_caCert" $crl
+        echo "# $CI_CLIENT -p $port -g $ci_resume -l $wolfSuite -v $version $psk $adh \"$ci_cert\" \"$ci_key\" \"$ci_caCert\" $crl"
+        $CI_CLIENT -p $port -g $ci_resume -l $wolfSuite -v $version $psk $adh "$ci_cert" "$ci_key" "$ci_caCert" $crl
     else
         echo "#"
-        echo "# $WOLFSSL_CLIENT -p $port -g $wolfssl_resume -l $wolfSuite $psk $adh \"$wolfssl_cert\" \"$wolfssl_key\" \"$wolfssl_caCert\" $crl"
+        echo "# $CI_CLIENT -p $port -g $ci_resume -l $wolfSuite $psk $adh \"$ci_cert\" \"$ci_key\" \"$ci_caCert\" $crl"
         # do all versions
-        $WOLFSSL_CLIENT -p $port -g $wolfssl_resume -l $wolfSuite $psk $adh "$wolfssl_cert" "$wolfssl_key" "$wolfssl_caCert" $crl
+        $CI_CLIENT -p $port -g $ci_resume -l $wolfSuite $psk $adh "$ci_cert" "$ci_key" "$ci_caCert" $crl
     fi
 
     client_result=$?
@@ -352,10 +352,10 @@ do_wolfssl_client() {
 }
 
 #
-# Run OpenSSL client against wolfSSL server
+# Run OpenSSL client against cI server
 #
 do_openssl_client() {
-    if [ "$wolfssl_server_avail" = "" ]
+    if [ "$ci_server_avail" = "" ]
     then
         return
     fi
@@ -410,7 +410,7 @@ OIFS=$IFS # store old separator to reset
 # Start
 #
 echo
-echo "wolfSSL configuration:"
+echo "cI configuration:"
 ./config.status --config
 echo
 echo "OpenSSL version:"
@@ -436,12 +436,12 @@ case "$currentDir" in
     cd ..
     ;;
 esac
-echo -e "\nChecking for wolfSSL client - needed for cipher list"
-wolfssl_client_avail=`$WOLFSSL_CLIENT -?`
-case $wolfssl_client_avail in
+echo -e "\nChecking for cI client - needed for cipher list"
+ci_client_avail=`$CI_CLIENT -?`
+case $ci_client_avail in
 *"Client not compiled in!"*)
-    wolfssl_client_avail=
-    echo >&2 "Requires wolfSSL client, but it's not built.  Ending."
+    ci_client_avail=
+    echo >&2 "Requires cI client, but it's not built.  Ending."
     do_cleanup
     exit 0
     ;;
@@ -458,17 +458,17 @@ case $openssl_version in
     ;;
 esac
 
-# check for wolfssl server
-wolfssl_server_avail=`$WOLFSSL_SERVER -?`
-case $wolfssl_server_avail in
+# check for ci server
+ci_server_avail=`$CI_SERVER -?`
+case $ci_server_avail in
 *"Server not compiled in!"*)
-    wolfssl_server_avail=
+    ci_server_avail=
     ;;
 esac
-# get wolfssl ciphers
-wolf_ciphers=`$WOLFSSL_CLIENT -e`
-# get wolfssl supported versions
-wolf_versions=`$WOLFSSL_CLIENT -V`
+# get ci ciphers
+wolf_ciphers=`$CI_CLIENT -e`
+# get ci supported versions
+wolf_versions=`$CI_CLIENT -V`
 wolf_versions="${wolf_versions}:5" #5 will test without -v flag
 
 OIFS="$IFS" # store old separator to reset
@@ -490,8 +490,8 @@ IFS="$OIFS" #restore separator
 # Start OpenSSL servers
 #
 
-# Check for certificate support in wolfSSL
-wolf_certs=`$WOLFSSL_CLIENT -? 2>&1`
+# Check for certificate support in cI
+wolf_certs=`$CI_CLIENT -? 2>&1`
 case $wolf_certs in
 *"cert"*)
     ;;
@@ -503,44 +503,44 @@ esac
 if [ "$wolf_certs" != "" ]
 then
     echo
-    # Check if RSA certificates supported in wolfSSL
-    wolf_rsa=`$WOLFSSL_CLIENT -A "${CERT_DIR}/ca-cert.pem" 2>&1`
+    # Check if RSA certificates supported in cI
+    wolf_rsa=`$CI_CLIENT -A "${CERT_DIR}/ca-cert.pem" 2>&1`
     case $wolf_rsa in
     *"ca file"*)
-        echo "wolfSSL does not support RSA"
+        echo "cI does not support RSA"
         wolf_rsa=""
         ;;
     *)
         ;;
     esac
     if [ "$wolf_rsa" != "" ]; then
-        echo "wolfSSL supports RSA"
+        echo "cI supports RSA"
     fi
-    # Check if ECC certificates supported in wolfSSL
-    wolf_ecc=`$WOLFSSL_CLIENT -A "${CERT_DIR}/ca-ecc-cert.pem" 2>&1`
+    # Check if ECC certificates supported in cI
+    wolf_ecc=`$CI_CLIENT -A "${CERT_DIR}/ca-ecc-cert.pem" 2>&1`
     case $wolf_ecc in
     *"ca file"*)
-        echo "wolfSSL does not support ECDSA"
+        echo "cI does not support ECDSA"
         wolf_ecc=""
         ;;
     *)
         ;;
     esac
     if [ "$wolf_ecc" != "" ]; then
-        echo "wolfSSL supports ECDSA"
+        echo "cI supports ECDSA"
     fi
-    # Check if Ed25519 certificates supported in wolfSSL
-    wolf_ed25519=`$WOLFSSL_CLIENT -A "${CERT_DIR}/ed25519/root-ed25519.pem" 2>&1`
+    # Check if Ed25519 certificates supported in cI
+    wolf_ed25519=`$CI_CLIENT -A "${CERT_DIR}/ed25519/root-ed25519.pem" 2>&1`
     case $wolf_ed25519 in
     *"ca file"*)
-        echo "wolfSSL does not support Ed25519"
+        echo "cI does not support Ed25519"
         wolf_ed25519=""
         ;;
     *)
         ;;
     esac
     if [ "$wolf_ed25519" != "" ]; then
-        echo "wolfSSL supports Ed25519"
+        echo "cI supports Ed25519"
     fi
     # Check if Ed25519 certificates supported in OpenSSL
     openssl_ed25519=`$OPENSSL s_client -cert "${CERT_DIR}/ed25519/client-ed25519.pem" -key "${CERT_DIR}/ed25519/client-ed25519-priv.pem" 2>&1`
@@ -555,18 +555,18 @@ then
     if [ "$wolf_ed25519" != "" ]; then
         echo "OpenSSL supports Ed25519"
     fi
-    # Check if Ed448 certificates supported in wolfSSL
-    wolf_ed448=`$WOLFSSL_CLIENT -A "${CERT_DIR}/ed448/root-ed448.pem" 2>&1`
+    # Check if Ed448 certificates supported in cI
+    wolf_ed448=`$CI_CLIENT -A "${CERT_DIR}/ed448/root-ed448.pem" 2>&1`
     case $wolf_ed448 in
     *"ca file"*)
-        echo "wolfSSL does not support Ed448"
+        echo "cI does not support Ed448"
         wolf_ed448=""
         ;;
     *)
         ;;
     esac
     if [ "$wolf_ed448" != "" ]; then
-        echo "wolfSSL supports Ed448"
+        echo "cI supports Ed448"
     fi
     # Check if Ed448 certificates supported in OpenSSL
     openssl_ed448=`$OPENSSL s_client -cert "${CERT_DIR}/ed448/client-ed448.pem" -key "${CERT_DIR}/ed448/client-ed448-priv.pem" 2>&1`
@@ -604,7 +604,7 @@ case $openssl_nodhe in
     ;;
 esac
 
-# Check suites to determine support in wolfSSL
+# Check suites to determine support in cI
 OIFS="$IFS" # store old separator to reset
 IFS=: # set delimiter
 for wolfSuite in $wolf_ciphers; do
@@ -654,7 +654,7 @@ esac
 # TLSv1 -> TLSv1.2 PSK secret
 psk_hex="1a2b3c4d"
 
-# If RSA cipher suites supported in wolfSSL then start servers
+# If RSA cipher suites supported in cI then start servers
 if [ "$wolf_rsa" != "" -o "$wolf_tls_psk" != "" ]
 then
     if [ "$wolf_rsa" != "" ]
@@ -673,19 +673,19 @@ then
     openssl_port=$server_port
     openssl_pid=$server_pid
 
-    wolfssl_suite="RSA"
+    ci_suite="RSA"
     if [ "$wolf_tls_psk" != "" ]
     then
         psk="-j"
     fi
 echo "cert_file=$cert_file"
-    start_wolfssl_server
+    start_ci_server
     psk=
-    wolfssl_port=$server_port
-    wolfssl_pid=$server_pid
+    ci_port=$server_port
+    ci_pid=$server_pid
 fi
 
-# If ECDH-RSA cipher suites supported in wolfSSL then start servers
+# If ECDH-RSA cipher suites supported in cI then start servers
 if [ "$wolf_ecdh_rsa" != "" ]
 then
     cert_file="${CERT_DIR}/server-ecc-rsa.pem"
@@ -697,10 +697,10 @@ then
     ecdh_openssl_port=$server_port
     ecdh_openssl_pid=$server_pid
 
-    wolfssl_suite="ECDH-RSA"
-    start_wolfssl_server
-    ecdh_wolfssl_port=$server_port
-    ecdh_wolfssl_pid=$server_pid
+    ci_suite="ECDH-RSA"
+    start_ci_server
+    ecdh_ci_port=$server_port
+    ecdh_ci_pid=$server_pid
 fi
 
 if [ "$wolf_ecdsa" != "" -a "$wolf_ecc" != "" ]
@@ -714,13 +714,13 @@ then
     ecdsa_openssl_port=$server_port
     ecdsa_openssl_pid=$server_pid
 
-    wolfssl_suite="ECDH[E]-ECDSA"
-    start_wolfssl_server
-    ecdsa_wolfssl_port=$server_port
-    ecdsa_wolfssl_pid=$server_pid
+    ci_suite="ECDH[E]-ECDSA"
+    start_ci_server
+    ecdsa_ci_port=$server_port
+    ecdsa_ci_pid=$server_pid
 fi
 
-# If Ed25519 certificates supported in wolfSSL then start servers
+# If Ed25519 certificates supported in cI then start servers
 if [ "$wolf_ed25519" != "" ];
 then
     cert_file="${CERT_DIR}/ed25519/server-ed25519.pem"
@@ -733,14 +733,14 @@ then
     ed25519_openssl_pid=$server_pid
 
     crl="-V"
-    wolfssl_suite="Ed25519"
-    start_wolfssl_server
-    ed25519_wolfssl_port=$server_port
-    ed25519_wolfssl_pid=$server_pid
+    ci_suite="Ed25519"
+    start_ci_server
+    ed25519_ci_port=$server_port
+    ed25519_ci_pid=$server_pid
     crl=
 fi
 
-# If Ed448 certificates supported in wolfSSL then start servers
+# If Ed448 certificates supported in cI then start servers
 if [ "$wolf_ed448" != "" ];
 then
     cert_file="${CERT_DIR}/ed448/server-ed448.pem"
@@ -753,10 +753,10 @@ then
     ed448_openssl_pid=$server_pid
 
     crl="-V"
-    wolfssl_suite="Ed448"
-    start_wolfssl_server
-    ed448_wolfssl_port=$server_port
-    ed448_wolfssl_pid=$server_pid
+    ci_suite="Ed448"
+    start_ci_server
+    ed448_ci_port=$server_port
+    ed448_ci_pid=$server_pid
     crl=
 fi
 
@@ -771,10 +771,10 @@ then
     tls13_psk_openssl_pid=$server_pid
 
     psk="-s --openssl-psk"
-    wolfssl_suite="TLSv1.3_PSK"
-    start_wolfssl_server
-    tls13_psk_wolfssl_port=$server_port
-    tls13_psk_wolfssl_pid=$server_pid
+    ci_suite="TLSv1.3_PSK"
+    start_ci_server
+    tls13_psk_ci_port=$server_port
+    tls13_psk_ci_pid=$server_pid
 fi
 if [ "$wolf_anon" != "" -a "$openssl_anon" ]
 then
@@ -782,11 +782,11 @@ then
     key_file=""
     ca_file=""
 
-    wolfssl_suite="Anon"
+    ci_suite="Anon"
     psk="-a" # anonymous not psk
-    start_wolfssl_server
-    anon_wolfssl_port=$server_port
-    anon_wolfssl_pid=$server_pid
+    start_ci_server
+    anon_ci_port=$server_port
+    anon_ci_pid=$server_pid
 fi
 
 for s in $servers
@@ -885,7 +885,7 @@ do
             testing_summary="${testing_summary}TLSv1.3\tNo\tN/A\tN/A\tN/A\tN/A\t (No OpenSSL cipherstring)\n"
             continue
         fi
-        ecc_support=`$WOLFSSL_CLIENT -? 2>&1 | grep 'ECC named groups'`
+        ecc_support=`$CI_CLIENT -? 2>&1 | grep 'ECC named groups'`
         openssl_version="-tls1_3"
         ;;
     "d(downgrade)")
@@ -920,7 +920,7 @@ do
     esac
 
     for wolfSuite in $wolf_ciphers; do
-        echo -e "trying wolfSSL cipher suite $wolfSuite"
+        echo -e "trying cI cipher suite $wolfSuite"
         wolf_temp_cases_total=$((wolf_temp_cases_total + 1))
         open_temp_cases_total=$((open_temp_cases_total + 1))
         matchSuite=0;
@@ -955,7 +955,7 @@ do
             ;;
         "TLS13-"*)
             echo -e "Suite = $wolfSuite not recognized!"
-            echo -e "Add translation of wolfSSL name to OpenSSL"
+            echo -e "Add translation of cI name to OpenSSL"
             do_cleanup
             exit 1
             ;;
@@ -1013,8 +1013,8 @@ do
             key="${CERT_DIR}/client-key.pem"
             caCert="${CERT_DIR}/ca-cert.pem"
             port=$ecdh_openssl_port
-            do_wolfssl_client
-            port=$ecdh_wolfssl_port
+            do_ci_client
+            port=$ecdh_ci_port
             do_openssl_client
             ;;
         *ECDHE-ECDSA*|*ECDH-ECDSA*)
@@ -1025,8 +1025,8 @@ do
                 caCert="${CERT_DIR}/ca-ecc-cert.pem"
 
                 port=$ecdsa_openssl_port
-                do_wolfssl_client
-                port=$ecdsa_wolfssl_port
+                do_ci_client
+                port=$ecdsa_ci_port
                 do_openssl_client
             else
                 wolf_temp_cases_total=$((wolf_temp_cases_total - 1))
@@ -1040,9 +1040,9 @@ do
                 wolf_temp_cases_total=$((wolf_temp_cases_total + 1))
                 port=$ed25519_openssl_port
                 crl="-C"
-                do_wolfssl_client
+                do_ci_client
                 open_temp_cases_total=$((open_temp_cases_total + 1))
-                port=$ed25519_wolfssl_port
+                port=$ed25519_ci_port
                 do_openssl_client
             fi
             if [ $ed448_openssl_pid != $no_pid -a "$version" != "0" -a "$version" != "1" -a "$version" != "2" ]
@@ -1054,9 +1054,9 @@ do
                 wolf_temp_cases_total=$((wolf_temp_cases_total + 1))
                 port=$ed448_openssl_port
                 crl="-C"
-                do_wolfssl_client
+                do_ci_client
                 open_temp_cases_total=$((open_temp_cases_total + 1))
-                port=$ed448_wolfssl_port
+                port=$ed448_ci_port
                 do_openssl_client
             fi
             ;;
@@ -1067,13 +1067,13 @@ do
 
             port=$openssl_port
             psk="-s"
-            do_wolfssl_client
+            do_ci_client
 
             # Skip when no RSA as some versions of OpenSSL can't handle no
             # signature
             if [ "$wolf_rsa" != "" ]
             then
-                port=$wolfssl_port
+                port=$ci_port
                 openssl_psk="-psk 1a2b3c4d"
                 do_openssl_client
             fi
@@ -1085,8 +1085,8 @@ do
 
             port=$openssl_port
             psk="-s"
-            do_wolfssl_client
-            port=$wolfssl_port
+            do_ci_client
+            port=$ci_port
             openssl_psk="-psk 1a2b3c4d"
             do_openssl_client
             ;;
@@ -1102,8 +1102,8 @@ do
 
             port=$openssl_port
             adh="-a"
-            do_wolfssl_client
-            port=$anon_wolfssl_port
+            do_ci_client
+            port=$anon_ci_port
             do_openssl_client
             ;;
         TLS13*)
@@ -1120,8 +1120,8 @@ do
                 caCert="${CERT_DIR}/ca-cert.pem"
 
                 port=$openssl_port
-                do_wolfssl_client
-                port=$wolfssl_port
+                do_ci_client
+                port=$ci_port
                 do_openssl_client
             fi
             # PSK
@@ -1140,15 +1140,15 @@ do
                 then
                     adh="-K"
                 fi
-                do_wolfssl_client
+                do_ci_client
                 psk=""
                 adh=""
                 openssl_psk="-psk 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
                 open_temp_cases_total=$((open_temp_cases_total + 1))
-                port=$wolfssl_port
+                port=$ci_port
                 do_openssl_client
                 open_temp_cases_total=$((open_temp_cases_total + 1))
-                port=$tls13_psk_wolfssl_port
+                port=$tls13_psk_ci_port
                 do_openssl_client
                 openssl_psk=""
             fi
@@ -1162,9 +1162,9 @@ do
                 wolf_temp_cases_total=$((wolf_temp_cases_total + 1))
                 port=$ecdsa_openssl_port
                 caCert="${CERT_DIR}/ca-ecc-cert.pem"
-                do_wolfssl_client
+                do_ci_client
                 open_temp_cases_total=$((open_temp_cases_total + 1))
-                port=$ecdsa_wolfssl_port
+                port=$ecdsa_ci_port
                 caCert="${CERT_DIR}/ca-ecc-cert.pem"
                 do_openssl_client
             fi
@@ -1178,9 +1178,9 @@ do
                 wolf_temp_cases_total=$((wolf_temp_cases_total + 1))
                 port=$ed25519_openssl_port
                 crl="-C"
-                do_wolfssl_client
+                do_ci_client
                 open_temp_cases_total=$((open_temp_cases_total + 1))
-                port=$ed25519_wolfssl_port
+                port=$ed25519_ci_port
                 do_openssl_client
             fi
             # Ed448
@@ -1193,9 +1193,9 @@ do
                 wolf_temp_cases_total=$((wolf_temp_cases_total + 1))
                 port=$ed448_openssl_port
                 crl="-C"
-                do_wolfssl_client
+                do_ci_client
                 open_temp_cases_total=$((open_temp_cases_total + 1))
-                port=$ed448_wolfssl_port
+                port=$ed448_ci_port
                 do_openssl_client
             fi
             tls13_cipher=
@@ -1206,15 +1206,15 @@ do
             caCert="${CERT_DIR}/ca-cert.pem"
 
             port=$openssl_port
-            do_wolfssl_client
-            port=$wolfssl_port
+            do_ci_client
+            port=$ci_port
             do_openssl_client
             ;;
         esac
     done
     wolf_cases_tested=$((wolf_temp_cases_tested+wolf_cases_tested))
     wolf_cases_total=$((wolf_temp_cases_total+wolf_cases_total))
-    echo -e "wolfSSL cases tested with version:$version  $wolf_temp_cases_tested"
+    echo -e "cI cases tested with version:$version  $wolf_temp_cases_tested"
     open_cases_tested=$((open_temp_cases_tested+open_cases_tested))
     open_cases_total=$((open_temp_cases_total+open_cases_total))
     echo -e "OpenSSL cases tested with version:$version  $open_temp_cases_tested"
@@ -1230,8 +1230,8 @@ IFS="$OIFS" #restore separator
 
 do_cleanup
 
-echo -e "wolfSSL total cases   $wolf_cases_total"
-echo -e "wolfSSL cases tested  $wolf_cases_tested"
+echo -e "cI total cases   $wolf_cases_total"
+echo -e "cI cases tested  $wolf_cases_tested"
 echo -e "OpenSSL total cases   $open_cases_total"
 echo -e "OpenSSL cases tested  $open_cases_tested"
 echo -e "\nSuccess!\n\n\n\n"

@@ -1,15 +1,15 @@
 /* wc_kyber.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -28,21 +28,21 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/kyber.h>
-#include <wolfssl/wolfcrypt/wc_kyber.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/hash.h>
-#include <wolfssl/wolfcrypt/memory.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/kyber.h>
+#include <ci/wolfcrypt/wc_kyber.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/hash.h>
+#include <ci/wolfcrypt/memory.h>
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
-#ifdef WOLFSSL_WC_KYBER
+#ifdef CI_WC_KYBER
 
 /******************************************************************************/
 
@@ -87,19 +87,19 @@ int wc_KyberKey_Init(int type, KyberKey* key, void* heap, int devId)
         /* Validate type. */
         switch (type) {
         case KYBER512:
-        #ifndef WOLFSSL_KYBER512
+        #ifndef CI_KYBER512
             /* Code not compiled in for Kyber-512. */
             ret = NOT_COMPILED_IN;
         #endif
             break;
         case KYBER768:
-        #ifndef WOLFSSL_KYBER768
+        #ifndef CI_KYBER768
             /* Code not compiled in for Kyber-768. */
             ret = NOT_COMPILED_IN;
         #endif
             break;
         case KYBER1024:
-        #ifndef WOLFSSL_KYBER1024
+        #ifndef CI_KYBER1024
             /* Code not compiled in for Kyber-1024. */
             ret = NOT_COMPILED_IN;
         #endif
@@ -223,17 +223,17 @@ int wc_KyberKey_MakeKeyWithRandom(KyberKey* key, const unsigned char* rand,
     if (ret == 0) {
         /* Establish parameters based on key type. */
         switch (key->type) {
-    #ifdef WOLFSSL_KYBER512
+    #ifdef CI_KYBER512
         case KYBER512:
             kp = KYBER512_K;
             break;
     #endif
-    #ifdef WOLFSSL_KYBER768
+    #ifdef CI_KYBER768
         case KYBER768:
             kp = KYBER768_K;
             break;
     #endif
-    #ifdef WOLFSSL_KYBER1024
+    #ifdef CI_KYBER1024
         case KYBER1024:
             kp = KYBER1024_K;
             break;
@@ -316,17 +316,17 @@ int wc_KyberKey_CipherTextSize(KyberKey* key, word32* len)
     if (ret == 0) {
         /* Return in 'len' size of the cipher text for the type of this key. */
         switch (key->type) {
-    #ifdef WOLFSSL_KYBER512
+    #ifdef CI_KYBER512
         case KYBER512:
             *len = KYBER512_CIPHER_TEXT_SIZE;
             break;
     #endif
-    #ifdef WOLFSSL_KYBER768
+    #ifdef CI_KYBER768
         case KYBER768:
             *len = KYBER768_CIPHER_TEXT_SIZE;
             break;
     #endif
-    #ifdef WOLFSSL_KYBER1024
+    #ifdef CI_KYBER1024
         case KYBER1024:
             *len = KYBER1024_CIPHER_TEXT_SIZE;
             break;
@@ -385,19 +385,19 @@ static int kyberkey_encapsulate(KyberKey* key, const byte* msg, byte* coins,
 
     /* Establish parameters based on key type. */
     switch (key->type) {
-#ifdef WOLFSSL_KYBER512
+#ifdef CI_KYBER512
     case KYBER512:
         kp = KYBER512_K;
         compVecSz = KYBER512_POLY_VEC_COMPRESSED_SZ;
         break;
 #endif
-#ifdef WOLFSSL_KYBER768
+#ifdef CI_KYBER768
     case KYBER768:
         kp = KYBER768_K;
         compVecSz = KYBER768_POLY_VEC_COMPRESSED_SZ;
         break;
 #endif
-#ifdef WOLFSSL_KYBER1024
+#ifdef CI_KYBER1024
     case KYBER1024:
         kp = KYBER1024_K;
         compVecSz = KYBER1024_POLY_VEC_COMPRESSED_SZ;
@@ -452,19 +452,19 @@ static int kyberkey_encapsulate(KyberKey* key, const byte* msg, byte* coins,
         /* Perform encapsulation maths. */
         kyber_encapsulate(key->pub, bp, v, at, sp, ep, epp, k, kp);
 
-    #ifdef WOLFSSL_KYBER512
+    #ifdef CI_KYBER512
         if (kp == KYBER512_K) {
             kyber_vec_compress_10(ct, bp, kp);
             kyber_compress_4(ct + compVecSz, v);
         }
     #endif
-    #ifdef WOLFSSL_KYBER768
+    #ifdef CI_KYBER768
         if (kp == KYBER768_K) {
             kyber_vec_compress_10(ct, bp, kp);
             kyber_compress_4(ct + compVecSz, v);
         }
     #endif
-    #ifdef WOLFSSL_KYBER1024
+    #ifdef CI_KYBER1024
         if (kp == KYBER1024_K) {
             kyber_vec_compress_11(ct, bp);
             kyber_compress_5(ct + compVecSz, v);
@@ -535,7 +535,7 @@ int wc_KyberKey_EncapsulateWithRandom(KyberKey* key, unsigned char* ct,
     byte msg[2 * KYBER_SYM_SZ];
     byte kr[2 * KYBER_SYM_SZ + 1];
     int ret = 0;
-#ifndef WOLFSSL_ML_KEM
+#ifndef CI_ML_KEM
     unsigned int ctSz = 0;
 #endif
 
@@ -547,21 +547,21 @@ int wc_KyberKey_EncapsulateWithRandom(KyberKey* key, unsigned char* ct,
         ret = BUFFER_E;
     }
 
-#ifndef WOLFSSL_ML_KEM
+#ifndef CI_ML_KEM
     if (ret == 0) {
         /* Establish parameters based on key type. */
         switch (key->type) {
-    #ifdef WOLFSSL_KYBER512
+    #ifdef CI_KYBER512
         case KYBER512:
             ctSz = KYBER512_CIPHER_TEXT_SIZE;
             break;
     #endif
-    #ifdef WOLFSSL_KYBER768
+    #ifdef CI_KYBER768
         case KYBER768:
             ctSz = KYBER768_CIPHER_TEXT_SIZE;
             break;
     #endif
-    #ifdef WOLFSSL_KYBER1024
+    #ifdef CI_KYBER1024
         case KYBER1024:
             ctSz = KYBER1024_CIPHER_TEXT_SIZE;
             break;
@@ -602,7 +602,7 @@ int wc_KyberKey_EncapsulateWithRandom(KyberKey* key, unsigned char* ct,
     }
 
     if (ret == 0) {
-#ifndef WOLFSSL_ML_KEM
+#ifndef CI_ML_KEM
         /* Hash random to anonymize as seed data. */
         ret = KYBER_HASH_H(rand, KYBER_SYM_SZ, msg);
 #else
@@ -622,7 +622,7 @@ int wc_KyberKey_EncapsulateWithRandom(KyberKey* key, unsigned char* ct,
         ret = kyberkey_encapsulate(key, msg, kr + KYBER_SYM_SZ, ct);
     }
 
-#ifndef WOLFSSL_ML_KEM
+#ifndef CI_ML_KEM
     if (ret == 0) {
         /* Hash the cipher text after the seed. */
         ret = KYBER_HASH_H(ct, ctSz, kr + KYBER_SYM_SZ);
@@ -667,19 +667,19 @@ static KYBER_NOINLINE int kyberkey_decapsulate(KyberKey* key,
 
     /* Establish parameters based on key type. */
     switch (key->type) {
-#ifdef WOLFSSL_KYBER512
+#ifdef CI_KYBER512
     case KYBER512:
         kp = KYBER512_K;
         compVecSz = KYBER512_POLY_VEC_COMPRESSED_SZ;
         break;
 #endif
-#ifdef WOLFSSL_KYBER768
+#ifdef CI_KYBER768
     case KYBER768:
         kp = KYBER768_K;
         compVecSz = KYBER768_POLY_VEC_COMPRESSED_SZ;
         break;
 #endif
-#ifdef WOLFSSL_KYBER1024
+#ifdef CI_KYBER1024
     case KYBER1024:
         kp = KYBER1024_K;
         compVecSz = KYBER1024_POLY_VEC_COMPRESSED_SZ;
@@ -707,19 +707,19 @@ static KYBER_NOINLINE int kyberkey_decapsulate(KyberKey* key,
         v = bp + kp * KYBER_N;
         mp = v + KYBER_N;
 
-    #ifdef WOLFSSL_KYBER512
+    #ifdef CI_KYBER512
         if (kp == KYBER512_K) {
             kyber_vec_decompress_10(bp, ct, kp);
             kyber_decompress_4(v, ct + compVecSz);
         }
     #endif
-    #ifdef WOLFSSL_KYBER768
+    #ifdef CI_KYBER768
         if (kp == KYBER768_K) {
             kyber_vec_decompress_10(bp, ct, kp);
             kyber_decompress_4(v, ct + compVecSz);
         }
     #endif
-    #ifdef WOLFSSL_KYBER1024
+    #ifdef CI_KYBER1024
         if (kp == KYBER1024_K) {
             kyber_vec_decompress_11(bp, ct);
             kyber_decompress_5(v, ct + compVecSz);
@@ -741,7 +741,7 @@ static KYBER_NOINLINE int kyberkey_decapsulate(KyberKey* key,
     return ret;
 }
 
-#ifdef WOLFSSL_ML_KEM
+#ifdef CI_ML_KEM
 /* Derive the secret from z and cipher text.
  *
  * @param [in]  z     Implicit rejection value.
@@ -812,17 +812,17 @@ int wc_KyberKey_Decapsulate(KyberKey* key, unsigned char* ss,
     if (ret == 0) {
         /* Establish cipher text size based on key type. */
         switch (key->type) {
-    #ifdef WOLFSSL_KYBER512
+    #ifdef CI_KYBER512
         case KYBER512:
             ctSz = KYBER512_CIPHER_TEXT_SIZE;
             break;
     #endif
-    #ifdef WOLFSSL_KYBER768
+    #ifdef CI_KYBER768
         case KYBER768:
             ctSz = KYBER768_CIPHER_TEXT_SIZE;
             break;
     #endif
-    #ifdef WOLFSSL_KYBER1024
+    #ifdef CI_KYBER1024
         case KYBER1024:
             ctSz = KYBER1024_CIPHER_TEXT_SIZE;
             break;
@@ -867,7 +867,7 @@ int wc_KyberKey_Decapsulate(KyberKey* key, unsigned char* ss,
         /* Compare generated cipher text with that passed in. */
         fail = kyber_cmp(ct, cmp, ctSz);
 
-#ifndef WOLFSSL_ML_KEM
+#ifndef CI_ML_KEM
         /* Hash the cipher text after the seed. */
         ret = KYBER_HASH_H(ct, ctSz, kr + KYBER_SYM_SZ);
     }
@@ -932,21 +932,21 @@ int wc_KyberKey_DecodePrivateKey(KyberKey* key, const unsigned char* in,
     if (ret == 0) {
         /* Establish parameters based on key type. */
         switch (key->type) {
-    #ifdef WOLFSSL_KYBER512
+    #ifdef CI_KYBER512
         case KYBER512:
             k = KYBER512_K;
             privLen = KYBER512_PRIVATE_KEY_SIZE;
             pubLen = KYBER512_PUBLIC_KEY_SIZE;
             break;
     #endif
-    #ifdef WOLFSSL_KYBER768
+    #ifdef CI_KYBER768
         case KYBER768:
             k = KYBER768_K;
             privLen = KYBER768_PRIVATE_KEY_SIZE;
             pubLen = KYBER768_PUBLIC_KEY_SIZE;
             break;
     #endif
-    #ifdef WOLFSSL_KYBER1024
+    #ifdef CI_KYBER1024
         case KYBER1024:
             k = KYBER1024_K;
             privLen = KYBER1024_PRIVATE_KEY_SIZE;
@@ -1015,19 +1015,19 @@ int wc_KyberKey_DecodePublicKey(KyberKey* key, const unsigned char* in,
     if (ret == 0) {
         /* Establish parameters based on key type. */
         switch (key->type) {
-    #ifdef WOLFSSL_KYBER512
+    #ifdef CI_KYBER512
         case KYBER512:
             k = KYBER512_K;
             pubLen = KYBER512_PUBLIC_KEY_SIZE;
             break;
     #endif
-    #ifdef WOLFSSL_KYBER768
+    #ifdef CI_KYBER768
         case KYBER768:
             k = KYBER768_K;
             pubLen = KYBER768_PUBLIC_KEY_SIZE;
             break;
     #endif
-    #ifdef WOLFSSL_KYBER1024
+    #ifdef CI_KYBER1024
         case KYBER1024:
             k = KYBER1024_K;
             pubLen = KYBER1024_PUBLIC_KEY_SIZE;
@@ -1088,17 +1088,17 @@ int wc_KyberKey_PrivateKeySize(KyberKey* key, word32* len)
         /* Return in 'len' size of the encoded private key for the type of this
          * key. */
         switch (key->type) {
-    #ifdef WOLFSSL_KYBER512
+    #ifdef CI_KYBER512
         case KYBER512:
             *len = KYBER512_PRIVATE_KEY_SIZE;
             break;
     #endif
-    #ifdef WOLFSSL_KYBER768
+    #ifdef CI_KYBER768
         case KYBER768:
             *len = KYBER768_PRIVATE_KEY_SIZE;
             break;
     #endif
-    #ifdef WOLFSSL_KYBER1024
+    #ifdef CI_KYBER1024
         case KYBER1024:
             *len = KYBER1024_PRIVATE_KEY_SIZE;
             break;
@@ -1135,17 +1135,17 @@ int wc_KyberKey_PublicKeySize(KyberKey* key, word32* len)
         /* Return in 'len' size of the encoded public key for the type of this
          * key. */
         switch (key->type) {
-    #ifdef WOLFSSL_KYBER512
+    #ifdef CI_KYBER512
         case KYBER512:
             *len = KYBER512_PUBLIC_KEY_SIZE;
             break;
     #endif
-    #ifdef WOLFSSL_KYBER768
+    #ifdef CI_KYBER768
         case KYBER768:
             *len = KYBER768_PUBLIC_KEY_SIZE;
             break;
     #endif
-    #ifdef WOLFSSL_KYBER1024
+    #ifdef CI_KYBER1024
         case KYBER1024:
             *len = KYBER1024_PUBLIC_KEY_SIZE;
             break;
@@ -1191,21 +1191,21 @@ int wc_KyberKey_EncodePrivateKey(KyberKey* key, unsigned char* out, word32 len)
 
     if (ret == 0) {
         switch (key->type) {
-    #ifdef WOLFSSL_KYBER512
+    #ifdef CI_KYBER512
         case KYBER512:
             k = KYBER512_K;
             pubLen = KYBER512_PUBLIC_KEY_SIZE;
             privLen = KYBER512_PRIVATE_KEY_SIZE;
             break;
     #endif
-    #ifdef WOLFSSL_KYBER768
+    #ifdef CI_KYBER768
         case KYBER768:
             k = KYBER768_K;
             pubLen = KYBER768_PUBLIC_KEY_SIZE;
             privLen = KYBER768_PRIVATE_KEY_SIZE;
             break;
     #endif
-    #ifdef WOLFSSL_KYBER1024
+    #ifdef CI_KYBER1024
         case KYBER1024:
             k = KYBER1024_K;
             pubLen = KYBER1024_PUBLIC_KEY_SIZE;
@@ -1278,19 +1278,19 @@ int wc_KyberKey_EncodePublicKey(KyberKey* key, unsigned char* out, word32 len)
 
     if (ret == 0) {
         switch (key->type) {
-    #ifdef WOLFSSL_KYBER512
+    #ifdef CI_KYBER512
         case KYBER512:
             k = KYBER512_K;
             pubLen = KYBER512_PUBLIC_KEY_SIZE;
             break;
     #endif
-    #ifdef WOLFSSL_KYBER768
+    #ifdef CI_KYBER768
         case KYBER768:
             k = KYBER768_K;
             pubLen = KYBER768_PUBLIC_KEY_SIZE;
             break;
     #endif
-    #ifdef WOLFSSL_KYBER1024
+    #ifdef CI_KYBER1024
         case KYBER1024:
             k = KYBER1024_K;
             pubLen = KYBER1024_PUBLIC_KEY_SIZE;
@@ -1332,4 +1332,4 @@ int wc_KyberKey_EncodePublicKey(KyberKey* key, unsigned char* out, word32 len)
     return ret;
 }
 
-#endif /* WOLFSSL_WC_KYBER */
+#endif /* CI_WC_KYBER */

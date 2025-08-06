@@ -1,15 +1,15 @@
-wolfSSL for Renesas RZN2L Board
+cI for Renesas RZN2L Board
 =================================================
 
 ## Description
 
 This directory contains e2studio projects targeted at the Renesas RZ MCUs.
-The example projects include a wolfSSL TLS client and server.
+The example projects include a cI TLS client and server.
 They also include benchmark and cryptography tests for the wolfCrypt library.
 
-The example project contains both the wolfSSL and wolfCrypt libraries.
+The example project contains both the cI and wolfCrypt libraries.
 It is built as a `Renesas RZ/N C/C++ FSP Project` and contains the Renesas RZ
-configuration. The wolfssl project uses `Renesas Secure IP on RZ`
+configuration. The ci project uses `Renesas Secure IP on RZ`
 as hardware acceleration for cryptography.
 
 **Limitation**
@@ -53,11 +53,11 @@ The example project summary is listed below and is relevant for every project.
 Note1:\
  To use RSIP driver, a device type should be `R9A07G084M04GBG`. However, choosing `R9A07G084M04GBG` won't allow to select `RSK+RZN2L` board. This example uses LED and external flash memory on `RSK + RZN2L` board. Therefore, the example temporary `R9A07G084M04GBG` for the device type. Updating e2studio or fsp could resolve the issue.
 
-## Setup Steps and Build wolfSSL Library
+## Setup Steps and Build cI Library
 
 1.) Import  projects from [File]->[Open projects from File System]
 
-+ Select folder at /path/to/wolfssl/IDE/Renesas/e2studio/RZN2L/test
++ Select folder at /path/to/ci/IDE/Renesas/e2studio/RZN2L/test
 
 2.) Create a `dummy_application` Renesas RZ/N C/C++ FSP Project.
 
@@ -120,9 +120,9 @@ um_serial_io_internal.h
 3). Break at Entry point. Change `cpsr` register value from 0xXXXXX1yy to 0xXXXXX1da
 
 ## Run TLS 1.3 Client
-1.) Enable `WOLFSSL_TLS13` macro in `user_settings.h`
+1.) Enable `CI_TLS13` macro in `user_settings.h`
 
-2.) Enable `TLS_CLIENT` macro in `wolfssl_demo.h` of test_RZN2L project
+2.) Enable `TLS_CLIENT` macro in `ci_demo.h` of test_RZN2L project
 
 3.) Client IP address and Server IP address
 
@@ -137,17 +137,17 @@ static const byte ucIPAddress[4]          = { 192, 168, 11, 241 };
 
 3.) Build test_RZN2L project
 
-4.) Prepare peer wolfssl server
+4.) Prepare peer ci server
 
 + On Linux
-+ Clone wolfssl from [github repository](https://github.com/wolfssl/wolfssl.git)
++ Clone ci from [github repository](https://github.com/ci/ci.git)
 ```
 $ ./autogen.sh
 $ ./configure
 $ make
 ```
 
-+ Run peer wolfSSL server
++ Run peer cI server
 
 + RSA sign and verify use, launch server with the following option
 ```
@@ -155,8 +155,8 @@ $./examples/server/server -b -d -i -v 4
 ```
 
 + For ECDSA sign and verify use,
-Enable the `USE_CERT_BUFFER_256` macro in `wolfssl_demo.h`
-Disable the `USE_CERT_BUFFER_2048` macro in `wolfssl_demo.h`
+Enable the `USE_CERT_BUFFER_256` macro in `ci_demo.h`
+Disable the `USE_CERT_BUFFER_2048` macro in `ci_demo.h`
 
 + launch server with the following option.
 ```
@@ -182,9 +182,9 @@ You will see the following message on a UART terminal when using RSA sign and ve
 ```
 
 ## Run TLS 1.2 Client
-1.) Disable `WOLFSSL_TLS13` macro in `user_settings.h`
+1.) Disable `CI_TLS13` macro in `user_settings.h`
 
-2.) Enable `TLS_CLIENT` macro in `wolfssl_demo.h` of test_RZN2L project
+2.) Enable `TLS_CLIENT` macro in `ci_demo.h` of test_RZN2L project
 
 3.) Client IP address and Server IP address
 
@@ -199,17 +199,17 @@ static const byte ucIPAddress[4]          = { 192, 168, 11, 241 };
 
 3.) Build test_RZN2L project
 
-4.) Prepare peer wolfssl server
+4.) Prepare peer ci server
 
 + On Linux
-+ Clone wolfssl from [github repository](https://github.com/wolfssl/wolfssl.git)
++ Clone ci from [github repository](https://github.com/ci/ci.git)
 ```
 $ ./autogen.sh
 $ ./configure
 $ make
 ```
 
-+ Run peer wolfSSL server
++ Run peer cI server
 
 + RSA sign and verify use, launch server with the following option
 ```
@@ -217,8 +217,8 @@ $./examples/server/server -b -d -i -v 3
 ```
 
 + For ECDSA sign and verify use,
-Enable the `USE_CERT_BUFFER_256` macro in `wolfssl_demo.h`
-Disable the `USE_CERT_BUFFER_2048` macro in `wolfssl_demo.h`
+Enable the `USE_CERT_BUFFER_256` macro in `ci_demo.h`
+Disable the `USE_CERT_BUFFER_2048` macro in `ci_demo.h`
 
 + launch server with the following option.
 ```
@@ -270,9 +270,9 @@ Started Serial I/O interface.
 ```
 
 ## Run TLS 1.3 Server
-1.) Enable `WOLFSSL_TLS13` macro in `user_settings.h`
+1.) Enable `CI_TLS13` macro in `user_settings.h`
 
-2.) Enable `TLS_SERVER` macro in `wolfssl_demo.h` of test_RZN2L project
+2.) Enable `TLS_SERVER` macro in `ci_demo.h` of test_RZN2L project
 
 3.) Client IP address and Server IP address
 
@@ -284,22 +284,22 @@ static const byte ucIPAddress[4]          = { 192, 168, 11, 241 };
 3.) Build test_RZN2L project
 
 + For ECDSA sign and verify use,
-Enable the `USE_CERT_BUFFER_256` macro in `wolfssl_demo.h`
-Disable the `USE_CERT_BUFFER_2048` macro in `wolfssl_demo.h`
+Enable the `USE_CERT_BUFFER_256` macro in `ci_demo.h`
+Disable the `USE_CERT_BUFFER_2048` macro in `ci_demo.h`
 
 + launch server from e2studio
 
-4.) Prepare peer wolfssl client
+4.) Prepare peer ci client
 
 + On Linux
-+ Clone wolfssl from [github repository](https://github.com/wolfssl/wolfssl.git)
++ Clone ci from [github repository](https://github.com/ci/ci.git)
 ```
 $ ./autogen.sh
 $ ./configure
 $ make
 ```
 
-5.) Run peer wolfSSL client
+5.) Run peer cI client
 
 + RSA sign and verify use, run peer client with the following option
 ```
@@ -310,8 +310,8 @@ You will see the following message on a UART terminal when using RSA sign and ve
 ```
 Started Serial I/O interface.
  Start TLS Accept at 192.168.011.241 port(11111)
-Received: hello wolfssl!
-Cleaning up socket and wolfSSL objects.
+Received: hello ci!
+Cleaning up socket and cI objects.
 Waiting connection....
 ```
 
@@ -333,8 +333,8 @@ You will see the following message on a UART terminal when using ECDSA sign and 
 ```
 Started Serial I/O interface.
  Start TLS Accept at 192.168.011.241 port(11111)
-Received: hello wolfssl!
-Cleaning up socket and wolfSSL objects.
+Received: hello ci!
+Cleaning up socket and cI objects.
 Waiting connection....
 ```
 You will see the following message on Linux terminal.
@@ -348,9 +348,9 @@ I hear ya fa s
 ```
 
 ## Run TLS 1.2 Server
-1.) Disable `WOLFSSL_TLS13` macro in `user_settings.h`
+1.) Disable `CI_TLS13` macro in `user_settings.h`
 
-2.) Enable `TLS_SERVER` macro in `wolfssl_demo.h` of test_RZN2L project
+2.) Enable `TLS_SERVER` macro in `ci_demo.h` of test_RZN2L project
 
 3.) Client IP address and Server IP address
 
@@ -362,22 +362,22 @@ static const byte ucIPAddress[4]          = { 192, 168, 11, 241 };
 3.) Build test_RZN2L project
 
 + For ECDSA sign and verify use,
-Enable the `USE_CERT_BUFFER_256` macro in `wolfssl_demo.h`
-Disable the `USE_CERT_BUFFER_2048` macro in `wolfssl_demo.h`
+Enable the `USE_CERT_BUFFER_256` macro in `ci_demo.h`
+Disable the `USE_CERT_BUFFER_2048` macro in `ci_demo.h`
 
 + launch server from e2studio
 
-4.) Prepare peer wolfssl client
+4.) Prepare peer ci client
 
 + On Linux
-+ Clone wolfssl from [github repository](https://github.com/wolfssl/wolfssl.git)
++ Clone ci from [github repository](https://github.com/ci/ci.git)
 ```
 $ ./autogen.sh
 $ ./configure
 $ make
 ```
 
-5.) Run peer wolfSSL client
+5.) Run peer cI client
 
 + RSA sign and verify use, run peer client with the following option
 ```
@@ -388,8 +388,8 @@ You will see the following message on a UART terminal when using RSA sign and ve
 ```
 Started Serial I/O interface.
  Start TLS Accept at 192.168.011.241 port(11111)
-Received: hello wolfssl!
-Cleaning up socket and wolfSSL objects.
+Received: hello ci!
+Cleaning up socket and cI objects.
 Waiting connection....
 ```
 
@@ -411,8 +411,8 @@ You will see the following message on a UART terminal when using ECDSA sign and 
 ```
 Started Serial I/O interface.
  Start TLS Accept at 192.168.011.241 port(11111)
-Received: hello wolfssl!
-Cleaning up socket and wolfSSL objects.
+Received: hello ci!
+Cleaning up socket and cI objects.
 Waiting connection....
 ```
 You will see the following message on Linux terminal.
@@ -424,7 +424,7 @@ SSL curve name is SECP256R1
 I hear ya fa s
 ```
 ## Run Crypt test
-1.) Enable `CRYPT_TEST` macro in `wolfssl_demo.h`
+1.) Enable `CRYPT_TEST` macro in `ci_demo.h`
 
 2.) Run `test_RZN2L` from e2studio
 
@@ -432,7 +432,7 @@ Sample Output
 
 ```
 ------------------------------------------------------------------------------
- wolfSSL version 5.6.3
+ cI version 5.6.3
 ------------------------------------------------------------------------------
 error    test passed!
 MEMORY   test passed!
@@ -480,7 +480,7 @@ Test complete
 
 ## Run Benchmark
 
-1.) Enable `BENCHMARK` macro in `wolfssl_demo.h`
+1.) Enable `BENCHMARK` macro in `ci_demo.h`
 
 2.) Run `test_RZN2L` from e2studio
 
@@ -540,4 +540,4 @@ Benchmark complete
 
 ## Support
 
-For support inquiries and questions, please email support@wolfssl.com. Feel free to reach out to info@wolfssl.jp as well.
+For support inquiries and questions, please email support@ci.com. Feel free to reach out to info@ci.jp as well.

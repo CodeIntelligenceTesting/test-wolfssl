@@ -1,12 +1,12 @@
 #!/bin/bash -e
 
-# this scrypt deploy wolfssl and wolfcrypto source code to mynewt project
+# this scrypt deploy ci and wolfcrypto source code to mynewt project
 # run as bash "mynewt project root directory path"
 
 SCRIPTDIR=`dirname $0`
 SCRIPTDIR=`cd $SCRIPTDIR && pwd -P`
-WOLFSSL_MYNEWTDIR=${SCRIPTDIR}
-WOLFSSL_MYNEWTDIR=`cd $WOLFSSL_MYNEWTDIR && pwd -P`
+CI_MYNEWTDIR=${SCRIPTDIR}
+CI_MYNEWTDIR=`cd $CI_MYNEWTDIR && pwd -P`
 BASEDIR=${SCRIPTDIR}/../..
 BASEDIR=`cd ${BASEDIR} && pwd -P`
 
@@ -21,15 +21,15 @@ if [ ! -d $MYNEWT_PROJECT ] || [ ! -f $MYNEWT_PROJECT/project.yml ]; then
     exit 1
 fi
 
-# create wolfssl pkgs to mynewt project
+# create ci pkgs to mynewt project
 pushd $MYNEWT_PROJECT > /dev/null
-echo "create crypto/wolfssl pkg"
-/bin/rm -rf crypto/wolfssl
-newt pkg new crypto/wolfssl
-/bin/rm -rf crypto/wolfssl/include
-/bin/mkdir -p crypto/wolfssl/include
-/bin/rm -rf crypto/wolfssl/src
-/bin/mkdir -p crypto/wolfssl/src
+echo "create crypto/ci pkg"
+/bin/rm -rf crypto/ci
+newt pkg new crypto/ci
+/bin/rm -rf crypto/ci/include
+/bin/mkdir -p crypto/ci/include
+/bin/rm -rf crypto/ci/src
+/bin/mkdir -p crypto/ci/src
 
 echo "create apps/wolfcrypttest pkg"
 /bin/rm -rf apps/wolfcrypttest
@@ -43,26 +43,26 @@ popd > /dev/null # $MYNEWT_PROJECT
 # deploy source files and pkg
 pushd $BASEDIR > /dev/null
 
-# deploy to crypto/wolfssl
-echo "deploy wolfssl sources to crypto/wolfssl"
-/bin/cp $WOLFSSL_MYNEWTDIR/crypto.wolfssl.pkg.yml $MYNEWT_PROJECT/crypto/wolfssl/pkg.yml
-/bin/cp $WOLFSSL_MYNEWTDIR/crypto.wolfssl.syscfg.yml $MYNEWT_PROJECT/crypto/wolfssl/syscfg.yml
+# deploy to crypto/ci
+echo "deploy ci sources to crypto/ci"
+/bin/cp $CI_MYNEWTDIR/crypto.ci.pkg.yml $MYNEWT_PROJECT/crypto/ci/pkg.yml
+/bin/cp $CI_MYNEWTDIR/crypto.ci.syscfg.yml $MYNEWT_PROJECT/crypto/ci/syscfg.yml
 
-/bin/mkdir -p $MYNEWT_PROJECT/crypto/wolfssl/src/src
-/bin/cp ./src/*.c $MYNEWT_PROJECT/crypto/wolfssl/src/src
+/bin/mkdir -p $MYNEWT_PROJECT/crypto/ci/src/src
+/bin/cp ./src/*.c $MYNEWT_PROJECT/crypto/ci/src/src
 
-/bin/mkdir -p $MYNEWT_PROJECT/crypto/wolfssl/src/wolfcrypt/src
-/bin/cp ./wolfcrypt/src/*.asm $MYNEWT_PROJECT/crypto/wolfssl/src/wolfcrypt/src
-/bin/cp ./wolfcrypt/src/*.c $MYNEWT_PROJECT/crypto/wolfssl/src/wolfcrypt/src
-/bin/mkdir -p $MYNEWT_PROJECT/crypto/wolfssl/src/wolfcrypt/src/port/mynewt
-/bin/cp ./wolfcrypt/src/port/mynewt/* $MYNEWT_PROJECT/crypto/wolfssl/src/wolfcrypt/src/port/mynewt
+/bin/mkdir -p $MYNEWT_PROJECT/crypto/ci/src/wolfcrypt/src
+/bin/cp ./wolfcrypt/src/*.asm $MYNEWT_PROJECT/crypto/ci/src/wolfcrypt/src
+/bin/cp ./wolfcrypt/src/*.c $MYNEWT_PROJECT/crypto/ci/src/wolfcrypt/src
+/bin/mkdir -p $MYNEWT_PROJECT/crypto/ci/src/wolfcrypt/src/port/mynewt
+/bin/cp ./wolfcrypt/src/port/mynewt/* $MYNEWT_PROJECT/crypto/ci/src/wolfcrypt/src/port/mynewt
 
-/bin/mkdir -p $MYNEWT_PROJECT/crypto/wolfssl/include/wolfssl
-/bin/cp -r wolfssl/* $MYNEWT_PROJECT/crypto/wolfssl/include/wolfssl/
+/bin/mkdir -p $MYNEWT_PROJECT/crypto/ci/include/ci
+/bin/cp -r ci/* $MYNEWT_PROJECT/crypto/ci/include/ci/
 
 # deploy to apps/wolfcrypttest
 echo "deploy unit test sources to apps/wolfcrypttest"
-/bin/cp $WOLFSSL_MYNEWTDIR/apps.wolfcrypttest.pkg.yml $MYNEWT_PROJECT/apps/wolfcrypttest/pkg.yml
+/bin/cp $CI_MYNEWTDIR/apps.wolfcrypttest.pkg.yml $MYNEWT_PROJECT/apps/wolfcrypttest/pkg.yml
 
 /bin/mkdir -p $MYNEWT_PROJECT/apps/wolfcrypttest/include/wolfcrypt/test
 /bin/cp -r wolfcrypt/test/test.h $MYNEWT_PROJECT/apps/wolfcrypttest/include/wolfcrypt/test/

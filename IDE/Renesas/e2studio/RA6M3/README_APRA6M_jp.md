@@ -1,12 +1,12 @@
-wolfSSL/AlphaProject AP-RA6M-0A ボードデモ　セットアップガイド
+cI/AlphaProject AP-RA6M-0A ボードデモ　セットアップガイド
 =================================================
 
 ## はじめに
 
-このフォルダにはルネサス社製 RA 32-bit MCU を搭載するアルファプロジェクト製 AP-RA6M-0A で wolfSSL を動作させるための手順です。
+このフォルダにはルネサス社製 RA 32-bit MCU を搭載するアルファプロジェクト製 AP-RA6M-0A で cI を動作させるための手順です。
 サンプルプログラムには、暗号テスト、ベンチマーク、及びクライアント・サーバーを含んでいます。
 
-wolfSSL のプロジェクトファイルは、wolfSSL と wolfCrypt の両方で構成され、Renesas RA のコンフィグレーションを含む`Renesas RA C/C++ Library Project`としてビルドされます。
+cI のプロジェクトファイルは、cI と wolfCrypt の両方で構成され、Renesas RA のコンフィグレーションを含む`Renesas RA C/C++ Library Project`としてビルドされます。
 その他、ベンチマーク、暗号テスト、及びクライアント・サーバーのサンプルプログラムは、`Renesas RA C Project Using RA Library`としてビルドされます。
 
 プロジェクトの概要と全ての関連するソフトウェアコンポーネントに関する情報を下記になります。
@@ -68,18 +68,18 @@ wolfSSL のプロジェクトファイルは、wolfSSL と wolfCrypt の両方�
 + 'dummy_app` とプロジェクト名を入力し、次へクリック
 + `RA library project`の `Select RA Library`から, `dummy_library`を選択し、終了をクリック
 
-4.) 全ての wolfSSL e2studio プロジェクトをインポート
+4.) 全ての cI e2studio プロジェクトをインポート
 
 + メニューの「ファイル」→「ファイル・システムからプロジェクトを開く」をクリック
 + インポート元の `ディレクトリー...` をクリック
-+ RA6M3 フォルダーを選択。wolfssl/IDE/Renesas/e2studio/RA6M3
++ RA6M3 フォルダーを選択。ci/IDE/Renesas/e2studio/RA6M3
 + Eclipseのプロジェクトではない、RA6M3を除外します。
    その他、ベンチマーク、暗号テスト、クライアント・サーバーの各プロジェクトは選択しておく。
 + 終了をクリック
 
-5.) `dummy_library`からwolfSSL_RA6M3Gへ必要なファイルをコピー
+5.) `dummy_library`からcI_RA6M3Gへ必要なファイルをコピー
 
-+ `dummy_library` と `wolfSSL_RA6M3G` プロジェクトを開く
++ `dummy_library` と `cI_RA6M3G` プロジェクトを開く
   プロジェクト名横にある矢印マークをクリック
 + `dummy_library` の以下のフォルダーとファイルを選択
 
@@ -88,10 +88,10 @@ wolfSSL のプロジェクトファイルは、wolfSSL と wolfCrypt の両方�
     `ra_cfg/`  
     `script/`
 
-+ 選択したフォルダーとファイルを `wolfSSL_RA6M3G`プロジェクトに貼り付け
++ 選択したフォルダーとファイルを `cI_RA6M3G`プロジェクトに貼り付け
 + `dummy_library`プロジェクトは削除しても構いません
-+ `APRA6M0A.pincfg` を解凍した ap_ra6m_0a_sample\sample\ap_ra6m_0a_ether_sample から `wolfSSL_RA6M3G`プロジェクトへコピー
-+ `wolfSSL_RA6M3G`フォルダー内の `R7FA6M3AH3CFC.pincfg` は削除します。
++ `APRA6M0A.pincfg` を解凍した ap_ra6m_0a_sample\sample\ap_ra6m_0a_ether_sample から `cI_RA6M3G`プロジェクトへコピー
++ `cI_RA6M3G`フォルダー内の `R7FA6M3AH3CFC.pincfg` は削除します。
 + プロジェクトに必要なファイルを生成します。
 + `Open RA Configuration`(上部のアイコンバーにある灰色歯車ボタン)をクリック
 
@@ -102,7 +102,7 @@ wolfSSL のプロジェクトファイルは、wolfSSL と wolfCrypt の両方�
   + `Pins`タブに移動し、`APRA6M0A.pincfg`を選択
   + `Stacks`タブに移動し、Heap 4 stack を New Stack から追加
   + `Generate Project Content`（右上部にある緑色アイコン）をクリックし、ファイルを生成
-+ `wolfSSL_RA6M3G`をビルド
++ `cI_RA6M3G`をビルド
 
 6.) `dummy_app` から必要なファイルを`./IDE/Renesas/e2studio/RA6M3/common/ra6m3g/`へコピー
 
@@ -119,10 +119,10 @@ wolfSSL のプロジェクトファイルは、wolfSSL と wolfCrypt の両方�
 
 7.) ネットワーク環境について
 
-        クライアント・サーバーのプロジェクト内のwolfssl_thread_entry.hにネットワーク設定があります。
+        クライアント・サーバーのプロジェクト内のci_thread_entry.hにネットワーク設定があります。
         それらの設定（ucIPAddress ... ucDNSServerAddress)は、ご使用のネットワーク環境に合わせて変更して
-        してください。g_ether0_mac_address は、`wolfSSL_RA6M3G`プロジェクト内の RA configuration
-        で定義されているデフォルトのMACアドレスです。クライアントのwolfssl_thread_entry.h は
+        してください。g_ether0_mac_address は、`cI_RA6M3G`プロジェクト内の RA configuration
+        で定義されているデフォルトのMACアドレスです。クライアントのci_thread_entry.h は
         ターゲットのサーバーのSERVER_IP と DEFAULT_PORTの定義を持ちます。それらはご使用のサーバーの
         の設定に応じて変更してください。
 
@@ -138,7 +138,7 @@ wolfSSL のプロジェクトファイルは、wolfSSL と wolfCrypt の両方�
 3.) `J-Link ARM`を選択し、OK をクリック\
 4.) `R7FA6M3AH`を選択し、OK をクリック
 
-### wolfSSL TLS サンプルサーバーを実行
+### cI TLS サンプルサーバーを実行
 
 1.) プロジェクト名を選択し、右クリック\
 2.) `デバック` → `Renesas GDB Hardware Debugging`\
@@ -150,9 +150,9 @@ wolfSSL のプロジェクトファイルは、wolfSSL と wolfCrypt の両方�
 ./examples/client/client -v 4 -h "ucIPAddress" -p 11111 -A ./certs/1024/ca-cert.pem
 ```
 
-**NOTE:** "ucIPAddress" はデフォルトでは "192.168.1.241"  (参照： wolfssl_thread_entry.h)
+**NOTE:** "ucIPAddress" はデフォルトでは "192.168.1.241"  (参照： ci_thread_entry.h)
 
-### wolfSSL TLS サンプルクライアントを実行
+### cI TLS サンプルクライアントを実行
 1.)以下のサンプルのサーバープログラムを実行
 
 ```
@@ -163,7 +163,7 @@ TLS 1.3 で接続する際には、引数に "-v 4" を追加します。
 ```
 ./examples/server/server -v 4 -b -d -p 11111 -c ./certs/1024/server-cert.pem -k ./certs/1024/server-key.pem
 ```
-**NOTE:** wolfssl_thread_entry.h中にデフォルトのポート番号 11111 定義(DEFAULT_PORT)
+**NOTE:** ci_thread_entry.h中にデフォルトのポート番号 11111 定義(DEFAULT_PORT)
 もし、DEFAULT_PORTを変更している場合、、上記のコマンドの "-p" の値は対応するポート番号に要変更
 
 2.) プロジェクト名を選択し、右クリック\
@@ -173,25 +173,25 @@ TLS 1.3 で接続する際には、引数に "-v 4" を追加します。
 
 ## トラブルシューティング
 
-+ サンプルのクライアント・サーバープログラムは、wolfSSL のルートディレクトリから実行する必要があります。
-+ user_settings.h の #define DEBUG_WOLFSSL を有効にすることで、デバックメッセージを\
++ サンプルのクライアント・サーバープログラムは、cI のルートディレクトリから実行する必要があります。
++ user_settings.h の #define DEBUG_CI を有効にすることで、デバックメッセージを\
   `Renesas Virtual Debug Console`へ出力します。
 + プロジェクトのビルドでリンクエラーが出た場合、リビルドしリフレッシュすることで解決することがあります。
 
-[Support Forum](https://www.wolfssl.com/forums/)
+[Support Forum](https://www.ci.com/forums/)
 
-Support Email: support@wolfssl.com
+Support Email: support@ci.com
 
 ## 参考リンク
 
-[wolfSSL Website](https://www.wolfssl.com/)
+[cI Website](https://www.ci.com/)
 
-[wolfSSL Wiki](https://github.com/wolfSSL/wolfssl/wiki)
+[cI Wiki](https://github.com/cI/ci/wiki)
 
-[wolfSSL Manual](https://wolfssl.com/wolfSSL/Docs-wolfssl-manual-toc.html)
+[cI Manual](https://ci.com/cI/Docs-ci-manual-toc.html)
 
-[wolfSSL API Reference](https://wolfssl.com/wolfSSL/Docs-wolfssl-manual-17-wolfssl-api-reference.html)
+[cI API Reference](https://ci.com/cI/Docs-ci-manual-17-ci-api-reference.html)
 
-[wolfCrypt API Reference](https://wolfssl.com/wolfSSL/Docs-wolfssl-manual-18-wolfcrypt-api-reference.html)
+[wolfCrypt API Reference](https://ci.com/cI/Docs-ci-manual-18-wolfcrypt-api-reference.html)
 
-[TLS 1.3](https://www.wolfssl.com/docs/tls13/)
+[TLS 1.3](https://www.ci.com/docs/tls13/)

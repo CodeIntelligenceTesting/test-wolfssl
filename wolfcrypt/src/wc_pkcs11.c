@@ -1,15 +1,15 @@
 /* wc_pkcs11.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,7 +23,7 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #ifdef HAVE_PKCS11
 
@@ -31,24 +31,24 @@
 #include <dlfcn.h>
 #endif
 
-#include <wolfssl/wolfcrypt/wc_pkcs11.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/asn.h>
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/wc_pkcs11.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/asn.h>
+#include <ci/wolfcrypt/logging.h>
 #ifndef NO_RSA
-    #include <wolfssl/wolfcrypt/rsa.h>
+    #include <ci/wolfcrypt/rsa.h>
 #endif
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
-#ifndef WOLFSSL_HAVE_ECC_KEY_GET_PRIV
+#ifndef CI_HAVE_ECC_KEY_GET_PRIV
     /* FIPS build has replaced ecc.h. */
     #define wc_ecc_key_get_priv(key) (&((key)->k))
-    #define WOLFSSL_HAVE_ECC_KEY_GET_PRIV
+    #define CI_HAVE_ECC_KEY_GET_PRIV
 #endif
 
 #if defined(NO_PKCS11_RSA) && !defined(NO_RSA)
@@ -108,7 +108,7 @@ static CK_OBJECT_CLASS privKeyClass    = CKO_PRIVATE_KEY;
 static CK_OBJECT_CLASS secretKeyClass  = CKO_SECRET_KEY;
 #endif
 
-#ifdef WOLFSSL_DEBUG_PKCS11
+#ifdef CI_DEBUG_PKCS11
 /* Enable logging of PKCS#11 calls and return value. */
 #define PKCS11_RV(op, rv)       pkcs11_rv(op, rv)
 /* Enable logging of PKCS#11 calls and value. */
@@ -187,7 +187,7 @@ static void pkcs11_dump_template(const char* name, CK_ATTRIBUTE* templ,
     CK_KEY_TYPE keyType;
     CK_OBJECT_CLASS keyClass;
 
-    WOLFSSL_MSG(name);
+    CI_MSG(name);
 
     for (i = 0; i < cnt; i++) {
         format = PKCS11_FMT_POINTER;
@@ -209,42 +209,42 @@ static void pkcs11_dump_template(const char* name, CK_ATTRIBUTE* templ,
            (defined(HAVE_AESGCM) || defined(HAVE_AES_CBC))) || !defined(NO_HMAC)
             if (templ[i].pValue == &ckTrue) {
                 XSNPRINTF(line, sizeof(line), "%25s: TRUE", type);
-                WOLFSSL_MSG(line);
+                CI_MSG(line);
             }
             else
 #endif
 #if defined(HAVE_ECC) && !defined(NO_PKCS11_ECDH)
             if (templ[i].pValue == &ckFalse) {
                 XSNPRINTF(line, sizeof(line), "%25s: FALSE", type);
-                WOLFSSL_MSG(line);
+                CI_MSG(line);
             }
             else
 #endif
             {
                 XSNPRINTF(line, sizeof(line), "%25s: INVALID (%p)", type,
                           templ[i].pValue);
-                WOLFSSL_MSG(line);
+                CI_MSG(line);
             }
             break;
         case PKCS11_FMT_CLASS:
             keyClass = *(CK_OBJECT_CLASS*)templ[i].pValue;
             if (keyClass == CKO_PUBLIC_KEY) {
                 XSNPRINTF(line, sizeof(line), "%25s: PUBLIC", type);
-                WOLFSSL_MSG(line);
+                CI_MSG(line);
             }
             else if (keyClass == CKO_PRIVATE_KEY) {
                 XSNPRINTF(line, sizeof(line), "%25s: PRIVATE", type);
-                WOLFSSL_MSG(line);
+                CI_MSG(line);
             }
             else if (keyClass == CKO_SECRET_KEY) {
                 XSNPRINTF(line, sizeof(line), "%25s: SECRET", type);
-                WOLFSSL_MSG(line);
+                CI_MSG(line);
             }
             else
             {
                 XSNPRINTF(line, sizeof(line), "%25s: UNKNOWN (%p)", type,
                           templ[i].pValue);
-                WOLFSSL_MSG(line);
+                CI_MSG(line);
             }
             break;
         case PKCS11_FMT_KEY_TYPE:
@@ -288,12 +288,12 @@ static void pkcs11_dump_template(const char* name, CK_ATTRIBUTE* templ,
                           keyType);
                 break;
             }
-            WOLFSSL_MSG(line);
+            CI_MSG(line);
             break;
         case PKCS11_FMT_STRING:
             XSNPRINTF(line, sizeof(line), "%25s: %s", type,
                       (char*)templ[i].pValue);
-            WOLFSSL_MSG(line);
+            CI_MSG(line);
             break;
         case PKCS11_FMT_NUMBER:
             if (templ[i].ulValueLen <= 1) {
@@ -316,15 +316,15 @@ static void pkcs11_dump_template(const char* name, CK_ATTRIBUTE* templ,
                 XSNPRINTF(line, sizeof(line), "%25s: INVALID (%ld)", type,
                           templ[i].ulValueLen);
             }
-            WOLFSSL_MSG(line);
+            CI_MSG(line);
             break;
         case PKCS11_FMT_DATA:
             XSNPRINTF(line, sizeof(line), "%25s: %ld", type,
                       templ[i].ulValueLen);
-            WOLFSSL_MSG(line);
+            CI_MSG(line);
             if (templ[i].pValue == NULL) {
                 XSNPRINTF(line, sizeof(line), "%27s(nil)", "");
-                WOLFSSL_MSG(line);
+                CI_MSG(line);
                 break;
             }
             XSNPRINTF(line, sizeof(line), "%27s", "");
@@ -334,24 +334,24 @@ static void pkcs11_dump_template(const char* name, CK_ATTRIBUTE* templ,
                           ((byte*)templ[i].pValue)[j]);
                 XSTRNCAT(line, hex, 5);
                 if ((j % 8) == 7) {
-                    WOLFSSL_MSG(line);
+                    CI_MSG(line);
                     XSNPRINTF(line, sizeof(line), "%27s", "");
                 }
             }
             if (j == (int)templ[i].ulValueLen) {
                 if ((j % 8) != 0) {
-                    WOLFSSL_MSG(line);
+                    CI_MSG(line);
                 }
             }
             else if (j < (int)templ[i].ulValueLen) {
                 XSNPRINTF(line, sizeof(line), "%27s...", "");
-                WOLFSSL_MSG(line);
+                CI_MSG(line);
             }
             break;
         case PKCS11_FMT_POINTER:
             XSNPRINTF(line, sizeof(line), "%25s: %p %ld", type, templ[i].pValue,
                       templ[i].ulValueLen);
-            WOLFSSL_MSG(line);
+            CI_MSG(line);
             break;
         }
     }
@@ -382,7 +382,7 @@ static void pkcs11_rv(const char* op, CK_RV rv)
         XSNPRINTF(line, 80, "%s: %08lxUL (FAILED)", op, rv);
     }
 
-    WOLFSSL_MSG(line);
+    CI_MSG(line);
 }
 
 /*
@@ -399,7 +399,7 @@ static void pkcs11_val(const char* op, CK_ULONG val)
 
     XSNPRINTF(line, 80, "%s: %ld", op, val);
 
-    WOLFSSL_MSG(line);
+    CI_MSG(line);
 }
 #else
 /* Disable logging of PKCS#11 calls and return value. */
@@ -459,7 +459,7 @@ int wc_Pkcs11_Initialize_ex(Pkcs11Dev* dev, const char* library, void* heap,
 #ifndef HAVE_PKCS11_STATIC
         dev->dlHandle = dlopen(library, RTLD_NOW | RTLD_LOCAL);
         if (dev->dlHandle == NULL) {
-            WOLFSSL_MSG(dlerror());
+            CI_MSG(dlerror());
             ret = BAD_PATH_ERROR;
         }
     }
@@ -468,7 +468,7 @@ int wc_Pkcs11_Initialize_ex(Pkcs11Dev* dev, const char* library, void* heap,
         dev->func = NULL;
         func = dlsym(dev->dlHandle, "C_GetFunctionList");
         if (func == NULL) {
-            WOLFSSL_MSG(dlerror());
+            CI_MSG(dlerror());
             ret = WC_HW_E;
         }
     }
@@ -919,7 +919,7 @@ static int Pkcs11CreateSecretKey(CK_OBJECT_HANDLE* key, Pkcs11Session* session,
     /* 5 mandatory entries + 2 optional. */
     int              keyTmplCnt = 5;
 
-    WOLFSSL_MSG("PKCS#11: Create Secret Key");
+    CI_MSG("PKCS#11: Create Secret Key");
 
     if (op == CKA_ENCRYPT || op == CKA_DECRYPT) {
         keyTemplate = keyTemplateEncDec;
@@ -928,7 +928,7 @@ static int Pkcs11CreateSecretKey(CK_OBJECT_HANDLE* key, Pkcs11Session* session,
         keyTemplate = keyTemplateSignVfy;
     }
     else {
-        WOLFSSL_MSG("PKCS#11: Invalid operation type");
+        CI_MSG("PKCS#11: Invalid operation type");
         ret = WC_HW_E;
     }
     if (ret == 0) {
@@ -963,7 +963,7 @@ static int Pkcs11CreateSecretKey(CK_OBJECT_HANDLE* key, Pkcs11Session* session,
 }
 #endif
 
-#if !defined(NO_RSA) && defined(WOLFSSL_KEY_GEN)
+#if !defined(NO_RSA) && defined(CI_KEY_GEN)
 /**
  * Create a PKCS#11 object containing the RSA private key data.
  *
@@ -1040,7 +1040,7 @@ static int Pkcs11CreateRsaPrivateKey(CK_OBJECT_HANDLE* privateKey,
 
     return ret;
 }
-#endif /* !NO_RSA && WOLFSSL_KEY_GEN */
+#endif /* !NO_RSA && CI_KEY_GEN */
 
 #ifdef HAVE_ECC
 /**
@@ -1276,7 +1276,7 @@ static int Pkcs11HmacTypes(int macType, int* mechType, int* keyType)
             *keyType = CKK_SHA_1_HMAC;
             break;
     #endif
-    #ifdef WOLFSSL_SHA224
+    #ifdef CI_SHA224
         case WC_SHA224:
             *mechType = CKM_SHA224_HMAC;
             *keyType = CKK_SHA224_HMAC;
@@ -1288,13 +1288,13 @@ static int Pkcs11HmacTypes(int macType, int* mechType, int* keyType)
             *keyType = CKK_SHA256_HMAC;
             break;
     #endif
-    #ifdef WOLFSSL_SHA384
+    #ifdef CI_SHA384
         case WC_SHA384:
             *mechType = CKM_SHA384_HMAC;
             *keyType = CKK_SHA384_HMAC;
             break;
     #endif
-    #ifdef WOLFSSL_SHA512
+    #ifdef CI_SHA512
         case WC_SHA512:
             *mechType = CKM_SHA512_HMAC;
             *keyType = CKK_SHA512_HMAC;
@@ -1396,7 +1396,7 @@ int wc_Pkcs11StoreKey(Pkcs11Token* token, int type, int clear, void* key)
                 break;
             }
     #endif
-    #if !defined(NO_RSA) && defined(WOLFSSL_KEY_GEN)
+    #if !defined(NO_RSA) && defined(CI_KEY_GEN)
             case PKCS11_KEY_TYPE_RSA: {
                 RsaKey* rsaKey = (RsaKey*)key;
 
@@ -1490,7 +1490,7 @@ static int Pkcs11FindKeyByTemplate(CK_OBJECT_HANDLE* key,
     int             ret = 0;
     CK_RV           rv;
 
-    WOLFSSL_MSG("PKCS#11: Find Key By Template");
+    CI_MSG("PKCS#11: Find Key By Template");
 
     PKCS11_DUMP_TEMPLATE("Find Key", keyTemplate, keyTmplCnt);
     rv = session->func->C_FindObjectsInit(session->handle, keyTemplate,
@@ -1540,7 +1540,7 @@ static int Pkcs11FindKeyByLabel(CK_OBJECT_HANDLE* key, CK_OBJECT_CLASS keyClass,
     };
     CK_ULONG        keyTmplCnt = sizeof(keyTemplate) / sizeof(*keyTemplate);
 
-    WOLFSSL_MSG("PKCS#11: Find Key By Label");
+    CI_MSG("PKCS#11: Find Key By Label");
 
     ret = Pkcs11FindKeyByTemplate(key, session, keyTemplate, keyTmplCnt,
                                                                         &count);
@@ -1577,7 +1577,7 @@ static int Pkcs11FindKeyById(CK_OBJECT_HANDLE* key, CK_OBJECT_CLASS keyClass,
     };
     CK_ULONG        keyTmplCnt = sizeof(keyTemplate) / sizeof(*keyTemplate);
 
-    WOLFSSL_MSG("PKCS#11: Find Key By Id");
+    CI_MSG("PKCS#11: Find Key By Id");
 
     ret = Pkcs11FindKeyByTemplate(key, session, keyTemplate, keyTmplCnt,
                                                                         &count);
@@ -1790,7 +1790,7 @@ static int Pkcs11RsaPrivateKey(Pkcs11Session* session, RsaKey* rsaKey,
     int     ret;
 
     if (sessionKey) {
-    #ifdef WOLFSSL_KEY_GEN
+    #ifdef CI_KEY_GEN
         ret = Pkcs11CreateRsaPrivateKey(privateKey, session, rsaKey, 0);
     #else
         /* RSA Key Generation support not compiled in */
@@ -1833,7 +1833,7 @@ static int Pkcs11RsaEncrypt(Pkcs11Session* session, wc_CryptoInfo* info,
     CK_MECHANISM     mech;
     CK_ULONG         outLen;
 
-    WOLFSSL_MSG("PKCS#11: RSA Public Key Operation");
+    CI_MSG("PKCS#11: RSA Public Key Operation");
 
     if (info->pk.rsa.outLen == NULL) {
         ret = BAD_FUNC_ARG;
@@ -1886,7 +1886,7 @@ static int Pkcs11RsaDecrypt(Pkcs11Session* session, wc_CryptoInfo* info,
     CK_MECHANISM     mech;
     CK_ULONG         outLen;
 
-    WOLFSSL_MSG("PKCS#11: RSA Private Key Operation");
+    CI_MSG("PKCS#11: RSA Private Key Operation");
 
     if (info->pk.rsa.outLen == NULL) {
         ret = BAD_FUNC_ARG;
@@ -1941,7 +1941,7 @@ static int Pkcs11RsaSign(Pkcs11Session* session, wc_CryptoInfo* info,
     CK_MECHANISM     mech;
     CK_ULONG         outLen;
 
-    WOLFSSL_MSG("PKCS#11: RSA Private Key Operation");
+    CI_MSG("PKCS#11: RSA Private Key Operation");
 
     if (info->pk.rsa.outLen == NULL) {
         ret = BAD_FUNC_ARG;
@@ -2020,7 +2020,7 @@ static int Pkcs11Rsa(Pkcs11Session* session, wc_CryptoInfo* info)
     }
     if (ret == 0) {
         if (type == RSA_PUBLIC_ENCRYPT) {
-            WOLFSSL_MSG("PKCS#11: Public Encrypt");
+            CI_MSG("PKCS#11: Public Encrypt");
             if ((mechInfo.flags & CKF_ENCRYPT) != 0) {
                 ret = Pkcs11RsaEncrypt(session, info, key);
             }
@@ -2029,7 +2029,7 @@ static int Pkcs11Rsa(Pkcs11Session* session, wc_CryptoInfo* info)
             }
         }
         else if (type == RSA_PUBLIC_DECRYPT) {
-            WOLFSSL_MSG("PKCS#11: Public Decrypt");
+            CI_MSG("PKCS#11: Public Decrypt");
             if ((mechInfo.flags & CKF_DECRYPT) != 0) {
                 ret = Pkcs11RsaEncrypt(session, info, key);
             }
@@ -2038,7 +2038,7 @@ static int Pkcs11Rsa(Pkcs11Session* session, wc_CryptoInfo* info)
             }
         }
         else if (type == RSA_PRIVATE_DECRYPT) {
-            WOLFSSL_MSG("PKCS#11: Private Decrypt");
+            CI_MSG("PKCS#11: Private Decrypt");
             if ((mechInfo.flags & CKF_DECRYPT) != 0) {
                 ret = Pkcs11RsaDecrypt(session, info, key);
             }
@@ -2047,7 +2047,7 @@ static int Pkcs11Rsa(Pkcs11Session* session, wc_CryptoInfo* info)
             }
         }
         else if (type == RSA_PRIVATE_ENCRYPT) {
-            WOLFSSL_MSG("PKCS#11: Private Encrypt");
+            CI_MSG("PKCS#11: Private Encrypt");
             if ((mechInfo.flags & CKF_SIGN) != 0) {
                 ret = Pkcs11RsaSign(session, info, key);
             }
@@ -2064,7 +2064,7 @@ static int Pkcs11Rsa(Pkcs11Session* session, wc_CryptoInfo* info)
     return ret;
 }
 
-#ifdef WOLFSSL_KEY_GEN
+#ifdef CI_KEY_GEN
 /**
  * Perform an RSA key generation operation.
  * The private key data stays on the device.
@@ -2103,7 +2103,7 @@ static int Pkcs11RsaKeyGen(Pkcs11Session* session, wc_CryptoInfo* info)
 
     ret = Pkcs11MechAvail(session, CKM_RSA_PKCS_KEY_PAIR_GEN);
     if (ret == 0) {
-        WOLFSSL_MSG("PKCS#11: RSA Key Generation Operation");
+        CI_MSG("PKCS#11: RSA Key Generation Operation");
 
         /* Most commonly used public exponent value (array initialized). */
         if (info->pk.rsakg.e != WC_RSA_EXPONENT) {
@@ -2153,7 +2153,7 @@ static int Pkcs11RsaKeyGen(Pkcs11Session* session, wc_CryptoInfo* info)
 
     return ret;
 }
-#endif /* WOLFSSL_KEY_GEN */
+#endif /* CI_KEY_GEN */
 #endif /* !NO_RSA */
 
 #ifdef HAVE_ECC
@@ -2371,7 +2371,7 @@ static int Pkcs11EcKeyGen(Pkcs11Session* session, wc_CryptoInfo* info)
 
     ret = Pkcs11MechAvail(session, CKM_EC_KEY_PAIR_GEN);
     if (ret == 0) {
-        WOLFSSL_MSG("PKCS#11: EC Key Generation Operation");
+        CI_MSG("PKCS#11: EC Key Generation Operation");
 
         ret = Pkcs11EccSetParams(key, pubKeyTmpl, 0);
     }
@@ -2510,7 +2510,7 @@ static int Pkcs11ECDH(Pkcs11Session* session, wc_CryptoInfo* info)
         ret = BAD_FUNC_ARG;
     }
     if (ret == 0) {
-        WOLFSSL_MSG("PKCS#11: EC Key Derivation Operation");
+        CI_MSG("PKCS#11: EC Key Derivation Operation");
 
         if ((sessionKey = !mp_iszero(
                 wc_ecc_key_get_priv(info->pk.ecdh.private_key))))
@@ -2805,7 +2805,7 @@ static int Pkcs11ECDSA_Sign(Pkcs11Session* session, wc_CryptoInfo* info)
         ret = BAD_FUNC_ARG;
     }
     if (ret == 0) {
-        WOLFSSL_MSG("PKCS#11: EC Signing Operation");
+        CI_MSG("PKCS#11: EC Signing Operation");
 
         if ((sessionKey = !mp_iszero(
                 wc_ecc_key_get_priv(info->pk.eccsign.key))))
@@ -2908,7 +2908,7 @@ static int Pkcs11ECDSA_Verify(Pkcs11Session* session, wc_CryptoInfo* info)
     }
 
     if (ret == 0) {
-        WOLFSSL_MSG("PKCS#11: EC Verification Operation");
+        CI_MSG("PKCS#11: EC Verification Operation");
 
         ret = Pkcs11CreateEccPublicKey(&publicKey, session,
                                             info->pk.eccverify.key, CKA_VERIFY);
@@ -2977,14 +2977,14 @@ static int wc_Pkcs11CheckPrivKey_Rsa(RsaKey* priv,
     const unsigned char* publicKey, word32 pubKeySize)
 {
     int ret = 0;
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         RsaKey* pub = NULL;
     #else
         RsaKey pub[1];
     #endif
     word32 keyIdx = 0;
 
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         pub = (RsaKey*)XMALLOC(sizeof(RsaKey), NULL, DYNAMIC_TYPE_RSA);
         if (pub == NULL) {
             ret = MEMORY_E;
@@ -3007,7 +3007,7 @@ static int wc_Pkcs11CheckPrivKey_Rsa(RsaKey* priv,
         }
         wc_FreeRsaKey(pub);
     }
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         if (pub != NULL) {
             XFREE(pub, NULL, DYNAMIC_TYPE_RSA);
         }
@@ -3125,14 +3125,14 @@ static int wc_Pkcs11CheckPrivKey_Ecc(ecc_key* priv,
     const unsigned char* publicKey, word32 pubKeySize)
 {
     int ret = 0;
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         ecc_key* pub = NULL;
     #else
         ecc_key pub[1];
     #endif
     word32 keyIdx = 0;
 
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         pub = (ecc_key*)XMALLOC(sizeof(ecc_key), NULL, DYNAMIC_TYPE_ECC);
         if (pub == NULL) {
             ret = MEMORY_E;
@@ -3154,7 +3154,7 @@ static int wc_Pkcs11CheckPrivKey_Ecc(ecc_key* priv,
         }
         wc_ecc_free(pub);
     }
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         if (pub != NULL) {
             XFREE(pub, NULL, DYNAMIC_TYPE_ECC);
         }
@@ -3244,7 +3244,7 @@ static int Pkcs11AesGcmEncrypt(Pkcs11Session* session, wc_CryptoInfo* info)
         ret = NOT_COMPILED_IN;
 
     if (ret == 0) {
-        WOLFSSL_MSG("PKCS#11: AES-GCM Encryption Operation");
+        CI_MSG("PKCS#11: AES-GCM Encryption Operation");
 
         /* Create a private key object or find by label or id. */
         if (aes->idLen == 0 && aes->labelLen == 0) {
@@ -3339,7 +3339,7 @@ static int Pkcs11AesGcmDecrypt(Pkcs11Session* session, wc_CryptoInfo* info)
         ret = NOT_COMPILED_IN;
 
     if (ret == 0) {
-        WOLFSSL_MSG("PKCS#11: AES-GCM Decryption Operation");
+        CI_MSG("PKCS#11: AES-GCM Decryption Operation");
 
         /* Create a private key object or find by id. */
         if (aes->idLen == 0 && aes->labelLen == 0) {
@@ -3448,7 +3448,7 @@ static int Pkcs11AesCbcEncrypt(Pkcs11Session* session, wc_CryptoInfo* info)
         ret = NOT_COMPILED_IN;
 
     if (ret == 0) {
-        WOLFSSL_MSG("PKCS#11: AES-CBC Encryption Operation");
+        CI_MSG("PKCS#11: AES-CBC Encryption Operation");
 
         /* Create a private key object or find by id. */
         if (aes->idLen == 0 && aes->labelLen == 0) {
@@ -3524,7 +3524,7 @@ static int Pkcs11AesCbcDecrypt(Pkcs11Session* session, wc_CryptoInfo* info)
         ret = NOT_COMPILED_IN;
 
     if (ret == 0) {
-        WOLFSSL_MSG("PKCS#11: AES-CBC Decryption Operation");
+        CI_MSG("PKCS#11: AES-CBC Decryption Operation");
 
         /* Create a private key object or find by id. */
         if (aes->idLen == 0 && aes->labelLen == 0) {
@@ -3611,13 +3611,13 @@ static int Pkcs11Hmac(Pkcs11Session* session, wc_CryptoInfo* info)
 
     /* Check whether key been used to initialized. */
     if (ret == 0 && !hmac->innerHashKeyed) {
-        WOLFSSL_MSG("PKCS#11: HMAC Init");
+        CI_MSG("PKCS#11: HMAC Init");
 
         /* Check device supports key length. */
         if (mechInfo.ulMaxKeySize > 0 &&
                                        (hmac->keyLen < mechInfo.ulMinKeySize ||
                                         hmac->keyLen > mechInfo.ulMaxKeySize)) {
-            WOLFSSL_MSG("PKCS#11: Key Length not supported");
+            CI_MSG("PKCS#11: Key Length not supported");
             ret = NOT_COMPILED_IN;
         }
 
@@ -3671,7 +3671,7 @@ static int Pkcs11Hmac(Pkcs11Session* session, wc_CryptoInfo* info)
     }
     /* Update the HMAC if input data passed in. */
     if (ret == 0 && info->hmac.inSz > 0) {
-        WOLFSSL_MSG("PKCS#11: HMAC Update");
+        CI_MSG("PKCS#11: HMAC Update");
 
         rv = session->func->C_SignUpdate(session->handle,
                                          (CK_BYTE_PTR)info->hmac.in,
@@ -3679,7 +3679,7 @@ static int Pkcs11Hmac(Pkcs11Session* session, wc_CryptoInfo* info)
         PKCS11_RV("C_SignUpdate", rv);
         /* Some algorithm implementations only support C_Sign. */
         if (rv == CKR_MECHANISM_INVALID) {
-            WOLFSSL_MSG("PKCS#11: HMAC Update/Final not supported");
+            CI_MSG("PKCS#11: HMAC Update/Final not supported");
             ret = NOT_COMPILED_IN;
             /* Allow software implementation to set key. */
             hmac->innerHashKeyed = 0;
@@ -3689,7 +3689,7 @@ static int Pkcs11Hmac(Pkcs11Session* session, wc_CryptoInfo* info)
     }
     /* Calculate the HMAC result if output buffer specified. */
     if (ret == 0 && info->hmac.digest != NULL) {
-        WOLFSSL_MSG("PKCS#11: HMAC Final");
+        CI_MSG("PKCS#11: HMAC Final");
 
         outLen = WC_MAX_DIGEST_SIZE;
         rv = session->func->C_SignFinal(session->handle,
@@ -3726,7 +3726,7 @@ static int Pkcs11RandomBlock(Pkcs11Session* session, wc_CryptoInfo* info)
     int                ret = 0;
     CK_RV              rv;
 
-    WOLFSSL_MSG("PKCS#11: Generate Random for Block");
+    CI_MSG("PKCS#11: Generate Random for Block");
 
     rv = session->func->C_GenerateRandom(session->handle, info->rng.out,
                                                                   info->rng.sz);
@@ -3751,7 +3751,7 @@ static int Pkcs11RandomSeed(Pkcs11Session* session, wc_CryptoInfo* info)
     int                ret = 0;
     CK_RV              rv;
 
-    WOLFSSL_MSG("PKCS#11: Generate Random for Seed");
+    CI_MSG("PKCS#11: Generate Random for Seed");
 
     rv = session->func->C_GenerateRandom(session->handle, info->seed.seed,
                                                                  info->seed.sz);
@@ -3778,7 +3778,7 @@ int wc_Pkcs11_CryptoDevCb(int devId, wc_CryptoInfo* info, void* ctx)
     Pkcs11Token* token = (Pkcs11Token*)ctx;
     Pkcs11Session session;
 
-#ifdef WOLFSSL_PKCS11_RW_TOKENS
+#ifdef CI_PKCS11_RW_TOKENS
     int readWrite = 1;
 #else
     int readWrite = 0;
@@ -3802,7 +3802,7 @@ int wc_Pkcs11_CryptoDevCb(int devId, wc_CryptoInfo* info, void* ctx)
                         Pkcs11CloseSession(token, &session);
                     }
                     break;
-        #ifdef WOLFSSL_KEY_GEN
+        #ifdef CI_KEY_GEN
                 case WC_PK_TYPE_RSA_KEYGEN:
                     ret = Pkcs11OpenSession(token, &session, readWrite);
                     if (ret == 0) {

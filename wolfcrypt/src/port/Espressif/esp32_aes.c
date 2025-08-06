@@ -1,15 +1,15 @@
 /* esp32_aes.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -20,7 +20,7 @@
  */
 
 /*
- * WOLFSSL_SUCCESS and WOLFSSL_FAILURE values should only
+ * CI_SUCCESS and CI_FAILURE values should only
  * be used in the ssl layer, not in wolfCrypt
  **/
 
@@ -29,32 +29,32 @@
 #endif
 
 /* Reminder: user_settings.h is needed and included from settings.h
- * Be sure to define WOLFSSL_USER_SETTINGS, typically in CMakeLists.txt */
-#include <wolfssl/wolfcrypt/settings.h>
+ * Be sure to define CI_USER_SETTINGS, typically in CMakeLists.txt */
+#include <ci/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_ESPIDF) /* Entire file is only for Espressif EDP-IDF */
+#if defined(CI_ESPIDF) /* Entire file is only for Espressif EDP-IDF */
 #include "sdkconfig.h" /* programmatically generated from sdkconfig */
-#include <wolfssl/wolfcrypt/port/Espressif/esp32-crypt.h>
+#include <ci/wolfcrypt/port/Espressif/esp32-crypt.h>
 
 #ifndef NO_AES
 
-#if defined(WOLFSSL_ESP32_CRYPT) && !defined(NO_WOLFSSL_ESP32_CRYPT_AES)
-#include <wolfssl/wolfcrypt/aes.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#if defined(CI_ESP32_CRYPT) && !defined(NO_CI_ESP32_CRYPT_AES)
+#include <ci/wolfcrypt/aes.h>
+#include <ci/wolfcrypt/error-crypt.h>
 
 /* breadcrumb tag text for ESP_LOG() */
 static const char* TAG = "wolf_hw_aes";
 
 /* mutex */
-static wolfSSL_Mutex aes_mutex;
+static cI_Mutex aes_mutex;
 
 /* Maximum time to wait for AES HW in FreeRTOS ticks */
-#define WOLFSSL_AES_MUTEX_WAIT 5000
+#define CI_AES_MUTEX_WAIT 5000
 
 /* keep track as to whether esp aes is initialized */
 static int espaes_CryptHwMutexInit = 0;
 
-#if defined(WOLFSSL_HW_METRICS)
+#if defined(CI_HW_METRICS)
     static unsigned long esp_aes_unsupported_length_usage_ct = 0;
 #endif
 
@@ -89,7 +89,7 @@ static int esp_aes_hw_InUse(void)
          * of esp_CryptHwMutexLock(&aes_mutex ...) in code  */
         /* TODO - do we really want to wait?
          *    probably not */
-        ret = esp_CryptHwMutexLock(&aes_mutex, WOLFSSL_AES_MUTEX_WAIT);
+        ret = esp_CryptHwMutexLock(&aes_mutex, CI_AES_MUTEX_WAIT);
         if (ret == ESP_OK) {
             ESP_LOGV(TAG, "esp_CryptHwMutexLock aes success");
         }
@@ -613,13 +613,13 @@ int wc_esp32AesCbcDecrypt(Aes* aes, byte* out, const byte* in, word32 sz)
     return ret;
 } /* wc_esp32AesCbcDecrypt */
 
-#endif /* WOLFSSL_ESP32_CRYPT */
+#endif /* CI_ESP32_CRYPT */
 #endif /* NO_AES */
 
 /* Metrics */
-#if defined(WOLFSSL_ESP32_CRYPT) && !defined(NO_WOLFSSL_ESP32_CRYPT_AES)
+#if defined(CI_ESP32_CRYPT) && !defined(NO_CI_ESP32_CRYPT_AES)
 
-#if defined(WOLFSSL_HW_METRICS)
+#if defined(CI_HW_METRICS)
 
 /* increment esp_aes_unsupported_length_usage_ct and return current value */
 int wc_esp32AesUnupportedLengthCountAdd(void) {
@@ -627,17 +627,17 @@ int wc_esp32AesUnupportedLengthCountAdd(void) {
     return esp_aes_unsupported_length_usage_ct;
 }
 
-#endif /* WOLFSSL_HW_METRICS */
+#endif /* CI_HW_METRICS */
 
 /* Show AES Metrics when enabled, otherwise callable but no action. */
 int esp_hw_show_aes_metrics(void)
 {
     int ret = ESP_OK;
 
-#if defined(WOLFSSL_HW_METRICS)
+#if defined(CI_HW_METRICS)
 
     ESP_LOGI(TAG, "--------------------------------------------------------");
-    ESP_LOGI(TAG, "------------- wolfSSL ESP HW AES Metrics----------------");
+    ESP_LOGI(TAG, "------------- cI ESP HW AES Metrics----------------");
     ESP_LOGI(TAG, "--------------------------------------------------------");
 
     ESP_LOGI(TAG, "esp_aes_unsupported_length_usage_ct = %lu",
@@ -645,10 +645,10 @@ int esp_hw_show_aes_metrics(void)
 #else
     /* no HW math, no HW math metrics */
 
-#endif /* WOLFSSL_HW_METRICS */
+#endif /* CI_HW_METRICS */
 
     return ret;
 }
-#endif /* WOLFSSL_ESP32_CRYPT && !NO_WOLFSSL_ESP32_CRYPT_AES */
+#endif /* CI_ESP32_CRYPT && !NO_CI_ESP32_CRYPT_AES */
 
-#endif /* WOLFSSL_ESPIDF */
+#endif /* CI_ESPIDF */

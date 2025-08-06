@@ -1,15 +1,15 @@
 /* thumb2-curve25519
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -19,25 +19,25 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1335, USA
  */
 
-/* Generated using (from wolfssl):
+/* Generated using (from ci):
  *   cd ../scripts
- *   ruby ./x25519/x25519.rb thumb2 ../wolfssl/wolfcrypt/src/port/arm/thumb2-curve25519.c
+ *   ruby ./x25519/x25519.rb thumb2 ../ci/wolfcrypt/src/port/arm/thumb2-curve25519.c
  */
 
 #ifdef HAVE_CONFIG_H
     #include <config.h>
 #endif /* HAVE_CONFIG_H */
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/error-crypt.h>
 
-#ifdef WOLFSSL_ARMASM
+#ifdef CI_ARMASM
 #if !defined(__aarch64__) && defined(__thumb__)
-#ifdef WOLFSSL_ARMASM_INLINE
+#ifdef CI_ARMASM_INLINE
 
 #ifdef __IAR_SYSTEMS_ICC__
 #define __asm__        asm
 #define __volatile__   volatile
-#define WOLFSSL_NO_VAR_ASSIGN_REG
+#define CI_NO_VAR_ASSIGN_REG
 #endif /* __IAR_SYSTEMS_ICC__ */
 #ifdef __KEIL__
 #define __asm__        __asm
@@ -47,21 +47,21 @@
  * https://github.com/pornin/X25519-Cortex-M4
  */
 
-#include <wolfssl/wolfcrypt/fe_operations.h>
+#include <ci/wolfcrypt/fe_operations.h>
 #define CURVED25519_ASM
-#include <wolfssl/wolfcrypt/ge_operations.h>
+#include <ci/wolfcrypt/ge_operations.h>
 
 #if defined(HAVE_CURVE25519) || defined(HAVE_ED25519)
 #if !defined(CURVE25519_SMALL) || !defined(ED25519_SMALL)
 
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void fe_init()
 #else
 void fe_init()
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#ifndef CI_NO_VAR_ASSIGN_REG
+#endif /* !CI_NO_VAR_ASSIGN_REG */
     __asm__ __volatile__ (
         "\n\t"
         :
@@ -71,14 +71,14 @@ void fe_init()
 }
 
 void fe_add_sub_op(void);
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void fe_add_sub_op()
 #else
 void fe_add_sub_op()
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#ifndef CI_NO_VAR_ASSIGN_REG
+#endif /* !CI_NO_VAR_ASSIGN_REG */
     __asm__ __volatile__ (
         /* Add-Sub */
         "LDRD	r4, r5, [r2]\n\t"
@@ -174,14 +174,14 @@ void fe_add_sub_op()
 }
 
 void fe_sub_op(void);
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void fe_sub_op()
 #else
 void fe_sub_op()
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#ifndef CI_NO_VAR_ASSIGN_REG
+#endif /* !CI_NO_VAR_ASSIGN_REG */
     __asm__ __volatile__ (
         /* Sub */
         "LDM	r2!, {r6, r7, r8, r9, r10, r11, r12, lr}\n\t"
@@ -214,17 +214,17 @@ void fe_sub_op()
     );
 }
 
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void fe_sub(fe r_p, const fe a_p, const fe b_p)
 #else
 void fe_sub(fe r, const fe a, const fe b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sword32* r __asm__ ("r0") = (sword32*)r_p;
     register const sword32* a __asm__ ("r1") = (const sword32*)a_p;
     register const sword32* b __asm__ ("r2") = (const sword32*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "BL	fe_sub_op\n\t"
@@ -235,14 +235,14 @@ void fe_sub(fe r, const fe a, const fe b)
 }
 
 void fe_add_op(void);
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void fe_add_op()
 #else
 void fe_add_op()
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#ifndef CI_NO_VAR_ASSIGN_REG
+#endif /* !CI_NO_VAR_ASSIGN_REG */
     __asm__ __volatile__ (
         /* Add */
         "LDM	r2!, {r6, r7, r8, r9, r10, r11, r12, lr}\n\t"
@@ -275,17 +275,17 @@ void fe_add_op()
     );
 }
 
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void fe_add(fe r_p, const fe a_p, const fe b_p)
 #else
 void fe_add(fe r, const fe a, const fe b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sword32* r __asm__ ("r0") = (sword32*)r_p;
     register const sword32* a __asm__ ("r1") = (const sword32*)a_p;
     register const sword32* b __asm__ ("r2") = (const sword32*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "BL	fe_add_op\n\t"
@@ -296,16 +296,16 @@ void fe_add(fe r, const fe a, const fe b)
 }
 
 #ifdef HAVE_ED25519
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void fe_frombytes(fe out_p, const unsigned char* in_p)
 #else
 void fe_frombytes(fe out, const unsigned char* in)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sword32* out __asm__ ("r0") = (sword32*)out_p;
     register const unsigned char* in __asm__ ("r1") = (const unsigned char*)in_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDR	r2, [%[in]]\n\t"
@@ -331,16 +331,16 @@ void fe_frombytes(fe out, const unsigned char* in)
     );
 }
 
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void fe_tobytes(unsigned char* out_p, const fe n_p)
 #else
 void fe_tobytes(unsigned char* out, const fe n)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register unsigned char* out __asm__ ("r0") = (unsigned char*)out_p;
     register const sword32* n __asm__ ("r1") = (const sword32*)n_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[n], {r2, r3, r4, r5, r6, r7, r8, r9}\n\t"
@@ -377,15 +377,15 @@ void fe_tobytes(unsigned char* out, const fe n)
     );
 }
 
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void fe_1(fe n_p)
 #else
 void fe_1(fe n)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sword32* n __asm__ ("r0") = (sword32*)n_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         /* Set one */
@@ -404,15 +404,15 @@ void fe_1(fe n)
     );
 }
 
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void fe_0(fe n_p)
 #else
 void fe_0(fe n)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sword32* n __asm__ ("r0") = (sword32*)n_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         /* Set zero */
@@ -431,16 +431,16 @@ void fe_0(fe n)
     );
 }
 
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void fe_copy(fe r_p, const fe a_p)
 #else
 void fe_copy(fe r, const fe a)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sword32* r __asm__ ("r0") = (sword32*)r_p;
     register const sword32* a __asm__ ("r1") = (const sword32*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         /* Copy */
@@ -458,16 +458,16 @@ void fe_copy(fe r, const fe a)
     );
 }
 
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void fe_neg(fe r_p, const fe a_p)
 #else
 void fe_neg(fe r, const fe a)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sword32* r __asm__ ("r0") = (sword32*)r_p;
     register const sword32* a __asm__ ("r1") = (const sword32*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MVN	r7, #0x0\n\t"
@@ -491,15 +491,15 @@ void fe_neg(fe r, const fe a)
     );
 }
 
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 int fe_isnonzero(const fe a_p)
 #else
 int fe_isnonzero(const fe a)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register const sword32* a __asm__ ("r0") = (const sword32*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a], {r2, r3, r4, r5, r6, r7, r8, r9}\n\t"
@@ -536,15 +536,15 @@ int fe_isnonzero(const fe a)
     return (uint32_t)(size_t)a;
 }
 
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 int fe_isnegative(const fe a_p)
 #else
 int fe_isnegative(const fe a)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register const sword32* a __asm__ ("r0") = (const sword32*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a]!, {r2, r3, r4, r5}\n\t"
@@ -570,17 +570,17 @@ int fe_isnegative(const fe a)
 
 #if defined(HAVE_ED25519_MAKE_KEY) || defined(HAVE_ED25519_SIGN)
 #ifndef WC_NO_CACHE_RESISTANT
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
 #else
 void fe_cmov_table(fe* r, fe* base, signed char b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register fe* r __asm__ ("r0") = (fe*)r_p;
     register fe* base __asm__ ("r1") = (fe*)base_p;
     register signed char b __asm__ ("r2") = (signed char)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SXTB	%[b], %[b]\n\t"
@@ -1553,17 +1553,17 @@ void fe_cmov_table(fe* r, fe* base, signed char b)
 }
 
 #else
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void fe_cmov_table(fe* r_p, fe* base_p, signed char b_p)
 #else
 void fe_cmov_table(fe* r, fe* base, signed char b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register fe* r __asm__ ("r0") = (fe*)r_p;
     register fe* base __asm__ ("r1") = (fe*)base_p;
     register signed char b __asm__ ("r2") = (signed char)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SXTB	%[b], %[b]\n\t"
@@ -1667,16 +1667,16 @@ void fe_cmov_table(fe* r, fe* base, signed char b)
 #endif /* WC_NO_CACHE_RESISTANT */
 #endif /* HAVE_ED25519_MAKE_KEY || HAVE_ED25519_SIGN */
 #endif /* HAVE_ED25519 */
-#ifdef WOLFSSL_SP_NO_UMAAL
+#ifdef CI_SP_NO_UMAAL
 void fe_mul_op(void);
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void fe_mul_op()
 #else
 void fe_mul_op()
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#ifndef CI_NO_VAR_ASSIGN_REG
+#endif /* !CI_NO_VAR_ASSIGN_REG */
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x28\n\t"
         "STR	r0, [sp, #36]\n\t"
@@ -2055,14 +2055,14 @@ void fe_mul_op()
 
 #else
 void fe_mul_op(void);
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void fe_mul_op()
 #else
 void fe_mul_op()
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#ifndef CI_NO_VAR_ASSIGN_REG
+#endif /* !CI_NO_VAR_ASSIGN_REG */
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x2c\n\t"
         "STRD	r0, r1, [sp, #36]\n\t"
@@ -2193,18 +2193,18 @@ void fe_mul_op()
     );
 }
 
-#endif /* WOLFSSL_SP_NO_UMAAL */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#endif /* CI_SP_NO_UMAAL */
+#ifndef CI_NO_VAR_ASSIGN_REG
 void fe_mul(fe r_p, const fe a_p, const fe b_p)
 #else
 void fe_mul(fe r, const fe a, const fe b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sword32* r __asm__ ("r0") = (sword32*)r_p;
     register const sword32* a __asm__ ("r1") = (const sword32*)a_p;
     register const sword32* b __asm__ ("r2") = (const sword32*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "BL	fe_mul_op\n\t"
@@ -2214,16 +2214,16 @@ void fe_mul(fe r, const fe a, const fe b)
     );
 }
 
-#ifdef WOLFSSL_SP_NO_UMAAL
+#ifdef CI_SP_NO_UMAAL
 void fe_sq_op(void);
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void fe_sq_op()
 #else
 void fe_sq_op()
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#ifndef CI_NO_VAR_ASSIGN_REG
+#endif /* !CI_NO_VAR_ASSIGN_REG */
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x44\n\t"
         "STR	r0, [sp, #64]\n\t"
@@ -2495,14 +2495,14 @@ void fe_sq_op()
 
 #else
 void fe_sq_op(void);
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void fe_sq_op()
 #else
 void fe_sq_op()
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#ifndef CI_NO_VAR_ASSIGN_REG
+#endif /* !CI_NO_VAR_ASSIGN_REG */
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x20\n\t"
         "STR	r0, [sp, #28]\n\t"
@@ -2619,17 +2619,17 @@ void fe_sq_op()
     );
 }
 
-#endif /* WOLFSSL_SP_NO_UMAAL */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#endif /* CI_SP_NO_UMAAL */
+#ifndef CI_NO_VAR_ASSIGN_REG
 void fe_sq(fe r_p, const fe a_p)
 #else
 void fe_sq(fe r, const fe a)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sword32* r __asm__ ("r0") = (sword32*)r_p;
     register const sword32* a __asm__ ("r1") = (const sword32*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "BL	fe_sq_op\n\t"
@@ -2640,17 +2640,17 @@ void fe_sq(fe r, const fe a)
 }
 
 #ifdef HAVE_CURVE25519
-#ifdef WOLFSSL_SP_NO_UMAAL
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifdef CI_SP_NO_UMAAL
+#ifndef CI_NO_VAR_ASSIGN_REG
 void fe_mul121666(fe r_p, fe a_p)
 #else
 void fe_mul121666(fe r, fe a)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sword32* r __asm__ ("r0") = (sword32*)r_p;
     register sword32* a __asm__ ("r1") = (sword32*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         /* Multiply by 121666 */
@@ -2700,16 +2700,16 @@ void fe_mul121666(fe r, fe a)
 }
 
 #else
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void fe_mul121666(fe r_p, fe a_p)
 #else
 void fe_mul121666(fe r, fe a)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sword32* r __asm__ ("r0") = (sword32*)r_p;
     register sword32* a __asm__ ("r1") = (sword32*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         /* Multiply by 121666 */
@@ -2745,19 +2745,19 @@ void fe_mul121666(fe r, fe a)
     );
 }
 
-#endif /* WOLFSSL_SP_NO_UMAAL */
+#endif /* CI_SP_NO_UMAAL */
 #ifndef WC_NO_CACHE_RESISTANT
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 int curve25519(byte* r_p, const byte* n_p, const byte* a_p)
 #else
 int curve25519(byte* r, const byte* n, const byte* a)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register byte* r __asm__ ("r0") = (byte*)r_p;
     register const byte* n __asm__ ("r1") = (const byte*)n_p;
     register const byte* a __asm__ ("r2") = (const byte*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0xbc\n\t"
@@ -3243,17 +3243,17 @@ int curve25519(byte* r, const byte* n, const byte* a)
 }
 
 #else
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 int curve25519(byte* r_p, const byte* n_p, const byte* a_p)
 #else
 int curve25519(byte* r, const byte* n, const byte* a)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register byte* r __asm__ ("r0") = (byte*)r_p;
     register const byte* n __asm__ ("r1") = (const byte*)n_p;
     register const byte* a __asm__ ("r2") = (const byte*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0xc0\n\t"
@@ -3651,16 +3651,16 @@ int curve25519(byte* r, const byte* n, const byte* a)
 #endif /* WC_NO_CACHE_RESISTANT */
 #endif /* HAVE_CURVE25519 */
 #ifdef HAVE_ED25519
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void fe_invert(fe r_p, const fe a_p)
 #else
 void fe_invert(fe r, const fe a)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sword32* r __asm__ ("r0") = (sword32*)r_p;
     register const sword32* a __asm__ ("r1") = (const sword32*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x88\n\t"
@@ -3907,17 +3907,17 @@ void fe_invert(fe r, const fe a)
     );
 }
 
-#ifdef WOLFSSL_SP_NO_UMAAL
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifdef CI_SP_NO_UMAAL
+#ifndef CI_NO_VAR_ASSIGN_REG
 void fe_sq2(fe r_p, const fe a_p)
 #else
 void fe_sq2(fe r, const fe a)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sword32* r __asm__ ("r0") = (sword32*)r_p;
     register const sword32* a __asm__ ("r1") = (const sword32*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x44\n\t"
@@ -4222,16 +4222,16 @@ void fe_sq2(fe r, const fe a)
 }
 
 #else
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void fe_sq2(fe r_p, const fe a_p)
 #else
 void fe_sq2(fe r, const fe a)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sword32* r __asm__ ("r0") = (sword32*)r_p;
     register const sword32* a __asm__ ("r1") = (const sword32*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x24\n\t"
@@ -4384,17 +4384,17 @@ void fe_sq2(fe r, const fe a)
     );
 }
 
-#endif /* WOLFSSL_SP_NO_UMAAL */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#endif /* CI_SP_NO_UMAAL */
+#ifndef CI_NO_VAR_ASSIGN_REG
 void fe_pow22523(fe r_p, const fe a_p)
 #else
 void fe_pow22523(fe r, const fe a)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sword32* r __asm__ ("r0") = (sword32*)r_p;
     register const sword32* a __asm__ ("r1") = (const sword32*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x68\n\t"
@@ -4641,16 +4641,16 @@ void fe_pow22523(fe r, const fe a)
     );
 }
 
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void ge_p1p1_to_p2(ge_p2 * r_p, const ge_p1p1 * p_p)
 #else
 void ge_p1p1_to_p2(ge_p2 * r, const ge_p1p1 * p)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register ge_p2 * r __asm__ ("r0") = (ge_p2 *)r_p;
     register const ge_p1p1 * p __asm__ ("r1") = (const ge_p1p1 *)p_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x8\n\t"
@@ -4677,16 +4677,16 @@ void ge_p1p1_to_p2(ge_p2 * r, const ge_p1p1 * p)
     );
 }
 
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void ge_p1p1_to_p3(ge_p3 * r_p, const ge_p1p1 * p_p)
 #else
 void ge_p1p1_to_p3(ge_p3 * r, const ge_p1p1 * p)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register ge_p3 * r __asm__ ("r0") = (ge_p3 *)r_p;
     register const ge_p1p1 * p __asm__ ("r1") = (const ge_p1p1 *)p_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x8\n\t"
@@ -4718,16 +4718,16 @@ void ge_p1p1_to_p3(ge_p3 * r, const ge_p1p1 * p)
     );
 }
 
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void ge_p2_dbl(ge_p1p1 * r_p, const ge_p2 * p_p)
 #else
 void ge_p2_dbl(ge_p1p1 * r, const ge_p2 * p)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register ge_p1p1 * r __asm__ ("r0") = (ge_p1p1 *)r_p;
     register const ge_p2 * p __asm__ ("r1") = (const ge_p2 *)p_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x8\n\t"
@@ -4771,17 +4771,17 @@ void ge_p2_dbl(ge_p1p1 * r, const ge_p2 * p)
     );
 }
 
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void ge_madd(ge_p1p1 * r_p, const ge_p3 * p_p, const ge_precomp * q_p)
 #else
 void ge_madd(ge_p1p1 * r, const ge_p3 * p, const ge_precomp * q)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register ge_p1p1 * r __asm__ ("r0") = (ge_p1p1 *)r_p;
     register const ge_p3 * p __asm__ ("r1") = (const ge_p3 *)p_p;
     register const ge_precomp * q __asm__ ("r2") = (const ge_precomp *)q_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0xc\n\t"
@@ -4859,17 +4859,17 @@ void ge_madd(ge_p1p1 * r, const ge_p3 * p, const ge_precomp * q)
     );
 }
 
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void ge_msub(ge_p1p1 * r_p, const ge_p3 * p_p, const ge_precomp * q_p)
 #else
 void ge_msub(ge_p1p1 * r, const ge_p3 * p, const ge_precomp * q)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register ge_p1p1 * r __asm__ ("r0") = (ge_p1p1 *)r_p;
     register const ge_p3 * p __asm__ ("r1") = (const ge_p3 *)p_p;
     register const ge_precomp * q __asm__ ("r2") = (const ge_precomp *)q_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0xc\n\t"
@@ -4948,17 +4948,17 @@ void ge_msub(ge_p1p1 * r, const ge_p3 * p, const ge_precomp * q)
     );
 }
 
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void ge_add(ge_p1p1 * r_p, const ge_p3 * p_p, const ge_cached* q_p)
 #else
 void ge_add(ge_p1p1 * r, const ge_p3 * p, const ge_cached* q)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register ge_p1p1 * r __asm__ ("r0") = (ge_p1p1 *)r_p;
     register const ge_p3 * p __asm__ ("r1") = (const ge_p3 *)p_p;
     register const ge_cached* q __asm__ ("r2") = (const ge_cached*)q_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x2c\n\t"
@@ -5037,17 +5037,17 @@ void ge_add(ge_p1p1 * r, const ge_p3 * p, const ge_cached* q)
     );
 }
 
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void ge_sub(ge_p1p1 * r_p, const ge_p3 * p_p, const ge_cached* q_p)
 #else
 void ge_sub(ge_p1p1 * r, const ge_p3 * p, const ge_cached* q)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register ge_p1p1 * r __asm__ ("r0") = (ge_p1p1 *)r_p;
     register const ge_p3 * p __asm__ ("r1") = (const ge_p3 *)p_p;
     register const ge_cached* q __asm__ ("r2") = (const ge_cached*)q_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x2c\n\t"
@@ -5126,16 +5126,16 @@ void ge_sub(ge_p1p1 * r, const ge_p3 * p, const ge_cached* q)
     );
 }
 
-#ifdef WOLFSSL_SP_NO_UMAAL
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifdef CI_SP_NO_UMAAL
+#ifndef CI_NO_VAR_ASSIGN_REG
 void sc_reduce(byte* s_p)
 #else
 void sc_reduce(byte* s)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register byte* s __asm__ ("r0") = (byte*)s_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x38\n\t"
@@ -5561,15 +5561,15 @@ void sc_reduce(byte* s)
 }
 
 #else
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void sc_reduce(byte* s_p)
 #else
 void sc_reduce(byte* s)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register byte* s __asm__ ("r0") = (byte*)s_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x38\n\t"
@@ -5865,21 +5865,21 @@ void sc_reduce(byte* s)
     );
 }
 
-#endif /* WOLFSSL_SP_NO_UMAAL */
+#endif /* CI_SP_NO_UMAAL */
 #ifdef HAVE_ED25519_SIGN
-#ifdef WOLFSSL_SP_NO_UMAAL
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifdef CI_SP_NO_UMAAL
+#ifndef CI_NO_VAR_ASSIGN_REG
 void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
 #else
 void sc_muladd(byte* s, const byte* a, const byte* b, const byte* c)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register byte* s __asm__ ("r0") = (byte*)s_p;
     register const byte* a __asm__ ("r1") = (const byte*)a_p;
     register const byte* b __asm__ ("r2") = (const byte*)b_p;
     register const byte* c __asm__ ("r3") = (const byte*)c_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x50\n\t"
@@ -6662,18 +6662,18 @@ void sc_muladd(byte* s, const byte* a, const byte* b, const byte* c)
 }
 
 #else
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void sc_muladd(byte* s_p, const byte* a_p, const byte* b_p, const byte* c_p)
 #else
 void sc_muladd(byte* s, const byte* a, const byte* b, const byte* c)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register byte* s __asm__ ("r0") = (byte*)s_p;
     register const byte* a __asm__ ("r1") = (const byte*)a_p;
     register const byte* b __asm__ ("r2") = (const byte*)b_p;
     register const byte* c __asm__ ("r3") = (const byte*)c_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x50\n\t"
@@ -7099,12 +7099,12 @@ void sc_muladd(byte* s, const byte* a, const byte* b, const byte* c)
     );
 }
 
-#endif /* WOLFSSL_SP_NO_UMAAL */
+#endif /* CI_SP_NO_UMAAL */
 #endif /* HAVE_ED25519_SIGN */
 #endif /* HAVE_ED25519 */
 
 #endif /* !CURVE25519_SMALL || !ED25519_SMALL */
 #endif /* HAVE_CURVE25519 || HAVE_ED25519 */
 #endif /* !__aarch64__ && __thumb__ */
-#endif /* WOLFSSL_ARMASM */
-#endif /* WOLFSSL_ARMASM_INLINE */
+#endif /* CI_ARMASM */
+#endif /* CI_ARMASM_INLINE */

@@ -1,15 +1,15 @@
 /* test_main.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -27,9 +27,9 @@
 
 #include "stdio.h"
 #include "stdint.h"
-#include <wolfssl/wolfcrypt/settings.h>
-#include "wolfssl/wolfcrypt/types.h"
-#include "wolfssl_demo.h"
+#include <ci/wolfcrypt/settings.h>
+#include "ci/wolfcrypt/types.h"
+#include "ci_demo.h"
 
 void main(void);
 #ifdef __cplusplus
@@ -47,9 +47,9 @@ void abort(void);
     #define T4_WORK_SIZE (14800)
     static UW tcpudp_work[(T4_WORK_SIZE / 4) + 1];
 
-#if defined(WOLFSSL_RENESAS_TSIP)
+#if defined(CI_RENESAS_TSIP)
     #include "key_data.h"
-    #include <wolfssl/wolfcrypt/port/Renesas/renesas-tsip-crypt.h>
+    #include <ci/wolfcrypt/port/Renesas/renesas-tsip-crypt.h>
 
     extern const st_key_block_data_t g_key_block_data;
 #endif
@@ -81,12 +81,12 @@ double current_time(int reset)
 
 int SetTsiptlsKey()
 {
-#if defined(WOLFSSL_RENESAS_TSIP) && defined(TLS_CLIENT)
+#if defined(CI_RENESAS_TSIP) && defined(TLS_CLIENT)
     tsip_inform_cert_sign((const byte *)ca_cert_sig);
     tsip_inform_user_keys((byte*)&g_key_block_data.encrypted_session_key,
                           (byte*)&g_key_block_data.iv,
                           (byte*)&g_key_block_data.encrypted_user_rsa2048_ne_key);
-#elif defined(WOLFSSL_RENESAS_TSIP) && defined(TLS_SERVER)
+#elif defined(CI_RENESAS_TSIP) && defined(TLS_SERVER)
     tsip_inform_cert_sign((const byte *)client_cert_der_sign);
     tsip_inform_user_keys((byte*)&g_key_block_data.encrypted_session_key,
                           (byte*)&g_key_block_data.iv,
@@ -169,7 +169,7 @@ void main(void)
     printf("End wolfCrypt Benchmark\n");
 #endif
 #elif defined(TLS_CLIENT)
-#if   defined(WOLFSSL_RENESAS_TSIP)
+#if   defined(CI_RENESAS_TSIP)
     const char* cipherlist[] = {
        /* NULL */
        "AES128-SHA",
@@ -186,14 +186,14 @@ void main(void)
     int i = 0;
 
     Open_tcp();
-#if   defined(WOLFSSL_RENESAS_TSIP)
+#if   defined(CI_RENESAS_TSIP)
     SetTsiptlsKey();
 #endif
 
     do {
         if(cipherlist_sz > 0 ) printf("cipher : %s\n", cipherlist[i]);
-        wolfSSL_TLS_client_init(cipherlist[i]);
-        wolfSSL_TLS_client();
+        cI_TLS_client_init(cipherlist[i]);
+        cI_TLS_client();
 
         i++;
     } while (i < cipherlist_sz);
@@ -202,12 +202,12 @@ void main(void)
 #elif defined(TLS_SERVER)
 
     Open_tcp();
-#if   defined(WOLFSSL_RENESAS_TSIP)
+#if   defined(CI_RENESAS_TSIP)
     SetTsiptlsKey();
 #endif
 
-    wolfSSL_TLS_server_init();
-    wolfSSL_TLS_server();
+    cI_TLS_server_init();
+    cI_TLS_server();
 
     Close_tcp();
 #endif

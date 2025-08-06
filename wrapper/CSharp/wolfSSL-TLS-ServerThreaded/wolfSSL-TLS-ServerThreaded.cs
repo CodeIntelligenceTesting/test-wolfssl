@@ -1,15 +1,15 @@
-/* wolfSSL-TLS-ServerThreaded.cs
+/* cI-TLS-ServerThreaded.cs
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -28,14 +28,14 @@ using System.Net;
 using System.Net.Sockets;
 using System.Threading;
 
-using wolfSSL.CSharp;
+using cI.CSharp;
 
-public class wolfSSL_TLS_ServerThread
+public class cI_TLS_ServerThread
 {
     private IntPtr _ctx;
     private Socket _fd;
 
-    public wolfSSL_TLS_ServerThread(IntPtr ctx, Socket fd)
+    public cI_TLS_ServerThread(IntPtr ctx, Socket fd)
     {
         _ctx = ctx;
         _fd = fd;
@@ -45,61 +45,61 @@ public class wolfSSL_TLS_ServerThread
     public void start_client()
     {
         StringBuilder buff = new StringBuilder(kEchoBufSz);
-        IntPtr ssl = wolfssl.new_ssl(_ctx);
+        IntPtr ssl = ci.new_ssl(_ctx);
         if (ssl == IntPtr.Zero)
         {
             Console.WriteLine("Error in creating ssl object");
             return;
         }
 
-        if (wolfssl.set_fd(ssl, _fd) != wolfssl.SUCCESS)
+        if (ci.set_fd(ssl, _fd) != ci.SUCCESS)
         {
             /* get and print out the error */
-            Console.WriteLine(wolfssl.get_error(ssl));
+            Console.WriteLine(ci.get_error(ssl));
             _fd.Close();
-            wolfssl.free(ssl);
+            ci.free(ssl);
             return;
         }
 
         Console.WriteLine("Starting TLS handshake");
-        if (wolfssl.accept(ssl) != wolfssl.SUCCESS)
+        if (ci.accept(ssl) != ci.SUCCESS)
         {
             /* get and print out the error */
-            Console.WriteLine("Failed " + wolfssl.get_error(ssl));
+            Console.WriteLine("Failed " + ci.get_error(ssl));
             _fd.Close();
-            wolfssl.free(ssl);
+            ci.free(ssl);
             return;
         }
 
         /* print out results of TLS/SSL accept */
-        Console.WriteLine("SSL version is " + wolfssl.get_version(ssl));
-        Console.WriteLine("SSL cipher suite is " + wolfssl.get_current_cipher(ssl));
+        Console.WriteLine("SSL version is " + ci.get_version(ssl));
+        Console.WriteLine("SSL cipher suite is " + ci.get_current_cipher(ssl));
 
         /* echo data until error */
         while (true)
         {
             /* read and print out the message then reply */
-            if (wolfssl.read(ssl, buff, kEchoBufSz-1) < 0)
+            if (ci.read(ssl, buff, kEchoBufSz-1) < 0)
             {
                 Console.WriteLine("Error in read");
                 break;
             }
             Console.WriteLine(buff);
 
-            if (wolfssl.write(ssl, buff, buff.Length) != buff.Length)
+            if (ci.write(ssl, buff, buff.Length) != buff.Length)
             {
                 Console.WriteLine("Error in write");
                 break;
             }
         }
 
-        Console.WriteLine("Closing " + wolfssl.get_error(ssl));
+        Console.WriteLine("Closing " + ci.get_error(ssl));
         _fd.Close();
-        wolfssl.free(ssl);
+        ci.free(ssl);
     }
 }
 
-public class wolfSSL_TLS_ServerThreaded
+public class cI_TLS_ServerThreaded
 {
     /// <summary>
     /// Example of a logging function
@@ -116,9 +116,9 @@ public class wolfSSL_TLS_ServerThreaded
         IntPtr ctx;
 
         /* These paths should be changed for use */
-        string fileCert = wolfssl.setPath("server-cert.pem");
-        string fileKey = wolfssl.setPath("server-key.pem");
-        StringBuilder dhparam = new StringBuilder(wolfssl.setPath("dh2048.pem"));
+        string fileCert = ci.setPath("server-cert.pem");
+        string fileKey = ci.setPath("server-key.pem");
+        StringBuilder dhparam = new StringBuilder(ci.setPath("dh2048.pem"));
 
         if (fileCert == "" || fileKey == "" || dhparam.Length == 0) {
             Console.WriteLine("Platform not supported");
@@ -126,11 +126,11 @@ public class wolfSSL_TLS_ServerThreaded
         }
 
         /* example of function used for setting logging */
-        wolfssl.SetLogging(standard_log);
-        wolfssl.Init();
+        ci.SetLogging(standard_log);
+        ci.Init();
 
-        Console.WriteLine("Calling ctx Init from wolfSSL");
-        ctx = wolfssl.CTX_new(wolfssl.usev23_server());
+        Console.WriteLine("Calling ctx Init from cI");
+        ctx = ci.CTX_new(ci.usev23_server());
         if (ctx == IntPtr.Zero)
         {
             Console.WriteLine("Error in creating ctx structure");
@@ -141,37 +141,37 @@ public class wolfSSL_TLS_ServerThreaded
         if (!File.Exists(fileCert) || !File.Exists(fileKey))
         {
             Console.WriteLine("Could not find cert or key file");
-            wolfssl.CTX_free(ctx);
+            ci.CTX_free(ctx);
             return;
         }
 
         if (!File.Exists(dhparam.ToString())) {
             Console.WriteLine("Could not find dh file");
-            wolfssl.CTX_free(ctx);
+            ci.CTX_free(ctx);
             return;
         }
 
-        if (wolfssl.CTX_use_certificate_file(ctx, fileCert, wolfssl.SSL_FILETYPE_PEM) != wolfssl.SUCCESS)
+        if (ci.CTX_use_certificate_file(ctx, fileCert, ci.SSL_FILETYPE_PEM) != ci.SUCCESS)
         {
             Console.WriteLine("Error in setting cert file");
-            wolfssl.CTX_free(ctx);
+            ci.CTX_free(ctx);
             return;
         }
 
-        if (wolfssl.CTX_use_PrivateKey_file(ctx, fileKey, wolfssl.SSL_FILETYPE_PEM) != wolfssl.SUCCESS)
+        if (ci.CTX_use_PrivateKey_file(ctx, fileKey, ci.SSL_FILETYPE_PEM) != ci.SUCCESS)
         {
             Console.WriteLine("Error in setting key file");
-            wolfssl.CTX_free(ctx);
+            ci.CTX_free(ctx);
             return;
         }
 
         StringBuilder ciphers = new StringBuilder(new String(' ', 4096));
-        wolfssl.get_ciphers(ciphers, 4096);
+        ci.get_ciphers(ciphers, 4096);
         Console.WriteLine("Ciphers : " + ciphers.ToString());
 
         short minDhKey = 128;
-        wolfssl.CTX_SetMinDhKey_Sz(ctx, minDhKey);
-        wolfssl.CTX_SetTmpDH_file(ctx, dhparam, wolfssl.SSL_FILETYPE_PEM);
+        ci.CTX_SetMinDhKey_Sz(ctx, minDhKey);
+        ci.CTX_SetTmpDH_file(ctx, dhparam, ci.SSL_FILETYPE_PEM);
 
         /* set up TCP socket */
         IPAddress ip = IPAddress.Parse("0.0.0.0"); /* bind to any */
@@ -187,7 +187,7 @@ public class wolfSSL_TLS_ServerThreaded
                 Console.WriteLine("Got client connection");
 
                 /* Spin up thread for client */
-                wolfSSL_TLS_ServerThread thread = new wolfSSL_TLS_ServerThread(ctx, fd);
+                cI_TLS_ServerThread thread = new cI_TLS_ServerThread(ctx, fd);
                 Thread thr = new Thread(new ThreadStart(thread.start_client));
                 thr.Start();
             }
@@ -199,7 +199,7 @@ public class wolfSSL_TLS_ServerThreaded
         }
 
         tcp.Stop();
-        wolfssl.CTX_free(ctx);
-        wolfssl.Cleanup();
+        ci.CTX_free(ctx);
+        ci.Cleanup();
     }
 }

@@ -1,15 +1,15 @@
 /* wolf_client.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -19,20 +19,20 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1335, USA
  */
 
-#include "wolfssl_demo.h"
+#include "ci_demo.h"
 
 #if defined(TLS_CLIENT)
 
 #include <stdio.h>
 #include <string.h>
 #include <sys/time.h>
-#include "wolfssl/wolfcrypt/settings.h"
-#include "wolfssl/ssl.h"
-#include "wolfssl/certs_test.h"
+#include "ci/wolfcrypt/settings.h"
+#include "ci/ssl.h"
+#include "ci/certs_test.h"
 
-WOLFSSL_CTX *client_ctx = NULL;
+CI_CTX *client_ctx = NULL;
 
-void wolfSSL_TLS_client_init()
+void cI_TLS_client_init()
 {
     #ifndef NO_FILESYSTEM
         #ifdef USE_ECC_CERT
@@ -50,22 +50,22 @@ void wolfSSL_TLS_client_init()
         #endif
     #endif
 
-    wolfSSL_Init();
+    cI_Init();
 
-    /* Create and initialize WOLFSSL_CTX */
-    if ((client_ctx = wolfSSL_CTX_new(
-                        wolfSSLv23_client_method_ex((void *)NULL))) == NULL) {
-        printf("ERROR: failed to create WOLFSSL_CTX\n");
+    /* Create and initialize CI_CTX */
+    if ((client_ctx = cI_CTX_new(
+                        cIv23_client_method_ex((void *)NULL))) == NULL) {
+        printf("ERROR: failed to create CI_CTX\n");
         return;
     }
     
     #if !defined(NO_FILESYSTEM)
-    if (wolfSSL_CTX_load_verify_locations(client_ctx, cert, 0) != SSL_SUCCESS) {
+    if (cI_CTX_load_verify_locations(client_ctx, cert, 0) != SSL_SUCCESS) {
         printf("ERROR: can't load \"%s\"\n", cert);
         return NULL;
     }
     #else
-    if (wolfSSL_CTX_load_verify_buffer(client_ctx, cert, SIZEOF_CERT, 
+    if (cI_CTX_load_verify_buffer(client_ctx, cert, SIZEOF_CERT, 
                                             SSL_FILETYPE_ASN1) != SSL_SUCCESS){
            printf("ERROR: can't load certificate data\n");
        return;
@@ -73,7 +73,7 @@ void wolfSSL_TLS_client_init()
     #endif
 }
 
-int wolfSSL_TLS_client_do(void *pvParam)
+int cI_TLS_client_do(void *pvParam)
 {
 
     int ret;
@@ -84,8 +84,8 @@ int wolfSSL_TLS_client_do(void *pvParam)
     xSocket_t xClientSocket = NULL;
     struct freertos_sockaddr xRemoteAddress;
     
-    WOLFSSL_CTX *ctx = (WOLFSSL_CTX *)p->ctx;
-    WOLFSSL *ssl = NULL;
+    CI_CTX *ctx = (CI_CTX *)p->ctx;
+    CI *ssl = NULL;
 
     #define BUFF_SIZE 256
     static const char sendBuff[]= "Hello Server\n" ;
@@ -117,47 +117,47 @@ int wolfSSL_TLS_client_do(void *pvParam)
 
      printf(" Start to connect to the server.\n");
 
-     if((ssl = wolfSSL_new(ctx)) == NULL) {
-          printf(" ERROR wolfSSL_new: %d\n", wolfSSL_get_error(ssl, 0));
+     if((ssl = cI_new(ctx)) == NULL) {
+          printf(" ERROR cI_new: %d\n", cI_get_error(ssl, 0));
           goto out;
      }
 
-     /* Attach wolfSSL to the socket */
-     ret = wolfSSL_set_fd(ssl, (int) xClientSocket);
-     if (ret != WOLFSSL_SUCCESS) {
-         printf(" Error [%d]: wolfSSL_set_fd.\n",ret);
+     /* Attach cI to the socket */
+     ret = cI_set_fd(ssl, (int) xClientSocket);
+     if (ret != CI_SUCCESS) {
+         printf(" Error [%d]: cI_set_fd.\n",ret);
      }
 
      printf("  Cipher : %s\n", 
                                     (p->cipher == NULL) ? "NULL" : p->cipher);
      /* use specific cipher */
-     if (p->cipher != NULL && wolfSSL_set_cipher_list(ssl, p->cipher) 
-                                                           != WOLFSSL_SUCCESS) {
+     if (p->cipher != NULL && cI_set_cipher_list(ssl, p->cipher) 
+                                                           != CI_SUCCESS) {
           printf(" client can't set cipher list 1");
           goto out;
      }
 
-     #ifdef DEBUG_WOLFSSL
-     wolfSSL_Debugging_ON();
+     #ifdef DEBUG_CI
+     cI_Debugging_ON();
      #endif
 
-     if(wolfSSL_connect(ssl) != SSL_SUCCESS) {
-        printf(" ERROR SSL connect: %d\n",  wolfSSL_get_error(ssl, 0));
+     if(cI_connect(ssl) != SSL_SUCCESS) {
+        printf(" ERROR SSL connect: %d\n",  cI_get_error(ssl, 0));
         goto out;
      }
 
-     #ifdef DEBUG_WOLFSSL
-     wolfSSL_Debugging_OFF();
+     #ifdef DEBUG_CI
+     cI_Debugging_OFF();
      #endif
 
-     if (wolfSSL_write(ssl, sendBuff, (int)strlen(sendBuff)) 
+     if (cI_write(ssl, sendBuff, (int)strlen(sendBuff)) 
                                                     != (int)strlen(sendBuff)) {
-        printf(" ERROR SSL write: %d\n", wolfSSL_get_error(ssl, 0));
+        printf(" ERROR SSL write: %d\n", cI_get_error(ssl, 0));
         goto out;
      }
 
-     if ((ret=wolfSSL_read(ssl, rcvBuff, BUFF_SIZE)) < 0) {
-         printf(" ERROR SSL read: %d\n", wolfSSL_get_error(ssl, 0));
+     if ((ret=cI_read(ssl, rcvBuff, BUFF_SIZE)) < 0) {
+         printf(" ERROR SSL read: %d\n", cI_get_error(ssl, 0));
          goto out;
      }
 
@@ -166,8 +166,8 @@ int wolfSSL_TLS_client_do(void *pvParam)
 
  out:
     if (ssl) {
-        wolfSSL_shutdown(ssl);
-        wolfSSL_free(ssl);
+        cI_shutdown(ssl);
+        cI_free(ssl);
         ssl = NULL;
         /* need to reset callback */
     }

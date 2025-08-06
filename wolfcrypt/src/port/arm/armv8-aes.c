@@ -1,15 +1,15 @@
 /* armv8-aes.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -30,10 +30,10 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/error-crypt.h>
 
-#if !defined(NO_AES) && defined(WOLFSSL_ARMASM)
+#if !defined(NO_AES) && defined(CI_ARMASM)
 
 #if FIPS_VERSION3_LT(6,0,0) && defined(HAVE_FIPS)
     #undef HAVE_FIPS
@@ -44,8 +44,8 @@
     #endif
 #endif
 
-#include <wolfssl/wolfcrypt/aes.h>
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/aes.h>
+#include <ci/wolfcrypt/logging.h>
 
 #if FIPS_VERSION3_GE(6,0,0)
     const unsigned int wolfCrypt_FIPS_aes_ro_sanity[2] =
@@ -56,12 +56,12 @@
     }
 #endif
 
-#ifndef WOLFSSL_ARMASM_NO_HW_CRYPTO
+#ifndef CI_ARMASM_NO_HW_CRYPTO
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
@@ -131,7 +131,7 @@ static const byte rcon[] = {
 
 #ifdef HAVE_AESGCM
 
-#if !defined(__aarch64__) || defined(WOLFSSL_AESGCM_STREAM)
+#if !defined(__aarch64__) || defined(CI_AESGCM_STREAM)
 static WC_INLINE void IncrementGcmCounter(byte* inOutCtr)
 {
     int i;
@@ -164,7 +164,7 @@ static WC_INLINE void FlattenSzInBits(byte* buf, word32 sz)
 
 #endif /* HAVE_AESGCM */
 
-/* Similar to wolfSSL software implementation of expanding the AES key.
+/* Similar to cI software implementation of expanding the AES key.
  * Changed out the locations of where table look ups where made to
  * use hardware instruction. Also altered decryption key to match. */
 int wc_AesSetKey(Aes* aes, const byte* userKey, word32 keylen,
@@ -190,9 +190,9 @@ int wc_AesSetKey(Aes* aes, const byte* userKey, word32 keylen,
     }
 #endif
 
-    #ifdef WOLFSSL_AES_COUNTER
+    #ifdef CI_AES_COUNTER
         aes->left = 0;
-    #endif /* WOLFSSL_AES_COUNTER */
+    #endif /* CI_AES_COUNTER */
 
     aes->keylen = keylen;
     aes->rounds = keylen/4 + 6;
@@ -201,7 +201,7 @@ int wc_AesSetKey(Aes* aes, const byte* userKey, word32 keylen,
     switch(keylen)
     {
 #if defined(AES_MAX_KEY_SIZE) && AES_MAX_KEY_SIZE >= 128 && \
-        defined(WOLFSSL_AES_128)
+        defined(CI_AES_128)
     case 16:
         while (1)
         {
@@ -220,7 +220,7 @@ int wc_AesSetKey(Aes* aes, const byte* userKey, word32 keylen,
 #endif /* 128 */
 
 #if defined(AES_MAX_KEY_SIZE) && AES_MAX_KEY_SIZE >= 192 && \
-        defined(WOLFSSL_AES_192)
+        defined(CI_AES_192)
     case 24:
         /* for (;;) here triggers a bug in VC60 SP4 w/ Pro Pack */
         while (1)
@@ -242,7 +242,7 @@ int wc_AesSetKey(Aes* aes, const byte* userKey, word32 keylen,
 #endif /* 192 */
 
 #if defined(AES_MAX_KEY_SIZE) && AES_MAX_KEY_SIZE >= 256 && \
-        defined(WOLFSSL_AES_256)
+        defined(CI_AES_256)
     case 32:
         while (1)
         {
@@ -291,7 +291,7 @@ int wc_AesSetKey(Aes* aes, const byte* userKey, word32 keylen,
             IMIX(rk);
         }
 #else
-    WOLFSSL_MSG("AES Decryption not compiled in");
+    CI_MSG("AES Decryption not compiled in");
     return BAD_FUNC_ARG;
 #endif /* HAVE_AES_DECRYPT */
     }
@@ -299,7 +299,7 @@ int wc_AesSetKey(Aes* aes, const byte* userKey, word32 keylen,
     return wc_AesSetIV(aes, iv);
 }
 
-#if defined(WOLFSSL_AES_DIRECT) || defined(WOLFSSL_AES_COUNTER)
+#if defined(CI_AES_DIRECT) || defined(CI_AES_COUNTER)
     int wc_AesSetKeyDirect(Aes* aes, const byte* userKey, word32 keylen,
                         const byte* iv, int dir)
     {
@@ -325,7 +325,7 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
 #ifdef __aarch64__
 /* AES CCM/GCM use encrypt direct but not decrypt */
 #if defined(HAVE_AESCCM) || defined(HAVE_AESGCM) || \
-    defined(WOLFSSL_AES_DIRECT) || defined(WOLFSSL_AES_COUNTER)
+    defined(CI_AES_DIRECT) || defined(CI_AES_COUNTER)
     static int wc_AesEncrypt(Aes* aes, const byte* inBlock, byte* outBlock)
     {
             word32* keyPt = aes->key;
@@ -398,7 +398,7 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
         return 0;
     }
 #endif /* AES_GCM, AES_CCM, DIRECT or COUNTER */
-#if defined(WOLFSSL_AES_DIRECT) || defined(WOLFSSL_AES_COUNTER)
+#if defined(CI_AES_DIRECT) || defined(CI_AES_COUNTER)
     #ifdef HAVE_AES_DECRYPT
     static int wc_AesDecrypt(Aes* aes, const byte* inBlock, byte* outBlock)
     {
@@ -488,7 +488,7 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
             return 0;
         }
 
-#ifdef WOLFSSL_AES_CBC_LENGTH_CHECKS
+#ifdef CI_AES_CBC_LENGTH_CHECKS
         if (sz % AES_BLOCK_SIZE) {
             return BAD_LENGTH_E;
         }
@@ -506,7 +506,7 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
             note: grouping AESE & AESMC together as pairs reduces latency
             */
             switch(aes->rounds) {
-#ifdef WOLFSSL_AES_128
+#ifdef CI_AES_128
             case 10: /* AES 128 BLOCK */
                 __asm__ __volatile__ (
                 "MOV w11, %w[blocks] \n"
@@ -557,8 +557,8 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
                 "v6", "v7", "v8", "v9", "v10", "v11", "v12", "v13"
                 );
                 break;
-#endif /* WOLFSSL_AES_128 */
-#ifdef WOLFSSL_AES_192
+#endif /* CI_AES_128 */
+#ifdef CI_AES_192
             case 12: /* AES 192 BLOCK */
                 __asm__ __volatile__ (
                 "MOV w11, %w[blocks] \n"
@@ -615,8 +615,8 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
                 "v6", "v7", "v8", "v9", "v10", "v11", "v12", "v13", "v14"
                 );
                 break;
-#endif /* WOLFSSL_AES_192*/
-#ifdef WOLFSSL_AES_256
+#endif /* CI_AES_192*/
+#ifdef CI_AES_256
             case 14: /* AES 256 BLOCK */
                 __asm__ __volatile__ (
                 "MOV w11, %w[blocks] \n"
@@ -679,9 +679,9 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
                 "v16"
                 );
                 break;
-#endif /* WOLFSSL_AES_256 */
+#endif /* CI_AES_256 */
             default:
-                WOLFSSL_MSG("Bad AES-CBC round value");
+                CI_MSG("Bad AES-CBC round value");
                 return BAD_FUNC_ARG;
             }
         }
@@ -703,7 +703,7 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
         }
 
         if (sz % AES_BLOCK_SIZE) {
-#ifdef WOLFSSL_AES_CBC_LENGTH_CHECKS
+#ifdef CI_AES_CBC_LENGTH_CHECKS
             return BAD_LENGTH_E;
 #else
             return BAD_FUNC_ARG;
@@ -716,7 +716,7 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
             word32* reg = aes->reg;
 
             switch(aes->rounds) {
-#ifdef WOLFSSL_AES_128
+#ifdef CI_AES_128
             case 10: /* AES 128 BLOCK */
                 __asm__ __volatile__ (
                 "MOV w11, %w[blocks] \n"
@@ -768,8 +768,8 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
                 "v6", "v7", "v8", "v9", "v10", "v11", "v12", "v13"
                 );
                 break;
-#endif /* WOLFSSL_AES_128 */
-#ifdef WOLFSSL_AES_192
+#endif /* CI_AES_128 */
+#ifdef CI_AES_192
             case 12: /* AES 192 BLOCK */
                 __asm__ __volatile__ (
                 "MOV w11, %w[blocks] \n"
@@ -827,8 +827,8 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
                 "v6", "v7", "v8", "v9", "v10", "v11", "v12", "v13", "v14", "v15"
                 );
                 break;
-#endif /* WOLFSSL_AES_192 */
-#ifdef WOLFSSL_AES_256
+#endif /* CI_AES_192 */
+#ifdef CI_AES_256
             case 14: /* AES 256 BLOCK */
                 __asm__ __volatile__ (
                 "MOV w11, %w[blocks] \n"
@@ -891,9 +891,9 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
                 "v16", "v17"
                 );
                 break;
-#endif /* WOLFSSL_AES_256 */
+#endif /* CI_AES_256 */
             default:
-                WOLFSSL_MSG("Bad AES-CBC round value");
+                CI_MSG("Bad AES-CBC round value");
                 return BAD_FUNC_ARG;
             }
         }
@@ -905,12 +905,12 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
 #endif /* HAVE_AES_CBC */
 
 /* AES-CTR */
-#ifdef WOLFSSL_AES_COUNTER
+#ifdef CI_AES_COUNTER
 static void wc_aes_ctr_encrypt_asm(Aes* aes, byte* out, const byte* in,
                                    byte* keyPt, word32 numBlocks)
 {
     switch(aes->rounds) {
-#ifdef WOLFSSL_AES_128
+#ifdef CI_AES_128
     case 10: /* AES 128 BLOCK */
         __asm__ __volatile__ (
         "MOV w11, %w[blocks] \n"
@@ -1059,8 +1059,8 @@ static void wc_aes_ctr_encrypt_asm(Aes* aes, byte* out, const byte* in,
         "v6", "v7", "v8", "v9", "v10","v11","v12","v13","v14","v15"
         );
         break;
-#endif /* WOLFSSL_AES_128 */
-#ifdef WOLFSSL_AES_192
+#endif /* CI_AES_128 */
+#ifdef CI_AES_192
     case 12: /* AES 192 BLOCK */
         __asm__ __volatile__ (
         "MOV w11, %w[blocks]              \n"
@@ -1225,8 +1225,8 @@ static void wc_aes_ctr_encrypt_asm(Aes* aes, byte* out, const byte* in,
         "v16", "v17"
         );
         break;
-#endif /* WOLFSSL_AES_192 */
-#ifdef WOLFSSL_AES_256
+#endif /* CI_AES_192 */
+#ifdef CI_AES_256
     case 14: /* AES 256 BLOCK */
         __asm__ __volatile__ (
         "MOV w11, %w[blocks] \n"
@@ -1404,7 +1404,7 @@ static void wc_aes_ctr_encrypt_asm(Aes* aes, byte* out, const byte* in,
         "v16", "v17", "v18", "v19"
         );
         break;
-#endif /* WOLFSSL_AES_256 */
+#endif /* CI_AES_256 */
     }
 }
 
@@ -1417,18 +1417,18 @@ int wc_AesCtrEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
         return BAD_FUNC_ARG;
     }
     switch(aes->rounds) {
-    #ifdef WOLFSSL_AES_128
+    #ifdef CI_AES_128
         case 10: /* AES 128 BLOCK */
-    #endif /* WOLFSSL_AES_128 */
-    #ifdef WOLFSSL_AES_192
+    #endif /* CI_AES_128 */
+    #ifdef CI_AES_192
         case 12: /* AES 192 BLOCK */
-    #endif /* WOLFSSL_AES_192 */
-    #ifdef WOLFSSL_AES_256
+    #endif /* CI_AES_192 */
+    #ifdef CI_AES_256
         case 14: /* AES 256 BLOCK */
-    #endif /* WOLFSSL_AES_256 */
+    #endif /* CI_AES_256 */
             break;
         default:
-            WOLFSSL_MSG("Bad AES-CTR round value");
+            CI_MSG("Bad AES-CTR round value");
             return BAD_FUNC_ARG;
     }
 
@@ -1476,7 +1476,7 @@ int wc_AesCtrSetKey(Aes* aes, const byte* key, word32 len,
     return wc_AesSetKey(aes, key, len, iv, AES_ENCRYPTION);
 }
 
-#endif /* WOLFSSL_AES_COUNTER */
+#endif /* CI_AES_COUNTER */
 
 #ifdef HAVE_AESGCM
 
@@ -1596,12 +1596,12 @@ void GHASH(Gcm* gcm, const byte* a, word32 aSz, const byte* c,
         "EXT v12.16b, v12.16b, v12.16b, #8 \n"
         "PMULL  v9.1q, v12.1d, v4.1d \n"
         "PMULL2 v12.1q, v12.2d, v4.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v2.16b, v2.16b, v12.16b, v9.16b \n"
 #else
         "EOR v12.16b, v12.16b, v9.16b \n"
         "EOR v2.16b, v2.16b, v12.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^3 \n"
         "PMULL  v8.1q, v11.1d, v5.1d \n"
         "PMULL2 v9.1q, v11.2d, v5.2d \n"
@@ -1610,12 +1610,12 @@ void GHASH(Gcm* gcm, const byte* a, word32 aSz, const byte* c,
         "EXT v11.16b, v11.16b, v11.16b, #8 \n"
         "PMULL  v9.1q, v11.1d, v5.1d \n"
         "PMULL2 v11.1q, v11.2d, v5.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v2.16b, v2.16b, v11.16b, v9.16b \n"
 #else
         "EOR v11.16b, v11.16b, v9.16b \n"
         "EOR v2.16b, v2.16b, v11.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^4 \n"
         "PMULL  v8.1q, v10.1d, v6.1d \n"
         "PMULL2 v9.1q, v10.2d, v6.2d \n"
@@ -1624,23 +1624,23 @@ void GHASH(Gcm* gcm, const byte* a, word32 aSz, const byte* c,
         "EXT v10.16b, v10.16b, v10.16b, #8 \n"
         "PMULL  v9.1q, v10.1d, v6.1d \n"
         "PMULL2 v10.1q, v10.2d, v6.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v2.16b, v2.16b, v10.16b, v9.16b \n"
 #else
         "EOR v10.16b, v10.16b, v9.16b \n"
         "EOR v2.16b, v2.16b, v10.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# Reduce X = x[0-2] \n"
         "EXT v9.16b, v0.16b, v1.16b, #8 \n"
         "PMULL2 v8.1q, v1.2d, v7.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v9.16b, v9.16b, v2.16b, v8.16b \n"
 #else
         "EOR v9.16b, v9.16b, v2.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
-#ifndef WOLFSSL_ARMASM_CRYPTO_SHA3
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
+#ifndef CI_ARMASM_CRYPTO_SHA3
         "EOR v9.16b, v9.16b, v8.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "PMULL2 v8.1q, v9.2d, v7.2d \n"
         "MOV v0.D[1], v9.D[0] \n"
         "EOR v0.16b, v0.16b, v8.16b \n"
@@ -1767,12 +1767,12 @@ void GHASH(Gcm* gcm, const byte* a, word32 aSz, const byte* c,
         "EXT v12.16b, v12.16b, v12.16b, #8 \n"
         "PMULL  v9.1q, v12.1d, v4.1d \n"
         "PMULL2 v12.1q, v12.2d, v4.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v2.16b, v2.16b, v12.16b, v9.16b \n"
 #else
         "EOR v12.16b, v12.16b, v9.16b \n"
         "EOR v2.16b, v2.16b, v12.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^3 \n"
         "PMULL  v8.1q, v11.1d, v5.1d \n"
         "PMULL2 v9.1q, v11.2d, v5.2d \n"
@@ -1781,12 +1781,12 @@ void GHASH(Gcm* gcm, const byte* a, word32 aSz, const byte* c,
         "EXT v11.16b, v11.16b, v11.16b, #8 \n"
         "PMULL  v9.1q, v11.1d, v5.1d \n"
         "PMULL2 v11.1q, v11.2d, v5.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v2.16b, v2.16b, v11.16b, v9.16b \n"
 #else
         "EOR v11.16b, v11.16b, v9.16b \n"
         "EOR v2.16b, v2.16b, v11.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^4 \n"
         "PMULL  v8.1q, v10.1d, v6.1d \n"
         "PMULL2 v9.1q, v10.2d, v6.2d \n"
@@ -1795,23 +1795,23 @@ void GHASH(Gcm* gcm, const byte* a, word32 aSz, const byte* c,
         "EXT v10.16b, v10.16b, v10.16b, #8 \n"
         "PMULL  v9.1q, v10.1d, v6.1d \n"
         "PMULL2 v10.1q, v10.2d, v6.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v2.16b, v2.16b, v10.16b, v9.16b \n"
 #else
         "EOR v10.16b, v10.16b, v9.16b \n"
         "EOR v2.16b, v2.16b, v10.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# Reduce X = x[0-2] \n"
         "EXT v9.16b, v0.16b, v1.16b, #8 \n"
         "PMULL2 v8.1q, v1.2d, v7.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v9.16b, v9.16b, v2.16b, v8.16b \n"
 #else
         "EOR v9.16b, v9.16b, v2.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
-#ifndef WOLFSSL_ARMASM_CRYPTO_SHA3
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
+#ifndef CI_ARMASM_CRYPTO_SHA3
         "EOR v9.16b, v9.16b, v8.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "PMULL2 v8.1q, v9.2d, v7.2d \n"
         "MOV v0.D[1], v9.D[0] \n"
         "EOR v0.16b, v0.16b, v8.16b \n"
@@ -1890,7 +1890,7 @@ void GHASH(Gcm* gcm, const byte* a, word32 aSz, const byte* c,
     XMEMCPY(s, scratch, sSz);
 }
 
-#ifdef WOLFSSL_AES_128
+#ifdef CI_AES_128
 /* internal function : see wc_AesGcmEncrypt */
 static int Aes128GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
     const byte* iv, word32 ivSz, byte* authTag, word32 authTagSz,
@@ -1987,12 +1987,12 @@ static int Aes128GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v20.16b, v20.16b, v20.16b, #8 \n"
         "PMULL  v15.1q, v20.1d, v24.1d \n"
         "PMULL2 v20.1q, v20.2d, v24.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v20.16b, v15.16b \n"
 #else
         "EOR v20.16b, v20.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v20.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^3 \n"
         "PMULL  v14.1q, v19.1d, v25.1d \n"
         "PMULL2 v15.1q, v19.2d, v25.2d \n"
@@ -2001,12 +2001,12 @@ static int Aes128GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v19.16b, v19.16b, v19.16b, #8 \n"
         "PMULL  v15.1q, v19.1d, v25.1d \n"
         "PMULL2 v19.1q, v19.2d, v25.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v19.16b, v15.16b \n"
 #else
         "EOR v19.16b, v19.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v19.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^4 \n"
         "PMULL  v14.1q, v18.1d, v26.1d \n"
         "PMULL2 v15.1q, v18.2d, v26.2d \n"
@@ -2015,23 +2015,23 @@ static int Aes128GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v18.16b, v18.16b, v18.16b, #8 \n"
         "PMULL  v15.1q, v18.1d, v26.1d \n"
         "PMULL2 v18.1q, v18.2d, v26.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v18.16b, v15.16b \n"
 #else
         "EOR v18.16b, v18.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v18.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# Reduce X = x[0-2] \n"
         "EXT v15.16b, v17.16b, v30.16b, #8 \n"
         "PMULL2 v14.1q, v30.2d, v23.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v15.16b, v15.16b, v31.16b, v14.16b \n"
 #else
         "EOR v15.16b, v15.16b, v31.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
-#ifndef WOLFSSL_ARMASM_CRYPTO_SHA3
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
+#ifndef CI_ARMASM_CRYPTO_SHA3
         "EOR v15.16b, v15.16b, v14.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "PMULL2 v14.1q, v15.2d, v23.2d \n"
         "MOV v17.D[1], v15.D[0] \n"
         "EOR v17.16b, v17.16b, v14.16b \n"
@@ -2484,12 +2484,12 @@ static int Aes128GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v20.1q, v20.2d, v24.2d \n"
         "AESE v7.16b, v1.16b \n"
         "AESMC v7.16b, v7.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v20.16b, v3.16b \n"
 #else
         "EOR v20.16b, v20.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v20.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v8.16b, v1.16b \n"
         "AESMC v8.16b, v8.16b \n"
         "# x[0-2] += C * H^3 \n"
@@ -2508,12 +2508,12 @@ static int Aes128GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v19.1q, v19.2d, v25.2d \n"
         "AESE v30.16b, v1.16b \n"
         "AESMC v30.16b, v30.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v19.16b, v3.16b \n"
 #else
         "EOR v19.16b, v19.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v19.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "LDR q1, [%[Key], #32] \n"
         "AESE v5.16b, v22.16b \n"
         "AESMC v5.16b, v5.16b \n"
@@ -2533,12 +2533,12 @@ static int Aes128GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v18.1q, v18.2d, v26.2d \n"
         "AESE v27.16b, v22.16b \n"
         "AESMC v27.16b, v27.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v18.16b, v3.16b \n"
 #else
         "EOR v18.16b, v18.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v18.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v28.16b, v22.16b \n"
         "AESMC v28.16b, v28.16b \n"
         "# x[0-2] += C * H^5 \n"
@@ -2558,12 +2558,12 @@ static int Aes128GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v15.1q, v15.2d, v9.2d \n"
         "AESE v6.16b, v1.16b \n"
         "AESMC v6.16b, v6.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v15.16b, v3.16b \n"
 #else
         "EOR v15.16b, v15.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v15.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v7.16b, v1.16b \n"
         "AESMC v7.16b, v7.16b \n"
         "# x[0-2] += C * H^6 \n"
@@ -2582,12 +2582,12 @@ static int Aes128GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v14.1q, v14.2d, v10.2d \n"
         "AESE v29.16b, v1.16b \n"
         "AESMC v29.16b, v29.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v14.16b, v3.16b \n"
 #else
         "EOR v14.16b, v14.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v14.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v30.16b, v1.16b \n"
         "AESMC v30.16b, v30.16b \n"
         "# x[0-2] += C * H^7 \n"
@@ -2607,12 +2607,12 @@ static int Aes128GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v13.1q, v13.2d, v11.2d \n"
         "AESE v8.16b, v22.16b \n"
         "AESMC v8.16b, v8.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v13.16b, v3.16b \n"
 #else
         "EOR v13.16b, v13.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v13.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v27.16b, v22.16b \n"
         "AESMC v27.16b, v27.16b \n"
         "# x[0-2] += C * H^8 \n"
@@ -2632,12 +2632,12 @@ static int Aes128GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "LDR q22, [%[Key], #80] \n"
         "AESE v5.16b, v1.16b \n"
         "AESMC v5.16b, v5.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v12.16b, v3.16b \n"
 #else
         "EOR v12.16b, v12.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v12.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v6.16b, v1.16b \n"
         "AESMC v6.16b, v6.16b \n"
         "# Reduce X = x[0-2] \n"
@@ -2647,16 +2647,16 @@ static int Aes128GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v2.1q, v0.2d, v23.2d \n"
         "AESE v8.16b, v1.16b \n"
         "AESMC v8.16b, v8.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v3.16b, v3.16b, v31.16b, v2.16b \n"
 #else
         "EOR v3.16b, v3.16b, v31.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v27.16b, v1.16b \n"
         "AESMC v27.16b, v27.16b \n"
-#ifndef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifndef CI_ARMASM_CRYPTO_SHA3
         "EOR v3.16b, v3.16b, v2.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v28.16b, v1.16b \n"
         "AESMC v28.16b, v28.16b \n"
         "PMULL2 v2.1q, v3.2d, v23.2d \n"
@@ -2794,12 +2794,12 @@ static int Aes128GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v20.16b, v20.16b, v20.16b, #8 \n"
         "PMULL  v3.1q, v20.1d, v24.1d \n"
         "PMULL2 v20.1q, v20.2d, v24.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v20.16b, v3.16b \n"
 #else
         "EOR v20.16b, v20.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v20.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^3 \n"
         "PMULL  v2.1q, v19.1d, v25.1d \n"
         "PMULL2 v3.1q, v19.2d, v25.2d \n"
@@ -2808,12 +2808,12 @@ static int Aes128GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v19.16b, v19.16b, v19.16b, #8 \n"
         "PMULL  v3.1q, v19.1d, v25.1d \n"
         "PMULL2 v19.1q, v19.2d, v25.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v19.16b, v3.16b \n"
 #else
         "EOR v19.16b, v19.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v19.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^4 \n"
         "PMULL  v2.1q, v18.1d, v26.1d \n"
         "PMULL2 v3.1q, v18.2d, v26.2d \n"
@@ -2822,12 +2822,12 @@ static int Aes128GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v18.16b, v18.16b, v18.16b, #8 \n"
         "PMULL  v3.1q, v18.1d, v26.1d \n"
         "PMULL2 v18.1q, v18.2d, v26.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v18.16b, v3.16b \n"
 #else
         "EOR v18.16b, v18.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v18.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^5 \n"
         "PMULL  v2.1q, v15.1d, v9.1d \n"
         "PMULL2 v3.1q, v15.2d, v9.2d \n"
@@ -2836,12 +2836,12 @@ static int Aes128GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v15.16b, v15.16b, v15.16b, #8 \n"
         "PMULL  v3.1q, v15.1d, v9.1d \n"
         "PMULL2 v15.1q, v15.2d, v9.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v15.16b, v3.16b \n"
 #else
         "EOR v15.16b, v15.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v15.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^6 \n"
         "PMULL  v2.1q, v14.1d, v10.1d \n"
         "PMULL2 v3.1q, v14.2d, v10.2d \n"
@@ -2850,12 +2850,12 @@ static int Aes128GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v14.16b, v14.16b, v14.16b, #8 \n"
         "PMULL  v3.1q, v14.1d, v10.1d \n"
         "PMULL2 v14.1q, v14.2d, v10.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v14.16b, v3.16b \n"
 #else
         "EOR v14.16b, v14.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v14.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^7 \n"
         "PMULL  v2.1q, v13.1d, v11.1d \n"
         "PMULL2 v3.1q, v13.2d, v11.2d \n"
@@ -2864,12 +2864,12 @@ static int Aes128GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v13.16b, v13.16b, v13.16b, #8 \n"
         "PMULL  v3.1q, v13.1d, v11.1d \n"
         "PMULL2 v13.1q, v13.2d, v11.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v13.16b, v3.16b \n"
 #else
         "EOR v13.16b, v13.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v13.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^8 \n"
         "PMULL  v2.1q, v12.1d, v4.1d \n"
         "PMULL2 v3.1q, v12.2d, v4.2d \n"
@@ -2878,23 +2878,23 @@ static int Aes128GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v12.16b, v12.16b, v12.16b, #8 \n"
         "PMULL  v3.1q, v12.1d, v4.1d \n"
         "PMULL2 v12.1q, v12.2d, v4.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v12.16b, v3.16b \n"
 #else
         "EOR v12.16b, v12.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v12.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# Reduce X = x[0-2] \n"
         "EXT v3.16b, v17.16b, v0.16b, #8 \n"
         "PMULL2 v2.1q, v0.2d, v23.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v3.16b, v3.16b, v31.16b, v2.16b \n"
 #else
         "EOR v3.16b, v3.16b, v31.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
-#ifndef WOLFSSL_ARMASM_CRYPTO_SHA3
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
+#ifndef CI_ARMASM_CRYPTO_SHA3
         "EOR v3.16b, v3.16b, v2.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "PMULL2 v2.1q, v3.2d, v23.2d \n"
         "MOV v17.D[1], v3.D[0] \n"
         "EOR v17.16b, v17.16b, v2.16b \n"
@@ -3083,12 +3083,12 @@ static int Aes128GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v20.1q, v20.2d, v24.2d \n"
         "AESE v28.16b, v3.16b \n"
         "AESMC v28.16b, v28.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v20.16b, v15.16b \n"
 #else
         "EOR v20.16b, v20.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v20.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v29.16b, v3.16b \n"
         "AESMC v29.16b, v29.16b \n"
         "# x[0-2] += C * H^3 \n"
@@ -3107,12 +3107,12 @@ static int Aes128GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v19.1q, v19.2d, v25.2d \n"
         "AESE v29.16b, v4.16b \n"
         "AESMC v29.16b, v29.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v19.16b, v15.16b \n"
 #else
         "EOR v19.16b, v19.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v19.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v30.16b, v4.16b \n"
         "AESMC v30.16b, v30.16b \n"
         "# x[0-2] += C * H^4 \n"
@@ -3131,12 +3131,12 @@ static int Aes128GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v18.1q, v18.2d, v26.2d \n"
         "AESE v30.16b, v5.16b \n"
         "AESMC v30.16b, v30.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v18.16b, v15.16b \n"
 #else
         "EOR v18.16b, v18.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v18.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "SUB w11, w11, #64 \n"
         "AESE v27.16b, v6.16b \n"
         "AESMC v27.16b, v27.16b \n"
@@ -3147,16 +3147,16 @@ static int Aes128GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v14.1q, v0.2d, v23.2d \n"
         "AESE v29.16b, v6.16b \n"
         "AESMC v29.16b, v29.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v15.16b, v15.16b, v31.16b, v14.16b \n"
 #else
         "EOR v15.16b, v15.16b, v31.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v30.16b, v6.16b \n"
         "AESMC v30.16b, v30.16b \n"
-#ifndef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifndef CI_ARMASM_CRYPTO_SHA3
         "EOR v15.16b, v15.16b, v14.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v27.16b, v7.16b \n"
         "AESMC v27.16b, v27.16b \n"
         "PMULL2 v14.1q, v15.2d, v23.2d \n"
@@ -3227,12 +3227,12 @@ static int Aes128GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v20.16b, v20.16b, v20.16b, #8 \n"
         "PMULL  v15.1q, v20.1d, v24.1d \n"
         "PMULL2 v20.1q, v20.2d, v24.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v20.16b, v15.16b \n"
 #else
         "EOR v20.16b, v20.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v20.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^3 \n"
         "PMULL  v14.1q, v19.1d, v25.1d \n"
         "PMULL2 v15.1q, v19.2d, v25.2d \n"
@@ -3241,12 +3241,12 @@ static int Aes128GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v19.16b, v19.16b, v19.16b, #8 \n"
         "PMULL  v15.1q, v19.1d, v25.1d \n"
         "PMULL2 v19.1q, v19.2d, v25.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v19.16b, v15.16b \n"
 #else
         "EOR v19.16b, v19.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v19.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^4 \n"
         "PMULL  v14.1q, v18.1d, v26.1d \n"
         "PMULL2 v15.1q, v18.2d, v26.2d \n"
@@ -3255,23 +3255,23 @@ static int Aes128GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v18.16b, v18.16b, v18.16b, #8 \n"
         "PMULL  v15.1q, v18.1d, v26.1d \n"
         "PMULL2 v18.1q, v18.2d, v26.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v18.16b, v15.16b \n"
 #else
         "EOR v18.16b, v18.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v18.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# Reduce X = x[0-2] \n"
         "EXT v15.16b, v17.16b, v0.16b, #8 \n"
         "PMULL2 v14.1q, v0.2d, v23.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v15.16b, v15.16b, v31.16b, v14.16b \n"
 #else
         "EOR v15.16b, v15.16b, v31.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
-#ifndef WOLFSSL_ARMASM_CRYPTO_SHA3
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
+#ifndef CI_ARMASM_CRYPTO_SHA3
         "EOR v15.16b, v15.16b, v14.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "PMULL2 v14.1q, v15.2d, v23.2d \n"
         "MOV v17.D[1], v15.D[0] \n"
         "EOR v17.16b, v17.16b, v14.16b \n"
@@ -3535,8 +3535,8 @@ static int Aes128GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
 
     return 0;
 }
-#endif /* WOLFSSL_AES_128 */
-#ifdef WOLFSSL_AES_192
+#endif /* CI_AES_128 */
+#ifdef CI_AES_192
 /* internal function : see wc_AesGcmEncrypt */
 static int Aes192GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
     const byte* iv, word32 ivSz, byte* authTag, word32 authTagSz,
@@ -3633,12 +3633,12 @@ static int Aes192GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v20.16b, v20.16b, v20.16b, #8 \n"
         "PMULL  v15.1q, v20.1d, v24.1d \n"
         "PMULL2 v20.1q, v20.2d, v24.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v20.16b, v15.16b \n"
 #else
         "EOR v20.16b, v20.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v20.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^3 \n"
         "PMULL  v14.1q, v19.1d, v25.1d \n"
         "PMULL2 v15.1q, v19.2d, v25.2d \n"
@@ -3647,12 +3647,12 @@ static int Aes192GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v19.16b, v19.16b, v19.16b, #8 \n"
         "PMULL  v15.1q, v19.1d, v25.1d \n"
         "PMULL2 v19.1q, v19.2d, v25.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v19.16b, v15.16b \n"
 #else
         "EOR v19.16b, v19.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v19.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^4 \n"
         "PMULL  v14.1q, v18.1d, v26.1d \n"
         "PMULL2 v15.1q, v18.2d, v26.2d \n"
@@ -3661,23 +3661,23 @@ static int Aes192GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v18.16b, v18.16b, v18.16b, #8 \n"
         "PMULL  v15.1q, v18.1d, v26.1d \n"
         "PMULL2 v18.1q, v18.2d, v26.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v18.16b, v15.16b \n"
 #else
         "EOR v18.16b, v18.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v18.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# Reduce X = x[0-2] \n"
         "EXT v15.16b, v17.16b, v30.16b, #8 \n"
         "PMULL2 v14.1q, v30.2d, v23.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v15.16b, v15.16b, v31.16b, v14.16b \n"
 #else
         "EOR v15.16b, v15.16b, v31.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
-#ifndef WOLFSSL_ARMASM_CRYPTO_SHA3
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
+#ifndef CI_ARMASM_CRYPTO_SHA3
         "EOR v15.16b, v15.16b, v14.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "PMULL2 v14.1q, v15.2d, v23.2d \n"
         "MOV v17.D[1], v15.D[0] \n"
         "EOR v17.16b, v17.16b, v14.16b \n"
@@ -4164,12 +4164,12 @@ static int Aes192GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v20.1q, v20.2d, v24.2d \n"
         "AESE v7.16b, v1.16b \n"
         "AESMC v7.16b, v7.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v20.16b, v3.16b \n"
 #else
         "EOR v20.16b, v20.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v20.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v8.16b, v1.16b \n"
         "AESMC v8.16b, v8.16b \n"
         "# x[0-2] += C * H^3 \n"
@@ -4188,12 +4188,12 @@ static int Aes192GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v19.1q, v19.2d, v25.2d \n"
         "AESE v30.16b, v1.16b \n"
         "AESMC v30.16b, v30.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v19.16b, v3.16b \n"
 #else
         "EOR v19.16b, v19.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v19.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "LDR q1, [%[Key], #32] \n"
         "AESE v5.16b, v22.16b \n"
         "AESMC v5.16b, v5.16b \n"
@@ -4213,12 +4213,12 @@ static int Aes192GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v18.1q, v18.2d, v26.2d \n"
         "AESE v27.16b, v22.16b \n"
         "AESMC v27.16b, v27.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v18.16b, v3.16b \n"
 #else
         "EOR v18.16b, v18.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v18.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v28.16b, v22.16b \n"
         "AESMC v28.16b, v28.16b \n"
         "# x[0-2] += C * H^5 \n"
@@ -4238,12 +4238,12 @@ static int Aes192GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v15.1q, v15.2d, v9.2d \n"
         "AESE v6.16b, v1.16b \n"
         "AESMC v6.16b, v6.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v15.16b, v3.16b \n"
 #else
         "EOR v15.16b, v15.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v15.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v7.16b, v1.16b \n"
         "AESMC v7.16b, v7.16b \n"
         "# x[0-2] += C * H^6 \n"
@@ -4262,12 +4262,12 @@ static int Aes192GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v14.1q, v14.2d, v10.2d \n"
         "AESE v29.16b, v1.16b \n"
         "AESMC v29.16b, v29.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v14.16b, v3.16b \n"
 #else
         "EOR v14.16b, v14.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v14.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v30.16b, v1.16b \n"
         "AESMC v30.16b, v30.16b \n"
         "# x[0-2] += C * H^7 \n"
@@ -4287,12 +4287,12 @@ static int Aes192GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v13.1q, v13.2d, v11.2d \n"
         "AESE v8.16b, v22.16b \n"
         "AESMC v8.16b, v8.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v13.16b, v3.16b \n"
 #else
         "EOR v13.16b, v13.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v13.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v27.16b, v22.16b \n"
         "AESMC v27.16b, v27.16b \n"
         "# x[0-2] += C * H^8 \n"
@@ -4312,12 +4312,12 @@ static int Aes192GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "LDR q22, [%[Key], #80] \n"
         "AESE v5.16b, v1.16b \n"
         "AESMC v5.16b, v5.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v12.16b, v3.16b \n"
 #else
         "EOR v12.16b, v12.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v12.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v6.16b, v1.16b \n"
         "AESMC v6.16b, v6.16b \n"
         "# Reduce X = x[0-2] \n"
@@ -4327,16 +4327,16 @@ static int Aes192GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v2.1q, v0.2d, v23.2d \n"
         "AESE v8.16b, v1.16b \n"
         "AESMC v8.16b, v8.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v3.16b, v3.16b, v31.16b, v2.16b \n"
 #else
         "EOR v3.16b, v3.16b, v31.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v27.16b, v1.16b \n"
         "AESMC v27.16b, v27.16b \n"
-#ifndef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifndef CI_ARMASM_CRYPTO_SHA3
         "EOR v3.16b, v3.16b, v2.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v28.16b, v1.16b \n"
         "AESMC v28.16b, v28.16b \n"
         "PMULL2 v2.1q, v3.2d, v23.2d \n"
@@ -4508,12 +4508,12 @@ static int Aes192GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v20.16b, v20.16b, v20.16b, #8 \n"
         "PMULL  v3.1q, v20.1d, v24.1d \n"
         "PMULL2 v20.1q, v20.2d, v24.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v20.16b, v3.16b \n"
 #else
         "EOR v20.16b, v20.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v20.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^3 \n"
         "PMULL  v2.1q, v19.1d, v25.1d \n"
         "PMULL2 v3.1q, v19.2d, v25.2d \n"
@@ -4522,12 +4522,12 @@ static int Aes192GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v19.16b, v19.16b, v19.16b, #8 \n"
         "PMULL  v3.1q, v19.1d, v25.1d \n"
         "PMULL2 v19.1q, v19.2d, v25.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v19.16b, v3.16b \n"
 #else
         "EOR v19.16b, v19.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v19.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^4 \n"
         "PMULL  v2.1q, v18.1d, v26.1d \n"
         "PMULL2 v3.1q, v18.2d, v26.2d \n"
@@ -4536,12 +4536,12 @@ static int Aes192GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v18.16b, v18.16b, v18.16b, #8 \n"
         "PMULL  v3.1q, v18.1d, v26.1d \n"
         "PMULL2 v18.1q, v18.2d, v26.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v18.16b, v3.16b \n"
 #else
         "EOR v18.16b, v18.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v18.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^5 \n"
         "PMULL  v2.1q, v15.1d, v9.1d \n"
         "PMULL2 v3.1q, v15.2d, v9.2d \n"
@@ -4550,12 +4550,12 @@ static int Aes192GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v15.16b, v15.16b, v15.16b, #8 \n"
         "PMULL  v3.1q, v15.1d, v9.1d \n"
         "PMULL2 v15.1q, v15.2d, v9.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v15.16b, v3.16b \n"
 #else
         "EOR v15.16b, v15.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v15.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^6 \n"
         "PMULL  v2.1q, v14.1d, v10.1d \n"
         "PMULL2 v3.1q, v14.2d, v10.2d \n"
@@ -4564,12 +4564,12 @@ static int Aes192GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v14.16b, v14.16b, v14.16b, #8 \n"
         "PMULL  v3.1q, v14.1d, v10.1d \n"
         "PMULL2 v14.1q, v14.2d, v10.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v14.16b, v3.16b \n"
 #else
         "EOR v14.16b, v14.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v14.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^7 \n"
         "PMULL  v2.1q, v13.1d, v11.1d \n"
         "PMULL2 v3.1q, v13.2d, v11.2d \n"
@@ -4578,12 +4578,12 @@ static int Aes192GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v13.16b, v13.16b, v13.16b, #8 \n"
         "PMULL  v3.1q, v13.1d, v11.1d \n"
         "PMULL2 v13.1q, v13.2d, v11.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v13.16b, v3.16b \n"
 #else
         "EOR v13.16b, v13.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v13.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^8 \n"
         "PMULL  v2.1q, v12.1d, v4.1d \n"
         "PMULL2 v3.1q, v12.2d, v4.2d \n"
@@ -4592,23 +4592,23 @@ static int Aes192GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v12.16b, v12.16b, v12.16b, #8 \n"
         "PMULL  v3.1q, v12.1d, v4.1d \n"
         "PMULL2 v12.1q, v12.2d, v4.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v12.16b, v3.16b \n"
 #else
         "EOR v12.16b, v12.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v12.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# Reduce X = x[0-2] \n"
         "EXT v3.16b, v17.16b, v0.16b, #8 \n"
         "PMULL2 v2.1q, v0.2d, v23.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v3.16b, v3.16b, v31.16b, v2.16b \n"
 #else
         "EOR v3.16b, v3.16b, v31.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
-#ifndef WOLFSSL_ARMASM_CRYPTO_SHA3
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
+#ifndef CI_ARMASM_CRYPTO_SHA3
         "EOR v3.16b, v3.16b, v2.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "PMULL2 v2.1q, v3.2d, v23.2d \n"
         "MOV v17.D[1], v3.D[0] \n"
         "EOR v17.16b, v17.16b, v2.16b \n"
@@ -4814,12 +4814,12 @@ static int Aes192GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v20.1q, v20.2d, v24.2d \n"
         "AESE v28.16b, v3.16b \n"
         "AESMC v28.16b, v28.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v20.16b, v15.16b \n"
 #else
         "EOR v20.16b, v20.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v20.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v29.16b, v3.16b \n"
         "AESMC v29.16b, v29.16b \n"
         "# x[0-2] += C * H^3 \n"
@@ -4838,12 +4838,12 @@ static int Aes192GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v19.1q, v19.2d, v25.2d \n"
         "AESE v29.16b, v4.16b \n"
         "AESMC v29.16b, v29.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v19.16b, v15.16b \n"
 #else
         "EOR v19.16b, v19.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v19.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v30.16b, v4.16b \n"
         "AESMC v30.16b, v30.16b \n"
         "# x[0-2] += C * H^4 \n"
@@ -4862,12 +4862,12 @@ static int Aes192GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v18.1q, v18.2d, v26.2d \n"
         "AESE v30.16b, v5.16b \n"
         "AESMC v30.16b, v30.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v18.16b, v15.16b \n"
 #else
         "EOR v18.16b, v18.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v18.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "SUB w11, w11, #64 \n"
         "AESE v27.16b, v6.16b \n"
         "AESMC v27.16b, v27.16b \n"
@@ -4878,16 +4878,16 @@ static int Aes192GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v14.1q, v0.2d, v23.2d \n"
         "AESE v29.16b, v6.16b \n"
         "AESMC v29.16b, v29.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v15.16b, v15.16b, v31.16b, v14.16b \n"
 #else
         "EOR v15.16b, v15.16b, v31.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v30.16b, v6.16b \n"
         "AESMC v30.16b, v30.16b \n"
-#ifndef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifndef CI_ARMASM_CRYPTO_SHA3
         "EOR v15.16b, v15.16b, v14.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v27.16b, v7.16b \n"
         "AESMC v27.16b, v27.16b \n"
         "PMULL2 v14.1q, v15.2d, v23.2d \n"
@@ -4974,12 +4974,12 @@ static int Aes192GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v20.16b, v20.16b, v20.16b, #8 \n"
         "PMULL  v15.1q, v20.1d, v24.1d \n"
         "PMULL2 v20.1q, v20.2d, v24.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v20.16b, v15.16b \n"
 #else
         "EOR v20.16b, v20.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v20.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^3 \n"
         "PMULL  v14.1q, v19.1d, v25.1d \n"
         "PMULL2 v15.1q, v19.2d, v25.2d \n"
@@ -4988,12 +4988,12 @@ static int Aes192GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v19.16b, v19.16b, v19.16b, #8 \n"
         "PMULL  v15.1q, v19.1d, v25.1d \n"
         "PMULL2 v19.1q, v19.2d, v25.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v19.16b, v15.16b \n"
 #else
         "EOR v19.16b, v19.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v19.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^4 \n"
         "PMULL  v14.1q, v18.1d, v26.1d \n"
         "PMULL2 v15.1q, v18.2d, v26.2d \n"
@@ -5002,23 +5002,23 @@ static int Aes192GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v18.16b, v18.16b, v18.16b, #8 \n"
         "PMULL  v15.1q, v18.1d, v26.1d \n"
         "PMULL2 v18.1q, v18.2d, v26.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v18.16b, v15.16b \n"
 #else
         "EOR v18.16b, v18.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v18.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# Reduce X = x[0-2] \n"
         "EXT v15.16b, v17.16b, v0.16b, #8 \n"
         "PMULL2 v14.1q, v0.2d, v23.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v15.16b, v15.16b, v31.16b, v14.16b \n"
 #else
         "EOR v15.16b, v15.16b, v31.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
-#ifndef WOLFSSL_ARMASM_CRYPTO_SHA3
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
+#ifndef CI_ARMASM_CRYPTO_SHA3
         "EOR v15.16b, v15.16b, v14.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "PMULL2 v14.1q, v15.2d, v23.2d \n"
         "MOV v17.D[1], v15.D[0] \n"
         "EOR v17.16b, v17.16b, v14.16b \n"
@@ -5298,8 +5298,8 @@ static int Aes192GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
 
     return 0;
 }
-#endif /* WOLFSSL_AES_192 */
-#ifdef WOLFSSL_AES_256
+#endif /* CI_AES_192 */
+#ifdef CI_AES_256
 /* internal function : see wc_AesGcmEncrypt */
 static int Aes256GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
     const byte* iv, word32 ivSz, byte* authTag, word32 authTagSz,
@@ -5396,12 +5396,12 @@ static int Aes256GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v20.16b, v20.16b, v20.16b, #8 \n"
         "PMULL  v15.1q, v20.1d, v24.1d \n"
         "PMULL2 v20.1q, v20.2d, v24.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v20.16b, v15.16b \n"
 #else
         "EOR v20.16b, v20.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v20.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^3 \n"
         "PMULL  v14.1q, v19.1d, v25.1d \n"
         "PMULL2 v15.1q, v19.2d, v25.2d \n"
@@ -5410,12 +5410,12 @@ static int Aes256GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v19.16b, v19.16b, v19.16b, #8 \n"
         "PMULL  v15.1q, v19.1d, v25.1d \n"
         "PMULL2 v19.1q, v19.2d, v25.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v19.16b, v15.16b \n"
 #else
         "EOR v19.16b, v19.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v19.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^4 \n"
         "PMULL  v14.1q, v18.1d, v26.1d \n"
         "PMULL2 v15.1q, v18.2d, v26.2d \n"
@@ -5424,23 +5424,23 @@ static int Aes256GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v18.16b, v18.16b, v18.16b, #8 \n"
         "PMULL  v15.1q, v18.1d, v26.1d \n"
         "PMULL2 v18.1q, v18.2d, v26.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v18.16b, v15.16b \n"
 #else
         "EOR v18.16b, v18.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v18.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# Reduce X = x[0-2] \n"
         "EXT v15.16b, v17.16b, v30.16b, #8 \n"
         "PMULL2 v14.1q, v30.2d, v23.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v15.16b, v15.16b, v31.16b, v14.16b \n"
 #else
         "EOR v15.16b, v15.16b, v31.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
-#ifndef WOLFSSL_ARMASM_CRYPTO_SHA3
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
+#ifndef CI_ARMASM_CRYPTO_SHA3
         "EOR v15.16b, v15.16b, v14.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "PMULL2 v14.1q, v15.2d, v23.2d \n"
         "MOV v17.D[1], v15.D[0] \n"
         "EOR v17.16b, v17.16b, v14.16b \n"
@@ -5961,12 +5961,12 @@ static int Aes256GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v20.1q, v20.2d, v24.2d \n"
         "AESE v7.16b, v1.16b \n"
         "AESMC v7.16b, v7.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v20.16b, v3.16b \n"
 #else
         "EOR v20.16b, v20.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v20.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v8.16b, v1.16b \n"
         "AESMC v8.16b, v8.16b \n"
         "# x[0-2] += C * H^3 \n"
@@ -5985,12 +5985,12 @@ static int Aes256GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v19.1q, v19.2d, v25.2d \n"
         "AESE v30.16b, v1.16b \n"
         "AESMC v30.16b, v30.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v19.16b, v3.16b \n"
 #else
         "EOR v19.16b, v19.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v19.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "LDR q1, [%[Key], #32] \n"
         "AESE v5.16b, v22.16b \n"
         "AESMC v5.16b, v5.16b \n"
@@ -6010,12 +6010,12 @@ static int Aes256GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v18.1q, v18.2d, v26.2d \n"
         "AESE v27.16b, v22.16b \n"
         "AESMC v27.16b, v27.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v18.16b, v3.16b \n"
 #else
         "EOR v18.16b, v18.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v18.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v28.16b, v22.16b \n"
         "AESMC v28.16b, v28.16b \n"
         "# x[0-2] += C * H^5 \n"
@@ -6035,12 +6035,12 @@ static int Aes256GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v15.1q, v15.2d, v9.2d \n"
         "AESE v6.16b, v1.16b \n"
         "AESMC v6.16b, v6.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v15.16b, v3.16b \n"
 #else
         "EOR v15.16b, v15.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v15.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v7.16b, v1.16b \n"
         "AESMC v7.16b, v7.16b \n"
         "# x[0-2] += C * H^6 \n"
@@ -6059,12 +6059,12 @@ static int Aes256GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v14.1q, v14.2d, v10.2d \n"
         "AESE v29.16b, v1.16b \n"
         "AESMC v29.16b, v29.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v14.16b, v3.16b \n"
 #else
         "EOR v14.16b, v14.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v14.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v30.16b, v1.16b \n"
         "AESMC v30.16b, v30.16b \n"
         "# x[0-2] += C * H^7 \n"
@@ -6084,12 +6084,12 @@ static int Aes256GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v13.1q, v13.2d, v11.2d \n"
         "AESE v8.16b, v22.16b \n"
         "AESMC v8.16b, v8.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v13.16b, v3.16b \n"
 #else
         "EOR v13.16b, v13.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v13.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v27.16b, v22.16b \n"
         "AESMC v27.16b, v27.16b \n"
         "# x[0-2] += C * H^8 \n"
@@ -6109,12 +6109,12 @@ static int Aes256GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "LDR q22, [%[Key], #80] \n"
         "AESE v5.16b, v1.16b \n"
         "AESMC v5.16b, v5.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v12.16b, v3.16b \n"
 #else
         "EOR v12.16b, v12.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v12.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v6.16b, v1.16b \n"
         "AESMC v6.16b, v6.16b \n"
         "# Reduce X = x[0-2] \n"
@@ -6124,16 +6124,16 @@ static int Aes256GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v2.1q, v0.2d, v23.2d \n"
         "AESE v8.16b, v1.16b \n"
         "AESMC v8.16b, v8.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v3.16b, v3.16b, v31.16b, v2.16b \n"
 #else
         "EOR v3.16b, v3.16b, v31.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v27.16b, v1.16b \n"
         "AESMC v27.16b, v27.16b \n"
-#ifndef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifndef CI_ARMASM_CRYPTO_SHA3
         "EOR v3.16b, v3.16b, v2.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v28.16b, v1.16b \n"
         "AESMC v28.16b, v28.16b \n"
         "PMULL2 v2.1q, v3.2d, v23.2d \n"
@@ -6339,12 +6339,12 @@ static int Aes256GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v20.16b, v20.16b, v20.16b, #8 \n"
         "PMULL  v3.1q, v20.1d, v24.1d \n"
         "PMULL2 v20.1q, v20.2d, v24.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v20.16b, v3.16b \n"
 #else
         "EOR v20.16b, v20.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v20.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^3 \n"
         "PMULL  v2.1q, v19.1d, v25.1d \n"
         "PMULL2 v3.1q, v19.2d, v25.2d \n"
@@ -6353,12 +6353,12 @@ static int Aes256GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v19.16b, v19.16b, v19.16b, #8 \n"
         "PMULL  v3.1q, v19.1d, v25.1d \n"
         "PMULL2 v19.1q, v19.2d, v25.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v19.16b, v3.16b \n"
 #else
         "EOR v19.16b, v19.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v19.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^4 \n"
         "PMULL  v2.1q, v18.1d, v26.1d \n"
         "PMULL2 v3.1q, v18.2d, v26.2d \n"
@@ -6367,12 +6367,12 @@ static int Aes256GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v18.16b, v18.16b, v18.16b, #8 \n"
         "PMULL  v3.1q, v18.1d, v26.1d \n"
         "PMULL2 v18.1q, v18.2d, v26.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v18.16b, v3.16b \n"
 #else
         "EOR v18.16b, v18.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v18.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^5 \n"
         "PMULL  v2.1q, v15.1d, v9.1d \n"
         "PMULL2 v3.1q, v15.2d, v9.2d \n"
@@ -6381,12 +6381,12 @@ static int Aes256GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v15.16b, v15.16b, v15.16b, #8 \n"
         "PMULL  v3.1q, v15.1d, v9.1d \n"
         "PMULL2 v15.1q, v15.2d, v9.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v15.16b, v3.16b \n"
 #else
         "EOR v15.16b, v15.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v15.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^6 \n"
         "PMULL  v2.1q, v14.1d, v10.1d \n"
         "PMULL2 v3.1q, v14.2d, v10.2d \n"
@@ -6395,12 +6395,12 @@ static int Aes256GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v14.16b, v14.16b, v14.16b, #8 \n"
         "PMULL  v3.1q, v14.1d, v10.1d \n"
         "PMULL2 v14.1q, v14.2d, v10.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v14.16b, v3.16b \n"
 #else
         "EOR v14.16b, v14.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v14.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^7 \n"
         "PMULL  v2.1q, v13.1d, v11.1d \n"
         "PMULL2 v3.1q, v13.2d, v11.2d \n"
@@ -6409,12 +6409,12 @@ static int Aes256GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v13.16b, v13.16b, v13.16b, #8 \n"
         "PMULL  v3.1q, v13.1d, v11.1d \n"
         "PMULL2 v13.1q, v13.2d, v11.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v13.16b, v3.16b \n"
 #else
         "EOR v13.16b, v13.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v13.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^8 \n"
         "PMULL  v2.1q, v12.1d, v4.1d \n"
         "PMULL2 v3.1q, v12.2d, v4.2d \n"
@@ -6423,23 +6423,23 @@ static int Aes256GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v12.16b, v12.16b, v12.16b, #8 \n"
         "PMULL  v3.1q, v12.1d, v4.1d \n"
         "PMULL2 v12.1q, v12.2d, v4.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v12.16b, v3.16b \n"
 #else
         "EOR v12.16b, v12.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v12.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# Reduce X = x[0-2] \n"
         "EXT v3.16b, v17.16b, v0.16b, #8 \n"
         "PMULL2 v2.1q, v0.2d, v23.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v3.16b, v3.16b, v31.16b, v2.16b \n"
 #else
         "EOR v3.16b, v3.16b, v31.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
-#ifndef WOLFSSL_ARMASM_CRYPTO_SHA3
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
+#ifndef CI_ARMASM_CRYPTO_SHA3
         "EOR v3.16b, v3.16b, v2.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "PMULL2 v2.1q, v3.2d, v23.2d \n"
         "MOV v17.D[1], v3.D[0] \n"
         "EOR v17.16b, v17.16b, v2.16b \n"
@@ -6662,12 +6662,12 @@ static int Aes256GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v20.1q, v20.2d, v24.2d \n"
         "AESE v28.16b, v3.16b \n"
         "AESMC v28.16b, v28.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v20.16b, v15.16b \n"
 #else
         "EOR v20.16b, v20.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v20.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v29.16b, v3.16b \n"
         "AESMC v29.16b, v29.16b \n"
         "# x[0-2] += C * H^3 \n"
@@ -6686,12 +6686,12 @@ static int Aes256GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v19.1q, v19.2d, v25.2d \n"
         "AESE v29.16b, v4.16b \n"
         "AESMC v29.16b, v29.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v19.16b, v15.16b \n"
 #else
         "EOR v19.16b, v19.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v19.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v30.16b, v4.16b \n"
         "AESMC v30.16b, v30.16b \n"
         "# x[0-2] += C * H^4 \n"
@@ -6710,12 +6710,12 @@ static int Aes256GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v18.1q, v18.2d, v26.2d \n"
         "AESE v30.16b, v5.16b \n"
         "AESMC v30.16b, v30.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v18.16b, v15.16b \n"
 #else
         "EOR v18.16b, v18.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v18.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "SUB w11, w11, #64 \n"
         "AESE v27.16b, v6.16b \n"
         "AESMC v27.16b, v27.16b \n"
@@ -6726,16 +6726,16 @@ static int Aes256GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v14.1q, v0.2d, v23.2d \n"
         "AESE v29.16b, v6.16b \n"
         "AESMC v29.16b, v29.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v15.16b, v15.16b, v31.16b, v14.16b \n"
 #else
         "EOR v15.16b, v15.16b, v31.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v30.16b, v6.16b \n"
         "AESMC v30.16b, v30.16b \n"
-#ifndef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifndef CI_ARMASM_CRYPTO_SHA3
         "EOR v15.16b, v15.16b, v14.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v27.16b, v7.16b \n"
         "AESMC v27.16b, v27.16b \n"
         "PMULL2 v14.1q, v15.2d, v23.2d \n"
@@ -6839,12 +6839,12 @@ static int Aes256GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v20.16b, v20.16b, v20.16b, #8 \n"
         "PMULL  v15.1q, v20.1d, v24.1d \n"
         "PMULL2 v20.1q, v20.2d, v24.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v20.16b, v15.16b \n"
 #else
         "EOR v20.16b, v20.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v20.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^3 \n"
         "PMULL  v14.1q, v19.1d, v25.1d \n"
         "PMULL2 v15.1q, v19.2d, v25.2d \n"
@@ -6853,12 +6853,12 @@ static int Aes256GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v19.16b, v19.16b, v19.16b, #8 \n"
         "PMULL  v15.1q, v19.1d, v25.1d \n"
         "PMULL2 v19.1q, v19.2d, v25.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v19.16b, v15.16b \n"
 #else
         "EOR v19.16b, v19.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v19.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^4 \n"
         "PMULL  v14.1q, v18.1d, v26.1d \n"
         "PMULL2 v15.1q, v18.2d, v26.2d \n"
@@ -6867,23 +6867,23 @@ static int Aes256GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v18.16b, v18.16b, v18.16b, #8 \n"
         "PMULL  v15.1q, v18.1d, v26.1d \n"
         "PMULL2 v18.1q, v18.2d, v26.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v18.16b, v15.16b \n"
 #else
         "EOR v18.16b, v18.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v18.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# Reduce X = x[0-2] \n"
         "EXT v15.16b, v17.16b, v0.16b, #8 \n"
         "PMULL2 v14.1q, v0.2d, v23.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v15.16b, v15.16b, v31.16b, v14.16b \n"
 #else
         "EOR v15.16b, v15.16b, v31.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
-#ifndef WOLFSSL_ARMASM_CRYPTO_SHA3
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
+#ifndef CI_ARMASM_CRYPTO_SHA3
         "EOR v15.16b, v15.16b, v14.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "PMULL2 v14.1q, v15.2d, v23.2d \n"
         "MOV v17.D[1], v15.D[0] \n"
         "EOR v17.16b, v17.16b, v14.16b \n"
@@ -7192,7 +7192,7 @@ static int Aes256GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
 
     return 0;
 }
-#endif /* WOLFSSL_AES_256 */
+#endif /* CI_AES_256 */
 
 /* aarch64 with PMULL and PMULL2
  * Encrypt and tag data using AES with GCM mode.
@@ -7222,39 +7222,39 @@ int wc_AesGcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
     /* sanity checks */
     if ((aes == NULL) || (iv == NULL && ivSz > 0) || (authTag == NULL) ||
             ((authIn == NULL) && (authInSz > 0)) || (ivSz == 0)) {
-        WOLFSSL_MSG("a NULL parameter passed in when size is larger than 0");
+        CI_MSG("a NULL parameter passed in when size is larger than 0");
         return BAD_FUNC_ARG;
     }
 
-    if ((authTagSz < WOLFSSL_MIN_AUTH_TAG_SZ) || (authTagSz > AES_BLOCK_SIZE)) {
-        WOLFSSL_MSG("GcmEncrypt authTagSz error");
+    if ((authTagSz < CI_MIN_AUTH_TAG_SZ) || (authTagSz > AES_BLOCK_SIZE)) {
+        CI_MSG("GcmEncrypt authTagSz error");
         return BAD_FUNC_ARG;
     }
 
     switch (aes->rounds) {
-#ifdef WOLFSSL_AES_128
+#ifdef CI_AES_128
         case 10:
             return Aes128GcmEncrypt(aes, out, in, sz, iv, ivSz,
                                     authTag, authTagSz, authIn, authInSz);
 #endif
-#ifdef WOLFSSL_AES_192
+#ifdef CI_AES_192
         case 12:
             return Aes192GcmEncrypt(aes, out, in, sz, iv, ivSz,
                                     authTag, authTagSz, authIn, authInSz);
 #endif
-#ifdef WOLFSSL_AES_256
+#ifdef CI_AES_256
         case 14:
             return Aes256GcmEncrypt(aes, out, in, sz, iv, ivSz,
                                     authTag, authTagSz, authIn, authInSz);
 #endif
         default:
-            WOLFSSL_MSG("AES-GCM invalid round number");
+            CI_MSG("AES-GCM invalid round number");
             return BAD_FUNC_ARG;
     }
 }
 
 #ifdef HAVE_AES_DECRYPT
-#ifdef WOLFSSL_AES_128
+#ifdef CI_AES_128
 /* internal function : see wc_AesGcmDecrypt */
 static int Aes128GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
     const byte* iv, word32 ivSz, const byte* authTag, word32 authTagSz,
@@ -7347,12 +7347,12 @@ static int Aes128GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v20.16b, v20.16b, v20.16b, #8 \n"
         "PMULL  v15.1q, v20.1d, v24.1d \n"
         "PMULL2 v20.1q, v20.2d, v24.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v20.16b, v15.16b \n"
 #else
         "EOR v20.16b, v20.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v20.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^3 \n"
         "PMULL  v14.1q, v19.1d, v25.1d \n"
         "PMULL2 v15.1q, v19.2d, v25.2d \n"
@@ -7361,12 +7361,12 @@ static int Aes128GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v19.16b, v19.16b, v19.16b, #8 \n"
         "PMULL  v15.1q, v19.1d, v25.1d \n"
         "PMULL2 v19.1q, v19.2d, v25.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v19.16b, v15.16b \n"
 #else
         "EOR v19.16b, v19.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v19.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^4 \n"
         "PMULL  v14.1q, v18.1d, v26.1d \n"
         "PMULL2 v15.1q, v18.2d, v26.2d \n"
@@ -7375,23 +7375,23 @@ static int Aes128GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v18.16b, v18.16b, v18.16b, #8 \n"
         "PMULL  v15.1q, v18.1d, v26.1d \n"
         "PMULL2 v18.1q, v18.2d, v26.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v18.16b, v15.16b \n"
 #else
         "EOR v18.16b, v18.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v18.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# Reduce X = x[0-2] \n"
         "EXT v15.16b, v17.16b, v30.16b, #8 \n"
         "PMULL2 v14.1q, v30.2d, v23.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v15.16b, v15.16b, v31.16b, v14.16b \n"
 #else
         "EOR v15.16b, v15.16b, v31.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
-#ifndef WOLFSSL_ARMASM_CRYPTO_SHA3
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
+#ifndef CI_ARMASM_CRYPTO_SHA3
         "EOR v15.16b, v15.16b, v14.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "PMULL2 v14.1q, v15.2d, v23.2d \n"
         "MOV v17.D[1], v15.D[0] \n"
         "EOR v17.16b, v17.16b, v14.16b \n"
@@ -7844,12 +7844,12 @@ static int Aes128GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v20.1q, v20.2d, v24.2d \n"
         "AESE v7.16b, v1.16b \n"
         "AESMC v7.16b, v7.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v20.16b, v3.16b \n"
 #else
         "EOR v20.16b, v20.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v20.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v8.16b, v1.16b \n"
         "AESMC v8.16b, v8.16b \n"
         "# x[0-2] += C * H^3 \n"
@@ -7868,12 +7868,12 @@ static int Aes128GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v19.1q, v19.2d, v25.2d \n"
         "AESE v30.16b, v1.16b \n"
         "AESMC v30.16b, v30.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v19.16b, v3.16b \n"
 #else
         "EOR v19.16b, v19.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v19.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "LDR q1, [%[Key], #32] \n"
         "AESE v5.16b, v22.16b \n"
         "AESMC v5.16b, v5.16b \n"
@@ -7893,12 +7893,12 @@ static int Aes128GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v18.1q, v18.2d, v26.2d \n"
         "AESE v27.16b, v22.16b \n"
         "AESMC v27.16b, v27.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v18.16b, v3.16b \n"
 #else
         "EOR v18.16b, v18.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v18.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v28.16b, v22.16b \n"
         "AESMC v28.16b, v28.16b \n"
         "# x[0-2] += C * H^5 \n"
@@ -7918,12 +7918,12 @@ static int Aes128GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v15.1q, v15.2d, v4.2d \n"
         "AESE v6.16b, v1.16b \n"
         "AESMC v6.16b, v6.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v15.16b, v3.16b \n"
 #else
         "EOR v15.16b, v15.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v15.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v7.16b, v1.16b \n"
         "AESMC v7.16b, v7.16b \n"
         "# x[0-2] += C * H^6 \n"
@@ -7942,12 +7942,12 @@ static int Aes128GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v14.1q, v14.2d, v9.2d \n"
         "AESE v29.16b, v1.16b \n"
         "AESMC v29.16b, v29.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v14.16b, v3.16b \n"
 #else
         "EOR v14.16b, v14.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v14.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v30.16b, v1.16b \n"
         "AESMC v30.16b, v30.16b \n"
         "# x[0-2] += C * H^7 \n"
@@ -7967,12 +7967,12 @@ static int Aes128GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v13.1q, v13.2d, v10.2d \n"
         "AESE v8.16b, v22.16b \n"
         "AESMC v8.16b, v8.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v13.16b, v3.16b \n"
 #else
         "EOR v13.16b, v13.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v13.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v27.16b, v22.16b \n"
         "AESMC v27.16b, v27.16b \n"
         "# x[0-2] += C * H^8 \n"
@@ -7992,12 +7992,12 @@ static int Aes128GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "LDR q22, [%[Key], #80] \n"
         "AESE v5.16b, v1.16b \n"
         "AESMC v5.16b, v5.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v12.16b, v3.16b \n"
 #else
         "EOR v12.16b, v12.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v12.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v6.16b, v1.16b \n"
         "AESMC v6.16b, v6.16b \n"
         "# Reduce X = x[0-2] \n"
@@ -8007,16 +8007,16 @@ static int Aes128GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v2.1q, v0.2d, v23.2d \n"
         "AESE v8.16b, v1.16b \n"
         "AESMC v8.16b, v8.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v3.16b, v3.16b, v31.16b, v2.16b \n"
 #else
         "EOR v3.16b, v3.16b, v31.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v27.16b, v1.16b \n"
         "AESMC v27.16b, v27.16b \n"
-#ifndef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifndef CI_ARMASM_CRYPTO_SHA3
         "EOR v3.16b, v3.16b, v2.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v28.16b, v1.16b \n"
         "AESMC v28.16b, v28.16b \n"
         "PMULL2 v2.1q, v3.2d, v23.2d \n"
@@ -8154,12 +8154,12 @@ static int Aes128GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v20.16b, v20.16b, v20.16b, #8 \n"
         "PMULL  v3.1q, v20.1d, v24.1d \n"
         "PMULL2 v20.1q, v20.2d, v24.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v20.16b, v3.16b \n"
 #else
         "EOR v20.16b, v20.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v20.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^3 \n"
         "PMULL  v2.1q, v19.1d, v25.1d \n"
         "PMULL2 v3.1q, v19.2d, v25.2d \n"
@@ -8168,12 +8168,12 @@ static int Aes128GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v19.16b, v19.16b, v19.16b, #8 \n"
         "PMULL  v3.1q, v19.1d, v25.1d \n"
         "PMULL2 v19.1q, v19.2d, v25.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v19.16b, v3.16b \n"
 #else
         "EOR v19.16b, v19.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v19.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^4 \n"
         "PMULL  v2.1q, v18.1d, v26.1d \n"
         "PMULL2 v3.1q, v18.2d, v26.2d \n"
@@ -8182,12 +8182,12 @@ static int Aes128GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v18.16b, v18.16b, v18.16b, #8 \n"
         "PMULL  v3.1q, v18.1d, v26.1d \n"
         "PMULL2 v18.1q, v18.2d, v26.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v18.16b, v3.16b \n"
 #else
         "EOR v18.16b, v18.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v18.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^5 \n"
         "PMULL  v2.1q, v15.1d, v4.1d \n"
         "PMULL2 v3.1q, v15.2d, v4.2d \n"
@@ -8196,12 +8196,12 @@ static int Aes128GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v15.16b, v15.16b, v15.16b, #8 \n"
         "PMULL  v3.1q, v15.1d, v4.1d \n"
         "PMULL2 v15.1q, v15.2d, v4.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v15.16b, v3.16b \n"
 #else
         "EOR v15.16b, v15.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v15.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^6 \n"
         "PMULL  v2.1q, v14.1d, v9.1d \n"
         "PMULL2 v3.1q, v14.2d, v9.2d \n"
@@ -8210,12 +8210,12 @@ static int Aes128GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v14.16b, v14.16b, v14.16b, #8 \n"
         "PMULL  v3.1q, v14.1d, v9.1d \n"
         "PMULL2 v14.1q, v14.2d, v9.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v14.16b, v3.16b \n"
 #else
         "EOR v14.16b, v14.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v14.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^7 \n"
         "PMULL  v2.1q, v13.1d, v10.1d \n"
         "PMULL2 v3.1q, v13.2d, v10.2d \n"
@@ -8224,12 +8224,12 @@ static int Aes128GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v13.16b, v13.16b, v13.16b, #8 \n"
         "PMULL  v3.1q, v13.1d, v10.1d \n"
         "PMULL2 v13.1q, v13.2d, v10.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v13.16b, v3.16b \n"
 #else
         "EOR v13.16b, v13.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v13.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^8 \n"
         "PMULL  v2.1q, v12.1d, v11.1d \n"
         "PMULL2 v3.1q, v12.2d, v11.2d \n"
@@ -8238,23 +8238,23 @@ static int Aes128GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v12.16b, v12.16b, v12.16b, #8 \n"
         "PMULL  v3.1q, v12.1d, v11.1d \n"
         "PMULL2 v12.1q, v12.2d, v11.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v12.16b, v3.16b \n"
 #else
         "EOR v12.16b, v12.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v12.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# Reduce X = x[0-2] \n"
         "EXT v3.16b, v17.16b, v0.16b, #8 \n"
         "PMULL2 v2.1q, v0.2d, v23.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v3.16b, v3.16b, v31.16b, v2.16b \n"
 #else
         "EOR v3.16b, v3.16b, v31.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
-#ifndef WOLFSSL_ARMASM_CRYPTO_SHA3
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
+#ifndef CI_ARMASM_CRYPTO_SHA3
         "EOR v3.16b, v3.16b, v2.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "PMULL2 v2.1q, v3.2d, v23.2d \n"
         "MOV v17.D[1], v3.D[0] \n"
         "EOR v17.16b, v17.16b, v2.16b \n"
@@ -8443,12 +8443,12 @@ static int Aes128GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v20.1q, v20.2d, v24.2d \n"
         "AESE v28.16b, v3.16b \n"
         "AESMC v28.16b, v28.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v20.16b, v15.16b \n"
 #else
         "EOR v20.16b, v20.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v20.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v29.16b, v3.16b \n"
         "AESMC v29.16b, v29.16b \n"
         "# x[0-2] += C * H^3 \n"
@@ -8467,12 +8467,12 @@ static int Aes128GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v19.1q, v19.2d, v25.2d \n"
         "AESE v29.16b, v4.16b \n"
         "AESMC v29.16b, v29.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v19.16b, v15.16b \n"
 #else
         "EOR v19.16b, v19.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v19.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v30.16b, v4.16b \n"
         "AESMC v30.16b, v30.16b \n"
         "# x[0-2] += C * H^4 \n"
@@ -8491,12 +8491,12 @@ static int Aes128GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v18.1q, v18.2d, v26.2d \n"
         "AESE v30.16b, v5.16b \n"
         "AESMC v30.16b, v30.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v18.16b, v15.16b \n"
 #else
         "EOR v18.16b, v18.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v18.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "SUB w11, w11, #64 \n"
         "AESE v27.16b, v6.16b \n"
         "AESMC v27.16b, v27.16b \n"
@@ -8507,16 +8507,16 @@ static int Aes128GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v14.1q, v0.2d, v23.2d \n"
         "AESE v29.16b, v6.16b \n"
         "AESMC v29.16b, v29.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v15.16b, v15.16b, v31.16b, v14.16b \n"
 #else
         "EOR v15.16b, v15.16b, v31.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v30.16b, v6.16b \n"
         "AESMC v30.16b, v30.16b \n"
-#ifndef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifndef CI_ARMASM_CRYPTO_SHA3
         "EOR v15.16b, v15.16b, v14.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v27.16b, v7.16b \n"
         "AESMC v27.16b, v27.16b \n"
         "PMULL2 v14.1q, v15.2d, v23.2d \n"
@@ -8587,12 +8587,12 @@ static int Aes128GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v20.16b, v20.16b, v20.16b, #8 \n"
         "PMULL  v15.1q, v20.1d, v24.1d \n"
         "PMULL2 v20.1q, v20.2d, v24.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v20.16b, v15.16b \n"
 #else
         "EOR v20.16b, v20.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v20.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^3 \n"
         "PMULL  v14.1q, v19.1d, v25.1d \n"
         "PMULL2 v15.1q, v19.2d, v25.2d \n"
@@ -8601,12 +8601,12 @@ static int Aes128GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v19.16b, v19.16b, v19.16b, #8 \n"
         "PMULL  v15.1q, v19.1d, v25.1d \n"
         "PMULL2 v19.1q, v19.2d, v25.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v19.16b, v15.16b \n"
 #else
         "EOR v19.16b, v19.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v19.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^4 \n"
         "PMULL  v14.1q, v18.1d, v26.1d \n"
         "PMULL2 v15.1q, v18.2d, v26.2d \n"
@@ -8615,23 +8615,23 @@ static int Aes128GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v18.16b, v18.16b, v18.16b, #8 \n"
         "PMULL  v15.1q, v18.1d, v26.1d \n"
         "PMULL2 v18.1q, v18.2d, v26.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v18.16b, v15.16b \n"
 #else
         "EOR v18.16b, v18.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v18.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# Reduce X = x[0-2] \n"
         "EXT v15.16b, v17.16b, v0.16b, #8 \n"
         "PMULL2 v14.1q, v0.2d, v23.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v15.16b, v15.16b, v31.16b, v14.16b \n"
 #else
         "EOR v15.16b, v15.16b, v31.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
-#ifndef WOLFSSL_ARMASM_CRYPTO_SHA3
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
+#ifndef CI_ARMASM_CRYPTO_SHA3
         "EOR v15.16b, v15.16b, v14.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "PMULL2 v14.1q, v15.2d, v23.2d \n"
         "MOV v17.D[1], v15.D[0] \n"
         "EOR v17.16b, v17.16b, v14.16b \n"
@@ -8904,8 +8904,8 @@ static int Aes128GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
 
     return ret;
 }
-#endif /* WOLFSSL_AES_128 */
-#ifdef WOLFSSL_AES_192
+#endif /* CI_AES_128 */
+#ifdef CI_AES_192
 /* internal function : see wc_AesGcmDecrypt */
 static int Aes192GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
     const byte* iv, word32 ivSz, const byte* authTag, word32 authTagSz,
@@ -8998,12 +8998,12 @@ static int Aes192GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v20.16b, v20.16b, v20.16b, #8 \n"
         "PMULL  v15.1q, v20.1d, v24.1d \n"
         "PMULL2 v20.1q, v20.2d, v24.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v20.16b, v15.16b \n"
 #else
         "EOR v20.16b, v20.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v20.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^3 \n"
         "PMULL  v14.1q, v19.1d, v25.1d \n"
         "PMULL2 v15.1q, v19.2d, v25.2d \n"
@@ -9012,12 +9012,12 @@ static int Aes192GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v19.16b, v19.16b, v19.16b, #8 \n"
         "PMULL  v15.1q, v19.1d, v25.1d \n"
         "PMULL2 v19.1q, v19.2d, v25.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v19.16b, v15.16b \n"
 #else
         "EOR v19.16b, v19.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v19.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^4 \n"
         "PMULL  v14.1q, v18.1d, v26.1d \n"
         "PMULL2 v15.1q, v18.2d, v26.2d \n"
@@ -9026,23 +9026,23 @@ static int Aes192GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v18.16b, v18.16b, v18.16b, #8 \n"
         "PMULL  v15.1q, v18.1d, v26.1d \n"
         "PMULL2 v18.1q, v18.2d, v26.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v18.16b, v15.16b \n"
 #else
         "EOR v18.16b, v18.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v18.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# Reduce X = x[0-2] \n"
         "EXT v15.16b, v17.16b, v30.16b, #8 \n"
         "PMULL2 v14.1q, v30.2d, v23.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v15.16b, v15.16b, v31.16b, v14.16b \n"
 #else
         "EOR v15.16b, v15.16b, v31.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
-#ifndef WOLFSSL_ARMASM_CRYPTO_SHA3
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
+#ifndef CI_ARMASM_CRYPTO_SHA3
         "EOR v15.16b, v15.16b, v14.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "PMULL2 v14.1q, v15.2d, v23.2d \n"
         "MOV v17.D[1], v15.D[0] \n"
         "EOR v17.16b, v17.16b, v14.16b \n"
@@ -9529,12 +9529,12 @@ static int Aes192GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v20.1q, v20.2d, v24.2d \n"
         "AESE v7.16b, v1.16b \n"
         "AESMC v7.16b, v7.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v20.16b, v3.16b \n"
 #else
         "EOR v20.16b, v20.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v20.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v8.16b, v1.16b \n"
         "AESMC v8.16b, v8.16b \n"
         "# x[0-2] += C * H^3 \n"
@@ -9553,12 +9553,12 @@ static int Aes192GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v19.1q, v19.2d, v25.2d \n"
         "AESE v30.16b, v1.16b \n"
         "AESMC v30.16b, v30.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v19.16b, v3.16b \n"
 #else
         "EOR v19.16b, v19.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v19.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "LDR q1, [%[Key], #32] \n"
         "AESE v5.16b, v22.16b \n"
         "AESMC v5.16b, v5.16b \n"
@@ -9578,12 +9578,12 @@ static int Aes192GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v18.1q, v18.2d, v26.2d \n"
         "AESE v27.16b, v22.16b \n"
         "AESMC v27.16b, v27.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v18.16b, v3.16b \n"
 #else
         "EOR v18.16b, v18.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v18.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v28.16b, v22.16b \n"
         "AESMC v28.16b, v28.16b \n"
         "# x[0-2] += C * H^5 \n"
@@ -9603,12 +9603,12 @@ static int Aes192GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v15.1q, v15.2d, v4.2d \n"
         "AESE v6.16b, v1.16b \n"
         "AESMC v6.16b, v6.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v15.16b, v3.16b \n"
 #else
         "EOR v15.16b, v15.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v15.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v7.16b, v1.16b \n"
         "AESMC v7.16b, v7.16b \n"
         "# x[0-2] += C * H^6 \n"
@@ -9627,12 +9627,12 @@ static int Aes192GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v14.1q, v14.2d, v9.2d \n"
         "AESE v29.16b, v1.16b \n"
         "AESMC v29.16b, v29.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v14.16b, v3.16b \n"
 #else
         "EOR v14.16b, v14.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v14.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v30.16b, v1.16b \n"
         "AESMC v30.16b, v30.16b \n"
         "# x[0-2] += C * H^7 \n"
@@ -9652,12 +9652,12 @@ static int Aes192GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v13.1q, v13.2d, v10.2d \n"
         "AESE v8.16b, v22.16b \n"
         "AESMC v8.16b, v8.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v13.16b, v3.16b \n"
 #else
         "EOR v13.16b, v13.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v13.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v27.16b, v22.16b \n"
         "AESMC v27.16b, v27.16b \n"
         "# x[0-2] += C * H^8 \n"
@@ -9677,12 +9677,12 @@ static int Aes192GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "LDR q22, [%[Key], #80] \n"
         "AESE v5.16b, v1.16b \n"
         "AESMC v5.16b, v5.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v12.16b, v3.16b \n"
 #else
         "EOR v12.16b, v12.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v12.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v6.16b, v1.16b \n"
         "AESMC v6.16b, v6.16b \n"
         "# Reduce X = x[0-2] \n"
@@ -9692,16 +9692,16 @@ static int Aes192GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v2.1q, v0.2d, v23.2d \n"
         "AESE v8.16b, v1.16b \n"
         "AESMC v8.16b, v8.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v3.16b, v3.16b, v31.16b, v2.16b \n"
 #else
         "EOR v3.16b, v3.16b, v31.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v27.16b, v1.16b \n"
         "AESMC v27.16b, v27.16b \n"
-#ifndef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifndef CI_ARMASM_CRYPTO_SHA3
         "EOR v3.16b, v3.16b, v2.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v28.16b, v1.16b \n"
         "AESMC v28.16b, v28.16b \n"
         "PMULL2 v2.1q, v3.2d, v23.2d \n"
@@ -9873,12 +9873,12 @@ static int Aes192GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v20.16b, v20.16b, v20.16b, #8 \n"
         "PMULL  v3.1q, v20.1d, v24.1d \n"
         "PMULL2 v20.1q, v20.2d, v24.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v20.16b, v3.16b \n"
 #else
         "EOR v20.16b, v20.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v20.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^3 \n"
         "PMULL  v2.1q, v19.1d, v25.1d \n"
         "PMULL2 v3.1q, v19.2d, v25.2d \n"
@@ -9887,12 +9887,12 @@ static int Aes192GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v19.16b, v19.16b, v19.16b, #8 \n"
         "PMULL  v3.1q, v19.1d, v25.1d \n"
         "PMULL2 v19.1q, v19.2d, v25.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v19.16b, v3.16b \n"
 #else
         "EOR v19.16b, v19.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v19.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^4 \n"
         "PMULL  v2.1q, v18.1d, v26.1d \n"
         "PMULL2 v3.1q, v18.2d, v26.2d \n"
@@ -9901,12 +9901,12 @@ static int Aes192GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v18.16b, v18.16b, v18.16b, #8 \n"
         "PMULL  v3.1q, v18.1d, v26.1d \n"
         "PMULL2 v18.1q, v18.2d, v26.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v18.16b, v3.16b \n"
 #else
         "EOR v18.16b, v18.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v18.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^5 \n"
         "PMULL  v2.1q, v15.1d, v4.1d \n"
         "PMULL2 v3.1q, v15.2d, v4.2d \n"
@@ -9915,12 +9915,12 @@ static int Aes192GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v15.16b, v15.16b, v15.16b, #8 \n"
         "PMULL  v3.1q, v15.1d, v4.1d \n"
         "PMULL2 v15.1q, v15.2d, v4.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v15.16b, v3.16b \n"
 #else
         "EOR v15.16b, v15.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v15.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^6 \n"
         "PMULL  v2.1q, v14.1d, v9.1d \n"
         "PMULL2 v3.1q, v14.2d, v9.2d \n"
@@ -9929,12 +9929,12 @@ static int Aes192GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v14.16b, v14.16b, v14.16b, #8 \n"
         "PMULL  v3.1q, v14.1d, v9.1d \n"
         "PMULL2 v14.1q, v14.2d, v9.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v14.16b, v3.16b \n"
 #else
         "EOR v14.16b, v14.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v14.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^7 \n"
         "PMULL  v2.1q, v13.1d, v10.1d \n"
         "PMULL2 v3.1q, v13.2d, v10.2d \n"
@@ -9943,12 +9943,12 @@ static int Aes192GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v13.16b, v13.16b, v13.16b, #8 \n"
         "PMULL  v3.1q, v13.1d, v10.1d \n"
         "PMULL2 v13.1q, v13.2d, v10.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v13.16b, v3.16b \n"
 #else
         "EOR v13.16b, v13.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v13.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^8 \n"
         "PMULL  v2.1q, v12.1d, v11.1d \n"
         "PMULL2 v3.1q, v12.2d, v11.2d \n"
@@ -9957,23 +9957,23 @@ static int Aes192GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v12.16b, v12.16b, v12.16b, #8 \n"
         "PMULL  v3.1q, v12.1d, v11.1d \n"
         "PMULL2 v12.1q, v12.2d, v11.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v12.16b, v3.16b \n"
 #else
         "EOR v12.16b, v12.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v12.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# Reduce X = x[0-2] \n"
         "EXT v3.16b, v17.16b, v0.16b, #8 \n"
         "PMULL2 v2.1q, v0.2d, v23.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v3.16b, v3.16b, v31.16b, v2.16b \n"
 #else
         "EOR v3.16b, v3.16b, v31.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
-#ifndef WOLFSSL_ARMASM_CRYPTO_SHA3
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
+#ifndef CI_ARMASM_CRYPTO_SHA3
         "EOR v3.16b, v3.16b, v2.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "PMULL2 v2.1q, v3.2d, v23.2d \n"
         "MOV v17.D[1], v3.D[0] \n"
         "EOR v17.16b, v17.16b, v2.16b \n"
@@ -10179,12 +10179,12 @@ static int Aes192GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v20.1q, v20.2d, v24.2d \n"
         "AESE v28.16b, v3.16b \n"
         "AESMC v28.16b, v28.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v20.16b, v15.16b \n"
 #else
         "EOR v20.16b, v20.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v20.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v29.16b, v3.16b \n"
         "AESMC v29.16b, v29.16b \n"
         "# x[0-2] += C * H^3 \n"
@@ -10203,12 +10203,12 @@ static int Aes192GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v19.1q, v19.2d, v25.2d \n"
         "AESE v29.16b, v4.16b \n"
         "AESMC v29.16b, v29.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v19.16b, v15.16b \n"
 #else
         "EOR v19.16b, v19.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v19.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v30.16b, v4.16b \n"
         "AESMC v30.16b, v30.16b \n"
         "# x[0-2] += C * H^4 \n"
@@ -10227,12 +10227,12 @@ static int Aes192GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v18.1q, v18.2d, v26.2d \n"
         "AESE v30.16b, v5.16b \n"
         "AESMC v30.16b, v30.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v18.16b, v15.16b \n"
 #else
         "EOR v18.16b, v18.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v18.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "SUB w11, w11, #64 \n"
         "AESE v27.16b, v6.16b \n"
         "AESMC v27.16b, v27.16b \n"
@@ -10243,16 +10243,16 @@ static int Aes192GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v14.1q, v0.2d, v23.2d \n"
         "AESE v29.16b, v6.16b \n"
         "AESMC v29.16b, v29.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v15.16b, v15.16b, v31.16b, v14.16b \n"
 #else
         "EOR v15.16b, v15.16b, v31.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v30.16b, v6.16b \n"
         "AESMC v30.16b, v30.16b \n"
-#ifndef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifndef CI_ARMASM_CRYPTO_SHA3
         "EOR v15.16b, v15.16b, v14.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v27.16b, v7.16b \n"
         "AESMC v27.16b, v27.16b \n"
         "PMULL2 v14.1q, v15.2d, v23.2d \n"
@@ -10339,12 +10339,12 @@ static int Aes192GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v20.16b, v20.16b, v20.16b, #8 \n"
         "PMULL  v15.1q, v20.1d, v24.1d \n"
         "PMULL2 v20.1q, v20.2d, v24.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v20.16b, v15.16b \n"
 #else
         "EOR v20.16b, v20.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v20.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^3 \n"
         "PMULL  v14.1q, v19.1d, v25.1d \n"
         "PMULL2 v15.1q, v19.2d, v25.2d \n"
@@ -10353,12 +10353,12 @@ static int Aes192GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v19.16b, v19.16b, v19.16b, #8 \n"
         "PMULL  v15.1q, v19.1d, v25.1d \n"
         "PMULL2 v19.1q, v19.2d, v25.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v19.16b, v15.16b \n"
 #else
         "EOR v19.16b, v19.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v19.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^4 \n"
         "PMULL  v14.1q, v18.1d, v26.1d \n"
         "PMULL2 v15.1q, v18.2d, v26.2d \n"
@@ -10367,23 +10367,23 @@ static int Aes192GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v18.16b, v18.16b, v18.16b, #8 \n"
         "PMULL  v15.1q, v18.1d, v26.1d \n"
         "PMULL2 v18.1q, v18.2d, v26.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v18.16b, v15.16b \n"
 #else
         "EOR v18.16b, v18.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v18.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# Reduce X = x[0-2] \n"
         "EXT v15.16b, v17.16b, v0.16b, #8 \n"
         "PMULL2 v14.1q, v0.2d, v23.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v15.16b, v15.16b, v31.16b, v14.16b \n"
 #else
         "EOR v15.16b, v15.16b, v31.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
-#ifndef WOLFSSL_ARMASM_CRYPTO_SHA3
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
+#ifndef CI_ARMASM_CRYPTO_SHA3
         "EOR v15.16b, v15.16b, v14.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "PMULL2 v14.1q, v15.2d, v23.2d \n"
         "MOV v17.D[1], v15.D[0] \n"
         "EOR v17.16b, v17.16b, v14.16b \n"
@@ -10672,8 +10672,8 @@ static int Aes192GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
 
     return ret;
 }
-#endif /* WOLFSSL_AES_192 */
-#ifdef WOLFSSL_AES_256
+#endif /* CI_AES_192 */
+#ifdef CI_AES_256
 /* internal function : see wc_AesGcmDecrypt */
 static int Aes256GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
     const byte* iv, word32 ivSz, const byte* authTag, word32 authTagSz,
@@ -10766,12 +10766,12 @@ static int Aes256GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v20.16b, v20.16b, v20.16b, #8 \n"
         "PMULL  v15.1q, v20.1d, v24.1d \n"
         "PMULL2 v20.1q, v20.2d, v24.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v20.16b, v15.16b \n"
 #else
         "EOR v20.16b, v20.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v20.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^3 \n"
         "PMULL  v14.1q, v19.1d, v25.1d \n"
         "PMULL2 v15.1q, v19.2d, v25.2d \n"
@@ -10780,12 +10780,12 @@ static int Aes256GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v19.16b, v19.16b, v19.16b, #8 \n"
         "PMULL  v15.1q, v19.1d, v25.1d \n"
         "PMULL2 v19.1q, v19.2d, v25.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v19.16b, v15.16b \n"
 #else
         "EOR v19.16b, v19.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v19.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^4 \n"
         "PMULL  v14.1q, v18.1d, v26.1d \n"
         "PMULL2 v15.1q, v18.2d, v26.2d \n"
@@ -10794,23 +10794,23 @@ static int Aes256GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v18.16b, v18.16b, v18.16b, #8 \n"
         "PMULL  v15.1q, v18.1d, v26.1d \n"
         "PMULL2 v18.1q, v18.2d, v26.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v18.16b, v15.16b \n"
 #else
         "EOR v18.16b, v18.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v18.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# Reduce X = x[0-2] \n"
         "EXT v15.16b, v17.16b, v30.16b, #8 \n"
         "PMULL2 v14.1q, v30.2d, v23.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v15.16b, v15.16b, v31.16b, v14.16b \n"
 #else
         "EOR v15.16b, v15.16b, v31.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
-#ifndef WOLFSSL_ARMASM_CRYPTO_SHA3
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
+#ifndef CI_ARMASM_CRYPTO_SHA3
         "EOR v15.16b, v15.16b, v14.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "PMULL2 v14.1q, v15.2d, v23.2d \n"
         "MOV v17.D[1], v15.D[0] \n"
         "EOR v17.16b, v17.16b, v14.16b \n"
@@ -11331,12 +11331,12 @@ static int Aes256GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v20.1q, v20.2d, v24.2d \n"
         "AESE v7.16b, v1.16b \n"
         "AESMC v7.16b, v7.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v20.16b, v3.16b \n"
 #else
         "EOR v20.16b, v20.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v20.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v8.16b, v1.16b \n"
         "AESMC v8.16b, v8.16b \n"
         "# x[0-2] += C * H^3 \n"
@@ -11355,12 +11355,12 @@ static int Aes256GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v19.1q, v19.2d, v25.2d \n"
         "AESE v30.16b, v1.16b \n"
         "AESMC v30.16b, v30.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v19.16b, v3.16b \n"
 #else
         "EOR v19.16b, v19.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v19.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "LDR q1, [%[Key], #32] \n"
         "AESE v5.16b, v22.16b \n"
         "AESMC v5.16b, v5.16b \n"
@@ -11380,12 +11380,12 @@ static int Aes256GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v18.1q, v18.2d, v26.2d \n"
         "AESE v27.16b, v22.16b \n"
         "AESMC v27.16b, v27.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v18.16b, v3.16b \n"
 #else
         "EOR v18.16b, v18.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v18.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v28.16b, v22.16b \n"
         "AESMC v28.16b, v28.16b \n"
         "# x[0-2] += C * H^5 \n"
@@ -11405,12 +11405,12 @@ static int Aes256GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v15.1q, v15.2d, v4.2d \n"
         "AESE v6.16b, v1.16b \n"
         "AESMC v6.16b, v6.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v15.16b, v3.16b \n"
 #else
         "EOR v15.16b, v15.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v15.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v7.16b, v1.16b \n"
         "AESMC v7.16b, v7.16b \n"
         "# x[0-2] += C * H^6 \n"
@@ -11429,12 +11429,12 @@ static int Aes256GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v14.1q, v14.2d, v9.2d \n"
         "AESE v29.16b, v1.16b \n"
         "AESMC v29.16b, v29.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v14.16b, v3.16b \n"
 #else
         "EOR v14.16b, v14.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v14.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v30.16b, v1.16b \n"
         "AESMC v30.16b, v30.16b \n"
         "# x[0-2] += C * H^7 \n"
@@ -11454,12 +11454,12 @@ static int Aes256GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v13.1q, v13.2d, v10.2d \n"
         "AESE v8.16b, v22.16b \n"
         "AESMC v8.16b, v8.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v13.16b, v3.16b \n"
 #else
         "EOR v13.16b, v13.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v13.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v27.16b, v22.16b \n"
         "AESMC v27.16b, v27.16b \n"
         "# x[0-2] += C * H^8 \n"
@@ -11479,12 +11479,12 @@ static int Aes256GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "LDR q22, [%[Key], #80] \n"
         "AESE v5.16b, v1.16b \n"
         "AESMC v5.16b, v5.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v12.16b, v3.16b \n"
 #else
         "EOR v12.16b, v12.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v12.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v6.16b, v1.16b \n"
         "AESMC v6.16b, v6.16b \n"
         "# Reduce X = x[0-2] \n"
@@ -11494,16 +11494,16 @@ static int Aes256GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v2.1q, v0.2d, v23.2d \n"
         "AESE v8.16b, v1.16b \n"
         "AESMC v8.16b, v8.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v3.16b, v3.16b, v31.16b, v2.16b \n"
 #else
         "EOR v3.16b, v3.16b, v31.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v27.16b, v1.16b \n"
         "AESMC v27.16b, v27.16b \n"
-#ifndef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifndef CI_ARMASM_CRYPTO_SHA3
         "EOR v3.16b, v3.16b, v2.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v28.16b, v1.16b \n"
         "AESMC v28.16b, v28.16b \n"
         "PMULL2 v2.1q, v3.2d, v23.2d \n"
@@ -11709,12 +11709,12 @@ static int Aes256GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v20.16b, v20.16b, v20.16b, #8 \n"
         "PMULL  v3.1q, v20.1d, v24.1d \n"
         "PMULL2 v20.1q, v20.2d, v24.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v20.16b, v3.16b \n"
 #else
         "EOR v20.16b, v20.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v20.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^3 \n"
         "PMULL  v2.1q, v19.1d, v25.1d \n"
         "PMULL2 v3.1q, v19.2d, v25.2d \n"
@@ -11723,12 +11723,12 @@ static int Aes256GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v19.16b, v19.16b, v19.16b, #8 \n"
         "PMULL  v3.1q, v19.1d, v25.1d \n"
         "PMULL2 v19.1q, v19.2d, v25.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v19.16b, v3.16b \n"
 #else
         "EOR v19.16b, v19.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v19.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^4 \n"
         "PMULL  v2.1q, v18.1d, v26.1d \n"
         "PMULL2 v3.1q, v18.2d, v26.2d \n"
@@ -11737,12 +11737,12 @@ static int Aes256GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v18.16b, v18.16b, v18.16b, #8 \n"
         "PMULL  v3.1q, v18.1d, v26.1d \n"
         "PMULL2 v18.1q, v18.2d, v26.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v18.16b, v3.16b \n"
 #else
         "EOR v18.16b, v18.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v18.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^5 \n"
         "PMULL  v2.1q, v15.1d, v4.1d \n"
         "PMULL2 v3.1q, v15.2d, v4.2d \n"
@@ -11751,12 +11751,12 @@ static int Aes256GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v15.16b, v15.16b, v15.16b, #8 \n"
         "PMULL  v3.1q, v15.1d, v4.1d \n"
         "PMULL2 v15.1q, v15.2d, v4.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v15.16b, v3.16b \n"
 #else
         "EOR v15.16b, v15.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v15.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^6 \n"
         "PMULL  v2.1q, v14.1d, v9.1d \n"
         "PMULL2 v3.1q, v14.2d, v9.2d \n"
@@ -11765,12 +11765,12 @@ static int Aes256GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v14.16b, v14.16b, v14.16b, #8 \n"
         "PMULL  v3.1q, v14.1d, v9.1d \n"
         "PMULL2 v14.1q, v14.2d, v9.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v14.16b, v3.16b \n"
 #else
         "EOR v14.16b, v14.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v14.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^7 \n"
         "PMULL  v2.1q, v13.1d, v10.1d \n"
         "PMULL2 v3.1q, v13.2d, v10.2d \n"
@@ -11779,12 +11779,12 @@ static int Aes256GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v13.16b, v13.16b, v13.16b, #8 \n"
         "PMULL  v3.1q, v13.1d, v10.1d \n"
         "PMULL2 v13.1q, v13.2d, v10.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v13.16b, v3.16b \n"
 #else
         "EOR v13.16b, v13.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v13.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^8 \n"
         "PMULL  v2.1q, v12.1d, v11.1d \n"
         "PMULL2 v3.1q, v12.2d, v11.2d \n"
@@ -11793,23 +11793,23 @@ static int Aes256GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v12.16b, v12.16b, v12.16b, #8 \n"
         "PMULL  v3.1q, v12.1d, v11.1d \n"
         "PMULL2 v12.1q, v12.2d, v11.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v12.16b, v3.16b \n"
 #else
         "EOR v12.16b, v12.16b, v3.16b \n"
         "EOR v31.16b, v31.16b, v12.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# Reduce X = x[0-2] \n"
         "EXT v3.16b, v17.16b, v0.16b, #8 \n"
         "PMULL2 v2.1q, v0.2d, v23.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v3.16b, v3.16b, v31.16b, v2.16b \n"
 #else
         "EOR v3.16b, v3.16b, v31.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
-#ifndef WOLFSSL_ARMASM_CRYPTO_SHA3
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
+#ifndef CI_ARMASM_CRYPTO_SHA3
         "EOR v3.16b, v3.16b, v2.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "PMULL2 v2.1q, v3.2d, v23.2d \n"
         "MOV v17.D[1], v3.D[0] \n"
         "EOR v17.16b, v17.16b, v2.16b \n"
@@ -12033,12 +12033,12 @@ static int Aes256GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v20.1q, v20.2d, v24.2d \n"
         "AESE v28.16b, v3.16b \n"
         "AESMC v28.16b, v28.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v20.16b, v15.16b \n"
 #else
         "EOR v20.16b, v20.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v20.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v29.16b, v3.16b \n"
         "AESMC v29.16b, v29.16b \n"
         "# x[0-2] += C * H^3 \n"
@@ -12057,12 +12057,12 @@ static int Aes256GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v19.1q, v19.2d, v25.2d \n"
         "AESE v29.16b, v4.16b \n"
         "AESMC v29.16b, v29.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v19.16b, v15.16b \n"
 #else
         "EOR v19.16b, v19.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v19.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v30.16b, v4.16b \n"
         "AESMC v30.16b, v30.16b \n"
         "# x[0-2] += C * H^4 \n"
@@ -12081,12 +12081,12 @@ static int Aes256GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v18.1q, v18.2d, v26.2d \n"
         "AESE v30.16b, v5.16b \n"
         "AESMC v30.16b, v30.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v18.16b, v15.16b \n"
 #else
         "EOR v18.16b, v18.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v18.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "SUB w11, w11, #64 \n"
         "AESE v27.16b, v6.16b \n"
         "AESMC v27.16b, v27.16b \n"
@@ -12097,16 +12097,16 @@ static int Aes256GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "PMULL2 v14.1q, v0.2d, v23.2d \n"
         "AESE v29.16b, v6.16b \n"
         "AESMC v29.16b, v29.16b \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v15.16b, v15.16b, v31.16b, v14.16b \n"
 #else
         "EOR v15.16b, v15.16b, v31.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v30.16b, v6.16b \n"
         "AESMC v30.16b, v30.16b \n"
-#ifndef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifndef CI_ARMASM_CRYPTO_SHA3
         "EOR v15.16b, v15.16b, v14.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "AESE v27.16b, v7.16b \n"
         "AESMC v27.16b, v27.16b \n"
         "PMULL2 v14.1q, v15.2d, v23.2d \n"
@@ -12210,12 +12210,12 @@ static int Aes256GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v20.16b, v20.16b, v20.16b, #8 \n"
         "PMULL  v15.1q, v20.1d, v24.1d \n"
         "PMULL2 v20.1q, v20.2d, v24.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v20.16b, v15.16b \n"
 #else
         "EOR v20.16b, v20.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v20.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^3 \n"
         "PMULL  v14.1q, v19.1d, v25.1d \n"
         "PMULL2 v15.1q, v19.2d, v25.2d \n"
@@ -12224,12 +12224,12 @@ static int Aes256GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v19.16b, v19.16b, v19.16b, #8 \n"
         "PMULL  v15.1q, v19.1d, v25.1d \n"
         "PMULL2 v19.1q, v19.2d, v25.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v19.16b, v15.16b \n"
 #else
         "EOR v19.16b, v19.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v19.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# x[0-2] += C * H^4 \n"
         "PMULL  v14.1q, v18.1d, v26.1d \n"
         "PMULL2 v15.1q, v18.2d, v26.2d \n"
@@ -12238,23 +12238,23 @@ static int Aes256GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "EXT v18.16b, v18.16b, v18.16b, #8 \n"
         "PMULL  v15.1q, v18.1d, v26.1d \n"
         "PMULL2 v18.1q, v18.2d, v26.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v31.16b, v31.16b, v18.16b, v15.16b \n"
 #else
         "EOR v18.16b, v18.16b, v15.16b \n"
         "EOR v31.16b, v31.16b, v18.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "# Reduce X = x[0-2] \n"
         "EXT v15.16b, v17.16b, v0.16b, #8 \n"
         "PMULL2 v14.1q, v0.2d, v23.2d \n"
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
         "EOR3 v15.16b, v15.16b, v31.16b, v14.16b \n"
 #else
         "EOR v15.16b, v15.16b, v31.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
-#ifndef WOLFSSL_ARMASM_CRYPTO_SHA3
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
+#ifndef CI_ARMASM_CRYPTO_SHA3
         "EOR v15.16b, v15.16b, v14.16b \n"
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
         "PMULL2 v14.1q, v15.2d, v23.2d \n"
         "MOV v17.D[1], v15.D[0] \n"
         "EOR v17.16b, v17.16b, v14.16b \n"
@@ -12561,7 +12561,7 @@ static int Aes256GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
 
     return ret;
 }
-#endif /* WOLFSSL_AES_256 */
+#endif /* CI_AES_256 */
 /*
  * Check tag and decrypt data using AES with GCM mode.
  * aes: Aes structure having already been set with set key function
@@ -12583,28 +12583,28 @@ int wc_AesGcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
     if ((aes == NULL) || (iv == NULL) || (authTag == NULL) ||
             (authTagSz > AES_BLOCK_SIZE) || (authTagSz == 0) || (ivSz == 0) ||
             ((sz != 0) && ((in == NULL) || (out == NULL)))) {
-        WOLFSSL_MSG("a NULL parameter passed in when size is larger than 0");
+        CI_MSG("a NULL parameter passed in when size is larger than 0");
         return BAD_FUNC_ARG;
     }
 
     switch (aes->rounds) {
-#ifdef WOLFSSL_AES_128
+#ifdef CI_AES_128
         case 10:
             return Aes128GcmDecrypt(aes, out, in, sz, iv, ivSz,
                                     authTag, authTagSz, authIn, authInSz);
 #endif
-#ifdef WOLFSSL_AES_192
+#ifdef CI_AES_192
         case 12:
             return Aes192GcmDecrypt(aes, out, in, sz, iv, ivSz,
                                     authTag, authTagSz, authIn, authInSz);
 #endif
-#ifdef WOLFSSL_AES_256
+#ifdef CI_AES_256
         case 14:
             return Aes256GcmDecrypt(aes, out, in, sz, iv, ivSz,
                                     authTag, authTagSz, authIn, authInSz);
 #endif
         default:
-            WOLFSSL_MSG("AES-GCM invalid round number");
+            CI_MSG("AES-GCM invalid round number");
             return BAD_FUNC_ARG;
     }
 }
@@ -12623,7 +12623,7 @@ int wc_AesGcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
 
 /* AES CCM/GCM use encrypt direct but not decrypt */
 #if defined(HAVE_AESCCM) || defined(HAVE_AESGCM) || \
-    defined(WOLFSSL_AES_DIRECT) || defined(WOLFSSL_AES_COUNTER)
+    defined(CI_AES_DIRECT) || defined(CI_AES_COUNTER)
     static int wc_AesEncrypt(Aes* aes, const byte* inBlock, byte* outBlock)
     {
             /*
@@ -12698,7 +12698,7 @@ int wc_AesGcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         return 0;
     }
 #endif /* AES_GCM, AES_CCM, DIRECT or COUNTER */
-#if defined(WOLFSSL_AES_DIRECT) || defined(WOLFSSL_AES_COUNTER)
+#if defined(CI_AES_DIRECT) || defined(CI_AES_COUNTER)
     #ifdef HAVE_AES_DECRYPT
     static int wc_AesDecrypt(Aes* aes, const byte* inBlock, byte* outBlock)
     {
@@ -12790,7 +12790,7 @@ int wc_AesGcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
             return 0;
         }
 
-#ifdef WOLFSSL_AES_CBC_LENGTH_CHECKS
+#ifdef CI_AES_CBC_LENGTH_CHECKS
         if (sz % AES_BLOCK_SIZE) {
             return BAD_LENGTH_E;
         }
@@ -12808,7 +12808,7 @@ int wc_AesGcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
             note: grouping AESE & AESMC together as pairs reduces latency
             */
             switch(aes->rounds) {
-#ifdef WOLFSSL_AES_128
+#ifdef CI_AES_128
             case 10: /* AES 128 BLOCK */
                 __asm__ __volatile__ (
                 "MOV r11, %[blocks] \n"
@@ -12868,8 +12868,8 @@ int wc_AesGcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
                 "q6", "q7", "q8", "q9", "q10", "q11", "q12"
                 );
                 break;
-#endif /* WOLFSSL_AES_128 */
-#ifdef WOLFSSL_AES_192
+#endif /* CI_AES_128 */
+#ifdef CI_AES_192
             case 12: /* AES 192 BLOCK */
                 __asm__ __volatile__ (
                 "MOV r11, %[blocks] \n"
@@ -12935,8 +12935,8 @@ int wc_AesGcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
                 "q6", "q7", "q8", "q9", "q10", "q11", "q12", "q13", "q14"
                 );
                 break;
-#endif /* WOLFSSL_AES_192 */
-#ifdef WOLFSSL_AES_256
+#endif /* CI_AES_192 */
+#ifdef CI_AES_256
             case 14: /* AES 256 BLOCK */
                 __asm__ __volatile__ (
                 "MOV r11, %[blocks] \n"
@@ -13009,9 +13009,9 @@ int wc_AesGcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
                 "q6", "q7", "q8", "q9", "q10", "q11", "q12", "q13", "q14", "q15"
                 );
                 break;
-#endif /* WOLFSSL_AES_256 */
+#endif /* CI_AES_256 */
             default:
-                WOLFSSL_MSG("Bad AES-CBC round value");
+                CI_MSG("Bad AES-CBC round value");
                 return BAD_FUNC_ARG;
             }
         }
@@ -13033,7 +13033,7 @@ int wc_AesGcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         }
 
         if (sz % AES_BLOCK_SIZE) {
-#ifdef WOLFSSL_AES_CBC_LENGTH_CHECKS
+#ifdef CI_AES_CBC_LENGTH_CHECKS
             return BAD_LENGTH_E;
 #else
             return BAD_FUNC_ARG;
@@ -13045,7 +13045,7 @@ int wc_AesGcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
             word32* keyPt = aes->key;
             word32* regPt = aes->reg;
             switch(aes->rounds) {
-#ifdef WOLFSSL_AES_128
+#ifdef CI_AES_128
             case 10: /* AES 128 BLOCK */
                 __asm__ __volatile__ (
                 "MOV r11, %[blocks] \n"
@@ -13107,8 +13107,8 @@ int wc_AesGcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
                 "q6", "q7", "q8", "q9", "q10", "q11", "q12", "q13"
                 );
                 break;
-#endif /* WOLFSSL_AES_128 */
-#ifdef WOLFSSL_AES_192
+#endif /* CI_AES_128 */
+#ifdef CI_AES_192
             case 12: /* AES 192 BLOCK */
                 __asm__ __volatile__ (
                 "MOV r11, %[blocks] \n"
@@ -13176,8 +13176,8 @@ int wc_AesGcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
                 "q6", "q7", "q8", "q9", "q10", "q11", "q12", "q13", "q14", "q15"
                 );
                 break;
-#endif /* WOLFSSL_AES_192 */
-#ifdef WOLFSSL_AES_256
+#endif /* CI_AES_192 */
+#ifdef CI_AES_256
             case 14: /* AES 256 BLOCK */
                 __asm__ __volatile__ (
                 "MOV r11, %[blocks] \n"
@@ -13252,9 +13252,9 @@ int wc_AesGcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
                 "q6", "q7", "q8", "q9", "q10", "q11", "q12", "q13", "q14", "q15"
                 );
                 break;
-#endif /* WOLFSSL_AES_256 */
+#endif /* CI_AES_256 */
             default:
-                WOLFSSL_MSG("Bad AES-CBC round value");
+                CI_MSG("Bad AES-CBC round value");
                 return BAD_FUNC_ARG;
             }
         }
@@ -13266,7 +13266,7 @@ int wc_AesGcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
 #endif /* HAVE_AES_CBC */
 
 /* AES-CTR */
-#ifdef WOLFSSL_AES_COUNTER
+#ifdef CI_AES_COUNTER
 static void wc_aes_ctr_encrypt_asm(Aes* aes, byte* out, const byte* in,
                                    word32 numBlocks)
 {
@@ -13274,7 +13274,7 @@ static void wc_aes_ctr_encrypt_asm(Aes* aes, byte* out, const byte* in,
     word32*  regPt  = aes->reg;
 
     switch(aes->rounds) {
-#ifdef WOLFSSL_AES_128
+#ifdef CI_AES_128
     case 10: /* AES 128 BLOCK */
         __asm__ __volatile__ (
         "MOV r11, %[blocks] \n"
@@ -13437,8 +13437,8 @@ static void wc_aes_ctr_encrypt_asm(Aes* aes, byte* out, const byte* in,
         "q6", "q7", "q8", "q9", "q10","q11","q12","q13","q14", "q15"
         );
         break;
-#endif /* WOLFSSL_AES_128 */
-#ifdef WOLFSSL_AES_192
+#endif /* CI_AES_128 */
+#ifdef CI_AES_192
     case 12: /* AES 192 BLOCK */
         __asm__ __volatile__ (
         "MOV r11, %[blocks] \n"
@@ -13623,8 +13623,8 @@ static void wc_aes_ctr_encrypt_asm(Aes* aes, byte* out, const byte* in,
         "q6", "q7", "q8", "q9", "q10","q11","q12","q13","q14"
         );
         break;
-#endif /* WOLFSSL_AES_192 */
-#ifdef WOLFSSL_AES_256
+#endif /* CI_AES_192 */
+#ifdef CI_AES_256
     case 14: /* AES 256 BLOCK */
         __asm__ __volatile__ (
         "MOV r11, %[blocks] \n"
@@ -13826,7 +13826,7 @@ static void wc_aes_ctr_encrypt_asm(Aes* aes, byte* out, const byte* in,
         "q6", "q7", "q8", "q9", "q10","q11","q12","q13","q14"
         );
         break;
-#endif /* WOLFSSL_AES_256 */
+#endif /* CI_AES_256 */
     }
 }
 
@@ -13839,18 +13839,18 @@ int wc_AesCtrEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
         return BAD_FUNC_ARG;
     }
     switch(aes->rounds) {
-    #ifdef WOLFSSL_AES_128
+    #ifdef CI_AES_128
         case 10: /* AES 128 BLOCK */
-    #endif /* WOLFSSL_AES_128 */
-    #ifdef WOLFSSL_AES_192
+    #endif /* CI_AES_128 */
+    #ifdef CI_AES_192
         case 12: /* AES 192 BLOCK */
-    #endif /* WOLFSSL_AES_192 */
-    #ifdef WOLFSSL_AES_256
+    #endif /* CI_AES_192 */
+    #ifdef CI_AES_256
         case 14: /* AES 256 BLOCK */
-    #endif /* WOLFSSL_AES_256 */
+    #endif /* CI_AES_256 */
             break;
         default:
-            WOLFSSL_MSG("Bad AES-CTR round value");
+            CI_MSG("Bad AES-CTR round value");
             return BAD_FUNC_ARG;
     }
 
@@ -13898,7 +13898,7 @@ int wc_AesCtrSetKey(Aes* aes, const byte* key, word32 len,
     return wc_AesSetKey(aes, key, len, iv, AES_ENCRYPTION);
 }
 
-#endif /* WOLFSSL_AES_COUNTER */
+#endif /* CI_AES_COUNTER */
 
 #ifdef HAVE_AESGCM
 /*
@@ -14053,12 +14053,12 @@ int wc_AesGcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
                        (authTag == NULL) ||
                        (authIn == NULL && authInSz > 0) ||
                        (ivSz == 0)) {
-        WOLFSSL_MSG("a NULL parameter passed in when size is larger than 0");
+        CI_MSG("a NULL parameter passed in when size is larger than 0");
         return BAD_FUNC_ARG;
     }
 
-    if (authTagSz < WOLFSSL_MIN_AUTH_TAG_SZ || authTagSz > AES_BLOCK_SIZE) {
-        WOLFSSL_MSG("GcmEncrypt authTagSz error");
+    if (authTagSz < CI_MIN_AUTH_TAG_SZ || authTagSz > AES_BLOCK_SIZE) {
+        CI_MSG("GcmEncrypt authTagSz error");
         return BAD_FUNC_ARG;
     }
 
@@ -14135,7 +14135,7 @@ int  wc_AesGcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
     if (aes == NULL || iv == NULL || (sz != 0 && (in == NULL || out == NULL)) ||
         authTag == NULL || authTagSz > AES_BLOCK_SIZE || authTagSz == 0 ||
         ivSz == 0) {
-        WOLFSSL_MSG("a NULL parameter passed in when size is larger than 0");
+        CI_MSG("a NULL parameter passed in when size is larger than 0");
         return BAD_FUNC_ARG;
     }
 
@@ -14192,7 +14192,7 @@ int  wc_AesGcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
 #endif /* aarch64 */
 
 #ifdef HAVE_AESGCM
-#ifdef WOLFSSL_AESGCM_STREAM
+#ifdef CI_AESGCM_STREAM
     /* Access initialization counter data. */
     #define AES_INITCTR(aes)        ((aes)->streamData + 0 * AES_BLOCK_SIZE)
     /* Access counter data. */
@@ -14520,7 +14520,7 @@ static void AesGcmFinal_C(Aes* aes, byte* authTag, word32 authTagSz)
  * @return  0 on success.
  * @return  BAD_FUNC_ARG when aes is NULL, or a length is non-zero but buffer
  *          is NULL, or the IV is NULL and no previous IV has been set.
- * @return  MEMORY_E when dynamic memory allocation fails. (WOLFSSL_SMALL_STACK)
+ * @return  MEMORY_E when dynamic memory allocation fails. (CI_SMALL_STACK)
  */
 int wc_AesGcmInit(Aes* aes, const byte* key, word32 len, const byte* iv,
     word32 ivSz)
@@ -14533,7 +14533,7 @@ int wc_AesGcmInit(Aes* aes, const byte* key, word32 len, const byte* iv,
         ret = BAD_FUNC_ARG;
     }
 
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_AESNI)
+#if defined(CI_SMALL_STACK) && !defined(CI_AESNI)
     if ((ret == 0) && (aes->streamData == NULL)) {
         /* Allocate buffers for streaming. */
         aes->streamData = (byte*)XMALLOC(5 * AES_BLOCK_SIZE, aes->heap,
@@ -14824,7 +14824,7 @@ int wc_AesGcmDecryptFinal(Aes* aes, const byte* authTag, word32 authTagSz)
     return ret;
 }
 #endif /* HAVE_AES_DECRYPT || HAVE_AESGCM_DECRYPT */
-#endif /* WOLFSSL_AESGCM_STREAM */
+#endif /* CI_AESGCM_STREAM */
 #endif /* HAVE_AESGCM */
 
 
@@ -15087,7 +15087,7 @@ int wc_AesGcmSetKey(Aes* aes, const byte* key, word32 len)
     ret = wc_AesSetKey(aes, key, len, iv, AES_ENCRYPTION);
 
     if (ret == 0) {
-#ifdef WOLFSSL_AESGCM_STREAM
+#ifdef CI_AESGCM_STREAM
         aes->gcmKeySet = 1;
 #endif
 
@@ -15126,12 +15126,12 @@ int wc_AesGcmSetKey(Aes* aes, const byte* key, word32 len)
 #endif /* HAVE_AESGCM */
 
 /* AES-DIRECT */
-#if defined(WOLFSSL_AES_DIRECT)
+#if defined(CI_AES_DIRECT)
         /* Allow direct access to one block encrypt */
         int wc_AesEncryptDirect(Aes* aes, byte* out, const byte* in)
         {
             if (aes == NULL || out == NULL || in == NULL) {
-                WOLFSSL_MSG("Invalid input to wc_AesEncryptDirect");
+                CI_MSG("Invalid input to wc_AesEncryptDirect");
                 return BAD_FUNC_ARG;
             }
             return wc_AesEncrypt(aes, in, out);
@@ -15141,15 +15141,15 @@ int wc_AesGcmSetKey(Aes* aes, const byte* key, word32 len)
         int wc_AesDecryptDirect(Aes* aes, byte* out, const byte* in)
         {
             if (aes == NULL || out == NULL || in == NULL) {
-                WOLFSSL_MSG("Invalid input to wc_AesDecryptDirect");
+                CI_MSG("Invalid input to wc_AesDecryptDirect");
                 return BAD_FUNC_ARG;
             }
             return wc_AesDecrypt(aes, in, out);
         }
     #endif /* HAVE_AES_DECRYPT */
-#endif /* WOLFSSL_AES_DIRECT */
+#endif /* CI_AES_DIRECT */
 
-#ifdef WOLFSSL_AES_XTS
+#ifdef CI_AES_XTS
 
 #ifdef __aarch64__
 
@@ -15347,7 +15347,7 @@ int wc_AesXtsEncrypt(XtsAes* xaes, byte* out, const byte* in, word32 sz,
     }
 
     if (blocks == 0) {
-        WOLFSSL_MSG("Plain text input too small for encryption");
+        CI_MSG("Plain text input too small for encryption");
         return BAD_FUNC_ARG;
     }
 
@@ -15684,7 +15684,7 @@ int wc_AesXtsDecrypt(XtsAes* xaes, byte* out, const byte* in, word32 sz,
     }
 
     if (blocks == 0) {
-        WOLFSSL_MSG("Plain text input too small for encryption");
+        CI_MSG("Plain text input too small for encryption");
         return BAD_FUNC_ARG;
     }
 
@@ -16221,7 +16221,7 @@ int wc_AesXtsEncrypt(XtsAes* xaes, byte* out, const byte* in, word32 sz,
     }
 
     if (blocks == 0) {
-        WOLFSSL_MSG("Plain text input too small for encryption");
+        CI_MSG("Plain text input too small for encryption");
         return BAD_FUNC_ARG;
     }
 
@@ -16356,7 +16356,7 @@ int wc_AesXtsDecrypt(XtsAes* xaes, byte* out, const byte* in, word32 sz,
     }
 
     if (blocks == 0) {
-        WOLFSSL_MSG("Plain text input too small for encryption");
+        CI_MSG("Plain text input too small for encryption");
         return BAD_FUNC_ARG;
     }
 
@@ -16484,14 +16484,14 @@ int wc_AesXtsDecrypt(XtsAes* xaes, byte* out, const byte* in, word32 sz,
 }
 
 #endif /* __aach64__ */
-#endif /* WOLFSSL_AES_XTS */
+#endif /* CI_AES_XTS */
 
-#else /* !WOLFSSL_ARMASM_NO_HW_CRYPTO */
+#else /* !CI_ARMASM_NO_HW_CRYPTO */
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
@@ -16535,9 +16535,9 @@ int wc_AesSetKey(Aes* aes, const byte* userKey, word32 keylen,
     }
 #endif
 
-#ifdef WOLFSSL_AES_COUNTER
+#ifdef CI_AES_COUNTER
     aes->left = 0;
-#endif /* WOLFSSL_AES_COUNTER */
+#endif /* CI_AES_COUNTER */
 
     aes->keylen = keylen;
     aes->rounds = keylen/4 + 6;
@@ -16554,13 +16554,13 @@ int wc_AesSetKey(Aes* aes, const byte* userKey, word32 keylen,
     return wc_AesSetIV(aes, iv);
 }
 
-#if defined(WOLFSSL_AES_DIRECT) || defined(WOLFSSL_AES_COUNTER)
+#if defined(CI_AES_DIRECT) || defined(CI_AES_COUNTER)
 int wc_AesSetKeyDirect(Aes* aes, const byte* userKey, word32 keylen,
     const byte* iv, int dir)
 {
     return wc_AesSetKey(aes, userKey, keylen, iv, dir);
 }
-#endif /* WOLFSSL_AES_DIRECT || WOLFSSL_AES_COUNTER */
+#endif /* CI_AES_DIRECT || CI_AES_COUNTER */
 
 /* wc_AesSetIV is shared between software and hardware */
 int wc_AesSetIV(Aes* aes, const byte* iv)
@@ -16576,11 +16576,11 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
     return 0;
 }
 
-#if defined(HAVE_AESCCM) || defined(WOLFSSL_AES_DIRECT)
+#if defined(HAVE_AESCCM) || defined(CI_AES_DIRECT)
 static int wc_AesEncrypt(Aes* aes, const byte* inBlock, byte* outBlock)
 {
     if (aes->rounds != 10 && aes->rounds != 12 && aes->rounds != 14) {
-        WOLFSSL_ERROR_VERBOSE(KEYUSAGE_E);
+        CI_ERROR_VERBOSE(KEYUSAGE_E);
         return KEYUSAGE_E;
     }
 
@@ -16588,13 +16588,13 @@ static int wc_AesEncrypt(Aes* aes, const byte* inBlock, byte* outBlock)
         (const unsigned char*)aes->key, aes->rounds);
     return 0;
 }
-#endif /* HAVE_AESCCM && WOLFSSL_AES_DIRECT */
+#endif /* HAVE_AESCCM && CI_AES_DIRECT */
 
-#if defined(HAVE_AES_DECRYPT) && defined(WOLFSSL_AES_DIRECT)
+#if defined(HAVE_AES_DECRYPT) && defined(CI_AES_DIRECT)
 static int wc_AesDecrypt(Aes* aes, const byte* inBlock, byte* outBlock)
 {
     if (aes->rounds != 10 && aes->rounds != 12 && aes->rounds != 14) {
-        WOLFSSL_ERROR_VERBOSE(KEYUSAGE_E);
+        CI_ERROR_VERBOSE(KEYUSAGE_E);
         return KEYUSAGE_E;
     }
 
@@ -16602,15 +16602,15 @@ static int wc_AesDecrypt(Aes* aes, const byte* inBlock, byte* outBlock)
         (const unsigned char*)aes->key, aes->rounds);
     return 0;
 }
-#endif /* HAVE_AES_DECRYPT && WOLFSSL_AES_DIRECT */
+#endif /* HAVE_AES_DECRYPT && CI_AES_DIRECT */
 
 /* AES-DIRECT */
-#if defined(WOLFSSL_AES_DIRECT)
+#if defined(CI_AES_DIRECT)
 /* Allow direct access to one block encrypt */
 int wc_AesEncryptDirect(Aes* aes, byte* out, const byte* in)
 {
     if (aes == NULL || out == NULL || in == NULL) {
-        WOLFSSL_MSG("Invalid input to wc_AesEncryptDirect");
+        CI_MSG("Invalid input to wc_AesEncryptDirect");
         return BAD_FUNC_ARG;
     }
     return wc_AesEncrypt(aes, in, out);
@@ -16621,13 +16621,13 @@ int wc_AesEncryptDirect(Aes* aes, byte* out, const byte* in)
 int wc_AesDecryptDirect(Aes* aes, byte* out, const byte* in)
 {
     if (aes == NULL || out == NULL || in == NULL) {
-        WOLFSSL_MSG("Invalid input to wc_AesDecryptDirect");
+        CI_MSG("Invalid input to wc_AesDecryptDirect");
         return BAD_FUNC_ARG;
     }
     return wc_AesDecrypt(aes, in, out);
 }
 #endif /* HAVE_AES_DECRYPT */
-#endif /* WOLFSSL_AES_DIRECT */
+#endif /* CI_AES_DIRECT */
 
 #ifdef HAVE_AES_CBC
 int wc_AesCbcEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
@@ -16637,7 +16637,7 @@ int wc_AesCbcEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
     }
 
     if (aes->rounds != 10 && aes->rounds != 12 && aes->rounds != 14) {
-        WOLFSSL_ERROR_VERBOSE(KEYUSAGE_E);
+        CI_ERROR_VERBOSE(KEYUSAGE_E);
         return KEYUSAGE_E;
     }
 
@@ -16645,7 +16645,7 @@ int wc_AesCbcEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
         return 0;
     }
     if (sz % AES_BLOCK_SIZE) {
-#ifdef WOLFSSL_AES_CBC_LENGTH_CHECKS
+#ifdef CI_AES_CBC_LENGTH_CHECKS
         return BAD_LENGTH_E;
 #else
         return BAD_FUNC_ARG;
@@ -16666,7 +16666,7 @@ int wc_AesCbcDecrypt(Aes* aes, byte* out, const byte* in, word32 sz)
     }
 
     if (aes->rounds != 10 && aes->rounds != 12 && aes->rounds != 14) {
-        WOLFSSL_ERROR_VERBOSE(KEYUSAGE_E);
+        CI_ERROR_VERBOSE(KEYUSAGE_E);
         return KEYUSAGE_E;
     }
 
@@ -16674,7 +16674,7 @@ int wc_AesCbcDecrypt(Aes* aes, byte* out, const byte* in, word32 sz)
         return 0;
     }
     if (sz % AES_BLOCK_SIZE) {
-#ifdef WOLFSSL_AES_CBC_LENGTH_CHECKS
+#ifdef CI_AES_CBC_LENGTH_CHECKS
         return BAD_LENGTH_E;
 #else
         return BAD_FUNC_ARG;
@@ -16689,7 +16689,7 @@ int wc_AesCbcDecrypt(Aes* aes, byte* out, const byte* in, word32 sz)
 #endif /* HAVE_AES_DECRYPT */
 #endif /* HAVE_AES_CBC */
 
-#ifdef WOLFSSL_AES_COUNTER
+#ifdef CI_AES_COUNTER
 int wc_AesCtrEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
 {
     byte* tmp;
@@ -16700,7 +16700,7 @@ int wc_AesCtrEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
     }
 
     if (aes->rounds != 10 && aes->rounds != 12 && aes->rounds != 14) {
-        WOLFSSL_ERROR_VERBOSE(KEYUSAGE_E);
+        CI_ERROR_VERBOSE(KEYUSAGE_E);
         return KEYUSAGE_E;
     }
 
@@ -16748,7 +16748,7 @@ int wc_AesCtrSetKey(Aes* aes, const byte* key, word32 len,
     (void)dir;
     return wc_AesSetKey(aes, key, len, iv, AES_ENCRYPTION);
 }
-#endif /* WOLFSSL_AES_COUNTER */
+#endif /* CI_AES_COUNTER */
 
 #ifdef HAVE_AESCCM
 /* Software version of AES-CCM from wolfcrypt/src/aes.c
@@ -17227,17 +17227,17 @@ int wc_AesGcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
     /* sanity checks */
     if (aes == NULL || (iv == NULL && ivSz > 0) || (authTag == NULL) ||
             (authIn == NULL && authInSz > 0) || (ivSz == 0)) {
-        WOLFSSL_MSG("a NULL parameter passed in when size is larger than 0");
+        CI_MSG("a NULL parameter passed in when size is larger than 0");
         return BAD_FUNC_ARG;
     }
 
-    if (authTagSz < WOLFSSL_MIN_AUTH_TAG_SZ || authTagSz > AES_BLOCK_SIZE) {
-        WOLFSSL_MSG("GcmEncrypt authTagSz error");
+    if (authTagSz < CI_MIN_AUTH_TAG_SZ || authTagSz > AES_BLOCK_SIZE) {
+        CI_MSG("GcmEncrypt authTagSz error");
         return BAD_FUNC_ARG;
     }
 
     if (aes->rounds != 10 && aes->rounds != 12 && aes->rounds != 14) {
-        WOLFSSL_ERROR_VERBOSE(KEYUSAGE_E);
+        CI_ERROR_VERBOSE(KEYUSAGE_E);
         return KEYUSAGE_E;
     }
 
@@ -17325,7 +17325,7 @@ int wc_AesGcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
     if (aes == NULL || iv == NULL || (sz != 0 && (in == NULL || out == NULL)) ||
         authTag == NULL || authTagSz > AES_BLOCK_SIZE || authTagSz == 0 ||
         ivSz == 0) {
-        WOLFSSL_MSG("a NULL parameter passed in when size is larger than 0");
+        CI_MSG("a NULL parameter passed in when size is larger than 0");
         return BAD_FUNC_ARG;
     }
 
@@ -17393,5 +17393,5 @@ int wc_AesGcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
 }
 #endif /* HAVE_AESGCM */
 
-#endif /* !WOLFSSL_ARMASM_NO_HW_CRYPTO */
-#endif /* !NO_AES && WOLFSSL_ARMASM */
+#endif /* !CI_ARMASM_NO_HW_CRYPTO */
+#endif /* !NO_AES && CI_ARMASM */

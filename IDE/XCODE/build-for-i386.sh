@@ -1,9 +1,9 @@
 #!/bin/sh
 
 WORKSPACE=$(eval "pwd")
-PROJ=wolfssl.xcodeproj
+PROJ=ci.xcodeproj
 CONFIG=Release
-SCHEME=wolfssl_ios
+SCHEME=ci_ios
 ARCH=i386
 SDK=watchsimulator5.1
 CONF_BUILD_DIR=${WORKSPACE}/simulator

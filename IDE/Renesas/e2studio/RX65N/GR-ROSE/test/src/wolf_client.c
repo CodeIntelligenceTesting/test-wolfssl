@@ -1,15 +1,15 @@
 /* wolf_client.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -22,13 +22,13 @@
 #include <stdio.h>
 #include <string.h>
 #include "r_t4_itcpip.h"
-#include "wolfssl/wolfcrypt/settings.h"
-#include "wolfssl/ssl.h"
-#include "wolfssl/certs_test.h"
+#include "ci/wolfcrypt/settings.h"
+#include "ci/ssl.h"
+#include "ci/certs_test.h"
 #include "key_data.h"
-#include "wolfssl_demo.h"
-#if defined(WOLFSSL_RENESAS_TSIP_TLS)
-    #include <wolfssl/wolfcrypt/port/Renesas/renesas-tsip-crypt.h>
+#include "ci_demo.h"
+#if defined(CI_RENESAS_TSIP_TLS)
+    #include <ci/wolfcrypt/port/Renesas/renesas-tsip-crypt.h>
 #endif
 
 #define SIMPLE_TLSSEVER_IP       "192.168.1.12"
@@ -36,25 +36,25 @@
 
 ER    t4_tcp_callback(ID cepid, FN fncd , VP p_parblk);
 
-static WOLFSSL_CTX *client_ctx;
+static CI_CTX *client_ctx;
 
-#if defined(WOLFSSL_RENESAS_TSIP_TLS)
+#if defined(CI_RENESAS_TSIP_TLS)
 uint32_t g_encrypted_root_public_key[140];
 static   TsipUserCtx userContext;
 #endif
 
 #if defined(TLS_CLIENT)
-#if defined(WOLFSSL_RENESAS_TSIP_TLS) && defined(WOLFSSL_STATIC_MEMORY)
+#if defined(CI_RENESAS_TSIP_TLS) && defined(CI_STATIC_MEMORY)
 
-    extern WOLFSSL_HEAP_HINT*  heapHint;
+    extern CI_HEAP_HINT*  heapHint;
 
     #define BUFFSIZE_IO  (16 * 1024)
     unsigned char heapBufIO[BUFFSIZE_IO];
 
-#endif /* WOLFSSL_RENESAS_TSIP_TLS && WOLFSSL_STATIC_MEMORY */
+#endif /* CI_RENESAS_TSIP_TLS && CI_STATIC_MEMORY */
 #endif /* TLS_CLIENT */
 
-static int my_IORecv(WOLFSSL* ssl, char* buff, int sz, void* ctx)
+static int my_IORecv(CI* ssl, char* buff, int sz, void* ctx)
 {
     int ret;
     ID  cepid;
@@ -62,16 +62,16 @@ static int my_IORecv(WOLFSSL* ssl, char* buff, int sz, void* ctx)
     if(ctx != NULL)
         cepid = *(ID *)ctx;
     else
-        return WOLFSSL_CBIO_ERR_GENERAL;
+        return CI_CBIO_ERR_GENERAL;
 
     ret = tcp_rcv_dat(cepid, buff, sz, TMO_FEVR);
     if(ret > 0)
         return ret;
     else
-        return WOLFSSL_CBIO_ERR_GENERAL;
+        return CI_CBIO_ERR_GENERAL;
 }
 
-static int my_IOSend(WOLFSSL* ssl, char* buff, int sz, void* ctx)
+static int my_IOSend(CI* ssl, char* buff, int sz, void* ctx)
 {
     int ret;
     ID  cepid;
@@ -79,13 +79,13 @@ static int my_IOSend(WOLFSSL* ssl, char* buff, int sz, void* ctx)
     if(ctx != NULL)
         cepid = *(ID *)ctx;
     else
-        return WOLFSSL_CBIO_ERR_GENERAL;
+        return CI_CBIO_ERR_GENERAL;
 
     ret = tcp_snd_dat(cepid, buff, sz, TMO_FEVR);
     if(ret == sz)
         return ret;
     else
-        return WOLFSSL_CBIO_ERR_GENERAL;
+        return CI_CBIO_ERR_GENERAL;
 }
 
 static int getIPaddr(char *arg)
@@ -104,7 +104,7 @@ static int getPort(char *arg)
     else return 0;
 }
 
-void wolfSSL_TLS_client_init(const char* cipherlist)
+void cI_TLS_client_init(const char* cipherlist)
 {
 
     #ifndef NO_FILESYSTEM
@@ -123,44 +123,44 @@ void wolfSSL_TLS_client_init(const char* cipherlist)
         #endif
     #endif
 
-    wolfSSL_Init();
-    #ifdef DEBUG_WOLFSSL
-        wolfSSL_Debugging_ON();
+    cI_Init();
+    #ifdef DEBUG_CI
+        cI_Debugging_ON();
     #endif
 
     /*---------------------------------------------*/
-    /*          Allocate WOLFSSL_CTX               */
+    /*          Allocate CI_CTX               */
     /*---------------------------------------------*/
 
-#if defined(WOLFSSL_STATIC_MEMORY)
+#if defined(CI_STATIC_MEMORY)
 
-    if ((client_ctx = wolfSSL_CTX_new_ex(wolfSSLv23_client_method_ex(heapHint),
+    if ((client_ctx = cI_CTX_new_ex(cIv23_client_method_ex(heapHint),
                                                       heapHint)) == NULL) {
-        printf("ERROR: failed to create WOLFSSL_CTX\n");
+        printf("ERROR: failed to create CI_CTX\n");
         return;
     }
 
-    if ((wolfSSL_CTX_load_static_memory(&client_ctx, NULL, heapBufIO,
-                sizeof(heapBufIO), WOLFMEM_IO_POOL, 10)) != WOLFSSL_SUCCESS) {
+    if ((cI_CTX_load_static_memory(&client_ctx, NULL, heapBufIO,
+                sizeof(heapBufIO), WOLFMEM_IO_POOL, 10)) != CI_SUCCESS) {
         printf("ERROR: failed to set static memory for IO\n");
         return;
     }
 
 #else
 
-    /* Create and initialize WOLFSSL_CTX */
+    /* Create and initialize CI_CTX */
     if ((client_ctx =
-        wolfSSL_CTX_new(wolfSSLv23_client_method_ex((void *)NULL))) == NULL) {
-        printf("ERROR: failed to create WOLFSSL_CTX\n");
+        cI_CTX_new(cIv23_client_method_ex((void *)NULL))) == NULL) {
+        printf("ERROR: failed to create CI_CTX\n");
         return;
     }
-#endif /* WOLFSSL_STATIC_MEMORY */
+#endif /* CI_STATIC_MEMORY */
 
     /*---------------------------------------------*/
     /*          Set up TSIP callbacks              */
     /*---------------------------------------------*/
 
-    #ifdef WOLFSSL_RENESAS_TSIP_TLS
+    #ifdef CI_RENESAS_TSIP_TLS
     tsip_set_callbacks(client_ctx);
     #endif
 
@@ -168,8 +168,8 @@ void wolfSSL_TLS_client_init(const char* cipherlist)
     /*          Root CA certificate                */
     /*---------------------------------------------*/
 
-    if (wolfSSL_CTX_load_verify_buffer(client_ctx, cert, SIZEOF_CERT,
-                                            SSL_FILETYPE_ASN1) != WOLFSSL_SUCCESS){
+    if (cI_CTX_load_verify_buffer(client_ctx, cert, SIZEOF_CERT,
+                                            SSL_FILETYPE_ASN1) != CI_SUCCESS){
            printf("ERROR: can't load certificate data\n");
        return;
     }
@@ -178,8 +178,8 @@ void wolfSSL_TLS_client_init(const char* cipherlist)
     /*          Set up IO callbacks                */
     /*---------------------------------------------*/
 
-    wolfSSL_SetIORecv(client_ctx, my_IORecv);
-    wolfSSL_SetIOSend(client_ctx, my_IOSend);
+    cI_SetIORecv(client_ctx, my_IORecv);
+    cI_SetIOSend(client_ctx, my_IOSend);
 
     /*---------------------------------------------*/
     /*          Set up cipher suites               */
@@ -187,29 +187,29 @@ void wolfSSL_TLS_client_init(const char* cipherlist)
 
     /* use specific cipher */
     if (cipherlist != NULL &&
-        wolfSSL_CTX_set_cipher_list(client_ctx, cipherlist) != WOLFSSL_SUCCESS) {
-        wolfSSL_CTX_free(client_ctx); client_ctx = NULL;
+        cI_CTX_set_cipher_list(client_ctx, cipherlist) != CI_SUCCESS) {
+        cI_CTX_free(client_ctx); client_ctx = NULL;
         printf("client can't set cipher list");
         return;
     }
 
-#if defined(WOLFSSL_TLS13)
-    if (wolfSSL_CTX_UseSupportedCurve(client_ctx, WOLFSSL_ECC_SECP256R1)
-                                                        != WOLFSSL_SUCCESS) {
-        wolfSSL_CTX_free(client_ctx); client_ctx = NULL;
+#if defined(CI_TLS13)
+    if (cI_CTX_UseSupportedCurve(client_ctx, CI_ECC_SECP256R1)
+                                                        != CI_SUCCESS) {
+        cI_CTX_free(client_ctx); client_ctx = NULL;
         printf("client can't set use supported curves\n");
         return;
     }
 #endif
 }
 
-void wolfSSL_TLS_client( )
+void cI_TLS_client( )
 {
     ID  cepid = 1;
     ER  ercd;
     int ret;
-    WOLFSSL_CTX *ctx = (WOLFSSL_CTX *)client_ctx;
-    WOLFSSL *ssl = NULL;
+    CI_CTX *ctx = (CI_CTX *)client_ctx;
+    CI *ssl = NULL;
 
     #define BUFF_SIZE 256
     static const char sendBuff[]= "Hello Server\n" ;
@@ -235,11 +235,11 @@ void wolfSSL_TLS_client( )
     }
 
     /*---------------------------------------------*/
-    /*          Allocate WOLFSSL object            */
+    /*          Allocate CI object            */
     /*---------------------------------------------*/
 
-    if((ssl = wolfSSL_new(ctx)) == NULL) {
-        printf("ERROR wolfSSL_new: %d\n", wolfSSL_get_error(ssl, 0));
+    if((ssl = cI_new(ctx)) == NULL) {
+        printf("ERROR cI_new: %d\n", cI_get_error(ssl, 0));
         goto out;
     }
 
@@ -247,7 +247,7 @@ void wolfSSL_TLS_client( )
     /*          Set up callback context for TSIP   */
     /*---------------------------------------------*/
 
-    #ifdef WOLFSSL_RENESAS_TSIP_TLS
+    #ifdef CI_RENESAS_TSIP_TLS
     tsip_set_callback_ctx(ssl, &userContext);
     #endif
 
@@ -257,20 +257,20 @@ void wolfSSL_TLS_client( )
 #ifdef USE_ECC_CERT
 
     /* ECDSA client certificate */
-    if (wolfSSL_use_certificate_buffer(ssl, cliecc_cert_der_256,
-            sizeof_cliecc_cert_der_256, WOLFSSL_FILETYPE_ASN1) != WOLFSSL_SUCCESS) {
-        printf("ERROR wolfSSL_use_certificate_buffer: %d\n",
-                                                wolfSSL_get_error(ssl, 0));
+    if (cI_use_certificate_buffer(ssl, cliecc_cert_der_256,
+            sizeof_cliecc_cert_der_256, CI_FILETYPE_ASN1) != CI_SUCCESS) {
+        printf("ERROR cI_use_certificate_buffer: %d\n",
+                                                cI_get_error(ssl, 0));
         goto out;
     }
 
 #else
 
     /* RSA client certificate */
-    if (wolfSSL_use_certificate_buffer(ssl, client_cert_der_2048,
-        sizeof_client_cert_der_2048, WOLFSSL_FILETYPE_ASN1) != WOLFSSL_SUCCESS) {
-        printf("ERROR wolfSSL_use_certificate_buffer: %d\n",
-                                                wolfSSL_get_error(ssl, 0));
+    if (cI_use_certificate_buffer(ssl, client_cert_der_2048,
+        sizeof_client_cert_der_2048, CI_FILETYPE_ASN1) != CI_SUCCESS) {
+        printf("ERROR cI_use_certificate_buffer: %d\n",
+                                                cI_get_error(ssl, 0));
         goto out;
     }
 
@@ -282,7 +282,7 @@ void wolfSSL_TLS_client( )
 
 #ifdef USE_ECC_CERT
 
-    #ifdef WOLFSSL_RENESAS_TSIP_TLS
+    #ifdef CI_RENESAS_TSIP_TLS
 
     /* TSIP specific ECC private key */
     if (tsip_use_PrivateKey_buffer_TLS(ssl,
@@ -296,12 +296,12 @@ void wolfSSL_TLS_client( )
     #else
 
     /* DER format ECC private key */
-    if (wolfSSL_use_PrivateKey_buffer(ssl,
+    if (cI_use_PrivateKey_buffer(ssl,
                                     ecc_clikey_der_256,
                                     sizeof_ecc_clikey_der_256,
-                                    WOLFSSL_FILETYPE_ASN1) != WOLFSSL_SUCCESS) {
-        printf("ERROR wolfSSL_use_PrivateKey_buffer: %d\n",
-                                                wolfSSL_get_error(ssl, 0));
+                                    CI_FILETYPE_ASN1) != CI_SUCCESS) {
+        printf("ERROR cI_use_PrivateKey_buffer: %d\n",
+                                                cI_get_error(ssl, 0));
         goto out;
     }
 
@@ -309,7 +309,7 @@ void wolfSSL_TLS_client( )
 
 #else
 
-    #if defined(WOLFSSL_RENESAS_TSIP_TLS)
+    #if defined(CI_RENESAS_TSIP_TLS)
 
     /* Note: TSIP asks client key pair for client authentication. */
 
@@ -333,14 +333,14 @@ void wolfSSL_TLS_client( )
 
     #else
 
-    if (wolfSSL_use_PrivateKey_buffer(ssl, client_key_der_2048,
-        sizeof_client_key_der_2048, WOLFSSL_FILETYPE_ASN1) != WOLFSSL_SUCCESS) {
-        printf("ERROR wolfSSL_use_PrivateKey_buffer: %d\n",
-                                                wolfSSL_get_error(ssl, 0));
+    if (cI_use_PrivateKey_buffer(ssl, client_key_der_2048,
+        sizeof_client_key_der_2048, CI_FILETYPE_ASN1) != CI_SUCCESS) {
+        printf("ERROR cI_use_PrivateKey_buffer: %d\n",
+                                                cI_get_error(ssl, 0));
         goto out;
     }
 
-    #endif /* WOLFSSL_RENESAS_TSIP_TLS */
+    #endif /* CI_RENESAS_TSIP_TLS */
 
 #endif /* USE_ECC_CERT */
 
@@ -349,25 +349,25 @@ void wolfSSL_TLS_client( )
     /*          Set up IO callback context         */
     /*---------------------------------------------*/
 
-    wolfSSL_SetIOReadCtx(ssl, (void *)&cepid);
-    wolfSSL_SetIOWriteCtx(ssl, (void *)&cepid);
+    cI_SetIOReadCtx(ssl, (void *)&cepid);
+    cI_SetIOWriteCtx(ssl, (void *)&cepid);
 
     /*---------------------------------------------*/
     /*          TLS handshake                      */
     /*---------------------------------------------*/
 
-    if(wolfSSL_connect(ssl) != WOLFSSL_SUCCESS) {
-        printf("ERROR SSL connect: %d\n",  wolfSSL_get_error(ssl, 0));
+    if(cI_connect(ssl) != CI_SUCCESS) {
+        printf("ERROR SSL connect: %d\n",  cI_get_error(ssl, 0));
         goto out;
     }
 
-    if (wolfSSL_write(ssl, sendBuff, strlen(sendBuff)) != strlen(sendBuff)) {
-        printf("ERROR SSL write: %d\n", wolfSSL_get_error(ssl, 0));
+    if (cI_write(ssl, sendBuff, strlen(sendBuff)) != strlen(sendBuff)) {
+        printf("ERROR SSL write: %d\n", cI_get_error(ssl, 0));
         goto out;
     }
 
-    if ((ret=wolfSSL_read(ssl, rcvBuff, BUFF_SIZE)) < 0) {
-        printf("ERROR SSL read: %d\n", wolfSSL_get_error(ssl, 0));
+    if ((ret=cI_read(ssl, rcvBuff, BUFF_SIZE)) < 0) {
+        printf("ERROR SSL read: %d\n", cI_get_error(ssl, 0));
         goto out;
     }
 
@@ -378,14 +378,14 @@ void wolfSSL_TLS_client( )
 
     /* frees all data before client termination */
     if(ssl) {
-        wolfSSL_shutdown(ssl);
-        wolfSSL_free(ssl);
+        cI_shutdown(ssl);
+        cI_free(ssl);
     }
     if(ctx) {
-        wolfSSL_CTX_free(ctx);
+        cI_CTX_free(ctx);
     }
 
-    wolfSSL_Cleanup();
+    cI_Cleanup();
 
     tcp_sht_cep(cepid);
     tcp_cls_cep(cepid, TMO_FEVR);

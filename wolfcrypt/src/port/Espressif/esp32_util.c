@@ -1,15 +1,15 @@
 /* esp32_util.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,12 +24,12 @@
 #endif
 
 /* Reminder: user_settings.h is needed and included from settings.h
- * Be sure to define WOLFSSL_USER_SETTINGS, typically in CMakeLists.txt */
-#include <wolfssl/wolfcrypt/settings.h>
+ * Be sure to define CI_USER_SETTINGS, typically in CMakeLists.txt */
+#include <ci/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_ESPIDF) /* Entire file is only for Espressif EDP-IDF */
+#if defined(CI_ESPIDF) /* Entire file is only for Espressif EDP-IDF */
 #include "sdkconfig.h" /* programmatically generated from sdkconfig */
-#include <wolfssl/wolfcrypt/port/Espressif/esp32-crypt.h>
+#include <ci/wolfcrypt/port/Espressif/esp32-crypt.h>
 
 /* Espressif */
 #include <esp_log.h>
@@ -38,23 +38,23 @@
     #include <hal/efuse_hal.h>
     #include <rtc_wdt.h>
 #endif
-/* wolfSSL */
-#include <wolfssl/wolfcrypt/wolfmath.h> /* needed to print MATH_INT_T value */
-#include <wolfssl/wolfcrypt/types.h>
-#include <wolfssl/version.h>
+/* cI */
+#include <ci/wolfcrypt/wolfmath.h> /* needed to print MATH_INT_T value */
+#include <ci/wolfcrypt/types.h>
+#include <ci/version.h>
 
 /*
 ** Version / Platform info.
 **
-** This could evolve into a wolfSSL-wide feature. For now, here only. See:
-** https://github.com/wolfSSL/wolfssl/pull/6149
+** This could evolve into a cI-wide feature. For now, here only. See:
+** https://github.com/cI/ci/pull/6149
 */
 
-#define WOLFSSL_VERSION_PRINTF(...) ESP_LOGI(TAG, __VA_ARGS__)
+#define CI_VERSION_PRINTF(...) ESP_LOGI(TAG, __VA_ARGS__)
 /*
  * If used in other platforms:
  *   #include <stdio.h>
- *   #define WOLFSSL_VERSION_PRINTF(...) { printf(__VA_ARGS__); printf("\n"); }
+ *   #define CI_VERSION_PRINTF(...) { printf(__VA_ARGS__); printf("\n"); }
  */
 
 static const char* TAG = "esp32_util";
@@ -69,13 +69,13 @@ static int esp_ShowMacroStatus_need_header = 0;
 #define STRING_OF(macro) #macro
 #define STR_IFNDEF(macro) STRING_OF(macro)
 
-#if defined(WOLFSSL_ESP32_CRYPT) && \
+#if defined(CI_ESP32_CRYPT) && \
   (!defined(NO_AES)        || !defined(NO_SHA) || !defined(NO_SHA256) ||\
-   defined(WOLFSSL_SHA384) || defined(WOLFSSL_SHA512))
+   defined(CI_SHA384) || defined(CI_SHA512))
 
-#include <wolfssl/wolfcrypt/wc_port.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/wc_port.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
 
 /* big nums can be very long, perhaps uninitialized, so limit displayed words */
 #define MAX_WORDS_ESP_SHOW_MP 32
@@ -89,7 +89,7 @@ static int esp_ShowMacroStatus_need_header = 0;
  *   other value from wc_InitMutex()
  *
  */
-int esp_CryptHwMutexInit(wolfSSL_Mutex* mutex) {
+int esp_CryptHwMutexInit(cI_Mutex* mutex) {
     if (mutex == NULL) {
         return BAD_MUTEX_E;
     }
@@ -102,9 +102,9 @@ int esp_CryptHwMutexInit(wolfSSL_Mutex* mutex) {
  * this is a general mutex locker, used for different mutex objects for
  * different HW acclerators or other single-use HW features.
  */
-int esp_CryptHwMutexLock(wolfSSL_Mutex* mutex, TickType_t block_time) {
+int esp_CryptHwMutexLock(cI_Mutex* mutex, TickType_t block_time) {
     if (mutex == NULL) {
-        WOLFSSL_ERROR_MSG("esp_CryptHwMutexLock called with null mutex");
+        CI_ERROR_MSG("esp_CryptHwMutexLock called with null mutex");
         return BAD_MUTEX_E;
     }
 
@@ -119,9 +119,9 @@ int esp_CryptHwMutexLock(wolfSSL_Mutex* mutex, TickType_t block_time) {
  * call the ESP-IDF mutex UNlock; xSemaphoreGive
  *
  */
-esp_err_t esp_CryptHwMutexUnLock(wolfSSL_Mutex* mutex) {
+esp_err_t esp_CryptHwMutexUnLock(cI_Mutex* mutex) {
     if (mutex == NULL) {
-        WOLFSSL_ERROR_MSG("esp_CryptHwMutexLock called with null mutex");
+        CI_ERROR_MSG("esp_CryptHwMutexLock called with null mutex");
         return BAD_MUTEX_E;
     }
 
@@ -132,7 +132,7 @@ esp_err_t esp_CryptHwMutexUnLock(wolfSSL_Mutex* mutex) {
     return ESP_OK;
 #endif
 }
-#endif /* WOLFSSL_ESP32_CRYPT, etc. */
+#endif /* CI_ESP32_CRYPT, etc. */
 
 
 /* esp_ShowExtendedSystemInfo and supporting info.
@@ -149,56 +149,56 @@ esp_err_t esp_CryptHwMutexUnLock(wolfSSL_Mutex* mutex) {
 /*
 ** Specific platforms: Espressif
 */
-#if defined(WOLFSSL_ESPIDF)
+#if defined(CI_ESPIDF)
 static int ShowExtendedSystemInfo_platform_espressif(void)
 {
-#ifdef WOLFSSL_ESP_NO_WATCHDOG
-    ESP_LOGI(TAG, "Found WOLFSSL_ESP_NO_WATCHDOG");
+#ifdef CI_ESP_NO_WATCHDOG
+    ESP_LOGI(TAG, "Found CI_ESP_NO_WATCHDOG");
 #else
     ESP_LOGW(TAG, "Watchdog active; "
-                  "missing WOLFSSL_ESP_NO_WATCHDOG definition.");
+                  "missing CI_ESP_NO_WATCHDOG definition.");
 #endif
 
 #if defined(CONFIG_ESP32_DEFAULT_CPU_FREQ_MHZ)
-    WOLFSSL_VERSION_PRINTF("CONFIG_ESP32_DEFAULT_CPU_FREQ_MHZ: %u MHz",
+    CI_VERSION_PRINTF("CONFIG_ESP32_DEFAULT_CPU_FREQ_MHZ: %u MHz",
                            CONFIG_ESP32_DEFAULT_CPU_FREQ_MHZ);
 #endif
 
 #if CONFIG_IDF_TARGET_ESP32
 
-    WOLFSSL_VERSION_PRINTF("Xthal_have_ccount: %u",
+    CI_VERSION_PRINTF("Xthal_have_ccount: %u",
                            Xthal_have_ccount);
 
     /* this is the legacy stack size */
 #if defined(CONFIG_MAIN_TASK_STACK_SIZE)
-    WOLFSSL_VERSION_PRINTF("CONFIG_MAIN_TASK_STACK_SIZE: %d",
+    CI_VERSION_PRINTF("CONFIG_MAIN_TASK_STACK_SIZE: %d",
                            CONFIG_MAIN_TASK_STACK_SIZE);
 #endif
 
     /* this is the modern stack size */
 #if defined(CONFIG_ESP_MAIN_TASK_STACK_SIZE)
-    WOLFSSL_VERSION_PRINTF("CONFIG_ESP_MAIN_TASK_STACK_SIZE: %d",
+    CI_VERSION_PRINTF("CONFIG_ESP_MAIN_TASK_STACK_SIZE: %d",
                            CONFIG_ESP_MAIN_TASK_STACK_SIZE);
 #endif
 
 #if defined(CONFIG_TIMER_TASK_STACK_SIZE)
-    WOLFSSL_VERSION_PRINTF("CONFIG_TIMER_TASK_STACK_SIZE: %d",
+    CI_VERSION_PRINTF("CONFIG_TIMER_TASK_STACK_SIZE: %d",
                            CONFIG_TIMER_TASK_STACK_SIZE);
 #endif
 
 #if defined(CONFIG_TIMER_TASK_STACK_DEPTH)
-    WOLFSSL_VERSION_PRINTF("CONFIG_TIMER_TASK_STACK_DEPTH: %d",
+    CI_VERSION_PRINTF("CONFIG_TIMER_TASK_STACK_DEPTH: %d",
                            CONFIG_TIMER_TASK_STACK_DEPTH);
 #endif
 
 #if defined(SINGLE_THREADED)
     /* see also HAVE_STACK_SIZE_VERBOSE */
     char thisHWM = 0;
-    WOLFSSL_VERSION_PRINTF("Stack HWM: %x", (size_t) &thisHWM);
+    CI_VERSION_PRINTF("Stack HWM: %x", (size_t) &thisHWM);
 #else
     #ifdef INCLUDE_uxTaskGetStackHighWaterMark
     {
-        WOLFSSL_VERSION_PRINTF("Stack HWM: %d",
+        CI_VERSION_PRINTF("Stack HWM: %d",
                                uxTaskGetStackHighWaterMark(NULL));
     }
     #endif /* INCLUDE_uxTaskGetStackHighWaterMark */
@@ -206,7 +206,7 @@ static int ShowExtendedSystemInfo_platform_espressif(void)
 #endif
 
 #elif CONFIG_IDF_TARGET_ESP32S2
-    WOLFSSL_VERSION_PRINTF("Xthal_have_ccount = %u",
+    CI_VERSION_PRINTF("Xthal_have_ccount = %u",
                            Xthal_have_ccount);
 #elif CONFIG_IDF_TARGET_ESP32C6
   /* TODO find Xthal for C6 */
@@ -217,7 +217,7 @@ static int ShowExtendedSystemInfo_platform_espressif(void)
 #elif CONFIG_IDF_TARGET_ESP32C3
     /* not supported at this time */
 #elif CONFIG_IDF_TARGET_ESP32S3
-    WOLFSSL_VERSION_PRINTF("Xthal_have_ccount = %u",
+    CI_VERSION_PRINTF("Xthal_have_ccount = %u",
                            Xthal_have_ccount);
 #elif CONFIG_IDF_TARGET_ESP32H2
     /* not supported at this time */
@@ -229,68 +229,68 @@ static int ShowExtendedSystemInfo_platform_espressif(void)
 
 /* check to see if we are using hardware encryption */
 #if defined(CONFIG_IDF_TARGET_ESP8266)
-    WOLFSSL_VERSION_PRINTF("No HW acceleration on ESP8266.");
+    CI_VERSION_PRINTF("No HW acceleration on ESP8266.");
 #elif defined(NO_ESP32_CRYPT)
-    WOLFSSL_VERSION_PRINTF("NO_ESP32_CRYPT defined! "
+    CI_VERSION_PRINTF("NO_ESP32_CRYPT defined! "
                            "HW acceleration DISABLED.");
 #else
     /* first show what platform hardware acceleration is enabled
     ** (some new platforms may not be supported yet) */
     #if defined(CONFIG_IDF_TARGET_ESP32)
-        WOLFSSL_VERSION_PRINTF("ESP32_CRYPT is enabled for ESP32.");
+        CI_VERSION_PRINTF("ESP32_CRYPT is enabled for ESP32.");
     #elif defined(CONFIG_IDF_TARGET_ESP32S2)
-        WOLFSSL_VERSION_PRINTF("ESP32_CRYPT is enabled for ESP32-S2.");
+        CI_VERSION_PRINTF("ESP32_CRYPT is enabled for ESP32-S2.");
     #elif defined(CONFIG_IDF_TARGET_ESP32S3)
-        WOLFSSL_VERSION_PRINTF("ESP32_CRYPT is enabled for ESP32-S3.");
+        CI_VERSION_PRINTF("ESP32_CRYPT is enabled for ESP32-S3.");
     #elif defined(CONFIG_IDF_TARGET_ESP32C2) || \
           defined(CONFIG_IDF_TARGET_ESP8684)
-        WOLFSSL_VERSION_PRINTF("ESP32_CRYPT is enabled for ESP32-C2.");
+        CI_VERSION_PRINTF("ESP32_CRYPT is enabled for ESP32-C2.");
     #elif defined(CONFIG_IDF_TARGET_ESP32C3)
-        WOLFSSL_VERSION_PRINTF("ESP32_CRYPT is enabled for ESP32-C3.");
+        CI_VERSION_PRINTF("ESP32_CRYPT is enabled for ESP32-C3.");
     #elif defined(CONFIG_IDF_TARGET_ESP32C6)
-        WOLFSSL_VERSION_PRINTF("ESP32_CRYPT is enabled for ESP32-C6.");
+        CI_VERSION_PRINTF("ESP32_CRYPT is enabled for ESP32-C6.");
     #elif defined(CONFIG_IDF_TARGET_ESP32H2)
-        WOLFSSL_VERSION_PRINTF("ESP32_CRYPT is enabled for ESP32-H2.");
+        CI_VERSION_PRINTF("ESP32_CRYPT is enabled for ESP32-H2.");
     #else
         /* This should have been detected & disabled in user_settins.h */
         #error "ESP32_CRYPT not yet supported on this IDF TARGET"
     #endif
 
     /* Even though enabled, some specifics may be disabled */
-    #if defined(NO_WOLFSSL_ESP32_CRYPT_HASH)
-        WOLFSSL_VERSION_PRINTF("NO_WOLFSSL_ESP32_CRYPT_HASH is defined!"
+    #if defined(NO_CI_ESP32_CRYPT_HASH)
+        CI_VERSION_PRINTF("NO_CI_ESP32_CRYPT_HASH is defined!"
                                "(disabled HW SHA).");
     #endif
 
-    #if defined(NO_WOLFSSL_ESP32_CRYPT_AES)
-        WOLFSSL_VERSION_PRINTF("NO_WOLFSSL_ESP32_CRYPT_AES is defined! "
+    #if defined(NO_CI_ESP32_CRYPT_AES)
+        CI_VERSION_PRINTF("NO_CI_ESP32_CRYPT_AES is defined! "
                                "(disabled HW AES).");
     #endif
 
-    #if defined(NO_WOLFSSL_ESP32_CRYPT_RSA_PRI)
-        WOLFSSL_VERSION_PRINTF("NO_WOLFSSL_ESP32_CRYPT_RSA_PRI defined! "
+    #if defined(NO_CI_ESP32_CRYPT_RSA_PRI)
+        CI_VERSION_PRINTF("NO_CI_ESP32_CRYPT_RSA_PRI defined! "
                                "(disabled HW RSA)");
     #endif
 #endif
 
-#if defined(WOLFSSL_SM2) || defined(WOLFSSL_SM3) || defined(WOLFSSL_SM4)
-    WOLFSSL_VERSION_PRINTF("SM Ciphers enabled");
-    #if defined(WOLFSSL_SM2)
-        WOLFSSL_VERSION_PRINTF("  WOLFSSL_SM2 enabled");
+#if defined(CI_SM2) || defined(CI_SM3) || defined(CI_SM4)
+    CI_VERSION_PRINTF("SM Ciphers enabled");
+    #if defined(CI_SM2)
+        CI_VERSION_PRINTF("  CI_SM2 enabled");
     #else
-        WOLFSSL_VERSION_PRINTF(" WOLFSSL_SM2 NOT enabled");
+        CI_VERSION_PRINTF(" CI_SM2 NOT enabled");
     #endif
 
-    #if defined(WOLFSSL_SM3)
-        WOLFSSL_VERSION_PRINTF("  WOLFSSL_SM3 enabled");
+    #if defined(CI_SM3)
+        CI_VERSION_PRINTF("  CI_SM3 enabled");
     #else
-        WOLFSSL_VERSION_PRINTF(" WOLFSSL_SM3 NOT enabled");
+        CI_VERSION_PRINTF(" CI_SM3 NOT enabled");
     #endif
 
-    #if defined(WOLFSSL_SM4)
-        WOLFSSL_VERSION_PRINTF("  WOLFSSL_SM4 enabled");
+    #if defined(CI_SM4)
+        CI_VERSION_PRINTF("  CI_SM4 enabled");
     #else
-        WOLFSSL_VERSION_PRINTF(" WOLFSSL_SM4 NOT enabled");
+        CI_VERSION_PRINTF(" CI_SM4 NOT enabled");
     #endif
 #endif
 
@@ -314,40 +314,40 @@ static int ShowExtendedSystemInfo_git(void)
     ** maximally bitwise-invariant.
     */
 
-#if defined(LIBWOLFSSL_VERSION_GIT_TAG)
+#if defined(LIBCI_VERSION_GIT_TAG)
     /* git config describe --tags --abbrev=0 */
-    WOLFSSL_VERSION_PRINTF("LIBWOLFSSL_VERSION_GIT_TAG = %s",
-                           LIBWOLFSSL_VERSION_GIT_TAG);
+    CI_VERSION_PRINTF("LIBCI_VERSION_GIT_TAG = %s",
+                           LIBCI_VERSION_GIT_TAG);
 #endif
 
-#if defined(LIBWOLFSSL_VERSION_GIT_ORIGIN)
+#if defined(LIBCI_VERSION_GIT_ORIGIN)
     /* git config --get remote.origin.url */
-    WOLFSSL_VERSION_PRINTF("LIBWOLFSSL_VERSION_GIT_ORIGIN = %s",
-                           LIBWOLFSSL_VERSION_GIT_ORIGIN);
+    CI_VERSION_PRINTF("LIBCI_VERSION_GIT_ORIGIN = %s",
+                           LIBCI_VERSION_GIT_ORIGIN);
 #endif
 
-#if defined(LIBWOLFSSL_VERSION_GIT_BRANCH)
+#if defined(LIBCI_VERSION_GIT_BRANCH)
     /* git rev-parse --abbrev-ref HEAD */
-    WOLFSSL_VERSION_PRINTF("LIBWOLFSSL_VERSION_GIT_BRANCH = %s",
-                           LIBWOLFSSL_VERSION_GIT_BRANCH);
+    CI_VERSION_PRINTF("LIBCI_VERSION_GIT_BRANCH = %s",
+                           LIBCI_VERSION_GIT_BRANCH);
 #endif
 
-#if defined(LIBWOLFSSL_VERSION_GIT_HASH)
+#if defined(LIBCI_VERSION_GIT_HASH)
     /* git rev-parse HEAD */
-    WOLFSSL_VERSION_PRINTF("LIBWOLFSSL_VERSION_GIT_HASH = %s",
-                           LIBWOLFSSL_VERSION_GIT_HASH);
+    CI_VERSION_PRINTF("LIBCI_VERSION_GIT_HASH = %s",
+                           LIBCI_VERSION_GIT_HASH);
 #endif
 
-#if defined(LIBWOLFSSL_VERSION_GIT_SHORT_HASH )
+#if defined(LIBCI_VERSION_GIT_SHORT_HASH )
     /* git rev-parse --short HEAD */
-    WOLFSSL_VERSION_PRINTF("LIBWOLFSSL_VERSION_GIT_SHORT_HASH = %s",
-                           LIBWOLFSSL_VERSION_GIT_SHORT_HASH);
+    CI_VERSION_PRINTF("LIBCI_VERSION_GIT_SHORT_HASH = %s",
+                           LIBCI_VERSION_GIT_SHORT_HASH);
 #endif
 
-#if defined(LIBWOLFSSL_VERSION_GIT_HASH_DATE)
+#if defined(LIBCI_VERSION_GIT_HASH_DATE)
     /* git show --no-patch --no-notes --pretty=\'\%cd\' */
-    WOLFSSL_VERSION_PRINTF("LIBWOLFSSL_VERSION_GIT_HASH_DATE = %s",
-                           LIBWOLFSSL_VERSION_GIT_HASH_DATE);
+    CI_VERSION_PRINTF("LIBCI_VERSION_GIT_HASH_DATE = %s",
+                           LIBCI_VERSION_GIT_HASH_DATE);
 #endif
 
     return ESP_OK;
@@ -360,9 +360,9 @@ static int ShowExtendedSystemInfo_thread(void)
 {
     /* all platforms: stack high water mark check */
 #if defined(SINGLE_THREADED)
-    WOLFSSL_VERSION_PRINTF("SINGLE_THREADED");
+    CI_VERSION_PRINTF("SINGLE_THREADED");
 #else
-    WOLFSSL_VERSION_PRINTF("NOT SINGLE_THREADED");
+    CI_VERSION_PRINTF("NOT SINGLE_THREADED");
 #endif
     return ESP_OK;
 }
@@ -372,9 +372,9 @@ static int ShowExtendedSystemInfo_thread(void)
 */
 static int ShowExtendedSystemInfo_platform(void)
 {
-#if defined(WOLFSSL_ESPIDF)
+#if defined(CI_ESPIDF)
 #if defined(CONFIG_IDF_TARGET)
-    WOLFSSL_VERSION_PRINTF("CONFIG_IDF_TARGET = %s",
+    CI_VERSION_PRINTF("CONFIG_IDF_TARGET = %s",
                            CONFIG_IDF_TARGET);
     ShowExtendedSystemInfo_platform_espressif();
 #endif
@@ -443,24 +443,24 @@ esp_err_t ShowExtendedSystemInfo_config(void)
     show_macro("HW_MATH_ENABLED",           STR_IFNDEF(HW_MATH_ENABLED));
 
     /* Features */
-    show_macro("WOLFSSL_SHA224",            STR_IFNDEF(WOLFSSL_SHA224));
-    show_macro("WOLFSSL_SHA384",            STR_IFNDEF(WOLFSSL_SHA384));
-    show_macro("WOLFSSL_SHA512",            STR_IFNDEF(WOLFSSL_SHA512));
-    show_macro("WOLFSSL_SHA3",              STR_IFNDEF(WOLFSSL_SHA3));
+    show_macro("CI_SHA224",            STR_IFNDEF(CI_SHA224));
+    show_macro("CI_SHA384",            STR_IFNDEF(CI_SHA384));
+    show_macro("CI_SHA512",            STR_IFNDEF(CI_SHA512));
+    show_macro("CI_SHA3",              STR_IFNDEF(CI_SHA3));
     show_macro("HAVE_ED25519",              STR_IFNDEF(HAVE_ED25519));
     show_macro("HAVE_AES_ECB",              STR_IFNDEF(HAVE_AES_ECB));
     show_macro("HAVE_AES_DIRECT",           STR_IFNDEF(HAVE_AES_DIRECT));
 
     /* Math Library Selection */
     show_macro("USE_FAST_MATH",             STR_IFNDEF(USE_FAST_MATH));
-    show_macro("WOLFSSL_SP_MATH_ALL",       STR_IFNDEF(WOLFSSL_SP_MATH_ALL));
-#ifdef WOLFSSL_SP_RISCV32
-    show_macro("WOLFSSL_SP_RISCV32",        STR_IFNDEF(WOLFSSL_SP_RISCV32));
+    show_macro("CI_SP_MATH_ALL",       STR_IFNDEF(CI_SP_MATH_ALL));
+#ifdef CI_SP_RISCV32
+    show_macro("CI_SP_RISCV32",        STR_IFNDEF(CI_SP_RISCV32));
 #endif
     show_macro("SP_MATH",                   STR_IFNDEF(SP_MATH));
 
     /* Diagnostics */
-    show_macro("WOLFSSL_HW_METRICS",        STR_IFNDEF(WOLFSSL_HW_METRICS));
+    show_macro("CI_HW_METRICS",        STR_IFNDEF(CI_HW_METRICS));
 
     /* Optimizations */
     show_macro("RSA_LOW_MEM",               STR_IFNDEF(RSA_LOW_MEM));
@@ -480,8 +480,8 @@ esp_err_t ShowExtendedSystemInfo_config(void)
     show_macro("WC_AES_BITSLICED",          STR_IFNDEF(WC_AES_BITSLICED));
 
     /* Unrolling will normally improve performance,
-     * so make sure WOLFSSL_AES_NO_UNROLL isn't defined unless you want it. */
-    show_macro("WOLFSSL_AES_NO_UNROLL",     STR_IFNDEF(WOLFSSL_AES_NO_UNROLL));
+     * so make sure CI_AES_NO_UNROLL isn't defined unless you want it. */
+    show_macro("CI_AES_NO_UNROLL",     STR_IFNDEF(CI_AES_NO_UNROLL));
     show_macro("TFM_TIMING_RESISTANT",      STR_IFNDEF(TFM_TIMING_RESISTANT));
     show_macro("ECC_TIMING_RESISTANT",      STR_IFNDEF(ECC_TIMING_RESISTANT));
 
@@ -491,11 +491,11 @@ esp_err_t ShowExtendedSystemInfo_config(void)
 
     /* Environment */
     show_macro("FREERTOS",                  STR_IFNDEF(FREERTOS));
-    show_macro("NO_WOLFSSL_DIR",            STR_IFNDEF(NO_WOLFSSL_DIR));
-    show_macro("WOLFSSL_NO_CURRDIR",        STR_IFNDEF(WOLFSSL_NO_CURRDIR));
-    show_macro("WOLFSSL_LWIP",              STR_IFNDEF(WOLFSSL_LWIP));
+    show_macro("NO_CI_DIR",            STR_IFNDEF(NO_CI_DIR));
+    show_macro("CI_NO_CURRDIR",        STR_IFNDEF(CI_NO_CURRDIR));
+    show_macro("CI_LWIP",              STR_IFNDEF(CI_LWIP));
 
-    ESP_LOGI(TAG, WOLFSSL_ESPIDF_BLANKLINE_MESSAGE);
+    ESP_LOGI(TAG, CI_ESPIDF_BLANKLINE_MESSAGE);
 #if defined(CONFIG_COMPILER_OPTIMIZATION_DEFAULT)
     ESP_LOGI(TAG, "Compiler Optimization: Default");
 #elif defined(CONFIG_COMPILER_OPTIMIZATION_SIZE)
@@ -507,7 +507,7 @@ esp_err_t ShowExtendedSystemInfo_config(void)
 #else
     ESP_LOGI(TAG, "Compiler Optimization: Unknown");
 #endif
-    ESP_LOGI(TAG, WOLFSSL_ESPIDF_BLANKLINE_MESSAGE);
+    ESP_LOGI(TAG, CI_ESPIDF_BLANKLINE_MESSAGE);
 
     return ESP_OK;
 }
@@ -527,7 +527,7 @@ int ShowExtendedSystemInfo(void)
     int cpu_freq = 0;
 #endif
 
-    WOLFSSL_VERSION_PRINTF("Extended Version and Platform Information.");
+    CI_VERSION_PRINTF("Extended Version and Platform Information.");
 
 #if defined(HAVE_WC_INTROSPECTION) && \
    !defined(ALLOW_BINARY_MISMATCH_INTROSPECTION)
@@ -535,7 +535,7 @@ int ShowExtendedSystemInfo(void)
                 "HAVE_WC_INTROSPECTION are enabled. Some extended " \
                 "information details will not be available.")
 
-    WOLFSSL_VERSION_PRINTF("HAVE_WC_INTROSPECTION enabled. "
+    CI_VERSION_PRINTF("HAVE_WC_INTROSPECTION enabled. "
                            "Some extended system details not available.");
 #endif /* else not HAVE_WC_INTROSPECTION */
 
@@ -560,18 +560,18 @@ int ShowExtendedSystemInfo(void)
     ESP_LOGI(TAG, "  Define SHOW_SSID_AND_PASSWORD to enable display.");
 #endif
 
-#if defined(WOLFSSL_MULTI_INSTALL_WARNING)
+#if defined(CI_MULTI_INSTALL_WARNING)
     /* CMake may have detected undesired multiple installs, so give warning. */
-    WOLFSSL_VERSION_PRINTF("");
-    WOLFSSL_VERSION_PRINTF("WARNING: Multiple wolfSSL installs found.");
-    WOLFSSL_VERSION_PRINTF("Check ESP-IDF components and "
+    CI_VERSION_PRINTF("");
+    CI_VERSION_PRINTF("WARNING: Multiple cI installs found.");
+    CI_VERSION_PRINTF("Check ESP-IDF components and "
                            "local project [components] directory.");
-    WOLFSSL_VERSION_PRINTF("");
+    CI_VERSION_PRINTF("");
 #else
-    #ifdef WOLFSSL_USER_SETTINGS_DIR
+    #ifdef CI_USER_SETTINGS_DIR
     {
-        ESP_LOGI(TAG, "Using wolfSSL user_settings.h in %s",
-                       WOLFSSL_USER_SETTINGS_DIR);
+        ESP_LOGI(TAG, "Using cI user_settings.h in %s",
+                       CI_USER_SETTINGS_DIR);
     }
     #else
     {
@@ -580,14 +580,14 @@ int ShowExtendedSystemInfo(void)
     #endif
 #endif
 
-#if defined(LIBWOLFSSL_VERSION_STRING)
-    WOLFSSL_VERSION_PRINTF("LIBWOLFSSL_VERSION_STRING = %s",
-                            LIBWOLFSSL_VERSION_STRING);
+#if defined(LIBCI_VERSION_STRING)
+    CI_VERSION_PRINTF("LIBCI_VERSION_STRING = %s",
+                            LIBCI_VERSION_STRING);
 #endif
 
-#if defined(LIBWOLFSSL_VERSION_HEX)
-    WOLFSSL_VERSION_PRINTF("LIBWOLFSSL_VERSION_HEX = %x",
-                            LIBWOLFSSL_VERSION_HEX);
+#if defined(LIBCI_VERSION_HEX)
+    CI_VERSION_PRINTF("LIBCI_VERSION_HEX = %x",
+                            LIBCI_VERSION_HEX);
 #endif
 
     /* some interesting settings are target specific (ESP32, -C3, -S3, etc */
@@ -642,7 +642,7 @@ int ShowExtendedSystemInfo(void)
 #ifdef INCLUDE_uxTaskGetStackHighWaterMark
     ESP_LOGI(TAG, "Stack HWM: %d", uxTaskGetStackHighWaterMark(NULL));
 #endif
-    ESP_LOGI(TAG, WOLFSSL_ESPIDF_BLANKLINE_MESSAGE);
+    ESP_LOGI(TAG, CI_ESPIDF_BLANKLINE_MESSAGE);
 
     ShowExtendedSystemInfo_config();
     ShowExtendedSystemInfo_git();
@@ -659,7 +659,7 @@ int ShowExtendedSystemInfo(void)
 esp_err_t esp_ShowExtendedSystemInfo(void)
 {
     /* Someday the ShowExtendedSystemInfo may be global.
-     * See https://github.com/wolfSSL/wolfssl/pull/6149 */
+     * See https://github.com/cI/ci/pull/6149 */
     return ShowExtendedSystemInfo();
 }
 
@@ -697,7 +697,7 @@ esp_err_t esp_DisableWatchdog(void)
     #endif
 #endif
 
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     ESP_LOGI(TAG, "Watchdog disabled.");
 #endif
 
@@ -738,7 +738,7 @@ esp_err_t esp_EnabledWatchdog(void)
     #endif
 #endif
 
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     ESP_LOGI(TAG, "Watchdog enabled.");
 #endif
 
@@ -760,9 +760,9 @@ esp_err_t esp_show_mp_attributes(char* c, MATH_INT_T* X)
         ESP_LOGV(MP_TAG, "esp_show_mp_attributes called with X == NULL");
     }
     else {
-        ESP_LOGI(MP_TAG, WOLFSSL_ESPIDF_BLANKLINE_MESSAGE);
+        ESP_LOGI(MP_TAG, CI_ESPIDF_BLANKLINE_MESSAGE);
         ESP_LOGI(MP_TAG, "%s.used = %d;", c, X->used);
-#if defined(WOLFSSL_SP_INT_NEGATIVE) || defined(USE_FAST_MATH)
+#if defined(CI_SP_INT_NEGATIVE) || defined(USE_FAST_MATH)
         ESP_LOGI(MP_TAG, "%s.sign = %d;", c, X->sign);
 #endif
     }
@@ -812,7 +812,7 @@ esp_err_t esp_show_mp(char* c, MATH_INT_T* X)
                                    i  /* the index, again, for comment   */
                      );
         }
-        ESP_LOGI(MP_TAG, WOLFSSL_ESPIDF_BLANKLINE_MESSAGE);
+        ESP_LOGI(MP_TAG, CI_ESPIDF_BLANKLINE_MESSAGE);
     }
     return ret;
 }
@@ -877,31 +877,31 @@ esp_err_t esp_mp_cmp(char* name_A, MATH_INT_T* A, char* name_B, MATH_INT_T* B)
 
 esp_err_t esp_hw_show_metrics(void)
 {
-#if  defined(WOLFSSL_HW_METRICS)
-    #if defined(WOLFSSL_ESP32_CRYPT)
+#if  defined(CI_HW_METRICS)
+    #if defined(CI_ESP32_CRYPT)
         esp_hw_show_sha_metrics();
     #else
-        ESP_LOGI(TAG, "WOLFSSL_ESP32_CRYPT not defined, "
+        ESP_LOGI(TAG, "CI_ESP32_CRYPT not defined, "
                       "HW SHA hash not enabled");
     #endif
 
-    #if defined(WOLFSSL_ESP32_CRYPT_RSA_PRI)
+    #if defined(CI_ESP32_CRYPT_RSA_PRI)
         esp_hw_show_mp_metrics();
     #else
-        ESP_LOGI(TAG, "WOLFSSL_ESP32_CRYPT_RSA_PRI not defined, "
+        ESP_LOGI(TAG, "CI_ESP32_CRYPT_RSA_PRI not defined, "
                       "HW math not enabled");
     #endif
 
-    #if defined(NO_WOLFSSL_ESP32_CRYPT_AES)
-        ESP_LOGI(TAG, "NO_WOLFSSL_ESP32_CRYPT_AES is defined, "
+    #if defined(NO_CI_ESP32_CRYPT_AES)
+        ESP_LOGI(TAG, "NO_CI_ESP32_CRYPT_AES is defined, "
                       "HW AES not enabled");
     #else
         esp_hw_show_aes_metrics();
     #endif
 #else
-    ESP_LOGV(TAG, "WOLFSSL_HW_METRICS is not enabled");
+    ESP_LOGV(TAG, "CI_HW_METRICS is not enabled");
 #endif
     return ESP_OK;
 }
 
-#endif /* WOLFSSL_ESPIDF */
+#endif /* CI_ESPIDF */

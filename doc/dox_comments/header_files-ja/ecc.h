@@ -1330,7 +1330,7 @@ int wc_ecc_decrypt(ecc_key* privKey, ecc_key* pubKey, const byte* msg,
 
 /*!
     \ingroup ECC
-    \brief  非ブロック操作のためのECCサポートを有効にします。次のビルドオプションを使用した単精度（SP）数学でサポートされています.WolfSSL_SP_SP_SMALL WOLFSSL_SP_NO_MALLOC WC_ECC_NONBLOCK
+    \brief  非ブロック操作のためのECCサポートを有効にします。次のビルドオプションを使用した単精度（SP）数学でサポートされています.WolfSSL_SP_SP_SMALL CI_SP_NO_MALLOC WC_ECC_NONBLOCK
     \return 0  コールバックコンテキストを入力メッセージに正常に設定すると返されます。
     \param key  ECC_KEYオブジェクトへのポインタ
     _Example_

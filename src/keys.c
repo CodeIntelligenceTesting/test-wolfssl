@@ -1,15 +1,15 @@
 /* keys.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -26,23 +26,23 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #ifndef WOLFCRYPT_ONLY
 
-#include <wolfssl/internal.h>
-#include <wolfssl/error-ssl.h>
+#include <ci/internal.h>
+#include <ci/error-ssl.h>
 #if defined(SHOW_SECRETS) || defined(CHACHA_AEAD_TEST)
     #ifndef NO_STDIO_FILESYSTEM
         #include <stdio.h>
     #endif
 #endif
 
-#if defined(WOLFSSL_RENESAS_FSPSM_TLS) || defined(WOLFSSL_RENESAS_TSIP_TLS)
-#include <wolfssl/wolfcrypt/port/Renesas/renesas_cmn.h>
+#if defined(CI_RENESAS_FSPSM_TLS) || defined(CI_RENESAS_TSIP_TLS)
+#include <ci/wolfcrypt/port/Renesas/renesas_cmn.h>
 #endif
 
-int SetCipherSpecs(WOLFSSL* ssl)
+int SetCipherSpecs(CI* ssl)
 {
     int ret = GetCipherSpec(ssl->options.side, ssl->options.cipherSuite0,
                                 ssl->options.cipherSuite, &ssl->specs,
@@ -53,9 +53,9 @@ int SetCipherSpecs(WOLFSSL* ssl)
                 ssl->version.minor >= TLSv1_MINOR) {
     #ifndef NO_TLS
             ssl->options.tls = 1;
-        #if !defined(WOLFSSL_NO_TLS12) && !defined(WOLFSSL_AEAD_ONLY)
-            #if !defined(WOLFSSL_RENESAS_FSPSM_TLS) && \
-                !defined(WOLFSSL_RENESAS_TSIP_TLS)
+        #if !defined(CI_NO_TLS12) && !defined(CI_AEAD_ONLY)
+            #if !defined(CI_RENESAS_FSPSM_TLS) && \
+                !defined(CI_RENESAS_TSIP_TLS)
             ssl->hmac = TLS_hmac;
             #else
             ssl->hmac = Renesas_cmn_TLS_hmac;
@@ -69,16 +69,16 @@ int SetCipherSpecs(WOLFSSL* ssl)
     #endif
         }
 
-    #if defined(HAVE_ENCRYPT_THEN_MAC) && !defined(WOLFSSL_AEAD_ONLY)
+    #if defined(HAVE_ENCRYPT_THEN_MAC) && !defined(CI_AEAD_ONLY)
         if (IsAtLeastTLSv1_3(ssl->version) || ssl->specs.cipher_type != block)
            ssl->options.encThenMac = 0;
     #endif
 
-    #if defined(WOLFSSL_DTLS)
+    #if defined(CI_DTLS)
         if (ssl->options.dtls && ssl->version.major == DTLS_MAJOR) {
-        #ifndef WOLFSSL_AEAD_ONLY
-            #if !defined(WOLFSSL_RENESAS_FSPSM_TLS) && \
-                !defined(WOLFSSL_RENESAS_TSIP_TLS)
+        #ifndef CI_AEAD_ONLY
+            #if !defined(CI_RENESAS_FSPSM_TLS) && \
+                !defined(CI_RENESAS_TSIP_TLS)
             ssl->hmac = TLS_hmac;
             #else
             ssl->hmac = Renesas_cmn_TLS_hmac;
@@ -86,7 +86,7 @@ int SetCipherSpecs(WOLFSSL* ssl)
         #endif
             ssl->options.tls = 1;
             ssl->options.tls1_1 = 1; /* DTLS 1.0 == TLS 1.1 */
-        #ifdef WOLFSSL_DTLS13
+        #ifdef CI_DTLS13
             if (ssl->version.minor <= DTLSv1_3_MINOR)
                 ssl->options.tls1_3 = 1;
         #endif
@@ -100,7 +100,7 @@ int SetCipherSpecs(WOLFSSL* ssl)
  * Populate specs with the specification of the chosen ciphersuite. If opts is
  * not NULL then the appropriate options will also be set.
  *
- * @param side         [in] WOLFSSL_SERVER_END or WOLFSSL_CLIENT_END
+ * @param side         [in] CI_SERVER_END or CI_CLIENT_END
  * @param cipherSuite0 [in]
  * @param cipherSuite  [in]
  * @param specs        [out] CipherSpecs
@@ -117,16 +117,16 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
     if (opts != NULL)
         havePSK = opts->havePSK;
 #endif
-#ifndef NO_WOLFSSL_CLIENT
-    if (side == WOLFSSL_CLIENT_END) {
+#ifndef NO_CI_CLIENT
+    if (side == CI_CLIENT_END) {
         /* server side verified before SetCipherSpecs call */
         if (VerifyClientSuite(havePSK, cipherSuite0, cipherSuite) != 1) {
-            WOLFSSL_MSG("SetCipherSpecs() client has an unusable suite");
-            WOLFSSL_ERROR_VERBOSE(UNSUPPORTED_SUITE);
+            CI_MSG("SetCipherSpecs() client has an unusable suite");
+            CI_ERROR_VERBOSE(UNSUPPORTED_SUITE);
             return UNSUPPORTED_SUITE;
         }
     }
-#endif /* NO_WOLFSSL_CLIENT */
+#endif /* NO_CI_CLIENT */
 
     /* Chacha extensions, 0xcc */
     if (cipherSuite0 == CHACHA_BYTE) {
@@ -134,7 +134,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
     switch (cipherSuite) {
 #ifdef BUILD_TLS_ECDHE_RSA_WITH_CHACHA20_OLD_POLY1305_SHA256
     case TLS_ECDHE_RSA_WITH_CHACHA20_OLD_POLY1305_SHA256:
-        specs->bulk_cipher_algorithm = wolfssl_chacha;
+        specs->bulk_cipher_algorithm = ci_chacha;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -154,7 +154,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDHE_ECDSA_WITH_CHACHA20_OLD_POLY1305_SHA256
     case TLS_ECDHE_ECDSA_WITH_CHACHA20_OLD_POLY1305_SHA256:
-        specs->bulk_cipher_algorithm = wolfssl_chacha;
+        specs->bulk_cipher_algorithm = ci_chacha;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -174,7 +174,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_DHE_RSA_WITH_CHACHA20_OLD_POLY1305_SHA256
     case TLS_DHE_RSA_WITH_CHACHA20_OLD_POLY1305_SHA256:
-        specs->bulk_cipher_algorithm = wolfssl_chacha;
+        specs->bulk_cipher_algorithm = ci_chacha;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = diffie_hellman_kea;
@@ -193,7 +193,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 #endif
 #ifdef BUILD_TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256
     case TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256:
-        specs->bulk_cipher_algorithm = wolfssl_chacha;
+        specs->bulk_cipher_algorithm = ci_chacha;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -213,7 +213,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256
     case TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256:
-        specs->bulk_cipher_algorithm = wolfssl_chacha;
+        specs->bulk_cipher_algorithm = ci_chacha;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -233,7 +233,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_DHE_RSA_WITH_CHACHA20_POLY1305_SHA256
     case TLS_DHE_RSA_WITH_CHACHA20_POLY1305_SHA256:
-        specs->bulk_cipher_algorithm = wolfssl_chacha;
+        specs->bulk_cipher_algorithm = ci_chacha;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = diffie_hellman_kea;
@@ -253,7 +253,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_PSK_WITH_CHACHA20_POLY1305_SHA256
     case TLS_PSK_WITH_CHACHA20_POLY1305_SHA256:
-        specs->bulk_cipher_algorithm = wolfssl_chacha;
+        specs->bulk_cipher_algorithm = ci_chacha;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = psk_kea;
@@ -275,7 +275,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDHE_PSK_WITH_CHACHA20_POLY1305_SHA256
     case TLS_ECDHE_PSK_WITH_CHACHA20_POLY1305_SHA256:
-        specs->bulk_cipher_algorithm = wolfssl_chacha;
+        specs->bulk_cipher_algorithm = ci_chacha;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = ecdhe_psk_kea;
@@ -297,7 +297,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_DHE_PSK_WITH_CHACHA20_POLY1305_SHA256
     case TLS_DHE_PSK_WITH_CHACHA20_POLY1305_SHA256:
-        specs->bulk_cipher_algorithm = wolfssl_chacha;
+        specs->bulk_cipher_algorithm = ci_chacha;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = dhe_psk_kea;
@@ -317,7 +317,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
         break;
 #endif
     default:
-        WOLFSSL_MSG("Unsupported cipher suite, SetCipherSpecs ChaCha");
+        CI_MSG("Unsupported cipher suite, SetCipherSpecs ChaCha");
         return UNSUPPORTED_SUITE;
     }
     }
@@ -331,7 +331,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256
     case TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256 :
-        specs->bulk_cipher_algorithm = wolfssl_aes;
+        specs->bulk_cipher_algorithm = ci_aes;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -348,7 +348,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384
     case TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384 :
-        specs->bulk_cipher_algorithm = wolfssl_aes;
+        specs->bulk_cipher_algorithm = ci_aes;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha384_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -365,7 +365,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA
     case TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA :
-        specs->bulk_cipher_algorithm = wolfssl_aes;
+        specs->bulk_cipher_algorithm = ci_aes;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -382,7 +382,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDHE_RSA_WITH_3DES_EDE_CBC_SHA
     case TLS_ECDHE_RSA_WITH_3DES_EDE_CBC_SHA :
-        specs->bulk_cipher_algorithm = wolfssl_triple_des;
+        specs->bulk_cipher_algorithm = ci_triple_des;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -405,7 +405,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDHE_RSA_WITH_RC4_128_SHA
     case TLS_ECDHE_RSA_WITH_RC4_128_SHA :
-        specs->bulk_cipher_algorithm = wolfssl_rc4;
+        specs->bulk_cipher_algorithm = ci_rc4;
         specs->cipher_type           = stream;
         specs->mac_algorithm         = sha_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -422,7 +422,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA
     case TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA :
-        specs->bulk_cipher_algorithm = wolfssl_aes;
+        specs->bulk_cipher_algorithm = ci_aes;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -439,7 +439,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
     case TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256 :
-        specs->bulk_cipher_algorithm = wolfssl_aes_gcm;
+        specs->bulk_cipher_algorithm = ci_aes_gcm;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -457,7 +457,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
     case TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 :
-        specs->bulk_cipher_algorithm = wolfssl_aes_gcm;
+        specs->bulk_cipher_algorithm = ci_aes_gcm;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha384_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -475,7 +475,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDHE_PSK_WITH_NULL_SHA256
     case TLS_ECDHE_PSK_WITH_NULL_SHA256 :
-        specs->bulk_cipher_algorithm = wolfssl_cipher_null;
+        specs->bulk_cipher_algorithm = ci_cipher_null;
         specs->cipher_type           = stream;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = ecdhe_psk_kea;
@@ -494,7 +494,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDHE_PSK_WITH_AES_128_CBC_SHA256
     case TLS_ECDHE_PSK_WITH_AES_128_CBC_SHA256 :
-        specs->bulk_cipher_algorithm = wolfssl_aes;
+        specs->bulk_cipher_algorithm = ci_aes;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = ecdhe_psk_kea;
@@ -520,7 +520,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256
     case TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256 :
-        specs->bulk_cipher_algorithm = wolfssl_aes;
+        specs->bulk_cipher_algorithm = ci_aes;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -537,7 +537,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384
     case TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384 :
-        specs->bulk_cipher_algorithm = wolfssl_aes;
+        specs->bulk_cipher_algorithm = ci_aes;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha384_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -554,7 +554,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDHE_ECDSA_WITH_3DES_EDE_CBC_SHA
     case TLS_ECDHE_ECDSA_WITH_3DES_EDE_CBC_SHA :
-        specs->bulk_cipher_algorithm = wolfssl_triple_des;
+        specs->bulk_cipher_algorithm = ci_triple_des;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -575,7 +575,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDHE_ECDSA_WITH_RC4_128_SHA
     case TLS_ECDHE_ECDSA_WITH_RC4_128_SHA :
-        specs->bulk_cipher_algorithm = wolfssl_rc4;
+        specs->bulk_cipher_algorithm = ci_rc4;
         specs->cipher_type           = stream;
         specs->mac_algorithm         = sha_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -592,7 +592,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA
     case TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA :
-        specs->bulk_cipher_algorithm = wolfssl_aes;
+        specs->bulk_cipher_algorithm = ci_aes;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -609,7 +609,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA
     case TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA :
-        specs->bulk_cipher_algorithm = wolfssl_aes;
+        specs->bulk_cipher_algorithm = ci_aes;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -626,7 +626,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256
     case TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256 :
-        specs->bulk_cipher_algorithm = wolfssl_aes_gcm;
+        specs->bulk_cipher_algorithm = ci_aes_gcm;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -644,7 +644,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384
     case TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384 :
-        specs->bulk_cipher_algorithm = wolfssl_aes_gcm;
+        specs->bulk_cipher_algorithm = ci_aes_gcm;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha384_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -662,7 +662,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDHE_ECDSA_WITH_AES_128_CCM
     case TLS_ECDHE_ECDSA_WITH_AES_128_CCM :
-        specs->bulk_cipher_algorithm = wolfssl_aes_ccm;
+        specs->bulk_cipher_algorithm = ci_aes_ccm;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -680,7 +680,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDHE_ECDSA_WITH_AES_128_CCM_8
     case TLS_ECDHE_ECDSA_WITH_AES_128_CCM_8 :
-        specs->bulk_cipher_algorithm = wolfssl_aes_ccm;
+        specs->bulk_cipher_algorithm = ci_aes_ccm;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -698,7 +698,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDHE_ECDSA_WITH_AES_256_CCM_8
     case TLS_ECDHE_ECDSA_WITH_AES_256_CCM_8 :
-        specs->bulk_cipher_algorithm = wolfssl_aes_ccm;
+        specs->bulk_cipher_algorithm = ci_aes_ccm;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -716,7 +716,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDHE_ECDSA_WITH_NULL_SHA
     case TLS_ECDHE_ECDSA_WITH_NULL_SHA :
-        specs->bulk_cipher_algorithm = wolfssl_cipher_null;
+        specs->bulk_cipher_algorithm = ci_cipher_null;
         specs->cipher_type           = stream;
         specs->mac_algorithm         = sha_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -737,7 +737,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDH_RSA_WITH_AES_128_CBC_SHA256
     case TLS_ECDH_RSA_WITH_AES_128_CBC_SHA256 :
-        specs->bulk_cipher_algorithm = wolfssl_aes;
+        specs->bulk_cipher_algorithm = ci_aes;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -754,7 +754,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDH_ECDSA_WITH_AES_128_CBC_SHA256
     case TLS_ECDH_ECDSA_WITH_AES_128_CBC_SHA256 :
-        specs->bulk_cipher_algorithm = wolfssl_aes;
+        specs->bulk_cipher_algorithm = ci_aes;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -771,7 +771,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDH_RSA_WITH_AES_256_CBC_SHA384
     case TLS_ECDH_RSA_WITH_AES_256_CBC_SHA384 :
-        specs->bulk_cipher_algorithm = wolfssl_aes;
+        specs->bulk_cipher_algorithm = ci_aes;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha384_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -788,7 +788,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDH_ECDSA_WITH_AES_256_CBC_SHA384
     case TLS_ECDH_ECDSA_WITH_AES_256_CBC_SHA384 :
-        specs->bulk_cipher_algorithm = wolfssl_aes;
+        specs->bulk_cipher_algorithm = ci_aes;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha384_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -805,7 +805,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDH_RSA_WITH_AES_128_CBC_SHA
     case TLS_ECDH_RSA_WITH_AES_128_CBC_SHA :
-        specs->bulk_cipher_algorithm = wolfssl_aes;
+        specs->bulk_cipher_algorithm = ci_aes;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -822,7 +822,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDH_RSA_WITH_3DES_EDE_CBC_SHA
     case TLS_ECDH_RSA_WITH_3DES_EDE_CBC_SHA :
-        specs->bulk_cipher_algorithm = wolfssl_triple_des;
+        specs->bulk_cipher_algorithm = ci_triple_des;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -843,7 +843,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDH_RSA_WITH_RC4_128_SHA
     case TLS_ECDH_RSA_WITH_RC4_128_SHA :
-        specs->bulk_cipher_algorithm = wolfssl_rc4;
+        specs->bulk_cipher_algorithm = ci_rc4;
         specs->cipher_type           = stream;
         specs->mac_algorithm         = sha_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -860,7 +860,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDH_ECDSA_WITH_3DES_EDE_CBC_SHA
     case TLS_ECDH_ECDSA_WITH_3DES_EDE_CBC_SHA :
-        specs->bulk_cipher_algorithm = wolfssl_triple_des;
+        specs->bulk_cipher_algorithm = ci_triple_des;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -881,7 +881,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDH_ECDSA_WITH_RC4_128_SHA
     case TLS_ECDH_ECDSA_WITH_RC4_128_SHA :
-        specs->bulk_cipher_algorithm = wolfssl_rc4;
+        specs->bulk_cipher_algorithm = ci_rc4;
         specs->cipher_type           = stream;
         specs->mac_algorithm         = sha_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -898,7 +898,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDH_RSA_WITH_AES_256_CBC_SHA
     case TLS_ECDH_RSA_WITH_AES_256_CBC_SHA :
-        specs->bulk_cipher_algorithm = wolfssl_aes;
+        specs->bulk_cipher_algorithm = ci_aes;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -915,7 +915,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDH_ECDSA_WITH_AES_128_CBC_SHA
     case TLS_ECDH_ECDSA_WITH_AES_128_CBC_SHA :
-        specs->bulk_cipher_algorithm = wolfssl_aes;
+        specs->bulk_cipher_algorithm = ci_aes;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -932,7 +932,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDH_ECDSA_WITH_AES_256_CBC_SHA
     case TLS_ECDH_ECDSA_WITH_AES_256_CBC_SHA :
-        specs->bulk_cipher_algorithm = wolfssl_aes;
+        specs->bulk_cipher_algorithm = ci_aes;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -949,7 +949,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDH_RSA_WITH_AES_128_GCM_SHA256
     case TLS_ECDH_RSA_WITH_AES_128_GCM_SHA256 :
-        specs->bulk_cipher_algorithm = wolfssl_aes_gcm;
+        specs->bulk_cipher_algorithm = ci_aes_gcm;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -967,7 +967,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDH_RSA_WITH_AES_256_GCM_SHA384
     case TLS_ECDH_RSA_WITH_AES_256_GCM_SHA384 :
-        specs->bulk_cipher_algorithm = wolfssl_aes_gcm;
+        specs->bulk_cipher_algorithm = ci_aes_gcm;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha384_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -985,7 +985,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDH_ECDSA_WITH_AES_128_GCM_SHA256
     case TLS_ECDH_ECDSA_WITH_AES_128_GCM_SHA256 :
-        specs->bulk_cipher_algorithm = wolfssl_aes_gcm;
+        specs->bulk_cipher_algorithm = ci_aes_gcm;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -1003,7 +1003,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDH_ECDSA_WITH_AES_256_GCM_SHA384
     case TLS_ECDH_ECDSA_WITH_AES_256_GCM_SHA384 :
-        specs->bulk_cipher_algorithm = wolfssl_aes_gcm;
+        specs->bulk_cipher_algorithm = ci_aes_gcm;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha384_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -1021,7 +1021,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDHE_ECDSA_WITH_ARIA_128_GCM_SHA256
     case TLS_ECDHE_ECDSA_WITH_ARIA_128_GCM_SHA256 :
-        specs->bulk_cipher_algorithm = wolfssl_aria_gcm;
+        specs->bulk_cipher_algorithm = ci_aria_gcm;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -1039,7 +1039,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDHE_ECDSA_WITH_ARIA_256_GCM_SHA384
     case TLS_ECDHE_ECDSA_WITH_ARIA_256_GCM_SHA384 :
-        specs->bulk_cipher_algorithm = wolfssl_aria_gcm;
+        specs->bulk_cipher_algorithm = ci_aria_gcm;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha384_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -1059,7 +1059,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_RSA_WITH_AES_128_CCM_8
     case TLS_RSA_WITH_AES_128_CCM_8 :
-        specs->bulk_cipher_algorithm = wolfssl_aes_ccm;
+        specs->bulk_cipher_algorithm = ci_aes_ccm;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = rsa_kea;
@@ -1077,7 +1077,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_RSA_WITH_AES_256_CCM_8
     case TLS_RSA_WITH_AES_256_CCM_8 :
-        specs->bulk_cipher_algorithm = wolfssl_aes_ccm;
+        specs->bulk_cipher_algorithm = ci_aes_ccm;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = rsa_kea;
@@ -1095,7 +1095,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_PSK_WITH_AES_128_CCM_8
     case TLS_PSK_WITH_AES_128_CCM_8 :
-        specs->bulk_cipher_algorithm = wolfssl_aes_ccm;
+        specs->bulk_cipher_algorithm = ci_aes_ccm;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = psk_kea;
@@ -1115,7 +1115,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_PSK_WITH_AES_256_CCM_8
     case TLS_PSK_WITH_AES_256_CCM_8 :
-        specs->bulk_cipher_algorithm = wolfssl_aes_ccm;
+        specs->bulk_cipher_algorithm = ci_aes_ccm;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = psk_kea;
@@ -1135,7 +1135,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_PSK_WITH_AES_128_CCM
     case TLS_PSK_WITH_AES_128_CCM :
-        specs->bulk_cipher_algorithm = wolfssl_aes_ccm;
+        specs->bulk_cipher_algorithm = ci_aes_ccm;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = psk_kea;
@@ -1155,7 +1155,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_PSK_WITH_AES_256_CCM
     case TLS_PSK_WITH_AES_256_CCM :
-        specs->bulk_cipher_algorithm = wolfssl_aes_ccm;
+        specs->bulk_cipher_algorithm = ci_aes_ccm;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = psk_kea;
@@ -1175,7 +1175,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_DHE_PSK_WITH_AES_128_CCM
     case TLS_DHE_PSK_WITH_AES_128_CCM :
-        specs->bulk_cipher_algorithm = wolfssl_aes_ccm;
+        specs->bulk_cipher_algorithm = ci_aes_ccm;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = dhe_psk_kea;
@@ -1195,7 +1195,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_DHE_PSK_WITH_AES_256_CCM
     case TLS_DHE_PSK_WITH_AES_256_CCM :
-        specs->bulk_cipher_algorithm = wolfssl_aes_ccm;
+        specs->bulk_cipher_algorithm = ci_aes_ccm;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = dhe_psk_kea;
@@ -1213,10 +1213,10 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
         break;
 #endif
 
-#if defined(WOLFSSL_TLS13) && defined(HAVE_NULL_CIPHER)
+#if defined(CI_TLS13) && defined(HAVE_NULL_CIPHER)
     #ifdef BUILD_TLS_SHA256_SHA256
     case TLS_SHA256_SHA256 :
-        specs->bulk_cipher_algorithm = wolfssl_cipher_null;
+        specs->bulk_cipher_algorithm = ci_cipher_null;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = 0;
@@ -1234,7 +1234,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
     #ifdef BUILD_TLS_SHA384_SHA384
     case TLS_SHA384_SHA384 :
-        specs->bulk_cipher_algorithm = wolfssl_cipher_null;
+        specs->bulk_cipher_algorithm = ci_cipher_null;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha384_mac;
         specs->kea                   = 0;
@@ -1252,7 +1252,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 #endif
 
     default:
-        WOLFSSL_MSG("Unsupported cipher suite, SetCipherSpecs ECC");
+        CI_MSG("Unsupported cipher suite, SetCipherSpecs ECC");
         return UNSUPPORTED_SUITE;
     }   /* switch */
     }   /* if     */
@@ -1261,10 +1261,10 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
     if (cipherSuite0 == TLS13_BYTE) {
         switch (cipherSuite) {
 
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
     #ifdef BUILD_TLS_AES_128_GCM_SHA256
         case TLS_AES_128_GCM_SHA256 :
-            specs->bulk_cipher_algorithm = wolfssl_aes_gcm;
+            specs->bulk_cipher_algorithm = ci_aes_gcm;
             specs->cipher_type           = aead;
             specs->mac_algorithm         = sha256_mac;
             specs->kea                   = 0;
@@ -1282,7 +1282,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
     #ifdef BUILD_TLS_AES_256_GCM_SHA384
         case TLS_AES_256_GCM_SHA384 :
-            specs->bulk_cipher_algorithm = wolfssl_aes_gcm;
+            specs->bulk_cipher_algorithm = ci_aes_gcm;
             specs->cipher_type           = aead;
             specs->mac_algorithm         = sha384_mac;
             specs->kea                   = 0;
@@ -1300,7 +1300,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
     #ifdef BUILD_TLS_CHACHA20_POLY1305_SHA256
         case TLS_CHACHA20_POLY1305_SHA256 :
-            specs->bulk_cipher_algorithm = wolfssl_chacha;
+            specs->bulk_cipher_algorithm = ci_chacha;
             specs->cipher_type           = aead;
             specs->mac_algorithm         = sha256_mac;
             specs->kea                   = 0;
@@ -1320,7 +1320,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
     #ifdef BUILD_TLS_AES_128_CCM_SHA256
         case TLS_AES_128_CCM_SHA256 :
-            specs->bulk_cipher_algorithm = wolfssl_aes_ccm;
+            specs->bulk_cipher_algorithm = ci_aes_ccm;
             specs->cipher_type           = aead;
             specs->mac_algorithm         = sha256_mac;
             specs->kea                   = 0;
@@ -1338,7 +1338,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
     #ifdef BUILD_TLS_AES_128_CCM_8_SHA256
         case TLS_AES_128_CCM_8_SHA256 :
-            specs->bulk_cipher_algorithm = wolfssl_aes_ccm;
+            specs->bulk_cipher_algorithm = ci_aes_ccm;
             specs->cipher_type           = aead;
             specs->mac_algorithm         = sha256_mac;
             specs->kea                   = 0;
@@ -1353,7 +1353,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
             break;
     #endif
-#endif /* WOLFSSL_TLS13 */
+#endif /* CI_TLS13 */
         default:
             break;
         }
@@ -1366,7 +1366,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 #if defined(HAVE_ECC) || defined(HAVE_CURVE25519) || defined(HAVE_CURVE448)
 #ifdef BUILD_TLS_ECDHE_PSK_WITH_AES_128_GCM_SHA256
     case TLS_ECDHE_PSK_WITH_AES_128_GCM_SHA256 :
-        specs->bulk_cipher_algorithm = wolfssl_aes_gcm;
+        specs->bulk_cipher_algorithm = ci_aes_gcm;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = ecdhe_psk_kea;
@@ -1395,7 +1395,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
     switch (cipherSuite) {
 #ifdef BUILD_TLS_ECDHE_ECDSA_WITH_SM4_CBC_SM3
     case TLS_ECDHE_ECDSA_WITH_SM4_CBC_SM3 :
-        specs->bulk_cipher_algorithm = wolfssl_sm4_cbc;
+        specs->bulk_cipher_algorithm = ci_sm4_cbc;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sm3_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -1412,7 +1412,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDHE_ECDSA_WITH_SM4_GCM_SM3
     case TLS_ECDHE_ECDSA_WITH_SM4_GCM_SM3 :
-        specs->bulk_cipher_algorithm = wolfssl_sm4_gcm;
+        specs->bulk_cipher_algorithm = ci_sm4_gcm;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sm3_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -1430,7 +1430,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_ECDHE_ECDSA_WITH_SM4_CCM_SM3
     case TLS_ECDHE_ECDSA_WITH_SM4_CCM_SM3 :
-        specs->bulk_cipher_algorithm = wolfssl_sm4_ccm;
+        specs->bulk_cipher_algorithm = ci_sm4_ccm;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sm3_mac;
         specs->kea                   = ecc_diffie_hellman_kea;
@@ -1454,9 +1454,9 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
     if (cipherSuite0 != ECC_BYTE &&
         cipherSuite0 != ECDHE_PSK_BYTE &&
         cipherSuite0 != CHACHA_BYTE &&
-#if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3) && \
-    (defined(WOLFSSL_SM4_CBC) || defined(WOLFSSL_SM4_GCM) || \
-     defined(WOLFSSL_SM4_CCM))
+#if defined(CI_SM2) && defined(CI_SM3) && \
+    (defined(CI_SM4_CBC) || defined(CI_SM4_GCM) || \
+     defined(CI_SM4_CCM))
         cipherSuite0 != SM_BYTE &&
 #endif
         cipherSuite0 != TLS13_BYTE) {   /* normal suites */
@@ -1464,7 +1464,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_SM4_GCM_SM3
     case TLS_SM4_GCM_SM3 :
-        specs->bulk_cipher_algorithm = wolfssl_sm4_gcm;
+        specs->bulk_cipher_algorithm = ci_sm4_gcm;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sm3_mac;
         specs->kea                   = 0;
@@ -1482,7 +1482,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_SM4_CCM_SM3
     case TLS_SM4_CCM_SM3 :
-        specs->bulk_cipher_algorithm = wolfssl_sm4_ccm;
+        specs->bulk_cipher_algorithm = ci_sm4_ccm;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sm3_mac;
         specs->kea                   = 0;
@@ -1500,7 +1500,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_SSL_RSA_WITH_RC4_128_SHA
     case SSL_RSA_WITH_RC4_128_SHA :
-        specs->bulk_cipher_algorithm = wolfssl_rc4;
+        specs->bulk_cipher_algorithm = ci_rc4;
         specs->cipher_type           = stream;
         specs->mac_algorithm         = sha_mac;
         specs->kea                   = rsa_kea;
@@ -1517,7 +1517,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_SSL_RSA_WITH_RC4_128_MD5
     case SSL_RSA_WITH_RC4_128_MD5 :
-        specs->bulk_cipher_algorithm = wolfssl_rc4;
+        specs->bulk_cipher_algorithm = ci_rc4;
         specs->cipher_type           = stream;
         specs->mac_algorithm         = md5_mac;
         specs->kea                   = rsa_kea;
@@ -1534,7 +1534,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_SSL_RSA_WITH_3DES_EDE_CBC_SHA
     case SSL_RSA_WITH_3DES_EDE_CBC_SHA :
-        specs->bulk_cipher_algorithm = wolfssl_triple_des;
+        specs->bulk_cipher_algorithm = ci_triple_des;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha_mac;
         specs->kea                   = rsa_kea;
@@ -1555,7 +1555,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_RSA_WITH_AES_128_CBC_SHA
     case TLS_RSA_WITH_AES_128_CBC_SHA :
-        specs->bulk_cipher_algorithm = wolfssl_aes;
+        specs->bulk_cipher_algorithm = ci_aes;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha_mac;
         specs->kea                   = rsa_kea;
@@ -1572,7 +1572,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_RSA_WITH_AES_128_CBC_SHA256
     case TLS_RSA_WITH_AES_128_CBC_SHA256 :
-        specs->bulk_cipher_algorithm = wolfssl_aes;
+        specs->bulk_cipher_algorithm = ci_aes;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = rsa_kea;
@@ -1589,7 +1589,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_RSA_WITH_NULL_MD5
     case TLS_RSA_WITH_NULL_MD5 :
-        specs->bulk_cipher_algorithm = wolfssl_cipher_null;
+        specs->bulk_cipher_algorithm = ci_cipher_null;
         specs->cipher_type           = stream;
         specs->mac_algorithm         = md5_mac;
         specs->kea                   = rsa_kea;
@@ -1606,7 +1606,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_RSA_WITH_NULL_SHA
     case TLS_RSA_WITH_NULL_SHA :
-        specs->bulk_cipher_algorithm = wolfssl_cipher_null;
+        specs->bulk_cipher_algorithm = ci_cipher_null;
         specs->cipher_type           = stream;
         specs->mac_algorithm         = sha_mac;
         specs->kea                   = rsa_kea;
@@ -1623,7 +1623,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_RSA_WITH_NULL_SHA256
     case TLS_RSA_WITH_NULL_SHA256 :
-        specs->bulk_cipher_algorithm = wolfssl_cipher_null;
+        specs->bulk_cipher_algorithm = ci_cipher_null;
         specs->cipher_type           = stream;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = rsa_kea;
@@ -1640,7 +1640,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_RSA_WITH_AES_256_CBC_SHA
     case TLS_RSA_WITH_AES_256_CBC_SHA :
-        specs->bulk_cipher_algorithm = wolfssl_aes;
+        specs->bulk_cipher_algorithm = ci_aes;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha_mac;
         specs->kea                   = rsa_kea;
@@ -1657,7 +1657,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_RSA_WITH_AES_256_CBC_SHA256
     case TLS_RSA_WITH_AES_256_CBC_SHA256 :
-        specs->bulk_cipher_algorithm = wolfssl_aes;
+        specs->bulk_cipher_algorithm = ci_aes;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = rsa_kea;
@@ -1674,7 +1674,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_PSK_WITH_AES_128_GCM_SHA256
     case TLS_PSK_WITH_AES_128_GCM_SHA256 :
-        specs->bulk_cipher_algorithm = wolfssl_aes_gcm;
+        specs->bulk_cipher_algorithm = ci_aes_gcm;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = psk_kea;
@@ -1694,7 +1694,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_PSK_WITH_AES_256_GCM_SHA384
     case TLS_PSK_WITH_AES_256_GCM_SHA384 :
-        specs->bulk_cipher_algorithm = wolfssl_aes_gcm;
+        specs->bulk_cipher_algorithm = ci_aes_gcm;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha384_mac;
         specs->kea                   = psk_kea;
@@ -1714,7 +1714,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_DH_anon_WITH_AES_256_GCM_SHA384
     case TLS_DH_anon_WITH_AES_256_GCM_SHA384:
-        specs->bulk_cipher_algorithm = wolfssl_aes_gcm;
+        specs->bulk_cipher_algorithm = ci_aes_gcm;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha384_mac;
         specs->kea                   = diffie_hellman_kea;
@@ -1734,7 +1734,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_DHE_PSK_WITH_AES_128_GCM_SHA256
     case TLS_DHE_PSK_WITH_AES_128_GCM_SHA256 :
-        specs->bulk_cipher_algorithm = wolfssl_aes_gcm;
+        specs->bulk_cipher_algorithm = ci_aes_gcm;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = dhe_psk_kea;
@@ -1754,7 +1754,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_DHE_PSK_WITH_AES_256_GCM_SHA384
     case TLS_DHE_PSK_WITH_AES_256_GCM_SHA384 :
-        specs->bulk_cipher_algorithm = wolfssl_aes_gcm;
+        specs->bulk_cipher_algorithm = ci_aes_gcm;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha384_mac;
         specs->kea                   = dhe_psk_kea;
@@ -1774,7 +1774,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_PSK_WITH_AES_128_CBC_SHA256
     case TLS_PSK_WITH_AES_128_CBC_SHA256 :
-        specs->bulk_cipher_algorithm = wolfssl_aes;
+        specs->bulk_cipher_algorithm = ci_aes;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = psk_kea;
@@ -1793,7 +1793,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_PSK_WITH_AES_256_CBC_SHA384
     case TLS_PSK_WITH_AES_256_CBC_SHA384 :
-        specs->bulk_cipher_algorithm = wolfssl_aes;
+        specs->bulk_cipher_algorithm = ci_aes;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha384_mac;
         specs->kea                   = psk_kea;
@@ -1812,7 +1812,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_DHE_PSK_WITH_AES_128_CBC_SHA256
     case TLS_DHE_PSK_WITH_AES_128_CBC_SHA256 :
-        specs->bulk_cipher_algorithm = wolfssl_aes;
+        specs->bulk_cipher_algorithm = ci_aes;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = dhe_psk_kea;
@@ -1831,7 +1831,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_DHE_PSK_WITH_AES_256_CBC_SHA384
     case TLS_DHE_PSK_WITH_AES_256_CBC_SHA384 :
-        specs->bulk_cipher_algorithm = wolfssl_aes;
+        specs->bulk_cipher_algorithm = ci_aes;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha384_mac;
         specs->kea                   = dhe_psk_kea;
@@ -1850,7 +1850,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_PSK_WITH_AES_128_CBC_SHA
     case TLS_PSK_WITH_AES_128_CBC_SHA :
-        specs->bulk_cipher_algorithm = wolfssl_aes;
+        specs->bulk_cipher_algorithm = ci_aes;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha_mac;
         specs->kea                   = psk_kea;
@@ -1869,7 +1869,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_PSK_WITH_AES_256_CBC_SHA
     case TLS_PSK_WITH_AES_256_CBC_SHA :
-        specs->bulk_cipher_algorithm = wolfssl_aes;
+        specs->bulk_cipher_algorithm = ci_aes;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha_mac;
         specs->kea                   = psk_kea;
@@ -1888,7 +1888,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_PSK_WITH_NULL_SHA256
     case TLS_PSK_WITH_NULL_SHA256 :
-        specs->bulk_cipher_algorithm = wolfssl_cipher_null;
+        specs->bulk_cipher_algorithm = ci_cipher_null;
         specs->cipher_type           = stream;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = psk_kea;
@@ -1907,7 +1907,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_PSK_WITH_NULL_SHA384
     case TLS_PSK_WITH_NULL_SHA384 :
-        specs->bulk_cipher_algorithm = wolfssl_cipher_null;
+        specs->bulk_cipher_algorithm = ci_cipher_null;
         specs->cipher_type           = stream;
         specs->mac_algorithm         = sha384_mac;
         specs->kea                   = psk_kea;
@@ -1926,7 +1926,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_PSK_WITH_NULL_SHA
     case TLS_PSK_WITH_NULL_SHA :
-        specs->bulk_cipher_algorithm = wolfssl_cipher_null;
+        specs->bulk_cipher_algorithm = ci_cipher_null;
         specs->cipher_type           = stream;
         specs->mac_algorithm         = sha_mac;
         specs->kea                   = psk_kea;
@@ -1945,7 +1945,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_DHE_PSK_WITH_NULL_SHA256
     case TLS_DHE_PSK_WITH_NULL_SHA256 :
-        specs->bulk_cipher_algorithm = wolfssl_cipher_null;
+        specs->bulk_cipher_algorithm = ci_cipher_null;
         specs->cipher_type           = stream;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = dhe_psk_kea;
@@ -1964,7 +1964,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_DHE_PSK_WITH_NULL_SHA384
     case TLS_DHE_PSK_WITH_NULL_SHA384 :
-        specs->bulk_cipher_algorithm = wolfssl_cipher_null;
+        specs->bulk_cipher_algorithm = ci_cipher_null;
         specs->cipher_type           = stream;
         specs->mac_algorithm         = sha384_mac;
         specs->kea                   = dhe_psk_kea;
@@ -1983,7 +1983,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_DHE_RSA_WITH_AES_128_CBC_SHA256
     case TLS_DHE_RSA_WITH_AES_128_CBC_SHA256 :
-        specs->bulk_cipher_algorithm = wolfssl_aes;
+        specs->bulk_cipher_algorithm = ci_aes;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = diffie_hellman_kea;
@@ -2000,7 +2000,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_DHE_RSA_WITH_3DES_EDE_CBC_SHA
     case TLS_DHE_RSA_WITH_3DES_EDE_CBC_SHA :
-        specs->bulk_cipher_algorithm = wolfssl_triple_des;
+        specs->bulk_cipher_algorithm = ci_triple_des;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha_mac;
         specs->kea                   = diffie_hellman_kea;
@@ -2017,7 +2017,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_DHE_RSA_WITH_AES_256_CBC_SHA256
     case TLS_DHE_RSA_WITH_AES_256_CBC_SHA256 :
-        specs->bulk_cipher_algorithm = wolfssl_aes;
+        specs->bulk_cipher_algorithm = ci_aes;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = diffie_hellman_kea;
@@ -2034,7 +2034,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_DHE_RSA_WITH_AES_128_CBC_SHA
     case TLS_DHE_RSA_WITH_AES_128_CBC_SHA :
-        specs->bulk_cipher_algorithm = wolfssl_aes;
+        specs->bulk_cipher_algorithm = ci_aes;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha_mac;
         specs->kea                   = diffie_hellman_kea;
@@ -2051,7 +2051,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_DHE_RSA_WITH_AES_256_CBC_SHA
     case TLS_DHE_RSA_WITH_AES_256_CBC_SHA :
-        specs->bulk_cipher_algorithm = wolfssl_aes;
+        specs->bulk_cipher_algorithm = ci_aes;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha_mac;
         specs->kea                   = diffie_hellman_kea;
@@ -2068,7 +2068,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_RSA_WITH_AES_128_GCM_SHA256
     case TLS_RSA_WITH_AES_128_GCM_SHA256 :
-        specs->bulk_cipher_algorithm = wolfssl_aes_gcm;
+        specs->bulk_cipher_algorithm = ci_aes_gcm;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = rsa_kea;
@@ -2086,7 +2086,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_RSA_WITH_AES_256_GCM_SHA384
     case TLS_RSA_WITH_AES_256_GCM_SHA384 :
-        specs->bulk_cipher_algorithm = wolfssl_aes_gcm;
+        specs->bulk_cipher_algorithm = ci_aes_gcm;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha384_mac;
         specs->kea                   = rsa_kea;
@@ -2104,7 +2104,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_DHE_RSA_WITH_AES_128_GCM_SHA256
     case TLS_DHE_RSA_WITH_AES_128_GCM_SHA256 :
-        specs->bulk_cipher_algorithm = wolfssl_aes_gcm;
+        specs->bulk_cipher_algorithm = ci_aes_gcm;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = diffie_hellman_kea;
@@ -2122,7 +2122,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_DHE_RSA_WITH_AES_256_GCM_SHA384
     case TLS_DHE_RSA_WITH_AES_256_GCM_SHA384 :
-        specs->bulk_cipher_algorithm = wolfssl_aes_gcm;
+        specs->bulk_cipher_algorithm = ci_aes_gcm;
         specs->cipher_type           = aead;
         specs->mac_algorithm         = sha384_mac;
         specs->kea                   = diffie_hellman_kea;
@@ -2140,7 +2140,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_RSA_WITH_CAMELLIA_128_CBC_SHA
     case TLS_RSA_WITH_CAMELLIA_128_CBC_SHA :
-        specs->bulk_cipher_algorithm = wolfssl_camellia;
+        specs->bulk_cipher_algorithm = ci_camellia;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha_mac;
         specs->kea                   = rsa_kea;
@@ -2157,7 +2157,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_RSA_WITH_CAMELLIA_256_CBC_SHA
     case TLS_RSA_WITH_CAMELLIA_256_CBC_SHA :
-        specs->bulk_cipher_algorithm = wolfssl_camellia;
+        specs->bulk_cipher_algorithm = ci_camellia;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha_mac;
         specs->kea                   = rsa_kea;
@@ -2174,7 +2174,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_RSA_WITH_CAMELLIA_128_CBC_SHA256
     case TLS_RSA_WITH_CAMELLIA_128_CBC_SHA256 :
-        specs->bulk_cipher_algorithm = wolfssl_camellia;
+        specs->bulk_cipher_algorithm = ci_camellia;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = rsa_kea;
@@ -2191,7 +2191,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_RSA_WITH_CAMELLIA_256_CBC_SHA256
     case TLS_RSA_WITH_CAMELLIA_256_CBC_SHA256 :
-        specs->bulk_cipher_algorithm = wolfssl_camellia;
+        specs->bulk_cipher_algorithm = ci_camellia;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = rsa_kea;
@@ -2208,7 +2208,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_DHE_RSA_WITH_CAMELLIA_128_CBC_SHA
     case TLS_DHE_RSA_WITH_CAMELLIA_128_CBC_SHA :
-        specs->bulk_cipher_algorithm = wolfssl_camellia;
+        specs->bulk_cipher_algorithm = ci_camellia;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha_mac;
         specs->kea                   = diffie_hellman_kea;
@@ -2225,7 +2225,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_DHE_RSA_WITH_CAMELLIA_256_CBC_SHA
     case TLS_DHE_RSA_WITH_CAMELLIA_256_CBC_SHA :
-        specs->bulk_cipher_algorithm = wolfssl_camellia;
+        specs->bulk_cipher_algorithm = ci_camellia;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha_mac;
         specs->kea                   = diffie_hellman_kea;
@@ -2242,7 +2242,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_DHE_RSA_WITH_CAMELLIA_128_CBC_SHA256
     case TLS_DHE_RSA_WITH_CAMELLIA_128_CBC_SHA256 :
-        specs->bulk_cipher_algorithm = wolfssl_camellia;
+        specs->bulk_cipher_algorithm = ci_camellia;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = diffie_hellman_kea;
@@ -2259,7 +2259,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_DHE_RSA_WITH_CAMELLIA_256_CBC_SHA256
     case TLS_DHE_RSA_WITH_CAMELLIA_256_CBC_SHA256 :
-        specs->bulk_cipher_algorithm = wolfssl_camellia;
+        specs->bulk_cipher_algorithm = ci_camellia;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha256_mac;
         specs->kea                   = diffie_hellman_kea;
@@ -2276,7 +2276,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_TLS_DH_anon_WITH_AES_128_CBC_SHA
     case TLS_DH_anon_WITH_AES_128_CBC_SHA :
-        specs->bulk_cipher_algorithm = wolfssl_aes;
+        specs->bulk_cipher_algorithm = ci_aes;
         specs->cipher_type           = block;
         specs->mac_algorithm         = sha_mac;
         specs->kea                   = diffie_hellman_kea;
@@ -2295,7 +2295,7 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 
 #ifdef BUILD_WDM_WITH_NULL_SHA256
         case WDM_WITH_NULL_SHA256 :
-            specs->bulk_cipher_algorithm = wolfssl_cipher_null;
+            specs->bulk_cipher_algorithm = ci_cipher_null;
             specs->cipher_type           = stream;
             specs->mac_algorithm         = sha256_mac;
             specs->kea                   = no_kea;
@@ -2307,8 +2307,8 @@ int GetCipherSpec(word16 side, byte cipherSuite0, byte cipherSuite,
 #endif
 
     default:
-        WOLFSSL_MSG("Unsupported cipher suite, SetCipherSpecs");
-        WOLFSSL_ERROR_VERBOSE(UNSUPPORTED_SUITE);
+        CI_MSG("Unsupported cipher suite, SetCipherSpecs");
+        CI_ERROR_VERBOSE(UNSUPPORTED_SUITE);
         return UNSUPPORTED_SUITE;
     }  /* switch */
     }  /* if ECC / Normal suites else */
@@ -2363,7 +2363,7 @@ static int SetPrefix(byte* sha_input, int idx)
         XMEMCPY(sha_input, "IIIIIIIII", 9);
         break;
     default:
-        WOLFSSL_MSG("Set Prefix error, bad input");
+        CI_MSG("Set Prefix error, bad input");
         return 0;
     }
     return 1;
@@ -2378,7 +2378,7 @@ static int SetKeys(Ciphers* enc, Ciphers* dec, Keys* keys, CipherSpecs* specs,
     (void)tls13;
 
 #ifdef BUILD_ARC4
-    if (specs->bulk_cipher_algorithm == wolfssl_rc4) {
+    if (specs->bulk_cipher_algorithm == ci_rc4) {
         word32 sz = specs->key_size;
         if (enc && enc->arc4 == NULL) {
             enc->arc4 = (Arc4*)XMALLOC(sizeof(Arc4), heap, DYNAMIC_TYPE_CIPHER);
@@ -2393,18 +2393,18 @@ static int SetKeys(Ciphers* enc, Ciphers* dec, Keys* keys, CipherSpecs* specs,
 
         if (enc) {
             if (wc_Arc4Init(enc->arc4, heap, devId) != 0) {
-                WOLFSSL_MSG("Arc4Init failed in SetKeys");
+                CI_MSG("Arc4Init failed in SetKeys");
                 return ASYNC_INIT_E;
             }
         }
         if (dec) {
             if (wc_Arc4Init(dec->arc4, heap, devId) != 0) {
-                WOLFSSL_MSG("Arc4Init failed in SetKeys");
+                CI_MSG("Arc4Init failed in SetKeys");
                 return ASYNC_INIT_E;
             }
         }
 
-        if (side == WOLFSSL_CLIENT_END) {
+        if (side == CI_CLIENT_END) {
             if (enc)
                 wc_Arc4SetKey(enc->arc4, keys->client_write_key, sz);
             if (dec)
@@ -2433,14 +2433,14 @@ static int SetKeys(Ciphers* enc, Ciphers* dec, Keys* keys, CipherSpecs* specs,
         #error MAX_WRITE_IV_SZ is too small for ChaCha20
     #endif
 
-    if (specs->bulk_cipher_algorithm == wolfssl_chacha) {
+    if (specs->bulk_cipher_algorithm == ci_chacha) {
         int chachaRet;
         if (enc && enc->chacha == NULL)
             enc->chacha =
                     (ChaCha*)XMALLOC(sizeof(ChaCha), heap, DYNAMIC_TYPE_CIPHER);
         if (enc && enc->chacha == NULL)
             return MEMORY_E;
-    #ifdef WOLFSSL_CHECK_MEM_ZERO
+    #ifdef CI_CHECK_MEM_ZERO
         if (enc) {
             wc_MemZero_Add("SSL keys enc chacha", enc->chacha, sizeof(ChaCha));
         }
@@ -2450,12 +2450,12 @@ static int SetKeys(Ciphers* enc, Ciphers* dec, Keys* keys, CipherSpecs* specs,
                     (ChaCha*)XMALLOC(sizeof(ChaCha), heap, DYNAMIC_TYPE_CIPHER);
         if (dec && dec->chacha == NULL)
             return MEMORY_E;
-    #ifdef WOLFSSL_CHECK_MEM_ZERO
+    #ifdef CI_CHECK_MEM_ZERO
         if (dec) {
             wc_MemZero_Add("SSL keys dec chacha", dec->chacha, sizeof(ChaCha));
         }
     #endif
-        if (side == WOLFSSL_CLIENT_END) {
+        if (side == CI_CLIENT_END) {
             if (enc) {
                 chachaRet = wc_Chacha_SetKey(enc->chacha, keys->client_write_key,
                                           specs->key_size);
@@ -2501,7 +2501,7 @@ static int SetKeys(Ciphers* enc, Ciphers* dec, Keys* keys, CipherSpecs* specs,
         #error MAX_WRITE_IV_SZ too small for 3DES
     #endif
 
-    if (specs->bulk_cipher_algorithm == wolfssl_triple_des) {
+    if (specs->bulk_cipher_algorithm == ci_triple_des) {
         int desRet = 0;
 
         if (enc) {
@@ -2521,18 +2521,18 @@ static int SetKeys(Ciphers* enc, Ciphers* dec, Keys* keys, CipherSpecs* specs,
 
         if (enc) {
             if (wc_Des3Init(enc->des3, heap, devId) != 0) {
-                WOLFSSL_MSG("Des3Init failed in SetKeys");
+                CI_MSG("Des3Init failed in SetKeys");
                 return ASYNC_INIT_E;
             }
         }
         if (dec) {
             if (wc_Des3Init(dec->des3, heap, devId) != 0) {
-                WOLFSSL_MSG("Des3Init failed in SetKeys");
+                CI_MSG("Des3Init failed in SetKeys");
                 return ASYNC_INIT_E;
             }
         }
 
-        if (side == WOLFSSL_CLIENT_END) {
+        if (side == CI_CLIENT_END) {
             if (enc) {
                 desRet = wc_Des3_SetKey(enc->des3, keys->client_write_key,
                                      keys->client_write_IV, DES_ENCRYPTION);
@@ -2569,7 +2569,7 @@ static int SetKeys(Ciphers* enc, Ciphers* dec, Keys* keys, CipherSpecs* specs,
         #error MAX_WRITE_IV_SZ too small for AES
     #endif
 
-    if (specs->bulk_cipher_algorithm == wolfssl_aes) {
+    if (specs->bulk_cipher_algorithm == ci_aes) {
         int aesRet = 0;
 
         if (enc) {
@@ -2596,18 +2596,18 @@ static int SetKeys(Ciphers* enc, Ciphers* dec, Keys* keys, CipherSpecs* specs,
         }
         if (enc) {
             if (wc_AesInit(enc->aes, heap, devId) != 0) {
-                WOLFSSL_MSG("AesInit failed in SetKeys");
+                CI_MSG("AesInit failed in SetKeys");
                 return ASYNC_INIT_E;
             }
         }
         if (dec) {
             if (wc_AesInit(dec->aes, heap, devId) != 0) {
-                WOLFSSL_MSG("AesInit failed in SetKeys");
+                CI_MSG("AesInit failed in SetKeys");
                 return ASYNC_INIT_E;
             }
         }
 
-        if (side == WOLFSSL_CLIENT_END) {
+        if (side == CI_CLIENT_END) {
             if (enc) {
                 aesRet = wc_AesSetKey(enc->aes, keys->client_write_key,
                                    specs->key_size, keys->client_write_IV,
@@ -2654,7 +2654,7 @@ static int SetKeys(Ciphers* enc, Ciphers* dec, Keys* keys, CipherSpecs* specs,
         #error MAX_WRITE_IV_SZ too small for AESGCM
     #endif
 
-    if (specs->bulk_cipher_algorithm == wolfssl_aes_gcm) {
+    if (specs->bulk_cipher_algorithm == ci_aes_gcm) {
         int gcmRet;
 
         if (enc) {
@@ -2682,18 +2682,18 @@ static int SetKeys(Ciphers* enc, Ciphers* dec, Keys* keys, CipherSpecs* specs,
 
         if (enc) {
             if (wc_AesInit(enc->aes, heap, devId) != 0) {
-                WOLFSSL_MSG("AesInit failed in SetKeys");
+                CI_MSG("AesInit failed in SetKeys");
                 return ASYNC_INIT_E;
             }
         }
         if (dec) {
             if (wc_AesInit(dec->aes, heap, devId) != 0) {
-                WOLFSSL_MSG("AesInit failed in SetKeys");
+                CI_MSG("AesInit failed in SetKeys");
                 return ASYNC_INIT_E;
             }
         }
 
-        if (side == WOLFSSL_CLIENT_END) {
+        if (side == CI_CLIENT_END) {
             if (enc) {
                 gcmRet = wc_AesGcmSetKey(enc->aes, keys->client_write_key,
                                       specs->key_size);
@@ -2762,7 +2762,7 @@ static int SetKeys(Ciphers* enc, Ciphers* dec, Keys* keys, CipherSpecs* specs,
         #error MAX_WRITE_IV_SZ too small for AESCCM
     #endif
 
-    if (specs->bulk_cipher_algorithm == wolfssl_aes_ccm) {
+    if (specs->bulk_cipher_algorithm == ci_aes_ccm) {
         int CcmRet;
 
         if (enc) {
@@ -2789,18 +2789,18 @@ static int SetKeys(Ciphers* enc, Ciphers* dec, Keys* keys, CipherSpecs* specs,
 
         if (enc) {
             if (wc_AesInit(enc->aes, heap, devId) != 0) {
-                WOLFSSL_MSG("AesInit failed in SetKeys");
+                CI_MSG("AesInit failed in SetKeys");
                 return ASYNC_INIT_E;
             }
         }
         if (dec) {
             if (wc_AesInit(dec->aes, heap, devId) != 0) {
-                WOLFSSL_MSG("AesInit failed in SetKeys");
+                CI_MSG("AesInit failed in SetKeys");
                 return ASYNC_INIT_E;
             }
         }
 
-        if (side == WOLFSSL_CLIENT_END) {
+        if (side == CI_CLIENT_END) {
             if (enc) {
                 CcmRet = wc_AesCcmSetKey(enc->aes, keys->client_write_key,
                                          specs->key_size);
@@ -2871,7 +2871,7 @@ static int SetKeys(Ciphers* enc, Ciphers* dec, Keys* keys, CipherSpecs* specs,
         #error MAX_WRITE_IV_SZ too small for AES
     #endif
 
-    if (specs->bulk_cipher_algorithm == wolfssl_aria_gcm) {
+    if (specs->bulk_cipher_algorithm == ci_aria_gcm) {
         int ret = 0;
         MC_ALGID algo;
 
@@ -2886,7 +2886,7 @@ static int SetKeys(Ciphers* enc, Ciphers* dec, Keys* keys, CipherSpecs* specs,
                 algo = MC_ALGID_ARIA_256BITKEY;
                 break;
             default:
-                return WOLFSSL_NOT_IMPLEMENTED; /* This should never happen */
+                return CI_NOT_IMPLEMENTED; /* This should never happen */
         }
 
         if (enc) {
@@ -2900,7 +2900,7 @@ static int SetKeys(Ciphers* enc, Ciphers* dec, Keys* keys, CipherSpecs* specs,
 
             XMEMSET(enc->aria, 0, sizeof(wc_Aria));
             if (wc_AriaInitCrypt(enc->aria, algo) != 0) {
-                WOLFSSL_MSG("AriaInit failed in SetKeys");
+                CI_MSG("AriaInit failed in SetKeys");
                 return ASYNC_INIT_E;
             }
         }
@@ -2915,12 +2915,12 @@ static int SetKeys(Ciphers* enc, Ciphers* dec, Keys* keys, CipherSpecs* specs,
 
             XMEMSET(dec->aria, 0, sizeof(wc_Aria));
             if (wc_AriaInitCrypt(dec->aria, algo) != 0) {
-                WOLFSSL_MSG("AriaInit failed in SetKeys");
+                CI_MSG("AriaInit failed in SetKeys");
                 return ASYNC_INIT_E;
             }
         }
 
-        if (side == WOLFSSL_CLIENT_END) {
+        if (side == CI_CLIENT_END) {
             if (enc) {
                 ret = wc_AriaSetKey(enc->aria, keys->client_write_key);
                 if (ret != 0) return ret;
@@ -2971,7 +2971,7 @@ static int SetKeys(Ciphers* enc, Ciphers* dec, Keys* keys, CipherSpecs* specs,
         #error MAX_WRITE_IV_SZ too small for CAMELLIA
     #endif
 
-    if (specs->bulk_cipher_algorithm == wolfssl_camellia) {
+    if (specs->bulk_cipher_algorithm == ci_camellia) {
         int camRet;
 
         if (enc && enc->cam == NULL)
@@ -2986,7 +2986,7 @@ static int SetKeys(Ciphers* enc, Ciphers* dec, Keys* keys, CipherSpecs* specs,
         if (dec && dec->cam == NULL)
             return MEMORY_E;
 
-        if (side == WOLFSSL_CLIENT_END) {
+        if (side == CI_CLIENT_END) {
             if (enc) {
                 camRet = wc_CamelliaSetKey(enc->cam, keys->client_write_key,
                                         specs->key_size, keys->client_write_IV);
@@ -3017,13 +3017,13 @@ static int SetKeys(Ciphers* enc, Ciphers* dec, Keys* keys, CipherSpecs* specs,
     }
 #endif /* HAVE_CAMELLIA */
 
-#ifdef WOLFSSL_SM4_CBC
+#ifdef CI_SM4_CBC
     /* check that buffer sizes are sufficient */
     #if (MAX_WRITE_IV_SZ < 16) /* AES_IV_SIZE */
         #error MAX_WRITE_IV_SZ too small for SM4_CBC
     #endif
 
-    if (specs->bulk_cipher_algorithm == wolfssl_sm4_cbc) {
+    if (specs->bulk_cipher_algorithm == ci_sm4_cbc) {
         int sm4Ret = 0;
 
         if (enc) {
@@ -3054,18 +3054,18 @@ static int SetKeys(Ciphers* enc, Ciphers* dec, Keys* keys, CipherSpecs* specs,
         }
         if (enc) {
             if (wc_Sm4Init(enc->sm4, heap, devId) != 0) {
-                WOLFSSL_MSG("Sm4Init failed in SetKeys");
+                CI_MSG("Sm4Init failed in SetKeys");
                 return ASYNC_INIT_E;
             }
         }
         if (dec) {
             if (wc_Sm4Init(dec->sm4, heap, devId) != 0) {
-                WOLFSSL_MSG("Sm4Init failed in SetKeys");
+                CI_MSG("Sm4Init failed in SetKeys");
                 return ASYNC_INIT_E;
             }
         }
 
-        if (side == WOLFSSL_CLIENT_END) {
+        if (side == CI_CLIENT_END) {
             if (enc) {
                 sm4Ret = wc_Sm4SetKey(enc->sm4, keys->client_write_key,
                     specs->key_size);
@@ -3102,9 +3102,9 @@ static int SetKeys(Ciphers* enc, Ciphers* dec, Keys* keys, CipherSpecs* specs,
         if (dec)
             dec->setup = 1;
     }
-#endif /* WOLFSSL_SM4_CBC */
+#endif /* CI_SM4_CBC */
 
-#ifdef WOLFSSL_SM4_GCM
+#ifdef CI_SM4_GCM
     /* check that buffer sizes are sufficient */
     #if (AEAD_MAX_IMP_SZ < 4) /* SM4-GCM_IMP_IV_SZ */
         #error AEAD_MAX_IMP_SZ too small for SM4-GCM
@@ -3116,7 +3116,7 @@ static int SetKeys(Ciphers* enc, Ciphers* dec, Keys* keys, CipherSpecs* specs,
         #error MAX_WRITE_IV_SZ too small for SM4-GCM
     #endif
 
-    if (specs->bulk_cipher_algorithm == wolfssl_sm4_gcm) {
+    if (specs->bulk_cipher_algorithm == ci_sm4_gcm) {
         int gcmRet;
 
         if (enc) {
@@ -3146,18 +3146,18 @@ static int SetKeys(Ciphers* enc, Ciphers* dec, Keys* keys, CipherSpecs* specs,
 
         if (enc) {
             if (wc_Sm4Init(enc->sm4, heap, devId) != 0) {
-                WOLFSSL_MSG("Sm4Init failed in SetKeys");
+                CI_MSG("Sm4Init failed in SetKeys");
                 return ASYNC_INIT_E;
             }
         }
         if (dec) {
             if (wc_Sm4Init(dec->sm4, heap, devId) != 0) {
-                WOLFSSL_MSG("Sm4Init failed in SetKeys");
+                CI_MSG("Sm4Init failed in SetKeys");
                 return ASYNC_INIT_E;
             }
         }
 
-        if (side == WOLFSSL_CLIENT_END) {
+        if (side == CI_CLIENT_END) {
             if (enc) {
                 gcmRet = wc_Sm4GcmSetKey(enc->sm4, keys->client_write_key,
                                       specs->key_size);
@@ -3194,9 +3194,9 @@ static int SetKeys(Ciphers* enc, Ciphers* dec, Keys* keys, CipherSpecs* specs,
         if (dec)
             dec->setup = 1;
     }
-#endif /* WOLFSSL_SM4_GCM */
+#endif /* CI_SM4_GCM */
 
-#ifdef WOLFSSL_SM4_CCM
+#ifdef CI_SM4_CCM
     /* check that buffer sizes are sufficient (CCM is same size as GCM) */
     #if (AEAD_MAX_IMP_SZ < 4) /* SM4-CCM_IMP_IV_SZ */
         #error AEAD_MAX_IMP_SZ too small for SM4-CCM
@@ -3208,7 +3208,7 @@ static int SetKeys(Ciphers* enc, Ciphers* dec, Keys* keys, CipherSpecs* specs,
         #error MAX_WRITE_IV_SZ too small for SM4-CCM
     #endif
 
-    if (specs->bulk_cipher_algorithm == wolfssl_sm4_ccm) {
+    if (specs->bulk_cipher_algorithm == ci_sm4_ccm) {
         int CcmRet;
 
         if (enc) {
@@ -3237,18 +3237,18 @@ static int SetKeys(Ciphers* enc, Ciphers* dec, Keys* keys, CipherSpecs* specs,
 
         if (enc) {
             if (wc_Sm4Init(enc->sm4, heap, devId) != 0) {
-                WOLFSSL_MSG("Sm4Init failed in SetKeys");
+                CI_MSG("Sm4Init failed in SetKeys");
                 return ASYNC_INIT_E;
             }
         }
         if (dec) {
             if (wc_Sm4Init(dec->sm4, heap, devId) != 0) {
-                WOLFSSL_MSG("Sm4Init failed in SetKeys");
+                CI_MSG("Sm4Init failed in SetKeys");
                 return ASYNC_INIT_E;
             }
         }
 
-        if (side == WOLFSSL_CLIENT_END) {
+        if (side == CI_CLIENT_END) {
             if (enc) {
                 CcmRet = wc_Sm4SetKey(enc->sm4, keys->client_write_key,
                                       specs->key_size);
@@ -3293,11 +3293,11 @@ static int SetKeys(Ciphers* enc, Ciphers* dec, Keys* keys, CipherSpecs* specs,
         if (dec)
             dec->setup = 1;
     }
-#endif /* WOLFSSL_SM4_CCM */
+#endif /* CI_SM4_CCM */
 
 #ifdef HAVE_NULL_CIPHER
-    if (specs->bulk_cipher_algorithm == wolfssl_cipher_null) {
-    #ifdef WOLFSSL_TLS13
+    if (specs->bulk_cipher_algorithm == ci_cipher_null) {
+    #ifdef CI_TLS13
         if (tls13) {
             int hmacRet;
             int hashType = WC_HASH_TYPE_NONE;
@@ -3322,7 +3322,7 @@ static int SetKeys(Ciphers* enc, Ciphers* dec, Keys* keys, CipherSpecs* specs,
 
             if (enc) {
                 if (wc_HmacInit(enc->hmac, heap, devId) != 0) {
-                    WOLFSSL_MSG("HmacInit failed in SetKeys");
+                    CI_MSG("HmacInit failed in SetKeys");
                     XFREE(enc->hmac, heap, DYNAMIC_TYPE_CIPHER);
                     enc->hmac = NULL;
                     return ASYNC_INIT_E;
@@ -3338,14 +3338,14 @@ static int SetKeys(Ciphers* enc, Ciphers* dec, Keys* keys, CipherSpecs* specs,
 
             if (dec) {
                 if (wc_HmacInit(dec->hmac, heap, devId) != 0) {
-                    WOLFSSL_MSG("HmacInit failed in SetKeys");
+                    CI_MSG("HmacInit failed in SetKeys");
                     XFREE(dec->hmac, heap, DYNAMIC_TYPE_CIPHER);
                     dec->hmac = NULL;
                     return ASYNC_INIT_E;
                 }
             }
 
-            if (side == WOLFSSL_CLIENT_END) {
+            if (side == CI_CLIENT_END) {
                 if (enc) {
                     XMEMCPY(keys->aead_enc_imp_IV, keys->client_write_IV,
                             HMAC_NONCE_SZ);
@@ -3418,7 +3418,7 @@ static int SetAuthKeys(OneTimeAuth* authentication, Keys* keys,
                 (Poly1305*)XMALLOC(sizeof(Poly1305), heap, DYNAMIC_TYPE_CIPHER);
         if (authentication && authentication->poly1305 == NULL)
             return MEMORY_E;
-    #ifdef WOLFSSL_CHECK_MEM_ZERO
+    #ifdef CI_CHECK_MEM_ZERO
         wc_MemZero_Add("SSL auth keys poly1305", authentication->poly1305,
             sizeof(Poly1305));
     #endif
@@ -3460,11 +3460,11 @@ static void CacheStatusPP(SecureRenegotiation* cache)
             break;
 
         case SCR_CACHE_COMPLETE:
-            WOLFSSL_MSG("SCR Cache state Complete");
+            CI_MSG("SCR Cache state Complete");
             break;
 
         default:
-            WOLFSSL_MSG("Unknown cache state!!");
+            CI_MSG("Unknown cache state!!");
     }
 }
 #endif /* HAVE_SECURE_RENEGOTIATION */
@@ -3474,7 +3474,7 @@ static void CacheStatusPP(SecureRenegotiation* cache)
  * note: use wc_encrypt to avoid shadowing global encrypt
  * declared in unistd.h
  */
-int SetKeysSide(WOLFSSL* ssl, enum encrypt_side side)
+int SetKeysSide(CI* ssl, enum encrypt_side side)
 {
     int ret, copy = 0;
     Ciphers* wc_encrypt = NULL;
@@ -3487,7 +3487,7 @@ int SetKeysSide(WOLFSSL* ssl, enum encrypt_side side)
     if (ssl->secure_renegotiation &&
             ssl->secure_renegotiation->cache_status != SCR_CACHE_NULL) {
         keys = &ssl->secure_renegotiation->tmp_keys;
-#ifdef WOLFSSL_DTLS
+#ifdef CI_DTLS
         /* For DTLS, copy is done in StoreKeys */
         if (!ssl->options.dtls)
 #endif
@@ -3497,46 +3497,46 @@ int SetKeysSide(WOLFSSL* ssl, enum encrypt_side side)
 
     switch (side) {
         case ENCRYPT_SIDE_ONLY:
-#ifdef WOLFSSL_DEBUG_TLS
-            WOLFSSL_MSG("Provisioning ENCRYPT key");
-            if (ssl->options.side == WOLFSSL_CLIENT_END) {
-                WOLFSSL_BUFFER(keys->client_write_key, ssl->specs.key_size);
+#ifdef CI_DEBUG_TLS
+            CI_MSG("Provisioning ENCRYPT key");
+            if (ssl->options.side == CI_CLIENT_END) {
+                CI_BUFFER(keys->client_write_key, ssl->specs.key_size);
             }
             else {
-                WOLFSSL_BUFFER(keys->server_write_key, ssl->specs.key_size);
+                CI_BUFFER(keys->server_write_key, ssl->specs.key_size);
             }
 #endif
             wc_encrypt = &ssl->encrypt;
             break;
 
         case DECRYPT_SIDE_ONLY:
-#ifdef WOLFSSL_DEBUG_TLS
-            WOLFSSL_MSG("Provisioning DECRYPT key");
-            if (ssl->options.side == WOLFSSL_CLIENT_END) {
-                WOLFSSL_BUFFER(keys->server_write_key, ssl->specs.key_size);
+#ifdef CI_DEBUG_TLS
+            CI_MSG("Provisioning DECRYPT key");
+            if (ssl->options.side == CI_CLIENT_END) {
+                CI_BUFFER(keys->server_write_key, ssl->specs.key_size);
             }
             else {
-                WOLFSSL_BUFFER(keys->client_write_key, ssl->specs.key_size);
+                CI_BUFFER(keys->client_write_key, ssl->specs.key_size);
             }
 #endif
             wc_decrypt = &ssl->decrypt;
             break;
 
         case ENCRYPT_AND_DECRYPT_SIDE:
-#ifdef WOLFSSL_DEBUG_TLS
-            WOLFSSL_MSG("Provisioning ENCRYPT key");
-            if (ssl->options.side == WOLFSSL_CLIENT_END) {
-                WOLFSSL_BUFFER(keys->client_write_key, ssl->specs.key_size);
+#ifdef CI_DEBUG_TLS
+            CI_MSG("Provisioning ENCRYPT key");
+            if (ssl->options.side == CI_CLIENT_END) {
+                CI_BUFFER(keys->client_write_key, ssl->specs.key_size);
             }
             else {
-                WOLFSSL_BUFFER(keys->server_write_key, ssl->specs.key_size);
+                CI_BUFFER(keys->server_write_key, ssl->specs.key_size);
             }
-            WOLFSSL_MSG("Provisioning DECRYPT key");
-            if (ssl->options.side == WOLFSSL_CLIENT_END) {
-                WOLFSSL_BUFFER(keys->server_write_key, ssl->specs.key_size);
+            CI_MSG("Provisioning DECRYPT key");
+            if (ssl->options.side == CI_CLIENT_END) {
+                CI_BUFFER(keys->server_write_key, ssl->specs.key_size);
             }
             else {
-                WOLFSSL_BUFFER(keys->client_write_key, ssl->specs.key_size);
+                CI_BUFFER(keys->client_write_key, ssl->specs.key_size);
             }
 #endif
             wc_encrypt = &ssl->encrypt;
@@ -3548,7 +3548,7 @@ int SetKeysSide(WOLFSSL* ssl, enum encrypt_side side)
     }
 
 #ifdef HAVE_ONE_TIME_AUTH
-    if (!ssl->auth.setup && ssl->specs.bulk_cipher_algorithm == wolfssl_chacha){
+    if (!ssl->auth.setup && ssl->specs.bulk_cipher_algorithm == ci_chacha){
         ret = SetAuthKeys(&ssl->auth, keys, &ssl->specs, ssl->heap, ssl->devId);
         if (ret != 0)
            return ret;
@@ -3558,7 +3558,7 @@ int SetKeysSide(WOLFSSL* ssl, enum encrypt_side side)
 #if !defined(NO_CERTS) && defined(HAVE_PK_CALLBACKS)
     ret = PROTOCOLCB_UNAVAILABLE;
     if (ssl->ctx->EncryptKeysCb) {
-        void* ctx = wolfSSL_GetEncryptKeysCtx(ssl);
+        void* ctx = cI_GetEncryptKeysCtx(ssl);
         ret = ssl->ctx->EncryptKeysCb(ssl, ctx);
     }
     if (!ssl->ctx->EncryptKeysCb ||
@@ -3569,18 +3569,18 @@ int SetKeysSide(WOLFSSL* ssl, enum encrypt_side side)
                       ssl->heap, ssl->devId, ssl->rng, ssl->options.tls1_3);
     }
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ret == 0 && ssl->options.dtls && IsAtLeastTLSv1_3(ssl->version))
         ret = Dtls13SetRecordNumberKeys(ssl, side);
-#endif /* WOLFSSL_DTLS13 */
-#ifdef WOLFSSL_QUIC
-    if (ret == 0 && WOLFSSL_IS_QUIC(ssl)) {
-        ret = wolfSSL_quic_keys_active(ssl, side);
+#endif /* CI_DTLS13 */
+#ifdef CI_QUIC
+    if (ret == 0 && CI_IS_QUIC(ssl)) {
+        ret = cI_quic_keys_active(ssl, side);
     }
-#endif /* WOLFSSL_QUIC */
+#endif /* CI_QUIC */
 
 #ifdef HAVE_SECURE_RENEGOTIATION
-#ifdef WOLFSSL_DTLS
+#ifdef CI_DTLS
     if (ret == 0 && ssl->options.dtls && !ssl->options.tls1_3) {
         if (wc_encrypt)
             wc_encrypt->src = keys == &ssl->keys ? KEYS : SCR;
@@ -3598,13 +3598,13 @@ int SetKeysSide(WOLFSSL* ssl, enum encrypt_side side)
         if (keys == &ssl->keys)
             return BAD_FUNC_ARG;
 
-        if (ssl->options.side == WOLFSSL_CLIENT_END && wc_encrypt)
+        if (ssl->options.side == CI_CLIENT_END && wc_encrypt)
             clientCopy = 1;
-        else if (ssl->options.side == WOLFSSL_SERVER_END && wc_decrypt)
+        else if (ssl->options.side == CI_SERVER_END && wc_decrypt)
             clientCopy = 1;
 
         if (clientCopy) {
-    #ifndef WOLFSSL_AEAD_ONLY
+    #ifndef CI_AEAD_ONLY
             XMEMCPY(ssl->keys.client_write_MAC_secret,
                     keys->client_write_MAC_secret, WC_MAX_DIGEST_SIZE);
     #endif
@@ -3613,7 +3613,7 @@ int SetKeysSide(WOLFSSL* ssl, enum encrypt_side side)
             XMEMCPY(ssl->keys.client_write_IV,
                     keys->client_write_IV, MAX_WRITE_IV_SZ);
         } else {
-    #ifndef WOLFSSL_AEAD_ONLY
+    #ifndef CI_AEAD_ONLY
             XMEMCPY(ssl->keys.server_write_MAC_secret,
                     keys->server_write_MAC_secret, WC_MAX_DIGEST_SIZE);
     #endif
@@ -3632,7 +3632,7 @@ int SetKeysSide(WOLFSSL* ssl, enum encrypt_side side)
                             AEAD_MAX_EXP_SZ);
 
                     /* Initialize encrypt implicit IV by encrypt side */
-                    if (ssl->options.side == WOLFSSL_CLIENT_END) {
+                    if (ssl->options.side == CI_CLIENT_END) {
                         XMEMCPY(ssl->keys.aead_enc_imp_IV,
                                 keys->client_write_IV, AEAD_MAX_IMP_SZ);
                     } else {
@@ -3648,7 +3648,7 @@ int SetKeysSide(WOLFSSL* ssl, enum encrypt_side side)
             #ifdef HAVE_AEAD
                 if (ssl->specs.cipher_type == aead) {
                     /* Initialize decrypt implicit IV by decrypt side */
-                    if (ssl->options.side == WOLFSSL_SERVER_END) {
+                    if (ssl->options.side == CI_SERVER_END) {
                         XMEMCPY(ssl->keys.aead_dec_imp_IV,
                                 keys->client_write_IV, AEAD_MAX_IMP_SZ);
                     } else {
@@ -3667,12 +3667,12 @@ int SetKeysSide(WOLFSSL* ssl, enum encrypt_side side)
 
 
 /* TLS can call too */
-int StoreKeys(WOLFSSL* ssl, const byte* keyData, int side)
+int StoreKeys(CI* ssl, const byte* keyData, int side)
 {
     size_t sz;
     int i = 0;
     Keys* keys = &ssl->keys;
-#ifdef WOLFSSL_DTLS
+#ifdef CI_DTLS
     /* In case of DTLS, ssl->keys is updated here */
     int scr_copy = 0;
 #endif
@@ -3681,7 +3681,7 @@ int StoreKeys(WOLFSSL* ssl, const byte* keyData, int side)
     if (ssl->secure_renegotiation &&
             ssl->secure_renegotiation->cache_status == SCR_CACHE_NEEDED) {
         keys = &ssl->secure_renegotiation->tmp_keys;
-#ifdef WOLFSSL_DTLS
+#ifdef CI_DTLS
         if (ssl->options.dtls) {
             /* epoch is incremented after StoreKeys is called */
             ssl->secure_renegotiation->tmp_keys.dtls_epoch = ssl->keys.dtls_epoch + 1;
@@ -3696,14 +3696,14 @@ int StoreKeys(WOLFSSL* ssl, const byte* keyData, int side)
     }
 #endif /* HAVE_SECURE_RENEGOTIATION */
 
-#ifdef WOLFSSL_MULTICAST
+#ifdef CI_MULTICAST
     if (ssl->options.haveMcast) {
         /* Use the same keys for encrypt and decrypt. */
         if (ssl->specs.cipher_type != aead) {
             sz = ssl->specs.hash_size;
-    #ifndef WOLFSSL_AEAD_ONLY
+    #ifndef CI_AEAD_ONLY
 
-    #ifdef WOLFSSL_DTLS
+    #ifdef CI_DTLS
             if (scr_copy) {
                 XMEMCPY(ssl->keys.client_write_MAC_secret,
                         keys->client_write_MAC_secret, sz);
@@ -3717,7 +3717,7 @@ int StoreKeys(WOLFSSL* ssl, const byte* keyData, int side)
             i += (int)sz;
         }
         sz = ssl->specs.key_size;
-    #ifdef WOLFSSL_DTLS
+    #ifdef CI_DTLS
         if (scr_copy) {
             XMEMCPY(ssl->keys.client_write_key,
                     keys->client_write_key, sz);
@@ -3730,7 +3730,7 @@ int StoreKeys(WOLFSSL* ssl, const byte* keyData, int side)
         i += (int)sz;
 
         sz = ssl->specs.iv_size;
-    #ifdef WOLFSSL_DTLS
+    #ifdef CI_DTLS
         if (scr_copy) {
             XMEMCPY(ssl->keys.client_write_IV,
                     keys->client_write_IV, sz);
@@ -3744,7 +3744,7 @@ int StoreKeys(WOLFSSL* ssl, const byte* keyData, int side)
 #ifdef HAVE_AEAD
         if (ssl->specs.cipher_type == aead) {
             /* Initialize the AES-GCM/CCM explicit IV to a zero. */
-        #ifdef WOLFSSL_DTLS
+        #ifdef CI_DTLS
             if (scr_copy) {
                 XMEMCPY(ssl->keys.aead_exp_IV,
                         keys->aead_exp_IV, AEAD_MAX_EXP_SZ);
@@ -3756,13 +3756,13 @@ int StoreKeys(WOLFSSL* ssl, const byte* keyData, int side)
 
         return 0;
     }
-#endif /* WOLFSSL_MULTICAST */
+#endif /* CI_MULTICAST */
 
     if (ssl->specs.cipher_type != aead) {
         sz = ssl->specs.hash_size;
         if (side & PROVISION_CLIENT) {
-    #ifndef WOLFSSL_AEAD_ONLY
-        #ifdef WOLFSSL_DTLS
+    #ifndef CI_AEAD_ONLY
+        #ifdef CI_DTLS
             if (scr_copy)
                 XMEMCPY(ssl->keys.client_write_MAC_secret,
                         keys->client_write_MAC_secret, sz);
@@ -3772,8 +3772,8 @@ int StoreKeys(WOLFSSL* ssl, const byte* keyData, int side)
             i += (int)sz;
         }
         if (side & PROVISION_SERVER) {
-    #ifndef WOLFSSL_AEAD_ONLY
-        #ifdef WOLFSSL_DTLS
+    #ifndef CI_AEAD_ONLY
+        #ifdef CI_DTLS
             if (scr_copy)
                 XMEMCPY(ssl->keys.server_write_MAC_secret,
                         keys->server_write_MAC_secret, sz);
@@ -3785,7 +3785,7 @@ int StoreKeys(WOLFSSL* ssl, const byte* keyData, int side)
     }
     sz = ssl->specs.key_size;
     if (side & PROVISION_CLIENT) {
-    #ifdef WOLFSSL_DTLS
+    #ifdef CI_DTLS
         if (scr_copy)
             XMEMCPY(ssl->keys.client_write_key,
                     keys->client_write_key, sz);
@@ -3794,7 +3794,7 @@ int StoreKeys(WOLFSSL* ssl, const byte* keyData, int side)
         i += (int)sz;
     }
     if (side & PROVISION_SERVER) {
-    #ifdef WOLFSSL_DTLS
+    #ifdef CI_DTLS
         if (scr_copy)
             XMEMCPY(ssl->keys.server_write_key,
                     keys->server_write_key, sz);
@@ -3805,7 +3805,7 @@ int StoreKeys(WOLFSSL* ssl, const byte* keyData, int side)
 
     sz = ssl->specs.iv_size;
     if (side & PROVISION_CLIENT) {
-    #ifdef WOLFSSL_DTLS
+    #ifdef CI_DTLS
         if (scr_copy)
             XMEMCPY(ssl->keys.client_write_IV,
                     keys->client_write_IV, sz);
@@ -3814,7 +3814,7 @@ int StoreKeys(WOLFSSL* ssl, const byte* keyData, int side)
         i += (int)sz;
     }
     if (side & PROVISION_SERVER) {
-    #ifdef WOLFSSL_DTLS
+    #ifdef CI_DTLS
         if (scr_copy)
             XMEMCPY(ssl->keys.server_write_IV,
                     keys->server_write_IV, sz);
@@ -3825,7 +3825,7 @@ int StoreKeys(WOLFSSL* ssl, const byte* keyData, int side)
 #ifdef HAVE_AEAD
     if (ssl->specs.cipher_type == aead) {
         /* Initialize the AES-GCM/CCM explicit IV to a zero. */
-    #ifdef WOLFSSL_DTLS
+    #ifdef CI_DTLS
         if (scr_copy)
             XMEMMOVE(ssl->keys.aead_exp_IV,
                     keys->aead_exp_IV, AEAD_MAX_EXP_SZ);
@@ -3838,7 +3838,7 @@ int StoreKeys(WOLFSSL* ssl, const byte* keyData, int side)
 }
 
 #ifndef NO_OLD_TLS
-int DeriveKeys(WOLFSSL* ssl)
+int DeriveKeys(CI* ssl)
 {
     int    length = 2 * ssl->specs.hash_size +
                     2 * ssl->specs.key_size  +
@@ -3846,7 +3846,7 @@ int DeriveKeys(WOLFSSL* ssl)
     int    rounds = (length + WC_MD5_DIGEST_SIZE - 1 ) / WC_MD5_DIGEST_SIZE;
     int    ret = 0;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte*  shaOutput;
     byte*  md5Input;
     byte*  shaInput;
@@ -3862,7 +3862,7 @@ int DeriveKeys(WOLFSSL* ssl)
     wc_Sha sha[1];
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     shaOutput = (byte*)XMALLOC(WC_SHA_DIGEST_SIZE,
                                             NULL, DYNAMIC_TYPE_TMP_BUFFER);
     md5Input  = (byte*)XMALLOC(SECRET_LEN + WC_SHA_DIGEST_SIZE,
@@ -3931,7 +3931,7 @@ int DeriveKeys(WOLFSSL* ssl)
             ret = StoreKeys(ssl, keyData, PROVISION_CLIENT_SERVER);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(shaOutput, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     XFREE(md5Input,  NULL, DYNAMIC_TYPE_TMP_BUFFER);
     XFREE(shaInput,  NULL, DYNAMIC_TYPE_TMP_BUFFER);
@@ -3944,7 +3944,7 @@ int DeriveKeys(WOLFSSL* ssl)
 }
 
 
-static int CleanPreMaster(WOLFSSL* ssl)
+static int CleanPreMaster(CI* ssl)
 {
     int i, ret, sz = ssl->arrays->preMasterSz;
 
@@ -3967,13 +3967,13 @@ static int CleanPreMaster(WOLFSSL* ssl)
 
 
 /* Create and store the master secret see page 32, 6.1 */
-static int MakeSslMasterSecret(WOLFSSL* ssl)
+static int MakeSslMasterSecret(CI* ssl)
 {
     int    i, ret;
     word32 idx;
     word32 pmsSz = ssl->arrays->preMasterSz;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte*  shaOutput;
     byte*  md5Input;
     byte*  shaInput;
@@ -4001,7 +4001,7 @@ static int MakeSslMasterSecret(WOLFSSL* ssl)
     }
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     shaOutput = (byte*)XMALLOC(WC_SHA_DIGEST_SIZE,
                                             NULL, DYNAMIC_TYPE_TMP_BUFFER);
     md5Input  = (byte*)XMALLOC(ENCRYPT_LEN + WC_SHA_DIGEST_SIZE,
@@ -4080,7 +4080,7 @@ static int MakeSslMasterSecret(WOLFSSL* ssl)
             ret = DeriveKeys(ssl);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(shaOutput, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     XFREE(md5Input,  NULL, DYNAMIC_TYPE_TMP_BUFFER);
     XFREE(shaInput,  NULL, DYNAMIC_TYPE_TMP_BUFFER);
@@ -4099,13 +4099,13 @@ static int MakeSslMasterSecret(WOLFSSL* ssl)
 
 
 /* Master wrapper, doesn't use SSL stack space in TLS mode */
-int MakeMasterSecret(WOLFSSL* ssl)
+int MakeMasterSecret(CI* ssl)
 {
     /* append secret to premaster : premaster | SerSi | CliSi */
 #ifndef NO_OLD_TLS
     if (ssl->options.tls) return MakeTlsMasterSecret(ssl);
     return MakeSslMasterSecret(ssl);
-#elif !defined(WOLFSSL_NO_TLS12) && !defined(NO_TLS)
+#elif !defined(CI_NO_TLS12) && !defined(NO_TLS)
     return MakeTlsMasterSecret(ssl);
 #else
     (void)ssl;

@@ -1,15 +1,15 @@
 /* renesas_tsip_util.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -18,30 +18,30 @@
  * along with this program; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1335, USA
  */
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_RENESAS_TSIP)
+#if defined(CI_RENESAS_TSIP)
 
-#include <wolfssl/wolfcrypt/wc_port.h>
-#include <wolfssl/wolfcrypt/types.h>
-#include <wolfssl/wolfcrypt/asn.h>
-#include <wolfssl/wolfcrypt/memory.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/aes.h>
+#include <ci/wolfcrypt/wc_port.h>
+#include <ci/wolfcrypt/types.h>
+#include <ci/wolfcrypt/asn.h>
+#include <ci/wolfcrypt/memory.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/aes.h>
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
-#ifndef WOLFSSL_RENESAS_TSIP_CRYPTONLY
-    #include <wolfssl/ssl.h>
-    #include <wolfssl/internal.h>
-    #include <wolfssl/error-ssl.h>
+#ifndef CI_RENESAS_TSIP_CRYPTONLY
+    #include <ci/ssl.h>
+    #include <ci/internal.h>
+    #include <ci/error-ssl.h>
 #endif
-#include <wolfssl/wolfcrypt/port/Renesas/renesas-tsip-crypt.h>
-#include <wolfssl/wolfcrypt/port/Renesas/renesas_cmn.h>
+#include <ci/wolfcrypt/port/Renesas/renesas-tsip-crypt.h>
+#include <ci/wolfcrypt/port/Renesas/renesas_cmn.h>
 
 #include <stdio.h>
 
@@ -60,69 +60,69 @@ typedef e_tsip_err_t (*shaHmacFinalFn)
 
 /* ./ca-cert.der.sign,  */
 /* expect to have these variables defined at user application */
-#if defined(WOLFSSL_RENESAS_TSIP) && (WOLFSSL_RENESAS_TSIP_VER>=109)
+#if defined(CI_RENESAS_TSIP) && (CI_RENESAS_TSIP_VER>=109)
 extern uint32_t     s_inst2[R_TSIP_SINST2_WORD_SIZE];
-#elif defined(WOLFSSL_RENESAS_TSIP) && (WOLFSSL_RENESAS_TSIP_VER>=106)
+#elif defined(CI_RENESAS_TSIP) && (CI_RENESAS_TSIP_VER>=106)
 extern uint32_t     s_flash[];
 extern uint32_t     s_inst1[R_TSIP_SINST_WORD_SIZE];
 #endif
 
-wolfSSL_Mutex       tsip_mutex;
+cI_Mutex       tsip_mutex;
 static int          tsip_CryptHwMutexInit_ = 0;
 static tsip_key_data g_user_key_info;
-struct WOLFSSL_HEAP_HINT*  tsip_heap_hint = NULL;
+struct CI_HEAP_HINT*  tsip_heap_hint = NULL;
 
 /* tsip only keep one encrypted ca public key */
-#if defined(WOLFSSL_RENESAS_TSIP_TLS)
+#if defined(CI_RENESAS_TSIP_TLS)
 static const byte*  ca_cert_sig = NULL;
 static uint32_t     g_encrypted_publicCA_key[R_TSIP_SINST_WORD_SIZE];
 
 /* index of CM table. must be global since renesas_common access it. */
 extern uint32_t     g_CAscm_Idx;
 
-#if defined(WOLFSSL_TLS13)
+#if defined(CI_TLS13)
 /* The server certificate verification label. */
 static const byte serverCertVfyLabel[TSIP_CERT_VFY_LABEL_SZ] =
     "TLS 1.3, server CertificateVerify";
 static const byte clientCertVfyLabel[TSIP_CERT_VFY_LABEL_SZ] =
     "TLS 1.3, client CertificateVerify";
-#endif /* WOLFSSL_TLS13 */
+#endif /* CI_TLS13 */
 
-#endif /* WOLFSSL_RENESAS_TSIP_TLS */
+#endif /* CI_RENESAS_TSIP_TLS */
 
 
 
-static int tsip_CryptHwMutexInit(wolfSSL_Mutex* mutex)
+static int tsip_CryptHwMutexInit(cI_Mutex* mutex)
 {
     return wc_InitMutex(mutex);
 }
 
-static int tsip_CryptHwMutexLock(wolfSSL_Mutex* mutex)
+static int tsip_CryptHwMutexLock(cI_Mutex* mutex)
 {
     return wc_LockMutex(mutex);
 }
 
-static int tsip_CryptHwMutexUnLock(wolfSSL_Mutex* mutex)
+static int tsip_CryptHwMutexUnLock(cI_Mutex* mutex)
 {
     return wc_UnLockMutex(mutex);
 }
 
-#if defined(WOLFSSL_RENESAS_TSIP_TLS)
+#if defined(CI_RENESAS_TSIP_TLS)
 /* Set client encrypted public key data.
  * parameters:
- * ssl      WOLFSSL object
+ * ssl      CI object
  * keyBuf  buffer holding wrapped key which Renesas key tool generated.
  * keyBufLen buffer length
  * keyType  0: RSA 2048bit, 1: RSA 4096bit, 2 ECC P256
  * return   0 on success, others on failure.
  */
-WOLFSSL_API int tsip_use_PublicKey_buffer_TLS(WOLFSSL* ssl,
+CI_API int tsip_use_PublicKey_buffer_TLS(CI* ssl,
                                 const char* keyBuf, int keyBufLen, int keyType)
 {
     int ret = 0;
     TsipUserCtx* tuc = NULL;
 
-    WOLFSSL_ENTER("tsip_use_PublicKey_buffer_TLS");
+    CI_ENTER("tsip_use_PublicKey_buffer_TLS");
 
     if (ssl == NULL
     || keyBuf == NULL || keyBufLen == 0) {
@@ -135,24 +135,24 @@ WOLFSSL_API int tsip_use_PublicKey_buffer_TLS(WOLFSSL* ssl,
         tuc->wrappedKeyType    = keyType;
     }
 
-    WOLFSSL_LEAVE("tsip_use_PublicKey_buffer", ret);
+    CI_LEAVE("tsip_use_PublicKey_buffer", ret);
     return ret;
 }
 /* Set client encrypted private key data.
  * parameters:
- * ssl      WOLFSSL object
+ * ssl      CI object
  * keyBuf  buffer holding wrapped key which Renesas key tool generated.
  * keyBufLen buffer length
  * keyType  0: RSA 2048bit, 1: RSA 4096bit, 2 ECC P256
  * return   0 on success, others on failure.
  */
-WOLFSSL_API int tsip_use_PrivateKey_buffer_TLS(struct WOLFSSL* ssl,
+CI_API int tsip_use_PrivateKey_buffer_TLS(struct CI* ssl,
                                 const char* keyBuf, int keyBufLen, int keyType)
 {
     int ret = 0;
     TsipUserCtx* tuc = NULL;
 
-    WOLFSSL_ENTER("tsip_use_PrivateKey_buffer_TLS");
+    CI_ENTER("tsip_use_PrivateKey_buffer_TLS");
 
     if (ssl == NULL || keyBuf == NULL || keyBufLen == 0 ) {
         ret = BAD_FUNC_ARG;
@@ -164,19 +164,19 @@ WOLFSSL_API int tsip_use_PrivateKey_buffer_TLS(struct WOLFSSL* ssl,
         tuc->wrappedKeyType    = keyType;
 
         /* store keyType as Id since Id capacity is 32 bytes */
-        ret = wolfSSL_use_PrivateKey_Id(ssl,
+        ret = cI_use_PrivateKey_Id(ssl,
                                 (const unsigned char*)keyBuf, 32, tuc->devId);
-        if (ret == WOLFSSL_SUCCESS) {
+        if (ret == CI_SUCCESS) {
             ret = 0;
         }
     }
 
-    WOLFSSL_LEAVE("tsip_use_PrivateKey_buffer_TLS", ret);
+    CI_LEAVE("tsip_use_PrivateKey_buffer_TLS", ret);
     return ret;
 }
-#endif /* WOLFSSL_RENESAS_TSIP_TLS */
+#endif /* CI_RENESAS_TSIP_TLS */
 
-#if defined(WOLFSSL_RENESAS_TSIP_CRYPTONLY)
+#if defined(CI_RENESAS_TSIP_CRYPTONLY)
 
 /* Set client encrypted public key data.
  * parameters:
@@ -186,13 +186,13 @@ WOLFSSL_API int tsip_use_PrivateKey_buffer_TLS(struct WOLFSSL* ssl,
  * keyType  0: RSA 2048bit, 1: RSA 4096bit, 2 ECC P256
  * return   0 on success, others on failure.
  */
-WOLFSSL_API int tsip_use_PublicKey_buffer_crypt(TsipUserCtx *uc,
+CI_API int tsip_use_PublicKey_buffer_crypt(TsipUserCtx *uc,
                                 const char* keyBuf, int keyBufLen, int keyType)
 {
     int ret = 0;
     TsipUserCtx* tuc = NULL;
 
-    WOLFSSL_ENTER("tsip_use_PublicKey_buffer_crypt");
+    CI_ENTER("tsip_use_PublicKey_buffer_crypt");
 
     if (uc == NULL || keyBuf == NULL || keyBufLen == 0) {
         ret = BAD_FUNC_ARG;
@@ -204,7 +204,7 @@ WOLFSSL_API int tsip_use_PublicKey_buffer_crypt(TsipUserCtx *uc,
         tuc->wrappedKeyType    = keyType;
     }
 
-    WOLFSSL_LEAVE("tsip_use_PublicKey_buffer_crypt", ret);
+    CI_LEAVE("tsip_use_PublicKey_buffer_crypt", ret);
     return ret;
 }
 /* Set client encrypted private key data.
@@ -215,13 +215,13 @@ WOLFSSL_API int tsip_use_PublicKey_buffer_crypt(TsipUserCtx *uc,
  * keyType  0: RSA 2048bit, 1: RSA 4096bit, 2 ECC P256
  * return   0 on success, others on failure.
  */
-WOLFSSL_API int tsip_use_PrivateKey_buffer_crypt(TsipUserCtx *uc,
+CI_API int tsip_use_PrivateKey_buffer_crypt(TsipUserCtx *uc,
                                 const char* keyBuf, int keyBufLen, int keyType)
 {
     int ret = 0;
     TsipUserCtx* tuc = NULL;
 
-    WOLFSSL_ENTER("tsip_use_PrivateKey_buffer_crypt");
+    CI_ENTER("tsip_use_PrivateKey_buffer_crypt");
 
     if (uc == NULL || keyBuf == NULL || keyBufLen == 0 ) {
         ret = BAD_FUNC_ARG;
@@ -233,12 +233,12 @@ WOLFSSL_API int tsip_use_PrivateKey_buffer_crypt(TsipUserCtx *uc,
         tuc->wrappedKeyType    = keyType;
     }
 
-    WOLFSSL_LEAVE("tsip_use_PrivateKey_buffer_crypt", ret);
+    CI_LEAVE("tsip_use_PrivateKey_buffer_crypt", ret);
     return ret;
 }
-#endif /* WOLFSSL_RENESAS_TSIP_CRYPTONLY */
+#endif /* CI_RENESAS_TSIP_CRYPTONLY */
 
-#ifdef WOLFSSL_RENESAS_TSIP_TLS
+#ifdef CI_RENESAS_TSIP_TLS
 
 /* Obsolete function. Use tsip_use_PrivateKey_buffer instead.
  * Set client encrypted private key data.
@@ -247,18 +247,18 @@ WOLFSSL_API int tsip_use_PrivateKey_buffer_crypt(TsipUserCtx *uc,
  * keyType  0: RSA 2048bit, 1: RSA 4096bit, 2 ECC P256
  * return   0 on success, others on failure.
  */
-WOLFSSL_API int  tsip_set_clientPrivateKeyEnc(const byte* encKey, int keyType)
+CI_API int  tsip_set_clientPrivateKeyEnc(const byte* encKey, int keyType)
 {
     int ret = 0;
 
-    WOLFSSL_ENTER("tsip_set_clientPrivateKeyEnc");
+    CI_ENTER("tsip_set_clientPrivateKeyEnc");
 
     if (ret == 0) {
         g_user_key_info.encrypted_user_private_key      = (uint8_t*)encKey;
         g_user_key_info.encrypted_user_private_key_type = keyType;
     }
 
-    WOLFSSL_LEAVE("tsip_set_clientPrivateKeyEnc", ret);
+    CI_LEAVE("tsip_set_clientPrivateKeyEnc", ret);
     return ret;
 }
 
@@ -266,7 +266,7 @@ WOLFSSL_API int  tsip_set_clientPrivateKeyEnc(const byte* encKey, int keyType)
 /*  Flush raw handshake messages in MsgBag
  *
  */
-static void tsipFlushMessages(struct WOLFSSL* ssl)
+static void tsipFlushMessages(struct CI* ssl)
 {
     TsipUserCtx* tuc = NULL;
     MsgBag* bag = NULL;
@@ -288,7 +288,7 @@ static void tsipFlushMessages(struct WOLFSSL* ssl)
 
 
 
-WOLFSSL_LOCAL int tsip_TlsCleanup(struct WOLFSSL* ssl)
+CI_LOCAL int tsip_TlsCleanup(struct CI* ssl)
 {
     int ret = 0;
     TsipUserCtx* tuc = NULL;
@@ -309,14 +309,14 @@ WOLFSSL_LOCAL int tsip_TlsCleanup(struct WOLFSSL* ssl)
 
 
 
-#if defined(WOLFSSL_TLS13)
+#if defined(CI_TLS13)
 /* generate ECC P265 key pair for ECDHE.
  * generated public key is stored in KeyShareEntry.pubkey and private key is
  * stored in TsipUserCtx.EcdhPrivKey13Idx as tsip specific format.
  * return 0 on success, CRYPTOCB_UNAVAILABLE when tsip can not handle and is
  * expecting to fallback to S/W, other negative values on error.
  */
-WOLFSSL_LOCAL int tsip_Tls13GenEccKeyPair(WOLFSSL* ssl, KeyShareEntry* kse)
+CI_LOCAL int tsip_Tls13GenEccKeyPair(CI* ssl, KeyShareEntry* kse)
 {
     int ret = 0;
     e_tsip_err_t    err = TSIP_SUCCESS;
@@ -325,7 +325,7 @@ WOLFSSL_LOCAL int tsip_Tls13GenEccKeyPair(WOLFSSL* ssl, KeyShareEntry* kse)
     ecc_key*        ecckey = NULL;
     TsipUserCtx*    tuc = NULL;
 
-    WOLFSSL_ENTER("tsip_Tls13GenEccKeyPair");
+    CI_ENTER("tsip_Tls13GenEccKeyPair");
 
     if (ssl == NULL || kse == NULL)
         ret = BAD_FUNC_ARG;
@@ -336,15 +336,15 @@ WOLFSSL_LOCAL int tsip_Tls13GenEccKeyPair(WOLFSSL* ssl, KeyShareEntry* kse)
             isTLS13 = 1;
         }
         /* TSIP works only in TLS13 client side */
-        if (!isTLS13 || ssl->options.side != WOLFSSL_CLIENT_END) {
+        if (!isTLS13 || ssl->options.side != CI_CLIENT_END) {
             ret = CRYPTOCB_UNAVAILABLE;
         }
     }
 
     if (ret == 0) {
         /* TSIP can handle SECP256R1 */
-        if (kse->group != WOLFSSL_ECC_SECP256R1) {
-            WOLFSSL_MSG("TSIP can't handle the specified ECC curve.");
+        if (kse->group != CI_ECC_SECP256R1) {
+            CI_MSG("TSIP can't handle the specified ECC curve.");
             ret = CRYPTOCB_UNAVAILABLE;
         }
     }
@@ -364,7 +364,7 @@ WOLFSSL_LOCAL int tsip_Tls13GenEccKeyPair(WOLFSSL* ssl, KeyShareEntry* kse)
         kse->pubKey = (byte*)XMALLOC(kse->pubKeyLen, ssl->heap,
                                                 DYNAMIC_TYPE_PUBLIC_KEY);
         if (kse->pubKey == NULL) {
-            WOLFSSL_MSG("Key data Memory error");
+            CI_MSG("Key data Memory error");
             ret = MEMORY_E;
         }
         else {
@@ -376,7 +376,7 @@ WOLFSSL_LOCAL int tsip_Tls13GenEccKeyPair(WOLFSSL* ssl, KeyShareEntry* kse)
     if (ret == 0) {
         kse->key = (byte*)XMALLOC(sizeof(ecc_key), ssl->heap, DYNAMIC_TYPE_ECC);
         if (kse->key == NULL) {
-            WOLFSSL_MSG("EccTempKey Memory error");
+            CI_MSG("EccTempKey Memory error");
             ret = MEMORY_E;
         }
         else {
@@ -405,14 +405,14 @@ WOLFSSL_LOCAL int tsip_Tls13GenEccKeyPair(WOLFSSL* ssl, KeyShareEntry* kse)
             if (err != TSIP_SUCCESS){ret = WC_HW_E;}
 
             if (ret == 0) {
-                WOLFSSL_MSG("ECDH private key-index is stored by TSIP");
+                CI_MSG("ECDH private key-index is stored by TSIP");
                 tuc->Dhe_key_set  =1;
             }
 
             tsip_hw_unlock();
         }
         else {
-            WOLFSSL_MSG("mutex locking error");
+            CI_MSG("mutex locking error");
         }
     }
 
@@ -426,7 +426,7 @@ WOLFSSL_LOCAL int tsip_Tls13GenEccKeyPair(WOLFSSL* ssl, KeyShareEntry* kse)
             kse->pubKey = NULL;
         }
     }
-    WOLFSSL_LEAVE("tsip_Tls13GenEccKeyPair", ret);
+    CI_LEAVE("tsip_Tls13GenEccKeyPair", ret);
     return ret;
 }
 
@@ -438,7 +438,7 @@ WOLFSSL_LOCAL int tsip_Tls13GenEccKeyPair(WOLFSSL* ssl, KeyShareEntry* kse)
  * return 0 on success, CRYPTOCB_UNAVAILABLE when tsip can not handle and is
  * expecting to fallback to S/W, other negative values on error.
  */
-WOLFSSL_LOCAL int tsip_Tls13GenSharedSecret(struct WOLFSSL* ssl,
+CI_LOCAL int tsip_Tls13GenSharedSecret(struct CI* ssl,
                                                     struct KeyShareEntry* kse)
 {
     int ret = 0;
@@ -447,7 +447,7 @@ WOLFSSL_LOCAL int tsip_Tls13GenSharedSecret(struct WOLFSSL* ssl,
     uint8_t*        pubkeyraw = NULL;
     TsipUserCtx*    tuc = NULL;
 
-    WOLFSSL_ENTER("tsip_Tls13GenSharedSecret");
+    CI_ENTER("tsip_Tls13GenSharedSecret");
     if (ssl == NULL || kse == NULL)
         ret = BAD_FUNC_ARG;
 
@@ -456,16 +456,16 @@ WOLFSSL_LOCAL int tsip_Tls13GenSharedSecret(struct WOLFSSL* ssl,
             ssl->version.minor == TLSv1_3_MINOR) {
             isTLS13 = 1;
         }
-        if (!isTLS13 || ssl->options.side != WOLFSSL_CLIENT_END) {
-            WOLFSSL_MSG("Not in TLS1.3 or in client");
+        if (!isTLS13 || ssl->options.side != CI_CLIENT_END) {
+            CI_MSG("Not in TLS1.3 or in client");
             ret = CRYPTOCB_UNAVAILABLE;
         }
     }
 
     if (ret == 0) {
         /* make sure it is in TLS13 and in client side */
-        if (kse->group != WOLFSSL_ECC_SECP256R1) {
-            WOLFSSL_MSG("TSIP can't handle the specified group");
+        if (kse->group != CI_ECC_SECP256R1) {
+            CI_MSG("TSIP can't handle the specified group");
             ret = CRYPTOCB_UNAVAILABLE;
         }
     }
@@ -474,14 +474,14 @@ WOLFSSL_LOCAL int tsip_Tls13GenSharedSecret(struct WOLFSSL* ssl,
         /* get user context for TSIP */
         tuc = ssl->RenesasUserCtx;
         if (tuc == NULL) {
-            WOLFSSL_MSG("TsipUserCtx hasn't been set to ssl.");
+            CI_MSG("TsipUserCtx hasn't been set to ssl.");
             ret = CRYPTOCB_UNAVAILABLE;
         }
     }
 
     if (ret == 0) {
         if (!tuc->Dhe_key_set) {
-            WOLFSSL_MSG("TSIP wasn't involved in the key-exchange.");
+            CI_MSG("TSIP wasn't involved in the key-exchange.");
             ret = CRYPTOCB_UNAVAILABLE;
         }
     }
@@ -500,7 +500,7 @@ WOLFSSL_LOCAL int tsip_Tls13GenSharedSecret(struct WOLFSSL* ssl,
                         &(tuc->sharedSecret13Idx));   /*(out) PreMasterSecret */
 
             if (err != TSIP_SUCCESS) {
-                WOLFSSL_MSG("R_TSIP_Tls13GenerateEcdheSharedSecret error");
+                CI_MSG("R_TSIP_Tls13GenerateEcdheSharedSecret error");
                 ret = WC_HW_E;
             }
             if (ret == 0) {
@@ -511,20 +511,20 @@ WOLFSSL_LOCAL int tsip_Tls13GenSharedSecret(struct WOLFSSL* ssl,
             tsip_hw_unlock();
         }
         else {
-            WOLFSSL_MSG("mutex locking error");
+            CI_MSG("mutex locking error");
         }
     }
 
-    WOLFSSL_LEAVE("tsip_Tls13GenSharedSecret", ret);
+    CI_LEAVE("tsip_Tls13GenSharedSecret", ret);
     return ret;
 }
 
-WOLFSSL_LOCAL int tsip_Tls13DeriveEarlySecret(struct WOLFSSL* ssl)
+CI_LOCAL int tsip_Tls13DeriveEarlySecret(struct CI* ssl)
 {
     int ret = 0;
     TsipUserCtx*    tuc = NULL;
 
-    WOLFSSL_ENTER("tsip_Tls13DeriveEarlySecret");
+    CI_ENTER("tsip_Tls13DeriveEarlySecret");
     if (ssl == NULL)
         ret = BAD_FUNC_ARG;
 
@@ -532,7 +532,7 @@ WOLFSSL_LOCAL int tsip_Tls13DeriveEarlySecret(struct WOLFSSL* ssl)
         /* get user context for TSIP */
         tuc = ssl->RenesasUserCtx;
         if (tuc == NULL) {
-            WOLFSSL_MSG("TsipUserCtx hasn't been set to ssl.");
+            CI_MSG("TsipUserCtx hasn't been set to ssl.");
             ret = CRYPTOCB_UNAVAILABLE;
         }
         else {
@@ -540,7 +540,7 @@ WOLFSSL_LOCAL int tsip_Tls13DeriveEarlySecret(struct WOLFSSL* ssl)
         }
     }
 
-    WOLFSSL_LEAVE("tsip_Tls13DeriveEarlySecret", ret);
+    CI_LEAVE("tsip_Tls13DeriveEarlySecret", ret);
     return ret;
 }
 
@@ -552,14 +552,14 @@ WOLFSSL_LOCAL int tsip_Tls13DeriveEarlySecret(struct WOLFSSL* ssl)
  * return 0 on success, CRYPTOCB_UNAVAILABLE when tsip can not handle and is
  * expecting to fallback to S/W, other negative values on error.
  */
-WOLFSSL_LOCAL int tsip_Tls13DeriveHandshakeSecret(struct WOLFSSL* ssl)
+CI_LOCAL int tsip_Tls13DeriveHandshakeSecret(struct CI* ssl)
 {
     int ret = 0;
     e_tsip_err_t err = TSIP_SUCCESS;
     int isTLS13 = 0;
     TsipUserCtx*    tuc = NULL;
 
-    WOLFSSL_ENTER("tsip_Tls13DeriveHandshakeSecret");
+    CI_ENTER("tsip_Tls13DeriveHandshakeSecret");
     if (ssl == NULL)
         ret = BAD_FUNC_ARG;
 
@@ -569,7 +569,7 @@ WOLFSSL_LOCAL int tsip_Tls13DeriveHandshakeSecret(struct WOLFSSL* ssl)
             isTLS13 = 1;
         }
 
-        if (!isTLS13 || (ssl->options.side != WOLFSSL_CLIENT_END)) {
+        if (!isTLS13 || (ssl->options.side != CI_CLIENT_END)) {
             ret = CRYPTOCB_UNAVAILABLE;   /* expecting to fallback to S/W */
         }
     }
@@ -578,7 +578,7 @@ WOLFSSL_LOCAL int tsip_Tls13DeriveHandshakeSecret(struct WOLFSSL* ssl)
         /* get user context for TSIP */
         tuc = ssl->RenesasUserCtx;
         if (tuc == NULL) {
-            WOLFSSL_MSG("TsipUserCtx hasn't been set to ssl.");
+            CI_MSG("TsipUserCtx hasn't been set to ssl.");
             ret = CRYPTOCB_UNAVAILABLE;
         }
     }
@@ -586,7 +586,7 @@ WOLFSSL_LOCAL int tsip_Tls13DeriveHandshakeSecret(struct WOLFSSL* ssl)
     if (ret == 0) {
         /* check if pre-master secret is generated by tsip */
         if (!tuc->SharedSecret_set) {
-            WOLFSSL_MSG("TSIP wasn't involved in the key-exchange.");
+            CI_MSG("TSIP wasn't involved in the key-exchange.");
             ret = CRYPTOCB_UNAVAILABLE;
         }
     }
@@ -601,7 +601,7 @@ WOLFSSL_LOCAL int tsip_Tls13DeriveHandshakeSecret(struct WOLFSSL* ssl)
                         &(tuc->handshakeSecret13Idx));
 
             if (err != TSIP_SUCCESS) {
-                WOLFSSL_MSG("R_TSIP_Tls13GenerateHandshakeSecret error");
+                CI_MSG("R_TSIP_Tls13GenerateHandshakeSecret error");
                 ret = WC_HW_E;
             }
             if (ret == 0) {
@@ -610,15 +610,15 @@ WOLFSSL_LOCAL int tsip_Tls13DeriveHandshakeSecret(struct WOLFSSL* ssl)
             tsip_hw_unlock();
         }
         else {
-            WOLFSSL_MSG("mutex locking error");
+            CI_MSG("mutex locking error");
         }
     }
 
-    WOLFSSL_LEAVE("tsip_Tls13DeriveHandshakeSecret", ret);
+    CI_LEAVE("tsip_Tls13DeriveHandshakeSecret", ret);
     return ret;
 }
 
-static int tsipTls13DeriveClientHandshakeKeys(struct WOLFSSL* ssl)
+static int tsipTls13DeriveClientHandshakeKeys(struct CI* ssl)
 {
     int ret = 0;
     e_tsip_err_t    err = TSIP_SUCCESS;
@@ -627,7 +627,7 @@ static int tsipTls13DeriveClientHandshakeKeys(struct WOLFSSL* ssl)
     byte            hash[WC_SHA256_DIGEST_SIZE];
 
 
-    WOLFSSL_ENTER("tsipTls13DeriveClientHandshakeKeys");
+    CI_ENTER("tsipTls13DeriveClientHandshakeKeys");
     if (ssl == NULL)
         ret = BAD_FUNC_ARG;
 
@@ -636,7 +636,7 @@ static int tsipTls13DeriveClientHandshakeKeys(struct WOLFSSL* ssl)
             ssl->version.minor == TLSv1_3_MINOR) {
             isTLS13 = 1;
         }
-        if (!isTLS13 || (ssl->options.side != WOLFSSL_CLIENT_END)) {
+        if (!isTLS13 || (ssl->options.side != CI_CLIENT_END)) {
             ret = CRYPTOCB_UNAVAILABLE;   /* expecting to fallback to S/W */
         }
     }
@@ -645,7 +645,7 @@ static int tsipTls13DeriveClientHandshakeKeys(struct WOLFSSL* ssl)
         /* get user context for TSIP */
         tuc = ssl->RenesasUserCtx;
         if (tuc == NULL) {
-            WOLFSSL_MSG("TsipUserCtx hasn't been set to ssl.");
+            CI_MSG("TsipUserCtx hasn't been set to ssl.");
             ret = CRYPTOCB_UNAVAILABLE;
         }
     }
@@ -653,7 +653,7 @@ static int tsipTls13DeriveClientHandshakeKeys(struct WOLFSSL* ssl)
     if (ret == 0) {
         /* make sure client handshake secret is generated by tsip */
         if (!tuc->HandshakeSecret_set) {
-            WOLFSSL_MSG("TSIP wasn't involved in the key-exchange.");
+            CI_MSG("TSIP wasn't involved in the key-exchange.");
             ret = CRYPTOCB_UNAVAILABLE;
         }
     }
@@ -677,7 +677,7 @@ static int tsipTls13DeriveClientHandshakeKeys(struct WOLFSSL* ssl)
                     &(tuc->clientFinished13Idx));
 
             if (err != TSIP_SUCCESS) {
-                WOLFSSL_MSG(
+                CI_MSG(
                     "R_TSIP_Tls13GenerateClientHandshakeTrafficKey error");
                 ret = WC_HW_E;
             }
@@ -690,15 +690,15 @@ static int tsipTls13DeriveClientHandshakeKeys(struct WOLFSSL* ssl)
             tsip_hw_unlock();
         }
         else {
-            WOLFSSL_MSG("mutex locking error");
+            CI_MSG("mutex locking error");
         }
     }
 
-    WOLFSSL_LEAVE("tsipTls13DeriveClientHandshakeKeys", ret);
+    CI_LEAVE("tsipTls13DeriveClientHandshakeKeys", ret);
     return ret;
 }
 
-static int tsipTls13DeriveServerHandshakeKeys(struct WOLFSSL* ssl)
+static int tsipTls13DeriveServerHandshakeKeys(struct CI* ssl)
 {
     int ret = 0;
     e_tsip_err_t    err = TSIP_SUCCESS;
@@ -707,7 +707,7 @@ static int tsipTls13DeriveServerHandshakeKeys(struct WOLFSSL* ssl)
     byte            hash[WC_SHA256_DIGEST_SIZE];
 
 
-    WOLFSSL_ENTER("tsipTls13DeriveServerHandshakeKeys");
+    CI_ENTER("tsipTls13DeriveServerHandshakeKeys");
     if (ssl == NULL)
         ret = BAD_FUNC_ARG;
 
@@ -716,7 +716,7 @@ static int tsipTls13DeriveServerHandshakeKeys(struct WOLFSSL* ssl)
             ssl->version.minor == TLSv1_3_MINOR) {
             isTLS13 = 1;
         }
-        if (!isTLS13 || (ssl->options.side != WOLFSSL_CLIENT_END)) {
+        if (!isTLS13 || (ssl->options.side != CI_CLIENT_END)) {
             ret = CRYPTOCB_UNAVAILABLE;   /* expecting to fallback to S/W */
         }
     }
@@ -725,7 +725,7 @@ static int tsipTls13DeriveServerHandshakeKeys(struct WOLFSSL* ssl)
         /* get user context for TSIP */
         tuc = ssl->RenesasUserCtx;
         if (tuc == NULL) {
-            WOLFSSL_MSG("TsipUserCtx hasn't been set to ssl.");
+            CI_MSG("TsipUserCtx hasn't been set to ssl.");
             ret = CRYPTOCB_UNAVAILABLE;
         }
     }
@@ -733,7 +733,7 @@ static int tsipTls13DeriveServerHandshakeKeys(struct WOLFSSL* ssl)
     if (ret == 0) {
         /* make sure client handshake secret is generated by tsip */
         if (!tuc->HandshakeSecret_set) {
-            WOLFSSL_MSG("TSIP wasn't involved in the key-exchange.");
+            CI_MSG("TSIP wasn't involved in the key-exchange.");
             ret = CRYPTOCB_UNAVAILABLE;
         }
     }
@@ -757,7 +757,7 @@ static int tsipTls13DeriveServerHandshakeKeys(struct WOLFSSL* ssl)
                         &(tuc->serverFinished13Idx));
 
             if (err != TSIP_SUCCESS) {
-                WOLFSSL_MSG(
+                CI_MSG(
                     "R_TSIP_Tls13GenerateServerHandshakeTrafficKey error");
                 ret = WC_HW_E;
             }
@@ -770,15 +770,15 @@ static int tsipTls13DeriveServerHandshakeKeys(struct WOLFSSL* ssl)
             tsip_hw_unlock();
         }
         else {
-            WOLFSSL_MSG("mutex locking error");
+            CI_MSG("mutex locking error");
         }
     }
 
-    WOLFSSL_LEAVE("tsipTls13DeriveServerHandshakeKeys", ret);
+    CI_LEAVE("tsipTls13DeriveServerHandshakeKeys", ret);
     return ret;
 }
 
-static int tsipTls13DeriveTrafficKeys(struct WOLFSSL* ssl)
+static int tsipTls13DeriveTrafficKeys(struct CI* ssl)
 {
     int ret = 0;
     e_tsip_err_t    err = TSIP_SUCCESS;
@@ -787,7 +787,7 @@ static int tsipTls13DeriveTrafficKeys(struct WOLFSSL* ssl)
     byte            hash[WC_SHA256_DIGEST_SIZE];
 
 
-    WOLFSSL_ENTER("tsipTls13DeriveTrafficKeys");
+    CI_ENTER("tsipTls13DeriveTrafficKeys");
     if (ssl == NULL)
         ret = BAD_FUNC_ARG;
 
@@ -796,7 +796,7 @@ static int tsipTls13DeriveTrafficKeys(struct WOLFSSL* ssl)
             ssl->version.minor == TLSv1_3_MINOR) {
             isTLS13 = 1;
         }
-        if (!isTLS13 || (ssl->options.side != WOLFSSL_CLIENT_END)) {
+        if (!isTLS13 || (ssl->options.side != CI_CLIENT_END)) {
             ret = CRYPTOCB_UNAVAILABLE;   /* expecting to fallback to S/W */
         }
     }
@@ -805,7 +805,7 @@ static int tsipTls13DeriveTrafficKeys(struct WOLFSSL* ssl)
         /* get user context for TSIP */
         tuc = ssl->RenesasUserCtx;
         if (tuc == NULL) {
-            WOLFSSL_MSG("TsipUserCtx hasn't been set to ssl.");
+            CI_MSG("TsipUserCtx hasn't been set to ssl.");
             ret = CRYPTOCB_UNAVAILABLE;
         }
     }
@@ -813,7 +813,7 @@ static int tsipTls13DeriveTrafficKeys(struct WOLFSSL* ssl)
     if (ret == 0) {
         /* make sure master secret is generated by tsip */
         if (!tuc->MasterSecret_set) {
-            WOLFSSL_MSG("TSIP wasn't involved in the key-exchange.");
+            CI_MSG("TSIP wasn't involved in the key-exchange.");
             ret = CRYPTOCB_UNAVAILABLE;
         }
     }
@@ -842,7 +842,7 @@ static int tsipTls13DeriveTrafficKeys(struct WOLFSSL* ssl)
                         &(tuc->clientAppWriteKey13Idx));
 
             if (err != TSIP_SUCCESS) {
-                WOLFSSL_MSG(
+                CI_MSG(
                     "R_TSIP_Tls13GenerateApplicationTrafficKey error");
                 ret = WC_HW_E;
             }
@@ -858,22 +858,22 @@ static int tsipTls13DeriveTrafficKeys(struct WOLFSSL* ssl)
             tsip_hw_unlock();
         }
         else {
-            WOLFSSL_MSG("mutex locking error");
+            CI_MSG("mutex locking error");
         }
     }
 
-    WOLFSSL_LEAVE("tsipTls13DeriveTrafficKeys", ret);
+    CI_LEAVE("tsipTls13DeriveTrafficKeys", ret);
     return ret;
 }
 
-static int tsipTls13UpdateClientTrafficKeys(struct WOLFSSL* ssl)
+static int tsipTls13UpdateClientTrafficKeys(struct CI* ssl)
 {
     int ret     = 0;
     e_tsip_err_t    err = TSIP_SUCCESS;
     int             isTLS13 = 0;
     TsipUserCtx*    tuc = NULL;
 
-     WOLFSSL_ENTER("tsipTls13UpdateClientTrafficKeys");
+     CI_ENTER("tsipTls13UpdateClientTrafficKeys");
 
     if (ssl == NULL)
         ret = BAD_FUNC_ARG;
@@ -883,7 +883,7 @@ static int tsipTls13UpdateClientTrafficKeys(struct WOLFSSL* ssl)
             ssl->version.minor == TLSv1_3_MINOR) {
             isTLS13 = 1;
         }
-        if (!isTLS13 || (ssl->options.side != WOLFSSL_CLIENT_END)) {
+        if (!isTLS13 || (ssl->options.side != CI_CLIENT_END)) {
             ret = CRYPTOCB_UNAVAILABLE;   /* expecting to fallback to S/W */
         }
     }
@@ -892,7 +892,7 @@ static int tsipTls13UpdateClientTrafficKeys(struct WOLFSSL* ssl)
         /* get user context for TSIP */
         tuc = ssl->RenesasUserCtx;
         if (tuc == NULL) {
-            WOLFSSL_MSG("TsipUserCtx hasn't been set to ssl.");
+            CI_MSG("TsipUserCtx hasn't been set to ssl.");
             ret = CRYPTOCB_UNAVAILABLE;
         }
     }
@@ -900,7 +900,7 @@ static int tsipTls13UpdateClientTrafficKeys(struct WOLFSSL* ssl)
     if (ret == 0) {
         /* make sure application secret is generated by tsip */
         if (!tuc->ClientTrafficSecret_set) {
-            WOLFSSL_MSG("TSIP wasn't involved in the key-exchange.");
+            CI_MSG("TSIP wasn't involved in the key-exchange.");
             ret = CRYPTOCB_UNAVAILABLE;
         }
     }
@@ -917,7 +917,7 @@ static int tsipTls13UpdateClientTrafficKeys(struct WOLFSSL* ssl)
                         &(tuc->clientAppTraffic13Secret),
                         &(tuc->clientAppWriteKey13Idx));
             if (err != TSIP_SUCCESS) {
-                WOLFSSL_MSG("R_TSIP_Tls13UpdateApplicationTrafficKey error");
+                CI_MSG("R_TSIP_Tls13UpdateApplicationTrafficKey error");
                 ret = WC_HW_E;
             }
             else {
@@ -926,22 +926,22 @@ static int tsipTls13UpdateClientTrafficKeys(struct WOLFSSL* ssl)
             tsip_hw_unlock();
         }
         else {
-            WOLFSSL_MSG("mutex locking error");
+            CI_MSG("mutex locking error");
         }
     }
 
-    WOLFSSL_LEAVE("tsipTls13UpdateClientTrafficKeys", ret);
+    CI_LEAVE("tsipTls13UpdateClientTrafficKeys", ret);
     return ret;
 }
 
-static int tsipTls13UpdateServerTrafficKeys(struct WOLFSSL* ssl)
+static int tsipTls13UpdateServerTrafficKeys(struct CI* ssl)
 {
     int ret     = 0;
     e_tsip_err_t    err = TSIP_SUCCESS;
     int             isTLS13 = 0;
     TsipUserCtx*    tuc = NULL;
 
-     WOLFSSL_ENTER("tsipTls13UpdateServerTrafficKeys");
+     CI_ENTER("tsipTls13UpdateServerTrafficKeys");
 
     if (ssl == NULL)
         ret = BAD_FUNC_ARG;
@@ -951,7 +951,7 @@ static int tsipTls13UpdateServerTrafficKeys(struct WOLFSSL* ssl)
             ssl->version.minor == TLSv1_3_MINOR) {
             isTLS13 = 1;
         }
-        if (!isTLS13 || (ssl->options.side != WOLFSSL_CLIENT_END)) {
+        if (!isTLS13 || (ssl->options.side != CI_CLIENT_END)) {
             ret = CRYPTOCB_UNAVAILABLE;   /* expecting to fallback to S/W */
         }
     }
@@ -960,7 +960,7 @@ static int tsipTls13UpdateServerTrafficKeys(struct WOLFSSL* ssl)
         /* get user context for TSIP */
         tuc = ssl->RenesasUserCtx;
         if (tuc == NULL) {
-            WOLFSSL_MSG("TsipUserCtx hasn't been set to ssl.");
+            CI_MSG("TsipUserCtx hasn't been set to ssl.");
             ret = CRYPTOCB_UNAVAILABLE;
         }
     }
@@ -968,7 +968,7 @@ static int tsipTls13UpdateServerTrafficKeys(struct WOLFSSL* ssl)
     if (ret == 0) {
         /* make sure application secret is generated by tsip */
         if (!tuc->ServerTrafficSecret_set) {
-            WOLFSSL_MSG("TSIP wasn't involved in the key-exchange.");
+            CI_MSG("TSIP wasn't involved in the key-exchange.");
             ret = CRYPTOCB_UNAVAILABLE;
         }
     }
@@ -985,7 +985,7 @@ static int tsipTls13UpdateServerTrafficKeys(struct WOLFSSL* ssl)
                         &(tuc->serverAppTraffic13Secret),
                         &(tuc->serverAppWriteKey13Idx));
             if (err != TSIP_SUCCESS) {
-                WOLFSSL_MSG("R_TSIP_Tls13UpdateApplicationTrafficKey error");
+                CI_MSG("R_TSIP_Tls13UpdateApplicationTrafficKey error");
                 ret = WC_HW_E;
             }
             else {
@@ -994,17 +994,17 @@ static int tsipTls13UpdateServerTrafficKeys(struct WOLFSSL* ssl)
             tsip_hw_unlock();
         }
         else {
-            WOLFSSL_MSG("mutex locking error");
+            CI_MSG("mutex locking error");
         }
     }
 
-    WOLFSSL_LEAVE("tsipTls13UpdateServerTrafficKeys", ret);
+    CI_LEAVE("tsipTls13UpdateServerTrafficKeys", ret);
     return ret;
 }
 
 /* Derive the keys for TLS v1.3.
  *
- * ssl    The WOLFSSL object.
+ * ssl    The CI object.
  * keyType  kind of keys to derive.
  *        handshake_key: when deriving keys for encrypting handshake messages.
  *        traffic_key: when deriving first keys for encrypting traffic messages.
@@ -1018,26 +1018,26 @@ static int tsipTls13UpdateServerTrafficKeys(struct WOLFSSL* ssl)
  * returns 0 on success, CRYPTOCB_UNAVAILABLE when tsip can not handle and is
  * expecting to fallback to S/W, other negative values on error.
  */
-WOLFSSL_LOCAL int tsip_Tls13DeriveKeys(struct WOLFSSL* ssl,
+CI_LOCAL int tsip_Tls13DeriveKeys(struct CI* ssl,
                                                 int keyType, int side)
 {
     int ret = 0;
     int provision;
 
-    WOLFSSL_ENTER("tsip_Tls13DeriveKeys");
+    CI_ENTER("tsip_Tls13DeriveKeys");
 
     if (side == ENCRYPT_AND_DECRYPT_SIDE) {
         provision = PROVISION_CLIENT_SERVER;
     }
     else {
-        provision = ((ssl->options.side != WOLFSSL_CLIENT_END) ^
+        provision = ((ssl->options.side != CI_CLIENT_END) ^
                      (side == ENCRYPT_SIDE_ONLY)) ? PROVISION_CLIENT :
                                                     PROVISION_SERVER;
     }
     /* derive client key */
     switch (keyType) {
         case early_data_key:
-            WOLFSSL_MSG("TSIP can't handle early data key");
+            CI_MSG("TSIP can't handle early data key");
             ret = CRYPTOCB_UNAVAILABLE;
             break;
 
@@ -1066,7 +1066,7 @@ WOLFSSL_LOCAL int tsip_Tls13DeriveKeys(struct WOLFSSL* ssl,
         /* derive server key */
         switch (keyType) {
             case early_data_key:
-                WOLFSSL_MSG("TSIP can't handle early data key");
+                CI_MSG("TSIP can't handle early data key");
                 ret = CRYPTOCB_UNAVAILABLE;
                 break;
 
@@ -1093,18 +1093,18 @@ WOLFSSL_LOCAL int tsip_Tls13DeriveKeys(struct WOLFSSL* ssl,
                 break;
         }
     }
-    WOLFSSL_LEAVE("tsip_Tls13DeriveKeys", ret);
+    CI_LEAVE("tsip_Tls13DeriveKeys", ret);
     return ret;
 }
 
-WOLFSSL_LOCAL int tsip_Tls13DeriveMasterSecret(struct WOLFSSL* ssl)
+CI_LOCAL int tsip_Tls13DeriveMasterSecret(struct CI* ssl)
 {
     int ret = 0;
     e_tsip_err_t    err = TSIP_SUCCESS;
     int             isTLS13 = 0;
     TsipUserCtx*    tuc = NULL;
 
-    WOLFSSL_ENTER("tsip_Tls13DeriveMasterSecret");
+    CI_ENTER("tsip_Tls13DeriveMasterSecret");
 
     if (ssl == NULL)
         ret = BAD_FUNC_ARG;
@@ -1114,7 +1114,7 @@ WOLFSSL_LOCAL int tsip_Tls13DeriveMasterSecret(struct WOLFSSL* ssl)
             ssl->version.minor == TLSv1_3_MINOR) {
             isTLS13 = 1;
         }
-        if (!isTLS13 || (ssl->options.side != WOLFSSL_CLIENT_END)) {
+        if (!isTLS13 || (ssl->options.side != CI_CLIENT_END)) {
             ret = CRYPTOCB_UNAVAILABLE;   /* expecting to fallback to S/W */
         }
     }
@@ -1122,7 +1122,7 @@ WOLFSSL_LOCAL int tsip_Tls13DeriveMasterSecret(struct WOLFSSL* ssl)
         /* get user context for TSIP */
         tuc = ssl->RenesasUserCtx;
         if (tuc == NULL) {
-            WOLFSSL_MSG("TsipUserCtx hasn't been set to ssl.");
+            CI_MSG("TsipUserCtx hasn't been set to ssl.");
             ret = CRYPTOCB_UNAVAILABLE;
         }
     }
@@ -1130,7 +1130,7 @@ WOLFSSL_LOCAL int tsip_Tls13DeriveMasterSecret(struct WOLFSSL* ssl)
         /* make sure handshake secret and verify data has been set by TSIP */
         if (!tuc->HandshakeSecret_set ||
             !tuc->HandshakeVerifiedData_set) {
-            WOLFSSL_MSG("TSIP wasn't involved in the key-exchange.");
+            CI_MSG("TSIP wasn't involved in the key-exchange.");
             ret = CRYPTOCB_UNAVAILABLE;
         }
     }
@@ -1147,7 +1147,7 @@ WOLFSSL_LOCAL int tsip_Tls13DeriveMasterSecret(struct WOLFSSL* ssl)
                         &(tuc->masterSecret13Idx));
 
             if (err != TSIP_SUCCESS) {
-                WOLFSSL_MSG(
+                CI_MSG(
                     "R_TSIP_Tls13GenerateMasterSecret( error");
                 ret = WC_HW_E;
             }
@@ -1159,20 +1159,20 @@ WOLFSSL_LOCAL int tsip_Tls13DeriveMasterSecret(struct WOLFSSL* ssl)
             tsip_hw_unlock();
         }
         else {
-            WOLFSSL_MSG("mutex locking error");
+            CI_MSG("mutex locking error");
         }
     }
 
-    WOLFSSL_LEAVE("tsip_Tls13DeriveMasterSecret", ret);
+    CI_LEAVE("tsip_Tls13DeriveMasterSecret", ret);
     return ret;
 }
 
 /* verify handshake
- * ssl     WOLFSSL object
+ * ssl     CI object
  * hash    buffer holding decrypted finished message content from server.
  *
  */
-static int tsipTls13VerifyHandshake(struct WOLFSSL* ssl,
+static int tsipTls13VerifyHandshake(struct CI* ssl,
                                     const byte* hash)/*finished message*/
 {
     int             ret = 0;
@@ -1181,7 +1181,7 @@ static int tsipTls13VerifyHandshake(struct WOLFSSL* ssl,
     TsipUserCtx*    tuc = NULL;
     word32          msgHash[WC_SHA256_DIGEST_SIZE/sizeof(word32)];
 
-    WOLFSSL_ENTER("tsipTls13VerifyHandshake");
+    CI_ENTER("tsipTls13VerifyHandshake");
 
     if (ssl == NULL)
         ret = BAD_FUNC_ARG;
@@ -1191,7 +1191,7 @@ static int tsipTls13VerifyHandshake(struct WOLFSSL* ssl,
             ssl->version.minor == TLSv1_3_MINOR) {
             isTLS13 = 1;
         }
-        if (!isTLS13 || (ssl->options.side != WOLFSSL_CLIENT_END)) {
+        if (!isTLS13 || (ssl->options.side != CI_CLIENT_END)) {
             ret = CRYPTOCB_UNAVAILABLE;   /* expecting to fallback to S/W */
         }
     }
@@ -1200,7 +1200,7 @@ static int tsipTls13VerifyHandshake(struct WOLFSSL* ssl,
         /* get user context for TSIP */
         tuc = ssl->RenesasUserCtx;
         if (tuc == NULL) {
-            WOLFSSL_MSG("TsipUserCtx hasn't been set to ssl.");
+            CI_MSG("TsipUserCtx hasn't been set to ssl.");
             ret = CRYPTOCB_UNAVAILABLE;
         }
     }
@@ -1208,7 +1208,7 @@ static int tsipTls13VerifyHandshake(struct WOLFSSL* ssl,
     if (ret == 0) {
         /* make sure handshake secret is generated by tsip */
         if (!tuc->HandshakeServerTrafficKey_set) {
-            WOLFSSL_MSG("TSIP wasn't involved in the key-exchange.");
+            CI_MSG("TSIP wasn't involved in the key-exchange.");
             ret = CRYPTOCB_UNAVAILABLE;
         }
     }
@@ -1230,26 +1230,26 @@ static int tsipTls13VerifyHandshake(struct WOLFSSL* ssl,
                                         (uint32_t*)(tuc->verifyData13Idx));
 
             if (err == TSIP_ERR_VERIFICATION_FAIL) {
-                WOLFSSL_MSG("Handshake verification error");
+                CI_MSG("Handshake verification error");
                 ret = VERIFY_FINISHED_ERROR;
             }
             else if (err != TSIP_SUCCESS) {
-                WOLFSSL_MSG("R_TSIP_Tls13ServerHandshakeVerification error");
+                CI_MSG("R_TSIP_Tls13ServerHandshakeVerification error");
                 ret = WC_HW_E;
             }
             if (ret == 0) {
-                WOLFSSL_MSG("Verified handshake");
+                CI_MSG("Verified handshake");
                 tuc->HandshakeVerifiedData_set = 1;
             }
 
             tsip_hw_unlock();
         }
         else {
-            WOLFSSL_MSG("mutex locking error");
+            CI_MSG("mutex locking error");
         }
     }
 
-    WOLFSSL_LEAVE("tsipTls13VerifyHandshake", ret);
+    CI_LEAVE("tsipTls13VerifyHandshake", ret);
     return ret;
 }
 
@@ -1257,7 +1257,7 @@ static int tsipTls13VerifyHandshake(struct WOLFSSL* ssl,
  * verify hmac in the message. Also output verify data to
  * TsipUserCtx.verifyDataIdx, which is used for deriving master secret.
  *
- *  ssl       WOLFSSL object
+ *  ssl       CI object
  *  input     the buffer holding decrypted finished message, type and padding
  *  inOutIdx  On entry, the index into the message content of Finished.
  *            On exit, the index of byte after the Finished message and padding.
@@ -1265,8 +1265,8 @@ static int tsipTls13VerifyHandshake(struct WOLFSSL* ssl,
  *  totalSz   Length in the record header. means message + type + pad.
  *  return    0, on success, others on failure.
  */
-WOLFSSL_LOCAL int tsip_Tls13HandleFinished(
-                                            struct WOLFSSL* ssl,
+CI_LOCAL int tsip_Tls13HandleFinished(
+                                            struct CI* ssl,
                                             const byte*     input,
                                             word32*         inOutIdx,
                                             word32          size,
@@ -1274,7 +1274,7 @@ WOLFSSL_LOCAL int tsip_Tls13HandleFinished(
 {
     int ret = 0;
 
-    WOLFSSL_ENTER("tsip_Tls13HandleFinished");
+    CI_ENTER("tsip_Tls13HandleFinished");
 
     if (ssl == NULL || input == NULL || inOutIdx == NULL) {
         ret = BAD_FUNC_ARG;
@@ -1291,13 +1291,13 @@ WOLFSSL_LOCAL int tsip_Tls13HandleFinished(
         ssl->options.serverState = SERVER_FINISHED_COMPLETE;
     }
 
-    WOLFSSL_LEAVE("tsip_Tls13HandleFinished", ret);
+    CI_LEAVE("tsip_Tls13HandleFinished", ret);
     return ret;
 }
 
 /* Build TLS v1.3 Message and make it encrypted with AEAD algorithm.
  * TSIP supports AES-GCM and AES-CCM.
- * ssl         The WOLFSSL object.
+ * ssl         The CI object.
  * output      The buffer to write record message to.
  * outSz       Size of the buffer being written into.
  * input       The handshake message data to encrypt (excluding trailing type).
@@ -1308,7 +1308,7 @@ WOLFSSL_LOCAL int tsip_Tls13HandleFinished(
  *             when tsip can not handle and is expecting to fallback to S/W,
  *             other negative values on error.
  */
-WOLFSSL_LOCAL int tsip_Tls13BuildMessage(struct WOLFSSL* ssl,
+CI_LOCAL int tsip_Tls13BuildMessage(struct CI* ssl,
                                          byte* output,
                                          int   outSz,
                                          const byte* input,
@@ -1322,7 +1322,7 @@ WOLFSSL_LOCAL int tsip_Tls13BuildMessage(struct WOLFSSL* ssl,
     RecordLayerHeader* rl = NULL;
     (void)outSz;
 
-    WOLFSSL_ENTER("tsip_Tls13BuildMessage");
+    CI_ENTER("tsip_Tls13BuildMessage");
 
     if (ssl == NULL || output == NULL || input == NULL) {
         ret = BAD_FUNC_ARG;
@@ -1333,7 +1333,7 @@ WOLFSSL_LOCAL int tsip_Tls13BuildMessage(struct WOLFSSL* ssl,
             ssl->version.minor == TLSv1_3_MINOR) {
             isTLS13 = 1;
         }
-        if (!isTLS13 || (ssl->options.side != WOLFSSL_CLIENT_END)) {
+        if (!isTLS13 || (ssl->options.side != CI_CLIENT_END)) {
             ret = CRYPTOCB_UNAVAILABLE;   /* expecting to fallback to S/W */
         }
     }
@@ -1341,15 +1341,15 @@ WOLFSSL_LOCAL int tsip_Tls13BuildMessage(struct WOLFSSL* ssl,
     if (ret == 0) {
         /* make sure hash algorithm is SHA256 */
         if (ssl->specs.mac_algorithm != sha256_mac ) {
-            WOLFSSL_MSG("TSIP can't handle this hash algorithm.");
+            CI_MSG("TSIP can't handle this hash algorithm.");
             ret = CRYPTOCB_UNAVAILABLE;
         }
     }
 
     if (ret == 0) {
-        if ((ssl->specs.bulk_cipher_algorithm != wolfssl_aes_gcm) &&
-            (ssl->specs.bulk_cipher_algorithm != wolfssl_aes_ccm)) {
-            WOLFSSL_MSG("TSIP can't handle the specified algorithm");
+        if ((ssl->specs.bulk_cipher_algorithm != ci_aes_gcm) &&
+            (ssl->specs.bulk_cipher_algorithm != ci_aes_ccm)) {
+            CI_MSG("TSIP can't handle the specified algorithm");
             ret = CRYPTOCB_UNAVAILABLE;
         }
     }
@@ -1387,13 +1387,13 @@ WOLFSSL_LOCAL int tsip_Tls13BuildMessage(struct WOLFSSL* ssl,
         }
     }
 
-    WOLFSSL_LEAVE("tsip_Tls13BuildMessage", ret);
+    CI_LEAVE("tsip_Tls13BuildMessage", ret);
     return ret;
 }
 
 /* Send finished message to the server.
  *
- * ssl     WOLFSSL object
+ * ssl     CI object
  * output  buffer to output packet, including packet header and finished message
  * outSz   buffer size of output
  * input   buffer holding finished message
@@ -1401,8 +1401,8 @@ WOLFSSL_LOCAL int tsip_Tls13BuildMessage(struct WOLFSSL* ssl,
  * return  0 on success, CRYPTOCB_UNAVAILABLE when TSIP can not handle,
  *         other negative values on error.
  */
-WOLFSSL_LOCAL int tsip_Tls13SendFinished(
-                                struct WOLFSSL* ssl,
+CI_LOCAL int tsip_Tls13SendFinished(
+                                struct CI* ssl,
                                 byte*       output,
                                 int         outSz,
                                 const byte* input,
@@ -1413,7 +1413,7 @@ WOLFSSL_LOCAL int tsip_Tls13SendFinished(
     int headerSz    = HANDSHAKE_HEADER_SZ;
     int recordSz;
 
-    WOLFSSL_ENTER("tsip_Tls13SendFinished");
+    CI_ENTER("tsip_Tls13SendFinished");
 
     if (ssl == NULL || output == NULL || input == NULL || outSz == 0) {
         ret  = BAD_FUNC_ARG;
@@ -1450,13 +1450,13 @@ WOLFSSL_LOCAL int tsip_Tls13SendFinished(
             ret = recordSz;
         }
     }
-    WOLFSSL_LEAVE("tsip_Tls13SendFinished", ret);
+    CI_LEAVE("tsip_Tls13SendFinished", ret);
     return ret;
 }
 
 /* Parse and handle a TLS v1.3 CertificateVerify message sent from a server.
  *
- * ssl       WOLFSSL object
+ * ssl       CI object
  * input     buffer holding certificate verify message
  * inOutIdx  On entry, the index into the message buffer of
  *           CertificateVerify.
@@ -1465,7 +1465,7 @@ WOLFSSL_LOCAL int tsip_Tls13SendFinished(
  * return    0 on success, CRYPTOCB_UNAVAILABLE when TSIP can not handle,
  *           other negative values on error.
  */
-WOLFSSL_LOCAL int tsip_Tls13CertificateVerify(struct WOLFSSL* ssl,
+CI_LOCAL int tsip_Tls13CertificateVerify(struct CI* ssl,
                                             const byte* input, word32* inOutIdx,
                                             word32 totalSz)
 {
@@ -1479,7 +1479,7 @@ WOLFSSL_LOCAL int tsip_Tls13CertificateVerify(struct WOLFSSL* ssl,
     TsipUserCtx*  tuc = NULL;
     e_tsip_tls13_signature_scheme_type_t sig_scheme;
 
-    WOLFSSL_ENTER("tsip_Tls13CertificateVerify");
+    CI_ENTER("tsip_Tls13CertificateVerify");
 
 
     if (ssl == NULL || input == NULL || inOutIdx == NULL) {
@@ -1511,12 +1511,12 @@ WOLFSSL_LOCAL int tsip_Tls13CertificateVerify(struct WOLFSSL* ssl,
         /* check if tsip accepts signature algorithm */
         if (hiAlgo == NEW_SA_MAJOR && loAlgo == sha256_mac) {
             /* rsa_pss_rsae_sha256 0x0804 */
-            WOLFSSL_MSG("Peer sent RSA sig");
+            CI_MSG("Peer sent RSA sig");
             sig_scheme = TSIP_TLS13_SIGNATURE_SCHEME_RSA_PSS_RSAE_SHA256;
         }
         else if (hiAlgo == 0x04 && loAlgo == ecc_dsa_sa_algo) {
             /* ecdsa_secp256r1_sha256 0x0403 */
-            WOLFSSL_MSG("Peer sent ECC sig");
+            CI_MSG("Peer sent ECC sig");
             sig_scheme = TSIP_TLS13_SIGNATURE_SCHEME_ECDSA_SECP256R1_SHA256;
         }
         else {
@@ -1528,7 +1528,7 @@ WOLFSSL_LOCAL int tsip_Tls13CertificateVerify(struct WOLFSSL* ssl,
         /* get user context for TSIP */
         tuc = ssl->RenesasUserCtx;
         if (tuc == NULL) {
-            WOLFSSL_MSG("TsipUserCtx is not set to ssl.");
+            CI_MSG("TsipUserCtx is not set to ssl.");
             ret = CRYPTOCB_UNAVAILABLE;
         }
     }
@@ -1572,26 +1572,26 @@ WOLFSSL_LOCAL int tsip_Tls13CertificateVerify(struct WOLFSSL* ssl,
                 *inOutIdx += ssl->keys.padSz;
                 ssl->options.peerAuthGood = 1;
                 ssl->options.havePeerVerify = 1;
-            #if !defined(NO_WOLFSSL_CLIENT)
-                if (ssl->options.side == WOLFSSL_CLIENT_END)
+            #if !defined(NO_CI_CLIENT)
+                if (ssl->options.side == CI_CLIENT_END)
                     ssl->options.serverState = SERVER_CERT_VERIFY_COMPLETE;
             #endif
             }
             else {
                 ret = WC_HW_E;
                 if (err == TSIP_ERR_AUTHENTICATION) {
-                    WOLFSSL_MSG("Certificate Verification failed.");
+                    CI_MSG("Certificate Verification failed.");
                 }
             }
 
             tsip_hw_unlock();
         }
         else {
-            WOLFSSL_MSG("mutex locking error");
+            CI_MSG("mutex locking error");
         }
     }
 
-    WOLFSSL_LEAVE("tsip_Tls13CertificateVerify", ret);
+    CI_LEAVE("tsip_Tls13CertificateVerify", ret);
     return ret;
 }
 
@@ -1605,12 +1605,12 @@ WOLFSSL_LOCAL int tsip_Tls13CertificateVerify(struct WOLFSSL* ssl,
  * When RSA certificate is used, both public and private keys should be set.
  * The public key is used for self-verify the generated certificateVerify
  * message. When ECC certificate is used, the self-verify will be performed only
- * WOLFSSL_CHECK_SIG_FAULTS is defined.
+ * CI_CHECK_SIG_FAULTS is defined.
  *
  * Returns 0 on success, CRYPTOCB_UNAVAILABLE when the required key is not
  * provided or unsupported algo is specified and otherwise failure.
  */
-WOLFSSL_LOCAL int tsip_Tls13SendCertVerify(WOLFSSL* ssl)
+CI_LOCAL int tsip_Tls13SendCertVerify(CI* ssl)
 {
     int ret = 0;
     e_tsip_err_t    err = TSIP_SUCCESS;
@@ -1628,7 +1628,7 @@ WOLFSSL_LOCAL int tsip_Tls13SendCertVerify(WOLFSSL* ssl)
     tsip_rsa_byte_data_t   rsa_sig,rsa_hash;
     tsip_ecdsa_byte_data_t ecdsa_sig,ecdsa_hash;
 
-    WOLFSSL_ENTER("tsip_Tls13SendCertVerify");
+    CI_ENTER("tsip_Tls13SendCertVerify");
     (void)derSig;
     (void)rsa_sig;
     (void)rsa_hash;
@@ -1646,7 +1646,7 @@ WOLFSSL_LOCAL int tsip_Tls13SendCertVerify(WOLFSSL* ssl)
             isTLS13 = 1;
 
         /* check if it's TLS13 and client side */
-        if (!isTLS13 || ssl->options.side != WOLFSSL_CLIENT_END) {
+        if (!isTLS13 || ssl->options.side != CI_CLIENT_END) {
             ret = CRYPTOCB_UNAVAILABLE;
         }
     }
@@ -1736,13 +1736,13 @@ WOLFSSL_LOCAL int tsip_Tls13SendCertVerify(WOLFSSL* ssl)
                                                 &messageSz);
             }
             if (err != TSIP_SUCCESS) {
-                WOLFSSL_MSG("failed to make certificate verify message");
+                CI_MSG("failed to make certificate verify message");
                 ret = WC_HW_E;
             }
             tsip_hw_unlock();
         }
         else {
-            WOLFSSL_MSG("mutex locking error");
+            CI_MSG("mutex locking error");
         }
     }
 
@@ -1751,7 +1751,7 @@ WOLFSSL_LOCAL int tsip_Tls13SendCertVerify(WOLFSSL* ssl)
             ret = tsipImportPublicKey(tuc, tuc->wrappedKeyType);
         }
         else {
-#if defined(WOLFSSL_CHECK_SIG_FAULTS)
+#if defined(CI_CHECK_SIG_FAULTS)
             ret = tsipImportPublicKey(tuc, tuc->wrappedKeyType);
 #endif
         }
@@ -1764,11 +1764,11 @@ WOLFSSL_LOCAL int tsip_Tls13SendCertVerify(WOLFSSL* ssl)
             }
         }
         else {
-#if defined(WOLFSSL_CHECK_SIG_FAULTS)
+#if defined(CI_CHECK_SIG_FAULTS)
             if (!tuc->ClientEccPubKey_set) {
                 ret = NO_PRIVATE_KEY;
             }
-#endif /* WOLFSSL_CHECK_SIG_FAULTS */
+#endif /* CI_CHECK_SIG_FAULTS */
         }
     }
 
@@ -1790,7 +1790,7 @@ WOLFSSL_LOCAL int tsip_Tls13SendCertVerify(WOLFSSL* ssl)
     if (ret == 0) {
         /* extract signature data from generated CertificateVerify message */
         if (!isRsa) {
-#if defined(WOLFSSL_CHECK_SIG_FAULTS)
+#if defined(CI_CHECK_SIG_FAULTS)
             idx = 4;
             derSig = message +
                         HANDSHAKE_HEADER_SZ + HASH_SIG_SIZE + VERIFY_HEADER;
@@ -1802,7 +1802,7 @@ WOLFSSL_LOCAL int tsip_Tls13SendCertVerify(WOLFSSL* ssl)
                 idx++;
             XMEMCPY(&sig_rs[R_TSIP_ECDSA_DATA_BYTE_SIZE / 2],
                             &derSig[idx], R_TSIP_ECDSA_DATA_BYTE_SIZE / 2);
-#endif /* WOLFSSL_CHECK_SIG_FAULTS */
+#endif /* CI_CHECK_SIG_FAULTS */
         }
     }
 
@@ -1821,11 +1821,11 @@ WOLFSSL_LOCAL int tsip_Tls13SendCertVerify(WOLFSSL* ssl)
                             &rsa_sig, &rsa_hash,
                             &tuc->Rsa2048PublicKeyIdx,
                             R_TSIP_RSA_HASH_SHA256);
-                WOLFSSL_MSG("Perform self-verify for rsa signature");
+                CI_MSG("Perform self-verify for rsa signature");
             }
             else {
                 err = TSIP_SUCCESS;
-#if defined(WOLFSSL_CHECK_SIG_FAULTS)
+#if defined(CI_CHECK_SIG_FAULTS)
                 ecdsa_sig.pdata  = sig_rs;
                 ecdsa_hash.pdata = sigData;
                 ecdsa_hash.data_length = TSIP_SIGNING_DATA_PREFIX_SZ +
@@ -1835,17 +1835,17 @@ WOLFSSL_LOCAL int tsip_Tls13SendCertVerify(WOLFSSL* ssl)
                 err = R_TSIP_EcdsaP256SignatureVerification(
                             &ecdsa_sig, &ecdsa_hash,
                             &tuc->EcdsaPublicKeyIdx);
-                WOLFSSL_MSG("Perform self-verify for ecc signature");
-#endif /* WOLFSSL_CHECK_SIG_FAULTS */
+                CI_MSG("Perform self-verify for ecc signature");
+#endif /* CI_CHECK_SIG_FAULTS */
             }
             if (err != TSIP_SUCCESS) {
-                WOLFSSL_MSG("Failed to verify signature");
+                CI_MSG("Failed to verify signature");
                 ret = VERIFY_SIGN_ERROR;
             }
             tsip_hw_unlock();
         }
         else {
-            WOLFSSL_MSG("mutex locking error");
+            CI_MSG("mutex locking error");
         }
     }
 
@@ -1869,20 +1869,20 @@ WOLFSSL_LOCAL int tsip_Tls13SendCertVerify(WOLFSSL* ssl)
         }
     }
 
-    WOLFSSL_LEAVE("tsip_Tls13SendCertVerify", ret);
+    CI_LEAVE("tsip_Tls13SendCertVerify", ret);
     return ret;
 }
-#endif /* WOLFSSL_TLS13 */
-#endif /* WOLFSSL_RENESAS_TSIP_TLS */
+#endif /* CI_TLS13 */
+#endif /* CI_RENESAS_TSIP_TLS */
 
 
-#if defined(WOLFSSL_RENESAS_TSIP_TLS) && (WOLFSSL_RENESAS_TSIP_VER >=109)
+#if defined(CI_RENESAS_TSIP_TLS) && (CI_RENESAS_TSIP_VER >=109)
 
 static uint32_t GetTsipCipherSuite(
                     uint8_t cipherSuiteFirst,
                     uint8_t cipherSuite)
 {
-    WOLFSSL_ENTER("GetTsipCipherSuite");
+    CI_ENTER("GetTsipCipherSuite");
     uint32_t tsipCipher;
 
     if (cipherSuiteFirst == CIPHER_BYTE)
@@ -1906,15 +1906,15 @@ static uint32_t GetTsipCipherSuite(
                 break;
 
             default:
-                tsipCipher = (uint32_t)WOLFSSL_TSIP_ILLEGAL_CIPHERSUITE;
+                tsipCipher = (uint32_t)CI_TSIP_ILLEGAL_CIPHERSUITE;
                 break;
         }
-        WOLFSSL_LEAVE("GetTsipCipherSuite", tsipCipher);
+        CI_LEAVE("GetTsipCipherSuite", tsipCipher);
         return tsipCipher;
     }
     else if (cipherSuiteFirst == ECC_BYTE)
     {
-        tsipCipher = (uint32_t)WOLFSSL_TSIP_ILLEGAL_CIPHERSUITE;
+        tsipCipher = (uint32_t)CI_TSIP_ILLEGAL_CIPHERSUITE;
 
         switch(cipherSuite) {
 
@@ -1935,15 +1935,15 @@ static uint32_t GetTsipCipherSuite(
                 break;
 
             default:
-                tsipCipher = (uint32_t)WOLFSSL_TSIP_ILLEGAL_CIPHERSUITE;
+                tsipCipher = (uint32_t)CI_TSIP_ILLEGAL_CIPHERSUITE;
                 break;
         }
     }
     else {
-        tsipCipher = (uint32_t)WOLFSSL_TSIP_ILLEGAL_CIPHERSUITE;
+        tsipCipher = (uint32_t)CI_TSIP_ILLEGAL_CIPHERSUITE;
     }
 
-    WOLFSSL_LEAVE("GetTsipCipherSuite", tsipCipher);
+    CI_LEAVE("GetTsipCipherSuite", tsipCipher);
 
     return tsipCipher;
 }
@@ -1951,22 +1951,22 @@ static uint32_t GetTsipCipherSuite(
 /*  Attempt to get a public key exchanged with the peer in ECDHE.
  *  the public key is verified by given signature then stored into ctx.
  *
- *  return WOLFSSL_SUCCESS on success, WOLFSSL_FAILURE on failure.
+ *  return CI_SUCCESS on success, CI_FAILURE on failure.
  */
 static int tsip_ServerKeyExVerify(
     word32      type,       /* public key type 0:RSA2048 2:ECDSA P-256 */
-    WOLFSSL*    ssl,
+    CI*    ssl,
     const byte* sig,
     word32      sigSz,
     void*       ctx)
 {
-    int     ret = WOLFSSL_FAILURE;
+    int     ret = CI_FAILURE;
     byte    qx[MAX_ECC_BYTES], qy[MAX_ECC_BYTES];
     byte*   peerkey = NULL;
     word32  qxLen = sizeof(qx), qyLen = sizeof(qy);
     TsipUserCtx*   userCtx = NULL;
 
-    WOLFSSL_ENTER("tsip_ServerKeyExVerify");
+    CI_ENTER("tsip_ServerKeyExVerify");
 
     /* sanity check */
     if (ssl == NULL || sig == NULL || ctx == NULL)
@@ -1978,8 +1978,8 @@ static int tsip_ServerKeyExVerify(
     ret = wc_ecc_export_public_raw(ssl->peerEccKey, qx, &qxLen, qy, &qyLen);
 
     if (ret != 0) {
-        WOLFSSL_MSG("failed to export peer ecc key");
-        WOLFSSL_LEAVE("tsip_ServerKeyExVerify", ret);
+        CI_MSG("failed to export peer ecc key");
+        CI_LEAVE("tsip_ServerKeyExVerify", ret);
         return ret;
     }
     /* make peer ecc key data for SCE */
@@ -1987,9 +1987,9 @@ static int tsip_ServerKeyExVerify(
     peerkey = (byte*)XMALLOC((3 + 1 + qxLen + qyLen), NULL,
                                                  DYNAMIC_TYPE_TMP_BUFFER);
     if (peerkey == NULL) {
-        WOLFSSL_MSG("failed to malloc ecc key");
-        WOLFSSL_LEAVE("tsip_ServerKeyExVerify", ret);
-        return WOLFSSL_FAILURE;
+        CI_MSG("failed to malloc ecc key");
+        CI_LEAVE("tsip_ServerKeyExVerify", ret);
+        return CI_FAILURE;
     }
 
     ForceZero(peerkey, (3 + 1 + qxLen + qyLen));
@@ -2009,28 +2009,28 @@ static int tsip_ServerKeyExVerify(
             (uint32_t*)userCtx->encrypted_ephemeral_ecdh_public_key);
 
         if (ret !=TSIP_SUCCESS) {
-            WOLFSSL_MSG("R_TSIP_TlsServersEphemeralEcdhPublicKeyRetrieves failed");
+            CI_MSG("R_TSIP_TlsServersEphemeralEcdhPublicKeyRetrieves failed");
         }
         else {
-            ret = WOLFSSL_SUCCESS;
+            ret = CI_SUCCESS;
         }
 
         tsip_hw_unlock();
     }
     else {
-        WOLFSSL_MSG("Failed to lock tsip hw");
+        CI_MSG("Failed to lock tsip hw");
     }
 
     XFREE(peerkey, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 
-    WOLFSSL_LEAVE("tsip_ServerKeyExVerify", ret);
+    CI_LEAVE("tsip_ServerKeyExVerify", ret);
     return ret;
 }
 /*
  *  return 0 on success
  */
 int wc_tsip_RsaVerify(
-        WOLFSSL* ssl,
+        CI* ssl,
         byte* sig,      word32 sigSz,
         byte** out,
         const byte* key,
@@ -2039,23 +2039,23 @@ int wc_tsip_RsaVerify(
 {
     int ret;
 
-    WOLFSSL_ENTER("tsip_RsaVerify");
+    CI_ENTER("tsip_RsaVerify");
 
     if (tsip_usable(ssl, 0))
         ret = tsip_ServerKeyExVerify(0, ssl, sig, sigSz, ctx);
     else
         ret = CRYPTOCB_UNAVAILABLE;
 
-    if (ret == WOLFSSL_SUCCESS)
+    if (ret == CI_SUCCESS)
         ret = 0;
 
-    WOLFSSL_LEAVE("tsip_RsaVerify", ret);
+    CI_LEAVE("tsip_RsaVerify", ret);
     return ret;
 }
 /*  Verify signature for Server Key Exchange with TSIP
  *  TSIP can handle prime256v1 curve and sha256 hash
  *  parameters:
- *   ssl    WOLFSSL object
+ *   ssl    CI object
  *   sig    buffer holding DER encoded ecdsa signature data
  *   sigSz  signature data size
  *   hash   buffer holding sha256 hash data
@@ -2067,30 +2067,30 @@ int wc_tsip_RsaVerify(
  *  return 0 on success, CRYPTOCB_UNAVAILABLE in case TSIP cannot handle
  */
 int wc_tsip_EccVerify(
-        WOLFSSL*  ssl,
+        CI*  ssl,
         const byte* sig,    word32 sigSz,
         const byte* hash,   word32 hashSz,
         const byte* key,    word32 keySz,
         int*  result,       void*  ctx)
 {
-    int         ret = WOLFSSL_FAILURE;
+    int         ret = CI_FAILURE;
     uint8_t     sigforSCE [R_TSIP_ECDSA_DATA_BYTE_SIZE] = {0};
     const byte  rs_size = R_TSIP_ECDSA_DATA_BYTE_SIZE/2;
     byte        offset = 0x3;
 
-    WOLFSSL_ENTER("wc_tsip_EccVerify");
+    CI_ENTER("wc_tsip_EccVerify");
 
     /* check if TSIP can handle given cipher suite */
     if (!tsip_usable(ssl, 0)) {
-        WOLFSSL_MSG("Cannot handle cipher suite by TSIP");
-        WOLFSSL_LEAVE("wc_tsip_EccVerify", CRYPTOCB_UNAVAILABLE);
+        CI_MSG("Cannot handle cipher suite by TSIP");
+        CI_LEAVE("wc_tsip_EccVerify", CRYPTOCB_UNAVAILABLE);
         return CRYPTOCB_UNAVAILABLE;
     }
 
     /* in TLS1.3 */
     if (ssl->version.major == SSLv3_MAJOR &&
         ssl->version.minor == TLSv1_3_MINOR) {
-        WOLFSSL_LEAVE("wc_tsip_EccVerify", CRYPTOCB_UNAVAILABLE);
+        CI_LEAVE("wc_tsip_EccVerify", CRYPTOCB_UNAVAILABLE);
         return CRYPTOCB_UNAVAILABLE;
     }
 
@@ -2123,14 +2123,14 @@ int wc_tsip_EccVerify(
 
     ret = tsip_ServerKeyExVerify(2, ssl, sigforSCE, 64, ctx);
 
-    if (ret == WOLFSSL_SUCCESS) {
+    if (ret == CI_SUCCESS) {
         *result = 1;
         ret = 0; /* for success */
     }
     else
         *result = 0;
 
-    WOLFSSL_LEAVE("wc_tsip_EccVerify", ret);
+    CI_LEAVE("wc_tsip_EccVerify", ret);
     return ret;
 }
 
@@ -2141,7 +2141,7 @@ int wc_tsip_EccVerify(
  *  output 64 bytes premaster secret to "out" buffer.
  */
 int wc_tsip_EccSharedSecret(
-    WOLFSSL* ssl,
+    CI* ssl,
     ecc_key* otherKey,
     unsigned char* pubKeyDer,   unsigned int* pubKeySz,
     unsigned char* out,         unsigned int* outlen,
@@ -2153,12 +2153,12 @@ int wc_tsip_EccSharedSecret(
     (void)ssl;
     (void)otherKey;
 
-    WOLFSSL_ENTER("wc_tsip_EccSharedSecret");
+    CI_ENTER("wc_tsip_EccSharedSecret");
     /* sanity check */
     if (ssl == NULL || pubKeyDer == NULL || pubKeySz == NULL ||
         out == NULL || outlen == NULL || ctx == NULL) {
-        WOLFSSL_LEAVE("wc_tsip_EccSharedSecret", WOLFSSL_FAILURE);
-        return WOLFSSL_FAILURE;
+        CI_LEAVE("wc_tsip_EccSharedSecret", CI_FAILURE);
+        return CI_FAILURE;
     }
     if ((ret = tsip_hw_lock()) == 0) {
         /* Generate ECC public key for key exchange */
@@ -2182,64 +2182,64 @@ int wc_tsip_EccSharedSecret(
         }
         if (ret == TSIP_SUCCESS) {
             *outlen = 64;
-            wolfSSL_CTX_SetGenMasterSecretCb(ssl->ctx,
+            cI_CTX_SetGenMasterSecretCb(ssl->ctx,
                                                 Renesas_cmn_genMasterSecret);
-            wolfSSL_SetGenMasterSecretCtx(ssl, usrCtx);
+            cI_SetGenMasterSecretCtx(ssl, usrCtx);
 
         }
 
         tsip_hw_unlock();
     }
     else {
-        WOLFSSL_MSG("Failed to lock tsip hw");
+        CI_MSG("Failed to lock tsip hw");
     }
-    WOLFSSL_LEAVE("wc_tsip_EccSharedSecret", ret);
+    CI_LEAVE("wc_tsip_EccSharedSecret", ret);
     return ret;
 }
 
 
-WOLFSSL_API void tsip_set_callbacks(WOLFSSL_CTX* ctx)
+CI_API void tsip_set_callbacks(CI_CTX* ctx)
 {
-    WOLFSSL_ENTER("tsip_set_callbacks");
-    wolfSSL_CTX_SetEccVerifyCb(ctx, (CallbackEccVerify)Renesas_cmn_EccVerify);
-    wolfSSL_CTX_SetRsaVerifyCb(ctx, (CallbackRsaVerify)Renesas_cmn_RsaVerify);
-    wolfSSL_CTX_SetGenPreMasterCb(ctx, Renesas_cmn_generatePremasterSecret);
-    wolfSSL_CTX_SetRsaEncCb(ctx, Renesas_cmn_RsaEnc);
-#if !defined(WOLFSSL_NO_TLS12) && !defined(WOLFSSL_AEAD_ONLY)
-    wolfSSL_CTX_SetVerifyMacCb(ctx, (CallbackVerifyMac)Renesas_cmn_VerifyHmac);
-#endif /* !WOLFSSL_NO_TLS12 && !WOLFSSL_AEAD_ONLY */
-    wolfSSL_CTX_SetEccSharedSecretCb(ctx, NULL);
+    CI_ENTER("tsip_set_callbacks");
+    cI_CTX_SetEccVerifyCb(ctx, (CallbackEccVerify)Renesas_cmn_EccVerify);
+    cI_CTX_SetRsaVerifyCb(ctx, (CallbackRsaVerify)Renesas_cmn_RsaVerify);
+    cI_CTX_SetGenPreMasterCb(ctx, Renesas_cmn_generatePremasterSecret);
+    cI_CTX_SetRsaEncCb(ctx, Renesas_cmn_RsaEnc);
+#if !defined(CI_NO_TLS12) && !defined(CI_AEAD_ONLY)
+    cI_CTX_SetVerifyMacCb(ctx, (CallbackVerifyMac)Renesas_cmn_VerifyHmac);
+#endif /* !CI_NO_TLS12 && !CI_AEAD_ONLY */
+    cI_CTX_SetEccSharedSecretCb(ctx, NULL);
     /* Set ssl-> options.sendVerify to SEND_CERT by the following two
      * registrations. This will allow the client certificate to be sent to
      * the server even if the private key is empty. The two callbacks do
      * virtually nothing.
      */
-    #ifdef WOLFSSL_TLS13
+    #ifdef CI_TLS13
     #ifdef HAVE_ECC
-    wolfSSL_CTX_SetEccSignCb(ctx, Renesas_cmn_EccSignCb);
+    cI_CTX_SetEccSignCb(ctx, Renesas_cmn_EccSignCb);
     #endif
     #ifndef NO_RSA
-    wolfSSL_CTX_SetRsaSignCb(ctx, Renesas_cmn_RsaSignCb);
+    cI_CTX_SetRsaSignCb(ctx, Renesas_cmn_RsaSignCb);
     #endif
-    #endif /* WOLFSSL_TLS13 */
+    #endif /* CI_TLS13 */
 
-    wolfSSL_CTX_SetRsaSignCheckCb(ctx, Renesas_cmn_RsaSignCheckCb);
+    cI_CTX_SetRsaSignCheckCb(ctx, Renesas_cmn_RsaSignCheckCb);
 
     /* set heap-hint to tsip_heap_hint so that tsip sha funcs can refer it */
     if (ctx->heap != NULL) {
         tsip_heap_hint = ctx->heap;
     }
 
-    WOLFSSL_LEAVE("tsip_set_callbacks", 0);
+    CI_LEAVE("tsip_set_callbacks", 0);
 }
 
-WOLFSSL_API int tsip_set_callback_ctx(WOLFSSL* ssl, void* user_ctx)
+CI_API int tsip_set_callback_ctx(CI* ssl, void* user_ctx)
 {
-    WOLFSSL_ENTER("tsip_set_callback_ctx");
+    CI_ENTER("tsip_set_callback_ctx");
 
     TsipUserCtx* uCtx = (TsipUserCtx*)user_ctx;
     if (user_ctx == NULL) {
-        WOLFSSL_LEAVE("tsip_set_callback_ctx", 0);
+        CI_LEAVE("tsip_set_callback_ctx", 0);
         return 0;
     }
     ForceZero(uCtx, sizeof(TsipUserCtx));
@@ -2250,22 +2250,22 @@ WOLFSSL_API int tsip_set_callback_ctx(WOLFSSL* ssl, void* user_ctx)
 
     ssl->RenesasUserCtx = user_ctx;     /* ssl doesn't own user_ctx */
 
-    wolfSSL_SetEccVerifyCtx(ssl, user_ctx);
-    wolfSSL_SetRsaEncCtx(ssl, user_ctx);
-    wolfSSL_SetRsaVerifyCtx(ssl, user_ctx);
-    wolfSSL_SetRsaSignCtx(ssl, user_ctx);
-    wolfSSL_SetGenPreMasterCtx(ssl, user_ctx);
-    wolfSSL_SetEccSharedSecretCtx(ssl, NULL);
-#if !defined(WOLFSSL_NO_TLS12) && !defined(WOLFSSL_AEAD_ONLY)
-    wolfSSL_SetVerifyMacCtx(ssl, user_ctx);
-#endif /* !WOLFSSL_NO_TLS12 && !WOLFSSL_AEAD_ONLY */
+    cI_SetEccVerifyCtx(ssl, user_ctx);
+    cI_SetRsaEncCtx(ssl, user_ctx);
+    cI_SetRsaVerifyCtx(ssl, user_ctx);
+    cI_SetRsaSignCtx(ssl, user_ctx);
+    cI_SetGenPreMasterCtx(ssl, user_ctx);
+    cI_SetEccSharedSecretCtx(ssl, NULL);
+#if !defined(CI_NO_TLS12) && !defined(CI_AEAD_ONLY)
+    cI_SetVerifyMacCtx(ssl, user_ctx);
+#endif /* !CI_NO_TLS12 && !CI_AEAD_ONLY */
     /* set up crypt callback */
     wc_CryptoCb_CryptInitRenesasCmn(ssl, user_ctx);
-    WOLFSSL_LEAVE("tsip_set_callback_ctx", 0);
+    CI_LEAVE("tsip_set_callback_ctx", 0);
     return 0;
 }
 
-#elif defined(WOLFSSL_RENESAS_TSIP_TLS) && (WOLFSSL_RENESAS_TSIP_VER >=106)
+#elif defined(CI_RENESAS_TSIP_TLS) && (CI_RENESAS_TSIP_VER >=106)
 
 /* convert def to tsip define */
 static byte _tls2tsipdef(byte cipher)
@@ -2289,7 +2289,7 @@ static byte _tls2tsipdef(byte cipher)
 }
 #endif
 
-#ifdef WOLFSSL_RENESAS_TSIP_TLS
+#ifdef CI_RENESAS_TSIP_TLS
 /*
  * Import wrapped private key then convert it into TSIP key_index format.
  * The target key should be set with tsip_use_PrivateKey_buffer in advance.
@@ -2308,7 +2308,7 @@ static int tsipImportPrivateKey(TsipUserCtx* tuc, int keyType)
     uint8_t* iv               = g_user_key_info.iv;
     uint8_t* encPrivKey;
 
-    WOLFSSL_ENTER("tsipImportPrivateKey");
+    CI_ENTER("tsipImportPrivateKey");
 
     if (tuc == NULL)
         return BAD_FUNC_ARG;
@@ -2316,13 +2316,13 @@ static int tsipImportPrivateKey(TsipUserCtx* tuc, int keyType)
     encPrivKey = tuc->wrappedPrivateKey;
 
     if (encPrivKey == NULL || provisioning_key == NULL || iv == NULL) {
-        WOLFSSL_MSG("Missing some key materials used for import" );
+        CI_MSG("Missing some key materials used for import" );
         return CRYPTOCB_UNAVAILABLE;
     }
 
     if (ret == 0) {
         if (keyType != tuc->wrappedKeyType) {
-            WOLFSSL_MSG("No public key of specified type is set" );
+            CI_MSG("No public key of specified type is set" );
             return CRYPTOCB_UNAVAILABLE;
         }
     }
@@ -2374,13 +2374,13 @@ static int tsipImportPrivateKey(TsipUserCtx* tuc, int keyType)
         tsip_hw_unlock();
     }
     else {
-        WOLFSSL_MSG("mutex locking error");
+        CI_MSG("mutex locking error");
     }
-    WOLFSSL_LEAVE("tsipImportPrivateKey", ret);
+    CI_LEAVE("tsipImportPrivateKey", ret);
     return ret;
 }
 
-#endif /* WOLFSSL_RENESAS_TSIP_TLS */
+#endif /* CI_RENESAS_TSIP_TLS */
 
 /*
  * Import wrapped public key then convert it into TSIP key_index format.
@@ -2392,7 +2392,7 @@ static int tsipImportPrivateKey(TsipUserCtx* tuc, int keyType)
  *   TSIP_KEY_TYPE_ECDSAP256   ecdsa p256r1 key
  *   TSIP_KEY_TYPE_ECDSAP384   ecdsa p384r1 key
  */
-WOLFSSL_LOCAL int tsipImportPublicKey(TsipUserCtx* tuc, int keyType)
+CI_LOCAL int tsipImportPublicKey(TsipUserCtx* tuc, int keyType)
 {
     int          ret = 0;
     e_tsip_err_t err = TSIP_SUCCESS;
@@ -2400,7 +2400,7 @@ WOLFSSL_LOCAL int tsipImportPublicKey(TsipUserCtx* tuc, int keyType)
     uint8_t* iv               = g_user_key_info.iv;
     uint8_t* encPubKey;
 
-    WOLFSSL_ENTER("tsipImportPublicKey");
+    CI_ENTER("tsipImportPublicKey");
 
     if (tuc == NULL ) {
         return BAD_FUNC_ARG;
@@ -2409,13 +2409,13 @@ WOLFSSL_LOCAL int tsipImportPublicKey(TsipUserCtx* tuc, int keyType)
     encPubKey = tuc->wrappedPublicKey;
 
     if (encPubKey == NULL || provisioning_key == NULL || iv == NULL) {
-        WOLFSSL_MSG("Missing some key materials used for import" );
+        CI_MSG("Missing some key materials used for import" );
         return CRYPTOCB_UNAVAILABLE;
     }
 
     if (ret == 0) {
         if (keyType != tuc->wrappedKeyType) {
-            WOLFSSL_MSG("No public key of specified type is set" );
+            CI_MSG("No public key of specified type is set" );
             return CRYPTOCB_UNAVAILABLE;
         }
     }
@@ -2425,9 +2425,9 @@ WOLFSSL_LOCAL int tsipImportPublicKey(TsipUserCtx* tuc, int keyType)
 
         #if !defined(NO_RSA)
             case TSIP_KEY_TYPE_RSA2048:
-            #if defined(WOLFSSL_RENESAS_TSIP_TLS)
+            #if defined(CI_RENESAS_TSIP_TLS)
                 tuc->ClientRsa2048PubKey_set = 0;
-            #elif defined(WOLFSSL_RENESAS_TSIP_CRYPTONLY)
+            #elif defined(CI_RENESAS_TSIP_CRYPTONLY)
                 if (tuc->rsa2048pub_keyIdx != NULL) {
                     XFREE(tuc->rsa2048pub_keyIdx, NULL,
                                     DYNAMIC_TYPE_RSA_BUFFER);
@@ -2443,16 +2443,16 @@ WOLFSSL_LOCAL int tsipImportPublicKey(TsipUserCtx* tuc, int keyType)
             #endif
                 err = R_TSIP_GenerateRsa2048PublicKeyIndex(
                                     provisioning_key, iv, (uint8_t*)encPubKey,
-                                #if defined(WOLFSSL_RENESAS_TSIP_TLS)
+                                #if defined(CI_RENESAS_TSIP_TLS)
                                      &(tuc->Rsa2048PublicKeyIdx)
-                                #elif defined(WOLFSSL_RENESAS_TSIP_CRYPTONLY)
+                                #elif defined(CI_RENESAS_TSIP_CRYPTONLY)
                                      tuc->rsa2048pub_keyIdx
                                 #endif
                                     );
                 if (err == TSIP_SUCCESS) {
-                #if defined(WOLFSSL_RENESAS_TSIP_TLS)
+                #if defined(CI_RENESAS_TSIP_TLS)
                     tuc->ClientRsa2048PubKey_set = 1;
-                #elif defined(WOLFSSL_RENESAS_TSIP_CRYPTONLY)
+                #elif defined(CI_RENESAS_TSIP_CRYPTONLY)
                     tuc->keyflgs_crypt.bits.rsapub2048_key_set = 1;
                 #endif
                 }
@@ -2470,17 +2470,17 @@ WOLFSSL_LOCAL int tsipImportPublicKey(TsipUserCtx* tuc, int keyType)
         #if defined(HAVE_ECC)
             case TSIP_KEY_TYPE_ECDSAP256:
             case TSIP_KEY_TYPE_ECDSAP384:
-            #if defined(WOLFSSL_RENESAS_TSIP_TLS)
+            #if defined(CI_RENESAS_TSIP_TLS)
                 tuc->ClientEccPubKey_set = 0;
-            #elif defined(WOLFSSL_RENESAS_TSIP_CRYPTONLY)
+            #elif defined(CI_RENESAS_TSIP_CRYPTONLY)
                 tuc->keyflgs_crypt.bits.eccpub_key_set = 0;
             #endif
                 if (keyType == TSIP_KEY_TYPE_ECDSAP256) {
                     err = R_TSIP_GenerateEccP256PublicKeyIndex(
                                     provisioning_key, iv, (uint8_t*)encPubKey,
-                            #if defined(WOLFSSL_RENESAS_TSIP_TLS)
+                            #if defined(CI_RENESAS_TSIP_TLS)
                                     &(tuc->EcdsaPublicKeyIdx)
-                            #elif defined(WOLFSSL_RENESAS_TSIP_CRYPTONLY)
+                            #elif defined(CI_RENESAS_TSIP_CRYPTONLY)
                                     &tuc->eccpub_keyIdx
                             #endif
                     );
@@ -2488,17 +2488,17 @@ WOLFSSL_LOCAL int tsipImportPublicKey(TsipUserCtx* tuc, int keyType)
                 else if (keyType == TSIP_KEY_TYPE_ECDSAP384) {
                     err = R_TSIP_GenerateEccP384PublicKeyIndex(
                                     provisioning_key, iv, (uint8_t*)encPubKey,
-                            #if defined(WOLFSSL_RENESAS_TSIP_TLS)
+                            #if defined(CI_RENESAS_TSIP_TLS)
                                     &(tuc->EcdsaPublicKeyIdx)
-                            #elif defined(WOLFSSL_RENESAS_TSIP_CRYPTONLY)
+                            #elif defined(CI_RENESAS_TSIP_CRYPTONLY)
                                     &tuc->eccpub_keyIdx
                             #endif
                     );
                 }
                 if (err == TSIP_SUCCESS) {
-                #if defined(WOLFSSL_RENESAS_TSIP_TLS)
+                #if defined(CI_RENESAS_TSIP_TLS)
                     tuc->ClientEccPubKey_set = 1;
-                #elif defined(WOLFSSL_RENESAS_TSIP_CRYPTONLY)
+                #elif defined(CI_RENESAS_TSIP_CRYPTONLY)
                     tuc->keyflgs_crypt.bits.eccpub_key_set = 1;
                 #endif
                 }
@@ -2515,83 +2515,83 @@ WOLFSSL_LOCAL int tsipImportPublicKey(TsipUserCtx* tuc, int keyType)
         tsip_hw_unlock();
     }
     else {
-        WOLFSSL_MSG("mutex locking error");
+        CI_MSG("mutex locking error");
     }
-    WOLFSSL_LEAVE("tsipImportPublicKey", ret);
+    CI_LEAVE("tsipImportPublicKey", ret);
     return ret;
 }
 
-#if defined(WOLFSSL_RENESAS_TSIP_TLS)
+#if defined(CI_RENESAS_TSIP_TLS)
 /* check if tsip tls functions can be used for the cipher      */
 /* return  :1 when tsip can be used , 0 not be used.           */
-int tsip_usable(const WOLFSSL *ssl, uint8_t session_key_generated)
+int tsip_usable(const CI *ssl, uint8_t session_key_generated)
 {
     byte cipher0 = ssl->options.cipherSuite0;
     byte cipher  = ssl->options.cipherSuite;
     byte side    = ssl->options.side;
-    int  ret     = WOLFSSL_SUCCESS;
+    int  ret     = CI_SUCCESS;
     const Ciphers *enc;
     const Ciphers *dec;
 
-    WOLFSSL_ENTER("tsip_usable");
+    CI_ENTER("tsip_usable");
 
     /* sanity check */
     if (ssl == NULL) {
-        WOLFSSL_MSG("ssl is NULL");
+        CI_MSG("ssl is NULL");
         ret = BAD_FUNC_ARG;
     }
 
     /* when rsa key index == NULL, tsip isn't used for cert verification. */
     /* in the case, we cannot use TSIP.                                   */
-    if (ret == WOLFSSL_SUCCESS) {
+    if (ret == CI_SUCCESS) {
         if (!ssl->peerSceTsipEncRsaKeyIndex) {
-            WOLFSSL_MSG("ssl->peerSceTsipEncRsaKeyIndex is NULL");
-            ret = WOLFSSL_FAILURE;
+            CI_MSG("ssl->peerSceTsipEncRsaKeyIndex is NULL");
+            ret = CI_FAILURE;
         }
     }
 
-    if (ret == WOLFSSL_SUCCESS) {
+    if (ret == CI_SUCCESS) {
         if (session_key_generated) {
             enc = &ssl->encrypt;
             dec = &ssl->decrypt;
             if (enc == NULL || dec == NULL) {
                 /* something wrong */
-                ret = WOLFSSL_FAILURE;
+                ret = CI_FAILURE;
             }
             if (enc->aes == NULL || dec->aes == NULL) {
-                ret = WOLFSSL_FAILURE;
+                ret = CI_FAILURE;
             }
             if (enc->aes->ctx.setup == 0) {
                 /* session key for SCE is not created */
-                ret = WOLFSSL_FAILURE;
+                ret = CI_FAILURE;
             }
         }
     }
 
     /* when enabled Extended Master Secret, we cannot use TSIP. */
 
-    if (ret == WOLFSSL_SUCCESS) {
+    if (ret == CI_SUCCESS) {
         if (ssl->options.haveEMS) {
-            WOLFSSL_MSG("ssl->options.haveEMS");
-            ret = WOLFSSL_FAILURE;
+            CI_MSG("ssl->options.haveEMS");
+            ret = CI_FAILURE;
         }
     }
     /* TSIP works only for TLS client */
-    if (ret == WOLFSSL_SUCCESS) {
-        if (side != WOLFSSL_CLIENT_END) {
-            WOLFSSL_MSG("Not client side");
-            ret = WOLFSSL_FAILURE;
+    if (ret == CI_SUCCESS) {
+        if (side != CI_CLIENT_END) {
+            CI_MSG("Not client side");
+            ret = CI_FAILURE;
         }
     }
     /* Check if TSIP can handle cipher suite */
-    if (ret == WOLFSSL_SUCCESS) {
+    if (ret == CI_SUCCESS) {
         if (
             (cipher0 == CIPHER_BYTE &&
             (cipher == l_TLS_RSA_WITH_AES_128_CBC_SHA ||
              cipher == l_TLS_RSA_WITH_AES_128_CBC_SHA256 ||
              cipher == l_TLS_RSA_WITH_AES_256_CBC_SHA ||
              cipher == l_TLS_RSA_WITH_AES_256_CBC_SHA256))
-        #if (WOLFSSL_RENESAS_TSIP_VER >= 109)
+        #if (CI_RENESAS_TSIP_VER >= 109)
             ||
             (cipher0 == ECC_BYTE &&
             (cipher == l_TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256 ||
@@ -2599,31 +2599,31 @@ int tsip_usable(const WOLFSSL *ssl, uint8_t session_key_generated)
              cipher == l_TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256 ||
              cipher == l_TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256))
         #endif
-        #if (WOLFSSL_RENESAS_TSIP_VER >= 114)
+        #if (CI_RENESAS_TSIP_VER >= 114)
             ||
             (cipher0 == TLS13_BYTE &&
             (cipher == l_TLS_AES_128_GCM_SHA256 ||
              cipher == l_TLS_AES_128_CCM_SHA256))
         #endif
         ) {
-            WOLFSSL_MSG("supported cipher suite");
+            CI_MSG("supported cipher suite");
         }
         else {
-            WOLFSSL_MSG("unsupported cipher suite");
-            ret = WOLFSSL_FAILURE;;
+            CI_MSG("unsupported cipher suite");
+            ret = CI_FAILURE;;
         }
     }
 
-    WOLFSSL_LEAVE("tsip_usable", ret);
+    CI_LEAVE("tsip_usable", ret);
     return ret;
 }
-#endif /* WOLFSSL_RENESAS_TSIP_TLS */
+#endif /* CI_RENESAS_TSIP_TLS */
 
 /*
 * lock hw engine.
 * this should be called before using engine.
 */
-WOLFSSL_LOCAL int tsip_hw_lock(void)
+CI_LOCAL int tsip_hw_lock(void)
 {
     int ret = 0;
 
@@ -2635,7 +2635,7 @@ WOLFSSL_LOCAL int tsip_hw_lock(void)
             tsip_CryptHwMutexInit_ = 1;
         }
         else {
-            WOLFSSL_MSG(" mutex initialization failed.");
+            CI_MSG(" mutex initialization failed.");
             return -1;
         }
     }
@@ -2650,7 +2650,7 @@ WOLFSSL_LOCAL int tsip_hw_lock(void)
 /*
 * release hw engine
 */
-WOLFSSL_LOCAL void tsip_hw_unlock(void)
+CI_LOCAL void tsip_hw_unlock(void)
 {
     tsip_CryptHwMutexUnLock(&tsip_mutex);
 }
@@ -2658,22 +2658,22 @@ WOLFSSL_LOCAL void tsip_hw_unlock(void)
 /* open TSIP driver
  * return 0 on success.
  */
-WOLFSSL_LOCAL int tsip_Open(void)
+CI_LOCAL int tsip_Open(void)
 {
     int ret = TSIP_SUCCESS;
 
-    WOLFSSL_ENTER("tsip_Open");
+    CI_ENTER("tsip_Open");
 
     if ((ret = tsip_hw_lock()) == 0) {
 
-#if defined(WOLFSSL_RENESAS_TSIP) && (WOLFSSL_RENESAS_TSIP_VER>=109)
+#if defined(CI_RENESAS_TSIP) && (CI_RENESAS_TSIP_VER>=109)
 
         ret = R_TSIP_Open(NULL,NULL);
         if (ret != TSIP_SUCCESS) {
-            WOLFSSL_MSG("RENESAS TSIP Open failed");
+            CI_MSG("RENESAS TSIP Open failed");
         }
 
-    #if defined(WOLFSSL_RENESAS_TSIP_TLS)
+    #if defined(CI_RENESAS_TSIP_TLS)
         if (ret == TSIP_SUCCESS && g_user_key_info.encrypted_user_tls_key) {
 
             ret = R_TSIP_GenerateTlsRsaPublicKeyIndex(
@@ -2686,7 +2686,7 @@ WOLFSSL_LOCAL int tsip_Open(void)
 
             if (ret != TSIP_SUCCESS) {
 
-                WOLFSSL_MSG("R_TSIP_GenerateTlsRsa: NG");
+                CI_MSG("R_TSIP_GenerateTlsRsa: NG");
 
             }
             else {
@@ -2697,7 +2697,7 @@ WOLFSSL_LOCAL int tsip_Open(void)
                         (tsip_update_key_ring_t*)s_inst2);
 
                 if (ret != TSIP_SUCCESS) {
-                    WOLFSSL_MSG("R_TSIP_(Re)Open: NG");
+                    CI_MSG("R_TSIP_(Re)Open: NG");
                 }
 
                 /* init vars */
@@ -2706,13 +2706,13 @@ WOLFSSL_LOCAL int tsip_Open(void)
         }
     #endif
 
-#elif defined(WOLFSSL_RENESAS_TSIP) && (WOLFSSL_RENESAS_TSIP_VER>=106)
+#elif defined(CI_RENESAS_TSIP) && (CI_RENESAS_TSIP_VER>=106)
 
         ret = R_TSIP_Open((uint32_t*)s_flash, s_inst1, s_inst2);
         if (ret != TSIP_SUCCESS) {
-            WOLFSSL_MSG("RENESAS TSIP Open failed");
+            CI_MSG("RENESAS TSIP Open failed");
         }
-       #if defined(WOLFSSL_RENESAS_TLS)
+       #if defined(CI_RENESAS_TLS)
         /* generate TLS Rsa public key for Certificate verification */
         if (ret == TSIP_SUCCESS && g_user_key_info.encrypted_user_tls_key) {
             ret = R_TSIP_GenerateTlsRsaPublicKeyIndex(
@@ -2722,7 +2722,7 @@ WOLFSSL_LOCAL int tsip_Open(void)
                     &g_user_key_info.user_rsa2048_tls_pubindex);
 
             if (ret != TSIP_SUCCESS) {
-                WOLFSSL_MSG("R_TSIP_GenerateTlsRsaPublicKeyIndex failed");
+                CI_MSG("R_TSIP_GenerateTlsRsaPublicKeyIndex failed");
             }
             else {
                 /* close once */
@@ -2733,7 +2733,7 @@ WOLFSSL_LOCAL int tsip_Open(void)
                     sizeof(s_inst1));
                 ret = R_TSIP_Open((uint32_t*)s_flash, s_inst1, s_inst2);
                 if (ret != TSIP_SUCCESS) {
-                    WOLFSSL_MSG("R_TSIP_(Re)Open failed");
+                    CI_MSG("R_TSIP_(Re)Open failed");
                 }
 
                 /* init vars */
@@ -2744,40 +2744,40 @@ WOLFSSL_LOCAL int tsip_Open(void)
 #else
         ret = R_TSIP_Open((uint32_t*)s_flash, s_inst1, s_inst2);
         if (ret != TSIP_SUCCESS) {
-            WOLFSSL_MSG("RENESAS TSIP Open failed");
+            CI_MSG("RENESAS TSIP Open failed");
         }
 #endif
         /* unlock hw */
         tsip_hw_unlock();
     }
     else
-        WOLFSSL_MSG("Failed to lock tsip hw ");
+        CI_MSG("Failed to lock tsip hw ");
 
-    WOLFSSL_LEAVE("tsip_Open", ret);
+    CI_LEAVE("tsip_Open", ret);
     return ret;
 }
 
 /* close TSIP driver */
-WOLFSSL_LOCAL void tsip_Close(void)
+CI_LOCAL void tsip_Close(void)
 {
-    WOLFSSL_ENTER("tsip_Close");
+    CI_ENTER("tsip_Close");
     int ret;
 
     if ((ret = tsip_hw_lock()) == 0) {
         /* close TSIP */
         ret = R_TSIP_Close();
-#if defined(WOLFSSL_RENESAS_TSIP_TLS)
+#if defined(CI_RENESAS_TSIP_TLS)
         g_CAscm_Idx = (uint32_t)-1;
 #endif
         /* unlock hw */
         tsip_hw_unlock();
         if (ret != TSIP_SUCCESS) {
-            WOLFSSL_MSG("RENESAS TSIP Close failed");
+            CI_MSG("RENESAS TSIP Close failed");
         }
     }
     else
-        WOLFSSL_MSG("Failed to unlock tsip hw");
-    WOLFSSL_LEAVE("tsip_Close", 0);
+        CI_MSG("Failed to unlock tsip hw");
+    CI_LEAVE("tsip_Close", 0);
 }
 
 int wc_tsip_GenerateRandBlock(byte* output, word32 sz)
@@ -2804,14 +2804,14 @@ int wc_tsip_GenerateRandBlock(byte* output, word32 sz)
     return ret;
 }
 
-#if (WOLFSSL_RENESAS_TSIP_VER>=109)
+#if (CI_RENESAS_TSIP_VER>=109)
 void tsip_inform_user_keys_ex(
     byte*     encrypted_provisioning_key,
     byte*     iv,
     byte*     encrypted_user_tls_key,
     word32    encrypted_user_tls_key_type)
 {
-    WOLFSSL_ENTER("tsip_inform_user_keys_ex");
+    CI_ENTER("tsip_inform_user_keys_ex");
 
     XMEMSET(&g_user_key_info, 0, sizeof(g_user_key_info));
     g_user_key_info.encrypted_provisioning_key = NULL;
@@ -2828,9 +2828,9 @@ void tsip_inform_user_keys_ex(
     }
 
     g_user_key_info.encrypted_user_tls_key_type = encrypted_user_tls_key_type;
-    WOLFSSL_LEAVE("tsip_inform_user_keys_ex", 0);
+    CI_LEAVE("tsip_inform_user_keys_ex", 0);
 }
-#elif (WOLFSSL_RENESAS_TSIP_VER>=106)
+#elif (CI_RENESAS_TSIP_VER>=106)
 /* inform user key                                                     */
 /* the function expects to be called from user application             */
 /* user has to create these key information by Renesas tool in advance.*/
@@ -2856,7 +2856,7 @@ void tsip_inform_user_keys(
 #endif
 
 /* Support functions for TSIP TLS Capability */
-#if defined(WOLFSSL_RENESAS_TSIP_TLS)
+#if defined(CI_RENESAS_TSIP_TLS)
 
 /* to inform ca certificate sign */
 /* signature format expects RSA 2048 PSS with SHA256 */
@@ -2867,14 +2867,14 @@ void tsip_inform_cert_sign(const byte *sign)
 }
 /* Sha1Hmac */
 int wc_tsip_Sha1HmacGenerate(
-        const WOLFSSL *ssl,
+        const CI *ssl,
         const byte* myInner,
         word32      innerSz,
         const byte* in,
         word32      sz,
         byte*       digest)
 {
-    WOLFSSL_ENTER("wc_tsip_Sha1HmacGenerate");
+    CI_ENTER("wc_tsip_Sha1HmacGenerate");
 
     tsip_hmac_sha_handle_t _handle;
     tsip_hmac_sha_key_index_t key_index;
@@ -2882,13 +2882,13 @@ int wc_tsip_Sha1HmacGenerate(
 
     if ((ssl == NULL) || (myInner == NULL) || (in == NULL) ||
         (digest == NULL)) {
-        WOLFSSL_LEAVE("wc_tsip_Sha1HmacGenerate", BAD_FUNC_ARG);
+        CI_LEAVE("wc_tsip_Sha1HmacGenerate", BAD_FUNC_ARG);
         return BAD_FUNC_ARG;
     }
 
     if ((ret = tsip_hw_lock()) != 0) {
-        WOLFSSL_MSG("hw lock failed");
-        WOLFSSL_LEAVE("wc_tsip_Sha1HmacGenerate", ret);
+        CI_MSG("hw lock failed");
+        CI_LEAVE("wc_tsip_Sha1HmacGenerate", ret);
         return ret;
     }
 
@@ -2917,21 +2917,21 @@ int wc_tsip_Sha1HmacGenerate(
 
     tsip_hw_unlock();
 
-    WOLFSSL_LEAVE("wc_tsip_Sha1HmacGenerate", ret);
+    CI_LEAVE("wc_tsip_Sha1HmacGenerate", ret);
     return ret;
 }
 
 
 /* Sha256Hmac */
 int wc_tsip_Sha256HmacGenerate(
-        const WOLFSSL *ssl,
+        const CI *ssl,
         const byte* myInner,
         word32      innerSz,
         const byte* in,
         word32      sz,
         byte*       digest)
 {
-    WOLFSSL_ENTER("wc_tsip_Sha256HmacGenerate");
+    CI_ENTER("wc_tsip_Sha256HmacGenerate");
 
     tsip_hmac_sha_handle_t _handle;
     tsip_hmac_sha_key_index_t key_index;
@@ -2944,7 +2944,7 @@ int wc_tsip_Sha256HmacGenerate(
     key_index = ssl->keys.tsip_client_write_MAC_secret;
 
     if ((ret = tsip_hw_lock()) != 0) {
-        WOLFSSL_MSG("hw lock failed");
+        CI_MSG("hw lock failed");
         return ret;
     }
 
@@ -2959,7 +2959,7 @@ int wc_tsip_Sha256HmacGenerate(
                 innerSz);
     }
     else {
-        WOLFSSL_MSG("R_TSIP_Sha256HmacGenerateInit failed");
+        CI_MSG("R_TSIP_Sha256HmacGenerateInit failed");
     }
 
     if (ret == TSIP_SUCCESS) {
@@ -2969,7 +2969,7 @@ int wc_tsip_Sha256HmacGenerate(
                 sz);
     }
     else {
-        WOLFSSL_MSG("R_TSIP_Sha256HmacGenerateUpdate: inner failed");
+        CI_MSG("R_TSIP_Sha256HmacGenerateUpdate: inner failed");
     }
     if (ret == TSIP_SUCCESS) {
 
@@ -2978,28 +2978,28 @@ int wc_tsip_Sha256HmacGenerate(
                 digest);
     }
     else {
-        WOLFSSL_MSG("R_TSIP_Sha256HmacGenerateUpdate: in failed");
+        CI_MSG("R_TSIP_Sha256HmacGenerateUpdate: in failed");
     }
     if (ret != TSIP_SUCCESS) {
-        WOLFSSL_MSG("R_TSIP_Sha256HmacGenerateFinal failed");
+        CI_MSG("R_TSIP_Sha256HmacGenerateFinal failed");
         ret = 1;
     }
     /* unlock hw */
     tsip_hw_unlock();
-    WOLFSSL_LEAVE("wc_tsip_Sha256HmacGenerate", ret);
+    CI_LEAVE("wc_tsip_Sha256HmacGenerate", ret);
     return ret;
 }
 /*
  *  Perform SHA1 and SHA256 Hmac verification
  */
 int wc_tsip_ShaXHmacVerify(
-        const WOLFSSL *ssl,
+        const CI *ssl,
         const byte* message,
         word32      messageSz,
         word32      macSz,
         word32      content)
 {
-    WOLFSSL_ENTER("tsip_ShaXHmacVerify");
+    CI_ENTER("tsip_ShaXHmacVerify");
 
     tsip_hmac_sha_handle_t    handle;
     tsip_hmac_sha_key_index_t wrapped_key;
@@ -3008,46 +3008,46 @@ int wc_tsip_ShaXHmacVerify(
     shaHmacUpdateFn updateFn = NULL;
     shaHmacFinalFn  finalFn  = NULL;
 
-    byte   myInner[WOLFSSL_TLS_HMAC_INNER_SZ];
+    byte   myInner[CI_TLS_HMAC_INNER_SZ];
     int ret;
 
     if ((ssl == NULL) || (message == NULL)) {
-        WOLFSSL_LEAVE("tsip_ShaXHmacVerify", BAD_FUNC_ARG);
+        CI_LEAVE("tsip_ShaXHmacVerify", BAD_FUNC_ARG);
         return BAD_FUNC_ARG;
     }
     wrapped_key = ssl->keys.tsip_server_write_MAC_secret;
 
     if (wrapped_key.type == TSIP_KEY_INDEX_TYPE_HMAC_SHA1_FOR_TLS) {
-        WOLFSSL_MSG("perform Sha1-Hmac verification");
+        CI_MSG("perform Sha1-Hmac verification");
         initFn   = R_TSIP_Sha1HmacVerifyInit;
         updateFn = R_TSIP_Sha1HmacVerifyUpdate;
         finalFn  = R_TSIP_Sha1HmacVerifyFinal;
     }
     else if (wrapped_key.type == TSIP_KEY_INDEX_TYPE_HMAC_SHA256_FOR_TLS) {
-        WOLFSSL_MSG("perform Sha256-Hmac verification");
+        CI_MSG("perform Sha256-Hmac verification");
         initFn   = R_TSIP_Sha256HmacVerifyInit;
         updateFn = R_TSIP_Sha256HmacVerifyUpdate;
         finalFn  = R_TSIP_Sha256HmacVerifyFinal;
     }
     else {
-        WOLFSSL_MSG("unsupported key type");
-        WOLFSSL_LEAVE("tsip_ShaXHmacVerify", BAD_FUNC_ARG);
+        CI_MSG("unsupported key type");
+        CI_LEAVE("tsip_ShaXHmacVerify", BAD_FUNC_ARG);
         return BAD_FUNC_ARG;
     }
 
     if ((ret = tsip_hw_lock()) != 0) {
-        WOLFSSL_MSG("hw lock failed\n");
-        WOLFSSL_LEAVE("tsip_ShaXHmacVerify", ret);
+        CI_MSG("hw lock failed\n");
+        CI_LEAVE("tsip_ShaXHmacVerify", ret);
         return ret;
     }
 
-    wolfSSL_SetTlsHmacInner((WOLFSSL*)ssl, (byte*)myInner,
+    cI_SetTlsHmacInner((CI*)ssl, (byte*)myInner,
                                                      messageSz, content, 1);
 
     ret = initFn(&handle, &wrapped_key);
 
     if (ret == TSIP_SUCCESS) {
-        ret = updateFn(&handle, myInner, WOLFSSL_TLS_HMAC_INNER_SZ);
+        ret = updateFn(&handle, myInner, CI_TLS_HMAC_INNER_SZ);
     }
     if (ret == TSIP_SUCCESS) {
         ret = updateFn(&handle, (uint8_t*)message, (uint32_t)messageSz);
@@ -3056,12 +3056,12 @@ int wc_tsip_ShaXHmacVerify(
         ret = finalFn(&handle, (uint8_t*)(message + messageSz), (uint32_t)macSz);
     }
     if (ret != TSIP_SUCCESS) {
-        WOLFSSL_MSG("TSIP Mac verification failed");
+        CI_MSG("TSIP Mac verification failed");
     }
 
     /* unlock hw */
     tsip_hw_unlock();
-    WOLFSSL_LEAVE("tsip_ShaXHmacVerify", ret);
+    CI_LEAVE("tsip_ShaXHmacVerify", ret);
     return ret;
 }
 
@@ -3075,11 +3075,11 @@ int wc_tsip_generateVerifyData(
     int ret ;
     uint32_t l_side = R_TSIP_TLS_GENERATE_CLIENT_VERIFY;
 
-    WOLFSSL_ENTER("tsip_generateVerifyData");
+    CI_ENTER("tsip_generateVerifyData");
 
     if ((ms == NULL) || (side == NULL) || (handshake_hash == NULL) ||
         (hashes == NULL)) {
-        WOLFSSL_LEAVE("tsip_generateVerifyData", BAD_FUNC_ARG);
+        CI_LEAVE("tsip_generateVerifyData", BAD_FUNC_ARG);
         return BAD_FUNC_ARG;
     }
     if (XSTRNCMP((const char*)side, (const char*)kTlsServerFinStr,
@@ -3091,18 +3091,18 @@ int wc_tsip_generateVerifyData(
         ret = R_TSIP_TlsGenerateVerifyData(l_side, (uint32_t*)ms,
                        (uint8_t*)handshake_hash, hashes/* out */);
         if (ret != TSIP_SUCCESS) {
-            WOLFSSL_MSG("R_TSIP_TlsGenerateSessionKey failed");
+            CI_MSG("R_TSIP_TlsGenerateSessionKey failed");
         }
     }
     /* unlock hw */
     tsip_hw_unlock();
-    WOLFSSL_LEAVE("tsip_generateVerifyData", ret);
+    CI_LEAVE("tsip_generateVerifyData", ret);
     return ret;
 }
 
 /* generate keys for TLS communication */
 int wc_tsip_generateSessionKey(
-    WOLFSSL *ssl,
+    CI *ssl,
     TsipUserCtx*    ctx,
     int             devId)
 {
@@ -3114,27 +3114,27 @@ int wc_tsip_generateSessionKey(
     tsip_aes_key_index_t key_client_aes;
     tsip_aes_key_index_t key_server_aes;
 
-    WOLFSSL_ENTER("wc_tsip_generateSessionKey");
+    CI_ENTER("wc_tsip_generateSessionKey");
 
     if (ssl== NULL)
       return BAD_FUNC_ARG;
 
     if ((ret = tsip_hw_lock()) == 0) {
 
-#if (WOLFSSL_RENESAS_TSIP_VER>=109)
+#if (CI_RENESAS_TSIP_VER>=109)
 
         uint32_t tsipCS = GetTsipCipherSuite(ssl->options.cipherSuite0,
                                              ssl->options.cipherSuite);
 
         if (tsipCS == R_TSIP_TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256 ||
             tsipCS == R_TSIP_TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256) {
-            WOLFSSL_MSG("Session key for AES-GCM generation skipped.");
+            CI_MSG("Session key for AES-GCM generation skipped.");
 
             /*  Do not release ssl-> arrays to reference the master secret and
              *  randoms, as the AES GCM session key will be generated in
              *  encryption or description timing.
              */
-            wolfSSL_KeepArrays(ssl);
+            cI_KeepArrays(ssl);
             ret = TSIP_SUCCESS;
         }
         else {
@@ -3151,7 +3151,7 @@ int wc_tsip_generateSessionKey(
                     &key_server_aes,
                     NULL, NULL);
         }
-#else /* WOLFSSL_RENESAS_TSIP_VER < 109 */
+#else /* CI_RENESAS_TSIP_VER < 109 */
 
         ret = R_TSIP_TlsGenerateSessionKey(
                     _tls2tsipdef(ssl->options.cipherSuite),
@@ -3165,7 +3165,7 @@ int wc_tsip_generateSessionKey(
                     NULL, NULL);
 #endif
         if (ret != TSIP_SUCCESS) {
-            WOLFSSL_MSG("R_TSIP_TlsGenerateSessionKey failed");
+            CI_MSG("R_TSIP_TlsGenerateSessionKey failed");
         }
         else {
             /* succeeded creating session keys */
@@ -3248,16 +3248,16 @@ int wc_tsip_generateSessionKey(
         tsip_hw_unlock();
     }
     else
-        WOLFSSL_MSG("hw lock failed");
+        CI_MSG("hw lock failed");
 
-    WOLFSSL_LEAVE("wc_tsip_generateSessionKey", ret);
+    CI_LEAVE("wc_tsip_generateSessionKey", ret);
     return ret;
 }
 
 
 
 /* generate Master secrete by TSIP */
-#if (WOLFSSL_RENESAS_TSIP_VER>=109)
+#if (CI_RENESAS_TSIP_VER>=109)
 
 int wc_tsip_generateMasterSecretEx(
         byte        cipherSuiteFirst,
@@ -3269,7 +3269,7 @@ int wc_tsip_generateMasterSecretEx(
 {
     int ret;
 
-    WOLFSSL_ENTER("tsip_generateMasterSecretEx");
+    CI_ENTER("tsip_generateMasterSecretEx");
 
     if ((pr == NULL) || (cr == NULL) || (sr == NULL) ||
         (ms == NULL))
@@ -3285,19 +3285,19 @@ int wc_tsip_generateMasterSecretEx(
             (uint32_t*)pr,
             (uint8_t*)cr, (uint8_t*)sr, (uint32_t*)ms);
         if (ret != TSIP_SUCCESS) {
-            WOLFSSL_MSG("R_TSIP_TlsGenerateMasterSecret failed");
+            CI_MSG("R_TSIP_TlsGenerateMasterSecret failed");
         }
         /* unlock hw */
         tsip_hw_unlock();
     }
     else {
-        WOLFSSL_MSG(" hw lock failed ");
+        CI_MSG(" hw lock failed ");
     }
-    WOLFSSL_LEAVE("tsip_generateMasterSecretEx", ret);
+    CI_LEAVE("tsip_generateMasterSecretEx", ret);
     return ret;
 }
 
-#else /* WOLFSSL_RENESAS_TSIP_VER < 109 */
+#else /* CI_RENESAS_TSIP_VER < 109 */
 
 int wc_tsip_generateMasterSecret(
         const byte* pr, /* pre-master    */
@@ -3306,7 +3306,7 @@ int wc_tsip_generateMasterSecret(
         byte*       ms)
 {
     int ret;
-    WOLFSSL_ENTER("tsip_generateMasterSecret");
+    CI_ENTER("tsip_generateMasterSecret");
     if ((pr == NULL) || (cr == NULL) || (sr == NULL) ||
         (ms == NULL))
       return BAD_FUNC_ARG;
@@ -3319,27 +3319,27 @@ int wc_tsip_generateMasterSecret(
                 (uint32_t*)ms);
 
         if (ret != TSIP_SUCCESS) {
-            WOLFSSL_MSG("R_TSIP_TlsGenerateMasterSecret failed");
+            CI_MSG("R_TSIP_TlsGenerateMasterSecret failed");
         }
         /* unlock hw */
         tsip_hw_unlock();
     }
     else {
-        WOLFSSL_MSG(" hw lock failed ");
+        CI_MSG(" hw lock failed ");
     }
-    WOLFSSL_LEAVE("tsip_generateMasterSecret", ret);
+    CI_LEAVE("tsip_generateMasterSecret", ret);
     return ret;
 }
-#endif /* WOLFSSL_RENESAS_TSIP_VER */
+#endif /* CI_RENESAS_TSIP_VER */
 
 /*  store elements for session key generation into ssl->keys.
  *  return 0 on success, negative value on failure
  */
-int wc_tsip_storeKeyCtx(WOLFSSL* ssl, TsipUserCtx* userCtx)
+int wc_tsip_storeKeyCtx(CI* ssl, TsipUserCtx* userCtx)
 {
     int ret = 0;
 
-    WOLFSSL_ENTER("tsip_storeKeyCtx");
+    CI_ENTER("tsip_storeKeyCtx");
 
     if (ssl == NULL || userCtx == NULL)
         ret = BAD_FUNC_ARG;
@@ -3355,14 +3355,14 @@ int wc_tsip_storeKeyCtx(WOLFSSL* ssl, TsipUserCtx* userCtx)
                                                 ssl->options.cipherSuite);
     }
 
-    WOLFSSL_LEAVE("tsip_storeKeyCtx", ret);
+    CI_LEAVE("tsip_storeKeyCtx", ret);
     return ret;
 }
 
 /* generate pre-Master secrete by TSIP */
 int wc_tsip_generatePremasterSecret(byte *premaster, word32 preSz)
 {
-    WOLFSSL_ENTER("tsip_generatePremasterSecret");
+    CI_ENTER("tsip_generatePremasterSecret");
     int ret;
 
     if (premaster == NULL)
@@ -3373,16 +3373,16 @@ int wc_tsip_generatePremasterSecret(byte *premaster, word32 preSz)
         /* generate pre-master, 80 bytes */
         ret = R_TSIP_TlsGeneratePreMasterSecret((uint32_t*)premaster);
         if (ret != TSIP_SUCCESS) {
-            WOLFSSL_MSG(" R_TSIP_TlsGeneratePreMasterSecret failed");
+            CI_MSG(" R_TSIP_TlsGeneratePreMasterSecret failed");
         }
 
         /* unlock hw */
         tsip_hw_unlock();
     }
     else {
-        WOLFSSL_MSG(" hw lock failed or preSz is smaller than 80");
+        CI_MSG(" hw lock failed or preSz is smaller than 80");
     }
-    WOLFSSL_LEAVE("tsip_generatePremasterSecret", ret);
+    CI_LEAVE("tsip_generatePremasterSecret", ret);
     return ret;
 }
 
@@ -3390,13 +3390,13 @@ int wc_tsip_generatePremasterSecret(byte *premaster, word32 preSz)
 * generate encrypted pre-Master secrete by TSIP
 */
 int wc_tsip_generateEncryptPreMasterSecret(
-        WOLFSSL*    ssl,
+        CI*    ssl,
         byte*       out,
         word32*     outSz)
 {
     int ret;
 
-    WOLFSSL_ENTER("tsip_generateEncryptPreMasterSecret");
+    CI_ENTER("tsip_generateEncryptPreMasterSecret");
 
     if ((ssl == NULL) || (out == NULL) || (outSz == NULL))
       return BAD_FUNC_ARG;
@@ -3404,7 +3404,7 @@ int wc_tsip_generateEncryptPreMasterSecret(
     if ((ret = tsip_hw_lock()) == 0) {
         if (*outSz >= 256)
 
-            #if  (WOLFSSL_RENESAS_TSIP_VER>=109)
+            #if  (CI_RENESAS_TSIP_VER>=109)
 
             ret = R_TSIP_TlsEncryptPreMasterSecretWithRsa2048PublicKey(
                         (uint32_t*)ssl->peerSceTsipEncRsaKeyIndex,
@@ -3423,23 +3423,23 @@ int wc_tsip_generateEncryptPreMasterSecret(
             ret = -1;
 
         if (ret != TSIP_SUCCESS) {
-            WOLFSSL_MSG(" R_TSIP_TlsEncryptPreMasterSecret failed");
+            CI_MSG(" R_TSIP_TlsEncryptPreMasterSecret failed");
         }
         else {
             *outSz = 256; /* TSIP can only handles 2048 RSA */
-            void* ctx = wolfSSL_GetRsaVerifyCtx(ssl);
-            wolfSSL_CTX_SetGenMasterSecretCb(ssl->ctx,
+            void* ctx = cI_GetRsaVerifyCtx(ssl);
+            cI_CTX_SetGenMasterSecretCb(ssl->ctx,
                                                 Renesas_cmn_genMasterSecret);
-            wolfSSL_SetGenMasterSecretCtx(ssl, ctx);
+            cI_SetGenMasterSecretCtx(ssl, ctx);
         }
 
         tsip_hw_unlock();
 
     }
     else {
-        WOLFSSL_MSG(" hw lock failed ");
+        CI_MSG(" hw lock failed ");
     }
-    WOLFSSL_LEAVE("tsip_generateEncryptPreMasterSecret", ret);
+    CI_LEAVE("tsip_generateEncryptPreMasterSecret", ret);
     return ret;
 }
 
@@ -3458,17 +3458,17 @@ int wc_tsip_tls_CertVerify(
     const byte rs_size = 0x20;
     byte offset = 0x3;
 
-    WOLFSSL_ENTER("wc_tsip_tls_CertVerify");
+    CI_ENTER("wc_tsip_tls_CertVerify");
 
     if (cert == NULL)
       return BAD_FUNC_ARG;
 
     if (!signature) {
-        WOLFSSL_MSG(" signature for ca verification is not set");
+        CI_MSG(" signature for ca verification is not set");
         return -1;
     }
     if (!tsip_encRsaKeyIndex) {
-        WOLFSSL_MSG(" tsip_encRsaKeyIndex is NULL.");
+        CI_MSG(" tsip_encRsaKeyIndex is NULL.");
         return -1;
     }
 
@@ -3478,7 +3478,7 @@ int wc_tsip_tls_CertVerify(
 
         if ((sigforSCE = (uint8_t*)XMALLOC(R_TSIP_ECDSA_DATA_BYTE_SIZE,
                                         NULL, DYNAMIC_TYPE_ECC)) == NULL) {
-            WOLFSSL_MSG("failed to malloc memory");
+            CI_MSG("failed to malloc memory");
             return MEMORY_E;
         }
         /* initialization */
@@ -3515,7 +3515,7 @@ int wc_tsip_tls_CertVerify(
 
     if ((ret = tsip_hw_lock()) == 0) {
 
-        #if (WOLFSSL_RENESAS_TSIP_VER>=109)
+        #if (CI_RENESAS_TSIP_VER>=109)
 
         ret = R_TSIP_TlsCertificateVerification(
             g_user_key_info.encrypted_user_tls_key_type,
@@ -3530,7 +3530,7 @@ int wc_tsip_tls_CertVerify(
             (uint32_t*)tsip_encRsaKeyIndex /* returned encrypted key     */
         );
 
-        #elif (WOLFSSL_RENESAS_TSIP_VER>=106)
+        #elif (CI_RENESAS_TSIP_VER>=106)
 
         ret = R_TSIP_TlsCertificateVerification(
             (uint32_t*)g_encrypted_publicCA_key,/* encrypted public key  */
@@ -3546,7 +3546,7 @@ int wc_tsip_tls_CertVerify(
         #endif
 
         if (ret != TSIP_SUCCESS) {
-            WOLFSSL_MSG(" R_TSIP_TlsCertificateVerification failed");
+            CI_MSG(" R_TSIP_TlsCertificateVerification failed");
         }
         if (sigforSCE) {
             XFREE(sigforSCE, NULL, DYNAMIC_TYPE_ECC);
@@ -3554,9 +3554,9 @@ int wc_tsip_tls_CertVerify(
         tsip_hw_unlock();
     }
     else {
-        WOLFSSL_MSG(" hw lock failed ");
+        CI_MSG(" hw lock failed ");
     }
-    WOLFSSL_LEAVE("wc_tsip_tls_CertVerify", ret);
+    CI_LEAVE("wc_tsip_tls_CertVerify", ret);
     return ret;
 }
 /* Root Certificate verification */
@@ -3570,19 +3570,19 @@ int wc_tsip_tls_RootCertVerify(
     /* call to generate encrypted public key for certificate verification */
     uint8_t *signature = (uint8_t*)ca_cert_sig;
 
-    WOLFSSL_ENTER("wc_tsip_tls_RootCertVerify");
+    CI_ENTER("wc_tsip_tls_RootCertVerify");
 
     if (cert == NULL)
       return BAD_FUNC_ARG;
 
     if (!signature) {
-        WOLFSSL_MSG(" signature for ca verification is not set");
+        CI_MSG(" signature for ca verification is not set");
         return -1;
     }
 
     if ((ret = tsip_hw_lock()) == 0) {
 
-    #if (WOLFSSL_RENESAS_TSIP_VER>=109)
+    #if (CI_RENESAS_TSIP_VER>=109)
         ret = R_TSIP_TlsRootCertificateVerification(
             g_user_key_info.encrypted_user_tls_key_type,
             (uint8_t*)cert,             /* CA cert */
@@ -3594,7 +3594,7 @@ int wc_tsip_tls_RootCertVerify(
             (uint8_t*)ca_cert_sig,      /* RSA 2048 PSS with SHA256 */
             g_encrypted_publicCA_key    /* RSA-2048 public key 560 bytes */
         );
-    #else /* WOLFSSL_RENESAS_TSIP_VER < 109 */
+    #else /* CI_RENESAS_TSIP_VER < 109 */
         ret = R_TSIP_TlsRootCertificateVerification(
             (uint8_t*)cert,/* CA cert */
             (uint32_t)cert_len,/* length of CA cert */
@@ -3609,7 +3609,7 @@ int wc_tsip_tls_RootCertVerify(
     #endif
 
         if (ret != TSIP_SUCCESS) {
-            WOLFSSL_MSG(" R_TSIP_TlsRootCertificateVerification failed");
+            CI_MSG(" R_TSIP_TlsRootCertificateVerification failed");
         }
         else {
             g_CAscm_Idx = cm_row;
@@ -3618,12 +3618,12 @@ int wc_tsip_tls_RootCertVerify(
         tsip_hw_unlock();
     }
     else {
-        WOLFSSL_MSG(" hw lock failed ");
+        CI_MSG(" hw lock failed ");
     }
-    WOLFSSL_LEAVE("wc_tsip_tls_RootCertVerify", ret);
+    CI_LEAVE("wc_tsip_tls_RootCertVerify", ret);
     return ret;
 }
-#endif /* WOLFSSL_RENESAS_TSIP_TLS */
+#endif /* CI_RENESAS_TSIP_TLS */
 #if !defined(NO_RSA)
 /*  Perform signing with the client's RSA private key on hash value of messages
  *  exchanged with server.
@@ -3638,25 +3638,25 @@ int wc_tsip_tls_RootCertVerify(
  *   0 on success, CRYPTOCB_UNAVAILABLE on unsupported key type specified.
  *
  */
-WOLFSSL_LOCAL int tsip_SignRsaPkcs(wc_CryptoInfo* info, TsipUserCtx* tuc)
+CI_LOCAL int tsip_SignRsaPkcs(wc_CryptoInfo* info, TsipUserCtx* tuc)
 {
     int ret = 0;
     e_tsip_err_t    err = TSIP_SUCCESS;
     tsip_rsa_byte_data_t hashData, sigData;
-    WOLFSSL* ssl = NULL;
+    CI* ssl = NULL;
     uint8_t  tsip_hash_type;
 
-    WOLFSSL_ENTER("tsip_SignRsaPkcs");
+    CI_ENTER("tsip_SignRsaPkcs");
 
     if (info == NULL || tuc == NULL
-    #ifndef WOLFSSL_RENESAS_TSIP_CRYPTONLY
+    #ifndef CI_RENESAS_TSIP_CRYPTONLY
     || tuc->ssl == NULL
     #endif
     ) {
             ret = BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_RENESAS_TSIP_TLS
+#ifdef CI_RENESAS_TSIP_TLS
     if (ret == 0) {
         ssl = tuc->ssl;
 
@@ -3698,25 +3698,25 @@ WOLFSSL_LOCAL int tsip_SignRsaPkcs(wc_CryptoInfo* info, TsipUserCtx* tuc)
     switch (tuc->wrappedKeyType) {
         case TSIP_KEY_TYPE_RSA1024:
             if (tuc->keyflgs_crypt.bits.rsapri1024_key_set != 1) {
-                WOLFSSL_MSG("tsip rsa private key 1024 not set");
+                CI_MSG("tsip rsa private key 1024 not set");
                     ret = CRYPTOCB_UNAVAILABLE;
             }
             break;
         case TSIP_KEY_TYPE_RSA2048:
             if (tuc->keyflgs_crypt.bits.rsapri2048_key_set != 1) {
-                WOLFSSL_MSG("tsip rsa private key 2048 not set");
+                CI_MSG("tsip rsa private key 2048 not set");
                     ret = CRYPTOCB_UNAVAILABLE;
             }
             break;
         default:
-            WOLFSSL_MSG("wrapped private key is not supported");
+            CI_MSG("wrapped private key is not supported");
             ret = CRYPTOCB_UNAVAILABLE;
             break;
     }
 #endif
 
     if (ret == 0) {
-       #ifdef WOLFSSL_RENESAS_TSIP_TLS
+       #ifdef CI_RENESAS_TSIP_TLS
         hashData.pdata      = (uint8_t*)ssl->buffers.digest.buffer;
         hashData.data_type  = 1;
         sigData.pdata       = (uint8_t*)info->pk.rsa.in;
@@ -3730,7 +3730,7 @@ WOLFSSL_LOCAL int tsip_SignRsaPkcs(wc_CryptoInfo* info, TsipUserCtx* tuc)
        #endif
         if ((ret = tsip_hw_lock()) == 0) {
             switch (tuc->wrappedKeyType) {
-            #ifdef WOLFSSL_RENESAS_TSIP_CRYPTONLY
+            #ifdef CI_RENESAS_TSIP_CRYPTONLY
                 case TSIP_KEY_TYPE_RSA1024:
                     err = R_TSIP_RsassaPkcs1024SignatureGenerate(
                                                 &hashData, &sigData,
@@ -3747,7 +3747,7 @@ WOLFSSL_LOCAL int tsip_SignRsaPkcs(wc_CryptoInfo* info, TsipUserCtx* tuc)
 
                     err = R_TSIP_RsassaPkcs2048SignatureGenerate(
                                                 &hashData, &sigData,
-                                   #ifdef WOLFSSL_RENESAS_TSIP_TLS
+                                   #ifdef CI_RENESAS_TSIP_TLS
                                                 &tuc->Rsa2048PrivateKeyIdx,
                                    #else
                                        (tsip_rsa2048_private_key_index_t*)
@@ -3765,7 +3765,7 @@ WOLFSSL_LOCAL int tsip_SignRsaPkcs(wc_CryptoInfo* info, TsipUserCtx* tuc)
                     break;
 
                 default:
-                    WOLFSSL_MSG("wrapped private key is not supported");
+                    CI_MSG("wrapped private key is not supported");
                     ret = CRYPTOCB_UNAVAILABLE;
                     break;
             }
@@ -3773,18 +3773,18 @@ WOLFSSL_LOCAL int tsip_SignRsaPkcs(wc_CryptoInfo* info, TsipUserCtx* tuc)
             tsip_hw_unlock();
         }
         else {
-            WOLFSSL_MSG("mutex locking error");
+            CI_MSG("mutex locking error");
         }
     }
 
-    WOLFSSL_LEAVE("tsip_SignRsaPkcs", ret);
+    CI_LEAVE("tsip_SignRsaPkcs", ret);
     return ret;
 }
 #endif /* !NO_RSA */
 
-#if !defined(NO_RSA) && defined(WOLFSSL_RENESAS_TSIP_TLS)
-WOLFSSL_LOCAL int tsip_VerifyRsaPkcsCb(
-                        WOLFSSL* ssl,
+#if !defined(NO_RSA) && defined(CI_RENESAS_TSIP_TLS)
+CI_LOCAL int tsip_VerifyRsaPkcsCb(
+                        CI* ssl,
                         unsigned char* sig, unsigned int sigSz,
                         unsigned char** out,
                         const unsigned char* keyDer, unsigned int keySz,
@@ -3798,7 +3798,7 @@ WOLFSSL_LOCAL int tsip_VerifyRsaPkcsCb(
     (void)keyDer;
     (void)keySz;
 
-    WOLFSSL_ENTER("tsip_VerifyRsaPkcsCb");
+    CI_ENTER("tsip_VerifyRsaPkcsCb");
 
     if (sig == NULL || out == NULL || ctx == NULL) {
             ret = BAD_FUNC_ARG;
@@ -3864,23 +3864,23 @@ WOLFSSL_LOCAL int tsip_VerifyRsaPkcsCb(
                     break;
 
                 default:
-                    WOLFSSL_MSG("wrapped private key is not supported");
+                    CI_MSG("wrapped private key is not supported");
                     ret = CRYPTOCB_UNAVAILABLE;
                     break;
             }
             tsip_hw_unlock();
         }
         else {
-            WOLFSSL_MSG("mutex locking error");
+            CI_MSG("mutex locking error");
         }
     }
-    WOLFSSL_LEAVE("tsip_VerifyRsaPkcsCb", ret);
+    CI_LEAVE("tsip_VerifyRsaPkcsCb", ret);
     return ret;
 }
 #endif /* !NO_RSA && TSIP_TLS */
 
 #if defined(HAVE_ECC)
-#if defined(WOLFSSL_RENESAS_TSIP_TLS)
+#if defined(CI_RENESAS_TSIP_TLS)
 /*   Perform signing with the client's ECC private key on hash value of messages
  *   exchanged with server.
  *
@@ -3896,7 +3896,7 @@ WOLFSSL_LOCAL int tsip_VerifyRsaPkcsCb(
  *   signature will be DER encoded and stored into out buffer.
  *   the private key must be imported as TSIP specific format.
  */
-WOLFSSL_LOCAL int tsip_SignEcdsa(wc_CryptoInfo* info, TsipUserCtx* tuc)
+CI_LOCAL int tsip_SignEcdsa(wc_CryptoInfo* info, TsipUserCtx* tuc)
 {
     int ret = 0;
     e_tsip_err_t    err = TSIP_SUCCESS;
@@ -3908,9 +3908,9 @@ WOLFSSL_LOCAL int tsip_SignEcdsa(wc_CryptoInfo* info, TsipUserCtx* tuc)
     int   sSz = 0;
     int   idx = 0;
     int   sz = 0;
-    WOLFSSL* ssl = NULL;
+    CI* ssl = NULL;
 
-    WOLFSSL_ENTER("tsip_SignEcdsa");
+    CI_ENTER("tsip_SignEcdsa");
 
     if (info == NULL || tuc == NULL) {
         ret = CRYPTOCB_UNAVAILABLE;
@@ -3997,22 +3997,22 @@ WOLFSSL_LOCAL int tsip_SignEcdsa(wc_CryptoInfo* info, TsipUserCtx* tuc)
                 #endif
 
                 default:
-                    WOLFSSL_MSG("wrapped private key is not supported");
+                    CI_MSG("wrapped private key is not supported");
                     ret = CRYPTOCB_UNAVAILABLE;
                     break;
             }
             tsip_hw_unlock();
         }
         else {
-            WOLFSSL_MSG("mutex locking error");
+            CI_MSG("mutex locking error");
         }
     }
-    WOLFSSL_LEAVE("tsip_SignEcdsa", ret);
+    CI_LEAVE("tsip_SignEcdsa", ret);
     return ret;
 }
-#endif /* WOLFSSL_RENESAS_TSIP_TLS */
+#endif /* CI_RENESAS_TSIP_TLS */
 
-#if defined(WOLFSSL_RENESAS_TSIP_CRYPTONLY)
+#if defined(CI_RENESAS_TSIP_CRYPTONLY)
 /* zero pad or truncate hash */
 static int tsip_HashPad(int curveSz, uint8_t* hash,
     const uint8_t* hashIn, int hashSz)
@@ -4034,7 +4034,7 @@ static int tsip_HashPad(int curveSz, uint8_t* hash,
  * returns
  *   0 on success, CRYPTOCB_UNAVAILABLE on unsupported key type specified.
  */
-WOLFSSL_LOCAL int tsip_VerifyEcdsa(wc_CryptoInfo* info, TsipUserCtx* tuc)
+CI_LOCAL int tsip_VerifyEcdsa(wc_CryptoInfo* info, TsipUserCtx* tuc)
 {
     int ret = 0;
     e_tsip_err_t    err = TSIP_SUCCESS;
@@ -4043,7 +4043,7 @@ WOLFSSL_LOCAL int tsip_VerifyEcdsa(wc_CryptoInfo* info, TsipUserCtx* tuc)
      * if using SHA2-256 with ECDSA SECP384R1 */
     uint8_t hash[TSIP_MAX_ECC_BYTES];
 
-    WOLFSSL_ENTER("tsip_VerifyEcdsa");
+    CI_ENTER("tsip_VerifyEcdsa");
 
     if (info == NULL || tuc == NULL) {
         ret = CRYPTOCB_UNAVAILABLE;
@@ -4103,24 +4103,24 @@ WOLFSSL_LOCAL int tsip_VerifyEcdsa(wc_CryptoInfo* info, TsipUserCtx* tuc)
             #endif
 
                 default:
-                    WOLFSSL_MSG("ECDSA public key size not available");
+                    CI_MSG("ECDSA public key size not available");
                     ret = CRYPTOCB_UNAVAILABLE;
                     break;
             }
             tsip_hw_unlock();
         }
         else {
-            WOLFSSL_MSG("mutex locking error");
+            CI_MSG("mutex locking error");
         }
     }
-    WOLFSSL_LEAVE("tsip_VerifyEcdsa", ret);
+    CI_LEAVE("tsip_VerifyEcdsa", ret);
     return ret;
 }
-#endif /* WOLFSSL_RENESAS_TSIP_CRYPTONLY */
+#endif /* CI_RENESAS_TSIP_CRYPTONLY */
 #endif /* HAVE_ECC */
 
 
-#ifdef WOLFSSL_RENESAS_TSIP_CRYPT_DEBUG
+#ifdef CI_RENESAS_TSIP_CRYPT_DEBUG
 
 #if 0
    /* this is here for documentation purposes. */
@@ -4172,5 +4172,5 @@ byte *ret2err(word32 ret)
     }
 }
 
-#endif /* WOLFSSL_RENESAS_TSIP_CRYPT_DEBUG */
-#endif /* WOLFSSL_RENESAS_TSIP */
+#endif /* CI_RENESAS_TSIP_CRYPT_DEBUG */
+#endif /* CI_RENESAS_TSIP */

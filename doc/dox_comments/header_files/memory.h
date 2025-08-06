@@ -2,12 +2,12 @@
     \ingroup Memory
 
     \brief This function is similar to malloc(), but calls the memory
-    allocation function which wolfSSL has been configured to use. By default,
-    wolfSSL uses malloc().  This can be changed using the wolfSSL memory
-    abstraction layer - see wolfSSL_SetAllocators(). Note wolfSSL_Malloc is not 
-    called directly by wolfSSL, but instead called by macro XMALLOC.
+    allocation function which cI has been configured to use. By default,
+    cI uses malloc().  This can be changed using the cI memory
+    abstraction layer - see cI_SetAllocators(). Note cI_Malloc is not 
+    called directly by cI, but instead called by macro XMALLOC.
     For the default build only the size argument exists. If using 
-    WOLFSSL_STATIC_MEMORY build then heap and type arguments are included.
+    CI_STATIC_MEMORY build then heap and type arguments are included.
 
     \return pointer If successful, this function returns a pointer to
     allocated memory.
@@ -19,28 +19,28 @@
 
     _Example_
     \code
-    int* tenInts = (int*)wolfSSL_Malloc(sizeof(int)*10);
+    int* tenInts = (int*)cI_Malloc(sizeof(int)*10);
     \endcode
 
-    \sa wolfSSL_Free
-    \sa wolfSSL_Realloc
-    \sa wolfSSL_SetAllocators
+    \sa cI_Free
+    \sa cI_Realloc
+    \sa cI_SetAllocators
     \sa XMALLOC
     \sa XFREE
     \sa XREALLOC
 */
-void* wolfSSL_Malloc(size_t size, void* heap, int type);
+void* cI_Malloc(size_t size, void* heap, int type);
 
 /*!
     \ingroup Memory
 
     \brief This function is similar to free(), but calls the memory free
-    function which wolfSSL has been configured to use. By default, wolfSSL
-    uses free(). This can be changed using the wolfSSL memory abstraction
-    layer - see wolfSSL_SetAllocators(). Note wolfSSL_Free is not 
-    called directly by wolfSSL, but instead called by macro XFREE.
+    function which cI has been configured to use. By default, cI
+    uses free(). This can be changed using the cI memory abstraction
+    layer - see cI_SetAllocators(). Note cI_Free is not 
+    called directly by cI, but instead called by macro XFREE.
     For the default build only the ptr argument exists. If using 
-    WOLFSSL_STATIC_MEMORY build then heap and type arguments are included.
+    CI_STATIC_MEMORY build then heap and type arguments are included.
 
     \return none No returns.
 
@@ -50,33 +50,33 @@ void* wolfSSL_Malloc(size_t size, void* heap, int type);
 
     _Example_
     \code
-    int* tenInts = (int*)wolfSSL_Malloc(sizeof(int)*10);
+    int* tenInts = (int*)cI_Malloc(sizeof(int)*10);
     // process data as desired
     ...
     if(tenInts) {
-    	wolfSSL_Free(tenInts);
+    	cI_Free(tenInts);
     }
     \endcode
 
-    \sa wolfSSL_Alloc
-    \sa wolfSSL_Realloc
-    \sa wolfSSL_SetAllocators
+    \sa cI_Alloc
+    \sa cI_Realloc
+    \sa cI_SetAllocators
     \sa XMALLOC
     \sa XFREE
     \sa XREALLOC
 */
-void  wolfSSL_Free(void *ptr, void* heap, int type);
+void  cI_Free(void *ptr, void* heap, int type);
 
 /*!
     \ingroup Memory
 
     \brief This function is similar to realloc(), but calls the memory
-    re-allocation function which wolfSSL has been configured to use.
-    By default, wolfSSL uses realloc().  This can be changed using the
-    wolfSSL memory abstraction layer - see wolfSSL_SetAllocators(). 
-    Note wolfSSL_Realloc is not called directly by wolfSSL, but instead called 
+    re-allocation function which cI has been configured to use.
+    By default, cI uses realloc().  This can be changed using the
+    cI memory abstraction layer - see cI_SetAllocators(). 
+    Note cI_Realloc is not called directly by cI, but instead called 
     by macro XREALLOC. For the default build only the size argument exists.
-    If using WOLFSSL_STATIC_MEMORY build then heap and type arguments are included.
+    If using CI_STATIC_MEMORY build then heap and type arguments are included.
 
     \return pointer If successful, this function returns a pointer to
     re-allocated memory. This may be the same pointer as ptr, or a
@@ -90,23 +90,23 @@ void  wolfSSL_Free(void *ptr, void* heap, int type);
 
     _Example_
     \code
-    int* tenInts = (int*)wolfSSL_Malloc(sizeof(int)*10);
-    int* twentyInts = (int*)wolfSSL_Realloc(tenInts, sizeof(int)*20);
+    int* tenInts = (int*)cI_Malloc(sizeof(int)*10);
+    int* twentyInts = (int*)cI_Realloc(tenInts, sizeof(int)*20);
     \endcode
 
-    \sa wolfSSL_Free
-    \sa wolfSSL_Malloc
-    \sa wolfSSL_SetAllocators
+    \sa cI_Free
+    \sa cI_Malloc
+    \sa cI_SetAllocators
     \sa XMALLOC
     \sa XFREE
     \sa XREALLOC
 */
-void* wolfSSL_Realloc(void *ptr, size_t size, void* heap, int type);
+void* cI_Realloc(void *ptr, size_t size, void* heap, int type);
 
 /*!
     \ingroup Memory
 
-    \brief This function registers the allocation functions used by wolfSSL.
+    \brief This function registers the allocation functions used by cI.
     By default, if the system supports it, malloc/free and realloc are used.
     Using this function allows the user at runtime to install their own
     memory handlers.
@@ -115,12 +115,12 @@ void* wolfSSL_Realloc(void *ptr, size_t size, void* heap, int type);
     \return BAD_FUNC_ARG is the error that will be returned if a
     function pointer is not provided.
 
-    \param malloc_function memory allocation function for wolfSSL to use.
-    Function signature must match wolfSSL_Malloc_cb prototype, above.
-    \param free_function memory free function for wolfSSL to use.  Function
-    signature must match wolfSSL_Free_cb prototype, above.
-    \param realloc_function memory re-allocation function for wolfSSL to use.
-    Function signature must match wolfSSL_Realloc_cb prototype, above.
+    \param malloc_function memory allocation function for cI to use.
+    Function signature must match cI_Malloc_cb prototype, above.
+    \param free_function memory free function for cI to use.  Function
+    signature must match cI_Free_cb prototype, above.
+    \param realloc_function memory re-allocation function for cI to use.
+    Function signature must match cI_Realloc_cb prototype, above.
 
     _Example_
     \code
@@ -139,8 +139,8 @@ void* wolfSSL_Realloc(void *ptr, size_t size, void* heap, int type);
     	// custom realloc function
     }
 
-    // Register custom memory functions with wolfSSL
-    int ret = wolfSSL_SetAllocators(MyMalloc, MyFree, MyRealloc);
+    // Register custom memory functions with cI
+    int ret = cI_SetAllocators(MyMalloc, MyFree, MyRealloc);
     if (ret != 0) {
     	// failed to set memory functions
     }
@@ -148,9 +148,9 @@ void* wolfSSL_Realloc(void *ptr, size_t size, void* heap, int type);
 
     \sa none
 */
-int wolfSSL_SetAllocators(wolfSSL_Malloc_cb,
-                                      wolfSSL_Free_cb,
-                                      wolfSSL_Realloc_cb);
+int cI_SetAllocators(cI_Malloc_cb,
+                                      cI_Free_cb,
+                                      cI_Realloc_cb);
 
 /*!
     \ingroup Memory
@@ -174,17 +174,17 @@ int wolfSSL_SetAllocators(wolfSSL_Malloc_cb,
     byte buffer[1000];
     word32 size = sizeof(buffer);
     int optimum;
-    optimum = wolfSSL_StaticBufferSz(buffer, size, WOLFMEM_GENERAL);
+    optimum = cI_StaticBufferSz(buffer, size, WOLFMEM_GENERAL);
     if (optimum < 0) { //handle error case }
     printf(“The optimum buffer size to make use of all memory is %d\n”,
     optimum);
     ...
     \endcode
 
-    \sa wolfSSL_Malloc
-    \sa wolfSSL_Free
+    \sa cI_Malloc
+    \sa cI_Free
 */
-int wolfSSL_StaticBufferSz(byte* buffer, word32 sz, int flag);
+int cI_StaticBufferSz(byte* buffer, word32 sz, int flag);
 
 /*!
     \ingroup Memory
@@ -204,7 +204,7 @@ int wolfSSL_StaticBufferSz(byte* buffer, word32 sz, int flag);
     _Example_
     \code
     int padding;
-    padding = wolfSSL_MemoryPaddingSz();
+    padding = cI_MemoryPaddingSz();
     if (padding < 0) { //handle error case }
     printf(“The padding size needed for each \”bucket\” of memory is %d\n”,
     padding);
@@ -213,19 +213,19 @@ int wolfSSL_StaticBufferSz(byte* buffer, word32 sz, int flag);
     ...
     \endcode
 
-    \sa wolfSSL_Malloc
-    \sa wolfSSL_Free
+    \sa cI_Malloc
+    \sa cI_Free
 */
-int wolfSSL_MemoryPaddingSz(void);
+int cI_MemoryPaddingSz(void);
 
 /*!
     \ingroup Memory
 
     \brief This function is used to set aside static memory for a CTX.
     Memory set aside is then used for the CTX’s lifetime and for any SSL objects created
-    from the CTX. By passing in a NULL ctx pointer and a wolfSSL_method_func function the creation
-    of the CTX itself will also use static memory. wolfSSL_method_func has the function signature
-    of WOLFSSL_METHOD* (*wolfSSL_method_func)(void* heap);.
+    from the CTX. By passing in a NULL ctx pointer and a cI_method_func function the creation
+    of the CTX itself will also use static memory. cI_method_func has the function signature
+    of CI_METHOD* (*cI_method_func)(void* heap);.
     Passing in 0 for max makes it behave as if not set and no max concurrent use restrictions
     is in place.
     The flag value passed in determines how the memory is used and behavior while operating.
@@ -242,7 +242,7 @@ int wolfSSL_MemoryPaddingSz(void);
     \return If successful, SSL_SUCCESS will be returned.
     \return All unsuccessful return values will be less than 0 or equal to SSL_FAILURE.
 
-    \param ctx address of pointer to a WOLFSSL_CTX structure.
+    \param ctx address of pointer to a CI_CTX structure.
     \param method function to create protocol. (should be NULL if ctx is not also NULL)
     \param buf memory to use for all operations.
     \param sz size of memory buffer being passed in.
@@ -251,8 +251,8 @@ int wolfSSL_MemoryPaddingSz(void);
 
     _Example_
     \code
-    WOLFSSL_CTX* ctx;
-    WOLFSSL* ssl;
+    CI_CTX* ctx;
+    CI* ssl;
     int ret;
     unsigned char memory[MAX];
     int memorySz = MAX;
@@ -262,24 +262,24 @@ int wolfSSL_MemoryPaddingSz(void);
     ...
     // create ctx also using static memory, start with general memory to use
     ctx = NULL:
-    ret = wolfSSL_CTX_load_static_memory(&ctx, wolfSSLv23_server_method_ex, memory, memorySz, 0,
+    ret = cI_CTX_load_static_memory(&ctx, cIv23_server_method_ex, memory, memorySz, 0,
     MAX_CONCURRENT_HANDSHAKES);
     if (ret != SSL_SUCCESS) {
     // handle error case
     }
     // load in memory for use with IO
-    ret = wolfSSL_CTX_load_static_memory(&ctx, NULL, IO, IOSz, flag, MAX_CONCURRENT_IO);
+    ret = cI_CTX_load_static_memory(&ctx, NULL, IO, IOSz, flag, MAX_CONCURRENT_IO);
     if (ret != SSL_SUCCESS) {
     // handle error case
     }
     ...
     \endcode
 
-    \sa wolfSSL_CTX_new
-    \sa wolfSSL_CTX_is_static_memory
-    \sa wolfSSL_is_static_memory
+    \sa cI_CTX_new
+    \sa cI_CTX_is_static_memory
+    \sa cI_is_static_memory
 */
-int wolfSSL_CTX_load_static_memory(WOLFSSL_CTX** ctx, wolfSSL_method_func method,
+int cI_CTX_load_static_memory(CI_CTX** ctx, cI_method_func method,
         unsigned char* buf, unsigned int sz, int flag, int max);
 
 /*!
@@ -291,18 +291,18 @@ int wolfSSL_CTX_load_static_memory(WOLFSSL_CTX** ctx, wolfSSL_method_func method
     \return A value of 1 is returned if using static memory for the CTX is true.
     \return 0 is returned if not using static memory.
 
-    \param ctx a pointer to a WOLFSSL_CTX structure, created using wolfSSL_CTX_new().
+    \param ctx a pointer to a CI_CTX structure, created using cI_CTX_new().
     \param mem_stats structure to hold information about staic memory usage.
 
     _Example_
     \code
-    WOLFSSL_CTX* ctx;
+    CI_CTX* ctx;
     int ret;
-    WOLFSSL_MEM_STATS mem_stats;
+    CI_MEM_STATS mem_stats;
     ...
     //get information about static memory with CTX
 
-    ret = wolfSSL_CTX_is_static_memory(ctx, &mem_stats);
+    ret = cI_CTX_is_static_memory(ctx, &mem_stats);
 
     if (ret == 1) {
         // handle case of is using static memory
@@ -315,35 +315,35 @@ int wolfSSL_CTX_load_static_memory(WOLFSSL_CTX** ctx, wolfSSL_method_func method
     ...
     \endcode
 
-    \sa wolfSSL_CTX_new
-    \sa wolfSSL_CTX_load_static_memory
-    \sa wolfSSL_is_static_memory
+    \sa cI_CTX_new
+    \sa cI_CTX_load_static_memory
+    \sa cI_is_static_memory
 */
-int wolfSSL_CTX_is_static_memory(WOLFSSL_CTX* ctx, WOLFSSL_MEM_STATS* mem_stats);
+int cI_CTX_is_static_memory(CI_CTX* ctx, CI_MEM_STATS* mem_stats);
 
 /*!
     \ingroup Memory
 
-    \brief wolfSSL_is_static_memory is used to gather information about a SSL’s static
+    \brief cI_is_static_memory is used to gather information about a SSL’s static
     memory usage. The return value indicates if static memory is being used and
-    WOLFSSL_MEM_CONN_STATS will be filled out if and only if the flag WOLFMEM_TRACK_STATS was
+    CI_MEM_CONN_STATS will be filled out if and only if the flag WOLFMEM_TRACK_STATS was
     passed to the parent CTX when loading in static memory.
 
     \return A value of 1 is returned if using static memory for the CTX is true.
     \return 0 is returned if not using static memory.
 
-    \param ssl a pointer to a WOLFSSL structure, created using wolfSSL_new().
+    \param ssl a pointer to a CI structure, created using cI_new().
     \param mem_stats structure to contain static memory usage
 
     _Example_
     \code
-    WOLFSSL* ssl;
+    CI* ssl;
     int ret;
-    WOLFSSL_MEM_CONN_STATS mem_stats;
+    CI_MEM_CONN_STATS mem_stats;
 
     ...
 
-    ret = wolfSSL_is_static_memory(ssl, mem_stats);
+    ret = cI_is_static_memory(ssl, mem_stats);
 
     if (ret == 1) {
         // handle case when is static memory
@@ -352,10 +352,10 @@ int wolfSSL_CTX_is_static_memory(WOLFSSL_CTX* ctx, WOLFSSL_MEM_STATS* mem_stats)
     ...
     \endcode
 
-    \sa wolfSSL_new
-    \sa wolfSSL_CTX_is_static_memory
+    \sa cI_new
+    \sa cI_CTX_is_static_memory
 */
-int wolfSSL_is_static_memory(WOLFSSL* ssl, WOLFSSL_MEM_CONN_STATS* mem_stats);
+int cI_is_static_memory(CI* ssl, CI_MEM_CONN_STATS* mem_stats);
 
 /*!
     \ingroup Memory
@@ -377,7 +377,7 @@ int wolfSSL_is_static_memory(WOLFSSL* ssl, WOLFSSL_MEM_CONN_STATS* mem_stats);
     \return If successful, 0 will be returned.
     \return All unsuccessful return values will be less than 0.
 
-    \param hint WOLFSSL_HEAP_HINT structure to use
+    \param hint CI_HEAP_HINT structure to use
     \param buf memory to use for all operations.
     \param sz size of memory buffer being passed in.
     \param flag type of memory.
@@ -385,7 +385,7 @@ int wolfSSL_is_static_memory(WOLFSSL* ssl, WOLFSSL_MEM_CONN_STATS* mem_stats);
 
     _Example_
     \code
-    WOLFSSL_HEAP_HINT hint;
+    CI_HEAP_HINT hint;
     int ret;
     unsigned char memory[MAX];
     int memorySz = MAX;
@@ -407,5 +407,5 @@ int wolfSSL_is_static_memory(WOLFSSL* ssl, WOLFSSL_MEM_CONN_STATS* mem_stats);
 
     \sa none
 */
-int wc_LoadStaticMemory(WOLFSSL_HEAP_HINT* hint, unsigned char* buf, unsigned int sz,
+int wc_LoadStaticMemory(CI_HEAP_HINT* hint, unsigned char* buf, unsigned int sz,
                 int flag, int max);

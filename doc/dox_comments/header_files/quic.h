@@ -11,15 +11,15 @@
 
     \return 1 on success, 0 on failure.
 
-    \param ssl - a pointer to a WOLFSSL structure, created using wolfSSL_new().
+    \param ssl - a pointer to a CI structure, created using cI_new().
     \param level - the encryption level the secrets are for
     \param read_secret - the secret used in decryption at the given level, may be NULL.
     \param write_secret - the secret used in encryption at the given level, may be NULL.
     \param secret_len - the length of the secret
 
-    \sa wolfSSL_set_quic_method
+    \sa cI_set_quic_method
 */
-int (*set_encryption_secrets)(WOLFSSL *ssl, WOLFSSL_ENCRYPTION_LEVEL level,
+int (*set_encryption_secrets)(CI *ssl, CI_ENCRYPTION_LEVEL level,
                               const uint8_t *read_secret,
                               const uint8_t *write_secret, size_t secret_len);
 
@@ -38,14 +38,14 @@ int (*set_encryption_secrets)(WOLFSSL *ssl, WOLFSSL_ENCRYPTION_LEVEL level,
 
     \return 1 on success, 0 on failure.
 
-    \param ssl - a pointer to a WOLFSSL structure, created using wolfSSL_new().
+    \param ssl - a pointer to a CI structure, created using cI_new().
     \param level - the encryption level to use for encrypting the data
     \param data - the data itself
     \param len - the length of the data
 
-    \sa wolfSSL_set_quic_method
+    \sa cI_set_quic_method
 */
-int (*add_handshake_data)(WOLFSSL *ssl, WOLFSSL_ENCRYPTION_LEVEL level,
+int (*add_handshake_data)(CI *ssl, CI_ENCRYPTION_LEVEL level,
                           const uint8_t *data, size_t len);
 
 /*!
@@ -55,11 +55,11 @@ int (*add_handshake_data)(WOLFSSL *ssl, WOLFSSL_ENCRYPTION_LEVEL level,
 
     \return 1 on success, 0 on failure.
 
-    \param ssl - a pointer to a WOLFSSL structure, created using wolfSSL_new().
+    \param ssl - a pointer to a CI structure, created using cI_new().
 
-    \sa wolfSSL_set_quic_method
+    \sa cI_set_quic_method
 */
-int (*flush_flight)(WOLFSSL *ssl);
+int (*flush_flight)(CI *ssl);
 
 /*!
     \ingroup QUIC
@@ -68,71 +68,71 @@ int (*flush_flight)(WOLFSSL *ssl);
 
     \return 1 on success, 0 on failure.
 
-    \param ssl - a pointer to a WOLFSSL structure, created using wolfSSL_new().
+    \param ssl - a pointer to a CI structure, created using cI_new().
     \param level - the encryption level in effect when the alert happened
     \param alert - the error
 
-    \sa wolfSSL_set_quic_method
+    \sa cI_set_quic_method
 */
-int (*send_alert)(WOLFSSL *ssl, WOLFSSL_ENCRYPTION_LEVEL level, uint8_t alert);
+int (*send_alert)(CI *ssl, CI_ENCRYPTION_LEVEL level, uint8_t alert);
 
 /*!
     \ingroup QUIC
 
-    \brief Activate QUIC protocol for a WOLFSSL_CTX and all derived WOLFSSL instances
+    \brief Activate QUIC protocol for a CI_CTX and all derived CI instances
     by providing the four callbacks required. The CTX needs to be a TLSv1.3 one.
 
     The passed quic_method needs to have a lifetime outlasting the SSL instances.
     It is not copied. All callbacks need to be provided.
 
-    \return WOLFSSL_SUCCESS If successful.
+    \return CI_SUCCESS If successful.
 
-    \param ctx - a pointer to a WOLFSSL_CTX structure, created using wolfSSL_CTX_new().
+    \param ctx - a pointer to a CI_CTX structure, created using cI_CTX_new().
     \param quic_method - the callback structure
 
-    \sa wolfSSL_is_quic
-    \sa wolfSSL_set_quic_method
+    \sa cI_is_quic
+    \sa cI_set_quic_method
 */
-int wolfSSL_CTX_set_quic_method(WOLFSSL_CTX *ctx, const WOLFSSL_QUIC_METHOD *quic_method);
+int cI_CTX_set_quic_method(CI_CTX *ctx, const CI_QUIC_METHOD *quic_method);
 
 /*!
     \ingroup QUIC
 
-    \brief Activate QUIC protocol for a WOLFSSL instance  by providing the
-    four callbacks required. The WOLFSSL needs to be a TLSv1.3 one.
+    \brief Activate QUIC protocol for a CI instance  by providing the
+    four callbacks required. The CI needs to be a TLSv1.3 one.
 
     The passed quic_method needs to have a lifetime outlasting the SSL instance.
     It is not copied. All callbacks need to be provided.
 
-    \return WOLFSSL_SUCCESS If successful.
+    \return CI_SUCCESS If successful.
 
-    \param ssl - a pointer to a WOLFSSL structure, created using wolfSSL_new().
+    \param ssl - a pointer to a CI structure, created using cI_new().
     \param quic_method - the callback structure
 
-    \sa wolfSSL_is_quic
-    \sa wolfSSL_CTX_set_quic_method
+    \sa cI_is_quic
+    \sa cI_CTX_set_quic_method
 */
-int wolfSSL_set_quic_method(WOLFSSL *ssl, const WOLFSSL_QUIC_METHOD *quic_method);
+int cI_set_quic_method(CI *ssl, const CI_QUIC_METHOD *quic_method);
 
 /*!
     \ingroup QUIC
 
-    \brief Check if QUIC has been activated in a WOLFSSL instance.
+    \brief Check if QUIC has been activated in a CI instance.
 
-    \return 1 if WOLFSSL is using QUIC.
+    \return 1 if CI is using QUIC.
 
-    \param ssl - a pointer to a WOLFSSL structure, created using wolfSSL_new().
+    \param ssl - a pointer to a CI structure, created using cI_new().
 
-    \sa wolfSSL_CTX_quic_method
-    \sa wolfSSL_CTX_set_quic_method
+    \sa cI_CTX_quic_method
+    \sa cI_CTX_set_quic_method
 */
-int wolfSSL_is_quic(WOLFSSL *ssl);
+int cI_is_quic(CI *ssl);
 
 /*!
     \ingroup QUIC
 
     \brief Determine the encryption level for reads currently in use. Meaningful only when
-    the WOLFSSL instance is using QUIC.
+    the CI instance is using QUIC.
 
     Note that the effective level is always a parameter when passing data back and
     forth. Data from a peer might arrive at other levels than reported via this
@@ -140,17 +140,17 @@ int wolfSSL_is_quic(WOLFSSL *ssl);
 
     \return encryption level.
 
-    \param ssl - a pointer to a WOLFSSL structure, created using wolfSSL_new().
+    \param ssl - a pointer to a CI structure, created using cI_new().
 
-    \sa wolfSSL_quic_write_level
+    \sa cI_quic_write_level
 */
-WOLFSSL_ENCRYPTION_LEVEL wolfSSL_quic_read_level(const WOLFSSL *ssl);
+CI_ENCRYPTION_LEVEL cI_quic_read_level(const CI *ssl);
 
 /*!
     \ingroup QUIC
 
     \brief Determine the encryption level for writes currently in use. Meaningful only when
-    the WOLFSSL instance is using QUIC.
+    the CI instance is using QUIC.
 
     Note that the effective level is always a parameter when passing data back and
     forth. Data from a peer might arrive at other levels than reported via this
@@ -158,42 +158,42 @@ WOLFSSL_ENCRYPTION_LEVEL wolfSSL_quic_read_level(const WOLFSSL *ssl);
 
     \return encryption level.
 
-    \param ssl - a pointer to a WOLFSSL structure, created using wolfSSL_new().
+    \param ssl - a pointer to a CI structure, created using cI_new().
 
-    \sa wolfSSL_quic_read_level
+    \sa cI_quic_read_level
 */
-WOLFSSL_ENCRYPTION_LEVEL wolfSSL_quic_write_level(const WOLFSSL *ssl);
+CI_ENCRYPTION_LEVEL cI_quic_write_level(const CI *ssl);
 
 
 /*!
     \ingroup QUIC
 
     \brief Configure which QUIC version shall be used. Without calling this,
-    the WOLFSSL will offer both (draft-27 and v1) to a server, resp. accept
+    the CI will offer both (draft-27 and v1) to a server, resp. accept
     both from a client and negotiate the most recent one.
 
-    \return WOLFSSL_SUCCESS If successful.
+    \return CI_SUCCESS If successful.
 
-    \param ssl - a pointer to a WOLFSSL structure, created using wolfSSL_new().
+    \param ssl - a pointer to a CI structure, created using cI_new().
     \param use_legacy - true if draft-27 shall be used, 0 if only QUICv1 is used.
 
-    \sa wolfSSL_set_quic_transport_version
+    \sa cI_set_quic_transport_version
 */
-void wolfSSL_set_quic_use_legacy_codepoint(WOLFSSL *ssl, int use_legacy);
+void cI_set_quic_use_legacy_codepoint(CI *ssl, int use_legacy);
 
 /*!
     \ingroup QUIC
 
     \brief Configure which QUIC version shall be used.
 
-    \return WOLFSSL_SUCCESS If successful.
+    \return CI_SUCCESS If successful.
 
-    \param ssl - a pointer to a WOLFSSL structure, created using wolfSSL_new().
+    \param ssl - a pointer to a CI structure, created using cI_new().
     \param version - the TLS Extension defined for the QUIC version.
 
-    \sa wolfSSL_set_quic_use_legacy_codepoint
+    \sa cI_set_quic_use_legacy_codepoint
 */
-void wolfSSL_set_quic_transport_version(WOLFSSL *ssl, int version);
+void cI_set_quic_transport_version(CI *ssl, int version);
 
 /*!
     \ingroup QUIC
@@ -202,28 +202,28 @@ void wolfSSL_set_quic_transport_version(WOLFSSL *ssl, int version);
 
     \return TLS Extension of configured version.
 
-    \param ssl - a pointer to a WOLFSSL structure, created using wolfSSL_new().
+    \param ssl - a pointer to a CI structure, created using cI_new().
 
-    \sa wolfSSL_set_quic_use_legacy_codepoint
-    \sa wolfSSL_set_quic_transport_version
+    \sa cI_set_quic_use_legacy_codepoint
+    \sa cI_set_quic_transport_version
 */
-int wolfSSL_get_quic_transport_version(const WOLFSSL *ssl);
+int cI_get_quic_transport_version(const CI *ssl);
 
 /*!
     \ingroup QUIC
 
     \brief Set the QUIC transport parameters to use.
 
-    \return WOLFSSL_SUCCESS If successful.
+    \return CI_SUCCESS If successful.
 
-    \param ssl - a pointer to a WOLFSSL structure, created using wolfSSL_new().
+    \param ssl - a pointer to a CI structure, created using cI_new().
     \param params - the parameter bytes to use
     ·param params_len - the length of the parameters
 
-    \sa wolfSSL_set_quic_use_legacy_codepoint
-    \sa wolfSSL_set_quic_transport_version
+    \sa cI_set_quic_use_legacy_codepoint
+    \sa cI_set_quic_transport_version
 */
-int wolfSSL_set_quic_transport_params(WOLFSSL *ssl, const uint8_t *params, size_t params_len);
+int cI_set_quic_transport_params(CI *ssl, const uint8_t *params, size_t params_len);
 
 /*!
     \ingroup QUIC
@@ -234,12 +234,12 @@ int wolfSSL_set_quic_transport_params(WOLFSSL *ssl, const uint8_t *params, size_
 
     \return the negotiated version or -1.
 
-    \param ssl - a pointer to a WOLFSSL structure, created using wolfSSL_new().
+    \param ssl - a pointer to a CI structure, created using cI_new().
 
-    \sa wolfSSL_set_quic_use_legacy_codepoint
-    \sa wolfSSL_set_quic_transport_version
+    \sa cI_set_quic_use_legacy_codepoint
+    \sa cI_set_quic_transport_version
 */
-int wolfSSL_get_peer_quic_transport_version(const WOLFSSL *ssl);
+int cI_get_peer_quic_transport_version(const CI *ssl);
 
 /*!
     \ingroup QUIC
@@ -248,13 +248,13 @@ int wolfSSL_get_peer_quic_transport_version(const WOLFSSL *ssl);
     meaningful results when called after the respective TLS extensions have
     been seen from the peer.
 
-    \param ssl - a pointer to a WOLFSSL structure, created using wolfSSL_new().
+    \param ssl - a pointer to a CI structure, created using cI_new().
     \param out_params - the parameters sent be the peer, set to NULL if not available.
     \param out_params_len - the length of the parameters sent be the peer, set to 0 if not available
 
-    \sa wolfSSL_get_peer_quic_transport_version
+    \sa cI_get_peer_quic_transport_version
 */
-void wolfSSL_get_peer_quic_transport_params(const WOLFSSL *ssl, const uint8_t **out_params, size_t *out_params_len);
+void cI_get_peer_quic_transport_params(const CI *ssl, const uint8_t **out_params, size_t *out_params_len);
 
 
 /*!
@@ -263,49 +263,49 @@ void wolfSSL_get_peer_quic_transport_params(const WOLFSSL *ssl, const uint8_t **
     \brief Configure if Early Data is enabled. Intended for servers to signal
     this to clients.
 
-    \param ssl - a pointer to a WOLFSSL structure, created using wolfSSL_new().
+    \param ssl - a pointer to a CI structure, created using cI_new().
     \param enabled - != 0 iff early data is enabled
 
 */
-void wolfSSL_set_quic_early_data_enabled(WOLFSSL *ssl, int enabled);
+void cI_set_quic_early_data_enabled(CI *ssl, int enabled);
 
 /*!
     \ingroup QUIC
 
     \brief Get advice on the amount of data that shall be "in flight", e.g. unacknowledged
-    at the given encryption level. This is the amount of data the WOLFSSL instance
+    at the given encryption level. This is the amount of data the CI instance
     is prepared to buffer.
 
     \return the recommend max data in flight
 
-    \param ssl - a pointer to a WOLFSSL structure, created using wolfSSL_new().
+    \param ssl - a pointer to a CI structure, created using cI_new().
     \param level - the encryption level to inquire about
 
 */
-size_t wolfSSL_quic_max_handshake_flight_len(const WOLFSSL *ssl, WOLFSSL_ENCRYPTION_LEVEL level);
+size_t cI_quic_max_handshake_flight_len(const CI *ssl, CI_ENCRYPTION_LEVEL level);
 
 
 /*!
     \ingroup QUIC
 
-    \brief Pass decrypted CRYPTO data to the WOLFSSL instance for further processing.
+    \brief Pass decrypted CRYPTO data to the CI instance for further processing.
     The encryption level between calls is only every allowed to increase and it is
     also checked that data records are complete before a change in encryption
     level is accepted.
 
-    \return WOLFSSL_SUCCESS If successful.
+    \return CI_SUCCESS If successful.
 
-    \param ssl - a pointer to a WOLFSSL structure, created using wolfSSL_new().
+    \param ssl - a pointer to a CI structure, created using cI_new().
     \param level - the level the data was encrypted at
     \param data - the data itself
     \param len - the length of the data
 
-    \sa wolfSSL_process_quic_post_handshake
-    \sa wolfSSL_quic_read_write
-    \sa wolfSSL_accept
-    \sa wolfSSL_connect
+    \sa cI_process_quic_post_handshake
+    \sa cI_quic_read_write
+    \sa cI_accept
+    \sa cI_connect
 */
-int wolfSSL_provide_quic_data(WOLFSSL *ssl, WOLFSSL_ENCRYPTION_LEVEL level, const uint8_t *data, size_t len);
+int cI_provide_quic_data(CI *ssl, CI_ENCRYPTION_LEVEL level, const uint8_t *data, size_t len);
 
 /*!
     \ingroup QUIC
@@ -313,34 +313,34 @@ int wolfSSL_provide_quic_data(WOLFSSL *ssl, WOLFSSL_ENCRYPTION_LEVEL level, cons
     \brief Process any CRYPTO records that have been provided after the handshake
     has completed. Will fail if called before that.
 
-    \return WOLFSSL_SUCCESS If successful.
+    \return CI_SUCCESS If successful.
 
-    \param ssl - a pointer to a WOLFSSL structure, created using wolfSSL_new().
+    \param ssl - a pointer to a CI structure, created using cI_new().
 
-    \sa wolfSSL_provide_quic_data
-    \sa wolfSSL_quic_read_write
-    \sa wolfSSL_accept
-    \sa wolfSSL_connect
+    \sa cI_provide_quic_data
+    \sa cI_quic_read_write
+    \sa cI_accept
+    \sa cI_connect
 */
-WOLFSSL_API int wolfSSL_process_quic_post_handshake(WOLFSSL *ssl);
+CI_API int cI_process_quic_post_handshake(CI *ssl);
 
 /*!
     \ingroup QUIC
 
     \brief Process any CRYPTO records that have been provided during or after the handshake.
     Will progress the handshake if not already complete and otherwise work like
-    wolfSSL_process_quic_post_handshake().
+    cI_process_quic_post_handshake().
 
-    \return WOLFSSL_SUCCESS If successful.
+    \return CI_SUCCESS If successful.
 
-    \param ssl - a pointer to a WOLFSSL structure, created using wolfSSL_new().
+    \param ssl - a pointer to a CI structure, created using cI_new().
 
-    \sa wolfSSL_provide_quic_data
-    \sa wolfSSL_quic_read_write
-    \sa wolfSSL_accept
-    \sa wolfSSL_connect
+    \sa cI_provide_quic_data
+    \sa cI_quic_read_write
+    \sa cI_accept
+    \sa cI_connect
 */
-int wolfSSL_quic_read_write(WOLFSSL *ssl);
+int cI_quic_read_write(CI *ssl);
 
 /*!
     \ingroup QUIC
@@ -349,19 +349,19 @@ int wolfSSL_quic_read_write(WOLFSSL *ssl);
 
     \return negotiated cipher or NULL if not determined.
 
-    \param ssl - a pointer to a WOLFSSL structure, created using wolfSSL_new().
+    \param ssl - a pointer to a CI structure, created using cI_new().
 
-    \sa wolfSSL_quic_aead_is_gcm
-    \sa wolfSSL_quic_aead_is_ccm
-    \sa wolfSSL_quic_aead_is_chacha20
-    \sa wolfSSL_quic_get_aead_tag_len
-    \sa wolfSSL_quic_get_md
-    \sa wolfSSL_quic_get_hp
-    \sa wolfSSL_quic_crypt_new
-    \sa wolfSSL_quic_aead_encrypt
-    \sa wolfSSL_quic_aead_decrypt
+    \sa cI_quic_aead_is_gcm
+    \sa cI_quic_aead_is_ccm
+    \sa cI_quic_aead_is_chacha20
+    \sa cI_quic_get_aead_tag_len
+    \sa cI_quic_get_md
+    \sa cI_quic_get_hp
+    \sa cI_quic_crypt_new
+    \sa cI_quic_aead_encrypt
+    \sa cI_quic_aead_decrypt
 */
-const WOLFSSL_EVP_CIPHER *wolfSSL_quic_get_aead(WOLFSSL *ssl);
+const CI_EVP_CIPHER *cI_quic_get_aead(CI *ssl);
 
 /*!
     \ingroup QUIC
@@ -372,17 +372,17 @@ const WOLFSSL_EVP_CIPHER *wolfSSL_quic_get_aead(WOLFSSL *ssl);
 
     \param cipher - the cipher
 
-    \sa wolfSSL_quic_get_aead
-    \sa wolfSSL_quic_aead_is_ccm
-    \sa wolfSSL_quic_aead_is_chacha20
-    \sa wolfSSL_quic_get_aead_tag_len
-    \sa wolfSSL_quic_get_md
-    \sa wolfSSL_quic_get_hp
-    \sa wolfSSL_quic_crypt_new
-    \sa wolfSSL_quic_aead_encrypt
-    \sa wolfSSL_quic_aead_decrypt
+    \sa cI_quic_get_aead
+    \sa cI_quic_aead_is_ccm
+    \sa cI_quic_aead_is_chacha20
+    \sa cI_quic_get_aead_tag_len
+    \sa cI_quic_get_md
+    \sa cI_quic_get_hp
+    \sa cI_quic_crypt_new
+    \sa cI_quic_aead_encrypt
+    \sa cI_quic_aead_decrypt
 */
-int wolfSSL_quic_aead_is_gcm(const WOLFSSL_EVP_CIPHER *aead_cipher);
+int cI_quic_aead_is_gcm(const CI_EVP_CIPHER *aead_cipher);
 
 /*!
     \ingroup QUIC
@@ -393,17 +393,17 @@ int wolfSSL_quic_aead_is_gcm(const WOLFSSL_EVP_CIPHER *aead_cipher);
 
     \param cipher - the cipher
 
-    \sa wolfSSL_quic_get_aead
-    \sa wolfSSL_quic_aead_is_gcm
-    \sa wolfSSL_quic_aead_is_chacha20
-    \sa wolfSSL_quic_get_aead_tag_len
-    \sa wolfSSL_quic_get_md
-    \sa wolfSSL_quic_get_hp
-    \sa wolfSSL_quic_crypt_new
-    \sa wolfSSL_quic_aead_encrypt
-    \sa wolfSSL_quic_aead_decrypt
+    \sa cI_quic_get_aead
+    \sa cI_quic_aead_is_gcm
+    \sa cI_quic_aead_is_chacha20
+    \sa cI_quic_get_aead_tag_len
+    \sa cI_quic_get_md
+    \sa cI_quic_get_hp
+    \sa cI_quic_crypt_new
+    \sa cI_quic_aead_encrypt
+    \sa cI_quic_aead_decrypt
 */
-int wolfSSL_quic_aead_is_ccm(const WOLFSSL_EVP_CIPHER *aead_cipher);
+int cI_quic_aead_is_ccm(const CI_EVP_CIPHER *aead_cipher);
 
 /*!
     \ingroup QUIC
@@ -414,17 +414,17 @@ int wolfSSL_quic_aead_is_ccm(const WOLFSSL_EVP_CIPHER *aead_cipher);
 
     \param cipher - the cipher
 
-    \sa wolfSSL_quic_get_aead
-    \sa wolfSSL_quic_aead_is_ccm
-    \sa wolfSSL_quic_aead_is_gcm
-    \sa wolfSSL_quic_get_aead_tag_len
-    \sa wolfSSL_quic_get_md
-    \sa wolfSSL_quic_get_hp
-    \sa wolfSSL_quic_crypt_new
-    \sa wolfSSL_quic_aead_encrypt
-    \sa wolfSSL_quic_aead_decrypt
+    \sa cI_quic_get_aead
+    \sa cI_quic_aead_is_ccm
+    \sa cI_quic_aead_is_gcm
+    \sa cI_quic_get_aead_tag_len
+    \sa cI_quic_get_md
+    \sa cI_quic_get_hp
+    \sa cI_quic_crypt_new
+    \sa cI_quic_aead_encrypt
+    \sa cI_quic_aead_decrypt
 */
-int wolfSSL_quic_aead_is_chacha20(const WOLFSSL_EVP_CIPHER *aead_cipher);
+int cI_quic_aead_is_chacha20(const CI_EVP_CIPHER *aead_cipher);
 
 /*!
     \ingroup QUIC
@@ -435,9 +435,9 @@ int wolfSSL_quic_aead_is_chacha20(const WOLFSSL_EVP_CIPHER *aead_cipher);
 
     \param cipher - the cipher
 
-    \sa wolfSSL_quic_get_aead
+    \sa cI_quic_get_aead
 */
-WOLFSSL_API size_t wolfSSL_quic_get_aead_tag_len(const WOLFSSL_EVP_CIPHER *aead_cipher);
+CI_API size_t cI_quic_get_aead_tag_len(const CI_EVP_CIPHER *aead_cipher);
 
 /*!
     \ingroup QUIC
@@ -446,12 +446,12 @@ WOLFSSL_API size_t wolfSSL_quic_get_aead_tag_len(const WOLFSSL_EVP_CIPHER *aead_
 
     \return the message digest negotiated in the TLS handshake
 
-    \param ssl - a pointer to a WOLFSSL structure, created using wolfSSL_new().
+    \param ssl - a pointer to a CI structure, created using cI_new().
 
-    \sa wolfSSL_quic_get_aead
-    \sa wolfSSL_quic_get_hp
+    \sa cI_quic_get_aead
+    \sa cI_quic_get_hp
 */
-WOLFSSL_API const WOLFSSL_EVP_MD *wolfSSL_quic_get_md(WOLFSSL *ssl);
+CI_API const CI_EVP_MD *cI_quic_get_md(CI *ssl);
 
 /*!
     \ingroup QUIC
@@ -460,12 +460,12 @@ WOLFSSL_API const WOLFSSL_EVP_MD *wolfSSL_quic_get_md(WOLFSSL *ssl);
 
     \return the header protection cipher negotiated in the TLS handshake
 
-    \param ssl - a pointer to a WOLFSSL structure, created using wolfSSL_new().
+    \param ssl - a pointer to a CI structure, created using cI_new().
 
-    \sa wolfSSL_quic_get_aead
-    \sa wolfSSL_quic_get_md
+    \sa cI_quic_get_aead
+    \sa cI_quic_get_md
 */
-const WOLFSSL_EVP_CIPHER *wolfSSL_quic_get_hp(WOLFSSL *ssl);
+const CI_EVP_CIPHER *cI_quic_get_hp(CI *ssl);
 
 /*!
     \ingroup QUIC
@@ -479,12 +479,12 @@ const WOLFSSL_EVP_CIPHER *wolfSSL_quic_get_hp(WOLFSSL *ssl);
     \param iv - the iv to use in the context.
     \param encrypt - != 0 if for encryption, otherwise decryption
 
-    \sa wolfSSL_quic_get_aead
-    \sa wolfSSL_quic_get_hp
-    \sa wolfSSL_quic_aead_encrypt
-    \sa wolfSSL_quic_aead_decrypt
+    \sa cI_quic_get_aead
+    \sa cI_quic_get_hp
+    \sa cI_quic_aead_encrypt
+    \sa cI_quic_aead_decrypt
 */
-WOLFSSL_EVP_CIPHER_CTX *wolfSSL_quic_crypt_new(const WOLFSSL_EVP_CIPHER *cipher,
+CI_EVP_CIPHER_CTX *cI_quic_crypt_new(const CI_EVP_CIPHER *cipher,
                                                const uint8_t *key, const uint8_t *iv, int encrypt);
 
 /*!
@@ -492,7 +492,7 @@ WOLFSSL_EVP_CIPHER_CTX *wolfSSL_quic_crypt_new(const WOLFSSL_EVP_CIPHER *cipher,
 
     \brief Encrypt the plain text in the given context.
 
-    \return WOLFSSL_SUCCESS If successful.
+    \return CI_SUCCESS If successful.
 
     \param dest - destination where encrypted data is to be written
     \param aead_ctx - the cipher context to use
@@ -502,12 +502,12 @@ WOLFSSL_EVP_CIPHER_CTX *wolfSSL_quic_crypt_new(const WOLFSSL_EVP_CIPHER *cipher,
     \param aad - the add to use
     \param aadlen - the length of the aad
 
-    \sa wolfSSL_quic_get_aead
-    \sa wolfSSL_quic_get_hp
-    \sa wolfSSL_quic_crypt_new
-    \sa wolfSSL_quic_aead_decrypt
+    \sa cI_quic_get_aead
+    \sa cI_quic_get_hp
+    \sa cI_quic_crypt_new
+    \sa cI_quic_aead_decrypt
 */
-int wolfSSL_quic_aead_encrypt(uint8_t *dest, WOLFSSL_EVP_CIPHER_CTX *aead_ctx,
+int cI_quic_aead_encrypt(uint8_t *dest, CI_EVP_CIPHER_CTX *aead_ctx,
                               const uint8_t *plain, size_t plainlen,
                               const uint8_t *iv, const uint8_t *aad, size_t aadlen);
 
@@ -516,7 +516,7 @@ int wolfSSL_quic_aead_encrypt(uint8_t *dest, WOLFSSL_EVP_CIPHER_CTX *aead_ctx,
 
     \brief Decrypt the cipher text in the given context.
 
-    \return WOLFSSL_SUCCESS If successful.
+    \return CI_SUCCESS If successful.
 
     \param dest - destination where plain text is to be written
     \param ctx - the cipher context to use
@@ -526,12 +526,12 @@ int wolfSSL_quic_aead_encrypt(uint8_t *dest, WOLFSSL_EVP_CIPHER_CTX *aead_ctx,
     \param aad - the add to use
     \param aadlen - the length of the aad
 
-    \sa wolfSSL_quic_get_aead
-    \sa wolfSSL_quic_get_hp
-    \sa wolfSSL_quic_crypt_new
-    \sa wolfSSL_quic_aead_encrypt
+    \sa cI_quic_get_aead
+    \sa cI_quic_get_hp
+    \sa cI_quic_crypt_new
+    \sa cI_quic_aead_encrypt
 */
-int wolfSSL_quic_aead_decrypt(uint8_t *dest, WOLFSSL_EVP_CIPHER_CTX *ctx,
+int cI_quic_aead_decrypt(uint8_t *dest, CI_EVP_CIPHER_CTX *ctx,
                               const uint8_t *enc, size_t enclen,
                               const uint8_t *iv, const uint8_t *aad, size_t aadlen);
 
@@ -540,7 +540,7 @@ int wolfSSL_quic_aead_decrypt(uint8_t *dest, WOLFSSL_EVP_CIPHER_CTX *ctx,
 
     \brief Extract a pseudo random key.
 
-    \return WOLFSSL_SUCCESS If successful.
+    \return CI_SUCCESS If successful.
 
     \param dest - destination where key is to be written
     \param md - message digest to use
@@ -549,10 +549,10 @@ int wolfSSL_quic_aead_decrypt(uint8_t *dest, WOLFSSL_EVP_CIPHER_CTX *ctx,
     \param salt - the salt to use
     \param saltlen - the length of the salt
 
-    \sa wolfSSL_quic_hkdf_expand
-    \sa wolfSSL_quic_hkdf
+    \sa cI_quic_hkdf_expand
+    \sa cI_quic_hkdf
 */
-int wolfSSL_quic_hkdf_extract(uint8_t *dest, const WOLFSSL_EVP_MD *md,
+int cI_quic_hkdf_extract(uint8_t *dest, const CI_EVP_MD *md,
                               const uint8_t *secret, size_t secretlen,
                               const uint8_t *salt, size_t saltlen);
 
@@ -561,7 +561,7 @@ int wolfSSL_quic_hkdf_extract(uint8_t *dest, const WOLFSSL_EVP_MD *md,
 
     \brief Expand a pseudo random key into a new key.
 
-    \return WOLFSSL_SUCCESS If successful.
+    \return CI_SUCCESS If successful.
 
     \param dest - destination where key is to be written
     \param destlen - length of the key to expand
@@ -571,11 +571,11 @@ int wolfSSL_quic_hkdf_extract(uint8_t *dest, const WOLFSSL_EVP_MD *md,
     \param info - the info to use
     \param infolen - the length of the info
 
-    \sa wolfSSL_quic_hkdf_extract
-    \sa wolfSSL_quic_hkdf
+    \sa cI_quic_hkdf_extract
+    \sa cI_quic_hkdf
 */
-int wolfSSL_quic_hkdf_expand(uint8_t *dest, size_t destlen,
-                             const WOLFSSL_EVP_MD *md,
+int cI_quic_hkdf_expand(uint8_t *dest, size_t destlen,
+                             const CI_EVP_MD *md,
                              const uint8_t *secret, size_t secretlen,
                              const uint8_t *info, size_t infolen);
 
@@ -584,7 +584,7 @@ int wolfSSL_quic_hkdf_expand(uint8_t *dest, size_t destlen,
 
     \brief Expand and Extract a pseudo random key.
 
-    \return WOLFSSL_SUCCESS If successful.
+    \return CI_SUCCESS If successful.
 
     \param dest - destination where key is to be written
     \param destlen - length of the key
@@ -596,11 +596,11 @@ int wolfSSL_quic_hkdf_expand(uint8_t *dest, size_t destlen,
     \param info - the info to use
     \param infolen - the length of the info
 
-    \sa wolfSSL_quic_hkdf_extract
-    \sa wolfSSL_quic_hkdf_expand
+    \sa cI_quic_hkdf_extract
+    \sa cI_quic_hkdf_expand
 */
-int wolfSSL_quic_hkdf(uint8_t *dest, size_t destlen,
-                      const WOLFSSL_EVP_MD *md,
+int cI_quic_hkdf(uint8_t *dest, size_t destlen,
+                      const CI_EVP_MD *md,
                       const uint8_t *secret, size_t secretlen,
                       const uint8_t *salt, size_t saltlen,
                       const uint8_t *info, size_t infolen);

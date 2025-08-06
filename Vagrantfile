@@ -17,7 +17,7 @@ cd $LIB-$VER/ && ./autogen.sh && ./configure -q && make -s
 sudo make install && cd .. && rm -rf $LIB-$VER*
 
 
-DST=wolfssl
+DST=ci
 
 cp -rp /vagrant/ $DST/
 chown -hR vagrant:vagrant $DST/

@@ -13,5 +13,5 @@ EXTRA_DIST+= wrapper/Ada/tls_server_main.adb
 EXTRA_DIST+= wrapper/Ada/tls_server.adb
 EXTRA_DIST+= wrapper/Ada/tls_server.ads
 EXTRA_DIST+= wrapper/Ada/user_settings.h
-EXTRA_DIST+= wrapper/Ada/wolfssl.adb
-EXTRA_DIST+= wrapper/Ada/wolfssl.ads
+EXTRA_DIST+= wrapper/Ada/ci.adb
+EXTRA_DIST+= wrapper/Ada/ci.ads

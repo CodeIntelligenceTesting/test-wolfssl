@@ -1,15 +1,15 @@
 /* server.h
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -20,16 +20,16 @@
  */
 
 
-#ifndef WOLFSSL_SERVER_H
-#define WOLFSSL_SERVER_H
+#ifndef CI_SERVER_H
+#define CI_SERVER_H
 
 
-THREAD_RETURN WOLFSSL_THREAD server_test(void* args);
+THREAD_RETURN CI_THREAD server_test(void* args);
 
 /* Echo bytes using buffer of blockSize until [echoData] bytes are complete. */
 /* If [benchmarkThroughput] set the statistics will be output at the end */
-int ServerEchoData(WOLFSSL* ssl, int clientfd, int echoData, int blockSize,
+int ServerEchoData(CI* ssl, int clientfd, int echoData, int blockSize,
                    size_t benchmarkThroughput);
 
 
-#endif /* WOLFSSL_SERVER_H */
+#endif /* CI_SERVER_H */

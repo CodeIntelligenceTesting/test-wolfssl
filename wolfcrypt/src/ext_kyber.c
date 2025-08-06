@@ -1,15 +1,15 @@
 /* ext_kyber.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,23 +23,23 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
 
-#if defined(WOLFSSL_HAVE_KYBER) && !defined(WOLFSSL_WC_KYBER)
-#include <wolfssl/wolfcrypt/ext_kyber.h>
+#if defined(CI_HAVE_KYBER) && !defined(CI_WC_KYBER)
+#include <ci/wolfcrypt/ext_kyber.h>
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
 #if defined (HAVE_LIBOQS)
 
-#include <wolfssl/wolfcrypt/port/liboqs/liboqs.h>
+#include <ci/wolfcrypt/port/liboqs/liboqs.h>
 
 static const char* OQS_ID2name(int id) {
     switch (id) {
@@ -351,7 +351,7 @@ int wc_KyberKey_MakeKey(KyberKey* key, WC_RNG* rng)
         }
     }
     if (ret == 0) {
-        ret = wolfSSL_liboqsRngMutexLock(rng);
+        ret = cI_liboqsRngMutexLock(rng);
     }
     if (ret == 0) {
         if (OQS_KEM_keypair(kem, key->pub, key->priv) !=
@@ -359,13 +359,13 @@ int wc_KyberKey_MakeKey(KyberKey* key, WC_RNG* rng)
             ret = BAD_FUNC_ARG;
         }
     }
-    wolfSSL_liboqsRngMutexUnlock();
+    cI_liboqsRngMutexUnlock();
     OQS_KEM_free(kem);
 #endif /* HAVE_LIBOQS */
 #ifdef HAVE_PQM4
     if (ret == 0) {
         if (crypto_kem_keypair(key->pub, key->priv) != 0) {
-            WOLFSSL_MSG("PQM4 keygen failure");
+            CI_MSG("PQM4 keygen failure");
             ret = BAD_FUNC_ARG;
         }
     }
@@ -461,20 +461,20 @@ int wc_KyberKey_Encapsulate(KyberKey* key, unsigned char* ct, unsigned char* ss,
         }
     }
     if (ret == 0) {
-        ret = wolfSSL_liboqsRngMutexLock(rng);
+        ret = cI_liboqsRngMutexLock(rng);
     }
     if (ret == 0) {
         if (OQS_KEM_encaps(kem, ct, ss, key->pub) != OQS_SUCCESS) {
             ret = BAD_FUNC_ARG;
         }
     }
-    wolfSSL_liboqsRngMutexUnlock();
+    cI_liboqsRngMutexUnlock();
     OQS_KEM_free(kem);
 #endif /* HAVE_LIBOQS */
 #ifdef HAVE_PQM4
     if (ret == 0) {
         if (crypto_kem_enc(ct, ss, key->pub) != 0) {
-            WOLFSSL_MSG("PQM4 Encapsulation failure.");
+            CI_MSG("PQM4 Encapsulation failure.");
             ret = BAD_FUNC_ARG;
         }
     }
@@ -580,7 +580,7 @@ int wc_KyberKey_Decapsulate(KyberKey* key, unsigned char* ss,
 #ifdef HAVE_PQM4
     if (ret == 0) {
         if (crypto_kem_dec(ss, ct, key->priv) != 0) {
-            WOLFSSL_MSG("PQM4 Decapsulation failure.");
+            CI_MSG("PQM4 Decapsulation failure.");
             ret = BAD_FUNC_ARG;
         }
     }
@@ -750,4 +750,4 @@ int wc_KyberKey_EncodePublicKey(KyberKey* key, unsigned char* out, word32 len)
     return ret;
 }
 
-#endif /* WOLFSSL_HAVE_KYBER && !WOLFSSL_WC_KYBER */
+#endif /* CI_HAVE_KYBER && !CI_WC_KYBER */

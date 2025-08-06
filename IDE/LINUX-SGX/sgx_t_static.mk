@@ -2,7 +2,7 @@
 SGX_SDK ?= /opt/intel/sgxsdk
 SGX_MODE ?= SIM
 SGX_ARCH ?= x64
-WOLFSSL_ROOT ?= $(shell readlink -f ../..)
+CI_ROOT ?= $(shell readlink -f ../..)
 
 ifeq ($(shell getconf LONG_BIT), 32)
 	SGX_ARCH := x86
@@ -44,74 +44,74 @@ endif
 
 Crypto_Library_Name := sgx_tcrypto
 
-Wolfssl_C_Extra_Flags := -DWOLFSSL_SGX
+Wolfssl_C_Extra_Flags := -DCI_SGX
 
-Wolfssl_C_Files :=$(WOLFSSL_ROOT)/wolfcrypt/src/aes.c\
-					$(WOLFSSL_ROOT)/wolfcrypt/src/arc4.c\
-					$(WOLFSSL_ROOT)/wolfcrypt/src/asn.c\
-					$(WOLFSSL_ROOT)/wolfcrypt/src/blake2b.c\
-					$(WOLFSSL_ROOT)/wolfcrypt/src/camellia.c\
-					$(WOLFSSL_ROOT)/wolfcrypt/src/coding.c\
-					$(WOLFSSL_ROOT)/wolfcrypt/src/chacha.c\
-					$(WOLFSSL_ROOT)/wolfcrypt/src/chacha20_poly1305.c\
-					$(WOLFSSL_ROOT)/src/crl.c\
-					$(WOLFSSL_ROOT)/wolfcrypt/src/des3.c\
-					$(WOLFSSL_ROOT)/wolfcrypt/src/dh.c\
-					$(WOLFSSL_ROOT)/wolfcrypt/src/tfm.c\
-					$(WOLFSSL_ROOT)/wolfcrypt/src/ecc.c\
-					$(WOLFSSL_ROOT)/wolfcrypt/src/error.c\
-					$(WOLFSSL_ROOT)/wolfcrypt/src/hash.c\
-					$(WOLFSSL_ROOT)/wolfcrypt/src/kdf.c\
-					$(WOLFSSL_ROOT)/wolfcrypt/src/hmac.c\
-					$(WOLFSSL_ROOT)/wolfcrypt/src/integer.c\
-					$(WOLFSSL_ROOT)/src/internal.c\
-					$(WOLFSSL_ROOT)/src/wolfio.c\
-					$(WOLFSSL_ROOT)/src/keys.c\
-					$(WOLFSSL_ROOT)/wolfcrypt/src/logging.c\
-					$(WOLFSSL_ROOT)/wolfcrypt/src/md4.c\
-					$(WOLFSSL_ROOT)/wolfcrypt/src/md5.c\
-					$(WOLFSSL_ROOT)/wolfcrypt/src/memory.c\
-					$(WOLFSSL_ROOT)/src/ocsp.c\
-					$(WOLFSSL_ROOT)/wolfcrypt/src/pkcs7.c\
-					$(WOLFSSL_ROOT)/wolfcrypt/src/pkcs12.c\
-					$(WOLFSSL_ROOT)/wolfcrypt/src/poly1305.c\
-					$(WOLFSSL_ROOT)/wolfcrypt/src/wc_port.c\
-					$(WOLFSSL_ROOT)/wolfcrypt/src/wolfmath.c\
-					$(WOLFSSL_ROOT)/wolfcrypt/src/pwdbased.c\
-					$(WOLFSSL_ROOT)/wolfcrypt/src/random.c\
-					$(WOLFSSL_ROOT)/wolfcrypt/src/ripemd.c\
-					$(WOLFSSL_ROOT)/wolfcrypt/src/rsa.c\
-					$(WOLFSSL_ROOT)/wolfcrypt/src/dsa.c\
-					$(WOLFSSL_ROOT)/wolfcrypt/src/sha.c\
-					$(WOLFSSL_ROOT)/wolfcrypt/src/sha256.c\
-					$(WOLFSSL_ROOT)/wolfcrypt/src/sha512.c\
-					$(WOLFSSL_ROOT)/wolfcrypt/src/signature.c\
-					$(WOLFSSL_ROOT)/wolfcrypt/src/sp_c32.c\
-					$(WOLFSSL_ROOT)/wolfcrypt/src/sp_c64.c\
-					$(WOLFSSL_ROOT)/wolfcrypt/src/sp_int.c\
-					$(WOLFSSL_ROOT)/src/ssl.c\
-					$(WOLFSSL_ROOT)/src/tls.c\
-					$(WOLFSSL_ROOT)/wolfcrypt/src/wc_encrypt.c\
-					$(WOLFSSL_ROOT)/wolfcrypt/src/wolfevent.c\
+Wolfssl_C_Files :=$(CI_ROOT)/wolfcrypt/src/aes.c\
+					$(CI_ROOT)/wolfcrypt/src/arc4.c\
+					$(CI_ROOT)/wolfcrypt/src/asn.c\
+					$(CI_ROOT)/wolfcrypt/src/blake2b.c\
+					$(CI_ROOT)/wolfcrypt/src/camellia.c\
+					$(CI_ROOT)/wolfcrypt/src/coding.c\
+					$(CI_ROOT)/wolfcrypt/src/chacha.c\
+					$(CI_ROOT)/wolfcrypt/src/chacha20_poly1305.c\
+					$(CI_ROOT)/src/crl.c\
+					$(CI_ROOT)/wolfcrypt/src/des3.c\
+					$(CI_ROOT)/wolfcrypt/src/dh.c\
+					$(CI_ROOT)/wolfcrypt/src/tfm.c\
+					$(CI_ROOT)/wolfcrypt/src/ecc.c\
+					$(CI_ROOT)/wolfcrypt/src/error.c\
+					$(CI_ROOT)/wolfcrypt/src/hash.c\
+					$(CI_ROOT)/wolfcrypt/src/kdf.c\
+					$(CI_ROOT)/wolfcrypt/src/hmac.c\
+					$(CI_ROOT)/wolfcrypt/src/integer.c\
+					$(CI_ROOT)/src/internal.c\
+					$(CI_ROOT)/src/wolfio.c\
+					$(CI_ROOT)/src/keys.c\
+					$(CI_ROOT)/wolfcrypt/src/logging.c\
+					$(CI_ROOT)/wolfcrypt/src/md4.c\
+					$(CI_ROOT)/wolfcrypt/src/md5.c\
+					$(CI_ROOT)/wolfcrypt/src/memory.c\
+					$(CI_ROOT)/src/ocsp.c\
+					$(CI_ROOT)/wolfcrypt/src/pkcs7.c\
+					$(CI_ROOT)/wolfcrypt/src/pkcs12.c\
+					$(CI_ROOT)/wolfcrypt/src/poly1305.c\
+					$(CI_ROOT)/wolfcrypt/src/wc_port.c\
+					$(CI_ROOT)/wolfcrypt/src/wolfmath.c\
+					$(CI_ROOT)/wolfcrypt/src/pwdbased.c\
+					$(CI_ROOT)/wolfcrypt/src/random.c\
+					$(CI_ROOT)/wolfcrypt/src/ripemd.c\
+					$(CI_ROOT)/wolfcrypt/src/rsa.c\
+					$(CI_ROOT)/wolfcrypt/src/dsa.c\
+					$(CI_ROOT)/wolfcrypt/src/sha.c\
+					$(CI_ROOT)/wolfcrypt/src/sha256.c\
+					$(CI_ROOT)/wolfcrypt/src/sha512.c\
+					$(CI_ROOT)/wolfcrypt/src/signature.c\
+					$(CI_ROOT)/wolfcrypt/src/sp_c32.c\
+					$(CI_ROOT)/wolfcrypt/src/sp_c64.c\
+					$(CI_ROOT)/wolfcrypt/src/sp_int.c\
+					$(CI_ROOT)/src/ssl.c\
+					$(CI_ROOT)/src/tls.c\
+					$(CI_ROOT)/wolfcrypt/src/wc_encrypt.c\
+					$(CI_ROOT)/wolfcrypt/src/wolfevent.c\
 
-Wolfssl_Include_Paths := -I$(WOLFSSL_ROOT)/ \
-						 -I$(WOLFSSL_ROOT)/wolfcrypt/ \
+Wolfssl_Include_Paths := -I$(CI_ROOT)/ \
+						 -I$(CI_ROOT)/wolfcrypt/ \
 						 -I$(SGX_SDK)/include -I$(SGX_SDK)/include/tlibc -I$(SGX_SDK)/include/stlport
 
-ifeq ($(HAVE_WOLFSSL_TEST), 1)
-	Wolfssl_Include_Paths += -I$(WOLFSSL_ROOT)/wolfcrypt/test
-	Wolfssl_C_Files += $(WOLFSSL_ROOT)/wolfcrypt/test/test.c
+ifeq ($(HAVE_CI_TEST), 1)
+	Wolfssl_Include_Paths += -I$(CI_ROOT)/wolfcrypt/test
+	Wolfssl_C_Files += $(CI_ROOT)/wolfcrypt/test/test.c
 endif
 
-ifeq ($(HAVE_WOLFSSL_BENCHMARK), 1)
-	Wolfssl_C_Files += $(WOLFSSL_ROOT)/wolfcrypt/benchmark/benchmark.c
-	Wolfssl_Include_Paths += -I$(WOLFSSL_ROOT)/wolfcrypt/benchmark/
+ifeq ($(HAVE_CI_BENCHMARK), 1)
+	Wolfssl_C_Files += $(CI_ROOT)/wolfcrypt/benchmark/benchmark.c
+	Wolfssl_Include_Paths += -I$(CI_ROOT)/wolfcrypt/benchmark/
 endif
 
-ifeq ($(HAVE_WOLFSSL_SP), 1)
-    Wolfssl_C_Extra_Flags += -DWOLFSSL_HAVE_SP_RSA \
-                             -DWOLFSSL_HAVE_SP_DH  \
-                             -DWOLFSSL_HAVE_SP_ECC
+ifeq ($(HAVE_CI_SP), 1)
+    Wolfssl_C_Extra_Flags += -DCI_HAVE_SP_RSA \
+                             -DCI_HAVE_SP_DH  \
+                             -DCI_HAVE_SP_ECC
 endif
 
 
@@ -141,13 +141,13 @@ override CFLAGS += $(Wolfssl_C_Flags)
 
 .PHONY: all run
 
-all: libwolfssl.sgx.static.lib.a
+all: libci.sgx.static.lib.a
 
 ######## WolfSSL Objects ########
 
-libwolfssl.sgx.static.lib.a: $(Wolfssl_C_Objects)
-	ar rcs libwolfssl.sgx.static.lib.a $(Wolfssl_C_Objects)
+libci.sgx.static.lib.a: $(Wolfssl_C_Objects)
+	ar rcs libci.sgx.static.lib.a $(Wolfssl_C_Objects)
 	@echo "LINK =>  $@"
 
 clean:
-	@rm -f $(WOLFSSL_ROOT)/wolfcrypt/benchmark/*.o $(WOLFSSL_ROOT)/wolfcrypt/test/*.o static_trusted/wolfssl_t.* libwolfssl.sgx.static.lib.a  $(Wolfssl_C_Objects)
+	@rm -f $(CI_ROOT)/wolfcrypt/benchmark/*.o $(CI_ROOT)/wolfcrypt/test/*.o static_trusted/ci_t.* libci.sgx.static.lib.a  $(Wolfssl_C_Objects)

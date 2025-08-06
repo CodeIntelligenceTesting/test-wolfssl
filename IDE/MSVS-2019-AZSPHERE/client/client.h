@@ -1,15 +1,15 @@
 /* client.h
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -20,15 +20,15 @@
  */
 
 
-#ifndef WOLFSSL_CLIENT_H
-#define WOLFSSL_CLIENT_H
+#ifndef CI_CLIENT_H
+#define CI_CLIENT_H
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 #ifdef NO_MAIN_DRIVER
 int azsphere_client_app(int argc, char** argv);
 #endif
 
-static const unsigned char wolfssl_website_root_ca[] =
+static const unsigned char ci_website_root_ca[] =
 {
     0x30, 0x82, 0x03, 0x75, 0x30, 0x82, 0x02, 0x5D, 0xA0, 0x03,
     0x02, 0x01, 0x02, 0x02, 0x0B, 0x04, 0x00, 0x00, 0x00, 0x00,
@@ -120,6 +120,6 @@ static const unsigned char wolfssl_website_root_ca[] =
     0x15, 0x20, 0xC9, 0xDE, 0x0C, 0x88, 0x0A, 0x1D, 0xD6, 0x66,
     0x55, 0xE2, 0xFC, 0x48, 0xC9, 0x29, 0x26, 0x69, 0xE0
 };
-static const int sizeof_wolfssl_website_root_ca = sizeof(wolfssl_website_root_ca);
+static const int sizeof_ci_website_root_ca = sizeof(ci_website_root_ca);
 
-#endif /* WOLFSSL_CLIENT_H */
+#endif /* CI_CLIENT_H */

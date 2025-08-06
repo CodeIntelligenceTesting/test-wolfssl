@@ -1,15 +1,15 @@
 /* wolfcaam_fsl_nxp.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,18 +23,18 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_IMXRT1170_CAAM)
+#if defined(CI_IMXRT1170_CAAM)
 
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/port/caam/wolfcaam.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/port/caam/wolfcaam.h>
 
-#ifndef WOLFSSL_HAVE_ECC_KEY_GET_PRIV
+#ifndef CI_HAVE_ECC_KEY_GET_PRIV
     /* FIPS build has replaced ecc.h. */
     #define wc_ecc_key_get_priv(key) (&((key)->k))
-    #define WOLFSSL_HAVE_ECC_KEY_GET_PRIV
+    #define CI_HAVE_ECC_KEY_GET_PRIV
 #endif
 
 #if defined(FSL_FEATURE_HAS_L1CACHE) || defined(__DCACHE_PRESENT)
@@ -51,7 +51,7 @@ static caam_job_ring_interface_t jr2;
 static caam_job_ring_interface_t jr3;
 #endif
 
-static wolfSSL_Mutex caamMutex;
+static cI_Mutex caamMutex;
 
 /* Initialize CAAM resources.
  * return 0 on success */
@@ -61,7 +61,7 @@ int wc_CAAMInitInterface()
     caam_config_t caamConfig;
 
     if (wc_InitMutex(&caamMutex) != 0) {
-        WOLFSSL_MSG("Could not init mutex");
+        CI_MSG("Could not init mutex");
         return -1;
     }
 
@@ -88,13 +88,13 @@ void wc_CAAMFreeInterface()
 {
     wc_FreeMutex(&caamMutex);
     if (CAAM_Deinit(CAAM) != kStatus_Success) {
-        WOLFSSL_MSG("Failed to deinit CAAM!");
+        CI_MSG("Failed to deinit CAAM!");
     }
 }
 
 
-#if !defined(NO_SHA) || defined(WOLFSSL_SHA224) || !defined(NO_SHA256) \
-    || defined(WOLFSSL_SHA384) || defined(WOLFSSL_SHA512)
+#if !defined(NO_SHA) || defined(CI_SHA224) || !defined(NO_SHA256) \
+    || defined(CI_SHA384) || defined(CI_SHA512)
 /* convert the wolfCrypt hash type to NXP enum */
 static caam_hash_algo_t WC2NXP(int type)
 {
@@ -191,7 +191,7 @@ static int wc_CAAM_CommonHash(caam_handle_t* hndl, caam_hash_ctx_t *ctx,
             XFREE(tmpOut, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         }
         if (status != kStatus_Success) {
-             WOLFSSL_MSG("Failed on CAAM_HASH_Finish");
+             CI_MSG("Failed on CAAM_HASH_Finish");
              return WC_HW_E;
          }
         else {
@@ -214,7 +214,7 @@ int wc_CAAM_ShaHash(wc_Sha* sha, const byte* in, word32 inSz, byte* digest)
 }
 #endif
 
-#ifdef WOLFSSL_SHA224
+#ifdef CI_SHA224
 /* SHA224 returns 0 on success */
 int wc_CAAM_Sha224Hash(wc_Sha224* sha, const byte* in, word32 inSz,
     byte* digest)
@@ -234,7 +234,7 @@ int wc_CAAM_Sha256Hash(wc_Sha256* sha, const byte* in, word32 inSz,
 }
 #endif
 
-#ifdef WOLFSSL_SHA384
+#ifdef CI_SHA384
 /* SHA384 returns 0 on success */
 int wc_CAAM_Sha384Hash(wc_Sha384* sha, const byte* in, word32 inSz,
     byte* digest)
@@ -245,7 +245,7 @@ int wc_CAAM_Sha384Hash(wc_Sha384* sha, const byte* in, word32 inSz,
 }
 #endif
 
-#ifdef WOLFSSL_SHA512
+#ifdef CI_SHA512
 /* SHA512 returns 0 on success */
 int wc_CAAM_Sha512Hash(wc_Sha512* sha, const byte* in, word32 inSz,
     byte* digest)
@@ -295,7 +295,7 @@ static int DoAesCBC(unsigned int args[4], CAAM_BUFFER *buf, int sz)
 }
 #endif
 
-#ifdef WOLFSSL_AES_COUNTER
+#ifdef CI_AES_COUNTER
 /* AES-CTR returns 0 on success */
 static int DoAesCTR(unsigned int args[4], CAAM_BUFFER *buf, int sz)
 {
@@ -350,8 +350,8 @@ static int DoAesCTR(unsigned int args[4], CAAM_BUFFER *buf, int sz)
 #endif
 
 
-#if defined(HAVE_ECC) && defined(WOLFSSL_CAAM_ECC)
-#include <wolfssl/wolfcrypt/asn.h>
+#if defined(HAVE_ECC) && defined(CI_CAAM_ECC)
+#include <ci/wolfcrypt/asn.h>
 
 /* helper function get the ECDSEL value, this is a value that signals the
  * hardware to use preloaded curve parameters
@@ -383,7 +383,7 @@ static word32 GetECDSEL(int curveId)
             break;
 
         default:
-            WOLFSSL_MSG("not using preset curve parameters");
+            CI_MSG("not using preset curve parameters");
     }
 
     return ecdsel;
@@ -427,14 +427,14 @@ int wc_CAAM_EccSign(const byte* in, int inlen, byte* out, word32* outlen,
     }
 
     if (dp->id != ECC_SECP256R1 && dp->id != ECC_SECP384R1) {
-        WOLFSSL_MSG("Limiting CAAM to P256/P384 for now");
+        CI_MSG("Limiting CAAM to P256/P384 for now");
         return CRYPTOCB_UNAVAILABLE;
     }
 
     /* check for known predetermined parameters */
     ecdsel = GetECDSEL(dp->id);
     if (ecdsel == 0) {
-        WOLFSSL_MSG("Unsupported curve type");
+        CI_MSG("Unsupported curve type");
         return BAD_FUNC_ARG;
     }
     keySz = kSz = wc_ecc_size(key);
@@ -460,7 +460,7 @@ int wc_CAAM_EccSign(const byte* in, int inlen, byte* out, word32* outlen,
 
     ecdsel = GetECDSEL(dp->id);
     if (ecdsel == 0) {
-        WOLFSSL_MSG("unknown key type or size");
+        CI_MSG("unknown key type or size");
         return CRYPTOCB_UNAVAILABLE;
     }
 
@@ -472,7 +472,7 @@ int wc_CAAM_EccSign(const byte* in, int inlen, byte* out, word32* outlen,
             enc = CAAM_PKHA_ENC_PRI_AESECB;
             break;
         default:
-            WOLFSSL_MSG("unknown/unsupported key type");
+            CI_MSG("unknown/unsupported key type");
             return BAD_FUNC_ARG;
     }
 
@@ -513,7 +513,7 @@ int wc_CAAM_EccSign(const byte* in, int inlen, byte* out, word32* outlen,
         mp_free(&mpr);
         mp_free(&mps);
         if (ret != 0) {
-            WOLFSSL_MSG("Issue converting to signature");
+            CI_MSG("Issue converting to signature");
             return -1;
         }
     }
@@ -559,7 +559,7 @@ static int wc_CAAM_EccVerify_ex(mp_int* r, mp_int *s, const byte* hash,
 
     /* right now only support P256/P384 @TODO */
     if (dp->id != ECC_SECP256R1 && dp->id != ECC_SECP384R1) {
-        WOLFSSL_MSG("Only support P256 and P384 verify with CAAM for now");
+        CI_MSG("Only support P256 and P384 verify with CAAM for now");
         return CRYPTOCB_UNAVAILABLE;
     }
 
@@ -567,7 +567,7 @@ static int wc_CAAM_EccVerify_ex(mp_int* r, mp_int *s, const byte* hash,
     ecdsel = GetECDSEL(dp->id);
 
     if (ecdsel == 0) {
-        WOLFSSL_MSG("Curve parameters not supported");
+        CI_MSG("Curve parameters not supported");
         return CRYPTOCB_UNAVAILABLE;
     }
 
@@ -576,7 +576,7 @@ static int wc_CAAM_EccVerify_ex(mp_int* r, mp_int *s, const byte* hash,
     qxLen = qyLen = MAX_ECC_BYTES;
 
     if (wc_ecc_export_public_raw(key, qx, &qxLen, qy, &qyLen) != 0) {
-        WOLFSSL_MSG("Issue exporting public key part");
+        CI_MSG("Issue exporting public key part");
         return -1;
     }
     XMEMCPY(qxy, qx, qxLen);
@@ -673,20 +673,20 @@ int wc_CAAM_Ecdh(ecc_key* private_key, ecc_key* public_key, byte* out,
     /* check for known predetermined parameters */
     ecdsel = GetECDSEL(dp->id);
     if (ecdsel == 0) { /* predefined value not known, loading all parameters */
-        WOLFSSL_MSG("Unsupported curve parameters");
+        CI_MSG("Unsupported curve parameters");
         return CRYPTOCB_UNAVAILABLE;
     }
 
     keySz = wc_ecc_size(private_key);
     if (*outlen < (word32)keySz) {
-        WOLFSSL_MSG("out buffer is to small");
+        CI_MSG("out buffer is to small");
         return BUFFER_E;
     }
 
     /* public key */
     qxSz = qySz = MAX_ECC_BYTES;
     if (wc_ecc_export_public_raw(public_key, qx, &qxSz, qy, &qySz) != 0) {
-        WOLFSSL_MSG("Issue exporting public key part");
+        CI_MSG("Issue exporting public key part");
         return -1;
     }
     XMEMCPY(qxy, qx, qxSz);
@@ -730,7 +730,7 @@ int wc_CAAM_Ecdh(ecc_key* private_key, ecc_key* public_key, byte* out,
     }
 }
 
-#ifdef WOLFSSL_KEY_GEN
+#ifdef CI_KEY_GEN
 /* creates a [ private black key ] [ x , y ]
  * returns 0 on success
  */
@@ -766,7 +766,7 @@ int wc_CAAM_MakeEccKey(WC_RNG* rng, int keySize, ecc_key* key, int curveId,
 
     ecdsel = GetECDSEL(curveId);
     if (ecdsel == 0) {
-        WOLFSSL_MSG("unknown key type or size");
+        CI_MSG("unknown key type or size");
         return CRYPTOCB_UNAVAILABLE;
     }
 
@@ -775,7 +775,7 @@ int wc_CAAM_MakeEccKey(WC_RNG* rng, int keySize, ecc_key* key, int curveId,
     }
 
     if (key->blackKey == 0) {
-    #ifdef WOLFSSL_CAAM_NO_BLACK_KEY
+    #ifdef CI_CAAM_NO_BLACK_KEY
         enc = 0;
     #else
         key->blackKey = CAAM_BLACK_KEY_ECB;
@@ -791,13 +791,13 @@ int wc_CAAM_MakeEccKey(WC_RNG* rng, int keySize, ecc_key* key, int curveId,
 
     if (ret == 0 &&
             wc_ecc_import_unsigned(key, xy, xy + keySize, k, curveId) != 0) {
-        WOLFSSL_MSG("issue importing key");
+        CI_MSG("issue importing key");
         ret = -1;
     }
 
     return ret;
 }
-#endif /* WOLFSSL_KEY_GEN */
+#endif /* CI_KEY_GEN */
 #endif /* HAVE_ECC */
 
 
@@ -826,7 +826,7 @@ int SynchronousSendRequest(int type, unsigned int args[4], CAAM_BUFFER *buf,
         break;
 #endif
 
-#ifdef WOLFSSL_AES_COUNTER
+#ifdef CI_AES_COUNTER
     case CAAM_AESCTR:
         ret = DoAesCTR(args, buf, sz);
         break;
@@ -857,7 +857,7 @@ int SynchronousSendRequest(int type, unsigned int args[4], CAAM_BUFFER *buf,
 #endif
 
     default:
-        WOLFSSL_MSG("Unknown/unsupported type");
+        CI_MSG("Unknown/unsupported type");
         return -1;
     }
 
@@ -868,4 +868,4 @@ int SynchronousSendRequest(int type, unsigned int args[4], CAAM_BUFFER *buf,
     return Success;
 }
 
-#endif /* WOLFSSL_IMXRT1170_CAAM */
+#endif /* CI_IMXRT1170_CAAM */

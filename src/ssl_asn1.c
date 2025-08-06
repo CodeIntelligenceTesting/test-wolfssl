@@ -1,15 +1,15 @@
 /* ssl_asn1.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,15 +23,15 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
- #include <wolfssl/internal.h>
+ #include <ci/internal.h>
 #ifndef WC_NO_RNG
-    #include <wolfssl/wolfcrypt/random.h>
+    #include <ci/wolfcrypt/random.h>
 #endif
 
-#if !defined(WOLFSSL_SSL_ASN1_INCLUDED)
-    #ifndef WOLFSSL_IGNORE_FILE_WARN
+#if !defined(CI_SSL_ASN1_INCLUDED)
+    #ifndef CI_IGNORE_FILE_WARN
         #warning ssl_asn1.c does not need to be compiled separately from ssl.c
     #endif
 #else
@@ -54,22 +54,22 @@
  * @return  1 when item type not supported.
  * @return  1 when item type allocation fails.
  */
-static int wolfssl_asn1_item_new(void** item, int type)
+static int ci_asn1_item_new(void** item, int type)
 {
     int err = 0;
 
     switch (type) {
-        case WOLFSSL_X509_ALGOR_ASN1:
-            *(WOLFSSL_X509_ALGOR**)item = wolfSSL_X509_ALGOR_new();
+        case CI_X509_ALGOR_ASN1:
+            *(CI_X509_ALGOR**)item = cI_X509_ALGOR_new();
             break;
-        case WOLFSSL_ASN1_BIT_STRING_ASN1:
-            *(WOLFSSL_ASN1_BIT_STRING**)item = wolfSSL_ASN1_BIT_STRING_new();
+        case CI_ASN1_BIT_STRING_ASN1:
+            *(CI_ASN1_BIT_STRING**)item = cI_ASN1_BIT_STRING_new();
             break;
-        case WOLFSSL_ASN1_INTEGER_ASN1:
-           *(WOLFSSL_ASN1_INTEGER**)item = wolfSSL_ASN1_INTEGER_new();
+        case CI_ASN1_INTEGER_ASN1:
+           *(CI_ASN1_INTEGER**)item = cI_ASN1_INTEGER_new();
            break;
         default:
-            WOLFSSL_MSG("Type not supported in wolfSSL_ASN1_item_new");
+            CI_MSG("Type not supported in cI_ASN1_item_new");
             *(void**)item = NULL;
     }
     /* Check whether an item was put in. */
@@ -87,14 +87,14 @@ static int wolfssl_asn1_item_new(void** item, int type)
  * @return  NULL when tpl is NULL, dynamic memory allocation fails or ASN1
  *          item type not supported.
  */
-void* wolfSSL_ASN1_item_new(const WOLFSSL_ASN1_ITEM* tpl)
+void* cI_ASN1_item_new(const CI_ASN1_ITEM* tpl)
 {
     int err = 0;
     void* ret = NULL;
-    const WOLFSSL_ASN1_TEMPLATE *mem = NULL;
+    const CI_ASN1_TEMPLATE *mem = NULL;
     size_t i;
 
-    WOLFSSL_ENTER("wolfSSL_ASN1_item_new");
+    CI_ENTER("cI_ASN1_item_new");
 
     if (tpl != NULL) {
         ret = (void *)XMALLOC(tpl->size, NULL, DYNAMIC_TYPE_OPENSSL);
@@ -103,7 +103,7 @@ void* wolfSSL_ASN1_item_new(const WOLFSSL_ASN1_ITEM* tpl)
     if (ret != NULL) {
         XMEMSET(ret, 0, tpl->size);
         for (mem = tpl->members, i = 0; i < tpl->mcount; mem++, i++) {
-            if ((err = wolfssl_asn1_item_new(
+            if ((err = ci_asn1_item_new(
                     (void**)(((byte*)ret) + mem->offset), mem->type))) {
                 break;
             }
@@ -111,7 +111,7 @@ void* wolfSSL_ASN1_item_new(const WOLFSSL_ASN1_ITEM* tpl)
     }
 
     if (err) {
-        wolfSSL_ASN1_item_free(ret, tpl);
+        cI_ASN1_item_free(ret, tpl);
         ret = NULL;
     }
     return ret;
@@ -122,20 +122,20 @@ void* wolfSSL_ASN1_item_new(const WOLFSSL_ASN1_ITEM* tpl)
  * @param [in, out] item  Pointer to an anonymized ASN1 item to free.
  * @param [in]      type  Type of ASN1 item to free.
  */
-static void wolfssl_asn1_item_free(void** item, int type)
+static void ci_asn1_item_free(void** item, int type)
 {
     switch (type) {
-        case WOLFSSL_X509_ALGOR_ASN1:
-            wolfSSL_X509_ALGOR_free(*(WOLFSSL_X509_ALGOR**)item);
+        case CI_X509_ALGOR_ASN1:
+            cI_X509_ALGOR_free(*(CI_X509_ALGOR**)item);
             break;
-        case WOLFSSL_ASN1_BIT_STRING_ASN1:
-            wolfSSL_ASN1_BIT_STRING_free(*(WOLFSSL_ASN1_BIT_STRING**)item);
+        case CI_ASN1_BIT_STRING_ASN1:
+            cI_ASN1_BIT_STRING_free(*(CI_ASN1_BIT_STRING**)item);
             break;
-        case WOLFSSL_ASN1_INTEGER_ASN1:
-            wolfSSL_ASN1_INTEGER_free(*(WOLFSSL_ASN1_INTEGER**)item);
+        case CI_ASN1_INTEGER_ASN1:
+            cI_ASN1_INTEGER_free(*(CI_ASN1_INTEGER**)item);
             break;
         default:
-            WOLFSSL_MSG("Type not supported in wolfSSL_ASN1_item_free");
+            CI_MSG("Type not supported in cI_ASN1_item_free");
     }
 }
 
@@ -144,16 +144,16 @@ static void wolfssl_asn1_item_free(void** item, int type)
  * @param [in, out] val  ASN item to free.
  * @param [in,      tpl  Template of ASN1 items.
  */
-void wolfSSL_ASN1_item_free(void *items, const WOLFSSL_ASN1_ITEM *tpl)
+void cI_ASN1_item_free(void *items, const CI_ASN1_ITEM *tpl)
 {
-    const WOLFSSL_ASN1_TEMPLATE *mem = NULL;
+    const CI_ASN1_TEMPLATE *mem = NULL;
     size_t i;
 
-    WOLFSSL_ENTER("wolfSSL_ASN1_item_free");
+    CI_ENTER("cI_ASN1_item_free");
 
     if (items != NULL) {
         for (mem = tpl->members, i = 0; i < tpl->mcount; mem++, i++) {
-            wolfssl_asn1_item_free((void**)(((byte*)items) + mem->offset),
+            ci_asn1_item_free((void**)(((byte*)items) + mem->offset),
                 mem->type);
         }
     }
@@ -170,19 +170,19 @@ void wolfSSL_ASN1_item_free(void *items, const WOLFSSL_ASN1_ITEM *tpl)
  * @return  Length of DER encoding on success.
  * @return  0 on failure.
  */
-static int wolfSSL_i2d_X509_ALGOR(const WOLFSSL_X509_ALGOR* algor, byte* buf)
+static int cI_i2d_X509_ALGOR(const CI_X509_ALGOR* algor, byte* buf)
 {
     int ret;
     word32 oid = 0;
     word32 idx = 0;
 
     if (algor->algorithm == 0) {
-        WOLFSSL_MSG("X509_ALGOR algorithm not set");
+        CI_MSG("X509_ALGOR algorithm not set");
         ret = 0;
     }
     else if (GetObjectId(algor->algorithm->obj, &idx, &oid,
             (word32)algor->algorithm->grp, algor->algorithm->objSz) < 0) {
-        WOLFSSL_MSG("Issue getting OID of object");
+        CI_MSG("Issue getting OID of object");
         ret = 0;
     }
     else {
@@ -198,7 +198,7 @@ static int wolfSSL_i2d_X509_ALGOR(const WOLFSSL_X509_ALGOR* algor, byte* buf)
  * @param [in, out] buf      Buffer to encode into. May be NULL.
  * @return  Length of DER encoding on success.
  */
-static int wolfSSL_i2d_ASN1_BIT_STRING(const WOLFSSL_ASN1_BIT_STRING* bit_str,
+static int cI_i2d_ASN1_BIT_STRING(const CI_ASN1_BIT_STRING* bit_str,
     byte* buf)
 {
     int len;
@@ -218,24 +218,24 @@ static int wolfSSL_i2d_ASN1_BIT_STRING(const WOLFSSL_ASN1_BIT_STRING* bit_str,
  * @return  Length of DER encoding on success.
  * @return  0 on failure.
  */
-static int wolfssl_i2d_asn1_item(void** item, int type, byte* buf)
+static int ci_i2d_asn1_item(void** item, int type, byte* buf)
 {
     int len;
 
     switch (type) {
-        case WOLFSSL_X509_ALGOR_ASN1:
-            len = wolfSSL_i2d_X509_ALGOR(*(const WOLFSSL_X509_ALGOR**)item,
+        case CI_X509_ALGOR_ASN1:
+            len = cI_i2d_X509_ALGOR(*(const CI_X509_ALGOR**)item,
                 buf);
             break;
-        case WOLFSSL_ASN1_BIT_STRING_ASN1:
-            len = wolfSSL_i2d_ASN1_BIT_STRING(
-                *(const WOLFSSL_ASN1_BIT_STRING**)item, buf);
+        case CI_ASN1_BIT_STRING_ASN1:
+            len = cI_i2d_ASN1_BIT_STRING(
+                *(const CI_ASN1_BIT_STRING**)item, buf);
             break;
-        case WOLFSSL_ASN1_INTEGER_ASN1:
+        case CI_ASN1_INTEGER_ASN1:
         {
             byte *tmp_buf = buf;
-            len = wolfSSL_i2d_ASN1_INTEGER(
-                *(const WOLFSSL_ASN1_INTEGER**)item, &tmp_buf);
+            len = cI_i2d_ASN1_INTEGER(
+                *(const CI_ASN1_INTEGER**)item, &tmp_buf);
             if ((buf == NULL) && (tmp_buf != NULL)) {
                 XFREE(tmp_buf, NULL, DYNAMIC_TYPE_ASN1);
                 tmp_buf = NULL;
@@ -243,12 +243,12 @@ static int wolfssl_i2d_asn1_item(void** item, int type, byte* buf)
         }
         break;
         default:
-            WOLFSSL_MSG("Type not support in processMembers");
+            CI_MSG("Type not support in processMembers");
             len = 0;
     }
 
     if (len < 0) {
-        len = 0; /* wolfSSL_i2d_ASN1_INTEGER can return a value less than 0
+        len = 0; /* cI_i2d_ASN1_INTEGER can return a value less than 0
                   * on error */
     }
 
@@ -264,18 +264,18 @@ static int wolfssl_i2d_asn1_item(void** item, int type, byte* buf)
  * @return  Length of DER encoding on success.
  * @return  0 on failure.
  */
-static int wolfssl_i2d_asn1_items(const void* src, byte*buf,
-    const WOLFSSL_ASN1_TEMPLATE* members, size_t mcount)
+static int ci_i2d_asn1_items(const void* src, byte*buf,
+    const CI_ASN1_TEMPLATE* members, size_t mcount)
 {
-    const WOLFSSL_ASN1_TEMPLATE* mem = NULL;
+    const CI_ASN1_TEMPLATE* mem = NULL;
     int len = 0;
     int ret;
     size_t i;
 
-    WOLFSSL_ENTER("wolfssl_i2d_asn1_items");
+    CI_ENTER("ci_i2d_asn1_items");
 
     for (mem = members, i = 0; i < mcount; mem++, i++) {
-        ret = wolfssl_i2d_asn1_item((void**)(((byte*)src) + mem->offset),
+        ret = ci_i2d_asn1_item((void**)(((byte*)src) + mem->offset),
             mem->type, bufLenOrNull(buf, len));
         if (ret == 0) {
             len = 0;
@@ -284,7 +284,7 @@ static int wolfssl_i2d_asn1_items(const void* src, byte*buf,
         len += ret;
     }
 
-    WOLFSSL_LEAVE("wolfssl_i2d_asn1_items", len);
+    CI_LEAVE("ci_i2d_asn1_items", len);
 
     return len;
 }
@@ -298,17 +298,17 @@ static int wolfssl_i2d_asn1_items(const void* src, byte*buf,
  * @return  0 on failure.
  */
 static int i2d_ASN_SEQUENCE(const void* src, byte* buf,
-    const WOLFSSL_ASN1_ITEM* tpl)
+    const CI_ASN1_ITEM* tpl)
 {
     word32 seq_len;
     word32 len = 0;
 
-    seq_len = (word32)wolfssl_i2d_asn1_items(src, NULL, tpl->members,
+    seq_len = (word32)ci_i2d_asn1_items(src, NULL, tpl->members,
         tpl->mcount);
     if (seq_len != 0) {
         len = SetSequence(seq_len, buf);
         if (buf != NULL) {
-            wolfssl_i2d_asn1_items(src, buf + len, tpl->members, tpl->mcount);
+            ci_i2d_asn1_items(src, buf + len, tpl->members, tpl->mcount);
         }
         len += seq_len;
     }
@@ -324,8 +324,8 @@ static int i2d_ASN_SEQUENCE(const void* src, byte* buf,
  * @return  Length of DER encoding on success.
  * @return  0 on failure.
  */
-static int wolfssl_asn1_item_encode(const void* src, byte* buf,
-    const WOLFSSL_ASN1_ITEM* tpl)
+static int ci_asn1_item_encode(const void* src, byte* buf,
+    const CI_ASN1_ITEM* tpl)
 {
     int len;
 
@@ -334,7 +334,7 @@ static int wolfssl_asn1_item_encode(const void* src, byte* buf,
             len = i2d_ASN_SEQUENCE(src, buf, tpl);
             break;
         default:
-            WOLFSSL_MSG("Type not supported in wolfSSL_ASN1_item_i2d");
+            CI_MSG("Type not supported in cI_ASN1_item_i2d");
             len = 0;
     }
 
@@ -349,21 +349,21 @@ static int wolfssl_asn1_item_encode(const void* src, byte* buf,
  * @return  Length of DER encoding on success.
  * @return  0 on failure.
  */
-int wolfSSL_ASN1_item_i2d(const void* src, byte** dest,
-    const WOLFSSL_ASN1_ITEM* tpl)
+int cI_ASN1_item_i2d(const void* src, byte** dest,
+    const CI_ASN1_ITEM* tpl)
 {
     int ret = 1;
     int len = 0;
     byte* buf = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_ASN1_item_i2d");
+    CI_ENTER("cI_ASN1_item_i2d");
 
     /* Validate parameters. */
     if ((src == NULL) || (tpl == NULL)) {
         ret = 0;
     }
 
-    if ((ret == 1) && ((len = wolfssl_asn1_item_encode(src, NULL, tpl)) == 0)) {
+    if ((ret == 1) && ((len = ci_asn1_item_encode(src, NULL, tpl)) == 0)) {
         ret = 0;
     }
 
@@ -376,7 +376,7 @@ int wolfSSL_ASN1_item_i2d(const void* src, byte** dest,
         }
 
         if (ret == 1) {
-            len = wolfssl_asn1_item_encode(src, *dest, tpl);
+            len = ci_asn1_item_encode(src, *dest, tpl);
         }
     }
 
@@ -384,7 +384,7 @@ int wolfSSL_ASN1_item_i2d(const void* src, byte** dest,
         XFREE(buf, NULL, DYNAMIC_TYPE_ASN1);
         len = 0;
     }
-    WOLFSSL_LEAVE("wolfSSL_ASN1_item_i2d", len);
+    CI_LEAVE("cI_ASN1_item_i2d", len);
     return len;
 }
 
@@ -396,20 +396,20 @@ int wolfSSL_ASN1_item_i2d(const void* src, byte** dest,
  * ASN1_BIT_STRING APIs
  ******************************************************************************/
 
-#if defined(OPENSSL_EXTRA) || defined(WOLFSSL_WPAS_SMALL)
+#if defined(OPENSSL_EXTRA) || defined(CI_WPAS_SMALL)
 /* Create a new ASN.1 BIT_STRING object.
  *
  * @return  ASN.1 BIT_STRING object on success.
  * @return  NULL when dynamic memory allocation fails.
  */
-WOLFSSL_ASN1_BIT_STRING* wolfSSL_ASN1_BIT_STRING_new(void)
+CI_ASN1_BIT_STRING* cI_ASN1_BIT_STRING_new(void)
 {
-    WOLFSSL_ASN1_BIT_STRING* bitStr;
+    CI_ASN1_BIT_STRING* bitStr;
 
-    bitStr = (WOLFSSL_ASN1_BIT_STRING*)XMALLOC(sizeof(WOLFSSL_ASN1_BIT_STRING),
+    bitStr = (CI_ASN1_BIT_STRING*)XMALLOC(sizeof(CI_ASN1_BIT_STRING),
         NULL, DYNAMIC_TYPE_OPENSSL);
     if (bitStr) {
-        XMEMSET(bitStr, 0, sizeof(WOLFSSL_ASN1_BIT_STRING));
+        XMEMSET(bitStr, 0, sizeof(CI_ASN1_BIT_STRING));
     }
 
     return bitStr;
@@ -421,7 +421,7 @@ WOLFSSL_ASN1_BIT_STRING* wolfSSL_ASN1_BIT_STRING_new(void)
  *
  * @param [in, out] bitStr  ASN.1 BIT_STRING to free. May be NULL.
  */
-void wolfSSL_ASN1_BIT_STRING_free(WOLFSSL_ASN1_BIT_STRING* bitStr)
+void cI_ASN1_BIT_STRING_free(CI_ASN1_BIT_STRING* bitStr)
 {
     if (bitStr != NULL) {
         /* Dispose of any data allocated in BIT_STRING. */
@@ -440,7 +440,7 @@ void wolfSSL_ASN1_BIT_STRING_free(WOLFSSL_ASN1_BIT_STRING* bitStr)
  * @param [in] i       Index of bit.
  * @return  Value of bit.
  */
-int wolfSSL_ASN1_BIT_STRING_get_bit(const WOLFSSL_ASN1_BIT_STRING* bitStr,
+int cI_ASN1_BIT_STRING_get_bit(const CI_ASN1_BIT_STRING* bitStr,
     int i)
 {
     int bit = 0;
@@ -453,7 +453,7 @@ int wolfSSL_ASN1_BIT_STRING_get_bit(const WOLFSSL_ASN1_BIT_STRING* bitStr,
 
     return bit;
 }
-#endif /* OPENSSL_EXTRA || WOLFSSL_WPAS_SMALL */
+#endif /* OPENSSL_EXTRA || CI_WPAS_SMALL */
 
 #if defined(OPENSSL_ALL) && !defined(NO_CERTS)
 
@@ -464,7 +464,7 @@ int wolfSSL_ASN1_BIT_STRING_get_bit(const WOLFSSL_ASN1_BIT_STRING* bitStr,
  * @return  1 on success.
  * @return  0 when dynamic memory allocation fails.
  */
-static int wolfssl_asn1_bit_string_grow(WOLFSSL_ASN1_BIT_STRING* bitStr,
+static int ci_asn1_bit_string_grow(CI_ASN1_BIT_STRING* bitStr,
     int len)
 {
     int ret = 1;
@@ -495,7 +495,7 @@ static int wolfssl_asn1_bit_string_grow(WOLFSSL_ASN1_BIT_STRING* bitStr,
  * @return  0 when bitStr is NULL, idx is negative, val is not 0 or 1, or
  *          dynamic memory allocation fails.
  */
-int wolfSSL_ASN1_BIT_STRING_set_bit(WOLFSSL_ASN1_BIT_STRING* bitStr, int idx,
+int cI_ASN1_BIT_STRING_set_bit(CI_ASN1_BIT_STRING* bitStr, int idx,
     int val)
 {
     int ret = 1;
@@ -512,7 +512,7 @@ int wolfSSL_ASN1_BIT_STRING_set_bit(WOLFSSL_ASN1_BIT_STRING* bitStr, int idx,
         /* Check if we need to extend data range. */
         if ((i >= bitStr->length) && (val != 0)) {
             /* Realloc data to handle having bit set at index. */
-            ret = wolfssl_asn1_bit_string_grow(bitStr, i + 1);
+            ret = ci_asn1_bit_string_grow(bitStr, i + 1);
         }
     }
     if ((ret == 1) && (i < bitStr->length)) {
@@ -533,26 +533,26 @@ int wolfSSL_ASN1_BIT_STRING_set_bit(WOLFSSL_ASN1_BIT_STRING* bitStr, int idx,
  * ASN1_INTEGER APIs
  ******************************************************************************/
 
-#if defined(OPENSSL_EXTRA) || defined(WOLFSSL_WPAS_SMALL)
+#if defined(OPENSSL_EXTRA) || defined(CI_WPAS_SMALL)
 /* Create a new empty ASN.1 INTEGER object.
  *
  * @return  ASN.1 INTEGER object on success.
  * @return  NULL when dynamic memory allocation fails.
  */
-WOLFSSL_ASN1_INTEGER* wolfSSL_ASN1_INTEGER_new(void)
+CI_ASN1_INTEGER* cI_ASN1_INTEGER_new(void)
 {
-    WOLFSSL_ASN1_INTEGER* a;
+    CI_ASN1_INTEGER* a;
 
     /* Allocate a new ASN.1 INTEGER object. */
-    a = (WOLFSSL_ASN1_INTEGER*)XMALLOC(sizeof(WOLFSSL_ASN1_INTEGER), NULL,
+    a = (CI_ASN1_INTEGER*)XMALLOC(sizeof(CI_ASN1_INTEGER), NULL,
         DYNAMIC_TYPE_OPENSSL);
     if (a != NULL) {
-        XMEMSET(a, 0, sizeof(WOLFSSL_ASN1_INTEGER));
+        XMEMSET(a, 0, sizeof(CI_ASN1_INTEGER));
         /* Use fixed buffer field for data. */
         a->data      = a->intData;
         a->isDynamic = 0;
         /* Maximum supported by fixed buffer. */
-        a->dataMax   = WOLFSSL_ASN1_INTEGER_MAX;
+        a->dataMax   = CI_ASN1_INTEGER_MAX;
         /* No value set - no data. */
         a->length    = 0;
     }
@@ -564,7 +564,7 @@ WOLFSSL_ASN1_INTEGER* wolfSSL_ASN1_INTEGER_new(void)
  *
  * @param [in, out] in  ASN.1 INTEGER object.
  */
-void wolfSSL_ASN1_INTEGER_free(WOLFSSL_ASN1_INTEGER* in)
+void cI_ASN1_INTEGER_free(CI_ASN1_INTEGER* in)
 {
     if ((in != NULL) && (in->isDynamic)) {
         /* Dispose of any data allocated in INTEGER. */
@@ -579,7 +579,7 @@ void wolfSSL_ASN1_INTEGER_free(WOLFSSL_ASN1_INTEGER* in)
  *
  * @param [in] a  ASN.1 INTEGER object.
  */
-static void wolfssl_asn1_integer_reset_data(WOLFSSL_ASN1_INTEGER* a)
+static void ci_asn1_integer_reset_data(CI_ASN1_INTEGER* a)
 {
     /* Don't use dynamic buffer anymore. */
     if (a->isDynamic) {
@@ -612,7 +612,7 @@ static void wolfssl_asn1_integer_reset_data(WOLFSSL_ASN1_INTEGER* a)
  * @return  1 on success.
  * @return  0 on dynamic memory allocation failure.
  */
-static int wolfssl_asn1_integer_require_len(WOLFSSL_ASN1_INTEGER* a, int len,
+static int ci_asn1_integer_require_len(CI_ASN1_INTEGER* a, int len,
     int keepOldData)
 {
     int ret = 1;
@@ -662,16 +662,16 @@ static int wolfssl_asn1_integer_require_len(WOLFSSL_ASN1_INTEGER* a, int len,
  * @return  ASN.1 INTEGER object on success.
  * @return  NULL when src is NULL or dynamic memory allocation fails.
  */
-WOLFSSL_ASN1_INTEGER* wolfSSL_ASN1_INTEGER_dup(const WOLFSSL_ASN1_INTEGER* src)
+CI_ASN1_INTEGER* cI_ASN1_INTEGER_dup(const CI_ASN1_INTEGER* src)
 {
-    WOLFSSL_ASN1_INTEGER* dup = NULL;
+    CI_ASN1_INTEGER* dup = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_ASN1_INTEGER_dup");
+    CI_ENTER("cI_ASN1_INTEGER_dup");
 
     /* Check for object to duplicate. */
     if (src != NULL) {
         /* Create a new ASN.1 INTEGER object to be copied into. */
-        dup = wolfSSL_ASN1_INTEGER_new();
+        dup = cI_ASN1_INTEGER_new();
     }
     /* Check for object to copy into. */
     if (dup != NULL) {
@@ -682,10 +682,10 @@ WOLFSSL_ASN1_INTEGER* wolfSSL_ASN1_INTEGER_dup(const WOLFSSL_ASN1_INTEGER* src)
 
         if (!src->isDynamic) {
             /* Copy over data from/to fixed buffer. */
-            XMEMCPY(dup->intData, src->intData, WOLFSSL_ASN1_INTEGER_MAX);
+            XMEMCPY(dup->intData, src->intData, CI_ASN1_INTEGER_MAX);
         }
-        else if (wolfssl_asn1_integer_require_len(dup, src->length, 0) == 0) {
-            wolfSSL_ASN1_INTEGER_free(dup);
+        else if (ci_asn1_integer_require_len(dup, src->length, 0) == 0) {
+            cI_ASN1_INTEGER_free(dup);
             dup = NULL;
         }
         else {
@@ -695,7 +695,7 @@ WOLFSSL_ASN1_INTEGER* wolfSSL_ASN1_INTEGER_dup(const WOLFSSL_ASN1_INTEGER* src)
 
     return dup;
 }
-#endif /* OPENSSL_EXTRA || WOLFSSL_WPAS_SMALL */
+#endif /* OPENSSL_EXTRA || CI_WPAS_SMALL */
 
 #if defined(OPENSSL_EXTRA)
 
@@ -708,16 +708,16 @@ WOLFSSL_ASN1_INTEGER* wolfSSL_ASN1_INTEGER_dup(const WOLFSSL_ASN1_INTEGER* src)
  * @return Positive value when a is greater than b.
  * @return -1 when a or b is NULL.
  */
-int wolfSSL_ASN1_INTEGER_cmp(const WOLFSSL_ASN1_INTEGER* a,
-    const WOLFSSL_ASN1_INTEGER* b)
+int cI_ASN1_INTEGER_cmp(const CI_ASN1_INTEGER* a,
+    const CI_ASN1_INTEGER* b)
 {
     int ret = 0;
 
-    WOLFSSL_ENTER("wolfSSL_ASN1_INTEGER_cmp");
+    CI_ENTER("cI_ASN1_INTEGER_cmp");
 
     /* Validate parameters. */
     if ((a == NULL) || (b == NULL)) {
-        WOLFSSL_MSG("Bad parameter.");
+        CI_MSG("Bad parameter.");
         ret = -1;
     }
     /* Negative value < Positive value */
@@ -743,7 +743,7 @@ int wolfSSL_ASN1_INTEGER_cmp(const WOLFSSL_ASN1_INTEGER* a,
         }
     }
 
-    WOLFSSL_LEAVE("wolfSSL_ASN1_INTEGER_cmp", ret);
+    CI_LEAVE("cI_ASN1_INTEGER_cmp", ret);
 
     return ret;
 }
@@ -756,7 +756,7 @@ int wolfSSL_ASN1_INTEGER_cmp(const WOLFSSL_ASN1_INTEGER* a,
  * @return  0 on success.
  * @return  -1 when get length from DER header failed.
  */
-static void wolfssl_twos_compl(byte* data, int length)
+static void ci_twos_compl(byte* data, int length)
 {
     int i;
 
@@ -779,7 +779,7 @@ static void wolfssl_twos_compl(byte* data, int length)
  * @return  0 on success.
  * @return  -1 when get length from DER header failed.
  */
-static int wolfssl_asn1_int_twos_compl(byte* data, int length, byte* neg)
+static int ci_asn1_int_twos_compl(byte* data, int length, byte* neg)
 {
     int ret = 0;
     word32 idx = 1;     /* Skip tag. */
@@ -794,7 +794,7 @@ static int wolfssl_asn1_int_twos_compl(byte* data, int length, byte* neg)
             *neg = data[idx] & 0x80;
         }
         if ((neg == NULL) || (*neg != 0)) {
-            wolfssl_twos_compl(data + idx, length - (int)idx);
+            ci_twos_compl(data + idx, length - (int)idx);
         }
     }
 
@@ -811,16 +811,16 @@ static int wolfssl_asn1_int_twos_compl(byte* data, int length, byte* neg)
  * @return  -1 when a is NULL or no data, out is NULL, dynamic memory allocation
  *          fails or encoding length fails.
  */
-int wolfSSL_i2d_ASN1_INTEGER(const WOLFSSL_ASN1_INTEGER* a, unsigned char** out)
+int cI_i2d_ASN1_INTEGER(const CI_ASN1_INTEGER* a, unsigned char** out)
 {
     int ret = 0;
     byte* buf = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_i2d_ASN1_INTEGER");
+    CI_ENTER("cI_i2d_ASN1_INTEGER");
 
     /* Validate parameters. */
     if ((a == NULL) || (a->data == NULL) || (a->length <= 0) || (out == NULL)) {
-        WOLFSSL_MSG("Bad parameter.");
+        CI_MSG("Bad parameter.");
         ret = -1;
     }
 
@@ -829,7 +829,7 @@ int wolfSSL_i2d_ASN1_INTEGER(const WOLFSSL_ASN1_INTEGER* a, unsigned char** out)
         buf = (unsigned char*)XMALLOC((size_t)a->length, NULL,
             DYNAMIC_TYPE_ASN1);
         if (buf == NULL) {
-            WOLFSSL_MSG("Failed to allocate output buffer.");
+            CI_MSG("Failed to allocate output buffer.");
             ret = -1;
         }
         /* Return any allocated buffer. */
@@ -844,7 +844,7 @@ int wolfSSL_i2d_ASN1_INTEGER(const WOLFSSL_ASN1_INTEGER* a, unsigned char** out)
          * the DER output.
          */
         if (a->negative) {
-            ret = wolfssl_asn1_int_twos_compl(*out, a->length, NULL);
+            ret = ci_asn1_int_twos_compl(*out, a->length, NULL);
         }
     }
     if (ret == 0) {
@@ -862,7 +862,7 @@ int wolfSSL_i2d_ASN1_INTEGER(const WOLFSSL_ASN1_INTEGER* a, unsigned char** out)
         *out = NULL;
     }
 
-    WOLFSSL_LEAVE("wolfSSL_i2d_ASN1_INTEGER", ret);
+    CI_LEAVE("cI_i2d_ASN1_INTEGER", ret);
 
     return ret;
 }
@@ -876,37 +876,37 @@ int wolfSSL_i2d_ASN1_INTEGER(const WOLFSSL_ASN1_INTEGER* a, unsigned char** out)
  * @return  NULL when in or *in is NULL, inSz is less than or equal to 2 or
  *          parsing DER failed.
  */
-WOLFSSL_ASN1_INTEGER* wolfSSL_d2i_ASN1_INTEGER(WOLFSSL_ASN1_INTEGER** a,
+CI_ASN1_INTEGER* cI_d2i_ASN1_INTEGER(CI_ASN1_INTEGER** a,
     const unsigned char** in, long inSz)
 {
-    WOLFSSL_ASN1_INTEGER* ret = NULL;
+    CI_ASN1_INTEGER* ret = NULL;
     int err = 0;
     word32 idx = 1;
     int len = 0;
 
-    WOLFSSL_ENTER("wolfSSL_d2i_ASN1_INTEGER");
+    CI_ENTER("cI_d2i_ASN1_INTEGER");
 
     /* Validate parameters. */
     if ((in == NULL) || (*in == NULL) || (inSz <= 2)) {
-        WOLFSSL_MSG("Bad parameter");
+        CI_MSG("Bad parameter");
         err = 1;
     }
 
     /* Check that the tag is correct. */
     if ((!err) && (*in)[0] != ASN_INTEGER) {
-        WOLFSSL_MSG("Tag doesn't indicate integer type.");
+        CI_MSG("Tag doesn't indicate integer type.");
         err = 1;
     }
     /* Check that length and use this instead of inSz. */
     if ((!err) && (GetLength(*in, &idx, &len, (word32)inSz) <= 0)) {
-        WOLFSSL_MSG("ASN.1 length not valid.");
+        CI_MSG("ASN.1 length not valid.");
         err = 1;
     }
     /* Allocate a new ASN.1 INTEGER object. */
-    if ((!err) && ((ret = wolfSSL_ASN1_INTEGER_new()) == NULL)) {
+    if ((!err) && ((ret = cI_ASN1_INTEGER_new()) == NULL)) {
         err = 1;
     }
-    if ((!err) && (wolfssl_asn1_integer_require_len(ret, (int)idx + len, 0) !=
+    if ((!err) && (ci_asn1_integer_require_len(ret, (int)idx + len, 0) !=
             1)) {
         err = 1;
     }
@@ -918,7 +918,7 @@ WOLFSSL_ASN1_INTEGER* wolfSSL_d2i_ASN1_INTEGER(WOLFSSL_ASN1_INTEGER** a,
         XMEMCPY(ret->data, *in, (size_t)(idx + (word32)len));
         ret->length = (int)idx + len;
         /* Do 2's complement if number is negative. */
-        if (wolfssl_asn1_int_twos_compl(ret->data, ret->length, &ret->negative)
+        if (ci_asn1_int_twos_compl(ret->data, ret->length, &ret->negative)
                 != 0) {
             err = 1;
         }
@@ -930,7 +930,7 @@ WOLFSSL_ASN1_INTEGER* wolfSSL_d2i_ASN1_INTEGER(WOLFSSL_ASN1_INTEGER** a,
 
     if (err) {
         /* Dispose of dynamically allocated data on error. */
-        wolfSSL_ASN1_INTEGER_free(ret);
+        cI_ASN1_INTEGER_free(ret);
         ret = NULL;
     }
     else {
@@ -956,7 +956,7 @@ WOLFSSL_ASN1_INTEGER* wolfSSL_d2i_ASN1_INTEGER(WOLFSSL_ASN1_INTEGER** a,
  *                    carriage returns and line feeds.
  * @return  Number of leading hexadecimal characters in string.
  */
-static int wolfssl_a2i_asn1_integer_clear_to_eol(char* str, int len, int* cont)
+static int ci_a2i_asn1_integer_clear_to_eol(char* str, int len, int* cont)
 {
     byte num;
     word32 nLen;
@@ -1002,7 +1002,7 @@ static int wolfssl_a2i_asn1_integer_clear_to_eol(char* str, int len, int* cont)
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_a2i_ASN1_INTEGER(WOLFSSL_BIO *bio, WOLFSSL_ASN1_INTEGER *asn1,
+int cI_a2i_ASN1_INTEGER(CI_BIO *bio, CI_ASN1_INTEGER *asn1,
     char *buf, int size)
 {
     int ret = 1;
@@ -1011,10 +1011,10 @@ int wolfSSL_a2i_ASN1_INTEGER(WOLFSSL_BIO *bio, WOLFSSL_ASN1_INTEGER *asn1,
     word32 outLen = 0;
     const int hdrSz = 1 + MAX_LENGTH_SZ;
 
-    WOLFSSL_ENTER("wolfSSL_a2i_ASN1_INTEGER");
+    CI_ENTER("cI_a2i_ASN1_INTEGER");
 
     if ((bio == NULL) || (asn1 == NULL) || (buf == NULL) || (size <= 0)) {
-        WOLFSSL_MSG("Bad parameter");
+        CI_MSG("Bad parameter");
         ret = 0;
     }
 
@@ -1025,19 +1025,19 @@ int wolfSSL_a2i_ASN1_INTEGER(WOLFSSL_BIO *bio, WOLFSSL_ASN1_INTEGER *asn1,
         readNextLine = 0;
 
         /* Read a line. */
-        lineLen = wolfSSL_BIO_gets(bio, buf, size);
+        lineLen = cI_BIO_gets(bio, buf, size);
         if (lineLen <= 0) {
-            WOLFSSL_MSG("wolfSSL_BIO_gets error");
+            CI_MSG("cI_BIO_gets error");
             ret = 0;
         }
 
         if (ret == 1) {
             /* Find length of hexadecimal digits in string. */
-            lineLen = wolfssl_a2i_asn1_integer_clear_to_eol(buf, lineLen,
+            lineLen = ci_a2i_asn1_integer_clear_to_eol(buf, lineLen,
                 &readNextLine);
             /* Check we have a valid hexadecimal string to process. */
             if ((lineLen == 0) || ((lineLen % 2) != 0)) {
-                WOLFSSL_MSG("Invalid line length");
+                CI_MSG("Invalid line length");
                 ret = 0;
             }
         }
@@ -1045,7 +1045,7 @@ int wolfSSL_a2i_ASN1_INTEGER(WOLFSSL_BIO *bio, WOLFSSL_ASN1_INTEGER *asn1,
             /* Calculate length of complete number so far. */
             len = asn1->length + (lineLen / 2);
             /* Make sure enough space for number and maximum header. */
-            if (wolfssl_asn1_integer_require_len(asn1, len + hdrSz, outLen != 0)
+            if (ci_asn1_integer_require_len(asn1, len + hdrSz, outLen != 0)
                     != 1) {
                 ret = 0;
             }
@@ -1084,15 +1084,15 @@ int wolfSSL_a2i_ASN1_INTEGER(WOLFSSL_BIO *bio, WOLFSSL_ASN1_INTEGER *asn1,
  * @return  0 when bp or a is NULL.
  * @return  0 DER header in data is invalid.
  */
-int wolfSSL_i2a_ASN1_INTEGER(BIO *bp, const WOLFSSL_ASN1_INTEGER *a)
+int cI_i2a_ASN1_INTEGER(BIO *bp, const CI_ASN1_INTEGER *a)
 {
     int err = 0;
     word32 idx = 1;     /* Skip ASN.1 INTEGER tag byte. */
     int len = 0;
-    byte buf[WOLFSSL_ASN1_INTEGER_MAX * 2 + 1];
+    byte buf[CI_ASN1_INTEGER_MAX * 2 + 1];
     word32 bufLen;
 
-    WOLFSSL_ENTER("wolfSSL_i2a_ASN1_INTEGER");
+    CI_ENTER("cI_i2a_ASN1_INTEGER");
 
     /* Validate parameters. */
     if ((bp == NULL) || (a == NULL)) {
@@ -1122,7 +1122,7 @@ int wolfSSL_i2a_ASN1_INTEGER(BIO *bp, const WOLFSSL_ASN1_INTEGER *a)
         idx += (word32)encLen;
 
         /* Write out characters but not NUL char. */
-        if (wolfSSL_BIO_write(bp, buf, (int)bufLen - 1) != (int)(bufLen - 1)) {
+        if (cI_BIO_write(bp, buf, (int)bufLen - 1) != (int)(bufLen - 1)) {
             err = 1;
         }
     }
@@ -1147,7 +1147,7 @@ int wolfSSL_i2a_ASN1_INTEGER(BIO *bp, const WOLFSSL_ASN1_INTEGER *a)
  * @param [out]      pad     Number of padding bytes required.
  * @param [out]      padVal  Padding byte to prepend.
  */
-static void wolfssl_asn1_integer_pad(unsigned char* data, int len,
+static void ci_asn1_integer_pad(unsigned char* data, int len,
     unsigned char* neg, char* pad, unsigned char* padVal)
 {
     /* Check for empty data. */
@@ -1207,7 +1207,7 @@ static void wolfssl_asn1_integer_pad(unsigned char* data, int len,
  * @return  Length of encoding on success.
  * @return  0 when a is NULL, pp points to NULL or DER length encoding invalid.
  */
-int wolfSSL_i2c_ASN1_INTEGER(WOLFSSL_ASN1_INTEGER *a, unsigned char **pp)
+int cI_i2c_ASN1_INTEGER(CI_ASN1_INTEGER *a, unsigned char **pp)
 {
     int err = 0;
     int len = 0;
@@ -1215,7 +1215,7 @@ int wolfSSL_i2c_ASN1_INTEGER(WOLFSSL_ASN1_INTEGER *a, unsigned char **pp)
     unsigned char padVal = 0;
     word32 idx = 1;
 
-    WOLFSSL_ENTER("wolfSSL_i2c_ASN1_INTEGER");
+    CI_ENTER("cI_i2c_ASN1_INTEGER");
 
     /* Validate parameters. */
     if ((a == NULL) || ((pp != NULL) && (*pp == NULL))) {
@@ -1229,7 +1229,7 @@ int wolfSSL_i2c_ASN1_INTEGER(WOLFSSL_ASN1_INTEGER *a, unsigned char **pp)
 
     if (!err) {
         /* Determine pad length and value. */
-        wolfssl_asn1_integer_pad(a->data + idx, len, &a->negative, &pad,
+        ci_asn1_integer_pad(a->data + idx, len, &a->negative, &pad,
             &padVal);
         /* Total encoded length is number length plus one when padding. */
         len += (int)pad;
@@ -1245,7 +1245,7 @@ int wolfSSL_i2c_ASN1_INTEGER(WOLFSSL_ASN1_INTEGER *a, unsigned char **pp)
         XMEMCPY(*pp + pad, a->data + idx, (size_t)(len - pad));
         /* Two's complement copied bytes when negative. */
         if (a->negative) {
-            wolfssl_twos_compl(*pp + pad, len - pad);
+            ci_twos_compl(*pp + pad, len - pad);
         }
         /* Move pointer past encoded data. */
         *pp += len;
@@ -1263,15 +1263,15 @@ int wolfSSL_i2c_ASN1_INTEGER(WOLFSSL_ASN1_INTEGER *a, unsigned char **pp)
  * @return  Big number object on success.
  * @return  NULL when ai is NULL or converting from binary fails.
  */
-WOLFSSL_BIGNUM *wolfSSL_ASN1_INTEGER_to_BN(const WOLFSSL_ASN1_INTEGER *ai,
-    WOLFSSL_BIGNUM *bn)
+CI_BIGNUM *cI_ASN1_INTEGER_to_BN(const CI_ASN1_INTEGER *ai,
+    CI_BIGNUM *bn)
 {
     int err = 0;
     word32 idx = 1;
     int len = 0;
-    WOLFSSL_BIGNUM* ret = NULL;
+    CI_BIGNUM* ret = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_ASN1_INTEGER_to_BN");
+    CI_ENTER("cI_ASN1_INTEGER_to_BN");
 
     /* Validate parameters. */
     if (ai == NULL) {
@@ -1282,21 +1282,21 @@ WOLFSSL_BIGNUM *wolfSSL_ASN1_INTEGER_to_BN(const WOLFSSL_ASN1_INTEGER *ai,
         /* Get the length of ASN.1 INTEGER number. */
         if ((ai->data[0] != ASN_INTEGER) || (GetLength(ai->data, &idx, &len,
                 (word32)ai->length) <= 0)) {
-        #if defined(WOLFSSL_QT) || defined(WOLFSSL_HAPROXY)
+        #if defined(CI_QT) || defined(CI_HAPROXY)
             idx = 0;
             len = ai->length;
         #else
-            WOLFSSL_MSG("Data in WOLFSSL_ASN1_INTEGER not DER encoded");
+            CI_MSG("Data in CI_ASN1_INTEGER not DER encoded");
             err = 1;
         #endif
         }
     }
     if (!err) {
         /* Convert binary to big number. */
-        ret = wolfSSL_BN_bin2bn(ai->data + idx, len, bn);
+        ret = cI_BN_bin2bn(ai->data + idx, len, bn);
         if (ret != NULL) {
             /* Handle negative. */
-            (void)wolfssl_bn_set_neg(ret, ai->negative);
+            (void)ci_bn_set_neg(ret, ai->negative);
         }
     }
 
@@ -1313,16 +1313,16 @@ WOLFSSL_BIGNUM *wolfSSL_ASN1_INTEGER_to_BN(const WOLFSSL_ASN1_INTEGER *ai,
  * @return  ASN.1 INTEGER object on success.
  * @return  NULL when dynamic memory allocation fails.
  */
-WOLFSSL_ASN1_INTEGER* wolfSSL_BN_to_ASN1_INTEGER(const WOLFSSL_BIGNUM *bn,
-    WOLFSSL_ASN1_INTEGER *ai)
+CI_ASN1_INTEGER* cI_BN_to_ASN1_INTEGER(const CI_BIGNUM *bn,
+    CI_ASN1_INTEGER *ai)
 {
     int err = 0;
-    WOLFSSL_ASN1_INTEGER* a = NULL;
+    CI_ASN1_INTEGER* a = NULL;
     int len = 0;
     int numBits = 0;
     byte firstByte = 0;
 
-    WOLFSSL_ENTER("wolfSSL_BN_to_ASN1_INTEGER");
+    CI_ENTER("cI_BN_to_ASN1_INTEGER");
 
     /* Validate parameters. */
     if (bn == NULL) {
@@ -1334,7 +1334,7 @@ WOLFSSL_ASN1_INTEGER* wolfSSL_BN_to_ASN1_INTEGER(const WOLFSSL_BIGNUM *bn,
     }
     /* Create an ASN.1 INTEGER object to return. */
     else {
-        a = wolfSSL_ASN1_INTEGER_new();
+        a = cI_ASN1_INTEGER_new();
         if (a == NULL) {
             err = 1;
         }
@@ -1346,18 +1346,18 @@ WOLFSSL_ASN1_INTEGER* wolfSSL_BN_to_ASN1_INTEGER(const WOLFSSL_BIGNUM *bn,
 
         /* Set type and negative. */
         a->type = V_ASN1_INTEGER;
-        if (wolfSSL_BN_is_negative(bn) && !wolfSSL_BN_is_zero(bn)) {
+        if (cI_BN_is_negative(bn) && !cI_BN_is_zero(bn)) {
             a->negative = 1;
             a->type |= V_ASN1_NEG_INTEGER;
         }
 
         /* Get length in bytes of encoded number. */
-        len = wolfSSL_BN_num_bytes(bn);
+        len = cI_BN_num_bytes(bn);
         if (len == 0) {
             len = 1;
         }
         /* Get length in bits of encoded number. */
-        numBits = wolfSSL_BN_num_bits(bn);
+        numBits = cI_BN_num_bits(bn);
         /* Leading zero required if most-significant byte has top bit set. */
         if ((numBits > 0) && (numBits % 8) == 0) {
             firstByte = 0x80;
@@ -1368,7 +1368,7 @@ WOLFSSL_ASN1_INTEGER* wolfSSL_BN_to_ASN1_INTEGER(const WOLFSSL_BIGNUM *bn,
         length += len;
 
         /* Update data field to handle length. */
-        if (wolfssl_asn1_integer_require_len(a, length, 0) != 1) {
+        if (ci_asn1_integer_require_len(a, length, 0) != 1) {
             err = 1;
         }
     }
@@ -1382,7 +1382,7 @@ WOLFSSL_ASN1_INTEGER* wolfSSL_BN_to_ASN1_INTEGER(const WOLFSSL_BIGNUM *bn,
         }
         else {
             /* Add encoded number. */
-            len = wolfSSL_BN_bn2bin(bn, a->data + idx);
+            len = cI_BN_bn2bin(bn, a->data + idx);
             if (len < 0) {
                 err = 1;
             }
@@ -1395,7 +1395,7 @@ WOLFSSL_ASN1_INTEGER* wolfSSL_BN_to_ASN1_INTEGER(const WOLFSSL_BIGNUM *bn,
     if (err) {
         /* Can't use ASN.1 INTEGER object. */
         if (a != ai) {
-            wolfSSL_ASN1_INTEGER_free(a);
+            cI_ASN1_INTEGER_free(a);
         }
         a = NULL;
     }
@@ -1411,12 +1411,12 @@ WOLFSSL_ASN1_INTEGER* wolfSSL_BN_to_ASN1_INTEGER(const WOLFSSL_BIGNUM *bn,
  * @return  0 when a is NULL.
  * @return  -1 when a big number operation fails.
  */
-long wolfSSL_ASN1_INTEGER_get(const WOLFSSL_ASN1_INTEGER* a)
+long cI_ASN1_INTEGER_get(const CI_ASN1_INTEGER* a)
 {
     long ret = 1;
-    WOLFSSL_BIGNUM* bn = NULL;
+    CI_BIGNUM* bn = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_ASN1_INTEGER_get");
+    CI_ENTER("cI_ASN1_INTEGER_get");
 
     /* Validate parameter. */
     if (a == NULL) {
@@ -1425,14 +1425,14 @@ long wolfSSL_ASN1_INTEGER_get(const WOLFSSL_ASN1_INTEGER* a)
 
     if (ret > 0) {
         /* Create a big number from the DER encoding. */
-        bn = wolfSSL_ASN1_INTEGER_to_BN(a, NULL);
+        bn = cI_ASN1_INTEGER_to_BN(a, NULL);
         if (bn == NULL) {
             ret = -1;
         }
     }
     if (ret > 0) {
         /* Get the big number as a word. */
-        ret = (long)wolfSSL_BN_get_word(bn);
+        ret = (long)cI_BN_get_word(bn);
         /* Negate number of ASN.1 INTEGER was negative. */
         if (a->negative == 1) {
             ret = -ret;
@@ -1441,10 +1441,10 @@ long wolfSSL_ASN1_INTEGER_get(const WOLFSSL_ASN1_INTEGER* a)
 
     /* Dispose of big number as no longer needed. */
     if (bn != NULL) {
-        wolfSSL_BN_free(bn);
+        cI_BN_free(bn);
     }
 
-    WOLFSSL_LEAVE("wolfSSL_ASN1_INTEGER_get", (int)ret);
+    CI_LEAVE("cI_ASN1_INTEGER_get", (int)ret);
 
     return ret;
 }
@@ -1457,7 +1457,7 @@ long wolfSSL_ASN1_INTEGER_get(const WOLFSSL_ASN1_INTEGER* a)
  * @return  1 on success.
  * @return  0 when a is NULL.
  */
-int wolfSSL_ASN1_INTEGER_set(WOLFSSL_ASN1_INTEGER *a, long v)
+int cI_ASN1_INTEGER_set(CI_ASN1_INTEGER *a, long v)
 {
     int ret = 1;
 
@@ -1471,7 +1471,7 @@ int wolfSSL_ASN1_INTEGER_set(WOLFSSL_ASN1_INTEGER *a, long v)
         byte tmp[sizeof(long)];
         byte pad = 0;
 
-        wolfssl_asn1_integer_reset_data(a);
+        ci_asn1_integer_reset_data(a);
 
         /* Check for negative. */
         if (v < 0) {
@@ -1529,22 +1529,22 @@ int wolfSSL_ASN1_INTEGER_set(WOLFSSL_ASN1_INTEGER *a, long v)
  * @return  ASN.1 OBJECT_ID object on success.
  * @return  NULL when dynamic memory allocation fails.
  */
-WOLFSSL_ASN1_OBJECT* wolfSSL_ASN1_OBJECT_new(void)
+CI_ASN1_OBJECT* cI_ASN1_OBJECT_new(void)
 {
-    WOLFSSL_ASN1_OBJECT* obj;
+    CI_ASN1_OBJECT* obj;
 
     /* Allocate memory for new ASN.1 OBJECT. */
-    obj = (WOLFSSL_ASN1_OBJECT*)XMALLOC(sizeof(WOLFSSL_ASN1_OBJECT), NULL,
+    obj = (CI_ASN1_OBJECT*)XMALLOC(sizeof(CI_ASN1_OBJECT), NULL,
         DYNAMIC_TYPE_ASN1);
     if (obj != NULL) {
-        XMEMSET(obj, 0, sizeof(WOLFSSL_ASN1_OBJECT));
+        XMEMSET(obj, 0, sizeof(CI_ASN1_OBJECT));
         /* Setup pointers. */
         obj->d.ia5 = &(obj->d.ia5_internal);
     #if defined(OPENSSL_ALL)
         obj->d.iPAddress = &(obj->d.iPAddress_internal);
     #endif
         /* Object was allocated. */
-        obj->dynamic |= WOLFSSL_ASN1_DYNAMIC;
+        obj->dynamic |= CI_ASN1_DYNAMIC;
     }
 
     return obj;
@@ -1556,13 +1556,13 @@ WOLFSSL_ASN1_OBJECT* wolfSSL_ASN1_OBJECT_new(void)
  *
  * @param [in, out] obj  ASN.1 OBJECT_ID object.
  */
-void wolfSSL_ASN1_OBJECT_free(WOLFSSL_ASN1_OBJECT* obj)
+void cI_ASN1_OBJECT_free(CI_ASN1_OBJECT* obj)
 {
     if (obj != NULL) {
         /* Check for dynamically allocated copy of encoded data. */
-        if ((obj->dynamic & WOLFSSL_ASN1_DYNAMIC_DATA) != 0) {
-        #ifdef WOLFSSL_DEBUG_OPENSSL
-            WOLFSSL_MSG("Freeing ASN1 data");
+        if ((obj->dynamic & CI_ASN1_DYNAMIC_DATA) != 0) {
+        #ifdef CI_DEBUG_OPENSSL
+            CI_MSG("Freeing ASN1 data");
         #endif
             XFREE((void*)obj->obj, obj->heap, DYNAMIC_TYPE_ASN1);
             obj->obj = NULL;
@@ -1570,14 +1570,14 @@ void wolfSSL_ASN1_OBJECT_free(WOLFSSL_ASN1_OBJECT* obj)
     #if defined(OPENSSL_EXTRA)
         /* Check for path length ASN.1 INTEGER - X.509 extension. */
         if (obj->pathlen != NULL) {
-            wolfSSL_ASN1_INTEGER_free(obj->pathlen);
+            cI_ASN1_INTEGER_free(obj->pathlen);
             obj->pathlen = NULL;
         }
     #endif
         /* Check whether object was dynamically allocated. */
-        if ((obj->dynamic & WOLFSSL_ASN1_DYNAMIC) != 0) {
-    #ifdef WOLFSSL_DEBUG_OPENSSL
-            WOLFSSL_MSG("Freeing ASN1 OBJECT");
+        if ((obj->dynamic & CI_ASN1_DYNAMIC) != 0) {
+    #ifdef CI_DEBUG_OPENSSL
+            CI_MSG("Freeing ASN1 OBJECT");
     #endif
             XFREE(obj, NULL, DYNAMIC_TYPE_ASN1);
         }
@@ -1590,23 +1590,23 @@ void wolfSSL_ASN1_OBJECT_free(WOLFSSL_ASN1_OBJECT* obj)
  * @return  New ASN.1 OBJECT_ID object on success.
  * @return  NULL when obj is NULL or dynamic memory allocation fails.
  */
-WOLFSSL_ASN1_OBJECT* wolfSSL_ASN1_OBJECT_dup(WOLFSSL_ASN1_OBJECT* obj)
+CI_ASN1_OBJECT* cI_ASN1_OBJECT_dup(CI_ASN1_OBJECT* obj)
 {
-    WOLFSSL_ASN1_OBJECT* dupl = NULL;
+    CI_ASN1_OBJECT* dupl = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_ASN1_OBJECT_dup");
+    CI_ENTER("cI_ASN1_OBJECT_dup");
 
     /* Validate parameter. */
     if (obj == NULL) {
-        WOLFSSL_MSG("Bad parameter");
+        CI_MSG("Bad parameter");
     }
     /* Create a new ASN.1 OBJECT_ID object to return. */
-    else if ((dupl = wolfSSL_ASN1_OBJECT_new()) == NULL) {
-        WOLFSSL_MSG("wolfSSL_ASN1_OBJECT_new error");
+    else if ((dupl = cI_ASN1_OBJECT_new()) == NULL) {
+        CI_MSG("cI_ASN1_OBJECT_new error");
     }
     if (dupl != NULL) {
         /* Copy short name. */
-        XMEMCPY(dupl->sName, obj->sName, WOLFSSL_MAX_SNAME);
+        XMEMCPY(dupl->sName, obj->sName, CI_MAX_SNAME);
         /* Copy simple fields. */
         dupl->type  = obj->type;
         dupl->grp   = obj->grp;
@@ -1621,13 +1621,13 @@ WOLFSSL_ASN1_OBJECT* wolfSSL_ASN1_OBJECT_dup(WOLFSSL_ASN1_OBJECT* obj)
             dupl->obj = (const unsigned char*)XMALLOC(obj->objSz, NULL,
                 DYNAMIC_TYPE_ASN1);
             if (dupl->obj == NULL) {
-                WOLFSSL_MSG("ASN1 obj malloc error");
-                wolfSSL_ASN1_OBJECT_free(dupl);
+                CI_MSG("ASN1 obj malloc error");
+                cI_ASN1_OBJECT_free(dupl);
                 dupl = NULL;
             }
             else {
                 /* Encoding buffer was dynamically allocated. */
-                dupl->dynamic |= WOLFSSL_ASN1_DYNAMIC_DATA;
+                dupl->dynamic |= CI_ASN1_DYNAMIC_DATA;
                 /* Copy DER encoding. */
                 XMEMCPY((byte*)dupl->obj, obj->obj, obj->objSz);
             }
@@ -1639,7 +1639,7 @@ WOLFSSL_ASN1_OBJECT* wolfSSL_ASN1_OBJECT_dup(WOLFSSL_ASN1_OBJECT* obj)
 #endif /* OPENSSL_EXTRA || OPENSSL_EXTRA_X509_SMALL */
 #endif /* !NO_ASN */
 
-#if defined(OPENSSL_EXTRA) || defined(WOLFSSL_WPAS_SMALL)
+#if defined(OPENSSL_EXTRA) || defined(CI_WPAS_SMALL)
 
 /**
  * Parse DER encoding and return header information.
@@ -1656,7 +1656,7 @@ WOLFSSL_ASN1_OBJECT* wolfSSL_ASN1_OBJECT_dup(WOLFSSL_ASN1_OBJECT* obj)
  *              0x20 parsed object is constructed.
  *              0x01 the parsed object length is indefinite.
  */
-int wolfSSL_ASN1_get_object(const unsigned char **in, long *len, int *tag,
+int cI_ASN1_get_object(const unsigned char **in, long *len, int *tag,
     int *cls, long inLen)
 {
     int err = 0;
@@ -1665,11 +1665,11 @@ int wolfSSL_ASN1_get_object(const unsigned char **in, long *len, int *tag,
     byte t = 0;
     int ret = 0x80;
 
-    WOLFSSL_ENTER("wolfSSL_ASN1_get_object");
+    CI_ENTER("cI_ASN1_get_object");
 
     if ((in == NULL) || (*in == NULL) || (len == NULL) || (tag == NULL) ||
             (cls == NULL) || (inLen <= 0)) {
-        WOLFSSL_MSG("Bad parameter");
+        CI_MSG("Bad parameter");
         err = 1;
     }
     if (!err) {
@@ -1677,7 +1677,7 @@ int wolfSSL_ASN1_get_object(const unsigned char **in, long *len, int *tag,
         GetASNTag(*in, &inOutIdx, &t, (word32)inLen);
         /* Get length in DER encoding. */
         if (GetLength_ex(*in, &inOutIdx, &l, (word32)inLen, 0) < 0) {
-            WOLFSSL_MSG("GetLength error");
+            CI_MSG("GetLength error");
             err = 1;
         }
     }
@@ -1710,21 +1710,21 @@ int wolfSSL_ASN1_get_object(const unsigned char **in, long *len, int *tag,
  * @return  NULL when not an OBJECT_ID or decoding fails.
  * @return  NULL when dynamic memory allocation fails.
  */
-WOLFSSL_ASN1_OBJECT *wolfSSL_d2i_ASN1_OBJECT(WOLFSSL_ASN1_OBJECT **a,
+CI_ASN1_OBJECT *cI_d2i_ASN1_OBJECT(CI_ASN1_OBJECT **a,
     const unsigned char **der, long length)
 {
-    WOLFSSL_ASN1_OBJECT* ret = NULL;
+    CI_ASN1_OBJECT* ret = NULL;
     int err = 0;
     const unsigned char *d;
     long len = 0;
     int tag = 0;
     int cls;
 
-    WOLFSSL_ENTER("wolfSSL_d2i_ASN1_OBJECT");
+    CI_ENTER("cI_d2i_ASN1_OBJECT");
 
     /* Validate parameters. */
     if ((der == NULL) || (*der == NULL) || (length <= 0)) {
-        WOLFSSL_MSG("Bad parameter");
+        CI_MSG("Bad parameter");
         err = 1;
     }
     if (!err) {
@@ -1732,18 +1732,18 @@ WOLFSSL_ASN1_OBJECT *wolfSSL_d2i_ASN1_OBJECT(WOLFSSL_ASN1_OBJECT **a,
         d = *der;
 
         /* Move d to value and get length and tag. */
-        if (wolfSSL_ASN1_get_object(&d, &len, &tag, &cls, length) & 0x80) {
-            WOLFSSL_MSG("wolfSSL_ASN1_get_object error");
+        if (cI_ASN1_get_object(&d, &len, &tag, &cls, length) & 0x80) {
+            CI_MSG("cI_ASN1_get_object error");
             err = 1;
         }
     }
     /* Check it DER encoding is of an OBJECT_ID. */
     if ((!err) && (tag != ASN_OBJECT_ID)) {
-        WOLFSSL_MSG("Not an ASN object");
+        CI_MSG("Not an ASN object");
         err = 1;
     }
     /* Create an ASN.1 OBJECT_ID_object from value. TODO: not DER encoding? */
-    if ((!err) && ((ret = wolfSSL_c2i_ASN1_OBJECT(a, &d, len)) != NULL)) {
+    if ((!err) && ((ret = cI_c2i_ASN1_OBJECT(a, &d, len)) != NULL)) {
         /* Update pointer to after decoded bytes. */
         *der = d;
     }
@@ -1763,15 +1763,15 @@ WOLFSSL_ASN1_OBJECT *wolfSSL_d2i_ASN1_OBJECT(WOLFSSL_ASN1_OBJECT **a,
  * @return  0 when a or encoding buffer is NULL.
  * @return  0 when dynamic memory allocation fails.
  */
-int wolfSSL_i2d_ASN1_OBJECT(WOLFSSL_ASN1_OBJECT *a, unsigned char **pp)
+int cI_i2d_ASN1_OBJECT(CI_ASN1_OBJECT *a, unsigned char **pp)
 {
     int len = 0;
 
-    WOLFSSL_ENTER("wolfSSL_i2d_ASN1_OBJECT");
+    CI_ENTER("cI_i2d_ASN1_OBJECT");
 
     /* Validate parameters */
     if ((a == NULL) || (a->obj == NULL)) {
-        WOLFSSL_MSG("Bad parameters");
+        CI_MSG("Bad parameters");
     }
     /* Only return length when no pointer supplied. */
     else if (pp == NULL) {
@@ -1785,7 +1785,7 @@ int wolfSSL_i2d_ASN1_OBJECT(WOLFSSL_ASN1_OBJECT *a, unsigned char **pp)
             /* Allocate a new buffer to return. */
             p = (byte*)XMALLOC(a->objSz, NULL, DYNAMIC_TYPE_OPENSSL);
             if (p == NULL) {
-                WOLFSSL_MSG("Bad malloc");
+                CI_MSG("Bad malloc");
             }
             else {
                 /* Return allocated buffer. */
@@ -1818,23 +1818,23 @@ int wolfSSL_i2d_ASN1_OBJECT(WOLFSSL_ASN1_OBJECT *a, unsigned char **pp)
  * @return  NULL when pp or *pp is NULL or length is less than or equal zero.
  * @return  NULL when dynamic memory allocation fails.
  */
-WOLFSSL_ASN1_OBJECT *wolfSSL_c2i_ASN1_OBJECT(WOLFSSL_ASN1_OBJECT **a,
+CI_ASN1_OBJECT *cI_c2i_ASN1_OBJECT(CI_ASN1_OBJECT **a,
         const unsigned char **pp, long len)
 {
     int err = 0;
-    WOLFSSL_ASN1_OBJECT* ret = NULL;
+    CI_ASN1_OBJECT* ret = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_c2i_ASN1_OBJECT");
+    CI_ENTER("cI_c2i_ASN1_OBJECT");
 
     /* Validate parameters. */
     if ((pp == NULL) || (*pp == NULL) || (len <= 0)) {
-        WOLFSSL_MSG("Bad parameter");
+        CI_MSG("Bad parameter");
         err = 1;
     }
 
     /* Create a new ASN.1 OBJECT_ID object. */
-    if ((!err) && ((ret = wolfSSL_ASN1_OBJECT_new()) == NULL)) {
-        WOLFSSL_MSG("wolfSSL_ASN1_OBJECT_new error");
+    if ((!err) && ((ret = cI_ASN1_OBJECT_new()) == NULL)) {
+        CI_MSG("cI_ASN1_OBJECT_new error");
         err = 1;
     }
 
@@ -1843,8 +1843,8 @@ WOLFSSL_ASN1_OBJECT *wolfSSL_c2i_ASN1_OBJECT(WOLFSSL_ASN1_OBJECT **a,
         ret->obj = (const unsigned char*)XMALLOC((size_t)len, NULL,
             DYNAMIC_TYPE_ASN1);
         if (ret->obj == NULL) {
-            WOLFSSL_MSG("error allocating asn data memory");
-            wolfSSL_ASN1_OBJECT_free(ret);
+            CI_MSG("error allocating asn data memory");
+            cI_ASN1_OBJECT_free(ret);
             ret = NULL;
             err = 1;
         }
@@ -1852,7 +1852,7 @@ WOLFSSL_ASN1_OBJECT *wolfSSL_c2i_ASN1_OBJECT(WOLFSSL_ASN1_OBJECT **a,
 
     if (!err) {
         /* Content octets buffer was dynamically allocated. */
-        ret->dynamic |= WOLFSSL_ASN1_DYNAMIC_DATA;
+        ret->dynamic |= CI_ASN1_DYNAMIC_DATA;
         /* Copy in content octets and set size. */
         XMEMCPY((byte*)ret->obj, *pp, (size_t)len);
         ret->objSz = (unsigned int)len;
@@ -1868,7 +1868,7 @@ WOLFSSL_ASN1_OBJECT *wolfSSL_c2i_ASN1_OBJECT(WOLFSSL_ASN1_OBJECT **a,
     return ret;
 }
 
-#endif /* OPENSSL_EXTRA || WOLFSSL_WPAS_SMALL */
+#endif /* OPENSSL_EXTRA || CI_WPAS_SMALL */
 
 #ifdef OPENSSL_EXTRA
 
@@ -1880,11 +1880,11 @@ WOLFSSL_ASN1_OBJECT *wolfSSL_c2i_ASN1_OBJECT(WOLFSSL_ASN1_OBJECT **a,
  * @return  Number of bytes written on success.
  * @return  0 on failure.
  */
-int wolfSSL_i2t_ASN1_OBJECT(char *buf, int buf_len, WOLFSSL_ASN1_OBJECT *a)
+int cI_i2t_ASN1_OBJECT(char *buf, int buf_len, CI_ASN1_OBJECT *a)
 {
-    WOLFSSL_ENTER("wolfSSL_i2t_ASN1_OBJECT");
+    CI_ENTER("cI_i2t_ASN1_OBJECT");
 
-    return wolfSSL_OBJ_obj2txt(buf, buf_len, a, 0);
+    return cI_OBJ_obj2txt(buf, buf_len, a, 0);
 }
 
 #ifndef NO_BIO
@@ -1895,7 +1895,7 @@ int wolfSSL_i2t_ASN1_OBJECT(char *buf, int buf_len, WOLFSSL_ASN1_OBJECT *a)
  * @return  Number of bytes written on success.
  * @return  0 on failure.
  */
-int wolfSSL_i2a_ASN1_OBJECT(WOLFSSL_BIO *bp, WOLFSSL_ASN1_OBJECT *a)
+int cI_i2a_ASN1_OBJECT(CI_BIO *bp, CI_ASN1_OBJECT *a)
 {
     int length = 0;
     int cLen = 0;
@@ -1904,7 +1904,7 @@ int wolfSSL_i2a_ASN1_OBJECT(WOLFSSL_BIO *bp, WOLFSSL_ASN1_OBJECT *a)
     const char invalid_str[] = "<INVALID>";
     char buf[80];
 
-    WOLFSSL_ENTER("wolfSSL_i2a_ASN1_OBJECT");
+    CI_ENTER("cI_i2a_ASN1_OBJECT");
 
     /* Validate parameters. */
     if (bp == NULL) {
@@ -1913,15 +1913,15 @@ int wolfSSL_i2a_ASN1_OBJECT(WOLFSSL_BIO *bp, WOLFSSL_ASN1_OBJECT *a)
     /* NULL object is written as "NULL". */
     else if (a == NULL) {
         /* Write "NULL" - as done in OpenSSL. */
-        length = wolfSSL_BIO_write(bp, null_str, (int)XSTRLEN(null_str));
+        length = cI_BIO_write(bp, null_str, (int)XSTRLEN(null_str));
     }
     /* Try getting text version and write it out. */
     else if ((length = i2t_ASN1_OBJECT(buf, sizeof(buf), a)) > 0) {
-        length = wolfSSL_BIO_write(bp, buf, length);
+        length = cI_BIO_write(bp, buf, length);
     }
     /* Look for DER header. */
     else if ((a->obj == NULL) || (a->obj[idx++] != ASN_OBJECT_ID)) {
-        WOLFSSL_MSG("Bad ASN1 Object");
+        CI_MSG("Bad ASN1 Object");
     }
     /* Get length from DER header. */
     else if (GetLength((const byte*)a->obj, &idx, &cLen, a->objSz) < 0) {
@@ -1929,8 +1929,8 @@ int wolfSSL_i2a_ASN1_OBJECT(WOLFSSL_BIO *bp, WOLFSSL_ASN1_OBJECT *a)
     }
     else {
         /* Write out "<INVALID>" and dump content. */
-        length = wolfSSL_BIO_write(bp, invalid_str, (int)XSTRLEN(invalid_str));
-        length += wolfSSL_BIO_dump(bp, (const char*)(a->obj + idx), cLen);
+        length = cI_BIO_write(bp, invalid_str, (int)XSTRLEN(invalid_str));
+        length += cI_BIO_dump(bp, (const char*)(a->obj + idx), cLen);
     }
 
     return length;
@@ -1943,45 +1943,45 @@ int wolfSSL_i2a_ASN1_OBJECT(WOLFSSL_BIO *bp, WOLFSSL_ASN1_OBJECT *a)
  * ASN1_SK_OBJECT APIs
  ******************************************************************************/
 
-#if (defined(OPENSSL_EXTRA) || defined(WOLFSSL_WPAS_SMALL)) && !defined(NO_ASN)
-/* Create a new WOLFSSL_ASN1_OBJECT stack.
+#if (defined(OPENSSL_EXTRA) || defined(CI_WPAS_SMALL)) && !defined(NO_ASN)
+/* Create a new CI_ASN1_OBJECT stack.
  *
- * @return  New WOLFSSL_ASN1_OBJECT stack on success.
+ * @return  New CI_ASN1_OBJECT stack on success.
  * @return  NULL when dynamic memory allocation fails.
  */
-WOLFSSL_STACK* wolfSSL_sk_new_asn1_obj(void)
+CI_STACK* cI_sk_new_asn1_obj(void)
 {
-    WOLFSSL_ENTER("wolfSSL_sk_new_asn1_obj");
+    CI_ENTER("cI_sk_new_asn1_obj");
 
-    return wolfssl_sk_new_type(STACK_TYPE_OBJ);
+    return ci_sk_new_type(STACK_TYPE_OBJ);
 }
 
 /* Dispose of WOLFSL_ASN1_OBJECT stack.
  *
  * @param [in, out] sk  Stack to free nodes in.
  */
-void wolfSSL_sk_ASN1_OBJECT_free(WOLF_STACK_OF(WOLFSSL_ASN1_OBJECT)* sk)
+void cI_sk_ASN1_OBJECT_free(WOLF_STACK_OF(CI_ASN1_OBJECT)* sk)
 {
     /* Dispose of stack. */
-    wolfSSL_sk_free(sk);
+    cI_sk_free(sk);
 }
 
 /* Dispose of all ASN.1 OBJECT_ID objects in ASN1_OBJECT stack.
  *
- * This is different then wolfSSL_ASN1_OBJECT_free in that it allows for
+ * This is different then cI_ASN1_OBJECT_free in that it allows for
  * choosing the function to use when freeing an ASN1_OBJECT stack.
  *
  * @param [in, out] sk  ASN.1 OBJECT_ID stack to free.
  * @param [in]      f   Free function to apply to each ASN.1 OBJECT_ID object.
  */
-void wolfSSL_sk_ASN1_OBJECT_pop_free(WOLF_STACK_OF(WOLFSSL_ASN1_OBJECT)* sk,
-    void (*f) (WOLFSSL_ASN1_OBJECT*))
+void cI_sk_ASN1_OBJECT_pop_free(WOLF_STACK_OF(CI_ASN1_OBJECT)* sk,
+    void (*f) (CI_ASN1_OBJECT*))
 {
-    WOLFSSL_ENTER("wolfSSL_sk_ASN1_OBJECT_pop_free");
-    wolfSSL_sk_pop_free(sk, (wolfSSL_sk_freefunc)f);
+    CI_ENTER("cI_sk_ASN1_OBJECT_pop_free");
+    cI_sk_pop_free(sk, (cI_sk_freefunc)f);
 }
 
-/* Push a WOLFSSL_ASN1_OBJECT onto stack.
+/* Push a CI_ASN1_OBJECT onto stack.
  *
  * @param [in, out] sk   ASN.1 OBJECT_ID stack.
  * @param [in]      obj  ASN.1 OBJECT_ID object to push on. Cannot be NULL.
@@ -1989,34 +1989,34 @@ void wolfSSL_sk_ASN1_OBJECT_pop_free(WOLF_STACK_OF(WOLFSSL_ASN1_OBJECT)* sk,
  * @return  0 when sk or obj is NULL.
  * @return  0 when dynamic memory allocation fails.
  */
-int wolfSSL_sk_ASN1_OBJECT_push(WOLF_STACK_OF(WOLFSSL_ASN1_OBJECT)* sk,
-    WOLFSSL_ASN1_OBJECT* obj)
+int cI_sk_ASN1_OBJECT_push(WOLF_STACK_OF(CI_ASN1_OBJECT)* sk,
+    CI_ASN1_OBJECT* obj)
 {
     int ret = 0;
 
-    WOLFSSL_ENTER("wolfSSL_sk_ASN1_OBJECT_push");
+    CI_ENTER("cI_sk_ASN1_OBJECT_push");
 
     /* Push on when we have a stack and object to work with. */
     if ((sk != NULL) && (obj != NULL)) {
-        ret = wolfSSL_sk_push(sk, obj);
+        ret = cI_sk_push(sk, obj);
     }
 
     return ret;
 }
 
-/* Pop off a WOLFSSL_ASN1_OBJECT from the stack.
+/* Pop off a CI_ASN1_OBJECT from the stack.
  *
  * @param [in, out] sk  ASN.1 OBJECT_ID stack.
  * @return  ASN.1 OBJECT_ID object on success.
  * @return  NULL when stack is NULL or no nodes left in stack.
  */
-WOLFSSL_ASN1_OBJECT* wolfSSL_sk_ASN1_OBJECT_pop(
-    WOLF_STACK_OF(WOLFSSL_ASN1_OBJECT)* sk)
+CI_ASN1_OBJECT* cI_sk_ASN1_OBJECT_pop(
+    WOLF_STACK_OF(CI_ASN1_OBJECT)* sk)
 {
-    return (WOLFSSL_ASN1_OBJECT*)wolfssl_sk_pop_type(sk, STACK_TYPE_OBJ);
+    return (CI_ASN1_OBJECT*)ci_sk_pop_type(sk, STACK_TYPE_OBJ);
 }
 
-#endif /* (OPENSSL_EXTRA || WOLFSSL_WPAS_SMALL) && !NO_ASN */
+#endif /* (OPENSSL_EXTRA || CI_WPAS_SMALL) && !NO_ASN */
 
 /*******************************************************************************
  * ASN1_STRING APIs
@@ -2029,18 +2029,18 @@ WOLFSSL_ASN1_OBJECT* wolfSSL_sk_ASN1_OBJECT_pop(
  * @return  New ASN.1 STRING object on success.
  * @return  NULL when dynamic memory allocation fails.
  */
-WOLFSSL_ASN1_STRING* wolfSSL_ASN1_STRING_new(void)
+CI_ASN1_STRING* cI_ASN1_STRING_new(void)
 {
-    WOLFSSL_ASN1_STRING* asn1;
+    CI_ASN1_STRING* asn1;
 
-#ifdef WOLFSSL_DEBUG_OPENSSL
-    WOLFSSL_ENTER("wolfSSL_ASN1_STRING_new");
+#ifdef CI_DEBUG_OPENSSL
+    CI_ENTER("cI_ASN1_STRING_new");
 #endif
 
-    asn1 = (WOLFSSL_ASN1_STRING*)XMALLOC(sizeof(WOLFSSL_ASN1_STRING), NULL,
+    asn1 = (CI_ASN1_STRING*)XMALLOC(sizeof(CI_ASN1_STRING), NULL,
         DYNAMIC_TYPE_OPENSSL);
     if (asn1 != NULL) {
-        XMEMSET(asn1, 0, sizeof(WOLFSSL_ASN1_STRING));
+        XMEMSET(asn1, 0, sizeof(CI_ASN1_STRING));
     }
 
     return asn1;
@@ -2052,15 +2052,15 @@ WOLFSSL_ASN1_STRING* wolfSSL_ASN1_STRING_new(void)
  * @return  New ASN.1 STRING object on success.
  * @return  NULL when dynamic memory allocation fails.
  */
-WOLFSSL_ASN1_STRING* wolfSSL_ASN1_STRING_type_new(int type)
+CI_ASN1_STRING* cI_ASN1_STRING_type_new(int type)
 {
-    WOLFSSL_ASN1_STRING* asn1;
+    CI_ASN1_STRING* asn1;
 
-#ifdef WOLFSSL_DEBUG_OPENSSL
-    WOLFSSL_ENTER("wolfSSL_ASN1_STRING_type_new");
+#ifdef CI_DEBUG_OPENSSL
+    CI_ENTER("cI_ASN1_STRING_type_new");
 #endif
 
-    asn1 = wolfSSL_ASN1_STRING_new();
+    asn1 = cI_ASN1_STRING_new();
     if (asn1 != NULL) {
         asn1->type = type;
     }
@@ -2072,10 +2072,10 @@ WOLFSSL_ASN1_STRING* wolfSSL_ASN1_STRING_type_new(int type)
  *
  * @param [in, out] asn1  ASN.1 STRING object.
  */
-void wolfSSL_ASN1_STRING_free(WOLFSSL_ASN1_STRING* asn1)
+void cI_ASN1_STRING_free(CI_ASN1_STRING* asn1)
 {
-#ifdef WOLFSSL_DEBUG_OPENSSL
-    WOLFSSL_ENTER("wolfSSL_ASN1_STRING_free");
+#ifdef CI_DEBUG_OPENSSL
+    CI_ENTER("cI_ASN1_STRING_free");
 #endif
 
     /* Check we have an object to free. */
@@ -2094,8 +2094,8 @@ void wolfSSL_ASN1_STRING_free(WOLFSSL_ASN1_STRING* asn1)
  * @param [in, out] dest  ASN.1 STRING object to copy into.
  * @param [in]      src   ASN.1 STRING object to copy from.
  */
-int wolfSSL_ASN1_STRING_copy(WOLFSSL_ASN1_STRING* dest,
-    const WOLFSSL_ASN1_STRING* src)
+int cI_ASN1_STRING_copy(CI_ASN1_STRING* dest,
+    const CI_ASN1_STRING* src)
 {
     int ret = 1;
 
@@ -2104,7 +2104,7 @@ int wolfSSL_ASN1_STRING_copy(WOLFSSL_ASN1_STRING* dest,
         ret = 0;
     }
     /* Set the DER encoding. */
-    if ((ret == 1) && (wolfSSL_ASN1_STRING_set(dest, src->data, src->length) !=
+    if ((ret == 1) && (cI_ASN1_STRING_set(dest, src->data, src->length) !=
             1)) {
         ret = 0;
     }
@@ -2123,30 +2123,30 @@ int wolfSSL_ASN1_STRING_copy(WOLFSSL_ASN1_STRING* dest,
  * @return  New ASN.1 STRING object on success.
  * @return  NULL when asn1 is NULL or dynamic memory allocation fails.
  */
-WOLFSSL_ASN1_STRING* wolfSSL_ASN1_STRING_dup(WOLFSSL_ASN1_STRING* asn1)
+CI_ASN1_STRING* cI_ASN1_STRING_dup(CI_ASN1_STRING* asn1)
 {
-    WOLFSSL_ASN1_STRING* dupl = NULL;
+    CI_ASN1_STRING* dupl = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_ASN1_STRING_dup");
+    CI_ENTER("cI_ASN1_STRING_dup");
 
     /* Check we have an object to duplicate. */
     if (asn1 == NULL) {
-        WOLFSSL_MSG("Bad parameter");
+        CI_MSG("Bad parameter");
     }
     else {
         /* Create a new ASN.1 STRING object. */
-        dupl = wolfSSL_ASN1_STRING_new();
+        dupl = cI_ASN1_STRING_new();
         if (dupl == NULL) {
-            WOLFSSL_MSG("wolfSSL_ASN1_STRING_new error");
+            CI_MSG("cI_ASN1_STRING_new error");
         }
     }
 
     if (dupl != NULL) {
         /* Copy the contents. */
-        if (wolfSSL_ASN1_STRING_copy(dupl, asn1) != 1) {
-            WOLFSSL_MSG("wolfSSL_ASN1_STRING_copy error");
+        if (cI_ASN1_STRING_copy(dupl, asn1) != 1) {
+            CI_MSG("cI_ASN1_STRING_copy error");
             /* Dispose of duplicate and return NULL. */
-            wolfSSL_ASN1_STRING_free(dupl);
+            cI_ASN1_STRING_free(dupl);
             dupl = NULL;
         }
     }
@@ -2165,11 +2165,11 @@ WOLFSSL_ASN1_STRING* wolfSSL_ASN1_STRING_dup(WOLFSSL_ASN1_STRING* asn1)
  * @return Positive value when a is greater than b.
  * @return -1 when a or b is NULL.
  */
-int wolfSSL_ASN1_STRING_cmp(const WOLFSSL_ASN1_STRING *a,
-    const WOLFSSL_ASN1_STRING *b)
+int cI_ASN1_STRING_cmp(const CI_ASN1_STRING *a,
+    const CI_ASN1_STRING *b)
 {
     int ret;
-    WOLFSSL_ENTER("wolfSSL_ASN1_STRING_cmp");
+    CI_ENTER("cI_ASN1_STRING_cmp");
 
     /* Validate parameters. */
     if ((a == NULL) || (b == NULL)) {
@@ -2181,7 +2181,7 @@ int wolfSSL_ASN1_STRING_cmp(const WOLFSSL_ASN1_STRING *a,
     }
     /* Compare data. */
     else if ((ret = XMEMCMP(a->data, b->data, (size_t)a->length)) == 0) {
-        /* Compare ASN.1 types - wolfSSL_ASN1_STRING_type_new(). */
+        /* Compare ASN.1 types - cI_ASN1_STRING_type_new(). */
         ret = a->type - b->type;
     }
 
@@ -2192,11 +2192,11 @@ int wolfSSL_ASN1_STRING_cmp(const WOLFSSL_ASN1_STRING *a,
 
 #if defined(OPENSSL_EXTRA)
 #if !defined(NO_CERTS)
-#ifndef NO_WOLFSSL_STUB
-WOLFSSL_ASN1_STRING* wolfSSL_d2i_DISPLAYTEXT(WOLFSSL_ASN1_STRING **asn,
+#ifndef NO_CI_STUB
+CI_ASN1_STRING* cI_d2i_DISPLAYTEXT(CI_ASN1_STRING **asn,
     const unsigned char **in, long len)
 {
-    WOLFSSL_STUB("d2i_DISPLAYTEXT");
+    CI_STUB("d2i_DISPLAYTEXT");
     (void)asn;
     (void)in;
     (void)len;
@@ -2215,28 +2215,28 @@ WOLFSSL_ASN1_STRING* wolfSSL_d2i_DISPLAYTEXT(WOLFSSL_ASN1_STRING **asn,
  * @return  0 when s is NULL.
  * @return  0 when type is not UniversalString or string is not of that format.
  */
-int wolfSSL_ASN1_UNIVERSALSTRING_to_string(WOLFSSL_ASN1_STRING *s)
+int cI_ASN1_UNIVERSALSTRING_to_string(CI_ASN1_STRING *s)
 {
     int ret = 1;
     char* p;
 
-    WOLFSSL_ENTER("wolfSSL_ASN1_UNIVERSALSTRING_to_string");
+    CI_ENTER("cI_ASN1_UNIVERSALSTRING_to_string");
 
     /* Validate parameter. */
     if (s == NULL) {
-        WOLFSSL_MSG("Bad parameter");
+        CI_MSG("Bad parameter");
         ret = 0;
     }
 
     /* Check type of ASN.1 STRING. */
     if ((ret == 1) && (s->type != V_ASN1_UNIVERSALSTRING)) {
-        WOLFSSL_MSG("Input is not a universal string");
+        CI_MSG("Input is not a universal string");
         ret = 0;
     }
 
     /* Check length is indicative of UNIVERSAL_STRING. */
     if ((ret == 1) && ((s->length % 4) != 0)) {
-        WOLFSSL_MSG("Input string must be divisible by 4");
+        CI_MSG("Input string must be divisible by 4");
         ret = 0;
     }
 
@@ -2247,7 +2247,7 @@ int wolfSSL_ASN1_UNIVERSALSTRING_to_string(WOLFSSL_ASN1_STRING *s)
                 break;
         /* Check whether we failed loop early. */
         if (p != s->data + s->length) {
-            WOLFSSL_MSG("Wrong string format");
+            CI_MSG("Wrong string format");
             ret = 0;
         }
     }
@@ -2283,7 +2283,7 @@ int wolfSSL_ASN1_UNIVERSALSTRING_to_string(WOLFSSL_ASN1_STRING *s)
  * @return  -1 when no data to return.
  * @return  -1 dynamic memory allocation fails.
  */
-int wolfSSL_ASN1_STRING_to_UTF8(unsigned char **out, WOLFSSL_ASN1_STRING *asn1)
+int cI_ASN1_STRING_to_UTF8(unsigned char **out, CI_ASN1_STRING *asn1)
 {
     unsigned char* buf = NULL;
     unsigned char* data = NULL;
@@ -2292,8 +2292,8 @@ int wolfSSL_ASN1_STRING_to_UTF8(unsigned char **out, WOLFSSL_ASN1_STRING *asn1)
     /* Validate parameters. */
     if ((out != NULL) && (asn1 != NULL)) {
         /* Get data and length. */
-        data = wolfSSL_ASN1_STRING_data(asn1);
-        len = wolfSSL_ASN1_STRING_length(asn1);
+        data = cI_ASN1_STRING_data(asn1);
+        len = cI_ASN1_STRING_length(asn1);
         /* Check data and length are usable. */
         if ((data == NULL) || (len < 0)) {
             len = -1;
@@ -2329,14 +2329,14 @@ int wolfSSL_ASN1_STRING_to_UTF8(unsigned char **out, WOLFSSL_ASN1_STRING *asn1)
  * @return  NULL when dynamic memory allocation fails.
  * @return  NULL when encoding a character as hex fails.
  */
-static char* wolfssl_asn1_string_to_hex_chars(const WOLFSSL_ASN1_STRING *s)
+static char* ci_asn1_string_to_hex_chars(const CI_ASN1_STRING *s)
 {
     char* tmp;
     int tmpSz = s->length * 3;
 
     tmp = (char*)XMALLOC((size_t)tmpSz, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     if (tmp == NULL) {
-        WOLFSSL_MSG("Memory Error");
+        CI_MSG("Memory Error");
     }
     else {
         int i;
@@ -2371,17 +2371,17 @@ static char* wolfssl_asn1_string_to_hex_chars(const WOLFSSL_ASN1_STRING *s)
  * @return  NULL when dynamic memory allocation fails.
  * @return  NULL when encoding a character as hex fails.
  */
-char* wolfSSL_i2s_ASN1_STRING(WOLFSSL_v3_ext_method *method,
-    const WOLFSSL_ASN1_STRING *s)
+char* cI_i2s_ASN1_STRING(CI_v3_ext_method *method,
+    const CI_ASN1_STRING *s)
 {
     char* ret = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_i2s_ASN1_STRING");
+    CI_ENTER("cI_i2s_ASN1_STRING");
     (void)method;
 
     /* Validate parameters. */
     if ((s == NULL) || (s->data == NULL)) {
-        WOLFSSL_MSG("Bad Function Argument");
+        CI_MSG("Bad Function Argument");
     }
     /* Handle 0 length data separately. */
     else if (s->length == 0) {
@@ -2392,7 +2392,7 @@ char* wolfSSL_i2s_ASN1_STRING(WOLFSSL_v3_ext_method *method,
     }
     else {
         /* Convert unreadable strings to hexadecimal. */
-        ret = wolfssl_asn1_string_to_hex_chars(s);
+        ret = ci_asn1_string_to_hex_chars(s);
     }
 
     return ret;
@@ -2407,12 +2407,12 @@ char* wolfSSL_i2s_ASN1_STRING(WOLFSSL_v3_ext_method *method,
  * @return  Encoding type on success.
  * @return  0 when asn1 is NULL or no encoding set.
  */
-int wolfSSL_ASN1_STRING_type(const WOLFSSL_ASN1_STRING* asn1)
+int cI_ASN1_STRING_type(const CI_ASN1_STRING* asn1)
 {
     int type = 0;
 
-#ifdef WOLFSSL_DEBUG_OPENSSL
-    WOLFSSL_ENTER("wolfSSL_ASN1_STRING_type");
+#ifdef CI_DEBUG_OPENSSL
+    CI_ENTER("cI_ASN1_STRING_type");
 #endif
 
     if (asn1 != NULL) {
@@ -2429,12 +2429,12 @@ int wolfSSL_ASN1_STRING_type(const WOLFSSL_ASN1_STRING* asn1)
  * @return  Buffer with string on success.
  * @return  NULL when asn is NULL or no data set.
  */
-const unsigned char* wolfSSL_ASN1_STRING_get0_data(
-    const WOLFSSL_ASN1_STRING* asn)
+const unsigned char* cI_ASN1_STRING_get0_data(
+    const CI_ASN1_STRING* asn)
 {
     char* data = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_ASN1_STRING_get0_data");
+    CI_ENTER("cI_ASN1_STRING_get0_data");
 
     if (asn != NULL) {
         data = asn->data;
@@ -2449,12 +2449,12 @@ const unsigned char* wolfSSL_ASN1_STRING_get0_data(
  * @return  Buffer with string on success.
  * @return  NULL when asn is NULL or no data set.
  */
-unsigned char* wolfSSL_ASN1_STRING_data(WOLFSSL_ASN1_STRING* asn)
+unsigned char* cI_ASN1_STRING_data(CI_ASN1_STRING* asn)
 {
     char* data = NULL;
 
-#ifdef WOLFSSL_DEBUG_OPENSSL
-    WOLFSSL_ENTER("wolfSSL_ASN1_STRING_data");
+#ifdef CI_DEBUG_OPENSSL
+    CI_ENTER("cI_ASN1_STRING_data");
 #endif
 
     if (asn != NULL) {
@@ -2470,12 +2470,12 @@ unsigned char* wolfSSL_ASN1_STRING_data(WOLFSSL_ASN1_STRING* asn)
  * @return  String length on success.
  * @return  0 when asn is NULL or no data set.
  */
-int wolfSSL_ASN1_STRING_length(WOLFSSL_ASN1_STRING* asn)
+int cI_ASN1_STRING_length(CI_ASN1_STRING* asn)
 {
     int len = 0;
 
-#ifdef WOLFSSL_DEBUG_OPENSSL
-    WOLFSSL_ENTER("wolfSSL_ASN1_STRING_length");
+#ifdef CI_DEBUG_OPENSSL
+    CI_ENTER("cI_ASN1_STRING_length");
 #endif
 
     if (asn) {
@@ -2497,12 +2497,12 @@ int wolfSSL_ASN1_STRING_length(WOLFSSL_ASN1_STRING* asn)
  * @return  0 when asn1 is NULL or data is NULL and sz is not zero.
  * @return  0 when dynamic memory allocation fails.
  */
-int wolfSSL_ASN1_STRING_set(WOLFSSL_ASN1_STRING* asn1, const void* data, int sz)
+int cI_ASN1_STRING_set(CI_ASN1_STRING* asn1, const void* data, int sz)
 {
     int ret = 1;
 
-#ifdef WOLFSSL_DEBUG_OPENSSL
-    WOLFSSL_ENTER("wolfSSL_ASN1_STRING_set");
+#ifdef CI_DEBUG_OPENSSL
+    CI_ENTER("cI_ASN1_STRING_set");
 #endif
 
     /* Validate parameters. */
@@ -2568,7 +2568,7 @@ int wolfSSL_ASN1_STRING_set(WOLFSSL_ASN1_STRING* asn1, const void* data, int sz)
  *
  * @param [in, out] asn  ASN.1 STRING to set.
  */
-static void wolfssl_asn1_string_canonicalize(WOLFSSL_ASN1_STRING* asn)
+static void ci_asn1_string_canonicalize(CI_ASN1_STRING* asn)
 {
     char* src = asn->data;
     char* p = asn->data + asn->length - 1;
@@ -2622,16 +2622,16 @@ static void wolfssl_asn1_string_canonicalize(WOLFSSL_ASN1_STRING* asn)
  * @return  0 when no data.
  * @return  0 when dynamic memory allocation fails.
  */
-int wolfSSL_ASN1_STRING_canon(WOLFSSL_ASN1_STRING* asn_out,
-    const WOLFSSL_ASN1_STRING* asn_in)
+int cI_ASN1_STRING_canon(CI_ASN1_STRING* asn_out,
+    const CI_ASN1_STRING* asn_in)
 {
     int ret = 1;
 
-    WOLFSSL_ENTER("wolfSSL_ASN1_STRING_canon");
+    CI_ENTER("cI_ASN1_STRING_canon");
 
     /* Validate parameters. */
     if ((asn_out == NULL) || (asn_in == NULL)) {
-        WOLFSSL_MSG("invalid function arguments");
+        CI_MSG("invalid function arguments");
         ret = BAD_FUNC_ARG;
     }
 
@@ -2647,9 +2647,9 @@ int wolfSSL_ASN1_STRING_canon(WOLFSSL_ASN1_STRING* asn_out,
                     asn_out->data = NULL;
                 }
                 /* Make ASN.1 STRING into UTF8 buffer. */
-                asn_out->length = wolfSSL_ASN1_STRING_to_UTF8(
+                asn_out->length = cI_ASN1_STRING_to_UTF8(
                     (unsigned char**)&asn_out->data,
-                    (WOLFSSL_ASN1_STRING*)asn_in);
+                    (CI_ASN1_STRING*)asn_in);
                 /* Check for error from creating UTF8 string. */
                 if (asn_out->length < 0) {
                     ret = 0;
@@ -2658,7 +2658,7 @@ int wolfSSL_ASN1_STRING_canon(WOLFSSL_ASN1_STRING* asn_out,
                     /* Data now dynamic after converting to UTF8. */
                     asn_out->isDynamic = 1;
                     /* Canonicalize the data. */
-                    wolfssl_asn1_string_canonicalize(asn_out);
+                    ci_asn1_string_canonicalize(asn_out);
                     if (asn_out->length == 0) {
                         /* Dispose of data if canonicalization removes all
                          * characters. */
@@ -2670,8 +2670,8 @@ int wolfSSL_ASN1_STRING_canon(WOLFSSL_ASN1_STRING* asn_out,
                 break;
             default:
                 /* Unrecognized format - just copy. */
-                WOLFSSL_MSG("just copy string");
-                ret = wolfSSL_ASN1_STRING_copy(asn_out, asn_in);
+                CI_MSG("just copy string");
+                ret = cI_ASN1_STRING_copy(asn_out, asn_in);
         }
     }
 
@@ -2691,7 +2691,7 @@ int wolfSSL_ASN1_STRING_canon(WOLFSSL_ASN1_STRING* asn_out,
  * @return  1 when character is unprintable.
  * @return  0 when character is printable.
  */
-static int wolfssl_unprintable_char(char c)
+static int ci_unprintable_char(char c)
 {
     const unsigned char last_unprintable = 31;
     const unsigned char LF = 10;               /* Line Feed */
@@ -2710,11 +2710,11 @@ static int wolfssl_unprintable_char(char c)
  * @return  0 when bio or str is NULL.
  * @return  0 when writing to BIO fails.
  */
-int wolfSSL_ASN1_STRING_print(WOLFSSL_BIO *bio, WOLFSSL_ASN1_STRING *str)
+int cI_ASN1_STRING_print(CI_BIO *bio, CI_ASN1_STRING *str)
 {
     int len = 0;
 
-    WOLFSSL_ENTER("wolfSSL_ASN1_STRING_print");
+    CI_ENTER("cI_ASN1_STRING_print");
 
     /* Validate parameters. */
     if ((bio != NULL) && (str != NULL)) {
@@ -2723,12 +2723,12 @@ int wolfSSL_ASN1_STRING_print(WOLFSSL_BIO *bio, WOLFSSL_ASN1_STRING *str)
         len = str->length;
         /* Convert all unprintable characters to '.'. */
         for (i = 0; i < len; i++) {
-            if (wolfssl_unprintable_char(str->data[i])) {
+            if (ci_unprintable_char(str->data[i])) {
                 str->data[i] = '.';
             }
         }
         /* Write string to BIO. */
-        if (wolfSSL_BIO_write(bio, str->data, len) != len) {
+        if (cI_BIO_write(bio, str->data, len) != len) {
             len = 0;
         }
     }
@@ -2743,7 +2743,7 @@ int wolfSSL_ASN1_STRING_print(WOLFSSL_BIO *bio, WOLFSSL_ASN1_STRING *str)
  * @param [in] tag  ASN.1 tag.
  * @return  A string.
  */
-const char* wolfSSL_ASN1_tag2str(int tag)
+const char* cI_ASN1_tag2str(int tag)
 {
     static const char *const tag_label[31] = {
         "EOC", "BOOLEAN", "INTEGER", "BIT STRING", "OCTET STRING", "NULL",
@@ -2777,20 +2777,20 @@ const char* wolfSSL_ASN1_tag2str(int tag)
  * @return  Number of characters written on success.
  * @return  0 when BIO write fails.
  */
-static int wolfssl_string_print_type(WOLFSSL_BIO *bio, WOLFSSL_ASN1_STRING *str)
+static int ci_string_print_type(CI_BIO *bio, CI_ASN1_STRING *str)
 {
     int type_len;
     const char *tag;
 
     /* Get tag and string length. */
-    tag = wolfSSL_ASN1_tag2str(str->type);
+    tag = cI_ASN1_tag2str(str->type);
     type_len = (int)XSTRLEN(tag);
     /* Write tag to BIO. */
-    if (wolfSSL_BIO_write(bio, tag, type_len) != type_len){
+    if (cI_BIO_write(bio, tag, type_len) != type_len){
         type_len = 0;
     }
     /* Write colon after tag string. */
-    else if (wolfSSL_BIO_write(bio, ":", 1) != 1) {
+    else if (cI_BIO_write(bio, ":", 1) != 1) {
         type_len = 0;
     }
     else {
@@ -2811,15 +2811,15 @@ static int wolfssl_string_print_type(WOLFSSL_BIO *bio, WOLFSSL_ASN1_STRING *str)
  * @return  Number of characters written to BIO on success.
  * @return  -1 when writing to BIO fails.
  */
-static int wolfssl_asn1_string_dump_hex(WOLFSSL_BIO *bio,
-    WOLFSSL_ASN1_STRING *str, int asDer)
+static int ci_asn1_string_dump_hex(CI_BIO *bio,
+    CI_ASN1_STRING *str, int asDer)
 {
     const char* hash="#";
     char hex_tmp[4];
     int str_len = 1;
 
     /* Write out hash character to indicate hex string. */
-    if (wolfSSL_BIO_write(bio, hash, 1) != 1) {
+    if (cI_BIO_write(bio, hash, 1) != 1) {
         str_len = -1;
     }
     else {
@@ -2831,7 +2831,7 @@ static int wolfssl_asn1_string_dump_hex(WOLFSSL_BIO *bio,
             /* Update count of written characters: tag and length. */
             str_len += 4;
             /* Write out tag and length as hex digits. */
-            if (wolfSSL_BIO_write(bio, hex_tmp, 4) != 4) {
+            if (cI_BIO_write(bio, hex_tmp, 4) != 4) {
                 str_len = -1;
             }
         }
@@ -2849,7 +2849,7 @@ static int wolfssl_asn1_string_dump_hex(WOLFSSL_BIO *bio,
             /* Update count of written characters. */
             str_len += 2;
             /* Write out character as hex digites. */
-            if (wolfSSL_BIO_write(bio, hex_tmp, 2) != 2) {
+            if (cI_BIO_write(bio, hex_tmp, 2) != 2) {
                 str_len = -1;
                 break;
             }
@@ -2866,7 +2866,7 @@ static int wolfssl_asn1_string_dump_hex(WOLFSSL_BIO *bio,
  * @return  1 when character found.
  * @return  0 when character not found.
  */
-static int wolfssl_check_esc_char(char c)
+static int ci_check_esc_char(char c)
 {
     int ret = 0;
     const char esc_ch[] = "+;<>\\";
@@ -2891,8 +2891,8 @@ static int wolfssl_check_esc_char(char c)
  * @return  Number of characters written to BIO on success.
  * @return  -1 when writing to BIO fails.
  */
-static int wolfssl_asn1_string_print_esc_2253(WOLFSSL_BIO *bio,
-    WOLFSSL_ASN1_STRING *str)
+static int ci_asn1_string_print_esc_2253(CI_BIO *bio,
+    CI_ASN1_STRING *str)
 {
     char* p;
     int str_len = 0;
@@ -2900,11 +2900,11 @@ static int wolfssl_asn1_string_print_esc_2253(WOLFSSL_BIO *bio,
     /* Write all of string character by character. */
     for (p = str->data; (*p) != '\0'; p++) {
         /* Check if character needs escaping. */
-        if (wolfssl_check_esc_char(*p)){
+        if (ci_check_esc_char(*p)){
             /* Update count of written characters. */
             str_len++;
             /* Write out escaping character. */
-            if (wolfSSL_BIO_write(bio,"\\", 1) != 1) {
+            if (cI_BIO_write(bio,"\\", 1) != 1) {
                 str_len = -1;
                 break;
             }
@@ -2912,7 +2912,7 @@ static int wolfssl_asn1_string_print_esc_2253(WOLFSSL_BIO *bio,
         /* Update count of written characters. */
         str_len++;
         /* Write out character. */
-        if (wolfSSL_BIO_write(bio, p, 1) != 1) {
+        if (cI_BIO_write(bio, p, 1) != 1) {
             str_len = -1;
             break;
         }
@@ -2930,14 +2930,14 @@ static int wolfssl_asn1_string_print_esc_2253(WOLFSSL_BIO *bio,
  * @return  0 when bio or str is NULL.
  * @return  0 when writing to BIO fails.
  */
-int wolfSSL_ASN1_STRING_print_ex(WOLFSSL_BIO *bio, WOLFSSL_ASN1_STRING *str,
+int cI_ASN1_STRING_print_ex(CI_BIO *bio, CI_ASN1_STRING *str,
     unsigned long flags)
 {
     int err = 0;
     int str_len = -1;
     int type_len = 0;
 
-    WOLFSSL_ENTER("wolfSSL_ASN1_STRING_PRINT_ex");
+    CI_ENTER("cI_ASN1_STRING_PRINT_ex");
 
     /* Validate parameters. */
     if ((bio == NULL) || (str == NULL)) {
@@ -2946,7 +2946,7 @@ int wolfSSL_ASN1_STRING_print_ex(WOLFSSL_BIO *bio, WOLFSSL_ASN1_STRING *str,
     /* Check if ASN.1 type is to be printed. */
     if ((!err) && (flags & ASN1_STRFLGS_SHOW_TYPE)) {
         /* Print type and colon to BIO. */
-        type_len = wolfssl_string_print_type(bio, str);
+        type_len = ci_string_print_type(bio, str);
         if (type_len == 0) {
             err = 1;
         }
@@ -2955,18 +2955,18 @@ int wolfSSL_ASN1_STRING_print_ex(WOLFSSL_BIO *bio, WOLFSSL_ASN1_STRING *str,
     if (!err) {
         if (flags & ASN1_STRFLGS_DUMP_ALL) {
             /* Dump hex. */
-            str_len = wolfssl_asn1_string_dump_hex(bio, str,
+            str_len = ci_asn1_string_dump_hex(bio, str,
                 flags & ASN1_STRFLGS_DUMP_DER);
         }
         else if (flags & ASN1_STRFLGS_ESC_2253) {
             /* Print out string with escaping. */
-            str_len = wolfssl_asn1_string_print_esc_2253(bio, str);
+            str_len = ci_asn1_string_print_esc_2253(bio, str);
         }
         else {
             /* Get number of characters to write. */
             str_len = str->length;
             /* Print out string as is. */
-            if (wolfSSL_BIO_write(bio, str->data, str_len) != str_len) {
+            if (cI_BIO_write(bio, str->data, str_len) != str_len) {
                 err = 1;
             }
         }
@@ -2999,9 +2999,9 @@ int wolfSSL_ASN1_STRING_print_ex(WOLFSSL_BIO *bio, WOLFSSL_ASN1_STRING *str,
  *
  * @param [in] asn1Time  ASN.1 GENERALIZED TIME object.
  */
-void wolfSSL_ASN1_GENERALIZEDTIME_free(WOLFSSL_ASN1_TIME* asn1Time)
+void cI_ASN1_GENERALIZEDTIME_free(CI_ASN1_TIME* asn1Time)
 {
-    WOLFSSL_ENTER("wolfSSL_ASN1_GENERALIZEDTIME_free");
+    CI_ENTER("cI_ASN1_GENERALIZEDTIME_free");
     if (asn1Time != NULL) {
         XFREE(asn1Time, NULL, DYNAMIC_TYPE_OPENSSL);
     }
@@ -3041,12 +3041,12 @@ static WC_INLINE const char* MonthStr(const char* n)
  * @return  0 when writing to BIO fails.
  * @return  BAD_FUNC_ARG when bio or asnTime is NULL.
  */
-int wolfSSL_ASN1_GENERALIZEDTIME_print(WOLFSSL_BIO* bio,
-    const WOLFSSL_ASN1_GENERALIZEDTIME* asnTime)
+int cI_ASN1_GENERALIZEDTIME_print(CI_BIO* bio,
+    const CI_ASN1_GENERALIZEDTIME* asnTime)
 {
     int ret = 1;
     const char* p = NULL;
-    WOLFSSL_ENTER("wolfSSL_ASN1_GENERALIZEDTIME_print");
+    CI_ENTER("cI_ASN1_GENERALIZEDTIME_print");
 
     /* Validate parameters. */
     if ((bio == NULL) || (asnTime == NULL)) {
@@ -3054,7 +3054,7 @@ int wolfSSL_ASN1_GENERALIZEDTIME_print(WOLFSSL_BIO* bio,
     }
     /* Check type is GENERALIZED TIME. */
     if ((ret == 1) && (asnTime->type != V_ASN1_GENERALIZEDTIME)) {
-        WOLFSSL_MSG("Error, not GENERALIZED_TIME");
+        CI_MSG("Error, not GENERALIZED_TIME");
         ret = 0;
     }
     if (ret == 1) {
@@ -3062,52 +3062,52 @@ int wolfSSL_ASN1_GENERALIZEDTIME_print(WOLFSSL_BIO* bio,
         p = (const char *)(asnTime->data);
 
         /* Print month as a 3 letter string. */
-        if (wolfSSL_BIO_write(bio, MonthStr(p + 4), 3) != 3) {
+        if (cI_BIO_write(bio, MonthStr(p + 4), 3) != 3) {
             ret = 0;
         }
     }
     /* Print space separator. */
-    if ((ret == 1) && (wolfSSL_BIO_write(bio, " ", 1) != 1)) {
+    if ((ret == 1) && (cI_BIO_write(bio, " ", 1) != 1)) {
         ret = 0;
     }
 
     /* Print day. */
-    if ((ret == 1) && (wolfSSL_BIO_write(bio, p + 6, 2) != 2)) {
+    if ((ret == 1) && (cI_BIO_write(bio, p + 6, 2) != 2)) {
         ret = 0;
     }
     /* Print space separator. */
-    if ((ret == 1) && (wolfSSL_BIO_write(bio, " ", 1) != 1)) {
+    if ((ret == 1) && (cI_BIO_write(bio, " ", 1) != 1)) {
         ret = 0;
     }
 
     /* Print hour. */
-    if ((ret == 1) && (wolfSSL_BIO_write(bio, p + 8, 2) != 2)) {
+    if ((ret == 1) && (cI_BIO_write(bio, p + 8, 2) != 2)) {
         ret = 0;
     }
     /* Print time separator - colon. */
-    if ((ret == 1) && (wolfSSL_BIO_write(bio, ":", 1) != 1)) {
+    if ((ret == 1) && (cI_BIO_write(bio, ":", 1) != 1)) {
         ret = 0;
     }
 
     /* Print minutes. */
-    if ((ret == 1) && (wolfSSL_BIO_write(bio, p + 10, 2) != 2)) {
+    if ((ret == 1) && (cI_BIO_write(bio, p + 10, 2) != 2)) {
         ret = 0;
     }
     /* Print time separator - colon. */
-    if ((ret == 1) && (wolfSSL_BIO_write(bio, ":", 1) != 1)) {
+    if ((ret == 1) && (cI_BIO_write(bio, ":", 1) != 1)) {
         ret = 0;
     }
 
     /* Print seconds. */
-    if ((ret == 1) && (wolfSSL_BIO_write(bio, p + 12, 2) != 2)) {
+    if ((ret == 1) && (cI_BIO_write(bio, p + 12, 2) != 2)) {
         ret = 0;
     }
     /* Print space separator. */
-    if ((ret == 1) && (wolfSSL_BIO_write(bio, " ", 1) != 1)) {
+    if ((ret == 1) && (cI_BIO_write(bio, " ", 1) != 1)) {
         ret = 0;
     }
     /* Print year. */
-    if ((ret == 1) && (wolfSSL_BIO_write(bio, p, 4) != 4)) {
+    if ((ret == 1) && (cI_BIO_write(bio, p, 4) != 4)) {
         ret = 0;
     }
 
@@ -3129,16 +3129,16 @@ int wolfSSL_ASN1_GENERALIZEDTIME_print(WOLFSSL_BIO* bio,
  * @return  New empty ASN.1 TIME object on success.
  * @return  NULL when dynamic memory allocation fails.
  */
-WOLFSSL_ASN1_TIME* wolfSSL_ASN1_TIME_new(void)
+CI_ASN1_TIME* cI_ASN1_TIME_new(void)
 {
-    WOLFSSL_ASN1_TIME* ret;
+    CI_ASN1_TIME* ret;
 
     /* Allocate a new ASN.1 TYPE object. */
-    ret = (WOLFSSL_ASN1_TIME*)XMALLOC(sizeof(WOLFSSL_ASN1_TIME), NULL,
+    ret = (CI_ASN1_TIME*)XMALLOC(sizeof(CI_ASN1_TIME), NULL,
         DYNAMIC_TYPE_OPENSSL);
     if (ret != NULL) {
         /* Clear out fields. */
-        XMEMSET(ret, 0, sizeof(WOLFSSL_ASN1_TIME));
+        XMEMSET(ret, 0, sizeof(CI_ASN1_TIME));
     }
 
     return ret;
@@ -3148,13 +3148,13 @@ WOLFSSL_ASN1_TIME* wolfSSL_ASN1_TIME_new(void)
  *
  * @param [in, out] t  ASN.1 TIME object.
  */
-void wolfSSL_ASN1_TIME_free(WOLFSSL_ASN1_TIME* t)
+void cI_ASN1_TIME_free(CI_ASN1_TIME* t)
 {
     /* Dispose of ASN.1 TIME object. */
     XFREE(t, NULL, DYNAMIC_TYPE_OPENSSL);
 }
 
-#ifndef NO_WOLFSSL_STUB
+#ifndef NO_CI_STUB
 /* Set the Unix time GMT into ASN.1 TIME object.
  *
  * Not implemented.
@@ -3163,14 +3163,14 @@ void wolfSSL_ASN1_TIME_free(WOLFSSL_ASN1_TIME* t)
  * @param [in]      t   Unix time GMT.
  * @return  An ASN.1 TIME object.
  */
-WOLFSSL_ASN1_TIME *wolfSSL_ASN1_TIME_set(WOLFSSL_ASN1_TIME *a, time_t t)
+CI_ASN1_TIME *cI_ASN1_TIME_set(CI_ASN1_TIME *a, time_t t)
 {
-    WOLFSSL_STUB("wolfSSL_ASN1_TIME_set");
+    CI_STUB("cI_ASN1_TIME_set");
     (void)a;
     (void)t;
     return a;
 }
-#endif /* !NO_WOLFSSL_STUB */
+#endif /* !NO_CI_STUB */
 
 /* Convert time to Unix time (GMT).
  *
@@ -3182,7 +3182,7 @@ WOLFSSL_ASN1_TIME *wolfSSL_ASN1_TIME_set(WOLFSSL_ASN1_TIME *a, time_t t)
  * @param [in] year    Year including century. ie: 1991, 2023, 2048.
  * @return  Seconds since 00:00:00 01/01/1970 for the time passed in.
  */
-static long long wolfssl_time_to_unix_time(int sec, int minute, int hour,
+static long long ci_time_to_unix_time(int sec, int minute, int hour,
     int mday, int mon, int year)
 {
     /* Number of cumulative days from the previous months, starting from
@@ -3213,7 +3213,7 @@ static long long wolfssl_time_to_unix_time(int sec, int minute, int hour,
  * @return  1 on success.
  * @return  0 when conversion of time fails.
  */
-static int wolfssl_asn1_time_to_secs(const WOLFSSL_ASN1_TIME* t,
+static int ci_asn1_time_to_secs(const CI_ASN1_TIME* t,
     long long* secs)
 {
     int ret = 1;
@@ -3221,15 +3221,15 @@ static int wolfssl_asn1_time_to_secs(const WOLFSSL_ASN1_TIME* t,
     struct tm *tmGmt = &tm_s;
 
     /* Convert ASN.1 TIME to broken-down time. NULL treated as current time. */
-    ret = wolfSSL_ASN1_TIME_to_tm(t, tmGmt);
+    ret = cI_ASN1_TIME_to_tm(t, tmGmt);
     if (ret != 1) {
-        WOLFSSL_MSG("Failed to convert from time to struct tm.");
+        CI_MSG("Failed to convert from time to struct tm.");
     }
     else {
-        /* We use wolfssl_time_to_unix_time here instead of XMKTIME to avoid the
+        /* We use ci_time_to_unix_time here instead of XMKTIME to avoid the
          * Year 2038 problem on platforms where time_t is 32 bits. struct tm
          * stores the year as years since 1900, so we add 1900 to the year. */
-        *secs = wolfssl_time_to_unix_time(tmGmt->tm_sec, tmGmt->tm_min,
+        *secs = ci_time_to_unix_time(tmGmt->tm_sec, tmGmt->tm_min,
             tmGmt->tm_hour, tmGmt->tm_mday, tmGmt->tm_mon,
             tmGmt->tm_year + 1900);
     }
@@ -3247,20 +3247,20 @@ static int wolfssl_asn1_time_to_secs(const WOLFSSL_ASN1_TIME* t,
  * @return  0 when days or secs is NULL.
  * @return  0 when conversion of time fails.
  */
-int wolfSSL_ASN1_TIME_diff(int *days, int *secs, const WOLFSSL_ASN1_TIME *from,
-    const WOLFSSL_ASN1_TIME *to)
+int cI_ASN1_TIME_diff(int *days, int *secs, const CI_ASN1_TIME *from,
+    const CI_ASN1_TIME *to)
 {
     int ret = 1;
 
-    WOLFSSL_ENTER("wolfSSL_ASN1_TIME_diff");
+    CI_ENTER("cI_ASN1_TIME_diff");
 
     /* Validate parameters. */
     if (days == NULL) {
-        WOLFSSL_MSG("days is NULL");
+        CI_MSG("days is NULL");
         ret = 0;
     }
     if ((ret == 1) && (secs == NULL)) {
-        WOLFSSL_MSG("secs is NULL");
+        CI_MSG("secs is NULL");
         ret = 0;
     }
 
@@ -3273,9 +3273,9 @@ int wolfSSL_ASN1_TIME_diff(int *days, int *secs, const WOLFSSL_ASN1_TIME *from,
         long long fromSecs;
         long long toSecs = 0;
 
-        ret = wolfssl_asn1_time_to_secs(from, &fromSecs);
+        ret = ci_asn1_time_to_secs(from, &fromSecs);
         if (ret == 1) {
-            ret = wolfssl_asn1_time_to_secs(to, &toSecs);
+            ret = ci_asn1_time_to_secs(to, &toSecs);
         }
         if (ret == 1) {
             long long diffSecs = toSecs - fromSecs;
@@ -3296,18 +3296,18 @@ int wolfSSL_ASN1_TIME_diff(int *days, int *secs, const WOLFSSL_ASN1_TIME *from,
  * @return Positive value when a is greater than b.
  * @return -2 when a or b is invalid.
  */
-int wolfSSL_ASN1_TIME_compare(const WOLFSSL_ASN1_TIME *a,
-    const WOLFSSL_ASN1_TIME *b)
+int cI_ASN1_TIME_compare(const CI_ASN1_TIME *a,
+    const CI_ASN1_TIME *b)
 {
     int ret;
     int days;
     int secs;
 
-    WOLFSSL_ENTER("wolfSSL_ASN1_TIME_compare");
+    CI_ENTER("cI_ASN1_TIME_compare");
 
     /* Calculate difference in time between a and b. */
-    if (wolfSSL_ASN1_TIME_diff(&days, &secs, a, b) != 1) {
-        WOLFSSL_MSG("Failed to get time difference.");
+    if (cI_ASN1_TIME_diff(&days, &secs, a, b) != 1) {
+        CI_MSG("Failed to get time difference.");
         ret = -2;
     }
     else if (days == 0 && secs == 0) {
@@ -3318,12 +3318,12 @@ int wolfSSL_ASN1_TIME_compare(const WOLFSSL_ASN1_TIME *a,
         /* a is before b. */
         ret = -1;
     }
-    /* Assume wolfSSL_ASN1_TIME_diff creates coherent values. */
+    /* Assume cI_ASN1_TIME_diff creates coherent values. */
     else {
         ret = 1;
     }
 
-    WOLFSSL_LEAVE("wolfSSL_ASN1_TIME_compare", ret);
+    CI_LEAVE("cI_ASN1_TIME_compare", ret);
 
     return ret;
 }
@@ -3339,28 +3339,28 @@ int wolfSSL_ASN1_TIME_compare(const WOLFSSL_ASN1_TIME *a,
  * @return  NULL when formatting time fails.
  * @return  NULL when dynamic memory allocation fails.
  */
-WOLFSSL_ASN1_TIME* wolfSSL_ASN1_TIME_adj(WOLFSSL_ASN1_TIME* a, time_t t,
+CI_ASN1_TIME* cI_ASN1_TIME_adj(CI_ASN1_TIME* a, time_t t,
     int offset_day, long offset_sec)
 {
-    WOLFSSL_ASN1_TIME* ret = NULL;
+    CI_ASN1_TIME* ret = NULL;
     const time_t sec_per_day = 24*60*60;
     int time_get;
     char time_str[MAX_TIME_STRING_SZ];
     time_t offset_day_sec = offset_day * sec_per_day;
     time_t t_adj          = t + offset_day_sec + offset_sec;
 
-    WOLFSSL_ENTER("wolfSSL_ASN1_TIME_adj");
+    CI_ENTER("cI_ASN1_TIME_adj");
 
     /* Get time string as either UTC or GeneralizedTime. */
     time_get = GetFormattedTime(&t_adj, (byte*)time_str, MAX_TIME_STRING_SZ);
     if (time_get > 0) {
         ret = a;
         if (ret == NULL) {
-            ret = wolfSSL_ASN1_TIME_new();
+            ret = cI_ASN1_TIME_new();
         }
         /* Set the string into the ASN.1 TIME object. */
-        if ((wolfSSL_ASN1_TIME_set_string(ret, time_str) != 1) && (ret != a)) {
-            wolfSSL_ASN1_TIME_free(ret);
+        if ((cI_ASN1_TIME_set_string(ret, time_str) != 1) && (ret != a)) {
+            cI_ASN1_TIME_free(ret);
             ret = NULL;
         }
     }
@@ -3377,11 +3377,11 @@ WOLFSSL_ASN1_TIME* wolfSSL_ASN1_TIME_adj(WOLFSSL_ASN1_TIME* a, time_t t,
  * @return  Length of data on success.
  * @return  0 when t is NULL or no time set.
  */
-int wolfSSL_ASN1_TIME_get_length(const WOLFSSL_ASN1_TIME *t)
+int cI_ASN1_TIME_get_length(const CI_ASN1_TIME *t)
 {
     int len = 0;
 
-    WOLFSSL_ENTER("wolfSSL_ASN1_TIME_get_length");
+    CI_ENTER("cI_ASN1_TIME_get_length");
 
     if (t != NULL) {
         len = t->length;
@@ -3398,11 +3398,11 @@ int wolfSSL_ASN1_TIME_get_length(const WOLFSSL_ASN1_TIME *t)
  * @return  Data buffer on success.
  * @return  NULL when t is NULL.
  */
-unsigned char* wolfSSL_ASN1_TIME_get_data(const WOLFSSL_ASN1_TIME *t)
+unsigned char* cI_ASN1_TIME_get_data(const CI_ASN1_TIME *t)
 {
     unsigned char* data = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_ASN1_TIME_get_data");
+    CI_ENTER("cI_ASN1_TIME_get_data");
 
     if (t != NULL) {
         data = (unsigned char*)t->data;
@@ -3417,15 +3417,15 @@ unsigned char* wolfSSL_ASN1_TIME_get_data(const WOLFSSL_ASN1_TIME *t)
  * @return  1 on success.
  * @return  0 when format invalid.
  */
-int wolfSSL_ASN1_TIME_check(const WOLFSSL_ASN1_TIME* a)
+int cI_ASN1_TIME_check(const CI_ASN1_TIME* a)
 {
     int ret = 1;
     char buf[MAX_TIME_STRING_SZ];
 
-    WOLFSSL_ENTER("wolfSSL_ASN1_TIME_check");
+    CI_ENTER("cI_ASN1_TIME_check");
 
     /* If can convert to human readable then format good. */
-    if (wolfSSL_ASN1_TIME_to_string((WOLFSSL_ASN1_TIME*)a, buf,
+    if (cI_ASN1_TIME_to_string((CI_ASN1_TIME*)a, buf,
             MAX_TIME_STRING_SZ) == NULL) {
         ret = 0;
     }
@@ -3443,22 +3443,22 @@ int wolfSSL_ASN1_TIME_check(const WOLFSSL_ASN1_TIME* a)
  * @return  0 when str is NULL.
  * @return  0 when str is not formatted correctly.
  */
-int wolfSSL_ASN1_TIME_set_string(WOLFSSL_ASN1_TIME *t, const char *str)
+int cI_ASN1_TIME_set_string(CI_ASN1_TIME *t, const char *str)
 {
     int ret = 1;
     int slen = 0;
 
-    WOLFSSL_ENTER("wolfSSL_ASN1_TIME_set_string");
+    CI_ENTER("cI_ASN1_TIME_set_string");
 
     if (str == NULL) {
-        WOLFSSL_MSG("Bad parameter");
+        CI_MSG("Bad parameter");
         ret = 0;
     }
     if (ret == 1) {
         /* Get length of string including NUL terminator. */
         slen = (int)XSTRLEN(str) + 1;
         if (slen > CTC_DATE_SIZE) {
-            WOLFSSL_MSG("Date string too long");
+            CI_MSG("Date string too long");
             ret = 0;
         }
     }
@@ -3483,21 +3483,21 @@ int wolfSSL_ASN1_TIME_set_string(WOLFSSL_ASN1_TIME *t, const char *str)
  * @return  NULL when t is NULL or t has wrong ASN.1 type.
  * @return  NULL when dynamic memory allocation fails.
  */
-WOLFSSL_ASN1_TIME* wolfSSL_ASN1_TIME_to_generalizedtime(WOLFSSL_ASN1_TIME *t,
-    WOLFSSL_ASN1_TIME **out)
+CI_ASN1_TIME* cI_ASN1_TIME_to_generalizedtime(CI_ASN1_TIME *t,
+    CI_ASN1_TIME **out)
 {
-    WOLFSSL_ASN1_TIME *ret = NULL;
+    CI_ASN1_TIME *ret = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_ASN1_TIME_to_generalizedtime");
+    CI_ENTER("cI_ASN1_TIME_to_generalizedtime");
 
     /* Validate parameters. */
     if (t == NULL) {
-        WOLFSSL_MSG("Invalid ASN_TIME value");
+        CI_MSG("Invalid ASN_TIME value");
     }
     /* Ensure ASN.1 type is one that is supported. */
     else if ((t->type != V_ASN1_UTCTIME) &&
              (t->type != V_ASN1_GENERALIZEDTIME)) {
-        WOLFSSL_MSG("Invalid ASN_TIME type.");
+        CI_MSG("Invalid ASN_TIME type.");
     }
     /* Check for ASN.1 GENERALIZED TIME object being passed in. */
     else if ((out != NULL) && (*out != NULL)) {
@@ -3506,9 +3506,9 @@ WOLFSSL_ASN1_TIME* wolfSSL_ASN1_TIME_to_generalizedtime(WOLFSSL_ASN1_TIME *t,
     }
     else {
         /* Create a new ASN.1 GENERALIZED TIME object. */
-        ret = wolfSSL_ASN1_TIME_new();
+        ret = cI_ASN1_TIME_new();
         if (ret == NULL) {
-            WOLFSSL_MSG("memory alloc failed.");
+            CI_MSG("memory alloc failed.");
         }
     }
 
@@ -3547,14 +3547,14 @@ WOLFSSL_ASN1_TIME* wolfSSL_ASN1_TIME_to_generalizedtime(WOLFSSL_ASN1_TIME *t,
     return ret;
 }
 
-WOLFSSL_ASN1_TIME* wolfSSL_ASN1_UTCTIME_set(WOLFSSL_ASN1_TIME *s, time_t t)
+CI_ASN1_TIME* cI_ASN1_UTCTIME_set(CI_ASN1_TIME *s, time_t t)
 {
-    WOLFSSL_ASN1_TIME* ret = s;
+    CI_ASN1_TIME* ret = s;
 
-    WOLFSSL_ENTER("wolfSSL_ASN1_UTCTIME_set");
+    CI_ENTER("cI_ASN1_UTCTIME_set");
 
     if (ret == NULL) {
-        ret = wolfSSL_ASN1_TIME_new();
+        ret = cI_ASN1_TIME_new();
         if (ret == NULL)
             return NULL;
     }
@@ -3563,7 +3563,7 @@ WOLFSSL_ASN1_TIME* wolfSSL_ASN1_UTCTIME_set(WOLFSSL_ASN1_TIME *s, time_t t)
     if (ret->length + 1 != ASN_UTC_TIME_SIZE) {
         /* Either snprintf error or t can't be represented in UTC format */
         if (ret != s)
-            wolfSSL_ASN1_TIME_free(ret);
+            cI_ASN1_TIME_free(ret);
         ret = NULL;
     }
     else {
@@ -3575,7 +3575,7 @@ WOLFSSL_ASN1_TIME* wolfSSL_ASN1_UTCTIME_set(WOLFSSL_ASN1_TIME *s, time_t t)
 
 #endif /* OPENSSL_EXTRA */
 
-#if defined(WOLFSSL_MYSQL_COMPATIBLE) || defined(OPENSSL_EXTRA)
+#if defined(CI_MYSQL_COMPATIBLE) || defined(OPENSSL_EXTRA)
 /* Get string from ASN.1 TIME object.
  *
  * Not an OpenSSL compatibility API.
@@ -3588,19 +3588,19 @@ WOLFSSL_ASN1_TIME* wolfSSL_ASN1_UTCTIME_set(WOLFSSL_ASN1_TIME *s, time_t t)
  * @return  NULL when ASN.1 TIME length is larger than len.
  * @return  NULL when internal time format not valid.
  */
-char* wolfSSL_ASN1_TIME_to_string(WOLFSSL_ASN1_TIME* t, char* buf, int len)
+char* cI_ASN1_TIME_to_string(CI_ASN1_TIME* t, char* buf, int len)
 {
-    WOLFSSL_ENTER("wolfSSL_ASN1_TIME_to_string");
+    CI_ENTER("cI_ASN1_TIME_to_string");
 
     /* Validate parameters. */
     if ((t == NULL) || (buf == NULL) || (len < 5)) {
-        WOLFSSL_MSG("Bad argument");
+        CI_MSG("Bad argument");
         buf = NULL;
     }
 
     /* Check internal length against passed in length. */
     if ((buf != NULL) && (t->length > len)) {
-        WOLFSSL_MSG("Length of date is longer then buffer");
+        CI_MSG("Length of date is longer then buffer");
         buf = NULL;
     }
 
@@ -3624,18 +3624,18 @@ char* wolfSSL_ASN1_TIME_to_string(WOLFSSL_ASN1_TIME* t, char* buf, int len)
  * @return  0 when length is too short for a UTC TIME.
  * @return  0 when not ZULU time.
  */
-static int wolfssl_utctime_year(const unsigned char* str, int len, int* year)
+static int ci_utctime_year(const unsigned char* str, int len, int* year)
 {
     int ret = 1;
 
     /* Check minimal length for UTC TIME. */
     if (len < UTCTIME_LEN) {
-        WOLFSSL_MSG("WOLFSSL_ASN1_TIME buffer length is invalid.");
+        CI_MSG("CI_ASN1_TIME buffer length is invalid.");
         ret = 0;
     }
     /* Only support ZULU time. */
     if ((ret == 1) && (str[UTCTIME_LEN - 1] != 'Z')) {
-        WOLFSSL_MSG("Expecting UTC time.");
+        CI_MSG("Expecting UTC time.");
         ret = 0;
     }
 
@@ -3666,17 +3666,17 @@ static int wolfssl_utctime_year(const unsigned char* str, int len, int* year)
  * @return  0 when length is too short for a GENERALIZED TIME.
  * @return  0 when not ZULU time.
  */
-static int wolfssl_gentime_year(const unsigned char* str, int len, int* year)
+static int ci_gentime_year(const unsigned char* str, int len, int* year)
 {
     int ret = 1;
 
     /* Check minimal length for GENERALIZED TIME. */
     if (len < GENTIME_LEN) {
-        WOLFSSL_MSG("WOLFSSL_ASN1_TIME buffer length is invalid.");
+        CI_MSG("CI_ASN1_TIME buffer length is invalid.");
         ret = 0;
     }
     if ((ret == 1) && (str[GENTIME_LEN - 1] != 'Z')) {
-        WOLFSSL_MSG("Expecting Generalized time.");
+        CI_MSG("Expecting Generalized time.");
         ret = 0;
     }
 
@@ -3702,7 +3702,7 @@ static int wolfssl_gentime_year(const unsigned char* str, int len, int* year)
  * @return  1 on success.
  * @return  0 when string format is invalid.
  */
-static int wolfssl_asn1_time_to_tm(const WOLFSSL_ASN1_TIME* asnTime,
+static int ci_asn1_time_to_tm(const CI_ASN1_TIME* asnTime,
     struct tm* tm)
 {
     int ret = 1;
@@ -3716,11 +3716,11 @@ static int wolfssl_asn1_time_to_tm(const WOLFSSL_ASN1_TIME* asnTime,
 #endif
 
     /* Get the string buffer - fixed array, can't fail. */
-    asn1TimeBuf = wolfSSL_ASN1_TIME_get_data(asnTime);
+    asn1TimeBuf = cI_ASN1_TIME_get_data(asnTime);
     /* Get the length of the string. */
-    asn1TimeBufLen = wolfSSL_ASN1_TIME_get_length(asnTime);
+    asn1TimeBufLen = cI_ASN1_TIME_get_length(asnTime);
     if (asn1TimeBufLen <= 0) {
-        WOLFSSL_MSG("Failed to get WOLFSSL_ASN1_TIME buffer length.");
+        CI_MSG("Failed to get CI_ASN1_TIME buffer length.");
         ret = 0;
     }
     if (ret == 1) {
@@ -3730,7 +3730,7 @@ static int wolfssl_asn1_time_to_tm(const WOLFSSL_ASN1_TIME* asnTime,
         if (asnTime->type == V_ASN1_UTCTIME) {
             /* Get year from UTC TIME string. */
             int tm_year;
-            if ((ret = wolfssl_utctime_year(asn1TimeBuf, asn1TimeBufLen,
+            if ((ret = ci_utctime_year(asn1TimeBuf, asn1TimeBufLen,
                     &tm_year)) == 1) {
                 tm->tm_year = tm_year;
                 /* Month starts after year - 2 characters. */
@@ -3740,7 +3740,7 @@ static int wolfssl_asn1_time_to_tm(const WOLFSSL_ASN1_TIME* asnTime,
         else if (asnTime->type == V_ASN1_GENERALIZEDTIME) {
             /* Get year from GENERALIZED TIME string. */
             int tm_year;
-            if ((ret = wolfssl_gentime_year(asn1TimeBuf, asn1TimeBufLen,
+            if ((ret = ci_gentime_year(asn1TimeBuf, asn1TimeBufLen,
                     &tm_year)) == 1) {
                 tm->tm_year = tm_year;
                 /* Month starts after year - 4 characters. */
@@ -3749,7 +3749,7 @@ static int wolfssl_asn1_time_to_tm(const WOLFSSL_ASN1_TIME* asnTime,
         }
         else {
             /* No other time formats known. */
-            WOLFSSL_MSG("asnTime->type is invalid.");
+            CI_MSG("asnTime->type is invalid.");
             ret = 0;
         }
      }
@@ -3789,7 +3789,7 @@ static int wolfssl_asn1_time_to_tm(const WOLFSSL_ASN1_TIME* asnTime,
  * @return  0 when get current time fails.
  * @return  0 when converting Unix time to broken-down time fails.
  */
-static int wolfssl_get_current_time_tm(struct tm* tm)
+static int ci_get_current_time_tm(struct tm* tm)
 {
     int ret = 1;
     time_t currentTime;
@@ -3805,14 +3805,14 @@ static int wolfssl_get_current_time_tm(struct tm* tm)
 
     /* Must have a pointer to return result into. */
     if (tm == NULL) {
-        WOLFSSL_MSG("asnTime and tm are both NULL");
+        CI_MSG("asnTime and tm are both NULL");
         ret = 0;
     }
     if (ret == 1) {
         /* Get current Unix Time GMT. */
         currentTime = wc_Time(0);
         if (currentTime <= 0) {
-            WOLFSSL_MSG("Failed to get current time.");
+            CI_MSG("Failed to get current time.");
             ret = 0;
         }
     }
@@ -3820,7 +3820,7 @@ static int wolfssl_get_current_time_tm(struct tm* tm)
         /* Convert Unix Time GMT into broken-down time. */
         tmpTs = XGMTIME(&currentTime, tmpTs);
         if (tmpTs == NULL) {
-            WOLFSSL_MSG("Failed to convert current time to UTC.");
+            CI_MSG("Failed to convert current time to UTC.");
             ret = 0;
         }
     }
@@ -3843,23 +3843,23 @@ static int wolfssl_get_current_time_tm(struct tm* tm)
  * @return  0 getting current time fails.
  * @return  0 when internal time string is invalid.
  */
-int wolfSSL_ASN1_TIME_to_tm(const WOLFSSL_ASN1_TIME* asnTime, struct tm* tm)
+int cI_ASN1_TIME_to_tm(const CI_ASN1_TIME* asnTime, struct tm* tm)
 {
     int ret = 1;
 
-    WOLFSSL_ENTER("wolfSSL_ASN1_TIME_to_tm");
+    CI_ENTER("cI_ASN1_TIME_to_tm");
 
     /* If asnTime is NULL, then the current time is converted. */
     if (asnTime == NULL) {
-        ret = wolfssl_get_current_time_tm(tm);
+        ret = ci_get_current_time_tm(tm);
     }
     /* If tm is NULL this function performs a format check on asnTime only. */
     else if (tm == NULL) {
-        ret = wolfSSL_ASN1_TIME_check(asnTime);
+        ret = cI_ASN1_TIME_check(asnTime);
     }
     else {
         /* Convert ASN.1 TIME to broken-down time. */
-        ret = wolfssl_asn1_time_to_tm(asnTime, tm);
+        ret = ci_asn1_time_to_tm(asnTime, tm);
     }
 
     return ret;
@@ -3875,15 +3875,15 @@ int wolfSSL_ASN1_TIME_to_tm(const WOLFSSL_ASN1_TIME* asnTime, struct tm* tm)
  * @return  0 when creating human readable string fails.
  * @return  0 when writing to BIO fails.
  */
-int wolfSSL_ASN1_TIME_print(WOLFSSL_BIO* bio, const WOLFSSL_ASN1_TIME* asnTime)
+int cI_ASN1_TIME_print(CI_BIO* bio, const CI_ASN1_TIME* asnTime)
 {
     int  ret = 1;
 
-    WOLFSSL_ENTER("wolfSSL_ASN1_TIME_print");
+    CI_ENTER("cI_ASN1_TIME_print");
 
     /* Validate parameters. */
     if ((bio == NULL) || (asnTime == NULL)) {
-        WOLFSSL_MSG("NULL function argument");
+        CI_MSG("NULL function argument");
         ret = 0;
     }
 
@@ -3892,7 +3892,7 @@ int wolfSSL_ASN1_TIME_print(WOLFSSL_BIO* bio, const WOLFSSL_ASN1_TIME* asnTime)
         int len;
 
         /* Create human readable string. */
-        if (wolfSSL_ASN1_TIME_to_string((WOLFSSL_ASN1_TIME*)asnTime, buf,
+        if (cI_ASN1_TIME_to_string((CI_ASN1_TIME*)asnTime, buf,
                 sizeof(buf)) == NULL) {
             /* Write out something anyway but return error. */
             XMEMSET(buf, 0, MAX_TIME_STRING_SZ);
@@ -3902,8 +3902,8 @@ int wolfSSL_ASN1_TIME_print(WOLFSSL_BIO* bio, const WOLFSSL_ASN1_TIME* asnTime)
 
         /* Write out string. */
         len = (int)XSTRLEN(buf);
-        if (wolfSSL_BIO_write(bio, buf, len) != len) {
-            WOLFSSL_MSG("Unable to write to bio");
+        if (cI_BIO_write(bio, buf, len) != len) {
+            CI_MSG("Unable to write to bio");
             ret = 0;
         }
     }
@@ -3912,7 +3912,7 @@ int wolfSSL_ASN1_TIME_print(WOLFSSL_BIO* bio, const WOLFSSL_ASN1_TIME* asnTime)
 }
 #endif /* !NO_BIO */
 
-#endif /* WOLFSSL_MYSQL_COMPATIBLE || OPENSSL_EXTRA */
+#endif /* CI_MYSQL_COMPATIBLE || OPENSSL_EXTRA */
 
 #ifdef OPENSSL_EXTRA
 
@@ -3927,11 +3927,11 @@ int wolfSSL_ASN1_TIME_print(WOLFSSL_BIO* bio, const WOLFSSL_ASN1_TIME* asnTime)
  * @return  0 when creating human readable string fails.
  * @return  0 when writing to BIO fails.
  */
-int wolfSSL_ASN1_UTCTIME_print(WOLFSSL_BIO* bio, const WOLFSSL_ASN1_UTCTIME* a)
+int cI_ASN1_UTCTIME_print(CI_BIO* bio, const CI_ASN1_UTCTIME* a)
 {
     int ret = 1;
 
-    WOLFSSL_ENTER("wolfSSL_ASN1_UTCTIME_print");
+    CI_ENTER("cI_ASN1_UTCTIME_print");
 
     /* Validate parameters. */
     if ((bio == NULL) || (a == NULL)) {
@@ -3939,13 +3939,13 @@ int wolfSSL_ASN1_UTCTIME_print(WOLFSSL_BIO* bio, const WOLFSSL_ASN1_UTCTIME* a)
     }
     /* Validate ASN.1 UTC TIME object is of type UTC_TIME. */
     if ((ret == 1) && (a->type != V_ASN1_UTCTIME)) {
-        WOLFSSL_MSG("Error, not UTC_TIME");
+        CI_MSG("Error, not UTC_TIME");
         ret = 0;
     }
 
     if (ret == 1) {
         /* Use generic time printing function to do work. */
-        ret = wolfSSL_ASN1_TIME_print(bio, a);
+        ret = cI_ASN1_TIME_print(bio, a);
     }
 
     return ret;
@@ -3960,7 +3960,7 @@ int wolfSSL_ASN1_UTCTIME_print(WOLFSSL_BIO* bio, const WOLFSSL_ASN1_UTCTIME* a)
  * ASN1_TYPE APIs
  ******************************************************************************/
 
-#if defined(OPENSSL_EXTRA) || defined(WOLFSSL_WPAS_SMALL)
+#if defined(OPENSSL_EXTRA) || defined(CI_WPAS_SMALL)
 
 /**
  * Allocate a new ASN.1 TYPE object.
@@ -3968,16 +3968,16 @@ int wolfSSL_ASN1_UTCTIME_print(WOLFSSL_BIO* bio, const WOLFSSL_ASN1_UTCTIME* a)
  * @return  New empty ASN.1 TYPE object on success.
  * @return  NULL when dynamic memory allocation fails.
  */
-WOLFSSL_ASN1_TYPE* wolfSSL_ASN1_TYPE_new(void)
+CI_ASN1_TYPE* cI_ASN1_TYPE_new(void)
 {
-    WOLFSSL_ASN1_TYPE* ret;
+    CI_ASN1_TYPE* ret;
 
     /* Allocate a new ASN.1 TYPE object. */
-    ret = (WOLFSSL_ASN1_TYPE*)XMALLOC(sizeof(WOLFSSL_ASN1_TYPE), NULL,
+    ret = (CI_ASN1_TYPE*)XMALLOC(sizeof(CI_ASN1_TYPE), NULL,
         DYNAMIC_TYPE_OPENSSL);
     if (ret != NULL) {
         /* Clear out fields. */
-        XMEMSET(ret, 0, sizeof(WOLFSSL_ASN1_TYPE));
+        XMEMSET(ret, 0, sizeof(CI_ASN1_TYPE));
     }
 
     return ret;
@@ -3987,22 +3987,22 @@ WOLFSSL_ASN1_TYPE* wolfSSL_ASN1_TYPE_new(void)
  *
  * @param [in, out] at  ASN.1 TYPE object.
  */
-static void wolfssl_asn1_type_free_value(WOLFSSL_ASN1_TYPE* at)
+static void ci_asn1_type_free_value(CI_ASN1_TYPE* at)
 {
     switch (at->type) {
         case V_ASN1_NULL:
             break;
         case V_ASN1_OBJECT:
-            wolfSSL_ASN1_OBJECT_free(at->value.object);
+            cI_ASN1_OBJECT_free(at->value.object);
             break;
         case V_ASN1_UTCTIME:
         #if !defined(NO_ASN_TIME) && defined(OPENSSL_EXTRA)
-            wolfSSL_ASN1_TIME_free(at->value.utctime);
+            cI_ASN1_TIME_free(at->value.utctime);
         #endif
             break;
         case V_ASN1_GENERALIZEDTIME:
         #if !defined(NO_ASN_TIME) && defined(OPENSSL_EXTRA)
-            wolfSSL_ASN1_TIME_free(at->value.generalizedtime);
+            cI_ASN1_TIME_free(at->value.generalizedtime);
         #endif
             break;
         case V_ASN1_UTF8STRING:
@@ -4011,7 +4011,7 @@ static void wolfssl_asn1_type_free_value(WOLFSSL_ASN1_TYPE* at)
         case V_ASN1_IA5STRING:
         case V_ASN1_UNIVERSALSTRING:
         case V_ASN1_SEQUENCE:
-            wolfSSL_ASN1_STRING_free(at->value.asn1_string);
+            cI_ASN1_STRING_free(at->value.asn1_string);
             break;
         default:
             break;
@@ -4023,46 +4023,46 @@ static void wolfssl_asn1_type_free_value(WOLFSSL_ASN1_TYPE* at)
  *
  * @param [in, out] at  ASN.1 TYPE object.
  */
-void wolfSSL_ASN1_TYPE_free(WOLFSSL_ASN1_TYPE* at)
+void cI_ASN1_TYPE_free(CI_ASN1_TYPE* at)
 {
     if (at != NULL) {
         /* Dispose of value in ASN.1 TYPE object. */
-        wolfssl_asn1_type_free_value(at);
+        ci_asn1_type_free_value(at);
     }
     /* Dispose of ASN.1 TYPE object. */
     XFREE(at, NULL, DYNAMIC_TYPE_OPENSSL);
 }
 
-#endif /* OPENSSL_EXTRA || WOLFSSL_WPAS_SMALL */
+#endif /* OPENSSL_EXTRA || CI_WPAS_SMALL */
 
-#if defined(OPENSSL_ALL) || defined(OPENSSL_EXTRA) || defined(WOLFSSL_WPAS) || \
-    defined(WOLFSSL_WPAS_SMALL)
+#if defined(OPENSSL_ALL) || defined(OPENSSL_EXTRA) || defined(CI_WPAS) || \
+    defined(CI_WPAS_SMALL)
 /**
  * Set ASN.1 TYPE object with a type and value.
  *
  * Type of value for different types:
  *   V_ASN1_NULL            : Value should be NULL.
- *   V_ASN1_OBJECT          : WOLFSSL_ASN1_OBJECT.
- *   V_ASN1_UTCTIME         : WOLFSSL_ASN1_TIME.
- *   V_ASN1_GENERALIZEDTIME : WOLFSSL_ASN1_TIME.
- *   V_ASN1_UTF8STRING      : WOLFSSL_ASN1_STRING.
- *   V_ASN1_PRINTABLESTRING : WOLFSSL_ASN1_STRING.
- *   V_ASN1_T61STRING       : WOLFSSL_ASN1_STRING.
- *   V_ASN1_IA5STRING       : WOLFSSL_ASN1_STRING.
- *   V_ASN1_UNINVERSALSTRING: WOLFSSL_ASN1_STRING.
- *   V_ASN1_SEQUENCE        : WOLFSSL_ASN1_STRING.
+ *   V_ASN1_OBJECT          : CI_ASN1_OBJECT.
+ *   V_ASN1_UTCTIME         : CI_ASN1_TIME.
+ *   V_ASN1_GENERALIZEDTIME : CI_ASN1_TIME.
+ *   V_ASN1_UTF8STRING      : CI_ASN1_STRING.
+ *   V_ASN1_PRINTABLESTRING : CI_ASN1_STRING.
+ *   V_ASN1_T61STRING       : CI_ASN1_STRING.
+ *   V_ASN1_IA5STRING       : CI_ASN1_STRING.
+ *   V_ASN1_UNINVERSALSTRING: CI_ASN1_STRING.
+ *   V_ASN1_SEQUENCE        : CI_ASN1_STRING.
  *
  * @param [in, out] a      ASN.1 TYPE object to set.
  * @param [in]      type   ASN.1 type of value.
  * @param [in]      value  Value to store.
  */
-void wolfSSL_ASN1_TYPE_set(WOLFSSL_ASN1_TYPE *a, int type, void *value)
+void cI_ASN1_TYPE_set(CI_ASN1_TYPE *a, int type, void *value)
 {
     if (a != NULL) {
         switch (type) {
             case V_ASN1_NULL:
                 if (value != NULL) {
-                    WOLFSSL_MSG("NULL tag meant to be always empty!");
+                    CI_MSG("NULL tag meant to be always empty!");
                     /* No way to return error - value will not be used. */
                 }
                 FALL_THROUGH;
@@ -4076,22 +4076,22 @@ void wolfSSL_ASN1_TYPE_set(WOLFSSL_ASN1_TYPE *a, int type, void *value)
             case V_ASN1_UNIVERSALSTRING:
             case V_ASN1_SEQUENCE:
                 /* Dispose of any value currently set. */
-                wolfssl_asn1_type_free_value(a);
+                ci_asn1_type_free_value(a);
                 /* Assign anonymously typed input to anonymously typed field. */
                 a->value.ptr = (char *)value;
                 /* Set the type required. */
                 a->type = type;
                 break;
             default:
-                WOLFSSL_MSG("Unknown or unsupported ASN1_TYPE");
+                CI_MSG("Unknown or unsupported ASN1_TYPE");
                 /* No way to return error. */
         }
     }
 }
 
-#endif /* OPENSSL_ALL || OPENSSL_EXTRA || WOLFSSL_WPAS */
+#endif /* OPENSSL_ALL || OPENSSL_EXTRA || CI_WPAS */
 
 #endif /* !NO_ASN */
 
-#endif /* !WOLFSSL_SSL_ASN1_INCLUDED */
+#endif /* !CI_SSL_ASN1_INCLUDED */
 

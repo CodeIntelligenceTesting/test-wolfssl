@@ -1,6 +1,6 @@
 cc_library_shared {
 
-    name: "libwolfssl",
+    name: "libci",
 
     arch: {
         arm: {
@@ -14,18 +14,18 @@ cc_library_shared {
     export_include_dirs: ["."],
     shared_libs: ["liblog"],
     cflags: [
-        "-DWOLFSSL_USER_SETTINGS",
+        "-DCI_USER_SETTINGS",
         "-Os",
         "-fomit-frame-pointer",
 
-        /* If using WOLFSSL_ARMASM then add these cflags for ARM crypto extensions */
+        /* If using CI_ARMASM then add these cflags for ARM crypto extensions */
         /* "-mcpu=cortex-a73+crypto", */
         /* "-march=armv8-a", */
         /* "-mstrict-align", */
     ],
     include_dirs: [
-        "external/wolfssl/wolfssl",
-        "external/wolfssl",
+        "external/ci/ci",
+        "external/ci",
     ],
 
     srcs: [

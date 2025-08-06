@@ -1,15 +1,15 @@
 /* test_main.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -20,11 +20,11 @@
  */
 
 
-#include <wolfssl_simple_demo.h>
+#include <ci_simple_demo.h>
 #include "stdio.h"
 #include "stdint.h"
-#include <wolfssl/wolfcrypt/settings.h>
-#include "wolfssl/wolfcrypt/types.h"
+#include <ci/wolfcrypt/settings.h>
+#include "ci/wolfcrypt/types.h"
 
 #if defined(SIMPLE_TCP_CLIENT) || defined(SIMPLE_TLS_CLIENT) || \
     defined(SIMPLE_TLS_TSIP_CLIENT)
@@ -55,7 +55,7 @@ extern "C" {
 
 #if defined(SIMPLE_TLS_TSIP_CLIENT)
     #include "key_data.h"
-    #include <wolfssl/wolfcrypt/port/Renesas/renesas-tsip-crypt.h>
+    #include <ci/wolfcrypt/port/Renesas/renesas-tsip-crypt.h>
 
     extern const st_key_block_data_t g_key_block_data;
     user_PKCbInfo            guser_PKCbInfo;
@@ -135,7 +135,7 @@ void Close_tcp()
 
 int SetTsiptlsKey()
 {
-#if defined(WOLFSSL_RENESAS_TSIP) && (WOLFSSL_RENESAS_TSIP_VER >=109)
+#if defined(CI_RENESAS_TSIP) && (CI_RENESAS_TSIP_VER >=109)
 
     #if defined(USE_ECC_CERT)
     /* Root CA cert has ECC-P256 public key */
@@ -152,7 +152,7 @@ int SetTsiptlsKey()
             encrypted_user_key_type);
 
 
-#elif defined(WOLFSSL_RENESAS_TSIP) && (WOLFSSL_RENESAS_TSIP_VER < 109)
+#elif defined(CI_RENESAS_TSIP) && (CI_RENESAS_TSIP_VER < 109)
 
         tsip_inform_cert_sign((const byte *)ca_cert_sig);
         tsip_inform_user_keys((byte*)&g_key_block_data.encrypted_session_key,
@@ -184,14 +184,14 @@ void main(void)
 #elif defined(SIMPLE_TLS_TSIP_CLIENT) || defined(SIMPLE_TLS_CLIENT)
     #ifdef USE_ECC_CERT
     const char* cipherlist[] = {
-    #if defined(WOLFSSL_TLS13)
+    #if defined(CI_TLS13)
         "TLS13-AES128-GCM-SHA256",
     #endif
         "ECDHE-ECDSA-AES128-GCM-SHA256",
         "ECDHE-ECDSA-AES128-SHA256"
     };
     int cipherlist_sz;
-    #if defined(WOLFSSL_TLS13)
+    #if defined(CI_TLS13)
         cipherlist_sz = 1;
     #else
         cipherlist_sz = 2;
@@ -199,7 +199,7 @@ void main(void)
 
     #else
     const char* cipherlist[] = {
-    #if defined(WOLFSSL_TLS13)
+    #if defined(CI_TLS13)
         "TLS13-AES128-GCM-SHA256",
     #endif
         "ECDHE-RSA-AES128-GCM-SHA256",
@@ -210,11 +210,11 @@ void main(void)
         "AES256-SHA256"
     };
     int cipherlist_sz;
-    #if defined(WOLFSSL_TLS13)
+    #if defined(CI_TLS13)
         cipherlist_sz = 1;
     #else
         cipherlist_sz = 6;
-    #endif /* WOLFSSL_TLS13 */
+    #endif /* CI_TLS13 */
 
     #endif
 #endif
@@ -267,8 +267,8 @@ void main(void)
         #elif defined(SIMPLE_TLS_CLIENT) || defined(SIMPLE_TLS_TSIP_CLIENT)
             if(cipherlist_sz > 0 ) printf("cipher : %s\n", cipherlist[i]);
 
-           wolfSSL_TLS_client_init(cipherlist[i]);
-           wolfSSL_TLS_client();
+           cI_TLS_client_init(cipherlist[i]);
+           cI_TLS_client();
         #endif
 
         i++;
@@ -283,8 +283,8 @@ void main(void)
 #if defined(SIMPLE_TCP_SERVER)
     simple_tcp_server();
 #else
-    wolfSSL_TLS_server_init();
-    wolfSSL_TLS_server();
+    cI_TLS_server_init();
+    cI_TLS_server();
 #endif
     Close_tcp();
 #elif defined(TSIP_CRYPT_UNIT_TEST)

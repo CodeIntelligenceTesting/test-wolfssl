@@ -1,15 +1,15 @@
 /* tls13.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -31,59 +31,59 @@
  *    Do not enable Pre-Shared Keys.
  * HAVE_KEYING_MATERIAL
  *    Enables exporting keying material based on section 7.5 of RFC 8446.
- * WOLFSSL_ASYNC_CRYPT
+ * CI_ASYNC_CRYPT
  *    Enables the use of asynchronous cryptographic operations.
  *    This is available for ciphers and certificates.
  * HAVE_CHACHA && HAVE_POLY1305
  *    Enables use of CHACHA20-POLY1305 ciphersuites.
- * WOLFSSL_DEBUG_TLS
+ * CI_DEBUG_TLS
  *    Writes out details of TLS 1.3 protocol including handshake message buffers
  *    and key generation input and output.
- * WOLFSSL_EARLY_DATA
+ * CI_EARLY_DATA
  *    Allow 0-RTT Handshake using Early Data extensions and handshake message
- * WOLFSSL_EARLY_DATA_GROUP
+ * CI_EARLY_DATA_GROUP
  *    Group EarlyData message with ClientHello when sending
- * WOLFSSL_NO_SERVER_GROUPS_EXT
+ * CI_NO_SERVER_GROUPS_EXT
  *    Do not send the server's groups in an extension when the server's top
  *    preference is not in client's list.
- * WOLFSSL_POST_HANDSHAKE_AUTH
+ * CI_POST_HANDSHAKE_AUTH
  *    Allow TLS v1.3 code to perform post-handshake authentication of the
  *    client.
- * WOLFSSL_SEND_HRR_COOKIE
+ * CI_SEND_HRR_COOKIE
  *    Send a cookie in hello_retry_request message to enable stateless tracking
  *    of ClientHello replies.
- * WOLFSSL_TLS13
+ * CI_TLS13
  *    Enable TLS 1.3 protocol implementation.
- * WOLFSSL_TLS13_MIDDLEBOX_COMPAT
+ * CI_TLS13_MIDDLEBOX_COMPAT
  *    Enable middlebox compatibility in the TLS 1.3 handshake.
  *    This includes sending ChangeCipherSpec before encrypted messages and
  *    including a session id.
- * WOLFSSL_TLS13_SHA512
+ * CI_TLS13_SHA512
  *    Allow generation of SHA-512 digests in handshake - no ciphersuite
  *    requires SHA-512 at this time.
- * WOLFSSL_TLS13_TICKET_BEFORE_FINISHED
+ * CI_TLS13_TICKET_BEFORE_FINISHED
  *    Allow a NewSessionTicket message to be sent by server before Client's
  *    Finished message.
  *    See TLS v1.3 specification, Section 4.6.1, Paragraph 4 (Note).
- * WOLFSSL_PSK_ONE_ID
+ * CI_PSK_ONE_ID
  *    When only one PSK ID is used and only one call to the PSK callback can
  *    be made per connect.
  *    You cannot use wc_psk_client_cs_callback type callback on client.
- * WOLFSSL_PRIORITIZE_PSK
+ * CI_PRIORITIZE_PSK
  *    During a handshake, prioritize PSK order instead of ciphersuite order.
- * WOLFSSL_CHECK_ALERT_ON_ERR
+ * CI_CHECK_ALERT_ON_ERR
  *    Check for alerts during the handshake in the event of an error.
- * WOLFSSL_NO_CLIENT_CERT_ERROR
+ * CI_NO_CLIENT_CERT_ERROR
  *    Requires client to set a client certificate
- * WOLFSSL_PSK_MULTI_ID_PER_CS
+ * CI_PSK_MULTI_ID_PER_CS
  *    When multiple PSK identities are available for the same cipher suite.
  *    Sets the first byte of the client identity to the count of identities
  *    that have been seen so far for the cipher suite.
- * WOLFSSL_CHECK_SIG_FAULTS
+ * CI_CHECK_SIG_FAULTS
  *    Verifies the ECC signature after signing in case of faults in the
  *    calculation of the signature. Useful when signature fault injection is a
  *    possible attack.
- * WOLFSSL_32BIT_MILLI_TIME
+ * CI_32BIT_MILLI_TIME
  *    Function TimeNowInMilliseconds() returns an unsigned 32-bit value.
  *    Default behavior is to return a signed 64-bit value.
  */
@@ -92,11 +92,11 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
 #ifdef HAVE_SESSION_TICKET
-    #include <wolfssl/wolfcrypt/wc_port.h>
+    #include <ci/wolfcrypt/wc_port.h>
 #endif
 
 #ifndef WOLFCRYPT_ONLY
@@ -106,22 +106,22 @@
 #endif
 
 #if defined(__MACH__) || defined(__FreeBSD__) || \
-    defined(__INCLUDE_NUTTX_CONFIG_H) || defined(WOLFSSL_RIOT_OS)
+    defined(__INCLUDE_NUTTX_CONFIG_H) || defined(CI_RIOT_OS)
 #include <sys/time.h>
 #endif /* __MACH__ || __FreeBSD__ ||
-          __INCLUDE_NUTTX_CONFIG_H || WOLFSSL_RIOT_OS */
+          __INCLUDE_NUTTX_CONFIG_H || CI_RIOT_OS */
 
 
-#include <wolfssl/internal.h>
-#include <wolfssl/error-ssl.h>
-#include <wolfssl/wolfcrypt/asn.h>
-#include <wolfssl/wolfcrypt/dh.h>
-#include <wolfssl/wolfcrypt/kdf.h>
-#include <wolfssl/wolfcrypt/signature.h>
+#include <ci/internal.h>
+#include <ci/error-ssl.h>
+#include <ci/wolfcrypt/asn.h>
+#include <ci/wolfcrypt/dh.h>
+#include <ci/wolfcrypt/kdf.h>
+#include <ci/wolfcrypt/signature.h>
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
@@ -174,10 +174,10 @@
 /* The protocol label for TLS v1.3. */
 static const byte tls13ProtocolLabel[TLS13_PROTOCOL_LABEL_SZ + 1] = "tls13 ";
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
 #define DTLS13_PROTOCOL_LABEL_SZ    6
 static const byte dtls13ProtocolLabel[DTLS13_PROTOCOL_LABEL_SZ + 1] = "dtls13";
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
 #if defined(HAVE_ECH)
 #define ECH_ACCEPT_CONFIRMATION_SZ 8
@@ -191,14 +191,14 @@ static const byte
 #if !defined(NO_RSA) || defined(HAVE_ECC) || defined(HAVE_ED25519) || \
     defined(HAVE_ED448) || defined(HAVE_FALCON) || defined(HAVE_DILITHIUM)
 
-static WC_INLINE int GetMsgHash(WOLFSSL* ssl, byte* hash);
+static WC_INLINE int GetMsgHash(CI* ssl, byte* hash);
 
 #endif
 #endif
 
 /* Expand data using HMAC, salt and label and info.
  * TLS v1.3 defines this function. Use callback if available. */
-static int Tls13HKDFExpandLabel(WOLFSSL* ssl, byte* okm, word32 okmLen,
+static int Tls13HKDFExpandLabel(CI* ssl, byte* okm, word32 okmLen,
                                 const byte* prk, word32 prkLen,
                                 const byte* protocol, word32 protocolLen,
                                 const byte* label, word32 labelLen,
@@ -213,7 +213,7 @@ static int Tls13HKDFExpandLabel(WOLFSSL* ssl, byte* okm, word32 okmLen,
                                           protocol, protocolLen,
                                           label, labelLen,
                                           info, infoLen, digest,
-                                          WOLFSSL_CLIENT_END /* ignored */);
+                                          CI_CLIENT_END /* ignored */);
     }
 
     if (ret != WC_NO_ERR_TRACE(NOT_COMPILED_IN))
@@ -238,9 +238,9 @@ static int Tls13HKDFExpandLabel(WOLFSSL* ssl, byte* okm, word32 okmLen,
 }
 
 /* Same as above, but pass in the side we are expanding for:
- * side: either WOLFSSL_CLIENT_END or WOLFSSL_SERVER_END.
+ * side: either CI_CLIENT_END or CI_SERVER_END.
  */
-static int Tls13HKDFExpandKeyLabel(WOLFSSL* ssl, byte* okm, word32 okmLen,
+static int Tls13HKDFExpandKeyLabel(CI* ssl, byte* okm, word32 okmLen,
                                    const byte* prk, word32 prkLen,
                                    const byte* protocol, word32 protocolLen,
                                    const byte* label, word32 labelLen,
@@ -298,7 +298,7 @@ static int Tls13HKDFExpandKeyLabel(WOLFSSL* ssl, byte* okm, word32 okmLen,
  * hashAlgo   The hash algorithm to use in the HMAC.
  * returns 0 on success, otherwise failure.
  */
-static int DeriveKeyMsg(WOLFSSL* ssl, byte* output, int outputLen,
+static int DeriveKeyMsg(CI* ssl, byte* output, int outputLen,
                         const byte* secret, const byte* label, word32 labelLen,
                         byte* msg, int msgLen, int hashAlgo)
 {
@@ -311,7 +311,7 @@ static int DeriveKeyMsg(WOLFSSL* ssl, byte* output, int outputLen,
     int         ret = WC_NO_ERR_TRACE(BAD_FUNC_ARG);
 
     switch (hashAlgo) {
-#ifndef NO_WOLFSSL_SHA256
+#ifndef NO_CI_SHA256
         case sha256_mac:
             ret = wc_InitSha256_ex(&digest.sha256, ssl->heap, ssl->devId);
             if (ret == 0) {
@@ -324,7 +324,7 @@ static int DeriveKeyMsg(WOLFSSL* ssl, byte* output, int outputLen,
             digestAlg = WC_SHA256;
             break;
 #endif
-#ifdef WOLFSSL_SHA384
+#ifdef CI_SHA384
         case sha384_mac:
             ret = wc_InitSha384_ex(&digest.sha384, ssl->heap, ssl->devId);
             if (ret == 0) {
@@ -337,7 +337,7 @@ static int DeriveKeyMsg(WOLFSSL* ssl, byte* output, int outputLen,
             digestAlg = WC_SHA384;
             break;
 #endif
-#ifdef WOLFSSL_TLS13_SHA512
+#ifdef CI_TLS13_SHA512
         case sha512_mac:
             ret = wc_InitSha512_ex(&digest.sha512, ssl->heap, ssl->devId);
             if (ret == 0) {
@@ -350,7 +350,7 @@ static int DeriveKeyMsg(WOLFSSL* ssl, byte* output, int outputLen,
             digestAlg = WC_SHA512;
             break;
 #endif
-#ifdef WOLFSSL_SM3
+#ifdef CI_SM3
         case sm3_mac:
             ret = wc_InitSm3(&digest.sm3, ssl->heap, ssl->devId);
             if (ret == 0) {
@@ -380,7 +380,7 @@ static int DeriveKeyMsg(WOLFSSL* ssl, byte* output, int outputLen,
             protocol = tls13ProtocolLabel;
             protocolLen = TLS13_PROTOCOL_LABEL_SZ;
             break;
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
         case DTLSv1_3_MINOR:
             if (!ssl->options.dtls)
                 return VERSION_ERROR;
@@ -388,7 +388,7 @@ static int DeriveKeyMsg(WOLFSSL* ssl, byte* output, int outputLen,
             protocol = dtls13ProtocolLabel;
             protocolLen = DTLS13_PROTOCOL_LABEL_SZ;
             break;
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
         default:
             return VERSION_ERROR;
     }
@@ -414,7 +414,7 @@ static int DeriveKeyMsg(WOLFSSL* ssl, byte* output, int outputLen,
  * side         The side that we are deriving the secret for.
  * returns 0 on success, otherwise failure.
  */
-int Tls13DeriveKey(WOLFSSL* ssl, byte* output, int outputLen,
+int Tls13DeriveKey(CI* ssl, byte* output, int outputLen,
                    const byte* secret, const byte* label, word32 labelLen,
                    int hashAlgo, int includeMsgs, int side)
 {
@@ -437,7 +437,7 @@ int Tls13DeriveKey(WOLFSSL* ssl, byte* output, int outputLen,
             break;
     #endif
 
-    #ifdef WOLFSSL_SHA384
+    #ifdef CI_SHA384
         case sha384_mac:
             hashSz    = WC_SHA384_DIGEST_SIZE;
             digestAlg = WC_SHA384;
@@ -446,7 +446,7 @@ int Tls13DeriveKey(WOLFSSL* ssl, byte* output, int outputLen,
             break;
     #endif
 
-    #ifdef WOLFSSL_TLS13_SHA512
+    #ifdef CI_TLS13_SHA512
         case sha512_mac:
             hashSz    = WC_SHA512_DIGEST_SIZE;
             digestAlg = WC_SHA512;
@@ -455,7 +455,7 @@ int Tls13DeriveKey(WOLFSSL* ssl, byte* output, int outputLen,
             break;
     #endif
 
-    #ifdef WOLFSSL_SM3
+    #ifdef CI_SM3
         case sm3_mac:
             hashSz    = WC_SM3_DIGEST_SIZE;
             digestAlg = WC_SM3;
@@ -474,12 +474,12 @@ int Tls13DeriveKey(WOLFSSL* ssl, byte* output, int outputLen,
     protocol = tls13ProtocolLabel;
     protocolLen = TLS13_PROTOCOL_LABEL_SZ;
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ssl->options.dtls) {
          protocol = dtls13ProtocolLabel;
          protocolLen = DTLS13_PROTOCOL_LABEL_SZ;
     }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
     if (outputLen == -1) {
         outputLen = (int)hashSz;
@@ -502,7 +502,7 @@ int Tls13DeriveKey(WOLFSSL* ssl, byte* output, int outputLen,
                                   hash, hashOutSz, digestAlg, side);
     PRIVATE_KEY_LOCK();
 
-#ifdef WOLFSSL_CHECK_MEM_ZERO
+#ifdef CI_CHECK_MEM_ZERO
     wc_MemZero_Add("TLS 1.3 derived key", output, outputLen);
 #endif
     return ret;
@@ -523,19 +523,19 @@ static WC_INLINE int mac2hash(int mac)
             break;
         #endif
 
-        #ifdef WOLFSSL_SHA384
+        #ifdef CI_SHA384
         case sha384_mac:
             hash = WC_SHA384;
             break;
         #endif
 
-        #ifdef WOLFSSL_TLS13_SHA512
+        #ifdef CI_TLS13_SHA512
         case sha512_mac:
             hash = WC_SHA512;
             break;
         #endif
 
-        #ifdef WOLFSSL_SM3
+        #ifdef CI_SM3
         case sm3_mac:
             hash = WC_SM3;
             break;
@@ -560,9 +560,9 @@ static const byte binderKeyLabel[BINDER_KEY_LABEL_SZ + 1] =
  * key  The derived key.
  * returns 0 on success, otherwise failure.
  */
-static int DeriveBinderKey(WOLFSSL* ssl, byte* key)
+static int DeriveBinderKey(CI* ssl, byte* key)
 {
-    WOLFSSL_MSG("Derive Binder Key");
+    CI_MSG("Derive Binder Key");
     if (ssl == NULL || ssl->arrays == NULL) {
         return BAD_FUNC_ARG;
     }
@@ -573,7 +573,7 @@ static int DeriveBinderKey(WOLFSSL* ssl, byte* key)
 #endif /* !NO_PSK */
 
 #if defined(HAVE_SESSION_TICKET) && \
-    (!defined(NO_WOLFSSL_CLIENT) || !defined(NO_WOLFSSL_SERVER))
+    (!defined(NO_CI_CLIENT) || !defined(NO_CI_SERVER))
 /* The length of the binder key resume label. */
 #define BINDER_KEY_RESUME_LABEL_SZ  10
 /* The binder key resume label. */
@@ -586,9 +586,9 @@ static const byte binderKeyResumeLabel[BINDER_KEY_RESUME_LABEL_SZ + 1] =
  * key  The derived key.
  * returns 0 on success, otherwise failure.
  */
-static int DeriveBinderKeyResume(WOLFSSL* ssl, byte* key)
+static int DeriveBinderKeyResume(CI* ssl, byte* key)
 {
-    WOLFSSL_MSG("Derive Binder Key - Resumption");
+    CI_MSG("Derive Binder Key - Resumption");
     if (ssl == NULL || ssl->arrays == NULL) {
         return BAD_FUNC_ARG;
     }
@@ -596,9 +596,9 @@ static int DeriveBinderKeyResume(WOLFSSL* ssl, byte* key)
                         binderKeyResumeLabel, BINDER_KEY_RESUME_LABEL_SZ,
                         NULL, 0, ssl->specs.mac_algorithm);
 }
-#endif /* HAVE_SESSION_TICKET && (!NO_WOLFSSL_CLIENT || !NO_WOLFSSL_SERVER) */
+#endif /* HAVE_SESSION_TICKET && (!NO_CI_CLIENT || !NO_CI_SERVER) */
 
-#ifdef WOLFSSL_EARLY_DATA
+#ifdef CI_EARLY_DATA
 
 /* The length of the early traffic label. */
 #define EARLY_TRAFFIC_LABEL_SZ      11
@@ -613,15 +613,15 @@ static const byte earlyTrafficLabel[EARLY_TRAFFIC_LABEL_SZ + 1] =
  * side The side that we are deriving the secret for.
  * returns 0 on success, otherwise failure.
  */
-static int DeriveEarlyTrafficSecret(WOLFSSL* ssl, byte* key, int side)
+static int DeriveEarlyTrafficSecret(CI* ssl, byte* key, int side)
 {
     int ret;
-    WOLFSSL_MSG("Derive Early Traffic Secret");
+    CI_MSG("Derive Early Traffic Secret");
     if (ssl == NULL || ssl->arrays == NULL) {
         return BAD_FUNC_ARG;
     }
 
-#if defined(WOLFSSL_SNIFFER) && defined(WOLFSSL_SNIFFER_KEYLOGFILE)
+#if defined(CI_SNIFFER) && defined(CI_SNIFFER_KEYLOGFILE)
     /* If this is called from a sniffer session with keylog file support,
      * obtain the appropriate secret from the callback */
     if (ssl->snifferSecretCb != NULL) {
@@ -629,7 +629,7 @@ static int DeriveEarlyTrafficSecret(WOLFSSL* ssl, byte* key, int side)
                                     SNIFFER_SECRET_CLIENT_EARLY_TRAFFIC_SECRET,
                                     key);
     }
-#endif /* WOLFSSL_SNIFFER && WOLFSSL_SNIFFER_KEYLOGFILE */
+#endif /* CI_SNIFFER && CI_SNIFFER_KEYLOGFILE */
 
     ret = Tls13DeriveKey(ssl, key, -1, ssl->arrays->secret,
                     earlyTrafficLabel, EARLY_TRAFFIC_LABEL_SZ,
@@ -639,7 +639,7 @@ static int DeriveEarlyTrafficSecret(WOLFSSL* ssl, byte* key, int side)
         ret = ssl->tls13SecretCb(ssl, CLIENT_EARLY_TRAFFIC_SECRET, key,
                                  ssl->specs.hash_size, ssl->tls13SecretCtx);
         if (ret != 0) {
-            WOLFSSL_ERROR_VERBOSE(TLS13_SECRET_CB_E);
+            CI_ERROR_VERBOSE(TLS13_SECRET_CB_E);
             return TLS13_SECRET_CB_E;
         }
     }
@@ -648,7 +648,7 @@ static int DeriveEarlyTrafficSecret(WOLFSSL* ssl, byte* key, int side)
         ret = ssl->tls13KeyLogCb(ssl, CLIENT_EARLY_TRAFFIC_SECRET, key,
                                 ssl->specs.hash_size, NULL);
         if (ret != 0) {
-            WOLFSSL_ERROR_VERBOSE(TLS13_SECRET_CB_E);
+            CI_ERROR_VERBOSE(TLS13_SECRET_CB_E);
             return TLS13_SECRET_CB_E;
         }
     }
@@ -671,15 +671,15 @@ static const byte clientHandshakeLabel[CLIENT_HANDSHAKE_LABEL_SZ + 1] =
  * key  The derived key.
  * returns 0 on success, otherwise failure.
  */
-static int DeriveClientHandshakeSecret(WOLFSSL* ssl, byte* key)
+static int DeriveClientHandshakeSecret(CI* ssl, byte* key)
 {
     int ret;
-    WOLFSSL_MSG("Derive Client Handshake Secret");
+    CI_MSG("Derive Client Handshake Secret");
     if (ssl == NULL || ssl->arrays == NULL) {
         return BAD_FUNC_ARG;
     }
 
-#if defined(WOLFSSL_SNIFFER) && defined(WOLFSSL_SNIFFER_KEYLOGFILE)
+#if defined(CI_SNIFFER) && defined(CI_SNIFFER_KEYLOGFILE)
     /* If this is called from a sniffer session with keylog file support,
      * obtain the appropriate secret from the callback */
     if (ssl->snifferSecretCb != NULL) {
@@ -687,17 +687,17 @@ static int DeriveClientHandshakeSecret(WOLFSSL* ssl, byte* key)
                                SNIFFER_SECRET_CLIENT_HANDSHAKE_TRAFFIC_SECRET,
                                key);
     }
-#endif /* WOLFSSL_SNIFFER && WOLFSSL_SNIFFER_KEYLOGFILE */
+#endif /* CI_SNIFFER && CI_SNIFFER_KEYLOGFILE */
 
     ret = Tls13DeriveKey(ssl, key, -1, ssl->arrays->preMasterSecret,
                     clientHandshakeLabel, CLIENT_HANDSHAKE_LABEL_SZ,
-                    ssl->specs.mac_algorithm, 1, WOLFSSL_CLIENT_END);
+                    ssl->specs.mac_algorithm, 1, CI_CLIENT_END);
 #ifdef HAVE_SECRET_CALLBACK
     if (ret == 0 && ssl->tls13SecretCb != NULL) {
         ret = ssl->tls13SecretCb(ssl, CLIENT_HANDSHAKE_TRAFFIC_SECRET, key,
                                  ssl->specs.hash_size, ssl->tls13SecretCtx);
         if (ret != 0) {
-            WOLFSSL_ERROR_VERBOSE(TLS13_SECRET_CB_E);
+            CI_ERROR_VERBOSE(TLS13_SECRET_CB_E);
             return TLS13_SECRET_CB_E;
         }
     }
@@ -706,7 +706,7 @@ static int DeriveClientHandshakeSecret(WOLFSSL* ssl, byte* key)
         ret = ssl->tls13KeyLogCb(ssl, CLIENT_HANDSHAKE_TRAFFIC_SECRET, key,
                                 ssl->specs.hash_size, NULL);
         if (ret != 0) {
-            WOLFSSL_ERROR_VERBOSE(TLS13_SECRET_CB_E);
+            CI_ERROR_VERBOSE(TLS13_SECRET_CB_E);
             return TLS13_SECRET_CB_E;
         }
     }
@@ -727,15 +727,15 @@ static const byte serverHandshakeLabel[SERVER_HANDSHAKE_LABEL_SZ + 1] =
  * key  The derived key.
  * returns 0 on success, otherwise failure.
  */
-static int DeriveServerHandshakeSecret(WOLFSSL* ssl, byte* key)
+static int DeriveServerHandshakeSecret(CI* ssl, byte* key)
 {
     int ret;
-    WOLFSSL_MSG("Derive Server Handshake Secret");
+    CI_MSG("Derive Server Handshake Secret");
     if (ssl == NULL || ssl->arrays == NULL) {
         return BAD_FUNC_ARG;
     }
 
-#if defined(WOLFSSL_SNIFFER) && defined(WOLFSSL_SNIFFER_KEYLOGFILE)
+#if defined(CI_SNIFFER) && defined(CI_SNIFFER_KEYLOGFILE)
     /* If this is called from a sniffer session with keylog file support,
      * obtain the appropriate secret from the callback */
     if (ssl->snifferSecretCb != NULL) {
@@ -743,18 +743,18 @@ static int DeriveServerHandshakeSecret(WOLFSSL* ssl, byte* key)
                                 SNIFFER_SECRET_SERVER_HANDSHAKE_TRAFFIC_SECRET,
                                 key);
     }
-#endif /* WOLFSSL_SNIFFER && WOLFSSL_SNIFFER_KEYLOGFILE */
+#endif /* CI_SNIFFER && CI_SNIFFER_KEYLOGFILE */
 
     ret = Tls13DeriveKey(ssl, key, -1, ssl->arrays->preMasterSecret,
                     serverHandshakeLabel, SERVER_HANDSHAKE_LABEL_SZ,
-                    ssl->specs.mac_algorithm, 1, WOLFSSL_SERVER_END);
+                    ssl->specs.mac_algorithm, 1, CI_SERVER_END);
 
 #ifdef HAVE_SECRET_CALLBACK
     if (ret == 0 && ssl->tls13SecretCb != NULL) {
         ret = ssl->tls13SecretCb(ssl, SERVER_HANDSHAKE_TRAFFIC_SECRET, key,
                                  ssl->specs.hash_size, ssl->tls13SecretCtx);
         if (ret != 0) {
-            WOLFSSL_ERROR_VERBOSE(TLS13_SECRET_CB_E);
+            CI_ERROR_VERBOSE(TLS13_SECRET_CB_E);
             return TLS13_SECRET_CB_E;
         }
     }
@@ -763,7 +763,7 @@ static int DeriveServerHandshakeSecret(WOLFSSL* ssl, byte* key)
         ret = ssl->tls13KeyLogCb(ssl, SERVER_HANDSHAKE_TRAFFIC_SECRET, key,
                                 ssl->specs.hash_size, NULL);
         if (ret != 0) {
-            WOLFSSL_ERROR_VERBOSE(TLS13_SECRET_CB_E);
+            CI_ERROR_VERBOSE(TLS13_SECRET_CB_E);
             return TLS13_SECRET_CB_E;
         }
     }
@@ -784,15 +784,15 @@ static const byte clientAppLabel[CLIENT_APP_LABEL_SZ + 1] =
  * key  The derived key.
  * returns 0 on success, otherwise failure.
  */
-static int DeriveClientTrafficSecret(WOLFSSL* ssl, byte* key)
+static int DeriveClientTrafficSecret(CI* ssl, byte* key)
 {
     int ret;
-    WOLFSSL_MSG("Derive Client Traffic Secret");
+    CI_MSG("Derive Client Traffic Secret");
     if (ssl == NULL || ssl->arrays == NULL) {
         return BAD_FUNC_ARG;
     }
 
-#if defined(WOLFSSL_SNIFFER) && defined(WOLFSSL_SNIFFER_KEYLOGFILE)
+#if defined(CI_SNIFFER) && defined(CI_SNIFFER_KEYLOGFILE)
     /* If this is called from a sniffer session with keylog file support,
      * obtain the appropriate secret from the callback */
     if (ssl->snifferSecretCb != NULL) {
@@ -800,18 +800,18 @@ static int DeriveClientTrafficSecret(WOLFSSL* ssl, byte* key)
                                     SNIFFER_SECRET_CLIENT_TRAFFIC_SECRET,
                                     key);
     }
-#endif /* WOLFSSL_SNIFFER && WOLFSSL_SNIFFER_KEYLOGFILE */
+#endif /* CI_SNIFFER && CI_SNIFFER_KEYLOGFILE */
 
     ret = Tls13DeriveKey(ssl, key, -1, ssl->arrays->masterSecret,
                     clientAppLabel, CLIENT_APP_LABEL_SZ,
-                    ssl->specs.mac_algorithm, 1, WOLFSSL_CLIENT_END);
+                    ssl->specs.mac_algorithm, 1, CI_CLIENT_END);
 
 #ifdef HAVE_SECRET_CALLBACK
     if (ret == 0 && ssl->tls13SecretCb != NULL) {
         ret = ssl->tls13SecretCb(ssl, CLIENT_TRAFFIC_SECRET, key,
                                  ssl->specs.hash_size, ssl->tls13SecretCtx);
         if (ret != 0) {
-            WOLFSSL_ERROR_VERBOSE(TLS13_SECRET_CB_E);
+            CI_ERROR_VERBOSE(TLS13_SECRET_CB_E);
             return TLS13_SECRET_CB_E;
         }
     }
@@ -820,7 +820,7 @@ static int DeriveClientTrafficSecret(WOLFSSL* ssl, byte* key)
         ret = ssl->tls13KeyLogCb(ssl, CLIENT_TRAFFIC_SECRET, key,
                                 ssl->specs.hash_size, NULL);
         if (ret != 0) {
-            WOLFSSL_ERROR_VERBOSE(TLS13_SECRET_CB_E);
+            CI_ERROR_VERBOSE(TLS13_SECRET_CB_E);
             return TLS13_SECRET_CB_E;
         }
     }
@@ -841,15 +841,15 @@ static const byte serverAppLabel[SERVER_APP_LABEL_SZ + 1] =
  * key  The derived key.
  * returns 0 on success, otherwise failure.
  */
-static int DeriveServerTrafficSecret(WOLFSSL* ssl, byte* key)
+static int DeriveServerTrafficSecret(CI* ssl, byte* key)
 {
     int ret;
-    WOLFSSL_MSG("Derive Server Traffic Secret");
+    CI_MSG("Derive Server Traffic Secret");
     if (ssl == NULL || ssl->arrays == NULL) {
         return BAD_FUNC_ARG;
     }
 
-#if defined(WOLFSSL_SNIFFER) && defined(WOLFSSL_SNIFFER_KEYLOGFILE)
+#if defined(CI_SNIFFER) && defined(CI_SNIFFER_KEYLOGFILE)
     /* If this is called from a sniffer session with keylog file support,
      * obtain the appropriate secret from the callback */
     if (ssl->snifferSecretCb != NULL) {
@@ -857,18 +857,18 @@ static int DeriveServerTrafficSecret(WOLFSSL* ssl, byte* key)
                                     SNIFFER_SECRET_SERVER_TRAFFIC_SECRET,
                                     key);
     }
-#endif /* WOLFSSL_SNIFFER && WOLFSSL_SNIFFER_KEYLOGFILE */
+#endif /* CI_SNIFFER && CI_SNIFFER_KEYLOGFILE */
 
     ret = Tls13DeriveKey(ssl, key, -1, ssl->arrays->masterSecret,
                     serverAppLabel, SERVER_APP_LABEL_SZ,
-                    ssl->specs.mac_algorithm, 1, WOLFSSL_SERVER_END);
+                    ssl->specs.mac_algorithm, 1, CI_SERVER_END);
 
 #ifdef HAVE_SECRET_CALLBACK
     if (ret == 0 && ssl->tls13SecretCb != NULL) {
         ret = ssl->tls13SecretCb(ssl, SERVER_TRAFFIC_SECRET, key,
                                  ssl->specs.hash_size, ssl->tls13SecretCtx);
         if (ret != 0) {
-            WOLFSSL_ERROR_VERBOSE(TLS13_SECRET_CB_E);
+            CI_ERROR_VERBOSE(TLS13_SECRET_CB_E);
             return TLS13_SECRET_CB_E;
         }
     }
@@ -877,7 +877,7 @@ static int DeriveServerTrafficSecret(WOLFSSL* ssl, byte* key)
         ret = ssl->tls13KeyLogCb(ssl, SERVER_TRAFFIC_SECRET, key,
                                 ssl->specs.hash_size, NULL);
         if (ret != 0) {
-            WOLFSSL_ERROR_VERBOSE(TLS13_SECRET_CB_E);
+            CI_ERROR_VERBOSE(TLS13_SECRET_CB_E);
             return TLS13_SECRET_CB_E;
         }
     }
@@ -899,10 +899,10 @@ static const byte exporterMasterLabel[EXPORTER_MASTER_LABEL_SZ + 1] =
  * key  The derived key.
  * returns 0 on success, otherwise failure.
  */
-static int DeriveExporterSecret(WOLFSSL* ssl, byte* key)
+static int DeriveExporterSecret(CI* ssl, byte* key)
 {
     int ret;
-    WOLFSSL_ENTER("Derive Exporter Secret");
+    CI_ENTER("Derive Exporter Secret");
     if (ssl == NULL || ssl->arrays == NULL) {
         return BAD_FUNC_ARG;
     }
@@ -914,7 +914,7 @@ static int DeriveExporterSecret(WOLFSSL* ssl, byte* key)
         ret = ssl->tls13SecretCb(ssl, EXPORTER_SECRET, key,
                                  ssl->specs.hash_size, ssl->tls13SecretCtx);
         if (ret != 0) {
-            WOLFSSL_ERROR_VERBOSE(TLS13_SECRET_CB_E);
+            CI_ERROR_VERBOSE(TLS13_SECRET_CB_E);
             return TLS13_SECRET_CB_E;
         }
     }
@@ -923,7 +923,7 @@ static int DeriveExporterSecret(WOLFSSL* ssl, byte* key)
         ret = ssl->tls13KeyLogCb(ssl, EXPORTER_SECRET, key,
                                 ssl->specs.hash_size, NULL);
         if (ret != 0) {
-            WOLFSSL_ERROR_VERBOSE(TLS13_SECRET_CB_E);
+            CI_ERROR_VERBOSE(TLS13_SECRET_CB_E);
             return TLS13_SECRET_CB_E;
         }
     }
@@ -945,7 +945,7 @@ static const byte emptySHA256Hash[] = {
     0xA4, 0x95, 0x99, 0x1B, 0x78, 0x52, 0xB8, 0x55
 };
 #endif
-#ifdef WOLFSSL_SHA384
+#ifdef CI_SHA384
 static const byte emptySHA384Hash[] = {
     0x38, 0xB0, 0x60, 0xA7, 0x51, 0xAC, 0x96, 0x38, 0x4C, 0xD9, 0x32, 0x7E,
     0xB1, 0xB1, 0xE3, 0x6A, 0x21, 0xFD, 0xB7, 0x11, 0x14, 0xBE, 0x07, 0x43,
@@ -953,7 +953,7 @@ static const byte emptySHA384Hash[] = {
     0xE7, 0x6F, 0x65, 0xFB, 0xD5, 0x1A, 0xD2, 0xF1, 0x48, 0x98, 0xB9, 0x5B
 };
 #endif
-#ifdef WOLFSSL_TLS13_SHA512
+#ifdef CI_TLS13_SHA512
 static const byte emptySHA512Hash[] = {
     0xCF, 0x83, 0xE1, 0x35, 0x7E, 0xEF, 0xB8, 0xBD, 0xF1, 0x54, 0x28, 0x50,
     0xD6, 0x6D, 0x80, 0x07, 0xD6, 0x20, 0xE4, 0x05, 0x0B, 0x57, 0x15, 0xDC,
@@ -968,7 +968,7 @@ static const byte emptySHA512Hash[] = {
  * @return  0 on success
  *         <0 on failure
  */
-int Tls13_Exporter(WOLFSSL* ssl, unsigned char *out, size_t outLen,
+int Tls13_Exporter(CI* ssl, unsigned char *out, size_t outLen,
         const char *label, size_t labelLen,
         const unsigned char *context, size_t contextLen)
 {
@@ -987,12 +987,12 @@ int Tls13_Exporter(WOLFSSL* ssl, unsigned char *out, size_t outLen,
     if (!ssl->options.dtls && ssl->version.minor != TLSv1_3_MINOR)
         return VERSION_ERROR;
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ssl->options.dtls) {
         protocol = dtls13ProtocolLabel;
         protocolLen = DTLS13_PROTOCOL_LABEL_SZ;
     }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
     switch (ssl->specs.mac_algorithm) {
         #ifndef NO_SHA256
@@ -1003,7 +1003,7 @@ int Tls13_Exporter(WOLFSSL* ssl, unsigned char *out, size_t outLen,
             break;
         #endif
 
-        #ifdef WOLFSSL_SHA384
+        #ifdef CI_SHA384
         case sha384_mac:
             hashType  = WC_HASH_TYPE_SHA384;
             hashLen   = WC_SHA384_DIGEST_SIZE;
@@ -1011,7 +1011,7 @@ int Tls13_Exporter(WOLFSSL* ssl, unsigned char *out, size_t outLen,
             break;
         #endif
 
-        #ifdef WOLFSSL_TLS13_SHA512
+        #ifdef CI_TLS13_SHA512
         case sha512_mac:
             hashType  = WC_HASH_TYPE_SHA512;
             hashLen   = WC_SHA512_DIGEST_SIZE;
@@ -1054,11 +1054,11 @@ static const byte resumeMasterLabel[RESUME_MASTER_LABEL_SZ + 1] =
  * key  The derived key.
  * returns 0 on success, otherwise failure.
  */
-int DeriveResumptionSecret(WOLFSSL* ssl, byte* key)
+int DeriveResumptionSecret(CI* ssl, byte* key)
 {
     byte* masterSecret;
 
-    WOLFSSL_MSG("Derive Resumption Secret");
+    CI_MSG("Derive Resumption Secret");
     if (ssl == NULL) {
         return BAD_FUNC_ARG;
     }
@@ -1086,10 +1086,10 @@ static const byte finishedLabel[FINISHED_LABEL_SZ+1] = "finished";
  * side    The side that we are deriving the secret for.
  * returns 0 on success, otherwise failure.
  */
-static int DeriveFinishedSecret(WOLFSSL* ssl, byte* key, byte* secret,
+static int DeriveFinishedSecret(CI* ssl, byte* key, byte* secret,
                                 int side)
 {
-    WOLFSSL_MSG("Derive Finished Secret");
+    CI_MSG("Derive Finished Secret");
     return Tls13DeriveKey(ssl, secret, -1, key, finishedLabel,
                           FINISHED_LABEL_SZ,  ssl->specs.mac_algorithm, 0,
                           side);
@@ -1108,16 +1108,16 @@ static const byte appTrafficLabel[APP_TRAFFIC_LABEL_SZ + 1] =
  * side    The side that we are deriving the secret for.
  * returns 0 on success, otherwise failure.
  */
-static int DeriveTrafficSecret(WOLFSSL* ssl, byte* secret, int side)
+static int DeriveTrafficSecret(CI* ssl, byte* secret, int side)
 {
-    WOLFSSL_MSG("Derive New Application Traffic Secret");
+    CI_MSG("Derive New Application Traffic Secret");
     return Tls13DeriveKey(ssl, secret, -1, secret,
                      appTrafficLabel, APP_TRAFFIC_LABEL_SZ,
                      ssl->specs.mac_algorithm, 0, side);
 }
 
 
-static int Tls13_HKDF_Extract(WOLFSSL *ssl, byte* prk, const byte* salt,
+static int Tls13_HKDF_Extract(CI *ssl, byte* prk, const byte* salt,
                               int saltLen, byte* ikm, int ikmLen, int digest)
 {
     int ret;
@@ -1152,15 +1152,15 @@ static int Tls13_HKDF_Extract(WOLFSSL *ssl, byte* prk, const byte* salt,
  *
  * ssl  The SSL/TLS object.
  */
-int DeriveEarlySecret(WOLFSSL* ssl)
+int DeriveEarlySecret(CI* ssl)
 {
     int ret;
 
-    WOLFSSL_MSG("Derive Early Secret");
+    CI_MSG("Derive Early Secret");
     if (ssl == NULL || ssl->arrays == NULL) {
         return BAD_FUNC_ARG;
     }
-#if defined(WOLFSSL_RENESAS_TSIP_TLS)
+#if defined(CI_RENESAS_TSIP_TLS)
     ret = tsip_Tls13DeriveEarlySecret(ssl);
     if (ret != WC_NO_ERR_TRACE(CRYPTOCB_UNAVAILABLE))
         return ret;
@@ -1188,15 +1188,15 @@ static const byte derivedLabel[DERIVED_LABEL_SZ + 1] =
  *
  * ssl  The SSL/TLS object.
  */
-int DeriveHandshakeSecret(WOLFSSL* ssl)
+int DeriveHandshakeSecret(CI* ssl)
 {
     byte key[WC_MAX_DIGEST_SIZE];
     int ret;
-    WOLFSSL_MSG("Derive Handshake Secret");
+    CI_MSG("Derive Handshake Secret");
     if (ssl == NULL || ssl->arrays == NULL) {
         return BAD_FUNC_ARG;
     }
-#if defined(WOLFSSL_RENESAS_TSIP_TLS)
+#if defined(CI_RENESAS_TSIP_TLS)
     ret = tsip_Tls13DeriveHandshakeSecret(ssl);
     if (ret != WC_NO_ERR_TRACE(CRYPTOCB_UNAVAILABLE))
         return ret;
@@ -1222,16 +1222,16 @@ int DeriveHandshakeSecret(WOLFSSL* ssl)
  *
  * ssl  The SSL/TLS object.
  */
-int DeriveMasterSecret(WOLFSSL* ssl)
+int DeriveMasterSecret(CI* ssl)
 {
     byte key[WC_MAX_DIGEST_SIZE];
     int ret;
-    WOLFSSL_MSG("Derive Master Secret");
+    CI_MSG("Derive Master Secret");
     if (ssl == NULL || ssl->arrays == NULL) {
         return BAD_FUNC_ARG;
     }
 
-#if defined(WOLFSSL_RENESAS_TSIP_TLS)
+#if defined(CI_RENESAS_TSIP_TLS)
     ret = tsip_Tls13DeriveMasterSecret(ssl);
     if (ret != WC_NO_ERR_TRACE(CRYPTOCB_UNAVAILABLE))
         return ret;
@@ -1274,7 +1274,7 @@ static const byte resumptionLabel[RESUMPTION_LABEL_SZ+1] = "resumption";
  * secret    The derived secret.
  * returns 0 on success, otherwise failure.
  */
-int DeriveResumptionPSK(WOLFSSL* ssl, byte* nonce, byte nonceLen, byte* secret)
+int DeriveResumptionPSK(CI* ssl, byte* nonce, byte nonceLen, byte* secret)
 {
     int         digestAlg;
     /* Only one protocol version defined at this time. */
@@ -1282,14 +1282,14 @@ int DeriveResumptionPSK(WOLFSSL* ssl, byte* nonce, byte nonceLen, byte* secret)
     word32      protocolLen = TLS13_PROTOCOL_LABEL_SZ;
     int         ret;
 
-    WOLFSSL_MSG("Derive Resumption PSK");
+    CI_MSG("Derive Resumption PSK");
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ssl->options.dtls) {
         protocol = dtls13ProtocolLabel;
         protocolLen = DTLS13_PROTOCOL_LABEL_SZ;
     }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
     switch (ssl->specs.mac_algorithm) {
         #ifndef NO_SHA256
@@ -1298,19 +1298,19 @@ int DeriveResumptionPSK(WOLFSSL* ssl, byte* nonce, byte nonceLen, byte* secret)
             break;
         #endif
 
-        #ifdef WOLFSSL_SHA384
+        #ifdef CI_SHA384
         case sha384_mac:
             digestAlg = WC_SHA384;
             break;
         #endif
 
-        #ifdef WOLFSSL_TLS13_SHA512
+        #ifdef CI_TLS13_SHA512
         case sha512_mac:
             digestAlg = WC_SHA512;
             break;
         #endif
 
-        #ifdef WOLFSSL_SM3
+        #ifdef CI_SM3
         case sm3_mac:
             digestAlg = WC_SM3;
             break;
@@ -1320,7 +1320,7 @@ int DeriveResumptionPSK(WOLFSSL* ssl, byte* nonce, byte nonceLen, byte* secret)
             return BAD_FUNC_ARG;
     }
 
-#if defined(WOLFSSL_TICKET_NONCE_MALLOC) &&                                    \
+#if defined(CI_TICKET_NONCE_MALLOC) &&                                    \
     (!defined(HAVE_FIPS) || (defined(FIPS_VERSION_GE) && FIPS_VERSION_GE(5,3)))
     PRIVATE_KEY_UNLOCK();
     ret = wc_Tls13_HKDF_Expand_Label_Alloc(secret, ssl->specs.hash_size,
@@ -1346,10 +1346,10 @@ int DeriveResumptionPSK(WOLFSSL* ssl, byte* nonce, byte nonceLen, byte* secret)
  * hash  The hash result - verify data.
  * returns length of verify data generated.
  */
-static int BuildTls13HandshakeHmac(WOLFSSL* ssl, byte* key, byte* hash,
+static int BuildTls13HandshakeHmac(CI* ssl, byte* key, byte* hash,
     word32* pHashSz)
 {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     Hmac* verifyHmac;
 #else
     Hmac  verifyHmac[1];
@@ -1371,27 +1371,27 @@ static int BuildTls13HandshakeHmac(WOLFSSL* ssl, byte* key, byte* hash,
             ret = wc_Sha256GetHash(&ssl->hsHashes->hashSha256, hash);
             break;
     #endif /* !NO_SHA256 */
-    #ifdef WOLFSSL_SHA384
+    #ifdef CI_SHA384
         case sha384_mac:
             hashType = WC_SHA384;
             hashSz = WC_SHA384_DIGEST_SIZE;
             ret = wc_Sha384GetHash(&ssl->hsHashes->hashSha384, hash);
             break;
-    #endif /* WOLFSSL_SHA384 */
-    #ifdef WOLFSSL_TLS13_SHA512
+    #endif /* CI_SHA384 */
+    #ifdef CI_TLS13_SHA512
         case sha512_mac:
             hashType = WC_SHA512;
             hashSz = WC_SHA512_DIGEST_SIZE;
             ret = wc_Sha512GetHash(&ssl->hsHashes->hashSha512, hash);
             break;
-    #endif /* WOLFSSL_TLS13_SHA512 */
-    #ifdef WOLFSSL_SM3
+    #endif /* CI_TLS13_SHA512 */
+    #ifdef CI_SM3
         case sm3_mac:
             hashType = WC_SM3;
             hashSz = WC_SM3_DIGEST_SIZE;
             ret = wc_Sm3GetHash(&ssl->hsHashes->hashSm3, hash);
             break;
-    #endif /* WOLFSSL_SM3 */
+    #endif /* CI_SM3 */
         default:
             ret = BAD_FUNC_ARG;
             break;
@@ -1399,14 +1399,14 @@ static int BuildTls13HandshakeHmac(WOLFSSL* ssl, byte* key, byte* hash,
     if (ret != 0)
         return ret;
 
-#ifdef WOLFSSL_DEBUG_TLS
-    WOLFSSL_MSG("  Key");
-    WOLFSSL_BUFFER(key, ssl->specs.hash_size);
-    WOLFSSL_MSG("  Msg Hash");
-    WOLFSSL_BUFFER(hash, hashSz);
+#ifdef CI_DEBUG_TLS
+    CI_MSG("  Key");
+    CI_BUFFER(key, ssl->specs.hash_size);
+    CI_MSG("  Msg Hash");
+    CI_BUFFER(hash, hashSz);
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     verifyHmac = (Hmac*)XMALLOC(sizeof(Hmac), NULL, DYNAMIC_TYPE_HMAC);
     if (verifyHmac == NULL) {
         return MEMORY_E;
@@ -1424,13 +1424,13 @@ static int BuildTls13HandshakeHmac(WOLFSSL* ssl, byte* key, byte* hash,
         wc_HmacFree(verifyHmac);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(verifyHmac, NULL, DYNAMIC_TYPE_HMAC);
 #endif
 
-#ifdef WOLFSSL_DEBUG_TLS
-    WOLFSSL_MSG("  Hash");
-    WOLFSSL_BUFFER(hash, hashSz);
+#ifdef CI_DEBUG_TLS
+    CI_MSG("  Hash");
+    CI_BUFFER(hash, hashSz);
 #endif
 
     if (pHashSz)
@@ -1466,18 +1466,18 @@ static const byte writeIVLabel[WRITE_IV_LABEL_SZ+1]   = "iv";
  *          store ready for provisioning.
  * returns 0 on success, otherwise failure.
  */
-int DeriveTls13Keys(WOLFSSL* ssl, int secret, int side, int store)
+int DeriveTls13Keys(CI* ssl, int secret, int side, int store)
 {
     int   ret = WC_NO_ERR_TRACE(BAD_FUNC_ARG); /* Assume failure */
     int   i = 0;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte* key_dig;
 #else
     byte  key_dig[MAX_PRF_DIG];
 #endif
     int   provision;
 
-#if defined(WOLFSSL_RENESAS_TSIP_TLS)
+#if defined(CI_RENESAS_TSIP_TLS)
     ret = tsip_Tls13DeriveKeys(ssl, secret, side);
     if (ret != WC_NO_ERR_TRACE(CRYPTOCB_UNAVAILABLE)) {
         return ret;
@@ -1485,7 +1485,7 @@ int DeriveTls13Keys(WOLFSSL* ssl, int secret, int side, int store)
     ret = WC_NO_ERR_TRACE(BAD_FUNC_ARG); /* Assume failure */
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     key_dig = (byte*)XMALLOC(MAX_PRF_DIG, ssl->heap, DYNAMIC_TYPE_DIGEST);
     if (key_dig == NULL)
         return MEMORY_E;
@@ -1495,17 +1495,17 @@ int DeriveTls13Keys(WOLFSSL* ssl, int secret, int side, int store)
         provision = PROVISION_CLIENT_SERVER;
     }
     else {
-        provision = ((ssl->options.side != WOLFSSL_CLIENT_END) ^
+        provision = ((ssl->options.side != CI_CLIENT_END) ^
                      (side == ENCRYPT_SIDE_ONLY)) ? PROVISION_CLIENT :
                                                     PROVISION_SERVER;
     }
 
     /* Derive the appropriate secret to use in the HKDF. */
     switch (secret) {
-#ifdef WOLFSSL_EARLY_DATA
+#ifdef CI_EARLY_DATA
         case early_data_key:
             ret = DeriveEarlyTrafficSecret(ssl, ssl->clientSecret,
-                                           WOLFSSL_CLIENT_END);
+                                           CI_CLIENT_END);
             if (ret != 0)
                 goto end;
             break;
@@ -1542,13 +1542,13 @@ int DeriveTls13Keys(WOLFSSL* ssl, int secret, int side, int store)
         case update_traffic_key:
             if (provision & PROVISION_CLIENT) {
                 ret = DeriveTrafficSecret(ssl, ssl->clientSecret,
-                                          WOLFSSL_CLIENT_END);
+                                          CI_CLIENT_END);
                 if (ret != 0)
                     goto end;
             }
             if (provision & PROVISION_SERVER) {
                 ret = DeriveTrafficSecret(ssl, ssl->serverSecret,
-                                          WOLFSSL_SERVER_END);
+                                          CI_SERVER_END);
                 if (ret != 0)
                     goto end;
             }
@@ -1559,13 +1559,13 @@ int DeriveTls13Keys(WOLFSSL* ssl, int secret, int side, int store)
             break;
     }
 
-#ifdef WOLFSSL_QUIC
-    if (WOLFSSL_IS_QUIC(ssl)) {
-        ret = wolfSSL_quic_forward_secrets(ssl, secret, side);
+#ifdef CI_QUIC
+    if (CI_IS_QUIC(ssl)) {
+        ret = cI_quic_forward_secrets(ssl, secret, side);
         if (ret != 0)
             goto end;
     }
-#endif /* WOLFSSL_QUIC */
+#endif /* CI_QUIC */
 
     if (!store)
         goto end;
@@ -1574,11 +1574,11 @@ int DeriveTls13Keys(WOLFSSL* ssl, int secret, int side, int store)
 
     if (provision & PROVISION_CLIENT) {
         /* Derive the client key.  */
-        WOLFSSL_MSG("Derive Client Key");
+        CI_MSG("Derive Client Key");
         ret = Tls13DeriveKey(ssl, &key_dig[i], ssl->specs.key_size,
                         ssl->clientSecret, writeKeyLabel,
                         WRITE_KEY_LABEL_SZ, ssl->specs.mac_algorithm, 0,
-                        WOLFSSL_CLIENT_END);
+                        CI_CLIENT_END);
         if (ret != 0)
             goto end;
         i += ssl->specs.key_size;
@@ -1586,11 +1586,11 @@ int DeriveTls13Keys(WOLFSSL* ssl, int secret, int side, int store)
 
     if (provision & PROVISION_SERVER) {
         /* Derive the server key.  */
-        WOLFSSL_MSG("Derive Server Key");
+        CI_MSG("Derive Server Key");
         ret = Tls13DeriveKey(ssl, &key_dig[i], ssl->specs.key_size,
                         ssl->serverSecret, writeKeyLabel,
                         WRITE_KEY_LABEL_SZ, ssl->specs.mac_algorithm, 0,
-                        WOLFSSL_SERVER_END);
+                        CI_SERVER_END);
         if (ret != 0)
             goto end;
         i += ssl->specs.key_size;
@@ -1598,11 +1598,11 @@ int DeriveTls13Keys(WOLFSSL* ssl, int secret, int side, int store)
 
     if (provision & PROVISION_CLIENT) {
         /* Derive the client IV.  */
-        WOLFSSL_MSG("Derive Client IV");
+        CI_MSG("Derive Client IV");
         ret = Tls13DeriveKey(ssl, &key_dig[i], ssl->specs.iv_size,
                         ssl->clientSecret, writeIVLabel,
                         WRITE_IV_LABEL_SZ, ssl->specs.mac_algorithm, 0,
-                        WOLFSSL_CLIENT_END);
+                        CI_CLIENT_END);
         if (ret != 0)
             goto end;
         i += ssl->specs.iv_size;
@@ -1610,11 +1610,11 @@ int DeriveTls13Keys(WOLFSSL* ssl, int secret, int side, int store)
 
     if (provision & PROVISION_SERVER) {
         /* Derive the server IV.  */
-        WOLFSSL_MSG("Derive Server IV");
+        CI_MSG("Derive Server IV");
         ret = Tls13DeriveKey(ssl, &key_dig[i], ssl->specs.iv_size,
                         ssl->serverSecret, writeIVLabel,
                         WRITE_IV_LABEL_SZ, ssl->specs.mac_algorithm, 0,
-                        WOLFSSL_SERVER_END);
+                        CI_SERVER_END);
         if (ret != 0)
             goto end;
         i += ssl->specs.iv_size;
@@ -1623,7 +1623,7 @@ int DeriveTls13Keys(WOLFSSL* ssl, int secret, int side, int store)
     /* Store keys and IVs but don't activate them. */
     ret = StoreKeys(ssl, key_dig, provision);
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ret != 0)
       goto end;
 
@@ -1633,25 +1633,25 @@ int DeriveTls13Keys(WOLFSSL* ssl, int secret, int side, int store)
             return ret;
     }
 
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
 end:
     ForceZero(key_dig, (word32)i);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(key_dig, ssl->heap, DYNAMIC_TYPE_DIGEST);
-#elif defined(WOLFSSL_CHECK_MEM_ZERO)
+#elif defined(CI_CHECK_MEM_ZERO)
     wc_MemZero_Check(key_dig, MAX_PRF_DIG);
 #endif
 
     if (ret != 0) {
-        WOLFSSL_ERROR_VERBOSE(ret);
+        CI_ERROR_VERBOSE(ret);
     }
 
     return ret;
 }
 
 #if (defined(HAVE_SESSION_TICKET) || !defined(NO_PSK))
-#ifdef WOLFSSL_32BIT_MILLI_TIME
+#ifdef CI_32BIT_MILLI_TIME
 #ifndef NO_ASN_TIME
 #if defined(USER_TICKS)
 #if 0
@@ -1730,7 +1730,7 @@ end:
     {
         return (word32)rtp_get_system_sec() * 1000;
     }
-#elif defined(WOLFSSL_DEOS)
+#elif defined(CI_DEOS)
     word32 TimeNowInMilliseconds(void)
     {
         const word32 systemTickTimeInHz = 1000000 / systemTickInMicroseconds();
@@ -1837,14 +1837,14 @@ end:
         return sys_now();
     }
 
-#elif defined(WOLFSSL_CMSIS_RTOS) || defined(WOLFSSL_CMSIS_RTOSv2)
+#elif defined(CI_CMSIS_RTOS) || defined(CI_CMSIS_RTOSv2)
 
     word32 TimeNowInMilliseconds(void)
     {
         return (word32)osKernelGetTickCount();
     }
 
-#elif defined(WOLFSSL_TIRTOS)
+#elif defined(CI_TIRTOS)
     /* The time in milliseconds.
      * Used for tickets to represent difference between when first seen and when
      * sending.
@@ -1855,7 +1855,7 @@ end:
     {
         return (word32) Seconds_get() * 1000;
     }
-#elif defined(WOLFSSL_UTASKER)
+#elif defined(CI_UTASKER)
     /* The time in milliseconds.
      * Used for tickets to represent difference between when first seen and when
      * sending.
@@ -1866,7 +1866,7 @@ end:
     {
         return (word32)(uTaskerSystemTick / (TICK_RESOLUTION / 1000));
     }
-#elif defined(WOLFSSL_LINUXKM)
+#elif defined(CI_LINUXKM)
     word32 TimeNowInMilliseconds(void)
     {
         s64 t;
@@ -1887,7 +1887,7 @@ end:
 #endif
         return (word32)t;
     }
-#elif defined(WOLFSSL_QNX_CAAM)
+#elif defined(CI_QNX_CAAM)
     word32 TimeNowInMilliseconds(void)
     {
         struct timespec now;
@@ -1910,7 +1910,7 @@ end:
         /* Convert to milliseconds number. */
         return (word32)(now.tv_sec * 1000 + now.tv_usec / 1000);
     }
-#elif defined(WOLFSSL_ZEPHYR)
+#elif defined(CI_ZEPHYR)
     word32 TimeNowInMilliseconds(void)
     {
         int64_t t;
@@ -2024,7 +2024,7 @@ end:
     {
         return (sword64)rtp_get_system_sec() * 1000;
     }
-#elif defined(WOLFSSL_DEOS)
+#elif defined(CI_DEOS)
     sword64 TimeNowInMilliseconds(void)
     {
         const word32 systemTickTimeInHz = 1000000 / systemTickInMicroseconds();
@@ -2130,14 +2130,14 @@ end:
         return sys_now();
     }
 
-#elif defined(WOLFSSL_CMSIS_RTOS) || defined(WOLFSSL_CMSIS_RTOSv2)
+#elif defined(CI_CMSIS_RTOS) || defined(CI_CMSIS_RTOSv2)
 
     sword64 TimeNowInMilliseconds(void)
     {
         return (sword64)osKernelGetTickCount();
     }
 
-#elif defined(WOLFSSL_TIRTOS)
+#elif defined(CI_TIRTOS)
     /* The time in milliseconds.
      * Used for tickets to represent difference between when first seen and when
      * sending.
@@ -2148,7 +2148,7 @@ end:
     {
         return (sword64) Seconds_get() * 1000;
     }
-#elif defined(WOLFSSL_UTASKER)
+#elif defined(CI_UTASKER)
     /* The time in milliseconds.
      * Used for tickets to represent difference between when first seen and when
      * sending.
@@ -2159,7 +2159,7 @@ end:
     {
         return (sword64)(uTaskerSystemTick / (TICK_RESOLUTION / 1000));
     }
-#elif defined(WOLFSSL_LINUXKM)
+#elif defined(CI_LINUXKM)
     sword64 TimeNowInMilliseconds(void)
     {
         s64 t;
@@ -2180,7 +2180,7 @@ end:
 #endif
         return (sword64)t;
     }
-#elif defined(WOLFSSL_QNX_CAAM)
+#elif defined(CI_QNX_CAAM)
     sword64 TimeNowInMilliseconds(void)
     {
         struct timespec now;
@@ -2203,7 +2203,7 @@ end:
         /* Convert to milliseconds number. */
         return (sword64)now.tv_sec * 1000 + now.tv_usec / 1000;
     }
-#elif defined(WOLFSSL_ZEPHYR)
+#elif defined(CI_ZEPHYR)
     sword64 TimeNowInMilliseconds(void)
     {
         int64_t t;
@@ -2238,7 +2238,7 @@ end:
      * The response is milliseconds elapsed
      */
 #endif /* !NO_ASN_TIME */
-#endif /* WOLFSSL_32BIT_MILLI_TIME */
+#endif /* CI_32BIT_MILLI_TIME */
 #endif /* HAVE_SESSION_TICKET || !NO_PSK */
 
 
@@ -2253,7 +2253,7 @@ end:
  * totalSz   The total size of data in the buffer.
  * returns BUFFER_E if there is not enough input data and 0 on success.
  */
-static int GetHandshakeHeader(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
+static int GetHandshakeHeader(CI* ssl, const byte* input, word32* inOutIdx,
                               byte* type, word32* size, word32 totalSz)
 {
     const byte* ptr = input + *inOutIdx;
@@ -2277,7 +2277,7 @@ static int GetHandshakeHeader(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
  * ssl     The SSL/TLS object.
  */
 static void AddTls13RecordHeader(byte* output, word32 length, byte type,
-                                 WOLFSSL* ssl)
+                                 CI* ssl)
 {
     RecordLayerHeader* rl;
 
@@ -2300,14 +2300,14 @@ static void AddTls13RecordHeader(byte* output, word32 length, byte type,
  */
 static void AddTls13HandShakeHeader(byte* output, word32 length,
                                     word32 fragOffset, word32 fragLength,
-                                    byte type, WOLFSSL* ssl)
+                                    byte type, CI* ssl)
 {
     HandShakeHeader* hs;
     (void)fragOffset;
     (void)fragLength;
     (void)ssl;
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     /* message_hash type is used for a synthetic message that replaces the first
        ClientHello in the hash transcript when using HelloRetryRequest. It will
        never be transmitted and, as the DTLS-only fields must not be considered
@@ -2317,7 +2317,7 @@ static void AddTls13HandShakeHeader(byte* output, word32 length,
         Dtls13HandshakeAddHeader(ssl, output, (enum HandShakeType)type, length);
         return;
     }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
     /* handshake header */
     hs = (HandShakeHeader*)output;
@@ -2334,23 +2334,23 @@ static void AddTls13HandShakeHeader(byte* output, word32 length,
  * ssl         The SSL/TLS object. (DTLS)
  */
 static void AddTls13Headers(byte* output, word32 length, byte type,
-                            WOLFSSL* ssl)
+                            CI* ssl)
 {
     word32 lengthAdj = HANDSHAKE_HEADER_SZ;
     word32 outputAdj = RECORD_HEADER_SZ;
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ssl->options.dtls) {
         Dtls13AddHeaders(output, length, (enum HandShakeType)type, ssl);
         return;
     }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
     AddTls13RecordHeader(output, length + lengthAdj, handshake, ssl);
     AddTls13HandShakeHeader(output + outputAdj, length, 0, length, type, ssl);
 }
 
-#if (!defined(NO_WOLFSSL_CLIENT) || !defined(NO_WOLFSSL_SERVER)) \
+#if (!defined(NO_CI_CLIENT) || !defined(NO_CI_SERVER)) \
     && !defined(NO_CERTS)
 /* Add both record layer and fragment handshake header to message.
  *
@@ -2362,26 +2362,26 @@ static void AddTls13Headers(byte* output, word32 length, byte type,
  * ssl         The SSL/TLS object. (DTLS)
  */
 static void AddTls13FragHeaders(byte* output, word32 fragSz, word32 fragOffset,
-                                word32 length, byte type, WOLFSSL* ssl)
+                                word32 length, byte type, CI* ssl)
 {
     word32 lengthAdj = HANDSHAKE_HEADER_SZ;
     word32 outputAdj = RECORD_HEADER_SZ;
     (void)fragSz;
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     /* we ignore fragmentation fields here because fragmentation logic for
        DTLS1.3 is inside dtls13_handshake_send(). */
     if (ssl->options.dtls) {
         Dtls13AddHeaders(output, length, (enum HandShakeType)type, ssl);
         return;
     }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
     AddTls13RecordHeader(output, fragSz + lengthAdj, handshake, ssl);
     AddTls13HandShakeHeader(output + outputAdj, length, fragOffset, fragSz,
                             type, ssl);
 }
-#endif /* (!NO_WOLFSSL_CLIENT || !NO_WOLFSSL_SERVER) && !NO_CERTS */
+#endif /* (!NO_CI_CLIENT || !NO_CI_SERVER) && !NO_CERTS */
 
 /* Write the sequence number into the buffer.
  * No DTLS v1.3 support.
@@ -2390,14 +2390,14 @@ static void AddTls13FragHeaders(byte* output, word32 fragSz, word32 fragOffset,
  * verifyOrder  Which set of sequence numbers to use.
  * out          The buffer to write into.
  */
-static WC_INLINE void WriteSEQTls13(WOLFSSL* ssl, int verifyOrder, byte* out)
+static WC_INLINE void WriteSEQTls13(CI* ssl, int verifyOrder, byte* out)
 {
     word32 seq[2] = {0, 0};
 
     if (ssl->options.dtls) {
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
         Dtls13GetSeq(ssl, verifyOrder, seq, 1);
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
     }
     else if (verifyOrder == PEER_ORDER) {
         seq[0] = ssl->keys.peer_sequence_number_hi;
@@ -2425,7 +2425,7 @@ static WC_INLINE void WriteSEQTls13(WOLFSSL* ssl, int verifyOrder, byte* out)
  * iv     The derived IV.
  * order  The side on which the message is to be or was sent.
  */
-static WC_INLINE void BuildTls13Nonce(WOLFSSL* ssl, byte* nonce, const byte* iv,
+static WC_INLINE void BuildTls13Nonce(CI* ssl, byte* nonce, const byte* iv,
                                    int order)
 {
     int  i;
@@ -2452,7 +2452,7 @@ static WC_INLINE void BuildTls13Nonce(WOLFSSL* ssl, byte* nonce, const byte* iv,
  * tag     The authentication tag buffer.
  * returns 0 on success, otherwise failure.
  */
-static int ChaCha20Poly1305_Encrypt(WOLFSSL* ssl, byte* output,
+static int ChaCha20Poly1305_Encrypt(CI* ssl, byte* output,
                                     const byte* input, word16 sz, byte* nonce,
                                     const byte* aad, word16 aadSz, byte* tag)
 {
@@ -2470,7 +2470,7 @@ static int ChaCha20Poly1305_Encrypt(WOLFSSL* ssl, byte* output,
     ret = wc_Chacha_Process(ssl->encrypt.chacha, poly, poly, sizeof(poly));
     if (ret != 0)
         return ret;
-#ifdef WOLFSSL_CHECK_MEM_ZERO
+#ifdef CI_CHECK_MEM_ZERO
     wc_MemZero_Add("ChaCha20Poly1305_Encrypt poly", poly, sizeof(poly));
 #endif
     ret = wc_Chacha_SetIV(ssl->encrypt.chacha, nonce, 1);
@@ -2480,7 +2480,7 @@ static int ChaCha20Poly1305_Encrypt(WOLFSSL* ssl, byte* output,
     ret = wc_Chacha_Process(ssl->encrypt.chacha, output, input, sz);
     if (ret != 0) {
         ForceZero(poly, sizeof(poly));
-    #ifdef WOLFSSL_CHECK_MEM_ZERO
+    #ifdef CI_CHECK_MEM_ZERO
         wc_MemZero_Check(poly, sizeof(poly));
     #endif
         return ret;
@@ -2489,7 +2489,7 @@ static int ChaCha20Poly1305_Encrypt(WOLFSSL* ssl, byte* output,
     /* Set key for Poly1305. */
     ret = wc_Poly1305SetKey(ssl->auth.poly1305, poly, sizeof(poly));
     ForceZero(poly, sizeof(poly)); /* done with poly1305 key, clear it */
-#ifdef WOLFSSL_CHECK_MEM_ZERO
+#ifdef CI_CHECK_MEM_ZERO
     wc_MemZero_Check(poly, sizeof(poly));
 #endif
     if (ret != 0)
@@ -2516,7 +2516,7 @@ static int ChaCha20Poly1305_Encrypt(WOLFSSL* ssl, byte* output,
  * tag     The authentication tag buffer.
  * returns 0 on success, otherwise failure.
  */
-static int Tls13IntegrityOnly_Encrypt(WOLFSSL* ssl, byte* output,
+static int Tls13IntegrityOnly_Encrypt(CI* ssl, byte* output,
                                       const byte* input, word16 sz,
                                       const byte* nonce,
                                       const byte* aad, word16 aadSz, byte* tag)
@@ -2551,19 +2551,19 @@ static int Tls13IntegrityOnly_Encrypt(WOLFSSL* ssl, byte* output,
  * asyncOkay If non-zero can return WC_PENDING_E, otherwise blocks on crypto
  * returns 0 on success, otherwise failure.
  */
-static int EncryptTls13(WOLFSSL* ssl, byte* output, const byte* input,
+static int EncryptTls13(CI* ssl, byte* output, const byte* input,
                         word16 sz, const byte* aad, word16 aadSz, int asyncOkay)
 {
     int    ret    = 0;
     word16 dataSz = sz - ssl->specs.aead_mac_size;
     word16 macSz  = ssl->specs.aead_mac_size;
     word32 nonceSz = 0;
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     WC_ASYNC_DEV* asyncDev = NULL;
     word32 event_flags = WC_ASYNC_FLAG_CALL_AGAIN;
 #endif
 
-    WOLFSSL_ENTER("EncryptTls13");
+    CI_ENTER("EncryptTls13");
 
     (void)output;
     (void)input;
@@ -2573,12 +2573,12 @@ static int EncryptTls13(WOLFSSL* ssl, byte* output, const byte* input,
     (void)asyncOkay;
     (void)nonceSz;
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     if (ssl->error == WC_NO_ERR_TRACE(WC_PENDING_E)) {
         ssl->error = 0; /* clear async */
     }
 #endif
-#if defined(WOLFSSL_RENESAS_TSIP_TLS)
+#if defined(CI_RENESAS_TSIP_TLS)
     ret = tsip_Tls13AesEncrypt(ssl, output, input, dataSz);
     if (ret != WC_NO_ERR_TRACE(CRYPTOCB_UNAVAILABLE)) {
         if (ret > 0) {
@@ -2587,20 +2587,20 @@ static int EncryptTls13(WOLFSSL* ssl, byte* output, const byte* input,
         return ret;
     }
     ret = 0;
-#endif /* WOLFSSL_RENESAS_TSIP_TLS */
+#endif /* CI_RENESAS_TSIP_TLS */
 
     switch (ssl->encrypt.state) {
         case CIPHER_STATE_BEGIN:
         {
-        #ifdef WOLFSSL_DEBUG_TLS
-            WOLFSSL_MSG("Data to encrypt");
-            WOLFSSL_BUFFER(input, dataSz);
-            WOLFSSL_MSG("Additional Authentication Data");
-            WOLFSSL_BUFFER(aad, aadSz);
+        #ifdef CI_DEBUG_TLS
+            CI_MSG("Data to encrypt");
+            CI_BUFFER(input, dataSz);
+            CI_MSG("Additional Authentication Data");
+            CI_BUFFER(aad, aadSz);
         #endif
 
-        #ifdef WOLFSSL_CIPHER_TEXT_CHECK
-            if (ssl->specs.bulk_cipher_algorithm != wolfssl_cipher_null) {
+        #ifdef CI_CIPHER_TEXT_CHECK
+            if (ssl->specs.bulk_cipher_algorithm != ci_cipher_null) {
                 XMEMCPY(ssl->encrypt.sanityCheck, input,
                     min(dataSz, sizeof(ssl->encrypt.sanityCheck)));
             }
@@ -2610,7 +2610,7 @@ static int EncryptTls13(WOLFSSL* ssl, byte* output, const byte* input,
             if (ssl->encrypt.nonce == NULL) {
                 ssl->encrypt.nonce = (byte*)XMALLOC(AEAD_NONCE_SZ,
                                                 ssl->heap, DYNAMIC_TYPE_CIPHER);
-            #ifdef WOLFSSL_CHECK_MEM_ZERO
+            #ifdef CI_CHECK_MEM_ZERO
                 if (ssl->encrypt.nonce != NULL) {
                     wc_MemZero_Add("EncryptTls13 nonce", ssl->encrypt.nonce,
                         AEAD_NONCE_SZ);
@@ -2633,11 +2633,11 @@ static int EncryptTls13(WOLFSSL* ssl, byte* output, const byte* input,
         {
             switch (ssl->specs.bulk_cipher_algorithm) {
             #ifdef BUILD_AESGCM
-                case wolfssl_aes_gcm:
-                #ifdef WOLFSSL_ASYNC_CRYPT
+                case ci_aes_gcm:
+                #ifdef CI_ASYNC_CRYPT
                     /* initialize event */
                     asyncDev = &ssl->encrypt.aes->asyncDev;
-                    ret = wolfSSL_AsyncInit(ssl, asyncDev, event_flags);
+                    ret = cI_AsyncInit(ssl, asyncDev, event_flags);
                     if (ret != 0)
                         break;
                 #endif
@@ -2676,11 +2676,11 @@ static int EncryptTls13(WOLFSSL* ssl, byte* output, const byte* input,
             #endif
 
             #ifdef HAVE_AESCCM
-                case wolfssl_aes_ccm:
-                #ifdef WOLFSSL_ASYNC_CRYPT
+                case ci_aes_ccm:
+                #ifdef CI_ASYNC_CRYPT
                     /* initialize event */
                     asyncDev = &ssl->encrypt.aes->asyncDev;
-                    ret = wolfSSL_AsyncInit(ssl, asyncDev, event_flags);
+                    ret = cI_AsyncInit(ssl, asyncDev, event_flags);
                     if (ret != 0)
                         break;
                 #endif
@@ -2717,14 +2717,14 @@ static int EncryptTls13(WOLFSSL* ssl, byte* output, const byte* input,
             #endif
 
             #if defined(HAVE_CHACHA) && defined(HAVE_POLY1305)
-                case wolfssl_chacha:
+                case ci_chacha:
                     ret = ChaCha20Poly1305_Encrypt(ssl, output, input, dataSz,
                         ssl->encrypt.nonce, aad, aadSz, output + dataSz);
                     break;
             #endif
 
-            #ifdef WOLFSSL_SM4_GCM
-                case wolfssl_sm4_gcm:
+            #ifdef CI_SM4_GCM
+                case ci_sm4_gcm:
                     nonceSz = SM4_GCM_NONCE_SZ;
                     ret = wc_Sm4GcmEncrypt(ssl->encrypt.sm4, output, input,
                         dataSz, ssl->encrypt.nonce, nonceSz, output + dataSz,
@@ -2732,8 +2732,8 @@ static int EncryptTls13(WOLFSSL* ssl, byte* output, const byte* input,
                     break;
             #endif
 
-            #ifdef WOLFSSL_SM4_CCM
-                case wolfssl_sm4_ccm:
+            #ifdef CI_SM4_CCM
+                case ci_sm4_ccm:
                     nonceSz = SM4_CCM_NONCE_SZ;
                     ret = wc_Sm4CcmEncrypt(ssl->encrypt.sm4, output, input,
                         dataSz, ssl->encrypt.nonce, nonceSz, output + dataSz,
@@ -2742,21 +2742,21 @@ static int EncryptTls13(WOLFSSL* ssl, byte* output, const byte* input,
             #endif
 
             #ifdef HAVE_NULL_CIPHER
-                case wolfssl_cipher_null:
+                case ci_cipher_null:
                     ret = Tls13IntegrityOnly_Encrypt(ssl, output, input, dataSz,
                         ssl->encrypt.nonce, aad, aadSz, output + dataSz);
                     break;
             #endif
 
                 default:
-                    WOLFSSL_MSG("wolfSSL Encrypt programming error");
+                    CI_MSG("cI Encrypt programming error");
                     return ENCRYPT_ERROR;
             }
 
             /* Advance state */
             ssl->encrypt.state = CIPHER_STATE_END;
 
-        #ifdef WOLFSSL_ASYNC_CRYPT
+        #ifdef CI_ASYNC_CRYPT
             if (ret == WC_NO_ERR_TRACE(WC_PENDING_E)) {
                 /* if async is not okay, then block */
                 if (!asyncOkay) {
@@ -2764,7 +2764,7 @@ static int EncryptTls13(WOLFSSL* ssl, byte* output, const byte* input,
                 }
                 else {
                     /* If pending, then leave and return will resume below */
-                    return wolfSSL_AsyncPush(ssl, asyncDev);
+                    return cI_AsyncPush(ssl, asyncDev);
                 }
             }
         #endif
@@ -2773,30 +2773,30 @@ static int EncryptTls13(WOLFSSL* ssl, byte* output, const byte* input,
 
         case CIPHER_STATE_END:
         {
-        #ifdef WOLFSSL_DEBUG_TLS
+        #ifdef CI_DEBUG_TLS
             #ifdef CIPHER_NONCE
-                WOLFSSL_MSG("Nonce");
-                WOLFSSL_BUFFER(ssl->encrypt.nonce, ssl->specs.iv_size);
+                CI_MSG("Nonce");
+                CI_BUFFER(ssl->encrypt.nonce, ssl->specs.iv_size);
             #endif
-                WOLFSSL_MSG("Encrypted data");
-                WOLFSSL_BUFFER(output, dataSz);
-                WOLFSSL_MSG("Authentication Tag");
-                WOLFSSL_BUFFER(output + dataSz, macSz);
+                CI_MSG("Encrypted data");
+                CI_BUFFER(output, dataSz);
+                CI_MSG("Authentication Tag");
+                CI_BUFFER(output + dataSz, macSz);
         #endif
 
-        #ifdef WOLFSSL_CIPHER_TEXT_CHECK
-            if (ssl->specs.bulk_cipher_algorithm != wolfssl_cipher_null &&
+        #ifdef CI_CIPHER_TEXT_CHECK
+            if (ssl->specs.bulk_cipher_algorithm != ci_cipher_null &&
                 XMEMCMP(output, ssl->encrypt.sanityCheck,
                     min(dataSz, sizeof(ssl->encrypt.sanityCheck))) == 0) {
 
-                WOLFSSL_MSG("EncryptTls13 sanity check failed! Glitch?");
+                CI_MSG("EncryptTls13 sanity check failed! Glitch?");
                 return ENCRYPT_ERROR;
             }
             ForceZero(ssl->encrypt.sanityCheck,
                 sizeof(ssl->encrypt.sanityCheck));
         #endif
-        #ifdef WOLFSSL_CHECK_MEM_ZERO
-            if ((ssl->specs.bulk_cipher_algorithm != wolfssl_cipher_null) &&
+        #ifdef CI_CHECK_MEM_ZERO
+            if ((ssl->specs.bulk_cipher_algorithm != ci_cipher_null) &&
                     (output != input) && (ret == 0)) {
                 wc_MemZero_Add("TLS 1.3 Encrypt plaintext", input, sz);
             }
@@ -2834,7 +2834,7 @@ static int EncryptTls13(WOLFSSL* ssl, byte* output, const byte* input,
  * tagIn   The authentication tag data from packet.
  * returns 0 on success, otherwise failure.
  */
-static int ChaCha20Poly1305_Decrypt(WOLFSSL* ssl, byte* output,
+static int ChaCha20Poly1305_Decrypt(CI* ssl, byte* output,
                                     const byte* input, word16 sz, byte* nonce,
                                     const byte* aad, word16 aadSz,
                                     const byte* tagIn)
@@ -2854,13 +2854,13 @@ static int ChaCha20Poly1305_Decrypt(WOLFSSL* ssl, byte* output,
     ret = wc_Chacha_Process(ssl->decrypt.chacha, poly, poly, sizeof(poly));
     if (ret != 0)
         return ret;
-#ifdef WOLFSSL_CHECK_MEM_ZERO
+#ifdef CI_CHECK_MEM_ZERO
     wc_MemZero_Add("ChaCha20Poly1305_Decrypt poly", poly, sizeof(poly));
 #endif
     ret = wc_Chacha_SetIV(ssl->decrypt.chacha, nonce, 1);
     if (ret != 0) {
         ForceZero(poly, sizeof(poly)); /* done with poly1305 key, clear it */
-    #ifdef WOLFSSL_CHECK_MEM_ZERO
+    #ifdef CI_CHECK_MEM_ZERO
         wc_MemZero_Check(poly, sizeof(poly));
     #endif
         return ret;
@@ -2869,7 +2869,7 @@ static int ChaCha20Poly1305_Decrypt(WOLFSSL* ssl, byte* output,
     /* Set key for Poly1305. */
     ret = wc_Poly1305SetKey(ssl->auth.poly1305, poly, sizeof(poly));
     ForceZero(poly, sizeof(poly)); /* done with poly1305 key, clear it */
-#ifdef WOLFSSL_CHECK_MEM_ZERO
+#ifdef CI_CHECK_MEM_ZERO
     wc_MemZero_Check(poly, sizeof(poly));
 #endif
     if (ret != 0)
@@ -2882,7 +2882,7 @@ static int ChaCha20Poly1305_Decrypt(WOLFSSL* ssl, byte* output,
 
     /* Check tag sent along with packet. */
     if (ConstantCompare(tagIn, tag, POLY1305_AUTH_SZ) != 0) {
-        WOLFSSL_MSG("MAC did not match");
+        CI_MSG("MAC did not match");
         return VERIFY_MAC_ERROR;
     }
 
@@ -2907,7 +2907,7 @@ static int ChaCha20Poly1305_Decrypt(WOLFSSL* ssl, byte* output,
  * tagIn   The authentication tag data from packet.
  * returns 0 on success, otherwise failure.
  */
-static int Tls13IntegrityOnly_Decrypt(WOLFSSL* ssl, byte* output,
+static int Tls13IntegrityOnly_Decrypt(CI* ssl, byte* output,
                                       const byte* input, word16 sz,
                                       const byte* nonce,
                                       const byte* aad, word16 aadSz,
@@ -2946,7 +2946,7 @@ static int Tls13IntegrityOnly_Decrypt(WOLFSSL* ssl, byte* output,
  * aadSz   The size of the addition authentication data.
  * returns 0 on success, otherwise failure.
  */
-int DecryptTls13(WOLFSSL* ssl, byte* output, const byte* input, word16 sz,
+int DecryptTls13(CI* ssl, byte* output, const byte* input, word16 sz,
                  const byte* aad, word16 aadSz)
 {
     int    ret    = 0;
@@ -2954,24 +2954,24 @@ int DecryptTls13(WOLFSSL* ssl, byte* output, const byte* input, word16 sz,
     word16 macSz  = ssl->specs.aead_mac_size;
     word32 nonceSz = 0;
 
-    WOLFSSL_ENTER("DecryptTls13");
+    CI_ENTER("DecryptTls13");
 
-#if defined(WOLFSSL_RENESAS_TSIP_TLS)
+#if defined(CI_RENESAS_TSIP_TLS)
     ret = tsip_Tls13AesDecrypt(ssl, output, input, sz);
 
     if (ret != WC_NO_ERR_TRACE(CRYPTOCB_UNAVAILABLE)) {
-        #ifndef WOLFSSL_EARLY_DATA
+        #ifndef CI_EARLY_DATA
         if (ret < 0) {
             ret = VERIFY_MAC_ERROR;
-            WOLFSSL_ERROR_VERBOSE(ret);
+            CI_ERROR_VERBOSE(ret);
         }
         #endif
         return ret;
     }
 #endif
 
-#ifdef WOLFSSL_ASYNC_CRYPT
-    ret = wolfSSL_AsyncPop(ssl, &ssl->decrypt.state);
+#ifdef CI_ASYNC_CRYPT
+    ret = cI_AsyncPop(ssl, &ssl->decrypt.state);
     if (ret != WC_NO_ERR_TRACE(WC_NO_PENDING_E)) {
         /* check for still pending */
         if (ret == WC_NO_ERR_TRACE(WC_PENDING_E))
@@ -2999,20 +2999,20 @@ int DecryptTls13(WOLFSSL* ssl, byte* output, const byte* input, word16 sz,
     switch (ssl->decrypt.state) {
         case CIPHER_STATE_BEGIN:
         {
-        #ifdef WOLFSSL_DEBUG_TLS
-            WOLFSSL_MSG("Data to decrypt");
-            WOLFSSL_BUFFER(input, dataSz);
-            WOLFSSL_MSG("Additional Authentication Data");
-            WOLFSSL_BUFFER(aad, aadSz);
-            WOLFSSL_MSG("Authentication tag");
-            WOLFSSL_BUFFER(input + dataSz, macSz);
+        #ifdef CI_DEBUG_TLS
+            CI_MSG("Data to decrypt");
+            CI_BUFFER(input, dataSz);
+            CI_MSG("Additional Authentication Data");
+            CI_BUFFER(aad, aadSz);
+            CI_MSG("Authentication tag");
+            CI_BUFFER(input + dataSz, macSz);
         #endif
 
         #ifdef CIPHER_NONCE
             if (ssl->decrypt.nonce == NULL) {
                 ssl->decrypt.nonce = (byte*)XMALLOC(AEAD_NONCE_SZ,
                                                 ssl->heap, DYNAMIC_TYPE_CIPHER);
-            #ifdef WOLFSSL_CHECK_MEM_ZERO
+            #ifdef CI_CHECK_MEM_ZERO
                 if (ssl->decrypt.nonce != NULL) {
                     wc_MemZero_Add("DecryptTls13 nonce", ssl->decrypt.nonce,
                         AEAD_NONCE_SZ);
@@ -3035,10 +3035,10 @@ int DecryptTls13(WOLFSSL* ssl, byte* output, const byte* input, word16 sz,
         {
             switch (ssl->specs.bulk_cipher_algorithm) {
             #ifdef BUILD_AESGCM
-                case wolfssl_aes_gcm:
-                #ifdef WOLFSSL_ASYNC_CRYPT
+                case ci_aes_gcm:
+                #ifdef CI_ASYNC_CRYPT
                     /* initialize event */
-                    ret = wolfSSL_AsyncInit(ssl, &ssl->decrypt.aes->asyncDev,
+                    ret = cI_AsyncInit(ssl, &ssl->decrypt.aes->asyncDev,
                         WC_ASYNC_FLAG_NONE);
                     if (ret != 0)
                         break;
@@ -3063,9 +3063,9 @@ int DecryptTls13(WOLFSSL* ssl, byte* output, const byte* input, word16 sz,
                             dataSz, ssl->decrypt.nonce, nonceSz,
                             input + dataSz, macSz, aad, aadSz);
 
-                #ifdef WOLFSSL_ASYNC_CRYPT
+                #ifdef CI_ASYNC_CRYPT
                         if (ret == WC_NO_ERR_TRACE(WC_PENDING_E)) {
-                            ret = wolfSSL_AsyncPush(ssl,
+                            ret = cI_AsyncPush(ssl,
                                 &ssl->decrypt.aes->asyncDev);
                         }
                 #endif
@@ -3075,10 +3075,10 @@ int DecryptTls13(WOLFSSL* ssl, byte* output, const byte* input, word16 sz,
             #endif
 
             #ifdef HAVE_AESCCM
-                case wolfssl_aes_ccm:
-                #ifdef WOLFSSL_ASYNC_CRYPT
+                case ci_aes_ccm:
+                #ifdef CI_ASYNC_CRYPT
                     /* initialize event */
-                    ret = wolfSSL_AsyncInit(ssl, &ssl->decrypt.aes->asyncDev,
+                    ret = cI_AsyncInit(ssl, &ssl->decrypt.aes->asyncDev,
                         WC_ASYNC_FLAG_NONE);
                     if (ret != 0)
                         break;
@@ -3100,9 +3100,9 @@ int DecryptTls13(WOLFSSL* ssl, byte* output, const byte* input, word16 sz,
                         ret = wc_AesCcmDecrypt(ssl->decrypt.aes, output, input,
                             dataSz, ssl->decrypt.nonce, nonceSz,
                             input + dataSz, macSz, aad, aadSz);
-                #ifdef WOLFSSL_ASYNC_CRYPT
+                #ifdef CI_ASYNC_CRYPT
                         if (ret == WC_NO_ERR_TRACE(WC_PENDING_E)) {
-                            ret = wolfSSL_AsyncPush(ssl,
+                            ret = cI_AsyncPush(ssl,
                                 &ssl->decrypt.aes->asyncDev);
                         }
                 #endif
@@ -3111,14 +3111,14 @@ int DecryptTls13(WOLFSSL* ssl, byte* output, const byte* input, word16 sz,
             #endif
 
             #if defined(HAVE_CHACHA) && defined(HAVE_POLY1305)
-                case wolfssl_chacha:
+                case ci_chacha:
                     ret = ChaCha20Poly1305_Decrypt(ssl, output, input, dataSz,
                         ssl->decrypt.nonce, aad, aadSz, input + dataSz);
                     break;
             #endif
 
-            #ifdef WOLFSSL_SM4_GCM
-                case wolfssl_sm4_gcm:
+            #ifdef CI_SM4_GCM
+                case ci_sm4_gcm:
                     nonceSz = SM4_GCM_NONCE_SZ;
                     ret = wc_Sm4GcmDecrypt(ssl->decrypt.sm4, output, input,
                         dataSz, ssl->decrypt.nonce, nonceSz, output + dataSz,
@@ -3126,8 +3126,8 @@ int DecryptTls13(WOLFSSL* ssl, byte* output, const byte* input, word16 sz,
                     break;
             #endif
 
-            #ifdef WOLFSSL_SM4_CCM
-                case wolfssl_sm4_ccm:
+            #ifdef CI_SM4_CCM
+                case ci_sm4_ccm:
                     nonceSz = SM4_CCM_NONCE_SZ;
                     ret = wc_Sm4CcmDecrypt(ssl->decrypt.sm4, output, input,
                         dataSz, ssl->decrypt.nonce, nonceSz, output + dataSz,
@@ -3136,20 +3136,20 @@ int DecryptTls13(WOLFSSL* ssl, byte* output, const byte* input, word16 sz,
             #endif
 
             #ifdef HAVE_NULL_CIPHER
-                case wolfssl_cipher_null:
+                case ci_cipher_null:
                     ret = Tls13IntegrityOnly_Decrypt(ssl, output, input, dataSz,
                         ssl->decrypt.nonce, aad, aadSz, input + dataSz);
                     break;
             #endif
                 default:
-                    WOLFSSL_MSG("wolfSSL Decrypt programming error");
+                    CI_MSG("cI Decrypt programming error");
                     return DECRYPT_ERROR;
             }
 
             /* Advance state */
             ssl->decrypt.state = CIPHER_STATE_END;
 
-        #ifdef WOLFSSL_ASYNC_CRYPT
+        #ifdef CI_ASYNC_CRYPT
             /* If pending, leave now */
             if (ret == WC_NO_ERR_TRACE(WC_PENDING_E)) {
                 return ret;
@@ -3160,16 +3160,16 @@ int DecryptTls13(WOLFSSL* ssl, byte* output, const byte* input, word16 sz,
 
         case CIPHER_STATE_END:
         {
-        #ifdef WOLFSSL_DEBUG_TLS
+        #ifdef CI_DEBUG_TLS
             #ifdef CIPHER_NONCE
-                WOLFSSL_MSG("Nonce");
-                WOLFSSL_BUFFER(ssl->decrypt.nonce, ssl->specs.iv_size);
+                CI_MSG("Nonce");
+                CI_BUFFER(ssl->decrypt.nonce, ssl->specs.iv_size);
             #endif
-                WOLFSSL_MSG("Decrypted data");
-                WOLFSSL_BUFFER(output, dataSz);
+                CI_MSG("Decrypted data");
+                CI_BUFFER(output, dataSz);
         #endif
-        #ifdef WOLFSSL_CHECK_MEM_ZERO
-            if ((ssl->specs.bulk_cipher_algorithm != wolfssl_cipher_null) &&
+        #ifdef CI_CHECK_MEM_ZERO
+            if ((ssl->specs.bulk_cipher_algorithm != ci_cipher_null) &&
                     (ret == 0)) {
                 wc_MemZero_Add("TLS 1.3 Decrypted data", output, sz);
             }
@@ -3187,7 +3187,7 @@ int DecryptTls13(WOLFSSL* ssl, byte* output, const byte* input, word16 sz,
     }
 
     if (ret < 0) {
-        WOLFSSL_ERROR_VERBOSE(ret);
+        CI_ERROR_VERBOSE(ret);
     }
 
     return ret;
@@ -3201,7 +3201,7 @@ typedef struct BuildMsg13Args {
     word16 size;
 } BuildMsg13Args;
 
-static void FreeBuildMsg13Args(WOLFSSL* ssl, void* pArgs)
+static void FreeBuildMsg13Args(CI* ssl, void* pArgs)
 {
     BuildMsg13Args* args = (BuildMsg13Args*)pArgs;
 
@@ -3225,30 +3225,30 @@ static void FreeBuildMsg13Args(WOLFSSL* ssl, void* pArgs)
  * asyncOkay   If non-zero can return WC_PENDING_E, otherwise blocks on crypto
  * returns the size of the encrypted record message or negative value on error.
  */
-int BuildTls13Message(WOLFSSL* ssl, byte* output, int outSz, const byte* input,
+int BuildTls13Message(CI* ssl, byte* output, int outSz, const byte* input,
                 int inSz, int type, int hashOutput, int sizeOnly, int asyncOkay)
 {
     int ret;
     BuildMsg13Args* args;
     BuildMsg13Args  lcl_args;
 
-    WOLFSSL_ENTER("BuildTls13Message");
+    CI_ENTER("BuildTls13Message");
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     ret = WC_NO_PENDING_E;
     if (asyncOkay) {
-        WOLFSSL_ASSERT_SIZEOF_GE(ssl->async->args, *args);
+        CI_ASSERT_SIZEOF_GE(ssl->async->args, *args);
 
         if (ssl->async == NULL) {
-            ssl->async = (struct WOLFSSL_ASYNC*)
-                    XMALLOC(sizeof(struct WOLFSSL_ASYNC), ssl->heap,
+            ssl->async = (struct CI_ASYNC*)
+                    XMALLOC(sizeof(struct CI_ASYNC), ssl->heap,
                             DYNAMIC_TYPE_ASYNC);
             if (ssl->async == NULL)
                 return MEMORY_E;
         }
         args = (BuildMsg13Args*)ssl->async->args;
 
-        ret = wolfSSL_AsyncPop(ssl, &ssl->options.buildMsgState);
+        ret = cI_AsyncPop(ssl, &ssl->options.buildMsgState);
         if (ret != WC_NO_ERR_TRACE(WC_NO_PENDING_E)) {
             /* Check for error */
             if (ret < 0)
@@ -3262,7 +3262,7 @@ int BuildTls13Message(WOLFSSL* ssl, byte* output, int outSz, const byte* input,
     }
 
     /* Reset state */
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     if (ret == WC_NO_ERR_TRACE(WC_NO_PENDING_E))
 #endif
     {
@@ -3271,15 +3271,15 @@ int BuildTls13Message(WOLFSSL* ssl, byte* output, int outSz, const byte* input,
         XMEMSET(args, 0, sizeof(BuildMsg13Args));
 
         args->headerSz = RECORD_HEADER_SZ;
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
         if (ssl->options.dtls)
             args->headerSz = Dtls13GetRlHeaderLength(ssl, 1);
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
         args->sz = args->headerSz + (word32)inSz;
         args->idx  = args->headerSz;
 
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
         if (asyncOkay)
             ssl->async->freeArgs = FreeBuildMsg13Args;
     #endif
@@ -3291,7 +3291,7 @@ int BuildTls13Message(WOLFSSL* ssl, byte* output, int outSz, const byte* input,
            /* catch mistaken sizeOnly parameter */
             if (sizeOnly) {
                 if (output || input) {
-                    WOLFSSL_MSG("BuildTls13Message with sizeOnly "
+                    CI_MSG("BuildTls13Message with sizeOnly "
                                 "doesn't need input or output");
                     return BAD_FUNC_ARG;
                 }
@@ -3309,7 +3309,7 @@ int BuildTls13Message(WOLFSSL* ssl, byte* output, int outSz, const byte* input,
                 return (int)args->sz;
 
             if (args->sz > (word32)outSz) {
-                WOLFSSL_MSG("Oops, want to write past output buffer size");
+                CI_MSG("Oops, want to write past output buffer size");
                 return BUFFER_E;
             }
 
@@ -3321,9 +3321,9 @@ int BuildTls13Message(WOLFSSL* ssl, byte* output, int outSz, const byte* input,
              */
 
             if (ssl->options.dtls) {
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
                 Dtls13RlAddCiphertextHeader(ssl, output, args->size);
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
             }
             else {
                 AddTls13RecordHeader(output, args->size, application_data, ssl);
@@ -3355,8 +3355,8 @@ int BuildTls13Message(WOLFSSL* ssl, byte* output, int outSz, const byte* input,
 
         case BUILD_MSG_ENCRYPT:
         {
-#ifdef WOLFSSL_QUIC
-            if (WOLFSSL_IS_QUIC(ssl)) {
+#ifdef CI_QUIC
+            if (CI_IS_QUIC(ssl)) {
                 /* QUIC does not use encryption of the TLS Record Layer.
                  * Return the original length + added headers
                  * and restore it in the record header. */
@@ -3382,7 +3382,7 @@ int BuildTls13Message(WOLFSSL* ssl, byte* output, int outSz, const byte* input,
                 ret = EncryptTls13(ssl, output, output, args->size, aad,
                                    (word16)args->headerSz, asyncOkay);
                 if (ret != 0) {
-                #ifdef WOLFSSL_ASYNC_CRYPT
+                #ifdef CI_ASYNC_CRYPT
                     if (ret != WC_NO_ERR_TRACE(WC_PENDING_E))
                 #endif
                     {
@@ -3390,12 +3390,12 @@ int BuildTls13Message(WOLFSSL* ssl, byte* output, int outSz, const byte* input,
                         ForceZero(output, args->size);
                     }
                 }
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
                 if (ret == 0 && ssl->options.dtls) {
                     /* AAD points to the header. Reuse the variable  */
                     ret = Dtls13EncryptRecordNumber(ssl, (byte*)aad, (word16)args->sz);
                 }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
             }
             break;
         }
@@ -3406,9 +3406,9 @@ int BuildTls13Message(WOLFSSL* ssl, byte* output, int outSz, const byte* input,
 
 exit_buildmsg:
 
-    WOLFSSL_LEAVE("BuildTls13Message", ret);
+    CI_LEAVE("BuildTls13Message", ret);
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     if (ret == WC_NO_ERR_TRACE(WC_PENDING_E)) {
         return ret;
     }
@@ -3422,11 +3422,11 @@ exit_buildmsg:
         ret = (int)args->sz;
     }
     else {
-        WOLFSSL_ERROR_VERBOSE(ret);
+        CI_ERROR_VERBOSE(ret);
     }
 
     /* Final cleanup */
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     if (asyncOkay)
         FreeAsyncCtx(ssl, 0);
     else
@@ -3436,19 +3436,19 @@ exit_buildmsg:
     return ret;
 }
 
-#if !defined(NO_WOLFSSL_CLIENT) || (!defined(NO_WOLFSSL_SERVER) && \
+#if !defined(NO_CI_CLIENT) || (!defined(NO_CI_SERVER) && \
     (defined(HAVE_SESSION_TICKET) || !defined(NO_PSK)) && \
-    (defined(WOLFSSL_PSK_ONE_ID) || defined(WOLFSSL_PRIORITIZE_PSK)))
+    (defined(CI_PSK_ONE_ID) || defined(CI_PRIORITIZE_PSK)))
 /* Find the cipher suite in the suites set in the SSL.
  *
  * ssl    SSL/TLS object.
  * suite  Cipher suite to look for.
  * returns 1 when suite is found in SSL/TLS object's list and 0 otherwise.
  */
-int FindSuiteSSL(const WOLFSSL* ssl, byte* suite)
+int FindSuiteSSL(const CI* ssl, byte* suite)
 {
     word16 i;
-    const Suites* suites = WOLFSSL_SUITES(ssl);
+    const Suites* suites = CI_SUITES(ssl);
 
     for (i = 0; i < suites->suiteSz; i += 2) {
         if (suites->suites[i+0] == suite[0] &&
@@ -3502,8 +3502,8 @@ byte SuiteMac(const byte* suite)
                 break;
         }
     }
-#if (defined(WOLFSSL_SM4_GCM) || defined(WOLFSSL_SM4_CCM)) && \
-     defined(WOLFSSL_SM3)
+#if (defined(CI_SM4_GCM) || defined(CI_SM4_CCM)) && \
+     defined(CI_SM3)
     else if (suite[0] == CIPHER_BYTE) {
         switch (suite[1]) {
         #ifdef BUILD_TLS_SM4_GCM_SM3
@@ -3544,7 +3544,7 @@ byte SuiteMac(const byte* suite)
 }
 #endif
 
-#if defined(WOLFSSL_SEND_HRR_COOKIE) && !defined(NO_WOLFSSL_SERVER)
+#if defined(CI_SEND_HRR_COOKIE) && !defined(NO_CI_SERVER)
 /* Create Cookie extension using the hash of the first ClientHello.
  *
  * ssl     SSL/TLS object.
@@ -3552,7 +3552,7 @@ byte SuiteMac(const byte* suite)
  * hashSz  The size of the hash data in bytes.
  * returns 0 on success, otherwise failure.
  */
-int CreateCookieExt(const WOLFSSL* ssl, byte* hash, word16 hashSz,
+int CreateCookieExt(const CI* ssl, byte* hash, word16 hashSz,
                     TLSX** exts, byte cipherSuite0, byte cipherSuite)
 {
     int  ret;
@@ -3570,7 +3570,7 @@ int CreateCookieExt(const WOLFSSL* ssl, byte* hash, word16 hashSz,
 
     if (ssl->buffers.tls13CookieSecret.buffer == NULL ||
             ssl->buffers.tls13CookieSecret.length == 0) {
-        WOLFSSL_MSG("Missing DTLS 1.3 cookie secret");
+        CI_MSG("Missing DTLS 1.3 cookie secret");
         return COOKIE_ERROR;
     }
 
@@ -3583,7 +3583,7 @@ int CreateCookieExt(const WOLFSSL* ssl, byte* hash, word16 hashSz,
     if ((ext = TLSX_Find(*exts, TLSX_KEY_SHARE)) != NULL) {
         KeyShareEntry* kse = (KeyShareEntry*)ext->data;
         if (kse == NULL) {
-            WOLFSSL_MSG("KeyShareEntry can't be empty when negotiating "
+            CI_MSG("KeyShareEntry can't be empty when negotiating "
                         "parameters");
             return BAD_STATE_E;
         }
@@ -3608,7 +3608,7 @@ int CreateCookieExt(const WOLFSSL* ssl, byte* hash, word16 hashSz,
     }
     if (ret == 0)
         ret = wc_HmacUpdate(&cookieHmac, cookie, cookieSz);
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     /* Tie cookie to peer address */
     if (ret == 0) {
         if (ssl->options.dtls && ssl->buffers.dtlsCtx.peer.sz > 0) {
@@ -3630,13 +3630,13 @@ int CreateCookieExt(const WOLFSSL* ssl, byte* hash, word16 hashSz,
 }
 #endif
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
 #define HRR_MAX_HS_HEADER_SZ DTLS_HANDSHAKE_HEADER_SZ
 #else
 #define HRR_MAX_HS_HEADER_SZ HANDSHAKE_HEADER_SZ
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
-static int CreateCookie(const WOLFSSL* ssl, byte** hash, byte* hashSz,
+static int CreateCookie(const CI* ssl, byte** hash, byte* hashSz,
                             Hashes* hashes, TLSX** exts)
 {
     int    ret = 0;
@@ -3650,17 +3650,17 @@ static int CreateCookie(const WOLFSSL* ssl, byte** hash, byte* hashSz,
             *hash = hashes->sha256;
             break;
     #endif
-    #ifdef WOLFSSL_SHA384
+    #ifdef CI_SHA384
         case sha384_mac:
             *hash = hashes->sha384;
             break;
     #endif
-    #ifdef WOLFSSL_TLS13_SHA512
+    #ifdef CI_TLS13_SHA512
         case sha512_mac:
             *hash = hashes->sha512;
             break;
     #endif
-    #ifdef WOLFSSL_SM3
+    #ifdef CI_SM3
         case sm3_mac:
             *hash = hashes->sm3;
             break;
@@ -3672,8 +3672,8 @@ static int CreateCookie(const WOLFSSL* ssl, byte** hash, byte* hashSz,
     if (*hash == NULL && *hashSz > 0)
         return BAD_FUNC_ARG;
 
-#if defined(WOLFSSL_SEND_HRR_COOKIE) && !defined(NO_WOLFSSL_SERVER)
-    if (ssl->options.sendCookie && ssl->options.side == WOLFSSL_SERVER_END)
+#if defined(CI_SEND_HRR_COOKIE) && !defined(NO_CI_SERVER)
+    if (ssl->options.sendCookie && ssl->options.side == CI_SERVER_END)
         ret = CreateCookieExt(ssl, *hash, *hashSz, exts,
                 ssl->options.cipherSuite0, ssl->options.cipherSuite);
 #endif
@@ -3685,7 +3685,7 @@ static int CreateCookie(const WOLFSSL* ssl, byte** hash, byte* hashSz,
  * ssl The SSL/TLS object.
  * returns 0 on success, otherwise failure.
  */
-int RestartHandshakeHash(WOLFSSL* ssl)
+int RestartHandshakeHash(CI* ssl)
 {
     int    ret;
     byte   header[HANDSHAKE_HEADER_SZ] = {0};
@@ -3699,16 +3699,16 @@ int RestartHandshakeHash(WOLFSSL* ssl)
     ret = CreateCookie(ssl, &hash, &hashSz, &hashes, &ssl->extensions);
     if (ret != 0)
         return ret;
-#if defined(WOLFSSL_SEND_HRR_COOKIE) && !defined(NO_WOLFSSL_SERVER)
-    if (ssl->options.sendCookie && ssl->options.side == WOLFSSL_SERVER_END)
+#if defined(CI_SEND_HRR_COOKIE) && !defined(NO_CI_SERVER)
+    if (ssl->options.sendCookie && ssl->options.side == CI_SERVER_END)
         return 0;
 #endif
 
     AddTls13HandShakeHeader(header, hashSz, 0, 0, message_hash, ssl);
 
-#ifdef WOLFSSL_DEBUG_TLS
-    WOLFSSL_MSG("Restart Hash");
-    WOLFSSL_BUFFER(hash, hashSz);
+#ifdef CI_DEBUG_TLS
+    CI_MSG("Restart Hash");
+    CI_BUFFER(hash, hashSz);
 #endif
 
     ret = InitHandshakeHashes(ssl);
@@ -3720,7 +3720,7 @@ int RestartHandshakeHash(WOLFSSL* ssl)
     return HashRaw(ssl, hash, hashSz);
 }
 
-#if !defined(NO_WOLFSSL_CLIENT) || !defined(NO_WOLFSSL_SERVER)
+#if !defined(NO_CI_CLIENT) || !defined(NO_CI_SERVER)
 /* The value in the random field of a ServerHello to indicate
  * HelloRetryRequest.
  */
@@ -3732,47 +3732,47 @@ static byte helloRetryRequestRandom[] = {
 };
 #endif
 
-#ifndef NO_WOLFSSL_CLIENT
+#ifndef NO_CI_CLIENT
 #if defined(HAVE_SESSION_TICKET) || !defined(NO_PSK)
-#if defined(OPENSSL_EXTRA) && !defined(WOLFSSL_PSK_ONE_ID) && \
+#if defined(OPENSSL_EXTRA) && !defined(CI_PSK_ONE_ID) && \
     !defined(NO_PSK)
 /**
-* convert mac algorithm to WOLFSSL_EVP_MD
+* convert mac algorithm to CI_EVP_MD
 * @param mac_alg mac algorithm
-* @return const WOLFSSL_EVP_MD on successful, otherwise NULL
+* @return const CI_EVP_MD on successful, otherwise NULL
 */
-static const WOLFSSL_EVP_MD* ssl_handshake_md(const byte mac_alg)
+static const CI_EVP_MD* ssl_handshake_md(const byte mac_alg)
 {
     switch(mac_alg) {
         case no_mac:
     #ifndef NO_MD5
         case md5_mac:
-            return wolfSSL_EVP_md5();
+            return cI_EVP_md5();
     #endif
     #ifndef NO_SHA
         case sha_mac:
-            return wolfSSL_EVP_sha1();
+            return cI_EVP_sha1();
     #endif
-    #ifdef WOLFSSL_SHA224
+    #ifdef CI_SHA224
         case sha224_mac:
-            return wolfSSL_EVP_sha224();
+            return cI_EVP_sha224();
     #endif
         case sha256_mac:
-            return wolfSSL_EVP_sha256();
-    #ifdef WOLFSSL_SHA384
+            return cI_EVP_sha256();
+    #ifdef CI_SHA384
         case sha384_mac:
-            return wolfSSL_EVP_sha384();
+            return cI_EVP_sha384();
     #endif
-    #ifdef WOLFSSL_SHA512
+    #ifdef CI_SHA512
         case sha512_mac:
-            return wolfSSL_EVP_sha512();
+            return cI_EVP_sha512();
     #endif
         case rmd_mac:
         case blake2b_mac:
-            WOLFSSL_MSG("no suitable EVP_MD");
+            CI_MSG("no suitable EVP_MD");
             return NULL;
         default:
-            WOLFSSL_MSG("Unknown mac algorithm");
+            CI_MSG("Unknown mac algorithm");
             return NULL;
     }
 }
@@ -3785,9 +3785,9 @@ static const WOLFSSL_EVP_MD* ssl_handshake_md(const byte mac_alg)
  * returns 0 on success, PSK_KEY_ERROR when the client PSK callback fails and
  * other negative value on failure.
  */
-static int SetupPskKey(WOLFSSL* ssl, PreSharedKey* psk, int clientHello)
+static int SetupPskKey(CI* ssl, PreSharedKey* psk, int clientHello)
 {
-#if defined(HAVE_SESSION_TICKET) || !defined(WOLFSSL_PSK_ONE_ID)
+#if defined(HAVE_SESSION_TICKET) || !defined(CI_PSK_ONE_ID)
     int ret;
 #endif
     byte suite[2];
@@ -3796,8 +3796,8 @@ static int SetupPskKey(WOLFSSL* ssl, PreSharedKey* psk, int clientHello)
         return BAD_FUNC_ARG;
 
     if (!HaveUniqueSessionObj(ssl)) {
-        WOLFSSL_MSG("Unable to have unique session object");
-        WOLFSSL_ERROR_VERBOSE(MEMORY_ERROR);
+        CI_MSG("Unable to have unique session object");
+        CI_ERROR_VERBOSE(MEMORY_ERROR);
         return MEMORY_ERROR;
     }
 
@@ -3813,7 +3813,7 @@ static int SetupPskKey(WOLFSSL* ssl, PreSharedKey* psk, int clientHello)
             /* Ensure cipher suite is supported or changed suite to one with
              * the same MAC algorithm. */
             if (!FindSuiteSSL(ssl, suite)) {
-                WOLFSSL_ERROR_VERBOSE(PSK_KEY_ERROR);
+                CI_ERROR_VERBOSE(PSK_KEY_ERROR);
                 return PSK_KEY_ERROR;
             }
 
@@ -3826,7 +3826,7 @@ static int SetupPskKey(WOLFSSL* ssl, PreSharedKey* psk, int clientHello)
                 return ret;
         }
 
-    #ifdef WOLFSSL_EARLY_DATA
+    #ifdef CI_EARLY_DATA
         if (ssl->session->maxEarlyDataSz == 0)
             ssl->earlyData = no_early_data;
     #endif
@@ -3845,10 +3845,10 @@ static int SetupPskKey(WOLFSSL* ssl, PreSharedKey* psk, int clientHello)
 #ifndef NO_PSK
     if (!psk->resumption) {
         /* Get the pre-shared key. */
-#ifndef WOLFSSL_PSK_ONE_ID
+#ifndef CI_PSK_ONE_ID
         const char* cipherName = NULL;
     #ifdef OPENSSL_EXTRA
-        WOLFSSL_SESSION* psksession = NULL;
+        CI_SESSION* psksession = NULL;
     #endif
 
         /* Set the client identity to use. */
@@ -3856,9 +3856,9 @@ static int SetupPskKey(WOLFSSL* ssl, PreSharedKey* psk, int clientHello)
             sizeof(ssl->arrays->client_identity));
         XMEMCPY(ssl->arrays->client_identity, psk->identity, psk->identityLen);
 
-    #ifdef WOLFSSL_DEBUG_TLS
-        WOLFSSL_MSG("PSK cipher suite:");
-        WOLFSSL_MSG(GetCipherNameInternal(psk->cipherSuite0, psk->cipherSuite));
+    #ifdef CI_DEBUG_TLS
+        CI_MSG("PSK cipher suite:");
+        CI_MSG(GetCipherNameInternal(psk->cipherSuite0, psk->cipherSuite));
     #endif
 
         /* Get the pre-shared key. */
@@ -3866,7 +3866,7 @@ static int SetupPskKey(WOLFSSL* ssl, PreSharedKey* psk, int clientHello)
         if (ssl->options.session_psk_cb != NULL) {
             const unsigned char* id = NULL;
             size_t idlen = 0;
-            const WOLFSSL_EVP_MD* handshake_md = NULL;
+            const CI_EVP_MD* handshake_md = NULL;
 
             if (ssl->msgsReceived.got_hello_retry_request >= 1) {
                 handshake_md = ssl_handshake_md(ssl->specs.mac_algorithm);
@@ -3874,15 +3874,15 @@ static int SetupPskKey(WOLFSSL* ssl, PreSharedKey* psk, int clientHello)
             /* OpenSSL compatible callback that gets cached session. */
             if (ssl->options.session_psk_cb(ssl, handshake_md, &id, &idlen,
                                                             &psksession) == 0) {
-                wolfSSL_FreeSession(ssl->ctx, psksession);
-                WOLFSSL_MSG("psk session callback failed");
+                cI_FreeSession(ssl->ctx, psksession);
+                CI_MSG("psk session callback failed");
                 return PSK_KEY_ERROR;
             }
             if (psksession != NULL) {
                 if (idlen > MAX_PSK_KEY_LEN) {
-                    wolfSSL_FreeSession(ssl->ctx, psksession);
-                    WOLFSSL_MSG("psk key length is too long");
-                    WOLFSSL_ERROR_VERBOSE(PSK_KEY_ERROR);
+                    cI_FreeSession(ssl->ctx, psksession);
+                    CI_MSG("psk key length is too long");
+                    CI_ERROR_VERBOSE(PSK_KEY_ERROR);
                     return PSK_KEY_ERROR;
                 }
 
@@ -3891,7 +3891,7 @@ static int SetupPskKey(WOLFSSL* ssl, PreSharedKey* psk, int clientHello)
                 suite[0] = psksession->cipherSuite0;
                 suite[1] = psksession->cipherSuite;
                 /* Not needed anymore. */
-                wolfSSL_FreeSession(ssl->ctx, psksession);
+                cI_FreeSession(ssl->ctx, psksession);
                 /* Leave pointer not NULL to indicate success with callback. */
             }
         }
@@ -3901,7 +3901,7 @@ static int SetupPskKey(WOLFSSL* ssl, PreSharedKey* psk, int clientHello)
         else
     #endif /* OPENSSL_EXTRA */
         if (ssl->options.client_psk_cs_cb != NULL) {
-        #ifdef WOLFSSL_PSK_MULTI_ID_PER_CS
+        #ifdef CI_PSK_MULTI_ID_PER_CS
             ssl->arrays->client_identity[0] = 0;
         #endif
             /* Lookup key again for next identity. */
@@ -3922,7 +3922,7 @@ static int SetupPskKey(WOLFSSL* ssl, PreSharedKey* psk, int clientHello)
 
                 /* Ensure PSK and negotiated cipher suites have same hash. */
                 if (SuiteMac(pskCS) != SuiteMac(suite)) {
-                    WOLFSSL_ERROR_VERBOSE(PSK_KEY_ERROR);
+                    CI_ERROR_VERBOSE(PSK_KEY_ERROR);
                     return PSK_KEY_ERROR;
                 }
                 /* Negotiated cipher suite is to be used - update PSK. */
@@ -3933,7 +3933,7 @@ static int SetupPskKey(WOLFSSL* ssl, PreSharedKey* psk, int clientHello)
         else if (ssl->options.client_psk_tls13_cb != NULL) {
             byte cipherSuite0;
             byte cipherSuite;
-            int cipherSuiteFlags = WOLFSSL_CIPHER_SUITE_FLAG_NONE;
+            int cipherSuiteFlags = CI_CIPHER_SUITE_FLAG_NONE;
 
             ssl->arrays->psk_keySz = ssl->options.client_psk_tls13_cb(ssl,
                     ssl->arrays->server_hint, ssl->arrays->client_identity,
@@ -3941,7 +3941,7 @@ static int SetupPskKey(WOLFSSL* ssl, PreSharedKey* psk, int clientHello)
                     &cipherName);
             if (GetCipherSuiteFromName(cipherName, &cipherSuite0,
                                        &cipherSuite, &cipherSuiteFlags) != 0) {
-                WOLFSSL_ERROR_VERBOSE(PSK_KEY_ERROR);
+                CI_ERROR_VERBOSE(PSK_KEY_ERROR);
                 return PSK_KEY_ERROR;
             }
             ssl->options.cipherSuite0 = cipherSuite0;
@@ -3953,12 +3953,12 @@ static int SetupPskKey(WOLFSSL* ssl, PreSharedKey* psk, int clientHello)
                     ssl->arrays->server_hint, ssl->arrays->client_identity,
                     MAX_PSK_ID_LEN, ssl->arrays->psk_key, MAX_PSK_KEY_LEN);
             ssl->options.cipherSuite0 = TLS13_BYTE;
-            ssl->options.cipherSuite  = WOLFSSL_DEF_PSK_CIPHER;
+            ssl->options.cipherSuite  = CI_DEF_PSK_CIPHER;
         }
         if (ssl->arrays->psk_keySz == 0 ||
                 (ssl->arrays->psk_keySz > MAX_PSK_KEY_LEN &&
             (int)ssl->arrays->psk_keySz != WC_NO_ERR_TRACE(USE_HW_PSK))) {
-            WOLFSSL_ERROR_VERBOSE(PSK_KEY_ERROR);
+            CI_ERROR_VERBOSE(PSK_KEY_ERROR);
             return PSK_KEY_ERROR;
         }
 
@@ -3967,11 +3967,11 @@ static int SetupPskKey(WOLFSSL* ssl, PreSharedKey* psk, int clientHello)
             return ret;
 #else
         /* PSK information loaded during setting of default TLS extensions. */
-#endif /* !WOLFSSL_PSK_ONE_ID */
+#endif /* !CI_PSK_ONE_ID */
 
         if (!clientHello && (psk->cipherSuite0 != suite[0] ||
                              psk->cipherSuite  != suite[1])) {
-            WOLFSSL_ERROR_VERBOSE(PSK_KEY_ERROR);
+            CI_ERROR_VERBOSE(PSK_KEY_ERROR);
             return PSK_KEY_ERROR;
         }
 
@@ -3998,7 +3998,7 @@ static int SetupPskKey(WOLFSSL* ssl, PreSharedKey* psk, int clientHello)
  * idx     The index at the end of the completed ClientHello.
  * returns 0 on success and otherwise failure.
  */
-static int WritePSKBinders(WOLFSSL* ssl, byte* output, word32 idx)
+static int WritePSKBinders(CI* ssl, byte* output, word32 idx)
 {
     int           ret;
     TLSX*         ext;
@@ -4006,7 +4006,7 @@ static int WritePSKBinders(WOLFSSL* ssl, byte* output, word32 idx)
     byte          binderKey[WC_MAX_DIGEST_SIZE];
     word16        len;
 
-    WOLFSSL_ENTER("WritePSKBinders");
+    CI_ENTER("WritePSKBinders");
 
     ext = TLSX_Find(ssl->extensions, TLSX_PRE_SHARED_KEY);
     if (ext == NULL)
@@ -4020,19 +4020,19 @@ static int WritePSKBinders(WOLFSSL* ssl, byte* output, word32 idx)
     idx -= len;
 
     /* Hash truncated ClientHello - up to binders. */
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ssl->options.dtls)
         ret = Dtls13HashHandshake(ssl, output + Dtls13GetRlHeaderLength(ssl, 0),
             idx - Dtls13GetRlHeaderLength(ssl, 0));
     else
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
         ret = HashOutput(ssl, output, (int)idx, 0);
 
     if (ret != 0)
         return ret;
 
     current = (PreSharedKey*)ext->data;
-#ifdef WOLFSSL_CHECK_MEM_ZERO
+#ifdef CI_CHECK_MEM_ZERO
     if (current != NULL) {
         wc_MemZero_Add("WritePSKBinders binderKey", binderKey,
             sizeof(binderKey));
@@ -4072,7 +4072,7 @@ static int WritePSKBinders(WOLFSSL* ssl, byte* output, word32 idx)
     }
 
     ForceZero(binderKey, sizeof(binderKey));
-#ifdef WOLFSSL_CHECK_MEM_ZERO
+#ifdef CI_CHECK_MEM_ZERO
     wc_MemZero_Check(binderKey, sizeof(binderKey));
 #endif
     if (ret != 0)
@@ -4089,7 +4089,7 @@ static int WritePSKBinders(WOLFSSL* ssl, byte* output, word32 idx)
     if (ret < 0)
         return ret;
 
-    #ifdef WOLFSSL_EARLY_DATA
+    #ifdef CI_EARLY_DATA
     if (ssl->earlyData != no_early_data) {
         if ((ret = SetupPskKey(ssl, (PreSharedKey*)ext->data, 1)) != 0)
             return ret;
@@ -4101,19 +4101,19 @@ static int WritePSKBinders(WOLFSSL* ssl, byte* output, word32 idx)
         if ((ret = SetKeysSide(ssl, ENCRYPT_SIDE_ONLY)) != 0)
             return ret;
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
         if (ssl->options.dtls) {
             ret = Dtls13NewEpoch(
                 ssl, w64From32(0x0, DTLS13_EPOCH_EARLYDATA), ENCRYPT_SIDE_ONLY);
             if (ret != 0)
                 return ret;
         }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
     }
     #endif
 
-    WOLFSSL_LEAVE("WritePSKBinders", ret);
+    CI_LEAVE("WritePSKBinders", ret);
 
     return ret;
 }
@@ -4121,7 +4121,7 @@ static int WritePSKBinders(WOLFSSL* ssl, byte* output, word32 idx)
 
 #if defined(HAVE_ECH)
 /* returns the index of the first supported cipher suite, -1 if none */
-int EchConfigGetSupportedCipherSuite(WOLFSSL_EchConfig* config)
+int EchConfigGetSupportedCipherSuite(CI_EchConfig* config)
 {
     int i, j, supported = 0;
 
@@ -4149,7 +4149,7 @@ int EchConfigGetSupportedCipherSuite(WOLFSSL_EchConfig* config)
 }
 
 /* returns status after we hash the ech inner */
-static int EchHashHelloInner(WOLFSSL* ssl, WOLFSSL_ECH* ech)
+static int EchHashHelloInner(CI* ssl, CI_ECH* ech)
 {
     int ret;
     HS_Hashes* tmpHashes;
@@ -4184,7 +4184,7 @@ static int EchHashHelloInner(WOLFSSL* ssl, WOLFSSL_ECH* ech)
 }
 #endif
 
-static void GetTls13SessionId(WOLFSSL* ssl, byte* output, word32* idx)
+static void GetTls13SessionId(CI* ssl, byte* output, word32* idx)
 {
     if (ssl->session->sessionIDSz > 0) {
         /* Session resumption for old versions of protocol. */
@@ -4207,7 +4207,7 @@ static void GetTls13SessionId(WOLFSSL* ssl, byte* output, word32* idx)
         }
     }
     else {
-    #ifdef WOLFSSL_TLS13_MIDDLEBOX_COMPAT
+    #ifdef CI_TLS13_MIDDLEBOX_COMPAT
         if (ssl->options.tls13MiddleBoxCompat) {
             if (output != NULL)
                 output[*idx] = ID_LEN;
@@ -4217,7 +4217,7 @@ static void GetTls13SessionId(WOLFSSL* ssl, byte* output, word32* idx)
             *idx += ID_LEN;
         }
         else
-    #endif /* WOLFSSL_TLS13_MIDDLEBOX_COMPAT */
+    #endif /* CI_TLS13_MIDDLEBOX_COMPAT */
         {
             /* TLS v1.3 does not use session id - 0 length. */
             if (output != NULL)
@@ -4245,24 +4245,24 @@ typedef struct Sch13Args {
 #if defined(HAVE_ECH)
     int clientRandomOffset;
     int preXLength;
-    WOLFSSL_ECH* ech;
+    CI_ECH* ech;
 #endif
 } Sch13Args;
 
-int SendTls13ClientHello(WOLFSSL* ssl)
+int SendTls13ClientHello(CI* ssl)
 {
     int ret;
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     Sch13Args* args = NULL;
-    WOLFSSL_ASSERT_SIZEOF_GE(ssl->async->args, *args);
+    CI_ASSERT_SIZEOF_GE(ssl->async->args, *args);
 #else
     Sch13Args  args[1];
 #endif
     byte major, tls12minor;
     const Suites* suites;
 
-    WOLFSSL_START(WC_FUNC_CLIENT_HELLO_SEND);
-    WOLFSSL_ENTER("SendTls13ClientHello");
+    CI_START(WC_FUNC_CLIENT_HELLO_SEND);
+    CI_ENTER("SendTls13ClientHello");
 
     if (ssl == NULL) {
         return BAD_FUNC_ARG;
@@ -4272,18 +4272,18 @@ int SendTls13ClientHello(WOLFSSL* ssl)
     major = SSLv3_MAJOR;
     tls12minor = TLSv1_2_MINOR;
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ssl->options.dtls) {
         major = DTLS_MAJOR;
         tls12minor = DTLSv1_2_MINOR;
     }
-#endif /* WOLFSSL_DTLS */
+#endif /* CI_DTLS */
 
 #ifdef HAVE_SESSION_TICKET
     if (ssl->options.resuming &&
             (ssl->session->version.major != ssl->version.major ||
              ssl->session->version.minor != ssl->version.minor)) {
-    #ifndef WOLFSSL_NO_TLS12
+    #ifndef CI_NO_TLS12
         if (ssl->session->version.major == ssl->version.major &&
             ssl->session->version.minor < ssl->version.minor) {
             /* Cannot resume with a different protocol version. */
@@ -4295,22 +4295,22 @@ int SendTls13ClientHello(WOLFSSL* ssl)
         else
     #endif
         {
-            WOLFSSL_ERROR_VERBOSE(VERSION_ERROR);
+            CI_ERROR_VERBOSE(VERSION_ERROR);
             return VERSION_ERROR;
         }
     }
 #endif
 
-    suites = WOLFSSL_SUITES(ssl);
+    suites = CI_SUITES(ssl);
     if (suites == NULL) {
-        WOLFSSL_MSG("Bad suites pointer in SendTls13ClientHello");
+        CI_MSG("Bad suites pointer in SendTls13ClientHello");
         return SUITES_ERROR;
     }
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     if (ssl->async == NULL) {
-        ssl->async = (struct WOLFSSL_ASYNC*)
-                XMALLOC(sizeof(struct WOLFSSL_ASYNC), ssl->heap,
+        ssl->async = (struct CI_ASYNC*)
+                XMALLOC(sizeof(struct CI_ASYNC), ssl->heap,
                         DYNAMIC_TYPE_ASYNC);
         if (ssl->async == NULL)
             return MEMORY_E;
@@ -4318,7 +4318,7 @@ int SendTls13ClientHello(WOLFSSL* ssl)
     }
     args = (Sch13Args*)ssl->async->args;
 
-    ret = wolfSSL_AsyncPop(ssl, &ssl->options.asyncState);
+    ret = cI_AsyncPop(ssl, &ssl->options.asyncState);
     if (ret != WC_NO_ERR_TRACE(WC_NO_PENDING_E)) {
         /* Check for error */
         if (ret < 0)
@@ -4339,16 +4339,16 @@ int SendTls13ClientHello(WOLFSSL* ssl)
 
     args->idx = RECORD_HEADER_SZ + HANDSHAKE_HEADER_SZ;
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ssl->options.dtls)
         args->idx += DTLS_RECORD_EXTRA + DTLS_HANDSHAKE_EXTRA;
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
     /* Version | Random | Cipher Suites | Compression */
     args->length = VERSION_SZ + RAN_LEN + suites->suiteSz +
             SUITE_LEN + COMP_LEN + ENUM_LEN;
-#ifdef WOLFSSL_QUIC
-    if (WOLFSSL_IS_QUIC(ssl)) {
+#ifdef CI_QUIC
+    if (CI_IS_QUIC(ssl)) {
         /* RFC 9001 ch. 8.4 sessionID in ClientHello MUST be 0 length */
         ssl->session->sessionIDSz = 0;
         ssl->options.tls13MiddleBoxCompat = 0;
@@ -4357,7 +4357,7 @@ int SendTls13ClientHello(WOLFSSL* ssl)
     GetTls13SessionId(ssl, NULL, &sessIdSz);
     args->length += (word16)sessIdSz;
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ssl->options.dtls) {
         /* legacy_cookie_id len */
         args->length += ENUM_LEN;
@@ -4366,7 +4366,7 @@ int SendTls13ClientHello(WOLFSSL* ssl)
         if (ssl->arrays->cookieSz > 0 && ssl->options.downgrade)
             args->length += ssl->arrays->cookieSz;
     }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
     /* Advance state and proceed */
     ssl->options.asyncState = TLS_ASYNC_BUILD;
@@ -4387,7 +4387,7 @@ int SendTls13ClientHello(WOLFSSL* ssl)
 
     case TLS_ASYNC_FINALIZE:
     {
-#ifdef WOLFSSL_EARLY_DATA
+#ifdef CI_EARLY_DATA
     #ifndef NO_PSK
         if (!ssl->options.resuming &&
                                      ssl->options.client_psk_tls13_cb == NULL &&
@@ -4405,9 +4405,9 @@ int SendTls13ClientHello(WOLFSSL* ssl)
         return ret;
     }
 #endif
-#ifdef WOLFSSL_QUIC
-    if (WOLFSSL_IS_QUIC(ssl) && IsAtLeastTLSv1_3(ssl->version)) {
-        ret = wolfSSL_quic_add_transport_extensions(ssl, client_hello);
+#ifdef CI_QUIC
+    if (CI_IS_QUIC(ssl) && IsAtLeastTLSv1_3(ssl->version)) {
+        ret = cI_quic_add_transport_extensions(ssl, client_hello);
         if (ret != 0)
             return ret;
     }
@@ -4420,7 +4420,7 @@ int SendTls13ClientHello(WOLFSSL* ssl)
         if (echX == NULL)
             return -1;
 
-        args->ech = (WOLFSSL_ECH*)echX->data;
+        args->ech = (CI_ECH*)echX->data;
         if (args->ech == NULL)
             return -1;
 
@@ -4445,8 +4445,8 @@ int SendTls13ClientHello(WOLFSSL* ssl)
 #endif
 
     {
-#ifdef WOLFSSL_DTLS_CH_FRAG
-        word16 maxFrag = wolfSSL_GetMaxFragSize(ssl, MAX_RECORD_SIZE);
+#ifdef CI_DTLS_CH_FRAG
+        word16 maxFrag = cI_GetMaxFragSize(ssl, MAX_RECORD_SIZE);
         word16 lenWithoutExts = args->length;
 #endif
 
@@ -4455,7 +4455,7 @@ int SendTls13ClientHello(WOLFSSL* ssl)
         if (ret != 0)
             return ret;
 
-#ifdef WOLFSSL_DTLS_CH_FRAG
+#ifdef CI_DTLS_CH_FRAG
         if (ssl->options.dtls && args->length > maxFrag &&
                 TLSX_Find(ssl->extensions, TLSX_COOKIE) == NULL) {
             /* Try again with an empty key share if we would be fragmenting
@@ -4468,10 +4468,10 @@ int SendTls13ClientHello(WOLFSSL* ssl)
             if (ret != 0)
                 return ret;
             if (args->length > maxFrag) {
-                WOLFSSL_MSG("Can't fit first CH in one fragment.");
+                CI_MSG("Can't fit first CH in one fragment.");
                 return BUFFER_ERROR;
             }
-            WOLFSSL_MSG("Sending empty key share so we don't fragment CH1");
+            CI_MSG("Sending empty key share so we don't fragment CH1");
         }
 #endif
     }
@@ -4479,10 +4479,10 @@ int SendTls13ClientHello(WOLFSSL* ssl)
     /* Total message size. */
     args->sendSz = (int)(args->length + HANDSHAKE_HEADER_SZ + RECORD_HEADER_SZ);
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ssl->options.dtls)
         args->sendSz += DTLS_RECORD_EXTRA + DTLS_HANDSHAKE_EXTRA;
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
     /* Check buffers are big enough and grow if needed. */
     if ((ret = CheckAvailableSize(ssl, args->sendSz)) != 0)
@@ -4524,7 +4524,7 @@ int SendTls13ClientHello(WOLFSSL* ssl)
 
     GetTls13SessionId(ssl, args->output, &args->idx);
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ssl->options.dtls) {
         args->output[args->idx++] = ssl->arrays->cookieSz;
 
@@ -4538,7 +4538,7 @@ int SendTls13ClientHello(WOLFSSL* ssl)
             args->idx += ssl->arrays->cookieSz;
         }
     }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
     /* Cipher suites */
     c16toa(suites->suiteSz, args->output + args->idx);
@@ -4546,12 +4546,12 @@ int SendTls13ClientHello(WOLFSSL* ssl)
     XMEMCPY(args->output + args->idx, &suites->suites,
         suites->suiteSz);
     args->idx += suites->suiteSz;
-#ifdef WOLFSSL_DEBUG_TLS
+#ifdef CI_DEBUG_TLS
     {
         int ii;
-        WOLFSSL_MSG("Ciphers:");
+        CI_MSG("Ciphers:");
         for (ii = 0 ; ii < suites->suiteSz; ii += 2) {
-            WOLFSSL_MSG(GetCipherNameInternal(suites->suites[ii+0],
+            CI_MSG(GetCipherNameInternal(suites->suites[ii+0],
                                               suites->suites[ii+1]));
         }
     }
@@ -4643,13 +4643,13 @@ int SendTls13ClientHello(WOLFSSL* ssl)
     else
 #endif
     {
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
         if (ssl->options.dtls)
             ret = Dtls13HashHandshake(ssl,
                 args->output + Dtls13GetRlHeaderLength(ssl, 0),
                 (word16)args->idx - Dtls13GetRlHeaderLength(ssl, 0));
         else
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
         {
 #if defined(HAVE_ECH)
             /* compute the inner hash */
@@ -4668,7 +4668,7 @@ int SendTls13ClientHello(WOLFSSL* ssl)
 
     ssl->options.clientState = CLIENT_HELLO_COMPLETE;
 
-#if defined(WOLFSSL_CALLBACKS) || defined(OPENSSL_EXTRA)
+#if defined(CI_CALLBACKS) || defined(OPENSSL_EXTRA)
     if (ssl->hsInfoOn) AddPacketName(ssl, "ClientHello");
     if (ssl->toInfoOn) {
         ret = AddPacketInfo(ssl, "ClientHello", handshake, args->output,
@@ -4679,13 +4679,13 @@ int SendTls13ClientHello(WOLFSSL* ssl)
 #endif
 
     ssl->options.buildingMsg = 0;
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ssl->options.dtls) {
         ret = Dtls13HandshakeSend(ssl, args->output, (word16)args->sendSz,
                                   (word16)args->idx, client_hello, 0);
         break;
     }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
     ssl->buffers.outputBuffer.length += (word32)args->sendSz;
 
@@ -4697,10 +4697,10 @@ int SendTls13ClientHello(WOLFSSL* ssl)
 
     case TLS_ASYNC_END:
     {
-#ifdef WOLFSSL_EARLY_DATA_GROUP
+#ifdef CI_EARLY_DATA_GROUP
     /* QUIC needs to forward records at their encryption level
      * and is therefore unable to group here */
-    if (ssl->earlyData == no_early_data || WOLFSSL_IS_QUIC(ssl))
+    if (ssl->earlyData == no_early_data || CI_IS_QUIC(ssl))
 #endif
         ret = SendBuffered(ssl);
 
@@ -4710,19 +4710,19 @@ int SendTls13ClientHello(WOLFSSL* ssl)
         ret = INPUT_CASE_ERROR;
     } /* switch (ssl->options.asyncState) */
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     if (ret == 0)
         FreeAsyncCtx(ssl, 0);
 #endif
 
-    WOLFSSL_LEAVE("SendTls13ClientHello", ret);
-    WOLFSSL_END(WC_FUNC_CLIENT_HELLO_SEND);
+    CI_LEAVE("SendTls13ClientHello", ret);
+    CI_END(WC_FUNC_CLIENT_HELLO_SEND);
 
     return ret;
 }
 
-#if defined(WOLFSSL_DTLS13) && !defined(WOLFSSL_NO_CLIENT)
-static int Dtls13ClientDoDowngrade(WOLFSSL* ssl)
+#if defined(CI_DTLS13) && !defined(CI_NO_CLIENT)
+static int Dtls13ClientDoDowngrade(CI* ssl)
 {
     int ret;
     if (ssl->dtls13ClientHello == NULL)
@@ -4745,11 +4745,11 @@ static int Dtls13ClientDoDowngrade(WOLFSSL* ssl)
         w64GetLow32(ssl->dtls13EncryptEpoch->nextSeqNumber);
     return ret;
 }
-#endif /* WOLFSSL_DTLS13 && !WOLFSSL_NO_CLIENT*/
+#endif /* CI_DTLS13 && !CI_NO_CLIENT*/
 
 #if defined(HAVE_ECH)
 /* check if the server accepted ech or not */
-static int EchCheckAcceptance(WOLFSSL* ssl, const byte* input,
+static int EchCheckAcceptance(CI* ssl, const byte* input,
     int serverRandomOffset, int helloSz)
 {
     int ret = 0;
@@ -4796,24 +4796,24 @@ static int EchCheckAcceptance(WOLFSSL* ssl, const byte* input,
                 digestSize = WC_SHA256_DIGEST_SIZE;
                 break;
 #endif /* !NO_SHA256 */
-#ifdef WOLFSSL_SHA384
+#ifdef CI_SHA384
             case sha384_mac:
                 digestType = WC_SHA384;
                 digestSize = WC_SHA384_DIGEST_SIZE;
                 break;
-#endif /* WOLFSSL_SHA384 */
-#ifdef WOLFSSL_TLS13_SHA512
+#endif /* CI_SHA384 */
+#ifdef CI_TLS13_SHA512
             case sha512_mac:
                 digestType = WC_SHA512;
                 digestSize = WC_SHA512_DIGEST_SIZE;
                 break;
-#endif /* WOLFSSL_TLS13_SHA512 */
-#ifdef WOLFSSL_SM3
+#endif /* CI_TLS13_SHA512 */
+#ifdef CI_SM3
             case sm3_mac:
                 digestType = WC_SM3;
                 digestSize = WC_SM3_DIGEST_SIZE;
                 break;
-#endif /* WOLFSSL_SM3 */
+#endif /* CI_SM3 */
             default:
                 ret = -1;
                 break;
@@ -4841,7 +4841,7 @@ static int EchCheckAcceptance(WOLFSSL* ssl, const byte* input,
             expandLabelPrk, (word32)digestSize,
             tls13ProtocolLabel, TLS13_PROTOCOL_LABEL_SZ,
             echAcceptConfirmationLabel, ECH_ACCEPT_CONFIRMATION_LABEL_SZ,
-            transcriptEchConf, (word32)digestSize, digestType, WOLFSSL_SERVER_END);
+            transcriptEchConf, (word32)digestSize, digestType, CI_SERVER_END);
         PRIVATE_KEY_LOCK();
     }
     if (ret == 0) {
@@ -4882,7 +4882,7 @@ static int EchCheckAcceptance(WOLFSSL* ssl, const byte* input,
 
 /* replace the last 8 bytes of the server random with the ech acceptance
  * parameter, return status */
-static int EchWriteAcceptance(WOLFSSL* ssl, byte* output,
+static int EchWriteAcceptance(CI* ssl, byte* output,
   int serverRandomOffset, int helloSz)
 {
     int ret = 0;
@@ -4934,24 +4934,24 @@ static int EchWriteAcceptance(WOLFSSL* ssl, byte* output,
                 digestSize = WC_SHA256_DIGEST_SIZE;
                 break;
 #endif /* !NO_SHA256 */
-#ifdef WOLFSSL_SHA384
+#ifdef CI_SHA384
             case sha384_mac:
                 digestType = WC_SHA384;
                 digestSize = WC_SHA384_DIGEST_SIZE;
                 break;
-#endif /* WOLFSSL_SHA384 */
-#ifdef WOLFSSL_TLS13_SHA512
+#endif /* CI_SHA384 */
+#ifdef CI_TLS13_SHA512
             case sha512_mac:
                 digestType = WC_SHA512;
                 digestSize = WC_SHA512_DIGEST_SIZE;
                 break;
-#endif /* WOLFSSL_TLS13_SHA512 */
-#ifdef WOLFSSL_SM3
+#endif /* CI_TLS13_SHA512 */
+#ifdef CI_SM3
             case sm3_mac:
                 digestType = WC_SM3;
                 digestSize = WC_SM3_DIGEST_SIZE;
                 break;
-#endif /* WOLFSSL_SM3 */
+#endif /* CI_SM3 */
             default:
                 ret = -1;
                 break;
@@ -4981,7 +4981,7 @@ static int EchWriteAcceptance(WOLFSSL* ssl, byte* output,
             expandLabelPrk, (word32)digestSize,
             tls13ProtocolLabel, TLS13_PROTOCOL_LABEL_SZ,
             echAcceptConfirmationLabel, ECH_ACCEPT_CONFIRMATION_LABEL_SZ,
-            transcriptEchConf, (word32)digestSize, digestType, WOLFSSL_SERVER_END);
+            transcriptEchConf, (word32)digestSize, digestType, CI_SERVER_END);
         PRIVATE_KEY_LOCK();
     }
 
@@ -5023,37 +5023,37 @@ typedef struct Dsh13Args {
 #endif
 } Dsh13Args;
 
-int DoTls13ServerHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
+int DoTls13ServerHello(CI* ssl, const byte* input, word32* inOutIdx,
                        word32 helloSz, byte* extMsgType)
 {
     int ret;
     byte suite[2];
     byte tls12minor;
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     Dsh13Args* args = NULL;
-    WOLFSSL_ASSERT_SIZEOF_GE(ssl->async->args, *args);
+    CI_ASSERT_SIZEOF_GE(ssl->async->args, *args);
 #else
     Dsh13Args  args[1];
 #endif
 
-    WOLFSSL_START(WC_FUNC_SERVER_HELLO_DO);
-    WOLFSSL_ENTER("DoTls13ServerHello");
+    CI_START(WC_FUNC_SERVER_HELLO_DO);
+    CI_ENTER("DoTls13ServerHello");
 
     tls12minor = TLSv1_2_MINOR;
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ssl->options.dtls)
         tls12minor = DTLSv1_2_MINOR;
-#endif /*  WOLFSSL_DTLS13 */
+#endif /*  CI_DTLS13 */
 
 
     if (ssl == NULL || ssl->arrays == NULL)
         return BAD_FUNC_ARG;
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     if (ssl->async == NULL) {
-        ssl->async = (struct WOLFSSL_ASYNC*)
-                XMALLOC(sizeof(struct WOLFSSL_ASYNC), ssl->heap,
+        ssl->async = (struct CI_ASYNC*)
+                XMALLOC(sizeof(struct CI_ASYNC), ssl->heap,
                         DYNAMIC_TYPE_ASYNC);
         if (ssl->async == NULL)
             return MEMORY_E;
@@ -5061,7 +5061,7 @@ int DoTls13ServerHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
     }
     args = (Dsh13Args*)ssl->async->args;
 
-    ret = wolfSSL_AsyncPop(ssl, &ssl->options.asyncState);
+    ret = cI_AsyncPop(ssl, &ssl->options.asyncState);
     if (ret != WC_NO_ERR_TRACE(WC_NO_PENDING_E)) {
         /* Check for error */
         if (ret < 0) {
@@ -5084,7 +5084,7 @@ int DoTls13ServerHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
     case TLS_ASYNC_BEGIN:
     {
     byte b;
-#ifdef WOLFSSL_CALLBACKS
+#ifdef CI_CALLBACKS
     if (ssl->hsInfoOn) AddPacketName(ssl, "ServerHello");
     if (ssl->toInfoOn) AddLateName("ServerHello", &ssl->timeoutInfo);
 #endif
@@ -5100,31 +5100,31 @@ int DoTls13ServerHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
     XMEMCPY(&args->pv, input + args->idx, OPAQUE16_LEN);
     args->idx += OPAQUE16_LEN;
 
-#ifdef WOLFSSL_DTLS
+#ifdef CI_DTLS
     if (ssl->options.dtls &&
         (args->pv.major != DTLS_MAJOR || args->pv.minor == DTLS_BOGUS_MINOR))
         return VERSION_ERROR;
-#endif /* WOLFSSL_DTLS */
+#endif /* CI_DTLS */
 
-#ifndef WOLFSSL_NO_TLS12
+#ifndef CI_NO_TLS12
     {
         byte wantDowngrade;
 
         wantDowngrade = args->pv.major == ssl->version.major &&
             args->pv.minor < TLSv1_2_MINOR;
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
         if (ssl->options.dtls)
             wantDowngrade = args->pv.major == ssl->version.major &&
                 args->pv.minor > DTLSv1_2_MINOR;
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
         if (wantDowngrade && ssl->options.downgrade) {
             /* Force client hello version 1.2 to work for static RSA. */
             ssl->chVersion.minor = TLSv1_2_MINOR;
             ssl->version.minor = TLSv1_2_MINOR;
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
             if (ssl->options.dtls) {
                 ssl->chVersion.minor = DTLSv1_2_MINOR;
                 ssl->version.minor = DTLSv1_2_MINOR;
@@ -5132,7 +5132,7 @@ int DoTls13ServerHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
                 if (ret != 0)
                     return ret;
             }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
             return DoServerHello(ssl, input, inOutIdx, helloSz);
         }
@@ -5141,8 +5141,8 @@ int DoTls13ServerHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
 
     if (args->pv.major != ssl->version.major ||
         args->pv.minor != tls12minor) {
-        SendAlert(ssl, alert_fatal, wolfssl_alert_protocol_version);
-        WOLFSSL_ERROR_VERBOSE(VERSION_ERROR);
+        SendAlert(ssl, alert_fatal, ci_alert_protocol_version);
+        CI_ERROR_VERBOSE(VERSION_ERROR);
         return VERSION_ERROR;
     }
 
@@ -5152,13 +5152,13 @@ int DoTls13ServerHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
 
     /* Check if hello retry request */
     if (XMEMCMP(input + args->idx, helloRetryRequestRandom, RAN_LEN) == 0) {
-        WOLFSSL_MSG("HelloRetryRequest format");
+        CI_MSG("HelloRetryRequest format");
         *extMsgType = hello_retry_request;
 
         if (ssl->msgsReceived.got_hello_verify_request) {
-            WOLFSSL_MSG("Received HelloRetryRequest after a "
+            CI_MSG("Received HelloRetryRequest after a "
                         "HelloVerifyRequest");
-            WOLFSSL_ERROR_VERBOSE(VERSION_ERROR);
+            CI_ERROR_VERBOSE(VERSION_ERROR);
             return VERSION_ERROR;
         }
 
@@ -5167,7 +5167,7 @@ int DoTls13ServerHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
          * Don't allow more than one HelloRetryRequest or ServerHello.
          */
         if (ssl->msgsReceived.got_hello_retry_request) {
-            WOLFSSL_ERROR_VERBOSE(DUPLICATE_MSG_E);
+            CI_ERROR_VERBOSE(DUPLICATE_MSG_E);
             return DUPLICATE_MSG_E;
         }
     }
@@ -5196,29 +5196,29 @@ int DoTls13ServerHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
     /* Set the cipher suite from the message. */
     ssl->options.cipherSuite0 = input[args->idx++];
     ssl->options.cipherSuite  = input[args->idx++];
-#ifdef WOLFSSL_DEBUG_TLS
-    WOLFSSL_MSG("Chosen cipher suite:");
-    WOLFSSL_MSG(GetCipherNameInternal(ssl->options.cipherSuite0,
+#ifdef CI_DEBUG_TLS
+    CI_MSG("Chosen cipher suite:");
+    CI_MSG(GetCipherNameInternal(ssl->options.cipherSuite0,
                                       ssl->options.cipherSuite));
 #endif
 
     /* Compression */
     b = input[args->idx++];
     if (b != 0) {
-        WOLFSSL_MSG("Must be no compression types in list");
-        WOLFSSL_ERROR_VERBOSE(INVALID_PARAMETER);
+        CI_MSG("Must be no compression types in list");
+        CI_ERROR_VERBOSE(INVALID_PARAMETER);
         return INVALID_PARAMETER;
     }
 
     if ((args->idx - args->begin) + OPAQUE16_LEN > helloSz) {
         if (!ssl->options.downgrade)
             return BUFFER_ERROR;
-#ifndef WOLFSSL_NO_TLS12
+#ifndef CI_NO_TLS12
         /* Force client hello version 1.2 to work for static RSA. */
         ssl->chVersion.minor = TLSv1_2_MINOR;
         ssl->version.minor = TLSv1_2_MINOR;
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
         if (ssl->options.dtls) {
             ssl->chVersion.minor = DTLSv1_2_MINOR;
             ssl->version.minor = DTLSv1_2_MINOR;
@@ -5226,18 +5226,18 @@ int DoTls13ServerHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
             if (ret != 0)
                 return ret;
         }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
 #endif
         ssl->options.haveEMS = 0;
         if (args->pv.minor < ssl->options.minDowngrade) {
-            SendAlert(ssl, alert_fatal, wolfssl_alert_protocol_version);
+            SendAlert(ssl, alert_fatal, ci_alert_protocol_version);
             return VERSION_ERROR;
         }
-#ifndef WOLFSSL_NO_TLS12
+#ifndef CI_NO_TLS12
         return DoServerHello(ssl, input, inOutIdx, helloSz);
 #else
-        SendAlert(ssl, alert_fatal, wolfssl_alert_protocol_version);
+        SendAlert(ssl, alert_fatal, ci_alert_protocol_version);
         return VERSION_ERROR;
 #endif
     }
@@ -5260,51 +5260,51 @@ int DoTls13ServerHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
         }
         if (!foundVersion) {
             if (!ssl->options.downgrade) {
-                WOLFSSL_MSG("Server trying to downgrade to version less than "
+                CI_MSG("Server trying to downgrade to version less than "
                             "TLS v1.3");
-                SendAlert(ssl, alert_fatal, wolfssl_alert_protocol_version);
-                WOLFSSL_ERROR_VERBOSE(VERSION_ERROR);
+                SendAlert(ssl, alert_fatal, ci_alert_protocol_version);
+                CI_ERROR_VERBOSE(VERSION_ERROR);
                 return VERSION_ERROR;
             }
 #if defined(OPENSSL_EXTRA) || defined(HAVE_WEBSERVER) || \
-    defined(WOLFSSL_WPAS_SMALL)
+    defined(CI_WPAS_SMALL)
             /* Check if client has disabled TLS 1.2 */
             if (args->pv.minor == TLSv1_2_MINOR &&
                 (ssl->options.mask & SSL_OP_NO_TLSv1_2) == SSL_OP_NO_TLSv1_2) {
-                WOLFSSL_MSG("\tOption set to not allow TLSv1.2");
-                WOLFSSL_ERROR_VERBOSE(VERSION_ERROR);
+                CI_MSG("\tOption set to not allow TLSv1.2");
+                CI_ERROR_VERBOSE(VERSION_ERROR);
                 return VERSION_ERROR;
             }
 #endif
 
             if (!ssl->options.dtls &&
                 args->pv.minor < ssl->options.minDowngrade) {
-                SendAlert(ssl, alert_fatal, wolfssl_alert_protocol_version);
-                WOLFSSL_ERROR_VERBOSE(VERSION_ERROR);
+                SendAlert(ssl, alert_fatal, ci_alert_protocol_version);
+                CI_ERROR_VERBOSE(VERSION_ERROR);
                 return VERSION_ERROR;
             }
 
             if (ssl->options.dtls &&
                 args->pv.minor > ssl->options.minDowngrade) {
-                SendAlert(ssl, alert_fatal, wolfssl_alert_protocol_version);
-                WOLFSSL_ERROR_VERBOSE(VERSION_ERROR);
+                SendAlert(ssl, alert_fatal, ci_alert_protocol_version);
+                CI_ERROR_VERBOSE(VERSION_ERROR);
                 return VERSION_ERROR;
             }
 
             ssl->version.minor = args->pv.minor;
             ssl->options.tls1_3 = 0;
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
             if (ssl->options.dtls) {
                 ret = Dtls13ClientDoDowngrade(ssl);
                 if (ret != 0)
                     return ret;
             }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
         }
     }
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     /* we are sure that version is >= v1.3 now, we can get rid of buffered
      * ClientHello that was buffered to re-compute the hash in case of
      * downgrade */
@@ -5313,7 +5313,7 @@ int DoTls13ServerHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
         ssl->dtls13ClientHello = NULL;
         ssl->dtls13ClientHelloSz = 0;
     }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
     /* Advance state and proceed */
     ssl->options.asyncState = TLS_ASYNC_BUILD;
@@ -5332,7 +5332,7 @@ int DoTls13ServerHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
         ret = TLSX_Parse(ssl, input + args->idx, args->totalExtSz,
             *extMsgType, NULL);
         if (ret != 0) {
-        #ifdef WOLFSSL_ASYNC_CRYPT
+        #ifdef CI_ASYNC_CRYPT
             /* Handle async operation */
             if (ret == WC_NO_ERR_TRACE(WC_PENDING_E)) {
                 /* Mark message as not received so it can process again */
@@ -5353,10 +5353,10 @@ int DoTls13ServerHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
         args->idx += args->totalExtSz;
     }
 
-#ifdef WOLFSSL_DTLS_CID
+#ifdef CI_DTLS_CID
     if (ssl->options.useDtlsCID && *extMsgType == server_hello)
         DtlsCIDOnExtensionsParsed(ssl);
-#endif /* WOLFSSL_DTLS_CID */
+#endif /* CI_DTLS_CID */
 
     if (IsAtLeastTLSv1_3(ssl->version)) {
         *inOutIdx = args->idx;
@@ -5374,7 +5374,7 @@ int DoTls13ServerHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
         ret = ssl->sessionSecretCb(ssl, ssl->session->masterSecret,
                                    &secretSz, ssl->sessionSecretCtx);
         if (ret != 0 || secretSz != SECRET_LEN) {
-            WOLFSSL_ERROR_VERBOSE(SESSION_SECRET_CB_E);
+            CI_ERROR_VERBOSE(SESSION_SECRET_CB_E);
             return SESSION_SECRET_CB_E;
         }
     }
@@ -5384,11 +5384,11 @@ int DoTls13ServerHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
      * Only now do we know how to deal with session id.
      */
     if (!IsAtLeastTLSv1_3(ssl->version)) {
-#ifndef WOLFSSL_NO_TLS12
+#ifndef CI_NO_TLS12
         ssl->arrays->sessionIDSz = args->sessIdSz;
 
         if (ssl->arrays->sessionIDSz > ID_LEN) {
-            WOLFSSL_MSG("Invalid session ID size");
+            CI_MSG("Invalid session ID size");
             ssl->arrays->sessionIDSz = 0;
             return BUFFER_ERROR;
         }
@@ -5406,12 +5406,12 @@ int DoTls13ServerHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
         /* Complete TLS v1.2 processing of ServerHello. */
         ret = DoServerHello(ssl, input, inOutIdx, helloSz);
 #else
-        WOLFSSL_MSG("Client using higher version, fatal error");
-        WOLFSSL_ERROR_VERBOSE(VERSION_ERROR);
+        CI_MSG("Client using higher version, fatal error");
+        CI_ERROR_VERBOSE(VERSION_ERROR);
         ret = VERSION_ERROR;
 #endif
 
-        WOLFSSL_LEAVE("DoTls13ServerHello", ret);
+        CI_LEAVE("DoTls13ServerHello", ret);
 
         return ret;
     }
@@ -5423,46 +5423,46 @@ int DoTls13ServerHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
 
     case TLS_ASYNC_FINALIZE:
     {
-#ifdef WOLFSSL_TLS13_MIDDLEBOX_COMPAT
+#ifdef CI_TLS13_MIDDLEBOX_COMPAT
     if (ssl->options.tls13MiddleBoxCompat) {
         if (args->sessIdSz == 0) {
-            WOLFSSL_MSG("args->sessIdSz == 0");
-            WOLFSSL_ERROR_VERBOSE(INVALID_PARAMETER);
+            CI_MSG("args->sessIdSz == 0");
+            CI_ERROR_VERBOSE(INVALID_PARAMETER);
             return INVALID_PARAMETER;
         }
         if (ssl->session->sessionIDSz != 0) {
             if (ssl->session->sessionIDSz != args->sessIdSz ||
                 XMEMCMP(ssl->session->sessionID, args->sessId,
                     args->sessIdSz) != 0) {
-                WOLFSSL_MSG("session id doesn't match");
-                WOLFSSL_ERROR_VERBOSE(INVALID_PARAMETER);
+                CI_MSG("session id doesn't match");
+                CI_ERROR_VERBOSE(INVALID_PARAMETER);
                 return INVALID_PARAMETER;
             }
         }
         else if (XMEMCMP(ssl->arrays->clientRandom, args->sessId,
                 args->sessIdSz) != 0) {
-            WOLFSSL_MSG("session id doesn't match client random");
-            WOLFSSL_ERROR_VERBOSE(INVALID_PARAMETER);
+            CI_MSG("session id doesn't match client random");
+            CI_ERROR_VERBOSE(INVALID_PARAMETER);
             return INVALID_PARAMETER;
         }
     }
     else
-#endif /* WOLFSSL_TLS13_MIDDLEBOX_COMPAT */
-#ifdef WOLFSSL_QUIC
-    if (WOLFSSL_IS_QUIC(ssl)) {
+#endif /* CI_TLS13_MIDDLEBOX_COMPAT */
+#ifdef CI_QUIC
+    if (CI_IS_QUIC(ssl)) {
         if (args->sessIdSz != 0) {
-            WOLFSSL_MSG("args->sessIdSz != 0");
-            WOLFSSL_ERROR_VERBOSE(INVALID_PARAMETER);
+            CI_MSG("args->sessIdSz != 0");
+            CI_ERROR_VERBOSE(INVALID_PARAMETER);
             return INVALID_PARAMETER;
         }
     }
     else
-#endif /* WOLFSSL_QUIC */
+#endif /* CI_QUIC */
     if (args->sessIdSz != ssl->session->sessionIDSz || (args->sessIdSz > 0 &&
         XMEMCMP(ssl->session->sessionID, args->sessId, args->sessIdSz) != 0))
     {
-        WOLFSSL_MSG("Server sent different session id");
-        WOLFSSL_ERROR_VERBOSE(INVALID_PARAMETER);
+        CI_MSG("Server sent different session id");
+        CI_ERROR_VERBOSE(INVALID_PARAMETER);
         return INVALID_PARAMETER;
     }
 
@@ -5487,14 +5487,14 @@ int DoTls13ServerHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
     }
     else
 #endif
-#if defined(WOLFSSL_SM4_GCM) && defined(WOLFSSL_SM3)
+#if defined(CI_SM4_GCM) && defined(CI_SM3)
     if (ssl->options.cipherSuite0 == CIPHER_BYTE &&
             ssl->options.cipherSuite == TLS_SM4_GCM_SM3) {
         ; /* Do nothing. */
     }
     else
 #endif
-#if defined(WOLFSSL_SM4_CCM) && defined(WOLFSSL_SM3)
+#if defined(CI_SM4_CCM) && defined(CI_SM3)
     if (ssl->options.cipherSuite0 == CIPHER_BYTE &&
             ssl->options.cipherSuite == TLS_SM4_CCM_SM3) {
         ; /* Do nothing. */
@@ -5503,16 +5503,16 @@ int DoTls13ServerHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
 #endif
     /* Check that the negotiated ciphersuite matches protocol version. */
     if (ssl->options.cipherSuite0 != TLS13_BYTE) {
-        WOLFSSL_MSG("Server sent non-TLS13 cipher suite in TLS 1.3 packet");
-        WOLFSSL_ERROR_VERBOSE(INVALID_PARAMETER);
+        CI_MSG("Server sent non-TLS13 cipher suite in TLS 1.3 packet");
+        CI_ERROR_VERBOSE(INVALID_PARAMETER);
         return INVALID_PARAMETER;
     }
 
     suite[0] = ssl->options.cipherSuite0;
     suite[1] = ssl->options.cipherSuite;
     if (!FindSuiteSSL(ssl, suite)) {
-        WOLFSSL_MSG("Cipher suite not supported on client");
-        WOLFSSL_ERROR_VERBOSE(MATCH_SUITE_ERROR);
+        CI_MSG("Cipher suite not supported on client");
+        CI_ERROR_VERBOSE(MATCH_SUITE_ERROR);
         return MATCH_SUITE_ERROR;
     }
 
@@ -5562,13 +5562,13 @@ int DoTls13ServerHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
         ret = INPUT_CASE_ERROR;
     } /* switch (ssl->options.asyncState) */
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     if (ret == 0)
         FreeAsyncCtx(ssl, 0);
 #endif
 
-    WOLFSSL_LEAVE("DoTls13ServerHello", ret);
-    WOLFSSL_END(WC_FUNC_SERVER_HELLO_DO);
+    CI_LEAVE("DoTls13ServerHello", ret);
+    CI_END(WC_FUNC_SERVER_HELLO_DO);
 
     return ret;
 }
@@ -5586,7 +5586,7 @@ int DoTls13ServerHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
  * totalSz   The length of the current handshake message.
  * returns 0 on success and otherwise failure.
  */
-static int DoTls13EncryptedExtensions(WOLFSSL* ssl, const byte* input,
+static int DoTls13EncryptedExtensions(CI* ssl, const byte* input,
                                       word32* inOutIdx, word32 totalSz)
 {
     int    ret;
@@ -5594,10 +5594,10 @@ static int DoTls13EncryptedExtensions(WOLFSSL* ssl, const byte* input,
     word32 i = begin;
     word16 totalExtSz;
 
-    WOLFSSL_START(WC_FUNC_ENCRYPTED_EXTENSIONS_DO);
-    WOLFSSL_ENTER("DoTls13EncryptedExtensions");
+    CI_START(WC_FUNC_ENCRYPTED_EXTENSIONS_DO);
+    CI_ENTER("DoTls13EncryptedExtensions");
 
-#ifdef WOLFSSL_CALLBACKS
+#ifdef CI_CALLBACKS
     if (ssl->hsInfoOn) AddPacketName(ssl, "EncryptedExtensions");
     if (ssl->toInfoOn) AddLateName("EncryptedExtensions", &ssl->timeoutInfo);
 #endif
@@ -5622,7 +5622,7 @@ static int DoTls13EncryptedExtensions(WOLFSSL* ssl, const byte* input,
     /* Always encrypted. */
     *inOutIdx += ssl->keys.padSz;
 
-#ifdef WOLFSSL_EARLY_DATA
+#ifdef CI_EARLY_DATA
     if (ssl->earlyData != no_early_data) {
         TLSX* ext = TLSX_Find(ssl->extensions, TLSX_EARLY_DATA);
         if (ext == NULL || !ext->val)
@@ -5630,7 +5630,7 @@ static int DoTls13EncryptedExtensions(WOLFSSL* ssl, const byte* input,
     }
 #endif
 
-#ifdef WOLFSSL_EARLY_DATA
+#ifdef CI_EARLY_DATA
     if (ssl->earlyData == no_early_data) {
         ret = SetKeysSide(ssl, ENCRYPT_SIDE_ONLY);
         if (ret != 0)
@@ -5640,8 +5640,8 @@ static int DoTls13EncryptedExtensions(WOLFSSL* ssl, const byte* input,
 
     ssl->options.serverState = SERVER_ENCRYPTED_EXTENSIONS_COMPLETE;
 
-    WOLFSSL_LEAVE("DoTls13EncryptedExtensions", ret);
-    WOLFSSL_END(WC_FUNC_ENCRYPTED_EXTENSIONS_DO);
+    CI_LEAVE("DoTls13EncryptedExtensions", ret);
+    CI_END(WC_FUNC_ENCRYPTED_EXTENSIONS_DO);
 
     return ret;
 }
@@ -5659,23 +5659,23 @@ static int DoTls13EncryptedExtensions(WOLFSSL* ssl, const byte* input,
  * size      The length of the current handshake message.
  * returns 0 on success and otherwise failure.
  */
-static int DoTls13CertificateRequest(WOLFSSL* ssl, const byte* input,
+static int DoTls13CertificateRequest(CI* ssl, const byte* input,
                                      word32* inOutIdx, word32 size)
 {
     word16      len;
     word32      begin = *inOutIdx;
     int         ret = 0;
     Suites      peerSuites;
-#ifdef WOLFSSL_POST_HANDSHAKE_AUTH
+#ifdef CI_POST_HANDSHAKE_AUTH
     CertReqCtx* certReqCtx;
 #endif
 
-    WOLFSSL_START(WC_FUNC_CERTIFICATE_REQUEST_DO);
-    WOLFSSL_ENTER("DoTls13CertificateRequest");
+    CI_START(WC_FUNC_CERTIFICATE_REQUEST_DO);
+    CI_ENTER("DoTls13CertificateRequest");
 
     XMEMSET(&peerSuites, 0, sizeof(Suites));
 
-#ifdef WOLFSSL_CALLBACKS
+#ifdef CI_CALLBACKS
     if (ssl->hsInfoOn) AddPacketName(ssl, "CertificateRequest");
     if (ssl->toInfoOn) AddLateName("CertificateRequest", &ssl->timeoutInfo);
 #endif
@@ -5695,7 +5695,7 @@ static int DoTls13CertificateRequest(WOLFSSL* ssl, const byte* input,
     if (ssl->options.connectState < FINISHED_DONE && len > 0)
         return BUFFER_ERROR;
 
-#ifdef WOLFSSL_POST_HANDSHAKE_AUTH
+#ifdef CI_POST_HANDSHAKE_AUTH
     /* CertReqCtx has one byte at end for context value.
      * Increase size to handle other implementations sending more than one byte.
      * That is, allocate extra space, over one byte, to hold the context value.
@@ -5732,7 +5732,7 @@ static int DoTls13CertificateRequest(WOLFSSL* ssl, const byte* input,
     if ((ssl->buffers.certificate && ssl->buffers.certificate->buffer &&
         ((ssl->buffers.key && ssl->buffers.key->buffer)
         #ifdef HAVE_PK_CALLBACKS
-            || wolfSSL_CTX_IsPrivatePkSet(ssl->ctx)
+            || cI_CTX_IsPrivatePkSet(ssl->ctx)
         #endif
     ))
         #ifdef OPENSSL_EXTRA
@@ -5741,18 +5741,18 @@ static int DoTls13CertificateRequest(WOLFSSL* ssl, const byte* input,
             ) {
         if (PickHashSigAlgo(ssl, peerSuites.hashSigAlgo,
                             peerSuites.hashSigAlgoSz, 0) != 0) {
-            WOLFSSL_ERROR_VERBOSE(INVALID_PARAMETER);
+            CI_ERROR_VERBOSE(INVALID_PARAMETER);
             return INVALID_PARAMETER;
         }
         ssl->options.sendVerify = SEND_CERT;
     }
     else {
-#ifndef WOLFSSL_NO_CLIENT_CERT_ERROR
+#ifndef CI_NO_CLIENT_CERT_ERROR
         ssl->options.sendVerify = SEND_BLANK_CERT;
 #else
-        WOLFSSL_MSG("Certificate required but none set on client");
+        CI_MSG("Certificate required but none set on client");
         SendAlert(ssl, alert_fatal, illegal_parameter);
-        WOLFSSL_ERROR_VERBOSE(NO_CERT_ERROR);
+        CI_ERROR_VERBOSE(NO_CERT_ERROR);
         return NO_CERT_ERROR;
 #endif
     }
@@ -5760,24 +5760,24 @@ static int DoTls13CertificateRequest(WOLFSSL* ssl, const byte* input,
     /* This message is always encrypted so add encryption padding. */
     *inOutIdx += ssl->keys.padSz;
 
-    WOLFSSL_LEAVE("DoTls13CertificateRequest", ret);
-    WOLFSSL_END(WC_FUNC_CERTIFICATE_REQUEST_DO);
+    CI_LEAVE("DoTls13CertificateRequest", ret);
+    CI_END(WC_FUNC_CERTIFICATE_REQUEST_DO);
 
     return ret;
 }
 #endif /* !NO_CERTS */
-#endif /* !NO_WOLFSSL_CLIENT */
+#endif /* !NO_CI_CLIENT */
 
-#ifndef NO_WOLFSSL_SERVER
+#ifndef NO_CI_SERVER
 #if defined(HAVE_SESSION_TICKET) || !defined(NO_PSK)
 /* Refine list of supported cipher suites to those common to server and client.
  *
  * ssl         SSL/TLS object.
  * peerSuites  The peer's advertised list of supported cipher suites.
  */
-static void RefineSuites(WOLFSSL* ssl, Suites* peerSuites)
+static void RefineSuites(CI* ssl, Suites* peerSuites)
 {
-    byte   suites[WOLFSSL_MAX_SUITE_SZ];
+    byte   suites[CI_MAX_SUITE_SZ];
     word16 suiteSz = 0;
     word16 i;
     word16 j;
@@ -5798,7 +5798,7 @@ static void RefineSuites(WOLFSSL* ssl, Suites* peerSuites)
                     break;
                 }
             }
-            if (suiteSz == WOLFSSL_MAX_SUITE_SZ)
+            if (suiteSz == CI_MAX_SUITE_SZ)
                 break;
         }
     }
@@ -5813,19 +5813,19 @@ static void RefineSuites(WOLFSSL* ssl, Suites* peerSuites)
                     break;
                 }
             }
-            if (suiteSz == WOLFSSL_MAX_SUITE_SZ)
+            if (suiteSz == CI_MAX_SUITE_SZ)
                 break;
         }
     }
 
     ssl->suites->suiteSz = suiteSz;
     XMEMCPY(ssl->suites->suites, &suites, sizeof(suites));
-#ifdef WOLFSSL_DEBUG_TLS
+#ifdef CI_DEBUG_TLS
     {
         int ii;
-        WOLFSSL_MSG("Refined Ciphers:");
+        CI_MSG("Refined Ciphers:");
         for (ii = 0 ; ii < ssl->suites->suiteSz; ii += 2) {
-            WOLFSSL_MSG(GetCipherNameInternal(ssl->suites->suites[ii+0],
+            CI_MSG(GetCipherNameInternal(ssl->suites->suites[ii+0],
                                               ssl->suites->suites[ii+1]));
         }
     }
@@ -5834,29 +5834,29 @@ static void RefineSuites(WOLFSSL* ssl, Suites* peerSuites)
 
 
 #ifndef NO_PSK
-int FindPskSuite(const WOLFSSL* ssl, PreSharedKey* psk, byte* psk_key,
+int FindPskSuite(const CI* ssl, PreSharedKey* psk, byte* psk_key,
         word32* psk_keySz, const byte* suite, int* found, byte* foundSuite)
 {
     const char* cipherName = NULL;
     byte        cipherSuite0 = TLS13_BYTE;
-    byte        cipherSuite  = WOLFSSL_DEF_PSK_CIPHER;
+    byte        cipherSuite  = CI_DEF_PSK_CIPHER;
     int         ret = 0;
 
     *found = 0;
     (void)suite;
 
     if (ssl->options.server_psk_tls13_cb != NULL) {
-         *psk_keySz = ssl->options.server_psk_tls13_cb((WOLFSSL*)ssl,
+         *psk_keySz = ssl->options.server_psk_tls13_cb((CI*)ssl,
              (char*)psk->identity, psk_key, MAX_PSK_KEY_LEN, &cipherName);
          if (*psk_keySz != 0) {
-             int cipherSuiteFlags = WOLFSSL_CIPHER_SUITE_FLAG_NONE;
+             int cipherSuiteFlags = CI_CIPHER_SUITE_FLAG_NONE;
              *found = (GetCipherSuiteFromName(cipherName, &cipherSuite0,
                  &cipherSuite, &cipherSuiteFlags) == 0);
              (void)cipherSuiteFlags;
          }
     }
     if (*found == 0 && (ssl->options.server_psk_cb != NULL)) {
-         *psk_keySz = ssl->options.server_psk_cb((WOLFSSL*)ssl,
+         *psk_keySz = ssl->options.server_psk_cb((CI*)ssl,
                              (char*)psk->identity, psk_key,
                              MAX_PSK_KEY_LEN);
          *found = (*psk_keySz != 0);
@@ -5864,13 +5864,13 @@ int FindPskSuite(const WOLFSSL* ssl, PreSharedKey* psk, byte* psk_key,
     if (*found) {
         if (*psk_keySz > MAX_PSK_KEY_LEN &&
             *((int*)psk_keySz) != WC_NO_ERR_TRACE(USE_HW_PSK)) {
-            WOLFSSL_MSG("Key len too long in FindPsk()");
+            CI_MSG("Key len too long in FindPsk()");
             ret = PSK_KEY_ERROR;
-            WOLFSSL_ERROR_VERBOSE(ret);
+            CI_ERROR_VERBOSE(ret);
             *found = 0;
         }
         if (ret == 0) {
-        #if !defined(WOLFSSL_PSK_ONE_ID) && !defined(WOLFSSL_PRIORITIZE_PSK)
+        #if !defined(CI_PSK_ONE_ID) && !defined(CI_PRIORITIZE_PSK)
             /* Check whether PSK ciphersuite is in SSL. */
             *found = (suite[0] == cipherSuite0) && (suite[1] == cipherSuite);
         #else
@@ -5907,13 +5907,13 @@ int FindPskSuite(const WOLFSSL* ssl, PreSharedKey* psk, byte* psk_key,
  * @return  1 when a match found - but check error code.
  * @return  0 when no match found.
  */
-static int FindPsk(WOLFSSL* ssl, PreSharedKey* psk, const byte* suite, int* err)
+static int FindPsk(CI* ssl, PreSharedKey* psk, const byte* suite, int* err)
 {
     int         ret = 0;
     int         found = 0;
     byte        foundSuite[SUITE_LEN];
 
-    WOLFSSL_ENTER("FindPsk");
+    CI_ENTER("FindPsk");
 
     ret = FindPskSuite(ssl, psk, ssl->arrays->psk_key, &ssl->arrays->psk_keySz,
                        suite, &found, foundSuite);
@@ -5926,7 +5926,7 @@ static int FindPsk(WOLFSSL* ssl, PreSharedKey* psk, const byte* suite, int* err)
         /* PSK age is always zero. */
         if (psk->ticketAge != 0) {
             ret = PSK_KEY_ERROR;
-            WOLFSSL_ERROR_VERBOSE(ret);
+            CI_ERROR_VERBOSE(ret);
         }
         if (ret == 0) {
             /* Set PSK ciphersuite into SSL. */
@@ -5947,8 +5947,8 @@ static int FindPsk(WOLFSSL* ssl, PreSharedKey* psk, const byte* suite, int* err)
     }
 
     *err = ret;
-    WOLFSSL_LEAVE("FindPsk", found);
-    WOLFSSL_LEAVE("FindPsk", ret);
+    CI_LEAVE("FindPsk", found);
+    CI_LEAVE("FindPsk", ret);
     return found;
 }
 #endif /* !NO_PSK */
@@ -5962,7 +5962,7 @@ static int FindPsk(WOLFSSL* ssl, PreSharedKey* psk, const byte* suite, int* err)
  * first       Set to 1 if first in extension
  * returns 0 on success and otherwise failure.
  */
-static int DoPreSharedKeys(WOLFSSL* ssl, const byte* input, word32 inputSz,
+static int DoPreSharedKeys(CI* ssl, const byte* input, word32 inputSz,
     const byte* suite, int* usingPSK, int* first)
 {
     int           ret = 0;
@@ -5976,13 +5976,13 @@ static int DoPreSharedKeys(WOLFSSL* ssl, const byte* input, word32 inputSz,
         (void) suite; /* to avoid unused var warning when not used */
     #endif
 
-    WOLFSSL_ENTER("DoPreSharedKeys");
+    CI_ENTER("DoPreSharedKeys");
 
     (void)suite;
 
     ext = TLSX_Find(ssl->extensions, TLSX_PRE_SHARED_KEY);
     if (ext == NULL) {
-        WOLFSSL_MSG("No pre shared extension keys found");
+        CI_MSG("No pre shared extension keys found");
         return BAD_FUNC_ARG;
     }
 
@@ -6006,29 +6006,29 @@ static int DoPreSharedKeys(WOLFSSL* ssl, const byte* input, word32 inputSz,
                 /* psk->sess may be set. Need to clean up later. */
                 break;
             case PSK_DECRYPT_OK:
-                ret = WOLFSSL_TICKET_RET_OK;
+                ret = CI_TICKET_RET_OK;
                 break;
             case PSK_DECRYPT_CREATE:
-                ret = WOLFSSL_TICKET_RET_CREATE;
+                ret = CI_TICKET_RET_CREATE;
                 break;
             case PSK_DECRYPT_FAIL:
-                ret = WOLFSSL_TICKET_RET_REJECT;
+                ret = CI_TICKET_RET_REJECT;
                 break;
         }
 
-        #ifdef WOLFSSL_ASYNC_CRYPT
+        #ifdef CI_ASYNC_CRYPT
         if (ret == WC_NO_ERR_TRACE(WC_PENDING_E))
             return ret;
         #endif
 
-        if (ret != WOLFSSL_TICKET_RET_OK && current->sess_free_cb != NULL) {
+        if (ret != CI_TICKET_RET_OK && current->sess_free_cb != NULL) {
             current->sess_free_cb(ssl, current->sess,
                     &current->sess_free_cb_ctx);
             current->sess = NULL;
             XMEMSET(&current->sess_free_cb_ctx, 0,
                     sizeof(psk_sess_free_cb_ctx));
         }
-        if (ret == WOLFSSL_TICKET_RET_OK) {
+        if (ret == CI_TICKET_RET_OK) {
             ret = DoClientTicketCheck(ssl, current, ssl->timeout, suite);
             if (ret == 0)
                 DoClientTicketFinalize(ssl, current->it, current->sess);
@@ -6045,7 +6045,7 @@ static int DoPreSharedKeys(WOLFSSL* ssl, const byte* input, word32 inputSz,
             /* SERVER: using secret in session ticket for peer auth. */
             ssl->options.peerAuthGood = 1;
 
-        #ifdef WOLFSSL_EARLY_DATA
+        #ifdef CI_EARLY_DATA
             ssl->options.maxEarlyDataSz = ssl->session->maxEarlyDataSz;
         #endif
             /* Use the same cipher suite as before and set up for use. */
@@ -6115,7 +6115,7 @@ static int DoPreSharedKeys(WOLFSSL* ssl, const byte* input, word32 inputSz,
             return ret;
         if (binderLen != current->binderLen ||
                              XMEMCMP(binder, current->binder, binderLen) != 0) {
-            WOLFSSL_ERROR_VERBOSE(BAD_BINDER);
+            CI_ERROR_VERBOSE(BAD_BINDER);
             return BAD_BINDER;
         }
 
@@ -6126,12 +6126,12 @@ static int DoPreSharedKeys(WOLFSSL* ssl, const byte* input, word32 inputSz,
     }
 
     if (current == NULL) {
-#ifdef WOLFSSL_PSK_ID_PROTECTION
+#ifdef CI_PSK_ID_PROTECTION
     #ifndef NO_CERTS
         if (ssl->buffers.certChainCnt != 0)
             return 0;
     #endif
-        WOLFSSL_ERROR_VERBOSE(BAD_BINDER);
+        CI_ERROR_VERBOSE(BAD_BINDER);
         return BAD_BINDER;
 #else
         return 0;
@@ -6141,7 +6141,7 @@ static int DoPreSharedKeys(WOLFSSL* ssl, const byte* input, word32 inputSz,
     *first = (current == ext->data);
     *usingPSK = 1;
 
-    WOLFSSL_LEAVE("DoPreSharedKeys", ret);
+    CI_LEAVE("DoPreSharedKeys", ret);
 
     return ret;
 }
@@ -6156,25 +6156,25 @@ static int DoPreSharedKeys(WOLFSSL* ssl, const byte* input, word32 inputSz,
  * clSuites    Client's cipher suite list.
  * usingPSK    Indicates handshake is using Pre-Shared Keys.
  */
-static int CheckPreSharedKeys(WOLFSSL* ssl, const byte* input, word32 helloSz,
+static int CheckPreSharedKeys(CI* ssl, const byte* input, word32 helloSz,
                               Suites* clSuites, int* usingPSK)
 {
     int    ret;
     TLSX*  ext;
     word16 bindersLen;
     int    first = 0;
-#ifndef WOLFSSL_PSK_ONE_ID
+#ifndef CI_PSK_ONE_ID
     int    i;
     const Suites* suites;
 #else
     byte   suite[2];
 #endif
 
-    WOLFSSL_ENTER("CheckPreSharedKeys");
+    CI_ENTER("CheckPreSharedKeys");
 
     ext = TLSX_Find(ssl->extensions, TLSX_PRE_SHARED_KEY);
     if (ext == NULL) {
-#ifdef WOLFSSL_EARLY_DATA
+#ifdef CI_EARLY_DATA
         ssl->earlyData = no_early_data;
 #endif
         if (usingPSK)
@@ -6186,7 +6186,7 @@ static int CheckPreSharedKeys(WOLFSSL* ssl, const byte* input, word32 helloSz,
 
     /* Extensions pushed on stack/list and PSK must be last. */
     if (ssl->extensions != ext) {
-        WOLFSSL_ERROR_VERBOSE(PSK_KEY_ERROR);
+        CI_ERROR_VERBOSE(PSK_KEY_ERROR);
         return PSK_KEY_ERROR;
     }
 
@@ -6203,12 +6203,12 @@ static int CheckPreSharedKeys(WOLFSSL* ssl, const byte* input, word32 helloSz,
 
     /* Refine list for PSK processing. */
     RefineSuites(ssl, clSuites);
-#ifndef WOLFSSL_PSK_ONE_ID
+#ifndef CI_PSK_ONE_ID
     if (usingPSK == NULL)
         return BAD_FUNC_ARG;
 
     /* set after refineSuites, to avoid taking a stale ptr to ctx->Suites */
-    suites = WOLFSSL_SUITES(ssl);
+    suites = CI_SUITES(ssl);
     /* Server list has only common suites from refining in server or client
      * order. */
     for (i = 0; !(*usingPSK) && i < suites->suiteSz; i += 2) {
@@ -6216,12 +6216,12 @@ static int CheckPreSharedKeys(WOLFSSL* ssl, const byte* input, word32 helloSz,
                 suites->suites + i, usingPSK, &first);
         if (ret != 0) {
 #ifdef HAVE_SESSION_TICKET
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
             if (ret != WC_NO_ERR_TRACE(WC_PENDING_E))
 #endif
                 CleanupClientTickets((PreSharedKey*)ext->data);
 #endif
-            WOLFSSL_MSG_EX("DoPreSharedKeys: %d", ret);
+            CI_MSG_EX("DoPreSharedKeys: %d", ret);
             return ret;
         }
     }
@@ -6232,7 +6232,7 @@ static int CheckPreSharedKeys(WOLFSSL* ssl, const byte* input, word32 helloSz,
     ret = DoPreSharedKeys(ssl, input, helloSz - bindersLen, suite, usingPSK,
         &first);
     if (ret != 0) {
-        WOLFSSL_MSG_EX("DoPreSharedKeys: %d", ret);
+        CI_MSG_EX("DoPreSharedKeys: %d", ret);
         return ret;
     }
 #endif
@@ -6254,7 +6254,7 @@ static int CheckPreSharedKeys(WOLFSSL* ssl, const byte* input, word32 helloSz,
 
     if (*usingPSK != 0) {
         word16 modes;
-    #ifdef WOLFSSL_EARLY_DATA
+    #ifdef CI_EARLY_DATA
         TLSX*  extEarlyData;
 
         extEarlyData = TLSX_Find(ssl->extensions, TLSX_EARLY_DATA);
@@ -6273,7 +6273,7 @@ static int CheckPreSharedKeys(WOLFSSL* ssl, const byte* input, word32 helloSz,
 
                 ssl->keys.encryptionOn = 1;
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
                 if (ssl->options.dtls) {
                     ret = Dtls13NewEpoch(ssl,
                         w64From32(0x0, DTLS13_EPOCH_EARLYDATA),
@@ -6281,7 +6281,7 @@ static int CheckPreSharedKeys(WOLFSSL* ssl, const byte* input, word32 helloSz,
                     if (ret != 0)
                         return ret;
                 }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
                 ssl->earlyData = process_early_data;
             }
@@ -6293,7 +6293,7 @@ static int CheckPreSharedKeys(WOLFSSL* ssl, const byte* input, word32 helloSz,
         /* Get the PSK key exchange modes the client wants to negotiate. */
         ext = TLSX_Find(ssl->extensions, TLSX_PSK_KEY_EXCHANGE_MODES);
         if (ext == NULL) {
-            WOLFSSL_ERROR_VERBOSE(MISSING_HANDSHAKE_DATA);
+            CI_ERROR_VERBOSE(MISSING_HANDSHAKE_DATA);
             return MISSING_HANDSHAKE_DATA;
         }
         modes = ext->val;
@@ -6315,8 +6315,8 @@ static int CheckPreSharedKeys(WOLFSSL* ssl, const byte* input, word32 helloSz,
     #endif
         {
             if ((modes & (1 << PSK_KE)) == 0) {
-                WOLFSSL_MSG("psk_ke mode does not allow key share");
-                WOLFSSL_ERROR_VERBOSE(PSK_KEY_ERROR);
+                CI_MSG("psk_ke mode does not allow key share");
+                CI_ERROR_VERBOSE(PSK_KEY_ERROR);
                 return PSK_KEY_ERROR;
             }
             ssl->options.noPskDheKe = 1;
@@ -6325,24 +6325,24 @@ static int CheckPreSharedKeys(WOLFSSL* ssl, const byte* input, word32 helloSz,
             *usingPSK = 1;
         }
     }
-#ifdef WOLFSSL_PSK_ID_PROTECTION
+#ifdef CI_PSK_ID_PROTECTION
     else {
     #ifndef NO_CERTS
         if (ssl->buffers.certChainCnt != 0)
             return 0;
     #endif
-        WOLFSSL_ERROR_VERBOSE(BAD_BINDER);
+        CI_ERROR_VERBOSE(BAD_BINDER);
         return BAD_BINDER;
     }
 #endif
 
-    WOLFSSL_LEAVE("CheckPreSharedKeys", ret);
+    CI_LEAVE("CheckPreSharedKeys", ret);
 
     return 0;
 }
 #endif /* HAVE_SESSION_TICKET || !NO_PSK */
 
-#if defined(WOLFSSL_SEND_HRR_COOKIE)
+#if defined(CI_SEND_HRR_COOKIE)
 /* Check that the Cookie data's integrity.
  *
  * ssl       SSL/TLS object.
@@ -6350,7 +6350,7 @@ static int CheckPreSharedKeys(WOLFSSL* ssl, const byte* input, word32 helloSz,
  * cookieSz  The length of the cookie data in bytes.
  * returns Length of the hash on success, otherwise failure.
  */
-int TlsCheckCookie(const WOLFSSL* ssl, const byte* cookie, word16 cookieSz)
+int TlsCheckCookie(const CI* ssl, const byte* cookie, word16 cookieSz)
 {
     int  ret;
     byte mac[WC_MAX_DIGEST_SIZE] = {0};
@@ -6360,7 +6360,7 @@ int TlsCheckCookie(const WOLFSSL* ssl, const byte* cookie, word16 cookieSz)
 
     if (ssl->buffers.tls13CookieSecret.buffer == NULL ||
             ssl->buffers.tls13CookieSecret.length == 0) {
-        WOLFSSL_MSG("Missing DTLS 1.3 cookie secret");
+        CI_MSG("Missing DTLS 1.3 cookie secret");
         return COOKIE_ERROR;
     }
 
@@ -6385,7 +6385,7 @@ int TlsCheckCookie(const WOLFSSL* ssl, const byte* cookie, word16 cookieSz)
     }
     if (ret == 0)
         ret = wc_HmacUpdate(&cookieHmac, cookie, cookieSz);
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     /* Tie cookie to peer address */
     if (ret == 0) {
         if (ssl->options.dtls && ssl->buffers.dtlsCtx.peer.sz > 0) {
@@ -6403,7 +6403,7 @@ int TlsCheckCookie(const WOLFSSL* ssl, const byte* cookie, word16 cookieSz)
         return ret;
 
     if (ConstantCompare(cookie + cookieSz, mac, macSz) != 0) {
-        WOLFSSL_ERROR_VERBOSE(HRR_COOKIE_ERROR);
+        CI_ERROR_VERBOSE(HRR_COOKIE_ERROR);
         return HRR_COOKIE_ERROR;
     }
     return cookieSz;
@@ -6432,7 +6432,7 @@ int TlsCheckCookie(const WOLFSSL* ssl, const byte* cookie, word16 cookieSz)
  * cookie  Cookie data from client.
  * returns 0 on success, otherwise failure.
  */
-static int RestartHandshakeHashWithCookie(WOLFSSL* ssl, Cookie* cookie)
+static int RestartHandshakeHashWithCookie(CI* ssl, Cookie* cookie)
 {
     byte   header[HANDSHAKE_HEADER_SZ] = {0};
     byte   hrr[MAX_HRR_SZ] = {0};
@@ -6460,9 +6460,9 @@ static int RestartHandshakeHashWithCookie(WOLFSSL* ssl, Cookie* cookie)
         return ret;
     if ((ret = HashRaw(ssl, header, sizeof(header))) != 0)
         return ret;
-#ifdef WOLFSSL_DEBUG_TLS
-    WOLFSSL_MSG("Restart Hash from Cookie");
-    WOLFSSL_BUFFER(cookieData + idx, hashSz);
+#ifdef CI_DEBUG_TLS
+    CI_MSG("Restart Hash from Cookie");
+    CI_BUFFER(cookieData + idx, hashSz);
 #endif
     if ((ret = HashRaw(ssl, cookieData + idx, hashSz)) != 0)
         return ret;
@@ -6482,10 +6482,10 @@ static int RestartHandshakeHashWithCookie(WOLFSSL* ssl, Cookie* cookie)
     idx += hashSz;
     hrrIdx = HANDSHAKE_HEADER_SZ;
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ssl->options.dtls)
         hrrIdx += DTLS_HANDSHAKE_EXTRA;
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
     /* The negotiated protocol version. */
     hrr[hrrIdx++] = ssl->version.major;
@@ -6526,7 +6526,7 @@ static int RestartHandshakeHashWithCookie(WOLFSSL* ssl, Cookie* cookie)
     hrrIdx += 2;
     c16toa(OPAQUE16_LEN, hrr + hrrIdx);
     hrrIdx += 2;
-    #ifdef WOLFSSL_TLS13_DRAFT
+    #ifdef CI_TLS13_DRAFT
         hrr[hrrIdx++] = TLS_DRAFT_MAJOR;
         hrr[hrrIdx++] = TLS_DRAFT_MINOR;
     #else
@@ -6542,19 +6542,19 @@ static int RestartHandshakeHashWithCookie(WOLFSSL* ssl, Cookie* cookie)
     c16toa(cookie->len, hrr + hrrIdx);
     hrrIdx += 2;
 
-#ifdef WOLFSSL_DEBUG_TLS
-    WOLFSSL_MSG("Reconstructed HelloRetryRequest");
-    WOLFSSL_BUFFER(hrr, hrrIdx);
-    WOLFSSL_MSG("Cookie");
-    WOLFSSL_BUFFER(cookieData, cookie->len);
+#ifdef CI_DEBUG_TLS
+    CI_MSG("Reconstructed HelloRetryRequest");
+    CI_BUFFER(hrr, hrrIdx);
+    CI_MSG("Cookie");
+    CI_BUFFER(cookieData, cookie->len);
 #endif
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ssl->options.dtls) {
         ret = Dtls13HashHandshake(ssl, hrr, (word16)hrrIdx);
     }
     else
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
         {
             ret = HashRaw(ssl, hrr, hrrIdx);
         }
@@ -6574,7 +6574,7 @@ static int RestartHandshakeHashWithCookie(WOLFSSL* ssl, Cookie* cookie)
  * helloSz   The length of the current handshake message.
  * returns 0 on success and otherwise failure.
  */
-static int DoTls13SupportedVersions(WOLFSSL* ssl, const byte* input, word32 i,
+static int DoTls13SupportedVersions(CI* ssl, const byte* input, word32 i,
                                     word32 helloSz, int* wantDowngrade)
 {
     int    ret;
@@ -6591,7 +6591,7 @@ static int DoTls13SupportedVersions(WOLFSSL* ssl, const byte* input, word32 i,
         return BUFFER_ERROR;
     }
     i += b;
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ssl->options.dtls) {
         /* legacy_cookie - not used in DTLS v1.3 */
         b = input[i++];
@@ -6600,7 +6600,7 @@ static int DoTls13SupportedVersions(WOLFSSL* ssl, const byte* input, word32 i,
         }
         i += b;
     }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
     /* Cipher suites */
     if (i + OPAQUE16_LEN > helloSz)
         return BUFFER_ERROR;
@@ -6657,7 +6657,7 @@ typedef struct Dch13Args {
     int             usingPSK;
 } Dch13Args;
 
-static void FreeDch13Args(WOLFSSL* ssl, void* pArgs)
+static void FreeDch13Args(CI* ssl, void* pArgs)
 {
     Dch13Args* args = (Dch13Args*)pArgs;
 
@@ -6672,13 +6672,13 @@ static void FreeDch13Args(WOLFSSL* ssl, void* pArgs)
 #endif
 }
 
-int DoTls13ClientHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
+int DoTls13ClientHello(CI* ssl, const byte* input, word32* inOutIdx,
                        word32 helloSz)
 {
     int ret;
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     Dch13Args* args = NULL;
-    WOLFSSL_ASSERT_SIZEOF_GE(ssl->async->args, *args);
+    CI_ASSERT_SIZEOF_GE(ssl->async->args, *args);
 #else
     Dch13Args  args[1];
 #endif
@@ -6686,20 +6686,20 @@ int DoTls13ClientHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
     TLSX* echX = NULL;
 #endif
 
-    WOLFSSL_START(WC_FUNC_CLIENT_HELLO_DO);
-    WOLFSSL_ENTER("DoTls13ClientHello");
+    CI_START(WC_FUNC_CLIENT_HELLO_DO);
+    CI_ENTER("DoTls13ClientHello");
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     if (ssl->async == NULL) {
-        ssl->async = (struct WOLFSSL_ASYNC*)
-                XMALLOC(sizeof(struct WOLFSSL_ASYNC), ssl->heap,
+        ssl->async = (struct CI_ASYNC*)
+                XMALLOC(sizeof(struct CI_ASYNC), ssl->heap,
                         DYNAMIC_TYPE_ASYNC);
         if (ssl->async == NULL)
             ERROR_OUT(MEMORY_E, exit_dch);
     }
     args = (Dch13Args*)ssl->async->args;
 
-    ret = wolfSSL_AsyncPop(ssl, &ssl->options.asyncState);
+    ret = cI_AsyncPop(ssl, &ssl->options.asyncState);
     if (ret != WC_NO_ERR_TRACE(WC_NO_PENDING_E)) {
         /* Check for error */
         if (ret < 0) {
@@ -6713,7 +6713,7 @@ int DoTls13ClientHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
         ret = VERSION_ERROR;
         ssl->options.asyncState = TLS_ASYNC_BEGIN;
         XMEMSET(args, 0, sizeof(Dch13Args));
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
         ssl->async->freeArgs = FreeDch13Args;
     #endif
     }
@@ -6726,16 +6726,16 @@ int DoTls13ClientHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
     int wantDowngrade = 0;
     word16 totalExtSz = 0;
 
-#ifdef WOLFSSL_CALLBACKS
+#ifdef CI_CALLBACKS
     if (ssl->hsInfoOn) AddPacketName(ssl, "ClientHello");
     if (ssl->toInfoOn) AddLateName("ClientHello", &ssl->timeoutInfo);
 #endif
 
     /* do not change state in the SSL object before the next region of code
      * to be able to statelessly compute a DTLS cookie */
-#if defined(WOLFSSL_DTLS13) && defined(WOLFSSL_SEND_HRR_COOKIE)
+#if defined(CI_DTLS13) && defined(CI_SEND_HRR_COOKIE)
     /* Update the ssl->options.dtlsStateful setting `if` statement in
-     * wolfSSL_accept_TLSv13 when changing this one. */
+     * cI_accept_TLSv13 when changing this one. */
     if (IsDtlsNotSctpMode(ssl) && ssl->options.sendCookie &&
             !ssl->options.dtlsStateful) {
         DtlsSetSeqNumForReply(ssl);
@@ -6748,13 +6748,13 @@ int DoTls13ClientHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
             int cbret = ssl->chGoodCb(ssl, ssl->chGoodCtx);
             if (cbret < 0) {
                 ssl->error = cbret;
-                WOLFSSL_MSG("ClientHello Good Cb don't continue error");
-                return WOLFSSL_FATAL_ERROR;
+                CI_MSG("ClientHello Good Cb don't continue error");
+                return CI_FATAL_ERROR;
             }
         }
     }
     ssl->options.dtlsStateful = 1;
-#endif /* WOLFSSL_DTLS */
+#endif /* CI_DTLS */
 
     args->idx = *inOutIdx;
     args->begin = args->idx;
@@ -6772,17 +6772,17 @@ int DoTls13ClientHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
 
     /* this check pass for DTLS Major (0xff) */
     if (args->pv.major < SSLv3_MAJOR) {
-        WOLFSSL_MSG("Legacy version field contains unsupported value");
+        CI_MSG("Legacy version field contains unsupported value");
         ERROR_OUT(VERSION_ERROR, exit_dch);
     }
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ssl->options.dtls &&
         args->pv.major == DTLS_MAJOR && args->pv.minor > DTLSv1_2_MINOR) {
         wantDowngrade = 1;
         ssl->version.minor = args->pv.minor;
     }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
     if (!ssl->options.dtls) {
         /* Legacy protocol version cannot negotiate TLS 1.3 or higher. */
@@ -6809,10 +6809,10 @@ int DoTls13ClientHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
     }
 
     if (wantDowngrade) {
-#ifndef WOLFSSL_NO_TLS12
+#ifndef CI_NO_TLS12
         byte realMinor;
         if (!ssl->options.downgrade) {
-            WOLFSSL_MSG("Client trying to connect with lesser version than "
+            CI_MSG("Client trying to connect with lesser version than "
                         "TLS v1.3");
             ERROR_OUT(VERSION_ERROR, exit_dch);
         }
@@ -6820,7 +6820,7 @@ int DoTls13ClientHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
         if ((!ssl->options.dtls
                  && args->pv.minor < ssl->options.minDowngrade) ||
             (ssl->options.dtls && args->pv.minor > ssl->options.minDowngrade)) {
-            WOLFSSL_MSG("\tversion below minimum allowed, fatal error");
+            CI_MSG("\tversion below minimum allowed, fatal error");
             ERROR_OUT(VERSION_ERROR, exit_dch);
         }
 
@@ -6833,7 +6833,7 @@ int DoTls13ClientHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
         }
         goto exit_dch;
 #else
-        WOLFSSL_MSG("Client trying to connect with lesser version than "
+        CI_MSG("Client trying to connect with lesser version than "
                     "TLS v1.3");
         ERROR_OUT(VERSION_ERROR, exit_dch);
 #endif
@@ -6845,13 +6845,13 @@ int DoTls13ClientHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
     XMEMCPY(ssl->arrays->clientRandom, input + args->idx, RAN_LEN);
     args->idx += RAN_LEN;
 
-#ifdef WOLFSSL_DEBUG_TLS
-    WOLFSSL_MSG("client random");
-    WOLFSSL_BUFFER(ssl->arrays->clientRandom, RAN_LEN);
+#ifdef CI_DEBUG_TLS
+    CI_MSG("client random");
+    CI_BUFFER(ssl->arrays->clientRandom, RAN_LEN);
 #endif
 
     sessIdSz = input[args->idx++];
-#ifndef WOLFSSL_TLS13_MIDDLEBOX_COMPAT
+#ifndef CI_TLS13_MIDDLEBOX_COMPAT
     if (sessIdSz > ID_LEN)
 #else
     if (sessIdSz != ID_LEN && sessIdSz != 0)
@@ -6868,7 +6868,7 @@ int DoTls13ClientHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
         XMEMCPY(ssl->session->sessionID, input + args->idx, sessIdSz);
     args->idx += sessIdSz;
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     /* legacy_cookie */
     if (ssl->options.dtls) {
         /* https://www.rfc-editor.org/rfc/rfc9147.html#section-5.3 */
@@ -6877,7 +6877,7 @@ int DoTls13ClientHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
             ERROR_OUT(INVALID_PARAMETER, exit_dch);
         }
     }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
     args->clSuites = (Suites*)XMALLOC(sizeof(Suites), ssl->heap,
         DYNAMIC_TYPE_SUITES);
@@ -6896,7 +6896,7 @@ int DoTls13ClientHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
     /* suites and compression length check */
     if ((args->idx - args->begin) + args->clSuites->suiteSz + OPAQUE8_LEN > helloSz)
         ERROR_OUT(BUFFER_ERROR, exit_dch);
-    if (args->clSuites->suiteSz > WOLFSSL_MAX_SUITE_SZ)
+    if (args->clSuites->suiteSz > CI_MAX_SUITE_SZ)
         ERROR_OUT(BUFFER_ERROR, exit_dch);
     XMEMCPY(args->clSuites->suites, input + args->idx, args->clSuites->suiteSz);
     args->idx += args->clSuites->suiteSz;
@@ -6907,12 +6907,12 @@ int DoTls13ClientHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
     if ((args->idx - args->begin) + b > helloSz)
         ERROR_OUT(BUFFER_ERROR, exit_dch);
     if (b != COMP_LEN) {
-        WOLFSSL_MSG("Must be one compression type in list");
+        CI_MSG("Must be one compression type in list");
         ERROR_OUT(INVALID_PARAMETER, exit_dch);
     }
     b = input[args->idx++];
     if (b != NO_COMPRESSION) {
-        WOLFSSL_MSG("Must be no compression type in list");
+        CI_MSG("Must be no compression type in list");
         ERROR_OUT(INVALID_PARAMETER, exit_dch);
     }
 
@@ -6939,8 +6939,8 @@ int DoTls13ClientHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
         if (echX == NULL)
             return -1;
 
-        ((WOLFSSL_ECH*)echX->data)->aad = input + HANDSHAKE_HEADER_SZ;
-        ((WOLFSSL_ECH*)echX->data)->aadLen = helloSz;
+        ((CI_ECH*)echX->data)->aad = input + HANDSHAKE_HEADER_SZ;
+        ((CI_ECH*)echX->data)->aadLen = helloSz;
     }
 #endif
 
@@ -6952,25 +6952,25 @@ int DoTls13ClientHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
 
 #if defined(HAVE_ECH)
     /* jump to the end to clean things up */
-    if (echX != NULL && ((WOLFSSL_ECH*)echX->data)->state == ECH_WRITE_NONE)
+    if (echX != NULL && ((CI_ECH*)echX->data)->state == ECH_WRITE_NONE)
         goto exit_dch;
 #endif
 
 #ifdef HAVE_SNI
         if ((ret = SNI_Callback(ssl)) != 0)
             goto exit_dch;
-        ssl->options.side = WOLFSSL_SERVER_END;
+        ssl->options.side = CI_SERVER_END;
 #endif
 
     args->idx += totalExtSz;
     ssl->options.haveSessionId = 1;
     ssl->options.sendVerify = SEND_CERT;
 
-#if defined(WOLFSSL_SEND_HRR_COOKIE)
+#if defined(CI_SEND_HRR_COOKIE)
     ssl->options.cookieGood = 0;
     if (ssl->options.sendCookie &&
             (ssl->options.serverState == SERVER_HELLO_RETRY_REQUEST_COMPLETE
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
                     /* Always check for a valid cookie since we may have already
                      * sent a HRR but we reset the state. */
                     || ssl->options.dtls
@@ -6995,7 +6995,7 @@ int DoTls13ClientHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
             }
         }
         else {
-#if defined(WOLFSSL_DTLS13) && defined(WOLFSSL_DTLS13_NO_HRR_ON_RESUME)
+#if defined(CI_DTLS13) && defined(CI_DTLS13_NO_HRR_ON_RESUME)
             /* Don't error out as we may be resuming. We confirm this later. */
             if (!ssl->options.dtls)
 #endif
@@ -7027,11 +7027,11 @@ int DoTls13ClientHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
 
 #ifndef NO_CERTS
         if (TLSX_Find(ssl->extensions, TLSX_KEY_SHARE) == NULL) {
-            WOLFSSL_MSG("Client did not send a KeyShare extension");
+            CI_MSG("Client did not send a KeyShare extension");
             ERROR_OUT(INCOMPLETE_DATA, exit_dch);
         }
         if (TLSX_Find(ssl->extensions, TLSX_SIGNATURE_ALGORITHMS) == NULL) {
-            WOLFSSL_MSG("Client did not send a SignatureAlgorithms extension");
+            CI_MSG("Client did not send a SignatureAlgorithms extension");
             ERROR_OUT(INCOMPLETE_DATA, exit_dch);
         }
 #else
@@ -7063,10 +7063,10 @@ int DoTls13ClientHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
 #ifndef NO_CERTS
     if (!args->usingPSK) {
         if ((ret = MatchSuite(ssl, args->clSuites)) < 0) {
-        #ifdef WOLFSSL_ASYNC_CRYPT
+        #ifdef CI_ASYNC_CRYPT
             if (ret != WC_NO_ERR_TRACE(WC_PENDING_E))
         #endif
-                WOLFSSL_MSG("Unsupported cipher suite, ClientHello 1.3");
+                CI_MSG("Unsupported cipher suite, ClientHello 1.3");
             goto exit_dch;
         }
     }
@@ -7096,9 +7096,9 @@ int DoTls13ClientHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
 
     case TLS_ASYNC_VERIFY:
     {
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(HAVE_SUPPORTED_CURVES)
+#if defined(CI_ASYNC_CRYPT) && defined(HAVE_SUPPORTED_CURVES)
     /* Check if the KeyShare calculations from the previous state are complete.
-     * wolfSSL_AsyncPop advances ssl->options.asyncState so we may end up here
+     * cI_AsyncPop advances ssl->options.asyncState so we may end up here
      * with a pending calculation. */
     TLSX* extension = TLSX_Find(ssl->extensions, TLSX_KEY_SHARE);
     if (extension != NULL && extension->resp == 1) {
@@ -7135,14 +7135,14 @@ int DoTls13ClientHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
         }
         else
     #endif
-    #if defined(WOLFSSL_SM4_GCM) && defined(WOLFSSL_SM3)
+    #if defined(CI_SM4_GCM) && defined(CI_SM3)
         if (ssl->options.cipherSuite0 == CIPHER_BYTE &&
                 ssl->options.cipherSuite == TLS_SM4_GCM_SM3) {
             ; /* Do nothing. */
         }
         else
     #endif
-    #if defined(WOLFSSL_SM4_CCM) && defined(WOLFSSL_SM3)
+    #if defined(CI_SM4_CCM) && defined(CI_SM3)
         if (ssl->options.cipherSuite0 == CIPHER_BYTE &&
                 ssl->options.cipherSuite == TLS_SM4_CCM_SM3) {
             ; /* Do nothing. */
@@ -7150,7 +7150,7 @@ int DoTls13ClientHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
         else
     #endif
         if (ssl->options.cipherSuite0 != TLS13_BYTE) {
-            WOLFSSL_MSG("Negotiated ciphersuite from lesser version than "
+            CI_MSG("Negotiated ciphersuite from lesser version than "
                         "TLS v1.3");
             ERROR_OUT(MATCH_SUITE_ERROR, exit_dch);
         }
@@ -7174,7 +7174,7 @@ int DoTls13ClientHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
         ret = INPUT_CASE_ERROR;
     } /* switch (ssl->options.asyncState) */
 
-#ifdef WOLFSSL_SEND_HRR_COOKIE
+#ifdef CI_SEND_HRR_COOKIE
     if (ret == 0 && ssl->options.sendCookie) {
         if (ssl->options.cookieGood &&
                 ssl->options.acceptState == TLS13_ACCEPT_FIRST_REPLY_DONE) {
@@ -7189,7 +7189,7 @@ int DoTls13ClientHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
              * the entire handshake. */
             ERROR_OUT(INVALID_PARAMETER, exit_dch);
         }
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
         if (ssl->options.dtls &&
             ssl->options.serverState == SERVER_HELLO_RETRY_REQUEST_COMPLETE) {
             /* Cookie and key share negotiation should be handled in
@@ -7201,9 +7201,9 @@ int DoTls13ClientHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
         /* Send a cookie */
         if (!ssl->options.cookieGood &&
             ssl->options.serverState != SERVER_HELLO_RETRY_REQUEST_COMPLETE) {
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
             if (ssl->options.dtls) {
-#ifdef WOLFSSL_DTLS13_NO_HRR_ON_RESUME
+#ifdef CI_DTLS13_NO_HRR_ON_RESUME
                 /* We can skip cookie on resumption */
                 if (!ssl->options.dtls || !ssl->options.dtls13NoHrrOnResume ||
                         !args->usingPSK)
@@ -7221,22 +7221,22 @@ int DoTls13ClientHello(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
 
         }
     }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
-#ifdef WOLFSSL_DTLS_CID
+#ifdef CI_DTLS_CID
     /* do not modify CID state if we are sending an HRR  */
     if (ret == 0 && ssl->options.dtls && ssl->options.useDtlsCID &&
             ssl->options.serverState != SERVER_HELLO_RETRY_REQUEST_COMPLETE)
         DtlsCIDOnExtensionsParsed(ssl);
-#endif /* WOLFSSL_DTLS_CID */
+#endif /* CI_DTLS_CID */
 
 
 
 exit_dch:
 
-    WOLFSSL_LEAVE("DoTls13ClientHello", ret);
+    CI_LEAVE("DoTls13ClientHello", ret);
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     if (ret == WC_NO_ERR_TRACE(WC_PENDING_E)) {
         ssl->msgsReceived.got_client_hello = 0;
         return ret;
@@ -7244,22 +7244,22 @@ exit_dch:
 #endif
 
     FreeDch13Args(ssl, args);
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     FreeAsyncCtx(ssl, 0);
 #endif
-    WOLFSSL_END(WC_FUNC_CLIENT_HELLO_DO);
+    CI_END(WC_FUNC_CLIENT_HELLO_DO);
 
     if (ret != 0) {
-        WOLFSSL_ERROR_VERBOSE(ret);
+        CI_ERROR_VERBOSE(ret);
     }
 
 #if defined(HAVE_ECH)
     if (ret == 0 && echX != NULL &&
-        ((WOLFSSL_ECH*)echX->data)->state == ECH_WRITE_NONE) {
+        ((CI_ECH*)echX->data)->state == ECH_WRITE_NONE) {
 
         /* add the header to the inner hello */
-        AddTls13HandShakeHeader(((WOLFSSL_ECH*)echX->data)->innerClientHello,
-            ((WOLFSSL_ECH*)echX->data)->innerClientHelloLen, 0, 0,
+        AddTls13HandShakeHeader(((CI_ECH*)echX->data)->innerClientHello,
+            ((CI_ECH*)echX->data)->innerClientHelloLen, 0, 0,
             client_hello, ssl);
     }
 #endif
@@ -7274,7 +7274,7 @@ exit_dch:
  * returns 0 on success, otherwise failure.
  */
 /* handle generation of TLS 1.3 server_hello (2) */
-int SendTls13ServerHello(WOLFSSL* ssl, byte extMsgType)
+int SendTls13ServerHello(CI* ssl, byte extMsgType)
 {
     int    ret;
     byte*  output;
@@ -7286,26 +7286,26 @@ int SendTls13ServerHello(WOLFSSL* ssl, byte extMsgType)
     word32 serverRandomOffset;
 #endif
 
-    WOLFSSL_START(WC_FUNC_SERVER_HELLO_SEND);
-    WOLFSSL_ENTER("SendTls13ServerHello");
+    CI_START(WC_FUNC_SERVER_HELLO_SEND);
+    CI_ENTER("SendTls13ServerHello");
 
     /* When ssl->options.dtlsStateful is not set then cookie is calculated in
      * dtls.c */
     if (extMsgType == hello_retry_request
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
             && (!ssl->options.dtls || ssl->options.dtlsStateful)
 #endif
             ) {
-        WOLFSSL_MSG("wolfSSL Sending HelloRetryRequest");
+        CI_MSG("cI Sending HelloRetryRequest");
         if ((ret = RestartHandshakeHash(ssl)) < 0)
             return ret;
     }
 
     ssl->options.buildingMsg = 1;
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ssl->options.dtls)
         idx = DTLS_RECORD_HEADER_SZ + DTLS_HANDSHAKE_HEADER_SZ;
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
     /* Protocol version, server random, session id, cipher suite, compression
      * and extensions.
@@ -7349,9 +7349,9 @@ int SendTls13ServerHello(WOLFSSL* ssl, byte extMsgType)
     XMEMCPY(ssl->arrays->serverRandom, output + idx, RAN_LEN);
     idx += RAN_LEN;
 
-#ifdef WOLFSSL_DEBUG_TLS
-    WOLFSSL_MSG("Server random");
-    WOLFSSL_BUFFER(ssl->arrays->serverRandom, RAN_LEN);
+#ifdef CI_DEBUG_TLS
+    CI_MSG("Server random");
+    CI_BUFFER(ssl->arrays->serverRandom, RAN_LEN);
 #endif
 
     output[idx++] = ssl->session->sessionIDSz;
@@ -7363,9 +7363,9 @@ int SendTls13ServerHello(WOLFSSL* ssl, byte extMsgType)
     /* Chosen cipher suite */
     output[idx++] = ssl->options.cipherSuite0;
     output[idx++] = ssl->options.cipherSuite;
-#ifdef WOLFSSL_DEBUG_TLS
-    WOLFSSL_MSG("Chosen cipher suite:");
-    WOLFSSL_MSG(GetCipherNameInternal(ssl->options.cipherSuite0,
+#ifdef CI_DEBUG_TLS
+    CI_MSG("Chosen cipher suite:");
+    CI_MSG(GetCipherNameInternal(ssl->options.cipherSuite0,
                                       ssl->options.cipherSuite));
 #endif
 
@@ -7377,11 +7377,11 @@ int SendTls13ServerHello(WOLFSSL* ssl, byte extMsgType)
     if (ret != 0)
         return ret;
 
-#ifdef WOLFSSL_SEND_HRR_COOKIE
+#ifdef CI_SEND_HRR_COOKIE
     if (ssl->options.sendCookie && extMsgType == hello_retry_request) {
         /* Reset the hashes from here. We will be able to restart the hashes
          * from the cookie in RestartHandshakeHashWithCookie */
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
         /* When ssl->options.dtlsStateful is not set then cookie is calculated
          * in dtls.c */
         if (ssl->options.dtls && !ssl->options.dtlsStateful)
@@ -7393,7 +7393,7 @@ int SendTls13ServerHello(WOLFSSL* ssl, byte extMsgType)
     else
 #endif
     {
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
         if (ssl->options.dtls) {
             ret = Dtls13HashHandshake(
                 ssl,
@@ -7401,7 +7401,7 @@ int SendTls13ServerHello(WOLFSSL* ssl, byte extMsgType)
                 (word16)sendSz - Dtls13GetRlHeaderLength(ssl, 0));
         }
         else
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
         {
 #if defined(HAVE_ECH)
             if (ssl->ctx->echConfigs != NULL) {
@@ -7411,7 +7411,7 @@ int SendTls13ServerHello(WOLFSSL* ssl, byte extMsgType)
                     return -1;
 
                 /* replace the last 8 bytes of server random with the accept */
-                if (((WOLFSSL_ECH*)echX->data)->state == ECH_PARSED_INTERNAL) {
+                if (((CI_ECH*)echX->data)->state == ECH_PARSED_INTERNAL) {
                     ret = EchWriteAcceptance(ssl, output + RECORD_HEADER_SZ,
                         serverRandomOffset - RECORD_HEADER_SZ,
                         sendSz - RECORD_HEADER_SZ);
@@ -7429,7 +7429,7 @@ int SendTls13ServerHello(WOLFSSL* ssl, byte extMsgType)
     if (ret != 0)
         return ret;
 
-#if defined(WOLFSSL_CALLBACKS) || defined(OPENSSL_EXTRA)
+#if defined(CI_CALLBACKS) || defined(OPENSSL_EXTRA)
     if (ssl->hsInfoOn)
         AddPacketName(ssl, "ServerHello");
     if (ssl->toInfoOn) {
@@ -7444,24 +7444,24 @@ int SendTls13ServerHello(WOLFSSL* ssl, byte extMsgType)
         ssl->options.serverState = SERVER_HELLO_COMPLETE;
 
     ssl->options.buildingMsg = 0;
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ssl->options.dtls) {
         ret = Dtls13HandshakeSend(ssl, output, (word16)sendSz, (word16)sendSz,
             (enum HandShakeType)extMsgType, 0);
 
-        WOLFSSL_LEAVE("SendTls13ServerHello", ret);
-        WOLFSSL_END(WC_FUNC_SERVER_HELLO_SEND);
+        CI_LEAVE("SendTls13ServerHello", ret);
+        CI_END(WC_FUNC_SERVER_HELLO_SEND);
         return ret;
     }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
     ssl->buffers.outputBuffer.length += sendSz;
 
     if (!ssl->options.groupMessages || extMsgType != server_hello)
         ret = SendBuffered(ssl);
 
-    WOLFSSL_LEAVE("SendTls13ServerHello", ret);
-    WOLFSSL_END(WC_FUNC_SERVER_HELLO_SEND);
+    CI_LEAVE("SendTls13ServerHello", ret);
+    CI_END(WC_FUNC_SERVER_HELLO_SEND);
 
     return ret;
 }
@@ -7474,7 +7474,7 @@ int SendTls13ServerHello(WOLFSSL* ssl, byte extMsgType)
  * ssl  The SSL/TLS object.
  * returns 0 on success, otherwise failure.
  */
-static int SendTls13EncryptedExtensions(WOLFSSL* ssl)
+static int SendTls13EncryptedExtensions(CI* ssl)
 {
     int    ret;
     byte*  output;
@@ -7482,23 +7482,23 @@ static int SendTls13EncryptedExtensions(WOLFSSL* ssl)
     word32 idx;
     int    sendSz;
 
-    WOLFSSL_START(WC_FUNC_ENCRYPTED_EXTENSIONS_SEND);
-    WOLFSSL_ENTER("SendTls13EncryptedExtensions");
+    CI_START(WC_FUNC_ENCRYPTED_EXTENSIONS_SEND);
+    CI_ENTER("SendTls13EncryptedExtensions");
 
     ssl->options.buildingMsg = 1;
     ssl->keys.encryptionOn = 1;
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ssl->options.dtls) {
         idx = Dtls13GetHeadersLength(ssl, encrypted_extensions);
     }
     else
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
     {
         idx = RECORD_HEADER_SZ + HANDSHAKE_HEADER_SZ;
     }
 
-#if defined(HAVE_SUPPORTED_CURVES) && !defined(WOLFSSL_NO_SERVER_GROUPS_EXT)
+#if defined(HAVE_SUPPORTED_CURVES) && !defined(CI_NO_SERVER_GROUPS_EXT)
     if ((ret = TLSX_SupportedCurve_CheckPriority(ssl)) != 0)
         return ret;
 #endif
@@ -7513,7 +7513,7 @@ static int SendTls13EncryptedExtensions(WOLFSSL* ssl)
         return ret;
 
     /* Setup encrypt/decrypt keys for following messages. */
-#ifdef WOLFSSL_EARLY_DATA
+#ifdef CI_EARLY_DATA
     if ((ret = SetKeysSide(ssl, ENCRYPT_SIDE_ONLY)) != 0)
         return ret;
     if (ssl->earlyData != process_early_data) {
@@ -7524,15 +7524,15 @@ static int SendTls13EncryptedExtensions(WOLFSSL* ssl)
     if ((ret = SetKeysSide(ssl, ENCRYPT_AND_DECRYPT_SIDE)) != 0)
         return ret;
 #endif
-#ifdef WOLFSSL_QUIC
-    if (IsAtLeastTLSv1_3(ssl->version) && WOLFSSL_IS_QUIC(ssl)) {
-        ret = wolfSSL_quic_add_transport_extensions(ssl, encrypted_extensions);
+#ifdef CI_QUIC
+    if (IsAtLeastTLSv1_3(ssl->version) && CI_IS_QUIC(ssl)) {
+        ret = cI_quic_add_transport_extensions(ssl, encrypted_extensions);
         if (ret != 0)
             return ret;
     }
 #endif
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ssl->options.dtls) {
         w64wrapper epochHandshake = w64From32(0, DTLS13_EPOCH_HANDSHAKE);
         ssl->dtls13Epoch = epochHandshake;
@@ -7548,7 +7548,7 @@ static int SendTls13EncryptedExtensions(WOLFSSL* ssl)
             return ret;
 
     }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
     ret = TLSX_GetResponseSize(ssl, encrypted_extensions, &length);
     if (ret != 0)
@@ -7574,7 +7574,7 @@ static int SendTls13EncryptedExtensions(WOLFSSL* ssl)
         return ret;
     idx += length;
 
-#if defined(WOLFSSL_CALLBACKS) || defined(OPENSSL_EXTRA)
+#if defined(CI_CALLBACKS) || defined(OPENSSL_EXTRA)
     if (ssl->hsInfoOn)
         AddPacketName(ssl, "EncryptedExtensions");
     if (ssl->toInfoOn) {
@@ -7585,7 +7585,7 @@ static int SendTls13EncryptedExtensions(WOLFSSL* ssl)
     }
 #endif
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ssl->options.dtls) {
         ssl->options.buildingMsg = 0;
         ret = Dtls13HandshakeSend(ssl, output, (word16)sendSz, (word16)idx,
@@ -7594,12 +7594,12 @@ static int SendTls13EncryptedExtensions(WOLFSSL* ssl)
         if (ret == 0)
             ssl->options.serverState = SERVER_ENCRYPTED_EXTENSIONS_COMPLETE;
 
-        WOLFSSL_LEAVE("SendTls13EncryptedExtensions", ret);
-        WOLFSSL_END(WC_FUNC_ENCRYPTED_EXTENSIONS_SEND);
+        CI_LEAVE("SendTls13EncryptedExtensions", ret);
+        CI_END(WC_FUNC_ENCRYPTED_EXTENSIONS_SEND);
 
         return ret;
     }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
     /* This handshake message is always encrypted. */
     sendSz = BuildTls13Message(ssl, output, sendSz, output + RECORD_HEADER_SZ,
@@ -7615,8 +7615,8 @@ static int SendTls13EncryptedExtensions(WOLFSSL* ssl)
         ret = SendBuffered(ssl);
 
 
-    WOLFSSL_LEAVE("SendTls13EncryptedExtensions", ret);
-    WOLFSSL_END(WC_FUNC_ENCRYPTED_EXTENSIONS_SEND);
+    CI_LEAVE("SendTls13EncryptedExtensions", ret);
+    CI_END(WC_FUNC_ENCRYPTED_EXTENSIONS_SEND);
 
     return ret;
 }
@@ -7632,7 +7632,7 @@ static int SendTls13EncryptedExtensions(WOLFSSL* ssl)
  * reqCtxLen  Length of context. 0 when sending as part of handshake.
  * returns 0 on success, otherwise failure.
  */
-static int SendTls13CertificateRequest(WOLFSSL* ssl, byte* reqCtx,
+static int SendTls13CertificateRequest(CI* ssl, byte* reqCtx,
                                        int reqCtxLen)
 {
     byte*   output;
@@ -7643,12 +7643,12 @@ static int SendTls13CertificateRequest(WOLFSSL* ssl, byte* reqCtx,
     word16 hashSigAlgoSz = 0;
     SignatureAlgorithms* sa;
 
-    WOLFSSL_START(WC_FUNC_CERTIFICATE_REQUEST_SEND);
-    WOLFSSL_ENTER("SendTls13CertificateRequest");
+    CI_START(WC_FUNC_CERTIFICATE_REQUEST_SEND);
+    CI_ENTER("SendTls13CertificateRequest");
 
     ssl->options.buildingMsg = 1;
 
-    if (ssl->options.side != WOLFSSL_SERVER_END)
+    if (ssl->options.side != CI_SERVER_END)
         return SIDE_ERROR;
 
     /* Get the length of the hashSigAlgo buffer */
@@ -7666,10 +7666,10 @@ static int SendTls13CertificateRequest(WOLFSSL* ssl, byte* reqCtx,
     }
 
     i = RECORD_HEADER_SZ + HANDSHAKE_HEADER_SZ;
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ssl->options.dtls)
         i = Dtls13GetRlHeaderLength(ssl, 1) + DTLS_HANDSHAKE_HEADER_SZ;
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
     reqSz = (word16)(OPAQUE8_LEN + reqCtxLen);
     ret = TLSX_GetRequestSize(ssl, certificate_request, &reqSz);
@@ -7704,20 +7704,20 @@ static int SendTls13CertificateRequest(WOLFSSL* ssl, byte* reqCtx,
         return ret;
     i += reqSz;
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ssl->options.dtls) {
         ssl->options.buildingMsg = 0;
         ret =
             Dtls13HandshakeSend(ssl, output, (word16)sendSz, (word16)i,
                                 certificate_request, 1);
 
-        WOLFSSL_LEAVE("SendTls13CertificateRequest", ret);
-        WOLFSSL_END(WC_FUNC_CERTIFICATE_REQUEST_SEND);
+        CI_LEAVE("SendTls13CertificateRequest", ret);
+        CI_END(WC_FUNC_CERTIFICATE_REQUEST_SEND);
 
         return ret;
 
     }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
     /* Always encrypted. */
     sendSz = BuildTls13Message(ssl, output, sendSz, output + RECORD_HEADER_SZ,
@@ -7725,7 +7725,7 @@ static int SendTls13CertificateRequest(WOLFSSL* ssl, byte* reqCtx,
     if (sendSz < 0)
         return sendSz;
 
-    #if defined(WOLFSSL_CALLBACKS) || defined(OPENSSL_EXTRA)
+    #if defined(CI_CALLBACKS) || defined(OPENSSL_EXTRA)
         if (ssl->hsInfoOn)
             AddPacketName(ssl, "CertificateRequest");
         if (ssl->toInfoOn) {
@@ -7741,13 +7741,13 @@ static int SendTls13CertificateRequest(WOLFSSL* ssl, byte* reqCtx,
     if (!ssl->options.groupMessages)
         ret = SendBuffered(ssl);
 
-    WOLFSSL_LEAVE("SendTls13CertificateRequest", ret);
-    WOLFSSL_END(WC_FUNC_CERTIFICATE_REQUEST_SEND);
+    CI_LEAVE("SendTls13CertificateRequest", ret);
+    CI_END(WC_FUNC_CERTIFICATE_REQUEST_SEND);
 
     return ret;
 }
 #endif /* NO_CERTS */
-#endif /* NO_WOLFSSL_SERVER */
+#endif /* NO_CI_SERVER */
 
 #ifndef NO_CERTS
 #if !defined(NO_RSA) || defined(HAVE_ECC) || defined(HAVE_ED25519) || \
@@ -7767,7 +7767,7 @@ static WC_INLINE void EncodeSigAlg(byte hashAlgo, byte hsType, byte* output)
             output[1] = ecc_dsa_sa_algo;
             break;
 #endif
-#if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3)
+#if defined(CI_SM2) && defined(CI_SM3)
         case sm2_sa_algo:
             output[0] = SM2_SA_MAJOR;
             output[1] = SM2_SA_MINOR;
@@ -7825,7 +7825,7 @@ static WC_INLINE void EncodeSigAlg(byte hashAlgo, byte hsType, byte* output)
     }
 }
 
-#ifdef WOLFSSL_DUAL_ALG_CERTS
+#ifdef CI_DUAL_ALG_CERTS
 /* These match up with what the OQS team has defined. */
 #define HYBRID_SA_MAJOR 0xFE
 #define HYBRID_P256_DILITHIUM_LEVEL2_SA_MINOR    0xA1
@@ -7912,7 +7912,7 @@ static void EncodeDualSigAlg(byte sigAlg, byte altSigAlg, byte* output)
         output[0] = HYBRID_SA_MAJOR;
     }
 }
-#endif /* WOLFSSL_DUAL_ALG_CERTS */
+#endif /* CI_DUAL_ALG_CERTS */
 
 /* Decode the signature algorithm.
  *
@@ -7927,7 +7927,7 @@ static WC_INLINE int DecodeTls13SigAlg(byte* input, byte* hashAlgo,
     int ret = 0;
 
     switch (input[0]) {
-    #if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3)
+    #if defined(CI_SM2) && defined(CI_SM3)
         case SM2_SA_MAJOR:
             if (input[1] == SM2_SA_MINOR) {
                 *hsType = sm2_sa_algo;
@@ -8006,7 +8006,7 @@ static WC_INLINE int DecodeTls13SigAlg(byte* input, byte* hashAlgo,
     return ret;
 }
 
-#ifdef WOLFSSL_DUAL_ALG_CERTS
+#ifdef CI_DUAL_ALG_CERTS
 /* Decode the hybrid signature algorithm.
  *
  * input     The encoded signature algorithm.
@@ -8098,7 +8098,7 @@ static WC_INLINE int DecodeTls13HybridSigAlg(byte* input, byte* hashAlg,
 
     return 0;
 }
-#endif /* WOLFSSL_DUAL_ALG_CERTS */
+#endif /* CI_DUAL_ALG_CERTS */
 
 /* Get the hash of the messages so far.
  *
@@ -8106,7 +8106,7 @@ static WC_INLINE int DecodeTls13HybridSigAlg(byte* input, byte* hashAlg,
  * hash  The buffer to write the hash to.
  * returns the length of the hash.
  */
-static WC_INLINE int GetMsgHash(WOLFSSL* ssl, byte* hash)
+static WC_INLINE int GetMsgHash(CI* ssl, byte* hash)
 {
     int ret = 0;
     switch (ssl->specs.mac_algorithm) {
@@ -8117,27 +8117,27 @@ static WC_INLINE int GetMsgHash(WOLFSSL* ssl, byte* hash)
                 ret = WC_SHA256_DIGEST_SIZE;
             break;
     #endif /* !NO_SHA256 */
-    #ifdef WOLFSSL_SHA384
+    #ifdef CI_SHA384
         case sha384_mac:
             ret = wc_Sha384GetHash(&ssl->hsHashes->hashSha384, hash);
             if (ret == 0)
                 ret = WC_SHA384_DIGEST_SIZE;
             break;
-    #endif /* WOLFSSL_SHA384 */
-    #ifdef WOLFSSL_TLS13_SHA512
+    #endif /* CI_SHA384 */
+    #ifdef CI_TLS13_SHA512
         case sha512_mac:
             ret = wc_Sha512GetHash(&ssl->hsHashes->hashSha512, hash);
             if (ret == 0)
                 ret = WC_SHA512_DIGEST_SIZE;
             break;
-    #endif /* WOLFSSL_TLS13_SHA512 */
-    #ifdef WOLFSSL_SM3
+    #endif /* CI_TLS13_SHA512 */
+    #ifdef CI_SM3
         case sm3_mac:
             ret = wc_Sm3GetHash(&ssl->hsHashes->hashSm3, hash);
             if (ret == 0)
                 ret = WC_SM3_DIGEST_SIZE;
             break;
-    #endif /* WOLFSSL_SM3 */
+    #endif /* CI_SM3 */
         default:
             break;
     }
@@ -8160,7 +8160,7 @@ static const byte clientCertVfyLabel[CERT_VFY_LABEL_SZ] =
  * sigDataSz  The length of the signature data.
  * check      Indicates this is a check not create.
  */
-int CreateSigData(WOLFSSL* ssl, byte* sigData, word16* sigDataSz,
+int CreateSigData(CI* ssl, byte* sigData, word16* sigDataSz,
                   int check)
 {
     word16 idx;
@@ -8171,12 +8171,12 @@ int CreateSigData(WOLFSSL* ssl, byte* sigData, word16* sigDataSz,
     XMEMSET(sigData, SIGNING_DATA_PREFIX_BYTE, SIGNING_DATA_PREFIX_SZ);
     idx = SIGNING_DATA_PREFIX_SZ;
 
-    if ((side == WOLFSSL_SERVER_END && check) ||
-        (side == WOLFSSL_CLIENT_END && !check)) {
+    if ((side == CI_SERVER_END && check) ||
+        (side == CI_CLIENT_END && !check)) {
         XMEMCPY(&sigData[idx], clientCertVfyLabel, CERT_VFY_LABEL_SZ);
     }
-    if ((side == WOLFSSL_CLIENT_END && check) ||
-        (side == WOLFSSL_SERVER_END && !check)) {
+    if ((side == CI_CLIENT_END && check) ||
+        (side == CI_SERVER_END && !check)) {
         XMEMCPY(&sigData[idx], serverCertVfyLabel, CERT_VFY_LABEL_SZ);
     }
     idx += CERT_VFY_LABEL_SZ;
@@ -8214,7 +8214,7 @@ int CreateRSAEncodedSig(byte* sig, byte* sigData, int sigDataSz,
 
     /* Digest the signature data. */
     switch (hashAlgo) {
-#ifndef NO_WOLFSSL_SHA256
+#ifndef NO_CI_SHA256
         case sha256_mac:
             ret = wc_InitSha256(&digest.sha256);
             if (ret == 0) {
@@ -8226,7 +8226,7 @@ int CreateRSAEncodedSig(byte* sig, byte* sigData, int sigDataSz,
             hashSz = WC_SHA256_DIGEST_SIZE;
             break;
 #endif
-#ifdef WOLFSSL_SHA384
+#ifdef CI_SHA384
         case sha384_mac:
             ret = wc_InitSha384(&digest.sha384);
             if (ret == 0) {
@@ -8238,7 +8238,7 @@ int CreateRSAEncodedSig(byte* sig, byte* sigData, int sigDataSz,
             hashSz = WC_SHA384_DIGEST_SIZE;
             break;
 #endif
-#ifdef WOLFSSL_SHA512
+#ifdef CI_SHA512
         case sha512_mac:
             ret = wc_InitSha512(&digest.sha512);
             if (ret == 0) {
@@ -8279,7 +8279,7 @@ static int CreateECCEncodedSig(byte* sigData, int sigDataSz, int hashAlgo)
 
     /* Digest the signature data. */
     switch (hashAlgo) {
-#ifndef NO_WOLFSSL_SHA256
+#ifndef NO_CI_SHA256
         case sha256_mac:
             ret = wc_InitSha256(&digest.sha256);
             if (ret == 0) {
@@ -8291,7 +8291,7 @@ static int CreateECCEncodedSig(byte* sigData, int sigDataSz, int hashAlgo)
             hashSz = WC_SHA256_DIGEST_SIZE;
             break;
 #endif
-#ifdef WOLFSSL_SHA384
+#ifdef CI_SHA384
         case sha384_mac:
             ret = wc_InitSha384(&digest.sha384);
             if (ret == 0) {
@@ -8303,7 +8303,7 @@ static int CreateECCEncodedSig(byte* sigData, int sigDataSz, int hashAlgo)
             hashSz = WC_SHA384_DIGEST_SIZE;
             break;
 #endif
-#ifdef WOLFSSL_SHA512
+#ifdef CI_SHA512
         case sha512_mac:
             ret = wc_InitSha512(&digest.sha512);
             if (ret == 0) {
@@ -8338,7 +8338,7 @@ static int CreateECCEncodedSig(byte* sigData, int sigDataSz, int hashAlgo)
  * decSigSz  The size of the decrypted signature.
  * returns 0 on success, otherwise failure.
  */
-static int CheckRSASignature(WOLFSSL* ssl, int sigAlgo, int hashAlgo,
+static int CheckRSASignature(CI* ssl, int sigAlgo, int hashAlgo,
                              byte* decSig, word32 decSigSz)
 {
     int    ret = 0;
@@ -8373,7 +8373,7 @@ static int CheckRSASignature(WOLFSSL* ssl, int sigAlgo, int hashAlgo,
 #endif /* !NO_RSA && WC_RSA_PSS */
 #endif /* !NO_RSA || HAVE_ECC */
 
-#if !defined(NO_WOLFSSL_CLIENT) || !defined(NO_WOLFSSL_SERVER)
+#if !defined(NO_CI_CLIENT) || !defined(NO_CI_SERVER)
 /* Get the next certificate from the list for writing into the TLS v1.3
  * Certificate message.
  *
@@ -8414,7 +8414,7 @@ static word32 NextCert(byte* data, word32 length, word32* idx)
  * output  The buffer to write to.
  * returns the number of bytes written.
  */
-static word32 AddCertExt(WOLFSSL* ssl, byte* cert, word32 len, word16 extSz,
+static word32 AddCertExt(CI* ssl, byte* cert, word32 len, word16 extSz,
                          word32 idx, word32 fragSz, byte* output)
 {
     word32 i = 0;
@@ -8454,7 +8454,7 @@ static word32 AddCertExt(WOLFSSL* ssl, byte* cert, word32 len, word16 extSz,
  * ssl  The SSL/TLS object.
  * returns 0 on success, otherwise failure.
  */
-static int SendTls13Certificate(WOLFSSL* ssl)
+static int SendTls13Certificate(CI* ssl)
 {
     int    ret = 0;
     word32 certSz, certChainSz, headerSz, listSz, payloadSz;
@@ -8465,22 +8465,22 @@ static int SendTls13Certificate(WOLFSSL* ssl)
     word32 offset = OPAQUE16_LEN;
     byte*  p = NULL;
     byte   certReqCtxLen = 0;
-#ifdef WOLFSSL_POST_HANDSHAKE_AUTH
+#ifdef CI_POST_HANDSHAKE_AUTH
     byte*  certReqCtx = NULL;
 #endif
 
 #ifdef OPENSSL_EXTRA
-    WOLFSSL_X509* x509 = NULL;
-    WOLFSSL_EVP_PKEY* pkey = NULL;
+    CI_X509* x509 = NULL;
+    CI_EVP_PKEY* pkey = NULL;
 #endif
 
-    WOLFSSL_START(WC_FUNC_CERTIFICATE_SEND);
-    WOLFSSL_ENTER("SendTls13Certificate");
+    CI_START(WC_FUNC_CERTIFICATE_SEND);
+    CI_ENTER("SendTls13Certificate");
 
     ssl->options.buildingMsg = 1;
 
-#ifdef WOLFSSL_POST_HANDSHAKE_AUTH
-    if (ssl->options.side == WOLFSSL_CLIENT_END && ssl->certReqCtx != NULL) {
+#ifdef CI_POST_HANDSHAKE_AUTH
+    if (ssl->options.side == CI_CLIENT_END && ssl->certReqCtx != NULL) {
         certReqCtxLen = ssl->certReqCtx->len;
         certReqCtx = &ssl->certReqCtx->ctx;
     }
@@ -8492,12 +8492,12 @@ static int SendTls13Certificate(WOLFSSL* ssl)
         (!ssl->buffers.certificate || !ssl->buffers.certificate->buffer)) {
         ret = ssl->ctx->CBClientCert(ssl, &x509, &pkey);
         if (ret == 1) {
-            if ((wolfSSL_CTX_use_certificate(ssl->ctx, x509) == WOLFSSL_SUCCESS) &&
-                (wolfSSL_CTX_use_PrivateKey(ssl->ctx, pkey) == WOLFSSL_SUCCESS)) {
+            if ((cI_CTX_use_certificate(ssl->ctx, x509) == CI_SUCCESS) &&
+                (cI_CTX_use_PrivateKey(ssl->ctx, pkey) == CI_SUCCESS)) {
                 ssl->options.sendVerify = SEND_CERT;
             }
-            wolfSSL_X509_free(x509);
-            wolfSSL_EVP_PKEY_free(pkey);
+            cI_X509_free(x509);
+            cI_EVP_PKEY_free(pkey);
         }
     }
 #endif
@@ -8511,7 +8511,7 @@ static int SendTls13Certificate(WOLFSSL* ssl)
     }
     else {
         if (!ssl->buffers.certificate) {
-            WOLFSSL_MSG("Send Cert missing certificate buffer");
+            CI_MSG("Send Cert missing certificate buffer");
             return NO_CERT_ERROR;
         }
         /* Certificate Data */
@@ -8560,7 +8560,7 @@ static int SendTls13Certificate(WOLFSSL* ssl)
     if (ssl->fragOffset != 0)
         length -= (ssl->fragOffset + headerSz);
 
-    maxFragment = (word32)wolfSSL_GetMaxFragSize(ssl, MAX_RECORD_SIZE);
+    maxFragment = (word32)cI_GetMaxFragSize(ssl, MAX_RECORD_SIZE);
 
     while (length > 0 && ret == 0) {
         byte*  output = NULL;
@@ -8568,37 +8568,37 @@ static int SendTls13Certificate(WOLFSSL* ssl)
         word32 i = RECORD_HEADER_SZ;
         int    sendSz = RECORD_HEADER_SZ;
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
         if (ssl->options.dtls) {
             i = Dtls13GetRlHeaderLength(ssl, 1);
             sendSz = (int)i;
         }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
         if (ssl->fragOffset == 0) {
             if (headerSz + certSz + extSz + certChainSz <=
                                             maxFragment - HANDSHAKE_HEADER_SZ) {
                 fragSz = headerSz + certSz + extSz + certChainSz;
             }
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
             else if (ssl->options.dtls){
                 /* short-circuit the fragmentation logic here. DTLS
                    fragmentation will be done in dtls13HandshakeSend() */
                 fragSz = headerSz + certSz + extSz + certChainSz;
             }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
             else {
                 fragSz = maxFragment - HANDSHAKE_HEADER_SZ;
             }
 
             sendSz += fragSz + HANDSHAKE_HEADER_SZ;
             i += HANDSHAKE_HEADER_SZ;
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
             if (ssl->options.dtls) {
                 sendSz += DTLS_HANDSHAKE_EXTRA;
                 i += DTLS_HANDSHAKE_EXTRA;
             }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
         }
         else {
             fragSz = min(length, maxFragment);
@@ -8619,7 +8619,7 @@ static int SendTls13Certificate(WOLFSSL* ssl)
 
             /* Request context. */
             output[i++] = certReqCtxLen;
-        #ifdef WOLFSSL_POST_HANDSHAKE_AUTH
+        #ifdef CI_POST_HANDSHAKE_AUTH
             if (certReqCtxLen > 0) {
                 XMEMCPY(output + i, certReqCtx, certReqCtxLen);
                 i += certReqCtxLen;
@@ -8682,11 +8682,11 @@ static int SendTls13Certificate(WOLFSSL* ssl)
         }
 
         if ((int)i - RECORD_HEADER_SZ < 0) {
-            WOLFSSL_MSG("Send Cert bad inputSz");
+            CI_MSG("Send Cert bad inputSz");
             return BUFFER_E;
         }
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
         if (ssl->options.dtls) {
             /* DTLS1.3 uses a separate variable and logic for fragments */
             ssl->options.buildingMsg = 0;
@@ -8695,7 +8695,7 @@ static int SendTls13Certificate(WOLFSSL* ssl)
                                       certificate, 1);
         }
         else
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
         {
             /* This message is always encrypted. */
             sendSz = BuildTls13Message(ssl, output, sendSz,
@@ -8704,7 +8704,7 @@ static int SendTls13Certificate(WOLFSSL* ssl)
             if (sendSz < 0)
                 return sendSz;
 
-#if defined(WOLFSSL_CALLBACKS) || defined(OPENSSL_EXTRA)
+#if defined(CI_CALLBACKS) || defined(OPENSSL_EXTRA)
             if (ssl->hsInfoOn)
                 AddPacketName(ssl, "Certificate");
             if (ssl->toInfoOn) {
@@ -8726,20 +8726,20 @@ static int SendTls13Certificate(WOLFSSL* ssl)
         /* Clean up the fragment offset. */
         ssl->options.buildingMsg = 0;
         ssl->fragOffset = 0;
-        if (ssl->options.side == WOLFSSL_SERVER_END)
+        if (ssl->options.side == CI_SERVER_END)
             ssl->options.serverState = SERVER_CERT_COMPLETE;
     }
 
-#ifdef WOLFSSL_POST_HANDSHAKE_AUTH
-    if (ssl->options.side == WOLFSSL_CLIENT_END && ssl->certReqCtx != NULL) {
+#ifdef CI_POST_HANDSHAKE_AUTH
+    if (ssl->options.side == CI_CLIENT_END && ssl->certReqCtx != NULL) {
         CertReqCtx* ctx = ssl->certReqCtx;
         ssl->certReqCtx = ssl->certReqCtx->next;
         XFREE(ctx, ssl->heap, DYNAMIC_TYPE_TMP_BUFFER);
     }
 #endif
 
-    WOLFSSL_LEAVE("SendTls13Certificate", ret);
-    WOLFSSL_END(WC_FUNC_CERTIFICATE_SEND);
+    CI_LEAVE("SendTls13Certificate", ret);
+    CI_END(WC_FUNC_CERTIFICATE_SEND);
 
     return ret;
 }
@@ -8747,7 +8747,7 @@ static int SendTls13Certificate(WOLFSSL* ssl)
 #if (!defined(NO_RSA) || defined(HAVE_ECC) || defined(HAVE_ED25519) || \
      defined(HAVE_ED448) || defined(HAVE_FALCON) || \
      defined(HAVE_DILITHIUM)) && \
-    (!defined(NO_WOLFSSL_SERVER) || !defined(WOLFSSL_NO_CLIENT_AUTH))
+    (!defined(NO_CI_SERVER) || !defined(CI_NO_CLIENT_AUTH))
 typedef struct Scv13Args {
     byte*  output; /* not allocated */
     byte*  verify; /* not allocated */
@@ -8759,7 +8759,7 @@ typedef struct Scv13Args {
     byte   sigAlgo;
     byte*  sigData;
     word16 sigDataSz;
-#ifdef WOLFSSL_DUAL_ALG_CERTS
+#ifdef CI_DUAL_ALG_CERTS
     byte   altSigAlgo;
     word32 altSigLen;    /* Only used in the case of both native and alt. */
     byte*  altSigData;
@@ -8767,7 +8767,7 @@ typedef struct Scv13Args {
 #endif
 } Scv13Args;
 
-static void FreeScv13Args(WOLFSSL* ssl, void* pArgs)
+static void FreeScv13Args(CI* ssl, void* pArgs)
 {
     Scv13Args* args = (Scv13Args*)pArgs;
 
@@ -8777,7 +8777,7 @@ static void FreeScv13Args(WOLFSSL* ssl, void* pArgs)
         XFREE(args->sigData, ssl->heap, DYNAMIC_TYPE_SIGNATURE);
         args->sigData = NULL;
     }
-#ifdef WOLFSSL_DUAL_ALG_CERTS
+#ifdef CI_DUAL_ALG_CERTS
     if (args && args->altSigData != NULL) {
         XFREE(args->altSigData, ssl->heap, DYNAMIC_TYPE_SIGNATURE);
         args->altSigData = NULL;
@@ -8795,61 +8795,61 @@ static void FreeScv13Args(WOLFSSL* ssl, void* pArgs)
  * ssl  The SSL/TLS object.
  * returns 0 on success, otherwise failure.
  */
-static int SendTls13CertificateVerify(WOLFSSL* ssl)
+static int SendTls13CertificateVerify(CI* ssl)
 {
     int ret = 0;
 #ifndef NO_RSA
     /* Use this as a temporary buffer for RSA signature verification. */
     buffer* rsaSigBuf = &ssl->buffers.sig;
 #endif
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     Scv13Args* args = NULL;
-    WOLFSSL_ASSERT_SIZEOF_GE(ssl->async->args, *args);
+    CI_ASSERT_SIZEOF_GE(ssl->async->args, *args);
 #else
     Scv13Args  args[1];
 #endif
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     int recordLayerHdrExtra;
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
-    WOLFSSL_START(WC_FUNC_CERTIFICATE_VERIFY_SEND);
-    WOLFSSL_ENTER("SendTls13CertificateVerify");
+    CI_START(WC_FUNC_CERTIFICATE_VERIFY_SEND);
+    CI_ENTER("SendTls13CertificateVerify");
 
-#ifdef WOLFSSL_BLIND_PRIVATE_KEY
-    wolfssl_priv_der_unblind(ssl->buffers.key, ssl->buffers.keyMask);
+#ifdef CI_BLIND_PRIVATE_KEY
+    ci_priv_der_unblind(ssl->buffers.key, ssl->buffers.keyMask);
 #endif
 
     ssl->options.buildingMsg = 1;
 
-#if defined(WOLFSSL_RENESAS_TSIP_TLS)
+#if defined(CI_RENESAS_TSIP_TLS)
     ret = tsip_Tls13SendCertVerify(ssl);
     if (ret != WC_NO_ERR_TRACE(CRYPTOCB_UNAVAILABLE)) {
         goto exit_scv;
     }
     ret = 0;
-#endif /* WOLFSSL_RENESAS_TSIP_TLS */
+#endif /* CI_RENESAS_TSIP_TLS */
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     /* can be negative */
     if (ssl->options.dtls)
         recordLayerHdrExtra = Dtls13GetRlHeaderLength(ssl, 1) - RECORD_HEADER_SZ;
     else
         recordLayerHdrExtra = 0;
 
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     if (ssl->async == NULL) {
-        ssl->async = (struct WOLFSSL_ASYNC*)
-                XMALLOC(sizeof(struct WOLFSSL_ASYNC), ssl->heap,
+        ssl->async = (struct CI_ASYNC*)
+                XMALLOC(sizeof(struct CI_ASYNC), ssl->heap,
                         DYNAMIC_TYPE_ASYNC);
         if (ssl->async == NULL)
             ERROR_OUT(MEMORY_E, exit_scv);
     }
     args = (Scv13Args*)ssl->async->args;
 
-    ret = wolfSSL_AsyncPop(ssl, &ssl->options.asyncState);
+    ret = cI_AsyncPop(ssl, &ssl->options.asyncState);
     if (ret != WC_NO_ERR_TRACE(WC_NO_PENDING_E)) {
         /* Check for error */
         if (ret < 0)
@@ -8862,7 +8862,7 @@ static int SendTls13CertificateVerify(WOLFSSL* ssl)
         ret = 0;
         ssl->options.asyncState = TLS_ASYNC_BEGIN;
         XMEMSET(args, 0, sizeof(Scv13Args));
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
         ssl->async->freeArgs = FreeScv13Args;
     #endif
     }
@@ -8872,8 +8872,8 @@ static int SendTls13CertificateVerify(WOLFSSL* ssl)
         case TLS_ASYNC_BEGIN:
         {
             if (ssl->options.sendVerify == SEND_BLANK_CERT) {
-            #ifdef WOLFSSL_BLIND_PRIVATE_KEY
-                wolfssl_priv_der_unblind(ssl->buffers.key,
+            #ifdef CI_BLIND_PRIVATE_KEY
+                ci_priv_der_unblind(ssl->buffers.key,
                     ssl->buffers.keyMask);
             #endif
                 return 0;  /* sent blank cert, can't verify */
@@ -8907,26 +8907,26 @@ static int SendTls13CertificateVerify(WOLFSSL* ssl)
             args->verify =
                           &args->output[RECORD_HEADER_SZ + HANDSHAKE_HEADER_SZ];
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
             if (ssl->options.dtls) {
                 rem -= recordLayerHdrExtra + DTLS_HANDSHAKE_EXTRA;
                 args->idx += recordLayerHdrExtra + DTLS_HANDSHAKE_EXTRA;
                 args->verify += recordLayerHdrExtra + DTLS_HANDSHAKE_EXTRA;
             }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
             if (ssl->buffers.key == NULL) {
             #ifdef HAVE_PK_CALLBACKS
-                if (wolfSSL_CTX_IsPrivatePkSet(ssl->ctx))
+                if (cI_CTX_IsPrivatePkSet(ssl->ctx))
                     args->sigLen = (word16)GetPrivateKeySigSize(ssl);
                 else
             #endif
                     ERROR_OUT(NO_PRIVATE_KEY, exit_scv);
             }
             else {
-#ifdef WOLFSSL_DUAL_ALG_CERTS
+#ifdef CI_DUAL_ALG_CERTS
                 if (ssl->sigSpec != NULL &&
-                    *ssl->sigSpec == WOLFSSL_CKS_SIGSPEC_ALTERNATIVE) {
+                    *ssl->sigSpec == CI_CKS_SIGSPEC_ALTERNATIVE) {
                     /* In the case of alternative, we swap in the alt. */
                     if (ssl->buffers.altKey == NULL) {
                         ERROR_OUT(NO_PRIVATE_KEY, exit_scv);
@@ -8936,19 +8936,19 @@ static int SendTls13CertificateVerify(WOLFSSL* ssl)
                     /* If we own it, free key before overriding it. */
                     if (ssl->buffers.weOwnKey) {
                         FreeDer(&ssl->buffers.key);
-                    #ifdef WOLFSSL_BLIND_PRIVATE_KEY
+                    #ifdef CI_BLIND_PRIVATE_KEY
                         FreeDer(&ssl->buffers.keyMask);
                     #endif
                     }
 
                     /* Swap keys */
                     ssl->buffers.key     = ssl->buffers.altKey;
-                #ifdef WOLFSSL_BLIND_PRIVATE_KEY
+                #ifdef CI_BLIND_PRIVATE_KEY
                     ssl->buffers.keyMask = ssl->buffers.altKeyMask;
                 #endif
                     ssl->buffers.weOwnKey = ssl->buffers.weOwnAltKey;
                 }
-#endif /* WOLFSSL_DUAL_ALG_CERTS */
+#endif /* CI_DUAL_ALG_CERTS */
                 ret = DecodePrivateKey(ssl, &args->sigLen);
                 if (ret != 0)
                     goto exit_scv;
@@ -8967,7 +8967,7 @@ static int SendTls13CertificateVerify(WOLFSSL* ssl)
                 args->sigAlgo = rsa_pss_sa_algo;
         #ifdef HAVE_ECC
             else if (ssl->hsType == DYNAMIC_TYPE_ECC) {
-        #if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3)
+        #if defined(CI_SM2) && defined(CI_SM3)
                 if (ssl->buffers.keyType == sm2_sa_algo) {
                     args->sigAlgo = sm2_sa_algo;
                 }
@@ -9029,7 +9029,7 @@ static int SendTls13CertificateVerify(WOLFSSL* ssl)
                 ERROR_OUT(ALGO_ID_E, exit_scv);
             }
 
-        #ifdef WOLFSSL_DUAL_ALG_CERTS
+        #ifdef CI_DUAL_ALG_CERTS
             if (ssl->peerSigSpec == NULL) {
                 /* The peer did not respond. We didn't send CKS or they don't
                  * support it. Either way, we do not need to handle dual
@@ -9039,7 +9039,7 @@ static int SendTls13CertificateVerify(WOLFSSL* ssl)
             }
 
             if (ssl->sigSpec != NULL &&
-                *ssl->sigSpec == WOLFSSL_CKS_SIGSPEC_BOTH) {
+                *ssl->sigSpec == CI_CKS_SIGSPEC_BOTH) {
                 /* The native was already decoded. Now we need to do the
                  * alternative. Note that no swap was done because this case is
                  * both native and alternative, not just alternative. */
@@ -9075,7 +9075,7 @@ static int SendTls13CertificateVerify(WOLFSSL* ssl)
                 }
             }
             else
-        #endif /* WOLFSSL_DUAL_ALG_CERTS */
+        #endif /* CI_DUAL_ALG_CERTS */
                 EncodeSigAlg(ssl->options.hashAlgo, args->sigAlgo,
                              args->verify);
 
@@ -9094,9 +9094,9 @@ static int SendTls13CertificateVerify(WOLFSSL* ssl)
                 }
             }
 
-        #ifdef WOLFSSL_DUAL_ALG_CERTS
+        #ifdef CI_DUAL_ALG_CERTS
             if ((ssl->sigSpec != NULL) &&
-                (*ssl->sigSpec == WOLFSSL_CKS_SIGSPEC_BOTH) &&
+                (*ssl->sigSpec == CI_CKS_SIGSPEC_BOTH) &&
                 (args->altSigData == NULL)) {
                 word32 sigLen = MAX_SIG_DATA_SZ;
                 if (ssl->hsAltType == DYNAMIC_TYPE_RSA &&
@@ -9111,20 +9111,20 @@ static int SendTls13CertificateVerify(WOLFSSL* ssl)
                     ERROR_OUT(MEMORY_E, exit_scv);
                 }
             }
-        #endif /* WOLFSSL_DUAL_ALG_CERTS */
+        #endif /* CI_DUAL_ALG_CERTS */
 
             /* Create the data to be signed. */
             ret = CreateSigData(ssl, args->sigData, &args->sigDataSz, 0);
             if (ret != 0)
                 goto exit_scv;
 
-        #ifdef WOLFSSL_DUAL_ALG_CERTS
+        #ifdef CI_DUAL_ALG_CERTS
             if ((ssl->sigSpec != NULL) &&
-                (*ssl->sigSpec == WOLFSSL_CKS_SIGSPEC_BOTH)) {
+                (*ssl->sigSpec == CI_CKS_SIGSPEC_BOTH)) {
                 XMEMCPY(args->altSigData, args->sigData, args->sigDataSz);
                 args->altSigDataSz = args->sigDataSz;
             }
-        #endif /* WOLFSSL_DUAL_ALG_CERTS */
+        #endif /* CI_DUAL_ALG_CERTS */
 
         #ifndef NO_RSA
             if (ssl->hsType == DYNAMIC_TYPE_RSA) {
@@ -9148,7 +9148,7 @@ static int SendTls13CertificateVerify(WOLFSSL* ssl)
             if (ssl->hsType == DYNAMIC_TYPE_ECC) {
                 args->sigLen = args->sendSz - args->idx - HASH_SIG_SIZE -
                                VERIFY_HEADER;
-            #if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3)
+            #if defined(CI_SM2) && defined(CI_SM3)
                 if (ssl->buffers.keyType != sm2_sa_algo)
             #endif
                 {
@@ -9191,9 +9191,9 @@ static int SendTls13CertificateVerify(WOLFSSL* ssl)
             }
         #endif /* HAVE_DILITHIUM */
 
-        #ifdef WOLFSSL_DUAL_ALG_CERTS
+        #ifdef CI_DUAL_ALG_CERTS
             if (ssl->sigSpec != NULL &&
-                *ssl->sigSpec == WOLFSSL_CKS_SIGSPEC_BOTH) {
+                *ssl->sigSpec == CI_CKS_SIGSPEC_BOTH) {
 
             #ifndef NO_RSA
                 if (ssl->hsAltType == DYNAMIC_TYPE_RSA) {
@@ -9226,7 +9226,7 @@ static int SendTls13CertificateVerify(WOLFSSL* ssl)
                 }
             #endif /* HAVE_ECC */
             }
-        #endif /* WOLFSSL_DUAL_ALG_CERTS */
+        #endif /* CI_DUAL_ALG_CERTS */
 
             /* Advance state and proceed */
             ssl->options.asyncState = TLS_ASYNC_DO;
@@ -9236,9 +9236,9 @@ static int SendTls13CertificateVerify(WOLFSSL* ssl)
         case TLS_ASYNC_DO:
         {
             byte* sigOut = args->verify + HASH_SIG_SIZE + VERIFY_HEADER;
-        #ifdef WOLFSSL_DUAL_ALG_CERTS
+        #ifdef CI_DUAL_ALG_CERTS
             if (ssl->sigSpec != NULL &&
-                *ssl->sigSpec == WOLFSSL_CKS_SIGSPEC_BOTH) {
+                *ssl->sigSpec == CI_CKS_SIGSPEC_BOTH) {
                 /* As we have two signatures in the message, we store
                  * the length of each before the actual signature. This
                  * is necessary, as we could have two algorithms with
@@ -9248,7 +9248,7 @@ static int SendTls13CertificateVerify(WOLFSSL* ssl)
         #endif
         #ifdef HAVE_ECC
             if (ssl->hsType == DYNAMIC_TYPE_ECC) {
-            #if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3)
+            #if defined(CI_SM2) && defined(CI_SM3)
                 if (ssl->buffers.keyType == sm2_sa_algo) {
                     ret = Sm2wSm3Sign(ssl, TLS13_SM2_SIG_ID,
                         TLS13_SM2_SIG_ID_SZ, args->sigData, args->sigDataSz,
@@ -9303,7 +9303,7 @@ static int SendTls13CertificateVerify(WOLFSSL* ssl)
                 args->length = (word16)args->sigLen;
             }
         #endif /* HAVE_FALCON */
-        #if defined(HAVE_DILITHIUM) && !defined(WOLFSSL_DILITHIUM_NO_SIGN)
+        #if defined(HAVE_DILITHIUM) && !defined(CI_DILITHIUM_NO_SIGN)
             if (ssl->hsType == DYNAMIC_TYPE_DILITHIUM) {
                 ret = wc_dilithium_sign_msg(args->sigData, args->sigDataSz,
                                          sigOut, &args->sigLen,
@@ -9329,9 +9329,9 @@ static int SendTls13CertificateVerify(WOLFSSL* ssl)
                 goto exit_scv;
             }
 
-        #ifdef WOLFSSL_DUAL_ALG_CERTS
+        #ifdef CI_DUAL_ALG_CERTS
             if (ssl->sigSpec != NULL &&
-                *ssl->sigSpec == WOLFSSL_CKS_SIGSPEC_BOTH) {
+                *ssl->sigSpec == CI_CKS_SIGSPEC_BOTH) {
                 /* Add signature length for the first signature. */
                 c16toa((word16)args->sigLen, sigOut - OPAQUE16_LEN);
                 args->length += OPAQUE16_LEN;
@@ -9377,7 +9377,7 @@ static int SendTls13CertificateVerify(WOLFSSL* ssl)
                                              ssl->rng);
                 }
             #endif /* HAVE_FALCON */
-            #if defined(HAVE_DILITHIUM) && !defined(WOLFSSL_DILITHIUM_NO_SIGN)
+            #if defined(HAVE_DILITHIUM) && !defined(CI_DILITHIUM_NO_SIGN)
                 if (ssl->hsAltType == DYNAMIC_TYPE_DILITHIUM) {
                     ret = wc_dilithium_sign_msg(args->altSigData,
                                                 args->altSigDataSz, sigOut,
@@ -9398,7 +9398,7 @@ static int SendTls13CertificateVerify(WOLFSSL* ssl)
                 /* Add length of the alt sig to the total length */
                 args->length += args->altSigLen + OPAQUE16_LEN;
             }
-        #endif /* WOLFSSL_DUAL_ALG_CERTS */
+        #endif /* CI_DUAL_ALG_CERTS */
 
             /* Add signature length. */
             c16toa(args->length, args->verify + HASH_SIG_SIZE);
@@ -9418,9 +9418,9 @@ static int SendTls13CertificateVerify(WOLFSSL* ssl)
                     ssl->options.hashAlgo, (RsaKey*)ssl->hsKey,
                     ssl->buffers.key);
             }
-        #ifdef WOLFSSL_DUAL_ALG_CERTS
+        #ifdef CI_DUAL_ALG_CERTS
             if (ssl->sigSpec != NULL &&
-                *ssl->sigSpec == WOLFSSL_CKS_SIGSPEC_BOTH &&
+                *ssl->sigSpec == CI_CKS_SIGSPEC_BOTH &&
                 ssl->hsAltType == DYNAMIC_TYPE_RSA) {
                 /* check for signature faults */
                 ret = VerifyRsaSign(ssl, args->altSigData, args->altSigLen,
@@ -9428,19 +9428,19 @@ static int SendTls13CertificateVerify(WOLFSSL* ssl)
                         args->altSigAlgo, ssl->options.hashAlgo,
                         (RsaKey*)ssl->hsAltKey, ssl->buffers.altKey);
             }
-        #endif /* WOLFSSL_DUAL_ALG_CERTS */
+        #endif /* CI_DUAL_ALG_CERTS */
         #endif /* !NO_RSA */
-        #if defined(HAVE_ECC) && defined(WOLFSSL_CHECK_SIG_FAULTS)
+        #if defined(HAVE_ECC) && defined(CI_CHECK_SIG_FAULTS)
             if (ssl->hsType == DYNAMIC_TYPE_ECC) {
                 byte* sigOut = args->verify + HASH_SIG_SIZE + VERIFY_HEADER;
-            #ifdef WOLFSSL_DUAL_ALG_CERTS
+            #ifdef CI_DUAL_ALG_CERTS
                 if (ssl->sigSpec != NULL &&
-                    *ssl->sigSpec == WOLFSSL_CKS_SIGSPEC_BOTH) {
+                    *ssl->sigSpec == CI_CKS_SIGSPEC_BOTH) {
                     /* Add our length offset. */
                     sigOut += OPAQUE16_LEN;
                 }
             #endif
-            #if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3)
+            #if defined(CI_SM2) && defined(CI_SM3)
                 if (ssl->buffers.keyType == sm2_sa_algo) {
                     ret = Sm2wSm3Verify(ssl, TLS13_SM2_SIG_ID,
                         TLS13_SM2_SIG_ID_SZ,
@@ -9461,9 +9461,9 @@ static int SendTls13CertificateVerify(WOLFSSL* ssl)
                             );
                 }
             }
-        #ifdef WOLFSSL_DUAL_ALG_CERTS
+        #ifdef CI_DUAL_ALG_CERTS
             if (ssl->sigSpec != NULL &&
-                *ssl->sigSpec == WOLFSSL_CKS_SIGSPEC_BOTH &&
+                *ssl->sigSpec == CI_CKS_SIGSPEC_BOTH &&
                 ssl->hsAltType == DYNAMIC_TYPE_ECC) {
                 /* check for signature faults */
                 byte* sigOut = args->verify + HASH_SIG_SIZE + VERIFY_HEADER +
@@ -9478,8 +9478,8 @@ static int SendTls13CertificateVerify(WOLFSSL* ssl)
             #endif
                         );
             }
-        #endif /* WOLFSSL_DUAL_ALG_CERTS */
-        #endif /* HAVE_ECC && WOLFSSL_CHECK_SIG_FAULTS */
+        #endif /* CI_DUAL_ALG_CERTS */
+        #endif /* HAVE_ECC && CI_CHECK_SIG_FAULTS */
 
             /* Check for error */
             if (ret != 0) {
@@ -9499,11 +9499,11 @@ static int SendTls13CertificateVerify(WOLFSSL* ssl)
 
             args->sendSz = RECORD_HEADER_SZ + HANDSHAKE_HEADER_SZ +
                                 args->length + HASH_SIG_SIZE + VERIFY_HEADER;
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
             if (ssl->options.dtls)
                 args->sendSz += recordLayerHdrExtra + DTLS_HANDSHAKE_EXTRA;
 
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
             /* Advance state and proceed */
             ssl->options.asyncState = TLS_ASYNC_END;
         } /* case TLS_ASYNC_FINALIZE */
@@ -9511,7 +9511,7 @@ static int SendTls13CertificateVerify(WOLFSSL* ssl)
 
         case TLS_ASYNC_END:
         {
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
             if (ssl->options.dtls) {
                 ssl->options.buildingMsg = 0;
                 ret = Dtls13HandshakeSend(ssl, args->output,
@@ -9522,7 +9522,7 @@ static int SendTls13CertificateVerify(WOLFSSL* ssl)
 
                 break;
             }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
             /* This message is always encrypted. */
             ret = BuildTls13Message(ssl, args->output,
@@ -9539,7 +9539,7 @@ static int SendTls13CertificateVerify(WOLFSSL* ssl)
                 ret = 0;
             }
 
-        #if defined(WOLFSSL_CALLBACKS) || defined(OPENSSL_EXTRA)
+        #if defined(CI_CALLBACKS) || defined(OPENSSL_EXTRA)
             if (ssl->hsInfoOn)
                 AddPacketName(ssl, "CertificateVerify");
             if (ssl->toInfoOn) {
@@ -9562,44 +9562,44 @@ static int SendTls13CertificateVerify(WOLFSSL* ssl)
     } /* switch(ssl->options.asyncState) */
 
 exit_scv:
-#ifdef WOLFSSL_BLIND_PRIVATE_KEY
+#ifdef CI_BLIND_PRIVATE_KEY
     if (ret == 0) {
-        ret = wolfssl_priv_der_blind(ssl->rng, ssl->buffers.key,
+        ret = ci_priv_der_blind(ssl->rng, ssl->buffers.key,
             &ssl->buffers.keyMask);
     }
     else {
-        wolfssl_priv_der_unblind(ssl->buffers.key, ssl->buffers.keyMask);
+        ci_priv_der_unblind(ssl->buffers.key, ssl->buffers.keyMask);
     }
 #endif
 
-    WOLFSSL_LEAVE("SendTls13CertificateVerify", ret);
-    WOLFSSL_END(WC_FUNC_CERTIFICATE_VERIFY_SEND);
+    CI_LEAVE("SendTls13CertificateVerify", ret);
+    CI_END(WC_FUNC_CERTIFICATE_VERIFY_SEND);
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     /* Handle async operation */
     if (ret == WC_NO_ERR_TRACE(WC_PENDING_E)) {
         return ret;
     }
-#endif /* WOLFSSL_ASYNC_CRYPT */
+#endif /* CI_ASYNC_CRYPT */
 
     /* Final cleanup */
     FreeScv13Args(ssl, args);
     FreeKeyExchange(ssl);
-#ifdef WOLFSSL_ASYNC_IO
+#ifdef CI_ASYNC_IO
     /* Cleanup async */
     FreeAsyncCtx(ssl, 0);
 #endif
 
     if (ret != 0) {
-        WOLFSSL_ERROR_VERBOSE(ret);
+        CI_ERROR_VERBOSE(ret);
     }
 
     return ret;
 }
 #endif
-#endif /* !NO_WOLFSSL_CLIENT || !NO_WOLFSSL_SERVER */
+#endif /* !NO_CI_CLIENT || !NO_CI_SERVER */
 
-#if !defined(NO_WOLFSSL_CLIENT) || !defined(WOLFSSL_NO_CLIENT_AUTH)
+#if !defined(NO_CI_CLIENT) || !defined(CI_NO_CLIENT_AUTH)
 /* handle processing TLS v1.3 certificate (11) */
 /* Parse and handle a TLS v1.3 Certificate message.
  *
@@ -9610,31 +9610,31 @@ exit_scv:
  * totalSz   The length of the current handshake message.
  * returns 0 on success and otherwise failure.
  */
-static int DoTls13Certificate(WOLFSSL* ssl, byte* input, word32* inOutIdx,
+static int DoTls13Certificate(CI* ssl, byte* input, word32* inOutIdx,
                               word32 totalSz)
 {
     int ret = 0;
 
-    WOLFSSL_START(WC_FUNC_CERTIFICATE_DO);
-    WOLFSSL_ENTER("DoTls13Certificate");
+    CI_START(WC_FUNC_CERTIFICATE_DO);
+    CI_ENTER("DoTls13Certificate");
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ssl->options.dtls && ssl->options.handShakeDone) {
         /* certificate needs some special care after the handshake */
         ret = Dtls13RtxProcessingCertificate(
             ssl, input + *inOutIdx, totalSz);
     }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
     if (ret == 0)
         ret = ProcessPeerCerts(ssl, input, inOutIdx, totalSz);
     if (ret == 0) {
-#if !defined(NO_WOLFSSL_CLIENT)
-        if (ssl->options.side == WOLFSSL_CLIENT_END)
+#if !defined(NO_CI_CLIENT)
+        if (ssl->options.side == CI_CLIENT_END)
             ssl->options.serverState = SERVER_CERT_COMPLETE;
 #endif
-#if !defined(NO_WOLFSSL_SERVER) && defined(WOLFSSL_POST_HANDSHAKE_AUTH)
-        if (ssl->options.side == WOLFSSL_SERVER_END &&
+#if !defined(NO_CI_SERVER) && defined(CI_POST_HANDSHAKE_AUTH)
+        if (ssl->options.side == CI_SERVER_END &&
                                 ssl->options.handShakeState == HANDSHAKE_DONE) {
             /* reset handshake states */
             ssl->options.serverState = SERVER_FINISHED_COMPLETE;
@@ -9644,8 +9644,8 @@ static int DoTls13Certificate(WOLFSSL* ssl, byte* input, word32* inOutIdx,
 #endif
     }
 
-    WOLFSSL_LEAVE("DoTls13Certificate", ret);
-    WOLFSSL_END(WC_FUNC_CERTIFICATE_DO);
+    CI_LEAVE("DoTls13Certificate", ret);
+    CI_END(WC_FUNC_CERTIFICATE_DO);
 
     return ret;
 }
@@ -9664,7 +9664,7 @@ typedef struct Dcv13Args {
 
     byte*  sigData;
     word16 sigDataSz;
-#ifdef WOLFSSL_DUAL_ALG_CERTS
+#ifdef CI_DUAL_ALG_CERTS
     byte   altSigAlgo;
     byte*  altSigData;
     word32 altSigDataSz;
@@ -9673,7 +9673,7 @@ typedef struct Dcv13Args {
 #endif
 } Dcv13Args;
 
-static void FreeDcv13Args(WOLFSSL* ssl, void* pArgs)
+static void FreeDcv13Args(CI* ssl, void* pArgs)
 {
     Dcv13Args* args = (Dcv13Args*)pArgs;
 
@@ -9681,7 +9681,7 @@ static void FreeDcv13Args(WOLFSSL* ssl, void* pArgs)
         XFREE(args->sigData, ssl->heap, DYNAMIC_TYPE_SIGNATURE);
         args->sigData = NULL;
     }
-#ifdef WOLFSSL_DUAL_ALG_CERTS
+#ifdef CI_DUAL_ALG_CERTS
     if (args && args->altSigData != NULL) {
         XFREE(args->altSigData, ssl->heap, DYNAMIC_TYPE_SIGNATURE);
         args->altSigData = NULL;
@@ -9690,11 +9690,11 @@ static void FreeDcv13Args(WOLFSSL* ssl, void* pArgs)
     (void)ssl;
 }
 
-#ifdef WOLFSSL_DUAL_ALG_CERTS
+#ifdef CI_DUAL_ALG_CERTS
 #ifndef NO_RSA
 /* ssl->peerCert->sapkiDer is the alternative public key. Hopefully it is a
  * RSA public key. Convert it into a usable public key. */
-static int decodeRsaKey(WOLFSSL* ssl)
+static int decodeRsaKey(CI* ssl)
 {
     int keyRet;
     word32 tmpIdx = 0;
@@ -9720,7 +9720,7 @@ static int decodeRsaKey(WOLFSSL* ssl)
 #ifdef HAVE_ECC
 /* ssl->peerCert->sapkiDer is the alternative public key. Hopefully it is a
  * ECC public key. Convert it into a usable public key. */
-static int decodeEccKey(WOLFSSL* ssl)
+static int decodeEccKey(CI* ssl)
 {
     int keyRet;
     word32 tmpIdx = 0;
@@ -9746,7 +9746,7 @@ static int decodeEccKey(WOLFSSL* ssl)
 #ifdef HAVE_DILITHIUM
 /* ssl->peerCert->sapkiDer is the alternative public key. Hopefully it is a
  * dilithium public key. Convert it into a usable public key. */
-static int decodeDilithiumKey(WOLFSSL* ssl, int level)
+static int decodeDilithiumKey(CI* ssl, int level)
 {
     int keyRet;
     word32 tmpIdx = 0;
@@ -9777,7 +9777,7 @@ static int decodeDilithiumKey(WOLFSSL* ssl, int level)
 #ifdef HAVE_FALCON
 /* ssl->peerCert->sapkiDer is the alternative public key. Hopefully it is a
  * falcon public key. Convert it into a usable public key. */
-static int decodeFalconKey(WOLFSSL* ssl, int level)
+static int decodeFalconKey(CI* ssl, int level)
 {
     int keyRet;
     word32 tmpIdx = 0;
@@ -9803,7 +9803,7 @@ static int decodeFalconKey(WOLFSSL* ssl, int level)
     return 0;
 }
 #endif /* HAVE_FALCON */
-#endif /* WOLFSSL_DUAL_ALG_CERTS */
+#endif /* CI_DUAL_ALG_CERTS */
 
 /* handle processing TLS v1.3 certificate_verify (15) */
 /* Parse and handle a TLS v1.3 CertificateVerify message.
@@ -9816,7 +9816,7 @@ static int decodeFalconKey(WOLFSSL* ssl, int level)
  * totalSz   The length of the current handshake message.
  * returns 0 on success and otherwise failure.
  */
-static int DoTls13CertificateVerify(WOLFSSL* ssl, byte* input,
+static int DoTls13CertificateVerify(CI* ssl, byte* input,
                                     word32* inOutIdx, word32 totalSz)
 {
     int         ret = 0;
@@ -9825,17 +9825,17 @@ static int DoTls13CertificateVerify(WOLFSSL* ssl, byte* input,
     /* Use this as a temporary buffer for RSA signature verification. */
     buffer*     rsaSigBuf = &ssl->buffers.sig;
 #endif
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     Dcv13Args* args = NULL;
-    WOLFSSL_ASSERT_SIZEOF_GE(ssl->async->args, *args);
+    CI_ASSERT_SIZEOF_GE(ssl->async->args, *args);
 #else
     Dcv13Args  args[1];
 #endif
 
-    WOLFSSL_START(WC_FUNC_CERTIFICATE_VERIFY_DO);
-    WOLFSSL_ENTER("DoTls13CertificateVerify");
+    CI_START(WC_FUNC_CERTIFICATE_VERIFY_DO);
+    CI_ENTER("DoTls13CertificateVerify");
 
-#if defined(WOLFSSL_RENESAS_TSIP_TLS)
+#if defined(CI_RENESAS_TSIP_TLS)
     ret = tsip_Tls13CertificateVerify(ssl, input, inOutIdx, totalSz);
     if (ret != WC_NO_ERR_TRACE(CRYPTOCB_UNAVAILABLE)) {
         goto exit_dcv;
@@ -9843,17 +9843,17 @@ static int DoTls13CertificateVerify(WOLFSSL* ssl, byte* input,
     ret = 0;
 #endif
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     if (ssl->async == NULL) {
-        ssl->async = (struct WOLFSSL_ASYNC*)
-                XMALLOC(sizeof(struct WOLFSSL_ASYNC), ssl->heap,
+        ssl->async = (struct CI_ASYNC*)
+                XMALLOC(sizeof(struct CI_ASYNC), ssl->heap,
                         DYNAMIC_TYPE_ASYNC);
         if (ssl->async == NULL)
             ERROR_OUT(MEMORY_E, exit_dcv);
     }
     args = (Dcv13Args*)ssl->async->args;
 
-    ret = wolfSSL_AsyncPop(ssl, &ssl->options.asyncState);
+    ret = cI_AsyncPop(ssl, &ssl->options.asyncState);
     if (ret != WC_NO_ERR_TRACE(WC_NO_PENDING_E)) {
         /* Check for error */
         if (ret < 0)
@@ -9870,7 +9870,7 @@ static int DoTls13CertificateVerify(WOLFSSL* ssl, byte* input,
         ssl->options.peerSigAlgo = anonymous_sa_algo;
         args->idx = *inOutIdx;
         args->begin = *inOutIdx;
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
         ssl->async->freeArgs = FreeDcv13Args;
     #endif
     }
@@ -9879,7 +9879,7 @@ static int DoTls13CertificateVerify(WOLFSSL* ssl, byte* input,
     {
         case TLS_ASYNC_BEGIN:
         {
-        #ifdef WOLFSSL_CALLBACKS
+        #ifdef CI_CALLBACKS
             if (ssl->hsInfoOn) AddPacketName(ssl, "CertificateVerify");
             if (ssl->toInfoOn) AddLateName("CertificateVerify",
                                            &ssl->timeoutInfo);
@@ -9899,7 +9899,7 @@ static int DoTls13CertificateVerify(WOLFSSL* ssl, byte* input,
                 ERROR_OUT(BUFFER_ERROR, exit_dcv);
             }
 
-#ifdef WOLFSSL_DUAL_ALG_CERTS
+#ifdef CI_DUAL_ALG_CERTS
             if (ssl->peerSigSpec == NULL) {
                 /* The peer did not respond. We didn't send CKS or they don't
                  * support it. Either way, we do not need to handle dual
@@ -9912,12 +9912,12 @@ static int DoTls13CertificateVerify(WOLFSSL* ssl, byte* input,
              * get a normal sigalgo.  But if BOTH, then get the native and alt
              * sig algos. */
             if (ssl->sigSpec == NULL ||
-                *ssl->sigSpec == WOLFSSL_CKS_SIGSPEC_NATIVE ||
-                *ssl->sigSpec == WOLFSSL_CKS_SIGSPEC_ALTERNATIVE) {
-#endif /* WOLFSSL_DUAL_ALG_CERTS */
+                *ssl->sigSpec == CI_CKS_SIGSPEC_NATIVE ||
+                *ssl->sigSpec == CI_CKS_SIGSPEC_ALTERNATIVE) {
+#endif /* CI_DUAL_ALG_CERTS */
                 ret = DecodeTls13SigAlg(input + args->idx,
                         &ssl->options.peerHashAlgo, &ssl->options.peerSigAlgo);
-#ifdef WOLFSSL_DUAL_ALG_CERTS
+#ifdef CI_DUAL_ALG_CERTS
             }
             else {
                 ret = DecodeTls13HybridSigAlg(input + args->idx,
@@ -9925,7 +9925,7 @@ static int DoTls13CertificateVerify(WOLFSSL* ssl, byte* input,
                                               &ssl->options.peerSigAlgo,
                                               &args->altSigAlgo);
             }
-#endif /* WOLFSSL_DUAL_ALG_CERTS */
+#endif /* CI_DUAL_ALG_CERTS */
 
             if (ret < 0)
                 goto exit_dcv;
@@ -9944,9 +9944,9 @@ static int DoTls13CertificateVerify(WOLFSSL* ssl, byte* input,
                 ERROR_OUT(BUFFER_ERROR, exit_dcv);
             }
 
-#ifdef WOLFSSL_DUAL_ALG_CERTS
+#ifdef CI_DUAL_ALG_CERTS
             if ((ssl->sigSpec != NULL) &&
-                (*ssl->sigSpec != WOLFSSL_CKS_SIGSPEC_NATIVE)) {
+                (*ssl->sigSpec != CI_CKS_SIGSPEC_NATIVE)) {
 
                 word16 sa;
                 if (args->altSigAlgo == 0)
@@ -9991,7 +9991,7 @@ static int DoTls13CertificateVerify(WOLFSSL* ssl, byte* input,
                 if (ret != 0)
                     ERROR_OUT(ret, exit_dcv);
 
-                if (*ssl->sigSpec == WOLFSSL_CKS_SIGSPEC_ALTERNATIVE) {
+                if (*ssl->sigSpec == CI_CKS_SIGSPEC_ALTERNATIVE) {
                     /* Now swap in the alternative by removing the native.
                      * sa contains the alternative signature type. */
                 #ifndef NO_RSA
@@ -10033,88 +10033,88 @@ static int DoTls13CertificateVerify(WOLFSSL* ssl, byte* input,
                     }
                 }
             }
-#endif /* WOLFSSL_DUAL_ALG_CERTS */
+#endif /* CI_DUAL_ALG_CERTS */
 
             /* Check for public key of required type. */
             /* Assume invalid unless signature algo matches the key provided */
             validSigAlgo = 0;
         #ifdef HAVE_ED25519
             if (ssl->options.peerSigAlgo == ed25519_sa_algo) {
-                WOLFSSL_MSG("Peer sent ED25519 sig");
+                CI_MSG("Peer sent ED25519 sig");
                 validSigAlgo = (ssl->peerEd25519Key != NULL) &&
                                                      ssl->peerEd25519KeyPresent;
             }
         #endif
         #ifdef HAVE_ED448
             if (ssl->options.peerSigAlgo == ed448_sa_algo) {
-                WOLFSSL_MSG("Peer sent ED448 sig");
+                CI_MSG("Peer sent ED448 sig");
                 validSigAlgo = (ssl->peerEd448Key != NULL) &&
                                                        ssl->peerEd448KeyPresent;
             }
         #endif
         #ifdef HAVE_ECC
             if (ssl->options.peerSigAlgo == ecc_dsa_sa_algo) {
-                WOLFSSL_MSG("Peer sent ECC sig");
+                CI_MSG("Peer sent ECC sig");
                 validSigAlgo = (ssl->peerEccDsaKey != NULL) &&
                                                       ssl->peerEccDsaKeyPresent;
             }
         #endif
-        #if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3)
+        #if defined(CI_SM2) && defined(CI_SM3)
             if (ssl->options.peerSigAlgo == sm2_sa_algo) {
-                WOLFSSL_MSG("Peer sent SM2 sig");
+                CI_MSG("Peer sent SM2 sig");
                 validSigAlgo = (ssl->peerEccDsaKey != NULL) &&
                                                       ssl->peerEccDsaKeyPresent;
             }
         #endif
         #ifdef HAVE_FALCON
             if (ssl->options.peerSigAlgo == falcon_level1_sa_algo) {
-                WOLFSSL_MSG("Peer sent Falcon Level 1 sig");
+                CI_MSG("Peer sent Falcon Level 1 sig");
                 validSigAlgo = (ssl->peerFalconKey != NULL) &&
                                ssl->peerFalconKeyPresent;
             }
             if (ssl->options.peerSigAlgo == falcon_level5_sa_algo) {
-                WOLFSSL_MSG("Peer sent Falcon Level 5 sig");
+                CI_MSG("Peer sent Falcon Level 5 sig");
                 validSigAlgo = (ssl->peerFalconKey != NULL) &&
                                ssl->peerFalconKeyPresent;
             }
         #endif
         #ifdef HAVE_DILITHIUM
             if (ssl->options.peerSigAlgo == dilithium_level2_sa_algo) {
-                WOLFSSL_MSG("Peer sent Dilithium Level 2 sig");
+                CI_MSG("Peer sent Dilithium Level 2 sig");
                 validSigAlgo = (ssl->peerDilithiumKey != NULL) &&
                                ssl->peerDilithiumKeyPresent;
             }
             if (ssl->options.peerSigAlgo == dilithium_level3_sa_algo) {
-                WOLFSSL_MSG("Peer sent Dilithium Level 3 sig");
+                CI_MSG("Peer sent Dilithium Level 3 sig");
                 validSigAlgo = (ssl->peerDilithiumKey != NULL) &&
                                ssl->peerDilithiumKeyPresent;
             }
             if (ssl->options.peerSigAlgo == dilithium_level5_sa_algo) {
-                WOLFSSL_MSG("Peer sent Dilithium Level 5 sig");
+                CI_MSG("Peer sent Dilithium Level 5 sig");
                 validSigAlgo = (ssl->peerDilithiumKey != NULL) &&
                                ssl->peerDilithiumKeyPresent;
             }
         #endif
         #ifndef NO_RSA
             if (ssl->options.peerSigAlgo == rsa_sa_algo) {
-                WOLFSSL_MSG("Peer sent PKCS#1.5 algo - not valid TLS 1.3");
+                CI_MSG("Peer sent PKCS#1.5 algo - not valid TLS 1.3");
                 ERROR_OUT(INVALID_PARAMETER, exit_dcv);
             }
             if (ssl->options.peerSigAlgo == rsa_pss_sa_algo) {
-                WOLFSSL_MSG("Peer sent RSA sig");
+                CI_MSG("Peer sent RSA sig");
                 validSigAlgo = (ssl->peerRsaKey != NULL) &&
                                                          ssl->peerRsaKeyPresent;
             }
         #endif
             if (!validSigAlgo) {
-                WOLFSSL_MSG("Sig algo doesn't correspond to certificate");
+                CI_MSG("Sig algo doesn't correspond to certificate");
                 ERROR_OUT(SIG_VERIFY_E, exit_dcv);
             }
 
             args->sigSz = args->sz;
-#ifdef WOLFSSL_DUAL_ALG_CERTS
+#ifdef CI_DUAL_ALG_CERTS
             if (ssl->sigSpec != NULL &&
-                *ssl->sigSpec == WOLFSSL_CKS_SIGSPEC_BOTH) {
+                *ssl->sigSpec == CI_CKS_SIGSPEC_BOTH) {
                 /* In case we received two signatures, both of them are encoded
                  * with their size as 16-bit integeter prior in memory. Hence,
                  * we can decode both lengths here now. */
@@ -10132,7 +10132,7 @@ static int DoTls13CertificateVerify(WOLFSSL* ssl, byte* input,
                     ERROR_OUT(BUFFER_ERROR, exit_dcv);
                 }
             }
-#endif /* WOLFSSL_DUAL_ALG_CERTS */
+#endif /* CI_DUAL_ALG_CERTS */
 
         #if !defined(NO_RSA) && defined(WC_RSA_PSS)
             /* In case we have to verify an RSA signature, we have to store the
@@ -10141,10 +10141,10 @@ static int DoTls13CertificateVerify(WOLFSSL* ssl, byte* input,
             if (ssl->peerRsaKey != NULL && ssl->peerRsaKeyPresent != 0) {
                 word32 sigSz = args->sigSz;
                 sig = input + args->idx;
-            #ifdef WOLFSSL_DUAL_ALG_CERTS
+            #ifdef CI_DUAL_ALG_CERTS
                 /* Check if our alternative signature was RSA */
                 if (ssl->sigSpec != NULL &&
-                    *ssl->sigSpec == WOLFSSL_CKS_SIGSPEC_BOTH) {
+                    *ssl->sigSpec == CI_CKS_SIGSPEC_BOTH) {
                     if (ssl->options.peerSigAlgo != rsa_pss_sa_algo) {
                         /* We have to skip the first signature (length field
                          * and signature itself) and the length field of the
@@ -10178,9 +10178,9 @@ static int DoTls13CertificateVerify(WOLFSSL* ssl, byte* input,
             if (ret < 0)
                 goto exit_dcv;
 
-        #ifdef WOLFSSL_DUAL_ALG_CERTS
+        #ifdef CI_DUAL_ALG_CERTS
             if ((ssl->sigSpec != NULL) &&
-                (*ssl->sigSpec == WOLFSSL_CKS_SIGSPEC_BOTH)) {
+                (*ssl->sigSpec == CI_CKS_SIGSPEC_BOTH)) {
                 args->altSigData = (byte*)XMALLOC(MAX_SIG_DATA_SZ, ssl->heap,
                                                         DYNAMIC_TYPE_SIGNATURE);
                 if (args->altSigData == NULL) {
@@ -10189,12 +10189,12 @@ static int DoTls13CertificateVerify(WOLFSSL* ssl, byte* input,
                 XMEMCPY(args->altSigData, args->sigData, args->sigDataSz);
                 args->altSigDataSz = args->sigDataSz;
             }
-        #endif /* WOLFSSL_DUAL_ALG_CERTS */
+        #endif /* CI_DUAL_ALG_CERTS */
 
         #ifdef HAVE_ECC
             if ((ssl->options.peerSigAlgo == ecc_dsa_sa_algo) &&
                 (ssl->peerEccDsaKeyPresent)) {
-            #if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3)
+            #if defined(CI_SM2) && defined(CI_SM3)
                 if (ssl->options.peerSigAlgo != sm2_sa_algo)
             #endif
                 {
@@ -10207,9 +10207,9 @@ static int DoTls13CertificateVerify(WOLFSSL* ssl, byte* input,
                 }
             }
 
-        #ifdef WOLFSSL_DUAL_ALG_CERTS
+        #ifdef CI_DUAL_ALG_CERTS
             if ((ssl->sigSpec != NULL) &&
-                (*ssl->sigSpec == WOLFSSL_CKS_SIGSPEC_BOTH) &&
+                (*ssl->sigSpec == CI_CKS_SIGSPEC_BOTH) &&
                 (args->altSigAlgo == ecc_dsa_sa_algo) &&
                 (ssl->peerEccDsaKeyPresent)) {
                 ret = CreateECCEncodedSig(args->altSigData,
@@ -10219,7 +10219,7 @@ static int DoTls13CertificateVerify(WOLFSSL* ssl, byte* input,
                     args->altSigDataSz = (word16)ret;
                     ret = 0;
             }
-        #endif /* WOLFSSL_DUAL_ALG_CERTS */
+        #endif /* CI_DUAL_ALG_CERTS */
         #endif /* HAVE_ECC */
 
             /* Advance state and proceed */
@@ -10230,9 +10230,9 @@ static int DoTls13CertificateVerify(WOLFSSL* ssl, byte* input,
         case TLS_ASYNC_DO:
         {
             sig = input + args->idx;
-        #ifdef WOLFSSL_DUAL_ALG_CERTS
+        #ifdef CI_DUAL_ALG_CERTS
             if (ssl->sigSpec != NULL &&
-                *ssl->sigSpec == WOLFSSL_CKS_SIGSPEC_BOTH) {
+                *ssl->sigSpec == CI_CKS_SIGSPEC_BOTH) {
                 /* As we have two signatures in the message, we stored
                  * the length of each before the actual signature. This
                  * is necessary, as we could have two algorithms with
@@ -10243,7 +10243,7 @@ static int DoTls13CertificateVerify(WOLFSSL* ssl, byte* input,
         #ifndef NO_RSA
             if ((ssl->options.peerSigAlgo == rsa_pss_sa_algo) &&
                 (ssl->peerRsaKey != NULL) && (ssl->peerRsaKeyPresent != 0)) {
-                WOLFSSL_MSG("Doing RSA peer cert verify");
+                CI_MSG("Doing RSA peer cert verify");
                 ret = RsaVerify(ssl, rsaSigBuf->buffer,
                                 (word32)rsaSigBuf->length, &args->output,
                                 ssl->options.peerSigAlgo,
@@ -10263,7 +10263,7 @@ static int DoTls13CertificateVerify(WOLFSSL* ssl, byte* input,
         #ifdef HAVE_ECC
             if ((ssl->options.peerSigAlgo == ecc_dsa_sa_algo) &&
                 (ssl->peerEccDsaKeyPresent)) {
-            #if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3)
+            #if defined(CI_SM2) && defined(CI_SM3)
                 if (ssl->options.peerSigAlgo == sm2_sa_algo) {
                     ret = Sm2wSm3Verify(ssl, TLS13_SM2_SIG_ID,
                         TLS13_SM2_SIG_ID_SZ, sig, args->sigSz,
@@ -10273,7 +10273,7 @@ static int DoTls13CertificateVerify(WOLFSSL* ssl, byte* input,
                 else
             #endif
                 {
-                    WOLFSSL_MSG("Doing ECC peer cert verify");
+                    CI_MSG("Doing ECC peer cert verify");
                     ret = EccVerify(ssl, sig, args->sigSz,
                         args->sigData, args->sigDataSz,
                         ssl->peerEccDsaKey,
@@ -10298,7 +10298,7 @@ static int DoTls13CertificateVerify(WOLFSSL* ssl, byte* input,
         #ifdef HAVE_ED25519
             if ((ssl->options.peerSigAlgo == ed25519_sa_algo) &&
                 (ssl->peerEd25519KeyPresent)) {
-                WOLFSSL_MSG("Doing ED25519 peer cert verify");
+                CI_MSG("Doing ED25519 peer cert verify");
                 ret = Ed25519Verify(ssl, sig, args->sigSz,
                     args->sigData, args->sigDataSz,
                     ssl->peerEd25519Key,
@@ -10322,7 +10322,7 @@ static int DoTls13CertificateVerify(WOLFSSL* ssl, byte* input,
         #ifdef HAVE_ED448
             if ((ssl->options.peerSigAlgo == ed448_sa_algo) &&
                 (ssl->peerEd448KeyPresent)) {
-                WOLFSSL_MSG("Doing ED448 peer cert verify");
+                CI_MSG("Doing ED448 peer cert verify");
                 ret = Ed448Verify(ssl, sig, args->sigSz,
                     args->sigData, args->sigDataSz,
                     ssl->peerEd448Key,
@@ -10348,7 +10348,7 @@ static int DoTls13CertificateVerify(WOLFSSL* ssl, byte* input,
                  (ssl->options.peerSigAlgo == falcon_level5_sa_algo)) &&
                 (ssl->peerFalconKeyPresent)) {
                 int res = 0;
-                WOLFSSL_MSG("Doing Falcon peer cert verify");
+                CI_MSG("Doing Falcon peer cert verify");
                 ret = wc_falcon_verify_msg(sig, args->sigSz,
                                            args->sigData, args->sigDataSz,
                                            &res, ssl->peerFalconKey);
@@ -10364,13 +10364,13 @@ static int DoTls13CertificateVerify(WOLFSSL* ssl, byte* input,
                 }
             }
         #endif /* HAVE_FALCON */
-        #if defined(HAVE_DILITHIUM) && !defined(WOLFSSL_DILITHIUM_NO_VERIFY)
+        #if defined(HAVE_DILITHIUM) && !defined(CI_DILITHIUM_NO_VERIFY)
             if (((ssl->options.peerSigAlgo == dilithium_level2_sa_algo) ||
                  (ssl->options.peerSigAlgo == dilithium_level3_sa_algo) ||
                  (ssl->options.peerSigAlgo == dilithium_level5_sa_algo)) &&
                 (ssl->peerDilithiumKeyPresent)) {
                 int res = 0;
-                WOLFSSL_MSG("Doing Dilithium peer cert verify");
+                CI_MSG("Doing Dilithium peer cert verify");
                 ret = wc_dilithium_verify_msg(sig, args->sigSz,
                                               args->sigData, args->sigDataSz,
                                               &res, ssl->peerDilithiumKey);
@@ -10392,9 +10392,9 @@ static int DoTls13CertificateVerify(WOLFSSL* ssl, byte* input,
                 goto exit_dcv;
             }
 
-        #ifdef WOLFSSL_DUAL_ALG_CERTS
+        #ifdef CI_DUAL_ALG_CERTS
             if (ssl->sigSpec != NULL &&
-                *ssl->sigSpec == WOLFSSL_CKS_SIGSPEC_BOTH) {
+                *ssl->sigSpec == CI_CKS_SIGSPEC_BOTH) {
                 /* Move forward to the alternative signature. */
                 sig += args->sigSz + OPAQUE16_LEN;
 
@@ -10403,7 +10403,7 @@ static int DoTls13CertificateVerify(WOLFSSL* ssl, byte* input,
                 if ((args->altSigAlgo == rsa_pss_sa_algo) &&
                     (ssl->peerRsaKey != NULL) &&
                     (ssl->peerRsaKeyPresent != 0)) {
-                    WOLFSSL_MSG("Doing RSA peer cert alt verify");
+                    CI_MSG("Doing RSA peer cert alt verify");
                     ret = RsaVerify(ssl, rsaSigBuf->buffer,
                                     (word32)rsaSigBuf->length,
                                     &args->output, args->altSigAlgo,
@@ -10423,7 +10423,7 @@ static int DoTls13CertificateVerify(WOLFSSL* ssl, byte* input,
             #ifdef HAVE_ECC
                 if ((args->altSigAlgo == ecc_dsa_sa_algo) &&
                     (ssl->peerEccDsaKeyPresent)) {
-                    WOLFSSL_MSG("Doing ECC peer cert alt verify");
+                    CI_MSG("Doing ECC peer cert alt verify");
                     ret = EccVerify(ssl, sig, args->altSignatureSz,
                                 args->altSigData, args->altSigDataSz,
                                 ssl->peerEccDsaKey,
@@ -10450,7 +10450,7 @@ static int DoTls13CertificateVerify(WOLFSSL* ssl, byte* input,
                      (args->altSigAlgo == falcon_level5_sa_algo)) &&
                     (ssl->peerFalconKeyPresent)) {
                     int res = 0;
-                    WOLFSSL_MSG("Doing Falcon peer cert alt verify");
+                    CI_MSG("Doing Falcon peer cert alt verify");
                     ret = wc_falcon_verify_msg(sig, args->altSignatureSz,
                                         args->altSigData, args->altSigDataSz,
                                         &res, ssl->peerFalconKey);
@@ -10466,13 +10466,13 @@ static int DoTls13CertificateVerify(WOLFSSL* ssl, byte* input,
                     }
                 }
             #endif /* HAVE_FALCON */
-            #if defined(HAVE_DILITHIUM) && !defined(WOLFSSL_DILITHIUM_NO_VERIFY)
+            #if defined(HAVE_DILITHIUM) && !defined(CI_DILITHIUM_NO_VERIFY)
                 if (((args->altSigAlgo == dilithium_level2_sa_algo) ||
                      (args->altSigAlgo == dilithium_level3_sa_algo) ||
                      (args->altSigAlgo == dilithium_level5_sa_algo)) &&
                     (ssl->peerDilithiumKeyPresent)) {
                     int res = 0;
-                    WOLFSSL_MSG("Doing Dilithium peer cert alt verify");
+                    CI_MSG("Doing Dilithium peer cert alt verify");
                     ret = wc_dilithium_verify_msg(sig, args->altSignatureSz,
                                         args->altSigData, args->altSigDataSz,
                                         &res, ssl->peerDilithiumKey);
@@ -10494,7 +10494,7 @@ static int DoTls13CertificateVerify(WOLFSSL* ssl, byte* input,
                     goto exit_dcv;
                 }
             }
-        #endif /* WOLFSSL_DUAL_ALG_CERTS */
+        #endif /* CI_DUAL_ALG_CERTS */
 
             /* Advance state and proceed */
             ssl->options.asyncState = TLS_ASYNC_VERIFY;
@@ -10506,10 +10506,10 @@ static int DoTls13CertificateVerify(WOLFSSL* ssl, byte* input,
         #if !defined(NO_RSA) && defined(WC_RSA_PSS)
             if (ssl->peerRsaKey != NULL && ssl->peerRsaKeyPresent != 0) {
                 int sigAlgo = ssl->options.peerSigAlgo;
-            #ifdef WOLFSSL_DUAL_ALG_CERTS
+            #ifdef CI_DUAL_ALG_CERTS
                 /* Check if our alternative signature was RSA */
                 if (ssl->sigSpec != NULL &&
-                    *ssl->sigSpec == WOLFSSL_CKS_SIGSPEC_BOTH &&
+                    *ssl->sigSpec == CI_CKS_SIGSPEC_BOTH &&
                     ssl->options.peerSigAlgo != rsa_pss_sa_algo) {
                     sigAlgo = args->altSigAlgo;
                 }
@@ -10523,10 +10523,10 @@ static int DoTls13CertificateVerify(WOLFSSL* ssl, byte* input,
                  * certificate. */
                 ssl->peerRsaKeyPresent = 0;
                 FreeKey(ssl, DYNAMIC_TYPE_RSA, (void**)&ssl->peerRsaKey);
-            #ifdef WOLFSSL_DUAL_ALG_CERTS
+            #ifdef CI_DUAL_ALG_CERTS
                 /* Check if our alternative signature was RSA */
                 if (ssl->sigSpec != NULL &&
-                    *ssl->sigSpec == WOLFSSL_CKS_SIGSPEC_BOTH &&
+                    *ssl->sigSpec == CI_CKS_SIGSPEC_BOTH &&
                     ssl->options.peerSigAlgo != rsa_pss_sa_algo) {
                     args->altPeerAuthGood = 1;
                 }
@@ -10543,13 +10543,13 @@ static int DoTls13CertificateVerify(WOLFSSL* ssl, byte* input,
 
         case TLS_ASYNC_FINALIZE:
         {
-#ifdef WOLFSSL_DUAL_ALG_CERTS
+#ifdef CI_DUAL_ALG_CERTS
             if (ssl->options.peerAuthGood &&
                 ssl->sigSpec != NULL &&
-                *ssl->sigSpec == WOLFSSL_CKS_SIGSPEC_BOTH) {
+                *ssl->sigSpec == CI_CKS_SIGSPEC_BOTH) {
                 ssl->options.peerAuthGood = args->altPeerAuthGood;
             }
-#endif /* WOLFSSL_DUAL_ALG_CERTS */
+#endif /* CI_DUAL_ALG_CERTS */
             ssl->options.havePeerVerify = 1;
 
             /* Set final index */
@@ -10562,8 +10562,8 @@ static int DoTls13CertificateVerify(WOLFSSL* ssl, byte* input,
             /* Advance state and proceed */
             ssl->options.asyncState = TLS_ASYNC_END;
 
-        #if !defined(NO_WOLFSSL_CLIENT)
-            if (ssl->options.side == WOLFSSL_CLIENT_END)
+        #if !defined(NO_CI_CLIENT)
+            if (ssl->options.side == CI_CLIENT_END)
                 ssl->options.serverState = SERVER_CERT_VERIFY_COMPLETE;
         #endif
         } /* case TLS_ASYNC_FINALIZE */
@@ -10580,10 +10580,10 @@ static int DoTls13CertificateVerify(WOLFSSL* ssl, byte* input,
 
 exit_dcv:
 
-    WOLFSSL_LEAVE("DoTls13CertificateVerify", ret);
-    WOLFSSL_END(WC_FUNC_CERTIFICATE_VERIFY_DO);
+    CI_LEAVE("DoTls13CertificateVerify", ret);
+    CI_END(WC_FUNC_CERTIFICATE_VERIFY_DO);
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     /* Handle async operation */
     if (ret == WC_NO_ERR_TRACE(WC_PENDING_E)) {
         /* Mark message as not received so it can process again */
@@ -10592,9 +10592,9 @@ exit_dcv:
         return ret;
     }
     else
-#endif /* WOLFSSL_ASYNC_CRYPT */
+#endif /* CI_ASYNC_CRYPT */
     if (ret != 0) {
-        WOLFSSL_ERROR_VERBOSE(ret);
+        CI_ERROR_VERBOSE(ret);
 
         if (ret != WC_NO_ERR_TRACE(INVALID_PARAMETER)) {
             SendAlert(ssl, alert_fatal, decrypt_error);
@@ -10604,7 +10604,7 @@ exit_dcv:
     /* Final cleanup */
     FreeDcv13Args(ssl, args);
     FreeKeyExchange(ssl);
-#ifdef WOLFSSL_ASYNC_IO
+#ifdef CI_ASYNC_IO
     /* Cleanup async */
     FreeAsyncCtx(ssl, 0);
 #endif
@@ -10625,7 +10625,7 @@ exit_dcv:
  * sniff     Indicates whether we are sniffing packets.
  * returns 0 on success and otherwise failure.
  */
-int DoTls13Finished(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
+int DoTls13Finished(CI* ssl, const byte* input, word32* inOutIdx,
                            word32 size, word32 totalSz, int sniff)
 {
     int    ret;
@@ -10633,27 +10633,27 @@ int DoTls13Finished(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
     byte*  secret;
     byte   mac[WC_MAX_DIGEST_SIZE];
 
-    WOLFSSL_START(WC_FUNC_FINISHED_DO);
-    WOLFSSL_ENTER("DoTls13Finished");
+    CI_START(WC_FUNC_FINISHED_DO);
+    CI_ENTER("DoTls13Finished");
 
-#if !defined(NO_CERTS) && !defined(WOLFSSL_NO_CLIENT_AUTH)
+#if !defined(NO_CERTS) && !defined(CI_NO_CLIENT_AUTH)
     /* verify the client sent certificate if required */
-    if (ssl->options.side == WOLFSSL_SERVER_END && !ssl->options.resuming &&
+    if (ssl->options.side == CI_SERVER_END && !ssl->options.resuming &&
             (ssl->options.mutualAuth || ssl->options.failNoCert)) {
 #ifdef OPENSSL_COMPATIBLE_DEFAULTS
         if (ssl->options.isPSK) {
-            WOLFSSL_MSG("TLS v1.3 client used PSK but cert required. Allowing "
+            CI_MSG("TLS v1.3 client used PSK but cert required. Allowing "
                         "for OpenSSL compatibility");
         }
         else
 #endif
         if (
-        #ifdef WOLFSSL_POST_HANDSHAKE_AUTH
+        #ifdef CI_POST_HANDSHAKE_AUTH
             !ssl->options.verifyPostHandshake &&
         #endif
             (!ssl->options.havePeerCert || !ssl->options.havePeerVerify)) {
             ret = NO_PEER_CERT; /* NO_PEER_VERIFY */
-            WOLFSSL_MSG("TLS v1.3 client did not present peer cert");
+            CI_MSG("TLS v1.3 client did not present peer cert");
             DoCertFatalAlert(ssl, ret);
             return ret;
         }
@@ -10664,7 +10664,7 @@ int DoTls13Finished(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
     if (*inOutIdx + size > totalSz)
         return BUFFER_E;
 
-#if defined(WOLFSSL_RENESAS_TSIP_TLS)
+#if defined(CI_RENESAS_TSIP_TLS)
     ret = tsip_Tls13HandleFinished(ssl, input, inOutIdx, size, totalSz);
     if (ret == 0) {
         ssl->options.serverState = SERVER_FINISHED_COMPLETE;
@@ -10679,30 +10679,30 @@ int DoTls13Finished(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
         return ret;
     }
     ret = 0;
-#endif /* WOLFSSL_RENESAS_TSIP_TLS */
+#endif /* CI_RENESAS_TSIP_TLS */
 
     if (ssl->options.handShakeDone) {
         ret = DeriveFinishedSecret(ssl, ssl->clientSecret,
                                    ssl->keys.client_write_MAC_secret,
-                                   WOLFSSL_CLIENT_END);
+                                   CI_CLIENT_END);
         if (ret != 0)
             return ret;
 
         secret = ssl->keys.client_write_MAC_secret;
     }
-    else if (ssl->options.side == WOLFSSL_CLIENT_END) {
+    else if (ssl->options.side == CI_CLIENT_END) {
         /* All the handshake messages have been received to calculate
          * client and server finished keys.
          */
         ret = DeriveFinishedSecret(ssl, ssl->clientSecret,
                                    ssl->keys.client_write_MAC_secret,
-                                   WOLFSSL_CLIENT_END);
+                                   CI_CLIENT_END);
         if (ret != 0)
             return ret;
 
         ret = DeriveFinishedSecret(ssl, ssl->serverSecret,
                                    ssl->keys.server_write_MAC_secret,
-                                   WOLFSSL_SERVER_END);
+                                   CI_SERVER_END);
         if (ret != 0)
             return ret;
 
@@ -10714,8 +10714,8 @@ int DoTls13Finished(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
 
     if (sniff == NO_SNIFF) {
         ret = BuildTls13HandshakeHmac(ssl, secret, mac, &finishedSz);
-    #ifdef WOLFSSL_HAVE_TLS_UNIQUE
-        if (ssl->options.side == WOLFSSL_CLIENT_END) {
+    #ifdef CI_HAVE_TLS_UNIQUE
+        if (ssl->options.side == CI_CLIENT_END) {
             XMEMCPY(ssl->serverFinished, mac, finishedSz);
             ssl->serverFinished_len = finishedSz;
         }
@@ -10723,14 +10723,14 @@ int DoTls13Finished(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
             XMEMCPY(ssl->clientFinished, mac, finishedSz);
             ssl->clientFinished_len = finishedSz;
         }
-    #endif /* WOLFSSL_HAVE_TLS_UNIQUE */
+    #endif /* CI_HAVE_TLS_UNIQUE */
         if (ret != 0)
             return ret;
         if (size != finishedSz)
             return BUFFER_ERROR;
     }
 
-#ifdef WOLFSSL_CALLBACKS
+#ifdef CI_CALLBACKS
     if (ssl->hsInfoOn) AddPacketName(ssl, "Finished");
     if (ssl->toInfoOn) AddLateName("Finished", &ssl->timeoutInfo);
 #endif
@@ -10739,9 +10739,9 @@ int DoTls13Finished(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
         /* Actually check verify data. */
         if (size > WC_MAX_DIGEST_SIZE ||
                 XMEMCMP(input + *inOutIdx, mac, size) != 0){
-            WOLFSSL_MSG("Verify finished error on hashes");
+            CI_MSG("Verify finished error on hashes");
             SendAlert(ssl, alert_fatal, decrypt_error);
-            WOLFSSL_ERROR_VERBOSE(VERIFY_FINISHED_ERROR);
+            CI_ERROR_VERBOSE(VERIFY_FINISHED_ERROR);
             return VERIFY_FINISHED_ERROR;
         }
     }
@@ -10749,9 +10749,9 @@ int DoTls13Finished(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
     /* Force input exhaustion at ProcessReply by consuming padSz. */
     *inOutIdx += size + ssl->keys.padSz;
 
-    if (ssl->options.side == WOLFSSL_SERVER_END &&
+    if (ssl->options.side == CI_SERVER_END &&
                                                   !ssl->options.handShakeDone) {
-#ifdef WOLFSSL_EARLY_DATA
+#ifdef CI_EARLY_DATA
         if (ssl->earlyData != no_early_data) {
             if ((ret = DeriveTls13Keys(ssl, no_key, DECRYPT_SIDE_ONLY, 1)) != 0)
                 return ret;
@@ -10762,46 +10762,46 @@ int DoTls13Finished(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
             return ret;
     }
 
-#ifndef NO_WOLFSSL_CLIENT
-    if (ssl->options.side == WOLFSSL_CLIENT_END)
+#ifndef NO_CI_CLIENT
+    if (ssl->options.side == CI_CLIENT_END)
         ssl->options.serverState = SERVER_FINISHED_COMPLETE;
 #endif
-#ifndef NO_WOLFSSL_SERVER
-    if (ssl->options.side == WOLFSSL_SERVER_END) {
+#ifndef NO_CI_SERVER
+    if (ssl->options.side == CI_SERVER_END) {
         ssl->options.clientState = CLIENT_FINISHED_COMPLETE;
         ssl->options.handShakeState = HANDSHAKE_DONE;
         ssl->options.handShakeDone  = 1;
     }
 #endif
 
-#if defined(WOLFSSL_DTLS13) && defined(WOLFSSL_EARLY_DATA)
+#if defined(CI_DTLS13) && defined(CI_EARLY_DATA)
     if (ssl->options.dtls && ssl->earlyData > early_data_ext) {
         /* DTLSv1.3 has no EndOfearlydata messages. We stop processing EarlyData
            as soon we receive the client's finished message */
         ssl->earlyData = done_early_data;
     }
-#endif /* WOLFSSL_DTLS13 && WOLFSSL_EARLY_DATA */
-#if defined(WOLFSSL_QUIC) && defined(WOLFSSL_EARLY_DATA)
-    if (WOLFSSL_IS_QUIC(ssl) && ssl->earlyData > early_data_ext) {
+#endif /* CI_DTLS13 && CI_EARLY_DATA */
+#if defined(CI_QUIC) && defined(CI_EARLY_DATA)
+    if (CI_IS_QUIC(ssl) && ssl->earlyData > early_data_ext) {
         /* QUIC has no EndOfEarlyData messages. We stop processing EarlyData
            as soon we receive the client's finished message */
         ssl->earlyData = done_early_data;
     }
-#endif /* WOLFSSL_QUIC && WOLFSSL_EARLY_DATA */
+#endif /* CI_QUIC && CI_EARLY_DATA */
 
-    WOLFSSL_LEAVE("DoTls13Finished", 0);
-    WOLFSSL_END(WC_FUNC_FINISHED_DO);
+    CI_LEAVE("DoTls13Finished", 0);
+    CI_END(WC_FUNC_FINISHED_DO);
 
     return 0;
 }
 
-#if !defined(NO_WOLFSSL_CLIENT) || !defined(NO_WOLFSSL_SERVER)
+#if !defined(NO_CI_CLIENT) || !defined(NO_CI_SERVER)
 /* Send the TLS v1.3 Finished message.
  *
  * ssl  The SSL/TLS object.
  * returns 0 on success, otherwise failure.
  */
-static int SendTls13Finished(WOLFSSL* ssl)
+static int SendTls13Finished(CI* ssl)
 {
     int   finishedSz = ssl->specs.hash_size;
     byte* input;
@@ -10811,22 +10811,22 @@ static int SendTls13Finished(WOLFSSL* ssl)
     int   outputSz;
     byte* secret;
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     int dtlsRet = 0, isDtls = 0;
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
-    WOLFSSL_START(WC_FUNC_FINISHED_SEND);
-    WOLFSSL_ENTER("SendTls13Finished");
+    CI_START(WC_FUNC_FINISHED_SEND);
+    CI_ENTER("SendTls13Finished");
 
     ssl->options.buildingMsg = 1;
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ssl->options.dtls) {
         headerSz = DTLS_HANDSHAKE_HEADER_SZ;
         /* using isDtls instead of ssl->options.dtls will abide clang static
            analyzer on using an uninitialized value */
         isDtls = 1;
     }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
     outputSz = WC_MAX_DIGEST_SIZE + DTLS_HANDSHAKE_HEADER_SZ + MAX_MSG_EXTRA;
     /* Check buffers are big enough and grow if needed. */
@@ -10837,34 +10837,34 @@ static int SendTls13Finished(WOLFSSL* ssl)
     output = GetOutputBuffer(ssl);
     input = output + RECORD_HEADER_SZ;
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (isDtls)
         input = output + Dtls13GetRlHeaderLength(ssl, 1);
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
     AddTls13HandShakeHeader(input, (word32)finishedSz, 0, finishedSz, finished, ssl);
 
-#if defined(WOLFSSL_RENESAS_TSIP_TLS)
-    if (ssl->options.side == WOLFSSL_CLIENT_END) {
+#if defined(CI_RENESAS_TSIP_TLS)
+    if (ssl->options.side == CI_CLIENT_END) {
         ret = tsip_Tls13SendFinished(ssl, output, outputSz, input, 1);
         if (ret != WC_NO_ERR_TRACE(CRYPTOCB_UNAVAILABLE)) {
             return ret;
         }
         ret = 0;
     }
-#endif /* WOLFSSL_RENESAS_TSIP_TLS */
+#endif /* CI_RENESAS_TSIP_TLS */
 
     /* make finished hashes */
     if (ssl->options.handShakeDone) {
         ret = DeriveFinishedSecret(ssl, ssl->clientSecret,
                                    ssl->keys.client_write_MAC_secret,
-                                   WOLFSSL_CLIENT_END);
+                                   CI_CLIENT_END);
         if (ret != 0)
             return ret;
 
         secret = ssl->keys.client_write_MAC_secret;
     }
-    else if (ssl->options.side == WOLFSSL_CLIENT_END)
+    else if (ssl->options.side == CI_CLIENT_END)
         secret = ssl->keys.client_write_MAC_secret;
     else {
         /* All the handshake messages have been done to calculate client and
@@ -10872,13 +10872,13 @@ static int SendTls13Finished(WOLFSSL* ssl)
          */
         ret = DeriveFinishedSecret(ssl, ssl->clientSecret,
                                    ssl->keys.client_write_MAC_secret,
-                                   WOLFSSL_SERVER_END);
+                                   CI_SERVER_END);
         if (ret != 0)
             return ret;
 
         ret = DeriveFinishedSecret(ssl, ssl->serverSecret,
                                    ssl->keys.server_write_MAC_secret,
-                                   WOLFSSL_CLIENT_END);
+                                   CI_CLIENT_END);
         if (ret != 0)
             return ret;
 
@@ -10887,8 +10887,8 @@ static int SendTls13Finished(WOLFSSL* ssl)
     ret = BuildTls13HandshakeHmac(ssl, secret, &input[headerSz], NULL);
     if (ret != 0)
         return ret;
-    #ifdef WOLFSSL_HAVE_TLS_UNIQUE
-        if (ssl->options.side == WOLFSSL_CLIENT_END) {
+    #ifdef CI_HAVE_TLS_UNIQUE
+        if (ssl->options.side == CI_CLIENT_END) {
             XMEMCPY(ssl->clientFinished, &input[headerSz], finishedSz);
             ssl->clientFinished_len = finishedSz;
         }
@@ -10896,9 +10896,9 @@ static int SendTls13Finished(WOLFSSL* ssl)
             XMEMCPY(ssl->serverFinished, &input[headerSz], finishedSz);
             ssl->serverFinished_len = finishedSz;
         }
-    #endif /* WOLFSSL_HAVE_TLS_UNIQUE */
+    #endif /* CI_HAVE_TLS_UNIQUE */
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (isDtls) {
         dtlsRet = Dtls13HandshakeSend(ssl, output, (word16)outputSz,
             (word16)(Dtls13GetRlHeaderLength(ssl, 1) + headerSz + finishedSz), finished,
@@ -10907,17 +10907,17 @@ static int SendTls13Finished(WOLFSSL* ssl)
             return ret;
 
     } else
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
     {
         /* This message is always encrypted. */
         int sendSz = BuildTls13Message(ssl, output, outputSz, input,
                                    headerSz + finishedSz, handshake, 1, 0, 0);
         if (sendSz < 0) {
-            WOLFSSL_ERROR_VERBOSE(BUILD_MSG_ERROR);
+            CI_ERROR_VERBOSE(BUILD_MSG_ERROR);
             return BUILD_MSG_ERROR;
         }
 
-        #if defined(WOLFSSL_CALLBACKS) || defined(OPENSSL_EXTRA)
+        #if defined(CI_CALLBACKS) || defined(OPENSSL_EXTRA)
             if (ssl->hsInfoOn) AddPacketName(ssl, "Finished");
             if (ssl->toInfoOn) {
                 ret = AddPacketInfo(ssl, "Finished", handshake, output, sendSz,
@@ -10931,8 +10931,8 @@ static int SendTls13Finished(WOLFSSL* ssl)
         ssl->options.buildingMsg = 0;
     }
 
-    if (ssl->options.side == WOLFSSL_SERVER_END) {
-#ifdef WOLFSSL_EARLY_DATA
+    if (ssl->options.side == CI_SERVER_END) {
+#ifdef CI_EARLY_DATA
         byte storeTrafficDecKeys = ssl->earlyData == no_early_data;
 #endif
         /* Can send application data now. */
@@ -10940,14 +10940,14 @@ static int SendTls13Finished(WOLFSSL* ssl)
             return ret;
         /* Last use of preMasterSecret - zeroize as soon as possible. */
         ForceZero(ssl->arrays->preMasterSecret, ssl->arrays->preMasterSz);
-#ifdef WOLFSSL_EARLY_DATA
+#ifdef CI_EARLY_DATA
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
         /* DTLS13 dynamically change keys and it needs all
            the keys in ssl->keys to save the keying material */
         if (isDtls)
             storeTrafficDecKeys = 1;
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
         if ((ret = DeriveTls13Keys(ssl, traffic_key, ENCRYPT_SIDE_ONLY, 1))
                                                                          != 0) {
@@ -10966,7 +10966,7 @@ static int SendTls13Finished(WOLFSSL* ssl)
         if ((ret = SetKeysSide(ssl, ENCRYPT_SIDE_ONLY)) != 0)
             return ret;
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
         if (isDtls) {
             w64wrapper epochTraffic0;
             epochTraffic0 = w64From32(0, DTLS13_EPOCH_TRAFFIC0);
@@ -10984,13 +10984,13 @@ static int SendTls13Finished(WOLFSSL* ssl)
                 return ret;
 
         }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
     }
 
-    if (ssl->options.side == WOLFSSL_CLIENT_END &&
+    if (ssl->options.side == CI_CLIENT_END &&
                                                   !ssl->options.handShakeDone) {
-#ifdef WOLFSSL_EARLY_DATA
+#ifdef CI_EARLY_DATA
         if (ssl->earlyData != no_early_data) {
             if ((ret = DeriveTls13Keys(ssl, no_key, ENCRYPT_AND_DECRYPT_SIDE,
                                                                      1)) != 0) {
@@ -11008,7 +11008,7 @@ static int SendTls13Finished(WOLFSSL* ssl)
             return ret;
 #endif
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
         if (isDtls) {
             w64wrapper epochTraffic0;
             epochTraffic0 = w64From32(0, DTLS13_EPOCH_TRAFFIC0);
@@ -11026,40 +11026,40 @@ static int SendTls13Finished(WOLFSSL* ssl)
                 return ret;
 
         }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
     }
 
-#ifndef NO_WOLFSSL_CLIENT
-    if (ssl->options.side == WOLFSSL_CLIENT_END) {
+#ifndef NO_CI_CLIENT
+    if (ssl->options.side == CI_CLIENT_END) {
         ssl->options.clientState = CLIENT_FINISHED_COMPLETE;
         ssl->options.handShakeState = HANDSHAKE_DONE;
         ssl->options.handShakeDone  = 1;
     }
 #endif
-#ifndef NO_WOLFSSL_SERVER
-    if (ssl->options.side == WOLFSSL_SERVER_END) {
+#ifndef NO_CI_SERVER
+    if (ssl->options.side == CI_SERVER_END) {
         ssl->options.serverState = SERVER_FINISHED_COMPLETE;
     }
 #endif
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (isDtls) {
-        WOLFSSL_LEAVE("SendTls13Finished", ret);
-        WOLFSSL_END(WC_FUNC_FINISHED_SEND);
+        CI_LEAVE("SendTls13Finished", ret);
+        CI_END(WC_FUNC_FINISHED_SEND);
 
         return dtlsRet;
     }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
     if ((ret = SendBuffered(ssl)) != 0)
         return ret;
 
-    WOLFSSL_LEAVE("SendTls13Finished", ret);
-    WOLFSSL_END(WC_FUNC_FINISHED_SEND);
+    CI_LEAVE("SendTls13Finished", ret);
+    CI_END(WC_FUNC_FINISHED_SEND);
 
     return ret;
 }
-#endif /* !NO_WOLFSSL_CLIENT || !NO_WOLFSSL_SERVER */
+#endif /* !NO_CI_CLIENT || !NO_CI_SERVER */
 
 /* handle generation TLS v1.3 key_update (24) */
 /* Send the TLS v1.3 KeyUpdate message.
@@ -11067,7 +11067,7 @@ static int SendTls13Finished(WOLFSSL* ssl)
  * ssl  The SSL/TLS object.
  * returns 0 on success, otherwise failure.
  */
-static int SendTls13KeyUpdate(WOLFSSL* ssl)
+static int SendTls13KeyUpdate(CI* ssl)
 {
     byte*  input;
     byte*  output;
@@ -11076,13 +11076,13 @@ static int SendTls13KeyUpdate(WOLFSSL* ssl)
     int    outputSz;
     word32 i = RECORD_HEADER_SZ + HANDSHAKE_HEADER_SZ;
 
-    WOLFSSL_START(WC_FUNC_KEY_UPDATE_SEND);
-    WOLFSSL_ENTER("SendTls13KeyUpdate");
+    CI_START(WC_FUNC_KEY_UPDATE_SEND);
+    CI_ENTER("SendTls13KeyUpdate");
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ssl->options.dtls)
         i = Dtls13GetRlHeaderLength(ssl, 1) + DTLS_HANDSHAKE_HEADER_SZ;
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
     outputSz = OPAQUE8_LEN + MAX_MSG_EXTRA;
     /* Check buffers are big enough and grow if needed. */
@@ -11093,10 +11093,10 @@ static int SendTls13KeyUpdate(WOLFSSL* ssl)
     output = GetOutputBuffer(ssl);
     input = output + RECORD_HEADER_SZ;
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ssl->options.dtls)
         input = output + Dtls13GetRlHeaderLength(ssl, 1);
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
     AddTls13Headers(output, OPAQUE8_LEN, key_update, ssl);
 
@@ -11110,7 +11110,7 @@ static int SendTls13KeyUpdate(WOLFSSL* ssl)
     /* Sent response, no longer need to respond. */
     ssl->keys.keyUpdateRespond = 0;
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ssl->options.dtls) {
         ret = Dtls13HandshakeSend(ssl, output, (word16)outputSz,
             OPAQUE8_LEN + Dtls13GetRlHeaderLength(ssl, 1) +
@@ -11118,7 +11118,7 @@ static int SendTls13KeyUpdate(WOLFSSL* ssl)
             key_update, 0);
     }
     else
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
     {
         /* This message is always encrypted. */
         int sendSz = BuildTls13Message(ssl, output, outputSz, input,
@@ -11126,7 +11126,7 @@ static int SendTls13KeyUpdate(WOLFSSL* ssl)
         if (sendSz < 0)
             return BUILD_MSG_ERROR;
 
-        #if defined(WOLFSSL_CALLBACKS) || defined(OPENSSL_EXTRA)
+        #if defined(CI_CALLBACKS) || defined(OPENSSL_EXTRA)
             if (ssl->hsInfoOn) AddPacketName(ssl, "KeyUpdate");
             if (ssl->toInfoOn) {
                 ret = AddPacketInfo(ssl, "KeyUpdate", handshake, output, sendSz,
@@ -11158,8 +11158,8 @@ static int SendTls13KeyUpdate(WOLFSSL* ssl)
     }
 
 
-    WOLFSSL_LEAVE("SendTls13KeyUpdate", ret);
-    WOLFSSL_END(WC_FUNC_KEY_UPDATE_SEND);
+    CI_LEAVE("SendTls13KeyUpdate", ret);
+    CI_END(WC_FUNC_KEY_UPDATE_SEND);
 
     return ret;
 }
@@ -11174,14 +11174,14 @@ static int SendTls13KeyUpdate(WOLFSSL* ssl)
  * totalSz   The length of the current handshake message.
  * returns 0 on success and otherwise failure.
  */
-static int DoTls13KeyUpdate(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
+static int DoTls13KeyUpdate(CI* ssl, const byte* input, word32* inOutIdx,
                             word32 totalSz)
 {
     int    ret;
     word32 i = *inOutIdx;
 
-    WOLFSSL_START(WC_FUNC_KEY_UPDATE_DO);
-    WOLFSSL_ENTER("DoTls13KeyUpdate");
+    CI_START(WC_FUNC_KEY_UPDATE_DO);
+    CI_ENTER("DoTls13KeyUpdate");
 
     /* check against totalSz */
     if (OPAQUE8_LEN != totalSz)
@@ -11198,7 +11198,7 @@ static int DoTls13KeyUpdate(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
             ssl->keys.keyUpdateRespond = 1;
             break;
         default:
-            WOLFSSL_ERROR_VERBOSE(INVALID_PARAMETER);
+            CI_ERROR_VERBOSE(INVALID_PARAMETER);
             return INVALID_PARAMETER;
     }
 
@@ -11215,7 +11215,7 @@ static int DoTls13KeyUpdate(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
     if ((ret = SetKeysSide(ssl, DECRYPT_SIDE_ONLY)) != 0)
         return ret;
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ssl->options.dtls) {
         w64Increment(&ssl->dtls13PeerEpoch);
 
@@ -11227,11 +11227,11 @@ static int DoTls13KeyUpdate(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
         if (ret != 0)
             return ret;
     }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
     if (ssl->keys.keyUpdateRespond) {
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
         /* we already sent a keyUpdate (either in response to a previous
            KeyUpdate or initiated by the application) and we are waiting for the
            ack. We can't send a new KeyUpdate right away but to honor the RFC we
@@ -11242,19 +11242,19 @@ static int DoTls13KeyUpdate(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
             ssl->keys.keyUpdateRespond = 0;
             return 0;
         }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
         return SendTls13KeyUpdate(ssl);
     }
 
-    WOLFSSL_LEAVE("DoTls13KeyUpdate", ret);
-    WOLFSSL_END(WC_FUNC_KEY_UPDATE_DO);
+    CI_LEAVE("DoTls13KeyUpdate", ret);
+    CI_END(WC_FUNC_KEY_UPDATE_DO);
 
     return 0;
 }
 
-#ifdef WOLFSSL_EARLY_DATA
-#ifndef NO_WOLFSSL_CLIENT
+#ifdef CI_EARLY_DATA
+#ifndef NO_CI_CLIENT
 /* Send the TLS v1.3 EndOfEarlyData message to indicate that there will be no
  * more early application data.
  * The encryption key now changes to the pre-calculated handshake key.
@@ -11262,7 +11262,7 @@ static int DoTls13KeyUpdate(WOLFSSL* ssl, const byte* input, word32* inOutIdx,
  * ssl  The SSL/TLS object.
  * returns 0 on success and otherwise failure.
  */
-static int SendTls13EndOfEarlyData(WOLFSSL* ssl)
+static int SendTls13EndOfEarlyData(CI* ssl)
 {
     byte*  output;
     int    ret;
@@ -11270,8 +11270,8 @@ static int SendTls13EndOfEarlyData(WOLFSSL* ssl)
     word32 length;
     word32 idx = RECORD_HEADER_SZ + HANDSHAKE_HEADER_SZ;
 
-    WOLFSSL_START(WC_FUNC_END_OF_EARLY_DATA_SEND);
-    WOLFSSL_ENTER("SendTls13EndOfEarlyData");
+    CI_START(WC_FUNC_END_OF_EARLY_DATA_SEND);
+    CI_ENTER("SendTls13EndOfEarlyData");
 
     length = 0;
     sendSz = (int)(idx + length + MAX_MSG_EXTRA);
@@ -11304,14 +11304,14 @@ static int SendTls13EndOfEarlyData(WOLFSSL* ssl)
 
     ssl->earlyData = done_early_data;
 
-    WOLFSSL_LEAVE("SendTls13EndOfEarlyData", ret);
-    WOLFSSL_END(WC_FUNC_END_OF_EARLY_DATA_SEND);
+    CI_LEAVE("SendTls13EndOfEarlyData", ret);
+    CI_END(WC_FUNC_END_OF_EARLY_DATA_SEND);
 
     return ret;
 }
-#endif /* !NO_WOLFSSL_CLIENT */
+#endif /* !NO_CI_CLIENT */
 
-#ifndef NO_WOLFSSL_SERVER
+#ifndef NO_CI_SERVER
 /* handle processing of TLS 1.3 end_of_early_data (5) */
 /* Parse the TLS v1.3 EndOfEarlyData message that indicates that there will be
  * no more early application data.
@@ -11320,7 +11320,7 @@ static int SendTls13EndOfEarlyData(WOLFSSL* ssl)
  * ssl  The SSL/TLS object.
  * returns 0 on success and otherwise failure.
  */
-static int DoTls13EndOfEarlyData(WOLFSSL* ssl, const byte* input,
+static int DoTls13EndOfEarlyData(CI* ssl, const byte* input,
                                  word32* inOutIdx, word32 size)
 {
     int    ret;
@@ -11328,16 +11328,16 @@ static int DoTls13EndOfEarlyData(WOLFSSL* ssl, const byte* input,
 
     (void)input;
 
-    WOLFSSL_START(WC_FUNC_END_OF_EARLY_DATA_DO);
-    WOLFSSL_ENTER("DoTls13EndOfEarlyData");
+    CI_START(WC_FUNC_END_OF_EARLY_DATA_DO);
+    CI_ENTER("DoTls13EndOfEarlyData");
 
     if ((*inOutIdx - begin) != size)
         return BUFFER_ERROR;
 
     if (ssl->earlyData == no_early_data) {
-        WOLFSSL_MSG("EndOfEarlyData received unexpectedly");
+        CI_MSG("EndOfEarlyData received unexpectedly");
         SendAlert(ssl, alert_fatal, unexpected_message);
-        WOLFSSL_ERROR_VERBOSE(OUT_OF_ORDER_E);
+        CI_ERROR_VERBOSE(OUT_OF_ORDER_E);
         return OUT_OF_ORDER_E;
     }
 
@@ -11348,17 +11348,17 @@ static int DoTls13EndOfEarlyData(WOLFSSL* ssl, const byte* input,
 
     ret = SetKeysSide(ssl, DECRYPT_SIDE_ONLY);
 
-    WOLFSSL_LEAVE("DoTls13EndOfEarlyData", ret);
-    WOLFSSL_END(WC_FUNC_END_OF_EARLY_DATA_DO);
+    CI_LEAVE("DoTls13EndOfEarlyData", ret);
+    CI_END(WC_FUNC_END_OF_EARLY_DATA_DO);
 
     return ret;
 }
-#endif /* !NO_WOLFSSL_SERVER */
-#endif /* WOLFSSL_EARLY_DATA */
+#endif /* !NO_CI_SERVER */
+#endif /* CI_EARLY_DATA */
 
-#if defined(HAVE_SESSION_TICKET) && defined(WOLFSSL_TICKET_NONCE_MALLOC) &&    \
+#if defined(HAVE_SESSION_TICKET) && defined(CI_TICKET_NONCE_MALLOC) &&    \
     (!defined(HAVE_FIPS) || (defined(FIPS_VERSION_GE) && FIPS_VERSION_GE(5,3)))
-int SessionTicketNoncePopulate(WOLFSSL_SESSION *session, const byte *nonce,
+int SessionTicketNoncePopulate(CI_SESSION *session, const byte *nonce,
     byte len)
 {
     if (session->ticketNonce.data
@@ -11370,7 +11370,7 @@ int SessionTicketNoncePopulate(WOLFSSL_SESSION *session, const byte *nonce,
     }
 
     if (len > MAX_TICKET_NONCE_STATIC_SZ) {
-        WOLFSSL_MSG("Using dynamic nonce buffer");
+        CI_MSG("Using dynamic nonce buffer");
         session->ticketNonce.data = (byte*)XMALLOC(len,
             session->heap, DYNAMIC_TYPE_SESSION_TICK);
         if (session->ticketNonce.data == NULL)
@@ -11381,7 +11381,7 @@ int SessionTicketNoncePopulate(WOLFSSL_SESSION *session, const byte *nonce,
     return 0;
 }
 #endif
-#ifndef NO_WOLFSSL_CLIENT
+#ifndef NO_CI_CLIENT
 /* Handle a New Session Ticket handshake message.
  * Message contains the information required to perform resumption.
  *
@@ -11392,7 +11392,7 @@ int SessionTicketNoncePopulate(WOLFSSL_SESSION *session, const byte *nonce,
  * size      The length of the current handshake message.
  * returns 0 on success, otherwise failure.
  */
-static int DoTls13NewSessionTicket(WOLFSSL* ssl, const byte* input,
+static int DoTls13NewSessionTicket(CI* ssl, const byte* input,
                                    word32* inOutIdx, word32 size)
 {
 #ifdef HAVE_SESSION_TICKET
@@ -11401,7 +11401,7 @@ static int DoTls13NewSessionTicket(WOLFSSL* ssl, const byte* input,
     word32 lifetime;
     word32 ageAdd;
     word16 length;
-#ifdef WOLFSSL_32BIT_MILLI_TIME
+#ifdef CI_32BIT_MILLI_TIME
     word32 now;
 #else
     sword64 now;
@@ -11409,8 +11409,8 @@ static int DoTls13NewSessionTicket(WOLFSSL* ssl, const byte* input,
     const byte* nonce;
     byte        nonceLength;
 
-    WOLFSSL_START(WC_FUNC_NEW_SESSION_TICKET_DO);
-    WOLFSSL_ENTER("DoTls13NewSessionTicket");
+    CI_START(WC_FUNC_NEW_SESSION_TICKET_DO);
+    CI_ENTER("DoTls13NewSessionTicket");
 
     /* Lifetime hint. */
     if ((*inOutIdx - begin) + SESSION_HINT_SZ > size)
@@ -11418,7 +11418,7 @@ static int DoTls13NewSessionTicket(WOLFSSL* ssl, const byte* input,
     ato32(input + *inOutIdx, &lifetime);
     *inOutIdx += SESSION_HINT_SZ;
     if (lifetime > MAX_LIFETIME) {
-        WOLFSSL_ERROR_VERBOSE(SERVER_HINT_ERROR);
+        CI_ERROR_VERBOSE(SERVER_HINT_ERROR);
         return SERVER_HINT_ERROR;
     }
 
@@ -11432,14 +11432,14 @@ static int DoTls13NewSessionTicket(WOLFSSL* ssl, const byte* input,
     if ((*inOutIdx - begin) + 1 > size)
         return BUFFER_ERROR;
     nonceLength = input[*inOutIdx];
-#if !defined(WOLFSSL_TICKET_NONCE_MALLOC) &&                                   \
+#if !defined(CI_TICKET_NONCE_MALLOC) &&                                   \
     (!defined(HAVE_FIPS) || FIPS_VERSION_GE(5,3))
     if (nonceLength > MAX_TICKET_NONCE_STATIC_SZ) {
-        WOLFSSL_MSG("Nonce length not supported");
-        WOLFSSL_ERROR_VERBOSE(INVALID_PARAMETER);
+        CI_MSG("Nonce length not supported");
+        CI_ERROR_VERBOSE(INVALID_PARAMETER);
         return INVALID_PARAMETER;
     }
-#endif /* WOLFSSL_TICKET_NONCE_MALLOC && FIPS_VERSION_GE(5,3) */
+#endif /* CI_TICKET_NONCE_MALLOC && FIPS_VERSION_GE(5,3) */
     *inOutIdx += 1;
     if ((*inOutIdx - begin) + nonceLength > size)
         return BUFFER_ERROR;
@@ -11468,11 +11468,11 @@ static int DoTls13NewSessionTicket(WOLFSSL* ssl, const byte* input,
     ssl->session->cipherSuite     = ssl->options.cipherSuite;
     ssl->session->ticketSeen      = now;
     ssl->session->ticketAdd       = ageAdd;
-    #ifdef WOLFSSL_EARLY_DATA
+    #ifdef CI_EARLY_DATA
     ssl->session->maxEarlyDataSz  = ssl->options.maxEarlyDataSz;
     #endif
 
-#if defined(WOLFSSL_TICKET_NONCE_MALLOC) &&                                    \
+#if defined(CI_TICKET_NONCE_MALLOC) &&                                    \
     (!defined(HAVE_FIPS) || (defined(FIPS_VERSION_GE) && FIPS_VERSION_GE(5,3)))
     ret = SessionTicketNoncePopulate(ssl->session, nonce, nonceLength);
     if (ret != 0)
@@ -11485,7 +11485,7 @@ static int DoTls13NewSessionTicket(WOLFSSL* ssl, const byte* input,
     }
     if (nonceLength > 0)
         XMEMCPY(ssl->session->ticketNonce.data, nonce, nonceLength);
-#endif /* defined(WOLFSSL_TICKET_NONCE_MALLOC) && FIPS_VERSION_GE(5,3) */
+#endif /* defined(CI_TICKET_NONCE_MALLOC) && FIPS_VERSION_GE(5,3) */
 
     ssl->session->namedGroup      = ssl->namedGroup;
 
@@ -11495,7 +11495,7 @@ static int DoTls13NewSessionTicket(WOLFSSL* ssl, const byte* input,
     *inOutIdx += EXTS_SZ;
     if ((*inOutIdx - begin) + length != size)
         return BUFFER_ERROR;
-    #ifdef WOLFSSL_EARLY_DATA
+    #ifdef CI_EARLY_DATA
     ret = TLSX_Parse(ssl, (byte *)input + (*inOutIdx), length, session_ticket,
                      NULL);
     if (ret != 0)
@@ -11516,22 +11516,22 @@ static int DoTls13NewSessionTicket(WOLFSSL* ssl, const byte* input,
     (void)ssl;
     (void)input;
 
-    WOLFSSL_ENTER("DoTls13NewSessionTicket");
+    CI_ENTER("DoTls13NewSessionTicket");
 
     *inOutIdx += size + ssl->keys.padSz;
 #endif /* HAVE_SESSION_TICKET */
 
-    WOLFSSL_LEAVE("DoTls13NewSessionTicket", 0);
-    WOLFSSL_END(WC_FUNC_NEW_SESSION_TICKET_DO);
+    CI_LEAVE("DoTls13NewSessionTicket", 0);
+    CI_END(WC_FUNC_NEW_SESSION_TICKET_DO);
 
     return 0;
 }
-#endif /* NO_WOLFSSL_CLIENT */
+#endif /* NO_CI_CLIENT */
 
-#ifndef NO_WOLFSSL_SERVER
+#ifndef NO_CI_SERVER
     #ifdef HAVE_SESSION_TICKET
 
-#ifdef WOLFSSL_TLS13_TICKET_BEFORE_FINISHED
+#ifdef CI_TLS13_TICKET_BEFORE_FINISHED
 /* Offset of the MAC size in the finished message. */
 #define FINISHED_MSG_SIZE_OFFSET    3
 
@@ -11541,7 +11541,7 @@ static int DoTls13NewSessionTicket(WOLFSSL* ssl, const byte* input,
  * ssl  The SSL/TLS object.
  * returns 0 on success, otherwise failure.
  */
-static int ExpectedResumptionSecret(WOLFSSL* ssl)
+static int ExpectedResumptionSecret(CI* ssl)
 {
     int         ret;
     word32      finishedSz = 0;
@@ -11558,21 +11558,21 @@ static int ExpectedResumptionSecret(WOLFSSL* ssl)
                 return ret;
             break;
     #endif
-    #ifdef WOLFSSL_SHA384
+    #ifdef CI_SHA384
         case sha384_mac:
             ret = wc_Sha384Copy(&ssl->hsHashes->hashSha384, &digest.sha384);
             if (ret != 0)
                 return ret;
             break;
     #endif
-    #ifdef WOLFSSL_TLS13_SHA512
+    #ifdef CI_TLS13_SHA512
         case sha512_mac:
             ret = wc_Sha512Copy(&ssl->hsHashes->hashSha512, &digest.sha512);
             if (ret != 0)
                 return ret;
             break;
     #endif
-    #ifdef WOLFSSL_SM3
+    #ifdef CI_SM3
         case sm3_mac:
             ret = wc_Sm3Copy(&ssl->hsHashes->hashSm3, &digest.sm3);
             if (ret != 0)
@@ -11587,7 +11587,7 @@ static int ExpectedResumptionSecret(WOLFSSL* ssl)
     if (ret != 0)
         return ret;
     header[FINISHED_MSG_SIZE_OFFSET] = finishedSz;
-#ifdef WOLFSSL_EARLY_DATA
+#ifdef CI_EARLY_DATA
     if (ssl->earlyData != no_early_data) {
         static byte endOfEarlyData[] = { 0x05, 0x00, 0x00, 0x00 };
         ret = HashRaw(ssl, endOfEarlyData, sizeof(endOfEarlyData));
@@ -11614,7 +11614,7 @@ static int ExpectedResumptionSecret(WOLFSSL* ssl)
                 return ret;
             break;
     #endif
-    #ifdef WOLFSSL_SHA384
+    #ifdef CI_SHA384
         case sha384_mac:
             wc_Sha384Free(&ssl->hsHashes->hashSha384);
             ret = wc_Sha384Copy(&digest.sha384, &ssl->hsHashes->hashSha384);
@@ -11623,7 +11623,7 @@ static int ExpectedResumptionSecret(WOLFSSL* ssl)
                 return ret;
             break;
     #endif
-    #ifdef WOLFSSL_TLS13_SHA512
+    #ifdef CI_TLS13_SHA512
         case sha512_mac:
             wc_Sha512Free(&ssl->hsHashes->hashSha512);
             ret = wc_Sha512Copy(&digest.sha512, &ssl->hsHashes->hashSha512);
@@ -11632,7 +11632,7 @@ static int ExpectedResumptionSecret(WOLFSSL* ssl)
                 return ret;
             break;
     #endif
-    #ifdef WOLFSSL_SM3
+    #ifdef CI_SM3
         case sm3_mac:
             wc_Sm3Free(&ssl->hsHashes->hashSm3);
             ret = wc_Sm3Copy(&digest.sm3, &ssl->hsHashes->hashSm3);
@@ -11653,7 +11653,7 @@ static int ExpectedResumptionSecret(WOLFSSL* ssl)
  * ssl  The SSL/TLS object.
  * returns 0 on success, otherwise failure.
  */
-static int SendTls13NewSessionTicket(WOLFSSL* ssl)
+static int SendTls13NewSessionTicket(CI* ssl)
 {
     byte*  output;
     int    ret;
@@ -11662,15 +11662,15 @@ static int SendTls13NewSessionTicket(WOLFSSL* ssl)
     word32 length;
     word32 idx = RECORD_HEADER_SZ + HANDSHAKE_HEADER_SZ;
 
-    WOLFSSL_START(WC_FUNC_NEW_SESSION_TICKET_SEND);
-    WOLFSSL_ENTER("SendTls13NewSessionTicket");
+    CI_START(WC_FUNC_NEW_SESSION_TICKET_SEND);
+    CI_ENTER("SendTls13NewSessionTicket");
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ssl->options.dtls)
         idx = Dtls13GetRlHeaderLength(ssl, 1) + DTLS_HANDSHAKE_HEADER_SZ;
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
-#ifdef WOLFSSL_TLS13_TICKET_BEFORE_FINISHED
+#ifdef CI_TLS13_TICKET_BEFORE_FINISHED
     if (!ssl->msgsReceived.got_finished) {
         if ((ret = ExpectedResumptionSecret(ssl)) != 0)
             return ret;
@@ -11683,14 +11683,14 @@ static int SendTls13NewSessionTicket(WOLFSSL* ssl)
         ssl->session->ticketNonce.data[0] = 0;
     }
     else
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
         if (ssl->error != WC_NO_ERR_TRACE(WC_PENDING_E))
     #endif
     {
             ssl->session->ticketNonce.data[0]++;
     }
 
-    if ((ssl->options.mask & WOLFSSL_OP_NO_TICKET) != 0) {
+    if ((ssl->options.mask & CI_OP_NO_TICKET) != 0) {
         /* In this case we only send the ID as the ticket. Let's generate a new
          * ID for the new ticket so that we don't overwrite any old ones */
         ret = wc_RNG_GenerateBlock(ssl->rng, ssl->session->altSessionID,
@@ -11704,13 +11704,13 @@ static int SendTls13NewSessionTicket(WOLFSSL* ssl)
         if ((ret = SetupTicket(ssl)) != 0)
             return ret;
         /* No need to create the ticket if we only send the ID */
-        if ((ssl->options.mask & WOLFSSL_OP_NO_TICKET) == 0) {
+        if ((ssl->options.mask & CI_OP_NO_TICKET) == 0) {
             if ((ret = CreateTicket(ssl)) != 0)
                 return ret;
         }
     }
 
-#ifdef WOLFSSL_EARLY_DATA
+#ifdef CI_EARLY_DATA
     ssl->session->maxEarlyDataSz = ssl->options.maxEarlyDataSz;
     if (ssl->session->maxEarlyDataSz > 0)
         TLSX_EarlyData_Use(ssl, ssl->session->maxEarlyDataSz, 1);
@@ -11723,7 +11723,7 @@ static int SendTls13NewSessionTicket(WOLFSSL* ssl)
 #endif
     /* Lifetime | Age Add | Ticket session ID | Extensions */
     length = SESSION_HINT_SZ + SESSION_ADD_SZ + LENGTH_SZ;
-    if ((ssl->options.mask & WOLFSSL_OP_NO_TICKET) != 0)
+    if ((ssl->options.mask & CI_OP_NO_TICKET) != 0)
         length += ID_LEN + extSz;
     else
         length += ssl->session->ticketLen + extSz;
@@ -11753,7 +11753,7 @@ static int SendTls13NewSessionTicket(WOLFSSL* ssl)
     output[idx++] = ssl->session->ticketNonce.data[0];
 
     /* length */
-    if ((ssl->options.mask & WOLFSSL_OP_NO_TICKET) != 0) {
+    if ((ssl->options.mask & CI_OP_NO_TICKET) != 0) {
         c16toa(ID_LEN, output + idx);
     }
     else {
@@ -11762,7 +11762,7 @@ static int SendTls13NewSessionTicket(WOLFSSL* ssl)
 
     idx += LENGTH_SZ;
     /* ticket */
-    if ((ssl->options.mask & WOLFSSL_OP_NO_TICKET) != 0) {
+    if ((ssl->options.mask & CI_OP_NO_TICKET) != 0) {
         if (ssl->session->haveAltSessionID)
             XMEMCPY(output + idx, ssl->session->altSessionID, ID_LEN);
         else
@@ -11774,7 +11774,7 @@ static int SendTls13NewSessionTicket(WOLFSSL* ssl)
         idx += ssl->session->ticketLen;
     }
 
-#ifdef WOLFSSL_EARLY_DATA
+#ifdef CI_EARLY_DATA
     extSz = 0;
     ret = TLSX_WriteResponse(ssl, output + idx, session_ticket, &extSz);
     if (ret != 0)
@@ -11792,14 +11792,14 @@ static int SendTls13NewSessionTicket(WOLFSSL* ssl)
     /* Only add to cache when support built in and when the ticket contains
      * an ID. Otherwise we have no way to actually retrieve the ticket from the
      * cache. */
-#if !defined(NO_SESSION_CACHE) && defined(WOLFSSL_TICKET_HAVE_ID)
+#if !defined(NO_SESSION_CACHE) && defined(CI_TICKET_HAVE_ID)
     AddSession(ssl);
 #endif
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ssl->options.dtls)
         return Dtls13HandshakeSend(ssl, output, sendSz, idx, session_ticket, 0);
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
     /* This message is always encrypted. */
     sendSz = BuildTls13Message(ssl, output, sendSz, output + RECORD_HEADER_SZ,
@@ -11814,13 +11814,13 @@ static int SendTls13NewSessionTicket(WOLFSSL* ssl)
      */
     ret = SendBuffered(ssl);
 
-    WOLFSSL_LEAVE("SendTls13NewSessionTicket", 0);
-    WOLFSSL_END(WC_FUNC_NEW_SESSION_TICKET_SEND);
+    CI_LEAVE("SendTls13NewSessionTicket", 0);
+    CI_END(WC_FUNC_NEW_SESSION_TICKET_SEND);
 
     return ret;
 }
     #endif /* HAVE_SESSION_TICKET */
-#endif /* NO_WOLFSSL_SERVER */
+#endif /* NO_CI_SERVER */
 
 /* Make sure no duplicates, no fast forward, or other problems
  *
@@ -11828,40 +11828,40 @@ static int SendTls13NewSessionTicket(WOLFSSL* ssl)
  * type  Type of handshake message received.
  * returns 0 on success, otherwise failure.
  */
-static int SanityCheckTls13MsgReceived(WOLFSSL* ssl, byte type)
+static int SanityCheckTls13MsgReceived(CI* ssl, byte type)
 {
     /* verify not a duplicate, mark received, check state */
     switch (type) {
 
-#ifndef NO_WOLFSSL_SERVER
+#ifndef NO_CI_SERVER
         case client_hello:
-        #ifndef NO_WOLFSSL_CLIENT
+        #ifndef NO_CI_CLIENT
             /* Only valid when received on SERVER side. */
-            if (ssl->options.side == WOLFSSL_CLIENT_END) {
-                WOLFSSL_MSG("ClientHello received by client");
-                WOLFSSL_ERROR_VERBOSE(SIDE_ERROR);
+            if (ssl->options.side == CI_CLIENT_END) {
+                CI_MSG("ClientHello received by client");
+                CI_ERROR_VERBOSE(SIDE_ERROR);
                 return SIDE_ERROR;
             }
         #endif
             /* Check state. */
             if (ssl->options.clientState >= CLIENT_HELLO_COMPLETE) {
-                WOLFSSL_MSG("ClientHello received out of order");
-                WOLFSSL_ERROR_VERBOSE(OUT_OF_ORDER_E);
+                CI_MSG("ClientHello received out of order");
+                CI_ERROR_VERBOSE(OUT_OF_ORDER_E);
                 return OUT_OF_ORDER_E;
             }
             /* Check previously seen. */
             /* Initial and after HelloRetryRequest - no more than 2. */
             if (ssl->msgsReceived.got_client_hello == 2) {
-                WOLFSSL_MSG("Too many ClientHello received");
-                WOLFSSL_ERROR_VERBOSE(DUPLICATE_MSG_E);
+                CI_MSG("Too many ClientHello received");
+                CI_ERROR_VERBOSE(DUPLICATE_MSG_E);
                 return DUPLICATE_MSG_E;
             }
             /* Second only after HelloRetryRequest seen. */
             if (ssl->msgsReceived.got_client_hello == 1 &&
                 ssl->options.serverState !=
                                           SERVER_HELLO_RETRY_REQUEST_COMPLETE) {
-                WOLFSSL_MSG("Duplicate ClientHello received");
-                WOLFSSL_ERROR_VERBOSE(DUPLICATE_MSG_E);
+                CI_MSG("Duplicate ClientHello received");
+                CI_ERROR_VERBOSE(DUPLICATE_MSG_E);
                 return DUPLICATE_MSG_E;
             }
             ssl->msgsReceived.got_client_hello++;
@@ -11869,20 +11869,20 @@ static int SanityCheckTls13MsgReceived(WOLFSSL* ssl, byte type)
             break;
 #endif
 
-#ifndef NO_WOLFSSL_CLIENT
+#ifndef NO_CI_CLIENT
         case server_hello:
-        #ifndef NO_WOLFSSL_SERVER
+        #ifndef NO_CI_SERVER
             /* Only valid when received on CLIENT side. */
-            if (ssl->options.side == WOLFSSL_SERVER_END) {
-                WOLFSSL_MSG("ServerHello received by server");
-                WOLFSSL_ERROR_VERBOSE(SIDE_ERROR);
+            if (ssl->options.side == CI_SERVER_END) {
+                CI_MSG("ServerHello received by server");
+                CI_ERROR_VERBOSE(SIDE_ERROR);
                 return SIDE_ERROR;
             }
         #endif
             /* Check state. */
             if (ssl->options.serverState >= SERVER_HELLO_COMPLETE) {
-                WOLFSSL_MSG("ServerHello received out of order");
-                WOLFSSL_ERROR_VERBOSE(OUT_OF_ORDER_E);
+                CI_MSG("ServerHello received out of order");
+                CI_ERROR_VERBOSE(OUT_OF_ORDER_E);
                 return OUT_OF_ORDER_E;
             }
             /* Check previously seen. */
@@ -11891,8 +11891,8 @@ static int SanityCheckTls13MsgReceived(WOLFSSL* ssl, byte type)
              * - see DoTls13ServerHello().
              */
             if (ssl->msgsReceived.got_server_hello) {
-                WOLFSSL_MSG("Duplicate ServerHello received");
-                WOLFSSL_ERROR_VERBOSE(DUPLICATE_MSG_E);
+                CI_MSG("Duplicate ServerHello received");
+                CI_ERROR_VERBOSE(DUPLICATE_MSG_E);
                 return DUPLICATE_MSG_E;
             }
             ssl->msgsReceived.got_server_hello = 1;
@@ -11900,29 +11900,29 @@ static int SanityCheckTls13MsgReceived(WOLFSSL* ssl, byte type)
             break;
 #endif
 
-#ifndef NO_WOLFSSL_CLIENT
+#ifndef NO_CI_CLIENT
         case session_ticket:
-        #ifndef NO_WOLFSSL_SERVER
+        #ifndef NO_CI_SERVER
             /* Only valid when received on CLIENT side. */
-            if (ssl->options.side == WOLFSSL_SERVER_END) {
-                WOLFSSL_MSG("NewSessionTicket received by server");
-                WOLFSSL_ERROR_VERBOSE(SIDE_ERROR);
+            if (ssl->options.side == CI_SERVER_END) {
+                CI_MSG("NewSessionTicket received by server");
+                CI_ERROR_VERBOSE(SIDE_ERROR);
                 return SIDE_ERROR;
             }
         #endif
             /* Check state. */
-        #ifdef WOLFSSL_TLS13_TICKET_BEFORE_FINISHED
+        #ifdef CI_TLS13_TICKET_BEFORE_FINISHED
             /* Only allowed after server's Finished message. */
             if (ssl->options.serverState < SERVER_FINISHED_COMPLETE) {
-                WOLFSSL_MSG("NewSessionTicket received out of order");
-                WOLFSSL_ERROR_VERBOSE(OUT_OF_ORDER_E);
+                CI_MSG("NewSessionTicket received out of order");
+                CI_ERROR_VERBOSE(OUT_OF_ORDER_E);
                 return OUT_OF_ORDER_E;
             }
         #else
             /* Only allowed after client's Finished message. */
             if (ssl->options.clientState < CLIENT_FINISHED_COMPLETE) {
-                WOLFSSL_MSG("NewSessionTicket received out of order");
-                WOLFSSL_ERROR_VERBOSE(OUT_OF_ORDER_E);
+                CI_MSG("NewSessionTicket received out of order");
+                CI_ERROR_VERBOSE(OUT_OF_ORDER_E);
                 return OUT_OF_ORDER_E;
             }
         #endif
@@ -11932,33 +11932,33 @@ static int SanityCheckTls13MsgReceived(WOLFSSL* ssl, byte type)
             break;
 #endif
 
-#ifndef NO_WOLFSSL_SERVER
-    #ifdef WOLFSSL_EARLY_DATA
+#ifndef NO_CI_SERVER
+    #ifdef CI_EARLY_DATA
         case end_of_early_data:
-        #ifndef NO_WOLFSSL_CLIENT
+        #ifndef NO_CI_CLIENT
             /* Only valid when received on SERVER side. */
-            if (ssl->options.side == WOLFSSL_CLIENT_END) {
-                WOLFSSL_MSG("EndOfEarlyData received by client");
-                WOLFSSL_ERROR_VERBOSE(SIDE_ERROR);
+            if (ssl->options.side == CI_CLIENT_END) {
+                CI_MSG("EndOfEarlyData received by client");
+                CI_ERROR_VERBOSE(SIDE_ERROR);
                 return SIDE_ERROR;
             }
         #endif
             /* Check state. */
             /* Only after server's Finished and before client's Finished. */
             if (ssl->options.serverState < SERVER_FINISHED_COMPLETE) {
-                WOLFSSL_MSG("EndOfEarlyData received out of order");
-                WOLFSSL_ERROR_VERBOSE(OUT_OF_ORDER_E);
+                CI_MSG("EndOfEarlyData received out of order");
+                CI_ERROR_VERBOSE(OUT_OF_ORDER_E);
                 return OUT_OF_ORDER_E;
             }
             if (ssl->options.clientState >= CLIENT_FINISHED_COMPLETE) {
-                WOLFSSL_MSG("EndOfEarlyData received out of order");
-                WOLFSSL_ERROR_VERBOSE(OUT_OF_ORDER_E);
+                CI_MSG("EndOfEarlyData received out of order");
+                CI_ERROR_VERBOSE(OUT_OF_ORDER_E);
                 return OUT_OF_ORDER_E;
             }
             /* Check previously seen. */
             if (ssl->msgsReceived.got_end_of_early_data) {
-                WOLFSSL_MSG("Too many EndOfEarlyData received");
-                WOLFSSL_ERROR_VERBOSE(DUPLICATE_MSG_E);
+                CI_MSG("Too many EndOfEarlyData received");
+                CI_ERROR_VERBOSE(DUPLICATE_MSG_E);
                 return DUPLICATE_MSG_E;
             }
             ssl->msgsReceived.got_end_of_early_data = 1;
@@ -11967,13 +11967,13 @@ static int SanityCheckTls13MsgReceived(WOLFSSL* ssl, byte type)
     #endif
 #endif
 
-#ifndef NO_WOLFSSL_CLIENT
+#ifndef NO_CI_CLIENT
         case encrypted_extensions:
-        #ifndef NO_WOLFSSL_SERVER
+        #ifndef NO_CI_SERVER
             /* Only valid when received on CLIENT side. */
-            if (ssl->options.side == WOLFSSL_SERVER_END) {
-                WOLFSSL_MSG("EncryptedExtensions received by server");
-                WOLFSSL_ERROR_VERBOSE(SIDE_ERROR);
+            if (ssl->options.side == CI_SERVER_END) {
+                CI_MSG("EncryptedExtensions received by server");
+                CI_ERROR_VERBOSE(SIDE_ERROR);
                 return SIDE_ERROR;
             }
         #endif
@@ -11983,14 +11983,14 @@ static int SanityCheckTls13MsgReceived(WOLFSSL* ssl, byte type)
              *   SERVER_ENCRYPTED_EXTENSIONS_COMPLETE.
              */
             if (ssl->options.serverState != SERVER_HELLO_COMPLETE) {
-                WOLFSSL_MSG("EncryptedExtensions received out of order");
-                WOLFSSL_ERROR_VERBOSE(OUT_OF_ORDER_E);
+                CI_MSG("EncryptedExtensions received out of order");
+                CI_ERROR_VERBOSE(OUT_OF_ORDER_E);
                 return OUT_OF_ORDER_E;
             }
             /* Check previously seen. */
             if (ssl->msgsReceived.got_encrypted_extensions) {
-                WOLFSSL_MSG("Duplicate EncryptedExtensions received");
-                WOLFSSL_ERROR_VERBOSE(DUPLICATE_MSG_E);
+                CI_MSG("Duplicate EncryptedExtensions received");
+                CI_ERROR_VERBOSE(DUPLICATE_MSG_E);
                 return DUPLICATE_MSG_E;
             }
             ssl->msgsReceived.got_encrypted_extensions = 1;
@@ -12000,70 +12000,70 @@ static int SanityCheckTls13MsgReceived(WOLFSSL* ssl, byte type)
 
         case certificate:
             /* Valid on both sides. */
-    #ifndef NO_WOLFSSL_CLIENT
+    #ifndef NO_CI_CLIENT
             /* Check state. */
             /* On client, seen after EncryptedExtension and CertificateRequest
              * (if sent) and before CertificateVerify and Finished.
              * DoTls13Certificate() sets serverState to SERVER_CERT_COMPLETE.
              */
-            if (ssl->options.side == WOLFSSL_CLIENT_END &&
+            if (ssl->options.side == CI_CLIENT_END &&
                 ssl->options.serverState !=
                                          SERVER_ENCRYPTED_EXTENSIONS_COMPLETE) {
-                WOLFSSL_MSG("Certificate received out of order - Client");
-                WOLFSSL_ERROR_VERBOSE(OUT_OF_ORDER_E);
+                CI_MSG("Certificate received out of order - Client");
+                CI_ERROR_VERBOSE(OUT_OF_ORDER_E);
                 return OUT_OF_ORDER_E;
             }
         #if defined(HAVE_SESSION_TICKET) || !defined(NO_PSK)
             /* Server's authenticating with PSK must not send this. */
-            if (ssl->options.side == WOLFSSL_CLIENT_END &&
+            if (ssl->options.side == CI_CLIENT_END &&
                              ssl->options.serverState == SERVER_CERT_COMPLETE &&
                              ssl->options.pskNegotiated) {
-                WOLFSSL_MSG("Certificate received while using PSK");
-                WOLFSSL_ERROR_VERBOSE(SANITY_MSG_E);
+                CI_MSG("Certificate received while using PSK");
+                CI_ERROR_VERBOSE(SANITY_MSG_E);
                 return SANITY_MSG_E;
             }
         #endif
     #endif
-    #ifndef NO_WOLFSSL_SERVER
+    #ifndef NO_CI_SERVER
             /* Check state. */
             /* On Server, valid after ClientHello received and ServerFinished
              * sent. */
-            if (ssl->options.side == WOLFSSL_SERVER_END &&
+            if (ssl->options.side == CI_SERVER_END &&
                 ssl->options.clientState != CLIENT_HELLO_COMPLETE &&
                 ssl->options.serverState < SERVER_FINISHED_COMPLETE) {
-                WOLFSSL_MSG("Certificate received out of order - Server");
-                WOLFSSL_ERROR_VERBOSE(OUT_OF_ORDER_E);
+                CI_MSG("Certificate received out of order - Server");
+                CI_ERROR_VERBOSE(OUT_OF_ORDER_E);
                 return OUT_OF_ORDER_E;
             }
     #endif
             /* Check previously seen. */
             if (ssl->msgsReceived.got_certificate) {
-                WOLFSSL_MSG("Duplicate Certificate received");
-                WOLFSSL_ERROR_VERBOSE(DUPLICATE_MSG_E);
+                CI_MSG("Duplicate Certificate received");
+                CI_ERROR_VERBOSE(DUPLICATE_MSG_E);
                 return DUPLICATE_MSG_E;
             }
             ssl->msgsReceived.got_certificate = 1;
 
             break;
 
-#ifndef NO_WOLFSSL_CLIENT
+#ifndef NO_CI_CLIENT
         case certificate_request:
-        #ifndef NO_WOLFSSL_SERVER
+        #ifndef NO_CI_SERVER
             /* Only valid when received on CLIENT side. */
-            if (ssl->options.side == WOLFSSL_SERVER_END) {
-                WOLFSSL_MSG("CertificateRequest received by server");
-                WOLFSSL_ERROR_VERBOSE(SIDE_ERROR);
+            if (ssl->options.side == CI_SERVER_END) {
+                CI_MSG("CertificateRequest received by server");
+                CI_ERROR_VERBOSE(SIDE_ERROR);
                 return SIDE_ERROR;
             }
         #endif
             /* Check state. */
-        #ifndef WOLFSSL_POST_HANDSHAKE_AUTH
+        #ifndef CI_POST_HANDSHAKE_AUTH
             /* Only valid when sent after EncryptedExtensions and before
              * Certificate. */
             if (ssl->options.serverState !=
                                          SERVER_ENCRYPTED_EXTENSIONS_COMPLETE) {
-                WOLFSSL_MSG("CertificateRequest received out of order");
-                WOLFSSL_ERROR_VERBOSE(OUT_OF_ORDER_E);
+                CI_MSG("CertificateRequest received out of order");
+                CI_ERROR_VERBOSE(OUT_OF_ORDER_E);
                 return OUT_OF_ORDER_E;
             }
         #else
@@ -12074,33 +12074,33 @@ static int SanityCheckTls13MsgReceived(WOLFSSL* ssl, byte type)
                                          SERVER_ENCRYPTED_EXTENSIONS_COMPLETE &&
                        (ssl->options.serverState < SERVER_FINISHED_COMPLETE ||
                         ssl->options.clientState != CLIENT_FINISHED_COMPLETE)) {
-                WOLFSSL_MSG("CertificateRequest received out of order");
-                WOLFSSL_ERROR_VERBOSE(OUT_OF_ORDER_E);
+                CI_MSG("CertificateRequest received out of order");
+                CI_ERROR_VERBOSE(OUT_OF_ORDER_E);
                 return OUT_OF_ORDER_E;
             }
         #endif
         #if defined(HAVE_SESSION_TICKET) || !defined(NO_PSK)
             /* Server's authenticating with PSK must not send this. */
             if (ssl->options.pskNegotiated) {
-                WOLFSSL_MSG("CertificateRequest received while using PSK");
-                WOLFSSL_ERROR_VERBOSE(SANITY_MSG_E);
+                CI_MSG("CertificateRequest received while using PSK");
+                CI_ERROR_VERBOSE(SANITY_MSG_E);
                 return SANITY_MSG_E;
             }
         #endif
             /* Check previously seen. */
-        #ifndef WOLFSSL_POST_HANDSHAKE_AUTH
+        #ifndef CI_POST_HANDSHAKE_AUTH
             /* Only once during handshake. */
             if (ssl->msgsReceived.got_certificate_request) {
-                WOLFSSL_MSG("Duplicate CertificateRequest received");
-                WOLFSSL_ERROR_VERBOSE(DUPLICATE_MSG_E);
+                CI_MSG("Duplicate CertificateRequest received");
+                CI_ERROR_VERBOSE(DUPLICATE_MSG_E);
                 return DUPLICATE_MSG_E;
             }
         #else
             /* Only once during handshake. */
             if (ssl->msgsReceived.got_certificate_request &&
                 ssl->options.clientState != CLIENT_FINISHED_COMPLETE) {
-                WOLFSSL_MSG("Duplicate CertificateRequest received");
-                WOLFSSL_ERROR_VERBOSE(DUPLICATE_MSG_E);
+                CI_MSG("Duplicate CertificateRequest received");
+                CI_ERROR_VERBOSE(DUPLICATE_MSG_E);
                 return DUPLICATE_MSG_E;
             }
         #endif
@@ -12111,51 +12111,51 @@ static int SanityCheckTls13MsgReceived(WOLFSSL* ssl, byte type)
 
         case certificate_verify:
             /* Valid on both sides. */
-    #ifndef NO_WOLFSSL_CLIENT
+    #ifndef NO_CI_CLIENT
             /* Check state on client.
              * Valid only directly after a Certificate message. */
-            if (ssl->options.side == WOLFSSL_CLIENT_END) {
+            if (ssl->options.side == CI_CLIENT_END) {
                 if (ssl->options.serverState != SERVER_CERT_COMPLETE) {
-                    WOLFSSL_MSG("No Cert before CertVerify");
-                    WOLFSSL_ERROR_VERBOSE(OUT_OF_ORDER_E);
+                    CI_MSG("No Cert before CertVerify");
+                    CI_ERROR_VERBOSE(OUT_OF_ORDER_E);
                     return OUT_OF_ORDER_E;
                 }
             #if defined(HAVE_SESSION_TICKET) || !defined(NO_PSK)
                 /* Server's authenticating with PSK must not send this. */
                 if (ssl->options.pskNegotiated) {
-                    WOLFSSL_MSG("CertificateVerify received while using PSK");
-                    WOLFSSL_ERROR_VERBOSE(SANITY_MSG_E);
+                    CI_MSG("CertificateVerify received while using PSK");
+                    CI_ERROR_VERBOSE(SANITY_MSG_E);
                     return SANITY_MSG_E;
                 }
             #endif
             }
     #endif
-    #ifndef NO_WOLFSSL_SERVER
+    #ifndef NO_CI_SERVER
             /* Check state on server. */
-            if (ssl->options.side == WOLFSSL_SERVER_END) {
+            if (ssl->options.side == CI_SERVER_END) {
                 /* Server must have sent Finished message. */
                 if (ssl->options.serverState < SERVER_FINISHED_COMPLETE) {
-                    WOLFSSL_MSG("CertificateVerify received out of order");
-                    WOLFSSL_ERROR_VERBOSE(OUT_OF_ORDER_E);
+                    CI_MSG("CertificateVerify received out of order");
+                    CI_ERROR_VERBOSE(OUT_OF_ORDER_E);
                     return OUT_OF_ORDER_E;
                 }
                 /* Valid only directly after a Certificate message. */
                 if (ssl->options.clientState < CLIENT_HELLO_COMPLETE) {
-                    WOLFSSL_MSG("CertificateVerify before ClientHello done");
-                    WOLFSSL_ERROR_VERBOSE(OUT_OF_ORDER_E);
+                    CI_MSG("CertificateVerify before ClientHello done");
+                    CI_ERROR_VERBOSE(OUT_OF_ORDER_E);
                     return OUT_OF_ORDER_E;
                 }
                 if (!ssl->msgsReceived.got_certificate) {
-                    WOLFSSL_MSG("No Cert before CertificateVerify");
-                    WOLFSSL_ERROR_VERBOSE(OUT_OF_ORDER_E);
+                    CI_MSG("No Cert before CertificateVerify");
+                    CI_ERROR_VERBOSE(OUT_OF_ORDER_E);
                     return OUT_OF_ORDER_E;
                 }
             }
     #endif
             /* Check previously seen. */
             if (ssl->msgsReceived.got_certificate_verify) {
-                WOLFSSL_MSG("Duplicate CertificateVerify received");
-                WOLFSSL_ERROR_VERBOSE(DUPLICATE_MSG_E);
+                CI_MSG("Duplicate CertificateVerify received");
+                CI_ERROR_VERBOSE(DUPLICATE_MSG_E);
                 return DUPLICATE_MSG_E;
             }
             ssl->msgsReceived.got_certificate_verify = 1;
@@ -12164,13 +12164,13 @@ static int SanityCheckTls13MsgReceived(WOLFSSL* ssl, byte type)
 
         case finished:
             /* Valid on both sides. */
-        #ifndef NO_WOLFSSL_CLIENT
+        #ifndef NO_CI_CLIENT
             /* Check state on client. */
-            if (ssl->options.side == WOLFSSL_CLIENT_END) {
+            if (ssl->options.side == CI_CLIENT_END) {
                 /* After sending ClientHello */
                 if (ssl->options.clientState < CLIENT_HELLO_COMPLETE) {
-                    WOLFSSL_MSG("Finished received out of order - clientState");
-                    WOLFSSL_ERROR_VERBOSE(OUT_OF_ORDER_E);
+                    CI_MSG("Finished received out of order - clientState");
+                    CI_ERROR_VERBOSE(OUT_OF_ORDER_E);
                     return OUT_OF_ORDER_E;
                 }
                 /* Must have seen certificate and verify from server except when
@@ -12179,40 +12179,40 @@ static int SanityCheckTls13MsgReceived(WOLFSSL* ssl, byte type)
                 if (ssl->options.pskNegotiated) {
                     if (ssl->options.serverState !=
                                          SERVER_ENCRYPTED_EXTENSIONS_COMPLETE) {
-                        WOLFSSL_MSG("Finished received out of order - PSK");
-                        WOLFSSL_ERROR_VERBOSE(OUT_OF_ORDER_E);
+                        CI_MSG("Finished received out of order - PSK");
+                        CI_ERROR_VERBOSE(OUT_OF_ORDER_E);
                         return OUT_OF_ORDER_E;
                     }
                 }
                 else
             #endif
                 if (ssl->options.serverState != SERVER_CERT_VERIFY_COMPLETE) {
-                    WOLFSSL_MSG("Finished received out of order - serverState");
-                    WOLFSSL_ERROR_VERBOSE(OUT_OF_ORDER_E);
+                    CI_MSG("Finished received out of order - serverState");
+                    CI_ERROR_VERBOSE(OUT_OF_ORDER_E);
                     return OUT_OF_ORDER_E;
                 }
             }
         #endif
-        #ifndef NO_WOLFSSL_SERVER
+        #ifndef NO_CI_SERVER
             /* Check state on server. */
-            if (ssl->options.side == WOLFSSL_SERVER_END) {
+            if (ssl->options.side == CI_SERVER_END) {
                 if (ssl->options.serverState < SERVER_FINISHED_COMPLETE) {
-                    WOLFSSL_MSG("Finished received out of order - serverState");
-                    WOLFSSL_ERROR_VERBOSE(OUT_OF_ORDER_E);
+                    CI_MSG("Finished received out of order - serverState");
+                    CI_ERROR_VERBOSE(OUT_OF_ORDER_E);
                     return OUT_OF_ORDER_E;
                 }
                 if (ssl->options.clientState < CLIENT_HELLO_COMPLETE) {
-                    WOLFSSL_MSG("Finished received out of order - clientState");
-                    WOLFSSL_ERROR_VERBOSE(OUT_OF_ORDER_E);
+                    CI_MSG("Finished received out of order - clientState");
+                    CI_ERROR_VERBOSE(OUT_OF_ORDER_E);
                     return OUT_OF_ORDER_E;
                 }
-            #ifdef WOLFSSL_EARLY_DATA
+            #ifdef CI_EARLY_DATA
                 if (ssl->earlyData == process_early_data &&
                     /* early data may be lost when using DTLS */
                     !ssl->options.dtls
                     /* QUIC does not use EndOfEarlyData records */
-                    && !WOLFSSL_IS_QUIC(ssl)) {
-                    WOLFSSL_ERROR_VERBOSE(OUT_OF_ORDER_E);
+                    && !CI_IS_QUIC(ssl)) {
+                    CI_ERROR_VERBOSE(OUT_OF_ORDER_E);
                     return OUT_OF_ORDER_E;
                 }
             #endif
@@ -12227,13 +12227,13 @@ static int SanityCheckTls13MsgReceived(WOLFSSL* ssl, byte type)
                  * no certificate available.
                  */
                 if (ssl->options.verifyPeer &&
-                #ifdef WOLFSSL_POST_HANDSHAKE_AUTH
+                #ifdef CI_POST_HANDSHAKE_AUTH
                     !ssl->options.verifyPostHandshake &&
                 #endif
                                            !ssl->msgsReceived.got_certificate) {
-                    WOLFSSL_MSG("Finished received out of order - "
+                    CI_MSG("Finished received out of order - "
                                 "missing Certificate message");
-                    WOLFSSL_ERROR_VERBOSE(OUT_OF_ORDER_E);
+                    CI_ERROR_VERBOSE(OUT_OF_ORDER_E);
                     return OUT_OF_ORDER_E;
                 }
                 /* Mutual authentication on server requires a certificate from
@@ -12241,11 +12241,11 @@ static int SanityCheckTls13MsgReceived(WOLFSSL* ssl, byte type)
                  * from peer as not doing PSK.
                  */
                 if ((ssl->options.mutualAuth ||
-                    (ssl->options.side == WOLFSSL_CLIENT_END &&
+                    (ssl->options.side == CI_CLIENT_END &&
                      ssl->options.verifyPeer)) && !ssl->options.havePeerCert) {
-                    WOLFSSL_MSG("Finished received out of order - "
+                    CI_MSG("Finished received out of order - "
                                 "no valid certificate");
-                    WOLFSSL_ERROR_VERBOSE(OUT_OF_ORDER_E);
+                    CI_ERROR_VERBOSE(OUT_OF_ORDER_E);
                     return OUT_OF_ORDER_E;
                 }
                 /* Must have received a valid CertificateVerify if verifying
@@ -12253,16 +12253,16 @@ static int SanityCheckTls13MsgReceived(WOLFSSL* ssl, byte type)
                  */
                 if ((ssl->options.mutualAuth || ssl->options.verifyPeer) &&
                     ssl->options.havePeerCert && !ssl->options.havePeerVerify) {
-                    WOLFSSL_MSG("Finished received out of order - "
+                    CI_MSG("Finished received out of order - "
                                 "Certificate message but no CertificateVerify");
-                    WOLFSSL_ERROR_VERBOSE(OUT_OF_ORDER_E);
+                    CI_ERROR_VERBOSE(OUT_OF_ORDER_E);
                     return OUT_OF_ORDER_E;
                 }
             }
             /* Check previously seen. */
             if (ssl->msgsReceived.got_finished) {
-                WOLFSSL_MSG("Duplicate Finished received");
-                WOLFSSL_ERROR_VERBOSE(DUPLICATE_MSG_E);
+                CI_MSG("Duplicate Finished received");
+                CI_ERROR_VERBOSE(DUPLICATE_MSG_E);
                 return DUPLICATE_MSG_E;
             }
             ssl->msgsReceived.got_finished = 1;
@@ -12276,56 +12276,56 @@ static int SanityCheckTls13MsgReceived(WOLFSSL* ssl, byte type)
              * side.
              */
             if (!ssl->msgsReceived.got_finished) {
-                WOLFSSL_MSG("No KeyUpdate before Finished");
-                WOLFSSL_ERROR_VERBOSE(OUT_OF_ORDER_E);
+                CI_MSG("No KeyUpdate before Finished");
+                CI_ERROR_VERBOSE(OUT_OF_ORDER_E);
                 return OUT_OF_ORDER_E;
             }
             /* Multiple KeyUpdates can be sent. */
             break;
-#if defined(WOLFSSL_DTLS13) && !defined(WOLFSSL_NO_TLS12)
+#if defined(CI_DTLS13) && !defined(CI_NO_TLS12)
         case hello_verify_request:
             if (!ssl->options.dtls) {
-                WOLFSSL_MSG("HelloVerifyRequest when not in DTLS");
-                WOLFSSL_ERROR_VERBOSE(OUT_OF_ORDER_E);
+                CI_MSG("HelloVerifyRequest when not in DTLS");
+                CI_ERROR_VERBOSE(OUT_OF_ORDER_E);
                 return OUT_OF_ORDER_E;
             }
             if (ssl->msgsReceived.got_hello_verify_request) {
-                WOLFSSL_MSG("Duplicate HelloVerifyRequest received");
-                WOLFSSL_ERROR_VERBOSE(DUPLICATE_MSG_E);
+                CI_MSG("Duplicate HelloVerifyRequest received");
+                CI_ERROR_VERBOSE(DUPLICATE_MSG_E);
                 return DUPLICATE_MSG_E;
             }
             ssl->msgsReceived.got_hello_verify_request = 1;
             if (ssl->msgsReceived.got_hello_retry_request) {
-                WOLFSSL_MSG(
+                CI_MSG(
                     "Both HelloVerifyRequest and HelloRetryRequest received");
-                WOLFSSL_ERROR_VERBOSE(DUPLICATE_MSG_E);
+                CI_ERROR_VERBOSE(DUPLICATE_MSG_E);
                 return DUPLICATE_MSG_E;
             }
             if (ssl->options.serverState >=
                     SERVER_HELLO_RETRY_REQUEST_COMPLETE ||
                 ssl->options.connectState != CLIENT_HELLO_SENT) {
-                WOLFSSL_MSG("HelloVerifyRequest received out of order");
-                WOLFSSL_ERROR_VERBOSE(OUT_OF_ORDER_E);
+                CI_MSG("HelloVerifyRequest received out of order");
+                CI_ERROR_VERBOSE(OUT_OF_ORDER_E);
                 return OUT_OF_ORDER_E;
             }
-            if (ssl->options.side == WOLFSSL_SERVER_END) {
-                WOLFSSL_MSG("HelloVerifyRequest received on the server");
-                WOLFSSL_ERROR_VERBOSE(SIDE_ERROR);
+            if (ssl->options.side == CI_SERVER_END) {
+                CI_MSG("HelloVerifyRequest received on the server");
+                CI_ERROR_VERBOSE(SIDE_ERROR);
                 return SIDE_ERROR;
             }
             if (!ssl->options.downgrade ||
                 ssl->options.minDowngrade < DTLSv1_2_MINOR) {
-                WOLFSSL_MSG(
+                CI_MSG(
                     "HelloVerifyRequest received but not DTLSv1.2 allowed");
-                WOLFSSL_ERROR_VERBOSE(VERSION_ERROR);
+                CI_ERROR_VERBOSE(VERSION_ERROR);
                 return VERSION_ERROR;
             }
             break;
-#endif /* WOLFSSL_DTLS13 && !WOLFSSL_NO_TLS12*/
+#endif /* CI_DTLS13 && !CI_NO_TLS12*/
 
         default:
-            WOLFSSL_MSG("Unknown message type");
-            WOLFSSL_ERROR_VERBOSE(SANITY_MSG_E);
+            CI_MSG("Unknown message type");
+            CI_ERROR_VERBOSE(SANITY_MSG_E);
             return SANITY_MSG_E;
     }
 
@@ -12342,7 +12342,7 @@ static int SanityCheckTls13MsgReceived(WOLFSSL* ssl, byte type)
  * totalSz   Length of remaining data in the message buffer.
  * returns 0 on success and otherwise failure.
  */
-int DoTls13HandShakeMsgType(WOLFSSL* ssl, byte* input, word32* inOutIdx,
+int DoTls13HandShakeMsgType(CI* ssl, byte* input, word32* inOutIdx,
                             byte type, word32 size, word32 totalSz)
 {
     int ret = 0, tmp;
@@ -12355,7 +12355,7 @@ int DoTls13HandShakeMsgType(WOLFSSL* ssl, byte* input, word32* inOutIdx,
 
     (void)totalSz;
 
-    WOLFSSL_ENTER("DoTls13HandShakeMsgType");
+    CI_ENTER("DoTls13HandShakeMsgType");
 
     /* make sure we can read the message */
     if (*inOutIdx + size > totalSz)
@@ -12363,15 +12363,15 @@ int DoTls13HandShakeMsgType(WOLFSSL* ssl, byte* input, word32* inOutIdx,
 
     /* sanity check msg received */
     if ((ret = SanityCheckTls13MsgReceived(ssl, type)) != 0) {
-        WOLFSSL_MSG("Sanity Check on handshake message type received failed");
+        CI_MSG("Sanity Check on handshake message type received failed");
         if (ret == WC_NO_ERR_TRACE(VERSION_ERROR))
-            SendAlert(ssl, alert_fatal, wolfssl_alert_protocol_version);
+            SendAlert(ssl, alert_fatal, ci_alert_protocol_version);
         else
             SendAlert(ssl, alert_fatal, unexpected_message);
         return ret;
     }
 
-#if defined(WOLFSSL_CALLBACKS)
+#if defined(CI_CALLBACKS)
     /* add name later, add on record and handshake header part back on */
     if (ssl->toInfoOn) {
         ret = AddPacketInfo(ssl, 0, handshake, input + *inOutIdx -
@@ -12386,41 +12386,41 @@ int DoTls13HandShakeMsgType(WOLFSSL* ssl, byte* input, word32* inOutIdx,
     if (ssl->options.handShakeState == HANDSHAKE_DONE &&
             type != session_ticket && type != certificate_request &&
             type != certificate && type != key_update && type != finished) {
-        WOLFSSL_MSG("HandShake message after handshake complete");
+        CI_MSG("HandShake message after handshake complete");
         SendAlert(ssl, alert_fatal, unexpected_message);
-        WOLFSSL_ERROR_VERBOSE(OUT_OF_ORDER_E);
+        CI_ERROR_VERBOSE(OUT_OF_ORDER_E);
         return OUT_OF_ORDER_E;
     }
 
-    if (ssl->options.side == WOLFSSL_CLIENT_END &&
+    if (ssl->options.side == CI_CLIENT_END &&
                ssl->options.serverState == NULL_STATE &&
                type != server_hello && type != hello_retry_request
-#if defined(WOLFSSL_DTLS13) && !defined(WOLFSSL_NO_TLS12)
+#if defined(CI_DTLS13) && !defined(CI_NO_TLS12)
         && (!ssl->options.dtls || type != hello_verify_request)
-#endif /* defined(WOLFSSL_DTLS13) && !defined(WOLFSSL_NO_TLS12) */
+#endif /* defined(CI_DTLS13) && !defined(CI_NO_TLS12) */
         ) {
-        WOLFSSL_MSG("First server message not server hello");
+        CI_MSG("First server message not server hello");
         SendAlert(ssl, alert_fatal, unexpected_message);
-        WOLFSSL_ERROR_VERBOSE(OUT_OF_ORDER_E);
+        CI_ERROR_VERBOSE(OUT_OF_ORDER_E);
         return OUT_OF_ORDER_E;
     }
 
-    if (ssl->options.side == WOLFSSL_SERVER_END &&
+    if (ssl->options.side == CI_SERVER_END &&
                ssl->options.clientState == NULL_STATE && type != client_hello) {
-        WOLFSSL_MSG("First client message not client hello");
+        CI_MSG("First client message not client hello");
         SendAlert(ssl, alert_fatal, unexpected_message);
-        WOLFSSL_ERROR_VERBOSE(OUT_OF_ORDER_E);
+        CI_ERROR_VERBOSE(OUT_OF_ORDER_E);
         return OUT_OF_ORDER_E;
     }
 
     /* above checks handshake state */
     switch (type) {
-#ifndef NO_WOLFSSL_CLIENT
+#ifndef NO_CI_CLIENT
     /* Messages only received by client. */
     case server_hello:
-        WOLFSSL_MSG("processing server hello");
+        CI_MSG("processing server hello");
         ret = DoTls13ServerHello(ssl, input, inOutIdx, size, &type);
-    #if !defined(WOLFSSL_NO_CLIENT_AUTH) && \
+    #if !defined(CI_NO_CLIENT_AUTH) && \
                ((defined(HAVE_ED25519) && !defined(NO_ED25519_CLIENT_AUTH)) || \
                 (defined(HAVE_ED448) && !defined(NO_ED448_CLIENT_AUTH)))
         if (ssl->options.resuming || !IsAtLeastTLSv1_2(ssl) ||
@@ -12436,42 +12436,42 @@ int DoTls13HandShakeMsgType(WOLFSSL* ssl, byte* input, word32* inOutIdx,
         break;
 
     case encrypted_extensions:
-        WOLFSSL_MSG("processing encrypted extensions");
+        CI_MSG("processing encrypted extensions");
         ret = DoTls13EncryptedExtensions(ssl, input, inOutIdx, size);
         break;
 
     #ifndef NO_CERTS
     case certificate_request:
-        WOLFSSL_MSG("processing certificate request");
+        CI_MSG("processing certificate request");
         ret = DoTls13CertificateRequest(ssl, input, inOutIdx, size);
         break;
     #endif
 
     case session_ticket:
-        WOLFSSL_MSG("processing new session ticket");
+        CI_MSG("processing new session ticket");
         ret = DoTls13NewSessionTicket(ssl, input, inOutIdx, size);
         break;
-#endif /* !NO_WOLFSSL_CLIENT */
+#endif /* !NO_CI_CLIENT */
 
-#ifndef NO_WOLFSSL_SERVER
+#ifndef NO_CI_SERVER
     /* Messages only received by server. */
     case client_hello:
-        WOLFSSL_MSG("processing client hello");
+        CI_MSG("processing client hello");
 #if defined(HAVE_ECH)
         /* keep the start idx so we can restore it for the inner call */
         echInOutIdx = *inOutIdx;
 #endif
         ret = DoTls13ClientHello(ssl, input, inOutIdx, size);
-    #if !defined(WOLFSSL_NO_CLIENT_AUTH) && \
+    #if !defined(CI_NO_CLIENT_AUTH) && \
                ((defined(HAVE_ED25519) && !defined(NO_ED25519_CLIENT_AUTH)) || \
                 (defined(HAVE_ED448) && !defined(NO_ED448_CLIENT_AUTH)))
         if ((ssl->options.resuming || !ssl->options.verifyPeer ||
                !IsAtLeastTLSv1_2(ssl) || IsAtLeastTLSv1_3(ssl->version))
-        #ifdef WOLFSSL_DTLS13
+        #ifdef CI_DTLS13
                && (!ssl->options.dtls)
         #endif
                ) {
-        #if defined(WOLFSSL_ASYNC_CRYPT) || defined(WOLFSSL_NONBLOCK_OCSP)
+        #if defined(CI_ASYNC_CRYPT) || defined(CI_NONBLOCK_OCSP)
             if (ret != WC_NO_ERR_TRACE(WC_PENDING_E) &&
                 ret != WC_NO_ERR_TRACE(OCSP_WANT_READ))
         #endif
@@ -12492,16 +12492,16 @@ int DoTls13HandShakeMsgType(WOLFSSL* ssl, byte* input, word32* inOutIdx,
             echX = TLSX_Find(ssl->extensions, TLSX_ECH);
 
             if (echX != NULL &&
-                ((WOLFSSL_ECH*)echX->data)->state == ECH_WRITE_NONE) {
+                ((CI_ECH*)echX->data)->state == ECH_WRITE_NONE) {
 
                 /* reset the inOutIdx to the outer start */
                 *inOutIdx = echInOutIdx;
 
                 /* call again with the inner hello */
                 ret = DoTls13ClientHello(ssl,
-                    ((WOLFSSL_ECH*)echX->data)->innerClientHello,
+                    ((CI_ECH*)echX->data)->innerClientHello,
                     &echInOutIdx,
-                    ((WOLFSSL_ECH*)echX->data)->innerClientHelloLen);
+                    ((CI_ECH*)echX->data)->innerClientHelloLen);
 
                 /* if the inner ech parsed successfully we have successfully
                  * handled the hello and can skip the whole message */
@@ -12512,19 +12512,19 @@ int DoTls13HandShakeMsgType(WOLFSSL* ssl, byte* input, word32* inOutIdx,
 #endif /* HAVE_ECH */
         break;
 
-    #ifdef WOLFSSL_EARLY_DATA
+    #ifdef CI_EARLY_DATA
     case end_of_early_data:
-        WOLFSSL_MSG("processing end of early data");
+        CI_MSG("processing end of early data");
         ret = DoTls13EndOfEarlyData(ssl, input, inOutIdx, size);
         break;
     #endif
-#endif /* !NO_WOLFSSL_SERVER */
+#endif /* !NO_CI_SERVER */
 
     /* Messages received by both client and server. */
-#if !defined(NO_CERTS) && (!defined(NO_WOLFSSL_CLIENT) || \
-                           !defined(WOLFSSL_NO_CLIENT_AUTH))
+#if !defined(NO_CERTS) && (!defined(NO_CI_CLIENT) || \
+                           !defined(CI_NO_CLIENT_AUTH))
     case certificate:
-        WOLFSSL_MSG("processing certificate");
+        CI_MSG("processing certificate");
         ret = DoTls13Certificate(ssl, input, inOutIdx, size);
         break;
 #endif
@@ -12532,34 +12532,34 @@ int DoTls13HandShakeMsgType(WOLFSSL* ssl, byte* input, word32* inOutIdx,
 #if !defined(NO_RSA) || defined(HAVE_ECC) || defined(HAVE_ED25519) || \
     defined(HAVE_ED448) || defined(HAVE_FALCON) || defined(HAVE_DILITHIUM)
     case certificate_verify:
-        WOLFSSL_MSG("processing certificate verify");
+        CI_MSG("processing certificate verify");
         ret = DoTls13CertificateVerify(ssl, input, inOutIdx, size);
         break;
 #endif
     case finished:
-        WOLFSSL_MSG("processing finished");
+        CI_MSG("processing finished");
         ret = DoTls13Finished(ssl, input, inOutIdx, size, totalSz, NO_SNIFF);
         break;
 
     case key_update:
-        WOLFSSL_MSG("processing key update");
+        CI_MSG("processing key update");
         ret = DoTls13KeyUpdate(ssl, input, inOutIdx, size);
         break;
 
-#if defined(WOLFSSL_DTLS13) && !defined(WOLFSSL_NO_TLS12) && \
-    !defined(NO_WOLFSSL_CLIENT)
+#if defined(CI_DTLS13) && !defined(CI_NO_TLS12) && \
+    !defined(NO_CI_CLIENT)
     case hello_verify_request:
-        WOLFSSL_MSG("processing hello verify request");
+        CI_MSG("processing hello verify request");
         ret = DoHelloVerifyRequest(ssl, input, inOutIdx, size);
         break;
 #endif
     default:
-        WOLFSSL_MSG("Unknown handshake message type");
+        CI_MSG("Unknown handshake message type");
         ret = UNKNOWN_HANDSHAKE_TYPE;
         break;
     }
 
-#if defined(WOLFSSL_ASYNC_CRYPT) || defined(WOLFSSL_ASYNC_IO)
+#if defined(CI_ASYNC_CRYPT) || defined(CI_ASYNC_IO)
     /* if async, offset index so this msg will be processed again */
     /* NOTE: check this now before other calls can overwrite ret */
     if ((ret == WC_NO_ERR_TRACE(WC_PENDING_E) ||
@@ -12585,7 +12585,7 @@ int DoTls13HandShakeMsgType(WOLFSSL* ssl, byte* input, word32* inOutIdx,
     alertType = TranslateErrorToAlert(ret);
 
     if (alertType != invalid_alert) {
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
         if (type == client_hello && ssl->options.dtls)
             DtlsSetSeqNumForReply(ssl);
 #endif
@@ -12598,8 +12598,8 @@ int DoTls13HandShakeMsgType(WOLFSSL* ssl, byte* input, word32* inOutIdx,
 
     if (ret == 0 && ssl->options.tls1_3) {
         /* Need to hash input message before deriving secrets. */
-    #ifndef NO_WOLFSSL_CLIENT
-        if (ssl->options.side == WOLFSSL_CLIENT_END) {
+    #ifndef NO_CI_CLIENT
+        if (ssl->options.side == CI_CLIENT_END) {
             if (type == server_hello) {
                 if ((ret = DeriveEarlySecret(ssl)) != 0)
                     return ret;
@@ -12610,7 +12610,7 @@ int DoTls13HandShakeMsgType(WOLFSSL* ssl, byte* input, word32* inOutIdx,
                                         ENCRYPT_AND_DECRYPT_SIDE, 1)) != 0) {
                     return ret;
                 }
-        #ifdef WOLFSSL_EARLY_DATA
+        #ifdef CI_EARLY_DATA
                 if (ssl->earlyData != no_early_data) {
                     if ((ret = SetKeysSide(ssl, DECRYPT_SIDE_ONLY)) != 0)
                         return ret;
@@ -12620,7 +12620,7 @@ int DoTls13HandShakeMsgType(WOLFSSL* ssl, byte* input, word32* inOutIdx,
                 if ((ret = SetKeysSide(ssl, ENCRYPT_AND_DECRYPT_SIDE)) != 0)
                     return ret;
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
                 if (ssl->options.dtls) {
                     w64wrapper epochHandshake;
                     epochHandshake = w64From32(0, DTLS13_EPOCH_HANDSHAKE);
@@ -12638,7 +12638,7 @@ int DoTls13HandShakeMsgType(WOLFSSL* ssl, byte* input, word32* inOutIdx,
                         return ret;
 
                 }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
             }
 
             if (type == finished) {
@@ -12647,9 +12647,9 @@ int DoTls13HandShakeMsgType(WOLFSSL* ssl, byte* input, word32* inOutIdx,
                 /* Last use of preMasterSecret - zeroize as soon as possible. */
                 ForceZero(ssl->arrays->preMasterSecret,
                     ssl->arrays->preMasterSz);
-        #ifdef WOLFSSL_EARLY_DATA
-        #ifdef WOLFSSL_QUIC
-                if (WOLFSSL_IS_QUIC(ssl) && ssl->earlyData != no_early_data) {
+        #ifdef CI_EARLY_DATA
+        #ifdef CI_QUIC
+                if (CI_IS_QUIC(ssl) && ssl->earlyData != no_early_data) {
                     /* QUIC never sends/receives EndOfEarlyData, but having
                      * early data means the last encrpytion keys had not been
                      * set yet. */
@@ -12669,7 +12669,7 @@ int DoTls13HandShakeMsgType(WOLFSSL* ssl, byte* input, word32* inOutIdx,
                 }
         #endif
             }
-        #ifdef WOLFSSL_POST_HANDSHAKE_AUTH
+        #ifdef CI_POST_HANDSHAKE_AUTH
             if (type == certificate_request &&
                                 ssl->options.handShakeState == HANDSHAKE_DONE) {
                 /* reset handshake states */
@@ -12687,7 +12687,7 @@ int DoTls13HandShakeMsgType(WOLFSSL* ssl, byte* input, word32* inOutIdx,
                    ProcessReplyEx() and it is not re-entrant safe (the input
                    buffer would still have the certificate_request message). */
 
-                if (wolfSSL_connect_TLSv13(ssl) != WOLFSSL_SUCCESS) {
+                if (cI_connect_TLSv13(ssl) != CI_SUCCESS) {
                     ret = ssl->error;
                     if (ret != WC_NO_ERR_TRACE(WC_PENDING_E))
                         ret = POST_HAND_AUTH_ERROR;
@@ -12695,20 +12695,20 @@ int DoTls13HandShakeMsgType(WOLFSSL* ssl, byte* input, word32* inOutIdx,
             }
         #endif
         }
-    #endif /* NO_WOLFSSL_CLIENT */
+    #endif /* NO_CI_CLIENT */
 
-#ifndef NO_WOLFSSL_SERVER
+#ifndef NO_CI_SERVER
     #if defined(HAVE_SESSION_TICKET) || !defined(NO_PSK)
-        if (ssl->options.side == WOLFSSL_SERVER_END && type == finished) {
+        if (ssl->options.side == CI_SERVER_END && type == finished) {
             ret = DeriveResumptionSecret(ssl, ssl->session->masterSecret);
             if (ret != 0)
                 return ret;
         }
     #endif
-#endif /* NO_WOLFSSL_SERVER */
+#endif /* NO_CI_SERVER */
     }
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ssl->options.dtls && !ssl->options.dtlsStateful) {
         DtlsResetState(ssl);
         if (DtlsIgnoreError(ret))
@@ -12716,7 +12716,7 @@ int DoTls13HandShakeMsgType(WOLFSSL* ssl, byte* input, word32* inOutIdx,
     }
 #endif
 
-    WOLFSSL_LEAVE("DoTls13HandShakeMsgType()", ret);
+    CI_LEAVE("DoTls13HandShakeMsgType()", ret);
     return ret;
 }
 
@@ -12730,7 +12730,7 @@ int DoTls13HandShakeMsgType(WOLFSSL* ssl, byte* input, word32* inOutIdx,
  * totalSz   Length of remaining data in the message buffer.
  * returns 0 on success and otherwise failure.
  */
-int DoTls13HandShakeMsg(WOLFSSL* ssl, byte* input, word32* inOutIdx,
+int DoTls13HandShakeMsg(CI* ssl, byte* input, word32* inOutIdx,
                         word32 totalSz)
 {
     int    ret = 0;
@@ -12738,19 +12738,19 @@ int DoTls13HandShakeMsg(WOLFSSL* ssl, byte* input, word32* inOutIdx,
     byte   type;
     word32 size = 0;
 
-    WOLFSSL_ENTER("DoTls13HandShakeMsg");
+    CI_ENTER("DoTls13HandShakeMsg");
 
     if (ssl->arrays == NULL) {
         if (GetHandshakeHeader(ssl, input, inOutIdx, &type, &size,
                                                                 totalSz) != 0) {
             SendAlert(ssl, alert_fatal, unexpected_message);
-            WOLFSSL_ERROR_VERBOSE(PARSE_ERROR);
+            CI_ERROR_VERBOSE(PARSE_ERROR);
             return PARSE_ERROR;
         }
 
         ret = EarlySanityCheckMsgReceived(ssl, type, size);
         if (ret != 0) {
-            WOLFSSL_ERROR(ret);
+            CI_ERROR(ret);
             return ret;
         }
 
@@ -12766,14 +12766,14 @@ int DoTls13HandShakeMsg(WOLFSSL* ssl, byte* input, word32* inOutIdx,
 
         if (GetHandshakeHeader(ssl, input, inOutIdx, &type, &size,
                                totalSz) != 0) {
-            WOLFSSL_ERROR_VERBOSE(PARSE_ERROR);
+            CI_ERROR_VERBOSE(PARSE_ERROR);
             return PARSE_ERROR;
         }
 
         ret = EarlySanityCheckMsgReceived(ssl, type,
                 min(inputLength - HANDSHAKE_HEADER_SZ, size));
         if (ret != 0) {
-            WOLFSSL_ERROR(ret);
+            CI_ERROR(ret);
             return ret;
         }
 
@@ -12781,8 +12781,8 @@ int DoTls13HandShakeMsg(WOLFSSL* ssl, byte* input, word32* inOutIdx,
          * By default is the maximum size of a certificate message assuming
          * nine 2048-bit RSA certificates in the chain. */
         if (size > MAX_HANDSHAKE_SZ) {
-            WOLFSSL_MSG("Handshake message too large");
-            WOLFSSL_ERROR_VERBOSE(HANDSHAKE_SIZE_ERROR);
+            CI_MSG("Handshake message too large");
+            CI_ERROR_VERBOSE(HANDSHAKE_SIZE_ERROR);
             return HANDSHAKE_SIZE_ERROR;
         }
 
@@ -12816,7 +12816,7 @@ int DoTls13HandShakeMsg(WOLFSSL* ssl, byte* input, word32* inOutIdx,
         ret = EarlySanityCheckMsgReceived(ssl, ssl->arrays->pendingMsgType,
                 inputLength);
         if (ret != 0) {
-            WOLFSSL_ERROR(ret);
+            CI_ERROR(ret);
             return ret;
         }
 
@@ -12833,7 +12833,7 @@ int DoTls13HandShakeMsg(WOLFSSL* ssl, byte* input, word32* inOutIdx,
                                 &idx, ssl->arrays->pendingMsgType,
                                 ssl->arrays->pendingMsgSz - HANDSHAKE_HEADER_SZ,
                                 ssl->arrays->pendingMsgSz);
-        #ifdef WOLFSSL_ASYNC_CRYPT
+        #ifdef CI_ASYNC_CRYPT
             if (ret == WC_NO_ERR_TRACE(WC_PENDING_E)) {
                 /* setup to process fragment again */
                 ssl->arrays->pendingMsgOffset -= inputLength;
@@ -12849,29 +12849,29 @@ int DoTls13HandShakeMsg(WOLFSSL* ssl, byte* input, word32* inOutIdx,
         }
     }
 
-    WOLFSSL_LEAVE("DoTls13HandShakeMsg", ret);
+    CI_LEAVE("DoTls13HandShakeMsg", ret);
     return ret;
 }
 
-#ifndef NO_WOLFSSL_CLIENT
+#ifndef NO_CI_CLIENT
 
 /* The client connecting to the server.
  * The protocol version is expecting to be TLS v1.3.
  * If the server downgrades, and older versions of the protocol are compiled
- * in, the client will fallback to wolfSSL_connect().
+ * in, the client will fallback to cI_connect().
  * Please see note at top of README if you get an error from connect.
  *
  * ssl  The SSL/TLS object.
- * returns WOLFSSL_SUCCESS on successful handshake, WOLFSSL_FATAL_ERROR when
+ * returns CI_SUCCESS on successful handshake, CI_FATAL_ERROR when
  * unrecoverable error occurs and 0 otherwise.
- * For more error information use wolfSSL_get_error().
+ * For more error information use cI_get_error().
  */
-int wolfSSL_connect_TLSv13(WOLFSSL* ssl)
+int cI_connect_TLSv13(CI* ssl)
 {
     int advanceState;
     int ret = 0;
 
-    WOLFSSL_ENTER("wolfSSL_connect_TLSv13");
+    CI_ENTER("cI_connect_TLSv13");
 
 #ifdef HAVE_ERRNO_H
     errno = 0;
@@ -12880,39 +12880,39 @@ int wolfSSL_connect_TLSv13(WOLFSSL* ssl)
     if (ssl == NULL)
         return BAD_FUNC_ARG;
 
-    if (ssl->options.side != WOLFSSL_CLIENT_END) {
+    if (ssl->options.side != CI_CLIENT_END) {
         ssl->error = SIDE_ERROR;
-        WOLFSSL_ERROR(ssl->error);
-        return WOLFSSL_FATAL_ERROR;
+        CI_ERROR(ssl->error);
+        return CI_FATAL_ERROR;
     }
 
-    /* make sure this wolfSSL object has arrays and rng setup. Protects
-     * case where the WOLFSSL object is re-used via wolfSSL_clear() */
+    /* make sure this cI object has arrays and rng setup. Protects
+     * case where the CI object is re-used via cI_clear() */
     if ((ret = ReinitSSL(ssl, ssl->ctx, 0)) != 0) {
         return ret;
     }
 
-#ifdef WOLFSSL_DTLS
+#ifdef CI_DTLS
     if (ssl->version.major == DTLS_MAJOR) {
         ssl->options.dtls   = 1;
         ssl->options.dtlsStateful = 1;
     }
 #endif
 
-#ifdef WOLFSSL_WOLFSENTRY_HOOKS
+#ifdef CI_WOLFSENTRY_HOOKS
     if ((ssl->ConnectFilter != NULL) &&
         (ssl->options.connectState == CONNECT_BEGIN))
     {
-        wolfSSL_netfilter_decision_t res;
+        cI_netfilter_decision_t res;
         if ((ssl->ConnectFilter(ssl, ssl->ConnectFilter_arg, &res) ==
-             WOLFSSL_SUCCESS) &&
-            (res == WOLFSSL_NETFILTER_REJECT)) {
+             CI_SUCCESS) &&
+            (res == CI_NETFILTER_REJECT)) {
             ssl->error = SOCKET_FILTERED_E;
-            WOLFSSL_ERROR(ssl->error);
-            return WOLFSSL_FATAL_ERROR;
+            CI_ERROR(ssl->error);
+            return CI_FATAL_ERROR;
         }
     }
-#endif /* WOLFSSL_WOLFSENTRY_HOOKS */
+#endif /* CI_WOLFSENTRY_HOOKS */
 
     /* fragOffset is non-zero when sending fragments. On the last
      * fragment, fragOffset is zero again, and the state can be
@@ -12922,14 +12922,14 @@ int wolfSSL_connect_TLSv13(WOLFSSL* ssl)
             (ssl->options.connectState >= FIRST_REPLY_DONE &&
              ssl->options.connectState <= FIRST_REPLY_FOURTH));
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ssl->options.dtls)
         advanceState = advanceState && !ssl->dtls13SendingFragments
             && !ssl->dtls13SendingAckOrRtx;
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
     if (ssl->buffers.outputBuffer.length > 0
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
         /* do not send buffered or advance state if last error was an
             async pending operation */
         && ssl->error != WC_PENDING_E
@@ -12938,89 +12938,89 @@ int wolfSSL_connect_TLSv13(WOLFSSL* ssl)
         if ((ret = SendBuffered(ssl)) == 0) {
             if (ssl->fragOffset == 0 && !ssl->options.buildingMsg) {
                 if (advanceState) {
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
                     if (ssl->options.dtls && IsAtLeastTLSv1_3(ssl->version) &&
                         ssl->options.connectState == FIRST_REPLY_FOURTH) {
                     /* WAIT_FINISHED_ACK is a state added afterwards, but it
                        can't follow FIRST_REPLY_FOURTH in the enum order. Indeed
                        the value of the enum ConnectState is stored in
                        serialized session. This would make importing serialized
-                       session from other wolfSSL version incompatible */
+                       session from other cI version incompatible */
                         ssl->options.connectState = WAIT_FINISHED_ACK;
                     }
                     else
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
                     {
                         ssl->options.connectState++;
                     }
-                    WOLFSSL_MSG("connect state: "
+                    CI_MSG("connect state: "
                                 "Advanced from last buffered fragment send");
-#ifdef WOLFSSL_ASYNC_IO
+#ifdef CI_ASYNC_IO
                     FreeAsyncCtx(ssl, 0);
 #endif
 
                 }
             }
             else {
-                WOLFSSL_MSG("connect state: "
+                CI_MSG("connect state: "
                             "Not advanced, more fragments to send");
             }
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
             if (ssl->options.dtls)
                 ssl->dtls13SendingAckOrRtx = 0;
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
         }
         else {
             ssl->error = ret;
-            WOLFSSL_ERROR(ssl->error);
-            return WOLFSSL_FATAL_ERROR;
+            CI_ERROR(ssl->error);
+            return CI_FATAL_ERROR;
         }
     }
 
     ret = RetrySendAlert(ssl);
     if (ret != 0) {
         ssl->error = ret;
-        WOLFSSL_ERROR(ssl->error);
-        return WOLFSSL_FATAL_ERROR;
+        CI_ERROR(ssl->error);
+        return CI_FATAL_ERROR;
     }
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ssl->options.dtls && ssl->dtls13SendingFragments) {
         if ((ssl->error = Dtls13FragmentsContinue(ssl)) != 0) {
-                WOLFSSL_ERROR(ssl->error);
-                return WOLFSSL_FATAL_ERROR;
+                CI_ERROR(ssl->error);
+                return CI_FATAL_ERROR;
         }
 
         /* we sent all the fragments. Advance state. */
         ssl->options.connectState++;
     }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
     switch (ssl->options.connectState) {
 
         case CONNECT_BEGIN:
             /* Always send client hello first. */
             if ((ssl->error = SendTls13ClientHello(ssl)) != 0) {
-                WOLFSSL_ERROR(ssl->error);
-                return WOLFSSL_FATAL_ERROR;
+                CI_ERROR(ssl->error);
+                return CI_FATAL_ERROR;
             }
 
             ssl->options.connectState = CLIENT_HELLO_SENT;
-            WOLFSSL_MSG("TLSv13 connect state: CLIENT_HELLO_SENT");
-    #ifdef WOLFSSL_EARLY_DATA
+            CI_MSG("TLSv13 connect state: CLIENT_HELLO_SENT");
+    #ifdef CI_EARLY_DATA
             if (ssl->earlyData != no_early_data) {
-        #if defined(WOLFSSL_TLS13_MIDDLEBOX_COMPAT)
+        #if defined(CI_TLS13_MIDDLEBOX_COMPAT)
                 if (!ssl->options.dtls && ssl->options.tls13MiddleBoxCompat) {
                     if ((ssl->error = SendChangeCipher(ssl)) != 0) {
-                        WOLFSSL_ERROR(ssl->error);
-                        return WOLFSSL_FATAL_ERROR;
+                        CI_ERROR(ssl->error);
+                        return CI_FATAL_ERROR;
                     }
                     ssl->options.sentChangeCipher = 1;
                 }
         #endif
             ssl->options.handShakeState = CLIENT_HELLO_COMPLETE;
-            return WOLFSSL_SUCCESS;
+            return CI_SUCCESS;
             }
     #endif
             FALL_THROUGH;
@@ -13030,194 +13030,194 @@ int wolfSSL_connect_TLSv13(WOLFSSL* ssl)
             while (ssl->options.serverState <
                     SERVER_HELLOVERIFYREQUEST_COMPLETE) {
                 if ((ssl->error = ProcessReply(ssl)) < 0) {
-                        WOLFSSL_ERROR(ssl->error);
-                        return WOLFSSL_FATAL_ERROR;
+                        CI_ERROR(ssl->error);
+                        return CI_FATAL_ERROR;
                 }
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
                 if (ssl->options.dtls) {
                     if ((ssl->error = Dtls13DoScheduledWork(ssl)) < 0) {
-                        WOLFSSL_ERROR(ssl->error);
-                        return WOLFSSL_FATAL_ERROR;
+                        CI_ERROR(ssl->error);
+                        return CI_FATAL_ERROR;
                     }
                 }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
             }
 
             if (!ssl->options.tls1_3) {
-    #ifndef WOLFSSL_NO_TLS12
+    #ifndef CI_NO_TLS12
                 if (ssl->options.downgrade)
-                    return wolfSSL_connect(ssl);
+                    return cI_connect(ssl);
     #endif
-                WOLFSSL_MSG("Client using higher version, fatal error");
-                WOLFSSL_ERROR_VERBOSE(VERSION_ERROR);
+                CI_MSG("Client using higher version, fatal error");
+                CI_ERROR_VERBOSE(VERSION_ERROR);
                 return VERSION_ERROR;
             }
 
             ssl->options.connectState = HELLO_AGAIN;
-            WOLFSSL_MSG("connect state: HELLO_AGAIN");
+            CI_MSG("connect state: HELLO_AGAIN");
             FALL_THROUGH;
 
         case HELLO_AGAIN:
 
             if (ssl->options.serverState ==
                                           SERVER_HELLO_RETRY_REQUEST_COMPLETE) {
-        #if defined(WOLFSSL_TLS13_MIDDLEBOX_COMPAT)
+        #if defined(CI_TLS13_MIDDLEBOX_COMPAT)
                 if (!ssl->options.dtls && !ssl->options.sentChangeCipher
                     && ssl->options.tls13MiddleBoxCompat) {
                     if ((ssl->error = SendChangeCipher(ssl)) != 0) {
-                        WOLFSSL_ERROR(ssl->error);
-                        return WOLFSSL_FATAL_ERROR;
+                        CI_ERROR(ssl->error);
+                        return CI_FATAL_ERROR;
                     }
                     ssl->options.sentChangeCipher = 1;
                 }
         #endif
                 /* Try again with different security parameters. */
                 if ((ssl->error = SendTls13ClientHello(ssl)) != 0) {
-                    WOLFSSL_ERROR(ssl->error);
-                    return WOLFSSL_FATAL_ERROR;
+                    CI_ERROR(ssl->error);
+                    return CI_FATAL_ERROR;
                 }
             }
 
             ssl->options.connectState = HELLO_AGAIN_REPLY;
-            WOLFSSL_MSG("connect state: HELLO_AGAIN_REPLY");
+            CI_MSG("connect state: HELLO_AGAIN_REPLY");
             FALL_THROUGH;
 
         case HELLO_AGAIN_REPLY:
             /* Get the response/s from the server. */
             while (ssl->options.serverState < SERVER_FINISHED_COMPLETE) {
                 if ((ssl->error = ProcessReply(ssl)) < 0) {
-                        WOLFSSL_ERROR(ssl->error);
-                        return WOLFSSL_FATAL_ERROR;
+                        CI_ERROR(ssl->error);
+                        return CI_FATAL_ERROR;
                 }
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
                 if (ssl->options.dtls) {
                     if ((ssl->error = Dtls13DoScheduledWork(ssl)) < 0) {
-                        WOLFSSL_ERROR(ssl->error);
-                        return WOLFSSL_FATAL_ERROR;
+                        CI_ERROR(ssl->error);
+                        return CI_FATAL_ERROR;
                     }
                 }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
             }
 
             ssl->options.connectState = FIRST_REPLY_DONE;
-            WOLFSSL_MSG("connect state: FIRST_REPLY_DONE");
+            CI_MSG("connect state: FIRST_REPLY_DONE");
             FALL_THROUGH;
 
         case FIRST_REPLY_DONE:
             if (ssl->options.certOnly)
-                return WOLFSSL_SUCCESS;
-        #ifdef WOLFSSL_EARLY_DATA
+                return CI_SUCCESS;
+        #ifdef CI_EARLY_DATA
             if (!ssl->options.dtls && ssl->earlyData != no_early_data
-                && !WOLFSSL_IS_QUIC(ssl)) {
+                && !CI_IS_QUIC(ssl)) {
                 if ((ssl->error = SendTls13EndOfEarlyData(ssl)) != 0) {
-                    WOLFSSL_ERROR(ssl->error);
-                    return WOLFSSL_FATAL_ERROR;
+                    CI_ERROR(ssl->error);
+                    return CI_FATAL_ERROR;
                 }
-                WOLFSSL_MSG("sent: end_of_early_data");
+                CI_MSG("sent: end_of_early_data");
             }
         #endif
 
             ssl->options.connectState = FIRST_REPLY_FIRST;
-            WOLFSSL_MSG("connect state: FIRST_REPLY_FIRST");
+            CI_MSG("connect state: FIRST_REPLY_FIRST");
             FALL_THROUGH;
 
         case FIRST_REPLY_FIRST:
-        #if defined(WOLFSSL_TLS13_MIDDLEBOX_COMPAT)
+        #if defined(CI_TLS13_MIDDLEBOX_COMPAT)
             if (!ssl->options.sentChangeCipher && !ssl->options.dtls
                 && ssl->options.tls13MiddleBoxCompat) {
                 if ((ssl->error = SendChangeCipher(ssl)) != 0) {
-                    WOLFSSL_ERROR(ssl->error);
-                    return WOLFSSL_FATAL_ERROR;
+                    CI_ERROR(ssl->error);
+                    return CI_FATAL_ERROR;
                 }
                 ssl->options.sentChangeCipher = 1;
             }
         #endif
 
             ssl->options.connectState = FIRST_REPLY_SECOND;
-            WOLFSSL_MSG("connect state: FIRST_REPLY_SECOND");
+            CI_MSG("connect state: FIRST_REPLY_SECOND");
             FALL_THROUGH;
 
         case FIRST_REPLY_SECOND:
             /* CLIENT: check peer authentication. */
             if (!ssl->options.peerAuthGood) {
-                WOLFSSL_MSG("Server authentication did not happen");
-                WOLFSSL_ERROR_VERBOSE(WOLFSSL_FATAL_ERROR);
-                return WOLFSSL_FATAL_ERROR;
+                CI_MSG("Server authentication did not happen");
+                CI_ERROR_VERBOSE(CI_FATAL_ERROR);
+                return CI_FATAL_ERROR;
             }
         #ifndef NO_CERTS
             if (!ssl->options.resuming && ssl->options.sendVerify) {
                 ssl->error = SendTls13Certificate(ssl);
                 if (ssl->error != 0) {
-                #ifdef WOLFSSL_CHECK_ALERT_ON_ERR
+                #ifdef CI_CHECK_ALERT_ON_ERR
                     ProcessReplyEx(ssl, 1); /* See if an alert was sent. */
                 #endif
-                    WOLFSSL_ERROR(ssl->error);
-                    return WOLFSSL_FATAL_ERROR;
+                    CI_ERROR(ssl->error);
+                    return CI_FATAL_ERROR;
                 }
-                WOLFSSL_MSG("sent: certificate");
+                CI_MSG("sent: certificate");
             }
         #endif
 
             ssl->options.connectState = FIRST_REPLY_THIRD;
-            WOLFSSL_MSG("connect state: FIRST_REPLY_THIRD");
+            CI_MSG("connect state: FIRST_REPLY_THIRD");
             FALL_THROUGH;
 
         case FIRST_REPLY_THIRD:
         #if (!defined(NO_CERTS) && (!defined(NO_RSA) || defined(HAVE_ECC) || \
              defined(HAVE_ED25519) || defined(HAVE_ED448) || \
              defined(HAVE_FALCON) || defined(HAVE_DILITHIUM))) && \
-             (!defined(NO_WOLFSSL_SERVER) || !defined(WOLFSSL_NO_CLIENT_AUTH))
+             (!defined(NO_CI_SERVER) || !defined(CI_NO_CLIENT_AUTH))
             if (!ssl->options.resuming && ssl->options.sendVerify) {
                 ssl->error = SendTls13CertificateVerify(ssl);
                 if (ssl->error != 0) {
-                #ifdef WOLFSSL_CHECK_ALERT_ON_ERR
+                #ifdef CI_CHECK_ALERT_ON_ERR
                     ProcessReplyEx(ssl, 1); /* See if an alert was sent. */
                 #endif
-                    WOLFSSL_ERROR(ssl->error);
-                    return WOLFSSL_FATAL_ERROR;
+                    CI_ERROR(ssl->error);
+                    return CI_FATAL_ERROR;
                 }
-                WOLFSSL_MSG("sent: certificate verify");
+                CI_MSG("sent: certificate verify");
             }
         #endif
 
             ssl->options.connectState = FIRST_REPLY_FOURTH;
-            WOLFSSL_MSG("connect state: FIRST_REPLY_FOURTH");
+            CI_MSG("connect state: FIRST_REPLY_FOURTH");
             FALL_THROUGH;
 
         case FIRST_REPLY_FOURTH:
             if ((ssl->error = SendTls13Finished(ssl)) != 0) {
-            #ifdef WOLFSSL_CHECK_ALERT_ON_ERR
+            #ifdef CI_CHECK_ALERT_ON_ERR
                 ProcessReplyEx(ssl, 1); /* See if an alert was sent. */
             #endif
-                WOLFSSL_ERROR(ssl->error);
-                return WOLFSSL_FATAL_ERROR;
+                CI_ERROR(ssl->error);
+                return CI_FATAL_ERROR;
             }
-            WOLFSSL_MSG("sent: finished");
+            CI_MSG("sent: finished");
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
             ssl->options.connectState = WAIT_FINISHED_ACK;
-            WOLFSSL_MSG("connect state: WAIT_FINISHED_ACK");
+            CI_MSG("connect state: WAIT_FINISHED_ACK");
             FALL_THROUGH;
 
         case WAIT_FINISHED_ACK:
             if (ssl->options.dtls) {
                 while (ssl->options.serverState != SERVER_FINISHED_ACKED) {
                     if ((ssl->error = ProcessReply(ssl)) < 0) {
-                        WOLFSSL_ERROR(ssl->error);
-                        return WOLFSSL_FATAL_ERROR;
+                        CI_ERROR(ssl->error);
+                        return CI_FATAL_ERROR;
                     }
 
                     if ((ssl->error = Dtls13DoScheduledWork(ssl)) < 0) {
-                        WOLFSSL_ERROR(ssl->error);
-                        return WOLFSSL_FATAL_ERROR;
+                        CI_ERROR(ssl->error);
+                        return CI_FATAL_ERROR;
                     }
                 }
             }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
             ssl->options.connectState = FINISHED_DONE;
-            WOLFSSL_MSG("connect state: FINISHED_DONE");
+            CI_MSG("connect state: FINISHED_DONE");
             FALL_THROUGH;
 
         case FINISHED_DONE:
@@ -13226,9 +13226,9 @@ int wolfSSL_connect_TLSv13(WOLFSSL* ssl)
                 int cbret = ssl->hsDoneCb(ssl, ssl->hsDoneCtx);
                 if (cbret < 0) {
                     ssl->error = cbret;
-                    WOLFSSL_ERROR_VERBOSE(ssl->error);
-                    WOLFSSL_MSG("HandShake Done Cb don't continue error");
-                    return WOLFSSL_FATAL_ERROR;
+                    CI_ERROR_VERBOSE(ssl->error);
+                    CI_MSG("HandShake Done Cb don't continue error");
+                    return CI_FATAL_ERROR;
                 }
             }
         #endif /* NO_HANDSHAKE_DONE_CB */
@@ -13236,24 +13236,24 @@ int wolfSSL_connect_TLSv13(WOLFSSL* ssl)
             if (!ssl->options.keepResources) {
                 FreeHandshakeResources(ssl);
             }
-        #if defined(WOLFSSL_ASYNC_IO) && !defined(WOLFSSL_ASYNC_CRYPT)
+        #if defined(CI_ASYNC_IO) && !defined(CI_ASYNC_CRYPT)
             /* Free the remaining async context if not using it for crypto */
             FreeAsyncCtx(ssl, 1);
         #endif
 
             ssl->error = 0; /* clear the error */
 
-            WOLFSSL_LEAVE("wolfSSL_connect_TLSv13", WOLFSSL_SUCCESS);
-            return WOLFSSL_SUCCESS;
+            CI_LEAVE("cI_connect_TLSv13", CI_SUCCESS);
+            return CI_SUCCESS;
 
         default:
-            WOLFSSL_MSG("Unknown connect state ERROR");
-            return WOLFSSL_FATAL_ERROR; /* unknown connect state */
+            CI_MSG("Unknown connect state ERROR");
+            return CI_FATAL_ERROR; /* unknown connect state */
     }
 }
 #endif
 
-#if defined(WOLFSSL_SEND_HRR_COOKIE)
+#if defined(CI_SEND_HRR_COOKIE)
 /* Send a cookie with the HelloRetryRequest to avoid storing state.
  *
  * ssl       SSL/TLS object.
@@ -13262,17 +13262,17 @@ int wolfSSL_connect_TLSv13(WOLFSSL* ssl)
  * secretSz  Size of secret data in bytes.
  *           Use a value of 0 to indicate use of default size.
  * returns BAD_FUNC_ARG when ssl is NULL or not using TLS v1.3, SIDE_ERROR when
- * called on a client; WOLFSSL_SUCCESS on success and otherwise failure.
+ * called on a client; CI_SUCCESS on success and otherwise failure.
  */
-int wolfSSL_send_hrr_cookie(WOLFSSL* ssl, const unsigned char* secret,
+int cI_send_hrr_cookie(CI* ssl, const unsigned char* secret,
                             unsigned int secretSz)
 {
     int ret;
 
     if (ssl == NULL || !IsAtLeastTLSv1_3(ssl->version))
         return BAD_FUNC_ARG;
- #ifndef NO_WOLFSSL_SERVER
-    if (ssl->options.side == WOLFSSL_CLIENT_END)
+ #ifndef NO_CI_SERVER
+    if (ssl->options.side == CI_CLIENT_END)
         return SIDE_ERROR;
 
     if (secretSz == 0) {
@@ -13299,13 +13299,13 @@ int wolfSSL_send_hrr_cookie(WOLFSSL* ssl, const unsigned char* secret,
         if (newSecret == NULL) {
             ssl->buffers.tls13CookieSecret.buffer = NULL;
             ssl->buffers.tls13CookieSecret.length = 0;
-            WOLFSSL_MSG("couldn't allocate new cookie secret");
+            CI_MSG("couldn't allocate new cookie secret");
             return MEMORY_ERROR;
         }
         ssl->buffers.tls13CookieSecret.buffer = newSecret;
         ssl->buffers.tls13CookieSecret.length = secretSz;
-    #ifdef WOLFSSL_CHECK_MEM_ZERO
-        wc_MemZero_Add("wolfSSL_send_hrr_cookie secret",
+    #ifdef CI_CHECK_MEM_ZERO
+        wc_MemZero_Add("cI_send_hrr_cookie secret",
             ssl->buffers.tls13CookieSecret.buffer,
             ssl->buffers.tls13CookieSecret.length);
     #endif
@@ -13323,7 +13323,7 @@ int wolfSSL_send_hrr_cookie(WOLFSSL* ssl, const unsigned char* secret,
 
     ssl->options.sendCookie = 1;
 
-    ret = WOLFSSL_SUCCESS;
+    ret = CI_SUCCESS;
 #else
     (void)secret;
     (void)secretSz;
@@ -13334,15 +13334,15 @@ int wolfSSL_send_hrr_cookie(WOLFSSL* ssl, const unsigned char* secret,
     return ret;
 }
 
-int wolfSSL_disable_hrr_cookie(WOLFSSL* ssl)
+int cI_disable_hrr_cookie(CI* ssl)
 {
     if (ssl == NULL || !IsAtLeastTLSv1_3(ssl->version))
         return BAD_FUNC_ARG;
 
-#ifdef NO_WOLFSSL_SERVER
+#ifdef NO_CI_SERVER
     return SIDE_ERROR;
 #else
-    if (ssl->options.side == WOLFSSL_CLIENT_END)
+    if (ssl->options.side == CI_CLIENT_END)
         return SIDE_ERROR;
 
     if (ssl->buffers.tls13CookieSecret.buffer != NULL) {
@@ -13355,11 +13355,11 @@ int wolfSSL_disable_hrr_cookie(WOLFSSL* ssl)
     }
 
     ssl->options.sendCookie = 0;
-    return WOLFSSL_SUCCESS;
-#endif /* NO_WOLFSSL_SERVER */
+    return CI_SUCCESS;
+#endif /* NO_CI_SERVER */
 }
 
-#endif /* defined(WOLFSSL_SEND_HRR_COOKIE) */
+#endif /* defined(CI_SEND_HRR_COOKIE) */
 
 #ifdef HAVE_SUPPORTED_CURVES
 /* Create a key share entry from group.
@@ -13370,15 +13370,15 @@ int wolfSSL_disable_hrr_cookie(WOLFSSL* ssl)
  * returns 0 on success, otherwise failure.
  *   for async can return WC_PENDING_E and should be called again
  */
-int wolfSSL_UseKeyShare(WOLFSSL* ssl, word16 group)
+int cI_UseKeyShare(CI* ssl, word16 group)
 {
     int ret;
 
     if (ssl == NULL)
         return BAD_FUNC_ARG;
 
-#ifdef WOLFSSL_ASYNC_CRYPT
-    ret = wolfSSL_AsyncPop(ssl, NULL);
+#ifdef CI_ASYNC_CRYPT
+    ret = cI_AsyncPop(ssl, NULL);
     if (ret != WC_NO_ERR_TRACE(WC_NO_PENDING_E)) {
         /* Check for error */
         if (ret < 0)
@@ -13386,21 +13386,21 @@ int wolfSSL_UseKeyShare(WOLFSSL* ssl, word16 group)
     }
 #endif
 
-#if defined(WOLFSSL_HAVE_KYBER)
-    if (WOLFSSL_NAMED_GROUP_IS_PQC(group)) {
+#if defined(CI_HAVE_KYBER)
+    if (CI_NAMED_GROUP_IS_PQC(group)) {
 
         if (ssl->ctx != NULL && ssl->ctx->method != NULL &&
             !IsAtLeastTLSv1_3(ssl->version)) {
             return BAD_FUNC_ARG;
         }
 
-        if (ssl->options.side == WOLFSSL_SERVER_END) {
+        if (ssl->options.side == CI_SERVER_END) {
             /* If I am the server of a KEM connection, do not do keygen because
              * I'm going to encapsulate with the client's public key. Note that
              * I might be the client and ssl->option.side has not been properly
              * set yet. In that case the KeyGen operation will be deferred to
              * connection time. */
-            return WOLFSSL_SUCCESS;
+            return CI_SUCCESS;
         }
     }
 #endif
@@ -13412,7 +13412,7 @@ int wolfSSL_UseKeyShare(WOLFSSL* ssl, word16 group)
     if (ret != 0)
         return ret;
 #endif /* NO_TLS */
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 /* Send no key share entries - use HelloRetryRequest to negotiate shared group.
@@ -13420,13 +13420,13 @@ int wolfSSL_UseKeyShare(WOLFSSL* ssl, word16 group)
  * ssl    The SSL/TLS object.
  * returns 0 on success, otherwise failure.
  */
-int wolfSSL_NoKeyShares(WOLFSSL* ssl)
+int cI_NoKeyShares(CI* ssl)
 {
     int ret;
 
     if (ssl == NULL)
         return BAD_FUNC_ARG;
-    if (ssl->options.side == WOLFSSL_SERVER_END)
+    if (ssl->options.side == CI_SERVER_END)
         return SIDE_ERROR;
 #if defined(NO_TLS)
     (void)ret;
@@ -13435,12 +13435,12 @@ int wolfSSL_NoKeyShares(WOLFSSL* ssl)
     if (ret != 0)
         return ret;
 #endif /* NO_TLS */
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 #endif
 
-#ifdef WOLFSSL_DUAL_ALG_CERTS
-int wolfSSL_UseCKS(WOLFSSL* ssl, byte *sigSpec, word16 sigSpecSz)
+#ifdef CI_DUAL_ALG_CERTS
+int cI_UseCKS(CI* ssl, byte *sigSpec, word16 sigSpecSz)
 {
     if (ssl == NULL || !IsAtLeastTLSv1_3(ssl->ctx->method->version) ||
         sigSpec == NULL || sigSpecSz == 0)
@@ -13448,10 +13448,10 @@ int wolfSSL_UseCKS(WOLFSSL* ssl, byte *sigSpec, word16 sigSpecSz)
 
     ssl->sigSpec = sigSpec;
     ssl->sigSpecSz = sigSpecSz;
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
-int wolfSSL_CTX_UseCKS(WOLFSSL_CTX* ctx, byte *sigSpec, word16 sigSpecSz)
+int cI_CTX_UseCKS(CI_CTX* ctx, byte *sigSpec, word16 sigSpecSz)
 {
     if (ctx == NULL || !IsAtLeastTLSv1_3(ctx->method->version) ||
         sigSpec == NULL || sigSpecSz == 0)
@@ -13459,20 +13459,20 @@ int wolfSSL_CTX_UseCKS(WOLFSSL_CTX* ctx, byte *sigSpec, word16 sigSpecSz)
 
     ctx->sigSpec = sigSpec;
     ctx->sigSpecSz = sigSpecSz;
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
-#endif /* WOLFSSL_DUAL_ALG_CERTS */
+#endif /* CI_DUAL_ALG_CERTS */
 
 /* Do not send a ticket after TLS v1.3 handshake for resumption.
  *
  * ctx  The SSL/TLS CTX object.
  * returns BAD_FUNC_ARG when ctx is NULL and 0 on success.
  */
-int wolfSSL_CTX_no_ticket_TLSv13(WOLFSSL_CTX* ctx)
+int cI_CTX_no_ticket_TLSv13(CI_CTX* ctx)
 {
     if (ctx == NULL || !IsAtLeastTLSv1_3(ctx->method->version))
         return BAD_FUNC_ARG;
-    if (ctx->method->side == WOLFSSL_CLIENT_END)
+    if (ctx->method->side == CI_CLIENT_END)
         return SIDE_ERROR;
 
 #ifdef HAVE_SESSION_TICKET
@@ -13488,11 +13488,11 @@ int wolfSSL_CTX_no_ticket_TLSv13(WOLFSSL_CTX* ctx)
  * returns BAD_FUNC_ARG when ssl is NULL, not using TLS v1.3, or called on
  * a client and 0 on success.
  */
-int wolfSSL_no_ticket_TLSv13(WOLFSSL* ssl)
+int cI_no_ticket_TLSv13(CI* ssl)
 {
     if (ssl == NULL || !IsAtLeastTLSv1_3(ssl->version))
         return BAD_FUNC_ARG;
-    if (ssl->options.side == WOLFSSL_CLIENT_END)
+    if (ssl->options.side == CI_CLIENT_END)
         return SIDE_ERROR;
 
 #ifdef HAVE_SESSION_TICKET
@@ -13507,7 +13507,7 @@ int wolfSSL_no_ticket_TLSv13(WOLFSSL* ssl)
  * ctx  The SSL/TLS CTX object.
  * returns BAD_FUNC_ARG when ctx is NULL and 0 on success.
  */
-int wolfSSL_CTX_no_dhe_psk(WOLFSSL_CTX* ctx)
+int cI_CTX_no_dhe_psk(CI_CTX* ctx)
 {
     if (ctx == NULL || !IsAtLeastTLSv1_3(ctx->method->version))
         return BAD_FUNC_ARG;
@@ -13525,7 +13525,7 @@ int wolfSSL_CTX_no_dhe_psk(WOLFSSL_CTX* ctx)
  * returns BAD_FUNC_ARG when ssl is NULL, or not using TLS v1.3 and 0 on
  * success.
  */
-int wolfSSL_no_dhe_psk(WOLFSSL* ssl)
+int cI_no_dhe_psk(CI* ssl)
 {
     if (ssl == NULL || !IsAtLeastTLSv1_3(ssl->version))
         return BAD_FUNC_ARG;
@@ -13543,7 +13543,7 @@ int wolfSSL_no_dhe_psk(WOLFSSL* ssl)
  * ctx  The SSL/TLS CTX object.
  * returns BAD_FUNC_ARG when ctx is NULL and 0 on success.
  */
-int wolfSSL_CTX_only_dhe_psk(WOLFSSL_CTX* ctx)
+int cI_CTX_only_dhe_psk(CI_CTX* ctx)
 {
     if (ctx == NULL || !IsAtLeastTLSv1_3(ctx->method->version))
         return BAD_FUNC_ARG;
@@ -13561,7 +13561,7 @@ int wolfSSL_CTX_only_dhe_psk(WOLFSSL_CTX* ctx)
  * returns BAD_FUNC_ARG when ssl is NULL, or not using TLS v1.3 and 0 on
  * success.
  */
-int wolfSSL_only_dhe_psk(WOLFSSL* ssl)
+int cI_only_dhe_psk(CI* ssl)
 {
     if (ssl == NULL || !IsAtLeastTLSv1_3(ssl->version))
         return BAD_FUNC_ARG;
@@ -13574,42 +13574,42 @@ int wolfSSL_only_dhe_psk(WOLFSSL* ssl)
 }
 #endif /* HAVE_SUPPORTED_CURVES */
 
-int Tls13UpdateKeys(WOLFSSL* ssl)
+int Tls13UpdateKeys(CI* ssl)
 {
     if (ssl == NULL || !IsAtLeastTLSv1_3(ssl->version))
         return BAD_FUNC_ARG;
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     /* we are already waiting for the ack of a sent key update message. We can't
-       send another one before receiving its ack. Either wolfSSL_update_keys()
+       send another one before receiving its ack. Either cI_update_keys()
        was invoked multiple times over a short period of time or we replied to a
        KeyUpdate with update request. We'll just ignore sending this
        KeyUpdate. */
-    /* TODO: add WOLFSSL_ERROR_ALREADY_IN_PROGRESS type of error here */
+    /* TODO: add CI_ERROR_ALREADY_IN_PROGRESS type of error here */
     if (ssl->options.dtls && ssl->dtls13WaitKeyUpdateAck)
         return 0;
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
     return SendTls13KeyUpdate(ssl);
 }
 
 /* Update the keys for encryption and decryption.
- * If using non-blocking I/O and WOLFSSL_ERROR_WANT_WRITE is returned then
- * calling wolfSSL_write() will have the message sent when ready.
+ * If using non-blocking I/O and CI_ERROR_WANT_WRITE is returned then
+ * calling cI_write() will have the message sent when ready.
  *
  * ssl  The SSL/TLS object.
  * returns BAD_FUNC_ARG when ssl is NULL, or not using TLS v1.3,
- * WOLFSSL_ERROR_WANT_WRITE when non-blocking I/O is not ready to write,
- * WOLFSSL_SUCCESS on success and otherwise failure.
+ * CI_ERROR_WANT_WRITE when non-blocking I/O is not ready to write,
+ * CI_SUCCESS on success and otherwise failure.
  */
-int wolfSSL_update_keys(WOLFSSL* ssl)
+int cI_update_keys(CI* ssl)
 {
     int ret;
     ret = Tls13UpdateKeys(ssl);
     if (ret == WANT_WRITE)
-        ret = WOLFSSL_ERROR_WANT_WRITE;
+        ret = CI_ERROR_WANT_WRITE;
     else if (ret == 0)
-        ret = WOLFSSL_SUCCESS;
+        ret = CI_SUCCESS;
     return ret;
 }
 
@@ -13621,7 +13621,7 @@ int wolfSSL_update_keys(WOLFSSL* ssl)
  * return  0 on success.
  * return  BAD_FUNC_ARG when ssl is NULL or not using TLS v1.3
  */
-int wolfSSL_key_update_response(WOLFSSL* ssl, int* required)
+int cI_key_update_response(CI* ssl, int* required)
 {
     if (required == NULL || ssl == NULL || !IsAtLeastTLSv1_3(ssl->version))
         return BAD_FUNC_ARG;
@@ -13631,18 +13631,18 @@ int wolfSSL_key_update_response(WOLFSSL* ssl, int* required)
     return 0;
 }
 
-#if !defined(NO_CERTS) && defined(WOLFSSL_POST_HANDSHAKE_AUTH)
+#if !defined(NO_CERTS) && defined(CI_POST_HANDSHAKE_AUTH)
 /* Allow post-handshake authentication in TLS v1.3 connections.
  *
  * ctx  The SSL/TLS CTX object.
  * returns BAD_FUNC_ARG when ctx is NULL, SIDE_ERROR when not a client and
  * 0 on success.
  */
-int wolfSSL_CTX_allow_post_handshake_auth(WOLFSSL_CTX* ctx)
+int cI_CTX_allow_post_handshake_auth(CI_CTX* ctx)
 {
     if (ctx == NULL || !IsAtLeastTLSv1_3(ctx->method->version))
         return BAD_FUNC_ARG;
-    if (ctx->method->side == WOLFSSL_SERVER_END)
+    if (ctx->method->side == CI_SERVER_END)
         return SIDE_ERROR;
 
     ctx->postHandshakeAuth = 1;
@@ -13656,11 +13656,11 @@ int wolfSSL_CTX_allow_post_handshake_auth(WOLFSSL_CTX* ctx)
  * returns BAD_FUNC_ARG when ssl is NULL, or not using TLS v1.3,
  * SIDE_ERROR when not a client and 0 on success.
  */
-int wolfSSL_allow_post_handshake_auth(WOLFSSL* ssl)
+int cI_allow_post_handshake_auth(CI* ssl)
 {
     if (ssl == NULL || !IsAtLeastTLSv1_3(ssl->version))
         return BAD_FUNC_ARG;
-    if (ssl->options.side == WOLFSSL_SERVER_END)
+    if (ssl->options.side == CI_SERVER_END)
         return SIDE_ERROR;
 
     ssl->options.postHandshakeAuth = 1;
@@ -13674,17 +13674,17 @@ int wolfSSL_allow_post_handshake_auth(WOLFSSL* ssl)
  *
  * ssl  SSL/TLS object.
  */
-int wolfSSL_request_certificate(WOLFSSL* ssl)
+int cI_request_certificate(CI* ssl)
 {
     int         ret;
-#ifndef NO_WOLFSSL_SERVER
+#ifndef NO_CI_SERVER
     CertReqCtx* certReqCtx;
 #endif
 
     if (ssl == NULL || !IsAtLeastTLSv1_3(ssl->version))
         return BAD_FUNC_ARG;
-#ifndef NO_WOLFSSL_SERVER
-    if (ssl->options.side == WOLFSSL_CLIENT_END)
+#ifndef NO_CI_SERVER
+    if (ssl->options.side == CI_CLIENT_END)
         return SIDE_ERROR;
     if (ssl->options.handShakeState != HANDSHAKE_DONE)
         return NOT_READY_ERROR;
@@ -13708,18 +13708,18 @@ int wolfSSL_request_certificate(WOLFSSL* ssl)
 
     ret = SendTls13CertificateRequest(ssl, &certReqCtx->ctx, certReqCtx->len);
     if (ret == WANT_WRITE)
-        ret = WOLFSSL_ERROR_WANT_WRITE;
+        ret = CI_ERROR_WANT_WRITE;
     else if (ret == 0)
-        ret = WOLFSSL_SUCCESS;
+        ret = CI_SUCCESS;
 #else
     ret = SIDE_ERROR;
 #endif
 
     return ret;
 }
-#endif /* !NO_CERTS && WOLFSSL_POST_HANDSHAKE_AUTH */
+#endif /* !NO_CERTS && CI_POST_HANDSHAKE_AUTH */
 
-#if !defined(WOLFSSL_NO_SERVER_GROUPS_EXT)
+#if !defined(CI_NO_SERVER_GROUPS_EXT)
 /* Get the preferred key exchange group.
  *
  * ssl  The SSL/TLS object.
@@ -13727,12 +13727,12 @@ int wolfSSL_request_certificate(WOLFSSL* ssl)
  * SIDE_ERROR when not a client, NOT_READY_ERROR when handshake not complete
  * and group number on success.
  */
-int wolfSSL_preferred_group(WOLFSSL* ssl)
+int cI_preferred_group(CI* ssl)
 {
     if (ssl == NULL || !IsAtLeastTLSv1_3(ssl->version))
         return BAD_FUNC_ARG;
-#ifndef NO_WOLFSSL_CLIENT
-    if (ssl->options.side == WOLFSSL_SERVER_END)
+#ifndef NO_CI_CLIENT
+    if (ssl->options.side == CI_SERVER_END)
         return SIDE_ERROR;
     if (ssl->options.handShakeState != HANDSHAKE_DONE)
         return NOT_READY_ERROR;
@@ -13756,10 +13756,10 @@ int wolfSSL_preferred_group(WOLFSSL* ssl)
  * @param [in, out] ctx  SSL/TLS context object.
  * @param [in]      cb   Client PSK callback passed a cipher suite.
  */
-void wolfSSL_CTX_set_psk_client_cs_callback(WOLFSSL_CTX* ctx,
+void cI_CTX_set_psk_client_cs_callback(CI_CTX* ctx,
                                             wc_psk_client_cs_callback cb)
 {
-    WOLFSSL_ENTER("wolfSSL_CTX_set_psk_client_cs_callback");
+    CI_ENTER("cI_CTX_set_psk_client_cs_callback");
 
     if (ctx == NULL)
         return;
@@ -13774,13 +13774,13 @@ void wolfSSL_CTX_set_psk_client_cs_callback(WOLFSSL_CTX* ctx,
  * @param [in, out] ssl  SSL/TLS object.
  * @param [in]      cb   Client PSK callback passed a cipher suite.
  */
-void wolfSSL_set_psk_client_cs_callback(WOLFSSL* ssl,
+void cI_set_psk_client_cs_callback(CI* ssl,
                                         wc_psk_client_cs_callback cb)
 {
     byte haveRSA = 1;
     int  keySz   = 0;
 
-    WOLFSSL_ENTER("wolfSSL_set_psk_client_cs_callback");
+    CI_ENTER("cI_set_psk_client_cs_callback");
 
     if (ssl == NULL)
         return;
@@ -13809,10 +13809,10 @@ void wolfSSL_set_psk_client_cs_callback(WOLFSSL* ssl,
  * @param [in, out] ctx  SSL/TLS context object.
  * @param [in]      cb   Client PSK callback returning cipher suite.
  */
-void wolfSSL_CTX_set_psk_client_tls13_callback(WOLFSSL_CTX* ctx,
+void cI_CTX_set_psk_client_tls13_callback(CI_CTX* ctx,
                                                wc_psk_client_tls13_callback cb)
 {
-    WOLFSSL_ENTER("wolfSSL_CTX_set_psk_client_tls13_callback");
+    CI_ENTER("cI_CTX_set_psk_client_tls13_callback");
 
     if (ctx == NULL)
         return;
@@ -13827,13 +13827,13 @@ void wolfSSL_CTX_set_psk_client_tls13_callback(WOLFSSL_CTX* ctx,
  * @param [in, out] ssl  SSL/TLS object.
  * @param [in]      cb   Client PSK callback returning cipher suite.
  */
-void wolfSSL_set_psk_client_tls13_callback(WOLFSSL* ssl,
+void cI_set_psk_client_tls13_callback(CI* ssl,
                                            wc_psk_client_tls13_callback cb)
 {
     byte haveRSA = 1;
     int  keySz   = 0;
 
-    WOLFSSL_ENTER("wolfSSL_set_psk_client_tls13_callback");
+    CI_ENTER("cI_set_psk_client_tls13_callback");
 
     if (ssl == NULL)
         return;
@@ -13862,10 +13862,10 @@ void wolfSSL_set_psk_client_tls13_callback(WOLFSSL* ssl,
  * @param [in, out] ctx  SSL/TLS context object.
  * @param [in]      cb   Server PSK callback returning cipher suite.
  */
-void wolfSSL_CTX_set_psk_server_tls13_callback(WOLFSSL_CTX* ctx,
+void cI_CTX_set_psk_server_tls13_callback(CI_CTX* ctx,
                                                wc_psk_server_tls13_callback cb)
 {
-    WOLFSSL_ENTER("wolfSSL_CTX_set_psk_server_tls13_callback");
+    CI_ENTER("cI_CTX_set_psk_server_tls13_callback");
     if (ctx == NULL)
         return;
     ctx->havePSK = 1;
@@ -13878,13 +13878,13 @@ void wolfSSL_CTX_set_psk_server_tls13_callback(WOLFSSL_CTX* ctx,
  * @param [in, out] ssl  SSL/TLS object.
  * @param [in]      cb   Server PSK callback returning cipher suite.
  */
-void wolfSSL_set_psk_server_tls13_callback(WOLFSSL* ssl,
+void cI_set_psk_server_tls13_callback(CI* ssl,
                                            wc_psk_server_tls13_callback cb)
 {
     byte haveRSA = 1;
     int  keySz   = 0;
 
-    WOLFSSL_ENTER("wolfSSL_set_psk_server_tls13_callback");
+    CI_ENTER("cI_set_psk_server_tls13_callback");
     if (ssl == NULL)
         return;
 
@@ -13913,12 +13913,12 @@ void wolfSSL_set_psk_server_tls13_callback(WOLFSSL* ssl,
  * @return  Name of cipher suite.
  * @return  NULL on failure.
  */
-const char* wolfSSL_get_cipher_name_by_hash(WOLFSSL* ssl, const char* hash)
+const char* cI_get_cipher_name_by_hash(CI* ssl, const char* hash)
 {
     const char* name = NULL;
     byte mac = no_mac;
     int i;
-    const Suites* suites = WOLFSSL_SUITES(ssl);
+    const Suites* suites = CI_SUITES(ssl);
 
     if (XSTRCMP(hash, "SHA256") == 0) {
         mac = sha256_mac;
@@ -13940,52 +13940,52 @@ const char* wolfSSL_get_cipher_name_by_hash(WOLFSSL* ssl, const char* hash)
 #endif /* !NO_PSK */
 
 
-#ifndef NO_WOLFSSL_SERVER
+#ifndef NO_CI_SERVER
 
 /* The server accepting a connection from a client.
  * The protocol version is expecting to be TLS v1.3.
  * If the client downgrades, and older versions of the protocol are compiled
- * in, the server will fallback to wolfSSL_accept().
+ * in, the server will fallback to cI_accept().
  * Please see note at top of README if you get an error from accept.
  *
  * ssl  The SSL/TLS object.
- * returns WOLFSSL_SUCCESS on successful handshake, WOLFSSL_FATAL_ERROR when
+ * returns CI_SUCCESS on successful handshake, CI_FATAL_ERROR when
  * unrecoverable error occurs and 0 otherwise.
- * For more error information use wolfSSL_get_error().
+ * For more error information use cI_get_error().
  */
-int wolfSSL_accept_TLSv13(WOLFSSL* ssl)
+int cI_accept_TLSv13(CI* ssl)
 {
 #if !defined(NO_CERTS) && (defined(HAVE_SESSION_TICKET) || !defined(NO_PSK))
     word16 havePSK = 0;
 #endif
     int ret = 0;
 
-    WOLFSSL_ENTER("wolfSSL_accept_TLSv13");
+    CI_ENTER("cI_accept_TLSv13");
 
 #ifdef HAVE_ERRNO_H
     errno = 0;
 #endif
 
     if (ssl == NULL)
-        return WOLFSSL_FATAL_ERROR;
+        return CI_FATAL_ERROR;
 
 #if !defined(NO_CERTS) && (defined(HAVE_SESSION_TICKET) || !defined(NO_PSK))
     havePSK = ssl->options.havePSK;
 #endif
 
-    if (ssl->options.side != WOLFSSL_SERVER_END) {
+    if (ssl->options.side != CI_SERVER_END) {
         ssl->error = SIDE_ERROR;
-        WOLFSSL_ERROR(ssl->error);
-        return WOLFSSL_FATAL_ERROR;
+        CI_ERROR(ssl->error);
+        return CI_FATAL_ERROR;
     }
 
-    /* make sure this wolfSSL object has arrays and rng setup. Protects
-     * case where the WOLFSSL object is re-used via wolfSSL_clear() */
+    /* make sure this cI object has arrays and rng setup. Protects
+     * case where the CI object is re-used via cI_clear() */
     if ((ret = ReinitSSL(ssl, ssl->ctx, 0)) != 0) {
         return ret;
     }
 
-#ifdef WOLFSSL_DTLS
+#ifdef CI_DTLS
     if (ssl->version.major == DTLS_MAJOR) {
         ssl->options.dtls   = 1;
         if (!IsDtlsNotSctpMode(ssl) || !ssl->options.sendCookie)
@@ -13993,7 +13993,7 @@ int wolfSSL_accept_TLSv13(WOLFSSL* ssl)
     }
 #endif
 
-#ifdef WOLFSSL_WOLFSENTRY_HOOKS
+#ifdef CI_WOLFSENTRY_HOOKS
     if ((ssl->AcceptFilter != NULL) &&
             ((ssl->options.acceptState == TLS13_ACCEPT_BEGIN)
 #ifdef HAVE_SECURE_RENEGOTIATION
@@ -14001,16 +14001,16 @@ int wolfSSL_accept_TLSv13(WOLFSSL* ssl)
 #endif
                 ))
     {
-        wolfSSL_netfilter_decision_t res;
+        cI_netfilter_decision_t res;
         if ((ssl->AcceptFilter(ssl, ssl->AcceptFilter_arg, &res) ==
-             WOLFSSL_SUCCESS) &&
-            (res == WOLFSSL_NETFILTER_REJECT)) {
+             CI_SUCCESS) &&
+            (res == CI_NETFILTER_REJECT)) {
             ssl->error = SOCKET_FILTERED_E;
-            WOLFSSL_ERROR(ssl->error);
-            return WOLFSSL_FATAL_ERROR;
+            CI_ERROR(ssl->error);
+            return CI_FATAL_ERROR;
         }
     }
-#endif /* WOLFSSL_WOLFSENTRY_HOOKS */
+#endif /* CI_WOLFSENTRY_HOOKS */
 
 #ifndef NO_CERTS
 #if defined(HAVE_SESSION_TICKET) || !defined(NO_PSK)
@@ -14018,9 +14018,9 @@ int wolfSSL_accept_TLSv13(WOLFSSL* ssl)
 #endif
     {
     #if defined(OPENSSL_ALL) || defined(OPENSSL_EXTRA) || \
-        defined(WOLFSSL_NGINX) || defined (WOLFSSL_HAPROXY)
+        defined(CI_NGINX) || defined (CI_HAPROXY)
         if (ssl->ctx->certSetupCb != NULL) {
-            WOLFSSL_MSG("CertSetupCb set. server cert and "
+            CI_MSG("CertSetupCb set. server cert and "
                         "key not checked");
         }
         else
@@ -14029,10 +14029,10 @@ int wolfSSL_accept_TLSv13(WOLFSSL* ssl)
             if (!ssl->buffers.certificate ||
                 !ssl->buffers.certificate->buffer) {
 
-                WOLFSSL_MSG("accept error: server cert required");
+                CI_MSG("accept error: server cert required");
                 ssl->error = NO_PRIVATE_KEY;
-                WOLFSSL_ERROR(ssl->error);
-                return WOLFSSL_FATAL_ERROR;
+                CI_ERROR(ssl->error);
+                return CI_FATAL_ERROR;
             }
 
             if (!ssl->buffers.key || !ssl->buffers.key->buffer) {
@@ -14040,18 +14040,18 @@ int wolfSSL_accept_TLSv13(WOLFSSL* ssl)
             #ifdef WOLF_PRIVATE_KEY_ID
                 if (ssl->devId != INVALID_DEVID
                 #ifdef HAVE_PK_CALLBACKS
-                    || wolfSSL_CTX_IsPrivatePkSet(ssl->ctx)
+                    || cI_CTX_IsPrivatePkSet(ssl->ctx)
                 #endif
                 ) {
-                    WOLFSSL_MSG("Allowing no server private key (external)");
+                    CI_MSG("Allowing no server private key (external)");
                 }
                 else
             #endif
                 {
-                    WOLFSSL_MSG("accept error: server key required");
+                    CI_MSG("accept error: server key required");
                     ssl->error = NO_PRIVATE_KEY;
-                    WOLFSSL_ERROR(ssl->error);
-                    return WOLFSSL_FATAL_ERROR;
+                    CI_ERROR(ssl->error);
+                    return CI_FATAL_ERROR;
                 }
             }
         }
@@ -14059,7 +14059,7 @@ int wolfSSL_accept_TLSv13(WOLFSSL* ssl)
 #endif /* NO_CERTS */
 
     if (ssl->buffers.outputBuffer.length > 0
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
         /* do not send buffered or advance state if last error was an
             async pending operation */
         && ssl->error != WC_PENDING_E
@@ -14083,59 +14083,59 @@ int wolfSSL_accept_TLSv13(WOLFSSL* ssl)
                 ssl->options.acceptState == TLS13_ACCEPT_FINISHED_SENT ||
                 ssl->options.acceptState == TLS13_ACCEPT_FINISHED_DONE);
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
         if (ssl->options.dtls)
             advanceState = advanceState && !ssl->dtls13SendingFragments
                 && !ssl->dtls13SendingAckOrRtx;
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
         ret = SendBuffered(ssl);
         if (ret == 0) {
             if (ssl->fragOffset == 0 && !ssl->options.buildingMsg) {
                 if (advanceState) {
                     ssl->options.acceptState++;
-                    WOLFSSL_MSG("accept state: "
+                    CI_MSG("accept state: "
                                 "Advanced from last buffered fragment send");
-#ifdef WOLFSSL_ASYNC_IO
+#ifdef CI_ASYNC_IO
                     FreeAsyncCtx(ssl, 0);
 #endif
                 }
             }
             else {
-                WOLFSSL_MSG("accept state: "
+                CI_MSG("accept state: "
                             "Not advanced, more fragments to send");
             }
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
             if (ssl->options.dtls)
                 ssl->dtls13SendingAckOrRtx = 0;
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
         }
         else {
             ssl->error = ret;
-            WOLFSSL_ERROR(ssl->error);
-            return WOLFSSL_FATAL_ERROR;
+            CI_ERROR(ssl->error);
+            return CI_FATAL_ERROR;
         }
     }
 
     ret = RetrySendAlert(ssl);
     if (ret != 0) {
         ssl->error = ret;
-        WOLFSSL_ERROR(ssl->error);
-        return WOLFSSL_FATAL_ERROR;
+        CI_ERROR(ssl->error);
+        return CI_FATAL_ERROR;
     }
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ssl->options.dtls && ssl->dtls13SendingFragments) {
         if ((ssl->error = Dtls13FragmentsContinue(ssl)) != 0) {
-                WOLFSSL_ERROR(ssl->error);
-                return WOLFSSL_FATAL_ERROR;
+                CI_ERROR(ssl->error);
+                return CI_FATAL_ERROR;
         }
 
         /* we sent all the fragments. Advance state. */
         ssl->options.acceptState++;
     }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
     switch (ssl->options.acceptState) {
 
@@ -14147,25 +14147,25 @@ int wolfSSL_accept_TLSv13(WOLFSSL* ssl)
 
             while (ssl->options.clientState < CLIENT_HELLO_COMPLETE) {
                 if ((ssl->error = ProcessReply(ssl)) < 0) {
-                    WOLFSSL_ERROR(ssl->error);
-                    return WOLFSSL_FATAL_ERROR;
+                    CI_ERROR(ssl->error);
+                    return CI_FATAL_ERROR;
                 }
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
                 if (ssl->options.dtls) {
                     if ((ssl->error = Dtls13DoScheduledWork(ssl)) < 0) {
-                        WOLFSSL_ERROR(ssl->error);
-                        return WOLFSSL_FATAL_ERROR;
+                        CI_ERROR(ssl->error);
+                        return CI_FATAL_ERROR;
                     }
                 }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
             }
 
             ssl->options.acceptState = TLS13_ACCEPT_CLIENT_HELLO_DONE;
-            WOLFSSL_MSG("accept state ACCEPT_CLIENT_HELLO_DONE");
+            CI_MSG("accept state ACCEPT_CLIENT_HELLO_DONE");
             if (!IsAtLeastTLSv1_3(ssl->version))
-                return wolfSSL_accept(ssl);
+                return cI_accept(ssl);
             FALL_THROUGH;
 
         case TLS13_ACCEPT_CLIENT_HELLO_DONE :
@@ -14173,30 +14173,30 @@ int wolfSSL_accept_TLSv13(WOLFSSL* ssl)
                                           SERVER_HELLO_RETRY_REQUEST_COMPLETE) {
                 if ((ssl->error = SendTls13ServerHello(ssl,
                                                    hello_retry_request)) != 0) {
-                    WOLFSSL_ERROR(ssl->error);
-                    return WOLFSSL_FATAL_ERROR;
+                    CI_ERROR(ssl->error);
+                    return CI_FATAL_ERROR;
                 }
             }
 
             ssl->options.acceptState = TLS13_ACCEPT_HELLO_RETRY_REQUEST_DONE;
-            WOLFSSL_MSG("accept state ACCEPT_HELLO_RETRY_REQUEST_DONE");
+            CI_MSG("accept state ACCEPT_HELLO_RETRY_REQUEST_DONE");
             FALL_THROUGH;
 
         case TLS13_ACCEPT_HELLO_RETRY_REQUEST_DONE :
-    #ifdef WOLFSSL_TLS13_MIDDLEBOX_COMPAT
+    #ifdef CI_TLS13_MIDDLEBOX_COMPAT
             if (!ssl->options.dtls && ssl->options.tls13MiddleBoxCompat
                 && ssl->options.serverState ==
                                           SERVER_HELLO_RETRY_REQUEST_COMPLETE) {
                 if ((ssl->error = SendChangeCipher(ssl)) != 0) {
-                    WOLFSSL_ERROR(ssl->error);
-                    return WOLFSSL_FATAL_ERROR;
+                    CI_ERROR(ssl->error);
+                    return CI_FATAL_ERROR;
                 }
                 ssl->options.sentChangeCipher = 1;
                 ssl->options.serverState = SERVER_HELLO_RETRY_REQUEST_COMPLETE;
             }
     #endif
             ssl->options.acceptState = TLS13_ACCEPT_FIRST_REPLY_DONE;
-            WOLFSSL_MSG("accept state ACCEPT_FIRST_REPLY_DONE");
+            CI_MSG("accept state ACCEPT_FIRST_REPLY_DONE");
             FALL_THROUGH;
 
         case TLS13_ACCEPT_FIRST_REPLY_DONE :
@@ -14205,50 +14205,50 @@ int wolfSSL_accept_TLSv13(WOLFSSL* ssl)
                 ssl->options.clientState = CLIENT_HELLO_RETRY;
                 while (ssl->options.clientState < CLIENT_HELLO_COMPLETE) {
                     if ((ssl->error = ProcessReply(ssl)) < 0) {
-                        WOLFSSL_ERROR(ssl->error);
-                        return WOLFSSL_FATAL_ERROR;
+                        CI_ERROR(ssl->error);
+                        return CI_FATAL_ERROR;
                     }
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
                 if (ssl->options.dtls) {
                     if ((ssl->error = Dtls13DoScheduledWork(ssl)) < 0) {
-                        WOLFSSL_ERROR(ssl->error);
-                        return WOLFSSL_FATAL_ERROR;
+                        CI_ERROR(ssl->error);
+                        return CI_FATAL_ERROR;
                     }
                 }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
                 }
             }
 
             ssl->options.acceptState = TLS13_ACCEPT_SECOND_REPLY_DONE;
-            WOLFSSL_MSG("accept state ACCEPT_SECOND_REPLY_DONE");
+            CI_MSG("accept state ACCEPT_SECOND_REPLY_DONE");
             FALL_THROUGH;
 
         case TLS13_ACCEPT_SECOND_REPLY_DONE :
 
             if ((ssl->error = SendTls13ServerHello(ssl, server_hello)) != 0) {
-                WOLFSSL_ERROR(ssl->error);
-                return WOLFSSL_FATAL_ERROR;
+                CI_ERROR(ssl->error);
+                return CI_FATAL_ERROR;
             }
             ssl->options.acceptState = TLS13_SERVER_HELLO_SENT;
-            WOLFSSL_MSG("accept state SERVER_HELLO_SENT");
+            CI_MSG("accept state SERVER_HELLO_SENT");
             FALL_THROUGH;
 
         case TLS13_SERVER_HELLO_SENT :
-    #if defined(WOLFSSL_TLS13_MIDDLEBOX_COMPAT)
+    #if defined(CI_TLS13_MIDDLEBOX_COMPAT)
             if (!ssl->options.dtls && ssl->options.tls13MiddleBoxCompat
                           && !ssl->options.sentChangeCipher && !ssl->options.dtls) {
                 if ((ssl->error = SendChangeCipher(ssl)) != 0) {
-                    WOLFSSL_ERROR(ssl->error);
-                    return WOLFSSL_FATAL_ERROR;
+                    CI_ERROR(ssl->error);
+                    return CI_FATAL_ERROR;
                 }
                 ssl->options.sentChangeCipher = 1;
             }
     #endif
 
             ssl->options.acceptState = TLS13_ACCEPT_THIRD_REPLY_DONE;
-            WOLFSSL_MSG("accept state ACCEPT_THIRD_REPLY_DONE");
+            CI_MSG("accept state ACCEPT_THIRD_REPLY_DONE");
             FALL_THROUGH;
 
         case TLS13_ACCEPT_THIRD_REPLY_DONE :
@@ -14259,30 +14259,30 @@ int wolfSSL_accept_TLSv13(WOLFSSL* ssl)
             {
                 ssl->error = TLSX_KeyShare_DeriveSecret(ssl);
                 if (ssl->error != 0)
-                    return WOLFSSL_FATAL_ERROR;
+                    return CI_FATAL_ERROR;
             }
     #endif
 
             if ((ssl->error = SendTls13EncryptedExtensions(ssl)) != 0) {
-                WOLFSSL_ERROR(ssl->error);
-                return WOLFSSL_FATAL_ERROR;
+                CI_ERROR(ssl->error);
+                return CI_FATAL_ERROR;
             }
             ssl->options.acceptState = TLS13_SERVER_EXTENSIONS_SENT;
-            WOLFSSL_MSG("accept state SERVER_EXTENSIONS_SENT");
+            CI_MSG("accept state SERVER_EXTENSIONS_SENT");
             FALL_THROUGH;
 
         case TLS13_SERVER_EXTENSIONS_SENT :
 #ifndef NO_CERTS
             if (!ssl->options.resuming) {
                 if (ssl->options.verifyPeer
-    #ifdef WOLFSSL_POST_HANDSHAKE_AUTH
+    #ifdef CI_POST_HANDSHAKE_AUTH
                     && !ssl->options.verifyPostHandshake
     #endif
                    ) {
                     ssl->error = SendTls13CertificateRequest(ssl, NULL, 0);
                     if (ssl->error != 0) {
-                        WOLFSSL_ERROR(ssl->error);
-                        return WOLFSSL_FATAL_ERROR;
+                        CI_ERROR(ssl->error);
+                        return CI_FATAL_ERROR;
                     }
                 }
                 else {
@@ -14292,20 +14292,20 @@ int wolfSSL_accept_TLSv13(WOLFSSL* ssl)
             }
 #endif
             ssl->options.acceptState = TLS13_CERT_REQ_SENT;
-            WOLFSSL_MSG("accept state CERT_REQ_SENT");
+            CI_MSG("accept state CERT_REQ_SENT");
             FALL_THROUGH;
 
         case TLS13_CERT_REQ_SENT :
 #ifndef NO_CERTS
             if (!ssl->options.resuming && ssl->options.sendVerify) {
                 if ((ssl->error = SendTls13Certificate(ssl)) != 0) {
-                    WOLFSSL_ERROR(ssl->error);
-                    return WOLFSSL_FATAL_ERROR;
+                    CI_ERROR(ssl->error);
+                    return CI_FATAL_ERROR;
                 }
             }
 #endif
             ssl->options.acceptState = TLS13_CERT_SENT;
-            WOLFSSL_MSG("accept state CERT_SENT");
+            CI_MSG("accept state CERT_SENT");
             FALL_THROUGH;
 
         case TLS13_CERT_SENT :
@@ -14314,67 +14314,67 @@ int wolfSSL_accept_TLSv13(WOLFSSL* ssl)
      defined(HAVE_DILITHIUM))
             if (!ssl->options.resuming && ssl->options.sendVerify) {
                 if ((ssl->error = SendTls13CertificateVerify(ssl)) != 0) {
-                    WOLFSSL_ERROR(ssl->error);
-                    return WOLFSSL_FATAL_ERROR;
+                    CI_ERROR(ssl->error);
+                    return CI_FATAL_ERROR;
                 }
             }
 #endif
             ssl->options.acceptState = TLS13_CERT_VERIFY_SENT;
-            WOLFSSL_MSG("accept state CERT_VERIFY_SENT");
+            CI_MSG("accept state CERT_VERIFY_SENT");
             FALL_THROUGH;
 
         case TLS13_CERT_VERIFY_SENT :
             if ((ssl->error = SendTls13Finished(ssl)) != 0) {
-                WOLFSSL_ERROR(ssl->error);
-                return WOLFSSL_FATAL_ERROR;
+                CI_ERROR(ssl->error);
+                return CI_FATAL_ERROR;
             }
 
             ssl->options.acceptState = TLS13_ACCEPT_FINISHED_SENT;
-            WOLFSSL_MSG("accept state ACCEPT_FINISHED_SENT");
-#ifdef WOLFSSL_EARLY_DATA
+            CI_MSG("accept state ACCEPT_FINISHED_SENT");
+#ifdef CI_EARLY_DATA
             if (ssl->earlyData != no_early_data) {
                 ssl->options.handShakeState = SERVER_FINISHED_COMPLETE;
-                return WOLFSSL_SUCCESS;
+                return CI_SUCCESS;
             }
 #endif
             FALL_THROUGH;
 
         case TLS13_ACCEPT_FINISHED_SENT :
 #ifdef HAVE_SESSION_TICKET
-    #ifdef WOLFSSL_TLS13_TICKET_BEFORE_FINISHED
+    #ifdef CI_TLS13_TICKET_BEFORE_FINISHED
             if (!ssl->options.verifyPeer && !ssl->options.noTicketTls13 &&
                                                 ssl->ctx->ticketEncCb != NULL) {
                 if ((ssl->error = SendTls13NewSessionTicket(ssl)) != 0) {
-                    WOLFSSL_ERROR(ssl->error);
-                    return WOLFSSL_FATAL_ERROR;
+                    CI_ERROR(ssl->error);
+                    return CI_FATAL_ERROR;
                 }
                 ssl->options.ticketsSent = 1;
             }
     #endif
 #endif /* HAVE_SESSION_TICKET */
             ssl->options.acceptState = TLS13_PRE_TICKET_SENT;
-            WOLFSSL_MSG("accept state  TICKET_SENT");
+            CI_MSG("accept state  TICKET_SENT");
             FALL_THROUGH;
 
         case TLS13_PRE_TICKET_SENT :
             while (ssl->options.clientState < CLIENT_FINISHED_COMPLETE) {
                 if ( (ssl->error = ProcessReply(ssl)) < 0) {
-                        WOLFSSL_ERROR(ssl->error);
-                        return WOLFSSL_FATAL_ERROR;
+                        CI_ERROR(ssl->error);
+                        return CI_FATAL_ERROR;
                     }
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
                 if (ssl->options.dtls) {
                     if ((ssl->error = Dtls13DoScheduledWork(ssl)) < 0) {
-                        WOLFSSL_ERROR(ssl->error);
-                        return WOLFSSL_FATAL_ERROR;
+                        CI_ERROR(ssl->error);
+                        return CI_FATAL_ERROR;
                     }
                 }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
             }
 
             ssl->options.acceptState = TLS13_ACCEPT_FINISHED_DONE;
-            WOLFSSL_MSG("accept state ACCEPT_FINISHED_DONE");
+            CI_MSG("accept state ACCEPT_FINISHED_DONE");
             FALL_THROUGH;
 
         case TLS13_ACCEPT_FINISHED_DONE :
@@ -14382,7 +14382,7 @@ int wolfSSL_accept_TLSv13(WOLFSSL* ssl)
              * received and not failing when not received then peer auth good.
              */
             if (!ssl->options.resuming && ssl->options.verifyPeer &&
-        #ifdef WOLFSSL_POST_HANDSHAKE_AUTH
+        #ifdef CI_POST_HANDSHAKE_AUTH
                 !ssl->options.verifyPostHandshake &&
         #endif
                 !ssl->options.havePeerCert && !ssl->options.failNoCert) {
@@ -14390,16 +14390,16 @@ int wolfSSL_accept_TLSv13(WOLFSSL* ssl)
             }
             /* SERVER: check peer authentication. */
             if (!ssl->options.peerAuthGood) {
-                WOLFSSL_MSG("Client authentication did not happen");
-                return WOLFSSL_FATAL_ERROR;
+                CI_MSG("Client authentication did not happen");
+                return CI_FATAL_ERROR;
             }
 #ifdef HAVE_SESSION_TICKET
             while (ssl->options.ticketsSent < ssl->options.maxTicketTls13) {
                 if (!ssl->options.noTicketTls13 && ssl->ctx->ticketEncCb
                         != NULL) {
                     if ((ssl->error = SendTls13NewSessionTicket(ssl)) != 0) {
-                        WOLFSSL_ERROR(ssl->error);
-                        return WOLFSSL_FATAL_ERROR;
+                        CI_ERROR(ssl->error);
+                        return CI_FATAL_ERROR;
                     }
                 }
                 ssl->options.ticketsSent++;
@@ -14411,7 +14411,7 @@ int wolfSSL_accept_TLSv13(WOLFSSL* ssl)
             }
 #endif /* HAVE_SESSION_TICKET */
             ssl->options.acceptState = TLS13_TICKET_SENT;
-            WOLFSSL_MSG("accept state TICKET_SENT");
+            CI_MSG("accept state TICKET_SENT");
             FALL_THROUGH;
 
         case TLS13_TICKET_SENT :
@@ -14420,8 +14420,8 @@ int wolfSSL_accept_TLSv13(WOLFSSL* ssl)
                 int cbret = ssl->hsDoneCb(ssl, ssl->hsDoneCtx);
                 if (cbret < 0) {
                     ssl->error = cbret;
-                    WOLFSSL_MSG("HandShake Done Cb don't continue error");
-                    return WOLFSSL_FATAL_ERROR;
+                    CI_MSG("HandShake Done Cb don't continue error");
+                    return CI_FATAL_ERROR;
                 }
             }
 #endif /* NO_HANDSHAKE_DONE_CB */
@@ -14430,24 +14430,24 @@ int wolfSSL_accept_TLSv13(WOLFSSL* ssl)
                 FreeHandshakeResources(ssl);
             }
 
-#if defined(WOLFSSL_ASYNC_IO) && !defined(WOLFSSL_ASYNC_CRYPT)
+#if defined(CI_ASYNC_IO) && !defined(CI_ASYNC_CRYPT)
             /* Free the remaining async context if not using it for crypto */
             FreeAsyncCtx(ssl, 1);
 #endif
 
             ssl->error = 0; /* clear the error */
 
-            WOLFSSL_LEAVE("wolfSSL_accept", WOLFSSL_SUCCESS);
-            return WOLFSSL_SUCCESS;
+            CI_LEAVE("cI_accept", CI_SUCCESS);
+            return CI_SUCCESS;
 
         default :
-            WOLFSSL_MSG("Unknown accept state ERROR");
-            return WOLFSSL_FATAL_ERROR;
+            CI_MSG("Unknown accept state ERROR");
+            return CI_FATAL_ERROR;
     }
 }
 #endif
 
-#if !defined(NO_WOLFSSL_SERVER) && defined(HAVE_SESSION_TICKET)
+#if !defined(NO_CI_SERVER) && defined(HAVE_SESSION_TICKET)
 /* Server sends a session ticket to the peer.
  *
  * RFC 8446, section 4.6.1, para 1.
@@ -14456,29 +14456,29 @@ int wolfSSL_accept_TLSv13(WOLFSSL* ssl)
  * returns BAD_FUNC_ARG when ssl is NULL, or not using TLS v1.3,
  *         SIDE_ERROR when not a server,
  *         NOT_READY_ERROR when handshake not complete,
- *         WOLFSSL_FATAL_ERROR when creating or sending message fails, and
- *         WOLFSSL_SUCCESS on success.
+ *         CI_FATAL_ERROR when creating or sending message fails, and
+ *         CI_SUCCESS on success.
  */
-int wolfSSL_send_SessionTicket(WOLFSSL* ssl)
+int cI_send_SessionTicket(CI* ssl)
 {
     if (ssl == NULL || !IsAtLeastTLSv1_3(ssl->version))
         return BAD_FUNC_ARG;
-    if (ssl->options.side == WOLFSSL_CLIENT_END)
+    if (ssl->options.side == CI_CLIENT_END)
         return SIDE_ERROR;
     if (ssl->options.handShakeState != HANDSHAKE_DONE)
         return NOT_READY_ERROR;
 
     if ((ssl->error = SendTls13NewSessionTicket(ssl)) != 0) {
-        WOLFSSL_ERROR(ssl->error);
-        return WOLFSSL_FATAL_ERROR;
+        CI_ERROR(ssl->error);
+        return CI_FATAL_ERROR;
     }
     ssl->options.ticketsSent++;
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 #endif
 
-#ifdef WOLFSSL_EARLY_DATA
+#ifdef CI_EARLY_DATA
 /* Sets the maximum amount of early data that can be seen by server when using
  * session tickets for resumption.
  * A value of zero indicates no early data is to be sent by client using session
@@ -14489,18 +14489,18 @@ int wolfSSL_send_SessionTicket(WOLFSSL* ssl)
  * returns BAD_FUNC_ARG when ctx is NULL, SIDE_ERROR when not a server and
  * 0 on success.
  */
-int wolfSSL_CTX_set_max_early_data(WOLFSSL_CTX* ctx, unsigned int sz)
+int cI_CTX_set_max_early_data(CI_CTX* ctx, unsigned int sz)
 {
     if (ctx == NULL || !IsAtLeastTLSv1_3(ctx->method->version))
         return BAD_FUNC_ARG;
-    if (ctx->method->side == WOLFSSL_CLIENT_END)
+    if (ctx->method->side == CI_CLIENT_END)
         return SIDE_ERROR;
 
     ctx->maxEarlyDataSz = sz;
 
-#if defined(OPENSSL_EXTRA) || defined(WOLFSSL_ERROR_CODE_OPENSSL)
+#if defined(OPENSSL_EXTRA) || defined(CI_ERROR_CODE_OPENSSL)
     /* 1 on success in OpenSSL*/
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 #else
     return 0;
 #endif
@@ -14518,15 +14518,15 @@ int wolfSSL_CTX_set_max_early_data(WOLFSSL_CTX* ctx, unsigned int sz)
  * returns BAD_FUNC_ARG when ssl is NULL, or not using TLS v1.3,
  * and 0 on success.
  */
-int wolfSSL_set_max_early_data(WOLFSSL* ssl, unsigned int sz)
+int cI_set_max_early_data(CI* ssl, unsigned int sz)
 {
     if (ssl == NULL || !IsAtLeastTLSv1_3(ssl->version))
         return BAD_FUNC_ARG;
 
     ssl->options.maxEarlyDataSz = sz;
-#if defined(OPENSSL_EXTRA) || defined(WOLFSSL_ERROR_CODE_OPENSSL)
+#if defined(OPENSSL_EXTRA) || defined(CI_ERROR_CODE_OPENSSL)
     /* 1 on success in OpenSSL*/
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 #else
     return 0;
 #endif
@@ -14541,11 +14541,11 @@ int wolfSSL_set_max_early_data(WOLFSSL* ssl, unsigned int sz)
  * returns BAD_FUNC_ARG when ctx is NULL, SIDE_ERROR when not a server and
  * returns the maximum amount of early data to be set
  */
-int wolfSSL_CTX_get_max_early_data(WOLFSSL_CTX* ctx)
+int cI_CTX_get_max_early_data(CI_CTX* ctx)
 {
     if (ctx == NULL || !IsAtLeastTLSv1_3(ctx->method->version))
         return BAD_FUNC_ARG;
-    if (ctx->method->side == WOLFSSL_CLIENT_END)
+    if (ctx->method->side == CI_CLIENT_END)
         return SIDE_ERROR;
 
     return ctx->maxEarlyDataSz;
@@ -14561,7 +14561,7 @@ int wolfSSL_CTX_get_max_early_data(WOLFSSL_CTX* ctx)
  * SIDE_ERROR when not a server and
  * returns the maximum amount of early data to be set
  */
-int wolfSSL_get_max_early_data(WOLFSSL* ssl)
+int cI_get_max_early_data(CI* ssl)
 {
     if (ssl == NULL || !IsAtLeastTLSv1_3(ssl->version))
         return BAD_FUNC_ARG;
@@ -14579,30 +14579,30 @@ int wolfSSL_get_max_early_data(WOLFSSL* ssl)
  * or not using TLS v1.3. SIDE ERROR when not a server. Otherwise the number of
  * early data bytes written.
  */
-int wolfSSL_write_early_data(WOLFSSL* ssl, const void* data, int sz, int* outSz)
+int cI_write_early_data(CI* ssl, const void* data, int sz, int* outSz)
 {
     int ret = 0;
 
-    WOLFSSL_ENTER("wolfSSL_write_early_data");
+    CI_ENTER("cI_write_early_data");
 
     if (ssl == NULL || data == NULL || sz < 0 || outSz == NULL)
         return BAD_FUNC_ARG;
     if (!IsAtLeastTLSv1_3(ssl->version))
         return BAD_FUNC_ARG;
 
-#ifndef NO_WOLFSSL_CLIENT
-    if (ssl->options.side == WOLFSSL_SERVER_END)
+#ifndef NO_CI_CLIENT
+    if (ssl->options.side == CI_SERVER_END)
         return SIDE_ERROR;
 
     if (ssl->options.handShakeState == NULL_STATE) {
         if (ssl->error != WC_NO_ERR_TRACE(WC_PENDING_E))
             ssl->earlyData = expecting_early_data;
-        ret = wolfSSL_connect_TLSv13(ssl);
-        if (ret != WOLFSSL_SUCCESS)
-            return WOLFSSL_FATAL_ERROR;
+        ret = cI_connect_TLSv13(ssl);
+        if (ret != CI_SUCCESS)
+            return CI_FATAL_ERROR;
         /* on client side, status is set to rejected        */
         /* until sever accepts the early data extension.    */
-        ssl->earlyDataStatus = WOLFSSL_EARLY_DATA_REJECTED;
+        ssl->earlyDataStatus = CI_EARLY_DATA_REJECTED;
     }
     if (ssl->options.handShakeState == CLIENT_HELLO_COMPLETE) {
 #ifdef OPENSSL_EXTRA
@@ -14610,7 +14610,7 @@ int wolfSSL_write_early_data(WOLFSSL* ssl, const void* data, int sz, int* outSz)
         if (ssl->session->maxEarlyDataSz > 0 &&
             (ssl->earlyDataSz + sz > ssl->session->maxEarlyDataSz)) {
             ssl->error = TOO_MUCH_EARLY_DATA;
-            return WOLFSSL_FATAL_ERROR;
+            return CI_FATAL_ERROR;
         }
 #endif
         ret = SendData(ssl, data, sz);
@@ -14624,10 +14624,10 @@ int wolfSSL_write_early_data(WOLFSSL* ssl, const void* data, int sz, int* outSz)
     return SIDE_ERROR;
 #endif
 
-    WOLFSSL_LEAVE("wolfSSL_write_early_data", ret);
+    CI_LEAVE("cI_write_early_data", ret);
 
     if (ret < 0)
-        ret = WOLFSSL_FATAL_ERROR;
+        ret = CI_FATAL_ERROR;
     return ret;
 }
 
@@ -14641,11 +14641,11 @@ int wolfSSL_write_early_data(WOLFSSL* ssl, const void* data, int sz, int* outSz)
  * or not using TLS v1.3. SIDE ERROR when not a server. Otherwise the number of
  * early data bytes read.
  */
-int wolfSSL_read_early_data(WOLFSSL* ssl, void* data, int sz, int* outSz)
+int cI_read_early_data(CI* ssl, void* data, int sz, int* outSz)
 {
     int ret = 0;
 
-    WOLFSSL_ENTER("wolfSSL_read_early_data");
+    CI_ENTER("cI_read_early_data");
 
 
     if (ssl == NULL || data == NULL || sz < 0 || outSz == NULL)
@@ -14654,38 +14654,38 @@ int wolfSSL_read_early_data(WOLFSSL* ssl, void* data, int sz, int* outSz)
         return BAD_FUNC_ARG;
 
     *outSz = 0;
-#ifndef NO_WOLFSSL_SERVER
-    if (ssl->options.side == WOLFSSL_CLIENT_END)
+#ifndef NO_CI_SERVER
+    if (ssl->options.side == CI_CLIENT_END)
         return SIDE_ERROR;
 
     if (ssl->options.handShakeState == NULL_STATE) {
         if (ssl->error != WC_NO_ERR_TRACE(WC_PENDING_E))
             ssl->earlyData = expecting_early_data;
-        /* this used to be: ret = wolfSSL_accept_TLSv13(ssl);
-         * However, wolfSSL_accept_TLSv13() expects a certificate to
+        /* this used to be: ret = cI_accept_TLSv13(ssl);
+         * However, cI_accept_TLSv13() expects a certificate to
          * be installed already, which is not the case in servers
          * such as HAProxy. They do it after inspecting the ClientHello.
-         * The common wolfssl_accept() allows that. */
-        ret = wolfSSL_accept(ssl);
+         * The common ci_accept() allows that. */
+        ret = cI_accept(ssl);
         if (ret <= 0)
-            return WOLFSSL_FATAL_ERROR;
+            return CI_FATAL_ERROR;
     }
     if (ssl->options.handShakeState == SERVER_FINISHED_COMPLETE) {
         ret = ReceiveData(ssl, (byte*)data, sz, FALSE);
         if (ret > 0)
             *outSz = ret;
         if (ssl->error == ZERO_RETURN) {
-            ssl->error = WOLFSSL_ERROR_NONE;
-#ifdef WOLFSSL_DTLS13
+            ssl->error = CI_ERROR_NONE;
+#ifdef CI_DTLS13
             if (ssl->options.dtls) {
                 ret = Dtls13DoScheduledWork(ssl);
                 if (ret  < 0) {
                     ssl->error = ret;
-                    WOLFSSL_ERROR(ssl->error);
-                    return WOLFSSL_FATAL_ERROR;
+                    CI_ERROR(ssl->error);
+                    return CI_FATAL_ERROR;
                 }
             }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
         }
     }
     else
@@ -14694,21 +14694,21 @@ int wolfSSL_read_early_data(WOLFSSL* ssl, void* data, int sz, int* outSz)
     return SIDE_ERROR;
 #endif
 
-    WOLFSSL_LEAVE("wolfSSL_read_early_data", ret);
+    CI_LEAVE("cI_read_early_data", ret);
 
     if (ret < 0)
-        ret = WOLFSSL_FATAL_ERROR;
+        ret = CI_FATAL_ERROR;
     return ret;
 }
 
 /* Returns early data status
  *
  * ssl    The SSL/TLS object.
- * returns WOLFSSL_EARLY_DATA_ACCEPTED if the data was accepted
- *         WOLFSSL_EARLY_DATA_REJECTED if the data was rejected
- *         WOLFSSL_EARLY_DATA_NOT_SENT if no early data was sent
+ * returns CI_EARLY_DATA_ACCEPTED if the data was accepted
+ *         CI_EARLY_DATA_REJECTED if the data was rejected
+ *         CI_EARLY_DATA_NOT_SENT if no early data was sent
  */
-int wolfSSL_get_early_data_status(const WOLFSSL* ssl)
+int cI_get_early_data_status(const CI* ssl)
 {
     if (ssl == NULL || !IsAtLeastTLSv1_3(ssl->version))
         return BAD_FUNC_ARG;
@@ -14718,20 +14718,20 @@ int wolfSSL_get_early_data_status(const WOLFSSL* ssl)
 #endif
 
 #ifdef HAVE_SECRET_CALLBACK
-int wolfSSL_set_tls13_secret_cb(WOLFSSL* ssl, Tls13SecretCb cb, void* ctx)
+int cI_set_tls13_secret_cb(CI* ssl, Tls13SecretCb cb, void* ctx)
 {
-    WOLFSSL_ENTER("wolfSSL_set_tls13_secret_cb");
+    CI_ENTER("cI_set_tls13_secret_cb");
     if (ssl == NULL)
-        return WOLFSSL_FATAL_ERROR;
+        return CI_FATAL_ERROR;
 
     ssl->tls13SecretCb = cb;
     ssl->tls13SecretCtx = ctx;
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
-#if defined(SHOW_SECRETS) && defined(WOLFSSL_SSLKEYLOGFILE)
-int tls13ShowSecrets(WOLFSSL* ssl, int id, const unsigned char* secret,
+#if defined(SHOW_SECRETS) && defined(CI_SSLKEYLOGFILE)
+int tls13ShowSecrets(CI* ssl, int id, const unsigned char* secret,
     int secretSz, void* ctx)
 {
     int i;
@@ -14741,8 +14741,8 @@ int tls13ShowSecrets(WOLFSSL* ssl, int id, const unsigned char* secret,
     XFILE fp;
 
     (void) ctx;
-#ifdef WOLFSSL_SSLKEYLOGFILE_OUTPUT
-    fp = XFOPEN(WOLFSSL_SSLKEYLOGFILE_OUTPUT, "ab");
+#ifdef CI_SSLKEYLOGFILE_OUTPUT
+    fp = XFOPEN(CI_SSLKEYLOGFILE_OUTPUT, "ab");
     if (fp == XBADFILE) {
         return BAD_FUNC_ARG;
     }
@@ -14750,7 +14750,7 @@ int tls13ShowSecrets(WOLFSSL* ssl, int id, const unsigned char* secret,
     fp = stderr;
 #endif
 
-    clientRandomSz = (int)wolfSSL_get_client_random(ssl, clientRandom,
+    clientRandomSz = (int)cI_get_client_random(ssl, clientRandom,
         sizeof(clientRandom));
 
     if (clientRandomSz <= 0) {
@@ -14779,7 +14779,7 @@ int tls13ShowSecrets(WOLFSSL* ssl, int id, const unsigned char* secret,
         case EXPORTER_SECRET:
             str = "EXPORTER_SECRET"; break;
         default:
-#ifdef WOLFSSL_SSLKEYLOGFILE_OUTPUT
+#ifdef CI_SSLKEYLOGFILE_OUTPUT
             XFCLOSE(fp);
 #endif
             return BAD_FUNC_ARG;
@@ -14796,7 +14796,7 @@ int tls13ShowSecrets(WOLFSSL* ssl, int id, const unsigned char* secret,
     }
     fprintf(fp, "\n");
 
-#ifdef WOLFSSL_SSLKEYLOGFILE_OUTPUT
+#ifdef CI_SSLKEYLOGFILE_OUTPUT
     XFCLOSE(fp);
 #endif
 
@@ -14809,4 +14809,4 @@ int tls13ShowSecrets(WOLFSSL* ssl, int id, const unsigned char* secret,
 
 #endif /* !WOLFCRYPT_ONLY */
 
-#endif /* WOLFSSL_TLS13 */
+#endif /* CI_TLS13 */

@@ -168,7 +168,7 @@
         <debug>1</debug>
         <option>
           <name>CCDefines</name>
-          <state>WOLFSSL_USER_SETTINGS</state>
+          <state>CI_USER_SETTINGS</state>
           <state>ewarm</state>
         </option>
         <option>
@@ -937,7 +937,7 @@
         </option>
         <option>
           <name>IarchiveOutput</name>
-          <state>$PROJ_DIR$\..\lib\ewarm\Exe\wolfSSL-Lib.a</state>
+          <state>$PROJ_DIR$\..\lib\ewarm\Exe\cI-Lib.a</state>
         </option>
       </data>
     </settings>
@@ -1892,7 +1892,7 @@
   <group>
     <name>Config</name>
     <file>
-      <name>$PROJ_DIR$\..\..\..\..\wolfssl\wolfcrypt\settings.h</name>
+      <name>$PROJ_DIR$\..\..\..\..\ci\wolfcrypt\settings.h</name>
     </file>
     <file>
       <name>$PROJ_DIR$\..\user_settings.h</name>
@@ -2070,7 +2070,7 @@
     </file>
   </group>
   <group>
-    <name>wolfSSL</name>
+    <name>cI</name>
     <file>
       <name>$PROJ_DIR$\..\..\..\..\src\crl.c</name>
     </file>

@@ -1,15 +1,15 @@
 /* tfm.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -27,8 +27,8 @@
  */
 
 /**
- *  Edited by Moises Guimaraes (moises@wolfssl.com)
- *  to fit wolfSSL's needs.
+ *  Edited by Moises Guimaraes (moises@ci.com)
+ *  to fit cI's needs.
  */
 
 #ifdef HAVE_CONFIG_H
@@ -36,75 +36,75 @@
 #endif
 
 /* in case user set USE_FAST_MATH there */
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #ifdef USE_FAST_MATH
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
-#include <wolfssl/wolfcrypt/random.h>
-#include <wolfssl/wolfcrypt/tfm.h>
+#include <ci/wolfcrypt/random.h>
+#include <ci/wolfcrypt/tfm.h>
 #include <wolfcrypt/src/asm.c>  /* will define asm MACROS or C ones */
-#include <wolfssl/wolfcrypt/wolfmath.h> /* common functions */
+#include <ci/wolfcrypt/wolfmath.h> /* common functions */
 
-#ifdef WOLFSSL_ESPIDF
+#ifdef CI_ESPIDF
     #include <esp_log.h>
-    #include <wolfssl/wolfcrypt/port/Espressif/esp32-crypt.h>
+    #include <ci/wolfcrypt/port/Espressif/esp32-crypt.h>
 #endif
 
-#if defined(WOLFSSL_ESP32_CRYPT_RSA_PRI)
+#if defined(CI_ESP32_CRYPT_RSA_PRI)
     static const char* TAG = "TFM"; /* esp log breadcrumb */
-    #if !defined(NO_WOLFSSL_ESP32_CRYPT_RSA_PRI)
+    #if !defined(NO_CI_ESP32_CRYPT_RSA_PRI)
         /* Each individual math HW can be turned on or off.
          * Listed in order of complexity and historical difficulty. */
-        #define WOLFSSL_ESP32_CRYPT_RSA_PRI_MP_MUL
-        #define WOLFSSL_ESP32_CRYPT_RSA_PRI_EXPTMOD
-        #define WOLFSSL_ESP32_CRYPT_RSA_PRI_MULMOD
+        #define CI_ESP32_CRYPT_RSA_PRI_MP_MUL
+        #define CI_ESP32_CRYPT_RSA_PRI_EXPTMOD
+        #define CI_ESP32_CRYPT_RSA_PRI_MULMOD
     #endif
 
-    #if defined(NO_WOLFSSL_ESP32_CRYPT_RSA_PRI_MP_MUL)
-        #undef WOLFSSL_ESP32_CRYPT_RSA_PRI_MP_MUL
+    #if defined(NO_CI_ESP32_CRYPT_RSA_PRI_MP_MUL)
+        #undef CI_ESP32_CRYPT_RSA_PRI_MP_MUL
     #endif
 
-    #if defined(NO_WOLFSSL_ESP32_CRYPT_RSA_PRI_EXPTMOD)
-        #undef WOLFSSL_ESP32_CRYPT_RSA_PRI_EXPTMOD
+    #if defined(NO_CI_ESP32_CRYPT_RSA_PRI_EXPTMOD)
+        #undef CI_ESP32_CRYPT_RSA_PRI_EXPTMOD
     #endif
 
-    #if defined(NO_WOLFSSL_ESP32_CRYPT_RSA_PRI_MULMOD)
-        #undef WOLFSSL_ESP32_CRYPT_RSA_PRI_MULMOD
+    #if defined(NO_CI_ESP32_CRYPT_RSA_PRI_MULMOD)
+        #undef CI_ESP32_CRYPT_RSA_PRI_MULMOD
     #endif
 
     /* Note with HW there's a ESP_RSA_EXPT_XBITS setting
      * as for some small numbers, SW may be faster.
      * See ESP_LOGV messages for ESP_RSA_EXPT_XBITS values. */
 
-#endif /* WOLFSSL_ESP32_CRYPT_RSA_PRI */
+#endif /* CI_ESP32_CRYPT_RSA_PRI */
 
 #if defined(FREESCALE_LTC_TFM)
-    #include <wolfssl/wolfcrypt/port/nxp/ksdk_port.h>
+    #include <ci/wolfcrypt/port/nxp/ksdk_port.h>
 #endif
-#ifdef WOLFSSL_DEBUG_MATH
+#ifdef CI_DEBUG_MATH
     #include <stdio.h>
 #endif
 
-#if defined(WOLFSSL_HAVE_SP_RSA) || defined(WOLFSSL_HAVE_SP_DH)
+#if defined(CI_HAVE_SP_RSA) || defined(CI_HAVE_SP_DH)
 #ifdef __cplusplus
     extern "C" {
 #endif
-WOLFSSL_LOCAL int sp_ModExp_1024(mp_int* base, mp_int* exp, mp_int* mod,
+CI_LOCAL int sp_ModExp_1024(mp_int* base, mp_int* exp, mp_int* mod,
     mp_int* res);
-WOLFSSL_LOCAL int sp_ModExp_1536(mp_int* base, mp_int* exp, mp_int* mod,
+CI_LOCAL int sp_ModExp_1536(mp_int* base, mp_int* exp, mp_int* mod,
     mp_int* res);
-WOLFSSL_LOCAL int sp_ModExp_2048(mp_int* base, mp_int* exp, mp_int* mod,
+CI_LOCAL int sp_ModExp_2048(mp_int* base, mp_int* exp, mp_int* mod,
     mp_int* res);
-WOLFSSL_LOCAL int sp_ModExp_3072(mp_int* base, mp_int* exp, mp_int* mod,
+CI_LOCAL int sp_ModExp_3072(mp_int* base, mp_int* exp, mp_int* mod,
     mp_int* res);
-WOLFSSL_LOCAL int sp_ModExp_4096(mp_int* base, mp_int* exp, mp_int* mod,
+CI_LOCAL int sp_ModExp_4096(mp_int* base, mp_int* exp, mp_int* mod,
     mp_int* res);
 #ifdef __cplusplus
     } /* extern "C" */
@@ -112,7 +112,7 @@ WOLFSSL_LOCAL int sp_ModExp_4096(mp_int* base, mp_int* exp, mp_int* mod,
 #endif
 
 
-#if !defined(WOLFSSL_SP_MATH) && !defined(WOLFSSL_SP_MATH_ALL)
+#if !defined(CI_SP_MATH) && !defined(CI_SP_MATH_ALL)
 /* math settings check */
 word32 CheckRunTimeSettings(void)
 {
@@ -309,7 +309,7 @@ int fp_mul(fp_int *A, fp_int *B, fp_int *C)
        goto clean;
     }
 
-#if defined(WOLFSSL_ESP32_CRYPT_RSA_PRI_MP_MUL)
+#if defined(CI_ESP32_CRYPT_RSA_PRI_MP_MUL)
     if (esp_hw_validation_active()) {
         ESP_LOGV(TAG, "Skipping call to esp_mp_mul "
                       "during active validation.");
@@ -337,7 +337,7 @@ int fp_mul(fp_int *A, fp_int *B, fp_int *C)
         }
     }
     /* fall through to software calcs */
-#endif /* WOLFSSL_ESP32_CRYPT_RSA_PRI_MP_MUL */
+#endif /* CI_ESP32_CRYPT_RSA_PRI_MP_MUL */
 
     /* pick a comba (unrolled 4/8/16/32 x or rolled) based on the size
        of the largest input.  We also want to avoid doing excess mults if the
@@ -582,7 +582,7 @@ WC_INLINE static int fp_mul_comba_mulx(fp_int *A, fp_int *B, fp_int *C)
 {
    int       ix, iy, iz, pa;
    fp_int    *dst;
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
    fp_int    tmp[1];
 #else
    fp_int    *tmp;
@@ -592,7 +592,7 @@ WC_INLINE static int fp_mul_comba_mulx(fp_int *A, fp_int *B, fp_int *C)
    /* Variables used but not seen by cppcheck. */
    (void)ix; (void)iy; (void)iz;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
    tmp = (fp_int*)XMALLOC(sizeof(fp_int), NULL, DYNAMIC_TYPE_BIGINT);
    if (tmp == NULL)
        return FP_MEM;
@@ -618,7 +618,7 @@ WC_INLINE static int fp_mul_comba_mulx(fp_int *A, fp_int *B, fp_int *C)
   fp_clamp(dst);
   fp_copy(dst, C);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   XFREE(tmp, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
 
@@ -633,7 +633,7 @@ int fp_mul_comba(fp_int *A, fp_int *B, fp_int *C)
    int       ix, iy, iz, tx, ty, pa;
    fp_digit  c0, c1, c2, *tmpx, *tmpy;
    fp_int    *dst;
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
    fp_int    tmp[1];
 #else
    fp_int    *tmp;
@@ -643,7 +643,7 @@ int fp_mul_comba(fp_int *A, fp_int *B, fp_int *C)
 
    IF_HAVE_INTEL_MULX(ret = fp_mul_comba_mulx(A, B, C), return ret) ;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
    tmp = (fp_int*)XMALLOC(sizeof(fp_int), NULL, DYNAMIC_TYPE_BIGINT);
    if (tmp == NULL)
        return FP_MEM;
@@ -694,7 +694,7 @@ int fp_mul_comba(fp_int *A, fp_int *B, fp_int *C)
 
   dst->used = pa;
 
-  /* warning: WOLFSSL_SP_INT_NEGATIVE may disable negative numbers */
+  /* warning: CI_SP_INT_NEGATIVE may disable negative numbers */
   dst->sign = A->sign ^ B->sign;
   fp_clamp(dst);
   fp_copy(dst, C);
@@ -702,7 +702,7 @@ int fp_mul_comba(fp_int *A, fp_int *B, fp_int *C)
   /* Variables used but not seen by cppcheck. */
   (void)c0; (void)c1; (void)c2;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   XFREE(tmp, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
   return ret;
@@ -713,7 +713,7 @@ int fp_div(fp_int *a, fp_int *b, fp_int *c, fp_int *d)
 {
   int     n, t, i, norm, neg;
   int     ret;
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
   fp_int  q[1], x[1], y[1], t1[1], t2[1];
 #else
   fp_int  *q, *x, *y, *t1, *t2;
@@ -736,7 +736,7 @@ int fp_div(fp_int *a, fp_int *b, fp_int *c, fp_int *d)
     return FP_OKAY;
   }
 
-#ifdef WOLFSSL_SMALL_STACK          /* 0  1  2  3   4  */
+#ifdef CI_SMALL_STACK          /* 0  1  2  3   4  */
   /* allocate 5 elements of fp_int for q, x, y, t1, t2 */
   q = (fp_int*)XMALLOC(sizeof(fp_int) * 5, NULL, DYNAMIC_TYPE_BIGINT);
   if (q == NULL) {
@@ -774,14 +774,14 @@ int fp_div(fp_int *a, fp_int *b, fp_int *c, fp_int *d)
     norm = (DIGIT_BIT-1) - norm;
     ret = fp_mul_2d (x, norm, x);
     if (ret != FP_OKAY) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
       XFREE(q, NULL, DYNAMIC_TYPE_BIGINT);
     #endif
       return ret;
     }
     ret = fp_mul_2d (y, norm, y);
     if (ret != FP_OKAY) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
       XFREE(q, NULL, DYNAMIC_TYPE_BIGINT);
     #endif
       return ret;
@@ -797,7 +797,7 @@ int fp_div(fp_int *a, fp_int *b, fp_int *c, fp_int *d)
   /* while (x >= y*b**n-t) do { q[n-t] += 1; x -= y*b**{n-t} } */
   ret = fp_lshd (y, n - t); /* y = y*b**{n-t} */
   if (ret != FP_OKAY) {
-  #ifdef WOLFSSL_SMALL_STACK
+  #ifdef CI_SMALL_STACK
     XFREE(q, NULL, DYNAMIC_TYPE_BIGINT);
   #endif
     return ret;
@@ -807,7 +807,7 @@ int fp_div(fp_int *a, fp_int *b, fp_int *c, fp_int *d)
     ++(q->dp[n - t]);
     ret = fp_sub (x, y, x);
     if (ret != FP_OKAY) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
       XFREE(q, NULL, DYNAMIC_TYPE_BIGINT);
     #endif
       return ret;
@@ -831,7 +831,7 @@ int fp_div(fp_int *a, fp_int *b, fp_int *c, fp_int *d)
       fp_word tmp;
       tmp = ((fp_word) x->dp[i]) << ((fp_word) DIGIT_BIT);
       tmp |= ((fp_word) x->dp[i - 1]);
-#ifdef WOLFSSL_LINUXKM
+#ifdef CI_LINUXKM
       /* Linux kernel macro for in-place 64 bit integer division. */
       do_div(tmp, (fp_word)y->dp[t]);
 #else
@@ -856,7 +856,7 @@ int fp_div(fp_int *a, fp_int *b, fp_int *c, fp_int *d)
       t1->used = 2;
       ret = fp_mul_d (t1, q->dp[i - t - 1], t1);
       if (ret != FP_OKAY) {
-      #ifdef WOLFSSL_SMALL_STACK
+      #ifdef CI_SMALL_STACK
         XFREE(q, NULL, DYNAMIC_TYPE_BIGINT);
       #endif
         return ret;
@@ -872,21 +872,21 @@ int fp_div(fp_int *a, fp_int *b, fp_int *c, fp_int *d)
     /* step 3.3 x = x - q{i-t-1} * y * b**{i-t-1} */
     ret = fp_mul_d (y, q->dp[i - t - 1], t1);
     if (ret != FP_OKAY) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
       XFREE(q, NULL, DYNAMIC_TYPE_BIGINT);
     #endif
       return ret;
     }
     ret = fp_lshd  (t1, i - t - 1);
     if (ret != FP_OKAY) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
       XFREE(q, NULL, DYNAMIC_TYPE_BIGINT);
     #endif
       return ret;
     }
     ret = fp_sub   (x, t1, x);
     if (ret != FP_OKAY) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
       XFREE(q, NULL, DYNAMIC_TYPE_BIGINT);
     #endif
       return ret;
@@ -897,14 +897,14 @@ int fp_div(fp_int *a, fp_int *b, fp_int *c, fp_int *d)
       fp_copy (y, t1);
       ret = fp_lshd (t1, i - t - 1);
       if (ret != FP_OKAY) {
-      #ifdef WOLFSSL_SMALL_STACK
+      #ifdef CI_SMALL_STACK
         XFREE(q, NULL, DYNAMIC_TYPE_BIGINT);
       #endif
         return ret;
       }
       ret = fp_add (x, t1, x);
       if (ret != FP_OKAY) {
-      #ifdef WOLFSSL_SMALL_STACK
+      #ifdef CI_SMALL_STACK
         XFREE(q, NULL, DYNAMIC_TYPE_BIGINT);
       #endif
         return ret;
@@ -937,7 +937,7 @@ int fp_div(fp_int *a, fp_int *b, fp_int *c, fp_int *d)
     fp_copy (x, d);
   }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   XFREE(q, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
   return FP_OKAY;
@@ -1053,14 +1053,14 @@ void fp_div_2d(fp_int *a, int b, fp_int *c, fp_int *d)
 /* c = a mod b, 0 <= c < b  */
 int fp_mod(fp_int *a, fp_int *b, fp_int *c)
 {
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
    fp_int t[1];
 #else
    fp_int *t;
 #endif
    int    err;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
    t = (fp_int*)XMALLOC(sizeof(fp_int), NULL, DYNAMIC_TYPE_BIGINT);
    if (t == NULL)
        return FP_MEM;
@@ -1076,7 +1076,7 @@ int fp_mod(fp_int *a, fp_int *b, fp_int *c)
      }
   }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   XFREE(t, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
   return err;
@@ -1141,7 +1141,7 @@ void fp_mod_2d(fp_int *a, int b, fp_int *c)
 
 static int fp_invmod_slow (fp_int * a, fp_int * b, fp_int * c)
 {
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
   fp_int  x[1], y[1], u[1], v[1], A[1], B[1], C[1], D[1];
 #else
   fp_int  *x, *y, *u, *v, *A, *B, *C, *D;
@@ -1156,7 +1156,7 @@ static int fp_invmod_slow (fp_int * a, fp_int * b, fp_int * c)
     return FP_VAL;
   }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   x = (fp_int*)XMALLOC(sizeof(fp_int) * 8, NULL, DYNAMIC_TYPE_BIGINT);
   if (x == NULL) {
       return FP_MEM;
@@ -1172,7 +1172,7 @@ static int fp_invmod_slow (fp_int * a, fp_int * b, fp_int * c)
 
   /* x = a, y = b */
   if ((err = fp_mod(a, b, x)) != FP_OKAY) {
-  #ifdef WOLFSSL_SMALL_STACK
+  #ifdef CI_SMALL_STACK
     XFREE(x, NULL, DYNAMIC_TYPE_BIGINT);
   #endif
     return err;
@@ -1181,7 +1181,7 @@ static int fp_invmod_slow (fp_int * a, fp_int * b, fp_int * c)
 
   if (fp_iszero(x) == FP_YES) {
     /* invmod doesn't exist for this a and b */
-  #ifdef WOLFSSL_SMALL_STACK
+  #ifdef CI_SMALL_STACK
     XFREE(x, NULL, DYNAMIC_TYPE_BIGINT);
   #endif
     return FP_VAL;
@@ -1189,7 +1189,7 @@ static int fp_invmod_slow (fp_int * a, fp_int * b, fp_int * c)
 
   /* 2. [modified] if x,y are both even then return an error! */
   if (fp_iseven(x) == FP_YES && fp_iseven(y) == FP_YES) {
-  #ifdef WOLFSSL_SMALL_STACK
+  #ifdef CI_SMALL_STACK
     XFREE(x, NULL, DYNAMIC_TYPE_BIGINT);
   #endif
     return FP_VAL;
@@ -1212,14 +1212,14 @@ top:
       /* A = (A+y)/2, B = (B-x)/2 */
       err = fp_add (A, y, A);
       if (err != FP_OKAY) {
-      #ifdef WOLFSSL_SMALL_STACK
+      #ifdef CI_SMALL_STACK
         XFREE(x, NULL, DYNAMIC_TYPE_BIGINT);
       #endif
         return err;
       }
       err = fp_sub (B, x, B);
       if (err != FP_OKAY) {
-      #ifdef WOLFSSL_SMALL_STACK
+      #ifdef CI_SMALL_STACK
         XFREE(x, NULL, DYNAMIC_TYPE_BIGINT);
       #endif
         return err;
@@ -1240,14 +1240,14 @@ top:
       /* C = (C+y)/2, D = (D-x)/2 */
       err = fp_add (C, y, C);
       if (err != FP_OKAY) {
-      #ifdef WOLFSSL_SMALL_STACK
+      #ifdef CI_SMALL_STACK
         XFREE(x, NULL, DYNAMIC_TYPE_BIGINT);
       #endif
         return err;
       }
       err = fp_sub (D, x, D);
       if (err != FP_OKAY) {
-      #ifdef WOLFSSL_SMALL_STACK
+      #ifdef CI_SMALL_STACK
         XFREE(x, NULL, DYNAMIC_TYPE_BIGINT);
       #endif
         return err;
@@ -1263,21 +1263,21 @@ top:
     /* u = u - v, A = A - C, B = B - D */
     err = fp_sub (u, v, u);
     if (err != FP_OKAY) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
       XFREE(x, NULL, DYNAMIC_TYPE_BIGINT);
     #endif
       return err;
     }
     err = fp_sub (A, C, A);
     if (err != FP_OKAY) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
       XFREE(x, NULL, DYNAMIC_TYPE_BIGINT);
     #endif
       return err;
     }
     err = fp_sub (B, D, B);
     if (err != FP_OKAY) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
       XFREE(x, NULL, DYNAMIC_TYPE_BIGINT);
     #endif
       return err;
@@ -1286,21 +1286,21 @@ top:
     /* v - v - u, C = C - A, D = D - B */
     err = fp_sub (v, u, v);
     if (err != FP_OKAY) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
       XFREE(x, NULL, DYNAMIC_TYPE_BIGINT);
     #endif
       return err;
     }
     err = fp_sub (C, A, C);
     if (err != FP_OKAY) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
       XFREE(x, NULL, DYNAMIC_TYPE_BIGINT);
     #endif
       return err;
     }
     err = fp_sub (D, B, D);
     if (err != FP_OKAY) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
       XFREE(x, NULL, DYNAMIC_TYPE_BIGINT);
     #endif
       return err;
@@ -1315,7 +1315,7 @@ top:
 
   /* if v != 1 then there is no inverse */
   if (fp_cmp_d (v, 1) != FP_EQ) {
-  #ifdef WOLFSSL_SMALL_STACK
+  #ifdef CI_SMALL_STACK
     XFREE(x, NULL, DYNAMIC_TYPE_BIGINT);
   #endif
     return FP_VAL;
@@ -1325,7 +1325,7 @@ top:
   while (fp_cmp_d(C, 0) == FP_LT) {
     err = fp_add(C, b, C);
     if (err != FP_OKAY) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
       XFREE(x, NULL, DYNAMIC_TYPE_BIGINT);
     #endif
       return err;
@@ -1336,7 +1336,7 @@ top:
   while (fp_cmp_mag(C, b) != FP_LT) {
     err = fp_sub(C, b, C);
     if (err != FP_OKAY) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
       XFREE(x, NULL, DYNAMIC_TYPE_BIGINT);
     #endif
       return err;
@@ -1345,7 +1345,7 @@ top:
 
   /* C is now the inverse */
   fp_copy(C, c);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   XFREE(x, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
   return FP_OKAY;
@@ -1354,7 +1354,7 @@ top:
 /* c = 1/a (mod b) for odd b only */
 int fp_invmod(fp_int *a, fp_int *b, fp_int *c)
 {
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
   fp_int  x[1], y[1], u[1], v[1], B[1], D[1];
 #else
   fp_int  *x, *y, *u, *v, *B, *D;
@@ -1375,7 +1375,7 @@ int fp_invmod(fp_int *a, fp_int *b, fp_int *c)
     return fp_invmod_slow(a,b,c);
   }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   x = (fp_int*)XMALLOC(sizeof(fp_int) * 6, NULL, DYNAMIC_TYPE_BIGINT);
   if (x == NULL) {
       return FP_MEM;
@@ -1389,7 +1389,7 @@ int fp_invmod(fp_int *a, fp_int *b, fp_int *c)
   fp_init(B);  fp_init(D);
 
   if (fp_iszero(a) == FP_YES) {
-  #ifdef WOLFSSL_SMALL_STACK
+  #ifdef CI_SMALL_STACK
     XFREE(x, NULL, DYNAMIC_TYPE_BIGINT);
   #endif
     return FP_VAL;
@@ -1400,7 +1400,7 @@ int fp_invmod(fp_int *a, fp_int *b, fp_int *c)
 
   /* we need y = |a| */
   if ((err = mp_mod(a, b, y)) != FP_OKAY) {
-  #ifdef WOLFSSL_SMALL_STACK
+  #ifdef CI_SMALL_STACK
     XFREE(x, NULL, DYNAMIC_TYPE_BIGINT);
   #endif
     return err;
@@ -1408,7 +1408,7 @@ int fp_invmod(fp_int *a, fp_int *b, fp_int *c)
 
   if (fp_iszero(y) == FP_YES) {
     /* invmod doesn't exist for this a and b */
-  #ifdef WOLFSSL_SMALL_STACK
+  #ifdef CI_SMALL_STACK
     XFREE(x, NULL, DYNAMIC_TYPE_BIGINT);
   #endif
     return FP_VAL;
@@ -1429,7 +1429,7 @@ top:
     if (fp_isodd (B) == FP_YES) {
       err = fp_sub (B, x, B);
       if (err != FP_OKAY) {
-      #ifdef WOLFSSL_SMALL_STACK
+      #ifdef CI_SMALL_STACK
         XFREE(x, NULL, DYNAMIC_TYPE_BIGINT);
       #endif
         return err;
@@ -1449,7 +1449,7 @@ top:
       /* D = (D-x)/2 */
       err = fp_sub (D, x, D);
       if (err != FP_OKAY) {
-      #ifdef WOLFSSL_SMALL_STACK
+      #ifdef CI_SMALL_STACK
         XFREE(x, NULL, DYNAMIC_TYPE_BIGINT);
       #endif
         return err;
@@ -1464,14 +1464,14 @@ top:
     /* u = u - v, B = B - D */
     err = fp_sub (u, v, u);
     if (err != FP_OKAY) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
       XFREE(x, NULL, DYNAMIC_TYPE_BIGINT);
     #endif
       return err;
     }
     err = fp_sub (B, D, B);
     if (err != FP_OKAY) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
       XFREE(x, NULL, DYNAMIC_TYPE_BIGINT);
     #endif
       return err;
@@ -1480,14 +1480,14 @@ top:
     /* v - v - u, D = D - B */
     err = fp_sub (v, u, v);
     if (err != FP_OKAY) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
       XFREE(x, NULL, DYNAMIC_TYPE_BIGINT);
     #endif
       return err;
     }
     err = fp_sub (D, B, D);
     if (err != FP_OKAY) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
       XFREE(x, NULL, DYNAMIC_TYPE_BIGINT);
     #endif
       return err;
@@ -1503,7 +1503,7 @@ top:
 
   /* if v != 1 then there is no inverse */
   if (fp_cmp_d (v, 1) != FP_EQ) {
-  #ifdef WOLFSSL_SMALL_STACK
+  #ifdef CI_SMALL_STACK
     XFREE(x, NULL, DYNAMIC_TYPE_BIGINT);
   #endif
     return FP_VAL;
@@ -1513,7 +1513,7 @@ top:
   while (D->sign == FP_NEG) {
     err = fp_add (D, b, D);
     if (err != FP_OKAY) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
       XFREE(x, NULL, DYNAMIC_TYPE_BIGINT);
     #endif
       return FP_OKAY;
@@ -1523,14 +1523,14 @@ top:
   while (fp_cmp_mag(D, b) != FP_LT) {
     err = fp_sub(D, b, D);
     if (err != FP_OKAY) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
       XFREE(x, NULL, DYNAMIC_TYPE_BIGINT);
     #endif
       return err;
     }
   }
   fp_copy (D, c);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   XFREE(x, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
   return FP_OKAY;
@@ -1542,7 +1542,7 @@ top:
 int fp_invmod_mont_ct(fp_int *a, fp_int *b, fp_int *c, fp_digit mp)
 {
   int i, j, err = FP_OKAY;
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
   fp_int t[1], e[1];
   fp_int pre[CT_INV_MOD_PRE_CNT];
 #else
@@ -1555,7 +1555,7 @@ int fp_invmod_mont_ct(fp_int *a, fp_int *b, fp_int *c, fp_digit mp)
     return FP_VAL;
   }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   t = (fp_int*)XMALLOC(sizeof(fp_int) * (2 + CT_INV_MOD_PRE_CNT), NULL,
                                                            DYNAMIC_TYPE_BIGINT);
   if (t == NULL)
@@ -1606,7 +1606,7 @@ int fp_invmod_mont_ct(fp_int *a, fp_int *b, fp_int *c, fp_digit mp)
   else
     fp_copy(t, c);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   XFREE(t, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
 
@@ -1617,13 +1617,13 @@ int fp_invmod_mont_ct(fp_int *a, fp_int *b, fp_int *c, fp_digit mp)
 int fp_mulmod(fp_int *a, fp_int *b, fp_int *c, fp_int *d)
 {
   int err;
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
    fp_int t[1];
 #else
    fp_int *t;
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
    t = (fp_int*)XMALLOC(sizeof(fp_int), NULL, DYNAMIC_TYPE_BIGINT);
    if (t == NULL)
        return FP_MEM;
@@ -1643,7 +1643,7 @@ int fp_mulmod(fp_int *a, fp_int *b, fp_int *c, fp_int *d)
     }
   }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   XFREE(t, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
   return err;
@@ -1653,13 +1653,13 @@ int fp_mulmod(fp_int *a, fp_int *b, fp_int *c, fp_int *d)
 int fp_submod(fp_int *a, fp_int *b, fp_int *c, fp_int *d)
 {
   int err;
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
    fp_int t[1];
 #else
    fp_int *t;
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
    t = (fp_int*)XMALLOC(sizeof(fp_int), NULL, DYNAMIC_TYPE_BIGINT);
    if (t == NULL)
        return FP_MEM;
@@ -1679,7 +1679,7 @@ int fp_submod(fp_int *a, fp_int *b, fp_int *c, fp_int *d)
     }
   }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   XFREE(t, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
   return err;
@@ -1689,13 +1689,13 @@ int fp_submod(fp_int *a, fp_int *b, fp_int *c, fp_int *d)
 int fp_addmod(fp_int *a, fp_int *b, fp_int *c, fp_int *d)
 {
   int err;
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
    fp_int t[1];
 #else
    fp_int *t;
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
    t = (fp_int*)XMALLOC(sizeof(fp_int), NULL, DYNAMIC_TYPE_BIGINT);
    if (t == NULL)
        return FP_MEM;
@@ -1715,7 +1715,7 @@ int fp_addmod(fp_int *a, fp_int *b, fp_int *c, fp_int *d)
     }
   }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   XFREE(t, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
   return err;
@@ -2079,7 +2079,7 @@ int fp_exptmod_nb(exptModNb_t* nb, fp_int* G, fp_int* X, fp_int* P, fp_int* Y)
 static int _fp_exptmod_ct(fp_int * G, fp_int * X, int digits, fp_int * P,
                           fp_int * Y)
 {
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
 #ifdef WC_NO_CACHE_RESISTANT
   fp_int   R[2];
 #else
@@ -2096,7 +2096,7 @@ static int _fp_exptmod_ct(fp_int * G, fp_int * X, int digits, fp_int * P,
      return err;
   }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
 #ifndef WC_NO_CACHE_RESISTANT
    R = (fp_int*)XMALLOC(sizeof(fp_int) * 3, NULL, DYNAMIC_TYPE_BIGINT);
 #else
@@ -2114,7 +2114,7 @@ static int _fp_exptmod_ct(fp_int * G, fp_int * X, int digits, fp_int * P,
   /* now we need R mod m */
   err = fp_montgomery_calc_normalization (&R[0], P);
   if (err != FP_OKAY) {
-  #ifdef WOLFSSL_SMALL_STACK
+  #ifdef CI_SMALL_STACK
     XFREE(R, NULL, DYNAMIC_TYPE_BIGINT);
   #endif
     return err;
@@ -2125,7 +2125,7 @@ static int _fp_exptmod_ct(fp_int * G, fp_int * X, int digits, fp_int * P,
      /* G > P so we reduce it first */
      err = fp_mod(G, P, &R[1]);
      if (err != FP_OKAY) {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
          XFREE(R, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
          return err;
@@ -2135,7 +2135,7 @@ static int _fp_exptmod_ct(fp_int * G, fp_int * X, int digits, fp_int * P,
   }
   err = fp_mulmod (&R[1], &R[0], P, &R[1]);
   if (err != FP_OKAY) {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
       XFREE(R, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
       return err;
@@ -2170,14 +2170,14 @@ static int _fp_exptmod_ct(fp_int * G, fp_int * X, int digits, fp_int * P,
     /* do ops */
     err = fp_mul(&R[0], &R[1], &R[y^1]);
     if (err != FP_OKAY) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
       XFREE(R, NULL, DYNAMIC_TYPE_BIGINT);
     #endif
       return err;
     }
     err = fp_montgomery_reduce(&R[y^1], P, mp);
     if (err != FP_OKAY) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
       XFREE(R, NULL, DYNAMIC_TYPE_BIGINT);
     #endif
       return err;
@@ -2185,14 +2185,14 @@ static int _fp_exptmod_ct(fp_int * G, fp_int * X, int digits, fp_int * P,
 
     err = fp_sqr(&R[y], &R[y]);
     if (err != FP_OKAY) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
       XFREE(R, NULL, DYNAMIC_TYPE_BIGINT);
     #endif
       return err;
     }
     err = fp_montgomery_reduce(&R[y], P, mp);
     if (err != FP_OKAY) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
       XFREE(R, NULL, DYNAMIC_TYPE_BIGINT);
     #endif
       return err;
@@ -2201,14 +2201,14 @@ static int _fp_exptmod_ct(fp_int * G, fp_int * X, int digits, fp_int * P,
     /* do ops */
     err = fp_mul(&R[0], &R[1], &R[2]);
     if (err != FP_OKAY) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
       XFREE(R, NULL, DYNAMIC_TYPE_BIGINT);
     #endif
       return err;
     }
     err = fp_montgomery_reduce(&R[2], P, mp);
     if (err != FP_OKAY) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
       XFREE(R, NULL, DYNAMIC_TYPE_BIGINT);
     #endif
       return err;
@@ -2228,14 +2228,14 @@ static int _fp_exptmod_ct(fp_int * G, fp_int * X, int digits, fp_int * P,
             &R[2]);
     err = fp_sqr(&R[2], &R[2]);
     if (err != FP_OKAY) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
       XFREE(R, NULL, DYNAMIC_TYPE_BIGINT);
     #endif
       return err;
     }
     err = fp_montgomery_reduce(&R[2], P, mp);
     if (err != FP_OKAY) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
       XFREE(R, NULL, DYNAMIC_TYPE_BIGINT);
     #endif
       return err;
@@ -2248,7 +2248,7 @@ static int _fp_exptmod_ct(fp_int * G, fp_int * X, int digits, fp_int * P,
 
    err = fp_montgomery_reduce(&R[0], P, mp);
    fp_copy(&R[0], Y);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
    XFREE(R, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
 
@@ -2293,7 +2293,7 @@ static void fp_copy_2_ct(fp_int* a1, fp_int* a2, fp_int* r1, fp_int* r2, int y,
 static int _fp_exptmod_ct(fp_int * G, fp_int * X, int digits, fp_int * P,
                           fp_int * Y)
 {
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
   fp_int   R[4];   /* need a temp for cache resistance */
 #else
   fp_int  *R;
@@ -2306,7 +2306,7 @@ static int _fp_exptmod_ct(fp_int * G, fp_int * X, int digits, fp_int * P,
      return err;
   }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
    R = (fp_int*)XMALLOC(sizeof(fp_int) * 4, NULL, DYNAMIC_TYPE_BIGINT);
    if (R == NULL)
        return FP_MEM;
@@ -2319,7 +2319,7 @@ static int _fp_exptmod_ct(fp_int * G, fp_int * X, int digits, fp_int * P,
   /* now we need R mod m */
   err = fp_montgomery_calc_normalization (&R[0], P);
   if (err != FP_OKAY) {
-  #ifdef WOLFSSL_SMALL_STACK
+  #ifdef CI_SMALL_STACK
     XFREE(R, NULL, DYNAMIC_TYPE_BIGINT);
   #endif
     return err;
@@ -2330,7 +2330,7 @@ static int _fp_exptmod_ct(fp_int * G, fp_int * X, int digits, fp_int * P,
      /* G > P so we reduce it first */
      err = fp_mod(G, P, &R[1]);
      if (err != FP_OKAY) {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
          XFREE(R, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
          return err;
@@ -2340,7 +2340,7 @@ static int _fp_exptmod_ct(fp_int * G, fp_int * X, int digits, fp_int * P,
   }
   err = fp_mulmod (&R[1], &R[0], P, &R[1]);
   if (err != FP_OKAY) {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
       XFREE(R, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
       return err;
@@ -2374,14 +2374,14 @@ static int _fp_exptmod_ct(fp_int * G, fp_int * X, int digits, fp_int * P,
     /* do ops */
     err = fp_mul(&R[0], &R[1], &R[2]);
     if (err != FP_OKAY) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
       XFREE(R, NULL, DYNAMIC_TYPE_BIGINT);
     #endif
       return err;
     }
     err = fp_montgomery_reduce(&R[2], P, mp);
     if (err != FP_OKAY) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
       XFREE(R, NULL, DYNAMIC_TYPE_BIGINT);
     #endif
       return err;
@@ -2395,14 +2395,14 @@ static int _fp_exptmod_ct(fp_int * G, fp_int * X, int digits, fp_int * P,
             &R[3]);
     err = fp_sqr(&R[3], &R[3]);
     if (err != FP_OKAY) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
       XFREE(R, NULL, DYNAMIC_TYPE_BIGINT);
     #endif
       return err;
     }
     err = fp_montgomery_reduce(&R[3], P, mp);
     if (err != FP_OKAY) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
       XFREE(R, NULL, DYNAMIC_TYPE_BIGINT);
     #endif
       return err;
@@ -2412,7 +2412,7 @@ static int _fp_exptmod_ct(fp_int * G, fp_int * X, int digits, fp_int * P,
 
   err = fp_montgomery_reduce(&R[0], P, mp);
   fp_copy(&R[0], Y);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   XFREE(R, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
   return err;
@@ -2430,7 +2430,7 @@ static int _fp_exptmod_nct(fp_int * G, fp_int * X, fp_int * P, fp_int * Y)
   fp_int  *res;
   fp_digit buf, mp;
   int      err, bitbuf, bitcpy, bitcnt, mode, digidx, x, y, winsize;
-#ifndef WOLFSSL_NO_MALLOC
+#ifndef CI_NO_MALLOC
   fp_int  *M;
 #else
   fp_int   M[(1 << 6) + 1];
@@ -2455,7 +2455,7 @@ static int _fp_exptmod_nct(fp_int * G, fp_int * X, fp_int * P, fp_int * Y)
      return err;
   }
 
-#ifndef WOLFSSL_NO_MALLOC
+#ifndef CI_NO_MALLOC
   /* only allocate space for what's needed for window plus res */
   M = (fp_int*)XMALLOC(sizeof(fp_int)*((1 << winsize) + 1), NULL,
                                                            DYNAMIC_TYPE_BIGINT);
@@ -2482,7 +2482,7 @@ static int _fp_exptmod_nct(fp_int * G, fp_int * X, fp_int * P, fp_int * Y)
   /* now we need R mod m */
   err = fp_montgomery_calc_normalization (res, P);
   if (err != FP_OKAY) {
-#ifndef WOLFSSL_NO_MALLOC
+#ifndef CI_NO_MALLOC
     XFREE(M, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
     return err;
@@ -2493,7 +2493,7 @@ static int _fp_exptmod_nct(fp_int * G, fp_int * X, fp_int * P, fp_int * Y)
      /* G > P so we reduce it first */
      err = fp_mod(G, P, &M[1]);
      if (err != FP_OKAY) {
-     #ifndef WOLFSSL_NO_MALLOC
+     #ifndef CI_NO_MALLOC
         XFREE(M, NULL, DYNAMIC_TYPE_BIGINT);
      #endif
         return err;
@@ -2503,7 +2503,7 @@ static int _fp_exptmod_nct(fp_int * G, fp_int * X, fp_int * P, fp_int * Y)
   }
   err = fp_mulmod (&M[1], res, P, &M[1]);
   if (err != FP_OKAY) {
-  #ifndef WOLFSSL_NO_MALLOC
+  #ifndef CI_NO_MALLOC
      XFREE(M, NULL, DYNAMIC_TYPE_BIGINT);
   #endif
      return err;
@@ -2516,14 +2516,14 @@ static int _fp_exptmod_nct(fp_int * G, fp_int * X, fp_int * P, fp_int * Y)
     err = fp_sqr (&M[(word32)(1 << (winsize - 1))],
                   &M[(word32)(1 << (winsize - 1))]);
     if (err != FP_OKAY) {
-#ifndef WOLFSSL_NO_MALLOC
+#ifndef CI_NO_MALLOC
       XFREE(M, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
       return err;
     }
     err = fp_montgomery_reduce_ex(&M[(word32)(1 << (winsize - 1))], P, mp, 0);
     if (err != FP_OKAY) {
-#ifndef WOLFSSL_NO_MALLOC
+#ifndef CI_NO_MALLOC
       XFREE(M, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
       return err;
@@ -2534,14 +2534,14 @@ static int _fp_exptmod_nct(fp_int * G, fp_int * X, fp_int * P, fp_int * Y)
   for (x = (1 << (winsize - 1)) + 1; x < (1 << winsize); x++) {
     err = fp_mul(&M[x - 1], &M[1], &M[x]);
     if (err != FP_OKAY) {
-#ifndef WOLFSSL_NO_MALLOC
+#ifndef CI_NO_MALLOC
       XFREE(M, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
       return err;
     }
     err = fp_montgomery_reduce_ex(&M[x], P, mp, 0);
     if (err != FP_OKAY) {
-#ifndef WOLFSSL_NO_MALLOC
+#ifndef CI_NO_MALLOC
       XFREE(M, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
       return err;
@@ -2585,14 +2585,14 @@ static int _fp_exptmod_nct(fp_int * G, fp_int * X, fp_int * P, fp_int * Y)
     if (mode == 1 && y == 0) {
       err = fp_sqr(res, res);
       if (err != FP_OKAY) {
-#ifndef WOLFSSL_NO_MALLOC
+#ifndef CI_NO_MALLOC
         XFREE(M, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
         return err;
       }
       err = fp_montgomery_reduce_ex(res, P, mp, 0);
       if (err != FP_OKAY) {
-#ifndef WOLFSSL_NO_MALLOC
+#ifndef CI_NO_MALLOC
         XFREE(M, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
         return err;
@@ -2610,14 +2610,14 @@ static int _fp_exptmod_nct(fp_int * G, fp_int * X, fp_int * P, fp_int * Y)
       for (x = 0; x < winsize; x++) {
         err = fp_sqr(res, res);
         if (err != FP_OKAY) {
-#ifndef WOLFSSL_NO_MALLOC
+#ifndef CI_NO_MALLOC
           XFREE(M, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
           return err;
         }
         err = fp_montgomery_reduce_ex(res, P, mp, 0);
         if (err != FP_OKAY) {
-#ifndef WOLFSSL_NO_MALLOC
+#ifndef CI_NO_MALLOC
           XFREE(M, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
           return err;
@@ -2627,14 +2627,14 @@ static int _fp_exptmod_nct(fp_int * G, fp_int * X, fp_int * P, fp_int * Y)
       /* then multiply */
       err = fp_mul(res, &M[bitbuf], res);
       if (err != FP_OKAY) {
-#ifndef WOLFSSL_NO_MALLOC
+#ifndef CI_NO_MALLOC
         XFREE(M, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
         return err;
       }
       err = fp_montgomery_reduce_ex(res, P, mp, 0);
       if (err != FP_OKAY) {
-#ifndef WOLFSSL_NO_MALLOC
+#ifndef CI_NO_MALLOC
         XFREE(M, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
         return err;
@@ -2653,14 +2653,14 @@ static int _fp_exptmod_nct(fp_int * G, fp_int * X, fp_int * P, fp_int * Y)
     for (x = 0; x < bitcpy; x++) {
       err = fp_sqr(res, res);
       if (err != FP_OKAY) {
-#ifndef WOLFSSL_NO_MALLOC
+#ifndef CI_NO_MALLOC
         XFREE(M, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
         return err;
       }
       err = fp_montgomery_reduce_ex(res, P, mp, 0);
       if (err != FP_OKAY) {
-#ifndef WOLFSSL_NO_MALLOC
+#ifndef CI_NO_MALLOC
         XFREE(M, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
         return err;
@@ -2672,14 +2672,14 @@ static int _fp_exptmod_nct(fp_int * G, fp_int * X, fp_int * P, fp_int * Y)
         /* then multiply */
         err = fp_mul(res, &M[1], res);
         if (err != FP_OKAY) {
-#ifndef WOLFSSL_NO_MALLOC
+#ifndef CI_NO_MALLOC
           XFREE(M, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
           return err;
         }
         err = fp_montgomery_reduce_ex(res, P, mp, 0);
         if (err != FP_OKAY) {
-#ifndef WOLFSSL_NO_MALLOC
+#ifndef CI_NO_MALLOC
           XFREE(M, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
           return err;
@@ -2699,7 +2699,7 @@ static int _fp_exptmod_nct(fp_int * G, fp_int * X, fp_int * P, fp_int * Y)
   /* swap res with Y */
   fp_copy (res, Y);
 
-#ifndef WOLFSSL_NO_MALLOC
+#ifndef CI_NO_MALLOC
   XFREE(M, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
   return err;
@@ -2729,7 +2729,7 @@ static int _fp_exptmod_base_2(fp_int * X, int digits, fp_int * P,
 {
   fp_digit buf, mp;
   int      err, bitbuf, bitcpy, bitcnt, digidx, x, y;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   fp_int  *res;
   fp_int  *tmp;
 #else
@@ -2737,7 +2737,7 @@ static int _fp_exptmod_base_2(fp_int * X, int digits, fp_int * P,
   fp_int   tmp[1];
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   res = (fp_int*)XMALLOC(2*sizeof(fp_int), NULL, DYNAMIC_TYPE_TMP_BUFFER);
   if (res == NULL) {
      return FP_MEM;
@@ -2747,7 +2747,7 @@ static int _fp_exptmod_base_2(fp_int * X, int digits, fp_int * P,
 
   /* now setup montgomery  */
   if ((err = fp_montgomery_setup(P, &mp)) != FP_OKAY) {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
      XFREE(res, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
      return err;
@@ -2759,7 +2759,7 @@ static int _fp_exptmod_base_2(fp_int * X, int digits, fp_int * P,
 
   err = fp_mul_2d(P, 1 << WINSIZE, tmp);
   if (err != FP_OKAY) {
-  #ifdef WOLFSSL_SMALL_STACK
+  #ifdef CI_SMALL_STACK
     XFREE(res, NULL, DYNAMIC_TYPE_TMP_BUFFER);
   #endif
     return err;
@@ -2768,7 +2768,7 @@ static int _fp_exptmod_base_2(fp_int * X, int digits, fp_int * P,
   /* now we need R mod m */
   err = fp_montgomery_calc_normalization(res, P);
   if (err != FP_OKAY) {
-  #ifdef WOLFSSL_SMALL_STACK
+  #ifdef CI_SMALL_STACK
     XFREE(res, NULL, DYNAMIC_TYPE_TMP_BUFFER);
   #endif
     return err;
@@ -2786,21 +2786,21 @@ static int _fp_exptmod_base_2(fp_int * X, int digits, fp_int * P,
       /* Multiply montgomery representation of 1 by 2 ^ top */
       err = fp_mul_2d(res, bitbuf, res);
       if (err != FP_OKAY) {
-      #ifdef WOLFSSL_SMALL_STACK
+      #ifdef CI_SMALL_STACK
         XFREE(res, NULL, DYNAMIC_TYPE_TMP_BUFFER);
       #endif
         return err;
       }
       err = fp_add(res, tmp, res);
       if (err != FP_OKAY) {
-      #ifdef WOLFSSL_SMALL_STACK
+      #ifdef CI_SMALL_STACK
         XFREE(res, NULL, DYNAMIC_TYPE_TMP_BUFFER);
       #endif
         return err;
       }
       err = fp_mod(res, P, res);
       if (err != FP_OKAY) {
-      #ifdef WOLFSSL_SMALL_STACK
+      #ifdef CI_SMALL_STACK
         XFREE(res, NULL, DYNAMIC_TYPE_TMP_BUFFER);
       #endif
         return err;
@@ -2847,14 +2847,14 @@ static int _fp_exptmod_base_2(fp_int * X, int digits, fp_int * P,
       for (x = 0; x < WINSIZE; x++) {
         err = fp_sqr(res, res);
         if (err != FP_OKAY) {
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
           XFREE(res, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         #endif
           return err;
         }
         err = fp_montgomery_reduce(res, P, mp);
         if (err != FP_OKAY) {
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
           XFREE(res, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         #endif
           return err;
@@ -2869,7 +2869,7 @@ static int _fp_exptmod_base_2(fp_int * X, int digits, fp_int * P,
       err = fp_mul_2d(res, bitbuf & WINMASK, res);
     #endif
       if (err != FP_OKAY) {
-      #ifdef WOLFSSL_SMALL_STACK
+      #ifdef CI_SMALL_STACK
         XFREE(res, NULL, DYNAMIC_TYPE_TMP_BUFFER);
       #endif
         return err;
@@ -2877,14 +2877,14 @@ static int _fp_exptmod_base_2(fp_int * X, int digits, fp_int * P,
       /* Add in value to make mod operation take same time */
       err = fp_add(res, tmp, res);
       if (err != FP_OKAY) {
-      #ifdef WOLFSSL_SMALL_STACK
+      #ifdef CI_SMALL_STACK
         XFREE(res, NULL, DYNAMIC_TYPE_TMP_BUFFER);
       #endif
         return err;
       }
       err = fp_mod(res, P, res);
       if (err != FP_OKAY) {
-      #ifdef WOLFSSL_SMALL_STACK
+      #ifdef CI_SMALL_STACK
         XFREE(res, NULL, DYNAMIC_TYPE_TMP_BUFFER);
       #endif
         return err;
@@ -2912,7 +2912,7 @@ static int _fp_exptmod_base_2(fp_int * X, int digits, fp_int * P,
   /* swap res with Y */
   fp_copy(res, Y);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   XFREE(res, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
   return err;
@@ -2940,7 +2940,7 @@ static int _fp_exptmod_base_2(fp_int * X, int digits, fp_int * P,
 {
   fp_digit buf, mp;
   int      err, bitbuf, bitcpy, bitcnt, digidx, x, y;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   fp_int  *res;
 #else
   fp_int   res[1];
@@ -2951,7 +2951,7 @@ static int _fp_exptmod_base_2(fp_int * X, int digits, fp_int * P,
     return err;
   }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   res = (fp_int*)XMALLOC(sizeof(fp_int), NULL, DYNAMIC_TYPE_TMP_BUFFER);
   if (res == NULL) {
      return FP_MEM;
@@ -2964,7 +2964,7 @@ static int _fp_exptmod_base_2(fp_int * X, int digits, fp_int * P,
   /* now we need R mod m */
   err = fp_montgomery_calc_normalization(res, P);
   if (err != FP_OKAY) {
-  #ifdef WOLFSSL_SMALL_STACK
+  #ifdef CI_SMALL_STACK
     XFREE(res, NULL, DYNAMIC_TYPE_TMP_BUFFER);
   #endif
     return err;
@@ -2982,14 +2982,14 @@ static int _fp_exptmod_base_2(fp_int * X, int digits, fp_int * P,
       /* Multiply montgomery representation of 1 by 2 ^ top */
       err = fp_mul_2d(res, bitbuf, res);
       if (err != FP_OKAY) {
-      #ifdef WOLFSSL_SMALL_STACK
+      #ifdef CI_SMALL_STACK
         XFREE(res, NULL, DYNAMIC_TYPE_TMP_BUFFER);
       #endif
         return err;
       }
       err = fp_mod(res, P, res);
       if (err != FP_OKAY) {
-      #ifdef WOLFSSL_SMALL_STACK
+      #ifdef CI_SMALL_STACK
         XFREE(res, NULL, DYNAMIC_TYPE_TMP_BUFFER);
       #endif
         return err;
@@ -3031,14 +3031,14 @@ static int _fp_exptmod_base_2(fp_int * X, int digits, fp_int * P,
       for (x = 0; x < WINSIZE; x++) {
         err = fp_sqr(res, res);
         if (err != FP_OKAY) {
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
           XFREE(res, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         #endif
           return err;
         }
         err = fp_montgomery_reduce(res, P, mp);
         if (err != FP_OKAY) {
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
           XFREE(res, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         #endif
           return err;
@@ -3048,14 +3048,14 @@ static int _fp_exptmod_base_2(fp_int * X, int digits, fp_int * P,
       /* then multiply by 2^bitbuf */
       err = fp_mul_2d(res, bitbuf, res);
       if (err != FP_OKAY) {
-      #ifdef WOLFSSL_SMALL_STACK
+      #ifdef CI_SMALL_STACK
         XFREE(res, NULL, DYNAMIC_TYPE_TMP_BUFFER);
       #endif
         return err;
       }
       err = fp_mod(res, P, res);
       if (err != FP_OKAY) {
-      #ifdef WOLFSSL_SMALL_STACK
+      #ifdef CI_SMALL_STACK
         XFREE(res, NULL, DYNAMIC_TYPE_TMP_BUFFER);
       #endif
         return err;
@@ -3078,7 +3078,7 @@ static int _fp_exptmod_base_2(fp_int * X, int digits, fp_int * P,
   /* swap res with Y */
   fp_copy(res, Y);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   XFREE(res, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
   return err;
@@ -3090,7 +3090,7 @@ static int _fp_exptmod_base_2(fp_int * X, int digits, fp_int * P,
 /* Y = (G * X) mod P */
 int fp_exptmod(fp_int * G, fp_int * X, fp_int * P, fp_int * Y)
 {
-#if defined(WOLFSSL_ESP32_CRYPT_RSA_PRI_EXPTMOD)
+#if defined(CI_ESP32_CRYPT_RSA_PRI_EXPTMOD)
     int retHW = FP_OKAY;
 #endif
 
@@ -3111,7 +3111,7 @@ int fp_exptmod(fp_int * G, fp_int * X, fp_int * P, fp_int * Y)
       return FP_OKAY;
    }
 
-#if defined(WOLFSSL_ESP32_CRYPT_RSA_PRI_EXPTMOD)
+#if defined(CI_ESP32_CRYPT_RSA_PRI_EXPTMOD)
    if (esp_hw_validation_active()) {
       ESP_LOGV(TAG, "Skipping call to esp_mp_exptmod "
                     "during active validation.");
@@ -3141,18 +3141,18 @@ int fp_exptmod(fp_int * G, fp_int * X, fp_int * P, fp_int * Y)
       } /* switch */
    } /* if validation check */
    /* fall through to software calcs */
-#endif /* WOLFSSL_ESP32_CRYPT_RSA_PRI_EXPTMOD */
+#endif /* CI_ESP32_CRYPT_RSA_PRI_EXPTMOD */
 
    if (X->sign == FP_NEG) {
 #ifndef POSITIVE_EXP_ONLY  /* reduce stack if assume no negatives */
       int    err;
-   #ifndef WOLFSSL_SMALL_STACK
+   #ifndef CI_SMALL_STACK
       fp_int tmp[2];
    #else
       fp_int *tmp;
    #endif
 
-   #ifdef WOLFSSL_SMALL_STACK
+   #ifdef CI_SMALL_STACK
       tmp = (fp_int*)XMALLOC(sizeof(fp_int) * 2, NULL, DYNAMIC_TYPE_BIGINT);
       if (tmp == NULL)
           return FP_MEM;
@@ -3175,7 +3175,7 @@ int fp_exptmod(fp_int * G, fp_int * X, fp_int * P, fp_int * Y)
             err = fp_add(Y, P, Y);
          }
       }
-   #ifdef WOLFSSL_SMALL_STACK
+   #ifdef CI_SMALL_STACK
       XFREE(tmp, NULL, DYNAMIC_TYPE_TMP_BUFFER);
    #endif
       return err;
@@ -3198,7 +3198,7 @@ int fp_exptmod(fp_int * G, fp_int * X, fp_int * P, fp_int * Y)
 
 int fp_exptmod_ex(fp_int * G, fp_int * X, int digits, fp_int * P, fp_int * Y)
 {
-#if defined(WOLFSSL_ESP32_CRYPT_RSA_PRI_EXPTMOD)
+#if defined(CI_ESP32_CRYPT_RSA_PRI_EXPTMOD)
    int retHW = FP_OKAY;
 #endif
 
@@ -3219,7 +3219,7 @@ int fp_exptmod_ex(fp_int * G, fp_int * X, int digits, fp_int * P, fp_int * Y)
       return FP_OKAY;
    }
 
-#if defined(WOLFSSL_ESP32_CRYPT_RSA_PRI_EXPTMOD)
+#if defined(CI_ESP32_CRYPT_RSA_PRI_EXPTMOD)
    retHW = esp_mp_exptmod(G, X, P, Y);
    switch (retHW) {
       case MP_OKAY:
@@ -3242,18 +3242,18 @@ int fp_exptmod_ex(fp_int * G, fp_int * X, int digits, fp_int * P, fp_int * Y)
          break;
    } /* HW result switch */
    /* falling through to SW: */
-#endif /* WOLFSSL_ESP32_CRYPT_RSA_PRI_EXPTMOD */
+#endif /* CI_ESP32_CRYPT_RSA_PRI_EXPTMOD */
 
    if (X->sign == FP_NEG) {
 #ifndef POSITIVE_EXP_ONLY  /* reduce stack if assume no negatives */
       int    err;
-   #ifndef WOLFSSL_SMALL_STACK
+   #ifndef CI_SMALL_STACK
       fp_int tmp[2];
    #else
       fp_int *tmp;
    #endif
 
-   #ifdef WOLFSSL_SMALL_STACK
+   #ifdef CI_SMALL_STACK
       tmp = (fp_int*)XMALLOC(sizeof(fp_int) * 2, NULL, DYNAMIC_TYPE_TMP_BUFFER);
       if (tmp == NULL)
           return FP_MEM;
@@ -3279,7 +3279,7 @@ int fp_exptmod_ex(fp_int * G, fp_int * X, int digits, fp_int * P, fp_int * Y)
             err = fp_add(Y, P, Y);
          }
       }
-   #ifdef WOLFSSL_SMALL_STACK
+   #ifdef CI_SMALL_STACK
       XFREE(tmp, NULL, DYNAMIC_TYPE_BIGINT);
    #endif
       return err;
@@ -3299,7 +3299,7 @@ int fp_exptmod_ex(fp_int * G, fp_int * X, int digits, fp_int * P, fp_int * Y)
 
 int fp_exptmod_nct(fp_int * G, fp_int * X, fp_int * P, fp_int * Y)
 {
-#if defined(WOLFSSL_ESP32_CRYPT_RSA_PRI_EXPTMOD)
+#if defined(CI_ESP32_CRYPT_RSA_PRI_EXPTMOD)
    int retHW = FP_OKAY;
 #endif
 
@@ -3320,7 +3320,7 @@ int fp_exptmod_nct(fp_int * G, fp_int * X, fp_int * P, fp_int * Y)
       return FP_OKAY;
    }
 
-#if defined(WOLFSSL_ESP32_CRYPT_RSA_PRI_EXPTMOD)
+#if defined(CI_ESP32_CRYPT_RSA_PRI_EXPTMOD)
    retHW = esp_mp_exptmod(G, X, P, Y);
    switch (retHW) {
       case MP_OKAY:
@@ -3348,13 +3348,13 @@ int fp_exptmod_nct(fp_int * G, fp_int * X, fp_int * P, fp_int * Y)
    if (X->sign == FP_NEG) {
 #ifndef POSITIVE_EXP_ONLY  /* reduce stack if assume no negatives */
       int    err;
-   #ifndef WOLFSSL_SMALL_STACK
+   #ifndef CI_SMALL_STACK
       fp_int tmp[2];
    #else
       fp_int *tmp;
    #endif
 
-   #ifdef WOLFSSL_SMALL_STACK
+   #ifdef CI_SMALL_STACK
       tmp = (fp_int*)XMALLOC(sizeof(fp_int) * 2, NULL, DYNAMIC_TYPE_TMP_BUFFER);
       if (tmp == NULL)
           return FP_MEM;
@@ -3375,7 +3375,7 @@ int fp_exptmod_nct(fp_int * G, fp_int * X, fp_int * P, fp_int * Y)
             err = fp_add(Y, P, Y);
          }
       }
-   #ifdef WOLFSSL_SMALL_STACK
+   #ifdef CI_SMALL_STACK
       XFREE(tmp, NULL, DYNAMIC_TYPE_BIGINT);
    #endif
       return err;
@@ -3428,7 +3428,7 @@ int fp_sqr(fp_int *A, fp_int *B)
        goto clean;
     }
 
-#if defined(WOLFSSL_ESP32_CRYPT_RSA_PRI_MP_MUL)
+#if defined(CI_ESP32_CRYPT_RSA_PRI_MP_MUL)
     if (esp_hw_validation_active()) {
         ESP_LOGV(TAG, "Skipping call to esp_mp_mul "
                       "during active validation.");
@@ -3456,7 +3456,7 @@ int fp_sqr(fp_int *A, fp_int *B)
         }
     }
     /* fall through to software calcs */
-#endif /* WOLFSSL_ESP32_CRYPT_RSA_PRI_MP_MUL */
+#endif /* CI_ESP32_CRYPT_RSA_PRI_MP_MUL */
 
 #if defined(TFM_SQR3) && FP_SIZE >= 6
         if (y <= 3) {
@@ -3568,13 +3568,13 @@ int fp_sqr_comba(fp_int *A, fp_int *B)
   fp_word   tt = 0;
 #endif
    fp_int    *dst;
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
    fp_int    tmp[1];
 #else
    fp_int    *tmp;
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
    tmp = (fp_int*)XMALLOC(sizeof(fp_int), NULL, DYNAMIC_TYPE_BIGINT);
    if (tmp == NULL)
        return FP_MEM;
@@ -3655,7 +3655,7 @@ int fp_sqr_comba(fp_int *A, fp_int *B)
   (void)tt;
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   XFREE(tmp, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
   return FP_OKAY;
@@ -3808,7 +3808,7 @@ static WC_INLINE void innermul8_mulx(fp_digit *c_mulx, fp_digit *cy_mulx, fp_dig
 /* computes x/R == x (mod N) via Montgomery Reduction */
 static int fp_montgomery_reduce_mulx(fp_int *a, fp_int *m, fp_digit mp, int ct)
 {
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
    fp_digit c[FP_SIZE+1];
 #else
    fp_digit *c;
@@ -3828,7 +3828,7 @@ static int fp_montgomery_reduce_mulx(fp_int *a, fp_int *m, fp_digit mp, int ct)
    }
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
    /* only allocate space for what's needed for window plus res */
    c = (fp_digit*)XMALLOC(sizeof(fp_digit)*(FP_SIZE + 1), NULL, DYNAMIC_TYPE_BIGINT);
    if (c == NULL) {
@@ -3896,7 +3896,7 @@ static int fp_montgomery_reduce_mulx(fp_int *a, fp_int *m, fp_digit mp, int ct)
   a->used = pa+1;
   fp_clamp(a);
 
-#ifndef WOLFSSL_MONT_RED_CT
+#ifndef CI_MONT_RED_CT
   /* if A >= m then A = A - m */
   if (fp_cmp_mag (a, m) != FP_LT) {
     s_fp_sub (a, m, a);
@@ -3911,7 +3911,7 @@ static int fp_montgomery_reduce_mulx(fp_int *a, fp_int *m, fp_digit mp, int ct)
   }
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   XFREE(c, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
   return FP_OKAY;
@@ -3921,7 +3921,7 @@ static int fp_montgomery_reduce_mulx(fp_int *a, fp_int *m, fp_digit mp, int ct)
 /* computes x/R == x (mod N) via Montgomery Reduction */
 int fp_montgomery_reduce_ex(fp_int *a, fp_int *m, fp_digit mp, int ct)
 {
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
    fp_digit c[FP_SIZE+1];
 #else
    fp_digit *c;
@@ -3944,7 +3944,7 @@ int fp_montgomery_reduce_ex(fp_int *a, fp_int *m, fp_digit mp, int ct)
    }
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
    /* only allocate space for what's needed for window plus res */
    c = (fp_digit*)XMALLOC(sizeof(fp_digit)*(FP_SIZE + 1), NULL, DYNAMIC_TYPE_BIGINT);
    if (c == NULL) {
@@ -4014,7 +4014,7 @@ int fp_montgomery_reduce_ex(fp_int *a, fp_int *m, fp_digit mp, int ct)
   a->used = pa+1;
   fp_clamp(a);
 
-#ifndef WOLFSSL_MONT_RED_CT
+#ifndef CI_MONT_RED_CT
   /* if A >= m then A = A - m */
   if (fp_cmp_mag (a, m) != FP_LT) {
     s_fp_sub (a, m, a);
@@ -4029,7 +4029,7 @@ int fp_montgomery_reduce_ex(fp_int *a, fp_int *m, fp_digit mp, int ct)
   }
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   XFREE(c, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
   return FP_OKAY;
@@ -4182,13 +4182,13 @@ int fp_to_unsigned_bin_at_pos(int x, fp_int *t, unsigned char *b)
 int fp_to_unsigned_bin(fp_int *a, unsigned char *b)
 {
   int     x;
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
    fp_int t[1];
 #else
    fp_int *t;
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
    t = (fp_int*)XMALLOC(sizeof(fp_int), NULL, DYNAMIC_TYPE_BIGINT);
    if (t == NULL)
        return FP_MEM;
@@ -4199,7 +4199,7 @@ int fp_to_unsigned_bin(fp_int *a, unsigned char *b)
   x = fp_to_unsigned_bin_at_pos(0, t, b);
   mp_reverse (b, x);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   XFREE(t, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
   return FP_OKAY;
@@ -4231,13 +4231,13 @@ int fp_to_unsigned_bin_len(fp_int *a, unsigned char *b, int c)
   return FP_OKAY;
 #else
   int     x;
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
    fp_int t[1];
 #else
    fp_int *t;
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
    t = (fp_int*)XMALLOC(sizeof(fp_int), NULL, DYNAMIC_TYPE_BIGINT);
    if (t == NULL)
        return FP_MEM;
@@ -4251,7 +4251,7 @@ int fp_to_unsigned_bin_len(fp_int *a, unsigned char *b, int c)
   }
   mp_reverse (b, x);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   XFREE(t, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
   if (!fp_iszero(t)) {
@@ -4506,14 +4506,14 @@ void fp_rshd(fp_int *a, int x)
 /* c = a - b */
 int fp_sub_d(fp_int *a, fp_digit b, fp_int *c)
 {
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
    fp_int    tmp[1];
 #else
    fp_int    *tmp;
 #endif
    int       err = FP_OKAY;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
    tmp = (fp_int*)XMALLOC(sizeof(fp_int), NULL, DYNAMIC_TYPE_BIGINT);
    if (tmp == NULL)
        return FP_MEM;
@@ -4532,14 +4532,14 @@ int fp_sub_d(fp_int *a, fp_digit b, fp_int *c)
      err = fp_sub(a, tmp, c);
    }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
    XFREE(tmp, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
    return err;
 }
 
 
-/* wolfSSL callers from normal lib */
+/* cI callers from normal lib */
 
 /* init a new mp_int */
 int mp_init (mp_int * a)
@@ -4691,7 +4691,7 @@ int mp_mulmod (mp_int * a, mp_int * b, mp_int * c, mp_int * d)
 #endif
 {
    int ret = MP_OKAY;
-#ifdef WOLFSSL_ESP32_CRYPT_RSA_PRI_MULMOD
+#ifdef CI_ESP32_CRYPT_RSA_PRI_MULMOD
    ret = esp_mp_mulmod(a, b, c, d);
    switch (ret) {
       case MP_OKAY:
@@ -4714,7 +4714,7 @@ int mp_mulmod (mp_int * a, mp_int * b, mp_int * c, mp_int * d)
    }
 #else /* no HW */
    ret = fp_mulmod(a, b, c, d);
-#endif /* WOLFSSL_ESP32_CRYPT_RSA_PRI_MULMOD */
+#endif /* CI_ESP32_CRYPT_RSA_PRI_MULMOD */
    return ret;
 }
 
@@ -4970,20 +4970,20 @@ int mp_set_bit(mp_int *a, mp_digit b)
     return fp_set_bit(a, b);
 }
 
-#if defined(WOLFSSL_KEY_GEN) || defined (HAVE_ECC) || !defined(NO_DH) || \
+#if defined(CI_KEY_GEN) || defined (HAVE_ECC) || !defined(NO_DH) || \
     !defined(NO_DSA) || !defined(NO_RSA)
 
 /* c = a * a (mod b) */
 int fp_sqrmod(fp_int *a, fp_int *b, fp_int *c)
 {
   int err;
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
    fp_int t[1];
 #else
    fp_int *t;
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
    t = (fp_int*)XMALLOC(sizeof(fp_int), NULL, DYNAMIC_TYPE_BIGINT);
    if (t == NULL)
        return FP_MEM;
@@ -5004,7 +5004,7 @@ int fp_sqrmod(fp_int *a, fp_int *b, fp_int *c)
     }
   }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   XFREE(t, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
   return err;
@@ -5022,7 +5022,7 @@ int mp_montgomery_calc_normalization(mp_int *a, mp_int *b)
     return fp_montgomery_calc_normalization(a, b);
 }
 
-#endif /* WOLFSSL_KEY_GEN || HAVE_ECC */
+#endif /* CI_KEY_GEN || HAVE_ECC */
 
 static int fp_cond_swap_ct_ex(mp_int* a, mp_int* b, int c, int m, mp_int* t)
 {
@@ -5048,13 +5048,13 @@ static int fp_cond_swap_ct_ex(mp_int* a, mp_int* b, int c, int m, mp_int* t)
 
 static int fp_cond_swap_ct(mp_int* a, mp_int* b, int c, int m)
 {
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
     fp_int  t[1];
 #else
     fp_int* t;
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
    t = (fp_int*)XMALLOC(sizeof(fp_int), NULL, DYNAMIC_TYPE_BIGINT);
    if (t == NULL)
        return FP_MEM;
@@ -5062,7 +5062,7 @@ static int fp_cond_swap_ct(mp_int* a, mp_int* b, int c, int m)
 
    fp_cond_swap_ct_ex(a, b, c, m, t);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(t, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
     return FP_OKAY;
@@ -5072,19 +5072,19 @@ static int fp_cond_swap_ct(mp_int* a, mp_int* b, int c, int m)
 #if defined(WC_MP_TO_RADIX) || !defined(NO_DH) || !defined(NO_DSA) || \
     !defined(NO_RSA)
 
-#ifdef WOLFSSL_KEY_GEN
+#ifdef CI_KEY_GEN
 /* swap the elements of two integers, for cases where you can't simply swap the
  * mp_int pointers around
  */
 static int fp_exch (fp_int * a, fp_int * b)
 {
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
     fp_int  t[1];
 #else
     fp_int *t;
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
    t = (fp_int*)XMALLOC(sizeof(fp_int), NULL, DYNAMIC_TYPE_BIGINT);
    if (t == NULL)
        return FP_MEM;
@@ -5094,7 +5094,7 @@ static int fp_exch (fp_int * a, fp_int * b)
     *a = *b;
     *b = *t;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(t, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
     return FP_OKAY;
@@ -5154,7 +5154,7 @@ static int s_is_power_of_two(fp_digit b, int *p)
 /* a/b => cb + d == a */
 static int fp_div_d(fp_int *a, fp_digit b, fp_int *c, fp_digit *d)
 {
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
   fp_int   q[1];
 #else
   fp_int   *q;
@@ -5190,7 +5190,7 @@ static int fp_div_d(fp_int *a, fp_digit b, fp_int *c, fp_digit *d)
      return FP_OKAY;
   }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   q = (fp_int*)XMALLOC(sizeof(fp_int), NULL, DYNAMIC_TYPE_BIGINT);
   if (q == NULL)
       return FP_MEM;
@@ -5208,7 +5208,7 @@ static int fp_div_d(fp_int *a, fp_digit b, fp_int *c, fp_digit *d)
      w = (w << ((fp_word)DIGIT_BIT)) | ((fp_word)a->dp[ix]);
 
      if (w >= b) {
-#ifdef WOLFSSL_LINUXKM
+#ifdef CI_LINUXKM
         t = (fp_digit)w;
         /* Linux kernel macro for in-place 64 bit integer division. */
         do_div(t, b);
@@ -5232,7 +5232,7 @@ static int fp_div_d(fp_int *a, fp_digit b, fp_int *c, fp_digit *d)
      fp_copy(q, c);
   }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   XFREE(q, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
   return FP_OKAY;
@@ -5254,7 +5254,7 @@ int mp_mod_d(fp_int *a, fp_digit b, fp_digit *c)
 
 
 #if !defined(NO_DH) || !defined(NO_DSA) || !defined(NO_RSA) || \
-    defined(WOLFSSL_KEY_GEN)
+    defined(CI_KEY_GEN)
 
 static int  fp_isprime_ex(fp_int *a, int t, int* result);
 
@@ -5308,23 +5308,23 @@ static int fp_prime_miller_rabin_ex(fp_int * a, fp_int * b, int *result,
 
   /* compute y = b**r mod a */
   fp_zero(y);
-#if (defined(WOLFSSL_HAVE_SP_RSA) && !defined(WOLFSSL_RSA_PUBLIC_ONLY)) || \
-                                                     defined(WOLFSSL_HAVE_SP_DH)
-#ifndef WOLFSSL_SP_NO_2048
+#if (defined(CI_HAVE_SP_RSA) && !defined(CI_RSA_PUBLIC_ONLY)) || \
+                                                     defined(CI_HAVE_SP_DH)
+#ifndef CI_SP_NO_2048
   if (fp_count_bits(a) == 1024 && fp_isodd(a))
       err = sp_ModExp_1024(b, r, a, y);
   else if (fp_count_bits(a) == 2048 && fp_isodd(a))
       err = sp_ModExp_2048(b, r, a, y);
   else
 #endif
-#ifndef WOLFSSL_SP_NO_3072
+#ifndef CI_SP_NO_3072
   if (fp_count_bits(a) == 1536 && fp_isodd(a))
       err = sp_ModExp_1536(b, r, a, y);
   else if (fp_count_bits(a) == 3072 && fp_isodd(a))
       err = sp_ModExp_3072(b, r, a, y);
   else
 #endif
-#ifdef WOLFSSL_SP_4096
+#ifdef CI_SP_4096
   if (fp_count_bits(a) == 4096 && fp_isodd(a))
       err = sp_ModExp_4096(b, r, a, y);
   else
@@ -5366,13 +5366,13 @@ static int fp_prime_miller_rabin_ex(fp_int * a, fp_int * b, int *result,
 static int fp_prime_miller_rabin(fp_int * a, fp_int * b, int *result)
 {
   int err;
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
   fp_int  n1[1], y[1], r[1];
 #else
   fp_int *n1, *y, *r;
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   n1 = (fp_int*)XMALLOC(sizeof(fp_int) * 3, NULL, DYNAMIC_TYPE_BIGINT);
   if (n1 == NULL) {
       return FP_MEM;
@@ -5390,7 +5390,7 @@ static int fp_prime_miller_rabin(fp_int * a, fp_int * b, int *result)
   fp_clear(y);
   fp_clear(r);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   XFREE(n1, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
 
@@ -5439,7 +5439,7 @@ static const fp_digit primes[FP_PRIME_SIZE] = {
 
 int fp_isprime_ex(fp_int *a, int t, int* result)
 {
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
    fp_int   b[1];
 #else
    fp_int   *b;
@@ -5475,7 +5475,7 @@ int fp_isprime_ex(fp_int *a, int t, int* result)
        }
    }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   b = (fp_int*)XMALLOC(sizeof(fp_int), NULL, DYNAMIC_TYPE_BIGINT);
   if (b == NULL)
       return FP_MEM;
@@ -5487,14 +5487,14 @@ int fp_isprime_ex(fp_int *a, int t, int* result)
        err = fp_prime_miller_rabin(a, b, &res);
        if ((err != FP_OKAY) || (res == FP_NO)) {
           *result = res;
-       #ifdef WOLFSSL_SMALL_STACK
+       #ifdef CI_SMALL_STACK
           XFREE(b, NULL, DYNAMIC_TYPE_BIGINT);
        #endif
           return err;
        }
    }
    *result = FP_YES;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
    XFREE(b, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
    return FP_OKAY;
@@ -5547,7 +5547,7 @@ int mp_prime_is_prime_ex(mp_int* a, int t, int* result, WC_RNG* rng)
     /* now do a miller rabin with up to t random numbers, this should
      * give a (1/4)^t chance of a false prime. */
     {
-    #ifndef WOLFSSL_SMALL_STACK
+    #ifndef CI_SMALL_STACK
         fp_int b[1], c[1], n1[1], y[1], r[1];
         byte   base[FP_MAX_PRIME_SIZE];
     #else
@@ -5564,7 +5564,7 @@ int mp_prime_is_prime_ex(mp_int* a, int t, int* result, WC_RNG* rng)
         baseSz = (bitSz / 8) + ((bitSz % 8) ? 1 : 0);
         bitSz %= 8;
 
-    #ifndef WOLFSSL_SMALL_STACK
+    #ifndef CI_SMALL_STACK
         if (baseSz > sizeof(base))
             return FP_MEM;
     #else
@@ -5588,7 +5588,7 @@ int mp_prime_is_prime_ex(mp_int* a, int t, int* result, WC_RNG* rng)
 
         err = fp_sub_d(a, 2, c);
         if (err != FP_OKAY) {
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
            XFREE(b, NULL, DYNAMIC_TYPE_BIGINT);
            XFREE(base, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         #endif
@@ -5596,7 +5596,7 @@ int mp_prime_is_prime_ex(mp_int* a, int t, int* result, WC_RNG* rng)
         }
         while (t > 0) {
             if ((err = wc_RNG_GenerateBlock(rng, base, baseSz)) != 0) {
-            #ifdef WOLFSSL_SMALL_STACK
+            #ifdef CI_SMALL_STACK
                XFREE(b, NULL, DYNAMIC_TYPE_BIGINT);
                XFREE(base, NULL, DYNAMIC_TYPE_TMP_BUFFER);
             #endif
@@ -5608,7 +5608,7 @@ int mp_prime_is_prime_ex(mp_int* a, int t, int* result, WC_RNG* rng)
 
             err = fp_read_unsigned_bin(b, base, baseSz);
             if (err != FP_OKAY) {
-            #ifdef WOLFSSL_SMALL_STACK
+            #ifdef CI_SMALL_STACK
                XFREE(b, NULL, DYNAMIC_TYPE_BIGINT);
                XFREE(base, NULL, DYNAMIC_TYPE_TMP_BUFFER);
             #endif
@@ -5620,7 +5620,7 @@ int mp_prime_is_prime_ex(mp_int* a, int t, int* result, WC_RNG* rng)
 
             err = fp_prime_miller_rabin_ex(a, b, &ret, n1, y, r);
             if (err != FP_OKAY) {
-            #ifdef WOLFSSL_SMALL_STACK
+            #ifdef CI_SMALL_STACK
                XFREE(b, NULL, DYNAMIC_TYPE_BIGINT);
                XFREE(base, NULL, DYNAMIC_TYPE_TMP_BUFFER);
             #endif
@@ -5637,7 +5637,7 @@ int mp_prime_is_prime_ex(mp_int* a, int t, int* result, WC_RNG* rng)
         fp_clear(r);
         fp_clear(b);
         fp_clear(c);
-     #ifdef WOLFSSL_SMALL_STACK
+     #ifdef CI_SMALL_STACK
         XFREE(b, NULL, DYNAMIC_TYPE_BIGINT);
         XFREE(base, NULL, DYNAMIC_TYPE_TMP_BUFFER);
      #endif
@@ -5649,7 +5649,7 @@ int mp_prime_is_prime_ex(mp_int* a, int t, int* result, WC_RNG* rng)
     *result = ret;
     return FP_OKAY;
 }
-#endif /* !NO_RSA || !NO_DSA || !NO_DH || WOLFSSL_KEY_GEN */
+#endif /* !NO_RSA || !NO_DSA || !NO_DH || CI_KEY_GEN */
 
 
 int mp_cond_swap_ct_ex(mp_int* a, mp_int* b, int c, int m, mp_int* t)
@@ -5662,7 +5662,7 @@ int mp_cond_swap_ct(mp_int* a, mp_int* b, int c, int m)
     return fp_cond_swap_ct(a, b, c, m);
 }
 
-#ifdef WOLFSSL_KEY_GEN
+#ifdef CI_KEY_GEN
 
 static int  fp_gcd(fp_int *a, fp_int *b, fp_int *c);
 static int  fp_lcm(fp_int *a, fp_int *b, fp_int *c);
@@ -5775,7 +5775,7 @@ int fp_randprime(fp_int* a, int len, WC_RNG* rng, void* heap)
 int fp_lcm(fp_int *a, fp_int *b, fp_int *c)
 {
    int     err;
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
    fp_int  t[2];
 #else
    fp_int  *t;
@@ -5787,7 +5787,7 @@ int fp_lcm(fp_int *a, fp_int *b, fp_int *c)
        return FP_VAL;
    }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
    t = (fp_int*)XMALLOC(sizeof(fp_int) * 2, NULL, DYNAMIC_TYPE_BIGINT);
    if (t == NULL) {
        return FP_MEM;
@@ -5809,7 +5809,7 @@ int fp_lcm(fp_int *a, fp_int *b, fp_int *c)
      }
    }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
    XFREE(t, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
    return err;
@@ -5820,7 +5820,7 @@ int fp_lcm(fp_int *a, fp_int *b, fp_int *c)
 /* c = (a, b) */
 int fp_gcd(fp_int *a, fp_int *b, fp_int *c)
 {
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
    fp_int u[1], v[1], r[1];
 #else
    fp_int *u, *v, *r;
@@ -5849,7 +5849,7 @@ int fp_gcd(fp_int *a, fp_int *b, fp_int *c)
      return FP_OKAY;
    }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
    u = (fp_int*)XMALLOC(sizeof(fp_int) * 3, NULL, DYNAMIC_TYPE_BIGINT);
    if (u == NULL) {
        return FP_MEM;
@@ -5873,7 +5873,7 @@ int fp_gcd(fp_int *a, fp_int *b, fp_int *c)
    while (fp_iszero(v) == FP_NO) {
       int err = fp_mod(u, v, r);
       if (err != MP_OKAY) {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
           XFREE(u, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
         return err;
@@ -5883,13 +5883,13 @@ int fp_gcd(fp_int *a, fp_int *b, fp_int *c)
    }
    fp_copy(u, c);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
    XFREE(u, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
    return FP_OKAY;
 }
 
-#endif /* WOLFSSL_KEY_GEN */
+#endif /* CI_KEY_GEN */
 
 
 #if defined(HAVE_ECC) || !defined(NO_PWDBASED) || defined(OPENSSL_EXTRA) || \
@@ -5898,14 +5898,14 @@ int fp_gcd(fp_int *a, fp_int *b, fp_int *c)
 /* c = a + b */
 int fp_add_d(fp_int *a, fp_digit b, fp_int *c)
 {
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
    fp_int  tmp[1];
 #else
    fp_int* tmp;
 #endif
    int     err;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
    tmp = (fp_int*)XMALLOC(sizeof(fp_int), NULL, DYNAMIC_TYPE_BIGINT);
    if (tmp == NULL)
        return FP_MEM;
@@ -5915,7 +5915,7 @@ int fp_add_d(fp_int *a, fp_digit b, fp_int *c)
    fp_set(tmp, b);
    err = fp_add(a, tmp, c);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
    XFREE(tmp, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
    return err;
@@ -5931,9 +5931,9 @@ int mp_add_d(fp_int *a, fp_digit b, fp_int *c)
   !NO_DSA || (!NO_RSA && !NO_RSA_BOUNDS_CHECK) */
 
 
-#if !defined(NO_DSA) || defined(HAVE_ECC) || defined(WOLFSSL_KEY_GEN) || \
-    defined(HAVE_COMP_KEY) || defined(WOLFSSL_DEBUG_MATH) || \
-    defined(DEBUG_WOLFSSL) || defined(OPENSSL_EXTRA) || defined(WC_MP_TO_RADIX)
+#if !defined(NO_DSA) || defined(HAVE_ECC) || defined(CI_KEY_GEN) || \
+    defined(HAVE_COMP_KEY) || defined(CI_DEBUG_MATH) || \
+    defined(DEBUG_CI) || defined(OPENSSL_EXTRA) || defined(WC_MP_TO_RADIX)
 
 /* chars used in radix conversions */
 static wcchar fp_s_rmap = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
@@ -6125,7 +6125,7 @@ int mp_cnt_lsb(fp_int* a)
 #endif /* HAVE_ECC */
 
 #if defined(HAVE_ECC) || !defined(NO_RSA) || !defined(NO_DSA) || \
-    defined(WOLFSSL_KEY_GEN)
+    defined(CI_KEY_GEN)
 /* fast math conversion */
 int mp_set(fp_int *a, fp_digit b)
 {
@@ -6141,7 +6141,7 @@ int mp_radix_size (mp_int *a, int radix, int *size)
 {
     int      res, digs;
     fp_digit d;
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
     fp_int   t[1];
 #else
     fp_int   *t;
@@ -6176,7 +6176,7 @@ int mp_radix_size (mp_int *a, int radix, int *size)
     /* digs is the digit count */
     digs = 0;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     t = (fp_int*)XMALLOC(sizeof(fp_int), NULL, DYNAMIC_TYPE_BIGINT);
     if (t == NULL)
         return FP_MEM;
@@ -6197,7 +6197,7 @@ int mp_radix_size (mp_int *a, int radix, int *size)
     while (fp_iszero (t) == FP_NO) {
         if ((res = fp_div_d (t, (mp_digit) radix, t, &d)) != FP_OKAY) {
             fp_zero (t);
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
             XFREE(t, NULL, DYNAMIC_TYPE_BIGINT);
         #endif
             return res;
@@ -6220,7 +6220,7 @@ int mp_radix_size (mp_int *a, int radix, int *size)
 
     /* return digs + 1, the 1 is for the NULL byte that would be required. */
     *size = digs + 1;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(t, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
     return FP_OKAY;
@@ -6232,7 +6232,7 @@ int mp_toradix (mp_int *a, char *str, int radix)
     int      res, digs;
     fp_digit d;
     char     *_s = str;
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
     fp_int   t[1];
 #else
     fp_int   *t;
@@ -6254,7 +6254,7 @@ int mp_toradix (mp_int *a, char *str, int radix)
         return FP_OKAY;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     t = (fp_int*)XMALLOC(sizeof(fp_int), NULL, DYNAMIC_TYPE_BIGINT);
     if (t == NULL)
         return FP_MEM;
@@ -6279,7 +6279,7 @@ int mp_toradix (mp_int *a, char *str, int radix)
     while (fp_iszero (t) == FP_NO) {
         if ((res = fp_div_d (t, (fp_digit) radix, t, &d)) != FP_OKAY) {
             fp_zero (t);
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
             XFREE(t, NULL, DYNAMIC_TYPE_BIGINT);
         #endif
             return res;
@@ -6303,13 +6303,13 @@ int mp_toradix (mp_int *a, char *str, int radix)
     *str = '\0';
 
     fp_zero (t);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(t, NULL, DYNAMIC_TYPE_BIGINT);
 #endif
     return FP_OKAY;
 }
 
-#ifdef WOLFSSL_DEBUG_MATH
+#ifdef CI_DEBUG_MATH
 void mp_dump(const char* desc, mp_int* a, byte verbose)
 {
   char buffer[FP_SIZE * sizeof(fp_digit) * 2];
@@ -6335,7 +6335,7 @@ void mp_dump(const char* desc, mp_int* a, byte verbose)
     printf("\n");
   }
 }
-#endif /* WOLFSSL_DEBUG_MATH */
+#endif /* CI_DEBUG_MATH */
 
 #endif /* WC_MP_TO_RADIX */
 
@@ -6352,7 +6352,7 @@ int mp_lshd (mp_int * a, int b)
   return fp_lshd(a, b);
 }
 
-#ifdef WOLFSSL_CHECK_MEM_ZERO
+#ifdef CI_CHECK_MEM_ZERO
 void mp_memzero_add(const char* name, mp_int* a)
 {
     wc_MemZero_Add(name, a->dp, sizeof(a->dp));
@@ -6362,6 +6362,6 @@ void mp_memzero_check(mp_int* a)
 {
     wc_MemZero_Check(a->dp, sizeof(a->dp));
 }
-#endif /* WOLFSSL_CHECK_MEM_ZERO */
+#endif /* CI_CHECK_MEM_ZERO */
 
 #endif /* USE_FAST_MATH */

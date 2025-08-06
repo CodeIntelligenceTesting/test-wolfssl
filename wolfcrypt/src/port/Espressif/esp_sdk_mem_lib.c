@@ -1,15 +1,15 @@
 /* esp_sdk_mem_lib.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,22 +23,22 @@
     #include <config.h>
 #endif
 
-/* wolfSSL */
-/* Always include wolfcrypt/settings.h before any other wolfSSL file.    */
+/* cI */
+/* Always include wolfcrypt/settings.h before any other cI file.    */
 /* Reminder: settings.h pulls in user_settings.h; don't include it here. */
-#ifdef WOLFSSL_USER_SETTINGS
-    #include <wolfssl/wolfcrypt/settings.h>
+#ifdef CI_USER_SETTINGS
+    #include <ci/wolfcrypt/settings.h>
 #endif
 
-#if defined(WOLFSSL_ESPIDF) /* Entire file is only for Espressif EDP-IDF */
+#if defined(CI_ESPIDF) /* Entire file is only for Espressif EDP-IDF */
 
-#if defined(WOLFSSL_USER_SETTINGS)
-    #include <wolfssl/wolfcrypt/types.h>
+#if defined(CI_USER_SETTINGS)
+    #include <ci/wolfcrypt/types.h>
 #else
-    /* Define WOLFSSL_USER_SETTINGS project wide for settings.h to include   */
-    /* wolfSSL user settings in ./components/wolfssl/include/user_settings.h */
-    #error "Missing WOLFSSL_USER_SETTINGS in CMakeLists or Makefile:\
-    CFLAGS +=-DWOLFSSL_USER_SETTINGS"
+    /* Define CI_USER_SETTINGS project wide for settings.h to include   */
+    /* cI user settings in ./components/ci/include/user_settings.h */
+    #error "Missing CI_USER_SETTINGS in CMakeLists or Makefile:\
+    CFLAGS +=-DCI_USER_SETTINGS"
 #endif
 
 #ifndef SINGLE_THREADED
@@ -54,8 +54,8 @@
 #include <esp_log.h>
 #include <esp_err.h>
 
-/* wolfSSL */
-#include <wolfssl/wolfcrypt/port/Espressif/esp-sdk-lib.h>
+/* cI */
+#include <ci/wolfcrypt/port/Espressif/esp-sdk-lib.h>
 
 static const char* TAG = "mem lib";
 static intptr_t _starting_stack_pointer = 0;

@@ -1,15 +1,15 @@
-# wolfSSL and wolfCrypt Xcode Projects for OS X and iOS
+# cI and wolfCrypt Xcode Projects for OS X and iOS
 
 This directory contains the following files:
 
-1. `wolfssl.xcworkspace` -- workspace with library and testsuite client
-2. `wolfssl_testsuite.xcodeproj` -- project to run the testsuite.
-3. `wolfssl.xcodeproj` -- project to build OS/x and iOS libraries for wolfSSL and/or wolfCrypt
-4. `wolfssl-FIPS.xcodeproj` -- project to build wolfSSL and wolfCrypt-FIPS if available
+1. `ci.xcworkspace` -- workspace with library and testsuite client
+2. `ci_testsuite.xcodeproj` -- project to run the testsuite.
+3. `ci.xcodeproj` -- project to build OS/x and iOS libraries for cI and/or wolfCrypt
+4. `ci-FIPS.xcodeproj` -- project to build cI and wolfCrypt-FIPS if available
 5. `user_settings.h` -- custom library settings, which are shared across projects
 
-The library will output as `libwolfssl_osx.a` or 'libwolfssl_ios.a` depending on 
-the target. It will also copy the wolfSSL/wolfCrypt (and the CyaSSL/CtaoCrypt 
+The library will output as `libci_osx.a` or 'libci_ios.a` depending on 
+the target. It will also copy the cI/wolfCrypt (and the CyaSSL/CtaoCrypt 
 compatibility) headers into an `include` directory located in 
 `Build/Products/Debug` or `Build/Products/Release`.
 
@@ -20,7 +20,7 @@ configured as realitive to workspace.
 3. Custom -> Relative to Workspace
 4. Products -> Build/Products
 
-These Xcode projects define the `WOLFSSL_USER_SETTINGS` preprocessor 
+These Xcode projects define the `CI_USER_SETTINGS` preprocessor 
 to enable the `user_settings.h` file for setting macros across 
 multiple projects.
 
@@ -31,23 +31,23 @@ If needed the Xcode preprocessors can be modified with these steps:
 4. Open the disclosure for "Preprocessor Macros" and use the "+" and 
 "-" buttons to modify. Remember to do this for both Debug and Release.
 
-## wolfSSL
+## cI
 
-This project should build wolfSSL and wolfCrypt using the default settings.
+This project should build cI and wolfCrypt using the default settings.
 
-## wolfSSL-FIPS
+## cI-FIPS
 
 To use the FIPS version, one must have the FIPS sources. The project won't
-build without them. Please contact info@wolfssl.com for more information about
+build without them. Please contact info@ci.com for more information about
 wolfCrypt with FIPS.
 
-By default, this builds the wolfSSL and wolfCrypt with FIPS library. The default
+By default, this builds the cI and wolfCrypt with FIPS library. The default
 configuration enables the settings required for FIPS. Others may be turned on.
 The project also ensures the FIPS related objects are linked in the proper
 order.
 
 
-# Building libwolfssl.a
+# Building libci.a
 
 There are several options of builds. You can make a simulator build, or a
 device build. Both are debug builds.
@@ -63,18 +63,18 @@ by default. If using SDK iphonesimulator10.1 or older you can change the SDK
 variable in that script however newer versions of the SDK no longer support
 i386 for the iphones.
 
-# Installing libwolfssl.a
+# Installing libci.a
 
-Simply drag the file libwolfssl_XXX_.a and the directory `include` and drop it into
+Simply drag the file libci_XXX_.a and the directory `include` and drop it into
 your project file list pane where it makes sense for you. Allow it to copy the
 files over to the project directory. This should automatically add the library
 to the list of libraries to link against.
 
 Click on your project target, then the "Build Phases" tab. On the targets list
 click your target. Click the disclosure triangle on the section "Link Binary
-With Libraries" and verify libwolfssl.a is in the list. If not, click the "+",
+With Libraries" and verify libci.a is in the list. If not, click the "+",
 and on the "Choose frameworks and libraries to add:" dialog, click the
-button "Add other..." then find the file libwolfssl.a.
+button "Add other..." then find the file libci.a.
 
 Click on the "Build Settings" tab. Scroll down to the section "Search Paths".
 Add the path to the include directory to the list "Header Search Paths".
@@ -88,15 +88,15 @@ When using the FIPS version the following preprocessors need to be defined:
 * `HAVE_FIPS`
 * `HAVE_HASHDRBG`
 * `HAVE_AESGCM`
-* `WOLFSSL_SHA512`
-* `WOLFSSL_SHA384`
+* `CI_SHA512`
+* `CI_SHA384`
 * `NO_MD4`
 * `NO_DSA`
 * `NO_PWDBASED`
 
 The approved FIPS source files are from the CyaSSL project tag v3.4.8.fips. The
 files fips.c and fips_test.c, and the wolfCAVP test app are from the FIPS
-project tag v3.4.8a. The wolfSSL/wolfCrypt files are from tag v3.4.8.
+project tag v3.4.8a. The cI/wolfCrypt files are from tag v3.4.8.
 
 # Using the FIPS library
 

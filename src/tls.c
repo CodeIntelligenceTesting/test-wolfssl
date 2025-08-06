@@ -1,15 +1,15 @@
 /* tls.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -25,59 +25,59 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #ifndef WOLFCRYPT_ONLY
 
-#include <wolfssl/ssl.h>
-#include <wolfssl/internal.h>
-#include <wolfssl/error-ssl.h>
-#include <wolfssl/wolfcrypt/hash.h>
-#include <wolfssl/wolfcrypt/hmac.h>
-#include <wolfssl/wolfcrypt/kdf.h>
+#include <ci/ssl.h>
+#include <ci/internal.h>
+#include <ci/error-ssl.h>
+#include <ci/wolfcrypt/hash.h>
+#include <ci/wolfcrypt/hmac.h>
+#include <ci/wolfcrypt/kdf.h>
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
 #ifdef HAVE_CURVE25519
-    #include <wolfssl/wolfcrypt/curve25519.h>
+    #include <ci/wolfcrypt/curve25519.h>
 #endif
 #ifdef HAVE_CURVE448
-    #include <wolfssl/wolfcrypt/curve448.h>
+    #include <ci/wolfcrypt/curve448.h>
 #endif
-#ifdef WOLFSSL_HAVE_KYBER
-    #include <wolfssl/wolfcrypt/kyber.h>
-#ifdef WOLFSSL_WC_KYBER
-    #include <wolfssl/wolfcrypt/wc_kyber.h>
+#ifdef CI_HAVE_KYBER
+    #include <ci/wolfcrypt/kyber.h>
+#ifdef CI_WC_KYBER
+    #include <ci/wolfcrypt/wc_kyber.h>
 #elif defined(HAVE_LIBOQS) || defined(HAVE_PQM4)
-    #include <wolfssl/wolfcrypt/ext_kyber.h>
+    #include <ci/wolfcrypt/ext_kyber.h>
 #endif
 #endif
 
-#if defined(WOLFSSL_RENESAS_TSIP_TLS)
-    #include <wolfssl/wolfcrypt/port/Renesas/renesas-tsip-crypt.h>
+#if defined(CI_RENESAS_TSIP_TLS)
+    #include <ci/wolfcrypt/port/Renesas/renesas-tsip-crypt.h>
 #endif
 
-#include <wolfssl/wolfcrypt/hpke.h>
+#include <ci/wolfcrypt/hpke.h>
 
 #ifndef NO_TLS
 
-#if defined(WOLFSSL_TLS13) && defined(HAVE_SUPPORTED_CURVES)
+#if defined(CI_TLS13) && defined(HAVE_SUPPORTED_CURVES)
 static int TLSX_KeyShare_IsSupported(int namedGroup);
 static void TLSX_KeyShare_FreeAll(KeyShareEntry* list, void* heap);
 #endif
 
 #ifdef HAVE_SUPPORTED_CURVES
-static int TLSX_PopulateSupportedGroups(WOLFSSL* ssl, TLSX** extensions);
+static int TLSX_PopulateSupportedGroups(CI* ssl, TLSX** extensions);
 #endif
 
 /* Digest enable checks */
 #ifdef NO_OLD_TLS /* TLS 1.2 only */
-    #if defined(NO_SHA256) && !defined(WOLFSSL_SHA384) && \
-            !defined(WOLFSSL_SHA512)
+    #if defined(NO_SHA256) && !defined(CI_SHA384) && \
+            !defined(CI_SHA512)
         #error Must have SHA256, SHA384 or SHA512 enabled for TLS 1.2
     #endif
 #else  /* TLS 1.1 or older */
@@ -86,7 +86,7 @@ static int TLSX_PopulateSupportedGroups(WOLFSSL* ssl, TLSX** extensions);
     #endif
 #endif
 
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
     #if !defined(NO_DH) && \
         !defined(HAVE_FFDHE_2048) && !defined(HAVE_FFDHE_3072) && \
         !defined(HAVE_FFDHE_4096) && !defined(HAVE_FFDHE_6144) && \
@@ -106,24 +106,24 @@ static int TLSX_PopulateSupportedGroups(WOLFSSL* ssl, TLSX** extensions);
 #endif
 
 /* Warn if secrets logging is enabled */
-#if (defined(SHOW_SECRETS) || defined(WOLFSSL_SSLKEYLOGFILE)) && \
-    !defined(WOLFSSL_KEYLOG_EXPORT_WARNED)
+#if (defined(SHOW_SECRETS) || defined(CI_SSLKEYLOGFILE)) && \
+    !defined(CI_KEYLOG_EXPORT_WARNED)
     #ifndef _MSC_VER
-        #warning The SHOW_SECRETS and WOLFSSL_SSLKEYLOGFILE options should only be used for debugging and never in a production environment
+        #warning The SHOW_SECRETS and CI_SSLKEYLOGFILE options should only be used for debugging and never in a production environment
     #else
-        #pragma message("Warning: The SHOW_SECRETS and WOLFSSL_SSLKEYLOGFILE options should only be used for debugging and never in a production environment")
+        #pragma message("Warning: The SHOW_SECRETS and CI_SSLKEYLOGFILE options should only be used for debugging and never in a production environment")
     #endif
 #endif
 
-#ifndef WOLFSSL_NO_TLS12
+#ifndef CI_NO_TLS12
 
-#ifdef WOLFSSL_SHA384
+#ifdef CI_SHA384
     #define HSHASH_SZ WC_SHA384_DIGEST_SIZE
 #else
     #define HSHASH_SZ FINISHED_SZ
 #endif
 
-int BuildTlsHandshakeHash(WOLFSSL* ssl, byte* hash, word32* hashLen)
+int BuildTlsHandshakeHash(CI* ssl, byte* hash, word32* hashLen)
 {
     int ret = 0;
     word32 hashSz = FINISHED_SZ;
@@ -145,13 +145,13 @@ int BuildTlsHandshakeHash(WOLFSSL* ssl, byte* hash, word32* hashLen)
             hashSz = WC_SHA256_DIGEST_SIZE;
         }
 #endif
-#ifdef WOLFSSL_SHA384
+#ifdef CI_SHA384
         if (ssl->specs.mac_algorithm == sha384_mac) {
             ret |= wc_Sha384GetHash(&ssl->hsHashes->hashSha384, hash);
             hashSz = WC_SHA384_DIGEST_SIZE;
         }
 #endif
-#ifdef WOLFSSL_SM3
+#ifdef CI_SM3
         if (ssl->specs.mac_algorithm == sm3_mac) {
             ret |= wc_Sm3GetHash(&ssl->hsHashes->hashSm3, hash);
             hashSz = WC_SM3_DIGEST_SIZE;
@@ -160,25 +160,25 @@ int BuildTlsHandshakeHash(WOLFSSL* ssl, byte* hash, word32* hashLen)
     }
 
     *hashLen = hashSz;
-#ifdef WOLFSSL_CHECK_MEM_ZERO
+#ifdef CI_CHECK_MEM_ZERO
      wc_MemZero_Add("TLS handshake hash", hash, hashSz);
 #endif
 
     if (ret != 0) {
         ret = BUILD_MSG_ERROR;
-        WOLFSSL_ERROR_VERBOSE(ret);
+        CI_ERROR_VERBOSE(ret);
     }
 
     return ret;
 }
 
 
-int BuildTlsFinished(WOLFSSL* ssl, Hashes* hashes, const byte* sender)
+int BuildTlsFinished(CI* ssl, Hashes* hashes, const byte* sender)
 {
     int ret;
     const byte* side = NULL;
     word32 hashSz = HSHASH_SZ;
-#if !defined(WOLFSSL_ASYNC_CRYPT) || defined(WC_ASYNC_NO_HASH)
+#if !defined(CI_ASYNC_CRYPT) || defined(WC_ASYNC_NO_HASH)
     byte handshake_hash[HSHASH_SZ];
 #else
     WC_DECLARE_VAR(handshake_hash, byte, HSHASH_SZ, ssl->heap);
@@ -200,15 +200,15 @@ int BuildTlsFinished(WOLFSSL* ssl, Hashes* hashes, const byte* sender)
         }
         else {
             ret = BAD_FUNC_ARG;
-            WOLFSSL_MSG("Unexpected sender value");
+            CI_MSG("Unexpected sender value");
         }
     }
 
     if (ret == 0) {
-#ifdef WOLFSSL_HAVE_PRF
+#ifdef CI_HAVE_PRF
 #if !defined(NO_CERTS) && defined(HAVE_PK_CALLBACKS)
         if (ssl->ctx->TlsFinishedCb) {
-            void* ctx = wolfSSL_GetTlsFinishedCtx(ssl);
+            void* ctx = cI_GetTlsFinishedCtx(ssl);
             ret = ssl->ctx->TlsFinishedCb(ssl, side, handshake_hash, hashSz,
                                           (byte*)hashes, ctx);
         }
@@ -228,28 +228,28 @@ int BuildTlsFinished(WOLFSSL* ssl, Hashes* hashes, const byte* sender)
 #else
         /* Pseudo random function must be enabled in the configuration. */
         ret = PRF_MISSING;
-        WOLFSSL_ERROR_VERBOSE(ret);
-        WOLFSSL_MSG("Pseudo-random function is not enabled");
+        CI_ERROR_VERBOSE(ret);
+        CI_MSG("Pseudo-random function is not enabled");
 
         (void)side;
         (void)hashes;
 #endif
     }
 
-#if defined(WOLFSSL_ASYNC_CRYPT) && !defined(WC_ASYNC_NO_HASH)
+#if defined(CI_ASYNC_CRYPT) && !defined(WC_ASYNC_NO_HASH)
     WC_FREE_VAR(handshake_hash, ssl->heap);
-#elif defined(WOLFSSL_CHECK_MEM_ZERO)
+#elif defined(CI_CHECK_MEM_ZERO)
     wc_MemZero_Check(handshake_hash, HSHASH_SZ);
 #endif
 
     return ret;
 }
 
-#endif /* !WOLFSSL_NO_TLS12 */
+#endif /* !CI_NO_TLS12 */
 
 #ifndef NO_OLD_TLS
 
-#ifdef WOLFSSL_ALLOW_TLSV10
+#ifdef CI_ALLOW_TLSV10
 ProtocolVersion MakeTLSv1(void)
 {
     ProtocolVersion pv;
@@ -258,7 +258,7 @@ ProtocolVersion MakeTLSv1(void)
 
     return pv;
 }
-#endif /* WOLFSSL_ALLOW_TLSV10 */
+#endif /* CI_ALLOW_TLSV10 */
 
 
 ProtocolVersion MakeTLSv1_1(void)
@@ -273,7 +273,7 @@ ProtocolVersion MakeTLSv1_1(void)
 #endif /* !NO_OLD_TLS */
 
 
-#ifndef WOLFSSL_NO_TLS12
+#ifndef CI_NO_TLS12
 
 ProtocolVersion MakeTLSv1_2(void)
 {
@@ -284,9 +284,9 @@ ProtocolVersion MakeTLSv1_2(void)
     return pv;
 }
 
-#endif /* !WOLFSSL_NO_TLS12 */
+#endif /* !CI_NO_TLS12 */
 
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
 /* The TLS v1.3 protocol version.
  *
  * returns the protocol version data for TLS v1.3.
@@ -308,43 +308,43 @@ ProtocolVersion MakeTLSv1_3(void)
  * groups  Array of groups.
  * count   Number of groups in array.
  * returns BAD_FUNC_ARG when ctx or groups is NULL, not using TLS v1.3 or
- * count is greater than WOLFSSL_MAX_GROUP_COUNT and WOLFSSL_SUCCESS on success.
+ * count is greater than CI_MAX_GROUP_COUNT and CI_SUCCESS on success.
  */
-int wolfSSL_CTX_set_groups(WOLFSSL_CTX* ctx, int* groups, int count)
+int cI_CTX_set_groups(CI_CTX* ctx, int* groups, int count)
 {
     int ret, i;
 
-    WOLFSSL_ENTER("wolfSSL_CTX_set_groups");
-    if (ctx == NULL || groups == NULL || count > WOLFSSL_MAX_GROUP_COUNT)
+    CI_ENTER("cI_CTX_set_groups");
+    if (ctx == NULL || groups == NULL || count > CI_MAX_GROUP_COUNT)
         return BAD_FUNC_ARG;
     if (!IsTLS_ex(ctx->method->version))
         return BAD_FUNC_ARG;
 
-    #ifdef WOLFSSL_TLS13
+    #ifdef CI_TLS13
     ctx->numGroups = 0;
     #endif
     #if !defined(NO_TLS)
     TLSX_Remove(&ctx->extensions, TLSX_SUPPORTED_GROUPS, ctx->heap);
     #endif /* !NO_TLS */
     for (i = 0; i < count; i++) {
-        /* Call to wolfSSL_CTX_UseSupportedCurve also checks if input groups
+        /* Call to cI_CTX_UseSupportedCurve also checks if input groups
          * are valid */
-        if ((ret = wolfSSL_CTX_UseSupportedCurve(ctx, (word16)groups[i]))
-                != WOLFSSL_SUCCESS) {
+        if ((ret = cI_CTX_UseSupportedCurve(ctx, (word16)groups[i]))
+                != CI_SUCCESS) {
     #if !defined(NO_TLS)
             TLSX_Remove(&ctx->extensions, TLSX_SUPPORTED_GROUPS, ctx->heap);
     #endif /* !NO_TLS */
             return ret;
         }
-        #ifdef WOLFSSL_TLS13
+        #ifdef CI_TLS13
         ctx->group[i] = (word16)groups[i];
         #endif
     }
-    #ifdef WOLFSSL_TLS13
+    #ifdef CI_TLS13
     ctx->numGroups = (byte)count;
     #endif
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 /* Sets the key exchange groups in rank order.
@@ -353,47 +353,47 @@ int wolfSSL_CTX_set_groups(WOLFSSL_CTX* ctx, int* groups, int count)
  * groups  Array of groups.
  * count   Number of groups in array.
  * returns BAD_FUNC_ARG when ssl or groups is NULL, not using TLS v1.3 or
- * count is greater than WOLFSSL_MAX_GROUP_COUNT and WOLFSSL_SUCCESS on success.
+ * count is greater than CI_MAX_GROUP_COUNT and CI_SUCCESS on success.
  */
-int wolfSSL_set_groups(WOLFSSL* ssl, int* groups, int count)
+int cI_set_groups(CI* ssl, int* groups, int count)
 {
     int ret, i;
 
-    WOLFSSL_ENTER("wolfSSL_set_groups");
-    if (ssl == NULL || groups == NULL || count > WOLFSSL_MAX_GROUP_COUNT)
+    CI_ENTER("cI_set_groups");
+    if (ssl == NULL || groups == NULL || count > CI_MAX_GROUP_COUNT)
         return BAD_FUNC_ARG;
     if (!IsTLS_ex(ssl->version))
         return BAD_FUNC_ARG;
 
-    #ifdef WOLFSSL_TLS13
+    #ifdef CI_TLS13
     ssl->numGroups = 0;
     #endif
     #if !defined(NO_TLS)
     TLSX_Remove(&ssl->extensions, TLSX_SUPPORTED_GROUPS, ssl->heap);
     #endif /* !NO_TLS */
     for (i = 0; i < count; i++) {
-        /* Call to wolfSSL_UseSupportedCurve also checks if input groups
+        /* Call to cI_UseSupportedCurve also checks if input groups
                  * are valid */
-        if ((ret = wolfSSL_UseSupportedCurve(ssl, (word16)groups[i]))
-                != WOLFSSL_SUCCESS) {
+        if ((ret = cI_UseSupportedCurve(ssl, (word16)groups[i]))
+                != CI_SUCCESS) {
     #if !defined(NO_TLS)
             TLSX_Remove(&ssl->extensions, TLSX_SUPPORTED_GROUPS, ssl->heap);
     #endif /* !NO_TLS */
             return ret;
         }
-        #ifdef WOLFSSL_TLS13
+        #ifdef CI_TLS13
         ssl->group[i] = (word16)groups[i];
         #endif
     }
-    #ifdef WOLFSSL_TLS13
+    #ifdef CI_TLS13
     ssl->numGroups = (byte)count;
     #endif
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 #endif /* HAVE_SUPPORTED_CURVES */
 
-#ifndef WOLFSSL_NO_TLS12
+#ifndef CI_NO_TLS12
 
 #ifdef HAVE_EXTENDED_MASTER
 static const byte ext_master_label[EXT_MASTER_LABEL_SZ + 1] =
@@ -409,7 +409,7 @@ static int _DeriveTlsKeys(byte* key_dig, word32 key_dig_len,
                          void* heap, int devId)
 {
     int ret;
-#if defined(WOLFSSL_ASYNC_CRYPT) && !defined(WC_ASYNC_NO_HASH)
+#if defined(CI_ASYNC_CRYPT) && !defined(WC_ASYNC_NO_HASH)
     WC_DECLARE_VAR(seed, byte, SEED_LEN, heap);
     WC_ALLOC_VAR(seed, byte, SEED_LEN, heap);
     if (seed == NULL)
@@ -421,7 +421,7 @@ static int _DeriveTlsKeys(byte* key_dig, word32 key_dig_len,
     XMEMCPY(seed,           sr, RAN_LEN);
     XMEMCPY(seed + RAN_LEN, cr, RAN_LEN);
 
-#ifdef WOLFSSL_HAVE_PRF
+#ifdef CI_HAVE_PRF
     PRIVATE_KEY_UNLOCK();
     ret = wc_PRF_TLS(key_dig, key_dig_len, ms, msLen, key_label, KEY_LABEL_SZ,
                seed, SEED_LEN, tls1_2, hash_type, heap, devId);
@@ -429,8 +429,8 @@ static int _DeriveTlsKeys(byte* key_dig, word32 key_dig_len,
 #else
     /* Pseudo random function must be enabled in the configuration. */
     ret = PRF_MISSING;
-    WOLFSSL_ERROR_VERBOSE(ret);
-    WOLFSSL_MSG("Pseudo-random function is not enabled");
+    CI_ERROR_VERBOSE(ret);
+    CI_MSG("Pseudo-random function is not enabled");
 
     (void)key_dig;
     (void)key_dig_len;
@@ -447,7 +447,7 @@ static int _DeriveTlsKeys(byte* key_dig, word32 key_dig_len,
 #endif
 #endif
 
-#if defined(WOLFSSL_ASYNC_CRYPT) && !defined(WC_ASYNC_NO_HASH)
+#if defined(CI_ASYNC_CRYPT) && !defined(WC_ASYNC_NO_HASH)
     WC_FREE_VAR(seed, heap);
 #endif
 
@@ -455,7 +455,7 @@ static int _DeriveTlsKeys(byte* key_dig, word32 key_dig_len,
 }
 
 /* External facing wrapper so user can call as well, 0 on success */
-int wolfSSL_DeriveTlsKeys(byte* key_dig, word32 key_dig_len,
+int cI_DeriveTlsKeys(byte* key_dig, word32 key_dig_len,
                          const byte* ms, word32 msLen,
                          const byte* sr, const byte* cr,
                          int tls1_2, int hash_type)
@@ -465,19 +465,19 @@ int wolfSSL_DeriveTlsKeys(byte* key_dig, word32 key_dig_len,
 }
 
 
-int DeriveTlsKeys(WOLFSSL* ssl)
+int DeriveTlsKeys(CI* ssl)
 {
     int   ret;
     int   key_dig_len = 2 * ssl->specs.hash_size +
                         2 * ssl->specs.key_size  +
                         2 * ssl->specs.iv_size;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte* key_dig;
 #else
     byte  key_dig[MAX_PRF_DIG];
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     key_dig = (byte*)XMALLOC(MAX_PRF_DIG, ssl->heap, DYNAMIC_TYPE_DIGEST);
     if (key_dig == NULL) {
         return MEMORY_E;
@@ -486,7 +486,7 @@ int DeriveTlsKeys(WOLFSSL* ssl)
 #if !defined(NO_CERTS) && defined(HAVE_PK_CALLBACKS)
         ret = PROTOCOLCB_UNAVAILABLE;
         if (ssl->ctx->GenSessionKeyCb) {
-            void* ctx = wolfSSL_GetGenSessionKeyCtx(ssl);
+            void* ctx = cI_GetGenSessionKeyCtx(ssl);
             ret = ssl->ctx->GenSessionKeyCb(ssl, ctx);
         }
         if (!ssl->ctx->GenSessionKeyCb ||
@@ -500,7 +500,7 @@ int DeriveTlsKeys(WOLFSSL* ssl)
     if (ret == 0)
         ret = StoreKeys(ssl, key_dig, PROVISION_CLIENT_SERVER);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(key_dig, ssl->heap, DYNAMIC_TYPE_DIGEST);
 #endif
 
@@ -514,7 +514,7 @@ static int _MakeTlsMasterSecret(byte* ms, word32 msLen,
                                void* heap, int devId)
 {
     int ret;
-#if !defined(WOLFSSL_ASYNC_CRYPT) || defined(WC_ASYNC_NO_HASH)
+#if !defined(CI_ASYNC_CRYPT) || defined(WC_ASYNC_NO_HASH)
     byte seed[SEED_LEN];
 #else
     WC_DECLARE_VAR(seed, byte, SEED_LEN, heap);
@@ -526,7 +526,7 @@ static int _MakeTlsMasterSecret(byte* ms, word32 msLen,
     XMEMCPY(seed,           cr, RAN_LEN);
     XMEMCPY(seed + RAN_LEN, sr, RAN_LEN);
 
-#ifdef WOLFSSL_HAVE_PRF
+#ifdef CI_HAVE_PRF
     PRIVATE_KEY_UNLOCK();
     ret = wc_PRF_TLS(ms, msLen, pms, pmsLen, master_label, MASTER_LABEL_SZ,
                seed, SEED_LEN, tls1_2, hash_type, heap, devId);
@@ -534,7 +534,7 @@ static int _MakeTlsMasterSecret(byte* ms, word32 msLen,
 #else
     /* Pseudo random function must be enabled in the configuration. */
     ret = PRF_MISSING;
-    WOLFSSL_MSG("Pseudo-random function is not enabled");
+    CI_MSG("Pseudo-random function is not enabled");
 
     (void)ms;
     (void)msLen;
@@ -546,7 +546,7 @@ static int _MakeTlsMasterSecret(byte* ms, word32 msLen,
     (void)devId;
 #endif
 
-#if defined(WOLFSSL_ASYNC_CRYPT) && !defined(WC_ASYNC_NO_HASH)
+#if defined(CI_ASYNC_CRYPT) && !defined(WC_ASYNC_NO_HASH)
     WC_FREE_VAR(seed, heap);
 #endif
 
@@ -554,7 +554,7 @@ static int _MakeTlsMasterSecret(byte* ms, word32 msLen,
 }
 
 /* External facing wrapper so user can call as well, 0 on success */
-int wolfSSL_MakeTlsMasterSecret(byte* ms, word32 msLen,
+int cI_MakeTlsMasterSecret(byte* ms, word32 msLen,
                                const byte* pms, word32 pmsLen,
                                const byte* cr, const byte* sr,
                                int tls1_2, int hash_type)
@@ -574,7 +574,7 @@ static int _MakeTlsExtendedMasterSecret(byte* ms, word32 msLen,
 {
     int ret;
 
-#ifdef WOLFSSL_HAVE_PRF
+#ifdef CI_HAVE_PRF
     PRIVATE_KEY_UNLOCK();
     ret = wc_PRF_TLS(ms, msLen, pms, pmsLen, ext_master_label, EXT_MASTER_LABEL_SZ,
                sHash, sHashLen, tls1_2, hash_type, heap, devId);
@@ -582,7 +582,7 @@ static int _MakeTlsExtendedMasterSecret(byte* ms, word32 msLen,
 #else
     /* Pseudo random function must be enabled in the configuration. */
     ret = PRF_MISSING;
-    WOLFSSL_MSG("Pseudo-random function is not enabled");
+    CI_MSG("Pseudo-random function is not enabled");
 
     (void)ms;
     (void)msLen;
@@ -599,7 +599,7 @@ static int _MakeTlsExtendedMasterSecret(byte* ms, word32 msLen,
 }
 
 /* External facing wrapper so user can call as well, 0 on success */
-int wolfSSL_MakeTlsExtendedMasterSecret(byte* ms, word32 msLen,
+int cI_MakeTlsExtendedMasterSecret(byte* ms, word32 msLen,
                                         const byte* pms, word32 pmsLen,
                                         const byte* sHash, word32 sHashLen,
                                         int tls1_2, int hash_type)
@@ -611,11 +611,11 @@ int wolfSSL_MakeTlsExtendedMasterSecret(byte* ms, word32 msLen,
 #endif /* HAVE_EXTENDED_MASTER */
 
 
-int MakeTlsMasterSecret(WOLFSSL* ssl)
+int MakeTlsMasterSecret(CI* ssl)
 {
     int ret;
 
-#if defined(WOLFSSL_SNIFFER) && defined(WOLFSSL_SNIFFER_KEYLOGFILE)
+#if defined(CI_SNIFFER) && defined(CI_SNIFFER_KEYLOGFILE)
     /* If this is called from a sniffer session with keylog file support, obtain
      * the master secret from the callback */
     if (ssl->snifferSecretCb != NULL) {
@@ -628,12 +628,12 @@ int MakeTlsMasterSecret(WOLFSSL* ssl)
         ret = DeriveTlsKeys(ssl);
         return ret;
     }
-#endif /* WOLFSSL_SNIFFER && WOLFSSL_SNIFFER_KEYLOGFILE */
+#endif /* CI_SNIFFER && CI_SNIFFER_KEYLOGFILE */
 
 #ifdef HAVE_EXTENDED_MASTER
     if (ssl->options.haveEMS) {
         word32 hashSz = HSHASH_SZ;
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         byte* handshake_hash = (byte*)XMALLOC(HSHASH_SZ, ssl->heap,
                                               DYNAMIC_TYPE_DIGEST);
         if (handshake_hash == NULL)
@@ -654,9 +654,9 @@ int MakeTlsMasterSecret(WOLFSSL* ssl)
             ForceZero(handshake_hash, hashSz);
         }
 
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(handshake_hash, ssl->heap, DYNAMIC_TYPE_DIGEST);
-    #elif defined(WOLFSSL_CHECK_MEM_ZERO)
+    #elif defined(CI_CHECK_MEM_ZERO)
         wc_MemZero_Check(handshake_hash, HSHASH_SZ);
     #endif
     }
@@ -667,7 +667,7 @@ int MakeTlsMasterSecret(WOLFSSL* ssl)
 #if !defined(NO_CERTS) && defined(HAVE_PK_CALLBACKS)
         ret = PROTOCOLCB_UNAVAILABLE;
         if (ssl->ctx->GenMasterCb) {
-            void* ctx = wolfSSL_GetGenMasterSecretCtx(ssl);
+            void* ctx = cI_GetGenMasterSecretCtx(ssl);
             ret = ssl->ctx->GenMasterCb(ssl, ctx);
         }
         if (!ssl->ctx->GenMasterCb ||
@@ -697,17 +697,17 @@ int MakeTlsMasterSecret(WOLFSSL* ssl)
 
 /* Used by EAP-TLS and EAP-TTLS to derive keying material from
  * the master_secret. */
-int wolfSSL_make_eap_keys(WOLFSSL* ssl, void* msk, unsigned int len,
+int cI_make_eap_keys(CI* ssl, void* msk, unsigned int len,
                                                               const char* label)
 {
     int   ret;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte* seed;
 #else
     byte  seed[SEED_LEN];
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     seed = (byte*)XMALLOC(SEED_LEN, ssl->heap, DYNAMIC_TYPE_SEED);
     if (seed == NULL)
         return MEMORY_E;
@@ -720,7 +720,7 @@ int wolfSSL_make_eap_keys(WOLFSSL* ssl, void* msk, unsigned int len,
     XMEMCPY(seed,           ssl->arrays->clientRandom, RAN_LEN);
     XMEMCPY(seed + RAN_LEN, ssl->arrays->serverRandom, RAN_LEN);
 
-#ifdef WOLFSSL_HAVE_PRF
+#ifdef CI_HAVE_PRF
     PRIVATE_KEY_UNLOCK();
     ret = wc_PRF_TLS((byte*)msk, len, ssl->arrays->masterSecret, SECRET_LEN,
               (const byte *)label, (word32)XSTRLEN(label), seed, SEED_LEN,
@@ -730,37 +730,37 @@ int wolfSSL_make_eap_keys(WOLFSSL* ssl, void* msk, unsigned int len,
 #else
     /* Pseudo random function must be enabled in the configuration. */
     ret = PRF_MISSING;
-    WOLFSSL_MSG("Pseudo-random function is not enabled");
+    CI_MSG("Pseudo-random function is not enabled");
 
     (void)msk;
     (void)len;
     (void)label;
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(seed, ssl->heap, DYNAMIC_TYPE_SEED);
 #endif
 
     return ret;
 }
 
-/* return HMAC digest type in wolfSSL format */
-int wolfSSL_GetHmacType(WOLFSSL* ssl)
+/* return HMAC digest type in cI format */
+int cI_GetHmacType(CI* ssl)
 {
     if (ssl == NULL)
         return BAD_FUNC_ARG;
 
-    return wolfSSL_GetHmacType_ex(&ssl->specs);
+    return cI_GetHmacType_ex(&ssl->specs);
 }
 
 
-int wolfSSL_SetTlsHmacInner(WOLFSSL* ssl, byte* inner, word32 sz, int content,
+int cI_SetTlsHmacInner(CI* ssl, byte* inner, word32 sz, int content,
                            int verify)
 {
     if (ssl == NULL || inner == NULL)
         return BAD_FUNC_ARG;
 
-    XMEMSET(inner, 0, WOLFSSL_TLS_HMAC_INNER_SZ);
+    XMEMSET(inner, 0, CI_TLS_HMAC_INNER_SZ);
 
     WriteSEQ(ssl, verify, inner);
     inner[SEQ_SZ] = (byte)content;
@@ -772,8 +772,8 @@ int wolfSSL_SetTlsHmacInner(WOLFSSL* ssl, byte* inner, word32 sz, int content,
 }
 
 
-#ifndef WOLFSSL_AEAD_ONLY
-#if !defined(WOLFSSL_NO_HASH_RAW) && !defined(HAVE_FIPS) && \
+#ifndef CI_AEAD_ONLY
+#if !defined(CI_NO_HASH_RAW) && !defined(HAVE_FIPS) && \
     !defined(HAVE_SELFTEST)
 
 /* Update the hash in the HMAC.
@@ -800,23 +800,23 @@ static int Hmac_HashUpdate(Hmac* hmac, const byte* data, word32 sz)
             break;
     #endif /* !NO_SHA256 */
 
-    #ifdef WOLFSSL_SHA384
+    #ifdef CI_SHA384
         case WC_SHA384:
             ret = wc_Sha384Update(&hmac->hash.sha384, data, sz);
             break;
-    #endif /* WOLFSSL_SHA384 */
+    #endif /* CI_SHA384 */
 
-    #ifdef WOLFSSL_SHA512
+    #ifdef CI_SHA512
         case WC_SHA512:
             ret = wc_Sha512Update(&hmac->hash.sha512, data, sz);
             break;
-    #endif /* WOLFSSL_SHA512 */
+    #endif /* CI_SHA512 */
 
-    #ifdef WOLFSSL_SM3
+    #ifdef CI_SM3
         case WC_SM3:
             ret = wc_Sm3Update(&hmac->hash.sm3, data, sz);
             break;
-    #endif /* WOLFSSL_SM3 */
+    #endif /* CI_SM3 */
 
         default:
             ret = BAD_FUNC_ARG;
@@ -849,23 +849,23 @@ static int Hmac_HashFinalRaw(Hmac* hmac, unsigned char* hash)
             break;
     #endif /* !NO_SHA256 */
 
-    #ifdef WOLFSSL_SHA384
+    #ifdef CI_SHA384
         case WC_SHA384:
             ret = wc_Sha384FinalRaw(&hmac->hash.sha384, hash);
             break;
-    #endif /* WOLFSSL_SHA384 */
+    #endif /* CI_SHA384 */
 
-    #ifdef WOLFSSL_SHA512
+    #ifdef CI_SHA512
         case WC_SHA512:
             ret = wc_Sha512FinalRaw(&hmac->hash.sha512, hash);
             break;
-    #endif /* WOLFSSL_SHA512 */
+    #endif /* CI_SHA512 */
 
-    #ifdef WOLFSSL_SM3
+    #ifdef CI_SM3
         case WC_SM3:
             ret = wc_Sm3FinalRaw(&hmac->hash.sm3, hash);
             break;
-    #endif /* WOLFSSL_SM3 */
+    #endif /* CI_SM3 */
 
         default:
             ret = BAD_FUNC_ARG;
@@ -952,29 +952,29 @@ static int Hmac_UpdateFinal_CT(Hmac* hmac, byte* digest, const byte* in,
             break;
     #endif /* !NO_SHA256 */
 
-    #ifdef WOLFSSL_SHA384
+    #ifdef CI_SHA384
         case WC_SHA384:
             blockSz = WC_SHA384_BLOCK_SIZE;
             blockBits = 7;
             padSz = WC_SHA384_BLOCK_SIZE - WC_SHA384_PAD_SIZE + 1;
             break;
-    #endif /* WOLFSSL_SHA384 */
+    #endif /* CI_SHA384 */
 
-    #ifdef WOLFSSL_SHA512
+    #ifdef CI_SHA512
         case WC_SHA512:
             blockSz = WC_SHA512_BLOCK_SIZE;
             blockBits = 7;
             padSz = WC_SHA512_BLOCK_SIZE - WC_SHA512_PAD_SIZE + 1;
             break;
-    #endif /* WOLFSSL_SHA512 */
+    #endif /* CI_SHA512 */
 
-    #ifdef WOLFSSL_SM3
+    #ifdef CI_SM3
         case WC_SM3:
             blockSz = WC_SM3_BLOCK_SIZE;
             blockBits = 6;
             padSz = WC_SM3_BLOCK_SIZE - WC_SM3_PAD_SIZE + 1;
             break;
-    #endif /* WOLFSSL_SM3 */
+    #endif /* CI_SM3 */
 
         default:
             return BAD_FUNC_ARG;
@@ -982,7 +982,7 @@ static int Hmac_UpdateFinal_CT(Hmac* hmac, byte* digest, const byte* in,
     blockMask = blockSz - 1;
 
     /* Size of data to HMAC if padding length byte is zero. */
-    maxLen = WOLFSSL_TLS_HMAC_INNER_SZ + sz - 1 - macLen;
+    maxLen = CI_TLS_HMAC_INNER_SZ + sz - 1 - macLen;
     /* Complete data (including padding) has block for EOC and/or length. */
     extraBlock = ctSetLTE((maxLen + padSz) & blockMask, padSz);
     /* Total number of blocks for data including padding. */
@@ -1016,11 +1016,11 @@ static int Hmac_UpdateFinal_CT(Hmac* hmac, byte* digest, const byte* in,
     XMEMSET(hmac->innerHash, 0, macLen);
 
     if (safeBlocks > 0) {
-        ret = Hmac_HashUpdate(hmac, header, WOLFSSL_TLS_HMAC_INNER_SZ);
+        ret = Hmac_HashUpdate(hmac, header, CI_TLS_HMAC_INNER_SZ);
         if (ret != 0)
             return ret;
         ret = Hmac_HashUpdate(hmac, in, safeBlocks * blockSz -
-                                                     WOLFSSL_TLS_HMAC_INNER_SZ);
+                                                     CI_TLS_HMAC_INNER_SZ);
         if (ret != 0)
             return ret;
     }
@@ -1039,10 +1039,10 @@ static int Hmac_UpdateFinal_CT(Hmac* hmac, byte* digest, const byte* in,
             unsigned char pastEoc = ctMaskGT(j, eocIndex) & isEocBlock;
             unsigned char b = 0;
 
-            if (k < WOLFSSL_TLS_HMAC_INNER_SZ)
+            if (k < CI_TLS_HMAC_INNER_SZ)
                 b = header[k];
             else if (k < maxLen)
-                b = in[k - WOLFSSL_TLS_HMAC_INNER_SZ];
+                b = in[k - CI_TLS_HMAC_INNER_SZ];
             k++;
 
             b = ctMaskSel(atEoc, 0x80, b);
@@ -1073,7 +1073,7 @@ static int Hmac_UpdateFinal_CT(Hmac* hmac, byte* digest, const byte* in,
 
 #endif
 
-#if defined(WOLFSSL_NO_HASH_RAW) || defined(HAVE_FIPS) || \
+#if defined(CI_NO_HASH_RAW) || defined(HAVE_FIPS) || \
     defined(HAVE_SELFTEST) || defined(HAVE_BLAKE2)
 
 /* Calculate the HMAC of the header + message data.
@@ -1116,23 +1116,23 @@ static int Hmac_UpdateFinal(Hmac* hmac, byte* digest, const byte* in,
             break;
     #endif /* !NO_SHA256 */
 
-    #ifdef WOLFSSL_SHA384
+    #ifdef CI_SHA384
         case WC_SHA384:
             blockSz = WC_SHA384_BLOCK_SIZE;
             blockBits = 7;
             macSz = WC_SHA384_DIGEST_SIZE;
             padSz = WC_SHA384_BLOCK_SIZE - WC_SHA384_PAD_SIZE + 1;
             break;
-    #endif /* WOLFSSL_SHA384 */
+    #endif /* CI_SHA384 */
 
-    #ifdef WOLFSSL_SHA512
+    #ifdef CI_SHA512
         case WC_SHA512:
             blockSz = WC_SHA512_BLOCK_SIZE;
             blockBits = 7;
             macSz = WC_SHA512_DIGEST_SIZE;
             padSz = WC_SHA512_BLOCK_SIZE - WC_SHA512_PAD_SIZE + 1;
             break;
-    #endif /* WOLFSSL_SHA512 */
+    #endif /* CI_SHA512 */
 
     #ifdef HAVE_BLAKE2
         case WC_HASH_TYPE_BLAKE2B:
@@ -1143,7 +1143,7 @@ static int Hmac_UpdateFinal(Hmac* hmac, byte* digest, const byte* in,
             break;
     #endif /* HAVE_BLAKE2 */
 
-    #ifdef WOLFSSL_SM3
+    #ifdef CI_SM3
         case WC_SM3:
             blockSz = WC_SM3_BLOCK_SIZE;
             blockBits = 6;
@@ -1153,15 +1153,15 @@ static int Hmac_UpdateFinal(Hmac* hmac, byte* digest, const byte* in,
     #endif
 
         default:
-            WOLFSSL_MSG("ERROR: Hmac_UpdateFinal failed, no hmac->macType");
+            CI_MSG("ERROR: Hmac_UpdateFinal failed, no hmac->macType");
             return BAD_FUNC_ARG;
     }
 
     msgSz = sz - (1 + in[sz - 1] + macSz);
     /* Make negative result 0 */
     msgSz &= ~(0 - (msgSz >> 31));
-    realSz = WOLFSSL_TLS_HMAC_INNER_SZ + msgSz;
-    maxSz = WOLFSSL_TLS_HMAC_INNER_SZ + (sz - 1) - macSz;
+    realSz = CI_TLS_HMAC_INNER_SZ + msgSz;
+    maxSz = CI_TLS_HMAC_INNER_SZ + (sz - 1) - macSz;
     /* Make negative result 0 */
     maxSz &= ~(0 - (maxSz >> 31));
 
@@ -1174,12 +1174,12 @@ static int Hmac_UpdateFinal(Hmac* hmac, byte* digest, const byte* in,
     /* Calculate whole blocks. */
     msgBlocks--;
 
-    ret = wc_HmacUpdate(hmac, header, WOLFSSL_TLS_HMAC_INNER_SZ);
+    ret = wc_HmacUpdate(hmac, header, CI_TLS_HMAC_INNER_SZ);
     if (ret == 0) {
         /* Fill the rest of the block with any available data. */
         word32 currSz = ctMaskLT((int)msgSz, blockSz) & msgSz;
         currSz |= ctMaskGTE((int)msgSz, blockSz) & blockSz;
-        currSz -= WOLFSSL_TLS_HMAC_INNER_SZ;
+        currSz -= CI_TLS_HMAC_INNER_SZ;
         currSz &= ~(0 - (currSz >> 31));
         ret = wc_HmacUpdate(hmac, in, currSz);
         offset = currSz;
@@ -1210,11 +1210,11 @@ static int Hmac_UpdateFinal(Hmac* hmac, byte* digest, const byte* in,
 
 #endif
 
-int TLS_hmac(WOLFSSL* ssl, byte* digest, const byte* in, word32 sz, int padSz,
+int TLS_hmac(CI* ssl, byte* digest, const byte* in, word32 sz, int padSz,
              int content, int verify, int epochOrder)
 {
     Hmac   hmac;
-    byte   myInner[WOLFSSL_TLS_HMAC_INNER_SZ];
+    byte   myInner[CI_TLS_HMAC_INNER_SZ];
     int    ret = 0;
     const byte* macSecret = NULL;
     word32 hashSz = 0;
@@ -1243,34 +1243,34 @@ int TLS_hmac(WOLFSSL* ssl, byte* digest, const byte* in, word32 sz, int padSz,
 #endif
 
     if (!ssl->options.dtls)
-        wolfSSL_SetTlsHmacInner(ssl, myInner, sz, content, verify);
+        cI_SetTlsHmacInner(ssl, myInner, sz, content, verify);
     else
-        wolfSSL_SetTlsHmacInner(ssl, myInner, sz, content, epochOrder);
+        cI_SetTlsHmacInner(ssl, myInner, sz, content, epochOrder);
 
     ret = wc_HmacInit(&hmac, ssl->heap, ssl->devId);
     if (ret != 0)
         return ret;
 
 
-#ifdef WOLFSSL_DTLS
+#ifdef CI_DTLS
     if (ssl->options.dtls)
-        macSecret = wolfSSL_GetDtlsMacSecret(ssl, verify, epochOrder);
+        macSecret = cI_GetDtlsMacSecret(ssl, verify, epochOrder);
     else
-        macSecret = wolfSSL_GetMacSecret(ssl, verify);
+        macSecret = cI_GetMacSecret(ssl, verify);
 #else
-    macSecret = wolfSSL_GetMacSecret(ssl, verify);
+    macSecret = cI_GetMacSecret(ssl, verify);
 #endif
-    ret = wc_HmacSetKey(&hmac, wolfSSL_GetHmacType(ssl),
+    ret = wc_HmacSetKey(&hmac, cI_GetHmacType(ssl),
                                               macSecret,
                                               ssl->specs.hash_size);
 
     if (ret == 0) {
         /* Constant time verification required. */
         if (verify && padSz >= 0) {
-#if !defined(WOLFSSL_NO_HASH_RAW) && !defined(HAVE_FIPS) && \
+#if !defined(CI_NO_HASH_RAW) && !defined(HAVE_FIPS) && \
     !defined(HAVE_SELFTEST)
     #ifdef HAVE_BLAKE2
-            if (wolfSSL_GetHmacType(ssl) == WC_HASH_TYPE_BLAKE2B) {
+            if (cI_GetHmacType(ssl) == WC_HASH_TYPE_BLAKE2B) {
                 ret = Hmac_UpdateFinal(&hmac, digest, in,
                                               sz + hashSz + padSz + 1, myInner);
             }
@@ -1298,11 +1298,11 @@ int TLS_hmac(WOLFSSL* ssl, byte* digest, const byte* in, word32 sz, int padSz,
 
     return ret;
 }
-#endif /* WOLFSSL_AEAD_ONLY */
+#endif /* CI_AEAD_ONLY */
 
-#endif /* !WOLFSSL_NO_TLS12 */
+#endif /* !CI_NO_TLS12 */
 
-int wolfSSL_GetHmacType_ex(CipherSpecs* specs)
+int cI_GetHmacType_ex(CipherSpecs* specs)
 {
     if (specs == NULL)
         return BAD_FUNC_ARG;
@@ -1320,13 +1320,13 @@ int wolfSSL_GetHmacType_ex(CipherSpecs* specs)
             return WC_SHA256;
         }
         #endif
-        #ifdef WOLFSSL_SHA384
+        #ifdef CI_SHA384
         case sha384_mac:
         {
             return WC_SHA384;
         }
         #endif
-        #ifdef WOLFSSL_SM3
+        #ifdef CI_SM3
         case sm3_mac:
         {
             return WC_SM3;
@@ -1346,7 +1346,7 @@ int wolfSSL_GetHmacType_ex(CipherSpecs* specs)
         #endif
         default:
         {
-            return WOLFSSL_FATAL_ERROR;
+            return CI_FATAL_ERROR;
         }
     }
 }
@@ -1388,15 +1388,15 @@ static WC_INLINE word16 TLSX_ToSemaphore(word16 type)
 
         case TLSX_RENEGOTIATION_INFO: /* 0xFF01 */
             return 63;
-#ifdef WOLFSSL_QUIC
+#ifdef CI_QUIC
         case TLSX_KEY_QUIC_TP_PARAMS_DRAFT: /* 0xffa5 */
             return 64;
 #endif
-#if defined(WOLFSSL_TLS13) && defined(HAVE_ECH)
+#if defined(CI_TLS13) && defined(HAVE_ECH)
         case TLSX_ECH: /* 0xfe0d */
             return 65;
 #endif
-#ifdef WOLFSSL_DUAL_ALG_CERTS
+#ifdef CI_DUAL_ALG_CERTS
         case TLSX_CKS:
             return 66;
 #endif
@@ -1408,7 +1408,7 @@ static WC_INLINE word16 TLSX_ToSemaphore(word16 type)
                    is assigned to be used by another extension.
                    Use this check value for the new extension and decrement
                    the check value by one. */
-                WOLFSSL_MSG("### TLSX semaphore collision or overflow detected!");
+                CI_MSG("### TLSX semaphore collision or overflow detected!");
             }
     }
 
@@ -1512,11 +1512,11 @@ int TLSX_Push(TLSX** list, TLSX_Type type, const void* data, void* heap)
     return 0;
 }
 
-#ifndef NO_WOLFSSL_CLIENT
+#ifndef NO_CI_CLIENT
 
-int TLSX_CheckUnsupportedExtension(WOLFSSL* ssl, TLSX_Type type);
+int TLSX_CheckUnsupportedExtension(CI* ssl, TLSX_Type type);
 
-int TLSX_CheckUnsupportedExtension(WOLFSSL* ssl, TLSX_Type type)
+int TLSX_CheckUnsupportedExtension(CI* ssl, TLSX_Type type)
 {
     TLSX *extension = TLSX_Find(ssl->extensions, type);
 
@@ -1526,12 +1526,12 @@ int TLSX_CheckUnsupportedExtension(WOLFSSL* ssl, TLSX_Type type)
     return extension == NULL;
 }
 
-int TLSX_HandleUnsupportedExtension(WOLFSSL* ssl);
+int TLSX_HandleUnsupportedExtension(CI* ssl);
 
-int TLSX_HandleUnsupportedExtension(WOLFSSL* ssl)
+int TLSX_HandleUnsupportedExtension(CI* ssl)
 {
     SendAlert(ssl, alert_fatal, unsupported_extension);
-    WOLFSSL_ERROR_VERBOSE(UNSUPPORTED_EXTENSION);
+    CI_ERROR_VERBOSE(UNSUPPORTED_EXTENSION);
     return UNSUPPORTED_EXTENSION;
 }
 
@@ -1542,10 +1542,10 @@ int TLSX_HandleUnsupportedExtension(WOLFSSL* ssl)
 
 #endif
 
-#if !defined(NO_WOLFSSL_SERVER) || defined(WOLFSSL_TLS13)
-void TLSX_SetResponse(WOLFSSL* ssl, TLSX_Type type);
+#if !defined(NO_CI_SERVER) || defined(CI_TLS13)
+void TLSX_SetResponse(CI* ssl, TLSX_Type type);
 /** Mark an extension to be sent back to the client. */
-void TLSX_SetResponse(WOLFSSL* ssl, TLSX_Type type)
+void TLSX_SetResponse(CI* ssl, TLSX_Type type)
 {
     TLSX *extension = TLSX_Find(ssl->extensions, type);
 
@@ -1565,17 +1565,17 @@ static ALPN* TLSX_ALPN_New(char *protocol_name, word16 protocol_nameSz,
 {
     ALPN *alpn;
 
-    WOLFSSL_ENTER("TLSX_ALPN_New");
+    CI_ENTER("TLSX_ALPN_New");
 
     if (protocol_name == NULL ||
-        protocol_nameSz > WOLFSSL_MAX_ALPN_PROTO_NAME_LEN) {
-        WOLFSSL_MSG("Invalid arguments");
+        protocol_nameSz > CI_MAX_ALPN_PROTO_NAME_LEN) {
+        CI_MSG("Invalid arguments");
         return NULL;
     }
 
     alpn = (ALPN*)XMALLOC(sizeof(ALPN), heap, DYNAMIC_TYPE_TLSX);
     if (alpn == NULL) {
-        WOLFSSL_MSG("Memory failure");
+        CI_MSG("Memory failure");
         return NULL;
     }
 
@@ -1586,7 +1586,7 @@ static ALPN* TLSX_ALPN_New(char *protocol_name, word16 protocol_nameSz,
     alpn->protocol_name = (char*)XMALLOC(protocol_nameSz + 1,
                                          heap, DYNAMIC_TYPE_TLSX);
     if (alpn->protocol_name == NULL) {
-        WOLFSSL_MSG("Memory failure");
+        CI_MSG("Memory failure");
         XFREE(alpn, heap, DYNAMIC_TYPE_TLSX);
         return NULL;
     }
@@ -1694,7 +1694,7 @@ static int TLSX_SetALPN(TLSX** extensions, const void* data, word16 size,
 
     alpn = TLSX_ALPN_New((char *)data, size, heap);
     if (alpn == NULL) {
-        WOLFSSL_MSG("Memory failure");
+        CI_MSG("Memory failure");
         return MEMORY_E;
     }
 
@@ -1707,10 +1707,10 @@ static int TLSX_SetALPN(TLSX** extensions, const void* data, word16 size,
         return ret;
     }
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
-static int ALPN_find_match(WOLFSSL *ssl, TLSX **pextension,
+static int ALPN_find_match(CI *ssl, TLSX **pextension,
                            const byte **psel, byte *psel_len,
                            const byte *alpn_val, word16 alpn_val_len)
 {
@@ -1739,7 +1739,7 @@ static int ALPN_find_match(WOLFSSL *ssl, TLSX **pextension,
         wlen = *s++; /* bounds already checked on save */
         alpn = TLSX_ALPN_Find(list, (char*)s, wlen);
         if (alpn != NULL) {
-            WOLFSSL_MSG("ALPN protocol match");
+            CI_MSG("ALPN protocol match");
             sel = s,
             sel_len = wlen;
             break;
@@ -1747,16 +1747,16 @@ static int ALPN_find_match(WOLFSSL *ssl, TLSX **pextension,
     }
 
     if (sel == NULL) {
-        WOLFSSL_MSG("No ALPN protocol match");
+        CI_MSG("No ALPN protocol match");
 
         /* do nothing if no protocol match between client and server and option
          is set to continue (like OpenSSL) */
-        if (list->options & WOLFSSL_ALPN_CONTINUE_ON_MISMATCH) {
-            WOLFSSL_MSG("Continue on mismatch");
+        if (list->options & CI_ALPN_CONTINUE_ON_MISMATCH) {
+            CI_MSG("Continue on mismatch");
         }
         else {
             SendAlert(ssl, alert_fatal, no_application_protocol);
-            WOLFSSL_ERROR_VERBOSE(UNKNOWN_ALPN_PROTOCOL_NAME_E);
+            CI_ERROR_VERBOSE(UNKNOWN_ALPN_PROTOCOL_NAME_E);
             return UNKNOWN_ALPN_PROTOCOL_NAME_E;
         }
     }
@@ -1767,35 +1767,35 @@ static int ALPN_find_match(WOLFSSL *ssl, TLSX **pextension,
     return 0;
 }
 
-int ALPN_Select(WOLFSSL *ssl)
+int ALPN_Select(CI *ssl)
 {
     TLSX *extension;
     const byte *sel = NULL;
     byte sel_len = 0;
     int r = 0;
 
-    WOLFSSL_ENTER("ALPN_Select");
+    CI_ENTER("ALPN_Select");
     if (ssl->alpn_peer_requested == NULL)
         return 0;
 
-#if defined(OPENSSL_ALL) || defined(WOLFSSL_NGINX) || defined(WOLFSSL_HAPROXY)
-    if (ssl->alpnSelect != NULL && ssl->options.side == WOLFSSL_SERVER_END) {
+#if defined(OPENSSL_ALL) || defined(CI_NGINX) || defined(CI_HAPROXY)
+    if (ssl->alpnSelect != NULL && ssl->options.side == CI_SERVER_END) {
         r = ssl->alpnSelect(ssl, &sel, &sel_len, ssl->alpn_peer_requested,
                 ssl->alpn_peer_requested_length, ssl->alpnSelectArg);
         switch (r) {
             case SSL_TLSEXT_ERR_OK:
-                WOLFSSL_MSG("ALPN protocol match");
+                CI_MSG("ALPN protocol match");
                 break;
             case SSL_TLSEXT_ERR_NOACK:
-                WOLFSSL_MSG("ALPN cb no match but not fatal");
+                CI_MSG("ALPN cb no match but not fatal");
                 sel = NULL;
                 sel_len = 0;
                 break;
             case SSL_TLSEXT_ERR_ALERT_FATAL:
             default:
-                WOLFSSL_MSG("ALPN cb no match and fatal");
+                CI_MSG("ALPN cb no match and fatal");
                 SendAlert(ssl, alert_fatal, no_application_protocol);
-                WOLFSSL_ERROR_VERBOSE(UNKNOWN_ALPN_PROTOCOL_NAME_E);
+                CI_ERROR_VERBOSE(UNKNOWN_ALPN_PROTOCOL_NAME_E);
                 return UNKNOWN_ALPN_PROTOCOL_NAME_E;
         }
     }
@@ -1812,12 +1812,12 @@ int ALPN_Select(WOLFSSL *ssl)
     if (sel != NULL) {
         /* set the matching negotiated protocol */
         r = TLSX_SetALPN(&ssl->extensions, sel, sel_len, ssl->heap);
-        if (r != WOLFSSL_SUCCESS) {
-            WOLFSSL_MSG("TLSX_SetALPN failed");
+        if (r != CI_SUCCESS) {
+            CI_MSG("TLSX_SetALPN failed");
             return BUFFER_ERROR;
         }
         /* reply to ALPN extension sent from peer */
-#ifndef NO_WOLFSSL_SERVER
+#ifndef NO_CI_SERVER
         TLSX_SetResponse(ssl, TLSX_APPLICATION_LAYER_PROTOCOL);
 #endif
     }
@@ -1826,7 +1826,7 @@ int ALPN_Select(WOLFSSL *ssl)
 
 /** Parses a buffer of ALPN extensions and set the first one matching
  * client and server requirements */
-static int TLSX_ALPN_ParseAndSet(WOLFSSL *ssl, const byte *input, word16 length,
+static int TLSX_ALPN_ParseAndSet(CI *ssl, const byte *input, word16 length,
                                  byte isRequest)
 {
     word16  size = 0, offset = 0, wlen;
@@ -1878,8 +1878,8 @@ static int TLSX_ALPN_ParseAndSet(WOLFSSL *ssl, const byte *input, word16 length,
         if (sel != NULL) {
             /* set the matching negotiated protocol */
             r = TLSX_SetALPN(&ssl->extensions, sel, sel_len, ssl->heap);
-            if (r != WOLFSSL_SUCCESS) {
-                WOLFSSL_MSG("TLSX_SetALPN failed");
+            if (r != CI_SUCCESS) {
+                CI_MSG("TLSX_SetALPN failed");
                 return BUFFER_ERROR;
             }
         }
@@ -1906,7 +1906,7 @@ int TLSX_UseALPN(TLSX** extensions, const void* data, word16 size, byte options,
 
     alpn = TLSX_ALPN_New((char *)data, size, heap);
     if (alpn == NULL) {
-        WOLFSSL_MSG("Memory failure");
+        CI_MSG("Memory failure");
         return MEMORY_E;
     }
 
@@ -1928,7 +1928,7 @@ int TLSX_UseALPN(TLSX** extensions, const void* data, word16 size, byte options,
         extension->data = (void*)alpn;
     }
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 /** Get the protocol name set by the server */
@@ -1945,43 +1945,43 @@ int TLSX_ALPN_GetRequest(TLSX* extensions, void** data, word16 *dataSz)
 
     extension = TLSX_Find(extensions, TLSX_APPLICATION_LAYER_PROTOCOL);
     if (extension == NULL) {
-        WOLFSSL_MSG("TLS extension not found");
-        WOLFSSL_ERROR_VERBOSE(WOLFSSL_ALPN_NOT_FOUND);
-        return WOLFSSL_ALPN_NOT_FOUND;
+        CI_MSG("TLS extension not found");
+        CI_ERROR_VERBOSE(CI_ALPN_NOT_FOUND);
+        return CI_ALPN_NOT_FOUND;
     }
 
     alpn = (ALPN *)extension->data;
     if (alpn == NULL) {
-        WOLFSSL_MSG("ALPN extension not found");
-        WOLFSSL_ERROR_VERBOSE(WOLFSSL_FATAL_ERROR);
-        return WOLFSSL_FATAL_ERROR;
+        CI_MSG("ALPN extension not found");
+        CI_ERROR_VERBOSE(CI_FATAL_ERROR);
+        return CI_FATAL_ERROR;
     }
 
     if (alpn->negotiated != 1) {
 
         /* consider as an error */
-        if (alpn->options & WOLFSSL_ALPN_FAILED_ON_MISMATCH) {
-            WOLFSSL_MSG("No protocol match with peer -> Failed");
-            WOLFSSL_ERROR_VERBOSE(WOLFSSL_FATAL_ERROR);
-            return WOLFSSL_FATAL_ERROR;
+        if (alpn->options & CI_ALPN_FAILED_ON_MISMATCH) {
+            CI_MSG("No protocol match with peer -> Failed");
+            CI_ERROR_VERBOSE(CI_FATAL_ERROR);
+            return CI_FATAL_ERROR;
         }
 
         /* continue without negotiated protocol */
-        WOLFSSL_MSG("No protocol match with peer -> Continue");
-        WOLFSSL_ERROR_VERBOSE(WOLFSSL_ALPN_NOT_FOUND);
-        return WOLFSSL_ALPN_NOT_FOUND;
+        CI_MSG("No protocol match with peer -> Continue");
+        CI_ERROR_VERBOSE(CI_ALPN_NOT_FOUND);
+        return CI_ALPN_NOT_FOUND;
     }
 
     if (alpn->next != NULL) {
-        WOLFSSL_MSG("Only one protocol name must be accepted");
-        WOLFSSL_ERROR_VERBOSE(WOLFSSL_FATAL_ERROR);
-        return WOLFSSL_FATAL_ERROR;
+        CI_MSG("Only one protocol name must be accepted");
+        CI_ERROR_VERBOSE(CI_FATAL_ERROR);
+        return CI_FATAL_ERROR;
     }
 
     *data = alpn->protocol_name;
     *dataSz = (word16)XSTRLEN((char*)*data);
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 #define ALPN_FREE_ALL     TLSX_ALPN_FreeAll
@@ -2015,13 +2015,13 @@ static SNI* TLSX_SNI_New(byte type, const void* data, word16 size, void* heap)
         sni->type = type;
         sni->next = NULL;
 
-    #ifndef NO_WOLFSSL_SERVER
+    #ifndef NO_CI_SERVER
         sni->options = 0;
-        sni->status  = WOLFSSL_SNI_NO_MATCH;
+        sni->status  = CI_SNI_NO_MATCH;
     #endif
 
         switch (sni->type) {
-            case WOLFSSL_SNI_HOST_NAME:
+            case CI_SNI_HOST_NAME:
                 sni->data.host_name = (char*)XMALLOC(size + 1, heap,
                                                      DYNAMIC_TYPE_TLSX);
                 if (sni->data.host_name) {
@@ -2047,7 +2047,7 @@ static void TLSX_SNI_Free(SNI* sni, void* heap)
 {
     if (sni) {
         switch (sni->type) {
-            case WOLFSSL_SNI_HOST_NAME:
+            case CI_SNI_HOST_NAME:
                 XFREE(sni->data.host_name, heap, DYNAMIC_TYPE_TLSX);
             break;
         }
@@ -2080,7 +2080,7 @@ static word16 TLSX_SNI_GetSize(SNI* list)
         length += ENUM_LEN + OPAQUE16_LEN; /* sni type + sni length */
 
         switch (sni->type) {
-            case WOLFSSL_SNI_HOST_NAME:
+            case CI_SNI_HOST_NAME:
                 length += (word16)XSTRLEN((char*)sni->data.host_name);
             break;
         }
@@ -2102,7 +2102,7 @@ static word16 TLSX_SNI_Write(SNI* list, byte* output)
         output[offset++] = sni->type; /* sni type */
 
         switch (sni->type) {
-            case WOLFSSL_SNI_HOST_NAME:
+            case CI_SNI_HOST_NAME:
                 length = (word16)XSTRLEN((char*)sni->data.host_name);
 
                 c16toa(length, output + offset); /* sni length */
@@ -2131,7 +2131,7 @@ static SNI* TLSX_SNI_Find(SNI *list, byte type)
     return sni;
 }
 
-#if (!defined(NO_WOLFSSL_CLIENT) || !defined(NO_WOLFSSL_SERVER))
+#if (!defined(NO_CI_CLIENT) || !defined(NO_CI_SERVER))
 /** Sets the status of a SNI object. */
 static void TLSX_SNI_SetStatus(TLSX* extensions, byte type, byte status)
 {
@@ -2156,57 +2156,57 @@ byte TLSX_SNI_Status(TLSX* extensions, byte type)
 }
 
 /** Parses a buffer of SNI extensions. */
-static int TLSX_SNI_Parse(WOLFSSL* ssl, const byte* input, word16 length,
+static int TLSX_SNI_Parse(CI* ssl, const byte* input, word16 length,
                           byte isRequest)
 {
-#ifndef NO_WOLFSSL_SERVER
+#ifndef NO_CI_SERVER
     word16 size = 0;
     word16 offset = 0;
     int cacheOnly = 0;
     SNI *sni = NULL;
     byte type;
     byte matched;
-#if defined(WOLFSSL_TLS13) && defined(HAVE_ECH)
-    WOLFSSL_ECH* ech = NULL;
-    WOLFSSL_EchConfig* workingConfig;
+#if defined(CI_TLS13) && defined(HAVE_ECH)
+    CI_ECH* ech = NULL;
+    CI_EchConfig* workingConfig;
     TLSX* echX;
 #endif
-#endif /* !NO_WOLFSSL_SERVER */
+#endif /* !NO_CI_SERVER */
     TLSX *extension = TLSX_Find(ssl->extensions, TLSX_SERVER_NAME);
 
     if (!extension)
         extension = TLSX_Find(ssl->ctx->extensions, TLSX_SERVER_NAME);
 
     if (!isRequest) {
-        #ifndef NO_WOLFSSL_CLIENT
+        #ifndef NO_CI_CLIENT
             if (!extension || !extension->data)
                 return TLSX_HandleUnsupportedExtension(ssl);
 
             if (length > 0)
                 return BUFFER_ERROR; /* SNI response MUST be empty. */
 
-            /* This call enables wolfSSL_SNI_GetRequest() to be called in the
+            /* This call enables cI_SNI_GetRequest() to be called in the
              * client side to fetch the used SNI. It will only work if the SNI
              * was set at the SSL object level. Right now we only support one
-             * name type, WOLFSSL_SNI_HOST_NAME, but in the future, the
+             * name type, CI_SNI_HOST_NAME, but in the future, the
              * inclusion of other name types will turn this method inaccurate,
              * as the extension response doesn't contains information of which
              * name was accepted.
              */
-            TLSX_SNI_SetStatus(ssl->extensions, WOLFSSL_SNI_HOST_NAME,
-                                                        WOLFSSL_SNI_REAL_MATCH);
+            TLSX_SNI_SetStatus(ssl->extensions, CI_SNI_HOST_NAME,
+                                                        CI_SNI_REAL_MATCH);
 
             return 0;
         #endif
     }
 
-#ifndef NO_WOLFSSL_SERVER
+#ifndef NO_CI_SERVER
     if (!extension || !extension->data) {
         /* This will keep SNI even though TLSX_UseSNI has not been called.
          * Enable it so that the received sni is available to functions
          * that use a custom callback when SNI is received.
          */
-    #ifdef WOLFSSL_ALWAYS_KEEP_SNI
+    #ifdef CI_ALWAYS_KEEP_SNI
         cacheOnly = 1;
     #endif
         if (ssl->ctx->sniRecvCb) {
@@ -2214,7 +2214,7 @@ static int TLSX_SNI_Parse(WOLFSSL* ssl, const byte* input, word16 length,
         }
 
         if (cacheOnly) {
-            WOLFSSL_MSG("Forcing SSL object to store SNI parameter");
+            CI_MSG("Forcing SSL object to store SNI parameter");
         }
         else {
             /* Skipping, SNI not enabled at server side. */
@@ -2235,7 +2235,7 @@ static int TLSX_SNI_Parse(WOLFSSL* ssl, const byte* input, word16 length,
     /* SNI was badly specified and only one type is now recognized and allowed.
      * Only one SNI value per type (RFC6066), so, no loop. */
     type = input[offset++];
-    if (type != WOLFSSL_SNI_HOST_NAME)
+    if (type != CI_SNI_HOST_NAME)
         return BUFFER_ERROR;
 
     if (offset + OPAQUE16_LEN > length)
@@ -2249,7 +2249,7 @@ static int TLSX_SNI_Parse(WOLFSSL* ssl, const byte* input, word16 length,
     if (!cacheOnly && !(sni = TLSX_SNI_Find((SNI*)extension->data, type)))
         return 0; /* not using this type of SNI. */
 
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
     /* Don't process the second ClientHello SNI extension if there
      * was problems with the first.
      */
@@ -2259,10 +2259,10 @@ static int TLSX_SNI_Parse(WOLFSSL* ssl, const byte* input, word16 length,
     matched = cacheOnly || (XSTRLEN(sni->data.host_name) == size &&
          XSTRNCMP(sni->data.host_name, (const char*)input + offset, size) == 0);
 
-#if defined(WOLFSSL_TLS13) && defined(HAVE_ECH)
+#if defined(CI_TLS13) && defined(HAVE_ECH)
     echX = TLSX_Find(ssl->extensions, TLSX_ECH);
     if (echX != NULL)
-        ech = (WOLFSSL_ECH*)(echX->data);
+        ech = (CI_ECH*)(echX->data);
 
     if (!matched && ech != NULL) {
         workingConfig = ech->echConfig;
@@ -2280,24 +2280,24 @@ static int TLSX_SNI_Parse(WOLFSSL* ssl, const byte* input, word16 length,
     }
 #endif
 
-    if (matched || sni->options & WOLFSSL_SNI_ANSWER_ON_MISMATCH) {
+    if (matched || sni->options & CI_SNI_ANSWER_ON_MISMATCH) {
         int matchStat;
         int r = TLSX_UseSNI(&ssl->extensions, type, input + offset, size,
                                                                      ssl->heap);
-        if (r != WOLFSSL_SUCCESS)
+        if (r != CI_SUCCESS)
             return r; /* throws error. */
 
         if (cacheOnly) {
-            WOLFSSL_MSG("Forcing storage of SNI, Fake match");
-            matchStat = WOLFSSL_SNI_FORCE_KEEP;
+            CI_MSG("Forcing storage of SNI, Fake match");
+            matchStat = CI_SNI_FORCE_KEEP;
         }
         else if (matched) {
-            WOLFSSL_MSG("SNI did match!");
-            matchStat = WOLFSSL_SNI_REAL_MATCH;
+            CI_MSG("SNI did match!");
+            matchStat = CI_SNI_REAL_MATCH;
         }
         else {
-            WOLFSSL_MSG("fake SNI match from ANSWER_ON_MISMATCH");
-            matchStat = WOLFSSL_SNI_FAKE_MATCH;
+            CI_MSG("fake SNI match from ANSWER_ON_MISMATCH");
+            matchStat = CI_SNI_FAKE_MATCH;
         }
 
         TLSX_SNI_SetStatus(ssl->extensions, type, (byte)matchStat);
@@ -2305,28 +2305,28 @@ static int TLSX_SNI_Parse(WOLFSSL* ssl, const byte* input, word16 length,
         if (!cacheOnly)
             TLSX_SetResponse(ssl, TLSX_SERVER_NAME);
     }
-    else if (!(sni->options & WOLFSSL_SNI_CONTINUE_ON_MISMATCH)) {
+    else if (!(sni->options & CI_SNI_CONTINUE_ON_MISMATCH)) {
         SendAlert(ssl, alert_fatal, unrecognized_name);
-        WOLFSSL_ERROR_VERBOSE(UNKNOWN_SNI_HOST_NAME_E);
+        CI_ERROR_VERBOSE(UNKNOWN_SNI_HOST_NAME_E);
         return UNKNOWN_SNI_HOST_NAME_E;
     }
 #else
     (void)input;
-#endif /* !NO_WOLFSSL_SERVER */
+#endif /* !NO_CI_SERVER */
 
-#if defined(NO_WOLFSSL_CLIENT) && defined(NO_WOLFSSL_SERVER)
+#if defined(NO_CI_CLIENT) && defined(NO_CI_SERVER)
     (void)length;
 #endif
 
     return 0;
 }
 
-static int TLSX_SNI_VerifyParse(WOLFSSL* ssl,  byte isRequest)
+static int TLSX_SNI_VerifyParse(CI* ssl,  byte isRequest)
 {
     (void)ssl;
 
     if (isRequest) {
-    #ifndef NO_WOLFSSL_SERVER
+    #ifndef NO_CI_SERVER
         TLSX* ctx_ext = TLSX_Find(ssl->ctx->extensions, TLSX_SERVER_NAME);
         TLSX* ssl_ext = TLSX_Find(ssl->extensions,      TLSX_SERVER_NAME);
         SNI* ctx_sni = ctx_ext ? (SNI*)ctx_ext->data : NULL;
@@ -2334,35 +2334,35 @@ static int TLSX_SNI_VerifyParse(WOLFSSL* ssl,  byte isRequest)
         SNI* sni = NULL;
 
         for (; ctx_sni; ctx_sni = ctx_sni->next) {
-            if (ctx_sni->options & WOLFSSL_SNI_ABORT_ON_ABSENCE) {
+            if (ctx_sni->options & CI_SNI_ABORT_ON_ABSENCE) {
                 sni = TLSX_SNI_Find(ssl_sni, ctx_sni->type);
 
                 if (sni) {
-                    if (sni->status != WOLFSSL_SNI_NO_MATCH)
+                    if (sni->status != CI_SNI_NO_MATCH)
                         continue;
 
                     /* if ssl level overrides ctx level, it is ok. */
-                    if ((sni->options & WOLFSSL_SNI_ABORT_ON_ABSENCE) == 0)
+                    if ((sni->options & CI_SNI_ABORT_ON_ABSENCE) == 0)
                         continue;
                 }
 
                 SendAlert(ssl, alert_fatal, handshake_failure);
-                WOLFSSL_ERROR_VERBOSE(SNI_ABSENT_ERROR);
+                CI_ERROR_VERBOSE(SNI_ABSENT_ERROR);
                 return SNI_ABSENT_ERROR;
             }
         }
 
         for (; ssl_sni; ssl_sni = ssl_sni->next) {
-            if (ssl_sni->options & WOLFSSL_SNI_ABORT_ON_ABSENCE) {
-                if (ssl_sni->status != WOLFSSL_SNI_NO_MATCH)
+            if (ssl_sni->options & CI_SNI_ABORT_ON_ABSENCE) {
+                if (ssl_sni->status != CI_SNI_NO_MATCH)
                     continue;
 
                 SendAlert(ssl, alert_fatal, handshake_failure);
-                WOLFSSL_ERROR_VERBOSE(SNI_ABSENT_ERROR);
+                CI_ERROR_VERBOSE(SNI_ABSENT_ERROR);
                 return SNI_ABSENT_ERROR;
             }
         }
-    #endif /* NO_WOLFSSL_SERVER */
+    #endif /* NO_CI_SERVER */
     }
 
     return 0;
@@ -2410,10 +2410,10 @@ int TLSX_UseSNI(TLSX** extensions, byte type, const void* data, word16 size,
         } while ((sni = sni->next));
     }
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
-#ifndef NO_WOLFSSL_SERVER
+#ifndef NO_CI_SERVER
 
 /** Tells the SNI requested by the client. */
 word16 TLSX_SNI_GetRequest(TLSX* extensions, byte type, void** data,
@@ -2422,9 +2422,9 @@ word16 TLSX_SNI_GetRequest(TLSX* extensions, byte type, void** data,
     TLSX* extension = TLSX_Find(extensions, TLSX_SERVER_NAME);
     SNI* sni = TLSX_SNI_Find(extension ? (SNI*)extension->data : NULL, type);
 
-    if (sni && (ignoreStatus || sni->status != WOLFSSL_SNI_NO_MATCH)) {
+    if (sni && (ignoreStatus || sni->status != CI_SNI_NO_MATCH)) {
         switch (sni->type) {
-            case WOLFSSL_SNI_HOST_NAME:
+            case CI_SNI_HOST_NAME:
                 if (data) {
                     *data = sni->data.host_name;
                     return (word16)XSTRLEN((char*)*data);
@@ -2476,7 +2476,7 @@ int TLSX_SNI_GetFromBuffer(const byte* clientHello, word32 helloSz,
             if (len16 != 0) /* session_id_length must be 0 */
                 return BUFFER_ERROR;
 
-            WOLFSSL_ERROR_VERBOSE(SNI_UNSUPPORTED);
+            CI_ERROR_VERBOSE(SNI_UNSUPPORTED);
             return SNI_UNSUPPORTED;
         }
 
@@ -2487,7 +2487,7 @@ int TLSX_SNI_GetFromBuffer(const byte* clientHello, word32 helloSz,
         return BUFFER_ERROR;
 
     if (clientHello[offset++] < TLSv1_MINOR) {
-        WOLFSSL_ERROR_VERBOSE(SNI_UNSUPPORTED);
+        CI_ERROR_VERBOSE(SNI_UNSUPPORTED);
         return SNI_UNSUPPORTED;
     }
 
@@ -2589,7 +2589,7 @@ int TLSX_SNI_GetFromBuffer(const byte* clientHello, word32 helloSz,
                 *inOutSz = min(sniLen, *inOutSz);
                 XMEMCPY(sni, clientHello + offset, *inOutSz);
 
-                return WOLFSSL_SUCCESS;
+                return CI_SUCCESS;
             }
         }
 
@@ -2633,12 +2633,12 @@ static TCA* TLSX_TCA_New(byte type, const byte* id, word16 idSz, void* heap)
         tca->type = type;
 
         switch (type) {
-            case WOLFSSL_TRUSTED_CA_PRE_AGREED:
+            case CI_TRUSTED_CA_PRE_AGREED:
                 break;
 
             #ifndef NO_SHA
-            case WOLFSSL_TRUSTED_CA_KEY_SHA1:
-            case WOLFSSL_TRUSTED_CA_CERT_SHA1:
+            case CI_TRUSTED_CA_KEY_SHA1:
+            case CI_TRUSTED_CA_CERT_SHA1:
                 if (idSz == WC_SHA_DIGEST_SIZE &&
                         (tca->id =
                             (byte*)XMALLOC(idSz, heap, DYNAMIC_TYPE_TLSX))) {
@@ -2652,7 +2652,7 @@ static TCA* TLSX_TCA_New(byte type, const byte* id, word16 idSz, void* heap)
                 break;
             #endif
 
-            case WOLFSSL_TRUSTED_CA_X509_NAME:
+            case CI_TRUSTED_CA_X509_NAME:
                 if (idSz > 0 &&
                         (tca->id =
                             (byte*)XMALLOC(idSz, heap, DYNAMIC_TYPE_TLSX))) {
@@ -2711,13 +2711,13 @@ static word16 TLSX_TCA_GetSize(TCA* list)
         length += ENUM_LEN; /* tca type */
 
         switch (tca->type) {
-            case WOLFSSL_TRUSTED_CA_PRE_AGREED:
+            case CI_TRUSTED_CA_PRE_AGREED:
                 break;
-            case WOLFSSL_TRUSTED_CA_KEY_SHA1:
-            case WOLFSSL_TRUSTED_CA_CERT_SHA1:
+            case CI_TRUSTED_CA_KEY_SHA1:
+            case CI_TRUSTED_CA_CERT_SHA1:
                 length += tca->idSz;
                 break;
-            case WOLFSSL_TRUSTED_CA_X509_NAME:
+            case CI_TRUSTED_CA_X509_NAME:
                 length += OPAQUE16_LEN + tca->idSz;
                 break;
         }
@@ -2738,11 +2738,11 @@ static word16 TLSX_TCA_Write(TCA* list, byte* output)
         output[offset++] = tca->type; /* tca type */
 
         switch (tca->type) {
-            case WOLFSSL_TRUSTED_CA_PRE_AGREED:
+            case CI_TRUSTED_CA_PRE_AGREED:
                 break;
             #ifndef NO_SHA
-            case WOLFSSL_TRUSTED_CA_KEY_SHA1:
-            case WOLFSSL_TRUSTED_CA_CERT_SHA1:
+            case CI_TRUSTED_CA_KEY_SHA1:
+            case CI_TRUSTED_CA_CERT_SHA1:
                 if (tca->id != NULL) {
                     XMEMCPY(output + offset, tca->id, tca->idSz);
                     offset += tca->idSz;
@@ -2754,7 +2754,7 @@ static word16 TLSX_TCA_Write(TCA* list, byte* output)
                 }
                 break;
             #endif
-            case WOLFSSL_TRUSTED_CA_X509_NAME:
+            case CI_TRUSTED_CA_X509_NAME:
                 if (tca->id != NULL) {
                     c16toa(tca->idSz, output + offset); /* tca length */
                     offset += OPAQUE16_LEN;
@@ -2779,24 +2779,24 @@ static word16 TLSX_TCA_Write(TCA* list, byte* output)
     return offset;
 }
 
-#ifndef NO_WOLFSSL_SERVER
+#ifndef NO_CI_SERVER
 static TCA* TLSX_TCA_Find(TCA *list, byte type, const byte* id, word16 idSz)
 {
     TCA* tca = list;
 
-    while (tca && tca->type != type && type != WOLFSSL_TRUSTED_CA_PRE_AGREED &&
+    while (tca && tca->type != type && type != CI_TRUSTED_CA_PRE_AGREED &&
            idSz != tca->idSz && !XMEMCMP(id, tca->id, idSz))
         tca = tca->next;
 
     return tca;
 }
-#endif /* NO_WOLFSSL_SERVER */
+#endif /* NO_CI_SERVER */
 
 /** Parses a buffer of TCA extensions. */
-static int TLSX_TCA_Parse(WOLFSSL* ssl, const byte* input, word16 length,
+static int TLSX_TCA_Parse(CI* ssl, const byte* input, word16 length,
                           byte isRequest)
 {
-#ifndef NO_WOLFSSL_SERVER
+#ifndef NO_CI_SERVER
     word16 size = 0;
     word16 offset = 0;
 #endif
@@ -2807,7 +2807,7 @@ static int TLSX_TCA_Parse(WOLFSSL* ssl, const byte* input, word16 length,
         extension = TLSX_Find(ssl->ctx->extensions, TLSX_TRUSTED_CA_KEYS);
 
     if (!isRequest) {
-        #ifndef NO_WOLFSSL_CLIENT
+        #ifndef NO_CI_CLIENT
             if (!extension || !extension->data)
                 return TLSX_HandleUnsupportedExtension(ssl);
 
@@ -2821,7 +2821,7 @@ static int TLSX_TCA_Parse(WOLFSSL* ssl, const byte* input, word16 length,
         #endif
     }
 
-#ifndef NO_WOLFSSL_SERVER
+#ifndef NO_CI_SERVER
     if (!extension || !extension->data) {
         /* Skipping, TCA not enabled at server side. */
         return 0;
@@ -2849,11 +2849,11 @@ static int TLSX_TCA_Parse(WOLFSSL* ssl, const byte* input, word16 length,
         type = input[offset++];
 
         switch (type) {
-            case WOLFSSL_TRUSTED_CA_PRE_AGREED:
+            case CI_TRUSTED_CA_PRE_AGREED:
                 break;
             #ifndef NO_SHA
-            case WOLFSSL_TRUSTED_CA_KEY_SHA1:
-            case WOLFSSL_TRUSTED_CA_CERT_SHA1:
+            case CI_TRUSTED_CA_KEY_SHA1:
+            case CI_TRUSTED_CA_CERT_SHA1:
                 if (offset + WC_SHA_DIGEST_SIZE > length)
                     return BUFFER_ERROR;
                 idSz = WC_SHA_DIGEST_SIZE;
@@ -2861,7 +2861,7 @@ static int TLSX_TCA_Parse(WOLFSSL* ssl, const byte* input, word16 length,
                 offset += idSz;
                 break;
             #endif
-            case WOLFSSL_TRUSTED_CA_X509_NAME:
+            case CI_TRUSTED_CA_X509_NAME:
                 if (offset + OPAQUE16_LEN > length)
                     return BUFFER_ERROR;
                 ato16(input + offset, &idSz);
@@ -2872,7 +2872,7 @@ static int TLSX_TCA_Parse(WOLFSSL* ssl, const byte* input, word16 length,
                 offset += idSz;
                 break;
             default:
-                WOLFSSL_ERROR_VERBOSE(TCA_INVALID_ID_TYPE);
+                CI_ERROR_VERBOSE(TCA_INVALID_ID_TYPE);
                 return TCA_INVALID_ID_TYPE;
         }
 
@@ -2892,20 +2892,20 @@ static int TLSX_TCA_Parse(WOLFSSL* ssl, const byte* input, word16 length,
 }
 
 /* Checks to see if the server sent a response for the TCA. */
-static int TLSX_TCA_VerifyParse(WOLFSSL* ssl, byte isRequest)
+static int TLSX_TCA_VerifyParse(CI* ssl, byte isRequest)
 {
     (void)ssl;
 
     if (!isRequest) {
-    #ifndef NO_WOLFSSL_CLIENT
+    #ifndef NO_CI_CLIENT
         TLSX* extension = TLSX_Find(ssl->extensions, TLSX_TRUSTED_CA_KEYS);
 
         if (extension && !extension->resp) {
             SendAlert(ssl, alert_fatal, handshake_failure);
-            WOLFSSL_ERROR_VERBOSE(TCA_ABSENT_ERROR);
+            CI_ERROR_VERBOSE(TCA_ABSENT_ERROR);
             return TCA_ABSENT_ERROR;
         }
-    #endif /* NO_WOLFSSL_CLIENT */
+    #endif /* NO_CI_CLIENT */
     }
 
     return 0;
@@ -2938,7 +2938,7 @@ int TLSX_UseTrustedCA(TLSX** extensions, byte type,
         extension->data = (void*)tca;
     }
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 #define TCA_FREE_ALL     TLSX_TCA_FreeAll
@@ -2970,13 +2970,13 @@ static word16 TLSX_MFL_Write(byte* data, byte* output)
     return ENUM_LEN;
 }
 
-static int TLSX_MFL_Parse(WOLFSSL* ssl, const byte* input, word16 length,
+static int TLSX_MFL_Parse(CI* ssl, const byte* input, word16 length,
                           byte isRequest)
 {
     if (length != ENUM_LEN)
         return BUFFER_ERROR;
 
-#ifdef WOLFSSL_OLD_UNSUPPORTED_EXTENSION
+#ifdef CI_OLD_UNSUPPORTED_EXTENSION
     (void) isRequest;
 #else
     if (!isRequest)
@@ -2985,27 +2985,27 @@ static int TLSX_MFL_Parse(WOLFSSL* ssl, const byte* input, word16 length,
 #endif
 
     switch (*input) {
-        case WOLFSSL_MFL_2_8 : ssl->max_fragment =  256; break;
-        case WOLFSSL_MFL_2_9 : ssl->max_fragment =  512; break;
-        case WOLFSSL_MFL_2_10: ssl->max_fragment = 1024; break;
-        case WOLFSSL_MFL_2_11: ssl->max_fragment = 2048; break;
-        case WOLFSSL_MFL_2_12: ssl->max_fragment = 4096; break;
-        case WOLFSSL_MFL_2_13: ssl->max_fragment = 8192; break;
+        case CI_MFL_2_8 : ssl->max_fragment =  256; break;
+        case CI_MFL_2_9 : ssl->max_fragment =  512; break;
+        case CI_MFL_2_10: ssl->max_fragment = 1024; break;
+        case CI_MFL_2_11: ssl->max_fragment = 2048; break;
+        case CI_MFL_2_12: ssl->max_fragment = 4096; break;
+        case CI_MFL_2_13: ssl->max_fragment = 8192; break;
 
         default:
             SendAlert(ssl, alert_fatal, illegal_parameter);
-            WOLFSSL_ERROR_VERBOSE(UNKNOWN_MAX_FRAG_LEN_E);
+            CI_ERROR_VERBOSE(UNKNOWN_MAX_FRAG_LEN_E);
             return UNKNOWN_MAX_FRAG_LEN_E;
     }
     if (ssl->session != NULL) {
         ssl->session->mfl = *input;
     }
 
-#ifndef NO_WOLFSSL_SERVER
+#ifndef NO_CI_SERVER
     if (isRequest) {
         int ret = TLSX_UseMaxFragment(&ssl->extensions, *input, ssl->heap);
 
-        if (ret != WOLFSSL_SUCCESS)
+        if (ret != CI_SUCCESS)
             return ret; /* throw error */
 
         TLSX_SetResponse(ssl, TLSX_MAX_FRAGMENT_LENGTH);
@@ -3020,7 +3020,7 @@ int TLSX_UseMaxFragment(TLSX** extensions, byte mfl, void* heap)
     byte* data = NULL;
     int ret = 0;
 
-    if (extensions == NULL || mfl < WOLFSSL_MFL_MIN || mfl > WOLFSSL_MFL_MAX)
+    if (extensions == NULL || mfl < CI_MFL_MIN || mfl > CI_MFL_MAX)
         return BAD_FUNC_ARG;
 
     data = (byte*)XMALLOC(ENUM_LEN, heap, DYNAMIC_TYPE_TLSX);
@@ -3035,7 +3035,7 @@ int TLSX_UseMaxFragment(TLSX** extensions, byte mfl, void* heap)
         return ret;
     }
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 
@@ -3059,23 +3059,23 @@ int TLSX_UseMaxFragment(TLSX** extensions, byte mfl, void* heap)
 
 #ifdef HAVE_TRUNCATED_HMAC
 
-static int TLSX_THM_Parse(WOLFSSL* ssl, const byte* input, word16 length,
+static int TLSX_THM_Parse(CI* ssl, const byte* input, word16 length,
                           byte isRequest)
 {
     if (length != 0 || input == NULL)
         return BUFFER_ERROR;
 
     if (!isRequest) {
-    #ifndef WOLFSSL_OLD_UNSUPPORTED_EXTENSION
+    #ifndef CI_OLD_UNSUPPORTED_EXTENSION
         if (TLSX_CheckUnsupportedExtension(ssl, TLSX_TRUNCATED_HMAC))
             return TLSX_HandleUnsupportedExtension(ssl);
     #endif
     }
     else {
-        #ifndef NO_WOLFSSL_SERVER
+        #ifndef NO_CI_SERVER
             int ret = TLSX_UseTruncatedHMAC(&ssl->extensions, ssl->heap);
 
-            if (ret != WOLFSSL_SUCCESS)
+            if (ret != CI_SUCCESS)
                 return ret; /* throw error */
 
             TLSX_SetResponse(ssl, TLSX_TRUNCATED_HMAC);
@@ -3098,7 +3098,7 @@ int TLSX_UseTruncatedHMAC(TLSX** extensions, void* heap)
     if (ret != 0)
         return ret;
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 #define THM_PARSE TLSX_THM_Parse
@@ -3118,12 +3118,12 @@ int TLSX_UseTruncatedHMAC(TLSX** extensions, void* heap)
 static void TLSX_CSR_Free(CertificateStatusRequest* csr, void* heap)
 {
     switch (csr->status_type) {
-        case WOLFSSL_CSR_OCSP:
+        case CI_CSR_OCSP:
             FreeOcspRequest(&csr->request.ocsp);
         break;
     }
 
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
     if (csr->response.buffer != NULL) {
         XFREE(csr->response.buffer, csr->ssl->heap,
                 DYNAMIC_TYPE_TMP_BUFFER);
@@ -3140,10 +3140,10 @@ static word16 TLSX_CSR_GetSize(CertificateStatusRequest* csr, byte isRequest)
     /* shut up compiler warnings */
     (void) csr; (void) isRequest;
 
-#ifndef NO_WOLFSSL_CLIENT
+#ifndef NO_CI_CLIENT
     if (isRequest) {
         switch (csr->status_type) {
-            case WOLFSSL_CSR_OCSP:
+            case CI_CSR_OCSP:
                 size += ENUM_LEN + 2 * OPAQUE16_LEN;
 
                 if (csr->request.ocsp.nonceSz)
@@ -3152,7 +3152,7 @@ static word16 TLSX_CSR_GetSize(CertificateStatusRequest* csr, byte isRequest)
         }
     }
 #endif
-#if defined(WOLFSSL_TLS13) && !defined(NO_WOLFSSL_SERVER)
+#if defined(CI_TLS13) && !defined(NO_CI_SERVER)
     if (!isRequest && csr->ssl->options.tls1_3)
         return OPAQUE8_LEN + OPAQUE24_LEN + csr->response.length;
 #endif
@@ -3166,7 +3166,7 @@ static int TLSX_CSR_Write(CertificateStatusRequest* csr, byte* output,
     /* shut up compiler warnings */
     (void) csr; (void) output; (void) isRequest;
 
-#ifndef NO_WOLFSSL_CLIENT
+#ifndef NO_CI_CLIENT
     if (isRequest) {
         int ret = 0;
         word16 offset = 0;
@@ -3176,7 +3176,7 @@ static int TLSX_CSR_Write(CertificateStatusRequest* csr, byte* output,
         output[offset++] = csr->status_type;
 
         switch (csr->status_type) {
-            case WOLFSSL_CSR_OCSP:
+            case CI_CSR_OCSP:
                 /* responder id list */
                 c16toa(0, output + offset);
                 offset += OPAQUE16_LEN;
@@ -3204,7 +3204,7 @@ static int TLSX_CSR_Write(CertificateStatusRequest* csr, byte* output,
         return (int)offset;
     }
 #endif
-#if defined(WOLFSSL_TLS13) && !defined(NO_WOLFSSL_SERVER)
+#if defined(CI_TLS13) && !defined(NO_CI_SERVER)
     if (!isRequest && csr->ssl->options.tls1_3) {
         word16 offset = 0;
         output[offset++] = csr->status_type;
@@ -3219,31 +3219,31 @@ static int TLSX_CSR_Write(CertificateStatusRequest* csr, byte* output,
     return 0;
 }
 
-static int TLSX_CSR_Parse(WOLFSSL* ssl, const byte* input, word16 length,
+static int TLSX_CSR_Parse(CI* ssl, const byte* input, word16 length,
                           byte isRequest)
 {
     int ret;
-#if !defined(NO_WOLFSSL_SERVER)
+#if !defined(NO_CI_SERVER)
     byte status_type;
     word16 size = 0;
-#if defined(WOLFSSL_TLS13)
+#if defined(CI_TLS13)
     DecodedCert* cert;
 #endif
 #endif
 
-#if !defined(NO_WOLFSSL_CLIENT) || !defined(NO_WOLFSSL_SERVER) \
-    && defined(WOLFSSL_TLS13)
+#if !defined(NO_CI_CLIENT) || !defined(NO_CI_SERVER) \
+    && defined(CI_TLS13)
     OcspRequest* request;
     TLSX* extension;
     CertificateStatusRequest* csr;
 #endif
 
-#if !defined(NO_WOLFSSL_CLIENT) && defined(WOLFSSL_TLS13) \
- || !defined(NO_WOLFSSL_SERVER)
+#if !defined(NO_CI_CLIENT) && defined(CI_TLS13) \
+ || !defined(NO_CI_SERVER)
     word32 offset = 0;
 #endif
 
-#if !defined(NO_WOLFSSL_CLIENT) && defined(WOLFSSL_TLS13)
+#if !defined(NO_CI_CLIENT) && defined(CI_TLS13)
     word32 resp_length = 0;
 #endif
 
@@ -3251,7 +3251,7 @@ static int TLSX_CSR_Parse(WOLFSSL* ssl, const byte* input, word16 length,
     (void) ssl; (void) input;
 
     if (!isRequest) {
-#ifndef NO_WOLFSSL_CLIENT
+#ifndef NO_CI_CLIENT
         extension = TLSX_Find(ssl->extensions, TLSX_STATUS_REQUEST);
         csr = extension ? (CertificateStatusRequest*)extension->data : NULL;
 
@@ -3267,11 +3267,11 @@ static int TLSX_CSR_Parse(WOLFSSL* ssl, const byte* input, word16 length,
             ret = TLSX_UseCertificateStatusRequest(&ssl->extensions,
                                      csr->status_type, csr->options, ssl,
                                      ssl->heap, ssl->devId);
-            if (ret != WOLFSSL_SUCCESS)
+            if (ret != CI_SUCCESS)
                 return ret == 0 ? -1 : ret;
 
             switch (csr->status_type) {
-                case WOLFSSL_CSR_OCSP:
+                case CI_CSR_OCSP:
                     /* propagate nonce */
                     if (csr->request.ocsp.nonceSz) {
                         request =
@@ -3289,7 +3289,7 @@ static int TLSX_CSR_Parse(WOLFSSL* ssl, const byte* input, word16 length,
 
         ssl->status_request = 1;
 
-    #ifdef WOLFSSL_TLS13
+    #ifdef CI_TLS13
         if (ssl->options.tls1_3) {
             /* Get the new extension potentially created above. */
             extension = TLSX_Find(ssl->extensions, TLSX_STATUS_REQUEST);
@@ -3300,9 +3300,9 @@ static int TLSX_CSR_Parse(WOLFSSL* ssl, const byte* input, word16 length,
             ret = 0;
             if (OPAQUE8_LEN + OPAQUE24_LEN > length)
                 ret = BUFFER_ERROR;
-            if (ret == 0 && input[offset++] != WOLFSSL_CSR_OCSP) {
+            if (ret == 0 && input[offset++] != CI_CSR_OCSP) {
                 ret = BAD_CERTIFICATE_STATUS_ERROR;
-                WOLFSSL_ERROR_VERBOSE(ret);
+                CI_ERROR_VERBOSE(ret);
             }
             if (ret == 0) {
                 c24to32(input + offset, &resp_length);
@@ -3332,14 +3332,14 @@ static int TLSX_CSR_Parse(WOLFSSL* ssl, const byte* input, word16 length,
 #endif
     }
     else {
-#ifndef NO_WOLFSSL_SERVER
+#ifndef NO_CI_SERVER
         if (length == 0)
             return 0;
 
         status_type = input[offset++];
 
         switch (status_type) {
-            case WOLFSSL_CSR_OCSP: {
+            case CI_CSR_OCSP: {
 
                 /* skip responder_id_list */
                 if ((int)(length - offset) < OPAQUE16_LEN)
@@ -3378,13 +3378,13 @@ static int TLSX_CSR_Parse(WOLFSSL* ssl, const byte* input, word16 length,
         /* accept the first good status_type and return */
         ret = TLSX_UseCertificateStatusRequest(&ssl->extensions, status_type,
                                                  0, ssl, ssl->heap, ssl->devId);
-        if (ret != WOLFSSL_SUCCESS)
+        if (ret != CI_SUCCESS)
             return ret == 0 ? -1 : ret; /* throw error */
 
-    #if defined(WOLFSSL_TLS13)
+    #if defined(CI_TLS13)
         if (ssl->options.tls1_3) {
             if (ssl->buffers.certificate == NULL) {
-                WOLFSSL_MSG("Certificate buffer not set!");
+                CI_MSG("Certificate buffer not set!");
                 return BUFFER_ERROR;
             }
             cert = (DecodedCert*)XMALLOC(sizeof(DecodedCert), ssl->heap,
@@ -3446,7 +3446,7 @@ int TLSX_CSR_InitRequest(TLSX* extensions, DecodedCert* cert, void* heap)
 
     if (csr) {
         switch (csr->status_type) {
-            case WOLFSSL_CSR_OCSP: {
+            case CI_CSR_OCSP: {
                 byte nonce[MAX_OCSP_NONCE_SZ];
                 int  nonceSz = csr->request.ocsp.nonceSz;
 
@@ -3476,7 +3476,7 @@ void* TLSX_CSR_GetRequest(TLSX* extensions)
 
     if (csr) {
         switch (csr->status_type) {
-            case WOLFSSL_CSR_OCSP:
+            case CI_CSR_OCSP:
                 return &csr->request.ocsp;
         }
     }
@@ -3484,7 +3484,7 @@ void* TLSX_CSR_GetRequest(TLSX* extensions)
     return NULL;
 }
 
-int TLSX_CSR_ForceRequest(WOLFSSL* ssl)
+int TLSX_CSR_ForceRequest(CI* ssl)
 {
     TLSX* extension = TLSX_Find(ssl->extensions, TLSX_STATUS_REQUEST);
     CertificateStatusRequest* csr = extension ?
@@ -3492,14 +3492,14 @@ int TLSX_CSR_ForceRequest(WOLFSSL* ssl)
 
     if (csr) {
         switch (csr->status_type) {
-            case WOLFSSL_CSR_OCSP:
+            case CI_CSR_OCSP:
                 if (SSL_CM(ssl)->ocspEnabled) {
                     csr->request.ocsp.ssl = ssl;
                     return CheckOcspRequest(SSL_CM(ssl)->ocsp,
                                               &csr->request.ocsp, NULL, NULL);
                 }
                 else {
-                    WOLFSSL_ERROR_VERBOSE(OCSP_LOOKUP_FAIL);
+                    CI_ERROR_VERBOSE(OCSP_LOOKUP_FAIL);
                     return OCSP_LOOKUP_FAIL;
                 }
         }
@@ -3509,13 +3509,13 @@ int TLSX_CSR_ForceRequest(WOLFSSL* ssl)
 }
 
 int TLSX_UseCertificateStatusRequest(TLSX** extensions, byte status_type,
-                                         byte options, WOLFSSL* ssl, void* heap,
+                                         byte options, CI* ssl, void* heap,
                                                                       int devId)
 {
     CertificateStatusRequest* csr = NULL;
     int ret = 0;
 
-    if (!extensions || status_type != WOLFSSL_CSR_OCSP)
+    if (!extensions || status_type != CI_CSR_OCSP)
         return BAD_FUNC_ARG;
 
     csr = (CertificateStatusRequest*)
@@ -3530,8 +3530,8 @@ int TLSX_UseCertificateStatusRequest(TLSX** extensions, byte status_type,
     csr->ssl         = ssl;
 
     switch (csr->status_type) {
-        case WOLFSSL_CSR_OCSP:
-            if (options & WOLFSSL_CSR_OCSP_USE_NONCE) {
+        case CI_CSR_OCSP:
+            if (options & CI_CSR_OCSP_USE_NONCE) {
                 WC_RNG rng;
 
             #ifndef HAVE_FIPS
@@ -3556,7 +3556,7 @@ int TLSX_UseCertificateStatusRequest(TLSX** extensions, byte status_type,
         return ret;
     }
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 #define CSR_FREE_ALL TLSX_CSR_Free
@@ -3597,8 +3597,8 @@ static void TLSX_CSR2_FreeAll(CertificateStatusRequestItemV2* csr2, void* heap)
         next = csr2->next;
 
         switch (csr2->status_type) {
-            case WOLFSSL_CSR2_OCSP:
-            case WOLFSSL_CSR2_OCSP_MULTI:
+            case CI_CSR2_OCSP:
+            case CI_CSR2_OCSP_MULTI:
                 while(csr2->requests--)
                     FreeOcspRequest(&csr2->request.ocsp[csr2->requests]);
             break;
@@ -3617,7 +3617,7 @@ static word16 TLSX_CSR2_GetSize(CertificateStatusRequestItemV2* csr2,
     /* shut up compiler warnings */
     (void) csr2; (void) isRequest;
 
-#ifndef NO_WOLFSSL_CLIENT
+#ifndef NO_CI_CLIENT
     if (isRequest) {
         CertificateStatusRequestItemV2* next;
 
@@ -3625,8 +3625,8 @@ static word16 TLSX_CSR2_GetSize(CertificateStatusRequestItemV2* csr2,
             next = csr2->next;
 
             switch (csr2->status_type) {
-                case WOLFSSL_CSR2_OCSP:
-                case WOLFSSL_CSR2_OCSP_MULTI:
+                case CI_CSR2_OCSP:
+                case CI_CSR2_OCSP_MULTI:
                     size += ENUM_LEN + 3 * OPAQUE16_LEN;
 
                     if (csr2->request.ocsp[0].nonceSz)
@@ -3646,7 +3646,7 @@ static int TLSX_CSR2_Write(CertificateStatusRequestItemV2* csr2,
     /* shut up compiler warnings */
     (void) csr2; (void) output; (void) isRequest;
 
-#ifndef NO_WOLFSSL_CLIENT
+#ifndef NO_CI_CLIENT
     if (isRequest) {
         int ret = 0;
         word16 offset;
@@ -3658,8 +3658,8 @@ static int TLSX_CSR2_Write(CertificateStatusRequestItemV2* csr2,
 
             /* request */
             switch (csr2->status_type) {
-                case WOLFSSL_CSR2_OCSP:
-                case WOLFSSL_CSR2_OCSP_MULTI:
+                case CI_CSR2_OCSP:
+                case CI_CSR2_OCSP_MULTI:
                     /* request_length */
                     length = 2 * OPAQUE16_LEN;
 
@@ -3706,7 +3706,7 @@ static int TLSX_CSR2_Write(CertificateStatusRequestItemV2* csr2,
     return 0;
 }
 
-static int TLSX_CSR2_Parse(WOLFSSL* ssl, const byte* input, word16 length,
+static int TLSX_CSR2_Parse(CI* ssl, const byte* input, word16 length,
                            byte isRequest)
 {
     int ret;
@@ -3715,7 +3715,7 @@ static int TLSX_CSR2_Parse(WOLFSSL* ssl, const byte* input, word16 length,
     (void) ssl; (void) input;
 
     if (!isRequest) {
-#ifndef NO_WOLFSSL_CLIENT
+#ifndef NO_CI_CLIENT
         TLSX* extension = TLSX_Find(ssl->extensions, TLSX_STATUS_REQUEST_V2);
         CertificateStatusRequestItemV2* csr2 = extension ?
                         (CertificateStatusRequestItemV2*)extension->data : NULL;
@@ -3734,13 +3734,13 @@ static int TLSX_CSR2_Parse(WOLFSSL* ssl, const byte* input, word16 length,
                 ret = TLSX_UseCertificateStatusRequestV2(&ssl->extensions,
                                     csr2->status_type, csr2->options, ssl->heap,
                                                                     ssl->devId);
-                if (ret != WOLFSSL_SUCCESS)
+                if (ret != CI_SUCCESS)
                     return ret;
 
                 switch (csr2->status_type) {
-                    case WOLFSSL_CSR2_OCSP:
+                    case CI_CSR2_OCSP:
                         /* followed by */
-                    case WOLFSSL_CSR2_OCSP_MULTI:
+                    case CI_CSR2_OCSP_MULTI:
                         /* propagate nonce */
                         if (csr2->request.ocsp[0].nonceSz) {
                             OcspRequest* request =
@@ -3767,7 +3767,7 @@ static int TLSX_CSR2_Parse(WOLFSSL* ssl, const byte* input, word16 length,
 #endif
     }
     else {
-#ifndef NO_WOLFSSL_SERVER
+#ifndef NO_CI_SERVER
         byte   status_type;
         word16 request_length;
         word16 offset = 0;
@@ -3797,8 +3797,8 @@ static int TLSX_CSR2_Parse(WOLFSSL* ssl, const byte* input, word16 length,
                 return BUFFER_ERROR;
 
             switch (status_type) {
-                case WOLFSSL_CSR2_OCSP:
-                case WOLFSSL_CSR2_OCSP_MULTI:
+                case CI_CSR2_OCSP:
+                case CI_CSR2_OCSP_MULTI:
                     /* skip responder_id_list */
                     if ((int)(length - offset) < OPAQUE16_LEN)
                         return BUFFER_ERROR;
@@ -3848,7 +3848,7 @@ static int TLSX_CSR2_Parse(WOLFSSL* ssl, const byte* input, word16 length,
                 /* accept the first good status_type and return */
                 ret = TLSX_UseCertificateStatusRequestV2(&ssl->extensions,
                                          status_type, 0, ssl->heap, ssl->devId);
-                if (ret != WOLFSSL_SUCCESS)
+                if (ret != CI_SUCCESS)
                     return ret; /* throw error */
 
                 TLSX_SetResponse(ssl, TLSX_STATUS_REQUEST_V2);
@@ -3870,7 +3870,7 @@ static CertificateStatusRequestItemV2* TLSX_CSR2_GetMulti(TLSX *extensions)
         (CertificateStatusRequestItemV2*)extension->data : NULL;
 
     for (; csr2; csr2 = csr2->next) {
-        if (csr2->status_type == WOLFSSL_CSR2_OCSP_MULTI)
+        if (csr2->status_type == CI_CSR2_OCSP_MULTI)
             return csr2;
     }
     return NULL;
@@ -3905,7 +3905,7 @@ Signer* TLSX_CSR2_GetPendingSigners(TLSX *extensions)
     return csr2->pendingSigners;
 }
 
-int TLSX_CSR2_ClearPendingCA(WOLFSSL *ssl)
+int TLSX_CSR2_ClearPendingCA(CI *ssl)
 {
     CertificateStatusRequestItemV2* csr2;
 
@@ -3918,7 +3918,7 @@ int TLSX_CSR2_ClearPendingCA(WOLFSSL *ssl)
     return 0;
 }
 
-int TLSX_CSR2_MergePendingCA(WOLFSSL* ssl)
+int TLSX_CSR2_MergePendingCA(CI* ssl)
 {
     CertificateStatusRequestItemV2* csr2;
     Signer *s, *next;
@@ -3950,13 +3950,13 @@ int TLSX_CSR2_InitRequests(TLSX* extensions, DecodedCert* cert, byte isPeer,
 
     for (; csr2; csr2 = csr2->next) {
         switch (csr2->status_type) {
-            case WOLFSSL_CSR2_OCSP:
+            case CI_CSR2_OCSP:
                 if (!isPeer || csr2->requests != 0)
                     break;
 
                 FALL_THROUGH; /* followed by */
 
-            case WOLFSSL_CSR2_OCSP_MULTI: {
+            case CI_CSR2_OCSP_MULTI: {
                 if (csr2->requests < 1 + MAX_CHAIN_DEPTH) {
                     byte nonce[MAX_OCSP_NONCE_SZ];
                     int  nonceSz = csr2->request.ocsp[0].nonceSz;
@@ -3993,10 +3993,10 @@ void* TLSX_CSR2_GetRequest(TLSX* extensions, byte status_type, byte idx)
     for (; csr2; csr2 = csr2->next) {
         if (csr2->status_type == status_type) {
             switch (csr2->status_type) {
-                case WOLFSSL_CSR2_OCSP:
+                case CI_CSR2_OCSP:
                     /* followed by */
 
-                case WOLFSSL_CSR2_OCSP_MULTI:
+                case CI_CSR2_OCSP_MULTI:
                     /* requests are initialized in the reverse order */
                     return idx < csr2->requests
                          ? &csr2->request.ocsp[csr2->requests - idx - 1]
@@ -4008,7 +4008,7 @@ void* TLSX_CSR2_GetRequest(TLSX* extensions, byte status_type, byte idx)
     return NULL;
 }
 
-int TLSX_CSR2_ForceRequest(WOLFSSL* ssl)
+int TLSX_CSR2_ForceRequest(CI* ssl)
 {
     TLSX* extension = TLSX_Find(ssl->extensions, TLSX_STATUS_REQUEST_V2);
     CertificateStatusRequestItemV2* csr2 = extension ?
@@ -4017,17 +4017,17 @@ int TLSX_CSR2_ForceRequest(WOLFSSL* ssl)
     /* forces only the first one */
     if (csr2) {
         switch (csr2->status_type) {
-            case WOLFSSL_CSR2_OCSP:
+            case CI_CSR2_OCSP:
                 /* followed by */
 
-            case WOLFSSL_CSR2_OCSP_MULTI:
+            case CI_CSR2_OCSP_MULTI:
                 if (SSL_CM(ssl)->ocspEnabled && csr2->requests >= 1) {
                     csr2->request.ocsp[csr2->requests-1].ssl = ssl;
                     return CheckOcspRequest(SSL_CM(ssl)->ocsp,
                                           &csr2->request.ocsp[csr2->requests-1], NULL, NULL);
                 }
                 else {
-                    WOLFSSL_ERROR_VERBOSE(OCSP_LOOKUP_FAIL);
+                    CI_ERROR_VERBOSE(OCSP_LOOKUP_FAIL);
                     return OCSP_LOOKUP_FAIL;
                 }
         }
@@ -4046,8 +4046,8 @@ int TLSX_UseCertificateStatusRequestV2(TLSX** extensions, byte status_type,
     if (!extensions)
         return BAD_FUNC_ARG;
 
-    if (status_type != WOLFSSL_CSR2_OCSP
-    &&  status_type != WOLFSSL_CSR2_OCSP_MULTI)
+    if (status_type != CI_CSR2_OCSP
+    &&  status_type != CI_CSR2_OCSP_MULTI)
         return BAD_FUNC_ARG;
 
     csr2 = (CertificateStatusRequestItemV2*)
@@ -4062,9 +4062,9 @@ int TLSX_UseCertificateStatusRequestV2(TLSX** extensions, byte status_type,
     csr2->next        = NULL;
 
     switch (csr2->status_type) {
-        case WOLFSSL_CSR2_OCSP:
-        case WOLFSSL_CSR2_OCSP_MULTI:
-            if (options & WOLFSSL_CSR2_OCSP_USE_NONCE) {
+        case CI_CSR2_OCSP:
+        case CI_CSR2_OCSP_MULTI:
+            if (options & CI_CSR2_OCSP_USE_NONCE) {
                 WC_RNG rng;
 
             #ifndef HAVE_FIPS
@@ -4098,7 +4098,7 @@ int TLSX_UseCertificateStatusRequestV2(TLSX** extensions, byte status_type,
         return ret;
     }
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 #define CSR2_FREE_ALL TLSX_CSR2_FreeAll
@@ -4122,7 +4122,7 @@ int TLSX_UseCertificateStatusRequestV2(TLSX** extensions, byte status_type,
 #ifdef HAVE_SUPPORTED_CURVES
 
 #if !defined(HAVE_ECC) && !defined(HAVE_CURVE25519) && !defined(HAVE_CURVE448) \
-                       && !defined(HAVE_FFDHE) && !defined(WOLFSSL_HAVE_KYBER)
+                       && !defined(HAVE_FFDHE) && !defined(CI_HAVE_KYBER)
 #error Elliptic Curves Extension requires Elliptic Curve Cryptography or liboqs groups. \
        Use --enable-ecc and/or --enable-liboqs in the configure script or \
        define HAVE_ECC. Alternatively use FFDHE for DH cipher suites.
@@ -4230,11 +4230,11 @@ static int TLSX_PointFormat_Append(PointFormat* list, byte format, void* heap)
     return ret;
 }
 
-#if defined(WOLFSSL_TLS13) || !defined(NO_WOLFSSL_CLIENT)
+#if defined(CI_TLS13) || !defined(NO_CI_CLIENT)
 
 #if defined(HAVE_FFDHE) && (defined(HAVE_ECC) || defined(HAVE_CURVE25519) || \
                                                          defined(HAVE_CURVE448))
-static void TLSX_SupportedCurve_ValidateRequest(const WOLFSSL* ssl,
+static void TLSX_SupportedCurve_ValidateRequest(const CI* ssl,
                                                 const byte* semaphore)
 {
     /* If all pre-defined parameter types for key exchange are supported then
@@ -4244,10 +4244,10 @@ static void TLSX_SupportedCurve_ValidateRequest(const WOLFSSL* ssl,
     (void)semaphore;
 }
 #else
-static void TLSX_SupportedCurve_ValidateRequest(WOLFSSL* ssl, byte* semaphore)
+static void TLSX_SupportedCurve_ValidateRequest(CI* ssl, byte* semaphore)
 {
     word16 i;
-    const Suites* suites = WOLFSSL_SUITES(ssl);
+    const Suites* suites = CI_SUITES(ssl);
 
     for (i = 0; i < suites->suiteSz; i += 2) {
         if (suites->suites[i] == TLS13_BYTE)
@@ -4289,14 +4289,14 @@ static void TLSX_SupportedCurve_ValidateRequest(WOLFSSL* ssl, byte* semaphore)
 
 /* Only send PointFormats if TLSv13, ECC or CHACHA cipher suite present.
  */
-static void TLSX_PointFormat_ValidateRequest(WOLFSSL* ssl, byte* semaphore)
+static void TLSX_PointFormat_ValidateRequest(CI* ssl, byte* semaphore)
 {
 #ifdef HAVE_FFDHE
     (void)ssl;
     (void)semaphore;
 #else
     word16 i;
-    const Suites* suites = WOLFSSL_SUITES(ssl);
+    const Suites* suites = CI_SUITES(ssl);
 
     if (suites == NULL)
         return;
@@ -4333,11 +4333,11 @@ static void TLSX_PointFormat_ValidateRequest(WOLFSSL* ssl, byte* semaphore)
 #endif
 }
 
-#endif /* WOLFSSL_TLS13 || !NO_WOLFSSL_CLIENT */
+#endif /* CI_TLS13 || !NO_CI_CLIENT */
 
-#ifndef NO_WOLFSSL_SERVER
+#ifndef NO_CI_SERVER
 
-static void TLSX_PointFormat_ValidateResponse(WOLFSSL* ssl, byte* semaphore)
+static void TLSX_PointFormat_ValidateResponse(CI* ssl, byte* semaphore)
 {
 #if defined(HAVE_FFDHE) || defined(HAVE_ECC) || defined(HAVE_CURVE25519) || \
                                                           defined(HAVE_CURVE448)
@@ -4373,9 +4373,9 @@ static void TLSX_PointFormat_ValidateResponse(WOLFSSL* ssl, byte* semaphore)
     TURN_ON(semaphore, TLSX_ToSemaphore(TLSX_EC_POINT_FORMATS));
 }
 
-#endif /* !NO_WOLFSSL_SERVER */
+#endif /* !NO_CI_SERVER */
 
-#if !defined(NO_WOLFSSL_CLIENT) || defined(WOLFSSL_TLS13)
+#if !defined(NO_CI_CLIENT) || defined(CI_TLS13)
 
 static word16 TLSX_SupportedCurve_GetSize(SupportedCurve* list)
 {
@@ -4405,7 +4405,7 @@ static word16 TLSX_PointFormat_GetSize(PointFormat* list)
     return length;
 }
 
-#if !defined(NO_WOLFSSL_CLIENT) || defined(WOLFSSL_TLS13)
+#if !defined(NO_CI_CLIENT) || defined(CI_TLS13)
 
 static word16 TLSX_SupportedCurve_Write(SupportedCurve* list, byte* output)
 {
@@ -4438,10 +4438,10 @@ static word16 TLSX_PointFormat_Write(PointFormat* list, byte* output)
     return offset;
 }
 
-#if !defined(NO_WOLFSSL_SERVER) || (defined(WOLFSSL_TLS13) && \
-                                         !defined(WOLFSSL_NO_SERVER_GROUPS_EXT))
+#if !defined(NO_CI_SERVER) || (defined(CI_TLS13) && \
+                                         !defined(CI_NO_SERVER_GROUPS_EXT))
 
-int TLSX_SupportedCurve_Parse(const WOLFSSL* ssl, const byte* input,
+int TLSX_SupportedCurve_Parse(const CI* ssl, const byte* input,
                               word16 length, byte isRequest, TLSX** extensions)
 {
     word16 offset;
@@ -4449,7 +4449,7 @@ int TLSX_SupportedCurve_Parse(const WOLFSSL* ssl, const byte* input,
     int ret;
 
     if(!isRequest && !IsAtLeastTLSv1_3(ssl->version)) {
-#ifdef WOLFSSL_ALLOW_SERVER_SC_EXT
+#ifdef CI_ALLOW_SERVER_SC_EXT
         return 0;
 #else
         return BUFFER_ERROR; /* servers doesn't send this extension. */
@@ -4469,7 +4469,7 @@ int TLSX_SupportedCurve_Parse(const WOLFSSL* ssl, const byte* input,
     if (offset == length)
         return 0;
 
-#if defined(WOLFSSL_TLS13) && !defined(WOLFSSL_NO_SERVER_GROUPS_EXT)
+#if defined(CI_TLS13) && !defined(CI_NO_SERVER_GROUPS_EXT)
     if (!isRequest) {
         TLSX* extension;
         SupportedCurve* curve;
@@ -4498,7 +4498,7 @@ int TLSX_SupportedCurve_Parse(const WOLFSSL* ssl, const byte* input,
         ret = TLSX_UseSupportedCurve(extensions, name, ssl->heap);
         /* If it is BAD_FUNC_ARG then it is a group we do not support, but
          * that is fine. */
-        if (ret != WOLFSSL_SUCCESS && ret != WC_NO_ERR_TRACE(BAD_FUNC_ARG)) {
+        if (ret != CI_SUCCESS && ret != WC_NO_ERR_TRACE(BAD_FUNC_ARG)) {
             return ret;
         }
     }
@@ -4508,9 +4508,9 @@ int TLSX_SupportedCurve_Parse(const WOLFSSL* ssl, const byte* input,
 
 #endif
 
-#if !defined(NO_WOLFSSL_SERVER)
+#if !defined(NO_CI_SERVER)
 
-#if defined(WOLFSSL_TLS13) && !defined(WOLFSSL_NO_SERVER_GROUPS_EXT)
+#if defined(CI_TLS13) && !defined(CI_NO_SERVER_GROUPS_EXT)
 
 /* Checks the priority of the groups on the server and set the supported groups
  * response if there is a group not advertised by the client that is preferred.
@@ -4518,7 +4518,7 @@ int TLSX_SupportedCurve_Parse(const WOLFSSL* ssl, const byte* input,
  * ssl  SSL/TLS object.
  * returns 0 on success, otherwise an error.
  */
-int TLSX_SupportedCurve_CheckPriority(WOLFSSL* ssl)
+int TLSX_SupportedCurve_CheckPriority(CI* ssl)
 {
     int ret;
     TLSX* extension;
@@ -4533,14 +4533,14 @@ int TLSX_SupportedCurve_CheckPriority(WOLFSSL* ssl)
         return 0;
 
     ret = TLSX_PopulateSupportedGroups(ssl, &priority);
-    if (ret != WOLFSSL_SUCCESS) {
+    if (ret != CI_SUCCESS) {
         TLSX_FreeAll(priority, ssl->heap);
         return ret;
     }
 
     ext = TLSX_Find(priority, TLSX_SUPPORTED_GROUPS);
     if (ext == NULL) {
-        WOLFSSL_MSG("Could not find supported groups extension");
+        CI_MSG("Could not find supported groups extension");
         TLSX_FreeAll(priority, ssl->heap);
         return 0;
     }
@@ -4570,11 +4570,11 @@ int TLSX_SupportedCurve_CheckPriority(WOLFSSL* ssl)
     return 0;
 }
 
-#endif /* WOLFSSL_TLS13 && !WOLFSSL_NO_SERVER_GROUPS_EXT */
+#endif /* CI_TLS13 && !CI_NO_SERVER_GROUPS_EXT */
 
-#if defined(HAVE_FFDHE) && !defined(WOLFSSL_NO_TLS12)
+#if defined(HAVE_FFDHE) && !defined(CI_NO_TLS12)
 #ifdef HAVE_PUBLIC_FFDHE
-static int tlsx_ffdhe_find_group(WOLFSSL* ssl, SupportedCurve* clientGroup,
+static int tlsx_ffdhe_find_group(CI* ssl, SupportedCurve* clientGroup,
     SupportedCurve* serverGroup)
 {
     int ret = 0;
@@ -4582,7 +4582,7 @@ static int tlsx_ffdhe_find_group(WOLFSSL* ssl, SupportedCurve* clientGroup,
     const DhParams* params = NULL;
 
     for (; serverGroup != NULL; serverGroup = serverGroup->next) {
-        if (!WOLFSSL_NAMED_GROUP_IS_FFHDE(serverGroup->name))
+        if (!CI_NAMED_GROUP_IS_FFHDE(serverGroup->name))
             continue;
 
         for (group = clientGroup; group != NULL; group = group->next) {
@@ -4591,27 +4591,27 @@ static int tlsx_ffdhe_find_group(WOLFSSL* ssl, SupportedCurve* clientGroup,
 
             switch (serverGroup->name) {
             #ifdef HAVE_FFDHE_2048
-                case WOLFSSL_FFDHE_2048:
+                case CI_FFDHE_2048:
                     params = wc_Dh_ffdhe2048_Get();
                     break;
             #endif
             #ifdef HAVE_FFDHE_3072
-                case WOLFSSL_FFDHE_3072:
+                case CI_FFDHE_3072:
                     params = wc_Dh_ffdhe3072_Get();
                     break;
             #endif
             #ifdef HAVE_FFDHE_4096
-                case WOLFSSL_FFDHE_4096:
+                case CI_FFDHE_4096:
                     params = wc_Dh_ffdhe4096_Get();
                     break;
             #endif
             #ifdef HAVE_FFDHE_6144
-                case WOLFSSL_FFDHE_6144:
+                case CI_FFDHE_6144:
                     params = wc_Dh_ffdhe6144_Get();
                     break;
             #endif
             #ifdef HAVE_FFDHE_8192
-                case WOLFSSL_FFDHE_8192:
+                case CI_FFDHE_8192:
                     params = wc_Dh_ffdhe8192_Get();
                     break;
             #endif
@@ -4641,7 +4641,7 @@ static int tlsx_ffdhe_find_group(WOLFSSL* ssl, SupportedCurve* clientGroup,
         ssl->buffers.serverDH_G.length = params->g_len;
 
         ssl->namedGroup = serverGroup->name;
-    #if !defined(WOLFSSL_OLD_PRIME_CHECK) && \
+    #if !defined(CI_OLD_PRIME_CHECK) && \
         !defined(HAVE_FIPS) && !defined(HAVE_SELFTEST)
         ssl->options.dhDoKeyTest = 0;
     #endif
@@ -4651,7 +4651,7 @@ static int tlsx_ffdhe_find_group(WOLFSSL* ssl, SupportedCurve* clientGroup,
     return ret;
 }
 #else
-static int tlsx_ffdhe_find_group(WOLFSSL* ssl, SupportedCurve* clientGroup,
+static int tlsx_ffdhe_find_group(CI* ssl, SupportedCurve* clientGroup,
     SupportedCurve* serverGroup)
 {
     int ret = 0;
@@ -4659,7 +4659,7 @@ static int tlsx_ffdhe_find_group(WOLFSSL* ssl, SupportedCurve* clientGroup,
     word32 p_len;
 
     for (; serverGroup != NULL; serverGroup = serverGroup->next) {
-        if (!WOLFSSL_NAMED_GROUP_IS_FFHDE(serverGroup->name))
+        if (!CI_NAMED_GROUP_IS_FFHDE(serverGroup->name))
             continue;
 
         for (group = clientGroup; group != NULL; group = group->next) {
@@ -4715,7 +4715,7 @@ static int tlsx_ffdhe_find_group(WOLFSSL* ssl, SupportedCurve* clientGroup,
             ssl->buffers.weOwnDH = 1;
 
             ssl->namedGroup = serverGroup->name;
-        #if !defined(WOLFSSL_OLD_PRIME_CHECK) && \
+        #if !defined(CI_OLD_PRIME_CHECK) && \
             !defined(HAVE_FIPS) && !defined(HAVE_SELFTEST)
             ssl->options.dhDoKeyTest = 0;
         #endif
@@ -4747,7 +4747,7 @@ static int tlsx_ffdhe_find_group(WOLFSSL* ssl, SupportedCurve* clientGroup,
  * ssl    SSL/TLS object.
  * returns 0 on success, otherwise an error.
  */
-int TLSX_SupportedFFDHE_Set(WOLFSSL* ssl)
+int TLSX_SupportedFFDHE_Set(CI* ssl)
 {
     int ret;
     TLSX* priority = NULL;
@@ -4763,7 +4763,7 @@ int TLSX_SupportedFFDHE_Set(WOLFSSL* ssl)
         return 0;
     clientGroup = (SupportedCurve*)extension->data;
     for (group = clientGroup; group != NULL; group = group->next) {
-        if (WOLFSSL_NAMED_GROUP_IS_FFHDE(group->name)) {
+        if (CI_NAMED_GROUP_IS_FFHDE(group->name)) {
             found = 1;
             break;
         }
@@ -4785,7 +4785,7 @@ int TLSX_SupportedFFDHE_Set(WOLFSSL* ssl)
     ssl->options.haveDH = 0;
 
     ret = TLSX_PopulateSupportedGroups(ssl, &priority);
-    if (ret == WOLFSSL_SUCCESS) {
+    if (ret == CI_SUCCESS) {
         SupportedCurve* serverGroup;
 
         ext = TLSX_Find(priority, TLSX_SUPPORTED_GROUPS);
@@ -4798,18 +4798,18 @@ int TLSX_SupportedFFDHE_Set(WOLFSSL* ssl)
 
     return ret;
 }
-#endif /* HAVE_FFDHE && !WOLFSSL_NO_TLS12 */
+#endif /* HAVE_FFDHE && !CI_NO_TLS12 */
 
-#endif /* !NO_WOLFSSL_SERVER */
+#endif /* !NO_CI_SERVER */
 
-#if defined(WOLFSSL_TLS13) && !defined(WOLFSSL_NO_SERVER_GROUPS_EXT)
+#if defined(CI_TLS13) && !defined(CI_NO_SERVER_GROUPS_EXT)
 /* Return the preferred group.
  *
  * ssl             SSL/TLS object.
  * checkSupported  Whether to check for the first supported group.
  * returns BAD_FUNC_ARG if no group found, otherwise the group.
  */
-int TLSX_SupportedCurve_Preferred(WOLFSSL* ssl, int checkSupported)
+int TLSX_SupportedCurve_Preferred(CI* ssl, int checkSupported)
 {
     TLSX* extension;
     SupportedCurve* curve;
@@ -4830,9 +4830,9 @@ int TLSX_SupportedCurve_Preferred(WOLFSSL* ssl, int checkSupported)
 
 #endif /* HAVE_SUPPORTED_CURVES */
 
-#ifndef NO_WOLFSSL_SERVER
+#ifndef NO_CI_SERVER
 
-static int TLSX_PointFormat_Parse(WOLFSSL* ssl, const byte* input,
+static int TLSX_PointFormat_Parse(CI* ssl, const byte* input,
                                   word16 length, byte isRequest)
 {
     int ret;
@@ -4843,9 +4843,9 @@ static int TLSX_PointFormat_Parse(WOLFSSL* ssl, const byte* input,
 
     if (isRequest) {
         /* adding uncompressed point format to response */
-        ret = TLSX_UsePointFormat(&ssl->extensions, WOLFSSL_EC_PF_UNCOMPRESSED,
+        ret = TLSX_UsePointFormat(&ssl->extensions, CI_EC_PF_UNCOMPRESSED,
                                                                      ssl->heap);
-        if (ret != WOLFSSL_SUCCESS)
+        if (ret != CI_SUCCESS)
             return ret; /* throw error */
 
         TLSX_SetResponse(ssl, TLSX_EC_POINT_FORMATS);
@@ -4855,7 +4855,7 @@ static int TLSX_PointFormat_Parse(WOLFSSL* ssl, const byte* input,
 }
 
 #if defined(HAVE_ECC) || defined(HAVE_CURVE25519) || defined(HAVE_CURVE448)
-int TLSX_ValidateSupportedCurves(const WOLFSSL* ssl, byte first, byte second,
+int TLSX_ValidateSupportedCurves(const CI* ssl, byte first, byte second,
                                  word32* ecdhCurveOID) {
     TLSX*           extension = NULL;
     SupportedCurve* curve     = NULL;
@@ -4897,7 +4897,7 @@ int TLSX_ValidateSupportedCurves(const WOLFSSL* ssl, byte first, byte second,
     #ifdef OPENSSL_EXTRA
         /* skip if name is not in supported ECC range
          * or disabled by user */
-        if (wolfSSL_curve_is_disabled(ssl, curve->name))
+        if (cI_curve_is_disabled(ssl, curve->name))
             continue;
     #endif
 
@@ -4906,19 +4906,19 @@ int TLSX_ValidateSupportedCurves(const WOLFSSL* ssl, byte first, byte second,
 #ifdef HAVE_ECC
     #if (defined(HAVE_ECC160) || defined(HAVE_ALL_CURVES)) && ECC_MIN_KEY_SZ <= 160
         #ifndef NO_ECC_SECP
-            case WOLFSSL_ECC_SECP160R1:
+            case CI_ECC_SECP160R1:
                 oid = ECC_SECP160R1_OID;
                 octets = 20;
                 break;
         #endif /* !NO_ECC_SECP */
         #ifdef HAVE_ECC_SECPR2
-            case WOLFSSL_ECC_SECP160R2:
+            case CI_ECC_SECP160R2:
                 oid = ECC_SECP160R2_OID;
                 octets = 20;
                 break;
         #endif /* HAVE_ECC_SECPR2 */
         #ifdef HAVE_ECC_KOBLITZ
-            case WOLFSSL_ECC_SECP160K1:
+            case CI_ECC_SECP160K1:
                 oid = ECC_SECP160K1_OID;
                 octets = 20;
                 break;
@@ -4926,13 +4926,13 @@ int TLSX_ValidateSupportedCurves(const WOLFSSL* ssl, byte first, byte second,
         #endif
     #if (defined(HAVE_ECC192) || defined(HAVE_ALL_CURVES)) && ECC_MIN_KEY_SZ <= 192
         #ifndef NO_ECC_SECP
-            case WOLFSSL_ECC_SECP192R1:
+            case CI_ECC_SECP192R1:
                 oid = ECC_SECP192R1_OID;
                 octets = 24;
                 break;
         #endif /* !NO_ECC_SECP */
         #ifdef HAVE_ECC_KOBLITZ
-            case WOLFSSL_ECC_SECP192K1:
+            case CI_ECC_SECP192K1:
                 oid = ECC_SECP192K1_OID;
                 octets = 24;
                 break;
@@ -4940,13 +4940,13 @@ int TLSX_ValidateSupportedCurves(const WOLFSSL* ssl, byte first, byte second,
     #endif
     #if (defined(HAVE_ECC224) || defined(HAVE_ALL_CURVES)) && ECC_MIN_KEY_SZ <= 224
         #ifndef NO_ECC_SECP
-            case WOLFSSL_ECC_SECP224R1:
+            case CI_ECC_SECP224R1:
                 oid = ECC_SECP224R1_OID;
                 octets = 28;
                 break;
         #endif /* !NO_ECC_SECP */
         #ifdef HAVE_ECC_KOBLITZ
-            case WOLFSSL_ECC_SECP224K1:
+            case CI_ECC_SECP224K1:
                 oid = ECC_SECP224K1_OID;
                 octets = 28;
                 break;
@@ -4954,7 +4954,7 @@ int TLSX_ValidateSupportedCurves(const WOLFSSL* ssl, byte first, byte second,
     #endif
     #if (!defined(NO_ECC256) || defined(HAVE_ALL_CURVES)) && ECC_MIN_KEY_SZ <= 256
         #ifndef NO_ECC_SECP
-            case WOLFSSL_ECC_SECP256R1:
+            case CI_ECC_SECP256R1:
                 oid = ECC_SECP256R1_OID;
                 octets = 32;
                 break;
@@ -4962,7 +4962,7 @@ int TLSX_ValidateSupportedCurves(const WOLFSSL* ssl, byte first, byte second,
     #endif /* !NO_ECC256 || HAVE_ALL_CURVES */
 #endif
         #if (defined(HAVE_CURVE25519) || defined(HAVE_ED25519)) && ECC_MIN_KEY_SZ <= 256
-            case WOLFSSL_ECC_X25519:
+            case CI_ECC_X25519:
                 oid = ECC_X25519_OID;
                 octets = 32;
                 break;
@@ -4970,33 +4970,33 @@ int TLSX_ValidateSupportedCurves(const WOLFSSL* ssl, byte first, byte second,
 #ifdef HAVE_ECC
     #if (!defined(NO_ECC256) || defined(HAVE_ALL_CURVES)) && ECC_MIN_KEY_SZ <= 256
         #ifdef HAVE_ECC_KOBLITZ
-            case WOLFSSL_ECC_SECP256K1:
+            case CI_ECC_SECP256K1:
                 oid = ECC_SECP256K1_OID;
                 octets = 32;
                 break;
         #endif /* HAVE_ECC_KOBLITZ */
         #ifdef HAVE_ECC_BRAINPOOL
-            case WOLFSSL_ECC_BRAINPOOLP256R1:
+            case CI_ECC_BRAINPOOLP256R1:
                 oid = ECC_BRAINPOOLP256R1_OID;
                 octets = 32;
                 break;
         #endif /* HAVE_ECC_BRAINPOOL */
-        #ifdef WOLFSSL_SM2
-            case WOLFSSL_ECC_SM2P256V1:
+        #ifdef CI_SM2
+            case CI_ECC_SM2P256V1:
                 oid = ECC_SM2P256V1_OID;
                 octets = 32;
                 break;
-        #endif /* WOLFSSL_SM2 */
+        #endif /* CI_SM2 */
     #endif
     #if (defined(HAVE_ECC384) || defined(HAVE_ALL_CURVES)) && ECC_MIN_KEY_SZ <= 384
         #ifndef NO_ECC_SECP
-            case WOLFSSL_ECC_SECP384R1:
+            case CI_ECC_SECP384R1:
                 oid = ECC_SECP384R1_OID;
                 octets = 48;
                 break;
         #endif /* !NO_ECC_SECP */
         #ifdef HAVE_ECC_BRAINPOOL
-            case WOLFSSL_ECC_BRAINPOOLP384R1:
+            case CI_ECC_BRAINPOOLP384R1:
                 oid = ECC_BRAINPOOLP384R1_OID;
                 octets = 48;
                 break;
@@ -5004,7 +5004,7 @@ int TLSX_ValidateSupportedCurves(const WOLFSSL* ssl, byte first, byte second,
     #endif
 #endif
         #if (defined(HAVE_CURVE448) || defined(HAVE_ED448)) && ECC_MIN_KEY_SZ <= 448
-            case WOLFSSL_ECC_X448:
+            case CI_ECC_X448:
                 oid = ECC_X448_OID;
                 octets = 57;
                 break;
@@ -5012,7 +5012,7 @@ int TLSX_ValidateSupportedCurves(const WOLFSSL* ssl, byte first, byte second,
 #ifdef HAVE_ECC
     #if (defined(HAVE_ECC512) || defined(HAVE_ALL_CURVES)) && ECC_MIN_KEY_SZ <= 512
         #ifdef HAVE_ECC_BRAINPOOL
-            case WOLFSSL_ECC_BRAINPOOLP512R1:
+            case CI_ECC_BRAINPOOLP512R1:
                 oid = ECC_BRAINPOOLP512R1_OID;
                 octets = 64;
                 break;
@@ -5020,7 +5020,7 @@ int TLSX_ValidateSupportedCurves(const WOLFSSL* ssl, byte first, byte second,
     #endif
     #if (defined(HAVE_ECC521) || defined(HAVE_ALL_CURVES)) && ECC_MIN_KEY_SZ <= 521
         #ifndef NO_ECC_SECP
-            case WOLFSSL_ECC_SECP521R1:
+            case CI_ECC_SECP521R1:
                 oid = ECC_SECP521R1_OID;
                 octets = 66;
                 break;
@@ -5078,7 +5078,7 @@ int TLSX_ValidateSupportedCurves(const WOLFSSL* ssl, byte first, byte second,
                     ephmSuite = 1;
                 break;
 
-    #ifdef WOLFSSL_STATIC_DH
+    #ifdef CI_STATIC_DH
                 /* ECDH_ECDSA */
                 case TLS_ECDH_ECDSA_WITH_AES_256_CBC_SHA:
                 case TLS_ECDH_ECDSA_WITH_AES_128_CBC_SHA:
@@ -5098,7 +5098,7 @@ int TLSX_ValidateSupportedCurves(const WOLFSSL* ssl, byte first, byte second,
                     }
                     key |= ssl->pkCurveOID == oid;
                 break;
-    #endif /* WOLFSSL_STATIC_DH */
+    #endif /* CI_STATIC_DH */
 #endif /* HAVE_ECC || HAVE_ED25519 || HAVE_ED448 */
 #ifndef NO_RSA
                 /* ECDHE_RSA */
@@ -5114,7 +5114,7 @@ int TLSX_ValidateSupportedCurves(const WOLFSSL* ssl, byte first, byte second,
                     ephmSuite = 1;
                 break;
 
-    #if defined(HAVE_ECC) && defined(WOLFSSL_STATIC_DH)
+    #if defined(HAVE_ECC) && defined(CI_STATIC_DH)
                 /* ECDH_RSA */
                 case TLS_ECDH_RSA_WITH_AES_256_CBC_SHA:
                 case TLS_ECDH_RSA_WITH_AES_128_CBC_SHA:
@@ -5134,7 +5134,7 @@ int TLSX_ValidateSupportedCurves(const WOLFSSL* ssl, byte first, byte second,
                     }
                     key |= ssl->pkCurveOID == oid;
                 break;
-    #endif /* HAVE_ECC && WOLFSSL_STATIC_DH */
+    #endif /* HAVE_ECC && CI_STATIC_DH */
 #endif
                 default:
                     if (oid == ECC_X25519_OID && defOid == oid) {
@@ -5210,7 +5210,7 @@ int TLSX_ValidateSupportedCurves(const WOLFSSL* ssl, byte first, byte second,
 }
 #endif
 
-#endif /* NO_WOLFSSL_SERVER */
+#endif /* NO_CI_SERVER */
 
 
 int TLSX_SupportedCurve_Copy(TLSX* src, TLSX** dst, void* heap)
@@ -5224,7 +5224,7 @@ int TLSX_SupportedCurve_Copy(TLSX* src, TLSX** dst, void* heap)
         for (curve = (SupportedCurve*)extension->data; curve != NULL;
                 curve = curve->next) {
             ret = TLSX_UseSupportedCurve(dst, curve->name, heap);
-            if (ret != WOLFSSL_SUCCESS)
+            if (ret != CI_SUCCESS)
                 return MEMORY_E;
         }
     }
@@ -5242,7 +5242,7 @@ int TLSX_UseSupportedCurve(TLSX** extensions, word16 name, void* heap)
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
     if (! TLSX_KeyShare_IsSupported(name)) {
         return BAD_FUNC_ARG;
     }
@@ -5268,7 +5268,7 @@ int TLSX_UseSupportedCurve(TLSX** extensions, word16 name, void* heap)
             return ret;
     }
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 int TLSX_UsePointFormat(TLSX** extensions, byte format, void* heap)
@@ -5300,7 +5300,7 @@ int TLSX_UsePointFormat(TLSX** extensions, byte format, void* heap)
             return ret;
     }
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 #define EC_FREE_ALL         TLSX_SupportedCurve_FreeAll
@@ -5309,7 +5309,7 @@ int TLSX_UsePointFormat(TLSX** extensions, byte format, void* heap)
 /* In TLS 1.2 the server never sends supported curve extension, but in TLS 1.3
  * the server can send supported groups extension to indicate what it will
  * support for later connections. */
-#if !defined(NO_WOLFSSL_CLIENT) || defined(WOLFSSL_TLS13)
+#if !defined(NO_CI_CLIENT) || defined(CI_TLS13)
 #define EC_GET_SIZE TLSX_SupportedCurve_GetSize
 #define EC_WRITE    TLSX_SupportedCurve_Write
 #else
@@ -5317,8 +5317,8 @@ int TLSX_UsePointFormat(TLSX** extensions, byte format, void* heap)
 #define EC_WRITE(a, b)            0
 #endif
 
-#if !defined(NO_WOLFSSL_SERVER) || (defined(WOLFSSL_TLS13) && \
-                                         !defined(WOLFSSL_NO_SERVER_GROUPS_EXT))
+#if !defined(NO_CI_SERVER) || (defined(CI_TLS13) && \
+                                         !defined(CI_NO_SERVER_GROUPS_EXT))
 #define EC_PARSE TLSX_SupportedCurve_Parse
 #else
 #define EC_PARSE(a, b, c, d, e)   0
@@ -5331,7 +5331,7 @@ int TLSX_UsePointFormat(TLSX** extensions, byte format, void* heap)
 #define PF_GET_SIZE TLSX_PointFormat_GetSize
 #define PF_WRITE    TLSX_PointFormat_Write
 
-#ifndef NO_WOLFSSL_SERVER
+#ifndef NO_CI_SERVER
 #define PF_PARSE TLSX_PointFormat_Parse
 #else
 #define PF_PARSE(a, b, c, d)      0
@@ -5400,17 +5400,17 @@ static word16 TLSX_SecureRenegotiation_Write(SecureRenegotiation* data,
     return offset;
 }
 
-static int TLSX_SecureRenegotiation_Parse(WOLFSSL* ssl, const byte* input,
+static int TLSX_SecureRenegotiation_Parse(CI* ssl, const byte* input,
                                           word16 length, byte isRequest)
 {
     int ret = WC_NO_ERR_TRACE(SECURE_RENEGOTIATION_E);
 
     if (length >= OPAQUE8_LEN) {
         if (isRequest) {
-        #ifndef NO_WOLFSSL_SERVER
+        #ifndef NO_CI_SERVER
             if (ssl->secure_renegotiation == NULL) {
-                ret = wolfSSL_UseSecureRenegotiation(ssl);
-                if (ret == WOLFSSL_SUCCESS)
+                ret = cI_UseSecureRenegotiation(ssl);
+                if (ret == CI_SUCCESS)
                     ret = 0;
             }
             if (ret != 0 && ret != WC_NO_ERR_TRACE(SECURE_RENEGOTIATION_E)) {
@@ -5427,12 +5427,12 @@ static int TLSX_SecureRenegotiation_Parse(WOLFSSL* ssl, const byte* input,
                 }
                 else {
                     /* already in error state */
-                    WOLFSSL_MSG("SCR client verify data present");
+                    CI_MSG("SCR client verify data present");
                 }
             }
             else if (*input == TLS_FINISHED_SZ) {
                 if (length < TLS_FINISHED_SZ + 1) {
-                    WOLFSSL_MSG("SCR malformed buffer");
+                    CI_MSG("SCR malformed buffer");
                     ret = BUFFER_E;
                 }
                 else {
@@ -5442,20 +5442,20 @@ static int TLSX_SecureRenegotiation_Parse(WOLFSSL* ssl, const byte* input,
                     if (XMEMCMP(input,
                             ssl->secure_renegotiation->client_verify_data,
                             TLS_FINISHED_SZ) == 0) {
-                        WOLFSSL_MSG("SCR client verify data match");
+                        CI_MSG("SCR client verify data match");
                         TLSX_SetResponse(ssl, TLSX_RENEGOTIATION_INFO);
                         ret = 0;  /* verified */
                     }
                     else {
                         /* already in error state */
-                        WOLFSSL_MSG("SCR client verify data Failure");
+                        CI_MSG("SCR client verify data Failure");
                     }
                 }
             }
         #endif
         }
         else if (ssl->secure_renegotiation != NULL) {
-        #ifndef NO_WOLFSSL_CLIENT
+        #ifndef NO_CI_CLIENT
             if (!ssl->secure_renegotiation->enabled) {
                 if (*input == 0) {
                     ssl->secure_renegotiation->enabled = 1;
@@ -5473,12 +5473,12 @@ static int TLSX_SecureRenegotiation_Parse(WOLFSSL* ssl, const byte* input,
                     XMEMCMP(input + TLS_FINISHED_SZ,
                             ssl->secure_renegotiation->server_verify_data,
                             TLS_FINISHED_SZ) == 0) {
-                    WOLFSSL_MSG("SCR client and server verify data match");
+                    CI_MSG("SCR client and server verify data match");
                     ret = 0;  /* verified */
                 }
                 else {
                     /* already in error state */
-                    WOLFSSL_MSG("SCR client and server verify data Failure");
+                    CI_MSG("SCR client and server verify data Failure");
                 }
             }
         #endif
@@ -5492,7 +5492,7 @@ static int TLSX_SecureRenegotiation_Parse(WOLFSSL* ssl, const byte* input,
     }
 
     if (ret != 0) {
-        WOLFSSL_ERROR_VERBOSE(ret);
+        CI_ERROR_VERBOSE(ret);
         SendAlert(ssl, alert_fatal, handshake_failure);
     }
 
@@ -5517,7 +5517,7 @@ int TLSX_UseSecureRenegotiation(TLSX** extensions, void* heap)
         return ret;
     }
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 #ifdef HAVE_SERVER_RENEGOTIATION_INFO
@@ -5530,7 +5530,7 @@ int TLSX_AddEmptyRenegotiationInfo(TLSX** extensions, void* heap)
     TLSX* ext = TLSX_Find(*extensions, TLSX_RENEGOTIATION_INFO);
     if (ext == NULL) {
         ret = TLSX_UseSecureRenegotiation(extensions, heap);
-        if (ret != WOLFSSL_SUCCESS)
+        if (ret != CI_SUCCESS)
             return ret;
 
         ext = TLSX_Find(*extensions, TLSX_RENEGOTIATION_INFO);
@@ -5538,7 +5538,7 @@ int TLSX_AddEmptyRenegotiationInfo(TLSX** extensions, void* heap)
     if (ext)
         ext->resp = 1;
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 #endif /* HAVE_SERVER_RENEGOTIATION_INFO */
@@ -5564,8 +5564,8 @@ int TLSX_AddEmptyRenegotiationInfo(TLSX** extensions, void* heap)
 
 #ifdef HAVE_SESSION_TICKET
 
-#if defined(WOLFSSL_TLS13) || !defined(NO_WOLFSSL_CLIENT)
-static void TLSX_SessionTicket_ValidateRequest(WOLFSSL* ssl)
+#if defined(CI_TLS13) || !defined(NO_CI_CLIENT)
+static void TLSX_SessionTicket_ValidateRequest(CI* ssl)
 {
     TLSX*          extension = TLSX_Find(ssl->extensions, TLSX_SESSION_TICKET);
     SessionTicket* ticket    = extension ?
@@ -5579,7 +5579,7 @@ static void TLSX_SessionTicket_ValidateRequest(WOLFSSL* ssl)
         }
     }
 }
-#endif /* WOLFSSL_TLS13 || !NO_WOLFSSL_CLIENT */
+#endif /* CI_TLS13 || !NO_CI_CLIENT */
 
 
 static word16 TLSX_SessionTicket_GetSize(SessionTicket* ticket, int isRequest)
@@ -5602,12 +5602,12 @@ static word16 TLSX_SessionTicket_Write(SessionTicket* ticket, byte* output,
 }
 
 
-static int TLSX_SessionTicket_Parse(WOLFSSL* ssl, const byte* input,
+static int TLSX_SessionTicket_Parse(CI* ssl, const byte* input,
                                     word16 length, byte isRequest)
 {
     int ret = 0;
 
-    (void) input; /* avoid unused parameter if NO_WOLFSSL_SERVER defined */
+    (void) input; /* avoid unused parameter if NO_CI_SERVER defined */
 
     if (!isRequest) {
         if (TLSX_CheckUnsupportedExtension(ssl, TLSX_SESSION_TICKET))
@@ -5616,30 +5616,30 @@ static int TLSX_SessionTicket_Parse(WOLFSSL* ssl, const byte* input,
         if (length != 0)
             return BUFFER_ERROR;
 
-#ifndef NO_WOLFSSL_CLIENT
+#ifndef NO_CI_CLIENT
         ssl->expect_session_ticket = 1;
 #endif
     }
-#ifndef NO_WOLFSSL_SERVER
+#ifndef NO_CI_SERVER
     else {
         /* server side */
         if (ssl->ctx->ticketEncCb == NULL) {
-            WOLFSSL_MSG("Client sent session ticket, server has no callback");
+            CI_MSG("Client sent session ticket, server has no callback");
             return 0;
         }
 
 #ifdef HAVE_SECURE_RENEGOTIATION
         if (IsSCR(ssl)) {
-            WOLFSSL_MSG("Client sent session ticket during SCR. Ignoring.");
+            CI_MSG("Client sent session ticket during SCR. Ignoring.");
             return 0;
         }
 #endif
 
         if (length > SESSION_TICKET_LEN) {
             ret = BAD_TICKET_MSG_SZ;
-            WOLFSSL_ERROR_VERBOSE(ret);
+            CI_ERROR_VERBOSE(ret);
         } else if (IsAtLeastTLSv1_3(ssl->version)) {
-            WOLFSSL_MSG("Process client ticket rejected, TLS 1.3 no support");
+            CI_MSG("Process client ticket rejected, TLS 1.3 no support");
             ssl->options.rejectTicket = 1;
             ret = 0;  /* not fatal */
         } else if (ssl->options.noTicketTls12) {
@@ -5647,7 +5647,7 @@ static int TLSX_SessionTicket_Parse(WOLFSSL* ssl, const byte* input,
         } else if (length == 0) {
             /* blank ticket */
             ret = TLSX_UseSessionTicket(&ssl->extensions, NULL, ssl->heap);
-            if (ret == WOLFSSL_SUCCESS) {
+            if (ret == CI_SUCCESS) {
                 ret = 0;
                 /* send blank ticket */
                 TLSX_SetResponse(ssl, TLSX_SESSION_TICKET);
@@ -5659,16 +5659,16 @@ static int TLSX_SessionTicket_Parse(WOLFSSL* ssl, const byte* input,
         } else {
             /* got actual ticket from client */
             ret = DoClientTicket(ssl, input, length);
-            if (ret == WOLFSSL_TICKET_RET_OK) {    /* use ticket to resume */
-                WOLFSSL_MSG("Using existing client ticket");
+            if (ret == CI_TICKET_RET_OK) {    /* use ticket to resume */
+                CI_MSG("Using existing client ticket");
                 ssl->options.useTicket    = 1;
                 ssl->options.resuming     = 1;
                 /* SERVER: ticket is peer auth. */
                 ssl->options.peerAuthGood = 1;
-            } else if (ret == WOLFSSL_TICKET_RET_CREATE) {
-                WOLFSSL_MSG("Using existing client ticket, creating new one");
+            } else if (ret == CI_TICKET_RET_CREATE) {
+                CI_MSG("Using existing client ticket, creating new one");
                 ret = TLSX_UseSessionTicket(&ssl->extensions, NULL, ssl->heap);
-                if (ret == WOLFSSL_SUCCESS) {
+                if (ret == CI_SUCCESS) {
                     ret = 0;
                     TLSX_SetResponse(ssl, TLSX_SESSION_TICKET);
                                                     /* send blank ticket */
@@ -5678,31 +5678,31 @@ static int TLSX_SessionTicket_Parse(WOLFSSL* ssl, const byte* input,
                     /* SERVER: ticket is peer auth. */
                     ssl->options.peerAuthGood = 1;
                 }
-            } else if (ret == WOLFSSL_TICKET_RET_REJECT) {
-                WOLFSSL_MSG("Process client ticket rejected, not using");
+            } else if (ret == CI_TICKET_RET_REJECT) {
+                CI_MSG("Process client ticket rejected, not using");
                 ssl->options.rejectTicket = 1;
                 ret = 0;  /* not fatal */
             } else if (ret == WC_NO_ERR_TRACE(VERSION_ERROR)) {
-                WOLFSSL_MSG("Process client ticket rejected, bad TLS version");
+                CI_MSG("Process client ticket rejected, bad TLS version");
                 ssl->options.rejectTicket = 1;
                 ret = 0;  /* not fatal */
-            } else if (ret == WOLFSSL_TICKET_RET_FATAL) {
-                WOLFSSL_MSG("Process client ticket fatal error, not using");
+            } else if (ret == CI_TICKET_RET_FATAL) {
+                CI_MSG("Process client ticket fatal error, not using");
             } else if (ret < 0) {
-                WOLFSSL_MSG("Process client ticket unknown error, not using");
+                CI_MSG("Process client ticket unknown error, not using");
             }
         }
     }
-#endif /* NO_WOLFSSL_SERVER */
+#endif /* NO_CI_SERVER */
 
-#if defined(NO_WOLFSSL_CLIENT) && defined(NO_WOLFSSL_SERVER)
+#if defined(NO_CI_CLIENT) && defined(NO_CI_SERVER)
     (void)ssl;
 #endif
 
     return ret;
 }
 
-WOLFSSL_LOCAL SessionTicket* TLSX_SessionTicket_Create(word32 lifetime,
+CI_LOCAL SessionTicket* TLSX_SessionTicket_Create(word32 lifetime,
                                             byte* data, word16 size, void* heap)
 {
     SessionTicket* ticket = (SessionTicket*)XMALLOC(sizeof(SessionTicket),
@@ -5723,7 +5723,7 @@ WOLFSSL_LOCAL SessionTicket* TLSX_SessionTicket_Create(word32 lifetime,
 
     return ticket;
 }
-WOLFSSL_LOCAL void TLSX_SessionTicket_Free(SessionTicket* ticket, void* heap)
+CI_LOCAL void TLSX_SessionTicket_Free(SessionTicket* ticket, void* heap)
 {
     if (ticket) {
         XFREE(ticket->data, heap, DYNAMIC_TYPE_TLSX);
@@ -5746,7 +5746,7 @@ int TLSX_UseSessionTicket(TLSX** extensions, SessionTicket* ticket, void* heap)
                                                                            != 0)
         return ret;
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 #define WOLF_STK_VALIDATE_REQUEST TLSX_SessionTicket_ValidateRequest
@@ -5765,13 +5765,13 @@ int TLSX_UseSessionTicket(TLSX** extensions, SessionTicket* ticket, void* heap)
 
 #endif /* HAVE_SESSION_TICKET */
 
-#if defined(HAVE_ENCRYPT_THEN_MAC) && !defined(WOLFSSL_AEAD_ONLY)
+#if defined(HAVE_ENCRYPT_THEN_MAC) && !defined(CI_AEAD_ONLY)
 /******************************************************************************/
 /* Encrypt-then-MAC                                                           */
 /******************************************************************************/
 
-#ifndef WOLFSSL_NO_TLS12
-static int TLSX_EncryptThenMac_Use(WOLFSSL* ssl);
+#ifndef CI_NO_TLS12
+static int TLSX_EncryptThenMac_Use(CI* ssl);
 
 /**
  * Get the size of the Encrypt-Then-MAC extension.
@@ -5786,7 +5786,7 @@ static int TLSX_EncryptThenMac_GetSize(byte msgType, word16* pSz)
     (void)pSz;
 
     if (msgType != client_hello && msgType != server_hello) {
-        WOLFSSL_ERROR_VERBOSE(SANITY_MSG_E);
+        CI_ERROR_VERBOSE(SANITY_MSG_E);
         return SANITY_MSG_E;
     }
 
@@ -5813,7 +5813,7 @@ static int TLSX_EncryptThenMac_Write(void* data, byte* output, byte msgType,
     (void)pSz;
 
     if (msgType != client_hello && msgType != server_hello) {
-        WOLFSSL_ERROR_VERBOSE(SANITY_MSG_E);
+        CI_ERROR_VERBOSE(SANITY_MSG_E);
         return SANITY_MSG_E;
     }
 
@@ -5834,7 +5834,7 @@ static int TLSX_EncryptThenMac_Write(void* data, byte* output, byte msgType,
  *        MEMORY_E when unable to allocate memory and
  *        0 otherwise.
  */
-static int TLSX_EncryptThenMac_Parse(WOLFSSL* ssl, const byte* input,
+static int TLSX_EncryptThenMac_Parse(CI* ssl, const byte* input,
                                      word16 length, byte msgType)
 {
     int ret;
@@ -5842,7 +5842,7 @@ static int TLSX_EncryptThenMac_Parse(WOLFSSL* ssl, const byte* input,
     (void)input;
 
     if (msgType != client_hello && msgType != server_hello) {
-        WOLFSSL_ERROR_VERBOSE(SANITY_MSG_E);
+        CI_ERROR_VERBOSE(SANITY_MSG_E);
         return SANITY_MSG_E;
     }
 
@@ -5864,7 +5864,7 @@ static int TLSX_EncryptThenMac_Parse(WOLFSSL* ssl, const byte* input,
 
     /* Server Hello */
     if (ssl->options.disallowEncThenMac) {
-        WOLFSSL_ERROR_VERBOSE(SANITY_MSG_E);
+        CI_ERROR_VERBOSE(SANITY_MSG_E);
         return SANITY_MSG_E;
     }
 
@@ -5879,7 +5879,7 @@ static int TLSX_EncryptThenMac_Parse(WOLFSSL* ssl, const byte* input,
  * ssl      SSL object
  * return MEMORY_E when unable to allocate memory and 0 otherwise.
  */
-static int TLSX_EncryptThenMac_Use(WOLFSSL* ssl)
+static int TLSX_EncryptThenMac_Use(CI* ssl)
 {
     int   ret = 0;
     TLSX* extension;
@@ -5903,7 +5903,7 @@ static int TLSX_EncryptThenMac_Use(WOLFSSL* ssl)
  * ssl      SSL object
  * return EXT_MISSING when EncryptThenMac extension not in list.
  */
-int TLSX_EncryptThenMac_Respond(WOLFSSL* ssl)
+int TLSX_EncryptThenMac_Respond(CI* ssl)
 {
     TLSX* extension;
 
@@ -5925,12 +5925,12 @@ int TLSX_EncryptThenMac_Respond(WOLFSSL* ssl)
 #define ETM_WRITE(a, b, c, d) 0
 #define ETM_PARSE(a, b, c, d) 0
 
-#endif /* !WOLFSSL_NO_TLS12 */
+#endif /* !CI_NO_TLS12 */
 
-#endif /* HAVE_ENCRYPT_THEN_MAC && !WOLFSSL_AEAD_ONLY */
+#endif /* HAVE_ENCRYPT_THEN_MAC && !CI_AEAD_ONLY */
 
 
-#ifdef WOLFSSL_SRTP
+#ifdef CI_SRTP
 
 /******************************************************************************/
 /* DTLS SRTP (Secure Real-time Transport Protocol)                            */
@@ -5957,7 +5957,7 @@ static TlsxSrtp* TLSX_UseSRTP_New(word16 ids, void* heap)
 
     srtp = (TlsxSrtp*)XMALLOC(sizeof(TlsxSrtp), heap, DYNAMIC_TYPE_TLSX);
     if (srtp == NULL) {
-        WOLFSSL_MSG("TLSX SRTP Memory failure");
+        CI_MSG("TLSX SRTP Memory failure");
         return NULL;
     }
 
@@ -5981,14 +5981,14 @@ static void TLSX_UseSRTP_Free(TlsxSrtp *srtp, void* heap)
     (void)heap;
 }
 
-static int TLSX_UseSRTP_Parse(WOLFSSL* ssl, const byte* input, word16 length,
+static int TLSX_UseSRTP_Parse(CI* ssl, const byte* input, word16 length,
     byte isRequest)
 {
     int ret = WC_NO_ERR_TRACE(BAD_FUNC_ARG);
     word16 profile_len = 0;
     word16 profile_value = 0;
     word16 offset = 0;
-#ifndef NO_WOLFSSL_SERVER
+#ifndef NO_CI_SERVER
     int i;
     TlsxSrtp* srtp = NULL;
 #endif
@@ -6005,7 +6005,7 @@ static int TLSX_UseSRTP_Parse(WOLFSSL* ssl, const byte* input, word16 length,
     offset += OPAQUE16_LEN;
 
     if (!isRequest) {
-#ifndef NO_WOLFSSL_CLIENT
+#ifndef NO_CI_CLIENT
         if (length < offset + OPAQUE16_LEN)
             return BUFFER_ERROR;
 
@@ -6019,13 +6019,13 @@ static int TLSX_UseSRTP_Parse(WOLFSSL* ssl, const byte* input, word16 length,
         }
 #endif
     }
-#ifndef NO_WOLFSSL_SERVER
+#ifndef NO_CI_SERVER
     else {
         /* parse remainder one profile at a time, looking for match in CTX */
         ret = 0;
         for (i=offset; i<length; i+=OPAQUE16_LEN) {
             if (length < (i + OPAQUE16_LEN)) {
-                WOLFSSL_MSG("Unexpected length when parsing SRTP profile");
+                CI_MSG("Unexpected length when parsing SRTP profile");
                 ret = BUFFER_ERROR;
                 break;
             }
@@ -6055,7 +6055,7 @@ static int TLSX_UseSRTP_Parse(WOLFSSL* ssl, const byte* input, word16 length,
     }
 
     if (ret == 0 && ssl->dtlsSrtpId == 0) {
-        WOLFSSL_MSG("TLSX_UseSRTP_Parse profile not found!");
+        CI_MSG("TLSX_UseSRTP_Parse profile not found!");
         /* not fatal */
     }
     else if (ret != 0) {
@@ -6114,7 +6114,7 @@ static int TLSX_UseSRTP(TLSX** extensions, word16 profiles, void* heap)
     return ret;
 }
 
-#ifndef NO_WOLFSSL_SERVER
+#ifndef NO_CI_SERVER
     #define SRTP_FREE     TLSX_UseSRTP_Free
     #define SRTP_PARSE    TLSX_UseSRTP_Parse
     #define SRTP_WRITE    TLSX_UseSRTP_Write
@@ -6126,23 +6126,23 @@ static int TLSX_UseSRTP(TLSX** extensions, word16 profiles, void* heap)
     #define SRTP_GET_SIZE(a)            0
 #endif
 
-#endif /* WOLFSSL_SRTP */
+#endif /* CI_SRTP */
 
 
 /******************************************************************************/
 /* Supported Versions                                                         */
 /******************************************************************************/
 
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
 static WC_INLINE int versionIsGreater(byte isDtls, byte a, byte b)
 {
     (void)isDtls;
 
-#ifdef WOLFSSL_DTLS
+#ifdef CI_DTLS
     /* DTLS version increases backwards (-1,-2,-3,etc) */
     if (isDtls)
         return a < b;
-#endif /* WOLFSSL_DTLS */
+#endif /* CI_DTLS */
 
     return a > b;
 }
@@ -6151,11 +6151,11 @@ static WC_INLINE int versionIsLesser(byte isDtls, byte a, byte b)
 {
     (void)isDtls;
 
-#ifdef WOLFSSL_DTLS
+#ifdef CI_DTLS
     /* DTLS version increases backwards (-1,-2,-3,etc) */
     if (isDtls)
         return a > b;
-#endif /* WOLFSSL_DTLS */
+#endif /* CI_DTLS */
 
     return a < b;
 }
@@ -6164,11 +6164,11 @@ static WC_INLINE int versionIsAtLeast(byte isDtls, byte a, byte b)
 {
     (void)isDtls;
 
-#ifdef WOLFSSL_DTLS
+#ifdef CI_DTLS
     /* DTLS version increases backwards (-1,-2,-3,etc) */
     if (isDtls)
         return a <= b;
-#endif /* WOLFSSL_DTLS */
+#endif /* CI_DTLS */
 
     return a >= b;
 }
@@ -6177,11 +6177,11 @@ static WC_INLINE int versionIsLessEqual(byte isDtls, byte a, byte b)
 {
     (void)isDtls;
 
-#ifdef WOLFSSL_DTLS
+#ifdef CI_DTLS
     /* DTLS version increases backwards (-1,-2,-3,etc) */
     if (isDtls)
         return a >= b;
-#endif /* WOLFSSL_DTLS */
+#endif /* CI_DTLS */
 
     return a <= b;
 }
@@ -6194,7 +6194,7 @@ static WC_INLINE int versionIsLessEqual(byte isDtls, byte a, byte b)
  */
 static int TLSX_SupportedVersions_GetSize(void* data, byte msgType, word16* pSz)
 {
-    WOLFSSL* ssl = (WOLFSSL*)data;
+    CI* ssl = (CI*)data;
     byte tls13Minor, tls12Minor, tls11Minor, isDtls;
 
     isDtls = !!ssl->options.dtls;
@@ -6213,7 +6213,7 @@ static int TLSX_SupportedVersions_GetSize(void* data, byte msgType, word16* pSz)
 
         if (versionIsLessEqual(isDtls, ssl->options.minDowngrade, tls13Minor)
         #if defined(OPENSSL_EXTRA) || defined(HAVE_WEBSERVER) || \
-            defined(WOLFSSL_WPAS_SMALL)
+            defined(CI_WPAS_SMALL)
             && (ssl->options.mask & SSL_OP_NO_TLSv1_3) == 0
         #endif
         ) {
@@ -6221,11 +6221,11 @@ static int TLSX_SupportedVersions_GetSize(void* data, byte msgType, word16* pSz)
         }
 
         if (ssl->options.downgrade) {
-    #ifndef WOLFSSL_NO_TLS12
+    #ifndef CI_NO_TLS12
             if (versionIsLessEqual(
                     isDtls, ssl->options.minDowngrade, tls12Minor)
 #if defined(OPENSSL_EXTRA) || defined(HAVE_WEBSERVER) ||                       \
-    defined(WOLFSSL_WPAS_SMALL)
+    defined(CI_WPAS_SMALL)
                 && (ssl->options.mask & SSL_OP_NO_TLSv1_2) == 0
 #endif
             ) {
@@ -6236,16 +6236,16 @@ static int TLSX_SupportedVersions_GetSize(void* data, byte msgType, word16* pSz)
             if (versionIsLessEqual(
                     isDtls, ssl->options.minDowngrade, tls11Minor)
             #if defined(OPENSSL_EXTRA) || defined(HAVE_WEBSERVER) || \
-                defined(WOLFSSL_WPAS_SMALL)
+                defined(CI_WPAS_SMALL)
                 && (ssl->options.mask & SSL_OP_NO_TLSv1_1) == 0
             #endif
             ) {
                 cnt++;
             }
-        #ifdef WOLFSSL_ALLOW_TLSV10
+        #ifdef CI_ALLOW_TLSV10
             if (!ssl->options.dtls && (ssl->options.minDowngrade <= TLSv1_MINOR)
             #if defined(OPENSSL_EXTRA) || defined(HAVE_WEBSERVER) || \
-                defined(WOLFSSL_WPAS_SMALL)
+                defined(CI_WPAS_SMALL)
                 && (ssl->options.mask & SSL_OP_NO_TLSv1) == 0
             #endif
             ) {
@@ -6261,7 +6261,7 @@ static int TLSX_SupportedVersions_GetSize(void* data, byte msgType, word16* pSz)
         *pSz += OPAQUE16_LEN;
     }
     else {
-        WOLFSSL_ERROR_VERBOSE(SANITY_MSG_E);
+        CI_ERROR_VERBOSE(SANITY_MSG_E);
         return SANITY_MSG_E;
     }
 
@@ -6278,7 +6278,7 @@ static int TLSX_SupportedVersions_GetSize(void* data, byte msgType, word16* pSz)
 static int TLSX_SupportedVersions_Write(void* data, byte* output,
                                         byte msgType, word16* pSz)
 {
-    WOLFSSL* ssl = (WOLFSSL*)data;
+    CI* ssl = (CI*)data;
     byte tls13minor, tls12minor, tls11minor, isDtls = 0;
 
     tls13minor = (byte)TLSv1_3_MINOR;
@@ -6289,10 +6289,10 @@ static int TLSX_SupportedVersions_Write(void* data, byte* output,
     (void)tls11minor;
     (void)tls12minor;
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ssl->options.dtls) {
         tls13minor = (byte)DTLSv1_3_MINOR;
-    #ifndef WOLFSSL_NO_TLS12
+    #ifndef CI_NO_TLS12
         tls12minor = (byte)DTLSv1_2_MINOR;
     #endif
     #ifndef NO_OLD_TLS
@@ -6300,7 +6300,7 @@ static int TLSX_SupportedVersions_Write(void* data, byte* output,
     #endif
         isDtls = 1;
     }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
     if (msgType == client_hello) {
         byte major = ssl->ctx->method->version.major;
@@ -6310,12 +6310,12 @@ static int TLSX_SupportedVersions_Write(void* data, byte* output,
 
         if (versionIsLessEqual(isDtls, ssl->options.minDowngrade, tls13minor)
 #if defined(OPENSSL_EXTRA) || defined(HAVE_WEBSERVER) ||                       \
-    defined(WOLFSSL_WPAS_SMALL)
+    defined(CI_WPAS_SMALL)
             && (ssl->options.mask & SSL_OP_NO_TLSv1_3) == 0
 #endif
         ) {
             *cnt += OPAQUE16_LEN;
-        #ifdef WOLFSSL_TLS13_DRAFT
+        #ifdef CI_TLS13_DRAFT
             /* The TLS draft major number. */
             *(output++) = TLS_DRAFT_MAJOR;
             /* Version of draft supported. */
@@ -6327,10 +6327,10 @@ static int TLSX_SupportedVersions_Write(void* data, byte* output,
         }
 
         if (ssl->options.downgrade) {
-        #ifndef WOLFSSL_NO_TLS12
+        #ifndef CI_NO_TLS12
             if (versionIsLessEqual(isDtls, ssl->options.minDowngrade, tls12minor)
 #if defined(OPENSSL_EXTRA) || defined(HAVE_WEBSERVER) || \
-                defined(WOLFSSL_WPAS_SMALL)
+                defined(CI_WPAS_SMALL)
                 && (ssl->options.mask & SSL_OP_NO_TLSv1_2) == 0
             #endif
             ) {
@@ -6343,7 +6343,7 @@ static int TLSX_SupportedVersions_Write(void* data, byte* output,
     #ifndef NO_OLD_TLS
             if (versionIsLessEqual(isDtls, ssl->options.minDowngrade, tls11minor)
             #if defined(OPENSSL_EXTRA) || defined(HAVE_WEBSERVER) || \
-                defined(WOLFSSL_WPAS_SMALL)
+                defined(CI_WPAS_SMALL)
                 && (ssl->options.mask & SSL_OP_NO_TLSv1_1) == 0
             #endif
             ) {
@@ -6351,10 +6351,10 @@ static int TLSX_SupportedVersions_Write(void* data, byte* output,
                 *(output++) = major;
                 *(output++) = tls11minor;
             }
-        #ifdef WOLFSSL_ALLOW_TLSV10
+        #ifdef CI_ALLOW_TLSV10
             if (!ssl->options.dtls && (ssl->options.minDowngrade <= TLSv1_MINOR)
             #if defined(OPENSSL_EXTRA) || defined(HAVE_WEBSERVER) || \
-                defined(WOLFSSL_WPAS_SMALL)
+                defined(CI_WPAS_SMALL)
                 && (ssl->options.mask & SSL_OP_NO_TLSv1) == 0
             #endif
             ) {
@@ -6375,7 +6375,7 @@ static int TLSX_SupportedVersions_Write(void* data, byte* output,
         *pSz += OPAQUE16_LEN;
     }
     else {
-        WOLFSSL_ERROR_VERBOSE(SANITY_MSG_E);
+        CI_ERROR_VERBOSE(SANITY_MSG_E);
         return SANITY_MSG_E;
     }
 
@@ -6393,7 +6393,7 @@ static int TLSX_SupportedVersions_Write(void* data, byte* output,
  * exts    The output extensions list. Can be NULL.
  * returns 0 on success, otherwise failure.
  */
-int TLSX_SupportedVersions_Parse(const WOLFSSL* ssl, const byte* input,
+int TLSX_SupportedVersions_Parse(const CI* ssl, const byte* input,
         word16 length, byte msgType, ProtocolVersion* pv, Options* opts,
         TLSX** exts)
 {
@@ -6408,13 +6408,13 @@ int TLSX_SupportedVersions_Parse(const WOLFSSL* ssl, const byte* input,
     tls12minor = TLSv1_2_MINOR;
     isDtls = ssl->options.dtls == 1;
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ssl->options.dtls) {
         tls13minor = DTLSv1_3_MINOR;
         tls12minor = DTLSv1_2_MINOR;
         clientGreatestMinor = DTLS_MINOR;
     }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
     if (msgType == client_hello) {
         int i;
@@ -6438,7 +6438,7 @@ int TLSX_SupportedVersions_Parse(const WOLFSSL* ssl, const byte* input,
             major = input[i];
             minor = input[i + OPAQUE8_LEN];
 
-#ifdef WOLFSSL_TLS13_DRAFT
+#ifdef CI_TLS13_DRAFT
             if (major == TLS_DRAFT_MAJOR && minor == TLS_DRAFT_MINOR) {
                 major = SSLv3_MAJOR;
                 minor = TLSv1_3_MINOR;
@@ -6470,9 +6470,9 @@ int TLSX_SupportedVersions_Parse(const WOLFSSL* ssl, const byte* input,
         }
         if (!set) {
             /* No common supported version was negotiated */
-            SendAlert((WOLFSSL*)ssl, alert_fatal,
-                      wolfssl_alert_protocol_version);
-            WOLFSSL_ERROR_VERBOSE(VERSION_ERROR);
+            SendAlert((CI*)ssl, alert_fatal,
+                      ci_alert_protocol_version);
+            CI_ERROR_VERBOSE(VERSION_ERROR);
             return VERSION_ERROR;
         }
         pv->minor = clientGreatestMinor;
@@ -6504,13 +6504,13 @@ int TLSX_SupportedVersions_Parse(const WOLFSSL* ssl, const byte* input,
         minor = input[OPAQUE8_LEN];
 
         if (major != ssl->ctx->method->version.major) {
-            WOLFSSL_ERROR_VERBOSE(VERSION_ERROR);
+            CI_ERROR_VERBOSE(VERSION_ERROR);
             return VERSION_ERROR;
         }
 
         /* Can't downgrade with this extension below TLS v1.3. */
         if (versionIsLesser(isDtls, minor, tls13minor)) {
-            WOLFSSL_ERROR_VERBOSE(VERSION_ERROR);
+            CI_ERROR_VERBOSE(VERSION_ERROR);
             return VERSION_ERROR;
         }
 
@@ -6522,20 +6522,20 @@ int TLSX_SupportedVersions_Parse(const WOLFSSL* ssl, const byte* input,
 
         /* No upgrade allowed. */
         if (versionIsLesser(isDtls, ssl->version.minor, minor)) {
-            WOLFSSL_ERROR_VERBOSE(VERSION_ERROR);
+            CI_ERROR_VERBOSE(VERSION_ERROR);
             return VERSION_ERROR;
         }
 
         /* Check downgrade. */
         if (versionIsGreater(isDtls, ssl->version.minor, minor)) {
             if (!ssl->options.downgrade) {
-                WOLFSSL_ERROR_VERBOSE(VERSION_ERROR);
+                CI_ERROR_VERBOSE(VERSION_ERROR);
                 return VERSION_ERROR;
             }
 
             if (versionIsLesser(
                     isDtls, minor, ssl->options.minDowngrade)) {
-                WOLFSSL_ERROR_VERBOSE(VERSION_ERROR);
+                CI_ERROR_VERBOSE(VERSION_ERROR);
                 return VERSION_ERROR;
             }
 
@@ -6544,7 +6544,7 @@ int TLSX_SupportedVersions_Parse(const WOLFSSL* ssl, const byte* input,
         }
     }
     else {
-        WOLFSSL_ERROR_VERBOSE(SANITY_MSG_E);
+        CI_ERROR_VERBOSE(SANITY_MSG_E);
         return SANITY_MSG_E;
     }
 
@@ -6577,9 +6577,9 @@ static int TLSX_SetSupportedVersions(TLSX** extensions, const void* data,
 #define SV_WRITE(a, b, c, d) 0
 #define SV_PARSE(a, b, c, d, e, f, g) 0
 
-#endif /* WOLFSSL_TLS13 */
+#endif /* CI_TLS13 */
 
-#if defined(WOLFSSL_TLS13) && defined(WOLFSSL_SEND_HRR_COOKIE)
+#if defined(CI_TLS13) && defined(CI_SEND_HRR_COOKIE)
 
 /******************************************************************************/
 /* Cookie                                                                     */
@@ -6611,7 +6611,7 @@ static int TLSX_Cookie_GetSize(Cookie* cookie, byte msgType, word16* pSz)
         *pSz += OPAQUE16_LEN + cookie->len;
     }
     else {
-        WOLFSSL_ERROR_VERBOSE(SANITY_MSG_E);
+        CI_ERROR_VERBOSE(SANITY_MSG_E);
         return SANITY_MSG_E;
     }
     return 0;
@@ -6636,7 +6636,7 @@ static int TLSX_Cookie_Write(Cookie* cookie, byte* output, byte msgType,
         *pSz += OPAQUE16_LEN + cookie->len;
     }
     else {
-        WOLFSSL_ERROR_VERBOSE(SANITY_MSG_E);
+        CI_ERROR_VERBOSE(SANITY_MSG_E);
         return SANITY_MSG_E;
     }
     return 0;
@@ -6651,7 +6651,7 @@ static int TLSX_Cookie_Write(Cookie* cookie, byte* output, byte msgType,
  * msgType  The type of the message this extension is being parsed from.
  * returns 0 on success and other values indicate failure.
  */
-static int TLSX_Cookie_Parse(WOLFSSL* ssl, const byte* input, word16 length,
+static int TLSX_Cookie_Parse(CI* ssl, const byte* input, word16 length,
                              byte msgType)
 {
     word16  len;
@@ -6660,7 +6660,7 @@ static int TLSX_Cookie_Parse(WOLFSSL* ssl, const byte* input, word16 length,
     Cookie* cookie;
 
     if (msgType != client_hello && msgType != hello_retry_request) {
-        WOLFSSL_ERROR_VERBOSE(SANITY_MSG_E);
+        CI_ERROR_VERBOSE(SANITY_MSG_E);
         return SANITY_MSG_E;
     }
 
@@ -6681,7 +6681,7 @@ static int TLSX_Cookie_Parse(WOLFSSL* ssl, const byte* input, word16 length,
     /* client_hello */
     extension = TLSX_Find(ssl->extensions, TLSX_COOKIE);
     if (extension == NULL) {
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
         if (ssl->options.dtls && IsAtLeastTLSv1_3(ssl->version))
             /* Allow a cookie extension with DTLS 1.3 because it is possible
              * that a different SSL instance sent the cookie but we are now
@@ -6691,14 +6691,14 @@ static int TLSX_Cookie_Parse(WOLFSSL* ssl, const byte* input, word16 length,
         else
 #endif
         {
-            WOLFSSL_ERROR_VERBOSE(HRR_COOKIE_ERROR);
+            CI_ERROR_VERBOSE(HRR_COOKIE_ERROR);
             return HRR_COOKIE_ERROR;
         }
     }
 
     cookie = (Cookie*)extension->data;
     if (cookie->len != len || XMEMCMP(cookie->data, input + idx, len) != 0) {
-        WOLFSSL_ERROR_VERBOSE(HRR_COOKIE_ERROR);
+        CI_ERROR_VERBOSE(HRR_COOKIE_ERROR);
         return HRR_COOKIE_ERROR;
     }
 
@@ -6718,7 +6718,7 @@ static int TLSX_Cookie_Parse(WOLFSSL* ssl, const byte* input, word16 length,
  * resp   Indicates the extension will go into a response (HelloRetryRequest).
  * returns 0 on success and other values indicate failure.
  */
-int TLSX_Cookie_Use(const WOLFSSL* ssl, const byte* data, word16 len, byte* mac,
+int TLSX_Cookie_Use(const CI* ssl, const byte* data, word16 len, byte* mac,
                     byte macSz, int resp, TLSX** exts)
 {
     int     ret = 0;
@@ -6771,8 +6771,8 @@ int TLSX_Cookie_Use(const WOLFSSL* ssl, const byte* data, word16 len, byte* mac,
 
 #endif
 
-#if defined(WOLFSSL_TLS13) && !defined(NO_CERTS) && \
-    !defined(WOLFSSL_NO_CA_NAMES) && defined(OPENSSL_EXTRA)
+#if defined(CI_TLS13) && !defined(NO_CERTS) && \
+    !defined(CI_NO_CA_NAMES) && defined(OPENSSL_EXTRA)
 /* Currently only settable through compatibility API */
 /******************************************************************************/
 /* Certificate Authorities                                                       */
@@ -6780,16 +6780,16 @@ int TLSX_Cookie_Use(const WOLFSSL* ssl, const byte* data, word16 len, byte* mac,
 
 static word16 TLSX_CA_Names_GetSize(void* data)
 {
-    WOLFSSL* ssl = (WOLFSSL*)data;
-    WOLF_STACK_OF(WOLFSSL_X509_NAME)* names;
+    CI* ssl = (CI*)data;
+    WOLF_STACK_OF(CI_X509_NAME)* names;
     word16 size = 0;
 
-    if (ssl->options.side == WOLFSSL_CLIENT_END) {
+    if (ssl->options.side == CI_CLIENT_END) {
         /* To add support use a different member like ssl->ca_names and
          * add accessor functions:
          * - *_set0_CA_list
          * - *_get0_CA_list */
-        WOLFSSL_MSG("We don't currently support sending the client's list.");
+        CI_MSG("We don't currently support sending the client's list.");
         return 0;
     }
 
@@ -6797,7 +6797,7 @@ static word16 TLSX_CA_Names_GetSize(void* data)
     size += OPAQUE16_LEN;
     for (names = SSL_CA_NAMES(ssl); names != NULL; names = names->next) {
         byte seq[MAX_SEQ_SZ];
-        WOLFSSL_X509_NAME* name = names->data.name;
+        CI_X509_NAME* name = names->data.name;
 
         if (name != NULL) {
             /* 16-bit length | SEQ | Len | DER of name */
@@ -6810,16 +6810,16 @@ static word16 TLSX_CA_Names_GetSize(void* data)
 
 static word16 TLSX_CA_Names_Write(void* data, byte* output)
 {
-    WOLFSSL* ssl = (WOLFSSL*)data;
-    WOLF_STACK_OF(WOLFSSL_X509_NAME)* names;
+    CI* ssl = (CI*)data;
+    WOLF_STACK_OF(CI_X509_NAME)* names;
     byte* len;
 
-    if (ssl->options.side == WOLFSSL_CLIENT_END) {
+    if (ssl->options.side == CI_CLIENT_END) {
         /* To add support use a different member like ssl->ca_names and
          * add accessor functions:
          * - *_set0_CA_list
          * - *_get0_CA_list */
-        WOLFSSL_MSG("We don't currently support sending the client's list.");
+        CI_MSG("We don't currently support sending the client's list.");
         return 0;
     }
 
@@ -6828,7 +6828,7 @@ static word16 TLSX_CA_Names_Write(void* data, byte* output)
     output += OPAQUE16_LEN;
     for (names = SSL_CA_NAMES(ssl); names != NULL; names = names->next) {
         byte seq[MAX_SEQ_SZ];
-        WOLFSSL_X509_NAME* name = names->data.name;
+        CI_X509_NAME* name = names->data.name;
 
         if (name != NULL) {
             c16toa((word16)name->rawLen +
@@ -6844,25 +6844,25 @@ static word16 TLSX_CA_Names_Write(void* data, byte* output)
     return (word16)(output - len);
 }
 
-static int TLSX_CA_Names_Parse(WOLFSSL *ssl, const byte* input,
+static int TLSX_CA_Names_Parse(CI *ssl, const byte* input,
                                   word16 length, byte isRequest)
 {
     word16 extLen;
 
     (void)isRequest;
 
-    if (ssl->options.side == WOLFSSL_SERVER_END) {
+    if (ssl->options.side == CI_SERVER_END) {
         /* To add support use a different member like ssl->ca_names and
          * add accessor functions:
          * - *_set0_CA_list
          * - *_get0_CA_list */
-        WOLFSSL_MSG("We don't currently support parsing the client's list.");
+        CI_MSG("We don't currently support parsing the client's list.");
         return 0;
     }
 
     if (ssl->client_ca_names != ssl->ctx->client_ca_names)
-        wolfSSL_sk_X509_NAME_pop_free(ssl->client_ca_names, NULL);
-    ssl->client_ca_names = wolfSSL_sk_X509_NAME_new(NULL);
+        cI_sk_X509_NAME_pop_free(ssl->client_ca_names, NULL);
+    ssl->client_ca_names = cI_sk_X509_NAME_new(NULL);
     if (ssl->client_ca_names == NULL)
         return MEMORY_ERROR;
 
@@ -6877,12 +6877,12 @@ static int TLSX_CA_Names_Parse(WOLFSSL *ssl, const byte* input,
 
     while (length) {
         word32 idx = 0;
-        WOLFSSL_X509_NAME* name = NULL;
+        CI_X509_NAME* name = NULL;
         int ret = 0;
         int didInit = FALSE;
         /* Use a DecodedCert struct to get access to GetName to
          * parse DN name */
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         DecodedCert *cert = (DecodedCert *)XMALLOC(
             sizeof(*cert), ssl->heap, DYNAMIC_TYPE_DCERT);
         if (cert == NULL)
@@ -6910,20 +6910,20 @@ static int TLSX_CA_Names_Parse(WOLFSSL *ssl, const byte* input,
             ret = GetName(cert, ASN_SUBJECT, extLen);
         }
 
-        if (ret == 0 && (name = wolfSSL_X509_NAME_new()) == NULL)
+        if (ret == 0 && (name = cI_X509_NAME_new()) == NULL)
             ret = MEMORY_ERROR;
 
         if (ret == 0) {
             CopyDecodedName(name, cert, ASN_SUBJECT);
-            if (wolfSSL_sk_X509_NAME_push(ssl->client_ca_names, name)
-                    == WOLFSSL_FAILURE)
+            if (cI_sk_X509_NAME_push(ssl->client_ca_names, name)
+                    == CI_FAILURE)
                 ret = MEMORY_ERROR;
         }
 
         if (didInit)
             FreeDecodedCert(cert);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(cert, ssl->heap, DYNAMIC_TYPE_DCERT);
 #endif
         if (ret != 0)
@@ -6947,7 +6947,7 @@ static int TLSX_CA_Names_Parse(WOLFSSL *ssl, const byte* input,
 
 #endif
 
-#if !defined(NO_CERTS) && !defined(WOLFSSL_NO_SIGALG)
+#if !defined(NO_CERTS) && !defined(CI_NO_SIGALG)
 /******************************************************************************/
 /* Signature Algorithms                                                       */
 /******************************************************************************/
@@ -6963,7 +6963,7 @@ static word16 TLSX_SignatureAlgorithms_GetSize(void* data)
     SignatureAlgorithms* sa = (SignatureAlgorithms*)data;
 
     if (sa->hashSigAlgoSz == 0)
-        return OPAQUE16_LEN + WOLFSSL_SUITES(sa->ssl)->hashSigAlgoSz;
+        return OPAQUE16_LEN + CI_SUITES(sa->ssl)->hashSigAlgoSz;
     else
         return OPAQUE16_LEN + sa->hashSigAlgoSz;
 }
@@ -6978,7 +6978,7 @@ static word16 TLSX_SignatureAlgorithms_GetSize(void* data)
  * length  The length of the list in bytes.
  * returns 0 on success, BUFFER_ERROR when the length is not even.
  */
-static int TLSX_SignatureAlgorithms_MapPss(WOLFSSL *ssl, const byte* input,
+static int TLSX_SignatureAlgorithms_MapPss(CI *ssl, const byte* input,
                                            word16 length)
 {
     word16 i;
@@ -6990,7 +6990,7 @@ static int TLSX_SignatureAlgorithms_MapPss(WOLFSSL *ssl, const byte* input,
     for (i = 0; i < length; i += 2) {
         if (input[i] == rsa_pss_sa_algo && input[i + 1] <= sha512_mac)
             ssl->pssAlgo |= 1 << input[i + 1];
-    #ifdef WOLFSSL_TLS13
+    #ifdef CI_TLS13
         if (input[i] == rsa_pss_sa_algo && input[i + 1] >= pss_sha256 &&
                                                    input[i + 1] <= pss_sha512) {
             ssl->pssAlgo |= 1 << input[i + 1];
@@ -7010,7 +7010,7 @@ static int TLSX_SignatureAlgorithms_MapPss(WOLFSSL *ssl, const byte* input,
 static word16 TLSX_SignatureAlgorithms_Write(void* data, byte* output)
 {
     SignatureAlgorithms* sa = (SignatureAlgorithms*)data;
-    const Suites* suites = WOLFSSL_SUITES(sa->ssl);
+    const Suites* suites = CI_SUITES(sa->ssl);
     word16 hashSigAlgoSz;
 
     if (sa->hashSigAlgoSz == 0) {
@@ -7041,7 +7041,7 @@ static word16 TLSX_SignatureAlgorithms_Write(void* data, byte* output)
  * length  The length of the extension data.
  * returns 0 on success, otherwise failure.
  */
-static int TLSX_SignatureAlgorithms_Parse(WOLFSSL *ssl, const byte* input,
+static int TLSX_SignatureAlgorithms_Parse(CI *ssl, const byte* input,
                                   word16 length, byte isRequest, Suites* suites)
 {
     word16 len;
@@ -7066,9 +7066,9 @@ static int TLSX_SignatureAlgorithms_Parse(WOLFSSL *ssl, const byte* input,
 
     /* truncate hashSigAlgo list if too long */
     suites->hashSigAlgoSz = len;
-    if (suites->hashSigAlgoSz > WOLFSSL_MAX_SIGALGO) {
-        WOLFSSL_MSG("TLSX SigAlgo list exceeds max, truncating");
-        suites->hashSigAlgoSz = WOLFSSL_MAX_SIGALGO;
+    if (suites->hashSigAlgoSz > CI_MAX_SIGALGO) {
+        CI_MSG("TLSX SigAlgo list exceeds max, truncating");
+        suites->hashSigAlgoSz = CI_MAX_SIGALGO;
     }
     XMEMCPY(suites->hashSigAlgo, input, suites->hashSigAlgoSz);
 
@@ -7082,7 +7082,7 @@ static int TLSX_SignatureAlgorithms_Parse(WOLFSSL *ssl, const byte* input,
  * heap        The heap used for allocation.
  * returns 0 on success, otherwise failure.
  */
-static int TLSX_SetSignatureAlgorithms(TLSX** extensions, WOLFSSL* ssl,
+static int TLSX_SetSignatureAlgorithms(TLSX** extensions, CI* ssl,
                                        void* heap)
 {
     SignatureAlgorithms* sa;
@@ -7105,7 +7105,7 @@ static int TLSX_SetSignatureAlgorithms(TLSX** extensions, WOLFSSL* ssl,
     return ret;
 }
 
-SignatureAlgorithms* TLSX_SignatureAlgorithms_New(WOLFSSL* ssl,
+SignatureAlgorithms* TLSX_SignatureAlgorithms_New(CI* ssl,
         word16 hashSigAlgoSz, void* heap)
 {
     SignatureAlgorithms* sa;
@@ -7137,7 +7137,7 @@ void TLSX_SignatureAlgorithms_FreeAll(SignatureAlgorithms* sa,
 /* Signature Algorithms Certificate                                           */
 /******************************************************************************/
 
-#if defined(WOLFSSL_TLS13) && !defined(NO_CERTS) && !defined(WOLFSSL_NO_SIGALG)
+#if defined(CI_TLS13) && !defined(NO_CERTS) && !defined(CI_NO_SIGALG)
 /* Return the size of the SignatureAlgorithms extension's data.
  *
  * data  Unused
@@ -7145,7 +7145,7 @@ void TLSX_SignatureAlgorithms_FreeAll(SignatureAlgorithms* sa,
  */
 static word16 TLSX_SignatureAlgorithmsCert_GetSize(void* data)
 {
-    WOLFSSL* ssl = (WOLFSSL*)data;
+    CI* ssl = (CI*)data;
 
     return OPAQUE16_LEN + ssl->certHashSigAlgoSz;
 }
@@ -7158,7 +7158,7 @@ static word16 TLSX_SignatureAlgorithmsCert_GetSize(void* data)
  */
 static word16 TLSX_SignatureAlgorithmsCert_Write(void* data, byte* output)
 {
-    WOLFSSL* ssl = (WOLFSSL*)data;
+    CI* ssl = (CI*)data;
 
     c16toa(ssl->certHashSigAlgoSz, output);
     XMEMCPY(output + OPAQUE16_LEN, ssl->certHashSigAlgo,
@@ -7174,7 +7174,7 @@ static word16 TLSX_SignatureAlgorithmsCert_Write(void* data, byte* output)
  * length  The length of the extension data.
  * returns 0 on success, otherwise failure.
  */
-static int TLSX_SignatureAlgorithmsCert_Parse(WOLFSSL *ssl, const byte* input,
+static int TLSX_SignatureAlgorithmsCert_Parse(CI *ssl, const byte* input,
                                               word16 length, byte isRequest)
 {
     word16 len;
@@ -7195,9 +7195,9 @@ static int TLSX_SignatureAlgorithmsCert_Parse(WOLFSSL *ssl, const byte* input,
 
     /* truncate hashSigAlgo list if too long */
     ssl->certHashSigAlgoSz = len;
-    if (ssl->certHashSigAlgoSz > WOLFSSL_MAX_SIGALGO) {
-        WOLFSSL_MSG("TLSX SigAlgo list exceeds max, truncating");
-        ssl->certHashSigAlgoSz = WOLFSSL_MAX_SIGALGO;
+    if (ssl->certHashSigAlgoSz > CI_MAX_SIGALGO) {
+        CI_MSG("TLSX SigAlgo list exceeds max, truncating");
+        ssl->certHashSigAlgoSz = CI_MAX_SIGALGO;
     }
     XMEMCPY(ssl->certHashSigAlgo, input, ssl->certHashSigAlgoSz);
 
@@ -7212,7 +7212,7 @@ static int TLSX_SignatureAlgorithmsCert_Parse(WOLFSSL *ssl, const byte* input,
  * returns 0 on success, otherwise failure.
  */
 static int TLSX_SetSignatureAlgorithmsCert(TLSX** extensions,
-        const WOLFSSL* data, void* heap)
+        const CI* data, void* heap)
 {
     if (extensions == NULL)
         return BAD_FUNC_ARG;
@@ -7223,14 +7223,14 @@ static int TLSX_SetSignatureAlgorithmsCert(TLSX** extensions,
 #define SAC_GET_SIZE  TLSX_SignatureAlgorithmsCert_GetSize
 #define SAC_WRITE     TLSX_SignatureAlgorithmsCert_Write
 #define SAC_PARSE     TLSX_SignatureAlgorithmsCert_Parse
-#endif /* WOLFSSL_TLS13 */
+#endif /* CI_TLS13 */
 
 
 /******************************************************************************/
 /* Key Share                                                                  */
 /******************************************************************************/
 
-#if defined(WOLFSSL_TLS13) && defined(HAVE_SUPPORTED_CURVES)
+#if defined(CI_TLS13) && defined(HAVE_SUPPORTED_CURVES)
 /* Create a key share entry using named Diffie-Hellman parameters group.
  * Generates a key pair.
  *
@@ -7238,7 +7238,7 @@ static int TLSX_SetSignatureAlgorithmsCert(TLSX** extensions,
  * kse   The key share entry object.
  * returns 0 on success, otherwise failure.
  */
-static int TLSX_KeyShare_GenDhKey(WOLFSSL *ssl, KeyShareEntry* kse)
+static int TLSX_KeyShare_GenDhKey(CI *ssl, KeyShareEntry* kse)
 {
     int ret = 0;
 #if !defined(NO_DH) && (!defined(NO_CERTS) || !defined(NO_PSK))
@@ -7250,31 +7250,31 @@ static int TLSX_KeyShare_GenDhKey(WOLFSSL *ssl, KeyShareEntry* kse)
     const DhParams* params = NULL;
     switch (kse->group) {
     #ifdef HAVE_FFDHE_2048
-        case WOLFSSL_FFDHE_2048:
+        case CI_FFDHE_2048:
             params = wc_Dh_ffdhe2048_Get();
             pvtSz = 29;
             break;
     #endif
     #ifdef HAVE_FFDHE_3072
-        case WOLFSSL_FFDHE_3072:
+        case CI_FFDHE_3072:
             params = wc_Dh_ffdhe3072_Get();
             pvtSz = 34;
             break;
     #endif
     #ifdef HAVE_FFDHE_4096
-        case WOLFSSL_FFDHE_4096:
+        case CI_FFDHE_4096:
             params = wc_Dh_ffdhe4096_Get();
             pvtSz = 39;
             break;
     #endif
     #ifdef HAVE_FFDHE_6144
-        case WOLFSSL_FFDHE_6144:
+        case CI_FFDHE_6144:
             params = wc_Dh_ffdhe6144_Get();
             pvtSz = 46;
             break;
     #endif
     #ifdef HAVE_FFDHE_8192
-        case WOLFSSL_FFDHE_8192:
+        case CI_FFDHE_8192:
             params = wc_Dh_ffdhe8192_Get();
             pvtSz = 52;
             break;
@@ -7333,8 +7333,8 @@ static int TLSX_KeyShare_GenDhKey(WOLFSSL *ssl, KeyShareEntry* kse)
         }
 
         if (ret == 0) {
-        #if defined(WOLFSSL_STATIC_EPHEMERAL) && defined(WOLFSSL_DH_EXTRA)
-            ret = wolfSSL_StaticEphemeralKeyLoad(ssl, WC_PK_TYPE_DH, kse->key);
+        #if defined(CI_STATIC_EPHEMERAL) && defined(CI_DH_EXTRA)
+            ret = cI_StaticEphemeralKeyLoad(ssl, WC_PK_TYPE_DH, kse->key);
             kse->pubKeyLen = pSz;
             kse->keyLen = pvtSz;
             if (ret == 0) {
@@ -7356,7 +7356,7 @@ static int TLSX_KeyShare_GenDhKey(WOLFSSL *ssl, KeyShareEntry* kse)
                     (byte*)kse->privKey, &kse->keyLen, /* private */
                     kse->pubKey, &kse->pubKeyLen /* public */
                 );
-            #ifdef WOLFSSL_ASYNC_CRYPT
+            #ifdef CI_ASYNC_CRYPT
                 if (ret == WC_NO_ERR_TRACE(WC_PENDING_E)) {
                     return ret;
                 }
@@ -7382,9 +7382,9 @@ static int TLSX_KeyShare_GenDhKey(WOLFSSL *ssl, KeyShareEntry* kse)
             kse->keyLen = pvtSz;
         }
 
-    #ifdef WOLFSSL_DEBUG_TLS
-        WOLFSSL_MSG("Public DH Key");
-        WOLFSSL_BUFFER(kse->pubKey, kse->pubKeyLen);
+    #ifdef CI_DEBUG_TLS
+        CI_MSG("Public DH Key");
+        CI_BUFFER(kse->pubKey, kse->pubKeyLen);
     #endif
     }
 
@@ -7413,7 +7413,7 @@ static int TLSX_KeyShare_GenDhKey(WOLFSSL *ssl, KeyShareEntry* kse)
     (void)kse;
 
     ret = NOT_COMPILED_IN;
-    WOLFSSL_ERROR_VERBOSE(ret);
+    CI_ERROR_VERBOSE(ret);
 #endif
 
     return ret;
@@ -7426,7 +7426,7 @@ static int TLSX_KeyShare_GenDhKey(WOLFSSL *ssl, KeyShareEntry* kse)
  * kse   The key share entry object.
  * returns 0 on success, otherwise failure.
  */
-static int TLSX_KeyShare_GenX25519Key(WOLFSSL *ssl, KeyShareEntry* kse)
+static int TLSX_KeyShare_GenX25519Key(CI *ssl, KeyShareEntry* kse)
 {
     int ret = 0;
 #ifdef HAVE_CURVE25519
@@ -7437,7 +7437,7 @@ static int TLSX_KeyShare_GenX25519Key(WOLFSSL *ssl, KeyShareEntry* kse)
         kse->key = (curve25519_key*)XMALLOC(sizeof(curve25519_key), ssl->heap,
                                                       DYNAMIC_TYPE_PRIVATE_KEY);
         if (kse->key == NULL) {
-            WOLFSSL_MSG("GenX25519Key memory error");
+            CI_MSG("GenX25519Key memory error");
             return MEMORY_E;
         }
 
@@ -7448,8 +7448,8 @@ static int TLSX_KeyShare_GenX25519Key(WOLFSSL *ssl, KeyShareEntry* kse)
             /* setting "key" means okay to call wc_curve25519_free */
             key = (curve25519_key*)kse->key;
 
-        #ifdef WOLFSSL_STATIC_EPHEMERAL
-            ret = wolfSSL_StaticEphemeralKeyLoad(ssl, WC_PK_TYPE_CURVE25519, kse->key);
+        #ifdef CI_STATIC_EPHEMERAL
+            ret = cI_StaticEphemeralKeyLoad(ssl, WC_PK_TYPE_CURVE25519, kse->key);
             if (ret != 0)
         #endif
             {
@@ -7463,7 +7463,7 @@ static int TLSX_KeyShare_GenX25519Key(WOLFSSL *ssl, KeyShareEntry* kse)
         kse->pubKey = (byte*)XMALLOC(CURVE25519_KEYSIZE, ssl->heap,
                                                        DYNAMIC_TYPE_PUBLIC_KEY);
         if (kse->pubKey == NULL) {
-            WOLFSSL_MSG("GenX25519Key pub memory error");
+            CI_MSG("GenX25519Key pub memory error");
             ret = MEMORY_E;
         }
     }
@@ -7474,15 +7474,15 @@ static int TLSX_KeyShare_GenX25519Key(WOLFSSL *ssl, KeyShareEntry* kse)
         if (wc_curve25519_export_public_ex(key, kse->pubKey, &kse->pubKeyLen,
                                                   EC25519_LITTLE_ENDIAN) != 0) {
             ret = ECC_EXPORT_ERROR;
-            WOLFSSL_ERROR_VERBOSE(ret);
+            CI_ERROR_VERBOSE(ret);
         }
         kse->pubKeyLen = CURVE25519_KEYSIZE; /* always CURVE25519_KEYSIZE */
     }
 
-#ifdef WOLFSSL_DEBUG_TLS
+#ifdef CI_DEBUG_TLS
     if (ret == 0) {
-        WOLFSSL_MSG("Public Curve25519 Key");
-        WOLFSSL_BUFFER(kse->pubKey, kse->pubKeyLen);
+        CI_MSG("Public Curve25519 Key");
+        CI_BUFFER(kse->pubKey, kse->pubKeyLen);
     }
 #endif
 
@@ -7504,7 +7504,7 @@ static int TLSX_KeyShare_GenX25519Key(WOLFSSL *ssl, KeyShareEntry* kse)
     (void)kse;
 
     ret = NOT_COMPILED_IN;
-    WOLFSSL_ERROR_VERBOSE(ret);
+    CI_ERROR_VERBOSE(ret);
 #endif /* HAVE_CURVE25519 */
 
     return ret;
@@ -7517,7 +7517,7 @@ static int TLSX_KeyShare_GenX25519Key(WOLFSSL *ssl, KeyShareEntry* kse)
  * kse   The key share entry object.
  * returns 0 on success, otherwise failure.
  */
-static int TLSX_KeyShare_GenX448Key(WOLFSSL *ssl, KeyShareEntry* kse)
+static int TLSX_KeyShare_GenX448Key(CI *ssl, KeyShareEntry* kse)
 {
     int ret = 0;
 #ifdef HAVE_CURVE448
@@ -7528,7 +7528,7 @@ static int TLSX_KeyShare_GenX448Key(WOLFSSL *ssl, KeyShareEntry* kse)
         kse->key = (curve448_key*)XMALLOC(sizeof(curve448_key), ssl->heap,
                                                       DYNAMIC_TYPE_PRIVATE_KEY);
         if (kse->key == NULL) {
-            WOLFSSL_MSG("GenX448Key memory error");
+            CI_MSG("GenX448Key memory error");
             return MEMORY_E;
         }
 
@@ -7537,8 +7537,8 @@ static int TLSX_KeyShare_GenX448Key(WOLFSSL *ssl, KeyShareEntry* kse)
         if (ret == 0) {
             key = (curve448_key*)kse->key;
 
-            #ifdef WOLFSSL_STATIC_EPHEMERAL
-            ret = wolfSSL_StaticEphemeralKeyLoad(ssl, WC_PK_TYPE_CURVE448, kse->key);
+            #ifdef CI_STATIC_EPHEMERAL
+            ret = cI_StaticEphemeralKeyLoad(ssl, WC_PK_TYPE_CURVE448, kse->key);
             if (ret != 0)
         #endif
             {
@@ -7552,7 +7552,7 @@ static int TLSX_KeyShare_GenX448Key(WOLFSSL *ssl, KeyShareEntry* kse)
         kse->pubKey = (byte*)XMALLOC(CURVE448_KEY_SIZE, ssl->heap,
                                                        DYNAMIC_TYPE_PUBLIC_KEY);
         if (kse->pubKey == NULL) {
-            WOLFSSL_MSG("GenX448Key pub memory error");
+            CI_MSG("GenX448Key pub memory error");
             ret = MEMORY_E;
         }
     }
@@ -7567,10 +7567,10 @@ static int TLSX_KeyShare_GenX448Key(WOLFSSL *ssl, KeyShareEntry* kse)
         kse->pubKeyLen = CURVE448_KEY_SIZE; /* always CURVE448_KEY_SIZE */
     }
 
-#ifdef WOLFSSL_DEBUG_TLS
+#ifdef CI_DEBUG_TLS
     if (ret == 0) {
-        WOLFSSL_MSG("Public Curve448 Key");
-        WOLFSSL_BUFFER(kse->pubKey, kse->pubKeyLen);
+        CI_MSG("Public Curve448 Key");
+        CI_BUFFER(kse->pubKey, kse->pubKeyLen);
     }
 #endif
 
@@ -7592,7 +7592,7 @@ static int TLSX_KeyShare_GenX448Key(WOLFSSL *ssl, KeyShareEntry* kse)
     (void)kse;
 
     ret = NOT_COMPILED_IN;
-    WOLFSSL_ERROR_VERBOSE(ret);
+    CI_ERROR_VERBOSE(ret);
 #endif /* HAVE_CURVE448 */
 
     return ret;
@@ -7605,7 +7605,7 @@ static int TLSX_KeyShare_GenX448Key(WOLFSSL *ssl, KeyShareEntry* kse)
  * kse   The key share entry object.
  * returns 0 on success, otherwise failure.
  */
-static int TLSX_KeyShare_GenEccKey(WOLFSSL *ssl, KeyShareEntry* kse)
+static int TLSX_KeyShare_GenEccKey(CI *ssl, KeyShareEntry* kse)
 {
     int ret = 0;
 #if defined(HAVE_ECC) && defined(HAVE_ECC_KEY_EXPORT)
@@ -7618,13 +7618,13 @@ static int TLSX_KeyShare_GenEccKey(WOLFSSL *ssl, KeyShareEntry* kse)
     switch (kse->group) {
     #if (!defined(NO_ECC256)  || defined(HAVE_ALL_CURVES)) && ECC_MIN_KEY_SZ <= 256
         #ifndef NO_ECC_SECP
-        case WOLFSSL_ECC_SECP256R1:
+        case CI_ECC_SECP256R1:
             curveId = ECC_SECP256R1;
             keySize = 32;
             break;
         #endif /* !NO_ECC_SECP */
-        #ifdef WOLFSSL_SM2
-        case WOLFSSL_ECC_SM2P256V1:
+        #ifdef CI_SM2
+        case CI_ECC_SM2P256V1:
             curveId = ECC_SM2P256V1;
             keySize = 32;
             break;
@@ -7632,7 +7632,7 @@ static int TLSX_KeyShare_GenEccKey(WOLFSSL *ssl, KeyShareEntry* kse)
     #endif
     #if (defined(HAVE_ECC384) || defined(HAVE_ALL_CURVES)) && ECC_MIN_KEY_SZ <= 384
         #ifndef NO_ECC_SECP
-        case WOLFSSL_ECC_SECP384R1:
+        case CI_ECC_SECP384R1:
             curveId = ECC_SECP384R1;
             keySize = 48;
             break;
@@ -7640,14 +7640,14 @@ static int TLSX_KeyShare_GenEccKey(WOLFSSL *ssl, KeyShareEntry* kse)
     #endif
     #if (defined(HAVE_ECC521) || defined(HAVE_ALL_CURVES)) && ECC_MIN_KEY_SZ <= 521
         #ifndef NO_ECC_SECP
-        case WOLFSSL_ECC_SECP521R1:
+        case CI_ECC_SECP521R1:
             curveId = ECC_SECP521R1;
             keySize = 66;
             break;
         #endif /* !NO_ECC_SECP */
     #endif
         default:
-            WOLFSSL_ERROR_VERBOSE(BAD_FUNC_ARG);
+            CI_ERROR_VERBOSE(BAD_FUNC_ARG);
             return BAD_FUNC_ARG;
     }
 
@@ -7655,9 +7655,9 @@ static int TLSX_KeyShare_GenEccKey(WOLFSSL *ssl, KeyShareEntry* kse)
         /* Allocate an ECC key to hold private key. */
         kse->key = (byte*)XMALLOC(sizeof(ecc_key), ssl->heap, DYNAMIC_TYPE_ECC);
         if (kse->key == NULL) {
-            WOLFSSL_MSG_EX("Failed to allocate %d bytes, ssl->heap: %p",
+            CI_MSG_EX("Failed to allocate %d bytes, ssl->heap: %p",
                            (int)sizeof(ecc_key), (wc_ptr_t)ssl->heap);
-            WOLFSSL_MSG("EccTempKey Memory error!");
+            CI_MSG("EccTempKey Memory error!");
             return MEMORY_E;
         }
 
@@ -7668,7 +7668,7 @@ static int TLSX_KeyShare_GenEccKey(WOLFSSL *ssl, KeyShareEntry* kse)
             kse->keyLen = keySize;
             kse->pubKeyLen = keySize * 2 + 1;
 
-        #if defined(WOLFSSL_RENESAS_TSIP_TLS)
+        #if defined(CI_RENESAS_TSIP_TLS)
             ret = tsip_Tls13GenEccKeyPair(ssl, kse);
             if (ret != WC_NO_ERR_TRACE(CRYPTOCB_UNAVAILABLE)) {
                 return ret;
@@ -7677,15 +7677,15 @@ static int TLSX_KeyShare_GenEccKey(WOLFSSL *ssl, KeyShareEntry* kse)
             /* setting eccKey means okay to call wc_ecc_free */
             eccKey = (ecc_key*)kse->key;
 
-        #ifdef WOLFSSL_STATIC_EPHEMERAL
-            ret = wolfSSL_StaticEphemeralKeyLoad(ssl, WC_PK_TYPE_ECDH, kse->key);
+        #ifdef CI_STATIC_EPHEMERAL
+            ret = cI_StaticEphemeralKeyLoad(ssl, WC_PK_TYPE_ECDH, kse->key);
             if (ret != 0)
         #endif
             {
                 /* set curve info for EccMakeKey "peer" info */
                 ret = wc_ecc_set_curve(eccKey, kse->keyLen, curveId);
                 if (ret == 0) {
-            #ifdef WOLFSSL_ASYNC_CRYPT
+            #ifdef CI_ASYNC_CRYPT
                     /* Detect when private key generation is done */
                     if (ssl->error == WC_NO_ERR_TRACE(WC_PENDING_E) &&
                             eccKey->type == ECC_PRIVATEKEY) {
@@ -7701,7 +7701,7 @@ static int TLSX_KeyShare_GenEccKey(WOLFSSL *ssl, KeyShareEntry* kse)
                         ret = EccMakeKey(ssl, eccKey, eccKey);
                     }
                 }
-            #ifdef WOLFSSL_ASYNC_CRYPT
+            #ifdef CI_ASYNC_CRYPT
                 if (ret == WC_NO_ERR_TRACE(WC_PENDING_E))
                     return ret;
             #endif
@@ -7714,7 +7714,7 @@ static int TLSX_KeyShare_GenEccKey(WOLFSSL *ssl, KeyShareEntry* kse)
         kse->pubKey = (byte*)XMALLOC(kse->pubKeyLen, ssl->heap,
             DYNAMIC_TYPE_PUBLIC_KEY);
         if (kse->pubKey == NULL) {
-            WOLFSSL_MSG("Key data Memory error");
+            CI_MSG("Key data Memory error");
             ret = MEMORY_E;
         }
     }
@@ -7726,14 +7726,14 @@ static int TLSX_KeyShare_GenEccKey(WOLFSSL *ssl, KeyShareEntry* kse)
         PRIVATE_KEY_UNLOCK();
         if (wc_ecc_export_x963(eccKey, kse->pubKey, &kse->pubKeyLen) != 0) {
             ret = ECC_EXPORT_ERROR;
-            WOLFSSL_ERROR_VERBOSE(ret);
+            CI_ERROR_VERBOSE(ret);
         }
         PRIVATE_KEY_LOCK();
     }
-#ifdef WOLFSSL_DEBUG_TLS
+#ifdef CI_DEBUG_TLS
     if (ret == 0) {
-        WOLFSSL_MSG("Public ECC Key");
-        WOLFSSL_BUFFER(kse->pubKey, kse->pubKeyLen);
+        CI_MSG("Public ECC Key");
+        CI_BUFFER(kse->pubKey, kse->pubKeyLen);
     }
 #endif
 
@@ -7755,30 +7755,30 @@ static int TLSX_KeyShare_GenEccKey(WOLFSSL *ssl, KeyShareEntry* kse)
     (void)kse;
 
     ret = NOT_COMPILED_IN;
-    WOLFSSL_ERROR_VERBOSE(ret);
+    CI_ERROR_VERBOSE(ret);
 #endif /* HAVE_ECC && HAVE_ECC_KEY_EXPORT */
 
     return ret;
 }
 
-#ifdef WOLFSSL_HAVE_KYBER
+#ifdef CI_HAVE_KYBER
 static int kyber_id2type(int id, int *type)
 {
     int ret = 0;
 
     switch (id) {
-    #ifdef WOLFSSL_KYBER512
-        case WOLFSSL_KYBER_LEVEL1:
+    #ifdef CI_KYBER512
+        case CI_KYBER_LEVEL1:
             *type = KYBER512;
             break;
     #endif
-    #ifdef WOLFSSL_KYBER768
-        case WOLFSSL_KYBER_LEVEL3:
+    #ifdef CI_KYBER768
+        case CI_KYBER_LEVEL3:
             *type = KYBER768;
             break;
     #endif
-    #ifdef WOLFSSL_KYBER1024
-        case WOLFSSL_KYBER_LEVEL5:
+    #ifdef CI_KYBER1024
+        case CI_KYBER_LEVEL5:
             *type = KYBER1024;
             break;
     #endif
@@ -7797,12 +7797,12 @@ typedef struct PqcHybridMapping {
 } PqcHybridMapping;
 
 static const PqcHybridMapping pqc_hybrid_mapping[] = {
-    {.hybrid = WOLFSSL_P256_KYBER_LEVEL1,     .ecc = WOLFSSL_ECC_SECP256R1,
-     .pqc = WOLFSSL_KYBER_LEVEL1},
-    {.hybrid = WOLFSSL_P384_KYBER_LEVEL3,     .ecc = WOLFSSL_ECC_SECP384R1,
-     .pqc = WOLFSSL_KYBER_LEVEL3},
-    {.hybrid = WOLFSSL_P521_KYBER_LEVEL5,     .ecc = WOLFSSL_ECC_SECP521R1,
-     .pqc = WOLFSSL_KYBER_LEVEL5},
+    {.hybrid = CI_P256_KYBER_LEVEL1,     .ecc = CI_ECC_SECP256R1,
+     .pqc = CI_KYBER_LEVEL1},
+    {.hybrid = CI_P384_KYBER_LEVEL3,     .ecc = CI_ECC_SECP384R1,
+     .pqc = CI_KYBER_LEVEL3},
+    {.hybrid = CI_P521_KYBER_LEVEL5,     .ecc = CI_ECC_SECP521R1,
+     .pqc = CI_KYBER_LEVEL5},
     {.hybrid = 0, .ecc = 0, .pqc = 0}
 };
 
@@ -7843,7 +7843,7 @@ static void findEccPqc(int *ecc, int *pqc, int group)
  * kse   The key share entry object.
  * returns 0 on success, otherwise failure.
  */
-static int TLSX_KeyShare_GenPqcKey(WOLFSSL *ssl, KeyShareEntry* kse)
+static int TLSX_KeyShare_GenPqcKey(CI *ssl, KeyShareEntry* kse)
 {
     int ret = 0;
     int type = 0;
@@ -7866,14 +7866,14 @@ static int TLSX_KeyShare_GenPqcKey(WOLFSSL *ssl, KeyShareEntry* kse)
     findEccPqc(&ecc_group, &oqs_group, kse->group);
     ret = kyber_id2type(oqs_group, &type);
     if (ret == WC_NO_ERR_TRACE(NOT_COMPILED_IN)) {
-        WOLFSSL_MSG("Invalid Kyber algorithm specified.");
+        CI_MSG("Invalid Kyber algorithm specified.");
         ret = BAD_FUNC_ARG;
     }
 
     if (ret == 0) {
         ret = wc_KyberKey_Init(type, kem, ssl->heap, ssl->devId);
         if (ret != 0) {
-            WOLFSSL_MSG("Failed to initialize Kyber Key.");
+            CI_MSG("Failed to initialize Kyber Key.");
         }
     }
 
@@ -7881,7 +7881,7 @@ static int TLSX_KeyShare_GenPqcKey(WOLFSSL *ssl, KeyShareEntry* kse)
         ecc_kse = (KeyShareEntry*)XMALLOC(sizeof(*ecc_kse), ssl->heap,
                    DYNAMIC_TYPE_TLSX);
         if (ecc_kse == NULL) {
-            WOLFSSL_MSG("ecc_kse memory allocation failure");
+            CI_MSG("ecc_kse memory allocation failure");
             ret = MEMORY_ERROR;
         }
     }
@@ -7905,7 +7905,7 @@ static int TLSX_KeyShare_GenPqcKey(WOLFSSL *ssl, KeyShareEntry* kse)
         pubKey = (byte*)XMALLOC(ecc_kse->pubKeyLen + pubSz, ssl->heap,
                                 DYNAMIC_TYPE_PUBLIC_KEY);
         if (pubKey == NULL) {
-            WOLFSSL_MSG("pubkey memory allocation failure");
+            CI_MSG("pubkey memory allocation failure");
             ret = MEMORY_ERROR;
         }
     }
@@ -7913,7 +7913,7 @@ static int TLSX_KeyShare_GenPqcKey(WOLFSSL *ssl, KeyShareEntry* kse)
     if (ret == 0) {
         privKey = (byte*)XMALLOC(privSz, ssl->heap, DYNAMIC_TYPE_PRIVATE_KEY);
         if (privKey == NULL) {
-            WOLFSSL_MSG("privkey memory allocation failure");
+            CI_MSG("privkey memory allocation failure");
             ret = MEMORY_ERROR;
         }
     }
@@ -7921,7 +7921,7 @@ static int TLSX_KeyShare_GenPqcKey(WOLFSSL *ssl, KeyShareEntry* kse)
     if (ret == 0) {
         ret = wc_KyberKey_MakeKey(kem, ssl->rng);
         if (ret != 0) {
-            WOLFSSL_MSG("Kyber keygen failure");
+            CI_MSG("Kyber keygen failure");
         }
     }
     if (ret == 0) {
@@ -7950,9 +7950,9 @@ static int TLSX_KeyShare_GenPqcKey(WOLFSSL *ssl, KeyShareEntry* kse)
         ecc_kse->key = NULL;
     }
 
-#ifdef WOLFSSL_DEBUG_TLS
-    WOLFSSL_MSG("Public Kyber Key");
-    WOLFSSL_BUFFER(kse->pubKey, kse->pubKeyLen );
+#ifdef CI_DEBUG_TLS
+    CI_MSG("Public Kyber Key");
+    CI_BUFFER(kse->pubKey, kse->pubKeyLen );
 #endif
 
     wc_KyberKey_Free(kem);
@@ -7964,30 +7964,30 @@ static int TLSX_KeyShare_GenPqcKey(WOLFSSL *ssl, KeyShareEntry* kse)
 
     return ret;
 }
-#endif /* WOLFSSL_HAVE_KYBER */
+#endif /* CI_HAVE_KYBER */
 
 /* Generate a secret/key using the key share entry.
  *
  * ssl  The SSL/TLS object.
  * kse  The key share entry holding peer data.
  */
-int TLSX_KeyShare_GenKey(WOLFSSL *ssl, KeyShareEntry *kse)
+int TLSX_KeyShare_GenKey(CI *ssl, KeyShareEntry *kse)
 {
     int ret;
     /* Named FFDHE groups have a bit set to identify them. */
-    if (WOLFSSL_NAMED_GROUP_IS_FFHDE(kse->group))
+    if (CI_NAMED_GROUP_IS_FFHDE(kse->group))
         ret = TLSX_KeyShare_GenDhKey(ssl, kse);
-    else if (kse->group == WOLFSSL_ECC_X25519)
+    else if (kse->group == CI_ECC_X25519)
         ret = TLSX_KeyShare_GenX25519Key(ssl, kse);
-    else if (kse->group == WOLFSSL_ECC_X448)
+    else if (kse->group == CI_ECC_X448)
         ret = TLSX_KeyShare_GenX448Key(ssl, kse);
-#ifdef WOLFSSL_HAVE_KYBER
-    else if (WOLFSSL_NAMED_GROUP_IS_PQC(kse->group))
+#ifdef CI_HAVE_KYBER
+    else if (CI_NAMED_GROUP_IS_PQC(kse->group))
         ret = TLSX_KeyShare_GenPqcKey(ssl, kse);
 #endif
     else
         ret = TLSX_KeyShare_GenEccKey(ssl, kse);
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     kse->lastRet = ret;
 #endif
     return ret;
@@ -8004,23 +8004,23 @@ static void TLSX_KeyShare_FreeAll(KeyShareEntry* list, void* heap)
 
     while ((current = list) != NULL) {
         list = current->next;
-        if (WOLFSSL_NAMED_GROUP_IS_FFHDE(current->group)) {
+        if (CI_NAMED_GROUP_IS_FFHDE(current->group)) {
 #ifndef NO_DH
             wc_FreeDhKey((DhKey*)current->key);
 #endif
         }
-        else if (current->group == WOLFSSL_ECC_X25519) {
+        else if (current->group == CI_ECC_X25519) {
 #ifdef HAVE_CURVE25519
             wc_curve25519_free((curve25519_key*)current->key);
 #endif
         }
-        else if (current->group == WOLFSSL_ECC_X448) {
+        else if (current->group == CI_ECC_X448) {
 #ifdef HAVE_CURVE448
             wc_curve448_free((curve448_key*)current->key);
 #endif
         }
-#ifdef WOLFSSL_HAVE_KYBER
-        else if (WOLFSSL_NAMED_GROUP_IS_PQC(current->group)) {
+#ifdef CI_HAVE_KYBER
+        else if (CI_NAMED_GROUP_IS_PQC(current->group)) {
             if (current->key != NULL) {
                 ForceZero((byte*)current->key, current->keyLen);
             }
@@ -8134,7 +8134,7 @@ static word16 TLSX_KeyShare_Write(KeyShareEntry* list, byte* output,
  * keyShareEntry  The key share entry object to use to calculate shared secret.
  * returns 0 on success and other values indicate failure.
  */
-static int TLSX_KeyShare_ProcessDh(WOLFSSL* ssl, KeyShareEntry* keyShareEntry)
+static int TLSX_KeyShare_ProcessDh(CI* ssl, KeyShareEntry* keyShareEntry)
 {
     int ret = 0;
 #if !defined(NO_DH) && (!defined(NO_CERTS) || !defined(NO_PSK))
@@ -8145,27 +8145,27 @@ static int TLSX_KeyShare_ProcessDh(WOLFSSL* ssl, KeyShareEntry* keyShareEntry)
     const DhParams* params = NULL;
     switch (keyShareEntry->group) {
     #ifdef HAVE_FFDHE_2048
-        case WOLFSSL_FFDHE_2048:
+        case CI_FFDHE_2048:
             params = wc_Dh_ffdhe2048_Get();
             break;
     #endif
     #ifdef HAVE_FFDHE_3072
-        case WOLFSSL_FFDHE_3072:
+        case CI_FFDHE_3072:
             params = wc_Dh_ffdhe3072_Get();
             break;
     #endif
     #ifdef HAVE_FFDHE_4096
-        case WOLFSSL_FFDHE_4096:
+        case CI_FFDHE_4096:
             params = wc_Dh_ffdhe4096_Get();
             break;
     #endif
     #ifdef HAVE_FFDHE_6144
-        case WOLFSSL_FFDHE_6144:
+        case CI_FFDHE_6144:
             params = wc_Dh_ffdhe6144_Get();
             break;
     #endif
     #ifdef HAVE_FFDHE_8192
-        case WOLFSSL_FFDHE_8192:
+        case CI_FFDHE_8192:
             params = wc_Dh_ffdhe8192_Get();
             break;
     #endif
@@ -8173,14 +8173,14 @@ static int TLSX_KeyShare_ProcessDh(WOLFSSL* ssl, KeyShareEntry* keyShareEntry)
             break;
     }
     if (params == NULL) {
-        WOLFSSL_ERROR_VERBOSE(PEER_KEY_ERROR);
+        CI_ERROR_VERBOSE(PEER_KEY_ERROR);
         return PEER_KEY_ERROR;
     }
     pSz = params->p_len;
 #else
     ret = wc_DhGetNamedKeyParamSize(keyShareEntry->group, &pSz, NULL, NULL);
     if (ret != 0 || pSz == 0) {
-        WOLFSSL_ERROR_VERBOSE(PEER_KEY_ERROR);
+        CI_ERROR_VERBOSE(PEER_KEY_ERROR);
         return PEER_KEY_ERROR;
     }
 #endif
@@ -8207,13 +8207,13 @@ static int TLSX_KeyShare_ProcessDh(WOLFSSL* ssl, KeyShareEntry* keyShareEntry)
     }
 
     if (ret == 0
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
         && keyShareEntry->lastRet == 0 /* don't enter here if WC_PENDING_E */
     #endif
     ) {
-    #ifdef WOLFSSL_DEBUG_TLS
-        WOLFSSL_MSG("Peer DH Key");
-        WOLFSSL_BUFFER(keyShareEntry->ke, keyShareEntry->keLen);
+    #ifdef CI_DEBUG_TLS
+        CI_MSG("Peer DH Key");
+        CI_BUFFER(keyShareEntry->ke, keyShareEntry->keLen);
     #endif
 
         ssl->options.dhKeySz = (word16)pSz;
@@ -8225,7 +8225,7 @@ static int TLSX_KeyShare_ProcessDh(WOLFSSL* ssl, KeyShareEntry* keyShareEntry)
             ssl->arrays->preMasterSecret, &ssl->arrays->preMasterSz,    /* secret */
             NULL, 0
         );
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
         if (ret == WC_NO_ERR_TRACE(WC_PENDING_E)) {
             return ret;
         }
@@ -8264,7 +8264,7 @@ static int TLSX_KeyShare_ProcessDh(WOLFSSL* ssl, KeyShareEntry* keyShareEntry)
     (void)ssl;
     (void)keyShareEntry;
     ret = PEER_KEY_ERROR;
-    WOLFSSL_ERROR_VERBOSE(ret);
+    CI_ERROR_VERBOSE(ret);
 #endif
     return ret;
 }
@@ -8275,7 +8275,7 @@ static int TLSX_KeyShare_ProcessDh(WOLFSSL* ssl, KeyShareEntry* keyShareEntry)
  * keyShareEntry  The key share entry object to use to calculate shared secret.
  * returns 0 on success and other values indicate failure.
  */
-static int TLSX_KeyShare_ProcessX25519(WOLFSSL* ssl,
+static int TLSX_KeyShare_ProcessX25519(CI* ssl,
                                        KeyShareEntry* keyShareEntry)
 {
     int ret;
@@ -8295,7 +8295,7 @@ static int TLSX_KeyShare_ProcessX25519(WOLFSSL* ssl,
     peerX25519Key = (curve25519_key*)XMALLOC(sizeof(curve25519_key), ssl->heap,
                                                              DYNAMIC_TYPE_TLSX);
     if (peerX25519Key == NULL) {
-        WOLFSSL_MSG("PeerEccKey Memory error");
+        CI_MSG("PeerEccKey Memory error");
         return MEMORY_ERROR;
     }
     ret = wc_curve25519_init(peerX25519Key);
@@ -8303,15 +8303,15 @@ static int TLSX_KeyShare_ProcessX25519(WOLFSSL* ssl,
         XFREE(peerX25519Key, ssl->heap, DYNAMIC_TYPE_TLSX);
         return ret;
     }
-#ifdef WOLFSSL_DEBUG_TLS
-    WOLFSSL_MSG("Peer Curve25519 Key");
-    WOLFSSL_BUFFER(keyShareEntry->ke, keyShareEntry->keLen);
+#ifdef CI_DEBUG_TLS
+    CI_MSG("Peer Curve25519 Key");
+    CI_BUFFER(keyShareEntry->ke, keyShareEntry->keLen);
 #endif
 
     if (wc_curve25519_check_public(keyShareEntry->ke, keyShareEntry->keLen,
                                                   EC25519_LITTLE_ENDIAN) != 0) {
         ret = ECC_PEERKEY_ERROR;
-        WOLFSSL_ERROR_VERBOSE(ret);
+        CI_ERROR_VERBOSE(ret);
     }
 
     if (ret == 0) {
@@ -8319,7 +8319,7 @@ static int TLSX_KeyShare_ProcessX25519(WOLFSSL* ssl,
                                             keyShareEntry->keLen, peerX25519Key,
                                             EC25519_LITTLE_ENDIAN) != 0) {
             ret = ECC_PEERKEY_ERROR;
-            WOLFSSL_ERROR_VERBOSE(ret);
+            CI_ERROR_VERBOSE(ret);
         }
     }
 
@@ -8344,7 +8344,7 @@ static int TLSX_KeyShare_ProcessX25519(WOLFSSL* ssl,
     (void)keyShareEntry;
 
     ret = PEER_KEY_ERROR;
-    WOLFSSL_ERROR_VERBOSE(ret);
+    CI_ERROR_VERBOSE(ret);
 #endif /* HAVE_CURVE25519 */
 
     return ret;
@@ -8356,7 +8356,7 @@ static int TLSX_KeyShare_ProcessX25519(WOLFSSL* ssl,
  * keyShareEntry  The key share entry object to use to calculate shared secret.
  * returns 0 on success and other values indicate failure.
  */
-static int TLSX_KeyShare_ProcessX448(WOLFSSL* ssl, KeyShareEntry* keyShareEntry)
+static int TLSX_KeyShare_ProcessX448(CI* ssl, KeyShareEntry* keyShareEntry)
 {
     int ret;
 
@@ -8375,7 +8375,7 @@ static int TLSX_KeyShare_ProcessX448(WOLFSSL* ssl, KeyShareEntry* keyShareEntry)
     peerX448Key = (curve448_key*)XMALLOC(sizeof(curve448_key), ssl->heap,
                                                              DYNAMIC_TYPE_TLSX);
     if (peerX448Key == NULL) {
-        WOLFSSL_MSG("PeerEccKey Memory error");
+        CI_MSG("PeerEccKey Memory error");
         return MEMORY_ERROR;
     }
     ret = wc_curve448_init(peerX448Key);
@@ -8383,15 +8383,15 @@ static int TLSX_KeyShare_ProcessX448(WOLFSSL* ssl, KeyShareEntry* keyShareEntry)
         XFREE(peerX448Key, ssl->heap, DYNAMIC_TYPE_TLSX);
         return ret;
     }
-#ifdef WOLFSSL_DEBUG_TLS
-    WOLFSSL_MSG("Peer Curve448 Key");
-    WOLFSSL_BUFFER(keyShareEntry->ke, keyShareEntry->keLen);
+#ifdef CI_DEBUG_TLS
+    CI_MSG("Peer Curve448 Key");
+    CI_BUFFER(keyShareEntry->ke, keyShareEntry->keLen);
 #endif
 
     if (wc_curve448_check_public(keyShareEntry->ke, keyShareEntry->keLen,
                                                     EC448_LITTLE_ENDIAN) != 0) {
         ret = ECC_PEERKEY_ERROR;
-        WOLFSSL_ERROR_VERBOSE(ret);
+        CI_ERROR_VERBOSE(ret);
     }
 
     if (ret == 0) {
@@ -8399,7 +8399,7 @@ static int TLSX_KeyShare_ProcessX448(WOLFSSL* ssl, KeyShareEntry* keyShareEntry)
                                               keyShareEntry->keLen, peerX448Key,
                                               EC448_LITTLE_ENDIAN) != 0) {
             ret = ECC_PEERKEY_ERROR;
-            WOLFSSL_ERROR_VERBOSE(ret);
+            CI_ERROR_VERBOSE(ret);
         }
     }
 
@@ -8424,7 +8424,7 @@ static int TLSX_KeyShare_ProcessX448(WOLFSSL* ssl, KeyShareEntry* keyShareEntry)
     (void)keyShareEntry;
 
     ret = PEER_KEY_ERROR;
-    WOLFSSL_ERROR_VERBOSE(ret);
+    CI_ERROR_VERBOSE(ret);
 #endif /* HAVE_CURVE448 */
 
     return ret;
@@ -8436,7 +8436,7 @@ static int TLSX_KeyShare_ProcessX448(WOLFSSL* ssl, KeyShareEntry* keyShareEntry)
  * keyShareEntry  The key share entry object to use to calculate shared secret.
  * returns 0 on success and other values indicate failure.
  */
-static int TLSX_KeyShare_ProcessEcc(WOLFSSL* ssl, KeyShareEntry* keyShareEntry)
+static int TLSX_KeyShare_ProcessEcc(CI* ssl, KeyShareEntry* keyShareEntry)
 {
     int ret = 0;
 #ifdef HAVE_ECC
@@ -8447,48 +8447,48 @@ static int TLSX_KeyShare_ProcessEcc(WOLFSSL* ssl, KeyShareEntry* keyShareEntry)
     switch (keyShareEntry->group) {
     #if (!defined(NO_ECC256)  || defined(HAVE_ALL_CURVES)) && ECC_MIN_KEY_SZ <= 256
         #ifndef NO_ECC_SECP
-        case WOLFSSL_ECC_SECP256R1:
+        case CI_ECC_SECP256R1:
             curveId = ECC_SECP256R1;
             break;
         #endif /* !NO_ECC_SECP */
-        #ifdef WOLFSSL_SM2
-        case WOLFSSL_ECC_SM2P256V1:
+        #ifdef CI_SM2
+        case CI_ECC_SM2P256V1:
             curveId = ECC_SM2P256V1;
             break;
         #endif
     #endif
     #if (defined(HAVE_ECC384) || defined(HAVE_ALL_CURVES)) && ECC_MIN_KEY_SZ <= 384
         #ifndef NO_ECC_SECP
-        case WOLFSSL_ECC_SECP384R1:
+        case CI_ECC_SECP384R1:
             curveId = ECC_SECP384R1;
             break;
         #endif /* !NO_ECC_SECP */
     #endif
     #if (defined(HAVE_ECC521) || defined(HAVE_ALL_CURVES)) && ECC_MIN_KEY_SZ <= 521
         #ifndef NO_ECC_SECP
-        case WOLFSSL_ECC_SECP521R1:
+        case CI_ECC_SECP521R1:
             curveId = ECC_SECP521R1;
             break;
         #endif /* !NO_ECC_SECP */
     #endif
     #if defined(HAVE_X448) && ECC_MIN_KEY_SZ <= 448
-        case WOLFSSL_ECC_X448:
+        case CI_ECC_X448:
             curveId = ECC_X448;
             break;
     #endif
         default:
             /* unsupported curve */
-            WOLFSSL_ERROR_VERBOSE(ECC_PEERKEY_ERROR);
+            CI_ERROR_VERBOSE(ECC_PEERKEY_ERROR);
             return ECC_PEERKEY_ERROR;
     }
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     if (keyShareEntry->lastRet == 0) /* don't enter here if WC_PENDING_E */
 #endif
     {
-    #ifdef WOLFSSL_DEBUG_TLS
-        WOLFSSL_MSG("Peer ECC Key");
-        WOLFSSL_BUFFER(keyShareEntry->ke, keyShareEntry->keLen);
+    #ifdef CI_DEBUG_TLS
+        CI_MSG("Peer ECC Key");
+        CI_BUFFER(keyShareEntry->ke, keyShareEntry->keLen);
     #endif
 
         if (ssl->peerEccKey != NULL) {
@@ -8496,7 +8496,7 @@ static int TLSX_KeyShare_ProcessEcc(WOLFSSL* ssl, KeyShareEntry* keyShareEntry)
             XFREE(ssl->peerEccKey, ssl->heap, DYNAMIC_TYPE_ECC);
             ssl->peerEccKeyPresent = 0;
         }
-#if defined(WOLFSSL_RENESAS_TSIP_TLS)
+#if defined(CI_RENESAS_TSIP_TLS)
         ret = tsip_Tls13GenSharedSecret(ssl, keyShareEntry);
         if (ret != WC_NO_ERR_TRACE(CRYPTOCB_UNAVAILABLE)) {
             return ret;
@@ -8507,7 +8507,7 @@ static int TLSX_KeyShare_ProcessEcc(WOLFSSL* ssl, KeyShareEntry* keyShareEntry)
         ssl->peerEccKey = (ecc_key*)XMALLOC(sizeof(ecc_key), ssl->heap,
                                             DYNAMIC_TYPE_ECC);
         if (ssl->peerEccKey == NULL) {
-            WOLFSSL_MSG("PeerEccKey Memory error");
+            CI_MSG("PeerEccKey Memory error");
             ret = MEMORY_ERROR;
         }
 
@@ -8521,7 +8521,7 @@ static int TLSX_KeyShare_ProcessEcc(WOLFSSL* ssl, KeyShareEntry* keyShareEntry)
                                 ssl->peerEccKey, curveId);
             if (ret != 0) {
                 ret = ECC_PEERKEY_ERROR;
-                WOLFSSL_ERROR_VERBOSE(ret);
+                CI_ERROR_VERBOSE(ret);
             }
         }
 
@@ -8539,7 +8539,7 @@ static int TLSX_KeyShare_ProcessEcc(WOLFSSL* ssl, KeyShareEntry* keyShareEntry)
             ssl->arrays->preMasterSecret, &ssl->arrays->preMasterSz,
             ssl->options.side
         );
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
         if (ret == WC_NO_ERR_TRACE(WC_PENDING_E))
             return ret;
     #endif
@@ -8568,20 +8568,20 @@ static int TLSX_KeyShare_ProcessEcc(WOLFSSL* ssl, KeyShareEntry* keyShareEntry)
     (void)keyShareEntry;
 
     ret = PEER_KEY_ERROR;
-    WOLFSSL_ERROR_VERBOSE(ret);
+    CI_ERROR_VERBOSE(ret);
 #endif /* HAVE_ECC */
 
     return ret;
 }
 
-#ifdef WOLFSSL_HAVE_KYBER
+#ifdef CI_HAVE_KYBER
 /* Process the Kyber key share extension on the client side.
  *
  * ssl            The SSL/TLS object.
  * keyShareEntry  The key share entry object to use to calculate shared secret.
  * returns 0 on success and other values indicate failure.
  */
-static int TLSX_KeyShare_ProcessPqc(WOLFSSL* ssl, KeyShareEntry* keyShareEntry)
+static int TLSX_KeyShare_ProcessPqc(CI* ssl, KeyShareEntry* keyShareEntry)
 {
     int      ret = 0;
     int      type;
@@ -8597,16 +8597,16 @@ static int TLSX_KeyShare_ProcessPqc(WOLFSSL* ssl, KeyShareEntry* keyShareEntry)
     word32   ssSz = 0;
 
     if (keyShareEntry->ke == NULL) {
-        WOLFSSL_MSG("Invalid OQS algorithm specified.");
+        CI_MSG("Invalid OQS algorithm specified.");
         return BAD_FUNC_ARG;
     }
 
-    if (ssl->options.side == WOLFSSL_SERVER_END) {
+    if (ssl->options.side == CI_SERVER_END) {
         /* I am the server, the shared secret has already been generated and
          * is in keyShareEntry->ke; copy it to the pre-master secret
          * pre-allocated buffer. */
         if (keyShareEntry->keLen > ENCRYPT_LEN) {
-            WOLFSSL_MSG("shared secret is too long.");
+            CI_MSG("shared secret is too long.");
             return LENGTH_ERROR;
         }
 
@@ -8624,21 +8624,21 @@ static int TLSX_KeyShare_ProcessPqc(WOLFSSL* ssl, KeyShareEntry* keyShareEntry)
 
     ret = wc_ecc_init_ex(&eccpubkey, ssl->heap, ssl->devId);
     if (ret != 0) {
-        WOLFSSL_MSG("Memory allocation error.");
+        CI_MSG("Memory allocation error.");
         return MEMORY_E;
     }
 
     ret = kyber_id2type(oqs_group, &type);
     if (ret != 0) {
         wc_ecc_free(&eccpubkey);
-        WOLFSSL_MSG("Invalid OQS algorithm specified.");
+        CI_MSG("Invalid OQS algorithm specified.");
         return BAD_FUNC_ARG;
     }
 
     ret = wc_KyberKey_Init(type, kem, ssl->heap, ssl->devId);
     if (ret != 0) {
         wc_ecc_free(&eccpubkey);
-        WOLFSSL_MSG("Error creating Kyber KEM");
+        CI_MSG("Error creating Kyber KEM");
         return MEMORY_E;
     }
 
@@ -8648,15 +8648,15 @@ static int TLSX_KeyShare_ProcessPqc(WOLFSSL* ssl, KeyShareEntry* keyShareEntry)
     if (ret == 0) {
         sharedSecretLen = ssSz;
         switch (ecc_group) {
-        case WOLFSSL_ECC_SECP256R1:
+        case CI_ECC_SECP256R1:
             sharedSecretLen += 32;
             outlen = 32;
             break;
-        case WOLFSSL_ECC_SECP384R1:
+        case CI_ECC_SECP384R1:
             sharedSecretLen += 48;
             outlen = 48;
             break;
-        case WOLFSSL_ECC_SECP521R1:
+        case CI_ECC_SECP521R1:
             sharedSecretLen += 66;
             outlen = 66;
             break;
@@ -8668,7 +8668,7 @@ static int TLSX_KeyShare_ProcessPqc(WOLFSSL* ssl, KeyShareEntry* keyShareEntry)
         sharedSecret = (byte*)XMALLOC(sharedSecretLen, ssl->heap,
                                       DYNAMIC_TYPE_TLSX);
         if (sharedSecret == NULL) {
-            WOLFSSL_MSG("Memory allocation error.");
+            CI_MSG("Memory allocation error.");
             ret = MEMORY_E;
         }
     }
@@ -8685,7 +8685,7 @@ static int TLSX_KeyShare_ProcessPqc(WOLFSSL* ssl, KeyShareEntry* keyShareEntry)
         ret = wc_KyberKey_Decapsulate(kem, sharedSecret + outlen,
             keyShareEntry->ke + keyShareEntry->keLen - ctSz, ctSz);
         if (ret != 0) {
-            WOLFSSL_MSG("wc_KyberKey decapsulation failure.");
+            CI_MSG("wc_KyberKey decapsulation failure.");
             ret = BAD_FUNC_ARG;
         }
     }
@@ -8697,7 +8697,7 @@ static int TLSX_KeyShare_ProcessPqc(WOLFSSL* ssl, KeyShareEntry* keyShareEntry)
                                      keyShareEntry->keLen - ctSz,
                                      &eccpubkey);
             if (ret != 0) {
-                WOLFSSL_MSG("ECC Public key import error.");
+                CI_MSG("ECC Public key import error.");
             }
         }
 
@@ -8707,7 +8707,7 @@ static int TLSX_KeyShare_ProcessPqc(WOLFSSL* ssl, KeyShareEntry* keyShareEntry)
         if (ret == 0) {
             ret = wc_ecc_set_rng((ecc_key *)keyShareEntry->key, ssl->rng);
             if (ret != 0) {
-                WOLFSSL_MSG("Failure to set the ECC private key RNG.");
+                CI_MSG("Failure to set the ECC private key RNG.");
             }
         }
 #endif
@@ -8718,13 +8718,13 @@ static int TLSX_KeyShare_ProcessPqc(WOLFSSL* ssl, KeyShareEntry* keyShareEntry)
                 &eccpubkey, sharedSecret, &outlen);
             PRIVATE_KEY_LOCK();
             if (outlen != sharedSecretLen - ssSz) {
-                WOLFSSL_MSG("ECC shared secret derivation error.");
+                CI_MSG("ECC shared secret derivation error.");
                 ret = BAD_FUNC_ARG;
             }
         }
     }
     if ((ret == 0) && (sharedSecretLen > ENCRYPT_LEN)) {
-        WOLFSSL_MSG("shared secret is too long.");
+        CI_MSG("shared secret is too long.");
         ret = LENGTH_ERROR;
     }
 
@@ -8743,7 +8743,7 @@ static int TLSX_KeyShare_ProcessPqc(WOLFSSL* ssl, KeyShareEntry* keyShareEntry)
     wc_KyberKey_Free(kem);
     return ret;
 }
-#endif /* WOLFSSL_HAVE_KYBER */
+#endif /* CI_HAVE_KYBER */
 
 /* Process the key share extension on the client side.
  *
@@ -8751,7 +8751,7 @@ static int TLSX_KeyShare_ProcessPqc(WOLFSSL* ssl, KeyShareEntry* keyShareEntry)
  * keyShareEntry  The key share entry object to use to calculate shared secret.
  * returns 0 on success and other values indicate failure.
  */
-static int TLSX_KeyShare_Process(WOLFSSL* ssl, KeyShareEntry* keyShareEntry)
+static int TLSX_KeyShare_Process(CI* ssl, KeyShareEntry* keyShareEntry)
 {
     int ret;
 
@@ -8763,26 +8763,26 @@ static int TLSX_KeyShare_Process(WOLFSSL* ssl, KeyShareEntry* keyShareEntry)
         ssl->arrays->preMasterSz = ENCRYPT_LEN;
 
     /* Use Key Share Data from server. */
-    if (WOLFSSL_NAMED_GROUP_IS_FFHDE(keyShareEntry->group))
+    if (CI_NAMED_GROUP_IS_FFHDE(keyShareEntry->group))
         ret = TLSX_KeyShare_ProcessDh(ssl, keyShareEntry);
-    else if (keyShareEntry->group == WOLFSSL_ECC_X25519)
+    else if (keyShareEntry->group == CI_ECC_X25519)
         ret = TLSX_KeyShare_ProcessX25519(ssl, keyShareEntry);
-    else if (keyShareEntry->group == WOLFSSL_ECC_X448)
+    else if (keyShareEntry->group == CI_ECC_X448)
         ret = TLSX_KeyShare_ProcessX448(ssl, keyShareEntry);
-#ifdef WOLFSSL_HAVE_KYBER
-    else if (WOLFSSL_NAMED_GROUP_IS_PQC(keyShareEntry->group))
+#ifdef CI_HAVE_KYBER
+    else if (CI_NAMED_GROUP_IS_PQC(keyShareEntry->group))
         ret = TLSX_KeyShare_ProcessPqc(ssl, keyShareEntry);
 #endif
     else
         ret = TLSX_KeyShare_ProcessEcc(ssl, keyShareEntry);
 
-#ifdef WOLFSSL_DEBUG_TLS
+#ifdef CI_DEBUG_TLS
     if (ret == 0) {
-        WOLFSSL_MSG("KE Secret");
-        WOLFSSL_BUFFER(ssl->arrays->preMasterSecret, ssl->arrays->preMasterSz);
+        CI_MSG("KE Secret");
+        CI_BUFFER(ssl->arrays->preMasterSecret, ssl->arrays->preMasterSz);
     }
 #endif
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     keyShareEntry->lastRet = ret;
 #endif
 
@@ -8798,7 +8798,7 @@ static int TLSX_KeyShare_Process(WOLFSSL* ssl, KeyShareEntry* keyShareEntry)
  * returns a positive number to indicate amount of data parsed and a negative
  * number on error.
  */
-static int TLSX_KeyShareEntry_Parse(const WOLFSSL* ssl, const byte* input,
+static int TLSX_KeyShareEntry_Parse(const CI* ssl, const byte* input,
             word16 length, KeyShareEntry **kse, TLSX** extensions)
 {
     int    ret;
@@ -8820,9 +8820,9 @@ static int TLSX_KeyShareEntry_Parse(const WOLFSSL* ssl, const byte* input,
     if (keLen > length - offset)
         return BUFFER_ERROR;
 
-#ifdef WOLFSSL_HAVE_KYBER
-    if (WOLFSSL_NAMED_GROUP_IS_PQC(group) &&
-        ssl->options.side == WOLFSSL_SERVER_END) {
+#ifdef CI_HAVE_KYBER
+    if (CI_NAMED_GROUP_IS_PQC(group) &&
+        ssl->options.side == CI_SERVER_END) {
         /* For KEMs, the public key is not stored. Casting away const because
          * we know for KEMs, it will be read-only.*/
         ke = (byte *)&input[offset];
@@ -8855,7 +8855,7 @@ static int TLSX_KeyShareEntry_Parse(const WOLFSSL* ssl, const byte* input,
  * name   Group name to match.
  * returns 1 when the extension has the group name and 0 otherwise.
  */
-static int TLSX_KeyShare_Find(WOLFSSL* ssl, word16 group)
+static int TLSX_KeyShare_Find(CI* ssl, word16 group)
 {
     TLSX*          extension;
     KeyShareEntry* list;
@@ -8884,7 +8884,7 @@ static int TLSX_KeyShare_Find(WOLFSSL* ssl, word16 group)
  * name  The group name to match.
  * returns 1 when the extension has the group name and 0 otherwise.
  */
-static int TLSX_SupportedGroups_Find(const WOLFSSL* ssl, word16 name,
+static int TLSX_SupportedGroups_Find(const CI* ssl, word16 name,
                                      TLSX* extensions)
 {
 #ifdef HAVE_SUPPORTED_CURVES
@@ -8910,7 +8910,7 @@ static int TLSX_SupportedGroups_Find(const WOLFSSL* ssl, word16 name,
     return 0;
 }
 
-int TLSX_KeyShare_Parse_ClientHello(const WOLFSSL* ssl,
+int TLSX_KeyShare_Parse_ClientHello(const CI* ssl,
         const byte* input, word16 length, TLSX** extensions)
 {
     int ret;
@@ -8959,7 +8959,7 @@ int TLSX_KeyShare_Parse_ClientHello(const WOLFSSL* ssl,
  * msgType  The type of the message this extension is being parsed from.
  * returns 0 on success and other values indicate failure.
  */
-int TLSX_KeyShare_Parse(WOLFSSL* ssl, const byte* input, word16 length,
+int TLSX_KeyShare_Parse(CI* ssl, const byte* input, word16 length,
                                byte msgType)
 {
     int ret = 0;
@@ -8981,13 +8981,13 @@ int TLSX_KeyShare_Parse(WOLFSSL* ssl, const byte* input, word16 length,
 
         /* Check the selected group was supported by ClientHello extensions. */
         if (!TLSX_SupportedGroups_Find(ssl, group, ssl->extensions)) {
-            WOLFSSL_ERROR_VERBOSE(BAD_KEY_SHARE_DATA);
+            CI_ERROR_VERBOSE(BAD_KEY_SHARE_DATA);
             return BAD_KEY_SHARE_DATA;
         }
 
         /* Check if the group was sent. */
         if (!TLSX_KeyShare_Find(ssl, group)) {
-            WOLFSSL_ERROR_VERBOSE(BAD_KEY_SHARE_DATA);
+            CI_ERROR_VERBOSE(BAD_KEY_SHARE_DATA);
             return BAD_KEY_SHARE_DATA;
         }
 
@@ -8999,11 +8999,11 @@ int TLSX_KeyShare_Parse(WOLFSSL* ssl, const byte* input, word16 length,
 
         /* Not in list sent if there isn't a private key. */
         if (keyShareEntry == NULL || (keyShareEntry->key == NULL
-        #if !defined(NO_DH) || defined(WOLFSSL_HAVE_KYBER)
+        #if !defined(NO_DH) || defined(CI_HAVE_KYBER)
             && keyShareEntry->privKey == NULL
         #endif
         )) {
-            WOLFSSL_ERROR_VERBOSE(BAD_KEY_SHARE_DATA);
+            CI_ERROR_VERBOSE(BAD_KEY_SHARE_DATA);
             return BAD_KEY_SHARE_DATA;
         }
 
@@ -9019,20 +9019,20 @@ int TLSX_KeyShare_Parse(WOLFSSL* ssl, const byte* input, word16 length,
         /* The data is the named group the server wants to use. */
         ato16(input, &group);
 
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
         /* only perform find and clear TLSX if not returning from async */
         if (ssl->error != WC_NO_ERR_TRACE(WC_PENDING_E))
     #endif
         {
             /* Check the selected group was supported by ClientHello extensions. */
             if (!TLSX_SupportedGroups_Find(ssl, group, ssl->extensions)) {
-                WOLFSSL_ERROR_VERBOSE(BAD_KEY_SHARE_DATA);
+                CI_ERROR_VERBOSE(BAD_KEY_SHARE_DATA);
                 return BAD_KEY_SHARE_DATA;
             }
 
             /* Check if the group was sent. */
             if (TLSX_KeyShare_Find(ssl, group)) {
-                WOLFSSL_ERROR_VERBOSE(BAD_KEY_SHARE_DATA);
+                CI_ERROR_VERBOSE(BAD_KEY_SHARE_DATA);
                 return BAD_KEY_SHARE_DATA;
             }
 
@@ -9048,7 +9048,7 @@ int TLSX_KeyShare_Parse(WOLFSSL* ssl, const byte* input, word16 length,
     }
     else {
         /* Not a message type that is allowed to have this extension. */
-        WOLFSSL_ERROR_VERBOSE(SANITY_MSG_E);
+        CI_ERROR_VERBOSE(SANITY_MSG_E);
         return SANITY_MSG_E;
     }
 
@@ -9091,8 +9091,8 @@ static int TLSX_KeyShare_New(KeyShareEntry** list, int group, void *heap,
     return 0;
 }
 
-#ifdef WOLFSSL_HAVE_KYBER
-static int server_generate_pqc_ciphertext(WOLFSSL* ssl,
+#ifdef CI_HAVE_KYBER
+static int server_generate_pqc_ciphertext(CI* ssl,
     KeyShareEntry* keyShareEntry, byte* data, word16 len)
 {
     /* I am the server. The data parameter is the client's public key. I need
@@ -9117,20 +9117,20 @@ static int server_generate_pqc_ciphertext(WOLFSSL* ssl,
     findEccPqc(&ecc_group, &oqs_group, keyShareEntry->group);
     ret = kyber_id2type(oqs_group, &type);
     if (ret != 0) {
-        WOLFSSL_MSG("Invalid Kyber algorithm specified.");
+        CI_MSG("Invalid Kyber algorithm specified.");
         return BAD_FUNC_ARG;
     }
 
     ret = wc_ecc_init_ex(&eccpubkey, ssl->heap, ssl->devId);
     if (ret != 0) {
-        WOLFSSL_MSG("Could not do ECC public key initialization.");
+        CI_MSG("Could not do ECC public key initialization.");
         return MEMORY_E;
     }
 
     ret = wc_KyberKey_Init(type, kem, ssl->heap, ssl->devId);
     if (ret != 0) {
         wc_ecc_free(&eccpubkey);
-        WOLFSSL_MSG("Error creating Kyber KEM");
+        CI_MSG("Error creating Kyber KEM");
         return MEMORY_E;
     }
 
@@ -9138,7 +9138,7 @@ static int server_generate_pqc_ciphertext(WOLFSSL* ssl,
         ecc_kse = (KeyShareEntry*)XMALLOC(sizeof(*ecc_kse), ssl->heap,
             DYNAMIC_TYPE_TLSX);
         if (ecc_kse == NULL) {
-            WOLFSSL_MSG("ecc_kse memory allocation failure");
+            CI_MSG("ecc_kse memory allocation failure");
             ret = MEMORY_ERROR;
         }
     }
@@ -9164,7 +9164,7 @@ static int server_generate_pqc_ciphertext(WOLFSSL* ssl,
     }
 
     if (ret == 0 && len != pubSz + ecc_kse->pubKeyLen) {
-        WOLFSSL_MSG("Invalid public key.");
+        CI_MSG("Invalid public key.");
         ret = BAD_FUNC_ARG;
     }
 
@@ -9175,7 +9175,7 @@ static int server_generate_pqc_ciphertext(WOLFSSL* ssl,
             DYNAMIC_TYPE_TLSX);
 
         if (sharedSecret == NULL || ciphertext == NULL) {
-            WOLFSSL_MSG("Ciphertext/shared secret memory allocation failure.");
+            CI_MSG("Ciphertext/shared secret memory allocation failure.");
             ret = MEMORY_E;
         }
     }
@@ -9185,7 +9185,7 @@ static int server_generate_pqc_ciphertext(WOLFSSL* ssl,
             /* Point is validated by import function. */
             ret = wc_ecc_import_x963(data, len - pubSz, &eccpubkey);
             if (ret != 0) {
-                WOLFSSL_MSG("Bad ECC public key.");
+                CI_MSG("Bad ECC public key.");
             }
         }
 
@@ -9205,7 +9205,7 @@ static int server_generate_pqc_ciphertext(WOLFSSL* ssl,
                                        &outlen);
             PRIVATE_KEY_LOCK();
             if (outlen != ecc_kse->keyLen) {
-                WOLFSSL_MSG("Data length mismatch.");
+                CI_MSG("Data length mismatch.");
                 ret = BAD_FUNC_ARG;
             }
         }
@@ -9219,7 +9219,7 @@ static int server_generate_pqc_ciphertext(WOLFSSL* ssl,
         ret = wc_KyberKey_Encapsulate(kem, ciphertext + ecc_kse->pubKeyLen,
             sharedSecret + outlen, ssl->rng);
         if (ret != 0) {
-            WOLFSSL_MSG("wc_KyberKey encapsulation failure.");
+            CI_MSG("wc_KyberKey encapsulation failure.");
         }
     }
 
@@ -9238,7 +9238,7 @@ static int server_generate_pqc_ciphertext(WOLFSSL* ssl,
         keyShareEntry->pubKeyLen = (word32)(ecc_kse->pubKeyLen + ctSz);
         ciphertext = NULL;
 
-        /* Set namedGroup so wolfSSL_get_curve_name() can function properly on
+        /* Set namedGroup so cI_get_curve_name() can function properly on
          * the server side. */
         ssl->namedGroup = keyShareEntry->group;
     }
@@ -9252,7 +9252,7 @@ static int server_generate_pqc_ciphertext(WOLFSSL* ssl,
     wc_KyberKey_Free(kem);
     return ret;
 }
-#endif /* WOLFSSL_HAVE_KYBER */
+#endif /* CI_HAVE_KYBER */
 
 /* Use the data to create a new key share object in the extensions.
  *
@@ -9263,7 +9263,7 @@ static int server_generate_pqc_ciphertext(WOLFSSL* ssl,
  * kse    The new key share entry object.
  * returns 0 on success and other values indicate failure.
  */
-int TLSX_KeyShare_Use(const WOLFSSL* ssl, word16 group, word16 len, byte* data,
+int TLSX_KeyShare_Use(const CI* ssl, word16 group, word16 len, byte* data,
                       KeyShareEntry **kse, TLSX** extensions)
 {
     int            ret = 0;
@@ -9301,10 +9301,10 @@ int TLSX_KeyShare_Use(const WOLFSSL* ssl, word16 group, word16 len, byte* data,
     }
 
 
-#ifdef WOLFSSL_HAVE_KYBER
-    if (WOLFSSL_NAMED_GROUP_IS_PQC(group) &&
-        ssl->options.side == WOLFSSL_SERVER_END) {
-        ret = server_generate_pqc_ciphertext((WOLFSSL*)ssl, keyShareEntry, data,
+#ifdef CI_HAVE_KYBER
+    if (CI_NAMED_GROUP_IS_PQC(group) &&
+        ssl->options.side == CI_SERVER_END) {
+        ret = server_generate_pqc_ciphertext((CI*)ssl, keyShareEntry, data,
                                              len);
         if (ret != 0)
             return ret;
@@ -9323,7 +9323,7 @@ int TLSX_KeyShare_Use(const WOLFSSL* ssl, word16 group, word16 len, byte* data,
          * minimal but would require an extensive redesign to refactor. Also
          * this path shouldn't be taken when parsing a ClientHello in stateless
          * mode. */
-        ret = TLSX_KeyShare_GenKey((WOLFSSL*)ssl, keyShareEntry);
+        ret = TLSX_KeyShare_GenKey((CI*)ssl, keyShareEntry);
         if (ret != 0)
             return ret;
     }
@@ -9339,7 +9339,7 @@ int TLSX_KeyShare_Use(const WOLFSSL* ssl, word16 group, word16 len, byte* data,
  * ssl  The SSL/TLS object.
  * returns 0 on success and other values indicate failure.
  */
-int TLSX_KeyShare_Empty(WOLFSSL* ssl)
+int TLSX_KeyShare_Empty(CI* ssl)
 {
     int   ret = 0;
     TLSX* extension;
@@ -9367,129 +9367,129 @@ static int TLSX_KeyShare_IsSupported(int namedGroup)
 {
     switch (namedGroup) {
     #ifdef HAVE_FFDHE_2048
-        case WOLFSSL_FFDHE_2048:
+        case CI_FFDHE_2048:
             break;
     #endif
     #ifdef HAVE_FFDHE_3072
-        case WOLFSSL_FFDHE_3072:
+        case CI_FFDHE_3072:
             break;
     #endif
     #ifdef HAVE_FFDHE_4096
-        case WOLFSSL_FFDHE_4096:
+        case CI_FFDHE_4096:
             break;
     #endif
     #ifdef HAVE_FFDHE_6144
-        case WOLFSSL_FFDHE_6144:
+        case CI_FFDHE_6144:
             break;
     #endif
     #ifdef HAVE_FFDHE_8192
-        case WOLFSSL_FFDHE_8192:
+        case CI_FFDHE_8192:
             break;
     #endif
     #if (!defined(NO_ECC256)  || defined(HAVE_ALL_CURVES)) && ECC_MIN_KEY_SZ <= 256
         #ifdef HAVE_ECC_KOBLITZ
-        case WOLFSSL_ECC_SECP256K1:
+        case CI_ECC_SECP256K1:
             break;
         #endif
         #ifndef NO_ECC_SECP
-        case WOLFSSL_ECC_SECP256R1:
+        case CI_ECC_SECP256R1:
             break;
         #endif /* !NO_ECC_SECP */
         #ifdef HAVE_ECC_BRAINPOOL
-        case WOLFSSL_ECC_BRAINPOOLP256R1:
+        case CI_ECC_BRAINPOOLP256R1:
             break;
         #endif
-        #ifdef WOLFSSL_SM2
-        case WOLFSSL_ECC_SM2P256V1:
+        #ifdef CI_SM2
+        case CI_ECC_SM2P256V1:
             break;
-        #endif /* WOLFSSL_SM2 */
+        #endif /* CI_SM2 */
     #endif
     #if defined(HAVE_CURVE25519) && ECC_MIN_KEY_SZ <= 256
-        case WOLFSSL_ECC_X25519:
+        case CI_ECC_X25519:
             break;
     #endif
     #if defined(HAVE_CURVE448) && ECC_MIN_KEY_SZ <= 448
-        case WOLFSSL_ECC_X448:
+        case CI_ECC_X448:
             break;
     #endif
     #if (defined(HAVE_ECC384) || defined(HAVE_ALL_CURVES)) && ECC_MIN_KEY_SZ <= 384
         #ifndef NO_ECC_SECP
-        case WOLFSSL_ECC_SECP384R1:
+        case CI_ECC_SECP384R1:
             break;
         #endif /* !NO_ECC_SECP */
         #ifdef HAVE_ECC_BRAINPOOL
-        case WOLFSSL_ECC_BRAINPOOLP384R1:
+        case CI_ECC_BRAINPOOLP384R1:
             break;
         #endif
     #endif
     #if (defined(HAVE_ECC521) || defined(HAVE_ALL_CURVES)) && ECC_MIN_KEY_SZ <= 521
         #ifndef NO_ECC_SECP
-        case WOLFSSL_ECC_SECP521R1:
+        case CI_ECC_SECP521R1:
             break;
         #endif /* !NO_ECC_SECP */
     #endif
     #if (defined(HAVE_ECC160) || defined(HAVE_ALL_CURVES)) && ECC_MIN_KEY_SZ <= 160
         #ifdef HAVE_ECC_KOBLITZ
-        case WOLFSSL_ECC_SECP160K1:
+        case CI_ECC_SECP160K1:
             break;
         #endif
         #ifndef NO_ECC_SECP
-        case WOLFSSL_ECC_SECP160R1:
+        case CI_ECC_SECP160R1:
             break;
         #endif
         #ifdef HAVE_ECC_SECPR2
-        case WOLFSSL_ECC_SECP160R2:
+        case CI_ECC_SECP160R2:
             break;
         #endif
     #endif
     #if (defined(HAVE_ECC192) || defined(HAVE_ALL_CURVES)) && ECC_MIN_KEY_SZ <= 192
         #ifdef HAVE_ECC_KOBLITZ
-        case WOLFSSL_ECC_SECP192K1:
+        case CI_ECC_SECP192K1:
             break;
         #endif
         #ifndef NO_ECC_SECP
-        case WOLFSSL_ECC_SECP192R1:
+        case CI_ECC_SECP192R1:
             break;
         #endif
     #endif
     #if (defined(HAVE_ECC224) || defined(HAVE_ALL_CURVES)) && ECC_MIN_KEY_SZ <= 224
         #ifdef HAVE_ECC_KOBLITZ
-        case WOLFSSL_ECC_SECP224K1:
+        case CI_ECC_SECP224K1:
             break;
         #endif
         #ifndef NO_ECC_SECP
-        case WOLFSSL_ECC_SECP224R1:
+        case CI_ECC_SECP224R1:
             break;
         #endif
     #endif
     #if (defined(HAVE_ECC512) || defined(HAVE_ALL_CURVES)) && ECC_MIN_KEY_SZ <= 512
         #ifdef HAVE_ECC_BRAINPOOL
-        case WOLFSSL_ECC_BRAINPOOLP512R1:
+        case CI_ECC_BRAINPOOLP512R1:
             break;
         #endif
     #endif
-#ifdef WOLFSSL_HAVE_KYBER
-    #ifdef WOLFSSL_WC_KYBER
-        #ifdef WOLFSSL_KYBER512
-            case WOLFSSL_KYBER_LEVEL1:
-            case WOLFSSL_P256_KYBER_LEVEL1:
+#ifdef CI_HAVE_KYBER
+    #ifdef CI_WC_KYBER
+        #ifdef CI_KYBER512
+            case CI_KYBER_LEVEL1:
+            case CI_P256_KYBER_LEVEL1:
         #endif
-        #ifdef WOLFSSL_KYBER768
-            case WOLFSSL_KYBER_LEVEL3:
-            case WOLFSSL_P384_KYBER_LEVEL3:
+        #ifdef CI_KYBER768
+            case CI_KYBER_LEVEL3:
+            case CI_P384_KYBER_LEVEL3:
         #endif
-        #ifdef WOLFSSL_KYBER1024
-            case WOLFSSL_KYBER_LEVEL5:
-            case WOLFSSL_P521_KYBER_LEVEL5:
+        #ifdef CI_KYBER1024
+            case CI_KYBER_LEVEL5:
+            case CI_P521_KYBER_LEVEL5:
         #endif
                 break;
     #elif defined(HAVE_LIBOQS)
-        case WOLFSSL_KYBER_LEVEL1:
-        case WOLFSSL_KYBER_LEVEL3:
-        case WOLFSSL_KYBER_LEVEL5:
-        case WOLFSSL_P256_KYBER_LEVEL1:
-        case WOLFSSL_P384_KYBER_LEVEL3:
-        case WOLFSSL_P521_KYBER_LEVEL5:
+        case CI_KYBER_LEVEL1:
+        case CI_KYBER_LEVEL3:
+        case CI_KYBER_LEVEL5:
+        case CI_P256_KYBER_LEVEL1:
+        case CI_P384_KYBER_LEVEL3:
+        case CI_P521_KYBER_LEVEL5:
         {
             int ret;
             int id;
@@ -9505,7 +9505,7 @@ static int TLSX_KeyShare_IsSupported(int namedGroup)
             break;
         }
     #elif defined(HAVE_PQM4)
-        case WOLFSSL_KYBER_LEVEL1:
+        case CI_KYBER_LEVEL1:
             break;
     #endif
 #endif
@@ -9520,65 +9520,65 @@ static int TLSX_KeyShare_IsSupported(int namedGroup)
 static const word16 preferredGroup[] = {
 #if defined(HAVE_ECC) && (!defined(NO_ECC256) || \
     defined(HAVE_ALL_CURVES)) && !defined(NO_ECC_SECP) && ECC_MIN_KEY_SZ <= 256
-    WOLFSSL_ECC_SECP256R1,
-#if !defined(HAVE_FIPS) && defined(WOLFSSL_SM2)
-    WOLFSSL_ECC_SM2P256V1,
+    CI_ECC_SECP256R1,
+#if !defined(HAVE_FIPS) && defined(CI_SM2)
+    CI_ECC_SM2P256V1,
 #endif
 #endif
 #if defined(HAVE_CURVE25519) && ECC_MIN_KEY_SZ <= 256
-    WOLFSSL_ECC_X25519,
+    CI_ECC_X25519,
 #endif
 #if defined(HAVE_CURVE448) && ECC_MIN_KEY_SZ <= 448
-    WOLFSSL_ECC_X448,
+    CI_ECC_X448,
 #endif
 #if defined(HAVE_ECC) && (!defined(NO_ECC384) || \
     defined(HAVE_ALL_CURVES)) && !defined(NO_ECC_SECP) && ECC_MIN_KEY_SZ <= 384
-    WOLFSSL_ECC_SECP384R1,
+    CI_ECC_SECP384R1,
 #endif
 #if defined(HAVE_ECC) && (!defined(NO_ECC521) || \
     defined(HAVE_ALL_CURVES)) && !defined(NO_ECC_SECP) && ECC_MIN_KEY_SZ <= 521
-    WOLFSSL_ECC_SECP521R1,
+    CI_ECC_SECP521R1,
 #endif
 #if defined(HAVE_FFDHE_2048)
-    WOLFSSL_FFDHE_2048,
+    CI_FFDHE_2048,
 #endif
 #if defined(HAVE_FFDHE_3072)
-    WOLFSSL_FFDHE_3072,
+    CI_FFDHE_3072,
 #endif
 #if defined(HAVE_FFDHE_4096)
-    WOLFSSL_FFDHE_4096,
+    CI_FFDHE_4096,
 #endif
 #if defined(HAVE_FFDHE_6144)
-    WOLFSSL_FFDHE_6144,
+    CI_FFDHE_6144,
 #endif
 #if defined(HAVE_FFDHE_8192)
-    WOLFSSL_FFDHE_8192,
+    CI_FFDHE_8192,
 #endif
-#ifdef WOLFSSL_WC_KYBER
-    #ifdef WOLFSSL_KYBER512
-    WOLFSSL_KYBER_LEVEL1,
-    WOLFSSL_P256_KYBER_LEVEL1,
+#ifdef CI_WC_KYBER
+    #ifdef CI_KYBER512
+    CI_KYBER_LEVEL1,
+    CI_P256_KYBER_LEVEL1,
     #endif
-    #ifdef WOLFSSL_KYBER768
-    WOLFSSL_KYBER_LEVEL3,
-    WOLFSSL_P384_KYBER_LEVEL3,
+    #ifdef CI_KYBER768
+    CI_KYBER_LEVEL3,
+    CI_P384_KYBER_LEVEL3,
     #endif
-    #ifdef WOLFSSL_KYBER1024
-    WOLFSSL_KYBER_LEVEL5,
-    WOLFSSL_P521_KYBER_LEVEL5,
+    #ifdef CI_KYBER1024
+    CI_KYBER_LEVEL5,
+    CI_P521_KYBER_LEVEL5,
     #endif
 #elif defined(HAVE_LIBOQS)
     /* These require a runtime call to TLSX_KeyShare_IsSupported to use */
-    WOLFSSL_KYBER_LEVEL1,
-    WOLFSSL_KYBER_LEVEL3,
-    WOLFSSL_KYBER_LEVEL5,
-    WOLFSSL_P256_KYBER_LEVEL1,
-    WOLFSSL_P384_KYBER_LEVEL3,
-    WOLFSSL_P521_KYBER_LEVEL5,
+    CI_KYBER_LEVEL1,
+    CI_KYBER_LEVEL3,
+    CI_KYBER_LEVEL5,
+    CI_P256_KYBER_LEVEL1,
+    CI_P384_KYBER_LEVEL3,
+    CI_P521_KYBER_LEVEL5,
 #elif defined(HAVE_PQM4)
-    WOLFSSL_KYBER_LEVEL1,
+    CI_KYBER_LEVEL1,
 #endif
-    WOLFSSL_NAMED_GROUP_INVALID
+    CI_NAMED_GROUP_INVALID
 };
 
 #define PREFERRED_GROUP_SZ \
@@ -9593,7 +9593,7 @@ static const word16 preferredGroup[] = {
  * group  The group to check ranking for.
  * returns ranking from 0 to MAX_GROUP_COUNT-1 or -1 when group not in list.
  */
-static int TLSX_KeyShare_GroupRank(const WOLFSSL* ssl, int group)
+static int TLSX_KeyShare_GroupRank(const CI* ssl, int group)
 {
     byte i;
     const word16* groups;
@@ -9626,7 +9626,7 @@ static int TLSX_KeyShare_GroupRank(const WOLFSSL* ssl, int group)
  * returns BAD_KEY_SHARE_DATA if no supported group has a key share,
  * 0 if a supported group has a key share and other values indicate an error.
  */
-int TLSX_KeyShare_SetSupported(const WOLFSSL* ssl, TLSX** extensions)
+int TLSX_KeyShare_SetSupported(const CI* ssl, TLSX** extensions)
 {
     int             ret;
 #ifdef HAVE_SUPPORTED_CURVES
@@ -9634,7 +9634,7 @@ int TLSX_KeyShare_SetSupported(const WOLFSSL* ssl, TLSX** extensions)
     SupportedCurve* curve = NULL;
     SupportedCurve* preferredCurve = NULL;
     KeyShareEntry*  kse = NULL;
-    int             preferredRank = WOLFSSL_MAX_GROUP_COUNT;
+    int             preferredRank = CI_MAX_GROUP_COUNT;
     int             rank;
 
     extension = TLSX_Find(*extensions, TLSX_SUPPORTED_GROUPS);
@@ -9644,7 +9644,7 @@ int TLSX_KeyShare_SetSupported(const WOLFSSL* ssl, TLSX** extensions)
     for (; curve != NULL; curve = curve->next) {
         if (!TLSX_KeyShare_IsSupported(curve->name))
             continue;
-        if (wolfSSL_curve_is_disabled(ssl, curve->name))
+        if (cI_curve_is_disabled(ssl, curve->name))
             continue;
 
         rank = TLSX_KeyShare_GroupRank(ssl, curve->name);
@@ -9658,11 +9658,11 @@ int TLSX_KeyShare_SetSupported(const WOLFSSL* ssl, TLSX** extensions)
     curve = preferredCurve;
 
     if (curve == NULL) {
-        WOLFSSL_ERROR_VERBOSE(BAD_KEY_SHARE_DATA);
+        CI_ERROR_VERBOSE(BAD_KEY_SHARE_DATA);
         return BAD_KEY_SHARE_DATA;
     }
 
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
     /* Check the old key share data list. */
     extension = TLSX_Find(*extensions, TLSX_KEY_SHARE);
     if (extension != NULL) {
@@ -9670,7 +9670,7 @@ int TLSX_KeyShare_SetSupported(const WOLFSSL* ssl, TLSX** extensions)
         /* We should not be computing keys if we are only going to advertise
          * our choice here. */
         if (kse != NULL && kse->lastRet == WC_NO_ERR_TRACE(WC_PENDING_E)) {
-            WOLFSSL_ERROR_VERBOSE(BAD_KEY_SHARE_DATA);
+            CI_ERROR_VERBOSE(BAD_KEY_SHARE_DATA);
             return BAD_KEY_SHARE_DATA;
         }
     }
@@ -9693,22 +9693,22 @@ int TLSX_KeyShare_SetSupported(const WOLFSSL* ssl, TLSX** extensions)
 
     (void)ssl;
 
-    WOLFSSL_ERROR_VERBOSE(NOT_COMPILED_IN);
+    CI_ERROR_VERBOSE(NOT_COMPILED_IN);
     ret = NOT_COMPILED_IN;
 #endif
 
     return ret;
 }
 
-#ifdef WOLFSSL_DUAL_ALG_CERTS
+#ifdef CI_DUAL_ALG_CERTS
 /* Writes the CKS objects of a list in a buffer. */
-static word16 CKS_WRITE(WOLFSSL* ssl, byte* output)
+static word16 CKS_WRITE(CI* ssl, byte* output)
 {
     XMEMCPY(output, ssl->sigSpec, ssl->sigSpecSz);
     return ssl->sigSpecSz;
 }
 
-static int TLSX_UseCKS(TLSX** extensions, WOLFSSL* ssl, void* heap)
+static int TLSX_UseCKS(TLSX** extensions, CI* ssl, void* heap)
 {
     int ret = 0;
     TLSX* extension;
@@ -9727,7 +9727,7 @@ static int TLSX_UseCKS(TLSX** extensions, WOLFSSL* ssl, void* heap)
     return ret;
 }
 
-int TLSX_CKS_Set(WOLFSSL* ssl, TLSX** extensions)
+int TLSX_CKS_Set(CI* ssl, TLSX** extensions)
 {
     int ret;
     TLSX* extension;
@@ -9744,7 +9744,7 @@ int TLSX_CKS_Set(WOLFSSL* ssl, TLSX** extensions)
     return ret;
 }
 
-int TLSX_CKS_Parse(WOLFSSL* ssl, byte* input, word16 length,
+int TLSX_CKS_Parse(CI* ssl, byte* input, word16 length,
                    TLSX** extensions)
 {
     (void) extensions;
@@ -9757,12 +9757,12 @@ int TLSX_CKS_Parse(WOLFSSL* ssl, byte* input, word16 length,
     for (i = 0; i < length; i++) {
         switch (input[i])
         {
-            case WOLFSSL_CKS_SIGSPEC_NATIVE:
-            case WOLFSSL_CKS_SIGSPEC_ALTERNATIVE:
-            case WOLFSSL_CKS_SIGSPEC_BOTH:
+            case CI_CKS_SIGSPEC_NATIVE:
+            case CI_CKS_SIGSPEC_ALTERNATIVE:
+            case CI_CKS_SIGSPEC_BOTH:
                 /* These are all valid values; do nothing */
                 break;
-            case WOLFSSL_CKS_SIGSPEC_EXTERNAL:
+            case CI_CKS_SIGSPEC_EXTERNAL:
             default:
                 /* All other values (including external) are not. */
                 return BAD_FUNC_ARG;
@@ -9771,7 +9771,7 @@ int TLSX_CKS_Parse(WOLFSSL* ssl, byte* input, word16 length,
 
     /* Extension data is valid, but if we are the server and we don't have an
      * alt private key, do not respond with CKS extension. */
-    if (wolfSSL_is_server(ssl) && ssl->buffers.altKey == NULL) {
+    if (cI_is_server(ssl) && ssl->buffers.altKey == NULL) {
         ssl->sigSpec = NULL;
         ssl->sigSpecSz = 0;
         return 0;
@@ -9787,8 +9787,8 @@ int TLSX_CKS_Parse(WOLFSSL* ssl, byte* input, word16 length,
 
     /* If there is no preference set, use theirs... */
     if (ssl->sigSpec == NULL) {
-        ret = wolfSSL_UseCKS(ssl, ssl->peerSigSpec, 1);
-        if (ret == WOLFSSL_SUCCESS) {
+        ret = cI_UseCKS(ssl, ssl->peerSigSpec, 1);
+        if (ret == CI_SUCCESS) {
             ret = TLSX_UseCKS(&ssl->extensions, ssl, ssl->heap);
             TLSX_SetResponse(ssl, TLSX_CKS);
         }
@@ -9800,8 +9800,8 @@ int TLSX_CKS_Parse(WOLFSSL* ssl, byte* input, word16 length,
         for (j = 0; j < length; j++) {
             if (ssl->sigSpec[i] == input[j]) {
                 /* Got the match, set to this one. */
-                ret = wolfSSL_UseCKS(ssl, &ssl->sigSpec[i], 1);
-                if (ret == WOLFSSL_SUCCESS) {
+                ret = cI_UseCKS(ssl, &ssl->sigSpec[i], 1);
+                if (ret == CI_SUCCESS) {
                     ret = TLSX_UseCKS(&ssl->extensions, ssl, ssl->heap);
                     TLSX_SetResponse(ssl, TLSX_CKS);
                 }
@@ -9813,23 +9813,23 @@ int TLSX_CKS_Parse(WOLFSSL* ssl, byte* input, word16 length,
     /* No match found. Cannot continue. */
     return MATCH_SUITE_ERROR;
 }
-#endif /* WOLFSSL_DUAL_ALG_CERTS */
+#endif /* CI_DUAL_ALG_CERTS */
 
 /* Server side KSE processing */
-int TLSX_KeyShare_Choose(const WOLFSSL *ssl, TLSX* extensions,
+int TLSX_KeyShare_Choose(const CI *ssl, TLSX* extensions,
     byte cipherSuite0, byte cipherSuite, KeyShareEntry** kse, byte* searched)
 {
     TLSX*          extension;
     KeyShareEntry* clientKSE = NULL;
     KeyShareEntry* list = NULL;
     KeyShareEntry* preferredKSE = NULL;
-    int preferredRank = WOLFSSL_MAX_GROUP_COUNT;
+    int preferredRank = CI_MAX_GROUP_COUNT;
     int rank;
 
     (void)cipherSuite0;
     (void)cipherSuite;
 
-    if (ssl == NULL || ssl->options.side != WOLFSSL_SERVER_END)
+    if (ssl == NULL || ssl->options.side != CI_SERVER_END)
         return BAD_FUNC_ARG;
 
     *searched = 0;
@@ -9842,13 +9842,13 @@ int TLSX_KeyShare_Choose(const WOLFSSL *ssl, TLSX* extensions,
     if (extension && extension->resp == 1) {
         /* Outside of the async case this path should not be taken. */
         int ret = WC_NO_ERR_TRACE(INCOMPLETE_DATA);
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
         /* in async case make sure key generation is finalized */
         KeyShareEntry* serverKSE = (KeyShareEntry*)extension->data;
         if (serverKSE && serverKSE->lastRet == WC_NO_ERR_TRACE(WC_PENDING_E)) {
             if (ssl->options.serverState == SERVER_HELLO_RETRY_REQUEST_COMPLETE)
                 *searched = 1;
-            ret = TLSX_KeyShare_GenKey((WOLFSSL*)ssl, serverKSE);
+            ret = TLSX_KeyShare_GenKey((CI*)ssl, serverKSE);
         }
         else
     #endif
@@ -9863,15 +9863,15 @@ int TLSX_KeyShare_Choose(const WOLFSSL *ssl, TLSX* extensions,
         if (clientKSE->ke == NULL)
             continue;
 
-#ifdef WOLFSSL_SM2
+#ifdef CI_SM2
         if ((cipherSuite0 == CIPHER_BYTE) &&
             ((cipherSuite == TLS_SM4_GCM_SM3) ||
              (cipherSuite == TLS_SM4_CCM_SM3))) {
-           if (clientKSE->group != WOLFSSL_ECC_SM2P256V1) {
+           if (clientKSE->group != CI_ECC_SM2P256V1) {
                continue;
            }
         }
-        else if (clientKSE->group == WOLFSSL_ECC_SM2P256V1) {
+        else if (clientKSE->group == CI_ECC_SM2P256V1) {
            continue;
         }
 #endif
@@ -9880,15 +9880,15 @@ int TLSX_KeyShare_Choose(const WOLFSSL *ssl, TLSX* extensions,
         if (!TLSX_SupportedGroups_Find(ssl, clientKSE->group, extensions))
             continue;
 
-        if (!WOLFSSL_NAMED_GROUP_IS_FFHDE(clientKSE->group)) {
+        if (!CI_NAMED_GROUP_IS_FFHDE(clientKSE->group)) {
             /* Check max value supported. */
-            if (clientKSE->group > WOLFSSL_ECC_MAX) {
-#ifdef WOLFSSL_HAVE_KYBER
-                if (!WOLFSSL_NAMED_GROUP_IS_PQC(clientKSE->group))
+            if (clientKSE->group > CI_ECC_MAX) {
+#ifdef CI_HAVE_KYBER
+                if (!CI_NAMED_GROUP_IS_PQC(clientKSE->group))
 #endif
                     continue;
             }
-            if (wolfSSL_curve_is_disabled(ssl, clientKSE->group))
+            if (cI_curve_is_disabled(ssl, clientKSE->group))
                 continue;
         }
         if (!TLSX_KeyShare_IsSupported(clientKSE->group))
@@ -9908,14 +9908,14 @@ int TLSX_KeyShare_Choose(const WOLFSSL *ssl, TLSX* extensions,
 }
 
 /* Server side KSE processing */
-int TLSX_KeyShare_Setup(WOLFSSL *ssl, KeyShareEntry* clientKSE)
+int TLSX_KeyShare_Setup(CI *ssl, KeyShareEntry* clientKSE)
 {
     int            ret;
     TLSX*          extension;
     KeyShareEntry* serverKSE;
     KeyShareEntry* list = NULL;
 
-    if (ssl == NULL || ssl->options.side != WOLFSSL_SERVER_END)
+    if (ssl == NULL || ssl->options.side != CI_SERVER_END)
         return BAD_FUNC_ARG;
 
     extension = TLSX_Find(ssl->extensions, TLSX_KEY_SHARE);
@@ -9923,14 +9923,14 @@ int TLSX_KeyShare_Setup(WOLFSSL *ssl, KeyShareEntry* clientKSE)
         return BAD_STATE_E;
 
     if (clientKSE == NULL) {
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
         /* Not necessarily an error. The key may have already been setup. */
         if (extension != NULL && extension->resp == 1) {
             serverKSE = (KeyShareEntry*)extension->data;
             if (serverKSE != NULL) {
                 /* in async case make sure key generation is finalized */
                 if (serverKSE->lastRet == WC_NO_ERR_TRACE(WC_PENDING_E))
-                    return TLSX_KeyShare_GenKey((WOLFSSL*)ssl, serverKSE);
+                    return TLSX_KeyShare_GenKey((CI*)ssl, serverKSE);
                 else if (serverKSE->lastRet == 0)
                     return 0;
             }
@@ -9948,8 +9948,8 @@ int TLSX_KeyShare_Setup(WOLFSSL *ssl, KeyShareEntry* clientKSE)
         return ret;
 
     if (clientKSE->key == NULL) {
-#ifdef WOLFSSL_HAVE_KYBER
-        if (WOLFSSL_NAMED_GROUP_IS_PQC(clientKSE->group)) {
+#ifdef CI_HAVE_KYBER
+        if (CI_NAMED_GROUP_IS_PQC(clientKSE->group)) {
             /* Going to need the public key (AKA ciphertext). */
             serverKSE->pubKey = clientKSE->pubKey;
             clientKSE->pubKey = NULL;
@@ -9964,7 +9964,7 @@ int TLSX_KeyShare_Setup(WOLFSSL *ssl, KeyShareEntry* clientKSE)
 
         /* for async do setup of serverKSE below, but return WC_PENDING_E */
         if (ret != 0
-        #ifdef WOLFSSL_ASYNC_CRYPT
+        #ifdef CI_ASYNC_CRYPT
             && ret != WC_PENDING_E
         #endif
         ) {
@@ -10004,7 +10004,7 @@ int TLSX_KeyShare_Setup(WOLFSSL *ssl, KeyShareEntry* clientKSE)
  * doHelloRetry If set to non-zero will do hello_retry
  * returns 0 on success and other values indicate failure.
  */
-int TLSX_KeyShare_Establish(WOLFSSL *ssl, int* doHelloRetry)
+int TLSX_KeyShare_Establish(CI *ssl, int* doHelloRetry)
 {
     int            ret;
     KeyShareEntry* clientKSE = NULL;
@@ -10032,14 +10032,14 @@ int TLSX_KeyShare_Establish(WOLFSSL *ssl, int* doHelloRetry)
  * ssl  The SSL/TLS object.
  * returns 0 on success and other values indicate failure.
  */
-int TLSX_KeyShare_DeriveSecret(WOLFSSL *ssl)
+int TLSX_KeyShare_DeriveSecret(CI *ssl)
 {
     int            ret;
     TLSX*          extension;
     KeyShareEntry* list = NULL;
 
-#ifdef WOLFSSL_ASYNC_CRYPT
-    ret = wolfSSL_AsyncPop(ssl, NULL);
+#ifdef CI_ASYNC_CRYPT
+    ret = cI_AsyncPop(ssl, NULL);
     /* Check for error */
     if (ret != WC_NO_ERR_TRACE(WC_NO_PENDING_E) && ret < 0) {
         return ret;
@@ -10072,13 +10072,13 @@ int TLSX_KeyShare_DeriveSecret(WOLFSSL *ssl)
 #define KS_WRITE(a, b, c)    0
 #define KS_PARSE(a, b, c, d) 0
 
-#endif /* WOLFSSL_TLS13 */
+#endif /* CI_TLS13 */
 
 /******************************************************************************/
 /* Pre-Shared Key                                                             */
 /******************************************************************************/
 
-#if defined(WOLFSSL_TLS13) && (defined(HAVE_SESSION_TICKET) || !defined(NO_PSK))
+#if defined(CI_TLS13) && (defined(HAVE_SESSION_TICKET) || !defined(NO_PSK))
 /* Free the pre-shared key dynamic data.
  *
  * list  The linked list of key share entry objects.
@@ -10125,7 +10125,7 @@ static int TLSX_PreSharedKey_GetSize(PreSharedKey* list, byte msgType,
         return 0;
     }
 
-    WOLFSSL_ERROR_VERBOSE(SANITY_MSG_E);
+    CI_ERROR_VERBOSE(SANITY_MSG_E);
     return SANITY_MSG_E;
 }
 
@@ -10142,7 +10142,7 @@ int TLSX_PreSharedKey_GetSizeBinders(PreSharedKey* list, byte msgType,
     word16 len;
 
     if (msgType != client_hello) {
-        WOLFSSL_ERROR_VERBOSE(SANITY_MSG_E);
+        CI_ERROR_VERBOSE(SANITY_MSG_E);
         return SANITY_MSG_E;
     }
 
@@ -10174,7 +10174,7 @@ int TLSX_PreSharedKey_WriteBinders(PreSharedKey* list, byte* output,
     word16 len;
 
     if (msgType != client_hello) {
-        WOLFSSL_ERROR_VERBOSE(SANITY_MSG_E);
+        CI_ERROR_VERBOSE(SANITY_MSG_E);
         return SANITY_MSG_E;
     }
 
@@ -10254,7 +10254,7 @@ static int TLSX_PreSharedKey_Write(PreSharedKey* list, byte* output,
         for (i=0; list != NULL && !list->chosen; i++)
             list = list->next;
         if (list == NULL) {
-            WOLFSSL_ERROR_VERBOSE(BUILD_MSG_ERROR);
+            CI_ERROR_VERBOSE(BUILD_MSG_ERROR);
             return BUILD_MSG_ERROR;
         }
 
@@ -10265,7 +10265,7 @@ static int TLSX_PreSharedKey_Write(PreSharedKey* list, byte* output,
         *pSz += OPAQUE16_LEN;
     }
     else {
-        WOLFSSL_ERROR_VERBOSE(SANITY_MSG_E);
+        CI_ERROR_VERBOSE(SANITY_MSG_E);
         return SANITY_MSG_E;
     }
 
@@ -10375,7 +10375,7 @@ int TLSX_PreSharedKey_Parse_ClientHello(TLSX** extensions, const byte* input,
  * msgType  The type of the message this extension is being parsed from.
  * returns 0 on success and other values indicate failure.
  */
-static int TLSX_PreSharedKey_Parse(WOLFSSL* ssl, const byte* input,
+static int TLSX_PreSharedKey_Parse(CI* ssl, const byte* input,
                                    word16 length, byte msgType)
 {
 
@@ -10394,7 +10394,7 @@ static int TLSX_PreSharedKey_Parse(WOLFSSL* ssl, const byte* input,
             return BUFFER_E;
         ato16(input, &idx);
 
-    #ifdef WOLFSSL_EARLY_DATA
+    #ifdef CI_EARLY_DATA
         ssl->options.pskIdIndex = idx + 1;
     #endif
 
@@ -10408,7 +10408,7 @@ static int TLSX_PreSharedKey_Parse(WOLFSSL* ssl, const byte* input,
         for (; list != NULL && idx > 0; idx--)
             list = list->next;
         if (list == NULL) {
-            WOLFSSL_ERROR_VERBOSE(PSK_KEY_ERROR);
+            CI_ERROR_VERBOSE(PSK_KEY_ERROR);
             return PSK_KEY_ERROR;
         }
         list->chosen = 1;
@@ -10420,7 +10420,7 @@ static int TLSX_PreSharedKey_Parse(WOLFSSL* ssl, const byte* input,
                ssl->options.cipherSuite   != ssl->session->cipherSuite        ||
                ssl->session->version.major != ssl->ctx->method->version.major ||
                ssl->session->version.minor != ssl->ctx->method->version.minor) {
-                WOLFSSL_ERROR_VERBOSE(PSK_KEY_ERROR);
+                CI_ERROR_VERBOSE(PSK_KEY_ERROR);
                return PSK_KEY_ERROR;
            }
         }
@@ -10429,7 +10429,7 @@ static int TLSX_PreSharedKey_Parse(WOLFSSL* ssl, const byte* input,
         return 0;
     }
 
-    WOLFSSL_ERROR_VERBOSE(SANITY_MSG_E);
+    CI_ERROR_VERBOSE(SANITY_MSG_E);
     return SANITY_MSG_E;
 }
 
@@ -10487,15 +10487,15 @@ static WC_INLINE byte GetHmacLength(int hmac)
         case sha256_mac:
             return WC_SHA256_DIGEST_SIZE;
     #endif
-    #ifdef WOLFSSL_SHA384
+    #ifdef CI_SHA384
         case sha384_mac:
             return WC_SHA384_DIGEST_SIZE;
     #endif
-    #ifdef WOLFSSL_SHA512
+    #ifdef CI_SHA512
         case sha512_mac:
             return WC_SHA512_DIGEST_SIZE;
     #endif
-    #ifdef WOLFSSL_SM3
+    #ifdef CI_SM3
         case sm3_mac:
             return WC_SM3_DIGEST_SIZE;
     #endif
@@ -10590,7 +10590,7 @@ int TLSX_PreSharedKey_Use(TLSX** extensions, const byte* identity, word16 len,
 /* PSK Key Exchange Modes                                                     */
 /******************************************************************************/
 
-#if defined(WOLFSSL_TLS13) && (defined(HAVE_SESSION_TICKET) || !defined(NO_PSK))
+#if defined(CI_TLS13) && (defined(HAVE_SESSION_TICKET) || !defined(NO_PSK))
 /* Get the size of the encoded PSK KE modes extension.
  * Only in ClientHello.
  *
@@ -10612,7 +10612,7 @@ static int TLSX_PskKeModes_GetSize(byte modes, byte msgType, word16* pSz)
         return 0;
     }
 
-    WOLFSSL_ERROR_VERBOSE(SANITY_MSG_E);
+    CI_ERROR_VERBOSE(SANITY_MSG_E);
     return SANITY_MSG_E;
 }
 
@@ -10644,7 +10644,7 @@ static int TLSX_PskKeModes_Write(byte modes, byte* output, byte msgType,
         return 0;
     }
 
-    WOLFSSL_ERROR_VERBOSE(SANITY_MSG_E);
+    CI_ERROR_VERBOSE(SANITY_MSG_E);
     return SANITY_MSG_E;
 }
 
@@ -10678,7 +10678,7 @@ int TLSX_PskKeyModes_Parse_Modes(const byte* input, word16 length, byte msgType,
         return 0;
     }
 
-    WOLFSSL_ERROR_VERBOSE(SANITY_MSG_E);
+    CI_ERROR_VERBOSE(SANITY_MSG_E);
     return SANITY_MSG_E;
 }
 
@@ -10691,7 +10691,7 @@ int TLSX_PskKeyModes_Parse_Modes(const byte* input, word16 length, byte msgType,
  * msgType  The type of the message this extension is being parsed from.
  * returns 0 on success and other values indicate failure.
  */
-static int TLSX_PskKeModes_Parse(WOLFSSL* ssl, const byte* input, word16 length,
+static int TLSX_PskKeModes_Parse(CI* ssl, const byte* input, word16 length,
                                  byte msgType)
 {
     int    ret;
@@ -10702,7 +10702,7 @@ static int TLSX_PskKeModes_Parse(WOLFSSL* ssl, const byte* input, word16 length,
         ret = TLSX_PskKeyModes_Use(ssl, modes);
 
     if (ret != 0) {
-        WOLFSSL_ERROR_VERBOSE(ret);
+        CI_ERROR_VERBOSE(ret);
     }
 
     return ret;
@@ -10714,7 +10714,7 @@ static int TLSX_PskKeModes_Parse(WOLFSSL* ssl, const byte* input, word16 length,
  * modes  The PSK key exchange modes.
  * returns 0 on success and other values indicate failure.
  */
-int TLSX_PskKeyModes_Use(WOLFSSL* ssl, byte modes)
+int TLSX_PskKeyModes_Use(CI* ssl, byte modes)
 {
     int           ret = 0;
     TLSX*         extension;
@@ -10754,7 +10754,7 @@ int TLSX_PskKeyModes_Use(WOLFSSL* ssl, byte modes)
 /* Post-Handshake Authentication                                              */
 /******************************************************************************/
 
-#if defined(WOLFSSL_TLS13) && defined(WOLFSSL_POST_HANDSHAKE_AUTH)
+#if defined(CI_TLS13) && defined(CI_POST_HANDSHAKE_AUTH)
 /* Get the size of the encoded Post-Handshake Authentication extension.
  * Only in ClientHello.
  *
@@ -10769,7 +10769,7 @@ static int TLSX_PostHandAuth_GetSize(byte msgType, word16* pSz)
         return 0;
     }
 
-    WOLFSSL_ERROR_VERBOSE(SANITY_MSG_E);
+    CI_ERROR_VERBOSE(SANITY_MSG_E);
     return SANITY_MSG_E;
 }
 
@@ -10790,7 +10790,7 @@ static int TLSX_PostHandAuth_Write(byte* output, byte msgType, word16* pSz)
         return 0;
     }
 
-    WOLFSSL_ERROR_VERBOSE(SANITY_MSG_E);
+    CI_ERROR_VERBOSE(SANITY_MSG_E);
     return SANITY_MSG_E;
 }
 
@@ -10803,7 +10803,7 @@ static int TLSX_PostHandAuth_Write(byte* output, byte msgType, word16* pSz)
  * msgType  The type of the message this extension is being parsed from.
  * returns 0 on success and other values indicate failure.
  */
-static int TLSX_PostHandAuth_Parse(WOLFSSL* ssl, const byte* input,
+static int TLSX_PostHandAuth_Parse(CI* ssl, const byte* input,
                                    word16 length, byte msgType)
 {
     (void)input;
@@ -10817,7 +10817,7 @@ static int TLSX_PostHandAuth_Parse(WOLFSSL* ssl, const byte* input,
         return 0;
     }
 
-    WOLFSSL_ERROR_VERBOSE(SANITY_MSG_E);
+    CI_ERROR_VERBOSE(SANITY_MSG_E);
     return SANITY_MSG_E;
 }
 
@@ -10826,7 +10826,7 @@ static int TLSX_PostHandAuth_Parse(WOLFSSL* ssl, const byte* input,
  * ssl    The SSL/TLS object.
  * returns 0 on success and other values indicate failure.
  */
-static int TLSX_PostHandAuth_Use(WOLFSSL* ssl)
+static int TLSX_PostHandAuth_Use(CI* ssl)
 {
     int   ret = 0;
     TLSX* extension;
@@ -10860,7 +10860,7 @@ static int TLSX_PostHandAuth_Use(WOLFSSL* ssl)
 /* Early Data Indication                                                      */
 /******************************************************************************/
 
-#ifdef WOLFSSL_EARLY_DATA
+#ifdef CI_EARLY_DATA
 /* Get the size of the encoded Early Data Indication extension.
  * In messages: ClientHello, EncryptedExtensions and NewSessionTicket.
  *
@@ -10877,7 +10877,7 @@ static int TLSX_EarlyData_GetSize(byte msgType, word16* pSz)
         *pSz += OPAQUE32_LEN;
     else {
         ret = SANITY_MSG_E;
-        WOLFSSL_ERROR_VERBOSE(ret);
+        CI_ERROR_VERBOSE(ret);
     }
 
     return ret;
@@ -10903,7 +10903,7 @@ static int TLSX_EarlyData_Write(word32 maxSz, byte* output, byte msgType,
         return 0;
     }
 
-    WOLFSSL_ERROR_VERBOSE(SANITY_MSG_E);
+    CI_ERROR_VERBOSE(SANITY_MSG_E);
     return SANITY_MSG_E;
 }
 
@@ -10916,10 +10916,10 @@ static int TLSX_EarlyData_Write(word32 maxSz, byte* output, byte msgType,
  * msgType  The type of the message this extension is being parsed from.
  * returns 0 on success and other values indicate failure.
  */
-static int TLSX_EarlyData_Parse(WOLFSSL* ssl, const byte* input, word16 length,
+static int TLSX_EarlyData_Parse(CI* ssl, const byte* input, word16 length,
                                  byte msgType)
 {
-    WOLFSSL_ENTER("TLSX_EarlyData_Parse");
+    CI_ENTER("TLSX_EarlyData_Parse");
     if (msgType == client_hello) {
         if (length != 0)
             return BUFFER_E;
@@ -10927,9 +10927,9 @@ static int TLSX_EarlyData_Parse(WOLFSSL* ssl, const byte* input, word16 length,
         if (ssl->earlyData == expecting_early_data) {
 
             if (ssl->options.maxEarlyDataSz != 0)
-                ssl->earlyDataStatus = WOLFSSL_EARLY_DATA_ACCEPTED;
+                ssl->earlyDataStatus = CI_EARLY_DATA_ACCEPTED;
             else
-                ssl->earlyDataStatus = WOLFSSL_EARLY_DATA_REJECTED;
+                ssl->earlyDataStatus = CI_EARLY_DATA_REJECTED;
 
             return TLSX_EarlyData_Use(ssl, 0, 0);
         }
@@ -10945,13 +10945,13 @@ static int TLSX_EarlyData_Parse(WOLFSSL* ssl, const byte* input, word16 length,
          * Index is plus one to handle 'not set' value of 0.
          */
         if (ssl->options.pskIdIndex != 1) {
-            WOLFSSL_ERROR_VERBOSE(PSK_KEY_ERROR);
+            CI_ERROR_VERBOSE(PSK_KEY_ERROR);
             return PSK_KEY_ERROR;
         }
 
-        if (ssl->options.side == WOLFSSL_CLIENT_END) {
+        if (ssl->options.side == CI_CLIENT_END) {
             /* the extension from server comes in */
-            ssl->earlyDataStatus = WOLFSSL_EARLY_DATA_ACCEPTED;
+            ssl->earlyDataStatus = CI_EARLY_DATA_ACCEPTED;
         }
 
         return TLSX_EarlyData_Use(ssl, 1, 1);
@@ -10967,7 +10967,7 @@ static int TLSX_EarlyData_Parse(WOLFSSL* ssl, const byte* input, word16 length,
         return 0;
     }
 
-    WOLFSSL_ERROR_VERBOSE(SANITY_MSG_E);
+    CI_ERROR_VERBOSE(SANITY_MSG_E);
     return SANITY_MSG_E;
 }
 
@@ -10978,7 +10978,7 @@ static int TLSX_EarlyData_Parse(WOLFSSL* ssl, const byte* input, word16 length,
  * is_response   if this extension is part of a response
  * returns 0 on success and other values indicate failure.
  */
-int TLSX_EarlyData_Use(WOLFSSL* ssl, word32 maxSz, int is_response)
+int TLSX_EarlyData_Use(CI* ssl, word32 maxSz, int is_response)
 {
     int   ret = 0;
     TLSX* extension;
@@ -10999,8 +10999,8 @@ int TLSX_EarlyData_Use(WOLFSSL* ssl, word32 maxSz, int is_response)
     extension->resp = is_response;
     /* In QUIC, earlydata size is either 0 or 0xffffffff.
      * Override any size between, possibly left from our initial value */
-    extension->val  = (WOLFSSL_IS_QUIC(ssl) && is_response && maxSz > 0) ?
-                       WOLFSSL_MAX_32BIT : maxSz;
+    extension->val  = (CI_IS_QUIC(ssl) && is_response && maxSz > 0) ?
+                       CI_MAX_32BIT : maxSz;
 
     return 0;
 }
@@ -11020,7 +11020,7 @@ int TLSX_EarlyData_Use(WOLFSSL* ssl, word32 maxSz, int is_response)
 /******************************************************************************/
 /* QUIC transport parameter extension                                         */
 /******************************************************************************/
-#ifdef WOLFSSL_QUIC
+#ifdef CI_QUIC
 
 static word16 TLSX_QuicTP_GetSize(TLSX* extension)
 {
@@ -11029,12 +11029,12 @@ static word16 TLSX_QuicTP_GetSize(TLSX* extension)
     return tp ? tp->len : 0;
 }
 
-int TLSX_QuicTP_Use(WOLFSSL* ssl, TLSX_Type ext_type, int is_response)
+int TLSX_QuicTP_Use(CI* ssl, TLSX_Type ext_type, int is_response)
 {
     int ret = 0;
     TLSX* extension;
 
-    WOLFSSL_ENTER("TLSX_QuicTP_Use");
+    CI_ENTER("TLSX_QuicTP_Use");
     if (ssl->quic.transport_local == NULL) {
         /* RFC9000, ch 7.3: "An endpoint MUST treat the absence of [...]
          *     from either endpoint [...] as a connection error of type
@@ -11068,7 +11068,7 @@ int TLSX_QuicTP_Use(WOLFSSL* ssl, TLSX_Type ext_type, int is_response)
     }
 
 cleanup:
-    WOLFSSL_LEAVE("TLSX_QuicTP_Use", ret);
+    CI_LEAVE("TLSX_QuicTP_Use", ret);
     return ret;
 }
 
@@ -11076,16 +11076,16 @@ static word16 TLSX_QuicTP_Write(QuicTransportParam *tp, byte* output)
 {
     word16 len = 0;
 
-    WOLFSSL_ENTER("TLSX_QuicTP_Write");
+    CI_ENTER("TLSX_QuicTP_Write");
     if (tp && tp->len) {
         XMEMCPY(output, tp->data, tp->len);
         len = tp->len;
     }
-    WOLFSSL_LEAVE("TLSX_QuicTP_Write", len);
+    CI_LEAVE("TLSX_QuicTP_Write", len);
     return len;
 }
 
-static int TLSX_QuicTP_Parse(WOLFSSL *ssl, const byte *input, size_t len, int ext_type, int msgType)
+static int TLSX_QuicTP_Parse(CI *ssl, const byte *input, size_t len, int ext_type, int msgType)
 {
     const QuicTransportParam *tp, **ptp;
 
@@ -11108,9 +11108,9 @@ static int TLSX_QuicTP_Parse(WOLFSSL *ssl, const byte *input, size_t len, int ex
 #define QTP_WRITE       TLSX_QuicTP_Write
 #define QTP_PARSE       TLSX_QuicTP_Parse
 
-#endif /* WOLFSSL_QUIC */
+#endif /* CI_QUIC */
 
-#if defined(WOLFSSL_DTLS_CID)
+#if defined(CI_DTLS_CID)
 #define CID_GET_SIZE  TLSX_ConnectionID_GetSize
 #define CID_WRITE  TLSX_ConnectionID_Write
 #define CID_PARSE  TLSX_ConnectionID_Parse
@@ -11120,7 +11120,7 @@ static int TLSX_QuicTP_Parse(WOLFSSL *ssl, const byte *input, size_t len, int ex
 #define CID_WRITE(a, b) 0
 #define CID_PARSE(a, b, c, d) 0
 #define CID_FREE(a, b) 0
-#endif /* defined(WOLFSSL_DTLS_CID) */
+#endif /* defined(CI_DTLS_CID) */
 
 #if defined(HAVE_RPK)
 /******************************************************************************/
@@ -11170,7 +11170,7 @@ static int GetCommonItem(const byte* a, byte aLen, const byte* b, byte bLen,
  * Returns 0 if no error occurred, negative value otherwise.
  * A return of 0, it does not indicae that the extension was created.
  */
-static int TLSX_ClientCertificateType_Use(WOLFSSL* ssl, byte isServer)
+static int TLSX_ClientCertificateType_Use(CI* ssl, byte isServer)
 {
     int ret = 0;
 
@@ -11181,11 +11181,11 @@ static int TLSX_ClientCertificateType_Use(WOLFSSL* ssl, byte isServer)
         /* [in server side]
          */
 
-        if (IsCertTypeListed(WOLFSSL_CERT_TYPE_RPK,
+        if (IsCertTypeListed(CI_CERT_TYPE_RPK,
                         ssl->options.rpkConfig.preferred_ClientCertTypeCnt,
                         ssl->options.rpkConfig.preferred_ClientCertTypes)) {
 
-            WOLFSSL_MSG("Adding Client Certificate Type extension");
+            CI_MSG("Adding Client Certificate Type extension");
             ret = TLSX_Push(&ssl->extensions, TLSX_CLIENT_CERTIFICATE_TYPE, ssl,
                                                                     ssl->heap);
             if (ret == 0) {
@@ -11199,7 +11199,7 @@ static int TLSX_ClientCertificateType_Use(WOLFSSL* ssl, byte isServer)
          * certificate is preferred by the user and actually loaded.
          */
 
-        if (IsCertTypeListed(WOLFSSL_CERT_TYPE_RPK,
+        if (IsCertTypeListed(CI_CERT_TYPE_RPK,
                         ssl->options.rpkConfig.preferred_ClientCertTypeCnt,
                         ssl->options.rpkConfig.preferred_ClientCertTypes)) {
 
@@ -11207,19 +11207,19 @@ static int TLSX_ClientCertificateType_Use(WOLFSSL* ssl, byte isServer)
 
                 ssl->options.rpkState.sending_ClientCertTypeCnt = 1;
                 ssl->options.rpkState.sending_ClientCertTypes[0] =
-                                                        WOLFSSL_CERT_TYPE_RPK;
+                                                        CI_CERT_TYPE_RPK;
 
                 /* Push new client_certificate_type extension. */
-                WOLFSSL_MSG("Adding Client Certificate Type extension");
+                CI_MSG("Adding Client Certificate Type extension");
                 ret = TLSX_Push(&ssl->extensions, TLSX_CLIENT_CERTIFICATE_TYPE,
                                                                 ssl, ssl->heap);
             }
             else {
-                WOLFSSL_MSG("Willing to use RPK cert but not loaded it");
+                CI_MSG("Willing to use RPK cert but not loaded it");
             }
         }
         else {
-            WOLFSSL_MSG("No will to use RPK cert");
+            CI_MSG("No will to use RPK cert");
         }
     }
     return ret;
@@ -11228,7 +11228,7 @@ static int TLSX_ClientCertificateType_Use(WOLFSSL* ssl, byte isServer)
 /* Parse a "client certificate type" extension received from peer.
  * returns 0 on success and other values indicate failure.
  */
-static int TLSX_ClientCertificateType_Parse(WOLFSSL* ssl, const byte* input,
+static int TLSX_ClientCertificateType_Parse(CI* ssl, const byte* input,
                                                 word16 length, byte msgType)
 {
     byte typeCnt;
@@ -11281,18 +11281,18 @@ static int TLSX_ClientCertificateType_Parse(WOLFSSL* ssl, const byte* input,
 
         if (ssl->options.rpkConfig.preferred_ClientCertTypeCnt == 0) {
             /* case 2 */
-            if (IsCertTypeListed(WOLFSSL_CERT_TYPE_X509,
+            if (IsCertTypeListed(CI_CERT_TYPE_X509,
                             ssl->options.rpkState.received_ClientCertTypeCnt,
                             ssl->options.rpkState.received_ClientCertTypes)) {
 
                 ssl->options.rpkState.sending_ClientCertTypeCnt = 1;
                 ssl->options.rpkState.sending_ClientCertTypes[0] =
-                                                        WOLFSSL_CERT_TYPE_X509;
+                                                        CI_CERT_TYPE_X509;
                 populate = 1;
             }
             /* case 3 */
             else {
-                WOLFSSL_MSG("No common cert type found in client_certificate_type ext");
+                CI_MSG("No common cert type found in client_certificate_type ext");
                 SendAlert(ssl, alert_fatal, unsupported_certificate);
                 return UNSUPPORTED_CERTIFICATE;
             }
@@ -11311,7 +11311,7 @@ static int TLSX_ClientCertificateType_Parse(WOLFSSL* ssl, const byte* input,
             }
             /* case 5 */
             else {
-                WOLFSSL_MSG("No common cert type found in client_certificate_type ext");
+                CI_MSG("No common cert type found in client_certificate_type ext");
                 SendAlert(ssl, alert_fatal, unsupported_certificate);
                 return UNSUPPORTED_CERTIFICATE;
             }
@@ -11319,7 +11319,7 @@ static int TLSX_ClientCertificateType_Parse(WOLFSSL* ssl, const byte* input,
 
         /* populate client_certificate_type extension */
         if (populate) {
-            WOLFSSL_MSG("Adding Client Certificate Type extension");
+            CI_MSG("Adding Client Certificate Type extension");
             ret = TLSX_Push(&ssl->extensions, TLSX_CLIENT_CERTIFICATE_TYPE, ssl,
                                                                     ssl->heap);
             if (ret == 0) {
@@ -11347,7 +11347,7 @@ static int TLSX_ClientCertificateType_Parse(WOLFSSL* ssl, const byte* input,
 static word16 TLSX_ClientCertificateType_Write(void* data, byte* output,
                                               byte msgType)
 {
-    WOLFSSL* ssl = (WOLFSSL*)data;
+    CI* ssl = (CI*)data;
     word16 idx = 0;
     byte cnt = 0;
     int i;
@@ -11384,7 +11384,7 @@ static word16 TLSX_ClientCertificateType_Write(void* data, byte* output,
  * data.
  * return the extension data size on success, negative value on error.
 */
-static int TLSX_ClientCertificateType_GetSize(WOLFSSL* ssl, byte msgType)
+static int TLSX_ClientCertificateType_GetSize(CI* ssl, byte msgType)
 {
     int ret = 0;
     byte cnt;
@@ -11427,7 +11427,7 @@ static int TLSX_ClientCertificateType_GetSize(WOLFSSL* ssl, byte msgType)
  * Returns 0 if no error occurred, negative value otherwise.
  * A return of 0, it does not indicae that the extension was created.
  */
-static int TLSX_ServerCertificateType_Use(WOLFSSL* ssl, byte isServer)
+static int TLSX_ServerCertificateType_Use(CI* ssl, byte isServer)
 {
     int ret = 0;
     byte ctype;
@@ -11448,7 +11448,7 @@ static int TLSX_ServerCertificateType_Use(WOLFSSL* ssl, byte isServer)
             ssl->options.rpkState.sending_ServerCertTypes[0] = ctype;
 
             /* Push new server_certificate_type extension. */
-            WOLFSSL_MSG("Adding Server Certificate Type extension");
+            CI_MSG("Adding Server Certificate Type extension");
             ret = TLSX_Push(&ssl->extensions, TLSX_SERVER_CERTIFICATE_TYPE, ssl,
                                                                     ssl->heap);
             if (ret == 0) {
@@ -11457,14 +11457,14 @@ static int TLSX_ServerCertificateType_Use(WOLFSSL* ssl, byte isServer)
         }
         else {
             /* no common cert type found */
-            WOLFSSL_MSG("No common cert type found in server_certificate_type ext");
+            CI_MSG("No common cert type found in server_certificate_type ext");
             SendAlert(ssl, alert_fatal, unsupported_certificate);
             ret = UNSUPPORTED_CERTIFICATE;
         }
     }
     else {
         /* [in client side] */
-        if (IsCertTypeListed(WOLFSSL_CERT_TYPE_RPK,
+        if (IsCertTypeListed(CI_CERT_TYPE_RPK,
                             ssl->options.rpkConfig.preferred_ServerCertTypeCnt,
                             ssl->options.rpkConfig.preferred_ServerCertTypes)) {
 
@@ -11475,12 +11475,12 @@ static int TLSX_ServerCertificateType_Use(WOLFSSL* ssl, byte isServer)
                     ssl->options.rpkConfig.preferred_ServerCertTypeCnt);
 
             /* Push new server_certificate_type extension. */
-            WOLFSSL_MSG("Adding Server Certificate Type extension");
+            CI_MSG("Adding Server Certificate Type extension");
             ret = TLSX_Push(&ssl->extensions, TLSX_SERVER_CERTIFICATE_TYPE, ssl,
                                                                     ssl->heap);
         }
         else {
-            WOLFSSL_MSG("No will to accept RPK cert");
+            CI_MSG("No will to accept RPK cert");
         }
     }
 
@@ -11490,7 +11490,7 @@ static int TLSX_ServerCertificateType_Use(WOLFSSL* ssl, byte isServer)
 /* Parse a "server certificate type" extension received from peer.
  * returns 0 on success and other values indicate failure.
  */
-static int TLSX_ServerCertificateType_Parse(WOLFSSL* ssl, const byte* input,
+static int TLSX_ServerCertificateType_Parse(CI* ssl, const byte* input,
                                                 word16 length, byte msgType)
 {
     byte typeCnt;
@@ -11543,7 +11543,7 @@ static int TLSX_ServerCertificateType_Parse(WOLFSSL* ssl, const byte* input,
 static word16 TLSX_ServerCertificateType_Write(void* data, byte* output,
                                                                 byte msgType)
 {
-    WOLFSSL* ssl = (WOLFSSL*)data;
+    CI* ssl = (CI*)data;
     word16 idx = 0;
     int cnt = 0;
     int i;
@@ -11581,7 +11581,7 @@ static word16 TLSX_ServerCertificateType_Write(void* data, byte* output,
  * data.
  * return the extension data size on success, negative value on error.
 */
-static int TLSX_ServerCertificateType_GetSize(WOLFSSL* ssl, byte msgType)
+static int TLSX_ServerCertificateType_GetSize(CI* ssl, byte msgType)
 {
     int ret = 0;
     int cnt;
@@ -11654,7 +11654,7 @@ void TLSX_Remove(TLSX** list, TLSX_Type type, void* heap)
     }
 }
 
-#if defined(WOLFSSL_TLS13) && defined(HAVE_ECH)
+#if defined(CI_TLS13) && defined(HAVE_ECH)
 #define GREASE_ECH_SIZE 160
 #define MAX_PUBLIC_NAME_SZ 256
 #define TLS_INFO_CONST_STRING "tls ech"
@@ -11664,18 +11664,18 @@ void TLSX_Remove(TLSX** list, TLSX_Type type, void* heap)
 static int TLSX_GreaseECH_Use(TLSX** extensions, void* heap, WC_RNG* rng)
 {
     int ret = 0;
-    WOLFSSL_ECH* ech;
+    CI_ECH* ech;
 
     if (extensions == NULL)
         return BAD_FUNC_ARG;
 
-    ech = (WOLFSSL_ECH*)XMALLOC(sizeof(WOLFSSL_ECH), heap,
+    ech = (CI_ECH*)XMALLOC(sizeof(CI_ECH), heap,
         DYNAMIC_TYPE_TMP_BUFFER);
 
     if (ech == NULL)
         return MEMORY_E;
 
-    ForceZero(ech, sizeof(WOLFSSL_ECH));
+    ForceZero(ech, sizeof(CI_ECH));
 
     ech->state = ECH_WRITE_GREASE;
 
@@ -11705,12 +11705,12 @@ static int TLSX_GreaseECH_Use(TLSX** extensions, void* heap, WC_RNG* rng)
 }
 
 /* return status after setting up ech to write real ech */
-static int TLSX_ECH_Use(WOLFSSL_EchConfig* echConfig, TLSX** extensions,
+static int TLSX_ECH_Use(CI_EchConfig* echConfig, TLSX** extensions,
     void* heap, WC_RNG* rng)
 {
     int ret = 0;
     int suiteIndex;
-    WOLFSSL_ECH* ech;
+    CI_ECH* ech;
 
     if (extensions == NULL)
         return BAD_FUNC_ARG;
@@ -11721,13 +11721,13 @@ static int TLSX_ECH_Use(WOLFSSL_EchConfig* echConfig, TLSX** extensions,
     if (suiteIndex < 0)
         return suiteIndex;
 
-    ech = (WOLFSSL_ECH*)XMALLOC(sizeof(WOLFSSL_ECH), heap,
+    ech = (CI_ECH*)XMALLOC(sizeof(CI_ECH), heap,
         DYNAMIC_TYPE_TMP_BUFFER);
 
     if (ech == NULL)
         return MEMORY_E;
 
-    ForceZero(ech, sizeof(WOLFSSL_ECH));
+    ForceZero(ech, sizeof(CI_ECH));
 
     ech->state = ECH_WRITE_REAL;
 
@@ -11793,10 +11793,10 @@ static int TLSX_ECH_Use(WOLFSSL_EchConfig* echConfig, TLSX** extensions,
 
 /* return status after setting up ech to read and decrypt */
 static int TLSX_ServerECH_Use(TLSX** extensions, void* heap,
-    WOLFSSL_EchConfig* configs)
+    CI_EchConfig* configs)
 {
     int ret;
-    WOLFSSL_ECH* ech;
+    CI_ECH* ech;
     TLSX* echX;
 
     if (extensions == NULL)
@@ -11807,13 +11807,13 @@ static int TLSX_ServerECH_Use(TLSX** extensions, void* heap,
     if (echX != NULL)
         return 0;
 
-    ech = (WOLFSSL_ECH*)XMALLOC(sizeof(WOLFSSL_ECH), heap,
+    ech = (CI_ECH*)XMALLOC(sizeof(CI_ECH), heap,
         DYNAMIC_TYPE_TMP_BUFFER);
 
     if (ech == NULL)
         return MEMORY_E;
 
-    ForceZero(ech, sizeof(WOLFSSL_ECH));
+    ForceZero(ech, sizeof(CI_ECH));
 
     ech->state = ECH_WRITE_NONE;
 
@@ -11832,14 +11832,14 @@ static int TLSX_ServerECH_Use(TLSX** extensions, void* heap,
 }
 
 /* return length after writing the ech */
-static int TLSX_ECH_Write(WOLFSSL_ECH* ech, byte* writeBuf, word16* offset)
+static int TLSX_ECH_Write(CI_ECH* ech, byte* writeBuf, word16* offset)
 {
     int ret = 0;
     int rngRet = -1;
     word32 configsLen = 0;
     void* ephemeralKey = NULL;
     byte* writeBuf_p = writeBuf;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     Hpke* hpke = NULL;
     WC_RNG* rng = NULL;
 #else
@@ -11847,7 +11847,7 @@ static int TLSX_ECH_Write(WOLFSSL_ECH* ech, byte* writeBuf, word16* offset)
     WC_RNG rng[1];
 #endif
 
-    WOLFSSL_MSG("TLSX_ECH_Write");
+    CI_MSG("TLSX_ECH_Write");
 
     if (ech->state == ECH_WRITE_NONE || ech->state == ECH_PARSED_INTERNAL)
         return 0;
@@ -11861,7 +11861,7 @@ static int TLSX_ECH_Write(WOLFSSL_ECH* ech, byte* writeBuf, word16* offset)
 
         ret = GetEchConfigsEx(ech->echConfig, writeBuf, &configsLen);
 
-        if (ret != WOLFSSL_SUCCESS)
+        if (ret != CI_SUCCESS)
             return ret;
 
         *offset += configsLen;
@@ -11869,7 +11869,7 @@ static int TLSX_ECH_Write(WOLFSSL_ECH* ech, byte* writeBuf, word16* offset)
         return 0;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     hpke = (Hpke*)XMALLOC(sizeof(Hpke), NULL, DYNAMIC_TYPE_TMP_BUFFER);
 
     if (hpke == NULL)
@@ -11961,7 +11961,7 @@ static int TLSX_ECH_Write(WOLFSSL_ECH* ech, byte* writeBuf, word16* offset)
         }
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(hpke, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     XFREE(rng, NULL, DYNAMIC_TYPE_RNG);
 #endif
@@ -11973,7 +11973,7 @@ static int TLSX_ECH_Write(WOLFSSL_ECH* ech, byte* writeBuf, word16* offset)
 }
 
 /* return the size needed for the ech extension */
-static int TLSX_ECH_GetSize(WOLFSSL_ECH* ech)
+static int TLSX_ECH_GetSize(CI_ECH* ech)
 {
     int ret;
     word32 size;
@@ -12013,7 +12013,7 @@ static int TLSX_ECH_GetSize(WOLFSSL_ECH* ech)
 /* return status after attempting to open the hpke encrypted ech extension, if
  * successful the inner client hello will be stored in
  * ech->innerClientHelloLen */
-static int TLSX_ExtractEch(WOLFSSL_ECH* ech, WOLFSSL_EchConfig* echConfig,
+static int TLSX_ExtractEch(CI_ECH* ech, CI_EchConfig* echConfig,
     byte* aad, word32 aadLen, void* heap)
 {
     int ret = 0;
@@ -12114,26 +12114,26 @@ static int TLSX_ExtractEch(WOLFSSL_ECH* ech, WOLFSSL_EchConfig* echConfig,
 
 /* parse the ech extension, if internal update ech->state and return, if
  * external attempt to extract the inner client_hello, return the status */
-static int TLSX_ECH_Parse(WOLFSSL* ssl, const byte* readBuf, word16 size,
+static int TLSX_ECH_Parse(CI* ssl, const byte* readBuf, word16 size,
     byte msgType)
 {
     int ret = 0;
     int i;
     TLSX* echX;
-    WOLFSSL_ECH* ech;
-    WOLFSSL_EchConfig* echConfig;
+    CI_ECH* ech;
+    CI_EchConfig* echConfig;
     byte* aadCopy;
     byte* readBuf_p = (byte*)readBuf;
 
-    WOLFSSL_MSG("TLSX_ECH_Parse");
+    CI_MSG("TLSX_ECH_Parse");
 
     if (size == 0)
         return BAD_FUNC_ARG;
 
     if (msgType == encrypted_extensions) {
-        ret = wolfSSL_SetEchConfigs(ssl, readBuf, size);
+        ret = cI_SetEchConfigs(ssl, readBuf, size);
 
-        if (ret == WOLFSSL_SUCCESS)
+        if (ret == CI_SUCCESS)
             ret = 0;
     }
     else if (msgType == client_hello && ssl->ctx->echConfigs != NULL) {
@@ -12142,7 +12142,7 @@ static int TLSX_ECH_Parse(WOLFSSL* ssl, const byte* readBuf, word16 size,
         if (echX == NULL)
             return BAD_FUNC_ARG;
 
-        ech = (WOLFSSL_ECH*)echX->data;
+        ech = (CI_ECH*)echX->data;
 
         /* read the ech parameters before the payload */
         ech->type = *readBuf_p;
@@ -12261,7 +12261,7 @@ static int TLSX_ECH_Parse(WOLFSSL* ssl, const byte* readBuf, word16 size,
 }
 
 /* free the ech struct and the dynamic buffer it uses */
-static void TLSX_ECH_Free(WOLFSSL_ECH* ech, void* heap)
+static void TLSX_ECH_Free(CI_ECH* ech, void* heap)
 {
     if (ech->innerClientHello != NULL)
         XFREE(ech->innerClientHello, heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -12277,7 +12277,7 @@ static void TLSX_ECH_Free(WOLFSSL_ECH* ech, void* heap)
 
 /* encrypt the client hello and store it in ech->outerClientPayload, return
  * status */
-int TLSX_FinalizeEch(WOLFSSL_ECH* ech, byte* aad, word32 aadLen)
+int TLSX_FinalizeEch(CI_ECH* ech, byte* aad, word32 aadLen)
 {
     int ret;
     void* receiverPubkey = NULL;
@@ -12355,169 +12355,169 @@ void TLSX_FreeAll(TLSX* list, void* heap)
         switch (extension->type) {
 #if defined(HAVE_RPK)
             case TLSX_CLIENT_CERTIFICATE_TYPE:
-                WOLFSSL_MSG("Client Certificate Type extension free");
+                CI_MSG("Client Certificate Type extension free");
                 /* nothing to do */
                 break;
             case TLSX_SERVER_CERTIFICATE_TYPE:
-                WOLFSSL_MSG("Server Certificate Type extension free");
+                CI_MSG("Server Certificate Type extension free");
                 /* nothing to do */
                 break;
 #endif
 
 #ifdef HAVE_SNI
             case TLSX_SERVER_NAME:
-                WOLFSSL_MSG("SNI extension free");
+                CI_MSG("SNI extension free");
                 SNI_FREE_ALL((SNI*)extension->data, heap);
                 break;
 #endif
 
             case TLSX_TRUSTED_CA_KEYS:
-                WOLFSSL_MSG("Trusted CA Indication extension free");
+                CI_MSG("Trusted CA Indication extension free");
                 TCA_FREE_ALL((TCA*)extension->data, heap);
                 break;
 
             case TLSX_MAX_FRAGMENT_LENGTH:
-                WOLFSSL_MSG("Max Fragment Length extension free");
+                CI_MSG("Max Fragment Length extension free");
                 MFL_FREE_ALL(extension->data, heap);
                 break;
 
             case TLSX_EXTENDED_MASTER_SECRET:
-                WOLFSSL_MSG("Extended Master Secret free");
+                CI_MSG("Extended Master Secret free");
                 /* Nothing to do. */
                 break;
             case TLSX_TRUNCATED_HMAC:
-                WOLFSSL_MSG("Truncated HMAC extension free");
+                CI_MSG("Truncated HMAC extension free");
                 /* Nothing to do. */
                 break;
 
             case TLSX_SUPPORTED_GROUPS:
-                WOLFSSL_MSG("Supported Groups extension free");
+                CI_MSG("Supported Groups extension free");
                 EC_FREE_ALL((SupportedCurve*)extension->data, heap);
                 break;
 
             case TLSX_EC_POINT_FORMATS:
-                WOLFSSL_MSG("Point Formats extension free");
+                CI_MSG("Point Formats extension free");
                 PF_FREE_ALL((PointFormat*)extension->data, heap);
                 break;
 
             case TLSX_STATUS_REQUEST:
-                WOLFSSL_MSG("Certificate Status Request extension free");
+                CI_MSG("Certificate Status Request extension free");
                 CSR_FREE_ALL((CertificateStatusRequest*)extension->data, heap);
                 break;
 
             case TLSX_STATUS_REQUEST_V2:
-                WOLFSSL_MSG("Certificate Status Request v2 extension free");
+                CI_MSG("Certificate Status Request v2 extension free");
                 CSR2_FREE_ALL((CertificateStatusRequestItemV2*)extension->data,
                         heap);
                 break;
 
             case TLSX_RENEGOTIATION_INFO:
-                WOLFSSL_MSG("Secure Renegotiation extension free");
+                CI_MSG("Secure Renegotiation extension free");
                 SCR_FREE_ALL(extension->data, heap);
                 break;
 
             case TLSX_SESSION_TICKET:
-                WOLFSSL_MSG("Session Ticket extension free");
+                CI_MSG("Session Ticket extension free");
                 WOLF_STK_FREE(extension->data, heap);
                 break;
 
             case TLSX_APPLICATION_LAYER_PROTOCOL:
-                WOLFSSL_MSG("ALPN extension free");
+                CI_MSG("ALPN extension free");
                 ALPN_FREE_ALL((ALPN*)extension->data, heap);
                 break;
-#if !defined(NO_CERTS) && !defined(WOLFSSL_NO_SIGALG)
+#if !defined(NO_CERTS) && !defined(CI_NO_SIGALG)
             case TLSX_SIGNATURE_ALGORITHMS:
-                WOLFSSL_MSG("Signature Algorithms extension to free");
+                CI_MSG("Signature Algorithms extension to free");
                 SA_FREE_ALL((SignatureAlgorithms*)extension->data, heap);
                 break;
 #endif
-#if defined(HAVE_ENCRYPT_THEN_MAC) && !defined(WOLFSSL_AEAD_ONLY)
+#if defined(HAVE_ENCRYPT_THEN_MAC) && !defined(CI_AEAD_ONLY)
             case TLSX_ENCRYPT_THEN_MAC:
-                WOLFSSL_MSG("Encrypt-Then-Mac extension free");
+                CI_MSG("Encrypt-Then-Mac extension free");
                 break;
 #endif
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
             case TLSX_SUPPORTED_VERSIONS:
-                WOLFSSL_MSG("Supported Versions extension free");
+                CI_MSG("Supported Versions extension free");
                 break;
 
-    #ifdef WOLFSSL_SEND_HRR_COOKIE
+    #ifdef CI_SEND_HRR_COOKIE
             case TLSX_COOKIE:
-                WOLFSSL_MSG("Cookie extension free");
+                CI_MSG("Cookie extension free");
                 CKE_FREE_ALL((Cookie*)extension->data, heap);
                 break;
     #endif
 
     #if defined(HAVE_SESSION_TICKET) || !defined(NO_PSK)
             case TLSX_PRE_SHARED_KEY:
-                WOLFSSL_MSG("Pre-Shared Key extension free");
+                CI_MSG("Pre-Shared Key extension free");
                 PSK_FREE_ALL((PreSharedKey*)extension->data, heap);
                 break;
 
             case TLSX_PSK_KEY_EXCHANGE_MODES:
-                WOLFSSL_MSG("PSK Key Exchange Modes extension free");
+                CI_MSG("PSK Key Exchange Modes extension free");
                 break;
     #endif
 
-    #ifdef WOLFSSL_EARLY_DATA
+    #ifdef CI_EARLY_DATA
             case TLSX_EARLY_DATA:
-                WOLFSSL_MSG("Early Data extension free");
+                CI_MSG("Early Data extension free");
                 break;
     #endif
 
-    #ifdef WOLFSSL_POST_HANDSHAKE_AUTH
+    #ifdef CI_POST_HANDSHAKE_AUTH
             case TLSX_POST_HANDSHAKE_AUTH:
-                WOLFSSL_MSG("Post-Handshake Authentication extension free");
+                CI_MSG("Post-Handshake Authentication extension free");
                 break;
     #endif
 
-    #if !defined(NO_CERTS) && !defined(WOLFSSL_NO_SIGALG)
+    #if !defined(NO_CERTS) && !defined(CI_NO_SIGALG)
             case TLSX_SIGNATURE_ALGORITHMS_CERT:
-                WOLFSSL_MSG("Signature Algorithms extension free");
+                CI_MSG("Signature Algorithms extension free");
                 break;
     #endif
 
             case TLSX_KEY_SHARE:
-                WOLFSSL_MSG("Key Share extension free");
+                CI_MSG("Key Share extension free");
                 KS_FREE_ALL((KeyShareEntry*)extension->data, heap);
                 break;
-    #if !defined(NO_CERTS) && !defined(WOLFSSL_NO_CA_NAMES)
+    #if !defined(NO_CERTS) && !defined(CI_NO_CA_NAMES)
             case TLSX_CERTIFICATE_AUTHORITIES:
-                WOLFSSL_MSG("Certificate Authorities extension free");
+                CI_MSG("Certificate Authorities extension free");
                 break;
     #endif
 #endif
-#ifdef WOLFSSL_SRTP
+#ifdef CI_SRTP
             case TLSX_USE_SRTP:
-                WOLFSSL_MSG("SRTP extension free");
+                CI_MSG("SRTP extension free");
                 SRTP_FREE((TlsxSrtp*)extension->data, heap);
                 break;
 #endif
 
-    #ifdef WOLFSSL_QUIC
+    #ifdef CI_QUIC
             case TLSX_KEY_QUIC_TP_PARAMS:
                 FALL_THROUGH;
             case TLSX_KEY_QUIC_TP_PARAMS_DRAFT:
-                WOLFSSL_MSG("QUIC transport parameter free");
+                CI_MSG("QUIC transport parameter free");
                 QTP_FREE((QuicTransportParam*)extension->data, heap);
                 break;
     #endif
 
-#ifdef WOLFSSL_DTLS_CID
+#ifdef CI_DTLS_CID
             case TLSX_CONNECTION_ID:
-                WOLFSSL_MSG("Connection ID extension free");
+                CI_MSG("Connection ID extension free");
                 CID_FREE((byte*)extension->data, heap);
                 break;
-#endif /* WOLFSSL_DTLS_CID */
-#if defined(WOLFSSL_TLS13) && defined(HAVE_ECH)
+#endif /* CI_DTLS_CID */
+#if defined(CI_TLS13) && defined(HAVE_ECH)
             case TLSX_ECH:
-                WOLFSSL_MSG("ECH extension free");
-                ECH_FREE((WOLFSSL_ECH*)extension->data, heap);
+                CI_MSG("ECH extension free");
+                ECH_FREE((CI_ECH*)extension->data, heap);
                 break;
 #endif
-#ifdef WOLFSSL_DUAL_ALG_CERTS
+#ifdef CI_DUAL_ALG_CERTS
             case TLSX_CKS:
-                WOLFSSL_MSG("CKS extension free");
+                CI_MSG("CKS extension free");
                 /* nothing to do */
                 break;
 #endif
@@ -12532,7 +12532,7 @@ void TLSX_FreeAll(TLSX* list, void* heap)
 }
 
 /** Checks if the tls extensions are supported based on the protocol version. */
-int TLSX_SupportExtensions(WOLFSSL* ssl) {
+int TLSX_SupportExtensions(CI* ssl) {
     return ssl && (IsTLS(ssl) || ssl->version.major == DTLS_MAJOR);
 }
 
@@ -12561,9 +12561,9 @@ static int TLSX_GetSize(TLSX* list, byte* semaphore, byte msgType,
         length += HELLO_EXT_TYPE_SZ + OPAQUE16_LEN;
 
         switch (extension->type) {
-#ifdef WOLFSSL_DUAL_ALG_CERTS
+#ifdef CI_DUAL_ALG_CERTS
             case TLSX_CKS:
-                length += ((WOLFSSL*)extension->data)->sigSpecSz ;
+                length += ((CI*)extension->data)->sigSpecSz ;
                 break;
 #endif
 #ifdef HAVE_SNI
@@ -12621,22 +12621,22 @@ static int TLSX_GetSize(TLSX* list, byte* semaphore, byte msgType,
             case TLSX_APPLICATION_LAYER_PROTOCOL:
                 length += ALPN_GET_SIZE((ALPN*)extension->data);
                 break;
-#if !defined(NO_CERTS) && !defined(WOLFSSL_NO_SIGALG)
+#if !defined(NO_CERTS) && !defined(CI_NO_SIGALG)
             case TLSX_SIGNATURE_ALGORITHMS:
                 length += SA_GET_SIZE(extension->data);
                 break;
 #endif
-#if defined(HAVE_ENCRYPT_THEN_MAC) && !defined(WOLFSSL_AEAD_ONLY)
+#if defined(HAVE_ENCRYPT_THEN_MAC) && !defined(CI_AEAD_ONLY)
             case TLSX_ENCRYPT_THEN_MAC:
                 ret = ETM_GET_SIZE(msgType, &length);
                 break;
 #endif /* HAVE_ENCRYPT_THEN_MAC */
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
             case TLSX_SUPPORTED_VERSIONS:
                 ret = SV_GET_SIZE(extension->data, msgType, &length);
                 break;
 
-    #ifdef WOLFSSL_SEND_HRR_COOKIE
+    #ifdef CI_SEND_HRR_COOKIE
             case TLSX_COOKIE:
                 ret = CKE_GET_SIZE((Cookie*)extension->data, msgType, &length);
                 break;
@@ -12653,19 +12653,19 @@ static int TLSX_GetSize(TLSX* list, byte* semaphore, byte msgType,
                 break;
     #endif
 
-    #ifdef WOLFSSL_EARLY_DATA
+    #ifdef CI_EARLY_DATA
             case TLSX_EARLY_DATA:
                 ret = EDI_GET_SIZE(msgType, &length);
                 break;
     #endif
 
-    #ifdef WOLFSSL_POST_HANDSHAKE_AUTH
+    #ifdef CI_POST_HANDSHAKE_AUTH
             case TLSX_POST_HANDSHAKE_AUTH:
                 ret = PHA_GET_SIZE(msgType, &length);
                 break;
     #endif
 
-    #if !defined(NO_CERTS) && !defined(WOLFSSL_NO_SIGALG)
+    #if !defined(NO_CERTS) && !defined(CI_NO_SIGALG)
             case TLSX_SIGNATURE_ALGORITHMS_CERT:
                 length += SAC_GET_SIZE(extension->data);
                 break;
@@ -12674,13 +12674,13 @@ static int TLSX_GetSize(TLSX* list, byte* semaphore, byte msgType,
             case TLSX_KEY_SHARE:
                 length += KS_GET_SIZE((KeyShareEntry*)extension->data, msgType);
                 break;
-    #if !defined(NO_CERTS) && !defined(WOLFSSL_NO_CA_NAMES)
+    #if !defined(NO_CERTS) && !defined(CI_NO_CA_NAMES)
             case TLSX_CERTIFICATE_AUTHORITIES:
                 length += CAN_GET_SIZE(extension->data);
                 break;
     #endif
 #endif
-#ifdef WOLFSSL_SRTP
+#ifdef CI_SRTP
             case TLSX_USE_SRTP:
                 length += SRTP_GET_SIZE((TlsxSrtp*)extension->data);
                 break;
@@ -12688,29 +12688,29 @@ static int TLSX_GetSize(TLSX* list, byte* semaphore, byte msgType,
 
 #ifdef HAVE_RPK
             case TLSX_CLIENT_CERTIFICATE_TYPE:
-                length += CCT_GET_SIZE((WOLFSSL*)extension->data, msgType);
+                length += CCT_GET_SIZE((CI*)extension->data, msgType);
                 break;
 
             case TLSX_SERVER_CERTIFICATE_TYPE:
-                length += SCT_GET_SIZE((WOLFSSL*)extension->data, msgType);
+                length += SCT_GET_SIZE((CI*)extension->data, msgType);
                 break;
 #endif /* HAVE_RPK */
 
-#ifdef WOLFSSL_QUIC
+#ifdef CI_QUIC
             case TLSX_KEY_QUIC_TP_PARAMS:
                 FALL_THROUGH; /* followed by */
             case TLSX_KEY_QUIC_TP_PARAMS_DRAFT:
                 length += QTP_GET_SIZE(extension);
                 break;
 #endif
-#ifdef WOLFSSL_DTLS_CID
+#ifdef CI_DTLS_CID
             case TLSX_CONNECTION_ID:
                 length += CID_GET_SIZE((byte*)extension->data);
                 break;
-#endif /* WOLFSSL_DTLS_CID */
-#if defined(WOLFSSL_TLS13) && defined(HAVE_ECH)
+#endif /* CI_DTLS_CID */
+#if defined(CI_TLS13) && defined(HAVE_ECH)
             case TLSX_ECH:
-                length += ECH_GET_SIZE((WOLFSSL_ECH*)extension->data);
+                length += ECH_GET_SIZE((CI_ECH*)extension->data);
                 break;
 #endif
             default:
@@ -12756,58 +12756,58 @@ static int TLSX_Write(TLSX* list, byte* output, byte* semaphore,
 
         /* extension data should be written internally. */
         switch (extension->type) {
-#ifdef WOLFSSL_DUAL_ALG_CERTS
+#ifdef CI_DUAL_ALG_CERTS
             case TLSX_CKS:
-                WOLFSSL_MSG("CKS extension to write");
-                offset += CKS_WRITE(((WOLFSSL*)extension->data),
+                CI_MSG("CKS extension to write");
+                offset += CKS_WRITE(((CI*)extension->data),
                                     output + offset);
                 break;
 #endif
 #ifdef HAVE_SNI
             case TLSX_SERVER_NAME:
                 if (isRequest) {
-                    WOLFSSL_MSG("SNI extension to write");
+                    CI_MSG("SNI extension to write");
                     offset += SNI_WRITE((SNI*)extension->data, output + offset);
                 }
                 break;
 #endif
 
             case TLSX_TRUSTED_CA_KEYS:
-                WOLFSSL_MSG("Trusted CA Indication extension to write");
+                CI_MSG("Trusted CA Indication extension to write");
                 if (isRequest) {
                     offset += TCA_WRITE((TCA*)extension->data, output + offset);
                 }
                 break;
 
             case TLSX_MAX_FRAGMENT_LENGTH:
-                WOLFSSL_MSG("Max Fragment Length extension to write");
+                CI_MSG("Max Fragment Length extension to write");
                 offset += MFL_WRITE((byte*)extension->data, output + offset);
                 break;
 
             case TLSX_EXTENDED_MASTER_SECRET:
-                WOLFSSL_MSG("Extended Master Secret");
+                CI_MSG("Extended Master Secret");
                 /* always empty. */
                 break;
 
             case TLSX_TRUNCATED_HMAC:
-                WOLFSSL_MSG("Truncated HMAC extension to write");
+                CI_MSG("Truncated HMAC extension to write");
                 /* always empty. */
                 break;
 
             case TLSX_SUPPORTED_GROUPS:
-                WOLFSSL_MSG("Supported Groups extension to write");
+                CI_MSG("Supported Groups extension to write");
                 offset += EC_WRITE((SupportedCurve*)extension->data,
                                     output + offset);
                 break;
 
             case TLSX_EC_POINT_FORMATS:
-                WOLFSSL_MSG("Point Formats extension to write");
+                CI_MSG("Point Formats extension to write");
                 offset += PF_WRITE((PointFormat*)extension->data,
                                     output + offset);
                 break;
 
             case TLSX_STATUS_REQUEST:
-                WOLFSSL_MSG("Certificate Status Request extension to write");
+                CI_MSG("Certificate Status Request extension to write");
                 ret = CSR_WRITE((CertificateStatusRequest*)extension->data,
                         output + offset, isRequest);
                 if (ret > 0) {
@@ -12817,7 +12817,7 @@ static int TLSX_Write(TLSX* list, byte* output, byte* semaphore,
                 break;
 
             case TLSX_STATUS_REQUEST_V2:
-                WOLFSSL_MSG("Certificate Status Request v2 extension to write");
+                CI_MSG("Certificate Status Request v2 extension to write");
                 ret = CSR2_WRITE(
                         (CertificateStatusRequestItemV2*)extension->data,
                         output + offset, isRequest);
@@ -12828,42 +12828,42 @@ static int TLSX_Write(TLSX* list, byte* output, byte* semaphore,
                 break;
 
             case TLSX_RENEGOTIATION_INFO:
-                WOLFSSL_MSG("Secure Renegotiation extension to write");
+                CI_MSG("Secure Renegotiation extension to write");
                 offset += SCR_WRITE((SecureRenegotiation*)extension->data,
                         output + offset, isRequest);
                 break;
 
             case TLSX_SESSION_TICKET:
-                WOLFSSL_MSG("Session Ticket extension to write");
+                CI_MSG("Session Ticket extension to write");
                 offset += WOLF_STK_WRITE((SessionTicket*)extension->data,
                         output + offset, isRequest);
                 break;
 
             case TLSX_APPLICATION_LAYER_PROTOCOL:
-                WOLFSSL_MSG("ALPN extension to write");
+                CI_MSG("ALPN extension to write");
                 offset += ALPN_WRITE((ALPN*)extension->data, output + offset);
                 break;
-#if !defined(NO_CERTS) && !defined(WOLFSSL_NO_SIGALG)
+#if !defined(NO_CERTS) && !defined(CI_NO_SIGALG)
             case TLSX_SIGNATURE_ALGORITHMS:
-                WOLFSSL_MSG("Signature Algorithms extension to write");
+                CI_MSG("Signature Algorithms extension to write");
                 offset += SA_WRITE(extension->data, output + offset);
                 break;
 #endif
-#if defined(HAVE_ENCRYPT_THEN_MAC) && !defined(WOLFSSL_AEAD_ONLY)
+#if defined(HAVE_ENCRYPT_THEN_MAC) && !defined(CI_AEAD_ONLY)
             case TLSX_ENCRYPT_THEN_MAC:
-                WOLFSSL_MSG("Encrypt-Then-Mac extension to write");
+                CI_MSG("Encrypt-Then-Mac extension to write");
                 ret = ETM_WRITE(extension->data, output, msgType, &offset);
                 break;
 #endif /* HAVE_ENCRYPT_THEN_MAC */
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
             case TLSX_SUPPORTED_VERSIONS:
-                WOLFSSL_MSG("Supported Versions extension to write");
+                CI_MSG("Supported Versions extension to write");
                 ret = SV_WRITE(extension->data, output + offset, msgType, &offset);
                 break;
 
-    #ifdef WOLFSSL_SEND_HRR_COOKIE
+    #ifdef CI_SEND_HRR_COOKIE
             case TLSX_COOKIE:
-                WOLFSSL_MSG("Cookie extension to write");
+                CI_MSG("Cookie extension to write");
                 ret = CKE_WRITE((Cookie*)extension->data, output + offset,
                                 msgType, &offset);
                 break;
@@ -12871,91 +12871,91 @@ static int TLSX_Write(TLSX* list, byte* output, byte* semaphore,
 
     #if defined(HAVE_SESSION_TICKET) || !defined(NO_PSK)
             case TLSX_PRE_SHARED_KEY:
-                WOLFSSL_MSG("Pre-Shared Key extension to write");
+                CI_MSG("Pre-Shared Key extension to write");
                 ret = PSK_WRITE((PreSharedKey*)extension->data, output + offset,
                                                               msgType, &offset);
                 break;
 
             case TLSX_PSK_KEY_EXCHANGE_MODES:
-                WOLFSSL_MSG("PSK Key Exchange Modes extension to write");
+                CI_MSG("PSK Key Exchange Modes extension to write");
                 ret = PKM_WRITE((byte)extension->val, output + offset, msgType,
                                                                        &offset);
                 break;
     #endif
 
-    #ifdef WOLFSSL_EARLY_DATA
+    #ifdef CI_EARLY_DATA
             case TLSX_EARLY_DATA:
-                WOLFSSL_MSG("Early Data extension to write");
+                CI_MSG("Early Data extension to write");
                 ret = EDI_WRITE(extension->val, output + offset, msgType,
                                                                        &offset);
                 break;
     #endif
 
-    #ifdef WOLFSSL_POST_HANDSHAKE_AUTH
+    #ifdef CI_POST_HANDSHAKE_AUTH
             case TLSX_POST_HANDSHAKE_AUTH:
-                WOLFSSL_MSG("Post-Handshake Authentication extension to write");
+                CI_MSG("Post-Handshake Authentication extension to write");
                 ret = PHA_WRITE(output + offset, msgType, &offset);
                 break;
     #endif
 
-    #if !defined(NO_CERTS) && !defined(WOLFSSL_NO_SIGALG)
+    #if !defined(NO_CERTS) && !defined(CI_NO_SIGALG)
             case TLSX_SIGNATURE_ALGORITHMS_CERT:
-                WOLFSSL_MSG("Signature Algorithms extension to write");
+                CI_MSG("Signature Algorithms extension to write");
                 offset += SAC_WRITE(extension->data, output + offset);
                 break;
     #endif
 
             case TLSX_KEY_SHARE:
-                WOLFSSL_MSG("Key Share extension to write");
+                CI_MSG("Key Share extension to write");
                 offset += KS_WRITE((KeyShareEntry*)extension->data,
                                                       output + offset, msgType);
                 break;
-    #if !defined(NO_CERTS) && !defined(WOLFSSL_NO_CA_NAMES)
+    #if !defined(NO_CERTS) && !defined(CI_NO_CA_NAMES)
             case TLSX_CERTIFICATE_AUTHORITIES:
-                WOLFSSL_MSG("Certificate Authorities extension to write");
+                CI_MSG("Certificate Authorities extension to write");
                 offset += CAN_WRITE(extension->data, output + offset);
                 break;
     #endif
 #endif
-#ifdef WOLFSSL_SRTP
+#ifdef CI_SRTP
             case TLSX_USE_SRTP:
-                WOLFSSL_MSG("SRTP extension to write");
+                CI_MSG("SRTP extension to write");
                 offset += SRTP_WRITE((TlsxSrtp*)extension->data, output+offset);
                 break;
 #endif
 
 #ifdef HAVE_RPK
             case TLSX_CLIENT_CERTIFICATE_TYPE:
-                WOLFSSL_MSG("Client Certificate Type extension to write");
+                CI_MSG("Client Certificate Type extension to write");
                 offset += CCT_WRITE(extension->data, output + offset, msgType);
                 break;
 
             case TLSX_SERVER_CERTIFICATE_TYPE:
-                WOLFSSL_MSG("Server Certificate Type extension to write");
+                CI_MSG("Server Certificate Type extension to write");
                 offset += SCT_WRITE(extension->data, output + offset, msgType);
                 break;
 #endif /* HAVE_RPK */
 
-#ifdef WOLFSSL_QUIC
+#ifdef CI_QUIC
             case TLSX_KEY_QUIC_TP_PARAMS:
                 FALL_THROUGH;
             case TLSX_KEY_QUIC_TP_PARAMS_DRAFT:
-                WOLFSSL_MSG("QUIC transport parameter to write");
+                CI_MSG("QUIC transport parameter to write");
                 offset += QTP_WRITE((QuicTransportParam*)extension->data,
                                     output + offset);
                 break;
 #endif
-#ifdef WOLFSSL_DTLS_CID
+#ifdef CI_DTLS_CID
             case TLSX_CONNECTION_ID:
-                WOLFSSL_MSG("Connection ID extension to write");
+                CI_MSG("Connection ID extension to write");
                 offset += CID_WRITE((byte*)extension->data, output+offset);
                 break;
 
-#endif /* WOLFSSL_DTLS_CID */
-#if defined(WOLFSSL_TLS13) && defined(HAVE_ECH)
+#endif /* CI_DTLS_CID */
+#if defined(CI_TLS13) && defined(HAVE_ECH)
             case TLSX_ECH:
-                WOLFSSL_MSG("ECH extension to write");
-                ret = ECH_WRITE((WOLFSSL_ECH*)extension->data,
+                CI_MSG("ECH extension to write");
+                ret = ECH_WRITE((CI_ECH*)extension->data,
                     output + offset, &offset);
                 break;
 #endif
@@ -12983,10 +12983,10 @@ static int TLSX_Write(TLSX* list, byte* output, byte* semaphore,
 #ifdef HAVE_SUPPORTED_CURVES
 
 /* Populates the default supported groups / curves */
-static int TLSX_PopulateSupportedGroups(WOLFSSL* ssl, TLSX** extensions)
+static int TLSX_PopulateSupportedGroups(CI* ssl, TLSX** extensions)
 {
-    int ret = WOLFSSL_SUCCESS;
-#ifdef WOLFSSL_TLS13
+    int ret = CI_SUCCESS;
+#ifdef CI_TLS13
 #if defined(HAVE_SESSION_TICKET) || !defined(NO_PSK)
     if (ssl->options.resuming && ssl->session->namedGroup != 0) {
         return TLSX_UseSupportedCurve(extensions, ssl->session->namedGroup,
@@ -12998,39 +12998,39 @@ static int TLSX_PopulateSupportedGroups(WOLFSSL* ssl, TLSX** extensions)
         int i;
         for (i = 0; i < ssl->numGroups; i++) {
             ret = TLSX_UseSupportedCurve(extensions, ssl->group[i], ssl->heap);
-            if (ret != WOLFSSL_SUCCESS)
+            if (ret != CI_SUCCESS)
                 return ret;
         }
-        return WOLFSSL_SUCCESS;
+        return CI_SUCCESS;
     }
-#endif /* WOLFSSL_TLS13 */
+#endif /* CI_TLS13 */
 
 #if defined(HAVE_ECC)
         /* list in order by strength, since not all servers choose by strength */
         #if (defined(HAVE_ECC521) || defined(HAVE_ALL_CURVES)) && ECC_MIN_KEY_SZ <= 521
             #ifndef NO_ECC_SECP
                 ret = TLSX_UseSupportedCurve(extensions,
-                                              WOLFSSL_ECC_SECP521R1, ssl->heap);
-                if (ret != WOLFSSL_SUCCESS) return ret;
+                                              CI_ECC_SECP521R1, ssl->heap);
+                if (ret != CI_SUCCESS) return ret;
             #endif
         #endif
         #if (defined(HAVE_ECC512) || defined(HAVE_ALL_CURVES)) && ECC_MIN_KEY_SZ <= 512
             #ifdef HAVE_ECC_BRAINPOOL
                 ret = TLSX_UseSupportedCurve(extensions,
-                                        WOLFSSL_ECC_BRAINPOOLP512R1, ssl->heap);
-                if (ret != WOLFSSL_SUCCESS) return ret;
+                                        CI_ECC_BRAINPOOLP512R1, ssl->heap);
+                if (ret != CI_SUCCESS) return ret;
             #endif
         #endif
         #if (defined(HAVE_ECC384) || defined(HAVE_ALL_CURVES)) && ECC_MIN_KEY_SZ <= 384
             #ifndef NO_ECC_SECP
                 ret = TLSX_UseSupportedCurve(extensions,
-                                              WOLFSSL_ECC_SECP384R1, ssl->heap);
-                if (ret != WOLFSSL_SUCCESS) return ret;
+                                              CI_ECC_SECP384R1, ssl->heap);
+                if (ret != CI_SUCCESS) return ret;
             #endif
             #ifdef HAVE_ECC_BRAINPOOL
                 ret = TLSX_UseSupportedCurve(extensions,
-                                        WOLFSSL_ECC_BRAINPOOLP384R1, ssl->heap);
-                if (ret != WOLFSSL_SUCCESS) return ret;
+                                        CI_ECC_BRAINPOOLP384R1, ssl->heap);
+                if (ret != CI_SUCCESS) return ret;
             #endif
         #endif
 #endif /* HAVE_ECC */
@@ -13038,8 +13038,8 @@ static int TLSX_PopulateSupportedGroups(WOLFSSL* ssl, TLSX** extensions)
         #ifndef HAVE_FIPS
             #if defined(HAVE_CURVE448) && ECC_MIN_KEY_SZ <= 448
                 ret = TLSX_UseSupportedCurve(extensions,
-                                                   WOLFSSL_ECC_X448, ssl->heap);
-                if (ret != WOLFSSL_SUCCESS) return ret;
+                                                   CI_ECC_X448, ssl->heap);
+                if (ret != CI_SUCCESS) return ret;
             #endif
         #endif /* HAVE_FIPS */
 
@@ -13047,23 +13047,23 @@ static int TLSX_PopulateSupportedGroups(WOLFSSL* ssl, TLSX** extensions)
         #if (!defined(NO_ECC256)  || defined(HAVE_ALL_CURVES)) && ECC_MIN_KEY_SZ <= 256
             #ifndef NO_ECC_SECP
                 ret = TLSX_UseSupportedCurve(extensions,
-                                              WOLFSSL_ECC_SECP256R1, ssl->heap);
-                if (ret != WOLFSSL_SUCCESS) return ret;
+                                              CI_ECC_SECP256R1, ssl->heap);
+                if (ret != CI_SUCCESS) return ret;
             #endif
             #ifdef HAVE_ECC_KOBLITZ
                 ret = TLSX_UseSupportedCurve(extensions,
-                                              WOLFSSL_ECC_SECP256K1, ssl->heap);
-                if (ret != WOLFSSL_SUCCESS) return ret;
+                                              CI_ECC_SECP256K1, ssl->heap);
+                if (ret != CI_SUCCESS) return ret;
             #endif
             #ifdef HAVE_ECC_BRAINPOOL
                 ret = TLSX_UseSupportedCurve(extensions,
-                                        WOLFSSL_ECC_BRAINPOOLP256R1, ssl->heap);
-                if (ret != WOLFSSL_SUCCESS) return ret;
+                                        CI_ECC_BRAINPOOLP256R1, ssl->heap);
+                if (ret != CI_SUCCESS) return ret;
             #endif
-            #ifdef WOLFSSL_SM2
+            #ifdef CI_SM2
                 ret = TLSX_UseSupportedCurve(extensions,
-                                              WOLFSSL_ECC_SM2P256V1, ssl->heap);
-                if (ret != WOLFSSL_SUCCESS) return ret;
+                                              CI_ECC_SM2P256V1, ssl->heap);
+                if (ret != CI_SUCCESS) return ret;
             #endif
         #endif
 #endif /* HAVE_ECC */
@@ -13071,8 +13071,8 @@ static int TLSX_PopulateSupportedGroups(WOLFSSL* ssl, TLSX** extensions)
         #ifndef HAVE_FIPS
             #if defined(HAVE_CURVE25519) && ECC_MIN_KEY_SZ <= 256
                 ret = TLSX_UseSupportedCurve(extensions,
-                                                 WOLFSSL_ECC_X25519, ssl->heap);
-                if (ret != WOLFSSL_SUCCESS) return ret;
+                                                 CI_ECC_X25519, ssl->heap);
+                if (ret != CI_SUCCESS) return ret;
             #endif
         #endif /* HAVE_FIPS */
 
@@ -13080,13 +13080,13 @@ static int TLSX_PopulateSupportedGroups(WOLFSSL* ssl, TLSX** extensions)
         #if (defined(HAVE_ECC224) || defined(HAVE_ALL_CURVES)) && ECC_MIN_KEY_SZ <= 224
             #ifndef NO_ECC_SECP
                 ret = TLSX_UseSupportedCurve(extensions,
-                                              WOLFSSL_ECC_SECP224R1, ssl->heap);
-                if (ret != WOLFSSL_SUCCESS) return ret;
+                                              CI_ECC_SECP224R1, ssl->heap);
+                if (ret != CI_SUCCESS) return ret;
             #endif
             #ifdef HAVE_ECC_KOBLITZ
                 ret = TLSX_UseSupportedCurve(extensions,
-                                              WOLFSSL_ECC_SECP224K1, ssl->heap);
-                if (ret != WOLFSSL_SUCCESS) return ret;
+                                              CI_ECC_SECP224K1, ssl->heap);
+                if (ret != CI_SUCCESS) return ret;
             #endif
         #endif
 
@@ -13094,30 +13094,30 @@ static int TLSX_PopulateSupportedGroups(WOLFSSL* ssl, TLSX** extensions)
         #if (defined(HAVE_ECC192) || defined(HAVE_ALL_CURVES)) && ECC_MIN_KEY_SZ <= 192
             #ifndef NO_ECC_SECP
                 ret = TLSX_UseSupportedCurve(extensions,
-                                              WOLFSSL_ECC_SECP192R1, ssl->heap);
-                if (ret != WOLFSSL_SUCCESS) return ret;
+                                              CI_ECC_SECP192R1, ssl->heap);
+                if (ret != CI_SUCCESS) return ret;
             #endif
             #ifdef HAVE_ECC_KOBLITZ
                 ret = TLSX_UseSupportedCurve(extensions,
-                                              WOLFSSL_ECC_SECP192K1, ssl->heap);
-                if (ret != WOLFSSL_SUCCESS) return ret;
+                                              CI_ECC_SECP192K1, ssl->heap);
+                if (ret != CI_SUCCESS) return ret;
             #endif
         #endif
         #if (defined(HAVE_ECC160) || defined(HAVE_ALL_CURVES)) && ECC_MIN_KEY_SZ <= 160
             #ifndef NO_ECC_SECP
                 ret = TLSX_UseSupportedCurve(extensions,
-                                              WOLFSSL_ECC_SECP160R1, ssl->heap);
-                if (ret != WOLFSSL_SUCCESS) return ret;
+                                              CI_ECC_SECP160R1, ssl->heap);
+                if (ret != CI_SUCCESS) return ret;
             #endif
             #ifdef HAVE_ECC_SECPR2
                 ret = TLSX_UseSupportedCurve(extensions,
-                                              WOLFSSL_ECC_SECP160R2, ssl->heap);
-                if (ret != WOLFSSL_SUCCESS) return ret;
+                                              CI_ECC_SECP160R2, ssl->heap);
+                if (ret != CI_SUCCESS) return ret;
             #endif
             #ifdef HAVE_ECC_KOBLITZ
                 ret = TLSX_UseSupportedCurve(extensions,
-                                              WOLFSSL_ECC_SECP160K1, ssl->heap);
-                if (ret != WOLFSSL_SUCCESS) return ret;
+                                              CI_ECC_SECP160K1, ssl->heap);
+                if (ret != CI_SUCCESS) return ret;
             #endif
         #endif
     #endif /* HAVE_FIPS */
@@ -13129,8 +13129,8 @@ static int TLSX_PopulateSupportedGroups(WOLFSSL* ssl, TLSX** extensions)
             if (8192/8 >= ssl->options.minDhKeySz &&
                                             8192/8 <= ssl->options.maxDhKeySz) {
                 ret = TLSX_UseSupportedCurve(extensions,
-                                             WOLFSSL_FFDHE_8192, ssl->heap);
-                if (ret != WOLFSSL_SUCCESS)
+                                             CI_FFDHE_8192, ssl->heap);
+                if (ret != CI_SUCCESS)
                     return ret;
             }
         #endif
@@ -13138,8 +13138,8 @@ static int TLSX_PopulateSupportedGroups(WOLFSSL* ssl, TLSX** extensions)
             if (6144/8 >= ssl->options.minDhKeySz &&
                                             6144/8 <= ssl->options.maxDhKeySz) {
                 ret = TLSX_UseSupportedCurve(extensions,
-                                             WOLFSSL_FFDHE_6144, ssl->heap);
-                if (ret != WOLFSSL_SUCCESS)
+                                             CI_FFDHE_6144, ssl->heap);
+                if (ret != CI_SUCCESS)
                     return ret;
             }
         #endif
@@ -13147,8 +13147,8 @@ static int TLSX_PopulateSupportedGroups(WOLFSSL* ssl, TLSX** extensions)
             if (4096/8 >= ssl->options.minDhKeySz &&
                                             4096/8 <= ssl->options.maxDhKeySz) {
                 ret = TLSX_UseSupportedCurve(extensions,
-                                             WOLFSSL_FFDHE_4096, ssl->heap);
-                if (ret != WOLFSSL_SUCCESS)
+                                             CI_FFDHE_4096, ssl->heap);
+                if (ret != CI_SUCCESS)
                     return ret;
             }
         #endif
@@ -13156,8 +13156,8 @@ static int TLSX_PopulateSupportedGroups(WOLFSSL* ssl, TLSX** extensions)
             if (3072/8 >= ssl->options.minDhKeySz &&
                                             3072/8 <= ssl->options.maxDhKeySz) {
                 ret = TLSX_UseSupportedCurve(extensions,
-                                             WOLFSSL_FFDHE_3072, ssl->heap);
-                if (ret != WOLFSSL_SUCCESS)
+                                             CI_FFDHE_3072, ssl->heap);
+                if (ret != CI_SUCCESS)
                     return ret;
             }
         #endif
@@ -13165,60 +13165,60 @@ static int TLSX_PopulateSupportedGroups(WOLFSSL* ssl, TLSX** extensions)
             if (2048/8 >= ssl->options.minDhKeySz &&
                                             2048/8 <= ssl->options.maxDhKeySz) {
                 ret = TLSX_UseSupportedCurve(extensions,
-                                             WOLFSSL_FFDHE_2048, ssl->heap);
-                if (ret != WOLFSSL_SUCCESS)
+                                             CI_FFDHE_2048, ssl->heap);
+                if (ret != CI_SUCCESS)
                     return ret;
             }
         #endif
 #endif
 
-#ifdef WOLFSSL_HAVE_KYBER
-#ifdef WOLFSSL_WC_KYBER
-#ifdef WOLFSSL_KYBER512
-    if (ret == WOLFSSL_SUCCESS)
-        ret = TLSX_UseSupportedCurve(extensions, WOLFSSL_KYBER_LEVEL1,
+#ifdef CI_HAVE_KYBER
+#ifdef CI_WC_KYBER
+#ifdef CI_KYBER512
+    if (ret == CI_SUCCESS)
+        ret = TLSX_UseSupportedCurve(extensions, CI_KYBER_LEVEL1,
                                      ssl->heap);
-    if (ret == WOLFSSL_SUCCESS)
-        ret = TLSX_UseSupportedCurve(extensions, WOLFSSL_P256_KYBER_LEVEL1,
-                                     ssl->heap);
-#endif
-#ifdef WOLFSSL_KYBER768
-    if (ret == WOLFSSL_SUCCESS)
-        ret = TLSX_UseSupportedCurve(extensions, WOLFSSL_KYBER_LEVEL3,
-                                     ssl->heap);
-    if (ret == WOLFSSL_SUCCESS)
-        ret = TLSX_UseSupportedCurve(extensions, WOLFSSL_P384_KYBER_LEVEL3,
+    if (ret == CI_SUCCESS)
+        ret = TLSX_UseSupportedCurve(extensions, CI_P256_KYBER_LEVEL1,
                                      ssl->heap);
 #endif
-#ifdef WOLFSSL_KYBER768
-    if (ret == WOLFSSL_SUCCESS)
-        ret = TLSX_UseSupportedCurve(extensions, WOLFSSL_KYBER_LEVEL5,
+#ifdef CI_KYBER768
+    if (ret == CI_SUCCESS)
+        ret = TLSX_UseSupportedCurve(extensions, CI_KYBER_LEVEL3,
                                      ssl->heap);
-    if (ret == WOLFSSL_SUCCESS)
-        ret = TLSX_UseSupportedCurve(extensions, WOLFSSL_P521_KYBER_LEVEL5,
+    if (ret == CI_SUCCESS)
+        ret = TLSX_UseSupportedCurve(extensions, CI_P384_KYBER_LEVEL3,
+                                     ssl->heap);
+#endif
+#ifdef CI_KYBER768
+    if (ret == CI_SUCCESS)
+        ret = TLSX_UseSupportedCurve(extensions, CI_KYBER_LEVEL5,
+                                     ssl->heap);
+    if (ret == CI_SUCCESS)
+        ret = TLSX_UseSupportedCurve(extensions, CI_P521_KYBER_LEVEL5,
                                      ssl->heap);
 #endif
 #elif defined(HAVE_LIBOQS)
-    ret = TLSX_UseSupportedCurve(extensions, WOLFSSL_KYBER_LEVEL1, ssl->heap);
-    if (ret == WOLFSSL_SUCCESS)
-        ret = TLSX_UseSupportedCurve(extensions, WOLFSSL_KYBER_LEVEL3,
+    ret = TLSX_UseSupportedCurve(extensions, CI_KYBER_LEVEL1, ssl->heap);
+    if (ret == CI_SUCCESS)
+        ret = TLSX_UseSupportedCurve(extensions, CI_KYBER_LEVEL3,
                                      ssl->heap);
-    if (ret == WOLFSSL_SUCCESS)
-        ret = TLSX_UseSupportedCurve(extensions, WOLFSSL_KYBER_LEVEL5,
+    if (ret == CI_SUCCESS)
+        ret = TLSX_UseSupportedCurve(extensions, CI_KYBER_LEVEL5,
                                      ssl->heap);
-    if (ret == WOLFSSL_SUCCESS)
-        ret = TLSX_UseSupportedCurve(extensions, WOLFSSL_P256_KYBER_LEVEL1,
+    if (ret == CI_SUCCESS)
+        ret = TLSX_UseSupportedCurve(extensions, CI_P256_KYBER_LEVEL1,
                                      ssl->heap);
-    if (ret == WOLFSSL_SUCCESS)
-        ret = TLSX_UseSupportedCurve(extensions, WOLFSSL_P384_KYBER_LEVEL3,
+    if (ret == CI_SUCCESS)
+        ret = TLSX_UseSupportedCurve(extensions, CI_P384_KYBER_LEVEL3,
                                      ssl->heap);
-    if (ret == WOLFSSL_SUCCESS)
-        ret = TLSX_UseSupportedCurve(extensions, WOLFSSL_P521_KYBER_LEVEL5,
+    if (ret == CI_SUCCESS)
+        ret = TLSX_UseSupportedCurve(extensions, CI_P521_KYBER_LEVEL5,
                                      ssl->heap);
 #elif defined(HAVE_PQM4)
-    ret = TLSX_UseSupportedCurve(extensions, WOLFSSL_KYBER_LEVEL1, ssl->heap);
+    ret = TLSX_UseSupportedCurve(extensions, CI_KYBER_LEVEL1, ssl->heap);
 #endif /* HAVE_LIBOQS */
-#endif /* WOLFSSL_HAVE_KYBER */
+#endif /* CI_HAVE_KYBER */
 
     (void)ssl;
     (void)extensions;
@@ -13228,17 +13228,17 @@ static int TLSX_PopulateSupportedGroups(WOLFSSL* ssl, TLSX** extensions)
 
 #endif /* HAVE_SUPPORTED_CURVES */
 
-int TLSX_PopulateExtensions(WOLFSSL* ssl, byte isServer)
+int TLSX_PopulateExtensions(CI* ssl, byte isServer)
 {
     int ret = 0;
     byte* public_key      = NULL;
     word16 public_key_len = 0;
-#if defined(WOLFSSL_TLS13) && (defined(HAVE_SESSION_TICKET) || !defined(NO_PSK))
+#if defined(CI_TLS13) && (defined(HAVE_SESSION_TICKET) || !defined(NO_PSK))
     int usingPSK = 0;
 #endif
-#if defined(HAVE_SUPPORTED_CURVES) && defined(WOLFSSL_TLS13)
+#if defined(HAVE_SUPPORTED_CURVES) && defined(CI_TLS13)
     TLSX* extension = NULL;
-    word16 namedGroup = WOLFSSL_NAMED_GROUP_INVALID;
+    word16 namedGroup = CI_NAMED_GROUP_INVALID;
 #endif
 
     /* server will add extension depending on what is parsed from client */
@@ -13253,7 +13253,7 @@ int TLSX_PopulateExtensions(WOLFSSL* ssl, byte isServer)
             return ret;
 #endif /* HAVE_RPK */
 
-#if defined(HAVE_ENCRYPT_THEN_MAC) && !defined(WOLFSSL_AEAD_ONLY)
+#if defined(HAVE_ENCRYPT_THEN_MAC) && !defined(CI_AEAD_ONLY)
         if (!ssl->options.disallowEncThenMac) {
             ret = TLSX_EncryptThenMac_Use(ssl);
             if (ret != 0)
@@ -13267,7 +13267,7 @@ int TLSX_PopulateExtensions(WOLFSSL* ssl, byte isServer)
             if (TLSX_Find(ssl->ctx->extensions,
                                                TLSX_SUPPORTED_GROUPS) == NULL) {
                 ret = TLSX_PopulateSupportedGroups(ssl, &ssl->extensions);
-                if (ret != WOLFSSL_SUCCESS)
+                if (ret != CI_SUCCESS)
                     return ret;
             }
         }
@@ -13275,24 +13275,24 @@ int TLSX_PopulateExtensions(WOLFSSL* ssl, byte isServer)
                TLSX_Find(ssl->ctx->extensions, TLSX_EC_POINT_FORMATS) == NULL &&
                TLSX_Find(ssl->extensions, TLSX_EC_POINT_FORMATS) == NULL) {
              ret = TLSX_UsePointFormat(&ssl->extensions,
-                                         WOLFSSL_EC_PF_UNCOMPRESSED, ssl->heap);
-             if (ret != WOLFSSL_SUCCESS)
+                                         CI_EC_PF_UNCOMPRESSED, ssl->heap);
+             if (ret != CI_SUCCESS)
                  return ret;
         }
 #endif /* (HAVE_ECC || CURVE25519 || CURVE448) && HAVE_SUPPORTED_CURVES */
 
-#ifdef WOLFSSL_SRTP
+#ifdef CI_SRTP
         if (ssl->options.dtls && ssl->dtlsSrtpProfiles != 0) {
-            WOLFSSL_MSG("Adding DTLS SRTP extension");
+            CI_MSG("Adding DTLS SRTP extension");
             if ((ret = TLSX_UseSRTP(&ssl->extensions, ssl->dtlsSrtpProfiles,
                                                                 ssl->heap)) != 0) {
                 return ret;
             }
         }
 #endif
-#ifdef WOLFSSL_DUAL_ALG_CERTS
+#ifdef CI_DUAL_ALG_CERTS
         if ((IsAtLeastTLSv1_3(ssl->version)) && (ssl->sigSpec != NULL)) {
-            WOLFSSL_MSG("Adding CKS extension");
+            CI_MSG("Adding CKS extension");
             if ((ret = TLSX_UseCKS(&ssl->extensions, ssl, ssl->heap)) != 0) {
                 return ret;
             }
@@ -13300,8 +13300,8 @@ int TLSX_PopulateExtensions(WOLFSSL* ssl, byte isServer)
 #endif
     } /* is not server */
 
-#if !defined(NO_CERTS) && !defined(WOLFSSL_NO_SIGALG)
-    WOLFSSL_MSG("Adding signature algorithms extension");
+#if !defined(NO_CERTS) && !defined(CI_NO_SIGALG)
+    CI_MSG("Adding signature algorithms extension");
     if ((ret = TLSX_SetSignatureAlgorithms(&ssl->extensions, ssl, ssl->heap))
                                                                          != 0) {
             return ret;
@@ -13309,11 +13309,11 @@ int TLSX_PopulateExtensions(WOLFSSL* ssl, byte isServer)
 #else
     ret = 0;
 #endif
-#ifdef WOLFSSL_TLS13
-    #if !defined(NO_CERTS) && !defined(WOLFSSL_NO_CA_NAMES)
+#ifdef CI_TLS13
+    #if !defined(NO_CERTS) && !defined(CI_NO_CA_NAMES)
         if (isServer && IsAtLeastTLSv1_3(ssl->version)) {
             if (SSL_CA_NAMES(ssl) != NULL) {
-                WOLFSSL_MSG("Adding certificate authorities extension");
+                CI_MSG("Adding certificate authorities extension");
                 if ((ret = TLSX_Push(&ssl->extensions,
                         TLSX_CERTIFICATE_AUTHORITIES, ssl, ssl->heap)) != 0) {
                         return ret;
@@ -13323,7 +13323,7 @@ int TLSX_PopulateExtensions(WOLFSSL* ssl, byte isServer)
     #endif
         if (!isServer && IsAtLeastTLSv1_3(ssl->version)) {
             /* Add mandatory TLS v1.3 extension: supported version */
-            WOLFSSL_MSG("Adding supported versions extension");
+            CI_MSG("Adding supported versions extension");
             if ((ret = TLSX_SetSupportedVersions(&ssl->extensions, ssl,
                                                              ssl->heap)) != 0) {
                 return ret;
@@ -13334,7 +13334,7 @@ int TLSX_PopulateExtensions(WOLFSSL* ssl, byte isServer)
         if (TLSX_Find(ssl->ctx->extensions, TLSX_SUPPORTED_GROUPS) == NULL) {
             /* Put in DH groups for TLS 1.3 only. */
             ret = TLSX_PopulateSupportedGroups(ssl, &ssl->extensions);
-            if (ret != WOLFSSL_SUCCESS)
+            if (ret != CI_SUCCESS)
                 return ret;
         /* ret value will be overwritten in !NO_PSK case */
         #ifdef NO_PSK
@@ -13343,9 +13343,9 @@ int TLSX_PopulateExtensions(WOLFSSL* ssl, byte isServer)
         }
     #endif /* !(HAVE_ECC || CURVE25519 || CURVE448) && HAVE_SUPPORTED_CURVES */
 
-        #if !defined(NO_CERTS) && !defined(WOLFSSL_NO_SIGALG)
+        #if !defined(NO_CERTS) && !defined(CI_NO_SIGALG)
             if (ssl->certHashSigAlgoSz > 0) {
-                WOLFSSL_MSG("Adding signature algorithms cert extension");
+                CI_MSG("Adding signature algorithms cert extension");
                 if ((ret = TLSX_SetSignatureAlgorithmsCert(&ssl->extensions,
                                                         ssl, ssl->heap)) != 0) {
                     return ret;
@@ -13370,7 +13370,7 @@ int TLSX_PopulateExtensions(WOLFSSL* ssl, byte isServer)
                      */
                     namedGroup = preferredGroup[0];
                     for (i = 0; i < ssl->numGroups && !set; i++) {
-                        for (j = 0; preferredGroup[j] != WOLFSSL_NAMED_GROUP_INVALID; j++) {
+                        for (j = 0; preferredGroup[j] != CI_NAMED_GROUP_INVALID; j++) {
                             if (preferredGroup[j] == ssl->group[i]
 #ifdef HAVE_LIBOQS
                                 && TLSX_KeyShare_IsSupported(preferredGroup[j])
@@ -13383,7 +13383,7 @@ int TLSX_PopulateExtensions(WOLFSSL* ssl, byte isServer)
                         }
                     }
                     if (!set)
-                        namedGroup = WOLFSSL_NAMED_GROUP_INVALID;
+                        namedGroup = CI_NAMED_GROUP_INVALID;
                 }
                 else {
                     /* Choose the most preferred group. */
@@ -13391,7 +13391,7 @@ int TLSX_PopulateExtensions(WOLFSSL* ssl, byte isServer)
 #ifdef HAVE_LIBOQS
                     if (!TLSX_KeyShare_IsSupported(namedGroup)) {
                         int i = 1;
-                        for (;preferredGroup[i] != WOLFSSL_NAMED_GROUP_INVALID;
+                        for (;preferredGroup[i] != CI_NAMED_GROUP_INVALID;
                               i++) {
                             if (TLSX_KeyShare_IsSupported(preferredGroup[i]))
                                 break;
@@ -13406,7 +13406,7 @@ int TLSX_PopulateExtensions(WOLFSSL* ssl, byte isServer)
                 if (kse)
                     namedGroup = kse->group;
             }
-            if (namedGroup != WOLFSSL_NAMED_GROUP_INVALID) {
+            if (namedGroup != CI_NAMED_GROUP_INVALID) {
                 ret = TLSX_KeyShare_Use(ssl, namedGroup, 0, NULL, NULL,
                         &ssl->extensions);
                 if (ret != 0)
@@ -13419,15 +13419,15 @@ int TLSX_PopulateExtensions(WOLFSSL* ssl, byte isServer)
         #endif
         #if defined(HAVE_SESSION_TICKET)
             if (ssl->options.resuming && ssl->session->ticketLen > 0) {
-                WOLFSSL_SESSION* sess = ssl->session;
-            #ifdef WOLFSSL_32BIT_MILLI_TIME
+                CI_SESSION* sess = ssl->session;
+            #ifdef CI_32BIT_MILLI_TIME
                 word32 now, milli;
             #else
                 word64 now, milli;
             #endif
 
                 if (sess->ticketLen > MAX_PSK_ID_LEN) {
-                    WOLFSSL_MSG("Session ticket length for PSK ext is too large");
+                    CI_MSG("Session ticket length for PSK ext is too large");
                     return BUFFER_ERROR;
                 }
 
@@ -13440,7 +13440,7 @@ int TLSX_PopulateExtensions(WOLFSSL* ssl, byte isServer)
                 now = (word64)TimeNowInMilliseconds();
                 if (now == 0)
                     return GETTIME_ERROR;
-            #ifdef WOLFSSL_32BIT_MILLI_TIME
+            #ifdef CI_32BIT_MILLI_TIME
                 if (now < sess->ticketSeen)
                     milli = (0xFFFFFFFFU - sess->ticketSeen) + 1 + now;
                 else
@@ -13468,15 +13468,15 @@ int TLSX_PopulateExtensions(WOLFSSL* ssl, byte isServer)
             }
         #endif
     #ifndef NO_PSK
-        #ifndef WOLFSSL_PSK_ONE_ID
+        #ifndef CI_PSK_ONE_ID
             if (ssl->options.client_psk_cs_cb != NULL) {
                 int i;
-                const Suites* suites = WOLFSSL_SUITES(ssl);
+                const Suites* suites = CI_SUITES(ssl);
                 for (i = 0; i < suites->suiteSz; i += 2) {
                     byte cipherSuite0 = suites->suites[i + 0];
                     byte cipherSuite = suites->suites[i + 1];
                     unsigned int keySz;
-                #ifdef WOLFSSL_PSK_MULTI_ID_PER_CS
+                #ifdef CI_PSK_MULTI_ID_PER_CS
                     int cnt = 0;
                 #endif
 
@@ -13490,8 +13490,8 @@ int TLSX_PopulateExtensions(WOLFSSL* ssl, byte isServer)
                     }
                     else
                 #endif
-                #if (defined(WOLFSSL_SM4_GCM) || defined(WOLFSSL_SM4_CCM)) && \
-                    defined(WOLFSSL_SM3)
+                #if (defined(CI_SM4_GCM) || defined(CI_SM4_CCM)) && \
+                    defined(CI_SM3)
                     if (cipherSuite0 == CIPHER_BYTE) {
                         if ((cipherSuite != TLS_SM4_GCM_SM3) &&
                             (cipherSuite != TLS_SM4_CCM_SM3)) {
@@ -13503,7 +13503,7 @@ int TLSX_PopulateExtensions(WOLFSSL* ssl, byte isServer)
                     if (cipherSuite0 != TLS13_BYTE)
                         continue;
 
-                #ifdef WOLFSSL_PSK_MULTI_ID_PER_CS
+                #ifdef CI_PSK_MULTI_ID_PER_CS
                     do {
                         ssl->arrays->client_identity[0] = cnt;
                 #endif
@@ -13519,15 +13519,15 @@ int TLSX_PopulateExtensions(WOLFSSL* ssl, byte isServer)
                             ret = TLSX_PreSharedKey_Use(&ssl->extensions,
                                 (byte*)ssl->arrays->client_identity,
                                 (word16)XSTRLEN(ssl->arrays->client_identity),
-                                0, SuiteMac(WOLFSSL_SUITES(ssl)->suites + i),
+                                0, SuiteMac(CI_SUITES(ssl)->suites + i),
                                 cipherSuite0, cipherSuite, 0, NULL, ssl->heap);
                             if (ret != 0)
                                 return ret;
-                #ifdef WOLFSSL_PSK_MULTI_ID_PER_CS
+                #ifdef CI_PSK_MULTI_ID_PER_CS
                             cnt++;
                 #endif
                         }
-                #ifdef WOLFSSL_PSK_MULTI_ID_PER_CS
+                #ifdef CI_PSK_MULTI_ID_PER_CS
                     }
                     while (keySz > 0);
                 #endif
@@ -13541,8 +13541,8 @@ int TLSX_PopulateExtensions(WOLFSSL* ssl, byte isServer)
                 ssl->options.client_psk_tls13_cb != NULL) {
                 /* Default cipher suite. */
                 byte cipherSuite0 = TLS13_BYTE;
-                byte cipherSuite = WOLFSSL_DEF_PSK_CIPHER;
-                int cipherSuiteFlags = WOLFSSL_CIPHER_SUITE_FLAG_NONE;
+                byte cipherSuite = CI_DEF_PSK_CIPHER;
+                int cipherSuiteFlags = CI_CIPHER_SUITE_FLAG_NONE;
                 const char* cipherName = NULL;
 
                 if (ssl->options.client_psk_tls13_cb != NULL) {
@@ -13628,7 +13628,7 @@ int TLSX_PopulateExtensions(WOLFSSL* ssl, byte isServer)
                     return ret;
             }
         #endif
-        #if defined(WOLFSSL_POST_HANDSHAKE_AUTH)
+        #if defined(CI_POST_HANDSHAKE_AUTH)
             if (!isServer && ssl->options.postHandshakeAuth) {
                 ret = TLSX_PostHandAuth_Use(ssl);
                 if (ret != 0)
@@ -13669,19 +13669,19 @@ int TLSX_PopulateExtensions(WOLFSSL* ssl, byte isServer)
 }
 
 
-#if defined(WOLFSSL_TLS13) || !defined(NO_WOLFSSL_CLIENT)
+#if defined(CI_TLS13) || !defined(NO_CI_CLIENT)
 
-#if defined(WOLFSSL_TLS13) && defined(HAVE_ECH)
+#if defined(CI_TLS13) && defined(HAVE_ECH)
 /* because the size of ech depends on the size of other extensions we need to
  * get the size with ech special and process ech last, return status */
-static int TLSX_GetSizeWithEch(WOLFSSL* ssl, byte* semaphore, byte msgType,
+static int TLSX_GetSizeWithEch(CI* ssl, byte* semaphore, byte msgType,
     word16* pLength)
 {
     int ret = 0;
     TLSX* echX = NULL;
     TLSX* serverNameX = NULL;
     TLSX** extensions = NULL;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     char* tmpServerName = NULL;
 #else
     char tmpServerName[MAX_PUBLIC_NAME_SZ];
@@ -13695,7 +13695,7 @@ static int TLSX_GetSizeWithEch(WOLFSSL* ssl, byte* semaphore, byte msgType,
         echX = TLSX_Find(ssl->ctx->extensions, TLSX_ECH);
 
     /* if type is outer change sni to public name */
-    if (echX != NULL && ((WOLFSSL_ECH*)echX->data)->type == ECH_TYPE_OUTER) {
+    if (echX != NULL && ((CI_ECH*)echX->data)->type == ECH_TYPE_OUTER) {
         if (ssl->extensions) {
             serverNameX = TLSX_Find(ssl->extensions, TLSX_SERVER_NAME);
 
@@ -13713,7 +13713,7 @@ static int TLSX_GetSizeWithEch(WOLFSSL* ssl, byte* semaphore, byte msgType,
             char* hostName = ((SNI*)serverNameX->data)->data.host_name;
             word32 hostNameSz = (word32)XSTRLEN(hostName) + 1;
 
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
             tmpServerName = (char*)XMALLOC(hostNameSz, ssl->heap,
                 DYNAMIC_TYPE_TMP_BUFFER);
             if (tmpServerName == NULL)
@@ -13730,13 +13730,13 @@ static int TLSX_GetSizeWithEch(WOLFSSL* ssl, byte* semaphore, byte msgType,
         /* remove the inner server name */
         TLSX_Remove(extensions, TLSX_SERVER_NAME, ssl->heap);
 
-        ret = TLSX_UseSNI(extensions, WOLFSSL_SNI_HOST_NAME,
-            ((WOLFSSL_ECH*)echX->data)->echConfig->publicName,
-            XSTRLEN(((WOLFSSL_ECH*)echX->data)->echConfig->publicName),
+        ret = TLSX_UseSNI(extensions, CI_SNI_HOST_NAME,
+            ((CI_ECH*)echX->data)->echConfig->publicName,
+            XSTRLEN(((CI_ECH*)echX->data)->echConfig->publicName),
             ssl->heap);
 
         /* set the public name as the server name */
-        if (ret == WOLFSSL_SUCCESS)
+        if (ret == CI_SUCCESS)
             ret = 0;
     }
 
@@ -13750,15 +13750,15 @@ static int TLSX_GetSizeWithEch(WOLFSSL* ssl, byte* semaphore, byte msgType,
         /* remove the public name SNI */
         TLSX_Remove(extensions, TLSX_SERVER_NAME, ssl->heap);
 
-        ret = TLSX_UseSNI(extensions, WOLFSSL_SNI_HOST_NAME,
+        ret = TLSX_UseSNI(extensions, CI_SNI_HOST_NAME,
             tmpServerName, XSTRLEN(tmpServerName), ssl->heap);
 
         /* restore the inner server name */
-        if (ret == WOLFSSL_SUCCESS)
+        if (ret == CI_SUCCESS)
             ret = 0;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(tmpServerName, ssl->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -13767,7 +13767,7 @@ static int TLSX_GetSizeWithEch(WOLFSSL* ssl, byte* semaphore, byte msgType,
 #endif
 
 /** Tells the buffered size of extensions to be sent into the client hello. */
-int TLSX_GetRequestSize(WOLFSSL* ssl, byte msgType, word32* pLength)
+int TLSX_GetRequestSize(CI* ssl, byte msgType, word32* pLength)
 {
     int ret = 0;
     word16 length = 0;
@@ -13779,37 +13779,37 @@ int TLSX_GetRequestSize(WOLFSSL* ssl, byte msgType, word32* pLength)
         EC_VALIDATE_REQUEST(ssl, semaphore);
         PF_VALIDATE_REQUEST(ssl, semaphore);
         WOLF_STK_VALIDATE_REQUEST(ssl);
-#if !defined(NO_CERTS) && !defined(WOLFSSL_NO_SIGALG)
-        if (WOLFSSL_SUITES(ssl)->hashSigAlgoSz == 0)
+#if !defined(NO_CERTS) && !defined(CI_NO_SIGALG)
+        if (CI_SUITES(ssl)->hashSigAlgoSz == 0)
             TURN_ON(semaphore, TLSX_ToSemaphore(TLSX_SIGNATURE_ALGORITHMS));
 #endif
-#if defined(WOLFSSL_TLS13)
+#if defined(CI_TLS13)
         if (!IsAtLeastTLSv1_2(ssl)) {
             TURN_ON(semaphore, TLSX_ToSemaphore(TLSX_SUPPORTED_VERSIONS));
         }
-    #if !defined(WOLFSSL_NO_TLS12) || !defined(NO_OLD_TLS)
+    #if !defined(CI_NO_TLS12) || !defined(NO_OLD_TLS)
         if (!IsAtLeastTLSv1_3(ssl->version)) {
             TURN_ON(semaphore, TLSX_ToSemaphore(TLSX_KEY_SHARE));
         #if defined(HAVE_SESSION_TICKET) || !defined(NO_PSK)
             TURN_ON(semaphore, TLSX_ToSemaphore(TLSX_PRE_SHARED_KEY));
             TURN_ON(semaphore, TLSX_ToSemaphore(TLSX_PSK_KEY_EXCHANGE_MODES));
         #endif
-        #ifdef WOLFSSL_EARLY_DATA
+        #ifdef CI_EARLY_DATA
             TURN_ON(semaphore, TLSX_ToSemaphore(TLSX_EARLY_DATA));
         #endif
-        #ifdef WOLFSSL_SEND_HRR_COOKIE
+        #ifdef CI_SEND_HRR_COOKIE
             TURN_ON(semaphore, TLSX_ToSemaphore(TLSX_COOKIE));
         #endif
-        #ifdef WOLFSSL_POST_HANDSHAKE_AUTH
+        #ifdef CI_POST_HANDSHAKE_AUTH
             TURN_ON(semaphore, TLSX_ToSemaphore(TLSX_POST_HANDSHAKE_AUTH));
         #endif
-        #if !defined(NO_CERTS) && !defined(WOLFSSL_NO_CA_NAMES)
+        #if !defined(NO_CERTS) && !defined(CI_NO_CA_NAMES)
             TURN_ON(semaphore,
                     TLSX_ToSemaphore(TLSX_CERTIFICATE_AUTHORITIES));
         #endif
         }
     #endif
-#endif /* WOLFSSL_TLS13 */
+#endif /* CI_TLS13 */
     #if defined(HAVE_CERTIFICATE_STATUS_REQUEST) \
      || defined(HAVE_CERTIFICATE_STATUS_REQUEST_V2)
         if (!SSL_CM(ssl)->ocspStaplingEnabled) {
@@ -13820,15 +13820,15 @@ int TLSX_GetRequestSize(WOLFSSL* ssl, byte msgType, word32* pLength)
     #endif
     }
 
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
     #ifndef NO_CERTS
     else if (msgType == certificate_request) {
         /* Don't send out any extension except those that are turned off. */
         XMEMSET(semaphore, 0xff, SEMAPHORE_SIZE);
-#if !defined(NO_CERTS) && !defined(WOLFSSL_NO_SIGALG)
+#if !defined(NO_CERTS) && !defined(CI_NO_SIGALG)
         TURN_OFF(semaphore, TLSX_ToSemaphore(TLSX_SIGNATURE_ALGORITHMS));
 #endif
-#if !defined(NO_CERTS) && !defined(WOLFSSL_NO_CA_NAMES)
+#if !defined(NO_CERTS) && !defined(CI_NO_CA_NAMES)
         if (SSL_CA_NAMES(ssl) != NULL)
             TURN_OFF(semaphore, TLSX_ToSemaphore(TLSX_CERTIFICATE_AUTHORITIES));
 #endif
@@ -13845,7 +13845,7 @@ int TLSX_GetRequestSize(WOLFSSL* ssl, byte msgType, word32* pLength)
     }
     else
 #endif /* HAVE_ECH */
-#endif /* WOLFSSL_TLS13 */
+#endif /* CI_TLS13 */
     {
         if (ssl->extensions) {
             ret = TLSX_GetSize(ssl->extensions, semaphore, msgType, &length);
@@ -13875,16 +13875,16 @@ int TLSX_GetRequestSize(WOLFSSL* ssl, byte msgType, word32* pLength)
     return ret;
 }
 
-#if defined(WOLFSSL_TLS13) && defined(HAVE_ECH)
+#if defined(CI_TLS13) && defined(HAVE_ECH)
 /* return status after writing the extensions with ech written last */
-static int TLSX_WriteWithEch(WOLFSSL* ssl, byte* output, byte* semaphore,
+static int TLSX_WriteWithEch(CI* ssl, byte* output, byte* semaphore,
     byte msgType, word16* pOffset)
 {
     int ret = 0;
     TLSX* echX = NULL;
     TLSX* serverNameX = NULL;
     TLSX** extensions = NULL;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     char* tmpServerName = NULL;
 #else
     char tmpServerName[MAX_PUBLIC_NAME_SZ];
@@ -13901,7 +13901,7 @@ static int TLSX_WriteWithEch(WOLFSSL* ssl, byte* output, byte* semaphore,
     }
 
     /* if type is outer change sni to public name */
-    if (echX != NULL && ((WOLFSSL_ECH*)echX->data)->type == ECH_TYPE_OUTER) {
+    if (echX != NULL && ((CI_ECH*)echX->data)->type == ECH_TYPE_OUTER) {
         if (ssl->extensions) {
             serverNameX = TLSX_Find(ssl->extensions, TLSX_SERVER_NAME);
 
@@ -13919,7 +13919,7 @@ static int TLSX_WriteWithEch(WOLFSSL* ssl, byte* output, byte* semaphore,
             char* hostName = ((SNI*)serverNameX->data)->data.host_name;
             word32 hostNameSz = (word32)XSTRLEN(hostName) + 1;
 
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
             tmpServerName = (char*)XMALLOC(hostNameSz, ssl->heap,
                 DYNAMIC_TYPE_TMP_BUFFER);
             if (tmpServerName == NULL)
@@ -13936,13 +13936,13 @@ static int TLSX_WriteWithEch(WOLFSSL* ssl, byte* output, byte* semaphore,
         /* remove the inner server name */
         TLSX_Remove(extensions, TLSX_SERVER_NAME, ssl->heap);
 
-        ret = TLSX_UseSNI(extensions, WOLFSSL_SNI_HOST_NAME,
-            ((WOLFSSL_ECH*)echX->data)->echConfig->publicName,
-            XSTRLEN(((WOLFSSL_ECH*)echX->data)->echConfig->publicName),
+        ret = TLSX_UseSNI(extensions, CI_SNI_HOST_NAME,
+            ((CI_ECH*)echX->data)->echConfig->publicName,
+            XSTRLEN(((CI_ECH*)echX->data)->echConfig->publicName),
             ssl->heap);
 
         /* set the public name as the server name */
-        if (ret == WOLFSSL_SUCCESS)
+        if (ret == CI_SUCCESS)
             ret = 0;
     }
 
@@ -13980,15 +13980,15 @@ static int TLSX_WriteWithEch(WOLFSSL* ssl, byte* output, byte* semaphore,
         /* remove the public name SNI */
         TLSX_Remove(extensions, TLSX_SERVER_NAME, ssl->heap);
 
-        ret = TLSX_UseSNI(extensions, WOLFSSL_SNI_HOST_NAME, tmpServerName,
+        ret = TLSX_UseSNI(extensions, CI_SNI_HOST_NAME, tmpServerName,
             XSTRLEN(tmpServerName), ssl->heap);
 
         /* restore the inner server name */
-        if (ret == WOLFSSL_SUCCESS)
+        if (ret == CI_SUCCESS)
             ret = 0;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(tmpServerName, ssl->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -13997,7 +13997,7 @@ static int TLSX_WriteWithEch(WOLFSSL* ssl, byte* output, byte* semaphore,
 #endif
 
 /** Writes the extensions to be sent into the client hello. */
-int TLSX_WriteRequest(WOLFSSL* ssl, byte* output, byte msgType, word32* pOffset)
+int TLSX_WriteRequest(CI* ssl, byte* output, byte msgType, word32* pOffset)
 {
     int ret = 0;
     word16 offset = 0;
@@ -14012,34 +14012,34 @@ int TLSX_WriteRequest(WOLFSSL* ssl, byte* output, byte msgType, word32* pOffset)
         EC_VALIDATE_REQUEST(ssl, semaphore);
         PF_VALIDATE_REQUEST(ssl, semaphore);
         WOLF_STK_VALIDATE_REQUEST(ssl);
-#if !defined(NO_CERTS) && !defined(WOLFSSL_NO_SIGALG)
-        if (WOLFSSL_SUITES(ssl)->hashSigAlgoSz == 0)
+#if !defined(NO_CERTS) && !defined(CI_NO_SIGALG)
+        if (CI_SUITES(ssl)->hashSigAlgoSz == 0)
             TURN_ON(semaphore, TLSX_ToSemaphore(TLSX_SIGNATURE_ALGORITHMS));
 #endif
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
         if (!IsAtLeastTLSv1_2(ssl)) {
             TURN_ON(semaphore, TLSX_ToSemaphore(TLSX_SUPPORTED_VERSIONS));
         }
-    #if !defined(WOLFSSL_NO_TLS12) || !defined(NO_OLD_TLS)
+    #if !defined(CI_NO_TLS12) || !defined(NO_OLD_TLS)
         if (!IsAtLeastTLSv1_3(ssl->version)) {
             TURN_ON(semaphore, TLSX_ToSemaphore(TLSX_KEY_SHARE));
         #if defined(HAVE_SESSION_TICKET) || !defined(NO_PSK)
             TURN_ON(semaphore, TLSX_ToSemaphore(TLSX_PSK_KEY_EXCHANGE_MODES));
         #endif
-        #ifdef WOLFSSL_EARLY_DATA
+        #ifdef CI_EARLY_DATA
             TURN_ON(semaphore, TLSX_ToSemaphore(TLSX_EARLY_DATA));
         #endif
-        #ifdef WOLFSSL_SEND_HRR_COOKIE
+        #ifdef CI_SEND_HRR_COOKIE
             TURN_ON(semaphore, TLSX_ToSemaphore(TLSX_COOKIE));
         #endif
-        #ifdef WOLFSSL_POST_HANDSHAKE_AUTH
+        #ifdef CI_POST_HANDSHAKE_AUTH
             TURN_ON(semaphore, TLSX_ToSemaphore(TLSX_POST_HANDSHAKE_AUTH));
         #endif
-        #if !defined(NO_CERTS) && !defined(WOLFSSL_NO_CA_NAMES)
+        #if !defined(NO_CERTS) && !defined(CI_NO_CA_NAMES)
             TURN_ON(semaphore,
                     TLSX_ToSemaphore(TLSX_CERTIFICATE_AUTHORITIES));
         #endif
-        #ifdef WOLFSSL_DUAL_ALG_CERTS
+        #ifdef CI_DUAL_ALG_CERTS
             TURN_ON(semaphore,
                     TLSX_ToSemaphore(TLSX_CKS));
         #endif
@@ -14052,7 +14052,7 @@ int TLSX_WriteRequest(WOLFSSL* ssl, byte* output, byte msgType, word32* pOffset)
          */
         TURN_ON(semaphore, TLSX_ToSemaphore(TLSX_PRE_SHARED_KEY));
     #endif
-#endif /* WOLFSSL_TLS13 */
+#endif /* CI_TLS13 */
     #if defined(HAVE_CERTIFICATE_STATUS_REQUEST) \
      || defined(HAVE_CERTIFICATE_STATUS_REQUEST_V2)
          /* mark already sent, so it won't send it */
@@ -14062,15 +14062,15 @@ int TLSX_WriteRequest(WOLFSSL* ssl, byte* output, byte msgType, word32* pOffset)
         }
     #endif
     }
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
     #ifndef NO_CERTS
     else if (msgType == certificate_request) {
         /* Don't send out any extension except those that are turned off. */
         XMEMSET(semaphore, 0xff, SEMAPHORE_SIZE);
-#if !defined(NO_CERTS) && !defined(WOLFSSL_NO_SIGALG)
+#if !defined(NO_CERTS) && !defined(CI_NO_SIGALG)
         TURN_OFF(semaphore, TLSX_ToSemaphore(TLSX_SIGNATURE_ALGORITHMS));
 #endif
-#if !defined(NO_CERTS) && !defined(WOLFSSL_NO_CA_NAMES)
+#if !defined(NO_CERTS) && !defined(CI_NO_CA_NAMES)
         if (SSL_CA_NAMES(ssl) != NULL) {
             TURN_OFF(semaphore,
                     TLSX_ToSemaphore(TLSX_CERTIFICATE_AUTHORITIES));
@@ -14082,7 +14082,7 @@ int TLSX_WriteRequest(WOLFSSL* ssl, byte* output, byte msgType, word32* pOffset)
     }
     #endif
 #endif
-#if defined(WOLFSSL_TLS13) && defined(HAVE_ECH)
+#if defined(CI_TLS13) && defined(HAVE_ECH)
     if (ssl->options.useEch == 1 && msgType == client_hello) {
         ret = TLSX_WriteWithEch(ssl, output, semaphore,
                          msgType, &offset);
@@ -14109,7 +14109,7 @@ int TLSX_WriteRequest(WOLFSSL* ssl, byte* output, byte msgType, word32* pOffset)
 #ifdef HAVE_EXTENDED_MASTER
     if (msgType == client_hello && ssl->options.haveEMS &&
                   (!IsAtLeastTLSv1_3(ssl->version) || ssl->options.downgrade)) {
-        WOLFSSL_MSG("EMS extension to write");
+        CI_MSG("EMS extension to write");
         c16toa(HELLO_EXT_EXTMS, output + offset);
         offset += HELLO_EXT_TYPE_SZ;
         c16toa(0, output + offset);
@@ -14117,7 +14117,7 @@ int TLSX_WriteRequest(WOLFSSL* ssl, byte* output, byte msgType, word32* pOffset)
     }
 #endif
 
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
     #if defined(HAVE_SESSION_TICKET) || !defined(NO_PSK)
     if (msgType == client_hello && IsAtLeastTLSv1_3(ssl->version)) {
         /* Write out what we can of Pre-shared key extension.  */
@@ -14137,22 +14137,22 @@ int TLSX_WriteRequest(WOLFSSL* ssl, byte* output, byte msgType, word32* pOffset)
 
     return ret;
 }
-#endif /* WOLFSSL_TLS13 || !NO_WOLFSSL_CLIENT */
+#endif /* CI_TLS13 || !NO_CI_CLIENT */
 
-#if defined(WOLFSSL_TLS13) || !defined(NO_WOLFSSL_SERVER)
+#if defined(CI_TLS13) || !defined(NO_CI_SERVER)
 
 /** Tells the buffered size of extensions to be sent into the server hello. */
-int TLSX_GetResponseSize(WOLFSSL* ssl, byte msgType, word16* pLength)
+int TLSX_GetResponseSize(CI* ssl, byte msgType, word16* pLength)
 {
     int ret = 0;
     word16 length = 0;
     byte semaphore[SEMAPHORE_SIZE] = {0};
 
     switch (msgType) {
-#ifndef NO_WOLFSSL_SERVER
+#ifndef NO_CI_SERVER
         case server_hello:
             PF_VALIDATE_RESPONSE(ssl, semaphore);
-        #ifdef WOLFSSL_TLS13
+        #ifdef CI_TLS13
                 if (IsAtLeastTLSv1_3(ssl->version)) {
                     XMEMSET(semaphore, 0xff, SEMAPHORE_SIZE);
                     TURN_OFF(semaphore,
@@ -14169,11 +14169,11 @@ int TLSX_GetResponseSize(WOLFSSL* ssl, byte msgType, word16* pLength)
                 #if defined(HAVE_SESSION_TICKET) || !defined(NO_PSK)
                     TURN_OFF(semaphore, TLSX_ToSemaphore(TLSX_PRE_SHARED_KEY));
                 #endif
-                #ifdef WOLFSSL_DTLS_CID
+                #ifdef CI_DTLS_CID
                     TURN_OFF(semaphore, TLSX_ToSemaphore(TLSX_CONNECTION_ID));
                 #endif
                 }
-            #if !defined(WOLFSSL_NO_TLS12) || !defined(NO_OLD_TLS)
+            #if !defined(CI_NO_TLS12) || !defined(NO_OLD_TLS)
                 else {
                 #ifdef HAVE_SUPPORTED_CURVES
                     TURN_ON(semaphore, TLSX_ToSemaphore(TLSX_KEY_SHARE));
@@ -14183,10 +14183,10 @@ int TLSX_GetResponseSize(WOLFSSL* ssl, byte msgType, word16* pLength)
                 #endif
                 }
             #endif
-        #endif /* WOLFSSL_TLS13 */
+        #endif /* CI_TLS13 */
             break;
 
-    #ifdef WOLFSSL_TLS13
+    #ifdef CI_TLS13
         case hello_retry_request:
             XMEMSET(semaphore, 0xff, SEMAPHORE_SIZE);
             TURN_OFF(semaphore, TLSX_ToSemaphore(TLSX_SUPPORTED_VERSIONS));
@@ -14199,13 +14199,13 @@ int TLSX_GetResponseSize(WOLFSSL* ssl, byte msgType, word16* pLength)
                 TURN_OFF(semaphore, TLSX_ToSemaphore(TLSX_KEY_SHARE));
             }
         #endif
-        #ifdef WOLFSSL_SEND_HRR_COOKIE
+        #ifdef CI_SEND_HRR_COOKIE
             TURN_OFF(semaphore, TLSX_ToSemaphore(TLSX_COOKIE));
         #endif
             break;
     #endif
 
-    #ifdef WOLFSSL_TLS13
+    #ifdef CI_TLS13
         case encrypted_extensions:
             /* Send out all extension except those that are turned on. */
         #ifdef HAVE_ECC
@@ -14230,12 +14230,12 @@ int TLSX_GetResponseSize(WOLFSSL* ssl, byte msgType, word16* pLength)
         #if defined(HAVE_SERVER_RENEGOTIATION_INFO)
             TURN_ON(semaphore, TLSX_ToSemaphore(TLSX_RENEGOTIATION_INFO));
         #endif
-        #ifdef WOLFSSL_DTLS_CID
+        #ifdef CI_DTLS_CID
             TURN_ON(semaphore, TLSX_ToSemaphore(TLSX_CONNECTION_ID));
-        #endif /* WOLFSSL_DTLS_CID */
+        #endif /* CI_DTLS_CID */
             break;
 
-        #ifdef WOLFSSL_EARLY_DATA
+        #ifdef CI_EARLY_DATA
         case session_ticket:
             if (ssl->options.tls1_3) {
                 XMEMSET(semaphore, 0xff, SEMAPHORE_SIZE);
@@ -14246,7 +14246,7 @@ int TLSX_GetResponseSize(WOLFSSL* ssl, byte msgType, word16* pLength)
     #endif
 #endif
 
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
     #ifndef NO_CERTS
         case certificate:
             /* Don't send out any extension except those that are turned off. */
@@ -14284,7 +14284,7 @@ int TLSX_GetResponseSize(WOLFSSL* ssl, byte msgType, word16* pLength)
 }
 
 /** Writes the server hello extensions into a buffer. */
-int TLSX_WriteResponse(WOLFSSL *ssl, byte* output, byte msgType, word16* pOffset)
+int TLSX_WriteResponse(CI *ssl, byte* output, byte msgType, word16* pOffset)
 {
     int ret = 0;
     word16 offset = 0;
@@ -14293,10 +14293,10 @@ int TLSX_WriteResponse(WOLFSSL *ssl, byte* output, byte msgType, word16* pOffset
         byte semaphore[SEMAPHORE_SIZE] = {0};
 
         switch (msgType) {
-#ifndef NO_WOLFSSL_SERVER
+#ifndef NO_CI_SERVER
             case server_hello:
                 PF_VALIDATE_RESPONSE(ssl, semaphore);
-    #ifdef WOLFSSL_TLS13
+    #ifdef CI_TLS13
                 if (IsAtLeastTLSv1_3(ssl->version)) {
                     XMEMSET(semaphore, 0xff, SEMAPHORE_SIZE);
                     TURN_OFF(semaphore,
@@ -14313,11 +14313,11 @@ int TLSX_WriteResponse(WOLFSSL *ssl, byte* output, byte msgType, word16* pOffset
             #if defined(HAVE_SESSION_TICKET) || !defined(NO_PSK)
                     TURN_OFF(semaphore, TLSX_ToSemaphore(TLSX_PRE_SHARED_KEY));
             #endif
-            #ifdef WOLFSSL_DTLS_CID
+            #ifdef CI_DTLS_CID
                     TURN_OFF(semaphore, TLSX_ToSemaphore(TLSX_CONNECTION_ID));
-            #endif /* WOLFSSL_DTLS_CID */
+            #endif /* CI_DTLS_CID */
                 }
-        #if !defined(WOLFSSL_NO_TLS12) || !defined(NO_OLD_TLS)
+        #if !defined(CI_NO_TLS12) || !defined(NO_OLD_TLS)
                 else {
             #ifdef HAVE_SUPPORTED_CURVES
                     TURN_ON(semaphore, TLSX_ToSemaphore(TLSX_KEY_SHARE));
@@ -14330,7 +14330,7 @@ int TLSX_WriteResponse(WOLFSSL *ssl, byte* output, byte msgType, word16* pOffset
     #endif
                 break;
 
-    #ifdef WOLFSSL_TLS13
+    #ifdef CI_TLS13
             case hello_retry_request:
                 XMEMSET(semaphore, 0xff, SEMAPHORE_SIZE);
                 TURN_OFF(semaphore, TLSX_ToSemaphore(TLSX_SUPPORTED_VERSIONS));
@@ -14347,7 +14347,7 @@ int TLSX_WriteResponse(WOLFSSL *ssl, byte* output, byte msgType, word16* pOffset
                 break;
     #endif
 
-    #ifdef WOLFSSL_TLS13
+    #ifdef CI_TLS13
             case encrypted_extensions:
                 /* Send out all extension except those that are turned on. */
         #ifdef HAVE_ECC
@@ -14372,12 +14372,12 @@ int TLSX_WriteResponse(WOLFSSL *ssl, byte* output, byte msgType, word16* pOffset
         #if defined(HAVE_SERVER_RENEGOTIATION_INFO)
             TURN_ON(semaphore, TLSX_ToSemaphore(TLSX_RENEGOTIATION_INFO));
         #endif
-        #ifdef WOLFSSL_DTLS_CID
+        #ifdef CI_DTLS_CID
             TURN_ON(semaphore, TLSX_ToSemaphore(TLSX_CONNECTION_ID));
-        #endif /* WOLFSSL_DTLS_CID */
+        #endif /* CI_DTLS_CID */
                 break;
 
-        #ifdef WOLFSSL_EARLY_DATA
+        #ifdef CI_EARLY_DATA
             case session_ticket:
                 if (ssl->options.tls1_3) {
                     XMEMSET(semaphore, 0xff, SEMAPHORE_SIZE);
@@ -14388,7 +14388,7 @@ int TLSX_WriteResponse(WOLFSSL *ssl, byte* output, byte msgType, word16* pOffset
     #endif
 #endif
 
-    #ifdef WOLFSSL_TLS13
+    #ifdef CI_TLS13
         #ifndef NO_CERTS
             case certificate:
                 /* Don't send out any extension except those that are turned
@@ -14413,7 +14413,7 @@ int TLSX_WriteResponse(WOLFSSL *ssl, byte* output, byte msgType, word16* pOffset
         if (ret != 0)
             return ret;
 
-#if defined(WOLFSSL_TLS13) && defined(WOLFSSL_SEND_HRR_COOKIE)
+#if defined(CI_TLS13) && defined(CI_SEND_HRR_COOKIE)
         if (msgType == hello_retry_request) {
             XMEMSET(semaphore, 0xff, SEMAPHORE_SIZE);
             TURN_OFF(semaphore, TLSX_ToSemaphore(TLSX_COOKIE));
@@ -14427,7 +14427,7 @@ int TLSX_WriteResponse(WOLFSSL *ssl, byte* output, byte msgType, word16* pOffset
 #ifdef HAVE_EXTENDED_MASTER
         if (ssl->options.haveEMS && msgType == server_hello &&
                                               !IsAtLeastTLSv1_3(ssl->version)) {
-            WOLFSSL_MSG("EMS extension to write");
+            CI_MSG("EMS extension to write");
             c16toa(HELLO_EXT_EXTMS, output + offset);
             offset += HELLO_EXT_TYPE_SZ;
             c16toa(0, output + offset);
@@ -14445,10 +14445,10 @@ int TLSX_WriteResponse(WOLFSSL *ssl, byte* output, byte msgType, word16* pOffset
     return ret;
 }
 
-#endif /* WOLFSSL_TLS13 || !NO_WOLFSSL_SERVER */
+#endif /* CI_TLS13 || !NO_CI_SERVER */
 
-#ifdef WOLFSSL_TLS13
-int TLSX_ParseVersion(WOLFSSL* ssl, const byte* input, word16 length,
+#ifdef CI_TLS13
+int TLSX_ParseVersion(CI* ssl, const byte* input, word16 length,
                       byte msgType, int* found)
 {
     int ret = 0;
@@ -14478,7 +14478,7 @@ int TLSX_ParseVersion(WOLFSSL* ssl, const byte* input, word16 length,
         if (type == TLSX_SUPPORTED_VERSIONS) {
             *found = 1;
 
-            WOLFSSL_MSG("Supported Versions extension received");
+            CI_MSG("Supported Versions extension received");
 
             ret = SV_PARSE(ssl, input + offset, size, msgType, &ssl->version,
                            &ssl->options, &ssl->extensions);
@@ -14492,64 +14492,64 @@ int TLSX_ParseVersion(WOLFSSL* ssl, const byte* input, word16 length,
 }
 #endif
 /* Jump Table to check minimum size values for client case in TLSX_Parse */
-#ifndef NO_WOLFSSL_SERVER
+#ifndef NO_CI_SERVER
 static word16 TLSX_GetMinSize_Client(word16* type)
 {
     switch (*type) {
         case TLSXT_SERVER_NAME:
-            return WOLFSSL_SNI_MIN_SIZE_CLIENT;
+            return CI_SNI_MIN_SIZE_CLIENT;
         case TLSXT_EARLY_DATA:
-            return WOLFSSL_EDI_MIN_SIZE_CLIENT;
+            return CI_EDI_MIN_SIZE_CLIENT;
         case TLSXT_MAX_FRAGMENT_LENGTH:
-            return WOLFSSL_MFL_MIN_SIZE_CLIENT;
+            return CI_MFL_MIN_SIZE_CLIENT;
         case TLSXT_TRUSTED_CA_KEYS:
-            return WOLFSSL_TCA_MIN_SIZE_CLIENT;
+            return CI_TCA_MIN_SIZE_CLIENT;
         case TLSXT_TRUNCATED_HMAC:
-            return WOLFSSL_THM_MIN_SIZE_CLIENT;
+            return CI_THM_MIN_SIZE_CLIENT;
         case TLSXT_STATUS_REQUEST:
-            return WOLFSSL_CSR_MIN_SIZE_CLIENT;
+            return CI_CSR_MIN_SIZE_CLIENT;
         case TLSXT_SUPPORTED_GROUPS:
-            return WOLFSSL_EC_MIN_SIZE_CLIENT;
+            return CI_EC_MIN_SIZE_CLIENT;
         case TLSXT_EC_POINT_FORMATS:
-            return WOLFSSL_PF_MIN_SIZE_CLIENT;
+            return CI_PF_MIN_SIZE_CLIENT;
         case TLSXT_SIGNATURE_ALGORITHMS:
-            return WOLFSSL_SA_MIN_SIZE_CLIENT;
+            return CI_SA_MIN_SIZE_CLIENT;
         case TLSXT_USE_SRTP:
-            return WOLFSSL_SRTP_MIN_SIZE_CLIENT;
+            return CI_SRTP_MIN_SIZE_CLIENT;
         case TLSXT_APPLICATION_LAYER_PROTOCOL:
-            return WOLFSSL_ALPN_MIN_SIZE_CLIENT;
+            return CI_ALPN_MIN_SIZE_CLIENT;
         case TLSXT_STATUS_REQUEST_V2:
-            return WOLFSSL_CSR2_MIN_SIZE_CLIENT;
+            return CI_CSR2_MIN_SIZE_CLIENT;
         case TLSXT_CLIENT_CERTIFICATE:
-            return WOLFSSL_CCT_MIN_SIZE_CLIENT;
+            return CI_CCT_MIN_SIZE_CLIENT;
         case TLSXT_SERVER_CERTIFICATE:
-            return WOLFSSL_SCT_MIN_SIZE_CLIENT;
+            return CI_SCT_MIN_SIZE_CLIENT;
         case TLSXT_ENCRYPT_THEN_MAC:
-            return WOLFSSL_ETM_MIN_SIZE_CLIENT;
+            return CI_ETM_MIN_SIZE_CLIENT;
         case TLSXT_SESSION_TICKET:
-            return WOLFSSL_STK_MIN_SIZE_CLIENT;
+            return CI_STK_MIN_SIZE_CLIENT;
         case TLSXT_PRE_SHARED_KEY:
-            return WOLFSSL_PSK_MIN_SIZE_CLIENT;
+            return CI_PSK_MIN_SIZE_CLIENT;
         case TLSXT_COOKIE:
-            return WOLFSSL_CKE_MIN_SIZE_CLIENT;
+            return CI_CKE_MIN_SIZE_CLIENT;
         case TLSXT_PSK_KEY_EXCHANGE_MODES:
-            return WOLFSSL_PKM_MIN_SIZE_CLIENT;
+            return CI_PKM_MIN_SIZE_CLIENT;
         case TLSXT_CERTIFICATE_AUTHORITIES:
-            return WOLFSSL_CAN_MIN_SIZE_CLIENT;
+            return CI_CAN_MIN_SIZE_CLIENT;
         case TLSXT_POST_HANDSHAKE_AUTH:
-            return WOLFSSL_PHA_MIN_SIZE_CLIENT;
+            return CI_PHA_MIN_SIZE_CLIENT;
         case TLSXT_SIGNATURE_ALGORITHMS_CERT:
-            return WOLFSSL_SA_MIN_SIZE_CLIENT;
+            return CI_SA_MIN_SIZE_CLIENT;
         case TLSXT_KEY_SHARE:
-            return WOLFSSL_KS_MIN_SIZE_CLIENT;
+            return CI_KS_MIN_SIZE_CLIENT;
         case TLSXT_CONNECTION_ID:
-            return WOLFSSL_CID_MIN_SIZE_CLIENT;
+            return CI_CID_MIN_SIZE_CLIENT;
         case TLSXT_RENEGOTIATION_INFO:
-            return WOLFSSL_SCR_MIN_SIZE_CLIENT;
+            return CI_SCR_MIN_SIZE_CLIENT;
         case TLSXT_KEY_QUIC_TP_PARAMS_DRAFT:
-            return WOLFSSL_QTP_MIN_SIZE_CLIENT;
+            return CI_QTP_MIN_SIZE_CLIENT;
         case TLSXT_ECH:
-            return WOLFSSL_ECH_MIN_SIZE_CLIENT;
+            return CI_ECH_MIN_SIZE_CLIENT;
         default:
             return 0;
     }
@@ -14560,65 +14560,65 @@ static word16 TLSX_GetMinSize_Client(word16* type)
 #endif
 
 
-#ifndef NO_WOLFSSL_CLIENT
+#ifndef NO_CI_CLIENT
 /* Jump Table to check minimum size values for server case in TLSX_Parse */
 static word16 TLSX_GetMinSize_Server(const word16 *type)
 {
     switch (*type) {
         case TLSXT_SERVER_NAME:
-            return WOLFSSL_SNI_MIN_SIZE_SERVER;
+            return CI_SNI_MIN_SIZE_SERVER;
         case TLSXT_EARLY_DATA:
-            return WOLFSSL_EDI_MIN_SIZE_SERVER;
+            return CI_EDI_MIN_SIZE_SERVER;
         case TLSXT_MAX_FRAGMENT_LENGTH:
-            return WOLFSSL_MFL_MIN_SIZE_SERVER;
+            return CI_MFL_MIN_SIZE_SERVER;
         case TLSXT_TRUSTED_CA_KEYS:
-            return WOLFSSL_TCA_MIN_SIZE_SERVER;
+            return CI_TCA_MIN_SIZE_SERVER;
         case TLSXT_TRUNCATED_HMAC:
-            return WOLFSSL_THM_MIN_SIZE_SERVER;
+            return CI_THM_MIN_SIZE_SERVER;
         case TLSXT_STATUS_REQUEST:
-            return WOLFSSL_CSR_MIN_SIZE_SERVER;
+            return CI_CSR_MIN_SIZE_SERVER;
         case TLSXT_SUPPORTED_GROUPS:
-            return WOLFSSL_EC_MIN_SIZE_SERVER;
+            return CI_EC_MIN_SIZE_SERVER;
         case TLSXT_EC_POINT_FORMATS:
-            return WOLFSSL_PF_MIN_SIZE_SERVER;
+            return CI_PF_MIN_SIZE_SERVER;
         case TLSXT_SIGNATURE_ALGORITHMS:
-            return WOLFSSL_SA_MIN_SIZE_SERVER;
+            return CI_SA_MIN_SIZE_SERVER;
         case TLSXT_USE_SRTP:
-            return WOLFSSL_SRTP_MIN_SIZE_SERVER;
+            return CI_SRTP_MIN_SIZE_SERVER;
         case TLSXT_APPLICATION_LAYER_PROTOCOL:
-            return WOLFSSL_ALPN_MIN_SIZE_SERVER;
+            return CI_ALPN_MIN_SIZE_SERVER;
         case TLSXT_STATUS_REQUEST_V2:
-            return WOLFSSL_CSR2_MIN_SIZE_SERVER;
+            return CI_CSR2_MIN_SIZE_SERVER;
         case TLSXT_CLIENT_CERTIFICATE:
-            return WOLFSSL_CCT_MIN_SIZE_SERVER;
+            return CI_CCT_MIN_SIZE_SERVER;
         case TLSXT_SERVER_CERTIFICATE:
-            return WOLFSSL_SCT_MIN_SIZE_SERVER;
+            return CI_SCT_MIN_SIZE_SERVER;
         case TLSXT_ENCRYPT_THEN_MAC:
-            return WOLFSSL_ETM_MIN_SIZE_SERVER;
+            return CI_ETM_MIN_SIZE_SERVER;
         case TLSXT_SESSION_TICKET:
-            return WOLFSSL_STK_MIN_SIZE_SERVER;
+            return CI_STK_MIN_SIZE_SERVER;
         case TLSXT_PRE_SHARED_KEY:
-            return WOLFSSL_PSK_MIN_SIZE_SERVER;
+            return CI_PSK_MIN_SIZE_SERVER;
         case TLSXT_COOKIE:
-            return WOLFSSL_CKE_MIN_SIZE_SERVER;
+            return CI_CKE_MIN_SIZE_SERVER;
         case TLSXT_PSK_KEY_EXCHANGE_MODES:
-            return WOLFSSL_PKM_MIN_SIZE_SERVER;
+            return CI_PKM_MIN_SIZE_SERVER;
         case TLSXT_CERTIFICATE_AUTHORITIES:
-            return WOLFSSL_CAN_MIN_SIZE_SERVER;
+            return CI_CAN_MIN_SIZE_SERVER;
         case TLSXT_POST_HANDSHAKE_AUTH:
-            return WOLFSSL_PHA_MIN_SIZE_SERVER;
+            return CI_PHA_MIN_SIZE_SERVER;
         case TLSXT_SIGNATURE_ALGORITHMS_CERT:
-            return WOLFSSL_SA_MIN_SIZE_SERVER;
+            return CI_SA_MIN_SIZE_SERVER;
         case TLSXT_KEY_SHARE:
-            return WOLFSSL_KS_MIN_SIZE_SERVER;
+            return CI_KS_MIN_SIZE_SERVER;
         case TLSXT_CONNECTION_ID:
-            return WOLFSSL_CID_MIN_SIZE_SERVER;
+            return CI_CID_MIN_SIZE_SERVER;
         case TLSXT_RENEGOTIATION_INFO:
-            return WOLFSSL_SCR_MIN_SIZE_SERVER;
+            return CI_SCR_MIN_SIZE_SERVER;
         case TLSXT_KEY_QUIC_TP_PARAMS_DRAFT:
-            return WOLFSSL_QTP_MIN_SIZE_SERVER;
+            return CI_QTP_MIN_SIZE_SERVER;
         case TLSXT_ECH:
-            return WOLFSSL_ECH_MIN_SIZE_SERVER;
+            return CI_ECH_MIN_SIZE_SERVER;
         default:
             return 0;
     }
@@ -14630,7 +14630,7 @@ static word16 TLSX_GetMinSize_Server(const word16 *type)
 
 
 /** Parses a buffer of TLS extensions. */
-int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
+int TLSX_Parse(CI* ssl, const byte* input, word16 length, byte msgType,
                                                                  Suites *suites)
 {
     int ret = 0;
@@ -14641,7 +14641,7 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
 #ifdef HAVE_EXTENDED_MASTER
     byte pendingEMS = 0;
 #endif
-#if defined(WOLFSSL_TLS13) && (defined(HAVE_SESSION_TICKET) || !defined(NO_PSK))
+#if defined(CI_TLS13) && (defined(HAVE_SESSION_TICKET) || !defined(NO_PSK))
     int pskDone = 0;
 #endif
     byte seenType[SEMAPHORE_SIZE];  /* Seen known extensions. */
@@ -14656,9 +14656,9 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
         word16 type;
         word16 size;
 
-#if defined(WOLFSSL_TLS13) && (defined(HAVE_SESSION_TICKET) || !defined(NO_PSK))
+#if defined(CI_TLS13) && (defined(HAVE_SESSION_TICKET) || !defined(NO_PSK))
         if (msgType == client_hello && pskDone) {
-            WOLFSSL_ERROR_VERBOSE(PSK_KEY_ERROR);
+            CI_ERROR_VERBOSE(PSK_KEY_ERROR);
             return PSK_KEY_ERROR;
         }
 #endif
@@ -14674,7 +14674,7 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
 
         /* Check we have a bit for extension type. */
         if ((type <= 62) || (type == TLSX_RENEGOTIATION_INFO)
-        #ifdef WOLFSSL_QUIC
+        #ifdef CI_QUIC
             || (type == TLSX_KEY_QUIC_TP_PARAMS_DRAFT)
         #endif
             )
@@ -14693,19 +14693,19 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
 
         /* Check minimum size required for TLSX, even if disabled */
         switch (msgType) {
-            #ifndef NO_WOLFSSL_SERVER
+            #ifndef NO_CI_SERVER
             case client_hello:
                 if (size < TLSX_GET_MIN_SIZE_CLIENT(&type)){
-                    WOLFSSL_MSG("Minimum TLSX Size Requirement not Satisfied");
+                    CI_MSG("Minimum TLSX Size Requirement not Satisfied");
                     return BUFFER_ERROR;
                 }
             break;
             #endif
-            #ifndef NO_WOLFSSL_CLIENT
+            #ifndef NO_CI_CLIENT
             case server_hello:
             case hello_retry_request:
                 if (size < TLSX_GET_MIN_SIZE_SERVER(&type)){
-                    WOLFSSL_MSG("Minimum TLSX Size Requirement not Satisfied");
+                    CI_MSG("Minimum TLSX Size Requirement not Satisfied");
                     return BUFFER_ERROR;
                 }
             break;
@@ -14717,12 +14717,12 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
         switch (type) {
 #ifdef HAVE_SNI
             case TLSX_SERVER_NAME:
-                WOLFSSL_MSG("SNI extension received");
-            #ifdef WOLFSSL_DEBUG_TLS
-                WOLFSSL_BUFFER(input + offset, size);
+                CI_MSG("SNI extension received");
+            #ifdef CI_DEBUG_TLS
+                CI_BUFFER(input + offset, size);
             #endif
 
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
                 if (IsAtLeastTLSv1_3(ssl->version)) {
                     if (msgType != client_hello &&
                         msgType != encrypted_extensions)
@@ -14740,12 +14740,12 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
 #endif
 
             case TLSX_TRUSTED_CA_KEYS:
-                WOLFSSL_MSG("Trusted CA extension received");
-            #ifdef WOLFSSL_DEBUG_TLS
-                WOLFSSL_BUFFER(input + offset, size);
+                CI_MSG("Trusted CA extension received");
+            #ifdef CI_DEBUG_TLS
+                CI_BUFFER(input + offset, size);
             #endif
 
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
                 /* RFC 8446 4.2.4 states trusted_ca_keys is not used
                    in TLS 1.3. */
                 if (IsAtLeastTLSv1_3(ssl->version)) {
@@ -14762,16 +14762,16 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
                 break;
 
             case TLSX_MAX_FRAGMENT_LENGTH:
-                WOLFSSL_MSG("Max Fragment Length extension received");
-            #ifdef WOLFSSL_DEBUG_TLS
-                WOLFSSL_BUFFER(input + offset, size);
+                CI_MSG("Max Fragment Length extension received");
+            #ifdef CI_DEBUG_TLS
+                CI_BUFFER(input + offset, size);
             #endif
 
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
                 if (IsAtLeastTLSv1_3(ssl->version)) {
                     if (msgType != client_hello &&
                         msgType != encrypted_extensions) {
-                        WOLFSSL_ERROR_VERBOSE(EXT_NOT_ALLOWED);
+                        CI_ERROR_VERBOSE(EXT_NOT_ALLOWED);
                         return EXT_NOT_ALLOWED;
                     }
                 }
@@ -14780,7 +14780,7 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
                 {
                     if (msgType != client_hello &&
                         msgType != server_hello) {
-                        WOLFSSL_ERROR_VERBOSE(EXT_NOT_ALLOWED);
+                        CI_ERROR_VERBOSE(EXT_NOT_ALLOWED);
                         return EXT_NOT_ALLOWED;
                     }
                 }
@@ -14788,12 +14788,12 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
                 break;
 
             case TLSX_TRUNCATED_HMAC:
-                WOLFSSL_MSG("Truncated HMAC extension received");
-            #ifdef WOLFSSL_DEBUG_TLS
-                WOLFSSL_BUFFER(input + offset, size);
+                CI_MSG("Truncated HMAC extension received");
+            #ifdef CI_DEBUG_TLS
+                CI_BUFFER(input + offset, size);
             #endif
 
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
                 if (IsAtLeastTLSv1_3(ssl->version))
                     break;
 #endif
@@ -14803,16 +14803,16 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
                 break;
 
             case TLSX_SUPPORTED_GROUPS:
-                WOLFSSL_MSG("Supported Groups extension received");
-            #ifdef WOLFSSL_DEBUG_TLS
-                WOLFSSL_BUFFER(input + offset, size);
+                CI_MSG("Supported Groups extension received");
+            #ifdef CI_DEBUG_TLS
+                CI_BUFFER(input + offset, size);
             #endif
 
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
                 if (IsAtLeastTLSv1_3(ssl->version)) {
                     if (msgType != client_hello &&
                         msgType != encrypted_extensions) {
-                        WOLFSSL_ERROR_VERBOSE(EXT_NOT_ALLOWED);
+                        CI_ERROR_VERBOSE(EXT_NOT_ALLOWED);
                         return EXT_NOT_ALLOWED;
                     }
                 }
@@ -14820,39 +14820,39 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
 #endif
                 {
                     if (msgType != client_hello) {
-                        WOLFSSL_ERROR_VERBOSE(EXT_NOT_ALLOWED);
+                        CI_ERROR_VERBOSE(EXT_NOT_ALLOWED);
                         return EXT_NOT_ALLOWED;
                     }
                 }
                 ret = EC_PARSE(ssl, input + offset, size, isRequest,
                         &ssl->extensions);
                 break;
-#ifdef WOLFSSL_DUAL_ALG_CERTS
+#ifdef CI_DUAL_ALG_CERTS
             case TLSX_CKS:
-                WOLFSSL_MSG("CKS extension received");
+                CI_MSG("CKS extension received");
                 if (!IsAtLeastTLSv1_3(ssl->version) ||
                     (msgType != client_hello &&
                      msgType != encrypted_extensions)) {
-                        WOLFSSL_ERROR_VERBOSE(EXT_NOT_ALLOWED);
+                        CI_ERROR_VERBOSE(EXT_NOT_ALLOWED);
                         return EXT_NOT_ALLOWED;
                 }
                 ret = TLSX_CKS_Parse(ssl, (byte *)(input + offset), size,
                                      &ssl->extensions);
             break;
-#endif /* WOLFSSL_DUAL_ALG_CERTS */
+#endif /* CI_DUAL_ALG_CERTS */
             case TLSX_EC_POINT_FORMATS:
-                WOLFSSL_MSG("Point Formats extension received");
-            #ifdef WOLFSSL_DEBUG_TLS
-                WOLFSSL_BUFFER(input + offset, size);
+                CI_MSG("Point Formats extension received");
+            #ifdef CI_DEBUG_TLS
+                CI_BUFFER(input + offset, size);
             #endif
 
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
                 if (IsAtLeastTLSv1_3(ssl->version))
                     break;
 #endif
                 if (msgType != client_hello &&
                     msgType != server_hello) {
-                    WOLFSSL_ERROR_VERBOSE(EXT_NOT_ALLOWED);
+                    CI_ERROR_VERBOSE(EXT_NOT_ALLOWED);
                     return EXT_NOT_ALLOWED;
                 }
 
@@ -14860,12 +14860,12 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
                 break;
 
             case TLSX_STATUS_REQUEST:
-                WOLFSSL_MSG("Certificate Status Request extension received");
-            #ifdef WOLFSSL_DEBUG_TLS
-                WOLFSSL_BUFFER(input + offset, size);
+                CI_MSG("Certificate Status Request extension received");
+            #ifdef CI_DEBUG_TLS
+                CI_BUFFER(input + offset, size);
             #endif
 
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
                 if (IsAtLeastTLSv1_3(ssl->version)) {
                     if (msgType != client_hello &&
                         msgType != certificate_request &&
@@ -14883,12 +14883,12 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
                 break;
 
             case TLSX_STATUS_REQUEST_V2:
-                WOLFSSL_MSG("Certificate Status Request v2 extension received");
-            #ifdef WOLFSSL_DEBUG_TLS
-                WOLFSSL_BUFFER(input + offset, size);
+                CI_MSG("Certificate Status Request v2 extension received");
+            #ifdef CI_DEBUG_TLS
+                CI_BUFFER(input + offset, size);
             #endif
 
-#if defined(WOLFSSL_TLS13) && defined(HAVE_CERTIFICATE_STATUS_REQUEST_V2)
+#if defined(CI_TLS13) && defined(HAVE_CERTIFICATE_STATUS_REQUEST_V2)
                 if (IsAtLeastTLSv1_3(ssl->version)) {
                     if (msgType != client_hello &&
                         msgType != certificate_request &&
@@ -14907,12 +14907,12 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
 
 #ifdef HAVE_EXTENDED_MASTER
             case HELLO_EXT_EXTMS:
-                WOLFSSL_MSG("Extended Master Secret extension received");
-            #ifdef WOLFSSL_DEBUG_TLS
-                WOLFSSL_BUFFER(input + offset, size);
+                CI_MSG("Extended Master Secret extension received");
+            #ifdef CI_DEBUG_TLS
+                CI_BUFFER(input + offset, size);
             #endif
 
-#if defined(WOLFSSL_TLS13)
+#if defined(CI_TLS13)
                 if (IsAtLeastTLSv1_3(ssl->version))
                     break;
 #endif
@@ -14922,7 +14922,7 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
                 if (size != 0)
                     return BUFFER_ERROR;
 
-#ifndef NO_WOLFSSL_SERVER
+#ifndef NO_CI_SERVER
                 if (isRequest)
                     ssl->options.haveEMS = 1;
 #endif
@@ -14931,12 +14931,12 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
 #endif
 
             case TLSX_RENEGOTIATION_INFO:
-                WOLFSSL_MSG("Secure Renegotiation extension received");
-            #ifdef WOLFSSL_DEBUG_TLS
-                WOLFSSL_BUFFER(input + offset, size);
+                CI_MSG("Secure Renegotiation extension received");
+            #ifdef CI_DEBUG_TLS
+                CI_BUFFER(input + offset, size);
             #endif
 
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
                 if (IsAtLeastTLSv1_3(ssl->version))
                     break;
 #endif
@@ -14947,12 +14947,12 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
                 break;
 
             case TLSX_SESSION_TICKET:
-                WOLFSSL_MSG("Session Ticket extension received");
-            #ifdef WOLFSSL_DEBUG_TLS
-                WOLFSSL_BUFFER(input + offset, size);
+                CI_MSG("Session Ticket extension received");
+            #ifdef CI_DEBUG_TLS
+                CI_BUFFER(input + offset, size);
             #endif
 
-#if defined(WOLFSSL_TLS13) && defined(HAVE_SESSION_TICKET)
+#if defined(CI_TLS13) && defined(HAVE_SESSION_TICKET)
                 if (IsAtLeastTLSv1_3(ssl->version)) {
                     if (msgType != client_hello)
                         return EXT_NOT_ALLOWED;
@@ -14968,13 +14968,13 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
                 break;
 
             case TLSX_APPLICATION_LAYER_PROTOCOL:
-                WOLFSSL_MSG("ALPN extension received");
+                CI_MSG("ALPN extension received");
 
-            #ifdef WOLFSSL_DEBUG_TLS
-                WOLFSSL_BUFFER(input + offset, size);
+            #ifdef CI_DEBUG_TLS
+                CI_BUFFER(input + offset, size);
             #endif
 
-#if defined(WOLFSSL_TLS13) && defined(HAVE_ALPN)
+#if defined(CI_TLS13) && defined(HAVE_ALPN)
                 if (IsAtLeastTLSv1_3(ssl->version)) {
                     if (msgType != client_hello &&
                         msgType != encrypted_extensions)
@@ -14989,16 +14989,16 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
                 }
                 ret = ALPN_PARSE(ssl, input + offset, size, isRequest);
                 break;
-#if !defined(NO_CERTS) && !defined(WOLFSSL_NO_SIGALG)
+#if !defined(NO_CERTS) && !defined(CI_NO_SIGALG)
             case TLSX_SIGNATURE_ALGORITHMS:
-                WOLFSSL_MSG("Signature Algorithms extension received");
-            #ifdef WOLFSSL_DEBUG_TLS
-                WOLFSSL_BUFFER(input + offset, size);
+                CI_MSG("Signature Algorithms extension received");
+            #ifdef CI_DEBUG_TLS
+                CI_BUFFER(input + offset, size);
             #endif
 
                 if (!IsAtLeastTLSv1_2(ssl))
                     break;
-            #ifdef WOLFSSL_TLS13
+            #ifdef CI_TLS13
                 if (IsAtLeastTLSv1_3(ssl->version)) {
                     if (msgType != client_hello &&
                         msgType != certificate_request)
@@ -15014,9 +15014,9 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
                 break;
 #endif
 
-#if defined(HAVE_ENCRYPT_THEN_MAC) && !defined(WOLFSSL_AEAD_ONLY)
+#if defined(HAVE_ENCRYPT_THEN_MAC) && !defined(CI_AEAD_ONLY)
             case TLSX_ENCRYPT_THEN_MAC:
-                WOLFSSL_MSG("Encrypt-Then-Mac extension received");
+                CI_MSG("Encrypt-Then-Mac extension received");
 
                 /* Ignore for TLS 1.3+ */
                 if (IsAtLeastTLSv1_3(ssl->version))
@@ -15029,11 +15029,11 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
                 break;
 #endif /* HAVE_ENCRYPT_THEN_MAC */
 
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
             case TLSX_SUPPORTED_VERSIONS:
-                WOLFSSL_MSG("Skipping Supported Versions - already processed");
-            #ifdef WOLFSSL_DEBUG_TLS
-                WOLFSSL_BUFFER(input + offset, size);
+                CI_MSG("Skipping Supported Versions - already processed");
+            #ifdef CI_DEBUG_TLS
+                CI_BUFFER(input + offset, size);
             #endif
                 if (msgType != client_hello &&
                     msgType != server_hello &&
@@ -15042,11 +15042,11 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
 
                 break;
 
-    #ifdef WOLFSSL_SEND_HRR_COOKIE
+    #ifdef CI_SEND_HRR_COOKIE
             case TLSX_COOKIE:
-                WOLFSSL_MSG("Cookie extension received");
-            #ifdef WOLFSSL_DEBUG_TLS
-                WOLFSSL_BUFFER(input + offset, size);
+                CI_MSG("Cookie extension received");
+            #ifdef CI_DEBUG_TLS
+                CI_BUFFER(input + offset, size);
             #endif
 
                 if (!IsAtLeastTLSv1_3(ssl->version))
@@ -15063,9 +15063,9 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
 
     #if defined(HAVE_SESSION_TICKET) || !defined(NO_PSK)
             case TLSX_PRE_SHARED_KEY:
-                WOLFSSL_MSG("Pre-Shared Key extension received");
-            #ifdef WOLFSSL_DEBUG_TLS
-                WOLFSSL_BUFFER(input + offset, size);
+                CI_MSG("Pre-Shared Key extension received");
+            #ifdef CI_DEBUG_TLS
+                CI_BUFFER(input + offset, size);
             #endif
 
                 if (!IsAtLeastTLSv1_3(ssl->version))
@@ -15073,7 +15073,7 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
 
                 if (msgType != client_hello &&
                     msgType != server_hello) {
-                    WOLFSSL_ERROR_VERBOSE(EXT_NOT_ALLOWED);
+                    CI_ERROR_VERBOSE(EXT_NOT_ALLOWED);
                     return EXT_NOT_ALLOWED;
                 }
 
@@ -15082,16 +15082,16 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
                 break;
 
             case TLSX_PSK_KEY_EXCHANGE_MODES:
-                WOLFSSL_MSG("PSK Key Exchange Modes extension received");
-            #ifdef WOLFSSL_DEBUG_TLS
-                WOLFSSL_BUFFER(input + offset, size);
+                CI_MSG("PSK Key Exchange Modes extension received");
+            #ifdef CI_DEBUG_TLS
+                CI_BUFFER(input + offset, size);
             #endif
 
                 if (!IsAtLeastTLSv1_3(ssl->version))
                     break;
 
                 if (msgType != client_hello) {
-                    WOLFSSL_ERROR_VERBOSE(EXT_NOT_ALLOWED);
+                    CI_ERROR_VERBOSE(EXT_NOT_ALLOWED);
                     return EXT_NOT_ALLOWED;
                 }
 
@@ -15099,11 +15099,11 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
                 break;
     #endif
 
-    #ifdef WOLFSSL_EARLY_DATA
+    #ifdef CI_EARLY_DATA
             case TLSX_EARLY_DATA:
-                WOLFSSL_MSG("Early Data extension received");
-            #ifdef WOLFSSL_DEBUG_TLS
-                WOLFSSL_BUFFER(input + offset, size);
+                CI_MSG("Early Data extension received");
+            #ifdef CI_DEBUG_TLS
+                CI_BUFFER(input + offset, size);
             #endif
 
                 if (!IsAtLeastTLSv1_3(ssl->version))
@@ -15111,25 +15111,25 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
 
                 if (msgType != client_hello && msgType != session_ticket &&
                     msgType != encrypted_extensions) {
-                    WOLFSSL_ERROR_VERBOSE(EXT_NOT_ALLOWED);
+                    CI_ERROR_VERBOSE(EXT_NOT_ALLOWED);
                     return EXT_NOT_ALLOWED;
                 }
                 ret = EDI_PARSE(ssl, input + offset, size, msgType);
                 break;
     #endif
 
-    #ifdef WOLFSSL_POST_HANDSHAKE_AUTH
+    #ifdef CI_POST_HANDSHAKE_AUTH
             case TLSX_POST_HANDSHAKE_AUTH:
-                WOLFSSL_MSG("Post Handshake Authentication extension received");
-            #ifdef WOLFSSL_DEBUG_TLS
-                WOLFSSL_BUFFER(input + offset, size);
+                CI_MSG("Post Handshake Authentication extension received");
+            #ifdef CI_DEBUG_TLS
+                CI_BUFFER(input + offset, size);
             #endif
 
                 if (!IsAtLeastTLSv1_3(ssl->version))
                     break;
 
                 if (msgType != client_hello) {
-                    WOLFSSL_ERROR_VERBOSE(EXT_NOT_ALLOWED);
+                    CI_ERROR_VERBOSE(EXT_NOT_ALLOWED);
                     return EXT_NOT_ALLOWED;
                 }
 
@@ -15137,11 +15137,11 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
                 break;
     #endif
 
-    #if !defined(NO_CERTS) && !defined(WOLFSSL_NO_SIGALG)
+    #if !defined(NO_CERTS) && !defined(CI_NO_SIGALG)
             case TLSX_SIGNATURE_ALGORITHMS_CERT:
-                WOLFSSL_MSG("Signature Algorithms extension received");
-            #ifdef WOLFSSL_DEBUG_TLS
-                WOLFSSL_BUFFER(input + offset, size);
+                CI_MSG("Signature Algorithms extension received");
+            #ifdef CI_DEBUG_TLS
+                CI_BUFFER(input + offset, size);
             #endif
 
                 if (!IsAtLeastTLSv1_3(ssl->version))
@@ -15149,7 +15149,7 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
 
                 if (msgType != client_hello &&
                         msgType != certificate_request) {
-                    WOLFSSL_ERROR_VERBOSE(EXT_NOT_ALLOWED);
+                    CI_ERROR_VERBOSE(EXT_NOT_ALLOWED);
                     return EXT_NOT_ALLOWED;
                 }
 
@@ -15157,11 +15157,11 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
                 break;
     #endif
 
-    #if !defined(NO_CERTS) && !defined(WOLFSSL_NO_CA_NAMES)
+    #if !defined(NO_CERTS) && !defined(CI_NO_CA_NAMES)
             case TLSX_CERTIFICATE_AUTHORITIES:
-                WOLFSSL_MSG("Certificate Authorities extension received");
-            #ifdef WOLFSSL_DEBUG_TLS
-                WOLFSSL_BUFFER(input + offset, size);
+                CI_MSG("Certificate Authorities extension received");
+            #ifdef CI_DEBUG_TLS
+                CI_BUFFER(input + offset, size);
             #endif
 
                 if (!IsAtLeastTLSv1_3(ssl->version))
@@ -15169,7 +15169,7 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
 
                 if (msgType != client_hello &&
                         msgType != certificate_request) {
-                    WOLFSSL_ERROR_VERBOSE(EXT_NOT_ALLOWED);
+                    CI_ERROR_VERBOSE(EXT_NOT_ALLOWED);
                     return EXT_NOT_ALLOWED;
                 }
 
@@ -15178,9 +15178,9 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
     #endif
 
             case TLSX_KEY_SHARE:
-                WOLFSSL_MSG("Key Share extension received");
-            #ifdef WOLFSSL_DEBUG_TLS
-                WOLFSSL_BUFFER(input + offset, size);
+                CI_MSG("Key Share extension received");
+            #ifdef CI_DEBUG_TLS
+                CI_BUFFER(input + offset, size);
             #endif
 
     #ifdef HAVE_SUPPORTED_CURVES
@@ -15189,7 +15189,7 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
 
                 if (msgType != client_hello && msgType != server_hello &&
                         msgType != hello_retry_request) {
-                    WOLFSSL_ERROR_VERBOSE(EXT_NOT_ALLOWED);
+                    CI_ERROR_VERBOSE(EXT_NOT_ALLOWED);
                     return EXT_NOT_ALLOWED;
                 }
     #endif
@@ -15197,19 +15197,19 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
                 ret = KS_PARSE(ssl, input + offset, size, msgType);
                 break;
 #endif
-#ifdef WOLFSSL_SRTP
+#ifdef CI_SRTP
             case TLSX_USE_SRTP:
-                WOLFSSL_MSG("Use SRTP extension received");
+                CI_MSG("Use SRTP extension received");
                 ret = SRTP_PARSE(ssl, input + offset, size, isRequest);
                 break;
 #endif
-#ifdef WOLFSSL_QUIC
+#ifdef CI_QUIC
             case TLSX_KEY_QUIC_TP_PARAMS:
                 FALL_THROUGH;
             case TLSX_KEY_QUIC_TP_PARAMS_DRAFT:
-                WOLFSSL_MSG("QUIC transport parameter received");
-            #ifdef WOLFSSL_DEBUG_TLS
-                WOLFSSL_BUFFER(input + offset, size);
+                CI_MSG("QUIC transport parameter received");
+            #ifdef CI_DEBUG_TLS
+                CI_BUFFER(input + offset, size);
             #endif
 
                 if (IsAtLeastTLSv1_3(ssl->version) &&
@@ -15222,16 +15222,16 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
                          msgType == encrypted_extensions) {
                     return EXT_NOT_ALLOWED;
                 }
-                else if (WOLFSSL_IS_QUIC(ssl)) {
+                else if (CI_IS_QUIC(ssl)) {
                     ret = QTP_PARSE(ssl, input + offset, size, type, msgType);
                 }
                 else {
-                    WOLFSSL_MSG("QUIC transport param TLS extension type, but no QUIC");
+                    CI_MSG("QUIC transport param TLS extension type, but no QUIC");
                     return EXT_NOT_ALLOWED; /* be safe, this should not happen */
                 }
                 break;
-#endif /* WOLFSSL_QUIC */
-#if defined(WOLFSSL_DTLS_CID)
+#endif /* CI_QUIC */
+#if defined(CI_DTLS_CID)
             case TLSX_CONNECTION_ID:
                 /* connection ID not supported in DTLSv1.2 */
                 if (!IsAtLeastTLSv1_3(ssl->version))
@@ -15240,30 +15240,30 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
                 if (msgType != client_hello && msgType != server_hello)
                     return EXT_NOT_ALLOWED;
 
-                WOLFSSL_MSG("ConnectionID extension received");
+                CI_MSG("ConnectionID extension received");
                 ret = CID_PARSE(ssl, input + offset, size, isRequest);
                 break;
 
-#endif /* defined(WOLFSSL_DTLS_CID) */
+#endif /* defined(CI_DTLS_CID) */
 #if defined(HAVE_RPK)
             case TLSX_CLIENT_CERTIFICATE_TYPE:
-                WOLFSSL_MSG("Client Certificate Type extension received");
+                CI_MSG("Client Certificate Type extension received");
                 ret = CCT_PARSE(ssl, input + offset, size, msgType);
                 break;
 
             case TLSX_SERVER_CERTIFICATE_TYPE:
-                WOLFSSL_MSG("Server Certificate Type extension received");
+                CI_MSG("Server Certificate Type extension received");
                 ret = SCT_PARSE(ssl, input + offset, size, msgType);
                 break;
 #endif /* HAVE_RPK */
-#if defined(WOLFSSL_TLS13) && defined(HAVE_ECH)
+#if defined(CI_TLS13) && defined(HAVE_ECH)
             case TLSX_ECH:
-                WOLFSSL_MSG("ECH extension received");
+                CI_MSG("ECH extension received");
                 ret = ECH_PARSE(ssl, input + offset, size, msgType);
                 break;
 #endif
             default:
-                WOLFSSL_MSG("Unknown TLS extension type");
+                CI_MSG("Unknown TLS extension type");
         }
 
         /* offset should be updated here! */
@@ -15280,7 +15280,7 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
     else if (!isRequest && ssl->options.haveEMS && !pendingEMS)
         ssl->options.haveEMS = 0;
 #endif
-#if defined(WOLFSSL_TLS13) && !defined(NO_PSK)
+#if defined(CI_TLS13) && !defined(NO_PSK)
     if (IsAtLeastTLSv1_3(ssl->version) && msgType == server_hello &&
         IS_OFF(seenType, TLSX_ToSemaphore(TLSX_KEY_SHARE))) {
         ssl->options.noPskDheKe = 1;
@@ -15302,100 +15302,100 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
 
 #endif /* HAVE_TLS_EXTENSIONS */
 
-#ifndef NO_WOLFSSL_CLIENT
+#ifndef NO_CI_CLIENT
 
-    WOLFSSL_METHOD* wolfTLS_client_method(void)
+    CI_METHOD* wolfTLS_client_method(void)
     {
         return wolfTLS_client_method_ex(NULL);
     }
-    WOLFSSL_METHOD* wolfTLS_client_method_ex(void* heap)
+    CI_METHOD* wolfTLS_client_method_ex(void* heap)
     {
-        WOLFSSL_METHOD* method =
-                              (WOLFSSL_METHOD*) XMALLOC(sizeof(WOLFSSL_METHOD),
+        CI_METHOD* method =
+                              (CI_METHOD*) XMALLOC(sizeof(CI_METHOD),
                                                      heap, DYNAMIC_TYPE_METHOD);
         (void)heap;
-        WOLFSSL_ENTER("TLS_client_method_ex");
+        CI_ENTER("TLS_client_method_ex");
         if (method) {
-        #if defined(WOLFSSL_TLS13)
+        #if defined(CI_TLS13)
             InitSSL_Method(method, MakeTLSv1_3());
-        #elif !defined(WOLFSSL_NO_TLS12)
+        #elif !defined(CI_NO_TLS12)
             InitSSL_Method(method, MakeTLSv1_2());
         #elif !defined(NO_OLD_TLS)
             InitSSL_Method(method, MakeTLSv1_1());
-        #elif defined(WOLFSSL_ALLOW_TLSV10)
+        #elif defined(CI_ALLOW_TLSV10)
             InitSSL_Method(method, MakeTLSv1());
         #else
             #error No TLS version enabled!
         #endif
 
             method->downgrade = 1;
-            method->side      = WOLFSSL_CLIENT_END;
+            method->side      = CI_CLIENT_END;
         }
         return method;
     }
 
 #ifndef NO_OLD_TLS
-    #ifdef WOLFSSL_ALLOW_TLSV10
-    WOLFSSL_METHOD* wolfTLSv1_client_method(void)
+    #ifdef CI_ALLOW_TLSV10
+    CI_METHOD* wolfTLSv1_client_method(void)
     {
         return wolfTLSv1_client_method_ex(NULL);
     }
-    WOLFSSL_METHOD* wolfTLSv1_client_method_ex(void* heap)
+    CI_METHOD* wolfTLSv1_client_method_ex(void* heap)
     {
-        WOLFSSL_METHOD* method =
-                             (WOLFSSL_METHOD*) XMALLOC(sizeof(WOLFSSL_METHOD),
+        CI_METHOD* method =
+                             (CI_METHOD*) XMALLOC(sizeof(CI_METHOD),
                                                      heap, DYNAMIC_TYPE_METHOD);
         (void)heap;
-        WOLFSSL_ENTER("TLSv1_client_method_ex");
+        CI_ENTER("TLSv1_client_method_ex");
         if (method)
             InitSSL_Method(method, MakeTLSv1());
         return method;
     }
-    #endif /* WOLFSSL_ALLOW_TLSV10 */
+    #endif /* CI_ALLOW_TLSV10 */
 
-    WOLFSSL_METHOD* wolfTLSv1_1_client_method(void)
+    CI_METHOD* wolfTLSv1_1_client_method(void)
     {
         return wolfTLSv1_1_client_method_ex(NULL);
     }
-    WOLFSSL_METHOD* wolfTLSv1_1_client_method_ex(void* heap)
+    CI_METHOD* wolfTLSv1_1_client_method_ex(void* heap)
     {
-        WOLFSSL_METHOD* method =
-                              (WOLFSSL_METHOD*) XMALLOC(sizeof(WOLFSSL_METHOD),
+        CI_METHOD* method =
+                              (CI_METHOD*) XMALLOC(sizeof(CI_METHOD),
                                                      heap, DYNAMIC_TYPE_METHOD);
         (void)heap;
-        WOLFSSL_ENTER("TLSv1_1_client_method_ex");
+        CI_ENTER("TLSv1_1_client_method_ex");
         if (method)
             InitSSL_Method(method, MakeTLSv1_1());
         return method;
     }
 #endif /* !NO_OLD_TLS */
 
-#ifndef WOLFSSL_NO_TLS12
-    WOLFSSL_ABI
-    WOLFSSL_METHOD* wolfTLSv1_2_client_method(void)
+#ifndef CI_NO_TLS12
+    CI_ABI
+    CI_METHOD* wolfTLSv1_2_client_method(void)
     {
         return wolfTLSv1_2_client_method_ex(NULL);
     }
-    WOLFSSL_METHOD* wolfTLSv1_2_client_method_ex(void* heap)
+    CI_METHOD* wolfTLSv1_2_client_method_ex(void* heap)
     {
-        WOLFSSL_METHOD* method =
-                              (WOLFSSL_METHOD*) XMALLOC(sizeof(WOLFSSL_METHOD),
+        CI_METHOD* method =
+                              (CI_METHOD*) XMALLOC(sizeof(CI_METHOD),
                                                      heap, DYNAMIC_TYPE_METHOD);
         (void)heap;
-        WOLFSSL_ENTER("TLSv1_2_client_method_ex");
+        CI_ENTER("TLSv1_2_client_method_ex");
         if (method)
             InitSSL_Method(method, MakeTLSv1_2());
         return method;
     }
-#endif /* WOLFSSL_NO_TLS12 */
+#endif /* CI_NO_TLS12 */
 
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
     /* The TLS v1.3 client method data.
      *
      * returns the method data for a TLS v1.3 client.
      */
-    WOLFSSL_ABI
-    WOLFSSL_METHOD* wolfTLSv1_3_client_method(void)
+    CI_ABI
+    CI_METHOD* wolfTLSv1_3_client_method(void)
     {
         return wolfTLSv1_3_client_method_ex(NULL);
     }
@@ -15405,36 +15405,36 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
      * heap  The heap used for allocation.
      * returns the method data for a TLS v1.3 client.
      */
-    WOLFSSL_METHOD* wolfTLSv1_3_client_method_ex(void* heap)
+    CI_METHOD* wolfTLSv1_3_client_method_ex(void* heap)
     {
-        WOLFSSL_METHOD* method = (WOLFSSL_METHOD*)
-                                 XMALLOC(sizeof(WOLFSSL_METHOD), heap,
+        CI_METHOD* method = (CI_METHOD*)
+                                 XMALLOC(sizeof(CI_METHOD), heap,
                                          DYNAMIC_TYPE_METHOD);
         (void)heap;
-        WOLFSSL_ENTER("TLSv1_3_client_method_ex");
+        CI_ENTER("TLSv1_3_client_method_ex");
         if (method)
             InitSSL_Method(method, MakeTLSv1_3());
         return method;
     }
-#endif /* WOLFSSL_TLS13 */
+#endif /* CI_TLS13 */
 
-#ifdef WOLFSSL_DTLS
+#ifdef CI_DTLS
 
-    WOLFSSL_METHOD* wolfDTLS_client_method(void)
+    CI_METHOD* wolfDTLS_client_method(void)
     {
         return wolfDTLS_client_method_ex(NULL);
     }
-    WOLFSSL_METHOD* wolfDTLS_client_method_ex(void* heap)
+    CI_METHOD* wolfDTLS_client_method_ex(void* heap)
     {
-        WOLFSSL_METHOD* method =
-                              (WOLFSSL_METHOD*) XMALLOC(sizeof(WOLFSSL_METHOD),
+        CI_METHOD* method =
+                              (CI_METHOD*) XMALLOC(sizeof(CI_METHOD),
                                                      heap, DYNAMIC_TYPE_METHOD);
         (void)heap;
-        WOLFSSL_ENTER("DTLS_client_method_ex");
+        CI_ENTER("DTLS_client_method_ex");
         if (method) {
-        #if defined(WOLFSSL_DTLS13)
+        #if defined(CI_DTLS13)
             InitSSL_Method(method, MakeDTLSv1_3());
-        #elif !defined(WOLFSSL_NO_TLS12)
+        #elif !defined(CI_NO_TLS12)
             InitSSL_Method(method, MakeDTLSv1_2());
         #elif !defined(NO_OLD_TLS)
             InitSSL_Method(method, MakeDTLSv1());
@@ -15443,321 +15443,321 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
         #endif
 
             method->downgrade = 1;
-            method->side      = WOLFSSL_CLIENT_END;
+            method->side      = CI_CLIENT_END;
         }
         return method;
     }
 
     #ifndef NO_OLD_TLS
-    WOLFSSL_METHOD* wolfDTLSv1_client_method(void)
+    CI_METHOD* wolfDTLSv1_client_method(void)
     {
         return wolfDTLSv1_client_method_ex(NULL);
     }
-    WOLFSSL_METHOD* wolfDTLSv1_client_method_ex(void* heap)
+    CI_METHOD* wolfDTLSv1_client_method_ex(void* heap)
     {
-        WOLFSSL_METHOD* method =
-                          (WOLFSSL_METHOD*) XMALLOC(sizeof(WOLFSSL_METHOD),
+        CI_METHOD* method =
+                          (CI_METHOD*) XMALLOC(sizeof(CI_METHOD),
                                                  heap, DYNAMIC_TYPE_METHOD);
         (void)heap;
-        WOLFSSL_ENTER("DTLSv1_client_method_ex");
+        CI_ENTER("DTLSv1_client_method_ex");
         if (method)
             InitSSL_Method(method, MakeDTLSv1());
         return method;
     }
     #endif  /* NO_OLD_TLS */
 
-    #ifndef WOLFSSL_NO_TLS12
-    WOLFSSL_METHOD* wolfDTLSv1_2_client_method(void)
+    #ifndef CI_NO_TLS12
+    CI_METHOD* wolfDTLSv1_2_client_method(void)
     {
         return wolfDTLSv1_2_client_method_ex(NULL);
     }
-    WOLFSSL_METHOD* wolfDTLSv1_2_client_method_ex(void* heap)
+    CI_METHOD* wolfDTLSv1_2_client_method_ex(void* heap)
     {
-        WOLFSSL_METHOD* method =
-                          (WOLFSSL_METHOD*) XMALLOC(sizeof(WOLFSSL_METHOD),
+        CI_METHOD* method =
+                          (CI_METHOD*) XMALLOC(sizeof(CI_METHOD),
                                                  heap, DYNAMIC_TYPE_METHOD);
         (void)heap;
-        WOLFSSL_ENTER("DTLSv1_2_client_method_ex");
+        CI_ENTER("DTLSv1_2_client_method_ex");
         if (method)
             InitSSL_Method(method, MakeDTLSv1_2());
         (void)heap;
         return method;
     }
-    #endif /* !WOLFSSL_NO_TLS12 */
-#endif /* WOLFSSL_DTLS */
+    #endif /* !CI_NO_TLS12 */
+#endif /* CI_DTLS */
 
-#endif /* NO_WOLFSSL_CLIENT */
+#endif /* NO_CI_CLIENT */
 
 
 /* EITHER SIDE METHODS */
-#if defined(OPENSSL_EXTRA) || defined(WOLFSSL_EITHER_SIDE)
+#if defined(OPENSSL_EXTRA) || defined(CI_EITHER_SIDE)
     #ifndef NO_OLD_TLS
-    #ifdef WOLFSSL_ALLOW_TLSV10
-    /* Gets a WOLFSSL_METHOD type that is not set as client or server
+    #ifdef CI_ALLOW_TLSV10
+    /* Gets a CI_METHOD type that is not set as client or server
      *
-     * Returns a pointer to a WOLFSSL_METHOD struct
+     * Returns a pointer to a CI_METHOD struct
      */
-    WOLFSSL_METHOD* wolfTLSv1_method(void)
+    CI_METHOD* wolfTLSv1_method(void)
     {
         return wolfTLSv1_method_ex(NULL);
     }
-    WOLFSSL_METHOD* wolfTLSv1_method_ex(void* heap)
+    CI_METHOD* wolfTLSv1_method_ex(void* heap)
     {
-        WOLFSSL_METHOD* m;
-        WOLFSSL_ENTER("TLSv1_method");
-    #ifndef NO_WOLFSSL_CLIENT
+        CI_METHOD* m;
+        CI_ENTER("TLSv1_method");
+    #ifndef NO_CI_CLIENT
         m = wolfTLSv1_client_method_ex(heap);
     #else
         m = wolfTLSv1_server_method_ex(heap);
     #endif
         if (m != NULL) {
-            m->side = WOLFSSL_NEITHER_END;
+            m->side = CI_NEITHER_END;
         }
 
         return m;
     }
-    #endif /* WOLFSSL_ALLOW_TLSV10 */
+    #endif /* CI_ALLOW_TLSV10 */
 
-    /* Gets a WOLFSSL_METHOD type that is not set as client or server
+    /* Gets a CI_METHOD type that is not set as client or server
      *
-     * Returns a pointer to a WOLFSSL_METHOD struct
+     * Returns a pointer to a CI_METHOD struct
      */
-    WOLFSSL_METHOD* wolfTLSv1_1_method(void)
+    CI_METHOD* wolfTLSv1_1_method(void)
     {
         return wolfTLSv1_1_method_ex(NULL);
     }
-    WOLFSSL_METHOD* wolfTLSv1_1_method_ex(void* heap)
+    CI_METHOD* wolfTLSv1_1_method_ex(void* heap)
     {
-        WOLFSSL_METHOD* m;
-        WOLFSSL_ENTER("TLSv1_1_method");
-    #ifndef NO_WOLFSSL_CLIENT
+        CI_METHOD* m;
+        CI_ENTER("TLSv1_1_method");
+    #ifndef NO_CI_CLIENT
         m = wolfTLSv1_1_client_method_ex(heap);
     #else
         m = wolfTLSv1_1_server_method_ex(heap);
     #endif
         if (m != NULL) {
-            m->side = WOLFSSL_NEITHER_END;
+            m->side = CI_NEITHER_END;
         }
         return m;
     }
     #endif /* !NO_OLD_TLS */
 
-    #ifndef WOLFSSL_NO_TLS12
-    /* Gets a WOLFSSL_METHOD type that is not set as client or server
+    #ifndef CI_NO_TLS12
+    /* Gets a CI_METHOD type that is not set as client or server
      *
-     * Returns a pointer to a WOLFSSL_METHOD struct
+     * Returns a pointer to a CI_METHOD struct
      */
-    WOLFSSL_METHOD* wolfTLSv1_2_method(void)
+    CI_METHOD* wolfTLSv1_2_method(void)
     {
         return wolfTLSv1_2_method_ex(NULL);
     }
-    WOLFSSL_METHOD* wolfTLSv1_2_method_ex(void* heap)
+    CI_METHOD* wolfTLSv1_2_method_ex(void* heap)
     {
-        WOLFSSL_METHOD* m;
-        WOLFSSL_ENTER("TLSv1_2_method");
-    #ifndef NO_WOLFSSL_CLIENT
+        CI_METHOD* m;
+        CI_ENTER("TLSv1_2_method");
+    #ifndef NO_CI_CLIENT
         m = wolfTLSv1_2_client_method_ex(heap);
     #else
         m = wolfTLSv1_2_server_method_ex(heap);
     #endif
         if (m != NULL) {
-            m->side = WOLFSSL_NEITHER_END;
+            m->side = CI_NEITHER_END;
         }
         return m;
     }
-    #endif /* !WOLFSSL_NO_TLS12 */
+    #endif /* !CI_NO_TLS12 */
 
-    #ifdef WOLFSSL_TLS13
-    /* Gets a WOLFSSL_METHOD type that is not set as client or server
+    #ifdef CI_TLS13
+    /* Gets a CI_METHOD type that is not set as client or server
      *
-     * Returns a pointer to a WOLFSSL_METHOD struct
+     * Returns a pointer to a CI_METHOD struct
      */
-    WOLFSSL_METHOD* wolfTLSv1_3_method(void)
+    CI_METHOD* wolfTLSv1_3_method(void)
     {
         return wolfTLSv1_3_method_ex(NULL);
     }
-    WOLFSSL_METHOD* wolfTLSv1_3_method_ex(void* heap)
+    CI_METHOD* wolfTLSv1_3_method_ex(void* heap)
     {
-        WOLFSSL_METHOD* m;
-        WOLFSSL_ENTER("TLSv1_3_method");
-    #ifndef NO_WOLFSSL_CLIENT
+        CI_METHOD* m;
+        CI_ENTER("TLSv1_3_method");
+    #ifndef NO_CI_CLIENT
         m = wolfTLSv1_3_client_method_ex(heap);
     #else
         m = wolfTLSv1_3_server_method_ex(heap);
     #endif
         if (m != NULL) {
-            m->side = WOLFSSL_NEITHER_END;
+            m->side = CI_NEITHER_END;
         }
         return m;
     }
-    #endif /* WOLFSSL_TLS13 */
+    #endif /* CI_TLS13 */
 
-#ifdef WOLFSSL_DTLS
-    WOLFSSL_METHOD* wolfDTLS_method(void)
+#ifdef CI_DTLS
+    CI_METHOD* wolfDTLS_method(void)
     {
         return wolfDTLS_method_ex(NULL);
     }
-    WOLFSSL_METHOD* wolfDTLS_method_ex(void* heap)
+    CI_METHOD* wolfDTLS_method_ex(void* heap)
     {
-        WOLFSSL_METHOD* m;
-        WOLFSSL_ENTER("DTLS_method_ex");
-    #ifndef NO_WOLFSSL_CLIENT
+        CI_METHOD* m;
+        CI_ENTER("DTLS_method_ex");
+    #ifndef NO_CI_CLIENT
         m = wolfDTLS_client_method_ex(heap);
     #else
         m = wolfDTLS_server_method_ex(heap);
     #endif
         if (m != NULL) {
-            m->side = WOLFSSL_NEITHER_END;
+            m->side = CI_NEITHER_END;
         }
         return m;
     }
 
     #ifndef NO_OLD_TLS
-    WOLFSSL_METHOD* wolfDTLSv1_method(void)
+    CI_METHOD* wolfDTLSv1_method(void)
     {
         return wolfDTLSv1_method_ex(NULL);
     }
-    WOLFSSL_METHOD* wolfDTLSv1_method_ex(void* heap)
+    CI_METHOD* wolfDTLSv1_method_ex(void* heap)
     {
-        WOLFSSL_METHOD* m;
-        WOLFSSL_ENTER("DTLSv1_method_ex");
-    #ifndef NO_WOLFSSL_CLIENT
+        CI_METHOD* m;
+        CI_ENTER("DTLSv1_method_ex");
+    #ifndef NO_CI_CLIENT
         m = wolfDTLSv1_client_method_ex(heap);
     #else
         m = wolfDTLSv1_server_method_ex(heap);
     #endif
         if (m != NULL) {
-            m->side = WOLFSSL_NEITHER_END;
+            m->side = CI_NEITHER_END;
         }
         return m;
     }
     #endif /* !NO_OLD_TLS */
-    #ifndef WOLFSSL_NO_TLS12
-    WOLFSSL_METHOD* wolfDTLSv1_2_method(void)
+    #ifndef CI_NO_TLS12
+    CI_METHOD* wolfDTLSv1_2_method(void)
     {
         return wolfDTLSv1_2_method_ex(NULL);
     }
-    WOLFSSL_METHOD* wolfDTLSv1_2_method_ex(void* heap)
+    CI_METHOD* wolfDTLSv1_2_method_ex(void* heap)
     {
-        WOLFSSL_METHOD* m;
-        WOLFSSL_ENTER("DTLSv1_2_method");
-    #ifndef NO_WOLFSSL_CLIENT
+        CI_METHOD* m;
+        CI_ENTER("DTLSv1_2_method");
+    #ifndef NO_CI_CLIENT
         m = wolfDTLSv1_2_client_method_ex(heap);
     #else
         m = wolfDTLSv1_2_server_method_ex(heap);
     #endif
         if (m != NULL) {
-            m->side = WOLFSSL_NEITHER_END;
+            m->side = CI_NEITHER_END;
         }
         return m;
     }
-    #endif /* !WOLFSSL_NO_TLS12 */
-#endif /* WOLFSSL_DTLS */
-#endif /* OPENSSL_EXTRA || WOLFSSL_EITHER_SIDE */
+    #endif /* !CI_NO_TLS12 */
+#endif /* CI_DTLS */
+#endif /* OPENSSL_EXTRA || CI_EITHER_SIDE */
 
 
-#ifndef NO_WOLFSSL_SERVER
+#ifndef NO_CI_SERVER
 
-    WOLFSSL_METHOD* wolfTLS_server_method(void)
+    CI_METHOD* wolfTLS_server_method(void)
     {
         return wolfTLS_server_method_ex(NULL);
     }
 
-    WOLFSSL_METHOD* wolfTLS_server_method_ex(void* heap)
+    CI_METHOD* wolfTLS_server_method_ex(void* heap)
     {
-        WOLFSSL_METHOD* method =
-                              (WOLFSSL_METHOD*) XMALLOC(sizeof(WOLFSSL_METHOD),
+        CI_METHOD* method =
+                              (CI_METHOD*) XMALLOC(sizeof(CI_METHOD),
                                                      heap, DYNAMIC_TYPE_METHOD);
         (void)heap;
-        WOLFSSL_ENTER("TLS_server_method_ex");
+        CI_ENTER("TLS_server_method_ex");
         if (method) {
-        #if defined(WOLFSSL_TLS13)
+        #if defined(CI_TLS13)
             InitSSL_Method(method, MakeTLSv1_3());
-        #elif !defined(WOLFSSL_NO_TLS12)
+        #elif !defined(CI_NO_TLS12)
             InitSSL_Method(method, MakeTLSv1_2());
         #elif !defined(NO_OLD_TLS)
             InitSSL_Method(method, MakeTLSv1_1());
-        #elif defined(WOLFSSL_ALLOW_TLSV10)
+        #elif defined(CI_ALLOW_TLSV10)
             InitSSL_Method(method, MakeTLSv1());
         #else
             #error No TLS version enabled!
         #endif
 
             method->downgrade = 1;
-            method->side      = WOLFSSL_SERVER_END;
+            method->side      = CI_SERVER_END;
         }
         return method;
     }
 
 #ifndef NO_OLD_TLS
-    #ifdef WOLFSSL_ALLOW_TLSV10
-    WOLFSSL_METHOD* wolfTLSv1_server_method(void)
+    #ifdef CI_ALLOW_TLSV10
+    CI_METHOD* wolfTLSv1_server_method(void)
     {
         return wolfTLSv1_server_method_ex(NULL);
     }
-    WOLFSSL_METHOD* wolfTLSv1_server_method_ex(void* heap)
+    CI_METHOD* wolfTLSv1_server_method_ex(void* heap)
     {
-        WOLFSSL_METHOD* method =
-                              (WOLFSSL_METHOD*) XMALLOC(sizeof(WOLFSSL_METHOD),
+        CI_METHOD* method =
+                              (CI_METHOD*) XMALLOC(sizeof(CI_METHOD),
                                                      heap, DYNAMIC_TYPE_METHOD);
         (void)heap;
-        WOLFSSL_ENTER("TLSv1_server_method_ex");
+        CI_ENTER("TLSv1_server_method_ex");
         if (method) {
             InitSSL_Method(method, MakeTLSv1());
-            method->side = WOLFSSL_SERVER_END;
+            method->side = CI_SERVER_END;
         }
         return method;
     }
-    #endif /* WOLFSSL_ALLOW_TLSV10 */
+    #endif /* CI_ALLOW_TLSV10 */
 
-    WOLFSSL_METHOD* wolfTLSv1_1_server_method(void)
+    CI_METHOD* wolfTLSv1_1_server_method(void)
     {
         return wolfTLSv1_1_server_method_ex(NULL);
     }
-    WOLFSSL_METHOD* wolfTLSv1_1_server_method_ex(void* heap)
+    CI_METHOD* wolfTLSv1_1_server_method_ex(void* heap)
     {
-        WOLFSSL_METHOD* method =
-                              (WOLFSSL_METHOD*) XMALLOC(sizeof(WOLFSSL_METHOD),
+        CI_METHOD* method =
+                              (CI_METHOD*) XMALLOC(sizeof(CI_METHOD),
                                                      heap, DYNAMIC_TYPE_METHOD);
         (void)heap;
-        WOLFSSL_ENTER("TLSv1_1_server_method_ex");
+        CI_ENTER("TLSv1_1_server_method_ex");
         if (method) {
             InitSSL_Method(method, MakeTLSv1_1());
-            method->side = WOLFSSL_SERVER_END;
+            method->side = CI_SERVER_END;
         }
         return method;
     }
 #endif /* !NO_OLD_TLS */
 
 
-#ifndef WOLFSSL_NO_TLS12
-    WOLFSSL_ABI
-    WOLFSSL_METHOD* wolfTLSv1_2_server_method(void)
+#ifndef CI_NO_TLS12
+    CI_ABI
+    CI_METHOD* wolfTLSv1_2_server_method(void)
     {
         return wolfTLSv1_2_server_method_ex(NULL);
     }
-    WOLFSSL_METHOD* wolfTLSv1_2_server_method_ex(void* heap)
+    CI_METHOD* wolfTLSv1_2_server_method_ex(void* heap)
     {
-        WOLFSSL_METHOD* method =
-                              (WOLFSSL_METHOD*) XMALLOC(sizeof(WOLFSSL_METHOD),
+        CI_METHOD* method =
+                              (CI_METHOD*) XMALLOC(sizeof(CI_METHOD),
                                                      heap, DYNAMIC_TYPE_METHOD);
         (void)heap;
-        WOLFSSL_ENTER("TLSv1_2_server_method_ex");
+        CI_ENTER("TLSv1_2_server_method_ex");
         if (method) {
             InitSSL_Method(method, MakeTLSv1_2());
-            method->side = WOLFSSL_SERVER_END;
+            method->side = CI_SERVER_END;
         }
         return method;
     }
-#endif /* !WOLFSSL_NO_TLS12 */
+#endif /* !CI_NO_TLS12 */
 
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
     /* The TLS v1.3 server method data.
      *
      * returns the method data for a TLS v1.3 server.
      */
-    WOLFSSL_ABI
-    WOLFSSL_METHOD* wolfTLSv1_3_server_method(void)
+    CI_ABI
+    CI_METHOD* wolfTLSv1_3_server_method(void)
     {
         return wolfTLSv1_3_server_method_ex(NULL);
     }
@@ -15767,37 +15767,37 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
      * heap  The heap used for allocation.
      * returns the method data for a TLS v1.3 server.
      */
-    WOLFSSL_METHOD* wolfTLSv1_3_server_method_ex(void* heap)
+    CI_METHOD* wolfTLSv1_3_server_method_ex(void* heap)
     {
-        WOLFSSL_METHOD* method =
-                              (WOLFSSL_METHOD*) XMALLOC(sizeof(WOLFSSL_METHOD),
+        CI_METHOD* method =
+                              (CI_METHOD*) XMALLOC(sizeof(CI_METHOD),
                                                      heap, DYNAMIC_TYPE_METHOD);
         (void)heap;
-        WOLFSSL_ENTER("TLSv1_3_server_method_ex");
+        CI_ENTER("TLSv1_3_server_method_ex");
         if (method) {
             InitSSL_Method(method, MakeTLSv1_3());
-            method->side = WOLFSSL_SERVER_END;
+            method->side = CI_SERVER_END;
         }
         return method;
     }
-#endif /* WOLFSSL_TLS13 */
+#endif /* CI_TLS13 */
 
-#ifdef WOLFSSL_DTLS
-    WOLFSSL_METHOD* wolfDTLS_server_method(void)
+#ifdef CI_DTLS
+    CI_METHOD* wolfDTLS_server_method(void)
     {
         return wolfDTLS_server_method_ex(NULL);
     }
-    WOLFSSL_METHOD* wolfDTLS_server_method_ex(void* heap)
+    CI_METHOD* wolfDTLS_server_method_ex(void* heap)
     {
-        WOLFSSL_METHOD* method =
-                              (WOLFSSL_METHOD*) XMALLOC(sizeof(WOLFSSL_METHOD),
+        CI_METHOD* method =
+                              (CI_METHOD*) XMALLOC(sizeof(CI_METHOD),
                                                      heap, DYNAMIC_TYPE_METHOD);
         (void)heap;
-        WOLFSSL_ENTER("DTLS_server_method_ex");
+        CI_ENTER("DTLS_server_method_ex");
         if (method) {
-        #if defined(WOLFSSL_DTLS13)
+        #if defined(CI_DTLS13)
             InitSSL_Method(method, MakeDTLSv1_3());
-        #elif !defined(WOLFSSL_NO_TLS12)
+        #elif !defined(CI_NO_TLS12)
             InitSSL_Method(method, MakeDTLSv1_2());
         #elif !defined(NO_OLD_TLS)
             InitSSL_Method(method, MakeDTLSv1());
@@ -15806,54 +15806,54 @@ int TLSX_Parse(WOLFSSL* ssl, const byte* input, word16 length, byte msgType,
         #endif
 
             method->downgrade = 1;
-            method->side      = WOLFSSL_SERVER_END;
+            method->side      = CI_SERVER_END;
         }
         return method;
     }
 
     #ifndef NO_OLD_TLS
-    WOLFSSL_METHOD* wolfDTLSv1_server_method(void)
+    CI_METHOD* wolfDTLSv1_server_method(void)
     {
         return wolfDTLSv1_server_method_ex(NULL);
     }
-    WOLFSSL_METHOD* wolfDTLSv1_server_method_ex(void* heap)
+    CI_METHOD* wolfDTLSv1_server_method_ex(void* heap)
     {
-        WOLFSSL_METHOD* method =
-                          (WOLFSSL_METHOD*) XMALLOC(sizeof(WOLFSSL_METHOD),
+        CI_METHOD* method =
+                          (CI_METHOD*) XMALLOC(sizeof(CI_METHOD),
                                                  heap, DYNAMIC_TYPE_METHOD);
         (void)heap;
-        WOLFSSL_ENTER("DTLSv1_server_method_ex");
+        CI_ENTER("DTLSv1_server_method_ex");
         if (method) {
             InitSSL_Method(method, MakeDTLSv1());
-            method->side = WOLFSSL_SERVER_END;
+            method->side = CI_SERVER_END;
         }
         return method;
     }
     #endif /* !NO_OLD_TLS */
 
-    #ifndef WOLFSSL_NO_TLS12
-    WOLFSSL_METHOD* wolfDTLSv1_2_server_method(void)
+    #ifndef CI_NO_TLS12
+    CI_METHOD* wolfDTLSv1_2_server_method(void)
     {
         return wolfDTLSv1_2_server_method_ex(NULL);
     }
-    WOLFSSL_METHOD* wolfDTLSv1_2_server_method_ex(void* heap)
+    CI_METHOD* wolfDTLSv1_2_server_method_ex(void* heap)
     {
-        WOLFSSL_METHOD* method =
-                          (WOLFSSL_METHOD*) XMALLOC(sizeof(WOLFSSL_METHOD),
+        CI_METHOD* method =
+                          (CI_METHOD*) XMALLOC(sizeof(CI_METHOD),
                                                  heap, DYNAMIC_TYPE_METHOD);
-        WOLFSSL_ENTER("DTLSv1_2_server_method_ex");
+        CI_ENTER("DTLSv1_2_server_method_ex");
         (void)heap;
         if (method) {
             InitSSL_Method(method, MakeDTLSv1_2());
-            method->side = WOLFSSL_SERVER_END;
+            method->side = CI_SERVER_END;
         }
         (void)heap;
         return method;
     }
-    #endif /* !WOLFSSL_NO_TLS12 */
-#endif /* WOLFSSL_DTLS */
+    #endif /* !CI_NO_TLS12 */
+#endif /* CI_DTLS */
 
-#endif /* NO_WOLFSSL_SERVER */
+#endif /* NO_CI_SERVER */
 
 #endif /* NO_TLS */
 

@@ -1,15 +1,15 @@
 /* pic32mz-crypt.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,35 +24,35 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#ifdef WOLFSSL_MICROCHIP_PIC32MZ
+#ifdef CI_MICROCHIP_PIC32MZ
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/error-crypt.h>
 
-#include <wolfssl/wolfcrypt/port/pic32/pic32mz-crypt.h>
+#include <ci/wolfcrypt/port/pic32/pic32mz-crypt.h>
 
-#ifdef WOLFSSL_PIC32MZ_CRYPT
-#include <wolfssl/wolfcrypt/aes.h>
-#include <wolfssl/wolfcrypt/des3.h>
+#ifdef CI_PIC32MZ_CRYPT
+#include <ci/wolfcrypt/aes.h>
+#include <ci/wolfcrypt/des3.h>
 #endif
 
-#ifdef WOLFSSL_PIC32MZ_HASH
-#include <wolfssl/wolfcrypt/md5.h>
-#include <wolfssl/wolfcrypt/sha.h>
-#include <wolfssl/wolfcrypt/sha256.h>
+#ifdef CI_PIC32MZ_HASH
+#include <ci/wolfcrypt/md5.h>
+#include <ci/wolfcrypt/sha.h>
+#include <ci/wolfcrypt/sha256.h>
 #endif
 
 
-#if defined(WOLFSSL_PIC32MZ_CRYPT) || defined(WOLFSSL_PIC32MZ_HASH)
+#if defined(CI_PIC32MZ_CRYPT) || defined(CI_PIC32MZ_HASH)
 
 static int Pic32GetBlockSize(int algo)
 {
@@ -208,7 +208,7 @@ static int Pic32Crypto(const byte* pIn, int inLen, word32* pOut, int outLen,
     bd_p->BD_CTRL.DESC_EN = 1;     /* enable this descriptor */
 
     /* begin access to hardware */
-    ret = wolfSSL_CryptHwMutexLock();
+    ret = cI_CryptHwMutexLock();
     if (ret == 0) {
         /* Software Reset the Crypto Engine */
         CECON = 1 << 6;
@@ -243,7 +243,7 @@ static int Pic32Crypto(const byte* pIn, int inLen, word32* pOut, int outLen,
             ret = ASYNC_OP_E;
         }
 
-        wolfSSL_CryptHwMutexUnLock();
+        cI_CryptHwMutexUnLock();
 
         /* copy result to output */
     #if PIC32_NO_OUT_SWAP
@@ -270,12 +270,12 @@ static int Pic32Crypto(const byte* pIn, int inLen, word32* pOut, int outLen,
 
     return ret;
 }
-#endif /* WOLFSSL_PIC32MZ_CRYPT || WOLFSSL_PIC32MZ_HASH */
+#endif /* CI_PIC32MZ_CRYPT || CI_PIC32MZ_HASH */
 
 
-#ifdef WOLFSSL_PIC32MZ_HASH
+#ifdef CI_PIC32MZ_HASH
 
-#ifdef WOLFSSL_PIC32MZ_LARGE_HASH
+#ifdef CI_PIC32MZ_LARGE_HASH
 
 /* tunable large hash block size */
 #ifndef PIC32_BLOCK_SIZE
@@ -312,7 +312,7 @@ static void reset_engine(int algo)
 {
     int i;
 
-    wolfSSL_CryptHwMutexLock();
+    cI_CryptHwMutexLock();
 
     /* Software reset */
     CECON = 1 << 6;
@@ -455,10 +455,10 @@ void wait_engine(char *hash, int hash_sz)
     XMEMCPY(hash, KVA0_TO_KVA1(hash), hash_sz);
 #endif
 
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 }
 
-#endif /* WOLFSSL_PIC32MZ_LARGE_HASH */
+#endif /* CI_PIC32MZ_LARGE_HASH */
 
 int wc_Pic32Hash(const byte* in, int inLen, word32* out, int outLen, int algo)
 {
@@ -483,7 +483,7 @@ static int wc_Pic32HashUpdate(hashUpdCache* cache, byte* stdBuf, int stdBufLen,
     byte* newBuf;
     int isNewBuf = 0;
 
-#ifdef WOLFSSL_PIC32MZ_LARGE_HASH
+#ifdef CI_PIC32MZ_LARGE_HASH
     /* if final length is set then pass straight to hardware */
     if (cache->finalLen) {
         if (cache->bufLen == 0) {
@@ -556,7 +556,7 @@ static int wc_Pic32HashFinal(hashUpdCache* cache, byte* stdBuf,
         cache->buf[cache->updLen] = 0x80;
     }
 
-#ifdef WOLFSSL_PIC32MZ_LARGE_HASH
+#ifdef CI_PIC32MZ_LARGE_HASH
     if (cache->finalLen) {
         /* Only submit to hardware if update data provided matches expected */
         if (cache->bufLen == cache->finalLen) {
@@ -565,7 +565,7 @@ static int wc_Pic32HashFinal(hashUpdCache* cache, byte* stdBuf,
             XMEMCPY(hash, digest, digestSz);
         }
         else {
-            wolfSSL_CryptHwMutexUnLock();
+            cI_CryptHwMutexUnLock();
             ret = BUFFER_E;
         }
         cache->finalLen = 0;
@@ -665,7 +665,7 @@ static void wc_Pic32HashFree(hashUpdCache* cache, void* heap)
     void wc_Md5SizeSet(wc_Md5* md5, word32 len)
     {
         if (md5) {
-        #ifdef WOLFSSL_PIC32MZ_LARGE_HASH
+        #ifdef CI_PIC32MZ_LARGE_HASH
             md5->cache.finalLen = len;
         #else
             (void)len;
@@ -716,7 +716,7 @@ static void wc_Pic32HashFree(hashUpdCache* cache, void* heap)
     void wc_ShaSizeSet(wc_Sha* sha, word32 len)
     {
         if (sha) {
-        #ifdef WOLFSSL_PIC32MZ_LARGE_HASH
+        #ifdef CI_PIC32MZ_LARGE_HASH
             sha->cache.finalLen = len;
         #else
             (void)len;
@@ -767,7 +767,7 @@ static void wc_Pic32HashFree(hashUpdCache* cache, void* heap)
     void wc_Sha256SizeSet(wc_Sha256* sha256, word32 len)
     {
         if (sha256) {
-        #ifdef WOLFSSL_PIC32MZ_LARGE_HASH
+        #ifdef CI_PIC32MZ_LARGE_HASH
             sha256->cache.finalLen = len;
         #else
             (void)len;
@@ -781,10 +781,10 @@ static void wc_Pic32HashFree(hashUpdCache* cache, void* heap)
         }
     }
 #endif /* !NO_SHA256 */
-#endif /* WOLFSSL_PIC32MZ_HASH */
+#endif /* CI_PIC32MZ_HASH */
 
 
-#ifdef WOLFSSL_PIC32MZ_CRYPT
+#ifdef CI_PIC32MZ_CRYPT
 #if !defined(NO_AES)
     int wc_Pic32AesCrypt(word32 *key, int keyLen, word32 *iv, int ivLen,
         byte* out, const byte* in, word32 sz,
@@ -804,6 +804,6 @@ static void wc_Pic32HashFree(hashUpdCache* cache, void* heap)
             key, keyLen, iv, ivLen);
     }
 #endif /* !NO_DES3 */
-#endif /* WOLFSSL_PIC32MZ_CRYPT */
+#endif /* CI_PIC32MZ_CRYPT */
 
-#endif /* WOLFSSL_MICROCHIP_PIC32MZ */
+#endif /* CI_MICROCHIP_PIC32MZ */

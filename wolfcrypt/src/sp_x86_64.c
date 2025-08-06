@@ -1,15 +1,15 @@
 /* sp.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -25,44 +25,44 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_HAVE_SP_RSA) || defined(WOLFSSL_HAVE_SP_DH) || \
-    defined(WOLFSSL_HAVE_SP_ECC)
+#if defined(CI_HAVE_SP_RSA) || defined(CI_HAVE_SP_DH) || \
+    defined(CI_HAVE_SP_ECC)
 
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/cpuid.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/cpuid.h>
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
 #ifdef RSA_LOW_MEM
-#ifndef WOLFSSL_SP_SMALL
-#define WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
+#define CI_SP_SMALL
 #endif
 #endif
 
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_SP_NO_MALLOC)
-#undef WOLFSSL_SP_SMALL_STACK
-#define WOLFSSL_SP_SMALL_STACK
+#if defined(CI_SMALL_STACK) && !defined(CI_SP_NO_MALLOC)
+#undef CI_SP_SMALL_STACK
+#define CI_SP_SMALL_STACK
 #endif
 
-#include <wolfssl/wolfcrypt/sp.h>
+#include <ci/wolfcrypt/sp.h>
 
 #ifdef __IAR_SYSTEMS_ICC__
 #define __asm__        asm
 #define __volatile__   volatile
-#define WOLFSSL_NO_VAR_ASSIGN_REG
+#define CI_NO_VAR_ASSIGN_REG
 #endif /* __IAR_SYSTEMS_ICC__ */
 #ifdef __KEIL__
 #define __asm__        __asm
 #define __volatile__   volatile
 #endif
 
-#ifdef WOLFSSL_SP_X86_64_ASM
+#ifdef CI_SP_X86_64_ASM
 #define SP_PRINT_NUM(var, name, total, words, bits)         \
     do {                                                    \
         int ii;                                             \
@@ -78,8 +78,8 @@
 #define SP_PRINT_INT(var, name)                             \
     fprintf(stderr, name "=%d\n", var)
 
-#if defined(WOLFSSL_HAVE_SP_RSA) || defined(WOLFSSL_HAVE_SP_DH)
-#ifndef WOLFSSL_SP_NO_2048
+#if defined(CI_HAVE_SP_RSA) || defined(CI_HAVE_SP_DH)
+#ifndef CI_SP_NO_2048
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -239,14 +239,14 @@ static void sp_2048_to_bin_32(sp_digit* r, byte* a)
     }
 }
 
-#if (defined(WOLFSSL_HAVE_SP_RSA) && (!defined(WOLFSSL_RSA_PUBLIC_ONLY) || !defined(WOLFSSL_SP_SMALL))) || defined(WOLFSSL_HAVE_SP_DH)
+#if (defined(CI_HAVE_SP_RSA) && (!defined(CI_RSA_PUBLIC_ONLY) || !defined(CI_SP_SMALL))) || defined(CI_HAVE_SP_DH)
 /* Normalize the values in each word to 64.
  *
  * a  Array of sp_digit to normalize.
  */
 #define sp_2048_norm_32(a)
 
-#endif /* (WOLFSSL_HAVE_SP_RSA && (!WOLFSSL_RSA_PUBLIC_ONLY || !WOLFSSL_SP_SMALL)) || WOLFSSL_HAVE_SP_DH */
+#endif /* (CI_HAVE_SP_RSA && (!CI_RSA_PUBLIC_ONLY || !CI_SP_SMALL)) || CI_HAVE_SP_DH */
 /* Normalize the values in each word to 64.
  *
  * a  Array of sp_digit to normalize.
@@ -334,7 +334,7 @@ extern void sp_2048_sqr_avx2_32(sp_digit* r, const sp_digit* a);
 }
 #endif
 
-#if (defined(WOLFSSL_HAVE_SP_RSA) && !defined(WOLFSSL_RSA_PUBLIC_ONLY)) || defined(WOLFSSL_HAVE_SP_DH)
+#if (defined(CI_HAVE_SP_RSA) && !defined(CI_RSA_PUBLIC_ONLY)) || defined(CI_HAVE_SP_DH)
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -342,7 +342,7 @@ extern sp_digit sp_2048_sub_in_place_16(sp_digit* a, const sp_digit* b);
 #ifdef __cplusplus
 }
 #endif
-#endif /* (WOLFSSL_HAVE_SP_RSA & !WOLFSSL_RSA_PUBLIC_ONLY) | WOLFSSL_HAVE_SP_DH */
+#endif /* (CI_HAVE_SP_RSA & !CI_RSA_PUBLIC_ONLY) | CI_HAVE_SP_DH */
 
 /* Calculate the bottom digit of -1/a mod 2^n.
  *
@@ -372,7 +372,7 @@ extern void sp_2048_mul_d_32(sp_digit* r, const sp_digit* a, sp_digit b);
 #ifdef __cplusplus
 }
 #endif
-#if (defined(WOLFSSL_HAVE_SP_RSA) && !defined(WOLFSSL_RSA_PUBLIC_ONLY)) || defined(WOLFSSL_HAVE_SP_DH)
+#if (defined(CI_HAVE_SP_RSA) && !defined(CI_RSA_PUBLIC_ONLY)) || defined(CI_HAVE_SP_DH)
 /* r = 2^n mod m where n is the number of bits to reduce by.
  * Given m must be 2048 bits, just need to subtract.
  *
@@ -511,7 +511,7 @@ static WC_INLINE sp_digit div_2048_word_16(sp_digit d1, sp_digit d0,
  */
 static void sp_2048_mask_16(sp_digit* r, const sp_digit* a, sp_digit m)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     int i;
 
     for (i=0; i<16; i++) {
@@ -641,7 +641,7 @@ extern void sp_2048_get_from_table_16(sp_digit* r, sp_digit** table, int idx);
 static int sp_2048_mod_exp_16(sp_digit* r, const sp_digit* a, const sp_digit* e,
         int bits, const sp_digit* m, int reduceA)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* td = NULL;
 #else
     sp_digit td[(33 * 32) + 32];
@@ -663,7 +663,7 @@ static int sp_2048_mod_exp_16(sp_digit* r, const sp_digit* a, const sp_digit* e,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * (33 * 32) + 32, NULL,
                                 DYNAMIC_TYPE_TMP_BUFFER);
@@ -810,7 +810,7 @@ static int sp_2048_mod_exp_16(sp_digit* r, const sp_digit* a, const sp_digit* e,
         sp_2048_cond_sub_16(r, r, m, mask);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (td != NULL)
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -882,7 +882,7 @@ extern void sp_2048_get_from_table_avx2_16(sp_digit* r, sp_digit** table, int id
 static int sp_2048_mod_exp_avx2_16(sp_digit* r, const sp_digit* a, const sp_digit* e,
         int bits, const sp_digit* m, int reduceA)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* td = NULL;
 #else
     sp_digit td[(33 * 32) + 32];
@@ -904,7 +904,7 @@ static int sp_2048_mod_exp_avx2_16(sp_digit* r, const sp_digit* a, const sp_digi
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * (33 * 32) + 32, NULL,
                                 DYNAMIC_TYPE_TMP_BUFFER);
@@ -1051,7 +1051,7 @@ static int sp_2048_mod_exp_avx2_16(sp_digit* r, const sp_digit* a, const sp_digi
         sp_2048_cond_sub_avx2_16(r, r, m, mask);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (td != NULL)
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -1060,9 +1060,9 @@ static int sp_2048_mod_exp_avx2_16(sp_digit* r, const sp_digit* a, const sp_digi
 }
 #endif /* HAVE_INTEL_AVX2 */
 
-#endif /* (WOLFSSL_HAVE_SP_RSA & !WOLFSSL_RSA_PUBLIC_ONLY) | WOLFSSL_HAVE_SP_DH */
+#endif /* (CI_HAVE_SP_RSA & !CI_RSA_PUBLIC_ONLY) | CI_HAVE_SP_DH */
 
-#if (defined(WOLFSSL_HAVE_SP_RSA) && !defined(WOLFSSL_RSA_PUBLIC_ONLY)) || defined(WOLFSSL_HAVE_SP_DH)
+#if (defined(CI_HAVE_SP_RSA) && !defined(CI_RSA_PUBLIC_ONLY)) || defined(CI_HAVE_SP_DH)
 /* r = 2^n mod m where n is the number of bits to reduce by.
  * Given m must be 2048 bits, just need to subtract.
  *
@@ -1079,7 +1079,7 @@ static void sp_2048_mont_norm_32(sp_digit* r, const sp_digit* m)
     sp_2048_sub_in_place_32(r, m);
 }
 
-#endif /* (WOLFSSL_HAVE_SP_RSA & !WOLFSSL_RSA_PUBLIC_ONLY) | WOLFSSL_HAVE_SP_DH */
+#endif /* (CI_HAVE_SP_RSA & !CI_RSA_PUBLIC_ONLY) | CI_HAVE_SP_DH */
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -1272,7 +1272,7 @@ static WC_INLINE int sp_2048_mod_32_cond(sp_digit* r, const sp_digit* a,
     return sp_2048_div_32_cond(a, m, NULL, r);
 }
 
-#if (defined(WOLFSSL_HAVE_SP_RSA) && !defined(WOLFSSL_RSA_PUBLIC_ONLY)) || defined(WOLFSSL_HAVE_SP_DH)
+#if (defined(CI_HAVE_SP_RSA) && !defined(CI_RSA_PUBLIC_ONLY)) || defined(CI_HAVE_SP_DH)
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -1288,7 +1288,7 @@ extern sp_digit sp_2048_cond_sub_avx2_32(sp_digit* r, const sp_digit* a, const s
  */
 static void sp_2048_mask_32(sp_digit* r, const sp_digit* a, sp_digit m)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     int i;
 
     for (i=0; i<32; i++) {
@@ -1382,7 +1382,7 @@ static WC_INLINE int sp_2048_div_32(const sp_digit* a, const sp_digit* d, sp_dig
     return MP_OKAY;
 }
 
-#if defined(WOLFSSL_HAVE_SP_DH) || !defined(WOLFSSL_RSA_PUBLIC_ONLY)
+#if defined(CI_HAVE_SP_DH) || !defined(CI_RSA_PUBLIC_ONLY)
 /* Reduce a modulo m into r. (r = a mod m)
  *
  * r  A single precision number that is the reduced result.
@@ -1397,7 +1397,7 @@ static WC_INLINE int sp_2048_mod_32(sp_digit* r, const sp_digit* a,
     return sp_2048_div_32(a, m, NULL, r);
 }
 
-#endif /* WOLFSSL_HAVE_SP_DH || !WOLFSSL_RSA_PUBLIC_ONLY */
+#endif /* CI_HAVE_SP_DH || !CI_RSA_PUBLIC_ONLY */
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -1420,7 +1420,7 @@ extern void sp_2048_get_from_table_32(sp_digit* r, sp_digit** table, int idx);
 static int sp_2048_mod_exp_32(sp_digit* r, const sp_digit* a, const sp_digit* e,
         int bits, const sp_digit* m, int reduceA)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* td = NULL;
 #else
     sp_digit td[(65 * 64) + 64];
@@ -1442,7 +1442,7 @@ static int sp_2048_mod_exp_32(sp_digit* r, const sp_digit* a, const sp_digit* e,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * (65 * 64) + 64, NULL,
                                 DYNAMIC_TYPE_TMP_BUFFER);
@@ -1622,7 +1622,7 @@ static int sp_2048_mod_exp_32(sp_digit* r, const sp_digit* a, const sp_digit* e,
         sp_2048_cond_sub_32(r, r, m, mask);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (td != NULL)
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -1630,7 +1630,7 @@ static int sp_2048_mod_exp_32(sp_digit* r, const sp_digit* a, const sp_digit* e,
     return err;
 }
 
-#endif /* (WOLFSSL_HAVE_SP_RSA && !WOLFSSL_RSA_PUBLIC_ONLY) || WOLFSSL_HAVE_SP_DH */
+#endif /* (CI_HAVE_SP_RSA && !CI_RSA_PUBLIC_ONLY) || CI_HAVE_SP_DH */
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -1672,7 +1672,7 @@ SP_NOINLINE static void sp_2048_mont_sqr_avx2_32(sp_digit* r, const sp_digit* a,
 }
 
 #endif /* HAVE_INTEL_AVX2 */
-#if (defined(WOLFSSL_HAVE_SP_RSA) && !defined(WOLFSSL_RSA_PUBLIC_ONLY)) || defined(WOLFSSL_HAVE_SP_DH)
+#if (defined(CI_HAVE_SP_RSA) && !defined(CI_RSA_PUBLIC_ONLY)) || defined(CI_HAVE_SP_DH)
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -1696,7 +1696,7 @@ extern void sp_2048_get_from_table_avx2_32(sp_digit* r, sp_digit** table, int id
 static int sp_2048_mod_exp_avx2_32(sp_digit* r, const sp_digit* a, const sp_digit* e,
         int bits, const sp_digit* m, int reduceA)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* td = NULL;
 #else
     sp_digit td[(65 * 64) + 64];
@@ -1718,7 +1718,7 @@ static int sp_2048_mod_exp_avx2_32(sp_digit* r, const sp_digit* a, const sp_digi
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * (65 * 64) + 64, NULL,
                                 DYNAMIC_TYPE_TMP_BUFFER);
@@ -1898,7 +1898,7 @@ static int sp_2048_mod_exp_avx2_32(sp_digit* r, const sp_digit* a, const sp_digi
         sp_2048_cond_sub_avx2_32(r, r, m, mask);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (td != NULL)
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -1907,8 +1907,8 @@ static int sp_2048_mod_exp_avx2_32(sp_digit* r, const sp_digit* a, const sp_digi
 }
 #endif /* HAVE_INTEL_AVX2 */
 
-#endif /* (WOLFSSL_HAVE_SP_RSA && !WOLFSSL_RSA_PUBLIC_ONLY) || WOLFSSL_HAVE_SP_DH */
-#ifdef WOLFSSL_HAVE_SP_RSA
+#endif /* (CI_HAVE_SP_RSA && !CI_RSA_PUBLIC_ONLY) || CI_HAVE_SP_DH */
+#ifdef CI_HAVE_SP_RSA
 /* RSA public key operation.
  *
  * in      Array of bytes representing the number to exponentiate, base.
@@ -1924,7 +1924,7 @@ static int sp_2048_mod_exp_avx2_32(sp_digit* r, const sp_digit* a, const sp_digi
 int sp_RsaPublic_2048(const byte* in, word32 inLen, const mp_int* em,
     const mp_int* mm, byte* out, word32* outLen)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* a = NULL;
 #else
     sp_digit a[32 * 5];
@@ -1951,7 +1951,7 @@ int sp_RsaPublic_2048(const byte* in, word32 inLen, const mp_int* em,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         a = (sp_digit*)XMALLOC(sizeof(sp_digit) * 32 * 5, NULL,
                                                               DYNAMIC_TYPE_RSA);
@@ -2104,7 +2104,7 @@ int sp_RsaPublic_2048(const byte* in, word32 inLen, const mp_int* em,
         *outLen = 256;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (a != NULL)
         XFREE(a, NULL, DYNAMIC_TYPE_RSA);
 #endif
@@ -2112,7 +2112,7 @@ int sp_RsaPublic_2048(const byte* in, word32 inLen, const mp_int* em,
     return err;
 }
 
-#ifndef WOLFSSL_RSA_PUBLIC_ONLY
+#ifndef CI_RSA_PUBLIC_ONLY
 #if defined(SP_RSA_PRIVATE_EXP_D) || defined(RSA_LOW_MEM)
 /* RSA private key operation.
  *
@@ -2135,7 +2135,7 @@ int sp_RsaPrivate_2048(const byte* in, word32 inLen, const mp_int* dm,
     const mp_int* pm, const mp_int* qm,const  mp_int* dpm, const mp_int* dqm,
     const mp_int* qim, const mp_int* mm, byte* out, word32* outLen)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* d = NULL;
 #else
     sp_digit d[32 * 4];
@@ -2171,7 +2171,7 @@ int sp_RsaPrivate_2048(const byte* in, word32 inLen, const mp_int* dm,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         d = (sp_digit*)XMALLOC(sizeof(sp_digit) * 32 * 4, NULL,
                                                              DYNAMIC_TYPE_RSA);
@@ -2198,13 +2198,13 @@ int sp_RsaPrivate_2048(const byte* in, word32 inLen, const mp_int* dm,
         *outLen = 256;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (d != NULL)
 #endif
     {
         /* only zeroing private "d" */
         ForceZero(d, sizeof(sp_digit) * 32);
-    #ifdef WOLFSSL_SP_SMALL_STACK
+    #ifdef CI_SP_SMALL_STACK
         XFREE(d, NULL, DYNAMIC_TYPE_RSA);
     #endif
     }
@@ -2248,7 +2248,7 @@ int sp_RsaPrivate_2048(const byte* in, word32 inLen, const mp_int* dm,
     const mp_int* pm, const mp_int* qm, const mp_int* dpm, const mp_int* dqm,
     const mp_int* qim, const mp_int* mm, byte* out, word32* outLen)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* a = NULL;
 #else
     sp_digit a[16 * 11];
@@ -2288,7 +2288,7 @@ int sp_RsaPrivate_2048(const byte* in, word32 inLen, const mp_int* dm,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         a = (sp_digit*)XMALLOC(sizeof(sp_digit) * 16 * 11, NULL,
                                                               DYNAMIC_TYPE_RSA);
@@ -2371,12 +2371,12 @@ int sp_RsaPrivate_2048(const byte* in, word32 inLen, const mp_int* dm,
         *outLen = 256;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (a != NULL)
 #endif
     {
         ForceZero(a, sizeof(sp_digit) * 16 * 11);
-    #ifdef WOLFSSL_SP_SMALL_STACK
+    #ifdef CI_SP_SMALL_STACK
         XFREE(a, NULL, DYNAMIC_TYPE_RSA);
     #endif
     }
@@ -2384,10 +2384,10 @@ int sp_RsaPrivate_2048(const byte* in, word32 inLen, const mp_int* dm,
     return err;
 }
 #endif /* SP_RSA_PRIVATE_EXP_D | RSA_LOW_MEM */
-#endif /* WOLFSSL_RSA_PUBLIC_ONLY */
-#endif /* WOLFSSL_HAVE_SP_RSA */
-#if defined(WOLFSSL_HAVE_SP_DH) || (defined(WOLFSSL_HAVE_SP_RSA) && \
-                                              !defined(WOLFSSL_RSA_PUBLIC_ONLY))
+#endif /* CI_RSA_PUBLIC_ONLY */
+#endif /* CI_HAVE_SP_RSA */
+#if defined(CI_HAVE_SP_DH) || (defined(CI_HAVE_SP_RSA) && \
+                                              !defined(CI_RSA_PUBLIC_ONLY))
 /* Convert an array of sp_digit to an mp_int.
  *
  * a  A single precision integer.
@@ -2469,7 +2469,7 @@ int sp_ModExp_2048(const mp_int* base, const mp_int* exp, const mp_int* mod,
     mp_int* res)
 {
     int err = MP_OKAY;
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit *b = NULL;
     sp_digit *e = NULL;
     sp_digit *m = NULL;
@@ -2500,7 +2500,7 @@ int sp_ModExp_2048(const mp_int* base, const mp_int* exp, const mp_int* mod,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         if (((b = (sp_digit *)XMALLOC(64 * sizeof(*b), NULL, DYNAMIC_TYPE_TMP_BUFFER)) == NULL) ||
             ((e = (sp_digit *)XMALLOC(32 * sizeof(*e), NULL, DYNAMIC_TYPE_TMP_BUFFER)) == NULL) ||
@@ -2530,7 +2530,7 @@ int sp_ModExp_2048(const mp_int* base, const mp_int* exp, const mp_int* mod,
         err = sp_2048_to_mp(r, res);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (b != NULL)
         XFREE(b, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     if (e != NULL) {
@@ -2546,7 +2546,7 @@ int sp_ModExp_2048(const mp_int* base, const mp_int* exp, const mp_int* mod,
     return err;
 }
 
-#ifdef WOLFSSL_HAVE_SP_DH
+#ifdef CI_HAVE_SP_DH
 #ifdef HAVE_FFDHE_2048
 #ifdef __cplusplus
 extern "C" {
@@ -2569,7 +2569,7 @@ extern void sp_2048_lshift_32(sp_digit* r, const sp_digit* a, int n);
 static int sp_2048_mod_exp_2_avx2_32(sp_digit* r, const sp_digit* e, int bits,
         const sp_digit* m)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* td = NULL;
 #else
     sp_digit td[33 + 64];
@@ -2591,7 +2591,7 @@ static int sp_2048_mod_exp_2_avx2_32(sp_digit* r, const sp_digit* e, int bits,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * (33 + 64), NULL,
                                 DYNAMIC_TYPE_TMP_BUFFER);
@@ -2603,7 +2603,7 @@ static int sp_2048_mod_exp_2_avx2_32(sp_digit* r, const sp_digit* e, int bits,
 
     if (err == MP_OKAY) {
         norm = td;
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
         tmp = td + 64;
 #else
         tmp = &td[64];
@@ -2686,7 +2686,7 @@ static int sp_2048_mod_exp_2_avx2_32(sp_digit* r, const sp_digit* e, int bits,
         sp_2048_cond_sub_avx2_32(r, r, m, mask);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (td != NULL)
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -2708,7 +2708,7 @@ static int sp_2048_mod_exp_2_avx2_32(sp_digit* r, const sp_digit* e, int bits,
 static int sp_2048_mod_exp_2_32(sp_digit* r, const sp_digit* e, int bits,
         const sp_digit* m)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* td = NULL;
 #else
     sp_digit td[33 + 64];
@@ -2730,7 +2730,7 @@ static int sp_2048_mod_exp_2_32(sp_digit* r, const sp_digit* e, int bits,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * (33 + 64), NULL,
                                 DYNAMIC_TYPE_TMP_BUFFER);
@@ -2742,7 +2742,7 @@ static int sp_2048_mod_exp_2_32(sp_digit* r, const sp_digit* e, int bits,
 
     if (err == MP_OKAY) {
         norm = td;
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
         tmp = td + 64;
 #else
         tmp = &td[64];
@@ -2825,7 +2825,7 @@ static int sp_2048_mod_exp_2_32(sp_digit* r, const sp_digit* e, int bits,
         sp_2048_cond_sub_32(r, r, m, mask);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (td != NULL)
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -2851,7 +2851,7 @@ int sp_DhExp_2048(const mp_int* base, const byte* exp, word32 expLen,
     const mp_int* mod, byte* out, word32* outLen)
 {
     int err = MP_OKAY;
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit *b = NULL;
     sp_digit *e = NULL;
     sp_digit *m = NULL;
@@ -2882,7 +2882,7 @@ int sp_DhExp_2048(const mp_int* base, const byte* exp, word32 expLen,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         if (((b = (sp_digit *)XMALLOC(64 * sizeof(*b), NULL, DYNAMIC_TYPE_TMP_BUFFER)) == NULL) ||
             ((e = (sp_digit *)XMALLOC(32 * sizeof(*e), NULL, DYNAMIC_TYPE_TMP_BUFFER)) == NULL) ||
@@ -2931,7 +2931,7 @@ int sp_DhExp_2048(const mp_int* base, const byte* exp, word32 expLen,
         XMEMMOVE(out, out + i, *outLen);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (b != NULL)
         XFREE(b, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     if (e != NULL) {
@@ -2960,7 +2960,7 @@ int sp_ModExp_1024(const mp_int* base, const mp_int* exp, const mp_int* mod,
     mp_int* res)
 {
     int err = MP_OKAY;
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit *b = NULL;
     sp_digit *e = NULL;
     sp_digit *m = NULL;
@@ -2991,7 +2991,7 @@ int sp_ModExp_1024(const mp_int* base, const mp_int* exp, const mp_int* mod,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         if (((b = (sp_digit *)XMALLOC(32 * sizeof(*b), NULL, DYNAMIC_TYPE_TMP_BUFFER)) == NULL) ||
             ((e = (sp_digit *)XMALLOC(16 * sizeof(*e), NULL, DYNAMIC_TYPE_TMP_BUFFER)) == NULL) ||
@@ -3022,7 +3022,7 @@ int sp_ModExp_1024(const mp_int* base, const mp_int* exp, const mp_int* mod,
         err = sp_2048_to_mp(r, res);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (b != NULL)
         XFREE(b, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     if (e != NULL) {
@@ -3038,11 +3038,11 @@ int sp_ModExp_1024(const mp_int* base, const mp_int* exp, const mp_int* mod,
     return err;
 }
 
-#endif /* WOLFSSL_HAVE_SP_DH | (WOLFSSL_HAVE_SP_RSA & !WOLFSSL_RSA_PUBLIC_ONLY) */
+#endif /* CI_HAVE_SP_DH | (CI_HAVE_SP_RSA & !CI_RSA_PUBLIC_ONLY) */
 
-#endif /* !WOLFSSL_SP_NO_2048 */
+#endif /* !CI_SP_NO_2048 */
 
-#ifndef WOLFSSL_SP_NO_3072
+#ifndef CI_SP_NO_3072
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -3202,14 +3202,14 @@ static void sp_3072_to_bin_48(sp_digit* r, byte* a)
     }
 }
 
-#if (defined(WOLFSSL_HAVE_SP_RSA) && (!defined(WOLFSSL_RSA_PUBLIC_ONLY) || !defined(WOLFSSL_SP_SMALL))) || defined(WOLFSSL_HAVE_SP_DH)
+#if (defined(CI_HAVE_SP_RSA) && (!defined(CI_RSA_PUBLIC_ONLY) || !defined(CI_SP_SMALL))) || defined(CI_HAVE_SP_DH)
 /* Normalize the values in each word to 64.
  *
  * a  Array of sp_digit to normalize.
  */
 #define sp_3072_norm_48(a)
 
-#endif /* (WOLFSSL_HAVE_SP_RSA && (!WOLFSSL_RSA_PUBLIC_ONLY || !WOLFSSL_SP_SMALL)) || WOLFSSL_HAVE_SP_DH */
+#endif /* (CI_HAVE_SP_RSA && (!CI_RSA_PUBLIC_ONLY || !CI_SP_SMALL)) || CI_HAVE_SP_DH */
 /* Normalize the values in each word to 64.
  *
  * a  Array of sp_digit to normalize.
@@ -3343,8 +3343,8 @@ extern void sp_3072_sqr_avx2_48(sp_digit* r, const sp_digit* a);
 }
 #endif
 
-#if (defined(WOLFSSL_HAVE_SP_RSA) && !defined(WOLFSSL_RSA_PUBLIC_ONLY)) || defined(WOLFSSL_HAVE_SP_DH)
-#endif /* (WOLFSSL_HAVE_SP_RSA & !WOLFSSL_RSA_PUBLIC_ONLY) | WOLFSSL_HAVE_SP_DH */
+#if (defined(CI_HAVE_SP_RSA) && !defined(CI_RSA_PUBLIC_ONLY)) || defined(CI_HAVE_SP_DH)
+#endif /* (CI_HAVE_SP_RSA & !CI_RSA_PUBLIC_ONLY) | CI_HAVE_SP_DH */
 
 /* Calculate the bottom digit of -1/a mod 2^n.
  *
@@ -3374,7 +3374,7 @@ extern void sp_3072_mul_d_48(sp_digit* r, const sp_digit* a, sp_digit b);
 #ifdef __cplusplus
 }
 #endif
-#if (defined(WOLFSSL_HAVE_SP_RSA) && !defined(WOLFSSL_RSA_PUBLIC_ONLY)) || defined(WOLFSSL_HAVE_SP_DH)
+#if (defined(CI_HAVE_SP_RSA) && !defined(CI_RSA_PUBLIC_ONLY)) || defined(CI_HAVE_SP_DH)
 /* r = 2^n mod m where n is the number of bits to reduce by.
  * Given m must be 3072 bits, just need to subtract.
  *
@@ -3513,7 +3513,7 @@ static WC_INLINE sp_digit div_3072_word_24(sp_digit d1, sp_digit d0,
  */
 static void sp_3072_mask_24(sp_digit* r, const sp_digit* a, sp_digit m)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     int i;
 
     for (i=0; i<24; i++) {
@@ -3643,7 +3643,7 @@ extern void sp_3072_get_from_table_24(sp_digit* r, sp_digit** table, int idx);
 static int sp_3072_mod_exp_24(sp_digit* r, const sp_digit* a, const sp_digit* e,
         int bits, const sp_digit* m, int reduceA)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* td = NULL;
 #else
     sp_digit td[(33 * 48) + 48];
@@ -3665,7 +3665,7 @@ static int sp_3072_mod_exp_24(sp_digit* r, const sp_digit* a, const sp_digit* e,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * (33 * 48) + 48, NULL,
                                 DYNAMIC_TYPE_TMP_BUFFER);
@@ -3812,7 +3812,7 @@ static int sp_3072_mod_exp_24(sp_digit* r, const sp_digit* a, const sp_digit* e,
         sp_3072_cond_sub_24(r, r, m, mask);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (td != NULL)
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -3884,7 +3884,7 @@ extern void sp_3072_get_from_table_avx2_24(sp_digit* r, sp_digit** table, int id
 static int sp_3072_mod_exp_avx2_24(sp_digit* r, const sp_digit* a, const sp_digit* e,
         int bits, const sp_digit* m, int reduceA)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* td = NULL;
 #else
     sp_digit td[(33 * 48) + 48];
@@ -3906,7 +3906,7 @@ static int sp_3072_mod_exp_avx2_24(sp_digit* r, const sp_digit* a, const sp_digi
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * (33 * 48) + 48, NULL,
                                 DYNAMIC_TYPE_TMP_BUFFER);
@@ -4053,7 +4053,7 @@ static int sp_3072_mod_exp_avx2_24(sp_digit* r, const sp_digit* a, const sp_digi
         sp_3072_cond_sub_avx2_24(r, r, m, mask);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (td != NULL)
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -4062,9 +4062,9 @@ static int sp_3072_mod_exp_avx2_24(sp_digit* r, const sp_digit* a, const sp_digi
 }
 #endif /* HAVE_INTEL_AVX2 */
 
-#endif /* (WOLFSSL_HAVE_SP_RSA & !WOLFSSL_RSA_PUBLIC_ONLY) | WOLFSSL_HAVE_SP_DH */
+#endif /* (CI_HAVE_SP_RSA & !CI_RSA_PUBLIC_ONLY) | CI_HAVE_SP_DH */
 
-#if (defined(WOLFSSL_HAVE_SP_RSA) && !defined(WOLFSSL_RSA_PUBLIC_ONLY)) || defined(WOLFSSL_HAVE_SP_DH)
+#if (defined(CI_HAVE_SP_RSA) && !defined(CI_RSA_PUBLIC_ONLY)) || defined(CI_HAVE_SP_DH)
 /* r = 2^n mod m where n is the number of bits to reduce by.
  * Given m must be 3072 bits, just need to subtract.
  *
@@ -4081,7 +4081,7 @@ static void sp_3072_mont_norm_48(sp_digit* r, const sp_digit* m)
     sp_3072_sub_in_place_48(r, m);
 }
 
-#endif /* (WOLFSSL_HAVE_SP_RSA & !WOLFSSL_RSA_PUBLIC_ONLY) | WOLFSSL_HAVE_SP_DH */
+#endif /* (CI_HAVE_SP_RSA & !CI_RSA_PUBLIC_ONLY) | CI_HAVE_SP_DH */
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -4274,7 +4274,7 @@ static WC_INLINE int sp_3072_mod_48_cond(sp_digit* r, const sp_digit* a,
     return sp_3072_div_48_cond(a, m, NULL, r);
 }
 
-#if (defined(WOLFSSL_HAVE_SP_RSA) && !defined(WOLFSSL_RSA_PUBLIC_ONLY)) || defined(WOLFSSL_HAVE_SP_DH)
+#if (defined(CI_HAVE_SP_RSA) && !defined(CI_RSA_PUBLIC_ONLY)) || defined(CI_HAVE_SP_DH)
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -4290,7 +4290,7 @@ extern sp_digit sp_3072_cond_sub_avx2_48(sp_digit* r, const sp_digit* a, const s
  */
 static void sp_3072_mask_48(sp_digit* r, const sp_digit* a, sp_digit m)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     int i;
 
     for (i=0; i<48; i++) {
@@ -4384,7 +4384,7 @@ static WC_INLINE int sp_3072_div_48(const sp_digit* a, const sp_digit* d, sp_dig
     return MP_OKAY;
 }
 
-#if defined(WOLFSSL_HAVE_SP_DH) || !defined(WOLFSSL_RSA_PUBLIC_ONLY)
+#if defined(CI_HAVE_SP_DH) || !defined(CI_RSA_PUBLIC_ONLY)
 /* Reduce a modulo m into r. (r = a mod m)
  *
  * r  A single precision number that is the reduced result.
@@ -4399,7 +4399,7 @@ static WC_INLINE int sp_3072_mod_48(sp_digit* r, const sp_digit* a,
     return sp_3072_div_48(a, m, NULL, r);
 }
 
-#endif /* WOLFSSL_HAVE_SP_DH || !WOLFSSL_RSA_PUBLIC_ONLY */
+#endif /* CI_HAVE_SP_DH || !CI_RSA_PUBLIC_ONLY */
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -4422,7 +4422,7 @@ extern void sp_3072_get_from_table_48(sp_digit* r, sp_digit** table, int idx);
 static int sp_3072_mod_exp_48(sp_digit* r, const sp_digit* a, const sp_digit* e,
         int bits, const sp_digit* m, int reduceA)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* td = NULL;
 #else
     sp_digit td[(17 * 96) + 96];
@@ -4444,7 +4444,7 @@ static int sp_3072_mod_exp_48(sp_digit* r, const sp_digit* a, const sp_digit* e,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * (17 * 96) + 96, NULL,
                                 DYNAMIC_TYPE_TMP_BUFFER);
@@ -4572,7 +4572,7 @@ static int sp_3072_mod_exp_48(sp_digit* r, const sp_digit* a, const sp_digit* e,
         sp_3072_cond_sub_48(r, r, m, mask);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (td != NULL)
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -4580,7 +4580,7 @@ static int sp_3072_mod_exp_48(sp_digit* r, const sp_digit* a, const sp_digit* e,
     return err;
 }
 
-#endif /* (WOLFSSL_HAVE_SP_RSA && !WOLFSSL_RSA_PUBLIC_ONLY) || WOLFSSL_HAVE_SP_DH */
+#endif /* (CI_HAVE_SP_RSA && !CI_RSA_PUBLIC_ONLY) || CI_HAVE_SP_DH */
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -4622,7 +4622,7 @@ SP_NOINLINE static void sp_3072_mont_sqr_avx2_48(sp_digit* r, const sp_digit* a,
 }
 
 #endif /* HAVE_INTEL_AVX2 */
-#if (defined(WOLFSSL_HAVE_SP_RSA) && !defined(WOLFSSL_RSA_PUBLIC_ONLY)) || defined(WOLFSSL_HAVE_SP_DH)
+#if (defined(CI_HAVE_SP_RSA) && !defined(CI_RSA_PUBLIC_ONLY)) || defined(CI_HAVE_SP_DH)
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -4646,7 +4646,7 @@ extern void sp_3072_get_from_table_avx2_48(sp_digit* r, sp_digit** table, int id
 static int sp_3072_mod_exp_avx2_48(sp_digit* r, const sp_digit* a, const sp_digit* e,
         int bits, const sp_digit* m, int reduceA)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* td = NULL;
 #else
     sp_digit td[(17 * 96) + 96];
@@ -4668,7 +4668,7 @@ static int sp_3072_mod_exp_avx2_48(sp_digit* r, const sp_digit* a, const sp_digi
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * (17 * 96) + 96, NULL,
                                 DYNAMIC_TYPE_TMP_BUFFER);
@@ -4796,7 +4796,7 @@ static int sp_3072_mod_exp_avx2_48(sp_digit* r, const sp_digit* a, const sp_digi
         sp_3072_cond_sub_avx2_48(r, r, m, mask);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (td != NULL)
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -4805,8 +4805,8 @@ static int sp_3072_mod_exp_avx2_48(sp_digit* r, const sp_digit* a, const sp_digi
 }
 #endif /* HAVE_INTEL_AVX2 */
 
-#endif /* (WOLFSSL_HAVE_SP_RSA && !WOLFSSL_RSA_PUBLIC_ONLY) || WOLFSSL_HAVE_SP_DH */
-#ifdef WOLFSSL_HAVE_SP_RSA
+#endif /* (CI_HAVE_SP_RSA && !CI_RSA_PUBLIC_ONLY) || CI_HAVE_SP_DH */
+#ifdef CI_HAVE_SP_RSA
 /* RSA public key operation.
  *
  * in      Array of bytes representing the number to exponentiate, base.
@@ -4822,7 +4822,7 @@ static int sp_3072_mod_exp_avx2_48(sp_digit* r, const sp_digit* a, const sp_digi
 int sp_RsaPublic_3072(const byte* in, word32 inLen, const mp_int* em,
     const mp_int* mm, byte* out, word32* outLen)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* a = NULL;
 #else
     sp_digit a[48 * 5];
@@ -4849,7 +4849,7 @@ int sp_RsaPublic_3072(const byte* in, word32 inLen, const mp_int* em,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         a = (sp_digit*)XMALLOC(sizeof(sp_digit) * 48 * 5, NULL,
                                                               DYNAMIC_TYPE_RSA);
@@ -5002,7 +5002,7 @@ int sp_RsaPublic_3072(const byte* in, word32 inLen, const mp_int* em,
         *outLen = 384;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (a != NULL)
         XFREE(a, NULL, DYNAMIC_TYPE_RSA);
 #endif
@@ -5010,7 +5010,7 @@ int sp_RsaPublic_3072(const byte* in, word32 inLen, const mp_int* em,
     return err;
 }
 
-#ifndef WOLFSSL_RSA_PUBLIC_ONLY
+#ifndef CI_RSA_PUBLIC_ONLY
 #if defined(SP_RSA_PRIVATE_EXP_D) || defined(RSA_LOW_MEM)
 /* RSA private key operation.
  *
@@ -5033,7 +5033,7 @@ int sp_RsaPrivate_3072(const byte* in, word32 inLen, const mp_int* dm,
     const mp_int* pm, const mp_int* qm,const  mp_int* dpm, const mp_int* dqm,
     const mp_int* qim, const mp_int* mm, byte* out, word32* outLen)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* d = NULL;
 #else
     sp_digit d[48 * 4];
@@ -5069,7 +5069,7 @@ int sp_RsaPrivate_3072(const byte* in, word32 inLen, const mp_int* dm,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         d = (sp_digit*)XMALLOC(sizeof(sp_digit) * 48 * 4, NULL,
                                                              DYNAMIC_TYPE_RSA);
@@ -5096,13 +5096,13 @@ int sp_RsaPrivate_3072(const byte* in, word32 inLen, const mp_int* dm,
         *outLen = 384;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (d != NULL)
 #endif
     {
         /* only zeroing private "d" */
         ForceZero(d, sizeof(sp_digit) * 48);
-    #ifdef WOLFSSL_SP_SMALL_STACK
+    #ifdef CI_SP_SMALL_STACK
         XFREE(d, NULL, DYNAMIC_TYPE_RSA);
     #endif
     }
@@ -5146,7 +5146,7 @@ int sp_RsaPrivate_3072(const byte* in, word32 inLen, const mp_int* dm,
     const mp_int* pm, const mp_int* qm, const mp_int* dpm, const mp_int* dqm,
     const mp_int* qim, const mp_int* mm, byte* out, word32* outLen)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* a = NULL;
 #else
     sp_digit a[24 * 11];
@@ -5186,7 +5186,7 @@ int sp_RsaPrivate_3072(const byte* in, word32 inLen, const mp_int* dm,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         a = (sp_digit*)XMALLOC(sizeof(sp_digit) * 24 * 11, NULL,
                                                               DYNAMIC_TYPE_RSA);
@@ -5269,12 +5269,12 @@ int sp_RsaPrivate_3072(const byte* in, word32 inLen, const mp_int* dm,
         *outLen = 384;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (a != NULL)
 #endif
     {
         ForceZero(a, sizeof(sp_digit) * 24 * 11);
-    #ifdef WOLFSSL_SP_SMALL_STACK
+    #ifdef CI_SP_SMALL_STACK
         XFREE(a, NULL, DYNAMIC_TYPE_RSA);
     #endif
     }
@@ -5282,10 +5282,10 @@ int sp_RsaPrivate_3072(const byte* in, word32 inLen, const mp_int* dm,
     return err;
 }
 #endif /* SP_RSA_PRIVATE_EXP_D | RSA_LOW_MEM */
-#endif /* WOLFSSL_RSA_PUBLIC_ONLY */
-#endif /* WOLFSSL_HAVE_SP_RSA */
-#if defined(WOLFSSL_HAVE_SP_DH) || (defined(WOLFSSL_HAVE_SP_RSA) && \
-                                              !defined(WOLFSSL_RSA_PUBLIC_ONLY))
+#endif /* CI_RSA_PUBLIC_ONLY */
+#endif /* CI_HAVE_SP_RSA */
+#if defined(CI_HAVE_SP_DH) || (defined(CI_HAVE_SP_RSA) && \
+                                              !defined(CI_RSA_PUBLIC_ONLY))
 /* Convert an array of sp_digit to an mp_int.
  *
  * a  A single precision integer.
@@ -5367,7 +5367,7 @@ int sp_ModExp_3072(const mp_int* base, const mp_int* exp, const mp_int* mod,
     mp_int* res)
 {
     int err = MP_OKAY;
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit *b = NULL;
     sp_digit *e = NULL;
     sp_digit *m = NULL;
@@ -5398,7 +5398,7 @@ int sp_ModExp_3072(const mp_int* base, const mp_int* exp, const mp_int* mod,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         if (((b = (sp_digit *)XMALLOC(96 * sizeof(*b), NULL, DYNAMIC_TYPE_TMP_BUFFER)) == NULL) ||
             ((e = (sp_digit *)XMALLOC(48 * sizeof(*e), NULL, DYNAMIC_TYPE_TMP_BUFFER)) == NULL) ||
@@ -5428,7 +5428,7 @@ int sp_ModExp_3072(const mp_int* base, const mp_int* exp, const mp_int* mod,
         err = sp_3072_to_mp(r, res);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (b != NULL)
         XFREE(b, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     if (e != NULL) {
@@ -5444,7 +5444,7 @@ int sp_ModExp_3072(const mp_int* base, const mp_int* exp, const mp_int* mod,
     return err;
 }
 
-#ifdef WOLFSSL_HAVE_SP_DH
+#ifdef CI_HAVE_SP_DH
 #ifdef HAVE_FFDHE_3072
 #ifdef __cplusplus
 extern "C" {
@@ -5467,7 +5467,7 @@ extern void sp_3072_lshift_48(sp_digit* r, const sp_digit* a, int n);
 static int sp_3072_mod_exp_2_avx2_48(sp_digit* r, const sp_digit* e, int bits,
         const sp_digit* m)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* td = NULL;
 #else
     sp_digit td[49 + 96];
@@ -5489,7 +5489,7 @@ static int sp_3072_mod_exp_2_avx2_48(sp_digit* r, const sp_digit* e, int bits,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * (49 + 96), NULL,
                                 DYNAMIC_TYPE_TMP_BUFFER);
@@ -5501,7 +5501,7 @@ static int sp_3072_mod_exp_2_avx2_48(sp_digit* r, const sp_digit* e, int bits,
 
     if (err == MP_OKAY) {
         norm = td;
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
         tmp = td + 96;
 #else
         tmp = &td[96];
@@ -5584,7 +5584,7 @@ static int sp_3072_mod_exp_2_avx2_48(sp_digit* r, const sp_digit* e, int bits,
         sp_3072_cond_sub_avx2_48(r, r, m, mask);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (td != NULL)
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -5606,7 +5606,7 @@ static int sp_3072_mod_exp_2_avx2_48(sp_digit* r, const sp_digit* e, int bits,
 static int sp_3072_mod_exp_2_48(sp_digit* r, const sp_digit* e, int bits,
         const sp_digit* m)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* td = NULL;
 #else
     sp_digit td[49 + 96];
@@ -5628,7 +5628,7 @@ static int sp_3072_mod_exp_2_48(sp_digit* r, const sp_digit* e, int bits,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * (49 + 96), NULL,
                                 DYNAMIC_TYPE_TMP_BUFFER);
@@ -5640,7 +5640,7 @@ static int sp_3072_mod_exp_2_48(sp_digit* r, const sp_digit* e, int bits,
 
     if (err == MP_OKAY) {
         norm = td;
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
         tmp = td + 96;
 #else
         tmp = &td[96];
@@ -5723,7 +5723,7 @@ static int sp_3072_mod_exp_2_48(sp_digit* r, const sp_digit* e, int bits,
         sp_3072_cond_sub_48(r, r, m, mask);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (td != NULL)
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -5749,7 +5749,7 @@ int sp_DhExp_3072(const mp_int* base, const byte* exp, word32 expLen,
     const mp_int* mod, byte* out, word32* outLen)
 {
     int err = MP_OKAY;
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit *b = NULL;
     sp_digit *e = NULL;
     sp_digit *m = NULL;
@@ -5780,7 +5780,7 @@ int sp_DhExp_3072(const mp_int* base, const byte* exp, word32 expLen,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         if (((b = (sp_digit *)XMALLOC(96 * sizeof(*b), NULL, DYNAMIC_TYPE_TMP_BUFFER)) == NULL) ||
             ((e = (sp_digit *)XMALLOC(48 * sizeof(*e), NULL, DYNAMIC_TYPE_TMP_BUFFER)) == NULL) ||
@@ -5829,7 +5829,7 @@ int sp_DhExp_3072(const mp_int* base, const byte* exp, word32 expLen,
         XMEMMOVE(out, out + i, *outLen);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (b != NULL)
         XFREE(b, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     if (e != NULL) {
@@ -5858,7 +5858,7 @@ int sp_ModExp_1536(const mp_int* base, const mp_int* exp, const mp_int* mod,
     mp_int* res)
 {
     int err = MP_OKAY;
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit *b = NULL;
     sp_digit *e = NULL;
     sp_digit *m = NULL;
@@ -5889,7 +5889,7 @@ int sp_ModExp_1536(const mp_int* base, const mp_int* exp, const mp_int* mod,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         if (((b = (sp_digit *)XMALLOC(48 * sizeof(*b), NULL, DYNAMIC_TYPE_TMP_BUFFER)) == NULL) ||
             ((e = (sp_digit *)XMALLOC(24 * sizeof(*e), NULL, DYNAMIC_TYPE_TMP_BUFFER)) == NULL) ||
@@ -5920,7 +5920,7 @@ int sp_ModExp_1536(const mp_int* base, const mp_int* exp, const mp_int* mod,
         err = sp_3072_to_mp(r, res);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (b != NULL)
         XFREE(b, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     if (e != NULL) {
@@ -5936,11 +5936,11 @@ int sp_ModExp_1536(const mp_int* base, const mp_int* exp, const mp_int* mod,
     return err;
 }
 
-#endif /* WOLFSSL_HAVE_SP_DH | (WOLFSSL_HAVE_SP_RSA & !WOLFSSL_RSA_PUBLIC_ONLY) */
+#endif /* CI_HAVE_SP_DH | (CI_HAVE_SP_RSA & !CI_RSA_PUBLIC_ONLY) */
 
-#endif /* !WOLFSSL_SP_NO_3072 */
+#endif /* !CI_SP_NO_3072 */
 
-#ifdef WOLFSSL_SP_4096
+#ifdef CI_SP_4096
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -6100,14 +6100,14 @@ static void sp_4096_to_bin_64(sp_digit* r, byte* a)
     }
 }
 
-#if (defined(WOLFSSL_HAVE_SP_RSA) && (!defined(WOLFSSL_RSA_PUBLIC_ONLY) || !defined(WOLFSSL_SP_SMALL))) || defined(WOLFSSL_HAVE_SP_DH)
+#if (defined(CI_HAVE_SP_RSA) && (!defined(CI_RSA_PUBLIC_ONLY) || !defined(CI_SP_SMALL))) || defined(CI_HAVE_SP_DH)
 /* Normalize the values in each word to 64.
  *
  * a  Array of sp_digit to normalize.
  */
 #define sp_4096_norm_64(a)
 
-#endif /* (WOLFSSL_HAVE_SP_RSA && (!WOLFSSL_RSA_PUBLIC_ONLY || !WOLFSSL_SP_SMALL)) || WOLFSSL_HAVE_SP_DH */
+#endif /* (CI_HAVE_SP_RSA && (!CI_RSA_PUBLIC_ONLY || !CI_SP_SMALL)) || CI_HAVE_SP_DH */
 /* Normalize the values in each word to 64.
  *
  * a  Array of sp_digit to normalize.
@@ -6188,7 +6188,7 @@ extern void sp_4096_mul_d_64(sp_digit* r, const sp_digit* a, sp_digit b);
 #ifdef __cplusplus
 }
 #endif
-#if (defined(WOLFSSL_HAVE_SP_RSA) && !defined(WOLFSSL_RSA_PUBLIC_ONLY)) || defined(WOLFSSL_HAVE_SP_DH)
+#if (defined(CI_HAVE_SP_RSA) && !defined(CI_RSA_PUBLIC_ONLY)) || defined(CI_HAVE_SP_DH)
 /* r = 2^n mod m where n is the number of bits to reduce by.
  * Given m must be 4096 bits, just need to subtract.
  *
@@ -6205,7 +6205,7 @@ static void sp_4096_mont_norm_64(sp_digit* r, const sp_digit* m)
     sp_4096_sub_in_place_64(r, m);
 }
 
-#endif /* (WOLFSSL_HAVE_SP_RSA & !WOLFSSL_RSA_PUBLIC_ONLY) | WOLFSSL_HAVE_SP_DH */
+#endif /* (CI_HAVE_SP_RSA & !CI_RSA_PUBLIC_ONLY) | CI_HAVE_SP_DH */
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -6398,7 +6398,7 @@ static WC_INLINE int sp_4096_mod_64_cond(sp_digit* r, const sp_digit* a,
     return sp_4096_div_64_cond(a, m, NULL, r);
 }
 
-#if (defined(WOLFSSL_HAVE_SP_RSA) && !defined(WOLFSSL_RSA_PUBLIC_ONLY)) || defined(WOLFSSL_HAVE_SP_DH)
+#if (defined(CI_HAVE_SP_RSA) && !defined(CI_RSA_PUBLIC_ONLY)) || defined(CI_HAVE_SP_DH)
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -6414,7 +6414,7 @@ extern sp_digit sp_4096_cond_sub_avx2_64(sp_digit* r, const sp_digit* a, const s
  */
 static void sp_4096_mask_64(sp_digit* r, const sp_digit* a, sp_digit m)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     int i;
 
     for (i=0; i<64; i++) {
@@ -6508,7 +6508,7 @@ static WC_INLINE int sp_4096_div_64(const sp_digit* a, const sp_digit* d, sp_dig
     return MP_OKAY;
 }
 
-#if defined(WOLFSSL_HAVE_SP_DH) || !defined(WOLFSSL_RSA_PUBLIC_ONLY)
+#if defined(CI_HAVE_SP_DH) || !defined(CI_RSA_PUBLIC_ONLY)
 /* Reduce a modulo m into r. (r = a mod m)
  *
  * r  A single precision number that is the reduced result.
@@ -6523,7 +6523,7 @@ static WC_INLINE int sp_4096_mod_64(sp_digit* r, const sp_digit* a,
     return sp_4096_div_64(a, m, NULL, r);
 }
 
-#endif /* WOLFSSL_HAVE_SP_DH || !WOLFSSL_RSA_PUBLIC_ONLY */
+#endif /* CI_HAVE_SP_DH || !CI_RSA_PUBLIC_ONLY */
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -6546,7 +6546,7 @@ extern void sp_4096_get_from_table_64(sp_digit* r, sp_digit** table, int idx);
 static int sp_4096_mod_exp_64(sp_digit* r, const sp_digit* a, const sp_digit* e,
         int bits, const sp_digit* m, int reduceA)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* td = NULL;
 #else
     sp_digit td[(17 * 128) + 128];
@@ -6568,7 +6568,7 @@ static int sp_4096_mod_exp_64(sp_digit* r, const sp_digit* a, const sp_digit* e,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * (17 * 128) + 128, NULL,
                                 DYNAMIC_TYPE_TMP_BUFFER);
@@ -6696,7 +6696,7 @@ static int sp_4096_mod_exp_64(sp_digit* r, const sp_digit* a, const sp_digit* e,
         sp_4096_cond_sub_64(r, r, m, mask);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (td != NULL)
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -6704,7 +6704,7 @@ static int sp_4096_mod_exp_64(sp_digit* r, const sp_digit* a, const sp_digit* e,
     return err;
 }
 
-#endif /* (WOLFSSL_HAVE_SP_RSA && !WOLFSSL_RSA_PUBLIC_ONLY) || WOLFSSL_HAVE_SP_DH */
+#endif /* (CI_HAVE_SP_RSA && !CI_RSA_PUBLIC_ONLY) || CI_HAVE_SP_DH */
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -6746,7 +6746,7 @@ SP_NOINLINE static void sp_4096_mont_sqr_avx2_64(sp_digit* r, const sp_digit* a,
 }
 
 #endif /* HAVE_INTEL_AVX2 */
-#if (defined(WOLFSSL_HAVE_SP_RSA) && !defined(WOLFSSL_RSA_PUBLIC_ONLY)) || defined(WOLFSSL_HAVE_SP_DH)
+#if (defined(CI_HAVE_SP_RSA) && !defined(CI_RSA_PUBLIC_ONLY)) || defined(CI_HAVE_SP_DH)
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -6770,7 +6770,7 @@ extern void sp_4096_get_from_table_avx2_64(sp_digit* r, sp_digit** table, int id
 static int sp_4096_mod_exp_avx2_64(sp_digit* r, const sp_digit* a, const sp_digit* e,
         int bits, const sp_digit* m, int reduceA)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* td = NULL;
 #else
     sp_digit td[(17 * 128) + 128];
@@ -6792,7 +6792,7 @@ static int sp_4096_mod_exp_avx2_64(sp_digit* r, const sp_digit* a, const sp_digi
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * (17 * 128) + 128, NULL,
                                 DYNAMIC_TYPE_TMP_BUFFER);
@@ -6920,7 +6920,7 @@ static int sp_4096_mod_exp_avx2_64(sp_digit* r, const sp_digit* a, const sp_digi
         sp_4096_cond_sub_avx2_64(r, r, m, mask);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (td != NULL)
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -6929,8 +6929,8 @@ static int sp_4096_mod_exp_avx2_64(sp_digit* r, const sp_digit* a, const sp_digi
 }
 #endif /* HAVE_INTEL_AVX2 */
 
-#endif /* (WOLFSSL_HAVE_SP_RSA && !WOLFSSL_RSA_PUBLIC_ONLY) || WOLFSSL_HAVE_SP_DH */
-#ifdef WOLFSSL_HAVE_SP_RSA
+#endif /* (CI_HAVE_SP_RSA && !CI_RSA_PUBLIC_ONLY) || CI_HAVE_SP_DH */
+#ifdef CI_HAVE_SP_RSA
 /* RSA public key operation.
  *
  * in      Array of bytes representing the number to exponentiate, base.
@@ -6946,7 +6946,7 @@ static int sp_4096_mod_exp_avx2_64(sp_digit* r, const sp_digit* a, const sp_digi
 int sp_RsaPublic_4096(const byte* in, word32 inLen, const mp_int* em,
     const mp_int* mm, byte* out, word32* outLen)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* a = NULL;
 #else
     sp_digit a[64 * 5];
@@ -6973,7 +6973,7 @@ int sp_RsaPublic_4096(const byte* in, word32 inLen, const mp_int* em,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         a = (sp_digit*)XMALLOC(sizeof(sp_digit) * 64 * 5, NULL,
                                                               DYNAMIC_TYPE_RSA);
@@ -7126,7 +7126,7 @@ int sp_RsaPublic_4096(const byte* in, word32 inLen, const mp_int* em,
         *outLen = 512;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (a != NULL)
         XFREE(a, NULL, DYNAMIC_TYPE_RSA);
 #endif
@@ -7134,7 +7134,7 @@ int sp_RsaPublic_4096(const byte* in, word32 inLen, const mp_int* em,
     return err;
 }
 
-#ifndef WOLFSSL_RSA_PUBLIC_ONLY
+#ifndef CI_RSA_PUBLIC_ONLY
 #if defined(SP_RSA_PRIVATE_EXP_D) || defined(RSA_LOW_MEM)
 /* RSA private key operation.
  *
@@ -7157,7 +7157,7 @@ int sp_RsaPrivate_4096(const byte* in, word32 inLen, const mp_int* dm,
     const mp_int* pm, const mp_int* qm,const  mp_int* dpm, const mp_int* dqm,
     const mp_int* qim, const mp_int* mm, byte* out, word32* outLen)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* d = NULL;
 #else
     sp_digit d[64 * 4];
@@ -7193,7 +7193,7 @@ int sp_RsaPrivate_4096(const byte* in, word32 inLen, const mp_int* dm,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         d = (sp_digit*)XMALLOC(sizeof(sp_digit) * 64 * 4, NULL,
                                                              DYNAMIC_TYPE_RSA);
@@ -7220,13 +7220,13 @@ int sp_RsaPrivate_4096(const byte* in, word32 inLen, const mp_int* dm,
         *outLen = 512;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (d != NULL)
 #endif
     {
         /* only zeroing private "d" */
         ForceZero(d, sizeof(sp_digit) * 64);
-    #ifdef WOLFSSL_SP_SMALL_STACK
+    #ifdef CI_SP_SMALL_STACK
         XFREE(d, NULL, DYNAMIC_TYPE_RSA);
     #endif
     }
@@ -7270,7 +7270,7 @@ int sp_RsaPrivate_4096(const byte* in, word32 inLen, const mp_int* dm,
     const mp_int* pm, const mp_int* qm, const mp_int* dpm, const mp_int* dqm,
     const mp_int* qim, const mp_int* mm, byte* out, word32* outLen)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* a = NULL;
 #else
     sp_digit a[32 * 11];
@@ -7310,7 +7310,7 @@ int sp_RsaPrivate_4096(const byte* in, word32 inLen, const mp_int* dm,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         a = (sp_digit*)XMALLOC(sizeof(sp_digit) * 32 * 11, NULL,
                                                               DYNAMIC_TYPE_RSA);
@@ -7393,12 +7393,12 @@ int sp_RsaPrivate_4096(const byte* in, word32 inLen, const mp_int* dm,
         *outLen = 512;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (a != NULL)
 #endif
     {
         ForceZero(a, sizeof(sp_digit) * 32 * 11);
-    #ifdef WOLFSSL_SP_SMALL_STACK
+    #ifdef CI_SP_SMALL_STACK
         XFREE(a, NULL, DYNAMIC_TYPE_RSA);
     #endif
     }
@@ -7406,10 +7406,10 @@ int sp_RsaPrivate_4096(const byte* in, word32 inLen, const mp_int* dm,
     return err;
 }
 #endif /* SP_RSA_PRIVATE_EXP_D | RSA_LOW_MEM */
-#endif /* WOLFSSL_RSA_PUBLIC_ONLY */
-#endif /* WOLFSSL_HAVE_SP_RSA */
-#if defined(WOLFSSL_HAVE_SP_DH) || (defined(WOLFSSL_HAVE_SP_RSA) && \
-                                              !defined(WOLFSSL_RSA_PUBLIC_ONLY))
+#endif /* CI_RSA_PUBLIC_ONLY */
+#endif /* CI_HAVE_SP_RSA */
+#if defined(CI_HAVE_SP_DH) || (defined(CI_HAVE_SP_RSA) && \
+                                              !defined(CI_RSA_PUBLIC_ONLY))
 /* Convert an array of sp_digit to an mp_int.
  *
  * a  A single precision integer.
@@ -7491,7 +7491,7 @@ int sp_ModExp_4096(const mp_int* base, const mp_int* exp, const mp_int* mod,
     mp_int* res)
 {
     int err = MP_OKAY;
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit *b = NULL;
     sp_digit *e = NULL;
     sp_digit *m = NULL;
@@ -7522,7 +7522,7 @@ int sp_ModExp_4096(const mp_int* base, const mp_int* exp, const mp_int* mod,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         if (((b = (sp_digit *)XMALLOC(128 * sizeof(*b), NULL, DYNAMIC_TYPE_TMP_BUFFER)) == NULL) ||
             ((e = (sp_digit *)XMALLOC(64 * sizeof(*e), NULL, DYNAMIC_TYPE_TMP_BUFFER)) == NULL) ||
@@ -7552,7 +7552,7 @@ int sp_ModExp_4096(const mp_int* base, const mp_int* exp, const mp_int* mod,
         err = sp_4096_to_mp(r, res);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (b != NULL)
         XFREE(b, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     if (e != NULL) {
@@ -7568,7 +7568,7 @@ int sp_ModExp_4096(const mp_int* base, const mp_int* exp, const mp_int* mod,
     return err;
 }
 
-#ifdef WOLFSSL_HAVE_SP_DH
+#ifdef CI_HAVE_SP_DH
 #ifdef HAVE_FFDHE_4096
 #ifdef __cplusplus
 extern "C" {
@@ -7591,7 +7591,7 @@ extern void sp_4096_lshift_64(sp_digit* r, const sp_digit* a, int n);
 static int sp_4096_mod_exp_2_avx2_64(sp_digit* r, const sp_digit* e, int bits,
         const sp_digit* m)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* td = NULL;
 #else
     sp_digit td[65 + 128];
@@ -7613,7 +7613,7 @@ static int sp_4096_mod_exp_2_avx2_64(sp_digit* r, const sp_digit* e, int bits,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * (65 + 128), NULL,
                                 DYNAMIC_TYPE_TMP_BUFFER);
@@ -7625,7 +7625,7 @@ static int sp_4096_mod_exp_2_avx2_64(sp_digit* r, const sp_digit* e, int bits,
 
     if (err == MP_OKAY) {
         norm = td;
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
         tmp = td + 128;
 #else
         tmp = &td[128];
@@ -7708,7 +7708,7 @@ static int sp_4096_mod_exp_2_avx2_64(sp_digit* r, const sp_digit* e, int bits,
         sp_4096_cond_sub_avx2_64(r, r, m, mask);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (td != NULL)
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -7730,7 +7730,7 @@ static int sp_4096_mod_exp_2_avx2_64(sp_digit* r, const sp_digit* e, int bits,
 static int sp_4096_mod_exp_2_64(sp_digit* r, const sp_digit* e, int bits,
         const sp_digit* m)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* td = NULL;
 #else
     sp_digit td[65 + 128];
@@ -7752,7 +7752,7 @@ static int sp_4096_mod_exp_2_64(sp_digit* r, const sp_digit* e, int bits,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * (65 + 128), NULL,
                                 DYNAMIC_TYPE_TMP_BUFFER);
@@ -7764,7 +7764,7 @@ static int sp_4096_mod_exp_2_64(sp_digit* r, const sp_digit* e, int bits,
 
     if (err == MP_OKAY) {
         norm = td;
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
         tmp = td + 128;
 #else
         tmp = &td[128];
@@ -7847,7 +7847,7 @@ static int sp_4096_mod_exp_2_64(sp_digit* r, const sp_digit* e, int bits,
         sp_4096_cond_sub_64(r, r, m, mask);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (td != NULL)
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -7873,7 +7873,7 @@ int sp_DhExp_4096(const mp_int* base, const byte* exp, word32 expLen,
     const mp_int* mod, byte* out, word32* outLen)
 {
     int err = MP_OKAY;
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit *b = NULL;
     sp_digit *e = NULL;
     sp_digit *m = NULL;
@@ -7904,7 +7904,7 @@ int sp_DhExp_4096(const mp_int* base, const byte* exp, word32 expLen,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         if (((b = (sp_digit *)XMALLOC(128 * sizeof(*b), NULL, DYNAMIC_TYPE_TMP_BUFFER)) == NULL) ||
             ((e = (sp_digit *)XMALLOC(64 * sizeof(*e), NULL, DYNAMIC_TYPE_TMP_BUFFER)) == NULL) ||
@@ -7953,7 +7953,7 @@ int sp_DhExp_4096(const mp_int* base, const byte* exp, word32 expLen,
         XMEMMOVE(out, out + i, *outLen);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (b != NULL)
         XFREE(b, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     if (e != NULL) {
@@ -7969,13 +7969,13 @@ int sp_DhExp_4096(const mp_int* base, const byte* exp, word32 expLen,
     return err;
 }
 #endif
-#endif /* WOLFSSL_HAVE_SP_DH | (WOLFSSL_HAVE_SP_RSA & !WOLFSSL_RSA_PUBLIC_ONLY) */
+#endif /* CI_HAVE_SP_DH | (CI_HAVE_SP_RSA & !CI_RSA_PUBLIC_ONLY) */
 
-#endif /* WOLFSSL_SP_4096 */
+#endif /* CI_SP_4096 */
 
-#endif /* WOLFSSL_HAVE_SP_RSA | WOLFSSL_HAVE_SP_DH */
-#ifdef WOLFSSL_HAVE_SP_ECC
-#ifndef WOLFSSL_SP_NO_256
+#endif /* CI_HAVE_SP_RSA | CI_HAVE_SP_DH */
+#ifdef CI_HAVE_SP_ECC
+#ifndef CI_SP_NO_256
 
 /* Point structure to use. */
 typedef struct sp_point_256 {
@@ -8001,7 +8001,7 @@ static const sp_digit p256_norm_mod[4] = {
 };
 /* The Montgomery multiplier for modulus of the curve P256. */
 static const sp_digit p256_mp_mod = 0x0000000000000001;
-#if defined(WOLFSSL_VALIDATE_ECC_KEYGEN) || defined(HAVE_ECC_SIGN) || \
+#if defined(CI_VALIDATE_ECC_KEYGEN) || defined(HAVE_ECC_SIGN) || \
                                             defined(HAVE_ECC_VERIFY)
 /* The order of the curve P256. */
 static const sp_digit p256_order[4] = {
@@ -8025,7 +8025,7 @@ static const sp_digit p256_norm_order[4] = {
 /* The Montgomery multiplier for order of the curve P256. */
 static const sp_digit p256_mp_order = 0xccd1c8aaee00bc4fL;
 #endif
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /* The base point of curve P256. */
 static const sp_point_256 p256_base = {
     /* X ordinate */
@@ -8049,7 +8049,7 @@ static const sp_point_256 p256_base = {
     /* infinity */
     0
 };
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 #if defined(HAVE_ECC_CHECK_KEY) || defined(HAVE_COMP_KEY)
 static const sp_digit p256_b[4] = {
     0x3bce3c3e27d2604bL,0x651d06b0cc53b0f6L,0xb3ebbd55769886bcL,
@@ -8400,7 +8400,7 @@ extern void sp_256_mont_sqr_4(sp_digit* r, const sp_digit* a, const sp_digit* m,
 #ifdef __cplusplus
 }
 #endif
-#if !defined(WOLFSSL_SP_SMALL) || defined(HAVE_COMP_KEY)
+#if !defined(CI_SP_SMALL) || defined(HAVE_COMP_KEY)
 /* Square the Montgomery form number a number of times. (r = a ^ n mod m)
  *
  * r   Result of squaring.
@@ -8418,14 +8418,14 @@ SP_NOINLINE static void sp_256_mont_sqr_n_4(sp_digit* r,
     }
 }
 
-#endif /* !WOLFSSL_SP_SMALL || HAVE_COMP_KEY */
-#ifdef WOLFSSL_SP_SMALL
+#endif /* !CI_SP_SMALL || HAVE_COMP_KEY */
+#ifdef CI_SP_SMALL
 /* Mod-2 for the P256 curve. */
 static const uint64_t p256_mod_minus_2[4] = {
     0xfffffffffffffffdU,0x00000000ffffffffU,0x0000000000000000U,
     0xffffffff00000001U
 };
-#endif /* !WOLFSSL_SP_SMALL */
+#endif /* !CI_SP_SMALL */
 
 /* Invert the number, in Montgomery form, modulo the modulus (prime) of the
  * P256 curve. (r = 1 / a mod m)
@@ -8436,7 +8436,7 @@ static const uint64_t p256_mod_minus_2[4] = {
  */
 static void sp_256_mont_inv_4(sp_digit* r, const sp_digit* a, sp_digit* td)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     sp_digit* t = td;
     int i;
 
@@ -8493,7 +8493,7 @@ static void sp_256_mont_inv_4(sp_digit* r, const sp_digit* a, sp_digit* td)
     sp_256_mont_sqr_n_4(r, r, 32, p256_mod, p256_mp_mod);
     /* 0xffffffff00000001000000000000000000000000fffffffffffffffffffffffd */
     sp_256_mont_mul_4(r, r, t3, p256_mod, p256_mp_mod);
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 }
 
 #ifdef __cplusplus
@@ -8670,7 +8670,7 @@ static void sp_256_proj_point_dbl_4(sp_point_256* r, const sp_point_256* p,
     sp_256_mont_sub_4(y, y, t2, p256_mod);
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_256_proj_point_dbl_4_ctx {
     int state;
     sp_digit* t1;
@@ -8807,7 +8807,7 @@ static int sp_256_proj_point_dbl_4_nb(sp_ecc_ctx_t* sp_ctx, sp_point_256* r,
 
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 /* Double the Montgomery form projective point p a number of times.
  *
  * r  Result of repeated doubling of point.
@@ -8836,7 +8836,7 @@ static void sp_256_proj_point_dbl_n_4(sp_point_256* p, int i,
     /* W = Z^4 */
     sp_256_mont_sqr_4(w, z, p256_mod, p256_mp_mod);
     sp_256_mont_sqr_4(w, w, p256_mod, p256_mp_mod);
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
     while (--n > 0)
 #else
     while (--n >= 0)
@@ -8858,7 +8858,7 @@ static void sp_256_proj_point_dbl_n_4(sp_point_256* p, int i,
         sp_256_mont_mul_4(z, z, y, p256_mod, p256_mp_mod);
         /* t1 = Y^4 */
         sp_256_mont_sqr_4(t1, t1, p256_mod, p256_mp_mod);
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
         if (n != 0)
 #endif
         {
@@ -8869,7 +8869,7 @@ static void sp_256_proj_point_dbl_n_4(sp_point_256* p, int i,
         sp_256_mont_mul_4(y, b, a, p256_mod, p256_mp_mod);
         sp_256_mont_sub_4(y, y, t1, p256_mod);
     }
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
     /* A = 3*(X^2 - W) */
     sp_256_mont_sqr_4(t1, x, p256_mod, p256_mp_mod);
     sp_256_mont_sub_4(t1, t1, w, p256_mod);
@@ -8889,7 +8889,7 @@ static void sp_256_proj_point_dbl_n_4(sp_point_256* p, int i,
     /* y = 2*A*(B - X) - Y^4 */
     sp_256_mont_mul_4(y, b, a, p256_mod, p256_mp_mod);
     sp_256_mont_sub_4(y, y, t1, p256_mod);
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
     /* Y = Y/2 */
     sp_256_mont_div2_4(y, y, p256_mod);
 }
@@ -9003,7 +9003,7 @@ static void sp_256_proj_point_add_4(sp_point_256* r,
     }
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_256_proj_point_add_4_ctx {
     int state;
     sp_256_proj_point_dbl_4_ctx dbl_ctx;
@@ -9203,7 +9203,7 @@ static int sp_256_proj_point_add_4_nb(sp_ecc_ctx_t* sp_ctx, sp_point_256* r,
     }
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 
 /* Double the Montgomery form projective point p a number of times.
  *
@@ -9460,7 +9460,7 @@ extern void sp_256_get_point_33_avx2_4(sp_point_256* r, const sp_point_256* tabl
 static int sp_256_ecc_mulmod_win_add_sub_4(sp_point_256* r, const sp_point_256* g,
         const sp_digit* k, int map, int ct, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_256* t = NULL;
     sp_digit* tmp = NULL;
 #else
@@ -9478,7 +9478,7 @@ static int sp_256_ecc_mulmod_win_add_sub_4(sp_point_256* r, const sp_point_256* 
     (void)ct;
     (void)heap;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t = (sp_point_256*)XMALLOC(sizeof(sp_point_256) *
         (33+2), heap, DYNAMIC_TYPE_ECC);
     if (t == NULL)
@@ -9574,7 +9574,7 @@ static int sp_256_ecc_mulmod_win_add_sub_4(sp_point_256* r, const sp_point_256* 
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
     if (tmp != NULL)
@@ -9600,7 +9600,7 @@ extern void sp_256_mont_sqr_avx2_4(sp_digit* r, const sp_digit* a, const sp_digi
 #ifdef __cplusplus
 }
 #endif
-#if !defined(WOLFSSL_SP_SMALL) || defined(HAVE_COMP_KEY)
+#if !defined(CI_SP_SMALL) || defined(HAVE_COMP_KEY)
 /* Square the Montgomery form number a number of times. (r = a ^ n mod m)
  *
  * r   Result of squaring.
@@ -9618,7 +9618,7 @@ SP_NOINLINE static void sp_256_mont_sqr_n_avx2_4(sp_digit* r,
     }
 }
 
-#endif /* !WOLFSSL_SP_SMALL || HAVE_COMP_KEY */
+#endif /* !CI_SP_SMALL || HAVE_COMP_KEY */
 
 /* Invert the number, in Montgomery form, modulo the modulus (prime) of the
  * P256 curve. (r = 1 / a mod m)
@@ -9629,7 +9629,7 @@ SP_NOINLINE static void sp_256_mont_sqr_n_avx2_4(sp_digit* r,
  */
 static void sp_256_mont_inv_avx2_4(sp_digit* r, const sp_digit* a, sp_digit* td)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     sp_digit* t = td;
     int i;
 
@@ -9686,7 +9686,7 @@ static void sp_256_mont_inv_avx2_4(sp_digit* r, const sp_digit* a, sp_digit* td)
     sp_256_mont_sqr_n_avx2_4(r, r, 32, p256_mod, p256_mp_mod);
     /* 0xffffffff00000001000000000000000000000000fffffffffffffffffffffffd */
     sp_256_mont_mul_avx2_4(r, r, t3, p256_mod, p256_mp_mod);
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 }
 
 #ifdef __cplusplus
@@ -9814,7 +9814,7 @@ static void sp_256_proj_point_dbl_avx2_4(sp_point_256* r, const sp_point_256* p,
     sp_256_mont_sub_avx2_4(y, y, t2, p256_mod);
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_256_proj_point_dbl_avx2_4_ctx {
     int state;
     sp_digit* t1;
@@ -9951,7 +9951,7 @@ static int sp_256_proj_point_dbl_avx2_4_nb(sp_ecc_ctx_t* sp_ctx, sp_point_256* r
 
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 /* Double the Montgomery form projective point p a number of times.
  *
  * r  Result of repeated doubling of point.
@@ -9980,7 +9980,7 @@ static void sp_256_proj_point_dbl_n_avx2_4(sp_point_256* p, int i,
     /* W = Z^4 */
     sp_256_mont_sqr_avx2_4(w, z, p256_mod, p256_mp_mod);
     sp_256_mont_sqr_avx2_4(w, w, p256_mod, p256_mp_mod);
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
     while (--n > 0)
 #else
     while (--n >= 0)
@@ -10002,7 +10002,7 @@ static void sp_256_proj_point_dbl_n_avx2_4(sp_point_256* p, int i,
         sp_256_mont_mul_avx2_4(z, z, y, p256_mod, p256_mp_mod);
         /* t1 = Y^4 */
         sp_256_mont_sqr_avx2_4(t1, t1, p256_mod, p256_mp_mod);
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
         if (n != 0)
 #endif
         {
@@ -10013,7 +10013,7 @@ static void sp_256_proj_point_dbl_n_avx2_4(sp_point_256* p, int i,
         sp_256_mont_mul_avx2_4(y, b, a, p256_mod, p256_mp_mod);
         sp_256_mont_sub_avx2_4(y, y, t1, p256_mod);
     }
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
     /* A = 3*(X^2 - W) */
     sp_256_mont_sqr_avx2_4(t1, x, p256_mod, p256_mp_mod);
     sp_256_mont_sub_avx2_4(t1, t1, w, p256_mod);
@@ -10033,7 +10033,7 @@ static void sp_256_proj_point_dbl_n_avx2_4(sp_point_256* p, int i,
     /* y = 2*A*(B - X) - Y^4 */
     sp_256_mont_mul_avx2_4(y, b, a, p256_mod, p256_mp_mod);
     sp_256_mont_sub_avx2_4(y, y, t1, p256_mod);
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
     /* Y = Y/2 */
     sp_256_mont_div2_avx2_4(y, y, p256_mod);
 }
@@ -10123,7 +10123,7 @@ static void sp_256_proj_point_add_avx2_4(sp_point_256* r,
     }
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_256_proj_point_add_avx2_4_ctx {
     int state;
     sp_256_proj_point_dbl_avx2_4_ctx dbl_ctx;
@@ -10323,7 +10323,7 @@ static int sp_256_proj_point_add_avx2_4_nb(sp_ecc_ctx_t* sp_ctx, sp_point_256* r
     }
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 
 /* Double the Montgomery form projective point p a number of times.
  *
@@ -10495,7 +10495,7 @@ static void sp_256_proj_point_add_sub_avx2_4(sp_point_256* ra,
 static int sp_256_ecc_mulmod_win_add_sub_avx2_4(sp_point_256* r, const sp_point_256* g,
         const sp_digit* k, int map, int ct, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_256* t = NULL;
     sp_digit* tmp = NULL;
 #else
@@ -10513,7 +10513,7 @@ static int sp_256_ecc_mulmod_win_add_sub_avx2_4(sp_point_256* r, const sp_point_
     (void)ct;
     (void)heap;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t = (sp_point_256*)XMALLOC(sizeof(sp_point_256) *
         (33+2), heap, DYNAMIC_TYPE_ECC);
     if (t == NULL)
@@ -10609,7 +10609,7 @@ static int sp_256_ecc_mulmod_win_add_sub_avx2_4(sp_point_256* r, const sp_point_
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
     if (tmp != NULL)
@@ -10626,8 +10626,8 @@ typedef struct sp_table_entry_256 {
     sp_digit y[4];
 } sp_table_entry_256;
 
-#if defined(FP_ECC) || defined(WOLFSSL_SP_SMALL)
-#endif /* FP_ECC | WOLFSSL_SP_SMALL */
+#if defined(FP_ECC) || defined(CI_SP_SMALL)
+#endif /* FP_ECC | CI_SP_SMALL */
 /* Add two Montgomery form projective points. The second point has a q value of
  * one.
  * Only the first point can be the same pointer as the result point.
@@ -10743,7 +10743,7 @@ static void sp_256_proj_to_affine_4(sp_point_256* a, sp_digit* t)
 static int sp_256_gen_stripe_table_4(const sp_point_256* a,
         sp_table_entry_256* table, sp_digit* tmp, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_256* t = NULL;
 #else
     sp_point_256 t[3];
@@ -10756,7 +10756,7 @@ static int sp_256_gen_stripe_table_4(const sp_point_256* a,
 
     (void)heap;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t = (sp_point_256*)XMALLOC(sizeof(sp_point_256) * 3, heap,
                                      DYNAMIC_TYPE_ECC);
     if (t == NULL)
@@ -10811,7 +10811,7 @@ static int sp_256_gen_stripe_table_4(const sp_point_256* a,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
 #endif
@@ -10820,7 +10820,7 @@ static int sp_256_gen_stripe_table_4(const sp_point_256* a,
 }
 
 #endif /* FP_ECC */
-#if defined(FP_ECC) || defined(WOLFSSL_SP_SMALL)
+#if defined(FP_ECC) || defined(CI_SP_SMALL)
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -10855,7 +10855,7 @@ static int sp_256_ecc_mulmod_stripe_4(sp_point_256* r, const sp_point_256* g,
         const sp_table_entry_256* table, const sp_digit* k, int map,
         int ct, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_256* rt = NULL;
     sp_digit* t = NULL;
 #else
@@ -10875,7 +10875,7 @@ static int sp_256_ecc_mulmod_stripe_4(sp_point_256* r, const sp_point_256* g,
     (void)heap;
 
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     rt = (sp_point_256*)XMALLOC(sizeof(sp_point_256) * 2, heap,
                                       DYNAMIC_TYPE_ECC);
     if (rt == NULL)
@@ -10941,7 +10941,7 @@ static int sp_256_ecc_mulmod_stripe_4(sp_point_256* r, const sp_point_256* g,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
     if (rt != NULL)
@@ -10951,7 +10951,7 @@ static int sp_256_ecc_mulmod_stripe_4(sp_point_256* r, const sp_point_256* g,
     return err;
 }
 
-#endif /* FP_ECC | WOLFSSL_SP_SMALL */
+#endif /* FP_ECC | CI_SP_SMALL */
 #ifdef FP_ECC
 #ifndef FP_ENTRIES
     #define FP_ENTRIES 16
@@ -10979,10 +10979,10 @@ static THREAD_LS_T int sp_cache_256_last = -1;
 static THREAD_LS_T int sp_cache_256_inited = 0;
 
 #ifndef HAVE_THREAD_LS
-    #ifndef WOLFSSL_MUTEX_INITIALIZER
+    #ifndef CI_MUTEX_INITIALIZER
     static volatile int initCacheMutex_256 = 0;
     #endif
-    static wolfSSL_Mutex sp_cache_256_lock WOLFSSL_MUTEX_INITIALIZER_CLAUSE(sp_cache_256_lock);
+    static cI_Mutex sp_cache_256_lock CI_MUTEX_INITIALIZER_CLAUSE(sp_cache_256_lock);
 #endif
 
 /* Get the cache entry for the point.
@@ -11064,7 +11064,7 @@ static int sp_256_ecc_mulmod_4(sp_point_256* r, const sp_point_256* g,
 #ifndef FP_ECC
     return sp_256_ecc_mulmod_win_add_sub_4(r, g, k, map, ct, heap);
 #else
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* tmp;
 #else
     sp_digit tmp[2 * 4 * 5];
@@ -11072,7 +11072,7 @@ static int sp_256_ecc_mulmod_4(sp_point_256* r, const sp_point_256* g,
     sp_cache_256_t* cache;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     tmp = (sp_digit*)XMALLOC(sizeof(sp_digit) * 2 * 4 * 5, heap, DYNAMIC_TYPE_ECC);
     if (tmp == NULL) {
         err = MEMORY_E;
@@ -11080,7 +11080,7 @@ static int sp_256_ecc_mulmod_4(sp_point_256* r, const sp_point_256* g,
 #endif
 #ifndef HAVE_THREAD_LS
     if (err == MP_OKAY) {
-        #ifndef WOLFSSL_MUTEX_INITIALIZER
+        #ifndef CI_MUTEX_INITIALIZER
         if (initCacheMutex_256 == 0) {
             wc_InitMutex(&sp_cache_256_lock);
             initCacheMutex_256 = 1;
@@ -11110,7 +11110,7 @@ static int sp_256_ecc_mulmod_4(sp_point_256* r, const sp_point_256* g,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     XFREE(tmp, heap, DYNAMIC_TYPE_ECC);
 #endif
     return err;
@@ -11118,8 +11118,8 @@ static int sp_256_ecc_mulmod_4(sp_point_256* r, const sp_point_256* g,
 }
 
 #ifdef HAVE_INTEL_AVX2
-#if defined(FP_ECC) || defined(WOLFSSL_SP_SMALL)
-#endif /* FP_ECC | WOLFSSL_SP_SMALL */
+#if defined(FP_ECC) || defined(CI_SP_SMALL)
+#endif /* FP_ECC | CI_SP_SMALL */
 /* Add two Montgomery form projective points. The second point has a q value of
  * one.
  * Only the first point can be the same pointer as the result point.
@@ -11235,7 +11235,7 @@ static void sp_256_proj_to_affine_avx2_4(sp_point_256* a, sp_digit* t)
 static int sp_256_gen_stripe_table_avx2_4(const sp_point_256* a,
         sp_table_entry_256* table, sp_digit* tmp, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_256* t = NULL;
 #else
     sp_point_256 t[3];
@@ -11248,7 +11248,7 @@ static int sp_256_gen_stripe_table_avx2_4(const sp_point_256* a,
 
     (void)heap;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t = (sp_point_256*)XMALLOC(sizeof(sp_point_256) * 3, heap,
                                      DYNAMIC_TYPE_ECC);
     if (t == NULL)
@@ -11303,7 +11303,7 @@ static int sp_256_gen_stripe_table_avx2_4(const sp_point_256* a,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
 #endif
@@ -11312,7 +11312,7 @@ static int sp_256_gen_stripe_table_avx2_4(const sp_point_256* a,
 }
 
 #endif /* FP_ECC */
-#if defined(FP_ECC) || defined(WOLFSSL_SP_SMALL)
+#if defined(FP_ECC) || defined(CI_SP_SMALL)
 /* Multiply the point by the scalar and return the result.
  * If map is true then convert result to affine coordinates.
  *
@@ -11333,7 +11333,7 @@ static int sp_256_ecc_mulmod_stripe_avx2_4(sp_point_256* r, const sp_point_256* 
         const sp_table_entry_256* table, const sp_digit* k, int map,
         int ct, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_256* rt = NULL;
     sp_digit* t = NULL;
 #else
@@ -11353,7 +11353,7 @@ static int sp_256_ecc_mulmod_stripe_avx2_4(sp_point_256* r, const sp_point_256* 
     (void)heap;
 
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     rt = (sp_point_256*)XMALLOC(sizeof(sp_point_256) * 2, heap,
                                       DYNAMIC_TYPE_ECC);
     if (rt == NULL)
@@ -11419,7 +11419,7 @@ static int sp_256_ecc_mulmod_stripe_avx2_4(sp_point_256* r, const sp_point_256* 
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
     if (rt != NULL)
@@ -11429,7 +11429,7 @@ static int sp_256_ecc_mulmod_stripe_avx2_4(sp_point_256* r, const sp_point_256* 
     return err;
 }
 
-#endif /* FP_ECC | WOLFSSL_SP_SMALL */
+#endif /* FP_ECC | CI_SP_SMALL */
 /* Multiply the base point of P256 by the scalar and return the result.
  * If map is true then convert result to affine coordinates.
  *
@@ -11447,7 +11447,7 @@ static int sp_256_ecc_mulmod_avx2_4(sp_point_256* r, const sp_point_256* g,
 #ifndef FP_ECC
     return sp_256_ecc_mulmod_win_add_sub_avx2_4(r, g, k, map, ct, heap);
 #else
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* tmp;
 #else
     sp_digit tmp[2 * 4 * 5];
@@ -11455,7 +11455,7 @@ static int sp_256_ecc_mulmod_avx2_4(sp_point_256* r, const sp_point_256* g,
     sp_cache_256_t* cache;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     tmp = (sp_digit*)XMALLOC(sizeof(sp_digit) * 2 * 4 * 5, heap, DYNAMIC_TYPE_ECC);
     if (tmp == NULL) {
         err = MEMORY_E;
@@ -11463,7 +11463,7 @@ static int sp_256_ecc_mulmod_avx2_4(sp_point_256* r, const sp_point_256* g,
 #endif
 #ifndef HAVE_THREAD_LS
     if (err == MP_OKAY) {
-        #ifndef WOLFSSL_MUTEX_INITIALIZER
+        #ifndef CI_MUTEX_INITIALIZER
         if (initCacheMutex_256 == 0) {
             wc_InitMutex(&sp_cache_256_lock);
             initCacheMutex_256 = 1;
@@ -11493,7 +11493,7 @@ static int sp_256_ecc_mulmod_avx2_4(sp_point_256* r, const sp_point_256* g,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     XFREE(tmp, heap, DYNAMIC_TYPE_ECC);
 #endif
     return err;
@@ -11514,7 +11514,7 @@ static int sp_256_ecc_mulmod_avx2_4(sp_point_256* r, const sp_point_256* g,
 int sp_ecc_mulmod_256(const mp_int* km, const ecc_point* gm, ecc_point* r,
         int map, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_256* point = NULL;
     sp_digit* k = NULL;
 #else
@@ -11526,7 +11526,7 @@ int sp_ecc_mulmod_256(const mp_int* km, const ecc_point* gm, ecc_point* r,
     word32 cpuid_flags = cpuid_get_flags();
 #endif
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     point = (sp_point_256*)XMALLOC(sizeof(sp_point_256), heap,
                                          DYNAMIC_TYPE_ECC);
     if (point == NULL)
@@ -11554,7 +11554,7 @@ int sp_ecc_mulmod_256(const mp_int* km, const ecc_point* gm, ecc_point* r,
         err = sp_256_point_to_ecc_point_4(point, r);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point != NULL)
@@ -11579,7 +11579,7 @@ int sp_ecc_mulmod_256(const mp_int* km, const ecc_point* gm, ecc_point* r,
 int sp_ecc_mulmod_add_256(const mp_int* km, const ecc_point* gm,
     const ecc_point* am, int inMont, ecc_point* r, int map, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_256* point = NULL;
     sp_digit* k = NULL;
 #else
@@ -11593,7 +11593,7 @@ int sp_ecc_mulmod_add_256(const mp_int* km, const ecc_point* gm,
     word32 cpuid_flags = cpuid_get_flags();
 #endif
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     point = (sp_point_256*)XMALLOC(sizeof(sp_point_256) * 2, heap,
                                          DYNAMIC_TYPE_ECC);
     if (point == NULL)
@@ -11652,7 +11652,7 @@ int sp_ecc_mulmod_add_256(const mp_int* km, const ecc_point* gm,
         err = sp_256_point_to_ecc_point_4(point, r);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point != NULL)
@@ -11662,7 +11662,7 @@ int sp_ecc_mulmod_add_256(const mp_int* km, const ecc_point* gm,
     return err;
 }
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /* Striping precomputation table.
  * 6 points combined into a table of 64 points.
  * Distance of 43 between points.
@@ -12034,7 +12034,7 @@ static int sp_256_ecc_mulmod_base_avx2_4(sp_point_256* r, const sp_digit* k,
 }
 
 #endif /* HAVE_INTEL_AVX2 */
-#else /* WOLFSSL_SP_SMALL */
+#else /* CI_SP_SMALL */
 /* The index into pre-computation table to use. */
 static const uint8_t recode_index_4_7[130] = {
      0,  1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15,
@@ -24094,7 +24094,7 @@ static int sp_256_ecc_mulmod_add_only_4(sp_point_256* r, const sp_point_256* g,
         const sp_table_entry_256* table, const sp_digit* k, int map,
         int ct, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_256* rt = NULL;
     sp_digit* tmp = NULL;
 #else
@@ -24112,7 +24112,7 @@ static int sp_256_ecc_mulmod_add_only_4(sp_point_256* r, const sp_point_256* g,
     (void)heap;
 
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     rt = (sp_point_256*)XMALLOC(sizeof(sp_point_256) * 2, heap,
                                      DYNAMIC_TYPE_ECC);
     if (rt == NULL)
@@ -24173,16 +24173,16 @@ static int sp_256_ecc_mulmod_add_only_4(sp_point_256* r, const sp_point_256* g,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (tmp != NULL)
 #endif
     {
         ForceZero(tmp, sizeof(sp_digit) * 2 * 4 * 5);
-    #ifdef WOLFSSL_SP_SMALL_STACK
+    #ifdef CI_SP_SMALL_STACK
         XFREE(tmp, heap, DYNAMIC_TYPE_ECC);
     #endif
     }
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (rt != NULL)
         XFREE(rt, heap, DYNAMIC_TYPE_ECC);
 #endif
@@ -24228,7 +24228,7 @@ static int sp_256_ecc_mulmod_add_only_avx2_4(sp_point_256* r, const sp_point_256
         const sp_table_entry_256* table, const sp_digit* k, int map,
         int ct, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_256* rt = NULL;
     sp_digit* tmp = NULL;
 #else
@@ -24246,7 +24246,7 @@ static int sp_256_ecc_mulmod_add_only_avx2_4(sp_point_256* r, const sp_point_256
     (void)heap;
 
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     rt = (sp_point_256*)XMALLOC(sizeof(sp_point_256) * 2, heap,
                                      DYNAMIC_TYPE_ECC);
     if (rt == NULL)
@@ -24307,16 +24307,16 @@ static int sp_256_ecc_mulmod_add_only_avx2_4(sp_point_256* r, const sp_point_256
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (tmp != NULL)
 #endif
     {
         ForceZero(tmp, sizeof(sp_digit) * 2 * 4 * 5);
-    #ifdef WOLFSSL_SP_SMALL_STACK
+    #ifdef CI_SP_SMALL_STACK
         XFREE(tmp, heap, DYNAMIC_TYPE_ECC);
     #endif
     }
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (rt != NULL)
         XFREE(rt, heap, DYNAMIC_TYPE_ECC);
 #endif
@@ -24342,7 +24342,7 @@ static int sp_256_ecc_mulmod_base_avx2_4(sp_point_256* r, const sp_digit* k,
 }
 
 #endif /* HAVE_INTEL_AVX2 */
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 /* Multiply the base point of P256 by the scalar and return the result.
  * If map is true then convert result to affine coordinates.
  *
@@ -24354,7 +24354,7 @@ static int sp_256_ecc_mulmod_base_avx2_4(sp_point_256* r, const sp_digit* k,
  */
 int sp_ecc_mulmod_base_256(const mp_int* km, ecc_point* r, int map, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_256* point = NULL;
     sp_digit* k = NULL;
 #else
@@ -24366,7 +24366,7 @@ int sp_ecc_mulmod_base_256(const mp_int* km, ecc_point* r, int map, void* heap)
     word32 cpuid_flags = cpuid_get_flags();
 #endif
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     point = (sp_point_256*)XMALLOC(sizeof(sp_point_256), heap,
                                          DYNAMIC_TYPE_ECC);
     if (point == NULL)
@@ -24393,7 +24393,7 @@ int sp_ecc_mulmod_base_256(const mp_int* km, ecc_point* r, int map, void* heap)
         err = sp_256_point_to_ecc_point_4(point, r);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point != NULL)
@@ -24417,7 +24417,7 @@ int sp_ecc_mulmod_base_256(const mp_int* km, ecc_point* r, int map, void* heap)
 int sp_ecc_mulmod_base_add_256(const mp_int* km, const ecc_point* am,
         int inMont, ecc_point* r, int map, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_256* point = NULL;
     sp_digit* k = NULL;
 #else
@@ -24431,7 +24431,7 @@ int sp_ecc_mulmod_base_add_256(const mp_int* km, const ecc_point* am,
     word32 cpuid_flags = cpuid_get_flags();
 #endif
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     point = (sp_point_256*)XMALLOC(sizeof(sp_point_256) * 2, heap,
                                          DYNAMIC_TYPE_ECC);
     if (point == NULL)
@@ -24489,7 +24489,7 @@ int sp_ecc_mulmod_base_add_256(const mp_int* km, const ecc_point* am,
         err = sp_256_point_to_ecc_point_4(point, r);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point)
@@ -24499,9 +24499,9 @@ int sp_ecc_mulmod_base_add_256(const mp_int* km, const ecc_point* am,
     return err;
 }
 
-#if defined(WOLFSSL_VALIDATE_ECC_KEYGEN) || defined(HAVE_ECC_SIGN) || \
+#if defined(CI_VALIDATE_ECC_KEYGEN) || defined(HAVE_ECC_SIGN) || \
                                                         defined(HAVE_ECC_VERIFY)
-#endif /* WOLFSSL_VALIDATE_ECC_KEYGEN | HAVE_ECC_SIGN | HAVE_ECC_VERIFY */
+#endif /* CI_VALIDATE_ECC_KEYGEN | HAVE_ECC_SIGN | HAVE_ECC_VERIFY */
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -24583,18 +24583,18 @@ static int sp_256_ecc_gen_k_4(WC_RNG* rng, sp_digit* k)
  */
 int sp_ecc_make_key_256(WC_RNG* rng, mp_int* priv, ecc_point* pub, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_256* point = NULL;
     sp_digit* k = NULL;
 #else
-    #ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+    #ifdef CI_VALIDATE_ECC_KEYGEN
     sp_point_256 point[2];
     #else
     sp_point_256 point[1];
     #endif
     sp_digit k[4];
 #endif
-#ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+#ifdef CI_VALIDATE_ECC_KEYGEN
     sp_point_256* infinity = NULL;
 #endif
     int err = MP_OKAY;
@@ -24605,8 +24605,8 @@ int sp_ecc_make_key_256(WC_RNG* rng, mp_int* priv, ecc_point* pub, void* heap)
 
     (void)heap;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
-    #ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+#ifdef CI_SP_SMALL_STACK
+    #ifdef CI_VALIDATE_ECC_KEYGEN
     point = (sp_point_256*)XMALLOC(sizeof(sp_point_256) * 2, heap, DYNAMIC_TYPE_ECC);
     #else
     point = (sp_point_256*)XMALLOC(sizeof(sp_point_256), heap, DYNAMIC_TYPE_ECC);
@@ -24622,7 +24622,7 @@ int sp_ecc_make_key_256(WC_RNG* rng, mp_int* priv, ecc_point* pub, void* heap)
 #endif
 
     if (err == MP_OKAY) {
-    #ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+    #ifdef CI_VALIDATE_ECC_KEYGEN
         infinity = point + 1;
     #endif
 
@@ -24637,7 +24637,7 @@ int sp_ecc_make_key_256(WC_RNG* rng, mp_int* priv, ecc_point* pub, void* heap)
             err = sp_256_ecc_mulmod_base_4(point, k, 1, 1, NULL);
     }
 
-#ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+#ifdef CI_VALIDATE_ECC_KEYGEN
     if (err == MP_OKAY) {
 #ifdef HAVE_INTEL_AVX2
         if (IS_INTEL_BMI2(cpuid_flags) && IS_INTEL_ADX(cpuid_flags)) {
@@ -24662,7 +24662,7 @@ int sp_ecc_make_key_256(WC_RNG* rng, mp_int* priv, ecc_point* pub, void* heap)
         err = sp_256_point_to_ecc_point_4(point, pub);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point != NULL) {
@@ -24674,16 +24674,16 @@ int sp_ecc_make_key_256(WC_RNG* rng, mp_int* priv, ecc_point* pub, void* heap)
     return err;
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_ecc_key_gen_256_ctx {
     int state;
     sp_256_ecc_mulmod_4_ctx mulmod_ctx;
     sp_digit k[4];
-#ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+#ifdef CI_VALIDATE_ECC_KEYGEN
     sp_point_256  point[2];
 #else
     sp_point_256 point[1];
-#endif /* WOLFSSL_VALIDATE_ECC_KEYGEN */
+#endif /* CI_VALIDATE_ECC_KEYGEN */
 } sp_ecc_key_gen_256_ctx;
 
 int sp_ecc_make_key_256_nb(sp_ecc_ctx_t* sp_ctx, WC_RNG* rng, mp_int* priv,
@@ -24691,9 +24691,9 @@ int sp_ecc_make_key_256_nb(sp_ecc_ctx_t* sp_ctx, WC_RNG* rng, mp_int* priv,
 {
     int err = FP_WOULDBLOCK;
     sp_ecc_key_gen_256_ctx* ctx = (sp_ecc_key_gen_256_ctx*)sp_ctx->data;
-#ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+#ifdef CI_VALIDATE_ECC_KEYGEN
     sp_point_256* infinity = ctx->point + 1;
-#endif /* WOLFSSL_VALIDATE_ECC_KEYGEN */
+#endif /* CI_VALIDATE_ECC_KEYGEN */
 
     typedef char ctx_size_test[sizeof(sp_ecc_key_gen_256_ctx)
                                >= sizeof(*sp_ctx) ? -1 : 1];
@@ -24712,7 +24712,7 @@ int sp_ecc_make_key_256_nb(sp_ecc_ctx_t* sp_ctx, WC_RNG* rng, mp_int* priv,
                       ctx->point, ctx->k, 1, 1, heap);
             if (err == MP_OKAY) {
                 err = FP_WOULDBLOCK;
-            #ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+            #ifdef CI_VALIDATE_ECC_KEYGEN
                 XMEMSET(&ctx->mulmod_ctx, 0, sizeof(ctx->mulmod_ctx));
                 ctx->state = 2;
             #else
@@ -24720,7 +24720,7 @@ int sp_ecc_make_key_256_nb(sp_ecc_ctx_t* sp_ctx, WC_RNG* rng, mp_int* priv,
             #endif
             }
             break;
-    #ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+    #ifdef CI_VALIDATE_ECC_KEYGEN
         case 2:
             err = sp_256_ecc_mulmod_4_nb((sp_ecc_ctx_t*)&ctx->mulmod_ctx,
                       infinity, ctx->point, p256_order, 1, 1);
@@ -24735,7 +24735,7 @@ int sp_ecc_make_key_256_nb(sp_ecc_ctx_t* sp_ctx, WC_RNG* rng, mp_int* priv,
                 }
             }
             break;
-    #endif /* WOLFSSL_VALIDATE_ECC_KEYGEN */
+    #endif /* CI_VALIDATE_ECC_KEYGEN */
         case 3:
             err = sp_256_to_mp(ctx->k, priv);
             if (err == MP_OKAY) {
@@ -24750,7 +24750,7 @@ int sp_ecc_make_key_256_nb(sp_ecc_ctx_t* sp_ctx, WC_RNG* rng, mp_int* priv,
 
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 
 #ifdef HAVE_ECC_DHE
 #ifdef __cplusplus
@@ -24803,7 +24803,7 @@ static void sp_256_to_bin_4(sp_digit* r, byte* a)
 int sp_ecc_secret_gen_256(const mp_int* priv, const ecc_point* pub, byte* out,
                           word32* outLen, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_256* point = NULL;
     sp_digit* k = NULL;
 #else
@@ -24819,7 +24819,7 @@ int sp_ecc_secret_gen_256(const mp_int* priv, const ecc_point* pub, byte* out,
         err = BUFFER_E;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         point = (sp_point_256*)XMALLOC(sizeof(sp_point_256), heap,
                                          DYNAMIC_TYPE_ECC);
@@ -24849,7 +24849,7 @@ int sp_ecc_secret_gen_256(const mp_int* priv, const ecc_point* pub, byte* out,
         *outLen = 32;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point != NULL)
@@ -24859,7 +24859,7 @@ int sp_ecc_secret_gen_256(const mp_int* priv, const ecc_point* pub, byte* out,
     return err;
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_ecc_sec_gen_256_ctx {
     int state;
     union {
@@ -24907,7 +24907,7 @@ int sp_ecc_secret_gen_256_nb(sp_ecc_ctx_t* sp_ctx, const mp_int* priv,
 
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 #endif /* HAVE_ECC_DHE */
 
 #if defined(HAVE_ECC_SIGN) || defined(HAVE_ECC_VERIFY)
@@ -24991,7 +24991,7 @@ static WC_INLINE sp_digit div_256_word_4(sp_digit d1, sp_digit d0,
  */
 static void sp_256_mask_4(sp_digit* r, const sp_digit* a, sp_digit m)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     int i;
 
     for (i=0; i<4; i++) {
@@ -25099,8 +25099,8 @@ static void sp_256_mont_mul_order_4(sp_digit* r, const sp_digit* a, const sp_dig
     sp_256_mont_reduce_order_4(r, p256_order, p256_mp_order);
 }
 
-#if defined(HAVE_ECC_SIGN) || (defined(HAVE_ECC_VERIFY) && defined(WOLFSSL_SP_SMALL))
-#ifdef WOLFSSL_SP_SMALL
+#if defined(HAVE_ECC_SIGN) || (defined(HAVE_ECC_VERIFY) && defined(CI_SP_SMALL))
+#ifdef CI_SP_SMALL
 /* Order-2 for the P256 curve. */
 static const uint64_t p256_order_minus_2[4] = {
     0xf3b9cac2fc63254fU,0xbce6faada7179e84U,0xffffffffffffffffU,
@@ -25111,7 +25111,7 @@ static const uint64_t p256_order_minus_2[4] = {
 static const uint64_t p256_order_low[2] = {
     0xf3b9cac2fc63254fU,0xbce6faada7179e84U
 };
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 
 /* Square number mod the order of P256 curve. (r = a * a mod order)
  *
@@ -25125,7 +25125,7 @@ static void sp_256_mont_sqr_order_4(sp_digit* r, const sp_digit* a)
     sp_256_mont_reduce_order_4(r, p256_order, p256_mp_order);
 }
 
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
 /* Square number mod the order of P256 curve a number of times.
  * (r = a ^ n mod order)
  *
@@ -25143,9 +25143,9 @@ static void sp_256_mont_sqr_n_order_4(sp_digit* r, const sp_digit* a, int n)
         sp_256_mont_sqr_order_4(r, r);
     }
 }
-#endif /* !WOLFSSL_SP_SMALL */
+#endif /* !CI_SP_SMALL */
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 /* Context of non-blocking moduluar inversion with Montgomery form number. */
 typedef struct sp_256_mont_inv_order_4_ctx {
     int state;    /* State of next operation. */
@@ -25195,7 +25195,7 @@ static int sp_256_mont_inv_order_4_nb(sp_ecc_ctx_t* sp_ctx, sp_digit* r, const s
     }
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 
 /* Invert the number, in Montgomery form, modulo the order of the P256 curve.
  * (r = 1 / a mod order)
@@ -25207,7 +25207,7 @@ static int sp_256_mont_inv_order_4_nb(sp_ecc_ctx_t* sp_ctx, sp_digit* r, const s
 static void sp_256_mont_inv_order_4(sp_digit* r, const sp_digit* a,
         sp_digit* td)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     sp_digit* t = td;
     int i;
 
@@ -25327,10 +25327,10 @@ static void sp_256_mont_inv_order_4(sp_digit* r, const sp_digit* a,
     sp_256_mont_sqr_n_order_4(t2, t2, 4);
     /* r = a^ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc63254f */
     sp_256_mont_mul_order_4(r, t2, t3);
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 }
 
-#endif /* HAVE_ECC_SIGN || (HAVE_ECC_VERIFY && WOLFSSL_SP_SMALL) */
+#endif /* HAVE_ECC_SIGN || (HAVE_ECC_VERIFY && CI_SP_SMALL) */
 #ifdef HAVE_INTEL_AVX2
 #ifdef __cplusplus
 extern "C" {
@@ -25339,7 +25339,7 @@ extern void sp_256_mont_mul_order_avx2_4(sp_digit* r, const sp_digit* a, const s
 #ifdef __cplusplus
 }
 #endif
-#if defined(HAVE_ECC_SIGN) || (defined(HAVE_ECC_VERIFY) && defined(WOLFSSL_SP_SMALL))
+#if defined(HAVE_ECC_SIGN) || (defined(HAVE_ECC_VERIFY) && defined(CI_SP_SMALL))
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -25348,7 +25348,7 @@ extern void sp_256_mont_sqr_order_avx2_4(sp_digit* r, const sp_digit* a);
 }
 #endif
 
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
 /* Square number mod the order of P256 curve a number of times.
  * (r = a ^ n mod order)
  *
@@ -25366,9 +25366,9 @@ static void sp_256_mont_sqr_n_order_avx2_4(sp_digit* r, const sp_digit* a, int n
         sp_256_mont_sqr_order_avx2_4(r, r);
     }
 }
-#endif /* !WOLFSSL_SP_SMALL */
+#endif /* !CI_SP_SMALL */
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 /* Context of non-blocking moduluar inversion with Montgomery form number. */
 typedef struct sp_256_mont_inv_order_avx2_4_ctx {
     int state;    /* State of next operation. */
@@ -25418,7 +25418,7 @@ static int sp_256_mont_inv_order_avx2_4_nb(sp_ecc_ctx_t* sp_ctx, sp_digit* r, co
     }
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 
 /* Invert the number, in Montgomery form, modulo the order of the P256 curve.
  * (r = 1 / a mod order)
@@ -25430,7 +25430,7 @@ static int sp_256_mont_inv_order_avx2_4_nb(sp_ecc_ctx_t* sp_ctx, sp_digit* r, co
 static void sp_256_mont_inv_order_avx2_4(sp_digit* r, const sp_digit* a,
         sp_digit* td)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     sp_digit* t = td;
     int i;
 
@@ -25550,10 +25550,10 @@ static void sp_256_mont_inv_order_avx2_4(sp_digit* r, const sp_digit* a,
     sp_256_mont_sqr_n_order_avx2_4(t2, t2, 4);
     /* r = a^ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc63254f */
     sp_256_mont_mul_order_avx2_4(r, t2, t3);
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 }
 
-#endif /* HAVE_ECC_SIGN || (HAVE_ECC_VERIFY && WOLFSSL_SP_SMALL) */
+#endif /* HAVE_ECC_SIGN || (HAVE_ECC_VERIFY && CI_SP_SMALL) */
 #endif /* HAVE_INTEL_AVX2 */
 #endif /* HAVE_ECC_SIGN | HAVE_ECC_VERIFY */
 #ifdef HAVE_ECC_SIGN
@@ -25655,7 +25655,7 @@ static int sp_256_calc_s_4(sp_digit* s, const sp_digit* r, sp_digit* k,
 int sp_ecc_sign_256(const byte* hash, word32 hashLen, WC_RNG* rng,
     const mp_int* priv, mp_int* rm, mp_int* sm, mp_int* km, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* e = NULL;
     sp_point_256* point = NULL;
 #else
@@ -25676,7 +25676,7 @@ int sp_ecc_sign_256(const byte* hash, word32 hashLen, WC_RNG* rng,
 
     (void)heap;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         point = (sp_point_256*)XMALLOC(sizeof(sp_point_256), heap,
                                              DYNAMIC_TYPE_ECC);
@@ -25744,7 +25744,7 @@ int sp_ecc_sign_256(const byte* hash, word32 hashLen, WC_RNG* rng,
                 }
             }
         }
-#ifdef WOLFSSL_ECDSA_SET_K_ONE_LOOP
+#ifdef CI_ECDSA_SET_K_ONE_LOOP
         i = 1;
 #endif
     }
@@ -25760,21 +25760,21 @@ int sp_ecc_sign_256(const byte* hash, word32 hashLen, WC_RNG* rng,
         err = sp_256_to_mp(s, sm);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (e != NULL)
 #endif
     {
         ForceZero(e, sizeof(sp_digit) * 8 * 2 * 4);
-    #ifdef WOLFSSL_SP_SMALL_STACK
+    #ifdef CI_SP_SMALL_STACK
         XFREE(e, heap, DYNAMIC_TYPE_ECC);
     #endif
     }
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (point != NULL)
 #endif
     {
         ForceZero(point, sizeof(sp_point_256));
-    #ifdef WOLFSSL_SP_SMALL_STACK
+    #ifdef CI_SP_SMALL_STACK
         XFREE(point, heap, DYNAMIC_TYPE_ECC);
     #endif
     }
@@ -25782,7 +25782,7 @@ int sp_ecc_sign_256(const byte* hash, word32 hashLen, WC_RNG* rng,
     return err;
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_ecc_sign_256_ctx {
     int state;
     union {
@@ -25910,7 +25910,7 @@ int sp_ecc_sign_256_nb(sp_ecc_ctx_t* sp_ctx, const byte* hash, word32 hashLen, W
             ctx->state = 10;
             break;
         }
-    #ifdef WOLFSSL_ECDSA_SET_K_ONE_LOOP
+    #ifdef CI_ECDSA_SET_K_ONE_LOOP
         ctx->i = 1;
     #endif
 
@@ -25943,10 +25943,10 @@ int sp_ecc_sign_256_nb(sp_ecc_ctx_t* sp_ctx, const byte* hash, word32 hashLen, W
 
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 #endif /* HAVE_ECC_SIGN */
 
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -25961,7 +25961,7 @@ extern void sp_256_mod_inv_avx2_4(sp_digit* r, const sp_digit* a, const sp_digit
 #ifdef __cplusplus
 }
 #endif
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 
 /* Add point p1 into point p2. Handles p1 == p2 and result at infinity.
  *
@@ -26022,7 +26022,7 @@ static int sp_256_calc_vfy_point_4(sp_point_256* p1, sp_point_256* p2,
     word32 cpuid_flags = cpuid_get_flags();
 #endif
 
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
 #ifdef HAVE_INTEL_AVX2
     if (IS_INTEL_BMI2(cpuid_flags) && IS_INTEL_ADX(cpuid_flags)) {
         sp_256_mod_inv_avx2_4(s, s, p256_order);
@@ -26032,7 +26032,7 @@ static int sp_256_calc_vfy_point_4(sp_point_256* p1, sp_point_256* p2,
     {
         sp_256_mod_inv_4(s, s, p256_order);
     }
-#endif /* !WOLFSSL_SP_SMALL */
+#endif /* !CI_SP_SMALL */
     {
 #ifdef HAVE_INTEL_AVX2
         if (IS_INTEL_BMI2(cpuid_flags) && IS_INTEL_ADX(cpuid_flags)) {
@@ -26047,7 +26047,7 @@ static int sp_256_calc_vfy_point_4(sp_point_256* p1, sp_point_256* p2,
     }
     if (err == MP_OKAY) {
         sp_256_norm_4(s);
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 #ifdef HAVE_INTEL_AVX2
         if (IS_INTEL_BMI2(cpuid_flags) && IS_INTEL_ADX(cpuid_flags)) {
             sp_256_mont_inv_order_avx2_4(s, s, tmp);
@@ -26073,7 +26073,7 @@ static int sp_256_calc_vfy_point_4(sp_point_256* p1, sp_point_256* p2,
             sp_256_mont_mul_order_4(u1, u1, s);
             sp_256_mont_mul_order_4(u2, u2, s);
         }
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 #ifdef HAVE_INTEL_AVX2
         if (IS_INTEL_BMI2(cpuid_flags) && IS_INTEL_ADX(cpuid_flags)) {
             err = sp_256_ecc_mulmod_base_avx2_4(p1, u1, 0, 0, heap);
@@ -26130,7 +26130,7 @@ int sp_ecc_verify_256(const byte* hash, word32 hashLen, const mp_int* pX,
     const mp_int* pY, const mp_int* pZ, const mp_int* rm, const mp_int* sm,
     int* res, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* u1 = NULL;
     sp_point_256* p1 = NULL;
 #else
@@ -26148,7 +26148,7 @@ int sp_ecc_verify_256(const byte* hash, word32 hashLen, const mp_int* pX,
     word32 cpuid_flags = cpuid_get_flags();
 #endif
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         p1 = (sp_point_256*)XMALLOC(sizeof(sp_point_256) * 2, heap,
                                              DYNAMIC_TYPE_ECC);
@@ -26236,7 +26236,7 @@ int sp_ecc_verify_256(const byte* hash, word32 hashLen, const mp_int* pX,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (u1 != NULL)
         XFREE(u1, heap, DYNAMIC_TYPE_ECC);
     if (p1 != NULL)
@@ -26246,7 +26246,7 @@ int sp_ecc_verify_256(const byte* hash, word32 hashLen, const mp_int* pX,
     return err;
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_ecc_verify_256_ctx {
     int state;
     union {
@@ -26394,7 +26394,7 @@ int sp_ecc_verify_256_nb(sp_ecc_ctx_t* sp_ctx, const byte* hash,
 
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 #endif /* HAVE_ECC_VERIFY */
 
 #ifdef HAVE_ECC_CHECK_KEY
@@ -26408,7 +26408,7 @@ int sp_ecc_verify_256_nb(sp_ecc_ctx_t* sp_ctx, const byte* hash,
 static int sp_256_ecc_is_point_4(const sp_point_256* point,
     void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* t1 = NULL;
 #else
     sp_digit t1[4 * 4];
@@ -26416,7 +26416,7 @@ static int sp_256_ecc_is_point_4(const sp_point_256* point,
     sp_digit* t2 = NULL;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t1 = (sp_digit*)XMALLOC(sizeof(sp_digit) * 4 * 4, heap, DYNAMIC_TYPE_ECC);
     if (t1 == NULL)
         err = MEMORY_E;
@@ -26446,7 +26446,7 @@ static int sp_256_ecc_is_point_4(const sp_point_256* point,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t1 != NULL)
         XFREE(t1, heap, DYNAMIC_TYPE_ECC);
 #endif
@@ -26463,7 +26463,7 @@ static int sp_256_ecc_is_point_4(const sp_point_256* point,
  */
 int sp_ecc_is_point_256(const mp_int* pX, const mp_int* pY)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_256* pub = NULL;
 #else
     sp_point_256 pub[1];
@@ -26471,7 +26471,7 @@ int sp_ecc_is_point_256(const mp_int* pX, const mp_int* pY)
     const byte one[1] = { 1 };
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     pub = (sp_point_256*)XMALLOC(sizeof(sp_point_256), NULL,
                                        DYNAMIC_TYPE_ECC);
     if (pub == NULL)
@@ -26486,7 +26486,7 @@ int sp_ecc_is_point_256(const mp_int* pX, const mp_int* pY)
         err = sp_256_ecc_is_point_4(pub, NULL);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (pub != NULL)
         XFREE(pub, NULL, DYNAMIC_TYPE_ECC);
 #endif
@@ -26508,7 +26508,7 @@ int sp_ecc_is_point_256(const mp_int* pX, const mp_int* pY)
 int sp_ecc_check_key_256(const mp_int* pX, const mp_int* pY,
     const mp_int* privm, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* priv = NULL;
     sp_point_256* pub = NULL;
 #else
@@ -26532,7 +26532,7 @@ int sp_ecc_check_key_256(const mp_int* pX, const mp_int* pY,
         err = ECC_OUT_OF_RANGE_E;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         pub = (sp_point_256*)XMALLOC(sizeof(sp_point_256) * 2, heap,
                                            DYNAMIC_TYPE_ECC);
@@ -26608,7 +26608,7 @@ int sp_ecc_check_key_256(const mp_int* pX, const mp_int* pY,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (pub != NULL)
         XFREE(pub, heap, DYNAMIC_TYPE_ECC);
     if (priv != NULL)
@@ -26618,7 +26618,7 @@ int sp_ecc_check_key_256(const mp_int* pX, const mp_int* pY,
     return err;
 }
 #endif
-#ifdef WOLFSSL_PUBLIC_ECC_ADD_DBL
+#ifdef CI_PUBLIC_ECC_ADD_DBL
 /* Add two projective EC points together.
  * (pX, pY, pZ) + (qX, qY, qZ) = (rX, rY, rZ)
  *
@@ -26637,7 +26637,7 @@ int sp_ecc_proj_add_point_256(mp_int* pX, mp_int* pY, mp_int* pZ,
                               mp_int* qX, mp_int* qY, mp_int* qZ,
                               mp_int* rX, mp_int* rY, mp_int* rZ)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* tmp = NULL;
     sp_point_256* p = NULL;
 #else
@@ -26650,7 +26650,7 @@ int sp_ecc_proj_add_point_256(mp_int* pX, mp_int* pY, mp_int* pZ,
     word32 cpuid_flags = cpuid_get_flags();
 #endif
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         p = (sp_point_256*)XMALLOC(sizeof(sp_point_256) * 2, NULL,
                                          DYNAMIC_TYPE_ECC);
@@ -26698,7 +26698,7 @@ int sp_ecc_proj_add_point_256(mp_int* pX, mp_int* pY, mp_int* pZ,
         err = sp_256_to_mp(p->z, rZ);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (tmp != NULL)
         XFREE(tmp, NULL, DYNAMIC_TYPE_ECC);
     if (p != NULL)
@@ -26722,7 +26722,7 @@ int sp_ecc_proj_add_point_256(mp_int* pX, mp_int* pY, mp_int* pZ,
 int sp_ecc_proj_dbl_point_256(mp_int* pX, mp_int* pY, mp_int* pZ,
                               mp_int* rX, mp_int* rY, mp_int* rZ)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* tmp = NULL;
     sp_point_256* p = NULL;
 #else
@@ -26734,7 +26734,7 @@ int sp_ecc_proj_dbl_point_256(mp_int* pX, mp_int* pY, mp_int* pZ,
     word32 cpuid_flags = cpuid_get_flags();
 #endif
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         p = (sp_point_256*)XMALLOC(sizeof(sp_point_256), NULL,
                                          DYNAMIC_TYPE_ECC);
@@ -26774,7 +26774,7 @@ int sp_ecc_proj_dbl_point_256(mp_int* pX, mp_int* pY, mp_int* pZ,
         err = sp_256_to_mp(p->z, rZ);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (tmp != NULL)
         XFREE(tmp, NULL, DYNAMIC_TYPE_ECC);
     if (p != NULL)
@@ -26794,7 +26794,7 @@ int sp_ecc_proj_dbl_point_256(mp_int* pX, mp_int* pY, mp_int* pZ,
  */
 int sp_ecc_map_256(mp_int* pX, mp_int* pY, mp_int* pZ)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* tmp = NULL;
     sp_point_256* p = NULL;
 #else
@@ -26807,7 +26807,7 @@ int sp_ecc_map_256(mp_int* pX, mp_int* pY, mp_int* pZ)
     word32 cpuid_flags = cpuid_get_flags();
 #endif
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         p = (sp_point_256*)XMALLOC(sizeof(sp_point_256), NULL,
                                          DYNAMIC_TYPE_ECC);
@@ -26846,7 +26846,7 @@ int sp_ecc_map_256(mp_int* pX, mp_int* pY, mp_int* pZ)
         err = sp_256_to_mp(p->z, pZ);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (tmp != NULL)
         XFREE(tmp, NULL, DYNAMIC_TYPE_ECC);
     if (p != NULL)
@@ -26855,7 +26855,7 @@ int sp_ecc_map_256(mp_int* pX, mp_int* pY, mp_int* pZ)
 
     return err;
 }
-#endif /* WOLFSSL_PUBLIC_ECC_ADD_DBL */
+#endif /* CI_PUBLIC_ECC_ADD_DBL */
 #ifdef HAVE_COMP_KEY
 /* Find the square root of a number mod the prime of the curve.
  *
@@ -26864,7 +26864,7 @@ int sp_ecc_map_256(mp_int* pX, mp_int* pY, mp_int* pZ)
  */
 static int sp_256_mont_sqrt_4(sp_digit* y)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* t1 = NULL;
 #else
     sp_digit t1[4 * 4];
@@ -26875,7 +26875,7 @@ static int sp_256_mont_sqrt_4(sp_digit* y)
     word32 cpuid_flags = cpuid_get_flags();
 #endif
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t1 = (sp_digit*)XMALLOC(sizeof(sp_digit) * 4 * 4, NULL, DYNAMIC_TYPE_ECC);
     if (t1 == NULL) {
         err = MEMORY_E;
@@ -26952,7 +26952,7 @@ static int sp_256_mont_sqrt_4(sp_digit* y)
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t1 != NULL)
         XFREE(t1, NULL, DYNAMIC_TYPE_ECC);
 #endif
@@ -26970,7 +26970,7 @@ static int sp_256_mont_sqrt_4(sp_digit* y)
  */
 int sp_ecc_uncompress_256(mp_int* xm, int odd, mp_int* ym)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* x = NULL;
 #else
     sp_digit x[4 * 4];
@@ -26981,7 +26981,7 @@ int sp_ecc_uncompress_256(mp_int* xm, int odd, mp_int* ym)
     word32 cpuid_flags = cpuid_get_flags();
 #endif
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     x = (sp_digit*)XMALLOC(sizeof(sp_digit) * 4 * 4, NULL, DYNAMIC_TYPE_ECC);
     if (x == NULL)
         err = MEMORY_E;
@@ -27028,7 +27028,7 @@ int sp_ecc_uncompress_256(mp_int* xm, int odd, mp_int* ym)
         err = sp_256_to_mp(y, ym);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (x != NULL)
         XFREE(x, NULL, DYNAMIC_TYPE_ECC);
 #endif
@@ -27036,8 +27036,8 @@ int sp_ecc_uncompress_256(mp_int* xm, int odd, mp_int* ym)
     return err;
 }
 #endif
-#endif /* !WOLFSSL_SP_NO_256 */
-#ifdef WOLFSSL_SP_384
+#endif /* !CI_SP_NO_256 */
+#ifdef CI_SP_384
 
 /* Point structure to use. */
 typedef struct sp_point_384 {
@@ -27063,7 +27063,7 @@ static const sp_digit p384_norm_mod[6] = {
 };
 /* The Montgomery multiplier for modulus of the curve P384. */
 static sp_digit p384_mp_mod = 0x0000000100000001;
-#if defined(WOLFSSL_VALIDATE_ECC_KEYGEN) || defined(HAVE_ECC_SIGN) || \
+#if defined(CI_VALIDATE_ECC_KEYGEN) || defined(HAVE_ECC_SIGN) || \
                                             defined(HAVE_ECC_VERIFY)
 /* The order of the curve P384. */
 static const sp_digit p384_order[6] = {
@@ -27087,7 +27087,7 @@ static const sp_digit p384_norm_order[6] = {
 /* The Montgomery multiplier for order of the curve P384. */
 static sp_digit p384_mp_order = 0x6ed46089e88fdc45L;
 #endif
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /* The base point of curve P384. */
 static const sp_point_384 p384_base = {
     /* X ordinate */
@@ -27114,7 +27114,7 @@ static const sp_point_384 p384_base = {
     /* infinity */
     0
 };
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 #if defined(HAVE_ECC_CHECK_KEY) || defined(HAVE_COMP_KEY)
 static const sp_digit p384_b[6] = {
     0x2a85c8edd3ec2aefL,0xc656398d8a2ed19dL,0x0314088f5013875aL,
@@ -27177,7 +27177,7 @@ extern sp_digit sp_384_sub_6(sp_digit* r, const sp_digit* a, const sp_digit* b);
  */
 static int sp_384_mod_mul_norm_6(sp_digit* r, const sp_digit* a, const sp_digit* m)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     int64_t* t = NULL;
 #else
     int64_t t[2 * 12];
@@ -27188,7 +27188,7 @@ static int sp_384_mod_mul_norm_6(sp_digit* r, const sp_digit* a, const sp_digit*
 
     (void)m;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t = (int64_t*)XMALLOC(sizeof(int64_t) * 2 * 12, NULL, DYNAMIC_TYPE_ECC);
     if (t == NULL)
         err = MEMORY_E;
@@ -27271,7 +27271,7 @@ static int sp_384_mod_mul_norm_6(sp_digit* r, const sp_digit* a, const sp_digit*
         r[5] = (t[11] << 32) | t[10];
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, NULL, DYNAMIC_TYPE_ECC);
 #endif
@@ -27532,7 +27532,7 @@ SP_NOINLINE static void sp_384_mont_sqr_6(sp_digit* r, const sp_digit* a,
     sp_384_mont_reduce_6(r, m, mp);
 }
 
-#if !defined(WOLFSSL_SP_SMALL) || defined(HAVE_COMP_KEY)
+#if !defined(CI_SP_SMALL) || defined(HAVE_COMP_KEY)
 /* Square the Montgomery form number a number of times. (r = a ^ n mod m)
  *
  * r   Result of squaring.
@@ -27550,14 +27550,14 @@ SP_NOINLINE static void sp_384_mont_sqr_n_6(sp_digit* r,
     }
 }
 
-#endif /* !WOLFSSL_SP_SMALL || HAVE_COMP_KEY */
-#ifdef WOLFSSL_SP_SMALL
+#endif /* !CI_SP_SMALL || HAVE_COMP_KEY */
+#ifdef CI_SP_SMALL
 /* Mod-2 for the P384 curve. */
 static const uint64_t p384_mod_minus_2[6] = {
     0x00000000fffffffdU,0xffffffff00000000U,0xfffffffffffffffeU,
     0xffffffffffffffffU,0xffffffffffffffffU,0xffffffffffffffffU
 };
-#endif /* !WOLFSSL_SP_SMALL */
+#endif /* !CI_SP_SMALL */
 
 /* Invert the number, in Montgomery form, modulo the modulus (prime) of the
  * P384 curve. (r = 1 / a mod m)
@@ -27568,7 +27568,7 @@ static const uint64_t p384_mod_minus_2[6] = {
  */
 static void sp_384_mont_inv_6(sp_digit* r, const sp_digit* a, sp_digit* td)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     sp_digit* t = td;
     int i;
 
@@ -27641,7 +27641,7 @@ static void sp_384_mont_inv_6(sp_digit* r, const sp_digit* a, sp_digit* td)
     /* 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000fffffffd */
     sp_384_mont_mul_6(r, r, t1, p384_mod, p384_mp_mod);
 
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 }
 
 #ifdef __cplusplus
@@ -27793,7 +27793,7 @@ static void sp_384_proj_point_dbl_6(sp_point_384* r, const sp_point_384* p,
     sp_384_mont_sub_6(y, y, t2, p384_mod);
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_384_proj_point_dbl_6_ctx {
     int state;
     sp_digit* t1;
@@ -27933,7 +27933,7 @@ static int sp_384_proj_point_dbl_6_nb(sp_ecc_ctx_t* sp_ctx, sp_point_384* r,
 
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 /* Double the Montgomery form projective point p a number of times.
  *
  * r  Result of repeated doubling of point.
@@ -27963,7 +27963,7 @@ static void sp_384_proj_point_dbl_n_6(sp_point_384* p, int i,
     /* W = Z^4 */
     sp_384_mont_sqr_6(w, z, p384_mod, p384_mp_mod);
     sp_384_mont_sqr_6(w, w, p384_mod, p384_mp_mod);
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
     while (--n > 0)
 #else
     while (--n >= 0)
@@ -27987,7 +27987,7 @@ static void sp_384_proj_point_dbl_n_6(sp_point_384* p, int i,
         sp_384_mont_mul_6(z, z, y, p384_mod, p384_mp_mod);
         /* t1 = Y^4 */
         sp_384_mont_sqr_6(t1, t1, p384_mod, p384_mp_mod);
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
         if (n != 0)
 #endif
         {
@@ -27998,7 +27998,7 @@ static void sp_384_proj_point_dbl_n_6(sp_point_384* p, int i,
         sp_384_mont_mul_6(y, b, a, p384_mod, p384_mp_mod);
         sp_384_mont_sub_6(y, y, t1, p384_mod);
     }
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
     /* A = 3*(X^2 - W) */
     sp_384_mont_sqr_6(t1, x, p384_mod, p384_mp_mod);
     sp_384_mont_sub_6(t1, t1, w, p384_mod);
@@ -28020,7 +28020,7 @@ static void sp_384_proj_point_dbl_n_6(sp_point_384* p, int i,
     /* y = 2*A*(B - X) - Y^4 */
     sp_384_mont_mul_6(y, b, a, p384_mod, p384_mp_mod);
     sp_384_mont_sub_6(y, y, t1, p384_mod);
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
     /* Y = Y/2 */
     sp_384_mont_div2_6(y, y, p384_mod);
 }
@@ -28136,7 +28136,7 @@ static void sp_384_proj_point_add_6(sp_point_384* r,
     }
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_384_proj_point_add_6_ctx {
     int state;
     sp_384_proj_point_dbl_6_ctx dbl_ctx;
@@ -28338,7 +28338,7 @@ static int sp_384_proj_point_add_6_nb(sp_ecc_ctx_t* sp_ctx, sp_point_384* r,
     }
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 
 /* Double the Montgomery form projective point p a number of times.
  *
@@ -28598,7 +28598,7 @@ extern void sp_384_get_point_33_avx2_6(sp_point_384* r, const sp_point_384* tabl
 static int sp_384_ecc_mulmod_win_add_sub_6(sp_point_384* r, const sp_point_384* g,
         const sp_digit* k, int map, int ct, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_384* t = NULL;
     sp_digit* tmp = NULL;
 #else
@@ -28616,7 +28616,7 @@ static int sp_384_ecc_mulmod_win_add_sub_6(sp_point_384* r, const sp_point_384* 
     (void)ct;
     (void)heap;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t = (sp_point_384*)XMALLOC(sizeof(sp_point_384) *
         (33+2), heap, DYNAMIC_TYPE_ECC);
     if (t == NULL)
@@ -28712,7 +28712,7 @@ static int sp_384_ecc_mulmod_win_add_sub_6(sp_point_384* r, const sp_point_384* 
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
     if (tmp != NULL)
@@ -28766,7 +28766,7 @@ SP_NOINLINE static void sp_384_mont_sqr_avx2_6(sp_digit* r, const sp_digit* a,
 }
 
 #endif /* HAVE_INTEL_AVX2 */
-#if !defined(WOLFSSL_SP_SMALL) || defined(HAVE_COMP_KEY)
+#if !defined(CI_SP_SMALL) || defined(HAVE_COMP_KEY)
 /* Square the Montgomery form number a number of times. (r = a ^ n mod m)
  *
  * r   Result of squaring.
@@ -28784,7 +28784,7 @@ SP_NOINLINE static void sp_384_mont_sqr_n_avx2_6(sp_digit* r,
     }
 }
 
-#endif /* !WOLFSSL_SP_SMALL || HAVE_COMP_KEY */
+#endif /* !CI_SP_SMALL || HAVE_COMP_KEY */
 
 /* Invert the number, in Montgomery form, modulo the modulus (prime) of the
  * P384 curve. (r = 1 / a mod m)
@@ -28795,7 +28795,7 @@ SP_NOINLINE static void sp_384_mont_sqr_n_avx2_6(sp_digit* r,
  */
 static void sp_384_mont_inv_avx2_6(sp_digit* r, const sp_digit* a, sp_digit* td)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     sp_digit* t = td;
     int i;
 
@@ -28868,7 +28868,7 @@ static void sp_384_mont_inv_avx2_6(sp_digit* r, const sp_digit* a, sp_digit* td)
     /* 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000fffffffd */
     sp_384_mont_mul_avx2_6(r, r, t1, p384_mod, p384_mp_mod);
 
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 }
 
 #ifdef __cplusplus
@@ -28990,7 +28990,7 @@ static void sp_384_proj_point_dbl_avx2_6(sp_point_384* r, const sp_point_384* p,
     sp_384_mont_sub_avx2_6(y, y, t2, p384_mod);
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_384_proj_point_dbl_avx2_6_ctx {
     int state;
     sp_digit* t1;
@@ -29130,7 +29130,7 @@ static int sp_384_proj_point_dbl_avx2_6_nb(sp_ecc_ctx_t* sp_ctx, sp_point_384* r
 
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 /* Double the Montgomery form projective point p a number of times.
  *
  * r  Result of repeated doubling of point.
@@ -29160,7 +29160,7 @@ static void sp_384_proj_point_dbl_n_avx2_6(sp_point_384* p, int i,
     /* W = Z^4 */
     sp_384_mont_sqr_avx2_6(w, z, p384_mod, p384_mp_mod);
     sp_384_mont_sqr_avx2_6(w, w, p384_mod, p384_mp_mod);
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
     while (--n > 0)
 #else
     while (--n >= 0)
@@ -29184,7 +29184,7 @@ static void sp_384_proj_point_dbl_n_avx2_6(sp_point_384* p, int i,
         sp_384_mont_mul_avx2_6(z, z, y, p384_mod, p384_mp_mod);
         /* t1 = Y^4 */
         sp_384_mont_sqr_avx2_6(t1, t1, p384_mod, p384_mp_mod);
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
         if (n != 0)
 #endif
         {
@@ -29195,7 +29195,7 @@ static void sp_384_proj_point_dbl_n_avx2_6(sp_point_384* p, int i,
         sp_384_mont_mul_avx2_6(y, b, a, p384_mod, p384_mp_mod);
         sp_384_mont_sub_avx2_6(y, y, t1, p384_mod);
     }
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
     /* A = 3*(X^2 - W) */
     sp_384_mont_sqr_avx2_6(t1, x, p384_mod, p384_mp_mod);
     sp_384_mont_sub_avx2_6(t1, t1, w, p384_mod);
@@ -29217,7 +29217,7 @@ static void sp_384_proj_point_dbl_n_avx2_6(sp_point_384* p, int i,
     /* y = 2*A*(B - X) - Y^4 */
     sp_384_mont_mul_avx2_6(y, b, a, p384_mod, p384_mp_mod);
     sp_384_mont_sub_avx2_6(y, y, t1, p384_mod);
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
     /* Y = Y/2 */
     sp_384_mont_div2_avx2_6(y, y, p384_mod);
 }
@@ -29309,7 +29309,7 @@ static void sp_384_proj_point_add_avx2_6(sp_point_384* r,
     }
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_384_proj_point_add_avx2_6_ctx {
     int state;
     sp_384_proj_point_dbl_avx2_6_ctx dbl_ctx;
@@ -29511,7 +29511,7 @@ static int sp_384_proj_point_add_avx2_6_nb(sp_ecc_ctx_t* sp_ctx, sp_point_384* r
     }
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 
 /* Double the Montgomery form projective point p a number of times.
  *
@@ -29686,7 +29686,7 @@ static void sp_384_proj_point_add_sub_avx2_6(sp_point_384* ra,
 static int sp_384_ecc_mulmod_win_add_sub_avx2_6(sp_point_384* r, const sp_point_384* g,
         const sp_digit* k, int map, int ct, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_384* t = NULL;
     sp_digit* tmp = NULL;
 #else
@@ -29704,7 +29704,7 @@ static int sp_384_ecc_mulmod_win_add_sub_avx2_6(sp_point_384* r, const sp_point_
     (void)ct;
     (void)heap;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t = (sp_point_384*)XMALLOC(sizeof(sp_point_384) *
         (33+2), heap, DYNAMIC_TYPE_ECC);
     if (t == NULL)
@@ -29800,7 +29800,7 @@ static int sp_384_ecc_mulmod_win_add_sub_avx2_6(sp_point_384* r, const sp_point_
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
     if (tmp != NULL)
@@ -29817,8 +29817,8 @@ typedef struct sp_table_entry_384 {
     sp_digit y[6];
 } sp_table_entry_384;
 
-#if defined(FP_ECC) || defined(WOLFSSL_SP_SMALL)
-#endif /* FP_ECC | WOLFSSL_SP_SMALL */
+#if defined(FP_ECC) || defined(CI_SP_SMALL)
+#endif /* FP_ECC | CI_SP_SMALL */
 /* Add two Montgomery form projective points. The second point has a q value of
  * one.
  * Only the first point can be the same pointer as the result point.
@@ -29937,7 +29937,7 @@ static void sp_384_proj_to_affine_6(sp_point_384* a, sp_digit* t)
 static int sp_384_gen_stripe_table_6(const sp_point_384* a,
         sp_table_entry_384* table, sp_digit* tmp, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_384* t = NULL;
 #else
     sp_point_384 t[3];
@@ -29950,7 +29950,7 @@ static int sp_384_gen_stripe_table_6(const sp_point_384* a,
 
     (void)heap;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t = (sp_point_384*)XMALLOC(sizeof(sp_point_384) * 3, heap,
                                      DYNAMIC_TYPE_ECC);
     if (t == NULL)
@@ -30005,7 +30005,7 @@ static int sp_384_gen_stripe_table_6(const sp_point_384* a,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
 #endif
@@ -30014,7 +30014,7 @@ static int sp_384_gen_stripe_table_6(const sp_point_384* a,
 }
 
 #endif /* FP_ECC */
-#if defined(FP_ECC) || defined(WOLFSSL_SP_SMALL)
+#if defined(FP_ECC) || defined(CI_SP_SMALL)
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -30049,7 +30049,7 @@ static int sp_384_ecc_mulmod_stripe_6(sp_point_384* r, const sp_point_384* g,
         const sp_table_entry_384* table, const sp_digit* k, int map,
         int ct, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_384* rt = NULL;
     sp_digit* t = NULL;
 #else
@@ -30069,7 +30069,7 @@ static int sp_384_ecc_mulmod_stripe_6(sp_point_384* r, const sp_point_384* g,
     (void)heap;
 
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     rt = (sp_point_384*)XMALLOC(sizeof(sp_point_384) * 2, heap,
                                       DYNAMIC_TYPE_ECC);
     if (rt == NULL)
@@ -30135,7 +30135,7 @@ static int sp_384_ecc_mulmod_stripe_6(sp_point_384* r, const sp_point_384* g,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
     if (rt != NULL)
@@ -30145,7 +30145,7 @@ static int sp_384_ecc_mulmod_stripe_6(sp_point_384* r, const sp_point_384* g,
     return err;
 }
 
-#endif /* FP_ECC | WOLFSSL_SP_SMALL */
+#endif /* FP_ECC | CI_SP_SMALL */
 #ifdef FP_ECC
 #ifndef FP_ENTRIES
     #define FP_ENTRIES 16
@@ -30173,10 +30173,10 @@ static THREAD_LS_T int sp_cache_384_last = -1;
 static THREAD_LS_T int sp_cache_384_inited = 0;
 
 #ifndef HAVE_THREAD_LS
-    #ifndef WOLFSSL_MUTEX_INITIALIZER
+    #ifndef CI_MUTEX_INITIALIZER
     static volatile int initCacheMutex_384 = 0;
     #endif
-    static wolfSSL_Mutex sp_cache_384_lock WOLFSSL_MUTEX_INITIALIZER_CLAUSE(sp_cache_384_lock);
+    static cI_Mutex sp_cache_384_lock CI_MUTEX_INITIALIZER_CLAUSE(sp_cache_384_lock);
 #endif
 
 /* Get the cache entry for the point.
@@ -30258,7 +30258,7 @@ static int sp_384_ecc_mulmod_6(sp_point_384* r, const sp_point_384* g,
 #ifndef FP_ECC
     return sp_384_ecc_mulmod_win_add_sub_6(r, g, k, map, ct, heap);
 #else
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* tmp;
 #else
     sp_digit tmp[2 * 6 * 7];
@@ -30266,7 +30266,7 @@ static int sp_384_ecc_mulmod_6(sp_point_384* r, const sp_point_384* g,
     sp_cache_384_t* cache;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     tmp = (sp_digit*)XMALLOC(sizeof(sp_digit) * 2 * 6 * 7, heap, DYNAMIC_TYPE_ECC);
     if (tmp == NULL) {
         err = MEMORY_E;
@@ -30274,7 +30274,7 @@ static int sp_384_ecc_mulmod_6(sp_point_384* r, const sp_point_384* g,
 #endif
 #ifndef HAVE_THREAD_LS
     if (err == MP_OKAY) {
-        #ifndef WOLFSSL_MUTEX_INITIALIZER
+        #ifndef CI_MUTEX_INITIALIZER
         if (initCacheMutex_384 == 0) {
             wc_InitMutex(&sp_cache_384_lock);
             initCacheMutex_384 = 1;
@@ -30304,7 +30304,7 @@ static int sp_384_ecc_mulmod_6(sp_point_384* r, const sp_point_384* g,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     XFREE(tmp, heap, DYNAMIC_TYPE_ECC);
 #endif
     return err;
@@ -30312,8 +30312,8 @@ static int sp_384_ecc_mulmod_6(sp_point_384* r, const sp_point_384* g,
 }
 
 #ifdef HAVE_INTEL_AVX2
-#if defined(FP_ECC) || defined(WOLFSSL_SP_SMALL)
-#endif /* FP_ECC | WOLFSSL_SP_SMALL */
+#if defined(FP_ECC) || defined(CI_SP_SMALL)
+#endif /* FP_ECC | CI_SP_SMALL */
 /* Add two Montgomery form projective points. The second point has a q value of
  * one.
  * Only the first point can be the same pointer as the result point.
@@ -30432,7 +30432,7 @@ static void sp_384_proj_to_affine_avx2_6(sp_point_384* a, sp_digit* t)
 static int sp_384_gen_stripe_table_avx2_6(const sp_point_384* a,
         sp_table_entry_384* table, sp_digit* tmp, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_384* t = NULL;
 #else
     sp_point_384 t[3];
@@ -30445,7 +30445,7 @@ static int sp_384_gen_stripe_table_avx2_6(const sp_point_384* a,
 
     (void)heap;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t = (sp_point_384*)XMALLOC(sizeof(sp_point_384) * 3, heap,
                                      DYNAMIC_TYPE_ECC);
     if (t == NULL)
@@ -30500,7 +30500,7 @@ static int sp_384_gen_stripe_table_avx2_6(const sp_point_384* a,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
 #endif
@@ -30509,7 +30509,7 @@ static int sp_384_gen_stripe_table_avx2_6(const sp_point_384* a,
 }
 
 #endif /* FP_ECC */
-#if defined(FP_ECC) || defined(WOLFSSL_SP_SMALL)
+#if defined(FP_ECC) || defined(CI_SP_SMALL)
 /* Multiply the point by the scalar and return the result.
  * If map is true then convert result to affine coordinates.
  *
@@ -30530,7 +30530,7 @@ static int sp_384_ecc_mulmod_stripe_avx2_6(sp_point_384* r, const sp_point_384* 
         const sp_table_entry_384* table, const sp_digit* k, int map,
         int ct, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_384* rt = NULL;
     sp_digit* t = NULL;
 #else
@@ -30550,7 +30550,7 @@ static int sp_384_ecc_mulmod_stripe_avx2_6(sp_point_384* r, const sp_point_384* 
     (void)heap;
 
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     rt = (sp_point_384*)XMALLOC(sizeof(sp_point_384) * 2, heap,
                                       DYNAMIC_TYPE_ECC);
     if (rt == NULL)
@@ -30616,7 +30616,7 @@ static int sp_384_ecc_mulmod_stripe_avx2_6(sp_point_384* r, const sp_point_384* 
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
     if (rt != NULL)
@@ -30626,7 +30626,7 @@ static int sp_384_ecc_mulmod_stripe_avx2_6(sp_point_384* r, const sp_point_384* 
     return err;
 }
 
-#endif /* FP_ECC | WOLFSSL_SP_SMALL */
+#endif /* FP_ECC | CI_SP_SMALL */
 /* Multiply the base point of P384 by the scalar and return the result.
  * If map is true then convert result to affine coordinates.
  *
@@ -30644,7 +30644,7 @@ static int sp_384_ecc_mulmod_avx2_6(sp_point_384* r, const sp_point_384* g,
 #ifndef FP_ECC
     return sp_384_ecc_mulmod_win_add_sub_avx2_6(r, g, k, map, ct, heap);
 #else
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* tmp;
 #else
     sp_digit tmp[2 * 6 * 7];
@@ -30652,7 +30652,7 @@ static int sp_384_ecc_mulmod_avx2_6(sp_point_384* r, const sp_point_384* g,
     sp_cache_384_t* cache;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     tmp = (sp_digit*)XMALLOC(sizeof(sp_digit) * 2 * 6 * 7, heap, DYNAMIC_TYPE_ECC);
     if (tmp == NULL) {
         err = MEMORY_E;
@@ -30660,7 +30660,7 @@ static int sp_384_ecc_mulmod_avx2_6(sp_point_384* r, const sp_point_384* g,
 #endif
 #ifndef HAVE_THREAD_LS
     if (err == MP_OKAY) {
-        #ifndef WOLFSSL_MUTEX_INITIALIZER
+        #ifndef CI_MUTEX_INITIALIZER
         if (initCacheMutex_384 == 0) {
             wc_InitMutex(&sp_cache_384_lock);
             initCacheMutex_384 = 1;
@@ -30690,7 +30690,7 @@ static int sp_384_ecc_mulmod_avx2_6(sp_point_384* r, const sp_point_384* g,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     XFREE(tmp, heap, DYNAMIC_TYPE_ECC);
 #endif
     return err;
@@ -30711,7 +30711,7 @@ static int sp_384_ecc_mulmod_avx2_6(sp_point_384* r, const sp_point_384* g,
 int sp_ecc_mulmod_384(const mp_int* km, const ecc_point* gm, ecc_point* r,
         int map, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_384* point = NULL;
     sp_digit* k = NULL;
 #else
@@ -30723,7 +30723,7 @@ int sp_ecc_mulmod_384(const mp_int* km, const ecc_point* gm, ecc_point* r,
     word32 cpuid_flags = cpuid_get_flags();
 #endif
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     point = (sp_point_384*)XMALLOC(sizeof(sp_point_384), heap,
                                          DYNAMIC_TYPE_ECC);
     if (point == NULL)
@@ -30751,7 +30751,7 @@ int sp_ecc_mulmod_384(const mp_int* km, const ecc_point* gm, ecc_point* r,
         err = sp_384_point_to_ecc_point_6(point, r);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point != NULL)
@@ -30776,7 +30776,7 @@ int sp_ecc_mulmod_384(const mp_int* km, const ecc_point* gm, ecc_point* r,
 int sp_ecc_mulmod_add_384(const mp_int* km, const ecc_point* gm,
     const ecc_point* am, int inMont, ecc_point* r, int map, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_384* point = NULL;
     sp_digit* k = NULL;
 #else
@@ -30790,7 +30790,7 @@ int sp_ecc_mulmod_add_384(const mp_int* km, const ecc_point* gm,
     word32 cpuid_flags = cpuid_get_flags();
 #endif
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     point = (sp_point_384*)XMALLOC(sizeof(sp_point_384) * 2, heap,
                                          DYNAMIC_TYPE_ECC);
     if (point == NULL)
@@ -30849,7 +30849,7 @@ int sp_ecc_mulmod_add_384(const mp_int* km, const ecc_point* gm,
         err = sp_384_point_to_ecc_point_6(point, r);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point != NULL)
@@ -30859,7 +30859,7 @@ int sp_ecc_mulmod_add_384(const mp_int* km, const ecc_point* gm,
     return err;
 }
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /* Striping precomputation table.
  * 6 points combined into a table of 64 points.
  * Distance of 64 between points.
@@ -31231,7 +31231,7 @@ static int sp_384_ecc_mulmod_base_avx2_6(sp_point_384* r, const sp_digit* k,
 }
 
 #endif /* HAVE_INTEL_AVX2 */
-#else /* WOLFSSL_SP_SMALL */
+#else /* CI_SP_SMALL */
 /* The index into pre-computation table to use. */
 static const uint8_t recode_index_6_7[130] = {
      0,  1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15,
@@ -49105,7 +49105,7 @@ static int sp_384_ecc_mulmod_add_only_6(sp_point_384* r, const sp_point_384* g,
         const sp_table_entry_384* table, const sp_digit* k, int map,
         int ct, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_384* rt = NULL;
     sp_digit* tmp = NULL;
 #else
@@ -49123,7 +49123,7 @@ static int sp_384_ecc_mulmod_add_only_6(sp_point_384* r, const sp_point_384* g,
     (void)heap;
 
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     rt = (sp_point_384*)XMALLOC(sizeof(sp_point_384) * 2, heap,
                                      DYNAMIC_TYPE_ECC);
     if (rt == NULL)
@@ -49184,16 +49184,16 @@ static int sp_384_ecc_mulmod_add_only_6(sp_point_384* r, const sp_point_384* g,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (tmp != NULL)
 #endif
     {
         ForceZero(tmp, sizeof(sp_digit) * 2 * 6 * 6);
-    #ifdef WOLFSSL_SP_SMALL_STACK
+    #ifdef CI_SP_SMALL_STACK
         XFREE(tmp, heap, DYNAMIC_TYPE_ECC);
     #endif
     }
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (rt != NULL)
         XFREE(rt, heap, DYNAMIC_TYPE_ECC);
 #endif
@@ -49239,7 +49239,7 @@ static int sp_384_ecc_mulmod_add_only_avx2_6(sp_point_384* r, const sp_point_384
         const sp_table_entry_384* table, const sp_digit* k, int map,
         int ct, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_384* rt = NULL;
     sp_digit* tmp = NULL;
 #else
@@ -49257,7 +49257,7 @@ static int sp_384_ecc_mulmod_add_only_avx2_6(sp_point_384* r, const sp_point_384
     (void)heap;
 
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     rt = (sp_point_384*)XMALLOC(sizeof(sp_point_384) * 2, heap,
                                      DYNAMIC_TYPE_ECC);
     if (rt == NULL)
@@ -49318,16 +49318,16 @@ static int sp_384_ecc_mulmod_add_only_avx2_6(sp_point_384* r, const sp_point_384
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (tmp != NULL)
 #endif
     {
         ForceZero(tmp, sizeof(sp_digit) * 2 * 6 * 6);
-    #ifdef WOLFSSL_SP_SMALL_STACK
+    #ifdef CI_SP_SMALL_STACK
         XFREE(tmp, heap, DYNAMIC_TYPE_ECC);
     #endif
     }
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (rt != NULL)
         XFREE(rt, heap, DYNAMIC_TYPE_ECC);
 #endif
@@ -49353,7 +49353,7 @@ static int sp_384_ecc_mulmod_base_avx2_6(sp_point_384* r, const sp_digit* k,
 }
 
 #endif /* HAVE_INTEL_AVX2 */
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 /* Multiply the base point of P384 by the scalar and return the result.
  * If map is true then convert result to affine coordinates.
  *
@@ -49365,7 +49365,7 @@ static int sp_384_ecc_mulmod_base_avx2_6(sp_point_384* r, const sp_digit* k,
  */
 int sp_ecc_mulmod_base_384(const mp_int* km, ecc_point* r, int map, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_384* point = NULL;
     sp_digit* k = NULL;
 #else
@@ -49377,7 +49377,7 @@ int sp_ecc_mulmod_base_384(const mp_int* km, ecc_point* r, int map, void* heap)
     word32 cpuid_flags = cpuid_get_flags();
 #endif
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     point = (sp_point_384*)XMALLOC(sizeof(sp_point_384), heap,
                                          DYNAMIC_TYPE_ECC);
     if (point == NULL)
@@ -49404,7 +49404,7 @@ int sp_ecc_mulmod_base_384(const mp_int* km, ecc_point* r, int map, void* heap)
         err = sp_384_point_to_ecc_point_6(point, r);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point != NULL)
@@ -49428,7 +49428,7 @@ int sp_ecc_mulmod_base_384(const mp_int* km, ecc_point* r, int map, void* heap)
 int sp_ecc_mulmod_base_add_384(const mp_int* km, const ecc_point* am,
         int inMont, ecc_point* r, int map, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_384* point = NULL;
     sp_digit* k = NULL;
 #else
@@ -49442,7 +49442,7 @@ int sp_ecc_mulmod_base_add_384(const mp_int* km, const ecc_point* am,
     word32 cpuid_flags = cpuid_get_flags();
 #endif
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     point = (sp_point_384*)XMALLOC(sizeof(sp_point_384) * 2, heap,
                                          DYNAMIC_TYPE_ECC);
     if (point == NULL)
@@ -49500,7 +49500,7 @@ int sp_ecc_mulmod_base_add_384(const mp_int* km, const ecc_point* am,
         err = sp_384_point_to_ecc_point_6(point, r);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point)
@@ -49510,9 +49510,9 @@ int sp_ecc_mulmod_base_add_384(const mp_int* km, const ecc_point* am,
     return err;
 }
 
-#if defined(WOLFSSL_VALIDATE_ECC_KEYGEN) || defined(HAVE_ECC_SIGN) || \
+#if defined(CI_VALIDATE_ECC_KEYGEN) || defined(HAVE_ECC_SIGN) || \
                                                         defined(HAVE_ECC_VERIFY)
-#endif /* WOLFSSL_VALIDATE_ECC_KEYGEN | HAVE_ECC_SIGN | HAVE_ECC_VERIFY */
+#endif /* CI_VALIDATE_ECC_KEYGEN | HAVE_ECC_SIGN | HAVE_ECC_VERIFY */
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -49594,18 +49594,18 @@ static int sp_384_ecc_gen_k_6(WC_RNG* rng, sp_digit* k)
  */
 int sp_ecc_make_key_384(WC_RNG* rng, mp_int* priv, ecc_point* pub, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_384* point = NULL;
     sp_digit* k = NULL;
 #else
-    #ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+    #ifdef CI_VALIDATE_ECC_KEYGEN
     sp_point_384 point[2];
     #else
     sp_point_384 point[1];
     #endif
     sp_digit k[6];
 #endif
-#ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+#ifdef CI_VALIDATE_ECC_KEYGEN
     sp_point_384* infinity = NULL;
 #endif
     int err = MP_OKAY;
@@ -49616,8 +49616,8 @@ int sp_ecc_make_key_384(WC_RNG* rng, mp_int* priv, ecc_point* pub, void* heap)
 
     (void)heap;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
-    #ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+#ifdef CI_SP_SMALL_STACK
+    #ifdef CI_VALIDATE_ECC_KEYGEN
     point = (sp_point_384*)XMALLOC(sizeof(sp_point_384) * 2, heap, DYNAMIC_TYPE_ECC);
     #else
     point = (sp_point_384*)XMALLOC(sizeof(sp_point_384), heap, DYNAMIC_TYPE_ECC);
@@ -49633,7 +49633,7 @@ int sp_ecc_make_key_384(WC_RNG* rng, mp_int* priv, ecc_point* pub, void* heap)
 #endif
 
     if (err == MP_OKAY) {
-    #ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+    #ifdef CI_VALIDATE_ECC_KEYGEN
         infinity = point + 1;
     #endif
 
@@ -49648,7 +49648,7 @@ int sp_ecc_make_key_384(WC_RNG* rng, mp_int* priv, ecc_point* pub, void* heap)
             err = sp_384_ecc_mulmod_base_6(point, k, 1, 1, NULL);
     }
 
-#ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+#ifdef CI_VALIDATE_ECC_KEYGEN
     if (err == MP_OKAY) {
 #ifdef HAVE_INTEL_AVX2
         if (IS_INTEL_BMI2(cpuid_flags) && IS_INTEL_ADX(cpuid_flags)) {
@@ -49673,7 +49673,7 @@ int sp_ecc_make_key_384(WC_RNG* rng, mp_int* priv, ecc_point* pub, void* heap)
         err = sp_384_point_to_ecc_point_6(point, pub);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point != NULL) {
@@ -49685,16 +49685,16 @@ int sp_ecc_make_key_384(WC_RNG* rng, mp_int* priv, ecc_point* pub, void* heap)
     return err;
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_ecc_key_gen_384_ctx {
     int state;
     sp_384_ecc_mulmod_6_ctx mulmod_ctx;
     sp_digit k[6];
-#ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+#ifdef CI_VALIDATE_ECC_KEYGEN
     sp_point_384  point[2];
 #else
     sp_point_384 point[1];
-#endif /* WOLFSSL_VALIDATE_ECC_KEYGEN */
+#endif /* CI_VALIDATE_ECC_KEYGEN */
 } sp_ecc_key_gen_384_ctx;
 
 int sp_ecc_make_key_384_nb(sp_ecc_ctx_t* sp_ctx, WC_RNG* rng, mp_int* priv,
@@ -49702,9 +49702,9 @@ int sp_ecc_make_key_384_nb(sp_ecc_ctx_t* sp_ctx, WC_RNG* rng, mp_int* priv,
 {
     int err = FP_WOULDBLOCK;
     sp_ecc_key_gen_384_ctx* ctx = (sp_ecc_key_gen_384_ctx*)sp_ctx->data;
-#ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+#ifdef CI_VALIDATE_ECC_KEYGEN
     sp_point_384* infinity = ctx->point + 1;
-#endif /* WOLFSSL_VALIDATE_ECC_KEYGEN */
+#endif /* CI_VALIDATE_ECC_KEYGEN */
 
     typedef char ctx_size_test[sizeof(sp_ecc_key_gen_384_ctx)
                                >= sizeof(*sp_ctx) ? -1 : 1];
@@ -49723,7 +49723,7 @@ int sp_ecc_make_key_384_nb(sp_ecc_ctx_t* sp_ctx, WC_RNG* rng, mp_int* priv,
                       ctx->point, ctx->k, 1, 1, heap);
             if (err == MP_OKAY) {
                 err = FP_WOULDBLOCK;
-            #ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+            #ifdef CI_VALIDATE_ECC_KEYGEN
                 XMEMSET(&ctx->mulmod_ctx, 0, sizeof(ctx->mulmod_ctx));
                 ctx->state = 2;
             #else
@@ -49731,7 +49731,7 @@ int sp_ecc_make_key_384_nb(sp_ecc_ctx_t* sp_ctx, WC_RNG* rng, mp_int* priv,
             #endif
             }
             break;
-    #ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+    #ifdef CI_VALIDATE_ECC_KEYGEN
         case 2:
             err = sp_384_ecc_mulmod_6_nb((sp_ecc_ctx_t*)&ctx->mulmod_ctx,
                       infinity, ctx->point, p384_order, 1, 1);
@@ -49746,7 +49746,7 @@ int sp_ecc_make_key_384_nb(sp_ecc_ctx_t* sp_ctx, WC_RNG* rng, mp_int* priv,
                 }
             }
             break;
-    #endif /* WOLFSSL_VALIDATE_ECC_KEYGEN */
+    #endif /* CI_VALIDATE_ECC_KEYGEN */
         case 3:
             err = sp_384_to_mp(ctx->k, priv);
             if (err == MP_OKAY) {
@@ -49761,7 +49761,7 @@ int sp_ecc_make_key_384_nb(sp_ecc_ctx_t* sp_ctx, WC_RNG* rng, mp_int* priv,
 
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 
 #ifdef HAVE_ECC_DHE
 #ifdef __cplusplus
@@ -49814,7 +49814,7 @@ static void sp_384_to_bin_6(sp_digit* r, byte* a)
 int sp_ecc_secret_gen_384(const mp_int* priv, const ecc_point* pub, byte* out,
                           word32* outLen, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_384* point = NULL;
     sp_digit* k = NULL;
 #else
@@ -49830,7 +49830,7 @@ int sp_ecc_secret_gen_384(const mp_int* priv, const ecc_point* pub, byte* out,
         err = BUFFER_E;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         point = (sp_point_384*)XMALLOC(sizeof(sp_point_384), heap,
                                          DYNAMIC_TYPE_ECC);
@@ -49860,7 +49860,7 @@ int sp_ecc_secret_gen_384(const mp_int* priv, const ecc_point* pub, byte* out,
         *outLen = 48;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point != NULL)
@@ -49870,7 +49870,7 @@ int sp_ecc_secret_gen_384(const mp_int* priv, const ecc_point* pub, byte* out,
     return err;
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_ecc_sec_gen_384_ctx {
     int state;
     union {
@@ -49918,7 +49918,7 @@ int sp_ecc_secret_gen_384_nb(sp_ecc_ctx_t* sp_ctx, const mp_int* priv,
 
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 #endif /* HAVE_ECC_DHE */
 
 #if defined(HAVE_ECC_SIGN) || defined(HAVE_ECC_VERIFY)
@@ -50002,7 +50002,7 @@ static WC_INLINE sp_digit div_384_word_6(sp_digit d1, sp_digit d0,
  */
 static void sp_384_mask_6(sp_digit* r, const sp_digit* a, sp_digit m)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     int i;
 
     for (i=0; i<6; i++) {
@@ -50111,8 +50111,8 @@ static void sp_384_mont_mul_order_6(sp_digit* r, const sp_digit* a, const sp_dig
     sp_384_mont_reduce_order_6(r, p384_order, p384_mp_order);
 }
 
-#if defined(HAVE_ECC_SIGN) || (defined(HAVE_ECC_VERIFY) && defined(WOLFSSL_SP_SMALL))
-#ifdef WOLFSSL_SP_SMALL
+#if defined(HAVE_ECC_SIGN) || (defined(HAVE_ECC_VERIFY) && defined(CI_SP_SMALL))
+#ifdef CI_SP_SMALL
 /* Order-2 for the P384 curve. */
 static const uint64_t p384_order_minus_2[6] = {
     0xecec196accc52971U,0x581a0db248b0a77aU,0xc7634d81f4372ddfU,
@@ -50123,7 +50123,7 @@ static const uint64_t p384_order_minus_2[6] = {
 static const uint64_t p384_order_low[3] = {
     0xecec196accc52971U,0x581a0db248b0a77aU,0xc7634d81f4372ddfU
 };
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 
 /* Square number mod the order of P384 curve. (r = a * a mod order)
  *
@@ -50136,7 +50136,7 @@ static void sp_384_mont_sqr_order_6(sp_digit* r, const sp_digit* a)
     sp_384_mont_reduce_order_6(r, p384_order, p384_mp_order);
 }
 
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
 /* Square number mod the order of P384 curve a number of times.
  * (r = a ^ n mod order)
  *
@@ -50152,7 +50152,7 @@ static void sp_384_mont_sqr_n_order_6(sp_digit* r, const sp_digit* a, int n)
         sp_384_mont_sqr_order_6(r, r);
     }
 }
-#endif /* !WOLFSSL_SP_SMALL */
+#endif /* !CI_SP_SMALL */
 
 /* Invert the number, in Montgomery form, modulo the order of the P384 curve.
  * (r = 1 / a mod order)
@@ -50162,7 +50162,7 @@ static void sp_384_mont_sqr_n_order_6(sp_digit* r, const sp_digit* a, int n)
  * td  Temporary data.
  */
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_384_mont_inv_order_6_ctx {
     int state;
     int i;
@@ -50200,12 +50200,12 @@ static int sp_384_mont_inv_order_6_nb(sp_ecc_ctx_t* sp_ctx, sp_digit* r, const s
     }
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 
 static void sp_384_mont_inv_order_6(sp_digit* r, const sp_digit* a,
         sp_digit* td)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     sp_digit* t = td;
     int i;
 
@@ -50263,10 +50263,10 @@ static void sp_384_mont_inv_order_6(sp_digit* r, const sp_digit* a,
     }
     sp_384_mont_sqr_order_6(t2, t2);
     sp_384_mont_mul_order_6(r, t2, a);
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 }
 
-#endif /* HAVE_ECC_SIGN || (HAVE_ECC_VERIFY && WOLFSSL_SP_SMALL) */
+#endif /* HAVE_ECC_SIGN || (HAVE_ECC_VERIFY && CI_SP_SMALL) */
 #ifdef HAVE_INTEL_AVX2
 /* Multiply two number mod the order of P384 curve. (r = a * b mod order)
  *
@@ -50280,7 +50280,7 @@ static void sp_384_mont_mul_order_avx2_6(sp_digit* r, const sp_digit* a, const s
     sp_384_mont_reduce_order_avx2_6(r, p384_order, p384_mp_order);
 }
 
-#if defined(HAVE_ECC_SIGN) || (defined(HAVE_ECC_VERIFY) && defined(WOLFSSL_SP_SMALL))
+#if defined(HAVE_ECC_SIGN) || (defined(HAVE_ECC_VERIFY) && defined(CI_SP_SMALL))
 /* Square number mod the order of P384 curve. (r = a * a mod order)
  *
  * r  Result of the squaring.
@@ -50292,7 +50292,7 @@ static void sp_384_mont_sqr_order_avx2_6(sp_digit* r, const sp_digit* a)
     sp_384_mont_reduce_order_avx2_6(r, p384_order, p384_mp_order);
 }
 
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
 /* Square number mod the order of P384 curve a number of times.
  * (r = a ^ n mod order)
  *
@@ -50308,7 +50308,7 @@ static void sp_384_mont_sqr_n_order_avx2_6(sp_digit* r, const sp_digit* a, int n
         sp_384_mont_sqr_order_avx2_6(r, r);
     }
 }
-#endif /* !WOLFSSL_SP_SMALL */
+#endif /* !CI_SP_SMALL */
 
 /* Invert the number, in Montgomery form, modulo the order of the P384 curve.
  * (r = 1 / a mod order)
@@ -50318,7 +50318,7 @@ static void sp_384_mont_sqr_n_order_avx2_6(sp_digit* r, const sp_digit* a, int n
  * td  Temporary data.
  */
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_384_mont_inv_order_avx2_6_ctx {
     int state;
     int i;
@@ -50356,12 +50356,12 @@ static int sp_384_mont_inv_order_avx2_6_nb(sp_ecc_ctx_t* sp_ctx, sp_digit* r, co
     }
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 
 static void sp_384_mont_inv_order_avx2_6(sp_digit* r, const sp_digit* a,
         sp_digit* td)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     sp_digit* t = td;
     int i;
 
@@ -50419,10 +50419,10 @@ static void sp_384_mont_inv_order_avx2_6(sp_digit* r, const sp_digit* a,
     }
     sp_384_mont_sqr_order_avx2_6(t2, t2);
     sp_384_mont_mul_order_avx2_6(r, t2, a);
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 }
 
-#endif /* HAVE_ECC_SIGN || (HAVE_ECC_VERIFY && WOLFSSL_SP_SMALL) */
+#endif /* HAVE_ECC_SIGN || (HAVE_ECC_VERIFY && CI_SP_SMALL) */
 #endif /* HAVE_INTEL_AVX2 */
 #endif /* HAVE_ECC_SIGN | HAVE_ECC_VERIFY */
 #ifdef HAVE_ECC_SIGN
@@ -50524,7 +50524,7 @@ static int sp_384_calc_s_6(sp_digit* s, const sp_digit* r, sp_digit* k,
 int sp_ecc_sign_384(const byte* hash, word32 hashLen, WC_RNG* rng,
     const mp_int* priv, mp_int* rm, mp_int* sm, mp_int* km, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* e = NULL;
     sp_point_384* point = NULL;
 #else
@@ -50545,7 +50545,7 @@ int sp_ecc_sign_384(const byte* hash, word32 hashLen, WC_RNG* rng,
 
     (void)heap;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         point = (sp_point_384*)XMALLOC(sizeof(sp_point_384), heap,
                                              DYNAMIC_TYPE_ECC);
@@ -50613,7 +50613,7 @@ int sp_ecc_sign_384(const byte* hash, word32 hashLen, WC_RNG* rng,
                 }
             }
         }
-#ifdef WOLFSSL_ECDSA_SET_K_ONE_LOOP
+#ifdef CI_ECDSA_SET_K_ONE_LOOP
         i = 1;
 #endif
     }
@@ -50629,21 +50629,21 @@ int sp_ecc_sign_384(const byte* hash, word32 hashLen, WC_RNG* rng,
         err = sp_384_to_mp(s, sm);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (e != NULL)
 #endif
     {
         ForceZero(e, sizeof(sp_digit) * 7 * 2 * 6);
-    #ifdef WOLFSSL_SP_SMALL_STACK
+    #ifdef CI_SP_SMALL_STACK
         XFREE(e, heap, DYNAMIC_TYPE_ECC);
     #endif
     }
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (point != NULL)
 #endif
     {
         ForceZero(point, sizeof(sp_point_384));
-    #ifdef WOLFSSL_SP_SMALL_STACK
+    #ifdef CI_SP_SMALL_STACK
         XFREE(point, heap, DYNAMIC_TYPE_ECC);
     #endif
     }
@@ -50651,7 +50651,7 @@ int sp_ecc_sign_384(const byte* hash, word32 hashLen, WC_RNG* rng,
     return err;
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_ecc_sign_384_ctx {
     int state;
     union {
@@ -50779,7 +50779,7 @@ int sp_ecc_sign_384_nb(sp_ecc_ctx_t* sp_ctx, const byte* hash, word32 hashLen, W
             ctx->state = 10;
             break;
         }
-    #ifdef WOLFSSL_ECDSA_SET_K_ONE_LOOP
+    #ifdef CI_ECDSA_SET_K_ONE_LOOP
         ctx->i = 1;
     #endif
 
@@ -50812,10 +50812,10 @@ int sp_ecc_sign_384_nb(sp_ecc_ctx_t* sp_ctx, const byte* hash, word32 hashLen, W
 
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 #endif /* HAVE_ECC_SIGN */
 
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -50919,7 +50919,7 @@ static int sp_384_mod_inv_6(sp_digit* r, const sp_digit* a, const sp_digit* m)
     return MP_OKAY;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 
 /* Add point p1 into point p2. Handles p1 == p2 and result at infinity.
  *
@@ -50982,10 +50982,10 @@ static int sp_384_calc_vfy_point_6(sp_point_384* p1, sp_point_384* p2,
     word32 cpuid_flags = cpuid_get_flags();
 #endif
 
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
     err = sp_384_mod_inv_6(s, s, p384_order);
     if (err == MP_OKAY)
-#endif /* !WOLFSSL_SP_SMALL */
+#endif /* !CI_SP_SMALL */
     {
 #ifdef HAVE_INTEL_AVX2
         if (IS_INTEL_BMI2(cpuid_flags) && IS_INTEL_ADX(cpuid_flags)) {
@@ -51000,7 +51000,7 @@ static int sp_384_calc_vfy_point_6(sp_point_384* p1, sp_point_384* p2,
     }
     if (err == MP_OKAY) {
         sp_384_norm_6(s);
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 #ifdef HAVE_INTEL_AVX2
         if (IS_INTEL_BMI2(cpuid_flags) && IS_INTEL_ADX(cpuid_flags)) {
             sp_384_mont_inv_order_avx2_6(s, s, tmp);
@@ -51026,7 +51026,7 @@ static int sp_384_calc_vfy_point_6(sp_point_384* p1, sp_point_384* p2,
             sp_384_mont_mul_order_6(u1, u1, s);
             sp_384_mont_mul_order_6(u2, u2, s);
         }
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 #ifdef HAVE_INTEL_AVX2
         if (IS_INTEL_BMI2(cpuid_flags) && IS_INTEL_ADX(cpuid_flags)) {
             err = sp_384_ecc_mulmod_base_avx2_6(p1, u1, 0, 0, heap);
@@ -51083,7 +51083,7 @@ int sp_ecc_verify_384(const byte* hash, word32 hashLen, const mp_int* pX,
     const mp_int* pY, const mp_int* pZ, const mp_int* rm, const mp_int* sm,
     int* res, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* u1 = NULL;
     sp_point_384* p1 = NULL;
 #else
@@ -51101,7 +51101,7 @@ int sp_ecc_verify_384(const byte* hash, word32 hashLen, const mp_int* pX,
     word32 cpuid_flags = cpuid_get_flags();
 #endif
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         p1 = (sp_point_384*)XMALLOC(sizeof(sp_point_384) * 2, heap,
                                              DYNAMIC_TYPE_ECC);
@@ -51189,7 +51189,7 @@ int sp_ecc_verify_384(const byte* hash, word32 hashLen, const mp_int* pX,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (u1 != NULL)
         XFREE(u1, heap, DYNAMIC_TYPE_ECC);
     if (p1 != NULL)
@@ -51199,7 +51199,7 @@ int sp_ecc_verify_384(const byte* hash, word32 hashLen, const mp_int* pX,
     return err;
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_ecc_verify_384_ctx {
     int state;
     union {
@@ -51347,7 +51347,7 @@ int sp_ecc_verify_384_nb(sp_ecc_ctx_t* sp_ctx, const byte* hash,
 
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 #endif /* HAVE_ECC_VERIFY */
 
 #ifdef HAVE_ECC_CHECK_KEY
@@ -51361,7 +51361,7 @@ int sp_ecc_verify_384_nb(sp_ecc_ctx_t* sp_ctx, const byte* hash,
 static int sp_384_ecc_is_point_6(const sp_point_384* point,
     void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* t1 = NULL;
 #else
     sp_digit t1[6 * 4];
@@ -51369,7 +51369,7 @@ static int sp_384_ecc_is_point_6(const sp_point_384* point,
     sp_digit* t2 = NULL;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t1 = (sp_digit*)XMALLOC(sizeof(sp_digit) * 6 * 4, heap, DYNAMIC_TYPE_ECC);
     if (t1 == NULL)
         err = MEMORY_E;
@@ -51399,7 +51399,7 @@ static int sp_384_ecc_is_point_6(const sp_point_384* point,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t1 != NULL)
         XFREE(t1, heap, DYNAMIC_TYPE_ECC);
 #endif
@@ -51416,7 +51416,7 @@ static int sp_384_ecc_is_point_6(const sp_point_384* point,
  */
 int sp_ecc_is_point_384(const mp_int* pX, const mp_int* pY)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_384* pub = NULL;
 #else
     sp_point_384 pub[1];
@@ -51424,7 +51424,7 @@ int sp_ecc_is_point_384(const mp_int* pX, const mp_int* pY)
     const byte one[1] = { 1 };
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     pub = (sp_point_384*)XMALLOC(sizeof(sp_point_384), NULL,
                                        DYNAMIC_TYPE_ECC);
     if (pub == NULL)
@@ -51439,7 +51439,7 @@ int sp_ecc_is_point_384(const mp_int* pX, const mp_int* pY)
         err = sp_384_ecc_is_point_6(pub, NULL);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (pub != NULL)
         XFREE(pub, NULL, DYNAMIC_TYPE_ECC);
 #endif
@@ -51461,7 +51461,7 @@ int sp_ecc_is_point_384(const mp_int* pX, const mp_int* pY)
 int sp_ecc_check_key_384(const mp_int* pX, const mp_int* pY,
     const mp_int* privm, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* priv = NULL;
     sp_point_384* pub = NULL;
 #else
@@ -51485,7 +51485,7 @@ int sp_ecc_check_key_384(const mp_int* pX, const mp_int* pY,
         err = ECC_OUT_OF_RANGE_E;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         pub = (sp_point_384*)XMALLOC(sizeof(sp_point_384) * 2, heap,
                                            DYNAMIC_TYPE_ECC);
@@ -51561,7 +51561,7 @@ int sp_ecc_check_key_384(const mp_int* pX, const mp_int* pY,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (pub != NULL)
         XFREE(pub, heap, DYNAMIC_TYPE_ECC);
     if (priv != NULL)
@@ -51571,7 +51571,7 @@ int sp_ecc_check_key_384(const mp_int* pX, const mp_int* pY,
     return err;
 }
 #endif
-#ifdef WOLFSSL_PUBLIC_ECC_ADD_DBL
+#ifdef CI_PUBLIC_ECC_ADD_DBL
 /* Add two projective EC points together.
  * (pX, pY, pZ) + (qX, qY, qZ) = (rX, rY, rZ)
  *
@@ -51590,7 +51590,7 @@ int sp_ecc_proj_add_point_384(mp_int* pX, mp_int* pY, mp_int* pZ,
                               mp_int* qX, mp_int* qY, mp_int* qZ,
                               mp_int* rX, mp_int* rY, mp_int* rZ)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* tmp = NULL;
     sp_point_384* p = NULL;
 #else
@@ -51603,7 +51603,7 @@ int sp_ecc_proj_add_point_384(mp_int* pX, mp_int* pY, mp_int* pZ,
     word32 cpuid_flags = cpuid_get_flags();
 #endif
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         p = (sp_point_384*)XMALLOC(sizeof(sp_point_384) * 2, NULL,
                                          DYNAMIC_TYPE_ECC);
@@ -51651,7 +51651,7 @@ int sp_ecc_proj_add_point_384(mp_int* pX, mp_int* pY, mp_int* pZ,
         err = sp_384_to_mp(p->z, rZ);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (tmp != NULL)
         XFREE(tmp, NULL, DYNAMIC_TYPE_ECC);
     if (p != NULL)
@@ -51675,7 +51675,7 @@ int sp_ecc_proj_add_point_384(mp_int* pX, mp_int* pY, mp_int* pZ,
 int sp_ecc_proj_dbl_point_384(mp_int* pX, mp_int* pY, mp_int* pZ,
                               mp_int* rX, mp_int* rY, mp_int* rZ)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* tmp = NULL;
     sp_point_384* p = NULL;
 #else
@@ -51687,7 +51687,7 @@ int sp_ecc_proj_dbl_point_384(mp_int* pX, mp_int* pY, mp_int* pZ,
     word32 cpuid_flags = cpuid_get_flags();
 #endif
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         p = (sp_point_384*)XMALLOC(sizeof(sp_point_384), NULL,
                                          DYNAMIC_TYPE_ECC);
@@ -51727,7 +51727,7 @@ int sp_ecc_proj_dbl_point_384(mp_int* pX, mp_int* pY, mp_int* pZ,
         err = sp_384_to_mp(p->z, rZ);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (tmp != NULL)
         XFREE(tmp, NULL, DYNAMIC_TYPE_ECC);
     if (p != NULL)
@@ -51747,7 +51747,7 @@ int sp_ecc_proj_dbl_point_384(mp_int* pX, mp_int* pY, mp_int* pZ,
  */
 int sp_ecc_map_384(mp_int* pX, mp_int* pY, mp_int* pZ)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* tmp = NULL;
     sp_point_384* p = NULL;
 #else
@@ -51760,7 +51760,7 @@ int sp_ecc_map_384(mp_int* pX, mp_int* pY, mp_int* pZ)
     word32 cpuid_flags = cpuid_get_flags();
 #endif
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         p = (sp_point_384*)XMALLOC(sizeof(sp_point_384), NULL,
                                          DYNAMIC_TYPE_ECC);
@@ -51799,7 +51799,7 @@ int sp_ecc_map_384(mp_int* pX, mp_int* pY, mp_int* pZ)
         err = sp_384_to_mp(p->z, pZ);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (tmp != NULL)
         XFREE(tmp, NULL, DYNAMIC_TYPE_ECC);
     if (p != NULL)
@@ -51808,7 +51808,7 @@ int sp_ecc_map_384(mp_int* pX, mp_int* pY, mp_int* pZ)
 
     return err;
 }
-#endif /* WOLFSSL_PUBLIC_ECC_ADD_DBL */
+#endif /* CI_PUBLIC_ECC_ADD_DBL */
 #ifdef HAVE_COMP_KEY
 /* Find the square root of a number mod the prime of the curve.
  *
@@ -51817,7 +51817,7 @@ int sp_ecc_map_384(mp_int* pX, mp_int* pY, mp_int* pZ)
  */
 static int sp_384_mont_sqrt_6(sp_digit* y)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* t1 = NULL;
 #else
     sp_digit t1[5 * 2 * 6];
@@ -51831,7 +51831,7 @@ static int sp_384_mont_sqrt_6(sp_digit* y)
     word32 cpuid_flags = cpuid_get_flags();
 #endif
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t1 = (sp_digit*)XMALLOC(sizeof(sp_digit) * 5 * 2 * 6, NULL, DYNAMIC_TYPE_ECC);
     if (t1 == NULL)
         err = MEMORY_E;
@@ -51960,7 +51960,7 @@ static int sp_384_mont_sqrt_6(sp_digit* y)
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t1 != NULL)
         XFREE(t1, NULL, DYNAMIC_TYPE_ECC);
 #endif
@@ -51978,7 +51978,7 @@ static int sp_384_mont_sqrt_6(sp_digit* y)
  */
 int sp_ecc_uncompress_384(mp_int* xm, int odd, mp_int* ym)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* x = NULL;
 #else
     sp_digit x[4 * 6];
@@ -51989,7 +51989,7 @@ int sp_ecc_uncompress_384(mp_int* xm, int odd, mp_int* ym)
     word32 cpuid_flags = cpuid_get_flags();
 #endif
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     x = (sp_digit*)XMALLOC(sizeof(sp_digit) * 4 * 6, NULL, DYNAMIC_TYPE_ECC);
     if (x == NULL)
         err = MEMORY_E;
@@ -52036,7 +52036,7 @@ int sp_ecc_uncompress_384(mp_int* xm, int odd, mp_int* ym)
         err = sp_384_to_mp(y, ym);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (x != NULL)
         XFREE(x, NULL, DYNAMIC_TYPE_ECC);
 #endif
@@ -52044,8 +52044,8 @@ int sp_ecc_uncompress_384(mp_int* xm, int odd, mp_int* ym)
     return err;
 }
 #endif
-#endif /* WOLFSSL_SP_384 */
-#ifdef WOLFSSL_SP_521
+#endif /* CI_SP_384 */
+#ifdef CI_SP_521
 
 /* Point structure to use. */
 typedef struct sp_point_521 {
@@ -52073,7 +52073,7 @@ static const sp_digit p521_norm_mod[9] = {
 };
 /* The Montgomery multiplier for modulus of the curve P521. */
 static sp_digit p521_mp_mod = 0x0000000000000001;
-#if defined(WOLFSSL_VALIDATE_ECC_KEYGEN) || defined(HAVE_ECC_SIGN) || \
+#if defined(CI_VALIDATE_ECC_KEYGEN) || defined(HAVE_ECC_SIGN) || \
                                             defined(HAVE_ECC_VERIFY)
 /* The order of the curve P521. */
 static const sp_digit p521_order[9] = {
@@ -52100,7 +52100,7 @@ static const sp_digit p521_norm_order[9] = {
 /* The Montgomery multiplier for order of the curve P521. */
 static sp_digit p521_mp_order = 0x1d2f5ccd79a995c7L;
 #endif
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /* The base point of curve P521. */
 static const sp_point_521 p521_base = {
     /* X ordinate */
@@ -52130,7 +52130,7 @@ static const sp_point_521 p521_base = {
     /* infinity */
     0
 };
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 #if defined(HAVE_ECC_CHECK_KEY) || defined(HAVE_COMP_KEY)
 static const sp_digit p521_b[9] = {
     0xef451fd46b503f00L,0x3573df883d2c34f1L,0x1652c0bd3bb1bf07L,
@@ -52419,7 +52419,7 @@ extern void sp_521_mont_sqr_9(sp_digit* r, const sp_digit* a, const sp_digit* m,
 #ifdef __cplusplus
 }
 #endif
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
 /* Square the Montgomery form number a number of times. (r = a ^ n mod m)
  *
  * r   Result of squaring.
@@ -52437,15 +52437,15 @@ SP_NOINLINE static void sp_521_mont_sqr_n_9(sp_digit* r,
     }
 }
 
-#endif /* !WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_SMALL
+#endif /* !CI_SP_SMALL */
+#ifdef CI_SP_SMALL
 /* Mod-2 for the P521 curve. */
 static const uint64_t p521_mod_minus_2[9] = {
     0xfffffffffffffffdU,0xffffffffffffffffU,0xffffffffffffffffU,
     0xffffffffffffffffU,0xffffffffffffffffU,0xffffffffffffffffU,
     0xffffffffffffffffU,0xffffffffffffffffU,0x00000000000001ffU
 };
-#endif /* !WOLFSSL_SP_SMALL */
+#endif /* !CI_SP_SMALL */
 
 /* Invert the number, in Montgomery form, modulo the modulus (prime) of the
  * P521 curve. (r = 1 / a mod m)
@@ -52456,7 +52456,7 @@ static const uint64_t p521_mod_minus_2[9] = {
  */
 static void sp_521_mont_inv_9(sp_digit* r, const sp_digit* a, sp_digit* td)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     sp_digit* t = td;
     int i;
 
@@ -52525,7 +52525,7 @@ static void sp_521_mont_inv_9(sp_digit* r, const sp_digit* a, sp_digit* td)
     /* 0x1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd */
     sp_521_mont_mul_9(r, t1, a, p521_mod, p521_mp_mod);
 
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 }
 
 #ifdef __cplusplus
@@ -52698,7 +52698,7 @@ static void sp_521_proj_point_dbl_9(sp_point_521* r, const sp_point_521* p,
     sp_521_mont_sub_9(y, y, t2, p521_mod);
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_521_proj_point_dbl_9_ctx {
     int state;
     sp_digit* t1;
@@ -52838,7 +52838,7 @@ static int sp_521_proj_point_dbl_9_nb(sp_ecc_ctx_t* sp_ctx, sp_point_521* r,
 
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 /* Double the Montgomery form projective point p a number of times.
  *
  * r  Result of repeated doubling of point.
@@ -52868,7 +52868,7 @@ static void sp_521_proj_point_dbl_n_9(sp_point_521* p, int i,
     /* W = Z^4 */
     sp_521_mont_sqr_9(w, z, p521_mod, p521_mp_mod);
     sp_521_mont_sqr_9(w, w, p521_mod, p521_mp_mod);
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
     while (--n > 0)
 #else
     while (--n >= 0)
@@ -52892,7 +52892,7 @@ static void sp_521_proj_point_dbl_n_9(sp_point_521* p, int i,
         sp_521_mont_mul_9(z, z, y, p521_mod, p521_mp_mod);
         /* t1 = Y^4 */
         sp_521_mont_sqr_9(t1, t1, p521_mod, p521_mp_mod);
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
         if (n != 0)
 #endif
         {
@@ -52903,7 +52903,7 @@ static void sp_521_proj_point_dbl_n_9(sp_point_521* p, int i,
         sp_521_mont_mul_9(y, b, a, p521_mod, p521_mp_mod);
         sp_521_mont_sub_9(y, y, t1, p521_mod);
     }
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
     /* A = 3*(X^2 - W) */
     sp_521_mont_sqr_9(t1, x, p521_mod, p521_mp_mod);
     sp_521_mont_sub_9(t1, t1, w, p521_mod);
@@ -52925,7 +52925,7 @@ static void sp_521_proj_point_dbl_n_9(sp_point_521* p, int i,
     /* y = 2*A*(B - X) - Y^4 */
     sp_521_mont_mul_9(y, b, a, p521_mod, p521_mp_mod);
     sp_521_mont_sub_9(y, y, t1, p521_mod);
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
     /* Y = Y/2 */
     sp_521_mont_div2_9(y, y, p521_mod);
 }
@@ -53043,7 +53043,7 @@ static void sp_521_proj_point_add_9(sp_point_521* r,
     }
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_521_proj_point_add_9_ctx {
     int state;
     sp_521_proj_point_dbl_9_ctx dbl_ctx;
@@ -53245,7 +53245,7 @@ static int sp_521_proj_point_add_9_nb(sp_ecc_ctx_t* sp_ctx, sp_point_521* r,
     }
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 
 /* Double the Montgomery form projective point p a number of times.
  *
@@ -53505,7 +53505,7 @@ extern void sp_521_get_point_33_avx2_9(sp_point_521* r, const sp_point_521* tabl
 static int sp_521_ecc_mulmod_win_add_sub_9(sp_point_521* r, const sp_point_521* g,
         const sp_digit* k, int map, int ct, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_521* t = NULL;
     sp_digit* tmp = NULL;
 #else
@@ -53523,7 +53523,7 @@ static int sp_521_ecc_mulmod_win_add_sub_9(sp_point_521* r, const sp_point_521* 
     (void)ct;
     (void)heap;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t = (sp_point_521*)XMALLOC(sizeof(sp_point_521) *
         (33+2), heap, DYNAMIC_TYPE_ECC);
     if (t == NULL)
@@ -53619,7 +53619,7 @@ static int sp_521_ecc_mulmod_win_add_sub_9(sp_point_521* r, const sp_point_521* 
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
     if (tmp != NULL)
@@ -53645,7 +53645,7 @@ extern void sp_521_mont_sqr_avx2_9(sp_digit* r, const sp_digit* a, const sp_digi
 #ifdef __cplusplus
 }
 #endif
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
 /* Square the Montgomery form number a number of times. (r = a ^ n mod m)
  *
  * r   Result of squaring.
@@ -53663,7 +53663,7 @@ SP_NOINLINE static void sp_521_mont_sqr_n_avx2_9(sp_digit* r,
     }
 }
 
-#endif /* !WOLFSSL_SP_SMALL */
+#endif /* !CI_SP_SMALL */
 
 /* Invert the number, in Montgomery form, modulo the modulus (prime) of the
  * P521 curve. (r = 1 / a mod m)
@@ -53674,7 +53674,7 @@ SP_NOINLINE static void sp_521_mont_sqr_n_avx2_9(sp_digit* r,
  */
 static void sp_521_mont_inv_avx2_9(sp_digit* r, const sp_digit* a, sp_digit* td)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     sp_digit* t = td;
     int i;
 
@@ -53743,7 +53743,7 @@ static void sp_521_mont_inv_avx2_9(sp_digit* r, const sp_digit* a, sp_digit* td)
     /* 0x1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd */
     sp_521_mont_mul_avx2_9(r, t1, a, p521_mod, p521_mp_mod);
 
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 }
 
 #ifdef __cplusplus
@@ -53874,7 +53874,7 @@ static void sp_521_proj_point_dbl_avx2_9(sp_point_521* r, const sp_point_521* p,
     sp_521_mont_sub_avx2_9(y, y, t2, p521_mod);
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_521_proj_point_dbl_avx2_9_ctx {
     int state;
     sp_digit* t1;
@@ -54014,7 +54014,7 @@ static int sp_521_proj_point_dbl_avx2_9_nb(sp_ecc_ctx_t* sp_ctx, sp_point_521* r
 
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 /* Double the Montgomery form projective point p a number of times.
  *
  * r  Result of repeated doubling of point.
@@ -54044,7 +54044,7 @@ static void sp_521_proj_point_dbl_n_avx2_9(sp_point_521* p, int i,
     /* W = Z^4 */
     sp_521_mont_sqr_avx2_9(w, z, p521_mod, p521_mp_mod);
     sp_521_mont_sqr_avx2_9(w, w, p521_mod, p521_mp_mod);
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
     while (--n > 0)
 #else
     while (--n >= 0)
@@ -54068,7 +54068,7 @@ static void sp_521_proj_point_dbl_n_avx2_9(sp_point_521* p, int i,
         sp_521_mont_mul_avx2_9(z, z, y, p521_mod, p521_mp_mod);
         /* t1 = Y^4 */
         sp_521_mont_sqr_avx2_9(t1, t1, p521_mod, p521_mp_mod);
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
         if (n != 0)
 #endif
         {
@@ -54079,7 +54079,7 @@ static void sp_521_proj_point_dbl_n_avx2_9(sp_point_521* p, int i,
         sp_521_mont_mul_avx2_9(y, b, a, p521_mod, p521_mp_mod);
         sp_521_mont_sub_avx2_9(y, y, t1, p521_mod);
     }
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
     /* A = 3*(X^2 - W) */
     sp_521_mont_sqr_avx2_9(t1, x, p521_mod, p521_mp_mod);
     sp_521_mont_sub_avx2_9(t1, t1, w, p521_mod);
@@ -54101,7 +54101,7 @@ static void sp_521_proj_point_dbl_n_avx2_9(sp_point_521* p, int i,
     /* y = 2*A*(B - X) - Y^4 */
     sp_521_mont_mul_avx2_9(y, b, a, p521_mod, p521_mp_mod);
     sp_521_mont_sub_avx2_9(y, y, t1, p521_mod);
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
     /* Y = Y/2 */
     sp_521_mont_div2_avx2_9(y, y, p521_mod);
 }
@@ -54193,7 +54193,7 @@ static void sp_521_proj_point_add_avx2_9(sp_point_521* r,
     }
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_521_proj_point_add_avx2_9_ctx {
     int state;
     sp_521_proj_point_dbl_avx2_9_ctx dbl_ctx;
@@ -54395,7 +54395,7 @@ static int sp_521_proj_point_add_avx2_9_nb(sp_ecc_ctx_t* sp_ctx, sp_point_521* r
     }
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 
 /* Double the Montgomery form projective point p a number of times.
  *
@@ -54570,7 +54570,7 @@ static void sp_521_proj_point_add_sub_avx2_9(sp_point_521* ra,
 static int sp_521_ecc_mulmod_win_add_sub_avx2_9(sp_point_521* r, const sp_point_521* g,
         const sp_digit* k, int map, int ct, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_521* t = NULL;
     sp_digit* tmp = NULL;
 #else
@@ -54588,7 +54588,7 @@ static int sp_521_ecc_mulmod_win_add_sub_avx2_9(sp_point_521* r, const sp_point_
     (void)ct;
     (void)heap;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t = (sp_point_521*)XMALLOC(sizeof(sp_point_521) *
         (33+2), heap, DYNAMIC_TYPE_ECC);
     if (t == NULL)
@@ -54684,7 +54684,7 @@ static int sp_521_ecc_mulmod_win_add_sub_avx2_9(sp_point_521* r, const sp_point_
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
     if (tmp != NULL)
@@ -54701,8 +54701,8 @@ typedef struct sp_table_entry_521 {
     sp_digit y[9];
 } sp_table_entry_521;
 
-#if defined(FP_ECC) || defined(WOLFSSL_SP_SMALL)
-#endif /* FP_ECC | WOLFSSL_SP_SMALL */
+#if defined(FP_ECC) || defined(CI_SP_SMALL)
+#endif /* FP_ECC | CI_SP_SMALL */
 /* Add two Montgomery form projective points. The second point has a q value of
  * one.
  * Only the first point can be the same pointer as the result point.
@@ -54821,7 +54821,7 @@ static void sp_521_proj_to_affine_9(sp_point_521* a, sp_digit* t)
 static int sp_521_gen_stripe_table_9(const sp_point_521* a,
         sp_table_entry_521* table, sp_digit* tmp, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_521* t = NULL;
 #else
     sp_point_521 t[3];
@@ -54834,7 +54834,7 @@ static int sp_521_gen_stripe_table_9(const sp_point_521* a,
 
     (void)heap;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t = (sp_point_521*)XMALLOC(sizeof(sp_point_521) * 3, heap,
                                      DYNAMIC_TYPE_ECC);
     if (t == NULL)
@@ -54889,7 +54889,7 @@ static int sp_521_gen_stripe_table_9(const sp_point_521* a,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
 #endif
@@ -54898,7 +54898,7 @@ static int sp_521_gen_stripe_table_9(const sp_point_521* a,
 }
 
 #endif /* FP_ECC */
-#if defined(FP_ECC) || defined(WOLFSSL_SP_SMALL)
+#if defined(FP_ECC) || defined(CI_SP_SMALL)
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -54933,7 +54933,7 @@ static int sp_521_ecc_mulmod_stripe_9(sp_point_521* r, const sp_point_521* g,
         const sp_table_entry_521* table, const sp_digit* k, int map,
         int ct, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_521* rt = NULL;
     sp_digit* t = NULL;
 #else
@@ -54953,7 +54953,7 @@ static int sp_521_ecc_mulmod_stripe_9(sp_point_521* r, const sp_point_521* g,
     (void)heap;
 
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     rt = (sp_point_521*)XMALLOC(sizeof(sp_point_521) * 2, heap,
                                       DYNAMIC_TYPE_ECC);
     if (rt == NULL)
@@ -55019,7 +55019,7 @@ static int sp_521_ecc_mulmod_stripe_9(sp_point_521* r, const sp_point_521* g,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
     if (rt != NULL)
@@ -55029,7 +55029,7 @@ static int sp_521_ecc_mulmod_stripe_9(sp_point_521* r, const sp_point_521* g,
     return err;
 }
 
-#endif /* FP_ECC | WOLFSSL_SP_SMALL */
+#endif /* FP_ECC | CI_SP_SMALL */
 #ifdef FP_ECC
 #ifndef FP_ENTRIES
     #define FP_ENTRIES 16
@@ -55057,10 +55057,10 @@ static THREAD_LS_T int sp_cache_521_last = -1;
 static THREAD_LS_T int sp_cache_521_inited = 0;
 
 #ifndef HAVE_THREAD_LS
-    #ifndef WOLFSSL_MUTEX_INITIALIZER
+    #ifndef CI_MUTEX_INITIALIZER
     static volatile int initCacheMutex_521 = 0;
     #endif
-    static wolfSSL_Mutex sp_cache_521_lock WOLFSSL_MUTEX_INITIALIZER_CLAUSE(sp_cache_521_lock);
+    static cI_Mutex sp_cache_521_lock CI_MUTEX_INITIALIZER_CLAUSE(sp_cache_521_lock);
 #endif
 
 /* Get the cache entry for the point.
@@ -55142,7 +55142,7 @@ static int sp_521_ecc_mulmod_9(sp_point_521* r, const sp_point_521* g,
 #ifndef FP_ECC
     return sp_521_ecc_mulmod_win_add_sub_9(r, g, k, map, ct, heap);
 #else
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* tmp;
 #else
     sp_digit tmp[2 * 9 * 6];
@@ -55150,7 +55150,7 @@ static int sp_521_ecc_mulmod_9(sp_point_521* r, const sp_point_521* g,
     sp_cache_521_t* cache;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     tmp = (sp_digit*)XMALLOC(sizeof(sp_digit) * 2 * 9 * 6, heap, DYNAMIC_TYPE_ECC);
     if (tmp == NULL) {
         err = MEMORY_E;
@@ -55158,7 +55158,7 @@ static int sp_521_ecc_mulmod_9(sp_point_521* r, const sp_point_521* g,
 #endif
 #ifndef HAVE_THREAD_LS
     if (err == MP_OKAY) {
-        #ifndef WOLFSSL_MUTEX_INITIALIZER
+        #ifndef CI_MUTEX_INITIALIZER
         if (initCacheMutex_521 == 0) {
             wc_InitMutex(&sp_cache_521_lock);
             initCacheMutex_521 = 1;
@@ -55188,7 +55188,7 @@ static int sp_521_ecc_mulmod_9(sp_point_521* r, const sp_point_521* g,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     XFREE(tmp, heap, DYNAMIC_TYPE_ECC);
 #endif
     return err;
@@ -55196,8 +55196,8 @@ static int sp_521_ecc_mulmod_9(sp_point_521* r, const sp_point_521* g,
 }
 
 #ifdef HAVE_INTEL_AVX2
-#if defined(FP_ECC) || defined(WOLFSSL_SP_SMALL)
-#endif /* FP_ECC | WOLFSSL_SP_SMALL */
+#if defined(FP_ECC) || defined(CI_SP_SMALL)
+#endif /* FP_ECC | CI_SP_SMALL */
 /* Add two Montgomery form projective points. The second point has a q value of
  * one.
  * Only the first point can be the same pointer as the result point.
@@ -55316,7 +55316,7 @@ static void sp_521_proj_to_affine_avx2_9(sp_point_521* a, sp_digit* t)
 static int sp_521_gen_stripe_table_avx2_9(const sp_point_521* a,
         sp_table_entry_521* table, sp_digit* tmp, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_521* t = NULL;
 #else
     sp_point_521 t[3];
@@ -55329,7 +55329,7 @@ static int sp_521_gen_stripe_table_avx2_9(const sp_point_521* a,
 
     (void)heap;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t = (sp_point_521*)XMALLOC(sizeof(sp_point_521) * 3, heap,
                                      DYNAMIC_TYPE_ECC);
     if (t == NULL)
@@ -55384,7 +55384,7 @@ static int sp_521_gen_stripe_table_avx2_9(const sp_point_521* a,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
 #endif
@@ -55393,7 +55393,7 @@ static int sp_521_gen_stripe_table_avx2_9(const sp_point_521* a,
 }
 
 #endif /* FP_ECC */
-#if defined(FP_ECC) || defined(WOLFSSL_SP_SMALL)
+#if defined(FP_ECC) || defined(CI_SP_SMALL)
 /* Multiply the point by the scalar and return the result.
  * If map is true then convert result to affine coordinates.
  *
@@ -55414,7 +55414,7 @@ static int sp_521_ecc_mulmod_stripe_avx2_9(sp_point_521* r, const sp_point_521* 
         const sp_table_entry_521* table, const sp_digit* k, int map,
         int ct, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_521* rt = NULL;
     sp_digit* t = NULL;
 #else
@@ -55434,7 +55434,7 @@ static int sp_521_ecc_mulmod_stripe_avx2_9(sp_point_521* r, const sp_point_521* 
     (void)heap;
 
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     rt = (sp_point_521*)XMALLOC(sizeof(sp_point_521) * 2, heap,
                                       DYNAMIC_TYPE_ECC);
     if (rt == NULL)
@@ -55500,7 +55500,7 @@ static int sp_521_ecc_mulmod_stripe_avx2_9(sp_point_521* r, const sp_point_521* 
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
     if (rt != NULL)
@@ -55510,7 +55510,7 @@ static int sp_521_ecc_mulmod_stripe_avx2_9(sp_point_521* r, const sp_point_521* 
     return err;
 }
 
-#endif /* FP_ECC | WOLFSSL_SP_SMALL */
+#endif /* FP_ECC | CI_SP_SMALL */
 /* Multiply the base point of P521 by the scalar and return the result.
  * If map is true then convert result to affine coordinates.
  *
@@ -55528,7 +55528,7 @@ static int sp_521_ecc_mulmod_avx2_9(sp_point_521* r, const sp_point_521* g,
 #ifndef FP_ECC
     return sp_521_ecc_mulmod_win_add_sub_avx2_9(r, g, k, map, ct, heap);
 #else
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* tmp;
 #else
     sp_digit tmp[2 * 9 * 6];
@@ -55536,7 +55536,7 @@ static int sp_521_ecc_mulmod_avx2_9(sp_point_521* r, const sp_point_521* g,
     sp_cache_521_t* cache;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     tmp = (sp_digit*)XMALLOC(sizeof(sp_digit) * 2 * 9 * 6, heap, DYNAMIC_TYPE_ECC);
     if (tmp == NULL) {
         err = MEMORY_E;
@@ -55544,7 +55544,7 @@ static int sp_521_ecc_mulmod_avx2_9(sp_point_521* r, const sp_point_521* g,
 #endif
 #ifndef HAVE_THREAD_LS
     if (err == MP_OKAY) {
-        #ifndef WOLFSSL_MUTEX_INITIALIZER
+        #ifndef CI_MUTEX_INITIALIZER
         if (initCacheMutex_521 == 0) {
             wc_InitMutex(&sp_cache_521_lock);
             initCacheMutex_521 = 1;
@@ -55574,7 +55574,7 @@ static int sp_521_ecc_mulmod_avx2_9(sp_point_521* r, const sp_point_521* g,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     XFREE(tmp, heap, DYNAMIC_TYPE_ECC);
 #endif
     return err;
@@ -55595,7 +55595,7 @@ static int sp_521_ecc_mulmod_avx2_9(sp_point_521* r, const sp_point_521* g,
 int sp_ecc_mulmod_521(const mp_int* km, const ecc_point* gm, ecc_point* r,
         int map, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_521* point = NULL;
     sp_digit* k = NULL;
 #else
@@ -55607,7 +55607,7 @@ int sp_ecc_mulmod_521(const mp_int* km, const ecc_point* gm, ecc_point* r,
     word32 cpuid_flags = cpuid_get_flags();
 #endif
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     point = (sp_point_521*)XMALLOC(sizeof(sp_point_521), heap,
                                          DYNAMIC_TYPE_ECC);
     if (point == NULL)
@@ -55635,7 +55635,7 @@ int sp_ecc_mulmod_521(const mp_int* km, const ecc_point* gm, ecc_point* r,
         err = sp_521_point_to_ecc_point_9(point, r);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point != NULL)
@@ -55660,7 +55660,7 @@ int sp_ecc_mulmod_521(const mp_int* km, const ecc_point* gm, ecc_point* r,
 int sp_ecc_mulmod_add_521(const mp_int* km, const ecc_point* gm,
     const ecc_point* am, int inMont, ecc_point* r, int map, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_521* point = NULL;
     sp_digit* k = NULL;
 #else
@@ -55674,7 +55674,7 @@ int sp_ecc_mulmod_add_521(const mp_int* km, const ecc_point* gm,
     word32 cpuid_flags = cpuid_get_flags();
 #endif
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     point = (sp_point_521*)XMALLOC(sizeof(sp_point_521) * 2, heap,
                                          DYNAMIC_TYPE_ECC);
     if (point == NULL)
@@ -55733,7 +55733,7 @@ int sp_ecc_mulmod_add_521(const mp_int* km, const ecc_point* gm,
         err = sp_521_point_to_ecc_point_9(point, r);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point != NULL)
@@ -55743,7 +55743,7 @@ int sp_ecc_mulmod_add_521(const mp_int* km, const ecc_point* gm,
     return err;
 }
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /* Striping precomputation table.
  * 6 points combined into a table of 64 points.
  * Distance of 87 between points.
@@ -56241,7 +56241,7 @@ static int sp_521_ecc_mulmod_base_avx2_9(sp_point_521* r, const sp_digit* k,
 }
 
 #endif /* HAVE_INTEL_AVX2 */
-#else /* WOLFSSL_SP_SMALL */
+#else /* CI_SP_SMALL */
 /* The index into pre-computation table to use. */
 static const uint8_t recode_index_9_7[130] = {
      0,  1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15,
@@ -90175,7 +90175,7 @@ static int sp_521_ecc_mulmod_add_only_9(sp_point_521* r, const sp_point_521* g,
         const sp_table_entry_521* table, const sp_digit* k, int map,
         int ct, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_521* rt = NULL;
     sp_digit* tmp = NULL;
 #else
@@ -90193,7 +90193,7 @@ static int sp_521_ecc_mulmod_add_only_9(sp_point_521* r, const sp_point_521* g,
     (void)heap;
 
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     rt = (sp_point_521*)XMALLOC(sizeof(sp_point_521) * 2, heap,
                                      DYNAMIC_TYPE_ECC);
     if (rt == NULL)
@@ -90254,16 +90254,16 @@ static int sp_521_ecc_mulmod_add_only_9(sp_point_521* r, const sp_point_521* g,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (tmp != NULL)
 #endif
     {
         ForceZero(tmp, sizeof(sp_digit) * 2 * 9 * 6);
-    #ifdef WOLFSSL_SP_SMALL_STACK
+    #ifdef CI_SP_SMALL_STACK
         XFREE(tmp, heap, DYNAMIC_TYPE_ECC);
     #endif
     }
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (rt != NULL)
         XFREE(rt, heap, DYNAMIC_TYPE_ECC);
 #endif
@@ -90309,7 +90309,7 @@ static int sp_521_ecc_mulmod_add_only_avx2_9(sp_point_521* r, const sp_point_521
         const sp_table_entry_521* table, const sp_digit* k, int map,
         int ct, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_521* rt = NULL;
     sp_digit* tmp = NULL;
 #else
@@ -90327,7 +90327,7 @@ static int sp_521_ecc_mulmod_add_only_avx2_9(sp_point_521* r, const sp_point_521
     (void)heap;
 
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     rt = (sp_point_521*)XMALLOC(sizeof(sp_point_521) * 2, heap,
                                      DYNAMIC_TYPE_ECC);
     if (rt == NULL)
@@ -90388,16 +90388,16 @@ static int sp_521_ecc_mulmod_add_only_avx2_9(sp_point_521* r, const sp_point_521
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (tmp != NULL)
 #endif
     {
         ForceZero(tmp, sizeof(sp_digit) * 2 * 9 * 6);
-    #ifdef WOLFSSL_SP_SMALL_STACK
+    #ifdef CI_SP_SMALL_STACK
         XFREE(tmp, heap, DYNAMIC_TYPE_ECC);
     #endif
     }
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (rt != NULL)
         XFREE(rt, heap, DYNAMIC_TYPE_ECC);
 #endif
@@ -90423,7 +90423,7 @@ static int sp_521_ecc_mulmod_base_avx2_9(sp_point_521* r, const sp_digit* k,
 }
 
 #endif /* HAVE_INTEL_AVX2 */
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 /* Multiply the base point of P521 by the scalar and return the result.
  * If map is true then convert result to affine coordinates.
  *
@@ -90435,7 +90435,7 @@ static int sp_521_ecc_mulmod_base_avx2_9(sp_point_521* r, const sp_digit* k,
  */
 int sp_ecc_mulmod_base_521(const mp_int* km, ecc_point* r, int map, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_521* point = NULL;
     sp_digit* k = NULL;
 #else
@@ -90447,7 +90447,7 @@ int sp_ecc_mulmod_base_521(const mp_int* km, ecc_point* r, int map, void* heap)
     word32 cpuid_flags = cpuid_get_flags();
 #endif
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     point = (sp_point_521*)XMALLOC(sizeof(sp_point_521), heap,
                                          DYNAMIC_TYPE_ECC);
     if (point == NULL)
@@ -90474,7 +90474,7 @@ int sp_ecc_mulmod_base_521(const mp_int* km, ecc_point* r, int map, void* heap)
         err = sp_521_point_to_ecc_point_9(point, r);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point != NULL)
@@ -90498,7 +90498,7 @@ int sp_ecc_mulmod_base_521(const mp_int* km, ecc_point* r, int map, void* heap)
 int sp_ecc_mulmod_base_add_521(const mp_int* km, const ecc_point* am,
         int inMont, ecc_point* r, int map, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_521* point = NULL;
     sp_digit* k = NULL;
 #else
@@ -90512,7 +90512,7 @@ int sp_ecc_mulmod_base_add_521(const mp_int* km, const ecc_point* am,
     word32 cpuid_flags = cpuid_get_flags();
 #endif
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     point = (sp_point_521*)XMALLOC(sizeof(sp_point_521) * 2, heap,
                                          DYNAMIC_TYPE_ECC);
     if (point == NULL)
@@ -90570,7 +90570,7 @@ int sp_ecc_mulmod_base_add_521(const mp_int* km, const ecc_point* am,
         err = sp_521_point_to_ecc_point_9(point, r);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point)
@@ -90580,9 +90580,9 @@ int sp_ecc_mulmod_base_add_521(const mp_int* km, const ecc_point* am,
     return err;
 }
 
-#if defined(WOLFSSL_VALIDATE_ECC_KEYGEN) || defined(HAVE_ECC_SIGN) || \
+#if defined(CI_VALIDATE_ECC_KEYGEN) || defined(HAVE_ECC_SIGN) || \
                                                         defined(HAVE_ECC_VERIFY)
-#endif /* WOLFSSL_VALIDATE_ECC_KEYGEN | HAVE_ECC_SIGN | HAVE_ECC_VERIFY */
+#endif /* CI_VALIDATE_ECC_KEYGEN | HAVE_ECC_SIGN | HAVE_ECC_VERIFY */
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -90665,18 +90665,18 @@ static int sp_521_ecc_gen_k_9(WC_RNG* rng, sp_digit* k)
  */
 int sp_ecc_make_key_521(WC_RNG* rng, mp_int* priv, ecc_point* pub, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_521* point = NULL;
     sp_digit* k = NULL;
 #else
-    #ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+    #ifdef CI_VALIDATE_ECC_KEYGEN
     sp_point_521 point[2];
     #else
     sp_point_521 point[1];
     #endif
     sp_digit k[9];
 #endif
-#ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+#ifdef CI_VALIDATE_ECC_KEYGEN
     sp_point_521* infinity = NULL;
 #endif
     int err = MP_OKAY;
@@ -90687,8 +90687,8 @@ int sp_ecc_make_key_521(WC_RNG* rng, mp_int* priv, ecc_point* pub, void* heap)
 
     (void)heap;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
-    #ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+#ifdef CI_SP_SMALL_STACK
+    #ifdef CI_VALIDATE_ECC_KEYGEN
     point = (sp_point_521*)XMALLOC(sizeof(sp_point_521) * 2, heap, DYNAMIC_TYPE_ECC);
     #else
     point = (sp_point_521*)XMALLOC(sizeof(sp_point_521), heap, DYNAMIC_TYPE_ECC);
@@ -90704,7 +90704,7 @@ int sp_ecc_make_key_521(WC_RNG* rng, mp_int* priv, ecc_point* pub, void* heap)
 #endif
 
     if (err == MP_OKAY) {
-    #ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+    #ifdef CI_VALIDATE_ECC_KEYGEN
         infinity = point + 1;
     #endif
 
@@ -90719,7 +90719,7 @@ int sp_ecc_make_key_521(WC_RNG* rng, mp_int* priv, ecc_point* pub, void* heap)
             err = sp_521_ecc_mulmod_base_9(point, k, 1, 1, NULL);
     }
 
-#ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+#ifdef CI_VALIDATE_ECC_KEYGEN
     if (err == MP_OKAY) {
 #ifdef HAVE_INTEL_AVX2
         if (IS_INTEL_BMI2(cpuid_flags) && IS_INTEL_ADX(cpuid_flags)) {
@@ -90744,7 +90744,7 @@ int sp_ecc_make_key_521(WC_RNG* rng, mp_int* priv, ecc_point* pub, void* heap)
         err = sp_521_point_to_ecc_point_9(point, pub);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point != NULL) {
@@ -90756,16 +90756,16 @@ int sp_ecc_make_key_521(WC_RNG* rng, mp_int* priv, ecc_point* pub, void* heap)
     return err;
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_ecc_key_gen_521_ctx {
     int state;
     sp_521_ecc_mulmod_9_ctx mulmod_ctx;
     sp_digit k[9];
-#ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+#ifdef CI_VALIDATE_ECC_KEYGEN
     sp_point_521  point[2];
 #else
     sp_point_521 point[1];
-#endif /* WOLFSSL_VALIDATE_ECC_KEYGEN */
+#endif /* CI_VALIDATE_ECC_KEYGEN */
 } sp_ecc_key_gen_521_ctx;
 
 int sp_ecc_make_key_521_nb(sp_ecc_ctx_t* sp_ctx, WC_RNG* rng, mp_int* priv,
@@ -90773,9 +90773,9 @@ int sp_ecc_make_key_521_nb(sp_ecc_ctx_t* sp_ctx, WC_RNG* rng, mp_int* priv,
 {
     int err = FP_WOULDBLOCK;
     sp_ecc_key_gen_521_ctx* ctx = (sp_ecc_key_gen_521_ctx*)sp_ctx->data;
-#ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+#ifdef CI_VALIDATE_ECC_KEYGEN
     sp_point_521* infinity = ctx->point + 1;
-#endif /* WOLFSSL_VALIDATE_ECC_KEYGEN */
+#endif /* CI_VALIDATE_ECC_KEYGEN */
 
     typedef char ctx_size_test[sizeof(sp_ecc_key_gen_521_ctx)
                                >= sizeof(*sp_ctx) ? -1 : 1];
@@ -90794,7 +90794,7 @@ int sp_ecc_make_key_521_nb(sp_ecc_ctx_t* sp_ctx, WC_RNG* rng, mp_int* priv,
                       ctx->point, ctx->k, 1, 1, heap);
             if (err == MP_OKAY) {
                 err = FP_WOULDBLOCK;
-            #ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+            #ifdef CI_VALIDATE_ECC_KEYGEN
                 XMEMSET(&ctx->mulmod_ctx, 0, sizeof(ctx->mulmod_ctx));
                 ctx->state = 2;
             #else
@@ -90802,7 +90802,7 @@ int sp_ecc_make_key_521_nb(sp_ecc_ctx_t* sp_ctx, WC_RNG* rng, mp_int* priv,
             #endif
             }
             break;
-    #ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+    #ifdef CI_VALIDATE_ECC_KEYGEN
         case 2:
             err = sp_521_ecc_mulmod_9_nb((sp_ecc_ctx_t*)&ctx->mulmod_ctx,
                       infinity, ctx->point, p521_order, 1, 1);
@@ -90817,7 +90817,7 @@ int sp_ecc_make_key_521_nb(sp_ecc_ctx_t* sp_ctx, WC_RNG* rng, mp_int* priv,
                 }
             }
             break;
-    #endif /* WOLFSSL_VALIDATE_ECC_KEYGEN */
+    #endif /* CI_VALIDATE_ECC_KEYGEN */
         case 3:
             err = sp_521_to_mp(ctx->k, priv);
             if (err == MP_OKAY) {
@@ -90832,7 +90832,7 @@ int sp_ecc_make_key_521_nb(sp_ecc_ctx_t* sp_ctx, WC_RNG* rng, mp_int* priv,
 
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 
 #ifdef HAVE_ECC_DHE
 #ifdef __cplusplus
@@ -90885,7 +90885,7 @@ static void sp_521_to_bin_9(sp_digit* r, byte* a)
 int sp_ecc_secret_gen_521(const mp_int* priv, const ecc_point* pub, byte* out,
                           word32* outLen, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_521* point = NULL;
     sp_digit* k = NULL;
 #else
@@ -90901,7 +90901,7 @@ int sp_ecc_secret_gen_521(const mp_int* priv, const ecc_point* pub, byte* out,
         err = BUFFER_E;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         point = (sp_point_521*)XMALLOC(sizeof(sp_point_521), heap,
                                          DYNAMIC_TYPE_ECC);
@@ -90931,7 +90931,7 @@ int sp_ecc_secret_gen_521(const mp_int* priv, const ecc_point* pub, byte* out,
         *outLen = 66;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point != NULL)
@@ -90941,7 +90941,7 @@ int sp_ecc_secret_gen_521(const mp_int* priv, const ecc_point* pub, byte* out,
     return err;
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_ecc_sec_gen_521_ctx {
     int state;
     union {
@@ -90989,7 +90989,7 @@ int sp_ecc_secret_gen_521_nb(sp_ecc_ctx_t* sp_ctx, const mp_int* priv,
 
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 #endif /* HAVE_ECC_DHE */
 
 #if defined(HAVE_ECC_SIGN) || defined(HAVE_ECC_VERIFY)
@@ -91094,7 +91094,7 @@ static WC_INLINE sp_digit div_521_word_9(sp_digit d1, sp_digit d0,
  */
 static void sp_521_mask_9(sp_digit* r, const sp_digit* a, sp_digit m)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     int i;
 
     for (i=0; i<9; i++) {
@@ -91209,8 +91209,8 @@ static void sp_521_mont_mul_order_9(sp_digit* r, const sp_digit* a, const sp_dig
     sp_521_mont_reduce_order_9(r, p521_order, p521_mp_order);
 }
 
-#if defined(HAVE_ECC_SIGN) || (defined(HAVE_ECC_VERIFY) && defined(WOLFSSL_SP_SMALL))
-#ifdef WOLFSSL_SP_SMALL
+#if defined(HAVE_ECC_SIGN) || (defined(HAVE_ECC_VERIFY) && defined(CI_SP_SMALL))
+#ifdef CI_SP_SMALL
 /* Order-2 for the P521 curve. */
 static const uint64_t p521_order_minus_2[9] = {
     0xbb6fb71e91386407U,0x3bb5c9b8899c47aeU,0x7fcc0148f709a5d0U,
@@ -91223,7 +91223,7 @@ static const uint64_t p521_order_low[5] = {
     0xbb6fb71e91386407U,0x3bb5c9b8899c47aeU,0x7fcc0148f709a5d0U,
     0x51868783bf2f966bU,0xfffffffffffffffaU
 };
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 
 /* Square number mod the order of P521 curve. (r = a * a mod order)
  *
@@ -91236,7 +91236,7 @@ static void sp_521_mont_sqr_order_9(sp_digit* r, const sp_digit* a)
     sp_521_mont_reduce_order_9(r, p521_order, p521_mp_order);
 }
 
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
 /* Square number mod the order of P521 curve a number of times.
  * (r = a ^ n mod order)
  *
@@ -91252,7 +91252,7 @@ static void sp_521_mont_sqr_n_order_9(sp_digit* r, const sp_digit* a, int n)
         sp_521_mont_sqr_order_9(r, r);
     }
 }
-#endif /* !WOLFSSL_SP_SMALL */
+#endif /* !CI_SP_SMALL */
 
 /* Invert the number, in Montgomery form, modulo the order of the P521 curve.
  * (r = 1 / a mod order)
@@ -91262,7 +91262,7 @@ static void sp_521_mont_sqr_n_order_9(sp_digit* r, const sp_digit* a, int n)
  * td  Temporary data.
  */
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_521_mont_inv_order_9_ctx {
     int state;
     int i;
@@ -91300,12 +91300,12 @@ static int sp_521_mont_inv_order_9_nb(sp_ecc_ctx_t* sp_ctx, sp_digit* r, const s
     }
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 
 static void sp_521_mont_inv_order_9(sp_digit* r, const sp_digit* a,
         sp_digit* td)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     sp_digit* t = td;
     int i;
 
@@ -91376,10 +91376,10 @@ static void sp_521_mont_inv_order_9(sp_digit* r, const sp_digit* a,
     }
     sp_521_mont_sqr_order_9(t2, t2);
     sp_521_mont_mul_order_9(r, t2, a);
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 }
 
-#endif /* HAVE_ECC_SIGN || (HAVE_ECC_VERIFY && WOLFSSL_SP_SMALL) */
+#endif /* HAVE_ECC_SIGN || (HAVE_ECC_VERIFY && CI_SP_SMALL) */
 #ifdef HAVE_INTEL_AVX2
 /* Multiply two number mod the order of P521 curve. (r = a * b mod order)
  *
@@ -91393,7 +91393,7 @@ static void sp_521_mont_mul_order_avx2_9(sp_digit* r, const sp_digit* a, const s
     sp_521_mont_reduce_order_avx2_9(r, p521_order, p521_mp_order);
 }
 
-#if defined(HAVE_ECC_SIGN) || (defined(HAVE_ECC_VERIFY) && defined(WOLFSSL_SP_SMALL))
+#if defined(HAVE_ECC_SIGN) || (defined(HAVE_ECC_VERIFY) && defined(CI_SP_SMALL))
 /* Square number mod the order of P521 curve. (r = a * a mod order)
  *
  * r  Result of the squaring.
@@ -91405,7 +91405,7 @@ static void sp_521_mont_sqr_order_avx2_9(sp_digit* r, const sp_digit* a)
     sp_521_mont_reduce_order_avx2_9(r, p521_order, p521_mp_order);
 }
 
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
 /* Square number mod the order of P521 curve a number of times.
  * (r = a ^ n mod order)
  *
@@ -91421,7 +91421,7 @@ static void sp_521_mont_sqr_n_order_avx2_9(sp_digit* r, const sp_digit* a, int n
         sp_521_mont_sqr_order_avx2_9(r, r);
     }
 }
-#endif /* !WOLFSSL_SP_SMALL */
+#endif /* !CI_SP_SMALL */
 
 /* Invert the number, in Montgomery form, modulo the order of the P521 curve.
  * (r = 1 / a mod order)
@@ -91431,7 +91431,7 @@ static void sp_521_mont_sqr_n_order_avx2_9(sp_digit* r, const sp_digit* a, int n
  * td  Temporary data.
  */
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_521_mont_inv_order_avx2_9_ctx {
     int state;
     int i;
@@ -91469,12 +91469,12 @@ static int sp_521_mont_inv_order_avx2_9_nb(sp_ecc_ctx_t* sp_ctx, sp_digit* r, co
     }
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 
 static void sp_521_mont_inv_order_avx2_9(sp_digit* r, const sp_digit* a,
         sp_digit* td)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     sp_digit* t = td;
     int i;
 
@@ -91545,10 +91545,10 @@ static void sp_521_mont_inv_order_avx2_9(sp_digit* r, const sp_digit* a,
     }
     sp_521_mont_sqr_order_avx2_9(t2, t2);
     sp_521_mont_mul_order_avx2_9(r, t2, a);
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 }
 
-#endif /* HAVE_ECC_SIGN || (HAVE_ECC_VERIFY && WOLFSSL_SP_SMALL) */
+#endif /* HAVE_ECC_SIGN || (HAVE_ECC_VERIFY && CI_SP_SMALL) */
 #endif /* HAVE_INTEL_AVX2 */
 #endif /* HAVE_ECC_SIGN | HAVE_ECC_VERIFY */
 #ifdef HAVE_ECC_SIGN
@@ -91650,7 +91650,7 @@ static int sp_521_calc_s_9(sp_digit* s, const sp_digit* r, sp_digit* k,
 int sp_ecc_sign_521(const byte* hash, word32 hashLen, WC_RNG* rng,
     const mp_int* priv, mp_int* rm, mp_int* sm, mp_int* km, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* e = NULL;
     sp_point_521* point = NULL;
 #else
@@ -91671,7 +91671,7 @@ int sp_ecc_sign_521(const byte* hash, word32 hashLen, WC_RNG* rng,
 
     (void)heap;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         point = (sp_point_521*)XMALLOC(sizeof(sp_point_521), heap,
                                              DYNAMIC_TYPE_ECC);
@@ -91744,7 +91744,7 @@ int sp_ecc_sign_521(const byte* hash, word32 hashLen, WC_RNG* rng,
                 }
             }
         }
-#ifdef WOLFSSL_ECDSA_SET_K_ONE_LOOP
+#ifdef CI_ECDSA_SET_K_ONE_LOOP
         i = 1;
 #endif
     }
@@ -91760,21 +91760,21 @@ int sp_ecc_sign_521(const byte* hash, word32 hashLen, WC_RNG* rng,
         err = sp_521_to_mp(s, sm);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (e != NULL)
 #endif
     {
         ForceZero(e, sizeof(sp_digit) * 7 * 2 * 9);
-    #ifdef WOLFSSL_SP_SMALL_STACK
+    #ifdef CI_SP_SMALL_STACK
         XFREE(e, heap, DYNAMIC_TYPE_ECC);
     #endif
     }
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (point != NULL)
 #endif
     {
         ForceZero(point, sizeof(sp_point_521));
-    #ifdef WOLFSSL_SP_SMALL_STACK
+    #ifdef CI_SP_SMALL_STACK
         XFREE(point, heap, DYNAMIC_TYPE_ECC);
     #endif
     }
@@ -91782,7 +91782,7 @@ int sp_ecc_sign_521(const byte* hash, word32 hashLen, WC_RNG* rng,
     return err;
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_ecc_sign_521_ctx {
     int state;
     union {
@@ -91913,7 +91913,7 @@ int sp_ecc_sign_521_nb(sp_ecc_ctx_t* sp_ctx, const byte* hash, word32 hashLen, W
             ctx->state = 10;
             break;
         }
-    #ifdef WOLFSSL_ECDSA_SET_K_ONE_LOOP
+    #ifdef CI_ECDSA_SET_K_ONE_LOOP
         ctx->i = 1;
     #endif
 
@@ -91946,10 +91946,10 @@ int sp_ecc_sign_521_nb(sp_ecc_ctx_t* sp_ctx, const byte* hash, word32 hashLen, W
 
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 #endif /* HAVE_ECC_SIGN */
 
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -92053,7 +92053,7 @@ static int sp_521_mod_inv_9(sp_digit* r, const sp_digit* a, const sp_digit* m)
     return MP_OKAY;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 
 /* Add point p1 into point p2. Handles p1 == p2 and result at infinity.
  *
@@ -92119,10 +92119,10 @@ static int sp_521_calc_vfy_point_9(sp_point_521* p1, sp_point_521* p2,
     word32 cpuid_flags = cpuid_get_flags();
 #endif
 
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
     err = sp_521_mod_inv_9(s, s, p521_order);
     if (err == MP_OKAY)
-#endif /* !WOLFSSL_SP_SMALL */
+#endif /* !CI_SP_SMALL */
     {
 #ifdef HAVE_INTEL_AVX2
         if (IS_INTEL_BMI2(cpuid_flags) && IS_INTEL_ADX(cpuid_flags)) {
@@ -92137,7 +92137,7 @@ static int sp_521_calc_vfy_point_9(sp_point_521* p1, sp_point_521* p2,
     }
     if (err == MP_OKAY) {
         sp_521_norm_9(s);
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 #ifdef HAVE_INTEL_AVX2
         if (IS_INTEL_BMI2(cpuid_flags) && IS_INTEL_ADX(cpuid_flags)) {
             sp_521_mont_inv_order_avx2_9(s, s, tmp);
@@ -92163,7 +92163,7 @@ static int sp_521_calc_vfy_point_9(sp_point_521* p1, sp_point_521* p2,
             sp_521_mont_mul_order_9(u1, u1, s);
             sp_521_mont_mul_order_9(u2, u2, s);
         }
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 #ifdef HAVE_INTEL_AVX2
         if (IS_INTEL_BMI2(cpuid_flags) && IS_INTEL_ADX(cpuid_flags)) {
             err = sp_521_ecc_mulmod_base_avx2_9(p1, u1, 0, 0, heap);
@@ -92220,7 +92220,7 @@ int sp_ecc_verify_521(const byte* hash, word32 hashLen, const mp_int* pX,
     const mp_int* pY, const mp_int* pZ, const mp_int* rm, const mp_int* sm,
     int* res, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* u1 = NULL;
     sp_point_521* p1 = NULL;
 #else
@@ -92238,7 +92238,7 @@ int sp_ecc_verify_521(const byte* hash, word32 hashLen, const mp_int* pX,
     word32 cpuid_flags = cpuid_get_flags();
 #endif
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         p1 = (sp_point_521*)XMALLOC(sizeof(sp_point_521) * 2, heap,
                                              DYNAMIC_TYPE_ECC);
@@ -92330,7 +92330,7 @@ int sp_ecc_verify_521(const byte* hash, word32 hashLen, const mp_int* pX,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (u1 != NULL)
         XFREE(u1, heap, DYNAMIC_TYPE_ECC);
     if (p1 != NULL)
@@ -92340,7 +92340,7 @@ int sp_ecc_verify_521(const byte* hash, word32 hashLen, const mp_int* pX,
     return err;
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_ecc_verify_521_ctx {
     int state;
     union {
@@ -92491,7 +92491,7 @@ int sp_ecc_verify_521_nb(sp_ecc_ctx_t* sp_ctx, const byte* hash,
 
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 #endif /* HAVE_ECC_VERIFY */
 
 #ifdef HAVE_ECC_CHECK_KEY
@@ -92505,7 +92505,7 @@ int sp_ecc_verify_521_nb(sp_ecc_ctx_t* sp_ctx, const byte* hash,
 static int sp_521_ecc_is_point_9(const sp_point_521* point,
     void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* t1 = NULL;
 #else
     sp_digit t1[9 * 4];
@@ -92513,7 +92513,7 @@ static int sp_521_ecc_is_point_9(const sp_point_521* point,
     sp_digit* t2 = NULL;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t1 = (sp_digit*)XMALLOC(sizeof(sp_digit) * 9 * 4, heap, DYNAMIC_TYPE_ECC);
     if (t1 == NULL)
         err = MEMORY_E;
@@ -92543,7 +92543,7 @@ static int sp_521_ecc_is_point_9(const sp_point_521* point,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t1 != NULL)
         XFREE(t1, heap, DYNAMIC_TYPE_ECC);
 #endif
@@ -92560,7 +92560,7 @@ static int sp_521_ecc_is_point_9(const sp_point_521* point,
  */
 int sp_ecc_is_point_521(const mp_int* pX, const mp_int* pY)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_521* pub = NULL;
 #else
     sp_point_521 pub[1];
@@ -92568,7 +92568,7 @@ int sp_ecc_is_point_521(const mp_int* pX, const mp_int* pY)
     const byte one[1] = { 1 };
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     pub = (sp_point_521*)XMALLOC(sizeof(sp_point_521), NULL,
                                        DYNAMIC_TYPE_ECC);
     if (pub == NULL)
@@ -92583,7 +92583,7 @@ int sp_ecc_is_point_521(const mp_int* pX, const mp_int* pY)
         err = sp_521_ecc_is_point_9(pub, NULL);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (pub != NULL)
         XFREE(pub, NULL, DYNAMIC_TYPE_ECC);
 #endif
@@ -92605,7 +92605,7 @@ int sp_ecc_is_point_521(const mp_int* pX, const mp_int* pY)
 int sp_ecc_check_key_521(const mp_int* pX, const mp_int* pY,
     const mp_int* privm, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* priv = NULL;
     sp_point_521* pub = NULL;
 #else
@@ -92629,7 +92629,7 @@ int sp_ecc_check_key_521(const mp_int* pX, const mp_int* pY,
         err = ECC_OUT_OF_RANGE_E;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         pub = (sp_point_521*)XMALLOC(sizeof(sp_point_521) * 2, heap,
                                            DYNAMIC_TYPE_ECC);
@@ -92705,7 +92705,7 @@ int sp_ecc_check_key_521(const mp_int* pX, const mp_int* pY,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (pub != NULL)
         XFREE(pub, heap, DYNAMIC_TYPE_ECC);
     if (priv != NULL)
@@ -92715,7 +92715,7 @@ int sp_ecc_check_key_521(const mp_int* pX, const mp_int* pY,
     return err;
 }
 #endif
-#ifdef WOLFSSL_PUBLIC_ECC_ADD_DBL
+#ifdef CI_PUBLIC_ECC_ADD_DBL
 /* Add two projective EC points together.
  * (pX, pY, pZ) + (qX, qY, qZ) = (rX, rY, rZ)
  *
@@ -92734,7 +92734,7 @@ int sp_ecc_proj_add_point_521(mp_int* pX, mp_int* pY, mp_int* pZ,
                               mp_int* qX, mp_int* qY, mp_int* qZ,
                               mp_int* rX, mp_int* rY, mp_int* rZ)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* tmp = NULL;
     sp_point_521* p = NULL;
 #else
@@ -92747,7 +92747,7 @@ int sp_ecc_proj_add_point_521(mp_int* pX, mp_int* pY, mp_int* pZ,
     word32 cpuid_flags = cpuid_get_flags();
 #endif
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         p = (sp_point_521*)XMALLOC(sizeof(sp_point_521) * 2, NULL,
                                          DYNAMIC_TYPE_ECC);
@@ -92795,7 +92795,7 @@ int sp_ecc_proj_add_point_521(mp_int* pX, mp_int* pY, mp_int* pZ,
         err = sp_521_to_mp(p->z, rZ);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (tmp != NULL)
         XFREE(tmp, NULL, DYNAMIC_TYPE_ECC);
     if (p != NULL)
@@ -92819,7 +92819,7 @@ int sp_ecc_proj_add_point_521(mp_int* pX, mp_int* pY, mp_int* pZ,
 int sp_ecc_proj_dbl_point_521(mp_int* pX, mp_int* pY, mp_int* pZ,
                               mp_int* rX, mp_int* rY, mp_int* rZ)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* tmp = NULL;
     sp_point_521* p = NULL;
 #else
@@ -92831,7 +92831,7 @@ int sp_ecc_proj_dbl_point_521(mp_int* pX, mp_int* pY, mp_int* pZ,
     word32 cpuid_flags = cpuid_get_flags();
 #endif
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         p = (sp_point_521*)XMALLOC(sizeof(sp_point_521), NULL,
                                          DYNAMIC_TYPE_ECC);
@@ -92871,7 +92871,7 @@ int sp_ecc_proj_dbl_point_521(mp_int* pX, mp_int* pY, mp_int* pZ,
         err = sp_521_to_mp(p->z, rZ);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (tmp != NULL)
         XFREE(tmp, NULL, DYNAMIC_TYPE_ECC);
     if (p != NULL)
@@ -92891,7 +92891,7 @@ int sp_ecc_proj_dbl_point_521(mp_int* pX, mp_int* pY, mp_int* pZ,
  */
 int sp_ecc_map_521(mp_int* pX, mp_int* pY, mp_int* pZ)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* tmp = NULL;
     sp_point_521* p = NULL;
 #else
@@ -92904,7 +92904,7 @@ int sp_ecc_map_521(mp_int* pX, mp_int* pY, mp_int* pZ)
     word32 cpuid_flags = cpuid_get_flags();
 #endif
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         p = (sp_point_521*)XMALLOC(sizeof(sp_point_521), NULL,
                                          DYNAMIC_TYPE_ECC);
@@ -92943,7 +92943,7 @@ int sp_ecc_map_521(mp_int* pX, mp_int* pY, mp_int* pZ)
         err = sp_521_to_mp(p->z, pZ);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (tmp != NULL)
         XFREE(tmp, NULL, DYNAMIC_TYPE_ECC);
     if (p != NULL)
@@ -92952,7 +92952,7 @@ int sp_ecc_map_521(mp_int* pX, mp_int* pY, mp_int* pZ)
 
     return err;
 }
-#endif /* WOLFSSL_PUBLIC_ECC_ADD_DBL */
+#endif /* CI_PUBLIC_ECC_ADD_DBL */
 #ifdef HAVE_COMP_KEY
 /* Square root power for the P521 curve. */
 static const uint64_t p521_sqrt_power[9] = {
@@ -92968,7 +92968,7 @@ static const uint64_t p521_sqrt_power[9] = {
  */
 static int sp_521_mont_sqrt_9(sp_digit* y)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* t = NULL;
 #else
     sp_digit t[2 * 9];
@@ -92978,7 +92978,7 @@ static int sp_521_mont_sqrt_9(sp_digit* y)
     word32 cpuid_flags = cpuid_get_flags();
 #endif
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t = (sp_digit*)XMALLOC(sizeof(sp_digit) * 2 * 9, NULL, DYNAMIC_TYPE_ECC);
     if (t == NULL)
         err = MEMORY_E;
@@ -93013,7 +93013,7 @@ static int sp_521_mont_sqrt_9(sp_digit* y)
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, NULL, DYNAMIC_TYPE_ECC);
 #endif
@@ -93031,7 +93031,7 @@ static int sp_521_mont_sqrt_9(sp_digit* y)
  */
 int sp_ecc_uncompress_521(mp_int* xm, int odd, mp_int* ym)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* x = NULL;
 #else
     sp_digit x[4 * 9];
@@ -93042,7 +93042,7 @@ int sp_ecc_uncompress_521(mp_int* xm, int odd, mp_int* ym)
     word32 cpuid_flags = cpuid_get_flags();
 #endif
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     x = (sp_digit*)XMALLOC(sizeof(sp_digit) * 4 * 9, NULL, DYNAMIC_TYPE_ECC);
     if (x == NULL)
         err = MEMORY_E;
@@ -93089,7 +93089,7 @@ int sp_ecc_uncompress_521(mp_int* xm, int odd, mp_int* ym)
         err = sp_521_to_mp(y, ym);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (x != NULL)
         XFREE(x, NULL, DYNAMIC_TYPE_ECC);
 #endif
@@ -93097,9 +93097,9 @@ int sp_ecc_uncompress_521(mp_int* xm, int odd, mp_int* ym)
     return err;
 }
 #endif
-#endif /* WOLFSSL_SP_521 */
+#endif /* CI_SP_521 */
 #ifdef WOLFCRYPT_HAVE_SAKKE
-#ifdef WOLFSSL_SP_1024
+#ifdef CI_SP_1024
 
 /* Point structure to use. */
 typedef struct sp_point_1024 {
@@ -93161,7 +93161,7 @@ static const sp_digit p1024_norm_mod[16] = {
 };
 /* The Montgomery multiplier for modulus of the curve P1024. */
 static sp_digit p1024_mp_mod = 0x290420077c8f2f3d;
-#if defined(WOLFSSL_SP_SMALL) || defined(HAVE_ECC_CHECK_KEY)
+#if defined(CI_SP_SMALL) || defined(HAVE_ECC_CHECK_KEY)
 /* The order of the curve P1024. */
 static const sp_digit p1024_order[16] = {
     0xd99b601ebfaa17fbL,0x203177c42b1eb3a1L,0xff38fa08e2615f6cL,
@@ -93316,7 +93316,7 @@ static WC_INLINE sp_digit div_1024_word_16(sp_digit d1, sp_digit d0,
  */
 static void sp_1024_mask_16(sp_digit* r, const sp_digit* a, sp_digit m)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     int i;
 
     for (i=0; i<16; i++) {
@@ -93466,8 +93466,8 @@ static int sp_1024_point_new_ex_16(void* heap, sp_point_1024* sp,
 {
     int ret = MP_OKAY;
     (void)heap;
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     (void)sp;
     *p = (sp_point_1024*)XMALLOC(sizeof(sp_point_1024), heap, DYNAMIC_TYPE_ECC);
 #else
@@ -93479,8 +93479,8 @@ static int sp_1024_point_new_ex_16(void* heap, sp_point_1024* sp,
     return ret;
 }
 
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
 /* Allocate memory for point and return error. */
 #define sp_1024_point_new_16(heap, sp, p) sp_1024_point_new_ex_16((heap), NULL, &(p))
 #else
@@ -93497,8 +93497,8 @@ static int sp_1024_point_new_ex_16(void* heap, sp_point_1024* sp,
  */
 static void sp_1024_point_free_16(sp_point_1024* p, int clear, void* heap)
 {
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
 /* If valid pointer then clear point data if requested and free data. */
     if (p != NULL) {
         if (clear != 0) {
@@ -93958,7 +93958,7 @@ static void sp_1024_proj_point_dbl_16(sp_point_1024* r, const sp_point_1024* p,
     sp_1024_mont_sub_16(y, y, t2, p1024_mod);
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_1024_proj_point_dbl_16_ctx {
     int state;
     sp_digit* t1;
@@ -94098,7 +94098,7 @@ static int sp_1024_proj_point_dbl_16_nb(sp_ecc_ctx_t* sp_ctx, sp_point_1024* r,
 
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 /* Double the Montgomery form projective point p a number of times.
  *
  * r  Result of repeated doubling of point.
@@ -94128,7 +94128,7 @@ static void sp_1024_proj_point_dbl_n_16(sp_point_1024* p, int i,
     /* W = Z^4 */
     sp_1024_mont_sqr_16(w, z, p1024_mod, p1024_mp_mod);
     sp_1024_mont_sqr_16(w, w, p1024_mod, p1024_mp_mod);
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
     while (--n > 0)
 #else
     while (--n >= 0)
@@ -94152,7 +94152,7 @@ static void sp_1024_proj_point_dbl_n_16(sp_point_1024* p, int i,
         sp_1024_mont_mul_16(z, z, y, p1024_mod, p1024_mp_mod);
         /* t1 = Y^4 */
         sp_1024_mont_sqr_16(t1, t1, p1024_mod, p1024_mp_mod);
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
         if (n != 0)
 #endif
         {
@@ -94163,7 +94163,7 @@ static void sp_1024_proj_point_dbl_n_16(sp_point_1024* p, int i,
         sp_1024_mont_mul_16(y, b, a, p1024_mod, p1024_mp_mod);
         sp_1024_mont_sub_16(y, y, t1, p1024_mod);
     }
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
     /* A = 3*(X^2 - W) */
     sp_1024_mont_sqr_16(t1, x, p1024_mod, p1024_mp_mod);
     sp_1024_mont_sub_16(t1, t1, w, p1024_mod);
@@ -94185,7 +94185,7 @@ static void sp_1024_proj_point_dbl_n_16(sp_point_1024* p, int i,
     /* y = 2*A*(B - X) - Y^4 */
     sp_1024_mont_mul_16(y, b, a, p1024_mod, p1024_mp_mod);
     sp_1024_mont_sub_16(y, y, t1, p1024_mod);
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
     /* Y = Y/2 */
     sp_1024_mont_div2_16(y, y, p1024_mod);
 }
@@ -94306,7 +94306,7 @@ static void sp_1024_proj_point_add_16(sp_point_1024* r,
     }
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_1024_proj_point_add_16_ctx {
     int state;
     sp_1024_proj_point_dbl_16_ctx dbl_ctx;
@@ -94508,7 +94508,7 @@ static int sp_1024_proj_point_add_16_nb(sp_ecc_ctx_t* sp_ctx, sp_point_1024* r,
     }
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 
 /* Double the Montgomery form projective point p a number of times.
  *
@@ -94762,7 +94762,7 @@ static void sp_1024_ecc_recode_7_16(const sp_digit* k, ecc_recode_1024* v)
 static int sp_1024_ecc_mulmod_win_add_sub_16(sp_point_1024* r, const sp_point_1024* g,
         const sp_digit* k, int map, int ct, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_1024* t = NULL;
     sp_digit* tmp = NULL;
 #else
@@ -94780,7 +94780,7 @@ static int sp_1024_ecc_mulmod_win_add_sub_16(sp_point_1024* r, const sp_point_10
     (void)ct;
     (void)heap;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t = (sp_point_1024*)XMALLOC(sizeof(sp_point_1024) *
         (65+2), heap, DYNAMIC_TYPE_ECC);
     if (t == NULL)
@@ -94880,7 +94880,7 @@ static int sp_1024_ecc_mulmod_win_add_sub_16(sp_point_1024* r, const sp_point_10
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
     if (tmp != NULL)
@@ -95107,7 +95107,7 @@ static void sp_1024_proj_point_dbl_avx2_16(sp_point_1024* r, const sp_point_1024
     sp_1024_mont_sub_avx2_16(y, y, t2, p1024_mod);
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_1024_proj_point_dbl_avx2_16_ctx {
     int state;
     sp_digit* t1;
@@ -95247,7 +95247,7 @@ static int sp_1024_proj_point_dbl_avx2_16_nb(sp_ecc_ctx_t* sp_ctx, sp_point_1024
 
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 /* Double the Montgomery form projective point p a number of times.
  *
  * r  Result of repeated doubling of point.
@@ -95277,7 +95277,7 @@ static void sp_1024_proj_point_dbl_n_avx2_16(sp_point_1024* p, int i,
     /* W = Z^4 */
     sp_1024_mont_sqr_avx2_16(w, z, p1024_mod, p1024_mp_mod);
     sp_1024_mont_sqr_avx2_16(w, w, p1024_mod, p1024_mp_mod);
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
     while (--n > 0)
 #else
     while (--n >= 0)
@@ -95301,7 +95301,7 @@ static void sp_1024_proj_point_dbl_n_avx2_16(sp_point_1024* p, int i,
         sp_1024_mont_mul_avx2_16(z, z, y, p1024_mod, p1024_mp_mod);
         /* t1 = Y^4 */
         sp_1024_mont_sqr_avx2_16(t1, t1, p1024_mod, p1024_mp_mod);
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
         if (n != 0)
 #endif
         {
@@ -95312,7 +95312,7 @@ static void sp_1024_proj_point_dbl_n_avx2_16(sp_point_1024* p, int i,
         sp_1024_mont_mul_avx2_16(y, b, a, p1024_mod, p1024_mp_mod);
         sp_1024_mont_sub_avx2_16(y, y, t1, p1024_mod);
     }
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
     /* A = 3*(X^2 - W) */
     sp_1024_mont_sqr_avx2_16(t1, x, p1024_mod, p1024_mp_mod);
     sp_1024_mont_sub_avx2_16(t1, t1, w, p1024_mod);
@@ -95334,7 +95334,7 @@ static void sp_1024_proj_point_dbl_n_avx2_16(sp_point_1024* p, int i,
     /* y = 2*A*(B - X) - Y^4 */
     sp_1024_mont_mul_avx2_16(y, b, a, p1024_mod, p1024_mp_mod);
     sp_1024_mont_sub_avx2_16(y, y, t1, p1024_mod);
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
     /* Y = Y/2 */
     sp_1024_mont_div2_avx2_16(y, y, p1024_mod);
 }
@@ -95426,7 +95426,7 @@ static void sp_1024_proj_point_add_avx2_16(sp_point_1024* r,
     }
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_1024_proj_point_add_avx2_16_ctx {
     int state;
     sp_1024_proj_point_dbl_avx2_16_ctx dbl_ctx;
@@ -95628,7 +95628,7 @@ static int sp_1024_proj_point_add_avx2_16_nb(sp_ecc_ctx_t* sp_ctx, sp_point_1024
     }
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 
 /* Double the Montgomery form projective point p a number of times.
  *
@@ -95803,7 +95803,7 @@ static void sp_1024_proj_point_add_sub_avx2_16(sp_point_1024* ra,
 static int sp_1024_ecc_mulmod_win_add_sub_avx2_16(sp_point_1024* r, const sp_point_1024* g,
         const sp_digit* k, int map, int ct, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_1024* t = NULL;
     sp_digit* tmp = NULL;
 #else
@@ -95821,7 +95821,7 @@ static int sp_1024_ecc_mulmod_win_add_sub_avx2_16(sp_point_1024* r, const sp_poi
     (void)ct;
     (void)heap;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t = (sp_point_1024*)XMALLOC(sizeof(sp_point_1024) *
         (65+2), heap, DYNAMIC_TYPE_ECC);
     if (t == NULL)
@@ -95921,7 +95921,7 @@ static int sp_1024_ecc_mulmod_win_add_sub_avx2_16(sp_point_1024* r, const sp_poi
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
     if (tmp != NULL)
@@ -96021,7 +96021,7 @@ static void sp_1024_proj_point_add_qz1_16(sp_point_1024* r,
     }
 }
 
-#if defined(FP_ECC) || !defined(WOLFSSL_SP_SMALL)
+#if defined(FP_ECC) || !defined(CI_SP_SMALL)
 /* Convert the projective point to affine.
  * Ordinates are in Montgomery form.
  *
@@ -96058,7 +96058,7 @@ static void sp_1024_proj_to_affine_16(sp_point_1024* a, sp_digit* t)
 static int sp_1024_gen_stripe_table_16(const sp_point_1024* a,
         sp_table_entry_1024* table, sp_digit* tmp, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_1024* t = NULL;
 #else
     sp_point_1024 t[3];
@@ -96071,7 +96071,7 @@ static int sp_1024_gen_stripe_table_16(const sp_point_1024* a,
 
     (void)heap;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t = (sp_point_1024*)XMALLOC(sizeof(sp_point_1024) * 3, heap,
                                      DYNAMIC_TYPE_ECC);
     if (t == NULL)
@@ -96126,7 +96126,7 @@ static int sp_1024_gen_stripe_table_16(const sp_point_1024* a,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
 #endif
@@ -96134,7 +96134,7 @@ static int sp_1024_gen_stripe_table_16(const sp_point_1024* a,
     return err;
 }
 
-#endif /* FP_ECC | !WOLFSSL_SP_SMALL */
+#endif /* FP_ECC | !CI_SP_SMALL */
 /* Multiply the point by the scalar and return the result.
  * If map is true then convert result to affine coordinates.
  *
@@ -96155,7 +96155,7 @@ static int sp_1024_ecc_mulmod_stripe_16(sp_point_1024* r, const sp_point_1024* g
         const sp_table_entry_1024* table, const sp_digit* k, int map,
         int ct, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_1024* rt = NULL;
     sp_digit* t = NULL;
 #else
@@ -96175,7 +96175,7 @@ static int sp_1024_ecc_mulmod_stripe_16(sp_point_1024* r, const sp_point_1024* g
     (void)heap;
 
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     rt = (sp_point_1024*)XMALLOC(sizeof(sp_point_1024) * 2, heap,
                                       DYNAMIC_TYPE_ECC);
     if (rt == NULL)
@@ -96226,7 +96226,7 @@ static int sp_1024_ecc_mulmod_stripe_16(sp_point_1024* r, const sp_point_1024* g
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
     if (rt != NULL)
@@ -96263,10 +96263,10 @@ static THREAD_LS_T int sp_cache_1024_last = -1;
 static THREAD_LS_T int sp_cache_1024_inited = 0;
 
 #ifndef HAVE_THREAD_LS
-    #ifndef WOLFSSL_MUTEX_INITIALIZER
+    #ifndef CI_MUTEX_INITIALIZER
     static volatile int initCacheMutex_1024 = 0;
     #endif
-    static wolfSSL_Mutex sp_cache_1024_lock WOLFSSL_MUTEX_INITIALIZER_CLAUSE(sp_cache_1024_lock);
+    static cI_Mutex sp_cache_1024_lock CI_MUTEX_INITIALIZER_CLAUSE(sp_cache_1024_lock);
 #endif
 
 /* Get the cache entry for the point.
@@ -96348,7 +96348,7 @@ static int sp_1024_ecc_mulmod_16(sp_point_1024* r, const sp_point_1024* g,
 #ifndef FP_ECC
     return sp_1024_ecc_mulmod_win_add_sub_16(r, g, k, map, ct, heap);
 #else
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* tmp;
 #else
     sp_digit tmp[2 * 16 * 38];
@@ -96356,7 +96356,7 @@ static int sp_1024_ecc_mulmod_16(sp_point_1024* r, const sp_point_1024* g,
     sp_cache_1024_t* cache;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     tmp = (sp_digit*)XMALLOC(sizeof(sp_digit) * 2 * 16 * 38, heap, DYNAMIC_TYPE_ECC);
     if (tmp == NULL) {
         err = MEMORY_E;
@@ -96364,7 +96364,7 @@ static int sp_1024_ecc_mulmod_16(sp_point_1024* r, const sp_point_1024* g,
 #endif
 #ifndef HAVE_THREAD_LS
     if (err == MP_OKAY) {
-        #ifndef WOLFSSL_MUTEX_INITIALIZER
+        #ifndef CI_MUTEX_INITIALIZER
         if (initCacheMutex_1024 == 0) {
             wc_InitMutex(&sp_cache_1024_lock);
             initCacheMutex_1024 = 1;
@@ -96394,7 +96394,7 @@ static int sp_1024_ecc_mulmod_16(sp_point_1024* r, const sp_point_1024* g,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     XFREE(tmp, heap, DYNAMIC_TYPE_ECC);
 #endif
     return err;
@@ -96485,7 +96485,7 @@ static void sp_1024_proj_point_add_qz1_avx2_16(sp_point_1024* r,
     }
 }
 
-#if defined(FP_ECC) || !defined(WOLFSSL_SP_SMALL)
+#if defined(FP_ECC) || !defined(CI_SP_SMALL)
 /* Convert the projective point to affine.
  * Ordinates are in Montgomery form.
  *
@@ -96522,7 +96522,7 @@ static void sp_1024_proj_to_affine_avx2_16(sp_point_1024* a, sp_digit* t)
 static int sp_1024_gen_stripe_table_avx2_16(const sp_point_1024* a,
         sp_table_entry_1024* table, sp_digit* tmp, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_1024* t = NULL;
 #else
     sp_point_1024 t[3];
@@ -96535,7 +96535,7 @@ static int sp_1024_gen_stripe_table_avx2_16(const sp_point_1024* a,
 
     (void)heap;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t = (sp_point_1024*)XMALLOC(sizeof(sp_point_1024) * 3, heap,
                                      DYNAMIC_TYPE_ECC);
     if (t == NULL)
@@ -96590,7 +96590,7 @@ static int sp_1024_gen_stripe_table_avx2_16(const sp_point_1024* a,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
 #endif
@@ -96598,7 +96598,7 @@ static int sp_1024_gen_stripe_table_avx2_16(const sp_point_1024* a,
     return err;
 }
 
-#endif /* FP_ECC | !WOLFSSL_SP_SMALL */
+#endif /* FP_ECC | !CI_SP_SMALL */
 /* Multiply the point by the scalar and return the result.
  * If map is true then convert result to affine coordinates.
  *
@@ -96619,7 +96619,7 @@ static int sp_1024_ecc_mulmod_stripe_avx2_16(sp_point_1024* r, const sp_point_10
         const sp_table_entry_1024* table, const sp_digit* k, int map,
         int ct, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_1024* rt = NULL;
     sp_digit* t = NULL;
 #else
@@ -96639,7 +96639,7 @@ static int sp_1024_ecc_mulmod_stripe_avx2_16(sp_point_1024* r, const sp_point_10
     (void)heap;
 
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     rt = (sp_point_1024*)XMALLOC(sizeof(sp_point_1024) * 2, heap,
                                       DYNAMIC_TYPE_ECC);
     if (rt == NULL)
@@ -96690,7 +96690,7 @@ static int sp_1024_ecc_mulmod_stripe_avx2_16(sp_point_1024* r, const sp_point_10
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
     if (rt != NULL)
@@ -96717,7 +96717,7 @@ static int sp_1024_ecc_mulmod_avx2_16(sp_point_1024* r, const sp_point_1024* g,
 #ifndef FP_ECC
     return sp_1024_ecc_mulmod_win_add_sub_avx2_16(r, g, k, map, ct, heap);
 #else
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* tmp;
 #else
     sp_digit tmp[2 * 16 * 38];
@@ -96725,7 +96725,7 @@ static int sp_1024_ecc_mulmod_avx2_16(sp_point_1024* r, const sp_point_1024* g,
     sp_cache_1024_t* cache;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     tmp = (sp_digit*)XMALLOC(sizeof(sp_digit) * 2 * 16 * 38, heap, DYNAMIC_TYPE_ECC);
     if (tmp == NULL) {
         err = MEMORY_E;
@@ -96733,7 +96733,7 @@ static int sp_1024_ecc_mulmod_avx2_16(sp_point_1024* r, const sp_point_1024* g,
 #endif
 #ifndef HAVE_THREAD_LS
     if (err == MP_OKAY) {
-        #ifndef WOLFSSL_MUTEX_INITIALIZER
+        #ifndef CI_MUTEX_INITIALIZER
         if (initCacheMutex_1024 == 0) {
             wc_InitMutex(&sp_cache_1024_lock);
             initCacheMutex_1024 = 1;
@@ -96763,7 +96763,7 @@ static int sp_1024_ecc_mulmod_avx2_16(sp_point_1024* r, const sp_point_1024* g,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     XFREE(tmp, heap, DYNAMIC_TYPE_ECC);
 #endif
     return err;
@@ -96784,7 +96784,7 @@ static int sp_1024_ecc_mulmod_avx2_16(sp_point_1024* r, const sp_point_1024* g,
 int sp_ecc_mulmod_1024(const mp_int* km, const ecc_point* gm, ecc_point* r,
         int map, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_1024* point = NULL;
     sp_digit* k = NULL;
 #else
@@ -96796,7 +96796,7 @@ int sp_ecc_mulmod_1024(const mp_int* km, const ecc_point* gm, ecc_point* r,
     word32 cpuid_flags = cpuid_get_flags();
 #endif
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     point = (sp_point_1024*)XMALLOC(sizeof(sp_point_1024), heap,
                                          DYNAMIC_TYPE_ECC);
     if (point == NULL)
@@ -96824,7 +96824,7 @@ int sp_ecc_mulmod_1024(const mp_int* km, const ecc_point* gm, ecc_point* r,
         err = sp_1024_point_to_ecc_point_16(point, r);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point != NULL)
@@ -100218,7 +100218,7 @@ static int sp_1024_ecc_mulmod_base_avx2_16(sp_point_1024* r, const sp_digit* k,
  */
 int sp_ecc_mulmod_base_1024(const mp_int* km, ecc_point* r, int map, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_1024* point = NULL;
     sp_digit* k = NULL;
 #else
@@ -100230,7 +100230,7 @@ int sp_ecc_mulmod_base_1024(const mp_int* km, ecc_point* r, int map, void* heap)
     word32 cpuid_flags = cpuid_get_flags();
 #endif
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     point = (sp_point_1024*)XMALLOC(sizeof(sp_point_1024), heap,
                                          DYNAMIC_TYPE_ECC);
     if (point == NULL)
@@ -100257,7 +100257,7 @@ int sp_ecc_mulmod_base_1024(const mp_int* km, ecc_point* r, int map, void* heap)
         err = sp_1024_point_to_ecc_point_16(point, r);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point != NULL)
@@ -100281,7 +100281,7 @@ int sp_ecc_mulmod_base_1024(const mp_int* km, ecc_point* r, int map, void* heap)
 int sp_ecc_mulmod_base_add_1024(const mp_int* km, const ecc_point* am,
         int inMont, ecc_point* r, int map, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_1024* point = NULL;
     sp_digit* k = NULL;
 #else
@@ -100295,7 +100295,7 @@ int sp_ecc_mulmod_base_add_1024(const mp_int* km, const ecc_point* am,
     word32 cpuid_flags = cpuid_get_flags();
 #endif
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     point = (sp_point_1024*)XMALLOC(sizeof(sp_point_1024) * 2, heap,
                                          DYNAMIC_TYPE_ECC);
     if (point == NULL)
@@ -100353,7 +100353,7 @@ int sp_ecc_mulmod_base_add_1024(const mp_int* km, const ecc_point* am,
         err = sp_1024_point_to_ecc_point_16(point, r);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point)
@@ -100363,7 +100363,7 @@ int sp_ecc_mulmod_base_add_1024(const mp_int* km, const ecc_point* am,
     return err;
 }
 
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
 /* Generate a pre-computation table for the point.
  *
  * gm     Point to generate table for.
@@ -100376,7 +100376,7 @@ int sp_ecc_mulmod_base_add_1024(const mp_int* km, const ecc_point* am,
 int sp_ecc_gen_table_1024(const ecc_point* gm, byte* table, word32* len,
     void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_1024* point = NULL;
     sp_digit* t = NULL;
 #else
@@ -100400,7 +100400,7 @@ int sp_ecc_gen_table_1024(const ecc_point* gm, byte* table, word32* len,
         err = BUFFER_E;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         point = (sp_point_1024*)XMALLOC(sizeof(sp_point_1024), heap,
             DYNAMIC_TYPE_ECC);
@@ -100430,7 +100430,7 @@ int sp_ecc_gen_table_1024(const ecc_point* gm, byte* table, word32* len,
         *len = sizeof(sp_table_entry_1024) * 256;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
     if (point != NULL)
@@ -100488,7 +100488,7 @@ int sp_ecc_gen_table_1024(const ecc_point* gm, byte* table, word32* len,
 int sp_ecc_mulmod_table_1024(const mp_int* km, const ecc_point* gm, byte* table,
         ecc_point* r, int map, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_1024* point = NULL;
     sp_digit* k = NULL;
 #else
@@ -100496,11 +100496,11 @@ int sp_ecc_mulmod_table_1024(const mp_int* km, const ecc_point* gm, byte* table,
     sp_digit k[16];
 #endif
     int err = MP_OKAY;
-#if defined(HAVE_INTEL_AVX2) && !defined(WOLFSSL_SP_SMALL)
+#if defined(HAVE_INTEL_AVX2) && !defined(CI_SP_SMALL)
     word32 cpuid_flags = cpuid_get_flags();
 #endif
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     point = (sp_point_1024*)XMALLOC(sizeof(sp_point_1024), heap,
         DYNAMIC_TYPE_ECC);
     if (point == NULL) {
@@ -100517,7 +100517,7 @@ int sp_ecc_mulmod_table_1024(const mp_int* km, const ecc_point* gm, byte* table,
         sp_1024_from_mp(k, 16, km);
         sp_1024_point_from_ecc_point_16(point, gm);
 
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
 #ifdef HAVE_INTEL_AVX2
         if (IS_INTEL_BMI2(cpuid_flags) && IS_INTEL_ADX(cpuid_flags))
             err = sp_1024_ecc_mulmod_stripe_avx2_16(point, point,
@@ -100535,7 +100535,7 @@ int sp_ecc_mulmod_table_1024(const mp_int* km, const ecc_point* gm, byte* table,
         err = sp_1024_point_to_ecc_point_16(point, r);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point != NULL)
@@ -100597,7 +100597,7 @@ static void sp_1024_proj_sqr_16(sp_digit* px, sp_digit* py, sp_digit* t)
     sp_1024_mont_dbl_16(py, py, p1024_mod);
 }
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /* Perform the modular exponentiation in Fp* for SAKKE.
  *
  * Simple square and multiply when expontent bit is one algorithm.
@@ -100610,8 +100610,8 @@ static void sp_1024_proj_sqr_16(sp_digit* px, sp_digit* py, sp_digit* t)
  */
 static int sp_ModExp_Fp_star_x64_1024(const mp_int* base, mp_int* exp, mp_int* res)
 {
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     sp_digit* td;
     sp_digit* t;
     sp_digit* tx;
@@ -100630,8 +100630,8 @@ static int sp_ModExp_Fp_star_x64_1024(const mp_int* base, mp_int* exp, mp_int* r
     int bits;
     int i;
 
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     td = (sp_digit*)XMALLOC(sizeof(sp_digit) * 40 * 16 * 2, NULL,
                             DYNAMIC_TYPE_TMP_BUFFER);
     if (td == NULL) {
@@ -100640,8 +100640,8 @@ static int sp_ModExp_Fp_star_x64_1024(const mp_int* base, mp_int* exp, mp_int* r
 #endif
 
     if (err == MP_OKAY) {
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
         t  = td;
         tx = td + 36 * 16 * 2;
         ty = td + 37 * 16 * 2;
@@ -100684,8 +100684,8 @@ static int sp_ModExp_Fp_star_x64_1024(const mp_int* base, mp_int* exp, mp_int* r
         err = sp_1024_to_mp(r, res);
     }
 
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     if (td != NULL) {
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     }
@@ -102253,8 +102253,8 @@ static const sp_digit sp_1024_g_table[256][16] = {
  */
 static int sp_ModExp_Fp_star_x64_1024(const mp_int* base, mp_int* exp, mp_int* res)
 {
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     sp_digit* td;
     sp_digit* t;
     sp_digit* tx;
@@ -102272,8 +102272,8 @@ static int sp_ModExp_Fp_star_x64_1024(const mp_int* base, mp_int* exp, mp_int* r
 
     (void)base;
 
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     td = (sp_digit*)XMALLOC(sizeof(sp_digit) * 38 * 16 * 2, NULL,
                             DYNAMIC_TYPE_TMP_BUFFER);
     if (td == NULL) {
@@ -102282,8 +102282,8 @@ static int sp_ModExp_Fp_star_x64_1024(const mp_int* base, mp_int* exp, mp_int* r
 #endif
 
     if (err == MP_OKAY) {
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
         t  = td;
         tx = td + 36 * 16 * 2;
         ty = td + 37 * 16 * 2;
@@ -102326,8 +102326,8 @@ static int sp_ModExp_Fp_star_x64_1024(const mp_int* base, mp_int* exp, mp_int* r
         err = sp_1024_to_mp(r, res);
     }
 
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     if (td != NULL) {
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     }
@@ -102335,7 +102335,7 @@ static int sp_ModExp_Fp_star_x64_1024(const mp_int* base, mp_int* exp, mp_int* r
     return err;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 #ifdef HAVE_INTEL_AVX2
 /* Multiply p* in projective coordinates by q*.
  *
@@ -102389,7 +102389,7 @@ static void sp_1024_proj_sqr_avx2_16(sp_digit* px, sp_digit* py, sp_digit* t)
     sp_1024_mont_dbl_avx2_16(py, py, p1024_mod);
 }
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /* Perform the modular exponentiation in Fp* for SAKKE.
  *
  * Simple square and multiply when expontent bit is one algorithm.
@@ -102402,8 +102402,8 @@ static void sp_1024_proj_sqr_avx2_16(sp_digit* px, sp_digit* py, sp_digit* t)
  */
 static int sp_ModExp_Fp_star_avx2_1024(const mp_int* base, mp_int* exp, mp_int* res)
 {
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     sp_digit* td;
     sp_digit* t;
     sp_digit* tx;
@@ -102422,8 +102422,8 @@ static int sp_ModExp_Fp_star_avx2_1024(const mp_int* base, mp_int* exp, mp_int* 
     int bits;
     int i;
 
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     td = (sp_digit*)XMALLOC(sizeof(sp_digit) * 40 * 16 * 2, NULL,
                             DYNAMIC_TYPE_TMP_BUFFER);
     if (td == NULL) {
@@ -102432,8 +102432,8 @@ static int sp_ModExp_Fp_star_avx2_1024(const mp_int* base, mp_int* exp, mp_int* 
 #endif
 
     if (err == MP_OKAY) {
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
         t  = td;
         tx = td + 36 * 16 * 2;
         ty = td + 37 * 16 * 2;
@@ -102476,8 +102476,8 @@ static int sp_ModExp_Fp_star_avx2_1024(const mp_int* base, mp_int* exp, mp_int* 
         err = sp_1024_to_mp(r, res);
     }
 
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     if (td != NULL) {
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     }
@@ -102502,8 +102502,8 @@ static int sp_ModExp_Fp_star_avx2_1024(const mp_int* base, mp_int* exp, mp_int* 
  */
 static int sp_ModExp_Fp_star_avx2_1024(const mp_int* base, mp_int* exp, mp_int* res)
 {
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     sp_digit* td;
     sp_digit* t;
     sp_digit* tx;
@@ -102521,8 +102521,8 @@ static int sp_ModExp_Fp_star_avx2_1024(const mp_int* base, mp_int* exp, mp_int* 
 
     (void)base;
 
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     td = (sp_digit*)XMALLOC(sizeof(sp_digit) * 38 * 16 * 2, NULL,
                             DYNAMIC_TYPE_TMP_BUFFER);
     if (td == NULL) {
@@ -102531,8 +102531,8 @@ static int sp_ModExp_Fp_star_avx2_1024(const mp_int* base, mp_int* exp, mp_int* 
 #endif
 
     if (err == MP_OKAY) {
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
         t  = td;
         tx = td + 36 * 16 * 2;
         ty = td + 37 * 16 * 2;
@@ -102575,8 +102575,8 @@ static int sp_ModExp_Fp_star_avx2_1024(const mp_int* base, mp_int* exp, mp_int* 
         err = sp_1024_to_mp(r, res);
     }
 
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     if (td != NULL) {
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     }
@@ -102584,7 +102584,7 @@ static int sp_ModExp_Fp_star_avx2_1024(const mp_int* base, mp_int* exp, mp_int* 
     return err;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 #endif /* HAVE_INTEL_AVX2 */
 /* Perform the modular exponentiation for SAKKE.
  *
@@ -102658,7 +102658,7 @@ static void sp_1024_proj_mul_16(sp_digit* px, sp_digit* py,
     sp_1024_mont_sub_16(px, px, t1, p1024_mod);
 }
 
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
 /*
  * Convert point from projective to affine but keep in Montgomery form.
  *
@@ -102678,7 +102678,7 @@ static void sp_1024_mont_map_16(sp_point_1024* p, sp_digit* t)
     XMEMCPY(p->z, p1024_norm_mod, sizeof(sp_digit) * 16);
 }
 
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 /*
  * Calculate gradient of line through P, P and [-2]P, accumulate line and
  * double P.
@@ -102768,7 +102768,7 @@ static void sp_1024_accumulate_line_dbl_16(sp_digit* vx, sp_digit* vy,
     sp_1024_mont_sub_16(p->y, p->y, t1, p1024_mod);
 }
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /*
  * Calculate gradient of line through C, P and -C-P, accumulate line and
  * add P to C.
@@ -102877,8 +102877,8 @@ static void sp_1024_accumulate_line_add_one_16(sp_digit* vx, sp_digit* vy,
 static int sp_Pairing_x64_1024(const ecc_point* pm, const ecc_point* qm, mp_int* res)
 {
     int err = MP_OKAY;
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     sp_digit* td = NULL;
     sp_digit* t;
     sp_digit* vx;
@@ -102907,8 +102907,8 @@ static int sp_Pairing_x64_1024(const ecc_point* pm, const ecc_point* qm, mp_int*
         err = sp_1024_point_new_16(NULL, cd, c);
     }
 
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * 39 * 16 * 2, NULL,
                                 DYNAMIC_TYPE_TMP_BUFFER);
@@ -102919,8 +102919,8 @@ static int sp_Pairing_x64_1024(const ecc_point* pm, const ecc_point* qm, mp_int*
 #endif
 
     if (err == MP_OKAY) {
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
         t     = td;
         vx    = td + 36 * 16 * 2;
         vy    = td + 37 * 16 * 2;
@@ -102976,8 +102976,8 @@ static int sp_Pairing_x64_1024(const ecc_point* pm, const ecc_point* qm, mp_int*
         err = sp_1024_to_mp(r, res);
     }
 
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     if (td != NULL) {
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     }
@@ -103255,8 +103255,8 @@ static const signed char sp_1024_order_op[] = {
 static int sp_Pairing_x64_1024(const ecc_point* pm, const ecc_point* qm, mp_int* res)
 {
     int err;
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     sp_digit* td = NULL;
     sp_digit* t;
     sp_digit* vx;
@@ -103292,8 +103292,8 @@ static int sp_Pairing_x64_1024(const ecc_point* pm, const ecc_point* qm, mp_int*
         err = sp_1024_point_new_16(NULL, cd, c);
     }
 
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * 86 * 16 * 2 + 16 * sizeof(sp_point_1024), NULL,
                                 DYNAMIC_TYPE_TMP_BUFFER);
@@ -103304,8 +103304,8 @@ static int sp_Pairing_x64_1024(const ecc_point* pm, const ecc_point* qm, mp_int*
 #endif
 
     if (err == MP_OKAY) {
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
         t       = td;
         vx      = td + 36 * 16 * 2;
         vy      = td + 37 * 16 * 2;
@@ -103403,8 +103403,8 @@ static int sp_Pairing_x64_1024(const ecc_point* pm, const ecc_point* qm, mp_int*
         err = sp_1024_to_mp(r, res);
     }
 
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     if (td != NULL) {
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     }
@@ -103415,7 +103415,7 @@ static int sp_Pairing_x64_1024(const ecc_point* pm, const ecc_point* qm, mp_int*
     return err;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 #ifdef HAVE_INTEL_AVX2
 /* Multiply p* by q* in projective coordinates.
  *
@@ -103459,7 +103459,7 @@ static void sp_1024_proj_mul_avx2_16(sp_digit* px, sp_digit* py,
     sp_1024_mont_sub_avx2_16(px, px, t1, p1024_mod);
 }
 
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
 /*
  * Convert point from projective to affine but keep in Montgomery form.
  *
@@ -103479,7 +103479,7 @@ static void sp_1024_mont_map_avx2_16(sp_point_1024* p, sp_digit* t)
     XMEMCPY(p->z, p1024_norm_mod, sizeof(sp_digit) * 16);
 }
 
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 /*
  * Calculate gradient of line through P, P and [-2]P, accumulate line and
  * double P.
@@ -103569,7 +103569,7 @@ static void sp_1024_accumulate_line_dbl_avx2_16(sp_digit* vx, sp_digit* vy,
     sp_1024_mont_sub_avx2_16(p->y, p->y, t1, p1024_mod);
 }
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /*
  * Calculate gradient of line through C, P and -C-P, accumulate line and
  * add P to C.
@@ -103678,8 +103678,8 @@ static void sp_1024_accumulate_line_add_one_avx2_16(sp_digit* vx, sp_digit* vy,
 static int sp_Pairing_avx2_1024(const ecc_point* pm, const ecc_point* qm, mp_int* res)
 {
     int err = MP_OKAY;
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     sp_digit* td = NULL;
     sp_digit* t;
     sp_digit* vx;
@@ -103708,8 +103708,8 @@ static int sp_Pairing_avx2_1024(const ecc_point* pm, const ecc_point* qm, mp_int
         err = sp_1024_point_new_16(NULL, cd, c);
     }
 
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * 39 * 16 * 2, NULL,
                                 DYNAMIC_TYPE_TMP_BUFFER);
@@ -103720,8 +103720,8 @@ static int sp_Pairing_avx2_1024(const ecc_point* pm, const ecc_point* qm, mp_int
 #endif
 
     if (err == MP_OKAY) {
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
         t     = td;
         vx    = td + 36 * 16 * 2;
         vy    = td + 37 * 16 * 2;
@@ -103777,8 +103777,8 @@ static int sp_Pairing_avx2_1024(const ecc_point* pm, const ecc_point* qm, mp_int
         err = sp_1024_to_mp(r, res);
     }
 
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     if (td != NULL) {
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     }
@@ -104029,8 +104029,8 @@ static void sp_1024_accumulate_line_dbl_n_avx2_16(sp_digit* vx, sp_digit* vy,
 static int sp_Pairing_avx2_1024(const ecc_point* pm, const ecc_point* qm, mp_int* res)
 {
     int err;
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     sp_digit* td = NULL;
     sp_digit* t;
     sp_digit* vx;
@@ -104066,8 +104066,8 @@ static int sp_Pairing_avx2_1024(const ecc_point* pm, const ecc_point* qm, mp_int
         err = sp_1024_point_new_16(NULL, cd, c);
     }
 
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * 86 * 16 * 2 + 16 * sizeof(sp_point_1024), NULL,
                                 DYNAMIC_TYPE_TMP_BUFFER);
@@ -104078,8 +104078,8 @@ static int sp_Pairing_avx2_1024(const ecc_point* pm, const ecc_point* qm, mp_int
 #endif
 
     if (err == MP_OKAY) {
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
         t       = td;
         vx      = td + 36 * 16 * 2;
         vy      = td + 37 * 16 * 2;
@@ -104177,8 +104177,8 @@ static int sp_Pairing_avx2_1024(const ecc_point* pm, const ecc_point* qm, mp_int
         err = sp_1024_to_mp(r, res);
     }
 
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     if (td != NULL) {
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     }
@@ -104189,7 +104189,7 @@ static int sp_Pairing_avx2_1024(const ecc_point* pm, const ecc_point* qm, mp_int
     return err;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 #endif /* HAVE_INTEL_AVX2 */
 /*
  * Calculate r = pairing <P, Q>.
@@ -104226,7 +104226,7 @@ int sp_Pairing_1024(const ecc_point* pm, const ecc_point* qm, mp_int* res)
    return err;
 }
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /*
  * Generate table for pairing.
  *
@@ -104454,8 +104454,8 @@ static int sp_Pairing_gen_precomp_x64_1024(const ecc_point* pm, byte* table,
         word32* len)
 {
     int err = 0;
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     sp_digit* td = NULL;
     sp_digit* t;
     sp_point_1024* pre_p;
@@ -104494,8 +104494,8 @@ static int sp_Pairing_gen_precomp_x64_1024(const ecc_point* pm, byte* table,
         err = sp_1024_point_new_16(NULL, negd, neg);
     }
 
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * 36 * 16 * 2 + 16 *
             sizeof(sp_point_1024), NULL, DYNAMIC_TYPE_TMP_BUFFER);
@@ -104506,8 +104506,8 @@ static int sp_Pairing_gen_precomp_x64_1024(const ecc_point* pm, byte* table,
 #endif
 
     if (err == MP_OKAY) {
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
         t     = td;
         pre_p = (sp_point_1024*)(td + 36 * 16 * 2);
 #endif
@@ -104581,8 +104581,8 @@ static int sp_Pairing_gen_precomp_x64_1024(const ecc_point* pm, byte* table,
         *len = sizeof(sp_table_entry_1024) * 1167;
     }
 
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     if (td != NULL) {
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     }
@@ -104616,8 +104616,8 @@ static int sp_Pairing_precomp_x64_1024(const ecc_point* pm, const ecc_point* qm,
     mp_int* res, const byte* table, word32 len)
 {
     int err = 0;
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     sp_digit* td = NULL;
     sp_digit* t;
     sp_digit* vx;
@@ -104659,8 +104659,8 @@ static int sp_Pairing_precomp_x64_1024(const ecc_point* pm, const ecc_point* qm,
         err = sp_1024_point_new_16(NULL, cd, c);
     }
 
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * 86 * 16 * 2, NULL,
                                 DYNAMIC_TYPE_TMP_BUFFER);
@@ -104671,8 +104671,8 @@ static int sp_Pairing_precomp_x64_1024(const ecc_point* pm, const ecc_point* qm,
 #endif
 
     if (err == MP_OKAY) {
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
         t       = td;
         vx      = td + 36 * 16 * 2;
         vy      = td + 37 * 16 * 2;
@@ -104776,8 +104776,8 @@ static int sp_Pairing_precomp_x64_1024(const ecc_point* pm, const ecc_point* qm,
         err = sp_1024_to_mp(r, res);
     }
 
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     if (td != NULL) {
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     }
@@ -104788,9 +104788,9 @@ static int sp_Pairing_precomp_x64_1024(const ecc_point* pm, const ecc_point* qm,
     return err;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 #ifdef HAVE_INTEL_AVX2
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /*
  * Generate table for pairing.
  *
@@ -104991,8 +104991,8 @@ static int sp_Pairing_gen_precomp_avx2_1024(const ecc_point* pm, byte* table,
         word32* len)
 {
     int err = 0;
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     sp_digit* td = NULL;
     sp_digit* t;
     sp_point_1024* pre_p;
@@ -105031,8 +105031,8 @@ static int sp_Pairing_gen_precomp_avx2_1024(const ecc_point* pm, byte* table,
         err = sp_1024_point_new_16(NULL, negd, neg);
     }
 
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * 36 * 16 * 2 + 16 *
             sizeof(sp_point_1024), NULL, DYNAMIC_TYPE_TMP_BUFFER);
@@ -105043,8 +105043,8 @@ static int sp_Pairing_gen_precomp_avx2_1024(const ecc_point* pm, byte* table,
 #endif
 
     if (err == MP_OKAY) {
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
         t     = td;
         pre_p = (sp_point_1024*)(td + 36 * 16 * 2);
 #endif
@@ -105118,8 +105118,8 @@ static int sp_Pairing_gen_precomp_avx2_1024(const ecc_point* pm, byte* table,
         *len = sizeof(sp_table_entry_1024) * 1167;
     }
 
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     if (td != NULL) {
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     }
@@ -105153,8 +105153,8 @@ static int sp_Pairing_precomp_avx2_1024(const ecc_point* pm, const ecc_point* qm
     mp_int* res, const byte* table, word32 len)
 {
     int err = 0;
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     sp_digit* td = NULL;
     sp_digit* t;
     sp_digit* vx;
@@ -105196,8 +105196,8 @@ static int sp_Pairing_precomp_avx2_1024(const ecc_point* pm, const ecc_point* qm
         err = sp_1024_point_new_16(NULL, cd, c);
     }
 
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * 86 * 16 * 2, NULL,
                                 DYNAMIC_TYPE_TMP_BUFFER);
@@ -105208,8 +105208,8 @@ static int sp_Pairing_precomp_avx2_1024(const ecc_point* pm, const ecc_point* qm
 #endif
 
     if (err == MP_OKAY) {
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
         t       = td;
         vx      = td + 36 * 16 * 2;
         vy      = td + 37 * 16 * 2;
@@ -105313,8 +105313,8 @@ static int sp_Pairing_precomp_avx2_1024(const ecc_point* pm, const ecc_point* qm
         err = sp_1024_to_mp(r, res);
     }
 
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     if (td != NULL) {
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     }
@@ -105325,7 +105325,7 @@ static int sp_Pairing_precomp_avx2_1024(const ecc_point* pm, const ecc_point* qm
     return err;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 #endif /* HAVE_INTEL_AVX2 */
 /*
  * Generate table for pairing.
@@ -105442,7 +105442,7 @@ static void sp_1024_from_bin(sp_digit* r, int size, const byte* a, int n)
 static int sp_1024_ecc_is_point_16(const sp_point_1024* point,
     void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* t1 = NULL;
 #else
     sp_digit t1[16 * 4];
@@ -105451,7 +105451,7 @@ static int sp_1024_ecc_is_point_16(const sp_point_1024* point,
     sp_int64 n;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t1 = (sp_digit*)XMALLOC(sizeof(sp_digit) * 16 * 4, heap, DYNAMIC_TYPE_ECC);
     if (t1 == NULL)
         err = MEMORY_E;
@@ -105484,7 +105484,7 @@ static int sp_1024_ecc_is_point_16(const sp_point_1024* point,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t1 != NULL)
         XFREE(t1, heap, DYNAMIC_TYPE_ECC);
 #endif
@@ -105501,7 +105501,7 @@ static int sp_1024_ecc_is_point_16(const sp_point_1024* point,
  */
 int sp_ecc_is_point_1024(const mp_int* pX, const mp_int* pY)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_1024* pub = NULL;
 #else
     sp_point_1024 pub[1];
@@ -105509,7 +105509,7 @@ int sp_ecc_is_point_1024(const mp_int* pX, const mp_int* pY)
     const byte one[1] = { 1 };
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     pub = (sp_point_1024*)XMALLOC(sizeof(sp_point_1024), NULL,
                                        DYNAMIC_TYPE_ECC);
     if (pub == NULL)
@@ -105524,7 +105524,7 @@ int sp_ecc_is_point_1024(const mp_int* pX, const mp_int* pY)
         err = sp_1024_ecc_is_point_16(pub, NULL);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (pub != NULL)
         XFREE(pub, NULL, DYNAMIC_TYPE_ECC);
 #endif
@@ -105546,7 +105546,7 @@ int sp_ecc_is_point_1024(const mp_int* pX, const mp_int* pY)
 int sp_ecc_check_key_1024(const mp_int* pX, const mp_int* pY,
     const mp_int* privm, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* priv = NULL;
     sp_point_1024* pub = NULL;
 #else
@@ -105570,7 +105570,7 @@ int sp_ecc_check_key_1024(const mp_int* pX, const mp_int* pY,
         err = ECC_OUT_OF_RANGE_E;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         pub = (sp_point_1024*)XMALLOC(sizeof(sp_point_1024) * 2, heap,
                                            DYNAMIC_TYPE_ECC);
@@ -105646,7 +105646,7 @@ int sp_ecc_check_key_1024(const mp_int* pX, const mp_int* pY,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (pub != NULL)
         XFREE(pub, heap, DYNAMIC_TYPE_ECC);
     if (priv != NULL)
@@ -105656,8 +105656,8 @@ int sp_ecc_check_key_1024(const mp_int* pX, const mp_int* pY,
     return err;
 }
 #endif
-#endif /* WOLFSSL_SP_1024 */
+#endif /* CI_SP_1024 */
 #endif /* WOLFCRYPT_HAVE_SAKKE */
-#endif /* WOLFSSL_HAVE_SP_ECC */
-#endif /* WOLFSSL_SP_X86_64_ASM */
-#endif /* WOLFSSL_HAVE_SP_RSA | WOLFSSL_HAVE_SP_DH | WOLFSSL_HAVE_SP_ECC */
+#endif /* CI_HAVE_SP_ECC */
+#endif /* CI_SP_X86_64_ASM */
+#endif /* CI_HAVE_SP_RSA | CI_HAVE_SP_DH | CI_HAVE_SP_ECC */

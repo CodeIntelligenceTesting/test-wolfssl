@@ -1,15 +1,15 @@
 /* logging.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,19 +24,19 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/error-crypt.h>
 #if defined(OPENSSL_EXTRA) && !defined(WOLFCRYPT_ONLY)
 /* avoid adding WANT_READ and WANT_WRITE to error queue */
-#include <wolfssl/error-ssl.h>
+#include <ci/error-ssl.h>
 #endif
 
-#ifdef WOLFSSL_FUNC_TIME
+#ifdef CI_FUNC_TIME
 /* WARNING: This code is only to be used for debugging performance.
  *          The code is not thread-safe.
- *          Do not use WOLFSSL_FUNC_TIME in production code.
+ *          Do not use CI_FUNC_TIME in production code.
  */
 static double wc_func_start[WC_FUNC_COUNT];
 static double wc_func_time[WC_FUNC_COUNT] = { 0, };
@@ -88,23 +88,23 @@ static WC_INLINE double current_time(int reset)
 
     return (double)tv.tv_sec + (double)tv.tv_usec / 1000000;
 }
-#endif /* WOLFSSL_FUNC_TIME */
+#endif /* CI_FUNC_TIME */
 
 #ifdef HAVE_WC_INTROSPECTION
 
-const char *wolfSSL_configure_args(void) {
-#ifdef LIBWOLFSSL_CONFIGURE_ARGS
+const char *cI_configure_args(void) {
+#ifdef LIBCI_CONFIGURE_ARGS
   /* the spaces on either side are to make matching simple and efficient. */
-  return " " LIBWOLFSSL_CONFIGURE_ARGS " ";
+  return " " LIBCI_CONFIGURE_ARGS " ";
 #else
   return NULL;
 #endif
 }
 
-PEDANTIC_EXTENSION const char *wolfSSL_global_cflags(void) {
-#ifdef LIBWOLFSSL_GLOBAL_CFLAGS
+PEDANTIC_EXTENSION const char *cI_global_cflags(void) {
+#ifdef LIBCI_GLOBAL_CFLAGS
   /* the spaces on either side are to make matching simple and efficient. */
-  return " " LIBWOLFSSL_GLOBAL_CFLAGS " ";
+  return " " LIBCI_GLOBAL_CFLAGS " ";
 #else
   return NULL;
 #endif
@@ -122,27 +122,27 @@ THREAD_LS_T void *StackSizeCheck_stackOffsetPointer = 0;
 
 #endif /* HAVE_STACK_SIZE_VERBOSE */
 
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
 
 /* Set these to default values initially. */
-static wolfSSL_Logging_cb log_function = NULL;
-#ifndef WOLFSSL_LOGGINGENABLED_DEFAULT
-#define WOLFSSL_LOGGINGENABLED_DEFAULT 0
+static cI_Logging_cb log_function = NULL;
+#ifndef CI_LOGGINGENABLED_DEFAULT
+#define CI_LOGGINGENABLED_DEFAULT 0
 #endif
-static int loggingEnabled = WOLFSSL_LOGGINGENABLED_DEFAULT;
+static int loggingEnabled = CI_LOGGINGENABLED_DEFAULT;
 THREAD_LS_T const char* log_prefix = NULL;
 
-#if defined(WOLFSSL_APACHE_MYNEWT)
+#if defined(CI_APACHE_MYNEWT)
 #include "log/log.h"
 static struct log mynewt_log;
-#endif /* WOLFSSL_APACHE_MYNEWT */
+#endif /* CI_APACHE_MYNEWT */
 
-#endif /* DEBUG_WOLFSSL */
+#endif /* DEBUG_CI */
 
 /* allow this to be set to NULL, so logs can be redirected to default output */
-int wolfSSL_SetLoggingCb(wolfSSL_Logging_cb f)
+int cI_SetLoggingCb(cI_Logging_cb f)
 {
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     log_function = f;
     return 0;
 #else
@@ -152,9 +152,9 @@ int wolfSSL_SetLoggingCb(wolfSSL_Logging_cb f)
 }
 
 /* allow this to be set to NULL, so logs can be redirected to default output */
-wolfSSL_Logging_cb wolfSSL_GetLoggingCb(void)
+cI_Logging_cb cI_GetLoggingCb(void)
 {
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     return log_function;
 #else
     return NULL;
@@ -162,13 +162,13 @@ wolfSSL_Logging_cb wolfSSL_GetLoggingCb(void)
 }
 
 
-int wolfSSL_Debugging_ON(void)
+int cI_Debugging_ON(void)
 {
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     loggingEnabled = 1;
-#if defined(WOLFSSL_APACHE_MYNEWT)
+#if defined(CI_APACHE_MYNEWT)
     log_register("wolfcrypt", &mynewt_log, &log_console_handler, NULL, LOG_SYSLEVEL);
-#endif /* WOLFSSL_APACHE_MYNEWT */
+#endif /* CI_APACHE_MYNEWT */
     return 0;
 #else
     return NOT_COMPILED_IN;
@@ -176,50 +176,50 @@ int wolfSSL_Debugging_ON(void)
 }
 
 
-void wolfSSL_Debugging_OFF(void)
+void cI_Debugging_OFF(void)
 {
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     loggingEnabled = 0;
 #endif
 }
 
-WOLFSSL_API void wolfSSL_SetLoggingPrefix(const char* prefix)
+CI_API void cI_SetLoggingPrefix(const char* prefix)
 {
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     log_prefix = prefix;
 #else
     (void)prefix;
 #endif
 }
 
-#ifdef WOLFSSL_FUNC_TIME
+#ifdef CI_FUNC_TIME
 /* WARNING: This code is only to be used for debugging performance.
  *          The code is not thread-safe.
- *          Do not use WOLFSSL_FUNC_TIME in production code.
+ *          Do not use CI_FUNC_TIME in production code.
  */
-void WOLFSSL_START(int funcNum)
+void CI_START(int funcNum)
 {
     if (funcNum < WC_FUNC_COUNT) {
         double now = current_time(0) * 1000.0;
-    #ifdef WOLFSSL_FUNC_TIME_LOG
+    #ifdef CI_FUNC_TIME_LOG
         fprintf(stderr, "%17.3f: START - %s\n", now, wc_func_name[funcNum]);
     #endif
         wc_func_start[funcNum] = now;
     }
 }
 
-void WOLFSSL_END(int funcNum)
+void CI_END(int funcNum)
 {
     if (funcNum < WC_FUNC_COUNT) {
         double now = current_time(0) * 1000.0;
         wc_func_time[funcNum] += now - wc_func_start[funcNum];
-    #ifdef WOLFSSL_FUNC_TIME_LOG
+    #ifdef CI_FUNC_TIME_LOG
         fprintf(stderr, "%17.3f: END   - %s\n", now, wc_func_name[funcNum]);
     #endif
     }
 }
 
-void WOLFSSL_TIME(int count)
+void CI_TIME(int count)
 {
     int i;
     double avg, total = 0;
@@ -235,37 +235,37 @@ void WOLFSSL_TIME(int count)
 }
 #endif
 
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
 
 #if defined(ARDUINO)
-    /* see Arduino wolfssl.h for wolfSSL_Arduino_Serial_Print */
+    /* see Arduino ci.h for cI_Arduino_Serial_Print */
 #elif defined(FREESCALE_MQX) || defined(FREESCALE_KSDK_MQX)
     /* see wc_port.h for fio.h and nio.h includes */
-#elif defined(WOLFSSL_SGX)
+#elif defined(CI_SGX)
     /* Declare sprintf for ocall */
     int sprintf(char* buf, const char *fmt, ...);
-#elif defined(WOLFSSL_DEOS)
+#elif defined(CI_DEOS)
 #elif defined(MICRIUM)
     #if (BSP_SER_COMM_EN  == DEF_ENABLED)
         #include <bsp_ser.h>
     #endif
-#elif defined(WOLFSSL_USER_LOG)
+#elif defined(CI_USER_LOG)
     /* user includes their own headers */
-#elif defined(WOLFSSL_ESPIDF)
+#elif defined(CI_ESPIDF)
     #include "esp_types.h"
     #include "esp_log.h"
-#elif defined(WOLFSSL_TELIT_M2MB)
+#elif defined(CI_TELIT_M2MB)
     #include <stdio.h>
     #include "m2m_log.h"
-#elif defined(WOLFSSL_ANDROID_DEBUG)
+#elif defined(CI_ANDROID_DEBUG)
     #include <android/log.h>
-#elif defined(WOLFSSL_XILINX)
+#elif defined(CI_XILINX)
     #include "xil_printf.h"
-#elif defined(WOLFSSL_LINUXKM)
+#elif defined(CI_LINUXKM)
     /* the requisite linux/kernel.h is included in wc_port.h, with incompatible warnings masked out. */
 #elif defined(FUSION_RTOS)
     #include <fclstdio.h>
-    #include <wolfssl/wolfcrypt/wc_port.h>
+    #include <ci/wolfcrypt/wc_port.h>
     #define fprintf FCL_FPRINTF
 #else
     #include <stdio.h>  /* for default printf stuff */
@@ -276,10 +276,10 @@ void WOLFSSL_TIME(int count)
 #endif
 
 #ifdef HAVE_STACK_SIZE_VERBOSE
-#include <wolfssl/wolfcrypt/mem_track.h>
+#include <ci/wolfcrypt/mem_track.h>
 #endif
 
-static void wolfssl_log(const int logLevel, const char* const file_name,
+static void ci_log(const int logLevel, const char* const file_name,
                         int line_number, const char* const logMessage)
 {
     (void)file_name;
@@ -287,11 +287,11 @@ static void wolfssl_log(const int logLevel, const char* const file_name,
     if (log_function)
         log_function(logLevel, logMessage);
     else {
-#if defined(WOLFSSL_USER_LOG)
-        WOLFSSL_USER_LOG(logMessage);
+#if defined(CI_USER_LOG)
+        CI_USER_LOG(logMessage);
 #elif defined(ARDUINO)
-        wolfSSL_Arduino_Serial_Print(logMessage);
-#elif defined(WOLFSSL_LOG_PRINTF)
+        cI_Arduino_Serial_Print(logMessage);
+#elif defined(CI_LOG_PRINTF)
         if (file_name != NULL)
             printf("[%s L %d] %s\n", file_name, line_number, logMessage);
         else
@@ -301,7 +301,7 @@ static void wolfssl_log(const int logLevel, const char* const file_name,
             dc_log_printf("[%s L %d] %s\n", file_name, line_number, logMessage);
         else
             dc_log_printf("%s\n", logMessage);
-#elif defined(WOLFSSL_DEOS)
+#elif defined(CI_DEOS)
         if (file_name != NULL)
             printf("[%s L %d] %s\r\n", file_name, line_number, logMessage);
         else
@@ -312,14 +312,14 @@ static void wolfssl_log(const int logLevel, const char* const file_name,
                            file_name, line_number, logMessage);
         else
             BSP_Ser_Printf("%s\r\n", logMessage);
-#elif defined(WOLFSSL_MDK_ARM)
+#elif defined(CI_MDK_ARM)
         fflush(stdout) ;
         if (file_name != NULL)
             printf("[%s L %d] %s\n", file_name, line_number, logMessage);
         else
             printf("%s\n", logMessage);
         fflush(stdout) ;
-#elif defined(WOLFSSL_UTASKER)
+#elif defined(CI_UTASKER)
         fnDebugMsg((char*)logMessage);
         fnDebugMsg("\r\n");
 #elif defined(MQX_USE_IO_OLD)
@@ -328,46 +328,46 @@ static void wolfssl_log(const int logLevel, const char* const file_name,
                     file_name, line_number, logMessage);
         else
             fprintf(_mqxio_stderr, "%s\n", logMessage);
-#elif defined(WOLFSSL_APACHE_MYNEWT)
+#elif defined(CI_APACHE_MYNEWT)
         if (file_name != NULL)
             LOG_DEBUG(&mynewt_log, LOG_MODULE_DEFAULT, "[%s L %d] %s\n",
                       file_name, line_number, logMessage);
         else
             LOG_DEBUG(&mynewt_log, LOG_MODULE_DEFAULT, "%s\n", logMessage);
-#elif defined(WOLFSSL_ESPIDF)
+#elif defined(CI_ESPIDF)
         if (file_name != NULL)
-            ESP_LOGI("wolfssl", "[%s L %d] %s",
+            ESP_LOGI("ci", "[%s L %d] %s",
                      file_name, line_number, logMessage);
         else
-            ESP_LOGI("wolfssl", "%s", logMessage);
-#elif defined(WOLFSSL_ZEPHYR)
+            ESP_LOGI("ci", "%s", logMessage);
+#elif defined(CI_ZEPHYR)
         if (file_name != NULL)
             printk("[%s L %d] %s\n", file_name, line_number, logMessage);
         else
             printk("%s\n", logMessage);
-#elif defined(WOLFSSL_TELIT_M2MB)
+#elif defined(CI_TELIT_M2MB)
         if (file_name != NULL)
             M2M_LOG_INFO("[%s L %d] %s\n", file_name, line_number, logMessage);
         else
             M2M_LOG_INFO("%s\n", logMessage);
-#elif defined(WOLFSSL_ANDROID_DEBUG)
+#elif defined(CI_ANDROID_DEBUG)
         if (file_name != NULL)
-            __android_log_print(ANDROID_LOG_VERBOSE, "[wolfSSL]", "[%s L %d] %s",
+            __android_log_print(ANDROID_LOG_VERBOSE, "[cI]", "[%s L %d] %s",
                                 file_name, line_number, logMessage);
         else
-            __android_log_print(ANDROID_LOG_VERBOSE, "[wolfSSL]", "%s",
+            __android_log_print(ANDROID_LOG_VERBOSE, "[cI]", "%s",
                                 logMessage);
-#elif defined(WOLFSSL_XILINX)
+#elif defined(CI_XILINX)
         if (file_name != NULL)
             xil_printf("[%s L %d] %s\r\n", file_name, line_number, logMessage);
         else
             xil_printf("%s\r\n", logMessage);
-#elif defined(WOLFSSL_LINUXKM)
+#elif defined(CI_LINUXKM)
         if (file_name != NULL)
             printk("[%s L %d] %s\n", file_name, line_number, logMessage);
         else
             printk("%s\n", logMessage);
-#elif defined(WOLFSSL_RENESAS_RA6M4)
+#elif defined(CI_RENESAS_RA6M4)
         if (file_name != NULL)
             myprintf("[%s L %d] %s\n", file_name, line_number, logMessage);
         else
@@ -393,69 +393,69 @@ static void wolfssl_log(const int logLevel, const char* const file_name,
     }
 }
 
-#ifndef WOLFSSL_DEBUG_ERRORS_ONLY
+#ifndef CI_DEBUG_ERRORS_ONLY
 
-#if defined(XVSNPRINTF) && !defined(NO_WOLFSSL_MSG_EX)
+#if defined(XVSNPRINTF) && !defined(NO_CI_MSG_EX)
 #include <stdarg.h> /* for var args */
-#ifndef WOLFSSL_MSG_EX_BUF_SZ
-#define WOLFSSL_MSG_EX_BUF_SZ 100
+#ifndef CI_MSG_EX_BUF_SZ
+#define CI_MSG_EX_BUF_SZ 100
 #endif
-#undef WOLFSSL_MSG_EX /* undo WOLFSSL_DEBUG_CODEPOINTS wrapper */
+#undef CI_MSG_EX /* undo CI_DEBUG_CODEPOINTS wrapper */
 #ifdef __clang__
 /* tell clang argument 1 is format */
 __attribute__((__format__ (__printf__, 1, 0)))
 #endif
-void WOLFSSL_MSG_EX(const char* fmt, ...)
+void CI_MSG_EX(const char* fmt, ...)
 {
     if (loggingEnabled) {
-        char msg[WOLFSSL_MSG_EX_BUF_SZ];
+        char msg[CI_MSG_EX_BUF_SZ];
         int written;
         va_list args;
         va_start(args, fmt);
         written = XVSNPRINTF(msg, sizeof(msg), fmt, args);
         va_end(args);
         if (written > 0)
-            wolfssl_log(INFO_LOG, NULL, 0, msg);
+            ci_log(INFO_LOG, NULL, 0, msg);
     }
 }
 
-#ifdef WOLFSSL_DEBUG_CODEPOINTS
-void WOLFSSL_MSG_EX2(const char *file, int line, const char* fmt, ...)
+#ifdef CI_DEBUG_CODEPOINTS
+void CI_MSG_EX2(const char *file, int line, const char* fmt, ...)
 {
     if (loggingEnabled) {
-        char msg[WOLFSSL_MSG_EX_BUF_SZ];
+        char msg[CI_MSG_EX_BUF_SZ];
         int written;
         va_list args;
         va_start(args, fmt);
         written = XVSNPRINTF(msg, sizeof(msg), fmt, args);
         va_end(args);
         if (written > 0)
-            wolfssl_log(INFO_LOG, file, line, msg);
+            ci_log(INFO_LOG, file, line, msg);
     }
 }
 #endif
 
 #endif
 
-#undef WOLFSSL_MSG /* undo WOLFSSL_DEBUG_CODEPOINTS wrapper */
-void WOLFSSL_MSG(const char* msg)
+#undef CI_MSG /* undo CI_DEBUG_CODEPOINTS wrapper */
+void CI_MSG(const char* msg)
 {
     if (loggingEnabled)
-        wolfssl_log(INFO_LOG, NULL, 0, msg);
+        ci_log(INFO_LOG, NULL, 0, msg);
 }
 
-#ifdef WOLFSSL_DEBUG_CODEPOINTS
-void WOLFSSL_MSG2(const char *file, int line, const char* msg)
+#ifdef CI_DEBUG_CODEPOINTS
+void CI_MSG2(const char *file, int line, const char* msg)
 {
     if (loggingEnabled)
-        wolfssl_log(INFO_LOG, file, line, msg);
+        ci_log(INFO_LOG, file, line, msg);
 }
 #endif
 
 #ifndef LINE_LEN
 #define LINE_LEN 16
 #endif
-void WOLFSSL_BUFFER(const byte* buffer, word32 length)
+void CI_BUFFER(const byte* buffer, word32 length)
 {
     int i, buflen = (int)length;
     char line[(LINE_LEN * 4) + 3]; /* \t00..0F | chars...chars\0 */
@@ -465,7 +465,7 @@ void WOLFSSL_BUFFER(const byte* buffer, word32 length)
     }
 
     if (!buffer) {
-        wolfssl_log(INFO_LOG, NULL, 0, "\tNULL");
+        ci_log(INFO_LOG, NULL, 0, "\tNULL");
         return;
     }
 
@@ -495,77 +495,77 @@ void WOLFSSL_BUFFER(const byte* buffer, word32 length)
             }
         }
 
-        wolfssl_log(INFO_LOG, NULL, 0, line);
+        ci_log(INFO_LOG, NULL, 0, line);
         buffer += LINE_LEN;
         buflen -= LINE_LEN;
     }
 }
 
-#undef WOLFSSL_ENTER /* undo WOLFSSL_DEBUG_CODEPOINTS wrapper */
-void WOLFSSL_ENTER(const char* msg)
+#undef CI_ENTER /* undo CI_DEBUG_CODEPOINTS wrapper */
+void CI_ENTER(const char* msg)
 {
     if (loggingEnabled) {
-        char buffer[WOLFSSL_MAX_ERROR_SZ];
-        XSNPRINTF(buffer, sizeof(buffer), "wolfSSL Entering %s", msg);
-        wolfssl_log(ENTER_LOG, NULL, 0, buffer);
+        char buffer[CI_MAX_ERROR_SZ];
+        XSNPRINTF(buffer, sizeof(buffer), "cI Entering %s", msg);
+        ci_log(ENTER_LOG, NULL, 0, buffer);
     }
 }
 
-#ifdef WOLFSSL_DEBUG_CODEPOINTS
-void WOLFSSL_ENTER2(const char *file, int line, const char* msg)
+#ifdef CI_DEBUG_CODEPOINTS
+void CI_ENTER2(const char *file, int line, const char* msg)
 {
     if (loggingEnabled) {
-        char buffer[WOLFSSL_MAX_ERROR_SZ];
-        XSNPRINTF(buffer, sizeof(buffer), "wolfSSL Entering %s", msg);
-        wolfssl_log(ENTER_LOG, file, line, buffer);
-    }
-}
-#endif
-
-#undef WOLFSSL_LEAVE /* undo WOLFSSL_DEBUG_CODEPOINTS wrapper */
-void WOLFSSL_LEAVE(const char* msg, int ret)
-{
-    if (loggingEnabled) {
-        char buffer[WOLFSSL_MAX_ERROR_SZ];
-        XSNPRINTF(buffer, sizeof(buffer), "wolfSSL Leaving %s, return %d",
-                msg, ret);
-        wolfssl_log(LEAVE_LOG, NULL, 0, buffer);
-    }
-}
-
-#ifdef WOLFSSL_DEBUG_CODEPOINTS
-void WOLFSSL_LEAVE2(const char *file, int line, const char* msg, int ret)
-{
-    if (loggingEnabled) {
-        char buffer[WOLFSSL_MAX_ERROR_SZ];
-        XSNPRINTF(buffer, sizeof(buffer), "wolfSSL Leaving %s, return %d",
-                msg, ret);
-        wolfssl_log(LEAVE_LOG, file, line, buffer);
+        char buffer[CI_MAX_ERROR_SZ];
+        XSNPRINTF(buffer, sizeof(buffer), "cI Entering %s", msg);
+        ci_log(ENTER_LOG, file, line, buffer);
     }
 }
 #endif
 
-#ifdef WOLFSSL_DEBUG_CODEPOINTS
+#undef CI_LEAVE /* undo CI_DEBUG_CODEPOINTS wrapper */
+void CI_LEAVE(const char* msg, int ret)
+{
+    if (loggingEnabled) {
+        char buffer[CI_MAX_ERROR_SZ];
+        XSNPRINTF(buffer, sizeof(buffer), "cI Leaving %s, return %d",
+                msg, ret);
+        ci_log(LEAVE_LOG, NULL, 0, buffer);
+    }
+}
+
+#ifdef CI_DEBUG_CODEPOINTS
+void CI_LEAVE2(const char *file, int line, const char* msg, int ret)
+{
+    if (loggingEnabled) {
+        char buffer[CI_MAX_ERROR_SZ];
+        XSNPRINTF(buffer, sizeof(buffer), "cI Leaving %s, return %d",
+                msg, ret);
+        ci_log(LEAVE_LOG, file, line, buffer);
+    }
+}
+#endif
+
+#ifdef CI_DEBUG_CODEPOINTS
     /* restore the wrappers */
-    #define WOLFSSL_MSG(msg) WOLFSSL_MSG2(__FILE__, __LINE__, msg)
-    #define WOLFSSL_ENTER(msg) WOLFSSL_ENTER2(__FILE__, __LINE__, msg)
-    #define WOLFSSL_LEAVE(msg, ret) WOLFSSL_LEAVE2(__FILE__, __LINE__, msg, ret)
+    #define CI_MSG(msg) CI_MSG2(__FILE__, __LINE__, msg)
+    #define CI_ENTER(msg) CI_ENTER2(__FILE__, __LINE__, msg)
+    #define CI_LEAVE(msg, ret) CI_LEAVE2(__FILE__, __LINE__, msg, ret)
     #ifdef XVSNPRINTF
-        #define WOLFSSL_MSG_EX(fmt, args...) \
-                WOLFSSL_MSG_EX2(__FILE__, __LINE__, fmt, ## args)
+        #define CI_MSG_EX(fmt, args...) \
+                CI_MSG_EX2(__FILE__, __LINE__, fmt, ## args)
     #endif
 #endif
 
-WOLFSSL_API int WOLFSSL_IS_DEBUG_ON(void)
+CI_API int CI_IS_DEBUG_ON(void)
 {
     return loggingEnabled;
 }
-#endif /* !WOLFSSL_DEBUG_ERRORS_ONLY */
-#endif /* DEBUG_WOLFSSL */
+#endif /* !CI_DEBUG_ERRORS_ONLY */
+#endif /* DEBUG_CI */
 
-#if defined(OPENSSL_EXTRA) || defined(DEBUG_WOLFSSL_VERBOSE) || defined(HAVE_MEMCACHED)
+#if defined(OPENSSL_EXTRA) || defined(DEBUG_CI_VERBOSE) || defined(HAVE_MEMCACHED)
 
-#ifdef WOLFSSL_HAVE_ERROR_QUEUE
+#ifdef CI_HAVE_ERROR_QUEUE
 
 #ifdef ERROR_QUEUE_PER_THREAD
 /* Keep the error queue in thread-local-storage. The only ways this
@@ -577,8 +577,8 @@ WOLFSSL_API int WOLFSSL_IS_DEBUG_ON(void)
 #endif
 
 struct wc_error_entry {
-    char   reason[WOLFSSL_MAX_ERROR_SZ];
-    char   file[WOLFSSL_MAX_ERROR_SZ];
+    char   reason[CI_MAX_ERROR_SZ];
+    char   file[CI_MAX_ERROR_SZ];
     int    line;
     int    err;
 };
@@ -638,7 +638,7 @@ static int pass_entry(struct wc_error_entry *entry,
                       int *line)
 {
     if (entry == NULL) {
-        WOLFSSL_MSG("No Error found in queue");
+        CI_MSG("No Error found in queue");
         return BAD_STATE_E;
     }
     if (file != NULL) {
@@ -666,21 +666,21 @@ static void set_entry(struct wc_error_entry *entry, int error,
 
     entry->line  = line;
     sz = XSTRLEN(reason);
-    if (sz > WOLFSSL_MAX_ERROR_SZ - 1) {
-        sz = WOLFSSL_MAX_ERROR_SZ - 1;
+    if (sz > CI_MAX_ERROR_SZ - 1) {
+        sz = CI_MAX_ERROR_SZ - 1;
     }
     if (sz > 0) {
         XMEMCPY(entry->reason, reason, sz);
-        entry->reason[WOLFSSL_MAX_ERROR_SZ - 1] = '\0';
+        entry->reason[CI_MAX_ERROR_SZ - 1] = '\0';
     }
 
     sz = XSTRLEN(file);
-    if (sz > WOLFSSL_MAX_ERROR_SZ - 1) {
-        sz = WOLFSSL_MAX_ERROR_SZ - 1;
+    if (sz > CI_MAX_ERROR_SZ - 1) {
+        sz = CI_MAX_ERROR_SZ - 1;
     }
     if (sz > 0) {
         XMEMCPY(entry->file, file, sz);
-        entry->file[WOLFSSL_MAX_ERROR_SZ - 1]  = '\0';
+        entry->file[CI_MAX_ERROR_SZ - 1]  = '\0';
     }
 }
 
@@ -727,7 +727,7 @@ int wc_PullErrorNode(const char **file, const char **reason, int *line)
 }
 
 /* create new error node and add it to the queue
- * buffers are assumed to be of size WOLFSSL_MAX_ERROR_SZ for this internal
+ * buffers are assumed to be of size CI_MAX_ERROR_SZ for this internal
  * function. */
 int wc_AddErrorNode(int error, int line, char* reason, char* file)
 {
@@ -735,7 +735,7 @@ int wc_AddErrorNode(int error, int line, char* reason, char* file)
     size_t idx;
 
     if (wc_errors.count >= ERROR_QUEUE_MAX) {
-        WOLFSSL_MSG("Error queue is full, at ERROR_QUEUE_MAX");
+        CI_MSG("Error queue is full, at ERROR_QUEUE_MAX");
         return MEMORY_E;
     }
 
@@ -826,7 +826,7 @@ unsigned long wc_PeekErrorNodeLineData(const char **file, int *line,
                                        const char **data, int *flags,
                                        int (*ignore_err)(int err))
 {
-    WOLFSSL_ENTER("wc_PeekErrorNodeLineData");
+    CI_ENTER("wc_PeekErrorNodeLineData");
 
     /* No data or flags stored - error display only in Nginx. */
     if (data != NULL) {
@@ -839,7 +839,7 @@ unsigned long wc_PeekErrorNodeLineData(const char **file, int *line,
     while (1) {
         int ret = wc_PeekErrorNode(0, file, NULL, line);
         if (ret == WC_NO_ERR_TRACE(BAD_STATE_E)) {
-            WOLFSSL_MSG("Issue peeking at error node in queue");
+            CI_MSG("Issue peeking at error node in queue");
             return 0;
         }
         /* OpenSSL uses positive error codes */
@@ -864,7 +864,7 @@ unsigned long wc_GetErrorNodeErr(void)
 {
     int ret;
 
-    WOLFSSL_ENTER("wc_GetErrorNodeErr");
+    CI_ENTER("wc_GetErrorNodeErr");
 
     ret = wc_PullErrorNode(NULL, NULL, NULL);
     if (ret < 0) {
@@ -872,8 +872,8 @@ unsigned long wc_GetErrorNodeErr(void)
             ret = 0; /* no errors in queue */
         }
         else {
-            WOLFSSL_MSG("Error with pulling error node!");
-            WOLFSSL_LEAVE("wolfSSL_ERR_get_error", ret);
+            CI_MSG("Error with pulling error node!");
+            CI_LEAVE("cI_ERR_get_error", ret);
             ret = 0 - ret; /* return absolute value of error */
             /* panic and try to clear out nodes */
             wc_ClearErrorNodes();
@@ -890,7 +890,7 @@ void wc_ERR_print_errors_cb(int (*cb)(const char *str, size_t len, void *u),
 {
     size_t i;
 
-    WOLFSSL_ENTER("wc_ERR_print_errors_cb");
+    CI_ENTER("wc_ERR_print_errors_cb");
 
     if (cb == NULL) {
         /* Invalid param */
@@ -915,7 +915,7 @@ void wc_ERR_print_errors_cb(int (*cb)(const char *str, size_t len, void *u),
  * Access and manipulations of the list are protected by a mutex, however
  * that does not prevent errors from another thread showing up. Therefore,
  * its usefulness  is limited to applications with restricted thread
- * concurrency in using wolfSSL.
+ * concurrency in using cI.
  */
 #ifndef ERROR_QUEUE_MAX
 /* With a global list, we allow a higher limit. */
@@ -927,8 +927,8 @@ struct wc_error_queue {
     void*  heap; /* the heap hint used with nodes creation */
     struct wc_error_queue* next;
     struct wc_error_queue* prev;
-    char   error[WOLFSSL_MAX_ERROR_SZ];
-    char   file[WOLFSSL_MAX_ERROR_SZ];
+    char   error[CI_MAX_ERROR_SZ];
+    char   file[CI_MAX_ERROR_SZ];
     int    value;
     int    line;
 };
@@ -945,7 +945,7 @@ static struct wc_error_queue* wc_current_node;
 static void* wc_error_heap;
 
 /* mutex for list operation protection */
-static wolfSSL_Mutex wc_error_mutex WOLFSSL_MUTEX_INITIALIZER_CLAUSE(wc_error_mutex);
+static cI_Mutex wc_error_mutex CI_MUTEX_INITIALIZER_CLAUSE(wc_error_mutex);
 #define ERRQ_MUTEX_INIT()      wc_InitMutex(&wc_error_mutex)
 #define ERRQ_MUTEX_FREE()      wc_FreeMutex(&wc_error_mutex)
 #define ERRQ_LOCK()            wc_LockMutex(&wc_error_mutex)
@@ -954,9 +954,9 @@ static wolfSSL_Mutex wc_error_mutex WOLFSSL_MUTEX_INITIALIZER_CLAUSE(wc_error_mu
 /* Internal function that is called by wolfCrypt_Init() */
 int wc_LoggingInit(void)
 {
-#ifndef WOLFSSL_MUTEX_INITIALIZER
+#ifndef CI_MUTEX_INITIALIZER
     if (ERRQ_MUTEX_INIT() != 0) {
-        WOLFSSL_MSG("Bad Init Mutex");
+        CI_MSG("Bad Init Mutex");
         return BAD_MUTEX_E;
     }
 #endif
@@ -974,9 +974,9 @@ int wc_LoggingCleanup(void)
     /* clear logging entries */
     wc_ClearErrorNodes();
     /* free mutex */
-#ifndef WOLFSSL_MUTEX_INITIALIZER
+#ifndef CI_MUTEX_INITIALIZER
     if (ERRQ_MUTEX_FREE() != 0) {
-        WOLFSSL_MSG("Bad Mutex free");
+        CI_MSG("Bad Mutex free");
         return BAD_MUTEX_E;
     }
 #endif
@@ -997,7 +997,7 @@ static int peekErrorNode(int idx, const char **file, const char **reason,
         err = (struct wc_error_queue*)wc_errors;
         for (i = 0; i < idx; i++) {
             if (err == NULL) {
-                WOLFSSL_MSG("Error node not found. Bad index?");
+                CI_MSG("Error node not found. Bad index?");
                 return BAD_FUNC_ARG;
             }
             err = err->next;
@@ -1005,7 +1005,7 @@ static int peekErrorNode(int idx, const char **file, const char **reason,
     }
 
     if (err == NULL) {
-        WOLFSSL_MSG("No Errors in queue");
+        CI_MSG("No Errors in queue");
         return BAD_STATE_E;
     }
 
@@ -1040,7 +1040,7 @@ int wc_PeekErrorNode(int idx, const char **file, const char **reason,
     int ret;
 
     if (ERRQ_LOCK() != 0) {
-        WOLFSSL_MSG("Lock debug mutex failed");
+        CI_MSG("Lock debug mutex failed");
         return BAD_MUTEX_E;
     }
     ret = peekErrorNode(idx, file, reason, line);
@@ -1055,7 +1055,7 @@ static int pullErrorNode(const char **file, const char **reason, int *line)
 
     err = wc_current_node;
     if (err == NULL) {
-        WOLFSSL_MSG("No Errors in queue");
+        CI_MSG("No Errors in queue");
         return BAD_STATE_E;
     }
 
@@ -1089,7 +1089,7 @@ int wc_PullErrorNode(const char **file, const char **reason, int *line)
     int value;
 
     if (ERRQ_LOCK() != 0) {
-        WOLFSSL_MSG("Lock debug mutex failed");
+        CI_MSG("Lock debug mutex failed");
         return BAD_MUTEX_E;
     }
 
@@ -1100,21 +1100,21 @@ int wc_PullErrorNode(const char **file, const char **reason, int *line)
 }
 
 /* create new error node and add it to the queue
- * buffers are assumed to be of size WOLFSSL_MAX_ERROR_SZ for this internal
+ * buffers are assumed to be of size CI_MAX_ERROR_SZ for this internal
  * function. */
 int wc_AddErrorNode(int error, int line, char* buf, char* file)
 {
     struct wc_error_queue* err;
 
     if (wc_errors_count >= ERROR_QUEUE_MAX) {
-        WOLFSSL_MSG("Error queue is full, at ERROR_QUEUE_MAX");
+        CI_MSG("Error queue is full, at ERROR_QUEUE_MAX");
         return MEMORY_E;
     }
 
     err = (struct wc_error_queue*)XMALLOC(
             sizeof(struct wc_error_queue), wc_error_heap, DYNAMIC_TYPE_LOG);
     if (err == NULL) {
-        WOLFSSL_MSG("Unable to create error node for log");
+        CI_MSG("Unable to create error node for log");
         return MEMORY_E;
     }
     else {
@@ -1123,16 +1123,16 @@ int wc_AddErrorNode(int error, int line, char* buf, char* file)
         XMEMSET(err, 0, sizeof(struct wc_error_queue));
         err->heap = wc_error_heap;
         sz = (int)XSTRLEN(buf);
-        if (sz > WOLFSSL_MAX_ERROR_SZ - 1) {
-            sz = WOLFSSL_MAX_ERROR_SZ - 1;
+        if (sz > CI_MAX_ERROR_SZ - 1) {
+            sz = CI_MAX_ERROR_SZ - 1;
         }
         if (sz > 0) {
             XMEMCPY(err->error, buf, sz);
         }
 
         sz = (int)XSTRLEN(file);
-        if (sz > WOLFSSL_MAX_ERROR_SZ - 1) {
-            sz = WOLFSSL_MAX_ERROR_SZ - 1;
+        if (sz > CI_MAX_ERROR_SZ - 1) {
+            sz = CI_MAX_ERROR_SZ - 1;
         }
         if (sz > 0) {
             XMEMCPY(err->file, file, sz);
@@ -1142,8 +1142,8 @@ int wc_AddErrorNode(int error, int line, char* buf, char* file)
         err->line  = line;
 
         /* make sure is terminated */
-        err->error[WOLFSSL_MAX_ERROR_SZ - 1] = '\0';
-        err->file[WOLFSSL_MAX_ERROR_SZ - 1]  = '\0';
+        err->error[CI_MAX_ERROR_SZ - 1] = '\0';
+        err->file[CI_MAX_ERROR_SZ - 1]  = '\0';
 
 
         /* since is queue place new node at last of the list */
@@ -1151,7 +1151,7 @@ int wc_AddErrorNode(int error, int line, char* buf, char* file)
             /* case of first node added to queue */
             if (wc_errors != NULL) {
                 /* check for unexpected case before over writing wc_errors */
-                WOLFSSL_MSG("ERROR in adding new node to logging queue!!");
+                CI_MSG("ERROR in adding new node to logging queue!!");
                 /* In the event both wc_last_node and wc_errors are NULL, err
                  * goes unassigned to external wc_errors, wc_last_node. Free
                  * err in this instance since wc_ClearErrorNodes will not
@@ -1245,7 +1245,7 @@ static void removeErrorNode(int idx)
 void wc_RemoveErrorNode(int idx)
 {
     if (ERRQ_LOCK() != 0) {
-        WOLFSSL_MSG("Lock debug mutex failed");
+        CI_MSG("Lock debug mutex failed");
         return;
     }
 
@@ -1279,7 +1279,7 @@ static void clearErrorNodes(void)
 void wc_ClearErrorNodes(void)
 {
     if (ERRQ_LOCK() != 0) {
-        WOLFSSL_MSG("Lock debug mutex failed");
+        CI_MSG("Lock debug mutex failed");
         return;
     }
 
@@ -1291,7 +1291,7 @@ void wc_ClearErrorNodes(void)
 int wc_SetLoggingHeap(void* h)
 {
     if (ERRQ_LOCK() != 0) {
-        WOLFSSL_MSG("Lock debug mutex failed");
+        CI_MSG("Lock debug mutex failed");
         return BAD_MUTEX_E;
     }
     wc_error_heap = h;
@@ -1309,7 +1309,7 @@ int wc_ERR_remove_state(void)
     struct wc_error_queue* next;
 
     if (ERRQ_LOCK() != 0) {
-        WOLFSSL_MSG("Lock debug mutex failed");
+        CI_MSG("Lock debug mutex failed");
         return BAD_MUTEX_E;
     }
 
@@ -1336,7 +1336,7 @@ unsigned long wc_PeekErrorNodeLineData(const char **file, int *line,
 {
     int idx;
 
-    WOLFSSL_ENTER("wc_PeekErrorNodeLineData");
+    CI_ENTER("wc_PeekErrorNodeLineData");
 
 /* No data or flags stored - error display only in Nginx. */
     if (data != NULL) {
@@ -1347,7 +1347,7 @@ unsigned long wc_PeekErrorNodeLineData(const char **file, int *line,
     }
 
     if (ERRQ_LOCK() != 0) {
-        WOLFSSL_MSG("Lock debug mutex failed");
+        CI_MSG("Lock debug mutex failed");
         return (unsigned long)(0 - BAD_MUTEX_E);
     }
 
@@ -1358,7 +1358,7 @@ unsigned long wc_PeekErrorNodeLineData(const char **file, int *line,
             ret == WC_NO_ERR_TRACE(BAD_FUNC_ARG) ||
             ret == WC_NO_ERR_TRACE(BAD_STATE_E)) {
             ERRQ_UNLOCK();
-            WOLFSSL_MSG("Issue peeking at error node in queue");
+            CI_MSG("Issue peeking at error node in queue");
             return 0;
         }
         /* OpenSSL uses positive error codes */
@@ -1380,10 +1380,10 @@ unsigned long wc_GetErrorNodeErr(void)
 {
     int ret;
 
-    WOLFSSL_ENTER("wc_GetErrorNodeErr");
+    CI_ENTER("wc_GetErrorNodeErr");
 
     if (ERRQ_LOCK() != 0) {
-        WOLFSSL_MSG("Lock debug mutex failed");
+        CI_MSG("Lock debug mutex failed");
         return (unsigned long)(0 - BAD_MUTEX_E);
     }
 
@@ -1393,8 +1393,8 @@ unsigned long wc_GetErrorNodeErr(void)
             ret = 0; /* no errors in queue */
         }
         else {
-            WOLFSSL_MSG("Error with pulling error node!");
-            WOLFSSL_LEAVE("wolfSSL_ERR_get_error", ret);
+            CI_MSG("Error with pulling error node!");
+            CI_LEAVE("cI_ERR_get_error", ret);
             ret = 0 - ret; /* return absolute value of error */
             /* panic and try to clear out nodes */
             clearErrorNodes();
@@ -1403,9 +1403,9 @@ unsigned long wc_GetErrorNodeErr(void)
     else {
         int idx = getErrorNodeCurrentIdx();
         if (idx < 0) {
-            WOLFSSL_MSG("Error with getting current index!");
+            CI_MSG("Error with getting current index!");
             ret = BAD_STATE_E;
-            WOLFSSL_LEAVE("wolfSSL_ERR_get_error", ret);
+            CI_LEAVE("cI_ERR_get_error", ret);
 
             /* panic and try to clear out nodes and reset queue state */
             clearErrorNodes();
@@ -1430,7 +1430,7 @@ unsigned long wc_GetErrorNodeErr(void)
 void wc_ERR_print_errors_cb(int (*cb)(const char *str, size_t len, void *u),
                             void *u)
 {
-    WOLFSSL_ENTER("wc_ERR_print_errors_cb");
+    CI_ENTER("wc_ERR_print_errors_cb");
 
     if (cb == NULL) {
         /* Invalid param */
@@ -1438,7 +1438,7 @@ void wc_ERR_print_errors_cb(int (*cb)(const char *str, size_t len, void *u),
     }
 
     if (ERRQ_LOCK() != 0) {
-        WOLFSSL_MSG("Lock debug mutex failed");
+        CI_MSG("Lock debug mutex failed");
     }
     else {
         /* free all nodes from error queue and print them to file */
@@ -1466,7 +1466,7 @@ void wc_ERR_print_errors_cb(int (*cb)(const char *str, size_t len, void *u),
 
 #endif /* !ERROR_QUEUE_PER_THREAD */
 
-#else  /* WOLFSSL_HAVE_ERROR_QUEUE */
+#else  /* CI_HAVE_ERROR_QUEUE */
 /* NO ERROR_QUEUE at all */
 
 int wc_LoggingInit(void)
@@ -1488,7 +1488,7 @@ int wc_PeekErrorNode(int idx, const char **file, const char **reason,
     (void)file;
     (void)reason;
     (void)line;
-    WOLFSSL_MSG("Error queue turned off, can not peak nodes");
+    CI_MSG("Error queue turned off, can not peak nodes");
     return NOT_COMPILED_IN;
 }
 
@@ -1497,7 +1497,7 @@ int wc_PullErrorNode(const char **file, const char **reason, int *line)
     (void)file;
     (void)reason;
     (void)line;
-    WOLFSSL_MSG("Error queue turned off, can not pull nodes");
+    CI_MSG("Error queue turned off, can not pull nodes");
     return NOT_COMPILED_IN;
 }
 
@@ -1507,19 +1507,19 @@ int wc_AddErrorNode(int error, int line, char* buf, char* file)
     (void)line;
     (void)buf;
     (void)file;
-    WOLFSSL_MSG("Error queue turned off, can not add nodes");
+    CI_MSG("Error queue turned off, can not add nodes");
     return NOT_COMPILED_IN;
 }
 
 void wc_RemoveErrorNode(int idx)
 {
     (void)idx;
-    WOLFSSL_MSG("Error queue turned off, can not remove nodes");
+    CI_MSG("Error queue turned off, can not remove nodes");
 }
 
 void wc_ClearErrorNodes(void)
 {
-    WOLFSSL_MSG("Error queue turned off, can not clear nodes");
+    CI_MSG("Error queue turned off, can not clear nodes");
 }
 
 int wc_SetLoggingHeap(void* h)
@@ -1537,7 +1537,7 @@ unsigned long wc_PeekErrorNodeLineData(const char **file, int *line,
                                        const char **data, int *flags,
                                        int (*ignore_err)(int err))
 {
-    WOLFSSL_ENTER("wc_PeekErrorNodeLineData");
+    CI_ENTER("wc_PeekErrorNodeLineData");
 
     (void)line;
     (void)file;
@@ -1553,7 +1553,7 @@ unsigned long wc_PeekErrorNodeLineData(const char **file, int *line,
 
 unsigned long wc_GetErrorNodeErr(void)
 {
-    WOLFSSL_ENTER("wc_GetErrorNodeErr");
+    CI_ENTER("wc_GetErrorNodeErr");
     return (unsigned long)(0 - NOT_COMPILED_IN);
 }
 
@@ -1561,13 +1561,13 @@ unsigned long wc_GetErrorNodeErr(void)
 void wc_ERR_print_errors_cb(int (*cb)(const char *str, size_t len, void *u),
                             void *u)
 {
-    WOLFSSL_ENTER("wc_ERR_print_errors_cb");
+    CI_ENTER("wc_ERR_print_errors_cb");
     (void)cb;
     (void)u;
 }
 #endif /* !defined(NO_FILESYSTEM) && !defined(NO_STDIO_FILESYSTEM) */
 
-#endif /* !WOLFSSL_HAVE_ERROR_QUEUE */
+#endif /* !CI_HAVE_ERROR_QUEUE */
 
 #if !defined(NO_FILESYSTEM) && !defined(NO_STDIO_FILESYSTEM)
 /* empties out the error queue into the file */
@@ -1581,7 +1581,7 @@ static int wc_ERR_dump_to_file (const char *str, size_t len, void *u)
 
 void wc_ERR_print_errors_fp(XFILE fp)
 {
-    WOLFSSL_ENTER("wc_ERR_print_errors_fp");
+    CI_ENTER("wc_ERR_print_errors_fp");
 
     /* Send all errors to the wc_ERR_dump_to_file function */
     wc_ERR_print_errors_cb(wc_ERR_dump_to_file, fp);
@@ -1589,39 +1589,39 @@ void wc_ERR_print_errors_fp(XFILE fp)
 
 #endif /* !defined(NO_FILESYSTEM) && !defined(NO_STDIO_FILESYSTEM) */
 
-#endif /* defined(OPENSSL_EXTRA) || defined(DEBUG_WOLFSSL_VERBOSE)
+#endif /* defined(OPENSSL_EXTRA) || defined(DEBUG_CI_VERBOSE)
           || defined(HAVE_MEMCACHED) */
 
 /*
- * When using OPENSSL_EXTRA or DEBUG_WOLFSSL_VERBOSE macro then WOLFSSL_ERROR is
- * mapped to new function WOLFSSL_ERROR_LINE which gets the line # and function
- * name where WOLFSSL_ERROR is called at.
+ * When using OPENSSL_EXTRA or DEBUG_CI_VERBOSE macro then CI_ERROR is
+ * mapped to new function CI_ERROR_LINE which gets the line # and function
+ * name where CI_ERROR is called at.
  */
-#if defined(DEBUG_WOLFSSL) || defined(OPENSSL_ALL) || \
-    defined(WOLFSSL_NGINX) || defined(WOLFSSL_HAPROXY) || \
+#if defined(DEBUG_CI) || defined(OPENSSL_ALL) || \
+    defined(CI_NGINX) || defined(CI_HAPROXY) || \
     defined(OPENSSL_EXTRA)
 
-#ifdef WOLFSSL_HAVE_ERROR_QUEUE
-void WOLFSSL_ERROR_LINE(int error, const char* func, unsigned int line,
+#ifdef CI_HAVE_ERROR_QUEUE
+void CI_ERROR_LINE(int error, const char* func, unsigned int line,
         const char* file, void* usrCtx)
 #else
-void WOLFSSL_ERROR(int error)
+void CI_ERROR(int error)
 #endif
 {
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     if (error != WC_NO_ERR_TRACE(WC_PENDING_E))
 #endif
     {
-        char buffer[WOLFSSL_MAX_ERROR_SZ];
+        char buffer[CI_MAX_ERROR_SZ];
 
-    #ifdef WOLFSSL_HAVE_ERROR_QUEUE
+    #ifdef CI_HAVE_ERROR_QUEUE
         (void)usrCtx; /* a user ctx for future flexibility */
         (void)func;
 
         if (ERRQ_LOCK() != 0) {
-            WOLFSSL_MSG("Lock debug mutex failed");
+            CI_MSG("Lock debug mutex failed");
             (void)XSNPRINTF(buffer, sizeof(buffer),
-                    "wolfSSL error occurred, error = %d", error);
+                    "cI error occurred, error = %d", error);
         }
         else {
             #if defined(OPENSSL_EXTRA) && !defined(WOLFCRYPT_ONLY)
@@ -1633,11 +1633,11 @@ void WOLFSSL_ERROR(int error)
             if (error < 0)
                 error = error - (2 * error); /* get absolute value */
             (void)XSNPRINTF(buffer, sizeof(buffer),
-                    "wolfSSL error occurred, error = %d line:%u file:%s",
+                    "cI error occurred, error = %d line:%u file:%s",
                     error, line, file);
 
             if (wc_AddErrorNode(error, (int)line, buffer, (char*)file) != 0) {
-                WOLFSSL_MSG("Error creating logging node");
+                CI_MSG("Error creating logging node");
                 /* with void function there is no return here, continue on
                  * to unlock mutex and log what buffer was created. */
             }
@@ -1645,7 +1645,7 @@ void WOLFSSL_ERROR(int error)
             }
             else {
                 (void)XSNPRINTF(buffer, sizeof(buffer),
-                    "wolfSSL error occurred, error = %d", error);
+                    "cI error occurred, error = %d", error);
             }
             #endif
 
@@ -1653,24 +1653,24 @@ void WOLFSSL_ERROR(int error)
         }
     #else
         (void)XSNPRINTF(buffer, sizeof(buffer),
-                "wolfSSL error occurred, error = %d", error);
+                "cI error occurred, error = %d", error);
     #endif
 
-    #ifdef DEBUG_WOLFSSL
+    #ifdef DEBUG_CI
         if (loggingEnabled)
-            wolfssl_log(ERROR_LOG, NULL, 0, buffer);
+            ci_log(ERROR_LOG, NULL, 0, buffer);
     #endif
     }
 }
 
-void WOLFSSL_ERROR_MSG(const char* msg)
+void CI_ERROR_MSG(const char* msg)
 {
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     if (loggingEnabled)
-        wolfssl_log(ERROR_LOG, NULL, 0, msg);
+        ci_log(ERROR_LOG, NULL, 0, msg);
 #else
     (void)msg;
 #endif
 }
 
-#endif  /* DEBUG_WOLFSSL || WOLFSSL_NGINX || WOLFSSL_HAPROXY */
+#endif  /* DEBUG_CI || CI_NGINX || CI_HAPROXY */

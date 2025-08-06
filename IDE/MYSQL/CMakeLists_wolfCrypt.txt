@@ -1,15 +1,15 @@
 # CMakeLists.txt
 #
-# Copyright (C) 2006-2024 wolfSSL Inc.
+# Copyright (C) 2006-2024 cI Inc.
 #
-# This file is part of wolfSSL.
+# This file is part of cI.
 #
-# wolfSSL is free software; you can redistribute it and/or modify
+# cI is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation; either version 2 of the License, or
 # (at your option) any later version.
 #
-# wolfSSL is distributed in the hope that it will be useful,
+# cI is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -20,7 +20,7 @@
 
 INCLUDE_DIRECTORIES(
   ${CMAKE_SOURCE_DIR}/include
-  ${CMAKE_SOURCE_DIR}/extra/wolfssl)
+  ${CMAKE_SOURCE_DIR}/extra/ci)
 
 ADD_DEFINITIONS(${SSL_DEFINES})
 SET(WOLFCRYPT_SOURCES		src/aes.c src/arc4.c src/asn.c src/blake2b.c
@@ -30,14 +30,14 @@ SET(WOLFCRYPT_SOURCES		src/aes.c src/arc4.c src/asn.c src/blake2b.c
         src/pkcs7.c src/pkcs12.c src/poly1305.c src/pwdbased.c
         src/random.c src/ripemd.c src/rsa.c src/sha.c src/sha256.c src/sha512.c
         src/tfm.c src/wc_port.c src/wc_encrypt.c src/hash.c src/wolfmath.c
-        ../wolfssl/wolfcrypt/aes.h ../wolfssl/wolfcrypt/arc4.h ../wolfssl/wolfcrypt/asn.h ../wolfssl/wolfcrypt/blake2.h
-        ../wolfssl/wolfcrypt/camellia.h ../wolfssl/wolfcrypt/chacha.h ../wolfssl/wolfcrypt/coding.h ../wolfssl/wolfcrypt/compress.h ../wolfssl/wolfcrypt/des3.h
-        ../wolfssl/wolfcrypt/dh.h ../wolfssl/wolfcrypt/dsa.h ../wolfssl/wolfcrypt/ecc.h ../wolfssl/wolfcrypt/error-crypt.h ../wolfssl/wolfcrypt/hmac.h
-        ../wolfssl/wolfcrypt/integer.h ../wolfssl/wolfcrypt/logging.h ../wolfssl/wolfcrypt/md2.h ../wolfssl/wolfcrypt/md4.h ../wolfssl/wolfcrypt/md5.h ../wolfssl/wolfcrypt/memory.h
-        ../wolfssl/wolfcrypt/misc.h ../wolfssl/wolfcrypt/pkcs7.h ../wolfssl/wolfcrypt/poly1305.h ../wolfssl/wolfcrypt/pwdbased.h
-        ../wolfssl/wolfcrypt/random.h ../wolfssl/wolfcrypt/ripemd.h ../wolfssl/wolfcrypt/rsa.h ../wolfssl/wolfcrypt/sha.h ../wolfssl/wolfcrypt/sha256.h ../wolfssl/wolfcrypt/sha512.h
-        ../wolfssl/wolfcrypt/tfm.h ../wolfssl/wolfcrypt/wc_port.h ../wolfssl/wolfcrypt/wc_encrypt.h
-        ../wolfssl/wolfcrypt/hash.h
+        ../ci/wolfcrypt/aes.h ../ci/wolfcrypt/arc4.h ../ci/wolfcrypt/asn.h ../ci/wolfcrypt/blake2.h
+        ../ci/wolfcrypt/camellia.h ../ci/wolfcrypt/chacha.h ../ci/wolfcrypt/coding.h ../ci/wolfcrypt/compress.h ../ci/wolfcrypt/des3.h
+        ../ci/wolfcrypt/dh.h ../ci/wolfcrypt/dsa.h ../ci/wolfcrypt/ecc.h ../ci/wolfcrypt/error-crypt.h ../ci/wolfcrypt/hmac.h
+        ../ci/wolfcrypt/integer.h ../ci/wolfcrypt/logging.h ../ci/wolfcrypt/md2.h ../ci/wolfcrypt/md4.h ../ci/wolfcrypt/md5.h ../ci/wolfcrypt/memory.h
+        ../ci/wolfcrypt/misc.h ../ci/wolfcrypt/pkcs7.h ../ci/wolfcrypt/poly1305.h ../ci/wolfcrypt/pwdbased.h
+        ../ci/wolfcrypt/random.h ../ci/wolfcrypt/ripemd.h ../ci/wolfcrypt/rsa.h ../ci/wolfcrypt/sha.h ../ci/wolfcrypt/sha256.h ../ci/wolfcrypt/sha512.h
+        ../ci/wolfcrypt/tfm.h ../ci/wolfcrypt/wc_port.h ../ci/wolfcrypt/wc_encrypt.h
+        ../ci/wolfcrypt/hash.h
    )
 # misc.c is not compiled in since using INLINE
 

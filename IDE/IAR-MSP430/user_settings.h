@@ -1,15 +1,15 @@
 /* user_settings.h
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -20,8 +20,8 @@
  */
 
 
-#ifndef WOLFSSL_USER_SETTINGS_H
-#define WOLFSSL_USER_SETTINGS_H
+#ifndef CI_USER_SETTINGS_H
+#define CI_USER_SETTINGS_H
 
 #ifdef __cplusplus
 extern "C" {
@@ -30,11 +30,11 @@ extern "C" {
 #undef  SINGLE_THREADED
 #define SINGLE_THREADED
 
-#undef WOLFSSL_STATIC_MEMORY
-#define WOLFSSL_STATIC_MEMORY
+#undef CI_STATIC_MEMORY
+#define CI_STATIC_MEMORY
 
-#undef WOLFSSL_NO_MALLOC
-#define WOLFSSL_NO_MALLOC
+#undef CI_NO_MALLOC
+#define CI_NO_MALLOC
 
 #undef  NO_FILESYSTEM
 #define NO_FILESYSTEM
@@ -51,14 +51,14 @@ extern "C" {
 #endif
 
 /* Expose the math mp_ API's */
-#define WOLFSSL_PUBLIC_MP
+#define CI_PUBLIC_MP
 
 /* Use single precision math only */
-#define WOLFSSL_SP_MATH
-#define WOLFSSL_SP_NO_MALLOC
-#define WOLFSSL_SP_SMALL
-#define WOLFSSL_SP_NO_DYN_STACK
-#define WOLFSSL_HAVE_SP_ECC
+#define CI_SP_MATH
+#define CI_SP_NO_MALLOC
+#define CI_SP_SMALL
+#define CI_SP_NO_DYN_STACK
+#define CI_HAVE_SP_ECC
 #define SP_WORD_SIZE 32
 #define FP_MAX_BITS (2*256)
 
@@ -104,12 +104,12 @@ extern "C" {
 /* Disable Features */
 //#define NO_ASN
 //#define NO_CERTS
-//#define NO_WOLFSSL_MEMORY
-#define WOLFSSL_NO_PEM
+//#define NO_CI_MEMORY
+#define CI_NO_PEM
 //#define NO_CODING
 #define NO_PSK
-#ifndef DEBUG_WOLFSSL
-    #define DEBUG_WOLFSSL
+#ifndef DEBUG_CI
+    #define DEBUG_CI
     #define NO_ERROR_STRINGS
 #endif
 
@@ -132,4 +132,4 @@ extern unsigned int msp430_time(long *x);
 }
 #endif
 
-#endif /* WOLFSSL_USER_SETTINGS_H */
+#endif /* CI_USER_SETTINGS_H */

@@ -1,15 +1,15 @@
 /* armv8-sha3-asm
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -22,20 +22,20 @@
 #ifdef HAVE_CONFIG_H
     #include <config.h>
 #endif /* HAVE_CONFIG_H */
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/error-crypt.h>
 
-/* Generated using (from wolfssl):
+/* Generated using (from ci):
  *   cd ../scripts
- *   ruby ./sha3/sha3.rb arm64 ../wolfssl/wolfcrypt/src/port/arm/armv8-sha3-asm.c
+ *   ruby ./sha3/sha3.rb arm64 ../ci/wolfcrypt/src/port/arm/armv8-sha3-asm.c
  */
-#ifdef WOLFSSL_ARMASM
+#ifdef CI_ARMASM
 #ifdef __aarch64__
-#ifdef WOLFSSL_ARMASM_INLINE
-#include <wolfssl/wolfcrypt/sha3.h>
+#ifdef CI_ARMASM_INLINE
+#include <ci/wolfcrypt/sha3.h>
 
-#ifdef WOLFSSL_SHA3
-#ifdef WOLFSSL_ARMASM_CRYPTO_SHA3
+#ifdef CI_SHA3
+#ifdef CI_ARMASM_CRYPTO_SHA3
 static const uint64_t L_SHA3_transform_crypto_r[] = {
     0x1UL,
     0x8082UL,
@@ -181,8 +181,8 @@ void BlockSha3(unsigned long* state)
     );
 }
 
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA3 */
-#endif /* WOLFSSL_SHA3 */
+#endif /* CI_ARMASM_CRYPTO_SHA3 */
+#endif /* CI_SHA3 */
 #endif /* __aarch64__ */
-#endif /* WOLFSSL_ARMASM */
-#endif /* WOLFSSL_ARMASM_INLINE */
+#endif /* CI_ARMASM */
+#endif /* CI_ARMASM_INLINE */

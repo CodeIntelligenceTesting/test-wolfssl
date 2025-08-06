@@ -1,15 +1,15 @@
 /* psa_hash.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,22 +24,22 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_HAVE_PSA) && !defined(WOLFSSL_PSA_NO_HASH)
+#if defined(CI_HAVE_PSA) && !defined(CI_PSA_NO_HASH)
 
 #if !defined(NO_SHA)
-#include <wolfssl/wolfcrypt/sha.h>
+#include <ci/wolfcrypt/sha.h>
 #endif
 
 #if !defined(NO_SHA256)
-#include <wolfssl/wolfcrypt/sha256.h>
+#include <ci/wolfcrypt/sha256.h>
 #endif
 
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/port/psa/psa.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/port/psa/psa.h>
 
-#if !defined(NO_SHA) || !defined(NO_SHA256) || defined(WOLFSSL_SHA224)
+#if !defined(NO_SHA) || !defined(NO_SHA256) || defined(CI_SHA224)
 static int wc_psa_hash_init_and_setup(psa_hash_operation_t *ctx,
                                       psa_algorithm_t alg)
 {
@@ -189,7 +189,7 @@ static int wc_psa_get_hash(psa_hash_operation_t *ctx,
 
     return 0;
 }
-#endif /* !defined(NO_SHA) || !defined(NO_SHA256)  || defined(WOLFSSL_SHA224)*/
+#endif /* !defined(NO_SHA) || !defined(NO_SHA256)  || defined(CI_SHA224)*/
 
 #if !defined(NO_SHA)
 
@@ -265,7 +265,7 @@ void wc_Sha256Free(wc_Sha256 *sha)
 
 #endif /* !NO_SHA256 */
 
-#if defined(WOLFSSL_SHA224)
+#if defined(CI_SHA224)
 
 int wc_InitSha224_ex(wc_Sha224 *sha, void *heap, int devId)
 {
@@ -300,6 +300,6 @@ void wc_Sha224Free(wc_Sha224 *sha)
     wc_psa_hash_abort(&sha->psa_ctx);
 }
 
-#endif /* WOLFSSL_SHA224 */
+#endif /* CI_SHA224 */
 
-#endif /* WOLFSSL_HAVE_PSA && !WOLFSSL_PSA_NO_HASH */
+#endif /* CI_HAVE_PSA && !CI_PSA_NO_HASH */

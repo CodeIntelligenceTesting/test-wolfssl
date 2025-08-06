@@ -1,7 +1,7 @@
-/* Example custom user settings for wolfSSL */
+/* Example custom user settings for cI */
 
-#ifndef WOLFSSL_USER_SETTINGS_H
-#define WOLFSSL_USER_SETTINGS_H
+#ifndef CI_USER_SETTINGS_H
+#define CI_USER_SETTINGS_H
 
 #ifdef __cplusplus
 extern "C" {
@@ -12,19 +12,19 @@ extern "C" {
 /* ------------------------------------------------------------------------- */
 /* Platform */
 /* ------------------------------------------------------------------------- */
-#undef  WOLFSSL_GENERAL_ALIGNMENT
-#define WOLFSSL_GENERAL_ALIGNMENT   4
+#undef  CI_GENERAL_ALIGNMENT
+#define CI_GENERAL_ALIGNMENT   4
 
 #undef  SINGLE_THREADED
 #define SINGLE_THREADED
 
-#undef  WOLFSSL_SMALL_STACK
-//#define WOLFSSL_SMALL_STACK
+#undef  CI_SMALL_STACK
+//#define CI_SMALL_STACK
 
-#undef  WOLFSSL_SMALL_STACK_CACHE
-//#define WOLFSSL_SMALL_STACK_CACHE
+#undef  CI_SMALL_STACK_CACHE
+//#define CI_SMALL_STACK_CACHE
 
-#define WOLFSSL_IGNORE_FILE_WARN
+#define CI_IGNORE_FILE_WARN
 
 /* ------------------------------------------------------------------------- */
 /* Math Configuration */
@@ -42,25 +42,25 @@ extern "C" {
 #endif
 
 /* Math debugging (adds support for mp_dump) */
-#undef  WOLFSSL_DEBUG_MATH
-//#define WOLFSSL_DEBUG_MATH
+#undef  CI_DEBUG_MATH
+//#define CI_DEBUG_MATH
 
 /* Wolf Single Precision Math */
-#undef WOLFSSL_SP
+#undef CI_SP
 #if 0
-    #define WOLFSSL_SP
-    #define WOLFSSL_SP_SMALL      /* use smaller version of code */
-    #define WOLFSSL_HAVE_SP_RSA
-    #define WOLFSSL_HAVE_SP_DH
-    #define WOLFSSL_HAVE_SP_ECC
-    #define WOLFSSL_SP_MATH     /* only SP math - eliminates fast math code */
+    #define CI_SP
+    #define CI_SP_SMALL      /* use smaller version of code */
+    #define CI_HAVE_SP_RSA
+    #define CI_HAVE_SP_DH
+    #define CI_HAVE_SP_ECC
+    #define CI_SP_MATH     /* only SP math - eliminates fast math code */
 
     /* SP Assembly Speedups */
-    #define WOLFSSL_SP_ASM      /* required if using the ASM versions */
-    //#define WOLFSSL_SP_ARM32_ASM
-    //#define WOLFSSL_SP_ARM64_ASM
-    //#define WOLFSSL_SP_ARM_THUMB_ASM
-    #define WOLFSSL_SP_ARM_CORTEX_M_ASM
+    #define CI_SP_ASM      /* required if using the ASM versions */
+    //#define CI_SP_ARM32_ASM
+    //#define CI_SP_ARM64_ASM
+    //#define CI_SP_ARM_THUMB_ASM
+    #define CI_SP_ARM_CORTEX_M_ASM
 #endif
 
 
@@ -210,14 +210,14 @@ extern "C" {
 #endif
 
 /* Sha512 */
-#undef WOLFSSL_SHA512
+#undef CI_SHA512
 #if 1
-    #define WOLFSSL_SHA512
+    #define CI_SHA512
 
     /* Sha384 */
-    #undef  WOLFSSL_SHA384
+    #undef  CI_SHA384
     #if 1
-        #define WOLFSSL_SHA384
+        #define CI_SHA384
     #endif
 
     /* over twice as small, but 50% slower */
@@ -269,23 +269,23 @@ extern "C" {
 /* ------------------------------------------------------------------------- */
 /* Debugging */
 /* ------------------------------------------------------------------------- */
-#undef  DEBUG_WOLFSSL
-//#define DEBUG_WOLFSSL
+#undef  DEBUG_CI
+//#define DEBUG_CI
 
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     #define fprintf(file, format, ...)   printf(format, ##__VA_ARGS__)
 
     /* Use this to measure / print heap usage */
     #if 0
-        #undef  USE_WOLFSSL_MEMORY
-        #define USE_WOLFSSL_MEMORY
+        #undef  USE_CI_MEMORY
+        #define USE_CI_MEMORY
 
-        #undef  WOLFSSL_TRACK_MEMORY
-        #define WOLFSSL_TRACK_MEMORY
+        #undef  CI_TRACK_MEMORY
+        #define CI_TRACK_MEMORY
     #endif
 #else
-    #undef  NO_WOLFSSL_MEMORY
-    #define NO_WOLFSSL_MEMORY
+    #undef  NO_CI_MEMORY
+    #define NO_CI_MEMORY
 
     #undef  NO_ERROR_STRINGS
     //#define NO_ERROR_STRINGS
@@ -298,7 +298,7 @@ extern "C" {
 
 /* Override Current Time */
 /* Allows custom "custom_time()" function to be used for benchmark */
-#define WOLFSSL_USER_CURRTIME
+#define CI_USER_CURRTIME
 #define USER_TICKS
 extern unsigned long ksdk_time(unsigned long* timer);
 #define XTIME ksdk_time
@@ -347,8 +347,8 @@ extern unsigned int custom_rand_generate(void);
 #undef  HAVE_SUPPORTED_CURVES
 //#define HAVE_SUPPORTED_CURVES
 
-#undef  WOLFSSL_BASE64_ENCODE
-//#define WOLFSSL_BASE64_ENCODE
+#undef  CI_BASE64_ENCODE
+//#define CI_BASE64_ENCODE
 
 /* TLS Session Cache */
 #if 0
@@ -361,11 +361,11 @@ extern unsigned int custom_rand_generate(void);
 /* ------------------------------------------------------------------------- */
 /* Disable Features */
 /* ------------------------------------------------------------------------- */
-#undef  NO_WOLFSSL_SERVER
-//#define NO_WOLFSSL_SERVER
+#undef  NO_CI_SERVER
+//#define NO_CI_SERVER
 
-#undef  NO_WOLFSSL_CLIENT
-//#define NO_WOLFSSL_CLIENT
+#undef  NO_CI_CLIENT
+//#define NO_CI_CLIENT
 
 #undef  NO_CRYPT_TEST
 //#define NO_CRYPT_TEST
@@ -423,4 +423,4 @@ extern unsigned int custom_rand_generate(void);
 }
 #endif
 
-#endif /* WOLFSSL_USER_SETTINGS_H */
+#endif /* CI_USER_SETTINGS_H */

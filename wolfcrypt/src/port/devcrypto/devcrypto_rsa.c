@@ -1,15 +1,15 @@
 /* devcrypto_rsa.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,14 +24,14 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_DEVCRYPTO_RSA)
+#if defined(CI_DEVCRYPTO_RSA)
 
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/rsa.h>
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/port/devcrypto/wc_devcrypto.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/rsa.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/port/devcrypto/wc_devcrypto.h>
 
 static void wc_SetupRsaPublic(struct crypt_kop* kop, WC_CRYPTODEV* dev,
         const byte* in, word32 inSz, byte* m, word32 mSz, byte* e, word32 eSz,
@@ -45,20 +45,20 @@ static void wc_SetupRsaPublic(struct crypt_kop* kop, WC_CRYPTODEV* dev,
     kop->ses = dev->sess.ses;
 
     kop->crk_param[inIdx].crp_p     = (byte*)in;
-    kop->crk_param[inIdx].crp_nbits = inSz * WOLFSSL_BIT_SIZE;
+    kop->crk_param[inIdx].crp_nbits = inSz * CI_BIT_SIZE;
     inIdx++;
 
     kop->crk_param[inIdx].crp_p     = m;
-    kop->crk_param[inIdx].crp_nbits = mSz * WOLFSSL_BIT_SIZE;
+    kop->crk_param[inIdx].crp_nbits = mSz * CI_BIT_SIZE;
     inIdx++;
 
     kop->crk_param[inIdx].crp_p     = e;
-    kop->crk_param[inIdx].crp_nbits = eSz * WOLFSSL_BIT_SIZE;
+    kop->crk_param[inIdx].crp_nbits = eSz * CI_BIT_SIZE;
     inIdx++;
 
     /* add output buffer */
     kop->crk_param[inIdx + outIdx].crp_p     = out;
-    kop->crk_param[inIdx + outIdx].crp_nbits = outSz * WOLFSSL_BIT_SIZE;
+    kop->crk_param[inIdx + outIdx].crp_nbits = outSz * CI_BIT_SIZE;
     outIdx++;
 
     kop->crk_iparams   = inIdx;
@@ -91,43 +91,43 @@ static void wc_SetupRsaPrivate(struct crypt_kop* kop, WC_CRYPTODEV* dev,
     kop->crk_flags= flag;
 
     kop->crk_param[inIdx].crp_p     = (byte*)in;
-    kop->crk_param[inIdx].crp_nbits = inSz * WOLFSSL_BIT_SIZE;
+    kop->crk_param[inIdx].crp_nbits = inSz * CI_BIT_SIZE;
     inIdx++;
 
     if (dpSz == 0 || dqSz == 0) {
         kop->crk_param[inIdx].crp_p     = n;
-        kop->crk_param[inIdx].crp_nbits = dSz * WOLFSSL_BIT_SIZE;
+        kop->crk_param[inIdx].crp_nbits = dSz * CI_BIT_SIZE;
         inIdx++;
 
         kop->crk_param[inIdx].crp_p     = d;
-        kop->crk_param[inIdx].crp_nbits = nSz * WOLFSSL_BIT_SIZE;
+        kop->crk_param[inIdx].crp_nbits = nSz * CI_BIT_SIZE;
         inIdx++;
     }
     else {
         kop->crk_param[inIdx].crp_p     = p;
-        kop->crk_param[inIdx].crp_nbits = pSz * WOLFSSL_BIT_SIZE;
+        kop->crk_param[inIdx].crp_nbits = pSz * CI_BIT_SIZE;
         inIdx++;
 
         kop->crk_param[inIdx].crp_p     = q;
-        kop->crk_param[inIdx].crp_nbits = qSz * WOLFSSL_BIT_SIZE;
+        kop->crk_param[inIdx].crp_nbits = qSz * CI_BIT_SIZE;
         inIdx++;
 
         kop->crk_param[inIdx].crp_p     = dp;
-        kop->crk_param[inIdx].crp_nbits = dpSz * WOLFSSL_BIT_SIZE;
+        kop->crk_param[inIdx].crp_nbits = dpSz * CI_BIT_SIZE;
         inIdx++;
 
         kop->crk_param[inIdx].crp_p     = dq;
-        kop->crk_param[inIdx].crp_nbits = dqSz * WOLFSSL_BIT_SIZE;
+        kop->crk_param[inIdx].crp_nbits = dqSz * CI_BIT_SIZE;
         inIdx++;
 
         kop->crk_param[inIdx].crp_p     = u;
-        kop->crk_param[inIdx].crp_nbits = uSz * WOLFSSL_BIT_SIZE;
+        kop->crk_param[inIdx].crp_nbits = uSz * CI_BIT_SIZE;
         inIdx++;
     }
 
     /* add output buffer */
     kop->crk_param[inIdx + outIdx].crp_p     = out;
-    kop->crk_param[inIdx + outIdx].crp_nbits = outSz * WOLFSSL_BIT_SIZE;
+    kop->crk_param[inIdx + outIdx].crp_nbits = outSz * CI_BIT_SIZE;
     outIdx++;
 
     kop->crk_iparams   = inIdx;
@@ -168,13 +168,13 @@ static int _PrivateOperation(const byte* in, word32 inlen, byte* out,
     dSz = nSz = wc_RsaEncryptSize(key);
     pSz = qSz = nSz / 2;
     if (outlen < dSz) {
-        WOLFSSL_MSG("Output buffer is too small");
+        CI_MSG("Output buffer is too small");
         return BAD_FUNC_ARG;
     }
     outlen = dSz;
 
     if (wc_DevCryptoCreate(dev, CRYPTO_ASYM_RSA_PRIVATE, NULL, 0) != 0) {
-        WOLFSSL_MSG("Error getting RSA private session");
+        CI_MSG("Error getting RSA private session");
         return WC_DEVCRYPTO_E;
     }
     d = (byte*)XMALLOC(dSz, NULL, DYNAMIC_TYPE_TMP_BUFFER);
@@ -190,7 +190,7 @@ static int _PrivateOperation(const byte* in, word32 inlen, byte* out,
         word32 eSz = 8;
         ret = wc_RsaExportKey(key, e, &eSz, n, &nSz, d, &dSz, p, &pSz, q, &qSz);
         if (ret != 0) {
-            WOLFSSL_MSG("Error with key export");
+            CI_MSG("Error with key export");
         }
         if (!key->blackKey) { /* @TODO unexpected results with black key CRT form */
             dpSz = mp_unsigned_bin_size(&key->dP);
@@ -239,7 +239,7 @@ static int _PrivateOperation(const byte* in, word32 inlen, byte* out,
         #if defined(DEBUG_DEVCRYPTO)
             perror("Error value with private RSA operation was ");
         #endif
-            WOLFSSL_MSG("Error with call to ioctl");
+            CI_MSG("Error with call to ioctl");
             ret = WC_DEVCRYPTO_E;
         }
     }
@@ -279,7 +279,7 @@ static int _PublicOperation(const byte* in, word32 inlen, byte* out,
 
     key->ctx.cfd = -1;
     if (wc_DevCryptoCreate(dev, CRYPTO_ASYM_RSA_PUBLIC, NULL, 0) != 0) {
-        WOLFSSL_MSG("Error getting RSA public session");
+        CI_MSG("Error getting RSA public session");
         return WC_DEVCRYPTO_E;
     }
 
@@ -295,7 +295,7 @@ static int _PublicOperation(const byte* in, word32 inlen, byte* out,
     if (ret == 0) {
         ret = wc_RsaFlattenPublicKey(key, e, &eSz, m, &mSz);
         if (ret != 0) {
-            WOLFSSL_MSG("Issue with getting RSA public key parts");
+            CI_MSG("Issue with getting RSA public key parts");
         }
     }
 
@@ -305,7 +305,7 @@ static int _PublicOperation(const byte* in, word32 inlen, byte* out,
         #if defined(DEBUG_DEVCRYPTO)
             perror("Error value with public RSA operation was ");
         #endif
-            WOLFSSL_MSG("Error with call to ioctl");
+            CI_MSG("Error with call to ioctl");
             ret = WC_DEVCRYPTO_E;
         }
     }
@@ -366,7 +366,7 @@ int wc_DevCrypto_RsaEncrypt(const byte* in, word32 inlen, byte* out,
 }
 
 
-#ifdef WOLFSSL_KEY_GEN
+#ifdef CI_KEY_GEN
 /* generate p and q prive values for RSA key generation
  * nSz is size of key in bits
  */
@@ -380,7 +380,7 @@ static int GeneratePandQ(byte* p, int pSz, byte* q, int qSz, byte* e, int eSz,
 
     /* The failCount value comes from NIST FIPS 186-4, section B.3.3,
      * process steps 4.7 and 5.8. */
-    failCount = 5 * ((nSz * WOLFSSL_BIT_SIZE)/ 2);
+    failCount = 5 * ((nSz * CI_BIT_SIZE)/ 2);
 
     /* make p */
     do {
@@ -449,7 +449,7 @@ int wc_DevCrypto_MakeRsaKey(RsaKey* key, int size, long e, WC_RNG* rng)
     byte *dp = NULL;
     byte *dq = NULL;
     byte *c = NULL;
-    int bSz = (size + WOLFSSL_BIT_SIZE - 1) / WOLFSSL_BIT_SIZE;
+    int bSz = (size + CI_BIT_SIZE - 1) / CI_BIT_SIZE;
     int inIdx = 0, outIdx = 0;
     byte eBuf[8];
     int  eBufSz;
@@ -482,7 +482,7 @@ int wc_DevCrypto_MakeRsaKey(RsaKey* key, int size, long e, WC_RNG* rng)
 
     if (ret == 0 &&
             GeneratePandQ(p, pSz, q, qSz, eBuf, eBufSz, size, rng) != MP_OKAY) {
-        WOLFSSL_MSG("Issue generating primes");
+        CI_MSG("Issue generating primes");
         ret = PRIME_GEN_E;
     }
 
@@ -492,35 +492,35 @@ int wc_DevCrypto_MakeRsaKey(RsaKey* key, int size, long e, WC_RNG* rng)
         kop.crk_pad1 = size;
 
         kop.crk_param[inIdx].crp_p = eBuf;
-        kop.crk_param[inIdx].crp_nbits = eBufSz * WOLFSSL_BIT_SIZE;
+        kop.crk_param[inIdx].crp_nbits = eBufSz * CI_BIT_SIZE;
         inIdx++;
 
         kop.crk_param[inIdx + outIdx].crp_p = p;
-        kop.crk_param[inIdx + outIdx].crp_nbits = pSz * WOLFSSL_BIT_SIZE;
+        kop.crk_param[inIdx + outIdx].crp_nbits = pSz * CI_BIT_SIZE;
         outIdx++;
 
         kop.crk_param[inIdx + outIdx].crp_p = q;
-        kop.crk_param[inIdx + outIdx].crp_nbits = qSz * WOLFSSL_BIT_SIZE;
+        kop.crk_param[inIdx + outIdx].crp_nbits = qSz * CI_BIT_SIZE;
         outIdx++;
 
         kop.crk_param[inIdx + outIdx].crp_p = n;
-        kop.crk_param[inIdx + outIdx].crp_nbits = nSz * WOLFSSL_BIT_SIZE;
+        kop.crk_param[inIdx + outIdx].crp_nbits = nSz * CI_BIT_SIZE;
         outIdx++;
 
         kop.crk_param[inIdx + outIdx].crp_p = d;
-        kop.crk_param[inIdx + outIdx].crp_nbits = dSz * WOLFSSL_BIT_SIZE;
+        kop.crk_param[inIdx + outIdx].crp_nbits = dSz * CI_BIT_SIZE;
         outIdx++;
 
         kop.crk_param[inIdx + outIdx].crp_p = dp;
-        kop.crk_param[inIdx + outIdx].crp_nbits = dpSz * WOLFSSL_BIT_SIZE;
+        kop.crk_param[inIdx + outIdx].crp_nbits = dpSz * CI_BIT_SIZE;
         outIdx++;
 
         kop.crk_param[inIdx + outIdx].crp_p = dq;
-        kop.crk_param[inIdx + outIdx].crp_nbits = dqSz * WOLFSSL_BIT_SIZE;
+        kop.crk_param[inIdx + outIdx].crp_nbits = dqSz * CI_BIT_SIZE;
         outIdx++;
 
         kop.crk_param[inIdx + outIdx].crp_p = c;
-        kop.crk_param[inIdx + outIdx].crp_nbits = cSz * WOLFSSL_BIT_SIZE;
+        kop.crk_param[inIdx + outIdx].crp_nbits = cSz * CI_BIT_SIZE;
         outIdx++;
 
         kop.ses = key->ctx.sess.ses;
@@ -532,7 +532,7 @@ int wc_DevCrypto_MakeRsaKey(RsaKey* key, int size, long e, WC_RNG* rng)
         #if defined(DEBUG_DEVCRYPTO)
             perror("Error value with RSA keygen operation was ");
         #endif
-            WOLFSSL_MSG("Error with call to ioctl");
+            CI_MSG("Error with call to ioctl");
             ret = WC_DEVCRYPTO_E;
         }
     }
@@ -544,11 +544,11 @@ int wc_DevCrypto_MakeRsaKey(RsaKey* key, int size, long e, WC_RNG* rng)
             key->blackKey = 1;
         }
         mp_read_unsigned_bin(&key->n, n, nSz);
-    #ifndef WOLFSSL_RSA_PUBLIC_ONLY
+    #ifndef CI_RSA_PUBLIC_ONLY
         mp_read_unsigned_bin(&key->p, p, pSz);
         mp_read_unsigned_bin(&key->q, q, qSz);
         mp_read_unsigned_bin(&key->d, d, dSz);
-    #if defined(WOLFSSL_KEY_GEN) || defined(OPENSSL_EXTRA) || !defined(RSA_LOW_MEM)
+    #if defined(CI_KEY_GEN) || defined(OPENSSL_EXTRA) || !defined(RSA_LOW_MEM)
         mp_read_unsigned_bin(&key->dP, dp, dpSz);
         mp_read_unsigned_bin(&key->dQ, dq, dqSz);
         mp_read_unsigned_bin(&key->u,  c,  cSz);
@@ -575,12 +575,12 @@ int wc_DevCrypto_MakeRsaKey(RsaKey* key, int size, long e, WC_RNG* rng)
     (void)rng;
     return ret;
 }
-#endif /* WOLFSSL_KEY_GEN */
+#endif /* CI_KEY_GEN */
 
 void wc_DevCrypto_RsaFree(RsaKey* rsa)
 {
     wc_DevCryptoFree(&rsa->ctx);
 }
 
-#endif /* WOLFSSL_DEVCRYPTO */
+#endif /* CI_DEVCRYPTO */
 

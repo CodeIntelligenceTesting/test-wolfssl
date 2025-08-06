@@ -10,19 +10,19 @@
     \param a value to be raised by a power.
     \param p power to raise a by.
     \param m modulus to use.
-    \param ctx currently not used with wolfSSL can be NULL.
+    \param ctx currently not used with cI can be NULL.
 
     _Example_
     \code
-    WOLFSSL_BIGNUM r,a,p,m;
+    CI_BIGNUM r,a,p,m;
     int ret;
     // set big number values
-    ret  = wolfSSL_BN_mod_exp(r, a, p, m, NULL);
+    ret  = cI_BN_mod_exp(r, a, p, m, NULL);
     // check ret value
     \endcode
 
-    \sa wolfSSL_BN_new
-    \sa wolfSSL_BN_free
+    \sa cI_BN_new
+    \sa cI_BN_free
 */
-int wolfSSL_BN_mod_exp(WOLFSSL_BIGNUM *r, const WOLFSSL_BIGNUM *a,
-        const WOLFSSL_BIGNUM *p, const WOLFSSL_BIGNUM *m, WOLFSSL_BN_CTX *ctx);
+int cI_BN_mod_exp(CI_BIGNUM *r, const CI_BIGNUM *a,
+        const CI_BIGNUM *p, const CI_BIGNUM *m, CI_BN_CTX *ctx);

@@ -1,15 +1,15 @@
 /* aes.cu
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -32,58 +32,58 @@ block cipher mechanism that uses n-bit binary string parameter key with 128-bits
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/error-crypt.h>
 
-#include <wolfssl/wolfcrypt/aes.h>
+#include <ci/wolfcrypt/aes.h>
 
-#ifdef WOLFSSL_AESNI
+#ifdef CI_AESNI
 #include <wmmintrin.h>
 #include <emmintrin.h>
 #include <smmintrin.h>
-#endif /* WOLFSSL_AESNI */
+#endif /* CI_AESNI */
 
-#include <wolfssl/wolfcrypt/cpuid.h>
+#include <ci/wolfcrypt/cpuid.h>
 
 #ifdef WOLF_CRYPTO_CB
-    #include <wolfssl/wolfcrypt/cryptocb.h>
+    #include <ci/wolfcrypt/cryptocb.h>
 #endif
 
-#ifdef WOLFSSL_SECO_CAAM
-#include <wolfssl/wolfcrypt/port/caam/wolfcaam.h>
+#ifdef CI_SECO_CAAM
+#include <ci/wolfcrypt/port/caam/wolfcaam.h>
 #endif
 
-#ifdef WOLFSSL_IMXRT_DCP
-    #include <wolfssl/wolfcrypt/port/nxp/dcp_port.h>
+#ifdef CI_IMXRT_DCP
+    #include <ci/wolfcrypt/port/nxp/dcp_port.h>
 #endif
-#if defined(WOLFSSL_SE050) && defined(WOLFSSL_SE050_CRYPT)
-    #include <wolfssl/wolfcrypt/port/nxp/se050_port.h>
-#endif
-
-#if defined(WOLFSSL_AES_SIV)
-    #include <wolfssl/wolfcrypt/cmac.h>
-#endif /* WOLFSSL_AES_SIV */
-
-#if defined(WOLFSSL_HAVE_PSA) && !defined(WOLFSSL_PSA_NO_AES)
-    #include <wolfssl/wolfcrypt/port/psa/psa.h>
+#if defined(CI_SE050) && defined(CI_SE050_CRYPT)
+    #include <ci/wolfcrypt/port/nxp/se050_port.h>
 #endif
 
+#if defined(CI_AES_SIV)
+    #include <ci/wolfcrypt/cmac.h>
+#endif /* CI_AES_SIV */
 
-#include <wolfssl/wolfcrypt/logging.h>
+#if defined(CI_HAVE_PSA) && !defined(CI_PSA_NO_AES)
+    #include <ci/wolfcrypt/port/psa/psa.h>
+#endif
+
+
+#include <ci/wolfcrypt/logging.h>
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
-    #define WOLFSSL_HAVE_MIN
-    #define WOLFSSL_HAVE_MAX
+    #define CI_MISC_INCLUDED
+    #define CI_HAVE_MIN
+    #define CI_HAVE_MAX
 /*    #include <wolfcrypt/src/misc.c> */
 #endif
 /* This routine performs a left circular arithmetic shift of <x> by <y> value. */
 
 extern "C" {
 
-#if !defined(WOLFSSL_TI_CRYPT)
+#if !defined(CI_TI_CRYPT)
 
 #define rotlFixed(x, y) ( (x << y) | (x >> (sizeof(x) * 8 - y)) )
 
@@ -126,7 +126,7 @@ static WC_INLINE word32 ByteReverseWord32(word32 value)
 #elif defined(WOLF_ALLOW_BUILTIN) && \
         defined(__GNUC_PREREQ) && __GNUC_PREREQ(4, 3)
     return (word32)__builtin_bswap32(value);
-#elif defined(WOLFSSL_BYTESWAP32_ASM) && defined(__GNUC__) && \
+#elif defined(CI_BYTESWAP32_ASM) && defined(__GNUC__) && \
       defined(__aarch64__)
     __asm__ volatile (
         "REV32 %0, %0  \n"
@@ -134,7 +134,7 @@ static WC_INLINE word32 ByteReverseWord32(word32 value)
         :
     );
     return value;
-#elif defined(WOLFSSL_BYTESWAP32_ASM) && defined(__GNUC__) && \
+#elif defined(CI_BYTESWAP32_ASM) && defined(__GNUC__) && \
       (defined(__thumb__) || defined(__arm__))
     __asm__ volatile (
         "REV %0, %0  \n"
@@ -158,24 +158,24 @@ static WC_INLINE word32 ByteReverseWord32(word32 value)
 #elif defined(HAVE_COLDFIRE_SEC)
 #elif defined(FREESCALE_LTC)
 #elif defined(FREESCALE_MMCAU)
-#elif defined(WOLFSSL_PIC32MZ_CRYPT)
-#elif defined(WOLFSSL_NRF51_AES)
-#elif defined(WOLFSSL_ESP32_CRYPT) && \
-     !defined(NO_WOLFSSL_ESP32_CRYPT_AES)
-#elif defined(WOLFSSL_AESNI)
-#elif (defined(WOLFSSL_IMX6_CAAM) && !defined(NO_IMX6_CAAM_AES) \
-        && !defined(WOLFSSL_QNX_CAAM)) || \
-      ((defined(WOLFSSL_AFALG) || defined(WOLFSSL_DEVCRYPTO_AES)) && \
+#elif defined(CI_PIC32MZ_CRYPT)
+#elif defined(CI_NRF51_AES)
+#elif defined(CI_ESP32_CRYPT) && \
+     !defined(NO_CI_ESP32_CRYPT_AES)
+#elif defined(CI_AESNI)
+#elif (defined(CI_IMX6_CAAM) && !defined(NO_IMX6_CAAM_AES) \
+        && !defined(CI_QNX_CAAM)) || \
+      ((defined(CI_AFALG) || defined(CI_DEVCRYPTO_AES)) && \
         defined(HAVE_AESCCM))
-#elif defined(WOLFSSL_AFALG)
+#elif defined(CI_AFALG)
     /* implemented in wolfcrypt/src/port/af_alg/afalg_aes.c */
 
-#elif defined(WOLFSSL_DEVCRYPTO_AES)
+#elif defined(CI_DEVCRYPTO_AES)
     /* implemented in wolfcrypt/src/port/devcrypto/devcrypto_aes.c */
 
-#elif defined(WOLFSSL_SCE) && !defined(WOLFSSL_SCE_NO_AES)
-#elif defined(WOLFSSL_KCAPI_AES)
-#elif defined(WOLFSSL_HAVE_PSA) && !defined(WOLFSSL_PSA_NO_AES)
+#elif defined(CI_SCE) && !defined(CI_SCE_NO_AES)
+#elif defined(CI_KCAPI_AES)
+#elif defined(CI_HAVE_PSA) && !defined(CI_PSA_NO_AES)
 /* implemented in wolfcrypt/src/port/psa/psa_aes.c */
 
 #else
@@ -184,8 +184,8 @@ static WC_INLINE word32 ByteReverseWord32(word32 value)
     #define NEED_AES_TABLES
 #endif
 
-#if !defined(NO_AES) && !defined(WOLFSSL_TI_CRYPT) && !defined(WOLFSSL_ARMASM) && \
-    defined(NEED_AES_TABLES) && (defined(HAVE_AES_CBC) || defined(WOLFSSL_AES_DIRECT) || defined(HAVE_AESCCM) || defined(HAVE_AESGCM)) && \
+#if !defined(NO_AES) && !defined(CI_TI_CRYPT) && !defined(CI_ARMASM) && \
+    defined(NEED_AES_TABLES) && (defined(HAVE_AES_CBC) || defined(CI_AES_DIRECT) || defined(HAVE_AESCCM) || defined(HAVE_AESGCM)) && \
     defined(HAVE_CUDA)
 
 #define GETBYTE(x, y) (word32)((byte)((x) >> (8 * (y))))
@@ -224,7 +224,7 @@ static WC_INLINE word32 ByteReverseWord32(word32 value)
     #error Cache line size not supported
 #endif
 
-#ifndef WOLFSSL_AES_SMALL_TABLES
+#ifndef CI_AES_SMALL_TABLES
 __device__
 const FLASH_QUALIFIER word32 Te_CUDA[4][256] = {
 {
@@ -569,7 +569,7 @@ static void GetTable_Multi(const word32* t, word32* t0, byte o0,
 __device__
 static WARN_UNUSED_RESULT WC_INLINE word32 PreFetchTe(void)
 {
-#ifndef WOLFSSL_AES_TOUCH_LINES
+#ifndef CI_AES_TOUCH_LINES
     word32 x = 0;
     int i,j;
 
@@ -636,7 +636,7 @@ __device__ static const byte Tsbox[256] = {
    ((word32)(t)[o2] <<  8) | ((word32)(t)[o3] <<  0))
 
 /* load sbox into cache by cache line stride */
-#ifndef WOLFSSL_AES_TOUCH_LINES
+#ifndef CI_AES_TOUCH_LINES
     #define PreFetchSBox(x) { \
     x = 0; \
     int i; \
@@ -697,12 +697,12 @@ __global__ void AesEncrypt_C_CUDA(word32* rkBase, const byte* inBlockBase, byte*
         s2 ^= rk[2];
         s3 ^= rk[3];
 
-#ifndef WOLFSSL_AES_SMALL_TABLES
+#ifndef CI_AES_SMALL_TABLES
 #ifndef WC_NO_CACHE_RESISTANT
         s0 |= PreFetchTe();
 #endif
 
-#ifndef WOLFSSL_AES_TOUCH_LINES
+#ifndef CI_AES_TOUCH_LINES
 #define ENC_ROUND_T_S(o)                                                       \
         t0 = GetTable(Te_CUDA[0], GETBYTE(s0, 3)) ^ GetTable(Te_CUDA[1], GETBYTE(s1, 2)) ^   \
              GetTable(Te_CUDA[2], GETBYTE(s2, 1)) ^ GetTable(Te_CUDA[3], GETBYTE(s3, 0)) ^   \
@@ -753,7 +753,7 @@ __global__ void AesEncrypt_C_CUDA(word32* rkBase, const byte* inBlockBase, byte*
         s0 ^= rk[(o)+0]; s1 ^= rk[(o)+1]; s2 ^= rk[(o)+2]; s3 ^= rk[(o)+3];
 #endif
 
-#ifndef WOLFSSL_AES_NO_UNROLL
+#ifndef CI_AES_NO_UNROLL
     /* Unroll the loop. */
                            ENC_ROUND_T_S( 0);
         ENC_ROUND_S_T( 8); ENC_ROUND_T_S( 8);
@@ -789,7 +789,7 @@ __global__ void AesEncrypt_C_CUDA(word32* rkBase, const byte* inBlockBase, byte*
          * map cipher state to byte array block:
          */
 
-#ifndef WOLFSSL_AES_TOUCH_LINES
+#ifndef CI_AES_TOUCH_LINES
         s0 =
             (GetTable(Te_CUDA[2], GETBYTE(t0, 3)) & 0xff000000) ^
             (GetTable(Te_CUDA[3], GETBYTE(t1, 2)) & 0x00ff0000) ^
@@ -975,8 +975,8 @@ void AesEncrypt_C(Aes* aes, const byte* inBlock, byte* outBlock,
     cudaFree(rk_GPU);
 }
 
-#if defined(HAVE_AES_ECB) && !(defined(WOLFSSL_IMX6_CAAM) && \
-    !defined(NO_IMX6_CAAM_AES) && !defined(WOLFSSL_QNX_CAAM))
+#if defined(HAVE_AES_ECB) && !(defined(CI_IMX6_CAAM) && \
+    !defined(NO_IMX6_CAAM_AES) && !defined(CI_QNX_CAAM))
 /* Encrypt a number of blocks using AES.
  *
  * @param [in]  aes  AES object.
@@ -1057,8 +1057,8 @@ void AesEncrypt_C(Aes* aes, const byte* inBlock, byte* outBlock,
     AesEncrypt_C_CUDA<<<1,1>>>(aes, inBlock, outBlock, r);
 }
 
-#if defined(HAVE_AES_ECB) && !(defined(WOLFSSL_IMX6_CAAM) && \
-    !defined(NO_IMX6_CAAM_AES) && !defined(WOLFSSL_QNX_CAAM))
+#if defined(HAVE_AES_ECB) && !(defined(CI_IMX6_CAAM) && \
+    !defined(NO_IMX6_CAAM_AES) && !defined(CI_QNX_CAAM))
 /* Encrypt a number of blocks using AES.
  *
  * @param [in]  aes  AES object.
@@ -1091,6 +1091,6 @@ void AesEncryptBlocks_C(Aes* aes, const byte* in, byte* out, word32 sz)
 
 #endif /* HAVE_CUDA */
 
-#endif /* !WOLFSSL_TI_CRYPT */
+#endif /* !CI_TI_CRYPT */
 
 } /* extern "C" */

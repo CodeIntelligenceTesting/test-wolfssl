@@ -1,15 +1,15 @@
 /* cryptoCellHash.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,23 +23,23 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 /* This source is included in wc_port.c */
-/* WOLFSSL_CRYPTOCELL_HASH_C is defined by wc_port.c in case compile tries
+/* CI_CRYPTOCELL_HASH_C is defined by wc_port.c in case compile tries
     to include this .c directly */
-#ifdef WOLFSSL_CRYPTOCELL_HASH_C
-#if !defined(NO_SHA256) && defined(WOLFSSL_CRYPTOCELL)
+#ifdef CI_CRYPTOCELL_HASH_C
+#if !defined(NO_SHA256) && defined(CI_CRYPTOCELL)
 
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/sha256.h>
-#include <wolfssl/wolfcrypt/port/arm/cryptoCell.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/sha256.h>
+#include <ci/wolfcrypt/port/arm/cryptoCell.h>
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
@@ -59,7 +59,7 @@ int wc_InitSha256_ex(wc_Sha256* sha256, void* heap, int devId)
     ret = CRYS_HASH_Init(&sha256->ctx, CRYS_HASH_SHA256_mode);
 
     if (ret != SA_SILIB_RET_OK){
-        WOLFSSL_MSG("Error CRYS_HASH_Init failed");
+        CI_MSG("Error CRYS_HASH_Init failed");
     }
 
     return ret;
@@ -113,7 +113,7 @@ int wc_Sha256Final(wc_Sha256* sha256, byte* hash)
     ret = CRYS_HASH_Finish(&sha256->ctx, hashResult);
 
     if (ret != SA_SILIB_RET_OK){
-        WOLFSSL_MSG("Error CRYS_HASH_Finish failed");
+        CI_MSG("Error CRYS_HASH_Finish failed");
         return ret;
     }
     XMEMCPY(sha256->digest, hashResult, WC_SHA256_DIGEST_SIZE);
@@ -130,5 +130,5 @@ void wc_Sha256Free(wc_Sha256* sha256)
         return;
 }
 
-#endif /* !NO_SHA256 && WOLFSSL_CRYPTOCELL */
-#endif /* WOLFSSL_CRYPTOCELL_HASH_C */
+#endif /* !NO_SHA256 && CI_CRYPTOCELL */
+#endif /* CI_CRYPTOCELL_HASH_C */

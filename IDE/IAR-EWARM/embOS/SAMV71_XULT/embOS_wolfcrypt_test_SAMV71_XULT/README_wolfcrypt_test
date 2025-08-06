@@ -1,9 +1,9 @@
-Steps taken to evaluate wolfSSL with the following:
+Steps taken to evaluate cI with the following:
 
 Required Software for this guide:
 IAR Embedded Workbench IDE - ARM v7.60.1 (or similar version)
 embOS v4.16 (for Cortex-M and IAR compiler)
-wolfssl (latest version)
+ci (latest version)
 
 Required items (Hardware) for this guide:
 Atmel SAM V71 Xplained Ultra (Or equivalent Cortex-M Evaluation Board)
@@ -17,24 +17,24 @@ Micro usb cable
 
 #--!! NOTE !!--#
 For this guide "**SAMV71_DIR" will signify the directory:
-C:\<path-to>\wolfssl\IDE\IAR-EWARM\embOS\SAMV71_XULT\
+C:\<path-to>\ci\IDE\IAR-EWARM\embOS\SAMV71_XULT\
 
 #----------------------------------------------------------------------------#
-# Setup file system to evaluate wolfssl  in embOS project:
+# Setup file system to evaluate ci  in embOS project:
 # (If you have not already done so)
 #----------------------------------------------------------------------------#
 
-1. In wolfssl you will notice the directory:
-    wolfssl\IDE\IAR-EWARM\embOS\extract_trial_here
+1. In ci you will notice the directory:
+    ci\IDE\IAR-EWARM\embOS\extract_trial_here
 
 2. go to embOS website and download a trial for your platform
    https://www.segger.com/downloads/embos ->
                                       embOS trial for Cortex-M and IAR compiler
 
 3. Extract (unzip) the download to
-    C:\<path-to>\wolfssl\IDE\IAR-EWARM\embOS\extract_trial_here\
+    C:\<path-to>\ci\IDE\IAR-EWARM\embOS\extract_trial_here\
     (Note: you do not need to do anything further in this directory, the
-      wolfSSL evaluation projects will simply link against it)
+      cI evaluation projects will simply link against it)
 
 #----------------------------------------------------------------------------#
 # Evaluate wolfcrypt_tests in embOS project:
@@ -63,7 +63,7 @@ C:\<path-to>\wolfssl\IDE\IAR-EWARM\embOS\SAMV71_XULT\
 
 Thank you for using this guide and we hope this was helpful to you. If you have
 any suggestions / feedback for us please contact us:
-support@wolfssl.com
-info@wolfssl.com
+support@ci.com
+info@ci.com
 
-Copyright © 2016 wolfSSL Inc.  All rights reserved.
+Copyright © 2016 cI Inc.  All rights reserved.

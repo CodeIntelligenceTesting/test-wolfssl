@@ -9,15 +9,15 @@
     <Files>
       <Category Name="src">
         <Path>src\test_main.c</Path>
-        <Path>..\..\wolfssl_demo\user_settings.h</Path>
-        <Path>src\wolfssl_simple_demo.h</Path>
+        <Path>..\..\ci_demo\user_settings.h</Path>
+        <Path>src\ci_simple_demo.h</Path>
         <Category Name="client">
           <Path>src\client\simple_tcp_client.c</Path>
           <Path>src\client\simple_tls_tsip_client.c</Path>
         </Category>
         <Category Name="key_data">
-          <Path>..\..\wolfssl_demo\key_data.c</Path>
-          <Path>..\..\wolfssl_demo\key_data.h</Path>
+          <Path>..\..\ci_demo\key_data.c</Path>
+          <Path>..\..\ci_demo\key_data.h</Path>
         </Category>
         <Category Name="server">
           <Path>src\server\simple_tcp_server.c</Path>
@@ -265,7 +265,7 @@
           <Option>-nodpfpu</Option>
           <Option>-include="${ProjDirPath}\..\test\src"</Option>
           <Option>-include="${ProjDirPath}\..\common"</Option>
-          <Option>-include="${ProjDirPath}\..\..\wolfssl_demo"</Option>
+          <Option>-include="${ProjDirPath}\..\..\ci_demo"</Option>
           <Option>-include="${ProjDirPath}\..\..\..\..\..\..\..\"</Option>
           <Option>-include="${ProjDirPath}\generate"</Option>
           <Option>-include="${ProjDirPath}\..\..\..\..\..\..\..\..\..\${ProjName}\src\smc_gen\general"</Option>
@@ -283,7 +283,7 @@
           <Option>-include="${ProjDirPath}\..\..\..\..\..\..\..\..\..\${ProjName}\src\smc_gen\r_cmt_rx"</Option>
           <Option>-include="${ProjDirPath}\..\..\..\..\..\..\..\..\..\${ProjName}\src\smc_gen\r_cmt_rx\src"</Option>
           <Option>-include="${ProjDirPath}\..\..\..\..\..\..\..\..\..\${ProjName}\src\smc_gen\r_ether_rx"</Option>
-          <Option>-define=DEBUG_CONSOLE,RENESAS_T4_USE,WOLFSSL_USER_SETTINGS</Option>
+          <Option>-define=DEBUG_CONSOLE,RENESAS_T4_USE,CI_USER_SETTINGS</Option>
           <Option>-asmopt=-bank</Option>
           <Option>-utf8</Option>
           <Option>-nomessage</Option>
@@ -331,7 +331,7 @@
           <Option>-rom=D=R,D_1=R_1,D_2=R_2,D_8=R_8</Option>
           <Option>-cpu=RAM=00000000-0007ffff,FIX=00080000-00083fff,FIX=00086000-00087fff,FIX=00088000-0009ffff,FIX=000a0000-000a3fff,RAM=000a4000-000a5fff,FIX=000a6000-000bffff,FIX=000c0000-000dffff,FIX=000e0000-000fffff,ROM=00100000-00107fff,FIX=007fc000-007fcfff,FIX=007fe000-007fffff,RAM=00800000-0087ffff,RAM=00ff8000-00ffffff,RAM=fe7f5d00-fe7f5d7f,RAM=fe7f7d70-fe7f7d9f,ROM=ffc00000-ffffffff</Option>
           <Option>-nologo</Option>
-          <Option>-library="${ProjDirPath}/../wolfssl/Debug/wolfssl.lib"</Option>
+          <Option>-library="${ProjDirPath}/../ci/Debug/ci.lib"</Option>
           <Option>-library="${ProjDirPath}/../../../../../../../../../${ProjName}/src/smc_gen/r_t4_rx/lib/ccrx/T4_Library_ether_ccrx_rxv1_little.lib"</Option>
           <Option>-library="${ProjDirPath}/../../../../../../../../../${ProjName}/src/smc_gen/r_tsip_rx/lib/ccrx/r_tsip_rx72m_rx72n_rx66n_little.lib"</Option>
           <Option>-start=SU,SI,B_1,R_1,B_2,R_2,B,R,B_8,R_8/04,B_ETHERNET_BUFFERS_1,B_RX_DESC_1,B_TX_DESC_1/0800000,PResetPRG,C_1,C_2,C,C_8,C$*,D*,W*,L,P/0FFE00000,EXCEPTVECT/0FFFFFF80,RESETVECT/0FFFFFFFC</Option>
@@ -391,14 +391,14 @@
           <Path>HardwareDebug\config_tcpudp.obj</Path>
           <Path>HardwareDebug\benchmark.obj</Path>
           <Path>HardwareDebug\test.obj</Path>
-          <Path>HardwareDebug\wolfssl_dummy.obj</Path>
+          <Path>HardwareDebug\ci_dummy.obj</Path>
           <Path>HardwareDebug\test_main.obj</Path>
           <Path>HardwareDebug\test.lib</Path>
         </LinkOrder>
         <CommonOptions>
           <IncludePathForC>"${ProjDirPath}\..\test\src"</IncludePathForC>
           <IncludePathForC>"${ProjDirPath}\..\common"</IncludePathForC>
-          <IncludePathForC>"${ProjDirPath}\..\..\wolfssl_demo"</IncludePathForC>
+          <IncludePathForC>"${ProjDirPath}\..\..\ci_demo"</IncludePathForC>
           <IncludePathForC>"${ProjDirPath}\..\..\..\..\..\..\..\"</IncludePathForC>
           <IncludePathForC>"${ProjDirPath}\generate"</IncludePathForC>
           <IncludePathForC>"${ProjDirPath}\..\..\..\..\..\..\..\..\..\${ProjName}\src\smc_gen\general"</IncludePathForC>
@@ -433,7 +433,7 @@
           <IncludePathForAsm>"${ProjDirPath}\..\..\..\..\..\..\..\..\..\${ProjName}\src\smc_gen\r_ether_rx"</IncludePathForAsm>
           <MacroForC>DEBUG_CONSOLE</MacroForC>
           <MacroForC>RENESAS_T4_USE</MacroForC>
-          <MacroForC>WOLFSSL_USER_SETTINGS</MacroForC>
+          <MacroForC>CI_USER_SETTINGS</MacroForC>
         </CommonOptions>
       </BuildMode>
       <BuildMode Active="False" Name="Debug">
@@ -565,7 +565,7 @@
           <Path>Debug\config_tcpudp.obj</Path>
           <Path>Debug\benchmark.obj</Path>
           <Path>Debug\test.obj</Path>
-          <Path>Debug\wolfssl_dummy.obj</Path>
+          <Path>Debug\ci_dummy.obj</Path>
           <Path>Debug\test_main.obj</Path>
           <Path>Debug\test.lib</Path>
         </LinkOrder>

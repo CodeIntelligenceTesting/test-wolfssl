@@ -1,10 +1,10 @@
-wolfSSL for Microsoft Azure Sphere Devices
+cI for Microsoft Azure Sphere Devices
 ==========================================
 
 ## Description
 This directory contains the Visual Studio projects targeted for Azure Sphere.
 The example projects include a client, server and wolfCrypt Library Test.
-Each of these projects relies on the wolfSSL static library project.
+Each of these projects relies on the cI static library project.
 Each project uses `user_settings.h` for to enable and disable features.
 
 
@@ -15,10 +15,10 @@ Each project uses `user_settings.h` for to enable and disable features.
    [Claim your device](https://docs.microsoft.com/en-us/azure-sphere/install/claim-device)
    [Configure networking](https://docs.microsoft.com/en-us/azure-sphere/install/configure-wifi)
 
-1. Open the wolfssl Microsoft Visual Studio Solution
+1. Open the ci Microsoft Visual Studio Solution
 
 2. Build All the Projects
-    + Right Click: `Solution 'wolfssl' (4 of 4 projects)`
+    + Right Click: `Solution 'ci' (4 of 4 projects)`
     + Click: `Build Solution`
 
 3. Connect your Azure Sphere MT3620 Development Board using USB.
@@ -37,7 +37,7 @@ The TLS connection was successful.
 
 7. Test the server.
     + Run server(Azure Sphere) using: `Debug->'Start new instance'`
-    + Run the following wolfSSL example client command inside wolfssl directory.
+    + Run the following cI example client command inside ci directory.
 
 ```
 ./examples/client/client -h "Server IP Address" -p 11111 -A ./certs/ca-cert.pem
@@ -46,7 +46,7 @@ The TLS connection was successful.
 ### Client
 The client project has defines in `user_settings.h` for:
 `SERVER_IP`, `CERT`, `SIZEOF_CERT`, `DEFAULT_PORT` and `msg`.
-These are set by default to connect to `www.wolfssl.com`.
+These are set by default to connect to `www.ci.com`.
 
 If `CUSTOM_SERVER_CONNECTION` is defined then the client would be ready to connect
 to a example server at an IP address of `192.168.1.200`.
@@ -65,17 +65,17 @@ Server Options Explanation:
 `    -? <num>    Help, print this usage`
 
 
-This command assumes that you're in the base directory of 'wolfssl' and it has
+This command assumes that you're in the base directory of 'ci' and it has
 been configured and compiled on a computer with an IP address of `192.168.1.200`.
 Change `SERVER_IP` under `CUSTOM_SERVER_CONNECTION` in `user_settings.h`
 accordingly.
 
 If you would like to connect to a website on the internet other then
-`www.wolfssl.com` then you would need to put it's corresponding CA certificate
-in `client.h` similarly to `wolfssl_website_root_ca`.
+`www.ci.com` then you would need to put it's corresponding CA certificate
+in `client.h` similarly to `ci_website_root_ca`.
 
 The `CERT` and `SIZEOF_CERT` array could be created using the `dertoc.pl`
-script under `wolfssl/scripts/dertoc.pl`.
+script under `ci/scripts/dertoc.pl`.
 
 Usage Example:
 
@@ -94,7 +94,7 @@ default `app_manifest.json` for testing purposes and can be removed if not neede
 The Server application will wait for any incoming client connections once built
 and uploaded to the MT3620 Development board.
 
-The following wolfSSL example client can connect to a server on the MT3620 board:
+The following cI example client can connect to a server on the MT3620 board:
 
 ```
 ./examples/client/client -h "Server IP Address" -p 11111 -A ./certs/ca-cert.pem
@@ -119,27 +119,27 @@ This is a good test to run if you change the options in `user_settings.h`.
   and prepping for debug.
 
 * The commands for the example client/server assumes it is being run from the
-  base directory of wolfssl.
+  base directory of ci.
 
 [Azure Sphere Documentation](https://docs.microsoft.com/en-us/azure-sphere/)
 
-[Support Forum](https://www.wolfssl.com/forums/)
+[Support Forum](https://www.ci.com/forums/)
 
-[Support Email](support@wolfssl.com)
+[Support Email](support@ci.com)
 
 
 ### Resources
 
-[wolfSSL Website](https://www.wolfssl.com/)
+[cI Website](https://www.ci.com/)
 
-[wolfSSL Wiki](https://github.com/wolfSSL/wolfssl/wiki)
+[cI Wiki](https://github.com/cI/ci/wiki)
 
-[wolfSSL Manual](https://wolfssl.com/wolfSSL/Docs-wolfssl-manual-toc.html)
+[cI Manual](https://ci.com/cI/Docs-ci-manual-toc.html)
 
-[wolfSSL API Reference]
-(https://wolfssl.com/wolfSSL/Docs-wolfssl-manual-17-wolfssl-api-reference.html)
+[cI API Reference]
+(https://ci.com/cI/Docs-ci-manual-17-ci-api-reference.html)
 
 [wolfCrypt API Reference]
-(https://wolfssl.com/wolfSSL/Docs-wolfssl-manual-18-wolfcrypt-api-reference.html)
+(https://ci.com/cI/Docs-ci-manual-18-wolfcrypt-api-reference.html)
 
-[TLS 1.3](https://www.wolfssl.com/docs/tls13/)
+[TLS 1.3](https://www.ci.com/docs/tls13/)

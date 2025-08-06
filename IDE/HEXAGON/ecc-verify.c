@@ -1,15 +1,15 @@
 /* ecc-verify.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -19,19 +19,19 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1335, USA
  */
 
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/sha256.h>
-#include <wolfssl/wolfcrypt/random.h>
-#include <wolfssl/wolfcrypt/ecc.h>
-#include <wolfssl/wolfcrypt/asn_public.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/sha256.h>
+#include <ci/wolfcrypt/random.h>
+#include <ci/wolfcrypt/ecc.h>
+#include <ci/wolfcrypt/asn_public.h>
 
 #define USE_CERT_BUFFERS_256
-#include <wolfssl/certs_test.h>
+#include <ci/certs_test.h>
 
 #define MAX_BLOCK_SIZE 1024
 
-#ifdef WOLFSSL_DSP
-static char *sp_URI_value = wolfSSL_URI "&_dom=cdsp";
+#ifdef CI_DSP
+static char *sp_URI_value = cI_URI "&_dom=cdsp";
 
 int hash_firmware_verify(const byte* hash, word32 hashLen, const byte* sigBuf, word32 sigLen)
 {
@@ -46,7 +46,7 @@ int hash_firmware_verify(const byte* hash, word32 hashLen, const byte* sigBuf, w
     if (ret < 0)
         goto exit;
 
-    int retVal = wolfSSL_open(sp_URI_value, &handle);
+    int retVal = cI_open(sp_URI_value, &handle);
     if (retVal != 0) {
         printf("unable to open CDSP? retVal = %d\n", retVal);
         ret = -1;
@@ -59,7 +59,7 @@ int hash_firmware_verify(const byte* hash, word32 hashLen, const byte* sigBuf, w
     if (ret < 0)
         goto exit;
 
-    wolfSSL_close(handle);
+    cI_close(handle);
 exit:
 
     return ret;
@@ -85,7 +85,7 @@ int main(void)
 #else
 int main()
 {
-	printf("WOLFSSL_DSP expected to be defined when building\n");
+	printf("CI_DSP expected to be defined when building\n");
 	return 0;
 }
-#endif /* WOLFSSL_DSP */
+#endif /* CI_DSP */

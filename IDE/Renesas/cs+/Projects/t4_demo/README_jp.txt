@@ -1,20 +1,20 @@
-wolfSSL/AlphaProjectボードデモ　セットアップガイド
+cI/AlphaProjectボードデモ　セットアップガイド
 
 このデモは以下の環境でテストしています。
 
   Renesas : CS+ v6.01, v8.01
   Board   : AP-RX71M-0A
-  wolfSSL : 3.15.3, 4.0.0
+  cI : 3.15.3, 4.0.0
 
 セットアップ手順：
 
 １．ソフトウェアの入手
 　- APボード付属のソフトウェア一式を適当なフォルダー下に解凍します。
-　- 同じフォルダー下にwolfssl一式を解凍します。
+　- 同じフォルダー下にci一式を解凍します。
 
-２．wolfSSLのセットアップ
-　- CS+にてwolfssl\IDE\Renesas\cs+\Project下のwolfssl\wolfssl_lib.mtpjを開き
-　　wolfSSLライブラリーのビルドをします。
+２．cIのセットアップ
+　- CS+にてci\IDE\Renesas\cs+\Project下のci\ci_lib.mtpjを開き
+　　cIライブラリーのビルドをします。
 　- 同じフォルダの下のt4_demo.mtpjを開き、デモプログラムのビルドをします。
 　このプログラムもライブラリー形式でビルドされます。
 
@@ -28,13 +28,13 @@ wolfSSL/AlphaProjectボードデモ　セットアップガイド
 　
 　- ap_rx71m_0a_sample_cs\Sample\ap_rx71m_0a_ether_sample_cs\srcフォルダ下の
 　AP_RX71M_0A.cファイルを開き、
-　９７行目のecho_srv_init()の下にwolfSSL_init()を挿入します。
+　９７行目のecho_srv_init()の下にcI_init()を挿入します。
 
 ===
         sci_init();
         can_init();
         echo_srv_init();
-        wolfSSL_init(); <- この行を挿入
+        cI_init(); <- この行を挿入
 ===
 
 !!** サンプルプログラム v2.0 を使用する場合は、下記                   **!!
@@ -43,7 +43,7 @@ wolfSSL/AlphaProjectボードデモ　セットアップガイド
         SciInit();
         EthernetAppInit();
         UsbfInit();
-        wolfSSL_init(); <- この行を挿入
+        cI_init(); <- この行を挿入
 ===
 !!**********************************************************************!!
 
@@ -75,11 +75,11 @@ wolfSSL/AlphaProjectボードデモ　セットアップガイド
 ===
 
 
-　- CS+でap_rx71m_0a_ether_sample_cs.mtpjプロジェクトを開き、wolfSSLとデモライブラリを
+　- CS+でap_rx71m_0a_ether_sample_cs.mtpjプロジェクトを開き、cIとデモライブラリを
 　登録します。CC-RX(ビルドツール)->リンク・オプションタブ->使用するライブラリに
 　以下の二つのファイルを登録します。
-　wolfssl\IDE\Renesas\cs+\Projects\wolfssl_lib\DefaultBuild\wolfssl_lib.lib
-　wolfssl\IDE\Renesas\cs+\Projects\t4_demo\DefaultBuild\t4_demo.lib
+　ci\IDE\Renesas\cs+\Projects\ci_lib\DefaultBuild\ci_lib.lib
+　ci\IDE\Renesas\cs+\Projects\t4_demo\DefaultBuild\t4_demo.lib
 
 - CC-RX(ビルドツール)->ライブラリージェネレーションタブ->ライブラリー構成を「C99」に、
 ctype.hを有効にするを「はい」に設定します。
@@ -88,7 +88,7 @@ ctype.hを有効にするを「はい」に設定します。
 　からコンソールを表示させます。実行を開始するとコンソールに以下の表示が出力されます。
 　
 ===
-　wolfSSL Demo
+　cI Demo
 t: test, b: benchmark, s: server, or c <IP addr> <Port>: client
 $
 ===
@@ -110,7 +110,7 @@ cコマンド：簡単なTLSクライアントを起動します。起動すると第一アーギュメントで指定
 　UbuntuなどのGCC, make環境、WindowsのVisual Studioなどで
 　対向テスト用のサーバ、クライアントをビルドすることができます。
 
-　GCC,makeコマンド環境では、ダウンロード解凍したwolfsslのディレクトリ下で以下の
+　GCC,makeコマンド環境では、ダウンロード解凍したciのディレクトリ下で以下の
 　コマンドを発行すると、ライブラリ、テスト用のクライアント、サーバなど一式がビルド
 　されます。
 　
@@ -131,7 +131,7 @@ cコマンド：簡単なTLSクライアントを起動します。起動すると第一アーギュメントで指定
 　$ ./examples/client/client -h <IPアドレス> -p 50000
 　
 　
-　WindowsのVisual Studioでは、ダウンロード解凍したwolfsslフォルダ下のwolfssl64.sln
+　WindowsのVisual Studioでは、ダウンロード解凍したciフォルダ下のci64.sln
 　を開き、ソリューションをビルドします。Debugフォルダ下にビルドされるclient.exeと
 　server.exeを利用します。
 　

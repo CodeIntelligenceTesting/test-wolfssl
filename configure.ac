@@ -1,13 +1,13 @@
 # configure.ac
 #
-# Copyright (C) 2006-2024 wolfSSL Inc.
+# Copyright (C) 2006-2024 cI Inc.
 #
-# This file is part of wolfSSL. (formerly known as CyaSSL)
+# This file is part of cI. (formerly known as CyaSSL)
 #
 #
-AC_COPYRIGHT([Copyright (C) 2006-2024 wolfSSL Inc.])
+AC_COPYRIGHT([Copyright (C) 2006-2024 cI Inc.])
 AC_PREREQ([2.69])
-AC_INIT([wolfssl],[5.7.2],[https://github.com/wolfssl/wolfssl/issues],[wolfssl],[https://www.wolfssl.com])
+AC_INIT([ci],[5.7.2],[https://github.com/ci/ci/issues],[ci],[https://www.ci.com])
 AC_CONFIG_AUX_DIR([build-aux])
 
 # The following sets CFLAGS to empty if unset on command line.  We do not
@@ -40,37 +40,37 @@ AC_ARG_VAR(EXTRA_CFLAGS, [Extra CFLAGS to add to end of autoconf-computed arg li
 AC_ARG_VAR(EXTRA_CCASFLAGS, [Extra CCASFLAGS to add to end of autoconf-computed arg list.  Can also supply directly to make.])
 AC_ARG_VAR(EXTRA_LDFLAGS, [Extra LDFLAGS to add to end of autoconf-computed arg list.  Can also supply directly to make.])
 
-WOLFSSL_CONFIG_ARGS=$ac_configure_args
-AC_SUBST([WOLFSSL_CONFIG_ARGS])
+CI_CONFIG_ARGS=$ac_configure_args
+AC_SUBST([CI_CONFIG_ARGS])
 
 # shared library versioning
-# The three numbers in the libwolfssl.so.*.*.* file name. Unfortunately
+# The three numbers in the libci.so.*.*.* file name. Unfortunately
 
 # increment if interfaces have been removed or changed
-WOLFSSL_LIBRARY_VERSION_FIRST=42
+CI_LIBRARY_VERSION_FIRST=42
 
 # increment if interfaces have been added
-# set to zero if WOLFSSL_LIBRARY_VERSION_FIRST is incremented
-WOLFSSL_LIBRARY_VERSION_SECOND=2
+# set to zero if CI_LIBRARY_VERSION_FIRST is incremented
+CI_LIBRARY_VERSION_SECOND=2
 
 # increment if source code has changed
-# set to zero if WOLFSSL_LIBRARY_VERSION_FIRST is incremented or
-# WOLFSSL_LIBRARY_VERSION_SECOND is incremented
-WOLFSSL_LIBRARY_VERSION_THIRD=0
+# set to zero if CI_LIBRARY_VERSION_FIRST is incremented or
+# CI_LIBRARY_VERSION_SECOND is incremented
+CI_LIBRARY_VERSION_THIRD=0
 
-WOLFSSL_LIBRARY_VERSION=${WOLFSSL_LIBRARY_VERSION_FIRST}:${WOLFSSL_LIBRARY_VERSION_SECOND}:${WOLFSSL_LIBRARY_VERSION_THIRD}
-AC_SUBST([WOLFSSL_LIBRARY_VERSION_FIRST])
-AC_SUBST([WOLFSSL_LIBRARY_VERSION_SECOND])
-AC_SUBST([WOLFSSL_LIBRARY_VERSION_THIRD])
-AC_SUBST([WOLFSSL_LIBRARY_VERSION])
+CI_LIBRARY_VERSION=${CI_LIBRARY_VERSION_FIRST}:${CI_LIBRARY_VERSION_SECOND}:${CI_LIBRARY_VERSION_THIRD}
+AC_SUBST([CI_LIBRARY_VERSION_FIRST])
+AC_SUBST([CI_LIBRARY_VERSION_SECOND])
+AC_SUBST([CI_LIBRARY_VERSION_THIRD])
+AC_SUBST([CI_LIBRARY_VERSION])
 
 gl_VISIBILITY
 AS_IF([ test -n "$CFLAG_VISIBILITY" ], [
        AM_CFLAGS="$AM_CFLAGS $CFLAG_VISIBILITY"
        ])
 
-WOLFSSL_BUILD_DATE=$(date -R)
-AC_SUBST([WOLFSSL_BUILD_DATE])
+CI_BUILD_DATE=$(date -R)
+AC_SUBST([CI_BUILD_DATE])
 
 
 # Moved these size of and type checks before the library checks.
@@ -85,7 +85,7 @@ AC_CHECK_TYPES([__uint128_t])
 
 # Distro build feature subset (Debian, Ubuntu, etc.)
 AC_ARG_ENABLE([distro],
-    [AS_HELP_STRING([--enable-distro],[Enable wolfSSL distro build (default: disabled)])],
+    [AS_HELP_STRING([--enable-distro],[Enable cI distro build (default: disabled)])],
     [ ENABLED_DISTRO=$enableval ],
     [ ENABLED_DISTRO=no ]
     )
@@ -112,15 +112,15 @@ AC_ARG_ENABLE([experimental],
 if test "$ENABLED_EXPERIMENTAL" = "yes"
 then
     AS_IF([ test "$ENABLED_DISTRO" = "yes" && test "$ENABLED_EXPERIMENTAL" = "yes" ],[ AC_MSG_ERROR([--enable-distro and --enable-experimental are mutually exclusive.]) ])
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_EXPERIMENTAL_SETTINGS"
-    AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_EXPERIMENTAL_SETTINGS"
+    AM_CFLAGS="$AM_CFLAGS -DCI_EXPERIMENTAL_SETTINGS"
+    AM_CCASFLAGS="$AM_CCASFLAGS -DCI_EXPERIMENTAL_SETTINGS"
 fi
 
 AC_CHECK_HEADERS([arpa/inet.h fcntl.h limits.h netdb.h netinet/in.h stddef.h time.h sys/ioctl.h sys/socket.h sys/time.h errno.h sys/un.h])
 AC_CHECK_LIB([network],[socket])
 AC_C_BIGENDIAN
 AC_C___ATOMIC
-AC_CHECK_HEADER(stdatomic.h, [AM_CPPFLAGS="$AM_CPPFLAGS -DWOLFSSL_HAVE_ATOMIC_H"],[])
+AC_CHECK_HEADER(stdatomic.h, [AM_CPPFLAGS="$AM_CPPFLAGS -DCI_HAVE_ATOMIC_H"],[])
 
 # check if functions of interest are linkable, but also check if
 # they're declared by the expected headers, and if not, supersede the
@@ -167,7 +167,7 @@ AM_PROG_AS
 OPTIMIZE_CFLAGS="-Os"
 OPTIMIZE_FAST_CFLAGS="-O2"
 OPTIMIZE_HUGE_CFLAGS="-funroll-loops -DTFM_SMALL_SET -DTFM_HUGE_SET"
-DEBUG_CFLAGS="-g -DDEBUG -DDEBUG_WOLFSSL"
+DEBUG_CFLAGS="-g -DDEBUG -DDEBUG_CI"
 LIB_ADD=
 LIB_STATIC_ADD=
 
@@ -208,7 +208,7 @@ AC_ARG_ENABLE([debug-code-points],
 
 if test "$ENABLED_DEBUG_CODEPOINTS" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DEBUG_CODEPOINTS"
+    AM_CFLAGS="$AM_CFLAGS -DCI_DEBUG_CODEPOINTS"
 fi
 
 AC_ARG_ENABLE([debug-trace-errcodes],
@@ -219,7 +219,7 @@ AC_ARG_ENABLE([debug-trace-errcodes],
 
 if test "$ENABLED_DEBUG_TRACE_ERRCODES" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DEBUG_TRACE_ERROR_CODES"
+    AM_CFLAGS="$AM_CFLAGS -DCI_DEBUG_TRACE_ERROR_CODES"
 fi
 
 # Start without certificates enabled and enable if a certificate algorithm is
@@ -237,14 +237,14 @@ if test "x$ENABLED_HARDEN_TLS" != "xno"
 then
     if test "x$ENABLED_HARDEN_TLS" = "xyes" || test "x$ENABLED_HARDEN_TLS" = "x112"
     then
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_HARDEN_TLS=112"
+        AM_CFLAGS="$AM_CFLAGS -DCI_HARDEN_TLS=112"
     elif test "x$ENABLED_HARDEN_TLS" = "x128"
     then
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_HARDEN_TLS=128"
+        AM_CFLAGS="$AM_CFLAGS -DCI_HARDEN_TLS=128"
     else
         AC_MSG_ERROR([Invalid value for --enable-harden-tls])
     fi
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_EXTRA_ALERTS -DWOLFSSL_CHECK_ALERT_ON_ERR"
+    AM_CFLAGS="$AM_CFLAGS -DCI_EXTRA_ALERTS -DCI_CHECK_ALERT_ON_ERR"
 fi
 
 # Support for forcing 32-bit mode
@@ -306,7 +306,7 @@ AC_ARG_ENABLE([asm],
 
 if test "$ENABLED_ASM" = "no"
 then
-    AM_CFLAGS="$AM_CFLAGS -DTFM_NO_ASM -DWOLFSSL_NO_ASM"
+    AM_CFLAGS="$AM_CFLAGS -DTFM_NO_ASM -DCI_NO_ASM"
 fi
 AC_SUBST([ENABLED_ASM])
 
@@ -335,7 +335,7 @@ then
     test -z "$enable_sha" && enable_sha=yes
     test -z "$with_eccminsz" && with_eccminsz=192
     test -z "$with_max_ecc_bits" && with_max_ecc_bits=1024
-    AM_CFLAGS="$AM_CFLAGS -DWC_RSA_NO_PADDING -DWOLFSSL_PUBLIC_MP -DHAVE_PUBLIC_FFDHE -DHAVE_FFDHE_6144 -DHAVE_FFDHE_8192 -DWOLFSSL_PSS_LONG_SALT -DWOLFSSL_PSS_SALT_LEN_DISCOVER"
+    AM_CFLAGS="$AM_CFLAGS -DWC_RSA_NO_PADDING -DCI_PUBLIC_MP -DHAVE_PUBLIC_FFDHE -DHAVE_FFDHE_6144 -DHAVE_FFDHE_8192 -DCI_PSS_LONG_SALT -DCI_PSS_SALT_LEN_DISCOVER"
 fi
 
 # wolfEngine Options
@@ -623,18 +623,18 @@ AC_ARG_ENABLE([linuxkm-benchmarks],
     )
 if test "$ENABLED_LINUXKM_BENCHMARKS" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_LINUXKM_BENCHMARKS"
+    AM_CFLAGS="$AM_CFLAGS -DCI_LINUXKM_BENCHMARKS"
 fi
 AC_SUBST([ENABLED_LINUXKM_BENCHMARKS])
 
 if test "$ENABLED_LINUXKM_DEFAULTS" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DH_CONST -DWOLFSSL_SP_MOD_WORD_RP -DWOLFSSL_SP_DIV_64 -DWOLFSSL_SP_DIV_WORD_HALF -DWOLFSSL_SMALL_STACK_STATIC -DWOLFSSL_TEST_SUBROUTINE=static"
+    AM_CFLAGS="$AM_CFLAGS -DCI_DH_CONST -DCI_SP_MOD_WORD_RP -DCI_SP_DIV_64 -DCI_SP_DIV_WORD_HALF -DCI_SMALL_STACK_STATIC -DCI_TEST_SUBROUTINE=static"
     if test "$ENABLED_LINUXKM_PIE" = "yes"; then
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_NO_OCSP_ISSUER_CHECK"
+        AM_CFLAGS="$AM_CFLAGS -DCI_NO_OCSP_ISSUER_CHECK"
     fi
     if test "$ENABLED_FIPS" = "no"; then
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_OLD_PRIME_CHECK"
+        AM_CFLAGS="$AM_CFLAGS -DCI_OLD_PRIME_CHECK"
     fi
     DEF_SP_MATH="yes"
     DEF_FAST_MATH="no"
@@ -652,7 +652,7 @@ AC_ARG_WITH([linux-arch],
 
 if test "x$ENABLED_LINUXKM" = "xyes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_LINUXKM"
+    AM_CFLAGS="$AM_CFLAGS -DCI_LINUXKM"
     ENABLED_NO_LIBRARY=yes
     ENABLED_BENCHMARK=no
     output_objdir="$(realpath "$output_objdir")/linuxkm"
@@ -676,7 +676,7 @@ then
         AC_MSG_ERROR([Linux kernel target architecture for build tree ${KERNEL_ROOT} could not be determined.  Is target kernel configured?])
     fi
 
-    AM_CFLAGS="$AM_CFLAGS -DNO_DEV_RANDOM -DNO_WRITEV -DNO_STDIO_FILESYSTEM -DWOLFSSL_NO_SOCK -DWOLFSSL_USER_IO"
+    AM_CFLAGS="$AM_CFLAGS -DNO_DEV_RANDOM -DNO_WRITEV -DNO_STDIO_FILESYSTEM -DCI_NO_SOCK -DCI_USER_IO"
 fi
 
 
@@ -777,11 +777,11 @@ fi
 
 if test "$host_cpu" = "x86_64" || test "$host_cpu" = "amd64"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_X86_64_BUILD"
+    AM_CFLAGS="$AM_CFLAGS -DCI_X86_64_BUILD"
 fi
 if test "$host_cpu" = "x86"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_X86_BUILD"
+    AM_CFLAGS="$AM_CFLAGS -DCI_X86_BUILD"
 fi
 
 # if sp-math-all is not set, then enable fast math
@@ -802,7 +802,7 @@ then
         ENABLED_HEAPMATH="no"
         ENABLED_SP_MATH_ALL="no"
     fi
-    AS_IF([test "x$host_cpu" = "xaarch64"],[AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AARCH64_BUILD"])
+    AS_IF([test "x$host_cpu" = "xaarch64"],[AM_CFLAGS="$AM_CFLAGS -DCI_AARCH64_BUILD"])
 
     if test "$ENABLED_SAKKE" = "yes" && test "$ENABLED_SAKKE_SMALL" != "yes"
     then
@@ -829,7 +829,7 @@ fi
 
 # ALL FEATURES
 AC_ARG_ENABLE([all],
-    [AS_HELP_STRING([--enable-all],[Enable all wolfSSL features, except SSLv3 (default: disabled)])],
+    [AS_HELP_STRING([--enable-all],[Enable all cI features, except SSLv3 (default: disabled)])],
     [ ENABLED_ALL=$enableval ],
     [ ENABLED_ALL=no ]
     )
@@ -998,31 +998,31 @@ then
     DEFAULT_MAX_CLASSIC_ASYM_KEY_BITS=4096
 
     # Enable multiple attribute additions such as DC
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_MULTI_ATTRIB"
+    AM_CFLAGS="$AM_CFLAGS -DCI_MULTI_ATTRIB"
 
     # Enable AES Decrypt, AES ECB
     AM_CFLAGS="$AM_CFLAGS -DHAVE_AES_DECRYPT -DHAVE_AES_ECB"
 
     # Enable Alt Names, DER Load, Keep Certs, CRL IO with Timeout
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ALT_NAMES -DWOLFSSL_DER_LOAD -DKEEP_OUR_CERT -DKEEP_PEER_CERT"
+    AM_CFLAGS="$AM_CFLAGS -DCI_ALT_NAMES -DCI_DER_LOAD -DKEEP_OUR_CERT -DKEEP_PEER_CERT"
 
     # Enable DH Extra
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DH_EXTRA"
+    AM_CFLAGS="$AM_CFLAGS -DCI_DH_EXTRA"
 
     # Enable deterministic ECC signing API with variant
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ECDSA_DETERMINISTIC_K_VARIANT"
+    AM_CFLAGS="$AM_CFLAGS -DCI_ECDSA_DETERMINISTIC_K_VARIANT"
 
     # Store issuer name components when parsing certificates.
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_HAVE_ISSUER_NAMES"
+    AM_CFLAGS="$AM_CFLAGS -DCI_HAVE_ISSUER_NAMES"
 
     # Certificate extensions and alt. names for FPKI use
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SUBJ_DIR_ATTR -DWOLFSSL_FPKI -DWOLFSSL_SUBJ_INFO_ACC"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SUBJ_DIR_ATTR -DCI_FPKI -DCI_SUBJ_INFO_ACC"
 
     # Handle as many subject/issuer name OIDs as possible
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_CERT_NAME_ALL"
+    AM_CFLAGS="$AM_CFLAGS -DCI_CERT_NAME_ALL"
 
     # More thorough error queue usage.
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_VERBOSE_ERRORS"
+    AM_CFLAGS="$AM_CFLAGS -DCI_VERBOSE_ERRORS"
 fi
 
 
@@ -1134,23 +1134,23 @@ then
     fi
 
     # Enable AES Decrypt, AES ECB, Alt Names, DER Load
-    AM_CFLAGS="$AM_CFLAGS -DHAVE_AES_DECRYPT -DHAVE_AES_ECB -DWOLFSSL_ALT_NAMES -DWOLFSSL_DER_LOAD"
+    AM_CFLAGS="$AM_CFLAGS -DHAVE_AES_DECRYPT -DHAVE_AES_ECB -DCI_ALT_NAMES -DCI_DER_LOAD"
 
     # Enable DH const table speedups (eliminates `-lm` math lib dependency)
     AM_CFLAGS="$AM_CFLAGS -DHAVE_FFDHE_2048 -DHAVE_FFDHE_3072"
     DEFAULT_MAX_CLASSIC_ASYM_KEY_BITS=4096
 
     # Enable multiple attribute additions such as DC
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_MULTI_ATTRIB"
+    AM_CFLAGS="$AM_CFLAGS -DCI_MULTI_ATTRIB"
 
     # Enable DH Extra
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DH_EXTRA"
+    AM_CFLAGS="$AM_CFLAGS -DCI_DH_EXTRA"
 
     # Enable deterministic ECC signing API with variant
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ECDSA_DETERMINISTIC_K_VARIANT"
+    AM_CFLAGS="$AM_CFLAGS -DCI_ECDSA_DETERMINISTIC_K_VARIANT"
 
     # Store issuer name components when parsing certificates.
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_HAVE_ISSUER_NAMES"
+    AM_CFLAGS="$AM_CFLAGS -DCI_HAVE_ISSUER_NAMES"
 fi
 
 # liboqs
@@ -1223,7 +1223,7 @@ do
   no)
     ;;
   small)
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_KYBER_SMALL"
+    AM_CFLAGS="$AM_CFLAGS -DCI_KYBER_SMALL"
     ;;
   512)
     ENABLED_KYBER512=yes
@@ -1246,25 +1246,25 @@ done
 if test "$ENABLED_KYBER" != "no"
 then
     AS_IF([ test "$ENABLED_EXPERIMENTAL" != "yes" ],[ AC_MSG_ERROR([KYBER requires --enable-experimental.]) ])
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_HAVE_KYBER"
+    AM_CFLAGS="$AM_CFLAGS -DCI_HAVE_KYBER"
     # Use liboqs if specified.
     if test "$ENABLED_LIBOQS" = "no"; then
         ENABLED_WC_KYBER=yes
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_WC_KYBER"
-        AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_WC_KYBER"
+        AM_CFLAGS="$AM_CFLAGS -DCI_WC_KYBER"
+        AM_CCASFLAGS="$AM_CCASFLAGS -DCI_WC_KYBER"
     fi
 
     if test "$ENABLED_KYBER512" = ""; then
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_NO_KYBER512"
+        AM_CFLAGS="$AM_CFLAGS -DCI_NO_KYBER512"
     fi
     if test "$ENABLED_KYBER768" = ""; then
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_NO_KYBER768"
+        AM_CFLAGS="$AM_CFLAGS -DCI_NO_KYBER768"
     fi
     if test "$ENABLED_KYBER1024" = ""; then
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_NO_KYBER1024"
+        AM_CFLAGS="$AM_CFLAGS -DCI_NO_KYBER1024"
     fi
     if test "$ENABLED_ML_KEM" = "yes"; then
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ML_KEM"
+        AM_CFLAGS="$AM_CFLAGS -DCI_ML_KEM"
     fi
 
     if test "$ENABLED_WC_KYBER" = "yes"
@@ -1318,10 +1318,10 @@ do
     ENABLED_DILITHIUM_MAKE_KEY=no
     ENABLED_DILITHIUM_SIGN=no
     ENABLED_DILITHIUM_VERIFY=yes
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DILITHIUM_VERIFY_ONLY"
+    AM_CFLAGS="$AM_CFLAGS -DCI_DILITHIUM_VERIFY_ONLY"
     ;;
   small)
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DILITHIUM_SMALL"
+    AM_CFLAGS="$AM_CFLAGS -DCI_DILITHIUM_SMALL"
     ;;
   44)
     ENABLED_MLDSA44=yes
@@ -1344,26 +1344,26 @@ then
     AM_CFLAGS="$AM_CFLAGS -DHAVE_DILITHIUM"
 
     if test "$ENABLED_MLDSA44" = ""; then
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_NO_ML_DSA_44"
+        AM_CFLAGS="$AM_CFLAGS -DCI_NO_ML_DSA_44"
     fi
     if test "$ENABLED_MLDSA65" = ""; then
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_NO_ML_DSA_65"
+        AM_CFLAGS="$AM_CFLAGS -DCI_NO_ML_DSA_65"
     fi
     if test "$ENABLED_MLDSA87" = ""; then
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_NO_ML_DSA_87"
+        AM_CFLAGS="$AM_CFLAGS -DCI_NO_ML_DSA_87"
     fi
     if test "$ENABLED_DILITHIUM_MAKE_KEY" = "no"; then
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DILITHIUM_NO_MAKE_KEY"
+        AM_CFLAGS="$AM_CFLAGS -DCI_DILITHIUM_NO_MAKE_KEY"
     fi
     if test "$ENABLED_DILITHIUM_SIGN" = "no"; then
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DILITHIUM_NO_SIGN"
+        AM_CFLAGS="$AM_CFLAGS -DCI_DILITHIUM_NO_SIGN"
     fi
     if test "$ENABLED_DILITHIUM_VERIFY" = "no"; then
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DILITHIUM_NO_VERIFY"
+        AM_CFLAGS="$AM_CFLAGS -DCI_DILITHIUM_NO_VERIFY"
     fi
 
     if test "$ENABLED_LIBOQS" = "no"; then
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_WC_DILITHIUM"
+        AM_CFLAGS="$AM_CFLAGS -DCI_WC_DILITHIUM"
         test "$enable_sha3" = "" && enable_sha3=yes
         test "$enable_shake128" = "" && enable_shake128=yes
         test "$enable_shake256" = "" && enable_shake256=yes
@@ -1385,10 +1385,10 @@ do
   no)
     ;;
   verify-only)
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_XMSS_VERIFY_ONLY -DXMSS_VERIFY_ONLY"
+    AM_CFLAGS="$AM_CFLAGS -DCI_XMSS_VERIFY_ONLY -DXMSS_VERIFY_ONLY"
     ;;
   small)
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_WC_XMSS_SMALL"
+    AM_CFLAGS="$AM_CFLAGS -DCI_WC_XMSS_SMALL"
     ;;
   *)
     AC_MSG_ERROR([Invalid choice for XMSS []: $ENABLED_XMSS.])
@@ -1450,14 +1450,14 @@ AC_ARG_WITH([libxmss],
 
 if test "$ENABLED_XMSS" != "no"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_HAVE_XMSS"
+    AM_CFLAGS="$AM_CFLAGS -DCI_HAVE_XMSS"
 
     # Use hash-sigs XMSS lib if enabled.
     if test "$ENABLED_LIBXMSS" = "yes"; then
         ENABLED_WC_XMSS=no
     else
         ENABLED_WC_XMSS=yes
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_WC_XMSS"
+        AM_CFLAGS="$AM_CFLAGS -DCI_WC_XMSS"
     fi
 fi
 
@@ -1476,10 +1476,10 @@ do
   no)
     ;;
   verify-only)
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_LMS_VERIFY_ONLY"
+    AM_CFLAGS="$AM_CFLAGS -DCI_LMS_VERIFY_ONLY"
     ;;
   small)
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_WC_LMS_SMALL"
+    AM_CFLAGS="$AM_CFLAGS -DCI_WC_LMS_SMALL"
     ;;
   *)
     AC_MSG_ERROR([Invalid choice for LMS []: $ENABLED_LMS.])
@@ -1557,20 +1557,20 @@ AC_ARG_WITH([liblms],
 
 if test "$ENABLED_LMS" != "no"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_HAVE_LMS"
+    AM_CFLAGS="$AM_CFLAGS -DCI_HAVE_LMS"
 
     # Use hash-sigs LMS lib if enabled.
     if test "$ENABLED_LIBLMS" = "yes"; then
         ENABLED_WC_LMS=no
     else
         ENABLED_WC_LMS=yes
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_WC_LMS"
+        AM_CFLAGS="$AM_CFLAGS -DCI_WC_LMS"
     fi
 fi
 
 # SINGLE THREADED
 AC_ARG_ENABLE([singlethreaded],
-    [AS_HELP_STRING([--enable-singlethreaded],[Enable wolfSSL single threaded (default: disabled)])],
+    [AS_HELP_STRING([--enable-singlethreaded],[Enable cI single threaded (default: disabled)])],
     [ ENABLED_SINGLETHREADED=$enableval ],
     [ ENABLED_SINGLETHREADED=no ])
 
@@ -1597,7 +1597,7 @@ AC_ARG_ENABLE([rwlock],
 
 if test "$ENABLED_RWLOCK" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_USE_RWLOCK"
+    AM_CFLAGS="$AM_CFLAGS -DCI_USE_RWLOCK"
 fi
 
 # wolfCrypt Only Build
@@ -1631,24 +1631,24 @@ fi
 # DTLS is a prereq for the options mcast, sctp, and jni. Enabling any of those
 # without DTLS will also enable DTLS.
 AC_ARG_ENABLE([dtls],
-    [AS_HELP_STRING([--enable-dtls],[Enable wolfSSL DTLS (default: disabled)])],
+    [AS_HELP_STRING([--enable-dtls],[Enable cI DTLS (default: disabled)])],
     [ ENABLED_DTLS=$enableval ],
     [ ENABLED_DTLS=no ]
     )
 if test "$ENABLED_DTLS" = "yes"
 then
-  AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DTLS"
+  AM_CFLAGS="$AM_CFLAGS -DCI_DTLS"
 fi
 
 # DTLS change MTU
 AC_ARG_ENABLE([dtls-mtu],
-    [AS_HELP_STRING([--enable-dtls-mtu],[Enable setting the MTU size for wolfSSL DTLS (default: disabled)])],
+    [AS_HELP_STRING([--enable-dtls-mtu],[Enable setting the MTU size for cI DTLS (default: disabled)])],
     [ ENABLED_DTLS_MTU=$enableval ],
     [ ENABLED_DTLS_MTU=no ]
     )
 if test "$ENABLED_DTLS_MTU" = "yes"
 then
-  AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DTLS_MTU"
+  AM_CFLAGS="$AM_CFLAGS -DCI_DTLS_MTU"
 fi
 
 # KeyLog file export
@@ -1660,19 +1660,19 @@ AC_ARG_ENABLE([keylog-export],
 if test "$ENABLED_KEYLOG_EXPORT" = "yes"
 then
   AC_MSG_WARN([Keylog export enabled -- Sensitive key data will be stored insecurely.])
-  AM_CFLAGS="$AM_CFLAGS -DSHOW_SECRETS -DHAVE_SECRET_CALLBACK -DWOLFSSL_SSLKEYLOGFILE -DWOLFSSL_KEYLOG_EXPORT_WARNED"
+  AM_CFLAGS="$AM_CFLAGS -DSHOW_SECRETS -DHAVE_SECRET_CALLBACK -DCI_SSLKEYLOGFILE -DCI_KEYLOG_EXPORT_WARNED"
 fi
 
 # TLS v1.3 Draft 18 (Note: only final TLS v1.3 supported, here for backwards build compatibility)
 AC_ARG_ENABLE([tls13-draft18],
-    [AS_HELP_STRING([--enable-tls13-draft18],[Enable wolfSSL TLS v1.3 Draft 18 (default: disabled)])],
+    [AS_HELP_STRING([--enable-tls13-draft18],[Enable cI TLS v1.3 Draft 18 (default: disabled)])],
     [ ENABLED_TLS13_DRAFT18=$enableval ],
     [ ENABLED_TLS13_DRAFT18=no ]
     )
 
 # TLS v1.3
 AC_ARG_ENABLE([tls13],
-    [AS_HELP_STRING([--enable-tls13],[Enable wolfSSL TLS v1.3 (default: enabled)])],
+    [AS_HELP_STRING([--enable-tls13],[Enable cI TLS v1.3 (default: enabled)])],
     [ ENABLED_TLS13=$enableval ],
     [ ENABLED_TLS13=yes ]
     )
@@ -1685,7 +1685,7 @@ fi
 
 # QUIC support
 AC_ARG_ENABLE([quic],
-    [AS_HELP_STRING([--enable-quic],[Enable QUIC API with wolfSSL TLS v1.3 (default: disabled)])],
+    [AS_HELP_STRING([--enable-quic],[Enable QUIC API with cI TLS v1.3 (default: disabled)])],
     [ ENABLED_QUIC=$enableval ],
     [ ENABLED_QUIC=no ]
     )
@@ -1700,15 +1700,15 @@ then
     then
         AC_MSG_ERROR([AES-GCM is disabled - necessary for QUIC])
     fi
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_QUIC"
-    # QUIC proto handlers need app_data at WOLFSSL*
+    AM_CFLAGS="$AM_CFLAGS -DCI_QUIC"
+    # QUIC proto handlers need app_data at CI*
     AM_CFLAGS="$AM_CFLAGS -DHAVE_EX_DATA"
 fi
 
 
 # Post-handshake Authentication
 AC_ARG_ENABLE([postauth],
-    [AS_HELP_STRING([--enable-postauth],[Enable wolfSSL Post-handshake Authentication (default: disabled)])],
+    [AS_HELP_STRING([--enable-postauth],[Enable cI Post-handshake Authentication (default: disabled)])],
     [ ENABLED_TLS13_POST_AUTH=$enableval ],
     [ ENABLED_TLS13_POST_AUTH=no ]
     )
@@ -1719,7 +1719,7 @@ then
         AC_MSG_NOTICE([TLS 1.3 is disabled - disabling Post-handshake Authentication])
         ENABLED_TLS13_POST_AUTH="no"
     else
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_POST_HANDSHAKE_AUTH"
+        AM_CFLAGS="$AM_CFLAGS -DCI_POST_HANDSHAKE_AUTH"
     fi
 fi
 
@@ -1737,7 +1737,7 @@ then
         AC_MSG_NOTICE([TLS 1.3 is disabled - disabling HRR Cookie])
         ENABLED_SEND_HRR_COOKIE="no"
     else
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SEND_HRR_COOKIE"
+        AM_CFLAGS="$AM_CFLAGS -DCI_SEND_HRR_COOKIE"
     fi
 fi
 
@@ -1757,7 +1757,7 @@ fi
 
 # DTLS-SCTP
 AC_ARG_ENABLE([sctp],
-    [AS_HELP_STRING([--enable-sctp],[Enable wolfSSL DTLS-SCTP support (default: disabled)])],
+    [AS_HELP_STRING([--enable-sctp],[Enable cI DTLS-SCTP support (default: disabled)])],
     [ENABLED_SCTP=$enableval],
     [ENABLED_SCTP=no])
 
@@ -1779,27 +1779,27 @@ AS_IF([test "x$ENABLED_SCTP" = "xyes"],
 
 # DTLS-SRTP
 AC_ARG_ENABLE([srtp],
-    [AS_HELP_STRING([--enable-srtp],[Enable wolfSSL DTLS-SRTP support (default: disabled)])],
+    [AS_HELP_STRING([--enable-srtp],[Enable cI DTLS-SRTP support (default: disabled)])],
     [ENABLED_SRTP=$enableval],
     [ENABLED_SRTP=no])
 
 # DTLS-MULTICAST
 AC_ARG_ENABLE([mcast],
-    [AS_HELP_STRING([--enable-mcast],[Enable wolfSSL DTLS multicast support (default: disabled)])],
+    [AS_HELP_STRING([--enable-mcast],[Enable cI DTLS multicast support (default: disabled)])],
     [ENABLED_MCAST=$enableval],
     [ENABLED_MCAST=no])
 
 
 # List of open source project defines using our openssl compatibility layer:
-# bind dns (--enable-bind) WOLFSSL_BIND
+# bind dns (--enable-bind) CI_BIND
 # libssh2 (--enable-libssh2)
-# openssh (--enable-openssh) WOLFSSL_OPENSSH
-# openvpn (--enable-openvpn) WOLFSSL_OPENVPN
-# nginx (--enable-nginx) WOLFSSL_NGINX
+# openssh (--enable-openssh) CI_OPENSSH
+# openvpn (--enable-openvpn) CI_OPENVPN
+# nginx (--enable-nginx) CI_NGINX
 # ntp (--enable-ntp)
 # openresty (--enable-openresty)
-# haproxy (--enable-haproxy) WOLFSSL_HAPROXY
-# wpa_supplicant (--enable-wpas) WOLFSSL_WPAS
+# haproxy (--enable-haproxy) CI_HAPROXY
+# wpa_supplicant (--enable-wpas) CI_WPAS
 # ssl fortress (--enable-fortress) FORTRESS
 # ssl bump (--enable-bump)
 # signal (--enable-signal)
@@ -1808,16 +1808,16 @@ AC_ARG_ENABLE([mcast],
 # stunnel (--enable-stunnel) HAVE_STUNNEL
 # curl (--enable-curl) HAVE_CURL
 # libest (--enable-libest) HAVE_LIBEST
-# asio (--enable-asio) WOLFSSL_ASIO
-# libwebsockets (--enable-libwebsockets) WOLFSSL_LIBWEBSOCKETS
-# qt (--enable-qt) WOLFSSL_QT
-# qt test (--enable-qt-test) WOLFSSL_QT_TEST
+# asio (--enable-asio) CI_ASIO
+# libwebsockets (--enable-libwebsockets) CI_LIBWEBSOCKETS
+# qt (--enable-qt) CI_QT
+# qt test (--enable-qt-test) CI_QT_TEST
 # HAVE_POCO_LIB
-# WOLFSSL_MYSQL_COMPATIBLE
+# CI_MYSQL_COMPATIBLE
 # web server (--enable-webserver) HAVE_WEBSERVER
 # net-snmp (--enable-net-snmp)
-# krb (--enable-krb) WOLFSSL_KRB
-# FFmpeg (--enable-ffmpeg) WOLFSSL_FFMPEG
+# krb (--enable-krb) CI_KRB
+# FFmpeg (--enable-ffmpeg) CI_FFMPEG
 # strongSwan (--enable-strongswan)
 # OpenLDAP (--enable-openldap)
 # hitch (--enable-hitch)
@@ -1871,7 +1871,7 @@ AC_ARG_ENABLE([chrony],
 
 if test "$ENABLED_CHRONY" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ALWAYS_KEEP_SNI"
+    AM_CFLAGS="$AM_CFLAGS -DCI_ALWAYS_KEEP_SNI"
 fi
 
 if test "$ENABLED_OPENRESTY" = "yes"
@@ -1960,14 +1960,14 @@ AC_ARG_ENABLE([libwebsockets],
     )
 if test "$ENABLED_LIBWEBSOCKETS" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_LIBWEBSOCKETS -DHAVE_EX_DATA -DOPENSSL_NO_EC"
+    AM_CFLAGS="$AM_CFLAGS -DCI_LIBWEBSOCKETS -DHAVE_EX_DATA -DOPENSSL_NO_EC"
 fi
 
 
 if test "$ENABLED_OPENSSH" = "yes"
 then
     ENABLED_FORTRESS="yes"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_OPENSSH -DHAVE_EX_DATA -DWOLFSSL_BASE16"
+    AM_CFLAGS="$AM_CFLAGS -DCI_OPENSSH -DHAVE_EX_DATA -DCI_BASE16"
 fi
 
 # net-snmp Build
@@ -2001,7 +2001,7 @@ AC_ARG_ENABLE([ip-alt-name],
 
 if test "$ENABLE_IP_ALT_NAME" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_IP_ALT_NAME"
+    AM_CFLAGS="$AM_CFLAGS -DCI_IP_ALT_NAME"
 fi
 
 #Qt Support
@@ -2020,7 +2020,7 @@ AC_ARG_ENABLE([bump],
 
 # SNIFFER
 AC_ARG_ENABLE([sniffer],
-   [AS_HELP_STRING([--enable-sniffer],[Enable wolfSSL sniffer support (default: disabled)])],
+   [AS_HELP_STRING([--enable-sniffer],[Enable cI sniffer support (default: disabled)])],
    [ ENABLED_SNIFFER=$enableval ],
    [ ENABLED_SNIFFER=no ]
    )
@@ -2055,7 +2055,7 @@ AC_ARG_ENABLE([memcached],
 
 # OpenSSL Coexist
 AC_ARG_ENABLE([opensslcoexist],
-    [AS_HELP_STRING([--enable-opensslcoexist],[Enable coexistence of wolfssl/openssl (default: disabled)])],
+    [AS_HELP_STRING([--enable-opensslcoexist],[Enable coexistence of ci/openssl (default: disabled)])],
     [ ENABLED_OPENSSLCOEXIST=$enableval ],
     [ ENABLED_OPENSSLCOEXIST=no ]
     )
@@ -2106,7 +2106,7 @@ AC_ARG_ENABLE([psa-lib-static],
 
 if test "x$ENABLED_PSA" = "xyes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_HAVE_PSA"
+    AM_CFLAGS="$AM_CFLAGS -DCI_HAVE_PSA"
 fi
 
 if test "x$ENABLED_PSA" != "xyes" && \
@@ -2240,38 +2240,38 @@ AC_ARG_ENABLE([ipv6],
 
 if test "$ENABLED_IPV6" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DTEST_IPV6 -DWOLFSSL_IPV6"
+    AM_CFLAGS="$AM_CFLAGS -DTEST_IPV6 -DCI_IPV6"
 fi
 
 if test "$ENABLED_WPAS" = "small"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_WPAS_SMALL"
+    AM_CFLAGS="$AM_CFLAGS -DCI_WPAS_SMALL"
 fi
 if test "$ENABLED_WPAS" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_WPAS"
+    AM_CFLAGS="$AM_CFLAGS -DCI_WPAS"
     AM_CFLAGS="$AM_CFLAGS -DHAVE_SECRET_CALLBACK"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_PUBLIC_ECC_ADD_DBL"
+    AM_CFLAGS="$AM_CFLAGS -DCI_PUBLIC_ECC_ADD_DBL"
 fi
 if test "$ENABLED_WPAS" != "no"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ALWAYS_VERIFY_CB"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ALWAYS_KEEP_SNI"
+    AM_CFLAGS="$AM_CFLAGS -DCI_ALWAYS_VERIFY_CB"
+    AM_CFLAGS="$AM_CFLAGS -DCI_ALWAYS_KEEP_SNI"
     AM_CFLAGS="$AM_CFLAGS -DHAVE_EX_DATA"
     AM_CFLAGS="$AM_CFLAGS -DHAVE_EXT_CACHE"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_EITHER_SIDE"
+    AM_CFLAGS="$AM_CFLAGS -DCI_EITHER_SIDE"
     AM_CFLAGS="$AM_CFLAGS -DOPENSSL_EXTRA_X509_SMALL"
 
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_PUBLIC_MP"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DER_LOAD"
+    AM_CFLAGS="$AM_CFLAGS -DCI_PUBLIC_MP"
+    AM_CFLAGS="$AM_CFLAGS -DCI_DER_LOAD"
     AM_CFLAGS="$AM_CFLAGS -DATOMIC_USER"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_KEY_GEN"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DES_ECB"
+    AM_CFLAGS="$AM_CFLAGS -DCI_KEY_GEN"
+    AM_CFLAGS="$AM_CFLAGS -DCI_DES_ECB"
     AM_CFLAGS="$AM_CFLAGS -DKEEP_OUR_CERT"
     AM_CFLAGS="$AM_CFLAGS -DKEEP_PEER_CERT"
     AM_CFLAGS="$AM_CFLAGS -DHAVE_KEYING_MATERIAL"
     AM_CFLAGS="$AM_CFLAGS -DNO_SESSION_CACHE_REF"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_VALIDATE_ECC_IMPORT"
+    AM_CFLAGS="$AM_CFLAGS -DCI_VALIDATE_ECC_IMPORT"
     AM_CFLAGS="$AM_CFLAGS -DWC_CTC_NAME_SIZE=128"
 
     if test "$ENABLED_OPENSSLEXTRA" = "no"
@@ -2283,13 +2283,13 @@ fi
 
 if test "$ENABLED_FORTRESS" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DFORTRESS -DWOLFSSL_ALWAYS_VERIFY_CB -DWOLFSSL_AES_COUNTER -DWOLFSSL_AES_DIRECT -DWOLFSSL_DER_LOAD -DWOLFSSL_KEY_GEN"
+    AM_CFLAGS="$AM_CFLAGS -DFORTRESS -DCI_ALWAYS_VERIFY_CB -DCI_AES_COUNTER -DCI_AES_DIRECT -DCI_DER_LOAD -DCI_KEY_GEN"
 fi
 
 
 if test "$ENABLED_BUMP" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DLARGE_STATIC_BUFFERS -DWOLFSSL_CERT_GEN -DWOLFSSL_KEY_GEN -DHUGE_SESSION_CACHE -DWOLFSSL_DER_LOAD -DWOLFSSL_ALT_NAMES -DWOLFSSL_TEST_CERT"
+    AM_CFLAGS="$AM_CFLAGS -DLARGE_STATIC_BUFFERS -DCI_CERT_GEN -DCI_KEY_GEN -DHUGE_SESSION_CACHE -DCI_DER_LOAD -DCI_ALT_NAMES -DCI_TEST_CERT"
     DEFAULT_MAX_CLASSIC_ASYM_KEY_BITS=4096
 fi
 
@@ -2302,7 +2302,7 @@ AC_ARG_ENABLE([leanpsk],
 
 if test "$ENABLED_LEANPSK" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_LEANPSK -DWOLFSSL_STATIC_PSK -DHAVE_NULL_CIPHER -DSINGLE_THREADED -DNO_AES -DNO_FILESYSTEM -DNO_RSA -DNO_DSA -DNO_DH -DNO_PWDBASED -DNO_MD4 -DNO_MD5 -DNO_ERROR_STRINGS -DNO_OLD_TLS -DNO_RC4 -DNO_WRITEV -DNO_DEV_RANDOM -DWOLFSSL_USER_IO -DNO_SHA"
+    AM_CFLAGS="$AM_CFLAGS -DCI_LEANPSK -DCI_STATIC_PSK -DHAVE_NULL_CIPHER -DSINGLE_THREADED -DNO_AES -DNO_FILESYSTEM -DNO_RSA -DNO_DSA -DNO_DH -DNO_PWDBASED -DNO_MD4 -DNO_MD5 -DNO_ERROR_STRINGS -DNO_OLD_TLS -DNO_RC4 -DNO_WRITEV -DNO_DEV_RANDOM -DCI_USER_IO -DNO_SHA"
     ENABLED_SLOWMATH="no"
     ENABLED_SINGLETHREADED="yes"
     enable_lowresource=yes
@@ -2318,7 +2318,7 @@ AC_ARG_ENABLE([leantls],
 
 if test "$ENABLED_LEANTLS" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_LEANTLS -DNO_WRITEV -DHAVE_ECC -DTFM_ECC256 -DECC_USER_CURVES -DNO_WOLFSSL_SERVER -DNO_RSA -DNO_DSA -DNO_DH -DNO_PWDBASED -DNO_MD5 -DNO_ERROR_STRINGS -DNO_OLD_TLS -DNO_RC4 -DNO_SHA -DNO_PSK -DNO_WOLFSSL_MEMORY -DNO_WOLFSSL_CM_VERIFY"
+    AM_CFLAGS="$AM_CFLAGS -DCI_LEANTLS -DNO_WRITEV -DHAVE_ECC -DTFM_ECC256 -DECC_USER_CURVES -DNO_CI_SERVER -DNO_RSA -DNO_DSA -DNO_DH -DNO_PWDBASED -DNO_MD5 -DNO_ERROR_STRINGS -DNO_OLD_TLS -DNO_RC4 -DNO_SHA -DNO_PSK -DNO_CI_MEMORY -DNO_CI_CM_VERIFY"
     enable_lowresource=yes
 fi
 
@@ -2333,13 +2333,13 @@ AC_ARG_ENABLE([lowresource],
 if test "$ENABLED_LOWRESOURCE" = "yes"
 then
     # low memory / flash flags
-    AM_CFLAGS="$AM_CFLAGS -DNO_SESSION_CACHE -DRSA_LOW_MEM -DCURVE25519_SMALL -DED25519_SMALL -DWOLFSSL_SMALL_CERT_VERIFY -DWOLFSSL_NO_ASYNC_IO"
+    AM_CFLAGS="$AM_CFLAGS -DNO_SESSION_CACHE -DRSA_LOW_MEM -DCURVE25519_SMALL -DED25519_SMALL -DCI_SMALL_CERT_VERIFY -DCI_NO_ASYNC_IO"
 
     # low flash flags
     AM_CFLAGS="$AM_CFLAGS -DUSE_SLOW_SHA -DUSE_SLOW_SHA256 -DUSE_SLOW_SHA512"
 
     # AES small
-    AM_CFLAGS="$AM_CFLAGS -DGCM_SMALL -DWOLFSSL_AES_NO_UNROLL -DWOLFSSL_AES_SMALL_TABLES"
+    AM_CFLAGS="$AM_CFLAGS -DGCM_SMALL -DCI_AES_NO_UNROLL -DCI_AES_SMALL_TABLES"
 fi
 
 
@@ -2421,9 +2421,9 @@ then
 fi
 
 
-# Write duplicate WOLFSSL object
+# Write duplicate CI object
 AC_ARG_ENABLE([writedup],
-    [AS_HELP_STRING([--enable-writedup],[Enable write duplication of WOLFSSL objects (default: disabled)])],
+    [AS_HELP_STRING([--enable-writedup],[Enable write duplication of CI objects (default: disabled)])],
     [ ENABLED_WRITEDUP=$enableval ],
     [ ENABLED_WRITEDUP=no ]
     )
@@ -2473,12 +2473,12 @@ AC_ARG_WITH([maxq10xx],
 
         if test "$maxqpartnumber" = "MAXQ1065"; then
             LIB_STATIC_ADD="$LIB_STATIC_ADD lib/libmaxq1065_api.a"
-            AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_MAXQ1065"
+            AM_CFLAGS="$AM_CFLAGS -DCI_MAXQ1065"
             ENABLED_MAXQ10XX="yes"
             AC_CHECK_LIB([rt], [clock_gettime])
         elif test "$maxqpartnumber" = "MAXQ108x"; then
             LIB_STATIC_ADD="$LIB_STATIC_ADD lib/libmaxq108x_api.a"
-            AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_MAXQ108X"
+            AM_CFLAGS="$AM_CFLAGS -DCI_MAXQ108X"
             ENABLED_MAXQ10XX="yes"
             AC_CHECK_LIB([rt], [clock_gettime])
         else
@@ -2496,7 +2496,7 @@ AC_ARG_WITH([cryptoauthlib],
     [AS_HELP_STRING([--with-cryptoauthlib=PATH],[PATH to CryptoAuthLib install (default /usr/)])],
     [
         AC_MSG_CHECKING([for cryptoauthlib])
-        CPPFLAGS="$CPPFLAGS -DWOLFSSL_ATECC508A"
+        CPPFLAGS="$CPPFLAGS -DCI_ATECC508A"
         LIBS="$LIBS -lcryptoauth"
 
         AC_LINK_IFELSE([AC_LANG_PROGRAM([[#include <cryptoauthlib.h>]], [[ atcab_init(0); ]])],[ libatca_linked=yes ],[ libatca_linked=no ])
@@ -2527,7 +2527,7 @@ AC_ARG_WITH([cryptoauthlib],
         fi
 
         ENABLED_CRYPTOAUTHLIB="yes"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ATECC508A"
+        AM_CFLAGS="$AM_CFLAGS -DCI_ATECC508A"
     ]
 )
 
@@ -2583,10 +2583,10 @@ AC_ARG_WITH([se050],
             fi
 
             # Requires AES direct
-            AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AES_DIRECT -DHAVE_AES_ECB"
+            AM_CFLAGS="$AM_CFLAGS -DCI_AES_DIRECT -DHAVE_AES_ECB"
 
             # Does not support SHA2-512 224/256
-            AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_NOSHA512_224 -DWOLFSSL_NOSHA512_256"
+            AM_CFLAGS="$AM_CFLAGS -DCI_NOSHA512_224 -DCI_NOSHA512_256"
 
             AC_MSG_RESULT([yes])
         else
@@ -2594,14 +2594,14 @@ AC_ARG_WITH([se050],
         fi
 
         ENABLED_SE050="yes"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SE050 -DSSS_USE_FTR_FILE"
+        AM_CFLAGS="$AM_CFLAGS -DCI_SE050 -DSSS_USE_FTR_FILE"
     ]
 )
 
 ENABLED_SNIFFTEST=no
 AS_IF([ test "x$ENABLED_SNIFFER" = "xyes" ],
       [
-          AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SNIFFER -DWOLFSSL_STATIC_EPHEMERAL"
+          AM_CFLAGS="$AM_CFLAGS -DCI_SNIFFER -DCI_STATIC_EPHEMERAL"
           AC_CHECK_HEADERS([pcap/pcap.h],
               [ ENABLED_SNIFFTEST=yes ],
               [ AC_MSG_WARN([cannot enable sniffer test without having libpcap available.]) ]
@@ -2611,7 +2611,7 @@ AS_IF([ test "x$ENABLED_SNIFFER" = "xyes" ],
 
 # AES-CBC
 AC_ARG_ENABLE([aescbc],
-    [AS_HELP_STRING([--enable-aescbc],[Enable wolfSSL AES-CBC support (default: enabled)])],
+    [AS_HELP_STRING([--enable-aescbc],[Enable cI AES-CBC support (default: enabled)])],
     [ ENABLED_AESCBC=$enableval ],
     [ ENABLED_AESCBC=yes ]
     )
@@ -2631,19 +2631,19 @@ AC_ARG_ENABLE([aescbc_length_checks],
 
 if test "$ENABLED_AESCBC_LENGTH_CHECKS" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AES_CBC_LENGTH_CHECKS"
+    AM_CFLAGS="$AM_CFLAGS -DCI_AES_CBC_LENGTH_CHECKS"
 fi
 
 # leanpsk and leantls don't need gcm
 
 # AES-GCM
 AC_ARG_ENABLE([aesgcm],
-    [AS_HELP_STRING([--enable-aesgcm],[Enable wolfSSL AES-GCM support (default: enabled)])],
+    [AS_HELP_STRING([--enable-aesgcm],[Enable cI AES-GCM support (default: enabled)])],
     [ ENABLED_AESGCM=$enableval ],
     [ ENABLED_AESGCM=yes ]
     )
 AC_ARG_ENABLE([aesgcm-stream],
-    [AS_HELP_STRING([--enable-aesgcm-stream],[Enable wolfSSL AES-GCM support with streaming APIs (default: disabled)])],
+    [AS_HELP_STRING([--enable-aesgcm-stream],[Enable cI AES-GCM support with streaming APIs (default: disabled)])],
     [ ENABLED_AESGCM_STREAM=$enableval ],
     [ ENABLED_AESGCM_STREAM=no ]
     )
@@ -2663,7 +2663,7 @@ fi
 
 # AES-CCM
 AC_ARG_ENABLE([aesccm],
-    [AS_HELP_STRING([--enable-aesccm],[Enable wolfSSL AES-CCM support (default: disabled)])],
+    [AS_HELP_STRING([--enable-aesccm],[Enable cI AES-CCM support (default: disabled)])],
     [ ENABLED_AESCCM=$enableval ],
     [ ENABLED_AESCCM=no ]
     )
@@ -2676,14 +2676,14 @@ fi
 
 # AES-EAX
 AC_ARG_ENABLE([aeseax],
-    [AS_HELP_STRING([--enable-aeseax],[Enable wolfSSL AES-EAX support (default: disabled)])],
+    [AS_HELP_STRING([--enable-aeseax],[Enable cI AES-EAX support (default: disabled)])],
     [ ENABLED_AESEAX=$enableval ],
     [ ENABLED_AESEAX=no ]
     )
 
 if test "$ENABLED_AESEAX" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AES_EAX"
+    AM_CFLAGS="$AM_CFLAGS -DCI_AES_EAX"
 fi
 
 # AES-SIV (RFC 5297)
@@ -2700,7 +2700,7 @@ fi
 
 # AES-CTR
 AC_ARG_ENABLE([aesctr],
-    [AS_HELP_STRING([--enable-aesctr],[Enable wolfSSL AES-CTR support (default: disabled)])],
+    [AS_HELP_STRING([--enable-aesctr],[Enable cI AES-CTR support (default: disabled)])],
     [ ENABLED_AESCTR=$enableval ],
     [ ENABLED_AESCTR=no ]
     )
@@ -2716,27 +2716,27 @@ fi
 
 # AES-OFB
 AC_ARG_ENABLE([aesofb],
-    [AS_HELP_STRING([--enable-aesofb],[Enable wolfSSL AES-OFB support (default: disabled)])],
+    [AS_HELP_STRING([--enable-aesofb],[Enable cI AES-OFB support (default: disabled)])],
     [ ENABLED_AESOFB=$enableval ],
     [ ENABLED_AESOFB=no ]
     )
 
 if test "$ENABLED_AESOFB" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AES_OFB -DWOLFSSL_AES_DIRECT"
+    AM_CFLAGS="$AM_CFLAGS -DCI_AES_OFB -DCI_AES_DIRECT"
 fi
 
 
 # AES-CFB
 AC_ARG_ENABLE([aescfb],
-    [AS_HELP_STRING([--enable-aescfb],[Enable wolfSSL AES-CFB support (default: disabled)])],
+    [AS_HELP_STRING([--enable-aescfb],[Enable cI AES-CFB support (default: disabled)])],
     [ ENABLED_AESCFB=$enableval ],
     [ ENABLED_AESCFB=no ]
     )
 
 if test "$ENABLED_AESCFB" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AES_CFB"
+    AM_CFLAGS="$AM_CFLAGS -DCI_AES_CFB"
 fi
 
 AC_ARG_ENABLE([aes-bitsliced],
@@ -2747,94 +2747,94 @@ AC_ARG_ENABLE([aes-bitsliced],
 
 if test "$ENABLED_AESBS" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWC_AES_BITSLICED -DHAVE_AES_ECB -DWOLFSSL_AES_DIRECT"
+    AM_CFLAGS="$AM_CFLAGS -DWC_AES_BITSLICED -DHAVE_AES_ECB -DCI_AES_DIRECT"
 fi
 
 # SM4
 ENABLED_SM4="no"
 AC_ARG_ENABLE([sm4-ecb],
-    [AS_HELP_STRING([--enable-sm4-ecb],[Enable wolfSSL SM4-ECB support (default: disabled)])],
+    [AS_HELP_STRING([--enable-sm4-ecb],[Enable cI SM4-ECB support (default: disabled)])],
     [ ENABLED_SM4_ECB=$enableval ],
     [ ENABLED_SM4_ECB=no ]
     )
 
 if test "$ENABLED_SM4_ECB" = "small"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SM4_SMALL"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SM4_SMALL"
 fi
 if test "$ENABLED_SM4_ECB" != "no"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SM4_ECB"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SM4_ECB"
     ENABLED_SM4="yes"
 fi
 
 AC_ARG_ENABLE([sm4-cbc],
-    [AS_HELP_STRING([--enable-sm4-cbc],[Enable wolfSSL SM4-CBC support (default: disabled)])],
+    [AS_HELP_STRING([--enable-sm4-cbc],[Enable cI SM4-CBC support (default: disabled)])],
     [ ENABLED_SM4_CBC=$enableval ],
     [ ENABLED_SM4_CBC=no ]
     )
 
 if test "$ENABLED_SM4_CBC" = "small"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SM4_SMALL"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SM4_SMALL"
 fi
 if test "$ENABLED_SM4_CBC" != "no"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SM4_CBC"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SM4_CBC"
     ENABLED_SM4="yes"
 fi
 
 AC_ARG_ENABLE([sm4-ctr],
-    [AS_HELP_STRING([--enable-sm4-ctr],[Enable wolfSSL SM4-CTR support (default: disabled)])],
+    [AS_HELP_STRING([--enable-sm4-ctr],[Enable cI SM4-CTR support (default: disabled)])],
     [ ENABLED_SM4_CTR=$enableval ],
     [ ENABLED_SM4_CTR=no ]
     )
 
 if test "$ENABLED_SM4_CTR" = "small"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SM4_SMALL"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SM4_SMALL"
 fi
 if test "$ENABLED_SM4_CTR" != "no"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SM4_CTR"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SM4_CTR"
     ENABLED_SM4="yes"
 fi
 
 AC_ARG_ENABLE([sm4-gcm],
-    [AS_HELP_STRING([--enable-sm4-gcm],[Enable wolfSSL SM4-GCM support (default: disabled)])],
+    [AS_HELP_STRING([--enable-sm4-gcm],[Enable cI SM4-GCM support (default: disabled)])],
     [ ENABLED_SM4_GCM=$enableval ],
     [ ENABLED_SM4_GCM=no ]
     )
 
 if test "$ENABLED_SM4_GCM" = "small"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SM4_SMALL"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SM4_SMALL"
 fi
 if test "$ENABLED_SM4_GCM" != "no"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SM4_GCM"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SM4_GCM"
     ENABLED_SM4="yes"
 fi
 
 AC_ARG_ENABLE([sm4-ccm],
-    [AS_HELP_STRING([--enable-sm4-ccm],[Enable wolfSSL SM4-CCM support (default: disabled)])],
+    [AS_HELP_STRING([--enable-sm4-ccm],[Enable cI SM4-CCM support (default: disabled)])],
     [ ENABLED_SM4_CCM=$enableval ],
     [ ENABLED_SM4_CCM=no ]
     )
 
 if test "$ENABLED_SM4_CCM" = "small"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SM4_SMALL"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SM4_SMALL"
 fi
 if test "$ENABLED_SM4_CCM" != "no"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SM4_CCM"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SM4_CCM"
     ENABLED_SM4="yes"
 fi
 
 if test "$ENABLED_SM4" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SM4"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SM4"
 fi
 
 
@@ -2844,7 +2844,7 @@ ENABLED_ARMASM_CRYPTO_SM4="no"
 # ARM Assembly
 # Both SHA3 and SHA512 instructions available with ARMV8.2-a
 AC_ARG_ENABLE([armasm],
-    [AS_HELP_STRING([--enable-armasm],[Enable wolfSSL ARMv8 ASM support (default: disabled). Set to sha512-crypto or sha3-crypto to use SHA512 and SHA3 instructions with Aarch64 CPU.])],
+    [AS_HELP_STRING([--enable-armasm],[Enable cI ARMv8 ASM support (default: disabled). Set to sha512-crypto or sha3-crypto to use SHA512 and SHA3 instructions with Aarch64 CPU.])],
     [ ENABLED_ARMASM=$enableval ],
     [ ENABLED_ARMASM=no ]
     )
@@ -2903,8 +2903,8 @@ then
     done
     ENABLED_ARMASM="yes"
 
-    AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_ARMASM"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ARMASM -DWOLFSSL_NO_HASH_RAW"
+    AM_CCASFLAGS="$AM_CCASFLAGS -DCI_ARMASM"
+    AM_CFLAGS="$AM_CFLAGS -DCI_ARMASM -DCI_NO_HASH_RAW"
     #Check if mcpu and mfpu values already set if not use default
     case $CPPFLAGS in
     *mcpu* | *mfpu*)
@@ -2955,7 +2955,7 @@ then
             AC_MSG_NOTICE([64bit ARMv8 found, setting mcpu to generic+crypto])
             ;;
         armv7a* | armv7l*)
-            AM_CPPFLAGS="$AM_CPPFLAGS -march=armv7-a -mfpu=neon -DWOLFSSL_ARM_ARCH=7 -marm"
+            AM_CPPFLAGS="$AM_CPPFLAGS -march=armv7-a -mfpu=neon -DCI_ARM_ARCH=7 -marm"
             # Include options.h
             AM_CCASFLAGS="$AM_CCASFLAGS -DEXTERNAL_OPTS_OPENVPN"
             ENABLED_ARMASM_CRYPTO=no
@@ -2973,7 +2973,7 @@ then
             ;;
         armv7m*)
             # QEMU doesn't work with armv7-m
-            AM_CPPFLAGS="$AM_CPPFLAGS -march=armv7-r -D__thumb__ -fomit-frame-pointer -DWOLFSSL_ARMASM_NO_HW_CRYPTO -DWOLFSSL_ARM_ARCH=7"
+            AM_CPPFLAGS="$AM_CPPFLAGS -march=armv7-r -D__thumb__ -fomit-frame-pointer -DCI_ARMASM_NO_HW_CRYPTO -DCI_ARM_ARCH=7"
             # Include options.h
             AM_CCASFLAGS="$AM_CCASFLAGS -DEXTERNAL_OPTS_OPENVPN"
             ENABLED_ARMASM_CRYPTO=no
@@ -2990,7 +2990,7 @@ then
             fi
             ;;
         armv6*)
-            AM_CPPFLAGS="$AM_CPPFLAGS -march=armv6 -fomit-frame-pointer -DWOLFSSL_ARMASM_NO_HW_CRYPTO -DWOLFSSL_ARM_ARCH=6"
+            AM_CPPFLAGS="$AM_CPPFLAGS -march=armv6 -fomit-frame-pointer -DCI_ARMASM_NO_HW_CRYPTO -DCI_ARM_ARCH=6"
             AM_CCASFLAGS="$AM_CCASFLAGS -DEXTERNAL_OPTS_OPENVPN"
             ENABLED_ARMASM_CRYPTO=no
             ENABLED_AESGCM_STREAM=no # not yet implemented
@@ -2998,7 +2998,7 @@ then
             AC_MSG_NOTICE([32bit ARMv6 found])
             ;;
         armv4*)
-            AM_CPPFLAGS="$AM_CPPFLAGS -march=armv4 -fomit-frame-pointer -DWOLFSSL_ARMASM_NO_HW_CRYPTO -DWOLFSSL_ARM_ARCH=4"
+            AM_CPPFLAGS="$AM_CPPFLAGS -march=armv4 -fomit-frame-pointer -DCI_ARMASM_NO_HW_CRYPTO -DCI_ARM_ARCH=4"
             AM_CCASFLAGS="$AM_CCASFLAGS -DEXTERNAL_OPTS_OPENVPN"
             ENABLED_ARMASM_CRYPTO=no
             ENABLED_AESGCM_STREAM=no # not yet implemented
@@ -3018,36 +3018,36 @@ then
 fi
 
 if test "$ENABLED_ARMASM_SHA3" = "yes"; then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ARMASM_CRYPTO_SHA512 -DWOLFSSL_ARMASM_CRYPTO_SHA3"
-    AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_ARMASM_CRYPTO_SHA512 -DWOLFSSL_ARMASM_CRYPTO_SHA3"
+    AM_CFLAGS="$AM_CFLAGS -DCI_ARMASM_CRYPTO_SHA512 -DCI_ARMASM_CRYPTO_SHA3"
+    AM_CCASFLAGS="$AM_CCASFLAGS -DCI_ARMASM_CRYPTO_SHA512 -DCI_ARMASM_CRYPTO_SHA3"
 fi
 if test "$ENABLED_ARMASM_SM3" = "yes"; then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ARMASM_CRYPTO_SM3"
+    AM_CFLAGS="$AM_CFLAGS -DCI_ARMASM_CRYPTO_SM3"
 fi
 if test "$ENABLED_ARMASM_SM4" = "yes"; then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ARMASM_CRYPTO_SM4"
+    AM_CFLAGS="$AM_CFLAGS -DCI_ARMASM_CRYPTO_SM4"
 fi
 if test "$ENABLED_ARMASM_CRYPTO" = "no"; then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ARMASM_NO_HW_CRYPTO"
+    AM_CFLAGS="$AM_CFLAGS -DCI_ARMASM_NO_HW_CRYPTO"
 fi
 if test "$ENABLED_ARMASM_NEON" = "no"; then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ARMASM_NO_NEON"
-    AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_ARMASM_NO_NEON"
+    AM_CFLAGS="$AM_CFLAGS -DCI_ARMASM_NO_NEON"
+    AM_CCASFLAGS="$AM_CCASFLAGS -DCI_ARMASM_NO_NEON"
 fi
 
 if test "$ENABLED_ARMASM_INLINE" = "yes"; then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ARMASM_INLINE"
+    AM_CFLAGS="$AM_CFLAGS -DCI_ARMASM_INLINE"
 fi
 
 # RISC-V Assembly
 AC_ARG_ENABLE([riscv-asm],
-    [AS_HELP_STRING([--enable-riscv-asm],[Enable wolfSSL RISC-V ASM support (default: disabled).])],
+    [AS_HELP_STRING([--enable-riscv-asm],[Enable cI RISC-V ASM support (default: disabled).])],
     [ ENABLED_RISCV_ASM=$enableval ],
     [ ENABLED_RISCV_ASM=no ]
     )
 if test "$ENABLED_RISCV_ASM" != "no" && test "$ENABLED_ASM" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_RISCV_ASM"
+    AM_CFLAGS="$AM_CFLAGS -DCI_RISCV_ASM"
     ENABLED_AESGCM_STREAM=no # not yet implemented
     AC_MSG_NOTICE([64bit RISC-V assembly for AES])
 fi
@@ -3063,43 +3063,43 @@ do
   zbkb)
     # PACK, REV8
     ENABLED_RISCV_ASM=yes
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_RISCV_BIT_MANIPULATION"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_RISCV_BASE_BIT_MANIPULATION"
+    AM_CFLAGS="$AM_CFLAGS -DCI_RISCV_BIT_MANIPULATION"
+    AM_CFLAGS="$AM_CFLAGS -DCI_RISCV_BASE_BIT_MANIPULATION"
     ;;
   zbb)
     # REV8
     ENABLED_RISCV_ASM=yes
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_RISCV_BASE_BIT_MANIPULATION"
+    AM_CFLAGS="$AM_CFLAGS -DCI_RISCV_BASE_BIT_MANIPULATION"
     ;;
   zbc|zbkc)
     # CLMUL, CLMULH
     ENABLED_RISCV_ASM=yes
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_RISCV_CARRYLESS"
+    AM_CFLAGS="$AM_CFLAGS -DCI_RISCV_CARRYLESS"
     ;;
   zkn|zkned)
     # AES encrypt/decrpyt
     ENABLED_RISCV_ASM=yes
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_RISCV_SCALAR_CRYPTO_ASM"
+    AM_CFLAGS="$AM_CFLAGS -DCI_RISCV_SCALAR_CRYPTO_ASM"
     ;;
   zvkg)
     # VGMUL, VHHSH
     ENABLED_RISCV_ASM=yes
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_RISCV_VECTOR_GCM"
+    AM_CFLAGS="$AM_CFLAGS -DCI_RISCV_VECTOR_GCM"
     ;;
   zvbc)
     # VCLMUL, VCLMULH
     ENABLED_RISCV_ASM=yes
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_RISCV_VECTOR_CARRYLESS"
+    AM_CFLAGS="$AM_CFLAGS -DCI_RISCV_VECTOR_CARRYLESS"
     ;;
   zvbb|zvkb)
     # VBREV8
     ENABLED_RISCV_ASM=yes
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION"
+    AM_CFLAGS="$AM_CFLAGS -DCI_RISCV_VECTOR_BASE_BIT_MANIPULATION"
     ;;
   zvkned)
     # Vector AES
     ENABLED_RISCV_ASM=yes
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_RISCV_VECTOR_CRYPTO_ASM"
+    AM_CFLAGS="$AM_CFLAGS -DCI_RISCV_VECTOR_CRYPTO_ASM"
     ;;
   *)
     AC_MSG_ERROR([Invalid RISC-V option [yes,zbkb,zbb,zbc,zbkc,zkn,zkned,zvkg,zvbc,zvbb,zvkb,zvkned]: $ENABLED_RISCV_ASM.])
@@ -3111,13 +3111,13 @@ done
 
 # Xilinx hardened crypto
 AC_ARG_ENABLE([xilinx],
-    [AS_HELP_STRING([--enable-xilinx],[Enable wolfSSL support for Xilinx hardened crypto(default: disabled)])],
+    [AS_HELP_STRING([--enable-xilinx],[Enable cI support for Xilinx hardened crypto(default: disabled)])],
     [ ENABLED_XILINX=$enableval ],
     [ ENABLED_XILINX=no ]
     )
 if test "$ENABLED_XILINX" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_XILINX -DWOLFSSL_XILINX_CRYPT"
+    AM_CFLAGS="$AM_CFLAGS -DCI_XILINX -DCI_XILINX_CRYPT"
 fi
 
 
@@ -3135,7 +3135,7 @@ fi
 )
 
 AC_ARG_ENABLE([aria],
-    [AS_HELP_STRING([--enable-aria],[Enable wolfSSL support for ARIA (default: disabled)])],
+    [AS_HELP_STRING([--enable-aria],[Enable cI support for ARIA (default: disabled)])],
     [ ENABLED_ARIA=$enableval ],
     [ ENABLED_ARIA=no ]
     )
@@ -3159,35 +3159,35 @@ then
 fi
 
 AC_ARG_ENABLE([caam],
-    [AS_HELP_STRING([--enable-caam],[Enable wolfSSL support for CAAM (default: disabled)])],
+    [AS_HELP_STRING([--enable-caam],[Enable cI support for CAAM (default: disabled)])],
     [ ENABLED_CAAM=$enableval ],
     [ ENABLED_CAAM=no ]
     )
 
 if test "$ENABLED_CAAM" != "no"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_CAAM"
+    AM_CFLAGS="$AM_CFLAGS -DCI_CAAM"
 
     for v in `echo $ENABLED_CAAM | tr "," " "`
     do
       case $v in
         qnx)
-            AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_QNX_CAAM"
+            AM_CFLAGS="$AM_CFLAGS -DCI_QNX_CAAM"
             ENABLED_CAAM_QNX="yes"
             ;;
 
         imx6q)
-            AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_IMX6Q_CAAM"
+            AM_CFLAGS="$AM_CFLAGS -DCI_IMX6Q_CAAM"
             ;;
 
         imx6ul)
-            AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_IMX6UL_CAAM"
+            AM_CFLAGS="$AM_CFLAGS -DCI_IMX6UL_CAAM"
             ;;
 
         seco)
             SECO_DIR=$trylibsecodir
             AM_CPPFLAGS="$AM_CPPFLAGS -I$SECO_DIR/include"
-            AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_CAAM -DWOLFSSL_SECO_CAAM"
+            AM_CFLAGS="$AM_CFLAGS -DCI_CAAM -DCI_SECO_CAAM"
 
             AC_CHECK_LIB([hsm_lib],[hsm_open_session])
             AC_CHECK_LIB([seco_nvm_manager],[seco_nvm_manager])
@@ -3201,7 +3201,7 @@ fi
 
 # INTEL AES-NI
 AC_ARG_ENABLE([aesni],
-    [AS_HELP_STRING([--enable-aesni],[Enable wolfSSL AES-NI support (default: disabled)])],
+    [AS_HELP_STRING([--enable-aesni],[Enable cI AES-NI support (default: disabled)])],
     [ ENABLED_AESNI=$enableval ],
     [ ENABLED_AESNI=no ]
     )
@@ -3223,7 +3223,7 @@ then
 
     if test "$ENABLED_AESNI" = "yes" || test "$ENABLED_INTELASM" = "yes"
     then
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AESNI"
+        AM_CFLAGS="$AM_CFLAGS -DCI_AESNI"
         if test "$ENABLED_LINUXKM_DEFAULTS" = "yes"
         then
                 AM_CFLAGS="$AM_CFLAGS -DWC_C_DYNAMIC_FALLBACK"
@@ -3243,7 +3243,7 @@ then
             esac
         fi
         AS_IF([test "x$ENABLED_AESGCM" != "xno"],[AM_CCASFLAGS="$AM_CCASFLAGS -DHAVE_AESGCM"])
-        AS_IF([test "x$ENABLED_SM3" != "xno"],[AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_SM3"])
+        AS_IF([test "x$ENABLED_SM3" != "xno"],[AM_CCASFLAGS="$AM_CCASFLAGS -DCI_SM3"])
     fi
 
     if test "$ENABLED_INTELASM" = "yes"
@@ -3254,11 +3254,11 @@ then
 
     if test "$host_cpu" = "x86_64" || test "$host_cpu" = "amd64"
     then
-        AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_X86_64_BUILD"
+        AM_CCASFLAGS="$AM_CCASFLAGS -DCI_X86_64_BUILD"
     fi
     if test "$host_cpu" = "x86"
     then
-        AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_X86_BUILD"
+        AM_CCASFLAGS="$AM_CCASFLAGS -DCI_X86_BUILD"
         ENABLED_X86_ASM=yes
     fi
 fi
@@ -3271,7 +3271,7 @@ AC_ARG_ENABLE([aligndata],
 
 if test "$ENABLED_ALIGN_DATA" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_USE_ALIGN"
+    AM_CFLAGS="$AM_CFLAGS -DCI_USE_ALIGN"
 fi
 
 # INTEL RDRAND
@@ -3310,41 +3310,41 @@ if test "$ENABLED_AFALG" = "yes"
 then
     if test "$ENABLED_AESCCM" = "yes"
     then
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AES_DIRECT"
+        AM_CFLAGS="$AM_CFLAGS -DCI_AES_DIRECT"
     fi
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AFALG"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AFALG_HASH"
+    AM_CFLAGS="$AM_CFLAGS -DCI_AFALG"
+    AM_CFLAGS="$AM_CFLAGS -DCI_AFALG_HASH"
 fi
 
 if test "$ENABLED_AFALG" = "xilinx"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AFALG_XILINX -DWOLFSSL_AFALG_XILINX_AES"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AFALG_XILINX_SHA3 -DWOLFSSL_AFALG_XILINX_RSA"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_NOSHA3_224 -DWOLFSSL_NOSHA3_256 -DWOLFSSL_NOSHA3_512"
+    AM_CFLAGS="$AM_CFLAGS -DCI_AFALG_XILINX -DCI_AFALG_XILINX_AES"
+    AM_CFLAGS="$AM_CFLAGS -DCI_AFALG_XILINX_SHA3 -DCI_AFALG_XILINX_RSA"
+    AM_CFLAGS="$AM_CFLAGS -DCI_NOSHA3_224 -DCI_NOSHA3_256 -DCI_NOSHA3_512"
     ENABLED_AFALG="yes"
     ENABLED_XILINX="yes"
 fi
 
 if test "$ENABLED_AFALG" = "xilinx-aes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AFALG_XILINX -DWOLFSSL_AFALG_XILINX_AES"
+    AM_CFLAGS="$AM_CFLAGS -DCI_AFALG_XILINX -DCI_AFALG_XILINX_AES"
     ENABLED_AFALG="yes"
     ENABLED_XILINX="yes"
 fi
 
 if test "$ENABLED_AFALG" = "xilinx-sha3"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AFALG_XILINX"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AFALG_XILINX_SHA3"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_NOSHA3_224 -DWOLFSSL_NOSHA3_256 -DWOLFSSL_NOSHA3_512"
+    AM_CFLAGS="$AM_CFLAGS -DCI_AFALG_XILINX"
+    AM_CFLAGS="$AM_CFLAGS -DCI_AFALG_XILINX_SHA3"
+    AM_CFLAGS="$AM_CFLAGS -DCI_NOSHA3_224 -DCI_NOSHA3_256 -DCI_NOSHA3_512"
     ENABLED_AFALG="yes"
     ENABLED_XILINX="yes"
 fi
 
 if test "$ENABLED_AFALG" = "xilinx-rsa"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AFALG_XILINX"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AFALG_XILINX_RSA"
+    AM_CFLAGS="$AM_CFLAGS -DCI_AFALG_XILINX"
+    AM_CFLAGS="$AM_CFLAGS -DCI_AFALG_XILINX_RSA"
     ENABLED_AFALG="yes"
     ENABLED_XILINX="yes"
 fi
@@ -3412,28 +3412,28 @@ if  test "$ENABLED_KCAPI_HASH" != "no" ||
     test "$ENABLED_KCAPI_ECC" != "no"
 then
     LIBS="$LIBS -lkcapi"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_KCAPI"
+    AM_CFLAGS="$AM_CFLAGS -DCI_KCAPI"
 fi
 
 if test "$ENABLED_KCAPI_HASH" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_KCAPI_HASH -DWOLFSSL_KCAPI_HASH_KEEP"
+    AM_CFLAGS="$AM_CFLAGS -DCI_KCAPI_HASH -DCI_KCAPI_HASH_KEEP"
     # Linux Kernel doesn't support truncated SHA512 algorithms
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_NOSHA512_224 -DWOLFSSL_NOSHA512_256"
+    AM_CFLAGS="$AM_CFLAGS -DCI_NOSHA512_224 -DCI_NOSHA512_256"
 fi
 
 if test "$ENABLED_KCAPI_HMAC" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_KCAPI_HMAC"
+    AM_CFLAGS="$AM_CFLAGS -DCI_KCAPI_HMAC"
 fi
 
 if test "$ENABLED_KCAPI_AES" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_KCAPI_AES"
+    AM_CFLAGS="$AM_CFLAGS -DCI_KCAPI_AES"
     HAVE_AESGCM_PORT=yes
     if test "$ENABLED_AESCCM" = "yes"
     then
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AES_DIRECT"
+        AM_CFLAGS="$AM_CFLAGS -DCI_AES_DIRECT"
     fi
 
     if test "$ENABLED_AESGCM_STREAM" = "yes"
@@ -3444,17 +3444,17 @@ fi
 
 if test "$ENABLED_KCAPI_RSA" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_KCAPI_RSA"
+    AM_CFLAGS="$AM_CFLAGS -DCI_KCAPI_RSA"
 fi
 
 if test "$ENABLED_KCAPI_DH" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_KCAPI_DH -DWOLFSSL_DH_EXTRA"
+    AM_CFLAGS="$AM_CFLAGS -DCI_KCAPI_DH -DCI_DH_EXTRA"
 fi
 
 if test "$ENABLED_KCAPI_ECC" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_KCAPI_ECC"
+    AM_CFLAGS="$AM_CFLAGS -DCI_KCAPI_ECC"
 fi
 
 
@@ -3468,73 +3468,73 @@ AC_ARG_ENABLE([devcrypto],
 if test "$ENABLED_DEVCRYPTO" = "yes" || test "$ENABLED_DEVCRYPTO" = "all"
 then
     #enable all devcrypto supported algorithms
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DEVCRYPTO"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DEVCRYPTO_CBC"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DEVCRYPTO_AES"
+    AM_CFLAGS="$AM_CFLAGS -DCI_DEVCRYPTO"
+    AM_CFLAGS="$AM_CFLAGS -DCI_DEVCRYPTO_CBC"
+    AM_CFLAGS="$AM_CFLAGS -DCI_DEVCRYPTO_AES"
     if test "$ENABLED_AESCCM" = "yes"
     then
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AES_DIRECT"
+        AM_CFLAGS="$AM_CFLAGS -DCI_AES_DIRECT"
     fi
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DEVCRYPTO_HASH"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_NO_HASH_RAW"
+    AM_CFLAGS="$AM_CFLAGS -DCI_DEVCRYPTO_HASH"
+    AM_CFLAGS="$AM_CFLAGS -DCI_NO_HASH_RAW"
     ENABLED_DEVCRYPTO=yes
 fi
 if test "$ENABLED_DEVCRYPTO" = "aes"
 then
     #enable only AES-CBC algorithm support
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DEVCRYPTO"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DEVCRYPTO_AES"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DEVCRYPTO_CBC"
+    AM_CFLAGS="$AM_CFLAGS -DCI_DEVCRYPTO"
+    AM_CFLAGS="$AM_CFLAGS -DCI_DEVCRYPTO_AES"
+    AM_CFLAGS="$AM_CFLAGS -DCI_DEVCRYPTO_CBC"
     if test "$ENABLED_AESCCM" = "yes"
     then
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AES_DIRECT"
+        AM_CFLAGS="$AM_CFLAGS -DCI_AES_DIRECT"
     fi
     ENABLED_DEVCRYPTO=yes
 fi
 if test "$ENABLED_DEVCRYPTO" = "cbc"
 then
     #enable only AES-CBC algorithm support
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DEVCRYPTO"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DEVCRYPTO_CBC"
+    AM_CFLAGS="$AM_CFLAGS -DCI_DEVCRYPTO"
+    AM_CFLAGS="$AM_CFLAGS -DCI_DEVCRYPTO_CBC"
     ENABLED_DEVCRYPTO=yes
 fi
 if test "$ENABLED_DEVCRYPTO" = "hash"
 then
     #enable only hash algorithm support
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DEVCRYPTO"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DEVCRYPTO_HASH"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_NO_HASH_RAW"
+    AM_CFLAGS="$AM_CFLAGS -DCI_DEVCRYPTO"
+    AM_CFLAGS="$AM_CFLAGS -DCI_DEVCRYPTO_HASH"
+    AM_CFLAGS="$AM_CFLAGS -DCI_NO_HASH_RAW"
     ENABLED_DEVCRYPTO=yes
 fi
 if test "$ENABLED_DEVCRYPTO" = "hmac"
 then
     #enable only hmac algorithm support
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DEVCRYPTO"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DEVCRYPTO_HMAC"
+    AM_CFLAGS="$AM_CFLAGS -DCI_DEVCRYPTO"
+    AM_CFLAGS="$AM_CFLAGS -DCI_DEVCRYPTO_HMAC"
     ENABLED_DEVCRYPTO=yes
 fi
 if test "$ENABLED_DEVCRYPTO" = "rsa"
 then
     #enable only rsa algorithm support
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DEVCRYPTO"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DEVCRYPTO_RSA"
+    AM_CFLAGS="$AM_CFLAGS -DCI_DEVCRYPTO"
+    AM_CFLAGS="$AM_CFLAGS -DCI_DEVCRYPTO_RSA"
     ENABLED_DEVCRYPTO=yes
 fi
 if test "$ENABLED_DEVCRYPTO" = "seco"
 then
     #enable support of devcrypto for algos not supported with seco
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DEVCRYPTO"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DEVCRYPTO_HMAC"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DEVCRYPTO_RSA"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DEVCRYPTO_CURVE25519"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DEVCRYPTO_ECDSA"
+    AM_CFLAGS="$AM_CFLAGS -DCI_DEVCRYPTO"
+    AM_CFLAGS="$AM_CFLAGS -DCI_DEVCRYPTO_HMAC"
+    AM_CFLAGS="$AM_CFLAGS -DCI_DEVCRYPTO_RSA"
+    AM_CFLAGS="$AM_CFLAGS -DCI_DEVCRYPTO_CURVE25519"
+    AM_CFLAGS="$AM_CFLAGS -DCI_DEVCRYPTO_ECDSA"
     ENABLED_DEVCRYPTO=yes
 fi
 
 
 # Camellia
 AC_ARG_ENABLE([camellia],
-    [AS_HELP_STRING([--enable-camellia],[Enable wolfSSL Camellia support (default: disabled)])],
+    [AS_HELP_STRING([--enable-camellia],[Enable cI Camellia support (default: disabled)])],
     [ ENABLED_CAMELLIA=$enableval ],
     [ ENABLED_CAMELLIA=no ]
     )
@@ -3547,7 +3547,7 @@ fi
 
 # MD2
 AC_ARG_ENABLE([md2],
-    [AS_HELP_STRING([--enable-md2],[Enable wolfSSL MD2 support (default: disabled)])],
+    [AS_HELP_STRING([--enable-md2],[Enable cI MD2 support (default: disabled)])],
     [ ENABLED_MD2=$enableval ],
     [ ENABLED_MD2=no ]
     )
@@ -3559,13 +3559,13 @@ fi
 
 if test "$ENABLED_MD2" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_MD2"
+    AM_CFLAGS="$AM_CFLAGS -DCI_MD2"
 fi
 
 
 # NULL CIPHER
 AC_ARG_ENABLE([nullcipher],
-    [AS_HELP_STRING([--enable-nullcipher],[Enable wolfSSL NULL cipher support (default: disabled)])],
+    [AS_HELP_STRING([--enable-nullcipher],[Enable cI NULL cipher support (default: disabled)])],
     [ ENABLED_NULL_CIPHER=$enableval ],
     [ ENABLED_NULL_CIPHER=no ]
     )
@@ -3582,7 +3582,7 @@ fi
 
 # RIPEMD
 AC_ARG_ENABLE([ripemd],
-    [AS_HELP_STRING([--enable-ripemd],[Enable wolfSSL RIPEMD-160 support (default: disabled)])],
+    [AS_HELP_STRING([--enable-ripemd],[Enable cI RIPEMD-160 support (default: disabled)])],
     [ ENABLED_RIPEMD=$enableval ],
     [ ENABLED_RIPEMD=no ]
     )
@@ -3594,13 +3594,13 @@ fi
 
 if test "$ENABLED_RIPEMD" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_RIPEMD"
+    AM_CFLAGS="$AM_CFLAGS -DCI_RIPEMD"
 fi
 
 
 # BLAKE2
 AC_ARG_ENABLE([blake2],
-    [AS_HELP_STRING([--enable-blake2],[Enable wolfSSL BLAKE2b support (default: disabled)])],
+    [AS_HELP_STRING([--enable-blake2],[Enable cI BLAKE2b support (default: disabled)])],
     [ ENABLED_BLAKE2=$enableval ],
     [ ENABLED_BLAKE2=no ]
     )
@@ -3612,7 +3612,7 @@ fi
 
 
 AC_ARG_ENABLE([blake2s],
-    [AS_HELP_STRING([--enable-blake2s],[Enable wolfSSL BLAKE2s support (default: disabled)])],
+    [AS_HELP_STRING([--enable-blake2s],[Enable cI BLAKE2s support (default: disabled)])],
     [ ENABLED_BLAKE2S=$enableval ],
     [ ENABLED_BLAKE2S=no ]
     )
@@ -3638,14 +3638,14 @@ fi
 
 # SHA224
 AC_ARG_ENABLE([sha224],
-    [AS_HELP_STRING([--enable-sha224],[Enable wolfSSL SHA-224 support (default: enabled on x86_64/amd64/aarch64)])],
+    [AS_HELP_STRING([--enable-sha224],[Enable cI SHA-224 support (default: enabled on x86_64/amd64/aarch64)])],
     [ ENABLED_SHA224=$enableval ],
     [ ENABLED_SHA224=$SHA224_DEFAULT ]
     )
 
 if test "$ENABLED_SHA224" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SHA224"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SHA224"
 fi
 
 
@@ -3662,33 +3662,33 @@ fi
 
 # SHA3
 AC_ARG_ENABLE([sha3],
-    [AS_HELP_STRING([--enable-sha3],[Enable wolfSSL SHA-3 support (default: enabled on x86_64/amd64/aarch64)])],
+    [AS_HELP_STRING([--enable-sha3],[Enable cI SHA-3 support (default: enabled on x86_64/amd64/aarch64)])],
     [ ENABLED_SHA3=$enableval ],
     [ ENABLED_SHA3=$SHA3_DEFAULT ]
     )
 
 if test "$ENABLED_SHA3" = "small"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SHA3_SMALL"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SHA3_SMALL"
 fi
 
 # SHAKE128
 AC_ARG_ENABLE([shake128],
-    [AS_HELP_STRING([--enable-shake128],[Enable wolfSSL SHAKE128 support (default: disabled)])],
+    [AS_HELP_STRING([--enable-shake128],[Enable cI SHAKE128 support (default: disabled)])],
     [ ENABLED_SHAKE128=$enableval ],
     [ ENABLED_SHAKE128=no ]
     )
 
 # SHAKE256
 AC_ARG_ENABLE([shake256],
-    [AS_HELP_STRING([--enable-shake256],[Enable wolfSSL SHAKE256 support (default: disabled)])],
+    [AS_HELP_STRING([--enable-shake256],[Enable cI SHAKE256 support (default: disabled)])],
     [ ENABLED_SHAKE256=$enableval ],
     [ ENABLED_SHAKE256=no ]
     )
 
 # SHA512
 AC_ARG_ENABLE([sha512],
-    [AS_HELP_STRING([--enable-sha512],[Enable wolfSSL SHA-512 support (default: enabled)])],
+    [AS_HELP_STRING([--enable-sha512],[Enable cI SHA-512 support (default: enabled)])],
     [ ENABLED_SHA512=$enableval ],
     [ ENABLED_SHA512=yes ]
     )
@@ -3708,13 +3708,13 @@ fi
 
 if test "$ENABLED_SHA512" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SHA512"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SHA512"
 fi
 
 
 # SHA384
 AC_ARG_ENABLE([sha384],
-    [AS_HELP_STRING([--enable-sha384],[Enable wolfSSL SHA-384 support (default: enabled)])],
+    [AS_HELP_STRING([--enable-sha384],[Enable cI SHA-384 support (default: enabled)])],
     [ ENABLED_SHA384=$enableval ],
     [ ENABLED_SHA384=yes ]
     )
@@ -3732,24 +3732,24 @@ then
 fi
 if test "$ENABLED_SHA384" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SHA384"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SHA384"
 fi
 
 
 # SM3
 AC_ARG_ENABLE([sm3],
-    [AS_HELP_STRING([--enable-sm3],[Enable wolfSSL SM3 support (default: disabled)])],
+    [AS_HELP_STRING([--enable-sm3],[Enable cI SM3 support (default: disabled)])],
     [ ENABLED_SM3=$enableval ],
     [ ENABLED_SM3=no ]
     )
 
 if test "$ENABLED_SM3" = "small"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SM3_SMALL"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SM3_SMALL"
 fi
 if test "$ENABLED_SM3" != "no"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SM3"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SM3"
 fi
 
 # SESSION CERTS
@@ -3839,7 +3839,7 @@ AC_ARG_ENABLE([certgencache],
 
 if test "$ENABLED_certgencache" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_CERT_GEN_CACHE"
+    AM_CFLAGS="$AM_CFLAGS -DCI_CERT_GEN_CACHE"
 fi
 
 
@@ -3851,7 +3851,7 @@ AC_ARG_ENABLE([sep],
     )
 if test "$ENABLED_SEP" = "yes"
 then
-  AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SEP -DKEEP_PEER_CERT"
+  AM_CFLAGS="$AM_CFLAGS -DCI_SEP -DKEEP_PEER_CERT"
 fi
 
 
@@ -3974,7 +3974,7 @@ fi
 
 # SM2
 AC_ARG_ENABLE([sm2],
-    [AS_HELP_STRING([--enable-sm2],[Enable wolfSSL SM2 support (default: disabled)])],
+    [AS_HELP_STRING([--enable-sm2],[Enable cI SM2 support (default: disabled)])],
     [ ENABLED_SM2=$enableval ],
     [ ENABLED_SM2=no ]
     )
@@ -3986,7 +3986,7 @@ then
         AC_MSG_ERROR([Cannot enable SM2 without enabling ecc.])
     fi
 
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SM2 -DWOLFSSL_BASE16"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SM2 -DCI_BASE16"
 fi
 
 
@@ -4114,7 +4114,7 @@ AC_ARG_ENABLE([ed25519],
     [ ENABLED_ED25519=no ]
     )
 AC_ARG_ENABLE([ed25519-stream],
-    [AS_HELP_STRING([--enable-ed25519-stream],[Enable wolfSSL ED25519 support with streaming verify APIs (default: disabled)])],
+    [AS_HELP_STRING([--enable-ed25519-stream],[Enable cI ED25519 support with streaming verify APIs (default: disabled)])],
     [ ENABLED_ED25519_STREAM=$enableval ],
     [ ENABLED_ED25519_STREAM=no ]
     )
@@ -4144,7 +4144,7 @@ AC_ARG_ENABLE([ed448],
     [ ENABLED_ED448=no ]
     )
 AC_ARG_ENABLE([ed448-stream],
-    [AS_HELP_STRING([--enable-ed448-stream],[Enable wolfSSL ED448 support with streaming verify APIs (default: disabled)])],
+    [AS_HELP_STRING([--enable-ed448-stream],[Enable cI ED448 support with streaming verify APIs (default: disabled)])],
     [ ENABLED_ED448_STREAM=$enableval ],
     [ ENABLED_ED448_STREAM=no ]
     )
@@ -4168,7 +4168,7 @@ fi
 
 # ECC encrypt
 AC_ARG_ENABLE([eccencrypt],
-    [AS_HELP_STRING([--enable-eccencrypt],[Enable ECC encrypt (default: disabled). yes = SEC1 standard, geniv = Generate IV, iso18033 = ISO 18033 standard, old = original wolfSSL algorithm])],
+    [AS_HELP_STRING([--enable-eccencrypt],[Enable ECC encrypt (default: disabled). yes = SEC1 standard, geniv = Generate IV, iso18033 = ISO 18033 standard, old = original cI algorithm])],
     [ ENABLED_ECC_ENCRYPT=$enableval ],
     [ ENABLED_ECC_ENCRYPT=no ]
     )
@@ -4186,15 +4186,15 @@ then
     AM_CFLAGS="$AM_CFLAGS -DHAVE_ECC_ENCRYPT"
     if test "$ENABLED_ECC_ENCRYPT" = "old"
     then
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ECIES_OLD"
+        AM_CFLAGS="$AM_CFLAGS -DCI_ECIES_OLD"
     fi
     if test "$ENABLED_ECC_ENCRYPT" = "iso18033"
     then
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ECIES_ISO18033"
+        AM_CFLAGS="$AM_CFLAGS -DCI_ECIES_ISO18033"
     fi
     if test "$ENABLED_ECC_ENCRYPT" = "geniv"
     then
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ECIES_GEN_IV"
+        AM_CFLAGS="$AM_CFLAGS -DCI_ECIES_GEN_IV"
     fi
 fi
 
@@ -4211,7 +4211,7 @@ then
     then
         AC_MSG_ERROR([ECCSI requires ECC.])
     fi
-    AM_CFLAGS="$AM_CFLAGS -DWOLFCRYPT_HAVE_ECCSI -DWOLFSSL_PUBLIC_MP"
+    AM_CFLAGS="$AM_CFLAGS -DWOLFCRYPT_HAVE_ECCSI -DCI_PUBLIC_MP"
 fi
 
 # Sakai-Kasahara Key Encryption (SAKKE) - pairing based crypto
@@ -4262,7 +4262,7 @@ then
     then
         ENABLED_PSK="yes"
     fi
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_PSK_ONE_ID"
+    AM_CFLAGS="$AM_CFLAGS -DCI_PSK_ONE_ID"
 fi
 
 # ERROR STRINGS
@@ -4311,7 +4311,7 @@ fi
 
 if test "$ENABLED_SSLV3" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ALLOW_SSLV3"
+    AM_CFLAGS="$AM_CFLAGS -DCI_ALLOW_SSLV3"
 fi
 
 # TLSv1.0
@@ -4327,7 +4327,7 @@ then
 fi
 if test "$ENABLED_TLSV10" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ALLOW_TLSV10"
+    AM_CFLAGS="$AM_CFLAGS -DCI_ALLOW_TLSV10"
 fi
 
 
@@ -4371,7 +4371,7 @@ then
 fi
 if test "$ENABLED_TLSV12" = "no"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_NO_TLS12 -DNO_OLD_TLS"
+    AM_CFLAGS="$AM_CFLAGS -DCI_NO_TLS12 -DNO_OLD_TLS"
 fi
 
 
@@ -4411,12 +4411,12 @@ AC_ARG_ENABLE([memory],
 
 if test "$ENABLED_MEMORY" = "no"
 then
-    AM_CFLAGS="$AM_CFLAGS -DNO_WOLFSSL_MEMORY"
+    AM_CFLAGS="$AM_CFLAGS -DNO_CI_MEMORY"
 else
     # turn off memory cb if leanpsk or leantls on
     if test "$ENABLED_LEANPSK" = "yes" || test "$ENABLED_LEANTLS" = "yes"
     then
-        # but don't turn on NO_WOLFSSL_MEMORY because using own
+        # but don't turn on NO_CI_MEMORY because using own
         ENABLED_MEMORY=no
     fi
 fi
@@ -4424,7 +4424,7 @@ fi
 
 # MEMORY SIZE info
 AC_ARG_ENABLE([trackmemory],
-    [AS_HELP_STRING([--enable-trackmemory],[Enable memory use info on wolfCrypt and wolfSSL cleanup (default: disabled)])],
+    [AS_HELP_STRING([--enable-trackmemory],[Enable memory use info on wolfCrypt and cI cleanup (default: disabled)])],
     [ ENABLED_TRACKMEMORY=$enableval ],
     [ ENABLED_TRACKMEMORY=no ]
     )
@@ -4433,13 +4433,13 @@ if test "$ENABLED_TRACKMEMORY" != "no"
 then
     if test "$ENABLED_MEMORY" = "yes"
     then
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_TRACK_MEMORY"
+        AM_CFLAGS="$AM_CFLAGS -DCI_TRACK_MEMORY"
     else
-        AC_MSG_ERROR([trackmemory requires using wolfSSL memory (--enable-memory).])
+        AC_MSG_ERROR([trackmemory requires using cI memory (--enable-memory).])
     fi
     if test "$ENABLED_TRACKMEMORY" = "verbose"
     then
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_TRACK_MEMORY_VERBOSE"
+        AM_CFLAGS="$AM_CFLAGS -DCI_TRACK_MEMORY_VERBOSE"
     fi
 fi
 
@@ -4452,7 +4452,7 @@ AC_ARG_ENABLE([memorylog],
 
 if test "$ENABLED_MEMORYLOG" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_MEMORY_LOG"
+    AM_CFLAGS="$AM_CFLAGS -DCI_MEMORY_LOG"
 fi
 
 
@@ -4465,7 +4465,7 @@ AC_ARG_ENABLE([stacklog],
 
 if test "$ENABLED_STACKLOG" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_STACK_LOG -finstrument-functions"
+    AM_CFLAGS="$AM_CFLAGS -DCI_STACK_LOG -finstrument-functions"
 fi
 
 
@@ -4531,7 +4531,7 @@ fi
 
 if test "$ENABLED_WOLFSENTRY" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_WOLFSENTRY_HOOKS -DHAVE_EX_DATA -DHAVE_EX_DATA_CLEANUP_HOOKS"
+    AM_CFLAGS="$AM_CFLAGS -DCI_WOLFSENTRY_HOOKS -DHAVE_EX_DATA -DHAVE_EX_DATA_CLEANUP_HOOKS"
     WOLFSENTRY_LIB="$WOLFSENTRY_LIB -lwolfsentry"
 fi
 
@@ -4548,12 +4548,12 @@ then
         ENABLED_OPENSSLEXTRA="yes"
         AM_CFLAGS="$AM_CFLAGS -DOPENSSL_EXTRA -DOPENSSL_ALL -DHAVE_EX_DATA"
     fi
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_QT -DSESSION_CERTS -DOPENSSL_NO_SSL2"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_KEY_GEN -DHAVE_EX_DATA"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_CUSTOM_CURVES -DHAVE_ECC_SECPR2 -DHAVE_ECC_SECPR3 -DHAVE_ECC_BRAINPOOL -DHAVE_ECC_KOBLITZ"
+    AM_CFLAGS="$AM_CFLAGS -DCI_QT -DSESSION_CERTS -DOPENSSL_NO_SSL2"
+    AM_CFLAGS="$AM_CFLAGS -DCI_KEY_GEN -DHAVE_EX_DATA"
+    AM_CFLAGS="$AM_CFLAGS -DCI_CUSTOM_CURVES -DHAVE_ECC_SECPR2 -DHAVE_ECC_SECPR3 -DHAVE_ECC_BRAINPOOL -DHAVE_ECC_KOBLITZ"
     if test "x$ENABLED_ALL" = "xno"; then
         # Don't enable old SSL/TLS for --enable-all, which is used by distro
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ALLOW_SSLV3 -DWOLFSSL_ALLOW_TLSV10"
+        AM_CFLAGS="$AM_CFLAGS -DCI_ALLOW_SSLV3 -DCI_ALLOW_TLSV10"
     fi
 
     # Requires OCSP make sure on
@@ -4574,13 +4574,13 @@ then
     if test "x$ENABLED_CERTEXT" = "xno"
     then
         ENABLED_CERTEXT="yes"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_CERT_EXT"
+        AM_CFLAGS="$AM_CFLAGS -DCI_CERT_EXT"
     fi
 
     if test "x$ENABLED_CERTGEN" = "xno"
     then
         ENABLED_CERTGEN="yes"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_CERT_GEN"
+        AM_CFLAGS="$AM_CFLAGS -DCI_CERT_GEN"
     fi
 
     # requires oldnames disabled
@@ -4595,8 +4595,8 @@ AC_ARG_ENABLE([qt-test],
 
 if test "$ENABLED_QT_TEST" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DOPENSSL_NO_SSL3 -DWOLFSSL_STATIC_RSA"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_STATIC_PSK"
+    AM_CFLAGS="$AM_CFLAGS -DOPENSSL_NO_SSL3 -DCI_STATIC_RSA"
+    AM_CFLAGS="$AM_CFLAGS -DCI_STATIC_PSK"
 fi
 
 # RSA
@@ -4643,7 +4643,7 @@ then
     then
         ENABLED_RSA="yes"
     fi
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_RSA_PUBLIC_ONLY"
+    AM_CFLAGS="$AM_CFLAGS -DCI_RSA_PUBLIC_ONLY"
 fi
 
 AC_ARG_ENABLE([rsavfy],
@@ -4658,8 +4658,8 @@ then
     then
         ENABLED_RSA="yes"
     fi
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_RSA_PUBLIC_ONLY -DWOLFSSL_RSA_VERIFY_ONLY"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_RSA_VERIFY_INLINE -DNO_SIG_WRAPPER"
+    AM_CFLAGS="$AM_CFLAGS -DCI_RSA_PUBLIC_ONLY -DCI_RSA_VERIFY_ONLY"
+    AM_CFLAGS="$AM_CFLAGS -DCI_RSA_VERIFY_INLINE -DNO_SIG_WRAPPER"
     AM_CFLAGS="$AM_CFLAGS -DNO_CHECK_PRIVATE_KEY"
 fi
 
@@ -4682,7 +4682,7 @@ else
 fi
 if test "$ENABLED_RSAPSS" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWC_RSA_PSS -DWOLFSSL_PSS_LONG_SALT"
+    AM_CFLAGS="$AM_CFLAGS -DWC_RSA_PSS -DCI_PSS_LONG_SALT"
 fi
 
 
@@ -4712,12 +4712,12 @@ fi
 
 if test "$ENABLED_DH" = "const"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DH_CONST"
+    AM_CFLAGS="$AM_CFLAGS -DCI_DH_CONST"
 fi
 
 if test "$ENABLED_SNIFFER" = "yes" && test "$ENABLED_DH" != "no"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DH_EXTRA"
+    AM_CFLAGS="$AM_CFLAGS -DCI_DH_EXTRA"
 fi
 
 
@@ -4761,9 +4761,9 @@ else
         ENABLED_ASN="yes"
     fi
     if test "$ENABLED_ASN" = "yes"; then
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ASN_TEMPLATE"
+        AM_CFLAGS="$AM_CFLAGS -DCI_ASN_TEMPLATE"
     elif test "$ENABLED_ASN" = "original"; then
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ASN_ORIGINAL"
+        AM_CFLAGS="$AM_CFLAGS -DCI_ASN_ORIGINAL"
     else
         AC_MSG_ERROR([Invalid asn option. Valid are: template or original. Seen: $ENABLED_ASN.])
     fi
@@ -4824,7 +4824,7 @@ AC_ARG_ENABLE([asn-print],
 
 if test "$ENABLED_ASN_PRINT" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ASN_PRINT"
+    AM_CFLAGS="$AM_CFLAGS -DCI_ASN_PRINT"
 fi
 
 
@@ -4869,7 +4869,7 @@ fi
 
 # DTLSv1.3
 AC_ARG_ENABLE([dtls13],
-    [AS_HELP_STRING([--enable-dtls13],[Enable wolfSSL DTLS v1.3 (default: disabled)])],
+    [AS_HELP_STRING([--enable-dtls13],[Enable cI DTLS v1.3 (default: disabled)])],
     [ ENABLED_DTLS13=$enableval ],
     [ ENABLED_DTLS13=no ]
     )
@@ -4882,19 +4882,19 @@ then
         if test "x$ENABLED_SEND_HRR_COOKIE" = "xundefined"
         then
                 AC_MSG_NOTICE([DTLSv1.3 is enabled, enabling HRR cookie])
-                AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SEND_HRR_COOKIE"
+                AM_CFLAGS="$AM_CFLAGS -DCI_SEND_HRR_COOKIE"
                 ENABLED_SEND_HRR_COOKIE="yes"
         fi
-  AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DTLS13 -DWOLFSSL_W64_WRAPPER"
+  AM_CFLAGS="$AM_CFLAGS -DCI_DTLS13 -DCI_W64_WRAPPER"
   if test "x$ENABLED_AES" = "xyes"
   then
-      AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AES_DIRECT"
+      AM_CFLAGS="$AM_CFLAGS -DCI_AES_DIRECT"
   fi
 fi
 
 # DTLS CID support
 AC_ARG_ENABLE([dtlscid],
-    [AS_HELP_STRING([--enable-dtlscid],[Enable wolfSSL DTLS ConnectionID (default: disabled)])],
+    [AS_HELP_STRING([--enable-dtlscid],[Enable cI DTLS ConnectionID (default: disabled)])],
     [ ENABLED_DTLS_CID=$enableval ],
     [ ENABLED_DTLS_CID=no ]
     )
@@ -4904,12 +4904,12 @@ then
         then
                 AC_MSG_ERROR([You need to enable DTLSv1.3 to use DTLS ConnectionID])
         fi
-  AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DTLS_CID"
+  AM_CFLAGS="$AM_CFLAGS -DCI_DTLS_CID"
 fi
 
 # DTLS 1.3 Fragment Second ClientHello
 AC_ARG_ENABLE([dtls-frag-ch],
-    [AS_HELP_STRING([--enable-dtls-frag-ch],[Enable wolfSSL DTLS 1.3 ClientHello fragmenting (default: disabled)])],
+    [AS_HELP_STRING([--enable-dtls-frag-ch],[Enable cI DTLS 1.3 ClientHello fragmenting (default: disabled)])],
     [ ENABLED_DTLS_CH_FRAG=$enableval ],
     [ ENABLED_DTLS_CH_FRAG=no ]
     )
@@ -4919,7 +4919,7 @@ then
   then
     AC_MSG_ERROR([You need to enable DTLSv1.3 to use DTLS ClientHello fragmenting])
   fi
-  AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DTLS_CH_FRAG"
+  AM_CFLAGS="$AM_CFLAGS -DCI_DTLS_CH_FRAG"
 fi
 
 # CODING
@@ -4955,7 +4955,7 @@ AC_ARG_ENABLE([base64encode],
     )
 if test "$ENABLED_BASE64ENCODE" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_BASE64_ENCODE"
+    AM_CFLAGS="$AM_CFLAGS -DCI_BASE64_ENCODE"
 fi
 
 
@@ -4973,7 +4973,7 @@ fi
 
 if test "$ENABLED_BASE16" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_BASE16"
+    AM_CFLAGS="$AM_CFLAGS -DCI_BASE16"
 fi
 
 
@@ -5063,7 +5063,7 @@ AC_ARG_ENABLE([siphash],
     )
 
 AS_IF([test "x$ENABLED_SIPHASH" = "xyes"],
-      [AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SIPHASH"])
+      [AM_CFLAGS="$AM_CFLAGS -DCI_SIPHASH"])
 
 
 # CMAC
@@ -5079,7 +5079,7 @@ then
 fi
 
 AS_IF([test "x$ENABLED_CMAC" = "xyes"],
-      [AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_CMAC -DWOLFSSL_AES_DIRECT"])
+      [AM_CFLAGS="$AM_CFLAGS -DCI_CMAC -DCI_AES_DIRECT"])
 
 
 # AES-XTS
@@ -5095,7 +5095,7 @@ AS_IF([test "$ENABLED_AESXTS" = "yes" && test "$ENABLED_ARMASM" = "no"],
     )
 
 AC_ARG_ENABLE([aesxts-stream],
-    [AS_HELP_STRING([--enable-aesxts-stream],[Enable wolfSSL AES-XTS support with streaming APIs (default: disabled)])],
+    [AS_HELP_STRING([--enable-aesxts-stream],[Enable cI AES-XTS support with streaming APIs (default: disabled)])],
     [ ENABLED_AESXTS_STREAM=$enableval ],
     [ ENABLED_AESXTS_STREAM=$ENABLED_AESXTS_STREAM_DEFAULT ]
     )
@@ -5203,7 +5203,7 @@ AS_CASE([$FIPS_VERSION],
             -DECC_USER_CURVES \
             -DHAVE_ECC384 \
             -DHAVE_ECC521 \
-            -DWOLFSSL_VALIDATE_FFC_IMPORT \
+            -DCI_VALIDATE_FFC_IMPORT \
             -DHAVE_FFDHE_Q \
             -DHAVE_FFDHE_3072 \
             -DHAVE_FFDHE_4096 \
@@ -5214,9 +5214,9 @@ AS_CASE([$FIPS_VERSION],
         AS_IF([test "x$ENABLED_KCAPI_ECC" = "xno"],
             [AM_CFLAGS="$AM_CFLAGS \
                 -DWC_RNG_SEED_CB \
-                -DWOLFSSL_ECDSA_SET_K \
-                -DWOLFSSL_VALIDATE_ECC_IMPORT \
-                -DWOLFSSL_VALIDATE_ECC_KEYGEN \
+                -DCI_ECDSA_SET_K \
+                -DCI_VALIDATE_ECC_IMPORT \
+                -DCI_VALIDATE_ECC_KEYGEN \
                 -DHAVE_ECC192 \
                 -DHAVE_ECC224 \
                 -DHAVE_ECC256"])
@@ -5241,7 +5241,7 @@ AS_CASE([$FIPS_VERSION],
 
 # public key section
         AS_IF([test "$ENABLED_KEYGEN" != "yes" && (test "$FIPS_VERSION" != "dev" || test "$enable_keygen" != "no")],
-            [ENABLED_KEYGEN="yes"; AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_KEY_GEN"])
+            [ENABLED_KEYGEN="yes"; AM_CFLAGS="$AM_CFLAGS -DCI_KEY_GEN"])
 
 #        AS_IF([test "$ENABLED_COMPKEY" = "yes" && (test "$FIPS_VERSION" != "dev" || test "$enable_compkey" != "yes")],
 #            [ENABLED_COMPKEY="yes"])
@@ -5274,16 +5274,16 @@ AS_CASE([$FIPS_VERSION],
 
 # Hashing section
         AS_IF([test "x$ENABLED_SHA3" != "xyes"],
-            [ENABLED_SHA3="yes"; AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SHA3"])
+            [ENABLED_SHA3="yes"; AM_CFLAGS="$AM_CFLAGS -DCI_SHA3"])
 
         AS_IF([test "$ENABLED_SHA224" != "yes" && (test "$FIPS_VERSION" != "dev" || test "$enable_sha224" != "no")],
-            [ENABLED_SHA224="yes"; AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SHA224"])
+            [ENABLED_SHA224="yes"; AM_CFLAGS="$AM_CFLAGS -DCI_SHA224"])
 
         AS_IF([test "$ENABLED_SHA512" = "no"],
-            [ENABLED_SHA512="yes"; AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SHA512 -DWOLFSSL_SHA384"])
+            [ENABLED_SHA512="yes"; AM_CFLAGS="$AM_CFLAGS -DCI_SHA512 -DCI_SHA384"])
 
         # SHA512-224 and SHA512-256 are SHA-2 algorithms not in our FIPS algorithm list
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_NOSHA512_224 -DWOLFSSL_NOSHA512_256"
+        AM_CFLAGS="$AM_CFLAGS -DCI_NOSHA512_224 -DCI_NOSHA512_256"
 
         # Shake128 because we're testing SHAKE256
         AS_IF([test "x$ENABLED_SHAKE128" = "xno"],
@@ -5298,10 +5298,10 @@ AS_CASE([$FIPS_VERSION],
             [ENABLED_AESCCM="yes"; AM_CFLAGS="$AM_CFLAGS -DHAVE_AESCCM"])
 
         AS_IF([test "$ENABLED_AESCTR" != "yes"],
-            [ENABLED_AESCTR="yes"; AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AES_COUNTER"])
+            [ENABLED_AESCTR="yes"; AM_CFLAGS="$AM_CFLAGS -DCI_AES_COUNTER"])
 
         AS_IF([test "$ENABLED_CMAC" != "yes"],
-            [ENABLED_CMAC="yes"; AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_CMAC"])
+            [ENABLED_CMAC="yes"; AM_CFLAGS="$AM_CFLAGS -DCI_CMAC"])
 
         AS_IF([test "$ENABLED_AESGCM" = "no"],
             [ENABLED_AESGCM="yes"; AM_CFLAGS="$AM_CFLAGS -DHAVE_AESGCM"; AM_CCASFLAGS="$AM_CCASFLAGS -DHAVE_AESGCM"])
@@ -5312,15 +5312,15 @@ AS_CASE([$FIPS_VERSION],
             [ENABLED_AESGCM_STREAM="yes"])
 
         AS_IF([test "x$ENABLED_AESOFB" = "xno"],
-            [ENABLED_AESOFB="yes"; AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AES_OFB"])
+            [ENABLED_AESOFB="yes"; AM_CFLAGS="$AM_CFLAGS -DCI_AES_OFB"])
 
         AS_IF([test "x$ENABLED_AESCFB" = "xno"],
-            [ENABLED_AESCFB="yes"; AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AES_CFB"])
+            [ENABLED_AESCFB="yes"; AM_CFLAGS="$AM_CFLAGS -DCI_AES_CFB"])
 
         AS_IF([test "x$ENABLED_AESXTS" = "xno"],
-            [ENABLED_AESXTS="yes"; AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AES_XTS"])
+            [ENABLED_AESXTS="yes"; AM_CFLAGS="$AM_CFLAGS -DCI_AES_XTS"])
         AS_IF([test "x$ENABLED_AESXTS" = "xyes" && test "x$ENABLED_AESNI" = "xyes"],
-            [AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_AES_XTS"])
+            [AM_CCASFLAGS="$AM_CCASFLAGS -DCI_AES_XTS"])
 
         AS_IF([test "x$ENABLED_AESXTS_STREAM" = "xno" && ! (test "$ENABLED_ARMASM" = "yes" || test "$ENABLED_ARMASM_CRYPTO" = "no")],
             [ENABLED_AESXTS_STREAM="yes"])
@@ -5329,7 +5329,7 @@ AS_CASE([$FIPS_VERSION],
                (test "$ENABLED_AESCTR" = "yes" && test "$HAVE_AESCTR_PORT" != "yes") ||
                (test "$ENABLED_AESGCM" = "yes" && test "$HAVE_AESGCM_PORT" != "yes") ||
                (test "$ENABLED_AESOFB" = "yes" && test "$HAVE_AESOFB_PORT" != "yes")],
-            [AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AES_DIRECT -DHAVE_AES_ECB"])
+            [AM_CFLAGS="$AM_CFLAGS -DCI_AES_DIRECT -DHAVE_AES_ECB"])
 
         AS_IF([test "x$ENABLED_AESKEYWRAP" != "xyes"],
             [ENABLED_AESKEYWRAP="yes"; AM_CFLAGS="$AM_CFLAGS -DHAVE_AES_KEYWRAP"])
@@ -5352,7 +5352,7 @@ AS_CASE([$FIPS_VERSION],
             -DECC_USER_CURVES \
             -DHAVE_ECC384 \
             -DHAVE_ECC521 \
-            -DWOLFSSL_VALIDATE_FFC_IMPORT \
+            -DCI_VALIDATE_FFC_IMPORT \
             -DHAVE_FFDHE_Q \
             -DHAVE_FFDHE_3072 \
             -DHAVE_FFDHE_4096 \
@@ -5363,9 +5363,9 @@ AS_CASE([$FIPS_VERSION],
         AS_IF([test "x$ENABLED_KCAPI_ECC" = "xno"],
             [AM_CFLAGS="$AM_CFLAGS \
                 -DWC_RNG_SEED_CB \
-                -DWOLFSSL_ECDSA_SET_K \
-                -DWOLFSSL_VALIDATE_ECC_IMPORT \
-                -DWOLFSSL_VALIDATE_ECC_KEYGEN \
+                -DCI_ECDSA_SET_K \
+                -DCI_VALIDATE_ECC_IMPORT \
+                -DCI_VALIDATE_ECC_KEYGEN \
                 -DHAVE_ECC192 \
                 -DHAVE_ECC224 \
                 -DHAVE_ECC256"])
@@ -5375,30 +5375,30 @@ AS_CASE([$FIPS_VERSION],
         # force various features to FIPS 140-3 defaults, unless overridden with dev:
 
         AS_IF([test "$ENABLED_KEYGEN" != "yes" && (test "$FIPS_VERSION" != "v5-dev" || test "$enable_keygen" != "no")],
-            [ENABLED_KEYGEN="yes"; AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_KEY_GEN"])
+            [ENABLED_KEYGEN="yes"; AM_CFLAGS="$AM_CFLAGS -DCI_KEY_GEN"])
 
         AS_IF([test "$ENABLED_COMPKEY" = "yes" && (test "$FIPS_VERSION" != "v5-dev" || test "$enable_compkey" != "yes")],
             [ENABLED_COMPKEY="no"])
 
         AS_IF([test "$ENABLED_SHA224" != "yes" && (test "$FIPS_VERSION" != "v5-dev" || test "$enable_sha224" != "no")],
-            [ENABLED_SHA224="yes"; AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SHA224"])
+            [ENABLED_SHA224="yes"; AM_CFLAGS="$AM_CFLAGS -DCI_SHA224"])
 
         AS_IF([test "$ENABLED_SHA3" != "yes" && (test "$FIPS_VERSION" != "v5-dev" || test "$enable_sha3" != "no")],
-            [ENABLED_SHA3="yes"; AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SHA3"])
+            [ENABLED_SHA3="yes"; AM_CFLAGS="$AM_CFLAGS -DCI_SHA3"])
 
         AS_IF([test "$ENABLED_WOLFSSH" != "yes" && (test "$FIPS_VERSION" != "v5-dev" || test "$enable_ssh" != "no")],
             [enable_ssh="yes"])
 
         # Shake128 is a SHA-3 algorithm outside the v5 FIPS algorithm list
         AS_IF([test "$ENABLED_SHAKE128" != "no" && (test "$FIPS_VERSION" != "v5-dev" || test "$enable_shake128" != "yes")],
-            [ENABLED_SHAKE128=no; AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_NO_SHAKE128"])
+            [ENABLED_SHAKE128=no; AM_CFLAGS="$AM_CFLAGS -DCI_NO_SHAKE128"])
 
         # Shake256 is a SHA-3 algorithm outside the v5 FIPS algorithm list
         AS_IF([test "$ENABLED_SHAKE256" != "no" && (test "$FIPS_VERSION" != "v5-dev" || test "$enable_shake256" != "yes")],
-            [ENABLED_SHAKE256=no; AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_NO_SHAKE256"])
+            [ENABLED_SHAKE256=no; AM_CFLAGS="$AM_CFLAGS -DCI_NO_SHAKE256"])
 
         # SHA512-224 and SHA512-256 are SHA-2 algorithms outside the v5 FIPS algorithm list
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_NOSHA512_224 -DWOLFSSL_NOSHA512_256"
+        AM_CFLAGS="$AM_CFLAGS -DCI_NOSHA512_224 -DCI_NOSHA512_256"
 
         AS_IF([test "$ENABLED_AESCCM" != "yes" && (test "$FIPS_VERSION" != "v5-dev" || test "$enable_aesccm" != "no")],
             [ENABLED_AESCCM="yes"; AM_CFLAGS="$AM_CFLAGS -DHAVE_AESCCM"])
@@ -5415,10 +5415,10 @@ AS_CASE([$FIPS_VERSION],
                  [AM_CFLAGS="$AM_CFLAGS -DECC_SHAMIR"])])
 
         AS_IF([test "$ENABLED_AESCTR" != "yes" && (test "$FIPS_VERSION" != "v5-dev" || test "$enable_aesctr" != "no")],
-            [ENABLED_AESCTR="yes"; AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AES_COUNTER"])
+            [ENABLED_AESCTR="yes"; AM_CFLAGS="$AM_CFLAGS -DCI_AES_COUNTER"])
 
         AS_IF([test "$ENABLED_CMAC" != "yes" && (test "$FIPS_VERSION" != "v5-dev" || test "$enable_cmac" != "no")],
-            [ENABLED_CMAC="yes"; AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_CMAC"])
+            [ENABLED_CMAC="yes"; AM_CFLAGS="$AM_CFLAGS -DCI_CMAC"])
 
         AS_IF([test "$ENABLED_HKDF" != "yes" && (test "$FIPS_VERSION" != "v5-dev" || test "$enable_hkdf" != "no")],
             [ENABLED_HKDF="yes"; AM_CFLAGS="$AM_CFLAGS -DHAVE_HKDF"])
@@ -5427,7 +5427,7 @@ AS_CASE([$FIPS_VERSION],
             [AM_CFLAGS="$AM_CFLAGS -DFORCE_FAILURE_RDSEED"])
 
         AS_IF([test "$ENABLED_SHA512" = "no" && (test "$FIPS_VERSION" != "v5-dev" || test "$enable_sha512" != "no")],
-            [ENABLED_SHA512="yes"; AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SHA512 -DWOLFSSL_SHA384"])
+            [ENABLED_SHA512="yes"; AM_CFLAGS="$AM_CFLAGS -DCI_SHA512 -DCI_SHA384"])
 
         AS_IF([test "$ENABLED_AESGCM" = "no" && (test "$FIPS_VERSION" != "v5-dev" || test "$enable_aesgcm" != "no")],
             [ENABLED_AESGCM="yes"; AM_CFLAGS="$AM_CFLAGS -DHAVE_AESGCM"; AM_CCASFLAGS="$AM_CCASFLAGS -DHAVE_AESGCM"])
@@ -5442,14 +5442,14 @@ AS_CASE([$FIPS_VERSION],
 
         AS_IF([test $HAVE_FIPS_VERSION_MINOR -ge 2],
             [AS_IF([test "x$ENABLED_AESOFB" = "xno" && (test "$FIPS_VERSION" != "v5-dev" || test "$enable_aesofb" != "no")],
-                [ENABLED_AESOFB="yes"; AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AES_OFB"])])
+                [ENABLED_AESOFB="yes"; AM_CFLAGS="$AM_CFLAGS -DCI_AES_OFB"])])
 
         AS_IF([(test "$ENABLED_AESCCM" = "yes" && test "$HAVE_AESCCM_PORT" != "yes") ||
                (test "$ENABLED_AESCTR" = "yes" && test "$HAVE_AESCTR_PORT" != "yes") ||
                (test "$ENABLED_AESGCM" = "yes" && test "$HAVE_AESGCM_PORT" != "yes") ||
                (test "$ENABLED_AESOFB" = "yes" && test "$HAVE_AESOFB_PORT" != "yes") ||
                (test "$ENABLED_AESXTS" = "yes" && test "$HAVE_AESXTS_PORT" != "yes")],
-            [AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AES_DIRECT -DHAVE_AES_ECB"])
+            [AM_CFLAGS="$AM_CFLAGS -DCI_AES_DIRECT -DHAVE_AES_ECB"])
     ],
 
     [v2],[ # FIPS 140-2, Cert 3389
@@ -5459,13 +5459,13 @@ AS_CASE([$FIPS_VERSION],
             -DHAVE_FIPS_VERSION_MAJOR=$HAVE_FIPS_VERSION_MAJOR \
             -DHAVE_FIPS_VERSION_MINOR=$HAVE_FIPS_VERSION_MINOR \
             -DHAVE_FIPS_VERSION_PATCH=$HAVE_FIPS_VERSION_PATCH \
-            -DWOLFSSL_KEY_GEN \
-            -DWOLFSSL_SHA224 \
-            -DWOLFSSL_AES_DIRECT \
+            -DCI_KEY_GEN \
+            -DCI_SHA224 \
+            -DCI_AES_DIRECT \
             -DHAVE_AES_ECB \
             -DHAVE_ECC_CDH \
             -DWC_RSA_NO_PADDING \
-            -DWOLFSSL_VALIDATE_FFC_IMPORT \
+            -DCI_VALIDATE_FFC_IMPORT \
             -DHAVE_FFDHE_Q \
             -DHAVE_PUBLIC_FFDHE"
 
@@ -5475,7 +5475,7 @@ AS_CASE([$FIPS_VERSION],
         # Shake256 is a SHA-3 algorithm not in our FIPS algorithm list
         ENABLED_SHAKE256=no
         # SHA512-224 and SHA512-256 are SHA-2 algorithms not in our FIPS algorithm list
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_NOSHA512_224 -DWOLFSSL_NOSHA512_256"
+        AM_CFLAGS="$AM_CFLAGS -DCI_NOSHA512_224 -DCI_NOSHA512_256"
         AS_IF([test "x$ENABLED_AESCCM" != "xyes"],
               [ENABLED_AESCCM="yes"
                AM_CFLAGS="$AM_CFLAGS -DHAVE_AESCCM"])
@@ -5484,26 +5484,26 @@ AS_CASE([$FIPS_VERSION],
                AM_CFLAGS="$AM_CFLAGS -DWC_RSA_PSS"])
         AS_IF([test "x$ENABLED_ECC" != "xyes"],
               [ENABLED_ECC="yes"
-               AM_CFLAGS="$AM_CFLAGS -DHAVE_ECC -DTFM_ECC256 -DWOLFSSL_VALIDATE_ECC_IMPORT"
+               AM_CFLAGS="$AM_CFLAGS -DHAVE_ECC -DTFM_ECC256 -DCI_VALIDATE_ECC_IMPORT"
                AS_IF([test "x$ENABLED_ECC_SHAMIR" = "xyes"],
                      [AM_CFLAGS="$AM_CFLAGS -DECC_SHAMIR"])],
-              [AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_VALIDATE_ECC_IMPORT"])
+              [AM_CFLAGS="$AM_CFLAGS -DCI_VALIDATE_ECC_IMPORT"])
         AS_IF([test "x$ENABLED_AESCTR" != "xyes"],
               [ENABLED_AESCTR="yes"
-               AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AES_COUNTER"])
+               AM_CFLAGS="$AM_CFLAGS -DCI_AES_COUNTER"])
         AS_IF([test "x$ENABLED_AESCTR" != "xyes"],
               [ENABLED_AESCTR="yes"
-               AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_AES_COUNTER"])
+               AM_CCASFLAGS="$AM_CCASFLAGS -DCI_AES_COUNTER"])
         AS_IF([test "x$ENABLED_CMAC" != "xyes"],
               [ENABLED_CMAC="yes"
-               AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_CMAC"])
+               AM_CFLAGS="$AM_CFLAGS -DCI_CMAC"])
         AS_IF([test "x$ENABLED_HKDF" != "xyes"],
               [ENABLED_HKDF="yes"
                AM_CFLAGS="$AM_CFLAGS -DHAVE_HKDF"])
         AS_IF([test "x$ENABLED_INTELASM" = "xyes"],
               [AM_CFLAGS="$AM_CFLAGS -DFORCE_FAILURE_RDSEED"])
         AS_IF([test "x$ENABLED_SHA512" = "xno"],
-            [ENABLED_SHA512="yes"; AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SHA512 -DWOLFSSL_SHA384"])
+            [ENABLED_SHA512="yes"; AM_CFLAGS="$AM_CFLAGS -DCI_SHA512 -DCI_SHA384"])
         AS_IF([test "x$ENABLED_AESGCM" = "xno"],
             [ENABLED_AESGCM="yes"; AM_CFLAGS="$AM_CFLAGS -DHAVE_AESGCM"])
     ],
@@ -5526,7 +5526,7 @@ AS_CASE([$FIPS_VERSION],
             -DHAVE_FIPS_VERSION_MINOR=$HAVE_FIPS_VERSION_MINOR \
             -DHAVE_FIPS_VERSION_PATCH=$HAVE_FIPS_VERSION_PATCH"
         AS_IF([test "x$ENABLED_SHA512" = "xno"],
-            [ENABLED_SHA512="yes"; AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SHA512 -DWOLFSSL_SHA384"])
+            [ENABLED_SHA512="yes"; AM_CFLAGS="$AM_CFLAGS -DCI_SHA512 -DCI_SHA384"])
         AS_IF([test "x$ENABLED_AESGCM" = "xno"],
             [ENABLED_AESGCM="yes"; AM_CFLAGS="$AM_CFLAGS -DHAVE_AESGCM"])
         AS_IF([test "x$ENABLED_DES3" = "xno"],[ENABLED_DES3="yes"])
@@ -5567,16 +5567,16 @@ AS_CASE([$SELFTEST_VERSION],
     ])
 
 AS_IF([test "x$ENABLED_AESXTS" = "xyes"],
-      [AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AES_XTS -DWOLFSSL_AES_DIRECT"])
+      [AM_CFLAGS="$AM_CFLAGS -DCI_AES_XTS -DCI_AES_DIRECT"])
 AS_IF([test "x$ENABLED_AESXTS" = "xyes" && test "x$ENABLED_INTELASM" = "xyes"],
-      [AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_AES_XTS"])
+      [AM_CCASFLAGS="$AM_CCASFLAGS -DCI_AES_XTS"])
 AS_IF([test "x$ENABLED_AESXTS" = "xyes" && test "x$ENABLED_AESNI" = "xyes"],
-      [AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_AES_XTS"])
+      [AM_CCASFLAGS="$AM_CCASFLAGS -DCI_AES_XTS"])
 
 # ECC Custom Curves
 if test "$ENABLED_ECCCUSTCURVES" != "no"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_CUSTOM_CURVES"
+    AM_CFLAGS="$AM_CFLAGS -DCI_CUSTOM_CURVES"
 
     # For distro, all or ecccustcurves=all builds, enable all curve types
     if test "$ENABLED_DISTRO" = "yes" || test "$ENABLED_ALL" = "yes" || test "$ENABLED_ECCCUSTCURVES" = "all"
@@ -5654,8 +5654,8 @@ then
     then
         AC_MSG_ERROR([ED448 verify streaming enabled but ED448 is disabled])
     else
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ED448_STREAMING_VERIFY"
-        AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_ED448_STREAMING_VERIFY"
+        AM_CFLAGS="$AM_CFLAGS -DCI_ED448_STREAMING_VERIFY"
+        AM_CCASFLAGS="$AM_CCASFLAGS -DCI_ED448_STREAMING_VERIFY"
     fi
 fi
 
@@ -5667,13 +5667,13 @@ then
 fi
 if test "$ENABLED_SRTP_KDF" = "yes"
 then
-  AM_CFLAGS="$AM_CFLAGS -DWC_SRTP_KDF -DHAVE_AES_ECB -DWOLFSSL_AES_DIRECT"
+  AM_CFLAGS="$AM_CFLAGS -DWC_SRTP_KDF -DHAVE_AES_ECB -DCI_AES_DIRECT"
 fi
 
 # Set SHA-3 flags
 if test "$ENABLED_SHA3" != "no"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SHA3"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SHA3"
 fi
 
 # Set SHAKE128 flags
@@ -5683,13 +5683,13 @@ AS_IF([test "x$ENABLED_FIPS" = "xyes" && test $HAVE_FIPS_VERSION -lt 6],
 
 if test "$ENABLED_SHAKE128" != "no"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SHAKE128"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SHAKE128"
     if test "$ENABLED_SHA3" = "no"
     then
         AC_MSG_ERROR([Must have SHA-3 enabled: --enable-sha3])
     fi
 else
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_NO_SHAKE128"
+    AM_CFLAGS="$AM_CFLAGS -DCI_NO_SHAKE128"
 fi
 
 # Set SHAKE256 flags
@@ -5699,13 +5699,13 @@ AS_IF([test "x$ENABLED_FIPS" = "xyes" && test $HAVE_FIPS_VERSION -lt 6],
 
 if test "$ENABLED_SHAKE256" != "no"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SHAKE256"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SHAKE256"
     if test "$ENABLED_SHA3" = "no"
     then
         AC_MSG_ERROR([Must have SHA-3 enabled: --enable-sha3])
     fi
 else
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_NO_SHAKE256"
+    AM_CFLAGS="$AM_CFLAGS -DCI_NO_SHAKE256"
 fi
 
 # set POLY1305 default
@@ -5718,7 +5718,7 @@ fi
 
 # POLY1305
 AC_ARG_ENABLE([poly1305],
-    [AS_HELP_STRING([--enable-poly1305],[Enable wolfSSL POLY1305 support (default: enabled)])],
+    [AS_HELP_STRING([--enable-poly1305],[Enable cI POLY1305 support (default: enabled)])],
     [ ENABLED_POLY1305=$enableval ],
     [ ENABLED_POLY1305=$POLY1305_DEFAULT]
     )
@@ -6228,7 +6228,7 @@ then
     then
         AC_MSG_ERROR([FFDHE only support requires Supported Curves extension])
     fi
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_REQUIRE_FFDHE"
+    AM_CFLAGS="$AM_CFLAGS -DCI_REQUIRE_FFDHE"
 fi
 
 # TLS 1.3 Requires either ECC or (RSA/DH), or CURVE25519/ED25519 or CURVE448/ED448 or libOQS
@@ -6248,7 +6248,7 @@ then
 fi
 if test "$ENABLED_TLS13" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_TLS13 -DHAVE_TLS_EXTENSIONS"
+    AM_CFLAGS="$AM_CFLAGS -DCI_TLS13 -DHAVE_TLS_EXTENSIONS"
 fi
 
 
@@ -6277,7 +6277,7 @@ AC_ARG_ENABLE([ticket-nonce-malloc],
 
 if test "$ENABLED_TICKET_NONCE_MALLOC" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_TICKET_NONCE_MALLOC"
+    AM_CFLAGS="$AM_CFLAGS -DCI_TICKET_NONCE_MALLOC"
 fi
 
 # Extended Master Secret Extension
@@ -6325,7 +6325,7 @@ fi
 
 # Early Data handshake in TLS v1.3 and above
 AC_ARG_ENABLE([earlydata],
-    [AS_HELP_STRING([--enable-earlydata],[Enable Early Data handshake with wolfSSL TLS v1.3 (default: disabled)])],
+    [AS_HELP_STRING([--enable-earlydata],[Enable Early Data handshake with cI TLS v1.3 (default: disabled)])],
     [ ENABLED_TLS13_EARLY_DATA=$enableval ],
     [ ENABLED_TLS13_EARLY_DATA=no ]
     )
@@ -6334,7 +6334,7 @@ if test "$ENABLED_TLS13_EARLY_DATA" = "group"
 then
     ENABLED_TLS13_EARLY_DATA="yes"
     # Group EarlyData with ClientHello
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_EARLY_DATA_GROUP"
+    AM_CFLAGS="$AM_CFLAGS -DCI_EARLY_DATA_GROUP"
 fi
 if test "$ENABLED_TLS13_EARLY_DATA" = "yes"
 then
@@ -6348,7 +6348,7 @@ then
     fi
     if test "x$ENABLED_TLS13" = "xyes"
     then
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_EARLY_DATA"
+        AM_CFLAGS="$AM_CFLAGS -DCI_EARLY_DATA"
     fi
 fi
 
@@ -6409,17 +6409,17 @@ then
     if test "x$ENABLED_CERTGEN" = "xno"
     then
         ENABLED_CERTGEN="yes"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_CERT_GEN"
+        AM_CFLAGS="$AM_CFLAGS -DCI_CERT_GEN"
     fi
     if test "x$ENABLED_CERTREQ" = "xno"
     then
         ENABLED_CERTREQ="yes"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_CERT_REQ"
+        AM_CFLAGS="$AM_CFLAGS -DCI_CERT_REQ"
     fi
     if test "x$ENABLED_CERTEXT" = "xno"
     then
         ENABLED_CERTEXT="yes"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_CERT_EXT"
+        AM_CFLAGS="$AM_CFLAGS -DCI_CERT_EXT"
     fi
 
     # Requires PKCS7
@@ -6432,11 +6432,11 @@ then
     if test "x$ENABLED_AESCFB" = "xno"
     then
         ENABLED_AESCFB="yes"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AES_CFB"
+        AM_CFLAGS="$AM_CFLAGS -DCI_AES_CFB"
     fi
 
     # Requires public mp_
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_PUBLIC_MP"
+    AM_CFLAGS="$AM_CFLAGS -DCI_PUBLIC_MP"
 fi
 
 if test "x$ENABLED_SMIME" = "xyes"
@@ -6495,7 +6495,7 @@ AC_ARG_ENABLE([altcertchains],
 
 if test "x$ENABLED_ALT_CERT_CHAINS" = "xyes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ALT_CERT_CHAINS"
+    AM_CFLAGS="$AM_CFLAGS -DCI_ALT_CERT_CHAINS"
 fi
 
 # Small Stack - Cache on object
@@ -6507,7 +6507,7 @@ AC_ARG_ENABLE([smallstackcache],
 
 if test "x$ENABLED_SMALL_STACK_CACHE" = "xyes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SMALL_STACK_CACHE"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SMALL_STACK_CACHE"
 fi
 
 # Small Stack
@@ -6529,7 +6529,7 @@ then
 fi
 if test "x$ENABLED_SMALL_STACK" = "xyes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SMALL_STACK"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SMALL_STACK"
 fi
 
 
@@ -6563,7 +6563,7 @@ AC_ARG_ENABLE([testcert],
 
 if test "$ENABLED_TESTCERT" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_TEST_CERT"
+    AM_CFLAGS="$AM_CFLAGS -DCI_TEST_CERT"
 fi
 
 
@@ -6591,7 +6591,7 @@ then
     if test "x$ENABLED_CERTGEN" = "xno"
     then
         ENABLED_CERTGEN="yes"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_CERT_GEN"
+        AM_CFLAGS="$AM_CFLAGS -DCI_CERT_GEN"
     fi
     if test "x$ENABLED_ECC" = "xno"
     then
@@ -6608,28 +6608,28 @@ then
         ENABLED_OPENSSLEXTRA="yes"
         AM_CFLAGS="$AM_CFLAGS -DOPENSSL_EXTRA"
     fi
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_HAVE_CERT_SERVICE"
+    AM_CFLAGS="$AM_CFLAGS -DCI_HAVE_CERT_SERVICE"
 fi
 
 
-# wolfSSL JNI
+# cI JNI
 AC_ARG_ENABLE([jni],
-    [AS_HELP_STRING([--enable-jni],[Enable wolfSSL JNI (default: disabled)])],
+    [AS_HELP_STRING([--enable-jni],[Enable cI JNI (default: disabled)])],
     [ ENABLED_JNI=$enableval ],
     [ ENABLED_JNI=no ]
     )
 if test "$ENABLED_JNI" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_JNI"
+    AM_CFLAGS="$AM_CFLAGS -DCI_JNI"
     AM_CFLAGS="$AM_CFLAGS -DHAVE_EX_DATA"
     AM_CFLAGS="$AM_CFLAGS -DKEEP_PEER_CERT"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ALWAYS_VERIFY_CB"
+    AM_CFLAGS="$AM_CFLAGS -DCI_ALWAYS_VERIFY_CB"
 
     # Enable prereqs if not already enabled
     if test "x$ENABLED_DTLS" = "xno"
     then
         ENABLED_DTLS="yes"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DTLS"
+        AM_CFLAGS="$AM_CFLAGS -DCI_DTLS"
     fi
     if test "x$ENABLED_OPENSSLEXTRA" = "xno"
     then
@@ -6698,24 +6698,24 @@ then
     if test "x$ENABLED_CERTEXT" = "xno"
     then
         ENABLED_CERTEXT="yes"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_CERT_EXT"
+        AM_CFLAGS="$AM_CFLAGS -DCI_CERT_EXT"
     fi
     if test "x$ENABLED_CERTGEN" = "xno"
     then
         ENABLED_CERTGEN="yes"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_CERT_GEN"
+        AM_CFLAGS="$AM_CFLAGS -DCI_CERT_GEN"
     fi
     # wolfCrypt JNI/JCE uses keygen, enable by default here so
     # both JCE and JSSE builds can use --enable-jni
     if test "x$ENABLED_KEYGEN" = "xno"
     then
         ENABLED_KEYGEN="yes"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_KEY_GEN"
+        AM_CFLAGS="$AM_CFLAGS -DCI_KEY_GEN"
     fi
     if test "x$ENABLED_CERTREQ" = "xno"
     then
         ENABLED_CERTREQ="yes"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_CERT_REQ"
+        AM_CFLAGS="$AM_CFLAGS -DCI_CERT_REQ"
     fi
     if test "x$ENABLED_SNI" = "xno"
     then
@@ -6730,7 +6730,7 @@ then
     if test "x$ENABLED_ALT_CERT_CHAINS" = "xno"
     then
         ENABLED_ALT_CERT_CHAINS="yes"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ALT_CERT_CHAINS"
+        AM_CFLAGS="$AM_CFLAGS -DCI_ALT_CERT_CHAINS"
     fi
 
     if test "x$ENABLED_SESSIONCERTS" = "xno"
@@ -6751,11 +6751,11 @@ then
         ENABLED_OPENSSLEXTRA="yes"
         AM_CFLAGS="$AM_CFLAGS -DOPENSSL_EXTRA"
     fi
-    AM_CFLAGS="$AM_CFLAGS -DHAVE_LIGHTY -DHAVE_WOLFSSL_SSL_H=1"
+    AM_CFLAGS="$AM_CFLAGS -DHAVE_LIGHTY -DHAVE_CI_SSL_H=1"
     AM_CFLAGS="$AM_CFLAGS -DHAVE_EX_DATA"
     AM_CFLAGS="$AM_CFLAGS -DOPENSSL_ALL"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_KEY_GEN"
-    # recommended if building wolfSSL specifically for use by lighttpd
+    AM_CFLAGS="$AM_CFLAGS -DCI_KEY_GEN"
+    # recommended if building cI specifically for use by lighttpd
     if test "x$ENABLED_ALL" = "xno"; then
         AM_CFLAGS="$AM_CFLAGS -DOPENSSL_NO_SSL2 -DOPENSSL_NO_COMP"
         if test "x$ENABLED_SSLV3" = "xno"; then
@@ -6770,7 +6770,7 @@ then
             ENABLED_SINGLETHREADED="yes"
         fi
 
-        # w/ lighttpd 1.4.56 once wolfSSL updated to expose non-filesystem funcs
+        # w/ lighttpd 1.4.56 once cI updated to expose non-filesystem funcs
         #AM_CFLAGS="$AM_CFLAGS -DNO_BIO"
         #AM_CFLAGS="$AM_CFLAGS -DNO_FILESYSTEM"
         #ENABLED_FILESYSTEM=no
@@ -6779,15 +6779,15 @@ fi
 
 if test "$ENABLED_NGINX" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_NGINX -DWOLFSSL_SIGNER_DER_CERT"
+    AM_CFLAGS="$AM_CFLAGS -DCI_NGINX -DCI_SIGNER_DER_CERT"
     AM_CFLAGS="$AM_CFLAGS -DOPENSSL_COMPATIBLE_DEFAULTS"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ERROR_CODE_OPENSSL"
+    AM_CFLAGS="$AM_CFLAGS -DCI_ERROR_CODE_OPENSSL"
 fi
 
 if test "$ENABLED_HAPROXY" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_HAPROXY -DOPENSSL_COMPATIBLE_DEFAULTS"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SIGNER_DER_CERT"
+    AM_CFLAGS="$AM_CFLAGS -DCI_HAPROXY -DOPENSSL_COMPATIBLE_DEFAULTS"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SIGNER_DER_CERT"
     # --enable-all defines its own DEFAULT_MAX_CLASSIC_ASYM_KEY_BITS
     if test -z "$DEFAULT_MAX_CLASSIC_ASYM_KEY_BITS"
     then
@@ -6804,13 +6804,13 @@ then
     if test "x$ENABLED_CERTGEN" = "xno"
     then
         ENABLED_CERTGEN="yes"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_CERT_GEN"
+        AM_CFLAGS="$AM_CFLAGS -DCI_CERT_GEN"
     fi
 
     if test "x$ENABLED_CERTREQ" = "xno"
     then
         ENABLED_CERTREQ="yes"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_CERT_REQ"
+        AM_CFLAGS="$AM_CFLAGS -DCI_CERT_REQ"
     fi
 
     # Requires sessioncerts make sure on
@@ -6824,7 +6824,7 @@ then
     if test "x$ENABLED_KEYGEN" = "xno"
     then
         ENABLED_KEYGEN="yes"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_KEY_GEN"
+        AM_CFLAGS="$AM_CFLAGS -DCI_KEY_GEN"
     fi
 fi
 
@@ -6835,19 +6835,19 @@ then
     if test "x$ENABLED_AESCFB" = "xno"
     then
         ENABLED_AESCFB="yes"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AES_CFB"
+        AM_CFLAGS="$AM_CFLAGS -DCI_AES_CFB"
     fi
 
     if test "x$ENABLED_DTLS" = "xno"
     then
         ENABLED_DTLS="yes"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DTLS"
+        AM_CFLAGS="$AM_CFLAGS -DCI_DTLS"
     fi
 fi
 
 if test "$ENABLED_KRB" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_KRB -DWOLFSSL_AES_DIRECT -DWOLFSSL_DES_ECB"
+    AM_CFLAGS="$AM_CFLAGS -DCI_KRB -DCI_AES_DIRECT -DCI_DES_ECB"
     AM_CFLAGS="$AM_CFLAGS -DHAVE_EX_DATA"
 
     # Requires PKCS7
@@ -6859,12 +6859,12 @@ fi
 
 if test "$ENABLED_FFMPEG" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_FFMPEG -DOPENSSL_COMPATIBLE_DEFAULTS"
+    AM_CFLAGS="$AM_CFLAGS -DCI_FFMPEG -DOPENSSL_COMPATIBLE_DEFAULTS"
 fi
 
 if test "$ENABLED_SIGNAL" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SIGNAL -DWOLFSSL_AES_COUNTER -DWOLFSSL_AES_DIRECT"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SIGNAL -DCI_AES_COUNTER -DCI_AES_DIRECT"
     # Requires opensslextra make sure on
     if test "x$ENABLED_OPENSSLEXTRA" = "xno" && test "x$ENABLED_OPENSSLCOEXIST" = "xno"
     then
@@ -6875,9 +6875,9 @@ fi
 
 if test "$ENABLED_BIND" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_BIND -DWOLFSSL_DSA_768_MODULUS"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AES_DIRECT -DHAVE_AES_ECB -DWOLFSSL_DES_ECB"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SHA224 -DWOLFSSL_SHA384 -DWOLFSSL_SHA512"
+    AM_CFLAGS="$AM_CFLAGS -DCI_BIND -DCI_DSA_768_MODULUS"
+    AM_CFLAGS="$AM_CFLAGS -DCI_AES_DIRECT -DHAVE_AES_ECB -DCI_DES_ECB"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SHA224 -DCI_SHA384 -DCI_SHA512"
     AM_CFLAGS="$AM_CFLAGS -DOPENSSL_COMPATIBLE_DEFAULTS"
     ENABLED_SHA224="yes"
     ENABLED_SHA384="yes"
@@ -6886,15 +6886,15 @@ fi
 
 if test "$ENABLED_RSYSLOG" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_RSYSLOG -DWOLFSSL_ERROR_CODE_OPENSSL"
+    AM_CFLAGS="$AM_CFLAGS -DCI_RSYSLOG -DCI_ERROR_CODE_OPENSSL"
     AM_CFLAGS="$AM_CFLAGS -DHAVE_EX_DATA -DOPENSSL_COMPATIBLE_DEFAULTS"
 fi
 
 if test "$ENABLED_OPENVPN" = "yes"
 then
     ENABLED_SUPPORTED_CURVES="yes"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_OPENVPN -DHAVE_KEYING_MATERIAL"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DES_ECB -DHAVE_EX_DATA -DWOLFSSL_KEY_GEN"
+    AM_CFLAGS="$AM_CFLAGS -DCI_OPENVPN -DHAVE_KEYING_MATERIAL"
+    AM_CFLAGS="$AM_CFLAGS -DCI_DES_ECB -DHAVE_EX_DATA -DCI_KEY_GEN"
 fi
 
 if test "$ENABLED_HITCH" = "yes"
@@ -6922,7 +6922,7 @@ then
     if test "x$ENABLED_KEYGEN" = "xno"
     then
         ENABLED_KEYGEN="yes"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_KEY_GEN"
+        AM_CFLAGS="$AM_CFLAGS -DCI_KEY_GEN"
     fi
 
     # Requires sessioncerts make sure on
@@ -6932,26 +6932,26 @@ then
         AM_CFLAGS="$AM_CFLAGS -DSESSION_CERTS"
     fi
 
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_HITCH -DHAVE_EX_DATA -DWOLFSSL_SIGNER_DER_CERT"
-    AM_CFLAGS="$AM_CFLAGS -DOPENSSL_COMPATIBLE_DEFAULTS -DWOLFSSL_CIPHER_INTERNALNAME"
+    AM_CFLAGS="$AM_CFLAGS -DCI_HITCH -DHAVE_EX_DATA -DCI_SIGNER_DER_CERT"
+    AM_CFLAGS="$AM_CFLAGS -DOPENSSL_COMPATIBLE_DEFAULTS -DCI_CIPHER_INTERNALNAME"
 fi
 
 if test "$ENABLED_MEMCACHED" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SESSION_ID_CTX"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SESSION_ID_CTX"
     AM_CFLAGS="$AM_CFLAGS -DHAVE_EXT_CACHE -DHAVE_MEMCACHED"
 fi
 
 
 if test "$ENABLED_NGINX" = "yes"|| test "x$ENABLED_HAPROXY" = "xyes" || test "x$ENABLED_LIGHTY" = "xyes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ALWAYS_VERIFY_CB"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ALWAYS_KEEP_SNI"
+    AM_CFLAGS="$AM_CFLAGS -DCI_ALWAYS_VERIFY_CB"
+    AM_CFLAGS="$AM_CFLAGS -DCI_ALWAYS_KEEP_SNI"
     AM_CFLAGS="$AM_CFLAGS -DKEEP_OUR_CERT -DKEEP_PEER_CERT"
     AM_CFLAGS="$AM_CFLAGS -DHAVE_EXT_CACHE -DHAVE_EX_DATA"
 
     ENABLED_CERTGEN="yes"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_CERT_GEN"
+    AM_CFLAGS="$AM_CFLAGS -DCI_CERT_GEN"
 fi
 
 if (test "$ENABLED_OPENSSH" = "yes" && test "x$ENABLED_FIPS" = "xno") || \
@@ -6987,8 +6987,8 @@ then
         ENABLED_OPENSSLEXTRA="yes"
         AM_CFLAGS="$AM_CFLAGS -DOPENSSL_EXTRA -DOPENSSL_ALL"
     fi
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ASIO -DASIO_USE_WOLFSSL -DWOLFSSL_KEY_GEN"
-    AM_CFLAGS="$AM_CFLAGS -DBOOST_ASIO_USE_WOLFSSL -DHAVE_EX_DATA"
+    AM_CFLAGS="$AM_CFLAGS -DCI_ASIO -DASIO_USE_CI -DCI_KEY_GEN"
+    AM_CFLAGS="$AM_CFLAGS -DBOOST_ASIO_USE_CI -DHAVE_EX_DATA"
     AM_CFLAGS="$AM_CFLAGS -DSSL_TXT_TLSV1_2"
     AM_CFLAGS="$AM_CFLAGS -DOPENSSL_NO_SSL2 -DOPENSSL_NO_SSL3"
     if test "$ENABLED_TLSV10" = "yes"
@@ -7022,13 +7022,13 @@ then
         ENABLED_OPENSSLEXTRA="yes"
         AM_CFLAGS="$AM_CFLAGS -DOPENSSL_EXTRA -DOPENSSL_ALL"
     fi
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_APACHE_HTTPD"
+    AM_CFLAGS="$AM_CFLAGS -DCI_APACHE_HTTPD"
     AM_CFLAGS="$AM_CFLAGS -DOPENSSL_NO_SSL2 -DOPENSSL_NO_SSL3 -DOPENSSL_NO_COMP"
-    AM_CFLAGS="$AM_CFLAGS -DHAVE_EX_DATA -DWOLFSSL_SIGNER_DER_CERT"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_CERT_EXT -DWOLFSSL_CERT_GEN"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ALWAYS_KEEP_SNI"
+    AM_CFLAGS="$AM_CFLAGS -DHAVE_EX_DATA -DCI_SIGNER_DER_CERT"
+    AM_CFLAGS="$AM_CFLAGS -DCI_CERT_EXT -DCI_CERT_GEN"
+    AM_CFLAGS="$AM_CFLAGS -DCI_ALWAYS_KEEP_SNI"
     AM_CFLAGS="$AM_CFLAGS -DOPENSSL_COMPATIBLE_DEFAULTS"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_NO_OCSP_ISSUER_CHECK"
+    AM_CFLAGS="$AM_CFLAGS -DCI_NO_OCSP_ISSUER_CHECK"
 
     # Requires OCSP make sure on
     if test "x$ENABLED_OCSP" = "xno"
@@ -7061,17 +7061,17 @@ then
     if test "x$ENABLED_CERTGEN" = "xno"
     then
         ENABLED_CERTGEN="yes"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_CERT_GEN"
+        AM_CFLAGS="$AM_CFLAGS -DCI_CERT_GEN"
     fi
     if test "x$ENABLED_CERTREQ" = "xno"
     then
         ENABLED_CERTREQ="yes"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_CERT_REQ"
+        AM_CFLAGS="$AM_CFLAGS -DCI_CERT_REQ"
     fi
     if test "x$ENABLED_CERTEXT" = "xno"
     then
         ENABLED_CERTEXT="yes"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_CERT_EXT"
+        AM_CFLAGS="$AM_CFLAGS -DCI_CERT_EXT"
     fi
 
     # Requires Secure Renegotiation
@@ -7177,25 +7177,25 @@ then
     if test "x$ENABLED_CERTEXT" = "xno"
     then
         ENABLED_CERTEXT="yes"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_CERT_EXT"
+        AM_CFLAGS="$AM_CFLAGS -DCI_CERT_EXT"
     fi
 
     if test "x$ENABLED_CERTGEN" = "xno"
     then
         ENABLED_CERTGEN="yes"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_CERT_GEN"
+        AM_CFLAGS="$AM_CFLAGS -DCI_CERT_GEN"
     fi
 
     if test "x$ENABLED_KEYGEN" = "xno"
     then
         ENABLED_KEYGEN="yes"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_KEY_GEN"
+        AM_CFLAGS="$AM_CFLAGS -DCI_KEY_GEN"
     fi
 
-    AM_CFLAGS="$AM_CFLAGS -DHAVE_STUNNEL -DWOLFSSL_ALWAYS_VERIFY_CB"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ALWAYS_KEEP_SNI -DHAVE_EX_DATA"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DES_ECB -DWOLFSSL_SIGNER_DER_CERT"
-    AM_CFLAGS="$AM_CFLAGS -DOPENSSL_COMPATIBLE_DEFAULTS -DWOLFSSL_TICKET_HAVE_ID"
+    AM_CFLAGS="$AM_CFLAGS -DHAVE_STUNNEL -DCI_ALWAYS_VERIFY_CB"
+    AM_CFLAGS="$AM_CFLAGS -DCI_ALWAYS_KEEP_SNI -DHAVE_EX_DATA"
+    AM_CFLAGS="$AM_CFLAGS -DCI_DES_ECB -DCI_SIGNER_DER_CERT"
+    AM_CFLAGS="$AM_CFLAGS -DOPENSSL_COMPATIBLE_DEFAULTS -DCI_TICKET_HAVE_ID"
 fi
 
 # curl Support
@@ -7264,13 +7264,13 @@ then
     if test "x$ENABLED_ALT_CERT_CHAINS" = "xno"
     then
         ENABLED_ALT_CERT_CHAINS="yes"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ALT_CERT_CHAINS"
+        AM_CFLAGS="$AM_CFLAGS -DCI_ALT_CERT_CHAINS"
     fi
 
     if test "x$ENABLE_IP_ALT_NAME" = "xno"
     then
         ENABLE_IP_ALT_NAME="yes"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_IP_ALT_NAME"
+        AM_CFLAGS="$AM_CFLAGS -DCI_IP_ALT_NAME"
     fi
 
     if test "x$ENABLED_SESSION_TICKET" = "xno"
@@ -7282,13 +7282,13 @@ then
     # FTPS server requires pointer to session cache
     AM_CFLAGS="$AM_CFLAGS -DNO_SESSION_CACHE_REF"
 
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DES_ECB"
+    AM_CFLAGS="$AM_CFLAGS -DCI_DES_ECB"
 
     # support longer session ticket nonce
     if test "$ENABLED_TICKET_NONCE_MALLOC" = "no_implicit"
     then
         ENABLED_TICKET_NONCE_MALLOC="yes"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_TICKET_NONCE_MALLOC"
+        AM_CFLAGS="$AM_CFLAGS -DCI_TICKET_NONCE_MALLOC"
     fi
 fi
 
@@ -7343,10 +7343,10 @@ then
     if test "x$ENABLED_CERTGEN" = "xno"
     then
         ENABLED_CERTGEN="yes"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_CERT_GEN"
+        AM_CFLAGS="$AM_CFLAGS -DCI_CERT_GEN"
     fi
 
-    AM_CFLAGS="$AM_CFLAGS -DHAVE_SBLIM_SFCB -DWOLFSSL_SIGNER_DER_CERT"
+    AM_CFLAGS="$AM_CFLAGS -DHAVE_SBLIM_SFCB -DCI_SIGNER_DER_CERT"
 fi
 
 # libest Support
@@ -7358,8 +7358,8 @@ AC_ARG_ENABLE([libest],
 
 if test "$ENABLED_LIBEST" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DHAVE_EX_DATA -DHAVE_LIBEST -DWOLFSSL_ALT_NAMES"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_PSS_SALT_LEN_DISCOVER"
+    AM_CFLAGS="$AM_CFLAGS -DHAVE_EX_DATA -DHAVE_LIBEST -DCI_ALT_NAMES"
+    AM_CFLAGS="$AM_CFLAGS -DCI_PSS_SALT_LEN_DISCOVER"
 
     # Requires opensslextra and opensslall
     if test "x$ENABLED_OPENSSLALL" = "xno" && test "x$ENABLED_OPENSSLCOEXIST" = "xno"
@@ -7367,8 +7367,8 @@ then
         ENABLED_OPENSSLALL="yes"
         ENABLED_OPENSSLEXTRA="yes"
         AM_CFLAGS="$AM_CFLAGS -DOPENSSL_EXTRA -DOPENSSL_ALL"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_EITHER_SIDE -DWC_RSA_NO_PADDING"
-        AM_CFLAGS="$AM_CFLAGS -DWC_RSA_PSS -DWOLFSSL_PSS_LONG_SALT"
+        AM_CFLAGS="$AM_CFLAGS -DCI_EITHER_SIDE -DWC_RSA_NO_PADDING"
+        AM_CFLAGS="$AM_CFLAGS -DWC_RSA_PSS -DCI_PSS_LONG_SALT"
     fi
 
     # Requires OCSP
@@ -7387,17 +7387,17 @@ then
     if test "x$ENABLED_CERTGEN" = "xno"
     then
         ENABLED_CERTGEN="yes"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_CERT_GEN"
+        AM_CFLAGS="$AM_CFLAGS -DCI_CERT_GEN"
     fi
     if test "x$ENABLED_CERTREQ" = "xno"
     then
         ENABLED_CERTREQ="yes"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_CERT_REQ"
+        AM_CFLAGS="$AM_CFLAGS -DCI_CERT_REQ"
     fi
     if test "x$ENABLED_CERTEXT" = "xno"
     then
         ENABLED_CERTEXT="yes"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_CERT_EXT"
+        AM_CFLAGS="$AM_CFLAGS -DCI_CERT_EXT"
     fi
 
     # Requires CRL
@@ -7417,7 +7417,7 @@ then
     if test "x$ENABLED_KEYGEN" = "xno"
     then
         ENABLED_KEYGEN="yes"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_KEY_GEN"
+        AM_CFLAGS="$AM_CFLAGS -DCI_KEY_GEN"
     fi
 
     # Requires sessioncerts make sure on
@@ -7459,7 +7459,7 @@ fi
 
 if test "$ENABLED_ENCKEYS" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ENCRYPTED_KEYS"
+    AM_CFLAGS="$AM_CFLAGS -DCI_ENCRYPTED_KEYS"
 fi
 
 
@@ -7532,13 +7532,13 @@ then
     if test "$ENABLED_AFALG" = "yes"
     then
         # for TLS connections the intermediate hash needs to store buffer
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AFALG_HASH_KEEP"
+        AM_CFLAGS="$AM_CFLAGS -DCI_AFALG_HASH_KEEP"
     fi
 
     if test "$ENABLED_DEVCRYPTO" = "yes"
     then
         # for TLS connections the intermediate hash needs to store buffer
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DEVCRYPTO_HASH_KEEP"
+        AM_CFLAGS="$AM_CFLAGS -DCI_DEVCRYPTO_HASH_KEEP"
     fi
 fi
 
@@ -7797,7 +7797,7 @@ AS_IF([test "x$ENABLED_INTEL_QA" = "xyes" || test "x$ENABLED_INTEL_QA_SYNC" = "x
 
      QAT_FLAGS="-I$QAT_DIR/quickassist/include -I$QAT_DIR/quickassist/include/lac -I$QAT_DIR/quickassist/utilities/osal/include \
          -I$QAT_DIR/quickassist/utilities/osal/src/linux/user_space/include -I$QAT_DIR/quickassist/lookaside/access_layer/include \
-         -I$QAT_DIR/quickassist/lookaside/access_layer/src/common/include -I$srcdir/wolfssl -I$srcdir/wolfssl/wolfcrypt/port/intel \
+         -I$QAT_DIR/quickassist/lookaside/access_layer/src/common/include -I$srcdir/ci -I$srcdir/ci/wolfcrypt/port/intel \
          -I$QAT_DIR/quickassist/utilities/libusdm_drv"
      AM_CPPFLAGS="$AM_CPPFLAGS $QAT_FLAGS"
      CPPFLAGS="$AM_CPPFLAGS"
@@ -7873,7 +7873,7 @@ do
       ENABLED_SP_EC_384=yes
       ENABLED_SP_EC_521=yes
     fi
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_FAST_MODEXP"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SP_FAST_MODEXP"
     ;;
 
   yes)
@@ -8035,31 +8035,31 @@ ENABLED_SP_LINE="$ENABLE_SP"
 ENABLED_SP=no
 if test "$ENABLED_RSA" = "yes" && test "$ENABLED_SP_RSA" = "yes"; then
     ENABLED_SP=yes
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_HAVE_SP_RSA"
-    AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_HAVE_SP_RSA"
+    AM_CFLAGS="$AM_CFLAGS -DCI_HAVE_SP_RSA"
+    AM_CCASFLAGS="$AM_CCASFLAGS -DCI_HAVE_SP_RSA"
 fi
 if test "$ENABLED_DH" != "no" && test "$ENABLED_SP_DH" = "yes"; then
     ENABLED_SP=yes
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_HAVE_SP_DH"
-    AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_HAVE_SP_DH"
+    AM_CFLAGS="$AM_CFLAGS -DCI_HAVE_SP_DH"
+    AM_CCASFLAGS="$AM_CCASFLAGS -DCI_HAVE_SP_DH"
 fi
 if test "$ENABLED_SP_RSA" = "yes" || test "$ENABLED_SP_DH" = "yes"; then
     if test "$ENABLED_SP_FF_2048" = "no"; then
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_NO_2048"
-        AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_SP_NO_2048"
+        AM_CFLAGS="$AM_CFLAGS -DCI_SP_NO_2048"
+        AM_CCASFLAGS="$AM_CCASFLAGS -DCI_SP_NO_2048"
     fi
     if test "$ENABLED_SP_FF_3072" = "no"; then
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_NO_3072"
-        AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_SP_NO_3072"
+        AM_CFLAGS="$AM_CFLAGS -DCI_SP_NO_3072"
+        AM_CCASFLAGS="$AM_CCASFLAGS -DCI_SP_NO_3072"
     fi
     if test "$ENABLED_SP_FF_4096" = "yes"; then
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_4096"
-        AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_SP_4096"
+        AM_CFLAGS="$AM_CFLAGS -DCI_SP_4096"
+        AM_CCASFLAGS="$AM_CCASFLAGS -DCI_SP_4096"
     fi
 
     case $host_cpu in
     *x86_64* | *aarch64* | *amd64*)
-      AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_LARGE_CODE"
+      AM_CFLAGS="$AM_CFLAGS -DCI_SP_LARGE_CODE"
       ;;
     *)
       ;;
@@ -8067,44 +8067,44 @@ if test "$ENABLED_SP_RSA" = "yes" || test "$ENABLED_SP_DH" = "yes"; then
 fi
 if test "$ENABLED_ECC" != "no" && test "$ENABLED_SP_ECC" = "yes"; then
     ENABLED_SP=yes
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_HAVE_SP_ECC"
-    AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_HAVE_SP_ECC"
+    AM_CFLAGS="$AM_CFLAGS -DCI_HAVE_SP_ECC"
+    AM_CCASFLAGS="$AM_CCASFLAGS -DCI_HAVE_SP_ECC"
     if test "$ENABLED_SP_EC_256" = "no"; then
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_NO_256"
-        AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_SP_NO_256"
+        AM_CFLAGS="$AM_CFLAGS -DCI_SP_NO_256"
+        AM_CCASFLAGS="$AM_CCASFLAGS -DCI_SP_NO_256"
     fi
     if test "$ENABLED_SP_EC_384" = "yes"; then
-        AM_CFLAGS="$AM_CFLAGS -DHAVE_ECC384 -DWOLFSSL_SP_384"
-        AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_SP_384"
+        AM_CFLAGS="$AM_CFLAGS -DHAVE_ECC384 -DCI_SP_384"
+        AM_CCASFLAGS="$AM_CCASFLAGS -DCI_SP_384"
     fi
     if test "$ENABLED_SP_EC_521" = "yes"; then
-        AM_CFLAGS="$AM_CFLAGS -DHAVE_ECC521 -DWOLFSSL_SP_521"
-        AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_SP_521"
+        AM_CFLAGS="$AM_CFLAGS -DHAVE_ECC521 -DCI_SP_521"
+        AM_CCASFLAGS="$AM_CCASFLAGS -DCI_SP_521"
     fi
     if test "$ENABLED_SP_SAKKE_1024" = "yes"; then
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_1024"
-        AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_SP_1024"
+        AM_CFLAGS="$AM_CFLAGS -DCI_SP_1024"
+        AM_CCASFLAGS="$AM_CCASFLAGS -DCI_SP_1024"
     fi
     if test "$ENABLED_SP_SM2" = "yes"; then
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_SM2"
-        AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_SP_SM2"
+        AM_CFLAGS="$AM_CFLAGS -DCI_SP_SM2"
+        AM_CCASFLAGS="$AM_CCASFLAGS -DCI_SP_SM2"
     fi
 fi
 if test "$ENABLED_SP_SMALL" = "yes"; then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_SMALL"
-    AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_SP_SMALL"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SP_SMALL"
+    AM_CCASFLAGS="$AM_CCASFLAGS -DCI_SP_SMALL"
 fi
 if test "$ENABLED_SP_SMALL_STACK" = "yes"; then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_SMALL_STACK"
-    AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_SP_SMALL_STACK"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SP_SMALL_STACK"
+    AM_CCASFLAGS="$AM_CCASFLAGS -DCI_SP_SMALL_STACK"
 fi
 if test "$ENABLED_SP_NO_MALLOC" = "yes"; then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_NO_MALLOC"
-    AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_SP_NO_MALLOC"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SP_NO_MALLOC"
+    AM_CCASFLAGS="$AM_CCASFLAGS -DCI_SP_NO_MALLOC"
 fi
 if test "$ENABLED_SP_NONBLOCK" = "yes"; then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_NONBLOCK"
-    AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_SP_NONBLOCK"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SP_NONBLOCK"
+    AM_CCASFLAGS="$AM_CCASFLAGS -DCI_SP_NONBLOCK"
 fi
 
 if test "$ENABLED_SP_MATH" = "yes"; then
@@ -8144,14 +8144,14 @@ do
   small)
     ENABLED_SP_MATH_ALL="yes"
     ENABLED_SP_SMALL="yes"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_SMALL"
-    AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_SP_SMALL"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SP_SMALL"
+    AM_CCASFLAGS="$AM_CCASFLAGS -DCI_SP_SMALL"
     ;;
   huge)
     ENABLED_SP_MATH_ALL="yes"
     ENABLED_FASTHUGEMATH="yes"
     AM_CFLAGS="$AM_CFLAGS $OPTIMIZE_HUGE_CFLAGS"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_INT_LARGE_COMBA"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SP_INT_LARGE_COMBA"
     ;;
   256 | 384 | 521 | 1024 | 2048 | 3072 | 4096)
     if test -z "$DEFAULT_MAX_CLASSIC_ASYM_KEY_BITS" -o "$DEFAULT_MAX_CLASSIC_ASYM_KEY_BITS" -lt "$v"
@@ -8161,11 +8161,11 @@ do
     ENABLED_SP_MATH_ALL="yes"
     ;;
   nomalloc)
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_NO_MALLOC"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SP_NO_MALLOC"
     ENABLED_SP_MATH_ALL="yes"
     ;;
   neg)
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_INT_NEGATIVE"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SP_INT_NEGATIVE"
     ENABLED_SP_MATH_ALL="yes"
     ;;
   *)
@@ -8184,54 +8184,54 @@ if test "$ENABLED_SP_MATH_ALL" = "yes" && test "$ENABLED_ASM" != "no"; then
   ENABLED_FASTMATH="no"
   ENABLED_SLOWMATH="no"
 
-  AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_MATH_ALL"
+  AM_CFLAGS="$AM_CFLAGS -DCI_SP_MATH_ALL"
 
   case $host_cpu in
   *x86_64* | *amd64*)
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_X86_64"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SP_X86_64"
     ;;
   *x86*)
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_X86"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SP_X86"
     ;;
   *aarch64*)
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_ARM64 -DWOLFSSL_AARCH64_BUILD"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SP_ARM64 -DCI_AARCH64_BUILD"
     ;;
   *arm*)
     if test "$host_alias" = "thumb" || test "$ARM_TARGET" = "thumb"; then
-      AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_ARM_THUMB"
+      AM_CFLAGS="$AM_CFLAGS -DCI_SP_ARM_THUMB"
     else
       if test "$host_alias" = "cortex" || test "$ARM_TARGET" = "cortex"; then
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_ARM_CORTEX_M"
+        AM_CFLAGS="$AM_CFLAGS -DCI_SP_ARM_CORTEX_M"
       else
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_ARM32"
+        AM_CFLAGS="$AM_CFLAGS -DCI_SP_ARM32"
       fi
     fi
     ;;
   *ppc64* | *powerpc64*)
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_PPC64"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SP_PPC64"
     ;;
   *ppc* | *powerpc*)
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_PPC"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SP_PPC"
     ;;
   *mips64*)
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_MIPS64"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SP_MIPS64"
     ;;
   *mips*)
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_MIPS"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SP_MIPS"
     ;;
   *riscv32*)
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_RISCV32"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SP_RISCV32"
     ;;
   *riscv64*)
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_RISCV64"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SP_RISCV64"
     ;;
   *s390x*)
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_S390X"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SP_S390X"
     ;;
   esac
 
   if test "$ENABLED_FIPS" != "no" || test "$SELFTEST_VERSION" != "none"; then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_INT_NEGATIVE"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SP_INT_NEGATIVE"
   fi
 fi
 
@@ -8244,60 +8244,60 @@ if test "$ENABLED_SP_ASM" = "yes" && test "$ENABLED_SP" = "yes"; then
     AC_MSG_ERROR([Assembly code turned off])
   fi
 
-  AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_ASM"
-  AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_SP_ASM"
+  AM_CFLAGS="$AM_CFLAGS -DCI_SP_ASM"
+  AM_CCASFLAGS="$AM_CCASFLAGS -DCI_SP_ASM"
   case $host_cpu in
   *aarch64*)
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_ARM64_ASM"
-    AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_SP_ARM64_ASM"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SP_ARM64_ASM"
+    AM_CCASFLAGS="$AM_CCASFLAGS -DCI_SP_ARM64_ASM"
     ENABLED_SP_ARM64_ASM=yes
     ;;
   *armv7a* | *armv7l*)
     if test "$ENABLED_ARMASM" = "no"; then
-      AM_CPPFLAGS="$AM_CPPFLAGS -march=armv7-a -mfpu=neon -DWOLFSSL_ARM_ARCH=7 -marm"
+      AM_CPPFLAGS="$AM_CPPFLAGS -march=armv7-a -mfpu=neon -DCI_ARM_ARCH=7 -marm"
     fi
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_ARM32_ASM"
-    AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_SP_ARM32_ASM"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SP_ARM32_ASM"
+    AM_CCASFLAGS="$AM_CCASFLAGS -DCI_SP_ARM32_ASM"
     ENABLED_SP_ARM32_ASM=yes
     ;;
   *cortex* | *armv7m*)
     if test "$ENABLED_ARMASM" = "no"; then
-        AM_CPPFLAGS="$AM_CPPFLAGS -march=armv7-r -D__thumb__ -DWOLFSSL_ARM_ARCH=7"
+        AM_CPPFLAGS="$AM_CPPFLAGS -march=armv7-r -D__thumb__ -DCI_ARM_ARCH=7"
     fi
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_ARM_CORTEX_M_ASM"
-    AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_SP_ARM_CORTEX_M_ASM"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SP_ARM_CORTEX_M_ASM"
+    AM_CCASFLAGS="$AM_CCASFLAGS -DCI_SP_ARM_CORTEX_M_ASM"
     ENABLED_SP_ARM_CORTEX_ASM=yes
     ;;
   *armv6*)
     if test "$ENABLED_ARMASM" = "no"; then
-      AM_CPPFLAGS="$AM_CPPFLAGS -march=armv6 -DWOLFSSL_ARM_ARCH=6"
+      AM_CPPFLAGS="$AM_CPPFLAGS -march=armv6 -DCI_ARM_ARCH=6"
     fi
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_ARM32_ASM"
-    AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_SP_ARM32_ASM"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SP_ARM32_ASM"
+    AM_CCASFLAGS="$AM_CCASFLAGS -DCI_SP_ARM32_ASM"
     ENABLED_SP_ARM32_ASM=yes
     ;;
   *armv4*)
     if test "$ENABLED_ARMASM" = "no"; then
-      AM_CPPFLAGS="$AM_CPPFLAGS -march=armv4 -DWOLFSSL_ARM_ARCH=4"
+      AM_CPPFLAGS="$AM_CPPFLAGS -march=armv4 -DCI_ARM_ARCH=4"
     fi
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_ARM32_ASM"
-    AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_SP_ARM32_ASM"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SP_ARM32_ASM"
+    AM_CCASFLAGS="$AM_CCASFLAGS -DCI_SP_ARM32_ASM"
     ENABLED_SP_ARM32_ASM=yes
     ;;
   *arm*)
     if test "$host_alias" = "thumb" || test "$ARM_TARGET" = "thumb"; then
-      AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_ARM_THUMB_ASM"
-      AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_SP_ARM_THUMB_ASM"
+      AM_CFLAGS="$AM_CFLAGS -DCI_SP_ARM_THUMB_ASM"
+      AM_CCASFLAGS="$AM_CCASFLAGS -DCI_SP_ARM_THUMB_ASM"
       ENABLED_SP_ARM_THUMB_ASM=yes
     else
-      AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_ARM32_ASM"
-      AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_SP_ARM32_ASM"
+      AM_CFLAGS="$AM_CFLAGS -DCI_SP_ARM32_ASM"
+      AM_CCASFLAGS="$AM_CCASFLAGS -DCI_SP_ARM32_ASM"
       ENABLED_SP_ARM32_ASM=yes
     fi
     ;;
   *x86_64* | *amd64*)
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_X86_64_ASM"
-    AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_SP_X86_64_ASM"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SP_X86_64_ASM"
+    AM_CCASFLAGS="$AM_CCASFLAGS -DCI_SP_X86_64_ASM"
     ENABLED_SP_X86_64_ASM=yes
     ;;
   *)
@@ -8309,7 +8309,7 @@ fi
 
 
 if test "$ENABLED_SP_MATH" = "yes"; then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_MATH"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SP_MATH"
 fi
 
 ################################################################################
@@ -8332,11 +8332,11 @@ do
     ;;
   small|lean)
     ENABLED_STATICMEMORY=yes
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_STATIC_MEMORY_LEAN"
+    AM_CFLAGS="$AM_CFLAGS -DCI_STATIC_MEMORY_LEAN"
     ;;
   debug)
     ENABLED_STATICMEMORY=yes
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_STATIC_MEMORY_DEBUG_CALLBACK"
+    AM_CFLAGS="$AM_CFLAGS -DCI_STATIC_MEMORY_DEBUG_CALLBACK"
     ;;
   *)
     AC_MSG_ERROR([Invalid choice for staticmemory.])
@@ -8346,7 +8346,7 @@ done
 
 if test "x$ENABLED_STATICMEMORY" = "xyes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_STATIC_MEMORY"
+    AM_CFLAGS="$AM_CFLAGS -DCI_STATIC_MEMORY"
 
     if test "x$ENABLED_HEAPMATH" = "xyes"
     then
@@ -8354,7 +8354,7 @@ then
     fi
     if test "$ENABLED_LOWRESOURCE" = "yes" && test "$ENABLED_RSA" = "no"
     then
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_STATIC_MEMORY_SMALL"
+        AM_CFLAGS="$AM_CFLAGS -DCI_STATIC_MEMORY_SMALL"
     fi
 fi
 
@@ -8372,7 +8372,7 @@ then
     if test "x$ENABLED_AESCTR" != "xyes"
     then
         # These flags are already implied by --enable-aesctr
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AES_COUNTER -DWOLFSSL_AES_DIRECT"
+        AM_CFLAGS="$AM_CFLAGS -DCI_AES_COUNTER -DCI_AES_DIRECT"
     fi
     if test "x$ENABLED_AESGCM" != "xyes" && test "x$ENABLED_AESGCM" != "xno"
     then
@@ -8436,26 +8436,26 @@ AC_ARG_ENABLE([asynccrypt-sw],
     )
 if test "$ENABLED_ASYNCCRYPT_SW" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ASYNC_CRYPT_SW"
+    AM_CFLAGS="$AM_CFLAGS -DCI_ASYNC_CRYPT_SW"
     ENABLED_ASYNCCRYPT=yes
 fi
 
 if test "$ENABLED_ASYNCCRYPT" = "yes"
 then
     AC_MSG_NOTICE([Enabling asynchronous support])
-    if ! test -f ${srcdir}/wolfcrypt/src/async.c || ! test -f ${srcdir}/wolfssl/wolfcrypt/async.h
+    if ! test -f ${srcdir}/wolfcrypt/src/async.c || ! test -f ${srcdir}/ci/wolfcrypt/async.h
     then
-        AC_MSG_ERROR([--enable-asynccrypt requested, but WOLFSSL_ASYNC_CRYPT source files are missing.])
+        AC_MSG_ERROR([--enable-asynccrypt requested, but CI_ASYNC_CRYPT source files are missing.])
     fi
 
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ASYNC_CRYPT -DHAVE_WOLF_EVENT -DHAVE_WOLF_BIGINT -DWOLFSSL_NO_HASH_RAW"
+    AM_CFLAGS="$AM_CFLAGS -DCI_ASYNC_CRYPT -DHAVE_WOLF_EVENT -DHAVE_WOLF_BIGINT -DCI_NO_HASH_RAW"
 
     # If no async backend (hardware or software) has been explicitly enabled,
     # use the software backend for testing.
     if test "x$ENABLED_CAVIUM" != "xyes" && test "x$ENABLED_INTEL_QA" != "xyes" && test "x$ENABLED_CRYPTOCB" != "xyes" && test "x$ENABLED_PKCALLBACKS" != "xyes" && test "x$ENABLED_ASYNCCRYPT_SW" != "xyes"
     then
         AC_MSG_NOTICE([Enabling asynchronous software simulator])
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ASYNC_CRYPT_SW"
+        AM_CFLAGS="$AM_CFLAGS -DCI_ASYNC_CRYPT_SW"
         ENABLED_ASYNCCRYPT_SW=yes
     fi
 fi
@@ -8499,7 +8499,7 @@ AC_ARG_ENABLE([autosar],
 
 if test "$ENABLED_AUTOSAR" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AUTOSAR"
+    AM_CFLAGS="$AM_CFLAGS -DCI_AUTOSAR"
 fi
 
 
@@ -8513,11 +8513,11 @@ AC_ARG_ENABLE([sessionexport],
 if test "$ENABLED_SESSIONEXPORT" = "yes" ||
    test "$ENABLED_SESSIONEXPORT" = "nopeer"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SESSION_EXPORT"
+    AM_CFLAGS="$AM_CFLAGS -DCI_SESSION_EXPORT"
 
     if test "$ENABLED_SESSIONEXPORT" = "nopeer"
     then
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SESSION_EXPORT_NOPEER"
+        AM_CFLAGS="$AM_CFLAGS -DCI_SESSION_EXPORT_NOPEER"
     fi
 fi
 
@@ -8530,7 +8530,7 @@ fi
 
 if test "$ENABLED_AESKEYWRAP" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DHAVE_AES_KEYWRAP -DWOLFSSL_AES_DIRECT"
+    AM_CFLAGS="$AM_CFLAGS -DHAVE_AES_KEYWRAP -DCI_AES_DIRECT"
 fi
 
 
@@ -8557,12 +8557,12 @@ AC_ARG_ENABLE([memtest],
 
 if test "x$ENABLED_MEMTEST" != "xno"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_TRACK_MEMORY -DWOLFSSL_DEBUG_MEMORY"
+    AM_CFLAGS="$AM_CFLAGS -DCI_TRACK_MEMORY -DCI_DEBUG_MEMORY"
 fi
 
 if test "x$ENABLED_MEMTEST" = "xfail"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_FORCE_MALLOC_FAIL_TEST"
+    AM_CFLAGS="$AM_CFLAGS -DCI_FORCE_MALLOC_FAIL_TEST"
 fi
 
 # Enable hash flags support
@@ -8575,7 +8575,7 @@ AC_ARG_ENABLE([hashflags],
 
 if test "x$ENABLED_HASHFLAGS" != "xno"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_HASH_FLAGS"
+    AM_CFLAGS="$AM_CFLAGS -DCI_HASH_FLAGS"
 fi
 
 # Support for enabling setting default DH parameters in TLS
@@ -8676,7 +8676,7 @@ fi
 # Library Suffix
 LIBSUFFIX=""
 AC_ARG_WITH([libsuffix],
-    [AS_HELP_STRING([--with-libsuffix=SUFFIX],[Library artifact SUFFIX, ie libwolfsslSUFFIX.so])],
+    [AS_HELP_STRING([--with-libsuffix=SUFFIX],[Library artifact SUFFIX, ie libciSUFFIX.so])],
     [
         if test "x$withval" != "xno" ; then
             LIBSUFFIX=$withval
@@ -8763,7 +8763,7 @@ AC_ARG_ENABLE([rpk],
 
 # check if should run the trusted peer certs test
 # (for now checking both C_FLAGS and C_EXTRA_FLAGS)
-AS_CASE(["$CFLAGS $CPPFLAGS"],[*'WOLFSSL_TRUST_PEER_CERT'*],[ENABLED_TRUSTED_PEER_CERT=yes])
+AS_CASE(["$CFLAGS $CPPFLAGS"],[*'CI_TRUST_PEER_CERT'*],[ENABLED_TRUSTED_PEER_CERT=yes])
 
 # Allows disabling the OPENSSL_COMPATIBLE_DEFAULTS macro
 AC_ARG_ENABLE([openssl-compatible-defaults],
@@ -8778,14 +8778,14 @@ if test "x$FOUND_OPENSSL_COMPATIBLE_DEFAULTS" = "xyes"
 then
     if test "x$ENABLED_OPENSSL_COMPATIBLE_DEFAULTS" = "xyes"
     then
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_TRUST_PEER_CERT"
+        AM_CFLAGS="$AM_CFLAGS -DCI_TRUST_PEER_CERT"
         AM_CFLAGS="$AM_CFLAGS -DNO_SESSION_CACHE_REF"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_TLS13_NO_PEEK_HANDSHAKE_DONE"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ALT_CERT_CHAINS"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_PRIORITIZE_PSK"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_CHECK_ALERT_ON_ERR"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_TICKET_HAVE_ID"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_NO_OCSP_ISSUER_CHECK"
+        AM_CFLAGS="$AM_CFLAGS -DCI_TLS13_NO_PEEK_HANDSHAKE_DONE"
+        AM_CFLAGS="$AM_CFLAGS -DCI_ALT_CERT_CHAINS"
+        AM_CFLAGS="$AM_CFLAGS -DCI_PRIORITIZE_PSK"
+        AM_CFLAGS="$AM_CFLAGS -DCI_CHECK_ALERT_ON_ERR"
+        AM_CFLAGS="$AM_CFLAGS -DCI_TICKET_HAVE_ID"
+        AM_CFLAGS="$AM_CFLAGS -DCI_NO_OCSP_ISSUER_CHECK"
         ENABLED_TRUSTED_PEER_CERT=yes
     else
         CFLAGS=$(printf "%s" "$CFLAGS" | sed 's/-DOPENSSL_COMPATIBLE_DEFAULTS//g')
@@ -8810,10 +8810,10 @@ for v in $AM_CFLAGS
 do
   case $v in
 -DHAVE_FFDHE_2048 | -DTFM_TIMING_RESISTANT | -DECC_TIMING_RESISTANT | \
--DWC_RSA_BLINDING | -DHAVE_AESGCM | -DWOLFSSL_SHA512 | -DWOLFSSL_SHA384 | \
+-DWC_RSA_BLINDING | -DHAVE_AESGCM | -DCI_SHA512 | -DCI_SHA384 | \
 -DHAVE_ECC | -DTFM_ECC256 | -DECC_SHAMIR | -DHAVE_TLS_EXTENSIONS | \
 -DHAVE_SUPPORTED_CURVES | -DHAVE_EXTENDED_MASTER | -DUSE_FAST_MATH | \
--DWOLFSSL_SHA3)
+-DCI_SHA3)
     AS_ECHO(["ignoring $v"])
     ;;
   *)
@@ -8874,7 +8874,7 @@ then
                 LDFLAGS="$LDFLAGS -framework CoreFoundation -framework Security"
                 AS_IF([test "$ac_cv_header_Security_SecTrustSettings_h" != "yes"],
                 [
-                  AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_APPLE_NATIVE_CERT_VALIDATION"
+                  AM_CFLAGS="$AM_CFLAGS -DCI_APPLE_NATIVE_CERT_VALIDATION"
                 ])
             ],
             [
@@ -8947,7 +8947,7 @@ then
     # Uses alt name
     ENABLED_ALTNAMES="yes"
 
-    AM_CFLAGS="$AM_CFLAGS -DHAVE_OID_ENCODING -DWOLFSSL_NO_ASN_STRICT"
+    AM_CFLAGS="$AM_CFLAGS -DHAVE_OID_ENCODING -DCI_NO_ASN_STRICT"
 
 fi
 
@@ -9124,28 +9124,28 @@ AS_IF([test "x$ENABLED_ASN" = "xno"],
       [AM_CFLAGS="$AM_CFLAGS -DNO_ASN"])
 
 AS_IF([test "x$ENABLED_SYS_CA_CERTS" = "xyes"],
-      [AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SYS_CA_CERTS"])
+      [AM_CFLAGS="$AM_CFLAGS -DCI_SYS_CA_CERTS"])
 
 AS_IF([test "x$ENABLED_DUAL_ALG_CERTS" = "xyes"],
-      [AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DUAL_ALG_CERTS"])
+      [AM_CFLAGS="$AM_CFLAGS -DCI_DUAL_ALG_CERTS"])
 
 AS_IF([test "x$ENABLED_RPK" = "xyes"],
       [AM_CFLAGS="$AM_CFLAGS -DHAVE_RPK"])
 
 AS_IF([test "x$ENABLED_ALTNAMES" = "xyes"],
-      [AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ALT_NAMES"])
+      [AM_CFLAGS="$AM_CFLAGS -DCI_ALT_NAMES"])
 
 AS_IF([test "x$ENABLED_KEYGEN" = "xyes"],
-      [AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_KEY_GEN"])
+      [AM_CFLAGS="$AM_CFLAGS -DCI_KEY_GEN"])
 
 AS_IF([test "x$ENABLED_CERTREQ" = "xyes"],
-      [AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_CERT_REQ"])
+      [AM_CFLAGS="$AM_CFLAGS -DCI_CERT_REQ"])
 
 AS_IF([test "x$ENABLED_CERTGEN" = "xyes"],
-      [AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_CERT_GEN"])
+      [AM_CFLAGS="$AM_CFLAGS -DCI_CERT_GEN"])
 
 AS_IF([test "x$ENABLED_CERTEXT" = "xyes"],
-      [AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_CERT_EXT"])
+      [AM_CFLAGS="$AM_CFLAGS -DCI_CERT_EXT"])
 
 AS_IF([test "x$ENABLED_ED25519" = "xyes"],
       [AM_CFLAGS="$AM_CFLAGS -DHAVE_ED25519"])
@@ -9159,16 +9159,16 @@ AS_IF([test "x$ENABLED_OCSP" = "xyes"],
       [AM_CFLAGS="$AM_CFLAGS -DHAVE_OCSP"])
 
 AS_IF([test "x$ENABLED_STRONGSWAN" = "xyes"],
-      [AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DES_ECB -DWOLFSSL_LOG_PRINTF -DWOLFSSL_PUBLIC_MP -DHAVE_EX_DATA"])
+      [AM_CFLAGS="$AM_CFLAGS -DCI_DES_ECB -DCI_LOG_PRINTF -DCI_PUBLIC_MP -DHAVE_EX_DATA"])
 
-AS_IF([test "x$ENABLED_OPENLDAP" = "xyes"], [AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SIGNER_DER_CERT"])
+AS_IF([test "x$ENABLED_OPENLDAP" = "xyes"], [AM_CFLAGS="$AM_CFLAGS -DCI_SIGNER_DER_CERT"])
 
 AS_IF([test "x$ENABLED_MOSQUITTO" = "xyes"], [AM_CFLAGS="$AM_CFLAGS -DHAVE_EX_DATA"])
 
 if test "$ENABLED_ED25519_STREAM" != "no" && test "$ENABLED_SE050" != "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ED25519_STREAMING_VERIFY"
-    AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_ED25519_STREAMING_VERIFY"
+    AM_CFLAGS="$AM_CFLAGS -DCI_ED25519_STREAMING_VERIFY"
+    AM_CCASFLAGS="$AM_CCASFLAGS -DCI_ED25519_STREAMING_VERIFY"
 fi
 
 if test "$ENABLED_ERROR_QUEUE" = "no" || test "$ENABLED_JNI" = "yes"
@@ -9177,12 +9177,12 @@ then
 fi
 
 AS_IF([test "x$ENABLED_OPENSSLALL" = "xyes"],
-      [AM_CFLAGS="$AM_CFLAGS -DOPENSSL_ALL -DWOLFSSL_EITHER_SIDE -DWC_RSA_NO_PADDING -DWC_RSA_PSS -DWOLFSSL_PSS_LONG_SALT -DWOLFSSL_TICKET_HAVE_ID -DWOLFSSL_ERROR_CODE_OPENSSL -DWOLFSSL_CERT_NAME_ALL"])
+      [AM_CFLAGS="$AM_CFLAGS -DOPENSSL_ALL -DCI_EITHER_SIDE -DWC_RSA_NO_PADDING -DWC_RSA_PSS -DCI_PSS_LONG_SALT -DCI_TICKET_HAVE_ID -DCI_ERROR_CODE_OPENSSL -DCI_CERT_NAME_ALL"])
 
-AS_IF([test "x$ENABLED_AESSIV" = "xyes"], [AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AES_SIV"])
+AS_IF([test "x$ENABLED_AESSIV" = "xyes"], [AM_CFLAGS="$AM_CFLAGS -DCI_AES_SIV"])
 
 AS_IF([test "x$ENABLED_AESCTR" = "xyes" && test "x$ENABLED_FORTRESS" != "xyes"],
-      [AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AES_COUNTER -DWOLFSSL_AES_DIRECT"])
+      [AM_CFLAGS="$AM_CFLAGS -DCI_AES_COUNTER -DCI_AES_DIRECT"])
 
 if test "$ENABLED_MD5" = "no"
 then
@@ -9190,7 +9190,7 @@ then
 fi
 
 AS_IF([test "x$ENABLED_AESBS" = "xyes" && test "x$ENABLED_ARMASM" = "xyes"],
-      [AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AES_DIRECT"])
+      [AM_CFLAGS="$AM_CFLAGS -DCI_AES_DIRECT"])
 
 if test "$ENABLED_HMAC" = "no"
 then
@@ -9214,28 +9214,28 @@ then
     if test "x$ENABLED_KEYGEN" = "xno"
     then
         ENABLED_KEYGEN="yes"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_KEY_GEN"
+        AM_CFLAGS="$AM_CFLAGS -DCI_KEY_GEN"
     fi
     if test "x$ENABLED_CERTGEN" = "xno"
     then
         ENABLED_CERTGEN="yes"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_CERT_GEN"
+        AM_CFLAGS="$AM_CFLAGS -DCI_CERT_GEN"
     fi
     if test "x$ENABLED_CERTREQ" = "xno"
     then
         ENABLED_CERTREQ="yes"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_CERT_REQ"
+        AM_CFLAGS="$AM_CFLAGS -DCI_CERT_REQ"
     fi
     if test "x$ENABLED_CERTEXT" = "xno"
     then
         ENABLED_CERTEXT="yes"
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_CERT_EXT"
+        AM_CFLAGS="$AM_CFLAGS -DCI_CERT_EXT"
     fi
     if test "x$ENABLED_PKCS7" = "xno"
     then
         ENABLED_PKCS7="yes"
     fi
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_HAVE_WOLFSCEP"
+    AM_CFLAGS="$AM_CFLAGS -DCI_HAVE_WOLFSCEP"
 fi
 
 if test "x$ENABLED_PKCS7" = "xyes"
@@ -9245,7 +9245,7 @@ then
     if test "x$ENABLED_AESKEYWRAP" = "xno"
     then
         ENABLED_AESKEYWRAP="yes"
-        AM_CFLAGS="$AM_CFLAGS -DHAVE_AES_KEYWRAP -DWOLFSSL_AES_DIRECT"
+        AM_CFLAGS="$AM_CFLAGS -DHAVE_AES_KEYWRAP -DCI_AES_DIRECT"
     fi
     if test "x$ENABLED_X963KDF" = "xno" && test "$ENABLED_ECC" != "no"
     then
@@ -9313,8 +9313,8 @@ then
     then
         AC_MSG_ERROR([AES-GCM streaming enabled but AES-GCM is disabled])
     else
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AESGCM_STREAM"
-        AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_AESGCM_STREAM"
+        AM_CFLAGS="$AM_CFLAGS -DCI_AESGCM_STREAM"
+        AM_CCASFLAGS="$AM_CCASFLAGS -DCI_AESGCM_STREAM"
     fi
 fi
 
@@ -9324,14 +9324,14 @@ then
     then
         AC_MSG_ERROR([AES-XTS streaming enabled but AES-XTS is disabled])
     else
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AESXTS_STREAM"
-        AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_AESXTS_STREAM"
+        AM_CFLAGS="$AM_CFLAGS -DCI_AESXTS_STREAM"
+        AM_CCASFLAGS="$AM_CCASFLAGS -DCI_AESXTS_STREAM"
     fi
 fi
 
 if test "$ENABLED_IOTSAFE" != "no"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_IOTSAFE"
+    AM_CFLAGS="$AM_CFLAGS -DCI_IOTSAFE"
     ENABLED_IOTSAFE=yes
 fi
 
@@ -9344,9 +9344,9 @@ fi
 if test "x$ENABLED_WOLFENGINE" = "xyes"
 then
     AM_CFLAGS="$AM_CFLAGS -DHAVE_AES_ECB"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_AES_DIRECT"
+    AM_CFLAGS="$AM_CFLAGS -DCI_AES_DIRECT"
     AM_CFLAGS="$AM_CFLAGS -DWC_RSA_NO_PADDING"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_PUBLIC_MP"
+    AM_CFLAGS="$AM_CFLAGS -DCI_PUBLIC_MP"
 fi
 
 if test "$ENABLED_WOLFENGINE" = "yes" && test "$ENABLED_FIPS" != "no"
@@ -9358,12 +9358,12 @@ fi
 
 if test "$ENABLED_WOLFENGINE" = "yes" && test "$FIPS_VERSION" != "v2"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_PSS_LONG_SALT"
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_PSS_SALT_LEN_DISCOVER"
+    AM_CFLAGS="$AM_CFLAGS -DCI_PSS_LONG_SALT"
+    AM_CFLAGS="$AM_CFLAGS -DCI_PSS_SALT_LEN_DISCOVER"
 fi
 
 AS_IF([test "x$ENABLED_MAXSTRENGTH" = "xyes"],
-      [AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_MAX_STRENGTH -DWOLFSSL_CIPHER_TEXT_CHECK"])
+      [AM_CFLAGS="$AM_CFLAGS -DCI_MAX_STRENGTH -DCI_CIPHER_TEXT_CHECK"])
 
 AS_IF([test "x$ENABLED_MAXSTRENGTH" = "xyes" && \
        test "x$ENABLED_OLD_TLS" = "xyes"],
@@ -9375,19 +9375,19 @@ AS_IF([test "x$ENABLED_MAXSTRENGTH" = "xyes" && \
       [AC_MSG_ERROR([Cannot use Max Strength and SSLv3 at the same time.])])
 
 AS_IF([test "x$ENABLED_SCTP" = "xyes"],
-      [AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SCTP"])
+      [AM_CFLAGS="$AM_CFLAGS -DCI_SCTP"])
 
 AS_IF([test "x$ENABLED_SRTP" = "xyes"],
-      [AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SRTP"])
+      [AM_CFLAGS="$AM_CFLAGS -DCI_SRTP"])
 
 AS_IF([test "x$ENABLED_MCAST" = "xyes"],
-      [AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_MULTICAST"])
+      [AM_CFLAGS="$AM_CFLAGS -DCI_MULTICAST"])
 
-# WOLFSSL_AFALG does not support SHA224 yet
+# CI_AFALG does not support SHA224 yet
 AS_IF([(test "x$ENABLED_AFALG" = "xyes") && (test "x$ENABLED_SHA224" = "xyes")],
       [AC_MSG_ERROR([--enable-sha224 with --enable-afalg not yet supported])])
 
-# WOLFSSL_DEVCRYPTO does not support SHA224 yet
+# CI_DEVCRYPTO does not support SHA224 yet
 AS_IF([(test "x$ENABLED_DEVCRYPTO" = "xyes") && \
        (test "x$ENABLED_CAAM" = "xno") && \
        (test "x$ENABLED_SHA224" = "xyes")],
@@ -9398,7 +9398,7 @@ AS_IF([(test "x$ENABLED_DTLS" = "xno") && \
         (test "x$ENABLED_SCTP" = "xyes" || test "x$ENABLED_MCAST" = "xyes" || \
          test "x$ENABLED_SRTP" = "xyes" || \
          test "x$ENABLED_STRONGSWAN" = "xyes")],
-      [AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_DTLS"
+      [AM_CFLAGS="$AM_CFLAGS -DCI_DTLS"
        ENABLED_DTLS=yes])
 
 # Multicast requires the null cipher
@@ -9411,7 +9411,7 @@ AS_IF([test "x$ENABLED_NULL_CIPHER" = "xno" && \
 # This will let you know if you enabled wolfSSH but have any of the prereqs
 # disabled. Some of these options, disabling them adds things to the FLAGS and
 # you need to check and add items in two places depending on the option.
-AS_IF([test "x$ENABLED_WOLFSSH" = "xyes"],[AS_IF([test "x$ENABLED_WPAS" = "xno"],[AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_PUBLIC_MP"])])
+AS_IF([test "x$ENABLED_WOLFSSH" = "xyes"],[AS_IF([test "x$ENABLED_WPAS" = "xno"],[AM_CFLAGS="$AM_CFLAGS -DCI_PUBLIC_MP"])])
 
 if test "x$ENABLED_OPENSSLCOEXIST" = "xyes"; then
     if test "x$ENABLED_OPENSSLALL" = "xyes"; then
@@ -9427,7 +9427,7 @@ then
     AC_MSG_ERROR([WOLFSSH requires HMAC.])
 fi
 
-AS_IF([test "x$ENABLED_WOLFSSH" = "xyes"],[AM_CPPFLAGS="$AM_CPPFLAGS -DWOLFSSL_WOLFSSH"])
+AS_IF([test "x$ENABLED_WOLFSSH" = "xyes"],[AM_CPPFLAGS="$AM_CPPFLAGS -DCI_WOLFSSH"])
 
 # only allow secure renegotiation info with TLSV12 and ASN
 if test "x$ENABLED_ASN" = "xno" || \
@@ -9450,7 +9450,7 @@ fi
 # Deprecated Algorithm Handling
 if test "$ENABLED_ARC4" = "yes"
 then
-    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_ALLOW_RC4"
+    AM_CFLAGS="$AM_CFLAGS -DCI_ALLOW_RC4"
 fi
 
 
@@ -9465,10 +9465,10 @@ fi
 # USER SETTINGS
 if test "x$ENABLED_USERSETTINGS" = "xyes"
 then
-    # Replace all options and just use WOLFSSL_USER_SETTINGS and
-    # WOLFSSL_USER_SETTINGS_ASM.
-    AM_CFLAGS="-DWOLFSSL_USER_SETTINGS -DWOLFSSL_USER_SETTINGS_ASM"
-    AM_CCASFLAGS="$AM_CCASFLAGS -DWOLFSSL_USER_SETTINGS -DWOLFSSL_USER_SETTINGS_ASM"
+    # Replace all options and just use CI_USER_SETTINGS and
+    # CI_USER_SETTINGS_ASM.
+    AM_CFLAGS="-DCI_USER_SETTINGS -DCI_USER_SETTINGS_ASM"
+    AM_CCASFLAGS="$AM_CCASFLAGS -DCI_USER_SETTINGS -DCI_USER_SETTINGS_ASM"
 
     # Generate assembly-safe user_settings_asm.h (just preprocessor directives
     # from user_settings.h).
@@ -9503,7 +9503,7 @@ then
                 if test "$ENABLED_FASTHUGEMATH" = "yes"
                 then
                     AM_CFLAGS="$AM_CFLAGS $OPTIMIZE_HUGE_CFLAGS"
-                    AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_SP_INT_LARGE_COMBA"
+                    AM_CFLAGS="$AM_CFLAGS -DCI_SP_INT_LARGE_COMBA"
                 fi
             else
                 AM_CFLAGS="$AM_CFLAGS $OPTIMIZE_CFLAGS"
@@ -9535,7 +9535,7 @@ case $host_os in
         LIB_ADD="$LIB_ADD -lcrypt32"
         if test "$enable_shared" = "yes"
         then
-            AC_DEFINE([WOLFSSL_DLL], [1], [Use __declspec(dllexport) when building library])
+            AC_DEFINE([CI_DLL], [1], [Use __declspec(dllexport) when building library])
             if test "$enable_static" = "yes"
             then
                 MINGW_LIB_WARNING="yes"
@@ -9545,7 +9545,7 @@ esac
 
 if test "$enable_shared" = "no"; then
     if test "$enable_static" = "yes"; then
-        AM_CFLAGS="$AM_CFLAGS -DWOLFSSL_TEST_STATIC_BUILD"
+        AM_CFLAGS="$AM_CFLAGS -DCI_TEST_STATIC_BUILD"
     fi
 fi
 
@@ -9826,9 +9826,9 @@ AC_SUBST([LIBM])
 # FINAL
 AC_CONFIG_FILES([stamp-h], [echo timestamp > stamp-h])
 AC_CONFIG_FILES([Makefile
-        wolfssl/version.h
-        wolfssl/options.h
-        support/wolfssl.pc
+        ci/version.h
+        ci/options.h
+        support/ci.pc
         debian/control
         debian/changelog
         rpm/spec
@@ -9844,11 +9844,11 @@ AC_DEFUN([AX_OUT_OF_TREE_FILE],[
   AC_CONFIG_COMMANDS([$1], [test ! -f $srcdir/$1 && >> $srcdir/$1])
 ])
 
-AX_OUT_OF_TREE_FILE([wolfssl/wolfcrypt/async.h])
-AX_OUT_OF_TREE_FILE([wolfssl/wolfcrypt/fips.h])
-AX_OUT_OF_TREE_FILE([wolfssl/wolfcrypt/port/cavium/cavium_nitrox.h])
-AX_OUT_OF_TREE_FILE([wolfssl/wolfcrypt/port/intel/quickassist.h])
-AX_OUT_OF_TREE_FILE([wolfssl/wolfcrypt/port/intel/quickassist_mem.h])
+AX_OUT_OF_TREE_FILE([ci/wolfcrypt/async.h])
+AX_OUT_OF_TREE_FILE([ci/wolfcrypt/fips.h])
+AX_OUT_OF_TREE_FILE([ci/wolfcrypt/port/cavium/cavium_nitrox.h])
+AX_OUT_OF_TREE_FILE([ci/wolfcrypt/port/intel/quickassist.h])
+AX_OUT_OF_TREE_FILE([ci/wolfcrypt/port/intel/quickassist_mem.h])
 
 AC_OUTPUT
 
@@ -9873,8 +9873,8 @@ if test "$ENABLED_REPRODUCIBLE_BUILD" != "yes"
 then
     ESCAPED_ARGS=$(echo "$ac_configure_args" | sed 's/\\/\\\\/g;s/\"/\\\"/g')
     ESCAPED_GLOBAL_CFLAGS=$(echo "$CPPFLAGS $AM_CPPFLAGS $CFLAGS $AM_CFLAGS" | sed 's/\\/\\\\/g;s/\"/\\\"/g')
-    echo "#define LIBWOLFSSL_CONFIGURE_ARGS \"$ESCAPED_ARGS\"" > "${output_objdir}/.build_params" &&
-        echo "#define LIBWOLFSSL_GLOBAL_CFLAGS \"$ESCAPED_GLOBAL_CFLAGS\" LIBWOLFSSL_GLOBAL_EXTRA_CFLAGS" >> "${output_objdir}/.build_params" ||
+    echo "#define LIBCI_CONFIGURE_ARGS \"$ESCAPED_ARGS\"" > "${output_objdir}/.build_params" &&
+        echo "#define LIBCI_GLOBAL_CFLAGS \"$ESCAPED_GLOBAL_CFLAGS\" LIBCI_GLOBAL_EXTRA_CFLAGS" >> "${output_objdir}/.build_params" ||
         AC_MSG_ERROR([Couldn't create ${output_objdir}/.build_params.])
 else
     rm -f "${output_objdir}/.build_params"
@@ -9884,21 +9884,21 @@ fi
 AC_MSG_NOTICE([---])
 AC_MSG_NOTICE([Generating user options header...])
 
-OPTION_FILE="wolfssl/options.h"
+OPTION_FILE="ci/options.h"
 rm -f $OPTION_FILE
 
-echo "/* wolfssl options.h" > $OPTION_FILE
+echo "/* ci options.h" > $OPTION_FILE
 echo " * generated from configure options" >> $OPTION_FILE
 echo " *" >> $OPTION_FILE
-echo " * Copyright (C) 2006-2024 wolfSSL Inc." >> $OPTION_FILE
+echo " * Copyright (C) 2006-2024 cI Inc." >> $OPTION_FILE
 echo " *" >> $OPTION_FILE
-echo " * This file is part of wolfSSL. (formerly known as CyaSSL)" >> $OPTION_FILE
+echo " * This file is part of cI. (formerly known as CyaSSL)" >> $OPTION_FILE
 echo " *" >> $OPTION_FILE
 echo " */" >> $OPTION_FILE
 
 echo "" >> $OPTION_FILE
-echo "#ifndef WOLFSSL_OPTIONS_H" >> $OPTION_FILE
-echo "#define WOLFSSL_OPTIONS_H" >> $OPTION_FILE
+echo "#ifndef CI_OPTIONS_H" >> $OPTION_FILE
+echo "#define CI_OPTIONS_H" >> $OPTION_FILE
 echo "" >> $OPTION_FILE
 echo "" >> $OPTION_FILE
 echo "#ifdef __cplusplus" >> $OPTION_FILE
@@ -9935,7 +9935,7 @@ for option in $AM_CPPFLAGS $CPPFLAGS $AM_CFLAGS $CFLAGS; do
         ignoresys=$(echo "$noequalsign" | grep '^_.*')
         if test -n "$ignoresys"
         then
-            echo "#ifndef WOLFSSL_OPTIONS_IGNORE_SYS" >> $OPTION_FILE
+            echo "#ifndef CI_OPTIONS_IGNORE_SYS" >> $OPTION_FILE
         fi
 
         # note need to use both autotools-style [] quoting and shell-style ''
@@ -9970,7 +9970,7 @@ echo "}" >> $OPTION_FILE
 echo "#endif" >> $OPTION_FILE
 echo "" >> $OPTION_FILE
 echo "" >> $OPTION_FILE
-echo "#endif /* WOLFSSL_OPTIONS_H */" >> $OPTION_FILE
+echo "#endif /* CI_OPTIONS_H */" >> $OPTION_FILE
 echo "" >> $OPTION_FILE
 
 if test "$ENABLED_DEBUG_TRACE_ERRCODES" = "yes"
@@ -9988,7 +9988,7 @@ then
     fi
     build_pwd="$(pwd)"
     cd "$srcdir"
-    openssl_headers=$(echo wolfssl/openssl/*.h)
+    openssl_headers=$(echo ci/openssl/*.h)
     cd "$build_pwd"
     for header in $openssl_headers
     do
@@ -10168,14 +10168,14 @@ echo "   * CURVE448:                   $ENABLED_CURVE448"
 echo "   * ED448:                      $ENABLED_ED448"
 echo "   * ED448 streaming:            $ENABLED_ED448_STREAM"
 echo "   * LMS:                        $ENABLED_LMS"
-echo "   * LMS wolfSSL impl:           $ENABLED_WC_LMS"
+echo "   * LMS cI impl:           $ENABLED_WC_LMS"
 echo "   * XMSS:                       $ENABLED_XMSS"
-echo "   * XMSS wolfSSL impl:          $ENABLED_WC_XMSS"
+echo "   * XMSS cI impl:          $ENABLED_WC_XMSS"
 if test "$ENABLED_LIBXMSS" = "yes"; then
 echo "   * XMSS_ROOT:                  $XMSS_ROOT"
 fi
 echo "   * KYBER:                      $ENABLED_KYBER"
-echo "   * KYBER wolfSSL impl:         $ENABLED_WC_KYBER"
+echo "   * KYBER cI impl:         $ENABLED_WC_KYBER"
 echo "   * DILITHIUM:                  $ENABLED_DILITHIUM"
 echo "   * ECCSI                       $ENABLED_ECCSI"
 echo "   * SAKKE                       $ENABLED_SAKKE"
@@ -10321,7 +10321,7 @@ fi # $silent != yes
 
 if test "$ENABLED_ASYNCCRYPT" = "yes" && ! test -s $srcdir/wolfcrypt/src/async.c
 then
-    AC_MSG_WARN([Make sure real async files are loaded. Contact wolfSSL for details on using the asynccrypt option.])
+    AC_MSG_WARN([Make sure real async files are loaded. Contact cI for details on using the asynccrypt option.])
 fi
 
 # MinGW static vs shared library
@@ -10332,7 +10332,7 @@ fi
 #
 # The following warning is displayed here because if not using "contemporary GNU
 # tools" there is the possibility of export/import issues.
-# wolfSSL uses __declspec(dllexport) and "contemporary GNU tools" handle the
+# cI uses __declspec(dllexport) and "contemporary GNU tools" handle the
 # case where both static and shared libraries are built.
 #
 # More can be found about the MinGW linker at

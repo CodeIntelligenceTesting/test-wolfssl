@@ -1,15 +1,15 @@
 /* thumb2-sha256-asm
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -19,34 +19,34 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1335, USA
  */
 
-/* Generated using (from wolfssl):
+/* Generated using (from ci):
  *   cd ../scripts
- *   ruby ./sha2/sha256.rb thumb2 ../wolfssl/wolfcrypt/src/port/arm/thumb2-sha256-asm.c
+ *   ruby ./sha2/sha256.rb thumb2 ../ci/wolfcrypt/src/port/arm/thumb2-sha256-asm.c
  */
 
 #ifdef HAVE_CONFIG_H
     #include <config.h>
 #endif /* HAVE_CONFIG_H */
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/error-crypt.h>
 
-#ifdef WOLFSSL_ARMASM
+#ifdef CI_ARMASM
 #if !defined(__aarch64__) && defined(__thumb__)
-#ifdef WOLFSSL_ARMASM_INLINE
+#ifdef CI_ARMASM_INLINE
 
 #ifdef __IAR_SYSTEMS_ICC__
 #define __asm__        asm
 #define __volatile__   volatile
-#define WOLFSSL_NO_VAR_ASSIGN_REG
+#define CI_NO_VAR_ASSIGN_REG
 #endif /* __IAR_SYSTEMS_ICC__ */
 #ifdef __KEIL__
 #define __asm__        __asm
 #define __volatile__   volatile
 #endif /* __KEIL__ */
 #ifndef NO_SHA256
-#include <wolfssl/wolfcrypt/sha256.h>
+#include <ci/wolfcrypt/sha256.h>
 
-#ifdef WOLFSSL_ARMASM_NO_NEON
+#ifdef CI_ARMASM_NO_NEON
 XALIGNED(16) static const uint32_t L_SHA256_transform_len_k[] = {
     0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5,
     0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
@@ -67,18 +67,18 @@ XALIGNED(16) static const uint32_t L_SHA256_transform_len_k[] = {
 };
 
 void Transform_Sha256_Len(wc_Sha256* sha256, const byte* data, word32 len);
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 void Transform_Sha256_Len(wc_Sha256* sha256_p, const byte* data_p, word32 len_p)
 #else
 void Transform_Sha256_Len(wc_Sha256* sha256, const byte* data, word32 len)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register wc_Sha256* sha256 __asm__ ("r0") = (wc_Sha256*)sha256_p;
     register const byte* data __asm__ ("r1") = (const byte*)data_p;
     register word32 len __asm__ ("r2") = (word32)len_p;
     register uint32_t* L_SHA256_transform_len_k_c __asm__ ("r3") = (uint32_t*)&L_SHA256_transform_len_k;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0xc0\n\t"
@@ -1460,7 +1460,7 @@ void Transform_Sha256_Len(wc_Sha256* sha256, const byte* data, word32 len)
         "BNE.W	L_SHA256_transform_len_begin_%=\n\t"
 #endif
         "ADD	sp, sp, #0xc0\n\t"
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
         : [sha256] "+r" (sha256), [data] "+r" (data), [len] "+r" (len),
           [L_SHA256_transform_len_k] "+r" (L_SHA256_transform_len_k_c)
         :
@@ -1469,12 +1469,12 @@ void Transform_Sha256_Len(wc_Sha256* sha256, const byte* data, word32 len)
         : [sha256] "+r" (sha256), [data] "+r" (data), [len] "+r" (len)
         : [L_SHA256_transform_len_k] "r" (L_SHA256_transform_len_k)
         : "memory", "r4", "r5", "r6", "r7", "r8", "r9", "r10", "r11", "r12", "cc"
-#endif /* WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* CI_NO_VAR_ASSIGN_REG */
     );
 }
 
-#endif /* WOLFSSL_ARMASM_NO_NEON */
+#endif /* CI_ARMASM_NO_NEON */
 #endif /* !NO_SHA256 */
 #endif /* !__aarch64__ && __thumb__ */
-#endif /* WOLFSSL_ARMASM */
-#endif /* WOLFSSL_ARMASM_INLINE */
+#endif /* CI_ARMASM */
+#endif /* CI_ARMASM_INLINE */

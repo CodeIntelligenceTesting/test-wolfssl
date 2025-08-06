@@ -1,13 +1,13 @@
-# Notes on the wolfssl-fips project
+# Notes on the ci-fips project
 
 First, if you did not get the FIPS files with your archive, you must contact
-wolfSSL to obtain them.
+cI to obtain them.
 
-The IDE/WIN10/wolfssl-fips.sln solution is for the FIPS 140-3 certificate or later.
+The IDE/WIN10/ci-fips.sln solution is for the FIPS 140-3 certificate or later.
 
-# Building the wolfssl-fips project
+# Building the ci-fips project
 
-The wolfCrypt FIPS library for Windows is a part of the wolfSSL library. It
+The wolfCrypt FIPS library for Windows is a part of the cI library. It
 must be built as a static library, for the moment.
 
 The library project is built with Whole Program Optimization disabled. This is
@@ -52,17 +52,17 @@ The default build options should be the proper default set of options:
  * HAVE_FIPS_VERSION=5
  * HAVE_FIPS_VERSION_MINOR=1 (Also for FIPS Ready)
  * HAVE_THREAD_LS
- * WOLFSSL_KEY_GEN
+ * CI_KEY_GEN
  * HAVE_AESGCM
  * HAVE_HASHDRBG
- * WOLFSSL_SHA384
- * WOLFSSL_SHA512
+ * CI_SHA384
+ * CI_SHA512
  * NO_PSK
  * NO_RC4
  * NO_DSA
  * NO_MD4
- * WOLFSSL_SHA224
- * WOLFSSL_SHA3
+ * CI_SHA224
+ * CI_SHA3
  * WC_RSA_PSS
  * WC_RSA_NO_PADDING
  * HAVE_ECC
@@ -70,28 +70,28 @@ The default build options should be the proper default set of options:
  * HAVE_ECC_CDH
  * ECC_TIMING_RESISTANT
  * TFM_TIMING_RESISTANT
- * WOLFSSL_AES_COUNTER
- * WOLFSSL_AES_DIRECT
+ * CI_AES_COUNTER
+ * CI_AES_DIRECT
  * HAVE_AES_ECB
  * HAVE_AESCCM
- * WOLFSSL_CMAC
+ * CI_CMAC
  * HAVE_HKDF
- * WOLFSSL_VALIDATE_ECC_IMPORT
- * WOLFSSL_VALIDATE_FFC_IMPORT
+ * CI_VALIDATE_ECC_IMPORT
+ * CI_VALIDATE_FFC_IMPORT
  * HAVE_FFDHE_Q
  * NO_DES
  * NO_DES3
  * NO_MD5
  * NO_OLD_TLS
- * WOLFSSL_TLS13
+ * CI_TLS13
  * HAVE_TLS_EXTENSIONS
  * HAVE_SUPPORTED_CURVES
  * GCM_TABLE_4BIT
- * WOLFSSL_NO_SHAKE256
- * WOLFSSL_VALIDATE_ECC_KEYGEN
- * WOLFSSL_ECDSA_SET_K
- * WOLFSSL_WOLFSSH
- * WOLFSSL_PUBLIC_MP
+ * CI_NO_SHAKE256
+ * CI_VALIDATE_ECC_KEYGEN
+ * CI_ECDSA_SET_K
+ * CI_WOLFSSH
+ * CI_PUBLIC_MP
  * WC_RNG_SEED_CB
  * TFM_ECC256
  * ECC_USER_CURVES
@@ -112,7 +112,7 @@ FIPS mode.
 
 Additionally one may enable:
 
- * WOLFSSL_AESNI
+ * CI_AESNI
  * OPENSSL_EXTRA
 
 These settings are defined in IDE/WIN10/user_settings.h.

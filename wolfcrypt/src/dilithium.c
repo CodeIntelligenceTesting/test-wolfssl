@@ -1,15 +1,15 @@
 /* dilithium.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -27,58 +27,58 @@
  *
  * HAVE_DILITHIUM                                             Default: OFF
  *   Enables the code in this file to be compiled.
- * WOLFSSL_WC_DILITHIUM                                       Default: OFF
- *   Compiles the wolfSSL implementation of dilithium.
+ * CI_WC_DILITHIUM                                       Default: OFF
+ *   Compiles the cI implementation of dilithium.
  *
- * WOLFSSL_NO_ML_DSA_44                                       Default: OFF
+ * CI_NO_ML_DSA_44                                       Default: OFF
  *   Does not compile in parameter set ML-DSA-44 and any code specific to that
  *   parameter set.
- * WOLFSSL_NO_ML_DSA_65                                       Default: OFF
+ * CI_NO_ML_DSA_65                                       Default: OFF
  *   Does not compile in parameter set ML-DSA-65 and any code specific to that
  *   parameter set.
- * WOLFSSL_NO_ML_DSA_87                                       Default: OFF
+ * CI_NO_ML_DSA_87                                       Default: OFF
  *   Does not compile in parameter set ML-DSA-87 and any code specific to that
  *   parameter set.
  *
- * WOLFSSL_DILITHIUM_NO_LARGE_CODE                            Default: OFF
+ * CI_DILITHIUM_NO_LARGE_CODE                            Default: OFF
  *   Compiles smaller, fast code with speed trade-off.
- * WOLFSSL_DILITHIUM_SMALL                                    Default: OFF
+ * CI_DILITHIUM_SMALL                                    Default: OFF
  *   Compiles to small code size with a speed trade-off.
- * WOLFSSL_DILITHIUM_VERIFY_ONLY                              Default: OFF
+ * CI_DILITHIUM_VERIFY_ONLY                              Default: OFF
  *   Compiles in only the verification and public key operations.
- * WOLFSSL_DILITHIUM_VERIFY_SMALL_MEM                         Default: OFF
+ * CI_DILITHIUM_VERIFY_SMALL_MEM                         Default: OFF
  *   Compiles verification implementation that uses smaller amounts of memory.
- * WOLFSSL_DILITHIUM_VERIFY_NO_MALLOC                         Default: OFF
- *   Only works with WOLFSSL_DILITHIUM_VERIFY_SMALL_MEM.
+ * CI_DILITHIUM_VERIFY_NO_MALLOC                         Default: OFF
+ *   Only works with CI_DILITHIUM_VERIFY_SMALL_MEM.
  *   Don't allocate memory with XMALLOC. Memory is pinned against key.
- * WOLFSSL_DILITHIUM_ASSIGN_KEY                               Default: OFF
+ * CI_DILITHIUM_ASSIGN_KEY                               Default: OFF
  *   Key data is assigned into Dilithium key rather than copied.
  *   Life of key data passed in is tightly coupled to life of Dilithium key.
  *   Cannot be used when make key is enabled.
- * WOLFSSL_DILITHIUM_SIGN_SMALL_MEM                           Default: OFF
+ * CI_DILITHIUM_SIGN_SMALL_MEM                           Default: OFF
  *   Compiles signature implementation that uses smaller amounts of memory but
  *   is considerably slower.
- * WOLFSSL_DILITHIUM_SIGN_SMALL_MEM_PRECALC                   Default: OFF
+ * CI_DILITHIUM_SIGN_SMALL_MEM_PRECALC                   Default: OFF
  *   Compiles signature implementation that uses smaller amounts of memory but
  *   is considerably slower. Allocates vectors and decodes private key data
  *   into them upfront.
- * WOLFSSL_DILITHIUM_SIGN_SMALL_MEM_PRECALC_A                 Default: OFF
+ * CI_DILITHIUM_SIGN_SMALL_MEM_PRECALC_A                 Default: OFF
  *   Compiles signature implementation that uses smaller amounts of memory but
  *   is slower. Allocates matrix A and calculates it upfront.
- * WOLFSSL_DILITHIUM_MAKE_KEY_SMALL_MEM                       Default: OFF
+ * CI_DILITHIUM_MAKE_KEY_SMALL_MEM                       Default: OFF
  *   Compiles key generation implementation that uses smaller amounts of memory
  *   but is slower.
- * WOLFSSL_DILITHIUM_SMALL_MEM_POLY64                         Default: OFF
+ * CI_DILITHIUM_SMALL_MEM_POLY64                         Default: OFF
  *   Compiles the small memory implementations to use a 64-bit polynomial.
  *   Uses 2KB of memory but is slighlty quicker (2.75-7%).
  *
- * WOLFSSL_DILITHIUM_ALIGNMENT                                Default: 8
+ * CI_DILITHIUM_ALIGNMENT                                Default: 8
  *   Use to indicate whether loading and storing of words needs to be aligned.
- *   Default is to use WOLFSSL_GENERAL_ALIGNMENT - should be 4 on some ARM CPUs.
+ *   Default is to use CI_GENERAL_ALIGNMENT - should be 4 on some ARM CPUs.
  *   Set this value explicitly if specific Dilithium implementation alignment is
  *   needed.
  *
- * WOLFSSL_DILITHIUM_NO_ASN1                                  Default: OFF
+ * CI_DILITHIUM_NO_ASN1                                  Default: OFF
  *   Disables any ASN.1 encoding or decoding code.
  *
  * WC_DILITHIUM_CACHE_MATRIX_A                                Default: OFF
@@ -97,13 +97,13 @@
  *   maximumal sizes for the configured parameters.
  *   Useful in low dynamic memory situations.
  *
- * WOLFSSL_DILITHIUM_SIGN_CHECK_Y                             Default: OFF
+ * CI_DILITHIUM_SIGN_CHECK_Y                             Default: OFF
  *   Check vector y is in required range as an early check on valid vector z.
  *   Falsely reports invalid in approximately 1-2% of checks.
  *   All valid reports are true.
  *   Fast fail gives faster signing times on average.
  *   DO NOT enable this if implementation must be conformant to FIPS 204.
- * WOLFSSL_DILITHIUM_SIGN_CHECK_W0                            Default: OFF
+ * CI_DILITHIUM_SIGN_CHECK_W0                            Default: OFF
  *   Check vector w0 is in required range as an early check on valid vector r0.
  *   Falsely reports invalid in approximately 3-5% of checks.
  *   All valid reports are true.
@@ -133,10 +133,10 @@
 #endif
 
 /* in case user set HAVE_PQC there */
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#ifndef WOLFSSL_DILITHIUM_NO_ASN1
-#include <wolfssl/wolfcrypt/asn.h>
+#ifndef CI_DILITHIUM_NO_ASN1
+#include <ci/wolfcrypt/asn.h>
 #endif
 
 #if defined(HAVE_DILITHIUM)
@@ -145,29 +145,29 @@
 #include <oqs/oqs.h>
 #endif
 
-#include <wolfssl/wolfcrypt/dilithium.h>
-#include <wolfssl/wolfcrypt/sha3.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/dilithium.h>
+#include <ci/wolfcrypt/sha3.h>
+#include <ci/wolfcrypt/error-crypt.h>
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
-#if defined(WOLFSSL_DILITHIUM_SIGN_SMALL_MEM_PRECALC) && \
-        !defined(WOLFSSL_DILITHIUM_SIGN_SMALL_MEM)
-    #define WOLFSSL_DILITHIUM_SIGN_SMALL_MEM
+#if defined(CI_DILITHIUM_SIGN_SMALL_MEM_PRECALC) && \
+        !defined(CI_DILITHIUM_SIGN_SMALL_MEM)
+    #define CI_DILITHIUM_SIGN_SMALL_MEM
 #endif
-#if defined(WOLFSSL_DILITHIUM_SIGN_SMALL_MEM_PRECALC_A) && \
-        !defined(WOLFSSL_DILITHIUM_SIGN_SMALL_MEM)
-    #define WOLFSSL_DILITHIUM_SIGN_SMALL_MEM
-    #ifdef WOLFSSL_DILITHIUM_SIGN_SMALL_MEM_PRECALC
+#if defined(CI_DILITHIUM_SIGN_SMALL_MEM_PRECALC_A) && \
+        !defined(CI_DILITHIUM_SIGN_SMALL_MEM)
+    #define CI_DILITHIUM_SIGN_SMALL_MEM
+    #ifdef CI_DILITHIUM_SIGN_SMALL_MEM_PRECALC
         #error "PRECALC and PRECALC_A is equivalent to non small mem"
     #endif
 #endif
 
-#ifdef WOLFSSL_WC_DILITHIUM
+#ifdef CI_WC_DILITHIUM
 
 #ifdef DEBUG_DILITHIUM
 void print_polys(const char* name, const sword32* a, int d1, int d2);
@@ -203,13 +203,13 @@ void print_data(const char* name, const byte* d, int len)
 }
 #endif
 
-#if defined(WOLFSSL_NO_ML_DSA_44) && defined(WOLFSSL_NO_ML_DSA_65) && \
-    defined(WOLFSSL_NO_ML_DSA_87)
+#if defined(CI_NO_ML_DSA_44) && defined(CI_NO_ML_DSA_65) && \
+    defined(CI_NO_ML_DSA_87)
     #error "No Dilithium parameters chosen"
 #endif
 
-#if defined(WOLFSSL_DILITHIUM_ASSIGN_KEY) && \
-    !defined(WOLFSSL_DILITHIUM_NO_MAKE_KEY)
+#if defined(CI_DILITHIUM_ASSIGN_KEY) && \
+    !defined(CI_DILITHIUM_NO_MAKE_KEY)
     #error "Cannot use assign key when making keys"
 #endif
 
@@ -249,7 +249,7 @@ void print_data(const char* name, const byte* d, int len)
 
 /* The ML-DSA parameters sets. */
 static const wc_dilithium_params dilithium_params[] = {
-#ifndef WOLFSSL_NO_ML_DSA_44
+#ifndef CI_NO_ML_DSA_44
     { WC_ML_DSA_44, PARAMS_ML_DSA_44_K, PARAMS_ML_DSA_44_L,
       PARAMS_ML_DSA_44_ETA, PARAMS_ML_DSA_44_ETA_BITS,
       PARAMS_ML_DSA_44_TAU, PARAMS_ML_DSA_44_BETA, PARAMS_ML_DSA_44_OMEGA,
@@ -261,7 +261,7 @@ static const wc_dilithium_params dilithium_params[] = {
       PARAMS_ML_DSA_44_Z_ENC_SIZE,
       PARAMS_ML_DSA_44_PK_SIZE, PARAMS_ML_DSA_44_SIG_SIZE },
 #endif
-#ifndef WOLFSSL_NO_ML_DSA_65
+#ifndef CI_NO_ML_DSA_65
     { WC_ML_DSA_65, PARAMS_ML_DSA_65_K, PARAMS_ML_DSA_65_L,
       PARAMS_ML_DSA_65_ETA, PARAMS_ML_DSA_65_ETA_BITS,
       PARAMS_ML_DSA_65_TAU, PARAMS_ML_DSA_65_BETA, PARAMS_ML_DSA_65_OMEGA,
@@ -273,7 +273,7 @@ static const wc_dilithium_params dilithium_params[] = {
       PARAMS_ML_DSA_65_Z_ENC_SIZE,
       PARAMS_ML_DSA_65_PK_SIZE, PARAMS_ML_DSA_65_SIG_SIZE },
 #endif
-#ifndef WOLFSSL_NO_ML_DSA_87
+#ifndef CI_NO_ML_DSA_87
     { WC_ML_DSA_87, PARAMS_ML_DSA_87_K, PARAMS_ML_DSA_87_L,
       PARAMS_ML_DSA_87_ETA, PARAMS_ML_DSA_87_ETA_BITS,
       PARAMS_ML_DSA_87_TAU, PARAMS_ML_DSA_87_BETA, PARAMS_ML_DSA_87_OMEGA,
@@ -347,7 +347,7 @@ static int dilithium_shake256(wc_Shake* shake256, const byte* data,
     return ret;
 }
 
-#if !defined(WOLFSSL_DILITHIUM_NO_SIGN) || !defined(WOLFSSL_DILITHIUM_NO_VERIFY)
+#if !defined(CI_DILITHIUM_NO_SIGN) || !defined(CI_DILITHIUM_NO_VERIFY)
 /* 256-bit hash using SHAKE-256.
  *
  * FIPS 204. 8.3: H(v,d) <- SHAKE256(v,d)
@@ -387,7 +387,7 @@ static int dilithium_hash256(wc_Shake* shake256, const byte* data1,
 }
 #endif
 
-#ifndef WOLFSSL_DILITHIUM_SMALL
+#ifndef CI_DILITHIUM_SMALL
 /* 128-bit hash using SHAKE-128.
  *
  * FIPS 204. 8.3: H128(v,d) <- SHAKE128(v,d)
@@ -418,11 +418,11 @@ static int dilithium_squeeze128(wc_Shake* shake128, const byte* in,
 
     return ret;
 }
-#endif /* WOLFSSL_DILITHIUM_SMALL */
+#endif /* CI_DILITHIUM_SMALL */
 
-#if !defined(WOLFSSL_DILITHIUM_NO_SIGN) || \
-    (!defined(WOLFSSL_DILITHIUM_SMALL) && \
-     !defined(WOLFSSL_DILITHIUM_NO_MAKE_KEY))
+#if !defined(CI_DILITHIUM_NO_SIGN) || \
+    (!defined(CI_DILITHIUM_SMALL) && \
+     !defined(CI_DILITHIUM_NO_MAKE_KEY))
 /* 256-bit hash using SHAKE-256.
  *
  * FIPS 204. 8.3: H(v,d) <- SHAKE256(v,d)
@@ -460,7 +460,7 @@ static int dilithium_squeeze256(wc_Shake* shake256, const byte* in,
  * Encode/Decode operations
  ******************************************************************************/
 
-#ifndef WOLFSSL_DILITHIUM_NO_MAKE_KEY
+#ifndef CI_DILITHIUM_NO_MAKE_KEY
 /* Encode vector of polynomials with range -ETA..ETA.
  *
  * FIPS 204. 8.2: Algorithm 18 skEncode(rho, K, tr, s1, s2, t0)
@@ -497,7 +497,7 @@ static void dilthium_vec_encode_eta_bits(const sword32* s, byte d, byte eta,
     unsigned int i;
     unsigned int j;
 
-#if !defined(WOLFSSL_NO_ML_DSA_44) || !defined(WOLFSSL_NO_ML_DSA_87)
+#if !defined(CI_NO_ML_DSA_44) || !defined(CI_NO_ML_DSA_87)
     /* -2..2 */
     if (eta == DILITHIUM_ETA_2) {
         /* Setp 2 or 5: For each polynomial of vector. */
@@ -529,11 +529,11 @@ static void dilthium_vec_encode_eta_bits(const sword32* s, byte d, byte eta,
     }
     else
 #endif
-#ifndef WOLFSSL_NO_ML_DSA_65
+#ifndef CI_NO_ML_DSA_65
     /* -4..4 */
     if (eta == DILITHIUM_ETA_4) {
         for (i = 0; i < d; i++) {
-        #ifdef WOLFSSL_DILITHIUM_SMALL
+        #ifdef CI_DILITHIUM_SMALL
             /* Step 3 or 6.
              * 4 bits to encode each number.
              * 2 numbers become 1 bytes. (2 * 4 bits = 1 * 8 bits) */
@@ -569,11 +569,11 @@ static void dilthium_vec_encode_eta_bits(const sword32* s, byte d, byte eta,
     {
     }
 }
-#endif /* !WOLFSSL_DILITHIUM_NO_MAKE_KEY */
+#endif /* !CI_DILITHIUM_NO_MAKE_KEY */
 
-#if !defined(WOLFSSL_DILITHIUM_NO_SIGN) || defined(WOLFSSL_DILITHIUM_CHECK_KEY)
+#if !defined(CI_DILITHIUM_NO_SIGN) || defined(CI_DILITHIUM_CHECK_KEY)
 
-#if !defined(WOLFSSL_NO_ML_DSA_44) || !defined(WOLFSSL_NO_ML_DSA_87)
+#if !defined(CI_NO_ML_DSA_44) || !defined(CI_NO_ML_DSA_87)
 /* Decode polynomial with range -2..2.
  *
  * FIPS 204. 8.2: Algorithm 19 skDecode(sk)
@@ -615,7 +615,7 @@ static void dilithium_decode_eta_2_bits(const byte* p, sword32* s)
     }
 }
 #endif
-#ifndef WOLFSSL_NO_ML_DSA_65
+#ifndef CI_NO_ML_DSA_65
 /* Decode polynomial with range -4..4.
  *
  * FIPS 204. 8.2: Algorithm 19 skDecode(sk)
@@ -639,7 +639,7 @@ static void dilithium_decode_eta_4_bits(const byte* p, sword32* s)
 {
     unsigned int j;
 
-#ifdef WOLFSSL_DILITHIUM_SMALL
+#ifdef CI_DILITHIUM_SMALL
     /* Step 6 or 9.
      * 4 bits to encode each number.
      * 2 numbers from 1 bytes. (2 * 4 bits = 1 * 8 bits) */
@@ -663,14 +663,14 @@ static void dilithium_decode_eta_4_bits(const byte* p, sword32* s)
         s[j * 2 + 6] = 4 - (p[j + 3] & 0xf);
         s[j * 2 + 7] = 4 - (p[j + 3] >> 4);
     }
-#endif /* WOLFSSL_DILITHIUM_SMALL */
+#endif /* CI_DILITHIUM_SMALL */
 }
 #endif
 
-#if defined(WOLFSSL_DILITHIUM_CHECK_KEY) || \
-    (!defined(WOLFSSL_DILITHIUM_NO_SIGN) && \
+#if defined(CI_DILITHIUM_CHECK_KEY) || \
+    (!defined(CI_DILITHIUM_NO_SIGN) && \
      (defined(WC_DILITHIUM_CACHE_PRIV_VECTORS) || \
-      !defined(WOLFSSL_DILITHIUM_SIGN_SMALL_MEM)))
+      !defined(CI_DILITHIUM_SIGN_SMALL_MEM)))
 /* Decode vector of polynomials with range -ETA..ETA.
  *
  * FIPS 204. 8.2: Algorithm 19 skDecode(sk)
@@ -697,7 +697,7 @@ static void dilithium_vec_decode_eta_bits(const byte* p, byte eta, sword32* s,
 {
     unsigned int i;
 
-#if !defined(WOLFSSL_NO_ML_DSA_44) || !defined(WOLFSSL_NO_ML_DSA_87)
+#if !defined(CI_NO_ML_DSA_44) || !defined(CI_NO_ML_DSA_87)
     /* -2..2 */
     if (eta == DILITHIUM_ETA_2) {
         /* Step 5 or 8: For each polynomial of vector */
@@ -711,7 +711,7 @@ static void dilithium_vec_decode_eta_bits(const byte* p, byte eta, sword32* s,
     }
     else
 #endif
-#ifndef WOLFSSL_NO_ML_DSA_65
+#ifndef CI_NO_ML_DSA_65
     /* -4..4 */
     if (eta == DILITHIUM_ETA_4) {
         /* Step 5 or 8: For each polynomial of vector */
@@ -729,9 +729,9 @@ static void dilithium_vec_decode_eta_bits(const byte* p, byte eta, sword32* s,
     }
 }
 #endif
-#endif /* !WOLFSSL_DILITHIUM_NO_SIGN || WOLFSSL_DILITHIUM_CHECK_KEY */
+#endif /* !CI_DILITHIUM_NO_SIGN || CI_DILITHIUM_CHECK_KEY */
 
-#ifndef WOLFSSL_DILITHIUM_NO_MAKE_KEY
+#ifndef CI_DILITHIUM_NO_MAKE_KEY
 /* Encode t into t0 and t1.
  *
  * FIPS 204. 8.4: Algorithm 29 Power2Round(r)
@@ -795,10 +795,10 @@ static void dilithium_vec_encode_t0_t1(sword32* t, byte d, byte* t0, byte* t1)
 
             /* 13 bits per number.
              * 8 numbers become 13 bytes. (8 * 13 bits = 13 * 8 bits) */
-        #if defined(LITTLE_ENDIAN_ORDER) && (WOLFSSL_DILITHIUM_ALIGNMENT <= 2)
+        #if defined(LITTLE_ENDIAN_ORDER) && (CI_DILITHIUM_ALIGNMENT <= 2)
             word32* tp;
         #endif
-        #if defined(LITTLE_ENDIAN_ORDER) && (WOLFSSL_DILITHIUM_ALIGNMENT == 0)
+        #if defined(LITTLE_ENDIAN_ORDER) && (CI_DILITHIUM_ALIGNMENT == 0)
             tp = (word32*)t0;
             tp[0] =  (n0_0      ) | ((word32)n0_1 << 13) | ((word32)n0_2 << 26);
             tp[1] =  (n0_2 >>  6) | ((word32)n0_3 <<  7) | ((word32)n0_4 << 20);
@@ -822,7 +822,7 @@ static void dilithium_vec_encode_t0_t1(sword32* t, byte d, byte* t0, byte* t1)
 
             /* 10 bits per number.
              * 8 bytes become 10 bytes. (8 * 10 bits = 10 * 8 bits) */
-        #if defined(LITTLE_ENDIAN_ORDER) && (WOLFSSL_DILITHIUM_ALIGNMENT <= 2)
+        #if defined(LITTLE_ENDIAN_ORDER) && (CI_DILITHIUM_ALIGNMENT <= 2)
             tp = (word32*)t1;
             tp[0] =  (n1_0      ) | ((word32)n1_1 << 10) |
                      ((word32)n1_2 << 20) | ((word32)n1_3 << 30);
@@ -850,9 +850,9 @@ static void dilithium_vec_encode_t0_t1(sword32* t, byte d, byte* t0, byte* t1)
         t += DILITHIUM_N;
     }
 }
-#endif /* !WOLFSSL_DILITHIUM_NO_MAKE_KEY */
+#endif /* !CI_DILITHIUM_NO_MAKE_KEY */
 
-#if !defined(WOLFSSL_DILITHIUM_NO_SIGN) || defined(WOLFSSL_DILITHIUM_CHECK_KEY)
+#if !defined(CI_DILITHIUM_NO_SIGN) || defined(CI_DILITHIUM_CHECK_KEY)
 /* Decode bottom D bits of t as t0.
  *
  * FIPS 204. 8.2: Algorithm 19 skDecode(sk)
@@ -872,7 +872,7 @@ static void dilithium_decode_t0(const byte* t0, sword32* t)
     for (j = 0; j < DILITHIUM_N; j += 8) {
         /* 13 bits used per number.
          * 8 numbers from 13 bytes. (8 * 13 bits = 13 * 8 bits) */
-#if defined(LITTLE_ENDIAN_ORDER) && (WOLFSSL_DILITHIUM_ALIGNMENT == 0)
+#if defined(LITTLE_ENDIAN_ORDER) && (CI_DILITHIUM_ALIGNMENT == 0)
         word32 t32_2 = ((const word32*)t0)[2];
     #ifdef WC_64BIT_CPU
         word64 t64 = *(const word64*)t0;
@@ -929,10 +929,10 @@ static void dilithium_decode_t0(const byte* t0, sword32* t)
     }
 }
 
-#if defined(WOLFSSL_DILITHIUM_CHECK_KEY) || \
-    (!defined(WOLFSSL_DILITHIUM_NO_SIGN) && \
+#if defined(CI_DILITHIUM_CHECK_KEY) || \
+    (!defined(CI_DILITHIUM_NO_SIGN) && \
      (defined(WC_DILITHIUM_CACHE_PRIV_VECTORS) || \
-      !defined(WOLFSSL_DILITHIUM_SIGN_SMALL_MEM)))
+      !defined(CI_DILITHIUM_SIGN_SMALL_MEM)))
 /* Decode bottom D bits of t as t0.
  *
  * FIPS 204. 8.2: Algorithm 19 skDecode(sk)
@@ -959,10 +959,10 @@ static void dilithium_vec_decode_t0(const byte* t0, byte d, sword32* t)
     }
 }
 #endif
-#endif /* !WOLFSSL_DILITHIUM_NO_SIGN || WOLFSSL_DILITHIUM_CHECK_KEY */
+#endif /* !CI_DILITHIUM_NO_SIGN || CI_DILITHIUM_CHECK_KEY */
 
-#if !defined(WOLFSSL_DILITHIUM_NO_VERIFY) || \
-    defined(WOLFSSL_DILITHIUM_CHECK_KEY)
+#if !defined(CI_DILITHIUM_NO_VERIFY) || \
+    defined(CI_DILITHIUM_CHECK_KEY)
 /* Decode top bits of t as t1.
  *
  * FIPS 204. 8.2: Algorithm 17 pkDecode(pk)
@@ -980,7 +980,7 @@ static void dilithium_decode_t1(const byte* t1, sword32* t)
     for (j = 0; j < DILITHIUM_N; j += 8) {
         /* 10 bits used per number.
          * 8 numbers from 10 bytes. (8 * 10 bits = 10 * 8 bits) */
-#if defined(LITTLE_ENDIAN_ORDER) && (WOLFSSL_DILITHIUM_ALIGNMENT == 0)
+#if defined(LITTLE_ENDIAN_ORDER) && (CI_DILITHIUM_ALIGNMENT == 0)
     #ifdef WC_64BIT_CPU
         word64 t64 = *(const word64*) t1;
         word16 t16 = *(const word16*)(t1 + 8);
@@ -1036,9 +1036,9 @@ static void dilithium_decode_t1(const byte* t1, sword32* t)
 }
 #endif
 
-#if (!defined(WOLFSSL_DILITHIUM_NO_VERIFY) && \
-     !defined(WOLFSSL_DILITHIUM_VERIFY_SMALL_MEM)) || \
-    defined(WOLFSSL_DILITHIUM_CHECK_KEY)
+#if (!defined(CI_DILITHIUM_NO_VERIFY) && \
+     !defined(CI_DILITHIUM_VERIFY_SMALL_MEM)) || \
+    defined(CI_DILITHIUM_CHECK_KEY)
 /* Decode top bits of t as t1.
  *
  * FIPS 204. 8.2: Algorithm 17 pkDecode(pk)
@@ -1066,9 +1066,9 @@ static void dilithium_vec_decode_t1(const byte* t1, byte d, sword32* t)
 }
 #endif
 
-#ifndef WOLFSSL_DILITHIUM_NO_SIGN
+#ifndef CI_DILITHIUM_NO_SIGN
 
-#ifndef WOLFSSL_NO_ML_DSA_44
+#ifndef CI_NO_ML_DSA_44
 /* Encode z with range of -(GAMMA1-1)...GAMMA1
  *
  * FIPS 204. 8.2: Algorithm 20 sigEncode(c_tilde, z, h)
@@ -1092,7 +1092,7 @@ static void dilithium_encode_gamma1_17_bits(const sword32* z, byte* s)
 
         /* 18 bits per number.
          * 8 numbers become 9 bytes. (8 * 9 bits = 9 * 8 bits) */
-#if defined(LITTLE_ENDIAN_ORDER) && (WOLFSSL_DILITHIUM_ALIGNMENT == 0)
+#if defined(LITTLE_ENDIAN_ORDER) && (CI_DILITHIUM_ALIGNMENT == 0)
     #ifdef WC_64BIT_CPU
         word64* s64p = (word64*)s;
         s64p[0] =           z0        | ((word64)z1 << 18) |
@@ -1118,7 +1118,7 @@ static void dilithium_encode_gamma1_17_bits(const sword32* z, byte* s)
     }
 }
 #endif
-#if !defined(WOLFSSL_NO_ML_DSA_65) || !defined(WOLFSSL_NO_ML_DSA_87)
+#if !defined(CI_NO_ML_DSA_65) || !defined(CI_NO_ML_DSA_87)
 /* Encode z with range of -(GAMMA1-1)...GAMMA1
  *
  * FIPS 204. 8.2: Algorithm 20 sigEncode(c_tilde, z, h)
@@ -1142,7 +1142,7 @@ static void dilithium_encode_gamma1_19_bits(const sword32* z, byte* s)
 
         /* 20 bits per number.
          * 4 numbers become 10 bytes. (4 * 20 bits = 10 * 8 bits) */
-#if defined(LITTLE_ENDIAN_ORDER) && (WOLFSSL_DILITHIUM_ALIGNMENT <= 2)
+#if defined(LITTLE_ENDIAN_ORDER) && (CI_DILITHIUM_ALIGNMENT <= 2)
         word16* s16p = (word16*)s;
     #ifdef WC_64BIT_CPU
         word64* s64p = (word64*)s;
@@ -1172,7 +1172,7 @@ static void dilithium_encode_gamma1_19_bits(const sword32* z, byte* s)
 }
 #endif
 
-#ifndef WOLFSSL_DILITHIUM_SIGN_SMALL_MEM
+#ifndef CI_DILITHIUM_SIGN_SMALL_MEM
 /* Encode z with range of -(GAMMA1-1)...GAMMA1
  *
  * FIPS 204. 8.2: Algorithm 20 sigEncode(c_tilde, z, h)
@@ -1194,7 +1194,7 @@ static void dilithium_vec_encode_gamma1(const sword32* z, byte l, int bits,
 
     (void)l;
 
-#ifndef WOLFSSL_NO_ML_DSA_44
+#ifndef CI_NO_ML_DSA_44
     if (bits == DILITHIUM_GAMMA1_BITS_17) {
         /* Step 2. For each polynomial of vector. */
         for (i = 0; i < PARAMS_ML_DSA_44_L; i++) {
@@ -1207,7 +1207,7 @@ static void dilithium_vec_encode_gamma1(const sword32* z, byte l, int bits,
     }
     else
 #endif
-#if !defined(WOLFSSL_NO_ML_DSA_65) || !defined(WOLFSSL_NO_ML_DSA_87)
+#if !defined(CI_NO_ML_DSA_65) || !defined(CI_NO_ML_DSA_87)
     if (bits == DILITHIUM_GAMMA1_BITS_19) {
         /* Step 2. For each polynomial of vector. */
         for (i = 0; i < l; i++) {
@@ -1223,11 +1223,11 @@ static void dilithium_vec_encode_gamma1(const sword32* z, byte l, int bits,
     {
     }
 }
-#endif /* WOLFSSL_DILITHIUM_SIGN_SMALL_MEM */
+#endif /* CI_DILITHIUM_SIGN_SMALL_MEM */
 
-#endif /* !WOLFSSL_DILITHIUM_NO_SIGN */
+#endif /* !CI_DILITHIUM_NO_SIGN */
 
-#if !defined(WOLFSSL_DILITHIUM_NO_SIGN) || !defined(WOLFSSL_DILITHIUM_NO_VERIFY)
+#if !defined(CI_DILITHIUM_NO_SIGN) || !defined(CI_DILITHIUM_NO_VERIFY)
 /* Decode polynomial with range -(GAMMA1-1)..GAMMA1.
  *
  * FIPS 204. 8.2: Algorithm 21 sigDecode(sigma)
@@ -1243,14 +1243,14 @@ static void dilithium_decode_gamma1(const byte* s, int bits, sword32* z)
 {
     unsigned int i;
 
-#ifndef WOLFSSL_NO_ML_DSA_44
+#ifndef CI_NO_ML_DSA_44
     if (bits == DILITHIUM_GAMMA1_BITS_17) {
-#if defined(WOLFSSL_DILITHIUM_NO_LARGE_CODE) || defined(WOLFSSL_DILITHIUM_SMALL)
+#if defined(CI_DILITHIUM_NO_LARGE_CODE) || defined(CI_DILITHIUM_SMALL)
         /* Step 4: Get 18 bits as a number. */
         for (i = 0; i < DILITHIUM_N; i += 4) {
             /* 18 bits per number.
              * 4 numbers from 9 bytes. (4 * 18 bits = 9 * 8 bits) */
-    #if defined(LITTLE_ENDIAN_ORDER) && (WOLFSSL_DILITHIUM_ALIGNMENT == 0)
+    #if defined(LITTLE_ENDIAN_ORDER) && (CI_DILITHIUM_ALIGNMENT == 0)
         #ifdef WC_64BIT_CPU
             word64 s64_0 = *(const word64*)(s+0);
             z[i+0] = (word32)DILITHIUM_GAMMA1_17 -
@@ -1295,7 +1295,7 @@ static void dilithium_decode_gamma1(const byte* s, int bits, sword32* z)
         for (i = 0; i < DILITHIUM_N; i += 8) {
             /* 18 bits per number.
              * 8 numbers from 9 bytes. (8 * 18 bits = 18 * 8 bits) */
-    #if defined(LITTLE_ENDIAN_ORDER) && (WOLFSSL_DILITHIUM_ALIGNMENT == 0)
+    #if defined(LITTLE_ENDIAN_ORDER) && (CI_DILITHIUM_ALIGNMENT == 0)
         #ifdef WC_64BIT_CPU
             word64 s64_0 = *(const word64*)(s+0);
             word64 s64_1 = *(const word64*)(s+9);
@@ -1370,14 +1370,14 @@ static void dilithium_decode_gamma1(const byte* s, int bits, sword32* z)
     }
     else
 #endif
-#if !defined(WOLFSSL_NO_ML_DSA_65) || !defined(WOLFSSL_NO_ML_DSA_87)
+#if !defined(CI_NO_ML_DSA_65) || !defined(CI_NO_ML_DSA_87)
     if (bits == DILITHIUM_GAMMA1_BITS_19) {
-#if defined(WOLFSSL_DILITHIUM_NO_LARGE_CODE) || defined(WOLFSSL_DILITHIUM_SMALL)
+#if defined(CI_DILITHIUM_NO_LARGE_CODE) || defined(CI_DILITHIUM_SMALL)
         /* Step 4: Get 20 bits as a number. */
         for (i = 0; i < DILITHIUM_N; i += 4) {
             /* 20 bits per number.
              * 4 numbers from 10 bytes. (4 * 20 bits = 10 * 8 bits) */
-    #if defined(LITTLE_ENDIAN_ORDER) && (WOLFSSL_DILITHIUM_ALIGNMENT <= 2)
+    #if defined(LITTLE_ENDIAN_ORDER) && (CI_DILITHIUM_ALIGNMENT <= 2)
             word16 s16_0 = ((const word16*)s)[4];
         #ifdef WC_64BIT_CPU
             word64 s64_0 = *(const word64*)s;
@@ -1414,7 +1414,7 @@ static void dilithium_decode_gamma1(const byte* s, int bits, sword32* z)
         for (i = 0; i < DILITHIUM_N; i += 8) {
             /* 20 bits per number.
              * 8 numbers from 10 bytes. (8 * 20 bits = 20 * 8 bits) */
-    #if defined(LITTLE_ENDIAN_ORDER) && (WOLFSSL_DILITHIUM_ALIGNMENT <= 2)
+    #if defined(LITTLE_ENDIAN_ORDER) && (CI_DILITHIUM_ALIGNMENT <= 2)
             word16 s16_0 = ((const word16*)s)[4];
             word16 s16_1 = ((const word16*)s)[9];
         #ifdef WC_64BIT_CPU
@@ -1486,7 +1486,7 @@ static void dilithium_decode_gamma1(const byte* s, int bits, sword32* z)
 }
 #endif
 
-#ifndef WOLFSSL_DILITHIUM_NO_VERIFY
+#ifndef CI_DILITHIUM_NO_VERIFY
 /* Decode polynomial with range -(GAMMA1-1)..GAMMA1.
  *
  * FIPS 204. 8.2: Algorithm 21 sigDecode(sigma)
@@ -1517,8 +1517,8 @@ static void dilithium_vec_decode_gamma1(const byte* x, byte l, int bits,
 }
 #endif
 
-#if !defined(WOLFSSL_DILITHIUM_NO_SIGN) || !defined(WOLFSSL_DILITHIUM_NO_VERIFY)
-#ifndef WOLFSSL_NO_ML_DSA_44
+#if !defined(CI_DILITHIUM_NO_SIGN) || !defined(CI_DILITHIUM_NO_VERIFY)
+#ifndef CI_NO_ML_DSA_44
 /* Encode w1 with range of 0..((q-1)/(2*GAMMA2)-1).
  *
  * FIPS 204. 8.2: Algorithm 22 w1Encode(w1)
@@ -1539,7 +1539,7 @@ static void dilithium_encode_w1_88(const sword32* w1, byte* w1e)
     for (j = 0; j < DILITHIUM_N; j += 16) {
         /* 6 bits per number.
          * 16 numbers in 12 bytes. (16 * 6 bits = 12 * 8 bits) */
-#if defined(LITTLE_ENDIAN_ORDER) && (WOLFSSL_DILITHIUM_ALIGNMENT <= 4)
+#if defined(LITTLE_ENDIAN_ORDER) && (CI_DILITHIUM_ALIGNMENT <= 4)
         word32* w1e32 = (word32*)w1e;
         w1e32[0] =  w1[j+ 0]        | (w1[j+ 1] <<  6) |
                    (w1[j+ 2] << 12) | (w1[j+ 3] << 18) |
@@ -1568,9 +1568,9 @@ static void dilithium_encode_w1_88(const sword32* w1, byte* w1e)
         w1e += DILITHIUM_Q_HI_88_ENC_BITS * 2;
     }
 }
-#endif /* !WOLFSSL_NO_ML_DSA_44 */
+#endif /* !CI_NO_ML_DSA_44 */
 
-#if !defined(WOLFSSL_NO_ML_DSA_65) || !defined(WOLFSSL_NO_ML_DSA_87)
+#if !defined(CI_NO_ML_DSA_65) || !defined(CI_NO_ML_DSA_87)
 /* Encode w1 with range of 0..((q-1)/(2*GAMMA2)-1).
  *
  * FIPS 204. 8.2: Algorithm 22 w1Encode(w1)
@@ -1591,7 +1591,7 @@ static void dilithium_encode_w1_32(const sword32* w1, byte* w1e)
     for (j = 0; j < DILITHIUM_N; j += 16) {
         /* 4 bits per number.
          * 16 numbers in 8 bytes. (16 * 4 bits = 8 * 8 bits) */
-#if defined(LITTLE_ENDIAN_ORDER) && (WOLFSSL_DILITHIUM_ALIGNMENT <= 8)
+#if defined(LITTLE_ENDIAN_ORDER) && (CI_DILITHIUM_ALIGNMENT <= 8)
         word32* w1e32 = (word32*)w1e;
         w1e32[0] = (w1[j +  0] <<  0) | (w1[j +  1] <<  4) |
                    (w1[j +  2] <<  8) | (w1[j +  3] << 12) |
@@ -1618,9 +1618,9 @@ static void dilithium_encode_w1_32(const sword32* w1, byte* w1e)
 #endif
 #endif
 
-#if !defined(WOLFSSL_DILITHIUM_NO_SIGN) || \
-     (!defined(WOLFSSL_DILITHIUM_NO_VERIFY) && \
-      !defined(WOLFSSL_DILITHIUM_VERIFY_SMALL_MEM))
+#if !defined(CI_DILITHIUM_NO_SIGN) || \
+     (!defined(CI_DILITHIUM_NO_VERIFY) && \
+      !defined(CI_DILITHIUM_VERIFY_SMALL_MEM))
 /* Encode w1 with range of 0..((q-1)/(2*GAMMA2)-1).
  *
  * FIPS 204. 8.2: Algorithm 22 w1Encode(w1)
@@ -1643,7 +1643,7 @@ static void dilithium_vec_encode_w1(const sword32* w1, byte k, sword32 gamma2,
 
     (void)k;
 
-#ifndef WOLFSSL_NO_ML_DSA_44
+#ifndef CI_NO_ML_DSA_44
     if (gamma2 == DILITHIUM_Q_LOW_88) {
         /* Step 2. For each polynomial of vector. */
         for (i = 0; i < PARAMS_ML_DSA_44_K; i++) {
@@ -1655,7 +1655,7 @@ static void dilithium_vec_encode_w1(const sword32* w1, byte k, sword32 gamma2,
     }
     else
 #endif
-#if !defined(WOLFSSL_NO_ML_DSA_65) || !defined(WOLFSSL_NO_ML_DSA_87)
+#if !defined(CI_NO_ML_DSA_65) || !defined(CI_NO_ML_DSA_87)
     if (gamma2 == DILITHIUM_Q_LOW_32) {
         /* Step 2. For each polynomial of vector. */
         for (i = 0; i < k; i++) {
@@ -1711,10 +1711,10 @@ static int dilithium_rej_ntt_poly_ex(wc_Shake* shake128, byte* seed, sword32* a,
     byte* h)
 {
     int ret = 0;
-#ifdef WOLFSSL_DILITHIUM_SMALL
+#ifdef CI_DILITHIUM_SMALL
     int j = 0;
 
-#if defined(LITTLE_ENDIAN_ORDER) && (WOLFSSL_DILITHIUM_ALIGNMENT == 0)
+#if defined(LITTLE_ENDIAN_ORDER) && (CI_DILITHIUM_ALIGNMENT == 0)
     /* Reading 4 bytes for 3 so need to set 1 past for last read. */
     h[DILITHIUM_GEN_A_BLOCK_BYTES] = 0;
 #endif
@@ -1735,7 +1735,7 @@ static int dilithium_rej_ntt_poly_ex(wc_Shake* shake128, byte* seed, sword32* a,
             /* Use triplets until run out or have enough for polynomial. */
             for (c = 0; c < DILITHIUM_GEN_A_BLOCK_BYTES; c += 3) {
             #if defined(LITTLE_ENDIAN_ORDER) && \
-                (WOLFSSL_DILITHIUM_ALIGNMENT == 0)
+                (CI_DILITHIUM_ALIGNMENT == 0)
                 /* Load 32-bit value and mask out 23 bits. */
                 sword32 t = *((sword32*)(h + c)) & 0x7fffff;
             #else
@@ -1765,15 +1765,15 @@ static int dilithium_rej_ntt_poly_ex(wc_Shake* shake128, byte* seed, sword32* a,
     ret = dilithium_squeeze128(shake128, seed, DILITHIUM_GEN_A_SEED_SZ, h,
         DILITHIUM_GEN_A_NBLOCKS);
     if (ret == 0) {
-    #if defined(LITTLE_ENDIAN_ORDER) && (WOLFSSL_DILITHIUM_ALIGNMENT == 0)
+    #if defined(LITTLE_ENDIAN_ORDER) && (CI_DILITHIUM_ALIGNMENT == 0)
         /* Reading 4 bytes for 3 so need to set 1 past for last read. */
         h[DILITHIUM_GEN_A_BYTES] = 0;
     #endif
 
         /* Use the first 256 triplets and know we won't exceed required. */
-    #ifdef WOLFSSL_DILITHIUM_NO_LARGE_CODE
+    #ifdef CI_DILITHIUM_NO_LARGE_CODE
         for (c = 0; c < (DILITHIUM_N - 1) * 3; c += 3) {
-        #if defined(LITTLE_ENDIAN_ORDER) && (WOLFSSL_DILITHIUM_ALIGNMENT == 0)
+        #if defined(LITTLE_ENDIAN_ORDER) && (CI_DILITHIUM_ALIGNMENT == 0)
             /* Load 32-bit value and mask out 23 bits. */
             sword32 t = *((sword32*)(h + c)) & 0x7fffff;
         #else
@@ -1789,7 +1789,7 @@ static int dilithium_rej_ntt_poly_ex(wc_Shake* shake128, byte* seed, sword32* a,
         }
         /* Use the remaining triplets, checking we have enough. */
         for (; c < DILITHIUM_GEN_A_BYTES; c += 3) {
-        #if defined(LITTLE_ENDIAN_ORDER) && (WOLFSSL_DILITHIUM_ALIGNMENT == 0)
+        #if defined(LITTLE_ENDIAN_ORDER) && (CI_DILITHIUM_ALIGNMENT == 0)
             /* Load 32-bit value and mask out 23 bits. */
             sword32 t = *((sword32*)(h + c)) & 0x7fffff;
         #else
@@ -1810,7 +1810,7 @@ static int dilithium_rej_ntt_poly_ex(wc_Shake* shake128, byte* seed, sword32* a,
     #else
         /* Do 15 bytes at a time: 255 * 3 / 15 = 51 */
         for (c = 0; c < DILITHIUM_N * 3; c += 24) {
-        #if defined(LITTLE_ENDIAN_ORDER) && (WOLFSSL_DILITHIUM_ALIGNMENT == 0)
+        #if defined(LITTLE_ENDIAN_ORDER) && (CI_DILITHIUM_ALIGNMENT == 0)
             /* Load 32-bit value and mask out 23 bits. */
             sword32 t0 = *((sword32*)(h + c +  0)) & 0x7fffff;
             sword32 t1 = *((sword32*)(h + c +  3)) & 0x7fffff;
@@ -1884,7 +1884,7 @@ static int dilithium_rej_ntt_poly_ex(wc_Shake* shake128, byte* seed, sword32* a,
             /* Use the remaining triplets, checking we have enough. */
             for (; c < DILITHIUM_GEN_A_BYTES; c += 3) {
             #if defined(LITTLE_ENDIAN_ORDER) && \
-                (WOLFSSL_DILITHIUM_ALIGNMENT == 0)
+                (CI_DILITHIUM_ALIGNMENT == 0)
                 /* Load 32-bit value and mask out 23 bits. */
                 sword32 t = *((sword32*)(h + c)) & 0x7fffff;
             #else
@@ -1916,7 +1916,7 @@ static int dilithium_rej_ntt_poly_ex(wc_Shake* shake128, byte* seed, sword32* a,
             /* Use triplets until run out or have enough for polynomial. */
             for (c = 0; c < DILITHIUM_GEN_A_BLOCK_BYTES; c += 3) {
             #if defined(LITTLE_ENDIAN_ORDER) && \
-                (WOLFSSL_DILITHIUM_ALIGNMENT == 0)
+                (CI_DILITHIUM_ALIGNMENT == 0)
                 /* Load 32-bit value and mask out 23 bits. */
                 sword32 t = *((sword32*)(h + c)) & 0x7fffff;
             #else
@@ -1942,13 +1942,13 @@ static int dilithium_rej_ntt_poly_ex(wc_Shake* shake128, byte* seed, sword32* a,
     return ret;
 }
 
-#if (!defined(WOLFSSL_DILITHIUM_NO_MAKE_KEY) && \
-     !defined(WOLFSSL_DILITHIUM_MAKE_KEY_SMALL_MEM)) || \
-    defined(WOLFSSL_DILITHIUM_CHECK_KEY) || \
-    (!defined(WOLFSSL_DILITHIUM_NO_SIGN) && \
-     !defined(WOLFSSL_DILITHIUM_SIGN_SMALL_MEM)) || \
-    (!defined(WOLFSSL_DILITHIUM_NO_VERIFY) && \
-     !defined(WOLFSSL_DILITHIUM_VERIFY_SMALL_MEM))
+#if (!defined(CI_DILITHIUM_NO_MAKE_KEY) && \
+     !defined(CI_DILITHIUM_MAKE_KEY_SMALL_MEM)) || \
+    defined(CI_DILITHIUM_CHECK_KEY) || \
+    (!defined(CI_DILITHIUM_NO_SIGN) && \
+     !defined(CI_DILITHIUM_SIGN_SMALL_MEM)) || \
+    (!defined(CI_DILITHIUM_NO_VERIFY) && \
+     !defined(CI_DILITHIUM_VERIFY_SMALL_MEM))
 /* Generate a random polynomial by rejection.
  *
  * @param [in, out] shake128  SHAKE-128 object.
@@ -1963,7 +1963,7 @@ static int dilithium_rej_ntt_poly(wc_Shake* shake128, byte* seed, sword32* a,
     void* heap)
 {
     int ret;
-#if defined(WOLFSSL_SMALL_STACK)
+#if defined(CI_SMALL_STACK)
     byte* h = NULL;
 #else
     byte h[DILITHIUM_REJ_NTT_POLY_H_SIZE];
@@ -1971,7 +1971,7 @@ static int dilithium_rej_ntt_poly(wc_Shake* shake128, byte* seed, sword32* a,
 
     (void)heap;
 
-#if defined(WOLFSSL_SMALL_STACK)
+#if defined(CI_SMALL_STACK)
     h = (byte*)XMALLOC(DILITHIUM_REJ_NTT_POLY_H_SIZE, heap,
         DYNAMIC_TYPE_DILITHIUM);
     if (h == NULL) {
@@ -1981,7 +1981,7 @@ static int dilithium_rej_ntt_poly(wc_Shake* shake128, byte* seed, sword32* a,
 
     ret = dilithium_rej_ntt_poly_ex(shake128, seed, a, h);
 
-#if defined(WOLFSSL_SMALL_STACK)
+#if defined(CI_SMALL_STACK)
     XFREE(h, heap, DYNAMIC_TYPE_DILITHIUM);
 #endif
 
@@ -1989,13 +1989,13 @@ static int dilithium_rej_ntt_poly(wc_Shake* shake128, byte* seed, sword32* a,
 }
 #endif
 
-#if (!defined(WOLFSSL_DILITHIUM_NO_MAKE_KEY) && \
-     !defined(WOLFSSL_DILITHIUM_MAKE_KEY_SMALL_MEM)) || \
-    defined(WOLFSSL_DILITHIUM_CHECK_KEY) || \
-    (!defined(WOLFSSL_DILITHIUM_NO_VERIFY) && \
-     !defined(WOLFSSL_DILITHIUM_VERIFY_SMALL_MEM)) || \
-    (!defined(WOLFSSL_DILITHIUM_NO_SIGN) && \
-     (!defined(WOLFSSL_DILITHIUM_SIGN_SMALL_MEM) || \
+#if (!defined(CI_DILITHIUM_NO_MAKE_KEY) && \
+     !defined(CI_DILITHIUM_MAKE_KEY_SMALL_MEM)) || \
+    defined(CI_DILITHIUM_CHECK_KEY) || \
+    (!defined(CI_DILITHIUM_NO_VERIFY) && \
+     !defined(CI_DILITHIUM_VERIFY_SMALL_MEM)) || \
+    (!defined(CI_DILITHIUM_NO_SIGN) && \
+     (!defined(CI_DILITHIUM_SIGN_SMALL_MEM) || \
       defined(WC_DILITHIUM_CACHE_MATRIX_A)))
 /* Expand the seed to create matrix a.
  *
@@ -2046,9 +2046,9 @@ static int dilithium_expand_a(wc_Shake* shake128, const byte* pub_seed, byte k,
 }
 #endif
 
-#ifndef WOLFSSL_DILITHIUM_NO_MAKE_KEY
+#ifndef CI_DILITHIUM_NO_MAKE_KEY
 
-#if !defined(WOLFSSL_NO_ML_DSA_44) || !defined(WOLFSSL_NO_ML_DSA_87)
+#if !defined(CI_NO_ML_DSA_44) || !defined(CI_NO_ML_DSA_87)
 /* Check random value is in valid range.
  *
  * FIPS 204. 8.1: Algorithm 9 CoeffFromHalfByte(b)
@@ -2079,7 +2079,7 @@ static const char dilithium_coeff_eta2[] = {
     (dilithium_coeff_eta2[b])
 #endif
 
-#ifndef WOLFSSL_NO_ML_DSA_65
+#ifndef CI_NO_ML_DSA_65
 /* Check random value is in valid range.
  *
  * FIPS 204. 8.1: Algorithm 9 CoeffFromHalfByte(b)
@@ -2106,8 +2106,8 @@ static const char dilithium_coeff_eta2[] = {
     (4 - (b))
 #endif
 
-#if !defined(WOLFSSL_NO_ML_DSA_44) || !defined(WOLFSSL_NO_ML_DSA_87)
-#ifndef WOLFSSL_NO_ML_DSA_65
+#if !defined(CI_NO_ML_DSA_44) || !defined(CI_NO_ML_DSA_87)
+#ifndef CI_NO_ML_DSA_65
 
 /* Check random value is in valid range.
  *
@@ -2168,7 +2168,7 @@ static const char dilithium_coeff_eta2[] = {
 #define DILITHIUM_COEFF_S(b, eta)   \
     DILITHIUM_COEFF_S_ETA2(b)
 
-#endif /*  WOLFSSL_NO_ML_DSA_65 */
+#endif /*  CI_NO_ML_DSA_65 */
 
 #else
 
@@ -2197,7 +2197,7 @@ static const char dilithium_coeff_eta2[] = {
 #define DILITHIUM_COEFF_S(b, eta)   \
     DILITHIUM_COEFF_S_ETA4(b)
 
-#endif /* !WOLFSSL_NO_ML_DSA_44 || !WOLFSSL_NO_ML_DSA_87 */
+#endif /* !CI_NO_ML_DSA_44 || !CI_NO_ML_DSA_87 */
 
 /* Extract a coefficient from a nibble of z.
  *
@@ -2268,7 +2268,7 @@ static const char dilithium_coeff_eta2[] = {
 static void dilithium_extract_coeffs(byte* z, unsigned int zLen, byte eta,
     sword32* s, unsigned int* cnt)
 {
-#ifdef WOLFSSL_DILITHIUM_NO_LARGE_CODE
+#ifdef CI_DILITHIUM_NO_LARGE_CODE
     unsigned int j = *cnt;
     unsigned int c;
 
@@ -2380,7 +2380,7 @@ static void dilithium_extract_coeffs(byte* z, unsigned int zLen, byte eta,
 static int dilithium_rej_bound_poly(wc_Shake* shake256, byte* seed, sword32* s,
     byte eta)
 {
-#ifdef WOLFSSL_DILITHIUM_SMALL
+#ifdef CI_DILITHIUM_SMALL
     int ret;
     unsigned int j = 0;
     byte z[DILITHIUM_GEN_S_BLOCK_BYTES];
@@ -2490,9 +2490,9 @@ static int dilithium_expand_s(wc_Shake* shake256, byte* priv_seed, byte eta,
     return ret;
 }
 
-#endif /* !WOLFSSL_DILITHIUM_NO_MAKE_KEY */
+#endif /* !CI_DILITHIUM_NO_MAKE_KEY */
 
-#ifndef WOLFSSL_DILITHIUM_NO_SIGN
+#ifndef CI_DILITHIUM_NO_SIGN
 /* Expand the private random seed into vector y.
  *
  * FIPS 204. 8.3: Algorithm 28 ExpandMask(rho, mu)
@@ -2544,7 +2544,7 @@ static int dilithium_vec_expand_mask(wc_Shake* shake256, byte* seed,
 }
 #endif
 
-#if !defined(WOLFSSL_DILITHIUM_NO_SIGN) || !defined(WOLFSSL_DILITHIUM_NO_VERIFY)
+#if !defined(CI_DILITHIUM_NO_SIGN) || !defined(CI_DILITHIUM_NO_VERIFY)
 
 /* Expand commit to a polynomial.
  *
@@ -2626,10 +2626,10 @@ static int dilithium_sample_in_ball_ex(wc_Shake* shake256, const byte* seed,
     return ret;
 }
 
-#if (!defined(WOLFSSL_DILITHIUM_NO_SIGN) && \
-     !defined(WOLFSSL_DILITHIUM_SIGN_SMALL_MEM)) || \
-    (!defined(WOLFSSL_DILITHIUM_NO_VERIFY) && \
-     !defined(WOLFSSL_DILITHIUM_VERIFY_SMALL_MEM))
+#if (!defined(CI_DILITHIUM_NO_SIGN) && \
+     !defined(CI_DILITHIUM_SIGN_SMALL_MEM)) || \
+    (!defined(CI_DILITHIUM_NO_VERIFY) && \
+     !defined(CI_DILITHIUM_VERIFY_SMALL_MEM))
 /* Expand commit to a polynomial.
  *
  * @param [in]  shake256  SHAKE-256 object.
@@ -2645,7 +2645,7 @@ static int dilithium_sample_in_ball(wc_Shake* shake256, const byte* seed,
    byte tau, sword32* c, void* heap)
 {
     int ret = 0;
-#if defined(WOLFSSL_SMALL_STACK)
+#if defined(CI_SMALL_STACK)
     byte* block = NULL;
 #else
     byte block[DILITHIUM_GEN_C_BLOCK_BYTES];
@@ -2653,7 +2653,7 @@ static int dilithium_sample_in_ball(wc_Shake* shake256, const byte* seed,
 
     (void)heap;
 
-#if defined(WOLFSSL_SMALL_STACK)
+#if defined(CI_SMALL_STACK)
     block = (byte*)XMALLOC(DILITHIUM_GEN_C_BLOCK_BYTES, heap,
         DYNAMIC_TYPE_DILITHIUM);
     if (block == NULL) {
@@ -2665,7 +2665,7 @@ static int dilithium_sample_in_ball(wc_Shake* shake256, const byte* seed,
         ret = dilithium_sample_in_ball_ex(shake256, seed, tau, c, block);
     }
 
-#if defined(WOLFSSL_SMALL_STACK)
+#if defined(CI_SMALL_STACK)
     XFREE(block, heap, DYNAMIC_TYPE_DILITHIUM);
 #endif
     return ret;
@@ -2678,8 +2678,8 @@ static int dilithium_sample_in_ball(wc_Shake* shake256, const byte* seed,
  * Decompose operations
  ******************************************************************************/
 
-#if !defined(WOLFSSL_DILITHIUM_NO_SIGN) || !defined(WOLFSSL_DILITHIUM_NO_VERIFY)
-#ifndef WOLFSSL_NO_ML_DSA_44
+#if !defined(CI_DILITHIUM_NO_SIGN) || !defined(CI_DILITHIUM_NO_VERIFY)
+#ifndef CI_NO_ML_DSA_44
 /* Decompose value into high and low based on GAMMA2 being ((q-1) / 88).
  *
  * FIPS 204. 8.4: Algorithm 30 Decompose(r)
@@ -2744,7 +2744,7 @@ static void dilithium_decompose_q88(sword32 r, sword32* r0, sword32* r1)
 }
 #endif
 
-#if !defined(WOLFSSL_NO_ML_DSA_65) || !defined(WOLFSSL_NO_ML_DSA_87)
+#if !defined(CI_NO_ML_DSA_65) || !defined(CI_NO_ML_DSA_87)
 /* Decompose value into high and low based on GAMMA2 being ((q-1) / 32).
  *
  * FIPS 204. 8.4: Algorithm 30 Decompose(r)
@@ -2790,10 +2790,10 @@ static void dilithium_decompose_q32(sword32 r, sword32* r0, sword32* r1)
 #endif
 #endif
 
-#ifndef WOLFSSL_DILITHIUM_NO_SIGN
+#ifndef CI_DILITHIUM_NO_SIGN
 
-#if !defined(WOLFSSL_DILITHIUM_SIGN_SMALL_MEM) || \
-    defined(WOLFSSL_DILITHIUM_SIGN_SMALL_MEM_PRECALC_A)
+#if !defined(CI_DILITHIUM_SIGN_SMALL_MEM) || \
+    defined(CI_DILITHIUM_SIGN_SMALL_MEM_PRECALC_A)
 /* Decompose vector of polynomials into high and low based on GAMMA2.
  *
  * @param [in]  r       Vector of polynomials to decompose.
@@ -2810,7 +2810,7 @@ static void dilithium_vec_decompose(const sword32* r, byte k, sword32 gamma2,
 
     (void)k;
 
-#ifndef WOLFSSL_NO_ML_DSA_44
+#ifndef CI_NO_ML_DSA_44
     if (gamma2 == DILITHIUM_Q_LOW_88) {
         /* For each polynomial of vector. */
         for (i = 0; i < PARAMS_ML_DSA_44_K; i++) {
@@ -2827,7 +2827,7 @@ static void dilithium_vec_decompose(const sword32* r, byte k, sword32 gamma2,
     }
     else
 #endif
-#if !defined(WOLFSSL_NO_ML_DSA_65) || !defined(WOLFSSL_NO_ML_DSA_87)
+#if !defined(CI_NO_ML_DSA_65) || !defined(CI_NO_ML_DSA_87)
     if (gamma2 == DILITHIUM_Q_LOW_32) {
         /* For each polynomial of vector. */
         for (i = 0; i < k; i++) {
@@ -2849,13 +2849,13 @@ static void dilithium_vec_decompose(const sword32* r, byte k, sword32 gamma2,
 }
 #endif
 
-#endif /* !WOLFSSL_DILITHIUM_NO_SIGN */
+#endif /* !CI_DILITHIUM_NO_SIGN */
 
 /******************************************************************************
  * Range check operation
  ******************************************************************************/
 
-#if !defined(WOLFSSL_DILITHIUM_NO_SIGN) || !defined(WOLFSSL_DILITHIUM_NO_VERIFY)
+#if !defined(CI_DILITHIUM_NO_SIGN) || !defined(CI_DILITHIUM_NO_VERIFY)
 /* Check that the values of the polynomial are in range.
  *
  * Many places in FIPS 204. One example from Algorithm 2:
@@ -2884,9 +2884,9 @@ static int dilithium_check_low(const sword32* a, sword32 hi)
     return ret;
 }
 
-#if !defined(WOLFSSL_DILITHIUM_NO_VERIFY) || \
-    (!defined(WOLFSSL_DILITHIUM_NO_SIGN) && \
-     !defined(WOLFSSL_DILITHIUM_SIGN_SMALL_MEM))
+#if !defined(CI_DILITHIUM_NO_VERIFY) || \
+    (!defined(CI_DILITHIUM_NO_SIGN) && \
+     !defined(CI_DILITHIUM_SIGN_SMALL_MEM))
 /* Check that the values of the vector are in range.
  *
  * Many places in FIPS 204. One example from Algorithm 2:
@@ -2920,9 +2920,9 @@ static int dilithium_vec_check_low(const sword32* a, byte l, sword32 hi)
  * Hint operations
  ******************************************************************************/
 
-#ifndef WOLFSSL_DILITHIUM_NO_SIGN
+#ifndef CI_DILITHIUM_NO_SIGN
 
-#ifndef WOLFSSL_NO_ML_DSA_44
+#ifndef CI_NO_ML_DSA_44
 /* Compute hints indicating whether adding ct0 to w alters high bits of w.
  *
  * FIPS 204. 6: Algorithm 2 ML-DSA.Sign(sk, M)
@@ -2993,7 +2993,7 @@ static int dilithium_make_hint_88(const sword32* s, const sword32* w1, byte* h,
     return 0;
 }
 #endif
-#if !defined(WOLFSSL_NO_ML_DSA_65) || !defined(WOLFSSL_NO_ML_DSA_87)
+#if !defined(CI_NO_ML_DSA_65) || !defined(CI_NO_ML_DSA_87)
 /* Compute hints indicating whether adding ct0 to w alters high bits of w.
  *
  * FIPS 204. 6: Algorithm 2 ML-DSA.Sign(sk, M)
@@ -3068,7 +3068,7 @@ static int dilithium_make_hint_32(const sword32* s, const sword32* w1,
 }
 #endif
 
-#ifndef WOLFSSL_DILITHIUM_SIGN_SMALL_MEM
+#ifndef CI_DILITHIUM_SIGN_SMALL_MEM
 /* Compute hints indicating whether adding ct0 to w alters high bits of w.
  *
  * FIPS 204. 6: Algorithm 2 ML-DSA.Sign(sk, M)
@@ -3122,7 +3122,7 @@ static int dilithium_make_hint(const sword32* s, const sword32* w1, byte k,
     (void)k;
     (void)omega;
 
-#ifndef WOLFSSL_NO_ML_DSA_44
+#ifndef CI_NO_ML_DSA_44
     if (gamma2 == DILITHIUM_Q_LOW_88) {
         /* Alg 14, Step 2: For each polynomial of vector. */
         for (i = 0; i < PARAMS_ML_DSA_44_K; i++) {
@@ -3139,7 +3139,7 @@ static int dilithium_make_hint(const sword32* s, const sword32* w1, byte k,
     }
     else
 #endif
-#if !defined(WOLFSSL_NO_ML_DSA_65) || !defined(WOLFSSL_NO_ML_DSA_87)
+#if !defined(CI_NO_ML_DSA_65) || !defined(CI_NO_ML_DSA_87)
     if (gamma2 == DILITHIUM_Q_LOW_32) {
         /* Alg 14, Step 2: For each polynomial of vector. */
         for (i = 0; i < k; i++) {
@@ -3163,11 +3163,11 @@ static int dilithium_make_hint(const sword32* s, const sword32* w1, byte k,
     XMEMSET(h + idx, 0, omega - idx);
     return idx;
 }
-#endif /* !WOLFSSL_DILITHIUM_SIGN_SMALL_MEM */
+#endif /* !CI_DILITHIUM_SIGN_SMALL_MEM */
 
-#endif /* !WOLFSSL_DILITHIUM_NO_SIGN */
+#endif /* !CI_DILITHIUM_NO_SIGN */
 
-#ifndef WOLFSSL_DILITHIUM_NO_VERIFY
+#ifndef CI_DILITHIUM_NO_VERIFY
 /* Check that the hints are valid.
  *
  * @param [in] h      Hints to check
@@ -3226,7 +3226,7 @@ static int dilithium_check_hint(const byte* h, byte k, byte omega)
     return ret;
 }
 
-#ifndef WOLFSSL_NO_ML_DSA_44
+#ifndef CI_NO_ML_DSA_44
 /* Use hints to modify w1.
  *
  * FIPS 204. 8.4: Algorithm 34 UseHint(h, r)
@@ -3294,9 +3294,9 @@ static void dilithium_use_hint_88(sword32* w1, const byte* h, unsigned int i,
     }
     *op = o;
 }
-#endif /* !WOLFSSL_NO_ML_DSA_44 */
+#endif /* !CI_NO_ML_DSA_44 */
 
-#if !defined(WOLFSSL_NO_ML_DSA_65) || !defined(WOLFSSL_NO_ML_DSA_87)
+#if !defined(CI_NO_ML_DSA_65) || !defined(CI_NO_ML_DSA_87)
 /* Use hints to modify w1.
  *
  * FIPS 204. 8.4: Algorithm 34 UseHint(h, r)
@@ -3360,7 +3360,7 @@ static void dilithium_use_hint_32(sword32* w1, const byte* h, byte omega,
 }
 #endif
 
-#ifndef WOLFSSL_DILITHIUM_VERIFY_SMALL_MEM
+#ifndef CI_DILITHIUM_VERIFY_SMALL_MEM
 /* Use hints to modify w1.
  *
  * FIPS 204. 8.4: Algorithm 34 UseHint(h, r)
@@ -3385,7 +3385,7 @@ static void dilithium_vec_use_hint(sword32* w1, byte k, word32 gamma2,
     (void)k;
     (void)omega;
 
-#ifndef WOLFSSL_NO_ML_DSA_44
+#ifndef CI_NO_ML_DSA_44
     if (gamma2 == DILITHIUM_Q_LOW_88) {
         /* For each polynomial of vector. */
         for (i = 0; i < PARAMS_ML_DSA_44_K; i++) {
@@ -3395,7 +3395,7 @@ static void dilithium_vec_use_hint(sword32* w1, byte k, word32 gamma2,
     }
     else
 #endif
-#if !defined(WOLFSSL_NO_ML_DSA_65) || !defined(WOLFSSL_NO_ML_DSA_87)
+#if !defined(CI_NO_ML_DSA_65) || !defined(CI_NO_ML_DSA_87)
     if (gamma2 == DILITHIUM_Q_LOW_32) {
         /* For each polynomial of vector. */
         for (i = 0; i < k; i++) {
@@ -3409,7 +3409,7 @@ static void dilithium_vec_use_hint(sword32* w1, byte k, word32 gamma2,
     }
 }
 #endif
-#endif /* !WOLFSSL_DILITHIUM_NO_VERIFY */
+#endif /* !CI_DILITHIUM_NO_VERIFY */
 
 /******************************************************************************
  * Maths operations
@@ -3438,7 +3438,7 @@ static sword32 dilithium_mont_red(sword64 a)
 #endif
 }
 
-#if !defined(WOLFSSL_DILITHIUM_SMALL) || !defined(WOLFSSL_DILITHIUM_NO_SIGN)
+#if !defined(CI_DILITHIUM_SMALL) || !defined(CI_DILITHIUM_NO_SIGN)
 
 /* Reduce 32-bit a modulo q. r = a mod q.
  *
@@ -3455,7 +3455,7 @@ static sword32 dilithium_red(sword32 a)
 #endif
 }
 
-#endif /* !WOLFSSL_DILITHIUM_SMALL || !WOLFSSL_DILITHIUM_NO_SIGN */
+#endif /* !CI_DILITHIUM_SMALL || !CI_DILITHIUM_NO_SIGN */
 
 /* Zetas for NTT. */
 static const sword32 zetas[DILITHIUM_N] = {
@@ -3493,7 +3493,7 @@ static const sword32 zetas[DILITHIUM_N] = {
   -554416,  3919660,   -48306, -1362209,  3937738,  1400424,  -846154,  1976782
 };
 
-#ifndef WOLFSSL_DILITHIUM_SMALL
+#ifndef CI_DILITHIUM_SMALL
 /* Zetas for inverse NTT. */
 static const sword32 zetas_inv[DILITHIUM_N] = {
  -1976782,   846154, -1400424, -3937738,  1362209,    48306, -3919660,   554416,
@@ -3531,9 +3531,9 @@ static const sword32 zetas_inv[DILITHIUM_N] = {
 };
 #endif
 
-#if !defined(WOLFSSL_DILITHIUM_NO_SIGN) || \
-    !defined(WOLFSSL_DILITHIUM_NO_VERIFY) || \
-    (!defined(WOLFSSL_DILITHIUM_NO_MAKE) && defined(WOLFSSL_DILITHIUM_SMALL))
+#if !defined(CI_DILITHIUM_NO_SIGN) || \
+    !defined(CI_DILITHIUM_NO_VERIFY) || \
+    (!defined(CI_DILITHIUM_NO_MAKE) && defined(CI_DILITHIUM_SMALL))
 
 /* One iteration of Number-Theoretic Transform.
  *
@@ -3560,7 +3560,7 @@ while (0)
  */
 static void dilithium_ntt(sword32* r)
 {
-#ifdef WOLFSSL_DILITHIUM_SMALL
+#ifdef CI_DILITHIUM_SMALL
     unsigned int len;
     unsigned int k;
     unsigned int j;
@@ -3578,7 +3578,7 @@ static void dilithium_ntt(sword32* r)
             }
         }
     }
-#elif defined(WOLFSSL_DILITHIUM_NO_LARGE_CODE)
+#elif defined(CI_DILITHIUM_NO_LARGE_CODE)
     unsigned int j;
     unsigned int k;
     unsigned int start;
@@ -3924,11 +3924,11 @@ static void dilithium_ntt(sword32* r)
 #endif
 }
 
-#if !defined(WOLFSSL_DILITHIUM_NO_VERIFY) || \
-     defined(WOLFSSL_DILITHIUM_CHECK_KEY) || \
-    (!defined(WOLFSSL_DILITHIUM_NO_SIGN) && \
+#if !defined(CI_DILITHIUM_NO_VERIFY) || \
+     defined(CI_DILITHIUM_CHECK_KEY) || \
+    (!defined(CI_DILITHIUM_NO_SIGN) && \
      (defined(WC_DILITHIUM_CACHE_PRIV_VECTORS) || \
-      !defined(WOLFSSL_DILITHIUM_SIGN_SMALL_MEM)))
+      !defined(CI_DILITHIUM_SIGN_SMALL_MEM)))
 /* Number-Theoretic Transform.
  *
  * @param [in, out]  r  Vector of polynomials to transform.
@@ -3946,7 +3946,7 @@ static void dilithium_vec_ntt(sword32* r, byte l)
 #endif
 #endif
 
-#ifndef WOLFSSL_DILITHIUM_SMALL
+#ifndef CI_DILITHIUM_SMALL
 
 /* Number-Theoretic Transform with small initial values.
  *
@@ -3956,7 +3956,7 @@ static void dilithium_ntt_small(sword32* r)
 {
     unsigned int k;
     unsigned int j;
-#ifdef WOLFSSL_DILITHIUM_NO_LARGE_CODE
+#ifdef CI_DILITHIUM_NO_LARGE_CODE
     unsigned int start;
     sword32 zeta;
 
@@ -4291,11 +4291,11 @@ static void dilithium_ntt_small(sword32* r)
 #endif
 }
 
-#if !defined(WOLFSSL_DILITHIUM_NO_MAKE_KEY) || \
-     defined(WOLFSSL_DILITHIUM_CHECK_KEY) || \
-    (!defined(WOLFSSL_DILITHIUM_NO_SIGN) && \
+#if !defined(CI_DILITHIUM_NO_MAKE_KEY) || \
+     defined(CI_DILITHIUM_CHECK_KEY) || \
+    (!defined(CI_DILITHIUM_NO_SIGN) && \
      (defined(WC_DILITHIUM_CACHE_PRIV_VECTORS) || \
-      !defined(WOLFSSL_DILITHIUM_SIGN_SMALL_MEM)))
+      !defined(CI_DILITHIUM_SIGN_SMALL_MEM)))
 /* Number-Theoretic Transform with small initial values.
  *
  * @param [in, out]  r  Vector of polynomials to transform.
@@ -4310,7 +4310,7 @@ static void dilithium_vec_ntt_small(sword32* r, byte l)
         r += DILITHIUM_N;
     }
 }
-#endif /* !WOLFSSL_DILITHIUM_VERIFY_ONLY */
+#endif /* !CI_DILITHIUM_VERIFY_ONLY */
 
 #else
 
@@ -4326,7 +4326,7 @@ static void dilithium_vec_ntt_small(sword32* r, byte l)
  */
 #define dilithium_vec_ntt_small      dilithium_vec_ntt
 
-#endif /* WOLFSSL_DILITHIUM_SMALL */
+#endif /* CI_DILITHIUM_SMALL */
 
 
 /* One iteration of Inverse Number-Theoretic Transform.
@@ -4355,7 +4355,7 @@ while (0)
  */
 static void dilithium_invntt(sword32* r)
 {
-#ifdef WOLFSSL_DILITHIUM_SMALL
+#ifdef CI_DILITHIUM_SMALL
     unsigned int len;
     unsigned int k;
     unsigned int j;
@@ -4381,7 +4381,7 @@ static void dilithium_invntt(sword32* r)
     for (j = 0; j < DILITHIUM_N; ++j) {
         r[j] = dilithium_mont_red((sword64)zeta * r[j]);
     }
-#elif defined(WOLFSSL_DILITHIUM_NO_LARGE_CODE)
+#elif defined(CI_DILITHIUM_NO_LARGE_CODE)
     unsigned int j;
     unsigned int k = 0;
     unsigned int start;
@@ -4748,12 +4748,12 @@ static void dilithium_invntt(sword32* r)
 }
 
 
-#if !defined(WOLFSSL_DILITHIUM_NO_MAKE_KEY) || \
-     defined(WOLFSSL_DILITHIUM_CHECK_KEY) || \
-    (!defined(WOLFSSL_DILITHIUM_NO_VERIFY) && \
-     !defined(WOLFSSL_DILITHIUM_VERIFY_SMALL_MEM)) || \
-    (!defined(WOLFSSL_DILITHIUM_NO_SIGN) && \
-     !defined(WOLFSSL_DILITHIUM_SIGN_SMALL_MEM))
+#if !defined(CI_DILITHIUM_NO_MAKE_KEY) || \
+     defined(CI_DILITHIUM_CHECK_KEY) || \
+    (!defined(CI_DILITHIUM_NO_VERIFY) && \
+     !defined(CI_DILITHIUM_VERIFY_SMALL_MEM)) || \
+    (!defined(CI_DILITHIUM_NO_SIGN) && \
+     !defined(CI_DILITHIUM_SIGN_SMALL_MEM))
 /* Inverse Number-Theoretic Transform.
  *
  * @param [in, out]  r  Vector of polynomials to transform.
@@ -4770,12 +4770,12 @@ static void dilithium_vec_invntt(sword32* r, byte l)
 }
 #endif
 
-#if !defined(WOLFSSL_DILITHIUM_NO_MAKE_KEY) || \
-     defined(WOLFSSL_DILITHIUM_CHECK_KEY) || \
-    (!defined(WOLFSSL_DILITHIUM_NO_VERIFY) && \
-     !defined(WOLFSSL_DILITHIUM_VERIFY_SMALL_MEM)) || \
-    (!defined(WOLFSSL_DILITHIUM_NO_SIGN) && \
-     !defined(WOLFSSL_DILITHIUM_SIGN_SMALL_MEM))
+#if !defined(CI_DILITHIUM_NO_MAKE_KEY) || \
+     defined(CI_DILITHIUM_CHECK_KEY) || \
+    (!defined(CI_DILITHIUM_NO_VERIFY) && \
+     !defined(CI_DILITHIUM_VERIFY_SMALL_MEM)) || \
+    (!defined(CI_DILITHIUM_NO_SIGN) && \
+     !defined(CI_DILITHIUM_SIGN_SMALL_MEM))
 /* Matrix multiplication.
  *
  * @param [out] r  Vector of polynomials that is result.
@@ -4794,7 +4794,7 @@ static void dilithium_matrix_mul(sword32* r, const sword32* m, const sword32* v,
         unsigned int e;
         const sword32* vt = v;
 
-#ifdef WOLFSSL_DILITHIUM_SMALL
+#ifdef CI_DILITHIUM_SMALL
         for (e = 0; e < DILITHIUM_N; e++) {
             r[e] = dilithium_mont_red((sword64)m[e] * vt[e]);
         }
@@ -4807,7 +4807,7 @@ static void dilithium_matrix_mul(sword32* r, const sword32* m, const sword32* v,
             m += DILITHIUM_N;
             vt += DILITHIUM_N;
         }
-#elif defined(WOLFSSL_DILITHIUM_NO_LARGE_CODE)
+#elif defined(CI_DILITHIUM_NO_LARGE_CODE)
         (void)j;
         if (l == 4) {
             for (e = 0; e < DILITHIUM_N; e++) {
@@ -4846,13 +4846,13 @@ static void dilithium_matrix_mul(sword32* r, const sword32* m, const sword32* v,
 #else
         sword64 t0;
         sword64 t1;
-#if !defined(WOLFSSL_NO_ML_DSA_44) || !defined(WOLFSSL_NO_ML_DSA_65)
+#if !defined(CI_NO_ML_DSA_44) || !defined(CI_NO_ML_DSA_65)
         sword64 t2;
         sword64 t3;
 #endif
 
         (void)j;
-#ifndef WOLFSSL_NO_ML_DSA_44
+#ifndef CI_NO_ML_DSA_44
         if (l == 4) {
             for (e = 0; e < DILITHIUM_N; e += 4) {
                 t0 = ((sword64)m[e + 0 + 0 * 256] * vt[e + 0 + 0 * 256]) +
@@ -4880,7 +4880,7 @@ static void dilithium_matrix_mul(sword32* r, const sword32* m, const sword32* v,
         }
         else
 #endif
-#ifndef WOLFSSL_NO_ML_DSA_65
+#ifndef CI_NO_ML_DSA_65
         if (l == 5) {
             for (e = 0; e < DILITHIUM_N; e += 4) {
                 t0 = ((sword64)m[e + 0 + 0 * 256] * vt[e + 0 + 0 * 256]) +
@@ -4912,7 +4912,7 @@ static void dilithium_matrix_mul(sword32* r, const sword32* m, const sword32* v,
         }
         else
 #endif
-#ifndef WOLFSSL_NO_ML_DSA_87
+#ifndef CI_NO_ML_DSA_87
         if (l == 7) {
             for (e = 0; e < DILITHIUM_N; e += 2) {
                 t0 = ((sword64)m[e + 0 + 0 * 256] * vt[e + 0 + 0 * 256]) +
@@ -4944,9 +4944,9 @@ static void dilithium_matrix_mul(sword32* r, const sword32* m, const sword32* v,
 }
 #endif
 
-#if !defined(WOLFSSL_DILITHIUM_NO_SIGN) || \
-    (!defined(WOLFSSL_DILITHIUM_NO_VERIFY) && \
-     !defined(WOLFSSL_DILITHIUM_VERIFY_SMALL_MEM))
+#if !defined(CI_DILITHIUM_NO_SIGN) || \
+    (!defined(CI_DILITHIUM_NO_VERIFY) && \
+     !defined(CI_DILITHIUM_VERIFY_SMALL_MEM))
 /* Polynomial multiplication.
  *
  * @param [out] r  Polynomial result.
@@ -4956,11 +4956,11 @@ static void dilithium_matrix_mul(sword32* r, const sword32* m, const sword32* v,
 static void dilithium_mul(sword32* r, sword32* a, sword32* b)
 {
     unsigned int e;
-#ifdef WOLFSSL_DILITHIUM_SMALL
+#ifdef CI_DILITHIUM_SMALL
     for (e = 0; e < DILITHIUM_N; e++) {
         r[e] = dilithium_mont_red((sword64)a[e] * b[e]);
     }
-#elif defined(WOLFSSL_DILITHIUM_NO_LARGE_CODE)
+#elif defined(CI_DILITHIUM_NO_LARGE_CODE)
     for (e = 0; e < DILITHIUM_N; e += 8) {
         r[e+0] = dilithium_mont_red((sword64)a[e+0] * b[e+0]);
         r[e+1] = dilithium_mont_red((sword64)a[e+1] * b[e+1]);
@@ -4993,10 +4993,10 @@ static void dilithium_mul(sword32* r, sword32* a, sword32* b)
 #endif
 }
 
-#if (!defined(WOLFSSL_DILITHIUM_NO_SIGN) && \
-     !defined(WOLFSSL_DILITHIUM_SIGN_SMALL_MEM)) || \
-    (!defined(WOLFSSL_DILITHIUM_NO_VERIFY) && \
-     !defined(WOLFSSL_DILITHIUM_VERIFY_SMALL_MEM))
+#if (!defined(CI_DILITHIUM_NO_SIGN) && \
+     !defined(CI_DILITHIUM_SIGN_SMALL_MEM)) || \
+    (!defined(CI_DILITHIUM_NO_VERIFY) && \
+     !defined(CI_DILITHIUM_VERIFY_SMALL_MEM))
 /* Vector multiplication.
  *
  * @param [out] r  Vector of polynomials that is result.
@@ -5017,7 +5017,7 @@ static void dilithium_vec_mul(sword32* r, sword32* a, sword32* b, byte l)
 #endif
 #endif
 
-#ifndef WOLFSSL_DILITHIUM_NO_SIGN
+#ifndef CI_DILITHIUM_NO_SIGN
 /* Modulo reduce values in polynomial. Range (-2^31)..(2^31-1).
  *
  * @param [in, out] a  Polynomial.
@@ -5025,7 +5025,7 @@ static void dilithium_vec_mul(sword32* r, sword32* a, sword32* b, byte l)
 static void dilithium_poly_red(sword32* a)
 {
     word16 j;
-#ifdef WOLFSSL_DILITHIUM_SMALL
+#ifdef CI_DILITHIUM_SMALL
     for (j = 0; j < DILITHIUM_N; j++) {
         a[j] = dilithium_red(a[j]);
     }
@@ -5043,7 +5043,7 @@ static void dilithium_poly_red(sword32* a)
 #endif
 }
 
-#ifndef WOLFSSL_DILITHIUM_SIGN_SMALL_MEM
+#ifndef CI_DILITHIUM_SIGN_SMALL_MEM
 /* Modulo reduce values in polynomials of vector. Range (-2^31)..(2^31-1).
  *
  * @param [in, out] a  Vector of polynomials.
@@ -5058,13 +5058,13 @@ static void dilithium_vec_red(sword32* a, byte l)
         a += DILITHIUM_N;
     }
 }
-#endif /*  WOLFSSL_DILITHIUM_SIGN_SMALL_MEM*/
-#endif /* !WOLFSSL_DILITHIUM_NO_SIGN */
+#endif /*  CI_DILITHIUM_SIGN_SMALL_MEM*/
+#endif /* !CI_DILITHIUM_NO_SIGN */
 
-#if (!defined(WOLFSSL_DILITHIUM_NO_SIGN) || \
-     (!defined(WOLFSSL_DILITHIUM_NO_VERIFY) && \
-      !defined(WOLFSSL_DILITHIUM_VERIFY_SMALL_MEM))) || \
-    defined(WOLFSSL_DILITHIUM_CHECK_KEY)
+#if (!defined(CI_DILITHIUM_NO_SIGN) || \
+     (!defined(CI_DILITHIUM_NO_VERIFY) && \
+      !defined(CI_DILITHIUM_VERIFY_SMALL_MEM))) || \
+    defined(CI_DILITHIUM_CHECK_KEY)
 /* Subtract polynomials a from r. r -= a.
  *
  * @param [out] r  Polynomial to subtract from.
@@ -5073,7 +5073,7 @@ static void dilithium_vec_red(sword32* a, byte l)
 static void dilithium_sub(sword32* r, const sword32* a)
 {
     word16 j;
-#ifdef WOLFSSL_DILITHIUM_SMALL
+#ifdef CI_DILITHIUM_SMALL
     for (j = 0; j < DILITHIUM_N; j++) {
         r[j] -= a[j];
     }
@@ -5091,11 +5091,11 @@ static void dilithium_sub(sword32* r, const sword32* a)
 #endif
 }
 
-#if defined(WOLFSSL_DILITHIUM_CHECK_KEY) || \
-   (!defined(WOLFSSL_DILITHIUM_NO_VERIFY) && \
-    !defined(WOLFSSL_DILITHIUM_VERIFY_SMALL_MEM)) || \
-    (!defined(WOLFSSL_DILITHIUM_NO_SIGN) && \
-     !defined(WOLFSSL_DILITHIUM_SIGN_SMALL_MEM))
+#if defined(CI_DILITHIUM_CHECK_KEY) || \
+   (!defined(CI_DILITHIUM_NO_VERIFY) && \
+    !defined(CI_DILITHIUM_VERIFY_SMALL_MEM)) || \
+    (!defined(CI_DILITHIUM_NO_SIGN) && \
+     !defined(CI_DILITHIUM_SIGN_SMALL_MEM))
 /* Subtract vector a from r. r -= a.
  *
  * @param [out] r  Vector of polynomials that is result.
@@ -5115,7 +5115,7 @@ static void dilithium_vec_sub(sword32* r, const sword32* a, byte l)
 #endif
 #endif
 
-#ifndef WOLFSSL_DILITHIUM_VERIFY_ONLY
+#ifndef CI_DILITHIUM_VERIFY_ONLY
 /* Add polynomials a to r. r += a.
  *
  * @param [out] r  Polynomial to add to.
@@ -5124,7 +5124,7 @@ static void dilithium_vec_sub(sword32* r, const sword32* a, byte l)
 static void dilithium_add(sword32* r, const sword32* a)
 {
     word16 j;
-#ifdef WOLFSSL_DILITHIUM_SMALL
+#ifdef CI_DILITHIUM_SMALL
     for (j = 0; j < DILITHIUM_N; j++) {
         r[j] += a[j];
     }
@@ -5142,10 +5142,10 @@ static void dilithium_add(sword32* r, const sword32* a)
 #endif
 }
 
-#if !defined(WOLFSSL_DILITHIUM_NO_MAKE_KEY) || \
-    defined(WOLFSSL_DILITHIUM_CHECK_KEY) || \
-    (!defined(WOLFSSL_DILITHIUM_NO_SIGN) && \
-     !defined(WOLFSSL_DILITHIUM_SIGN_SMALL_MEM))
+#if !defined(CI_DILITHIUM_NO_MAKE_KEY) || \
+    defined(CI_DILITHIUM_CHECK_KEY) || \
+    (!defined(CI_DILITHIUM_NO_SIGN) && \
+     !defined(CI_DILITHIUM_SIGN_SMALL_MEM))
 /* Add vector a to r. r += a.
  *
  * @param [out] r  Vector of polynomials that is result.
@@ -5171,7 +5171,7 @@ static void dilithium_vec_add(sword32* r, const sword32* a, byte l)
 static void dilithium_make_pos(sword32* a)
 {
     word16 j;
-#ifdef WOLFSSL_DILITHIUM_SMALL
+#ifdef CI_DILITHIUM_SMALL
     for (j = 0; j < DILITHIUM_N; j++) {
         a[j] += (0 - (((word32)a[j]) >> 31)) & DILITHIUM_Q;
     }
@@ -5189,10 +5189,10 @@ static void dilithium_make_pos(sword32* a)
 #endif
 }
 
-#if !defined(WOLFSSL_DILITHIUM_NO_MAKE_KEY) || \
-    defined(WOLFSSL_DILITHIUM_CHECK_KEY) || \
-    (!defined(WOLFSSL_DILITHIUM_NO_SIGN) && \
-     !defined(WOLFSSL_DILITHIUM_SIGN_SMALL_MEM))
+#if !defined(CI_DILITHIUM_NO_MAKE_KEY) || \
+    defined(CI_DILITHIUM_CHECK_KEY) || \
+    (!defined(CI_DILITHIUM_NO_SIGN) && \
+     !defined(CI_DILITHIUM_SIGN_SMALL_MEM))
 /* Make values in polynomials of vector be in positive range.
  *
  * @param [in, out] a  Vector of polynomials.
@@ -5209,11 +5209,11 @@ static void dilithium_vec_make_pos(sword32* a, byte l)
 }
 #endif
 
-#endif /* !WOLFSSL_DILITHIUM_VERIFY_ONLY */
+#endif /* !CI_DILITHIUM_VERIFY_ONLY */
 
 /******************************************************************************/
 
-#ifndef WOLFSSL_DILITHIUM_NO_MAKE_KEY
+#ifndef CI_DILITHIUM_NO_MAKE_KEY
 
 /* Make a key from a random seed.
  *
@@ -5260,7 +5260,7 @@ static void dilithium_vec_make_pos(sword32* a, byte l)
  */
 static int dilithium_make_key_from_seed(dilithium_key* key, const byte* seed)
 {
-#ifndef WOLFSSL_DILITHIUM_MAKE_KEY_SMALL_MEM
+#ifndef CI_DILITHIUM_MAKE_KEY_SMALL_MEM
     int ret = 0;
     const wc_dilithium_params* params = key->params;
     sword32* a = NULL;
@@ -5408,7 +5408,7 @@ static int dilithium_make_key_from_seed(dilithium_key* key, const byte* seed)
     sword32* s1 = NULL;
     sword32* s2 = NULL;
     sword32* t = NULL;
-#ifdef WOLFSSL_DILITHIUM_SMALL_MEM_POLY64
+#ifdef CI_DILITHIUM_SMALL_MEM_POLY64
     sword64* t64 = NULL;
 #endif
     byte* h = NULL;
@@ -5423,7 +5423,7 @@ static int dilithium_make_key_from_seed(dilithium_key* key, const byte* seed)
         /* s1-l, s2-k, t-k, a-1 */
         allocSz  = params->s1Sz + params->s2Sz + params->s2Sz +
             DILITHIUM_REJ_NTT_POLY_H_SIZE + DILITHIUM_POLY_SIZE;
-    #ifdef WOLFSSL_DILITHIUM_SMALL_MEM_POLY64
+    #ifdef CI_DILITHIUM_SMALL_MEM_POLY64
         /* t64 */
         allocSz += DILITHIUM_POLY_SIZE * 2;
     #endif
@@ -5436,7 +5436,7 @@ static int dilithium_make_key_from_seed(dilithium_key* key, const byte* seed)
             t  = s2 + params->s2Sz / sizeof(*s2);
             h  = (byte*)(t  + params->s2Sz / sizeof(*t));
             a  = (sword32*)(h + DILITHIUM_REJ_NTT_POLY_H_SIZE);
-        #ifdef WOLFSSL_DILITHIUM_SMALL_MEM_POLY64
+        #ifdef CI_DILITHIUM_SMALL_MEM_POLY64
             t64 = (sword64*)(a + DILITHIUM_N);
         #endif
         }
@@ -5496,9 +5496,9 @@ static int dilithium_make_key_from_seed(dilithium_key* key, const byte* seed)
                     break;
                 }
                 /* Matrix multiply. */
-            #ifndef WOLFSSL_DILITHIUM_SMALL_MEM_POLY64
+            #ifndef CI_DILITHIUM_SMALL_MEM_POLY64
                 if (s == 0) {
-                #ifdef WOLFSSL_DILITHIUM_SMALL
+                #ifdef CI_DILITHIUM_SMALL
                     for (e = 0; e < DILITHIUM_N; e++) {
                         tt[e] = dilithium_mont_red((sword64)a[e] * s1t[e]);
                     }
@@ -5516,7 +5516,7 @@ static int dilithium_make_key_from_seed(dilithium_key* key, const byte* seed)
                 #endif
                 }
                 else {
-                #ifdef WOLFSSL_DILITHIUM_SMALL
+                #ifdef CI_DILITHIUM_SMALL
                     for (e = 0; e < DILITHIUM_N; e++) {
                         tt[e] += dilithium_mont_red((sword64)a[e] * s1t[e]);
                     }
@@ -5535,7 +5535,7 @@ static int dilithium_make_key_from_seed(dilithium_key* key, const byte* seed)
                 }
             #else
                 if (s == 0) {
-                #ifdef WOLFSSL_DILITHIUM_SMALL
+                #ifdef CI_DILITHIUM_SMALL
                     for (e = 0; e < DILITHIUM_N; e++) {
                         t64[e] = (sword64)a[e] * s1t[e];
                     }
@@ -5553,7 +5553,7 @@ static int dilithium_make_key_from_seed(dilithium_key* key, const byte* seed)
                 #endif
                 }
                 else {
-                #ifdef WOLFSSL_DILITHIUM_SMALL
+                #ifdef CI_DILITHIUM_SMALL
                     for (e = 0; e < DILITHIUM_N; e++) {
                         t64[e] += (sword64)a[e] * s1t[e];
                     }
@@ -5574,7 +5574,7 @@ static int dilithium_make_key_from_seed(dilithium_key* key, const byte* seed)
                 /* Next polynomial. */
                 s1t += DILITHIUM_N;
             }
-        #ifdef WOLFSSL_DILITHIUM_SMALL_MEM_POLY64
+        #ifdef CI_DILITHIUM_SMALL_MEM_POLY64
             for (e = 0; e < DILITHIUM_N; e++) {
                 tt[e] = dilithium_mont_red(t64[e]);
             }
@@ -5633,12 +5633,12 @@ static int dilithium_make_key(dilithium_key* key, WC_RNG* rng)
 
     return ret;
 }
-#endif /* !WOLFSSL_DILITHIUM_NO_MAKE_KEY */
+#endif /* !CI_DILITHIUM_NO_MAKE_KEY */
 
-#ifndef WOLFSSL_DILITHIUM_NO_SIGN
+#ifndef CI_DILITHIUM_NO_SIGN
 
-#if !defined(WOLFSSL_DILITHIUM_SIGN_SMALL_MEM) || \
-    defined(WOLFSSL_DILITHIUM_SIGN_SMALL_MEM_PRECALC) || \
+#if !defined(CI_DILITHIUM_SIGN_SMALL_MEM) || \
+    defined(CI_DILITHIUM_SIGN_SMALL_MEM_PRECALC) || \
     defined(WC_DILITHIUM_CACHE_PRIV_VECTORS)
 /* Decode, from private key, and NTT private key vectors s1, s2, and t0.
  *
@@ -5738,7 +5738,7 @@ static void dilithium_make_priv_vecs(dilithium_key* key, sword32* s1,
 static int dilithium_sign_msg_with_seed(dilithium_key* key, const byte* seed,
     const byte* msg, word32 msgLen, byte* sig, word32 *sigLen)
 {
-#ifndef WOLFSSL_DILITHIUM_SIGN_SMALL_MEM
+#ifndef CI_DILITHIUM_SIGN_SMALL_MEM
     int ret = 0;
     const wc_dilithium_params* params = key->params;
     const byte* pub_seed = key->k;
@@ -5889,7 +5889,7 @@ static int dilithium_sign_msg_with_seed(dilithium_key* key, const byte* seed,
             /* Step 12: Compute vector y from private random seed and kappa. */
             dilithium_vec_expand_mask(&key->shake, priv_rand_seed, kappa,
                 params->gamma1_bits, y, params->l);
-        #ifdef WOLFSSL_DILITHIUM_SIGN_CHECK_Y
+        #ifdef CI_DILITHIUM_SIGN_CHECK_Y
             valid = dilithium_vec_check_low(y, params->l,
                 (1 << params->gamma1_bits) - params->beta);
             if (valid)
@@ -5903,7 +5903,7 @@ static int dilithium_sign_msg_with_seed(dilithium_key* key, const byte* seed,
                 /* Step 14, Step 22: Make values positive and decompose. */
                 dilithium_vec_make_pos(w, params->k);
                 dilithium_vec_decompose(w, params->k, params->gamma2, w0, w1);
-        #ifdef WOLFSSL_DILITHIUM_SIGN_CHECK_W0
+        #ifdef CI_DILITHIUM_SIGN_CHECK_W0
                 valid = dilithium_vec_check_low(w0, params->k,
                     params->gamma2 - params->beta);
             }
@@ -6010,7 +6010,7 @@ static int dilithium_sign_msg_with_seed(dilithium_key* key, const byte* seed,
     sword32* c = NULL;
     sword32* z = NULL;
     sword32* ct0 = NULL;
-#ifdef WOLFSSL_DILITHIUM_SMALL_MEM_POLY64
+#ifdef CI_DILITHIUM_SMALL_MEM_POLY64
     sword64* t64 = NULL;
 #endif
     byte* blocks = NULL;
@@ -6018,8 +6018,8 @@ static int dilithium_sign_msg_with_seed(dilithium_key* key, const byte* seed,
     byte* mu = data + DILITHIUM_RND_SZ;
     byte priv_rand_seed[DILITHIUM_Y_SEED_SZ];
     byte* h = sig + params->lambda * 2 + params->zEncSz;
-#ifdef WOLFSSL_DILITHIUM_SIGN_SMALL_MEM_PRECALC_A
-    byte maxK = (byte)min(WOLFSSL_DILITHIUM_SIGN_SMALL_MEM_PRECALC_A,
+#ifdef CI_DILITHIUM_SIGN_SMALL_MEM_PRECALC_A
+    byte maxK = (byte)min(CI_DILITHIUM_SIGN_SMALL_MEM_PRECALC_A,
         params->k);
 #endif
 
@@ -6040,12 +6040,12 @@ static int dilithium_sign_msg_with_seed(dilithium_key* key, const byte* seed,
         allocSz  = params->s1Sz + params->s2Sz + params->s2Sz +
             DILITHIUM_REJ_NTT_POLY_H_SIZE +
             DILITHIUM_POLY_SIZE +  DILITHIUM_POLY_SIZE + DILITHIUM_POLY_SIZE;
-    #ifdef WOLFSSL_DILITHIUM_SIGN_SMALL_MEM_PRECALC
+    #ifdef CI_DILITHIUM_SIGN_SMALL_MEM_PRECALC
         allocSz += params->s1Sz + params->s2Sz + params->s2Sz;
-    #elif defined(WOLFSSL_DILITHIUM_SIGN_SMALL_MEM_PRECALC_A)
+    #elif defined(CI_DILITHIUM_SIGN_SMALL_MEM_PRECALC_A)
         allocSz += maxK * params->l * DILITHIUM_POLY_SIZE;
     #endif
-    #ifdef WOLFSSL_DILITHIUM_SMALL_MEM_POLY64
+    #ifdef CI_DILITHIUM_SMALL_MEM_POLY64
         allocSz += DILITHIUM_POLY_SIZE * 2;
     #endif
         y = (sword32*)XMALLOC(allocSz, key->heap, DYNAMIC_TYPE_DILITHIUM);
@@ -6060,20 +6060,20 @@ static int dilithium_sign_msg_with_seed(dilithium_key* key, const byte* seed,
             z      = c  + DILITHIUM_N;
             a      = z  + DILITHIUM_N;
             ct0    = z;
-    #if defined(WOLFSSL_DILITHIUM_SIGN_SMALL_MEM_PRECALC_A)
+    #if defined(CI_DILITHIUM_SIGN_SMALL_MEM_PRECALC_A)
             y_ntt  = w0;
             s1     = z;
             s2     = z;
             t0     = z;
-        #ifdef WOLFSSL_DILITHIUM_SMALL_MEM_POLY64
+        #ifdef CI_DILITHIUM_SMALL_MEM_POLY64
             t64    = (sword64*)(a + (1 + maxK * params->l) * DILITHIUM_N);
         #endif
-    #elif defined(WOLFSSL_DILITHIUM_SIGN_SMALL_MEM_PRECALC)
+    #elif defined(CI_DILITHIUM_SIGN_SMALL_MEM_PRECALC)
             y_ntt  = z;
             s1     = a  + DILITHIUM_N;
             s2     = s1 + params->s1Sz / sizeof(*s1);
             t0     = s2 + params->s2Sz / sizeof(*s2);
-        #ifdef WOLFSSL_DILITHIUM_SMALL_MEM_POLY64
+        #ifdef CI_DILITHIUM_SMALL_MEM_POLY64
             t64    = (sword64*)(t0 + params->s2Sz / sizeof(*t0));
         #endif
     #else
@@ -6081,7 +6081,7 @@ static int dilithium_sign_msg_with_seed(dilithium_key* key, const byte* seed,
             s1     = z;
             s2     = z;
             t0     = z;
-        #ifdef WOLFSSL_DILITHIUM_SMALL_MEM_POLY64
+        #ifdef CI_DILITHIUM_SMALL_MEM_POLY64
             t64    = (sword64*)(a + DILITHIUM_N);
         #endif
     #endif
@@ -6102,12 +6102,12 @@ static int dilithium_sign_msg_with_seed(dilithium_key* key, const byte* seed,
             DILITHIUM_RND_SZ + DILITHIUM_MU_SZ, priv_rand_seed,
             DILITHIUM_PRIV_RAND_SEED_SZ);
     }
-#ifdef WOLFSSL_DILITHIUM_SIGN_SMALL_MEM_PRECALC
+#ifdef CI_DILITHIUM_SIGN_SMALL_MEM_PRECALC
     if (ret == 0) {
         dilithium_make_priv_vecs(key, s1, s2, t0);
     }
 #endif
-#ifdef WOLFSSL_DILITHIUM_SIGN_SMALL_MEM_PRECALC_A
+#ifdef CI_DILITHIUM_SIGN_SMALL_MEM_PRECALC_A
     if (ret == 0) {
         /* Step 5: Create the matrix A from the public seed. */
         ret = dilithium_expand_a(&key->shake, pub_seed, maxK, params->l, a,
@@ -6132,11 +6132,11 @@ static int dilithium_sign_msg_with_seed(dilithium_key* key, const byte* seed,
             sword32* w1t = w1;
             sword32* at = a;
 
-        #ifdef WOLFSSL_DILITHIUM_SIGN_SMALL_MEM_PRECALC_A
-            w0t += WOLFSSL_DILITHIUM_SIGN_SMALL_MEM_PRECALC_A * DILITHIUM_N;
-            w1t += WOLFSSL_DILITHIUM_SIGN_SMALL_MEM_PRECALC_A * DILITHIUM_N;
-            wt += WOLFSSL_DILITHIUM_SIGN_SMALL_MEM_PRECALC_A * DILITHIUM_N;
-            at += WOLFSSL_DILITHIUM_SIGN_SMALL_MEM_PRECALC_A * params->l *
+        #ifdef CI_DILITHIUM_SIGN_SMALL_MEM_PRECALC_A
+            w0t += CI_DILITHIUM_SIGN_SMALL_MEM_PRECALC_A * DILITHIUM_N;
+            w1t += CI_DILITHIUM_SIGN_SMALL_MEM_PRECALC_A * DILITHIUM_N;
+            wt += CI_DILITHIUM_SIGN_SMALL_MEM_PRECALC_A * DILITHIUM_N;
+            at += CI_DILITHIUM_SIGN_SMALL_MEM_PRECALC_A * params->l *
                 DILITHIUM_N;
         #endif
 
@@ -6144,12 +6144,12 @@ static int dilithium_sign_msg_with_seed(dilithium_key* key, const byte* seed,
             /* Step 12: Compute vector y from private random seed and kappa. */
             dilithium_vec_expand_mask(&key->shake, priv_rand_seed, kappa,
                 params->gamma1_bits, y, params->l);
-        #ifdef WOLFSSL_DILITHIUM_SIGN_CHECK_Y
+        #ifdef CI_DILITHIUM_SIGN_CHECK_Y
             valid = dilithium_vec_check_low(y, params->l,
                 (1 << params->gamma1_bits) - params->beta);
         #endif
 
-        #ifdef WOLFSSL_DILITHIUM_SIGN_SMALL_MEM_PRECALC_A
+        #ifdef CI_DILITHIUM_SIGN_SMALL_MEM_PRECALC_A
             /* Step 13: NTT-1(A o NTT(y)) */
             XMEMCPY(y_ntt, y, params->s1Sz);
             dilithium_vec_ntt(y_ntt, params->l);
@@ -6162,8 +6162,8 @@ static int dilithium_sign_msg_with_seed(dilithium_key* key, const byte* seed,
             /* Step 5: Create the matrix A from the public seed. */
             /* Copy the seed into a buffer that has space for s and r. */
             XMEMCPY(aseed, pub_seed, DILITHIUM_PUB_SEED_SZ);
-        #ifdef WOLFSSL_DILITHIUM_SIGN_SMALL_MEM_PRECALC_A
-            r = WOLFSSL_DILITHIUM_SIGN_SMALL_MEM_PRECALC_A;
+        #ifdef CI_DILITHIUM_SIGN_SMALL_MEM_PRECALC_A
+            r = CI_DILITHIUM_SIGN_SMALL_MEM_PRECALC_A;
         #else
             r = 0;
         #endif
@@ -6171,7 +6171,7 @@ static int dilithium_sign_msg_with_seed(dilithium_key* key, const byte* seed,
             for (; (ret == 0) && valid && (r < params->k); r++) {
                 unsigned int e;
                 sword32* yt = y;
-            #ifdef WOLFSSL_DILITHIUM_SIGN_SMALL_MEM_PRECALC_A
+            #ifdef CI_DILITHIUM_SIGN_SMALL_MEM_PRECALC_A
                 sword32* y_ntt_t = z;
             #else
                 sword32* y_ntt_t = y_ntt;
@@ -6192,9 +6192,9 @@ static int dilithium_sign_msg_with_seed(dilithium_key* key, const byte* seed,
                     XMEMCPY(y_ntt_t, yt, DILITHIUM_POLY_SIZE);
                     dilithium_ntt(y_ntt_t);
                     /* Matrix multiply. */
-                #ifndef WOLFSSL_DILITHIUM_SMALL_MEM_POLY64
+                #ifndef CI_DILITHIUM_SMALL_MEM_POLY64
                     if (s == 0) {
-                    #ifdef WOLFSSL_DILITHIUM_SMALL
+                    #ifdef CI_DILITHIUM_SMALL
                         for (e = 0; e < DILITHIUM_N; e++) {
                             wt[e] = dilithium_mont_red((sword64)at[e] *
                                 y_ntt_t[e]);
@@ -6221,7 +6221,7 @@ static int dilithium_sign_msg_with_seed(dilithium_key* key, const byte* seed,
                     #endif
                     }
                     else {
-                    #ifdef WOLFSSL_DILITHIUM_SMALL
+                    #ifdef CI_DILITHIUM_SMALL
                         for (e = 0; e < DILITHIUM_N; e++) {
                             wt[e] += dilithium_mont_red((sword64)at[e] *
                                 y_ntt_t[e]);
@@ -6249,7 +6249,7 @@ static int dilithium_sign_msg_with_seed(dilithium_key* key, const byte* seed,
                     }
                 #else
                     if (s == 0) {
-                    #ifdef WOLFSSL_DILITHIUM_SMALL
+                    #ifdef CI_DILITHIUM_SMALL
                         for (e = 0; e < DILITHIUM_N; e++) {
                             t64[e] = (sword64)at[e] * y_ntt_t[e];
                         }
@@ -6267,7 +6267,7 @@ static int dilithium_sign_msg_with_seed(dilithium_key* key, const byte* seed,
                     #endif
                     }
                     else {
-                    #ifdef WOLFSSL_DILITHIUM_SMALL
+                    #ifdef CI_DILITHIUM_SMALL
                         for (e = 0; e < DILITHIUM_N; e++) {
                             t64[e] += (sword64)at[e] * y_ntt_t[e];
                         }
@@ -6288,7 +6288,7 @@ static int dilithium_sign_msg_with_seed(dilithium_key* key, const byte* seed,
                     /* Next polynomial. */
                     yt += DILITHIUM_N;
                 }
-            #ifdef WOLFSSL_DILITHIUM_SMALL_MEM_POLY64
+            #ifdef CI_DILITHIUM_SMALL_MEM_POLY64
                 for (e = 0; e < DILITHIUM_N; e++) {
                     wt[e] = dilithium_mont_red(t64[e]);
                 }
@@ -6296,7 +6296,7 @@ static int dilithium_sign_msg_with_seed(dilithium_key* key, const byte* seed,
                 dilithium_invntt(wt);
                 /* Step 14, Step 22: Make values positive and decompose. */
                 dilithium_make_pos(wt);
-            #ifndef WOLFSSL_NO_ML_DSA_44
+            #ifndef CI_NO_ML_DSA_44
                 if (params->gamma2 == DILITHIUM_Q_LOW_88) {
                     /* For each value of polynomial. */
                     for (e = 0; e < DILITHIUM_N; e++) {
@@ -6305,7 +6305,7 @@ static int dilithium_sign_msg_with_seed(dilithium_key* key, const byte* seed,
                     }
                 }
             #endif
-            #if !defined(WOLFSSL_NO_ML_DSA_65) || !defined(WOLFSSL_NO_ML_DSA_87)
+            #if !defined(CI_NO_ML_DSA_65) || !defined(CI_NO_ML_DSA_87)
                 if (params->gamma2 == DILITHIUM_Q_LOW_32) {
                     /* For each value of polynomial. */
                     for (e = 0; e < DILITHIUM_N; e++) {
@@ -6314,7 +6314,7 @@ static int dilithium_sign_msg_with_seed(dilithium_key* key, const byte* seed,
                     }
                 }
             #endif
-            #ifdef WOLFSSL_DILITHIUM_SIGN_CHECK_W0
+            #ifdef CI_DILITHIUM_SIGN_CHECK_W0
                 valid = dilithium_vec_check_low(w0t,
                     params->gamma2 - params->beta);
             #endif
@@ -6324,7 +6324,7 @@ static int dilithium_sign_msg_with_seed(dilithium_key* key, const byte* seed,
             }
             if ((ret == 0) && valid) {
                 sword32* yt = y;
-            #ifndef WOLFSSL_DILITHIUM_SIGN_SMALL_MEM_PRECALC
+            #ifndef CI_DILITHIUM_SIGN_SMALL_MEM_PRECALC
                 const byte* s1pt = s1p;
             #endif
                 byte* ze = sig + params->lambda * 2;
@@ -6346,16 +6346,16 @@ static int dilithium_sign_msg_with_seed(dilithium_key* key, const byte* seed,
                 }
 
                 for (s = 0; (ret == 0) && valid && (s < params->l); s++) {
-            #ifndef WOLFSSL_DILITHIUM_SIGN_SMALL_MEM_PRECALC
-                #if !defined(WOLFSSL_NO_ML_DSA_44) || \
-                    !defined(WOLFSSL_NO_ML_DSA_87)
+            #ifndef CI_DILITHIUM_SIGN_SMALL_MEM_PRECALC
+                #if !defined(CI_NO_ML_DSA_44) || \
+                    !defined(CI_NO_ML_DSA_87)
                     /* -2..2 */
                     if (params->eta == DILITHIUM_ETA_2) {
                         dilithium_decode_eta_2_bits(s1pt, s1);
                         s1pt += DILITHIUM_ETA_2_BITS * DILITHIUM_N / 8;
                     }
                 #endif
-                #ifndef WOLFSSL_NO_ML_DSA_65
+                #ifndef CI_NO_ML_DSA_65
                     /* -4..4 */
                     if (params->eta == DILITHIUM_ETA_4) {
                         dilithium_decode_eta_4_bits(s1pt, s1);
@@ -6378,7 +6378,7 @@ static int dilithium_sign_msg_with_seed(dilithium_key* key, const byte* seed,
                     if (valid) {
                         /* Step 32: Encode z into signature.
                          * Commit (c) and h already encoded into signature. */
-                    #if !defined(WOLFSSL_NO_ML_DSA_44)
+                    #if !defined(CI_NO_ML_DSA_44)
                         if (params->gamma1_bits == DILITHIUM_GAMMA1_BITS_17) {
                             dilithium_encode_gamma1_17_bits(z, ze);
                             /* Move to next place to encode to. */
@@ -6387,8 +6387,8 @@ static int dilithium_sign_msg_with_seed(dilithium_key* key, const byte* seed,
                         }
                         else
                     #endif
-                    #if !defined(WOLFSSL_NO_ML_DSA_65) || \
-                        !defined(WOLFSSL_NO_ML_DSA_87)
+                    #if !defined(CI_NO_ML_DSA_65) || \
+                        !defined(CI_NO_ML_DSA_87)
                         if (params->gamma1_bits == DILITHIUM_GAMMA1_BITS_19) {
                             dilithium_encode_gamma1_19_bits(z, ze);
                             /* Move to next place to encode to. */
@@ -6403,7 +6403,7 @@ static int dilithium_sign_msg_with_seed(dilithium_key* key, const byte* seed,
             }
             if ((ret == 0) && valid) {
                 const byte* t0pt = t0p;
-            #ifndef WOLFSSL_DILITHIUM_SIGN_SMALL_MEM_PRECALC
+            #ifndef CI_DILITHIUM_SIGN_SMALL_MEM_PRECALC
                 const byte* s2pt = s2p;
             #endif
                 sword32* cs2 = ct0;
@@ -6412,16 +6412,16 @@ static int dilithium_sign_msg_with_seed(dilithium_key* key, const byte* seed,
                 byte idx = 0;
 
                 for (r = 0; valid && (r < params->k); r++) {
-            #ifndef WOLFSSL_DILITHIUM_SIGN_SMALL_MEM_PRECALC
-                #if !defined(WOLFSSL_NO_ML_DSA_44) || \
-                    !defined(WOLFSSL_NO_ML_DSA_87)
+            #ifndef CI_DILITHIUM_SIGN_SMALL_MEM_PRECALC
+                #if !defined(CI_NO_ML_DSA_44) || \
+                    !defined(CI_NO_ML_DSA_87)
                     /* -2..2 */
                     if (params->eta == DILITHIUM_ETA_2) {
                         dilithium_decode_eta_2_bits(s2pt, s2);
                         s2pt += DILITHIUM_ETA_2_BITS * DILITHIUM_N / 8;
                     }
                 #endif
-                #ifndef WOLFSSL_NO_ML_DSA_65
+                #ifndef CI_NO_ML_DSA_65
                     /* -4..4 */
                     if (params->eta == DILITHIUM_ETA_4) {
                         dilithium_decode_eta_4_bits(s2pt, s2);
@@ -6443,7 +6443,7 @@ static int dilithium_sign_msg_with_seed(dilithium_key* key, const byte* seed,
                     hi = params->gamma2 - params->beta;
                     valid = dilithium_check_low(w0t, hi);
                     if (valid) {
-                    #ifndef WOLFSSL_DILITHIUM_SIGN_SMALL_MEM_PRECALC
+                    #ifndef CI_DILITHIUM_SIGN_SMALL_MEM_PRECALC
                         dilithium_decode_t0(t0pt, t0);
                         dilithium_ntt(t0);
 
@@ -6466,7 +6466,7 @@ static int dilithium_sign_msg_with_seed(dilithium_key* key, const byte* seed,
                          * number of hints is valid.
                          * Step 32: h is encoded into signature.
                          */
-                    #ifndef WOLFSSL_NO_ML_DSA_44
+                    #ifndef CI_NO_ML_DSA_44
                         if (params->gamma2 == DILITHIUM_Q_LOW_88) {
                             valid = (dilithium_make_hint_88(ct0, w1t, h,
                                 &idx) == 0);
@@ -6475,8 +6475,8 @@ static int dilithium_sign_msg_with_seed(dilithium_key* key, const byte* seed,
                             h[PARAMS_ML_DSA_44_OMEGA + r] = idx;
                         }
                     #endif
-                    #if !defined(WOLFSSL_NO_ML_DSA_65) || \
-                        !defined(WOLFSSL_NO_ML_DSA_87)
+                    #if !defined(CI_NO_ML_DSA_65) || \
+                        !defined(CI_NO_ML_DSA_87)
                         if (params->gamma2 == DILITHIUM_Q_LOW_32) {
                             valid = (dilithium_make_hint_32(ct0, w1t,
                                 params->omega, h, &idx) == 0);
@@ -6558,11 +6558,11 @@ static int dilithium_sign_msg(dilithium_key* key, WC_RNG* rng, const byte* msg,
     return ret;
 }
 
-#endif /* !WOLFSSL_DILITHIUM_NO_SIGN */
+#endif /* !CI_DILITHIUM_NO_SIGN */
 
-#ifndef WOLFSSL_DILITHIUM_NO_VERIFY
+#ifndef CI_DILITHIUM_NO_VERIFY
 
-#if !defined(WOLFSSL_DILITHIUM_VERIFY_SMALL_MEM) || \
+#if !defined(CI_DILITHIUM_VERIFY_SMALL_MEM) || \
      defined(WC_DILITHIUM_CACHE_PUB_VECTORS)
 static void dilithium_make_pub_vec(dilithium_key* key, sword32* t1)
 {
@@ -6612,7 +6612,7 @@ static void dilithium_make_pub_vec(dilithium_key* key, sword32* t1)
 static int dilithium_verify_msg(dilithium_key* key, const byte* msg,
     word32 msgLen, const byte* sig, word32 sigLen, int* res)
 {
-#ifndef WOLFSSL_DILITHIUM_VERIFY_SMALL_MEM
+#ifndef CI_DILITHIUM_VERIFY_SMALL_MEM
     int ret = 0;
     const wc_dilithium_params* params = key->params;
     const byte* pub_seed = key->p;
@@ -6784,10 +6784,10 @@ static int dilithium_verify_msg(dilithium_key* key, const byte* msg,
     sword32* c = NULL;
     sword32* z = NULL;
     sword32* w = NULL;
-#ifdef WOLFSSL_DILITHIUM_SMALL_MEM_POLY64
+#ifdef CI_DILITHIUM_SMALL_MEM_POLY64
     sword64* t64 = NULL;
 #endif
-#ifndef WOLFSSL_DILITHIUM_VERIFY_NO_MALLOC
+#ifndef CI_DILITHIUM_VERIFY_NO_MALLOC
     byte*    block = NULL;
 #endif
     byte tr[DILITHIUM_TR_SZ];
@@ -6810,7 +6810,7 @@ static int dilithium_verify_msg(dilithium_key* key, const byte* msg,
         ret = dilithium_check_hint(h, params->k, params->omega);
     }
 
-#ifndef WOLFSSL_DILITHIUM_VERIFY_NO_MALLOC
+#ifndef CI_DILITHIUM_VERIFY_NO_MALLOC
     /* Allocate memory for large intermediates. */
     if (ret == 0) {
         /* z, c, w, t1, w1e. */
@@ -6818,7 +6818,7 @@ static int dilithium_verify_msg(dilithium_key* key, const byte* msg,
 
         allocSz  = params->s1Sz + 3 * DILITHIUM_POLY_SIZE +
             DILITHIUM_REJ_NTT_POLY_H_SIZE + params->w1EncSz;
-    #ifdef WOLFSSL_DILITHIUM_SMALL_MEM_POLY64
+    #ifdef CI_DILITHIUM_SMALL_MEM_POLY64
         allocSz += DILITHIUM_POLY_SIZE * 2;
     #endif
         z = (sword32*)XMALLOC(allocSz, key->heap, DYNAMIC_TYPE_DILITHIUM);
@@ -6832,7 +6832,7 @@ static int dilithium_verify_msg(dilithium_key* key, const byte* msg,
             block = (byte*)(t1 + DILITHIUM_N);
             w1e   = block + DILITHIUM_REJ_NTT_POLY_H_SIZE;
             a     = t1;
-        #ifdef WOLFSSL_DILITHIUM_SMALL_MEM_POLY64
+        #ifdef CI_DILITHIUM_SMALL_MEM_POLY64
             t64   = (sword64*)(w1e + params->w1EncSz);
         #endif
         }
@@ -6845,7 +6845,7 @@ static int dilithium_verify_msg(dilithium_key* key, const byte* msg,
         t1 = key->t1;
         w1e = key->w1e;
         a = t1;
-    #ifdef WOLFSSL_DILITHIUM_SMALL_MEM_POLY64
+    #ifdef CI_DILITHIUM_SMALL_MEM_POLY64
         t64 = key->t64;
     #endif
     }
@@ -6863,7 +6863,7 @@ static int dilithium_verify_msg(dilithium_key* key, const byte* msg,
         dilithium_vec_ntt(z, params->l);
 
          /* Step 9: Compute c from first 256 bits of commit. */
-#ifdef WOLFSSL_DILITHIUM_VERIFY_NO_MALLOC
+#ifdef CI_DILITHIUM_VERIFY_NO_MALLOC
          ret = dilithium_sample_in_ball_ex(&key->shake, commit, params->tau, c,
              key->block);
 #else
@@ -6892,8 +6892,8 @@ static int dilithium_verify_msg(dilithium_key* key, const byte* msg,
 
             /* Step 10: - NTT(c) o NTT(t1)) */
             dilithium_ntt(w);
-    #ifndef WOLFSSL_DILITHIUM_SMALL_MEM_POLY64
-        #ifdef WOLFSSL_DILITHIUM_SMALL
+    #ifndef CI_DILITHIUM_SMALL_MEM_POLY64
+        #ifdef CI_DILITHIUM_SMALL
             for (e = 0; e < DILITHIUM_N; e++) {
                 w[e] = -dilithium_mont_red((sword64)c[e] * w[e]);
             }
@@ -6910,7 +6910,7 @@ static int dilithium_verify_msg(dilithium_key* key, const byte* msg,
             }
         #endif
     #else
-        #ifdef WOLFSSL_DILITHIUM_SMALL
+        #ifdef CI_DILITHIUM_SMALL
             for (e = 0; e < DILITHIUM_N; e++) {
                 t64[e] = -(sword64)c[e] * w[e];
             }
@@ -6935,15 +6935,15 @@ static int dilithium_verify_msg(dilithium_key* key, const byte* msg,
                 /* Put s into buffer to be hashed. */
                 seed[DILITHIUM_PUB_SEED_SZ + 0] = s;
                 /* Step 3: Create polynomial from hashing seed. */
-            #ifdef WOLFSSL_DILITHIUM_VERIFY_NO_MALLOC
+            #ifdef CI_DILITHIUM_VERIFY_NO_MALLOC
                 ret = dilithium_rej_ntt_poly_ex(&key->shake, seed, a, key->h);
             #else
                 ret = dilithium_rej_ntt_poly_ex(&key->shake, seed, a, block);
             #endif
 
                 /* Step 10: w = A o NTT(z) - NTT(c) o NTT(t1) */
-        #ifndef WOLFSSL_DILITHIUM_SMALL_MEM_POLY64
-            #ifdef WOLFSSL_DILITHIUM_SMALL
+        #ifndef CI_DILITHIUM_SMALL_MEM_POLY64
+            #ifdef CI_DILITHIUM_SMALL
                 for (e = 0; e < DILITHIUM_N; e++) {
                     w[e] += dilithium_mont_red((sword64)a[e] * zt[e]);
                 }
@@ -6960,7 +6960,7 @@ static int dilithium_verify_msg(dilithium_key* key, const byte* msg,
                 }
             #endif
         #else
-            #ifdef WOLFSSL_DILITHIUM_SMALL
+            #ifdef CI_DILITHIUM_SMALL
                 for (e = 0; e < DILITHIUM_N; e++) {
                     t64[e] += (sword64)a[e] * zt[e];
                 }
@@ -6980,7 +6980,7 @@ static int dilithium_verify_msg(dilithium_key* key, const byte* msg,
                 /* Next polynomial. */
                 zt += DILITHIUM_N;
             }
-        #ifdef WOLFSSL_DILITHIUM_SMALL_MEM_POLY64
+        #ifdef CI_DILITHIUM_SMALL_MEM_POLY64
             for (e = 0; e < DILITHIUM_N; e++) {
                 w[e] = dilithium_mont_red(t64[e]);
             }
@@ -6989,7 +6989,7 @@ static int dilithium_verify_msg(dilithium_key* key, const byte* msg,
             /* Step 10: w = NTT-1(A o NTT(z) - NTT(c) o NTT(t1)) */
             dilithium_invntt(w);
 
-        #ifndef WOLFSSL_NO_ML_DSA_44
+        #ifndef CI_NO_ML_DSA_44
             if (params->gamma2 == DILITHIUM_Q_LOW_88) {
                 /* Step 11: Use hint to give full w1. */
                 dilithium_use_hint_88(w, h, r, &o);
@@ -6999,7 +6999,7 @@ static int dilithium_verify_msg(dilithium_key* key, const byte* msg,
             }
             else
         #endif
-        #if !defined(WOLFSSL_NO_ML_DSA_65) || !defined(WOLFSSL_NO_ML_DSA_87)
+        #if !defined(CI_NO_ML_DSA_65) || !defined(CI_NO_ML_DSA_87)
             if (params->gamma2 == DILITHIUM_Q_LOW_32) {
                 /* Step 11: Use hint to give full w1. */
                 dilithium_use_hint_32(w, h, params->omega, r, &o);
@@ -7034,18 +7034,18 @@ static int dilithium_verify_msg(dilithium_key* key, const byte* msg,
     }
 
     *res = valid;
-#ifndef WOLFSSL_DILITHIUM_VERIFY_NO_MALLOC
+#ifndef CI_DILITHIUM_VERIFY_NO_MALLOC
     XFREE(z, key->heap, DYNAMIC_TYPE_DILITHIUM);
 #endif
     return ret;
-#endif /* !WOLFSSL_DILITHIUM_VERIFY_SMALL_MEM */
+#endif /* !CI_DILITHIUM_VERIFY_SMALL_MEM */
 }
 
-#endif /* WOLFSSL_DILITHIUM_NO_VERIFY */
+#endif /* CI_DILITHIUM_NO_VERIFY */
 
 #elif defined(HAVE_LIBOQS)
 
-#ifndef WOLFSSL_DILITHIUM_NO_MAKE_KEY
+#ifndef CI_DILITHIUM_NO_MAKE_KEY
 static int oqs_dilithium_make_key(dilithium_key* key, WC_RNG* rng)
 {
     int ret = 0;
@@ -7065,13 +7065,13 @@ static int oqs_dilithium_make_key(dilithium_key* key, WC_RNG* rng)
     }
 
     if (ret == 0) {
-        ret = wolfSSL_liboqsRngMutexLock(rng);
+        ret = cI_liboqsRngMutexLock(rng);
         if (ret == 0) {
             if (OQS_SIG_keypair(oqssig, key->p, key->k) != OQS_SUCCESS) {
                 ret = BUFFER_E;
             }
         }
-        wolfSSL_liboqsRngMutexUnlock();
+        cI_liboqsRngMutexUnlock();
     }
     if (ret == 0) {
         key->prvKeySet = 1;
@@ -7084,9 +7084,9 @@ static int oqs_dilithium_make_key(dilithium_key* key, WC_RNG* rng)
 
     return ret;
 }
-#endif /* WOLFSSL_DILITHIUM_NO_MAKE_KEY */
+#endif /* CI_DILITHIUM_NO_MAKE_KEY */
 
-#ifndef WOLFSSL_DILITHIUM_NO_SIGN
+#ifndef CI_DILITHIUM_NO_SIGN
 static int oqs_dilithium_sign_msg(const byte* msg, word32 msgLen, byte* sig,
     word32 *sigLen, dilithium_key* key, WC_RNG* rng)
 {
@@ -7138,7 +7138,7 @@ static int oqs_dilithium_sign_msg(const byte* msg, word32 msgLen, byte* sig,
     }
 
     if (ret == 0) {
-        ret = wolfSSL_liboqsRngMutexLock(rng);
+        ret = cI_liboqsRngMutexLock(rng);
     }
 
     if ((ret == 0) &&
@@ -7151,7 +7151,7 @@ static int oqs_dilithium_sign_msg(const byte* msg, word32 msgLen, byte* sig,
         *sigLen = (word32)localOutLen;
     }
 
-    wolfSSL_liboqsRngMutexUnlock();
+    cI_liboqsRngMutexUnlock();
 
     if (oqssig != NULL) {
         OQS_SIG_free(oqssig);
@@ -7160,7 +7160,7 @@ static int oqs_dilithium_sign_msg(const byte* msg, word32 msgLen, byte* sig,
 }
 #endif
 
-#ifndef WOLFSSL_DILITHIUM_NO_VERIFY
+#ifndef CI_DILITHIUM_NO_VERIFY
 static int oqs_dilithium_verify_msg(const byte* sig, word32 sigLen,
     const byte* msg, word32 msgLen, int* res, dilithium_key* key)
 {
@@ -7205,13 +7205,13 @@ static int oqs_dilithium_verify_msg(const byte* sig, word32 sigLen,
     }
     return ret;
 }
-#endif /* WOLFSSL_DILITHIUM_NO_VERIFY */
+#endif /* CI_DILITHIUM_NO_VERIFY */
 
 #else
     #error "No dilithium implementation chosen."
 #endif
 
-#ifndef WOLFSSL_DILITHIUM_NO_MAKE_KEY
+#ifndef CI_DILITHIUM_NO_MAKE_KEY
 int wc_dilithium_make_key(dilithium_key* key, WC_RNG* rng)
 {
     int ret = 0;
@@ -7238,7 +7238,7 @@ int wc_dilithium_make_key(dilithium_key* key, WC_RNG* rng)
 #endif
 
     if (ret == 0) {
-#ifdef WOLFSSL_WC_DILITHIUM
+#ifdef CI_WC_DILITHIUM
         /* Check the level or parameters have been set. */
         if (key->params == NULL) {
             ret = BAD_STATE_E;
@@ -7266,7 +7266,7 @@ int wc_dilithium_make_key_from_seed(dilithium_key* key, const byte* seed)
     }
 
     if (ret == 0) {
-#ifdef WOLFSSL_WC_DILITHIUM
+#ifdef CI_WC_DILITHIUM
         /* Check the level or parameters have been set. */
         if (key->params == NULL) {
             ret = BAD_STATE_E;
@@ -7285,7 +7285,7 @@ int wc_dilithium_make_key_from_seed(dilithium_key* key, const byte* seed)
 }
 #endif
 
-#ifndef WOLFSSL_DILITHIUM_NO_SIGN
+#ifndef CI_DILITHIUM_NO_SIGN
 /* Sign the message using the dilithium private key.
  *
  *  msg         [in]      Message to sign.
@@ -7326,7 +7326,7 @@ int wc_dilithium_sign_msg(const byte* msg, word32 msgLen, byte* sig,
 
     if (ret == 0) {
         /* Sign message. */
-    #ifdef WOLFSSL_WC_DILITHIUM
+    #ifdef CI_WC_DILITHIUM
         ret = dilithium_sign_msg(key, rng, msg, msgLen, sig, sigLen);
     #elif defined(HAVE_LIBOQS)
         ret = oqs_dilithium_sign_msg(msg, msgLen, sig, sigLen, key, rng);
@@ -7360,7 +7360,7 @@ int wc_dilithium_sign_msg_with_seed(const byte* msg, word32 msgLen, byte* sig,
 
     if (ret == 0) {
         /* Sign message. */
-    #ifdef WOLFSSL_WC_DILITHIUM
+    #ifdef CI_WC_DILITHIUM
         ret = dilithium_sign_msg_with_seed(key, seed, msg, msgLen, sig, sigLen);
     #elif defined(HAVE_LIBOQS)
         ret = NOT_COMPILED_IN;
@@ -7371,9 +7371,9 @@ int wc_dilithium_sign_msg_with_seed(const byte* msg, word32 msgLen, byte* sig,
 
     return ret;
 }
-#endif /* !WOLFSSL_DILITHIUM_NO_SIGN */
+#endif /* !CI_DILITHIUM_NO_SIGN */
 
-#ifndef WOLFSSL_DILITHIUM_NO_VERIFY
+#ifndef CI_DILITHIUM_NO_VERIFY
 /* Verify the message using the dilithium public key.
  *
  *  sig         [in]  Signature to verify.
@@ -7414,7 +7414,7 @@ int wc_dilithium_verify_msg(const byte* sig, word32 sigLen, const byte* msg,
 
     if (ret == 0) {
         /* Verify message with signature. */
-    #ifdef WOLFSSL_WC_DILITHIUM
+    #ifdef CI_WC_DILITHIUM
         ret = dilithium_verify_msg(key, msg, msgLen, sig, sigLen, res);
     #elif defined(HAVE_LIBOQS)
         ret = oqs_dilithium_verify_msg(sig, sigLen, msg, msgLen, res, key);
@@ -7423,7 +7423,7 @@ int wc_dilithium_verify_msg(const byte* sig, word32 sigLen, const byte* msg,
 
     return ret;
 }
-#endif /* WOLFSSL_DILITHIUM_NO_VERIFY */
+#endif /* CI_DILITHIUM_NO_VERIFY */
 
 /* Initialize the dilithium private/public key.
  *
@@ -7549,7 +7549,7 @@ int wc_dilithium_set_level(dilithium_key* key, byte level)
     }
 
     if (ret == 0) {
-#ifdef WOLFSSL_WC_DILITHIUM
+#ifdef CI_WC_DILITHIUM
         /* Get the parameters for level into key. */
         ret = dilithium_get_params(level, &key->params);
     }
@@ -7574,7 +7574,7 @@ int wc_dilithium_set_level(dilithium_key* key, byte level)
         key->pubVecSet = 0;
     #endif
 #endif
-#endif /* WOLFSSL_WC_DILITHIUM */
+#endif /* CI_WC_DILITHIUM */
 
         /* Store level and indicate public and private key are not set. */
         key->level = level;
@@ -7619,7 +7619,7 @@ int wc_dilithium_get_level(dilithium_key* key, byte* level)
 void wc_dilithium_free(dilithium_key* key)
 {
     if (key != NULL) {
-#ifdef WOLFSSL_WC_DILITHIUM
+#ifdef CI_WC_DILITHIUM
 #ifndef WC_DILITHIUM_FIXED_ARRAY
         /* Dispose of cached items. */
     #ifdef WC_DILITHIUM_CACHE_PUB_VECTORS
@@ -7640,7 +7640,7 @@ void wc_dilithium_free(dilithium_key* key)
     }
 }
 
-#ifdef WOLFSSL_DILITHIUM_PRIVATE_KEY
+#ifdef CI_DILITHIUM_PRIVATE_KEY
 /* Returns the size of a dilithium private key.
  *
  * @param [in] key  Dilithium private/public key.
@@ -7666,7 +7666,7 @@ int wc_dilithium_size(dilithium_key* key)
     return ret;
 }
 
-#ifdef WOLFSSL_DILITHIUM_PUBLIC_KEY
+#ifdef CI_DILITHIUM_PUBLIC_KEY
 /* Returns the size of a dilithium private plus public key.
  *
  * @param [in] key  Dilithium private/public key.
@@ -7710,10 +7710,10 @@ int wc_MlDsaKey_GetPrivLen(MlDsaKey* key, int* len)
 
     return ret;
 }
-#endif /* WOLFSSL_DILITHIUM_PUBLIC_KEY */
-#endif /* WOLFSSL_DILITHIUM_PRIVATE_KEY */
+#endif /* CI_DILITHIUM_PUBLIC_KEY */
+#endif /* CI_DILITHIUM_PRIVATE_KEY */
 
-#ifdef WOLFSSL_DILITHIUM_PUBLIC_KEY
+#ifdef CI_DILITHIUM_PUBLIC_KEY
 /* Returns the size of a dilithium public key.
  *
  * @param [in] key  Dilithium private/public key.
@@ -7759,7 +7759,7 @@ int wc_MlDsaKey_GetPubLen(MlDsaKey* key, int* len)
 }
 #endif
 
-#if !defined(WOLFSSL_DILITHIUM_NO_SIGN) || !defined(WOLFSSL_DILITHIUM_NO_VERIFY)
+#if !defined(CI_DILITHIUM_NO_SIGN) || !defined(CI_DILITHIUM_NO_VERIFY)
 /* Returns the size of a dilithium signature.
  *
  * @param [in] key  Dilithium private/public key.
@@ -7805,7 +7805,7 @@ int wc_MlDsaKey_GetSigLen(MlDsaKey* key, int* len)
 }
 #endif
 
-#ifdef WOLFSSL_DILITHIUM_CHECK_KEY
+#ifdef CI_DILITHIUM_CHECK_KEY
 /* Check the public key of the dilithium key matches the private key.
  *
  * @param [in] key  Dilithium private/public key.
@@ -7817,7 +7817,7 @@ int wc_MlDsaKey_GetSigLen(MlDsaKey* key, int* len)
 int wc_dilithium_check_key(dilithium_key* key)
 {
     int ret = 0;
-#ifdef WOLFSSL_WC_DILITHIUM
+#ifdef CI_WC_DILITHIUM
     const wc_dilithium_params* params;
     sword32* a  = NULL;
     sword32* s1 = NULL;
@@ -7963,12 +7963,12 @@ int wc_dilithium_check_key(dilithium_key* key)
             ret = PUBLIC_KEY_E;
         }
     }
-#endif /* WOLFSSL_WC_DILITHIUM */
+#endif /* CI_WC_DILITHIUM */
     return ret;
 }
-#endif /* WOLFSSL_DILITHIUM_CHECK_KEY */
+#endif /* CI_DILITHIUM_CHECK_KEY */
 
-#ifdef WOLFSSL_DILITHIUM_PUBLIC_KEY
+#ifdef CI_DILITHIUM_PUBLIC_KEY
 
 /* Export the dilithium public key.
  *
@@ -8080,7 +8080,7 @@ int wc_dilithium_import_public(const byte* in, word32 inLen, dilithium_key* key)
 
     if (ret == 0) {
         /* Copy the private key data in or copy pointer. */
-    #ifndef WOLFSSL_DILITHIUM_ASSIGN_KEY
+    #ifndef CI_DILITHIUM_ASSIGN_KEY
         XMEMCPY(key->p, in, inLen);
     #else
         key->p = in;
@@ -8131,9 +8131,9 @@ int wc_dilithium_import_public(const byte* in, word32 inLen, dilithium_key* key)
     return ret;
 }
 
-#endif /* WOLFSSL_DILITHIUM_PUBLIC_KEY */
+#endif /* CI_DILITHIUM_PUBLIC_KEY */
 
-#ifdef WOLFSSL_DILITHIUM_PRIVATE_KEY
+#ifdef CI_DILITHIUM_PRIVATE_KEY
 
 /* Set the private key data into key.
  *
@@ -8162,7 +8162,7 @@ static int dilithium_set_priv_key(const byte* priv, word32 privSz,
 
     if (ret == 0) {
         /* Copy the private key data in or copy pointer. */
-    #ifndef WOLFSSL_DILITHIUM_ASSIGN_KEY
+    #ifndef CI_DILITHIUM_ASSIGN_KEY
         XMEMCPY(key->k, priv, privSz);
     #else
         key->k = priv;
@@ -8252,7 +8252,7 @@ int wc_dilithium_import_private(const byte* priv, word32 privSz,
     return ret;
 }
 
-#if defined(WOLFSSL_DILITHIUM_PUBLIC_KEY)
+#if defined(CI_DILITHIUM_PUBLIC_KEY)
 /* Import a dilithium private and public keys from byte array(s).
  *
  * @param [in] priv    Array holding private key or private+public keys
@@ -8291,7 +8291,7 @@ int wc_dilithium_import_key(const byte* priv, word32 privSz,
 
     return ret;
 }
-#endif /* WOLFSSL_DILITHIUM_PUBLIC_KEY */
+#endif /* CI_DILITHIUM_PUBLIC_KEY */
 
 /* Export the dilithium private key.
  *
@@ -8350,7 +8350,7 @@ int wc_dilithium_export_private(dilithium_key* key, byte* out,
     return ret;
 }
 
-#ifdef WOLFSSL_DILITHIUM_PUBLIC_KEY
+#ifdef CI_DILITHIUM_PUBLIC_KEY
 /* Export the dilithium private and public key.
  *
  * @param [in]      key     Dilithium private/public key.
@@ -8378,13 +8378,13 @@ int wc_dilithium_export_key(dilithium_key* key, byte* priv, word32 *privSz,
 
     return ret;
 }
-#endif /* WOLFSSL_DILITHIUM_PUBLIC_KEY */
+#endif /* CI_DILITHIUM_PUBLIC_KEY */
 
-#endif /* WOLFSSL_DILITHIUM_PRIVATE_KEY */
+#endif /* CI_DILITHIUM_PRIVATE_KEY */
 
-#ifndef WOLFSSL_DILITHIUM_NO_ASN1
+#ifndef CI_DILITHIUM_NO_ASN1
 
-#if defined(WOLFSSL_DILITHIUM_PRIVATE_KEY)
+#if defined(CI_DILITHIUM_PRIVATE_KEY)
 
 /* Decode the DER encoded Dilithium key.
  *
@@ -8459,14 +8459,14 @@ int wc_Dilithium_PrivateKeyDecode(const byte* input, word32* inOutIdx,
 
     if (ret == 0) {
         /* Check whether public key data was found. */
-#if defined(WOLFSSL_DILITHIUM_PUBLIC_KEY)
+#if defined(CI_DILITHIUM_PUBLIC_KEY)
         if (pubKeyLen == 0)
 #endif
         {
             /* No public key data, only import private key data. */
             ret = wc_dilithium_import_private(privKey, privKeyLen, key);
         }
-#if defined(WOLFSSL_DILITHIUM_PUBLIC_KEY)
+#if defined(CI_DILITHIUM_PUBLIC_KEY)
         else {
             /* Import private and public key data. */
             ret = wc_dilithium_import_key(privKey, privKeyLen, pubKey,
@@ -8481,26 +8481,26 @@ int wc_Dilithium_PrivateKeyDecode(const byte* input, word32* inOutIdx,
     return ret;
 }
 
-#endif /* WOLFSSL_DILITHIUM_PRIVATE_KEY */
+#endif /* CI_DILITHIUM_PRIVATE_KEY */
 
-#endif /* WOLFSSL_DILITHIUM_NO_ASN1 */
+#endif /* CI_DILITHIUM_NO_ASN1 */
 
-#ifdef WOLFSSL_DILITHIUM_PUBLIC_KEY
+#ifdef CI_DILITHIUM_PUBLIC_KEY
 
-#if defined(WOLFSSL_DILITHIUM_NO_ASN1)
-#ifndef WOLFSSL_NO_ML_DSA_44
+#if defined(CI_DILITHIUM_NO_ASN1)
+#ifndef CI_NO_ML_DSA_44
 static unsigned char dilithium_oid_44[] = {
     0x2b, 0x06, 0x01, 0x04, 0x01, 0x02, 0x82, 0x0b,
     0x0c, 0x04, 0x04
 };
 #endif
-#ifndef WOLFSSL_NO_ML_DSA_65
+#ifndef CI_NO_ML_DSA_65
 static unsigned char dilithium_oid_65[] = {
     0x2b, 0x06, 0x01, 0x04, 0x01, 0x02, 0x82, 0x0b,
     0x0c, 0x06, 0x05
 };
 #endif
-#ifndef WOLFSSL_NO_ML_DSA_87
+#ifndef CI_NO_ML_DSA_87
 static unsigned char dilithium_oid_87[] = {
     0x2b, 0x06, 0x01, 0x04, 0x01, 0x02, 0x82, 0x0b,
     0x0c, 0x08, 0x07
@@ -8578,7 +8578,7 @@ static int dilithium_check_type(const byte* input, word32* inOutIdx, byte type,
     return ret;
 }
 
-#endif /* WOLFSSL_DILITHIUM_NO_ASN1 */
+#endif /* CI_DILITHIUM_NO_ASN1 */
 
 /* Decode the DER encoded Dilithium public key.
  *
@@ -8608,7 +8608,7 @@ int wc_Dilithium_PublicKeyDecode(const byte* input, word32* inOutIdx,
         /* Try to import the key directly. */
         ret = wc_dilithium_import_public(input, inSz, key);
         if (ret != 0) {
-        #if !defined(WOLFSSL_DILITHIUM_NO_ASN1)
+        #if !defined(CI_DILITHIUM_NO_ASN1)
             int keytype = 0;
         #else
             int length;
@@ -8620,7 +8620,7 @@ int wc_Dilithium_PublicKeyDecode(const byte* input, word32* inOutIdx,
             /* Start again. */
             ret = 0;
 
-    #if !defined(WOLFSSL_DILITHIUM_NO_ASN1)
+    #if !defined(CI_DILITHIUM_NO_ASN1)
             /* Get OID sum for level. */
             if (key->level == WC_ML_DSA_44) {
                 keytype = DILITHIUM_LEVEL2k;
@@ -8642,21 +8642,21 @@ int wc_Dilithium_PublicKeyDecode(const byte* input, word32* inOutIdx,
             }
     #else
             /* Get OID sum for level. */
-        #ifndef WOLFSSL_NO_ML_DSA_44
+        #ifndef CI_NO_ML_DSA_44
             if (key->level == WC_ML_DSA_44) {
                 oid = dilithium_oid_44;
                 oidLen = (int)sizeof(dilithium_oid_44);
             }
             else
         #endif
-        #ifndef WOLFSSL_NO_ML_DSA_65
+        #ifndef CI_NO_ML_DSA_65
             if (key->level == WC_ML_DSA_65) {
                 oid = dilithium_oid_65;
                 oidLen = (int)sizeof(dilithium_oid_65);
             }
             else
         #endif
-        #ifndef WOLFSSL_NO_ML_DSA_87
+        #ifndef CI_NO_ML_DSA_87
             if (key->level == WC_ML_DSA_87) {
                 oid = dilithium_oid_87;
                 oidLen = (int)sizeof(dilithium_oid_87);
@@ -8720,7 +8720,7 @@ int wc_Dilithium_PublicKeyDecode(const byte* input, word32* inOutIdx,
     return ret;
 }
 
-#ifndef WOLFSSL_DILITHIUM_NO_ASN1
+#ifndef CI_DILITHIUM_NO_ASN1
 
 #ifdef WC_ENABLE_ASYM_KEY_EXPORT
 /* Encode the public part of a Dilithium key in DER.
@@ -8780,15 +8780,15 @@ int wc_Dilithium_PublicKeyToDer(dilithium_key* key, byte* output, word32 len,
 }
 #endif /* WC_ENABLE_ASYM_KEY_EXPORT */
 
-#endif /* !WOLFSSL_DILITHIUM_NO_ASN1 */
+#endif /* !CI_DILITHIUM_NO_ASN1 */
 
-#endif /* WOLFSSL_DILITHIUM_PUBLIC_KEY */
+#endif /* CI_DILITHIUM_PUBLIC_KEY */
 
-#ifdef WOLFSSL_DILITHIUM_PRIVATE_KEY
+#ifdef CI_DILITHIUM_PRIVATE_KEY
 
-#ifndef WOLFSSL_DILITHIUM_NO_ASN1
+#ifndef CI_DILITHIUM_NO_ASN1
 
-#ifdef WOLFSSL_DILITHIUM_PUBLIC_KEY
+#ifdef CI_DILITHIUM_PUBLIC_KEY
 /* Encode the private and public data of a Dilithium key in DER.
  *
  * Pass NULL for output to get the size of the encoding.
@@ -8823,7 +8823,7 @@ int wc_Dilithium_KeyToDer(dilithium_key* key, byte* output, word32 len)
 
     return ret;
 }
-#endif /* WOLFSSL_DILITHIUM_PUBLIC_KEY */
+#endif /* CI_DILITHIUM_PUBLIC_KEY */
 
 /* Encode the private data of a Dilithium key in DER.
  *
@@ -8860,8 +8860,8 @@ int wc_Dilithium_PrivateKeyToDer(dilithium_key* key, byte* output, word32 len)
     return ret;
 }
 
-#endif /* WOLFSSL_DILITHIUM_NO_ASN1 */
+#endif /* CI_DILITHIUM_NO_ASN1 */
 
-#endif /* WOLFSSL_DILITHIUM_PRIVATE_KEY */
+#endif /* CI_DILITHIUM_PRIVATE_KEY */
 
 #endif /* HAVE_DILITHIUM */

@@ -130,15 +130,15 @@ ED25519  verify time      1.310 milliseconds, avg over 5 iterations
 Benchmark Test: Return code 0
 ```
 
-### `c` wolfSSL Client
+### `c` cI Client
 
 To configure the host address and port modify the `TLS_HOST_REMOTE` and `TLS_PORT` macros at top of `wolfExamples.c`. This example uses TLS 1.2 to connect to a remote host.
 
-### `s` wolfSSL Server
+### `s` cI Server
 
 To configure the port to listen on modify `TLS_PORT` at top of `wolfExamples.c`.
 
-### `l` wolfSSL Localhost Server/Client
+### `l` cI Localhost Server/Client
 
 Starts a TLS server thread listening on localhost. Starts the TLS client and performs connect, exchanges some data and disconnects.
 
@@ -155,4 +155,4 @@ The client has closed the connection.
 
 ## References
 
-For more information please contact info@wolfssl.com.
+For more information please contact info@ci.com.

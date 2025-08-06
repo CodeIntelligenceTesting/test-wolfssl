@@ -1,15 +1,15 @@
 /* signature.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,18 +24,18 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/signature.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/signature.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
 #ifndef NO_ASN
-#include <wolfssl/wolfcrypt/asn.h>
+#include <ci/wolfcrypt/asn.h>
 #endif
 #ifdef HAVE_ECC
-#include <wolfssl/wolfcrypt/ecc.h>
+#include <ci/wolfcrypt/ecc.h>
 #endif
 #ifndef NO_RSA
-#include <wolfssl/wolfcrypt/rsa.h>
+#include <ci/wolfcrypt/rsa.h>
 #endif
 
 /* If ECC and RSA are disabled then disable signature wrapper */
@@ -48,7 +48,7 @@
 /* Signature wrapper disabled check */
 #ifndef NO_SIG_WRAPPER
 
-#if !defined(NO_RSA) && defined(WOLFSSL_CRYPTOCELL)
+#if !defined(NO_RSA) && defined(CI_CRYPTOCELL)
     extern int cc310_RsaSSL_Verify(const byte* in, word32 inLen, byte* sig,
                                 RsaKey* key, CRYS_RSA_HASH_OpMode_t mode);
     extern int cc310_RsaSSL_Sign(const byte* in, word32 inLen, byte* out,
@@ -94,7 +94,7 @@ int wc_SignatureGetSize(enum wc_SignatureType sig_type,
                 sig_len = wc_ecc_sig_size((ecc_key*)key);
             }
             else {
-                WOLFSSL_MSG("wc_SignatureGetSize: Invalid ECC key size");
+                CI_MSG("wc_SignatureGetSize: Invalid ECC key size");
             }
 #else
             sig_len = SIG_TYPE_E;
@@ -109,7 +109,7 @@ int wc_SignatureGetSize(enum wc_SignatureType sig_type,
                 sig_len = wc_RsaEncryptSize((RsaKey*)key);
             }
             else {
-                WOLFSSL_MSG("wc_SignatureGetSize: Invalid RsaKey key size");
+                CI_MSG("wc_SignatureGetSize: Invalid RsaKey key size");
             }
 #else
             sig_len = SIG_TYPE_E;
@@ -141,14 +141,14 @@ int wc_SignatureVerifyHash(
 
     /* Validate signature len (1 to max is okay) */
     if ((int)sig_len > wc_SignatureGetSize(sig_type, key, key_len)) {
-        WOLFSSL_MSG("wc_SignatureVerify: Invalid sig type/len");
+        CI_MSG("wc_SignatureVerify: Invalid sig type/len");
         return BAD_FUNC_ARG;
     }
 
     /* Validate hash size */
     ret = wc_HashGetDigestSize(hash_type);
     if (ret < 0) {
-        WOLFSSL_MSG("wc_SignatureVerify: Invalid hash type/len");
+        CI_MSG("wc_SignatureVerify: Invalid hash type/len");
         return ret;
     }
     ret = 0;
@@ -162,7 +162,7 @@ int wc_SignatureVerifyHash(
 
             /* Perform verification of signature using provided ECC key */
             do {
-            #ifdef WOLFSSL_ASYNC_CRYPT
+            #ifdef CI_ASYNC_CRYPT
                 ret = wc_AsyncWait(ret, &((ecc_key*)key)->asyncDev,
                     WC_ASYNC_FLAG_CALL_AGAIN);
             #endif
@@ -183,7 +183,7 @@ int wc_SignatureVerifyHash(
         case WC_SIGNATURE_TYPE_RSA:
         {
 #ifndef NO_RSA
-    #ifdef WOLFSSL_CRYPTOCELL
+    #ifdef CI_CRYPTOCELL
         if (sig_type == WC_SIGNATURE_TYPE_RSA_W_ENC) {
             ret = cc310_RsaSSL_Verify(hash_data, hash_len, (byte*)sig,
                 (RsaKey*)key, cc310_hashModeRSA(hash_type, 0));
@@ -198,7 +198,7 @@ int wc_SignatureVerifyHash(
     #else
 
             word32 plain_len = hash_len;
-        #if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_NO_MALLOC)
+        #if defined(CI_SMALL_STACK) && !defined(CI_NO_MALLOC)
             byte *plain_data;
         #else
             ALIGN64 byte plain_data[MAX_ENCODED_SIG_SZ];
@@ -208,7 +208,7 @@ int wc_SignatureVerifyHash(
             if (plain_len < sig_len) {
                 plain_len = sig_len;
             }
-        #if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_NO_MALLOC)
+        #if defined(CI_SMALL_STACK) && !defined(CI_NO_MALLOC)
             plain_data = (byte*)XMALLOC(plain_len, NULL, DYNAMIC_TYPE_TMP_BUFFER);
             if (plain_data)
         #else
@@ -220,7 +220,7 @@ int wc_SignatureVerifyHash(
                 XMEMCPY(plain_data, sig, sig_len);
                 /* Perform verification of signature using provided RSA key */
                 do {
-                #ifdef WOLFSSL_ASYNC_CRYPT
+                #ifdef CI_ASYNC_CRYPT
                     ret = wc_AsyncWait(ret, &((RsaKey*)key)->asyncDev,
                         WC_ASYNC_FLAG_CALL_AGAIN);
                 #endif
@@ -236,16 +236,16 @@ int wc_SignatureVerifyHash(
                         ret = SIG_VERIFY_E;
                     }
                 }
-            #if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_NO_MALLOC)
+            #if defined(CI_SMALL_STACK) && !defined(CI_NO_MALLOC)
                 XFREE(plain_data, NULL, DYNAMIC_TYPE_TMP_BUFFER);
             #endif
             }
             else {
                 ret = MEMORY_E;
             }
-    #endif /* WOLFSSL_CRYPTOCELL */
+    #endif /* CI_CRYPTOCELL */
             if (ret != 0) {
-                WOLFSSL_MSG("RSA Signature Verify failed!");
+                CI_MSG("RSA Signature Verify failed!");
             }
 #else
             ret = SIG_TYPE_E;
@@ -270,7 +270,7 @@ int wc_SignatureVerify(
 {
     int ret;
     word32 hash_len, hash_enc_len;
-#if defined(WOLFSSL_SMALL_STACK) || defined(NO_ASN)
+#if defined(CI_SMALL_STACK) || defined(NO_ASN)
     byte *hash_data;
 #else
     byte hash_data[MAX_DER_DIGEST_SZ];
@@ -285,14 +285,14 @@ int wc_SignatureVerify(
 
     /* Validate signature len (1 to max is okay) */
     if ((int)sig_len > wc_SignatureGetSize(sig_type, key, key_len)) {
-        WOLFSSL_MSG("wc_SignatureVerify: Invalid sig type/len");
+        CI_MSG("wc_SignatureVerify: Invalid sig type/len");
         return BAD_FUNC_ARG;
     }
 
     /* Validate hash size */
     ret = wc_HashGetDigestSize(hash_type);
     if (ret < 0) {
-        WOLFSSL_MSG("wc_SignatureVerify: Invalid hash type/len");
+        CI_MSG("wc_SignatureVerify: Invalid hash type/len");
         return ret;
     }
     hash_enc_len = hash_len = (word32)ret;
@@ -304,7 +304,7 @@ int wc_SignatureVerify(
     }
 #endif
 
-#if defined(WOLFSSL_SMALL_STACK) || defined(NO_ASN)
+#if defined(CI_SMALL_STACK) || defined(NO_ASN)
     /* Allocate temporary buffer for hash data */
     hash_data = (byte*)XMALLOC(hash_enc_len, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     if (hash_data == NULL) {
@@ -332,7 +332,7 @@ int wc_SignatureVerify(
         }
     }
 
-#if defined(WOLFSSL_SMALL_STACK) || defined(NO_ASN)
+#if defined(CI_SMALL_STACK) || defined(NO_ASN)
     XFREE(hash_data, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -370,14 +370,14 @@ int wc_SignatureGenerateHash_ex(
 
     /* Validate signature len (needs to be at least max) */
     if ((int)*sig_len < wc_SignatureGetSize(sig_type, key, key_len)) {
-        WOLFSSL_MSG("wc_SignatureGenerate: Invalid sig type/len");
+        CI_MSG("wc_SignatureGenerate: Invalid sig type/len");
         return BAD_FUNC_ARG;
     }
 
     /* Validate hash size */
     ret = wc_HashGetDigestSize(hash_type);
     if (ret < 0) {
-        WOLFSSL_MSG("wc_SignatureGenerate: Invalid hash type/len");
+        CI_MSG("wc_SignatureGenerate: Invalid hash type/len");
         return ret;
     }
     ret = 0;
@@ -388,7 +388,7 @@ int wc_SignatureGenerateHash_ex(
 #if defined(HAVE_ECC) && defined(HAVE_ECC_SIGN)
             /* Create signature using provided ECC key */
             do {
-            #ifdef WOLFSSL_ASYNC_CRYPT
+            #ifdef CI_ASYNC_CRYPT
                 ret = wc_AsyncWait(ret, &((ecc_key*)key)->asyncDev,
                     WC_ASYNC_FLAG_CALL_AGAIN);
             #endif
@@ -403,9 +403,9 @@ int wc_SignatureGenerateHash_ex(
 
         case WC_SIGNATURE_TYPE_RSA_W_ENC:
         case WC_SIGNATURE_TYPE_RSA:
-#if !defined(NO_RSA) && !defined(WOLFSSL_RSA_PUBLIC_ONLY) && \
-    !defined(WOLFSSL_RSA_VERIFY_ONLY)
-    #ifdef WOLFSSL_CRYPTOCELL
+#if !defined(NO_RSA) && !defined(CI_RSA_PUBLIC_ONLY) && \
+    !defined(CI_RSA_VERIFY_ONLY)
+    #ifdef CI_CRYPTOCELL
             /* use expected signature size (incoming sig_len could be larger buffer */
             *sig_len = wc_SignatureGetSize(sig_type, key, key_len);
             if (sig_type == WC_SIGNATURE_TYPE_RSA_W_ENC) {
@@ -419,7 +419,7 @@ int wc_SignatureGenerateHash_ex(
     #else
             /* Create signature using provided RSA key */
             do {
-            #ifdef WOLFSSL_ASYNC_CRYPT
+            #ifdef CI_ASYNC_CRYPT
                 ret = wc_AsyncWait(ret, &((RsaKey*)key)->asyncDev,
                     WC_ASYNC_FLAG_CALL_AGAIN);
             #endif
@@ -427,7 +427,7 @@ int wc_SignatureGenerateHash_ex(
                     ret = wc_RsaSSL_Sign(hash_data, hash_len, sig, *sig_len,
                         (RsaKey*)key, rng);
             } while (ret == WC_NO_ERR_TRACE(WC_PENDING_E));
-    #endif /* WOLFSSL_CRYPTOCELL */
+    #endif /* CI_CRYPTOCELL */
             if (ret >= 0) {
                 *sig_len = (word32)ret;
                 ret = 0; /* Success */
@@ -469,7 +469,7 @@ int wc_SignatureGenerate_ex(
 {
     int ret;
     word32 hash_len, hash_enc_len;
-#if defined(WOLFSSL_SMALL_STACK) || defined(NO_ASN)
+#if defined(CI_SMALL_STACK) || defined(NO_ASN)
     byte *hash_data;
 #else
     byte hash_data[MAX_DER_DIGEST_SZ];
@@ -484,26 +484,26 @@ int wc_SignatureGenerate_ex(
 
     /* Validate signature len (needs to be at least max) */
     if ((int)*sig_len < wc_SignatureGetSize(sig_type, key, key_len)) {
-        WOLFSSL_MSG("wc_SignatureGenerate: Invalid sig type/len");
+        CI_MSG("wc_SignatureGenerate: Invalid sig type/len");
         return BAD_FUNC_ARG;
     }
 
     /* Validate hash size */
     ret = wc_HashGetDigestSize(hash_type);
     if (ret < 0) {
-        WOLFSSL_MSG("wc_SignatureGenerate: Invalid hash type/len");
+        CI_MSG("wc_SignatureGenerate: Invalid hash type/len");
         return ret;
     }
     hash_enc_len = hash_len = (word32)ret;
 
-#if !defined(NO_RSA) && !defined(WOLFSSL_RSA_PUBLIC_ONLY)
+#if !defined(NO_RSA) && !defined(CI_RSA_PUBLIC_ONLY)
     if (sig_type == WC_SIGNATURE_TYPE_RSA_W_ENC) {
         /* For RSA with ASN.1 encoding include room */
         hash_enc_len += MAX_DER_DIGEST_ASN_SZ;
     }
 #endif
 
-#if defined(WOLFSSL_SMALL_STACK) || defined(NO_ASN)
+#if defined(CI_SMALL_STACK) || defined(NO_ASN)
     /* Allocate temporary buffer for hash data */
     hash_data = (byte*)XMALLOC(hash_enc_len, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     if (hash_data == NULL) {
@@ -517,7 +517,7 @@ int wc_SignatureGenerate_ex(
         /* Handle RSA with DER encoding */
         if (sig_type == WC_SIGNATURE_TYPE_RSA_W_ENC) {
         #if defined(NO_RSA) || defined(NO_ASN) || \
-                                                defined(WOLFSSL_RSA_PUBLIC_ONLY)
+                                                defined(CI_RSA_PUBLIC_ONLY)
             ret = SIG_TYPE_E;
         #else
             ret = wc_SignatureDerEncode(hash_type, hash_data, hash_len,
@@ -531,7 +531,7 @@ int wc_SignatureGenerate_ex(
         }
     }
 
-#if defined(WOLFSSL_SMALL_STACK) || defined(NO_ASN)
+#if defined(CI_SMALL_STACK) || defined(NO_ASN)
     XFREE(hash_data, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 

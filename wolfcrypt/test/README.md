@@ -11,7 +11,7 @@ Run on Intel(R) Core(TM) i7-7920HQ CPU @ 3.10GHz.
 
 ./wolfcrypt/test/testwolfcrypt
 ------------------------------------------------------------------------------
- wolfSSL version 4.0.0
+ cI version 4.0.0
 ------------------------------------------------------------------------------
 error    test passed!
 MEMORY   test passed!
@@ -55,6 +55,6 @@ Test complete
 
 For building wolfCrypt test project in Visual Studio open the `test.sln`. For newer Visual Studio version it may prompt for a one-way upgrade. Then you may have to right-click on the solution and choose `Retarget solution` to update the project files for your Visual Studio version. 
 
-If you see an error about `rc.exe` then you'll need to update the "Target Platform Version". You can do this by right-clicking on the test project -> General -> "Target Platform Version" and changing to 8.1 (needs to match the wolfssl library project).
+If you see an error about `rc.exe` then you'll need to update the "Target Platform Version". You can do this by right-clicking on the test project -> General -> "Target Platform Version" and changing to 8.1 (needs to match the ci library project).
 
-This solution includes the wolfSSL library project at `<wolfssl-root>wolfssl.vcxproj` and will compile the library, then the test project.
+This solution includes the cI library project at `<ci-root>ci.vcxproj` and will compile the library, then the test project.

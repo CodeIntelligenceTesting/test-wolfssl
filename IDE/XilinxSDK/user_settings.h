@@ -1,15 +1,15 @@
 /* user_settings.h
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -26,7 +26,7 @@
  *  Generated using:
  * ./configure --enable-cryptonly --enable-armasm --enable-ecc --enable-aesgcm --enable-pwdbased --enable-sp --enable-sp-asm \
  *     --disable-dh --disable-sha --disable-md5 --disable-sha224 --disable-aescbc --disable-shake256
- *  Result: wolfssl/options.h
+ *  Result: ci/options.h
  */
 
 #ifndef SRC_USER_SETTINGS_H_
@@ -38,10 +38,10 @@
 #define WOLFCRYPT_ONLY
 
 /* Xilinx SDK */
-#define WOLFSSL_XILINX
-#define WOLFSSL_XILINX_CRYPT
-#if defined(versal) && defined(WOLFSSL_XILINX_CRYPT)
-#define WOLFSSL_XILINX_CRYPT_VERSAL
+#define CI_XILINX
+#define CI_XILINX_CRYPT
+#if defined(versal) && defined(CI_XILINX_CRYPT)
+#define CI_XILINX_CRYPT_VERSAL
 #endif
 #ifndef FREERTOS
 #define SINGLE_THREADED
@@ -53,10 +53,10 @@
 #include "xil_printf.h"
 #define XPRINTF xil_printf
 
-#if !defined(WOLFSSL_XILINX_CRYPT_VERSAL)
+#if !defined(CI_XILINX_CRYPT_VERSAL)
 /* Enable ARMv8 (Aarch64) assembly speedups - SHA256 / AESGCM */
 /* Note: Requires CFLAGS="-mcpu=generic+crypto -mstrict-align" */
-#define WOLFSSL_ARMASM
+#define CI_ARMASM
 #endif
 
 /* Math */
@@ -64,19 +64,19 @@
 #define FP_MAX_BITS (4096 * 2) /* Max RSA 4096-bit */
 
 /* Use Single Precision assembly math speedups for ECC */
-#define WOLFSSL_SP
-#define WOLFSSL_SP_ASM
-#define WOLFSSL_SP_ARM64_ASM
-#define WOLFSSL_HAVE_SP_ECC
-#define WOLFSSL_HAVE_SP_RSA
+#define CI_SP
+#define CI_SP_ASM
+#define CI_SP_ARM64_ASM
+#define CI_HAVE_SP_ECC
+#define CI_HAVE_SP_RSA
 
-#if defined(WOLFSSL_XILINX_CRYPT_VERSAL)
+#if defined(CI_XILINX_CRYPT_VERSAL)
 /* Random: HashDRGB / P-RNG (SHA256) */
 /* Versal supports both, with and w/o software-based HashDRGB.
  * It's your choice */
 #define HAVE_HASHDRBG
 
-#define WOLFSSL_PSV_TRNG_DEV_ID XPAR_VERSAL_CIPS_0_PSPMC_0_PSV_PMC_TRNG_DEVICE_ID
+#define CI_PSV_TRNG_DEV_ID XPAR_VERSAL_CIPS_0_PSPMC_0_PSV_PMC_TRNG_DEVICE_ID
 #if !defined(HAVE_HASHDRBG)
 #define CUSTOM_RAND_GENERATE_BLOCK wc_VersalTrngGenerate
 #else
@@ -97,16 +97,16 @@ extern unsigned char my_rng_seed_gen(void);
 
 /* ECC */
 #define HAVE_ECC
-#if defined(WOLFSSL_XILINX_CRYPT_VERSAL)
+#if defined(CI_XILINX_CRYPT_VERSAL)
 #define ECC_USER_CURVES
 #define NO_ECC256
-#define WOLFSSL_SP_NO_256
+#define CI_SP_NO_256
 #define HAVE_ECC384
-#define WOLFSSL_SP_384
+#define CI_SP_384
 #define HAVE_ECC521
-#define WOLFSSL_SP_521
+#define CI_SP_521
 /* Versal also supports usage of RFC6979 if you want to */
-//#define WOLFSSL_ECDSA_DETERMINISTIC_K
+//#define CI_ECDSA_DETERMINISTIC_K
 #else
 #define TFM_ECC256
 #define ECC_SHAMIR
@@ -114,7 +114,7 @@ extern unsigned char my_rng_seed_gen(void);
 
 /* DH */
 #undef NO_DH
-#define WOLFSSL_DH_CONST
+#define CI_DH_CONST
 #define HAVE_FFDHE_2048
 #define HAVE_FFDHE_4096
 
@@ -134,17 +134,17 @@ extern unsigned char my_rng_seed_gen(void);
  * The others have to be enabled */
 #define HAVE_AESCCM
 #define HAVE_AESGCM
-#define WOLFSSL_AES_DIRECT
-#define WOLFSSL_CMAC
+#define CI_AES_DIRECT
+#define CI_CMAC
 
 /* Hashing */
-#define WOLFSSL_SHA512
-#define WOLFSSL_SHA384
-#define WOLFSSL_SHA224
-#define WOLFSSL_SHA3
-#define WOLFSSL_NO_HASH_RAW /* not supported with ARMASM */
-#define WOLFSSL_NO_SHAKE128
-#define WOLFSSL_NO_SHAKE256
+#define CI_SHA512
+#define CI_SHA384
+#define CI_SHA224
+#define CI_SHA3
+#define CI_NO_HASH_RAW /* not supported with ARMASM */
+#define CI_NO_SHAKE128
+#define CI_NO_SHAKE256
 
 /* HKDF */
 #define HAVE_HKDF
@@ -159,21 +159,21 @@ extern unsigned char my_rng_seed_gen(void);
 #define NO_DES3
 
 /* Other */
-#define WOLFSSL_IGNORE_FILE_WARN /* Ignore file include warnings */
+#define CI_IGNORE_FILE_WARN /* Ignore file include warnings */
 #define NO_MAIN_FUNCTION /* User supplied "main" entry point */
 //#define BENCH_EMBEDDED /* Use smaller buffers for benchmarking */
-#define WOLFSSL_KEY_GEN
+#define CI_KEY_GEN
 /* Pre-define AAD size to 16 for benchmarks. When executing the benchmarks we
  * also use a custom size of 13 to measure "the default size". */
 #define AES_AUTH_ADD_SZ 16
 
-/* Test with "wolfssl/certs_test.h" buffers - no file system */
+/* Test with "ci/certs_test.h" buffers - no file system */
 #define USE_CERT_BUFFERS_256
 #define USE_CERT_BUFFERS_2048
 
 /* Debugging */
 #if 0
-    #define DEBUG_WOLFSSL
+    #define DEBUG_CI
 #endif
 
 #endif /* SRC_USER_SETTINGS_H_ */

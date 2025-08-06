@@ -2,40 +2,40 @@
 #set -v
 
 # Script to produce a small source/header only package (with CMake support)
-# Run this script from the wolfSSL root as `./scripts/makedistsmall.sh`.
+# Run this script from the cI root as `./scripts/makedistsmall.sh`.
 # Package requires building with:
-#   cmake .. -DWOLFSSL_EXAMPLES=no -DWOLFSSL_FILESYSTEM=no
+#   cmake .. -DCI_EXAMPLES=no -DCI_FILESYSTEM=no
 
 if [ "$1" == "keep" ]; then KEEP="yes"; else KEEP="no"; fi
 
-WOLFSSL_TEMPDIR=$(mktemp -d) || exit $?
-WOLFSSL_BRANCH=$(git symbolic-ref --short HEAD)
+CI_TEMPDIR=$(mktemp -d) || exit $?
+CI_BRANCH=$(git symbolic-ref --short HEAD)
 
 function cleanup_on_exit() {
     if [ "$KEEP" == "no" ];
     then
         echo "Removing tmp directory"
-        rm -rf "$WOLFSSL_TEMPDIR"
+        rm -rf "$CI_TEMPDIR"
     else
-        echo "tmp directory ${WOLFSSL_TEMPDIR} left in place."
+        echo "tmp directory ${CI_TEMPDIR} left in place."
     fi
 }
 
 trap cleanup_on_exit EXIT
 
-WOLFSSL_VERSION=$(grep -Eo '[0-9]\.[0-9]\.[0-9]+' wolfssl/version.h)
-if [ -n "$WOLFSSL_VERSION" ]; then
-    echo "Detected wolfSSL Version $WOLFSSL_VERSION"
+CI_VERSION=$(grep -Eo '[0-9]\.[0-9]\.[0-9]+' ci/version.h)
+if [ -n "$CI_VERSION" ]; then
+    echo "Detected cI Version $CI_VERSION"
 else
-    echo "Couldn't detect wolfSSL version."
+    echo "Couldn't detect cI version."
     exit 1
 fi
 
-# generate a wolfSSL archive with minimum sources
+# generate a cI archive with minimum sources
 echo "Setting up work directory..."
-git clone -q -n --shared . "$WOLFSSL_TEMPDIR" || exit $?
-pushd "$WOLFSSL_TEMPDIR" >/dev/null || exit $?
-git checkout -q "$WOLFSSL_BRANCH"
+git clone -q -n --shared . "$CI_TEMPDIR" || exit $?
+pushd "$CI_TEMPDIR" >/dev/null || exit $?
+git checkout -q "$CI_BRANCH"
 
 # cleanup example directories
 echo "Removing files not needed..."
@@ -73,7 +73,7 @@ find . -name "*.sln" -delete
 
 # TLS/Compatibility layer
 #rm -rf ./src
-#rm -rf ./wolfssl/openssl
+#rm -rf ./ci/openssl
 
 # wolfCrypt
 #rm -f ./wolfcrypt/src/*.i
@@ -117,16 +117,16 @@ find . -name "*.sln" -delete
 
 # wolfCrypt Ports
 rm -rf ./wolfcrypt/src/port
-rm -rf ./wolfssl/wolfcrypt/port
+rm -rf ./ci/wolfcrypt/port
 
 # Setup blank options.h
-cp ./wolfssl/options.h.in ./wolfssl/options.h || exit $?
+cp ./ci/options.h.in ./ci/options.h || exit $?
 cp ./wolfcrypt/test/test_paths.h.in ./wolfcrypt/test/test_paths.h || exit $?
 
 popd >/dev/null || exit $?
 
-echo "Generating wolfssl-${WOLFSSL_VERSION}-small.tar.gz..."
+echo "Generating ci-${CI_VERSION}-small.tar.gz..."
 
-tar zcf "wolfssl-${WOLFSSL_VERSION}-small.tar.gz" -C "$WOLFSSL_TEMPDIR" . || exit $?
+tar zcf "ci-${CI_VERSION}-small.tar.gz" -C "$CI_TEMPDIR" . || exit $?
 
 echo "Done"

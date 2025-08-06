@@ -1,15 +1,15 @@
 /* user_settings.h
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -20,22 +20,22 @@
  */
 
 /* Template based on examples/config/user_settings_template.h, but modified to
- * include `WOLFSSL_SILABS_SE_ACCEL` and tune for ARM Cortex M. */
+ * include `CI_SILABS_SE_ACCEL` and tune for ARM Cortex M. */
 
-#ifndef WOLFSSL_USER_SETTINGS_H
-#define WOLFSSL_USER_SETTINGS_H
+#ifndef CI_USER_SETTINGS_H
+#define CI_USER_SETTINGS_H
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 /* Silicon Labs ERF32 Hardware Acceleration */
-#define WOLFSSL_SILABS_SE_ACCEL
+#define CI_SILABS_SE_ACCEL
 
 /* ------------------------------------------------------------------------- */
 /* Platform */
 /* ------------------------------------------------------------------------- */
-#define WOLFSSL_GENERAL_ALIGNMENT 4
+#define CI_GENERAL_ALIGNMENT 4
 #define SIZEOF_LONG_LONG 8
 #define HAVE_STRINGS_H
 
@@ -48,12 +48,12 @@ extern "C" {
 #endif
 
 /* reduce stack use. For variables over 100 bytes allocate from heap */
-#define WOLFSSL_SMALL_STACK
+#define CI_SMALL_STACK
 
 /* Disable the built-in socket support and use the IO callbacks.
- * Set IO callbacks with wolfSSL_CTX_SetIORecv/wolfSSL_CTX_SetIOSend
+ * Set IO callbacks with cI_CTX_SetIORecv/cI_CTX_SetIOSend
  */
-#define WOLFSSL_USER_IO
+#define CI_USER_IO
 
 /* ------------------------------------------------------------------------- */
 /* Math Configuration */
@@ -61,24 +61,24 @@ extern "C" {
 /* Math Choices: SP (preferred), TFM or Normal (heap) */
 #if 1
     /* Wolf Single Precision Math */
-    #define WOLFSSL_HAVE_SP_RSA
-    #define WOLFSSL_HAVE_SP_DH
-    #define WOLFSSL_HAVE_SP_ECC
-    //#define WOLFSSL_SP_4096 /* Enable RSA/RH 4096-bit support */
-    //#define WOLFSSL_SP_384 /* Enable ECC 384-bit SECP384R1 support */
+    #define CI_HAVE_SP_RSA
+    #define CI_HAVE_SP_DH
+    #define CI_HAVE_SP_ECC
+    //#define CI_SP_4096 /* Enable RSA/RH 4096-bit support */
+    //#define CI_SP_384 /* Enable ECC 384-bit SECP384R1 support */
 
-    //#define WOLFSSL_SP_MATH     /* only SP math - disables integer.c/tfm.c */
-    #define WOLFSSL_SP_MATH_ALL /* use SP math for all key sizes and curves */
+    //#define CI_SP_MATH     /* only SP math - disables integer.c/tfm.c */
+    #define CI_SP_MATH_ALL /* use SP math for all key sizes and curves */
 
-    //#define WOLFSSL_SP_NO_MALLOC
-    //#define WOLFSSL_SP_DIV_32 /* do not use 64-bit divides */
+    //#define CI_SP_NO_MALLOC
+    //#define CI_SP_DIV_32 /* do not use 64-bit divides */
 
     /* use smaller version of code */
-    #define WOLFSSL_SP_SMALL
+    #define CI_SP_SMALL
 
     /* SP Assembly Speedups - specific to chip type */
-    #define WOLFSSL_SP_ASM
-    #define WOLFSSL_SP_ARM_CORTEX_M_ASM
+    #define CI_SP_ASM
+    #define CI_SP_ARM_CORTEX_M_ASM
 #elif 1
     /* Fast Math (tfm.c) (stack based and timing resistant) */
     #define USE_FAST_MATH
@@ -117,7 +117,7 @@ extern "C" {
 #if 1
     /* Use table for DH instead of -lm (math) lib dependency */
     #if 1
-        #define WOLFSSL_DH_CONST
+        #define CI_DH_CONST
         #define HAVE_FFDHE_2048
         //#define HAVE_FFDHE_4096
         //#define HAVE_FFDHE_6144
@@ -172,7 +172,7 @@ extern "C" {
             /* use heap allocation for ECC points */
             #define ALT_ECC_SIZE
 
-            /* wolfSSL will compute the FP_MAX_BITS_ECC, but it can be overridden */
+            /* cI will compute the FP_MAX_BITS_ECC, but it can be overridden */
             //#define FP_MAX_BITS_ECC (256 * 2)
         #endif
 
@@ -193,9 +193,9 @@ extern "C" {
     #define HAVE_AESGCM
     #define GCM_SMALL
 
-    //#define WOLFSSL_AES_DIRECT
+    //#define CI_AES_DIRECT
     //#define HAVE_AES_ECB
-    //#define WOLFSSL_AES_COUNTER
+    //#define CI_AES_COUNTER
     //#define HAVE_AESCCM
 #else
     #define NO_AES
@@ -254,21 +254,21 @@ extern "C" {
 
     /* Sha224 */
     #if 0
-        #define WOLFSSL_SHA224
+        #define CI_SHA224
     #endif
 #else
     #define NO_SHA256
 #endif
 
 /* Sha512 */
-#undef WOLFSSL_SHA512
+#undef CI_SHA512
 #if 0
-    #define WOLFSSL_SHA512
+    #define CI_SHA512
 
     /* Sha384 */
-    #undef  WOLFSSL_SHA384
+    #undef  CI_SHA384
     #if 0
-        #define WOLFSSL_SHA384
+        #define CI_SHA384
     #endif
 
     /* over twice as small, but 50% slower */
@@ -276,9 +276,9 @@ extern "C" {
 #endif
 
 /* Sha3 */
-#undef WOLFSSL_SHA3
+#undef CI_SHA3
 #if 0
-    #define WOLFSSL_SHA3
+    #define CI_SHA3
 #endif
 
 /* MD5 */
@@ -296,9 +296,9 @@ extern "C" {
 #endif
 
 /* CMAC */
-#undef WOLFSSL_CMAC
+#undef CI_CMAC
 #if 0
-    #define WOLFSSL_CMAC
+    #define CI_CMAC
 #endif
 
 
@@ -316,10 +316,10 @@ extern "C" {
 /* Debugging */
 /* ------------------------------------------------------------------------- */
 
-#undef DEBUG_WOLFSSL
+#undef DEBUG_CI
 #undef NO_ERROR_STRINGS
 #if 0
-    #define DEBUG_WOLFSSL
+    #define DEBUG_CI
 #else
     #if 0
         #define NO_ERROR_STRINGS
@@ -349,28 +349,28 @@ extern "C" {
 
 #if 0
     /* Static memory requires fast math */
-    #define WOLFSSL_STATIC_MEMORY
+    #define CI_STATIC_MEMORY
 
     /* Disable fallback malloc/free */
-    #define WOLFSSL_NO_MALLOC
+    #define CI_NO_MALLOC
     #if 1
-        #define WOLFSSL_MALLOC_CHECK /* trap malloc failure */
+        #define CI_MALLOC_CHECK /* trap malloc failure */
     #endif
 #endif
 
 /* Memory callbacks */
 #if 0
-    #undef  USE_WOLFSSL_MEMORY
-    #define USE_WOLFSSL_MEMORY
+    #undef  USE_CI_MEMORY
+    #define USE_CI_MEMORY
 
     /* Use this to measure / print heap usage */
     #if 0
-        #define WOLFSSL_TRACK_MEMORY
-        #define WOLFSSL_DEBUG_MEMORY
+        #define CI_TRACK_MEMORY
+        #define CI_DEBUG_MEMORY
     #endif
 #else
-    #ifndef WOLFSSL_STATIC_MEMORY
-        #define NO_WOLFSSL_MEMORY
+    #ifndef CI_STATIC_MEMORY
+        #define NO_CI_MEMORY
         /* Otherwise we will use stdlib malloc, free and realloc */
     #endif
 #endif
@@ -383,8 +383,8 @@ extern "C" {
 /* Override Current Time */
 #if 0
     /* Allows custom "custom_time()" function to be used for benchmark */
-    #define WOLFSSL_USER_CURRTIME
-    #define WOLFSSL_GMTIME
+    #define CI_USER_CURRTIME
+    #define CI_GMTIME
     #define USER_TICKS
     extern unsigned long my_time(unsigned long* timer);
     #define XTIME my_time
@@ -461,14 +461,14 @@ extern "C" {
 /* Enable Features */
 /* ------------------------------------------------------------------------- */
 
-#define WOLFSSL_TLS13
-#define WOLFSSL_OLD_PRIME_CHECK /* Use faster DH prime checking */
+#define CI_TLS13
+#define CI_OLD_PRIME_CHECK /* Use faster DH prime checking */
 #define HAVE_TLS_EXTENSIONS
 #define HAVE_SUPPORTED_CURVES
-#define WOLFSSL_BASE64_ENCODE
-#define WOLFSSL_PUB_PEM_TO_DER
+#define CI_BASE64_ENCODE
+#define CI_PUB_PEM_TO_DER
 
-//#define WOLFSSL_KEY_GEN /* For RSA Key gen only */
+//#define CI_KEY_GEN /* For RSA Key gen only */
 //#define KEEP_PEER_CERT
 //#define HAVE_COMP_KEY
 
@@ -483,14 +483,14 @@ extern "C" {
 /* ------------------------------------------------------------------------- */
 /* Disable Features */
 /* ------------------------------------------------------------------------- */
-//#define NO_WOLFSSL_SERVER
-//#define NO_WOLFSSL_CLIENT
+//#define NO_CI_SERVER
+//#define NO_CI_CLIENT
 //#define NO_CRYPT_TEST
 //#define NO_CRYPT_BENCHMARK
 //#define WOLFCRYPT_ONLY
 
 /* do not warm when file is included to be built and not required to be */
-#define WOLFSSL_IGNORE_FILE_WARN
+#define CI_IGNORE_FILE_WARN
 
 /* In-lining of misc.c functions */
 /* If defined, must include wolfcrypt/src/misc.c in build */
@@ -518,4 +518,4 @@ extern "C" {
 }
 #endif
 
-#endif /* WOLFSSL_USER_SETTINGS_H */
+#endif /* CI_USER_SETTINGS_H */

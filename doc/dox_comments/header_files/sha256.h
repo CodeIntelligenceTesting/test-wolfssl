@@ -12,7 +12,7 @@
     \code
     Sha256 sha256[1];
     if ((ret = wc_InitSha256(sha256)) != 0) {
-        WOLFSSL_MSG("wc_InitSha256 failed");
+        CI_MSG("wc_InitSha256 failed");
     }
     else {
         wc_Sha256Update(sha256, data, len);
@@ -45,7 +45,7 @@ int wc_InitSha256(wc_Sha256*);
     word32 len = sizeof(data);
 
     if ((ret = wc_InitSha256(sha256)) != 0) {
-       WOLFSSL_MSG("wc_InitSha256 failed");
+       CI_MSG("wc_InitSha256 failed");
     }
     else {
         wc_Sha256Update(sha256, data, len);
@@ -77,7 +77,7 @@ int wc_Sha256Update(wc_Sha256* sha, const byte* data, word32 len);
     word32 len = sizeof(data);
 
     if ((ret = wc_InitSha256(sha256)) != 0) {
-       WOLFSSL_MSG("wc_InitSha256 failed");
+       CI_MSG("wc_InitSha256 failed");
     }
     else {
        wc_Sha256Update(sha256, data, len);
@@ -95,7 +95,7 @@ int wc_Sha256Final(wc_Sha256* sha256, byte* hash);
     \ingroup SHA
 
     \brief Resets the Sha256 structure.  Note: this is only supported
-    if you have WOLFSSL_TI_HASH defined.
+    if you have CI_TI_HASH defined.
 
     \return none No returns.
 
@@ -108,7 +108,7 @@ int wc_Sha256Final(wc_Sha256* sha256, byte* hash);
     word32 len = sizeof(data);
 
     if ((ret = wc_InitSha256(&sha256)) != 0) {
-        WOLFSSL_MSG("wc_InitSha256 failed");
+        CI_MSG("wc_InitSha256 failed");
     }
     else {
         wc_Sha256Update(&sha256, data, len);
@@ -138,7 +138,7 @@ void wc_Sha256Free(wc_Sha256*);
     \code
     Sha256 sha256[1];
     if ((ret = wc_InitSha256(sha256)) != 0) {
-       WOLFSSL_MSG("wc_InitSha256 failed");
+       CI_MSG("wc_InitSha256 failed");
     }
     else {
        wc_Sha256Update(sha256, data, len);
@@ -198,7 +198,7 @@ int wc_InitSha224(wc_Sha224*);
     word32 len = sizeof(data);
 
     if ((ret = wc_InitSha224(&sha224)) != 0) {
-       WOLFSSL_MSG("wc_InitSha224 failed");
+       CI_MSG("wc_InitSha224 failed");
     }
     else {
       wc_Sha224Update(&sha224, data, len);
@@ -231,7 +231,7 @@ int wc_Sha224Update(wc_Sha224* sha224, const byte* data, word32 len);
     word32 len = sizeof(data);
 
     if ((ret = wc_InitSha224(&sha224)) != 0) {
-        WOLFSSL_MSG("wc_InitSha224 failed");
+        CI_MSG("wc_InitSha224 failed");
     }
     else {
         wc_Sha224Update(&sha224, data, len);

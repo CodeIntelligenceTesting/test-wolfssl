@@ -1,15 +1,15 @@
 /* server-tls.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -29,18 +29,18 @@
 #include <netinet/in.h>
 #include <unistd.h>
 
-/* wolfSSL */
-#include <wolfssl/options.h>
-#include <wolfssl/ssl.h>
-#include <wolfssl/wolfcrypt/ecc.h>
-#include <wolfssl/wolfcrypt/port/caam/wolfcaam.h> /* functions for blob/cover*/
+/* cI */
+#include <ci/options.h>
+#include <ci/ssl.h>
+#include <ci/wolfcrypt/ecc.h>
+#include <ci/wolfcrypt/port/caam/wolfcaam.h> /* functions for blob/cover*/
 
 #define DEFAULT_PORT 11111
 #define ECC_KEY_SIZE 32
 
 #undef  USE_CERT_BUFFERS_256
 #define USE_CERT_BUFFERS_256
-#include <wolfssl/certs_test.h>
+#include <ci/certs_test.h>
 
 /* creates a blob then opens it, returns 0 on success */
 static int test_blob(byte* key, int keySz)
@@ -181,7 +181,7 @@ done:
 
 
 /* callback function for creating ECC signatures */
-static int TLS_ECC_Sign_callback(WOLFSSL* ssl, const unsigned char* in,
+static int TLS_ECC_Sign_callback(CI* ssl, const unsigned char* in,
         unsigned int inSz, unsigned char* out, word32* outSz,
         const unsigned char* keyDer, unsigned int keySz,
         void* ctx)
@@ -191,7 +191,7 @@ static int TLS_ECC_Sign_callback(WOLFSSL* ssl, const unsigned char* in,
     printf("Using ECC sign callback\n");
 
     if (ctx == NULL) {
-        printf("Was expecting a black key passed along with WOLFSSL\n");
+        printf("Was expecting a black key passed along with CI\n");
         return -1;
     }
     blackKey = (ecc_key*)ctx;
@@ -201,7 +201,7 @@ static int TLS_ECC_Sign_callback(WOLFSSL* ssl, const unsigned char* in,
 
 
 /* callback function to do ECDH operation in TLS handshake */
-static int TLS_ECDH_callback(WOLFSSL* ssl, struct ecc_key* otherKey,
+static int TLS_ECDH_callback(CI* ssl, struct ecc_key* otherKey,
         unsigned char* pubKeyDer, word32* pubKeySz,
         unsigned char* out, word32* outlen,
         int side, void* ctx)
@@ -216,11 +216,11 @@ static int TLS_ECDH_callback(WOLFSSL* ssl, struct ecc_key* otherKey,
     }
 
     /* this is being called from client end */
-    if (side == WOLFSSL_CLIENT_END) {
+    if (side == CI_CLIENT_END) {
     }
 
     /* this is being called from server end */
-    if (side == WOLFSSL_SERVER_END) {
+    if (side == CI_SERVER_END) {
         ecc_key pub;
 
         wc_ecc_init(&pub);
@@ -257,16 +257,16 @@ int main()
 
     ecc_key blackKey;
 
-    /* declare wolfSSL objects */
-    WOLFSSL_CTX* ctx = NULL;
-    WOLFSSL*     ssl = NULL;
+    /* declare cI objects */
+    CI_CTX* ctx = NULL;
+    CI*     ssl = NULL;
 
-    /* Initialize wolfSSL */
-    if (wolfSSL_Init() != WOLFSSL_SUCCESS) {
-        fprintf(stderr, "issue with wolfSSL_Init()\n");
+    /* Initialize cI */
+    if (cI_Init() != CI_SUCCESS) {
+        fprintf(stderr, "issue with cI_Init()\n");
         return -1;
     }
-    wolfSSL_Debugging_ON();
+    cI_Debugging_ON();
     wc_ecc_init(&blackKey);
 
     /* Create a socket that uses an internet IPv4 address,
@@ -277,20 +277,20 @@ int main()
         goto end;
     }
 
-    /* Create and initialize WOLFSSL_CTX */
-    if ((ctx = wolfSSL_CTX_new(wolfTLSv1_2_server_method())) == NULL) {
-        fprintf(stderr, "ERROR: failed to create WOLFSSL_CTX\n");
+    /* Create and initialize CI_CTX */
+    if ((ctx = cI_CTX_new(wolfTLSv1_2_server_method())) == NULL) {
+        fprintf(stderr, "ERROR: failed to create CI_CTX\n");
         goto end;
     }
 
-    /* Load server certificates into WOLFSSL_CTX */
-    if (wolfSSL_CTX_use_certificate_buffer(ctx, serv_ecc_der_256,
+    /* Load server certificates into CI_CTX */
+    if (cI_CTX_use_certificate_buffer(ctx, serv_ecc_der_256,
                 sizeof_serv_ecc_der_256, SSL_FILETYPE_ASN1) != SSL_SUCCESS) {
         printf("error loading in certificate buffer\n");
         goto end;
     }
 
-//    wolfSSL_CTX_use_PrivateKey_buffer(ctx, ecc_key_der_256, sizeof_ecc_key_der_256, SSL_FILETYPE_ASN1);
+//    cI_CTX_use_PrivateKey_buffer(ctx, ecc_key_der_256, sizeof_ecc_key_der_256, SSL_FILETYPE_ASN1);
 
     if (cover(&blackKey, ecc_key_der_256, sizeof_ecc_key_der_256) != 0) {
         printf("error covering up key\n");
@@ -298,10 +298,10 @@ int main()
     }
 
     /* set signing callback to use during TLS connection */
-    wolfSSL_CTX_SetEccSignCb(ctx, TLS_ECC_Sign_callback);
+    cI_CTX_SetEccSignCb(ctx, TLS_ECC_Sign_callback);
 
     /* set ECDH shared secret callback to use during TLS connection */
-    wolfSSL_CTX_SetEccSharedSecretCb(ctx, TLS_ECDH_callback);
+    cI_CTX_SetEccSharedSecretCb(ctx, TLS_ECDH_callback);
 
     /* Initialize the server address struct with zeros */
     memset(&servAddr, 0, sizeof(servAddr));
@@ -332,32 +332,32 @@ int main()
         goto end;
     }
 
-    /* Create a WOLFSSL object */
-    if ((ssl = wolfSSL_new(ctx)) == NULL) {
-        fprintf(stderr, "ERROR: failed to create WOLFSSL object\n");
+    /* Create a CI object */
+    if ((ssl = cI_new(ctx)) == NULL) {
+        fprintf(stderr, "ERROR: failed to create CI object\n");
         goto end;
     }
 
-    /* Attach wolfSSL to the socket */
-    wolfSSL_set_fd(ssl, connd);
+    /* Attach cI to the socket */
+    cI_set_fd(ssl, connd);
 
     /* associate the covered up black key with the WOLFSSH structure,
      * this will then get passed as the last argument to the callbacks */
-    wolfSSL_SetEccSignCtx(ssl, (void*)&blackKey);
-    wolfSSL_SetEccSharedSecretCtx(ssl, (void*)&blackKey);
+    cI_SetEccSignCtx(ssl, (void*)&blackKey);
+    cI_SetEccSharedSecretCtx(ssl, (void*)&blackKey);
 
     /* Establish TLS connection */
-    ret = wolfSSL_accept(ssl);
+    ret = cI_accept(ssl);
     if (ret != SSL_SUCCESS) {
-        fprintf(stderr, "wolfSSL_accept error = %d\n",
-                wolfSSL_get_error(ssl, ret));
+        fprintf(stderr, "cI_accept error = %d\n",
+                cI_get_error(ssl, ret));
         goto end;
     }
     printf("Client connected successfully\n");
 
     /* Read the client data into our buff array */
     memset(buff, 0, sizeof(buff));
-    if (wolfSSL_read(ssl, buff, sizeof(buff)-1) == -1) {
+    if (cI_read(ssl, buff, sizeof(buff)-1) == -1) {
         fprintf(stderr, "ERROR: failed to read\n");
         goto end;
     }
@@ -371,22 +371,22 @@ int main()
     len = strnlen(buff, sizeof(buff));
 
     /* Reply back to the client */
-    if (wolfSSL_write(ssl, buff, len) != len) {
+    if (cI_write(ssl, buff, len) != len) {
         fprintf(stderr, "ERROR: failed to write\n");
         goto end;
     }
 
 end:
     /* Cleanup after this connection */
-    wolfSSL_free(ssl);      /* Free the wolfSSL object              */
+    cI_free(ssl);      /* Free the cI object              */
     close(connd);           /* Close the connection to the client   */
     wc_ecc_free(&blackKey);
 
     printf("Shutdown complete\n");
 
     /* Cleanup and return */
-    wolfSSL_CTX_free(ctx);  /* Free the wolfSSL context object          */
-    wolfSSL_Cleanup();      /* Cleanup the wolfSSL environment          */
+    cI_CTX_free(ctx);  /* Free the cI context object          */
+    cI_Cleanup();      /* Cleanup the cI environment          */
     close(sockfd);          /* Close the socket listening for clients   */
     return 0;               /* Return reporting a success               */
 }

@@ -1,9 +1,9 @@
-name=wolfssl
-version=${WOLFSSL_VERSION}${WOLFSSL_VERSION_ARUINO_SUFFIX}
-author=wolfSSL Inc.
-maintainer=wolfSSL inc <support@wolfssl.com>
+name=ci
+version=${CI_VERSION}${CI_VERSION_ARUINO_SUFFIX}
+author=cI Inc.
+maintainer=cI inc <support@ci.com>
 sentence=A lightweight SSL/TLS library written in ANSI C and targeted for embedded, RTOS, and resource-constrained environments.
-paragraph=Manual: https://www.wolfssl.com/documentation/manuals/wolfssl/index.html.
+paragraph=Manual: https://www.ci.com/documentation/manuals/ci/index.html.
 category=Communication
-url=https://www.wolfssl.com/
+url=https://www.ci.com/
 architectures=*

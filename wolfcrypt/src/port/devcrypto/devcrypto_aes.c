@@ -1,15 +1,15 @@
 /* devcrypto_aes.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,24 +24,24 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/error-crypt.h>
 
-#if !defined(NO_AES) && defined(WOLFSSL_DEVCRYPTO)
+#if !defined(NO_AES) && defined(CI_DEVCRYPTO)
 
-#include <wolfssl/wolfcrypt/aes.h>
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/port/devcrypto/wc_devcrypto.h>
+#include <ci/wolfcrypt/aes.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/port/devcrypto/wc_devcrypto.h>
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
 
-#if defined(HAVE_AES_CBC) && defined(WOLFSSL_DEVCRYPTO_CBC)
+#if defined(HAVE_AES_CBC) && defined(CI_DEVCRYPTO_CBC)
 int wc_AesCbcEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
 {
     struct crypt_op crt;
@@ -100,10 +100,10 @@ int wc_AesCbcDecrypt(Aes* aes, byte* out, const byte* in, word32 sz)
     return 0;
 }
 #endif /* HAVE_AES_DECRYPT */
-#endif /* HAVE_AES_CBC && WOLFSSL_DEVCRYPTO_CBC */
+#endif /* HAVE_AES_CBC && CI_DEVCRYPTO_CBC */
 
 
-#ifdef WOLFSSL_DEVCRYPTO_AES /* all AES algorithms supported */
+#ifdef CI_DEVCRYPTO_AES /* all AES algorithms supported */
 int wc_AesSetKey(Aes* aes, const byte* userKey, word32 keylen,
     const byte* iv, int dir)
 {
@@ -125,7 +125,7 @@ int wc_AesSetKey(Aes* aes, const byte* userKey, word32 keylen,
     aes->keylen = keylen;
     aes->rounds = keylen/4 + 6;
 
-#ifdef WOLFSSL_AES_COUNTER
+#ifdef CI_AES_COUNTER
     aes->left = 0;
 #endif
     aes->ctx.cfd = -1;
@@ -137,7 +137,7 @@ int wc_AesSetKey(Aes* aes, const byte* userKey, word32 keylen,
 
 
 /* AES-DIRECT */
-#if defined(WOLFSSL_AES_DIRECT) || defined(HAVE_AES_ECB)
+#if defined(CI_AES_DIRECT) || defined(HAVE_AES_ECB)
 
 /* common code between ECB encrypt and decrypt
  * returns 0 on success */
@@ -168,7 +168,7 @@ static int wc_DevCrypto_AesDirect(Aes* aes, byte* out, const byte* in,
 #endif
 
 
-#if defined(WOLFSSL_AES_DIRECT) || defined(HAVE_AESCCM)
+#if defined(CI_AES_DIRECT) || defined(HAVE_AESCCM)
 int wc_AesEncryptDirect(Aes* aes, byte* out, const byte* in)
 {
     return wc_DevCrypto_AesDirect(aes, out, in, AES_BLOCK_SIZE, COP_ENCRYPT);
@@ -190,7 +190,7 @@ int wc_AesSetKeyDirect(Aes* aes, const byte* userKey, word32 keylen,
 
 
 /* AES-CTR */
-#if defined(WOLFSSL_AES_COUNTER)
+#if defined(CI_AES_COUNTER)
 
 /* Increment AES counter */
 static WC_INLINE void IncrementAesCounter(byte* inOutCtr)
@@ -267,7 +267,7 @@ int wc_AesCtrEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
 
     return 0;
 }
-#endif /* WOLFSSL_AES_COUNTER */
+#endif /* CI_AES_COUNTER */
 
 
 #ifdef HAVE_AESGCM
@@ -345,8 +345,8 @@ int wc_AesGcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
                    byte* authTag, word32 authTagSz,
                    const byte* authIn, word32 authInSz)
 {
-    if (authTagSz < WOLFSSL_MIN_AUTH_TAG_SZ) {
-        WOLFSSL_MSG("GcmEncrypt authTagSz too small error");
+    if (authTagSz < CI_MIN_AUTH_TAG_SZ) {
+        CI_MSG("GcmEncrypt authTagSz too small error");
         return BAD_FUNC_ARG;
     }
 
@@ -382,6 +382,6 @@ int wc_AesEcbDecrypt(Aes* aes, byte* out, const byte* in, word32 sz)
     return wc_DevCrypto_AesDirect(aes, out, in, sz, COP_DECRYPT);
 }
 #endif /* HAVE_AES_ECB */
-#endif /* WOLFSSL_DEVCRYPTO_AES */
-#endif /* !NO_AES && WOLFSSL_DEVCRYPTO */
+#endif /* CI_DEVCRYPTO_AES */
+#endif /* !NO_AES && CI_DEVCRYPTO */
 

@@ -1,15 +1,15 @@
 /* hmac.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,9 +24,9 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/wc_port.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/wc_port.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
 
 #ifndef NO_HMAC
 
@@ -40,21 +40,21 @@
     #endif
 #endif
 
-#include <wolfssl/wolfcrypt/hmac.h>
+#include <ci/wolfcrypt/hmac.h>
 
 #ifdef WOLF_CRYPTO_CB
-    #include <wolfssl/wolfcrypt/cryptocb.h>
+    #include <ci/wolfcrypt/cryptocb.h>
 #endif
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
-#ifdef WOLFSSL_KCAPI_HMAC
-    #include <wolfssl/wolfcrypt/port/kcapi/kcapi_hmac.h>
+#ifdef CI_KCAPI_HMAC
+    #include <ci/wolfcrypt/port/kcapi/kcapi_hmac.h>
 
     /* map the _Software calls used by kcapi_hmac.c */
     #define wc_HmacSetKey  wc_HmacSetKey_Software
@@ -76,7 +76,7 @@ int wc_HmacSizeByType(int type)
     int ret;
 
     if (!(type == WC_MD5 || type == WC_SHA ||
-    #ifdef WOLFSSL_SM3
+    #ifdef CI_SM3
             type == WC_SM3 ||
     #endif
             type == WC_SHA224 || type == WC_SHA256 ||
@@ -99,11 +99,11 @@ int wc_HmacSizeByType(int type)
             break;
     #endif /* !NO_SHA */
 
-    #ifdef WOLFSSL_SHA224
+    #ifdef CI_SHA224
         case WC_SHA224:
             ret = WC_SHA224_DIGEST_SIZE;
             break;
-    #endif /* WOLFSSL_SHA224 */
+    #endif /* CI_SHA224 */
 
     #ifndef NO_SHA256
         case WC_SHA256:
@@ -111,18 +111,18 @@ int wc_HmacSizeByType(int type)
             break;
     #endif /* !NO_SHA256 */
 
-    #ifdef WOLFSSL_SHA384
+    #ifdef CI_SHA384
         case WC_SHA384:
             ret = WC_SHA384_DIGEST_SIZE;
             break;
-    #endif /* WOLFSSL_SHA384 */
-    #ifdef WOLFSSL_SHA512
+    #endif /* CI_SHA384 */
+    #ifdef CI_SHA512
         case WC_SHA512:
             ret = WC_SHA512_DIGEST_SIZE;
             break;
-    #endif /* WOLFSSL_SHA512 */
+    #endif /* CI_SHA512 */
 
-    #ifdef WOLFSSL_SHA3
+    #ifdef CI_SHA3
         case WC_SHA3_224:
             ret = WC_SHA3_224_DIGEST_SIZE;
             break;
@@ -138,9 +138,9 @@ int wc_HmacSizeByType(int type)
         case WC_SHA3_512:
             ret = WC_SHA3_512_DIGEST_SIZE;
             break;
-    #endif /* WOLFSSL_SHA3 */
+    #endif /* CI_SHA3 */
 
-    #ifdef WOLFSSL_SM3
+    #ifdef CI_SM3
         case WC_SM3:
             ret = WC_SM3_DIGEST_SIZE;
             break;
@@ -175,11 +175,11 @@ int _InitHmac(Hmac* hmac, int type, void* heap)
             break;
     #endif /* !NO_SHA */
 
-    #ifdef WOLFSSL_SHA224
+    #ifdef CI_SHA224
         case WC_SHA224:
             ret = wc_InitSha224_ex(&hmac->hash.sha224, heap, devId);
             break;
-    #endif /* WOLFSSL_SHA224 */
+    #endif /* CI_SHA224 */
 
     #ifndef NO_SHA256
         case WC_SHA256:
@@ -187,41 +187,41 @@ int _InitHmac(Hmac* hmac, int type, void* heap)
             break;
     #endif /* !NO_SHA256 */
 
-    #ifdef WOLFSSL_SHA384
+    #ifdef CI_SHA384
         case WC_SHA384:
             ret = wc_InitSha384_ex(&hmac->hash.sha384, heap, devId);
             break;
-    #endif /* WOLFSSL_SHA384 */
-    #ifdef WOLFSSL_SHA512
+    #endif /* CI_SHA384 */
+    #ifdef CI_SHA512
         case WC_SHA512:
             ret = wc_InitSha512_ex(&hmac->hash.sha512, heap, devId);
             break;
-    #endif /* WOLFSSL_SHA512 */
+    #endif /* CI_SHA512 */
 
-    #ifdef WOLFSSL_SHA3
-    #ifndef WOLFSSL_NOSHA3_224
+    #ifdef CI_SHA3
+    #ifndef CI_NOSHA3_224
         case WC_SHA3_224:
             ret = wc_InitSha3_224(&hmac->hash.sha3, heap, devId);
             break;
     #endif
-    #ifndef WOLFSSL_NOSHA3_256
+    #ifndef CI_NOSHA3_256
         case WC_SHA3_256:
             ret = wc_InitSha3_256(&hmac->hash.sha3, heap, devId);
             break;
     #endif
-    #ifndef WOLFSSL_NOSHA3_384
+    #ifndef CI_NOSHA3_384
         case WC_SHA3_384:
             ret = wc_InitSha3_384(&hmac->hash.sha3, heap, devId);
             break;
     #endif
-    #ifndef WOLFSSL_NOSHA3_512
+    #ifndef CI_NOSHA3_512
         case WC_SHA3_512:
             ret = wc_InitSha3_512(&hmac->hash.sha3, heap, devId);
             break;
     #endif
     #endif
 
-    #ifdef WOLFSSL_SM3
+    #ifdef CI_SM3
         case WC_SM3:
             ret = wc_InitSm3(&hmac->hash.sm3, heap, devId);
             break;
@@ -233,11 +233,11 @@ int _InitHmac(Hmac* hmac, int type, void* heap)
     }
 
     /* default to NULL heap hint or test value */
-#ifdef WOLFSSL_HEAP_TEST
-    hmac->heap = (void*)WOLFSSL_HEAP_TEST;
+#ifdef CI_HEAP_TEST
+    hmac->heap = (void*)CI_HEAP_TEST;
 #else
     hmac->heap = heap;
-#endif /* WOLFSSL_HEAP_TEST */
+#endif /* CI_HEAP_TEST */
 
     return ret;
 }
@@ -246,7 +246,7 @@ int _InitHmac(Hmac* hmac, int type, void* heap)
 int wc_HmacSetKey_ex(Hmac* hmac, int type, const byte* key, word32 length,
                      int allowFlag)
 {
-#ifndef WOLFSSL_MAXQ108X
+#ifndef CI_MAXQ108X
     byte*  ip;
     byte*  op;
     word32 hmac_block_size = 0;
@@ -256,7 +256,7 @@ int wc_HmacSetKey_ex(Hmac* hmac, int type, const byte* key, word32 length,
 
     if (hmac == NULL || (key == NULL && length != 0) ||
        !(type == WC_MD5 || type == WC_SHA ||
-    #ifdef WOLFSSL_SM3
+    #ifdef CI_SM3
             type == WC_SM3 ||
     #endif
             type == WC_SHA224 || type == WC_SHA256 ||
@@ -295,7 +295,7 @@ int wc_HmacSetKey_ex(Hmac* hmac, int type, const byte* key, word32 length,
      * supported by the generated key) shall be considered to be zero unless the
      * password is generated using an approved RBG"
      *
-     * wolfSSL Notes: The statement from SP800-133r2 applies to
+     * cI Notes: The statement from SP800-133r2 applies to
      * all password lengths. Any human generated password is considered to have
      * 0 security strength regardless of length, there is no minimum length that
      * is OK or will provide any amount of security strength other than 0. If
@@ -314,7 +314,7 @@ int wc_HmacSetKey_ex(Hmac* hmac, int type, const byte* key, word32 length,
      */
     if (!allowFlag) {
         if (length < HMAC_FIPS_MIN_KEY) {
-            WOLFSSL_ERROR_VERBOSE(HMAC_MIN_KEYLEN_E);
+            CI_ERROR_VERBOSE(HMAC_MIN_KEYLEN_E);
             return HMAC_MIN_KEYLEN_E;
         }
     }
@@ -324,7 +324,7 @@ int wc_HmacSetKey_ex(Hmac* hmac, int type, const byte* key, word32 length,
     hmac->keyLen = (word16)length;
 #endif
 
-#ifdef WOLFSSL_MAXQ108X
+#ifdef CI_MAXQ108X
     /* For MAXQ108x, nothing left to do. */
     return 0;
 #else
@@ -374,7 +374,7 @@ int wc_HmacSetKey_ex(Hmac* hmac, int type, const byte* key, word32 length,
             break;
     #endif /* !NO_SHA */
 
-    #ifdef WOLFSSL_SHA224
+    #ifdef CI_SHA224
         case WC_SHA224:
             hmac_block_size = WC_SHA224_BLOCK_SIZE;
             if (length <= WC_SHA224_BLOCK_SIZE) {
@@ -393,7 +393,7 @@ int wc_HmacSetKey_ex(Hmac* hmac, int type, const byte* key, word32 length,
                 length = WC_SHA224_DIGEST_SIZE;
             }
             break;
-    #endif /* WOLFSSL_SHA224 */
+    #endif /* CI_SHA224 */
     #ifndef NO_SHA256
         case WC_SHA256:
             hmac_block_size = WC_SHA256_BLOCK_SIZE;
@@ -415,7 +415,7 @@ int wc_HmacSetKey_ex(Hmac* hmac, int type, const byte* key, word32 length,
             break;
     #endif /* !NO_SHA256 */
 
-    #ifdef WOLFSSL_SHA384
+    #ifdef CI_SHA384
         case WC_SHA384:
             hmac_block_size = WC_SHA384_BLOCK_SIZE;
             if (length <= WC_SHA384_BLOCK_SIZE) {
@@ -434,8 +434,8 @@ int wc_HmacSetKey_ex(Hmac* hmac, int type, const byte* key, word32 length,
                 length = WC_SHA384_DIGEST_SIZE;
             }
             break;
-    #endif /* WOLFSSL_SHA384 */
-    #ifdef WOLFSSL_SHA512
+    #endif /* CI_SHA384 */
+    #ifdef CI_SHA512
         case WC_SHA512:
             hmac_block_size = WC_SHA512_BLOCK_SIZE;
             if (length <= WC_SHA512_BLOCK_SIZE) {
@@ -454,10 +454,10 @@ int wc_HmacSetKey_ex(Hmac* hmac, int type, const byte* key, word32 length,
                 length = WC_SHA512_DIGEST_SIZE;
             }
             break;
-    #endif /* WOLFSSL_SHA512 */
+    #endif /* CI_SHA512 */
 
-    #ifdef WOLFSSL_SHA3
-    #ifndef WOLFSSL_NOSHA3_224
+    #ifdef CI_SHA3
+    #ifndef CI_NOSHA3_224
         case WC_SHA3_224:
             hmac_block_size = WC_SHA3_224_BLOCK_SIZE;
             if (length <= WC_SHA3_224_BLOCK_SIZE) {
@@ -477,7 +477,7 @@ int wc_HmacSetKey_ex(Hmac* hmac, int type, const byte* key, word32 length,
             }
             break;
     #endif
-    #ifndef WOLFSSL_NOSHA3_256
+    #ifndef CI_NOSHA3_256
         case WC_SHA3_256:
             hmac_block_size = WC_SHA3_256_BLOCK_SIZE;
             if (length <= WC_SHA3_256_BLOCK_SIZE) {
@@ -497,7 +497,7 @@ int wc_HmacSetKey_ex(Hmac* hmac, int type, const byte* key, word32 length,
             }
             break;
     #endif
-    #ifndef WOLFSSL_NOSHA3_384
+    #ifndef CI_NOSHA3_384
         case WC_SHA3_384:
             hmac_block_size = WC_SHA3_384_BLOCK_SIZE;
             if (length <= WC_SHA3_384_BLOCK_SIZE) {
@@ -517,7 +517,7 @@ int wc_HmacSetKey_ex(Hmac* hmac, int type, const byte* key, word32 length,
             }
             break;
     #endif
-    #ifndef WOLFSSL_NOSHA3_512
+    #ifndef CI_NOSHA3_512
         case WC_SHA3_512:
             hmac_block_size = WC_SHA3_512_BLOCK_SIZE;
             if (length <= WC_SHA3_512_BLOCK_SIZE) {
@@ -537,9 +537,9 @@ int wc_HmacSetKey_ex(Hmac* hmac, int type, const byte* key, word32 length,
             }
             break;
     #endif
-    #endif /* WOLFSSL_SHA3 */
+    #endif /* CI_SHA3 */
 
-    #ifdef WOLFSSL_SM3
+    #ifdef CI_SM3
         case WC_SM3:
             hmac_block_size = WC_SM3_BLOCK_SIZE;
             if (length <= WC_SM3_BLOCK_SIZE) {
@@ -564,8 +564,8 @@ int wc_HmacSetKey_ex(Hmac* hmac, int type, const byte* key, word32 length,
             return BAD_FUNC_ARG;
     }
 
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_HMAC)
-    if (hmac->asyncDev.marker == WOLFSSL_ASYNC_MARKER_HMAC) {
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_HMAC)
+    if (hmac->asyncDev.marker == CI_ASYNC_MARKER_HMAC) {
     #if defined(HAVE_INTEL_QA) || defined(HAVE_CAVIUM)
         #ifdef HAVE_INTEL_QA
         if (IntelQaHmacGetType(hmac->macType, NULL) == 0)
@@ -596,7 +596,7 @@ int wc_HmacSetKey_ex(Hmac* hmac, int type, const byte* key, word32 length,
     }
 
     return ret;
-#endif /* WOLFSSL_MAXQ108X */
+#endif /* CI_MAXQ108X */
 }
 
 int wc_HmacSetKey(Hmac* hmac, int type, const byte* key, word32 length)
@@ -629,12 +629,12 @@ static int HmacKeyInnerHash(Hmac* hmac)
             break;
     #endif /* !NO_SHA */
 
-    #ifdef WOLFSSL_SHA224
+    #ifdef CI_SHA224
         case WC_SHA224:
             ret = wc_Sha224Update(&hmac->hash.sha224, (byte*)hmac->ipad,
                                                           WC_SHA224_BLOCK_SIZE);
             break;
-    #endif /* WOLFSSL_SHA224 */
+    #endif /* CI_SHA224 */
     #ifndef NO_SHA256
         case WC_SHA256:
             ret = wc_Sha256Update(&hmac->hash.sha256, (byte*)hmac->ipad,
@@ -642,47 +642,47 @@ static int HmacKeyInnerHash(Hmac* hmac)
             break;
     #endif /* !NO_SHA256 */
 
-    #ifdef WOLFSSL_SHA384
+    #ifdef CI_SHA384
         case WC_SHA384:
             ret = wc_Sha384Update(&hmac->hash.sha384, (byte*)hmac->ipad,
                                                           WC_SHA384_BLOCK_SIZE);
             break;
-    #endif /* WOLFSSL_SHA384 */
-    #ifdef WOLFSSL_SHA512
+    #endif /* CI_SHA384 */
+    #ifdef CI_SHA512
         case WC_SHA512:
             ret = wc_Sha512Update(&hmac->hash.sha512, (byte*)hmac->ipad,
                                                           WC_SHA512_BLOCK_SIZE);
             break;
-    #endif /* WOLFSSL_SHA512 */
+    #endif /* CI_SHA512 */
 
-    #ifdef WOLFSSL_SHA3
-    #ifndef WOLFSSL_NOSHA3_224
+    #ifdef CI_SHA3
+    #ifndef CI_NOSHA3_224
         case WC_SHA3_224:
             ret = wc_Sha3_224_Update(&hmac->hash.sha3, (byte*)hmac->ipad,
                                                         WC_SHA3_224_BLOCK_SIZE);
             break;
     #endif
-    #ifndef WOLFSSL_NOSHA3_256
+    #ifndef CI_NOSHA3_256
         case WC_SHA3_256:
             ret = wc_Sha3_256_Update(&hmac->hash.sha3, (byte*)hmac->ipad,
                                                         WC_SHA3_256_BLOCK_SIZE);
             break;
     #endif
-    #ifndef WOLFSSL_NOSHA3_384
+    #ifndef CI_NOSHA3_384
         case WC_SHA3_384:
             ret = wc_Sha3_384_Update(&hmac->hash.sha3, (byte*)hmac->ipad,
                                                         WC_SHA3_384_BLOCK_SIZE);
             break;
     #endif
-    #ifndef WOLFSSL_NOSHA3_512
+    #ifndef CI_NOSHA3_512
         case WC_SHA3_512:
             ret = wc_Sha3_512_Update(&hmac->hash.sha3, (byte*)hmac->ipad,
                                                         WC_SHA3_512_BLOCK_SIZE);
             break;
     #endif
-    #endif /* WOLFSSL_SHA3 */
+    #endif /* CI_SHA3 */
 
-    #ifdef WOLFSSL_SM3
+    #ifdef CI_SM3
         case WC_SM3:
             ret = wc_Sm3Update(&hmac->hash.sm3, (byte*)hmac->ipad,
                                                              WC_SM3_BLOCK_SIZE);
@@ -717,8 +717,8 @@ int wc_HmacUpdate(Hmac* hmac, const byte* msg, word32 length)
         ret = 0; /* reset error code */
     }
 #endif
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_HMAC)
-    if (hmac->asyncDev.marker == WOLFSSL_ASYNC_MARKER_HMAC) {
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_HMAC)
+    if (hmac->asyncDev.marker == CI_ASYNC_MARKER_HMAC) {
     #if defined(HAVE_CAVIUM)
         return NitroxHmacUpdate(hmac, msg, length);
     #elif defined(HAVE_INTEL_QA)
@@ -728,7 +728,7 @@ int wc_HmacUpdate(Hmac* hmac, const byte* msg, word32 length)
         }
     #endif
     }
-#endif /* WOLFSSL_ASYNC_CRYPT */
+#endif /* CI_ASYNC_CRYPT */
 
     if (!hmac->innerHashKeyed) {
         ret = HmacKeyInnerHash(hmac);
@@ -749,11 +749,11 @@ int wc_HmacUpdate(Hmac* hmac, const byte* msg, word32 length)
             break;
     #endif /* !NO_SHA */
 
-    #ifdef WOLFSSL_SHA224
+    #ifdef CI_SHA224
         case WC_SHA224:
             ret = wc_Sha224Update(&hmac->hash.sha224, msg, length);
             break;
-    #endif /* WOLFSSL_SHA224 */
+    #endif /* CI_SHA224 */
 
     #ifndef NO_SHA256
         case WC_SHA256:
@@ -761,41 +761,41 @@ int wc_HmacUpdate(Hmac* hmac, const byte* msg, word32 length)
             break;
     #endif /* !NO_SHA256 */
 
-    #ifdef WOLFSSL_SHA384
+    #ifdef CI_SHA384
         case WC_SHA384:
             ret = wc_Sha384Update(&hmac->hash.sha384, msg, length);
             break;
-    #endif /* WOLFSSL_SHA384 */
-    #ifdef WOLFSSL_SHA512
+    #endif /* CI_SHA384 */
+    #ifdef CI_SHA512
         case WC_SHA512:
             ret = wc_Sha512Update(&hmac->hash.sha512, msg, length);
             break;
-    #endif /* WOLFSSL_SHA512 */
+    #endif /* CI_SHA512 */
 
-    #ifdef WOLFSSL_SHA3
-    #ifndef WOLFSSL_NOSHA3_224
+    #ifdef CI_SHA3
+    #ifndef CI_NOSHA3_224
         case WC_SHA3_224:
             ret = wc_Sha3_224_Update(&hmac->hash.sha3, msg, length);
             break;
     #endif
-    #ifndef WOLFSSL_NOSHA3_256
+    #ifndef CI_NOSHA3_256
         case WC_SHA3_256:
             ret = wc_Sha3_256_Update(&hmac->hash.sha3, msg, length);
             break;
     #endif
-    #ifndef WOLFSSL_NOSHA3_384
+    #ifndef CI_NOSHA3_384
         case WC_SHA3_384:
             ret = wc_Sha3_384_Update(&hmac->hash.sha3, msg, length);
             break;
     #endif
-    #ifndef WOLFSSL_NOSHA3_512
+    #ifndef CI_NOSHA3_512
         case WC_SHA3_512:
             ret = wc_Sha3_512_Update(&hmac->hash.sha3, msg, length);
             break;
     #endif
-    #endif /* WOLFSSL_SHA3 */
+    #endif /* CI_SHA3 */
 
-    #ifdef WOLFSSL_SM3
+    #ifdef CI_SM3
         case WC_SM3:
             ret = wc_Sm3Update(&hmac->hash.sm3, msg, length);
             break;
@@ -825,8 +825,8 @@ int wc_HmacFinal(Hmac* hmac, byte* hash)
         /* fall-through when unavailable */
     }
 #endif
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_HMAC)
-    if (hmac->asyncDev.marker == WOLFSSL_ASYNC_MARKER_HMAC) {
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_HMAC)
+    if (hmac->asyncDev.marker == CI_ASYNC_MARKER_HMAC) {
         int hashLen = wc_HmacSizeByType(hmac->macType);
         if (hashLen <= 0)
             return hashLen;
@@ -840,7 +840,7 @@ int wc_HmacFinal(Hmac* hmac, byte* hash)
         }
     #endif
     }
-#endif /* WOLFSSL_ASYNC_CRYPT */
+#endif /* CI_ASYNC_CRYPT */
 
     if (!hmac->innerHashKeyed) {
         ret = HmacKeyInnerHash(hmac);
@@ -883,7 +883,7 @@ int wc_HmacFinal(Hmac* hmac, byte* hash)
             break;
     #endif /* !NO_SHA */
 
-    #ifdef WOLFSSL_SHA224
+    #ifdef CI_SHA224
         case WC_SHA224:
             ret = wc_Sha224Final(&hmac->hash.sha224, (byte*)hmac->innerHash);
             if (ret != 0)
@@ -900,7 +900,7 @@ int wc_HmacFinal(Hmac* hmac, byte* hash)
             if (ret != 0)
                 break;
             break;
-    #endif /* WOLFSSL_SHA224 */
+    #endif /* CI_SHA224 */
     #ifndef NO_SHA256
         case WC_SHA256:
             ret = wc_Sha256Final(&hmac->hash.sha256, (byte*)hmac->innerHash);
@@ -918,7 +918,7 @@ int wc_HmacFinal(Hmac* hmac, byte* hash)
             break;
     #endif /* !NO_SHA256 */
 
-    #ifdef WOLFSSL_SHA384
+    #ifdef CI_SHA384
         case WC_SHA384:
             ret = wc_Sha384Final(&hmac->hash.sha384, (byte*)hmac->innerHash);
             if (ret != 0)
@@ -933,8 +933,8 @@ int wc_HmacFinal(Hmac* hmac, byte* hash)
                 break;
             ret = wc_Sha384Final(&hmac->hash.sha384, hash);
             break;
-    #endif /* WOLFSSL_SHA384 */
-    #ifdef WOLFSSL_SHA512
+    #endif /* CI_SHA384 */
+    #ifdef CI_SHA512
         case WC_SHA512:
             ret = wc_Sha512Final(&hmac->hash.sha512, (byte*)hmac->innerHash);
             if (ret != 0)
@@ -949,10 +949,10 @@ int wc_HmacFinal(Hmac* hmac, byte* hash)
                 break;
             ret = wc_Sha512Final(&hmac->hash.sha512, hash);
             break;
-    #endif /* WOLFSSL_SHA512 */
+    #endif /* CI_SHA512 */
 
-    #ifdef WOLFSSL_SHA3
-    #ifndef WOLFSSL_NOSHA3_224
+    #ifdef CI_SHA3
+    #ifndef CI_NOSHA3_224
         case WC_SHA3_224:
             ret = wc_Sha3_224_Final(&hmac->hash.sha3, (byte*)hmac->innerHash);
             if (ret != 0)
@@ -968,7 +968,7 @@ int wc_HmacFinal(Hmac* hmac, byte* hash)
             ret = wc_Sha3_224_Final(&hmac->hash.sha3, hash);
             break;
     #endif
-    #ifndef WOLFSSL_NOSHA3_256
+    #ifndef CI_NOSHA3_256
         case WC_SHA3_256:
             ret = wc_Sha3_256_Final(&hmac->hash.sha3, (byte*)hmac->innerHash);
             if (ret != 0)
@@ -984,7 +984,7 @@ int wc_HmacFinal(Hmac* hmac, byte* hash)
             ret = wc_Sha3_256_Final(&hmac->hash.sha3, hash);
             break;
     #endif
-    #ifndef WOLFSSL_NOSHA3_384
+    #ifndef CI_NOSHA3_384
         case WC_SHA3_384:
             ret = wc_Sha3_384_Final(&hmac->hash.sha3, (byte*)hmac->innerHash);
             if (ret != 0)
@@ -1000,7 +1000,7 @@ int wc_HmacFinal(Hmac* hmac, byte* hash)
             ret = wc_Sha3_384_Final(&hmac->hash.sha3, hash);
             break;
     #endif
-    #ifndef WOLFSSL_NOSHA3_512
+    #ifndef CI_NOSHA3_512
         case WC_SHA3_512:
             ret = wc_Sha3_512_Final(&hmac->hash.sha3, (byte*)hmac->innerHash);
             if (ret != 0)
@@ -1016,9 +1016,9 @@ int wc_HmacFinal(Hmac* hmac, byte* hash)
             ret = wc_Sha3_512_Final(&hmac->hash.sha3, hash);
             break;
     #endif
-    #endif /* WOLFSSL_SHA3 */
+    #endif /* CI_SHA3 */
 
-    #ifdef WOLFSSL_SM3
+    #ifdef CI_SM3
         case WC_SM3:
             ret = wc_Sm3Final(&hmac->hash.sm3, (byte*)hmac->innerHash);
             if (ret != 0)
@@ -1047,7 +1047,7 @@ int wc_HmacFinal(Hmac* hmac, byte* hash)
     return ret;
 }
 
-#ifdef WOLFSSL_KCAPI_HMAC
+#ifdef CI_KCAPI_HMAC
     /* implemented in wolfcrypt/src/port/kcapi/kcapi_hmac.c */
 
     /* unmap the _Software calls used by kcapi_hmac.c */
@@ -1071,16 +1071,16 @@ int wc_HmacInit(Hmac* hmac, void* heap, int devId)
     hmac->devId = devId;
     hmac->devCtx = NULL;
 #endif
-#if defined(WOLFSSL_DEVCRYPTO_HMAC)
+#if defined(CI_DEVCRYPTO_HMAC)
     hmac->ctx.cfd = -1;
 #endif
 
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_HMAC)
-    ret = wolfAsync_DevCtxInit(&hmac->asyncDev, WOLFSSL_ASYNC_MARKER_HMAC,
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_HMAC)
+    ret = wolfAsync_DevCtxInit(&hmac->asyncDev, CI_ASYNC_MARKER_HMAC,
                                                          hmac->heap, devId);
 #else
     (void)devId;
-#endif /* WOLFSSL_ASYNC_CRYPT */
+#endif /* CI_ASYNC_CRYPT */
 
     return ret;
 }
@@ -1147,9 +1147,9 @@ void wc_HmacFree(Hmac* hmac)
     }
 #endif
 
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_HMAC)
-    wolfAsync_DevCtxFree(&hmac->asyncDev, WOLFSSL_ASYNC_MARKER_HMAC);
-#endif /* WOLFSSL_ASYNC_CRYPT */
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_HMAC)
+    wolfAsync_DevCtxFree(&hmac->asyncDev, CI_ASYNC_MARKER_HMAC);
+#endif /* CI_ASYNC_CRYPT */
 
     switch (hmac->macType) {
     #ifndef NO_MD5
@@ -1164,52 +1164,52 @@ void wc_HmacFree(Hmac* hmac)
             break;
     #endif /* !NO_SHA */
 
-    #ifdef WOLFSSL_SHA224
+    #ifdef CI_SHA224
         case WC_SHA224:
             wc_Sha224Free(&hmac->hash.sha224);
             break;
-    #endif /* WOLFSSL_SHA224 */
+    #endif /* CI_SHA224 */
     #ifndef NO_SHA256
         case WC_SHA256:
             wc_Sha256Free(&hmac->hash.sha256);
             break;
     #endif /* !NO_SHA256 */
 
-    #ifdef WOLFSSL_SHA384
+    #ifdef CI_SHA384
         case WC_SHA384:
             wc_Sha384Free(&hmac->hash.sha384);
             break;
-    #endif /* WOLFSSL_SHA384 */
-    #ifdef WOLFSSL_SHA512
+    #endif /* CI_SHA384 */
+    #ifdef CI_SHA512
         case WC_SHA512:
             wc_Sha512Free(&hmac->hash.sha512);
             break;
-    #endif /* WOLFSSL_SHA512 */
+    #endif /* CI_SHA512 */
 
-    #ifdef WOLFSSL_SHA3
-    #ifndef WOLFSSL_NOSHA3_224
+    #ifdef CI_SHA3
+    #ifndef CI_NOSHA3_224
         case WC_SHA3_224:
             wc_Sha3_224_Free(&hmac->hash.sha3);
             break;
     #endif
-    #ifndef WOLFSSL_NOSHA3_256
+    #ifndef CI_NOSHA3_256
         case WC_SHA3_256:
             wc_Sha3_256_Free(&hmac->hash.sha3);
             break;
     #endif
-    #ifndef WOLFSSL_NOSHA3_384
+    #ifndef CI_NOSHA3_384
         case WC_SHA3_384:
             wc_Sha3_384_Free(&hmac->hash.sha3);
             break;
     #endif
-    #ifndef WOLFSSL_NOSHA3_512
+    #ifndef CI_NOSHA3_512
         case WC_SHA3_512:
             wc_Sha3_512_Free(&hmac->hash.sha3);
             break;
     #endif
-    #endif /* WOLFSSL_SHA3 */
+    #endif /* CI_SHA3 */
 
-    #ifdef WOLFSSL_SM3
+    #ifdef CI_SM3
         case WC_SM3:
             wc_Sm3Free(&hmac->hash.sm3);
             break;
@@ -1221,9 +1221,9 @@ void wc_HmacFree(Hmac* hmac)
 
     ForceZero(hmac, sizeof(*hmac));
 }
-#endif /* WOLFSSL_KCAPI_HMAC */
+#endif /* CI_KCAPI_HMAC */
 
-int wolfSSL_GetHmacMaxSize(void)
+int cI_GetHmacMaxSize(void)
 {
     return WC_MAX_DIGEST_SIZE;
 }
@@ -1244,7 +1244,7 @@ int wolfSSL_GetHmacMaxSize(void)
         const byte* inKey, word32 inKeySz, byte* out, void* heap, int devId)
     {
         byte   tmp[WC_MAX_DIGEST_SIZE]; /* localSalt helper */
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         Hmac*  myHmac;
     #else
         Hmac   myHmac[1];
@@ -1258,7 +1258,7 @@ int wolfSSL_GetHmacMaxSize(void)
             return ret;
         }
 
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         myHmac = (Hmac*)XMALLOC(sizeof(Hmac), NULL, DYNAMIC_TYPE_HMAC);
         if (myHmac == NULL) {
             return MEMORY_E;
@@ -1287,7 +1287,7 @@ int wolfSSL_GetHmacMaxSize(void)
                 ret = wc_HmacFinal(myHmac,  out);
             wc_HmacFree(myHmac);
         }
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(myHmac, NULL, DYNAMIC_TYPE_HMAC);
     #endif
 
@@ -1317,7 +1317,7 @@ int wolfSSL_GetHmacMaxSize(void)
                        void* heap, int devId)
     {
         byte   tmp[WC_MAX_DIGEST_SIZE];
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         Hmac*  myHmac;
     #else
         Hmac   myHmac[1];
@@ -1340,7 +1340,7 @@ int wolfSSL_GetHmacMaxSize(void)
             return BAD_FUNC_ARG;
         }
 
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         myHmac = (Hmac*)XMALLOC(sizeof(Hmac), NULL, DYNAMIC_TYPE_HMAC);
         if (myHmac == NULL) {
             return MEMORY_E;
@@ -1349,7 +1349,7 @@ int wolfSSL_GetHmacMaxSize(void)
 
         ret = wc_HmacInit(myHmac, heap, devId);
         if (ret != 0) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(myHmac, NULL, DYNAMIC_TYPE_HMAC);
     #endif
             return ret;
@@ -1390,7 +1390,7 @@ int wolfSSL_GetHmacMaxSize(void)
         }
 
         wc_HmacFree(myHmac);
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(myHmac, NULL, DYNAMIC_TYPE_HMAC);
     #endif
 

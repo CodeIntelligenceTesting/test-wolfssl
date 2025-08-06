@@ -1,15 +1,15 @@
 /* user_settings_min_ecc.h
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -27,15 +27,15 @@
     --disable-sha --disable-pkcs12 --disable-memory \
     --disable-chacha --disable-poly1305 --disable-sha512 --disable-sha384 \
     --disable-aesgcm --disable-aescbc --disable-aes --disable-rng \
-    CFLAGS="-DNO_SIG_WRAPPER -DWOLFSSL_PUBLIC_MP -DECC_USER_CURVES \
+    CFLAGS="-DNO_SIG_WRAPPER -DCI_PUBLIC_MP -DECC_USER_CURVES \
         -DNO_ECC_SIGN -DNO_ECC_DHE -DNO_ECC_KEY_EXPORT"
  *
  * Cleaned up by David Garske
  */
 
 
-#ifndef WOLFSSL_USER_SETTINGS_H
-#define WOLFSSL_USER_SETTINGS_H
+#ifndef CI_USER_SETTINGS_H
+#define CI_USER_SETTINGS_H
 
 
 #ifdef __cplusplus
@@ -51,13 +51,13 @@ extern "C" {
 #endif
 
 /* Expose the math mp_ API's */
-#define WOLFSSL_PUBLIC_MP
+#define CI_PUBLIC_MP
 
 /* Use single precision math only */
-#define WOLFSSL_SP
-#define WOLFSSL_SP_SMALL
-#define WOLFSSL_SP_MATH
-#define WOLFSSL_HAVE_SP_ECC
+#define CI_SP
+#define CI_SP_SMALL
+#define CI_SP_MATH
+#define CI_HAVE_SP_ECC
 
 /* Enable Timing Resistance */
 #define TFM_TIMING_RESISTANT
@@ -94,12 +94,12 @@ extern "C" {
 /* Disable Features */
 //#define NO_ASN
 //#define NO_CERTS
-#define NO_WOLFSSL_MEMORY
-#define WOLFSSL_NO_PEM
+#define NO_CI_MEMORY
+#define CI_NO_PEM
 //#define NO_CODING
 #define NO_PSK
-#ifndef DEBUG_WOLFSSL
-    #define DEBUG_WOLFSSL
+#ifndef DEBUG_CI
+    #define DEBUG_CI
     #define NO_ERROR_STRINGS
 #endif
 
@@ -107,4 +107,4 @@ extern "C" {
 }
 #endif
 
-#endif /* WOLFSSL_USER_SETTINGS_H */
+#endif /* CI_USER_SETTINGS_H */

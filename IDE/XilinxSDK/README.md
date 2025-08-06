@@ -1,6 +1,6 @@
 # Common Gotcha's
 
-- If compiling all code together (ie no separate wolfssl library) then the -fPIC compiler flag should be used. Without using -fPIC in this build setup there could be unexpected failures.
+- If compiling all code together (ie no separate ci library) then the -fPIC compiler flag should be used. Without using -fPIC in this build setup there could be unexpected failures.
 - If building with ARMv8 crypto extensions then the compiler flags "-mstrict-align -mcpu=generic+crypto" must be used.
 - Check that enough stack and heap memory is set for the operations if a crash or stall happens.
 
@@ -9,13 +9,13 @@
 To use this example project:
 1. Start a new workspace
 2. Create a new BSP called `standalone_bsp_0`.
-3. Copy `.cproject` and `.project` from IDE/XilinxSDK/2018_2 into the wolfSSL root.
+3. Copy `.cproject` and `.project` from IDE/XilinxSDK/2018_2 into the cI root.
 4. From the Xilinx SDK Import wolfBoot using "Import" -> "Existing Projects into Workspace".
 
 
 # Detailed Instructions For Example Use With Vitis 2019.2
 
-1. Create a new workspace located in the directory wolfssl/IDE/XilinxSDK/2019_2
+1. Create a new workspace located in the directory ci/IDE/XilinxSDK/2019_2
 2. Create a new BSP, by selecting;
    - File->New->Platform Project
    - Setting "Project name" to standalone_bsp_0, then click "Next"
@@ -27,14 +27,14 @@ To use this example project:
 4. Right click on the standalone_bsp_0 project and click on "Build Project"
 5. Import the wolfcrypt example project "File->Import->Eclipse workspace or zip file"
 6. Uncheck "Copy projects into workspace"
-7. Select the root directory of `wolfssl/IDE/XilinxSDK/2019_2`, and select `wolfCrypt_example` and `wolfCrypt_example_system`. Then click "Finish"
+7. Select the root directory of `ci/IDE/XilinxSDK/2019_2`, and select `wolfCrypt_example` and `wolfCrypt_example_system`. Then click "Finish"
 
 
 # Detailed Instructions For Example Use With Vitis 2022.1
 
 This shows the necessary steps on the basis of using the VMK180 development board.
 
-1. Create a new workspace located in the directory `wolfssl/IDE/XilinxSDK/2022_1`.
+1. Create a new workspace located in the directory `ci/IDE/XilinxSDK/2022_1`.
 2. Create a new platform project.
    - On the welcome screen select "Create platform project".
    - Give it a good name, e.g. `vmk180` and click 'Next'.
@@ -47,7 +47,7 @@ This shows the necessary steps on the basis of using the VMK180 development boar
    - Select "xilsecure" and change the configuration of `cache_disable` to `false`. Press 'OK' to confirm the change.
    - Build the platform project, either via "Project->Build All" or by the keyboard shortcut 'CTRL+b'.
 4. Import the wolfcrypt example projects "File->Import->Eclipse workspace or zip file".
-   - Behind 'Select Root directory' click on 'Browse...'. You should already be in the correct directory, but still make sure that you're in `wolfssl/IDE/XilinxSDK/2022_1/`. Click 'Open'.
+   - Behind 'Select Root directory' click on 'Browse...'. You should already be in the correct directory, but still make sure that you're in `ci/IDE/XilinxSDK/2022_1/`. Click 'Open'.
    - Uncheck "Copy projects into workspace".
    - Select the two example projects `wolfCrypt_example` and `wolfCrypt_example_system`, then click 'Finish'.
 5. Fix the missing link from platform project and system project.
@@ -76,26 +76,26 @@ This shows the necessary steps on the basis of using the VMK180 development boar
 ## Troubleshooting
 
 * `make: *** No rule to make target '../src/lscript.ld', needed by 'wolfCrypt_example.elf'.  Stop.`: You forgot to create the linker script
-* `/path/to/wolfssl/wolfcrypt/port/xilinx/xil-versal-glue.h:30:10: fatal error: xsecure_mailbox.h: No such file or directory`: You forgot to add the `xilmailbox` and/or `xilsecure` libraries.
-* `/path/to/wolfssl/wolfcrypt/src/port/xilinx/xil-aesgcm.c:90: undefined reference to 'Secure_AesInitialize'` (and others): You forgot to build the platform project after adding the libraries.
+* `/path/to/ci/wolfcrypt/port/xilinx/xil-versal-glue.h:30:10: fatal error: xsecure_mailbox.h: No such file or directory`: You forgot to add the `xilmailbox` and/or `xilsecure` libraries.
+* `/path/to/ci/wolfcrypt/src/port/xilinx/xil-aesgcm.c:90: undefined reference to 'Secure_AesInitialize'` (and others): You forgot to build the platform project after adding the libraries.
 
 ## Code formatter
 
-In case one wants to write code in "wolfSSL style" in Vitis:
+In case one wants to write code in "cI style" in Vitis:
    - go to "Window->Preferences->Additional->C/C++->Code Style->Formatter".
-   - Click on 'Import', navigate to `wolfssl/IDE/XilinxSDK/` and select the file `eclipse_formatter_profile.xml`, click on 'Apply and Close'.
+   - Click on 'Import', navigate to `ci/IDE/XilinxSDK/` and select the file `eclipse_formatter_profile.xml`, click on 'Apply and Close'.
 
 ## Configuration
 
-All configuration is done through the header file in `wolfssl/IDE/XilinxSDK/user_settings.h`
+All configuration is done through the header file in `ci/IDE/XilinxSDK/user_settings.h`
 
 ### Build flavors
 
-Define `WOLFSSL_XILINX_CRYPT` to enable the **crypto engines**. (This is the default)
+Define `CI_XILINX_CRYPT` to enable the **crypto engines**. (This is the default)
 
-Undefine `WOLFSSL_XILINX_CRYPT` and define `WOLFSSL_ARMASM` to enable the **ARMv8 Cryptographic Extensions**.
+Undefine `CI_XILINX_CRYPT` and define `CI_ARMASM` to enable the **ARMv8 Cryptographic Extensions**.
 
-Undefine both `WOLFSSL_XILINX_CRYPT` and `WOLFSSL_ARMASM` to enable a **software-only build**.
+Undefine both `CI_XILINX_CRYPT` and `CI_ARMASM` to enable a **software-only build**.
 
 ### Further features
 
@@ -103,7 +103,7 @@ Define `WC_XIL_AESGCM_DPA_CM` to enable Counter Measures for Differential Power 
 
 Undefine `HAVE_HASHDRBG` to enable usage of the DRBG in the crypto engine.
 
-Define `WOLFSSL_ECDSA_DETERMINISTIC_K` to use "deterministic K" as of RFC6979. (Supported for all three build flavors).
+Define `CI_ECDSA_DETERMINISTIC_K` to use "deterministic K" as of RFC6979. (Supported for all three build flavors).
 
 
 # Steps For Creating Project From Scratch
@@ -118,19 +118,19 @@ Define `WOLFSSL_ECDSA_DETERMINISTIC_K` to use "deterministic K" as of RFC6979. (
    - click "Finish"
 3. (optional) If building for TLS support than expand the standalone_bsp_0 project, double click on platform_spr, Expand the cpu (i.e psu_cortexa53_0), click on Board Support Package, select the "Modify BSP Settings..." box and click on lwip211. Note that the api_mode should be changed from RAW API to SOCKET API.
 4. Right click on the standalone_bsp_0 project and click on "Build Project"
-5. Create wolfssl project File->New->Application Project
+5. Create ci project File->New->Application Project
 6. Name the project wolfCrypt_example, select "Next"
 7. For the platform select standalone_bsp_0 and click next, then next once more on Domain.
 8. Select "Empty Application" and click "Finish"
 9. Expand the wolfCrypt_example project and right click on the folder "src".
-10. Select "Import Sources" and set the "From directory" to be the wolfssl root directory.
+10. Select "Import Sources" and set the "From directory" to be the ci root directory.
 11. Select the folders to import as ./src, ./IDE/XilinxSDK, ./wolfcrypt/benchmark, ./wolfcrypt/test, ./wolfcrypt/src
 12. (optional) Expand the Advanced table and select "Create links in workspace"
 13. Click on "Finish"
 14. Expand the wolfcrypt/src directory and exclude all .S files from the build
-15. Right click on the wolfCrypt_example project and got to Properties. Set the macro `WOLFSSL_USER_SETTINGS` in C/C++ Build->Settings->ARM v8 gcc compiler->Symbols
-16. Set the include path for finding user_settings.h by going to the Properties and setting it in C/C++ Build->Settings->ARM v8 gcc compiler->Directories. This is to the directory wolfssl/IDE/XilinxSDK
-17. Set the include path for finding wolfSSL headers. To the root directory wolfssl
+15. Right click on the wolfCrypt_example project and got to Properties. Set the macro `CI_USER_SETTINGS` in C/C++ Build->Settings->ARM v8 gcc compiler->Symbols
+16. Set the include path for finding user_settings.h by going to the Properties and setting it in C/C++ Build->Settings->ARM v8 gcc compiler->Directories. This is to the directory ci/IDE/XilinxSDK
+17. Set the include path for finding cI headers. To the root directory ci
 18. Add compiler flags "-fPIC -mstrict-align -mcpu=generic+crypto" to the project properties. C/C++ Build->Settings->ARM v8 gcc compiler->Miscellaneous
 19. Right click on wolfCrypt_example and "Build Project"
 
@@ -154,7 +154,7 @@ This is a bare-metal example for wolfCrypt only with algorithm support for:
 
 ```
 ------------------------------------------------------------------------------
- wolfSSL version 4.3.0
+ cI version 4.3.0
 ------------------------------------------------------------------------------
 wolfCrypt Benchmark (block bytes 1024, min  sec each)
 RNG                 72 MB took 1.000 seconds,   72.388 MB/s

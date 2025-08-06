@@ -24,17 +24,17 @@ More details about ESP32 HW Accelerationcan be found in:
 
 ### Building
 
-Simply run `ESP-IDF.py` in any of the [Espressif/ESP-IDF/Examples](https://github.com/wolfSSL/wolfssl/tree/master/IDE/Espressif/ESP-IDF/examples).
-See the respective project README files. Examples are also available using wolfssl as a [Managed Component](https://components.espressif.com/components/wolfssl/wolfssl).
+Simply run `ESP-IDF.py` in any of the [Espressif/ESP-IDF/Examples](https://github.com/cI/ci/tree/master/IDE/Espressif/ESP-IDF/examples).
+See the respective project README files. Examples are also available using ci as a [Managed Component](https://components.espressif.com/components/ci/ci).
 
 Hardware acceleration is enabled by default. All settings should be adjusted in the respective project component
-`user_settings.h` file. See the example in [template example](https://github.com/wolfSSL/wolfssl/blob/master/IDE/Espressif/ESP-IDF/examples/template/components/wolfssl/include/user_settings.h).
+`user_settings.h` file. See the example in [template example](https://github.com/cI/ci/blob/master/IDE/Espressif/ESP-IDF/examples/template/components/ci/include/user_settings.h).
 In particular, comment out the `NO_[feature_name]` macros to enable hardware encryption:
 
     /* #define NO_ESP32_CRYPT                 */
-    /* #define NO_WOLFSSL_ESP32_CRYPT_HASH    */
-    /* #define NO_WOLFSSL_ESP32_CRYPT_AES     */
-    /* #define NO_WOLFSSL_ESP32_CRYPT_RSA_PRI */
+    /* #define NO_CI_ESP32_CRYPT_HASH    */
+    /* #define NO_CI_ESP32_CRYPT_AES     */
+    /* #define NO_CI_ESP32_CRYPT_RSA_PRI */
 
 To disable specific portions of the hardware acceleration you can optionally define:
 
@@ -43,24 +43,24 @@ To disable specific portions of the hardware acceleration you can optionally def
 #define NO_ESP32_CRYPT
 
 /* Disable only AES acceleration */
-#define NO_WOLFSSL_ESP32_CRYPT_AES
+#define NO_CI_ESP32_CRYPT_AES
 
 /* Disabled only SHA acceleration */
-#define NO_WOLFSSL_ESP32_CRYPT_HASH
+#define NO_CI_ESP32_CRYPT_HASH
 
 /* Disabled only RSA Primitive acceleration */
-#define NO_WOLFSSL_ESP32_CRYPT_RSA_PRI
+#define NO_CI_ESP32_CRYPT_RSA_PRI
 ```
 
-See the [wolfcrypt/port/Espressif/esp32-crypt.h](https://github.com/wolfSSL/wolfssl/blob/master/wolfssl/wolfcrypt/port/Espressif/esp32-crypt.h)
+See the [wolfcrypt/port/Espressif/esp32-crypt.h](https://github.com/cI/ci/blob/master/ci/wolfcrypt/port/Espressif/esp32-crypt.h)
 for more details on fine tuning and debugging options.
 
 ### Coding
 
-In your application you must include `<wolfssl/wolfcrypt/settings.h>` before any other wolfSSL headers.
-If building the sources directly we recommend defining `WOLFSSL_USER_SETTINGS` (typically defined in the `CMakeLists.txt`)
-and adding your own `user_settings.h` file. You can find a good reference in the [Espressif examples](https://github.com/wolfSSL/wolfssl/tree/master/IDE/Espressif/ESP-IDF/examples)
-as well as other examples such as [IDE/GCC-ARM/Header/user_settings.h](https://github.com/wolfSSL/wolfssl/blob/master/IDE/GCC-ARM/Header/user_settings.h).
+In your application you must include `<ci/wolfcrypt/settings.h>` before any other cI headers.
+If building the sources directly we recommend defining `CI_USER_SETTINGS` (typically defined in the `CMakeLists.txt`)
+and adding your own `user_settings.h` file. You can find a good reference in the [Espressif examples](https://github.com/cI/ci/tree/master/IDE/Espressif/ESP-IDF/examples)
+as well as other examples such as [IDE/GCC-ARM/Header/user_settings.h](https://github.com/cI/ci/blob/master/IDE/GCC-ARM/Header/user_settings.h).
 
 To view disassembly, add `__attribute__((section(".iram1")))` decorator. Foe example:
 
@@ -76,7 +76,7 @@ Each project example has a `VisuaGDB` directory with sample project files for [S
 
 For installing multiple toolchains, see the [documentation](https://visualgdb.com/documentation/espidf/).
 
-The library naming format used at wolfSSL:
+The library naming format used at cI:
 
 ```
 HKEY_CURRENT_USER\Software\Sysprogs\GNUToolchains
@@ -95,7 +95,7 @@ Note the latest toolchain value is the default install name of `C:\SysGCC\esp32`
 
 ### Benchmarks
 
-w/ `USE_FAST_MATH` and `WOLFSSL_SMALL_STACK` options
+w/ `USE_FAST_MATH` and `CI_SMALL_STACK` options
 
 Software only implementation :
 
@@ -168,4 +168,4 @@ Condition  :
 
 ## Support
 
-Email us at [support@wolfssl.com](mailto:support@wolfssl.com).
+Email us at [support@ci.com](mailto:support@ci.com).

@@ -1,15 +1,15 @@
 /* ext_lms.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,21 +23,21 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
 
-#ifdef WOLFSSL_HAVE_LMS
-#include <wolfssl/wolfcrypt/ext_lms.h>
+#ifdef CI_HAVE_LMS
+#include <ci/wolfcrypt/ext_lms.h>
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
-#ifndef WOLFSSL_LMS_VERIFY_ONLY
+#ifndef CI_LMS_VERIFY_ONLY
 /* If built against hss_lib_thread.a, the hash-sigs lib will spawn
  * worker threads to parallelize cpu intensive tasks. This will mainly
  * speedup key generation and signing, and to a lesser extent
@@ -68,7 +68,7 @@ static bool LmsGenerateRand(void * output, size_t length)
     ret = wc_RNG_GenerateBlock(LmsRng, output, (word32) length);
 
     if (ret) {
-        WOLFSSL_MSG("error: LmsGenerateRand failed");
+        CI_MSG("error: LmsGenerateRand failed");
         return false;
     }
 
@@ -85,18 +85,18 @@ static bool LmsWritePrivKey(unsigned char *private_key,
     enum wc_LmsRc ret = WC_LMS_RC_NONE;
 
     if (private_key == NULL || key == NULL || len_private_key <= 0) {
-        WOLFSSL_MSG("error: LmsWritePrivKey: invalid args");
+        CI_MSG("error: LmsWritePrivKey: invalid args");
         return false;
     }
 
     if (key->state != WC_LMS_STATE_PARMSET && key->state != WC_LMS_STATE_OK) {
        /* The LmsKey is not ready for writing. */
-        WOLFSSL_MSG("error: LmsWritePrivKey: LMS key not in writeable state");
+        CI_MSG("error: LmsWritePrivKey: LMS key not in writeable state");
         return false;
     }
 
     if (key->write_private_key == NULL) {
-        WOLFSSL_MSG("error: LmsWritePrivKey: LMS key write callback not set");
+        CI_MSG("error: LmsWritePrivKey: LMS key write callback not set");
         key->state = WC_LMS_STATE_BAD;
         return false;
     }
@@ -106,8 +106,8 @@ static bool LmsWritePrivKey(unsigned char *private_key,
                                  key->context);
 
     if (ret != WC_LMS_RC_SAVED_TO_NV_MEMORY) {
-        WOLFSSL_MSG("error: LmsKey write_private_key failed");
-        WOLFSSL_MSG(wc_LmsKey_RcToStr(ret));
+        CI_MSG("error: LmsKey write_private_key failed");
+        CI_MSG(wc_LmsKey_RcToStr(ret));
         key->state = WC_LMS_STATE_BAD;
         return false;
     }
@@ -125,18 +125,18 @@ static bool LmsReadPrivKey(unsigned char *private_key,
     enum wc_LmsRc ret = WC_LMS_RC_NONE;
 
     if (private_key == NULL || key == NULL || len_private_key <= 0) {
-        WOLFSSL_MSG("error: LmsReadPrivKey: invalid args");
+        CI_MSG("error: LmsReadPrivKey: invalid args");
         return false;
     }
 
     if (key->state != WC_LMS_STATE_PARMSET && key->state != WC_LMS_STATE_OK) {
        /* The LmsKey is not ready for reading. */
-        WOLFSSL_MSG("error: LmsReadPrivKey: LMS key not in readable state");
+        CI_MSG("error: LmsReadPrivKey: LMS key not in readable state");
         return false;
     }
 
     if (key->read_private_key == NULL) {
-        WOLFSSL_MSG("error: LmsReadPrivKey: LMS key read callback not set");
+        CI_MSG("error: LmsReadPrivKey: LMS key read callback not set");
         key->state = WC_LMS_STATE_BAD;
         return false;
     }
@@ -146,15 +146,15 @@ static bool LmsReadPrivKey(unsigned char *private_key,
                                 key->context);
 
     if (ret != WC_LMS_RC_READ_TO_MEMORY) {
-        WOLFSSL_MSG("error: LmsKey read_private_key failed");
-        WOLFSSL_MSG(wc_LmsKey_RcToStr(ret));
+        CI_MSG("error: LmsKey read_private_key failed");
+        CI_MSG(wc_LmsKey_RcToStr(ret));
         key->state = WC_LMS_STATE_BAD;
         return false;
     }
 
     return true;
 }
-#endif /* ifndef WOLFSSL_LMS_VERIFY_ONLY */
+#endif /* ifndef CI_LMS_VERIFY_ONLY */
 
 const char * wc_LmsKey_ParmToStr(enum wc_LmsParm lmsParm)
 {
@@ -232,7 +232,7 @@ const char * wc_LmsKey_ParmToStr(enum wc_LmsParm lmsParm)
     case WC_LMS_PARM_L4_H10_W8:
         return "LMS/HSS L4_H10_W8";
     default:
-        WOLFSSL_MSG("error: invalid LMS parameter");
+        CI_MSG("error: invalid LMS parameter");
         break;
     }
 
@@ -261,7 +261,7 @@ const char * wc_LmsKey_RcToStr(enum wc_LmsRc lmsEc)
         return "LMS_RC_READ_TO_MEMORY";
 
     default:
-        WOLFSSL_MSG("error: invalid LMS error code");
+        CI_MSG("error: invalid LMS error code");
         break;
     }
 
@@ -285,7 +285,7 @@ int wc_LmsKey_Init(LmsKey * key, void * heap, int devId)
 
     ForceZero(key, sizeof(LmsKey));
 
-#ifndef WOLFSSL_LMS_VERIFY_ONLY
+#ifndef CI_LMS_VERIFY_ONLY
     hss_init_extra_info(&key->info);
     /* Set the max number of worker threads that hash-sigs can spawn. */
     hss_extra_info_set_threads(&key->info, EXT_LMS_MAX_THREADS);
@@ -294,7 +294,7 @@ int wc_LmsKey_Init(LmsKey * key, void * heap, int devId)
     key->write_private_key = NULL;
     key->read_private_key = NULL;
     key->context = NULL;
-#endif /* ifndef WOLFSSL_LMS_VERIFY_ONLY */
+#endif /* ifndef CI_LMS_VERIFY_ONLY */
     key->state = WC_LMS_STATE_INITED;
 
     return 0;
@@ -389,7 +389,7 @@ int wc_LmsKey_SetLmsParm(LmsKey * key, enum wc_LmsParm lmsParm)
     case WC_LMS_PARM_L4_H10_W8:
         return wc_LmsKey_SetParameters(key, 4, 10, 8);
     default:
-        WOLFSSL_MSG("error: invalid LMS parameter set");
+        CI_MSG("error: invalid LMS parameter set");
         break;
     }
 
@@ -418,7 +418,7 @@ int wc_LmsKey_SetParameters(LmsKey * key, int levels, int height,
     }
 
     if (key->state != WC_LMS_STATE_INITED) {
-        WOLFSSL_MSG("error: LmsKey needs init");
+        CI_MSG("error: LmsKey needs init");
         return -1;
     }
 
@@ -428,12 +428,12 @@ int wc_LmsKey_SetParameters(LmsKey * key, int levels, int height,
      * max Winternitz integer in hash-sigs lib or RFC8554. */
 
     if (levels < MIN_HSS_LEVELS || levels > MAX_HSS_LEVELS) {
-        WOLFSSL_MSG("error: invalid level parameter");
+        CI_MSG("error: invalid level parameter");
         return BAD_FUNC_ARG;
     }
 
     if (height < MIN_MERKLE_HEIGHT || height > MAX_MERKLE_HEIGHT) {
-        WOLFSSL_MSG("error: invalid height parameter");
+        CI_MSG("error: invalid height parameter");
         return BAD_FUNC_ARG;
     }
 
@@ -454,7 +454,7 @@ int wc_LmsKey_SetParameters(LmsKey * key, int levels, int height,
         lm = LMS_SHA256_N32_H25;
         break;
     default:
-        WOLFSSL_MSG("error: invalid height parameter");
+        CI_MSG("error: invalid height parameter");
         return BAD_FUNC_ARG;
     }
 
@@ -472,7 +472,7 @@ int wc_LmsKey_SetParameters(LmsKey * key, int levels, int height,
         ots = LMOTS_SHA256_N32_W8;
         break;
     default:
-        WOLFSSL_MSG("error: invalid winternitz parameter");
+        CI_MSG("error: invalid winternitz parameter");
         return BAD_FUNC_ARG;
     }
 
@@ -506,7 +506,7 @@ int wc_LmsKey_GetParameters(const LmsKey * key, int * levels, int * height,
     /* This shouldn't happen, but check the LmsKey parameters aren't invalid. */
 
     if (key->levels < MIN_HSS_LEVELS || key->levels > MAX_HSS_LEVELS) {
-        WOLFSSL_MSG("error: LmsKey invalid level parameter");
+        CI_MSG("error: LmsKey invalid level parameter");
         return -1;
     }
 
@@ -529,7 +529,7 @@ int wc_LmsKey_GetParameters(const LmsKey * key, int * levels, int * height,
         *height = 25;
         break;
     default:
-        WOLFSSL_MSG("error: LmsKey invalid height parameter");
+        CI_MSG("error: LmsKey invalid height parameter");
         return -1;
     }
 
@@ -547,7 +547,7 @@ int wc_LmsKey_GetParameters(const LmsKey * key, int * levels, int * height,
         *winternitz = 8;
         break;
     default:
-        WOLFSSL_MSG("error: LmsKey invalid winternitz parameter");
+        CI_MSG("error: LmsKey invalid winternitz parameter");
         return -1;
     }
 
@@ -564,12 +564,12 @@ void wc_LmsKey_Free(LmsKey* key)
         return;
     }
 
-#ifndef WOLFSSL_LMS_VERIFY_ONLY
+#ifndef CI_LMS_VERIFY_ONLY
     if (key->working_key != NULL) {
         hss_free_working_key(key->working_key);
         key->working_key = NULL;
     }
-#endif /* ifndef WOLFSSL_LMS_VERIFY_ONLY */
+#endif /* ifndef CI_LMS_VERIFY_ONLY */
 
     ForceZero(key, sizeof(LmsKey));
 
@@ -578,7 +578,7 @@ void wc_LmsKey_Free(LmsKey* key)
     return;
 }
 
-#ifndef WOLFSSL_LMS_VERIFY_ONLY
+#ifndef CI_LMS_VERIFY_ONLY
 /* Set the write private key callback to the LMS key structure.
  *
  * The callback must be able to write/update the private key to
@@ -594,7 +594,7 @@ int wc_LmsKey_SetWriteCb(LmsKey * key, wc_lms_write_private_key_cb write_cb)
 
     /* Changing the write callback of an already working key is forbidden. */
     if (key->state == WC_LMS_STATE_OK) {
-        WOLFSSL_MSG("error: wc_LmsKey_SetWriteCb: key in use");
+        CI_MSG("error: wc_LmsKey_SetWriteCb: key in use");
         return -1;
     }
 
@@ -618,7 +618,7 @@ int wc_LmsKey_SetReadCb(LmsKey * key, wc_lms_read_private_key_cb read_cb)
 
     /* Changing the read callback of an already working key is forbidden. */
     if (key->state == WC_LMS_STATE_OK) {
-        WOLFSSL_MSG("error: wc_LmsKey_SetReadCb: key in use");
+        CI_MSG("error: wc_LmsKey_SetReadCb: key in use");
         return -1;
     }
 
@@ -641,7 +641,7 @@ int wc_LmsKey_SetContext(LmsKey * key, void * context)
 
     /* Setting context of an already working key is forbidden. */
     if (key->state == WC_LMS_STATE_OK) {
-        WOLFSSL_MSG("error: wc_LmsKey_SetContext: key in use");
+        CI_MSG("error: wc_LmsKey_SetContext: key in use");
         return -1;
     }
 
@@ -667,17 +667,17 @@ int wc_LmsKey_MakeKey(LmsKey* key, WC_RNG * rng)
     }
 
     if (key->state != WC_LMS_STATE_PARMSET) {
-        WOLFSSL_MSG("error: LmsKey not ready for generation");
+        CI_MSG("error: LmsKey not ready for generation");
         return -1;
     }
 
     if (key->write_private_key == NULL || key->read_private_key == NULL) {
-        WOLFSSL_MSG("error: LmsKey write/read callbacks are not set");
+        CI_MSG("error: LmsKey write/read callbacks are not set");
         return -1;
     }
 
     if (key->context == NULL) {
-        WOLFSSL_MSG("error: LmsKey context is not set");
+        CI_MSG("error: LmsKey context is not set");
         return -1;
     }
 
@@ -707,7 +707,7 @@ int wc_LmsKey_MakeKey(LmsKey* key, WC_RNG * rng)
                                       NULL, 0, &key->info);
 
     if (!result) {
-        WOLFSSL_MSG("error: hss_generate_private_key failed");
+        CI_MSG("error: hss_generate_private_key failed");
         key->state = WC_LMS_STATE_BAD;
         return -1;
     }
@@ -718,14 +718,14 @@ int wc_LmsKey_MakeKey(LmsKey* key, WC_RNG * rng)
                                             0, NULL, 0, &key->info);
 
     if (key->working_key == NULL) {
-        WOLFSSL_MSG("error: hss_load_private_key failed");
+        CI_MSG("error: hss_load_private_key failed");
         key->state = WC_LMS_STATE_BAD;
         return -1;
     }
 
     /* This should not happen, but check just in case. */
     if (wc_LmsKey_SigsLeft(key) == 0) {
-        WOLFSSL_MSG("error: generated LMS key signatures exhausted");
+        CI_MSG("error: generated LMS key signatures exhausted");
         key->state = WC_LMS_STATE_NOSIGS;
         return -1;
     }
@@ -751,17 +751,17 @@ int wc_LmsKey_Reload(LmsKey * key)
     }
 
     if (key->state != WC_LMS_STATE_PARMSET) {
-        WOLFSSL_MSG("error: LmsKey not ready for reload");
+        CI_MSG("error: LmsKey not ready for reload");
         return -1;
     }
 
     if (key->write_private_key == NULL || key->read_private_key == NULL) {
-        WOLFSSL_MSG("error: LmsKey write/read callbacks are not set");
+        CI_MSG("error: LmsKey write/read callbacks are not set");
         return -1;
     }
 
     if (key->context == NULL) {
-        WOLFSSL_MSG("error: LmsKey context is not set");
+        CI_MSG("error: LmsKey context is not set");
         return -1;
     }
 
@@ -769,7 +769,7 @@ int wc_LmsKey_Reload(LmsKey * key)
                                             0, NULL, 0, &key->info);
 
     if (key->working_key == NULL) {
-        WOLFSSL_MSG("error: hss_load_private_key failed");
+        CI_MSG("error: hss_load_private_key failed");
         key->state = WC_LMS_STATE_BAD;
         return -1;
     }
@@ -778,7 +778,7 @@ int wc_LmsKey_Reload(LmsKey * key)
                                    key->lm_ots_type, LmsReadPrivKey, key);
 
     if (!result) {
-        WOLFSSL_MSG("error: hss_get_parameter_set failed");
+        CI_MSG("error: hss_get_parameter_set failed");
         key->state = WC_LMS_STATE_BAD;
         hss_free_working_key(key->working_key);
         key->working_key = NULL;
@@ -787,7 +787,7 @@ int wc_LmsKey_Reload(LmsKey * key)
 
     /* Double check the key actually has signatures left. */
     if (wc_LmsKey_SigsLeft(key) == 0) {
-        WOLFSSL_MSG("error: reloaded LMS key signatures exhausted");
+        CI_MSG("error: reloaded LMS key signatures exhausted");
         key->state = WC_LMS_STATE_NOSIGS;
         return -1;
     }
@@ -826,13 +826,13 @@ int wc_LmsKey_Sign(LmsKey* key, byte * sig, word32 * sigSz, const byte * msg,
     }
 
     if (key->state == WC_LMS_STATE_NOSIGS) {
-        WOLFSSL_MSG("error: LMS signatures exhausted");
+        CI_MSG("error: LMS signatures exhausted");
         return -1;
     }
     else if (key->state != WC_LMS_STATE_OK) {
        /* The key had an error the last time it was used, and we
         * can't guarantee its state. */
-        WOLFSSL_MSG("error: can't sign, LMS key not in good state");
+        CI_MSG("error: can't sign, LMS key not in good state");
         return -1;
     }
 
@@ -840,7 +840,7 @@ int wc_LmsKey_Sign(LmsKey* key, byte * sig, word32 * sigSz, const byte * msg,
 
     if (len == 0) {
         /* Key parameters are invalid. */
-        WOLFSSL_MSG("error: hss_get_signature_len failed");
+        CI_MSG("error: hss_get_signature_len failed");
         key->state = WC_LMS_STATE_BAD;
         return -1;
     }
@@ -851,12 +851,12 @@ int wc_LmsKey_Sign(LmsKey* key, byte * sig, word32 * sigSz, const byte * msg,
 
     if (!result) {
         if (wc_LmsKey_SigsLeft(key) == 0) {
-            WOLFSSL_MSG("error: LMS signatures exhausted");
+            CI_MSG("error: LMS signatures exhausted");
             key->state = WC_LMS_STATE_NOSIGS;
             return -1;
         }
 
-        WOLFSSL_MSG("error: hss_generate_signature failed");
+        CI_MSG("error: hss_generate_signature failed");
         key->state = WC_LMS_STATE_BAD;
         return -1;
     }
@@ -888,7 +888,7 @@ int wc_LmsKey_SigsLeft(LmsKey * key)
     return 1;
 }
 
-#endif /* ifndef WOLFSSL_LMS_VERIFY_ONLY*/
+#endif /* ifndef CI_LMS_VERIFY_ONLY*/
 
 /* Given a levels, height, winternitz parameter set, determine
  * the public key length */
@@ -953,7 +953,7 @@ int wc_LmsKey_ExportPubRaw(const LmsKey * key, byte * out, word32 * outLen)
     ret = wc_LmsKey_GetPubLen(key, &pubLen);
 
     if (ret != 0) {
-        WOLFSSL_MSG("error: wc_LmsKey_GetPubLen failed");
+        CI_MSG("error: wc_LmsKey_GetPubLen failed");
         return -1;
     }
 
@@ -990,7 +990,7 @@ int wc_LmsKey_ImportPubRaw(LmsKey * key, const byte * in, word32 inLen)
     ret = wc_LmsKey_GetPubLen(key, &pubLen);
 
     if (ret != 0) {
-        WOLFSSL_MSG("error: wc_LmsKey_GetPubLen failed");
+        CI_MSG("error: wc_LmsKey_GetPubLen failed");
         return -1;
     }
 
@@ -1031,7 +1031,7 @@ int wc_LmsKey_Verify(LmsKey * key, const byte * sig, word32 sigSz,
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_LMS_VERIFY_ONLY
+#ifdef CI_LMS_VERIFY_ONLY
     result = hss_validate_signature(key->pub, (const void *) msg, msgSz, sig,
                                     sigSz, NULL);
 #else
@@ -1041,11 +1041,11 @@ int wc_LmsKey_Verify(LmsKey * key, const byte * sig, word32 sigSz,
 
 
     if (!result) {
-        WOLFSSL_MSG("error: hss_validate_signature failed");
+        CI_MSG("error: hss_validate_signature failed");
         return -1;
     }
 
     return 0;
 }
 
-#endif /* WOLFSSL_HAVE_LMS */
+#endif /* CI_HAVE_LMS */

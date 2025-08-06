@@ -43,20 +43,20 @@
         <linkerTool>
           <linkerLibItems>
             <linkerLibProjectItem>
-              <makeArtifact PL="../wolfssl.X"
+              <makeArtifact PL="../ci.X"
                             CT="3"
                             CN="default"
                             AC="true"
                             BL="true"
-                            WD="../wolfssl.X"
+                            WD="../ci.X"
                             BC="${MAKE}  -f Makefile CONF=default"
                             DBC="${MAKE}  -f Makefile CONF=default TYPE_IMAGE=DEBUG_RUN"
                             CC="rm -rf &quot;build/default&quot; &quot;dist/default&quot;"
-                            OP="dist/default/production/wolfssl.X.a"
-                            DOP="dist/default/debug/wolfssl.X.a"
-                            FL="dist/default/production/wolfssl.X.a"
-                            PD="dist/default/production/wolfssl.X."
-                            DD="dist/default/debug/wolfssl.X.">
+                            OP="dist/default/production/ci.X.a"
+                            DOP="dist/default/debug/ci.X.a"
+                            FL="dist/default/production/ci.X.a"
+                            PD="dist/default/production/ci.X."
+                            DD="dist/default/debug/ci.X.">
               </makeArtifact>
             </linkerLibProjectItem>
             <linkerLibProjectItem>
@@ -111,7 +111,7 @@
         <property key="place-data-into-section" value="false"/>
         <property key="post-instruction-scheduling" value="default"/>
         <property key="pre-instruction-scheduling" value="default"/>
-        <property key="preprocessor-macros" value="WOLFSSL_USER_SETTINGS;HAVE_LIBZ;HAVE_MCAPI"/>
+        <property key="preprocessor-macros" value="CI_USER_SETTINGS;HAVE_LIBZ;HAVE_MCAPI"/>
         <property key="strict-ansi" value="false"/>
         <property key="support-ansi" value="false"/>
         <property key="use-cci" value="false"/>

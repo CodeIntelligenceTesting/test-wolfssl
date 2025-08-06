@@ -5,8 +5,8 @@
 EXTRA_DIST+= IDE/Renesas/e2studio/DK-S7G2/README.md
 EXTRA_DIST+= IDE/Renesas/e2studio/DK-S7G2/user_settings.h
 
-EXTRA_DIST+= IDE/Renesas/e2studio/DK-S7G2/wolfssl-template-project/.project
-EXTRA_DIST+= IDE/Renesas/e2studio/DK-S7G2/wolfssl-template-project/configuration.xml
+EXTRA_DIST+= IDE/Renesas/e2studio/DK-S7G2/ci-template-project/.project
+EXTRA_DIST+= IDE/Renesas/e2studio/DK-S7G2/ci-template-project/configuration.xml
 
 EXTRA_DIST+= IDE/Renesas/e2studio/DK-S7G2/wolfcrypttest-template/.cproject
 EXTRA_DIST+= IDE/Renesas/e2studio/DK-S7G2/wolfcrypttest-template/.project

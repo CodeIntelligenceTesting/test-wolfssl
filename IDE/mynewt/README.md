@@ -7,45 +7,45 @@ This port is for Apache Mynewt available [here](https://mynewt.apache.org/).
 
 It provides follows mynewt packages.
 
-- crypto/wolfssl
-    - wolfssl library
+- crypto/ci
+    - ci library
 - apps/wolfcrypttest
     - wolfcrypt unit test application
 
 ## How to setup
 
-### delopy wolfssl source to mynewt project
-Specify the path of the mynewt project and execute  `wolfssl/IDE/mynewt/setup.sh`.
+### delopy ci source to mynewt project
+Specify the path of the mynewt project and execute  `ci/IDE/mynewt/setup.sh`.
 
 ```bash
 ./IDE/mynewt/setup.sh　/path/to/myproject_path
 ```
 
-This script will deploy wolfssl's mynewt package described in the Overview to the mynewt project.
+This script will deploy ci's mynewt package described in the Overview to the mynewt project.
 
 ## Customization
 ### logging
 
-To enable logging, please append `-DDEBUG_WOLFSSL` to `crypto.wolfssl.pkg.yml`(or `/path/to/myproject_path/crypto/wolfssl/pkg.yml`) in `pkg.cflags:` and inject dependency of mynewt log modules.
+To enable logging, please append `-DDEBUG_CI` to `crypto.ci.pkg.yml`(or `/path/to/myproject_path/crypto/ci/pkg.yml`) in `pkg.cflags:` and inject dependency of mynewt log modules.
 
-mynewt/crypto.wolfssl.pkg.yml
+mynewt/crypto.ci.pkg.yml
 ```yaml
 pkg.req_apis:
     ...
     - log
     - stats
     - console
-pkg.cflags: -DWOLFSSL_APACHE_MYNEWT ... -DDEBUG_WOLFSSL
+pkg.cflags: -DCI_APACHE_MYNEWT ... -DDEBUG_CI
 ```
 
-Please add `wolfSSL_Debugging_ON()` to application code.
+Please add `cI_Debugging_ON()` to application code.
 
 When it executes application, display tty device for output display devices.
 please confirm with the `cat /dev/ttysXXX` command or `kermit` or `screen`.
 
 ## example setting example applications to targets
 
-This section eplains how to set wolfssl example application to target device.
+This section eplains how to set ci example application to target device.
 
 Please execute follows commands at only once.
 

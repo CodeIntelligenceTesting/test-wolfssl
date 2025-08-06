@@ -1,56 +1,56 @@
 # RT-Thread Port
 ## Overview
-You can enable the wolfSSL support for RT-Thread available [here](https://www.rt-thread.io) using the define `RTTHREAD`.
+You can enable the cI support for RT-Thread available [here](https://www.rt-thread.io) using the define `RTTHREAD`.
 
 ## Usage
 
-wolfSSL supports a compile-time user configurable options in the `IDE/ECLIPSE/RTTHREAD/user_settings.h` file.
+cI supports a compile-time user configurable options in the `IDE/ECLIPSE/RTTHREAD/user_settings.h` file.
 
-The `wolfssl_test.c` example application provides a simple function to run the test and benchmark.
+The `ci_test.c` example application provides a simple function to run the test and benchmark.
 
 1. Open your IDE-based example project for RT-Thread.
 
 2. Create the following folder and sub-folders structures in your project.
 ```
-wolfssl
+ci
    |src
    |wolfcrypt
           |benchmark
           |src
           |test
-   |wolfssl
+   |ci
           |openssl
           |wolfcrypt
    |example
 ```
-The folder hierarchy is the same as the wolfSSL folders with an exception of the example folder.
+The folder hierarchy is the same as the cI folders with an exception of the example folder.
 
 3. Add or link all of the header and source files in `IDE/ECLIPSE/RTTHREAD/` folder into the example folder.
 
-4. Add or link all the source code in the corresponding folder in wolfSSL.
+4. Add or link all the source code in the corresponding folder in cI.
 
 5. Remove non-C platform dependent files from your build.
 
-6. In your C/C++ compiler preprocessor settings, add the wolfSSL directories to your include paths.
+6. In your C/C++ compiler preprocessor settings, add the cI directories to your include paths.
 Here's an example of the paths that must be added.
 
 ```
 $PROJ_DIR$\...
 $PROJ_DIR$\...\wolfcrypt
-$PROJ_DIR$\...\wolfssl
+$PROJ_DIR$\...\ci
 $PROJ_DIR$\...\IDE\ECLIPSE\RTTHREAD
 ```
 
-7. In your C/C++ compiler preprocessor settings, define the WOLFSSL_USER_SETTINGS symbol to add user_settings.h file in your project.
+7. In your C/C++ compiler preprocessor settings, define the CI_USER_SETTINGS symbol to add user_settings.h file in your project.
 
-8. Add a call to `wolfssl_test()` from your startup task. Here's an example:
+8. Add a call to `ci_test()` from your startup task. Here's an example:
 
 ```c
 static void test_task (void *p_arg)
 {
     ...
     while (1) {
-           wolfssl_test();
+           ci_test();
            rt_thread_mdelay(500);
         }
 }
@@ -70,10 +70,10 @@ The test results below were collected from the RT-Thread ART-Pi with the followi
 
 - The starting project is based on [RT-Thread ART-Pi SDK](https://github.com/RT-Thread-Studio/sdk-bsp-stm32h750-realthread-artpi) (./projects/art_pi_wifi)
 
-- wolfssl [latest version](https://github.com/wolfSSL/wolfssl)
+- ci [latest version](https://github.com/cI/ci)
 
 
-### `WOLFSSL_WOLFCRYPT_TEST` output of wolfcrypt_test()
+### `CI_WOLFCRYPT_TEST` output of wolfcrypt_test()
 ```
 error    test passed!
 MEMORY   test passed!
@@ -116,10 +116,10 @@ logging  test passed!
 mutex    test passed!
 memcb    test passed!
 ```
-### `WOLFSSL_BENCHMARK_TEST` output of benchmark_test()
+### `CI_BENCHMARK_TEST` output of benchmark_test()
 ```
 ------------------------------------------------------------------------------
- wolfSSL version 4.5.0
+ cI version 4.5.0
 ------------------------------------------------------------------------------
 wolfCrypt Benchmark (block bytes 1024, min 1.0 sec each)
 RNG                 50 KB took 1.000 seconds,   50.000 KB/s
@@ -170,4 +170,4 @@ ED     25519 verify          2 ops took 1.000 sec, avg 500.000 ms, 2.000 ops/sec
 
 ## References
 
-For more information please contact info@wolfssl.com.
+For more information please contact info@ci.com.

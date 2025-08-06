@@ -1,15 +1,15 @@
 /* cmac.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,15 +24,15 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
-#ifdef WOLFSSL_QNX_CAAM
-#include <wolfssl/wolfcrypt/port/caam/wolfcaam.h>
+#include <ci/wolfcrypt/settings.h>
+#ifdef CI_QNX_CAAM
+#include <ci/wolfcrypt/port/caam/wolfcaam.h>
 #endif
-#if defined(WOLFSSL_HASH_KEEP)
-#include <wolfssl/wolfcrypt/hash.h>
+#if defined(CI_HASH_KEEP)
+#include <ci/wolfcrypt/hash.h>
 #endif
 
-#if defined(WOLFSSL_CMAC) && !defined(NO_AES) && defined(WOLFSSL_AES_DIRECT)
+#if defined(CI_CMAC) && !defined(NO_AES) && defined(CI_AES_DIRECT)
 
 #if defined(HAVE_FIPS) && defined(HAVE_FIPS_VERSION) && (HAVE_FIPS_VERSION >= 2)
     /* set NO_WRAPPERS before headers, use direct internal f()s not wrappers */
@@ -45,18 +45,18 @@
 #endif
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/aes.h>
-#include <wolfssl/wolfcrypt/cmac.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/aes.h>
+#include <ci/wolfcrypt/cmac.h>
 
 #ifdef WOLF_CRYPTO_CB
-    #include <wolfssl/wolfcrypt/cryptocb.h>
+    #include <ci/wolfcrypt/cryptocb.h>
 #endif
 
 #if FIPS_VERSION3_GE(6,0,0)
@@ -68,7 +68,7 @@
     }
 #endif
 
-#ifdef WOLFSSL_HASH_KEEP
+#ifdef CI_HASH_KEEP
 /* Some hardware have issues with update, this function stores the data to be
  * hashed into an array. Once ready, the Final operation is called on all of the
  * data to be hashed at once.
@@ -78,7 +78,7 @@ int wc_CMAC_Grow(Cmac* cmac, const byte* in, int inSz)
 {
     return _wc_Hash_Grow(&cmac->msg, &cmac->used, &cmac->len, in, inSz, NULL);
 }
-#endif /* WOLFSSL_HASH_KEEP */
+#endif /* CI_HASH_KEEP */
 
 
 /* Used by AES-SIV. See aes.c. */
@@ -106,7 +106,7 @@ int wc_InitCmac_ex(Cmac* cmac, const byte* key, word32 keySz,
                 int type, void* unused, void* heap, int devId)
 {
     int ret = 0;
-#if defined(WOLFSSL_SE050) && defined(WOLFSSL_SE050_CRYPT)
+#if defined(CI_SE050) && defined(CI_SE050_CRYPT)
     byte useSW = 0;
 #endif
 
@@ -117,7 +117,7 @@ int wc_InitCmac_ex(Cmac* cmac, const byte* key, word32 keySz,
         return BAD_FUNC_ARG;
     }
 
-#if defined(WOLFSSL_SE050) && defined(WOLFSSL_SE050_CRYPT)
+#if defined(CI_SE050) && defined(CI_SE050_CRYPT)
     /* save if we should use SW crypt, restore after memset */
     useSW = cmac->useSWCrypt;
 #endif
@@ -148,7 +148,7 @@ int wc_InitCmac_ex(Cmac* cmac, const byte* key, word32 keySz,
 
     ret = wc_AesInit(&cmac->aes, heap, devId);
 
-#if defined(WOLFSSL_SE050) && defined(WOLFSSL_SE050_CRYPT)
+#if defined(CI_SE050) && defined(CI_SE050_CRYPT)
     cmac->useSWCrypt = useSW;
     if (cmac->useSWCrypt == 1) {
         cmac->aes.useSWCrypt = 1;
@@ -177,8 +177,8 @@ int wc_InitCmac_ex(Cmac* cmac, const byte* key, word32 keySz,
 int wc_InitCmac(Cmac* cmac, const byte* key, word32 keySz,
                 int type, void* unused)
 {
-#ifdef WOLFSSL_QNX_CAAM
-    int devId = WOLFSSL_CAAM_DEVID;
+#ifdef CI_QNX_CAAM
+    int devId = CI_CAAM_DEVID;
 #else
     int devId = INVALID_DEVID;
 #endif
@@ -238,7 +238,7 @@ int wc_CmacFree(Cmac* cmac)
 {
     if (cmac == NULL)
         return BAD_FUNC_ARG;
-#if defined(WOLFSSL_HASH_KEEP)
+#if defined(CI_HASH_KEEP)
     /* TODO: msg is leaked if wc_CmacFinal() is not called
      * e.g. when multiple calls to wc_CmacUpdate() and one fails but
      * wc_CmacFinal() not called. */
@@ -380,7 +380,7 @@ int wc_AesCmacGenerate(byte* out, word32* outSz,
                        const byte* key, word32 keySz)
 {
     int ret = 0;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     Cmac *cmac;
 #else
     Cmac cmac[1];
@@ -390,14 +390,14 @@ int wc_AesCmacGenerate(byte* out, word32* outSz,
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if ((cmac = (Cmac *)XMALLOC(sizeof *cmac, NULL,
                                 DYNAMIC_TYPE_CMAC)) == NULL) {
         return MEMORY_E;
     }
 #endif
 
-#ifdef WOLFSSL_CHECK_MEM_ZERO
+#ifdef CI_CHECK_MEM_ZERO
     XMEMSET(((unsigned char *)cmac) + sizeof(Aes), 0xff,
         sizeof(Cmac) - sizeof(Aes));
     /* Aes part is checked by wc_AesFree. */
@@ -413,11 +413,11 @@ int wc_AesCmacGenerate(byte* out, word32* outSz,
                                 INVALID_DEVID);
 
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if (cmac) {
         XFREE(cmac, NULL, DYNAMIC_TYPE_CMAC);
     }
-#elif defined(WOLFSSL_CHECK_MEM_ZERO)
+#elif defined(CI_CHECK_MEM_ZERO)
     wc_MemZero_Check(cmac, sizeof(Cmac));
 #endif
 
@@ -461,7 +461,7 @@ int wc_AesCmacVerify(const byte* check, word32 checkSz,
                      const byte* key, word32 keySz)
 {
     int ret = 0;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     Cmac *cmac;
 #else
     Cmac cmac[1];
@@ -472,14 +472,14 @@ int wc_AesCmacVerify(const byte* check, word32 checkSz,
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if ((cmac = (Cmac *)XMALLOC(sizeof *cmac, NULL,
                                 DYNAMIC_TYPE_CMAC)) == NULL) {
         return MEMORY_E;
     }
 #endif
 
-#ifdef WOLFSSL_CHECK_MEM_ZERO
+#ifdef CI_CHECK_MEM_ZERO
     XMEMSET(((unsigned char *)cmac) + sizeof(Aes), 0xff,
         sizeof(Cmac) - sizeof(Aes));
     /* Aes part is checked by wc_AesFree. */
@@ -494,15 +494,15 @@ int wc_AesCmacVerify(const byte* check, word32 checkSz,
                               NULL,
                               INVALID_DEVID);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if (cmac) {
         XFREE(cmac, NULL, DYNAMIC_TYPE_CMAC);
     }
-#elif defined(WOLFSSL_CHECK_MEM_ZERO)
+#elif defined(CI_CHECK_MEM_ZERO)
     wc_MemZero_Check(cmac, sizeof(Cmac));
 #endif
 
     return ret;
 }
 
-#endif /* WOLFSSL_CMAC && NO_AES && WOLFSSL_AES_DIRECT */
+#endif /* CI_CMAC && NO_AES && CI_AES_DIRECT */

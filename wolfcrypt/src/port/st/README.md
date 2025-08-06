@@ -10,7 +10,7 @@ Support for the STM32 PKA on WB55, H7 and other devices with on-board public-key
 Support for the STSAFE-A100 crypto hardware accelerator co-processor via I2C for ECC supporting NIST or Brainpool 256-bit and 384-bit curves. It requires the ST-Safe SDK including wolf stsafe_interface.c/.h files. Please contact ST for these.
 
 
-For details see our [wolfSSL ST](https://www.wolfssl.com/docs/stm32/) page.
+For details see our [cI ST](https://www.ci.com/docs/stm32/) page.
 
 
 ## STM32 Symmetric Acceleration
@@ -22,14 +22,14 @@ We support using the STM32 CubeMX and Standard Peripheral Library.
 To enable support define one of the following:
 
 ```
-#define WOLFSSL_STM32L4
-#define WOLFSSL_STM32F1
-#define WOLFSSL_STM32F2
-#define WOLFSSL_STM32F4
-#define WOLFSSL_STM32F7
+#define CI_STM32L4
+#define CI_STM32F1
+#define CI_STM32F2
+#define CI_STM32F4
+#define CI_STM32F7
 ```
 
-To use CubeMX define `WOLFSSL_STM32_CUBEMX` otherwise StdPeriLib is used.
+To use CubeMX define `CI_STM32_CUBEMX` otherwise StdPeriLib is used.
 
 To disable portions of the hardware acceleration you can optionally define:
 
@@ -41,12 +41,12 @@ To disable portions of the hardware acceleration you can optionally define:
 
 ### Coding
 
-In your application you must include <wolfssl/wolfcrypt/settings.h> before any other wolfSSL headers. If building the sources directly we recommend defining `WOLFSSL_USER_SETTINGS` and adding your own `user_settings.h` file. You can find a good reference for this in `IDE/GCC-ARM/Header/user_settings.h`.
+In your application you must include <ci/wolfcrypt/settings.h> before any other cI headers. If building the sources directly we recommend defining `CI_USER_SETTINGS` and adding your own `user_settings.h` file. You can find a good reference for this in `IDE/GCC-ARM/Header/user_settings.h`.
 
 
 ### Benchmarks
 
-See our [benchmarks](https://www.wolfssl.com/docs/benchmarks/) on the wolfSSL website.
+See our [benchmarks](https://www.ci.com/docs/benchmarks/) on the cI website.
 
 
 ## STM32 PKA (Public Key Acceleration)
@@ -57,7 +57,7 @@ STM32 PKA is present in STM32WB55 as well as STM32H7 series.
 
 To enable support define the following
 
-`WOLFSSL_STM32_PKA`
+`CI_STM32_PKA`
 
 ### Using
 
@@ -65,18 +65,18 @@ When the support is enabled, the ECC operations will be accelerated using the PK
 
 ## STSAFE-A100 ECC Acceleration
 
-Using the wolfSSL PK callbacks and the reference ST Safe reference API's we support an ECC only cipher suite such as ECDHE-ECDSA-AES128-SHA256 for TLS client or server.
+Using the cI PK callbacks and the reference ST Safe reference API's we support an ECC only cipher suite such as ECDHE-ECDSA-AES128-SHA256 for TLS client or server.
 
 At the wolfCrypt level we also support ECC native API's for `wc_ecc_*` using the ST-Safe.
 
 ### Building
 
-`./configure --enable-pkcallbacks CFLAGS="-DWOLFSSL_STSAFEA100"`
+`./configure --enable-pkcallbacks CFLAGS="-DCI_STSAFEA100"`
 
 or 
 
 `#define HAVE_PK_CALLBACKS`
-`#define WOLFSSL_STSAFEA100`
+`#define CI_STSAFEA100`
 
 
 ### Coding
@@ -85,12 +85,12 @@ Setup the PK callbacks for TLS using:
 
 ```
 /* Setup PK Callbacks for STSAFE-A100 */
-WOLFSSL_CTX* ctx;
-wolfSSL_CTX_SetEccKeyGenCb(ctx, SSL_STSAFE_CreateKeyCb);
-wolfSSL_CTX_SetEccSignCb(ctx, SSL_STSAFE_SignCertificateCb);
-wolfSSL_CTX_SetEccVerifyCb(ctx, SSL_STSAFE_VerifyPeerCertCb);
-wolfSSL_CTX_SetEccSharedSecretCb(ctx, SSL_STSAFE_SharedSecretCb);
-wolfSSL_CTX_SetDevId(ctx, 0); /* enables wolfCrypt `wc_ecc_*` ST-Safe use */
+CI_CTX* ctx;
+cI_CTX_SetEccKeyGenCb(ctx, SSL_STSAFE_CreateKeyCb);
+cI_CTX_SetEccSignCb(ctx, SSL_STSAFE_SignCertificateCb);
+cI_CTX_SetEccVerifyCb(ctx, SSL_STSAFE_VerifyPeerCertCb);
+cI_CTX_SetEccSharedSecretCb(ctx, SSL_STSAFE_SharedSecretCb);
+cI_CTX_SetDevId(ctx, 0); /* enables wolfCrypt `wc_ecc_*` ST-Safe use */
 ```
 
 The reference STSAFE-A100 PK callback functions are located in the `wolfcrypt/src/port/st/stsafe.c` file.
@@ -99,12 +99,12 @@ Adding a custom context to the callbacks:
 
 ```
 /* Setup PK Callbacks context */
-WOLFSSL* ssl;
+CI* ssl;
 void* myOwnCtx;
-wolfSSL_SetEccKeyGenCtx(ssl, myOwnCtx);
-wolfSSL_SetEccVerifyCtx(ssl, myOwnCtx);
-wolfSSL_SetEccSignCtx(ssl, myOwnCtx);
-wolfSSL_SetEccSharedSecretCtx(ssl, myOwnCtx);
+cI_SetEccKeyGenCtx(ssl, myOwnCtx);
+cI_SetEccVerifyCtx(ssl, myOwnCtx);
+cI_SetEccSignCtx(ssl, myOwnCtx);
+cI_SetEccSharedSecretCtx(ssl, myOwnCtx);
 ```
 
 ### Benchmarks and Memory Use
@@ -147,4 +147,4 @@ Total: 9762
 
 ## Support
 
-Email us at [support@wolfssl.com](mailto:support@wolfssl.com).
+Email us at [support@ci.com](mailto:support@ci.com).

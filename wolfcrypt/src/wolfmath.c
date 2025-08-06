@@ -1,15 +1,15 @@
 /* wolfmath.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -31,23 +31,23 @@
 #endif
 
 /* in case user set USE_FAST_MATH there */
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/wolfmath.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/wolfmath.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
 
-#ifdef WOLFSSL_ASYNC_CRYPT
-    #include <wolfssl/wolfcrypt/async.h>
+#ifdef CI_ASYNC_CRYPT
+    #include <ci/wolfcrypt/async.h>
 #endif
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
-#if !defined(NO_BIG_INT) || defined(WOLFSSL_SP_MATH)
+#if !defined(NO_BIG_INT) || defined(CI_SP_MATH)
 
 #if !defined(WC_NO_CACHE_RESISTANT) && \
     ((defined(HAVE_ECC) && defined(ECC_TIMING_RESISTANT)) || \
@@ -107,7 +107,7 @@ mp_digit get_digit(const mp_int* a, int n)
     return (n < 0 || (unsigned int)n >= (unsigned int)a->used) ? 0 : a->dp[n];
 }
 
-#if defined(HAVE_ECC) || defined(WOLFSSL_MP_COND_COPY)
+#if defined(HAVE_ECC) || defined(CI_MP_COND_COPY)
 /* Conditionally copy a into b. Performed in constant time.
  *
  * a     MP integer to copy.
@@ -132,7 +132,7 @@ int mp_cond_copy(mp_int* a, int copy, mp_int* b)
     if (err == MP_OKAY)
         err = mp_grow(b, (int)a->used + 1);
     if (err == MP_OKAY) {
-    #if defined(WOLFSSL_SP_MATH) || defined(WOLFSSL_SP_MATH_ALL)
+    #if defined(CI_SP_MATH) || defined(CI_SP_MATH_ALL)
         unsigned int i;
     #else
         int i;
@@ -150,15 +150,15 @@ int mp_cond_copy(mp_int* a, int copy, mp_int* b)
             b->dp[i] ^= (get_digit(a, (int)i) ^ get_digit(b, (int)i)) & mask;
         }
         b->used ^= (a->used ^ b->used) & (unsigned int)mask;
-#if (!defined(WOLFSSL_SP_MATH) && !defined(WOLFSSL_SP_MATH_ALL)) || \
-    defined(WOLFSSL_SP_INT_NEGATIVE)
+#if (!defined(CI_SP_MATH) && !defined(CI_SP_MATH_ALL)) || \
+    defined(CI_SP_INT_NEGATIVE)
         b->sign ^= (a->sign ^ b->sign) & (unsigned int)mask;
 #endif
     }
 
     return err;
 }
-#endif /* HAVE_ECC || WOLFSSL_MP_COND_COPY */
+#endif /* HAVE_ECC || CI_MP_COND_COPY */
 
 
 #ifndef WC_NO_RNG
@@ -168,7 +168,7 @@ int get_rand_digit(WC_RNG* rng, mp_digit* d)
 }
 
 #if defined(WC_RSA_BLINDING) || defined(WOLFCRYPT_HAVE_SAKKE) || \
-    defined(WOLFSSL_ECC_BLIND_K)
+    defined(CI_ECC_BLIND_K)
 int mp_rand(mp_int* a, int digits, WC_RNG* rng)
 {
     int ret = 0;
@@ -187,7 +187,7 @@ int mp_rand(mp_int* a, int digits, WC_RNG* rng)
         ret = mp_set_bit(a, digits * DIGIT_BIT - 1);
     }
 #else
-#if defined(WOLFSSL_SP_MATH) || defined(WOLFSSL_SP_MATH_ALL)
+#if defined(CI_SP_MATH) || defined(CI_SP_MATH_ALL)
     if ((ret == MP_OKAY) && ((unsigned int)digits > a->size))
 #else
     if ((ret == MP_OKAY) && (digits > FP_SIZE))
@@ -222,10 +222,10 @@ int mp_rand(mp_int* a, int digits, WC_RNG* rng)
 
     return ret;
 }
-#endif /* WC_RSA_BLINDING || WOLFCRYPT_HAVE_SAKKE || WOLFSSL_ECC_BLIND_K */
+#endif /* WC_RSA_BLINDING || WOLFCRYPT_HAVE_SAKKE || CI_ECC_BLIND_K */
 #endif /* !WC_NO_RNG */
 
-#if defined(HAVE_ECC) || defined(WOLFSSL_EXPORT_INT)
+#if defined(HAVE_ECC) || defined(CI_EXPORT_INT)
 /* export an mp_int as unsigned char or hex string
  * encType is WC_TYPE_UNSIGNED_BIN or WC_TYPE_HEX_STR
  * return MP_OKAY on success */
@@ -335,7 +335,7 @@ int wc_bigint_to_unsigned_bin(WC_BIGINT* a, byte* out, word32* outlen)
     /* trim to fit into output buffer */
     sz = a->len;
     if (a->len > *outlen) {
-        WOLFSSL_MSG("wc_bigint_export: Truncating output");
+        CI_MSG("wc_bigint_export: Truncating output");
         sz = *outlen;
     }
 
@@ -422,16 +422,16 @@ int wc_bigint_to_mp(WC_BIGINT* src, mp_int* dst)
 }
 #endif /* HAVE_WOLF_BIGINT */
 
-#endif /* !NO_BIG_INT || WOLFSSL_SP_MATH */
+#endif /* !NO_BIG_INT || CI_SP_MATH */
 
 #ifdef HAVE_WC_INTROSPECTION
 const char *wc_GetMathInfo(void)
 {
     return
         "\tMulti-Precision: "
-    #ifdef WOLFSSL_SP_MATH_ALL
+    #ifdef CI_SP_MATH_ALL
         "Wolf(SP)"
-        #ifdef WOLFSSL_SP_NO_DYN_STACK
+        #ifdef CI_SP_NO_DYN_STACK
             " no-dyn-stack"
         #endif
         " word-size=" WC_STRINGIFY(SP_WORD_SIZE)
@@ -448,62 +448,62 @@ const char *wc_GetMathInfo(void)
         "Heap"
         " not-constant-time"
         " integer.c"
-    #elif defined(NO_BIG_INT) || defined(WOLFSSL_SP_MATH)
+    #elif defined(NO_BIG_INT) || defined(CI_SP_MATH)
         "Disabled"
     #else
         "Unknown"
     #endif
 
-    #if defined(WOLFSSL_HAVE_SP_ECC) || defined(WOLFSSL_HAVE_SP_DH) || \
-        defined(WOLFSSL_HAVE_SP_RSA)
+    #if defined(CI_HAVE_SP_ECC) || defined(CI_HAVE_SP_DH) || \
+        defined(CI_HAVE_SP_RSA)
          "\n\tSingle Precision:"
-        #ifdef WOLFSSL_HAVE_SP_ECC
+        #ifdef CI_HAVE_SP_ECC
             " ecc"
-            #ifndef WOLFSSL_SP_NO_256
+            #ifndef CI_SP_NO_256
                 " 256"
             #endif
-            #ifdef WOLFSSL_SP_384
+            #ifdef CI_SP_384
                 " 384"
             #endif
-            #ifdef WOLFSSL_SP_521
+            #ifdef CI_SP_521
                 " 521"
             #endif
         #endif
-        #if defined(WOLFSSL_HAVE_SP_RSA) && defined(WOLFSSL_HAVE_SP_DH)
+        #if defined(CI_HAVE_SP_RSA) && defined(CI_HAVE_SP_DH)
             " rsa/dh"
-        #elif defined(WOLFSSL_HAVE_SP_RSA)
+        #elif defined(CI_HAVE_SP_RSA)
             " rsa"
-        #elif defined(WOLFSSL_HAVE_SP_DH)
+        #elif defined(CI_HAVE_SP_DH)
             " dh"
         #endif
-        #ifndef WOLFSSL_SP_NO_2048
+        #ifndef CI_SP_NO_2048
             " 2048"
         #endif
-        #ifndef WOLFSSL_SP_NO_3072
+        #ifndef CI_SP_NO_3072
             " 3072"
         #endif
-        #ifdef WOLFSSL_SP_4096
+        #ifdef CI_SP_4096
             " 4096"
         #endif
-        #ifdef WOLFSSL_SP_ASM
+        #ifdef CI_SP_ASM
             " asm"
         #endif
 
-        #if !defined(WOLFSSL_SP_ASM)
+        #if !defined(CI_SP_ASM)
             #if defined(SP_WORD_SIZE) && SP_WORD_SIZE == 32
             " sp_c32.c"
             #else
             " sp_c64.c"
             #endif
-        #elif defined(WOLFSSL_SP_ARM32_ASM)
+        #elif defined(CI_SP_ARM32_ASM)
             " sp_arm32.c"
-        #elif defined(WOLFSSL_SP_ARM64_ASM)
+        #elif defined(CI_SP_ARM64_ASM)
             " sp_arm64.c"
-        #elif defined(WOLFSSL_SP_ARM_THUMB_ASM)
+        #elif defined(CI_SP_ARM_THUMB_ASM)
             " sp_armthumb.c"
-        #elif defined(WOLFSSL_SP_ARM_CORTEX_M_ASM)
+        #elif defined(CI_SP_ARM_CORTEX_M_ASM)
             " sp_cortexm.c"
-        #elif defined(WOLFSSL_SP_X86_64_ASM)
+        #elif defined(CI_SP_X86_64_ASM)
             " sp_x86_64.c"
         #else
             " sp_[arch].c"
@@ -511,12 +511,12 @@ const char *wc_GetMathInfo(void)
     #endif
 
     /* other SP math options */
-    #if defined(WOLFSSL_SP_MATH_ALL) || defined(WOLFSSL_HAVE_SP_ECC) || \
-        defined(WOLFSSL_HAVE_SP_DH) || defined(WOLFSSL_HAVE_SP_RSA)
-        #ifdef WOLFSSL_SP_SMALL
+    #if defined(CI_SP_MATH_ALL) || defined(CI_HAVE_SP_ECC) || \
+        defined(CI_HAVE_SP_DH) || defined(CI_HAVE_SP_RSA)
+        #ifdef CI_SP_SMALL
             " small"
         #endif
-        #ifdef WOLFSSL_SP_NO_MALLOC
+        #ifdef CI_SP_NO_MALLOC
             " no-malloc"
         #endif
     #endif

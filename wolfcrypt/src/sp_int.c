@@ -1,15 +1,15 @@
 /* sp_int.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -30,14 +30,14 @@ This library provides single precision (SP) integer math functions.
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_SP_MATH) || defined(WOLFSSL_SP_MATH_ALL)
+#if defined(CI_SP_MATH) || defined(CI_SP_MATH_ALL)
 
-#if (!defined(WOLFSSL_SMALL_STACK) && !defined(SP_ALLOC)) || \
-    defined(WOLFSSL_SP_NO_MALLOC)
+#if (!defined(CI_SMALL_STACK) && !defined(SP_ALLOC)) || \
+    defined(CI_SP_NO_MALLOC)
 #if defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 199901L) && \
-    !defined(WOLFSSL_SP_NO_DYN_STACK)
+    !defined(CI_SP_NO_DYN_STACK)
 #pragma GCC diagnostic push
 /* We are statically declaring a variable smaller than sp_int.
  * We track available memory in the 'size' field.
@@ -48,74 +48,74 @@ This library provides single precision (SP) integer math functions.
 #endif
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
 /* SP Build Options:
- * WOLFSSL_HAVE_SP_RSA:         Enable SP RSA support
- * WOLFSSL_HAVE_SP_DH:          Enable SP DH support
- * WOLFSSL_HAVE_SP_ECC:         Enable SP ECC support
- * WOLFSSL_SP_MATH:             Use only single precision math and algorithms
+ * CI_HAVE_SP_RSA:         Enable SP RSA support
+ * CI_HAVE_SP_DH:          Enable SP DH support
+ * CI_HAVE_SP_ECC:         Enable SP ECC support
+ * CI_SP_MATH:             Use only single precision math and algorithms
  *      it supports (no fastmath tfm.c or normal integer.c)
- * WOLFSSL_SP_MATH_ALL          Implementation of all MP functions
+ * CI_SP_MATH_ALL          Implementation of all MP functions
  *      (replacement for tfm.c and integer.c)
- * WOLFSSL_SP_SMALL:            Use smaller version of code and avoid large
+ * CI_SP_SMALL:            Use smaller version of code and avoid large
  *      stack variables
- * WOLFSSL_SP_NO_MALLOC:        Always use stack, no heap XMALLOC/XFREE allowed
- * WOLFSSL_SP_NO_2048:          Disable RSA/DH 2048-bit support
- * WOLFSSL_SP_NO_3072:          Disable RSA/DH 3072-bit support
- * WOLFSSL_SP_4096:             Enable RSA/RH 4096-bit support
- * WOLFSSL_SP_NO_256            Disable ECC 256-bit SECP256R1 support
- * WOLFSSL_SP_384               Enable ECC 384-bit SECP384R1 support
- * WOLFSSL_SP_521               Enable ECC 521-bit SECP521R1 support
- * WOLFSSL_SP_ASM               Enable assembly speedups (detect platform)
- * WOLFSSL_SP_X86_64_ASM        Enable Intel x64 assembly implementation
- * WOLFSSL_SP_ARM32_ASM         Enable Aarch32 assembly implementation
- * WOLFSSL_SP_ARM64_ASM         Enable Aarch64 assembly implementation
- * WOLFSSL_SP_ARM_CORTEX_M_ASM  Enable Cortex-M assembly implementation
- * WOLFSSL_SP_ARM_THUMB_ASM     Enable ARM Thumb assembly implementation
+ * CI_SP_NO_MALLOC:        Always use stack, no heap XMALLOC/XFREE allowed
+ * CI_SP_NO_2048:          Disable RSA/DH 2048-bit support
+ * CI_SP_NO_3072:          Disable RSA/DH 3072-bit support
+ * CI_SP_4096:             Enable RSA/RH 4096-bit support
+ * CI_SP_NO_256            Disable ECC 256-bit SECP256R1 support
+ * CI_SP_384               Enable ECC 384-bit SECP384R1 support
+ * CI_SP_521               Enable ECC 521-bit SECP521R1 support
+ * CI_SP_ASM               Enable assembly speedups (detect platform)
+ * CI_SP_X86_64_ASM        Enable Intel x64 assembly implementation
+ * CI_SP_ARM32_ASM         Enable Aarch32 assembly implementation
+ * CI_SP_ARM64_ASM         Enable Aarch64 assembly implementation
+ * CI_SP_ARM_CORTEX_M_ASM  Enable Cortex-M assembly implementation
+ * CI_SP_ARM_THUMB_ASM     Enable ARM Thumb assembly implementation
  *      (used with -mthumb)
- * WOLFSSL_SP_X86_64            Enable Intel x86 64-bit assembly speedups
- * WOLFSSL_SP_X86               Enable Intel x86 assembly speedups
- * WOLFSSL_SP_ARM64             Enable Aarch64 assembly speedups
- * WOLFSSL_SP_ARM32             Enable ARM32 assembly speedups
- * WOLFSSL_SP_ARM32_UDIV        Enable word divide asm that uses UDIV instr
- * WOLFSSL_SP_ARM_THUMB         Enable ARM Thumb assembly speedups
+ * CI_SP_X86_64            Enable Intel x86 64-bit assembly speedups
+ * CI_SP_X86               Enable Intel x86 assembly speedups
+ * CI_SP_ARM64             Enable Aarch64 assembly speedups
+ * CI_SP_ARM32             Enable ARM32 assembly speedups
+ * CI_SP_ARM32_UDIV        Enable word divide asm that uses UDIV instr
+ * CI_SP_ARM_THUMB         Enable ARM Thumb assembly speedups
  *                              (explicitly uses register 'r7')
- * WOLFSSL_SP_PPC64             Enable PPC64 assembly speedups
- * WOLFSSL_SP_PPC               Enable PPC assembly speedups
- * WOLFSSL_SP_MIPS64            Enable MIPS64 assembly speedups
- * WOLFSSL_SP_MIPS              Enable MIPS assembly speedups
- * WOLFSSL_SP_RISCV64           Enable RISCV64 assembly speedups
- * WOLFSSL_SP_RISCV32           Enable RISCV32 assembly speedups
- * WOLFSSL_SP_S390X             Enable S390X assembly speedups
+ * CI_SP_PPC64             Enable PPC64 assembly speedups
+ * CI_SP_PPC               Enable PPC assembly speedups
+ * CI_SP_MIPS64            Enable MIPS64 assembly speedups
+ * CI_SP_MIPS              Enable MIPS assembly speedups
+ * CI_SP_RISCV64           Enable RISCV64 assembly speedups
+ * CI_SP_RISCV32           Enable RISCV32 assembly speedups
+ * CI_SP_S390X             Enable S390X assembly speedups
  * SP_WORD_SIZE                 Force 32 or 64 bit mode
- * WOLFSSL_SP_NONBLOCK          Enables "non blocking" mode for SP math, which
+ * CI_SP_NONBLOCK          Enables "non blocking" mode for SP math, which
  *      will return FP_WOULDBLOCK for long operations and function must be
  *      called again until complete.
- * WOLFSSL_SP_FAST_NCT_EXPTMOD  Enables the faster non-constant time modular
+ * CI_SP_FAST_NCT_EXPTMOD  Enables the faster non-constant time modular
  *      exponentiation implementation.
- * WOLFSSL_SP_INT_NEGATIVE      Enables negative values to be used.
- * WOLFSSL_SP_INT_DIGIT_ALIGN   Enable when unaligned access of sp_int_digit
+ * CI_SP_INT_NEGATIVE      Enables negative values to be used.
+ * CI_SP_INT_DIGIT_ALIGN   Enable when unaligned access of sp_int_digit
  *                              pointer is not allowed.
- * WOLFSSL_SP_NO_DYN_STACK      Disable use of dynamic stack items.
+ * CI_SP_NO_DYN_STACK      Disable use of dynamic stack items.
  *                              Dynamic arrays used when not small stack.
- * WOLFSSL_SP_FAST_MODEXP       Allow fast mod_exp with small C code
- * WOLFSSL_SP_LOW_MEM           Use algorithms that use less memory.
+ * CI_SP_FAST_MODEXP       Allow fast mod_exp with small C code
+ * CI_SP_LOW_MEM           Use algorithms that use less memory.
  */
 
-/* TODO: WOLFSSL_SP_SMALL is incompatible with clang-12+ -Os. */
+/* TODO: CI_SP_SMALL is incompatible with clang-12+ -Os. */
 #if defined(__clang__) && defined(__clang_major__) && \
-    (__clang_major__ >= 12) && defined(WOLFSSL_SP_SMALL)
-    #undef WOLFSSL_SP_SMALL
+    (__clang_major__ >= 12) && defined(CI_SP_SMALL)
+    #undef CI_SP_SMALL
 #endif
 
-#include <wolfssl/wolfcrypt/sp_int.h>
+#include <ci/wolfcrypt/sp_int.h>
 
-#if defined(WOLFSSL_LINUXKM) && !defined(WOLFSSL_SP_ASM)
+#if defined(CI_LINUXKM) && !defined(CI_SP_ASM)
     /* force off unneeded vector register save/restore. */
     #undef SAVE_VECTOR_REGISTERS
     #define SAVE_VECTOR_REGISTERS(...) WC_DO_NOTHING
@@ -124,14 +124,14 @@ This library provides single precision (SP) integer math functions.
 #endif
 
 /* DECL_SP_INT: Declare one variable of type 'sp_int'. */
-#if (defined(WOLFSSL_SMALL_STACK) || defined(SP_ALLOC)) && \
-    !defined(WOLFSSL_SP_NO_MALLOC)
+#if (defined(CI_SMALL_STACK) || defined(SP_ALLOC)) && \
+    !defined(CI_SP_NO_MALLOC)
     /* Declare a variable that will be assigned a value on XMALLOC. */
     #define DECL_SP_INT(n, s)   \
         sp_int* n = NULL
 #else
     #if defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 199901L) && \
-        !defined(WOLFSSL_SP_NO_DYN_STACK)
+        !defined(CI_SP_NO_DYN_STACK)
         /* Declare a variable on the stack with the required data size. */
         #define DECL_SP_INT(n, s)               \
             byte    n##d[MP_INT_SIZEOF(s)];     \
@@ -144,8 +144,8 @@ This library provides single precision (SP) integer math functions.
 #endif
 
 /* ALLOC_SP_INT: Allocate an 'sp_int' of required size. */
-#if (defined(WOLFSSL_SMALL_STACK) || defined(SP_ALLOC)) && \
-    !defined(WOLFSSL_SP_NO_MALLOC)
+#if (defined(CI_SMALL_STACK) || defined(SP_ALLOC)) && \
+    !defined(CI_SP_NO_MALLOC)
     /* Dynamically allocate just enough data to support size. */
     #define ALLOC_SP_INT(n, s, err, h)                                         \
     do {                                                                       \
@@ -193,8 +193,8 @@ This library provides single precision (SP) integer math functions.
 #endif
 
 /* FREE_SP_INT: Free an 'sp_int' variable. */
-#if (defined(WOLFSSL_SMALL_STACK) || defined(SP_ALLOC)) && \
-    !defined(WOLFSSL_SP_NO_MALLOC)
+#if (defined(CI_SMALL_STACK) || defined(SP_ALLOC)) && \
+    !defined(CI_SP_NO_MALLOC)
     /* Free dynamically allocated data. */
     #define FREE_SP_INT(n, h)                   \
     do {                                        \
@@ -216,14 +216,14 @@ This library provides single precision (SP) integer math functions.
     void *n ## _dummy_var = XMEMSET(n, 0, sizeof(n))
 
 /* DECL_SP_INT_ARRAY: Declare array of 'sp_int'. */
-#if (defined(WOLFSSL_SMALL_STACK) || defined(SP_ALLOC)) && \
-    !defined(WOLFSSL_SP_NO_MALLOC)
+#if (defined(CI_SMALL_STACK) || defined(SP_ALLOC)) && \
+    !defined(CI_SP_NO_MALLOC)
     /* Declare a variable that will be assigned a value on XMALLOC. */
     #define DECL_SP_INT_ARRAY(n, s, c)  \
         DECL_DYN_SP_INT_ARRAY(n, s, c)
 #else
     #if defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 199901L) && \
-        !defined(WOLFSSL_SP_NO_DYN_STACK)
+        !defined(CI_SP_NO_DYN_STACK)
         /* Declare a variable on the stack with the required data size. */
         #define DECL_SP_INT_ARRAY(n, s, c)          \
             byte    n##d[MP_INT_SIZEOF(s) * (c)];   \
@@ -265,13 +265,13 @@ do {                                                                           \
 while (0)
 
 /* ALLOC_SP_INT_ARRAY: Allocate an array of 'sp_int's of required size. */
-#if (defined(WOLFSSL_SMALL_STACK) || defined(SP_ALLOC)) && \
-    !defined(WOLFSSL_SP_NO_MALLOC)
+#if (defined(CI_SMALL_STACK) || defined(SP_ALLOC)) && \
+    !defined(CI_SP_NO_MALLOC)
     #define ALLOC_SP_INT_ARRAY(n, s, c, err, h) \
         ALLOC_DYN_SP_INT_ARRAY(n, s, c, err, h)
 #else
     #if defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 199901L) && \
-        !defined(WOLFSSL_SP_NO_DYN_STACK)
+        !defined(CI_SP_NO_DYN_STACK)
         /* Data declared on stack that supports multiple sp_ints of the
          * required size. Use pointers into data to make up array and set sizes.
          */
@@ -322,8 +322,8 @@ do {                                            \
 while (0)
 
 /* FREE_SP_INT_ARRAY: Free an array of 'sp_int'. */
-#if (defined(WOLFSSL_SMALL_STACK) || defined(SP_ALLOC)) && \
-    !defined(WOLFSSL_SP_NO_MALLOC)
+#if (defined(CI_SMALL_STACK) || defined(SP_ALLOC)) && \
+    !defined(CI_SP_NO_MALLOC)
     #define FREE_SP_INT_ARRAY(n, h)                 \
         FREE_DYN_SP_INT_ARRAY(n, h)
 #else
@@ -332,7 +332,7 @@ while (0)
 #endif
 
 
-#ifndef WOLFSSL_NO_ASM
+#ifndef CI_NO_ASM
     #ifdef __IAR_SYSTEMS_ICC__
         #define __asm__        asm
         #define __volatile__   volatile
@@ -342,7 +342,7 @@ while (0)
         #define __volatile__   volatile
     #endif
 
-    #if defined(WOLFSSL_SP_X86_64) && SP_WORD_SIZE == 64
+    #if defined(CI_SP_X86_64) && SP_WORD_SIZE == 64
 /*
  * CPU: x86_64
  */
@@ -660,7 +660,7 @@ while (0)
     while (0)
 #endif
 
-#if !defined(WOLFSSL_SP_DIV_WORD_HALF) && (!defined(_MSC_VER) || \
+#if !defined(CI_SP_DIV_WORD_HALF) && (!defined(_MSC_VER) || \
     _MSC_VER >= 1920)
 /* Divide a two digit number by a digit number and return. (hi | lo) / d
  *
@@ -691,9 +691,9 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
 
 #define SP_INT_ASM_AVAILABLE
 
-    #endif /* WOLFSSL_SP_X86_64 && SP_WORD_SIZE == 64 */
+    #endif /* CI_SP_X86_64 && SP_WORD_SIZE == 64 */
 
-    #if defined(WOLFSSL_SP_X86) && SP_WORD_SIZE == 32
+    #if defined(CI_SP_X86) && SP_WORD_SIZE == 32
 /*
  * CPU: x86
  */
@@ -867,7 +867,7 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
         : "cc"                                           \
     )
 
-#ifndef WOLFSSL_SP_DIV_WORD_HALF
+#ifndef CI_SP_DIV_WORD_HALF
 /* Divide a two digit number by a digit number and return. (hi | lo) / d
  *
  * Using divl instruction on Intel x64.
@@ -893,9 +893,9 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
 
 #define SP_INT_ASM_AVAILABLE
 
-    #endif /* WOLFSSL_SP_X86 && SP_WORD_SIZE == 32 */
+    #endif /* CI_SP_X86 && SP_WORD_SIZE == 32 */
 
-    #if defined(WOLFSSL_SP_ARM64) && SP_WORD_SIZE == 64
+    #if defined(CI_SP_ARM64) && SP_WORD_SIZE == 64
 /*
  * CPU: Aarch64
  */
@@ -1046,7 +1046,7 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
         :                                                \
     )
 
-#ifndef WOLFSSL_SP_DIV_WORD_HALF
+#ifndef CI_SP_DIV_WORD_HALF
 /* Divide a two digit number by a digit number and return. (hi | lo) / d
  *
  * Using udiv instruction on Aarch64.
@@ -1124,9 +1124,9 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
 
 #define SP_INT_ASM_AVAILABLE
 
-    #endif /* WOLFSSL_SP_ARM64 && SP_WORD_SIZE == 64 */
+    #endif /* CI_SP_ARM64 && SP_WORD_SIZE == 64 */
 
-    #if (defined(WOLFSSL_SP_ARM32) || defined(WOLFSSL_SP_ARM_CORTEX_M)) && \
+    #if (defined(CI_SP_ARM32) || defined(CI_SP_ARM_CORTEX_M)) && \
         SP_WORD_SIZE == 32
 /*
  * CPU: ARM32 or Cortex-M4 and similar
@@ -1255,7 +1255,7 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
         : [a] "r" (va), [b] "r" (vb), [c] "r" (vc)       \
         : "cc"                                           \
     )
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH >= 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH >= 7)
 /* Count leading zeros - instruction only available on ARMv7 and newer. */
 #define SP_ASM_LZCNT(va, vn)                             \
     __asm__ __volatile__ (                               \
@@ -1266,8 +1266,8 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
     )
 #endif
 
-#ifndef WOLFSSL_SP_DIV_WORD_HALF
-#ifndef WOLFSSL_SP_ARM32_UDIV
+#ifndef CI_SP_DIV_WORD_HALF
+#ifndef CI_SP_ARM32_UDIV
 /* Divide a two digit number by a digit number and return. (hi | lo) / d
  *
  * No division instruction used - does operation bit by bit.
@@ -1282,7 +1282,7 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
                                           sp_int_digit d)
 {
     sp_int_digit r = 0;
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
     static const char debruijn32[32] = {
         0, 31, 9, 30, 3, 8, 13, 29, 2, 5, 7, 21, 12, 24, 28, 19,
         1, 10, 4, 14, 6, 22, 25, 20, 11, 15, 23, 26, 16, 27, 17, 18
@@ -1292,7 +1292,7 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
 
     __asm__ __volatile__ (
         /* Shift d so that top bit is set. */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         "ldr	r4, %[m]\n\t"
         "mov	r5, %[d]\n\t"
         "orr	r5, r5, r5, lsr #1\n\t"
@@ -1362,7 +1362,7 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
         "sbc	r8, r8, r8\n\t"
         "sub	%[r], %[r], r8\n\t"
         : [r] "+r" (r), [hi] "+r" (hi), [lo] "+r" (lo), [d] "+r" (d)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
         : [t] "r" (debruijn32), [m] "m" (debruijn32_mul)
 #else
         :
@@ -1449,9 +1449,9 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
 
 #define SP_INT_ASM_AVAILABLE
 
-    #endif /* (WOLFSSL_SP_ARM32 || ARM_CORTEX_M) && SP_WORD_SIZE == 32 */
+    #endif /* (CI_SP_ARM32 || ARM_CORTEX_M) && SP_WORD_SIZE == 32 */
 
-    #if defined(WOLFSSL_SP_ARM_THUMB) && SP_WORD_SIZE == 32
+    #if defined(CI_SP_ARM_THUMB) && SP_WORD_SIZE == 32
 /*
  * CPU: ARM Thumb (like Cortex-M0)
  */
@@ -1522,7 +1522,7 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
         : [a] "l" (va), [b] "l" (vb)                     \
         : "r5", "r6", "cc"                               \
     )
-#if !defined(WOLFSSL_SP_SMALL) && !defined(DEBUG)
+#if !defined(CI_SP_SMALL) && !defined(DEBUG)
 /* Multiply va by vb and add double size result into: vo | vh | vl */
 #define SP_ASM_MUL_ADD(vl, vh, vo, va, vb)               \
     __asm__ __volatile__ (                               \
@@ -1635,7 +1635,7 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
         : [a] "l" (va), [b] "l" (vb)                     \
         : "r4", "r5", "r6", "cc"                         \
     )
-#if !defined(WOLFSSL_SP_SMALL) && !defined(DEBUG)
+#if !defined(CI_SP_SMALL) && !defined(DEBUG)
 /* Multiply va by vb and add double size result twice into: vo | vh | vl */
 #define SP_ASM_MUL_ADD2(vl, vh, vo, va, vb)              \
     __asm__ __volatile__ (                               \
@@ -1943,7 +1943,7 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
         : "cc"                                           \
     )
 
-#elif defined(WOLFSSL_KEIL)
+#elif defined(CI_KEIL)
 
 /* Multiply va by vb and store double size result in: vh | vl */
 #define SP_ASM_MUL(vl, vh, va, vb)                       \
@@ -2005,7 +2005,7 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
         : [a] "l" (va), [b] "l" (vb)                     \
         : "r5", "r6", "cc"                               \
     )
-#if !defined(WOLFSSL_SP_SMALL) && !defined(DEBUG)
+#if !defined(CI_SP_SMALL) && !defined(DEBUG)
 /* Multiply va by vb and add double size result into: vo | vh | vl */
 #define SP_ASM_MUL_ADD(vl, vh, vo, va, vb)               \
     __asm__ __volatile__ (                               \
@@ -2117,7 +2117,7 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
         : [a] "l" (va), [b] "l" (vb)                     \
         : "r4", "r5", "r6", "cc"                         \
     )
-#if !defined(WOLFSSL_SP_SMALL) && !defined(DEBUG)
+#if !defined(CI_SP_SMALL) && !defined(DEBUG)
 /* Multiply va by vb and add double size result twice into: vo | vh | vl */
 #define SP_ASM_MUL_ADD2(vl, vh, vo, va, vb)              \
     __asm__ __volatile__ (                               \
@@ -2487,7 +2487,7 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
         : [a] "l" (va), [b] "l" (vb)                     \
         : "r5", "r6", "cc"                               \
     )
-#if !defined(WOLFSSL_SP_SMALL) && !defined(DEBUG)
+#if !defined(CI_SP_SMALL) && !defined(DEBUG)
 /* Multiply va by vb and add double size result into: vo | vh | vl */
 #define SP_ASM_MUL_ADD(vl, vh, vo, va, vb)               \
     __asm__ __volatile__ (                               \
@@ -2600,7 +2600,7 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
         : [a] "l" (va), [b] "l" (vb)                     \
         : "r4", "r5", "r6", "cc"                         \
     )
-#if !defined(WOLFSSL_SP_SMALL) && !defined(DEBUG)
+#if !defined(CI_SP_SMALL) && !defined(DEBUG)
 /* Multiply va by vb and add double size result twice into: vo | vh | vl */
 #define SP_ASM_MUL_ADD2(vl, vh, vo, va, vb)              \
     __asm__ __volatile__ (                               \
@@ -2910,7 +2910,7 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
 
 #endif
 
-#ifdef WOLFSSL_SP_DIV_WORD_HALF
+#ifdef CI_SP_DIV_WORD_HALF
 /* Divide a two digit number by a digit number and return. (hi | lo) / d
  *
  * No division instruction used - does operation bit by bit.
@@ -2925,7 +2925,7 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
                                           sp_int_digit d)
 {
     __asm__ __volatile__ (
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "lsrs	r3, %[d], #24\n\t"
 #else
         "lsr	r3, %[d], #24\n\t"
@@ -2938,38 +2938,38 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
         "mov	r3, #8\n\t"
 	"\n3%=:\n\t"
         "movs	r4, #31\n\t"
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "subs	r4, r4, r3\n\t"
 #else
         "sub	r4, r4, r3\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "lsls	%[d], %[d], r3\n\t"
 #else
         "lsl	%[d], %[d], r3\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "lsls	%[hi], %[hi], r3\n\t"
 #else
         "lsl	%[hi], %[hi], r3\n\t"
 #endif
         "mov	r5, %[lo]\n\t"
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "lsrs	r5, r5, r4\n\t"
 #else
         "lsr	r5, r5, r4\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "lsls	%[lo], %[lo], r3\n\t"
 #else
         "lsl	%[lo], %[lo], r3\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "lsrs	r5, r5, #1\n\t"
 #else
         "lsr	r5, r5, #1\n\t"
 #endif
-#if defined(WOLFSSL_KEIL)
+#if defined(CI_KEIL)
         "orrs	%[hi], %[hi], r5\n\t"
 #elif defined(__clang__)
         "orrs	%[hi], r5\n\t"
@@ -2978,12 +2978,12 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
 #endif
 
         "movs   r3, #0\n\t"
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "lsrs   r5, %[d], #1\n\t"
 #else
         "lsr    r5, %[d], #1\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "adds   r5, r5, #1\n\t"
 #else
         "add    r5, r5, #1\n\t"
@@ -2992,36 +2992,36 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
         "mov    r9, %[hi]\n\t"
         /* Do top 32 */
         "movs   r6, r5\n\t"
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "subs   r6, r6, %[hi]\n\t"
 #else
         "sub    r6, r6, %[hi]\n\t"
 #endif
-#ifdef WOLFSSL_KEIL
+#ifdef CI_KEIL
         "sbcs   r6, r6, r6\n\t"
 #elif defined(__clang__)
         "sbcs   r6, r6\n\t"
 #else
         "sbc    r6, r6\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "adds   r3, r3, r3\n\t"
 #else
         "add    r3, r3, r3\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "subs   r3, r3, r6\n\t"
 #else
         "sub    r3, r3, r6\n\t"
 #endif
-#ifdef WOLFSSL_KEIL
+#ifdef CI_KEIL
         "ands   r6, r6, r5\n\t"
 #elif defined(__clang__)
         "ands   r6, r5\n\t"
 #else
         "and    r6, r5\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "subs   %[hi], %[hi], r6\n\t"
 #else
         "sub    %[hi], %[hi], r6\n\t"
@@ -3029,12 +3029,12 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
         "movs   r4, #29\n\t"
         "\n"
     "L_sp_div_word_loop%=:\n\t"
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "lsls   %[lo], %[lo], #1\n\t"
 #else
         "lsl    %[lo], %[lo], #1\n\t"
 #endif
-#ifdef WOLFSSL_KEIL
+#ifdef CI_KEIL
         "adcs   %[hi], %[hi], %[hi]\n\t"
 #elif defined(__clang__)
         "adcs   %[hi], %[hi]\n\t"
@@ -3042,53 +3042,53 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
         "adc    %[hi], %[hi]\n\t"
 #endif
         "movs   r6, r5\n\t"
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "subs   r6, r6, %[hi]\n\t"
 #else
         "sub    r6, r6, %[hi]\n\t"
 #endif
-#ifdef WOLFSSL_KEIL
+#ifdef CI_KEIL
         "sbcs   r6, r6, r6\n\t"
 #elif defined(__clang__)
         "sbcs   r6, r6\n\t"
 #else
         "sbc    r6, r6\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "adds   r3, r3, r3\n\t"
 #else
         "add    r3, r3, r3\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "subs   r3, r3, r6\n\t"
 #else
         "sub    r3, r3, r6\n\t"
 #endif
-#ifdef WOLFSSL_KEIL
+#ifdef CI_KEIL
         "ands   r6, r6, r5\n\t"
 #elif defined(__clang__)
         "ands   r6, r5\n\t"
 #else
         "and    r6, r5\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "subs   %[hi], %[hi], r6\n\t"
 #else
         "sub    %[hi], %[hi], r6\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "subs   r4, r4, #1\n\t"
 #else
         "sub    r4, r4, #1\n\t"
 #endif
         "bpl    L_sp_div_word_loop%=\n\t"
         "movs   r7, #0\n\t"
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "adds   r3, r3, r3\n\t"
 #else
         "add    r3, r3, r3\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "adds   r3, r3, #1\n\t"
 #else
         "add    r3, r3, #1\n\t"
@@ -3096,88 +3096,88 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
         /* r * d - Start */
         "uxth   %[hi], r3\n\t"
         "uxth   r4, %[d]\n\t"
-#ifdef WOLFSSL_KEIL
+#ifdef CI_KEIL
         "muls   r4, %[hi], r4\n\t"
 #elif defined(__clang__)
         "muls   r4, %[hi]\n\t"
 #else
         "mul    r4, %[hi]\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "lsrs   r6, %[d], #16\n\t"
 #else
         "lsr    r6, %[d], #16\n\t"
 #endif
-#ifdef WOLFSSL_KEIL
+#ifdef CI_KEIL
         "muls   %[hi], r6, %[hi]\n\t"
 #elif defined(__clang__)
         "muls   %[hi], r6\n\t"
 #else
         "mul    %[hi], r6\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "lsrs   r5, %[hi], #16\n\t"
 #else
         "lsr    r5, %[hi], #16\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "lsls   %[hi], %[hi], #16\n\t"
 #else
         "lsl    %[hi], %[hi], #16\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "adds   r4, r4, %[hi]\n\t"
 #else
         "add    r4, r4, %[hi]\n\t"
 #endif
-#ifdef WOLFSSL_KEIL
+#ifdef CI_KEIL
         "adcs   r5, r5, r7\n\t"
 #elif defined(__clang__)
         "adcs   r5, r7\n\t"
 #else
         "adc    r5, r7\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "lsrs   %[hi], r3, #16\n\t"
 #else
         "lsr    %[hi], r3, #16\n\t"
 #endif
-#ifdef WOLFSSL_KEIL
+#ifdef CI_KEIL
         "muls   r6, %[hi], r6\n\t"
 #elif defined(__clang__)
         "muls   r6, %[hi]\n\t"
 #else
         "mul    r6, %[hi]\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "adds   r5, r5, r6\n\t"
 #else
         "add    r5, r5, r6\n\t"
 #endif
         "uxth   r6, %[d]\n\t"
-#ifdef WOLFSSL_KEIL
+#ifdef CI_KEIL
         "muls   %[hi], r6, %[hi]\n\t"
 #elif defined(__clang__)
         "muls   %[hi], r6\n\t"
 #else
         "mul    %[hi], r6\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "lsrs   r6, %[hi], #16\n\t"
 #else
         "lsr    r6, %[hi], #16\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "lsls   %[hi], %[hi], #16\n\t"
 #else
         "lsl    %[hi], %[hi], #16\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "adds   r4, r4, %[hi]\n\t"
 #else
         "add    r4, r4, %[hi]\n\t"
 #endif
-#ifdef WOLFSSL_KEIL
+#ifdef CI_KEIL
         "adcs   r5, r5, r6\n\t"
 #elif defined(__clang__)
         "adcs   r5, r6\n\t"
@@ -3186,14 +3186,14 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
 #endif
         /* r * d - Done */
         "mov    %[hi], r8\n\t"
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "subs   %[hi], %[hi], r4\n\t"
 #else
         "sub    %[hi], %[hi], r4\n\t"
 #endif
         "movs   r4, %[hi]\n\t"
         "mov    %[hi], r9\n\t"
-#ifdef WOLFSSL_KEIL
+#ifdef CI_KEIL
         "sbcs   %[hi], %[hi], r5\n\t"
 #elif defined(__clang__)
         "sbcs   %[hi], r5\n\t"
@@ -3201,7 +3201,7 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
         "sbc    %[hi], r5\n\t"
 #endif
         "movs   r5, %[hi]\n\t"
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "adds   r3, r3, r5\n\t"
 #else
         "add    r3, r3, r5\n\t"
@@ -3209,88 +3209,88 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
         /* r * d - Start */
         "uxth   %[hi], r3\n\t"
         "uxth   r4, %[d]\n\t"
-#ifdef WOLFSSL_KEIL
+#ifdef CI_KEIL
         "muls   r4, %[hi], r4\n\t"
 #elif defined(__clang__)
         "muls   r4, %[hi]\n\t"
 #else
         "mul    r4, %[hi]\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "lsrs   r6, %[d], #16\n\t"
 #else
         "lsr    r6, %[d], #16\n\t"
 #endif
-#ifdef WOLFSSL_KEIL
+#ifdef CI_KEIL
         "muls   %[hi], r6, %[hi]\n\t"
 #elif defined(__clang__)
         "muls   %[hi], r6\n\t"
 #else
         "mul    %[hi], r6\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "lsrs   r5, %[hi], #16\n\t"
 #else
         "lsr    r5, %[hi], #16\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "lsls   %[hi], %[hi], #16\n\t"
 #else
         "lsl    %[hi], %[hi], #16\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "adds   r4, r4, %[hi]\n\t"
 #else
         "add    r4, r4, %[hi]\n\t"
 #endif
-#ifdef WOLFSSL_KEIL
+#ifdef CI_KEIL
         "adcs   r5, r5, r7\n\t"
 #elif defined(__clang__)
         "adcs   r5, r7\n\t"
 #else
         "adc    r5, r7\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "lsrs   %[hi], r3, #16\n\t"
 #else
         "lsr    %[hi], r3, #16\n\t"
 #endif
-#ifdef WOLFSSL_KEIL
+#ifdef CI_KEIL
         "muls   r6, %[hi], r6\n\t"
 #elif defined(__clang__)
         "muls   r6, %[hi]\n\t"
 #else
         "mul    r6, %[hi]\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "adds   r5, r5, r6\n\t"
 #else
         "add    r5, r5, r6\n\t"
 #endif
         "uxth   r6, %[d]\n\t"
-#ifdef WOLFSSL_KEIL
+#ifdef CI_KEIL
         "muls   %[hi], r6, %[hi]\n\t"
 #elif defined(__clang__)
         "muls   %[hi], r6\n\t"
 #else
         "mul    %[hi], r6\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "lsrs   r6, %[hi], #16\n\t"
 #else
         "lsr    r6, %[hi], #16\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "lsls   %[hi], %[hi], #16\n\t"
 #else
         "lsl    %[hi], %[hi], #16\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "adds   r4, r4, %[hi]\n\t"
 #else
         "add    r4, r4, %[hi]\n\t"
 #endif
-#ifdef WOLFSSL_KEIL
+#ifdef CI_KEIL
         "adcs   r5, r5, r6\n\t"
 #elif defined(__clang__)
         "adcs   r5, r6\n\t"
@@ -3300,7 +3300,7 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
         /* r * d - Done */
         "mov    %[hi], r8\n\t"
         "mov    r6, r9\n\t"
-#ifdef WOLFSSL_KEIL
+#ifdef CI_KEIL
         "subs   r4, %[hi], r4\n\t"
 #else
 #ifdef __clang__
@@ -3309,7 +3309,7 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
         "sub    r4, %[hi], r4\n\t"
 #endif
 #endif
-#ifdef WOLFSSL_KEIL
+#ifdef CI_KEIL
         "sbcs   r6, r6, r5\n\t"
 #elif defined(__clang__)
         "sbcs   r6, r5\n\t"
@@ -3317,7 +3317,7 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
         "sbc    r6, r5\n\t"
 #endif
         "movs   r5, r6\n\t"
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "adds   r3, r3, r5\n\t"
 #else
         "add    r3, r3, r5\n\t"
@@ -3325,88 +3325,88 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
         /* r * d - Start */
         "uxth   %[hi], r3\n\t"
         "uxth   r4, %[d]\n\t"
-#ifdef WOLFSSL_KEIL
+#ifdef CI_KEIL
         "muls   r4, %[hi], r4\n\t"
 #elif defined(__clang__)
         "muls   r4, %[hi]\n\t"
 #else
         "mul    r4, %[hi]\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "lsrs   r6, %[d], #16\n\t"
 #else
         "lsr    r6, %[d], #16\n\t"
 #endif
-#ifdef WOLFSSL_KEIL
+#ifdef CI_KEIL
         "muls   %[hi], r6, %[hi]\n\t"
 #elif defined(__clang__)
         "muls   %[hi], r6\n\t"
 #else
         "mul    %[hi], r6\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "lsrs   r5, %[hi], #16\n\t"
 #else
         "lsr    r5, %[hi], #16\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "lsls   %[hi], %[hi], #16\n\t"
 #else
         "lsl    %[hi], %[hi], #16\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "adds   r4, r4, %[hi]\n\t"
 #else
         "add    r4, r4, %[hi]\n\t"
 #endif
-#ifdef WOLFSSL_KEIL
+#ifdef CI_KEIL
         "adcs   r5, r5, r7\n\t"
 #elif defined(__clang__)
         "adcs   r5, r7\n\t"
 #else
         "adc    r5, r7\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "lsrs   %[hi], r3, #16\n\t"
 #else
         "lsr    %[hi], r3, #16\n\t"
 #endif
-#ifdef WOLFSSL_KEIL
+#ifdef CI_KEIL
         "muls   r6, %[hi], r6\n\t"
 #elif defined(__clang__)
         "muls   r6, %[hi]\n\t"
 #else
         "mul    r6, %[hi]\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "adds   r5, r5, r6\n\t"
 #else
         "add    r5, r5, r6\n\t"
 #endif
         "uxth   r6, %[d]\n\t"
-#ifdef WOLFSSL_KEIL
+#ifdef CI_KEIL
         "muls   %[hi], r6, %[hi]\n\t"
 #elif defined(__clang__)
         "muls   %[hi], r6\n\t"
 #else
         "mul    %[hi], r6\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "lsrs   r6, %[hi], #16\n\t"
 #else
         "lsr    r6, %[hi], #16\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "lsls   %[hi], %[hi], #16\n\t"
 #else
         "lsl    %[hi], %[hi], #16\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "adds   r4, r4, %[hi]\n\t"
 #else
         "add    r4, r4, %[hi]\n\t"
 #endif
-#ifdef WOLFSSL_KEIL
+#ifdef CI_KEIL
         "adcs   r5, r5, r6\n\t"
 #elif defined(__clang__)
         "adcs   r5, r6\n\t"
@@ -3416,7 +3416,7 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
         /* r * d - Done */
         "mov    %[hi], r8\n\t"
         "mov    r6, r9\n\t"
-#ifdef WOLFSSL_KEIL
+#ifdef CI_KEIL
         "subs   r4, %[hi], r4\n\t"
 #else
 #ifdef __clang__
@@ -3425,7 +3425,7 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
         "sub    r4, %[hi], r4\n\t"
 #endif
 #endif
-#ifdef WOLFSSL_KEIL
+#ifdef CI_KEIL
         "sbcs   r6, r6, r5\n\t"
 #elif defined(__clang__)
         "sbcs   r6, r5\n\t"
@@ -3433,25 +3433,25 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
         "sbc    r6, r5\n\t"
 #endif
         "movs   r5, r6\n\t"
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "adds   r3, r3, r5\n\t"
 #else
         "add    r3, r3, r5\n\t"
 #endif
         "movs   r6, %[d]\n\t"
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "subs   r6, r6, r4\n\t"
 #else
         "sub    r6, r6, r4\n\t"
 #endif
-#ifdef WOLFSSL_KEIL
+#ifdef CI_KEIL
         "sbcs   r6, r6, r6\n\t"
 #elif defined(__clang__)
         "sbcs   r6, r6\n\t"
 #else
         "sbc    r6, r6\n\t"
 #endif
-#if defined(__clang__) || defined(WOLFSSL_KEIL)
+#if defined(__clang__) || defined(CI_KEIL)
         "subs   r3, r3, r6\n\t"
 #else
         "sub    r3, r3, r6\n\t"
@@ -3465,13 +3465,13 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
 }
 
 #define SP_ASM_DIV_WORD
-#endif /* !WOLFSSL_SP_DIV_WORD_HALF */
+#endif /* !CI_SP_DIV_WORD_HALF */
 
 #define SP_INT_ASM_AVAILABLE
 
-    #endif /* WOLFSSL_SP_ARM_THUMB && SP_WORD_SIZE == 32 */
+    #endif /* CI_SP_ARM_THUMB && SP_WORD_SIZE == 32 */
 
-    #if defined(WOLFSSL_SP_PPC64) && SP_WORD_SIZE == 64
+    #if defined(CI_SP_PPC64) && SP_WORD_SIZE == 64
 /*
  * CPU: PPC64
  */
@@ -3624,9 +3624,9 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
 
 #define SP_INT_ASM_AVAILABLE
 
-    #endif /* WOLFSSL_SP_PPC64 && SP_WORD_SIZE == 64 */
+    #endif /* CI_SP_PPC64 && SP_WORD_SIZE == 64 */
 
-    #if defined(WOLFSSL_SP_PPC) && SP_WORD_SIZE == 32
+    #if defined(CI_SP_PPC) && SP_WORD_SIZE == 32
 /*
  * CPU: PPC 32-bit
  */
@@ -3777,9 +3777,9 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
 
 #define SP_INT_ASM_AVAILABLE
 
-    #endif /* WOLFSSL_SP_PPC && SP_WORD_SIZE == 64 */
+    #endif /* CI_SP_PPC && SP_WORD_SIZE == 64 */
 
-    #if defined(WOLFSSL_SP_MIPS64) && SP_WORD_SIZE == 64
+    #if defined(CI_SP_MIPS64) && SP_WORD_SIZE == 64
 /*
  * CPU: MIPS 64-bit
  */
@@ -3978,9 +3978,9 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
 
 #define SP_INT_ASM_AVAILABLE
 
-    #endif /* WOLFSSL_SP_MIPS64 && SP_WORD_SIZE == 64 */
+    #endif /* CI_SP_MIPS64 && SP_WORD_SIZE == 64 */
 
-    #if defined(WOLFSSL_SP_MIPS) && SP_WORD_SIZE == 32
+    #if defined(CI_SP_MIPS) && SP_WORD_SIZE == 32
 /*
  * CPU: MIPS 32-bit
  */
@@ -4179,9 +4179,9 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
 
 #define SP_INT_ASM_AVAILABLE
 
-    #endif /* WOLFSSL_SP_MIPS && SP_WORD_SIZE == 32 */
+    #endif /* CI_SP_MIPS && SP_WORD_SIZE == 32 */
 
-    #if defined(WOLFSSL_SP_RISCV64) && SP_WORD_SIZE == 64
+    #if defined(CI_SP_RISCV64) && SP_WORD_SIZE == 64
 /*
  * CPU: RISCV 64-bit
  */
@@ -4371,9 +4371,9 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
 
 #define SP_INT_ASM_AVAILABLE
 
-    #endif /* WOLFSSL_SP_RISCV64 && SP_WORD_SIZE == 64 */
+    #endif /* CI_SP_RISCV64 && SP_WORD_SIZE == 64 */
 
-    #if defined(WOLFSSL_SP_RISCV32) && SP_WORD_SIZE == 32
+    #if defined(CI_SP_RISCV32) && SP_WORD_SIZE == 32
 /*
  * CPU: RISCV 32-bit
  */
@@ -4563,9 +4563,9 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
 
 #define SP_INT_ASM_AVAILABLE
 
-    #endif /* WOLFSSL_SP_RISCV32 && SP_WORD_SIZE == 32 */
+    #endif /* CI_SP_RISCV32 && SP_WORD_SIZE == 32 */
 
-    #if defined(WOLFSSL_SP_S390X) && SP_WORD_SIZE == 64
+    #if defined(CI_SP_S390X) && SP_WORD_SIZE == 64
 /*
  * CPU: Intel s390x
  */
@@ -4721,7 +4721,7 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
 
 #define SP_INT_ASM_AVAILABLE
 
-    #endif /* WOLFSSL_SP_S390X && SP_WORD_SIZE == 64 */
+    #endif /* CI_SP_S390X && SP_WORD_SIZE == 64 */
 
 #ifdef SP_INT_ASM_AVAILABLE
     #ifndef SP_INT_NO_ASM
@@ -4735,13 +4735,13 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
     #endif /* SP_ASM_ADDC_REG */
 #endif /* SQR_MUL_ASM */
 
-#endif /* !WOLFSSL_NO_ASM */
+#endif /* !CI_NO_ASM */
 
 
-#if (!defined(NO_RSA) && !defined(WOLFSSL_RSA_PUBLIC_ONLY)) || \
+#if (!defined(NO_RSA) && !defined(CI_RSA_PUBLIC_ONLY)) || \
     !defined(NO_DSA) || !defined(NO_DH) || \
     (defined(HAVE_ECC) && defined(HAVE_COMP_KEY)) || defined(OPENSSL_EXTRA) || \
-    (defined(WOLFSSL_SP_MATH_ALL) && !defined(WOLFSSL_RSA_PUBLIC_ONLY))
+    (defined(CI_SP_MATH_ALL) && !defined(CI_RSA_PUBLIC_ONLY))
 #ifndef WC_NO_CACHE_RESISTANT
     /* Mask of address for constant time operations. */
     const size_t sp_off_on_addr[2] =
@@ -4753,80 +4753,80 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
 #endif
 
 
-#if defined(WOLFSSL_HAVE_SP_DH) || defined(WOLFSSL_HAVE_SP_RSA)
+#if defined(CI_HAVE_SP_DH) || defined(CI_HAVE_SP_RSA)
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 /* Modular exponentiation implementations using Single Precision. */
-WOLFSSL_LOCAL int sp_ModExp_1024(sp_int* base, sp_int* exp, sp_int* mod,
+CI_LOCAL int sp_ModExp_1024(sp_int* base, sp_int* exp, sp_int* mod,
     sp_int* res);
-WOLFSSL_LOCAL int sp_ModExp_1536(sp_int* base, sp_int* exp, sp_int* mod,
+CI_LOCAL int sp_ModExp_1536(sp_int* base, sp_int* exp, sp_int* mod,
     sp_int* res);
-WOLFSSL_LOCAL int sp_ModExp_2048(sp_int* base, sp_int* exp, sp_int* mod,
+CI_LOCAL int sp_ModExp_2048(sp_int* base, sp_int* exp, sp_int* mod,
     sp_int* res);
-WOLFSSL_LOCAL int sp_ModExp_3072(sp_int* base, sp_int* exp, sp_int* mod,
+CI_LOCAL int sp_ModExp_3072(sp_int* base, sp_int* exp, sp_int* mod,
     sp_int* res);
-WOLFSSL_LOCAL int sp_ModExp_4096(sp_int* base, sp_int* exp, sp_int* mod,
+CI_LOCAL int sp_ModExp_4096(sp_int* base, sp_int* exp, sp_int* mod,
     sp_int* res);
 
 #ifdef __cplusplus
 } /* extern "C" */
 #endif
 
-#endif /* WOLFSSL_HAVE_SP_DH || WOLFSSL_HAVE_SP_RSA */
+#endif /* CI_HAVE_SP_DH || CI_HAVE_SP_RSA */
 
 
-#if defined(WOLFSSL_SP_MATH_ALL) || defined(WOLFSSL_HAVE_SP_DH) || \
+#if defined(CI_SP_MATH_ALL) || defined(CI_HAVE_SP_DH) || \
     defined(OPENSSL_ALL)
 static int _sp_mont_red(sp_int* a, const sp_int* m, sp_int_digit mp, int ct);
 #endif
-#if defined(WOLFSSL_SP_MATH_ALL) || defined(WOLFSSL_HAVE_SP_DH) || \
+#if defined(CI_SP_MATH_ALL) || defined(CI_HAVE_SP_DH) || \
     defined(WOLFCRYPT_HAVE_ECCSI) || defined(WOLFCRYPT_HAVE_SAKKE) || \
     defined(OPENSSL_ALL)
 static void _sp_mont_setup(const sp_int* m, sp_int_digit* rho);
 #endif
 
 /* Determine when mp_add_d is required. */
-#if !defined(NO_PWDBASED) || defined(WOLFSSL_KEY_GEN) || !defined(NO_DH) || \
+#if !defined(NO_PWDBASED) || defined(CI_KEY_GEN) || !defined(NO_DH) || \
     !defined(NO_DSA) || defined(HAVE_ECC) || \
-    (!defined(NO_RSA) && !defined(WOLFSSL_RSA_VERIFY_ONLY)) || \
+    (!defined(NO_RSA) && !defined(CI_RSA_VERIFY_ONLY)) || \
     defined(OPENSSL_EXTRA)
-#define WOLFSSL_SP_ADD_D
+#define CI_SP_ADD_D
 #endif
 /* Determine when mp_sub_d is required. */
-#if (!defined(NO_RSA) && !defined(WOLFSSL_RSA_VERIFY_ONLY)) || \
+#if (!defined(NO_RSA) && !defined(CI_RSA_VERIFY_ONLY)) || \
     !defined(NO_DH) || defined(HAVE_ECC) || !defined(NO_DSA)
-#define WOLFSSL_SP_SUB_D
+#define CI_SP_SUB_D
 #endif
 /* Determine when mp_read_radix with a radix of 10 is required. */
-#if (defined(WOLFSSL_SP_MATH_ALL) && !defined(NO_RSA) && \
-    !defined(WOLFSSL_RSA_VERIFY_ONLY)) || defined(HAVE_ECC) || \
+#if (defined(CI_SP_MATH_ALL) && !defined(NO_RSA) && \
+    !defined(CI_RSA_VERIFY_ONLY)) || defined(HAVE_ECC) || \
     !defined(NO_DSA) || defined(OPENSSL_EXTRA)
-#define WOLFSSL_SP_READ_RADIX_16
+#define CI_SP_READ_RADIX_16
 #endif
 /* Determine when mp_read_radix with a radix of 10 is required. */
-#if defined(WOLFSSL_SP_MATH_ALL) && !defined(NO_RSA) && \
-    !defined(WOLFSSL_RSA_VERIFY_ONLY)
-#define WOLFSSL_SP_READ_RADIX_10
+#if defined(CI_SP_MATH_ALL) && !defined(NO_RSA) && \
+    !defined(CI_RSA_VERIFY_ONLY)
+#define CI_SP_READ_RADIX_10
 #endif
 /* Determine when mp_invmod is required. */
 #if defined(HAVE_ECC) || !defined(NO_DSA) || defined(OPENSSL_EXTRA) || \
-    (!defined(NO_RSA) && !defined(WOLFSSL_RSA_VERIFY_ONLY) && \
-     !defined(WOLFSSL_RSA_PUBLIC_ONLY))
-#define WOLFSSL_SP_INVMOD
+    (!defined(NO_RSA) && !defined(CI_RSA_VERIFY_ONLY) && \
+     !defined(CI_RSA_PUBLIC_ONLY))
+#define CI_SP_INVMOD
 #endif
 /* Determine when mp_invmod_mont_ct is required. */
-#if defined(WOLFSSL_SP_MATH_ALL) && defined(HAVE_ECC)
-#define WOLFSSL_SP_INVMOD_MONT_CT
+#if defined(CI_SP_MATH_ALL) && defined(HAVE_ECC)
+#define CI_SP_INVMOD_MONT_CT
 #endif
 
 /* Determine when mp_prime_gen is required. */
-#if (defined(WOLFSSL_SP_MATH_ALL) && !defined(WOLFSSL_RSA_VERIFY_ONLY) && \
-    !defined(WOLFSSL_RSA_PUBLIC_ONLY)) || !defined(NO_DH) || \
-    (!defined(NO_RSA) && defined(WOLFSSL_KEY_GEN))
-#define WOLFSSL_SP_PRIME_GEN
+#if (defined(CI_SP_MATH_ALL) && !defined(CI_RSA_VERIFY_ONLY) && \
+    !defined(CI_RSA_PUBLIC_ONLY)) || !defined(NO_DH) || \
+    (!defined(NO_RSA) && defined(CI_KEY_GEN))
+#define CI_SP_PRIME_GEN
 #endif
 
 /* Set the multi-precision number to zero.
@@ -4841,7 +4841,7 @@ static void _sp_zero(sp_int* a)
 
     am->used = 0;
     am->dp[0] = 0;
-#ifdef WOLFSSL_SP_INT_NEGATIVE
+#ifdef CI_SP_INT_NEGATIVE
     am->sign = MP_ZPOS;
 #endif
 }
@@ -4911,7 +4911,7 @@ int sp_init(sp_int* a)
     return err;
 }
 
-#if !defined(WOLFSSL_RSA_PUBLIC_ONLY) || !defined(NO_DH) || defined(HAVE_ECC)
+#if !defined(CI_RSA_PUBLIC_ONLY) || !defined(NO_DH) || defined(HAVE_ECC)
 /* Initialize up to six multi-precision numbers to be zero.
  *
  * @param  [out]  n1  SP integer.
@@ -4948,7 +4948,7 @@ int sp_init_multi(sp_int* n1, sp_int* n2, sp_int* n3, sp_int* n4, sp_int* n5,
 
     return MP_OKAY;
 }
-#endif /* !WOLFSSL_RSA_PUBLIC_ONLY || !NO_DH || HAVE_ECC */
+#endif /* !CI_RSA_PUBLIC_ONLY || !NO_DH || HAVE_ECC */
 
 /* Free the memory allocated in the multi-precision number.
  *
@@ -4963,7 +4963,7 @@ void sp_free(sp_int* a)
     }
 }
 
-#if (!defined(NO_RSA) && !defined(WOLFSSL_RSA_VERIFY_ONLY)) || \
+#if (!defined(NO_RSA) && !defined(CI_RSA_VERIFY_ONLY)) || \
     !defined(NO_DH) || defined(HAVE_ECC)
 /* Grow multi-precision number to be able to hold l digits.
  * This function does nothing as the number of digits is fixed.
@@ -4997,9 +4997,9 @@ int sp_grow(sp_int* a, int l)
 
     return err;
 }
-#endif /* (!NO_RSA && !WOLFSSL_RSA_VERIFY_ONLY) || !NO_DH || HAVE_ECC */
+#endif /* (!NO_RSA && !CI_RSA_VERIFY_ONLY) || !NO_DH || HAVE_ECC */
 
-#if (!defined(NO_RSA) && !defined(WOLFSSL_RSA_VERIFY_ONLY)) || \
+#if (!defined(NO_RSA) && !defined(CI_RSA_VERIFY_ONLY)) || \
     defined(HAVE_ECC)
 /* Set the multi-precision number to zero.
  *
@@ -5012,7 +5012,7 @@ void sp_zero(sp_int* a)
         _sp_zero(a);
     }
 }
-#endif /* (!NO_RSA && !WOLFSSL_RSA_VERIFY_ONLY) || HAVE_ECC */
+#endif /* (!NO_RSA && !CI_RSA_VERIFY_ONLY) || HAVE_ECC */
 
 /* Clear the data from the multi-precision number, set to zero and free.
  *
@@ -5035,7 +5035,7 @@ void sp_clear(sp_int* a)
 }
 
 #if !defined(NO_RSA) || !defined(NO_DH) || defined(HAVE_ECC) || \
-    !defined(NO_DSA) || defined(WOLFSSL_SP_PRIME_GEN)
+    !defined(NO_DSA) || defined(CI_SP_PRIME_GEN)
 /* Ensure the data in the multi-precision number is zeroed.
  *
  * Use when security sensitive data needs to be wiped.
@@ -5058,10 +5058,10 @@ void sp_forcezero(sp_int* a)
         sp_free(a);
     }
 }
-#endif /* !WOLFSSL_RSA_VERIFY_ONLY || !NO_DH || HAVE_ECC */
+#endif /* !CI_RSA_VERIFY_ONLY || !NO_DH || HAVE_ECC */
 
-#if defined(WOLFSSL_SP_MATH_ALL) || !defined(NO_DH) || defined(HAVE_ECC) || \
-    !defined(NO_RSA) || defined(WOLFSSL_KEY_GEN) || defined(HAVE_COMP_KEY)
+#if defined(CI_SP_MATH_ALL) || !defined(NO_DH) || defined(HAVE_ECC) || \
+    !defined(NO_RSA) || defined(CI_KEY_GEN) || defined(HAVE_COMP_KEY)
 /* Copy value of multi-precision number a into r.
  *
  * @param  [in]   a  SP integer - source.
@@ -5078,7 +5078,7 @@ static void _sp_copy(const sp_int* a, sp_int* r)
     }
     /* Set number of used words in result. */
     r->used = a->used;
-#ifdef WOLFSSL_SP_INT_NEGATIVE
+#ifdef CI_SP_INT_NEGATIVE
     /* Set sign of result. */
     r->sign = a->sign;
 #endif
@@ -5114,8 +5114,8 @@ int sp_copy(const sp_int* a, sp_int* r)
 }
 #endif
 
-#if ((defined(WOLFSSL_SP_MATH_ALL) && ((!defined(WOLFSSL_RSA_VERIFY_ONLY) && \
-      !defined(WOLFSSL_RSA_PUBLIC_ONLY)) || !defined(NO_DH))) || \
+#if ((defined(CI_SP_MATH_ALL) && ((!defined(CI_RSA_VERIFY_ONLY) && \
+      !defined(CI_RSA_PUBLIC_ONLY)) || !defined(NO_DH))) || \
      defined(OPENSSL_ALL)) && defined(WC_PROTECT_ENCRYPTED_MEM)
 
 /* Copy 2 numbers into two results based on y. Copy a fixed number of digits.
@@ -5148,7 +5148,7 @@ static void _sp_copy_2_ct(const sp_int* a1, const sp_int* a2, sp_int* r1,
                (a2->used & ((int)wc_off_on_addr[y^1]));
     r2->used = (a1->used & ((int)wc_off_on_addr[y^1])) +
                (a2->used & ((int)wc_off_on_addr[y  ]));
-#ifdef WOLFSSL_SP_INT_NEGATIVE
+#ifdef CI_SP_INT_NEGATIVE
     /* Copy sign. */
     r1->sign = (a1->sign & ((int)wc_off_on_addr[y  ])) +
                (a2->sign & ((int)wc_off_on_addr[y^1]));
@@ -5159,7 +5159,7 @@ static void _sp_copy_2_ct(const sp_int* a1, const sp_int* a2, sp_int* r1,
 
 #endif
 
-#if defined(WOLFSSL_SP_MATH_ALL) || (defined(HAVE_ECC) && defined(FP_ECC))
+#if defined(CI_SP_MATH_ALL) || (defined(HAVE_ECC) && defined(FP_ECC))
 /* Initializes r and copies in value from a.
  *
  * @param  [out]  r  SP integer - destination.
@@ -5180,9 +5180,9 @@ int sp_init_copy(sp_int* r, const sp_int* a)
 
     return err;
 }
-#endif /* WOLFSSL_SP_MATH_ALL || (HAVE_ECC && FP_ECC) */
+#endif /* CI_SP_MATH_ALL || (HAVE_ECC && FP_ECC) */
 
-#if (defined(WOLFSSL_SP_MATH_ALL) && !defined(WOLFSSL_RSA_VERIFY_ONLY)) || \
+#if (defined(CI_SP_MATH_ALL) && !defined(CI_RSA_VERIFY_ONLY)) || \
     !defined(NO_DH) || !defined(NO_DSA)
 /* Exchange the values in a and b.
  *
@@ -5232,7 +5232,7 @@ int sp_exch(sp_int* a, sp_int* b)
 
     return err;
 }
-#endif /* (WOLFSSL_SP_MATH_ALL && !WOLFSSL_RSA_VERIFY_ONLY) || !NO_DH ||
+#endif /* (CI_SP_MATH_ALL && !CI_RSA_VERIFY_ONLY) || !NO_DH ||
         * !NO_DSA */
 
 #if defined(HAVE_ECC) && defined(ECC_TIMING_RESISTANT) && \
@@ -5254,7 +5254,7 @@ int sp_cond_swap_ct_ex(sp_int* a, sp_int* b, int cnt, int swap, sp_int* t)
 
     /* XOR other fields in sp_int into temp - mask set when swapping. */
     t->used = (a->used ^ b->used) & (unsigned int)mask;
-#ifdef WOLFSSL_SP_INT_NEGATIVE
+#ifdef CI_SP_INT_NEGATIVE
     t->sign = (a->sign ^ b->sign) & (unsigned int)mask;
 #endif
 
@@ -5265,7 +5265,7 @@ int sp_cond_swap_ct_ex(sp_int* a, sp_int* b, int cnt, int swap, sp_int* t)
 
     /* XOR temporary - when mask set then result will be b. */
     a->used ^= t->used;
-#ifdef WOLFSSL_SP_INT_NEGATIVE
+#ifdef CI_SP_INT_NEGATIVE
     a->sign ^= t->sign;
 #endif
     for (i = 0; i < (unsigned int)cnt; i++) {
@@ -5274,7 +5274,7 @@ int sp_cond_swap_ct_ex(sp_int* a, sp_int* b, int cnt, int swap, sp_int* t)
 
     /* XOR temporary - when mask set then result will be a. */
     b->used ^= t->used;
-#ifdef WOLFSSL_SP_INT_NEGATIVE
+#ifdef CI_SP_INT_NEGATIVE
     b->sign ^= b->sign;
 #endif
     for (i = 0; i < (unsigned int)cnt; i++) {
@@ -5310,7 +5310,7 @@ int sp_cond_swap_ct(sp_int* a, sp_int* b, int cnt, int swap)
 }
 #endif /* HAVE_ECC && ECC_TIMING_RESISTANT && !WC_NO_CACHE_RESISTANT */
 
-#ifdef WOLFSSL_SP_INT_NEGATIVE
+#ifdef CI_SP_INT_NEGATIVE
 /* Calculate the absolute value of the multi-precision number.
  *
  * @param  [in]   a  SP integer to calculate absolute value of.
@@ -5331,10 +5331,10 @@ int sp_abs(const sp_int* a, sp_int* r)
 
     return err;
 }
-#endif /* WOLFSSL_SP_INT_NEGATIVE */
+#endif /* CI_SP_INT_NEGATIVE */
 
-#if defined(WOLFSSL_SP_MATH_ALL) || !defined(NO_DH) || defined(HAVE_ECC) || \
-    (!defined(NO_RSA) && !defined(WOLFSSL_RSA_VERIFY_ONLY))
+#if defined(CI_SP_MATH_ALL) || !defined(NO_DH) || defined(HAVE_ECC) || \
+    (!defined(NO_RSA) && !defined(CI_RSA_VERIFY_ONLY))
 /* Compare absolute value of two multi-precision numbers.
  *
  * @param [in] a  SP integer.
@@ -5378,7 +5378,7 @@ static int _sp_cmp_abs(const sp_int* a, const sp_int* b)
 }
 #endif
 
-#if defined(WOLFSSL_SP_MATH_ALL) && !defined(WOLFSSL_RSA_PUBLIC_ONLY)
+#if defined(CI_SP_MATH_ALL) && !defined(CI_RSA_PUBLIC_ONLY)
 /* Compare absolute value of two multi-precision numbers.
  *
  * Pointers are compared such that NULL is less than not NULL.
@@ -5416,10 +5416,10 @@ int sp_cmp_mag(const sp_int* a, const sp_int* b)
 }
 #endif
 
-#if defined(WOLFSSL_SP_MATH_ALL) || defined(HAVE_ECC) || !defined(NO_DSA) || \
+#if defined(CI_SP_MATH_ALL) || defined(HAVE_ECC) || !defined(NO_DSA) || \
     defined(OPENSSL_EXTRA) || !defined(NO_DH) || \
-    (!defined(NO_RSA) && (!defined(WOLFSSL_RSA_VERIFY_ONLY) || \
-     defined(WOLFSSL_KEY_GEN)))
+    (!defined(NO_RSA) && (!defined(CI_RSA_VERIFY_ONLY) || \
+     defined(CI_KEY_GEN)))
 /* Compare two multi-precision numbers.
  *
  * Assumes a and b are not NULL.
@@ -5435,7 +5435,7 @@ static int _sp_cmp(const sp_int* a, const sp_int* b)
 {
     int ret;
 
-#ifdef WOLFSSL_SP_INT_NEGATIVE
+#ifdef CI_SP_INT_NEGATIVE
     /* Check sign first. */
     if (a->sign > b->sign) {
         ret = MP_LT;
@@ -5447,7 +5447,7 @@ static int _sp_cmp(const sp_int* a, const sp_int* b)
 #endif
         /* Compare values. */
         ret = _sp_cmp_abs(a, b);
-#ifdef WOLFSSL_SP_INT_NEGATIVE
+#ifdef CI_SP_INT_NEGATIVE
         if (a->sign == MP_NEG) {
             /* MP_GT = 1, MP_LT = -1, MP_EQ = 0
              * Swapping MP_GT and MP_LT results.
@@ -5461,9 +5461,9 @@ static int _sp_cmp(const sp_int* a, const sp_int* b)
 }
 #endif
 
-#if (!defined(NO_RSA) && !defined(WOLFSSL_RSA_VERIFY_ONLY)) || \
+#if (!defined(NO_RSA) && !defined(CI_RSA_VERIFY_ONLY)) || \
     !defined(NO_DSA) || defined(HAVE_ECC) || !defined(NO_DH) || \
-    defined(WOLFSSL_SP_MATH_ALL)
+    defined(CI_SP_MATH_ALL)
 /* Compare two multi-precision numbers.
  *
  * Pointers are compared such that NULL is less than not NULL.
@@ -5502,7 +5502,7 @@ int sp_cmp(const sp_int* a, const sp_int* b)
 #endif
 
 #if defined(HAVE_ECC) && !defined(WC_NO_RNG) && \
-    defined(WOLFSSL_ECC_GEN_REJECT_SAMPLING)
+    defined(CI_ECC_GEN_REJECT_SAMPLING)
 /* Compare two multi-precision numbers in constant time.
  *
  * Assumes a and b are not NULL.
@@ -5573,14 +5573,14 @@ int sp_cmp_ct(const sp_int* a, const sp_int* b, unsigned int n)
 
     return ret;
 }
-#endif /* HAVE_ECC && !WC_NO_RNG && WOLFSSL_ECC_GEN_REJECT_SAMPLING */
+#endif /* HAVE_ECC && !WC_NO_RNG && CI_ECC_GEN_REJECT_SAMPLING */
 
 /*************************
  * Bit check/set functions
  *************************/
 
-#if (!defined(NO_RSA) && !defined(WOLFSSL_RSA_VERIFY_ONLY)) || \
-    ((defined(WOLFSSL_SP_MATH_ALL) || defined(WOLFSSL_SP_SM2)) && \
+#if (!defined(NO_RSA) && !defined(CI_RSA_VERIFY_ONLY)) || \
+    ((defined(CI_SP_MATH_ALL) || defined(CI_SP_SM2)) && \
      defined(HAVE_ECC)) || defined(OPENSSL_EXTRA)
 /* Check if a bit is set
  *
@@ -5609,8 +5609,8 @@ int sp_is_bit_set(const sp_int* a, unsigned int b)
 
     return ret;
 }
-#endif /* (!NO_RSA && !WOLFSSL_RSA_VERIFY_ONLY) ||
-        * (WOLFSSL_SP_MATH_ALL && HAVE_ECC) */
+#endif /* (!NO_RSA && !CI_RSA_VERIFY_ONLY) ||
+        * (CI_SP_MATH_ALL && HAVE_ECC) */
 
 /* Count the number of bits in the multi-precision number.
  *
@@ -5684,10 +5684,10 @@ int sp_count_bits(const sp_int* a)
     return n;
 }
 
-#if (defined(WOLFSSL_SP_MATH_ALL) && !defined(WOLFSSL_RSA_VERIFY_ONLY) && \
-    !defined(WOLFSSL_RSA_PUBLIC_ONLY)) || !defined(NO_DH) || \
+#if (defined(CI_SP_MATH_ALL) && !defined(CI_RSA_VERIFY_ONLY) && \
+    !defined(CI_RSA_PUBLIC_ONLY)) || !defined(NO_DH) || \
     (defined(HAVE_ECC) && defined(FP_ECC)) || \
-    (!defined(NO_RSA) && defined(WOLFSSL_KEY_GEN))
+    (!defined(NO_RSA) && defined(CI_KEY_GEN))
 
 /* Number of entries in array of number of least significant zero bits. */
 #define SP_LNZ_CNT      16
@@ -5739,10 +5739,10 @@ int sp_cnt_lsb(const sp_int* a)
 
     return (int)bc;
 }
-#endif /* WOLFSSL_SP_MATH_ALL || WOLFSSL_HAVE_SP_DH || (HAVE_ECC && FP_ECC) */
+#endif /* CI_SP_MATH_ALL || CI_HAVE_SP_DH || (HAVE_ECC && FP_ECC) */
 
-#if !defined(WOLFSSL_RSA_VERIFY_ONLY) || defined(WOLFSSL_ASN_TEMPLATE) || \
-    (defined(WOLFSSL_SP_MATH_ALL) && !defined(NO_ASN))
+#if !defined(CI_RSA_VERIFY_ONLY) || defined(CI_ASN_TEMPLATE) || \
+    (defined(CI_SP_MATH_ALL) && !defined(NO_ASN))
 /* Determine if the most significant byte of the encoded multi-precision number
  * has the top bit set.
  *
@@ -5774,10 +5774,10 @@ int sp_leading_bit(const sp_int* a)
 
     return bit;
 }
-#endif /* !WOLFSSL_RSA_VERIFY_ONLY */
+#endif /* !CI_RSA_VERIFY_ONLY */
 
-#if defined(WOLFSSL_SP_MATH_ALL) || defined(WOLFSSL_HAVE_SP_DH) || \
-    defined(HAVE_ECC) || defined(WOLFSSL_KEY_GEN) || defined(OPENSSL_EXTRA) || \
+#if defined(CI_SP_MATH_ALL) || defined(CI_HAVE_SP_DH) || \
+    defined(HAVE_ECC) || defined(CI_KEY_GEN) || defined(OPENSSL_EXTRA) || \
     !defined(NO_RSA)
 /* Set one bit of a: a |= 1 << i
  * The field 'used' is updated in a.
@@ -5819,11 +5819,11 @@ int sp_set_bit(sp_int* a, int i)
 
     return err;
 }
-#endif /* WOLFSSL_SP_MATH_ALL || WOLFSSL_HAVE_SP_DH || HAVE_ECC ||
-        * WOLFSSL_KEY_GEN || OPENSSL_EXTRA || !NO_RSA */
+#endif /* CI_SP_MATH_ALL || CI_HAVE_SP_DH || HAVE_ECC ||
+        * CI_KEY_GEN || OPENSSL_EXTRA || !NO_RSA */
 
-#if (defined(WOLFSSL_SP_MATH_ALL) && !defined(WOLFSSL_RSA_VERIFY_ONLY)) || \
-    defined(WOLFSSL_KEY_GEN) || !defined(NO_DH)
+#if (defined(CI_SP_MATH_ALL) && !defined(CI_RSA_VERIFY_ONLY)) || \
+    defined(CI_KEY_GEN) || !defined(NO_DH)
 /* Exponentiate 2 to the power of e: a = 2^e
  * This is done by setting the 'e'th bit.
  *
@@ -5849,14 +5849,14 @@ int sp_2expt(sp_int* a, int e)
 
     return err;
 }
-#endif /* (WOLFSSL_SP_MATH_ALL && !WOLFSSL_RSA_VERIFY_ONLY) ||
-        * WOLFSSL_KEY_GEN || !NO_DH */
+#endif /* (CI_SP_MATH_ALL && !CI_RSA_VERIFY_ONLY) ||
+        * CI_KEY_GEN || !NO_DH */
 
 /**********************
  * Digit/Long functions
  **********************/
 
-#if defined(WOLFSSL_SP_MATH_ALL) || !defined(NO_RSA) || !defined(NO_DH) || \
+#if defined(CI_SP_MATH_ALL) || !defined(NO_RSA) || !defined(NO_DH) || \
     defined(HAVE_ECC)
 /* Set the multi-precision number to be the value of the digit.
  *
@@ -5871,7 +5871,7 @@ static void _sp_set(sp_int* a, sp_int_digit d)
     am->dp[0] = d;
     /* d == 0 => used = 0, d > 0 => used = 1 */
     am->used = (d > 0);
-#ifdef WOLFSSL_SP_INT_NEGATIVE
+#ifdef CI_SP_INT_NEGATIVE
     am->sign = MP_ZPOS;
 #endif
 }
@@ -5900,7 +5900,7 @@ int sp_set(sp_int* a, sp_int_digit d)
 }
 #endif
 
-#if defined(WOLFSSL_SP_MATH_ALL) || !defined(NO_RSA) || defined(OPENSSL_EXTRA)
+#if defined(CI_SP_MATH_ALL) || !defined(NO_RSA) || defined(OPENSSL_EXTRA)
 /* Set a number into the multi-precision number.
  *
  * Number may be larger than the size of a digit.
@@ -5943,17 +5943,17 @@ int sp_set_int(sp_int* a, unsigned long n)
             }
         }
     #endif
-    #ifdef WOLFSSL_SP_INT_NEGATIVE
+    #ifdef CI_SP_INT_NEGATIVE
         a->sign = MP_ZPOS;
     #endif
     }
 
     return err;
 }
-#endif /* WOLFSSL_SP_MATH_ALL || !NO_RSA  */
+#endif /* CI_SP_MATH_ALL || !NO_RSA  */
 
-#if defined(WOLFSSL_SP_MATH_ALL) || \
-    (!defined(NO_RSA) && !defined(WOLFSSL_RSA_VERIFY_ONLY)) || \
+#if defined(CI_SP_MATH_ALL) || \
+    (!defined(NO_RSA) && !defined(CI_RSA_VERIFY_ONLY)) || \
     !defined(NO_DH) || defined(HAVE_ECC)
 /* Compare a one digit number with a multi-precision number.
  *
@@ -5975,7 +5975,7 @@ int sp_cmp_d(const sp_int* a, sp_int_digit d)
         ret = MP_LT;
     }
     else
-#ifdef WOLFSSL_SP_INT_NEGATIVE
+#ifdef CI_SP_INT_NEGATIVE
     /* Check sign first. */
     if (a->sign == MP_NEG) {
         ret = MP_LT;
@@ -6010,8 +6010,8 @@ int sp_cmp_d(const sp_int* a, sp_int_digit d)
 }
 #endif
 
-#if defined(WOLFSSL_SP_ADD_D) || (defined(WOLFSSL_SP_INT_NEGATIVE) && \
-    defined(WOLFSSL_SP_SUB_D)) || defined(WOLFSSL_SP_READ_RADIX_10)
+#if defined(CI_SP_ADD_D) || (defined(CI_SP_INT_NEGATIVE) && \
+    defined(CI_SP_SUB_D)) || defined(CI_SP_READ_RADIX_10)
 /* Add a one digit number to the multi-precision number.
  *
  * @param  [in]   a  SP integer be added to.
@@ -6071,12 +6071,12 @@ static int _sp_add_d(const sp_int* a, sp_int_digit d, sp_int* r)
 
     return err;
 }
-#endif /* WOLFSSL_SP_ADD_D || (WOLFSSL_SP_INT_NEGATIVE && WOLFSSL_SP_SUB_D) ||
-        * defined(WOLFSSL_SP_READ_RADIX_10) */
+#endif /* CI_SP_ADD_D || (CI_SP_INT_NEGATIVE && CI_SP_SUB_D) ||
+        * defined(CI_SP_READ_RADIX_10) */
 
-#if (defined(WOLFSSL_SP_INT_NEGATIVE) && defined(WOLFSSL_SP_ADD_D)) || \
-    defined(WOLFSSL_SP_SUB_D) || defined(WOLFSSL_SP_INVMOD) || \
-    defined(WOLFSSL_SP_INVMOD_MONT_CT) || (defined(WOLFSSL_SP_PRIME_GEN) && \
+#if (defined(CI_SP_INT_NEGATIVE) && defined(CI_SP_ADD_D)) || \
+    defined(CI_SP_SUB_D) || defined(CI_SP_INVMOD) || \
+    defined(CI_SP_INVMOD_MONT_CT) || (defined(CI_SP_PRIME_GEN) && \
     !defined(WC_NO_RNG))
 /* Sub a one digit number from the multi-precision number.
  *
@@ -6119,11 +6119,11 @@ static void _sp_sub_d(const sp_int* a, sp_int_digit d, sp_int* r)
         sp_clamp(r);
     }
 }
-#endif /* (WOLFSSL_SP_INT_NEGATIVE && WOLFSSL_SP_ADD_D) || WOLFSSL_SP_SUB_D
-        * WOLFSSL_SP_INVMOD || WOLFSSL_SP_INVMOD_MONT_CT ||
-        * WOLFSSL_SP_PRIME_GEN */
+#endif /* (CI_SP_INT_NEGATIVE && CI_SP_ADD_D) || CI_SP_SUB_D
+        * CI_SP_INVMOD || CI_SP_INVMOD_MONT_CT ||
+        * CI_SP_PRIME_GEN */
 
-#ifdef WOLFSSL_SP_ADD_D
+#ifdef CI_SP_ADD_D
 /* Add a one digit number to the multi-precision number.
  *
  * @param  [in]   a  SP integer be added to.
@@ -6142,7 +6142,7 @@ int sp_add_d(const sp_int* a, sp_int_digit d, sp_int* r)
         err = MP_VAL;
     }
 
-#ifndef WOLFSSL_SP_INT_NEGATIVE
+#ifndef CI_SP_INT_NEGATIVE
     /* Check for space in result especially when carry adds a new word. */
     if ((err == MP_OKAY) && (a->used + 1 > r->size)) {
          err = MP_VAL;
@@ -6184,9 +6184,9 @@ int sp_add_d(const sp_int* a, sp_int_digit d, sp_int* r)
 
     return err;
 }
-#endif /* WOLFSSL_SP_ADD_D */
+#endif /* CI_SP_ADD_D */
 
-#ifdef WOLFSSL_SP_SUB_D
+#ifdef CI_SP_SUB_D
 /* Sub a one digit number from the multi-precision number.
  *
  * @param  [in]   a  SP integer be subtracted from.
@@ -6204,7 +6204,7 @@ int sp_sub_d(const sp_int* a, sp_int_digit d, sp_int* r)
     if ((a == NULL) || (r == NULL)) {
         err = MP_VAL;
     }
-#ifndef WOLFSSL_SP_INT_NEGATIVE
+#ifndef CI_SP_INT_NEGATIVE
     /* Check for space in result. */
     if ((err == MP_OKAY) && (a->used > r->size)) {
          err = MP_VAL;
@@ -6247,14 +6247,14 @@ int sp_sub_d(const sp_int* a, sp_int_digit d, sp_int* r)
 
     return err;
 }
-#endif /* WOLFSSL_SP_SUB_D */
+#endif /* CI_SP_SUB_D */
 
-#if (defined(WOLFSSL_SP_MATH_ALL) && !defined(WOLFSSL_RSA_VERIFY_ONLY)) || \
-    defined(WOLFSSL_SP_SMALL) && (defined(WOLFSSL_SP_MATH_ALL) || \
+#if (defined(CI_SP_MATH_ALL) && !defined(CI_RSA_VERIFY_ONLY)) || \
+    defined(CI_SP_SMALL) && (defined(CI_SP_MATH_ALL) || \
     !defined(NO_DH) || defined(HAVE_ECC) || \
-    (!defined(NO_RSA) && !defined(WOLFSSL_RSA_VERIFY_ONLY) && \
-     !defined(WOLFSSL_RSA_PUBLIC_ONLY))) || \
-    (defined(WOLFSSL_KEY_GEN) && !defined(NO_RSA))
+    (!defined(NO_RSA) && !defined(CI_RSA_VERIFY_ONLY) && \
+     !defined(CI_RSA_PUBLIC_ONLY))) || \
+    (defined(CI_KEY_GEN) && !defined(NO_RSA))
 /* Multiply a by digit n and put result into r shifting up o digits.
  *   r = (a * n) << (o * SP_WORD_SIZE)
  *
@@ -6276,7 +6276,7 @@ static int _sp_mul_d(const sp_int* a, sp_int_digit d, sp_int* r, unsigned int o)
     sp_int_digit h = 0;
 #endif
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     /* Zero out offset words. */
     for (i = 0; i < o; i++) {
         r->dp[i] = 0;
@@ -6334,11 +6334,11 @@ static int _sp_mul_d(const sp_int* a, sp_int_digit d, sp_int* r, unsigned int o)
 
     return err;
 }
-#endif /* (WOLFSSL_SP_MATH_ALL && !WOLFSSL_RSA_VERIFY_ONLY) ||
-        *  WOLFSSL_SP_SMALL || (WOLFSSL_KEY_GEN && !NO_RSA) */
+#endif /* (CI_SP_MATH_ALL && !CI_RSA_VERIFY_ONLY) ||
+        *  CI_SP_SMALL || (CI_KEY_GEN && !NO_RSA) */
 
-#if (defined(WOLFSSL_SP_MATH_ALL) && !defined(WOLFSSL_RSA_VERIFY_ONLY)) || \
-    (defined(WOLFSSL_KEY_GEN) && !defined(NO_RSA))
+#if (defined(CI_SP_MATH_ALL) && !defined(CI_RSA_VERIFY_ONLY)) || \
+    (defined(CI_KEY_GEN) && !defined(NO_RSA))
 /* Multiply a by digit n and put result into r. r = a * n
  *
  * @param  [in]   a  SP integer to multiply.
@@ -6363,7 +6363,7 @@ int sp_mul_d(const sp_int* a, sp_int_digit d, sp_int* r)
 
     if (err == MP_OKAY) {
         err = _sp_mul_d(a, d, r, 0);
-    #ifdef WOLFSSL_SP_INT_NEGATIVE
+    #ifdef CI_SP_INT_NEGATIVE
         /* Update sign. */
         if (d == 0) {
             r->sign = MP_ZPOS;
@@ -6376,26 +6376,26 @@ int sp_mul_d(const sp_int* a, sp_int_digit d, sp_int* r)
 
     return err;
 }
-#endif /* (WOLFSSL_SP_MATH_ALL && !WOLFSSL_RSA_VERIFY_ONLY) ||
-        * (WOLFSSL_KEY_GEN && !NO_RSA) */
+#endif /* (CI_SP_MATH_ALL && !CI_RSA_VERIFY_ONLY) ||
+        * (CI_KEY_GEN && !NO_RSA) */
 
 /* Predefine complicated rules of when to compile in sp_div_d and sp_mod_d. */
-#if (defined(WOLFSSL_SP_MATH_ALL) && !defined(WOLFSSL_RSA_VERIFY_ONLY)) || \
-    defined(WOLFSSL_KEY_GEN) || defined(HAVE_COMP_KEY) || \
+#if (defined(CI_SP_MATH_ALL) && !defined(CI_RSA_VERIFY_ONLY)) || \
+    defined(CI_KEY_GEN) || defined(HAVE_COMP_KEY) || \
     defined(OPENSSL_EXTRA) || defined(WC_MP_TO_RADIX)
-#define WOLFSSL_SP_DIV_D
+#define CI_SP_DIV_D
 #endif
-#if (defined(WOLFSSL_SP_MATH_ALL) && !defined(WOLFSSL_RSA_VERIFY_ONLY)) || \
+#if (defined(CI_SP_MATH_ALL) && !defined(CI_RSA_VERIFY_ONLY)) || \
     !defined(NO_DH) || \
     (defined(HAVE_ECC) && (defined(FP_ECC) || defined(HAVE_COMP_KEY))) || \
-    (!defined(NO_RSA) && defined(WOLFSSL_KEY_GEN))
-#define WOLFSSL_SP_MOD_D
+    (!defined(NO_RSA) && defined(CI_KEY_GEN))
+#define CI_SP_MOD_D
 #endif
 
-#if (defined(WOLFSSL_SP_MATH_ALL) || !defined(NO_DH) || defined(HAVE_ECC) || \
-     (!defined(NO_RSA) && !defined(WOLFSSL_RSA_VERIFY_ONLY) && \
-      !defined(WOLFSSL_RSA_PUBLIC_ONLY))) || \
-    defined(WOLFSSL_SP_DIV_D) || defined(WOLFSSL_SP_MOD_D)
+#if (defined(CI_SP_MATH_ALL) || !defined(NO_DH) || defined(HAVE_ECC) || \
+     (!defined(NO_RSA) && !defined(CI_RSA_VERIFY_ONLY) && \
+      !defined(CI_RSA_PUBLIC_ONLY))) || \
+    defined(CI_SP_DIV_D) || defined(CI_SP_MOD_D)
 #ifndef SP_ASM_DIV_WORD
 /* Divide a two digit number by a digit number and return. (hi | lo) / d
  *
@@ -6407,7 +6407,7 @@ int sp_mul_d(const sp_int* a, sp_int_digit d, sp_int* r)
 static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
     sp_int_digit d)
 {
-#ifdef WOLFSSL_SP_DIV_WORD_HALF
+#ifdef CI_SP_DIV_WORD_HALF
     sp_int_digit r;
 
     /* Trial division using half of the bits in d. */
@@ -6475,14 +6475,14 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
     r = (sp_int_digit)w;
 
     return r;
-#endif /* WOLFSSL_SP_DIV_WORD_HALF */
+#endif /* CI_SP_DIV_WORD_HALF */
 }
 #endif /* !SP_ASM_DIV_WORD */
-#endif /* WOLFSSL_SP_MATH_ALL || !NO_DH || HAVE_ECC ||
-        * (!NO_RSA && !WOLFSSL_RSA_VERIFY_ONLY) */
+#endif /* CI_SP_MATH_ALL || !NO_DH || HAVE_ECC ||
+        * (!NO_RSA && !CI_RSA_VERIFY_ONLY) */
 
-#if (defined(WOLFSSL_SP_DIV_D) || defined(WOLFSSL_SP_MOD_D)) && \
-    !defined(WOLFSSL_SP_SMALL)
+#if (defined(CI_SP_DIV_D) || defined(CI_SP_MOD_D)) && \
+    !defined(CI_SP_SMALL)
 
 #if SP_WORD_SIZE == 64
     /* 2^64 / 3 */
@@ -6506,7 +6506,7 @@ static WC_INLINE sp_int_digit sp_div_word(sp_int_digit hi, sp_int_digit lo,
     #define SP_DIV_10_CONST     0x19
 #endif
 
-#if !defined(WOLFSSL_SP_SMALL) && (SP_WORD_SIZE < 64)
+#if !defined(CI_SP_SMALL) && (SP_WORD_SIZE < 64)
 /* Divide by 3: r = a / 3 and rem = a % 3
  *
  * Used in checking prime: (a % 3) == 0?.
@@ -6614,7 +6614,7 @@ static void _sp_div_3(const sp_int* a, sp_int* r, sp_int_digit* rem)
         }
     }
 }
-#endif /* !(WOLFSSL_SP_SMALL && (SP_WORD_SIZE < 64) */
+#endif /* !(CI_SP_SMALL && (SP_WORD_SIZE < 64) */
 
 /* Divide by 10: r = a / 10 and rem = a % 10
  *
@@ -6702,9 +6702,9 @@ static void _sp_div_10(const sp_int* a, sp_int* r, sp_int_digit* rem)
         }
     }
 }
-#endif /* (WOLFSSL_SP_DIV_D || WOLFSSL_SP_MOD_D) && !WOLFSSL_SP_SMALL */
+#endif /* (CI_SP_DIV_D || CI_SP_MOD_D) && !CI_SP_SMALL */
 
-#if defined(WOLFSSL_SP_DIV_D) || defined(WOLFSSL_SP_MOD_D)
+#if defined(CI_SP_DIV_D) || defined(CI_SP_MOD_D)
 /* Divide by small number: r = a / d and rem = a % d
  *
  * @param  [in]   a    SP integer to be divided.
@@ -6726,7 +6726,7 @@ static void _sp_div_small(const sp_int* a, sp_int_digit d, sp_int* r,
     sp_int_digit tr = 0;
     sp_int_digit m = SP_DIGIT_MAX / d;
 
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
     /* Check whether only mod value needed. */
     if (r == NULL) {
         /* Divide starting at most significant word down to least. */
@@ -6754,7 +6754,7 @@ static void _sp_div_small(const sp_int* a, sp_int_digit d, sp_int* r,
     }
     /* At least result needed - remainder is calculated anyway. */
     else
-#endif /* !WOLFSSL_SP_SMALL */
+#endif /* !CI_SP_SMALL */
     {
         /* Divide starting at most significant word down to least. */
         for (i = (int)(a->used - 1); i >= 0; i--) {
@@ -6779,7 +6779,7 @@ static void _sp_div_small(const sp_int* a, sp_int_digit d, sp_int* r,
             /* Fix up remainder. */
             tr %= d;
             /* Store result of dividing the digit. */
-        #ifdef WOLFSSL_SP_SMALL
+        #ifdef CI_SP_SMALL
             if (r != NULL)
         #endif
             {
@@ -6787,7 +6787,7 @@ static void _sp_div_small(const sp_int* a, sp_int_digit d, sp_int* r,
             }
         }
 
-    #ifdef WOLFSSL_SP_SMALL
+    #ifdef CI_SP_SMALL
         if (r != NULL)
     #endif
         {
@@ -6804,7 +6804,7 @@ static void _sp_div_small(const sp_int* a, sp_int_digit d, sp_int* r,
 }
 #endif
 
-#ifdef WOLFSSL_SP_DIV_D
+#ifdef CI_SP_DIV_D
 /* Divide a multi-precision number by a digit size number and calculate
  * remainder.
  *   r = a / d; rem = a % d
@@ -6893,7 +6893,7 @@ int sp_div_d(const sp_int* a, sp_int_digit d, sp_int* r, sp_int_digit* rem)
     }
 
     if (err == MP_OKAY) {
-#if !defined(WOLFSSL_SP_SMALL)
+#if !defined(CI_SP_SMALL)
     #if SP_WORD_SIZE < 64
         if (d == 3) {
             /* Fast implementation for divisor of 3. */
@@ -6916,7 +6916,7 @@ int sp_div_d(const sp_int* a, sp_int_digit d, sp_int* r, sp_int_digit* rem)
             _sp_div_d(a, d, r, rem);
         }
 
-    #ifdef WOLFSSL_SP_INT_NEGATIVE
+    #ifdef CI_SP_INT_NEGATIVE
         if (r != NULL) {
             r->sign = a->sign;
         }
@@ -6925,9 +6925,9 @@ int sp_div_d(const sp_int* a, sp_int_digit d, sp_int* r, sp_int_digit* rem)
 
     return err;
 }
-#endif /* WOLFSSL_SP_DIV_D */
+#endif /* CI_SP_DIV_D */
 
-#ifdef WOLFSSL_SP_MOD_D
+#ifdef CI_SP_MOD_D
 /* Calculate a modulo the digit d into r: r = a mod d
  *
  * @param  [in]   a  SP integer to reduce.
@@ -6977,10 +6977,10 @@ static void _sp_mod_d(const sp_int* a, const sp_int_digit d, sp_int_digit* r)
  * @return  MP_OKAY on success.
  * @return  MP_VAL when a is NULL or d is 0.
  */
-#if !defined(WOLFSSL_SP_MATH_ALL) && (!defined(HAVE_ECC) || \
+#if !defined(CI_SP_MATH_ALL) && (!defined(HAVE_ECC) || \
     !defined(HAVE_COMP_KEY)) && !defined(OPENSSL_EXTRA)
 static
-#endif /* !WOLFSSL_SP_MATH_ALL && (!HAVE_ECC || !HAVE_COMP_KEY) */
+#endif /* !CI_SP_MATH_ALL && (!HAVE_ECC || !HAVE_COMP_KEY) */
 int sp_mod_d(const sp_int* a, sp_int_digit d, sp_int_digit* r)
 {
     int err = MP_OKAY;
@@ -7005,7 +7005,7 @@ int sp_mod_d(const sp_int* a, sp_int_digit d, sp_int_digit* r)
                 *r = a->dp[0] & (d - 1);
             }
         }
-#if !defined(WOLFSSL_SP_SMALL)
+#if !defined(CI_SP_SMALL)
     #if SP_WORD_SIZE < 64
         else if (d == 3) {
             /* Fast implementation for divisor of 3. */
@@ -7025,7 +7025,7 @@ int sp_mod_d(const sp_int* a, sp_int_digit d, sp_int_digit* r)
             _sp_mod_d(a, d, r);
         }
 
-    #ifdef WOLFSSL_SP_INT_NEGATIVE
+    #ifdef CI_SP_INT_NEGATIVE
         if (a->sign == MP_NEG) {
             *r = d - *r;
         }
@@ -7038,11 +7038,11 @@ int sp_mod_d(const sp_int* a, sp_int_digit d, sp_int_digit* r)
 
     return err;
 }
-#endif /* WOLFSSL_SP_MOD_D */
+#endif /* CI_SP_MOD_D */
 
 #if defined(HAVE_ECC) || !defined(NO_DSA) || defined(OPENSSL_EXTRA) || \
-    (!defined(NO_RSA) && !defined(WOLFSSL_RSA_VERIFY_ONLY) && \
-     !defined(WOLFSSL_RSA_PUBLIC_ONLY)) || defined(WOLFSSL_SP_INVMOD)
+    (!defined(NO_RSA) && !defined(CI_RSA_VERIFY_ONLY) && \
+     !defined(CI_RSA_PUBLIC_ONLY)) || defined(CI_SP_INVMOD)
 /* Divides a by 2 and stores in r: r = a >> 1
  *
  * @param  [in]   a  SP integer to divide.
@@ -7062,13 +7062,13 @@ static void _sp_div_2(const sp_int* a, sp_int* r)
     r->used = (unsigned int)i + 1;
     /* Remove leading zeros. */
     sp_clamp(r);
-#ifdef WOLFSSL_SP_INT_NEGATIVE
+#ifdef CI_SP_INT_NEGATIVE
     /* Same sign in result. */
     r->sign = a->sign;
 #endif
 }
 
-#if defined(WOLFSSL_SP_MATH_ALL) && defined(HAVE_ECC)
+#if defined(CI_SP_MATH_ALL) && defined(HAVE_ECC)
 /* Divides a by 2 and stores in r: r = a >> 1
  *
  * @param  [in]   a  SP integer to divide.
@@ -7096,11 +7096,11 @@ int sp_div_2(const sp_int* a, sp_int* r)
 
     return err;
 }
-#endif /* WOLFSSL_SP_MATH_ALL && HAVE_ECC */
+#endif /* CI_SP_MATH_ALL && HAVE_ECC */
 #endif /* HAVE_ECC || !NO_DSA || OPENSSL_EXTRA ||
-        * (!NO_RSA && !WOLFSSL_RSA_VERIFY_ONLY) */
+        * (!NO_RSA && !CI_RSA_VERIFY_ONLY) */
 
-#if defined(WOLFSSL_SP_MATH_ALL) && defined(HAVE_ECC)
+#if defined(CI_SP_MATH_ALL) && defined(HAVE_ECC)
 /* Divides a by 2 mod m and stores in r: r = (a / 2) mod m
  *
  * r = a / 2 (mod m) - constant time (a < m and positive)
@@ -7181,7 +7181,7 @@ int sp_div_2_mod_ct(const sp_int* a, const sp_int* m, sp_int* r)
     #endif
         /* Used includes carry - set or not. */
         r->used = i + 1;
-    #ifdef WOLFSSL_SP_INT_NEGATIVE
+    #ifdef CI_SP_INT_NEGATIVE
         r->sign = MP_ZPOS;
     #endif
         /* Divide conditional sum by 2. */
@@ -7194,13 +7194,13 @@ int sp_div_2_mod_ct(const sp_int* a, const sp_int* m, sp_int* r)
 
     return err;
 }
-#endif /* WOLFSSL_SP_MATH_ALL && HAVE_ECC */
+#endif /* CI_SP_MATH_ALL && HAVE_ECC */
 
 /************************
  * Add/Subtract Functions
  ************************/
 
-#if !defined(WOLFSSL_RSA_VERIFY_ONLY) || defined(WOLFSSL_SP_INVMOD)
+#if !defined(CI_RSA_VERIFY_ONLY) || defined(CI_SP_INVMOD)
 /* Add offset b to a into r: r = a + (b << (o * SP_WORD_SIZEOF))
  *
  * @param  [in]   a  SP integer to add to.
@@ -7340,11 +7340,11 @@ static void _sp_add_off(const sp_int* a, const sp_int* b, sp_int* r, int o)
     /* Remove leading zeros. */
     sp_clamp(r);
 }
-#endif /* !WOLFSSL_RSA_VERIFY_ONLY */
+#endif /* !CI_RSA_VERIFY_ONLY */
 
-#if defined(WOLFSSL_SP_MATH_ALL) || defined(WOLFSSL_SP_INT_NEGATIVE) || \
+#if defined(CI_SP_MATH_ALL) || defined(CI_SP_INT_NEGATIVE) || \
     !defined(NO_DH) || defined(HAVE_ECC) || (!defined(NO_RSA) && \
-    !defined(WOLFSSL_RSA_VERIFY_ONLY))
+    !defined(CI_RSA_VERIFY_ONLY))
 /* Sub offset b from a into r: r = a - (b << (o * SP_WORD_SIZEOF))
  * a must be greater than b.
  *
@@ -7424,10 +7424,10 @@ static void _sp_sub_off(const sp_int* a, const sp_int* b, sp_int* r,
     /* Remove leading zeros. */
     sp_clamp(r);
 }
-#endif /* WOLFSSL_SP_MATH_ALL || WOLFSSL_SP_INT_NEGATIVE || !NO_DH ||
-        * HAVE_ECC || (!NO_RSA && !WOLFSSL_RSA_VERIFY_ONLY) */
+#endif /* CI_SP_MATH_ALL || CI_SP_INT_NEGATIVE || !NO_DH ||
+        * HAVE_ECC || (!NO_RSA && !CI_RSA_VERIFY_ONLY) */
 
-#if !defined(WOLFSSL_RSA_VERIFY_ONLY) || defined(WOLFSSL_SP_INVMOD)
+#if !defined(CI_RSA_VERIFY_ONLY) || defined(CI_SP_INVMOD)
 /* Add b to a into r: r = a + b
  *
  * @param  [in]   a  SP integer to add to.
@@ -7451,7 +7451,7 @@ int sp_add(const sp_int* a, const sp_int* b, sp_int* r)
     }
 
     if (err == MP_OKAY) {
-    #ifndef WOLFSSL_SP_INT_NEGATIVE
+    #ifndef CI_SP_INT_NEGATIVE
         /* Add two positive numbers. */
         _sp_add_off(a, b, r, 0);
     #else
@@ -7482,13 +7482,13 @@ int sp_add(const sp_int* a, const sp_int* b, sp_int* r)
 
     return err;
 }
-#endif /* !WOLFSSL_RSA_VERIFY_ONLY */
+#endif /* !CI_RSA_VERIFY_ONLY */
 
-#if defined(WOLFSSL_SP_MATH_ALL) || !defined(NO_DH) || defined(HAVE_ECC) || \
-    (!defined(NO_RSA) && !defined(WOLFSSL_RSA_VERIFY_ONLY))
+#if defined(CI_SP_MATH_ALL) || !defined(NO_DH) || defined(HAVE_ECC) || \
+    (!defined(NO_RSA) && !defined(CI_RSA_VERIFY_ONLY))
 /* Subtract b from a into r: r = a - b
  *
- * a must be greater than b unless WOLFSSL_SP_INT_NEGATIVE is defined.
+ * a must be greater than b unless CI_SP_INT_NEGATIVE is defined.
  *
  * @param  [in]   a  SP integer to subtract from.
  * @param  [in]   b  SP integer to subtract.
@@ -7511,7 +7511,7 @@ int sp_sub(const sp_int* a, const sp_int* b, sp_int* r)
     }
 
     if (err == MP_OKAY) {
-    #ifndef WOLFSSL_SP_INT_NEGATIVE
+    #ifndef CI_SP_INT_NEGATIVE
         /* Subtract positive numbers b from a. */
         _sp_sub_off(a, b, r, 0);
     #else
@@ -7543,15 +7543,15 @@ int sp_sub(const sp_int* a, const sp_int* b, sp_int* r)
 
     return err;
 }
-#endif /* WOLFSSL_SP_MATH_ALL || !NO_DH || HAVE_ECC ||
-        * (!NO_RSA && !WOLFSSL_RSA_VERIFY_ONLY)*/
+#endif /* CI_SP_MATH_ALL || !NO_DH || HAVE_ECC ||
+        * (!NO_RSA && !CI_RSA_VERIFY_ONLY)*/
 
 /****************************
  * Add/Subtract mod functions
  ****************************/
 
-#if (defined(WOLFSSL_SP_MATH_ALL) && !defined(WOLFSSL_RSA_VERIFY_ONLY)) || \
-    (!defined(WOLFSSL_SP_MATH) && defined(WOLFSSL_CUSTOM_CURVES)) || \
+#if (defined(CI_SP_MATH_ALL) && !defined(CI_RSA_VERIFY_ONLY)) || \
+    (!defined(CI_SP_MATH) && defined(CI_CUSTOM_CURVES)) || \
     defined(WOLFCRYPT_HAVE_ECCSI) || defined(WOLFCRYPT_HAVE_SAKKE)
 /* Add two value and reduce: r = (a + b) % m
  *
@@ -7634,10 +7634,10 @@ int sp_addmod(const sp_int* a, const sp_int* b, const sp_int* m, sp_int* r)
 
     return err;
 }
-#endif /* WOLFSSL_SP_MATH_ALL || WOLFSSL_CUSTOM_CURVES) ||
+#endif /* CI_SP_MATH_ALL || CI_CUSTOM_CURVES) ||
         * WOLFCRYPT_HAVE_ECCSI || WOLFCRYPT_HAVE_SAKKE */
 
-#if defined(WOLFSSL_SP_MATH_ALL) && (!defined(WOLFSSL_RSA_VERIFY_ONLY) || \
+#if defined(CI_SP_MATH_ALL) && (!defined(CI_RSA_VERIFY_ONLY) || \
     defined(HAVE_ECC))
 /* Sub b from a and reduce: r = (a - b) % m
  * Result is always positive.
@@ -7654,7 +7654,7 @@ static int _sp_submod(const sp_int* a, const sp_int* b, const sp_int* m,
     sp_int* r)
 {
     int err = MP_OKAY;
-#ifndef WOLFSSL_SP_INT_NEGATIVE
+#ifndef CI_SP_INT_NEGATIVE
     unsigned int used = ((a->used >= m->used) ?
         ((a->used >= b->used) ? (a->used + 1) : (b->used + 1)) :
         ((b->used >= m->used)) ? (b->used + 1) : (m->used + 1));
@@ -7688,7 +7688,7 @@ static int _sp_submod(const sp_int* a, const sp_int* b, const sp_int* m,
     }
 
     FREE_SP_INT_ARRAY(t, NULL);
-#else /* WOLFSSL_SP_INT_NEGATIVE */
+#else /* CI_SP_INT_NEGATIVE */
     unsigned int used = ((a->used >= b->used) ? a->used + 1 : b->used + 1);
     DECL_SP_INT(t, used);
 
@@ -7702,7 +7702,7 @@ static int _sp_submod(const sp_int* a, const sp_int* b, const sp_int* m,
         err = sp_mod(t, m, r);
     }
     FREE_SP_INT(t, NULL);
-#endif /* WOLFSSL_SP_INT_NEGATIVE */
+#endif /* CI_SP_INT_NEGATIVE */
 
     return err;
 }
@@ -7756,7 +7756,7 @@ int sp_submod(const sp_int* a, const sp_int* b, const sp_int* m, sp_int* r)
 
     return err;
 }
-#endif /* WOLFSSL_SP_MATH_ALL */
+#endif /* CI_SP_MATH_ALL */
 
 /* Constant time clamping/
  *
@@ -7775,7 +7775,7 @@ static void sp_clamp_ct(sp_int* a)
     a->used = used;
 }
 
-#if defined(WOLFSSL_SP_MATH_ALL) && defined(HAVE_ECC)
+#if defined(CI_SP_MATH_ALL) && defined(HAVE_ECC)
 /* Add two value and reduce: r = (a + b) % m
  *
  * r = a + b (mod m) - constant time (a < m and b < m, a, b and m are positive)
@@ -7924,9 +7924,9 @@ int sp_addmod_ct(const sp_int* a, const sp_int* b, const sp_int* m, sp_int* r)
         /* Result will always have digits equal to or less than those in
          * modulus. */
         r->used = i;
-    #ifdef WOLFSSL_SP_INT_NEGATIVE
+    #ifdef CI_SP_INT_NEGATIVE
         r->sign = MP_ZPOS;
-    #endif /* WOLFSSL_SP_INT_NEGATIVE */
+    #endif /* CI_SP_INT_NEGATIVE */
         /* Remove leading zeros. */
         sp_clamp_ct(r);
 
@@ -7937,10 +7937,10 @@ int sp_addmod_ct(const sp_int* a, const sp_int* b, const sp_int* m, sp_int* r)
 
     return err;
 }
-#endif /* WOLFSSL_SP_MATH_ALL && HAVE_ECC */
+#endif /* CI_SP_MATH_ALL && HAVE_ECC */
 
-#if (defined(WOLFSSL_SP_MATH_ALL) && defined(HAVE_ECC)) || \
-    (defined(WOLFSSL_SP_MATH_ALL) || defined(WOLFSSL_HAVE_SP_DH) || \
+#if (defined(CI_SP_MATH_ALL) && defined(HAVE_ECC)) || \
+    (defined(CI_SP_MATH_ALL) || defined(CI_HAVE_SP_DH) || \
      defined(WOLFCRYPT_HAVE_ECCSI) || defined(WOLFCRYPT_HAVE_SAKKE) || \
      defined(OPENSSL_ALL))
 /* Sub b from a modulo m: r = (a - b) % m
@@ -8044,15 +8044,15 @@ static void _sp_submod_ct(const sp_int* a, const sp_int* b, const sp_int* m,
     /* Result will always have digits equal to or less than those in
      * modulus. */
     r->used = i;
-#ifdef WOLFSSL_SP_INT_NEGATIVE
+#ifdef CI_SP_INT_NEGATIVE
     r->sign = MP_ZPOS;
-#endif /* WOLFSSL_SP_INT_NEGATIVE */
+#endif /* CI_SP_INT_NEGATIVE */
     /* Remove leading zeros. */
     sp_clamp_ct(r);
 }
 #endif
 
-#if defined(WOLFSSL_SP_MATH_ALL) && defined(HAVE_ECC)
+#if defined(CI_SP_MATH_ALL) && defined(HAVE_ECC)
 /* Sub b from a modulo m: r = (a - b) % m
  * Result is always positive.
  *
@@ -8097,10 +8097,10 @@ int sp_submod_ct(const sp_int* a, const sp_int* b, const sp_int* m, sp_int* r)
 
     return err;
 }
-#endif /* WOLFSSL_SP_MATH_ALL && HAVE_ECC */
+#endif /* CI_SP_MATH_ALL && HAVE_ECC */
 
-#if defined(WOLFSSL_SP_MATH_ALL) && defined(HAVE_ECC) && \
-    defined(WOLFSSL_ECC_BLIND_K)
+#if defined(CI_SP_MATH_ALL) && defined(HAVE_ECC) && \
+    defined(CI_ECC_BLIND_K)
 void sp_xor_ct(const sp_int* a, const sp_int* b, int len, sp_int* r)
 {
     if ((a != NULL) && (b != NULL) && (r != NULL)) {
@@ -8125,7 +8125,7 @@ void sp_xor_ct(const sp_int* a, const sp_int* b, int len, sp_int* r)
  ********************/
 
 #if !defined(NO_DH) || defined(HAVE_ECC) || (!defined(NO_RSA) && \
-    defined(WC_RSA_BLINDING) && !defined(WOLFSSL_RSA_VERIFY_ONLY))
+    defined(WC_RSA_BLINDING) && !defined(CI_RSA_VERIFY_ONLY))
 /* Left shift the multi-precision number by a number of digits.
  *
  * @param  [in,out]  a  SP integer to shift.
@@ -8161,9 +8161,9 @@ int sp_lshd(sp_int* a, int s)
 }
 #endif
 
-#if defined(WOLFSSL_SP_MATH_ALL) || !defined(NO_DH) || defined(HAVE_ECC) || \
-    (!defined(NO_RSA) && !defined(WOLFSSL_RSA_VERIFY_ONLY) && \
-     !defined(WOLFSSL_RSA_PUBLIC_ONLY))
+#if defined(CI_SP_MATH_ALL) || !defined(NO_DH) || defined(HAVE_ECC) || \
+    (!defined(NO_RSA) && !defined(CI_RSA_VERIFY_ONLY) && \
+     !defined(CI_RSA_PUBLIC_ONLY))
 /* Left shift the multi-precision number by n bits.
  * Bits may be larger than the word size.
  *
@@ -8225,10 +8225,10 @@ static int sp_lshb(sp_int* a, int n)
 
     return err;
 }
-#endif /* WOLFSSL_SP_MATH_ALL || !NO_DH || HAVE_ECC ||
-        * (!NO_RSA && !WOLFSSL_RSA_VERIFY_ONLY) */
+#endif /* CI_SP_MATH_ALL || !NO_DH || HAVE_ECC ||
+        * (!NO_RSA && !CI_RSA_VERIFY_ONLY) */
 
-#ifdef WOLFSSL_SP_MATH_ALL
+#ifdef CI_SP_MATH_ALL
 /* Shift a right by c digits: a = a >> (n * SP_WORD_SIZE)
  *
  * @param  [in, out] a  SP integer to shift.
@@ -8254,11 +8254,11 @@ void sp_rshd(sp_int* a, int c)
         }
     }
 }
-#endif /* WOLFSSL_SP_MATH_ALL */
+#endif /* CI_SP_MATH_ALL */
 
-#if defined(WOLFSSL_SP_MATH_ALL) || !defined(NO_DH) || defined(HAVE_ECC) || \
-    (!defined(NO_RSA) && !defined(WOLFSSL_RSA_VERIFY_ONLY)) || \
-    defined(WOLFSSL_HAVE_SP_DH)
+#if defined(CI_SP_MATH_ALL) || !defined(NO_DH) || defined(HAVE_ECC) || \
+    (!defined(NO_RSA) && !defined(CI_RSA_VERIFY_ONLY)) || \
+    defined(CI_HAVE_SP_DH)
 /* Shift a right by n bits into r: r = a >> n
  *
  * @param  [in]   a  SP integer to shift.
@@ -8308,7 +8308,7 @@ int sp_rshb(const sp_int* a, int n, sp_int* r)
             /* Set the count of used digits. */
             r->used = j + (r->dp[j] > 0);
         }
-#ifdef WOLFSSL_SP_INT_NEGATIVE
+#ifdef CI_SP_INT_NEGATIVE
         if (sp_iszero(r)) {
             /* Set zero sign. */
             r->sign = MP_ZPOS;
@@ -8322,12 +8322,12 @@ int sp_rshb(const sp_int* a, int n, sp_int* r)
 
     return err;
 }
-#endif /* WOLFSSL_SP_MATH_ALL || !NO_DH || HAVE_ECC ||
-        * (!NO_RSA && !WOLFSSL_RSA_VERIFY_ONLY) || WOLFSSL_HAVE_SP_DH */
+#endif /* CI_SP_MATH_ALL || !NO_DH || HAVE_ECC ||
+        * (!NO_RSA && !CI_RSA_VERIFY_ONLY) || CI_HAVE_SP_DH */
 
-#if defined(WOLFSSL_SP_MATH_ALL) || !defined(NO_DH) || defined(HAVE_ECC) || \
-    (!defined(NO_RSA) && !defined(WOLFSSL_RSA_VERIFY_ONLY) && \
-     !defined(WOLFSSL_RSA_PUBLIC_ONLY))
+#if defined(CI_SP_MATH_ALL) || !defined(NO_DH) || defined(HAVE_ECC) || \
+    (!defined(NO_RSA) && !defined(CI_RSA_VERIFY_ONLY) && \
+     !defined(CI_RSA_PUBLIC_ONLY))
 static void _sp_div_same_size(sp_int* a, const sp_int* d, sp_int* r)
 {
     unsigned int i;
@@ -8369,7 +8369,7 @@ static int _sp_div_impl(sp_int* a, const sp_int* d, sp_int* r, sp_int* trial)
 {
     int err = MP_OKAY;
     unsigned int i;
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     int c;
 #else
     unsigned int j;
@@ -8381,7 +8381,7 @@ static int _sp_div_impl(sp_int* a, const sp_int* d, sp_int* r, sp_int* trial)
     sp_int_digit sh;
     sp_int_digit st;
     #endif
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
     sp_int_digit t;
     sp_int_digit dt;
 
@@ -8391,7 +8391,7 @@ static int _sp_div_impl(sp_int* a, const sp_int* d, sp_int* r, sp_int* trial)
     for (i = 0; i < r->used; i++) {
         r->dp[i] = 0;
     }
-#ifdef WOLFSSL_SP_INT_NEGATIVE
+#ifdef CI_SP_INT_NEGATIVE
     r->sign = MP_ZPOS;
 #endif
     /* Get the most significant digit (will have top bit set). */
@@ -8424,11 +8424,11 @@ static int _sp_div_impl(sp_int* a, const sp_int* d, sp_int* r, sp_int* trial)
              * digit of divisor.
              * Some implementations segfault when quotient > SP_DIGIT_MAX.
              * Implementations in assembly, using builtins or using
-             * digits only (WOLFSSL_SP_DIV_WORD_HALF).
+             * digits only (CI_SP_DIV_WORD_HALF).
              */
             t = sp_div_word(a->dp[i], a->dp[i-1], dt);
         }
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
         do {
             /* Calculate trial from trial quotient. */
             err = _sp_mul_d(d, t, trial, i - d->used);
@@ -8523,7 +8523,7 @@ static int _sp_div_impl(sp_int* a, const sp_int* d, sp_int* r, sp_int* trial)
         }
 
         r->dp[o] = t;
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
     }
     /* Update used. */
     a->used = i + 1;
@@ -8558,18 +8558,18 @@ static int _sp_div(const sp_int* a, const sp_int* d, sp_int* r, sp_int* rem,
     sp_int* sd = NULL;
     sp_int* tr = NULL;
     sp_int* trial = NULL;
-#ifdef WOLFSSL_SP_INT_NEGATIVE
+#ifdef CI_SP_INT_NEGATIVE
     unsigned int signA = MP_ZPOS;
     unsigned int signD = MP_ZPOS;
-#endif /* WOLFSSL_SP_INT_NEGATIVE */
+#endif /* CI_SP_INT_NEGATIVE */
     /* Intermediates will always be less than or equal to dividend. */
     DECL_SP_INT_ARRAY(td, used, 4);
 
-#ifdef WOLFSSL_SP_INT_NEGATIVE
+#ifdef CI_SP_INT_NEGATIVE
     /* Cache sign for results. */
     signA = a->sign;
     signD = d->sign;
-#endif /* WOLFSSL_SP_INT_NEGATIVE */
+#endif /* CI_SP_INT_NEGATIVE */
 
     /* Handle simple case of: dividend < divisor. */
     ret = _sp_cmp_abs(a, d);
@@ -8591,9 +8591,9 @@ static int _sp_div(const sp_int* a, const sp_int* d, sp_int* r, sp_int* rem,
         }
         if (r != NULL) {
             _sp_set(r, 1);
-        #ifdef WOLFSSL_SP_INT_NEGATIVE
+        #ifdef CI_SP_INT_NEGATIVE
             r->sign = (signA == signD) ? MP_ZPOS : MP_NEG;
-        #endif /* WOLFSSL_SP_INT_NEGATIVE */
+        #endif /* CI_SP_INT_NEGATIVE */
         }
         done = 1;
     }
@@ -8601,23 +8601,23 @@ static int _sp_div(const sp_int* a, const sp_int* d, sp_int* r, sp_int* rem,
         /* a is greater than d but same bit length - subtract. */
         if (rem != NULL) {
             _sp_sub_off(a, d, rem, 0);
-        #ifdef WOLFSSL_SP_INT_NEGATIVE
+        #ifdef CI_SP_INT_NEGATIVE
             rem->sign = signA;
         #endif
         }
         if (r != NULL) {
             _sp_set(r, 1);
-        #ifdef WOLFSSL_SP_INT_NEGATIVE
+        #ifdef CI_SP_INT_NEGATIVE
             r->sign = (signA == signD) ? MP_ZPOS : MP_NEG;
-        #endif /* WOLFSSL_SP_INT_NEGATIVE */
+        #endif /* CI_SP_INT_NEGATIVE */
         }
         done = 1;
     }
 
     /* Allocate temporary 'sp_int's and assign. */
     if ((!done) && (err == MP_OKAY)) {
-    #if (defined(WOLFSSL_SMALL_STACK) || defined(SP_ALLOC)) && \
-        !defined(WOLFSSL_SP_NO_MALLOC)
+    #if (defined(CI_SMALL_STACK) || defined(SP_ALLOC)) && \
+        !defined(CI_SP_NO_MALLOC)
         int cnt = 4;
         /* Reuse remainder sp_int where possible. */
         if ((rem != NULL) && (rem != d) && (rem->size > a->used)) {
@@ -8636,8 +8636,8 @@ static int _sp_div(const sp_int* a, const sp_int* d, sp_int* r, sp_int* rem,
     #endif
     }
     if ((!done) && (err == MP_OKAY)) {
-    #if (defined(WOLFSSL_SMALL_STACK) || defined(SP_ALLOC)) && \
-        !defined(WOLFSSL_SP_NO_MALLOC)
+    #if (defined(CI_SMALL_STACK) || defined(SP_ALLOC)) && \
+        !defined(CI_SP_NO_MALLOC)
         int i = 2;
 
         /* Set to temporary when not reusing. */
@@ -8688,7 +8688,7 @@ static int _sp_div(const sp_int* a, const sp_int* d, sp_int* r, sp_int* rem,
             }
             _sp_copy(sa, rem);
             sp_clamp(rem);
-        #ifdef WOLFSSL_SP_INT_NEGATIVE
+        #ifdef CI_SP_INT_NEGATIVE
             rem->sign = (rem->used == 0) ? MP_ZPOS : signA;
         #endif
         }
@@ -8696,14 +8696,14 @@ static int _sp_div(const sp_int* a, const sp_int* d, sp_int* r, sp_int* rem,
         if ((err == MP_OKAY) && (r != NULL)) {
             _sp_copy(tr, r);
             sp_clamp(r);
-        #ifdef WOLFSSL_SP_INT_NEGATIVE
+        #ifdef CI_SP_INT_NEGATIVE
             if ((r->used == 0) || (signA == signD)) {
                 r->sign = MP_ZPOS;
             }
             else {
                 r->sign = MP_NEG;
             }
-        #endif /* WOLFSSL_SP_INT_NEGATIVE */
+        #endif /* CI_SP_INT_NEGATIVE */
         }
     }
 
@@ -8787,14 +8787,14 @@ int sp_div(const sp_int* a, const sp_int* d, sp_int* r, sp_int* rem)
 
     return err;
 }
-#endif /* WOLFSSL_SP_MATH_ALL || !NO_DH || HAVE_ECC || \
-        * (!NO_RSA && !WOLFSSL_RSA_VERIFY_ONLY) */
+#endif /* CI_SP_MATH_ALL || !NO_DH || HAVE_ECC || \
+        * (!NO_RSA && !CI_RSA_VERIFY_ONLY) */
 
-#if defined(WOLFSSL_SP_MATH_ALL) || !defined(NO_DH) || defined(HAVE_ECC) || \
-    (!defined(NO_RSA) && !defined(WOLFSSL_RSA_VERIFY_ONLY) && \
-     !defined(WOLFSSL_RSA_PUBLIC_ONLY))
+#if defined(CI_SP_MATH_ALL) || !defined(NO_DH) || defined(HAVE_ECC) || \
+    (!defined(NO_RSA) && !defined(CI_RSA_VERIFY_ONLY) && \
+     !defined(CI_RSA_PUBLIC_ONLY))
 #ifndef FREESCALE_LTC_TFM
-#ifdef WOLFSSL_SP_INT_NEGATIVE
+#ifdef CI_SP_INT_NEGATIVE
 /* Calculate the remainder of dividing a by m: r = a mod m. r is m.
  *
  * @param  [in]   a  SP integer to reduce.
@@ -8855,7 +8855,7 @@ int sp_mod(const sp_int* a, const sp_int* m, sp_int* r)
         err = MP_VAL;
     }
 
-#ifndef WOLFSSL_SP_INT_NEGATIVE
+#ifndef CI_SP_INT_NEGATIVE
     if (err == MP_OKAY) {
         /* Use divide to calculate remainder and don't get quotient. */
         err = sp_div(a, m, NULL, r);
@@ -8870,15 +8870,15 @@ int sp_mod(const sp_int* a, const sp_int* m, sp_int* r)
     else if (err == MP_OKAY) {
         err = _sp_mod(a, m, r);
     }
-#endif /* WOLFSSL_SP_INT_NEGATIVE */
+#endif /* CI_SP_INT_NEGATIVE */
 
     return err;
 }
 #endif /* !FREESCALE_LTC_TFM */
-#endif /* WOLFSSL_SP_MATH_ALL || !NO_DH || HAVE_ECC || \
-        * (!NO_RSA && !WOLFSSL_RSA_VERIFY_ONLY) */
+#endif /* CI_SP_MATH_ALL || !NO_DH || HAVE_ECC || \
+        * (!NO_RSA && !CI_RSA_VERIFY_ONLY) */
 
-#if defined(WOLFSSL_SP_MATH_ALL) || defined(WOLFSSL_HAVE_SP_DH) || \
+#if defined(CI_SP_MATH_ALL) || defined(CI_HAVE_SP_DH) || \
     defined(HAVE_ECC) || !defined(NO_RSA)
 
 /* START SP_MUL implementations. */
@@ -8907,16 +8907,16 @@ static int _sp_mul_nxn(const sp_int* a, const sp_int* b, sp_int* r)
     unsigned int i;
     int j;
     unsigned int k;
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_SP_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_SP_NO_MALLOC)
     sp_int_digit* t = NULL;
 #elif defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 199901L) && \
-    !defined(WOLFSSL_SP_NO_DYN_STACK)
+    !defined(CI_SP_NO_DYN_STACK)
     sp_int_digit t[a->used];
 #else
     sp_int_digit t[SP_INT_DIGITS / 2];
 #endif
 
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_SP_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_SP_NO_MALLOC)
     t = (sp_int_digit*)XMALLOC(sizeof(sp_int_digit) * a->used, NULL,
         DYNAMIC_TYPE_BIGINT);
     if (t == NULL) {
@@ -8963,7 +8963,7 @@ static int _sp_mul_nxn(const sp_int* a, const sp_int* b, sp_int* r)
         sp_clamp(r);
     }
 
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_SP_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_SP_NO_MALLOC)
     if (t != NULL) {
         XFREE(t, NULL, DYNAMIC_TYPE_BIGINT);
     }
@@ -8986,16 +8986,16 @@ static int _sp_mul(const sp_int* a, const sp_int* b, sp_int* r)
     unsigned int i;
     int j;
     unsigned int k;
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_SP_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_SP_NO_MALLOC)
     sp_int_digit* t = NULL;
 #elif defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 199901L) && \
-    !defined(WOLFSSL_SP_NO_DYN_STACK)
+    !defined(CI_SP_NO_DYN_STACK)
     sp_int_digit t[a->used + b->used];
 #else
     sp_int_digit t[SP_INT_DIGITS];
 #endif
 
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_SP_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_SP_NO_MALLOC)
     t = (sp_int_digit*)XMALLOC(sizeof(sp_int_digit) * (a->used + b->used), NULL,
         DYNAMIC_TYPE_BIGINT);
     if (t == NULL) {
@@ -9041,7 +9041,7 @@ static int _sp_mul(const sp_int* a, const sp_int* b, sp_int* r)
         sp_clamp(r);
     }
 
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_SP_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_SP_NO_MALLOC)
     if (t != NULL) {
         XFREE(t, NULL, DYNAMIC_TYPE_BIGINT);
     }
@@ -9064,16 +9064,16 @@ static int _sp_mul(const sp_int* a, const sp_int* b, sp_int* r)
     unsigned int i;
     int j;
     unsigned int k;
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_SP_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_SP_NO_MALLOC)
     sp_int_digit* t = NULL;
 #elif defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 199901L) && \
-    !defined(WOLFSSL_SP_NO_DYN_STACK)
+    !defined(CI_SP_NO_DYN_STACK)
     sp_int_digit t[a->used + b->used];
 #else
     sp_int_digit t[SP_INT_DIGITS];
 #endif
 
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_SP_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_SP_NO_MALLOC)
     t = (sp_int_digit*)XMALLOC(sizeof(sp_int_digit) * (a->used + b->used), NULL,
         DYNAMIC_TYPE_BIGINT);
     if (t == NULL) {
@@ -9125,7 +9125,7 @@ static int _sp_mul(const sp_int* a, const sp_int* b, sp_int* r)
         sp_clamp(r);
     }
 
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_SP_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_SP_NO_MALLOC)
     if (t != NULL) {
         XFREE(t, NULL, DYNAMIC_TYPE_BIGINT);
     }
@@ -9134,8 +9134,8 @@ static int _sp_mul(const sp_int* a, const sp_int* b, sp_int* r)
 }
 #endif
 
-#ifndef WOLFSSL_SP_SMALL
-#if !defined(WOLFSSL_HAVE_SP_ECC) && defined(HAVE_ECC)
+#ifndef CI_SP_SMALL
+#if !defined(CI_HAVE_SP_ECC) && defined(HAVE_ECC)
 #if (SP_WORD_SIZE == 64 && SP_INT_BITS >= 256)
 #ifndef SQR_MUL_ASM
 /* Multiply a by b and store in r: r = a * b
@@ -9152,7 +9152,7 @@ static int _sp_mul(const sp_int* a, const sp_int* b, sp_int* r)
 static int _sp_mul_4(const sp_int* a, const sp_int* b, sp_int* r)
 {
     int err = MP_OKAY;
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_SP_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_SP_NO_MALLOC)
     sp_int_word* w = NULL;
 #else
     sp_int_word w[16];
@@ -9160,7 +9160,7 @@ static int _sp_mul_4(const sp_int* a, const sp_int* b, sp_int* r)
     const sp_int_digit* da = a->dp;
     const sp_int_digit* db = b->dp;
 
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_SP_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_SP_NO_MALLOC)
     w = (sp_int_word*)XMALLOC(sizeof(sp_int_word) * 16, NULL,
         DYNAMIC_TYPE_BIGINT);
     if (w == NULL) {
@@ -9251,7 +9251,7 @@ static int _sp_mul_4(const sp_int* a, const sp_int* b, sp_int* r)
         sp_clamp(r);
     }
 
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_SP_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_SP_NO_MALLOC)
     if (w != NULL) {
         XFREE(w, NULL, DYNAMIC_TYPE_BIGINT);
     }
@@ -9833,10 +9833,10 @@ static int _sp_mul_12(const sp_int* a, const sp_int* b, sp_int* r)
 }
 #endif /* SQR_MUL_ASM */
 #endif /* SP_WORD_SIZE == 32 */
-#endif /* !WOLFSSL_HAVE_SP_ECC && HAVE_ECC */
+#endif /* !CI_HAVE_SP_ECC && HAVE_ECC */
 
-#if defined(SQR_MUL_ASM) && (defined(WOLFSSL_SP_INT_LARGE_COMBA) || \
-    (!defined(WOLFSSL_SP_MATH) && defined(WOLFCRYPT_HAVE_SAKKE) && \
+#if defined(SQR_MUL_ASM) && (defined(CI_SP_INT_LARGE_COMBA) || \
+    (!defined(CI_SP_MATH) && defined(WOLFCRYPT_HAVE_SAKKE) && \
     (SP_WORD_SIZE == 64)))
     #if SP_INT_DIGITS >= 32
 /* Multiply a by b and store in r: r = a * b
@@ -9856,13 +9856,13 @@ static int _sp_mul_16(const sp_int* a, const sp_int* b, sp_int* r)
     sp_int_digit l = 0;
     sp_int_digit h = 0;
     sp_int_digit o = 0;
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_SP_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_SP_NO_MALLOC)
     sp_int_digit* t = NULL;
 #else
     sp_int_digit t[16];
 #endif
 
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_SP_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_SP_NO_MALLOC)
      t = (sp_int_digit*)XMALLOC(sizeof(sp_int_digit) * 16, NULL,
          DYNAMIC_TYPE_BIGINT);
      if (t == NULL) {
@@ -10250,7 +10250,7 @@ static int _sp_mul_16(const sp_int* a, const sp_int* b, sp_int* r)
         sp_clamp(r);
     }
 
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_SP_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_SP_NO_MALLOC)
     if (t != NULL) {
         XFREE(t, NULL, DYNAMIC_TYPE_BIGINT);
     }
@@ -10258,10 +10258,10 @@ static int _sp_mul_16(const sp_int* a, const sp_int* b, sp_int* r)
     return err;
 }
     #endif /* SP_INT_DIGITS >= 32 */
-#endif /* SQR_MUL_ASM && (WOLFSSL_SP_INT_LARGE_COMBA || !WOLFSSL_SP_MATH &&
+#endif /* SQR_MUL_ASM && (CI_SP_INT_LARGE_COMBA || !CI_SP_MATH &&
         * WOLFCRYPT_HAVE_SAKKE && SP_WORD_SIZE == 64 */
 
-#if defined(SQR_MUL_ASM) && defined(WOLFSSL_SP_INT_LARGE_COMBA)
+#if defined(SQR_MUL_ASM) && defined(CI_SP_INT_LARGE_COMBA)
     #if SP_INT_DIGITS >= 48
 /* Multiply a by b and store in r: r = a * b
  *
@@ -10280,13 +10280,13 @@ static int _sp_mul_24(const sp_int* a, const sp_int* b, sp_int* r)
     sp_int_digit l = 0;
     sp_int_digit h = 0;
     sp_int_digit o = 0;
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_SP_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_SP_NO_MALLOC)
     sp_int_digit* t = NULL;
 #else
     sp_int_digit t[24];
 #endif
 
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_SP_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_SP_NO_MALLOC)
      t = (sp_int_digit*)XMALLOC(sizeof(sp_int_digit) * 24, NULL,
          DYNAMIC_TYPE_BIGINT);
      if (t == NULL) {
@@ -11058,7 +11058,7 @@ static int _sp_mul_24(const sp_int* a, const sp_int* b, sp_int* r)
         sp_clamp(r);
     }
 
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_SP_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_SP_NO_MALLOC)
     if (t != NULL) {
         XFREE(t, NULL, DYNAMIC_TYPE_BIGINT);
     }
@@ -11731,8 +11731,8 @@ static int _sp_mul_96(const sp_int* a, const sp_int* b, sp_int* r)
 }
     #endif /* SP_INT_DIGITS >= 192 */
 
-#endif /* SQR_MUL_ASM && WOLFSSL_SP_INT_LARGE_COMBA */
-#endif /* !WOLFSSL_SP_SMALL */
+#endif /* SQR_MUL_ASM && CI_SP_INT_LARGE_COMBA */
+#endif /* !CI_SP_SMALL */
 
 /* Multiply a by b and store in r: r = a * b
  *
@@ -11748,7 +11748,7 @@ static int _sp_mul_96(const sp_int* a, const sp_int* b, sp_int* r)
 int sp_mul(const sp_int* a, const sp_int* b, sp_int* r)
 {
     int err = MP_OKAY;
-#ifdef WOLFSSL_SP_INT_NEGATIVE
+#ifdef CI_SP_INT_NEGATIVE
     unsigned int sign = MP_ZPOS;
 #endif
 
@@ -11769,7 +11769,7 @@ int sp_mul(const sp_int* a, const sp_int* b, sp_int* r)
 #endif
 
     if (err == MP_OKAY) {
-    #ifdef WOLFSSL_SP_INT_NEGATIVE
+    #ifdef CI_SP_INT_NEGATIVE
         sign = a->sign ^ b->sign;
     #endif
 
@@ -11777,8 +11777,8 @@ int sp_mul(const sp_int* a, const sp_int* b, sp_int* r)
             _sp_zero(r);
         }
         else
-#ifndef WOLFSSL_SP_SMALL
-#if !defined(WOLFSSL_HAVE_SP_ECC) && defined(HAVE_ECC)
+#ifndef CI_SP_SMALL
+#if !defined(CI_HAVE_SP_ECC) && defined(HAVE_ECC)
 #if (SP_WORD_SIZE == 64 && SP_INT_BITS >= 256)
         if ((a->used == 4) && (b->used == 4)) {
             err = _sp_mul_4(a, b, r);
@@ -11809,9 +11809,9 @@ int sp_mul(const sp_int* a, const sp_int* b, sp_int* r)
         else
 #endif /* SQR_MUL_ASM */
 #endif /* SP_WORD_SIZE == 32 */
-#endif /* !WOLFSSL_HAVE_SP_ECC && HAVE_ECC */
-#if defined(SQR_MUL_ASM) && (defined(WOLFSSL_SP_INT_LARGE_COMBA) || \
-    (!defined(WOLFSSL_SP_MATH) && defined(WOLFCRYPT_HAVE_SAKKE) && \
+#endif /* !CI_HAVE_SP_ECC && HAVE_ECC */
+#if defined(SQR_MUL_ASM) && (defined(CI_SP_INT_LARGE_COMBA) || \
+    (!defined(CI_SP_MATH) && defined(WOLFCRYPT_HAVE_SAKKE) && \
     (SP_WORD_SIZE == 64)))
     #if SP_INT_DIGITS >= 32
         if ((a->used == 16) && (b->used == 16)) {
@@ -11819,9 +11819,9 @@ int sp_mul(const sp_int* a, const sp_int* b, sp_int* r)
         }
         else
     #endif /* SP_INT_DIGITS >= 32 */
-#endif /* SQR_MUL_ASM && (WOLFSSL_SP_INT_LARGE_COMBA || !WOLFSSL_SP_MATH &&
+#endif /* SQR_MUL_ASM && (CI_SP_INT_LARGE_COMBA || !CI_SP_MATH &&
         * WOLFCRYPT_HAVE_SAKKE && SP_WORD_SIZE == 64 */
-#if defined(SQR_MUL_ASM) && defined(WOLFSSL_SP_INT_LARGE_COMBA)
+#if defined(SQR_MUL_ASM) && defined(CI_SP_INT_LARGE_COMBA)
     #if SP_INT_DIGITS >= 48
         if ((a->used == 24) && (b->used == 24)) {
             err = _sp_mul_24(a, b, r);
@@ -11852,8 +11852,8 @@ int sp_mul(const sp_int* a, const sp_int* b, sp_int* r)
         }
         else
     #endif /* SP_INT_DIGITS >= 192 */
-#endif /* SQR_MUL_ASM && WOLFSSL_SP_INT_LARGE_COMBA */
-#endif /* !WOLFSSL_SP_SMALL */
+#endif /* SQR_MUL_ASM && CI_SP_INT_LARGE_COMBA */
+#endif /* !CI_SP_SMALL */
 
 #ifdef SQR_MUL_ASM
         if (a->used == b->used) {
@@ -11866,7 +11866,7 @@ int sp_mul(const sp_int* a, const sp_int* b, sp_int* r)
         }
     }
 
-#ifdef WOLFSSL_SP_INT_NEGATIVE
+#ifdef CI_SP_INT_NEGATIVE
     if (err == MP_OKAY) {
         r->sign = (r->used == 0) ? MP_ZPOS : sign;
     }
@@ -11884,9 +11884,9 @@ int sp_mul(const sp_int* a, const sp_int* b, sp_int* r)
 
 #endif
 
-#if defined(WOLFSSL_SP_MATH_ALL) || defined(WOLFSSL_HAVE_SP_DH) || \
+#if defined(CI_SP_MATH_ALL) || defined(CI_HAVE_SP_DH) || \
     defined(WOLFCRYPT_HAVE_ECCSI) || \
-    (!defined(NO_RSA) && defined(WOLFSSL_KEY_GEN)) || defined(OPENSSL_ALL)
+    (!defined(NO_RSA) && defined(CI_KEY_GEN)) || defined(OPENSSL_ALL)
 /* Multiply a by b mod m and store in r: r = (a * b) mod m
  *
  * @param  [in]   a  SP integer to multiply.
@@ -12003,7 +12003,7 @@ int sp_mulmod(const sp_int* a, const sp_int* b, const sp_int* m, sp_int* r)
 }
 #endif
 
-#ifdef WOLFSSL_SP_INVMOD
+#ifdef CI_SP_INVMOD
 /* Calculates the multiplicative inverse in the field. r*a = x*m + 1
  * Right-shift Algorithm. NOT constant time.
  *
@@ -12098,7 +12098,7 @@ static int _sp_invmod_bin(const sp_int* a, const sp_int* m, sp_int* u,
     return err;
 }
 
-#if !defined(WOLFSSL_SP_LOW_MEM) && !defined(WOLFSSL_SP_SMALL) && \
+#if !defined(CI_SP_LOW_MEM) && !defined(CI_SP_SMALL) && \
     (!defined(NO_RSA) || !defined(NO_DH))
 /* Calculates the multiplicative inverse in the field. r*a = x*m + 1
  * Extended Euclidean Algorithm. NOT constant time.
@@ -12133,7 +12133,7 @@ static int _sp_invmod_div(const sp_int* a, const sp_int* m, sp_int* x,
 {
     int err = MP_OKAY;
     sp_int* s;
-#ifndef WOLFSSL_SP_INT_NEGATIVE
+#ifndef CI_SP_INT_NEGATIVE
     int bneg = 0;
     int cneg = 0;
     int neg;
@@ -12152,7 +12152,7 @@ static int _sp_invmod_div(const sp_int* a, const sp_int* m, sp_int* x,
         _sp_set(b, 1);
         _sp_zero(c);
     }
-#ifdef WOLFSSL_SP_INT_NEGATIVE
+#ifdef CI_SP_INT_NEGATIVE
     /* 2. while x > 1 */
     while ((err == MP_OKAY) && (!sp_isone(x)) && (!sp_iszero(x))) {
         /* 2.1. d = x / y, r = x mod y */
@@ -12327,7 +12327,7 @@ static int _sp_invmod(const sp_int* a, const sp_int* m, sp_int* r)
 
         if (err == MP_OKAY) {
             /* Calculate inverse. */
-        #if !defined(WOLFSSL_SP_LOW_MEM) && !defined(WOLFSSL_SP_SMALL) && \
+        #if !defined(CI_SP_LOW_MEM) && !defined(CI_SP_SMALL) && \
             (!defined(NO_RSA) || !defined(NO_DH))
             if (sp_count_bits(mm) >= 1024) {
                 err = _sp_invmod_div(ma, mm, u, v, b, c, c);
@@ -12390,7 +12390,7 @@ int sp_invmod(const sp_int* a, const sp_int* m, sp_int* r)
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_INT_NEGATIVE
+#ifdef CI_SP_INT_NEGATIVE
     /* Don't support negative modulus. */
     if ((err == MP_OKAY) && (m->sign == MP_NEG)) {
         err = MP_VAL;
@@ -12405,7 +12405,7 @@ int sp_invmod(const sp_int* a, const sp_int* m, sp_int* r)
         }
     }
 
-#ifdef WOLFSSL_SP_INT_NEGATIVE
+#ifdef CI_SP_INT_NEGATIVE
     if ((err == MP_OKAY) && (a->sign == MP_NEG)) {
         /* Make 'a' positive */
         err = sp_add(m, a, r);
@@ -12431,9 +12431,9 @@ int sp_invmod(const sp_int* a, const sp_int* m, sp_int* r)
 
     return err;
 }
-#endif /* WOLFSSL_SP_INVMOD */
+#endif /* CI_SP_INVMOD */
 
-#ifdef WOLFSSL_SP_INVMOD_MONT_CT
+#ifdef CI_SP_INVMOD_MONT_CT
 
 /* Number of entries to pre-compute.
  * Many pre-defined primes have multiple of 8 consecutive 1s.
@@ -12492,13 +12492,13 @@ static int _sp_invmod_mont_ct(const sp_int* a, const sp_int* m, sp_int* r,
     int s = 0;
     sp_int* t = NULL;
     sp_int* e = NULL;
-#ifndef WOLFSSL_SP_NO_MALLOC
+#ifndef CI_SP_NO_MALLOC
     DECL_DYN_SP_INT_ARRAY(pre, m->used * 2 + 1, CT_INV_MOD_PRE_CNT + 2);
 #else
     DECL_SP_INT_ARRAY(pre, m->used * 2 + 1, CT_INV_MOD_PRE_CNT + 2);
 #endif
 
-#ifndef WOLFSSL_SP_NO_MALLOC
+#ifndef CI_SP_NO_MALLOC
     ALLOC_DYN_SP_INT_ARRAY(pre, m->used * 2 + 1, CT_INV_MOD_PRE_CNT + 2, err,
         NULL);
 #else
@@ -12633,7 +12633,7 @@ static int _sp_invmod_mont_ct(const sp_int* a, const sp_int* m, sp_int* r,
         }
     }
 
-#ifndef WOLFSSL_SP_NO_MALLOC
+#ifndef CI_SP_NO_MALLOC
     FREE_DYN_SP_INT_ARRAY(pre, NULL);
 #else
     FREE_SP_INT_ARRAY(pre, NULL);
@@ -12687,15 +12687,15 @@ int sp_invmod_mont_ct(const sp_int* a, const sp_int* m, sp_int* r,
     return err;
 }
 
-#endif /* WOLFSSL_SP_INVMOD_MONT_CT */
+#endif /* CI_SP_INVMOD_MONT_CT */
 
 
 /**************************
  * Exponentiation functions
  **************************/
 
-#if (defined(WOLFSSL_SP_MATH_ALL) && !defined(WOLFSSL_RSA_VERIFY_ONLY) && \
-    !defined(WOLFSSL_RSA_PUBLIC_ONLY)) || !defined(NO_DH) || \
+#if (defined(CI_SP_MATH_ALL) && !defined(CI_RSA_VERIFY_ONLY) && \
+    !defined(CI_RSA_PUBLIC_ONLY)) || !defined(NO_DH) || \
     defined(OPENSSL_ALL)
 
 #ifndef WC_PROTECT_ENCRYPTED_MEM
@@ -12932,8 +12932,8 @@ static int _sp_exptmod_ex(const sp_int* b, const sp_int* e, int bits,
 
 #endif
 
-#if (defined(WOLFSSL_SP_MATH_ALL) && ((!defined(WOLFSSL_RSA_VERIFY_ONLY) && \
-    !defined(WOLFSSL_RSA_PUBLIC_ONLY)) || !defined(NO_DH))) || \
+#if (defined(CI_SP_MATH_ALL) && ((!defined(CI_RSA_VERIFY_ONLY) && \
+    !defined(CI_RSA_PUBLIC_ONLY)) || !defined(NO_DH))) || \
     defined(OPENSSL_ALL)
 #ifndef WC_NO_HARDEN
 #if !defined(WC_NO_CACHE_RESISTANT)
@@ -13207,7 +13207,7 @@ static int _sp_exptmod_mont_ex(const sp_int* b, const sp_int* e, int bits,
 #ifdef SP_ALLOC
 #define SP_ALLOC_PREDEFINED
 #endif
-/* Always allocate large array of sp_ints unless defined WOLFSSL_SP_NO_MALLOC */
+/* Always allocate large array of sp_ints unless defined CI_SP_NO_MALLOC */
 #define SP_ALLOC
 
 /* Internal. Exponentiates b to the power of e modulo m into r: r = b ^ e mod m
@@ -13672,8 +13672,8 @@ static int _sp_exptmod_base_2(const sp_int* e, int digits, const sp_int* m,
 }
 #endif
 
-#if (defined(WOLFSSL_SP_MATH_ALL) && !defined(WOLFSSL_RSA_VERIFY_ONLY)) || \
-    !defined(NO_DH) || (!defined(NO_RSA) && defined(WOLFSSL_KEY_GEN)) || \
+#if (defined(CI_SP_MATH_ALL) && !defined(CI_RSA_VERIFY_ONLY)) || \
+    !defined(NO_DH) || (!defined(NO_RSA) && defined(CI_KEY_GEN)) || \
     defined(OPENSSL_ALL)
 /* Exponentiates b to the power of e modulo m into r: r = b ^ e mod m
  *
@@ -13721,7 +13721,7 @@ int sp_exptmod_ex(const sp_int* b, const sp_int* e, int digits, const sp_int* m,
     if ((err == MP_OKAY) && sp_iszero(m)) {
         err = MP_VAL;
     }
-#ifdef WOLFSSL_SP_INT_NEGATIVE
+#ifdef CI_SP_INT_NEGATIVE
     /* Check for unsupported negative values of exponent and modulus. */
     if ((err == MP_OKAY) && ((e->sign == MP_NEG) || (m->sign == MP_NEG))) {
         err = MP_VAL;
@@ -13763,9 +13763,9 @@ int sp_exptmod_ex(const sp_int* b, const sp_int* e, int digits, const sp_int* m,
 
     if ((!done) && (err == MP_OKAY)) {
         /* Use code optimized for specific sizes if possible */
-#if (defined(WOLFSSL_SP_MATH) || defined(WOLFSSL_SP_MATH_ALL)) && \
-    (defined(WOLFSSL_HAVE_SP_RSA) || defined(WOLFSSL_HAVE_SP_DH))
-    #ifndef WOLFSSL_SP_NO_2048
+#if (defined(CI_SP_MATH) || defined(CI_SP_MATH_ALL)) && \
+    (defined(CI_HAVE_SP_RSA) || defined(CI_HAVE_SP_DH))
+    #ifndef CI_SP_NO_2048
         if ((mBits == 1024) && sp_isodd(m) && (bBits <= 1024) &&
                 (eBits <= 1024)) {
             err = sp_ModExp_1024((sp_int*)b, (sp_int*)e, (sp_int*)m, r);
@@ -13778,7 +13778,7 @@ int sp_exptmod_ex(const sp_int* b, const sp_int* e, int digits, const sp_int* m,
         }
         else
     #endif
-    #ifndef WOLFSSL_SP_NO_3072
+    #ifndef CI_SP_NO_3072
         if ((mBits == 1536) && sp_isodd(m) && (bBits <= 1536) &&
                 (eBits <= 1536)) {
             err = sp_ModExp_1536((sp_int*)b, (sp_int*)e, (sp_int*)m, r);
@@ -13791,7 +13791,7 @@ int sp_exptmod_ex(const sp_int* b, const sp_int* e, int digits, const sp_int* m,
         }
         else
     #endif
-    #ifdef WOLFSSL_SP_4096
+    #ifdef CI_SP_4096
         if ((mBits == 4096) && sp_isodd(m) && (bBits <= 4096) &&
                 (eBits <= 4096)) {
             err = sp_ModExp_4096((sp_int*)b, (sp_int*)e, (sp_int*)m, r);
@@ -13804,15 +13804,15 @@ int sp_exptmod_ex(const sp_int* b, const sp_int* e, int digits, const sp_int* m,
             /* SP does not support size. */
         }
     }
-#if defined(WOLFSSL_SP_MATH_ALL) || !defined(NO_DH) || defined(OPENSSL_ALL)
-#if (defined(WOLFSSL_RSA_VERIFY_ONLY) || defined(WOLFSSL_RSA_PUBLIC_ONLY)) && \
+#if defined(CI_SP_MATH_ALL) || !defined(NO_DH) || defined(OPENSSL_ALL)
+#if (defined(CI_RSA_VERIFY_ONLY) || defined(CI_RSA_PUBLIC_ONLY)) && \
     defined(NO_DH)
     if ((!done) && (err == MP_OKAY)) {
         /* Use non-constant time version - fastest. */
         err = sp_exptmod_nct(b, e, m, r);
     }
 #else
-#if defined(WOLFSSL_SP_MATH_ALL) || defined(OPENSSL_ALL)
+#if defined(CI_SP_MATH_ALL) || defined(OPENSSL_ALL)
     if ((!done) && (err == MP_OKAY) && (b->used == 1) && (b->dp[0] == 2) &&
          mp_isodd(m)) {
         /* Use the generic base 2 implementation. */
@@ -13829,18 +13829,18 @@ int sp_exptmod_ex(const sp_int* b, const sp_int* e, int digits, const sp_int* m,
     #endif
     }
     else
-#endif /* WOLFSSL_SP_MATH_ALL || OPENSSL_ALL */
+#endif /* CI_SP_MATH_ALL || OPENSSL_ALL */
     if ((!done) && (err == MP_OKAY)) {
         /* Otherwise use the generic implementation hardened against
          * timing and cache attacks. */
         err = _sp_exptmod_ex(b, e, digits * SP_WORD_SIZE, m, r);
     }
-#endif /* WOLFSSL_RSA_VERIFY_ONLY || WOLFSSL_RSA_PUBLIC_ONLY */
+#endif /* CI_RSA_VERIFY_ONLY || CI_RSA_PUBLIC_ONLY */
 #else
     if ((!done) && (err == MP_OKAY)) {
         err = MP_VAL;
     }
-#endif /* WOLFSSL_SP_MATH_ALL || WOLFSSL_HAVE_SP_DH */
+#endif /* CI_SP_MATH_ALL || CI_HAVE_SP_DH */
 
     (void)mBits;
     (void)bBits;
@@ -13856,8 +13856,8 @@ int sp_exptmod_ex(const sp_int* b, const sp_int* e, int digits, const sp_int* m,
 }
 #endif
 
-#if (defined(WOLFSSL_SP_MATH_ALL) && !defined(WOLFSSL_RSA_VERIFY_ONLY)) || \
-    !defined(NO_DH) || (!defined(NO_RSA) && defined(WOLFSSL_KEY_GEN)) || \
+#if (defined(CI_SP_MATH_ALL) && !defined(CI_RSA_VERIFY_ONLY)) || \
+    !defined(NO_DH) || (!defined(NO_RSA) && defined(CI_KEY_GEN)) || \
     defined(OPENSSL_ALL)
 /* Exponentiates b to the power of e modulo m into r: r = b ^ e mod m
  *
@@ -13887,8 +13887,8 @@ int sp_exptmod(const sp_int* b, const sp_int* e, const sp_int* m, sp_int* r)
 }
 #endif
 
-#if defined(WOLFSSL_SP_MATH_ALL) || defined(WOLFSSL_HAVE_SP_DH)
-#if defined(WOLFSSL_SP_FAST_NCT_EXPTMOD) || !defined(WOLFSSL_SP_SMALL)
+#if defined(CI_SP_MATH_ALL) || defined(CI_HAVE_SP_DH)
+#if defined(CI_SP_FAST_NCT_EXPTMOD) || !defined(CI_SP_SMALL)
 
 /* Internal. Exponentiates b to the power of e modulo m into r: r = b ^ e mod m
  * Creates a window of precalculated exponents with base in Montgomery form.
@@ -13937,7 +13937,7 @@ static int _sp_exptmod_nct(const sp_int* b, const sp_int* e, const sp_int* m,
     sp_int* tr = NULL;
     sp_int* bm = NULL;
     /* Maximum winBits is 6 and preCnt is (1 << (winBits - 1)). */
-#ifndef WOLFSSL_SP_NO_MALLOC
+#ifndef CI_SP_NO_MALLOC
     DECL_DYN_SP_INT_ARRAY(t, m->used * 2 + 1, (1 << 5) + 2);
 #else
     DECL_SP_INT_ARRAY(t, m->used * 2 + 1, (1 << 5) + 2);
@@ -13973,7 +13973,7 @@ static int _sp_exptmod_nct(const sp_int* b, const sp_int* e, const sp_int* m,
      *  - temporary result
      *  - Montgomery form of base
      */
-#ifndef WOLFSSL_SP_NO_MALLOC
+#ifndef CI_SP_NO_MALLOC
     ALLOC_DYN_SP_INT_ARRAY(t, m->used * 2 + 1, (size_t)preCnt + 2, err, NULL);
 #else
     ALLOC_SP_INT_ARRAY(t, m->used * 2 + 1, (size_t)preCnt + 2, err, NULL);
@@ -14204,7 +14204,7 @@ static int _sp_exptmod_nct(const sp_int* b, const sp_int* e, const sp_int* m,
         _sp_copy(tr, r);
     }
 
-#ifndef WOLFSSL_SP_NO_MALLOC
+#ifndef CI_SP_NO_MALLOC
     FREE_DYN_SP_INT_ARRAY(t, NULL);
 #else
     FREE_SP_INT_ARRAY(t, NULL);
@@ -14320,7 +14320,7 @@ static int _sp_exptmod_nct(const sp_int* b, const sp_int* e, const sp_int* m,
     FREE_SP_INT_ARRAY(t, NULL);
     return err;
 }
-#endif /* WOLFSSL_SP_FAST_NCT_EXPTMOD || !WOLFSSL_SP_SMALL */
+#endif /* CI_SP_FAST_NCT_EXPTMOD || !CI_SP_SMALL */
 
 /* Exponentiates b to the power of e modulo m into r: r = b ^ e mod m
  * Non-constant time implementation.
@@ -14357,7 +14357,7 @@ int sp_exptmod_nct(const sp_int* b, const sp_int* e, const sp_int* m, sp_int* r)
     else if (sp_iszero(m)) {
         err = MP_VAL;
     }
-#ifdef WOLFSSL_SP_INT_NEGATIVE
+#ifdef CI_SP_INT_NEGATIVE
     else if ((e->sign == MP_NEG) || (m->sign == MP_NEG)) {
         err = MP_VAL;
     }
@@ -14378,7 +14378,7 @@ int sp_exptmod_nct(const sp_int* b, const sp_int* e, const sp_int* m, sp_int* r)
     else if (m->used * 2 >= r->size) {
         err = MP_VAL;
     }
-#if !defined(WOLFSSL_RSA_VERIFY_ONLY) && !defined(WOLFSSL_RSA_PUBLIC_ONLY)
+#if !defined(CI_RSA_VERIFY_ONLY) && !defined(CI_RSA_PUBLIC_ONLY)
     else if (mp_iseven(m)) {
         err = _sp_exptmod_ex(b, e, (int)(e->used * SP_WORD_SIZE), m, r);
     }
@@ -14395,13 +14395,13 @@ int sp_exptmod_nct(const sp_int* b, const sp_int* e, const sp_int* m, sp_int* r)
 
     return err;
 }
-#endif /* WOLFSSL_SP_MATH_ALL || WOLFSSL_HAVE_SP_DH */
+#endif /* CI_SP_MATH_ALL || CI_HAVE_SP_DH */
 
 /***************
  * 2^e functions
  ***************/
 
-#if defined(WOLFSSL_SP_MATH_ALL) && !defined(WOLFSSL_RSA_VERIFY_ONLY)
+#if defined(CI_SP_MATH_ALL) && !defined(CI_RSA_VERIFY_ONLY)
 /* Divide by 2^e: r = a >> e and rem = bits shifted out
  *
  * @param  [in]   a    SP integer to divide.
@@ -14452,7 +14452,7 @@ int sp_div_2d(const sp_int* a, int e, sp_int* r, sp_int* rem)
 
                 /* Remove leading zeros from remainder. */
                 sp_clamp(rem);
-            #ifdef WOLFSSL_SP_INT_NEGATIVE
+            #ifdef CI_SP_INT_NEGATIVE
                 rem->sign = MP_ZPOS;
             #endif
             }
@@ -14461,9 +14461,9 @@ int sp_div_2d(const sp_int* a, int e, sp_int* r, sp_int* rem)
 
     return err;
 }
-#endif /* WOLFSSL_SP_MATH_ALL && !WOLFSSL_RSA_VERIFY_ONLY */
+#endif /* CI_SP_MATH_ALL && !CI_RSA_VERIFY_ONLY */
 
-#if (defined(WOLFSSL_SP_MATH_ALL) && !defined(WOLFSSL_RSA_VERIFY_ONLY)) || \
+#if (defined(CI_SP_MATH_ALL) && !defined(CI_RSA_VERIFY_ONLY)) || \
     defined(HAVE_ECC)
 /* The bottom e bits: r = a & ((1 << e) - 1)
  *
@@ -14492,20 +14492,20 @@ int sp_mod_2d(const sp_int* a, int e, sp_int* r)
         if (a != r) {
             XMEMCPY(r->dp, a->dp, digits * SP_WORD_SIZEOF);
             r->used = a->used;
-        #ifdef WOLFSSL_SP_INT_NEGATIVE
+        #ifdef CI_SP_INT_NEGATIVE
             r->sign = a->sign;
         #endif
         }
 
         /* Modify result if a is bigger or same digit size. */
-    #ifndef WOLFSSL_SP_INT_NEGATIVE
+    #ifndef CI_SP_INT_NEGATIVE
         if (digits <= a->used)
     #else
         /* Need to make negative positive and mask. */
         if ((a->sign == MP_NEG) || (digits <= a->used))
     #endif
         {
-        #ifdef WOLFSSL_SP_INT_NEGATIVE
+        #ifdef CI_SP_INT_NEGATIVE
             if (a->sign == MP_NEG) {
                 unsigned int i;
                 sp_int_digit carry = 0;
@@ -14534,9 +14534,9 @@ int sp_mod_2d(const sp_int* a, int e, sp_int* r)
 
     return err;
 }
-#endif /* (WOLFSSL_SP_MATH_ALL && !WOLFSSL_RSA_VERIFY_ONLY)) || HAVE_ECC */
+#endif /* (CI_SP_MATH_ALL && !CI_RSA_VERIFY_ONLY)) || HAVE_ECC */
 
-#if (defined(WOLFSSL_SP_MATH_ALL) && (!defined(WOLFSSL_RSA_VERIFY_ONLY) || \
+#if (defined(CI_SP_MATH_ALL) && (!defined(CI_RSA_VERIFY_ONLY) || \
     !defined(NO_DH))) || defined(OPENSSL_ALL)
 /* Multiply by 2^e: r = a << e
  *
@@ -14583,10 +14583,10 @@ int sp_mul_2d(const sp_int* a, int e, sp_int* r)
 
     return err;
 }
-#endif /* WOLFSSL_SP_MATH_ALL && !WOLFSSL_RSA_VERIFY_ONLY */
+#endif /* CI_SP_MATH_ALL && !CI_RSA_VERIFY_ONLY */
 
-#if defined(WOLFSSL_SP_MATH_ALL) || defined(WOLFSSL_HAVE_SP_DH) || \
-    defined(HAVE_ECC) || (!defined(NO_RSA) && !defined(WOLFSSL_RSA_VERIFY_ONLY))
+#if defined(CI_SP_MATH_ALL) || defined(CI_HAVE_SP_DH) || \
+    defined(HAVE_ECC) || (!defined(NO_RSA) && !defined(CI_RSA_VERIFY_ONLY))
 
 /* START SP_SQR implementations */
 /* This code is generated.
@@ -14596,7 +14596,7 @@ int sp_mul_2d(const sp_int* a, int e, sp_int* r)
  * File sp_sqr.c contains code.
  */
 
-#if !defined(WOLFSSL_SP_MATH) || !defined(WOLFSSL_SP_SMALL)
+#if !defined(CI_SP_MATH) || !defined(CI_SP_SMALL)
 #ifdef SQR_MUL_ASM
 /* Square a and store in r. r = a * a
  *
@@ -14612,16 +14612,16 @@ static int _sp_sqr(const sp_int* a, sp_int* r)
     unsigned int i;
     int j;
     unsigned int k;
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_SP_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_SP_NO_MALLOC)
     sp_int_digit* t = NULL;
 #elif defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 199901L) && \
-    !defined(WOLFSSL_SP_NO_DYN_STACK)
+    !defined(CI_SP_NO_DYN_STACK)
     sp_int_digit t[((a->used + 1) / 2) * 2 + 1];
 #else
     sp_int_digit t[(SP_INT_DIGITS + 1) / 2];
 #endif
 
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_SP_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_SP_NO_MALLOC)
     t = (sp_int_digit*)XMALLOC(
         sizeof(sp_int_digit) * (((a->used + 1) / 2) * 2 + 1), NULL,
         DYNAMIC_TYPE_BIGINT);
@@ -14706,7 +14706,7 @@ static int _sp_sqr(const sp_int* a, sp_int* r)
         sp_clamp(r);
     }
 
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_SP_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_SP_NO_MALLOC)
     if (t != NULL) {
         XFREE(t, NULL, DYNAMIC_TYPE_BIGINT);
     }
@@ -14728,16 +14728,16 @@ static int _sp_sqr(const sp_int* a, sp_int* r)
     unsigned int i;
     int j;
     unsigned int k;
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_SP_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_SP_NO_MALLOC)
     sp_int_digit* t = NULL;
 #elif defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 199901L) && \
-    !defined(WOLFSSL_SP_NO_DYN_STACK)
+    !defined(CI_SP_NO_DYN_STACK)
     sp_int_digit t[a->used * 2];
 #else
     sp_int_digit t[SP_INT_DIGITS];
 #endif
 
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_SP_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_SP_NO_MALLOC)
     t = (sp_int_digit*)XMALLOC(sizeof(sp_int_digit) * (a->used * 2), NULL,
         DYNAMIC_TYPE_BIGINT);
     if (t == NULL) {
@@ -14745,7 +14745,7 @@ static int _sp_sqr(const sp_int* a, sp_int* r)
     }
 #endif
     if (err == MP_OKAY) {
-    #ifndef WOLFSSL_SP_INT_SQR_VOLATILE
+    #ifndef CI_SP_INT_SQR_VOLATILE
         sp_int_word w;
         sp_int_word l;
         sp_int_word h;
@@ -14813,7 +14813,7 @@ static int _sp_sqr(const sp_int* a, sp_int* r)
         sp_clamp(r);
     }
 
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_SP_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_SP_NO_MALLOC)
     if (t != NULL) {
         XFREE(t, NULL, DYNAMIC_TYPE_BIGINT);
     }
@@ -14821,10 +14821,10 @@ static int _sp_sqr(const sp_int* a, sp_int* r)
     return err;
 }
 #endif /* SQR_MUL_ASM */
-#endif /* !WOLFSSL_SP_MATH || !WOLFSSL_SP_SMALL */
+#endif /* !CI_SP_MATH || !CI_SP_SMALL */
 
-#ifndef WOLFSSL_SP_SMALL
-#if !defined(WOLFSSL_HAVE_SP_ECC) && defined(HAVE_ECC)
+#ifndef CI_SP_SMALL
+#if !defined(CI_HAVE_SP_ECC) && defined(HAVE_ECC)
 #if (SP_WORD_SIZE == 64 && SP_INT_BITS >= 256)
 #ifndef SQR_MUL_ASM
 /* Square a and store in r. r = a * a
@@ -14840,14 +14840,14 @@ static int _sp_sqr(const sp_int* a, sp_int* r)
 static int _sp_sqr_4(const sp_int* a, sp_int* r)
 {
     int err = MP_OKAY;
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_SP_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_SP_NO_MALLOC)
     sp_int_word* w = NULL;
 #else
     sp_int_word w[10];
 #endif
     const sp_int_digit* da = a->dp;
 
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_SP_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_SP_NO_MALLOC)
     w = (sp_int_word*)XMALLOC(sizeof(sp_int_word) * 10, NULL,
         DYNAMIC_TYPE_BIGINT);
     if (w == NULL) {
@@ -14927,7 +14927,7 @@ static int _sp_sqr_4(const sp_int* a, sp_int* r)
         sp_clamp(r);
     }
 
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_SP_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_SP_NO_MALLOC)
     if (w != NULL) {
         XFREE(w, NULL, DYNAMIC_TYPE_BIGINT);
     }
@@ -15015,7 +15015,7 @@ static int _sp_sqr_6(const sp_int* a, sp_int* r)
     sp_int_digit to;
     sp_int_digit t[6];
 
-#if defined(WOLFSSL_SP_ARM_THUMB) && SP_WORD_SIZE == 32
+#if defined(CI_SP_ARM_THUMB) && SP_WORD_SIZE == 32
     to = 0;
 #endif
 
@@ -15110,7 +15110,7 @@ static int _sp_sqr_8(const sp_int* a, sp_int* r)
     sp_int_digit to;
     sp_int_digit t[8];
 
-#if defined(WOLFSSL_SP_ARM_THUMB) && SP_WORD_SIZE == 32
+#if defined(CI_SP_ARM_THUMB) && SP_WORD_SIZE == 32
     to = 0;
 #endif
 
@@ -15240,7 +15240,7 @@ static int _sp_sqr_12(const sp_int* a, sp_int* r)
     sp_int_digit to;
     sp_int_digit t[12];
 
-#if defined(WOLFSSL_SP_ARM_THUMB) && SP_WORD_SIZE == 32
+#if defined(CI_SP_ARM_THUMB) && SP_WORD_SIZE == 32
     to = 0;
 #endif
 
@@ -15430,10 +15430,10 @@ static int _sp_sqr_12(const sp_int* a, sp_int* r)
 }
 #endif /* SQR_MUL_ASM */
 #endif /* SP_WORD_SIZE == 32 */
-#endif /* !WOLFSSL_HAVE_SP_ECC && HAVE_ECC */
+#endif /* !CI_HAVE_SP_ECC && HAVE_ECC */
 
-#if defined(SQR_MUL_ASM) && (defined(WOLFSSL_SP_INT_LARGE_COMBA) || \
-    (!defined(WOLFSSL_SP_MATH) && defined(WOLFCRYPT_HAVE_SAKKE) && \
+#if defined(SQR_MUL_ASM) && (defined(CI_SP_INT_LARGE_COMBA) || \
+    (!defined(CI_SP_MATH) && defined(WOLFCRYPT_HAVE_SAKKE) && \
     (SP_WORD_SIZE == 64)))
     #if SP_INT_DIGITS >= 32
 /* Square a and store in r. r = a * a
@@ -15455,17 +15455,17 @@ static int _sp_sqr_16(const sp_int* a, sp_int* r)
     sp_int_digit tl = 0;
     sp_int_digit th = 0;
     sp_int_digit to;
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_SP_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_SP_NO_MALLOC)
     sp_int_digit* t = NULL;
 #else
     sp_int_digit t[16];
 #endif
 
-#if defined(WOLFSSL_SP_ARM_THUMB) && SP_WORD_SIZE == 32
+#if defined(CI_SP_ARM_THUMB) && SP_WORD_SIZE == 32
     to = 0;
 #endif
 
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_SP_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_SP_NO_MALLOC)
      t = (sp_int_digit*)XMALLOC(sizeof(sp_int_digit) * 16, NULL,
          DYNAMIC_TYPE_BIGINT);
      if (t == NULL) {
@@ -15754,7 +15754,7 @@ static int _sp_sqr_16(const sp_int* a, sp_int* r)
         sp_clamp(r);
     }
 
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_SP_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_SP_NO_MALLOC)
     if (t != NULL) {
         XFREE(t, NULL, DYNAMIC_TYPE_BIGINT);
     }
@@ -15762,10 +15762,10 @@ static int _sp_sqr_16(const sp_int* a, sp_int* r)
     return err;
 }
     #endif /* SP_INT_DIGITS >= 32 */
-#endif /* SQR_MUL_ASM && (WOLFSSL_SP_INT_LARGE_COMBA || !WOLFSSL_SP_MATH &&
+#endif /* SQR_MUL_ASM && (CI_SP_INT_LARGE_COMBA || !CI_SP_MATH &&
         * WOLFCRYPT_HAVE_SAKKE && SP_WORD_SIZE == 64 */
 
-#if defined(SQR_MUL_ASM) && defined(WOLFSSL_SP_INT_LARGE_COMBA)
+#if defined(SQR_MUL_ASM) && defined(CI_SP_INT_LARGE_COMBA)
     #if SP_INT_DIGITS >= 48
 /* Square a and store in r. r = a * a
  *
@@ -15786,17 +15786,17 @@ static int _sp_sqr_24(const sp_int* a, sp_int* r)
     sp_int_digit tl = 0;
     sp_int_digit th = 0;
     sp_int_digit to;
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_SP_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_SP_NO_MALLOC)
     sp_int_digit* t = NULL;
 #else
     sp_int_digit t[24];
 #endif
 
-#if defined(WOLFSSL_SP_ARM_THUMB) && SP_WORD_SIZE == 32
+#if defined(CI_SP_ARM_THUMB) && SP_WORD_SIZE == 32
     to = 0;
 #endif
 
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_SP_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_SP_NO_MALLOC)
      t = (sp_int_digit*)XMALLOC(sizeof(sp_int_digit) * 24, NULL,
          DYNAMIC_TYPE_BIGINT);
      if (t == NULL) {
@@ -16329,7 +16329,7 @@ static int _sp_sqr_24(const sp_int* a, sp_int* r)
         sp_clamp(r);
     }
 
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_SP_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_SP_NO_MALLOC)
     if (t != NULL) {
         XFREE(t, NULL, DYNAMIC_TYPE_BIGINT);
     }
@@ -16894,8 +16894,8 @@ static int _sp_sqr_96(const sp_int* a, sp_int* r)
 }
     #endif /* SP_INT_DIGITS >= 192 */
 
-#endif /* SQR_MUL_ASM && WOLFSSL_SP_INT_LARGE_COMBA */
-#endif /* !WOLFSSL_SP_SMALL */
+#endif /* SQR_MUL_ASM && CI_SP_INT_LARGE_COMBA */
+#endif /* !CI_SP_SMALL */
 
 /* Square a and store in r. r = a * a
  *
@@ -16909,7 +16909,7 @@ static int _sp_sqr_96(const sp_int* a, sp_int* r)
  */
 int sp_sqr(const sp_int* a, sp_int* r)
 {
-#if defined(WOLFSSL_SP_MATH) && defined(WOLFSSL_SP_SMALL)
+#if defined(CI_SP_MATH) && defined(CI_SP_SMALL)
     return sp_mul(a, a, r);
 #else
     int err = MP_OKAY;
@@ -16933,8 +16933,8 @@ int sp_sqr(const sp_int* a, sp_int* r)
             _sp_zero(r);
         }
     else
-#ifndef WOLFSSL_SP_SMALL
-#if !defined(WOLFSSL_HAVE_SP_ECC) && defined(HAVE_ECC)
+#ifndef CI_SP_SMALL
+#if !defined(CI_HAVE_SP_ECC) && defined(HAVE_ECC)
 #if (SP_WORD_SIZE == 64 && SP_INT_BITS >= 256)
         if (a->used == 4) {
             err = _sp_sqr_4(a, r);
@@ -16965,9 +16965,9 @@ int sp_sqr(const sp_int* a, sp_int* r)
         else
 #endif /* SQR_MUL_ASM */
 #endif /* SP_WORD_SIZE == 32 */
-#endif /* !WOLFSSL_HAVE_SP_ECC && HAVE_ECC */
-#if defined(SQR_MUL_ASM) && (defined(WOLFSSL_SP_INT_LARGE_COMBA) || \
-    (!defined(WOLFSSL_SP_MATH) && defined(WOLFCRYPT_HAVE_SAKKE) && \
+#endif /* !CI_HAVE_SP_ECC && HAVE_ECC */
+#if defined(SQR_MUL_ASM) && (defined(CI_SP_INT_LARGE_COMBA) || \
+    (!defined(CI_SP_MATH) && defined(WOLFCRYPT_HAVE_SAKKE) && \
     (SP_WORD_SIZE == 64)))
     #if SP_INT_DIGITS >= 32
         if (a->used == 16) {
@@ -16975,9 +16975,9 @@ int sp_sqr(const sp_int* a, sp_int* r)
         }
         else
     #endif /* SP_INT_DIGITS >= 32 */
-#endif /* SQR_MUL_ASM && (WOLFSSL_SP_INT_LARGE_COMBA || !WOLFSSL_SP_MATH &&
+#endif /* SQR_MUL_ASM && (CI_SP_INT_LARGE_COMBA || !CI_SP_MATH &&
         * WOLFCRYPT_HAVE_SAKKE && SP_WORD_SIZE == 64 */
-#if defined(SQR_MUL_ASM) && defined(WOLFSSL_SP_INT_LARGE_COMBA)
+#if defined(SQR_MUL_ASM) && defined(CI_SP_INT_LARGE_COMBA)
     #if SP_INT_DIGITS >= 48
         if (a->used == 24) {
             err = _sp_sqr_24(a, r);
@@ -17008,14 +17008,14 @@ int sp_sqr(const sp_int* a, sp_int* r)
         }
         else
     #endif /* SP_INT_DIGITS >= 192 */
-#endif /* SQR_MUL_ASM && WOLFSSL_SP_INT_LARGE_COMBA */
-#endif /* !WOLFSSL_SP_SMALL */
+#endif /* SQR_MUL_ASM && CI_SP_INT_LARGE_COMBA */
+#endif /* !CI_SP_SMALL */
         {
             err = _sp_sqr(a, r);
         }
     }
 
-#ifdef WOLFSSL_SP_INT_NEGATIVE
+#ifdef CI_SP_INT_NEGATIVE
     if (err == MP_OKAY) {
         r->sign = MP_ZPOS;
     }
@@ -17028,16 +17028,16 @@ int sp_sqr(const sp_int* a, sp_int* r)
 #endif
 
     return err;
-#endif /* WOLFSSL_SP_MATH && WOLFSSL_SP_SMALL */
+#endif /* CI_SP_MATH && CI_SP_SMALL */
 }
 /* END SP_SQR implementations */
 
-#endif /* WOLFSSL_SP_MATH_ALL || WOLFSSL_HAVE_SP_DH || HAVE_ECC ||
-        * (!NO_RSA && !WOLFSSL_RSA_VERIFY_ONLY) */
+#endif /* CI_SP_MATH_ALL || CI_HAVE_SP_DH || HAVE_ECC ||
+        * (!NO_RSA && !CI_RSA_VERIFY_ONLY) */
 
-#if defined(WOLFSSL_SP_MATH_ALL) || \
-    (!defined(NO_RSA) && !defined(WOLFSSL_RSA_VERIFY_ONLY) && \
-    !defined(WOLFSSL_RSA_PUBLIC_ONLY)) || !defined(NO_DH) || defined(HAVE_ECC)
+#if defined(CI_SP_MATH_ALL) || \
+    (!defined(NO_RSA) && !defined(CI_RSA_VERIFY_ONLY) && \
+    !defined(CI_RSA_PUBLIC_ONLY)) || !defined(NO_DH) || defined(HAVE_ECC)
 /* Square a mod m and store in r: r = (a * a) mod m
  *
  * @param  [in]   a  SP integer to square.
@@ -17116,13 +17116,13 @@ int sp_sqrmod(const sp_int* a, const sp_int* m, sp_int* r)
 
     return err;
 }
-#endif /* !WOLFSSL_RSA_VERIFY_ONLY */
+#endif /* !CI_RSA_VERIFY_ONLY */
 
 /**********************
  * Montgomery functions
  **********************/
 
-#if defined(WOLFSSL_SP_MATH_ALL) || defined(WOLFSSL_HAVE_SP_DH) || \
+#if defined(CI_SP_MATH_ALL) || defined(CI_HAVE_SP_DH) || \
     defined(WOLFCRYPT_HAVE_ECCSI) || defined(WOLFCRYPT_HAVE_SAKKE) || \
     defined(OPENSSL_ALL)
 /* Reduce a number in Montgomery form.
@@ -17167,7 +17167,7 @@ static int _sp_mont_red(sp_int* a, const sp_int* m, sp_int_digit mp, int ct)
     bits = sp_count_bits(m);
 
     /* Adding numbers into m->used * 2 digits - zero out unused digits. */
-#ifndef WOLFSSL_NO_CT_OPS
+#ifndef CI_NO_CT_OPS
     if (ct) {
         for (i = 0; i < m->used * 2; i++) {
             a->dp[i] &=
@@ -17176,7 +17176,7 @@ static int _sp_mont_red(sp_int* a, const sp_int* m, sp_int_digit mp, int ct)
         }
     }
     else
-#endif /* !WOLFSSL_NO_CT_OPS */
+#endif /* !CI_NO_CT_OPS */
     {
         for (i = a->used; i < m->used * 2; i++) {
             a->dp[i] = 0;
@@ -17295,7 +17295,7 @@ static int _sp_mont_red(sp_int* a, const sp_int* m, sp_int_digit mp, int ct)
     bits = sp_count_bits(m);
     mask = ((sp_int_digit)1 << (bits & (SP_WORD_SIZE - 1))) - 1;
 
-#ifndef WOLFSSL_NO_CT_OPS
+#ifndef CI_NO_CT_OPS
     if (ct) {
         for (i = 0; i < m->used * 2; i++) {
             a->dp[i] &=
@@ -17331,7 +17331,7 @@ static int _sp_mont_red(sp_int* a, const sp_int* m, sp_int_digit mp, int ct)
         /* mp is SP_WORD_SIZE */
         bits = SP_WORD_SIZE;
     }
-#if !defined(WOLFSSL_SP_MATH) && defined(HAVE_ECC)
+#if !defined(CI_SP_MATH) && defined(HAVE_ECC)
 #if SP_WORD_SIZE == 64
 #if SP_INT_DIGITS >= 8
     else if ((m->used == 4) && (mask == 0)) {
@@ -17521,7 +17521,7 @@ static int _sp_mont_red(sp_int* a, const sp_int* m, sp_int_digit mp, int ct)
         return MP_OKAY;
     }
 #endif /* SP_WORD_SIZE == 64 | 32 */
-#endif /* !WOLFSSL_SP_MATH && HAVE_ECC */
+#endif /* !CI_SP_MATH && HAVE_ECC */
     else {
         sp_int_digit l;
         sp_int_digit h;
@@ -17612,8 +17612,8 @@ static int _sp_mont_red(sp_int* a, const sp_int* m, sp_int_digit mp, int ct)
 #endif /* !SQR_MUL_ASM */
 }
 
-#if !defined(WOLFSSL_RSA_VERIFY_ONLY) || \
-    (defined(WOLFSSL_SP_MATH_ALL) && defined(HAVE_ECC))
+#if !defined(CI_RSA_VERIFY_ONLY) || \
+    (defined(CI_SP_MATH_ALL) && defined(HAVE_ECC))
 /* Reduce a number in Montgomery form.
  *
  * @param  [in,out]  a   SP integer to Montgomery reduce.
@@ -17632,7 +17632,7 @@ int sp_mont_red_ex(sp_int* a, const sp_int* m, sp_int_digit mp, int ct)
     if ((a == NULL) || (m == NULL) || sp_iszero(m)) {
         err = MP_VAL;
     }
-#ifdef WOLFSSL_SP_INT_NEGATIVE
+#ifdef CI_SP_INT_NEGATIVE
     else if ((a->sign == MP_NEG) || (m->sign == MP_NEG)) {
         err = MP_VAL;
     }
@@ -17766,7 +17766,7 @@ int sp_mont_norm(sp_int* norm, const sp_int* m)
 
     return err;
 }
-#endif /* WOLFSSL_SP_MATH_ALL || WOLFSSL_HAVE_SP_DH ||
+#endif /* CI_SP_MATH_ALL || CI_HAVE_SP_DH ||
         * WOLFCRYPT_HAVE_ECCSI || WOLFCRYPT_HAVE_SAKKE */
 
 /*********************************
@@ -17825,7 +17825,7 @@ int sp_read_unsigned_bin(sp_int* a, const byte* in, word32 inSz)
 
         a->used = (inSz + SP_WORD_SIZEOF - 1) / SP_WORD_SIZEOF;
 
-    #if defined(BIG_ENDIAN_ORDER) && !defined(WOLFSSL_SP_INT_DIGIT_ALIGN)
+    #if defined(BIG_ENDIAN_ORDER) && !defined(CI_SP_INT_DIGIT_ALIGN)
         /* Data endian matches representation of number.
          * Directly copy if we don't have alignment issues.
          */
@@ -18050,8 +18050,8 @@ int sp_to_unsigned_bin_len_ct(const sp_int* a, byte* out, int outSz)
     return err;
 }
 
-#if defined(WOLFSSL_SP_MATH_ALL) && !defined(NO_RSA) && \
-    !defined(WOLFSSL_RSA_VERIFY_ONLY)
+#if defined(CI_SP_MATH_ALL) && !defined(NO_RSA) && \
+    !defined(CI_RSA_VERIFY_ONLY)
 /* Store the number in big-endian format in array at an offset.
  * The array must be large enough for encoded number - use mp_unsigned_bin_size
  * to calculate the number of bytes required.
@@ -18077,9 +18077,9 @@ int sp_to_unsigned_bin_at_pos(int o, const sp_int* a, unsigned char* out)
 
     return ret;
 }
-#endif /* WOLFSSL_SP_MATH_ALL && !NO_RSA && !WOLFSSL_RSA_VERIFY_ONLY */
+#endif /* CI_SP_MATH_ALL && !NO_RSA && !CI_RSA_VERIFY_ONLY */
 
-#ifdef WOLFSSL_SP_READ_RADIX_16
+#ifdef CI_SP_READ_RADIX_16
 /* Convert hexadecimal number as string in big-endian format to a
  * multi-precision number.
  *
@@ -18152,9 +18152,9 @@ static int _sp_read_radix_16(sp_int* a, const char* in)
 
     return err;
 }
-#endif /* WOLFSSL_SP_READ_RADIX_16 */
+#endif /* CI_SP_READ_RADIX_16 */
 
-#ifdef WOLFSSL_SP_READ_RADIX_10
+#ifdef CI_SP_READ_RADIX_10
 /* Convert decimal number as string in big-endian format to a multi-precision
  * number.
  *
@@ -18207,13 +18207,13 @@ static int _sp_read_radix_10(sp_int* a, const char* in)
 
     return err;
 }
-#endif /* WOLFSSL_SP_READ_RADIX_10 */
+#endif /* CI_SP_READ_RADIX_10 */
 
-#if defined(WOLFSSL_SP_READ_RADIX_16) || defined(WOLFSSL_SP_READ_RADIX_10)
+#if defined(CI_SP_READ_RADIX_16) || defined(CI_SP_READ_RADIX_10)
 /* Convert a number as string in big-endian format to a big number.
  * Only supports base-16 (hexadecimal) and base-10 (decimal).
  *
- * Negative values supported when WOLFSSL_SP_INT_NEGATIVE is defined.
+ * Negative values supported when CI_SP_INT_NEGATIVE is defined.
  *
  * @param  [out]  a      SP integer.
  * @param  [in]   in     NUL terminated string.
@@ -18226,7 +18226,7 @@ static int _sp_read_radix_10(sp_int* a, const char* in)
 int sp_read_radix(sp_int* a, const char* in, int radix)
 {
     int err = MP_OKAY;
-#ifdef WOLFSSL_SP_INT_NEGATIVE
+#ifdef CI_SP_INT_NEGATIVE
     unsigned int sign = MP_ZPOS;
 #endif
 
@@ -18235,20 +18235,20 @@ int sp_read_radix(sp_int* a, const char* in, int radix)
     }
 
     if (err == MP_OKAY) {
-    #ifndef WOLFSSL_SP_INT_NEGATIVE
+    #ifndef CI_SP_INT_NEGATIVE
         if (*in == '-') {
             err = MP_VAL;
         }
         else
     #endif
         {
-        #ifdef WOLFSSL_SP_INT_NEGATIVE
+        #ifdef CI_SP_INT_NEGATIVE
             if (*in == '-') {
                 /* Make number negative if signed string. */
                 sign = MP_NEG;
                 in++;
             }
-        #endif /* WOLFSSL_SP_INT_NEGATIVE */
+        #endif /* CI_SP_INT_NEGATIVE */
             /* Skip leading zeros. */
             while (*in == '0') {
                 in++;
@@ -18257,7 +18257,7 @@ int sp_read_radix(sp_int* a, const char* in, int radix)
             if (radix == 16) {
                 err = _sp_read_radix_16(a, in);
             }
-        #ifdef WOLFSSL_SP_READ_RADIX_10
+        #ifdef CI_SP_READ_RADIX_10
             else if (radix == 10) {
                 err = _sp_read_radix_10(a, in);
             }
@@ -18266,7 +18266,7 @@ int sp_read_radix(sp_int* a, const char* in, int radix)
                 err = MP_VAL;
             }
 
-        #ifdef WOLFSSL_SP_INT_NEGATIVE
+        #ifdef CI_SP_INT_NEGATIVE
             /* Ensure not negative when zero. */
             if (err == MP_OKAY) {
                 if (sp_iszero(a)) {
@@ -18282,9 +18282,9 @@ int sp_read_radix(sp_int* a, const char* in, int radix)
 
     return err;
 }
-#endif /* WOLFSSL_SP_READ_RADIX_16 || WOLFSSL_SP_READ_RADIX_10 */
+#endif /* CI_SP_READ_RADIX_16 || CI_SP_READ_RADIX_10 */
 
-#if (defined(WOLFSSL_SP_MATH_ALL) && !defined(WOLFSSL_RSA_VERIFY_ONLY)) || \
+#if (defined(CI_SP_MATH_ALL) && !defined(CI_RSA_VERIFY_ONLY)) || \
     defined(WC_MP_TO_RADIX)
 /* Put the big-endian, hex string encoding of a into str.
  *
@@ -18320,13 +18320,13 @@ int sp_tohex(const sp_int* a, char* str)
             int j;
             sp_int_digit d;
 
-        #ifdef WOLFSSL_SP_INT_NEGATIVE
+        #ifdef CI_SP_INT_NEGATIVE
             if (a->sign == MP_NEG) {
                 /* Add negative sign character. */
                 *str = '-';
                 str++;
             }
-        #endif /* WOLFSSL_SP_INT_NEGATIVE */
+        #endif /* CI_SP_INT_NEGATIVE */
 
             /* Start at last digit - most significant digit. */
             i = (int)(a->used - 1);
@@ -18384,10 +18384,10 @@ int sp_tohex(const sp_int* a, char* str)
 
     return err;
 }
-#endif /* (WOLFSSL_SP_MATH_ALL && !WOLFSSL_RSA_VERIFY_ONLY) || WC_MP_TO_RADIX */
+#endif /* (CI_SP_MATH_ALL && !CI_RSA_VERIFY_ONLY) || WC_MP_TO_RADIX */
 
-#if (defined(WOLFSSL_SP_MATH_ALL) && !defined(WOLFSSL_RSA_VERIFY_ONLY)) || \
-    defined(WOLFSSL_KEY_GEN) || defined(HAVE_COMP_KEY) || \
+#if (defined(CI_SP_MATH_ALL) && !defined(CI_RSA_VERIFY_ONLY)) || \
+    defined(CI_KEY_GEN) || defined(HAVE_COMP_KEY) || \
     defined(WC_MP_TO_RADIX)
 /* Put the big-endian, decimal string encoding of a into str.
  *
@@ -18429,13 +18429,13 @@ int sp_todecimal(const sp_int* a, char* str)
             _sp_copy(a, t);
         }
         if (err == MP_OKAY) {
-        #ifdef WOLFSSL_SP_INT_NEGATIVE
+        #ifdef CI_SP_INT_NEGATIVE
             if (a->sign == MP_NEG) {
                 /* Add negative sign character. */
                 *str = '-';
                 str++;
             }
-        #endif /* WOLFSSL_SP_INT_NEGATIVE */
+        #endif /* CI_SP_INT_NEGATIVE */
 
             /* Write out little endian. */
             i = 0;
@@ -18465,9 +18465,9 @@ int sp_todecimal(const sp_int* a, char* str)
 
     return err;
 }
-#endif /* WOLFSSL_SP_MATH_ALL || WOLFSSL_KEY_GEN || HAVE_COMP_KEY */
+#endif /* CI_SP_MATH_ALL || CI_KEY_GEN || HAVE_COMP_KEY */
 
-#if (defined(WOLFSSL_SP_MATH_ALL) && !defined(WOLFSSL_RSA_VERIFY_ONLY)) || \
+#if (defined(CI_SP_MATH_ALL) && !defined(CI_RSA_VERIFY_ONLY)) || \
     defined(WC_MP_TO_RADIX)
 /* Put the string version, big-endian, of a in str using the given radix.
  *
@@ -18491,13 +18491,13 @@ int sp_toradix(const sp_int* a, char* str, int radix)
     else if (radix == MP_RADIX_HEX) {
         err = sp_tohex(a, str);
     }
-#if defined(WOLFSSL_SP_MATH_ALL) || defined(WOLFSSL_KEY_GEN) || \
+#if defined(CI_SP_MATH_ALL) || defined(CI_KEY_GEN) || \
     defined(HAVE_COMP_KEY)
     /* Handle base 10 if requested. */
     else if (radix == MP_RADIX_DEC) {
         err = sp_todecimal(a, str);
     }
-#endif /* WOLFSSL_SP_MATH_ALL || WOLFSSL_KEY_GEN || HAVE_COMP_KEY */
+#endif /* CI_SP_MATH_ALL || CI_KEY_GEN || HAVE_COMP_KEY */
     else {
         /* Base not supported. */
         err = MP_VAL;
@@ -18505,9 +18505,9 @@ int sp_toradix(const sp_int* a, char* str, int radix)
 
     return err;
 }
-#endif /* (WOLFSSL_SP_MATH_ALL && !WOLFSSL_RSA_VERIFY_ONLY) || WC_MP_TO_RADIX */
+#endif /* (CI_SP_MATH_ALL && !CI_RSA_VERIFY_ONLY) || WC_MP_TO_RADIX */
 
-#if (defined(WOLFSSL_SP_MATH_ALL) && !defined(WOLFSSL_RSA_VERIFY_ONLY)) || \
+#if (defined(CI_SP_MATH_ALL) && !defined(CI_RSA_VERIFY_ONLY)) || \
     defined(WC_MP_TO_RADIX)
 /* Calculate the length of the string version, big-endian, of a using the given
  * radix.
@@ -18548,17 +18548,17 @@ int sp_radix_size(const sp_int* a, int radix, int* size)
                 cnt++;
             }
         #endif /* WC_DISABLE_RADIX_ZERO_PAD */
-        #ifdef WOLFSSL_SP_INT_NEGATIVE
+        #ifdef CI_SP_INT_NEGATIVE
             /* Add to count of characters for negative sign. */
             if (a->sign == MP_NEG) {
                 cnt++;
             }
-        #endif /* WOLFSSL_SP_INT_NEGATIVE */
+        #endif /* CI_SP_INT_NEGATIVE */
             /* One more for \0 */
             *size = cnt + 1;
         }
     }
-#if defined(WOLFSSL_SP_MATH_ALL) || defined(WOLFSSL_KEY_GEN) || \
+#if defined(CI_SP_MATH_ALL) || defined(CI_KEY_GEN) || \
     defined(HAVE_COMP_KEY)
     /* Handle base 10 if requested. */
     else if (radix == MP_RADIX_DEC) {
@@ -18585,12 +18585,12 @@ int sp_radix_size(const sp_int* a, int radix, int* size)
                 for (i = 0; !sp_iszero(t); i++) {
                     (void)sp_div_d(t, 10, t, &d);
                 }
-            #ifdef WOLFSSL_SP_INT_NEGATIVE
+            #ifdef CI_SP_INT_NEGATIVE
                 /* Add to count of characters for negative sign. */
                 if (a->sign == MP_NEG) {
                     i++;
                 }
-            #endif /* WOLFSSL_SP_INT_NEGATIVE */
+            #endif /* CI_SP_INT_NEGATIVE */
                 /* One more for \0 */
                 *size = i + 1;
             }
@@ -18598,7 +18598,7 @@ int sp_radix_size(const sp_int* a, int radix, int* size)
             FREE_SP_INT(t, NULL);
         }
     }
-#endif /* WOLFSSL_SP_MATH_ALL || WOLFSSL_KEY_GEN || HAVE_COMP_KEY */
+#endif /* CI_SP_MATH_ALL || CI_KEY_GEN || HAVE_COMP_KEY */
     else {
         /* Base not supported. */
         err = MP_VAL;
@@ -18606,19 +18606,19 @@ int sp_radix_size(const sp_int* a, int radix, int* size)
 
     return err;
 }
-#endif /* (WOLFSSL_SP_MATH_ALL && !WOLFSSL_RSA_VERIFY_ONLY) || WC_MP_TO_RADIX */
+#endif /* (CI_SP_MATH_ALL && !CI_RSA_VERIFY_ONLY) || WC_MP_TO_RADIX */
 
 /***************************************
  * Prime number generation and checking.
  ***************************************/
 
-#if defined(WOLFSSL_KEY_GEN) && (!defined(NO_RSA) || !defined(NO_DH) || \
+#if defined(CI_KEY_GEN) && (!defined(NO_RSA) || !defined(NO_DH) || \
     !defined(NO_DSA)) && !defined(WC_NO_RNG)
-#ifndef WOLFSSL_SP_MILLER_RABIN_CNT
+#ifndef CI_SP_MILLER_RABIN_CNT
 /* Always done 8 iterations of Miller-Rabin on check of primality when
  * generating.
  */
-#define WOLFSSL_SP_MILLER_RABIN_CNT     8
+#define CI_SP_MILLER_RABIN_CNT     8
 #endif
 
 /* Generate a random prime for RSA only.
@@ -18639,9 +18639,9 @@ int sp_rand_prime(sp_int* r, int len, WC_RNG* rng, void* heap)
     int  err = MP_OKAY;
     byte low_bits = 1;
     int  isPrime = MP_NO;
-#if defined(WOLFSSL_SP_MATH_ALL) || defined(BIG_ENDIAN_ORDER)
+#if defined(CI_SP_MATH_ALL) || defined(BIG_ENDIAN_ORDER)
     int  bits = 0;
-#endif /* WOLFSSL_SP_MATH_ALL */
+#endif /* CI_SP_MATH_ALL */
     unsigned int digits = 0;
 
     (void)heap;
@@ -18667,27 +18667,27 @@ int sp_rand_prime(sp_int* r, int len, WC_RNG* rng, void* heap)
     }
 
     if (err == MP_OKAY) {
-    #ifndef WOLFSSL_SP_MATH_ALL
+    #ifndef CI_SP_MATH_ALL
         /* For minimal maths, support only what's in SP and needed for DH. */
-    #if defined(WOLFSSL_HAVE_SP_DH) && defined(WOLFSSL_KEY_GEN)
+    #if defined(CI_HAVE_SP_DH) && defined(CI_KEY_GEN)
         if (len == 32) {
         }
         else
-    #endif /* WOLFSSL_HAVE_SP_DH && WOLFSSL_KEY_GEN */
+    #endif /* CI_HAVE_SP_DH && CI_KEY_GEN */
         /* Generate RSA primes that are half the modulus length. */
-    #ifdef WOLFSSL_SP_4096
+    #ifdef CI_SP_4096
         if (len == 256) {
             /* Support 2048-bit operations compiled in. */
         }
         else
     #endif
-    #ifndef WOLFSSL_SP_NO_3072
+    #ifndef CI_SP_NO_3072
         if (len == 192) {
             /* Support 1536-bit operations compiled in. */
         }
         else
     #endif
-    #ifndef WOLFSSL_SP_NO_2048
+    #ifndef CI_SP_NO_2048
         if (len == 128) {
             /* Support 1024-bit operations compiled in. */
         }
@@ -18697,18 +18697,18 @@ int sp_rand_prime(sp_int* r, int len, WC_RNG* rng, void* heap)
             /* Bit length not supported in SP. */
             err = MP_VAL;
         }
-    #endif /* !WOLFSSL_SP_MATH_ALL */
+    #endif /* !CI_SP_MATH_ALL */
 
-    #ifdef WOLFSSL_SP_INT_NEGATIVE
+    #ifdef CI_SP_INT_NEGATIVE
         /* Generated number is always positive. */
         r->sign = MP_ZPOS;
-    #endif /* WOLFSSL_SP_INT_NEGATIVE */
+    #endif /* CI_SP_INT_NEGATIVE */
         /* Set number of digits that will be used. */
         r->used = digits;
-    #if defined(WOLFSSL_SP_MATH_ALL) || defined(BIG_ENDIAN_ORDER)
+    #if defined(CI_SP_MATH_ALL) || defined(BIG_ENDIAN_ORDER)
         /* Calculate number of bits in last digit. */
         bits = (len * 8) & SP_WORD_MASK;
-    #endif /* WOLFSSL_SP_MATH_ALL || BIG_ENDIAN_ORDER */
+    #endif /* CI_SP_MATH_ALL || BIG_ENDIAN_ORDER */
     }
 
     /* Assume the candidate is probably prime and then test until it is proven
@@ -18742,12 +18742,12 @@ int sp_rand_prime(sp_int* r, int len, WC_RNG* rng, void* heap)
             r->dp[r->used - 1] >>= SP_WORD_SIZE - bits;
         }
 #endif /* BIG_ENDIAN_ORDER */
-#ifdef WOLFSSL_SP_MATH_ALL
+#ifdef CI_SP_MATH_ALL
         /* Mask top digit when less than a digit requested. */
         if (bits > 0) {
             r->dp[r->used - 1] &= ((sp_int_digit)1 << bits) - 1;
         }
-#endif /* WOLFSSL_SP_MATH_ALL */
+#endif /* CI_SP_MATH_ALL */
         /* Set mandatory low bits
          *  - bottom bit to make odd.
          *  - For BBS, second lowest too to make Blum integer (3 mod 4).
@@ -18758,15 +18758,15 @@ int sp_rand_prime(sp_int* r, int len, WC_RNG* rng, void* heap)
          * of a 1024-bit candidate being a false positive, when it is our
          * prime candidate. (Note 4.49 of Handbook of Applied Cryptography.)
          */
-        err = sp_prime_is_prime_ex(r, WOLFSSL_SP_MILLER_RABIN_CNT, &isPrime,
+        err = sp_prime_is_prime_ex(r, CI_SP_MILLER_RABIN_CNT, &isPrime,
             rng);
     }
 
     return err;
 }
-#endif /* WOLFSSL_KEY_GEN && (!NO_DH || !NO_DSA) && !WC_NO_RNG */
+#endif /* CI_KEY_GEN && (!NO_DH || !NO_DSA) && !WC_NO_RNG */
 
-#ifdef WOLFSSL_SP_PRIME_GEN
+#ifdef CI_SP_PRIME_GEN
 /* Miller-Rabin test of "a" to the base of "b" as described in
  * HAC pp. 139 Algorithm 4.24
  *
@@ -18930,7 +18930,7 @@ static WC_INLINE int sp_cmp_primes(const sp_int* a, int* result)
 }
 
 /* Using composites is only faster when using 64-bit values. */
-#if !defined(WOLFSSL_SP_SMALL) && (SP_WORD_SIZE == 64)
+#if !defined(CI_SP_SMALL) && (SP_WORD_SIZE == 64)
 /* Number of composites. */
 #define SP_COMP_CNT     38
 
@@ -18970,13 +18970,13 @@ static int sp_comp_idx[SP_COMP_CNT] = {
 static WC_INLINE int sp_div_primes(const sp_int* a, int* haveRes, int* result)
 {
     int i;
-#if !defined(WOLFSSL_SP_SMALL) && (SP_WORD_SIZE == 64)
+#if !defined(CI_SP_SMALL) && (SP_WORD_SIZE == 64)
     int j;
 #endif
     sp_int_digit d;
     int err = MP_OKAY;
 
-#if defined(WOLFSSL_SP_SMALL) || (SP_WORD_SIZE < 64)
+#if defined(CI_SP_SMALL) || (SP_WORD_SIZE < 64)
     /* Do trial division of a with all known small primes. */
     for (i = 0; i < SP_PRIME_SIZE; i++) {
         /* Small prime divides a when remainder is 0. */
@@ -19250,7 +19250,7 @@ int sp_prime_is_prime_ex(const sp_int* a, int trials, int* result, WC_RNG* rng)
         err = MP_VAL;
     }
 #endif
-#ifdef WOLFSSL_SP_INT_NEGATIVE
+#ifdef CI_SP_INT_NEGATIVE
     if ((err == MP_OKAY) && (a->sign == MP_NEG)) {
         err = MP_VAL;
     }
@@ -19297,9 +19297,9 @@ int sp_prime_is_prime_ex(const sp_int* a, int trials, int* result, WC_RNG* rng)
 
     return err;
 }
-#endif /* WOLFSSL_SP_PRIME_GEN */
+#endif /* CI_SP_PRIME_GEN */
 
-#if !defined(NO_RSA) && defined(WOLFSSL_KEY_GEN)
+#if !defined(NO_RSA) && defined(CI_KEY_GEN)
 
 /* Calculates the Greatest Common Denominator (GCD) of a and b into r.
  *
@@ -19439,7 +19439,7 @@ int sp_gcd(const sp_int* a, const sp_int* b, sp_int* r)
              ((b->used < a->used) && (r->size < b->used))) {
         err = MP_VAL;
     }
-#ifdef WOLFSSL_SP_INT_NEGATIVE
+#ifdef CI_SP_INT_NEGATIVE
     /* Algorithm doesn't work with negative numbers. */
     else if ((a->sign == MP_NEG) || (b->sign == MP_NEG)) {
         err = MP_VAL;
@@ -19467,9 +19467,9 @@ int sp_gcd(const sp_int* a, const sp_int* b, sp_int* r)
     return err;
 }
 
-#endif /* !NO_RSA && WOLFSSL_KEY_GEN */
+#endif /* !NO_RSA && CI_KEY_GEN */
 
-#if !defined(NO_RSA) && defined(WOLFSSL_KEY_GEN) && \
+#if !defined(NO_RSA) && defined(CI_KEY_GEN) && \
     (!defined(WC_RSA_BLINDING) || defined(HAVE_FIPS) || defined(HAVE_SELFTEST))
 
 /* Calculates the Lowest Common Multiple (LCM) of a and b and stores in r.
@@ -19567,7 +19567,7 @@ int sp_lcm(const sp_int* a, const sp_int* b, sp_int* r)
     if ((a == NULL) || (b == NULL) || (r == NULL)) {
         err = MP_VAL;
     }
-#ifdef WOLFSSL_SP_INT_NEGATIVE
+#ifdef CI_SP_INT_NEGATIVE
     /* Ensure a and b are positive. */
     else if ((a->sign == MP_NEG) || (b->sign >= MP_NEG)) {
         err = MP_VAL;
@@ -19593,7 +19593,7 @@ int sp_lcm(const sp_int* a, const sp_int* b, sp_int* r)
     return err;
 }
 
-#endif /* !NO_RSA && WOLFSSL_KEY_GEN && (!WC_RSA_BLINDING || HAVE_FIPS ||
+#endif /* !NO_RSA && CI_KEY_GEN && (!WC_RSA_BLINDING || HAVE_FIPS ||
         * HAVE_SELFTEST) */
 
 /* Returns the run time settings.
@@ -19614,7 +19614,7 @@ word32 CheckRunTimeFastMath(void)
     return SP_WORD_SIZE;
 }
 
-#ifdef WOLFSSL_CHECK_MEM_ZERO
+#ifdef CI_CHECK_MEM_ZERO
 /* Add an MP to check.
  *
  * @param [in] name  Name of address to check.
@@ -19633,14 +19633,14 @@ void sp_memzero_check(sp_int* sp)
 {
     wc_MemZero_Check(sp->dp, sp->size * sizeof(sp_int_digit));
 }
-#endif /* WOLFSSL_CHECK_MEM_ZERO */
+#endif /* CI_CHECK_MEM_ZERO */
 
-#if (!defined(WOLFSSL_SMALL_STACK) && !defined(SP_ALLOC)) || \
-    defined(WOLFSSL_SP_NO_MALLOC)
+#if (!defined(CI_SMALL_STACK) && !defined(SP_ALLOC)) || \
+    defined(CI_SP_NO_MALLOC)
 #if defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 199901L) && \
-    !defined(WOLFSSL_SP_NO_DYN_STACK)
+    !defined(CI_SP_NO_DYN_STACK)
 #pragma GCC diagnostic pop
 #endif
 #endif
 
-#endif /* WOLFSSL_SP_MATH || WOLFSSL_SP_MATH_ALL */
+#endif /* CI_SP_MATH || CI_SP_MATH_ALL */

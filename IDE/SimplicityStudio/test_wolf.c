@@ -1,15 +1,15 @@
 /* test_wolf.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -22,13 +22,13 @@
 /* Example for running wolfCrypt test and benchmark from
  * SiLabs Simplicity Studio's CLI example */
 
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/signature.h>
-#include <wolfssl/wolfcrypt/ecc.h>
-#include <wolfssl/wolfcrypt/asn_public.h>
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/wc_port.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/signature.h>
+#include <ci/wolfcrypt/ecc.h>
+#include <ci/wolfcrypt/asn_public.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/wc_port.h>
+#include <ci/wolfcrypt/error-crypt.h>
 #include <wolfcrypt/test/test.h>
 #include <wolfcrypt/benchmark/benchmark.h>
 #include <stdio.h>
@@ -161,7 +161,7 @@ void wolf_ecc_test(sl_cli_command_arg_t *arguments)
     memset(&rng, 0, sizeof(rng));
     memset(&eccKey, 0, sizeof(eccKey));
 
-    wolfSSL_Debugging_ON();
+    cI_Debugging_ON();
 
     wolfCrypt_Init();
 

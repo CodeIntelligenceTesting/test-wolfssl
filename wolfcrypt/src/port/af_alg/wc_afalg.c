@@ -1,15 +1,15 @@
 /* wc_afalg.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,13 +23,13 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
 
-#if defined(WOLFSSL_AFALG) || defined(WOLFSSL_AFALG_XILINX)
+#if defined(CI_AFALG) || defined(CI_AFALG_XILINX)
 
-#include <wolfssl/wolfcrypt/port/af_alg/wc_afalg.h>
+#include <ci/wolfcrypt/port/af_alg/wc_afalg.h>
 #include <linux/if_alg.h>
 
 
@@ -41,7 +41,7 @@ void wc_Afalg_SockAddr(struct sockaddr_alg* in, const char* type, const char* na
 
     if (typeSz > (int)sizeof(in->salg_type) ||
                     nameSz > (int)sizeof(in->salg_name)) {
-        WOLFSSL_MSG("type or name was too large");
+        CI_MSG("type or name was too large");
         return;
     }
 
@@ -58,7 +58,7 @@ void wc_Afalg_SockAddr(struct sockaddr_alg* in, const char* type, const char* na
 int wc_Afalg_Accept(struct sockaddr_alg* in, int inSz, int sock)
 {
     if (bind(sock, (const struct sockaddr*)in, inSz) < 0) {
-        WOLFSSL_MSG("Failed to bind with AF_ALG");
+        CI_MSG("Failed to bind with AF_ALG");
         return WC_AFALG_SOCK_E;
     }
 
@@ -73,7 +73,7 @@ int wc_Afalg_Socket(void)
     int sock;
 
     if ((sock = socket(AF_ALG, SOCK_SEQPACKET, 0)) < 0) {
-        WOLFSSL_MSG("Failed to get AF_ALG socket");
+        CI_MSG("Failed to get AF_ALG socket");
         return WC_AFALG_SOCK_E;
     }
 
@@ -96,7 +96,7 @@ int wc_Afalg_SetIv(struct cmsghdr* cmsg, byte* iv, word32 ivSz)
     struct af_alg_iv* afIv;
 
     if (cmsg == NULL || iv == NULL) {
-        WOLFSSL_MSG("Null cmsg or iv passed in");
+        CI_MSG("Null cmsg or iv passed in");
         return BAD_FUNC_ARG;
     }
 
@@ -115,7 +115,7 @@ int wc_Afalg_SetIv(struct cmsghdr* cmsg, byte* iv, word32 ivSz)
 int wc_Afalg_SetAad(struct cmsghdr* cmsg, word32 sz)
 {
     if (cmsg == NULL) {
-        WOLFSSL_MSG("Null cmsg passed in");
+        CI_MSG("Null cmsg passed in");
         return BAD_FUNC_ARG;
     }
 
@@ -146,5 +146,5 @@ int wc_Afalg_SetOp(struct cmsghdr* cmsg, int dir)
     return 0;
 }
 
-#endif /* !NO_AES && WOLFSSL_AFALG */
+#endif /* !NO_AES && CI_AFALG */
 

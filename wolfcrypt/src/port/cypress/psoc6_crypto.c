@@ -1,15 +1,15 @@
 /* psoc6_crypto.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,24 +23,24 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
-#if defined(WOLFSSL_PSOC6_CRYPTO)
+#if defined(CI_PSOC6_CRYPTO)
 
-#include <wolfssl/wolfcrypt/port/cypress/psoc6_crypto.h>
-#include <wolfssl/wolfcrypt/random.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/port/cypress/psoc6_crypto.h>
+#include <ci/wolfcrypt/random.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
 #include <stdint.h>
 
 #ifdef HAVE_ECC
-#include <wolfssl/wolfcrypt/ecc.h>
+#include <ci/wolfcrypt/ecc.h>
 #endif
 
 static CRYPTO_Type *crypto_base = PSOC6_CRYPTO_BASE;
@@ -54,7 +54,7 @@ int psoc6_crypto_port_init(void)
 
 /* Sha-512 */
 
-#ifdef WOLFSSL_SHA512
+#ifdef CI_SHA512
 int wc_InitSha512(wc_Sha512* sha)
 {
     cy_en_crypto_status_t res;
@@ -245,5 +245,5 @@ int psoc6_ecc_verify_hash_ex(MATH_INT_T *r, MATH_INT_T *s, const byte* hash,
 
 
 
-#endif /* defined(WOLFSSL_PSOC6_CRYPTO) */
+#endif /* defined(CI_PSOC6_CRYPTO) */
 

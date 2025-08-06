@@ -9,5 +9,5 @@ Note there are two options:
 
 # Examples
 
-- [wolfssl_benchmark](./wolfssl_benchmark/README.md)
-- [wolfssl_test](./wolfssl_test/README.md)
+- [ci_benchmark](./ci_benchmark/README.md)
+- [ci_test](./ci_test/README.md)

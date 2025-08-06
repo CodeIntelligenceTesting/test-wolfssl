@@ -1,0 +1,14 @@
+{
+	"folders": [
+		{
+			"name": "ci_test",
+			"path": "."
+		}
+	],
+	"settings": {
+		"files.associations": {
+			"settings.h": "c",
+			"sdkconfig.h": "c"
+		}
+	}
+}

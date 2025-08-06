@@ -12,7 +12,7 @@
     \code
     md2 md2[1];
     if ((ret = wc_InitMd2(md2)) != 0) {
-       WOLFSSL_MSG("wc_Initmd2 failed");
+       CI_MSG("wc_Initmd2 failed");
     }
     else {
        wc_Md2Update(md2, data, len);
@@ -45,7 +45,7 @@ void wc_InitMd2(Md2*);
     word32 len = sizeof(data);
 
     if ((ret = wc_InitMd2(md2)) != 0) {
-       WOLFSSL_MSG("wc_Initmd2 failed");
+       CI_MSG("wc_Initmd2 failed");
     }
     else {
        wc_Md2Update(md2, data, len);
@@ -76,7 +76,7 @@ void wc_Md2Update(Md2* md2, const byte* data, word32 len);
     word32 len = sizeof(data);
 
     if ((ret = wc_InitMd2(md2)) != 0) {
-       WOLFSSL_MSG("wc_Initmd2 failed");
+       CI_MSG("wc_Initmd2 failed");
     }
     else {
        wc_Md2Update(md2, data, len);

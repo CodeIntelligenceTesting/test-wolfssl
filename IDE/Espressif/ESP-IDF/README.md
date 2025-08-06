@@ -12,24 +12,24 @@ See the latest [Espressif Migration Guides](https://docs.espressif.com/projects/
 Included are the following [examples](./examples/README.md):
 
 * Bare-bones [Template](./examples/template/README.md)
-* Simple [TLS Client](./examples/wolfssl_client/README.md) / [TLS Server](./examples/wolfssl_server/README.md)
-* Cryptographic [Test](./examples/wolfssl_test/README.md)
-* Cryptographic [Benchmark](./examples/wolfssl_benchmark/README.md)
+* Simple [TLS Client](./examples/ci_client/README.md) / [TLS Server](./examples/ci_server/README.md)
+* Cryptographic [Test](./examples/ci_test/README.md)
+* Cryptographic [Benchmark](./examples/ci_benchmark/README.md)
 
 ## Important Usage Details
 
-The wolfSSL code specific to the Espressif ESP-IDF development framework
-is gated in code with the `WOLFSSL_ESPIDF` definition. This is enabled
-automatically when the `WOLFSSL_USER_SETTINGS` is defined. The recommended
+The cI code specific to the Espressif ESP-IDF development framework
+is gated in code with the `CI_ESPIDF` definition. This is enabled
+automatically when the `CI_USER_SETTINGS` is defined. The recommended
 method is to have this line in the main `CMakeLists.txt` file as shown in the
 [example](./examples/template/main/CMakeLists.txt):
 
 ```cmake
-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DWOLFSSL_USER_SETTINGS")
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DCI_USER_SETTINGS")
 ```
 
-When defining `WOLFSSL_USER_SETTINGS`, this tells the `settings.h` file to
-looks for the wolfSSL `user_settings.h` in the project as described below.
+When defining `CI_USER_SETTINGS`, this tells the `settings.h` file to
+looks for the cI `user_settings.h` in the project as described below.
 
 ### File: `sdkconfig.h`
 
@@ -40,35 +40,35 @@ time, should be included before any other files.
 ### File: `user_settings.h`
 
 The `user_settings.h` file enables some of the hardened security settings. There are also some
-default configuration items in the wolfssl `settings.h`. With the latest version of
-wolfSSL, some of these defaults can be disabled with `NO_ESPIDF_DEFAULT` and customized
+default configuration items in the ci `settings.h`. With the latest version of
+cI, some of these defaults can be disabled with `NO_ESPIDF_DEFAULT` and customized
 in your project `user_settings.h` as desired.
 
 The `user_settings.h` include file should not be explicitly included in an project source files. Be
-sure to include `settings.h` (which pulls in `user_settings.h`) before any other wolfSSL include files.
+sure to include `settings.h` (which pulls in `user_settings.h`) before any other cI include files.
 
-A new project should also include a compiler option suc as `CFLAGS +=-DWOLFSSL_USER_SETTINGS"` to ensure
-the `user_settings.h` is included properly. See the [template example](https://github.com/wolfSSL/wolfssl/blob/master/IDE/Espressif/ESP-IDF/examples/template/main/main.c).
+A new project should also include a compiler option suc as `CFLAGS +=-DCI_USER_SETTINGS"` to ensure
+the `user_settings.h` is included properly. See the [template example](https://github.com/cI/ci/blob/master/IDE/Espressif/ESP-IDF/examples/template/main/main.c).
 
 ```
-#ifdef WOLFSSL_USER_SETTINGS
-    #include <wolfssl/wolfcrypt/settings.h>
-    #ifndef WOLFSSL_ESPIDF
-        #warning "Problem with wolfSSL user_settings."
-        #warning "Check components/wolfssl/include"
+#ifdef CI_USER_SETTINGS
+    #include <ci/wolfcrypt/settings.h>
+    #ifndef CI_ESPIDF
+        #warning "Problem with cI user_settings."
+        #warning "Check components/ci/include"
     #endif
-    #include <wolfssl/wolfcrypt/port/Espressif/esp32-crypt.h>
+    #include <ci/wolfcrypt/port/Espressif/esp32-crypt.h>
 #else
-    /* Define WOLFSSL_USER_SETTINGS project wide for settings.h to include   */
-    /* wolfSSL user settings in ./components/wolfssl/include/user_settings.h */
-    #error "Missing WOLFSSL_USER_SETTINGS in CMakeLists or Makefile:\
-    CFLAGS +=-DWOLFSSL_USER_SETTINGS"
+    /* Define CI_USER_SETTINGS project wide for settings.h to include   */
+    /* cI user settings in ./components/ci/include/user_settings.h */
+    #error "Missing CI_USER_SETTINGS in CMakeLists or Makefile:\
+    CFLAGS +=-DCI_USER_SETTINGS"
 #endif
 ```
 
 See the respective project directory:
 
-  `[project-dir]/components/wolfssl/user_settings.h`
+  `[project-dir]/components/ci/user_settings.h`
 
 A typical project will _not_ directly reference the `user_settings.h` file.
 Here's an example to be included at the top of a given source file:
@@ -78,34 +78,34 @@ Here's an example to be included at the top of a given source file:
 #include <esp_log.h>
 #include "sdkconfig.h"
 
-/* wolfSSL */
-#include <wolfssl/wolfcrypt/settings.h> /* references user_settings.h */
-/* Do not explicitly include wolfSSL user_settings.h */
-#include <wolfssl/version.h>
-#include <wolfssl/wolfcrypt/port/Espressif/esp32-crypt.h>
+/* cI */
+#include <ci/wolfcrypt/settings.h> /* references user_settings.h */
+/* Do not explicitly include cI user_settings.h */
+#include <ci/version.h>
+#include <ci/wolfcrypt/port/Espressif/esp32-crypt.h>
 ```
 
-Prior versions of the wolfSSL Espressif library expected the `user_settings.h` to be in the root wolfssl folder in a directory
+Prior versions of the cI Espressif library expected the `user_settings.h` to be in the root ci folder in a directory
 called `/include`. This method, while possible, is no longer recommended.
 
-Be sure to *not* have a `user_settings.h` in _both_ the local project and the wolfssl `include` directories.
+Be sure to *not* have a `user_settings.h` in _both_ the local project and the ci `include` directories.
 
-### File: `wolfssl/wolfcrypt/settings.h`
+### File: `ci/wolfcrypt/settings.h`
 
-The wolfSSL  built-in `settings.h` references your project `user_settings.h`. The
-`settings.h` should _not_ be edited directly. Any wolfSSL settings should be adjusted in your local project
+The cI  built-in `settings.h` references your project `user_settings.h`. The
+`settings.h` should _not_ be edited directly. Any cI settings should be adjusted in your local project
 `user_settings.h` file.
 
 The `settings.h` has some SoC-target-specific settings, so be sure to `#include "sdkconfig.h"` at the beginning
-of your source code, particularly before the `#include <wolfssl/wolfcrypt/settings.h>` line.
+of your source code, particularly before the `#include <ci/wolfcrypt/settings.h>` line.
 
 ## Requirements
 
  1. [ESP-IDF development framework](https://docs.espressif.com/projects/esp-idf/en/latest/get-started/)
 
-## wolfSSL as an Espressif component
+## cI as an Espressif component
 
-There are various methods available for using wolfSSL as a component:
+There are various methods available for using cI as a component:
 
 * Managed Component - easiest to get started.
 * Local component directory - best for development.
@@ -113,50 +113,50 @@ There are various methods available for using wolfSSL as a component:
 
 ## Espressif Managed Components
 
-Visit https://components.espressif.com/components/wolfssl/wolfssl and see the instructions. Typically:
+Visit https://components.espressif.com/components/ci/ci and see the instructions. Typically:
 
 ```
-idf.py add-dependency "wolfssl/wolfssl^5.6.0-stable"
+idf.py add-dependency "ci/ci^5.6.0-stable"
 ```
 
 ## Standard local component:
 
-See the [template example](./examples/template/README.md). Simply created a `wolfssl` directory in the
+See the [template example](./examples/template/README.md). Simply created a `ci` directory in the
 local project `components` directory and place the [CMakeLists.txt](./examples/template/components/CMakeLists.txt)
-file there. Then add a `components/wolfssl/include` directory and place the [user_settings.h](/examples/template/components/wolfssl/include/user_settings.h)
-file there. If wolfSSL is in a structure such as `./workspace/wolfssl` with respect to your project at `./workspace/wolfssl`,
-then the cmake file should automatically find the wolfSSL source code. Otherwise set the cmake `WOLFSSL_ROOT` variable
+file there. Then add a `components/ci/include` directory and place the [user_settings.h](/examples/template/components/ci/include/user_settings.h)
+file there. If cI is in a structure such as `./workspace/ci` with respect to your project at `./workspace/ci`,
+then the cmake file should automatically find the cI source code. Otherwise set the cmake `CI_ROOT` variable
 in the top-level CMake file. Examples:
 
 ```cmake
-    set(WOLFSSL_ROOT  "C:/some-path/wolfssl")
-    set(WOLFSSL_ROOT  "c:/workspace/wolfssl-[username]")
-    set(WOLFSSL_ROOT  "/mnt/c/somepath/wolfssl")
+    set(CI_ROOT  "C:/some-path/ci")
+    set(CI_ROOT  "c:/workspace/ci-[username]")
+    set(CI_ROOT  "/mnt/c/somepath/ci")
 ```
 
 See the specific examples for additional details.
 
-## Setup for Linux (wolfSSL local copy)
+## Setup for Linux (cI local copy)
 
-This is an alternate method for installation. It is recommended to use the new `CMakeLists.txt` to point to wolfSSL source code.
+This is an alternate method for installation. It is recommended to use the new `CMakeLists.txt` to point to cI source code.
 
- 1. Run `setup.sh` at _/path/to_`/wolfssl/IDE/Espressif/ESP-IDF/` to deploy files into ESP-IDF tree  
- 2. Find Wolfssl files at _/path/to/esp_`/esp-idf/components/wolfssl/`
- 3. Find [Example Programs](https://github.com/wolfSSL/wolfssl/tree/master/IDE/Espressif/ESP-IDF/examples) under _/path/to/esp_`/esp-idf/examples/protocols/wolfssl_xxx` (where xxx is the project name)
+ 1. Run `setup.sh` at _/path/to_`/ci/IDE/Espressif/ESP-IDF/` to deploy files into ESP-IDF tree  
+ 2. Find Wolfssl files at _/path/to/esp_`/esp-idf/components/ci/`
+ 3. Find [Example Programs](https://github.com/cI/ci/tree/master/IDE/Espressif/ESP-IDF/examples) under _/path/to/esp_`/esp-idf/examples/protocols/ci_xxx` (where xxx is the project name)
 
 ## Setup for Windows
 
-This is an alternate method for installation. It is recommended to use the new `CMakeLists.txt` to point to wolfSSL source code.
+This is an alternate method for installation. It is recommended to use the new `CMakeLists.txt` to point to cI source code.
 
  1. Run ESP-IDF Command Prompt (cmd.exe) or Run ESP-IDF PowerShell Environment
  2. Run `setup_win.bat` at `.\IDE\Espressif\ESP-IDF\`
- 3. Find Wolfssl files at _/path/to/esp_`/esp-idf/components/wolfssl/`
- 4. Find [Example programs](https://github.com/wolfSSL/wolfssl/tree/master/IDE/Espressif/ESP-IDF/examples) under _/path/to/esp_`/esp-idf/examples/protocols/wolfssl_xxx` (where xxx is the project name)
+ 3. Find Wolfssl files at _/path/to/esp_`/esp-idf/components/ci/`
+ 4. Find [Example programs](https://github.com/cI/ci/tree/master/IDE/Espressif/ESP-IDF/examples) under _/path/to/esp_`/esp-idf/examples/protocols/ci_xxx` (where xxx is the project name)
 
 ## Setup for VisualGDB
 
 See the local project `./VisualGDB` for sample project files. For single-step JTAG debugging on boards that do not
-have a built-in JTAG port, the wolfSSL examples use the open source [Tigard board](https://github.com/tigard-tools/tigard#readme).
+have a built-in JTAG port, the cI examples use the open source [Tigard board](https://github.com/tigard-tools/tigard#readme).
 
 See also the [gojimmypi blog](https://gojimmypi.github.io/Tigard-JTAG-SingleStep-Debugging-ESP32/) on using the Tigard
 to JTAG debug the ESP32.
@@ -169,11 +169,11 @@ C:\SysGCC\esp32\esp-idf>git clone -b v5.0.2 --recursive https://github.com/espre
 
 ## Configuration
 
- 1. The `user_settings.h` can be found in `[project]/components/wolfssl/include/user_settings.h`. 
+ 1. The `user_settings.h` can be found in `[project]/components/ci/include/user_settings.h`. 
 
 ## Configuration (Legacy IDF install)
 
- 1. The `user_settings.h` can be found in _/path/to/esp_`/esp-idf/components/wolfssl/include/user_settings.h`
+ 1. The `user_settings.h` can be found in _/path/to/esp_`/esp-idf/components/ci/include/user_settings.h`
 
 ## Build examples
 
@@ -181,7 +181,7 @@ C:\SysGCC\esp32\esp-idf>git clone -b v5.0.2 --recursive https://github.com/espre
 
 ## Support
 
- For question please email [support@wolfssl.com]
+ For question please email [support@ci.com]
 
  Note: This is tested with :  
    - OS: Ubuntu 20.04.3 LTS

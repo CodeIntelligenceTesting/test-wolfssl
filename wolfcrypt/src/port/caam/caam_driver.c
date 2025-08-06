@@ -1,15 +1,15 @@
 /* caam_driver.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -32,11 +32,11 @@
     #include <sys/iofunc.h>
     #include <sys/neutrino.h>
 
-    #include <wolfssl/wolfcrypt/port/caam/caam_qnx.h>
+    #include <ci/wolfcrypt/port/caam/caam_qnx.h>
 #endif
 
-#include <wolfssl/wolfcrypt/port/caam/caam_driver.h>
-#include <wolfssl/wolfcrypt/port/caam/caam_error.h>
+#include <ci/wolfcrypt/port/caam/caam_driver.h>
+#include <ci/wolfcrypt/port/caam/caam_error.h>
 
 #include <string.h> /* for memcpy / memset */
 
@@ -70,7 +70,7 @@ struct CAAM_DEVICE {
     unsigned short vrs;          /* era version number of CAAM */
 };
 
-#define DRIVER_NAME "wolfSSL_CAAM_Driver"
+#define DRIVER_NAME "cI_CAAM_Driver"
 
 static struct CAAM_DEVICE caam;
 
@@ -156,7 +156,7 @@ static Error caamDebugDesc(struct DescStruct* desc)
 #endif /* CAAM_DEBUG_MODE */
 
 
-#if defined(WOLFSSL_CAAM_DEBUG) || defined(WOLFSSL_CAAM_PRINT)
+#if defined(CI_CAAM_DEBUG) || defined(CI_CAAM_PRINT)
 static void printSecureMemoryInfo()
 {
     unsigned int SMVID_MS, SMVID_LS;
@@ -228,10 +228,10 @@ static Error caamFreePage(unsigned int page)
     }
     if ((CAAM_READ(caam.ring.BaseAddr + CAAM_SM_STATUS) & 0x00003000)  > 0) {
         /* error while deallocating page */
-        WOLFSSL_MSG("error while deallocating page");
+        CI_MSG("error while deallocating page");
         return MemoryMapMayNotBeEmpty; /* PSP set on page or is unavailable */
     }
-    WOLFSSL_MSG("free'd page");
+    CI_MSG("free'd page");
     return Success;
 }
 
@@ -240,7 +240,7 @@ Error caamFreePart(unsigned int part)
 {
     unsigned int status;
 
-    #if defined(WOLFSSL_CAAM_DEBUG) || defined(WOLFSSL_CAAM_PRINT)
+    #if defined(CI_CAAM_DEBUG) || defined(CI_CAAM_PRINT)
     printf("freeing partition %d\n", part);
     #endif
     CAAM_WRITE(caam.ring.BaseAddr + CAAM_SM_CMD, (part << 8U) | 0x3U);
@@ -253,10 +253,10 @@ Error caamFreePart(unsigned int part)
 
     if (((status & 0x00003000U) > 0U) || ((status & 0x0000C000U) > 0U)) {
         /* error while deallocating page */
-        WOLFSSL_MSG("error while deallocating partition");
+        CI_MSG("error while deallocating partition");
         return MemoryMapMayNotBeEmpty; /* PSP set on page or is unavailable */
     }
-    WOLFSSL_MSG("free'd partition");
+    CI_MSG("free'd partition");
     return Success;
 }
 
@@ -267,7 +267,7 @@ static Error caamFreeAllPart()
     unsigned int SMPO;
     unsigned int i;
 
-    WOLFSSL_MSG("Free all partitions");
+    CI_MSG("Free all partitions");
     SMPO = CAAM_READ(caam.ring.BaseAddr + CAAM_SM_SMPO);
     for (i = 0; i < 15U; i = i + 1U) {
         if ((SMPO & (0x3U << (i * 2U))) == (0x3U << (i * 2U))) {
@@ -313,7 +313,7 @@ static Error caamCreatePartition(unsigned int* page, unsigned int par,
     status = CAAM_READ(caam.ring.BaseAddr + CAAM_SM_SMPO);
     if ((status & (0x3U << (par * 2))) > 0) {
         if ((status & (0x3U << (par * 2))) == (0x3U << (par * 2))) {
-            WOLFSSL_MSG("we own this partition!");
+            CI_MSG("we own this partition!");
         }
         else {
             return MemoryMapMayNotBeEmpty;
@@ -337,10 +337,10 @@ static Error caamCreatePartition(unsigned int* page, unsigned int par,
         }
         else if ((CAAM_READ(caam.ring.BaseAddr + CAAM_SM_STATUS) & 0x000000C0)
             == 0x00) {
-            WOLFSSL_MSG("testPage available and un-owned");
+            CI_MSG("testPage available and un-owned");
         }
         else {
-            WOLFSSL_MSG("we don't own the testPage...");
+            CI_MSG("we don't own the testPage...");
             continue;
         }
 
@@ -372,7 +372,7 @@ CAAM_ADDRESS caamGetPartition(unsigned int part, int partSz, unsigned int flag)
     err = caamCreatePartition(&part, part, CAAM_SM_CSP | CAAM_SM_SMAP_LOCK |
                 CAAM_SM_CSP | CAAM_SM_ALL_RW);
     if (err != Success) {
-        WOLFSSL_MSG("Error creating partitions for secure ecc key");
+        CI_MSG("Error creating partitions for secure ecc key");
         return 0;
     }
 
@@ -402,7 +402,7 @@ static Error caamGetJob(struct CAAM_DEVICE* dev, unsigned int* status)
 
     /* Check number of done jobs in output list */
     reg = CAAM_READ(baseAddr + CAAM_ORJAR);
-#if defined(WOLFSSL_CAAM_DEBUG) || defined(WOLFSSL_CAAM_PRINT)
+#if defined(CI_CAAM_DEBUG) || defined(CI_CAAM_PRINT)
     printf("number of jobs in output list = 0x%08X\n", reg);
 #endif
     if ((reg & 0x000003FF) > 0) {
@@ -416,7 +416,7 @@ static Error caamGetJob(struct CAAM_DEVICE* dev, unsigned int* status)
         /* sanity check on job out */
         pt = (unsigned int*)caam.ring.VirtualOut;
         if (pt[0] != (unsigned int)caam.ring.Desc) {
-        #if defined(WOLFSSL_CAAM_DEBUG) || defined(WOLFSSL_CAAM_PRINT)
+        #if defined(CI_CAAM_DEBUG) || defined(CI_CAAM_PRINT)
             printf("Job found %08X does not match expected job %08X\n",
                     pt[0], (unsigned int)caam.ring.Desc);
         #endif
@@ -425,7 +425,7 @@ static Error caamGetJob(struct CAAM_DEVICE* dev, unsigned int* status)
         *status = pt[1];
 
         /* increment jobs removed */
-    #if defined(WOLFSSL_CAAM_DEBUG) || defined(WOLFSSL_CAAM_PRINT)
+    #if defined(CI_CAAM_DEBUG) || defined(CI_CAAM_PRINT)
         printf("\tjob 0x%08X done - result 0x%08X\n", pt[0], pt[1]);
         printf("removing job from list\n");
         fflush(stdout);
@@ -436,7 +436,7 @@ static Error caamGetJob(struct CAAM_DEVICE* dev, unsigned int* status)
         /* check if the CAAM is idle and not processing any descriptors */
         if ((CAAM_READ(baseAddr + 0x0FD4) & 0x00000002) == 2 /* idle */
         && (CAAM_READ(baseAddr + 0x0FD4) & 0x00000001) == 0) {
-            WOLFSSL_MSG("caam is idle.....");
+            CI_MSG("caam is idle.....");
             return NoActivityReady;
         }
         return CAAM_WAITING;
@@ -488,7 +488,7 @@ int caamInitRng(struct CAAM_DEVICE* dev)
     for (entropy_delay = CAAM_ENT_DLY; entropy_delay <= CAAM_ENT_DLY_MAX;
             entropy_delay = entropy_delay + CAAM_ENT_DLY_INCREMENT) {
 
-        /* Set up use of the TRNG for seeding wolfSSL HASH-DRBG */
+        /* Set up use of the TRNG for seeding cI HASH-DRBG */
         /* check out the status and see if already setup */
         CAAM_WRITE(caam.baseAddr + CAAM_RTMCTL, CAAM_PRGM);
         CAAM_WRITE(caam.baseAddr + CAAM_RTMCTL,
@@ -508,7 +508,7 @@ int caamInitRng(struct CAAM_DEVICE* dev)
         CAAM_WRITE(caam.baseAddr + CAAM_RTFRQMAX,
                 entropy_delay << CAAM_ENT_MAXSHIFT);
 
-    #ifdef WOLFSSL_CAAM_PRINT
+    #ifdef CI_CAAM_PRINT
         printf("Attempt with entropy delay set to %d\n", entropy_delay);
         printf("Min delay of %d and max of %d\n",
                 entropy_delay >> CAAM_ENT_MINSHIFT,
@@ -525,12 +525,12 @@ int caamInitRng(struct CAAM_DEVICE* dev)
         /* check out the status and see if already setup */
         reg = CAAM_READ(caam.baseAddr + CAAM_RDSTA);
         if (((reg >> 16) & 0xF) > 0) {
-            WOLFSSL_MSG("RNG is in error state, resetting");
+            CI_MSG("RNG is in error state, resetting");
             caamReset();
         }
 
         if (reg & (1U << 30)) {
-            WOLFSSL_MSG("JKDKEK rng was setup using a non deterministic key");
+            CI_MSG("JKDKEK rng was setup using a non deterministic key");
             return 0;
         }
 
@@ -541,10 +541,10 @@ int caamInitRng(struct CAAM_DEVICE* dev)
         /* if this entropy delay frequency succeeded then break out, otherwise
          * try again with increasing the delay value */
         if (ret == Success) {
-            WOLFSSL_MSG("Init RNG success");
+            CI_MSG("Init RNG success");
             break;
         }
-        WOLFSSL_MSG("Increasing entropy delay");
+        CI_MSG("Increasing entropy delay");
     }
 
     if (ret == Success)
@@ -571,14 +571,14 @@ Error caamAddJob(DESCSTRUCT* desc)
         unsigned int *pt;
 
         pt = (unsigned int*)caam.ring.VirtualDesc;
-    #if defined(WOLFSSL_CAAM_PRINT)
+    #if defined(CI_CAAM_PRINT)
         printf("Number of input ring slots available is %d\n",
             CAAM_READ(baseAddr + CAAM_IRSAR_JR));
         printf("Doing Job :\n");
     #endif
         for (i = 0; i < desc->idx; i = i + 1) {
             pt[i] = desc->desc[i];
-    #if defined(WOLFSSL_CAAM_PRINT)
+    #if defined(CI_CAAM_PRINT)
             printf("\tCMD %02d [%p] = 0x%08X\n", i+1, pt + i,
                   desc->desc[i]);
     #endif
@@ -598,7 +598,7 @@ Error caamAddJob(DESCSTRUCT* desc)
     #ifdef CAAM_DEBUG_MODE
         caamDebugDesc(desc);
     #else
-        #if defined(WOLFSSL_CAAM_DEBUG) || defined(WOLFSSL_CAAM_PRINT)
+        #if defined(CI_CAAM_DEBUG) || defined(CI_CAAM_PRINT)
         printf("started job 0x%08X done\n", (unsigned int)caam.ring.Desc);
         #endif
         CAAM_WRITE(baseAddr + CAAM_IRJAR0, 0x00000001);
@@ -629,7 +629,7 @@ Error caamDoJob(DESCSTRUCT* desc)
         CAAM_CPU_CHILL();
     } while (ret == CAAM_WAITING);
 
-    #if defined(WOLFSSL_CAAM_DEBUG) || defined(WOLFSSL_CAAM_PRINT)
+    #if defined(CI_CAAM_DEBUG) || defined(CI_CAAM_PRINT)
     printf("job status = 0x%08X, ret = %d\n", status, ret);
     #endif
 
@@ -667,7 +667,7 @@ int caamBlob(DESCSTRUCT* desc)
 
     /* doing black blobs */
     if (desc->state) {
-        WOLFSSL_MSG("making a black blob");
+        CI_MSG("making a black blob");
         keyType = 0x00000010;
     }
 
@@ -891,7 +891,7 @@ int caamAead(DESCSTRUCT* desc, CAAM_BUFFER* buf, unsigned int args[4])
 
     keySz = buf[idx].Length;
     if (keySz != 16 && keySz != 24 && keySz != 32) {
-        WOLFSSL_MSG("Bad AES key size found");
+        CI_MSG("Bad AES key size found");
         return CAAM_ARGS_E;
     }
     aadSz = (args[0] >> 16) & 0xFFFF;
@@ -937,7 +937,7 @@ int caamAead(DESCSTRUCT* desc, CAAM_BUFFER* buf, unsigned int args[4])
          break;
 
         default:
-            WOLFSSL_MSG("Mode of AES not implemented");
+            CI_MSG("Mode of AES not implemented");
             return CAAM_ARGS_E;
     }
     DEBUG_PRINT_ARRAY(iv, ivSz, "AES AEAD IV");
@@ -1061,7 +1061,7 @@ static int caamAesInternal(DESCSTRUCT* desc,
     }
 
     if (keySz != 16 && keySz != 24 && keySz != 32) {
-        WOLFSSL_MSG("Bad AES key size found");
+        CI_MSG("Bad AES key size found");
         return CAAM_ARGS_E;
     }
 
@@ -1083,7 +1083,7 @@ static int caamAesInternal(DESCSTRUCT* desc,
             int maxSz = 16; /* default to CBC/CTR max size */
 
             if (ivSz != maxSz) {
-                WOLFSSL_MSG("Invalid AES-CBC IV size\n");
+                CI_MSG("Invalid AES-CBC IV size\n");
                 return CAAM_ARGS_E;
             }
 
@@ -1094,7 +1094,7 @@ static int caamAesInternal(DESCSTRUCT* desc,
          break;
 
         default:
-            WOLFSSL_MSG("Mode of AES not implemented");
+            CI_MSG("Mode of AES not implemented");
             return CAAM_ARGS_E;
     }
 
@@ -1159,7 +1159,7 @@ int caamAes(DESCSTRUCT* desc, CAAM_BUFFER* buf, unsigned int args[4])
          break;
 
         default:
-            WOLFSSL_MSG("Mode of AES not implemented");
+            CI_MSG("Mode of AES not implemented");
             return CAAM_ARGS_E;
     }
 
@@ -1209,7 +1209,7 @@ int caamAesCombined(DESCSTRUCT* desc, CAAM_BUFFER* buf, unsigned int args[4],
          break;
 
         default:
-            WOLFSSL_MSG("Mode of AES not implemented");
+            CI_MSG("Mode of AES not implemented");
             return CAAM_ARGS_E;
     }
 
@@ -1263,7 +1263,7 @@ int caamECDSAMake(DESCSTRUCT* desc, CAAM_BUFFER* buf, unsigned int args[4])
         /* create secure partition for private key out */
         part = caamFindUnusedPartition();
         if ((int)part < 0) {
-            WOLFSSL_MSG("error finding an unused partition for new key");
+            CI_MSG("error finding an unused partition for new key");
             return -1;
         }
 
@@ -1271,7 +1271,7 @@ int caamECDSAMake(DESCSTRUCT* desc, CAAM_BUFFER* buf, unsigned int args[4])
         err = caamCreatePartition(&part, part, CAAM_SM_CSP | CAAM_SM_SMAP_LOCK |
                 CAAM_SM_CSP | CAAM_SM_ALL_RW);
         if (err != Success) {
-            WOLFSSL_MSG("error creating partition for secure ecc key");
+            CI_MSG("error creating partition for secure ecc key");
             return -1;
         }
 
@@ -1681,7 +1681,7 @@ static int caamTRNG(unsigned char *out, int outSz)
 
     /* check state of TRNG */
     if ((CAAM_READ(caam.baseAddr + CAAM_RTSTATUS) & 0x0000FFFF) > 0) {
-        WOLFSSL_MSG("RNG in a bad state");
+        CI_MSG("RNG in a bad state");
         return Failure;
     }
 
@@ -1856,7 +1856,7 @@ static int SetupJobRing(struct JobRing* r)
     memset(r->VirtualDesc, 0, CAAM_DESC_MAX * CAAM_JOBRING_SIZE);
     memset(r->VirtualOut,  0, 2 * CAAM_JOBRING_SIZE * sizeof(unsigned int));
 
-    #if defined(WOLFSSL_CAAM_DEBUG) || defined(WOLFSSL_CAAM_PRINT)
+    #if defined(CI_CAAM_DEBUG) || defined(CI_CAAM_PRINT)
     printf("Setting JOB IN  address 0x%08X, size %d\n",
         (unsigned int)caam.ring.JobIn, CAAM_JOBRING_SIZE);
     printf("Setting JOB OUT address 0x%08X, size %d\n",
@@ -1877,7 +1877,7 @@ static int SetupJobRing(struct JobRing* r)
         (CAAM_READ(r->BaseAddr + JRINTR_JR) != 0)) {
         unsigned int reg;
 
-    #if defined(WOLFSSL_CAAM_DEBUG) || defined(WOLFSSL_CAAM_PRINT)
+    #if defined(CI_CAAM_DEBUG) || defined(CI_CAAM_PRINT)
         printf("Job ring is busy, trying to flush it\n");
     #endif
 
@@ -1901,7 +1901,7 @@ int InitCAAM(void)
     Error ret;
 
     /* map to memory addresses needed for accessing CAAM */
-#if defined(WOLFSSL_CAAM_PRINT)
+#if defined(CI_CAAM_PRINT)
     printf("Using CAAM_BASE 0x%04X\n", CAAM_BASE);
 #endif
     ret = CAAM_SET_BASEADDR(&caam.baseAddr);
@@ -1909,22 +1909,22 @@ int InitCAAM(void)
         return ret;
     }
 
-#if defined(WOLFSSL_CAAM_PRINT)
+#if defined(CI_CAAM_PRINT)
     printf("Using base address : 0x%04X\n", caam.baseAddr);
 #endif
     ret = SetupJobRing(&caam.ring);
     if (ret != 0) {
-        WOLFSSL_MSG("Error initializing job ring");
+        CI_MSG("Error initializing job ring");
         INTERRUPT_Panic();
         return ret;
     }
-#if defined(WOLFSSL_CAAM_PRINT)
+#if defined(CI_CAAM_PRINT)
     printf("Using base ring address : 0x%04X\n", caam.ring.BaseAddr);
 #endif
 
     /* get CHA era */
     caam.vrs = CAAM_READ(caam.ring.BaseAddr + CAAM_CHA_CCBVID) >> 24;
-#if defined(WOLFSSL_CAAM_DEBUG) || defined(WOLFSSL_CAAM_PRINT)
+#if defined(CI_CAAM_DEBUG) || defined(CI_CAAM_PRINT)
     printf("CAAM version = %04X\n",
         CAAM_READ(caam.ring.BaseAddr + CAAM_VERSION_MS) & 0xFFFF);
     printf("CAAM era = %d\n", caam.vrs);
@@ -1957,14 +1957,14 @@ int InitCAAM(void)
 
         /* start up RNG if not already started */
         if (caamInitRng(&caam) != 0) {
-            WOLFSSL_MSG("Error initializing RNG");
+            CI_MSG("Error initializing RNG");
             INTERRUPT_Panic();
             return -1;
         }
     }
 
-    WOLFSSL_MSG("Successfully initialized CAAM driver");
-    #if defined(WOLFSSL_CAAM_DEBUG) || defined(WOLFSSL_CAAM_PRINT)
+    CI_MSG("Successfully initialized CAAM driver");
+    #if defined(CI_CAAM_DEBUG) || defined(CI_CAAM_PRINT)
     fflush(stdout);
     #endif
     return 0;

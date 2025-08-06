@@ -1,15 +1,15 @@
 /* cryptoCell.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,24 +23,24 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 /* This source is included in wc_port.c */
-/* WOLFSSL_CRYPTOCELL_C is defined by wc_port.c in case compile tries to
+/* CI_CRYPTOCELL_C is defined by wc_port.c in case compile tries to
     include this .c directly */
-#ifdef WOLFSSL_CRYPTOCELL_C
+#ifdef CI_CRYPTOCELL_C
 
-#ifdef WOLFSSL_CRYPTOCELL
+#ifdef CI_CRYPTOCELL
 
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/ecc.h>
-#include <wolfssl/wolfcrypt/port/arm/cryptoCell.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/ecc.h>
+#include <ci/wolfcrypt/port/arm/cryptoCell.h>
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
@@ -85,14 +85,14 @@ int cc310_Init(void)
         ret = SaSi_LibInit();
 
         if (ret != SA_SILIB_RET_OK) {
-            WOLFSSL_MSG("Error SaSi_LibInit");
+            CI_MSG("Error SaSi_LibInit");
             return ret;
         }
 
         /* RNG CryptoCell CC310 */
         ret = CRYS_RndInit(&wc_rndState, &wc_rndWorkBuff);
         if (ret != CRYS_OK) {
-            WOLFSSL_MSG("Error CRYS_RndInit");
+            CI_MSG("Error CRYS_RndInit");
             return ret;
         }
         initialized = 1;
@@ -109,7 +109,7 @@ void cc310_Free(void)
     crys_result = CRYS_RND_UnInstantiation(&wc_rndState);
 
     if (crys_result != CRYS_OK) {
-        WOLFSSL_MSG("Error RYS_RND_UnInstantiation");
+        CI_MSG("Error RYS_RND_UnInstantiation");
     }
     cc310_disable();
 }
@@ -139,7 +139,7 @@ CRYS_ECPKI_DomainID_t cc310_mapCurve(int curve_id)
         case ECC_SECP256R1: return CRYS_ECPKI_DomainID_secp256r1;
         case ECC_SECP384R1: return CRYS_ECPKI_DomainID_secp384r1;
         case ECC_SECP521R1: return CRYS_ECPKI_DomainID_secp521r1;
-        default: WOLFSSL_MSG("Curve not identified");
+        default: CI_MSG("Curve not identified");
                  return CRYS_ECPKI_DomainID_Builded;
     }
 }
@@ -159,7 +159,7 @@ CRYS_RSA_HASH_OpMode_t cc310_hashModeRSA(enum wc_HashType hash_type, int isHashe
             return isHashed? CRYS_RSA_After_SHA1_mode : CRYS_RSA_HASH_SHA1_mode;
         #endif
         case WC_HASH_TYPE_SHA224:
-        #ifdef WOLFSSL_SHA224
+        #ifdef CI_SHA224
             return isHashed? CRYS_RSA_After_SHA224_mode : CRYS_RSA_HASH_SHA224_mode;
         #endif
         case WC_HASH_TYPE_SHA256:
@@ -167,11 +167,11 @@ CRYS_RSA_HASH_OpMode_t cc310_hashModeRSA(enum wc_HashType hash_type, int isHashe
             return isHashed? CRYS_RSA_After_SHA256_mode : CRYS_RSA_HASH_SHA256_mode;
         #endif
         case WC_HASH_TYPE_SHA384:
-        #ifdef WOLFSSL_SHA384
+        #ifdef CI_SHA384
             return isHashed? CRYS_RSA_After_SHA384_mode : CRYS_RSA_HASH_SHA384_mode;
         #endif
         case WC_HASH_TYPE_SHA512:
-        #ifdef WOLFSSL_SHA512
+        #ifdef CI_SHA512
             return isHashed? CRYS_RSA_After_SHA512_mode : CRYS_RSA_HASH_SHA512_mode;
         #endif
         case WC_HASH_TYPE_NONE:
@@ -211,9 +211,9 @@ CRYS_ECPKI_HASH_OpMode_t cc310_hashModeECC(int hash_size)
     return hash_mode;
 }
 #endif /* HAVE_ECC */
-#endif /* WOLFSSL_CRYPTOCELL*/
+#endif /* CI_CRYPTOCELL*/
 
-#if !defined(NO_CRYPT_BENCHMARK) && defined(WOLFSSL_nRF5x_SDK_15_2)
+#if !defined(NO_CRYPT_BENCHMARK) && defined(CI_nRF5x_SDK_15_2)
 
 static int mRtcSec = 0;
 static const nrfx_rtc_t rtc = NRFX_RTC_INSTANCE(0);
@@ -304,6 +304,6 @@ int nrf_random_generate(byte* output, word32 size)
     nrf_drv_rng_block_rand(output, size);
     return 0;
 }
-#endif /* !NO_CRYPT_BENCHMARK && WOLFSSL_nRF5x_SDK_15_2 */
+#endif /* !NO_CRYPT_BENCHMARK && CI_nRF5x_SDK_15_2 */
 
-#endif /* WOLFSSL_CRYPTOCELL_C */
+#endif /* CI_CRYPTOCELL_C */

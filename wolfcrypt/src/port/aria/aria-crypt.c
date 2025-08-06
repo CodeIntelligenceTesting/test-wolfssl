@@ -1,15 +1,15 @@
 /* aria-crypt.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -31,15 +31,15 @@ size and a key size of 128, 192, or 256 bits.
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #ifdef HAVE_ARIA
 
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/aes.h>
-#include <wolfssl/wolfcrypt/port/aria/aria-crypt.h>
-#include <wolfssl/error-ssl.h>
-#include <wolfssl/ssl.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/aes.h>
+#include <ci/wolfcrypt/port/aria/aria-crypt.h>
+#include <ci/error-ssl.h>
+#include <ci/ssl.h>
 
 /* return 0 on success or WC_INIT_E on failure */
 int wc_AriaInitCrypt(wc_Aria* aria, MC_ALGID algo)
@@ -79,7 +79,7 @@ int wc_AriaInitCrypt(wc_Aria* aria, MC_ALGID algo)
             MC_CloseSession(aria->hSession);
             aria->hSession = NULL;
         }
-        WOLFSSL_MSG(MC_GetErrorString(rv));
+        CI_MSG(MC_GetErrorString(rv));
         return WC_INIT_E;
     }
     return 0;
@@ -103,7 +103,7 @@ int wc_AriaFreeCrypt(wc_Aria* aria)
     }
 
     if (rv != MC_OK) {
-        WOLFSSL_MSG(MC_GetErrorString(rv));
+        CI_MSG(MC_GetErrorString(rv));
         return BAD_STATE_E;
     }
     return 0;
@@ -126,7 +126,7 @@ int wc_AriaSetKey(wc_Aria* aria, byte* key)
     } else if (aria->algo == MC_ALGID_ARIA_256BITKEY) {
         keylen = ARIA_256_KEY_SIZE;
     } else {
-        WOLFSSL_MSG_EX("Unsupported algorithm: %d", aria->algo);
+        CI_MSG_EX("Unsupported algorithm: %d", aria->algo);
         return PUBLIC_KEY_E;
     }
 
@@ -140,7 +140,7 @@ int wc_AriaSetKey(wc_Aria* aria, byte* key)
         rv = MC_CreateObject(aria->hSession, (MC_UCHAR*)key, keylen, &(aria->hKey));
 
     if (rv != MC_OK) {
-        WOLFSSL_MSG(MC_GetErrorString(rv));
+        CI_MSG(MC_GetErrorString(rv));
         return BAD_FUNC_ARG;
     }
     return 0;
@@ -222,7 +222,7 @@ int wc_AriaEncrypt(wc_Aria* aria, byte* out, byte* in, word32 inSz,
     mcAlg.nParam = sizeof(param);
 
     if (authTag == NULL || iv == NULL || authTagSz > ARIA_BLOCK_SIZE ||
-                authTagSz < WOLFSSL_MIN_AUTH_TAG_SZ ||
+                authTagSz < CI_MIN_AUTH_TAG_SZ ||
                 ivSz == 0 || ivSz > ARIA_BLOCK_SIZE) {
         return BAD_FUNC_ARG;
     }
@@ -243,7 +243,7 @@ int wc_AriaEncrypt(wc_Aria* aria, byte* out, byte* in, word32 inSz,
         XMEMCPY(authTag, out + inSz, authTagSz);
 
     if (rv != MC_OK) {
-        WOLFSSL_MSG(MC_GetErrorString(rv));
+        CI_MSG(MC_GetErrorString(rv));
         return ENCRYPT_ERROR;
     }
     return 0;
@@ -273,7 +273,7 @@ int wc_AriaDecrypt(wc_Aria* aria, byte* out, byte* in, word32 inSz,
     mcAlg.nParam = sizeof(param);
 
     if (authTag == NULL || iv == NULL || authTagSz > ARIA_BLOCK_SIZE ||
-                authTagSz < WOLFSSL_MIN_AUTH_TAG_SZ ||
+                authTagSz < CI_MIN_AUTH_TAG_SZ ||
                 ivSz == 0 || ivSz > ARIA_BLOCK_SIZE) {
         return BAD_FUNC_ARG;
     }
@@ -295,7 +295,7 @@ int wc_AriaDecrypt(wc_Aria* aria, byte* out, byte* in, word32 inSz,
         rv = MC_Decrypt(aria->hSession, in, inSz, out, &outSz);
 
     if (rv != MC_OK) {
-        WOLFSSL_MSG(MC_GetErrorString(rv));
+        CI_MSG(MC_GetErrorString(rv));
         return DECRYPT_ERROR;
     }
     return 0;

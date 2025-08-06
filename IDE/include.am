@@ -26,7 +26,7 @@ include IDE/MCUEXPRESSO/include.am
 include IDE/MDK5-ARM/include.am
 include IDE/MPLABX16/include.am
 include IDE/MPLABX16/wolfcrypt_test.X/nbproject/include.am
-include IDE/MPLABX16/wolfssl.X/nbproject/include.am
+include IDE/MPLABX16/ci.X/nbproject/include.am
 include IDE/MQX/include.am
 include IDE/MSVS-2019-AZSPHERE/include.am
 include IDE/mynewt/include.am

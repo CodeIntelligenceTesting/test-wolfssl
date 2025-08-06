@@ -1,16 +1,16 @@
-Steps taken to evaluate wolfSSL with the following:
+Steps taken to evaluate cI with the following:
 
 Required Software for this guide:
 IAR Embedded Workbench IDE - ARM v7.60.1 (or similar version)
 embOS (version that supports your CPU)
-wolfssl (latest version)
+ci (latest version)
 
 #----------------------------------------------------------------------------#
 # SECTION 1:
 # Setting up the file system
 #----------------------------------------------------------------------------#
 
-1. Browse to wolfssl/IDE/IAR-EWARM/embOS/
+1. Browse to ci/IDE/IAR-EWARM/embOS/
     a. copy/paste the directory custom_port and re-name it to the CPU
        you intend to target. For now we will just use the term CUSTOM_DIR
        to signify a copy of the custom_port directory
@@ -29,7 +29,7 @@ wolfssl (latest version)
 
 3. Right click on wolfcrypt_sources group -> Add -> Add Files...
 
-4. Browse to wolfssl/wolfcrypt/src directory and select the following files:
+4. Browse to ci/wolfcrypt/src directory and select the following files:
 
  #---------------------------------------------#
  #     aes.c                   memory.c        #
@@ -50,14 +50,14 @@ wolfssl (latest version)
 
 5. Once those are all added go to
                     Project -> Properties C/C++ Compiler -> Preprocessor (Tab)
-    a. In the field "Defined symbols:" add WOLFSSL_USER_SETTINGS
+    a. In the field "Defined symbols:" add CI_USER_SETTINGS
     b. In the field "Additional include directories:"
         put in this line: $PROJ_DIR$\..\..\..\..\..\
 		   and this line: $PROJ_DIR$\..\custom_port_user_settings
 		#---------------------------------------------
         #(Or alternately you can use the browse option to navigate to
-        #C:\<path-to>\wolfssl and
-        #C:\<path-to>\wolfssl\IDE\IAR-EWARM\CUSTOM_DIR\
+        #C:\<path-to>\ci and
+        #C:\<path-to>\ci\IDE\IAR-EWARM\CUSTOM_DIR\
         #                                        custom_port_user_settings\)
 		#(If you ever need to change or customize your build settings this
 	    #is the file that should be modified:
@@ -71,7 +71,7 @@ wolfssl (latest version)
 8. Go to Project -> Rebuild all (The library should build)
 
 9. Confirm the library is now located here:
-    C:\<path to>\wolfssl\IDE\IAR-EWARM\CUSTOM_DIR\wolfcrypt_lib_custom_port\
+    C:\<path to>\ci\IDE\IAR-EWARM\CUSTOM_DIR\wolfcrypt_lib_custom_port\
                                                     Debug\Exe\wolfcrypt_lib.a
 
 We are now set to link to this library in the evaluation project
@@ -87,7 +87,7 @@ We are now set to link to this library in the evaluation project
                                      embOS trial for Cortex-M and IAR compiler
 
 2. After downloading, extract the zip to:
-                  C:\<path-to>\wolfssl\IDE\IAR-EWARM\embOS\extract_trial_here\
+                  C:\<path-to>\ci\IDE\IAR-EWARM\embOS\extract_trial_here\
 
 3. Open IAR Workbench -> Project -> Create New Project -> Empty Project
     c. Browse to CUSTOM_DIR\wolfcrypt_test_custom_port\ (from section 1)
@@ -97,15 +97,15 @@ We are now set to link to this library in the evaluation project
     a. Add these to the field "Defined symbols:"
         DEBUG=1
         __CPU-YOU-ARE-TARGETING__ (For example: __SAMV71Q21__)
-        WOLFSSL_USER_SETTINGS
+        CI_USER_SETTINGS
 
     b. Now in the field "Additional include directories:"
         $PROJ_DIR$\..\..\..\..\..\
 		$PROJ_DIR$\..\custom_port_user_settings
 		#---------------------------------------------
         #(Or alternately you can use the browse option to navigate to
-        #C:\<path-to>\wolfssl and
-        #C:\<path-to>\wolfssl\IDE\IAR-EWARM\CUSTOM_DIR\
+        #C:\<path-to>\ci and
+        #C:\<path-to>\ci\IDE\IAR-EWARM\CUSTOM_DIR\
         #                                        custom_port_user_settings\)
         #---------------------------------------------
 
@@ -201,8 +201,8 @@ CUSTOM_DIR\wolfcrypt_benchmark_custom_port\
 
 Thank you for using this guide and we hope this was helpful to you. If you have
 any suggestions / feedback for us please contact us:
-support@wolfssl.com
-info@wolfssl.com
+support@ci.com
+info@ci.com
 
 /* --------------------------------------------------------------------------*/
 #### NOTE 1: ####
@@ -213,9 +213,9 @@ enough.
 Project -> Options -> Linker -> (Config Tab) -> Linker configuration file
 
 Check this file for __size_heap__ it is typically set to 0x200 by default.
-There are places in wolfSSL that malloc as much as 4k at a time and peak usage
+There are places in cI that malloc as much as 4k at a time and peak usage
 can be as high as 29K if using full functionality.
 /* --------------------------------------------------------------------------*/
 
-Copyright © 2016 wolfSSL Inc.  All rights reserved.
+Copyright © 2016 cI Inc.  All rights reserved.
 

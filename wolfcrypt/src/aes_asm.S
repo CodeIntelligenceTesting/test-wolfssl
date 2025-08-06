@@ -1,15 +1,15 @@
 /* aes_asm.S
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -27,7 +27,7 @@
  * by Intel Mobility Group, Israel Development Center, Israel Shay Gueron
  */
 
-#ifdef WOLFSSL_X86_64_BUILD
+#ifdef CI_X86_64_BUILD
 
 /*
 AES_CBC_encrypt_AESNI (const unsigned char *in,
@@ -92,7 +92,7 @@ jne	LOOP
 ret
 
 
-#if defined(WOLFSSL_AESNI_BY4)
+#if defined(CI_AESNI_BY4)
 
 /*
 AES_CBC_decrypt_AESNI_by4 (const unsigned char *in,
@@ -273,7 +273,7 @@ DLAST_4_2:
 DEND_4:
         ret
 
-#elif defined(WOLFSSL_AESNI_BY6)
+#elif defined(CI_AESNI_BY6)
 
 /*
 AES_CBC_decrypt_AESNI_by6 (const unsigned char *in,
@@ -501,7 +501,7 @@ DLAST_6_2:
 DEND_6:
         ret
 
-#else /* WOLFSSL_AESNI_BYx */
+#else /* CI_AESNI_BYx */
 
 /*
 AES_CBC_decrypt_AESNI_by8 (const unsigned char *in,
@@ -757,7 +757,7 @@ DLAST_8_2:
 DEND_8:
         ret
 
-#endif /* WOLFSSL_AESNI_BYx */
+#endif /* CI_AESNI_BYx */
 
 
 /*
@@ -1334,7 +1334,7 @@ pxor  %xmm4, %xmm3
 pxor   %xmm2, %xmm3
 ret
 
-#elif defined WOLFSSL_X86_BUILD
+#elif defined CI_X86_BUILD
 
 /*
 AES_CBC_encrypt_AESNI (const unsigned char *in,
@@ -2219,7 +2219,7 @@ MAKE_RK256_b:
         pxor   %xmm2, %xmm3
         ret
 
-#endif /* WOLFSSL_X86_64_BUILD */
+#endif /* CI_X86_64_BUILD */
 
 #if defined(__linux__) && defined(__ELF__)
     .section .note.GNU-stack,"",%progbits

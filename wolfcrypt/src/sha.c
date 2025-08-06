@@ -1,15 +1,15 @@
 /* sha.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,13 +24,13 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#ifdef DEBUG_WOLFSSL_VERBOSE
-    #if defined(WOLFSSL_ESPIDF)
+#ifdef DEBUG_CI_VERBOSE
+    #if defined(CI_ESPIDF)
         #include <esp_log.h>
     #else
-        #include <wolfssl/wolfcrypt/logging.h>
+        #include <ci/wolfcrypt/logging.h>
     #endif
 #endif
 
@@ -46,75 +46,75 @@
     #endif
 #endif
 
-#include <wolfssl/wolfcrypt/sha.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/hash.h>
+#include <ci/wolfcrypt/sha.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/hash.h>
 
 #ifdef WOLF_CRYPTO_CB
-    #include <wolfssl/wolfcrypt/cryptocb.h>
+    #include <ci/wolfcrypt/cryptocb.h>
 #endif
 
-#ifdef WOLFSSL_IMXRT1170_CAAM
-#include <wolfssl/wolfcrypt/port/caam/wolfcaam_fsl_nxp.h>
+#ifdef CI_IMXRT1170_CAAM
+#include <ci/wolfcrypt/port/caam/wolfcaam_fsl_nxp.h>
 #endif
 
 /* Assume no hash HW available until supporting HW found. */
-#undef WOLFSSL_USE_ESP32_CRYPT_HASH_HW
+#undef CI_USE_ESP32_CRYPT_HASH_HW
 
-#if defined(WOLFSSL_ESP32_CRYPT) && \
-    !defined(NO_WOLFSSL_ESP32_CRYPT_HASH)
+#if defined(CI_ESP32_CRYPT) && \
+    !defined(NO_CI_ESP32_CRYPT_HASH)
     /* define a single keyword for simplicity & readability
      *
      * by default the HW acceleration is on for ESP32-WROOM32
      * but individual components can be turned off.
      */
-    #define WOLFSSL_USE_ESP32_CRYPT_HASH_HW
-    #include "wolfssl/wolfcrypt/port/Espressif/esp32-crypt.h"
+    #define CI_USE_ESP32_CRYPT_HASH_HW
+    #include "ci/wolfcrypt/port/Espressif/esp32-crypt.h"
 
     /* Although we have hardware acceleration,
     ** we may need to fall back to software */
     #define USE_SHA_SOFTWARE_IMPL
 
-#elif defined(WOLFSSL_USE_ESP32C3_CRYPT_HASH_HW)
+#elif defined(CI_USE_ESP32C3_CRYPT_HASH_HW)
     /* The ESP32C3 is different; HW crypto here. Not yet implemented.
     ** We'll be using software for RISC-V at this time */
 #else
-    #undef WOLFSSL_USE_ESP32_CRYPT_HASH_HW
+    #undef CI_USE_ESP32_CRYPT_HASH_HW
 #endif
 
-#undef WOLFSSL_USE_ESP32_CRYPT_HASH_HW
-#if defined(WOLFSSL_ESP32_CRYPT) && \
-    !defined(NO_WOLFSSL_ESP32_CRYPT_HASH)
+#undef CI_USE_ESP32_CRYPT_HASH_HW
+#if defined(CI_ESP32_CRYPT) && \
+    !defined(NO_CI_ESP32_CRYPT_HASH)
     /* define a single keyword for simplicity & readability
      *
      * by default the HW acceleration is on for ESP32-WROOM32
      * but individual components can be turned off.
      */
-    #define WOLFSSL_USE_ESP32_CRYPT_HASH_HW
-    #include "wolfssl/wolfcrypt/port/Espressif/esp32-crypt.h"
+    #define CI_USE_ESP32_CRYPT_HASH_HW
+    #include "ci/wolfcrypt/port/Espressif/esp32-crypt.h"
 
     /* Although we have hardware acceleration,
     ** we may need to fall back to software */
     #define USE_SHA_SOFTWARE_IMPL
     static const char* TAG = "wc_sha";
-#elif defined(WOLFSSL_USE_ESP32C3_CRYPT_HASH_HW)
+#elif defined(CI_USE_ESP32C3_CRYPT_HASH_HW)
     /* The ESP32C3 is different; HW crypto here. Not yet implemented.
     ** We'll be using software for RISC-V at this time */
     static const char* TAG = "wc_sha-c3";
 #else
-    #undef WOLFSSL_USE_ESP32_CRYPT_HASH_HW
+    #undef CI_USE_ESP32_CRYPT_HASH_HW
 #endif
 
-#if defined(WOLFSSL_TI_HASH)
+#if defined(CI_TI_HASH)
     /* #include <wolfcrypt/src/port/ti/ti-hash.c> included by wc_port.c */
 
 #else
 
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/logging.h>
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
@@ -128,8 +128,8 @@
 #endif
 
 /* Hardware Acceleration */
-#if defined(WOLFSSL_PIC32MZ_HASH)
-    #include <wolfssl/wolfcrypt/port/pic32/pic32mz-crypt.h>
+#if defined(CI_PIC32MZ_HASH)
+    #include <ci/wolfcrypt/port/pic32/pic32mz-crypt.h>
 
 #elif defined(STM32_HASH)
 
@@ -156,11 +156,11 @@
             return BAD_FUNC_ARG;
         }
 
-        ret = wolfSSL_CryptHwMutexLock();
+        ret = cI_CryptHwMutexLock();
         if (ret == 0) {
             ret = wc_Stm32_Hash_Update(&sha->stmCtx, HASH_AlgoSelection_SHA1,
                 data, len, WC_SHA_BLOCK_SIZE);
-            wolfSSL_CryptHwMutexUnLock();
+            cI_CryptHwMutexUnLock();
         }
         return ret;
     }
@@ -173,11 +173,11 @@
             return BAD_FUNC_ARG;
         }
 
-        ret = wolfSSL_CryptHwMutexLock();
+        ret = cI_CryptHwMutexLock();
         if (ret == 0) {
             ret = wc_Stm32_Hash_Final(&sha->stmCtx, HASH_AlgoSelection_SHA1,
                 hash, WC_SHA_DIGEST_SIZE);
-            wolfSSL_CryptHwMutexUnLock();
+            cI_CryptHwMutexUnLock();
         }
 
         (void)wc_InitSha(sha);  /* reset state */
@@ -237,7 +237,7 @@
     static int InitSha(wc_Sha* sha)
     {
         int ret = 0;
-        ret = wolfSSL_CryptHwMutexLock();
+        ret = cI_CryptHwMutexLock();
         if (ret != 0) {
             return ret;
         }
@@ -246,7 +246,7 @@
     #else
         MMCAU_SHA1_InitializeOutput((word32*)sha->digest);
     #endif
-        wolfSSL_CryptHwMutexUnLock();
+        cI_CryptHwMutexUnLock();
 
         sha->buffLen = 0;
         sha->loLen   = 0;
@@ -257,21 +257,21 @@
 
     static int Transform(wc_Sha* sha, const byte* data)
     {
-        int ret = wolfSSL_CryptHwMutexLock();
+        int ret = cI_CryptHwMutexLock();
         if (ret == 0) {
     #ifdef FREESCALE_MMCAU_CLASSIC_SHA
             cau_sha1_hash_n((byte*)data, 1, sha->digest);
     #else
             MMCAU_SHA1_HashN((byte*)data, 1, (word32*)sha->digest);
     #endif
-            wolfSSL_CryptHwMutexUnLock();
+            cI_CryptHwMutexUnLock();
         }
         return ret;
     }
 
     static int Transform_Len(wc_Sha* sha, const byte* data, word32 len)
     {
-        int ret = wolfSSL_CryptHwMutexLock();
+        int ret = cI_CryptHwMutexLock();
         if (ret == 0) {
         #if defined(WC_HASH_DATA_ALIGNMENT) && WC_HASH_DATA_ALIGNMENT > 0
             if ((wc_ptr_t)data % WC_HASH_DATA_ALIGNMENT) {
@@ -299,17 +299,17 @@
                 (word32*)sha->digest);
     #endif
             }
-            wolfSSL_CryptHwMutexUnLock();
+            cI_CryptHwMutexUnLock();
         }
         return ret;
     }
 
-#elif defined(WOLFSSL_IMX6_CAAM) && !defined(NO_IMX6_CAAM_HASH) && \
-    !defined(WOLFSSL_QNX_CAAM)
+#elif defined(CI_IMX6_CAAM) && !defined(NO_IMX6_CAAM_HASH) && \
+    !defined(CI_QNX_CAAM)
     /* wolfcrypt/src/port/caam/caam_sha.c */
 
-#elif defined(WOLFSSL_USE_ESP32_CRYPT_HASH_HW) || \
-      defined(WOLFSSL_USE_ESP32C3_CRYPT_HASH_HW)
+#elif defined(CI_USE_ESP32_CRYPT_HASH_HW) || \
+      defined(CI_USE_ESP32C3_CRYPT_HASH_HW)
 
     /* This function initializes SHA.
     ** This is automatically called by wc_ShaHash */
@@ -334,32 +334,32 @@
         return ret;
     }
 
-#elif (defined(WOLFSSL_RENESAS_TSIP_TLS) || \
-    defined(WOLFSSL_RENESAS_TSIP_CRYPTONLY)) && \
-    !defined(NO_WOLFSSL_RENESAS_TSIP_CRYPT_HASH)
+#elif (defined(CI_RENESAS_TSIP_TLS) || \
+    defined(CI_RENESAS_TSIP_CRYPTONLY)) && \
+    !defined(NO_CI_RENESAS_TSIP_CRYPT_HASH)
 
     /* implemented in wolfcrypt/src/port/Renesas/renesas_tsip_sha.c */
 
-#elif defined(WOLFSSL_RENESAS_RSIP) && \
-     !defined(NO_WOLFSSL_RENESAS_FSPSM_HASH)
+#elif defined(CI_RENESAS_RSIP) && \
+     !defined(NO_CI_RENESAS_FSPSM_HASH)
 
     /* implemented in wolfcrypt/src/port/Renesas/renesas_fspsm_sha.c */
 
-#elif defined(WOLFSSL_IMXRT_DCP)
-    #include <wolfssl/wolfcrypt/port/nxp/dcp_port.h>
+#elif defined(CI_IMXRT_DCP)
+    #include <ci/wolfcrypt/port/nxp/dcp_port.h>
     /* implemented in wolfcrypt/src/port/nxp/dcp_port.c */
 
-#elif defined(WOLFSSL_SILABS_SE_ACCEL)
+#elif defined(CI_SILABS_SE_ACCEL)
 
     /* implemented in wolfcrypt/src/port/silabs/silabs_hash.c */
 
-#elif defined(WOLFSSL_RENESAS_RX64_HASH)
+#elif defined(CI_RENESAS_RX64_HASH)
 
 /* implemented in wolfcrypt/src/port/Renesas/renesas_rx64_hw_sha.c */
 
-#elif defined(WOLFSSL_SE050) && defined(WOLFSSL_SE050_HASH)
+#elif defined(CI_SE050) && defined(CI_SE050_HASH)
 
-    #include <wolfssl/wolfcrypt/port/nxp/se050_port.h>
+    #include <ci/wolfcrypt/port/nxp/se050_port.h>
     int wc_InitSha_ex(wc_Sha* sha, void* heap, int devId)
     {
         if (sha == NULL) {
@@ -391,7 +391,7 @@
         return ret;
     }
 
-#elif defined(WOLFSSL_HAVE_PSA) && !defined(WOLFSSL_PSA_NO_HASH)
+#elif defined(CI_HAVE_PSA) && !defined(CI_PSA_NO_HASH)
 /* implemented in wolfcrypt/src/port/psa/psa_hash.c */
 #else
     /* Software implementation */
@@ -410,7 +410,7 @@
         sha->buffLen = 0;
         sha->loLen   = 0;
         sha->hiLen   = 0;
-    #ifdef WOLFSSL_HASH_FLAGS
+    #ifdef CI_HASH_FLAGS
         sha->flags = 0;
     #endif
 
@@ -441,7 +441,7 @@ static WC_INLINE void AddLength(wc_Sha* sha, word32 len)
     #define f3(x,y,z) (((x)&(y))|((z)&((x)|(y))))
     #define f4(x,y,z) ((x)^(y)^(z))
 
-    #if defined(WOLFSSL_NUCLEUS_1_2) || defined(NUCLEUS_PLUS_2_3)
+    #if defined(CI_NUCLEUS_1_2) || defined(NUCLEUS_PLUS_2_3)
         /* nucleus.h also defines R1-R4 */
         #undef R1
         #undef R2
@@ -560,7 +560,7 @@ int wc_InitSha_ex(wc_Sha* sha, void* heap, int devId)
     sha->devCtx = NULL;
 #endif
 
-#ifdef WOLFSSL_USE_ESP32_CRYPT_HASH_HW
+#ifdef CI_USE_ESP32_CRYPT_HASH_HW
     if (sha->ctx.mode != ESP32_SHA_INIT) {
         /* it may be interesting to see old values during debugging */
         ESP_LOGV(TAG, "Set ctx mode from prior value: %d", sha->ctx.mode);
@@ -574,13 +574,13 @@ int wc_InitSha_ex(wc_Sha* sha, void* heap, int devId)
         return ret;
     }
 
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA)
-    ret = wolfAsync_DevCtxInit(&sha->asyncDev, WOLFSSL_ASYNC_MARKER_SHA,
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA)
+    ret = wolfAsync_DevCtxInit(&sha->asyncDev, CI_ASYNC_MARKER_SHA,
                                                             sha->heap, devId);
 #else
     (void)devId;
-#endif /* WOLFSSL_ASYNC_CRYPT */
-#ifdef WOLFSSL_IMXRT1170_CAAM
+#endif /* CI_ASYNC_CRYPT */
+#ifdef CI_IMXRT1170_CAAM
    ret = wc_CAAM_HashInit(&sha->hndl, &sha->ctx, WC_HASH_TYPE_SHA);
 #endif
 
@@ -612,13 +612,13 @@ int wc_ShaUpdate(wc_Sha* sha, const byte* data, word32 len)
         /* fall-through when unavailable */
     }
 #endif
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA)
-    if (sha->asyncDev.marker == WOLFSSL_ASYNC_MARKER_SHA) {
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA)
+    if (sha->asyncDev.marker == CI_ASYNC_MARKER_SHA) {
     #if defined(HAVE_INTEL_QA)
         return IntelQaSymSha(&sha->asyncDev, NULL, data, len);
     #endif
     }
-#endif /* WOLFSSL_ASYNC_CRYPT */
+#endif /* CI_ASYNC_CRYPT */
 
     /* check that internal buffLen is valid */
     if (sha->buffLen >= WC_SHA_BLOCK_SIZE) {
@@ -640,9 +640,9 @@ int wc_ShaUpdate(wc_Sha* sha, const byte* data, word32 len)
         len          -= blocksLen;
 
         if (sha->buffLen == WC_SHA_BLOCK_SIZE) {
-        #if defined(WOLFSSL_USE_ESP32_CRYPT_HASH_HW)
+        #if defined(CI_USE_ESP32_CRYPT_HASH_HW)
             if (sha->ctx.mode == ESP32_SHA_INIT) {
-                #if defined(WOLFSSL_DEBUG_MUTEX)
+                #if defined(CI_DEBUG_MUTEX)
                 {
                     ESP_LOGI(TAG, "wc_ShaUpdate try hardware");
                 }
@@ -657,8 +657,8 @@ int wc_ShaUpdate(wc_Sha* sha, const byte* data, word32 len)
                   defined(CONFIG_IDF_TARGET_ESP32C3) || \
                   defined(CONFIG_IDF_TARGET_ESP32C6)    \
                 ) && \
-                 defined(WOLFSSL_ESP32_CRYPT) && \
-                !defined(NO_WOLFSSL_ESP32_CRYPT_HASH)
+                 defined(CI_ESP32_CRYPT) && \
+                !defined(NO_CI_ESP32_CRYPT_HASH)
                 /* For Espressif RISC-V Targets, we *may* need to reverse bytes
                  * depending on if HW is active or not. */
                 if (esp_sha_need_byte_reversal(&sha->ctx))
@@ -668,9 +668,9 @@ int wc_ShaUpdate(wc_Sha* sha, const byte* data, word32 len)
             }
         #endif
 
-        #if defined(WOLFSSL_USE_ESP32_CRYPT_HASH_HW)
+        #if defined(CI_USE_ESP32_CRYPT_HASH_HW)
             if (sha->ctx.mode == ESP32_SHA_SW) {
-                #if defined(WOLFSSL_DEBUG_MUTEX)
+                #if defined(CI_DEBUG_MUTEX)
                 {
                     ESP_LOGI(TAG, "wc_ShaUpdate process software");
                 }
@@ -678,14 +678,14 @@ int wc_ShaUpdate(wc_Sha* sha, const byte* data, word32 len)
                 ret = XTRANSFORM(sha, (const byte*)local);
             }
             else {
-                #if defined(WOLFSSL_DEBUG_MUTEX)
+                #if defined(CI_DEBUG_MUTEX)
                 {
                     ESP_LOGI(TAG, "wc_ShaUpdate process hardware");
                 }
                 #endif
                 esp_sha_process(sha, (const byte*)local);
             }
-        #elif defined (WOLFSSL_USE_ESP32C3_CRYPT_HASH_HW)
+        #elif defined (CI_USE_ESP32C3_CRYPT_HASH_HW)
             ESP_LOGI(TAG, "wc_ShaUpdate not implemented for ESP32C3");
             ret = XTRANSFORM(sha, (const byte*)local);
         #else
@@ -729,7 +729,7 @@ int wc_ShaUpdate(wc_Sha* sha, const byte* data, word32 len)
         data += WC_SHA_BLOCK_SIZE;
         len  -= WC_SHA_BLOCK_SIZE;
 
-    #if defined(WOLFSSL_USE_ESP32_CRYPT_HASH_HW)
+    #if defined(CI_USE_ESP32_CRYPT_HASH_HW)
         if (sha->ctx.mode == ESP32_SHA_INIT){
             esp_sha_try_hw_lock(&sha->ctx);
         }
@@ -741,8 +741,8 @@ int wc_ShaUpdate(wc_Sha* sha, const byte* data, word32 len)
               defined(CONFIG_IDF_TARGET_ESP32C3) || \
               defined(CONFIG_IDF_TARGET_ESP32C6)    \
             ) && \
-             defined(WOLFSSL_ESP32_CRYPT) && \
-            !defined(NO_WOLFSSL_ESP32_CRYPT_HASH)
+             defined(CI_ESP32_CRYPT) && \
+            !defined(NO_CI_ESP32_CRYPT_HASH)
             /* For Espressif RISC-V Targets, we *may* need to reverse bytes
              * depending on if HW is active or not. */
             if (esp_sha_need_byte_reversal(&sha->ctx))
@@ -752,7 +752,7 @@ int wc_ShaUpdate(wc_Sha* sha, const byte* data, word32 len)
         }
     #endif
 
-    #if defined(WOLFSSL_USE_ESP32_CRYPT_HASH_HW)
+    #if defined(CI_USE_ESP32_CRYPT_HASH_HW)
         if (sha->ctx.mode == ESP32_SHA_SW){
             ret = XTRANSFORM(sha, (const byte*)local32);
         }
@@ -790,8 +790,8 @@ int wc_ShaFinalRaw(wc_Sha* sha, byte* hash)
           defined(CONFIG_IDF_TARGET_ESP32C3) || \
           defined(CONFIG_IDF_TARGET_ESP32C6)    \
         ) && \
-         defined(WOLFSSL_ESP32_CRYPT) && \
-        !defined(NO_WOLFSSL_ESP32_CRYPT_HASH)
+         defined(CI_ESP32_CRYPT) && \
+        !defined(NO_CI_ESP32_CRYPT_HASH)
         /* For Espressif RISC-V Targets, we *may* need to reverse bytes
          * depending on if HW is active or not. */
         if (esp_sha_need_byte_reversal(&sha->ctx))
@@ -830,13 +830,13 @@ int wc_ShaFinal(wc_Sha* sha, byte* hash)
         /* fall-through when unavailable */
     }
 #endif
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA)
-    if (sha->asyncDev.marker == WOLFSSL_ASYNC_MARKER_SHA) {
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA)
+    if (sha->asyncDev.marker == CI_ASYNC_MARKER_SHA) {
     #if defined(HAVE_INTEL_QA)
         return IntelQaSymSha(&sha->asyncDev, hash, NULL, WC_SHA_DIGEST_SIZE);
     #endif
     }
-#endif /* WOLFSSL_ASYNC_CRYPT */
+#endif /* CI_ASYNC_CRYPT */
 
     /* we'll add a 0x80 byte at the end,
     ** so make sure we have appropriate buffer length. */
@@ -855,7 +855,7 @@ int wc_ShaFinal(wc_Sha* sha, byte* hash)
 
         sha->buffLen += WC_SHA_BLOCK_SIZE - sha->buffLen;
 
-    #if defined(WOLFSSL_USE_ESP32_CRYPT_HASH_HW)
+    #if defined(CI_USE_ESP32_CRYPT_HASH_HW)
         /* For a fresh sha.ctx, try to use hardware acceleration */
         if (sha->ctx.mode == ESP32_SHA_INIT) {
             esp_sha_try_hw_lock(&sha->ctx);
@@ -868,8 +868,8 @@ int wc_ShaFinal(wc_Sha* sha, byte* hash)
               defined(CONFIG_IDF_TARGET_ESP32C3) || \
               defined(CONFIG_IDF_TARGET_ESP32C6)    \
             ) && \
-             defined(WOLFSSL_ESP32_CRYPT) && \
-            !defined(NO_WOLFSSL_ESP32_CRYPT_HASH)
+             defined(CI_ESP32_CRYPT) && \
+            !defined(NO_CI_ESP32_CRYPT_HASH)
             /* For Espressif RISC-V Targets, we *may* need to reverse bytes
              * depending on if HW is active or not. */
             if (esp_sha_need_byte_reversal(&sha->ctx))
@@ -879,7 +879,7 @@ int wc_ShaFinal(wc_Sha* sha, byte* hash)
         }
     #endif
 
-    #if defined(WOLFSSL_USE_ESP32_CRYPT_HASH_HW)
+    #if defined(CI_USE_ESP32_CRYPT_HASH_HW)
         /* if HW was busy, we may need to fall back to SW. */
         if (sha->ctx.mode == ESP32_SHA_SW) {
             ret = XTRANSFORM(sha, (const byte*)local);
@@ -889,7 +889,7 @@ int wc_ShaFinal(wc_Sha* sha, byte* hash)
         }
     #else
         /*
-        ** The #if defined(WOLFSSL_USE_ESP32C3_CRYPT_HASH_HW) also falls
+        ** The #if defined(CI_USE_ESP32C3_CRYPT_HASH_HW) also falls
         ** though here to SW, as it's not yet implemented for HW.
         */
         ret = XTRANSFORM(sha, (const byte*)local);
@@ -903,7 +903,7 @@ int wc_ShaFinal(wc_Sha* sha, byte* hash)
 
     XMEMSET(&local[sha->buffLen], 0, WC_SHA_PAD_SIZE - sha->buffLen);
 
-#if defined(WOLFSSL_USE_ESP32_CRYPT_HASH_HW)
+#if defined(CI_USE_ESP32_CRYPT_HASH_HW)
     if (sha->ctx.mode == ESP32_SHA_INIT) {
         esp_sha_try_hw_lock(&sha->ctx);
     }
@@ -915,8 +915,8 @@ int wc_ShaFinal(wc_Sha* sha, byte* hash)
           defined(CONFIG_IDF_TARGET_ESP32C3) || \
           defined(CONFIG_IDF_TARGET_ESP32C6)    \
         ) && \
-         defined(WOLFSSL_ESP32_CRYPT) && \
-        !defined(NO_WOLFSSL_ESP32_CRYPT_HASH)
+         defined(CI_ESP32_CRYPT) && \
+        !defined(NO_CI_ESP32_CRYPT_HASH)
         /* For Espressif RISC-V Targets, we *may* need to reverse bytes
          * depending on if HW is active or not. */
         if (esp_sha_need_byte_reversal(&sha->ctx))
@@ -948,9 +948,9 @@ int wc_ShaFinal(wc_Sha* sha, byte* hash)
       defined(CONFIG_IDF_TARGET_ESP32C3) || \
       defined(CONFIG_IDF_TARGET_ESP32C6)    \
     ) && \
-    defined(WOLFSSL_ESP32_CRYPT) && !defined(NO_WOLFSSL_ESP32_CRYPT_HASH)
+    defined(CI_ESP32_CRYPT) && !defined(NO_CI_ESP32_CRYPT_HASH)
 if (sha->ctx.mode == ESP32_SHA_HW) {
-    #if defined(WOLFSSL_SUPER_VERBOSE_DEBUG)
+    #if defined(CI_SUPER_VERBOSE_DEBUG)
     {
         ESP_LOGV(TAG, "Start: Reverse PAD SIZE Endianness.");
     }
@@ -959,7 +959,7 @@ if (sha->ctx.mode == ESP32_SHA_HW) {
                      &sha->buffer[WC_SHA_PAD_SIZE/sizeof(word32)], /* in  */
                      2 * sizeof(word32) /* byte count to reverse */
                     );
-    #if defined(WOLFSSL_SUPER_VERBOSE_DEBUG)
+    #if defined(CI_SUPER_VERBOSE_DEBUG)
     {
         ESP_LOGV(TAG, "End: Reverse PAD SIZE Endianness.");
     }
@@ -967,7 +967,7 @@ if (sha->ctx.mode == ESP32_SHA_HW) {
 } /* end if (sha->ctx.mode == ESP32_SHA_HW) */
 #endif
 
-#if defined(WOLFSSL_USE_ESP32_CRYPT_HASH_HW)
+#if defined(CI_USE_ESP32_CRYPT_HASH_HW)
     if (sha->ctx.mode == ESP32_SHA_SW) {
         ret = XTRANSFORM(sha, (const byte*)local);
     }
@@ -975,7 +975,7 @@ if (sha->ctx.mode == ESP32_SHA_HW) {
         ret = esp_sha_digest_process(sha, 1);
     }
 /*
-** The #if defined(WOLFSSL_USE_ESP32C3_CRYPT_HASH_HW) also falls
+** The #if defined(CI_USE_ESP32C3_CRYPT_HASH_HW) also falls
 ** though here to SW, as it's not yet implemented for HW.
 */
 #else
@@ -988,7 +988,7 @@ if (sha->ctx.mode == ESP32_SHA_HW) {
           defined(CONFIG_IDF_TARGET_ESP32C3) || \
           defined(CONFIG_IDF_TARGET_ESP32C6)    \
         ) && \
-        defined(WOLFSSL_ESP32_CRYPT) && !defined(NO_WOLFSSL_ESP32_CRYPT_HASH)
+        defined(CI_ESP32_CRYPT) && !defined(NO_CI_ESP32_CRYPT_HASH)
         /* For Espressif RISC-V Targets, we *may* need to reverse bytes
          * depending on if HW is active or not. */
         if (esp_sha_need_byte_reversal(&sha->ctx))
@@ -1033,60 +1033,60 @@ int wc_InitSha(wc_Sha* sha)
 }
 
 
-#if !defined(WOLFSSL_HAVE_PSA) || defined(WOLFSSL_PSA_NO_HASH)
+#if !defined(CI_HAVE_PSA) || defined(CI_PSA_NO_HASH)
 
 void wc_ShaFree(wc_Sha* sha)
 {
     if (sha == NULL)
         return;
 
-#if defined(WOLFSSL_ESP32) &&  !defined(NO_WOLFSSL_ESP32_CRYPT_HASH)
+#if defined(CI_ESP32) &&  !defined(NO_CI_ESP32_CRYPT_HASH)
     esp_sha_release_unfinished_lock(&sha->ctx);
 #endif
 
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA)
-    wolfAsync_DevCtxFree(&sha->asyncDev, WOLFSSL_ASYNC_MARKER_SHA);
-#endif /* WOLFSSL_ASYNC_CRYPT */
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA)
+    wolfAsync_DevCtxFree(&sha->asyncDev, CI_ASYNC_MARKER_SHA);
+#endif /* CI_ASYNC_CRYPT */
 
-#ifdef WOLFSSL_PIC32MZ_HASH
+#ifdef CI_PIC32MZ_HASH
     wc_ShaPic32Free(sha);
 #endif
-#if defined(WOLFSSL_SE050) && defined(WOLFSSL_SE050_HASH)
+#if defined(CI_SE050) && defined(CI_SE050_HASH)
     se050_hash_free(&sha->se050Ctx);
 #endif
-#if (defined(WOLFSSL_RENESAS_TSIP_TLS) || \
-     defined(WOLFSSL_RENESAS_TSIP_CRYPTONLY)) && \
-    !defined(NO_WOLFSSL_RENESAS_TSIP_CRYPT_HASH) || \
-    defined(WOLFSSL_RENESAS_RX64_HASH)
+#if (defined(CI_RENESAS_TSIP_TLS) || \
+     defined(CI_RENESAS_TSIP_CRYPTONLY)) && \
+    !defined(NO_CI_RENESAS_TSIP_CRYPT_HASH) || \
+    defined(CI_RENESAS_RX64_HASH)
     if (sha->msg != NULL) {
         XFREE(sha->msg, sha->heap, DYNAMIC_TYPE_TMP_BUFFER);
         sha->msg = NULL;
     }
 #endif
-#ifdef WOLFSSL_IMXRT_DCP
+#ifdef CI_IMXRT_DCP
     DCPShaFree(sha);
 #endif
 }
 
-#endif /* !defined(WOLFSSL_HAVE_PSA) || defined(WOLFSSL_PSA_NO_HASH) */
-#endif /* !WOLFSSL_TI_HASH */
+#endif /* !defined(CI_HAVE_PSA) || defined(CI_PSA_NO_HASH) */
+#endif /* !CI_TI_HASH */
 
-#if !defined(WOLFSSL_TI_HASH) && !defined(WOLFSSL_IMXRT_DCP)
+#if !defined(CI_TI_HASH) && !defined(CI_IMXRT_DCP)
 
-#if ((!defined(WOLFSSL_RENESAS_TSIP_TLS) && \
-     !defined(WOLFSSL_RENESAS_TSIP_CRYPTONLY)) || \
-    defined(NO_WOLFSSL_RENESAS_TSIP_CRYPT_HASH)) && \
-    (!defined(WOLFSSL_RENESAS_RSIP) || \
-      defined(NO_WOLFSSL_RENESAS_FSPSM_HASH))
-#if !defined(WOLFSSL_RENESAS_RX64_HASH)
+#if ((!defined(CI_RENESAS_TSIP_TLS) && \
+     !defined(CI_RENESAS_TSIP_CRYPTONLY)) || \
+    defined(NO_CI_RENESAS_TSIP_CRYPT_HASH)) && \
+    (!defined(CI_RENESAS_RSIP) || \
+      defined(NO_CI_RENESAS_FSPSM_HASH))
+#if !defined(CI_RENESAS_RX64_HASH)
 
-#if !defined(WOLFSSL_HAVE_PSA) || defined(WOLFSSL_PSA_NO_HASH)
+#if !defined(CI_HAVE_PSA) || defined(CI_PSA_NO_HASH)
 
 /* wc_ShaGetHash get hash value */
 int wc_ShaGetHash(wc_Sha* sha, byte* hash)
 {
     int ret;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     wc_Sha* tmpSha;
 #else
     wc_Sha  tmpSha[1];
@@ -1096,7 +1096,7 @@ int wc_ShaGetHash(wc_Sha* sha, byte* hash)
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     tmpSha = (wc_Sha*)XMALLOC(sizeof(wc_Sha), NULL,
         DYNAMIC_TYPE_TMP_BUFFER);
     if (tmpSha == NULL) {
@@ -1109,7 +1109,7 @@ int wc_ShaGetHash(wc_Sha* sha, byte* hash)
         ret = wc_ShaFinal(tmpSha, hash);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(tmpSha, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -1125,40 +1125,40 @@ int wc_ShaCopy(wc_Sha* src, wc_Sha* dst)
 
     XMEMCPY(dst, src, sizeof(wc_Sha));
 
-#if defined(WOLFSSL_SILABS_SE_ACCEL) && defined(WOLFSSL_SILABS_SE_ACCEL_3)
+#if defined(CI_SILABS_SE_ACCEL) && defined(CI_SILABS_SE_ACCEL_3)
     dst->silabsCtx.hash_ctx.cmd_ctx = &dst->silabsCtx.cmd_ctx;
     dst->silabsCtx.hash_ctx.hash_type_ctx = &dst->silabsCtx.hash_type_ctx;
 #endif
 
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA)
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA)
     ret = wolfAsync_DevCopy(&src->asyncDev, &dst->asyncDev);
 #endif
 
-#ifdef WOLFSSL_PIC32MZ_HASH
+#ifdef CI_PIC32MZ_HASH
     ret = wc_Pic32HashCopy(&src->cache, &dst->cache);
 #endif
 
-#if defined(WOLFSSL_SE050) && defined(WOLFSSL_SE050_HASH)
+#if defined(CI_SE050) && defined(CI_SE050_HASH)
     ret = se050_hash_copy(&src->se050Ctx, &dst->se050Ctx);
 #endif
 
-#if defined(WOLFSSL_USE_ESP32_CRYPT_HASH_HW)
+#if defined(CI_USE_ESP32_CRYPT_HASH_HW)
     esp_sha_ctx_copy(src, dst);
 #endif
 
-#ifdef WOLFSSL_HASH_FLAGS
+#ifdef CI_HASH_FLAGS
     dst->flags |= WC_HASH_FLAG_ISCOPY;
 #endif
     return ret;
 }
-#endif /* WOLFSSL_RENESAS_RX64_HASH */
-#endif /* !defined(WOLFSSL_HAVE_PSA) || defined(WOLFSSL_PSA_NO_HASH) */
-#endif /* !defined(WOLFSSL_RENESAS_TSIP_TLS) && \
-          !defined(WOLFSSL_RENESAS_TSIP_CRYPTONLY) ||
-          defined(NO_WOLFSSL_RENESAS_TSIP_CRYPT_HASH) */
-#endif /* !defined(WOLFSSL_TI_HASH) && !defined(WOLFSSL_IMXRT_DCP) */
+#endif /* CI_RENESAS_RX64_HASH */
+#endif /* !defined(CI_HAVE_PSA) || defined(CI_PSA_NO_HASH) */
+#endif /* !defined(CI_RENESAS_TSIP_TLS) && \
+          !defined(CI_RENESAS_TSIP_CRYPTONLY) ||
+          defined(NO_CI_RENESAS_TSIP_CRYPT_HASH) */
+#endif /* !defined(CI_TI_HASH) && !defined(CI_IMXRT_DCP) */
 
-#ifdef WOLFSSL_HASH_FLAGS
+#ifdef CI_HASH_FLAGS
 int wc_ShaSetFlags(wc_Sha* sha, word32 flags)
 {
     if (sha) {

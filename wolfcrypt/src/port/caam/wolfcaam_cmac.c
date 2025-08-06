@@ -1,15 +1,15 @@
 /* wolfcaam_cmac.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,14 +23,14 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_CAAM) && defined(WOLFSSL_CMAC) && defined(WOLFSSL_CAAM_CMAC)
+#if defined(CI_CAAM) && defined(CI_CMAC) && defined(CI_CAAM_CMAC)
 
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/port/caam/wolfcaam.h>
-#include <wolfssl/wolfcrypt/port/caam/wolfcaam_cmac.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/port/caam/wolfcaam.h>
+#include <ci/wolfcrypt/port/caam/wolfcaam_cmac.h>
 
 /* returns 0 on success */
 int wc_CAAM_Cmac(Cmac* cmac, const byte* key, word32 keySz, const byte* in,
@@ -83,9 +83,9 @@ int wc_CAAM_Cmac(Cmac* cmac, const byte* key, word32 keySz, const byte* in,
     idx++;
 
     if (in != NULL) {
-    #ifdef WOLFSSL_HASH_KEEP
+    #ifdef CI_HASH_KEEP
         if (wc_CMAC_Grow(cmac, in, inSz) != 0) {
-            WOLFSSL_MSG("Error growing CMAC buffer");
+            CI_MSG("Error growing CMAC buffer");
             return -1;
         }
     #else
@@ -96,7 +96,7 @@ int wc_CAAM_Cmac(Cmac* cmac, const byte* key, word32 keySz, const byte* in,
             word32 add;
 
             if (cmac->bufferSz > AES_BLOCK_SIZE) {
-                WOLFSSL_MSG("Error with CMAC buffer size");
+                CI_MSG("Error with CMAC buffer size");
                 return -1;
             }
             add = (sz < ((int)(AES_BLOCK_SIZE - cmac->bufferSz))) ? sz :
@@ -145,7 +145,7 @@ int wc_CAAM_Cmac(Cmac* cmac, const byte* key, word32 keySz, const byte* in,
     }
 
     if (out != NULL) {
-    #ifdef WOLFSSL_HASH_KEEP
+    #ifdef CI_HASH_KEEP
         if (cmac->msg != NULL) {
             buf[idx].TheAddress = (CAAM_ADDRESS)cmac->msg;
             buf[idx].Length = cmac->used;
@@ -201,5 +201,5 @@ int wc_CAAM_Cmac(Cmac* cmac, const byte* key, word32 keySz, const byte* in,
     return 0;
 }
 
-#endif /* WOLFSSL_CAAM && WOLFSSL_CMAC */
+#endif /* CI_CAAM && CI_CMAC */
 

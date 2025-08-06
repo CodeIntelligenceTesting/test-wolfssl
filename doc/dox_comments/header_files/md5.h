@@ -15,7 +15,7 @@
     Md5 md5;
     byte* hash;
     if ((ret = wc_InitMd5(&md5)) != 0) {
-       WOLFSSL_MSG("wc_Initmd5 failed");
+       CI_MSG("wc_Initmd5 failed");
     }
     else {
        ret = wc_Md5Update(&md5, data, len);
@@ -57,7 +57,7 @@ int wc_InitMd5(wc_Md5*);
     word32 len = sizeof(data);
 
     if ((ret = wc_InitMd5(&md5)) != 0) {
-       WOLFSSL_MSG("wc_Initmd5 failed");
+       CI_MSG("wc_Initmd5 failed");
     }
     else {
        ret = wc_Md5Update(&md5, data, len);
@@ -98,7 +98,7 @@ int wc_Md5Update(wc_Md5* md5, const byte* data, word32 len);
     word32 len = sizeof(data);
 
     if ((ret = wc_InitMd5(md5)) != 0) {
-       WOLFSSL_MSG("wc_Initmd5 failed");
+       CI_MSG("wc_Initmd5 failed");
     }
     else {
        ret = wc_Md5Update(md5, data, len);
@@ -122,7 +122,7 @@ int wc_Md5Final(wc_Md5* md5, byte* hash);
     \ingroup MD5
 
     \brief Resets the Md5 structure.  Note: this is only supported if
-    you have WOLFSSL_TI_HASH defined.
+    you have CI_TI_HASH defined.
 
     \return none No returns.
 
@@ -135,7 +135,7 @@ int wc_Md5Final(wc_Md5* md5, byte* hash);
     word32 len = sizeof(data);
 
     if ((ret = wc_InitMd5(&md5)) != 0) {
-        WOLFSSL_MSG("wc_InitMd5 failed");
+        CI_MSG("wc_InitMd5 failed");
     }
     else {
         wc_Md5Update(&md5, data, len);
@@ -165,7 +165,7 @@ void wc_Md5Free(wc_Md5*);
     \code
     md5 md5[1];
     if ((ret = wc_InitMd5(md5)) != 0) {
-       WOLFSSL_MSG("wc_Initmd5 failed");
+       CI_MSG("wc_Initmd5 failed");
     }
     else {
        wc_Md5Update(md5, data, len);

@@ -1,15 +1,15 @@
 /* wolf_main.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -20,14 +20,14 @@
  */
 
 #include "user_settings.h"
-#include "wolfssl/ssl.h"
+#include "ci/ssl.h"
 #include <stdio.h>
 #include <stdint.h>
 
 #include "wolf_demo.h"
 
-static WOLFSSL_CTX *wolfSSL_sv_ctx;
-static WOLFSSL_CTX *wolfSSL_cl_ctx;
+static CI_CTX *cI_sv_ctx;
+static CI_CTX *cI_cl_ctx;
 
 static long tick;
 static void timeTick(void *pdata)
@@ -70,22 +70,22 @@ static int get_arg(func_args *args)
     return args->argc ;
 }
 
-void wolfSSL_init()
+void cI_init()
 {
     uint32_t channel;
     R_CMT_CreatePeriodic(FREQ, &timeTick, &channel);
 
-    wolfSSL_sv_ctx = wolfSSL_TLS_server_init();
-    wolfSSL_cl_ctx = wolfSSL_TLS_client_init();
-    wolfSSL_main();
+    cI_sv_ctx = cI_TLS_server_init();
+    cI_cl_ctx = cI_TLS_client_init();
+    cI_main();
 }
 
-void wolfSSL_main()
+void cI_main()
 {
     int c;
     func_args args = {0};
     
-    printf("wolfSSL Demo\nt: test, b: benchmark, s: server, or c <IP addr> <Port>: client\n$ ");
+    printf("cI Demo\nt: test, b: benchmark, s: server, or c <IP addr> <Port>: client\n$ ");
     c = getchar();
     
     switch(c) {
@@ -107,7 +107,7 @@ void wolfSSL_main()
         if(get_arg(&args) < 0)
             break;
 	printf("Start TLS Client(%s, %s)\n", args.argv[1], args.argv[2]);
-	wolfSSL_TLS_client(wolfSSL_cl_ctx, &args);
+	cI_TLS_client(cI_cl_ctx, &args);
         printf("End TLS Client\n");
 	break;
 	
@@ -115,7 +115,7 @@ void wolfSSL_main()
         if(get_arg(&args) < 0)
             break;
 	printf("Start TLS Server\n");
-	wolfSSL_TLS_server(wolfSSL_sv_ctx, &args);
+	cI_TLS_server(cI_sv_ctx, &args);
         printf("End TLS Server\n");
 	break;
 

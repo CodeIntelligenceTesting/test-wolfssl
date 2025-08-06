@@ -39,7 +39,7 @@
     ret = wc_SRTP_KDF(key, sizeof(key), salt, sizeof(salt), kdrIdx, index,
         keyE, sizeof(keyE), keyA, sizeof(keyA), keyS, sizeof(keyS));
     if (ret != 0) {
-        WOLFSSL_MSG("wc_SRTP_KDF failed");
+        CI_MSG("wc_SRTP_KDF failed");
     }
     \endcode
 
@@ -92,7 +92,7 @@ int wc_SRTP_KDF(const byte* key, word32 keySz, const byte* salt, word32 saltSz,
     ret = wc_SRTCP_KDF(key, sizeof(key), salt, sizeof(salt), kdrIdx, index,
         keyE, sizeof(keyE), keyA, sizeof(keyA), keyS, sizeof(keyS));
     if (ret != 0) {
-        WOLFSSL_MSG("wc_SRTP_KDF failed");
+        CI_MSG("wc_SRTP_KDF failed");
     }
     \endcode
 
@@ -139,7 +139,7 @@ int wc_SRTCP_KDF(const byte* key, word32 keySz, const byte* salt, word32 saltSz,
     ret = wc_SRTP_KDF_label(key, sizeof(key), salt, sizeof(salt), kdrIdx, index,
         WC_SRTP_LABEL_ENCRYPTION, keyE, sizeof(keyE));
     if (ret != 0) {
-        WOLFSSL_MSG("wc_SRTP_KDF failed");
+        CI_MSG("wc_SRTP_KDF failed");
     }
     \endcode
 
@@ -186,7 +186,7 @@ int wc_SRTP_KDF_label(const byte* key, word32 keySz, const byte* salt,
     ret = wc_SRTCP_KDF_label(key, sizeof(key), salt, sizeof(salt), kdrIdx,
         index, WC_SRTCP_LABEL_ENCRYPTION, keyE, sizeof(keyE));
     if (ret != 0) {
-        WOLFSSL_MSG("wc_SRTP_KDF failed");
+        CI_MSG("wc_SRTP_KDF failed");
     }
     \endcode
 
@@ -251,7 +251,7 @@ int wc_SRTP_KDF_kdr_to_idx(word32 kdr);
     ret = wc_KDA_KDF_onestep(z, sizeof(z), fixedInfo, sizeof(fixedInfo),
         sizeof(output), WC_HASH_TYPE_SHA256, output, sizeof(output));
     if (ret != 0) {
-        WOLFSSL_MSG("wc_KDA_KDF_onestep failed");
+        CI_MSG("wc_KDA_KDF_onestep failed");
     }
     \endcode
  */

@@ -1,15 +1,15 @@
 /* user_settings.h
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -25,7 +25,7 @@
 #define SERVER_IP "192.168.1.123"
 #define CUSTOM_SERVER_CONNECTION
 
-#define WOLFSSL_AZSPHERE
+#define CI_AZSPHERE
 /* Client connects to the server with these details. */
 #ifdef CUSTOM_SERVER_CONNECTION
     #ifndef SERVER_IP
@@ -36,16 +36,16 @@
     #endif
     #define CERT         ca_cert_der_2048
     #define SIZEOF_CERT  sizeof_ca_cert_der_2048
-    static const char msg[] = "Are you listening wolfSSL Server?";
+    static const char msg[] = "Are you listening cI Server?";
 #else
     #ifndef SERVER_IP
-        #define SERVER_IP "www.wolfssl.com"
+        #define SERVER_IP "www.ci.com"
     #endif
     #ifndef DEFAULT_PORT
         #define DEFAULT_PORT 443
     #endif
-    #define CERT         wolfssl_website_root_ca
-    #define SIZEOF_CERT  sizeof_wolfssl_website_root_ca
+    #define CERT         ci_website_root_ca
+    #define SIZEOF_CERT  sizeof_ci_website_root_ca
     static const char msg[] = "GET /index.html HTTP/1.1\r\n\r\n";
 #endif
 
@@ -93,7 +93,7 @@
 #define WOLFIO_DEBUG
 
 #define NO_MAIN_DRIVER
-#define WOLFSSL_IGNORE_FILE_WARN /* Added per peer review as a guard against
+#define CI_IGNORE_FILE_WARN /* Added per peer review as a guard against
                                   * future warnings, PR #5778 */
 
 #endif /* _USER_SETTINGS_H_ */

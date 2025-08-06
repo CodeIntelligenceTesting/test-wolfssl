@@ -1,15 +1,15 @@
 /* pkcs12.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -25,26 +25,26 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #if defined(HAVE_PKCS12) && \
     !defined(NO_ASN) && !defined(NO_PWDBASED) && !defined(NO_HMAC) && \
     !defined(NO_CERTS)
 
-#include <wolfssl/wolfcrypt/asn.h>
-#include <wolfssl/wolfcrypt/asn_public.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/hmac.h>
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/asn.h>
+#include <ci/wolfcrypt/asn_public.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/hmac.h>
+#include <ci/wolfcrypt/logging.h>
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
-#include <wolfssl/wolfcrypt/pkcs12.h>
-#include <wolfssl/wolfcrypt/pwdbased.h>
-#include <wolfssl/wolfcrypt/hash.h>
+#include <ci/wolfcrypt/pkcs12.h>
+#include <ci/wolfcrypt/pwdbased.h>
+#include <ci/wolfcrypt/hash.h>
 
 
 #define ERROR_OUT(err, eLabel) { ret = (err); goto eLabel; }
@@ -140,7 +140,7 @@ WC_PKCS12* wc_PKCS12_new_ex(void* heap)
     WC_PKCS12* pkcs12 = (WC_PKCS12*)XMALLOC(sizeof(WC_PKCS12),
                                                       heap, DYNAMIC_TYPE_PKCS);
     if (pkcs12 == NULL) {
-        WOLFSSL_MSG("Memory issue when creating WC_PKCS12 struct");
+        CI_MSG("Memory issue when creating WC_PKCS12 struct");
         return NULL;
     }
 
@@ -180,7 +180,7 @@ void wc_PKCS12_free(WC_PKCS12* pkcs12)
 
     /* if null pointer is passed in do nothing */
     if (pkcs12 == NULL) {
-        WOLFSSL_MSG("Trying to free null WC_PKCS12 object");
+        CI_MSG("Trying to free null WC_PKCS12 object");
         return;
     }
 
@@ -233,7 +233,7 @@ static int GetSafeContent(WC_PKCS12* pkcs12, const byte* input,
 
     ret = GetObjectId(input, &localIdx, &oid, oidIgnoreType, maxIdx);
     if (ret < 0) {
-        WOLFSSL_LEAVE("Get object id failed", ret);
+        CI_LEAVE("Get object id failed", ret);
         freeSafe(safe, pkcs12->heap);
         return ASN_PARSE_E;
     }
@@ -246,7 +246,7 @@ static int GetSafeContent(WC_PKCS12* pkcs12, const byte* input,
     }
 
     if (tag != (ASN_CONSTRUCTED | ASN_CONTEXT_SPECIFIC)) {
-        WOLFSSL_MSG("Unexpected tag in PKCS12 DER");
+        CI_MSG("Unexpected tag in PKCS12 DER");
         freeSafe(safe, pkcs12->heap);
         return ASN_PARSE_E;
     }
@@ -257,11 +257,11 @@ static int GetSafeContent(WC_PKCS12* pkcs12, const byte* input,
 
     switch (oid) {
         case WC_PKCS12_ENCRYPTED_DATA:
-            WOLFSSL_MSG("Found PKCS12 OBJECT: ENCRYPTED DATA");
+            CI_MSG("Found PKCS12 OBJECT: ENCRYPTED DATA");
             break;
 
         case WC_PKCS12_DATA:
-            WOLFSSL_MSG("Found PKCS12 OBJECT: DATA");
+            CI_MSG("Found PKCS12 OBJECT: DATA");
             /* get octets holding contents */
             if (GetASNTag(input, &localIdx, &tag, maxIdx) < 0) {
                 freeSafe(safe, pkcs12->heap);
@@ -269,7 +269,7 @@ static int GetSafeContent(WC_PKCS12* pkcs12, const byte* input,
             }
 
             if (tag != ASN_OCTET_STRING) {
-                WOLFSSL_MSG("Wrong tag with content PKCS12 type DATA");
+                CI_MSG("Wrong tag with content PKCS12 type DATA");
                 freeSafe(safe, pkcs12->heap);
                 return ASN_PARSE_E;
             }
@@ -298,7 +298,7 @@ static int GetSafeContent(WC_PKCS12* pkcs12, const byte* input,
      if (pkcs12->indefinite) {
         if (wc_BerToDer(input, safe->dataSz, NULL,
                         &pkcs12->safeDersz) != WC_NO_ERR_TRACE(LENGTH_ONLY_E)) {
-            WOLFSSL_MSG("Not BER sequence");
+            CI_MSG("Not BER sequence");
             return ASN_PARSE_E;
         }
 
@@ -336,7 +336,7 @@ static int GetSafeContent(WC_PKCS12* pkcs12, const byte* input,
             word32 curIdx;
             ContentInfo* ci = NULL;
 
-        #ifdef WOLFSSL_DEBUG_PKCS12
+        #ifdef CI_DEBUG_PKCS12
             printf("\t\tlooking for Content Info.... ");
         #endif
 
@@ -354,7 +354,7 @@ static int GetSafeContent(WC_PKCS12* pkcs12, const byte* input,
             curIdx = localIdx;
             if ((ret = GetObjectId(input, &localIdx, &oid, oidIgnoreType,
                                                            (word32)size)) < 0) {
-                WOLFSSL_LEAVE("Get object id failed", ret);
+                CI_LEAVE("Get object id failed", ret);
                 freeSafe(safe, pkcs12->heap);
                 return ret;
             }
@@ -372,7 +372,7 @@ static int GetSafeContent(WC_PKCS12* pkcs12, const byte* input,
             ci->data   = (byte*)input + localIdx;
             localIdx  += ci->dataSz;
 
-        #ifdef WOLFSSL_DEBUG_PKCS12
+        #ifdef CI_DEBUG_PKCS12
             switch (oid) {
                 case WC_PKCS12_ENCRYPTED_DATA:
                     printf("CONTENT INFO: ENCRYPTED DATA, size = %d\n", ci->dataSz);
@@ -416,11 +416,11 @@ static int GetSignData(WC_PKCS12* pkcs12, const byte* mem, word32* idx,
      *      Digest
      */
     if (GetSequence(mem, &curIdx, &size, totalSz) <= 0) {
-        WOLFSSL_MSG("Failed to get PKCS12 sequence");
+        CI_MSG("Failed to get PKCS12 sequence");
         return ASN_PARSE_E;
     }
 
-#ifdef WOLFSSL_DEBUG_PKCS12
+#ifdef CI_DEBUG_PKCS12
     printf("\t\tSEQUENCE: DigestInfo size = %d\n", size);
 #endif
 
@@ -432,13 +432,13 @@ static int GetSignData(WC_PKCS12* pkcs12, const byte* mem, word32* idx,
 
     /* DigestAlgorithmIdentifier */
     if ((ret = GetAlgoId(mem, &curIdx, &oid, oidIgnoreType, totalSz)) < 0) {
-        WOLFSSL_MSG("Failed to get PKCS12 sequence");
+        CI_MSG("Failed to get PKCS12 sequence");
         XFREE(mac, pkcs12->heap, DYNAMIC_TYPE_PKCS);
         return ret;
     }
     mac->oid = oid;
 
-#ifdef WOLFSSL_DEBUG_PKCS12
+#ifdef CI_DEBUG_PKCS12
     printf("\t\tALGO ID = %d\n", oid);
 #endif
 
@@ -449,7 +449,7 @@ static int GetSignData(WC_PKCS12* pkcs12, const byte* mem, word32* idx,
     }
 
     if (tag != ASN_OCTET_STRING) {
-        WOLFSSL_MSG("Failed to get digest");
+        CI_MSG("Failed to get digest");
         XFREE(mac, pkcs12->heap, DYNAMIC_TYPE_PKCS);
         return ASN_PARSE_E;
     }
@@ -466,7 +466,7 @@ static int GetSignData(WC_PKCS12* pkcs12, const byte* mem, word32* idx,
     }
     XMEMCPY(mac->digest, mem + curIdx, mac->digestSz);
 
-#ifdef WOLFSSL_DEBUG_PKCS12
+#ifdef CI_DEBUG_PKCS12
     {
         byte* p;
         for (printf("\t\tDigest = "), p = (byte*)mem+curIdx;
@@ -484,7 +484,7 @@ static int GetSignData(WC_PKCS12* pkcs12, const byte* mem, word32* idx,
     }
 
     if (tag != ASN_OCTET_STRING) {
-        WOLFSSL_MSG("Failed to get salt");
+        CI_MSG("Failed to get salt");
         ERROR_OUT(ASN_PARSE_E, exit_gsd);
     }
 
@@ -498,7 +498,7 @@ static int GetSignData(WC_PKCS12* pkcs12, const byte* mem, word32* idx,
     }
     XMEMCPY(mac->salt, mem + curIdx, mac->saltSz);
 
-#ifdef WOLFSSL_DEBUG_PKCS12
+#ifdef CI_DEBUG_PKCS12
     {
         byte* p;
         for (printf("\t\tSalt = "), p = (byte*)mem + curIdx;
@@ -520,7 +520,7 @@ static int GetSignData(WC_PKCS12* pkcs12, const byte* mem, word32* idx,
         }
     }
 
-#ifdef WOLFSSL_DEBUG_PKCS12
+#ifdef CI_DEBUG_PKCS12
     printf("\t\tITERATIONS : %d\n", mac->itt);
 #endif
 
@@ -570,7 +570,7 @@ static int wc_PKCS12_create_mac(WC_PKCS12* pkcs12, byte* data, word32 dataSz,
 
     /* unicode set up from asn.c */
     if ((pswSz * 2 + 2) > (int)sizeof(unicodePasswd)) {
-        WOLFSSL_MSG("PKCS12 max unicode size too small");
+        CI_MSG("PKCS12 max unicode size too small");
         return UNICODE_SIZE_E;
     }
 
@@ -586,7 +586,7 @@ static int wc_PKCS12_create_mac(WC_PKCS12* pkcs12, byte* data, word32 dataSz,
     hashT = wc_OidGetHash((int)mac->oid);
     if (hashT == WC_HASH_TYPE_NONE) {
         ForceZero(unicodePasswd, MAX_UNICODE_SZ);
-        WOLFSSL_MSG("Unsupported hash used");
+        CI_MSG("Unsupported hash used");
         return BAD_FUNC_ARG;
     }
     kLen = wc_HashGetDigestSize(hashT);
@@ -637,13 +637,13 @@ static int wc_PKCS12_verify(WC_PKCS12* pkcs12, byte* data, word32 dataSz,
 
     mac = pkcs12->signData;
 
-#ifdef WOLFSSL_DEBUG_PKCS12
+#ifdef CI_DEBUG_PKCS12
     printf("Verifying MAC with OID = %d\n", mac->oid);
 #endif
 
     /* check if this builds digest size is too small */
     if (mac->digestSz > WC_MAX_DIGEST_SIZE) {
-        WOLFSSL_MSG("PKCS12 max digest size too small");
+        CI_MSG("PKCS12 max digest size too small");
         return BAD_FUNC_ARG;
     }
 
@@ -652,7 +652,7 @@ static int wc_PKCS12_verify(WC_PKCS12* pkcs12, byte* data, word32 dataSz,
         return ret;
     }
 
-#ifdef WOLFSSL_DEBUG_PKCS12
+#ifdef CI_DEBUG_PKCS12
     {
         byte* p;
         for (printf("\t\tHash = "), p = (byte*)digest;
@@ -691,7 +691,7 @@ int wc_d2i_PKCS12(const byte* der, word32 derSz, WC_PKCS12* pkcs12)
     int size    = 0;
     int version = 0;
 
-    WOLFSSL_ENTER("wolfSSL_d2i_PKCS12");
+    CI_ENTER("cI_d2i_PKCS12");
 
     if (der == NULL || pkcs12 == NULL) {
         return BAD_FUNC_ARG;
@@ -699,7 +699,7 @@ int wc_d2i_PKCS12(const byte* der, word32 derSz, WC_PKCS12* pkcs12)
 
     totalSz = derSz;
     if (GetSequence(der, &idx, &size, totalSz) < 0) {
-        WOLFSSL_MSG("Failed to get PKCS12 sequence");
+        CI_MSG("Failed to get PKCS12 sequence");
         return ASN_PARSE_E;
     }
 
@@ -712,7 +712,7 @@ int wc_d2i_PKCS12(const byte* der, word32 derSz, WC_PKCS12* pkcs12)
      if (size == 0) {
          if (wc_BerToDer(der, totalSz, NULL,
                          (word32*)&size) != WC_NO_ERR_TRACE(LENGTH_ONLY_E)) {
-             WOLFSSL_MSG("Not BER sequence");
+             CI_MSG("Not BER sequence");
              return ASN_PARSE_E;
          }
 
@@ -730,7 +730,7 @@ int wc_d2i_PKCS12(const byte* der, word32 derSz, WC_PKCS12* pkcs12)
          idx = 0;
 
          if (GetSequence(der, &idx, &size, totalSz) < 0) {
-             WOLFSSL_MSG("Failed to get PKCS12 sequence");
+             CI_MSG("Failed to get PKCS12 sequence");
              return ASN_PARSE_E;
          }
 
@@ -748,14 +748,14 @@ int wc_d2i_PKCS12(const byte* der, word32 derSz, WC_PKCS12* pkcs12)
         pkcs12->indefinite = 0;
     }
 
-#ifdef WOLFSSL_DEBUG_PKCS12
+#ifdef CI_DEBUG_PKCS12
     printf("\nBEGIN: PKCS12 size = %d\n", totalSz);
     printf("version = %d\n", version);
 #endif
 
     if (version != WC_PKCS12_VERSION_DEFAULT) {
-        WOLFSSL_MSG("PKCS12 unsupported version!");
-        WOLFSSL_ERROR_VERBOSE(ASN_VERSION_E);
+        CI_MSG("PKCS12 unsupported version!");
+        CI_ERROR_VERBOSE(ASN_VERSION_E);
         return ASN_VERSION_E;
     }
 
@@ -763,12 +763,12 @@ int wc_d2i_PKCS12(const byte* der, word32 derSz, WC_PKCS12* pkcs12)
         return ret;
     }
 
-#ifdef WOLFSSL_DEBUG_PKCS12
+#ifdef CI_DEBUG_PKCS12
     printf("\tSEQUENCE: AuthenticatedSafe size = %d\n", size);
 #endif
 
     if ((ret = GetSafeContent(pkcs12, der, &idx, (word32)size + idx)) < 0) {
-        WOLFSSL_MSG("GetSafeContent error");
+        CI_MSG("GetSafeContent error");
         return ret;
     }
 
@@ -784,10 +784,10 @@ int wc_d2i_PKCS12(const byte* der, word32 derSz, WC_PKCS12* pkcs12)
     /* if more buffer left check for MAC data */
     if (idx < totalSz) {
         if ((ret = GetSequence(der, &idx, &size, totalSz)) < 0) {
-            WOLFSSL_MSG("Ignoring unknown data at end of PKCS12 DER buffer");
+            CI_MSG("Ignoring unknown data at end of PKCS12 DER buffer");
         }
         else {
-        #ifdef WOLFSSL_DEBUG_PKCS12
+        #ifdef CI_DEBUG_PKCS12
             printf("\tSEQUENCE: Signature size = %d\n", size);
         #endif
 
@@ -797,7 +797,7 @@ int wc_d2i_PKCS12(const byte* der, word32 derSz, WC_PKCS12* pkcs12)
         }
     }
 
-#ifdef WOLFSSL_DEBUG_PKCS12
+#ifdef CI_DEBUG_PKCS12
     printf("END: PKCS12\n");
 #endif
 
@@ -822,10 +822,10 @@ int wc_d2i_PKCS12_fp(const char* file, WC_PKCS12** pkcs12)
     WC_PKCS12* tmpPkcs12 = NULL;
     int callerAlloc = 1;
 
-    WOLFSSL_ENTER("wc_d2i_PKCS12_fp");
+    CI_ENTER("wc_d2i_PKCS12_fp");
 
     if (pkcs12 == NULL) {
-        WOLFSSL_MSG("pkcs12 parameter NULL.");
+        CI_MSG("pkcs12 parameter NULL.");
         ret = BAD_FUNC_ARG;
     }
 
@@ -836,7 +836,7 @@ int wc_d2i_PKCS12_fp(const char* file, WC_PKCS12** pkcs12)
         if (*pkcs12 == NULL) {
             tmpPkcs12 = wc_PKCS12_new();
             if (tmpPkcs12 == NULL) {
-                WOLFSSL_MSG("Failed to allocate PKCS12 object.");
+                CI_MSG("Failed to allocate PKCS12 object.");
                 ret = MEMORY_E;
             }
             else {
@@ -848,7 +848,7 @@ int wc_d2i_PKCS12_fp(const char* file, WC_PKCS12** pkcs12)
     if (ret == 0) {
         ret = wc_d2i_PKCS12(buf, (word32)bufSz, *pkcs12);
         if (ret != 0) {
-            WOLFSSL_MSG("wc_d2i_PKCS12 failed.");
+            CI_MSG("wc_d2i_PKCS12 failed.");
         }
     }
 
@@ -860,7 +860,7 @@ int wc_d2i_PKCS12_fp(const char* file, WC_PKCS12** pkcs12)
         XFREE(buf, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     }
 
-    WOLFSSL_LEAVE("wc_d2i_PKCS12_fp", ret);
+    CI_LEAVE("wc_d2i_PKCS12_fp", ret);
 
     return ret;
 }
@@ -1021,7 +1021,7 @@ int wc_i2d_PKCS12(WC_PKCS12* pkcs12, byte** der, int* derSz)
                 /* sanity check on buffer size if passed in */
                 if (derSz != NULL) {
                     if (*derSz < (int)totalSz) {
-                        WOLFSSL_MSG("Buffer passed in is too small");
+                        CI_MSG("Buffer passed in is too small");
                         ret = BUFFER_E;
                     }
                 }
@@ -1114,7 +1114,7 @@ static WARN_UNUSED_RESULT int freeDecCertList(WC_DerCertList** list,
 {
     WC_DerCertList* current  = *list;
     WC_DerCertList* previous = NULL;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     DecodedCert *DeCert = (DecodedCert *)XMALLOC(
         sizeof(*DeCert), heap, DYNAMIC_TYPE_PKCS);
     if (DeCert == NULL)
@@ -1128,7 +1128,7 @@ static WARN_UNUSED_RESULT int freeDecCertList(WC_DerCertList** list,
         InitDecodedCert(DeCert, current->buffer, current->bufferSz, heap);
         if (ParseCertRelative(DeCert, CERT_TYPE, NO_VERIFY, NULL, NULL) == 0) {
             if (wc_CheckPrivateKeyCert(*pkey, *pkeySz, DeCert, 0) == 1) {
-                WOLFSSL_MSG("Key Pair found");
+                CI_MSG("Key Pair found");
                 *cert = current->buffer;
                 *certSz = current->bufferSz;
 
@@ -1149,7 +1149,7 @@ static WARN_UNUSED_RESULT int freeDecCertList(WC_DerCertList** list,
         current  = current->next;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(DeCert, heap, DYNAMIC_TYPE_PKCS);
 #endif
 
@@ -1327,7 +1327,7 @@ int wc_PKCS12_parse(WC_PKCS12* pkcs12, const char* psw,
     int curIdx;
 #endif
 
-    WOLFSSL_ENTER("wc_PKCS12_parse");
+    CI_ENTER("wc_PKCS12_parse");
 
     if (pkcs12 == NULL || psw == NULL || cert == NULL || certSz == NULL ||
         pkey == NULL   || pkeySz == NULL) {
@@ -1344,15 +1344,15 @@ int wc_PKCS12_parse(WC_PKCS12* pkcs12, const char* psw,
     if (pkcs12->signData != NULL ) {
         if ((ret = wc_PKCS12_verify(pkcs12, pkcs12->safe->data,
                                pkcs12->safe->dataSz, (byte*)psw, (word32)pswSz)) != 0) {
-            WOLFSSL_MSG("PKCS12 Bad MAC on verify");
-            WOLFSSL_LEAVE("wc_PKCS12_parse verify ", ret);
+            CI_MSG("PKCS12 Bad MAC on verify");
+            CI_LEAVE("wc_PKCS12_parse verify ", ret);
             (void)ret;
             return MAC_CMP_FAILED_E;
         }
     }
 
     if (pkcs12->safe == NULL) {
-        WOLFSSL_MSG("No PKCS12 safes to parse");
+        CI_MSG("No PKCS12 safes to parse");
         return BAD_FUNC_ARG;
     }
 
@@ -1369,7 +1369,7 @@ int wc_PKCS12_parse(WC_PKCS12* pkcs12, const char* psw,
         if (ci->type == WC_PKCS12_ENCRYPTED_DATA) {
             int number;
 
-            WOLFSSL_MSG("Decrypting PKCS12 Content Info Container");
+            CI_MSG("Decrypting PKCS12 Content Info Container");
             if (GetASNTag(data, &idx, &tag, ci->dataSz) < 0) {
                 ERROR_OUT(ASN_PARSE_E, exit_pk12par);
             }
@@ -1390,7 +1390,7 @@ int wc_PKCS12_parse(WC_PKCS12* pkcs12, const char* psw,
             }
 
             if (number != 0) {
-                WOLFSSL_MSG("Expecting 0 for Integer with Encrypted PKCS12");
+                CI_MSG("Expecting 0 for Integer with Encrypted PKCS12");
             }
 
             if ((ret = GetSequence(data, &idx, &size, ci->dataSz)) < 0) {
@@ -1399,7 +1399,7 @@ int wc_PKCS12_parse(WC_PKCS12* pkcs12, const char* psw,
 
             ret = GetObjectId(data, &idx, &oid, oidIgnoreType, ci->dataSz);
             if (ret < 0 || oid != WC_PKCS12_DATA) {
-                WOLFSSL_MSG("Not PKCS12 DATA object or get object parse error");
+                CI_MSG("Not PKCS12 DATA object or get object parse error");
                 ERROR_OUT(ASN_PARSE_E, exit_pk12par);
             }
 
@@ -1429,14 +1429,14 @@ int wc_PKCS12_parse(WC_PKCS12* pkcs12, const char* psw,
             XMEMCPY(buf, data + idx, (size_t)size);
 
             if ((ret = DecryptContent(buf, (word32)size, psw, pswSz)) < 0) {
-                WOLFSSL_MSG("Decryption failed, algorithm not compiled in?");
+                CI_MSG("Decryption failed, algorithm not compiled in?");
                 goto exit_pk12par;
             }
 
             data = buf;
             idx = 0;
 
-        #ifdef WOLFSSL_DEBUG_PKCS12
+        #ifdef CI_DEBUG_PKCS12
             {
                 byte* p;
                 for (printf("\tData = "), p = (byte*)buf;
@@ -1447,7 +1447,7 @@ int wc_PKCS12_parse(WC_PKCS12* pkcs12, const char* psw,
         #endif
         }
         else { /* type DATA */
-            WOLFSSL_MSG("Parsing PKCS12 DATA Content Info Container");
+            CI_MSG("Parsing PKCS12 DATA Content Info Container");
             if (GetASNTag(data, &idx, &tag, ci->dataSz) < 0) {
                 ERROR_OUT(ASN_PARSE_E, exit_pk12par);
             }
@@ -1491,7 +1491,7 @@ int wc_PKCS12_parse(WC_PKCS12* pkcs12, const char* psw,
 
             switch (oid) {
                 case WC_PKCS12_KeyBag: /* 667 */
-                    WOLFSSL_MSG("PKCS12 Key Bag found");
+                    CI_MSG("PKCS12 Key Bag found");
                     if (GetASNTag(data, &idx, &tag, ci->dataSz) < 0) {
                         ERROR_OUT(ASN_PARSE_E, exit_pk12par);
                     }
@@ -1513,7 +1513,7 @@ int wc_PKCS12_parse(WC_PKCS12* pkcs12, const char* psw,
                         *pkeySz = (word32)ToTraditional_ex(*pkey, (word32)size, &algId);
                     }
 
-                #ifdef WOLFSSL_DEBUG_PKCS12
+                #ifdef CI_DEBUG_PKCS12
                     {
                         byte* p;
                         for (printf("\tKey = "), p = (byte*)*pkey;
@@ -1529,7 +1529,7 @@ int wc_PKCS12_parse(WC_PKCS12* pkcs12, const char* psw,
                     {
                         byte* k;
 
-                        WOLFSSL_MSG("PKCS12 Shrouded Key Bag found");
+                        CI_MSG("PKCS12 Shrouded Key Bag found");
                         if (GetASNTag(data, &idx, &tag, ci->dataSz) < 0) {
                             ERROR_OUT(ASN_PARSE_E, exit_pk12par);
                         }
@@ -1578,7 +1578,7 @@ int wc_PKCS12_parse(WC_PKCS12* pkcs12, const char* psw,
                         }
                         idx += (word32)size;
 
-                    #ifdef WOLFSSL_DEBUG_PKCS12
+                    #ifdef CI_DEBUG_PKCS12
                         {
                             byte* p;
                             for (printf("\tKey = "), p = (byte*)k;
@@ -1593,7 +1593,7 @@ int wc_PKCS12_parse(WC_PKCS12* pkcs12, const char* psw,
                 case WC_PKCS12_CertBag: /* 669 */
                 {
                     WC_DerCertList* node;
-                    WOLFSSL_MSG("PKCS12 Cert Bag found");
+                    CI_MSG("PKCS12 Cert Bag found");
                     if (GetASNTag(data, &idx, &tag, ci->dataSz) < 0) {
                         ERROR_OUT(ASN_PARSE_E, exit_pk12par);
                     }
@@ -1617,7 +1617,7 @@ int wc_PKCS12_parse(WC_PKCS12* pkcs12, const char* psw,
                     switch (oid) {
                         case WC_PKCS12_CertBag_Type1:  /* 675 */
                             /* type 1 */
-                            WOLFSSL_MSG("PKCS12 cert bag type 1");
+                            CI_MSG("PKCS12 cert bag type 1");
                             if (GetASNTag(data, &idx, &tag, ci->dataSz) < 0) {
                                 ERROR_OUT(ASN_PARSE_E, exit_pk12par);
                             }
@@ -1644,7 +1644,7 @@ int wc_PKCS12_parse(WC_PKCS12* pkcs12, const char* psw,
                             }
                             break;
                        default:
-                            WOLFSSL_MSG("Unknown PKCS12 cert bag type");
+                            CI_MSG("Unknown PKCS12 cert bag type");
                     }
 
                     if (size + (int)idx > bagSz) {
@@ -1670,7 +1670,7 @@ int wc_PKCS12_parse(WC_PKCS12* pkcs12, const char* psw,
 
                     /* put the new node into the list */
                     if (certList != NULL) {
-                        WOLFSSL_MSG("Pushing new cert onto queue");
+                        CI_MSG("Pushing new cert onto queue");
                         tailList->next = node;
                         tailList = node;
                     }
@@ -1685,19 +1685,19 @@ int wc_PKCS12_parse(WC_PKCS12* pkcs12, const char* psw,
                     break;
 
                 case WC_PKCS12_CrlBag: /* 670 */
-                    WOLFSSL_MSG("PKCS12 CRL BAG not yet supported");
+                    CI_MSG("PKCS12 CRL BAG not yet supported");
                     break;
 
                 case WC_PKCS12_SecretBag: /* 671 */
-                    WOLFSSL_MSG("PKCS12 Secret BAG not yet supported");
+                    CI_MSG("PKCS12 Secret BAG not yet supported");
                     break;
 
                 case WC_PKCS12_SafeContentsBag: /* 672 */
-                    WOLFSSL_MSG("PKCS12 Safe Contents BAG not yet supported");
+                    CI_MSG("PKCS12 Safe Contents BAG not yet supported");
                     break;
 
                 default:
-                    WOLFSSL_MSG("Unknown PKCS12 BAG type found");
+                    CI_MSG("Unknown PKCS12 BAG type found");
             }
 
             /* Attribute, unknown bag or unsupported */
@@ -1713,7 +1713,7 @@ int wc_PKCS12_parse(WC_PKCS12* pkcs12, const char* psw,
         }
 
         ci = ci->next;
-        WOLFSSL_MSG("Done Parsing PKCS12 Content Info Container");
+        CI_MSG("Done Parsing PKCS12 Content Info Container");
     }
 
     /* check if key pair, remove from list */
@@ -1803,7 +1803,7 @@ static int wc_PKCS12_shroud_key(WC_PKCS12* pkcs12, WC_RNG* rng,
         word32 oidSz = 0;
         int algoID;
 
-        WOLFSSL_MSG("creating PKCS12 Key Bag");
+        CI_MSG("creating PKCS12 Key Bag");
 
         /* check key type and get OID if ECC */
         if ((ret = wc_GetKeyOID(key, keySz, &curveOID, &oidSz, &algoID, heap))
@@ -1816,7 +1816,7 @@ static int wc_PKCS12_shroud_key(WC_PKCS12* pkcs12, WC_RNG* rng,
                 oidSz);
     }
     else {
-        WOLFSSL_MSG("creating PKCS12 Shrouded Key Bag");
+        CI_MSG("creating PKCS12 Shrouded Key Bag");
 
         if (vAlgo == PBE_SHA1_DES) {
             vPKCS = PKCS5;
@@ -2075,7 +2075,7 @@ static int wc_PKCS12_encrypt_content(WC_PKCS12* pkcs12, WC_RNG* rng,
 
     byte seq[MAX_SEQ_SZ];
 
-    WOLFSSL_MSG("encrypting PKCS12 content");
+    CI_MSG("encrypting PKCS12 content");
 
     heap = wc_PKCS12_GetHeap(pkcs12);
 
@@ -2149,7 +2149,7 @@ static int wc_PKCS12_encrypt_content(WC_PKCS12* pkcs12, WC_RNG* rng,
         }
         encSz = (word32)ret;
 
-        #ifdef WOLFSSL_DEBUG_PKCS12
+        #ifdef CI_DEBUG_PKCS12
         {
             byte* p;
             for (printf("(size %u) Encrypted Content = ", encSz),
@@ -2163,7 +2163,7 @@ static int wc_PKCS12_encrypt_content(WC_PKCS12* pkcs12, WC_RNG* rng,
         idx += SetSequence(WC_PKCS12_DATA_OBJ_SZ + encSz, out + idx);
         idx += (word32)SetObjectId(sizeof(WC_PKCS12_DATA_OID), out + idx);
         if (idx + sizeof(WC_PKCS12_DATA_OID) > *outSz){
-            WOLFSSL_MSG("Buffer not large enough for DATA OID");
+            CI_MSG("Buffer not large enough for DATA OID");
             XFREE(tmp, heap, DYNAMIC_TYPE_TMP_BUFFER);
             return BUFFER_E;
         }
@@ -2212,7 +2212,7 @@ static int wc_PKCS12_encrypt_content(WC_PKCS12* pkcs12, WC_RNG* rng,
         idx += SetSequence(totalSz, out);
         idx += (word32)SetObjectId(sizeof(WC_PKCS12_DATA_OID), out + idx);
         if (idx + sizeof(WC_PKCS12_DATA_OID) > *outSz){
-            WOLFSSL_MSG("Buffer not large enough for DATA OID");
+            CI_MSG("Buffer not large enough for DATA OID");
             return BUFFER_E;
         }
         XMEMCPY(out + idx, WC_PKCS12_DATA_OID, sizeof(WC_PKCS12_DATA_OID));
@@ -2234,7 +2234,7 @@ static int wc_PKCS12_encrypt_content(WC_PKCS12* pkcs12, WC_RNG* rng,
         return (int)idx;
     }
 
-    WOLFSSL_MSG("Unknown/Unsupported content type");
+    CI_MSG("Unknown/Unsupported content type");
     return BAD_FUNC_ARG;
 }
 
@@ -2275,7 +2275,7 @@ static byte* PKCS12_create_key_content(WC_PKCS12* pkcs12, int nidKey,
             break;
 
         default:
-            WOLFSSL_MSG("Unknown/Unsupported key encryption");
+            CI_MSG("Unknown/Unsupported key encryption");
             return NULL;
     }
 
@@ -2283,7 +2283,7 @@ static byte* PKCS12_create_key_content(WC_PKCS12* pkcs12, int nidKey,
     ret = wc_PKCS12_create_key_bag(pkcs12, rng, NULL, &keyBufSz, key, keySz,
             algo, iter, pass, (int)passSz);
     if (ret != WC_NO_ERR_TRACE(LENGTH_ONLY_E) && ret < 0) {
-        WOLFSSL_MSG("Error getting key bag size");
+        CI_MSG("Error getting key bag size");
         return NULL;
     }
 
@@ -2291,7 +2291,7 @@ static byte* PKCS12_create_key_content(WC_PKCS12* pkcs12, int nidKey,
     keyBufSz += MAX_SEQ_SZ;
     keyBuf = (byte*)XMALLOC(keyBufSz, heap, DYNAMIC_TYPE_TMP_BUFFER);
     if (keyBuf == NULL) {
-        WOLFSSL_MSG("Memory error creating keyBuf buffer");
+        CI_MSG("Memory error creating keyBuf buffer");
         return NULL;
     }
 
@@ -2299,7 +2299,7 @@ static byte* PKCS12_create_key_content(WC_PKCS12* pkcs12, int nidKey,
             key, keySz, algo, iter, pass, (int)passSz);
     if (ret < 0) {
         XFREE(keyBuf, heap, DYNAMIC_TYPE_TMP_BUFFER);
-        WOLFSSL_MSG("Error creating key bag");
+        CI_MSG("Error creating key bag");
         return NULL;
     }
     keyBufSz = (word32)ret;
@@ -2308,7 +2308,7 @@ static byte* PKCS12_create_key_content(WC_PKCS12* pkcs12, int nidKey,
     XMEMMOVE(keyBuf + tmpSz, keyBuf + MAX_SEQ_SZ, keyBufSz);
     keyBufSz += tmpSz;
 
-    #ifdef WOLFSSL_DEBUG_PKCS12
+    #ifdef CI_DEBUG_PKCS12
     {
         word32 i;
         printf("(size %u) Key Bag = ", keyBufSz);
@@ -2321,7 +2321,7 @@ static byte* PKCS12_create_key_content(WC_PKCS12* pkcs12, int nidKey,
             NULL, keyBufSz, algo, pass, (int)passSz, iter, WC_PKCS12_DATA);
     if (ret != WC_NO_ERR_TRACE(LENGTH_ONLY_E)) {
         XFREE(keyBuf, heap, DYNAMIC_TYPE_TMP_BUFFER);
-        WOLFSSL_MSG("Error getting key encrypt content size");
+        CI_MSG("Error getting key encrypt content size");
         return NULL;
     }
     keyCi = (byte*)XMALLOC(*keyCiSz, heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -2335,12 +2335,12 @@ static byte* PKCS12_create_key_content(WC_PKCS12* pkcs12, int nidKey,
     XFREE(keyBuf, heap, DYNAMIC_TYPE_TMP_BUFFER);
     if (ret < 0 ) {
         XFREE(keyCi, heap, DYNAMIC_TYPE_TMP_BUFFER);
-        WOLFSSL_MSG("Error creating key encrypt content");
+        CI_MSG("Error creating key encrypt content");
         return NULL;
     }
     *keyCiSz = (word32)ret;
 
-    #ifdef WOLFSSL_DEBUG_PKCS12
+    #ifdef CI_DEBUG_PKCS12
     {
         word32 i;
         printf("(size %u) Key Content Info = ", *keyCiSz);
@@ -2398,7 +2398,7 @@ static byte* PKCS12_create_cert_content(WC_PKCS12* pkcs12, int nidCert,
             break;
 
         default:
-            WOLFSSL_MSG("Unknown/Unsupported certificate encryption");
+            CI_MSG("Unknown/Unsupported certificate encryption");
             return NULL;
     }
 
@@ -2430,7 +2430,7 @@ static byte* PKCS12_create_cert_content(WC_PKCS12* pkcs12, int nidCert,
     /* completed getting max size, now create buffer and start adding bags */
     certBuf = (byte*)XMALLOC(certBufSz, heap, DYNAMIC_TYPE_TMP_BUFFER);
     if (certBuf == NULL) {
-        WOLFSSL_MSG("Memory error creating certificate bags");
+        CI_MSG("Memory error creating certificate bags");
         return NULL;
     }
 
@@ -2470,7 +2470,7 @@ static byte* PKCS12_create_cert_content(WC_PKCS12* pkcs12, int nidCert,
             NULL, certBufSz, algo, pass, (int)passSz, iter, type);
     if (ret != WC_NO_ERR_TRACE(LENGTH_ONLY_E)) {
         XFREE(certBuf, heap, DYNAMIC_TYPE_TMP_BUFFER);
-        WOLFSSL_LEAVE("wc_PKCS12_create()", ret);
+        CI_LEAVE("wc_PKCS12_create()", ret);
         return NULL;
     }
     certCi = (byte*)XMALLOC(*certCiSz, heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -2483,13 +2483,13 @@ static byte* PKCS12_create_cert_content(WC_PKCS12* pkcs12, int nidCert,
             certBuf, certBufSz, algo, pass, (int)passSz, iter, type);
     XFREE(certBuf, heap, DYNAMIC_TYPE_TMP_BUFFER);
     if (ret < 0) {
-        WOLFSSL_LEAVE("wc_PKCS12_create()", ret);
+        CI_LEAVE("wc_PKCS12_create()", ret);
         XFREE(certCi, heap, DYNAMIC_TYPE_TMP_BUFFER);
         return NULL;
     }
     *certCiSz = (word32)ret;
 
-    #ifdef WOLFSSL_DEBUG_PKCS12
+    #ifdef CI_DEBUG_PKCS12
     {
         word32 i;
         printf("(size %u) Encrypted Certificate Content Info = ", *certCiSz);
@@ -2530,14 +2530,14 @@ static int PKCS12_create_safe(WC_PKCS12* pkcs12, byte* certCi, word32 certCiSz,
 
     safeData = (byte*)XMALLOC(safeDataSz, pkcs12->heap, DYNAMIC_TYPE_TMP_BUFFER);
     if (safeData == NULL) {
-        WOLFSSL_MSG("Error malloc'ing safe data buffer");
+        CI_MSG("Error malloc'ing safe data buffer");
         return MEMORY_E;
     }
 
     /* create sequence of inner data */
     innerData = (byte*)XMALLOC(innerDataSz, pkcs12->heap, DYNAMIC_TYPE_PKCS);
     if (innerData == NULL) {
-        WOLFSSL_MSG("Error malloc'ing inner data buffer");
+        CI_MSG("Error malloc'ing inner data buffer");
         XFREE(safeData, pkcs12->heap, DYNAMIC_TYPE_TMP_BUFFER);
         return MEMORY_E;
     }
@@ -2550,7 +2550,7 @@ static int PKCS12_create_safe(WC_PKCS12* pkcs12, byte* certCi, word32 certCiSz,
             innerData, innerDataSz, 0, pass, (int)passSz, iter, WC_PKCS12_DATA);
     XFREE(innerData, pkcs12->heap, DYNAMIC_TYPE_PKCS);
     if (ret < 0 ) {
-        WOLFSSL_MSG("Error setting data type for safe contents");
+        CI_MSG("Error setting data type for safe contents");
         XFREE(safeData, pkcs12->heap, DYNAMIC_TYPE_TMP_BUFFER);
         return ret;
     }
@@ -2558,7 +2558,7 @@ static int PKCS12_create_safe(WC_PKCS12* pkcs12, byte* certCi, word32 certCiSz,
 
     ret = GetSequence(safeData, &idx, &length, safeDataSz);
     if (ret < 0) {
-        WOLFSSL_MSG("Error getting first sequence of safe");
+        CI_MSG("Error getting first sequence of safe");
         XFREE(safeData, pkcs12->heap, DYNAMIC_TYPE_TMP_BUFFER);
         return ret;
     }
@@ -2566,7 +2566,7 @@ static int PKCS12_create_safe(WC_PKCS12* pkcs12, byte* certCi, word32 certCiSz,
     ret = GetSafeContent(pkcs12, safeData, &idx, safeDataSz);
     XFREE(safeData, pkcs12->heap, DYNAMIC_TYPE_TMP_BUFFER);
     if (ret < 0) {
-        WOLFSSL_MSG("Unable to create safe contents");
+        CI_MSG("Unable to create safe contents");
         return ret;
     }
     return 0;
@@ -2605,7 +2605,7 @@ WC_PKCS12* wc_PKCS12_create(char* pass, word32 passSz, char* name,
     word32 certCiSz;
     word32 keyCiSz;
 
-    WOLFSSL_ENTER("wc_PKCS12_create");
+    CI_ENTER("wc_PKCS12_create");
 
     if (wc_InitRng_ex(&rng, heap, INVALID_DEVID) != 0) {
         return NULL;
@@ -2613,7 +2613,7 @@ WC_PKCS12* wc_PKCS12_create(char* pass, word32 passSz, char* name,
 
     if ((pkcs12 = wc_PKCS12_new_ex(heap)) == NULL) {
         wc_FreeRng(&rng);
-        WOLFSSL_LEAVE("wc_PKCS12_create", MEMORY_E);
+        CI_LEAVE("wc_PKCS12_create", MEMORY_E);
         return NULL;
     }
 
@@ -2646,7 +2646,7 @@ WC_PKCS12* wc_PKCS12_create(char* pass, word32 passSz, char* name,
     XFREE(keyCi,  heap, DYNAMIC_TYPE_TMP_BUFFER);
     XFREE(certCi, heap, DYNAMIC_TYPE_TMP_BUFFER);
     if (ret != 0) {
-        WOLFSSL_MSG("Unable to create PKCS12 safe");
+        CI_MSG("Unable to create PKCS12 safe");
         wc_PKCS12_free(pkcs12);
         wc_FreeRng(&rng);
         return NULL;
@@ -2661,7 +2661,7 @@ WC_PKCS12* wc_PKCS12_create(char* pass, word32 passSz, char* name,
         if (mac == NULL) {
             wc_PKCS12_free(pkcs12);
             wc_FreeRng(&rng);
-            WOLFSSL_MSG("Error malloc'ing mac data buffer");
+            CI_MSG("Error malloc'ing mac data buffer");
             return NULL;
         }
         XMEMSET(mac, 0, sizeof(MacData));
@@ -2671,12 +2671,12 @@ WC_PKCS12* wc_PKCS12_create(char* pass, word32 passSz, char* name,
             mac->oid = SHA256h;
         #elif !defined(NO_SHA)
             mac->oid = SHA;
-        #elif defined(WOLFSSL_SHA384)
+        #elif defined(CI_SHA384)
             mac->oid = SHA384;
-        #elif defined(WOLFSSL_SHA512)
+        #elif defined(CI_SHA512)
             mac->oid = SHA512;
         #else
-            WOLFSSL_MSG("No supported hash algorithm compiled in!");
+            CI_MSG("No supported hash algorithm compiled in!");
             wc_PKCS12_free(pkcs12);
             wc_FreeRng(&rng);
             return NULL;
@@ -2692,12 +2692,12 @@ WC_PKCS12* wc_PKCS12_create(char* pass, word32 passSz, char* name,
         if (mac->salt == NULL) {
             wc_PKCS12_free(pkcs12);
             wc_FreeRng(&rng);
-            WOLFSSL_MSG("Error malloc'ing salt data buffer");
+            CI_MSG("Error malloc'ing salt data buffer");
             return NULL;
         }
 
         if (wc_RNG_GenerateBlock(&rng, mac->salt, mac->saltSz) != 0) {
-            WOLFSSL_MSG("Error generating random salt");
+            CI_MSG("Error generating random salt");
             wc_PKCS12_free(pkcs12);
             wc_FreeRng(&rng);
             return NULL;
@@ -2708,15 +2708,15 @@ WC_PKCS12* wc_PKCS12_create(char* pass, word32 passSz, char* name,
         if (ret < 0) {
             wc_PKCS12_free(pkcs12);
             wc_FreeRng(&rng);
-            WOLFSSL_MSG("Error creating mac");
-            WOLFSSL_LEAVE("wc_PKCS12_create", ret);
+            CI_MSG("Error creating mac");
+            CI_LEAVE("wc_PKCS12_create", ret);
             return NULL;
         }
 
         mac->digestSz = (word32)ret;
         mac->digest = (byte*)XMALLOC((size_t)ret, heap, DYNAMIC_TYPE_PKCS);
         if (mac->digest == NULL) {
-            WOLFSSL_MSG("Error malloc'ing mac digest buffer");
+            CI_MSG("Error malloc'ing mac digest buffer");
             wc_PKCS12_free(pkcs12);
             wc_FreeRng(&rng);
             return NULL;

@@ -1,15 +1,15 @@
 /* silabs_hash.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -26,14 +26,14 @@
 #endif
 
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_SILABS_SE_ACCEL)
+#if defined(CI_SILABS_SE_ACCEL)
 
-#include <wolfssl/wolfcrypt/hash.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/hash.h>
+#include <ci/wolfcrypt/error-crypt.h>
 
-#include <wolfssl/wolfcrypt/port/silabs/silabs_hash.h>
+#include <ci/wolfcrypt/port/silabs/silabs_hash.h>
 
 static sl_se_hash_type_t wc_silabs_gethashtype(enum wc_HashType type)
 {
@@ -47,11 +47,11 @@ static sl_se_hash_type_t wc_silabs_gethashtype(enum wc_HashType type)
         break;
     case WC_HASH_TYPE_SHA256:
         return SL_SE_HASH_SHA256;
-#ifdef WOLFSSL_SILABS_SHA384
+#ifdef CI_SILABS_SHA384
     case WC_HASH_TYPE_SHA384:
         return SL_SE_HASH_SHA384;
 #endif
-#ifdef WOLFSSL_SILABS_SHA512
+#ifdef CI_SILABS_SHA512
     case WC_HASH_TYPE_SHA512:
         return SL_SE_HASH_SHA512;
 #endif
@@ -75,7 +75,7 @@ int wc_silabs_se_hash_init (wc_silabs_sha_t* sha, enum wc_HashType type)
     XMEMSET(sha, 0, sizeof(wc_silabs_sha_t));
 
     /* set init state */
-#ifdef WOLFSSL_SILABS_SE_ACCEL_3
+#ifdef CI_SILABS_SE_ACCEL_3
     rr = sl_se_hash_starts(&sha->hash_ctx, &sha->cmd_ctx, ht,
         &sha->hash_type_ctx);
 #else
@@ -94,7 +94,7 @@ int wc_silabs_se_hash_update(wc_silabs_sha_t* sha, const byte* data,
     int ret = 0;
     sl_status_t status;
 
-#ifdef WOLFSSL_SILABS_SE_ACCEL_3
+#ifdef CI_SILABS_SE_ACCEL_3
     status = sl_se_hash_update(&sha->hash_ctx, data, len);
 #else
     status = sl_se_hash_multipart_update(&sha->hash_type_ctx, &sha->cmd_ctx,
@@ -111,7 +111,7 @@ int wc_silabs_se_hash_final(wc_silabs_sha_t* sha, byte* hash, word32 len)
     int ret = 0;
     sl_status_t status;
 
-#ifdef WOLFSSL_SILABS_SE_ACCEL_3
+#ifdef CI_SILABS_SE_ACCEL_3
     status = sl_se_hash_finish(&sha->hash_ctx, hash, len);
 #else
     status = sl_se_hash_multipart_finish(&sha->hash_type_ctx, &sha->cmd_ctx,
@@ -132,10 +132,10 @@ static int wc_HashUpdate_ex(wc_silabs_sha_t* sha, const byte* data, word32 len)
         return BAD_FUNC_ARG;
     }
 
-    ret = wolfSSL_CryptHwMutexLock();
+    ret = cI_CryptHwMutexLock();
     if (ret == 0) {
         ret = wc_silabs_se_hash_update(sha, data, len);
-        wolfSSL_CryptHwMutexUnLock();
+        cI_CryptHwMutexUnLock();
     }
     return ret;
 }
@@ -148,10 +148,10 @@ static int wc_HashFinal_ex(wc_silabs_sha_t* sha, byte* hash, word32 len)
         return BAD_FUNC_ARG;
     }
 
-    ret = wolfSSL_CryptHwMutexLock();
+    ret = cI_CryptHwMutexLock();
     if (ret == 0) {
         ret = wc_silabs_se_hash_final(sha, hash, len);
-        wolfSSL_CryptHwMutexUnLock();
+        cI_CryptHwMutexUnLock();
     }
 
     return ret;
@@ -216,7 +216,7 @@ int wc_Sha256Final(wc_Sha256* sha, byte* hash)
 }
 #endif /* ! NO_SHA256 */
 
-#ifdef WOLFSSL_SHA224
+#ifdef CI_SHA224
 int wc_InitSha224_ex(wc_Sha224* sha, void* heap, int devId)
 {
     if (sha == NULL) {
@@ -243,9 +243,9 @@ int wc_Sha224Final(wc_Sha224* sha, byte* hash)
 
     return ret;
 }
-#endif /* WOLFSSL_SHA224 */
+#endif /* CI_SHA224 */
 
-#ifdef WOLFSSL_SILABS_SHA384
+#ifdef CI_SILABS_SHA384
 int wc_InitSha384_ex(wc_Sha384* sha, void* heap, int devId)
 {
     if (sha == NULL) {
@@ -272,9 +272,9 @@ int wc_Sha384Final(wc_Sha384* sha, byte* hash)
 
     return ret;
 }
-#endif /* WOLFSSL_SILABS_SHA384 */
+#endif /* CI_SILABS_SHA384 */
 
-#ifdef WOLFSSL_SILABS_SHA512
+#ifdef CI_SILABS_SHA512
 int wc_InitSha512_ex(wc_Sha512* sha, void* heap, int devId)
 {
     if (sha == NULL) {
@@ -301,6 +301,6 @@ int wc_Sha512Final(wc_Sha512* sha, byte* hash)
 
     return ret;
 }
-#endif /* WOLFSSL_SILABS_SHA512 */
+#endif /* CI_SILABS_SHA512 */
 
-#endif /* WOLFSSL_SILABS_SE_ACCEL */
+#endif /* CI_SILABS_SE_ACCEL */

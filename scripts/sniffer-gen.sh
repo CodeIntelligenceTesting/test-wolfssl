@@ -1,9 +1,9 @@
 #!/bin/bash
 #set -x
 
-# Run this script from the wolfSSL root
-if [ ! -f wolfssl/ssl.h ]; then
-    echo "Run from the wolfssl root"
+# Run this script from the cI root
+if [ ! -f ci/ssl.h ]; then
+    echo "Run from the ci root"
     exit 1
 fi
 
@@ -72,7 +72,7 @@ run_sequence() {
 
 run_capture() {
     local config_flags=()
-    echo -e "\nconfiguring and building wolfssl ($1)..."
+    echo -e "\nconfiguring and building ci ($1)..."
 
     # Add default flags
     config_flags+=(--enable-sniffer)
@@ -103,14 +103,14 @@ run_capture() {
 }
 
 run_capture "tls12"               ""
-run_capture "tls12-keylog"        "--enable-enc-then-mac=no --enable-keylog-export CFLAGS='-Wno-cpp -DWOLFSSL_SNIFFER_KEYLOGFILE'"
-run_capture "tls13-keylog"        "--enable-keylog-export CFLAGS='-Wno-cpp -DWOLFSSL_SNIFFER_KEYLOGFILE'"
+run_capture "tls12-keylog"        "--enable-enc-then-mac=no --enable-keylog-export CFLAGS='-Wno-cpp -DCI_SNIFFER_KEYLOGFILE'"
+run_capture "tls13-keylog"        "--enable-keylog-export CFLAGS='-Wno-cpp -DCI_SNIFFER_KEYLOGFILE'"
 run_capture "tls13-ecc"           ""
 run_capture "tls13-ecc-resume"    "--enable-session-ticket"
 run_capture "tls13-dh"            "--disable-ecc"
 run_capture "tls13-dh-resume"     "--disable-ecc --enable-session-ticket"
 run_capture "tls13-x25519"        "--enable-curve25519 --disable-dh --disable-ecc"
 run_capture "tls13-x25519-resume" "--enable-curve25519 --disable-dh --disable-ecc --enable-session-ticket"
-run_capture "tls13-hrr"           "--disable-dh CFLAGS=-DWOLFSSL_SNIFFER_WATCH"
+run_capture "tls13-hrr"           "--disable-dh CFLAGS=-DCI_SNIFFER_WATCH"
 
 echo "Tests passed in $SECONDS seconds"

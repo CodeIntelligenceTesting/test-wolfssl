@@ -11,9 +11,9 @@
 #include <io.h>
 
 #include "wolfExamples.h"
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/ssl.h>
-#include <wolfssl/certs_test.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/ssl.h>
+#include <ci/certs_test.h>
 #include <wolfcrypt/test/test.h>
 #include <wolfcrypt/benchmark/benchmark.h>
 
@@ -53,8 +53,8 @@ static const char menu1[] = "\r\n"
 int wolfExample_TLSClient(const char* ip, int port)
 {
     int          ret = 0;
-    WOLFSSL_CTX* ctx = NULL;
-    WOLFSSL*     ssl = NULL;        /* create WOLFSSL object */
+    CI_CTX* ctx = NULL;
+    CI*     ssl = NULL;        /* create CI object */
     int                sockFd;      /* socket file descriptor */
     struct sockaddr_in servAddr;    /* struct for server address */
     char sendBuff[TLS_MAXDATASIZE], rcvBuff[TLS_MAXDATASIZE];
@@ -84,41 +84,41 @@ int wolfExample_TLSClient(const char* ip, int port)
         goto exit;
     }
 
-    /* create and initialize WOLFSSL_CTX structure */
-    if ((ctx = wolfSSL_CTX_new(wolfTLSv1_2_client_method())) == NULL) {
+    /* create and initialize CI_CTX structure */
+    if ((ctx = cI_CTX_new(wolfTLSv1_2_client_method())) == NULL) {
         printf("SSL_CTX_new error.\n");
         goto exit;
     }
 
-    /* load CA certificates into wolfSSL_CTX. which will verify the server */
-    ret = wolfSSL_CTX_load_verify_buffer(ctx, ca_cert_der_2048,
+    /* load CA certificates into cI_CTX. which will verify the server */
+    ret = cI_CTX_load_verify_buffer(ctx, ca_cert_der_2048,
         sizeof_ca_cert_der_2048, SSL_FILETYPE_ASN1);
     if (ret != SSL_SUCCESS) {
         printf("Error %d loading CA cert\n", ret);
         goto exit;
     }
-    if ((ssl = wolfSSL_new(ctx)) == NULL) {
-        printf("wolfSSL_new error.\n");
+    if ((ssl = cI_new(ctx)) == NULL) {
+        printf("cI_new error.\n");
         goto exit;
     }
-    wolfSSL_set_fd(ssl, sockFd);
+    cI_set_fd(ssl, sockFd);
 
-    ret = wolfSSL_connect(ssl);
+    ret = cI_connect(ssl);
     if (ret == SSL_SUCCESS) {
         printf("Message for server:\t");
         fgets(sendBuff, TLS_MAXDATASIZE, stdin);
 
-        if (wolfSSL_write(ssl, sendBuff, strlen(sendBuff)) != strlen(sendBuff)) {
+        if (cI_write(ssl, sendBuff, strlen(sendBuff)) != strlen(sendBuff)) {
             /* the message is not able to send, or error trying */
-            ret = wolfSSL_get_error(ssl, 0);
+            ret = cI_get_error(ssl, 0);
             printf("Write error: Error: %d\n", ret);
             goto exit;
         }
 
         memset(rcvBuff, 0, TLS_MAXDATASIZE);
-        if (wolfSSL_read(ssl, rcvBuff, TLS_MAXDATASIZE) < 0) {
+        if (cI_read(ssl, rcvBuff, TLS_MAXDATASIZE) < 0) {
             /* the server failed to send data, or error trying */
-            ret = wolfSSL_get_error(ssl, 0);
+            ret = cI_get_error(ssl, 0);
             printf("Read error. Error: %d\n", ret);
             goto exit;
         }
@@ -129,8 +129,8 @@ exit:
     /* frees all data before client termination */
     if (sockFd != -1)
         close(sockFd);
-    wolfSSL_free(ssl);
-    wolfSSL_CTX_free(ctx);
+    cI_free(ssl);
+    cI_CTX_free(ctx);
     gServerExit = 1;
 
     return ret;
@@ -142,8 +142,8 @@ exit:
 int wolfExample_TLSServer(int port)
 {
     int ret = 0;
-    WOLFSSL_CTX* ctx = NULL;
-    WOLFSSL* ssl = NULL;
+    CI_CTX* ctx = NULL;
+    CI* ssl = NULL;
     int sockFd, clientFd = -1;
     struct sockaddr_in serverAddr = {0}, clientAddr = {0};
     const char reply[]  = "I hear ya fa shizzle!\n";
@@ -156,22 +156,22 @@ int wolfExample_TLSServer(int port)
         return errno;
     }
 
-    /* create and initialize WOLFSSL_CTX structure */
-    if ((ctx = wolfSSL_CTX_new(wolfTLSv1_2_server_method())) == NULL) {
-        fprintf(stderr, "wolfSSL_CTX_new error.\n");
+    /* create and initialize CI_CTX structure */
+    if ((ctx = cI_CTX_new(wolfTLSv1_2_server_method())) == NULL) {
+        fprintf(stderr, "cI_CTX_new error.\n");
         goto exit;
     }
 
-    /* Load server certificate into WOLFSSL_CTX */
-    ret = wolfSSL_CTX_use_certificate_buffer(ctx, server_cert_der_2048,
+    /* Load server certificate into CI_CTX */
+    ret = cI_CTX_use_certificate_buffer(ctx, server_cert_der_2048,
         sizeof_server_cert_der_2048, SSL_FILETYPE_ASN1);
     if (ret != SSL_SUCCESS) {
         fprintf(stderr, "Error %d loading server-cert!\n", ret);
         goto exit;
     }
 
-    /* Load server key into WOLFSSL_CTX */
-    ret = wolfSSL_CTX_use_PrivateKey_buffer(ctx, server_key_der_2048,
+    /* Load server key into CI_CTX */
+    ret = cI_CTX_use_PrivateKey_buffer(ctx, server_key_der_2048,
         sizeof_server_key_der_2048, SSL_FILETYPE_ASN1);
     if (ret != SSL_SUCCESS) {
         fprintf(stderr, "Error %d loading server-key!\n", ret);
@@ -211,33 +211,33 @@ int wolfExample_TLSServer(int port)
             else {
                 printf("Client connected successfully\n");
 
-                ssl = wolfSSL_new(ctx);
+                ssl = cI_new(ctx);
                 if (ssl == NULL) {
-                    fprintf(stderr, "wolfSSL_new error.\n");
+                    fprintf(stderr, "cI_new error.\n");
                     break;
                 }
 
                 /* direct our ssl to our clients connection */
-                wolfSSL_set_fd(ssl, clientFd);
+                cI_set_fd(ssl, clientFd);
 
                 printf("Using Non-Blocking I/O: %d\n",
-                    wolfSSL_get_using_nonblock(ssl));
+                    cI_get_using_nonblock(ssl));
 
                 for ( ; ; ) {
                     /* Clear the buffer memory for anything  possibly left over */
                     memset(&buff, 0, sizeof(buff));
 
                     /* Read the client data into our buff array */
-					ret = wolfSSL_read(ssl, buff, sizeof(buff) - 1);
+					ret = cI_read(ssl, buff, sizeof(buff) - 1);
                     if (ret > 0) {
                         /* Print any data the client sends to the console */
                         printf("Client: %s\n", buff);
 
                         /* Reply back to the client */
-						ret = wolfSSL_write(ssl, reply, sizeof(reply) - 1);
+						ret = cI_write(ssl, reply, sizeof(reply) - 1);
                         if (ret < 0) {
-                            printf("wolfSSL_write error = %d\n",
-                                wolfSSL_get_error(ssl, ret));
+                            printf("cI_write error = %d\n",
+                                cI_get_error(ssl, ret));
                             gServerExit = 1;
                             break;
                         }
@@ -245,15 +245,15 @@ int wolfExample_TLSServer(int port)
                     /* if the client disconnects break the loop */
                     else {
                         if (ret < 0)
-                            printf("wolfSSL_read error = %d\n",
-                                wolfSSL_get_error(ssl, ret));
+                            printf("cI_read error = %d\n",
+                                cI_get_error(ssl, ret));
                         else if (ret == 0)
                             printf("The client has closed the connection.\n");
                         gServerExit = 1;
                         break;
                     }
                 }
-                wolfSSL_free(ssl);           /* Free the WOLFSSL object */
+                cI_free(ssl);           /* Free the CI object */
                 ssl = NULL;
             }
             close(clientFd);               /* close the connected socket */
@@ -266,8 +266,8 @@ exit:
         close(clientFd);
     if (sockFd != -1)
         close(sockFd);
-    wolfSSL_free(ssl);       /* Free the WOLFSSL object */
-    wolfSSL_CTX_free(ctx);   /* Free WOLFSSL_CTX */
+    cI_free(ssl);       /* Free the CI object */
+    cI_CTX_free(ctx);   /* Free CI_CTX */
 
     return ret;
 }
@@ -275,7 +275,7 @@ exit:
 /*****************************************************************************
  * TLS Local Test
  ****************************************************************************/
-static void wolfSSLLocalServerThread(void* param)
+static void cILocalServerThread(void* param)
 {
     int port = (int)((int*)param);
     wolfExample_TLSServer(port);
@@ -288,7 +288,7 @@ int wolfExample_TLSLocal(int port)
 
     /* start server thread */
     srvHandle = CreateRtThread(THREAD_BASE_PRIO + 10,
-        (LPPROC)wolfSSLLocalServerThread, WOLF_EXAMPLES_STACK, (void*)port);
+        (LPPROC)cILocalServerThread, WOLF_EXAMPLES_STACK, (void*)port);
     if (srvHandle == BAD_RTHANDLE) {
         Fail("Cannot create server thread");
         return -1;
@@ -320,12 +320,12 @@ static void wolfExampleThread(void* param)
 {
     func_args args;
 
-#ifdef DEBUG_WOLFSSL
-    wolfSSL_Debugging_ON();
+#ifdef DEBUG_CI
+    cI_Debugging_ON();
 #endif
 
-    /* initialize wolfSSL */
-    wolfSSL_Init();
+    /* initialize cI */
+    cI_Init();
 
     while (1) {
         char rc;
@@ -371,7 +371,7 @@ static void wolfExampleThread(void* param)
         }
     }
 
-    wolfSSL_Cleanup();
+    cI_Cleanup();
 }
 
 

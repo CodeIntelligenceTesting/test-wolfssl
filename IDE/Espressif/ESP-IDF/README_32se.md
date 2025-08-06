@@ -1,6 +1,6 @@
 # DEMO program with ATECC608A on ESP-WROOM-32SE
 ## Overview
- Running demo programs with ATECC608A on 32SE by setting `WOLFSSL_ESPWROOM32SE` definition
+ Running demo programs with ATECC608A on 32SE by setting `CI_ESPWROOM32SE` definition
 
 Including the following examples:
 
@@ -15,14 +15,14 @@ Including the following examples:
 2. Microchip CryptoAuthentication Library: https://github.com/MicrochipTech/cryptoauthlib
 
 ## Setup
-1. Comment out `#define WOLFSSL_ESP32` in `/path/to/wolfssl/IDE/Espressif/ESP-IDF/user_settings.h`\
-   Uncomment out `#define WOLFSSL_ESPWROOM32SE` in `/path/to/wolfssl/IDE/Espressif/ESP-IDF/user_settings.h`
-    * **Note:** crypt test will fail if enabled `WOLFSSL_ESPWROOM32SE`
-3. wolfSSL under ESP-IDF. Please see [README.md](https://github.com/wolfSSL/wolfssl/blob/master/IDE/Espressif/ESP-IDF/README.md)
+1. Comment out `#define CI_ESP32` in `/path/to/ci/IDE/Espressif/ESP-IDF/user_settings.h`\
+   Uncomment out `#define CI_ESPWROOM32SE` in `/path/to/ci/IDE/Espressif/ESP-IDF/user_settings.h`
+    * **Note:** crypt test will fail if enabled `CI_ESPWROOM32SE`
+3. cI under ESP-IDF. Please see [README.md](https://github.com/cI/ci/blob/master/IDE/Espressif/ESP-IDF/README.md)
 4. CryptoAuthentication Library under ESP-IDF. Please see [README.md](https://github.com/miyazakh/cryptoauthlib_esp_idf/blob/master/README.md)
 
 ## Configuration
-1. The `user_settings.h` can be found in `/path/to/esp-idf/components/wolfssl/include/user_settings.h`
+1. The `user_settings.h` can be found in `/path/to/esp-idf/components/ci/include/user_settings.h`
 
 ## Build examples
 1. See `README` in each example folder
@@ -44,7 +44,7 @@ ECDSA    256 verify         14 ops took 1.079 sec, avg 77.071 ms, 12.975 ops/sec
 ```
 
 ## Support
-For question please email [support@wolfssl.com](mailto:support@wolfssl.com)
+For question please email [support@ci.com](mailto:support@ci.com)
 
 Note: This is tested with the following condition:
 

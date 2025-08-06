@@ -1,15 +1,15 @@
 /* app_entry.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -29,11 +29,11 @@ extern void initialise_monitor_handles(void);
 
 #ifndef WOLFCRYPT_ONLY
 
-#include <wolfssl/ssl.h>
+#include <ci/ssl.h>
 
 #define USE_CERT_BUFFERS_2048
 #define USE_CERT_BUFFERS_256
-#include <wolfssl/certs_test.h>
+#include <ci/certs_test.h>
 
 #include "nx_api.h"
 #define CONNECTION_TIMES 100
@@ -60,18 +60,18 @@ static void benchmark_TLS(int version, char* suites, int group)
     int i;
     NX_TCP_SOCKET sockfd;
     int ret;
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
     int groups[1];
 #endif
     double start;
-    WOLFSSL_METHOD* method = NULL;
+    CI_METHOD* method = NULL;
 
-    WOLFSSL_CTX* ctx;
-    WOLFSSL* ssl;
+    CI_CTX* ctx;
+    CI* ssl;
 
     switch (version) {
         case 2: method = wolfTLSv1_2_client_method(); break;
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
         case 3: method = wolfTLSv1_3_client_method(); break;
 #endif
         default:
@@ -79,7 +79,7 @@ static void benchmark_TLS(int version, char* suites, int group)
             return;
     }
 
-    ctx = wolfSSL_CTX_new(method);
+    ctx = cI_CTX_new(method);
     if (ctx == NULL) {
         printf("unable to create ctx\n");
         return;
@@ -87,9 +87,9 @@ static void benchmark_TLS(int version, char* suites, int group)
 
 #ifndef NO_RSA
     /* add default RSA CA */
-    ret = wolfSSL_CTX_load_verify_buffer(ctx, ca_cert_der_2048,
+    ret = cI_CTX_load_verify_buffer(ctx, ca_cert_der_2048,
             sizeof_ca_cert_der_2048, SSL_FILETYPE_ASN1);
-    if (ret != WOLFSSL_SUCCESS) {
+    if (ret != CI_SUCCESS) {
         printf("error %d loading CA\n", ret);
         return;
     }
@@ -97,9 +97,9 @@ static void benchmark_TLS(int version, char* suites, int group)
 
 #ifdef HAVE_ECC
     /* add default ECDSA CA */
-    ret = wolfSSL_CTX_load_verify_buffer(ctx, ca_ecc_cert_der_256,
+    ret = cI_CTX_load_verify_buffer(ctx, ca_ecc_cert_der_256,
             sizeof_ca_ecc_cert_der_256, SSL_FILETYPE_ASN1);
-    if (ret != WOLFSSL_SUCCESS) {
+    if (ret != CI_SUCCESS) {
         printf("error %d loading CA\n", ret);
         return;
     }
@@ -107,18 +107,18 @@ static void benchmark_TLS(int version, char* suites, int group)
 #endif
 
     if (suites != NULL) {
-        ret = wolfSSL_CTX_set_cipher_list(ctx, suites);
-        if (ret != WOLFSSL_SUCCESS) {
+        ret = cI_CTX_set_cipher_list(ctx, suites);
+        if (ret != CI_SUCCESS) {
             printf("error %d setting cipher suites %s\n", ret, suites);
             return;
         }
     }
 
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
     if (version == 3) {
         groups[0] = group;
-        ret = wolfSSL_CTX_set_groups(ctx, groups, 1);
-        if (ret != WOLFSSL_SUCCESS) {
+        ret = cI_CTX_set_groups(ctx, groups, 1);
+        if (ret != CI_SUCCESS) {
             printf("error setting group\n");
             return;
         }
@@ -154,30 +154,30 @@ static void benchmark_TLS(int version, char* suites, int group)
             return;
         }
 
-        ssl = wolfSSL_new(ctx);
+        ssl = cI_new(ctx);
         if (ssl == NULL) {
             printf("Error creating ssl\n");
             return;
         }
 
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
         if (version == 3) {
-            ret = wolfSSL_UseKeyShare(ssl, group);
-            if (ret != WOLFSSL_SUCCESS) {
+            ret = cI_UseKeyShare(ssl, group);
+            if (ret != CI_SUCCESS) {
                 printf("Error %d with set key share\n", ret);
                 return;
             }
         }
 #endif
 
-        wolfSSL_SetIO_NetX(ssl, &sockfd, NX_WAIT_FOREVER);
+        cI_SetIO_NetX(ssl, &sockfd, NX_WAIT_FOREVER);
 
-        ret = wolfSSL_connect(ssl);
-        if (ret != WOLFSSL_SUCCESS) {
-            printf("Error %d with wolfssl connect\n", ret);
+        ret = cI_connect(ssl);
+        if (ret != CI_SUCCESS) {
+            printf("Error %d with ci connect\n", ret);
             return;
         }
-        wolfSSL_free(ssl);
+        cI_free(ssl);
 
         nx_tcp_socket_disconnect(&sockfd, NX_WAIT_FOREVER);
 
@@ -196,7 +196,7 @@ static void benchmark_TLS(int version, char* suites, int group)
 
     printf("%d TLS connections took %f seconds and %f tx_time ticks\n",
             CONNECTION_TIMES, (milliseconds / 10), start);
-    wolfSSL_CTX_free(ctx);
+    cI_CTX_free(ctx);
 }
 
 
@@ -269,28 +269,28 @@ void app_entry(void)
 {
     initialise_monitor_handles();
 
-#ifdef DEBUG_WOLFSSL
-    wolfSSL_Debugging_ON();
+#ifdef DEBUG_CI
+    cI_Debugging_ON();
 #endif
 
-    wolfSSL_Init();
+    cI_Init();
 
 #ifndef WOLFCRYPT_ONLY
     benchmark_TCP();
 
     printf("\nBenchmarking client TLSv1.2 connection using ECDHE-RSA-AES128-GCM-SHA256\n");
     benchmark_TLS(2, "ECDHE-RSA-AES128-GCM-SHA256", 0);
-    #ifdef WOLFSSL_TLS13
+    #ifdef CI_TLS13
     #ifdef HAVE_CURVE25519
-    printf("\nBenchmarking client TLSv1.3 WOLFSSL_ECC_X25519 connection using TLS13_AES128_GCM_SHA256\n");
-    benchmark_TLS(3, "TLS13-AES128-GCM-SHA256", (int)WOLFSSL_ECC_X25519);
+    printf("\nBenchmarking client TLSv1.3 CI_ECC_X25519 connection using TLS13_AES128_GCM_SHA256\n");
+    benchmark_TLS(3, "TLS13-AES128-GCM-SHA256", (int)CI_ECC_X25519);
     #endif
     #ifdef HAVE_ECC
-    printf("\nBenchmarking client TLSv1.3 WOLFSSL_ECC_SECP256R1 connection using TLS13_AES128_GCM_SHA256\n");
-    benchmark_TLS(3, "TLS13-AES128-GCM-SHA256", (int)WOLFSSL_ECC_SECP256R1);
+    printf("\nBenchmarking client TLSv1.3 CI_ECC_SECP256R1 connection using TLS13_AES128_GCM_SHA256\n");
+    benchmark_TLS(3, "TLS13-AES128-GCM-SHA256", (int)CI_ECC_SECP256R1);
     #endif
-    printf("\nBenchmarking client TLSv1.3 WOLFSSL_FFDHE_2048 connection using TLS13_AES128_GCM_SHA256\n");
-    benchmark_TLS(3, "TLS13-AES128-GCM-SHA256", (int)WOLFSSL_FFDHE_2048);
+    printf("\nBenchmarking client TLSv1.3 CI_FFDHE_2048 connection using TLS13_AES128_GCM_SHA256\n");
+    benchmark_TLS(3, "TLS13-AES128-GCM-SHA256", (int)CI_FFDHE_2048);
     #endif
 #endif
 
@@ -299,7 +299,7 @@ void app_entry(void)
     benchmark_test(NULL);
 #endif
 
-    wolfSSL_Cleanup();
+    cI_Cleanup();
     while (1)
     {
         tx_thread_sleep (100);

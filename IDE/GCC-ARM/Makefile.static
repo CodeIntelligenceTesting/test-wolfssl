@@ -1,5 +1,5 @@
 # Project name
-BIN = libwolfssl
+BIN = libci
 
 all: build_static
 

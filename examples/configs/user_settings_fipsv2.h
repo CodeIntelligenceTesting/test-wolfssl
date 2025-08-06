@@ -1,15 +1,15 @@
 /* user_settings_fipsv2.h
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -22,14 +22,14 @@
 /* should be renamed to user_settings.h for customer use
  * generated from configure options:
  * ./fips-check.sh linuxv2 keep
- * XXX-fips-test\wolfssl\options.h
+ * XXX-fips-test\ci\options.h
  *
  * Cleaned up by David Garske
  */
 
 
-#ifndef WOLFSSL_USER_SETTINGS_H
-#define WOLFSSL_USER_SETTINGS_H
+#ifndef CI_USER_SETTINGS_H
+#define CI_USER_SETTINGS_H
 
 #ifdef __cplusplus
 extern "C" {
@@ -51,7 +51,7 @@ extern "C" {
 #define WC_RSA_BLINDING
 
 /* TLS Features */
-#define WOLFSSL_TLS13
+#define CI_TLS13
 #define HAVE_TLS_EXTENSIONS
 #define HAVE_SUPPORTED_CURVES
 #define HAVE_EXTENDED_MASTER
@@ -61,8 +61,8 @@ extern "C" {
 #undef  NO_DH
 #define HAVE_FFDHE_2048
 #define HAVE_FFDHE_Q
-#define WOLFSSL_VALIDATE_ECC_IMPORT
-#define WOLFSSL_VALIDATE_FFC_IMPORT
+#define CI_VALIDATE_ECC_IMPORT
+#define CI_VALIDATE_FFC_IMPORT
 #define HAVE_DH_DEFAULT_PARAMS
 
 /* ECC */
@@ -74,29 +74,29 @@ extern "C" {
 /* RSA */
 #undef  NO_RSA
 #define WC_RSA_PSS
-#define WOLFSSL_KEY_GEN
+#define CI_KEY_GEN
 #define WC_RSA_NO_PADDING
 
 /* AES */
-#define WOLFSSL_AES_DIRECT
+#define CI_AES_DIRECT
 #define HAVE_AES_ECB
 #define HAVE_AESGCM
 #define GCM_TABLE_4BIT
 #define HAVE_AESCCM
-#define WOLFSSL_AES_COUNTER
+#define CI_AES_COUNTER
 
 /* Hashing */
 #undef  NO_SHA
 #undef  NO_SHA256
-#define WOLFSSL_SHA224
-#define WOLFSSL_SHA384
-#define WOLFSSL_SHA512
-#define WOLFSSL_SHA3
+#define CI_SHA224
+#define CI_SHA384
+#define CI_SHA512
+#define CI_SHA3
 #define HAVE_HKDF
 
 /* Other */
-#define WOLFSSL_CMAC
-#define WOLFSSL_BASE64_ENCODE
+#define CI_CMAC
+#define CI_BASE64_ENCODE
 
 /* Disabled Algorithms */
 #define NO_DSA
@@ -104,7 +104,7 @@ extern "C" {
 #define NO_PSK
 #define NO_PWDBASED
 #define NO_RC4
-#define WOLFSSL_NO_SHAKE256
+#define CI_NO_SHAKE256
 #define NO_RABBIT
 #define NO_HC128
 
@@ -112,4 +112,4 @@ extern "C" {
 }
 #endif
 
-#endif /* WOLFSSL_OPTIONS_H */
+#endif /* CI_OPTIONS_H */

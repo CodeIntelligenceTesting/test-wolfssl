@@ -3,20 +3,20 @@ toolchain and example benchmark/testwolfcrypt application linking to it. The
 examples and default builds where made to support a MCF5441X board.
 
 Macros to define for use:
-WOLFSSL_MCF5441X /* arch settings i.e. sizeof long and endianness */
-WOLFSSL_NETBURNER /* for use of NetBurner headers and RNG seed */
+CI_MCF5441X /* arch settings i.e. sizeof long and endianness */
+CI_NETBURNER /* for use of NetBurner headers and RNG seed */
 
 
-To build the wolfssl.a library (settings for wolfCrypt only by default) run
-"make" from the directory wolfssl-root/IDE/M68K/.
-By default this outputs the wolfssl.a library to be at $(NBROOT)/lib. This can
+To build the ci.a library (settings for wolfCrypt only by default) run
+"make" from the directory ci-root/IDE/M68K/.
+By default this outputs the ci.a library to be at $(NBROOT)/lib. This can
 be adjusted by adjusting the variable OUTPUT in Makefile.
 
-If the macro WOLFSSL_MCF5441X is defined then
-wolfssl-root/wolfssl/wolfcrypt/settings.h sets the sizeof long and long long
+If the macro CI_MCF5441X is defined then
+ci-root/ci/wolfcrypt/settings.h sets the sizeof long and long long
 along with big endian macro.
 
-The configuration for the build is located in wolfssl-root/IDE/M68K/user_settings.h
+The configuration for the build is located in ci-root/IDE/M68K/user_settings.h
 Along with the default build there is 2 others BUILD_B (smaller resource use),
 and BUILD_C (faster runtime with more resource use).
 
@@ -35,7 +35,7 @@ RSA 2048 public 7.619 ops/sec
 RSA 2048 private 0.276 ops/sec
 
 ###Building testwolfcrypt/benchmark
-To build either testwolfcrypt or benchmark first build wolfssl.a, place it in
+To build either testwolfcrypt or benchmark first build ci.a, place it in
 $(NBROOT)/lib and then cd into the respective directory. Running "make" will
 then create a .s19 application that can be ran on the board.
 

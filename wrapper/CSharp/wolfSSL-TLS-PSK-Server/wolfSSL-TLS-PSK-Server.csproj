@@ -7,8 +7,8 @@
     <ProjectGuid>{030431C7-26AB-4447-815B-F27E88BE5D5B}</ProjectGuid>
     <OutputType>Exe</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>wolfSSL_TLS_PSK_Server</RootNamespace>
-    <AssemblyName>wolfSSL-TLS-PSK-Server</AssemblyName>
+    <RootNamespace>cI_TLS_PSK_Server</RootNamespace>
+    <AssemblyName>cI-TLS-PSK-Server</AssemblyName>
     <TargetFrameworkVersion>v4.5</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
   </PropertyGroup>
@@ -61,15 +61,15 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="wolfSSL-TLS-PSK-Server.cs" />
+    <Compile Include="cI-TLS-PSK-Server.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\wolfSSL_CSharp\wolfSSL_CSharp.csproj">
+    <ProjectReference Include="..\cI_CSharp\cI_CSharp.csproj">
       <Project>{52609808-0418-46d3-8e17-141927a1a39a}</Project>
-      <Name>wolfSSL_CSharp</Name>
+      <Name>cI_CSharp</Name>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

@@ -1,15 +1,15 @@
 /* psa.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,19 +24,19 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_HAVE_PSA)
+#if defined(CI_HAVE_PSA)
 
 #include <psa/crypto.h>
 
-#include <wolfssl/wolfcrypt/port/psa/psa.h>
+#include <ci/wolfcrypt/port/psa/psa.h>
 
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/types.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/types.h>
 
-#if defined(WOLFSSL_PSA_GLOBAL_LOCK)
-static wolfSSL_Mutex psa_global_mutex;
+#if defined(CI_PSA_GLOBAL_LOCK)
+static cI_Mutex psa_global_mutex;
 
 void PSA_LOCK()
 {
@@ -57,7 +57,7 @@ int wc_psa_init()
 {
     psa_status_t s;
 
-#if defined(WOLFSSL_PSA_GLOBAL_LOCK)
+#if defined(CI_PSA_GLOBAL_LOCK)
     wc_InitMutex(&psa_global_mutex);
 #endif
 
@@ -70,7 +70,7 @@ int wc_psa_init()
     return 0;
 }
 
-#if !defined(WOLFSSL_PSA_NO_RNG)
+#if !defined(CI_PSA_NO_RNG)
 /**
  * wc_psa_get_random() - generate @size random bytes in @out
  * @out: output buffer
@@ -92,4 +92,4 @@ int wc_psa_get_random(unsigned char *out, word32 sz)
 }
 #endif
 
-#endif /* WOLFSSL_HAVE_PSA */
+#endif /* CI_HAVE_PSA */

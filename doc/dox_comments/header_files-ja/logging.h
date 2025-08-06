@@ -8,8 +8,8 @@
     int ret = 0;
     // Logging callback prototype
     void MyLoggingCallback(const int logLevel, const char* const logMessage);
-    // Register the custom logging callback with wolfSSL
-    ret = wolfSSL_SetLoggingCb(MyLoggingCallback);
+    // Register the custom logging callback with cI
+    ret = cI_SetLoggingCb(MyLoggingCallback);
     if (ret != 0) {
 	    // failed to set logging callback
     }
@@ -18,24 +18,24 @@
 	// custom logging function
     }
     \endcode
-    \sa wolfSSL_Debugging_ON
-    \sa wolfSSL_Debugging_OFF
+    \sa cI_Debugging_ON
+    \sa cI_Debugging_OFF
 */
-int wolfSSL_SetLoggingCb(wolfSSL_Logging_cb log_function);
+int cI_SetLoggingCb(cI_Logging_cb log_function);
 
 /*!
     \ingroup Debug 
-    \brief  ビルド時にロギングが有効になっている場合、この関数は実行時にロギングをオンにします。ビルド時にログ記録を有効にするには--enable-debugまたはdebug_wolfsslを定義します。
+    \brief  ビルド時にロギングが有効になっている場合、この関数は実行時にロギングをオンにします。ビルド時にログ記録を有効にするには--enable-debugまたはdebug_ciを定義します。
     \return 0  成功すると。
     \return NOT_COMPILED_IN  このビルドに対してロギングが有効になっていない場合は返されるエラーです。
     _Example_
     \code
-    wolfSSL_Debugging_ON();
+    cI_Debugging_ON();
     \endcode
-    \sa wolfSSL_Debugging_OFF
-    \sa wolfSSL_SetLoggingCb
+    \sa cI_Debugging_OFF
+    \sa cI_SetLoggingCb
 */
-int  wolfSSL_Debugging_ON(void);
+int  cI_Debugging_ON(void);
 
 /*!
     \ingroup Debug 
@@ -43,9 +43,9 @@ int  wolfSSL_Debugging_ON(void);
     \return none  いいえ返します。
     _Example_
     \code
-    wolfSSL_Debugging_OFF();
+    cI_Debugging_OFF();
     \endcode
-    \sa wolfSSL_Debugging_ON
-    \sa wolfSSL_SetLoggingCb
+    \sa cI_Debugging_ON
+    \sa cI_SetLoggingCb
 */
-void wolfSSL_Debugging_OFF(void);
+void cI_Debugging_OFF(void);

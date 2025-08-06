@@ -1,15 +1,15 @@
 /* chacha.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -31,23 +31,23 @@ or Authenticated Encryption with Additional Data (AEAD) algorithm.
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #if defined(HAVE_CHACHA) && defined(HAVE_POLY1305)
 
-#include <wolfssl/wolfcrypt/chacha20_poly1305.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/chacha20_poly1305.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
 
 #ifdef NO_INLINE
-#include <wolfssl/wolfcrypt/misc.h>
+#include <ci/wolfcrypt/misc.h>
 #else
-#define WOLFSSL_MISC_INCLUDED
+#define CI_MISC_INCLUDED
 #include <wolfcrypt/src/misc.c>
 #endif
 
 #define CHACHA20_POLY1305_AEAD_INITIAL_COUNTER  0
-WOLFSSL_ABI
+CI_ABI
 int wc_ChaCha20Poly1305_Encrypt(
                 const byte inKey[CHACHA20_POLY1305_AEAD_KEYSIZE],
                 const byte inIV[CHACHA20_POLY1305_AEAD_IV_SIZE],
@@ -57,7 +57,7 @@ int wc_ChaCha20Poly1305_Encrypt(
                 byte outAuthTag[CHACHA20_POLY1305_AEAD_AUTHTAG_SIZE])
 {
     int ret;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     ChaChaPoly_Aead *aead = NULL;
 #else
     ChaChaPoly_Aead aead[1];
@@ -72,7 +72,7 @@ int wc_ChaCha20Poly1305_Encrypt(
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     aead = (ChaChaPoly_Aead *)XMALLOC(sizeof(*aead), NULL,
                                       DYNAMIC_TYPE_TMP_BUFFER);
     if (aead == NULL)
@@ -89,14 +89,14 @@ int wc_ChaCha20Poly1305_Encrypt(
     if (ret == 0)
         ret = wc_ChaCha20Poly1305_Final(aead, outAuthTag);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(aead, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
     return ret;
 }
 
-WOLFSSL_ABI
+CI_ABI
 int wc_ChaCha20Poly1305_Decrypt(
                 const byte inKey[CHACHA20_POLY1305_AEAD_KEYSIZE],
                 const byte inIV[CHACHA20_POLY1305_AEAD_IV_SIZE],
@@ -106,7 +106,7 @@ int wc_ChaCha20Poly1305_Decrypt(
                 byte* outPlaintext)
 {
     int ret;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     ChaChaPoly_Aead *aead = NULL;
 #else
     ChaChaPoly_Aead aead[1];
@@ -122,7 +122,7 @@ int wc_ChaCha20Poly1305_Decrypt(
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     aead = (ChaChaPoly_Aead *)XMALLOC(sizeof(*aead), NULL,
                                       DYNAMIC_TYPE_TMP_BUFFER);
     if (aead == NULL)
@@ -143,7 +143,7 @@ int wc_ChaCha20Poly1305_Decrypt(
     if (ret == 0)
         ret = wc_ChaCha20Poly1305_CheckTag(inAuthTag, calculatedAuthTag);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(aead, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -393,7 +393,7 @@ static WC_INLINE int wc_XChaCha20Poly1305_crypt_oneshot(
     const byte *src_i;
     byte *dst_i;
     size_t src_len_rem;
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_NO_MALLOC)
     ChaChaPoly_Aead *aead = (ChaChaPoly_Aead *)XMALLOC(sizeof *aead, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 
     if (aead == NULL)
@@ -417,7 +417,7 @@ static WC_INLINE int wc_XChaCha20Poly1305_crypt_oneshot(
                                          key, (word32)key_len, 1)) < 0)
         goto out;
 
-#ifdef WOLFSSL_CHECK_MEM_ZERO
+#ifdef CI_CHECK_MEM_ZERO
     wc_MemZero_Add("wc_XChaCha20Poly1305_crypt_oneshot aead", aead,
         sizeof(ChaChaPoly_Aead));
 #endif
@@ -476,9 +476,9 @@ static WC_INLINE int wc_XChaCha20Poly1305_crypt_oneshot(
 
     ForceZero(aead, sizeof *aead);
 
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_NO_MALLOC)
     XFREE(aead, NULL, DYNAMIC_TYPE_TMP_BUFFER);
-#elif defined(WOLFSSL_CHECK_MEM_ZERO)
+#elif defined(CI_CHECK_MEM_ZERO)
     wc_MemZero_Check(aead, sizeof(ChaChaPoly_Aead));
 #endif
 

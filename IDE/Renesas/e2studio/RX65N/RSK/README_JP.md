@@ -1,10 +1,10 @@
-Renesas RSK+RX65N-2MB 評価ボード用 wolfSSLサンプルプロジェクト
+Renesas RSK+RX65N-2MB 評価ボード用 cIサンプルプロジェクト
 ======
 
 <br>
 
 
-Renesas社製 RSK+RX65N-2MB 評価ボードをターゲットとしてwolfSSLを評価するためのサンプルプログラムを提供します。サンプルプログラムに関するマニュアルは同梱の
+Renesas社製 RSK+RX65N-2MB 評価ボードをターゲットとしてcIを評価するためのサンプルプログラムを提供します。サンプルプログラムに関するマニュアルは同梱の
 
 + InstructionManualForExample_RSK+RX65N-2MB_JP.pdf (日本語版)
 + InstructionManualForExample_RSK+RX65N-2MB_EN.pdf (英語版)

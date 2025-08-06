@@ -1,7 +1,7 @@
-This is procedure how to build wolfssl and test project on Renesas e2studio.
+This is procedure how to build ci and test project on Renesas e2studio.
 
-wolfssl:
-  Build wolfssl.lib
+ci:
+  Build ci.lib
 
 test:
   Get missing files 

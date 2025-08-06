@@ -2,16 +2,16 @@
  *
  * Contributed by Johnson Controls Tyco IP Holdings LLP.
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -26,18 +26,18 @@
 #ifdef HAVE_CONFIG_H
     #include <config.h>
 #endif
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #if !defined(NO_SHA) || !defined(NO_SHA256)
 
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/logging.h>
 
-#if defined(WOLFSSL_RENESAS_RX64_HASH)
+#if defined(CI_RENESAS_RX64_HASH)
 
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/port/Renesas/renesas-rx64-hw-crypt.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/port/Renesas/renesas-rx64-hw-crypt.h>
 
-#include <wolfssl/wolfcrypt/sha.h>
+#include <ci/wolfcrypt/sha.h>
 
 typedef union
 {
@@ -154,7 +154,7 @@ int RX64_ShaCalc(byte* data, word32 len, byte* out, word32 sha_type)
  *
  * @param[in] hash The hash to free
  */
-static void RX64_HashFree(wolfssl_RX64_HW_Hash* hash)
+static void RX64_HashFree(ci_RX64_HW_Hash* hash)
 {
     if (hash == NULL)
         return;
@@ -174,7 +174,7 @@ static void RX64_HashFree(wolfssl_RX64_HW_Hash* hash)
  * @param[in] sha_type The SHA type for this hash
  * @return int 0 on success, BAD_FUNC_ARG on failure
  */
-static int RX64_HashInit(wolfssl_RX64_HW_Hash* hash, void* heap, int devId,
+static int RX64_HashInit(ci_RX64_HW_Hash* hash, void* heap, int devId,
     word32 sha_type)
 {
     if (hash == NULL) {
@@ -182,7 +182,7 @@ static int RX64_HashInit(wolfssl_RX64_HW_Hash* hash, void* heap, int devId,
     }
 
     (void)devId;
-    XMEMSET(hash, 0, sizeof(wolfssl_RX64_HW_Hash));
+    XMEMSET(hash, 0, sizeof(ci_RX64_HW_Hash));
 
     hash->heap = heap;
     hash->len  = 0;
@@ -206,7 +206,7 @@ static int RX64_HashInit(wolfssl_RX64_HW_Hash* hash, void* heap, int devId,
  * @param[in] sz size of the data
  * @return int 0 on success, BAD_FUNC_ARG or MEMORY_E on failure
  */
-static int RX64_HashUpdate(wolfssl_RX64_HW_Hash* hash,
+static int RX64_HashUpdate(ci_RX64_HW_Hash* hash,
                            const byte* data, word32 sz)
 {
     if (hash == NULL || (sz > 0 && data == NULL)) {
@@ -244,7 +244,7 @@ static int RX64_HashUpdate(wolfssl_RX64_HW_Hash* hash,
  * @retval int R_PROCESS_COMPLETE (0) on success.
  * @retval int BAD_FUNC_ARG or see r_sha.h on failure.
  */
-static int RX64_HashFinal(wolfssl_RX64_HW_Hash* hash, byte* out)
+static int RX64_HashFinal(ci_RX64_HW_Hash* hash, byte* out)
 {
     int ret = R_PROCESS_COMPLETE;
     void* heap;
@@ -263,7 +263,7 @@ static int RX64_HashFinal(wolfssl_RX64_HW_Hash* hash, byte* out)
 
     /*
     RX64 HW SHA operations considers empty msgs to be an error,
-    though some wolfSSL operations expects to have successful SHA operations on
+    though some cI operations expects to have successful SHA operations on
     empty incoming buffers (e.g DeriveHandshakeSecret()).
     Thus we must support the expected default SHA hash data for this operation
     since TLS decrypt operations expect a specific SW Hash to be used when the
@@ -306,7 +306,7 @@ static int RX64_HashFinal(wolfssl_RX64_HW_Hash* hash, byte* out)
  * @retval int R_PROCESS_COMPLETE (0) on success.
  * @retval int BAD_FUNC_ARG or see r_sha.h on failure.
  */
-static int RX64_HashGet(wolfssl_RX64_HW_Hash* hash, byte* out)
+static int RX64_HashGet(ci_RX64_HW_Hash* hash, byte* out)
 {
     int ret;
 
@@ -335,13 +335,13 @@ static int RX64_HashGet(wolfssl_RX64_HW_Hash* hash, byte* out)
  * @param[out] dst Destination hash structure
  * @return int 0 on success, BAD_FUNC_ARG on failure
  */
-static int RX64_HashCopy(wolfssl_RX64_HW_Hash* src, wolfssl_RX64_HW_Hash* dst)
+static int RX64_HashCopy(ci_RX64_HW_Hash* src, ci_RX64_HW_Hash* dst)
 {
     if (src == NULL || dst == NULL) {
         return BAD_FUNC_ARG;
     }
 
-    XMEMCPY(dst, src, sizeof(wolfssl_RX64_HW_Hash));
+    XMEMCPY(dst, src, sizeof(ci_RX64_HW_Hash));
 
     if (src->len > 0 && src->msg != NULL) {
         dst->msg = (byte*)XMALLOC(src->len, dst->heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -357,87 +357,87 @@ static int RX64_HashCopy(wolfssl_RX64_HW_Hash* src, wolfssl_RX64_HW_Hash* dst)
 /* WolfCrypt wrapper function for RX64 SHA1 Init */
 int wc_InitSha_ex(wc_Sha* sha, void* heap, int devId)
 {
-    return RX64_HashInit((wolfssl_RX64_HW_Hash*)sha, heap, devId, RX64_SHA1);
+    return RX64_HashInit((ci_RX64_HW_Hash*)sha, heap, devId, RX64_SHA1);
 }
 /* WolfCrypt wrapper function for RX64 SHA1 Update */
 int wc_ShaUpdate(wc_Sha* sha, const byte* in, word32 sz)
 {
-    return RX64_HashUpdate((wolfssl_RX64_HW_Hash*)sha, in, sz);
+    return RX64_HashUpdate((ci_RX64_HW_Hash*)sha, in, sz);
 }
 /* WolfCrypt wrapper function for RX64 SHA1 Final */
 int wc_ShaFinal(wc_Sha* sha, byte* hash)
 {
-    return RX64_HashFinal((wolfssl_RX64_HW_Hash*)sha, hash);
+    return RX64_HashFinal((ci_RX64_HW_Hash*)sha, hash);
 }
 /* WolfCrypt wrapper function for RX64 SHA1 Get */
 int wc_ShaGetHash(wc_Sha* sha, byte* hash)
 {
-    return RX64_HashGet((wolfssl_RX64_HW_Hash*)sha, hash);
+    return RX64_HashGet((ci_RX64_HW_Hash*)sha, hash);
 }
 /* WolfCrypt wrapper function for RX64 SHA1 Copy */
 int wc_ShaCopy(wc_Sha* src, wc_Sha* dst)
 {
-    return RX64_HashCopy((wolfssl_RX64_HW_Hash*)src, (wolfssl_RX64_HW_Hash*)dst);
+    return RX64_HashCopy((ci_RX64_HW_Hash*)src, (ci_RX64_HW_Hash*)dst);
 }
 
-#if defined(WOLFSSL_SHA224)
-#include <wolfssl/wolfcrypt/sha256.h>
+#if defined(CI_SHA224)
+#include <ci/wolfcrypt/sha256.h>
 
 /* WolfCrypt wrapper function for RX64 SHA224 Init */
 int wc_InitSha224_ex(wc_Sha224* sha, void* heap, int devId)
 {
-    return RX64_HashInit((wolfssl_RX64_HW_Hash*)sha, heap, devId, RX64_SHA224);
+    return RX64_HashInit((ci_RX64_HW_Hash*)sha, heap, devId, RX64_SHA224);
 }
 /* WolfCrypt wrapper function for RX64 SHA224 Update */
 int wc_Sha224Update(wc_Sha224* sha, const byte* in, word32 sz)
 {
-    return RX64_HashUpdate((wolfssl_RX64_HW_Hash*)sha, in, sz);
+    return RX64_HashUpdate((ci_RX64_HW_Hash*)sha, in, sz);
 }
 /* WolfCrypt wrapper function for RX64 SHA224 Final */
 int wc_Sha224Final(wc_Sha224* sha, byte* hash)
 {
-    return RX64_HashFinal((wolfssl_RX64_HW_Hash*)sha, hash);
+    return RX64_HashFinal((ci_RX64_HW_Hash*)sha, hash);
 }
 /* WolfCrypt wrapper function for RX64 SHA224 Get */
 int wc_Sha224GetHash(wc_Sha224* sha, byte* hash)
 {
-    return RX64_HashGet((wolfssl_RX64_HW_Hash*)sha, hash);
+    return RX64_HashGet((ci_RX64_HW_Hash*)sha, hash);
 }
 /* WolfCrypt wrapper function for RX64 SHA224 Copy */
 int wc_Sha224Copy(wc_Sha224* src, wc_Sha224* dst)
 {
-    return RX64_HashCopy((wolfssl_RX64_HW_Hash*)src, (wolfssl_RX64_HW_Hash*)dst);
+    return RX64_HashCopy((ci_RX64_HW_Hash*)src, (ci_RX64_HW_Hash*)dst);
 }
-#endif /* WOLFSSL_SHA224 */
+#endif /* CI_SHA224 */
 
 #if !defined(NO_SHA256)
-#include <wolfssl/wolfcrypt/sha256.h>
+#include <ci/wolfcrypt/sha256.h>
 
 /* WolfCrypt wrapper function for RX64 SHA256 Init */
 int wc_InitSha256_ex(wc_Sha256* sha, void* heap, int devId)
 {
-    return RX64_HashInit((wolfssl_RX64_HW_Hash*)sha, heap, devId, RX64_SHA256);
+    return RX64_HashInit((ci_RX64_HW_Hash*)sha, heap, devId, RX64_SHA256);
 }
 /* WolfCrypt wrapper function for RX64 SHA256 Update */
 int wc_Sha256Update(wc_Sha256* sha, const byte* in, word32 sz)
 {
-    return RX64_HashUpdate((wolfssl_RX64_HW_Hash*)sha, in, sz);
+    return RX64_HashUpdate((ci_RX64_HW_Hash*)sha, in, sz);
 }
 /* WolfCrypt wrapper function for RX64 SHA256 Final */
 int wc_Sha256Final(wc_Sha256* sha, byte* hash)
 {
-    return RX64_HashFinal((wolfssl_RX64_HW_Hash*)sha, hash);
+    return RX64_HashFinal((ci_RX64_HW_Hash*)sha, hash);
 }
 /* WolfCrypt wrapper function for RX64 SHA256 Get */
 int wc_Sha256GetHash(wc_Sha256* sha, byte* hash)
 {
-    return RX64_HashGet((wolfssl_RX64_HW_Hash*)sha, hash);
+    return RX64_HashGet((ci_RX64_HW_Hash*)sha, hash);
 }
 /* WolfCrypt wrapper function for RX64 SHA256 Copy */
 int wc_Sha256Copy(wc_Sha256* src, wc_Sha256* dst)
 {
-    return RX64_HashCopy((wolfssl_RX64_HW_Hash*)src, (wolfssl_RX64_HW_Hash*)dst);
+    return RX64_HashCopy((ci_RX64_HW_Hash*)src, (ci_RX64_HW_Hash*)dst);
 }
 #endif /* !NO_SHA256 */
-#endif /* WOLFSSL_RENESAS_RX64_HASH */
+#endif /* CI_RENESAS_RX64_HASH */
 #endif /* #if !defined(NO_SHA) || !defined(NO_SHA256) */

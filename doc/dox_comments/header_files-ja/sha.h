@@ -6,7 +6,7 @@
     \code
     Sha sha[1];
     if ((ret = wc_InitSha(sha)) != 0) {
-       WOLFSSL_MSG("wc_InitSha failed");
+       CI_MSG("wc_InitSha failed");
     }
     else {
        wc_ShaUpdate(sha, data, len);
@@ -32,7 +32,7 @@ int wc_InitSha(wc_Sha*);
     word32 len = sizeof(data);
 
     if ((ret = wc_InitSha(sha)) != 0) {
-       WOLFSSL_MSG("wc_InitSha failed");
+       CI_MSG("wc_InitSha failed");
     }
     else {
        wc_ShaUpdate(sha, data, len);
@@ -57,7 +57,7 @@ int wc_ShaUpdate(wc_Sha* sha, const byte* data, word32 len);
     word32 len = sizeof(data);
 
     if ((ret = wc_InitSha(sha)) != 0) {
-       WOLFSSL_MSG("wc_InitSha failed");
+       CI_MSG("wc_InitSha failed");
     }
     else {
        wc_ShaUpdate(sha, data, len);
@@ -72,7 +72,7 @@ int wc_ShaFinal(wc_Sha* sha, byte* hash);
 
 /*!
     \ingroup SHA 
-    \brief  初期化されたSHA構造体によって使用されるメモリをクリーンアップするために使用されます。注：これは、wolfssl_ti_hashが定義されている場合にのみサポートされています。
+    \brief  初期化されたSHA構造体によって使用されるメモリをクリーンアップするために使用されます。注：これは、ci_ti_hashが定義されている場合にのみサポートされています。
     \return No  戻り値。
     _Example_
     \code
@@ -96,7 +96,7 @@ void wc_ShaFree(wc_Sha*);
     \code
     Sha sha[1];
     if ((ret = wc_InitSha(sha)) != 0) {
-    WOLFSSL_MSG("wc_InitSha failed");
+    CI_MSG("wc_InitSha failed");
     }
     else {
         wc_ShaUpdate(sha, data, len);

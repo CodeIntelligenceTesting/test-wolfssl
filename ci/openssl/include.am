@@ -1,0 +1,61 @@
+# vim:ft=automake
+# All paths should be given relative to the root
+
+nobase_include_HEADERS+= \
+                         ci/openssl/asn1.h \
+                         ci/openssl/asn1t.h \
+                         ci/openssl/aes.h\
+                         ci/openssl/bio.h \
+                         ci/openssl/bn.h \
+                         ci/openssl/buffer.h \
+                         ci/openssl/camellia.h \
+                         ci/openssl/cmac.h \
+                         ci/openssl/cms.h \
+                         ci/openssl/compat_types.h \
+                         ci/openssl/conf.h \
+                         ci/openssl/crypto.h \
+                         ci/openssl/des.h \
+                         ci/openssl/dh.h \
+                         ci/openssl/dsa.h \
+                         ci/openssl/ecdsa.h \
+                         ci/openssl/ecdh.h \
+                         ci/openssl/ec.h \
+                         ci/openssl/ec25519.h \
+                         ci/openssl/ed25519.h \
+                         ci/openssl/ec448.h \
+                         ci/openssl/ed448.h \
+                         ci/openssl/engine.h \
+                         ci/openssl/err.h \
+                         ci/openssl/evp.h \
+                         ci/openssl/fips_rand.h \
+                         ci/openssl/hmac.h \
+                         ci/openssl/kdf.h \
+                         ci/openssl/lhash.h \
+                         ci/openssl/md4.h \
+                         ci/openssl/md5.h \
+                         ci/openssl/modes.h \
+                         ci/openssl/ripemd.h \
+                         ci/openssl/obj_mac.h \
+                         ci/openssl/objects.h \
+                         ci/openssl/ocsp.h \
+                         ci/openssl/opensslconf.h \
+                         ci/openssl/opensslv.h \
+                         ci/openssl/ossl_typ.h \
+                         ci/openssl/pem.h \
+                         ci/openssl/pkcs12.h \
+                         ci/openssl/pkcs7.h \
+                         ci/openssl/rand.h \
+                         ci/openssl/rsa.h \
+                         ci/openssl/sha.h \
+                         ci/openssl/sha3.h \
+                         ci/openssl/srp.h \
+                         ci/openssl/ssl23.h \
+                         ci/openssl/ssl.h \
+                         ci/openssl/stack.h \
+                         ci/openssl/tls1.h \
+                         ci/openssl/txt_db.h \
+                         ci/openssl/ui.h \
+                         ci/openssl/x509.h \
+                         ci/openssl/x509_vfy.h \
+                         ci/openssl/x509v3.h \
+                         ci/openssl/rc4.h

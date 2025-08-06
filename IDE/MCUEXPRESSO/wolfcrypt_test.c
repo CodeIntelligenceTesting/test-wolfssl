@@ -1,15 +1,15 @@
 /* wolfcrypt_test.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -34,8 +34,8 @@
 
 #include "fsl_debug_console.h"
 
-#include <wolfssl/wolfcrypt/wc_port.h>
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/wc_port.h>
+#include <ci/wolfcrypt/logging.h>
 #include "wolfcrypt/test/test.h"
 
 
@@ -130,7 +130,7 @@ int main(void)
     /* initialize wolfCrypt and run tests */
     if (wolfCrypt_Init() == 0) {
         PRINTF("Running wolfcrypt tests....\r\n");
-        wolfSSL_Debugging_ON();
+        cI_Debugging_ON();
     	ret = wolfcrypt_test(NULL);
         PRINTF("Return of wolfcrypt_test = %d\r\n", ret);
         wolfCrypt_Cleanup();

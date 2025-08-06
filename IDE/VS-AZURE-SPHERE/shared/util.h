@@ -2,7 +2,7 @@
 #define _UTIL_H_
 
 #include <stdio.h>
-#include <wolfssl/ssl.h>
+#include <ci/ssl.h>
 #include <ifaddrs.h>
 #include <applibs/log.h>
 
@@ -11,16 +11,16 @@
         #define NI_MAXHOST 256
 #endif
 
-static void util_Cleanup(int sockfd, WOLFSSL_CTX* ctx, WOLFSSL* ssl)
+static void util_Cleanup(int sockfd, CI_CTX* ctx, CI* ssl)
 {
-    wolfSSL_free(ssl);      /* Free the wolfSSL object                  */
-    wolfSSL_CTX_free(ctx);  /* Free the wolfSSL context object          */
-    wolfSSL_Cleanup();      /* Cleanup the wolfSSL environment          */
+    cI_free(ssl);      /* Free the cI object                  */
+    cI_CTX_free(ctx);  /* Free the cI context object          */
+    cI_Cleanup();      /* Cleanup the cI environment          */
     close(sockfd);          /* Close the connection to the server       */
 }
 
 /* Displays each AF_INET interface and it's IP Address
-*  Return: WOLFSSL_SUCCESS if print is successful else WOLFSSL_FAILURE
+*  Return: CI_SUCCESS if print is successful else CI_FAILURE
 */
 static int util_PrintIfAddr(void)
 {
@@ -31,7 +31,7 @@ static int util_PrintIfAddr(void)
     /* Get a linked list of 'struct ifaddrs*' */
     if (getifaddrs(&ifaddr) != 0) {
         fprintf(stderr, "ERROR: Getting network interface and IP address");
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
     printf("\nInterface   IP Address\n");
     /* Traverse ifaddr linked list using nxt */
@@ -46,7 +46,7 @@ static int util_PrintIfAddr(void)
             if (info != 0) {
                     fprintf(stderr, "Failed to getnameinfo");
                     freeifaddrs(ifaddr);
-                    return WOLFSSL_FAILURE;
+                    return CI_FAILURE;
             }
             /* Determine amount of space, n, to justify IP Address */
             n = (int)strlen("Interface   ") - (int)strlen(nxt->ifa_name);
@@ -56,6 +56,6 @@ static int util_PrintIfAddr(void)
     }
     printf("\n");
     freeifaddrs(ifaddr);
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 #endif

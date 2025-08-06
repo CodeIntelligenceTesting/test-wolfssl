@@ -1,15 +1,15 @@
 /* esp32_sha.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -29,12 +29,12 @@
 #endif
 
 /* Reminder: user_settings.h is needed and included from settings.h
- * Be sure to define WOLFSSL_USER_SETTINGS, typically in CMakeLists.txt */
-#include <wolfssl/wolfcrypt/settings.h>
+ * Be sure to define CI_USER_SETTINGS, typically in CMakeLists.txt */
+#include <ci/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_ESPIDF) /* Entire file is only for Espressif EDP-IDF */
+#if defined(CI_ESPIDF) /* Entire file is only for Espressif EDP-IDF */
 #include "sdkconfig.h" /* programmatically generated from sdkconfig */
-#include <wolfssl/wolfcrypt/port/Espressif/esp32-crypt.h>
+#include <ci/wolfcrypt/port/Espressif/esp32-crypt.h>
 
 /*****************************************************************************/
 /* this entire file content is excluded when NO_SHA, NO_SHA256
@@ -44,8 +44,8 @@
      defined(WC_SHA512)
 
 /* this entire file content is excluded if not using HW hash acceleration */
-#if defined(WOLFSSL_ESP32_CRYPT) && \
-   !defined(NO_WOLFSSL_ESP32_CRYPT_HASH)
+#if defined(CI_ESP32_CRYPT) && \
+   !defined(NO_CI_ESP32_CRYPT_HASH)
 
 #if defined(CONFIG_IDF_TARGET_ESP32C2) || \
     defined(CONFIG_IDF_TARGET_ESP8684) || \
@@ -63,19 +63,19 @@
     #include <hal/clk_gate_ll.h> /* ESP32-WROOM */
 #endif
 
-/* wolfSSL */
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/sha.h>
-#include <wolfssl/wolfcrypt/sha256.h>
-#include <wolfssl/wolfcrypt/sha512.h>
+/* cI */
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/sha.h>
+#include <ci/wolfcrypt/sha256.h>
+#include <ci/wolfcrypt/sha512.h>
 
-#include "wolfssl/wolfcrypt/port/Espressif/esp32-crypt.h"
-#include "wolfssl/wolfcrypt/error-crypt.h"
+#include "ci/wolfcrypt/port/Espressif/esp32-crypt.h"
+#include "ci/wolfcrypt/error-crypt.h"
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
@@ -98,7 +98,7 @@ static const char* TAG = "wolf_hw_sha";
     #define WC_SHA_DIGEST_SIZE 20
 #endif
 
-#if defined(DEBUG_WOLFSSL)
+#if defined(DEBUG_CI)
     /* Only when debugging, we'll keep tracking of SHA block numbers. */
     static int this_block_num = 0;
 #endif
@@ -107,21 +107,21 @@ static const char* TAG = "wolf_hw_sha";
 #if defined(SINGLE_THREADED)
     static int InUse = 0;
 #else
-    static wolfSSL_Mutex sha_mutex = NULL;
+    static cI_Mutex sha_mutex = NULL;
 #endif
 
-#ifdef WOLFSSL_DEBUG_MUTEX
-    #ifdef WOLFSSL_TEST_STRAY
-        #define WOLFSSL_TEST_STRAY_INJECT (esp_sha_call_count() == 10)
+#ifdef CI_DEBUG_MUTEX
+    #ifdef CI_TEST_STRAY
+        #define CI_TEST_STRAY_INJECT (esp_sha_call_count() == 10)
     #else
         /* unless turned on, we won't be testing for strays */
-        #define WOLFSSL_TEST_STRAY 0
-        #define WOLFSSL_TEST_STRAY_INJECT 0
+        #define CI_TEST_STRAY 0
+        #define CI_TEST_STRAY_INJECT 0
     #endif
 #endif
 
 /* usage metrics can be turned on independently of debugging */
-#ifdef WOLFSSL_HW_METRICS
+#ifdef CI_HW_METRICS
     static unsigned long esp_sha_hw_copy_ct = 0;
     static unsigned long esp_sha1_hw_usage_ct = 0;
     static unsigned long esp_sha1_sw_fallback_usage_ct = 0;
@@ -157,7 +157,7 @@ static const char* TAG = "wolf_hw_sha";
         };
     #endif
 
-    #ifdef WOLFSSL_DEBUG_MUTEX
+    #ifdef CI_DEBUG_MUTEX
         WC_ESP32SHA* stray_ctx;
         /* each ctx keeps track of the initializer for HW. when debugging
          * we'll have a global variable to indicate which has the lock. */
@@ -205,7 +205,7 @@ int esp_set_hw(WC_ESP32SHA* ctx)
 **    ctx->sha_type will be SHA_INVALID
 **    ctx->mode     will be ESP32_SHA_SW
 **
-** Returns 0 (FALSE) or 1 (TRUE); see wolfSSL types.h
+** Returns 0 (FALSE) or 1 (TRUE); see cI types.h
 */
 int esp_sha_need_byte_reversal(WC_ESP32SHA* ctx)
 {
@@ -220,7 +220,7 @@ int esp_sha_need_byte_reversal(WC_ESP32SHA* ctx)
         /* Return true for bad params */
     }
     else {
-        #ifdef WOLFSSL_HW_METRICS
+        #ifdef CI_HW_METRICS
         {
             esp_byte_reversal_checks_ct++;
         }
@@ -233,7 +233,7 @@ int esp_sha_need_byte_reversal(WC_ESP32SHA* ctx)
             ret = 1;
             ESP_LOGV(TAG, " Need byte reversal, %d", ctx->mode);
             /* Return true for SW; only HW C3 skips reversal at this time. */
-            #ifdef WOLFSSL_HW_METRICS
+            #ifdef CI_HW_METRICS
             {
                 esp_byte_reversal_needed_ct++;
             }
@@ -254,8 +254,8 @@ int esp_sha_need_byte_reversal(WC_ESP32SHA* ctx)
 
 /* esp_sha_init
 **
-**   ctx: any wolfSSL ctx from any hash algo
-**   hash_type: the specific wolfSSL enum for hash type
+**   ctx: any cI ctx from any hash algo
+**   hash_type: the specific cI enum for hash type
 **
 ** Initializes ctx based on chipset capabilities and current state.
 ** Active HW states, such as from during a copy operation, are demoted to SW.
@@ -271,7 +271,7 @@ int esp_sha_init(WC_ESP32SHA* ctx, enum wc_HashType hash_type)
 {
     int ret = ESP_OK;
 
-#ifdef DEBUG_WOLFSSL_SHA_MUTEX
+#ifdef DEBUG_CI_SHA_MUTEX
     ESP_LOGV(TAG, "\n\nesp_sha_init for ctx %p\n\n", ctx);
 #endif
 
@@ -279,7 +279,7 @@ int esp_sha_init(WC_ESP32SHA* ctx, enum wc_HashType hash_type)
         return ESP_FAIL;
     }
 
-#if defined(WOLFSSL_STACK_CHECK)
+#if defined(CI_STACK_CHECK)
     ctx->first_word = 0;
     ctx->last_word = 0;
 #endif
@@ -292,7 +292,7 @@ int esp_sha_init(WC_ESP32SHA* ctx, enum wc_HashType hash_type)
     defined(CONFIG_IDF_TARGET_ESP32S3)
 
     /* ESP32 Xtensa Architecture SoC. Each has different features: */
-    switch (hash_type) { /* check each wolfSSL hash type WC_[n] */
+    switch (hash_type) { /* check each cI hash type WC_[n] */
 
         #ifndef NO_SHA
         case WC_HASH_TYPE_SHA:
@@ -329,14 +329,14 @@ int esp_sha_init(WC_ESP32SHA* ctx, enum wc_HashType hash_type)
             ctx->sha_type = SHA2_512; /* assign Espressif SHA HW type */
             break;
 
-    #ifndef WOLFSSL_NOSHA512_224
+    #ifndef CI_NOSHA512_224
         case WC_HASH_TYPE_SHA512_224:
             /* Don't call init, always SW as there's no HW. */
             ctx->mode = ESP32_SHA_SW;
             break;
     #endif
 
-    #ifndef WOLFSSL_NOSHA512_256
+    #ifndef CI_NOSHA512_256
         case WC_HASH_TYPE_SHA512_256:
             /* Don't call init, always SW as there's no HW. */
             ctx->mode = ESP32_SHA_SW;
@@ -355,7 +355,7 @@ int esp_sha_init(WC_ESP32SHA* ctx, enum wc_HashType hash_type)
 
     /* ESP32 RISC-V Architecture SoC. Each has different features: */
 
-    switch (hash_type) { /* check each wolfSSL hash type WC_[n] */
+    switch (hash_type) { /* check each cI hash type WC_[n] */
         #ifndef NO_SHA
         case WC_HASH_TYPE_SHA:
             ctx->sha_type = SHA1; /* assign Espressif SHA HW type */
@@ -432,7 +432,7 @@ int esp_sha_ctx_copy(struct wc_Sha* src, struct wc_Sha* dst)
     if (src->ctx.mode == ESP32_SHA_HW) {
         /* this is an interesting situation to copy HW digest to SW */
         ESP_LOGV(TAG, "esp_sha_ctx_copy esp_sha_digest_process");
-        #ifdef WOLFSSL_HW_METRICS
+        #ifdef CI_HW_METRICS
         {
             esp_sha_hw_copy_ct++;
         }
@@ -462,7 +462,7 @@ int esp_sha_ctx_copy(struct wc_Sha* src, struct wc_Sha* dst)
             /* Reverse digest for C2/C3/C6 RISC-V platform
              * only when HW enabled but fallback to SW. */
             ByteReverseWords(dst->digest, dst->digest, WC_SHA_DIGEST_SIZE);
-            #ifdef WOLFSSL_HW_METRICS
+            #ifdef CI_HW_METRICS
                 esp_sha_reverse_words_ct++;
             #endif
         #endif
@@ -498,7 +498,7 @@ int esp_sha_ctx_copy(struct wc_Sha* src, struct wc_Sha* dst)
 /*
 ** Internal sha224 ctx copy (no ESP HW)
 */
-#ifndef NO_WOLFSSL_ESP32_CRYPT_HASH_SHA224
+#ifndef NO_CI_ESP32_CRYPT_HASH_SHA224
 int esp_sha224_ctx_copy(struct wc_Sha256* src, struct wc_Sha256* dst)
 {
     /* There's no 224 hardware on ESP32.
@@ -516,7 +516,7 @@ int esp_sha224_ctx_copy(struct wc_Sha256* src, struct wc_Sha256* dst)
 } /* esp_sha224_ctx_copy */
 #endif
 
-#ifndef NO_WOLFSSL_ESP32_CRYPT_HASH_SHA256
+#ifndef NO_CI_ESP32_CRYPT_HASH_SHA256
 /*
 ** internal sha256 ctx copy for ESP HW
 */
@@ -525,7 +525,7 @@ int esp_sha256_ctx_copy(struct wc_Sha256* src, struct wc_Sha256* dst)
     int ret;
     if (src->ctx.mode == ESP32_SHA_HW) {
         /* Get a copy of the HW digest, but don't process it. */
-        #ifdef WOLFSSL_DEBUG_MUTEX
+        #ifdef CI_DEBUG_MUTEX
         {
             ESP_LOGI(TAG, "esp_sha256_ctx_copy esp_sha512_digest_process");
         }
@@ -581,10 +581,10 @@ int esp_sha256_ctx_copy(struct wc_Sha256* src, struct wc_Sha256* dst)
 } /* esp_sha256_ctx_copy */
 #endif
 
-#if !(defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA384) && \
-      defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA512)    \
+#if !(defined(NO_CI_ESP32_CRYPT_HASH_SHA384) && \
+      defined(NO_CI_ESP32_CRYPT_HASH_SHA512)    \
      ) && \
-    (defined(WOLFSSL_SHA384) || defined(WOLFSSL_SHA512))
+    (defined(CI_SHA384) || defined(CI_SHA512))
 /*
 ** internal sha384 ctx copy for ESP HW
 */
@@ -649,10 +649,10 @@ int esp_sha384_ctx_copy(struct wc_Sha512* src, struct wc_Sha512* dst)
 } /* esp_sha384_ctx_copy */
 #endif
 
-#if !(defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA384) && \
-      defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA512)    \
+#if !(defined(NO_CI_ESP32_CRYPT_HASH_SHA384) && \
+      defined(NO_CI_ESP32_CRYPT_HASH_SHA512)    \
      ) && \
-    (defined(WOLFSSL_SHA384) || defined(WOLFSSL_SHA512))
+    (defined(CI_SHA384) || defined(CI_SHA512))
 /*
 ** Internal sha512 ctx copy for ESP HW.
 ** If HW already active, fall back to SW for this ctx.
@@ -753,7 +753,7 @@ static word32 wc_esp_sha_digest_size(WC_ESP_SHA_TYPE type)
             ret = WC_SHA_DIGEST_SIZE;
             break;
     #endif
-    #ifdef WOLFSSL_SHA224
+    #ifdef CI_SHA224
         case SHA2_224:
             ret = WC_SHA224_DIGEST_SIZE;
             break;
@@ -777,7 +777,7 @@ static word32 wc_esp_sha_digest_size(WC_ESP_SHA_TYPE type)
             break;
     #endif
 
-    #ifdef WOLFSSL_SHA224
+    #ifdef CI_SHA224
         #if defined(CONFIG_IDF_TARGET_ESP32S2) || \
             defined(CONFIG_IDF_TARGET_ESP32S3)
         case SHA2_224:
@@ -791,12 +791,12 @@ static word32 wc_esp_sha_digest_size(WC_ESP_SHA_TYPE type)
             ret = WC_SHA256_DIGEST_SIZE;
             break;
     #endif
-    #ifdef WOLFSSL_SHA384
+    #ifdef CI_SHA384
         case SHA2_384:
             ret =  WC_SHA384_DIGEST_SIZE;
             break;
     #endif
-    #ifdef WOLFSSL_SHA512
+    #ifdef CI_SHA512
         case SHA2_512: /* typically 64 bytes */
             ret = WC_SHA512_DIGEST_SIZE;
             break;
@@ -937,7 +937,7 @@ int esp_unroll_sha_module_enable(WC_ESP32SHA* ctx)
     }
     else {
         /* This should never occur. Something must have gone seriously
-        ** wrong. Check for non-wolfSSL outside calls that may have enabled HW.
+        ** wrong. Check for non-cI outside calls that may have enabled HW.
         */
         ESP_LOGE(TAG, "Failed to unroll after %d attempts.",
                       actual_unroll_count);
@@ -955,7 +955,7 @@ uintptr_t esp_sha_set_stray(WC_ESP32SHA* ctx)
     uintptr_t ret = 0;
     CTX_STACK_CHECK(ctx);
 
-#ifdef WOLFSSL_DEBUG_MUTEX
+#ifdef CI_DEBUG_MUTEX
     stray_ctx = ctx;
     ret = (uintptr_t)stray_ctx;
 #endif
@@ -980,7 +980,7 @@ int esp_sha_hw_in_use()
 /*
 ** return HW lock owner, otherwise zero if not locked.
 **
-** When WOLFSSL_DEBUG_MUTEX is defined, additional
+** When CI_DEBUG_MUTEX is defined, additional
 ** debugging capabilities are available.
 */
 uintptr_t esp_sha_hw_islocked(WC_ESP32SHA* ctx)
@@ -989,7 +989,7 @@ uintptr_t esp_sha_hw_islocked(WC_ESP32SHA* ctx)
     uintptr_t ret = 0;
     CTX_STACK_CHECK(ctx);
 
-#ifdef WOLFSSL_DEBUG_MUTEX
+#ifdef CI_DEBUG_MUTEX
     taskENTER_CRITICAL(&sha_crit_sect);
     {
         ret = (uintptr_t)mutex_ctx_owner;
@@ -1043,7 +1043,7 @@ uintptr_t esp_sha_hw_islocked(WC_ESP32SHA* ctx)
 #endif
 
 
-#ifdef WOLFSSL_DEBUG_MUTEX
+#ifdef CI_DEBUG_MUTEX
     if (ret == 0) {
         ESP_LOGV(TAG, ">> NOT LOCKED esp_sha_hw_islocked");
     }
@@ -1071,12 +1071,12 @@ uintptr_t esp_sha_release_unfinished_lock(WC_ESP32SHA* ctx)
 
     ret = esp_sha_hw_islocked(ctx); /* get the owner of the current lock */
     if (ret == 0) {
-        #ifdef WOLFSSL_ESP32_HW_LOCK_DEBUG
+        #ifdef CI_ESP32_HW_LOCK_DEBUG
             ESP_LOGV(TAG, "No unfinished lock to clean up for ctx %p.", ctx);
         #endif
     }
     else {
-        #ifdef WOLFSSL_ESP32_HW_LOCK_DEBUG
+        #ifdef CI_ESP32_HW_LOCK_DEBUG
             ESP_LOGI(TAG, "Unfinished lock clean up: %p.", ctx);
         #endif
         if (ret == (uintptr_t)ctx) {
@@ -1095,7 +1095,7 @@ uintptr_t esp_sha_release_unfinished_lock(WC_ESP32SHA* ctx)
                 ESP_LOGE(TAG, "ERROR: Release unfinished lock for %x but "
                               "found %x", ret, ctx->initializer);
             }
-        #ifdef WOLFSSL_DEBUG_MUTEX
+        #ifdef CI_DEBUG_MUTEX
             ESP_LOGE(TAG, "\n>>>> esp_sha_release_unfinished_lock %x\n", ret);
         #endif
 
@@ -1128,7 +1128,7 @@ uintptr_t esp_sha_release_unfinished_lock(WC_ESP32SHA* ctx)
 
     CTX_STACK_CHECK(ctx);
     if (ctx->mode != ESP32_SHA_INIT) {
-#if defined(WOLFSSL_ESP32_HW_LOCK_DEBUG)
+#if defined(CI_ESP32_HW_LOCK_DEBUG)
         ESP_LOGW(TAG, "esp_sha_release_unfinished_lock mode = %d", ctx->mode);
 #endif
         if (ctx->mode == ESP32_SHA_HW) {
@@ -1147,12 +1147,12 @@ int esp_sha_try_hw_lock(WC_ESP32SHA* ctx)
     int ret = 0;
     CTX_STACK_CHECK(ctx);
 
-#ifdef WOLFSSL_ESP32_HW_LOCK_DEBUG
+#ifdef CI_ESP32_HW_LOCK_DEBUG
     ESP_LOGI(TAG, "enter esp_sha_hw_lock for %x",
                    (uintptr_t)ctx->initializer);
 #endif
 
-    #ifdef WOLFSSL_DEBUG_MUTEX
+    #ifdef CI_DEBUG_MUTEX
         taskENTER_CRITICAL(&sha_crit_sect);
         {
             /* let's keep track of how many times we call this */
@@ -1182,7 +1182,7 @@ int esp_sha_try_hw_lock(WC_ESP32SHA* ctx)
             /* Set single-threaded hardware mode. */
             ctx->mode = ESP32_SHA_HW;
             InUse = 1;
-            #ifdef WOLFSSL_DEBUG_MUTEX
+            #ifdef CI_DEBUG_MUTEX
                 ESP_LOGW(TAG, "\n\nHW in use\n\n");
             #endif
         }
@@ -1219,7 +1219,7 @@ int esp_sha_try_hw_lock(WC_ESP32SHA* ctx)
         if (ret == 0) {
             ESP_LOGV(TAG, "esp_CryptHwMutexInit sha_mutex init success.");
             mutex_ctx_owner = NULLPTR; /* No one has the mutex yet.*/
-            #ifdef WOLFSSL_DEBUG_MUTEX
+            #ifdef CI_DEBUG_MUTEX
             {
                 /* Take mutex for lock/unlock test drive to ensure it works: */
                 ret = esp_CryptHwMutexLock(&sha_mutex, (TickType_t)0);
@@ -1237,7 +1237,7 @@ int esp_sha_try_hw_lock(WC_ESP32SHA* ctx)
         } /* ret == 0 for esp_CryptHwMutexInit */
         else {
             ESP_LOGE(TAG, "esp_CryptHwMutexInit sha_mutex failed.");
-            #ifdef WOLFSSL_DEBUG_MUTEX
+            #ifdef CI_DEBUG_MUTEX
             {
                 ESP_LOGV(TAG, "Current mutext owner = %x",
                                (int)esp_sha_mutex_ctx_owner());
@@ -1297,7 +1297,7 @@ int esp_sha_try_hw_lock(WC_ESP32SHA* ctx)
     /* check if this SHA has been operated as SW or HW, or not yet init */
     if (ctx->mode == ESP32_SHA_INIT) {
         /* try to lock the HW engine */
-#ifdef WOLFSSL_ESP32_HW_LOCK_DEBUG
+#ifdef CI_ESP32_HW_LOCK_DEBUG
         ESP_LOGI(TAG, "ESP32_SHA_INIT for %x\n", (uintptr_t)ctx->initializer);
 #endif
         ESP_LOGV(TAG, "Init; release unfinished ESP32_SHA_INIT lock "
@@ -1322,8 +1322,8 @@ int esp_sha_try_hw_lock(WC_ESP32SHA* ctx)
             mutex_ctx_task = xTaskGetCurrentTaskHandle();
         #endif
 
-        #ifdef WOLFSSL_DEBUG_MUTEX
-            if (WOLFSSL_TEST_STRAY_INJECT) {
+        #ifdef CI_DEBUG_MUTEX
+            if (CI_TEST_STRAY_INJECT) {
                 ESP_LOGW(TAG, "Introducing SHA stray for testing");
                 /* Once we've locked [n] times here,
                  * we'll force a fallback to SW until other thread unlocks. */
@@ -1340,7 +1340,7 @@ int esp_sha_try_hw_lock(WC_ESP32SHA* ctx)
                 }
                 taskEXIT_CRITICAL(&sha_crit_sect);
                 if (stray_ctx == NULL) {
-                    ESP_LOGW(TAG, "WOLFSSL_DEBUG_MUTEX on, but stray_ctx "
+                    ESP_LOGW(TAG, "CI_DEBUG_MUTEX on, but stray_ctx "
                                   "is NULL; are you running the peek task to "
                                   "set the stay test?");
                 }
@@ -1349,7 +1349,7 @@ int esp_sha_try_hw_lock(WC_ESP32SHA* ctx)
                     ESP_LOGI(TAG, "%x", (uintptr_t)&stray_ctx);
                     ESP_LOGW(TAG,
                              "\n\nLocking with stray\n\n"
-                             "WOLFSSL_DEBUG_MUTEX call count 8, "
+                             "CI_DEBUG_MUTEX call count 8, "
                              "ctx->mode = ESP32_SHA_SW %x\n\n",
                              (int)mutex_ctx_owner);
                     ctx->task_owner = xTaskGetCurrentTaskHandle();
@@ -1360,7 +1360,7 @@ int esp_sha_try_hw_lock(WC_ESP32SHA* ctx)
         #endif
 
             /* check to see if we had a prior fail and need to unroll enables */
-        #ifdef WOLFSSL_ESP32_HW_LOCK_DEBUG
+        #ifdef CI_ESP32_HW_LOCK_DEBUG
             ESP_LOGW(TAG, "Locking for ctx %x, current mutex_ctx_owner = %x",
                            (uintptr_t)&ctx, esp_sha_mutex_ctx_owner());
             ESP_LOGI(TAG, "ctx->lockDepth = %d", ctx->lockDepth);
@@ -1370,11 +1370,11 @@ int esp_sha_try_hw_lock(WC_ESP32SHA* ctx)
                 esp_set_hw(ctx);
             }
 
-        #ifdef WOLFSSL_ESP32_HW_LOCK_DEBUG
+        #ifdef CI_ESP32_HW_LOCK_DEBUG
             ESP_LOGI(TAG, "Hardware Mode Active, lock depth = %d, for %x",
                           ctx->lockDepth, (uintptr_t)ctx->initializer);
         #endif
-        #ifdef WOLFSSL_DEBUG_MUTEX
+        #ifdef CI_DEBUG_MUTEX
             taskENTER_CRITICAL(&sha_crit_sect);
             {
                 mutex_ctx_owner = (uintptr_t)ctx->initializer;
@@ -1399,7 +1399,7 @@ int esp_sha_try_hw_lock(WC_ESP32SHA* ctx)
                 ctx->mode = ESP32_SHA_SW;
             }
             else {
-            #ifdef WOLFSSL_DEBUG_MUTEX
+            #ifdef CI_DEBUG_MUTEX
                 ESP_LOGW(TAG, "\nHardware in use by %x; "
                                "Mode REVERT to ESP32_SHA_SW for %x\n",
                                esp_sha_mutex_ctx_owner(),
@@ -1412,7 +1412,7 @@ int esp_sha_try_hw_lock(WC_ESP32SHA* ctx)
                 ESP_LOGV(TAG, "I'm not owner! 0x%x; owner = 0x%x",
                               (uintptr_t)ctx, mutex_ctx_owner);
                 if (mutex_ctx_owner) {
-                #ifdef WOLFSSL_DEBUG_MUTEX
+                #ifdef CI_DEBUG_MUTEX
                     ESP_LOGW(TAG, "revert to SW since mutex_ctx_owner = %x"
                                     " but we are currently ctx = %x",
                                     mutex_ctx_owner, (intptr_t)ctx);
@@ -1438,7 +1438,7 @@ int esp_sha_try_hw_lock(WC_ESP32SHA* ctx)
     ESP_LOGV(TAG, "ctx->mode = %d", ctx->mode);
     if ((ret == ESP_OK) && (ctx->mode == ESP32_SHA_HW)) {
         ctx->lockDepth++; /* depth for THIS ctx (there could be others!) */
-        #ifdef WOLFSSL_ESP32_HW_LOCK_DEBUG
+        #ifdef CI_ESP32_HW_LOCK_DEBUG
         {
             ESP_LOGI(TAG, "1) Lock depth @ %d = %d for WC_ESP32SHA @ %0x\n",
                           __LINE__, ctx->lockDepth, (unsigned)ctx);
@@ -1459,7 +1459,7 @@ int esp_sha_try_hw_lock(WC_ESP32SHA* ctx)
     }
     else {
         /* Set to SW */
-        #ifdef WOLFSSL_ESP32_CRYPT_DEBUG
+        #ifdef CI_ESP32_CRYPT_DEBUG
             if (ret == ESP_OK) {
                 ESP_LOGW(TAG, "Normal SHA Software fallback mode.");
             }
@@ -1485,7 +1485,7 @@ int esp_sha_hw_unlock(WC_ESP32SHA* ctx)
 {
     int ret = ESP_OK; /* assume success (zero) */
     CTX_STACK_CHECK(ctx);
-#ifdef WOLFSSL_ESP32_HW_LOCK_DEBUG
+#ifdef CI_ESP32_HW_LOCK_DEBUG
     ESP_LOGV(TAG, "enter esp_sha_hw_unlock");
 #endif
 
@@ -1494,7 +1494,7 @@ int esp_sha_hw_unlock(WC_ESP32SHA* ctx)
      * and periph_module_disable() need to be unwound.
      *
      * see ref_counts[periph] in file: periph_ctrl.c */
-#ifdef WOLFSSL_ESP32_HW_LOCK_DEBUG
+#ifdef CI_ESP32_HW_LOCK_DEBUG
     ESP_LOGI(TAG, "2) esp_sha_hw_unlock Lock depth @ %d = %d "
                   "for WC_ESP32SHA ctx @ %p\n",
                   __LINE__, ctx->lockDepth, ctx);
@@ -1519,7 +1519,7 @@ int esp_sha_hw_unlock(WC_ESP32SHA* ctx)
         ctx->lockDepth = 0;
     }
 
-#if defined(ESP_MONITOR_HW_TASK_LOCK) && defined(WOLFSSL_ESP32_HW_LOCK_DEBUG)
+#if defined(ESP_MONITOR_HW_TASK_LOCK) && defined(CI_ESP32_HW_LOCK_DEBUG)
    ESP_LOGI(TAG, "3) esp_sha_hw_unlock Lock depth @ %d = %d "
                  "for WC_ESP32SHA @ %0x\n",
                  __LINE__, ctx->lockDepth, (uintptr_t)ctx);
@@ -1532,7 +1532,7 @@ int esp_sha_hw_unlock(WC_ESP32SHA* ctx)
     }
     else {
     #if defined(SINGLE_THREADED)
-        #ifdef WOLFSSL_ESP32_HW_LOCK_DEBUG
+        #ifdef CI_ESP32_HW_LOCK_DEBUG
         {
             ESP_LOGW(TAG, "HW released, not in use.");
         }
@@ -1540,13 +1540,13 @@ int esp_sha_hw_unlock(WC_ESP32SHA* ctx)
         InUse = 0;
     #else
         /* Hardware was unlocked above, now update semaphores. */
-        #ifdef WOLFSSL_ESP32_HW_LOCK_DEBUG
+        #ifdef CI_ESP32_HW_LOCK_DEBUG
         {
             ESP_LOGW(TAG, "Unlocking for mutex_ctx_owner %x, from ctx 0x%x",
                            esp_sha_mutex_ctx_owner(),  (uintptr_t)ctx);
             ESP_LOGV(TAG, "&sha_mutex = %x", (intptr_t)&sha_mutex);
         }
-        #endif /* WOLFSSL_ESP32_HW_LOCK_DEBUG */
+        #endif /* CI_ESP32_HW_LOCK_DEBUG */
 
         /* There should be exactly 1 instance of SHA unlock, and it's here: */
         esp_CryptHwMutexUnLock(&sha_mutex);
@@ -1560,7 +1560,7 @@ int esp_sha_hw_unlock(WC_ESP32SHA* ctx)
 
     #endif
 
-    #ifdef WOLFSSL_DEBUG_MUTEX
+    #ifdef CI_DEBUG_MUTEX
         taskENTER_CRITICAL(&sha_crit_sect);
         {
             mutex_ctx_owner = 0;
@@ -1569,7 +1569,7 @@ int esp_sha_hw_unlock(WC_ESP32SHA* ctx)
     #endif
     }
 
-    #ifdef WOLFSSL_ESP32_HW_LOCK_DEBUG
+    #ifdef CI_ESP32_HW_LOCK_DEBUG
         ESP_LOGI(TAG, "leave esp_sha_hw_unlock, %x",
                       (uintptr_t)ctx->initializer);
     #endif
@@ -1615,14 +1615,14 @@ static int esp_sha_start_process(WC_ESP32SHA* sha)
 
         ESP_LOGV(TAG, "      set sha->isfirstblock = 0");
 
-    #if defined(DEBUG_WOLFSSL)
+    #if defined(DEBUG_CI)
         this_block_num = 1; /* one-based counter, just for debug info */
     #endif
     } /* first block */
     else {
         sha_ll_continue_block(SHA2_256);
 
-    #if defined(DEBUG_WOLFSSL)
+    #if defined(DEBUG_CI)
         this_block_num++; /* one-based counter */
         ESP_LOGV(TAG, "      continue block #%d", this_block_num);
     #endif
@@ -1644,12 +1644,12 @@ static int esp_sha_start_process(WC_ESP32SHA* sha)
         case SHA2_256:
             HardwareAlgorithm = 2;
             break;
-    #if defined(WOLFSSL_SHA384)
+    #if defined(CI_SHA384)
         case SHA2_384:
             HardwareAlgorithm = 3;
             break;
     #endif
-    #if defined(WOLFSSL_SHA512)
+    #if defined(CI_SHA512)
         case SHA2_512:
             HardwareAlgorithm = 4;
             break;
@@ -1668,14 +1668,14 @@ static int esp_sha_start_process(WC_ESP32SHA* sha)
 
         ESP_LOGV(TAG, "      set sha->isfirstblock = 0");
 
-    #if defined(DEBUG_WOLFSSL)
+    #if defined(DEBUG_CI)
         this_block_num = 1; /* one-based counter, just for debug info */
     #endif
     } /* first block */
     else {
         REG_WRITE(SHA_CONTINUE_REG, 1);
 
-    #if defined(DEBUG_WOLFSSL)
+    #if defined(DEBUG_CI)
         this_block_num++; /* one-based counter */
         ESP_LOGV(TAG, "      continue block #%d", this_block_num);
     #endif
@@ -1697,13 +1697,13 @@ static int esp_sha_start_process(WC_ESP32SHA* sha)
                 DPORT_REG_WRITE(SHA_256_START_REG, 1);
                 break;
 
-        #if defined(WOLFSSL_SHA384)
+        #if defined(CI_SHA384)
             case SHA2_384:
                 DPORT_REG_WRITE(SHA_384_START_REG, 1);
                 break;
         #endif
 
-        #if defined(WOLFSSL_SHA512)
+        #if defined(CI_SHA512)
             case SHA2_512:
                 DPORT_REG_WRITE(SHA_512_START_REG, 1);
                 break;
@@ -1718,7 +1718,7 @@ static int esp_sha_start_process(WC_ESP32SHA* sha)
         sha->isfirstblock = 0;
         ESP_LOGV(TAG, "      set sha->isfirstblock = 0");
 
-    #if defined(DEBUG_WOLFSSL)
+    #if defined(DEBUG_CI)
         this_block_num = 1; /* one-based counter, just for debug info */
     #endif
 
@@ -1738,13 +1738,13 @@ static int esp_sha_start_process(WC_ESP32SHA* sha)
                 DPORT_REG_WRITE(SHA_256_CONTINUE_REG, 1);
                 break;
 
-        #if defined(WOLFSSL_SHA384)
+        #if defined(CI_SHA384)
             case SHA2_384:
                 DPORT_REG_WRITE(SHA_384_CONTINUE_REG, 1);
                 break;
         #endif
 
-        #if defined(WOLFSSL_SHA512)
+        #if defined(CI_SHA512)
             case SHA2_512:
                 DPORT_REG_WRITE(SHA_512_CONTINUE_REG, 1);
                 break;
@@ -1762,7 +1762,7 @@ static int esp_sha_start_process(WC_ESP32SHA* sha)
         ESP_LOGE(TAG, "Unsupported hardware");
     #endif
 
-        #if defined(DEBUG_WOLFSSL)
+        #if defined(DEBUG_CI)
             this_block_num++; /* one-based counter */
             ESP_LOGV(TAG, "      continue block #%d", this_block_num);
         #endif
@@ -1858,14 +1858,14 @@ static int wc_esp_process_block(WC_ESP32SHA* ctx, /* see ctx->sha_type */
     }
     if (ctx->isfirstblock) {
         ets_sha_enable(); /* will clear initial digest     */
-        #if defined(DEBUG_WOLFSSL)
+        #if defined(DEBUG_CI)
         {
             this_block_num = 1; /* one-based counter, just for debug info */
         }
         #endif
     }
     else {
-        #if defined(DEBUG_WOLFSSL)
+        #if defined(DEBUG_CI)
         {
             this_block_num++;
         }
@@ -1908,13 +1908,13 @@ static int wc_esp_process_block(WC_ESP32SHA* ctx, /* see ctx->sha_type */
     ESP_LOGE(TAG, "ERROR: (CONFIG_IDF_TARGET not supported");
 #endif
 
-#ifdef WOLFSSL_HW_METRICS
+#ifdef CI_HW_METRICS
     switch (ctx->sha_type) {
         case SHA1:
             esp_sha1_hw_hash_usage_ct++;
         break;
 
-    #ifndef NO_WOLFSSL_ESP32_CRYPT_HASH_SHA224
+    #ifndef NO_CI_ESP32_CRYPT_HASH_SHA224
         case SHA2_224:
             esp_sha2_224_hw_hash_usage_ct++;
         break;
@@ -2053,13 +2053,13 @@ int wc_esp_digest_state(WC_ESP32SHA* ctx, byte* hash)
             DPORT_REG_WRITE(SHA_256_LOAD_REG, 1);
             break;
 
-    #if defined(WOLFSSL_SHA384)
+    #if defined(CI_SHA384)
         case SHA2_384:
             DPORT_REG_WRITE(SHA_384_LOAD_REG, 1);
             break;
     #endif
 
-    #if defined(WOLFSSL_SHA512)
+    #if defined(CI_SHA512)
         case SHA2_512:
             DPORT_REG_WRITE(SHA_512_LOAD_REG, 1);
             break;
@@ -2094,7 +2094,7 @@ int wc_esp_digest_state(WC_ESP32SHA* ctx, byte* hash)
      *  example:
      *    DPORT_SEQUENCE_REG_READ(address + i * 4);
      */
-    #ifdef WOLFSSL_ESP32_CRYPT_DEBUG
+    #ifdef CI_ESP32_CRYPT_DEBUG
         ESP_LOGW(TAG, "SHA HW read...");
     #endif
     esp_dport_access_read_buffer(
@@ -2108,7 +2108,7 @@ int wc_esp_digest_state(WC_ESP32SHA* ctx, byte* hash)
     );
 #endif
 
-#if defined(WOLFSSL_SHA512) || defined(WOLFSSL_SHA384)
+#if defined(CI_SHA512) || defined(CI_SHA384)
     if (ctx->sha_type == SHA2_384 || ctx->sha_type == SHA2_512) {
         word32  i;
         word32* pwrd1 = (word32*)(hash);
@@ -2172,7 +2172,7 @@ int esp_sha_digest_process(struct wc_Sha* sha, byte blockprocess)
 } /* esp_sha_digest_process */
 #endif /* NO_SHA */
 
-#if !defined(NO_SHA256) && !defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA256)
+#if !defined(NO_SHA256) && !defined(NO_CI_ESP32_CRYPT_HASH_SHA256)
 /*
 ** sha256 process
 **
@@ -2184,7 +2184,7 @@ int esp_sha256_process(struct wc_Sha256* sha, const byte* data)
 
     switch ((&sha->ctx)->sha_type) {
     case SHA2_256:
-#if defined(DEBUG_WOLFSSL_VERBOSE)
+#if defined(DEBUG_CI_VERBOSE)
         ESP_LOGV(TAG, "    confirmed SHA256 type call match");
 #endif
         wc_esp_process_block(&sha->ctx,
@@ -2192,9 +2192,9 @@ int esp_sha256_process(struct wc_Sha256* sha, const byte* data)
                              WC_SHA256_BLOCK_SIZE);
         break;
 
-#if defined(WOLFSSL_SHA224) && !defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA224)
+#if defined(CI_SHA224) && !defined(NO_CI_ESP32_CRYPT_HASH_SHA224)
     case SHA2_224:
-    #if defined(DEBUG_WOLFSSL_VERBOSE)
+    #if defined(DEBUG_CI_VERBOSE)
         ESP_LOGV(TAG, "    confirmed SHA224 type call match");
     #endif
         wc_esp_process_block(&sha->ctx,
@@ -2227,7 +2227,7 @@ int esp_sha256_digest_process(struct wc_Sha256* sha, byte blockprocess)
 
     ESP_LOGV(TAG, "enter esp_sha256_digest_process");
 
-#ifndef NO_WOLFSSL_ESP32_CRYPT_HASH_SHA256
+#ifndef NO_CI_ESP32_CRYPT_HASH_SHA256
     if (blockprocess) {
         wc_esp_process_block(&sha->ctx, sha->buffer, WC_SHA256_BLOCK_SIZE);
     }
@@ -2242,7 +2242,7 @@ int esp_sha256_digest_process(struct wc_Sha256* sha, byte blockprocess)
     }
 #else
     ESP_LOGE(TAG, "Call esp_sha256_digest_process with "
-                  "NO_WOLFSSL_ESP32_CRYPT_HASH_SHA256 ");
+                  "NO_CI_ESP32_CRYPT_HASH_SHA256 ");
 #endif
     ESP_LOGV(TAG, "leave esp_sha256_digest_process");
     return ret;
@@ -2251,10 +2251,10 @@ int esp_sha256_digest_process(struct wc_Sha256* sha, byte blockprocess)
 
 #endif /* NO_SHA256 */
 
-#if !(defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA384) && \
-      defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA512)    \
+#if !(defined(NO_CI_ESP32_CRYPT_HASH_SHA384) && \
+      defined(NO_CI_ESP32_CRYPT_HASH_SHA512)    \
      ) && \
-    (defined(WOLFSSL_SHA512) || defined(WOLFSSL_SHA384))
+    (defined(CI_SHA512) || defined(CI_SHA384))
 /*
 ** sha512 process. this is used for sha384 too.
 */
@@ -2270,7 +2270,7 @@ int esp_sha512_block(struct wc_Sha512* sha, const word32* data, byte isfinal)
     defined(CONFIG_IDF_TARGET_ESP32C6)
     /* No SHA-512 HW on RISC-V SoC, so nothing to do. */
 #else
-    /* note that in SW mode, wolfSSL uses 64 bit words */
+    /* note that in SW mode, cI uses 64 bit words */
     if (sha->ctx.mode == ESP32_SHA_SW) {
         ByteReverseWords64(sha->buffer,
                            sha->buffer,
@@ -2357,14 +2357,14 @@ int esp_sha512_digest_process(struct wc_Sha512* sha, byte blockproc)
 #endif
     return ret;
 } /* esp_sha512_digest_process */
-#endif /* WOLFSSL_SHA512 || WOLFSSL_SHA384 */
-#endif /* WOLFSSL_ESP32_CRYPT */
+#endif /* CI_SHA512 || CI_SHA384 */
+#endif /* CI_ESP32_CRYPT */
 #endif /* !defined(NO_SHA) ||... */
 
-#if defined(WOLFSSL_ESP32_CRYPT) && defined(WOLFSSL_HW_METRICS)
+#if defined(CI_ESP32_CRYPT) && defined(CI_HW_METRICS)
 int esp_sw_sha256_count_add(void) {
     int ret = 0;
-#if !defined(NO_WOLFSSL_ESP32_CRYPT_HASH)
+#if !defined(NO_CI_ESP32_CRYPT_HASH)
     esp_sha256_sw_fallback_usage_ct++;
     ret = esp_sha256_sw_fallback_usage_ct;
 #endif
@@ -2374,9 +2374,9 @@ int esp_sw_sha256_count_add(void) {
 int esp_hw_show_sha_metrics(void)
 {
     int ret = 0;
-#if defined(WOLFSSL_ESP32_CRYPT) && !defined(NO_WOLFSSL_ESP32_CRYPT_HASH)
+#if defined(CI_ESP32_CRYPT) && !defined(NO_CI_ESP32_CRYPT_HASH)
     ESP_LOGI(TAG, "--------------------------------------------------------");
-    ESP_LOGI(TAG, "------------- wolfSSL ESP HW SHA Metrics----------------");
+    ESP_LOGI(TAG, "------------- cI ESP HW SHA Metrics----------------");
     ESP_LOGI(TAG, "--------------------------------------------------------");
 
     ESP_LOGI(TAG, "esp_sha_hw_copy_ct            = %lu",
@@ -2406,9 +2406,9 @@ int esp_hw_show_sha_metrics(void)
     return ret;
 }
 
-#endif /* WOLFSSL_ESP32_CRYPT and WOLFSSL_HW_METRICS */
+#endif /* CI_ESP32_CRYPT and CI_HW_METRICS */
 
-#if defined(WOLFSSL_STACK_CHECK)
+#if defined(CI_STACK_CHECK)
 int esp_sha_stack_check(WC_ESP32SHA* sha) {
     int ret = ESP_OK;
 
@@ -2423,6 +2423,6 @@ int esp_sha_stack_check(WC_ESP32SHA* sha) {
     }
     return ret;
 }
-#endif /* WOLFSSL_STACK_CHECK */
+#endif /* CI_STACK_CHECK */
 
-#endif /* WOLFSSL_ESPIDF (exclude entire contents for non-Espressif projects. */
+#endif /* CI_ESPIDF (exclude entire contents for non-Espressif projects. */

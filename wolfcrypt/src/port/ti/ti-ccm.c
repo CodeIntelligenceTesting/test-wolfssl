@@ -1,15 +1,15 @@
 /* port/ti/ti_ccm.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,11 +24,11 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_TI_CRYPT) ||  defined(WOLFSSL_TI_HASH)
+#if defined(CI_TI_CRYPT) ||  defined(CI_TI_HASH)
 
-#include "wolfssl/wolfcrypt/port/ti/ti-ccm.h"
+#include "ci/wolfcrypt/port/ti/ti-ccm.h"
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -38,8 +38,8 @@
 #include "driverlib/rom.h"
 
 #ifndef SINGLE_THREADED
-#include <wolfssl/wolfcrypt/wc_port.h>
-    static wolfSSL_Mutex TI_CCM_Mutex;
+#include <ci/wolfcrypt/wc_port.h>
+    static cI_Mutex TI_CCM_Mutex;
 #endif
 #endif /* TI_DUMMY_BUILD */
 
@@ -47,7 +47,7 @@
 #define WAIT(stat) { volatile int i; for(i=0; i<TIMEOUT; i++)if(stat)break; if(i==TIMEOUT)return(false); }
 
 static bool ccm_init = false;
-int wolfSSL_TI_CCMInit(void)
+int cI_TI_CCMInit(void)
 {
     if (ccm_init)
         return true;
@@ -77,18 +77,18 @@ int wolfSSL_TI_CCMInit(void)
 }
 
 #ifndef SINGLE_THREADED
-void wolfSSL_TI_lockCCM(void)
+void cI_TI_lockCCM(void)
 {
 #ifndef TI_DUMMY_BUILD
     wc_LockMutex(&TI_CCM_Mutex);
 #endif
 }
 
-void wolfSSL_TI_unlockCCM(void){
+void cI_TI_unlockCCM(void){
 #ifndef TI_DUMMY_BUILD
     wc_UnLockMutex(&TI_CCM_Mutex);
 #endif
 }
 #endif /* !SINGLE_THREADED */
 
-#endif /* WOLFSSL_TI_CRYPT || WOLFSSL_TI_HASH */
+#endif /* CI_TI_CRYPT || CI_TI_HASH */

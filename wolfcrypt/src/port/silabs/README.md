@@ -12,7 +12,7 @@ Tested on ERF32 Gecko Series 2 device config 1 (Secure Element)
 To enable support define the following:
 
 ```
-#define WOLFSSL_SILABS_SE_ACCEL
+#define CI_SILABS_SE_ACCEL
 ```
 
 ## Simplicity Studio Example
@@ -28,7 +28,7 @@ Update was performed under Simplicity Studio directory:
 
  * AES GCM tags length >= 16 bytes
  * By default random generator is seeded by the TRNG, but not used to
-   generate all random data. `WOLFSSL_SILABS_TRNG` can be set to
+   generate all random data. `CI_SILABS_TRNG` can be set to
    generate all random data with hardware TRNG. On early SE firmware
    versions requesting too much data or too quickly may result in
    system reset and setting `SESYSREQ`.
@@ -41,7 +41,7 @@ If a different OS is used with multi-threading, additional mutex protection may 
 
 ## Benchmarks
 
-See our [benchmarks](https://www.wolfssl.com/docs/benchmarks/) on the wolfSSL website.
+See our [benchmarks](https://www.ci.com/docs/benchmarks/) on the cI website.
 
 ```
 RNG                  2 MB took 1.004 seconds,    1.897 MB/s
@@ -74,4 +74,4 @@ ECDSA    256 verify        148 ops took 1.001 sec, avg 6.764 ms, 147.852 ops/sec
 
 # Support
 
-Email us at [support@wolfssl.com](mailto:support@wolfssl.com).
+Email us at [support@ci.com](mailto:support@ci.com).

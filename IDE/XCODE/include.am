@@ -3,10 +3,10 @@
 # All paths should be given relative to the root
 
 EXTRA_DIST+= IDE/XCODE/README.md
-EXTRA_DIST+= IDE/XCODE/wolfssl-FIPS.xcodeproj/project.pbxproj
-EXTRA_DIST+= IDE/XCODE/wolfssl.xcodeproj/project.pbxproj
-EXTRA_DIST+= IDE/XCODE/wolfssl.xcworkspace
-EXTRA_DIST+= IDE/XCODE/wolfssl_testsuite.xcodeproj
+EXTRA_DIST+= IDE/XCODE/ci-FIPS.xcodeproj/project.pbxproj
+EXTRA_DIST+= IDE/XCODE/ci.xcodeproj/project.pbxproj
+EXTRA_DIST+= IDE/XCODE/ci.xcworkspace
+EXTRA_DIST+= IDE/XCODE/ci_testsuite.xcodeproj
 EXTRA_DIST+= IDE/XCODE/user_settings.h
 EXTRA_DIST+= IDE/XCODE/build-for-i386.sh
 

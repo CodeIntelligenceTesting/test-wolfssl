@@ -1,15 +1,15 @@
 /* kcapi_aes.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -27,10 +27,10 @@
 
 #include <errno.h>
 
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/error-crypt.h>
 
-#if !defined(NO_AES) && defined(WOLFSSL_KCAPI_AES)
+#if !defined(NO_AES) && defined(CI_KCAPI_AES)
 
 #if defined(HAVE_FIPS) && \
     defined(HAVE_FIPS_VERSION) && (HAVE_FIPS_VERSION >= 2)
@@ -44,20 +44,20 @@
     #endif
 #endif
 
-#include <wolfssl/wolfcrypt/aes.h>
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/port/kcapi/wc_kcapi.h>
+#include <ci/wolfcrypt/aes.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/port/kcapi/wc_kcapi.h>
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
 /* AES-CBC */
-#if defined(HAVE_AES_CBC) && defined(WOLFSSL_KCAPI_AES) && \
-                                              !defined(WOLFSSL_NO_KCAPI_AES_CBC)
+#if defined(HAVE_AES_CBC) && defined(CI_KCAPI_AES) && \
+                                              !defined(CI_NO_KCAPI_AES_CBC)
     static const char WC_NAME_AESCBC[] = "cbc(aes)";
 
     int wc_AesCbcEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
@@ -72,7 +72,7 @@
         if (ret == 0 && aes->handle == NULL) {
             ret = kcapi_cipher_init(&aes->handle, WC_NAME_AESCBC, 0);
             if (ret != 0) {
-                WOLFSSL_MSG("Error with first time setup of kcapi");
+                CI_MSG("Error with first time setup of kcapi");
             }
         }
 
@@ -80,14 +80,14 @@
             ret = kcapi_cipher_setkey(aes->handle, (byte*)aes->devKey,
                                       aes->keylen);
             if (ret != 0) {
-                WOLFSSL_MSG("Error setting key through KCAPI");
+                CI_MSG("Error setting key through KCAPI");
             }
         }
         if (ret == 0 && aes->init == 0) {
             ret = (int)kcapi_cipher_stream_init_enc(aes->handle, (byte*)aes->reg,
                                                     NULL, 0);
             if (ret != 0) {
-                WOLFSSL_MSG("Error initializing IV through KCAPI");
+                CI_MSG("Error initializing IV through KCAPI");
             }
         }
 
@@ -97,7 +97,7 @@
             iov.iov_len = sz;
             ret = (int)kcapi_cipher_stream_update(aes->handle, &iov, 1);
             if (ret < 0) {
-                WOLFSSL_MSG("CbcEncrypt error updating through KCAPI");
+                CI_MSG("CbcEncrypt error updating through KCAPI");
             }
         }
         if (ret >= 0) {
@@ -105,7 +105,7 @@
             iov.iov_len = sz;
             ret = (int)kcapi_cipher_stream_op(aes->handle, &iov, 1);
             if (ret < 0) {
-                WOLFSSL_MSG("CbcEncrypt error with op in KCAPI");
+                CI_MSG("CbcEncrypt error with op in KCAPI");
             }
         }
 
@@ -130,7 +130,7 @@
         if (ret == 0 && aes->handle == NULL) {
             ret = kcapi_cipher_init(&aes->handle, WC_NAME_AESCBC, 0);
             if (ret != 0) {
-                WOLFSSL_MSG("Error with first time setup of kcapi");
+                CI_MSG("Error with first time setup of kcapi");
             }
         }
 
@@ -138,14 +138,14 @@
             ret = kcapi_cipher_setkey(aes->handle, (byte*)aes->devKey,
                                       aes->keylen);
             if (ret != 0) {
-                WOLFSSL_MSG("Error setting key through KCAPI");
+                CI_MSG("Error setting key through KCAPI");
             }
         }
         if (ret == 0 && aes->init == 0) {
             ret = (int)kcapi_cipher_stream_init_dec(aes->handle, (byte*)aes->reg,
                                                     NULL, 0);
             if (ret != 0) {
-                WOLFSSL_MSG("Error initializing IV through KCAPI");
+                CI_MSG("Error initializing IV through KCAPI");
             }
         }
 
@@ -155,7 +155,7 @@
             iov.iov_len = sz;
             ret = (int)kcapi_cipher_stream_update(aes->handle, &iov, 1);
             if (ret < 0) {
-                WOLFSSL_MSG("CbcDecrypt error updating through KCAPI");
+                CI_MSG("CbcDecrypt error updating through KCAPI");
             }
         }
         if (ret >= 0) {
@@ -163,7 +163,7 @@
             iov.iov_len = sz;
             ret = (int)kcapi_cipher_stream_op(aes->handle, &iov, 1);
             if (ret < 0) {
-                WOLFSSL_MSG("CbcDecrypt error with op in KCAPI");
+                CI_MSG("CbcDecrypt error with op in KCAPI");
             }
         }
 
@@ -188,10 +188,10 @@ static const char WC_NAME_AESGCM[] = "gcm(aes)";
 #define WC_SYSTEM_AESGCM_IV 12
 #endif
 
-#ifndef WOLFSSL_MAX_AUTH_TAG_SZ
+#ifndef CI_MAX_AUTH_TAG_SZ
 /* size of tag is restricted by system for AES-GCM
  * check 'cat /proc/crypto' to see restricted size */
-#define WOLFSSL_MAX_AUTH_TAG_SZ 16
+#define CI_MAX_AUTH_TAG_SZ 16
 #endif
 
 int wc_AesGcmSetKey(Aes* aes, const byte* key, word32 len)
@@ -248,20 +248,20 @@ int wc_AesGcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
     }
 
     if ((ret == 0) && ((ivSz != WC_SYSTEM_AESGCM_IV) ||
-                                       (authTagSz > WOLFSSL_MAX_AUTH_TAG_SZ))) {
-        WOLFSSL_MSG("IV/AAD size not supported on system");
+                                       (authTagSz > CI_MAX_AUTH_TAG_SZ))) {
+        CI_MSG("IV/AAD size not supported on system");
         ret = BAD_FUNC_ARG;
     }
 
-    if ((ret == 0) && (authTagSz < WOLFSSL_MIN_AUTH_TAG_SZ)) {
-        WOLFSSL_MSG("GcmEncrypt authTagSz too small error");
+    if ((ret == 0) && (authTagSz < CI_MIN_AUTH_TAG_SZ)) {
+        CI_MSG("GcmEncrypt authTagSz too small error");
         ret = BAD_FUNC_ARG;
     }
 
     if (ret == 0) {
         ret = kcapi_aead_init(&aes->handle, WC_NAME_AESGCM, 0);
         if (ret != 0) {
-            WOLFSSL_MSG("Error with first time setup of kcapi");
+            CI_MSG("Error with first time setup of kcapi");
         }
     }
 
@@ -287,14 +287,14 @@ int wc_AesGcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
     if (ret >= 0) {
         ret = kcapi_aead_setkey(aes->handle, (byte*)aes->devKey, aes->keylen);
         if (ret != 0) {
-            WOLFSSL_MSG("GcmEncrypt set key failed");
+            CI_MSG("GcmEncrypt set key failed");
         }
     }
 
     if (ret == 0) {
         ret = kcapi_aead_settaglen(aes->handle, authTagSz);
         if (ret != 0) {
-            WOLFSSL_MSG("GcmEncrypt set tag len failed");
+            CI_MSG("GcmEncrypt set tag len failed");
         }
     }
 
@@ -306,10 +306,10 @@ int wc_AesGcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         ret = (int)kcapi_aead_encrypt(aes->handle, data, inbuflen, iv, data,
             outbuflen, KCAPI_ACCESS_HEURISTIC);
         if (ret < 0) {
-            WOLFSSL_MSG("GcmEncrypt failed");
+            CI_MSG("GcmEncrypt failed");
         }
         else if (ret != outbuflen) {
-            WOLFSSL_MSG("GcmEncrypt produced wrong output length");
+            CI_MSG("GcmEncrypt produced wrong output length");
             ret = BAD_FUNC_ARG;
         }
         else {
@@ -361,20 +361,20 @@ int wc_AesGcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
     }
 
     if ((ret == 0) && ((ivSz != WC_SYSTEM_AESGCM_IV) ||
-                                       (authTagSz > WOLFSSL_MAX_AUTH_TAG_SZ))) {
-        WOLFSSL_MSG("IV/AAD size not supported on system");
+                                       (authTagSz > CI_MAX_AUTH_TAG_SZ))) {
+        CI_MSG("IV/AAD size not supported on system");
         ret = BAD_FUNC_ARG;
     }
 
-    if ((ret == 0) && (authTagSz < WOLFSSL_MIN_AUTH_TAG_SZ)) {
-        WOLFSSL_MSG("GcmDecrypt authTagSz too small error");
+    if ((ret == 0) && (authTagSz < CI_MIN_AUTH_TAG_SZ)) {
+        CI_MSG("GcmDecrypt authTagSz too small error");
         ret = BAD_FUNC_ARG;
     }
 
     if (ret == 0) {
         ret = kcapi_aead_init(&aes->handle, WC_NAME_AESGCM, 0);
         if (ret != 0) {
-            WOLFSSL_MSG("Error with first time setup of kcapi");
+            CI_MSG("Error with first time setup of kcapi");
         }
     }
 
@@ -400,7 +400,7 @@ int wc_AesGcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
     if (ret >= 0) {
         ret = kcapi_aead_setkey(aes->handle, (byte*)aes->devKey, aes->keylen);
         if (ret != 0) {
-            WOLFSSL_MSG("GcmDecrypt set key failed");
+            CI_MSG("GcmDecrypt set key failed");
         }
     }
 
@@ -417,12 +417,12 @@ int wc_AesGcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         ret = (int)kcapi_aead_decrypt(aes->handle, data, inbuflen, iv, data,
             outbuflen, KCAPI_ACCESS_HEURISTIC);
         if (ret < 0) {
-            WOLFSSL_MSG("GcmDecrypt failed");
+            CI_MSG("GcmDecrypt failed");
             if (ret == -EBADMSG)
                 ret = AES_GCM_AUTH_E;
         }
         else if (ret != outbuflen) {
-            WOLFSSL_MSG("GcmDecrypt produced wrong output length");
+            CI_MSG("GcmDecrypt produced wrong output length");
             ret = BAD_FUNC_ARG;
         }
         else {
@@ -451,5 +451,5 @@ int wc_AesGcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
 #endif /* HAVE_AES_DECRYPT || HAVE_AESGCM_DECRYPT */
 #endif /* HAVE_AESGCM */
 
-#endif /* !NO_AES && WOLFSSL_KCAPI_AES */
+#endif /* !NO_AES && CI_KCAPI_AES */
 

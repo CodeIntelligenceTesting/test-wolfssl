@@ -1,15 +1,15 @@
 /* wolfio.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -20,15 +20,15 @@
  */
 
 
-#ifndef WOLFSSL_STRERROR_BUFFER_SIZE
-#define WOLFSSL_STRERROR_BUFFER_SIZE 256
+#ifndef CI_STRERROR_BUFFER_SIZE
+#define CI_STRERROR_BUFFER_SIZE 256
 #endif
 
 #ifdef HAVE_CONFIG_H
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #ifndef WOLFCRYPT_ONLY
 
@@ -37,52 +37,52 @@
     #include <winsock2.h>
 #endif
 
-#include <wolfssl/internal.h>
-#include <wolfssl/error-ssl.h>
-#include <wolfssl/wolfio.h>
+#include <ci/internal.h>
+#include <ci/error-ssl.h>
+#include <ci/wolfio.h>
 
 #ifdef NUCLEUS_PLUS_2_3
 /* Holds last Nucleus networking error number */
 int Nucleus_Net_Errno;
 #endif
 
-#if defined(USE_WOLFSSL_IO) || defined(HAVE_HTTP_CLIENT)
+#if defined(USE_CI_IO) || defined(HAVE_HTTP_CLIENT)
     #ifndef USE_WINDOWS_API
-        #if defined(WOLFSSL_LWIP) && !defined(WOLFSSL_APACHE_MYNEWT)
+        #if defined(CI_LWIP) && !defined(CI_APACHE_MYNEWT)
         #elif defined(ARDUINO)
         #elif defined(FREESCALE_MQX)
         #elif defined(FREESCALE_KSDK_MQX)
-        #elif (defined(WOLFSSL_MDK_ARM) || defined(WOLFSSL_KEIL_TCP_NET))
-        #elif defined(WOLFSSL_CMSIS_RTOS)
-        #elif defined(WOLFSSL_CMSIS_RTOSv2)
-        #elif defined(WOLFSSL_TIRTOS)
+        #elif (defined(CI_MDK_ARM) || defined(CI_KEIL_TCP_NET))
+        #elif defined(CI_CMSIS_RTOS)
+        #elif defined(CI_CMSIS_RTOSv2)
+        #elif defined(CI_TIRTOS)
         #elif defined(FREERTOS_TCP)
-        #elif defined(WOLFSSL_IAR_ARM)
+        #elif defined(CI_IAR_ARM)
         #elif defined(HAVE_NETX_BSD)
-        #elif defined(WOLFSSL_VXWORKS)
-        #elif defined(WOLFSSL_NUCLEUS_1_2)
-        #elif defined(WOLFSSL_LINUXKM)
+        #elif defined(CI_VXWORKS)
+        #elif defined(CI_NUCLEUS_1_2)
+        #elif defined(CI_LINUXKM)
             /* the requisite linux/net.h is included in wc_port.h, with incompatible warnings masked out. */
-        #elif defined(WOLFSSL_ATMEL)
+        #elif defined(CI_ATMEL)
         #elif defined(INTIME_RTOS)
             #include <netdb.h>
-        #elif defined(WOLFSSL_PRCONNECT_PRO)
+        #elif defined(CI_PRCONNECT_PRO)
             #include <netdb.h>
             #include <sys/ioctl.h>
-        #elif defined(WOLFSSL_SGX)
-        #elif defined(WOLFSSL_APACHE_MYNEWT) && !defined(WOLFSSL_LWIP)
-        #elif defined(WOLFSSL_DEOS)
-        #elif defined(WOLFSSL_ZEPHYR)
+        #elif defined(CI_SGX)
+        #elif defined(CI_APACHE_MYNEWT) && !defined(CI_LWIP)
+        #elif defined(CI_DEOS)
+        #elif defined(CI_ZEPHYR)
         #elif defined(MICROCHIP_PIC32)
         #elif defined(HAVE_NETX)
         #elif defined(FUSION_RTOS)
-        #elif !defined(WOLFSSL_NO_SOCK)
+        #elif !defined(CI_NO_SOCK)
             #if defined(HAVE_RTP_SYS)
             #elif defined(EBSNET)
             #elif defined(NETOS)
-            #elif !defined(DEVKITPRO) && !defined(WOLFSSL_PICOTCP) \
-                    && !defined(WOLFSSL_CONTIKI) && !defined(WOLFSSL_WICED) \
-                    && !defined(WOLFSSL_GNRC) && !defined(WOLFSSL_RIOT_OS)
+            #elif !defined(DEVKITPRO) && !defined(CI_PICOTCP) \
+                    && !defined(CI_CONTIKI) && !defined(CI_WICED) \
+                    && !defined(CI_GNRC) && !defined(CI_RIOT_OS)
                 #ifdef HAVE_NETDB_H
                     #include <netdb.h>
                 #endif
@@ -97,7 +97,7 @@ int Nucleus_Net_Errno;
         #endif
 
     #endif /* USE_WINDOWS_API */
-#endif /* defined(USE_WOLFSSL_IO) || defined(HAVE_HTTP_CLIENT) */
+#endif /* defined(USE_CI_IO) || defined(HAVE_HTTP_CLIENT) */
 
 
 #if defined(HAVE_HTTP_CLIENT)
@@ -106,10 +106,10 @@ int Nucleus_Net_Errno;
 
 /*
 Possible IO enable options:
- * WOLFSSL_USER_IO:     Disables default Embed* callbacks and     default: off
+ * CI_USER_IO:     Disables default Embed* callbacks and     default: off
                         allows user to define their own using
-                        wolfSSL_CTX_SetIORecv and wolfSSL_CTX_SetIOSend
- * USE_WOLFSSL_IO:      Enables the wolfSSL IO functions          default: on
+                        cI_CTX_SetIORecv and cI_CTX_SetIOSend
+ * USE_CI_IO:      Enables the cI IO functions          default: on
  * HAVE_HTTP_CLIENT:    Enables HTTP client API's                 default: off
                                      (unless HAVE_OCSP or HAVE_CRL_IO defined)
  * HAVE_IO_TIMEOUT:     Enables support for connect timeout       default: off
@@ -124,7 +124,7 @@ Possible IO enable options:
  */
 
 
-/* if user writes own I/O callbacks they can define WOLFSSL_USER_IO to remove
+/* if user writes own I/O callbacks they can define CI_USER_IO to remove
    automatic setting of default I/O functions EmbedSend() and EmbedReceive()
    but they'll still need SetCallback xxx() at end of file
 */
@@ -134,9 +134,9 @@ Possible IO enable options:
 #define DTLS_RECEIVEFROM_MAX_INVALID_PEER 10
 #endif
 
-#if defined(USE_WOLFSSL_IO) || defined(HAVE_HTTP_CLIENT)
+#if defined(USE_CI_IO) || defined(HAVE_HTTP_CLIENT)
 
-static WC_INLINE int wolfSSL_LastError(int err, SOCKET_T sd)
+static WC_INLINE int cI_LastError(int err, SOCKET_T sd)
 {
     (void)sd;
 
@@ -147,7 +147,7 @@ static WC_INLINE int wolfSSL_LastError(int err, SOCKET_T sd)
     return WSAGetLastError();
 #elif defined(EBSNET)
     return xn_getlasterror();
-#elif defined(WOLFSSL_LINUXKM) || defined(WOLFSSL_EMNET)
+#elif defined(CI_LINUXKM) || defined(CI_EMNET)
     return -err; /* Return provided error value with corrected sign. */
 #elif defined(FUSION_RTOS)
     #include <fclerrno.h>
@@ -166,7 +166,7 @@ static WC_INLINE int wolfSSL_LastError(int err, SOCKET_T sd)
         }
         return err;
     }
-#elif defined(WOLFSSL_EMNET)
+#elif defined(CI_EMNET)
     /* Get the real socket error */
     IP_SOCK_getsockopt(sd, SOL_SOCKET, SO_ERROR, &err, (int)sizeof(old));
     return err;
@@ -182,7 +182,7 @@ static int TranslateIoReturnCode(int err, SOCKET_T sd, int direction)
 {
 #ifdef  _WIN32
     size_t errstr_offset;
-    char errstr[WOLFSSL_STRERROR_BUFFER_SIZE];
+    char errstr[CI_STRERROR_BUFFER_SIZE];
 #endif /* _WIN32 */
 
 #if defined(FREESCALE_MQX) || defined(FREESCALE_KSDK_MQX)
@@ -193,7 +193,7 @@ static int TranslateIoReturnCode(int err, SOCKET_T sd, int direction)
         return err;
 #endif
 
-    err = wolfSSL_LastError(err, sd);
+    err = cI_LastError(err, sd);
 
 #if SOCKET_EWOULDBLOCK != SOCKET_EAGAIN
     if ((err == SOCKET_EWOULDBLOCK) || (err == SOCKET_EAGAIN))
@@ -201,42 +201,42 @@ static int TranslateIoReturnCode(int err, SOCKET_T sd, int direction)
     if (err == SOCKET_EWOULDBLOCK)
 #endif
     {
-        WOLFSSL_MSG("\tWould block");
+        CI_MSG("\tWould block");
         if (direction == SOCKET_SENDING)
-            return WOLFSSL_CBIO_ERR_WANT_WRITE;
+            return CI_CBIO_ERR_WANT_WRITE;
         else if (direction == SOCKET_RECEIVING)
-            return WOLFSSL_CBIO_ERR_WANT_READ;
+            return CI_CBIO_ERR_WANT_READ;
         else
-            return WOLFSSL_CBIO_ERR_GENERAL;
+            return CI_CBIO_ERR_GENERAL;
     }
 
 #ifdef SOCKET_ETIMEDOUT
     else if (err == SOCKET_ETIMEDOUT) {
-        WOLFSSL_MSG("\tTimed out");
+        CI_MSG("\tTimed out");
         if (direction == SOCKET_SENDING)
-            return WOLFSSL_CBIO_ERR_WANT_WRITE;
+            return CI_CBIO_ERR_WANT_WRITE;
         else if (direction == SOCKET_RECEIVING)
-            return WOLFSSL_CBIO_ERR_WANT_READ;
+            return CI_CBIO_ERR_WANT_READ;
         else
-            return WOLFSSL_CBIO_ERR_TIMEOUT;
+            return CI_CBIO_ERR_TIMEOUT;
     }
 #endif
 
     else if (err == SOCKET_ECONNRESET) {
-        WOLFSSL_MSG("\tConnection reset");
-        return WOLFSSL_CBIO_ERR_CONN_RST;
+        CI_MSG("\tConnection reset");
+        return CI_CBIO_ERR_CONN_RST;
     }
     else if (err == SOCKET_EINTR) {
-        WOLFSSL_MSG("\tSocket interrupted");
-        return WOLFSSL_CBIO_ERR_ISR;
+        CI_MSG("\tSocket interrupted");
+        return CI_CBIO_ERR_ISR;
     }
     else if (err == SOCKET_EPIPE) {
-        WOLFSSL_MSG("\tBroken pipe");
-        return WOLFSSL_CBIO_ERR_CONN_CLOSE;
+        CI_MSG("\tBroken pipe");
+        return CI_CBIO_ERR_CONN_CLOSE;
     }
     else if (err == SOCKET_ECONNABORTED) {
-        WOLFSSL_MSG("\tConnection aborted");
-        return WOLFSSL_CBIO_ERR_CONN_CLOSE;
+        CI_MSG("\tConnection aborted");
+        return CI_CBIO_ERR_CONN_CLOSE;
     }
 
 #if defined(_WIN32)
@@ -249,58 +249,58 @@ static int TranslateIoReturnCode(int err, SOCKET_T sd, int direction)
         (LPSTR)(errstr + errstr_offset),
         (DWORD)(sizeof(errstr) - errstr_offset),
         NULL);
-    WOLFSSL_MSG(errstr);
+    CI_MSG(errstr);
 #else
-    WOLFSSL_MSG("\tGeneral error");
+    CI_MSG("\tGeneral error");
 #endif
-    return WOLFSSL_CBIO_ERR_GENERAL;
+    return CI_CBIO_ERR_GENERAL;
 }
-#endif /* USE_WOLFSSL_IO || HAVE_HTTP_CLIENT */
+#endif /* USE_CI_IO || HAVE_HTTP_CLIENT */
 
 #ifdef OPENSSL_EXTRA
 #ifndef NO_BIO
-/* Use the WOLFSSL read BIO for receiving data. This is set by the function
- * wolfSSL_set_bio and can also be set by wolfSSL_CTX_SetIORecv.
+/* Use the CI read BIO for receiving data. This is set by the function
+ * cI_set_bio and can also be set by cI_CTX_SetIORecv.
  *
- * ssl  WOLFSSL struct passed in that has this function set as the receive
+ * ssl  CI struct passed in that has this function set as the receive
  *      callback.
  * buf  buffer to fill with data read
  * sz   size of buf buffer
  * ctx  a user set context
  *
- * returns the amount of data read or want read. See WOLFSSL_CBIO_ERR_* values.
+ * returns the amount of data read or want read. See CI_CBIO_ERR_* values.
  */
-int BioReceive(WOLFSSL* ssl, char* buf, int sz, void* ctx)
+int BioReceive(CI* ssl, char* buf, int sz, void* ctx)
 {
-    int recvd = WOLFSSL_CBIO_ERR_GENERAL;
+    int recvd = CI_CBIO_ERR_GENERAL;
 
-    WOLFSSL_ENTER("BioReceive");
+    CI_ENTER("BioReceive");
 
     if (ssl->biord == NULL) {
-        WOLFSSL_MSG("WOLFSSL biord not set");
-        return WOLFSSL_CBIO_ERR_GENERAL;
+        CI_MSG("CI biord not set");
+        return CI_CBIO_ERR_GENERAL;
     }
 
-    recvd = wolfSSL_BIO_read(ssl->biord, buf, sz);
+    recvd = cI_BIO_read(ssl->biord, buf, sz);
     if (recvd <= 0) {
         if (/* ssl->biowr->wrIdx is checked for Bind9 */
-            wolfSSL_BIO_method_type(ssl->biowr) == WOLFSSL_BIO_BIO &&
-            wolfSSL_BIO_wpending(ssl->biowr) != 0 &&
+            cI_BIO_method_type(ssl->biowr) == CI_BIO_BIO &&
+            cI_BIO_wpending(ssl->biowr) != 0 &&
             /* Not sure this pending check is necessary but let's double
              * check that the read BIO is empty before we signal a write
              * need */
-            wolfSSL_BIO_supports_pending(ssl->biord) &&
-            wolfSSL_BIO_ctrl_pending(ssl->biord) == 0) {
+            cI_BIO_supports_pending(ssl->biord) &&
+            cI_BIO_ctrl_pending(ssl->biord) == 0) {
             /* Let's signal to the app layer that we have
              * data pending that needs to be sent. */
-            return WOLFSSL_CBIO_ERR_WANT_WRITE;
+            return CI_CBIO_ERR_WANT_WRITE;
         }
-        else if (ssl->biord->type == WOLFSSL_BIO_SOCKET) {
+        else if (ssl->biord->type == CI_BIO_SOCKET) {
             if (recvd == 0) {
-                WOLFSSL_MSG("BioReceive connection closed");
-                return WOLFSSL_CBIO_ERR_CONN_CLOSE;
+                CI_MSG("BioReceive connection closed");
+                return CI_CBIO_ERR_CONN_CLOSE;
             }
-        #ifdef USE_WOLFSSL_IO
+        #ifdef USE_CI_IO
             recvd = TranslateIoReturnCode(recvd, ssl->biord->num.fd,
                                           SOCKET_RECEIVING);
         #endif
@@ -308,13 +308,13 @@ int BioReceive(WOLFSSL* ssl, char* buf, int sz, void* ctx)
         }
 
         /* If retry and read flags are set, return WANT_READ */
-        if ((ssl->biord->flags & WOLFSSL_BIO_FLAG_READ) &&
-            (ssl->biord->flags & WOLFSSL_BIO_FLAG_RETRY)) {
-            return WOLFSSL_CBIO_ERR_WANT_READ;
+        if ((ssl->biord->flags & CI_BIO_FLAG_READ) &&
+            (ssl->biord->flags & CI_BIO_FLAG_RETRY)) {
+            return CI_CBIO_ERR_WANT_READ;
         }
 
-        WOLFSSL_MSG("BIO general error");
-        return WOLFSSL_CBIO_ERR_GENERAL;
+        CI_MSG("BIO general error");
+        return CI_CBIO_ERR_GENERAL;
     }
 
     (void)ctx;
@@ -322,50 +322,50 @@ int BioReceive(WOLFSSL* ssl, char* buf, int sz, void* ctx)
 }
 
 
-/* Use the WOLFSSL write BIO for sending data. This is set by the function
- * wolfSSL_set_bio and can also be set by wolfSSL_CTX_SetIOSend.
+/* Use the CI write BIO for sending data. This is set by the function
+ * cI_set_bio and can also be set by cI_CTX_SetIOSend.
  *
- * ssl  WOLFSSL struct passed in that has this function set as the send callback.
+ * ssl  CI struct passed in that has this function set as the send callback.
  * buf  buffer with data to write out
  * sz   size of buf buffer
  * ctx  a user set context
  *
- * returns the amount of data sent or want send. See WOLFSSL_CBIO_ERR_* values.
+ * returns the amount of data sent or want send. See CI_CBIO_ERR_* values.
  */
-int BioSend(WOLFSSL* ssl, char *buf, int sz, void *ctx)
+int BioSend(CI* ssl, char *buf, int sz, void *ctx)
 {
-    int sent = WOLFSSL_CBIO_ERR_GENERAL;
+    int sent = CI_CBIO_ERR_GENERAL;
 
-    WOLFSSL_ENTER("BioSend");
+    CI_ENTER("BioSend");
 
     if (ssl->biowr == NULL) {
-        WOLFSSL_MSG("WOLFSSL biowr not set");
-        return WOLFSSL_CBIO_ERR_GENERAL;
+        CI_MSG("CI biowr not set");
+        return CI_CBIO_ERR_GENERAL;
     }
 
-    sent = wolfSSL_BIO_write(ssl->biowr, buf, sz);
+    sent = cI_BIO_write(ssl->biowr, buf, sz);
     if (sent <= 0) {
-        if (ssl->biowr->type == WOLFSSL_BIO_SOCKET) {
-        #ifdef USE_WOLFSSL_IO
+        if (ssl->biowr->type == CI_BIO_SOCKET) {
+        #ifdef USE_CI_IO
             sent = TranslateIoReturnCode(sent, ssl->biowr->num.fd,
                                          SOCKET_SENDING);
         #endif
             return sent;
         }
-        else if (ssl->biowr->type == WOLFSSL_BIO_BIO) {
-            if (sent == WOLFSSL_BIO_ERROR) {
-                WOLFSSL_MSG("\tWould Block");
-                return WOLFSSL_CBIO_ERR_WANT_WRITE;
+        else if (ssl->biowr->type == CI_BIO_BIO) {
+            if (sent == CI_BIO_ERROR) {
+                CI_MSG("\tWould Block");
+                return CI_CBIO_ERR_WANT_WRITE;
             }
         }
 
         /* If retry and write flags are set, return WANT_WRITE */
-        if ((ssl->biord->flags & WOLFSSL_BIO_FLAG_WRITE) &&
-            (ssl->biord->flags & WOLFSSL_BIO_FLAG_RETRY)) {
-            return WOLFSSL_CBIO_ERR_WANT_WRITE;
+        if ((ssl->biord->flags & CI_BIO_FLAG_WRITE) &&
+            (ssl->biord->flags & CI_BIO_FLAG_RETRY)) {
+            return CI_CBIO_ERR_WANT_WRITE;
         }
 
-        return WOLFSSL_CBIO_ERR_GENERAL;
+        return CI_CBIO_ERR_GENERAL;
     }
     (void)ctx;
 
@@ -375,15 +375,15 @@ int BioSend(WOLFSSL* ssl, char *buf, int sz, void *ctx)
 #endif /* OPENSSL_EXTRA */
 
 
-#ifdef USE_WOLFSSL_IO
+#ifdef USE_CI_IO
 
 /* The receive embedded callback
  *  return : nb bytes read, or error
  */
-int EmbedReceive(WOLFSSL *ssl, char *buf, int sz, void *ctx)
+int EmbedReceive(CI *ssl, char *buf, int sz, void *ctx)
 {
     int recvd;
-#ifndef WOLFSSL_LINUXKM
+#ifndef CI_LINUXKM
     int sd = *(int*)ctx;
 #else
     struct socket *sd = (struct socket*)ctx;
@@ -391,11 +391,11 @@ int EmbedReceive(WOLFSSL *ssl, char *buf, int sz, void *ctx)
 
     recvd = wolfIO_Recv(sd, buf, sz, ssl->rflags);
     if (recvd < 0) {
-        WOLFSSL_MSG("Embed Receive error");
+        CI_MSG("Embed Receive error");
     }
     else if (recvd == 0) {
-        WOLFSSL_MSG("Embed receive connection closed");
-        return WOLFSSL_CBIO_ERR_CONN_CLOSE;
+        CI_MSG("Embed receive connection closed");
+        return CI_CBIO_ERR_CONN_CLOSE;
     }
 
     return recvd;
@@ -404,32 +404,32 @@ int EmbedReceive(WOLFSSL *ssl, char *buf, int sz, void *ctx)
 /* The send embedded callback
  *  return : nb bytes sent, or error
  */
-int EmbedSend(WOLFSSL* ssl, char *buf, int sz, void *ctx)
+int EmbedSend(CI* ssl, char *buf, int sz, void *ctx)
 {
     int sent;
-#ifndef WOLFSSL_LINUXKM
+#ifndef CI_LINUXKM
     int sd = *(int*)ctx;
 #else
     struct socket *sd = (struct socket*)ctx;
 #endif
 
-#ifdef WOLFSSL_MAX_SEND_SZ
-    if (sz > WOLFSSL_MAX_SEND_SZ)
-        sz = WOLFSSL_MAX_SEND_SZ;
+#ifdef CI_MAX_SEND_SZ
+    if (sz > CI_MAX_SEND_SZ)
+        sz = CI_MAX_SEND_SZ;
 #endif
 
     sent = wolfIO_Send(sd, buf, sz, ssl->wflags);
     if (sent < 0) {
-        WOLFSSL_MSG("Embed Send error");
+        CI_MSG("Embed Send error");
     }
 
     return sent;
 }
 
 
-#ifdef WOLFSSL_DTLS
+#ifdef CI_DTLS
 
-#include <wolfssl/wolfcrypt/sha.h>
+#include <ci/wolfcrypt/sha.h>
 
 #if defined(NUCLEUS_PLUS_2_3)
 STATIC INT32 nucyassl_recv(INT sd, CHAR *buf, UINT16 sz, INT16 flags)
@@ -443,7 +443,7 @@ STATIC INT32 nucyassl_recv(INT sd, CHAR *buf, UINT16 sz, INT16 flags)
             recvd = 0;
         } else {
             Nucleus_Net_Errno = recvd;
-            recvd = WOLFSSL_FATAL_ERROR;
+            recvd = CI_FATAL_ERROR;
         }
     } else {
         Nucleus_Net_Errno = 0;
@@ -462,7 +462,7 @@ STATIC int nucyassl_send(INT sd, CHAR *buf, UINT16 sz, INT16 flags)
 
     if (sent < 0) {
         Nucleus_Net_Errno = sent;
-        sent = WOLFSSL_FATAL_ERROR;
+        sent = CI_FATAL_ERROR;
     } else {
         Nucleus_Net_Errno = 0;
     }
@@ -487,7 +487,7 @@ int nucyassl_select(INT sd, UINT32 timeout)
 
     if (status < 0) {
         Nucleus_Net_Errno = status;
-        status = WOLFSSL_FATAL_ERROR;
+        status = CI_FATAL_ERROR;
     }
 
     return status;
@@ -507,7 +507,7 @@ STATIC INT32 nucyassl_recvfrom(INT sd, CHAR *buf, UINT16 sz, INT16 flags,
                             (INT16*) peersz);
     if (recvd < 0) {
         Nucleus_Net_Errno = recvd;
-        recvd = WOLFSSL_FATAL_ERROR;
+        recvd = CI_FATAL_ERROR;
     } else {
         Nucleus_Net_Errno = 0;
     }
@@ -526,7 +526,7 @@ STATIC int nucyassl_sendto(INT sd, CHAR *buf, UINT16 sz, INT16 flags,
 
     if (sent < 0) {
         Nucleus_Net_Errno = sent;
-        sent = WOLFSSL_FATAL_ERROR;
+        sent = CI_FATAL_ERROR;
     } else {
         Nucleus_Net_Errno = 0;
     }
@@ -551,7 +551,7 @@ static int sockAddrEqual(
     if (a->ss_family != b->ss_family)
         return 0;
 
-    if (a->ss_family == WOLFSSL_IP4) {
+    if (a->ss_family == CI_IP4) {
 
         if (aLen < (XSOCKLENT)sizeof(SOCKADDR_IN))
             return 0;
@@ -566,8 +566,8 @@ static int sockAddrEqual(
         return 1;
     }
 
-#ifdef WOLFSSL_IPV6
-    if (a->ss_family == WOLFSSL_IP6) {
+#ifdef CI_IPV6
+    if (a->ss_family == CI_IP6) {
         SOCKADDR_IN6 *a6, *b6;
 
         if (aLen < (XSOCKLENT)sizeof(SOCKADDR_IN6))
@@ -585,19 +585,19 @@ static int sockAddrEqual(
 
         return 1;
     }
-#endif /* WOLFSSL_IPV6 */
+#endif /* CI_IPV6 */
 
     return 0;
 }
 
-#ifndef WOLFSSL_IPV6
+#ifndef CI_IPV6
 static int PeerIsIpv6(const SOCKADDR_S *peer, XSOCKLENT len)
 {
     if (len < (XSOCKLENT)sizeof(peer->ss_family))
         return 0;
-    return peer->ss_family == WOLFSSL_IP6;
+    return peer->ss_family == CI_IP6;
 }
-#endif /* !WOLFSSL_IPV6 */
+#endif /* !CI_IPV6 */
 
 static int isDGramSock(int sfd)
 {
@@ -617,12 +617,12 @@ static int isDGramSock(int sfd)
 /* The receive embedded callback
  *  return : nb bytes read, or error
  */
-int EmbedReceiveFrom(WOLFSSL *ssl, char *buf, int sz, void *ctx)
+int EmbedReceiveFrom(CI *ssl, char *buf, int sz, void *ctx)
 {
-    WOLFSSL_DTLS_CTX* dtlsCtx = (WOLFSSL_DTLS_CTX*)ctx;
+    CI_DTLS_CTX* dtlsCtx = (CI_DTLS_CTX*)ctx;
     int recvd;
     int sd = dtlsCtx->rfd;
-    int dtls_timeout = wolfSSL_dtls_get_current_timeout(ssl);
+    int dtls_timeout = cI_dtls_get_current_timeout(ssl);
     byte doDtlsTimeout;
     SOCKADDR_S lclPeer;
     SOCKADDR_S* peer;
@@ -633,15 +633,15 @@ int EmbedReceiveFrom(WOLFSSL *ssl, char *buf, int sz, void *ctx)
     word32 invalidPeerPackets = 0;
 #endif
 
-    WOLFSSL_ENTER("EmbedReceiveFrom");
+    CI_ENTER("EmbedReceiveFrom");
 
     if (dtlsCtx->connected) {
         peer = NULL;
     }
     else if (dtlsCtx->userSet) {
-#ifndef WOLFSSL_IPV6
+#ifndef CI_IPV6
         if (PeerIsIpv6((SOCKADDR_S*)dtlsCtx->peer.sa, dtlsCtx->peer.sz)) {
-            WOLFSSL_MSG("ipv6 dtls peer set but no ipv6 support compiled");
+            CI_MSG("ipv6 dtls peer set but no ipv6 support compiled");
             return NOT_COMPILED_IN;
         }
 #endif
@@ -668,13 +668,13 @@ int EmbedReceiveFrom(WOLFSSL *ssl, char *buf, int sz, void *ctx)
      * we are in the process of renegotiation */
     doDtlsTimeout = ssl->options.handShakeState != HANDSHAKE_DONE;
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ssl->options.dtls && IsAtLeastTLSv1_3(ssl->version)) {
         doDtlsTimeout =
             doDtlsTimeout || ssl->dtls13Rtx.rtxRecords != NULL ||
             (ssl->dtls13FastTimeout && ssl->dtls13Rtx.seenRecords != NULL);
     }
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
     do {
 
@@ -690,24 +690,24 @@ int EmbedReceiveFrom(WOLFSSL *ssl, char *buf, int sz, void *ctx)
                 dtls_timeout -= (int) (LowResTimer() - start);
                 start = LowResTimer();
                 if (dtls_timeout < 0 || dtls_timeout > DTLS_TIMEOUT_MAX)
-                    return WOLFSSL_CBIO_ERR_TIMEOUT;
+                    return CI_CBIO_ERR_TIMEOUT;
             }
 #endif
         }
 
-        if (!wolfSSL_get_using_nonblock(ssl)) {
+        if (!cI_get_using_nonblock(ssl)) {
         #ifdef USE_WINDOWS_API
             DWORD timeout = dtls_timeout * 1000;
-            #ifdef WOLFSSL_DTLS13
-            if (wolfSSL_dtls13_use_quick_timeout(ssl) &&
+            #ifdef CI_DTLS13
+            if (cI_dtls13_use_quick_timeout(ssl) &&
                 IsAtLeastTLSv1_3(ssl->version))
                 timeout /= 4;
-            #endif /* WOLFSSL_DTLS13 */
+            #endif /* CI_DTLS13 */
         #else
             struct timeval timeout;
             XMEMSET(&timeout, 0, sizeof(timeout));
-            #ifdef WOLFSSL_DTLS13
-            if (wolfSSL_dtls13_use_quick_timeout(ssl) &&
+            #ifdef CI_DTLS13
+            if (cI_dtls13_use_quick_timeout(ssl) &&
                 IsAtLeastTLSv1_3(ssl->version)) {
                 if (dtls_timeout >= 4)
                     timeout.tv_sec = dtls_timeout / 4;
@@ -715,12 +715,12 @@ int EmbedReceiveFrom(WOLFSSL *ssl, char *buf, int sz, void *ctx)
                     timeout.tv_usec = dtls_timeout * 1000000 / 4;
             }
             else
-            #endif /* WOLFSSL_DTLS13 */
+            #endif /* CI_DTLS13 */
                 timeout.tv_sec = dtls_timeout;
         #endif
             if (setsockopt(sd, SOL_SOCKET, SO_RCVTIMEO, (char*)&timeout,
                     sizeof(timeout)) != 0) {
-                WOLFSSL_MSG("setsockopt rcvtimeo failed");
+                CI_MSG("setsockopt rcvtimeo failed");
             }
         }
 #ifndef NO_ASN_TIME
@@ -729,7 +729,7 @@ int EmbedReceiveFrom(WOLFSSL *ssl, char *buf, int sz, void *ctx)
                 LowResTimer() - ssl->dtls_start_timeout >
                     (word32)dtls_timeout) {
                 ssl->dtls_start_timeout = 0;
-                return WOLFSSL_CBIO_ERR_TIMEOUT;
+                return CI_CBIO_ERR_TIMEOUT;
             }
             else if (!ssl->dtls_start_timeout) {
                 ssl->dtls_start_timeout = LowResTimer();
@@ -762,20 +762,20 @@ int EmbedReceiveFrom(WOLFSSL *ssl, char *buf, int sz, void *ctx)
         recvd = TranslateIoReturnCode(recvd, sd, SOCKET_RECEIVING);
 
         if (recvd < 0) {
-            WOLFSSL_MSG("Embed Receive From error");
-            if (recvd == WOLFSSL_CBIO_ERR_WANT_READ &&
-                !wolfSSL_dtls_get_using_nonblock(ssl)) {
-                recvd = WOLFSSL_CBIO_ERR_TIMEOUT;
+            CI_MSG("Embed Receive From error");
+            if (recvd == CI_CBIO_ERR_WANT_READ &&
+                !cI_dtls_get_using_nonblock(ssl)) {
+                recvd = CI_CBIO_ERR_TIMEOUT;
             }
             return recvd;
         }
         else if (recvd == 0) {
             if (!isDGramSock(sd)) {
                 /* Closed TCP connection */
-                recvd = WOLFSSL_CBIO_ERR_CONN_CLOSE;
+                recvd = CI_CBIO_ERR_CONN_CLOSE;
             }
             else {
-                WOLFSSL_MSG("Ignoring 0-length datagram");
+                CI_MSG("Ignoring 0-length datagram");
                 continue;
             }
             return recvd;
@@ -789,15 +789,15 @@ int EmbedReceiveFrom(WOLFSSL *ssl, char *buf, int sz, void *ctx)
                 (peerSz != (XSOCKLENT)dtlsCtx->peer.sz ||
                     !sockAddrEqual(peer, peerSz, (SOCKADDR_S*)dtlsCtx->peer.sa,
                         dtlsCtx->peer.sz))) {
-                WOLFSSL_MSG("    Ignored packet from invalid peer");
+                CI_MSG("    Ignored packet from invalid peer");
 #if defined(NO_ASN_TIME) &&                                                    \
     !defined(DTLS_RECEIVEFROM_NO_TIMEOUT_ON_INVALID_PEER)
                 if (doDtlsTimeout) {
                     invalidPeerPackets++;
                     if (invalidPeerPackets > DTLS_RECEIVEFROM_MAX_INVALID_PEER)
-                        return wolfSSL_dtls_get_using_nonblock(ssl)
-                                   ? WOLFSSL_CBIO_ERR_WANT_READ
-                                   : WOLFSSL_CBIO_ERR_TIMEOUT;
+                        return cI_dtls_get_using_nonblock(ssl)
+                                   ? CI_CBIO_ERR_WANT_READ
+                                   : CI_CBIO_ERR_TIMEOUT;
                 }
 #endif /* NO_ASN_TIME && !DTLS_RECEIVEFROM_NO_TIMEOUT_ON_INVALID_PEER */
                 continue;
@@ -820,15 +820,15 @@ int EmbedReceiveFrom(WOLFSSL *ssl, char *buf, int sz, void *ctx)
 /* The send embedded callback
  *  return : nb bytes sent, or error
  */
-int EmbedSendTo(WOLFSSL* ssl, char *buf, int sz, void *ctx)
+int EmbedSendTo(CI* ssl, char *buf, int sz, void *ctx)
 {
-    WOLFSSL_DTLS_CTX* dtlsCtx = (WOLFSSL_DTLS_CTX*)ctx;
+    CI_DTLS_CTX* dtlsCtx = (CI_DTLS_CTX*)ctx;
     int sd = dtlsCtx->wfd;
     int sent;
     const SOCKADDR_S* peer = NULL;
     XSOCKLENT peerSz = 0;
 
-    WOLFSSL_ENTER("EmbedSendTo");
+    CI_ENTER("EmbedSendTo");
 
     if (!isDGramSock(sd)) {
         /* Probably a TCP socket. peer and peerSz MUST be NULL and 0 */
@@ -836,9 +836,9 @@ int EmbedSendTo(WOLFSSL* ssl, char *buf, int sz, void *ctx)
     else if (!dtlsCtx->connected) {
         peer   = (const SOCKADDR_S*)dtlsCtx->peer.sa;
         peerSz = dtlsCtx->peer.sz;
-#ifndef WOLFSSL_IPV6
+#ifndef CI_IPV6
         if (PeerIsIpv6(peer, peerSz)) {
-            WOLFSSL_MSG("ipv6 dtls peer set but no ipv6 support compiled");
+            CI_MSG("ipv6 dtls peer set but no ipv6 support compiled");
             return NOT_COMPILED_IN;
         }
 #endif
@@ -850,47 +850,47 @@ int EmbedSendTo(WOLFSSL* ssl, char *buf, int sz, void *ctx)
     sent = TranslateIoReturnCode(sent, sd, SOCKET_SENDING);
 
     if (sent < 0) {
-        WOLFSSL_MSG("Embed Send To error");
+        CI_MSG("Embed Send To error");
     }
 
     return sent;
 }
 
 
-#ifdef WOLFSSL_MULTICAST
+#ifdef CI_MULTICAST
 
 /* The alternate receive embedded callback for Multicast
  *  return : nb bytes read, or error
  */
-int EmbedReceiveFromMcast(WOLFSSL *ssl, char *buf, int sz, void *ctx)
+int EmbedReceiveFromMcast(CI *ssl, char *buf, int sz, void *ctx)
 {
-    WOLFSSL_DTLS_CTX* dtlsCtx = (WOLFSSL_DTLS_CTX*)ctx;
+    CI_DTLS_CTX* dtlsCtx = (CI_DTLS_CTX*)ctx;
     int recvd;
     int sd = dtlsCtx->rfd;
 
-    WOLFSSL_ENTER("EmbedReceiveFromMcast");
+    CI_ENTER("EmbedReceiveFromMcast");
 
     recvd = (int)DTLS_RECVFROM_FUNCTION(sd, buf, (size_t)sz, ssl->rflags, NULL, NULL);
 
     recvd = TranslateIoReturnCode(recvd, sd, SOCKET_RECEIVING);
 
     if (recvd < 0) {
-        WOLFSSL_MSG("Embed Receive From error");
-        if (recvd == WOLFSSL_CBIO_ERR_WANT_READ &&
-            !wolfSSL_dtls_get_using_nonblock(ssl)) {
-            recvd = WOLFSSL_CBIO_ERR_TIMEOUT;
+        CI_MSG("Embed Receive From error");
+        if (recvd == CI_CBIO_ERR_WANT_READ &&
+            !cI_dtls_get_using_nonblock(ssl)) {
+            recvd = CI_CBIO_ERR_TIMEOUT;
         }
     }
 
     return recvd;
 }
-#endif /* WOLFSSL_MULTICAST */
+#endif /* CI_MULTICAST */
 
 
 /* The DTLS Generate Cookie callback
  *  return : number of bytes copied into buf, or error
  */
-int EmbedGenerateCookie(WOLFSSL* ssl, byte *buf, int sz, void *ctx)
+int EmbedGenerateCookie(CI* ssl, byte *buf, int sz, void *ctx)
 {
     int sd = ssl->wfd;
     SOCKADDR_S peer;
@@ -902,7 +902,7 @@ int EmbedGenerateCookie(WOLFSSL* ssl, byte *buf, int sz, void *ctx)
 
     XMEMSET(&peer, 0, sizeof(peer));
     if (getpeername(sd, (SOCKADDR*)&peer, &peerSz) != 0) {
-        WOLFSSL_MSG("getpeername failed in EmbedGenerateCookie");
+        CI_MSG("getpeername failed in EmbedGenerateCookie");
         return GEN_COOKIE_E;
     }
 
@@ -916,12 +916,12 @@ int EmbedGenerateCookie(WOLFSSL* ssl, byte *buf, int sz, void *ctx)
 
     return sz;
 }
-#endif /* WOLFSSL_DTLS */
+#endif /* CI_DTLS */
 
-#ifdef WOLFSSL_SESSION_EXPORT
+#ifdef CI_SESSION_EXPORT
 
-#ifdef WOLFSSL_DTLS
-    static int EmbedGetPeerDTLS(WOLFSSL* ssl, char* ip, int* ipSz,
+#ifdef CI_DTLS
+    static int EmbedGetPeerDTLS(CI* ssl, char* ip, int* ipSz,
                                                  unsigned short* port, int* fam)
     {
         SOCKADDR_S peer;
@@ -930,45 +930,45 @@ int EmbedGenerateCookie(WOLFSSL* ssl, byte *buf, int sz, void *ctx)
 
         /* get peer information stored in ssl struct */
         peerSz = sizeof(SOCKADDR_S);
-        if ((ret = wolfSSL_dtls_get_peer(ssl, (void*)&peer, &peerSz))
-                                                               != WOLFSSL_SUCCESS) {
+        if ((ret = cI_dtls_get_peer(ssl, (void*)&peer, &peerSz))
+                                                               != CI_SUCCESS) {
             return ret;
         }
 
         /* extract family, ip, and port */
         *fam = ((SOCKADDR_S*)&peer)->ss_family;
         switch (*fam) {
-            case WOLFSSL_IP4:
+            case CI_IP4:
                 if (XINET_NTOP(*fam, &(((SOCKADDR_IN*)&peer)->sin_addr),
                                                            ip, *ipSz) == NULL) {
-                    WOLFSSL_MSG("XINET_NTOP error");
+                    CI_MSG("XINET_NTOP error");
                     return SOCKET_ERROR_E;
                 }
                 *port = XNTOHS(((SOCKADDR_IN*)&peer)->sin_port);
                 break;
 
-            case WOLFSSL_IP6:
-            #ifdef WOLFSSL_IPV6
+            case CI_IP6:
+            #ifdef CI_IPV6
                 if (XINET_NTOP(*fam, &(((SOCKADDR_IN6*)&peer)->sin6_addr),
                                                            ip, *ipSz) == NULL) {
-                    WOLFSSL_MSG("XINET_NTOP error");
+                    CI_MSG("XINET_NTOP error");
                     return SOCKET_ERROR_E;
                 }
                 *port = XNTOHS(((SOCKADDR_IN6*)&peer)->sin6_port);
-            #endif /* WOLFSSL_IPV6 */
+            #endif /* CI_IPV6 */
                 break;
 
             default:
-                WOLFSSL_MSG("Unknown family type");
+                CI_MSG("Unknown family type");
                 return SOCKET_ERROR_E;
         }
         ip[*ipSz - 1] = '\0'; /* make sure has terminator */
         *ipSz = (word16)XSTRLEN(ip);
 
-        return WOLFSSL_SUCCESS;
+        return CI_SUCCESS;
     }
 
-    static int EmbedSetPeerDTLS(WOLFSSL* ssl, char* ip, int ipSz,
+    static int EmbedSetPeerDTLS(CI* ssl, char* ip, int ipSz,
                                                    unsigned short port, int fam)
     {
         int    ret;
@@ -981,54 +981,54 @@ int EmbedGenerateCookie(WOLFSSL* ssl, byte *buf, int sz, void *ctx)
 
         addr.ss_family = fam;
         switch (addr.ss_family) {
-            case WOLFSSL_IP4:
+            case CI_IP4:
                 if (XINET_PTON(addr.ss_family, ip,
                                      &(((SOCKADDR_IN*)&addr)->sin_addr)) <= 0) {
-                    WOLFSSL_MSG("XINET_PTON error");
+                    CI_MSG("XINET_PTON error");
                     return SOCKET_ERROR_E;
                 }
                 ((SOCKADDR_IN*)&addr)->sin_port = XHTONS(port);
 
                 /* peer sa is free'd in SSL_ResourceFree */
-                if ((ret = wolfSSL_dtls_set_peer(ssl, (SOCKADDR_IN*)&addr,
-                                          sizeof(SOCKADDR_IN)))!= WOLFSSL_SUCCESS) {
-                    WOLFSSL_MSG("Import DTLS peer info error");
+                if ((ret = cI_dtls_set_peer(ssl, (SOCKADDR_IN*)&addr,
+                                          sizeof(SOCKADDR_IN)))!= CI_SUCCESS) {
+                    CI_MSG("Import DTLS peer info error");
                     return ret;
                 }
                 break;
 
-            case WOLFSSL_IP6:
-            #ifdef WOLFSSL_IPV6
+            case CI_IP6:
+            #ifdef CI_IPV6
                 if (XINET_PTON(addr.ss_family, ip,
                                    &(((SOCKADDR_IN6*)&addr)->sin6_addr)) <= 0) {
-                    WOLFSSL_MSG("XINET_PTON error");
+                    CI_MSG("XINET_PTON error");
                     return SOCKET_ERROR_E;
                 }
                 ((SOCKADDR_IN6*)&addr)->sin6_port = XHTONS(port);
 
                 /* peer sa is free'd in SSL_ResourceFree */
-                if ((ret = wolfSSL_dtls_set_peer(ssl, (SOCKADDR_IN6*)&addr,
-                                         sizeof(SOCKADDR_IN6)))!= WOLFSSL_SUCCESS) {
-                    WOLFSSL_MSG("Import DTLS peer info error");
+                if ((ret = cI_dtls_set_peer(ssl, (SOCKADDR_IN6*)&addr,
+                                         sizeof(SOCKADDR_IN6)))!= CI_SUCCESS) {
+                    CI_MSG("Import DTLS peer info error");
                     return ret;
                 }
-            #endif /* WOLFSSL_IPV6 */
+            #endif /* CI_IPV6 */
                 break;
 
             default:
-                WOLFSSL_MSG("Unknown address family");
+                CI_MSG("Unknown address family");
                 return BUFFER_E;
         }
 
-        return WOLFSSL_SUCCESS;
+        return CI_SUCCESS;
     }
 #endif
 
     /* get the peer information in human readable form (ip, port, family)
      * default function assumes BSD sockets
-     * can be overridden with wolfSSL_CTX_SetIOGetPeer
+     * can be overridden with cI_CTX_SetIOGetPeer
      */
-    int EmbedGetPeer(WOLFSSL* ssl, char* ip, int* ipSz,
+    int EmbedGetPeer(CI* ssl, char* ip, int* ipSz,
                                                  unsigned short* port, int* fam)
     {
         if (ssl == NULL || ip == NULL || ipSz == NULL ||
@@ -1037,26 +1037,26 @@ int EmbedGenerateCookie(WOLFSSL* ssl, byte *buf, int sz, void *ctx)
         }
 
         if (ssl->options.dtls) {
-        #ifdef WOLFSSL_DTLS
+        #ifdef CI_DTLS
             return EmbedGetPeerDTLS(ssl, ip, ipSz, port, fam);
         #else
             return NOT_COMPILED_IN;
         #endif
         }
         else {
-            *port = wolfSSL_get_fd(ssl);
+            *port = cI_get_fd(ssl);
             ip[0] = '\0';
             *ipSz = 0;
             *fam  = 0;
-            return WOLFSSL_SUCCESS;
+            return CI_SUCCESS;
         }
     }
 
     /* set the peer information in human readable form (ip, port, family)
      * default function assumes BSD sockets
-     * can be overridden with wolfSSL_CTX_SetIOSetPeer
+     * can be overridden with cI_CTX_SetIOSetPeer
      */
-    int EmbedSetPeer(WOLFSSL* ssl, char* ip, int ipSz,
+    int EmbedSetPeer(CI* ssl, char* ip, int ipSz,
                                                    unsigned short port, int fam)
     {
         /* sanity checks on arguments */
@@ -1065,21 +1065,21 @@ int EmbedGenerateCookie(WOLFSSL* ssl, byte *buf, int sz, void *ctx)
         }
 
         if (ssl->options.dtls) {
-        #ifdef WOLFSSL_DTLS
+        #ifdef CI_DTLS
             return EmbedSetPeerDTLS(ssl, ip, ipSz, port, fam);
         #else
             return NOT_COMPILED_IN;
         #endif
         }
         else {
-            wolfSSL_set_fd(ssl, port);
+            cI_set_fd(ssl, port);
             (void)fam;
-            return WOLFSSL_SUCCESS;
+            return CI_SUCCESS;
         }
     }
-#endif /* WOLFSSL_SESSION_EXPORT */
+#endif /* CI_SESSION_EXPORT */
 
-#ifdef WOLFSSL_LINUXKM
+#ifdef CI_LINUXKM
 static int linuxkm_send(struct socket *socket, void *buf, int size,
     unsigned int flags)
 {
@@ -1099,7 +1099,7 @@ static int linuxkm_recv(struct socket *socket, void *buf, int size,
     ret = kernel_recvmsg(socket, &msg, &vec, 1, size, msg.msg_flags);
     return ret;
 }
-#endif /* WOLFSSL_LINUXKM */
+#endif /* CI_LINUXKM */
 
 
 int wolfIO_Recv(SOCKET_T sd, char *buf, int sz, int rdFlags)
@@ -1122,9 +1122,9 @@ int wolfIO_Send(SOCKET_T sd, char *buf, int sz, int wrFlags)
     return sent;
 }
 
-#if defined(WOLFSSL_HAVE_BIO_ADDR) && defined(WOLFSSL_DTLS) && defined(OPENSSL_EXTRA)
+#if defined(CI_HAVE_BIO_ADDR) && defined(CI_DTLS) && defined(OPENSSL_EXTRA)
 
-int wolfIO_RecvFrom(SOCKET_T sd, WOLFSSL_BIO_ADDR *addr, char *buf, int sz, int rdFlags)
+int wolfIO_RecvFrom(SOCKET_T sd, CI_BIO_ADDR *addr, char *buf, int sz, int rdFlags)
 {
     int recvd;
     socklen_t addr_len = (socklen_t)sizeof(*addr);
@@ -1137,10 +1137,10 @@ int wolfIO_RecvFrom(SOCKET_T sd, WOLFSSL_BIO_ADDR *addr, char *buf, int sz, int 
     return recvd;
 }
 
-int wolfIO_SendTo(SOCKET_T sd, WOLFSSL_BIO_ADDR *addr, char *buf, int sz, int wrFlags)
+int wolfIO_SendTo(SOCKET_T sd, CI_BIO_ADDR *addr, char *buf, int sz, int wrFlags)
 {
     int sent;
-    socklen_t addr_len = addr ? wolfSSL_BIO_ADDR_size(addr) : 0;
+    socklen_t addr_len = addr ? cI_BIO_ADDR_size(addr) : 0;
 
     sent = (int)DTLS_SENDTO_FUNCTION(sd, buf, (size_t)sz, wrFlags,
                                          addr ? &addr->sa : NULL,
@@ -1150,9 +1150,9 @@ int wolfIO_SendTo(SOCKET_T sd, WOLFSSL_BIO_ADDR *addr, char *buf, int sz, int wr
     return sent;
 }
 
-#endif /* WOLFSSL_HAVE_BIO_ADDR && WOLFSSL_DTLS && OPENSSL_EXTRA */
+#endif /* CI_HAVE_BIO_ADDR && CI_DTLS && OPENSSL_EXTRA */
 
-#endif /* USE_WOLFSSL_IO */
+#endif /* USE_CI_IO */
 
 
 #ifdef HAVE_HTTP_CLIENT
@@ -1192,7 +1192,7 @@ int wolfIO_SendTo(SOCKET_T sd, WOLFSSL_BIO_ADDR *addr, char *buf, int sz, int wr
         }
     #endif
         if (ret < 0) {
-            WOLFSSL_MSG("wolfIO_SetBlockingMode failed");
+            CI_MSG("wolfIO_SetBlockingMode failed");
         }
 
         return ret;
@@ -1209,7 +1209,7 @@ int wolfIO_SendTo(SOCKET_T sd, WOLFSSL_BIO_ADDR *addr, char *buf, int sz, int wr
         nfds = (int)sockfd + 1;
 
         if ((sockfd < 0) || (sockfd >= FD_SETSIZE)) {
-            WOLFSSL_MSG("socket fd out of FDSET range");
+            CI_MSG("socket fd out of FDSET range");
             return -1;
         }
     #endif
@@ -1233,7 +1233,7 @@ int wolfIO_SendTo(SOCKET_T sd, WOLFSSL_BIO_ADDR *addr, char *buf, int sz, int wr
             }
         }
 
-        WOLFSSL_MSG("Select error");
+        CI_MSG("Select error");
         return SOCKET_ERROR_E;
     }
 #endif /* HAVE_IO_TIMEOUT */
@@ -1278,7 +1278,7 @@ int wolfIO_TcpConnect(SOCKET_T* sockfd, const char* ip, word16 port, int to_sec)
     char strPort[6];
 #else
     /* use gethostbyname */
-#if !defined(WOLFSSL_USE_POPEN_HOST)
+#if !defined(CI_USE_POPEN_HOST)
 #if defined(__GLIBC__) && (__GLIBC__ >= 2) && defined(__USE_MISC) && \
     !defined(SINGLE_THREADED)
     HOSTENT entry_buf, *entry = NULL;
@@ -1288,7 +1288,7 @@ int wolfIO_TcpConnect(SOCKET_T* sockfd, const char* ip, word16 port, int to_sec)
     HOSTENT *entry;
 #endif
 #endif
-#ifdef WOLFSSL_IPV6
+#ifdef CI_IPV6
     SOCKADDR_IN6 *sin;
 #else
     SOCKADDR_IN *sin;
@@ -1300,7 +1300,7 @@ int wolfIO_TcpConnect(SOCKET_T* sockfd, const char* ip, word16 port, int to_sec)
     }
 
 #if !defined(HAVE_GETADDRINFO)
-#ifdef WOLFSSL_IPV6
+#ifdef CI_IPV6
     sockaddr_len = sizeof(SOCKADDR_IN6);
 #else
     sockaddr_len = sizeof(SOCKADDR_IN);
@@ -1315,7 +1315,7 @@ int wolfIO_TcpConnect(SOCKET_T* sockfd, const char* ip, word16 port, int to_sec)
     /* use gethostbyname for c99 */
 #if defined(HAVE_GETADDRINFO)
     XMEMSET(&hints, 0, sizeof(hints));
-#ifdef WOLFSSL_IPV6
+#ifdef CI_IPV6
     hints.ai_family = AF_UNSPEC; /* detect IPv4 or IPv6 */
 #else
     hints.ai_family = AF_INET;   /* detect only IPv4 */
@@ -1324,19 +1324,19 @@ int wolfIO_TcpConnect(SOCKET_T* sockfd, const char* ip, word16 port, int to_sec)
     hints.ai_protocol = IPPROTO_TCP;
 
     if (wolfIO_Word16ToString(strPort, port) == 0) {
-        WOLFSSL_MSG("invalid port number for responder");
+        CI_MSG("invalid port number for responder");
         return -1;
     }
 
     if (getaddrinfo(ip, strPort, &hints, &answer) < 0 || answer == NULL) {
-        WOLFSSL_MSG("no addr info for responder");
+        CI_MSG("no addr info for responder");
         return -1;
     }
 
     sockaddr_len = answer->ai_addrlen;
     XMEMCPY(&addr, answer->ai_addr, (size_t)sockaddr_len);
     freeaddrinfo(answer);
-#elif defined(WOLFSSL_USE_POPEN_HOST) && !defined(WOLFSSL_IPV6)
+#elif defined(CI_USE_POPEN_HOST) && !defined(CI_IPV6)
     {
         char host_ipaddr[4] = { 127, 0, 0, 1 };
         int found = 1;
@@ -1393,7 +1393,7 @@ int wolfIO_TcpConnect(SOCKET_T* sockfd, const char* ip, word16 port, int to_sec)
             XMEMCPY(&sin->sin_addr.s_addr, host_ipaddr, sizeof(host_ipaddr));
         }
         else {
-            WOLFSSL_MSG("no addr info for responder");
+            CI_MSG("no addr info for responder");
             return -1;
         }
     }
@@ -1414,7 +1414,7 @@ int wolfIO_TcpConnect(SOCKET_T* sockfd, const char* ip, word16 port, int to_sec)
 #endif
 
     if (entry) {
-    #ifdef WOLFSSL_IPV6
+    #ifdef CI_IPV6
         sin = (SOCKADDR_IN6 *)&addr;
         sin->sin6_family = AF_INET6;
         sin->sin6_port = XHTONS(port);
@@ -1433,7 +1433,7 @@ int wolfIO_TcpConnect(SOCKET_T* sockfd, const char* ip, word16 port, int to_sec)
 #endif
 
     if (entry == NULL) {
-        WOLFSSL_MSG("no addr info for responder");
+        CI_MSG("no addr info for responder");
         return -1;
     }
 #endif
@@ -1445,7 +1445,7 @@ int wolfIO_TcpConnect(SOCKET_T* sockfd, const char* ip, word16 port, int to_sec)
     if (*sockfd <= SOCKET_INVALID)
 #endif
     {
-        WOLFSSL_MSG("bad socket fd, out of fds?");
+        CI_MSG("bad socket fd, out of fds?");
         *sockfd = SOCKET_INVALID;
         return -1;
     }
@@ -1464,7 +1464,7 @@ int wolfIO_TcpConnect(SOCKET_T* sockfd, const char* ip, word16 port, int to_sec)
     if ((ret != 0) && (to_sec > 0)) {
 #ifdef USE_WINDOWS_API
         if ((ret == SOCKET_ERROR) &&
-            (wolfSSL_LastError(ret, *sockfd) == SOCKET_EWOULDBLOCK))
+            (cI_LastError(ret, *sockfd) == SOCKET_EWOULDBLOCK))
 #else
         if (errno == EINPROGRESS)
 #endif
@@ -1478,7 +1478,7 @@ int wolfIO_TcpConnect(SOCKET_T* sockfd, const char* ip, word16 port, int to_sec)
     }
 #endif
     if (ret != 0) {
-        WOLFSSL_MSG("Responder tcp connect failed");
+        CI_MSG("Responder tcp connect failed");
         CloseSocket(*sockfd);
         *sockfd = SOCKET_INVALID;
         return -1;
@@ -1518,13 +1518,13 @@ int wolfIO_TcpBind(SOCKET_T* sockfd, word16 port)
     if (*sockfd <= SOCKET_INVALID)
 #endif
     {
-        WOLFSSL_MSG("socket failed");
+        CI_MSG("socket failed");
         *sockfd = SOCKET_INVALID;
         return -1;
     }
 
-#if !defined(USE_WINDOWS_API) && !defined(WOLFSSL_MDK_ARM)\
-                   && !defined(WOLFSSL_KEIL_TCP_NET) && !defined(WOLFSSL_ZEPHYR)
+#if !defined(USE_WINDOWS_API) && !defined(CI_MDK_ARM)\
+                   && !defined(CI_KEIL_TCP_NET) && !defined(CI_ZEPHYR)
     {
         int optval  = 1;
         XSOCKLENT optlen = sizeof(optval);
@@ -1538,7 +1538,7 @@ int wolfIO_TcpBind(SOCKET_T* sockfd, word16 port)
         ret = listen(*sockfd, SOMAXCONN);
 
     if (ret != 0) {
-        WOLFSSL_MSG("wolfIO_TcpBind failed");
+        CI_MSG("wolfIO_TcpBind failed");
         CloseSocket(*sockfd);
         *sockfd = SOCKET_INVALID;
         ret = -1;
@@ -1666,7 +1666,7 @@ static int wolfIO_HttpProcessResponseBuf(int sfd, byte **recvBuf,
     int newRecvSz = *recvBufSz + chunkSz;
     int pos = 0;
 
-    WOLFSSL_MSG("Processing HTTP response");
+    CI_MSG("Processing HTTP response");
 #ifdef WOLFIO_DEBUG
     printf("HTTP Chunk %d->%d\n", *recvBufSz, chunkSz);
 #endif
@@ -1675,18 +1675,18 @@ static int wolfIO_HttpProcessResponseBuf(int sfd, byte **recvBuf,
     (void)dynType;
 
     if (chunkSz < 0 || len < 0) {
-        WOLFSSL_MSG("wolfIO_HttpProcessResponseBuf invalid chunk or length size");
+        CI_MSG("wolfIO_HttpProcessResponseBuf invalid chunk or length size");
         return MEMORY_E;
     }
 
     if (newRecvSz <= 0) {
-        WOLFSSL_MSG("wolfIO_HttpProcessResponseBuf new receive size overflow");
+        CI_MSG("wolfIO_HttpProcessResponseBuf new receive size overflow");
         return MEMORY_E;
     }
 
     newRecvBuf = (byte*)XMALLOC((size_t)newRecvSz, heap, dynType);
     if (newRecvBuf == NULL) {
-        WOLFSSL_MSG("wolfIO_HttpProcessResponseBuf malloc failed");
+        CI_MSG("wolfIO_HttpProcessResponseBuf malloc failed");
         return MEMORY_E;
     }
 
@@ -1705,7 +1705,7 @@ static int wolfIO_HttpProcessResponseBuf(int sfd, byte **recvBuf,
             pos += len;
         }
         else {
-            WOLFSSL_MSG("wolfIO_HttpProcessResponseBuf bad size");
+            CI_MSG("wolfIO_HttpProcessResponseBuf bad size");
             XFREE(newRecvBuf, heap, dynType);
             return -1;
         }
@@ -1719,7 +1719,7 @@ static int wolfIO_HttpProcessResponseBuf(int sfd, byte **recvBuf,
             pos += rxSz;
         }
         else {
-            WOLFSSL_MSG("wolfIO_HttpProcessResponseBuf recv failed");
+            CI_MSG("wolfIO_HttpProcessResponseBuf recv failed");
             XFREE(newRecvBuf, heap, dynType);
             return -1;
         }
@@ -1746,7 +1746,7 @@ int wolfIO_HttpProcessResponse(int sfd, const char** appStrList,
                      phr_http_end
     } state = phr_init;
 
-    WOLFSSL_ENTER("wolfIO_HttpProcessResponse");
+    CI_ENTER("wolfIO_HttpProcessResponse");
 
     *respBuf = NULL;
     start = end = NULL;
@@ -1775,11 +1775,11 @@ int wolfIO_HttpProcessResponse(int sfd, const char** appStrList,
                 start[len] = 0;
             }
             else {
-                if (result == WOLFSSL_CBIO_ERR_WANT_READ) {
+                if (result == CI_CBIO_ERR_WANT_READ) {
                     return OCSP_WANT_READ;
                 }
 
-                WOLFSSL_MSG("wolfIO_HttpProcessResponse recv http from peer failed");
+                CI_MSG("wolfIO_HttpProcessResponse recv http from peer failed");
                 return HTTP_RECV_ERR;
             }
         }
@@ -1799,7 +1799,7 @@ int wolfIO_HttpProcessResponse(int sfd, const char** appStrList,
                 len -= 2; start += 2; /* skip \r\n */
              }
              else {
-                WOLFSSL_MSG("wolfIO_HttpProcessResponse header ended early");
+                CI_MSG("wolfIO_HttpProcessResponse header ended early");
                 return HTTP_HEADER_ERR;
              }
         }
@@ -1816,13 +1816,13 @@ int wolfIO_HttpProcessResponse(int sfd, const char** appStrList,
                 case phr_init:
                     /* length of "HTTP/1.x 200" == 12*/
                     if (XSTRLEN(start) < 12) {
-                        WOLFSSL_MSG("wolfIO_HttpProcessResponse HTTP header "
+                        CI_MSG("wolfIO_HttpProcessResponse HTTP header "
                             "too short.");
                         return HTTP_HEADER_ERR;
                     }
                     if (XSTRNCASECMP(start, HTTP_PROTO,
                                      sizeof(HTTP_PROTO) - 1) != 0) {
-                        WOLFSSL_MSG("wolfIO_HttpProcessResponse HTTP header "
+                        CI_MSG("wolfIO_HttpProcessResponse HTTP header "
                             "doesn't start with HTTP/1.");
                         return HTTP_PROTO_ERR;
                     }
@@ -1831,7 +1831,7 @@ int wolfIO_HttpProcessResponse(int sfd, const char** appStrList,
                     start += sizeof(HTTP_PROTO) - 1 + 2 ;
                     if (XSTRNCASECMP(start, HTTP_STATUS_200,
                                      sizeof(HTTP_STATUS_200) - 1) != 0) {
-                        WOLFSSL_MSG("wolfIO_HttpProcessResponse HTTP header "
+                        CI_MSG("wolfIO_HttpProcessResponse HTTP header "
                             "doesn't have status code 200.");
                         return HTTP_STATUS_ERR;
                     }
@@ -1856,7 +1856,7 @@ int wolfIO_HttpProcessResponse(int sfd, const char** appStrList,
                             i++;
                         }
                         if (appStrList[i] == NULL) {
-                            WOLFSSL_MSG("wolfIO_HttpProcessResponse appstr mismatch");
+                            CI_MSG("wolfIO_HttpProcessResponse appstr mismatch");
                             return HTTP_APPSTR_ERR;
                         }
                         state = (state == phr_http_start) ? phr_have_type : phr_wait_end;
@@ -1902,7 +1902,7 @@ int wolfIO_HttpProcessResponse(int sfd, const char** appStrList,
         result = respBufSz;
     }
     else {
-        WOLFSSL_ERROR(result);
+        CI_ERROR(result);
     }
 
     return result;
@@ -2042,14 +2042,14 @@ int wolfIO_HttpProcessResponseOcsp(int sfd, byte** respBuf,
         respBuf, httpBuf, httpBufSz, DYNAMIC_TYPE_OCSP, heap);
 }
 
-/* in default wolfSSL callback ctx is the heap pointer */
+/* in default cI callback ctx is the heap pointer */
 int EmbedOcspLookup(void* ctx, const char* url, int urlSz,
                         byte* ocspReqBuf, int ocspReqSz, byte** ocspRespBuf)
 {
     SOCKET_T sfd = SOCKET_INVALID;
     word16   port;
     int      ret = -1;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     char*    path;
     char*    domainName;
 #else
@@ -2057,7 +2057,7 @@ int EmbedOcspLookup(void* ctx, const char* url, int urlSz,
     char     domainName[MAX_URL_ITEM_SIZE];
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     path = (char*)XMALLOC(MAX_URL_ITEM_SIZE, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     if (path == NULL)
         return MEMORY_E;
@@ -2071,13 +2071,13 @@ int EmbedOcspLookup(void* ctx, const char* url, int urlSz,
 #endif
 
     if (ocspReqBuf == NULL || ocspReqSz == 0) {
-        WOLFSSL_MSG("OCSP request is required for lookup");
+        CI_MSG("OCSP request is required for lookup");
     }
     else if (ocspRespBuf == NULL) {
-        WOLFSSL_MSG("Cannot save OCSP response");
+        CI_MSG("Cannot save OCSP response");
     }
     else if (wolfIO_DecodeUrl(url, urlSz, domainName, path, &port) < 0) {
-        WOLFSSL_MSG("Unable to decode OCSP URL");
+        CI_MSG("Unable to decode OCSP URL");
     }
     else {
         /* Note, the library uses the EmbedOcspRespFree() callback to
@@ -2086,7 +2086,7 @@ int EmbedOcspLookup(void* ctx, const char* url, int urlSz,
         byte* httpBuf   = (byte*)XMALLOC((size_t)httpBufSz, ctx, DYNAMIC_TYPE_OCSP);
 
         if (httpBuf == NULL) {
-            WOLFSSL_MSG("Unable to create OCSP response buffer");
+            CI_MSG("Unable to create OCSP response buffer");
         }
         else {
             httpBufSz = wolfIO_HttpBuildRequestOcsp(domainName, path, ocspReqSz,
@@ -2094,15 +2094,15 @@ int EmbedOcspLookup(void* ctx, const char* url, int urlSz,
 
             ret = wolfIO_TcpConnect(&sfd, domainName, port, io_timeout_sec);
             if (ret != 0) {
-                WOLFSSL_MSG("OCSP Responder connection failed");
+                CI_MSG("OCSP Responder connection failed");
             }
             else if (wolfIO_Send(sfd, (char*)httpBuf, httpBufSz, 0) !=
                                                                     httpBufSz) {
-                WOLFSSL_MSG("OCSP http request failed");
+                CI_MSG("OCSP http request failed");
             }
             else if (wolfIO_Send(sfd, (char*)ocspReqBuf, ocspReqSz, 0) !=
                                                                     ocspReqSz) {
-                WOLFSSL_MSG("OCSP ocsp request failed");
+                CI_MSG("OCSP ocsp request failed");
             }
             else {
                 ret = wolfIO_HttpProcessResponseOcsp((int)sfd, ocspRespBuf, httpBuf,
@@ -2114,7 +2114,7 @@ int EmbedOcspLookup(void* ctx, const char* url, int urlSz,
         }
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(path,       NULL, DYNAMIC_TYPE_TMP_BUFFER);
     XFREE(domainName, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -2143,7 +2143,7 @@ int wolfIO_HttpBuildRequestCrl(const char* url, int urlSz,
                                    cacheCtl, buf, bufSize);
 }
 
-int wolfIO_HttpProcessResponseCrl(WOLFSSL_CRL* crl, int sfd, byte* httpBuf,
+int wolfIO_HttpProcessResponseCrl(CI_CRL* crl, int sfd, byte* httpBuf,
     int httpBufSz)
 {
     int ret;
@@ -2159,25 +2159,25 @@ int wolfIO_HttpProcessResponseCrl(WOLFSSL_CRL* crl, int sfd, byte* httpBuf,
     ret = wolfIO_HttpProcessResponse(sfd, appStrList,
         &respBuf, httpBuf, httpBufSz, DYNAMIC_TYPE_CRL, crl->heap);
     if (ret >= 0) {
-        ret = BufferLoadCRL(crl, respBuf, ret, WOLFSSL_FILETYPE_ASN1, 0);
+        ret = BufferLoadCRL(crl, respBuf, ret, CI_FILETYPE_ASN1, 0);
     }
     XFREE(respBuf, crl->heap, DYNAMIC_TYPE_CRL);
 
     return ret;
 }
 
-int EmbedCrlLookup(WOLFSSL_CRL* crl, const char* url, int urlSz)
+int EmbedCrlLookup(CI_CRL* crl, const char* url, int urlSz)
 {
     SOCKET_T sfd = SOCKET_INVALID;
     word16   port;
     int      ret = -1;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     char*    domainName;
 #else
     char     domainName[MAX_URL_ITEM_SIZE];
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     domainName = (char*)XMALLOC(MAX_URL_ITEM_SIZE, crl->heap,
                                                        DYNAMIC_TYPE_TMP_BUFFER);
     if (domainName == NULL) {
@@ -2186,14 +2186,14 @@ int EmbedCrlLookup(WOLFSSL_CRL* crl, const char* url, int urlSz)
 #endif
 
     if (wolfIO_DecodeUrl(url, urlSz, domainName, NULL, &port) < 0) {
-        WOLFSSL_MSG("Unable to decode CRL URL");
+        CI_MSG("Unable to decode CRL URL");
     }
     else {
         int   httpBufSz = HTTP_SCRATCH_BUFFER_SIZE;
         byte* httpBuf   = (byte*)XMALLOC((size_t)httpBufSz, crl->heap,
                                                               DYNAMIC_TYPE_CRL);
         if (httpBuf == NULL) {
-            WOLFSSL_MSG("Unable to create CRL response buffer");
+            CI_MSG("Unable to create CRL response buffer");
         }
         else {
             httpBufSz = wolfIO_HttpBuildRequestCrl(url, urlSz, domainName,
@@ -2201,11 +2201,11 @@ int EmbedCrlLookup(WOLFSSL_CRL* crl, const char* url, int urlSz)
 
             ret = wolfIO_TcpConnect(&sfd, domainName, port, io_timeout_sec);
             if (ret != 0) {
-                WOLFSSL_MSG("CRL connection failed");
+                CI_MSG("CRL connection failed");
             }
             else if (wolfIO_Send(sfd, (char*)httpBuf, httpBufSz, 0)
                                                                  != httpBufSz) {
-                WOLFSSL_MSG("CRL http get failed");
+                CI_MSG("CRL http get failed");
             }
             else {
                 ret = wolfIO_HttpProcessResponseCrl(crl, sfd, httpBuf,
@@ -2217,7 +2217,7 @@ int EmbedCrlLookup(WOLFSSL_CRL* crl, const char* url, int urlSz)
         }
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(domainName, crl->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -2229,67 +2229,67 @@ int EmbedCrlLookup(WOLFSSL_CRL* crl, const char* url, int urlSz)
 
 
 
-void wolfSSL_CTX_SetIORecv(WOLFSSL_CTX *ctx, CallbackIORecv CBIORecv)
+void cI_CTX_SetIORecv(CI_CTX *ctx, CallbackIORecv CBIORecv)
 {
     if (ctx) {
         ctx->CBIORecv = CBIORecv;
     #ifdef OPENSSL_EXTRA
-        ctx->cbioFlag |= WOLFSSL_CBIO_RECV;
+        ctx->cbioFlag |= CI_CBIO_RECV;
     #endif
     }
 }
 
 
-void wolfSSL_CTX_SetIOSend(WOLFSSL_CTX *ctx, CallbackIOSend CBIOSend)
+void cI_CTX_SetIOSend(CI_CTX *ctx, CallbackIOSend CBIOSend)
 {
     if (ctx) {
         ctx->CBIOSend = CBIOSend;
     #ifdef OPENSSL_EXTRA
-        ctx->cbioFlag |= WOLFSSL_CBIO_SEND;
+        ctx->cbioFlag |= CI_CBIO_SEND;
     #endif
     }
 }
 
 
-/* sets the IO callback to use for receives at WOLFSSL level */
-void wolfSSL_SSLSetIORecv(WOLFSSL *ssl, CallbackIORecv CBIORecv)
+/* sets the IO callback to use for receives at CI level */
+void cI_SSLSetIORecv(CI *ssl, CallbackIORecv CBIORecv)
 {
     if (ssl) {
         ssl->CBIORecv = CBIORecv;
     #ifdef OPENSSL_EXTRA
-        ssl->cbioFlag |= WOLFSSL_CBIO_RECV;
+        ssl->cbioFlag |= CI_CBIO_RECV;
     #endif
     }
 }
 
 
-/* sets the IO callback to use for sends at WOLFSSL level */
-void wolfSSL_SSLSetIOSend(WOLFSSL *ssl, CallbackIOSend CBIOSend)
+/* sets the IO callback to use for sends at CI level */
+void cI_SSLSetIOSend(CI *ssl, CallbackIOSend CBIOSend)
 {
     if (ssl) {
         ssl->CBIOSend = CBIOSend;
     #ifdef OPENSSL_EXTRA
-        ssl->cbioFlag |= WOLFSSL_CBIO_SEND;
+        ssl->cbioFlag |= CI_CBIO_SEND;
     #endif
     }
 }
 
 
-void wolfSSL_SetIOReadCtx(WOLFSSL* ssl, void *rctx)
+void cI_SetIOReadCtx(CI* ssl, void *rctx)
 {
     if (ssl)
         ssl->IOCB_ReadCtx = rctx;
 }
 
 
-void wolfSSL_SetIOWriteCtx(WOLFSSL* ssl, void *wctx)
+void cI_SetIOWriteCtx(CI* ssl, void *wctx)
 {
     if (ssl)
         ssl->IOCB_WriteCtx = wctx;
 }
 
 
-void* wolfSSL_GetIOReadCtx(WOLFSSL* ssl)
+void* cI_GetIOReadCtx(CI* ssl)
 {
     if (ssl)
         return ssl->IOCB_ReadCtx;
@@ -2298,7 +2298,7 @@ void* wolfSSL_GetIOReadCtx(WOLFSSL* ssl)
 }
 
 
-void* wolfSSL_GetIOWriteCtx(WOLFSSL* ssl)
+void* cI_GetIOWriteCtx(CI* ssl)
 {
     if (ssl)
         return ssl->IOCB_WriteCtx;
@@ -2307,61 +2307,61 @@ void* wolfSSL_GetIOWriteCtx(WOLFSSL* ssl)
 }
 
 
-void wolfSSL_SetIOReadFlags(WOLFSSL* ssl, int flags)
+void cI_SetIOReadFlags(CI* ssl, int flags)
 {
     if (ssl)
         ssl->rflags = flags;
 }
 
 
-void wolfSSL_SetIOWriteFlags(WOLFSSL* ssl, int flags)
+void cI_SetIOWriteFlags(CI* ssl, int flags)
 {
     if (ssl)
         ssl->wflags = flags;
 }
 
 
-#ifdef WOLFSSL_DTLS
+#ifdef CI_DTLS
 
-void wolfSSL_CTX_SetGenCookie(WOLFSSL_CTX* ctx, CallbackGenCookie cb)
+void cI_CTX_SetGenCookie(CI_CTX* ctx, CallbackGenCookie cb)
 {
     if (ctx)
         ctx->CBIOCookie = cb;
 }
 
 
-void wolfSSL_SetCookieCtx(WOLFSSL* ssl, void *ctx)
+void cI_SetCookieCtx(CI* ssl, void *ctx)
 {
     if (ssl)
         ssl->IOCB_CookieCtx = ctx;
 }
 
 
-void* wolfSSL_GetCookieCtx(WOLFSSL* ssl)
+void* cI_GetCookieCtx(CI* ssl)
 {
     if (ssl)
         return ssl->IOCB_CookieCtx;
 
     return NULL;
 }
-#endif /* WOLFSSL_DTLS */
+#endif /* CI_DTLS */
 
-#ifdef WOLFSSL_SESSION_EXPORT
+#ifdef CI_SESSION_EXPORT
 
-void wolfSSL_CTX_SetIOGetPeer(WOLFSSL_CTX* ctx, CallbackGetPeer cb)
+void cI_CTX_SetIOGetPeer(CI_CTX* ctx, CallbackGetPeer cb)
 {
     if (ctx)
         ctx->CBGetPeer = cb;
 }
 
 
-void wolfSSL_CTX_SetIOSetPeer(WOLFSSL_CTX* ctx, CallbackSetPeer cb)
+void cI_CTX_SetIOSetPeer(CI_CTX* ctx, CallbackSetPeer cb)
 {
     if (ctx)
         ctx->CBSetPeer = cb;
 }
 
-#endif /* WOLFSSL_SESSION_EXPORT */
+#endif /* CI_SESSION_EXPORT */
 
 
 #ifdef HAVE_NETX
@@ -2369,7 +2369,7 @@ void wolfSSL_CTX_SetIOSetPeer(WOLFSSL_CTX* ctx, CallbackSetPeer cb)
 /* The NetX receive callback
  *  return :  bytes read, or error
  */
-int NetX_Receive(WOLFSSL *ssl, char *buf, int sz, void *ctx)
+int NetX_Receive(CI *ssl, char *buf, int sz, void *ctx)
 {
     NetX_Ctx* nxCtx = (NetX_Ctx*)ctx;
     ULONG left;
@@ -2380,38 +2380,38 @@ int NetX_Receive(WOLFSSL *ssl, char *buf, int sz, void *ctx)
     (void)ssl;
 
     if (nxCtx == NULL || nxCtx->nxSocket == NULL) {
-        WOLFSSL_MSG("NetX Recv NULL parameters");
-        return WOLFSSL_CBIO_ERR_GENERAL;
+        CI_MSG("NetX Recv NULL parameters");
+        return CI_CBIO_ERR_GENERAL;
     }
 
     if (nxCtx->nxPacket == NULL) {
         status = nx_tcp_socket_receive(nxCtx->nxSocket, &nxCtx->nxPacket,
                                        nxCtx->nxWait);
         if (status != NX_SUCCESS) {
-            WOLFSSL_MSG("NetX Recv receive error");
-            return WOLFSSL_CBIO_ERR_GENERAL;
+            CI_MSG("NetX Recv receive error");
+            return CI_CBIO_ERR_GENERAL;
         }
     }
 
     if (nxCtx->nxPacket) {
         status = nx_packet_length_get(nxCtx->nxPacket, &total);
         if (status != NX_SUCCESS) {
-            WOLFSSL_MSG("NetX Recv length get error");
-            return WOLFSSL_CBIO_ERR_GENERAL;
+            CI_MSG("NetX Recv length get error");
+            return CI_CBIO_ERR_GENERAL;
         }
 
         left = total - nxCtx->nxOffset;
         status = nx_packet_data_extract_offset(nxCtx->nxPacket, nxCtx->nxOffset,
                                                buf, sz, &copied);
         if (status != NX_SUCCESS) {
-            WOLFSSL_MSG("NetX Recv data extract offset error");
-            return WOLFSSL_CBIO_ERR_GENERAL;
+            CI_MSG("NetX Recv data extract offset error");
+            return CI_CBIO_ERR_GENERAL;
         }
 
         nxCtx->nxOffset += copied;
 
         if (copied == left) {
-            WOLFSSL_MSG("NetX Recv Drained packet");
+            CI_MSG("NetX Recv Drained packet");
             nx_packet_release(nxCtx->nxPacket);
             nxCtx->nxPacket = NULL;
             nxCtx->nxOffset = 0;
@@ -2425,7 +2425,7 @@ int NetX_Receive(WOLFSSL *ssl, char *buf, int sz, void *ctx)
 /* The NetX send callback
  *  return : bytes sent, or error
  */
-int NetX_Send(WOLFSSL* ssl, char *buf, int sz, void *ctx)
+int NetX_Send(CI* ssl, char *buf, int sz, void *ctx)
 {
     NetX_Ctx*       nxCtx = (NetX_Ctx*)ctx;
     NX_PACKET*      packet;
@@ -2435,30 +2435,30 @@ int NetX_Send(WOLFSSL* ssl, char *buf, int sz, void *ctx)
     (void)ssl;
 
     if (nxCtx == NULL || nxCtx->nxSocket == NULL) {
-        WOLFSSL_MSG("NetX Send NULL parameters");
-        return WOLFSSL_CBIO_ERR_GENERAL;
+        CI_MSG("NetX Send NULL parameters");
+        return CI_CBIO_ERR_GENERAL;
     }
 
     pool = nxCtx->nxSocket->nx_tcp_socket_ip_ptr->nx_ip_default_packet_pool;
     status = nx_packet_allocate(pool, &packet, NX_TCP_PACKET,
                                 nxCtx->nxWait);
     if (status != NX_SUCCESS) {
-        WOLFSSL_MSG("NetX Send packet alloc error");
-        return WOLFSSL_CBIO_ERR_GENERAL;
+        CI_MSG("NetX Send packet alloc error");
+        return CI_CBIO_ERR_GENERAL;
     }
 
     status = nx_packet_data_append(packet, buf, sz, pool, nxCtx->nxWait);
     if (status != NX_SUCCESS) {
         nx_packet_release(packet);
-        WOLFSSL_MSG("NetX Send data append error");
-        return WOLFSSL_CBIO_ERR_GENERAL;
+        CI_MSG("NetX Send data append error");
+        return CI_CBIO_ERR_GENERAL;
     }
 
     status = nx_tcp_socket_send(nxCtx->nxSocket, packet, nxCtx->nxWait);
     if (status != NX_SUCCESS) {
         nx_packet_release(packet);
-        WOLFSSL_MSG("NetX Send socket send error");
-        return WOLFSSL_CBIO_ERR_GENERAL;
+        CI_MSG("NetX Send socket send error");
+        return CI_CBIO_ERR_GENERAL;
     }
 
     return sz;
@@ -2466,7 +2466,7 @@ int NetX_Send(WOLFSSL* ssl, char *buf, int sz, void *ctx)
 
 
 /* like set_fd, but for default NetX context */
-void wolfSSL_SetIO_NetX(WOLFSSL* ssl, NX_TCP_SOCKET* nxSocket, ULONG waitOption)
+void cI_SetIO_NetX(CI* ssl, NX_TCP_SOCKET* nxSocket, ULONG waitOption)
 {
     if (ssl) {
         ssl->nxCtx.nxSocket = nxSocket;
@@ -2482,7 +2482,7 @@ void wolfSSL_SetIO_NetX(WOLFSSL* ssl, NX_TCP_SOCKET* nxSocket, ULONG waitOption)
 /* Micrium uTCP/IP port, using the NetSock API
  * TCP and UDP are currently supported with the callbacks below.
  *
- * WOLFSSL_SESSION_EXPORT is not yet supported, would need EmbedGetPeer()
+ * CI_SESSION_EXPORT is not yet supported, would need EmbedGetPeer()
  * and EmbedSetPeer() callbacks implemented.
  *
  * HAVE_CRL is not yet supported, would need an EmbedCrlLookup()
@@ -2495,7 +2495,7 @@ void wolfSSL_SetIO_NetX(WOLFSSL* ssl, NX_TCP_SOCKET* nxSocket, ULONG waitOption)
 /* The Micrium uTCP/IP send callback
  * return : bytes sent, or error
  */
-int MicriumSend(WOLFSSL* ssl, char* buf, int sz, void* ctx)
+int MicriumSend(CI* ssl, char* buf, int sz, void* ctx)
 {
     NET_SOCK_ID sd = *(int*)ctx;
     NET_SOCK_RTN_CODE ret;
@@ -2503,15 +2503,15 @@ int MicriumSend(WOLFSSL* ssl, char* buf, int sz, void* ctx)
 
     ret = NetSock_TxData(sd, buf, sz, ssl->wflags, &err);
     if (ret < 0) {
-        WOLFSSL_MSG("Embed Send error");
+        CI_MSG("Embed Send error");
 
         if (err == NET_ERR_TX) {
-            WOLFSSL_MSG("\tWould block");
-            return WOLFSSL_CBIO_ERR_WANT_WRITE;
+            CI_MSG("\tWould block");
+            return CI_CBIO_ERR_WANT_WRITE;
 
         } else {
-            WOLFSSL_MSG("\tGeneral error");
-            return WOLFSSL_CBIO_ERR_GENERAL;
+            CI_MSG("\tGeneral error");
+            return CI_CBIO_ERR_GENERAL;
         }
     }
 
@@ -2521,41 +2521,41 @@ int MicriumSend(WOLFSSL* ssl, char* buf, int sz, void* ctx)
 /* The Micrium uTCP/IP receive callback
  *  return : nb bytes read, or error
  */
-int MicriumReceive(WOLFSSL *ssl, char *buf, int sz, void *ctx)
+int MicriumReceive(CI *ssl, char *buf, int sz, void *ctx)
 {
     NET_SOCK_ID sd = *(int*)ctx;
     NET_SOCK_RTN_CODE ret;
     NET_ERR err;
 
-    #ifdef WOLFSSL_DTLS
+    #ifdef CI_DTLS
     {
-        int dtls_timeout = wolfSSL_dtls_get_current_timeout(ssl);
+        int dtls_timeout = cI_dtls_get_current_timeout(ssl);
         /* Don't use ssl->options.handShakeDone since it is true even if
          * we are in the process of renegotiation */
         byte doDtlsTimeout = ssl->options.handShakeState != HANDSHAKE_DONE;
-        #ifdef WOLFSSL_DTLS13
+        #ifdef CI_DTLS13
         if (ssl->options.dtls && IsAtLeastTLSv1_3(ssl->version)) {
             doDtlsTimeout =
                 doDtlsTimeout || ssl->dtls13Rtx.rtxRecords != NULL ||
                 (ssl->dtls13FastTimeout && ssl->dtls13Rtx.seenRecords != NULL);
         }
-        #endif /* WOLFSSL_DTLS13 */
+        #endif /* CI_DTLS13 */
 
         if (!doDtlsTimeout)
             dtls_timeout = 0;
 
-        if (!wolfSSL_dtls_get_using_nonblock(ssl)) {
+        if (!cI_dtls_get_using_nonblock(ssl)) {
             /* needs timeout in milliseconds */
-            #ifdef WOLFSSL_DTLS13
-            if (wolfSSL_dtls13_use_quick_timeout(ssl) &&
+            #ifdef CI_DTLS13
+            if (cI_dtls13_use_quick_timeout(ssl) &&
                 IsAtLeastTLSv1_3(ssl->version)) {
                 dtls_timeout = (1000 * dtls_timeout) / 4;
             } else
-            #endif /* WOLFSSL_DTLS13 */
+            #endif /* CI_DTLS13 */
                 dtls_timeout = 1000 * dtls_timeout;
             NetSock_CfgTimeoutRxQ_Set(sd, dtls_timeout, &err);
             if (err != NET_SOCK_ERR_NONE) {
-                WOLFSSL_MSG("NetSock_CfgTimeoutRxQ_Set failed");
+                CI_MSG("NetSock_CfgTimeoutRxQ_Set failed");
             }
         }
     }
@@ -2563,26 +2563,26 @@ int MicriumReceive(WOLFSSL *ssl, char *buf, int sz, void *ctx)
 
     ret = NetSock_RxData(sd, buf, sz, ssl->rflags, &err);
     if (ret < 0) {
-        WOLFSSL_MSG("Embed Receive error");
+        CI_MSG("Embed Receive error");
 
         if (err == NET_ERR_RX || err == NET_SOCK_ERR_RX_Q_EMPTY ||
             err == NET_ERR_FAULT_LOCK_ACQUIRE) {
-            if (!wolfSSL_dtls(ssl) || wolfSSL_dtls_get_using_nonblock(ssl)) {
-                WOLFSSL_MSG("\tWould block");
-                return WOLFSSL_CBIO_ERR_WANT_READ;
+            if (!cI_dtls(ssl) || cI_dtls_get_using_nonblock(ssl)) {
+                CI_MSG("\tWould block");
+                return CI_CBIO_ERR_WANT_READ;
             }
             else {
-                WOLFSSL_MSG("\tSocket timeout");
-                return WOLFSSL_CBIO_ERR_TIMEOUT;
+                CI_MSG("\tSocket timeout");
+                return CI_CBIO_ERR_TIMEOUT;
             }
 
         } else if (err == NET_SOCK_ERR_CLOSED) {
-            WOLFSSL_MSG("Embed receive connection closed");
-            return WOLFSSL_CBIO_ERR_CONN_CLOSE;
+            CI_MSG("Embed receive connection closed");
+            return CI_CBIO_ERR_CONN_CLOSE;
 
         } else {
-            WOLFSSL_MSG("\tGeneral error");
-            return WOLFSSL_CBIO_ERR_GENERAL;
+            CI_MSG("\tGeneral error");
+            return CI_CBIO_ERR_GENERAL;
         }
     }
 
@@ -2592,78 +2592,78 @@ int MicriumReceive(WOLFSSL *ssl, char *buf, int sz, void *ctx)
 /* The Micrium uTCP/IP receivefrom callback
  *  return : nb bytes read, or error
  */
-int MicriumReceiveFrom(WOLFSSL *ssl, char *buf, int sz, void *ctx)
+int MicriumReceiveFrom(CI *ssl, char *buf, int sz, void *ctx)
 {
-    WOLFSSL_DTLS_CTX* dtlsCtx = (WOLFSSL_DTLS_CTX*)ctx;
+    CI_DTLS_CTX* dtlsCtx = (CI_DTLS_CTX*)ctx;
     NET_SOCK_ID       sd = dtlsCtx->rfd;
     NET_SOCK_ADDR     peer;
     NET_SOCK_ADDR_LEN peerSz = sizeof(peer);
     NET_SOCK_RTN_CODE ret;
     NET_ERR err;
 
-    WOLFSSL_ENTER("MicriumReceiveFrom");
+    CI_ENTER("MicriumReceiveFrom");
 
-#ifdef WOLFSSL_DTLS
+#ifdef CI_DTLS
     {
-        int dtls_timeout = wolfSSL_dtls_get_current_timeout(ssl);
+        int dtls_timeout = cI_dtls_get_current_timeout(ssl);
         /* Don't use ssl->options.handShakeDone since it is true even if
          * we are in the process of renegotiation */
         byte doDtlsTimeout = ssl->options.handShakeState != HANDSHAKE_DONE;
 
-        #ifdef WOLFSSL_DTLS13
+        #ifdef CI_DTLS13
         if (ssl->options.dtls && IsAtLeastTLSv1_3(ssl->version)) {
             doDtlsTimeout =
                 doDtlsTimeout || ssl->dtls13Rtx.rtxRecords != NULL ||
                 (ssl->dtls13FastTimeout && ssl->dtls13Rtx.seenRecords != NULL);
         }
-        #endif /* WOLFSSL_DTLS13 */
+        #endif /* CI_DTLS13 */
 
         if (!doDtlsTimeout)
             dtls_timeout = 0;
 
-        if (!wolfSSL_dtls_get_using_nonblock(ssl)) {
+        if (!cI_dtls_get_using_nonblock(ssl)) {
             /* needs timeout in milliseconds */
-            #ifdef WOLFSSL_DTLS13
-            if (wolfSSL_dtls13_use_quick_timeout(ssl) &&
+            #ifdef CI_DTLS13
+            if (cI_dtls13_use_quick_timeout(ssl) &&
                 IsAtLeastTLSv1_3(ssl->version)) {
                 dtls_timeout = (1000 * dtls_timeout) / 4;
             } else
-            #endif /* WOLFSSL_DTLS13 */
+            #endif /* CI_DTLS13 */
                 dtls_timeout = 1000 * dtls_timeout;
             NetSock_CfgTimeoutRxQ_Set(sd, dtls_timeout, &err);
             if (err != NET_SOCK_ERR_NONE) {
-                WOLFSSL_MSG("NetSock_CfgTimeoutRxQ_Set failed");
+                CI_MSG("NetSock_CfgTimeoutRxQ_Set failed");
             }
         }
     }
-#endif /* WOLFSSL_DTLS */
+#endif /* CI_DTLS */
 
     ret = NetSock_RxDataFrom(sd, buf, sz, ssl->rflags, &peer, &peerSz,
                              0, 0, 0, &err);
     if (ret < 0) {
-        WOLFSSL_MSG("Embed Receive From error");
+        CI_MSG("Embed Receive From error");
 
         if (err == NET_ERR_RX || err == NET_SOCK_ERR_RX_Q_EMPTY ||
             err == NET_ERR_FAULT_LOCK_ACQUIRE) {
-            if (wolfSSL_dtls_get_using_nonblock(ssl)) {
-                WOLFSSL_MSG("\tWould block");
-                return WOLFSSL_CBIO_ERR_WANT_READ;
+            if (cI_dtls_get_using_nonblock(ssl)) {
+                CI_MSG("\tWould block");
+                return CI_CBIO_ERR_WANT_READ;
             }
             else {
-                WOLFSSL_MSG("\tSocket timeout");
-                return WOLFSSL_CBIO_ERR_TIMEOUT;
+                CI_MSG("\tSocket timeout");
+                return CI_CBIO_ERR_TIMEOUT;
             }
         } else {
-            WOLFSSL_MSG("\tGeneral error");
-            return WOLFSSL_CBIO_ERR_GENERAL;
+            CI_MSG("\tGeneral error");
+            return CI_CBIO_ERR_GENERAL;
         }
     }
     else {
         if (dtlsCtx->peer.sz > 0
                 && peerSz != (NET_SOCK_ADDR_LEN)dtlsCtx->peer.sz
                 && XMEMCMP(&peer, dtlsCtx->peer.sa, peerSz) != 0) {
-            WOLFSSL_MSG("\tIgnored packet from invalid peer");
-            return WOLFSSL_CBIO_ERR_WANT_READ;
+            CI_MSG("\tIgnored packet from invalid peer");
+            return CI_CBIO_ERR_WANT_READ;
         }
     }
 
@@ -2673,29 +2673,29 @@ int MicriumReceiveFrom(WOLFSSL *ssl, char *buf, int sz, void *ctx)
 /* The Micrium uTCP/IP sendto callback
  *  return : nb bytes sent, or error
  */
-int MicriumSendTo(WOLFSSL* ssl, char *buf, int sz, void *ctx)
+int MicriumSendTo(CI* ssl, char *buf, int sz, void *ctx)
 {
-    WOLFSSL_DTLS_CTX* dtlsCtx = (WOLFSSL_DTLS_CTX*)ctx;
+    CI_DTLS_CTX* dtlsCtx = (CI_DTLS_CTX*)ctx;
     NET_SOCK_ID sd = dtlsCtx->wfd;
     NET_SOCK_RTN_CODE ret;
     NET_ERR err;
 
-    WOLFSSL_ENTER("MicriumSendTo");
+    CI_ENTER("MicriumSendTo");
 
     ret = NetSock_TxDataTo(sd, buf, sz, ssl->wflags,
                            (NET_SOCK_ADDR*)dtlsCtx->peer.sa,
                            (NET_SOCK_ADDR_LEN)dtlsCtx->peer.sz,
                            &err);
     if (err < 0) {
-        WOLFSSL_MSG("Embed Send To error");
+        CI_MSG("Embed Send To error");
 
         if (err == NET_ERR_TX) {
-            WOLFSSL_MSG("\tWould block");
-            return WOLFSSL_CBIO_ERR_WANT_WRITE;
+            CI_MSG("\tWould block");
+            return CI_CBIO_ERR_WANT_WRITE;
 
         } else {
-            WOLFSSL_MSG("\tGeneral error");
-            return WOLFSSL_CBIO_ERR_GENERAL;
+            CI_MSG("\tGeneral error");
+            return CI_CBIO_ERR_GENERAL;
         }
     }
 
@@ -2712,7 +2712,7 @@ int MicriumSendTo(WOLFSSL* ssl, char *buf, int sz, void *ctx)
 #else
     #error Must enable either SHA-1 or SHA256 (or both) for Micrium.
 #endif
-int MicriumGenerateCookie(WOLFSSL* ssl, byte *buf, int sz, void *ctx)
+int MicriumGenerateCookie(CI* ssl, byte *buf, int sz, void *ctx)
 {
     NET_SOCK_ADDR peer;
     NET_SOCK_ADDR_LEN peerSz = sizeof(peer);
@@ -2722,9 +2722,9 @@ int MicriumGenerateCookie(WOLFSSL* ssl, byte *buf, int sz, void *ctx)
     (void)ctx;
 
     XMEMSET(&peer, 0, sizeof(peer));
-    if (wolfSSL_dtls_get_peer(ssl, (void*)&peer,
-                              (unsigned int*)&peerSz) != WOLFSSL_SUCCESS) {
-        WOLFSSL_MSG("getpeername failed in MicriumGenerateCookie");
+    if (cI_dtls_get_peer(ssl, (void*)&peer,
+                              (unsigned int*)&peerSz) != CI_SUCCESS) {
+        CI_MSG("getpeername failed in MicriumGenerateCookie");
         return GEN_COOKIE_E;
     }
 
@@ -2745,13 +2745,13 @@ int MicriumGenerateCookie(WOLFSSL* ssl, byte *buf, int sz, void *ctx)
 
 #endif /* MICRIUM */
 
-#if defined(WOLFSSL_APACHE_MYNEWT) && !defined(WOLFSSL_LWIP)
+#if defined(CI_APACHE_MYNEWT) && !defined(CI_LWIP)
 
 #include <os/os_error.h>
 #include <os/os_mbuf.h>
 #include <os/os_mempool.h>
 
-#define MB_NAME "wolfssl_mb"
+#define MB_NAME "ci_mb"
 
 typedef struct Mynewt_Ctx {
         struct mn_socket *mnSocket;          /* send/recv socket handler */
@@ -2783,8 +2783,8 @@ void mynewt_ctx_clear(void *ctx) {
 void* mynewt_ctx_new() {
     int rc = 0;
     Mynewt_Ctx *mynewt_ctx;
-    int mem_buf_count = MYNEWT_VAL(WOLFSSL_MNSOCK_MEM_BUF_COUNT);
-    int mem_buf_size = MYNEWT_VAL(WOLFSSL_MNSOCK_MEM_BUF_SIZE);
+    int mem_buf_count = MYNEWT_VAL(CI_MNSOCK_MEM_BUF_COUNT);
+    int mem_buf_size = MYNEWT_VAL(CI_MNSOCK_MEM_BUF_SIZE);
     int mempool_bytes = OS_MEMPOOL_BYTES(mem_buf_count, mem_buf_size);
 
     mynewt_ctx = (Mynewt_Ctx *)XMALLOC(sizeof(struct Mynewt_Ctx),
@@ -2836,7 +2836,7 @@ static void mynewt_sock_readable(void *arg, int err)
 /* The Mynewt receive callback
  *  return :  bytes read, or error
  */
-int Mynewt_Receive(WOLFSSL *ssl, char *buf, int sz, void *ctx)
+int Mynewt_Receive(CI *ssl, char *buf, int sz, void *ctx)
 {
     Mynewt_Ctx *mynewt_ctx = (Mynewt_Ctx*)ctx;
     int rc = 0;
@@ -2846,8 +2846,8 @@ int Mynewt_Receive(WOLFSSL *ssl, char *buf, int sz, void *ctx)
     word16 total;
 
     if (mynewt_ctx == NULL || mynewt_ctx->mnSocket == NULL) {
-        WOLFSSL_MSG("Mynewt Recv NULL parameters");
-        return WOLFSSL_CBIO_ERR_GENERAL;
+        CI_MSG("Mynewt Recv NULL parameters");
+        return CI_CBIO_ERR_GENERAL;
     }
 
     if(mynewt_ctx->mnPacket == NULL) {
@@ -2865,7 +2865,7 @@ int Mynewt_Receive(WOLFSSL *ssl, char *buf, int sz, void *ctx)
                 break;
             }
             if (!(rc == 0 || rc == MN_EAGAIN)) {
-                WOLFSSL_MSG("Mynewt Recv receive error");
+                CI_MSG("Mynewt Recv receive error");
                 mynewt_ctx->reading = 0;
                 break;
             }
@@ -2876,7 +2876,7 @@ int Mynewt_Receive(WOLFSSL *ssl, char *buf, int sz, void *ctx)
                 }
                 rc = os_mbuf_appendfrom(mynewt_ctx->mnPacket, m, 0, len);
                 if(rc != 0) {
-                    WOLFSSL_MSG("Mynewt Recv os_mbuf_appendfrom error");
+                    CI_MSG("Mynewt Recv os_mbuf_appendfrom error");
                     break;
                 }
                 os_mbuf_free_chain(m);
@@ -2903,7 +2903,7 @@ int Mynewt_Receive(WOLFSSL *ssl, char *buf, int sz, void *ctx)
         os_mbuf_adj(mynewt_ctx->mnPacket, read_sz);
 
         if (read_sz == total) {
-            WOLFSSL_MSG("Mynewt Recv Drained packet");
+            CI_MSG("Mynewt Recv Drained packet");
             os_mbuf_free_chain(mynewt_ctx->mnPacket);
             mynewt_ctx->mnPacket = NULL;
         }
@@ -2915,7 +2915,7 @@ int Mynewt_Receive(WOLFSSL *ssl, char *buf, int sz, void *ctx)
 /* The Mynewt send callback
  *  return : bytes sent, or error
  */
-int Mynewt_Send(WOLFSSL* ssl, char *buf, int sz, void *ctx)
+int Mynewt_Send(CI* ssl, char *buf, int sz, void *ctx)
 {
     Mynewt_Ctx *mynewt_ctx = (Mynewt_Ctx*)ctx;
     int rc = 0;
@@ -2923,18 +2923,18 @@ int Mynewt_Send(WOLFSSL* ssl, char *buf, int sz, void *ctx)
     int write_sz = 0;
     m = os_msys_get_pkthdr(sz, 0);
     if (!m) {
-        WOLFSSL_MSG("Mynewt Send os_msys_get_pkthdr error");
-        return WOLFSSL_CBIO_ERR_GENERAL;
+        CI_MSG("Mynewt Send os_msys_get_pkthdr error");
+        return CI_CBIO_ERR_GENERAL;
     }
     rc = os_mbuf_copyinto(m, 0, buf, sz);
     if (rc != 0) {
-        WOLFSSL_MSG("Mynewt Send os_mbuf_copyinto error");
+        CI_MSG("Mynewt Send os_mbuf_copyinto error");
         os_mbuf_free_chain(m);
         return rc;
     }
     rc = mn_sendto(mynewt_ctx->mnSocket, m, (struct mn_sockaddr *)&mynewt_ctx->mnSockAddrIn);
     if(rc != 0) {
-        WOLFSSL_MSG("Mynewt Send mn_sendto error");
+        CI_MSG("Mynewt Send mn_sendto error");
         os_mbuf_free_chain(m);
         return rc;
     }
@@ -2943,7 +2943,7 @@ int Mynewt_Send(WOLFSSL* ssl, char *buf, int sz, void *ctx)
 }
 
 /* like set_fd, but for default NetX context */
-void wolfSSL_SetIO_Mynewt(WOLFSSL* ssl, struct mn_socket* mnSocket, struct mn_sockaddr_in* mnSockAddrIn)
+void cI_SetIO_Mynewt(CI* ssl, struct mn_socket* mnSocket, struct mn_sockaddr_in* mnSockAddrIn)
 {
     if (ssl && ssl->mnCtx) {
         Mynewt_Ctx *mynewt_ctx = (Mynewt_Ctx *)ssl->mnCtx;
@@ -2953,9 +2953,9 @@ void wolfSSL_SetIO_Mynewt(WOLFSSL* ssl, struct mn_socket* mnSocket, struct mn_so
     }
 }
 
-#endif /* defined(WOLFSSL_APACHE_MYNEWT) && !defined(WOLFSSL_LWIP) */
+#endif /* defined(CI_APACHE_MYNEWT) && !defined(CI_LWIP) */
 
-#ifdef WOLFSSL_UIP
+#ifdef CI_UIP
 #include <uip.h>
 #include <stdio.h>
 
@@ -2966,9 +2966,9 @@ void wolfSSL_SetIO_Mynewt(WOLFSSL* ssl, struct mn_socket* mnSocket, struct mn_so
 /* The uIP tcp send callback
  * return : bytes sent, or error
  */
-int uIPSend(WOLFSSL* ssl, char* buf, int sz, void* _ctx)
+int uIPSend(CI* ssl, char* buf, int sz, void* _ctx)
 {
-    uip_wolfssl_ctx *ctx = (struct uip_wolfssl_ctx *)_ctx;
+    uip_ci_ctx *ctx = (struct uip_ci_ctx *)_ctx;
     int total_written = 0;
     (void)ssl;
     do {
@@ -2989,27 +2989,27 @@ int uIPSend(WOLFSSL* ssl, char* buf, int sz, void* _ctx)
         total_written += ret;
     } while(total_written < sz);
     if (total_written == 0)
-        return WOLFSSL_CBIO_ERR_WANT_WRITE;
+        return CI_CBIO_ERR_WANT_WRITE;
     return total_written;
 }
 
-int uIPSendTo(WOLFSSL* ssl, char* buf, int sz, void* _ctx)
+int uIPSendTo(CI* ssl, char* buf, int sz, void* _ctx)
 {
-    uip_wolfssl_ctx *ctx = (struct uip_wolfssl_ctx *)_ctx;
+    uip_ci_ctx *ctx = (struct uip_ci_ctx *)_ctx;
     int ret = 0;
     (void)ssl;
     ret = udp_socket_sendto(&ctx->conn.udp, (unsigned char *)buf, sz, &ctx->peer_addr, ctx->peer_port );
     if (ret == 0)
-        return WOLFSSL_CBIO_ERR_WANT_WRITE;
+        return CI_CBIO_ERR_WANT_WRITE;
     return ret;
 }
 
 /* The uIP uTCP/IP receive callback
  *  return : nb bytes read, or error
  */
-int uIPReceive(WOLFSSL *ssl, char *buf, int sz, void *_ctx)
+int uIPReceive(CI *ssl, char *buf, int sz, void *_ctx)
 {
-    uip_wolfssl_ctx *ctx = (uip_wolfssl_ctx *)_ctx;
+    uip_ci_ctx *ctx = (uip_ci_ctx *)_ctx;
     if (!ctx || !ctx->ssl_rx_databuf)
         return -1;
     (void)ssl;
@@ -3024,7 +3024,7 @@ int uIPReceive(WOLFSSL *ssl, char *buf, int sz, void *_ctx)
         }
         return sz;
     } else {
-        return WOLFSSL_CBIO_ERR_WANT_READ;
+        return CI_CBIO_ERR_WANT_READ;
     }
 }
 
@@ -3038,9 +3038,9 @@ int uIPReceive(WOLFSSL *ssl, char *buf, int sz, void *_ctx)
 #else
     #error Must enable either SHA-1 or SHA256 (or both) for uIP.
 #endif
-int uIPGenerateCookie(WOLFSSL* ssl, byte *buf, int sz, void *_ctx)
+int uIPGenerateCookie(CI* ssl, byte *buf, int sz, void *_ctx)
 {
-    uip_wolfssl_ctx *ctx = (uip_wolfssl_ctx *)_ctx;
+    uip_ci_ctx *ctx = (uip_ci_ctx *)_ctx;
     byte token[32];
     byte digest[UIP_COOKIE_DIGEST_SIZE];
     int  ret = 0;
@@ -3060,9 +3060,9 @@ int uIPGenerateCookie(WOLFSSL* ssl, byte *buf, int sz, void *_ctx)
     return sz;
 }
 
-#endif /* WOLFSSL_UIP */
+#endif /* CI_UIP */
 
-#ifdef WOLFSSL_GNRC
+#ifdef CI_GNRC
 
 #include <net/sock.h>
 #include <net/sock/tcp.h>
@@ -3076,32 +3076,32 @@ int uIPGenerateCookie(WOLFSSL* ssl, byte *buf, int sz, void *_ctx)
  * return : bytes sent, or error
  */
 
-int GNRC_SendTo(WOLFSSL* ssl, char* buf, int sz, void* _ctx)
+int GNRC_SendTo(CI* ssl, char* buf, int sz, void* _ctx)
 {
     sock_tls_t *ctx = (sock_tls_t *)_ctx;
     int ret = 0;
     (void)ssl;
     if (!ctx)
-        return WOLFSSL_CBIO_ERR_GENERAL;
+        return CI_CBIO_ERR_GENERAL;
     ret = sock_udp_send(&ctx->conn.udp, (unsigned char *)buf, sz, &ctx->peer_addr);
     if (ret == 0)
-        return WOLFSSL_CBIO_ERR_WANT_WRITE;
+        return CI_CBIO_ERR_WANT_WRITE;
     return ret;
 }
 
 /* The GNRC TCP/IP receive callback
  *  return : nb bytes read, or error
  */
-int GNRC_ReceiveFrom(WOLFSSL *ssl, char *buf, int sz, void *_ctx)
+int GNRC_ReceiveFrom(CI *ssl, char *buf, int sz, void *_ctx)
 {
     sock_udp_ep_t ep;
     int ret;
-    word32 timeout = wolfSSL_dtls_get_current_timeout(ssl) * 1000000;
+    word32 timeout = cI_dtls_get_current_timeout(ssl) * 1000000;
     sock_tls_t *ctx = (sock_tls_t *)_ctx;
     if (!ctx)
-        return WOLFSSL_CBIO_ERR_GENERAL;
+        return CI_CBIO_ERR_GENERAL;
     (void)ssl;
-    if (wolfSSL_get_using_nonblock(ctx->ssl)) {
+    if (cI_get_using_nonblock(ctx->ssl)) {
         timeout = 0;
     }
     ret = sock_udp_recv(&ctx->conn.udp, buf, sz, timeout, &ep);
@@ -3110,7 +3110,7 @@ int GNRC_ReceiveFrom(WOLFSSL *ssl, char *buf, int sz, void *_ctx)
             XMEMCPY(&ctx->peer_addr, &ep, sizeof(sock_udp_ep_t));
     }
     if (ret == -ETIMEDOUT) {
-        return WOLFSSL_CBIO_ERR_WANT_READ;
+        return CI_CBIO_ERR_WANT_READ;
     }
     return ret;
 }
@@ -3126,11 +3126,11 @@ int GNRC_ReceiveFrom(WOLFSSL *ssl, char *buf, int sz, void *_ctx)
 #else
     #error Must enable either SHA-1 or SHA256 (or both) for GNRC.
 #endif
-int GNRC_GenerateCookie(WOLFSSL* ssl, byte *buf, int sz, void *_ctx)
+int GNRC_GenerateCookie(CI* ssl, byte *buf, int sz, void *_ctx)
 {
     sock_tls_t *ctx = (sock_tls_t *)_ctx;
     if (!ctx)
-        return WOLFSSL_CBIO_ERR_GENERAL;
+        return CI_CBIO_ERR_GENERAL;
     byte token[GNRC_MAX_TOKEN_SIZE];
     byte digest[GNRC_COOKIE_DIGEST_SIZE];
     int  ret = 0;
@@ -3153,13 +3153,13 @@ int GNRC_GenerateCookie(WOLFSSL* ssl, byte *buf, int sz, void *_ctx)
     return sz;
 }
 
-#endif /* WOLFSSL_GNRC */
+#endif /* CI_GNRC */
 
-#ifdef WOLFSSL_LWIP_NATIVE
-int LwIPNativeSend(WOLFSSL* ssl, char* buf, int sz, void* ctx)
+#ifdef CI_LWIP_NATIVE
+int LwIPNativeSend(CI* ssl, char* buf, int sz, void* ctx)
 {
     err_t ret;
-    WOLFSSL_LWIP_NATIVE_STATE* nlwip = (WOLFSSL_LWIP_NATIVE_STATE*)ctx;
+    CI_LWIP_NATIVE_STATE* nlwip = (CI_LWIP_NATIVE_STATE*)ctx;
 
     ret = tcp_write(nlwip->pcb, buf, sz, TCP_WRITE_FLAG_COPY);
     if (ret != ERR_OK) {
@@ -3170,21 +3170,21 @@ int LwIPNativeSend(WOLFSSL* ssl, char* buf, int sz, void* ctx)
 }
 
 
-int LwIPNativeReceive(WOLFSSL* ssl, char* buf, int sz, void* ctx)
+int LwIPNativeReceive(CI* ssl, char* buf, int sz, void* ctx)
 {
     struct pbuf *current, *head;
-    WOLFSSL_LWIP_NATIVE_STATE* nlwip;
+    CI_LWIP_NATIVE_STATE* nlwip;
     int ret = 0;
 
     if (ctx == NULL) {
-        return WOLFSSL_CBIO_ERR_GENERAL;
+        return CI_CBIO_ERR_GENERAL;
     }
-    nlwip = (WOLFSSL_LWIP_NATIVE_STATE*)ctx;
+    nlwip = (CI_LWIP_NATIVE_STATE*)ctx;
 
     current = nlwip->pbuf;
     if (current == NULL || sz > current->tot_len) {
-        WOLFSSL_MSG("LwIP native pbuf list is null or not enough data, want read");
-        ret = WOLFSSL_CBIO_ERR_WANT_READ;
+        CI_MSG("LwIP native pbuf list is null or not enough data, want read");
+        ret = CI_CBIO_ERR_WANT_READ;
     }
     else {
         int read = 0; /* total amount read */
@@ -3199,7 +3199,7 @@ int LwIPNativeReceive(WOLFSSL* ssl, char* buf, int sz, void* ctx)
 
             if (read + len > sz) {
                 /* should never be hit but have sanity check before use */
-                return WOLFSSL_CBIO_ERR_GENERAL;
+                return CI_CBIO_ERR_GENERAL;
             }
 
             /* check if is a partial read from before */
@@ -3209,7 +3209,7 @@ int LwIPNativeReceive(WOLFSSL* ssl, char* buf, int sz, void* ctx)
                     len);
             nlwip->pulled = nlwip->pulled + len;
             if (nlwip->pulled >= current->len) {
-                WOLFSSL_MSG("Native LwIP read full pbuf");
+                CI_MSG("Native LwIP read full pbuf");
                 nlwip->pbuf = current->next;
                 current = nlwip->pbuf;
                 nlwip->pulled = 0;
@@ -3232,7 +3232,7 @@ int LwIPNativeReceive(WOLFSSL* ssl, char* buf, int sz, void* ctx)
             }
         }
     }
-    WOLFSSL_LEAVE("LwIPNativeReceive", ret);
+    CI_LEAVE("LwIPNativeReceive", ret);
     return ret;
 }
 
@@ -3240,14 +3240,14 @@ int LwIPNativeReceive(WOLFSSL* ssl, char* buf, int sz, void* ctx)
 static err_t LwIPNativeReceiveCB(void* cb, struct tcp_pcb* pcb,
                                 struct pbuf* pbuf, err_t err)
 {
-    WOLFSSL_LWIP_NATIVE_STATE* nlwip;
+    CI_LWIP_NATIVE_STATE* nlwip;
 
     if (cb == NULL || pcb == NULL) {
-        WOLFSSL_MSG("Expected callback was null, abort");
+        CI_MSG("Expected callback was null, abort");
         return ERR_ABRT;
     }
 
-    nlwip = (WOLFSSL_LWIP_NATIVE_STATE*)cb;
+    nlwip = (CI_LWIP_NATIVE_STATE*)cb;
     if (pbuf == NULL && err == ERR_OK) {
         return ERR_OK;
     }
@@ -3266,21 +3266,21 @@ static err_t LwIPNativeReceiveCB(void* cb, struct tcp_pcb* pcb,
         return nlwip->recv_fn(nlwip->arg, pcb, pbuf, err);
     }
 
-    WOLFSSL_LEAVE("LwIPNativeReceiveCB", nlwip->pbuf->tot_len);
+    CI_LEAVE("LwIPNativeReceiveCB", nlwip->pbuf->tot_len);
     return ERR_OK;
 }
 
 
 static err_t LwIPNativeSentCB(void* cb, struct tcp_pcb* pcb, u16_t len)
 {
-    WOLFSSL_LWIP_NATIVE_STATE* nlwip;
+    CI_LWIP_NATIVE_STATE* nlwip;
 
     if (cb == NULL || pcb == NULL) {
-        WOLFSSL_MSG("Expected callback was null, abort");
+        CI_MSG("Expected callback was null, abort");
         return ERR_ABRT;
     }
 
-    nlwip = (WOLFSSL_LWIP_NATIVE_STATE*)cb;
+    nlwip = (CI_LWIP_NATIVE_STATE*)cb;
     if (nlwip->sent_fn) {
         return nlwip->sent_fn(nlwip->arg, pcb, len);
     }
@@ -3288,7 +3288,7 @@ static err_t LwIPNativeSentCB(void* cb, struct tcp_pcb* pcb, u16_t len)
 }
 
 
-int wolfSSL_SetIO_LwIP(WOLFSSL* ssl, void* pcb,
+int cI_SetIO_LwIP(CI* ssl, void* pcb,
                           tcp_recv_fn recv_fn, tcp_sent_fn sent_fn, void *arg)
 {
     if (ssl == NULL || pcb == NULL)
@@ -3302,19 +3302,19 @@ int wolfSSL_SetIO_LwIP(WOLFSSL* ssl, void* pcb,
     ssl->lwipCtx.pulled = 0;
     ssl->lwipCtx.wait   = 0;
 
-    /* wolfSSL_LwIP_recv/sent_cb invokes recv/sent user callback in them. */
+    /* cI_LwIP_recv/sent_cb invokes recv/sent user callback in them. */
     tcp_recv(pcb, LwIPNativeReceiveCB);
     tcp_sent(pcb, LwIPNativeSentCB);
     tcp_arg (pcb, (void *)&ssl->lwipCtx);
-    wolfSSL_SetIOReadCtx(ssl, &ssl->lwipCtx);
-    wolfSSL_SetIOWriteCtx(ssl, &ssl->lwipCtx);
+    cI_SetIOReadCtx(ssl, &ssl->lwipCtx);
+    cI_SetIOWriteCtx(ssl, &ssl->lwipCtx);
 
     return ERR_OK;
 }
 #endif
 
-#ifdef WOLFSSL_ISOTP
-static int isotp_send_single_frame(struct isotp_wolfssl_ctx *ctx, char *buf,
+#ifdef CI_ISOTP
+static int isotp_send_single_frame(struct isotp_ci_ctx *ctx, char *buf,
         word16 length)
 {
     /* Length will be at most 7 bytes to get here. Packet is length and type
@@ -3325,7 +3325,7 @@ static int isotp_send_single_frame(struct isotp_wolfssl_ctx *ctx, char *buf,
     return ctx->send_fn(&ctx->frame, ctx->arg);
 }
 
-static int isotp_send_flow_control(struct isotp_wolfssl_ctx *ctx,
+static int isotp_send_flow_control(struct isotp_ci_ctx *ctx,
         byte overflow)
 {
     int ret;
@@ -3347,17 +3347,17 @@ static int isotp_send_flow_control(struct isotp_wolfssl_ctx *ctx,
     return ret;
 }
 
-static int isotp_receive_flow_control(struct isotp_wolfssl_ctx *ctx)
+static int isotp_receive_flow_control(struct isotp_ci_ctx *ctx)
 {
     int ret;
     enum isotp_frame_type type;
     enum isotp_flow_control flow_control;
     ret = ctx->recv_fn(&ctx->frame, ctx->arg, ISOTP_DEFAULT_TIMEOUT);
     if (ret == 0) {
-        return WOLFSSL_CBIO_ERR_TIMEOUT;
+        return CI_CBIO_ERR_TIMEOUT;
     } else if (ret < 0) {
-        WOLFSSL_MSG("ISO-TP error receiving flow control packet");
-        return WOLFSSL_CBIO_ERR_GENERAL;
+        CI_MSG("ISO-TP error receiving flow control packet");
+        return CI_CBIO_ERR_GENERAL;
     }
     /* Flow control is the frame type and flow response for the first byte,
      * number of frames until the next flow control packet for the second
@@ -3365,8 +3365,8 @@ static int isotp_receive_flow_control(struct isotp_wolfssl_ctx *ctx)
     type = ctx->frame.data[0] >> 4;
 
     if (type != ISOTP_FRAME_TYPE_CONTROL) {
-        WOLFSSL_MSG("ISO-TP frames out of sequence");
-        return WOLFSSL_CBIO_ERR_GENERAL;
+        CI_MSG("ISO-TP frames out of sequence");
+        return CI_CBIO_ERR_GENERAL;
     }
 
     flow_control = ctx->frame.data[0] & 0xf;
@@ -3378,7 +3378,7 @@ static int isotp_receive_flow_control(struct isotp_wolfssl_ctx *ctx)
     return flow_control;
 }
 
-static int isotp_send_consecutive_frame(struct isotp_wolfssl_ctx *ctx)
+static int isotp_send_consecutive_frame(struct isotp_ci_ctx *ctx)
 {
     /* Sequence is 0 - 15 and then starts again, the first frame has an
      * implied sequence of '0' */
@@ -3404,7 +3404,7 @@ static int isotp_send_consecutive_frame(struct isotp_wolfssl_ctx *ctx)
 
 }
 
-static int isotp_send_first_frame(struct isotp_wolfssl_ctx *ctx, char *buf,
+static int isotp_send_first_frame(struct isotp_ci_ctx *ctx, char *buf,
         word16 length)
 {
     int ret;
@@ -3422,8 +3422,8 @@ static int isotp_send_first_frame(struct isotp_wolfssl_ctx *ctx, char *buf,
     ctx->frame.length = ISOTP_CAN_BUS_PAYLOAD_SIZE;
     ret = ctx->send_fn(&ctx->frame, ctx->arg);
     if (ret <= 0) {
-        WOLFSSL_MSG("ISO-TP error sending first frame");
-        return WOLFSSL_CBIO_ERR_GENERAL;
+        CI_MSG("ISO-TP error sending first frame");
+        return CI_CBIO_ERR_GENERAL;
     }
     while(ctx->buf_length) {
         /* The receiver can set how often to get a flow control packet. If it
@@ -3445,8 +3445,8 @@ static int isotp_send_first_frame(struct isotp_wolfssl_ctx *ctx, char *buf,
             /* Clear to send */
             case ISOTP_FLOW_CONTROL_CTS:
                 if (isotp_send_consecutive_frame(ctx) < 0) {
-                    WOLFSSL_MSG("ISO-TP error sending consecutive frame");
-                    return WOLFSSL_CBIO_ERR_GENERAL;
+                    CI_MSG("ISO-TP error sending consecutive frame");
+                    return CI_CBIO_ERR_GENERAL;
                 }
                 break;
             /* Receiver says "WAIT", so we wait for another flow control
@@ -3454,43 +3454,43 @@ static int isotp_send_first_frame(struct isotp_wolfssl_ctx *ctx, char *buf,
             case ISOTP_FLOW_CONTROL_WAIT:
                 ctx->wait_counter += 1;
                 if (ctx->wait_counter > ISOTP_DEFAULT_WAIT_COUNT) {
-                    WOLFSSL_MSG("ISO-TP receiver told us to wait too many"
+                    CI_MSG("ISO-TP receiver told us to wait too many"
                             " times");
-                    return WOLFSSL_CBIO_ERR_WANT_WRITE;
+                    return CI_CBIO_ERR_WANT_WRITE;
                 }
                 break;
             /* Receiver is not ready to receive packet, so abort */
             case ISOTP_FLOW_CONTROL_ABORT:
-                WOLFSSL_MSG("ISO-TP receiver aborted transmission");
-                return WOLFSSL_CBIO_ERR_WANT_WRITE;
+                CI_MSG("ISO-TP receiver aborted transmission");
+                return CI_CBIO_ERR_WANT_WRITE;
             default:
-                WOLFSSL_MSG("ISO-TP got unexpected flow control packet");
-                return WOLFSSL_CBIO_ERR_GENERAL;
+                CI_MSG("ISO-TP got unexpected flow control packet");
+                return CI_CBIO_ERR_GENERAL;
         }
     }
     return 0;
 }
 
-int ISOTP_Send(WOLFSSL* ssl, char* buf, int sz, void* ctx)
+int ISOTP_Send(CI* ssl, char* buf, int sz, void* ctx)
 {
     int ret;
-    struct isotp_wolfssl_ctx *isotp_ctx;
+    struct isotp_ci_ctx *isotp_ctx;
     (void) ssl;
 
     if (!ctx) {
-        WOLFSSL_MSG("ISO-TP requires wolfSSL_SetIO_ISOTP to be called first");
-        return WOLFSSL_CBIO_ERR_GENERAL;
+        CI_MSG("ISO-TP requires cI_SetIO_ISOTP to be called first");
+        return CI_CBIO_ERR_GENERAL;
     }
-    isotp_ctx = (struct isotp_wolfssl_ctx*) ctx;
+    isotp_ctx = (struct isotp_ci_ctx*) ctx;
 
     /* ISO-TP cannot send more than 4095 bytes, this limits the packet size
-     * and wolfSSL will try again with the remaining data */
+     * and cI will try again with the remaining data */
     if (sz > ISOTP_MAX_DATA_SIZE) {
         sz = ISOTP_MAX_DATA_SIZE;
     }
     /* Can't send whilst we are receiving */
     if (isotp_ctx->state != ISOTP_CONN_STATE_IDLE) {
-        return WOLFSSL_ERROR_WANT_WRITE;
+        return CI_ERROR_WANT_WRITE;
     }
     isotp_ctx->state = ISOTP_CONN_STATE_SENDING;
 
@@ -3508,7 +3508,7 @@ int ISOTP_Send(WOLFSSL* ssl, char* buf, int sz, void* ctx)
     return ret;
 }
 
-static int isotp_receive_single_frame(struct isotp_wolfssl_ctx *ctx)
+static int isotp_receive_single_frame(struct isotp_ci_ctx *ctx)
 {
     byte data_size;
 
@@ -3516,14 +3516,14 @@ static int isotp_receive_single_frame(struct isotp_wolfssl_ctx *ctx)
      * packet */
     data_size = (byte)ctx->frame.data[0] & 0xf;
     if (ctx->receive_buffer_size < (int)data_size) {
-        WOLFSSL_MSG("ISO-TP buffer is too small to receive data");
+        CI_MSG("ISO-TP buffer is too small to receive data");
         return BUFFER_E;
     }
     XMEMCPY(ctx->receive_buffer, &ctx->frame.data[1], data_size);
     return data_size;
 }
 
-static int isotp_receive_multi_frame(struct isotp_wolfssl_ctx *ctx)
+static int isotp_receive_multi_frame(struct isotp_ci_ctx *ctx)
 {
     int ret;
     word16 data_size;
@@ -3542,7 +3542,7 @@ static int isotp_receive_multi_frame(struct isotp_wolfssl_ctx *ctx)
      * transmission of data */
     if (ctx->receive_buffer_size < data_size) {
         isotp_send_flow_control(ctx, TRUE);
-        WOLFSSL_MSG("ISO-TP buffer is too small to receive data");
+        CI_MSG("ISO-TP buffer is too small to receive data");
         return BUFFER_E;
     }
     isotp_send_flow_control(ctx, FALSE);
@@ -3559,18 +3559,18 @@ static int isotp_receive_multi_frame(struct isotp_wolfssl_ctx *ctx)
         ret = ctx->recv_fn(&ctx->frame, ctx->arg, ISOTP_DEFAULT_TIMEOUT +
                 (delay / 1000));
         if (ret == 0) {
-            return WOLFSSL_CBIO_ERR_TIMEOUT;
+            return CI_CBIO_ERR_TIMEOUT;
         }
         type = ctx->frame.data[0] >> 4;
         /* Consecutive frames have sequence number as lower nibble */
         sequence = ctx->frame.data[0] & 0xf;
         if (type != ISOTP_FRAME_TYPE_CONSECUTIVE) {
-            WOLFSSL_MSG("ISO-TP frames out of sequence");
-            return WOLFSSL_CBIO_ERR_GENERAL;
+            CI_MSG("ISO-TP frames out of sequence");
+            return CI_CBIO_ERR_GENERAL;
         }
         if (sequence != ctx->sequence) {
-            WOLFSSL_MSG("ISO-TP frames out of sequence");
-            return WOLFSSL_CBIO_ERR_GENERAL;
+            CI_MSG("ISO-TP frames out of sequence");
+            return CI_CBIO_ERR_GENERAL;
         }
         /* Last 7 bytes or whatever we got after the first byte is data */
         frame_len = ctx->frame.length - 1;
@@ -3589,26 +3589,26 @@ static int isotp_receive_multi_frame(struct isotp_wolfssl_ctx *ctx)
 
 }
 
-/* The wolfSSL receive callback, needs to buffer because we need to grab all
- * incoming data, even if wolfSSL doesn't want it all yet */
-int ISOTP_Receive(WOLFSSL* ssl, char* buf, int sz, void* ctx)
+/* The cI receive callback, needs to buffer because we need to grab all
+ * incoming data, even if cI doesn't want it all yet */
+int ISOTP_Receive(CI* ssl, char* buf, int sz, void* ctx)
 {
     enum isotp_frame_type type;
     int ret;
-    struct isotp_wolfssl_ctx *isotp_ctx;
+    struct isotp_ci_ctx *isotp_ctx;
     (void) ssl;
 
     if (!ctx) {
-        WOLFSSL_MSG("ISO-TP requires wolfSSL_SetIO_ISOTP to be called first");
-        return WOLFSSL_CBIO_ERR_TIMEOUT;
+        CI_MSG("ISO-TP requires cI_SetIO_ISOTP to be called first");
+        return CI_CBIO_ERR_TIMEOUT;
     }
-    isotp_ctx = (struct isotp_wolfssl_ctx*)ctx;
+    isotp_ctx = (struct isotp_ci_ctx*)ctx;
 
     /* Is buffer empty? If so, fill it */
     if (!isotp_ctx->receive_buffer_len) {
         /* Can't send whilst we are receiving */
         if (isotp_ctx->state != ISOTP_CONN_STATE_IDLE) {
-            return WOLFSSL_ERROR_WANT_READ;
+            return CI_ERROR_WANT_READ;
         }
         isotp_ctx->state = ISOTP_CONN_STATE_RECEIVING;
         do {
@@ -3617,11 +3617,11 @@ int ISOTP_Receive(WOLFSSL* ssl, char* buf, int sz, void* ctx)
         } while (ret == 0);
         if (ret == 0) {
             isotp_ctx->state = ISOTP_CONN_STATE_IDLE;
-            return WOLFSSL_CBIO_ERR_TIMEOUT;
+            return CI_CBIO_ERR_TIMEOUT;
         } else if (ret < 0) {
             isotp_ctx->state = ISOTP_CONN_STATE_IDLE;
-            WOLFSSL_MSG("ISO-TP receive error");
-            return WOLFSSL_CBIO_ERR_GENERAL;
+            CI_MSG("ISO-TP receive error");
+            return CI_CBIO_ERR_GENERAL;
         }
 
         type = (enum isotp_frame_type) isotp_ctx->frame.data[0] >> 4;
@@ -3635,8 +3635,8 @@ int ISOTP_Receive(WOLFSSL* ssl, char* buf, int sz, void* ctx)
         } else {
             /* Should never get here */
             isotp_ctx->state = ISOTP_CONN_STATE_IDLE;
-            WOLFSSL_MSG("ISO-TP frames out of sequence");
-            return WOLFSSL_CBIO_ERR_GENERAL;
+            CI_MSG("ISO-TP frames out of sequence");
+            return CI_CBIO_ERR_GENERAL;
         }
         if (isotp_ctx->receive_buffer_len <= 1) {
             isotp_ctx->state = ISOTP_CONN_STATE_IDLE;
@@ -3662,14 +3662,14 @@ int ISOTP_Receive(WOLFSSL* ssl, char* buf, int sz, void* ctx)
     }
 }
 
-int wolfSSL_SetIO_ISOTP(WOLFSSL *ssl, isotp_wolfssl_ctx *ctx,
+int cI_SetIO_ISOTP(CI *ssl, isotp_ci_ctx *ctx,
         can_recv_fn recv_fn, can_send_fn send_fn, can_delay_fn delay_fn,
         word32 receive_delay, char *receive_buffer, int receive_buffer_size,
         void *arg)
 {
     if (!ctx || !recv_fn || !send_fn || !delay_fn || !receive_buffer) {
-        WOLFSSL_MSG("ISO-TP has missing required parameter");
-        return WOLFSSL_CBIO_ERR_GENERAL;
+        CI_MSG("ISO-TP has missing required parameter");
+        return CI_CBIO_ERR_GENERAL;
     }
     ctx->recv_fn = recv_fn;
     ctx->send_fn = send_fn;
@@ -3681,8 +3681,8 @@ int wolfSSL_SetIO_ISOTP(WOLFSSL *ssl, isotp_wolfssl_ctx *ctx,
     ctx->receive_buffer_len = 0;
     ctx->state = ISOTP_CONN_STATE_IDLE;
 
-    wolfSSL_SetIOReadCtx(ssl, ctx);
-    wolfSSL_SetIOWriteCtx(ssl, ctx);
+    cI_SetIOReadCtx(ssl, ctx);
+    cI_SetIOWriteCtx(ssl, ctx);
 
     /* Delay of 100 - 900us is 0xfX where X is value / 100. Delay of
      * >= 1000 is divided by 1000. > 127ms is invalid */
@@ -3691,8 +3691,8 @@ int wolfSSL_SetIO_ISOTP(WOLFSSL *ssl, isotp_wolfssl_ctx *ctx,
     } else if (receive_delay <= ISOTP_MAX_MS_FRAME_DELAY * 1000) {
         ctx->receive_delay = receive_delay / 1000;
     } else {
-        WOLFSSL_MSG("ISO-TP delay parameter out of bounds");
-        return WOLFSSL_CBIO_ERR_GENERAL;
+        CI_MSG("ISO-TP delay parameter out of bounds");
+        return CI_CBIO_ERR_GENERAL;
     }
     return 0;
 }

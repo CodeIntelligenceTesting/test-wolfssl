@@ -1,15 +1,15 @@
 /* riscv-sha256.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,10 +24,10 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#ifdef WOLFSSL_RISCV_ASM
-#if !defined(NO_SHA256) || defined(WOLFSSL_SHA224)
+#ifdef CI_RISCV_ASM
+#if !defined(NO_SHA256) || defined(CI_SHA224)
 
 #if FIPS_VERSION3_LT(6,0,0) && defined(HAVE_FIPS)
     #undef HAVE_FIPS
@@ -38,7 +38,7 @@
     #endif
 #endif
 
-#include <wolfssl/wolfcrypt/sha256.h>
+#include <ci/wolfcrypt/sha256.h>
 #if FIPS_VERSION3_GE(6,0,0)
     const unsigned int wolfCrypt_FIPS_sha256_ro_sanity[2] =
                                                      { 0x1a2b3c4d, 0x00000014 };
@@ -47,15 +47,15 @@
         return 0;
     }
 #endif
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/error-crypt.h>
 
-#include <wolfssl/wolfcrypt/port/riscv/riscv-64-asm.h>
+#include <ci/wolfcrypt/port/riscv/riscv-64-asm.h>
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
@@ -83,7 +83,7 @@ static const FLASH_QUALIFIER ALIGN32 word32 K[64] = {
 static void InitSha256(wc_Sha256* sha256)
 {
     /* Set initial hash values. */
-#ifndef WOLFSSL_RISCV_VECTOR_CRYPTO_ASM
+#ifndef CI_RISCV_VECTOR_CRYPTO_ASM
     sha256->digest[0] = 0x6A09E667L;
     sha256->digest[1] = 0xBB67AE85L;
     sha256->digest[2] = 0x3C6EF372L;
@@ -110,7 +110,7 @@ static void InitSha256(wc_Sha256* sha256)
     sha256->loLen   = 0;
     sha256->hiLen   = 0;
 
-#ifdef WOLFSSL_HASH_FLAGS
+#ifdef CI_HASH_FLAGS
     sha256->flags = 0;
 #endif
 }
@@ -127,7 +127,7 @@ static WC_INLINE void AddLength(wc_Sha256* sha256, word32 len)
         sha256->hiLen++;                       /* carry low to high */
 }
 
-#ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_BASE_BIT_MANIPULATION
 
 /* Load a word with bytes reversed. */
 #define LOAD_WORD_REV(r, o, p, t0, t1, t2)  \
@@ -180,9 +180,9 @@ static WC_INLINE void AddLength(wc_Sha256* sha256, word32 len)
 
 #endif
 
-#ifndef WOLFSSL_RISCV_VECTOR_CRYPTO_ASM
+#ifndef CI_RISCV_VECTOR_CRYPTO_ASM
 
-#ifdef WOLFSSL_RISCV_SCALAR_CRYPTO_ASM
+#ifdef CI_RISCV_SCALAR_CRYPTO_ASM
 
 /* SHA-256 SUM0 operation. */
 #define SHA256SUM0(rd, rs1)                                         \
@@ -410,7 +410,7 @@ static WC_INLINE void AddLength(wc_Sha256* sha256, word32 len)
     /* Place in W[i+1-16] = W[1] */                             \
     PACK_BB(w0, w0, a5, reg_w0, reg_w0, REG_A5)
 
-#endif /* WOLFSSL_RISCV_SCALAR_CRYPTO_ASM */
+#endif /* CI_RISCV_SCALAR_CRYPTO_ASM */
 
 /* Two rounds of compression. */
 #define RND2(a, b, c, d, e, f, g, h, w, o)  \
@@ -481,7 +481,7 @@ static WC_INLINE void Sha256Transform(wc_Sha256* sha256, const byte* data,
     "\n1:\n\t"
         /* beginning of SHA256 block operation */
         /* Load W */
-#ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_BASE_BIT_MANIPULATION
         LOAD_DWORD_REV(s0,  0, %[data], a4, a5, a6, a7)
         LOAD_DWORD_REV(s1,  8, %[data], a4, a5, a6, a7)
         LOAD_DWORD_REV(s2, 16, %[data], a4, a5, a6, a7)
@@ -600,12 +600,12 @@ static WC_INLINE void Sha256Transform(wc_Sha256* sha256, const byte* data,
              (0b010 << 12) | (0b1110111 << 0) |     \
              (vd << 7) | (vs1 << 15) | (vs2 << 20))
 
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
 /* Indecies to use with gather vector instruction to reverse bytes. */
 static const word32 rev_idx[4] = {
     0x00010203, 0x04050607, 0x08090a0b, 0x0c0d0e0f
 };
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
 
 #define RND4(w0, w1, w2, w3, k)                     \
     /* Four rounds of compression. */               \
@@ -690,14 +690,14 @@ static void Sha256Transform(wc_Sha256* sha256, const byte* data,
 
         : [blocks] "+r" (blocks), [data] "+r" (data), [k] "+r" (k)
         : [digest] "r" (sha256->digest)
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
           , [rev_idx] "r" (rev_idx)
 #endif
         : "cc", "memory", "t0", "t1"
     );
 }
 
-#endif /* WOLFSSL_RISCV_VECTOR_CRYPTO_ASM */
+#endif /* CI_RISCV_VECTOR_CRYPTO_ASM */
 
 /* Update the hash with data.
  *
@@ -785,7 +785,7 @@ static WC_INLINE void Sha256Final(wc_Sha256* sha256, byte* hash)
     /* store lengths */
     __asm__ __volatile__ (
         /* Reverse byte order of 32-bit words. */
-#if defined(WOLFSSL_RISCV_BASE_BIT_MANIPULATION)
+#if defined(CI_RISCV_BASE_BIT_MANIPULATION)
         "ld     t1, 56(%[buff])\n\t"
         REV8(REG_T1, REG_T1)
         "srli   t0, t1, 32\n\t"
@@ -806,7 +806,7 @@ static WC_INLINE void Sha256Final(wc_Sha256* sha256, byte* hash)
 
     __asm__ __volatile__ (
         /* Reverse byte order of 32-bit words. */
-#if defined(WOLFSSL_RISCV_VECTOR_CRYPTO_ASM)
+#if defined(CI_RISCV_VECTOR_CRYPTO_ASM)
         VSETIVLI(REG_ZERO, 4, 1, 1, 0b010, 0b000)
         "mv     t0, %[digest]\n\t"
         VL2RE32_V(REG_V8, REG_T0)
@@ -835,7 +835,7 @@ static WC_INLINE void Sha256Final(wc_Sha256* sha256, byte* hash)
         /* d|c|b|a, h|g|f|e */
         "mv     t0, %[hash]\n\t"
         VS2R_V(REG_V0, REG_T0)
-#elif defined(WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION)
+#elif defined(CI_RISCV_VECTOR_BASE_BIT_MANIPULATION)
         VSETIVLI(REG_ZERO, 4, 1, 1, 0b010, 0b000)
         "mv     t0, %[digest]\n\t"
         VL2RE32_V(REG_V0, REG_T0)
@@ -843,7 +843,7 @@ static WC_INLINE void Sha256Final(wc_Sha256* sha256, byte* hash)
         VREV8(REG_V1, REG_V1)
         "mv     t0, %[hash]\n\t"
         VS2R_V(REG_V0, REG_T0)
-#elif defined(WOLFSSL_RISCV_BASE_BIT_MANIPULATION)
+#elif defined(CI_RISCV_BASE_BIT_MANIPULATION)
         "ld     t1, 0(%[digest])\n\t"
         "ld     t3, 8(%[digest])\n\t"
         "ld     s1, 16(%[digest])\n\t"
@@ -884,8 +884,8 @@ static WC_INLINE void Sha256Final(wc_Sha256* sha256, byte* hash)
 #endif
         :
         : [digest] "r" (sha256->digest), [hash] "r" (hash)
-#if defined(WOLFSSL_RISCV_VECTOR_CRYPTO_ASM) && \
-    !defined(WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION)
+#if defined(CI_RISCV_VECTOR_CRYPTO_ASM) && \
+    !defined(CI_RISCV_VECTOR_BASE_BIT_MANIPULATION)
           , [rev_idx] "r" (rev_idx)
 #endif
         : "cc", "memory", "t0", "t1", "t2", "t3", "t4", "t5", "t6",
@@ -1053,7 +1053,7 @@ int wc_Sha256GetHash(wc_Sha256* sha256, byte* hash)
     return ret;
 }
 
-#ifdef WOLFSSL_HASH_FLAGS
+#ifdef CI_HASH_FLAGS
 /* Set flags of SHA-256 object.
  *
  * @param [in, out] sha256  SHA-256 object.
@@ -1135,7 +1135,7 @@ int wc_Sha256Transform(wc_Sha256* sha256, const unsigned char* data)
 }
 #endif
 
-#if defined(WOLFSSL_HAVE_LMS) && !defined(WOLFSSL_LMS_FULL_HASH)
+#if defined(CI_HAVE_LMS) && !defined(CI_LMS_FULL_HASH)
 /* Update the hash with one block of data and optionally get hash.
  *
  * @param [in, out] sha256  SHA-256 object.
@@ -1174,7 +1174,7 @@ int wc_Sha256HashBlock(wc_Sha256* sha256, const unsigned char* data,
             XMEMCPY(hash, sha256->digest, WC_SHA256_DIGEST_SIZE);
         #endif
             /* Reset state. */
-        #ifndef WOLFSSL_RISCV_VECTOR_CRYPTO_ASM
+        #ifndef CI_RISCV_VECTOR_CRYPTO_ASM
             sha256->digest[0] = 0x6A09E667L;
             sha256->digest[1] = 0xBB67AE85L;
             sha256->digest[2] = 0x3C6EF372L;
@@ -1199,12 +1199,12 @@ int wc_Sha256HashBlock(wc_Sha256* sha256, const unsigned char* data,
 
     return ret;
 }
-#endif /* WOLFSSL_HAVE_LMS && !WOLFSSL_LMS_FULL_HASH */
+#endif /* CI_HAVE_LMS && !CI_LMS_FULL_HASH */
 
 #endif /* !NO_SHA256 */
 
 
-#ifdef WOLFSSL_SHA224
+#ifdef CI_SHA224
 
 /* Initialze SHA-224 object for hashing.
  *
@@ -1213,7 +1213,7 @@ int wc_Sha256HashBlock(wc_Sha256* sha256, const unsigned char* data,
 static void InitSha224(wc_Sha224* sha224)
 {
     /* Set initial hash values. */
-#ifndef WOLFSSL_RISCV_VECTOR_CRYPTO_ASM
+#ifndef CI_RISCV_VECTOR_CRYPTO_ASM
     sha224->digest[0] = 0xc1059ed8;
     sha224->digest[1] = 0x367cd507;
     sha224->digest[2] = 0x3070dd17;
@@ -1240,7 +1240,7 @@ static void InitSha224(wc_Sha224* sha224)
     sha224->loLen   = 0;
     sha224->hiLen   = 0;
 
-#ifdef WOLFSSL_HASH_FLAGS
+#ifdef CI_HASH_FLAGS
     sha224->flags = 0;
 #endif
 }
@@ -1372,7 +1372,7 @@ int wc_Sha224GetHash(wc_Sha224* sha224, byte* hash)
     return ret;
 }
 
-#ifdef WOLFSSL_HASH_FLAGS
+#ifdef CI_HASH_FLAGS
 /* Set flags of SHA-224 object.
  *
  * @param [in, out] sha224  SHA-224 object.
@@ -1425,7 +1425,7 @@ int wc_Sha224Copy(wc_Sha224* src, wc_Sha224* dst)
     return ret;
 }
 
-#endif /* WOLFSSL_SHA224 */
+#endif /* CI_SHA224 */
 
-#endif /* !NO_SHA256 || WOLFSSL_SHA224 */
-#endif /* WOLFSSL_RISCV_ASM */
+#endif /* !NO_SHA256 || CI_SHA224 */
+#endif /* CI_RISCV_ASM */

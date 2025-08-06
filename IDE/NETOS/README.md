@@ -16,6 +16,6 @@ user_settings.h-cert2425:
 DEPRECATED (preserved for posterity)
 For use with expired cert 2425: https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/2425
 
-wolfssl_netos_custom.c:
+ci_netos_custom.c:
 Functions in this file may be modified without risk of effecting the FIPS
 validation, these APIs' are external to the FIPS module boundary.

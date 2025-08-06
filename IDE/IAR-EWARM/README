@@ -12,12 +12,12 @@ In order to generate project for specific target MPU, take following steps.
 
 Included Project Files
 -----------------------
-1. Workspace: wolfssl.eww
-   The workspace includes wolfSSL-Lib library and wolfCrypt-test, wolfCrypt-benchmark
+1. Workspace: ci.eww
+   The workspace includes cI-Lib library and wolfCrypt-test, wolfCrypt-benchmark
    executable projects.
 
-2. wolfSSL-Lib Project: lib/wolfSSL-lib.ewp
-   generates full set library of wolfCrypt and wolfSSL functions.
+2. cI-Lib Project: lib/cI-lib.ewp
+   generates full set library of wolfCrypt and cI functions.
 
 3. Test suites Project: test/wolfCrypt-test.ewp
    generates test.out test suites executable
@@ -43,7 +43,7 @@ Set Up Steps
 
 3. For benchmark project,...
    Choose option for current_time function.
-   Or write own "current_time" benchmark timer with WOLFSSL_USER_CURRTIME option.
+   Or write own "current_time" benchmark timer with CI_USER_CURRTIME option.
 
 4. Build and download
    Go to "Project->Make" and "Download and Debug" in Menu bar for EWARM build and download.
@@ -51,4 +51,4 @@ Set Up Steps
 
 Support
 -------
-Please send questions or comments to support@wolfssl.com
+Please send questions or comments to support@ci.com

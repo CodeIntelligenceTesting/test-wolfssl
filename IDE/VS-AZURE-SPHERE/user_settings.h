@@ -1,7 +1,7 @@
 #ifndef _USER_SETTINGS_H_
 #define _USER_SETTINGS_H_
 
-#define WOLFSSL_AZSPHERE
+#define CI_AZSPHERE
 /* Client connects to the server with these details. */
 #ifdef CUSTOM_SERVER_CONNECTION
     #ifndef SERVER_IP
@@ -12,16 +12,16 @@
     #endif
     #define CERT         ca_cert_der_2048
     #define SIZEOF_CERT  sizeof_ca_cert_der_2048
-    static const char msg[] = "Are you listening wolfSSL Server?";
+    static const char msg[] = "Are you listening cI Server?";
 #else
     #ifndef SERVER_IP
-        #define SERVER_IP "www.wolfssl.com"
+        #define SERVER_IP "www.ci.com"
     #endif
     #ifndef DEFAULT_PORT
         #define DEFAULT_PORT 443
     #endif
-    #define CERT         wolfssl_website_root_ca
-    #define SIZEOF_CERT  sizeof_wolfssl_website_root_ca
+    #define CERT         ci_website_root_ca
+    #define SIZEOF_CERT  sizeof_ci_website_root_ca
     static const char msg[] = "GET /index.html HTTP/1.1\r\n\r\n";
 #endif
 

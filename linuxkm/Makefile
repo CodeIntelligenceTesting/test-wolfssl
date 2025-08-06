@@ -1,15 +1,15 @@
-# libwolfssl Linux kernel module Makefile (wraps Kbuild-native makefile)
+# libci Linux kernel module Makefile (wraps Kbuild-native makefile)
 #
-# Copyright (C) 2006-2024 wolfSSL Inc.
+# Copyright (C) 2006-2024 cI Inc.
 #
-# This file is part of wolfSSL.
+# This file is part of cI.
 #
-# wolfSSL is free software; you can redistribute it and/or modify
+# cI is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation; either version 2 of the License, or
 # (at your option) any later version.
 #
-# wolfSSL is distributed in the hope that it will be useful,
+# cI is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -20,9 +20,9 @@
 
 SHELL=bash
 
-all: libwolfssl.ko libwolfssl.ko.signed
+all: libci.ko libci.ko.signed
 
-.PHONY: libwolfssl.ko
+.PHONY: libci.ko
 
 ifndef MODULE_TOP
     MODULE_TOP=$(CURDIR)
@@ -32,31 +32,31 @@ ifndef SRC_TOP
     SRC_TOP=$(shell dirname $(MODULE_TOP))
 endif
 
-WOLFSSL_CFLAGS=-DHAVE_CONFIG_H -I$(SRC_TOP) -DBUILDING_WOLFSSL $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -Wno-declaration-after-statement -Wno-redundant-decls -DLIBWOLFSSL_GLOBAL_EXTRA_CFLAGS="\" $(KERNEL_EXTRA_CFLAGS)\""
+CI_CFLAGS=-DHAVE_CONFIG_H -I$(SRC_TOP) -DBUILDING_CI $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -Wno-declaration-after-statement -Wno-redundant-decls -DLIBCI_GLOBAL_EXTRA_CFLAGS="\" $(KERNEL_EXTRA_CFLAGS)\""
 ifdef KERNEL_EXTRA_CFLAGS
-    WOLFSSL_CFLAGS += $(KERNEL_EXTRA_CFLAGS)
+    CI_CFLAGS += $(KERNEL_EXTRA_CFLAGS)
 endif
 
-WOLFSSL_ASFLAGS=-DHAVE_CONFIG_H -I$(SRC_TOP) -DBUILDING_WOLFSSL $(AM_CCASFLAGS) $(CCASFLAGS)
+CI_ASFLAGS=-DHAVE_CONFIG_H -I$(SRC_TOP) -DBUILDING_CI $(AM_CCASFLAGS) $(CCASFLAGS)
 
-WOLFSSL_OBJ_FILES=$(patsubst %.lo, %.o, $(patsubst src/src_libwolfssl_la-%, src/%, $(patsubst src/libwolfssl_la-%, src/%, $(patsubst wolfcrypt/src/src_libwolfssl_la-%, wolfcrypt/src/%, $(src_libwolfssl_la_OBJECTS)))))
+CI_OBJ_FILES=$(patsubst %.lo, %.o, $(patsubst src/src_libci_la-%, src/%, $(patsubst src/libci_la-%, src/%, $(patsubst wolfcrypt/src/src_libci_la-%, wolfcrypt/src/%, $(src_libci_la_OBJECTS)))))
 
 ifeq "$(ENABLED_CRYPT_TESTS)" "yes"
-    WOLFSSL_OBJ_FILES+=wolfcrypt/test/test.o
+    CI_OBJ_FILES+=wolfcrypt/test/test.o
 else
-    WOLFSSL_CFLAGS+=-DNO_CRYPT_TEST
+    CI_CFLAGS+=-DNO_CRYPT_TEST
 endif
 
 ifeq "$(ENABLED_LINUXKM_BENCHMARKS)" "yes"
-    WOLFSSL_OBJ_FILES+=wolfcrypt/benchmark/benchmark.o
+    CI_OBJ_FILES+=wolfcrypt/benchmark/benchmark.o
 endif
 
 ifeq "$(ENABLED_LINUXKM_PIE)" "yes"
-    WOLFCRYPT_PIE_FILES := linuxkm/pie_first.o $(filter wolfcrypt/src/%,$(WOLFSSL_OBJ_FILES)) linuxkm/pie_redirect_table.o linuxkm/pie_last.o
-    WOLFSSL_OBJ_FILES := $(WOLFCRYPT_PIE_FILES) $(filter-out $(WOLFCRYPT_PIE_FILES),$(WOLFSSL_OBJ_FILES))
+    WOLFCRYPT_PIE_FILES := linuxkm/pie_first.o $(filter wolfcrypt/src/%,$(CI_OBJ_FILES)) linuxkm/pie_redirect_table.o linuxkm/pie_last.o
+    CI_OBJ_FILES := $(WOLFCRYPT_PIE_FILES) $(filter-out $(WOLFCRYPT_PIE_FILES),$(CI_OBJ_FILES))
 endif
 
-export WOLFSSL_CFLAGS WOLFSSL_ASFLAGS WOLFSSL_OBJ_FILES WOLFCRYPT_PIE_FILES
+export CI_CFLAGS CI_ASFLAGS CI_OBJ_FILES WOLFCRYPT_PIE_FILES
 
 ifneq "$(host_triplet)" "$(build_triplet)"
     CROSS_COMPILE := 'CROSS_COMPILE=$(host_triplet)-'
@@ -80,10 +80,10 @@ ifdef LD
     endif
 endif
 
-libwolfssl.ko:
+libci.ko:
 	@if test -z '$(KERNEL_ROOT)'; then echo '$$KERNEL_ROOT is unset' >&2; exit 1; fi
 	@if test -z '$(AM_CFLAGS)$(CFLAGS)'; then echo '$$AM_CFLAGS and $$CFLAGS are both unset.' >&2; exit 1; fi
-	@if test -z '$(src_libwolfssl_la_OBJECTS)'; then echo '$$src_libwolfssl_la_OBJECTS is unset.' >&2; exit 1; fi
+	@if test -z '$(src_libci_la_OBJECTS)'; then echo '$$src_libci_la_OBJECTS is unset.' >&2; exit 1; fi
         # after commit 9a0ebe5011 (6.10), sources must be in $(obj).  work around this by making links to all needed sources:
 	@mkdir -p '$(MODULE_TOP)/linuxkm'
 	@test '$(MODULE_TOP)/module_hooks.c' -ef '$(MODULE_TOP)/linuxkm/module_hooks.c' || cp --no-dereference --symbolic-link --no-clobber '$(MODULE_TOP)'/*.[ch] '$(MODULE_TOP)/linuxkm/'
@@ -95,7 +95,7 @@ else
 	+$(MAKE) ARCH='$(KERNEL_ARCH)' $(OVERRIDE_PATHS) $(CROSS_COMPILE) -C '$(KERNEL_ROOT)' M='$(MODULE_TOP)' $(KBUILD_EXTRA_FLAGS)
 endif
 
-libwolfssl.ko.signed: libwolfssl.ko
+libci.ko.signed: libci.ko
 	@cd '$(KERNEL_ROOT)' || exit $$?;							\
 	while read configline; do								\
 		case "$$configline" in								\
@@ -129,7 +129,7 @@ libwolfssl.ko.signed: libwolfssl.ko
 
 .PHONY: install modules_install
 install modules_install:
-	+$(MAKE) -C $(KERNEL_ROOT) M=$(MODULE_TOP) src=$(SRC_TOP) INSTALL_MOD_DIR=wolfssl modules_install
+	+$(MAKE) -C $(KERNEL_ROOT) M=$(MODULE_TOP) src=$(SRC_TOP) INSTALL_MOD_DIR=ci modules_install
 
 .PHONY: clean
 # note, must supply $(MODULE_TOP) as the src value for clean so that Kbuild is included, else

@@ -20,31 +20,31 @@ set(ARIA_IS_LOCAL)
 
 # Make sure we have a ARIA_DIR environment variable with the path to MagicCrypto
 if ("$ENV{ARIA_DIR}" STREQUAL "")
-    message(STATUS "The ARIA_DIR environment variable is not defined. Looking for headers in wolfssl/MagicCrypto")
-    if (EXISTS "${WOLFSSL_ROOT}/MagicCrypto/")
-        set(ARIA_INCLUDE_DIR "${WOLFSSL_ROOT}/MagicCrypto/include")
+    message(STATUS "The ARIA_DIR environment variable is not defined. Looking for headers in ci/MagicCrypto")
+    if (EXISTS "${CI_ROOT}/MagicCrypto/")
+        set(ARIA_INCLUDE_DIR "${CI_ROOT}/MagicCrypto/include")
         message(STATUS "Found ARIA in local MagicCrypto directory ${ARIA_INCLUDE_DIR}")
         set(ARIA_IS_LOCAL 1)
     else()
         message(ERROR "ERROR: FindARIA.cmake missing ARIA_DIR value")
-        message(STATUS "Please set ARIA_DIR environment variable path to your MagicCrypto or copy to wolfssl/MagicCrypto")
+        message(STATUS "Please set ARIA_DIR environment variable path to your MagicCrypto or copy to ci/MagicCrypto")
     endif()
 else()
-    # If an environment variable is defined, the library CANNOT be in the local wolfssl directory.
+    # If an environment variable is defined, the library CANNOT be in the local ci directory.
     # See CMake documentation for target_include_directories()
     set(ARIA_IS_LOCAL)
     set(ARIA_INCLUDE_DIR "$ENV{ARIA_DIR}/include")
     message(STATUS "FindARIA.cmake found ARIA_INCLUDE_DIR = $ENV{ARIA_DIR}")
 
-    message(STATUS "Checking environment location: ${ARIA_INCLUDE_DIR} and wolfSSL: ${WOLFSSL_ROOT}")
+    message(STATUS "Checking environment location: ${ARIA_INCLUDE_DIR} and cI: ${CI_ROOT}")
     get_filename_component(dir1 "${ARIA_INCLUDE_DIR}" REALPATH)
-    get_filename_component(dir2 "${WOLFSSL_ROOT}/MagicCrypto/include" REALPATH)
+    get_filename_component(dir2 "${CI_ROOT}/MagicCrypto/include" REALPATH)
     message(STATUS "Found location dir: ${dir1} and ${dir2}")
     if("${dir1}" STREQUAL "${dir2}")
-        message(STATUS "${ARIA_INCLUDE_DIR} exists within ${WOLFSSL_ROOT}.")
-        message(STATUS "Setting ARIA_IS_LOCAL flag and using wolfSSL path.")
+        message(STATUS "${ARIA_INCLUDE_DIR} exists within ${CI_ROOT}.")
+        message(STATUS "Setting ARIA_IS_LOCAL flag and using cI path.")
         set(ARIA_IS_LOCAL 1)
-        set(ARIA_INCLUDE_DIR "${WOLFSSL_ROOT}/MagicCrypto/include")
+        set(ARIA_INCLUDE_DIR "${CI_ROOT}/MagicCrypto/include")
     else()
         if(EXISTS "${ARIA_INCLUDE_DIR}")
             message(STATUS "Confirmed directory exists: ${ARIA_INCLUDE_DIR}")
@@ -52,7 +52,7 @@ else()
             message(FATAL_ERROR "Directory not found: ${ARIA_INCLUDE_DIR}")
         endif()
 
-        message(STATUS "Confirmed ${ARIA_INCLUDE_DIR} is not in local wolfSSL root.")
+        message(STATUS "Confirmed ${ARIA_INCLUDE_DIR} is not in local cI root.")
     endif()
 endif()
 
@@ -78,17 +78,17 @@ if(EXISTS "$ENV{ARIA_DIR}/lib/libMagicCrypto.so")
     message(STATUS "ARIA Check: found libMagicCrypto.so via environment variable.")
     message(STATUS "Using ${ARIA_LIB_FILE}")
 else()
-    # Did not find ARIA binary via environment variable, so let's look in the current wolfssl directory
-    if(EXISTS "${WOLFSSL_ROOT}/MagicCrypto/lib/libMagicCrypto.so")
-        # Found in the root of wolfssl, in ./MagicCrypto/lib
+    # Did not find ARIA binary via environment variable, so let's look in the current ci directory
+    if(EXISTS "${CI_ROOT}/MagicCrypto/lib/libMagicCrypto.so")
+        # Found in the root of ci, in ./MagicCrypto/lib
         set(ARIA_LIBRARY "MagicCrypto")
-        set(ARIA_LIB_FILE "${WOLFSSL_ROOT}/MagicCrypto/lib/libMagicCrypto.so")
-        message(STATUS "ARIA Check: found libMagicCrypto.so via WOLFSSL_ROOT")
+        set(ARIA_LIB_FILE "${CI_ROOT}/MagicCrypto/lib/libMagicCrypto.so")
+        message(STATUS "ARIA Check: found libMagicCrypto.so via CI_ROOT")
         message(STATUS "Using ${ARIA_LIB_FILE}")
     else()
         # Could not find binary. Give up.
-        message(ERROR "ARIA Check: could not find libMagicCrypto.so via WOLFSSL_ROOT\n"
-                      "Looked for ${WOLFSSL_ROOT}/MagicCrypto/lib/libMagicCrypto.so")
+        message(ERROR "ARIA Check: could not find libMagicCrypto.so via CI_ROOT\n"
+                      "Looked for ${CI_ROOT}/MagicCrypto/lib/libMagicCrypto.so")
     endif()
 endif()
 

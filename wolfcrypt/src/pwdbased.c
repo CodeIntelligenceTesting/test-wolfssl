@@ -1,15 +1,15 @@
 /* pwdbased.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,7 +24,7 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #ifndef NO_PWDBASED
 
@@ -38,22 +38,22 @@
        #endif
 #endif
 
-#include <wolfssl/wolfcrypt/pwdbased.h>
-#include <wolfssl/wolfcrypt/hmac.h>
-#include <wolfssl/wolfcrypt/hash.h>
-#include <wolfssl/wolfcrypt/wolfmath.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/pwdbased.h>
+#include <ci/wolfcrypt/hmac.h>
+#include <ci/wolfcrypt/hash.h>
+#include <ci/wolfcrypt/wolfmath.h>
+#include <ci/wolfcrypt/error-crypt.h>
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
 #if FIPS_VERSION3_GE(6,0,0)
-    #ifdef DEBUG_WOLFSSL
-        #include <wolfssl/wolfcrypt/logging.h>
+    #ifdef DEBUG_CI
+        #include <ci/wolfcrypt/logging.h>
     #endif
     const unsigned int wolfCrypt_FIPS_pbkdf_ro_sanity[2] =
                                                      { 0x1a2b3c4d, 0x00000010 };
@@ -76,7 +76,7 @@ int wc_PBKDF1_ex(byte* key, int keyLen, byte* iv, int ivLen,
     int  keyOutput = 0;
     int  digestLen;
     byte digest[WC_MAX_DIGEST_SIZE];
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     wc_HashAlg* hash = NULL;
 #else
     wc_HashAlg  hash[1];
@@ -99,7 +99,7 @@ int wc_PBKDF1_ex(byte* key, int keyLen, byte* iv, int ivLen,
     digestLen = err;
 
     /* initialize hash */
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     hash = (wc_HashAlg*)XMALLOC(sizeof(wc_HashAlg), heap,
                                 DYNAMIC_TYPE_HASHCTX);
     if (hash == NULL)
@@ -108,7 +108,7 @@ int wc_PBKDF1_ex(byte* key, int keyLen, byte* iv, int ivLen,
 
     err = wc_HashInit_ex(hash, hashT, heap, INVALID_DEVID);
     if (err != 0) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(hash, heap, DYNAMIC_TYPE_HASHCTX);
     #endif
         return err;
@@ -169,7 +169,7 @@ int wc_PBKDF1_ex(byte* key, int keyLen, byte* iv, int ivLen,
 
     wc_HashFree(hash, hashT);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(hash, heap, DYNAMIC_TYPE_HASHCTX);
 #endif
 
@@ -200,7 +200,7 @@ int wc_PBKDF2_ex(byte* output, const byte* passwd, int pLen, const byte* salt,
 {
     int    hLen;
     int    ret;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte*  buffer;
     Hmac*  hmac;
 #else
@@ -222,13 +222,13 @@ int wc_PBKDF2_ex(byte* output, const byte* passwd, int pLen, const byte* salt,
         return BAD_LENGTH_E;
 #endif
 
-#if FIPS_VERSION3_GE(6,0,0) && defined(DEBUG_WOLFSSL)
+#if FIPS_VERSION3_GE(6,0,0) && defined(DEBUG_CI)
     /* SP800-132 section 5.2 recommends an iteration count of 1000 but this is
      * not strictly enforceable and is listed in Appendix B Table 1 as a
      * non-testable requirement. wolfCrypt will log it when appropriate but
      * take no action */
     if (iterations < 1000) {
-        WOLFSSL_MSG("WARNING: Iteration < 1,000, see SP800-132 section 5.2");
+        CI_MSG("WARNING: Iteration < 1,000, see SP800-132 section 5.2");
     }
 #endif
     if (iterations <= 0)
@@ -239,7 +239,7 @@ int wc_PBKDF2_ex(byte* output, const byte* passwd, int pLen, const byte* salt,
     if (hLen < 0)
         return BAD_FUNC_ARG;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     buffer = (byte*)XMALLOC(WC_MAX_DIGEST_SIZE, heap, DYNAMIC_TYPE_TMP_BUFFER);
     if (buffer == NULL)
         return MEMORY_E;
@@ -315,7 +315,7 @@ int wc_PBKDF2_ex(byte* output, const byte* passwd, int pLen, const byte* salt,
         wc_HmacFree(hmac);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(buffer, heap, DYNAMIC_TYPE_TMP_BUFFER);
     XFREE(hmac, heap, DYNAMIC_TYPE_HMAC);
 #endif
@@ -340,7 +340,7 @@ static int DoPKCS12Hash(int hashType, byte* buffer, word32 totalLen,
 {
     int i;
     int ret = 0;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     wc_HashAlg* hash = NULL;
 #else
     wc_HashAlg  hash[1];
@@ -354,7 +354,7 @@ static int DoPKCS12Hash(int hashType, byte* buffer, word32 totalLen,
     hashT = wc_HashTypeConvert(hashType);
 
     /* initialize hash */
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     hash = (wc_HashAlg*)XMALLOC(sizeof(wc_HashAlg), NULL,
                                 DYNAMIC_TYPE_HASHCTX);
     if (hash == NULL)
@@ -363,7 +363,7 @@ static int DoPKCS12Hash(int hashType, byte* buffer, word32 totalLen,
 
     ret = wc_HashInit(hash, hashT);
     if (ret != 0) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(hash, NULL, DYNAMIC_TYPE_HASHCTX);
     #endif
         return ret;
@@ -383,7 +383,7 @@ static int DoPKCS12Hash(int hashType, byte* buffer, word32 totalLen,
 
     wc_HashFree(hash, hashT);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(hash, NULL, DYNAMIC_TYPE_HASHCTX);
 #endif
 
@@ -411,14 +411,14 @@ int wc_PKCS12_PBKDF_ex(byte* output, const byte* passwd, int passLen,
     int    ret = 0;
     word32 i;
     byte   *D, *S, *P, *I;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte   staticBuffer[1]; /* force dynamic usage */
 #else
     byte   staticBuffer[1024];
 #endif
     byte*  buffer = staticBuffer;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte*  Ai = NULL;
     byte*  B = NULL;
     mp_int *B1 = NULL;
@@ -457,7 +457,7 @@ int wc_PKCS12_PBKDF_ex(byte* output, const byte* passwd, int passLen,
         return BAD_STATE_E;
     v = (word32)ret;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     Ai = (byte*)XMALLOC(WC_MAX_DIGEST_SIZE, heap, DYNAMIC_TYPE_TMP_BUFFER);
     if (Ai == NULL)
         return MEMORY_E;
@@ -485,7 +485,7 @@ int wc_PKCS12_PBKDF_ex(byte* output, const byte* passwd, int passLen,
     if (totalLen > sizeof(staticBuffer)) {
         buffer = (byte*)XMALLOC(totalLen, heap, DYNAMIC_TYPE_KEY);
         if (buffer == NULL) {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
             XFREE(Ai, heap, DYNAMIC_TYPE_TMP_BUFFER);
             XFREE(B,  heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -506,7 +506,7 @@ int wc_PKCS12_PBKDF_ex(byte* output, const byte* passwd, int passLen,
     for (i = 0; i < pLen; i++)
         P[i] = passwd[i % (word32)passLen];
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if (((B1 = (mp_int *)XMALLOC(sizeof(*B1), heap, DYNAMIC_TYPE_TMP_BUFFER))
          == NULL) ||
         ((i1 = (mp_int *)XMALLOC(sizeof(*i1), heap, DYNAMIC_TYPE_TMP_BUFFER))
@@ -585,7 +585,7 @@ int wc_PKCS12_PBKDF_ex(byte* output, const byte* passwd, int passLen,
         mp_clear(B1);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   out:
 
     if (Ai != NULL)

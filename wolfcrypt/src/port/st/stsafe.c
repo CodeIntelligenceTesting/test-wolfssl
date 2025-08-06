@@ -1,15 +1,15 @@
 /* stsafe.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -19,15 +19,15 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1335, USA
  */
 
-#include <wolfssl/wolfcrypt/types.h>
-#include <wolfssl/wolfcrypt/port/st/stsafe.h>
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/types.h>
+#include <ci/wolfcrypt/port/st/stsafe.h>
+#include <ci/wolfcrypt/logging.h>
 
 #ifndef STSAFE_INTERFACE_PRINTF
 #define STSAFE_INTERFACE_PRINTF(...) WC_DO_NOTHING
 #endif
 
-#ifdef WOLFSSL_STSAFEA100
+#ifdef CI_STSAFEA100
 
 int SSL_STSAFE_LoadDeviceCertificate(byte** pRawCertificate,
     word32* pRawCertificateLen)
@@ -39,7 +39,7 @@ int SSL_STSAFE_LoadDeviceCertificate(byte** pRawCertificate,
     }
 
 #ifdef USE_STSAFE_VERBOSE
-    WOLFSSL_MSG("SSL_STSAFE_LoadDeviceCertificate");
+    CI_MSG("SSL_STSAFE_LoadDeviceCertificate");
 #endif
 
     /* Try reading device certificate from ST-SAFE Zone 0 */
@@ -47,10 +47,10 @@ int SSL_STSAFE_LoadDeviceCertificate(byte** pRawCertificate,
         pRawCertificate, (uint32_t*)pRawCertificateLen);
     if (err == STSAFE_A_OK) {
     #if 0
-        /* example for loading into WOLFSSL_CTX */
-        err = wolfSSL_CTX_use_certificate_buffer(ctx,
+        /* example for loading into CI_CTX */
+        err = cI_CTX_use_certificate_buffer(ctx,
             *pRawCertificate, *pRawCertificateLen, SSL_FILETYPE_ASN1);
-        if (err != WOLFSSL_SUCCESS) {
+        if (err != CI_SUCCESS) {
             /* failed */
         }
         /* can free now */
@@ -70,7 +70,7 @@ int SSL_STSAFE_LoadDeviceCertificate(byte** pRawCertificate,
 /**
  * \brief Key Gen Callback (used by TLS server)
  */
-int SSL_STSAFE_CreateKeyCb(WOLFSSL* ssl, ecc_key* key, word32 keySz,
+int SSL_STSAFE_CreateKeyCb(CI* ssl, ecc_key* key, word32 keySz,
     int ecc_curve, void* ctx)
 {
     int err;
@@ -82,7 +82,7 @@ int SSL_STSAFE_CreateKeyCb(WOLFSSL* ssl, ecc_key* key, word32 keySz,
     (void)ctx;
 
 #ifdef USE_STSAFE_VERBOSE
-    WOLFSSL_MSG("CreateKeyCb: STSAFE");
+    CI_MSG("CreateKeyCb: STSAFE");
 #endif
 
     /* get curve */
@@ -98,7 +98,7 @@ int SSL_STSAFE_CreateKeyCb(WOLFSSL* ssl, ecc_key* key, word32 keySz,
         return err;
     }
 
-    /* load generated public key into key, used by wolfSSL */
+    /* load generated public key into key, used by cI */
     err = wc_ecc_import_unsigned(key, &pubKeyRaw[0], &pubKeyRaw[keySz],
         NULL, ecc_curve);
 
@@ -108,7 +108,7 @@ int SSL_STSAFE_CreateKeyCb(WOLFSSL* ssl, ecc_key* key, word32 keySz,
 /**
  * \brief Verify Peer Cert Callback.
  */
-int SSL_STSAFE_VerifyPeerCertCb(WOLFSSL* ssl,
+int SSL_STSAFE_VerifyPeerCertCb(CI* ssl,
                                 const unsigned char* sig, unsigned int sigSz,
                                 const unsigned char* hash, unsigned int hashSz,
                                 const unsigned char* keyDer, unsigned int keySz,
@@ -131,7 +131,7 @@ int SSL_STSAFE_VerifyPeerCertCb(WOLFSSL* ssl,
     (void)ctx;
 
 #ifdef USE_STSAFE_VERBOSE
-    WOLFSSL_MSG("VerifyPeerCertCB: STSAFE");
+    CI_MSG("VerifyPeerCertCB: STSAFE");
 #endif
 
     err = wc_ecc_init(&key);
@@ -182,7 +182,7 @@ int SSL_STSAFE_VerifyPeerCertCb(WOLFSSL* ssl,
 /**
  * \brief Sign Certificate Callback.
  */
-int SSL_STSAFE_SignCertificateCb(WOLFSSL* ssl, const byte* in,
+int SSL_STSAFE_SignCertificateCb(CI* ssl, const byte* in,
                                  word32 inSz, byte* out, word32* outSz,
                                  const byte* key, word32 keySz, void* ctx)
 {
@@ -197,7 +197,7 @@ int SSL_STSAFE_SignCertificateCb(WOLFSSL* ssl, const byte* in,
     (void)ctx;
 
 #ifdef USE_STSAFE_VERBOSE
-    WOLFSSL_MSG("SignCertificateCb: STSAFE");
+    CI_MSG("SignCertificateCb: STSAFE");
 #endif
 
     curve_id = stsafe_get_curve_mode();
@@ -228,7 +228,7 @@ int SSL_STSAFE_SignCertificateCb(WOLFSSL* ssl, const byte* in,
         out, outSz);
     if (err != 0) {
     #ifdef USE_STSAFE_VERBOSE
-        WOLFSSL_MSG("Error converting RS to Signature");
+        CI_MSG("Error converting RS to Signature");
     #endif
     }
 
@@ -239,7 +239,7 @@ int SSL_STSAFE_SignCertificateCb(WOLFSSL* ssl, const byte* in,
 /**
  * \brief Create pre master secret using peer's public key and self private key.
  */
-int SSL_STSAFE_SharedSecretCb(WOLFSSL* ssl, ecc_key* otherKey,
+int SSL_STSAFE_SharedSecretCb(CI* ssl, ecc_key* otherKey,
                               unsigned char* pubKeyDer, unsigned int* pubKeySz,
                               unsigned char* out, unsigned int* outlen,
                               int side, void* ctx)
@@ -260,7 +260,7 @@ int SSL_STSAFE_SharedSecretCb(WOLFSSL* ssl, ecc_key* otherKey,
     (void)ctx;
 
 #ifdef USE_STSAFE_VERBOSE
-    WOLFSSL_MSG("SharedSecretCb: STSAFE");
+    CI_MSG("SharedSecretCb: STSAFE");
 #endif
 
     err = wc_ecc_init(&tmpKey);
@@ -274,7 +274,7 @@ int SSL_STSAFE_SharedSecretCb(WOLFSSL* ssl, ecc_key* otherKey,
     key_sz = stsafe_get_key_size(curve_id);
 
     /* for client: create and export public key */
-    if (side == WOLFSSL_CLIENT_END) {
+    if (side == CI_CLIENT_END) {
         /* Export otherKey raw X and Y */
         err = wc_ecc_export_public_raw(otherKey,
             &otherKeyX[0], (word32*)&otherKeyX_len,
@@ -304,7 +304,7 @@ int SSL_STSAFE_SharedSecretCb(WOLFSSL* ssl, ecc_key* otherKey,
         }
     }
     /* for server: import public key */
-    else if (side == WOLFSSL_SERVER_END) {
+    else if (side == CI_SERVER_END) {
         /* import peer's key and export as raw unsigned for hardware */
         err = wc_ecc_import_x963_ex(pubKeyDer, *pubKeySz, &tmpKey, ecc_curve);
         if (err == 0) {
@@ -324,7 +324,7 @@ int SSL_STSAFE_SharedSecretCb(WOLFSSL* ssl, ecc_key* otherKey,
 
     /* Compute shared secret */
     err = stsafe_interface_shared_secret(
-#ifdef WOLFSSL_STSAFE_TAKES_SLOT
+#ifdef CI_STSAFE_TAKES_SLOT
         slot,
 #endif
         curve_id, &otherKeyX[0], &otherKeyY[0],
@@ -339,22 +339,22 @@ int SSL_STSAFE_SharedSecretCb(WOLFSSL* ssl, ecc_key* otherKey,
     return err;
 }
 
-int SSL_STSAFE_SetupPkCallbacks(WOLFSSL_CTX* ctx)
+int SSL_STSAFE_SetupPkCallbacks(CI_CTX* ctx)
 {
-    wolfSSL_CTX_SetEccKeyGenCb(ctx, SSL_STSAFE_CreateKeyCb);
-    wolfSSL_CTX_SetEccSignCb(ctx, SSL_STSAFE_SignCertificateCb);
-    wolfSSL_CTX_SetEccVerifyCb(ctx, SSL_STSAFE_VerifyPeerCertCb);
-    wolfSSL_CTX_SetEccSharedSecretCb(ctx, SSL_STSAFE_SharedSecretCb);
-    wolfSSL_CTX_SetDevId(ctx, 0); /* enables wolfCrypt `wc_ecc_*` ST-Safe use */
+    cI_CTX_SetEccKeyGenCb(ctx, SSL_STSAFE_CreateKeyCb);
+    cI_CTX_SetEccSignCb(ctx, SSL_STSAFE_SignCertificateCb);
+    cI_CTX_SetEccVerifyCb(ctx, SSL_STSAFE_VerifyPeerCertCb);
+    cI_CTX_SetEccSharedSecretCb(ctx, SSL_STSAFE_SharedSecretCb);
+    cI_CTX_SetDevId(ctx, 0); /* enables wolfCrypt `wc_ecc_*` ST-Safe use */
     return 0;
 }
 
-int SSL_STSAFE_SetupPkCallbackCtx(WOLFSSL* ssl, void* user_ctx)
+int SSL_STSAFE_SetupPkCallbackCtx(CI* ssl, void* user_ctx)
 {
-    wolfSSL_SetEccKeyGenCtx(ssl, user_ctx);
-    wolfSSL_SetEccSharedSecretCtx(ssl, user_ctx);
-    wolfSSL_SetEccSignCtx(ssl, user_ctx);
-    wolfSSL_SetEccVerifyCtx(ssl, user_ctx);
+    cI_SetEccKeyGenCtx(ssl, user_ctx);
+    cI_SetEccSharedSecretCtx(ssl, user_ctx);
+    cI_SetEccSignCtx(ssl, user_ctx);
+    cI_SetEccVerifyCtx(ssl, user_ctx);
     return 0;
 }
 
@@ -363,7 +363,7 @@ int SSL_STSAFE_SetupPkCallbackCtx(WOLFSSL* ssl, void* user_ctx)
 
 #ifdef WOLF_CRYPTO_CB
 
-int wolfSSL_STSAFE_CryptoDevCb(int devId, wc_CryptoInfo* info, void* ctx)
+int cI_STSAFE_CryptoDevCb(int devId, wc_CryptoInfo* info, void* ctx)
 {
     int rc = CRYPTOCB_UNAVAILABLE;
     wolfSTSAFE_CryptoCb_Ctx* stsCtx = (wolfSTSAFE_CryptoCb_Ctx*)ctx;
@@ -402,7 +402,7 @@ int wolfSSL_STSAFE_CryptoDevCb(int devId, wc_CryptoInfo* info, void* ctx)
             StSafeA_CurveId curve_id;
             int ecc_curve, key_sz;
 
-            WOLFSSL_MSG("STSAFE: ECC KeyGen");
+            CI_MSG("STSAFE: ECC KeyGen");
 
             /* get curve */
             ecc_curve = info->pk.eckg.curveId;
@@ -420,7 +420,7 @@ int wolfSSL_STSAFE_CryptoDevCb(int devId, wc_CryptoInfo* info, void* ctx)
                 return rc;
             }
 
-            /* load generated public key into key, used by wolfSSL */
+            /* load generated public key into key, used by cI */
             rc = wc_ecc_import_unsigned(info->pk.eckg.key, pubKeyRaw,
                 &pubKeyRaw[key_sz], NULL, ecc_curve);
         }
@@ -432,7 +432,7 @@ int wolfSSL_STSAFE_CryptoDevCb(int devId, wc_CryptoInfo* info, void* ctx)
             word32 inSz = info->pk.eccsign.inlen;
             int key_sz;
 
-            WOLFSSL_MSG("STSAFE: ECC Sign");
+            CI_MSG("STSAFE: ECC Sign");
 
             curve_id = stsafe_get_curve_mode();
             key_sz = stsafe_get_key_size(curve_id);
@@ -465,7 +465,7 @@ int wolfSSL_STSAFE_CryptoDevCb(int devId, wc_CryptoInfo* info, void* ctx)
             rc = wc_ecc_rs_raw_to_sig((const byte*)r, key_sz, (const byte*)s,
                 key_sz, info->pk.eccsign.out, info->pk.eccsign.outlen);
             if (rc != 0) {
-                WOLFSSL_MSG("Error converting RS to Signature");
+                CI_MSG("Error converting RS to Signature");
             }
         }
         else if (info->pk.type == WC_PK_TYPE_ECDSA_VERIFY) {
@@ -479,7 +479,7 @@ int wolfSSL_STSAFE_CryptoDevCb(int devId, wc_CryptoInfo* info, void* ctx)
             StSafeA_CurveId curve_id;
             int ecc_curve, key_sz;
 
-            WOLFSSL_MSG("STSAFE: ECC Verify");
+            CI_MSG("STSAFE: ECC Verify");
 
             if (info->pk.eccverify.key == NULL)
                 return BAD_FUNC_ARG;
@@ -524,7 +524,7 @@ int wolfSSL_STSAFE_CryptoDevCb(int devId, wc_CryptoInfo* info, void* ctx)
             StSafeA_CurveId curve_id;
             int ecc_curve;
 
-            WOLFSSL_MSG("STSAFE: PMS");
+            CI_MSG("STSAFE: PMS");
 
             if (info->pk.ecdh.public_key == NULL)
                 return BAD_FUNC_ARG;
@@ -541,7 +541,7 @@ int wolfSSL_STSAFE_CryptoDevCb(int devId, wc_CryptoInfo* info, void* ctx)
                 /* Compute shared secret */
                 *info->pk.ecdh.outlen = 0;
                 rc = stsafe_interface_shared_secret(
-        #ifdef WOLFSSL_STSAFE_TAKES_SLOT
+        #ifdef CI_STSAFE_TAKES_SLOT
                     STSAFE_A_SLOT_0,
         #endif
                     curve_id,
@@ -560,7 +560,7 @@ int wolfSSL_STSAFE_CryptoDevCb(int devId, wc_CryptoInfo* info, void* ctx)
 
     /* need to return negative here for error */
     if (rc != 0 && rc != WC_NO_ERR_TRACE(CRYPTOCB_UNAVAILABLE)) {
-        WOLFSSL_MSG("STSAFE: CryptoCb failed");
+        CI_MSG("STSAFE: CryptoCb failed");
     #ifdef USE_STSAFE_VERBOSE
         STSAFE_INTERFACE_PRINTF("STSAFE: CryptoCb failed %d\n", rc);
     #endif
@@ -572,4 +572,4 @@ int wolfSSL_STSAFE_CryptoDevCb(int devId, wc_CryptoInfo* info, void* ctx)
 
 #endif /* WOLF_CRYPTO_CB */
 
-#endif /* WOLFSSL_STSAFEA100 */
+#endif /* CI_STSAFEA100 */

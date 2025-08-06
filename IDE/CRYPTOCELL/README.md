@@ -1,7 +1,7 @@
 # ARM® TrustZone® CryptoCell 310 Port
 ## Overview
 ARM® TrustZone® CryptoCell 310 is a security subsystem which provides root of trust (RoT) and cryptographic services for a device.
-You can enable the wolfSSL support for ARM CryptoCell using the `#define WOLFSSL_CRYPTOCELL`, The CryptoCell APIs are distributed as part of the Nordic nRF5 SDKs [here](https://infocenter.nordicsemi.com/index.jsp?topic=%2Fcom.nordic.infocenter.sdk5.v15.0.0%2Fgroup__cryptocell__api.html) .
+You can enable the cI support for ARM CryptoCell using the `#define CI_CRYPTOCELL`, The CryptoCell APIs are distributed as part of the Nordic nRF5 SDKs [here](https://infocenter.nordicsemi.com/index.jsp?topic=%2Fcom.nordic.infocenter.sdk5.v15.0.0%2Fgroup__cryptocell__api.html) .
 
 ## Prerequisites
 1. Follow the Nordic website [here](https://www.nordicsemi.com/Software-and-Tools/Software/nRF5-SDK) to download the Nordic nRF5-SDK and software tools.
@@ -9,8 +9,8 @@ You can enable the wolfSSL support for ARM CryptoCell using the `#define WOLFSSL
 3. Run a simple blinky application on your Nordic nRF52840 (PCA10056) development board to confirm that your board functions as expected and the communication between your computer and the board works.
 
 ## Usage
-You can start with a wolfcrypt SEGGER embedded studio (ses) example project to integrate the wolfSSL source code.
-wolfSSL supports a compile-time user configurable options in the `IDE/CRYPTOCELL/user_settings.h` file.
+You can start with a wolfcrypt SEGGER embedded studio (ses) example project to integrate the cI source code.
+cI supports a compile-time user configurable options in the `IDE/CRYPTOCELL/user_settings.h` file.
 
 The `IDE/CRYPTOCELL/main.c` example application provides a function to run the selected examples at compile time through the following two #defines in user_settings.h. You can define these macro options to disable the test run.
 ```
@@ -32,18 +32,18 @@ The `IDE/CRYPTOCELL/main.c` example application provides a function to run the s
 Note: All Cryptocell features are not supported. The wolfcrypt RSA API allows import and export of Private/Public keys in DER format. However, this is not possible with key pairs generated with Cryptocell because the importing/exporting Cryptocell keys has not been implemented yet.
 
 ## Setup
-### Setting up Nordic SDK with wolfSSL
-1. Download the wolfSSL source code or a zip file from GitHub and place it under your SDK `InstallFolder/external/` directory. You can also copy or simlink to the source.
+### Setting up Nordic SDK with cI
+1. Download the cI source code or a zip file from GitHub and place it under your SDK `InstallFolder/external/` directory. You can also copy or simlink to the source.
 ```
   For example,
 
   $cd ~/nRF5_SDK_15.2.0_9412b96/external
-  $git clone --depth=1 https://github.com/wolfSSL/wolfssl.git
+  $git clone --depth=1 https://github.com/cI/ci.git
 
-  Or, assuming you have already cloned the wolfSSL source code under ~/wolfssl.
+  Or, assuming you have already cloned the cI source code under ~/ci.
 
   $cd ~/nRF5_SDK_15.2.0_9412b96/external
-  $ln -s  ~/wolfssl wolfssl
+  $ln -s  ~/ci ci
 ```
 2. Copy the example project from [here](https://github.com/tmael/nRF5_SDK/tree/master/examples/crypto/nrf_cc310/wolfcrypt) into your `nRF5_SDK_15.2.0_9412b96/examples/crypto/nrf_cc310/` directory.
 ```
@@ -86,7 +86,7 @@ benchmark_test() prints a message on the target console similar to the following
 ```
 Benchmark Test Started
 ------------------------------------------------------------------------------
- wolfSSL version 3.15.7
+ cI version 3.15.7
 ------------------------------------------------------------------------------
 wolfCrypt Benchmark (block bytes 1024, min 1.0 sec each)
 RNG                  5 MB took 1.000 seconds,    4.858 MB/s
@@ -113,6 +113,6 @@ The test results were collected from an nRF52840 reference platform target with 
 - nRF5_SDK_15.2.0_9412b96
 - SEGGER Embedded Studio for ARM, Release 4.12  Build 2018112601.37855 Linux x64Segger J-Link software
 - gcc-arm-none-eabi-8-2018-q4-major
-- wolfssl [latest version](https://github.com/wolfSSL/wolfssl)
+- ci [latest version](https://github.com/cI/ci)
 
-For more information or questions, please email [support@wolfssl.com](mailto:support@wolfssl.com)
+For more information or questions, please email [support@ci.com](mailto:support@ci.com)

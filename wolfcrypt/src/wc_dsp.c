@@ -1,15 +1,15 @@
 /* wc_dsp.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,40 +23,40 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
-#if defined(WOLFSSL_DSP)
+#if defined(CI_DSP)
 #include "remote.h"
 #include "rpcmem.h"
-static wolfSSL_DSP_Handle_cb handle_function = NULL;
+static cI_DSP_Handle_cb handle_function = NULL;
 static remote_handle64 defaultHandle;
-static wolfSSL_Mutex handle_mutex WOLFSSL_MUTEX_INITIALIZER_CLAUSE(handle_mutex); /* mutex for access to single default handle */
+static cI_Mutex handle_mutex CI_MUTEX_INITIALIZER_CLAUSE(handle_mutex); /* mutex for access to single default handle */
 
-#define WOLFSSL_HANDLE_DONE 1
-#define WOLFSSL_HANDLE_GET 0
+#define CI_HANDLE_DONE 1
+#define CI_HANDLE_GET 0
 
 /* callback function for setting the default handle in single threaded
  * use cases */
 static int default_handle_cb(remote_handle64 *handle, int finished, void *ctx)
 {
     (void)ctx;
-    if (finished == WOLFSSL_HANDLE_DONE) {
+    if (finished == CI_HANDLE_DONE) {
         if (wc_UnLockMutex(&handle_mutex) != 0) {
-            WOLFSSL_MSG("Unlock handle mutex failed");
+            CI_MSG("Unlock handle mutex failed");
             return -1;
         }
     }
     else {
         if (wc_LockMutex(&handle_mutex) != 0) {
-            WOLFSSL_MSG("Lock handle mutex failed");
+            CI_MSG("Lock handle mutex failed");
             return -1;
         }
         *handle = defaultHandle;
@@ -67,7 +67,7 @@ static int default_handle_cb(remote_handle64 *handle, int finished, void *ctx)
 
 /* Set global callback for getting handle to use
  * return 0 on success */
-int wolfSSL_SetHandleCb(wolfSSL_DSP_Handle_cb in)
+int cI_SetHandleCb(cI_DSP_Handle_cb in)
 {
     handle_function = in;
     return 0;
@@ -75,7 +75,7 @@ int wolfSSL_SetHandleCb(wolfSSL_DSP_Handle_cb in)
 
 
 /* returns 1 if global handle callback is set and 0 if not */
-int wolfSSL_GetHandleCbSet()
+int cI_GetHandleCbSet()
 {
     return (handle_function != NULL)? 1: 0;
 }
@@ -83,22 +83,22 @@ int wolfSSL_GetHandleCbSet()
 
 /* Local function for setting up default handle
  * returns 0 on success */
-int wolfSSL_InitHandle()
+int cI_InitHandle()
 {
     char *sp_URI_value;
     int ret;
 
-    sp_URI_value = wolfSSL_URI "&_dom=adsp";
-    ret = wolfSSL_open(sp_URI_value, &defaultHandle);
+    sp_URI_value = cI_URI "&_dom=adsp";
+    ret = cI_open(sp_URI_value, &defaultHandle);
     if (ret != 0) {
-        WOLFSSL_MSG("Unable to open aDSP?");
+        CI_MSG("Unable to open aDSP?");
         return -1;
     }
-    wolfSSL_SetHandleCb(default_handle_cb);
-#ifndef WOLFSSL_MUTEX_INITIALIZER
+    cI_SetHandleCb(default_handle_cb);
+#ifndef CI_MUTEX_INITIALIZER
     ret = wc_InitMutex(&handle_mutex);
     if (ret != 0) {
-        WOLFSSL_MSG("Unable to init handle mutex");
+        CI_MSG("Unable to init handle mutex");
         return -1;
     }
 #endif
@@ -107,20 +107,20 @@ int wolfSSL_InitHandle()
 
 
 /* internal function that closes default handle and frees mutex */
-void wolfSSL_CleanupHandle()
+void cI_CleanupHandle()
 {
-    wolfSSL_close(defaultHandle);
-#ifndef WOLFSSL_MUTEX_INITIALIZER
+    cI_close(defaultHandle);
+#ifndef CI_MUTEX_INITIALIZER
     wc_FreeMutex(&handle_mutex);
 #endif
 }
-#if defined(WOLFSSL_HAVE_SP_ECC)
+#if defined(CI_HAVE_SP_ECC)
 
 /* ecc conversion from sp_c32.c */
-#include <wolfssl/wolfcrypt/sp.h>
+#include <ci/wolfcrypt/sp.h>
 
 
-#ifndef WOLFSSL_SP_NO_256
+#ifndef CI_SP_NO_256
 
 #ifdef HAVE_ECC_VERIFY
 /* Read big endian unsigned byte array into r.
@@ -293,14 +293,14 @@ int sp_dsp_ecc_verify_256(remote_handle64 handleIn, const byte* hash, word32 has
     int_256_from_mp(z, 10, pZ);
 
     if (handle_function != NULL) {
-        handle_function(&handle, WOLFSSL_HANDLE_GET, NULL);
+        handle_function(&handle, CI_HANDLE_GET, NULL);
     }
 
     *res = 0;
-    ret = wolfSSL_DSP_ECC_Verify_256(handle, u1, 10, u2, 10, s, 10, x, 10, y, 10, z, 10, res);
+    ret = cI_DSP_ECC_Verify_256(handle, u1, 10, u2, 10, s, 10, x, 10, y, 10, z, 10, res);
 
     if (handle_function != NULL) {
-        handle_function(&handle, WOLFSSL_HANDLE_DONE, NULL);
+        handle_function(&handle, CI_HANDLE_DONE, NULL);
     }
 #if 0
     rpcmem_free(x);
@@ -325,6 +325,6 @@ int wc_ecc_set_handle(ecc_key* key, remote_handle64 handle)
     return 0;
 }
 #endif /* HAVE_ECC_VERIFY */
-#endif /* !WOLFSSL_SP_NO_256 */
-#endif /* WOLFSSL_HAVE_SP_ECC */
-#endif /* WOLFSSL_DSP */
+#endif /* !CI_SP_NO_256 */
+#endif /* CI_HAVE_SP_ECC */
+#endif /* CI_DSP */

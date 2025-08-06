@@ -31,9 +31,9 @@
       <ParentItem>12d9e600-88ab-4da9-95ad-6813d38e0973</ParentItem>
     </Instance>
     <Instance Guid="cc854f0a-653c-4d49-ad45-0df17f62765b">
-      <Name>wolfssl_dummy.c</Name>
+      <Name>ci_dummy.c</Name>
       <Type>File</Type>
-      <RelativePath>..\common\wolfssl_dummy.c</RelativePath>
+      <RelativePath>..\common\ci_dummy.c</RelativePath>
       <TreeImageGuid>941832c1-fc3b-4e1b-94e8-01ea17128b42</TreeImageGuid>
       <ParentItem>12d9e600-88ab-4da9-95ad-6813d38e0973</ParentItem>
     </Instance>
@@ -399,8 +399,8 @@
 -include=..\bsp
 -include=..\common
 -include=..\..\..\..\..
--include=..\wolfssl_lib
--define=WOLFSSL_USER_SETTINGS
+-include=..\ci_lib
+-define=CI_USER_SETTINGS
 -output=obj
 -obj_path=%BuildModeName%
 -debug
@@ -493,7 +493,7 @@
       <COptionInclude-0>..\bsp
 ..\common
 ..\..\..\..\..
-..\wolfssl_lib
+..\ci_lib
 </COptionInclude-0>
       <COptionMisra2004RuleFile-0 />
       <COptionPreCompileCommands-0 />
@@ -516,15 +516,15 @@
 -include=..\bsp
 -include=..\common
 -include=..\..\..\..\..
--include=..\wolfssl_lib
--define=WOLFSSL_USER_SETTINGS
+-include=..\ci_lib
+-define=CI_USER_SETTINGS
 -output=obj
 -obj_path=%BuildModeName%
 -debug
 -nologo
 -exec_time
 </COptionCommandLine-0>
-      <COptionDefine-0>WOLFSSL_USER_SETTINGS
+      <COptionDefine-0>CI_USER_SETTINGS
 </COptionDefine-0>
       <COptionInline-0>Auto</COptionInline-0>
       <COptionMisra2004RuleNumberRequiredAdd-0 />
@@ -715,7 +715,7 @@ D_2=R_2
       <LinkOptionS9-DefaultValue>False</LinkOptionS9-DefaultValue>
       <LinkOptionCFIIgnoreModule-DefaultValue />
       <LinkOptionOtherAdditionalOptionsForConvertFile-DefaultValue />
-      <LinkOptionCommandLine-DefaultValue>-library=..\wolfssl_lib\DefaultBuild\wolfssl_lib.lib
+      <LinkOptionCommandLine-DefaultValue>-library=..\ci_lib\DefaultBuild\ci_lib.lib
 -noprelink
 -output=%BuildModeName%\%ProjectName%.abs
 -list=%BuildModeName%\%ProjectName%.map
@@ -739,7 +739,7 @@ D_2=R_2
       <LinkOptionCpuInformation-0 />
       <LinkOptionDebug-0>Debug</LinkOptionDebug-0>
       <LinkOptionFSymbol-0 />
-      <LinkOptionLibrary-0>..\wolfssl_lib\DefaultBuild\wolfssl_lib.lib
+      <LinkOptionLibrary-0>..\ci_lib\DefaultBuild\ci_lib.lib
 </LinkOptionLibrary-0>
       <LinkOptionOptimizeSymbolDelete-0>False</LinkOptionOptimizeSymbolDelete-0>
       <LinkOptionRecordH-0>None</LinkOptionRecordH-0>
@@ -812,7 +812,7 @@ D_2=R_2
       <LinkOptionS9-0>False</LinkOptionS9-0>
       <LinkOptionCFIIgnoreModule-0 />
       <LinkOptionOtherAdditionalOptionsForConvertFile-0 />
-      <LinkOptionCommandLine-0>-library=..\wolfssl_lib\DefaultBuild\wolfssl_lib.lib
+      <LinkOptionCommandLine-0>-library=..\ci_lib\DefaultBuild\ci_lib.lib
 -noprelink
 -output=%BuildModeName%\%ProjectName%.abs
 -list=%BuildModeName%\%ProjectName%.map
@@ -1652,7 +1652,7 @@ D_2=R_2
   </Class>
   <Class Guid="90536345-15c8-40cb-957c-e59974e4bf78">
     <Instance Guid="90536345-15c8-40cb-957c-e59974e4bf78">
-      <GenerateFileFolder>E:\Renesas\wolfssl\IDE\Renesas\cs+\Projects\test</GenerateFileFolder>
+      <GenerateFileFolder>E:\Renesas\ci\IDE\Renesas\cs+\Projects\test</GenerateFileFolder>
       <SmcExePath>E:\ProgramFiles\Renesas\SmartConfigurator\RX\eclipse\SmartConfigurator.exe</SmcExePath>
       <CodeGeneratorFilesGuid>587957fa-a20a-4642-b679-9afb4bae49c7</CodeGeneratorFilesGuid>
       <SCFGFile>test.scfg</SCFGFile>

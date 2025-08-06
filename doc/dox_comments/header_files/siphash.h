@@ -19,13 +19,13 @@
     byte macSz = 8; // 8 or 16
 
     if ((ret = wc_InitSipHash(siphash, key, macSz)) != 0) {
-        WOLFSSL_MSG("wc_InitSipHash failed");
+        CI_MSG("wc_InitSipHash failed");
     }
     else if ((ret = wc_SipHashUpdate(siphash, data, len)) != 0) {
-        WOLFSSL_MSG("wc_SipHashUpdate failed");
+        CI_MSG("wc_SipHashUpdate failed");
     }
     else if ((ret = wc_SipHashFinal(siphash, mac, macSz)) != 0) {
-        WOLFSSL_MSG("wc_SipHashFinal failed");
+        CI_MSG("wc_SipHashFinal failed");
     }
     \endcode
 
@@ -57,13 +57,13 @@ int wc_InitSipHash(SipHash* siphash, const unsigned char* key,
     word32 len = sizeof(data);
 
     if ((ret = wc_InitSipHash(siphash, key, macSz)) != 0) {
-        WOLFSSL_MSG("wc_InitSipHash failed");
+        CI_MSG("wc_InitSipHash failed");
     }
     else if ((ret = wc_SipHashUpdate(siphash, data, len)) != 0) {
-        WOLFSSL_MSG("wc_SipHashUpdate failed");
+        CI_MSG("wc_SipHashUpdate failed");
     }
     else if ((ret = wc_SipHashFinal(siphash, mac, macSz)) != 0) {
-        WOLFSSL_MSG("wc_SipHashFinal failed");
+        CI_MSG("wc_SipHashFinal failed");
     }
     \endcode
 
@@ -95,13 +95,13 @@ int wc_SipHashUpdate(SipHash* siphash, const unsigned char* in,
     byte macSz = sizeof(mac);
 
     if ((ret = wc_InitSipHash(siphash, key, macSz)) != 0) {
-        WOLFSSL_MSG("wc_InitSipHash failed");
+        CI_MSG("wc_InitSipHash failed");
     }
     else if ((ret = wc_SipHashUpdate(siphash, data, len)) != 0) {
-        WOLFSSL_MSG("wc_SipHashUpdate failed");
+        CI_MSG("wc_SipHashUpdate failed");
     }
     else if ((ret = wc_SipHashFinal(siphash, mac, macSz)) != 0) {
-        WOLFSSL_MSG("wc_SipHashFinal failed");
+        CI_MSG("wc_SipHashFinal failed");
     }
     \endcode
 
@@ -138,7 +138,7 @@ int wc_SipHashFinal(SipHash* siphash, unsigned char* out,
     byte macSz = sizeof(mac);
 
     if ((ret = wc_SipHash(key, data, len, mac, macSz)) != 0) {
-        WOLFSSL_MSG("wc_SipHash failed");
+        CI_MSG("wc_SipHash failed");
     }
     \endcode
 

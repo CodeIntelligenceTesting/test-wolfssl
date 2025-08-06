@@ -8,7 +8,7 @@
     Md5 md5;
     byte* hash;
     if ((ret = wc_InitMd5(&md5)) != 0) {
-       WOLFSSL_MSG("wc_Initmd5 failed");
+       CI_MSG("wc_Initmd5 failed");
     }
     else {
        ret = wc_Md5Update(&md5, data, len);
@@ -41,7 +41,7 @@ int wc_InitMd5(wc_Md5*);
     word32 len = sizeof(data);
 
     if ((ret = wc_InitMd5(&md5)) != 0) {
-       WOLFSSL_MSG("wc_Initmd5 failed");
+       CI_MSG("wc_Initmd5 failed");
     }
     else {
        ret = wc_Md5Update(&md5, data, len);
@@ -73,7 +73,7 @@ int wc_Md5Update(wc_Md5* md5, const byte* data, word32 len);
     word32 len = sizeof(data);
 
     if ((ret = wc_InitMd5(md5)) != 0) {
-       WOLFSSL_MSG("wc_Initmd5 failed");
+       CI_MSG("wc_Initmd5 failed");
     }
     else {
        ret = wc_Md5Update(md5, data, len);
@@ -94,7 +94,7 @@ int wc_Md5Final(wc_Md5* md5, byte* hash);
 
 /*!
     \ingroup MD5 
-    \brief  MD5構造をリセットします。注：これは、wolfssl_ti_hashが定義されている場合にのみサポートされています。
+    \brief  MD5構造をリセットします。注：これは、ci_ti_hashが定義されている場合にのみサポートされています。
     \return none  いいえ返します。
     _Example_
     \code
@@ -103,7 +103,7 @@ int wc_Md5Final(wc_Md5* md5, byte* hash);
     word32 len = sizeof(data);
 
     if ((ret = wc_InitMd5(&md5)) != 0) {
-        WOLFSSL_MSG("wc_InitMd5 failed");
+        CI_MSG("wc_InitMd5 failed");
     }
     else {
         wc_Md5Update(&md5, data, len);
@@ -126,7 +126,7 @@ void wc_Md5Free(wc_Md5*);
     \code
     md5 md5[1];
     if ((ret = wc_InitMd5(md5)) != 0) {
-       WOLFSSL_MSG("wc_Initmd5 failed");
+       CI_MSG("wc_Initmd5 failed");
     }
     else {
        wc_Md5Update(md5, data, len);

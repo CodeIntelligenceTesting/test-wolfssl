@@ -1,4 +1,4 @@
-# wolfSSL CMake
+# cI CMake
 
 This directory contains some supplementary functions for the [CMakeLists.txt](../CMakeLists.txt) in the root.
 

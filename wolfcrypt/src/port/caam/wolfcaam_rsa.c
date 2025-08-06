@@ -1,15 +1,15 @@
 /* wolfcaam_rsa.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,29 +23,29 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_CAAM) && !defined(NO_RSA)
+#if defined(CI_CAAM) && !defined(NO_RSA)
 
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/error-crypt.h>
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
-#include <wolfssl/wolfcrypt/port/caam/wolfcaam.h>
-#include <wolfssl/wolfcrypt/port/caam/wolfcaam_rsa.h>
+#include <ci/wolfcrypt/port/caam/wolfcaam.h>
+#include <ci/wolfcrypt/port/caam/wolfcaam_rsa.h>
 
-#if defined(WOLFSSL_CAAM_DEBUG) || defined(WOLFSSL_CAAM_PRINT)
+#if defined(CI_CAAM_DEBUG) || defined(CI_CAAM_PRINT)
 #include <stdio.h>
 #endif
 
-#if defined(WOLFSSL_DEVCRYPTO_RSA)
-#include <wolfssl/wolfcrypt/port/devcrypto/wc_devcrypto.h>
+#if defined(CI_DEVCRYPTO_RSA)
+#include <ci/wolfcrypt/port/devcrypto/wc_devcrypto.h>
 
 /* HSM lib does not support RSA with QXP board, use devcrypto instead */
 int wc_CAAM_Rsa(const byte* in, word32 inLen, byte* out, word32* outLen,
@@ -68,7 +68,7 @@ int wc_CAAM_Rsa(const byte* in, word32 inLen, byte* out, word32* outLen,
     return ret;
 }
 
-#ifdef WOLFSSL_KEY_GEN
+#ifdef CI_KEY_GEN
 int wc_CAAM_MakeRsaKey(RsaKey* key, int size, long e, WC_RNG* rng)
 {
     return wc_DevCrypto_MakeRsaKey(key, size, e, rng);
@@ -89,7 +89,7 @@ int wc_CAAM_Rsa(const byte* in, word32 inLen, byte* out, word32* outLen,
     return CRYPTOCB_UNAVAILABLE;
 }
 
-#ifdef WOLFSSL_KEY_GEN
+#ifdef CI_KEY_GEN
 int wc_CAAM_MakeRsaKey(RsaKey* key, int size, long e, WC_RNG* rng)
 {
     (void)size;
@@ -99,7 +99,7 @@ int wc_CAAM_MakeRsaKey(RsaKey* key, int size, long e, WC_RNG* rng)
     return CRYPTOCB_UNAVAILABLE;
 }
 #endif
-#endif /* WOLFSSL_DEVCRYPTO_RSA */
+#endif /* CI_DEVCRYPTO_RSA */
 
 #endif
 

@@ -1,15 +1,15 @@
 /* ge_448.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -28,17 +28,17 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #ifdef HAVE_ED448
 
-#include <wolfssl/wolfcrypt/ge_448.h>
-#include <wolfssl/wolfcrypt/ed448.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/ge_448.h>
+#include <ci/wolfcrypt/ed448.h>
+#include <ci/wolfcrypt/error-crypt.h>
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
@@ -10567,7 +10567,7 @@ static void ge448_select(ge448_precomp* r, int pos, byte b)
 int ge448_scalarmult_base(ge448_p2* r, const byte* a)
 {
     byte          carry;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     ge448_precomp *t = NULL;
     byte          *e = NULL;
 #else
@@ -10576,7 +10576,7 @@ int ge448_scalarmult_base(ge448_p2* r, const byte* a)
 #endif
     int           i;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     t = (ge448_precomp *)XMALLOC(sizeof(*t), NULL, DYNAMIC_TYPE_TMP_BUFFER);
     if (t == NULL)
         return MEMORY_E;
@@ -10623,7 +10623,7 @@ int ge448_scalarmult_base(ge448_p2* r, const byte* a)
         ge448_madd(r, r, t);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(t, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     XFREE(e, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -10690,7 +10690,7 @@ int ge448_double_scalarmult_vartime(ge448_p2 *r, const byte *a,
 {
 #define GE448_WINDOW_BUF_SIZE 448
 
-#if defined(WOLFSSL_SMALL_STACK) && (!defined(WOLFSSL_NO_MALLOC) ||                                                           defined(XMALLOC_USER))
+#if defined(CI_SMALL_STACK) && (!defined(CI_NO_MALLOC) ||                                                           defined(XMALLOC_USER))
     sword8       *aslide = NULL;
     sword8       *bslide = NULL;
     ge448_p2     *pi = NULL; /* p,3p,..,31p */
@@ -10704,7 +10704,7 @@ int ge448_double_scalarmult_vartime(ge448_p2 *r, const byte *a,
     int          i;
     int          ret = 0;
 
-#if defined(WOLFSSL_SMALL_STACK) && (!defined(WOLFSSL_NO_MALLOC) ||                                                           defined(XMALLOC_USER))
+#if defined(CI_SMALL_STACK) && (!defined(CI_NO_MALLOC) ||                                                           defined(XMALLOC_USER))
     aslide = (sword8 *)XMALLOC(GE448_WINDOW_BUF_SIZE, NULL,
                                                        DYNAMIC_TYPE_TMP_BUFFER);
     if (aslide == NULL) {
@@ -10780,7 +10780,7 @@ int ge448_double_scalarmult_vartime(ge448_p2 *r, const byte *a,
         }
     }
 
-#if defined(WOLFSSL_SMALL_STACK) && (!defined(WOLFSSL_NO_MALLOC) ||                                                           defined(XMALLOC_USER))
+#if defined(CI_SMALL_STACK) && (!defined(CI_NO_MALLOC) ||                                                           defined(XMALLOC_USER))
     if (p2 != NULL) {
         XFREE(p2, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     }

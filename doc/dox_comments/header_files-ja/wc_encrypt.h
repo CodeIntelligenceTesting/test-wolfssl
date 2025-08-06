@@ -4,7 +4,7 @@
     \return 0  メッセージの復号化に成功しました
     \return BAD_ALIGN_E  ブロック整列エラーに戻りました
     \return BAD_FUNC_ARG  aesetivの間にキーの長さが無効な場合、またはAESオブジェクトがNULLの場合
-    \return MEMORY_E  wolfssl_small_stackが有効になっていて、xmallocがAESオブジェクトのインスタンス化に失敗した場合に返されます。
+    \return MEMORY_E  ci_small_stackが有効になっていて、xmallocがAESオブジェクトのインスタンス化に失敗した場合に返されます。
     \param out  復号化されたメッセージのプレーンテキストを保存する出力バッファへのポインタ
     \param in  復号化される暗号テキストを含む入力バッファへのポインタ
     \param inSz  入力メッセージのサイズ

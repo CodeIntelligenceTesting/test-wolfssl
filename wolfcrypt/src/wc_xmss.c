@@ -1,15 +1,15 @@
 /* wc_xmss.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,17 +23,17 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
 
-#ifdef WOLFSSL_HAVE_XMSS
-#include <wolfssl/wolfcrypt/wc_xmss.h>
+#ifdef CI_HAVE_XMSS
+#include <ci/wolfcrypt/wc_xmss.h>
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
@@ -162,7 +162,7 @@ typedef struct wc_XmssString {
     XmssParams params;
 } wc_XmssString;
 
-#ifndef WOLFSSL_WC_XMSS_SMALL
+#ifndef CI_WC_XMSS_SMALL
 
 /* Size of BDS State encoded numbers - offset=1, next=3. */
 #define XMSS_BDS_NUMS_SZ      4
@@ -219,7 +219,7 @@ typedef struct wc_XmssString {
 
 #endif
 
-#ifndef WOLFSSL_XMSS_LARGE_SECRET_KEY
+#ifndef CI_XMSS_LARGE_SECRET_KEY
 /* Choose the smaller BDS K parameter. */
 #define XMSS_K(k, kl)   (k)
 #else
@@ -249,36 +249,36 @@ typedef struct wc_XmssString {
      * sk_len, pk_len,
      * bds_k */
 
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 20
+#if CI_XMSS_MIN_HEIGHT <= 20
 /* List of known XMSS algorithm strings and their OIDs. */
 static const wc_XmssString wc_xmss_alg[] = {
 #ifdef WC_XMSS_SHA256
-#if WOLFSSL_WC_XMSS_MIN_HASH_SIZE <= 256 && WOLFSSL_WC_XMSS_MAX_HASH_SIZE >= 256
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 10 && WOLFSSL_XMSS_MAX_HEIGHT >= 10
+#if CI_WC_XMSS_MIN_HASH_SIZE <= 256 && CI_WC_XMSS_MAX_HASH_SIZE >= 256
+#if CI_XMSS_MIN_HEIGHT <= 10 && CI_XMSS_MAX_HEIGHT >= 10
     { "XMSS-SHA2_10_256",     WC_XMSS_OID_SHA2_10_256    ,
       XMSS_PARAMS(WC_HASH_TYPE_SHA256,   32, 32, 10, 1, 4, 0, 4), },
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 16 && WOLFSSL_XMSS_MAX_HEIGHT >= 16
+#if CI_XMSS_MIN_HEIGHT <= 16 && CI_XMSS_MAX_HEIGHT >= 16
     { "XMSS-SHA2_16_256",     WC_XMSS_OID_SHA2_16_256    ,
       XMSS_PARAMS(WC_HASH_TYPE_SHA256,   32, 32, 16, 1, 4, 0, 0), },
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 20 && WOLFSSL_XMSS_MAX_HEIGHT >= 20
+#if CI_XMSS_MIN_HEIGHT <= 20 && CI_XMSS_MAX_HEIGHT >= 20
     { "XMSS-SHA2_20_256",     WC_XMSS_OID_SHA2_20_256    ,
       XMSS_PARAMS(WC_HASH_TYPE_SHA256,   32, 32, 20, 1, 4, 0, 0), },
 #endif
 #endif /* HASH_SIZE 256 */
 #endif /* WC_XMSS_SHA256 */
 #ifdef WC_XMSS_SHA512
-#if WOLFSSL_WC_XMSS_MIN_HASH_SIZE <= 512 && WOLFSSL_WC_XMSS_MAX_HASH_SIZE >= 512
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 10 && WOLFSSL_XMSS_MAX_HEIGHT >= 10
+#if CI_WC_XMSS_MIN_HASH_SIZE <= 512 && CI_WC_XMSS_MAX_HASH_SIZE >= 512
+#if CI_XMSS_MIN_HEIGHT <= 10 && CI_XMSS_MAX_HEIGHT >= 10
     { "XMSS-SHA2_10_512",     WC_XMSS_OID_SHA2_10_512    ,
       XMSS_PARAMS(WC_HASH_TYPE_SHA512,   64, 64, 10, 1, 4, 0, 4), },
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 16 && WOLFSSL_XMSS_MAX_HEIGHT >= 16
+#if CI_XMSS_MIN_HEIGHT <= 16 && CI_XMSS_MAX_HEIGHT >= 16
     { "XMSS-SHA2_16_512",     WC_XMSS_OID_SHA2_16_512    ,
       XMSS_PARAMS(WC_HASH_TYPE_SHA512,   64, 64, 16, 1, 4, 0, 0), },
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 20 && WOLFSSL_XMSS_MAX_HEIGHT >= 20
+#if CI_XMSS_MIN_HEIGHT <= 20 && CI_XMSS_MAX_HEIGHT >= 20
     { "XMSS-SHA2_20_512",     WC_XMSS_OID_SHA2_20_512    ,
       XMSS_PARAMS(WC_HASH_TYPE_SHA512,   64, 64, 20, 1, 4, 0, 0), },
 #endif
@@ -286,16 +286,16 @@ static const wc_XmssString wc_xmss_alg[] = {
 #endif /* WC_XMSS_SHA512 */
 
 #ifdef WC_XMSS_SHAKE128
-#if WOLFSSL_WC_XMSS_MIN_HASH_SIZE <= 256 && WOLFSSL_WC_XMSS_MAX_HASH_SIZE >= 256
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 10 && WOLFSSL_XMSS_MAX_HEIGHT >= 10
+#if CI_WC_XMSS_MIN_HASH_SIZE <= 256 && CI_WC_XMSS_MAX_HASH_SIZE >= 256
+#if CI_XMSS_MIN_HEIGHT <= 10 && CI_XMSS_MAX_HEIGHT >= 10
     { "XMSS-SHAKE_10_256",    WC_XMSS_OID_SHAKE_10_256   ,
       XMSS_PARAMS(WC_HASH_TYPE_SHAKE128, 32, 32, 10, 1, 4, 0, 4), },
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 16 && WOLFSSL_XMSS_MAX_HEIGHT >= 16
+#if CI_XMSS_MIN_HEIGHT <= 16 && CI_XMSS_MAX_HEIGHT >= 16
     { "XMSS-SHAKE_16_256",    WC_XMSS_OID_SHAKE_16_256   ,
       XMSS_PARAMS(WC_HASH_TYPE_SHAKE128, 32, 32, 16, 1, 4, 0, 0), },
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 20 && WOLFSSL_XMSS_MAX_HEIGHT >= 20
+#if CI_XMSS_MIN_HEIGHT <= 20 && CI_XMSS_MAX_HEIGHT >= 20
     { "XMSS-SHAKE_20_256",    WC_XMSS_OID_SHAKE_20_256   ,
       XMSS_PARAMS(WC_HASH_TYPE_SHAKE128, 32, 32, 20, 1, 4, 0, 0), },
 #endif
@@ -303,16 +303,16 @@ static const wc_XmssString wc_xmss_alg[] = {
 #endif /* WC_XMSS_SHAKE128 */
 
 #ifdef WC_XMSS_SHAKE256
-#if WOLFSSL_WC_XMSS_MIN_HASH_SIZE <= 512 && WOLFSSL_WC_XMSS_MAX_HASH_SIZE >= 512
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 10 && WOLFSSL_XMSS_MAX_HEIGHT >= 10
+#if CI_WC_XMSS_MIN_HASH_SIZE <= 512 && CI_WC_XMSS_MAX_HASH_SIZE >= 512
+#if CI_XMSS_MIN_HEIGHT <= 10 && CI_XMSS_MAX_HEIGHT >= 10
     { "XMSS-SHAKE_10_512",    WC_XMSS_OID_SHAKE_10_512   ,
       XMSS_PARAMS(WC_HASH_TYPE_SHAKE256, 64, 64, 10, 1, 4, 0, 4), },
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 16 && WOLFSSL_XMSS_MAX_HEIGHT >= 16
+#if CI_XMSS_MIN_HEIGHT <= 16 && CI_XMSS_MAX_HEIGHT >= 16
     { "XMSS-SHAKE_16_512",    WC_XMSS_OID_SHAKE_16_512   ,
       XMSS_PARAMS(WC_HASH_TYPE_SHAKE256, 64, 64, 16, 1, 4, 0, 0), },
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 20 && WOLFSSL_XMSS_MAX_HEIGHT >= 20
+#if CI_XMSS_MIN_HEIGHT <= 20 && CI_XMSS_MAX_HEIGHT >= 20
     { "XMSS-SHAKE_20_512",    WC_XMSS_OID_SHAKE_20_512   ,
       XMSS_PARAMS(WC_HASH_TYPE_SHAKE256, 64, 64, 20, 1, 4, 0, 0), },
 #endif
@@ -320,16 +320,16 @@ static const wc_XmssString wc_xmss_alg[] = {
 #endif /* WC_XMSS_SHAKE256 */
 
 #ifdef WC_XMSS_SHA256
-#if WOLFSSL_WC_XMSS_MIN_HASH_SIZE <= 192 && WOLFSSL_WC_XMSS_MAX_HASH_SIZE >= 192
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 10 && WOLFSSL_XMSS_MAX_HEIGHT >= 10
+#if CI_WC_XMSS_MIN_HASH_SIZE <= 192 && CI_WC_XMSS_MAX_HASH_SIZE >= 192
+#if CI_XMSS_MIN_HEIGHT <= 10 && CI_XMSS_MAX_HEIGHT >= 10
     { "XMSS-SHA2_10_192",     WC_XMSS_OID_SHA2_10_192    ,
       XMSS_PARAMS(WC_HASH_TYPE_SHA256,   24,  4, 10, 1, 4, 0, 4), },
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 16 && WOLFSSL_XMSS_MAX_HEIGHT >= 16
+#if CI_XMSS_MIN_HEIGHT <= 16 && CI_XMSS_MAX_HEIGHT >= 16
     { "XMSS-SHA2_16_192",     WC_XMSS_OID_SHA2_16_192    ,
       XMSS_PARAMS(WC_HASH_TYPE_SHA256,   24,  4, 16, 1, 4, 0, 0), },
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 20 && WOLFSSL_XMSS_MAX_HEIGHT >= 20
+#if CI_XMSS_MIN_HEIGHT <= 20 && CI_XMSS_MAX_HEIGHT >= 20
     { "XMSS-SHA2_20_192",     WC_XMSS_OID_SHA2_20_192    ,
       XMSS_PARAMS(WC_HASH_TYPE_SHA256,   24,  4, 20, 1, 4, 0, 0), },
 #endif
@@ -337,16 +337,16 @@ static const wc_XmssString wc_xmss_alg[] = {
 #endif /* WC_XMSS_SHA256 */
 
 #ifdef WC_XMSS_SHAKE256
-#if WOLFSSL_WC_XMSS_MIN_HASH_SIZE <= 256 && WOLFSSL_WC_XMSS_MAX_HASH_SIZE >= 256
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 10 && WOLFSSL_XMSS_MAX_HEIGHT >= 10
+#if CI_WC_XMSS_MIN_HASH_SIZE <= 256 && CI_WC_XMSS_MAX_HASH_SIZE >= 256
+#if CI_XMSS_MIN_HEIGHT <= 10 && CI_XMSS_MAX_HEIGHT >= 10
     { "XMSS-SHAKE256_10_256", WC_XMSS_OID_SHAKE256_10_256,
       XMSS_PARAMS(WC_HASH_TYPE_SHAKE256, 32, 32, 10, 1, 4, 0, 4), },
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 16 && WOLFSSL_XMSS_MAX_HEIGHT >= 16
+#if CI_XMSS_MIN_HEIGHT <= 16 && CI_XMSS_MAX_HEIGHT >= 16
     { "XMSS-SHAKE256_16_256", WC_XMSS_OID_SHAKE256_16_256,
       XMSS_PARAMS(WC_HASH_TYPE_SHAKE256, 32, 32, 16, 1, 4, 0, 0), },
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 20 && WOLFSSL_XMSS_MAX_HEIGHT >= 20
+#if CI_XMSS_MIN_HEIGHT <= 20 && CI_XMSS_MAX_HEIGHT >= 20
     { "XMSS-SHAKE256_20_256", WC_XMSS_OID_SHAKE256_20_256,
       XMSS_PARAMS(WC_HASH_TYPE_SHAKE256, 32, 32, 20, 1, 4, 0, 0), },
 #endif
@@ -354,16 +354,16 @@ static const wc_XmssString wc_xmss_alg[] = {
 #endif /* WC_XMSS_SHAKE256 */
 
 #ifdef WC_XMSS_SHAKE256
-#if WOLFSSL_WC_XMSS_MIN_HASH_SIZE <= 192 && WOLFSSL_WC_XMSS_MAX_HASH_SIZE >= 192
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 10 && WOLFSSL_XMSS_MAX_HEIGHT >= 10
+#if CI_WC_XMSS_MIN_HASH_SIZE <= 192 && CI_WC_XMSS_MAX_HASH_SIZE >= 192
+#if CI_XMSS_MIN_HEIGHT <= 10 && CI_XMSS_MAX_HEIGHT >= 10
     { "XMSS-SHAKE256_10_192", WC_XMSS_OID_SHAKE256_10_192,
       XMSS_PARAMS(WC_HASH_TYPE_SHAKE256, 24,  4, 10, 1, 4, 0, 4), },
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 16 && WOLFSSL_XMSS_MAX_HEIGHT >= 16
+#if CI_XMSS_MIN_HEIGHT <= 16 && CI_XMSS_MAX_HEIGHT >= 16
     { "XMSS-SHAKE256_16_192", WC_XMSS_OID_SHAKE256_16_192,
       XMSS_PARAMS(WC_HASH_TYPE_SHAKE256, 24,  4, 16, 1, 4, 0, 0), },
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 20 && WOLFSSL_XMSS_MAX_HEIGHT >= 20
+#if CI_XMSS_MIN_HEIGHT <= 20 && CI_XMSS_MAX_HEIGHT >= 20
     { "XMSS-SHAKE256_20_192", WC_XMSS_OID_SHAKE256_20_192,
       XMSS_PARAMS(WC_HASH_TYPE_SHAKE256, 24,  4, 20, 1, 4, 0, 0), },
 #endif
@@ -386,7 +386,7 @@ static int wc_xmss_str_to_params(const char *s, word32* oid,
     const XmssParams** params)
 {
     int ret = WC_NO_ERR_TRACE(NOT_COMPILED_IN);
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 20
+#if CI_XMSS_MIN_HEIGHT <= 20
     unsigned int i;
 
     ret = WC_NO_ERR_TRACE(NOT_COMPILED_IN);
@@ -408,18 +408,18 @@ static int wc_xmss_str_to_params(const char *s, word32* oid,
     return ret;
 }
 
-#if WOLFSSL_XMSS_MAX_HEIGHT >= 20
+#if CI_XMSS_MAX_HEIGHT >= 20
 /* List of known XMSS^MT algorithm strings and their OIDs. */
 static const wc_XmssString wc_xmssmt_alg[] = {
 #ifdef WC_XMSS_SHA256
-#if WOLFSSL_WC_XMSS_MIN_HASH_SIZE <= 256 && WOLFSSL_WC_XMSS_MAX_HASH_SIZE >= 256
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 20 && WOLFSSL_XMSS_MAX_HEIGHT >= 20
+#if CI_WC_XMSS_MIN_HASH_SIZE <= 256 && CI_WC_XMSS_MAX_HASH_SIZE >= 256
+#if CI_XMSS_MIN_HEIGHT <= 20 && CI_XMSS_MAX_HEIGHT >= 20
     { "XMSSMT-SHA2_20/2_256",      WC_XMSSMT_OID_SHA2_20_2_256     ,
       XMSS_PARAMS(WC_HASH_TYPE_SHA256,   32, 32, 20,  2, 3, 2, 4), },
     { "XMSSMT-SHA2_20/4_256",      WC_XMSSMT_OID_SHA2_20_4_256     ,
       XMSS_PARAMS(WC_HASH_TYPE_SHA256,   32, 32, 20,  4, 3, 0, 0), },
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 40 && WOLFSSL_XMSS_MAX_HEIGHT >= 40
+#if CI_XMSS_MIN_HEIGHT <= 40 && CI_XMSS_MAX_HEIGHT >= 40
     { "XMSSMT-SHA2_40/2_256",      WC_XMSSMT_OID_SHA2_40_2_256     ,
       XMSS_PARAMS(WC_HASH_TYPE_SHA256,   32, 32, 40,  2, 5, 2, 4), },
     { "XMSSMT-SHA2_40/4_256",      WC_XMSSMT_OID_SHA2_40_4_256     ,
@@ -427,7 +427,7 @@ static const wc_XmssString wc_xmssmt_alg[] = {
     { "XMSSMT-SHA2_40/8_256",      WC_XMSSMT_OID_SHA2_40_8_256     ,
       XMSS_PARAMS(WC_HASH_TYPE_SHA256,   32, 32, 40,  8, 5, 0, 0), },
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 60 && WOLFSSL_XMSS_MAX_HEIGHT >= 60
+#if CI_XMSS_MIN_HEIGHT <= 60 && CI_XMSS_MAX_HEIGHT >= 60
     { "XMSSMT-SHA2_60/3_256",      WC_XMSSMT_OID_SHA2_60_3_256     ,
       XMSS_PARAMS(WC_HASH_TYPE_SHA256,   32, 32, 60,  3, 8, 2, 4), },
     { "XMSSMT-SHA2_60/6_256",      WC_XMSSMT_OID_SHA2_60_6_256     ,
@@ -438,14 +438,14 @@ static const wc_XmssString wc_xmssmt_alg[] = {
 #endif /* HASH_SIZE 256 */
 #endif /* WC_XMSS_SHA256 */
 #ifdef WC_XMSS_SHA512
-#if WOLFSSL_WC_XMSS_MIN_HASH_SIZE <= 512 && WOLFSSL_WC_XMSS_MAX_HASH_SIZE >= 512
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 20 && WOLFSSL_XMSS_MAX_HEIGHT >= 20
+#if CI_WC_XMSS_MIN_HASH_SIZE <= 512 && CI_WC_XMSS_MAX_HASH_SIZE >= 512
+#if CI_XMSS_MIN_HEIGHT <= 20 && CI_XMSS_MAX_HEIGHT >= 20
     { "XMSSMT-SHA2_20/2_512",      WC_XMSSMT_OID_SHA2_20_2_512     ,
       XMSS_PARAMS(WC_HASH_TYPE_SHA512,   64, 64, 20,  2, 3, 2, 4), },
     { "XMSSMT-SHA2_20/4_512",      WC_XMSSMT_OID_SHA2_20_4_512     ,
       XMSS_PARAMS(WC_HASH_TYPE_SHA512,   64, 64, 20,  4, 3, 0, 0), },
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 40 && WOLFSSL_XMSS_MAX_HEIGHT >= 40
+#if CI_XMSS_MIN_HEIGHT <= 40 && CI_XMSS_MAX_HEIGHT >= 40
     { "XMSSMT-SHA2_40/2_512",      WC_XMSSMT_OID_SHA2_40_2_512     ,
       XMSS_PARAMS(WC_HASH_TYPE_SHA512,   64, 64, 40,  2, 5, 2, 4), },
     { "XMSSMT-SHA2_40/4_512",      WC_XMSSMT_OID_SHA2_40_4_512     ,
@@ -453,7 +453,7 @@ static const wc_XmssString wc_xmssmt_alg[] = {
     { "XMSSMT-SHA2_40/8_512",      WC_XMSSMT_OID_SHA2_40_8_512     ,
       XMSS_PARAMS(WC_HASH_TYPE_SHA512,   64, 64, 40,  8, 5, 0, 0), },
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 60 && WOLFSSL_XMSS_MAX_HEIGHT >= 60
+#if CI_XMSS_MIN_HEIGHT <= 60 && CI_XMSS_MAX_HEIGHT >= 60
     { "XMSSMT-SHA2_60/3_512",      WC_XMSSMT_OID_SHA2_60_3_512     ,
       XMSS_PARAMS(WC_HASH_TYPE_SHA512,   64, 64, 60,  3, 8, 2, 4), },
     { "XMSSMT-SHA2_60/6_512",      WC_XMSSMT_OID_SHA2_60_6_512     ,
@@ -465,14 +465,14 @@ static const wc_XmssString wc_xmssmt_alg[] = {
 #endif /* WC_XMSS_SHA512 */
 
 #ifdef WC_XMSS_SHAKE128
-#if WOLFSSL_WC_XMSS_MIN_HASH_SIZE <= 256 && WOLFSSL_WC_XMSS_MAX_HASH_SIZE >= 256
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 20 && WOLFSSL_XMSS_MAX_HEIGHT >= 20
+#if CI_WC_XMSS_MIN_HASH_SIZE <= 256 && CI_WC_XMSS_MAX_HASH_SIZE >= 256
+#if CI_XMSS_MIN_HEIGHT <= 20 && CI_XMSS_MAX_HEIGHT >= 20
     { "XMSSMT-SHAKE_20/2_256",     WC_XMSSMT_OID_SHAKE_20_2_256    ,
       XMSS_PARAMS(WC_HASH_TYPE_SHAKE128, 32, 32, 20,  2, 3, 2, 4), },
     { "XMSSMT-SHAKE_20/4_256",     WC_XMSSMT_OID_SHAKE_20_4_256    ,
       XMSS_PARAMS(WC_HASH_TYPE_SHAKE128, 32, 32, 20,  4, 3, 0, 0), },
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 40 && WOLFSSL_XMSS_MAX_HEIGHT >= 40
+#if CI_XMSS_MIN_HEIGHT <= 40 && CI_XMSS_MAX_HEIGHT >= 40
     { "XMSSMT-SHAKE_40/2_256",     WC_XMSSMT_OID_SHAKE_40_2_256    ,
       XMSS_PARAMS(WC_HASH_TYPE_SHAKE128, 32, 32, 40,  2, 5, 2, 4), },
     { "XMSSMT-SHAKE_40/4_256",     WC_XMSSMT_OID_SHAKE_40_4_256    ,
@@ -480,7 +480,7 @@ static const wc_XmssString wc_xmssmt_alg[] = {
     { "XMSSMT-SHAKE_40/8_256",     WC_XMSSMT_OID_SHAKE_40_8_256    ,
       XMSS_PARAMS(WC_HASH_TYPE_SHAKE128, 32, 32, 40,  8, 5, 0, 0), },
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 60 && WOLFSSL_XMSS_MAX_HEIGHT >= 60
+#if CI_XMSS_MIN_HEIGHT <= 60 && CI_XMSS_MAX_HEIGHT >= 60
     { "XMSSMT-SHAKE_60/3_256",     WC_XMSSMT_OID_SHAKE_60_3_256    ,
       XMSS_PARAMS(WC_HASH_TYPE_SHAKE128, 32, 32, 60,  3, 8, 2, 4), },
     { "XMSSMT-SHAKE_60/6_256",     WC_XMSSMT_OID_SHAKE_60_6_256    ,
@@ -492,14 +492,14 @@ static const wc_XmssString wc_xmssmt_alg[] = {
 #endif /* WC_XMSS_SHAKE128 */
 
 #ifdef WC_XMSS_SHAKE256
-#if WOLFSSL_WC_XMSS_MIN_HASH_SIZE <= 512 && WOLFSSL_WC_XMSS_MAX_HASH_SIZE >= 512
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 20 && WOLFSSL_XMSS_MAX_HEIGHT >= 20
+#if CI_WC_XMSS_MIN_HASH_SIZE <= 512 && CI_WC_XMSS_MAX_HASH_SIZE >= 512
+#if CI_XMSS_MIN_HEIGHT <= 20 && CI_XMSS_MAX_HEIGHT >= 20
     { "XMSSMT-SHAKE_20/2_512",     WC_XMSSMT_OID_SHAKE_20_2_512    ,
       XMSS_PARAMS(WC_HASH_TYPE_SHAKE256, 64, 64, 20,  2, 3, 2, 4), },
     { "XMSSMT-SHAKE_20/4_512",     WC_XMSSMT_OID_SHAKE_20_4_512    ,
       XMSS_PARAMS(WC_HASH_TYPE_SHAKE256, 64, 64, 20,  4, 3, 0, 0), },
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 40 && WOLFSSL_XMSS_MAX_HEIGHT >= 40
+#if CI_XMSS_MIN_HEIGHT <= 40 && CI_XMSS_MAX_HEIGHT >= 40
     { "XMSSMT-SHAKE_40/2_512",     WC_XMSSMT_OID_SHAKE_40_2_512    ,
       XMSS_PARAMS(WC_HASH_TYPE_SHAKE256, 64, 64, 40,  2, 5, 2, 4), },
     { "XMSSMT-SHAKE_40/4_512",     WC_XMSSMT_OID_SHAKE_40_4_512    ,
@@ -507,7 +507,7 @@ static const wc_XmssString wc_xmssmt_alg[] = {
     { "XMSSMT-SHAKE_40/8_512",     WC_XMSSMT_OID_SHAKE_40_8_512    ,
       XMSS_PARAMS(WC_HASH_TYPE_SHAKE256, 64, 64, 40,  8, 5, 0, 0), },
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 60 && WOLFSSL_XMSS_MAX_HEIGHT >= 60
+#if CI_XMSS_MIN_HEIGHT <= 60 && CI_XMSS_MAX_HEIGHT >= 60
     { "XMSSMT-SHAKE_60/3_512",     WC_XMSSMT_OID_SHAKE_60_3_512    ,
       XMSS_PARAMS(WC_HASH_TYPE_SHAKE256, 64, 64, 60,  3, 8, 2, 4), },
     { "XMSSMT-SHAKE_60/6_512",     WC_XMSSMT_OID_SHAKE_60_6_512    ,
@@ -519,14 +519,14 @@ static const wc_XmssString wc_xmssmt_alg[] = {
 #endif /* WC_XMSS_SHAKE256 */
 
 #ifdef WC_XMSS_SHA256
-#if WOLFSSL_WC_XMSS_MIN_HASH_SIZE <= 192 && WOLFSSL_WC_XMSS_MAX_HASH_SIZE >= 192
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 20 && WOLFSSL_XMSS_MAX_HEIGHT >= 20
+#if CI_WC_XMSS_MIN_HASH_SIZE <= 192 && CI_WC_XMSS_MAX_HASH_SIZE >= 192
+#if CI_XMSS_MIN_HEIGHT <= 20 && CI_XMSS_MAX_HEIGHT >= 20
     { "XMSSMT-SHA2_20/2_192",      WC_XMSSMT_OID_SHA2_20_2_192     ,
       XMSS_PARAMS(WC_HASH_TYPE_SHA256,   24,  4, 20,  2, 3, 2, 4), },
     { "XMSSMT-SHA2_20/4_192",      WC_XMSSMT_OID_SHA2_20_4_192     ,
       XMSS_PARAMS(WC_HASH_TYPE_SHA256,   24,  4, 20,  4, 3, 0, 0), },
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 40 && WOLFSSL_XMSS_MAX_HEIGHT >= 40
+#if CI_XMSS_MIN_HEIGHT <= 40 && CI_XMSS_MAX_HEIGHT >= 40
     { "XMSSMT-SHA2_40/2_192",      WC_XMSSMT_OID_SHA2_40_2_192     ,
       XMSS_PARAMS(WC_HASH_TYPE_SHA256,   24,  4, 40,  2, 5, 2, 4), },
     { "XMSSMT-SHA2_40/4_192",      WC_XMSSMT_OID_SHA2_40_4_192     ,
@@ -534,7 +534,7 @@ static const wc_XmssString wc_xmssmt_alg[] = {
     { "XMSSMT-SHA2_40/8_192",      WC_XMSSMT_OID_SHA2_40_8_192     ,
       XMSS_PARAMS(WC_HASH_TYPE_SHA256,   24,  4, 40,  8, 5, 0, 0), },
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 60 && WOLFSSL_XMSS_MAX_HEIGHT >= 60
+#if CI_XMSS_MIN_HEIGHT <= 60 && CI_XMSS_MAX_HEIGHT >= 60
     { "XMSSMT-SHA2_60/3_192",      WC_XMSSMT_OID_SHA2_60_3_192     ,
       XMSS_PARAMS(WC_HASH_TYPE_SHA256,   24,  4, 60,  3, 8, 2, 4), },
     { "XMSSMT-SHA2_60/6_192",      WC_XMSSMT_OID_SHA2_60_6_192     ,
@@ -546,14 +546,14 @@ static const wc_XmssString wc_xmssmt_alg[] = {
 #endif /* WC_XMSS_SHA256 */
 
 #ifdef WC_XMSS_SHAKE256
-#if WOLFSSL_WC_XMSS_MIN_HASH_SIZE <= 256 && WOLFSSL_WC_XMSS_MAX_HASH_SIZE >= 256
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 20 && WOLFSSL_XMSS_MAX_HEIGHT >= 20
+#if CI_WC_XMSS_MIN_HASH_SIZE <= 256 && CI_WC_XMSS_MAX_HASH_SIZE >= 256
+#if CI_XMSS_MIN_HEIGHT <= 20 && CI_XMSS_MAX_HEIGHT >= 20
     { "XMSSMT-SHAKE256_20/2_256",  WC_XMSSMT_OID_SHAKE256_20_2_256 ,
       XMSS_PARAMS(WC_HASH_TYPE_SHAKE256, 32, 32, 20,  2, 3, 2, 4), },
     { "XMSSMT-SHAKE256_20/4_256",  WC_XMSSMT_OID_SHAKE256_20_4_256 ,
       XMSS_PARAMS(WC_HASH_TYPE_SHAKE256, 32, 32, 20,  4, 3, 0, 0), },
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 40 && WOLFSSL_XMSS_MAX_HEIGHT >= 40
+#if CI_XMSS_MIN_HEIGHT <= 40 && CI_XMSS_MAX_HEIGHT >= 40
     { "XMSSMT-SHAKE256_40/2_256",  WC_XMSSMT_OID_SHAKE256_40_2_256 ,
       XMSS_PARAMS(WC_HASH_TYPE_SHAKE256, 32, 32, 40,  2, 5, 2, 4), },
     { "XMSSMT-SHAKE256_40/4_256",  WC_XMSSMT_OID_SHAKE256_40_4_256 ,
@@ -561,7 +561,7 @@ static const wc_XmssString wc_xmssmt_alg[] = {
     { "XMSSMT-SHAKE256_40/8_256",  WC_XMSSMT_OID_SHAKE256_40_8_256 ,
       XMSS_PARAMS(WC_HASH_TYPE_SHAKE256, 32, 32, 40,  8, 5, 0, 0), },
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 60 && WOLFSSL_XMSS_MAX_HEIGHT >= 60
+#if CI_XMSS_MIN_HEIGHT <= 60 && CI_XMSS_MAX_HEIGHT >= 60
     { "XMSSMT-SHAKE256_60/3_256",  WC_XMSSMT_OID_SHAKE256_60_3_256 ,
       XMSS_PARAMS(WC_HASH_TYPE_SHAKE256, 32, 32, 60,  3, 8, 2, 4), },
     { "XMSSMT-SHAKE256_60/6_256",  WC_XMSSMT_OID_SHAKE256_60_6_256 ,
@@ -573,14 +573,14 @@ static const wc_XmssString wc_xmssmt_alg[] = {
 #endif /* WC_XMSS_SHAKE256 */
 
 #ifdef WC_XMSS_SHAKE256
-#if WOLFSSL_WC_XMSS_MIN_HASH_SIZE <= 192 && WOLFSSL_WC_XMSS_MAX_HASH_SIZE >= 192
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 20 && WOLFSSL_XMSS_MAX_HEIGHT >= 20
+#if CI_WC_XMSS_MIN_HASH_SIZE <= 192 && CI_WC_XMSS_MAX_HASH_SIZE >= 192
+#if CI_XMSS_MIN_HEIGHT <= 20 && CI_XMSS_MAX_HEIGHT >= 20
     { "XMSSMT-SHAKE256_20/2_192",  WC_XMSSMT_OID_SHAKE256_20_2_192 ,
       XMSS_PARAMS(WC_HASH_TYPE_SHAKE256, 24,  4, 20,  2, 3, 2, 4), },
     { "XMSSMT-SHAKE256_20/4_192",  WC_XMSSMT_OID_SHAKE256_20_4_192 ,
       XMSS_PARAMS(WC_HASH_TYPE_SHAKE256, 24,  4, 20,  4, 3, 0, 0), },
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 40 && WOLFSSL_XMSS_MAX_HEIGHT >= 40
+#if CI_XMSS_MIN_HEIGHT <= 40 && CI_XMSS_MAX_HEIGHT >= 40
     { "XMSSMT-SHAKE256_40/2_192",  WC_XMSSMT_OID_SHAKE256_40_2_192 ,
       XMSS_PARAMS(WC_HASH_TYPE_SHAKE256, 24,  4, 40,  2, 5, 2, 4), },
     { "XMSSMT-SHAKE256_40/4_192",  WC_XMSSMT_OID_SHAKE256_40_4_192 ,
@@ -588,7 +588,7 @@ static const wc_XmssString wc_xmssmt_alg[] = {
     { "XMSSMT-SHAKE256_40/8_192",  WC_XMSSMT_OID_SHAKE256_40_8_192 ,
       XMSS_PARAMS(WC_HASH_TYPE_SHAKE256, 24,  4, 40,  8, 5, 0, 0), },
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 60 && WOLFSSL_XMSS_MAX_HEIGHT >= 60
+#if CI_XMSS_MIN_HEIGHT <= 60 && CI_XMSS_MAX_HEIGHT >= 60
     { "XMSSMT-SHAKE256_60/3_192",  WC_XMSSMT_OID_SHAKE256_60_3_192 ,
       XMSS_PARAMS(WC_HASH_TYPE_SHAKE256, 24,  4, 60,  3, 8, 2, 4), },
     { "XMSSMT-SHAKE256_60/6_192",  WC_XMSSMT_OID_SHAKE256_60_6_192 ,
@@ -615,7 +615,7 @@ static int wc_xmssmt_str_to_params(const char *s, word32* oid,
     const XmssParams** params)
 {
     int ret = WC_NO_ERR_TRACE(NOT_COMPILED_IN);
-#if WOLFSSL_XMSS_MAX_HEIGHT >= 20
+#if CI_XMSS_MAX_HEIGHT >= 20
     unsigned int i;
 
     ret = WC_NO_ERR_TRACE(NOT_COMPILED_IN);
@@ -641,7 +641,7 @@ static int wc_xmssmt_str_to_params(const char *s, word32* oid,
  * OTHER Internal APIs
  ***************************/
 
-#ifndef WOLFSSL_XMSS_VERIFY_ONLY
+#ifndef CI_XMSS_VERIFY_ONLY
 /* Allocates the XMSS secret key (sk) array.
  *
  * The XMSS/XMSS^MT secret key length is a function of the
@@ -669,7 +669,7 @@ static int wc_xmsskey_alloc_sk(XmssKey* key)
     }
     /* Ensure the private key doesn't exist. */
     else if (key->sk != NULL) {
-        WOLFSSL_MSG("error: XMSS secret key already exists");
+        CI_MSG("error: XMSS secret key already exists");
         ret = BAD_FUNC_ARG;
     }
 
@@ -684,7 +684,7 @@ static int wc_xmsskey_alloc_sk(XmssKey* key)
         key->sk = (unsigned char *)XMALLOC(key->sk_len, NULL,
             DYNAMIC_TYPE_TMP_BUFFER);
         if (key->sk == NULL) {
-            WOLFSSL_MSG("error: malloc XMSS key->sk failed");
+            CI_MSG("error: malloc XMSS key->sk failed");
             ret = MEMORY_E;
         }
     }
@@ -726,18 +726,18 @@ static WC_INLINE int wc_xmsskey_signupdate(XmssKey* key, byte* sig,
     cb_rc = key->read_private_key(key->sk, key->sk_len, key->context);
     if (cb_rc != WC_XMSS_RC_READ_TO_MEMORY) {
         /* Read from NV storage failed. */
-        WOLFSSL_MSG("error: XMSS read_private_key failed");
+        CI_MSG("error: XMSS read_private_key failed");
         ret = IO_FAILED_E;
     }
 
     if (ret == 0) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XmssState* state;
     #else
         XmssState state[1];
     #endif
 
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         state = XMALLOC(sizeof(XmssState), NULL, DYNAMIC_TYPE_TMP_BUFFER);
         if (state == NULL) {
             ret = MEMORY_E;
@@ -750,7 +750,7 @@ static WC_INLINE int wc_xmsskey_signupdate(XmssKey* key, byte* sig,
             if (ret == 0) {
                 /* Read was good. Now sign and update the secret key in memory.
                  */
-            #ifndef WOLFSSL_WC_XMSS_SMALL
+            #ifndef CI_WC_XMSS_SMALL
                 if (key->is_xmssmt) {
                     ret = wc_xmssmt_sign(state, msg, msgLen, key->sk, sig);
                 }
@@ -763,18 +763,18 @@ static WC_INLINE int wc_xmsskey_signupdate(XmssKey* key, byte* sig,
                 if (ret == WC_NO_ERR_TRACE(KEY_EXHAUSTED_E)) {
                     /* Signature space exhausted. */
                     key->state = WC_XMSS_STATE_NOSIGS;
-                    WOLFSSL_MSG("error: no XMSS signatures remaining");
+                    CI_MSG("error: no XMSS signatures remaining");
                 }
                 else if (ret != 0) {
                     /* Something failed or inconsistent in signature. Erase the
                      * signature just to be safe. */
                     ForceZero(sig, key->params->sig_len);
-                    WOLFSSL_MSG("error: XMSS sign failed");
+                    CI_MSG("error: XMSS sign failed");
                 }
                 /* Free state after use. */
                 wc_xmss_state_free(state);
             }
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
             XFREE(state, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         #endif
         }
@@ -788,7 +788,7 @@ static WC_INLINE int wc_xmsskey_signupdate(XmssKey* key, byte* sig,
             /* Write to NV storage failed. Erase the signature from
              * memory. */
             ForceZero(sig, key->params->sig_len);
-            WOLFSSL_MSG("error: XMSS write_private_key failed");
+            CI_MSG("error: XMSS write_private_key failed");
             ret = IO_FAILED_E;
         }
     }
@@ -803,7 +803,7 @@ static WC_INLINE int wc_xmsskey_signupdate(XmssKey* key, byte* sig,
 
     return ret;
 }
-#endif /* !WOLFSSL_XMSS_VERIFY_ONLY */
+#endif /* !CI_XMSS_VERIFY_ONLY */
 
 /***************************
  * PUBLIC API
@@ -844,7 +844,7 @@ int wc_XmssKey_Init(XmssKey* key, void* heap, int devId)
 /* Set the XMSS key parameter string.
  *
  * The input string must be one of the supported parm set names in
- * the "Name" section from the table in wolfssl/wolfcrypt/xmss.h,
+ * the "Name" section from the table in ci/wolfcrypt/xmss.h,
  * e.g. "XMSS-SHA2_10_256" or "XMSSMT-SHA2_20/4_256".
  *
  * @param [in] key  The XMSS key to set.
@@ -869,7 +869,7 @@ int wc_XmssKey_SetParamStr(XmssKey* key, const char* str)
 
     /* Validate state. */
     if ((ret == 0) && (key->state != WC_XMSS_STATE_INITED)) {
-        WOLFSSL_MSG("error: XMSS key needs init");
+        CI_MSG("error: XMSS key needs init");
         ret = BAD_STATE_E;
     }
 
@@ -885,7 +885,7 @@ int wc_XmssKey_SetParamStr(XmssKey* key, const char* str)
             ret = wc_xmss_str_to_params(str, &oid, &key->params);
         }
         if (ret != 0) {
-            WOLFSSL_MSG("error: xmssmt_str_to_params failed");
+            CI_MSG("error: xmssmt_str_to_params failed");
             ret = BAD_FUNC_ARG;
         }
     }
@@ -912,7 +912,7 @@ void wc_XmssKey_Free(XmssKey* key)
 {
     /* Validate parameter. */
     if (key != NULL) {
-    #ifndef WOLFSSL_XMSS_VERIFY_ONLY
+    #ifndef CI_XMSS_VERIFY_ONLY
         if (key->sk != NULL) {
             /* Zeroize private key. */
             ForceZero(key->sk, key->sk_len);
@@ -920,7 +920,7 @@ void wc_XmssKey_Free(XmssKey* key)
             key->sk = NULL;
             key->sk_len = 0;
         }
-    #endif /* !WOLFSSL_XMSS_VERIFY_ONLY */
+    #endif /* !CI_XMSS_VERIFY_ONLY */
 
         /* Ensure all data is zeroized. */
         ForceZero(key, sizeof(XmssKey));
@@ -930,7 +930,7 @@ void wc_XmssKey_Free(XmssKey* key)
     }
 }
 
-#ifndef WOLFSSL_XMSS_VERIFY_ONLY
+#ifndef CI_XMSS_VERIFY_ONLY
 /* Sets the XMSS write private key callback.
  *
  * The callback must be able to write/update the private key to
@@ -953,7 +953,7 @@ int wc_XmssKey_SetWriteCb(XmssKey* key, wc_xmss_write_private_key_cb write_cb)
     }
     /* Changing the write callback of an already working key is forbidden. */
     else if (key->state == WC_XMSS_STATE_OK) {
-        WOLFSSL_MSG("error: wc_XmssKey_SetWriteCb: key in use");
+        CI_MSG("error: wc_XmssKey_SetWriteCb: key in use");
         ret = BAD_STATE_E;
     }
     else {
@@ -986,7 +986,7 @@ int wc_XmssKey_SetReadCb(XmssKey* key, wc_xmss_read_private_key_cb read_cb)
     }
     /* Changing the read callback of an already working key is forbidden. */
     else if (key->state == WC_XMSS_STATE_OK) {
-        WOLFSSL_MSG("error: wc_XmssKey_SetReadCb: key in use");
+        CI_MSG("error: wc_XmssKey_SetReadCb: key in use");
         ret = BAD_STATE_E;
     }
     else {
@@ -1018,7 +1018,7 @@ int wc_XmssKey_SetContext(XmssKey* key, void* context)
     }
     /* Setting context of an already working key is forbidden. */
     else if (key->state == WC_XMSS_STATE_OK) {
-        WOLFSSL_MSG("error: wc_XmssKey_SetContext: key in use");
+        CI_MSG("error: wc_XmssKey_SetContext: key in use");
         ret = BAD_STATE_E;
     }
     else {
@@ -1056,7 +1056,7 @@ int wc_XmssKey_MakeKey(XmssKey* key, WC_RNG* rng)
 {
     int            ret = 0;
     enum wc_XmssRc cb_rc = WC_XMSS_RC_NONE;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     unsigned char* seed = NULL;
 #else
     unsigned char  seed[3 * WC_XMSS_MAX_N];
@@ -1068,17 +1068,17 @@ int wc_XmssKey_MakeKey(XmssKey* key, WC_RNG* rng)
     }
     /* Validate state. */
     if ((ret == 0) && (key->state != WC_XMSS_STATE_PARMSET)) {
-        WOLFSSL_MSG("error: XmssKey not ready for generation");
+        CI_MSG("error: XmssKey not ready for generation");
         ret = BAD_STATE_E;
     }
     /* Ensure write callback available. */
     if ((ret == 0) && (key->write_private_key == NULL)) {
-        WOLFSSL_MSG("error: XmssKey write callback is not set");
+        CI_MSG("error: XmssKey write callback is not set");
         ret = BAD_FUNC_ARG;
     }
     /* Ensure read/write callback context available. */
     if ((ret == 0) && (key->context == NULL)) {
-        WOLFSSL_MSG("error: XmssKey context is not set");
+        CI_MSG("error: XmssKey context is not set");
         ret = BAD_FUNC_ARG;
     }
 
@@ -1086,7 +1086,7 @@ int wc_XmssKey_MakeKey(XmssKey* key, WC_RNG* rng)
         /* Allocate sk array. */
         ret = wc_xmsskey_alloc_sk(key);
     }
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if (ret == 0) {
         seed = (unsigned char*)XMALLOC(3 * key->params->n, NULL,
             DYNAMIC_TYPE_TMP_BUFFER);
@@ -1102,13 +1102,13 @@ int wc_XmssKey_MakeKey(XmssKey* key, WC_RNG* rng)
     }
 
     if (ret == 0) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XmssState* state;
     #else
         XmssState state[1];
     #endif
 
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         state = XMALLOC(sizeof(XmssState), NULL, DYNAMIC_TYPE_TMP_BUFFER);
         if (state == NULL) {
             ret = MEMORY_E;
@@ -1121,7 +1121,7 @@ int wc_XmssKey_MakeKey(XmssKey* key, WC_RNG* rng)
             if (ret == 0) {
                 /* Finally make the private/public key pair. Immediately write
                  * it to NV storage and then clear from memory. */
-            #ifndef WOLFSSL_WC_XMSS_SMALL
+            #ifndef CI_WC_XMSS_SMALL
                 if (key->is_xmssmt) {
                     ret = wc_xmssmt_keygen(state, seed, key->sk, key->pk);
                 }
@@ -1132,13 +1132,13 @@ int wc_XmssKey_MakeKey(XmssKey* key, WC_RNG* rng)
                 ret = wc_xmssmt_keygen(state, seed, key->sk, key->pk);
             #endif
                 if (ret != 0) {
-                    WOLFSSL_MSG("error: XMSS keygen failed");
+                    CI_MSG("error: XMSS keygen failed");
                     key->state = WC_XMSS_STATE_BAD;
                 }
                 /* Free state after use. */
                 wc_xmss_state_free(state);
             }
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
             XFREE(state, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         #endif
         }
@@ -1151,7 +1151,7 @@ int wc_XmssKey_MakeKey(XmssKey* key, WC_RNG* rng)
         ForceZero(key->sk, key->sk_len);
         /* Check writing succeeded. */
         if (cb_rc != WC_XMSS_RC_SAVED_TO_NV_MEMORY) {
-            WOLFSSL_MSG("error: XMSS write to NV storage failed");
+            CI_MSG("error: XMSS write to NV storage failed");
             key->state = WC_XMSS_STATE_BAD;
             ret = IO_FAILED_E;
         }
@@ -1161,7 +1161,7 @@ int wc_XmssKey_MakeKey(XmssKey* key, WC_RNG* rng)
         key->state = WC_XMSS_STATE_OK;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(seed, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
     return ret;
@@ -1205,18 +1205,18 @@ int wc_XmssKey_Reload(XmssKey* key)
     }
     /* Validate state. */
     if ((ret == 0) && (key->state != WC_XMSS_STATE_PARMSET)) {
-        WOLFSSL_MSG("error: XmssKey not ready for reload");
+        CI_MSG("error: XmssKey not ready for reload");
         ret = BAD_STATE_E;
     }
     /* Ensure read and write callbacks are available. */
     if ((ret == 0) && ((key->write_private_key == NULL) ||
             (key->read_private_key == NULL))) {
-        WOLFSSL_MSG("error: XmssKey write/read callbacks are not set");
+        CI_MSG("error: XmssKey write/read callbacks are not set");
         ret = BAD_FUNC_ARG;
     }
     /* Ensure read and write callback context is available. */
     if ((ret == 0) && (key->context == NULL)) {
-        WOLFSSL_MSG("error: XmssKey context is not set");
+        CI_MSG("error: XmssKey context is not set");
         ret = BAD_FUNC_ARG;
     }
 
@@ -1233,7 +1233,7 @@ int wc_XmssKey_Reload(XmssKey* key)
         ForceZero(key->sk, key->sk_len);
         /* Check reading succeeded. */
         if (cb_rc != WC_XMSS_RC_READ_TO_MEMORY) {
-            WOLFSSL_MSG("error: XMSS read from NV storage failed");
+            CI_MSG("error: XMSS read from NV storage failed");
             key->state = WC_XMSS_STATE_BAD;
             ret = IO_FAILED_E;
         }
@@ -1315,30 +1315,30 @@ int wc_XmssKey_Sign(XmssKey* key, byte* sig, word32* sigLen, const byte* msg,
     }
     /* Validate state. */
     if ((ret == 0) && (key->state == WC_XMSS_STATE_NOSIGS)) {
-        WOLFSSL_MSG("error: XMSS signatures exhausted");
+        CI_MSG("error: XMSS signatures exhausted");
         ret = BAD_STATE_E;
     }
     if ((ret == 0) && (key->state != WC_XMSS_STATE_OK)) {
        /* The key had an error the last time it was used, and we
         * can't guarantee its state. */
-        WOLFSSL_MSG("error: can't sign, XMSS key not in good state");
+        CI_MSG("error: can't sign, XMSS key not in good state");
         ret = BAD_STATE_E;
     }
     /* Check signature buffer size. */
     if ((ret == 0) && (*sigLen < key->params->sig_len)) {
         /* Signature buffer too small. */
-        WOLFSSL_MSG("error: XMSS sig buffer too small");
+        CI_MSG("error: XMSS sig buffer too small");
         ret = BUFFER_E;
     }
     /* Check read and write callbacks available. */
     if ((ret == 0) && ((key->write_private_key == NULL) ||
             (key->read_private_key == NULL))) {
-        WOLFSSL_MSG("error: XmssKey write/read callbacks are not set");
+        CI_MSG("error: XmssKey write/read callbacks are not set");
         ret = BAD_FUNC_ARG;
     }
     /* Check read/write callback context available. */
     if ((ret == 0) && (key->context == NULL)) {
-        WOLFSSL_MSG("error: XmssKey context is not set");
+        CI_MSG("error: XmssKey context is not set");
         ret = BAD_FUNC_ARG;
     }
 
@@ -1367,17 +1367,17 @@ int  wc_XmssKey_SigsLeft(XmssKey* key)
     }
     /* Validate state. */
     else if (key->state == WC_XMSS_STATE_NOSIGS) {
-        WOLFSSL_MSG("error: XMSS signatures exhausted");
+        CI_MSG("error: XMSS signatures exhausted");
         ret = 0;
     }
     else if (key->state != WC_XMSS_STATE_OK) {
-        WOLFSSL_MSG("error: can't sign, XMSS key not in good state");
+        CI_MSG("error: can't sign, XMSS key not in good state");
         ret = 0;
     }
     /* Read the current secret key from NV storage.*/
     else if (key->read_private_key(key->sk, key->sk_len, key->context) !=
              WC_XMSS_RC_READ_TO_MEMORY) {
-        WOLFSSL_MSG("error: XMSS read_private_key failed");
+        CI_MSG("error: XMSS read_private_key failed");
         ret = 0;
     }
     else {
@@ -1387,7 +1387,7 @@ int  wc_XmssKey_SigsLeft(XmssKey* key)
 
     return ret;
 }
-#endif /* !WOLFSSL_XMSS_VERIFY_ONLY*/
+#endif /* !CI_XMSS_VERIFY_ONLY*/
 
 /* Get the XMSS/XMSS^MT public key length.
  *
@@ -1530,7 +1530,7 @@ int wc_XmssKey_ImportPubRaw(XmssKey* key, const byte* in, word32 inLen)
     /* Validate state. */
     if ((ret == 0) && (key->state != WC_XMSS_STATE_PARMSET)) {
         /* XMSS key not ready for import. Param str must be set first. */
-        WOLFSSL_MSG("error: XMSS key not ready for import");
+        CI_MSG("error: XMSS key not ready for import");
         ret = BAD_STATE_E;
     }
 
@@ -1628,7 +1628,7 @@ int wc_XmssKey_Verify(XmssKey* key, const byte* sig, word32 sigLen,
             (key->state != WC_XMSS_STATE_VERIFYONLY)) {
         /* XMSS key not ready for verification. Param str must be
          * set first, and Reload() called. */
-        WOLFSSL_MSG("error: XMSS key not ready for verification");
+        CI_MSG("error: XMSS key not ready for verification");
         ret = BAD_STATE_E;
     }
     /* Check the signature is the big enough. */
@@ -1638,13 +1638,13 @@ int wc_XmssKey_Verify(XmssKey* key, const byte* sig, word32 sigLen,
     }
 
     if (ret == 0) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XmssState* state;
     #else
         XmssState state[1];
     #endif
 
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         state = XMALLOC(sizeof(XmssState), NULL, DYNAMIC_TYPE_TMP_BUFFER);
         if (state == NULL) {
             ret = MEMORY_E;
@@ -1660,7 +1660,7 @@ int wc_XmssKey_Verify(XmssKey* key, const byte* sig, word32 sigLen,
                 /* Free state after use. */
                 wc_xmss_state_free(state);
             }
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
             XFREE(state, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         #endif
         }
@@ -1669,4 +1669,4 @@ int wc_XmssKey_Verify(XmssKey* key, const byte* sig, word32 sigLen,
     return ret;
 }
 
-#endif /* WOLFSSL_HAVE_XMSS */
+#endif /* CI_HAVE_XMSS */

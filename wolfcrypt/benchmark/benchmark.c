@@ -1,15 +1,15 @@
 /* benchmark.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,16 +23,16 @@
 /* wolfCrypt benchmark */
 
 /* Some common, optional build settings:
- * these can also be set in wolfssl/options.h or user_settings.h
+ * these can also be set in ci/options.h or user_settings.h
  * -------------------------------------------------------------
  * make the binary always use CSV format:
- * WOLFSSL_BENCHMARK_FIXED_CSV
+ * CI_BENCHMARK_FIXED_CSV
  *
  * choose to use the same units, regardless of scale. pick 1:
- * WOLFSSL_BENCHMARK_FIXED_UNITS_GB
- * WOLFSSL_BENCHMARK_FIXED_UNITS_MB
- * WOLFSSL_BENCHMARK_FIXED_UNITS_KB
- * WOLFSSL_BENCHMARK_FIXED_UNITS_B
+ * CI_BENCHMARK_FIXED_UNITS_GB
+ * CI_BENCHMARK_FIXED_UNITS_MB
+ * CI_BENCHMARK_FIXED_UNITS_KB
+ * CI_BENCHMARK_FIXED_UNITS_B
  *
  * when the output should be in machine-parseable format:
  * GENERATE_MACHINE_PARSEABLE_REPORT
@@ -51,179 +51,179 @@
  * WC_USE_DEVID=0x1234
  *
  * Turn on benchmark timing debugging (CPU Cycles, RTOS ticks, etc)
- * DEBUG_WOLFSSL_BENCHMARK_TIMING
+ * DEBUG_CI_BENCHMARK_TIMING
  *
  * Turn on timer debugging (used when CPU cycles not available)
- * WOLFSSL_BENCHMARK_TIMER_DEBUG
+ * CI_BENCHMARK_TIMER_DEBUG
  */
 
 #ifdef HAVE_CONFIG_H
     #include <config.h>
 #endif
 
-#ifndef WOLFSSL_USER_SETTINGS
-    #include <wolfssl/options.h>
+#ifndef CI_USER_SETTINGS
+    #include <ci/options.h>
 #endif
-#include <wolfssl/wolfcrypt/settings.h> /* also picks up user_settings.h */
+#include <ci/wolfcrypt/settings.h> /* also picks up user_settings.h */
 
 /* Macro to disable benchmark */
 #ifndef NO_CRYPT_BENCHMARK
 
 #define WC_ALLOC_DO_ON_FAILURE() do { printf("out of memory at benchmark.c L %d\n", __LINE__); ret = MEMORY_E; goto exit; } while (0)
 
-#include <wolfssl/wolfcrypt/types.h>
-#include <wolfssl/wolfcrypt/wc_port.h>
-#include <wolfssl/wolfcrypt/wolfmath.h>
-#include <wolfssl/wolfcrypt/memory.h>
-#include <wolfssl/wolfcrypt/random.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/asn.h>
-#include <wolfssl/version.h>
+#include <ci/wolfcrypt/types.h>
+#include <ci/wolfcrypt/wc_port.h>
+#include <ci/wolfcrypt/wolfmath.h>
+#include <ci/wolfcrypt/memory.h>
+#include <ci/wolfcrypt/random.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/asn.h>
+#include <ci/version.h>
 
-#ifdef WOLFSSL_LINUXKM
+#ifdef CI_LINUXKM
     /* remap current_time() -- collides with a function in kernel linux/fs.h */
     #define current_time benchmark_current_time
-#endif /* WOLFSSL_LINUXKM */
+#endif /* CI_LINUXKM */
 
 #ifdef HAVE_CHACHA
-    #include <wolfssl/wolfcrypt/chacha.h>
+    #include <ci/wolfcrypt/chacha.h>
 #endif
 #ifdef HAVE_POLY1305
-    #include <wolfssl/wolfcrypt/poly1305.h>
+    #include <ci/wolfcrypt/poly1305.h>
 #endif
 #if defined(HAVE_CHACHA) && defined(HAVE_POLY1305)
-    #include <wolfssl/wolfcrypt/chacha20_poly1305.h>
+    #include <ci/wolfcrypt/chacha20_poly1305.h>
 #endif
 #ifndef NO_AES
-    #include <wolfssl/wolfcrypt/aes.h>
+    #include <ci/wolfcrypt/aes.h>
 #endif
 #ifdef HAVE_CAMELLIA
-    #include <wolfssl/wolfcrypt/camellia.h>
+    #include <ci/wolfcrypt/camellia.h>
 #endif
-#ifdef WOLFSSL_SM4
-    #include <wolfssl/wolfcrypt/sm4.h>
+#ifdef CI_SM4
+    #include <ci/wolfcrypt/sm4.h>
 #endif
 #ifndef NO_MD5
-    #include <wolfssl/wolfcrypt/md5.h>
+    #include <ci/wolfcrypt/md5.h>
 #endif
 #ifndef NO_SHA
-    #include <wolfssl/wolfcrypt/sha.h>
+    #include <ci/wolfcrypt/sha.h>
 #endif
 #ifndef NO_SHA256
-    #include <wolfssl/wolfcrypt/sha256.h>
+    #include <ci/wolfcrypt/sha256.h>
 #endif
-#if defined(WOLFSSL_SHA512) || defined(WOLFSSL_SHA384)
-    #include <wolfssl/wolfcrypt/sha512.h>
+#if defined(CI_SHA512) || defined(CI_SHA384)
+    #include <ci/wolfcrypt/sha512.h>
 #endif
-#ifdef WOLFSSL_SHA3
-    #include <wolfssl/wolfcrypt/sha3.h>
+#ifdef CI_SHA3
+    #include <ci/wolfcrypt/sha3.h>
 #endif
-#ifdef WOLFSSL_SM3
-     #include <wolfssl/wolfcrypt/sm3.h>
+#ifdef CI_SM3
+     #include <ci/wolfcrypt/sm3.h>
 #endif
 #ifndef NO_RSA
-    #include <wolfssl/wolfcrypt/rsa.h>
+    #include <ci/wolfcrypt/rsa.h>
 #endif
-#ifdef WOLFSSL_RIPEMD
-    #include <wolfssl/wolfcrypt/ripemd.h>
+#ifdef CI_RIPEMD
+    #include <ci/wolfcrypt/ripemd.h>
 #endif
-#ifdef WOLFSSL_CMAC
-    #include <wolfssl/wolfcrypt/cmac.h>
+#ifdef CI_CMAC
+    #include <ci/wolfcrypt/cmac.h>
 #endif
 #ifndef NO_DH
-    #include <wolfssl/wolfcrypt/dh.h>
+    #include <ci/wolfcrypt/dh.h>
 #endif
 #ifndef NO_DES3
-    #include <wolfssl/wolfcrypt/des3.h>
+    #include <ci/wolfcrypt/des3.h>
 #endif
 #ifndef NO_RC4
-    #include <wolfssl/wolfcrypt/arc4.h>
+    #include <ci/wolfcrypt/arc4.h>
 #endif
 #ifndef NO_HMAC
-    #include <wolfssl/wolfcrypt/hmac.h>
+    #include <ci/wolfcrypt/hmac.h>
 #endif
-#ifdef WOLFSSL_SIPHASH
-    #include <wolfssl/wolfcrypt/siphash.h>
+#ifdef CI_SIPHASH
+    #include <ci/wolfcrypt/siphash.h>
 #endif
-  #include <wolfssl/wolfcrypt/kdf.h>
+  #include <ci/wolfcrypt/kdf.h>
 #ifndef NO_PWDBASED
-    #include <wolfssl/wolfcrypt/pwdbased.h>
+    #include <ci/wolfcrypt/pwdbased.h>
 #endif
 #ifdef HAVE_ECC
-    #include <wolfssl/wolfcrypt/ecc.h>
+    #include <ci/wolfcrypt/ecc.h>
 #endif
-#ifdef WOLFSSL_SM2
-    #include <wolfssl/wolfcrypt/sm2.h>
+#ifdef CI_SM2
+    #include <ci/wolfcrypt/sm2.h>
 #endif
 #ifdef HAVE_CURVE25519
-    #include <wolfssl/wolfcrypt/curve25519.h>
+    #include <ci/wolfcrypt/curve25519.h>
 #endif
 #ifdef HAVE_ED25519
-    #include <wolfssl/wolfcrypt/ed25519.h>
+    #include <ci/wolfcrypt/ed25519.h>
 #endif
 #ifdef HAVE_CURVE448
-    #include <wolfssl/wolfcrypt/curve448.h>
+    #include <ci/wolfcrypt/curve448.h>
 #endif
 #ifdef HAVE_ED448
-    #include <wolfssl/wolfcrypt/ed448.h>
+    #include <ci/wolfcrypt/ed448.h>
 #endif
-#ifdef WOLFSSL_HAVE_KYBER
-    #include <wolfssl/wolfcrypt/kyber.h>
-    #ifdef WOLFSSL_WC_KYBER
-        #include <wolfssl/wolfcrypt/wc_kyber.h>
+#ifdef CI_HAVE_KYBER
+    #include <ci/wolfcrypt/kyber.h>
+    #ifdef CI_WC_KYBER
+        #include <ci/wolfcrypt/wc_kyber.h>
     #endif
     #if defined(HAVE_LIBOQS) || defined(HAVE_PQM4)
-        #include <wolfssl/wolfcrypt/ext_kyber.h>
+        #include <ci/wolfcrypt/ext_kyber.h>
     #endif
 #endif
-#if defined(WOLFSSL_HAVE_LMS) && !defined(WOLFSSL_LMS_VERIFY_ONLY)
-    #include <wolfssl/wolfcrypt/lms.h>
+#if defined(CI_HAVE_LMS) && !defined(CI_LMS_VERIFY_ONLY)
+    #include <ci/wolfcrypt/lms.h>
     #ifdef HAVE_LIBLMS
-        #include <wolfssl/wolfcrypt/ext_lms.h>
+        #include <ci/wolfcrypt/ext_lms.h>
     #else
-        #include <wolfssl/wolfcrypt/wc_lms.h>
+        #include <ci/wolfcrypt/wc_lms.h>
     #endif
 #endif
-#if defined(WOLFSSL_HAVE_XMSS) && !defined(WOLFSSL_XMSS_VERIFY_ONLY)
-    #include <wolfssl/wolfcrypt/xmss.h>
+#if defined(CI_HAVE_XMSS) && !defined(CI_XMSS_VERIFY_ONLY)
+    #include <ci/wolfcrypt/xmss.h>
     #ifdef HAVE_LIBXMSS
-        #include <wolfssl/wolfcrypt/ext_xmss.h>
+        #include <ci/wolfcrypt/ext_xmss.h>
     #else
-        #include <wolfssl/wolfcrypt/wc_xmss.h>
+        #include <ci/wolfcrypt/wc_xmss.h>
     #endif
 #endif
 #ifdef WOLFCRYPT_HAVE_ECCSI
-    #include <wolfssl/wolfcrypt/eccsi.h>
+    #include <ci/wolfcrypt/eccsi.h>
 #endif
 #ifdef WOLFCRYPT_HAVE_SAKKE
-    #include <wolfssl/wolfcrypt/sakke.h>
+    #include <ci/wolfcrypt/sakke.h>
 #endif
 
 #if defined(HAVE_FALCON)
-    #include <wolfssl/wolfcrypt/falcon.h>
+    #include <ci/wolfcrypt/falcon.h>
 #endif
 #if defined(HAVE_DILITHIUM)
-    #include <wolfssl/wolfcrypt/dilithium.h>
+    #include <ci/wolfcrypt/dilithium.h>
 #endif
 #if defined(HAVE_SPHINCS)
-    #include <wolfssl/wolfcrypt/sphincs.h>
+    #include <ci/wolfcrypt/sphincs.h>
 #endif
 
 #ifdef WOLF_CRYPTO_CB
-    #include <wolfssl/wolfcrypt/cryptocb.h>
+    #include <ci/wolfcrypt/cryptocb.h>
     #ifdef HAVE_INTEL_QA_SYNC
-        #include <wolfssl/wolfcrypt/port/intel/quickassist_sync.h>
+        #include <ci/wolfcrypt/port/intel/quickassist_sync.h>
     #endif
     #ifdef HAVE_CAVIUM_OCTEON_SYNC
-        #include <wolfssl/wolfcrypt/port/cavium/cavium_octeon_sync.h>
+        #include <ci/wolfcrypt/port/cavium/cavium_octeon_sync.h>
     #endif
     #ifdef HAVE_RENESAS_SYNC
-        #include <wolfssl/wolfcrypt/port/renesas/renesas_sync.h>
+        #include <ci/wolfcrypt/port/renesas/renesas_sync.h>
     #endif
 #endif
 
-#ifdef WOLFSSL_ASYNC_CRYPT
-    #include <wolfssl/wolfcrypt/async.h>
+#ifdef CI_ASYNC_CRYPT
+    #include <ci/wolfcrypt/async.h>
 #endif
 
 #ifdef USE_FLAT_BENCHMARK_H
@@ -237,15 +237,15 @@
 #define WC_BENCH_MAX_LINE_LEN 150
 #endif
 
-/* default units per second. See WOLFSSL_BENCHMARK_FIXED_UNITS_* to change */
-#define WOLFSSL_FIXED_UNIT "MB" /* may be re-set by fixed units */
+/* default units per second. See CI_BENCHMARK_FIXED_UNITS_* to change */
+#define CI_FIXED_UNIT "MB" /* may be re-set by fixed units */
 #define MILLION_VALUE 1000000.0
 
 #ifdef BENCH_MICROSECOND
-    #define WOLFSSL_FIXED_TIME_UNIT "μs"
-    #define WOLFSSL_BENCHMARK_FIXED_UNITS_KB
+    #define CI_FIXED_TIME_UNIT "μs"
+    #define CI_BENCHMARK_FIXED_UNITS_KB
 #else
-    #define WOLFSSL_FIXED_TIME_UNIT "s"
+    #define CI_FIXED_TIME_UNIT "s"
 #endif
 
 #ifdef MULTI_VALUE_STATISTICS
@@ -280,7 +280,7 @@
     #define RESET_MULTI_VALUE_STATS_VARS()   WC_DO_NOTHING
 #endif
 
-#ifdef WOLFSSL_NO_FLOAT_FMT
+#ifdef CI_NO_FLOAT_FMT
     #define FLT_FMT "%0ld,%09lu"
     #define FLT_FMT_PREC "%0ld.%0*lu"
     #define FLT_FMT_PREC2 FLT_FMT_PREC
@@ -307,10 +307,10 @@
     #define FLT_FMT_ARGS(x) x
     #define FLT_FMT_PREC_ARGS(p, x) p, x
     #define FLT_FMT_PREC2_ARGS(w, p, x) w, p, x
-#endif /* WOLFSSL_NO_FLOAT_FMT */
+#endif /* CI_NO_FLOAT_FMT */
 
-#ifdef WOLFSSL_ESPIDF
-    #include <wolfssl/wolfcrypt/port/Espressif/esp32-crypt.h>
+#ifdef CI_ESPIDF
+    #include <ci/wolfcrypt/port/Espressif/esp32-crypt.h>
 
     /* Benchmark uses 64 bit integer formatting support. When new nanolib is
      * enabled, all if the values in report are blank. */
@@ -338,7 +338,7 @@
               (CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ * MILLION_VALUE) \
               / configTICK_RATE_HZ                              \
             )
-    #endif /* WOLFSSL_ESPIDF configTICK_RATE_HZ */
+    #endif /* CI_ESPIDF configTICK_RATE_HZ */
 
     #if defined(CONFIG_IDF_TARGET_ESP32C2)
         #include "driver/gptimer.h"
@@ -352,7 +352,7 @@
           defined(CONFIG_IDF_TARGET_ESP32C6)
         #include <esp_cpu.h>
         #include "driver/gptimer.h"
-        #ifdef WOLFSSL_BENCHMARK_TIMER_DEBUG
+        #ifdef CI_BENCHMARK_TIMER_DEBUG
             #define RESOLUTION_SCALE 100
             static gptimer_handle_t esp_gptimer = NULL;
             static gptimer_config_t esp_timer_config = {
@@ -363,7 +363,7 @@
                 .resolution_hz = CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ *
                                  (MILLION_VALUE / RESOLUTION_SCALE),
                 };
-        #endif /* WOLFSSL_BENCHMARK_TIMER_DEBUG */
+        #endif /* CI_BENCHMARK_TIMER_DEBUG */
 
     #elif defined(CONFIG_IDF_TARGET_ESP32) || \
           defined(CONFIG_IDF_TARGET_ESP32S2) || \
@@ -378,19 +378,19 @@
         /* Other platform */
     #endif
     #include <esp_log.h>
-#endif /* WOLFSSL_ESPIDF */
+#endif /* CI_ESPIDF */
 
 #if defined(HAVE_PTHREAD) ||                                          \
     (!defined(NO_CRYPT_BENCHMARK) && !defined(NO_STDIO_FILESYSTEM) && \
      !defined(NO_ERROR_STRINGS) && !defined(NO_MAIN_DRIVER) &&        \
      !defined(BENCH_EMBEDDED))
     #include <errno.h>
-    #if !defined(WOLFSSL_ZEPHYR) && !defined(_WIN32)
+    #if !defined(CI_ZEPHYR) && !defined(_WIN32)
         #include <unistd.h>
     #endif
 #endif
 
-#if defined(WOLFSSL_ZEPHYR) || defined(NO_STDIO_FILESYSTEM) || !defined(XFFLUSH)
+#if defined(CI_ZEPHYR) || defined(NO_STDIO_FILESYSTEM) || !defined(XFFLUSH)
     /* fflush in Zephyr doesn't work on stdout and stderr. Use
     * CONFIG_LOG_MODE_IMMEDIATE compilation option instead. */
     #undef  XFFLUSH
@@ -398,9 +398,9 @@
 #endif
 
 /* only for stack size check */
-#include <wolfssl/wolfcrypt/mem_track.h>
+#include <ci/wolfcrypt/mem_track.h>
 
-#if defined(WOLFSSL_ASYNC_CRYPT) && !defined(WC_NO_ASYNC_THREADING)
+#if defined(CI_ASYNC_CRYPT) && !defined(WC_NO_ASYNC_THREADING)
     #define WC_ENABLE_BENCH_THREADING
 #endif
 /* enable tracking of stats for threaded benchmark */
@@ -427,7 +427,7 @@
 
     #undef printf
     #define printf PRINTF
-#elif defined(WOLFSSL_DEOS)
+#elif defined(CI_DEOS)
     #include <deos.h>
     #include <printx.h>
     #undef printf
@@ -439,7 +439,7 @@
         #undef printf
         #define printf BSP_Ser_Printf
     #endif
-#elif defined(WOLFSSL_ZEPHYR)
+#elif defined(CI_ZEPHYR)
     #include <stdio.h>
     #define BENCH_EMBEDDED
     #define printf printfk
@@ -460,7 +460,7 @@
         return ret;
     }
 
-#elif defined(WOLFSSL_TELIT_M2MB)
+#elif defined(CI_TELIT_M2MB)
     #include <stdarg.h>
     #include <stdio.h>
     #include <string.h>
@@ -516,7 +516,7 @@
 #endif
 
 #ifdef HAVE_FIPS
-    #include <wolfssl/wolfcrypt/fips_test.h>
+    #include <ci/wolfcrypt/fips_test.h>
 
     static void myFipsCb(int ok, int err, const char* hash)
     {
@@ -535,11 +535,11 @@
     }
 #endif
 
-#ifdef WOLFSSL_STATIC_MEMORY
-    static WOLFSSL_HEAP_HINT* HEAP_HINT;
+#ifdef CI_STATIC_MEMORY
+    static CI_HEAP_HINT* HEAP_HINT;
 #else
     #define HEAP_HINT NULL
-#endif /* WOLFSSL_STATIC_MEMORY */
+#endif /* CI_STATIC_MEMORY */
 
 #ifndef EXIT_FAILURE
 #define EXIT_FAILURE 1
@@ -713,11 +713,11 @@
 #define BENCH_XMSS_XMSSMT_SHAKE256      0x00000010
 #ifndef NO_SHA256
 #define BENCH_XMSS_XMSSMT               BENCH_XMSS_XMSSMT_SHA256
-#elif defined(WOLFSSL_SHA512)
+#elif defined(CI_SHA512)
 #define BENCH_XMSS_XMSSMT               BENCH_XMSS_XMSSMT_SHA512
-#elif defined(WOLFSSL_SHAKE128)
+#elif defined(CI_SHAKE128)
 #define BENCH_XMSS_XMSSMT               BENCH_XMSS_XMSSMT_SHAKE128
-#elif defined(WOLFSSL_SHAKE256)
+#elif defined(CI_SHAKE256)
 #define BENCH_XMSS_XMSSMT               BENCH_XMSS_XMSSMT_SHAKE256
 #else
 #define BENCH_XMSS_XMSSMT               0x00000000
@@ -732,7 +732,7 @@
  * static declaration of `bench_Usage_msg1`. */
 #if !defined(AES_AUTH_ADD_SZ) && \
         defined(STM32_CRYPTO) && !defined(STM32_AESGCM_PARTIAL) || \
-        defined(WOLFSSL_XILINX_CRYPT_VERSAL)
+        defined(CI_XILINX_CRYPT_VERSAL)
     /* For STM32 use multiple of 4 to leverage crypto hardware
      * Xilinx Versal requires to use multiples of 16 bytes */
     #define AES_AUTH_ADD_SZ 16
@@ -742,8 +742,8 @@
 #endif
 #endif
 
-#if (defined(WOLFSSL_HAVE_LMS) && !defined(WOLFSSL_LMS_VERIFY_ONLY)) || \
-    (defined(WOLFSSL_HAVE_XMSS) && !defined(WOLFSSL_XMSS_VERIFY_ONLY))
+#if (defined(CI_HAVE_LMS) && !defined(CI_LMS_VERIFY_ONLY)) || \
+    (defined(CI_HAVE_XMSS) && !defined(CI_XMSS_VERIFY_ONLY))
     #define BENCH_PQ_STATEFUL_HBS
 #endif
 
@@ -771,7 +771,7 @@ static word32 bench_other_algs = 0;
 /* Post-Quantum Stateful Hash-Based sig algorithms to benchmark. */
 static word32 bench_pq_hash_sig_algs = 0;
 
-#if !defined(WOLFSSL_BENCHMARK_ALL) && !defined(NO_MAIN_DRIVER)
+#if !defined(CI_BENCHMARK_ALL) && !defined(NO_MAIN_DRIVER)
 
 /* The mapping of command line option to bit values. */
 typedef struct bench_alg {
@@ -791,25 +791,25 @@ static const bench_alg bench_cipher_opt[] = {
 #ifdef HAVE_AESGCM
     { "-aes-gcm",            BENCH_AES_GCM           },
 #endif
-#ifdef WOLFSSL_AES_DIRECT
+#ifdef CI_AES_DIRECT
     { "-aes-ecb",            BENCH_AES_ECB           },
 #endif
-#ifdef WOLFSSL_AES_XTS
+#ifdef CI_AES_XTS
     { "-aes-xts",            BENCH_AES_XTS           },
 #endif
-#ifdef WOLFSSL_AES_CFB
+#ifdef CI_AES_CFB
     { "-aes-cfb",            BENCH_AES_CFB           },
 #endif
-#ifdef WOLFSSL_AES_OFB
+#ifdef CI_AES_OFB
     { "-aes-ofb",            BENCH_AES_OFB           },
 #endif
-#ifdef WOLFSSL_AES_COUNTER
+#ifdef CI_AES_COUNTER
     { "-aes-ctr",            BENCH_AES_CTR           },
 #endif
 #ifdef HAVE_AESCCM
     { "-aes-ccm",            BENCH_AES_CCM           },
 #endif
-#ifdef WOLFSSL_AES_SIV
+#ifdef CI_AES_SIV
     { "-aes-siv",            BENCH_AES_SIV           },
 #endif
 #ifdef HAVE_CAMELLIA
@@ -824,16 +824,16 @@ static const bench_alg bench_cipher_opt[] = {
 #if defined(HAVE_CHACHA) && defined(HAVE_POLY1305)
     { "-chacha20-poly1305",  BENCH_CHACHA20_POLY1305 },
 #endif
-#ifdef WOLFSSL_SM4_CBC
+#ifdef CI_SM4_CBC
     { "-sm4-cbc",            BENCH_SM4_CBC           },
 #endif
-#ifdef WOLFSSL_SM4_GCM
+#ifdef CI_SM4_GCM
     { "-sm4-gcm",            BENCH_SM4_GCM           },
 #endif
-#ifdef WOLFSSL_SM4_CCM
+#ifdef CI_SM4_CCM
     { "-sm4-ccm",            BENCH_SM4_CCM           },
 #endif
-#ifdef WOLFSSL_SM4
+#ifdef CI_SM4
     { "-sm4",                BENCH_SM4               },
 #endif
 #ifndef NO_DES3
@@ -854,50 +854,50 @@ static const bench_alg bench_digest_opt[] = {
 #ifndef NO_SHA
     { "-sha",                BENCH_SHA               },
 #endif
-#if defined(WOLFSSL_SHA224) || !defined(NO_SHA256) || defined(WOLFSSL_SHA384) \
-                                                   || defined(WOLFSSL_SHA512)
+#if defined(CI_SHA224) || !defined(NO_SHA256) || defined(CI_SHA384) \
+                                                   || defined(CI_SHA512)
     { "-sha2",               BENCH_SHA2              },
 #endif
-#ifdef WOLFSSL_SHA224
+#ifdef CI_SHA224
     { "-sha224",             BENCH_SHA224            },
 #endif
 #ifndef NO_SHA256
     { "-sha256",             BENCH_SHA256            },
 #endif
-#ifdef WOLFSSL_SHA384
+#ifdef CI_SHA384
     { "-sha384",             BENCH_SHA384            },
 #endif
-#ifdef WOLFSSL_SHA512
+#ifdef CI_SHA512
     { "-sha512",             BENCH_SHA512            },
 #endif
-#ifdef WOLFSSL_SHA3
+#ifdef CI_SHA3
     { "-sha3",               BENCH_SHA3              },
-    #ifndef WOLFSSL_NOSHA3_224
+    #ifndef CI_NOSHA3_224
     { "-sha3-224",           BENCH_SHA3_224          },
     #endif
-    #ifndef WOLFSSL_NOSHA3_256
+    #ifndef CI_NOSHA3_256
     { "-sha3-256",           BENCH_SHA3_256          },
     #endif
-    #ifndef WOLFSSL_NOSHA3_384
+    #ifndef CI_NOSHA3_384
     { "-sha3-384",           BENCH_SHA3_384          },
     #endif
-    #ifndef WOLFSSL_NOSHA3_512
+    #ifndef CI_NOSHA3_512
     { "-sha3-512",           BENCH_SHA3_512          },
     #endif
-    #if defined(WOLFSSL_SHAKE128) || defined(WOLFSSL_SHAKE256)
+    #if defined(CI_SHAKE128) || defined(CI_SHAKE256)
     { "-shake",              BENCH_SHAKE             },
     #endif
-    #ifdef WOLFSSL_SHAKE128
+    #ifdef CI_SHAKE128
     { "-shake128",           BENCH_SHAKE128          },
     #endif
-    #ifdef WOLFSSL_SHAKE256
+    #ifdef CI_SHAKE256
     { "-shake256",           BENCH_SHAKE256          },
     #endif
 #endif
-#ifdef WOLFSSL_SM3
+#ifdef CI_SM3
     { "-sm3",                BENCH_SM3               },
 #endif
-#ifdef WOLFSSL_RIPEMD
+#ifdef CI_RIPEMD
     { "-ripemd",             BENCH_RIPEMD            },
 #endif
 #ifdef HAVE_BLAKE2
@@ -912,7 +912,7 @@ static const bench_alg bench_digest_opt[] = {
 /* All recognized MAC algorithm choosing command line options. */
 static const bench_alg bench_mac_opt[] = {
     { "-mac",                0xffffffff              },
-#ifdef WOLFSSL_CMAC
+#ifdef CI_CMAC
     { "-cmac",               BENCH_CMAC              },
 #endif
 #ifndef NO_HMAC
@@ -923,23 +923,23 @@ static const bench_alg bench_mac_opt[] = {
     #ifndef NO_SHA
     { "-hmac-sha",           BENCH_HMAC_SHA          },
     #endif
-    #ifdef WOLFSSL_SHA224
+    #ifdef CI_SHA224
     { "-hmac-sha224",        BENCH_HMAC_SHA224       },
     #endif
     #ifndef NO_SHA256
     { "-hmac-sha256",        BENCH_HMAC_SHA256       },
     #endif
-    #ifdef WOLFSSL_SHA384
+    #ifdef CI_SHA384
     { "-hmac-sha384",        BENCH_HMAC_SHA384       },
     #endif
-    #ifdef WOLFSSL_SHA512
+    #ifdef CI_SHA512
     { "-hmac-sha512",        BENCH_HMAC_SHA512       },
     #endif
     #ifndef NO_PWDBASED
     { "-pbkdf2",             BENCH_PBKDF2            },
     #endif
 #endif
-    #ifdef WOLFSSL_SIPHASH
+    #ifdef CI_SIPHASH
     { "-siphash",            BENCH_SIPHASH           },
     #endif
     { NULL, 0 }
@@ -958,11 +958,11 @@ static const bench_alg bench_kdf_opt[] = {
 static const bench_alg bench_asym_opt[] = {
     { "-asym",               0xffffffff              },
 #ifndef NO_RSA
-    #ifdef WOLFSSL_KEY_GEN
+    #ifdef CI_KEY_GEN
     { "-rsa-kg",             BENCH_RSA_KEYGEN        },
     #endif
     { "-rsa",                BENCH_RSA               },
-    #ifdef WOLFSSL_KEY_GEN
+    #ifdef CI_KEY_GEN
     { "-rsa-sz",             BENCH_RSA_SZ            },
     #endif
 #endif
@@ -977,7 +977,7 @@ static const bench_alg bench_asym_opt[] = {
     #endif
     { "-ecc-all",            BENCH_ECC_ALL           },
 #endif
-#ifdef WOLFSSL_SM2
+#ifdef CI_SM2
     { "-sm2",                BENCH_SM2               },
 #endif
 #ifdef HAVE_CURVE25519
@@ -1029,7 +1029,7 @@ static const bench_alg bench_other_opt[] = {
 };
 #endif /* MAIN_NO_ARGS */
 
-#endif /* !WOLFSSL_BENCHMARK_ALL && !NO_MAIN_DRIVER */
+#endif /* !CI_BENCHMARK_ALL && !NO_MAIN_DRIVER */
 
 #if defined(BENCH_PQ_STATEFUL_HBS)
 typedef struct bench_pq_hash_sig_alg {
@@ -1041,21 +1041,21 @@ typedef struct bench_pq_hash_sig_alg {
 
 static const bench_pq_hash_sig_alg bench_pq_hash_sig_opt[] = {
     { "-pq_hash_sig", 0xffffffff},
-#if defined(WOLFSSL_HAVE_LMS) && !defined(WOLFSSL_LMS_VERIFY_ONLY)
+#if defined(CI_HAVE_LMS) && !defined(CI_LMS_VERIFY_ONLY)
     { "-lms_hss", BENCH_LMS_HSS},
 #endif
-#if defined(WOLFSSL_HAVE_XMSS) && !defined(WOLFSSL_XMSS_VERIFY_ONLY)
+#if defined(CI_HAVE_XMSS) && !defined(CI_XMSS_VERIFY_ONLY)
     { "-xmss_xmssmt",          BENCH_XMSS_XMSSMT},
 #ifdef WC_XMSS_SHA256
     { "-xmss_xmssmt_sha256",   BENCH_XMSS_XMSSMT_SHA256},
 #endif
 #ifdef WC_XMSS_SHA512
-#if WOLFSSL_WC_XMSS_MIN_HASH_SIZE <= 512 && WOLFSSL_WC_XMSS_MAX_HASH_SIZE >= 512
+#if CI_WC_XMSS_MIN_HASH_SIZE <= 512 && CI_WC_XMSS_MAX_HASH_SIZE >= 512
     { "-xmss_xmssmt_sha512",   BENCH_XMSS_XMSSMT_SHA512},
 #endif
 #endif
 #ifdef WC_XMSS_SHAKE128
-#if WOLFSSL_WC_XMSS_MIN_HASH_SIZE <= 256 && WOLFSSL_WC_XMSS_MAX_HASH_SIZE >= 256
+#if CI_WC_XMSS_MIN_HASH_SIZE <= 256 && CI_WC_XMSS_MAX_HASH_SIZE >= 256
     { "-xmss_xmssmt_shake128", BENCH_XMSS_XMSSMT_SHAKE128},
 #endif
 #endif
@@ -1067,7 +1067,7 @@ static const bench_pq_hash_sig_alg bench_pq_hash_sig_opt[] = {
 };
 #endif /* BENCH_PQ_STATEFUL_HBS */
 
-#if defined(WOLFSSL_HAVE_KYBER) || defined(HAVE_FALCON) || \
+#if defined(CI_HAVE_KYBER) || defined(HAVE_FALCON) || \
     defined(HAVE_DILITHIUM) || defined(HAVE_SPHINCS)
 /* The post-quantum-specific mapping of command line option to bit values and
  * OQS name. */
@@ -1082,7 +1082,7 @@ typedef struct bench_pq_alg {
  * options. */
 static const bench_pq_alg bench_pq_asym_opt[] = {
     { "-pq",                0xffffffff },
-#ifdef WOLFSSL_HAVE_KYBER
+#ifdef CI_HAVE_KYBER
     { "-kyber",             BENCH_KYBER             },
     { "-kyber512",          BENCH_KYBER512          },
     { "-kyber768",          BENCH_KYBER768          },
@@ -1124,9 +1124,9 @@ static const bench_pq_alg bench_pq_asym_opt2[] = {
     const char* wnrConfigFile = "wnr-example.conf";
 #endif
 
-#if defined(WOLFSSL_MDK_ARM)
-    extern XFILE wolfSSL_fopen(const char *fname, const char *mode);
-    #define fopen wolfSSL_fopen
+#if defined(CI_MDK_ARM)
+    extern XFILE cI_fopen(const char *fname, const char *mode);
+    #define fopen cI_fopen
 #endif
 
 static int lng_index = 0;
@@ -1226,7 +1226,7 @@ static const char* bench_result_words1[][4] = {
     defined(HAVE_CURVE25519) || defined(HAVE_CURVE25519_SHARED_SECRET)  || \
     defined(HAVE_ED25519) || defined(HAVE_CURVE448) || \
     defined(HAVE_CURVE448_SHARED_SECRET) || defined(HAVE_ED448) || \
-    defined(WOLFSSL_HAVE_KYBER) || defined(HAVE_DILITHIUM)
+    defined(CI_HAVE_KYBER) || defined(HAVE_DILITHIUM)
 
 static const char* bench_desc_words[][15] = {
     /* 0           1          2         3        4        5         6            7            8          9        10        11       12          13       14 */
@@ -1247,7 +1247,7 @@ static const char* bench_result_words3[][5] = {
 };
 #endif
 
-#if defined(__GNUC__) && defined(__x86_64__) && !defined(NO_ASM) && !defined(WOLFSSL_SGX)
+#if defined(__GNUC__) && defined(__x86_64__) && !defined(NO_ASM) && !defined(CI_SGX)
     #define HAVE_GET_CYCLES
     static WC_INLINE word64 get_intel_cycles(void);
     static THREAD_LS_T word64 total_cycles;
@@ -1317,9 +1317,9 @@ static const char* bench_result_words3[][5] = {
     #define SHOW_INTEL_CYCLES_CSV(b, n, s)                                     \
         (void)XSNPRINTF(b + XSTRLEN(b), n - XSTRLEN(b), FLT_FMT_PREC ",\n",    \
             FLT_FMT_PREC_ARGS(6, (double)total_cycles / (count*s)))
-#elif defined(WOLFSSL_ESPIDF)
+#elif defined(CI_ESPIDF)
     /* TAG for ESP_LOGx() */
-    static const char* TAG = "wolfssl_benchmark";
+    static const char* TAG = "ci_benchmark";
 
     static THREAD_LS_T word64 begin_cycles = 0;
     static THREAD_LS_T word64 begin_cycles_ticks = 0;
@@ -1341,12 +1341,12 @@ static const char* bench_result_words3[][5] = {
     static WC_INLINE word64 esp_get_cpu_benchmark_cycles(void);
 
     /* Some vars for debugging, compare ticks to cycles */
-    #ifdef WOLFSSL_BENCHMARK_TIMER_DEBUG
+    #ifdef CI_BENCHMARK_TIMER_DEBUG
         static THREAD_LS_T word64 _esp_cpu_timer_last = 0;
         static THREAD_LS_T word64 _esp_cpu_timer_diff = 0;
         static THREAD_LS_T word64 _xthal_get_ccount_exAlt = 0;
         static THREAD_LS_T word64 _xthal_get_ccount_exDiff = 0;
-    #endif /* WOLFSSL_BENCHMARK_TIMER_DEBUG */
+    #endif /* CI_BENCHMARK_TIMER_DEBUG */
 
     /* The ESP32 (both Xtensa and RISC-V have raw CPU counters). */
     #if ESP_IDF_VERSION_MAJOR >= 5
@@ -1389,7 +1389,7 @@ static const char* bench_result_words3[][5] = {
         (void)XSNPRINTF(b + XSTRLEN(b), n - XSTRLEN(b), FLT_FMT_PREC ",\n", \
             FLT_FMT_PREC_ARGS(6, (double)total_cycles / (count*s)))
 
-    #ifdef WOLFSSL_BENCHMARK_TIMER_DEBUG
+    #ifdef CI_BENCHMARK_TIMER_DEBUG
         /* 64 bit, unisgned, absolute difference
          * used in CPU cycle counter debug calcs. */
         static uint64_t esp_cycle_abs_diff(uint64_t x, uint64_t y)
@@ -1415,12 +1415,12 @@ static const char* bench_result_words3[][5] = {
         uint64_t thisVal = 0; /* CPU counter, "this current value" as read. */
         uint64_t thisIncrement = 0; /* The adjusted increment amount.       */
         uint64_t expected_diff = 0; /* FreeRTOS estimated expected CPU diff.*/
-    #ifdef DEBUG_WOLFSSL_BENCHMARK_TIMING
+    #ifdef DEBUG_CI_BENCHMARK_TIMING
         uint64_t tickCount = 0; /* Current rtos tick counter.               */
         uint64_t tickDiff = 0;  /* Tick difference from last check.         */
         uint64_t tickBeginDiff = 0; /* Tick difference from beginning.      */
     #endif
-    #ifdef WOLFSSL_BENCHMARK_TIMER_DEBUG
+    #ifdef CI_BENCHMARK_TIMER_DEBUG
         uint64_t thisTimerVal = 0; /* Timer Value as alternate to compare */
         uint64_t diffDiff = 0;   /* Difference between CPU & Timer differences:
                                   * (current - last) */
@@ -1429,10 +1429,10 @@ static const char* bench_result_words3[][5] = {
         defined(CONFIG_IDF_TARGET_ESP32C3) || \
         defined(CONFIG_IDF_TARGET_ESP32C6)
 
-        #ifdef WOLFSSL_BENCHMARK_TIMER_DEBUG
+        #ifdef CI_BENCHMARK_TIMER_DEBUG
             ESP_ERROR_CHECK(gptimer_get_raw_count(esp_gptimer, &thisTimerVal));
             thisTimerVal = thisTimerVal * RESOLUTION_SCALE;
-        #endif /* WOLFSSL_BENCHMARK_TIMER_DEBUG */
+        #endif /* CI_BENCHMARK_TIMER_DEBUG */
 
         thisVal = esp_cpu_get_cycle_count();
 
@@ -1459,7 +1459,7 @@ static const char* bench_result_words3[][5] = {
         #endif
     #endif
 
-        #ifdef DEBUG_WOLFSSL_BENCHMARK_TIMING
+        #ifdef DEBUG_CI_BENCHMARK_TIMING
         {
             tickCount = xTaskGetTickCount(); /* Our local FreeRTOS tick count */
             tickDiff = tickCount - last_tickCount; /* ticks since bench start */
@@ -1490,7 +1490,7 @@ static const char* bench_result_words3[][5] = {
             ** as well call xthal_get_ccount_ex() with no more than one
             ** overflow CPU tick count, all will be well.
             */
-            #ifdef DEBUG_WOLFSSL_BENCHMARK_TIMING
+            #ifdef DEBUG_CI_BENCHMARK_TIMING
                 ESP_LOGW(TAG, "Alert: Detected xthal_get_ccount overflow at "
                               "(%llu < %llu) adding UINT_MAX = %llu.",
                          thisVal, _esp_cpu_count_last, (uint64_t) UINT_MAX);
@@ -1501,7 +1501,7 @@ static const char* bench_result_words3[][5] = {
             #endif
 
             /* double check expected diff calc */
-            #ifdef DEBUG_WOLFSSL_BENCHMARK_TIMING
+            #ifdef DEBUG_CI_BENCHMARK_TIMING
               expected_diff = (CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ * MILLION_VALUE)
                               * tickDiff / configTICK_RATE_HZ;
               ESP_LOGI(TAG, "expected_diff2      = %llu", expected_diff);
@@ -1510,7 +1510,7 @@ static const char* bench_result_words3[][5] = {
                 /* The number of cycles expected from FreeRTOS ticks is
                  * greater than the maximum size of an unsigned 32-bit
                  * integer, meaning multiple overflows occurred. */
-                #ifdef DEBUG_WOLFSSL_BENCHMARK_TIMING
+                #ifdef DEBUG_CI_BENCHMARK_TIMING
                     ESP_LOGW(TAG, "expected_diff > UINT_MAX (%u)", UINT_MAX);
                 #endif
                 thisVal += expected_diff; /* FreeRTOS calc to our 64 bit val */
@@ -1519,7 +1519,7 @@ static const char* bench_result_words3[][5] = {
                 thisVal += (word64)UINT_MAX; /* add 32 bit max to our 64 bit */
             }
 
-            #ifdef DEBUG_WOLFSSL_BENCHMARK_TIMING
+            #ifdef DEBUG_CI_BENCHMARK_TIMING
             {
                 tickBeginDiff = tickCount - begin_cycles_ticks;
 
@@ -1528,17 +1528,17 @@ static const char* bench_result_words3[][5] = {
                 ESP_LOGI(TAG, "expected_diff       = %llu", expected_diff);
                 ESP_LOGI(TAG, "tickBeginDiff       = %llu", tickBeginDiff);
 
-                ESP_LOGW(TAG,  WOLFSSL_ESPIDF_BLANKLINE_MESSAGE);
+                ESP_LOGW(TAG,  CI_ESPIDF_BLANKLINE_MESSAGE);
             }
             #endif
         }
         else {
-            #ifdef DEBUG_WOLFSSL_BENCHMARK_TIMING
+            #ifdef DEBUG_CI_BENCHMARK_TIMING
                 ESP_LOGI(TAG, "thisVal, read CPU   = %llu", thisVal);
             #endif
         } /* if thisVal adjustment check */
 
-        #ifdef WOLFSSL_BENCHMARK_TIMER_DEBUG
+        #ifdef CI_BENCHMARK_TIMER_DEBUG
             if (thisTimerVal < _esp_cpu_timer_last)
             {
                 ESP_LOGW(TAG, "Alert: Detected xthal_get_ccountAlt overflow, "
@@ -1548,24 +1548,24 @@ static const char* bench_result_words3[][5] = {
             /* Check an alternate counter using a timer */
 
             _esp_cpu_timer_diff      = esp_cycle_abs_diff(_esp_cpu_count_last, _esp_cpu_timer_last);
-        #endif /* WOLFSSL_BENCHMARK_TIMER_DEBUG */
+        #endif /* CI_BENCHMARK_TIMER_DEBUG */
 
         /* Adjust our actual returned value that takes into account overflow,
          * increment 64 bit extended total by this 32 bit differential: */
         thisIncrement = (thisVal - _esp_cpu_count_last);
 
-        #ifdef DEBUG_WOLFSSL_BENCHMARK_TIMING
+        #ifdef DEBUG_CI_BENCHMARK_TIMING
             ESP_LOGI(TAG, "thisIncrement       = %llu", thisIncrement);
         #endif
 
         /* Add our adjustment, taking into account overflows (see above) */
         _esp_get_cycle_count_ex += thisIncrement;
 
-        #ifdef WOLFSSL_BENCHMARK_TIMER_DEBUG
+        #ifdef CI_BENCHMARK_TIMER_DEBUG
             _xthal_get_ccount_exDiff = esp_cycle_abs_diff(_esp_get_cycle_count_ex, _xthal_get_ccount_exAlt);
             _xthal_get_ccount_exAlt += (thisTimerVal - _esp_cpu_timer_last);
             diffDiff                 = esp_cycle_abs_diff(_xthal_get_ccount_exDiff, _esp_cpu_timer_diff);
-        #endif /* WOLFSSL_BENCHMARK_TIMER_DEBUG */
+        #endif /* CI_BENCHMARK_TIMER_DEBUG */
 
         /* all of this took some time, so reset the "last seen" value
          * for the next measurement. */
@@ -1573,14 +1573,14 @@ static const char* bench_result_words3[][5] = {
             defined(CONFIG_IDF_TARGET_ESP32C3) || \
             defined(CONFIG_IDF_TARGET_ESP32C6)
         {
-            #ifdef WOLFSSL_BENCHMARK_TIMER_DEBUG
+            #ifdef CI_BENCHMARK_TIMER_DEBUG
                 ESP_ERROR_CHECK(gptimer_get_raw_count(esp_gptimer,
                                                       &_esp_cpu_timer_last));
                 ESP_LOGI(TAG, "thisVal                  = %llu", thisVal);
                 ESP_LOGI(TAG, "thisTimerVal             = %llu", thisTimerVal);
                 ESP_LOGI(TAG, "diffDiff                 = %llu", diffDiff);
                 ESP_LOGI(TAG, "_xthal_get_ccount_exDiff = %llu", _xthal_get_ccount_exDiff);
-            #endif /* WOLFSSL_BENCHMARK_TIMER_DEBUG */
+            #endif /* CI_BENCHMARK_TIMER_DEBUG */
             _esp_cpu_count_last = esp_cpu_get_cycle_count();
             ESP_LOGV(TAG, "_xthal_get_ccount_last   = %llu", _esp_cpu_count_last);
         }
@@ -1604,7 +1604,7 @@ static const char* bench_result_words3[][5] = {
             #endif
         #endif
 
-        #ifdef DEBUG_WOLFSSL_BENCHMARK_TIMING
+        #ifdef DEBUG_CI_BENCHMARK_TIMING
             ESP_LOGI(TAG, "_esp_cpu_count_last = %llu", _esp_cpu_count_last);
         #endif
 
@@ -1640,11 +1640,11 @@ static const char* bench_result_words3[][5] = {
     defined(USE_CERT_BUFFERS_3072) || defined(USE_CERT_BUFFERS_4096) || \
     !defined(NO_DH)
     /* include test cert and key buffers for use with NO_FILESYSTEM */
-    #include <wolfssl/certs_test.h>
+    #include <ci/certs_test.h>
 #endif
 
 #if defined(HAVE_BLAKE2) || defined(HAVE_BLAKE2S)
-    #include <wolfssl/wolfcrypt/blake2.h>
+    #include <ci/wolfcrypt/blake2.h>
 #endif
 
 #ifdef _MSC_VER
@@ -1652,8 +1652,8 @@ static const char* bench_result_words3[][5] = {
     #pragma warning(disable: 4996)
 #endif
 
-#ifdef WOLFSSL_CURRTIME_REMAP
-    #define current_time WOLFSSL_CURRTIME_REMAP
+#ifdef CI_CURRTIME_REMAP
+    #define current_time CI_CURRTIME_REMAP
 #else
     double current_time(int reset);
 #endif
@@ -1663,24 +1663,24 @@ static const char* bench_result_words3[][5] = {
                                           const char *desc_extra);
 #endif
 
-#if defined(DEBUG_WOLFSSL) && !defined(HAVE_VALGRIND) && \
+#if defined(DEBUG_CI) && !defined(HAVE_VALGRIND) && \
         !defined(HAVE_STACK_SIZE)
 #ifdef __cplusplus
     extern "C" {
 #endif
-    WOLFSSL_API int wolfSSL_Debugging_ON(void);
-    WOLFSSL_API void wolfSSL_Debugging_OFF(void);
+    CI_API int cI_Debugging_ON(void);
+    CI_API void cI_Debugging_OFF(void);
 #ifdef __cplusplus
     }  /* extern "C" */
 #endif
 #endif
 
 #if !defined(WC_NO_RNG) && \
-        ((!defined(NO_RSA) && !defined(WOLFSSL_RSA_VERIFY_ONLY)) \
-        || !defined(NO_DH) || defined(WOLFSSL_KEY_GEN) || defined(HAVE_ECC) \
+        ((!defined(NO_RSA) && !defined(CI_RSA_VERIFY_ONLY)) \
+        || !defined(NO_DH) || defined(CI_KEY_GEN) || defined(HAVE_ECC) \
         || defined(HAVE_CURVE25519) || defined(HAVE_ED25519) \
         || defined(HAVE_CURVE448) || defined(HAVE_ED448) \
-        || defined(WOLFSSL_HAVE_KYBER))
+        || defined(CI_HAVE_KYBER))
     #define HAVE_LOCAL_RNG
     static THREAD_LS_T WC_RNG gRng;
     #define GLOBAL_RNG &gRng
@@ -1692,7 +1692,7 @@ static const char* bench_result_words3[][5] = {
     defined(HAVE_CURVE448) || defined(HAVE_ED448) || \
     defined(HAVE_ECC) || !defined(NO_DH) || \
     !defined(NO_RSA) || defined(HAVE_SCRYPT) || \
-    defined(WOLFSSL_HAVE_KYBER) || defined(HAVE_DILITHIUM)
+    defined(CI_HAVE_KYBER) || defined(HAVE_DILITHIUM)
     #define BENCH_ASYM
 #endif
 
@@ -1700,7 +1700,7 @@ static const char* bench_result_words3[][5] = {
 #if defined(HAVE_ECC) || !defined(NO_RSA) || !defined(NO_DH) || \
     defined(HAVE_CURVE25519) || defined(HAVE_ED25519) || \
     defined(HAVE_CURVE448) || defined(HAVE_ED448) || \
-    defined(WOLFSSL_HAVE_KYBER) || defined(HAVE_DILITHIUM)
+    defined(CI_HAVE_KYBER) || defined(HAVE_DILITHIUM)
 static const char* bench_result_words2[][5] = {
 #ifdef BENCH_MICROSECOND
     { "ops took", "μsec"     , "avg" , "ops/μsec", NULL },   /* 0 English
@@ -1715,15 +1715,15 @@ static const char* bench_result_words2[][5] = {
 #endif
 #endif
 
-#ifdef WOLFSSL_CAAM
-    #include <wolfssl/wolfcrypt/port/caam/wolfcaam.h>
-    #ifdef WOLFSSL_SECO_CAAM
+#ifdef CI_CAAM
+    #include <ci/wolfcrypt/port/caam/wolfcaam.h>
+    #ifdef CI_SECO_CAAM
         #define SECO_MAX_UPDATES 10000
         #define SECO_BENCHMARK_NONCE 0x7777
         #define SECO_KEY_STORE_ID 1
     #endif
 
-    static THREAD_LS_T int devId = WOLFSSL_CAAM_DEVID;
+    static THREAD_LS_T int devId = CI_CAAM_DEVID;
 #else
   #ifdef WC_USE_DEVID
     static THREAD_LS_T int devId = WC_USE_DEVID;
@@ -1741,7 +1741,7 @@ static const char* bench_result_words2[][5] = {
     static volatile int g_threadCount;
 #endif
 
-#if defined(WOLFSSL_ASYNC_CRYPT) || defined(WOLFSSL_CAAM) || defined(WC_USE_DEVID)
+#if defined(CI_ASYNC_CRYPT) || defined(CI_CAAM) || defined(WC_USE_DEVID)
     #ifndef NO_HW_BENCH
         #define BENCH_DEVID
     #endif
@@ -1754,7 +1754,7 @@ static const char* bench_result_words2[][5] = {
     #define BENCH_DEVID_GET_NAME(useDeviceID) ""
 #endif
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     static WOLF_EVENT_QUEUE eventQueue;
 
     #define BENCH_ASYNC_GET_DEV(obj)      (&(obj)->asyncDev)
@@ -1880,7 +1880,7 @@ static const char* bench_result_words2[][5] = {
         return 0;
     }
     #define bench_async_poll(p) WC_DO_NOTHING
-#endif /* WOLFSSL_ASYNC_CRYPT */
+#endif /* CI_ASYNC_CRYPT */
 
 
 
@@ -1999,7 +1999,7 @@ static int minimum_runs = 0;
 /* Don't print out in CSV format by default */
 static int csv_format = 0;
 
-#ifdef WOLFSSL_XILINX_CRYPT_VERSAL
+#ifdef CI_XILINX_CRYPT_VERSAL
     /* Versal PLM maybe prints an error message to the same console.
      * In order to not mix those outputs up, sleep a little while
      * before erroring out.
@@ -2041,9 +2041,9 @@ static THREAD_LS_T byte* bench_iv = NULL;
 static THREAD_LS_T byte* bench_key1 = NULL;
 static THREAD_LS_T byte* bench_key2 = NULL;
 #endif
-#ifdef WOLFSSL_STATIC_MEMORY
-    #ifdef WOLFSSL_STATIC_MEMORY_TEST_SZ
-        static byte gBenchMemory[WOLFSSL_STATIC_MEMORY_TEST_SZ];
+#ifdef CI_STATIC_MEMORY
+    #ifdef CI_STATIC_MEMORY_TEST_SZ
+        static byte gBenchMemory[CI_STATIC_MEMORY_TEST_SZ];
     #elif defined(BENCH_EMBEDDED)
         static byte gBenchMemory[50000];
     #else
@@ -2202,7 +2202,7 @@ typedef enum bench_stat_type {
 
         for (bstat = bench_stats_head; bstat != NULL; ) {
             if (bstat->type == BENCH_STAT_SYM) {
-                printf("%-16s%s " FLT_FMT_PREC2 " %s/" WOLFSSL_FIXED_TIME_UNIT
+                printf("%-16s%s " FLT_FMT_PREC2 " %s/" CI_FIXED_TIME_UNIT
                     "\n", bstat->desc,
                     BENCH_DEVID_GET_NAME(bstat->useDeviceID),
                     FLT_FMT_PREC2_ARGS(8, digits, bstat->perfsec),
@@ -2210,7 +2210,7 @@ typedef enum bench_stat_type {
             }
             else {
                 printf("%-5s %4d %-9s %s " FLT_FMT_PREC " ops/"
-                    WOLFSSL_FIXED_TIME_UNIT "ec\n",
+                    CI_FIXED_TIME_UNIT "ec\n",
                     bstat->algo, bstat->strength, bstat->desc,
                     BENCH_DEVID_GET_NAME(bstat->useDeviceID),
                     FLT_FMT_PREC_ARGS(digits, bstat->perfsec));
@@ -2239,8 +2239,8 @@ static WC_INLINE void bench_stats_start(int* count, double* start)
     *count = 0;
     *start = current_time(1);
 
-#ifdef WOLFSSL_ESPIDF
-    #ifdef DEBUG_WOLFSSL_BENCHMARK_TIMING
+#ifdef CI_ESPIDF
+    #ifdef DEBUG_CI_BENCHMARK_TIMING
         ESP_LOGI(TAG, "bench_stats_start total_cycles = %llu, start=" FLT_FMT,
                        total_cycles, FLT_FMT_ARGS(*start) );
     #endif
@@ -2250,7 +2250,7 @@ static WC_INLINE void bench_stats_start(int* count, double* start)
 #endif
 }
 
-#ifdef WOLFSSL_LINUXKM_USE_SAVE_VECTOR_REGISTERS
+#ifdef CI_LINUXKM_USE_SAVE_VECTOR_REGISTERS
     #define bench_stats_start(count, start) do {                               \
         SAVE_VECTOR_REGISTERS(pr_err(                                          \
             "SAVE_VECTOR_REGISTERS failed for benchmark run.");                \
@@ -2265,7 +2265,7 @@ static WC_INLINE int bench_stats_check(double start)
     double this_current_time;
     this_current_time = current_time(0); /* get the timestamp, no reset */
 
-#if defined(DEBUG_WOLFSSL_BENCHMARK_TIMING) && defined(WOLFSSL_ESPIDF)
+#if defined(DEBUG_CI_BENCHMARK_TIMING) && defined(CI_ESPIDF)
     ESP_LOGV(TAG, "bench_stats_check: Current time %f, start %f",
                     this_current_time, start );
 #endif
@@ -2284,27 +2284,27 @@ static const char* get_blocktype(double* blocks)
 {
     const char* rt;
 
-#if (  defined(WOLFSSL_BENCHMARK_FIXED_UNITS_G) || \
-       defined(WOLFSSL_BENCHMARK_FIXED_UNITS_GB))
-    #undef  WOLFSSL_FIXED_UNIT
-    #define WOLFSSL_FIXED_UNIT "GB"
+#if (  defined(CI_BENCHMARK_FIXED_UNITS_G) || \
+       defined(CI_BENCHMARK_FIXED_UNITS_GB))
+    #undef  CI_FIXED_UNIT
+    #define CI_FIXED_UNIT "GB"
     *blocks /= (1024UL * 1024UL * 1024UL);
     rt = "GiB";
-#elif (defined(WOLFSSL_BENCHMARK_FIXED_UNITS_M) || \
-       defined(WOLFSSL_BENCHMARK_FIXED_UNITS_MB))
-    #undef  WOLFSSL_FIXED_UNIT
-    #define WOLFSSL_FIXED_UNIT "MB"
+#elif (defined(CI_BENCHMARK_FIXED_UNITS_M) || \
+       defined(CI_BENCHMARK_FIXED_UNITS_MB))
+    #undef  CI_FIXED_UNIT
+    #define CI_FIXED_UNIT "MB"
     *blocks /= (1024UL * 1024UL);
     rt = "MiB";
-#elif (defined(WOLFSSL_BENCHMARK_FIXED_UNITS_K) || \
-       defined(WOLFSSL_BENCHMARK_FIXED_UNITS_KB))
-    #undef  WOLFSSL_FIXED_UNIT
-    #define WOLFSSL_FIXED_UNIT "KB"
+#elif (defined(CI_BENCHMARK_FIXED_UNITS_K) || \
+       defined(CI_BENCHMARK_FIXED_UNITS_KB))
+    #undef  CI_FIXED_UNIT
+    #define CI_FIXED_UNIT "KB"
     *blocks /= 1024;
     rt = "KiB";
-#elif  defined (WOLFSSL_BENCHMARK_FIXED_UNITS_B)
-    #undef  WOLFSSL_FIXED_UNIT
-    #define WOLFSSL_FIXED_UNIT "bytes"
+#elif  defined (CI_BENCHMARK_FIXED_UNITS_B)
+    #undef  CI_FIXED_UNIT
+    #define CI_FIXED_UNIT "bytes"
     (void)(*blocks); /* no adjustment, just appease compiler for not used */
     rt = "bytes";
 #else
@@ -2331,19 +2331,19 @@ static const char* get_blocktype_base10(double* blocks)
 {
     const char* rt;
 
-#if (  defined(WOLFSSL_BENCHMARK_FIXED_UNITS_G) || \
-       defined(WOLFSSL_BENCHMARK_FIXED_UNITS_GB))
+#if (  defined(CI_BENCHMARK_FIXED_UNITS_G) || \
+       defined(CI_BENCHMARK_FIXED_UNITS_GB))
     *blocks /= (1000UL * 1000UL * 1000UL);
     rt = "GB";
-#elif (defined(WOLFSSL_BENCHMARK_FIXED_UNITS_M) || \
-       defined(WOLFSSL_BENCHMARK_FIXED_UNITS_MB))
+#elif (defined(CI_BENCHMARK_FIXED_UNITS_M) || \
+       defined(CI_BENCHMARK_FIXED_UNITS_MB))
     *blocks /= (1000UL * 1000UL);
     rt = "MB";
-#elif (defined(WOLFSSL_BENCHMARK_FIXED_UNITS_K) || \
-       defined(WOLFSSL_BENCHMARK_FIXED_UNITS_KB))
+#elif (defined(CI_BENCHMARK_FIXED_UNITS_K) || \
+       defined(CI_BENCHMARK_FIXED_UNITS_KB))
     *blocks /= (1000UL);
     rt = "KB";
-#elif     defined (WOLFSSL_BENCHMARK_FIXED_UNITS_B)
+#elif     defined (CI_BENCHMARK_FIXED_UNITS_B)
     (void)(*blocks); /* no adjustment, just appease compiler */
     rt = "bytes";
 #else
@@ -2407,10 +2407,10 @@ static void bench_multi_value_stats(double max, double min, double sum,
     }
     else{
         (void)XSNPRINTF(msg, sizeof(msg), ", %s " FLT_FMT_PREC2 " "
-                WOLFSSL_FIXED_TIME_UNIT ", %s " FLT_FMT_PREC2 " "
-                WOLFSSL_FIXED_TIME_UNIT ", %s " FLT_FMT_PREC2 " "
-                WOLFSSL_FIXED_TIME_UNIT ", %s " FLT_FMT_PREC2 " "
-                WOLFSSL_FIXED_TIME_UNIT "\n",
+                CI_FIXED_TIME_UNIT ", %s " FLT_FMT_PREC2 " "
+                CI_FIXED_TIME_UNIT ", %s " FLT_FMT_PREC2 " "
+                CI_FIXED_TIME_UNIT ", %s " FLT_FMT_PREC2 " "
+                CI_FIXED_TIME_UNIT "\n",
                 word[0], FLT_FMT_PREC2_ARGS(3, 3, max),
                 word[1], FLT_FMT_PREC2_ARGS(3, 3, min),
                 word[2], FLT_FMT_PREC2_ARGS(3, 3, mean),
@@ -2418,7 +2418,7 @@ static void bench_multi_value_stats(double max, double min, double sum,
     }
     printf("%s", msg);
 
-#ifndef WOLFSSL_SGX
+#ifndef CI_SGX
     XFFLUSH(stdout);
 #endif
 
@@ -2439,7 +2439,7 @@ static void bench_stats_sym_finish(const char* desc, int useDeviceID,
 
     XMEMSET(msg, 0, sizeof(msg));
 
-#ifdef WOLFSSL_ESPIDF
+#ifdef CI_ESPIDF
     END_ESP_CYCLES
 #else
     END_INTEL_CYCLES
@@ -2447,7 +2447,7 @@ static void bench_stats_sym_finish(const char* desc, int useDeviceID,
 
     total = current_time(0) - start;
 
-#if defined(WOLFSSL_ESPIDF) && defined(DEBUG_WOLFSSL_BENCHMARK_TIMING)
+#if defined(CI_ESPIDF) && defined(DEBUG_CI_BENCHMARK_TIMING)
     ESP_LOGI(TAG, "%s total_cycles = %llu", desc, total_cycles);
 #endif
 
@@ -2465,13 +2465,13 @@ static void bench_stats_sym_finish(const char* desc, int useDeviceID,
     /* machine parseable CSV */
     #ifdef HAVE_GET_CYCLES
             printf("%s", "\"sym\",Algorithm,HW/SW,bytes_total,"
-                WOLFSSL_FIXED_TIME_UNIT "econds_total,"
-                WOLFSSL_FIXED_UNIT "/" WOLFSSL_FIXED_TIME_UNIT
+                CI_FIXED_TIME_UNIT "econds_total,"
+                CI_FIXED_UNIT "/" CI_FIXED_TIME_UNIT
                 ",cycles_total,Cycles per byte,");
     #else
             printf("%s", "\"sym\",Algorithm,HW/SW,bytes_total,"
-                WOLFSSL_FIXED_TIME_UNIT "econds_total,"
-                WOLFSSL_FIXED_UNIT "/" WOLFSSL_FIXED_TIME_UNIT
+                CI_FIXED_TIME_UNIT "econds_total,"
+                CI_FIXED_UNIT "/" CI_FIXED_TIME_UNIT
                 ",cycles_total,");
     #endif
 #else
@@ -2485,13 +2485,13 @@ static void bench_stats_sym_finish(const char* desc, int useDeviceID,
             printf("\n\nSymmetric Ciphers:\n\n");
             printf("Algorithm,"
                BENCH_DEVID_COLUMN_HEADER
-               WOLFSSL_FIXED_UNIT "/" WOLFSSL_FIXED_TIME_UNIT
+               CI_FIXED_UNIT "/" CI_FIXED_TIME_UNIT
                ",Cycles per byte,");
     #else
             printf("\n\nSymmetric Ciphers:\n\n");
             printf("Algorithm,"
                BENCH_DEVID_COLUMN_HEADER
-               WOLFSSL_FIXED_UNIT "/" WOLFSSL_FIXED_TIME_UNIT ",");
+               CI_FIXED_UNIT "/" CI_FIXED_TIME_UNIT ",");
     #endif
 #endif
         #ifdef MULTI_VALUE_STATISTICS
@@ -2523,7 +2523,7 @@ static void bench_stats_sym_finish(const char* desc, int useDeviceID,
     if (csv_format == 1) {
 
 #ifdef GENERATE_MACHINE_PARSEABLE_REPORT
-    #ifdef WOLFSSL_ESPIDF
+    #ifdef CI_ESPIDF
         unsigned long bytes_processed =
             (unsigned long)count * (unsigned long)countSz;
     #else
@@ -2531,7 +2531,7 @@ static void bench_stats_sym_finish(const char* desc, int useDeviceID,
     #endif
 
     /* note this codepath brings in all the fields from the non-CSV case. */
-    #ifdef WOLFSSL_ESPIDF
+    #ifdef CI_ESPIDF
         #ifdef HAVE_GET_CYCLES
             (void)XSNPRINTF(msg, sizeof(msg),
                             "sym,%s,%s,%lu," FLT_FMT "," FLT_FMT ",%lu,", desc,
@@ -2540,7 +2540,7 @@ static void bench_stats_sym_finish(const char* desc, int useDeviceID,
                             FLT_FMT_ARGS(persec),
                             (long unsigned int) total_cycles);
         #else
-            #warning "HAVE_GET_CYCLES should be defined for WOLFSSL_ESPIDF"
+            #warning "HAVE_GET_CYCLES should be defined for CI_ESPIDF"
         #endif
 
     /* implement other architectures here */
@@ -2568,9 +2568,9 @@ static void bench_stats_sym_finish(const char* desc, int useDeviceID,
             FLT_FMT_ARGS(persec));
 #endif
 
-    #ifdef WOLFSSL_ESPIDF
+    #ifdef CI_ESPIDF
         SHOW_ESP_CYCLES_CSV(msg, sizeof(msg), countSz);
-        #ifdef DEBUG_WOLFSSL_BENCHMARK_TIMING
+        #ifdef DEBUG_CI_BENCHMARK_TIMING
             ESP_LOGI(TAG, "bench_stats_sym_finish total_cycles = %llu",
                            total_cycles);
         #endif
@@ -2588,7 +2588,7 @@ static void bench_stats_sym_finish(const char* desc, int useDeviceID,
     #ifdef HAVE_GET_CYCLES
         (void)XSNPRINTF(msg, sizeof(msg),
             "%-24s%s " FLT_FMT_PREC2 " %s %s " FLT_FMT_PREC2 " %s, "
-            FLT_FMT_PREC2 " %s/" WOLFSSL_FIXED_TIME_UNIT ", %lu cycles,",
+            FLT_FMT_PREC2 " %s/" CI_FIXED_TIME_UNIT ", %lu cycles,",
             desc, BENCH_DEVID_GET_NAME(useDeviceID),
             FLT_FMT_PREC2_ARGS(5, 0, blocks), blockType,
             word[0], FLT_FMT_PREC2_ARGS(5, 3, total), word[1],
@@ -2597,7 +2597,7 @@ static void bench_stats_sym_finish(const char* desc, int useDeviceID,
   #else
         (void)XSNPRINTF(msg, sizeof(msg),
                 "%-24s%s " FLT_FMT_PREC2 " %s %s " FLT_FMT_PREC2 " %s, "
-                FLT_FMT_PREC2 " %s/" WOLFSSL_FIXED_TIME_UNIT ",",
+                FLT_FMT_PREC2 " %s/" CI_FIXED_TIME_UNIT ",",
                 desc, BENCH_DEVID_GET_NAME(useDeviceID),
                 FLT_FMT_PREC2_ARGS(5, 0, blocks), blockType,
                 word[0], FLT_FMT_PREC2_ARGS(5, 3, total), word[1],
@@ -2606,14 +2606,14 @@ static void bench_stats_sym_finish(const char* desc, int useDeviceID,
 #else
         (void)XSNPRINTF(msg, sizeof(msg),
                 "%-24s%s " FLT_FMT_PREC2 " %s %s " FLT_FMT_PREC2 " %s, "
-                FLT_FMT_PREC2 " %s/" WOLFSSL_FIXED_TIME_UNIT,
+                FLT_FMT_PREC2 " %s/" CI_FIXED_TIME_UNIT,
                 desc, BENCH_DEVID_GET_NAME(useDeviceID),
                 FLT_FMT_PREC2_ARGS(5, 0, blocks), blockType,
                 word[0], FLT_FMT_PREC2_ARGS(5, 3, total), word[1],
                 FLT_FMT_PREC2_ARGS(8, 3, persec), blockType);
 #endif
 
-#ifdef WOLFSSL_ESPIDF
+#ifdef CI_ESPIDF
         SHOW_ESP_CYCLES(msg, sizeof(msg), countSz);
 
 /* implement other architecture cycle counters here */
@@ -2630,7 +2630,7 @@ static void bench_stats_sym_finish(const char* desc, int useDeviceID,
         printf("%sBenchmark %s failed: %d\n", err_prefix, desc, ret);
     }
 
-#ifndef WOLFSSL_SGX
+#ifndef CI_SGX
     XFFLUSH(stdout);
 #endif
 
@@ -2643,7 +2643,7 @@ static void bench_stats_sym_finish(const char* desc, int useDeviceID,
     (void)useDeviceID;
     (void)ret;
 
-#ifdef WOLFSSL_LINUXKM_USE_SAVE_VECTOR_REGISTERS
+#ifdef CI_LINUXKM_USE_SAVE_VECTOR_REGISTERS
     RESTORE_VECTOR_REGISTERS();
 #endif
 
@@ -2654,7 +2654,7 @@ static void bench_stats_sym_finish(const char* desc, int useDeviceID,
 #if defined(HAVE_ECC) || !defined(NO_RSA) || !defined(NO_DH) || \
     defined(HAVE_CURVE25519) || defined(HAVE_ED25519) || \
     defined(HAVE_CURVE448) || defined(HAVE_ED448) || \
-    defined(WOLFSSL_HAVE_KYBER) || defined(HAVE_DILITHIUM)
+    defined(CI_HAVE_KYBER) || defined(HAVE_DILITHIUM)
 static void bench_stats_asym_finish_ex(const char* algo, int strength,
     const char* desc, const char* desc_extra, int useDeviceID, int count,
     double start, int ret)
@@ -2681,7 +2681,7 @@ static void bench_stats_asym_finish_ex(const char* algo, int strength,
 #endif
 
 #ifdef GENERATE_MACHINE_PARSEABLE_REPORT
-    #ifdef WOLFSSL_ESPIDF
+    #ifdef CI_ESPIDF
         END_ESP_CYCLES
     #else
         END_INTEL_CYCLES
@@ -2722,17 +2722,17 @@ static void bench_stats_asym_finish_ex(const char* algo, int strength,
 #ifdef GENERATE_MACHINE_PARSEABLE_REPORT
     #ifdef HAVE_GET_CYCLES
             printf("%s", "\"asym\",Algorithm,key size,operation,ops/"
-                    WOLFSSL_FIXED_TIME_UNIT "ec,ops," WOLFSSL_FIXED_TIME_UNIT
+                    CI_FIXED_TIME_UNIT "ec,ops," CI_FIXED_TIME_UNIT
                     "ecs,cycles,cycles/op,");
     #else
             printf("%s", "\"asym\",Algorithm,key size,operation,ops/"
-                    WOLFSSL_FIXED_TIME_UNIT "ec,ops," WOLFSSL_FIXED_TIME_UNIT
+                    CI_FIXED_TIME_UNIT "ec,ops," CI_FIXED_TIME_UNIT
                     "ecs,");
     #endif
 #else
             printf("\n%sAsymmetric Ciphers:\n\n", info_prefix);
             printf("%sAlgorithm,key size,operation,ops/"
-                    WOLFSSL_FIXED_TIME_UNIT "ec,", info_prefix);
+                    CI_FIXED_TIME_UNIT "ec,", info_prefix);
 #endif
             printf("max duration,min duration,mean duration,sd,\n");
             asym_header_printed = 1;
@@ -2801,17 +2801,17 @@ static void bench_stats_asym_finish_ex(const char* algo, int strength,
 #ifdef GENERATE_MACHINE_PARSEABLE_REPORT
     #ifdef HAVE_GET_CYCLES
             printf("%s", "\"asym\",Algorithm,key size,operation,avg ms,ops/"
-                    WOLFSSL_FIXED_TIME_UNIT "ec,ops," WOLFSSL_FIXED_TIME_UNIT
+                    CI_FIXED_TIME_UNIT "ec,ops," CI_FIXED_TIME_UNIT
                     "ecs,cycles,cycles/op,");
     #else
             printf("%s", "\"asym\",Algorithm,key size,operation,avg ms,ops/"
-                    WOLFSSL_FIXED_TIME_UNIT "ec,ops," WOLFSSL_FIXED_TIME_UNIT
+                    CI_FIXED_TIME_UNIT "ec,ops," CI_FIXED_TIME_UNIT
                     "ecs,");
     #endif
 #else
             printf("\n%sAsymmetric Ciphers:\n\n", info_prefix);
             printf("%sAlgorithm,key size,operation,avg ms,ops/"
-                    WOLFSSL_FIXED_TIME_UNIT "ec,", info_prefix);
+                    CI_FIXED_TIME_UNIT "ec,", info_prefix);
 #endif
             printf("\n");
             asym_header_printed = 1;
@@ -2890,7 +2890,7 @@ static void bench_stats_asym_finish_ex(const char* algo, int strength,
                err_prefix, algo, desc, strength, ret);
     }
 
-#ifndef WOLFSSL_SGX
+#ifndef CI_SGX
     XFFLUSH(stdout);
 #endif
 
@@ -2903,7 +2903,7 @@ static void bench_stats_asym_finish_ex(const char* algo, int strength,
     (void)useDeviceID;
     (void)ret;
 
-#ifdef WOLFSSL_LINUXKM_USE_SAVE_VECTOR_REGISTERS
+#ifdef CI_LINUXKM_USE_SAVE_VECTOR_REGISTERS
     RESTORE_VECTOR_REGISTERS();
 #endif
 
@@ -2942,7 +2942,7 @@ static void* benchmarks_do(void* args)
 {
     long bench_buf_size;
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
 #ifndef WC_NO_ASYNC_THREADING
     ThreadData* threadData = (ThreadData*)args;
 
@@ -2954,11 +2954,11 @@ static void* benchmarks_do(void* args)
         printf("%sAsync device open failed\n%sRunning without async\n",
                err_prefix, err_prefix);
     }
-#endif /* WOLFSSL_ASYNC_CRYPT */
+#endif /* CI_ASYNC_CRYPT */
 
     (void)args;
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     if (wolfEventQueue_Init(&eventQueue) != 0) {
         printf("%sAsync event queue init failure!\n", err_prefix);
     }
@@ -3007,7 +3007,7 @@ static void* benchmarks_do(void* args)
     if (bench_buf_size % 16)
         bench_buf_size += 16 - (bench_buf_size % 16);
 
-#ifdef WOLFSSL_AFALG_XILINX_AES
+#ifdef CI_AFALG_XILINX_AES
     bench_plain = (byte*)aligned_alloc(64, (size_t)bench_buf_size + 16);
     bench_cipher = (byte*)aligned_alloc(64, (size_t)bench_buf_size + 16);
 #else
@@ -3120,7 +3120,7 @@ static void* benchmarks_do(void* args)
     }
 #endif
 
-#if defined(WOLFSSL_ASYNC_CRYPT) || defined(HAVE_INTEL_QA_SYNC)
+#if defined(CI_ASYNC_CRYPT) || defined(HAVE_INTEL_QA_SYNC)
     bench_key = (byte*)XMALLOC(sizeof(bench_key_buf),
                                HEAP_HINT, DYNAMIC_TYPE_WOLF_BIGINT);
     bench_iv = (byte*)XMALLOC(sizeof(bench_iv_buf),
@@ -3166,9 +3166,9 @@ static void* benchmarks_do(void* args)
     #ifndef NO_SW_BENCH
         bench_aes_aad_options_wrap(bench_aesgcm, 0);
     #endif
-    #if ((defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_3DES)) || \
+    #if ((defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_3DES)) || \
          defined(HAVE_INTEL_QA_SYNC) || defined(HAVE_CAVIUM_OCTEON_SYNC) || \
-         defined(HAVE_RENESAS_SYNC)  || defined(WOLFSSL_CAAM)) && \
+         defined(HAVE_RENESAS_SYNC)  || defined(CI_CAAM)) && \
         !defined(NO_HW_BENCH)
         bench_aes_aad_options_wrap(bench_aesgcm, 1);
     #endif
@@ -3190,19 +3190,19 @@ static void* benchmarks_do(void* args)
     #endif
     }
 #endif
-#ifdef WOLFSSL_AES_XTS
+#ifdef CI_AES_XTS
     if (bench_all || (bench_cipher_algs & BENCH_AES_XTS))
         bench_aesxts();
 #endif
-#ifdef WOLFSSL_AES_CFB
+#ifdef CI_AES_CFB
     if (bench_all || (bench_cipher_algs & BENCH_AES_CFB))
         bench_aescfb();
 #endif
-#ifdef WOLFSSL_AES_OFB
+#ifdef CI_AES_OFB
     if (bench_all || (bench_cipher_algs & BENCH_AES_OFB))
         bench_aesofb();
 #endif
-#ifdef WOLFSSL_AES_COUNTER
+#ifdef CI_AES_COUNTER
     if (bench_all || (bench_cipher_algs & BENCH_AES_CTR)) {
         bench_aesctr(0);
     #ifdef BENCH_DEVID
@@ -3218,7 +3218,7 @@ static void* benchmarks_do(void* args)
     #endif
     }
 #endif
-#ifdef WOLFSSL_AES_SIV
+#ifdef CI_AES_SIV
     if (bench_all || (bench_cipher_algs & BENCH_AES_SIV))
         bench_aessiv();
 #endif
@@ -3228,15 +3228,15 @@ static void* benchmarks_do(void* args)
     if (bench_all || (bench_cipher_algs & BENCH_CAMELLIA))
         bench_camellia();
 #endif
-#ifdef WOLFSSL_SM4_CBC
+#ifdef CI_SM4_CBC
     if (bench_all || (bench_cipher_algs & BENCH_SM4_CBC))
         bench_sm4_cbc();
 #endif
-#ifdef WOLFSSL_SM4_GCM
+#ifdef CI_SM4_GCM
     if (bench_all || (bench_cipher_algs & BENCH_SM4_GCM))
         bench_sm4_gcm();
 #endif
-#ifdef WOLFSSL_SM4_CCM
+#ifdef CI_SM4_CCM
     if (bench_all || (bench_cipher_algs & BENCH_SM4_CCM))
         bench_sm4_ccm();
 #endif
@@ -3292,7 +3292,7 @@ static void* benchmarks_do(void* args)
     #endif
     }
 #endif
-#ifdef WOLFSSL_SHA224
+#ifdef CI_SHA224
     if (bench_all || (bench_digest_algs & BENCH_SHA224)) {
     #ifndef NO_SW_BENCH
         bench_sha224(0);
@@ -3312,7 +3312,7 @@ static void* benchmarks_do(void* args)
     #endif
     }
 #endif
-#ifdef WOLFSSL_SHA384
+#ifdef CI_SHA384
     if (bench_all || (bench_digest_algs & BENCH_SHA384)) {
     #ifndef NO_SW_BENCH
         bench_sha384(0);
@@ -3322,7 +3322,7 @@ static void* benchmarks_do(void* args)
     #endif
     }
 #endif
-#ifdef WOLFSSL_SHA512
+#ifdef CI_SHA512
     if (bench_all || (bench_digest_algs & BENCH_SHA512)) {
     #ifndef NO_SW_BENCH
         bench_sha512(0);
@@ -3332,7 +3332,7 @@ static void* benchmarks_do(void* args)
     #endif
     }
 
-#if !defined(WOLFSSL_NOSHA512_224) && \
+#if !defined(CI_NOSHA512_224) && \
    (!defined(HAVE_FIPS) || FIPS_VERSION_GE(5, 3)) && !defined(HAVE_SELFTEST)
     if (bench_all || (bench_digest_algs & BENCH_SHA512)) {
     #ifndef NO_SW_BENCH
@@ -3342,9 +3342,9 @@ static void* benchmarks_do(void* args)
         bench_sha512_224(1);
     #endif
     }
-#endif /* WOLFSSL_NOSHA512_224 */
+#endif /* CI_NOSHA512_224 */
 
-#if !defined(WOLFSSL_NOSHA512_256) && \
+#if !defined(CI_NOSHA512_256) && \
    (!defined(HAVE_FIPS) || FIPS_VERSION_GE(5, 3)) && !defined(HAVE_SELFTEST)
     if (bench_all || (bench_digest_algs & BENCH_SHA512)) {
     #ifndef NO_SW_BENCH
@@ -3354,11 +3354,11 @@ static void* benchmarks_do(void* args)
         bench_sha512_256(1);
     #endif
     }
-#endif /* WOLFSSL_NOSHA512_256 */
-#endif /* WOLFSSL_SHA512 */
+#endif /* CI_NOSHA512_256 */
+#endif /* CI_SHA512 */
 
-#ifdef WOLFSSL_SHA3
-    #ifndef WOLFSSL_NOSHA3_224
+#ifdef CI_SHA3
+    #ifndef CI_NOSHA3_224
     if (bench_all || (bench_digest_algs & BENCH_SHA3_224)) {
     #ifndef NO_SW_BENCH
         bench_sha3_224(0);
@@ -3367,8 +3367,8 @@ static void* benchmarks_do(void* args)
         bench_sha3_224(1);
     #endif
     }
-    #endif /* WOLFSSL_NOSHA3_224 */
-    #ifndef WOLFSSL_NOSHA3_256
+    #endif /* CI_NOSHA3_224 */
+    #ifndef CI_NOSHA3_256
     if (bench_all || (bench_digest_algs & BENCH_SHA3_256)) {
     #ifndef NO_SW_BENCH
         bench_sha3_256(0);
@@ -3377,8 +3377,8 @@ static void* benchmarks_do(void* args)
         bench_sha3_256(1);
     #endif
     }
-    #endif /* WOLFSSL_NOSHA3_256 */
-    #ifndef WOLFSSL_NOSHA3_384
+    #endif /* CI_NOSHA3_256 */
+    #ifndef CI_NOSHA3_384
     if (bench_all || (bench_digest_algs & BENCH_SHA3_384)) {
     #ifndef NO_SW_BENCH
         bench_sha3_384(0);
@@ -3387,8 +3387,8 @@ static void* benchmarks_do(void* args)
         bench_sha3_384(1);
     #endif
     }
-    #endif /* WOLFSSL_NOSHA3_384 */
-    #ifndef WOLFSSL_NOSHA3_512
+    #endif /* CI_NOSHA3_384 */
+    #ifndef CI_NOSHA3_512
     if (bench_all || (bench_digest_algs & BENCH_SHA3_512)) {
     #ifndef NO_SW_BENCH
         bench_sha3_512(0);
@@ -3397,8 +3397,8 @@ static void* benchmarks_do(void* args)
         bench_sha3_512(1);
     #endif
     }
-    #endif /* WOLFSSL_NOSHA3_512 */
-    #ifdef WOLFSSL_SHAKE128
+    #endif /* CI_NOSHA3_512 */
+    #ifdef CI_SHAKE128
     if (bench_all || (bench_digest_algs & BENCH_SHAKE128)) {
     #ifndef NO_SW_BENCH
         bench_shake128(0);
@@ -3407,8 +3407,8 @@ static void* benchmarks_do(void* args)
         bench_shake128(1);
     #endif
     }
-    #endif /* WOLFSSL_SHAKE128 */
-    #ifdef WOLFSSL_SHAKE256
+    #endif /* CI_SHAKE128 */
+    #ifdef CI_SHAKE256
     if (bench_all || (bench_digest_algs & BENCH_SHAKE256)) {
     #ifndef NO_SW_BENCH
         bench_shake256(0);
@@ -3417,9 +3417,9 @@ static void* benchmarks_do(void* args)
         bench_shake256(1);
     #endif
     }
-    #endif /* WOLFSSL_SHAKE256 */
+    #endif /* CI_SHAKE256 */
 #endif
-#ifdef WOLFSSL_SM3
+#ifdef CI_SM3
     if (bench_all || (bench_digest_algs & BENCH_SM3)) {
     #ifndef NO_SW_BENCH
         bench_sm3(0);
@@ -3429,7 +3429,7 @@ static void* benchmarks_do(void* args)
     #endif
     }
 #endif
-#ifdef WOLFSSL_RIPEMD
+#ifdef CI_RIPEMD
     if (bench_all || (bench_digest_algs & BENCH_RIPEMD))
         bench_ripemd();
 #endif
@@ -3441,7 +3441,7 @@ static void* benchmarks_do(void* args)
     if (bench_all || (bench_digest_algs & BENCH_BLAKE2S))
         bench_blake2s();
 #endif
-#ifdef WOLFSSL_CMAC
+#ifdef CI_CMAC
     if (bench_all || (bench_mac_algs & BENCH_CMAC)) {
         bench_cmac(0);
     #ifdef BENCH_DEVID
@@ -3471,7 +3471,7 @@ static void* benchmarks_do(void* args)
         #endif
         }
     #endif
-    #ifdef WOLFSSL_SHA224
+    #ifdef CI_SHA224
         if (bench_all || (bench_mac_algs & BENCH_HMAC_SHA224)) {
         #ifndef NO_SW_BENCH
             bench_hmac_sha224(0);
@@ -3491,7 +3491,7 @@ static void* benchmarks_do(void* args)
         #endif
         }
     #endif
-    #ifdef WOLFSSL_SHA384
+    #ifdef CI_SHA384
         if (bench_all || (bench_mac_algs & BENCH_HMAC_SHA384)) {
         #ifndef NO_SW_BENCH
             bench_hmac_sha384(0);
@@ -3501,7 +3501,7 @@ static void* benchmarks_do(void* args)
         #endif
         }
     #endif
-    #ifdef WOLFSSL_SHA512
+    #ifdef CI_SHA512
         if (bench_all || (bench_mac_algs & BENCH_HMAC_SHA512)) {
         #ifndef NO_SW_BENCH
             bench_hmac_sha512(0);
@@ -3517,7 +3517,7 @@ static void* benchmarks_do(void* args)
         }
     #endif
 #endif /* NO_HMAC */
-#ifdef WOLFSSL_SIPHASH
+#ifdef CI_SIPHASH
     if (bench_all || (bench_mac_algs & BENCH_SIPHASH)) {
         bench_siphash();
     }
@@ -3536,7 +3536,7 @@ static void* benchmarks_do(void* args)
 
 #ifndef NO_RSA
 #ifndef HAVE_RENESAS_SYNC
-    #ifdef WOLFSSL_KEY_GEN
+    #ifdef CI_KEY_GEN
         if (bench_all || (bench_asym_algs & BENCH_RSA_KEYGEN)) {
         #ifndef NO_SW_BENCH
             if (((word32)bench_asym_algs == 0xFFFFFFFFU) ||
@@ -3566,7 +3566,7 @@ static void* benchmarks_do(void* args)
     #endif
     }
 
-    #ifdef WOLFSSL_KEY_GEN
+    #ifdef CI_KEY_GEN
     if (bench_asym_algs & BENCH_RSA_SZ) {
     #ifndef NO_SW_BENCH
         bench_rsa_key(0, bench_size);
@@ -3590,19 +3590,19 @@ static void* benchmarks_do(void* args)
     }
 #endif
 
-#ifdef WOLFSSL_HAVE_KYBER
+#ifdef CI_HAVE_KYBER
     if (bench_all || (bench_pq_asym_algs & BENCH_KYBER)) {
-    #ifdef WOLFSSL_KYBER512
+    #ifdef CI_KYBER512
         if (bench_all || (bench_pq_asym_algs & BENCH_KYBER512)) {
             bench_kyber(KYBER512);
         }
     #endif
-    #ifdef WOLFSSL_KYBER768
+    #ifdef CI_KYBER768
         if (bench_all || (bench_pq_asym_algs & BENCH_KYBER768)) {
             bench_kyber(KYBER768);
         }
     #endif
-    #ifdef WOLFSSL_KYBER1024
+    #ifdef CI_KYBER1024
         if (bench_all || (bench_pq_asym_algs & BENCH_KYBER1024)) {
             bench_kyber(KYBER1024);
         }
@@ -3610,13 +3610,13 @@ static void* benchmarks_do(void* args)
     }
 #endif
 
-#if defined(WOLFSSL_HAVE_LMS) && !defined(WOLFSSL_LMS_VERIFY_ONLY)
+#if defined(CI_HAVE_LMS) && !defined(CI_LMS_VERIFY_ONLY)
     if (bench_all || (bench_pq_hash_sig_algs & BENCH_LMS_HSS)) {
         bench_lms();
     }
-#endif /* if defined(WOLFSSL_HAVE_LMS) && !defined(WOLFSSL_LMS_VERIFY_ONLY) */
+#endif /* if defined(CI_HAVE_LMS) && !defined(CI_LMS_VERIFY_ONLY) */
 
-#if defined(WOLFSSL_HAVE_XMSS) && !defined(WOLFSSL_XMSS_VERIFY_ONLY)
+#if defined(CI_HAVE_XMSS) && !defined(CI_XMSS_VERIFY_ONLY)
     if (bench_all) {
         bench_pq_hash_sig_algs |= BENCH_XMSS_XMSSMT;
     }
@@ -3625,22 +3625,22 @@ static void* benchmarks_do(void* args)
         bench_xmss(WC_HASH_TYPE_SHA256);
     }
 #endif
-#ifdef WOLFSSL_SHA512
+#ifdef CI_SHA512
     if (bench_pq_hash_sig_algs & BENCH_XMSS_XMSSMT_SHA512) {
         bench_xmss(WC_HASH_TYPE_SHA512);
     }
 #endif
-#ifdef WOLFSSL_SHAKE128
+#ifdef CI_SHAKE128
     if (bench_pq_hash_sig_algs & BENCH_XMSS_XMSSMT_SHAKE128) {
         bench_xmss(WC_HASH_TYPE_SHAKE128);
     }
 #endif
-#ifdef WOLFSSL_SHAKE256
+#ifdef CI_SHAKE256
     if (bench_pq_hash_sig_algs & BENCH_XMSS_XMSSMT_SHAKE256) {
         bench_xmss(WC_HASH_TYPE_SHAKE256);
     }
 #endif
-#endif /* if defined(WOLFSSL_HAVE_XMSS) && !defined(WOLFSSL_XMSS_VERIFY_ONLY) */
+#endif /* if defined(CI_HAVE_XMSS) && !defined(CI_XMSS_VERIFY_ONLY) */
 
 #ifdef HAVE_ECC
     if (bench_all || (bench_asym_algs & BENCH_ECC_MAKEKEY) ||
@@ -3705,7 +3705,7 @@ static void* benchmarks_do(void* args)
         }
     }
 #endif
-#ifdef WOLFSSL_SM2
+#ifdef CI_SM2
     if (bench_all || (bench_asym_algs & BENCH_SM2)) {
         bench_sm2(0);
     }
@@ -3797,15 +3797,15 @@ static void* benchmarks_do(void* args)
         bench_falconKeySign(5);
 #endif
 #ifdef HAVE_DILITHIUM
-#ifndef WOLFSSL_NO_ML_DSA_44
+#ifndef CI_NO_ML_DSA_44
     if (bench_all || (bench_pq_asym_algs & BENCH_DILITHIUM_LEVEL2_SIGN))
         bench_dilithiumKeySign(2);
 #endif
-#ifndef WOLFSSL_NO_ML_DSA_65
+#ifndef CI_NO_ML_DSA_65
     if (bench_all || (bench_pq_asym_algs & BENCH_DILITHIUM_LEVEL3_SIGN))
         bench_dilithiumKeySign(3);
 #endif
-#ifndef WOLFSSL_NO_ML_DSA_87
+#ifndef CI_NO_ML_DSA_87
     if (bench_all || (bench_pq_asym_algs & BENCH_DILITHIUM_LEVEL5_SIGN))
         bench_dilithiumKeySign(5);
 #endif
@@ -3829,7 +3829,7 @@ exit:
     /* free benchmark buffers */
     XFREE(bench_plain, HEAP_HINT, DYNAMIC_TYPE_WOLF_BIGINT);
     XFREE(bench_cipher, HEAP_HINT, DYNAMIC_TYPE_WOLF_BIGINT);
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     XFREE(bench_key, HEAP_HINT, DYNAMIC_TYPE_WOLF_BIGINT);
     XFREE(bench_iv, HEAP_HINT, DYNAMIC_TYPE_WOLF_BIGINT);
 #endif
@@ -3860,14 +3860,14 @@ int benchmark_init(void)
 
     benchmark_static_init(0);
 
-#ifdef WOLFSSL_STATIC_MEMORY
+#ifdef CI_STATIC_MEMORY
     ret = wc_LoadStaticMemory(&HEAP_HINT, gBenchMemory,
                               sizeof(gBenchMemory), WOLFMEM_GENERAL, 1);
 
     if (ret != 0) {
         printf("%sunable to load static memory %d\n", err_prefix, ret);
     }
-#endif /* WOLFSSL_STATIC_MEMORY */
+#endif /* CI_STATIC_MEMORY */
 
     if ((ret = wolfCrypt_Init()) != 0) {
         printf("%swolfCrypt_Init failed %d\n", err_prefix, ret);
@@ -3878,7 +3878,7 @@ int benchmark_init(void)
     printf("Math: %s\n", wc_GetMathInfo());
 #endif
 
-#ifdef WOLFSSL_SECO_CAAM
+#ifdef CI_SECO_CAAM
     if (wc_SECO_OpenHSM(SECO_KEY_STORE_ID,
             SECO_BENCHMARK_NONCE, SECO_MAX_UPDATES, CAAM_KEYSTORE_CREATE)
             != 0) {
@@ -3894,8 +3894,8 @@ int benchmark_init(void)
 
     bench_stats_init();
 
-#if defined(DEBUG_WOLFSSL) && !defined(HAVE_VALGRIND)
-    wolfSSL_Debugging_ON();
+#if defined(DEBUG_CI) && !defined(HAVE_VALGRIND)
+    cI_Debugging_ON();
 #endif
 
     printf("%swolfCrypt Benchmark (block bytes %d, min " FLT_FMT_PREC " sec each)\n",
@@ -3943,7 +3943,7 @@ int benchmark_free(void)
 #endif
 #endif
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     /* free event queue */
     wolfEventQueue_Free(&eventQueue);
 
@@ -3958,7 +3958,7 @@ int benchmark_free(void)
     }
 #endif
 
-#ifdef WOLFSSL_SECO_CAAM
+#ifdef CI_SECO_CAAM
     if (wc_SECO_CloseHSM() != 0) {
         printf("%sError closing down the key store\n", err_prefix);
     }
@@ -3972,8 +3972,8 @@ int benchmark_free(void)
 }
 
 
-#if defined(WC_ENABLE_BENCH_THREADING) && !defined(WOLFSSL_ASYNC_CRYPT)
-static THREAD_RETURN WOLFSSL_THREAD run_bench(void* args)
+#if defined(WC_ENABLE_BENCH_THREADING) && !defined(CI_ASYNC_CRYPT)
+static THREAD_RETURN CI_THREAD run_bench(void* args)
 {
     benchmark_test(args);
 
@@ -4011,7 +4011,7 @@ static int benchmark_test_threaded(void* args)
 
 /* so embedded projects can pull in tests on their own */
 #ifdef HAVE_STACK_SIZE
-THREAD_RETURN WOLFSSL_THREAD benchmark_test(void* args)
+THREAD_RETURN CI_THREAD benchmark_test(void* args)
 #else
 int benchmark_test(void *args)
 #endif
@@ -4028,13 +4028,13 @@ int benchmark_test(void *args)
     if (ret != 0)
         EXIT_TEST(ret);
 
-#if defined(WOLFSSL_ASYNC_CRYPT) && !defined(WC_NO_ASYNC_THREADING)
+#if defined(CI_ASYNC_CRYPT) && !defined(WC_NO_ASYNC_THREADING)
 {
-    /* See the documentation when turning on WOLFSSL_ASYNC_CRYPT
+    /* See the documentation when turning on CI_ASYNC_CRYPT
     **
     ** Chapter Two, Build Options:
     **
-    ** https://www.wolfssl.com/documentation/manuals/wolfssl/wolfSSL-Manual.pdf
+    ** https://www.ci.com/documentation/manuals/ci/cI-Manual.pdf
     **
     ** asynchronous cryptography using hardware based adapters such as
     ** the Intel QuickAssist or Marvell (Cavium) Nitrox V.
@@ -4284,7 +4284,7 @@ exit:
 
 void bench_aescbc(int useDeviceID)
 {
-#ifdef WOLFSSL_AES_128
+#ifdef CI_AES_128
 #ifdef HAVE_RENESAS_SYNC
     bench_aescbc_internal(useDeviceID, bench_key1, 16, bench_iv,
                  "AES-128-CBC-enc", "AES-128-CBC-dec");
@@ -4293,11 +4293,11 @@ void bench_aescbc(int useDeviceID)
                  "AES-128-CBC-enc", "AES-128-CBC-dec");
 #endif
 #endif
-#ifdef WOLFSSL_AES_192
+#ifdef CI_AES_192
     bench_aescbc_internal(useDeviceID, bench_key, 24, bench_iv,
                  "AES-192-CBC-enc", "AES-192-CBC-dec");
 #endif
-#ifdef WOLFSSL_AES_256
+#ifdef CI_AES_256
 #ifdef HAVE_RENESAS_SYNC
     bench_aescbc_internal(useDeviceID, bench_key2, 32, bench_iv,
                  "AES-256-CBC-enc", "AES-256-CBC-dec");
@@ -4472,7 +4472,7 @@ exit:
     WC_FREE_VAR(bench_tag, HEAP_HINT);
 }
 
-#ifdef WOLFSSL_AESGCM_STREAM
+#ifdef CI_AESGCM_STREAM
 static void bench_aesgcm_stream_internal(int useDeviceID,
     const byte* key, word32 keySz, const byte* iv,  word32 ivSz,
     const char* encLabel, const char* decLabel)
@@ -4650,9 +4650,9 @@ exit:
 void bench_aesgcm(int useDeviceID)
 {
 #define AES_GCM_STRING(n, dir)  AES_AAD_STRING("AES-" #n "-GCM-" #dir)
-#if defined(WOLFSSL_AES_128) && !defined(WOLFSSL_AFALG_XILINX_AES) \
-        && !defined(WOLFSSL_XILINX_CRYPT)                          \
-        ||  defined(WOLFSSL_XILINX_CRYPT_VERSAL)
+#if defined(CI_AES_128) && !defined(CI_AFALG_XILINX_AES) \
+        && !defined(CI_XILINX_CRYPT)                          \
+        ||  defined(CI_XILINX_CRYPT_VERSAL)
 #ifdef HAVE_RENESAS_SYNC
     bench_aesgcm_internal(useDeviceID, bench_key1, 16, bench_iv, 12,
                           AES_GCM_STRING(128, enc), AES_GCM_STRING(128, dec));
@@ -4661,12 +4661,12 @@ void bench_aesgcm(int useDeviceID)
                           AES_GCM_STRING(128, enc), AES_GCM_STRING(128, dec));
 #endif
 #endif
-#if defined(WOLFSSL_AES_192) && !defined(WOLFSSL_AFALG_XILINX_AES) \
-        && !defined(WOLFSSL_XILINX_CRYPT)
+#if defined(CI_AES_192) && !defined(CI_AFALG_XILINX_AES) \
+        && !defined(CI_XILINX_CRYPT)
     bench_aesgcm_internal(useDeviceID, bench_key, 24, bench_iv, 12,
                           AES_GCM_STRING(192, enc), AES_GCM_STRING(192, dec));
 #endif
-#ifdef WOLFSSL_AES_256
+#ifdef CI_AES_256
 #ifdef HAVE_RENESAS_SYNC
     bench_aesgcm_internal(useDeviceID, bench_key2, 32, bench_iv, 12,
                           AES_GCM_STRING(256, enc), AES_GCM_STRING(256, dec));
@@ -4675,25 +4675,25 @@ void bench_aesgcm(int useDeviceID)
                           AES_GCM_STRING(256, enc), AES_GCM_STRING(256, dec));
 #endif
 #endif
-#ifdef WOLFSSL_AESGCM_STREAM
+#ifdef CI_AESGCM_STREAM
 #undef AES_GCM_STRING
 #define AES_GCM_STRING(n, dir)  AES_AAD_STRING("AES-" #n "-GCM-STREAM-" #dir)
-#if defined(WOLFSSL_AES_128) && !defined(WOLFSSL_AFALG_XILINX_AES) \
-        && !defined(WOLFSSL_XILINX_CRYPT)                          \
-        ||  defined(WOLFSSL_XILINX_CRYPT_VERSAL)
+#if defined(CI_AES_128) && !defined(CI_AFALG_XILINX_AES) \
+        && !defined(CI_XILINX_CRYPT)                          \
+        ||  defined(CI_XILINX_CRYPT_VERSAL)
     bench_aesgcm_stream_internal(useDeviceID, bench_key, 16, bench_iv, 12,
         AES_GCM_STRING(128, enc), AES_GCM_STRING(128, dec));
 #endif
-#if defined(WOLFSSL_AES_192) && !defined(WOLFSSL_AFALG_XILINX_AES) \
-        && !defined(WOLFSSL_XILINX_CRYPT)
+#if defined(CI_AES_192) && !defined(CI_AFALG_XILINX_AES) \
+        && !defined(CI_XILINX_CRYPT)
     bench_aesgcm_stream_internal(useDeviceID, bench_key, 24, bench_iv, 12,
         AES_GCM_STRING(192, enc), AES_GCM_STRING(192, dec));
 #endif
-#ifdef WOLFSSL_AES_256
+#ifdef CI_AES_256
     bench_aesgcm_stream_internal(useDeviceID, bench_key, 32, bench_iv, 12,
         AES_GCM_STRING(256, enc), AES_GCM_STRING(256, dec));
 #endif
-#endif /* WOLFSSL_AESGCM_STREAM */
+#endif /* CI_AESGCM_STREAM */
 #undef AES_GCM_STRING
 }
 
@@ -4897,22 +4897,22 @@ exit:
 
 void bench_aesecb(int useDeviceID)
 {
-#ifdef WOLFSSL_AES_128
+#ifdef CI_AES_128
     bench_aesecb_internal(useDeviceID, bench_key, 16,
                  "AES-128-ECB-enc", "AES-128-ECB-dec");
 #endif
-#ifdef WOLFSSL_AES_192
+#ifdef CI_AES_192
     bench_aesecb_internal(useDeviceID, bench_key, 24,
                  "AES-192-ECB-enc", "AES-192-ECB-dec");
 #endif
-#ifdef WOLFSSL_AES_256
+#ifdef CI_AES_256
     bench_aesecb_internal(useDeviceID, bench_key, 32,
                  "AES-256-ECB-enc", "AES-256-ECB-dec");
 #endif
 }
 #endif /* HAVE_AES_ECB */
 
-#ifdef WOLFSSL_AES_CFB
+#ifdef CI_AES_CFB
 static void bench_aescfb_internal(const byte* key,
                                   word32 keySz, const byte* iv,
                                   const char* label)
@@ -4964,20 +4964,20 @@ out:
 
 void bench_aescfb(void)
 {
-#ifdef WOLFSSL_AES_128
+#ifdef CI_AES_128
     bench_aescfb_internal(bench_key, 16, bench_iv, "AES-128-CFB");
 #endif
-#ifdef WOLFSSL_AES_192
+#ifdef CI_AES_192
     bench_aescfb_internal(bench_key, 24, bench_iv, "AES-192-CFB");
 #endif
-#ifdef WOLFSSL_AES_256
+#ifdef CI_AES_256
     bench_aescfb_internal(bench_key, 32, bench_iv, "AES-256-CFB");
 #endif
 }
-#endif /* WOLFSSL_AES_CFB */
+#endif /* CI_AES_CFB */
 
 
-#ifdef WOLFSSL_AES_OFB
+#ifdef CI_AES_OFB
 static void bench_aesofb_internal(const byte* key,
                                   word32 keySz, const byte* iv,
                                   const char* label)
@@ -5026,20 +5026,20 @@ static void bench_aesofb_internal(const byte* key,
 
 void bench_aesofb(void)
 {
-#ifdef WOLFSSL_AES_128
+#ifdef CI_AES_128
     bench_aesofb_internal(bench_key, 16, bench_iv, "AES-128-OFB");
 #endif
-#ifdef WOLFSSL_AES_192
+#ifdef CI_AES_192
     bench_aesofb_internal(bench_key, 24, bench_iv, "AES-192-OFB");
 #endif
-#ifdef WOLFSSL_AES_256
+#ifdef CI_AES_256
     bench_aesofb_internal(bench_key, 32, bench_iv, "AES-256-OFB");
 #endif
 }
-#endif /* WOLFSSL_AES_CFB */
+#endif /* CI_AES_CFB */
 
 
-#ifdef WOLFSSL_AES_XTS
+#ifdef CI_AES_XTS
 void bench_aesxts(void)
 {
     WC_DECLARE_VAR(aes, XtsAes, 1, HEAP_HINT);
@@ -5128,10 +5128,10 @@ exit:
     wc_AesXtsFree(aes);
     WC_FREE_VAR(aes, HEAP_HINT);
 }
-#endif /* WOLFSSL_AES_XTS */
+#endif /* CI_AES_XTS */
 
 
-#ifdef WOLFSSL_AES_COUNTER
+#ifdef CI_AES_COUNTER
 static void bench_aesctr_internal(const byte* key, word32 keySz,
                                   const byte* iv,  const char* label,
                                   int useDeviceID)
@@ -5178,17 +5178,17 @@ static void bench_aesctr_internal(const byte* key, word32 keySz,
 
 void bench_aesctr(int useDeviceID)
 {
-#ifdef WOLFSSL_AES_128
+#ifdef CI_AES_128
     bench_aesctr_internal(bench_key, 16, bench_iv, "AES-128-CTR", useDeviceID);
 #endif
-#ifdef WOLFSSL_AES_192
+#ifdef CI_AES_192
     bench_aesctr_internal(bench_key, 24, bench_iv, "AES-192-CTR", useDeviceID);
 #endif
-#ifdef WOLFSSL_AES_256
+#ifdef CI_AES_256
     bench_aesctr_internal(bench_key, 32, bench_iv, "AES-256-CTR", useDeviceID);
 #endif
 }
-#endif /* WOLFSSL_AES_COUNTER */
+#endif /* CI_AES_COUNTER */
 
 
 #ifdef HAVE_AESCCM
@@ -5287,7 +5287,7 @@ void bench_aesccm(int useDeviceID)
 #endif /* HAVE_AESCCM */
 
 
-#ifdef WOLFSSL_AES_SIV
+#ifdef CI_AES_SIV
 static void bench_aessiv_internal(const byte* key, word32 keySz, const char*
                                   encLabel, const char* decLabel)
 {
@@ -5357,7 +5357,7 @@ void bench_aessiv(void)
     bench_aessiv_internal(bench_key, 48, "AES-384-SIV-enc", "AES-384-SIV-dec");
     bench_aessiv_internal(bench_key, 64, "AES-512-SIV-enc", "AES-512-SIV-dec");
 }
-#endif /* WOLFSSL_AES_SIV */
+#endif /* CI_AES_SIV */
 #endif /* !NO_AES */
 
 
@@ -5466,7 +5466,7 @@ void bench_camellia(void)
 }
 #endif
 
-#ifdef WOLFSSL_SM4_CBC
+#ifdef CI_SM4_CBC
 void bench_sm4_cbc(void)
 {
     wc_Sm4 sm4;
@@ -5535,7 +5535,7 @@ void bench_sm4_cbc(void)
 }
 #endif
 
-#ifdef WOLFSSL_SM4_GCM
+#ifdef CI_SM4_GCM
 void bench_sm4_gcm(void)
 {
     wc_Sm4 sm4;
@@ -5614,7 +5614,7 @@ exit:
 }
 #endif
 
-#ifdef WOLFSSL_SM4_CCM
+#ifdef CI_SM4_CCM
 void bench_sm4_ccm(void)
 {
     wc_Sm4 enc;
@@ -5973,7 +5973,7 @@ void bench_md5(int useDeviceID)
                 printf("InitMd5_ex failed, ret = %d\n", ret);
                 goto exit;
             }
-        #ifdef WOLFSSL_PIC32MZ_HASH
+        #ifdef CI_PIC32MZ_HASH
             wc_Md5SizeSet(hash[i], numBlocks * bench_size);
         #endif
         }
@@ -6050,7 +6050,7 @@ exit_md5:
 
 exit:
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     if (WC_ARRAY_OK(hash)) {
         for (i = 0; i < BENCH_MAX_PENDING; i++) {
             wc_Md5Free(hash[i]);
@@ -6089,7 +6089,7 @@ void bench_sha(int useDeviceID)
                 printf("InitSha failed, ret = %d\n", ret);
                 goto exit;
             }
-        #ifdef WOLFSSL_PIC32MZ_HASH
+        #ifdef CI_PIC32MZ_HASH
             wc_ShaSizeSet(hash[i], numBlocks * bench_size);
         #endif
         }
@@ -6178,7 +6178,7 @@ exit:
 #endif /* NO_SHA */
 
 
-#ifdef WOLFSSL_SHA224
+#ifdef CI_SHA224
 void bench_sha224(int useDeviceID)
 {
     WC_DECLARE_ARRAY(hash, wc_Sha224, BENCH_MAX_PENDING,
@@ -6313,7 +6313,7 @@ void bench_sha256(int useDeviceID)
                 printf("InitSha256_ex failed, ret = %d\n", ret);
                 goto exit;
             }
-        #ifdef WOLFSSL_PIC32MZ_HASH
+        #ifdef CI_PIC32MZ_HASH
             wc_Sha256SizeSet(hash[i], numBlocks * bench_size);
         #endif
         }
@@ -6399,7 +6399,7 @@ exit:
 }
 #endif
 
-#ifdef WOLFSSL_SHA384
+#ifdef CI_SHA384
 void bench_sha384(int useDeviceID)
 {
     WC_DECLARE_ARRAY(hash, wc_Sha384, BENCH_MAX_PENDING,
@@ -6509,7 +6509,7 @@ exit:
 }
 #endif
 
-#ifdef WOLFSSL_SHA512
+#ifdef CI_SHA512
 void bench_sha512(int useDeviceID)
 {
     WC_DECLARE_ARRAY(hash, wc_Sha512, BENCH_MAX_PENDING,
@@ -6618,7 +6618,7 @@ exit:
     WC_FREE_ARRAY(digest, BENCH_MAX_PENDING, HEAP_HINT);
 }
 
-#if !defined(WOLFSSL_NOSHA512_224) && \
+#if !defined(CI_NOSHA512_224) && \
    (!defined(HAVE_FIPS) || FIPS_VERSION_GE(5, 3)) && !defined(HAVE_SELFTEST)
 void bench_sha512_224(int useDeviceID)
 {
@@ -6727,9 +6727,9 @@ exit:
     }
     WC_FREE_ARRAY(digest, BENCH_MAX_PENDING, HEAP_HINT);
 }
-#endif /* WOLFSSL_NOSHA512_224 && !FIPS ... */
+#endif /* CI_NOSHA512_224 && !FIPS ... */
 
-#if !defined(WOLFSSL_NOSHA512_256) && \
+#if !defined(CI_NOSHA512_256) && \
    (!defined(HAVE_FIPS) || FIPS_VERSION_GE(5, 3)) && !defined(HAVE_SELFTEST)
 void bench_sha512_256(int useDeviceID)
 {
@@ -6838,13 +6838,13 @@ exit:
     }
     WC_FREE_ARRAY(digest, BENCH_MAX_PENDING, HEAP_HINT);
 }
-#endif /* WOLFSSL_NOSHA512_256 && !FIPS ... */
+#endif /* CI_NOSHA512_256 && !FIPS ... */
 
-#endif /* WOLFSSL_SHA512 */
+#endif /* CI_SHA512 */
 
 
-#ifdef WOLFSSL_SHA3
-#ifndef WOLFSSL_NOSHA3_224
+#ifdef CI_SHA3
+#ifndef CI_NOSHA3_224
 void bench_sha3_224(int useDeviceID)
 {
     WC_DECLARE_ARRAY(hash, wc_Sha3, BENCH_MAX_PENDING,
@@ -6952,9 +6952,9 @@ exit:
     }
     WC_FREE_ARRAY(digest, BENCH_MAX_PENDING, HEAP_HINT);
 }
-#endif /* WOLFSSL_NOSHA3_224 */
+#endif /* CI_NOSHA3_224 */
 
-#ifndef WOLFSSL_NOSHA3_256
+#ifndef CI_NOSHA3_256
 void bench_sha3_256(int useDeviceID)
 {
     WC_DECLARE_ARRAY(hash, wc_Sha3, BENCH_MAX_PENDING,
@@ -7062,9 +7062,9 @@ exit:
     }
     WC_FREE_ARRAY(digest, BENCH_MAX_PENDING, HEAP_HINT);
 }
-#endif /* WOLFSSL_NOSHA3_256 */
+#endif /* CI_NOSHA3_256 */
 
-#ifndef WOLFSSL_NOSHA3_384
+#ifndef CI_NOSHA3_384
 void bench_sha3_384(int useDeviceID)
 {
     WC_DECLARE_ARRAY(hash, wc_Sha3, BENCH_MAX_PENDING,
@@ -7172,9 +7172,9 @@ exit:
     }
     WC_FREE_ARRAY(digest, BENCH_MAX_PENDING, HEAP_HINT);
 }
-#endif /* WOLFSSL_NOSHA3_384 */
+#endif /* CI_NOSHA3_384 */
 
-#ifndef WOLFSSL_NOSHA3_512
+#ifndef CI_NOSHA3_512
 void bench_sha3_512(int useDeviceID)
 {
     WC_DECLARE_ARRAY(hash, wc_Sha3, BENCH_MAX_PENDING,
@@ -7282,9 +7282,9 @@ exit:
     }
     WC_FREE_ARRAY(digest, BENCH_MAX_PENDING, HEAP_HINT);
 }
-#endif /* WOLFSSL_NOSHA3_512 */
+#endif /* CI_NOSHA3_512 */
 
-#ifdef WOLFSSL_SHAKE128
+#ifdef CI_SHAKE128
 void bench_shake128(int useDeviceID)
 {
     WC_DECLARE_ARRAY(hash, wc_Shake, BENCH_MAX_PENDING,
@@ -7394,9 +7394,9 @@ exit:
     }
     WC_FREE_ARRAY(digest, BENCH_MAX_PENDING, HEAP_HINT);
 }
-#endif /* WOLFSSL_SHAKE128 */
+#endif /* CI_SHAKE128 */
 
-#ifdef WOLFSSL_SHAKE256
+#ifdef CI_SHAKE256
 void bench_shake256(int useDeviceID)
 {
     WC_DECLARE_ARRAY(hash, wc_Shake, BENCH_MAX_PENDING,
@@ -7506,10 +7506,10 @@ exit:
     }
     WC_FREE_ARRAY(digest, BENCH_MAX_PENDING, HEAP_HINT);
 }
-#endif /* WOLFSSL_SHAKE256 */
+#endif /* CI_SHAKE256 */
 #endif
 
-#ifdef WOLFSSL_SM3
+#ifdef CI_SM3
 void bench_sm3(int useDeviceID)
 {
     WC_DECLARE_ARRAY(hash, wc_Sm3, BENCH_MAX_PENDING,
@@ -7617,7 +7617,7 @@ exit:
 #endif
 
 
-#ifdef WOLFSSL_RIPEMD
+#ifdef CI_RIPEMD
 void bench_ripemd(void)
 {
     RipeMd hash;
@@ -7841,7 +7841,7 @@ void bench_blake2s(void)
 #endif
 
 
-#ifdef WOLFSSL_CMAC
+#ifdef CI_CMAC
 
 static void bench_cmac_helper(word32 keySz, const char* outMsg, int useDeviceID)
 {
@@ -7851,7 +7851,7 @@ static void bench_cmac_helper(word32 keySz, const char* outMsg, int useDeviceID)
     double  start;
     int     ret, i, count;
     DECLARE_MULTI_VALUE_STATS_VARS()
-#ifdef WOLFSSL_SECO_CAAM
+#ifdef CI_SECO_CAAM
     unsigned int keyID;
     int keyGroup = 1; /* group one was chosen arbitrarily */
     int keyInfo = CAAM_KEY_TRANSIENT;
@@ -7883,7 +7883,7 @@ static void bench_cmac_helper(word32 keySz, const char* outMsg, int useDeviceID)
             printf("InitCmac failed, ret = %d\n", ret);
             return;
         }
-    #ifdef WOLFSSL_SECO_CAAM
+    #ifdef CI_SECO_CAAM
         if (useDeviceID) {
             wc_SECO_CMACSetKeyID(&cmac, keyID);
         }
@@ -7918,15 +7918,15 @@ static void bench_cmac_helper(word32 keySz, const char* outMsg, int useDeviceID)
 
 void bench_cmac(int useDeviceID)
 {
-#ifdef WOLFSSL_AES_128
+#ifdef CI_AES_128
     bench_cmac_helper(16, "AES-128-CMAC", useDeviceID);
 #endif
-#ifdef WOLFSSL_AES_256
+#ifdef CI_AES_256
     bench_cmac_helper(32, "AES-256-CMAC", useDeviceID);
 #endif
 
 }
-#endif /* WOLFSSL_CMAC */
+#endif /* CI_CMAC */
 
 #ifdef HAVE_SCRYPT
 
@@ -7975,7 +7975,7 @@ static void bench_hmac(int useDeviceID, int type, int digestSz,
     double start;
     int    ret = 0, i, count = 0, times, pending = 0;
     DECLARE_MULTI_VALUE_STATS_VARS()
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     WC_DECLARE_ARRAY(digest, byte, BENCH_MAX_PENDING,
                      WC_MAX_DIGEST_SIZE, HEAP_HINT);
     WC_ALLOC_ARRAY(digest, byte, BENCH_MAX_PENDING,
@@ -8063,7 +8063,7 @@ exit:
     }
 
     WC_FREE_ARRAY(hmac, BENCH_MAX_PENDING, HEAP_HINT);
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     WC_FREE_ARRAY(digest, BENCH_MAX_PENDING, HEAP_HINT);
 #endif
 }
@@ -8072,7 +8072,7 @@ exit:
 
 void bench_hmac_md5(int useDeviceID)
 {
-    WOLFSSL_SMALL_STACK_STATIC const byte key[] = {
+    CI_SMALL_STACK_STATIC const byte key[] = {
                    0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b,
                    0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b };
 
@@ -8086,7 +8086,7 @@ void bench_hmac_md5(int useDeviceID)
 
 void bench_hmac_sha(int useDeviceID)
 {
-    WOLFSSL_SMALL_STACK_STATIC const byte key[] = {
+    CI_SMALL_STACK_STATIC const byte key[] = {
                    0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b,
                    0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b,
                    0x0b, 0x0b, 0x0b, 0x0b };
@@ -8097,11 +8097,11 @@ void bench_hmac_sha(int useDeviceID)
 
 #endif /* NO_SHA */
 
-#ifdef WOLFSSL_SHA224
+#ifdef CI_SHA224
 
 void bench_hmac_sha224(int useDeviceID)
 {
-    WOLFSSL_SMALL_STACK_STATIC const byte key[] = {
+    CI_SMALL_STACK_STATIC const byte key[] = {
                    0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b,
                    0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b,
                    0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b,
@@ -8112,13 +8112,13 @@ void bench_hmac_sha224(int useDeviceID)
                "HMAC-SHA224");
 }
 
-#endif /* WOLFSSL_SHA224 */
+#endif /* CI_SHA224 */
 
 #ifndef NO_SHA256
 
 void bench_hmac_sha256(int useDeviceID)
 {
-    WOLFSSL_SMALL_STACK_STATIC const byte key[] = {
+    CI_SMALL_STACK_STATIC const byte key[] = {
                    0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b,
                    0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b,
                    0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b,
@@ -8130,11 +8130,11 @@ void bench_hmac_sha256(int useDeviceID)
 
 #endif /* NO_SHA256 */
 
-#ifdef WOLFSSL_SHA384
+#ifdef CI_SHA384
 
 void bench_hmac_sha384(int useDeviceID)
 {
-    WOLFSSL_SMALL_STACK_STATIC const byte key[] = {
+    CI_SMALL_STACK_STATIC const byte key[] = {
                    0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b,
                    0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b,
                    0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b,
@@ -8146,13 +8146,13 @@ void bench_hmac_sha384(int useDeviceID)
                "HMAC-SHA384");
 }
 
-#endif /* WOLFSSL_SHA384 */
+#endif /* CI_SHA384 */
 
-#ifdef WOLFSSL_SHA512
+#ifdef CI_SHA512
 
 void bench_hmac_sha512(int useDeviceID)
 {
-    WOLFSSL_SMALL_STACK_STATIC const byte key[] = {
+    CI_SMALL_STACK_STATIC const byte key[] = {
                    0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b,
                    0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b,
                    0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b,
@@ -8166,7 +8166,7 @@ void bench_hmac_sha512(int useDeviceID)
                "HMAC-SHA512");
 }
 
-#endif /* WOLFSSL_SHA512 */
+#endif /* CI_SHA512 */
 
 #ifndef NO_PWDBASED
 void bench_pbkdf2(void)
@@ -8174,7 +8174,7 @@ void bench_pbkdf2(void)
     double start;
     int    ret = 0, count = 0;
     const char* passwd32 = "passwordpasswordpasswordpassword";
-    WOLFSSL_SMALL_STACK_STATIC const byte salt32[] = {
+    CI_SMALL_STACK_STATIC const byte salt32[] = {
                             0x78, 0x57, 0x8E, 0x5a, 0x5d, 0x63, 0xcb, 0x06,
                             0x78, 0x57, 0x8E, 0x5a, 0x5d, 0x63, 0xcb, 0x06,
                             0x78, 0x57, 0x8E, 0x5a, 0x5d, 0x63, 0xcb, 0x06,
@@ -8205,7 +8205,7 @@ void bench_pbkdf2(void)
 
 #endif /* NO_HMAC */
 
-#ifdef WOLFSSL_SIPHASH
+#ifdef CI_SIPHASH
 void bench_siphash(void)
 {
     double start;
@@ -8369,7 +8369,7 @@ void bench_srtpkdf(void)
 
 #ifndef NO_RSA
 
-#if defined(WOLFSSL_KEY_GEN)
+#if defined(CI_KEY_GEN)
 static void bench_rsaKeyGen_helper(int useDeviceID, word32 keySz)
 {
     WC_DECLARE_ARRAY(genKey, RsaKey, BENCH_MAX_PENDING,
@@ -8434,7 +8434,7 @@ exit:
 void bench_rsaKeyGen(int useDeviceID)
 {
     int    k;
-#if !defined(WOLFSSL_SP_MATH) || defined(WOLFSSL_SP_MATH_ALL)
+#if !defined(CI_SP_MATH) || defined(CI_SP_MATH_ALL)
     static const word32  keySizes[2] = {1024, 2048};
 #else
     static const word32  keySizes[1] = {2048};
@@ -8450,11 +8450,11 @@ void bench_rsaKeyGen_size(int useDeviceID, word32 keySz)
 {
     bench_rsaKeyGen_helper(useDeviceID, keySz);
 }
-#endif /* WOLFSSL_KEY_GEN */
+#endif /* CI_KEY_GEN */
 
 #if !defined(USE_CERT_BUFFERS_1024) && !defined(USE_CERT_BUFFERS_2048) && \
     !defined(USE_CERT_BUFFERS_3072) && !defined(USE_CERT_BUFFERS_4096)
-    #if defined(WOLFSSL_MDK_SHELL)
+    #if defined(CI_MDK_SHELL)
         static char *certRSAname = "certs/rsa2048.der";
         /* set by shell command */
         static void set_Bench_RSA_File(char * cert) { certRSAname = cert ; }
@@ -8467,7 +8467,7 @@ void bench_rsaKeyGen_size(int useDeviceID, word32 keySz)
 
 #define RSA_BUF_SIZE 384  /* for up to 3072 bit */
 
-#if defined(WOLFSSL_RSA_VERIFY_INLINE) || defined(WOLFSSL_RSA_PUBLIC_ONLY)
+#if defined(CI_RSA_VERIFY_INLINE) || defined(CI_RSA_PUBLIC_ONLY)
 #if defined(USE_CERT_BUFFERS_2048)
 static const unsigned char rsa_2048_sig[] = {
     0x8c, 0x9e, 0x37, 0xbf, 0xc3, 0xa6, 0xba, 0x1c,
@@ -8557,7 +8557,7 @@ static const unsigned char rsa_3072_sig[] = {
 #else
     #error Not Supported Yet!
 #endif
-#endif /* WOLFSSL_RSA_VERIFY_INLINE || WOLFSSL_RSA_PUBLIC_ONLY */
+#endif /* CI_RSA_VERIFY_INLINE || CI_RSA_PUBLIC_ONLY */
 
 static void bench_rsa_helper(int useDeviceID,
                              WC_ARRAY_ARG(rsaKey,
@@ -8568,21 +8568,21 @@ static void bench_rsa_helper(int useDeviceID,
 {
     int         ret = 0, i, times, count = 0, pending = 0;
     word32      idx = 0;
-#ifndef WOLFSSL_RSA_VERIFY_ONLY
+#ifndef CI_RSA_VERIFY_ONLY
     const char* messageStr = TEST_STRING;
     const int   len = (int)TEST_STRING_SZ;
 #endif
     double      start = 0.0F;
     const char**desc = bench_desc_words[lng_index];
     DECLARE_MULTI_VALUE_STATS_VARS()
-#ifndef WOLFSSL_RSA_VERIFY_ONLY
+#ifndef CI_RSA_VERIFY_ONLY
     WC_DECLARE_VAR(message, byte, TEST_STRING_SZ, HEAP_HINT);
 #endif
     WC_DECLARE_HEAP_ARRAY(enc, byte, BENCH_MAX_PENDING,
                                  rsaKeySz, HEAP_HINT);
 
-#if (!defined(WOLFSSL_RSA_VERIFY_INLINE) && \
-     !defined(WOLFSSL_RSA_PUBLIC_ONLY))
+#if (!defined(CI_RSA_VERIFY_INLINE) && \
+     !defined(CI_RSA_PUBLIC_ONLY))
     WC_DECLARE_HEAP_ARRAY(out, byte, BENCH_MAX_PENDING,
                                     rsaKeySz, HEAP_HINT);
 #else
@@ -8594,8 +8594,8 @@ static void bench_rsa_helper(int useDeviceID,
     WC_ALLOC_HEAP_ARRAY(enc, byte, BENCH_MAX_PENDING,
                                  rsaKeySz, HEAP_HINT);
 
-#if (!defined(WOLFSSL_RSA_VERIFY_INLINE) && \
-     !defined(WOLFSSL_RSA_PUBLIC_ONLY))
+#if (!defined(CI_RSA_VERIFY_INLINE) && \
+     !defined(CI_RSA_PUBLIC_ONLY))
     WC_ALLOC_HEAP_ARRAY(out, byte, BENCH_MAX_PENDING,
                                     rsaKeySz, HEAP_HINT);
     if (out[0] == NULL) {
@@ -8608,13 +8608,13 @@ static void bench_rsa_helper(int useDeviceID,
         goto exit;
     }
 
-#ifndef WOLFSSL_RSA_VERIFY_ONLY
+#ifndef CI_RSA_VERIFY_ONLY
     WC_ALLOC_VAR(message, byte, TEST_STRING_SZ, HEAP_HINT);
     XMEMCPY(message, messageStr, len);
 #endif
 
     if (!rsa_sign_verify) {
-#ifndef WOLFSSL_RSA_VERIFY_ONLY
+#ifndef CI_RSA_VERIFY_ONLY
         /* begin public RSA */
         bench_stats_start(&count, &start);
         do {
@@ -8652,9 +8652,9 @@ exit_rsa_verify:
     #ifdef MULTI_VALUE_STATISTICS
         bench_multi_value_stats(max, min, sum, squareSum, runs);
     #endif
-#endif /* !WOLFSSL_RSA_VERIFY_ONLY */
+#endif /* !CI_RSA_VERIFY_ONLY */
 
-#ifndef WOLFSSL_RSA_PUBLIC_ONLY
+#ifndef CI_RSA_PUBLIC_ONLY
         if (ret < 0) {
             goto exit;
         }
@@ -8699,10 +8699,10 @@ exit_rsa_pub:
     #ifdef MULTI_VALUE_STATISTICS
         bench_multi_value_stats(max, min, sum, squareSum, runs);
     #endif
-#endif /* !WOLFSSL_RSA_PUBLIC_ONLY */
+#endif /* !CI_RSA_PUBLIC_ONLY */
     }
     else {
-#if !defined(WOLFSSL_RSA_PUBLIC_ONLY) && !defined(WOLFSSL_RSA_VERIFY_ONLY)
+#if !defined(CI_RSA_PUBLIC_ONLY) && !defined(CI_RSA_VERIFY_ONLY)
         /* begin RSA sign */
         bench_stats_start(&count, &start);
         do {
@@ -8744,7 +8744,7 @@ exit_rsa_sign:
 
         RESET_MULTI_VALUE_STATS_VARS();
 
-#endif /* !WOLFSSL_RSA_PUBLIC_ONLY && !WOLFSSL_RSA_VERIFY_ONLY */
+#endif /* !CI_RSA_PUBLIC_ONLY && !CI_RSA_VERIFY_ONLY */
 
         /* capture resulting encrypt length */
         idx = rsaKeySz/8;
@@ -8760,8 +8760,8 @@ exit_rsa_sign:
                     if (bench_async_check(&ret,
                                           BENCH_ASYNC_GET_DEV(rsaKey[i]),
                                           1, &times, ntimes, &pending)) {
-                    #if !defined(WOLFSSL_RSA_VERIFY_INLINE) && \
-                        !defined(WOLFSSL_RSA_PUBLIC_ONLY)
+                    #if !defined(CI_RSA_VERIFY_INLINE) && \
+                        !defined(CI_RSA_PUBLIC_ONLY)
                         ret = wc_RsaSSL_Verify(enc[i], idx, out[i],
                                                       rsaKeySz/8, rsaKey[i]);
                     #elif defined(USE_CERT_BUFFERS_2048)
@@ -8810,10 +8810,10 @@ exit_rsa_verifyinline:
 exit:
 
     WC_FREE_HEAP_ARRAY(enc, BENCH_MAX_PENDING, HEAP_HINT);
-#if !defined(WOLFSSL_RSA_VERIFY_INLINE) && !defined(WOLFSSL_RSA_PUBLIC_ONLY)
+#if !defined(CI_RSA_VERIFY_INLINE) && !defined(CI_RSA_PUBLIC_ONLY)
     WC_FREE_HEAP_ARRAY(out, BENCH_MAX_PENDING, HEAP_HINT);
 #endif
-#ifndef WOLFSSL_RSA_VERIFY_ONLY
+#ifndef CI_RSA_VERIFY_ONLY
     WC_FREE_VAR(message, HEAP_HINT);
 #endif
 }
@@ -8827,7 +8827,7 @@ void bench_rsa(int useDeviceID)
     word32      rsaKeySz = 0;
     const byte* tmp;
     size_t      bytes;
-#if !defined(WOLFSSL_RSA_PUBLIC_ONLY) && !defined(WOLFSSL_RSA_VERIFY_ONLY)
+#if !defined(CI_RSA_PUBLIC_ONLY) && !defined(CI_RSA_VERIFY_ONLY)
     word32      idx;
 #endif
 
@@ -8863,7 +8863,7 @@ void bench_rsa(int useDeviceID)
             goto exit;
         }
 
-#if !defined(WOLFSSL_RSA_PUBLIC_ONLY) && !defined(WOLFSSL_RSA_VERIFY_ONLY)
+#if !defined(CI_RSA_PUBLIC_ONLY) && !defined(CI_RSA_VERIFY_ONLY)
     #ifdef WC_RSA_BLINDING
         ret = wc_RsaSetRNG(rsaKey[i], &gRng);
         if (ret != 0)
@@ -8871,7 +8871,7 @@ void bench_rsa(int useDeviceID)
     #endif
 #endif
 
-#if !defined(WOLFSSL_RSA_PUBLIC_ONLY) && !defined(WOLFSSL_RSA_VERIFY_ONLY)
+#if !defined(CI_RSA_PUBLIC_ONLY) && !defined(CI_RSA_VERIFY_ONLY)
         /* decode the private key */
         idx = 0;
         if ((ret = wc_RsaPrivateKeyDecode(tmp, &idx,
@@ -8879,7 +8879,7 @@ void bench_rsa(int useDeviceID)
             printf("wc_RsaPrivateKeyDecode failed! %d\n", ret);
             goto exit;
         }
-#elif defined(WOLFSSL_PUBLIC_MP)
+#elif defined(CI_PUBLIC_MP)
         /* get offset to public portion of the RSA key */
     #ifdef USE_CERT_BUFFERS_1024
         bytes = 11;
@@ -8897,7 +8897,7 @@ void bench_rsa(int useDeviceID)
             goto exit;
         }
 #else
-        /* Note: To benchmark public only define WOLFSSL_PUBLIC_MP */
+        /* Note: To benchmark public only define CI_PUBLIC_MP */
         rsaKeySz = 0;
 #endif
     }
@@ -8920,7 +8920,7 @@ exit:
 }
 
 
-#ifdef WOLFSSL_KEY_GEN
+#ifdef CI_KEY_GEN
 /* bench any size of RSA key */
 void bench_rsa_key(int useDeviceID, word32 rsaKeySz)
 {
@@ -8979,7 +8979,7 @@ exit:
         WC_FREE_ARRAY(rsaKey, BENCH_MAX_PENDING, HEAP_HINT);
     }
 }
-#endif /* WOLFSSL_KEY_GEN */
+#endif /* CI_KEY_GEN */
 #endif /* !NO_RSA */
 
 
@@ -8987,7 +8987,7 @@ exit:
 
 #if !defined(USE_CERT_BUFFERS_1024) && !defined(USE_CERT_BUFFERS_2048) && \
     !defined(USE_CERT_BUFFERS_3072) && !defined(USE_CERT_BUFFERS_4096)
-    #if defined(WOLFSSL_MDK_SHELL)
+    #if defined(CI_MDK_SHELL)
         static char *certDHname = "certs/dh2048.der";
         /* set by shell command */
         void set_Bench_DH_File(char * cert) { certDHname = cert ; }
@@ -9208,7 +9208,7 @@ exit_dh_gen:
     ret = wc_DhGenerateKeyPair(dhKey[0], &gRng,
                                priv2, &privSz2, pub2, &pubSz2);
     PRIVATE_KEY_LOCK();
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     ret = wc_AsyncWait(ret, &dhKey[0]->asyncDev, WC_ASYNC_FLAG_NONE);
 #endif
 
@@ -9264,7 +9264,7 @@ exit:
 }
 #endif /* !NO_DH */
 
-#ifdef WOLFSSL_HAVE_KYBER
+#ifdef CI_HAVE_KYBER
 static void bench_kyber_keygen(int type, const char* name, int keySize,
     KyberKey* key)
 {
@@ -9384,19 +9384,19 @@ void bench_kyber(int type)
     int keySize = 0;
 
     switch (type) {
-#ifdef WOLFSSL_KYBER512
+#ifdef CI_KYBER512
     case KYBER512:
         name = "KYBER512 ";
         keySize = 128;
         break;
 #endif
-#ifdef WOLFSSL_KYBER768
+#ifdef CI_KYBER768
     case KYBER768:
         name = "KYBER768 ";
         keySize = 192;
         break;
 #endif
-#ifdef WOLFSSL_KYBER1024
+#ifdef CI_KYBER1024
     case KYBER1024:
         name = "KYBER1024";
         keySize = 256;
@@ -9411,7 +9411,7 @@ void bench_kyber(int type)
 }
 #endif
 
-#if defined(WOLFSSL_HAVE_LMS) && !defined(WOLFSSL_LMS_VERIFY_ONLY)
+#if defined(CI_HAVE_LMS) && !defined(CI_LMS_VERIFY_ONLY)
 /* WC_LMS_PARM_L2_H10_W2
  * signature length: 9300 */
 static const byte lms_priv_L2_H10_W2[64] =
@@ -9816,9 +9816,9 @@ static void bench_lms_sign_verify(enum wc_LmsParm parm, byte* pub)
     count = 0;
     bench_stats_start(&count, &start);
 
-#ifndef WOLFSSL_WC_LMS_SMALL
+#ifndef CI_WC_LMS_SMALL
     do {
-    #ifdef WOLFSSL_WC_LMS
+    #ifdef CI_WC_LMS
         key.priv.inited = 0;
         key.state = WC_LMS_STATE_PARMSET;
     #endif
@@ -9889,7 +9889,7 @@ static void bench_lms_sign_verify(enum wc_LmsParm parm, byte* pub)
 
     do {
         /* LMS is stateful. Async queuing not practical. */
-#ifndef WOLFSSL_WC_LMS_SMALL
+#ifndef CI_WC_LMS_SMALL
         for (times = 0; times < ntimes; ++times)
 #else
         for (times = 0; times < 1; ++times)
@@ -9962,7 +9962,7 @@ void bench_lms(void)
     byte pub[HSS_MAX_PUBLIC_KEY_LEN];
 
 #ifdef BENCH_LMS_SLOW_KEYGEN
-#if !defined(WOLFSSL_WC_LMS) || (LMS_MAX_HEIGHT >= 15)
+#if !defined(CI_WC_LMS) || (LMS_MAX_HEIGHT >= 15)
     bench_lms_keygen(WC_LMS_PARM_L1_H15_W2, pub);
     bench_lms_sign_verify(WC_LMS_PARM_L1_H15_W2, pub);
     bench_lms_keygen(WC_LMS_PARM_L1_H15_W4, pub);
@@ -9971,7 +9971,7 @@ void bench_lms(void)
     #define LMS_PARAMS_BENCHED
 #endif
 #endif
-#if !defined(WOLFSSL_WC_LMS) || ((LMS_MAX_LEVELS >= 2) && \
+#if !defined(CI_WC_LMS) || ((LMS_MAX_LEVELS >= 2) && \
         (LMS_MAX_HEIGHT >= 10))
     bench_lms_keygen(WC_LMS_PARM_L2_H10_W2, pub);
     bench_lms_sign_verify(WC_LMS_PARM_L2_H10_W2, pub);
@@ -9984,7 +9984,7 @@ void bench_lms(void)
     bench_lms_sign_verify(WC_LMS_PARM_L2_H10_W8, pub);
 #endif
 #endif
-#if !defined(WOLFSSL_WC_LMS) || (LMS_MAX_LEVELS >= 3)
+#if !defined(CI_WC_LMS) || (LMS_MAX_LEVELS >= 3)
     bench_lms_keygen(WC_LMS_PARM_L3_H5_W4, pub);
     bench_lms_sign_verify(WC_LMS_PARM_L3_H5_W4, pub);
     bench_lms_keygen(WC_LMS_PARM_L3_H5_W8, pub);
@@ -9992,17 +9992,17 @@ void bench_lms(void)
     #undef LMS_PARAMS_BENCHED
     #define LMS_PARAMS_BENCHED
 #endif
-#if !defined(WOLFSSL_WC_LMS) || ((LMS_MAX_LEVELS >= 3) && \
+#if !defined(CI_WC_LMS) || ((LMS_MAX_LEVELS >= 3) && \
         (LMS_MAX_HEIGHT >= 10))
     bench_lms_keygen(WC_LMS_PARM_L3_H10_W4, pub);
     bench_lms_sign_verify(WC_LMS_PARM_L3_H10_W4, pub);
 #endif
-#if !defined(WOLFSSL_WC_LMS) || (LMS_MAX_LEVELS >= 4)
+#if !defined(CI_WC_LMS) || (LMS_MAX_LEVELS >= 4)
     bench_lms_keygen(WC_LMS_PARM_L4_H5_W8, pub);
     bench_lms_sign_verify(WC_LMS_PARM_L4_H5_W8, pub);
 #endif
 
-#if defined(WOLFSSL_WC_LMS) && !defined(LMS_PARAMS_BENCHED)
+#if defined(CI_WC_LMS) && !defined(LMS_PARAMS_BENCHED)
     bench_lms_keygen(WC_LMS_PARM_L1_H5_W1, pub);
     bench_lms_sign_verify(WC_LMS_PARM_L1_H5_W1, pub);
 #endif
@@ -10010,9 +10010,9 @@ void bench_lms(void)
     return;
 }
 
-#endif /* if defined(WOLFSSL_HAVE_LMS) && !defined(WOLFSSL_LMS_VERIFY_ONLY) */
+#endif /* if defined(CI_HAVE_LMS) && !defined(CI_LMS_VERIFY_ONLY) */
 
-#if defined(WOLFSSL_HAVE_XMSS) && !defined(WOLFSSL_XMSS_VERIFY_ONLY)
+#if defined(CI_HAVE_XMSS) && !defined(CI_XMSS_VERIFY_ONLY)
 
 static enum wc_XmssRc xmss_write_key_mem(const byte * priv, word32 privSz,
     void *context)
@@ -10080,7 +10080,7 @@ static void bench_xmss_sign_verify(const char * params)
         fprintf(stderr, "wc_XmssKey_GetPubLen failed: %d\n", ret);
         goto exit_xmss_sign_verify;
     }
-#ifndef WOLFSSL_WC_XMSS
+#ifndef CI_WC_XMSS
     if (pkSz != XMSS_SHA256_PUBLEN) {
         fprintf(stderr, "error: xmss pub len: got %u, expected %d\n", pkSz,
                 XMSS_SHA256_PUBLEN);
@@ -10132,7 +10132,7 @@ static void bench_xmss_sign_verify(const char * params)
         goto exit_xmss_sign_verify;
     }
 
-#if defined(DEBUG_WOLFSSL) || defined(WOLFSSL_DEBUG_NONBLOCK)
+#if defined(DEBUG_CI) || defined(CI_DEBUG_NONBLOCK)
     fprintf(stderr, "params: %s\n", params);
     fprintf(stderr, "pkSz:   %d\n", pkSz);
     fprintf(stderr, "skSz:   %d\n", skSz);
@@ -10162,7 +10162,7 @@ static void bench_xmss_sign_verify(const char * params)
 
     do {
         /* XMSS is stateful. Async queuing not practical. */
-#ifndef WOLFSSL_WC_XMSS_SMALL
+#ifndef CI_WC_XMSS_SMALL
         for (times = 0; times < ntimes; ++times)
 #else
         for (times = 0; times < 1; ++times)
@@ -10241,49 +10241,49 @@ void bench_xmss(int hash)
                                                             /* h/d    h   d */
 #ifdef WC_XMSS_SHA256
     if (hash == WC_HASH_TYPE_SHA256) {
-#if WOLFSSL_WC_XMSS_MIN_HASH_SIZE <= 256 && WOLFSSL_WC_XMSS_MAX_HASH_SIZE >= 256
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 10 && WOLFSSL_XMSS_MAX_HEIGHT >= 10
+#if CI_WC_XMSS_MIN_HASH_SIZE <= 256 && CI_WC_XMSS_MAX_HASH_SIZE >= 256
+#if CI_XMSS_MIN_HEIGHT <= 10 && CI_XMSS_MAX_HEIGHT >= 10
         bench_xmss_sign_verify("XMSS-SHA2_10_256");         /*  10   10   1 */
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 16 && WOLFSSL_XMSS_MAX_HEIGHT >= 16
+#if CI_XMSS_MIN_HEIGHT <= 16 && CI_XMSS_MAX_HEIGHT >= 16
 #ifdef BENCH_XMSS_SLOW_KEYGEN
         bench_xmss_sign_verify("XMSS-SHA2_16_256");         /*  16   16   1 */
 #endif
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 20 && WOLFSSL_XMSS_MAX_HEIGHT >= 20
+#if CI_XMSS_MIN_HEIGHT <= 20 && CI_XMSS_MAX_HEIGHT >= 20
 #ifdef BENCH_XMSS_SLOW_KEYGEN
         bench_xmss_sign_verify("XMSS-SHA2_20_256");         /*  20   20   1 */
 #endif
 #endif
 #endif /* HASH_SIZE 256 */
-#if WOLFSSL_WC_XMSS_MIN_HASH_SIZE <= 192 && WOLFSSL_WC_XMSS_MAX_HASH_SIZE >= 192
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 10 && WOLFSSL_XMSS_MAX_HEIGHT >= 10
+#if CI_WC_XMSS_MIN_HASH_SIZE <= 192 && CI_WC_XMSS_MAX_HASH_SIZE >= 192
+#if CI_XMSS_MIN_HEIGHT <= 10 && CI_XMSS_MAX_HEIGHT >= 10
         bench_xmss_sign_verify("XMSS-SHA2_10_192");         /*  10   10   1 */
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 16 && WOLFSSL_XMSS_MAX_HEIGHT >= 16
+#if CI_XMSS_MIN_HEIGHT <= 16 && CI_XMSS_MAX_HEIGHT >= 16
 #ifdef BENCH_XMSS_SLOW_KEYGEN
         bench_xmss_sign_verify("XMSS-SHA2_16_192");         /*  16   16   1 */
 #endif
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 20 && WOLFSSL_XMSS_MAX_HEIGHT >= 20
+#if CI_XMSS_MIN_HEIGHT <= 20 && CI_XMSS_MAX_HEIGHT >= 20
 #ifdef BENCH_XMSS_SLOW_KEYGEN
         bench_xmss_sign_verify("XMSS-SHA2_20_192");         /*  20   20   1 */
 #endif
 #endif
 #endif /* HASH_SIZE 192 */
-#if WOLFSSL_WC_XMSS_MIN_HASH_SIZE <= 256 && WOLFSSL_WC_XMSS_MAX_HASH_SIZE >= 256
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 20 && WOLFSSL_XMSS_MAX_HEIGHT >= 20
+#if CI_WC_XMSS_MIN_HASH_SIZE <= 256 && CI_WC_XMSS_MAX_HASH_SIZE >= 256
+#if CI_XMSS_MIN_HEIGHT <= 20 && CI_XMSS_MAX_HEIGHT >= 20
         bench_xmss_sign_verify("XMSSMT-SHA2_20/2_256");     /*  10   20   2 */
         bench_xmss_sign_verify("XMSSMT-SHA2_20/4_256");     /*   5   20   4 */
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 40 && WOLFSSL_XMSS_MAX_HEIGHT >= 40
+#if CI_XMSS_MIN_HEIGHT <= 40 && CI_XMSS_MAX_HEIGHT >= 40
 #ifdef BENCH_XMSS_SLOW_KEYGEN
         bench_xmss_sign_verify("XMSSMT-SHA2_40/2_256");     /*  20   40   4 */
 #endif
         bench_xmss_sign_verify("XMSSMT-SHA2_40/4_256");     /*  10   40   4 */
         bench_xmss_sign_verify("XMSSMT-SHA2_40/8_256");     /*   5   40   8 */
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 60 && WOLFSSL_XMSS_MAX_HEIGHT >= 60
+#if CI_XMSS_MIN_HEIGHT <= 60 && CI_XMSS_MAX_HEIGHT >= 60
 #ifdef BENCH_XMSS_SLOW_KEYGEN
         bench_xmss_sign_verify("XMSSMT-SHA2_60/3_256");     /*  20   60   3 */
 #endif
@@ -10291,19 +10291,19 @@ void bench_xmss(int hash)
         bench_xmss_sign_verify("XMSSMT-SHA2_60/12_256");    /*   5   60  12 */
 #endif
 #endif /* HASH_SIZE 256 */
-#if WOLFSSL_WC_XMSS_MIN_HASH_SIZE <= 192 && WOLFSSL_WC_XMSS_MAX_HASH_SIZE >= 192
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 20 && WOLFSSL_XMSS_MAX_HEIGHT >= 20
+#if CI_WC_XMSS_MIN_HASH_SIZE <= 192 && CI_WC_XMSS_MAX_HASH_SIZE >= 192
+#if CI_XMSS_MIN_HEIGHT <= 20 && CI_XMSS_MAX_HEIGHT >= 20
         bench_xmss_sign_verify("XMSSMT-SHA2_20/2_192");     /*  10   20   2 */
         bench_xmss_sign_verify("XMSSMT-SHA2_20/4_192");     /*   5   20   4 */
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 40 && WOLFSSL_XMSS_MAX_HEIGHT >= 40
+#if CI_XMSS_MIN_HEIGHT <= 40 && CI_XMSS_MAX_HEIGHT >= 40
 #ifdef BENCH_XMSS_SLOW_KEYGEN
         bench_xmss_sign_verify("XMSSMT-SHA2_40/2_192");     /*  20   40   4 */
 #endif
         bench_xmss_sign_verify("XMSSMT-SHA2_40/4_192");     /*  10   40   4 */
         bench_xmss_sign_verify("XMSSMT-SHA2_40/8_192");     /*   5   40   8 */
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 60 && WOLFSSL_XMSS_MAX_HEIGHT >= 60
+#if CI_XMSS_MIN_HEIGHT <= 60 && CI_XMSS_MAX_HEIGHT >= 60
 #ifdef BENCH_XMSS_SLOW_KEYGEN
         bench_xmss_sign_verify("XMSSMT-SHA2_60/3_192");     /*  20   60   3 */
 #endif
@@ -10314,26 +10314,26 @@ void bench_xmss(int hash)
     }
 #endif
 #ifdef WC_XMSS_SHA512
-#if WOLFSSL_WC_XMSS_MIN_HASH_SIZE <= 512 && WOLFSSL_WC_XMSS_MAX_HASH_SIZE >= 512
+#if CI_WC_XMSS_MIN_HASH_SIZE <= 512 && CI_WC_XMSS_MAX_HASH_SIZE >= 512
     if (hash == WC_HASH_TYPE_SHA512) {
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 10 && WOLFSSL_XMSS_MAX_HEIGHT >= 10
+#if CI_XMSS_MIN_HEIGHT <= 10 && CI_XMSS_MAX_HEIGHT >= 10
         bench_xmss_sign_verify("XMSS-SHA2_10_512");         /*  10   10   1 */
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 16 && WOLFSSL_XMSS_MAX_HEIGHT >= 16
+#if CI_XMSS_MIN_HEIGHT <= 16 && CI_XMSS_MAX_HEIGHT >= 16
 #ifdef BENCH_XMSS_SLOW_KEYGEN
         bench_xmss_sign_verify("XMSS-SHA2_16_512");         /*  16   16   1 */
 #endif
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 20 && WOLFSSL_XMSS_MAX_HEIGHT >= 20
+#if CI_XMSS_MIN_HEIGHT <= 20 && CI_XMSS_MAX_HEIGHT >= 20
 #ifdef BENCH_XMSS_SLOW_KEYGEN
         bench_xmss_sign_verify("XMSS-SHA2_20_512");         /*  20   20   1 */
 #endif
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 20 && WOLFSSL_XMSS_MAX_HEIGHT >= 20
+#if CI_XMSS_MIN_HEIGHT <= 20 && CI_XMSS_MAX_HEIGHT >= 20
         bench_xmss_sign_verify("XMSSMT-SHA2_20/2_512");     /*  10   20   2 */
         bench_xmss_sign_verify("XMSSMT-SHA2_20/4_512");     /*   5   20   4 */
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 40 && WOLFSSL_XMSS_MAX_HEIGHT >= 40
+#if CI_XMSS_MIN_HEIGHT <= 40 && CI_XMSS_MAX_HEIGHT >= 40
 #ifdef BENCH_XMSS_SLOW_KEYGEN
         bench_xmss_sign_verify("XMSSMT-SHA2_40/2_512");     /*  20   40   4 */
 #endif
@@ -10342,7 +10342,7 @@ void bench_xmss(int hash)
 #endif
         bench_xmss_sign_verify("XMSSMT-SHA2_40/8_512");     /*   5   40   8 */
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 60 && WOLFSSL_XMSS_MAX_HEIGHT >= 60
+#if CI_XMSS_MIN_HEIGHT <= 60 && CI_XMSS_MAX_HEIGHT >= 60
 #ifdef BENCH_XMSS_SLOW_KEYGEN
         bench_xmss_sign_verify("XMSSMT-SHA2_60/3_512");     /*  20   60   3 */
 #endif
@@ -10355,26 +10355,26 @@ void bench_xmss(int hash)
 #endif /* HASH_SIZE 512 */
 #endif
 #ifdef WC_XMSS_SHAKE128
-#if WOLFSSL_WC_XMSS_MIN_HASH_SIZE <= 256 && WOLFSSL_WC_XMSS_MAX_HASH_SIZE >= 256
+#if CI_WC_XMSS_MIN_HASH_SIZE <= 256 && CI_WC_XMSS_MAX_HASH_SIZE >= 256
     if (hash == WC_HASH_TYPE_SHAKE128) {
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 10 && WOLFSSL_XMSS_MAX_HEIGHT >= 10
+#if CI_XMSS_MIN_HEIGHT <= 10 && CI_XMSS_MAX_HEIGHT >= 10
         bench_xmss_sign_verify("XMSS-SHAKE_10_256");        /*  10   10   1 */
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 16 && WOLFSSL_XMSS_MAX_HEIGHT >= 16
+#if CI_XMSS_MIN_HEIGHT <= 16 && CI_XMSS_MAX_HEIGHT >= 16
 #ifdef BENCH_XMSS_SLOW_KEYGEN
         bench_xmss_sign_verify("XMSS-SHAKE_16_256");        /*  16   16   1 */
 #endif
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 20 && WOLFSSL_XMSS_MAX_HEIGHT >= 20
+#if CI_XMSS_MIN_HEIGHT <= 20 && CI_XMSS_MAX_HEIGHT >= 20
 #ifdef BENCH_XMSS_SLOW_KEYGEN
         bench_xmss_sign_verify("XMSS-SHAKE_20_256");        /*  20   20   1 */
 #endif
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 20 && WOLFSSL_XMSS_MAX_HEIGHT >= 20
+#if CI_XMSS_MIN_HEIGHT <= 20 && CI_XMSS_MAX_HEIGHT >= 20
         bench_xmss_sign_verify("XMSSMT-SHAKE_20/2_256");    /*  10   20   2 */
         bench_xmss_sign_verify("XMSSMT-SHAKE_20/4_256");    /*   5   20   4 */
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 40 && WOLFSSL_XMSS_MAX_HEIGHT >= 40
+#if CI_XMSS_MIN_HEIGHT <= 40 && CI_XMSS_MAX_HEIGHT >= 40
 #ifdef BENCH_XMSS_SLOW_KEYGEN
         bench_xmss_sign_verify("XMSSMT-SHAKE_40/2_256");    /*  20   40   4 */
 #endif
@@ -10383,7 +10383,7 @@ void bench_xmss(int hash)
 #endif
         bench_xmss_sign_verify("XMSSMT-SHAKE_40/8_256");    /*   5   40   8 */
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 60 && WOLFSSL_XMSS_MAX_HEIGHT >= 60
+#if CI_XMSS_MIN_HEIGHT <= 60 && CI_XMSS_MAX_HEIGHT >= 60
 #ifdef BENCH_XMSS_SLOW_KEYGEN
         bench_xmss_sign_verify("XMSSMT-SHAKE_60/3_256");    /*  20   60   3 */
 #endif
@@ -10397,59 +10397,59 @@ void bench_xmss(int hash)
 #endif
 #ifdef WC_XMSS_SHAKE256
     if (hash == WC_HASH_TYPE_SHAKE256) {
-#if WOLFSSL_WC_XMSS_MIN_HASH_SIZE <= 512 && WOLFSSL_WC_XMSS_MAX_HASH_SIZE >= 512
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 10 && WOLFSSL_XMSS_MAX_HEIGHT >= 10
+#if CI_WC_XMSS_MIN_HASH_SIZE <= 512 && CI_WC_XMSS_MAX_HASH_SIZE >= 512
+#if CI_XMSS_MIN_HEIGHT <= 10 && CI_XMSS_MAX_HEIGHT >= 10
         bench_xmss_sign_verify("XMSS-SHAKE_10_512");        /*  10   10   1 */
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 16 && WOLFSSL_XMSS_MAX_HEIGHT >= 16
+#if CI_XMSS_MIN_HEIGHT <= 16 && CI_XMSS_MAX_HEIGHT >= 16
 #ifdef BENCH_XMSS_SLOW_KEYGEN
         bench_xmss_sign_verify("XMSS-SHAKE_16_512");        /*  16   16   1 */
 #endif
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 20 && WOLFSSL_XMSS_MAX_HEIGHT >= 20
+#if CI_XMSS_MIN_HEIGHT <= 20 && CI_XMSS_MAX_HEIGHT >= 20
 #ifdef BENCH_XMSS_SLOW_KEYGEN
         bench_xmss_sign_verify("XMSS-SHAKE_20_512");        /*  20   20   1 */
 #endif
 #endif
 #endif /* HASH_SIZE 512 */
-#if WOLFSSL_WC_XMSS_MIN_HASH_SIZE <= 256 && WOLFSSL_WC_XMSS_MAX_HASH_SIZE >= 256
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 10 && WOLFSSL_XMSS_MAX_HEIGHT >= 10
+#if CI_WC_XMSS_MIN_HASH_SIZE <= 256 && CI_WC_XMSS_MAX_HASH_SIZE >= 256
+#if CI_XMSS_MIN_HEIGHT <= 10 && CI_XMSS_MAX_HEIGHT >= 10
         bench_xmss_sign_verify("XMSS-SHAKE256_10_256");     /*  10   10   1 */
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 16 && WOLFSSL_XMSS_MAX_HEIGHT >= 16
+#if CI_XMSS_MIN_HEIGHT <= 16 && CI_XMSS_MAX_HEIGHT >= 16
 #ifdef BENCH_XMSS_SLOW_KEYGEN
         bench_xmss_sign_verify("XMSS-SHAKE256_16_256");     /*  16   16   1 */
 #endif
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 20 && WOLFSSL_XMSS_MAX_HEIGHT >= 20
+#if CI_XMSS_MIN_HEIGHT <= 20 && CI_XMSS_MAX_HEIGHT >= 20
 #ifdef BENCH_XMSS_SLOW_KEYGEN
         bench_xmss_sign_verify("XMSS-SHAKE256_20_256");     /*  20   20   1 */
 #endif
 #endif
 #endif /* HASH_SIZE 256 */
-#if WOLFSSL_WC_XMSS_MIN_HASH_SIZE <= 192 && WOLFSSL_WC_XMSS_MAX_HASH_SIZE >= 192
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 10 && WOLFSSL_XMSS_MAX_HEIGHT >= 10
+#if CI_WC_XMSS_MIN_HASH_SIZE <= 192 && CI_WC_XMSS_MAX_HASH_SIZE >= 192
+#if CI_XMSS_MIN_HEIGHT <= 10 && CI_XMSS_MAX_HEIGHT >= 10
         bench_xmss_sign_verify("XMSS-SHAKE256_10_192");     /*  10   10   1 */
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 16 && WOLFSSL_XMSS_MAX_HEIGHT >= 16
+#if CI_XMSS_MIN_HEIGHT <= 16 && CI_XMSS_MAX_HEIGHT >= 16
 #ifdef BENCH_XMSS_SLOW_KEYGEN
         bench_xmss_sign_verify("XMSS-SHAKE256_16_192");     /*  16   16   1 */
 #endif
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 20 && WOLFSSL_XMSS_MAX_HEIGHT >= 20
+#if CI_XMSS_MIN_HEIGHT <= 20 && CI_XMSS_MAX_HEIGHT >= 20
 #ifdef BENCH_XMSS_SLOW_KEYGEN
         bench_xmss_sign_verify("XMSS-SHAKE256_20_192");     /*  20   20   1 */
 #endif
 #endif
 #endif /* HASH_SIZE 192 */
-#if WOLFSSL_WC_XMSS_MIN_HASH_SIZE <= 512 && WOLFSSL_WC_XMSS_MAX_HASH_SIZE >= 512
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 20 && WOLFSSL_XMSS_MAX_HEIGHT >= 20
+#if CI_WC_XMSS_MIN_HASH_SIZE <= 512 && CI_WC_XMSS_MAX_HASH_SIZE >= 512
+#if CI_XMSS_MIN_HEIGHT <= 20 && CI_XMSS_MAX_HEIGHT >= 20
 #ifdef BENCH_XMSS_SLOW_KEYGEN
         bench_xmss_sign_verify("XMSSMT-SHAKE_20/2_512");    /*  10   20   2 */
 #endif
         bench_xmss_sign_verify("XMSSMT-SHAKE_20/4_512");    /*   5   20   4 */
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 40 && WOLFSSL_XMSS_MAX_HEIGHT >= 40
+#if CI_XMSS_MIN_HEIGHT <= 40 && CI_XMSS_MAX_HEIGHT >= 40
 #ifdef BENCH_XMSS_SLOW_KEYGEN
         bench_xmss_sign_verify("XMSSMT-SHAKE_40/2_512");    /*  20   40   4 */
 #endif
@@ -10458,7 +10458,7 @@ void bench_xmss(int hash)
 #endif
         bench_xmss_sign_verify("XMSSMT-SHAKE_40/8_512");    /*   5   40   8 */
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 60 && WOLFSSL_XMSS_MAX_HEIGHT >= 60
+#if CI_XMSS_MIN_HEIGHT <= 60 && CI_XMSS_MAX_HEIGHT >= 60
 #ifdef BENCH_XMSS_SLOW_KEYGEN
         bench_xmss_sign_verify("XMSSMT-SHAKE_60/3_512");    /*  20   60   3 */
 #endif
@@ -10468,12 +10468,12 @@ void bench_xmss(int hash)
         bench_xmss_sign_verify("XMSSMT-SHAKE_60/12_512");   /*   5   60  12 */
 #endif
 #endif /* HASH_SIZE 512 */
-#if WOLFSSL_WC_XMSS_MIN_HASH_SIZE <= 256 && WOLFSSL_WC_XMSS_MAX_HASH_SIZE >= 256
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 20 && WOLFSSL_XMSS_MAX_HEIGHT >= 20
+#if CI_WC_XMSS_MIN_HASH_SIZE <= 256 && CI_WC_XMSS_MAX_HASH_SIZE >= 256
+#if CI_XMSS_MIN_HEIGHT <= 20 && CI_XMSS_MAX_HEIGHT >= 20
         bench_xmss_sign_verify("XMSSMT-SHAKE256_20/2_256"); /*  10   20   2 */
         bench_xmss_sign_verify("XMSSMT-SHAKE256_20/4_256"); /*   5   20   4 */
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 40 && WOLFSSL_XMSS_MAX_HEIGHT >= 40
+#if CI_XMSS_MIN_HEIGHT <= 40 && CI_XMSS_MAX_HEIGHT >= 40
 #ifdef BENCH_XMSS_SLOW_KEYGEN
         bench_xmss_sign_verify("XMSSMT-SHAKE256_40/2_256"); /*  20   40   4 */
 #endif
@@ -10482,7 +10482,7 @@ void bench_xmss(int hash)
 #endif
         bench_xmss_sign_verify("XMSSMT-SHAKE256_40/8_256"); /*   5   40   8 */
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 60 && WOLFSSL_XMSS_MAX_HEIGHT >= 60
+#if CI_XMSS_MIN_HEIGHT <= 60 && CI_XMSS_MAX_HEIGHT >= 60
 #ifdef BENCH_XMSS_SLOW_KEYGEN
         bench_xmss_sign_verify("XMSSMT-SHAKE256_60/3_256"); /*  20   60   3 */
 #endif
@@ -10492,12 +10492,12 @@ void bench_xmss(int hash)
         bench_xmss_sign_verify("XMSSMT-SHAKE256_60/12_256");/*   5   60  12 */
 #endif
 #endif /* HASH_SIZE 256 */
-#if WOLFSSL_WC_XMSS_MIN_HASH_SIZE <= 192 && WOLFSSL_WC_XMSS_MAX_HASH_SIZE >= 192
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 20 && WOLFSSL_XMSS_MAX_HEIGHT >= 20
+#if CI_WC_XMSS_MIN_HASH_SIZE <= 192 && CI_WC_XMSS_MAX_HASH_SIZE >= 192
+#if CI_XMSS_MIN_HEIGHT <= 20 && CI_XMSS_MAX_HEIGHT >= 20
         bench_xmss_sign_verify("XMSSMT-SHAKE256_20/2_192"); /*  10   20   2 */
         bench_xmss_sign_verify("XMSSMT-SHAKE256_20/4_192"); /*   5   20   4 */
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 40 && WOLFSSL_XMSS_MAX_HEIGHT >= 40
+#if CI_XMSS_MIN_HEIGHT <= 40 && CI_XMSS_MAX_HEIGHT >= 40
 #ifdef BENCH_XMSS_SLOW_KEYGEN
         bench_xmss_sign_verify("XMSSMT-SHAKE256_40/2_192"); /*  20   40   4 */
 #endif
@@ -10506,7 +10506,7 @@ void bench_xmss(int hash)
 #endif
         bench_xmss_sign_verify("XMSSMT-SHAKE256_40/8_192"); /*   5   40   8 */
 #endif
-#if WOLFSSL_XMSS_MIN_HEIGHT <= 60 && WOLFSSL_XMSS_MAX_HEIGHT >= 60
+#if CI_XMSS_MIN_HEIGHT <= 60 && CI_XMSS_MAX_HEIGHT >= 60
 #ifdef BENCH_XMSS_SLOW_KEYGEN
         bench_xmss_sign_verify("XMSSMT-SHAKE256_60/3_192"); /*  20   60   3 */
 #endif
@@ -10520,7 +10520,7 @@ void bench_xmss(int hash)
 #endif
     return;
 }
-#endif /* if defined(WOLFSSL_HAVE_XMSS) && !defined(WOLFSSL_XMSS_VERIFY_ONLY) */
+#endif /* if defined(CI_HAVE_XMSS) && !defined(CI_XMSS_VERIFY_ONLY) */
 
 #ifdef HAVE_ECC
 
@@ -10697,7 +10697,7 @@ void bench_ecc(int useDeviceID, int curveId)
             goto exit;
         }
         ret = wc_ecc_make_key_ex(&gRng, keySize, genKey[i], curveId);
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
         ret = wc_AsyncWait(ret, &genKey[i]->asyncDev, WC_ASYNC_FLAG_NONE);
     #endif
         if (ret < 0) {
@@ -10924,7 +10924,7 @@ void bench_eccEncrypt(int curveId)
                                    WC_SHA256_DIGEST_SIZE + \
                                    (MAX_ECC_BITS+3)/4 + 2)
     word32   outSz = BENCH_ECCENCRYPT_OUT_SIZE;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     ecc_key *userA = NULL, *userB = NULL;
     byte    *msg = NULL;
     byte    *out = NULL;
@@ -10941,7 +10941,7 @@ void bench_eccEncrypt(int curveId)
     const char**desc = bench_desc_words[lng_index];
     DECLARE_MULTI_VALUE_STATS_VARS()
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     userA = (ecc_key *)XMALLOC(sizeof(*userA),
                                HEAP_HINT, DYNAMIC_TYPE_TMP_BUFFER);
     userB = (ecc_key *)XMALLOC(sizeof(*userB),
@@ -10983,13 +10983,13 @@ void bench_eccEncrypt(int curveId)
 #endif
 
     ret = wc_ecc_make_key_ex(&gRng, keySize, userA, curveId);
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     ret = wc_AsyncWait(ret, &userA->asyncDev, WC_ASYNC_FLAG_NONE);
 #endif
     if (ret != 0)
         goto exit;
     ret = wc_ecc_make_key_ex(&gRng, keySize, userB, curveId);
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     ret = wc_AsyncWait(ret, &userB->asyncDev, WC_ASYNC_FLAG_NONE);
 #endif
     if (ret != 0)
@@ -11059,7 +11059,7 @@ exit_dec:
 exit:
 
     /* cleanup */
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if (userA) {
         wc_ecc_free(userA);
         XFREE(userA, HEAP_HINT, DYNAMIC_TYPE_TMP_BUFFER);
@@ -11079,7 +11079,7 @@ exit:
 }
 #endif
 
-#ifdef WOLFSSL_SM2
+#ifdef CI_SM2
 static void bench_sm2_MakeKey(int useDeviceID)
 {
     int ret = 0, i, times, count = 0, pending = 0;
@@ -11209,7 +11209,7 @@ void bench_sm2(int useDeviceID)
             goto exit;
         }
         ret = wc_ecc_sm2_make_key(&gRng, genKey[i], WC_ECC_FLAG_NONE);
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
         ret = wc_AsyncWait(ret, genKey[i].asyncDev, WC_ASYNC_FLAG_NONE);
     #endif
         if (ret < 0) {
@@ -11416,7 +11416,7 @@ exit:
     (void)start;
     (void)name;
 }
-#endif /* WOLFSSL_SM2 */
+#endif /* CI_SM2 */
 #endif /* HAVE_ECC */
 
 #ifdef HAVE_CURVE25519
@@ -12608,9 +12608,9 @@ void bench_falconKeySign(byte level)
 
 #ifdef HAVE_DILITHIUM
 
-#if defined(WOLFSSL_DILITHIUM_NO_SIGN) && !defined(WOLFSSL_DILITHIUM_NO_VERIFY)
+#if defined(CI_DILITHIUM_NO_SIGN) && !defined(CI_DILITHIUM_NO_VERIFY)
 
-#ifndef WOLFSSL_NO_ML_DSA_44
+#ifndef CI_NO_ML_DSA_44
 static const unsigned char bench_dilithium_level2_sig[] = {
     0x5e, 0xc1, 0xce, 0x0e, 0x31, 0xea, 0x10, 0x52, 0xa3, 0x7a,
     0xfe, 0x4d, 0xac, 0x07, 0x89, 0x5a, 0x45, 0xbd, 0x5a, 0xe5,
@@ -12859,7 +12859,7 @@ static const int sizeof_bench_dilithium_level2_sig =
     sizeof(bench_dilithium_level2_sig);
 #endif
 
-#ifndef WOLFSSL_NO_ML_DSA_65
+#ifndef CI_NO_ML_DSA_65
 static const unsigned char bench_dilithium_level3_sig[] = {
     0x3e, 0xff, 0xf4, 0x48, 0x80, 0x2d, 0x88, 0x87, 0xf4, 0xcc,
     0xa4, 0x61, 0xe1, 0x27, 0x20, 0x55, 0x66, 0xc8, 0xfe, 0x3e,
@@ -13197,7 +13197,7 @@ static const int sizeof_bench_dilithium_level3_sig =
     sizeof(bench_dilithium_level3_sig);
 #endif
 
-#ifndef WOLFSSL_NO_ML_DSA_87
+#ifndef CI_NO_ML_DSA_87
 static const unsigned char bench_dilithium_level5_sig[] = {
     0x78, 0xed, 0x1a, 0x3f, 0x41, 0xab, 0xf8, 0x93, 0x80, 0xf0,
     0xc6, 0xbf, 0x4a, 0xde, 0xaf, 0x29, 0x93, 0xe5, 0x9a, 0xbf,
@@ -13667,7 +13667,7 @@ static const int sizeof_bench_dilithium_level5_sig =
     sizeof(bench_dilithium_level5_sig);
 #endif
 
-#endif /* !WOLFSSL_DILITHIUM_NO_VERIFY */
+#endif /* !CI_DILITHIUM_NO_VERIFY */
 
 
 void bench_dilithiumKeySign(byte level)
@@ -13676,7 +13676,7 @@ void bench_dilithiumKeySign(byte level)
     dilithium_key key;
     double start;
     int    i, count;
-#if !defined(WOLFSSL_DILITHIUM_NO_SIGN) || !defined(WOLFSSL_DILITHIUM_NO_VERIFY)
+#if !defined(CI_DILITHIUM_NO_SIGN) || !defined(CI_DILITHIUM_NO_VERIFY)
     byte   sig[DILITHIUM_MAX_SIG_SIZE];
     byte   msg[512];
     word32 x = 0;
@@ -13695,7 +13695,7 @@ void bench_dilithiumKeySign(byte level)
         params = 87;
     }
 
-#if !defined(WOLFSSL_DILITHIUM_NO_SIGN) || !defined(WOLFSSL_DILITHIUM_NO_VERIFY)
+#if !defined(CI_DILITHIUM_NO_SIGN) || !defined(CI_DILITHIUM_NO_VERIFY)
     /* make dummy msg */
     for (i = 0; i < (int)sizeof(msg); i++) {
         msg[i] = (byte)i;
@@ -13713,7 +13713,7 @@ void bench_dilithiumKeySign(byte level)
         printf("wc_dilithium_set_level() failed %d\n", ret);
     }
 
-#ifndef WOLFSSL_DILITHIUM_NO_MAKE_KEY
+#ifndef CI_DILITHIUM_NO_MAKE_KEY
     bench_stats_start(&count, &start);
     do {
         for (i = 0; i < agreeTimes; i++) {
@@ -13738,21 +13738,21 @@ void bench_dilithiumKeySign(byte level)
     #endif
     }
 
-#elif !defined WOLFSSL_DILITHIUM_NO_SIGN
+#elif !defined CI_DILITHIUM_NO_SIGN
 
-#ifndef WOLFSSL_NO_ML_DSA_44
+#ifndef CI_NO_ML_DSA_44
     if (level == 2) {
         ret = wc_dilithium_import_private(bench_dilithium_level2_key,
             sizeof_bench_dilithium_level2_key, &key);
     }
 #endif
-#ifndef WOLFSSL_NO_ML_DSA_65
+#ifndef CI_NO_ML_DSA_65
     if (level == 3) {
         ret = wc_dilithium_import_private(bench_dilithium_level3_key,
             sizeof_bench_dilithium_level3_key, &key);
     }
 #endif
-#ifndef WOLFSSL_NO_ML_DSA_87
+#ifndef CI_NO_ML_DSA_87
     if (level == 5) {
         ret = wc_dilithium_import_private(bench_dilithium_level5_key,
             sizeof_bench_dilithium_level5_key, &key);
@@ -13765,7 +13765,7 @@ void bench_dilithiumKeySign(byte level)
 
 #endif
 
-#ifndef WOLFSSL_DILITHIUM_NO_SIGN
+#ifndef CI_DILITHIUM_NO_SIGN
     if (level == 2) {
         x = DILITHIUM_LEVEL2_SIG_SIZE;
     }
@@ -13807,13 +13807,13 @@ void bench_dilithiumKeySign(byte level)
 
 #endif
 
-#if !defined(WOLFSSL_DILITHIUM_NO_VERIFY) && \
-    (defined(WOLFSSL_DILITHIUM_NO_SIGN) || \
-     defined(WOLFSSL_DILITHIUM_NO_MAKE_KEY))
+#if !defined(CI_DILITHIUM_NO_VERIFY) && \
+    (defined(CI_DILITHIUM_NO_SIGN) || \
+     defined(CI_DILITHIUM_NO_MAKE_KEY))
 
-#ifndef WOLFSSL_NO_ML_DSA_44
+#ifndef CI_NO_ML_DSA_44
     if (level == 2) {
-    #ifdef WOLFSSL_DILITHIUM_NO_SIGN
+    #ifdef CI_DILITHIUM_NO_SIGN
         x = sizeof_bench_dilithium_level2_sig;
         XMEMCPY(sig, bench_dilithium_level2_sig, x);
     #endif
@@ -13821,9 +13821,9 @@ void bench_dilithiumKeySign(byte level)
             sizeof_bench_dilithium_level2_pubkey, &key);
     }
 #endif
-#ifndef WOLFSSL_NO_ML_DSA_65
+#ifndef CI_NO_ML_DSA_65
     if (level == 3) {
-    #ifdef WOLFSSL_DILITHIUM_NO_SIGN
+    #ifdef CI_DILITHIUM_NO_SIGN
         x = sizeof_bench_dilithium_level3_sig;
         XMEMCPY(sig, bench_dilithium_level3_sig, x);
     #endif
@@ -13831,9 +13831,9 @@ void bench_dilithiumKeySign(byte level)
             sizeof_bench_dilithium_level3_pubkey, &key);
     }
 #endif
-#ifndef WOLFSSL_NO_ML_DSA_87
+#ifndef CI_NO_ML_DSA_87
     if (level == 5) {
-    #ifdef WOLFSSL_DILITHIUM_NO_SIGN
+    #ifdef CI_DILITHIUM_NO_SIGN
         x = sizeof_bench_dilithium_level5_sig;
         XMEMCPY(sig, bench_dilithium_level5_sig, x);
     #endif
@@ -13848,7 +13848,7 @@ void bench_dilithiumKeySign(byte level)
 
 #endif
 
-#ifndef WOLFSSL_DILITHIUM_NO_VERIFY
+#ifndef CI_DILITHIUM_NO_VERIFY
     RESET_MULTI_VALUE_STATS_VARS();
 
     bench_stats_start(&count, &start);
@@ -14074,7 +14074,7 @@ void bench_sphincsKeySign(byte level, byte optim)
     }
 
 #elif defined MICROCHIP_PIC32
-    #if defined(WOLFSSL_MICROCHIP_PIC32MZ)
+    #if defined(CI_MICROCHIP_PIC32MZ)
         #define CLOCK 80000000.0
     #else
         #define CLOCK 40000000.0
@@ -14096,8 +14096,8 @@ void bench_sphincsKeySign(byte level, byte optim)
         return ( ns / CLOCK * 2.0);
     }
 
-#elif defined(WOLFSSL_IAR_ARM_TIME) || defined (WOLFSSL_MDK_ARM) || \
-      defined(WOLFSSL_USER_CURRTIME) || defined(WOLFSSL_CURRTIME_REMAP)
+#elif defined(CI_IAR_ARM_TIME) || defined (CI_MDK_ARM) || \
+      defined(CI_USER_CURRTIME) || defined(CI_CURRTIME_REMAP)
     /* declared above at line 239 */
     /* extern   double current_time(int reset); */
 
@@ -14110,7 +14110,7 @@ void bench_sphincsKeySign(byte level, byte optim)
         #include "task.h"
     #endif
 
-#if defined(WOLFSSL_ESPIDF)
+#if defined(CI_ESPIDF)
     /* prototype definition */
     int construct_argv();
     extern char* __argv[22];
@@ -14168,7 +14168,7 @@ void bench_sphincsKeySign(byte level, byte optim)
       The count of ticks since vTaskStartScheduler was called,
       typiclly in app_startup.c */
 
-    #ifdef DEBUG_WOLFSSL_BENCHMARK_TIMING
+    #ifdef DEBUG_CI_BENCHMARK_TIMING
         ESP_LOGV(TAG, "tickCount = %d", tickCount);
         if (tickCount == last_tickCount) {
             ESP_LOGW(TAG, "last_tickCount unchanged? %d", tickCount);
@@ -14180,13 +14180,13 @@ void bench_sphincsKeySign(byte level, byte optim)
     #endif
 
     if (reset) {
-        #ifdef DEBUG_WOLFSSL_BENCHMARK_TIMING
+        #ifdef DEBUG_CI_BENCHMARK_TIMING
             ESP_LOGW(TAG, "Assign last_tickCount = %d", tickCount);
         #endif
         last_tickCount = tickCount;
     }
     else {
-        #ifdef DEBUG_WOLFSSL_BENCHMARK_TIMING
+        #ifdef DEBUG_CI_BENCHMARK_TIMING
             ESP_LOGV(TAG, "No Reset last_tickCount = %d", tickCount);
         #endif
     }
@@ -14222,7 +14222,7 @@ void bench_sphincsKeySign(byte level, byte optim)
 #endif
 
 
-#elif defined (WOLFSSL_TIRTOS)
+#elif defined (CI_TIRTOS)
 
     extern double current_time(int reset);
 
@@ -14243,7 +14243,7 @@ void bench_sphincsKeySign(byte level, byte optim)
         return (double)OSA_TimeGetMsec() / 1000;
     }
 
-#elif defined(WOLFSSL_CMSIS_RTOS) || defined(WOLFSSL_CMSIS_RTOSv2)
+#elif defined(CI_CMSIS_RTOS) || defined(CI_CMSIS_RTOSv2)
 
     double current_time(int reset)
     {
@@ -14251,7 +14251,7 @@ void bench_sphincsKeySign(byte level, byte optim)
         return (double)osKernelGetTickCount() / 1000.0;
     }
 
-#elif defined(WOLFSSL_EMBOS)
+#elif defined(CI_EMBOS)
 
     #include "RTOS.h"
 
@@ -14266,10 +14266,10 @@ void bench_sphincsKeySign(byte level, byte optim)
 
         return time_now;
     }
-#elif defined(WOLFSSL_SGX)
+#elif defined(CI_SGX)
     double current_time(int reset);
 
-#elif defined(WOLFSSL_DEOS)
+#elif defined(CI_DEOS)
     double current_time(int reset)
     {
         const uint32_t systemTickTimeInHz
@@ -14303,7 +14303,7 @@ void bench_sphincsKeySign(byte level, byte optim)
         return ret;
 #endif
     }
-#elif defined(WOLFSSL_ZEPHYR)
+#elif defined(CI_ZEPHYR)
 
     #include <time.h>
 
@@ -14318,7 +14318,7 @@ void bench_sphincsKeySign(byte level, byte optim)
         return (double)(t / 1000);
     }
 
-#elif defined(WOLFSSL_NETBURNER)
+#elif defined(CI_NETBURNER)
     #include <predef.h>
     #include <utils.h>
     #include <constants.h>
@@ -14339,7 +14339,7 @@ void bench_sphincsKeySign(byte level, byte optim)
         return (double) tx_time_get() / TX_TIMER_TICKS_PER_SECOND;
     }
 
-#elif defined(WOLFSSL_XILINX)
+#elif defined(CI_XILINX)
     #ifdef XPAR_VERSAL_CIPS_0_PSPMC_0_PSV_CORTEXA72_0_TIMESTAMP_CLK_FREQ
         #define COUNTS_PER_SECOND    \
                 XPAR_VERSAL_CIPS_0_PSPMC_0_PSV_CORTEXA72_0_TIMESTAMP_CLK_FREQ
@@ -14409,7 +14409,7 @@ void bench_sphincsKeySign(byte level, byte optim)
                    FLT_FMT_PREC_ARGS(3, stime_utime_ratio * 100.0));
     }
 
-#elif defined(WOLFSSL_LINUXKM)
+#elif defined(CI_LINUXKM)
 
     double current_time(int reset)
     {
@@ -14441,7 +14441,7 @@ void bench_sphincsKeySign(byte level, byte optim)
 
 #if defined(HAVE_GET_CYCLES)
 
-    #if defined(WOLFSSL_ESPIDF)
+    #if defined(CI_ESPIDF)
         /* Generic CPU cycle counter for either Xtensa or RISC-V */
         static WC_INLINE word64 esp_get_cpu_benchmark_cycles(void)
         {
@@ -14481,7 +14481,7 @@ void benchmark_configure(word32 block_size)
 
 #ifndef MAIN_NO_ARGS
 
-#ifndef WOLFSSL_BENCHMARK_ALL
+#ifndef CI_BENCHMARK_ALL
 /* Display the algorithm string and keep to 80 characters per line.
  *
  * str   Algorithm string to print.
@@ -14504,13 +14504,13 @@ static void print_alg(const char* str, int* line)
         *line = 0;
     }
 }
-#endif /* WOLFSSL_BENCHMARK_ALL */
+#endif /* CI_BENCHMARK_ALL */
 
 /* Display the usage options of the benchmark program. */
 static void Usage(void)
 {
     int e = 0;
-#ifndef WOLFSSL_BENCHMARK_ALL
+#ifndef CI_BENCHMARK_ALL
     int i;
     int line;
 #endif
@@ -14530,7 +14530,7 @@ static void Usage(void)
     printf("%s", bench_Usage_msg1[lng_index][e++]);    /* option -dgst_full */
 #ifndef NO_RSA
     printf("%s", bench_Usage_msg1[lng_index][e++]);    /* option -ras_sign */
-    #ifdef WOLFSSL_KEY_GEN
+    #ifdef CI_KEY_GEN
     printf("%s", bench_Usage_msg1[lng_index][e]);    /* option -rsa-sz */
     #endif
     e++;
@@ -14561,7 +14561,7 @@ static void Usage(void)
     printf("%s", bench_Usage_msg1[lng_index][e]);   /* option -ecc-all */
 #endif
     e++;
-#ifndef WOLFSSL_BENCHMARK_ALL
+#ifndef CI_BENCHMARK_ALL
     printf("%s", bench_Usage_msg1[lng_index][e]);   /* option -<alg> */
     line = 0;
     for (i=0; bench_cipher_opt[i].str != NULL; i++)
@@ -14576,7 +14576,7 @@ static void Usage(void)
         print_alg(bench_asym_opt[i].str, &line);
     for (i=0; bench_other_opt[i].str != NULL; i++)
         print_alg(bench_other_opt[i].str, &line);
-#if defined(WOLFSSL_HAVE_KYBER) || defined(HAVE_FALCON) || \
+#if defined(CI_HAVE_KYBER) || defined(HAVE_FALCON) || \
     defined(HAVE_DILITHIUM) || defined(HAVE_SPHINCS)
     for (i=0; bench_pq_asym_opt[i].str != NULL; i++)
         print_alg(bench_pq_asym_opt[i].str, &line);
@@ -14590,7 +14590,7 @@ static void Usage(void)
         print_alg(bench_pq_hash_sig_opt[i].str, &line);
 #endif /* BENCH_PQ_STATEFUL_HBS */
     printf("\n");
-#endif /* !WOLFSSL_BENCHMARK_ALL */
+#endif /* !CI_BENCHMARK_ALL */
     e++;
     printf("%s", bench_Usage_msg1[lng_index][e++]); /* option -lng */
     printf("%s", bench_Usage_msg1[lng_index][e++]); /* option <num> */
@@ -14634,7 +14634,7 @@ static int string_matches(const char* arg, const char* str)
 ** ----------------------------------------------------------------------------
 */
 #if !defined(NO_MAIN_DRIVER) && !defined(NO_MAIN_FUNCTION)
-    #if defined(WOLFSSL_ESPIDF) || defined(_WIN32_WCE)
+    #if defined(CI_ESPIDF) || defined(_WIN32_WCE)
 
         /* for some environments, we'll call a function wolf_benchmark_task: */
         int wolf_benchmark_task(void)
@@ -14652,7 +14652,7 @@ static int string_matches(const char* arg, const char* str)
     #endif
 {
     /* Code for main() or wolf_benchmark_task() */
-    #ifdef WOLFSSL_ESPIDF
+    #ifdef CI_ESPIDF
         int argc = construct_argv();
         char** argv = (char**)__argv;
     #elif defined(MAIN_NO_ARGS)
@@ -14670,7 +14670,7 @@ int wolfcrypt_benchmark_main(int argc, char** argv)
 
 #ifndef MAIN_NO_ARGS
     int optMatched;
-    #ifndef WOLFSSL_BENCHMARK_ALL
+    #ifndef CI_BENCHMARK_ALL
         int i;
     #endif
 #endif
@@ -14679,7 +14679,7 @@ int wolfcrypt_benchmark_main(int argc, char** argv)
 
     printf("%s------------------------------------------------------------------------------\n",
            info_prefix);
-    printf("%s wolfSSL version %s\n", info_prefix, LIBWOLFSSL_VERSION_STRING);
+    printf("%s cI version %s\n", info_prefix, LIBCI_VERSION_STRING);
     printf("%s------------------------------------------------------------------------------\n",
            info_prefix);
 
@@ -14811,7 +14811,7 @@ int wolfcrypt_benchmark_main(int argc, char** argv)
 #endif
         else if (argv[1][0] == '-') {
             optMatched = 0;
-#ifndef WOLFSSL_BENCHMARK_ALL
+#ifndef CI_BENCHMARK_ALL
             /* Check known algorithm choosing command line options. */
             /* Known cipher algorithms */
             for (i=0; !optMatched && bench_cipher_opt[i].str != NULL; i++) {
@@ -14853,7 +14853,7 @@ int wolfcrypt_benchmark_main(int argc, char** argv)
                     optMatched = 1;
                 }
             }
-        #if defined(WOLFSSL_HAVE_KYBER) || defined(HAVE_FALCON) || \
+        #if defined(CI_HAVE_KYBER) || defined(HAVE_FALCON) || \
             defined(HAVE_DILITHIUM) || defined(HAVE_SPHINCS)
             /* Known asymmetric post-quantum algorithms */
             for (i=0; !optMatched && bench_pq_asym_opt[i].str != NULL; i++) {
@@ -14918,14 +14918,14 @@ int wolfcrypt_benchmark_main(int argc, char** argv)
     }
 #endif /* MAIN_NO_ARGS */
 
-#if defined(WOLFSSL_BENCHMARK_FIXED_CSV)
+#if defined(CI_BENCHMARK_FIXED_CSV)
     /* when defined, we'll always output CSV regardless of params.
     ** this is typically convenient in embedded environments.
     */
     csv_format = 1;
 #endif
 
-#if defined(WC_ENABLE_BENCH_THREADING) && !defined(WOLFSSL_ASYNC_CRYPT)
+#if defined(WC_ENABLE_BENCH_THREADING) && !defined(CI_ASYNC_CRYPT)
     if (g_threadCount > 1) {
         ret = benchmark_test_threaded(NULL);
     }
@@ -14936,7 +14936,7 @@ int wolfcrypt_benchmark_main(int argc, char** argv)
         defined(CONFIG_IDF_TARGET_ESP32C3) || \
         defined(CONFIG_IDF_TARGET_ESP32C6)
         {
-        #ifdef WOLFSSL_BENCHMARK_TIMER_DEBUG
+        #ifdef CI_BENCHMARK_TIMER_DEBUG
             if (esp_gptimer == NULL) {
                 ESP_ERROR_CHECK(gptimer_new_timer(&esp_timer_config,
                                                   &esp_gptimer)     );
@@ -14944,7 +14944,7 @@ int wolfcrypt_benchmark_main(int argc, char** argv)
             ESP_ERROR_CHECK(gptimer_enable(esp_gptimer));
             ESP_ERROR_CHECK(gptimer_start(esp_gptimer));
             ESP_LOGI(TAG, "Enable %s timer", CONFIG_IDF_TARGET);
-        #endif /* WOLFSSL_BENCHMARK_TIMER_DEBUG */
+        #endif /* CI_BENCHMARK_TIMER_DEBUG */
         }
     #endif
 
@@ -14959,10 +14959,10 @@ int wolfcrypt_benchmark_main(int argc, char** argv)
         defined(CONFIG_IDF_TARGET_ESP32C3) || \
         defined(CONFIG_IDF_TARGET_ESP32C6)
         {
-            #ifdef WOLFSSL_BENCHMARK_TIMER_DEBUG
+            #ifdef CI_BENCHMARK_TIMER_DEBUG
                 ESP_ERROR_CHECK(gptimer_stop(esp_gptimer));
                 ESP_ERROR_CHECK(gptimer_disable(esp_gptimer));
-            #endif /* WOLFSSL_BENCHMARK_TIMER_DEBUG */
+            #endif /* CI_BENCHMARK_TIMER_DEBUG */
         }
     #endif
 

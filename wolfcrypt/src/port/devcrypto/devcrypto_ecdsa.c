@@ -1,15 +1,15 @@
 /* devcrypto_ecdsa.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,14 +24,14 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_DEVCRYPTO_ECDSA)
+#if defined(CI_DEVCRYPTO_ECDSA)
 
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/ecc.h>
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/port/devcrypto/wc_devcrypto.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/ecc.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/port/devcrypto/wc_devcrypto.h>
 
 
 static int CurveIDToFlag(int curveId)
@@ -46,7 +46,7 @@ static int CurveIDToFlag(int curveId)
             ret = CAAM_EC_CURVE_P_384;
             break;
         default:
-            WOLFSSL_MSG("Curve id not found");
+            CI_MSG("Curve id not found");
     }
     return ret;
 }
@@ -79,11 +79,11 @@ int wc_DevCryptoEccKeyGen(int curveId, int enc, byte* pri, word32 priSz,
         }
 
         kop.crk_param[inIdx + outIdx].crp_p     = pri;
-        kop.crk_param[inIdx + outIdx].crp_nbits = priSz * WOLFSSL_BIT_SIZE;
+        kop.crk_param[inIdx + outIdx].crp_nbits = priSz * CI_BIT_SIZE;
         outIdx++;
 
         kop.crk_param[inIdx + outIdx].crp_p     = pub;
-        kop.crk_param[inIdx + outIdx].crp_nbits = pubSz * WOLFSSL_BIT_SIZE;
+        kop.crk_param[inIdx + outIdx].crp_nbits = pubSz * CI_BIT_SIZE;
         outIdx++;
 
         kop.crk_iparams   = inIdx;
@@ -93,7 +93,7 @@ int wc_DevCryptoEccKeyGen(int curveId, int enc, byte* pri, word32 priSz,
         #if defined(DEBUG_DEVCRYPTO)
             perror("Error value with ECC keygen operation was ");
         #endif
-            WOLFSSL_MSG("Error with call to ioctl");
+            CI_MSG("Error with call to ioctl");
             ret = WC_DEVCRYPTO_E;
         }
         wc_DevCryptoFree(&ctx);
@@ -131,15 +131,15 @@ int wc_DevCryptoEccEcdh(int curveId, int enc, byte* pri, word32 priSz,
         }
 
         kop.crk_param[inIdx].crp_p     = pub;
-        kop.crk_param[inIdx].crp_nbits = pubSz * WOLFSSL_BIT_SIZE;
+        kop.crk_param[inIdx].crp_nbits = pubSz * CI_BIT_SIZE;
         inIdx++;
 
         kop.crk_param[inIdx].crp_p     = pri;
-        kop.crk_param[inIdx].crp_nbits = priSz * WOLFSSL_BIT_SIZE;
+        kop.crk_param[inIdx].crp_nbits = priSz * CI_BIT_SIZE;
         inIdx++;
 
         kop.crk_param[inIdx + outIdx].crp_p     = out;
-        kop.crk_param[inIdx + outIdx].crp_nbits = outSz * WOLFSSL_BIT_SIZE;
+        kop.crk_param[inIdx + outIdx].crp_nbits = outSz * CI_BIT_SIZE;
         outIdx++;
 
         kop.crk_iparams   = inIdx;
@@ -149,7 +149,7 @@ int wc_DevCryptoEccEcdh(int curveId, int enc, byte* pri, word32 priSz,
         #if defined(DEBUG_DEVCRYPTO)
             perror("Error value with ECC keygen operation was ");
         #endif
-            WOLFSSL_MSG("Error with call to ioctl");
+            CI_MSG("Error with call to ioctl");
             ret = WC_DEVCRYPTO_E;
         }
         wc_DevCryptoFree(&ctx);
@@ -187,19 +187,19 @@ int wc_DevCryptoEccSign(int curveId, int enc, byte* pri, word32 priSz,
         }
 
         kop.crk_param[inIdx].crp_p     = pri;
-        kop.crk_param[inIdx].crp_nbits = priSz * WOLFSSL_BIT_SIZE;
+        kop.crk_param[inIdx].crp_nbits = priSz * CI_BIT_SIZE;
         inIdx++;
 
         kop.crk_param[inIdx].crp_p     = (byte*)hash;
-        kop.crk_param[inIdx].crp_nbits = hashSz * WOLFSSL_BIT_SIZE;
+        kop.crk_param[inIdx].crp_nbits = hashSz * CI_BIT_SIZE;
         inIdx++;
 
         kop.crk_param[inIdx + outIdx].crp_p     = r;
-        kop.crk_param[inIdx + outIdx].crp_nbits = rSz * WOLFSSL_BIT_SIZE;
+        kop.crk_param[inIdx + outIdx].crp_nbits = rSz * CI_BIT_SIZE;
         outIdx++;
 
         kop.crk_param[inIdx + outIdx].crp_p     = s;
-        kop.crk_param[inIdx + outIdx].crp_nbits = sSz * WOLFSSL_BIT_SIZE;
+        kop.crk_param[inIdx + outIdx].crp_nbits = sSz * CI_BIT_SIZE;
         outIdx++;
 
         kop.crk_iparams   = inIdx;
@@ -208,7 +208,7 @@ int wc_DevCryptoEccSign(int curveId, int enc, byte* pri, word32 priSz,
         #if defined(DEBUG_DEVCRYPTO)
             perror("Error value with ECC keygen operation was ");
         #endif
-            WOLFSSL_MSG("Error with call to ioctl");
+            CI_MSG("Error with call to ioctl");
             ret = WC_DEVCRYPTO_E;
         }
         wc_DevCryptoFree(&ctx);
@@ -240,19 +240,19 @@ int wc_DevCryptoEccVerify(int curveId, byte* pub, word32 pubSz,
         kop.crk_flags = CurveIDToFlag(curveId);
 
         kop.crk_param[inIdx].crp_p     = pub;
-        kop.crk_param[inIdx].crp_nbits = pubSz * WOLFSSL_BIT_SIZE;
+        kop.crk_param[inIdx].crp_nbits = pubSz * CI_BIT_SIZE;
         inIdx++;
 
         kop.crk_param[inIdx].crp_p     = (byte*)hash;
-        kop.crk_param[inIdx].crp_nbits = hashSz * WOLFSSL_BIT_SIZE;
+        kop.crk_param[inIdx].crp_nbits = hashSz * CI_BIT_SIZE;
         inIdx++;
 
         kop.crk_param[inIdx].crp_p     = r;
-        kop.crk_param[inIdx].crp_nbits = rSz * WOLFSSL_BIT_SIZE;
+        kop.crk_param[inIdx].crp_nbits = rSz * CI_BIT_SIZE;
         inIdx++;
 
         kop.crk_param[inIdx].crp_p     = s;
-        kop.crk_param[inIdx].crp_nbits = sSz * WOLFSSL_BIT_SIZE;
+        kop.crk_param[inIdx].crp_nbits = sSz * CI_BIT_SIZE;
         inIdx++;
 
         kop.crk_iparams   = inIdx;
@@ -261,7 +261,7 @@ int wc_DevCryptoEccVerify(int curveId, byte* pub, word32 pubSz,
         #if defined(DEBUG_DEVCRYPTO)
             perror("Error value with ECC keygen operation was ");
         #endif
-            WOLFSSL_MSG("Error with call to ioctl");
+            CI_MSG("Error with call to ioctl");
             ret = WC_DEVCRYPTO_E;
         }
         wc_DevCryptoFree(&ctx);
@@ -274,5 +274,5 @@ int wc_DevCryptoEccVerify(int curveId, byte* pub, word32 pubSz,
     }
     return ret;
 }
-#endif /* WOLFSSL_DEVCRYPTO_ECDSA */
+#endif /* CI_DEVCRYPTO_ECDSA */
 

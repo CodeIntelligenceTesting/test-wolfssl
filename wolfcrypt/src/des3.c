@@ -1,15 +1,15 @@
 /* des3.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,9 +24,9 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
 
 
 #ifndef NO_DES3
@@ -43,21 +43,21 @@
     #endif
 #endif
 
-#include <wolfssl/wolfcrypt/des3.h>
+#include <ci/wolfcrypt/des3.h>
 
 #ifdef WOLF_CRYPTO_CB
-    #include <wolfssl/wolfcrypt/cryptocb.h>
+    #include <ci/wolfcrypt/cryptocb.h>
 #endif
 
-#if defined(WOLFSSL_TI_CRYPT)
+#if defined(CI_TI_CRYPT)
     #include <wolfcrypt/src/port/ti/ti-des3.c>
 #else
 
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
@@ -77,7 +77,7 @@
         (void)dir;
 
         XMEMCPY(dkey, key, 8);
-    #if !defined(WOLFSSL_STM32_CUBEMX) || defined(STM32_HAL_V2)
+    #if !defined(CI_STM32_CUBEMX) || defined(STM32_HAL_V2)
         ByteReverseWords(dkey, dkey, 8);
     #endif
 
@@ -93,7 +93,7 @@
 
         (void)dir;
 
-    #ifndef WOLFSSL_STM32_CUBEMX
+    #ifndef CI_STM32_CUBEMX
         {
             word32 *dkey1 = des->key[0];
             word32 *dkey2 = des->key[1];
@@ -122,7 +122,7 @@
                   int dir, int mode)
     {
         int ret;
-    #ifdef WOLFSSL_STM32_CUBEMX
+    #ifdef CI_STM32_CUBEMX
         CRYP_HandleTypeDef hcryp;
     #else
         word32 *dkey, *iv;
@@ -131,12 +131,12 @@
         CRYP_IVInitTypeDef DES_CRYP_IVInitStructure;
     #endif
 
-        ret = wolfSSL_CryptHwMutexLock();
+        ret = cI_CryptHwMutexLock();
         if (ret != 0) {
             return;
         }
 
-    #ifdef WOLFSSL_STM32_CUBEMX
+    #ifdef CI_STM32_CUBEMX
         XMEMSET(&hcryp, 0, sizeof(CRYP_HandleTypeDef));
         hcryp.Instance = CRYP;
         hcryp.Init.KeySize  = CRYP_KEYSIZE_128B;
@@ -269,8 +269,8 @@
 
         /* disable crypto processor */
         CRYP_Cmd(DISABLE);
-    #endif /* WOLFSSL_STM32_CUBEMX */
-        wolfSSL_CryptHwMutexUnLock();
+    #endif /* CI_STM32_CUBEMX */
+        cI_CryptHwMutexUnLock();
     }
 
     int wc_Des_CbcEncrypt(Des* des, byte* out, const byte* in, word32 sz)
@@ -297,7 +297,7 @@
         if (des == NULL || out == NULL || in == NULL)
             return BAD_FUNC_ARG;
 
-    #ifdef WOLFSSL_STM32_CUBEMX
+    #ifdef CI_STM32_CUBEMX
         {
             CRYP_HandleTypeDef hcryp;
 
@@ -422,7 +422,7 @@
             /* disable crypto processor */
             CRYP_Cmd(DISABLE);
         }
-    #endif /* WOLFSSL_STM32_CUBEMX */
+    #endif /* CI_STM32_CUBEMX */
         return 0;
     }
 
@@ -438,7 +438,7 @@
 
 #elif defined(HAVE_COLDFIRE_SEC)
 
-    #include <wolfssl/wolfcrypt/types.h>
+    #include <ci/wolfcrypt/types.h>
 
     #include "sec.h"
     #include "mcf5475_sec.h"
@@ -456,7 +456,7 @@
     static byte *secKey;
     static volatile SECdescriptorType *secDesc;
 
-    static wolfSSL_Mutex Mutex_DesSEC;
+    static cI_Mutex Mutex_DesSEC;
 
     #define SEC_DESC_DES_CBC_ENCRYPT  0x20500010
     #define SEC_DESC_DES_CBC_DECRYPT  0x20400010
@@ -473,7 +473,7 @@
     static void wc_Des_Cbc(byte* out, const byte* in, word32 sz,
                         byte *key, byte *iv, word32 desc)
     {
-        #ifdef DEBUG_WOLFSSL
+        #ifdef DEBUG_CI
         int ret;  int stat1,stat2;
         #endif
         int size;
@@ -526,7 +526,7 @@
                 if(v++ > 1000)break;
             }
 
-        #ifdef DEBUG_WOLFSSL
+        #ifdef DEBUG_CI
             ret = MCF_SEC_SISRH;
             stat1 = MCF_SEC_DSR;
             stat2 = MCF_SEC_DISR;
@@ -850,8 +850,8 @@
         iv = (byte*)des->reg;
 
     #ifdef FREESCALE_MMCAU_CLASSIC
-        if ((wc_ptr_t)out % WOLFSSL_MMCAU_ALIGNMENT) {
-            WOLFSSL_MSG("Bad cau_des_encrypt alignment");
+        if ((wc_ptr_t)out % CI_MMCAU_ALIGNMENT) {
+            CI_MSG("Bad cau_des_encrypt alignment");
             return BAD_ALIGN_E;
         }
     #endif
@@ -863,7 +863,7 @@
             /* XOR block with IV for CBC */
             xorbuf(temp_block, iv, DES_BLOCK_SIZE);
 
-            ret = wolfSSL_CryptHwMutexLock();
+            ret = cI_CryptHwMutexLock();
             if(ret != 0) {
                 return ret;
             }
@@ -872,7 +872,7 @@
         #else
             MMCAU_DES_EncryptEcb(temp_block, (byte*)des->key, out + offset);
         #endif
-            wolfSSL_CryptHwMutexUnLock();
+            cI_CryptHwMutexUnLock();
 
             len    -= DES_BLOCK_SIZE;
             offset += DES_BLOCK_SIZE;
@@ -895,8 +895,8 @@
         iv = (byte*)des->reg;
 
     #ifdef FREESCALE_MMCAU_CLASSIC
-        if ((wc_ptr_t)out % WOLFSSL_MMCAU_ALIGNMENT) {
-            WOLFSSL_MSG("Bad cau_des_decrypt alignment");
+        if ((wc_ptr_t)out % CI_MMCAU_ALIGNMENT) {
+            CI_MSG("Bad cau_des_decrypt alignment");
             return BAD_ALIGN_E;
         }
     #endif
@@ -905,7 +905,7 @@
         {
             XMEMCPY(temp_block, in + offset, DES_BLOCK_SIZE);
 
-            ret = wolfSSL_CryptHwMutexLock();
+            ret = cI_CryptHwMutexLock();
             if(ret != 0) {
                 return ret;
             }
@@ -915,7 +915,7 @@
         #else
             MMCAU_DES_DecryptEcb(in + offset, (byte*)des->key, out + offset);
         #endif
-            wolfSSL_CryptHwMutexUnLock();
+            cI_CryptHwMutexUnLock();
 
             /* XOR block with IV for CBC */
             xorbuf(out + offset, iv, DES_BLOCK_SIZE);
@@ -942,8 +942,8 @@
         iv = (byte*)des->reg;
 
     #ifdef FREESCALE_MMCAU_CLASSIC
-        if ((wc_ptr_t)out % WOLFSSL_MMCAU_ALIGNMENT) {
-            WOLFSSL_MSG("Bad 3ede cau_des_encrypt alignment");
+        if ((wc_ptr_t)out % CI_MMCAU_ALIGNMENT) {
+            CI_MSG("Bad 3ede cau_des_encrypt alignment");
             return BAD_ALIGN_E;
         }
     #endif
@@ -955,7 +955,7 @@
             /* XOR block with IV for CBC */
             xorbuf(temp_block, iv, DES_BLOCK_SIZE);
 
-            ret = wolfSSL_CryptHwMutexLock();
+            ret = cI_CryptHwMutexLock();
             if(ret != 0) {
                 return ret;
             }
@@ -968,7 +968,7 @@
             MMCAU_DES_DecryptEcb(out + offset, (byte*)des->key[1], out + offset);
             MMCAU_DES_EncryptEcb(out + offset, (byte*)des->key[2], out + offset);
     #endif
-            wolfSSL_CryptHwMutexUnLock();
+            cI_CryptHwMutexUnLock();
 
             len    -= DES_BLOCK_SIZE;
             offset += DES_BLOCK_SIZE;
@@ -992,8 +992,8 @@
         iv = (byte*)des->reg;
 
     #ifdef FREESCALE_MMCAU_CLASSIC
-        if ((wc_ptr_t)out % WOLFSSL_MMCAU_ALIGNMENT) {
-            WOLFSSL_MSG("Bad 3ede cau_des_decrypt alignment");
+        if ((wc_ptr_t)out % CI_MMCAU_ALIGNMENT) {
+            CI_MSG("Bad 3ede cau_des_decrypt alignment");
             return BAD_ALIGN_E;
         }
     #endif
@@ -1002,7 +1002,7 @@
         {
             XMEMCPY(temp_block, in + offset, DES_BLOCK_SIZE);
 
-            ret = wolfSSL_CryptHwMutexLock();
+            ret = cI_CryptHwMutexLock();
             if(ret != 0) {
                 return ret;
             }
@@ -1015,7 +1015,7 @@
             MMCAU_DES_EncryptEcb(out + offset, (byte*)des->key[1], out + offset);
             MMCAU_DES_DecryptEcb(out + offset, (byte*)des->key[0], out + offset);
         #endif
-            wolfSSL_CryptHwMutexUnLock();
+            cI_CryptHwMutexUnLock();
 
             /* XOR block with IV for CBC */
             xorbuf(out + offset, iv, DES_BLOCK_SIZE);
@@ -1031,10 +1031,10 @@
     }
 
 
-#elif defined(WOLFSSL_PIC32MZ_CRYPT)
+#elif defined(CI_PIC32MZ_CRYPT)
 
     /* PIC32MZ DES hardware requires size multiple of block size */
-    #include <wolfssl/wolfcrypt/port/pic32/pic32mz-crypt.h>
+    #include <ci/wolfcrypt/port/pic32/pic32mz-crypt.h>
 
     int wc_Des_SetKey(Des* des, const byte* key, const byte* iv, int dir)
     {
@@ -1106,7 +1106,7 @@
             PIC32_DECRYPTION, PIC32_ALGO_TDES, PIC32_CRYPTOALGO_TCBC);
     }
 
-    #ifdef WOLFSSL_DES_ECB
+    #ifdef CI_DES_ECB
         int wc_Des_EcbEncrypt(Des* des, byte* out, const byte* in, word32 sz)
         {
             word32 blocks = sz / DES_BLOCK_SIZE;
@@ -1130,7 +1130,7 @@
                 out, in, (blocks * DES_BLOCK_SIZE),
                 PIC32_ENCRYPTION, PIC32_ALGO_TDES, PIC32_CRYPTOALGO_TECB);
         }
-    #endif /* WOLFSSL_DES_ECB */
+    #endif /* CI_DES_ECB */
 
 #else
     #define NEED_SOFT_DES
@@ -1364,7 +1364,7 @@
     static int DesSetKey(const byte* key, int dir, word32* out)
     {
         #define DES_KEY_BUFFER_SIZE (56+56+8)
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         byte* buffer = (byte*)XMALLOC(DES_KEY_BUFFER_SIZE, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 
         if (buffer == NULL)
@@ -1428,7 +1428,7 @@
                 }
             }
 
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
             XFREE(buffer, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     #endif
         }
@@ -1456,7 +1456,7 @@
         XMEMSET(des->tmp, 0, sizeof(*(des->tmp)));
 
     #if defined(WOLF_CRYPTO_CB) || \
-        (defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_3DES))
+        (defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_3DES))
         #ifdef WOLF_CRYPTO_CB
         if (des->devId != INVALID_DEVID)
         #endif
@@ -1608,15 +1608,15 @@
         }
     #endif
 
-    #if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_3DES)
-        if (des->asyncDev.marker == WOLFSSL_ASYNC_MARKER_3DES &&
+    #if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_3DES)
+        if (des->asyncDev.marker == CI_ASYNC_MARKER_3DES &&
                                             sz >= WC_ASYNC_THRESH_DES3_CBC) {
         #if defined(HAVE_CAVIUM)
             return NitroxDes3CbcEncrypt(des, out, in, sz);
         #elif defined(HAVE_INTEL_QA)
             return IntelQaSymDes3CbcEncrypt(&des->asyncDev, out, in, sz,
                 (const byte*)des->devKey, DES3_KEYLEN, (byte*)des->reg, DES3_IVLEN);
-        #elif defined(WOLFSSL_ASYNC_CRYPT_SW)
+        #elif defined(CI_ASYNC_CRYPT_SW)
             if (wc_AsyncSwInit(&des->asyncDev, ASYNC_SW_DES3_CBC_ENCRYPT)) {
                 WC_ASYNC_SW* sw = &des->asyncDev.sw;
                 sw->des.des = des;
@@ -1627,7 +1627,7 @@
             }
         #endif
         }
-    #endif /* WOLFSSL_ASYNC_CRYPT */
+    #endif /* CI_ASYNC_CRYPT */
 
         blocks = sz / DES_BLOCK_SIZE;
         while (blocks--) {
@@ -1659,15 +1659,15 @@
         }
     #endif
 
-    #if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_3DES)
-        if (des->asyncDev.marker == WOLFSSL_ASYNC_MARKER_3DES &&
+    #if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_3DES)
+        if (des->asyncDev.marker == CI_ASYNC_MARKER_3DES &&
                                             sz >= WC_ASYNC_THRESH_DES3_CBC) {
         #if defined(HAVE_CAVIUM)
             return NitroxDes3CbcDecrypt(des, out, in, sz);
         #elif defined(HAVE_INTEL_QA)
             return IntelQaSymDes3CbcDecrypt(&des->asyncDev, out, in, sz,
                 (const byte*)des->devKey, DES3_KEYLEN, (byte*)des->reg, DES3_IVLEN);
-        #elif defined(WOLFSSL_ASYNC_CRYPT_SW)
+        #elif defined(CI_ASYNC_CRYPT_SW)
             if (wc_AsyncSwInit(&des->asyncDev, ASYNC_SW_DES3_CBC_DECRYPT)) {
                 WC_ASYNC_SW* sw = &des->asyncDev.sw;
                 sw->des.des = des;
@@ -1678,7 +1678,7 @@
             }
         #endif
         }
-    #endif /* WOLFSSL_ASYNC_CRYPT */
+    #endif /* CI_ASYNC_CRYPT */
 
         blocks = sz / DES_BLOCK_SIZE;
         while (blocks--) {
@@ -1693,7 +1693,7 @@
         return 0;
     }
 
-    #ifdef WOLFSSL_DES_ECB
+    #ifdef CI_DES_ECB
         /* One block, compatibility only */
         int wc_Des_EcbEncrypt(Des* des, byte* out, const byte* in, word32 sz)
         {
@@ -1728,7 +1728,7 @@
             }
             return 0;
         }
-    #endif /* WOLFSSL_DES_ECB */
+    #endif /* CI_DES_ECB */
 
 #endif /* NEED_SOFT_DES */
 
@@ -1779,12 +1779,12 @@ int wc_Des3Init(Des3* des3, void* heap, int devId)
     (void)devId;
 #endif
 
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_3DES)
-    ret = wolfAsync_DevCtxInit(&des3->asyncDev, WOLFSSL_ASYNC_MARKER_3DES,
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_3DES)
+    ret = wolfAsync_DevCtxInit(&des3->asyncDev, CI_ASYNC_MARKER_3DES,
                                                         des3->heap, devId);
 #endif
-#if defined(WOLFSSL_CHECK_MEM_ZERO) && (defined(WOLF_CRYPTO_CB) || \
-        (defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_3DES)))
+#if defined(CI_CHECK_MEM_ZERO) && (defined(WOLF_CRYPTO_CB) || \
+        (defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_3DES)))
     wc_MemZero_Add("DES3 devKey", &des3->devKey, sizeof(des3->devKey));
 #endif
 
@@ -1797,17 +1797,17 @@ void wc_Des3Free(Des3* des3)
     if (des3 == NULL)
         return;
 
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_3DES)
-    wolfAsync_DevCtxFree(&des3->asyncDev, WOLFSSL_ASYNC_MARKER_3DES);
-#endif /* WOLFSSL_ASYNC_CRYPT */
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_3DES)
+    wolfAsync_DevCtxFree(&des3->asyncDev, CI_ASYNC_MARKER_3DES);
+#endif /* CI_ASYNC_CRYPT */
 #if defined(WOLF_CRYPTO_CB) || \
-        (defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_3DES))
+        (defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_3DES))
     ForceZero(des3->devKey, sizeof(des3->devKey));
 #endif
-#ifdef WOLFSSL_CHECK_MEM_ZERO
+#ifdef CI_CHECK_MEM_ZERO
     wc_MemZero_Check(des3, sizeof(Des3));
 #endif
 }
 
-#endif /* WOLFSSL_TI_CRYPT */
+#endif /* CI_TI_CRYPT */
 #endif /* NO_DES3 */

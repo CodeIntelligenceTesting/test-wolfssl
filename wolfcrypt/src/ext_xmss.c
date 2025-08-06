@@ -1,15 +1,15 @@
 /* ext_xmss.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,25 +23,25 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/sha256.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/sha256.h>
 
-#ifdef WOLFSSL_HAVE_XMSS
-#include <wolfssl/wolfcrypt/ext_xmss.h>
+#ifdef CI_HAVE_XMSS
+#include <ci/wolfcrypt/ext_xmss.h>
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
 #include <xmss_callbacks.h>
 #include <utils.h>
 
-#ifndef WOLFSSL_XMSS_VERIFY_ONLY
+#ifndef CI_XMSS_VERIFY_ONLY
 static THREAD_LS_T WC_RNG * xmssRng = NULL;
 
 /* RNG callback used by xmss.
@@ -61,13 +61,13 @@ static int rng_cb(void * output, size_t length)
     ret = wc_RNG_GenerateBlock(xmssRng, (byte *)output, (word32)length);
 
     if (ret) {
-        WOLFSSL_MSG("error: XMSS rng_cb failed");
+        CI_MSG("error: XMSS rng_cb failed");
         return -1;
     }
 
     return 0;
 }
-#endif /* ifndef WOLFSSL_XMSS_VERIFY_ONLY */
+#endif /* ifndef CI_XMSS_VERIFY_ONLY */
 
 /* SHA256 callback used by XMSS.
  * */
@@ -77,17 +77,17 @@ static int sha256_cb(const unsigned char *in, unsigned long long inlen,
     wc_Sha256 sha;
 
     if (wc_InitSha256_ex(&sha, NULL, INVALID_DEVID) != 0) {
-        WOLFSSL_MSG("SHA256 Init failed");
+        CI_MSG("SHA256 Init failed");
         return -1;
     }
 
     if (wc_Sha256Update(&sha, in, (word32) inlen) != 0) {
-        WOLFSSL_MSG("SHA256 Update failed");
+        CI_MSG("SHA256 Update failed");
         return -1;
     }
 
     if (wc_Sha256Final(&sha, out) != 0) {
-        WOLFSSL_MSG("SHA256 Final failed");
+        CI_MSG("SHA256 Final failed");
         wc_Sha256Free(&sha);
         return -1;
     }
@@ -118,13 +118,13 @@ int wc_XmssKey_Init(XmssKey * key, void * heap, int devId)
 
     ForceZero(key, sizeof(XmssKey));
 
-#ifndef WOLFSSL_XMSS_VERIFY_ONLY
+#ifndef CI_XMSS_VERIFY_ONLY
     key->sk = NULL;
     key->sk_len = 0;
     key->write_private_key = NULL;
     key->read_private_key = NULL;
     key->context = NULL;
-#endif /* ifndef WOLFSSL_XMSS_VERIFY_ONLY */
+#endif /* ifndef CI_XMSS_VERIFY_ONLY */
     key->state = WC_XMSS_STATE_INITED;
 
     return 0;
@@ -161,7 +161,7 @@ static int wc_XmssKey_SetOid(XmssKey * key, uint32_t oid, int is_xmssmt)
     }
 
     if (ret != 0) {
-        WOLFSSL_MSG("error: XMSS parse oid failed");
+        CI_MSG("error: XMSS parse oid failed");
         return -1;
     }
 
@@ -175,25 +175,25 @@ static int wc_XmssKey_SetOid(XmssKey * key, uint32_t oid, int is_xmssmt)
         key->params.padding_len != XMSS_SHA256_PADDING_LEN ||
         key->params.wots_w != 16 ||
         key->params.wots_len != XMSS_SHA256_WOTS_LEN) {
-        WOLFSSL_MSG("error: unsupported XMSS/XMSS^MT parameter set");
+        CI_MSG("error: unsupported XMSS/XMSS^MT parameter set");
         return -1;
     }
-    if ((key->params.full_height < WOLFSSL_XMSS_MIN_HEIGHT) ||
-        (key->params.full_height > WOLFSSL_XMSS_MAX_HEIGHT)) {
-        WOLFSSL_MSG("error: unsupported XMSS/XMSS^MT parameter set - height");
+    if ((key->params.full_height < CI_XMSS_MIN_HEIGHT) ||
+        (key->params.full_height > CI_XMSS_MAX_HEIGHT)) {
+        CI_MSG("error: unsupported XMSS/XMSS^MT parameter set - height");
         return -1;
     }
 
     ret = xmss_set_sha_cb(sha256_cb);
     if (ret != 0) {
-        WOLFSSL_MSG("error: xmss_set_sha_cb failed");
+        CI_MSG("error: xmss_set_sha_cb failed");
         return -1;
     }
 
-#ifndef WOLFSSL_XMSS_VERIFY_ONLY
+#ifndef CI_XMSS_VERIFY_ONLY
     ret = xmss_set_rng_cb(rng_cb);
     if (ret != 0) {
-        WOLFSSL_MSG("error: xmss_set_rng_cb failed");
+        CI_MSG("error: xmss_set_rng_cb failed");
         return -1;
     }
 #endif
@@ -208,7 +208,7 @@ static int wc_XmssKey_SetOid(XmssKey * key, uint32_t oid, int is_xmssmt)
 /* Set the XMSS key parameter string.
  *
  * The input string must be one of the supported param set names in
- * the "Name" section from the table in wolfssl/wolfcrypt/xmss.h,
+ * the "Name" section from the table in ci/wolfcrypt/xmss.h,
  * e.g. "XMSS-SHA2_10_256" or "XMSSMT-SHA2_20/4_256".
  *
  *  key         [in]  The XMSS key to set.
@@ -229,7 +229,7 @@ int wc_XmssKey_SetParamStr(XmssKey * key, const char * str)
     }
 
     if (key->state != WC_XMSS_STATE_INITED) {
-        WOLFSSL_MSG("error: XMSS key needs init");
+        CI_MSG("error: XMSS key needs init");
         return BAD_FUNC_ARG;
     }
 
@@ -242,7 +242,7 @@ int wc_XmssKey_SetParamStr(XmssKey * key, const char * str)
         is_xmssmt = 1;
         break;
     default:
-        WOLFSSL_MSG("error: XMSS param str invalid length");
+        CI_MSG("error: XMSS param str invalid length");
         return BAD_FUNC_ARG;
     }
 
@@ -255,7 +255,7 @@ int wc_XmssKey_SetParamStr(XmssKey * key, const char * str)
     }
 
     if (ret != 0) {
-        WOLFSSL_MSG("error: xmssmt_str_to_oid failed");
+        CI_MSG("error: xmssmt_str_to_oid failed");
         return -1;
     }
 
@@ -278,14 +278,14 @@ void wc_XmssKey_Free(XmssKey* key)
         return;
     }
 
-#ifndef WOLFSSL_XMSS_VERIFY_ONLY
+#ifndef CI_XMSS_VERIFY_ONLY
     if (key->sk != NULL) {
         ForceZero(key->sk, key->sk_len);
         XFREE(key->sk, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         key->sk = NULL;
         key->sk_len = 0;
     }
-#endif /* ifndef WOLFSSL_XMSS_VERIFY_ONLY */
+#endif /* ifndef CI_XMSS_VERIFY_ONLY */
 
     ForceZero(key, sizeof(XmssKey));
 
@@ -294,7 +294,7 @@ void wc_XmssKey_Free(XmssKey* key)
     return;
 }
 
-#ifndef WOLFSSL_XMSS_VERIFY_ONLY
+#ifndef CI_XMSS_VERIFY_ONLY
 /* Sets the XMSS write private key callback.
  *
  * The callback must be able to write/update the private key to
@@ -315,7 +315,7 @@ int wc_XmssKey_SetWriteCb(XmssKey * key, wc_xmss_write_private_key_cb write_cb)
 
     /* Changing the write callback of an already working key is forbidden. */
     if (key->state == WC_XMSS_STATE_OK) {
-        WOLFSSL_MSG("error: wc_XmssKey_SetWriteCb: key in use");
+        CI_MSG("error: wc_XmssKey_SetWriteCb: key in use");
         return -1;
     }
 
@@ -344,7 +344,7 @@ int wc_XmssKey_SetReadCb(XmssKey * key, wc_xmss_read_private_key_cb read_cb)
 
     /* Changing the read callback of an already working key is forbidden. */
     if (key->state == WC_XMSS_STATE_OK) {
-        WOLFSSL_MSG("error: wc_XmssKey_SetReadCb: key in use");
+        CI_MSG("error: wc_XmssKey_SetReadCb: key in use");
         return -1;
     }
 
@@ -372,7 +372,7 @@ int wc_XmssKey_SetContext(XmssKey * key, void * context)
 
     /* Setting context of an already working key is forbidden. */
     if (key->state == WC_XMSS_STATE_OK) {
-        WOLFSSL_MSG("error: wc_XmssKey_SetContext: key in use");
+        CI_MSG("error: wc_XmssKey_SetContext: key in use");
         return -1;
     }
 
@@ -407,7 +407,7 @@ static int wc_XmssKey_AllocSk(XmssKey* key)
     }
 
     if (key->sk != NULL) {
-        WOLFSSL_MSG("error: XMSS secret key already exists");
+        CI_MSG("error: XMSS secret key already exists");
         return -1;
     }
 
@@ -417,7 +417,7 @@ static int wc_XmssKey_AllocSk(XmssKey* key)
     ret = wc_XmssKey_GetPrivLen(key, &key->sk_len);
 
     if (ret != 0 || key->sk_len <= 0) {
-        WOLFSSL_MSG("error: wc_XmssKey_GetPrivLen failed");
+        CI_MSG("error: wc_XmssKey_GetPrivLen failed");
         return -1;
     }
 
@@ -425,7 +425,7 @@ static int wc_XmssKey_AllocSk(XmssKey* key)
                                        DYNAMIC_TYPE_TMP_BUFFER);
 
     if (key->sk == NULL) {
-        WOLFSSL_MSG("error: malloc XMSS key->sk failed");
+        CI_MSG("error: malloc XMSS key->sk failed");
         return -1;
     }
 
@@ -461,17 +461,17 @@ int wc_XmssKey_MakeKey(XmssKey* key, WC_RNG * rng)
     }
 
     if (key->state != WC_XMSS_STATE_PARMSET) {
-        WOLFSSL_MSG("error: XmssKey not ready for generation");
+        CI_MSG("error: XmssKey not ready for generation");
         return -1;
     }
 
     if (key->write_private_key == NULL || key->read_private_key == NULL) {
-        WOLFSSL_MSG("error: XmssKey write/read callbacks are not set");
+        CI_MSG("error: XmssKey write/read callbacks are not set");
         return -1;
     }
 
     if (key->context == NULL) {
-        WOLFSSL_MSG("error: XmssKey context is not set");
+        CI_MSG("error: XmssKey context is not set");
         return -1;
     }
 
@@ -500,13 +500,13 @@ int wc_XmssKey_MakeKey(XmssKey* key, WC_RNG * rng)
     ForceZero(key->sk, key->sk_len);
 
     if (ret != 0) {
-        WOLFSSL_MSG("error: XMSS keypair failed");
+        CI_MSG("error: XMSS keypair failed");
         key->state = WC_XMSS_STATE_BAD;
         return -1;
     }
 
     if (cb_rc != WC_XMSS_RC_SAVED_TO_NV_MEMORY) {
-        WOLFSSL_MSG("error: XMSS write to NV storage failed");
+        CI_MSG("error: XMSS write to NV storage failed");
         key->state = WC_XMSS_STATE_BAD;
         return -1;
     }
@@ -550,17 +550,17 @@ int wc_XmssKey_Reload(XmssKey * key)
     }
 
     if (key->state != WC_XMSS_STATE_PARMSET) {
-        WOLFSSL_MSG("error: XmssKey not ready for reload");
+        CI_MSG("error: XmssKey not ready for reload");
         return -1;
     }
 
     if (key->write_private_key == NULL || key->read_private_key == NULL) {
-        WOLFSSL_MSG("error: XmssKey write/read callbacks are not set");
+        CI_MSG("error: XmssKey write/read callbacks are not set");
         return -1;
     }
 
     if (key->context == NULL) {
-        WOLFSSL_MSG("error: XmssKey context is not set");
+        CI_MSG("error: XmssKey context is not set");
         return -1;
     }
 
@@ -578,7 +578,7 @@ int wc_XmssKey_Reload(XmssKey * key)
     ForceZero(key->sk, key->sk_len);
 
     if (cb_rc != WC_XMSS_RC_READ_TO_MEMORY) {
-        WOLFSSL_MSG("error: XMSS read from NV storage failed");
+        CI_MSG("error: XMSS read from NV storage failed");
         key->state = WC_XMSS_STATE_BAD;
         return -1;
     }
@@ -670,24 +670,24 @@ static void wc_XmssKey_SignUpdate(XmssKey* key, byte * sig, word32 * sigLen,
                 /* Write to NV storage failed. Erase the signature from
                  * memory. */
                 ForceZero(sig, key->params.sig_bytes);
-                WOLFSSL_MSG("error: XMSS write_private_key failed");
+                CI_MSG("error: XMSS write_private_key failed");
             }
         }
         else if (ret == -2) {
             /* Signature space exhausted. */
             key->state = WC_XMSS_STATE_NOSIGS;
-            WOLFSSL_MSG("error: no XMSS signatures remaining");
+            CI_MSG("error: no XMSS signatures remaining");
         }
         else {
             /* Something failed or inconsistent in signature. Erase the
              * signature just to be safe. */
             ForceZero(sig, key->params.sig_bytes);
-            WOLFSSL_MSG("error: XMSS sign failed");
+            CI_MSG("error: XMSS sign failed");
         }
     }
     else {
         /* Read from NV storage failed. */
-        WOLFSSL_MSG("error: XMSS read_private_key failed");
+        CI_MSG("error: XMSS read_private_key failed");
     }
 
     /* Force zero the secret key from memory always. */
@@ -723,28 +723,28 @@ int wc_XmssKey_Sign(XmssKey* key, byte * sig, word32 * sigLen, const byte * msg,
 
     if (*sigLen < key->params.sig_bytes) {
         /* Signature buffer too small. */
-        WOLFSSL_MSG("error: XMSS sig buffer too small");
+        CI_MSG("error: XMSS sig buffer too small");
         return BUFFER_E;
     }
 
     if (key->state == WC_XMSS_STATE_NOSIGS) {
-        WOLFSSL_MSG("error: XMSS signatures exhausted");
+        CI_MSG("error: XMSS signatures exhausted");
         return -1;
     }
     else if (key->state != WC_XMSS_STATE_OK) {
        /* The key had an error the last time it was used, and we
         * can't guarantee its state. */
-        WOLFSSL_MSG("error: can't sign, XMSS key not in good state");
+        CI_MSG("error: can't sign, XMSS key not in good state");
         return -1;
     }
 
     if (key->write_private_key == NULL || key->read_private_key == NULL) {
-        WOLFSSL_MSG("error: XmssKey write/read callbacks are not set");
+        CI_MSG("error: XmssKey write/read callbacks are not set");
         return -1;
     }
 
     if (key->context == NULL) {
-        WOLFSSL_MSG("error: XmssKey context is not set");
+        CI_MSG("error: XmssKey context is not set");
         return -1;
     }
 
@@ -771,17 +771,17 @@ int  wc_XmssKey_SigsLeft(XmssKey* key)
     }
     /* Validate state. */
     else if (key->state == WC_XMSS_STATE_NOSIGS) {
-        WOLFSSL_MSG("error: XMSS signatures exhausted");
+        CI_MSG("error: XMSS signatures exhausted");
         ret = 0;
     }
     else if (key->state != WC_XMSS_STATE_OK) {
-        WOLFSSL_MSG("error: can't sign, XMSS key not in good state");
+        CI_MSG("error: can't sign, XMSS key not in good state");
         ret = 0;
     }
     /* Read the current secret key from NV storage.*/
     else if (key->read_private_key(key->sk, key->sk_len, key->context) !=
              WC_XMSS_RC_READ_TO_MEMORY) {
-        WOLFSSL_MSG("error: XMSS read_private_key failed");
+        CI_MSG("error: XMSS read_private_key failed");
         ret = 0;
     }
     else {
@@ -811,7 +811,7 @@ int  wc_XmssKey_SigsLeft(XmssKey* key)
 
     return ret;
 }
-#endif /* ifndef WOLFSSL_XMSS_VERIFY_ONLY*/
+#endif /* ifndef CI_XMSS_VERIFY_ONLY*/
 
 /* Get the XMSS/XMSS^MT public key length. The public key
  * is static in size and does not depend on parameters,
@@ -889,7 +889,7 @@ int wc_XmssKey_ExportPubRaw(const XmssKey * key, byte * out, word32 * outLen)
     ret = wc_XmssKey_GetPubLen(key, &pubLen);
 
     if (ret != 0) {
-        WOLFSSL_MSG("error: wc_XmssKey_GetPubLen failed");
+        CI_MSG("error: wc_XmssKey_GetPubLen failed");
         return -1;
     }
 
@@ -928,14 +928,14 @@ int wc_XmssKey_ImportPubRaw(XmssKey * key, const byte * in, word32 inLen)
 
     if (key->state != WC_XMSS_STATE_PARMSET) {
         /* XMSS key not ready for import. Param str must be set first. */
-        WOLFSSL_MSG("error: XMSS key not ready for import");
+        CI_MSG("error: XMSS key not ready for import");
         return -1;
     }
 
     ret = wc_XmssKey_GetPubLen(key, &pubLen);
 
     if (ret != 0) {
-        WOLFSSL_MSG("error: wc_XmssKey_GetPubLen failed");
+        CI_MSG("error: wc_XmssKey_GetPubLen failed");
         return -1;
     }
 
@@ -1023,7 +1023,7 @@ int wc_XmssKey_Verify(XmssKey * key, const byte * sig, word32 sigLen,
         key->state != WC_XMSS_STATE_VERIFYONLY) {
         /* XMSS key not ready for verification. Param str must be
          * set first, and Reload() called. */
-        WOLFSSL_MSG("error: XMSS key not ready for verification");
+        CI_MSG("error: XMSS key not ready for verification");
         return -1;
     }
 
@@ -1035,11 +1035,11 @@ int wc_XmssKey_Verify(XmssKey * key, const byte * sig, word32 sigLen,
     }
 
     if (ret != 0 || (int) msg_len != msgLen) {
-        WOLFSSL_MSG("error: XMSS verify failed");
+        CI_MSG("error: XMSS verify failed");
         return -1;
     }
 
     return ret;
 }
 
-#endif /* WOLFSSL_HAVE_XMSS */
+#endif /* CI_HAVE_XMSS */

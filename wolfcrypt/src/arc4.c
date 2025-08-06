@@ -1,15 +1,15 @@
 /* arc4.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,12 +24,12 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #ifndef NO_RC4
 
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/arc4.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/arc4.h>
 
 
 int wc_Arc4SetKey(Arc4* arc4, const byte* key, word32 length)
@@ -42,9 +42,9 @@ int wc_Arc4SetKey(Arc4* arc4, const byte* key, word32 length)
         return BAD_FUNC_ARG;
     }
 
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_ARC4) && \
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_ARC4) && \
         defined(HAVE_CAVIUM) && !defined(HAVE_CAVIUM_V)
-    if (arc4->asyncDev.marker == WOLFSSL_ASYNC_MARKER_ARC4) {
+    if (arc4->asyncDev.marker == CI_ASYNC_MARKER_ARC4) {
         return NitroxArc4SetKey(arc4, key, length);
     }
 #endif
@@ -94,9 +94,9 @@ int wc_Arc4Process(Arc4* arc4, byte* out, const byte* in, word32 length)
         return BAD_FUNC_ARG;
     }
 
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_ARC4) && \
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_ARC4) && \
         defined(HAVE_CAVIUM) && !defined(HAVE_CAVIUM_V)
-    if (arc4->asyncDev.marker == WOLFSSL_ASYNC_MARKER_ARC4) {
+    if (arc4->asyncDev.marker == CI_ASYNC_MARKER_ARC4) {
         return NitroxArc4Process(arc4, out, in, length);
     }
 #endif
@@ -123,12 +123,12 @@ int wc_Arc4Init(Arc4* arc4, void* heap, int devId)
 
     arc4->heap = heap;
 
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_ARC4)
-    ret = wolfAsync_DevCtxInit(&arc4->asyncDev, WOLFSSL_ASYNC_MARKER_ARC4,
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_ARC4)
+    ret = wolfAsync_DevCtxInit(&arc4->asyncDev, CI_ASYNC_MARKER_ARC4,
         arc4->heap, devId);
 #else
     (void)devId;
-#endif /* WOLFSSL_ASYNC_CRYPT */
+#endif /* CI_ASYNC_CRYPT */
 
     return ret;
 }
@@ -140,9 +140,9 @@ void wc_Arc4Free(Arc4* arc4)
     if (arc4 == NULL)
         return;
 
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_ARC4)
-    wolfAsync_DevCtxFree(&arc4->asyncDev, WOLFSSL_ASYNC_MARKER_ARC4);
-#endif /* WOLFSSL_ASYNC_CRYPT */
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_ARC4)
+    wolfAsync_DevCtxFree(&arc4->asyncDev, CI_ASYNC_MARKER_ARC4);
+#endif /* CI_ASYNC_CRYPT */
 }
 
 #endif /* NO_RC4 */

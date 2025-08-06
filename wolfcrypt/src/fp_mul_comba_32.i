@@ -1,15 +1,15 @@
 /* fp_mul_comba_32.i
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -26,13 +26,13 @@ int fp_mul_comba32(fp_int *A, fp_int *B, fp_int *C)
 {
    int out_size;
    fp_digit c0, c1, c2;
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
    fp_digit at[64];
 #else
    fp_digit *at;
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
    at = (fp_digit*)XMALLOC(sizeof(fp_digit) * 64, NULL, DYNAMIC_TYPE_TMP_BUFFER);
    if (at == NULL)
        return FP_MEM;
@@ -313,7 +313,7 @@ int fp_mul_comba32(fp_int *A, fp_int *B, fp_int *C)
    fp_clamp(C);
    COMBA_FINI;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
    XFREE(at, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
    return FP_OKAY;

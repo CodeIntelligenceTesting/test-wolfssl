@@ -1,15 +1,15 @@
 /* sp.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -25,44 +25,44 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_HAVE_SP_RSA) || defined(WOLFSSL_HAVE_SP_DH) || \
-    defined(WOLFSSL_HAVE_SP_ECC)
+#if defined(CI_HAVE_SP_RSA) || defined(CI_HAVE_SP_DH) || \
+    defined(CI_HAVE_SP_ECC)
 
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/cpuid.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/cpuid.h>
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
 #ifdef RSA_LOW_MEM
-#ifndef WOLFSSL_SP_SMALL
-#define WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
+#define CI_SP_SMALL
 #endif
 #endif
 
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_SP_NO_MALLOC)
-#undef WOLFSSL_SP_SMALL_STACK
-#define WOLFSSL_SP_SMALL_STACK
+#if defined(CI_SMALL_STACK) && !defined(CI_SP_NO_MALLOC)
+#undef CI_SP_SMALL_STACK
+#define CI_SP_SMALL_STACK
 #endif
 
-#include <wolfssl/wolfcrypt/sp.h>
+#include <ci/wolfcrypt/sp.h>
 
 #ifdef __IAR_SYSTEMS_ICC__
 #define __asm__        asm
 #define __volatile__   volatile
-#define WOLFSSL_NO_VAR_ASSIGN_REG
+#define CI_NO_VAR_ASSIGN_REG
 #endif /* __IAR_SYSTEMS_ICC__ */
 #ifdef __KEIL__
 #define __asm__        __asm
 #define __volatile__   volatile
 #endif
 
-#ifdef WOLFSSL_SP_ARM_CORTEX_M_ASM
+#ifdef CI_SP_ARM_CORTEX_M_ASM
 #define SP_PRINT_NUM(var, name, total, words, bits)         \
     do {                                                    \
         int ii;                                             \
@@ -78,8 +78,8 @@
 #define SP_PRINT_INT(var, name)                             \
     fprintf(stderr, name "=%d\n", var)
 
-#if defined(WOLFSSL_HAVE_SP_RSA) || defined(WOLFSSL_HAVE_SP_DH)
-#ifndef WOLFSSL_SP_NO_2048
+#if defined(CI_HAVE_SP_RSA) || defined(CI_HAVE_SP_DH)
+#ifndef CI_SP_NO_2048
 /* Read big endian unsigned byte array into r.
  *
  * r  A single precision integer.
@@ -225,39 +225,39 @@ static void sp_2048_to_bin_64(sp_digit* r, byte* a)
     }
 }
 
-#if (defined(WOLFSSL_HAVE_SP_RSA) && (!defined(WOLFSSL_RSA_PUBLIC_ONLY) || !defined(WOLFSSL_SP_SMALL))) || defined(WOLFSSL_HAVE_SP_DH)
+#if (defined(CI_HAVE_SP_RSA) && (!defined(CI_RSA_PUBLIC_ONLY) || !defined(CI_SP_SMALL))) || defined(CI_HAVE_SP_DH)
 /* Normalize the values in each word to 32.
  *
  * a  Array of sp_digit to normalize.
  */
 #define sp_2048_norm_64(a)
 
-#endif /* (WOLFSSL_HAVE_SP_RSA && (!WOLFSSL_RSA_PUBLIC_ONLY || !WOLFSSL_SP_SMALL)) || WOLFSSL_HAVE_SP_DH */
+#endif /* (CI_HAVE_SP_RSA && (!CI_RSA_PUBLIC_ONLY || !CI_SP_SMALL)) || CI_HAVE_SP_DH */
 /* Normalize the values in each word to 32.
  *
  * a  Array of sp_digit to normalize.
  */
 #define sp_2048_norm_64(a)
 
-#ifndef WOLFSSL_SP_SMALL
-#ifdef WOLFSSL_SP_NO_UMAAL
+#ifndef CI_SP_SMALL
+#ifdef CI_SP_NO_UMAAL
 /* Multiply a and b into r. (r = a * b)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_2048_mul_8(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 SP_NOINLINE static void sp_2048_mul_8(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x24\n\t"
@@ -606,26 +606,26 @@ SP_NOINLINE static void sp_2048_mul_8(sp_digit* r, const sp_digit* a, const sp_d
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_2048_mul_8(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 SP_NOINLINE static void sp_2048_mul_8(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x2c\n\t"
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
         "STRD	%[r], %[a], [sp, #36]\n\t"
 #else
         "STR	%[r], [sp, #36]\n\t"
         "STR	%[a], [sp, #40]\n\t"
-#endif /* WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* CI_NO_VAR_ASSIGN_REG */
         "MOV	lr, %[b]\n\t"
         "LDM	%[a], {r0, r1, r2, r3}\n\t"
         "LDM	lr!, {r4, r5, r6}\n\t"
@@ -736,24 +736,24 @@ SP_NOINLINE static void sp_2048_mul_8(sp_digit* r, const sp_digit* a, const sp_d
     );
 }
 
-#endif /* WOLFSSL_SP_NO_UMAAL */
+#endif /* CI_SP_NO_UMAAL */
 /* Add b to a into r. (r = a + b)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_2048_add_8(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_2048_add_8(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a]!, {r3, r4, r5, r6}\n\t"
@@ -784,16 +784,16 @@ static sp_digit sp_2048_add_8(sp_digit* r, const sp_digit* a, const sp_digit* b)
  * a  A single precision integer and result.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_2048_sub_in_place_16(sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_2048_sub_in_place_16(sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r1") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a], {r2, r3, r4, r5}\n\t"
@@ -838,17 +838,17 @@ static sp_digit sp_2048_sub_in_place_16(sp_digit* a, const sp_digit* b)
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_2048_add_16(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_2048_add_16(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a]!, {r3, r4, r5, r6}\n\t"
@@ -896,7 +896,7 @@ static sp_digit sp_2048_add_16(sp_digit* r, const sp_digit* a, const sp_digit* b
  */
 static void sp_2048_mask_8(sp_digit* r, const sp_digit* a, sp_digit m)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     int i;
 
     for (i=0; i<8; i++) {
@@ -958,16 +958,16 @@ SP_NOINLINE static void sp_2048_mul_16(sp_digit* r, const sp_digit* a,
  * a  A single precision integer and result.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_2048_sub_in_place_32(sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_2048_sub_in_place_32(sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r1") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a], {r2, r3, r4, r5}\n\t"
@@ -1040,17 +1040,17 @@ static sp_digit sp_2048_sub_in_place_32(sp_digit* a, const sp_digit* b)
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_2048_add_32(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_2048_add_32(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a]!, {r3, r4, r5, r6}\n\t"
@@ -1126,7 +1126,7 @@ static sp_digit sp_2048_add_32(sp_digit* r, const sp_digit* a, const sp_digit* b
  */
 static void sp_2048_mask_16(sp_digit* r, const sp_digit* a, sp_digit m)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     int i;
 
     for (i=0; i<16; i++) {
@@ -1192,16 +1192,16 @@ SP_NOINLINE static void sp_2048_mul_32(sp_digit* r, const sp_digit* a,
  * a  A single precision integer and result.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_2048_sub_in_place_64(sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_2048_sub_in_place_64(sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r1") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a], {r2, r3, r4, r5}\n\t"
@@ -1330,17 +1330,17 @@ static sp_digit sp_2048_sub_in_place_64(sp_digit* a, const sp_digit* b)
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_2048_add_64(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_2048_add_64(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a]!, {r3, r4, r5, r6}\n\t"
@@ -1472,7 +1472,7 @@ static sp_digit sp_2048_add_64(sp_digit* r, const sp_digit* a, const sp_digit* b
  */
 static void sp_2048_mask_32(sp_digit* r, const sp_digit* a, sp_digit m)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     int i;
 
     for (i=0; i<32; i++) {
@@ -1533,22 +1533,22 @@ SP_NOINLINE static void sp_2048_mul_64(sp_digit* r, const sp_digit* a,
     (void)sp_2048_add_32(r + 96, r + 96, a1);
 }
 
-#ifdef WOLFSSL_SP_NO_UMAAL
+#ifdef CI_SP_NO_UMAAL
 /* Square a and put result in r. (r = a * a)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_2048_sqr_8(sp_digit* r_p, const sp_digit* a_p)
 #else
 SP_NOINLINE static void sp_2048_sqr_8(sp_digit* r, const sp_digit* a)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x44\n\t"
@@ -1788,16 +1788,16 @@ SP_NOINLINE static void sp_2048_sqr_8(sp_digit* r, const sp_digit* a)
  * r  A single precision integer.
  * a  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_2048_sqr_8(sp_digit* r_p, const sp_digit* a_p)
 #else
 SP_NOINLINE static void sp_2048_sqr_8(sp_digit* r, const sp_digit* a)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x20\n\t"
@@ -1899,24 +1899,24 @@ SP_NOINLINE static void sp_2048_sqr_8(sp_digit* r, const sp_digit* a)
     );
 }
 
-#endif /* WOLFSSL_SP_NO_UMAAL */
+#endif /* CI_SP_NO_UMAAL */
 /* Sub b from a into r. (r = a - b)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_2048_sub_8(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_2048_sub_8(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a]!, {r3, r4, r5, r6}\n\t"
@@ -1983,17 +1983,17 @@ SP_NOINLINE static void sp_2048_sqr_16(sp_digit* r, const sp_digit* a)
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_2048_sub_16(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_2048_sub_16(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a]!, {r3, r4, r5, r6}\n\t"
@@ -2074,17 +2074,17 @@ SP_NOINLINE static void sp_2048_sqr_32(sp_digit* r, const sp_digit* a)
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_2048_sub_32(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_2048_sub_32(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a]!, {r3, r4, r5, r6}\n\t"
@@ -2187,25 +2187,25 @@ SP_NOINLINE static void sp_2048_sqr_64(sp_digit* r, const sp_digit* a)
     (void)sp_2048_add_32(r + 96, r + 96, zero);
 }
 
-#endif /* !WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_SMALL
+#endif /* !CI_SP_SMALL */
+#ifdef CI_SP_SMALL
 /* Add b to a into r. (r = a + b)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_2048_add_64(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_2048_add_64(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r3, #0x0\n\t"
@@ -2242,23 +2242,23 @@ static sp_digit sp_2048_add_64(sp_digit* r, const sp_digit* a, const sp_digit* b
     return (uint32_t)(size_t)r;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_SMALL
+#endif /* CI_SP_SMALL */
+#ifdef CI_SP_SMALL
 /* Sub b from a into a. (a -= b)
  *
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_2048_sub_in_place_64(sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_2048_sub_in_place_64(sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r1") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r10, #0x0\n\t"
@@ -2294,25 +2294,25 @@ static sp_digit sp_2048_sub_in_place_64(sp_digit* a, const sp_digit* b)
     return (uint32_t)(size_t)a;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_SMALL
+#endif /* CI_SP_SMALL */
+#ifdef CI_SP_SMALL
 /* Multiply a and b into r. (r = a * b)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_2048_mul_64(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static void sp_2048_mul_64(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x200\n\t"
@@ -2426,16 +2426,16 @@ static void sp_2048_mul_64(sp_digit* r, const sp_digit* a, const sp_digit* b)
  * r  A single precision integer.
  * a  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_2048_sqr_64(sp_digit* r_p, const sp_digit* a_p)
 #else
 static void sp_2048_sqr_64(sp_digit* r, const sp_digit* a)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x200\n\t"
@@ -2538,9 +2538,9 @@ static void sp_2048_sqr_64(sp_digit* r, const sp_digit* a)
     );
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#if (defined(WOLFSSL_HAVE_SP_RSA) && !defined(WOLFSSL_RSA_PUBLIC_ONLY)) || defined(WOLFSSL_HAVE_SP_DH)
-#ifdef WOLFSSL_SP_SMALL
+#endif /* CI_SP_SMALL */
+#if (defined(CI_HAVE_SP_RSA) && !defined(CI_RSA_PUBLIC_ONLY)) || defined(CI_HAVE_SP_DH)
+#ifdef CI_SP_SMALL
 /* AND m into each word of a and store in r.
  *
  * r  A single precision integer.
@@ -2556,25 +2556,25 @@ static void sp_2048_mask_32(sp_digit* r, const sp_digit* a, sp_digit m)
     }
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_SMALL
+#endif /* CI_SP_SMALL */
+#ifdef CI_SP_SMALL
 /* Add b to a into r. (r = a + b)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_2048_add_32(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_2048_add_32(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r3, #0x0\n\t"
@@ -2611,23 +2611,23 @@ static sp_digit sp_2048_add_32(sp_digit* r, const sp_digit* a, const sp_digit* b
     return (uint32_t)(size_t)r;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_SMALL
+#endif /* CI_SP_SMALL */
+#ifdef CI_SP_SMALL
 /* Sub b from a into a. (a -= b)
  *
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_2048_sub_in_place_32(sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_2048_sub_in_place_32(sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r1") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r10, #0x0\n\t"
@@ -2663,25 +2663,25 @@ static sp_digit sp_2048_sub_in_place_32(sp_digit* a, const sp_digit* b)
     return (uint32_t)(size_t)a;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_SMALL
+#endif /* CI_SP_SMALL */
+#ifdef CI_SP_SMALL
 /* Multiply a and b into r. (r = a * b)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_2048_mul_32(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static void sp_2048_mul_32(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x100\n\t"
@@ -2795,16 +2795,16 @@ static void sp_2048_mul_32(sp_digit* r, const sp_digit* a, const sp_digit* b)
  * r  A single precision integer.
  * a  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_2048_sqr_32(sp_digit* r_p, const sp_digit* a_p)
 #else
 static void sp_2048_sqr_32(sp_digit* r, const sp_digit* a)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x100\n\t"
@@ -2907,8 +2907,8 @@ static void sp_2048_sqr_32(sp_digit* r, const sp_digit* a)
     );
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#endif /* (WOLFSSL_HAVE_SP_RSA & !WOLFSSL_RSA_PUBLIC_ONLY) | WOLFSSL_HAVE_SP_DH */
+#endif /* CI_SP_SMALL */
+#endif /* (CI_HAVE_SP_RSA & !CI_RSA_PUBLIC_ONLY) | CI_HAVE_SP_DH */
 
 /* Calculate the bottom digit of -1/a mod 2^n.
  *
@@ -2930,24 +2930,24 @@ static void sp_2048_mont_setup(const sp_digit* a, sp_digit* rho)
     *rho = (sp_digit)0 - x;
 }
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /* Mul a by digit b into r. (r = a * b)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  * b  A single precision digit.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_2048_mul_d_64(sp_digit* r_p, const sp_digit* a_p, sp_digit b_p)
 #else
 static void sp_2048_mul_d_64(sp_digit* r, const sp_digit* a, sp_digit b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register sp_digit b __asm__ ("r2") = (sp_digit)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         /* A[0] * B */
@@ -2996,17 +2996,17 @@ static void sp_2048_mul_d_64(sp_digit* r, const sp_digit* a, sp_digit b)
  * a  A single precision integer.
  * b  A single precision digit.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_2048_mul_d_64(sp_digit* r_p, const sp_digit* a_p, sp_digit b_p)
 #else
 static void sp_2048_mul_d_64(sp_digit* r, const sp_digit* a, sp_digit b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register sp_digit b __asm__ ("r2") = (sp_digit)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         /* A[0] * B */
@@ -3335,8 +3335,8 @@ static void sp_2048_mul_d_64(sp_digit* r, const sp_digit* a, sp_digit b)
     );
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#if (defined(WOLFSSL_HAVE_SP_RSA) && !defined(WOLFSSL_RSA_PUBLIC_ONLY)) || defined(WOLFSSL_HAVE_SP_DH)
+#endif /* CI_SP_SMALL */
+#if (defined(CI_HAVE_SP_RSA) && !defined(CI_RSA_PUBLIC_ONLY)) || defined(CI_HAVE_SP_DH)
 /* r = 2^n mod m where n is the number of bits to reduce by.
  * Given m must be 2048 bits, just need to subtract.
  *
@@ -3351,7 +3351,7 @@ static void sp_2048_mont_norm_32(sp_digit* r, const sp_digit* m)
     sp_2048_sub_in_place_32(r, m);
 }
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /* Conditionally subtract b from a using the mask m.
  * m is -1 to subtract and 0 when not copying.
  *
@@ -3360,18 +3360,18 @@ static void sp_2048_mont_norm_32(sp_digit* r, const sp_digit* m)
  * b  A single precision number to subtract.
  * m  Mask value to apply.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_2048_cond_sub_32(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p, sp_digit m_p)
 #else
 static sp_digit sp_2048_cond_sub_32(sp_digit* r, const sp_digit* a, const sp_digit* b, sp_digit m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
     register sp_digit m __asm__ ("r3") = (sp_digit)m_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r8, #0x0\n\t"
@@ -3416,18 +3416,18 @@ static sp_digit sp_2048_cond_sub_32(sp_digit* r, const sp_digit* a, const sp_dig
  * b  A single precision number to subtract.
  * m  Mask value to apply.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_2048_cond_sub_32(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p, sp_digit m_p)
 #else
 static sp_digit sp_2048_cond_sub_32(sp_digit* r, const sp_digit* a, const sp_digit* b, sp_digit m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
     register sp_digit m __asm__ ("r3") = (sp_digit)m_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r5, #0x0\n\t"
@@ -3551,26 +3551,26 @@ static sp_digit sp_2048_cond_sub_32(sp_digit* r, const sp_digit* a, const sp_dig
     return (uint32_t)(size_t)r;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_NO_UMAAL
-#ifndef WOLFSSL_SP_SMALL
+#endif /* CI_SP_SMALL */
+#ifdef CI_SP_NO_UMAAL
+#ifndef CI_SP_SMALL
 /* Reduce the number back to 2048 bits using Montgomery reduction.
  *
  * a   A single precision number to reduce in place.
  * m   The single precision number representing the modulus.
  * mp  The digit representing the negative inverse of m mod 2^n.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_2048_mont_reduce_32(sp_digit* a_p, const sp_digit* m_p, sp_digit mp_p)
 #else
 SP_NOINLINE static void sp_2048_mont_reduce_32(sp_digit* a, const sp_digit* m, sp_digit mp)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* m __asm__ ("r1") = (const sp_digit*)m_p;
     register sp_digit mp __asm__ ("r2") = (sp_digit)mp_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDR	lr, [%[m]]\n\t"
@@ -3871,17 +3871,17 @@ SP_NOINLINE static void sp_2048_mont_reduce_32(sp_digit* a, const sp_digit* m, s
  * m   The single precision number representing the modulus.
  * mp  The digit representing the negative inverse of m mod 2^n.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_2048_mont_reduce_32(sp_digit* a_p, const sp_digit* m_p, sp_digit mp_p)
 #else
 SP_NOINLINE static void sp_2048_mont_reduce_32(sp_digit* a, const sp_digit* m, sp_digit mp)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* m __asm__ ("r1") = (const sp_digit*)m_p;
     register sp_digit mp __asm__ ("r2") = (sp_digit)mp_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDR	r11, [%[m]]\n\t"
@@ -3982,26 +3982,26 @@ SP_NOINLINE static void sp_2048_mont_reduce_32(sp_digit* a, const sp_digit* m, s
     sp_2048_cond_sub_32(a - 32, a, m, (sp_digit)0 - mp);
 }
 
-#endif /* !WOLFSSL_SP_SMALL */
+#endif /* !CI_SP_SMALL */
 #else
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
 /* Reduce the number back to 2048 bits using Montgomery reduction.
  *
  * a   A single precision number to reduce in place.
  * m   The single precision number representing the modulus.
  * mp  The digit representing the negative inverse of m mod 2^n.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_2048_mont_reduce_32(sp_digit* a_p, const sp_digit* m_p, sp_digit mp_p)
 #else
 SP_NOINLINE static void sp_2048_mont_reduce_32(sp_digit* a, const sp_digit* m, sp_digit mp)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* m __asm__ ("r1") = (const sp_digit*)m_p;
     register sp_digit mp __asm__ ("r2") = (sp_digit)mp_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         /* i = 0 */
@@ -4212,17 +4212,17 @@ SP_NOINLINE static void sp_2048_mont_reduce_32(sp_digit* a, const sp_digit* m, s
  * m   The single precision number representing the modulus.
  * mp  The digit representing the negative inverse of m mod 2^n.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_2048_mont_reduce_32(sp_digit* a_p, const sp_digit* m_p, sp_digit mp_p)
 #else
 SP_NOINLINE static void sp_2048_mont_reduce_32(sp_digit* a, const sp_digit* m, sp_digit mp)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* m __asm__ ("r1") = (const sp_digit*)m_p;
     register sp_digit mp __asm__ ("r2") = (sp_digit)mp_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDR	r11, [%[m]]\n\t"
@@ -4311,7 +4311,7 @@ SP_NOINLINE static void sp_2048_mont_reduce_32(sp_digit* a, const sp_digit* m, s
     sp_2048_cond_sub_32(a - 32, a, m, (sp_digit)0 - mp);
 }
 
-#endif /* !WOLFSSL_SP_SMALL */
+#endif /* !CI_SP_SMALL */
 #endif
 /* Multiply two Montgomery form numbers mod the modulus (prime).
  * (r = a * b mod m)
@@ -4343,24 +4343,24 @@ SP_NOINLINE static void sp_2048_mont_sqr_32(sp_digit* r, const sp_digit* a,
     sp_2048_mont_reduce_32(r, m, mp);
 }
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /* Mul a by digit b into r. (r = a * b)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  * b  A single precision digit.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_2048_mul_d_32(sp_digit* r_p, const sp_digit* a_p, sp_digit b_p)
 #else
 static void sp_2048_mul_d_32(sp_digit* r, const sp_digit* a, sp_digit b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register sp_digit b __asm__ ("r2") = (sp_digit)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         /* A[0] * B */
@@ -4409,17 +4409,17 @@ static void sp_2048_mul_d_32(sp_digit* r, const sp_digit* a, sp_digit b)
  * a  A single precision integer.
  * b  A single precision digit.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_2048_mul_d_32(sp_digit* r_p, const sp_digit* a_p, sp_digit b_p)
 #else
 static void sp_2048_mul_d_32(sp_digit* r, const sp_digit* a, sp_digit b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register sp_digit b __asm__ ("r2") = (sp_digit)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         /* A[0] * B */
@@ -4588,8 +4588,8 @@ static void sp_2048_mul_d_32(sp_digit* r, const sp_digit* a, sp_digit b)
     );
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_USE_UDIV
+#endif /* CI_SP_SMALL */
+#ifdef CI_SP_USE_UDIV
 /* Divide the double width number (d1|d0) by the divisor. (d1|d0 / div)
  *
  * d1   The high order half of the number to divide.
@@ -4599,17 +4599,17 @@ static void sp_2048_mul_d_32(sp_digit* r, const sp_digit* a, sp_digit b)
  *
  * Note that this is an approximate div. It may give an answer 1 larger.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static sp_digit div_2048_word_32(sp_digit d1_p, sp_digit d0_p, sp_digit div_p)
 #else
 SP_NOINLINE static sp_digit div_2048_word_32(sp_digit d1, sp_digit d0, sp_digit div)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit d1 __asm__ ("r0") = (sp_digit)d1_p;
     register sp_digit d0 __asm__ ("r1") = (sp_digit)d0_p;
     register sp_digit div __asm__ ("r2") = (sp_digit)div_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LSR	r8, %[div], #16\n\t"
@@ -4664,17 +4664,17 @@ SP_NOINLINE static sp_digit div_2048_word_32(sp_digit d1, sp_digit d0, sp_digit 
  *
  * Note that this is an approximate div. It may give an answer 1 larger.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static sp_digit div_2048_word_32(sp_digit d1_p, sp_digit d0_p, sp_digit div_p)
 #else
 SP_NOINLINE static sp_digit div_2048_word_32(sp_digit d1, sp_digit d0, sp_digit div)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit d1 __asm__ ("r0") = (sp_digit)d1_p;
     register sp_digit d0 __asm__ ("r1") = (sp_digit)d0_p;
     register sp_digit div __asm__ ("r2") = (sp_digit)div_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LSR	r5, %[div], #1\n\t"
@@ -4744,23 +4744,23 @@ SP_NOINLINE static sp_digit div_2048_word_32(sp_digit d1, sp_digit d0, sp_digit 
  * return -ve, 0 or +ve if a is less than, equal to or greater than b
  * respectively.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_int32 sp_2048_cmp_32(const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_int32 sp_2048_cmp_32(const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register const sp_digit* a __asm__ ("r0") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r1") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r2, #0xffffffff\n\t"
         "MOV	r8, #0x1\n\t"
         "MOV	r7, #0x0\n\t"
         "MOV	r3, #0xffffffff\n\t"
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
         "MOV	r6, #0x7c\n\t"
         "\n"
 #if defined(__IAR_SYSTEMS_ICC__) && (__VER__ < 9000000)
@@ -5136,7 +5136,7 @@ static sp_int32 sp_2048_cmp_32(const sp_digit* a, const sp_digit* b)
         "IT	ne\n\t"
         "movne	r3, r7\n\t"
         "EOR	r2, r2, r3\n\t"
-#endif /*WOLFSSL_SP_SMALL */
+#endif /*CI_SP_SMALL */
         "MOV	%[a], r2\n\t"
         : [a] "+r" (a), [b] "+r" (b)
         :
@@ -5200,7 +5200,7 @@ static WC_INLINE int sp_2048_mod_32(sp_digit* r, const sp_digit* a, const sp_dig
     return sp_2048_div_32(a, m, NULL, r);
 }
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /* Modular exponentiate a to the e mod m. (r = a^e mod m)
  *
  * r     A single precision number that is the result of the operation.
@@ -5215,7 +5215,7 @@ static WC_INLINE int sp_2048_mod_32(sp_digit* r, const sp_digit* a, const sp_dig
 static int sp_2048_mod_exp_32(sp_digit* r, const sp_digit* a, const sp_digit* e,
         int bits, const sp_digit* m, int reduceA)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* td = NULL;
 #else
     sp_digit td[16 * 64];
@@ -5234,7 +5234,7 @@ static int sp_2048_mod_exp_32(sp_digit* r, const sp_digit* a, const sp_digit* e,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * (16 * 64), NULL,
                                 DYNAMIC_TYPE_TMP_BUFFER);
@@ -5345,7 +5345,7 @@ static int sp_2048_mod_exp_32(sp_digit* r, const sp_digit* a, const sp_digit* e,
         sp_2048_cond_sub_32(r, r, m, mask);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (td != NULL)
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -5367,7 +5367,7 @@ static int sp_2048_mod_exp_32(sp_digit* r, const sp_digit* a, const sp_digit* e,
 static int sp_2048_mod_exp_32(sp_digit* r, const sp_digit* a, const sp_digit* e,
         int bits, const sp_digit* m, int reduceA)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* td = NULL;
 #else
     sp_digit td[32 * 64];
@@ -5386,7 +5386,7 @@ static int sp_2048_mod_exp_32(sp_digit* r, const sp_digit* a, const sp_digit* e,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * (32 * 64), NULL,
                                 DYNAMIC_TYPE_TMP_BUFFER);
@@ -5514,18 +5514,18 @@ static int sp_2048_mod_exp_32(sp_digit* r, const sp_digit* a, const sp_digit* e,
         sp_2048_cond_sub_32(r, r, m, mask);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (td != NULL)
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
     return err;
 }
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 
-#endif /* (WOLFSSL_HAVE_SP_RSA & !WOLFSSL_RSA_PUBLIC_ONLY) | WOLFSSL_HAVE_SP_DH */
+#endif /* (CI_HAVE_SP_RSA & !CI_RSA_PUBLIC_ONLY) | CI_HAVE_SP_DH */
 
-#if (defined(WOLFSSL_HAVE_SP_RSA) && !defined(WOLFSSL_RSA_PUBLIC_ONLY)) || defined(WOLFSSL_HAVE_SP_DH)
+#if (defined(CI_HAVE_SP_RSA) && !defined(CI_RSA_PUBLIC_ONLY)) || defined(CI_HAVE_SP_DH)
 /* r = 2^n mod m where n is the number of bits to reduce by.
  * Given m must be 2048 bits, just need to subtract.
  *
@@ -5540,8 +5540,8 @@ static void sp_2048_mont_norm_64(sp_digit* r, const sp_digit* m)
     sp_2048_sub_in_place_64(r, m);
 }
 
-#endif /* (WOLFSSL_HAVE_SP_RSA & !WOLFSSL_RSA_PUBLIC_ONLY) | WOLFSSL_HAVE_SP_DH */
-#ifdef WOLFSSL_SP_SMALL
+#endif /* (CI_HAVE_SP_RSA & !CI_RSA_PUBLIC_ONLY) | CI_HAVE_SP_DH */
+#ifdef CI_SP_SMALL
 /* Conditionally subtract b from a using the mask m.
  * m is -1 to subtract and 0 when not copying.
  *
@@ -5550,18 +5550,18 @@ static void sp_2048_mont_norm_64(sp_digit* r, const sp_digit* m)
  * b  A single precision number to subtract.
  * m  Mask value to apply.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_2048_cond_sub_64(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p, sp_digit m_p)
 #else
 static sp_digit sp_2048_cond_sub_64(sp_digit* r, const sp_digit* a, const sp_digit* b, sp_digit m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
     register sp_digit m __asm__ ("r3") = (sp_digit)m_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r8, #0x0\n\t"
@@ -5606,18 +5606,18 @@ static sp_digit sp_2048_cond_sub_64(sp_digit* r, const sp_digit* a, const sp_dig
  * b  A single precision number to subtract.
  * m  Mask value to apply.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_2048_cond_sub_64(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p, sp_digit m_p)
 #else
 static sp_digit sp_2048_cond_sub_64(sp_digit* r, const sp_digit* a, const sp_digit* b, sp_digit m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
     register sp_digit m __asm__ ("r3") = (sp_digit)m_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r5, #0x0\n\t"
@@ -5853,26 +5853,26 @@ static sp_digit sp_2048_cond_sub_64(sp_digit* r, const sp_digit* a, const sp_dig
     return (uint32_t)(size_t)r;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_NO_UMAAL
-#ifndef WOLFSSL_SP_SMALL
+#endif /* CI_SP_SMALL */
+#ifdef CI_SP_NO_UMAAL
+#ifndef CI_SP_SMALL
 /* Reduce the number back to 2048 bits using Montgomery reduction.
  *
  * a   A single precision number to reduce in place.
  * m   The single precision number representing the modulus.
  * mp  The digit representing the negative inverse of m mod 2^n.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_2048_mont_reduce_64(sp_digit* a_p, const sp_digit* m_p, sp_digit mp_p)
 #else
 SP_NOINLINE static void sp_2048_mont_reduce_64(sp_digit* a, const sp_digit* m, sp_digit mp)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* m __asm__ ("r1") = (const sp_digit*)m_p;
     register sp_digit mp __asm__ ("r2") = (sp_digit)mp_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDR	lr, [%[m]]\n\t"
@@ -6429,17 +6429,17 @@ SP_NOINLINE static void sp_2048_mont_reduce_64(sp_digit* a, const sp_digit* m, s
  * m   The single precision number representing the modulus.
  * mp  The digit representing the negative inverse of m mod 2^n.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_2048_mont_reduce_64(sp_digit* a_p, const sp_digit* m_p, sp_digit mp_p)
 #else
 SP_NOINLINE static void sp_2048_mont_reduce_64(sp_digit* a, const sp_digit* m, sp_digit mp)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* m __asm__ ("r1") = (const sp_digit*)m_p;
     register sp_digit mp __asm__ ("r2") = (sp_digit)mp_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDR	r11, [%[m]]\n\t"
@@ -6540,26 +6540,26 @@ SP_NOINLINE static void sp_2048_mont_reduce_64(sp_digit* a, const sp_digit* m, s
     sp_2048_cond_sub_64(a - 64, a, m, (sp_digit)0 - mp);
 }
 
-#endif /* !WOLFSSL_SP_SMALL */
+#endif /* !CI_SP_SMALL */
 #else
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
 /* Reduce the number back to 2048 bits using Montgomery reduction.
  *
  * a   A single precision number to reduce in place.
  * m   The single precision number representing the modulus.
  * mp  The digit representing the negative inverse of m mod 2^n.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_2048_mont_reduce_64(sp_digit* a_p, const sp_digit* m_p, sp_digit mp_p)
 #else
 SP_NOINLINE static void sp_2048_mont_reduce_64(sp_digit* a, const sp_digit* m, sp_digit mp)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* m __asm__ ("r1") = (const sp_digit*)m_p;
     register sp_digit mp __asm__ ("r2") = (sp_digit)mp_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         /* i = 0 */
@@ -6930,17 +6930,17 @@ SP_NOINLINE static void sp_2048_mont_reduce_64(sp_digit* a, const sp_digit* m, s
  * m   The single precision number representing the modulus.
  * mp  The digit representing the negative inverse of m mod 2^n.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_2048_mont_reduce_64(sp_digit* a_p, const sp_digit* m_p, sp_digit mp_p)
 #else
 SP_NOINLINE static void sp_2048_mont_reduce_64(sp_digit* a, const sp_digit* m, sp_digit mp)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* m __asm__ ("r1") = (const sp_digit*)m_p;
     register sp_digit mp __asm__ ("r2") = (sp_digit)mp_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDR	r11, [%[m]]\n\t"
@@ -7029,7 +7029,7 @@ SP_NOINLINE static void sp_2048_mont_reduce_64(sp_digit* a, const sp_digit* m, s
     sp_2048_cond_sub_64(a - 64, a, m, (sp_digit)0 - mp);
 }
 
-#endif /* !WOLFSSL_SP_SMALL */
+#endif /* !CI_SP_SMALL */
 #endif
 /* Multiply two Montgomery form numbers mod the modulus (prime).
  * (r = a * b mod m)
@@ -7061,24 +7061,24 @@ SP_NOINLINE static void sp_2048_mont_sqr_64(sp_digit* r, const sp_digit* a,
     sp_2048_mont_reduce_64(r, m, mp);
 }
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /* Sub b from a into r. (r = a - b)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_2048_sub_64(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_2048_sub_64(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r11, #0x0\n\t"
@@ -7121,17 +7121,17 @@ static sp_digit sp_2048_sub_64(sp_digit* r, const sp_digit* a, const sp_digit* b
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_2048_sub_64(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_2048_sub_64(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a]!, {r3, r4, r5, r6}\n\t"
@@ -7254,8 +7254,8 @@ static sp_digit sp_2048_sub_64(sp_digit* r, const sp_digit* a, const sp_digit* b
     return (uint32_t)(size_t)r;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_USE_UDIV
+#endif /* CI_SP_SMALL */
+#ifdef CI_SP_USE_UDIV
 /* Divide the double width number (d1|d0) by the divisor. (d1|d0 / div)
  *
  * d1   The high order half of the number to divide.
@@ -7265,17 +7265,17 @@ static sp_digit sp_2048_sub_64(sp_digit* r, const sp_digit* a, const sp_digit* b
  *
  * Note that this is an approximate div. It may give an answer 1 larger.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static sp_digit div_2048_word_64(sp_digit d1_p, sp_digit d0_p, sp_digit div_p)
 #else
 SP_NOINLINE static sp_digit div_2048_word_64(sp_digit d1, sp_digit d0, sp_digit div)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit d1 __asm__ ("r0") = (sp_digit)d1_p;
     register sp_digit d0 __asm__ ("r1") = (sp_digit)d0_p;
     register sp_digit div __asm__ ("r2") = (sp_digit)div_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LSR	r8, %[div], #16\n\t"
@@ -7330,17 +7330,17 @@ SP_NOINLINE static sp_digit div_2048_word_64(sp_digit d1, sp_digit d0, sp_digit 
  *
  * Note that this is an approximate div. It may give an answer 1 larger.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static sp_digit div_2048_word_64(sp_digit d1_p, sp_digit d0_p, sp_digit div_p)
 #else
 SP_NOINLINE static sp_digit div_2048_word_64(sp_digit d1, sp_digit d0, sp_digit div)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit d1 __asm__ ("r0") = (sp_digit)d1_p;
     register sp_digit d0 __asm__ ("r1") = (sp_digit)d0_p;
     register sp_digit div __asm__ ("r2") = (sp_digit)div_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LSR	r5, %[div], #1\n\t"
@@ -7474,8 +7474,8 @@ static WC_INLINE int sp_2048_mod_64_cond(sp_digit* r, const sp_digit* a, const s
     return sp_2048_div_64_cond(a, m, NULL, r);
 }
 
-#if (defined(WOLFSSL_HAVE_SP_RSA) && !defined(WOLFSSL_RSA_PUBLIC_ONLY)) || defined(WOLFSSL_HAVE_SP_DH)
-#if defined(WOLFSSL_HAVE_SP_DH) || !defined(WOLFSSL_RSA_PUBLIC_ONLY)
+#if (defined(CI_HAVE_SP_RSA) && !defined(CI_RSA_PUBLIC_ONLY)) || defined(CI_HAVE_SP_DH)
+#if defined(CI_HAVE_SP_DH) || !defined(CI_RSA_PUBLIC_ONLY)
 /* AND m into each word of a and store in r.
  *
  * r  A single precision integer.
@@ -7484,7 +7484,7 @@ static WC_INLINE int sp_2048_mod_64_cond(sp_digit* r, const sp_digit* a, const s
  */
 static void sp_2048_mask_64(sp_digit* r, const sp_digit* a, sp_digit m)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     int i;
 
     for (i=0; i<64; i++) {
@@ -7513,23 +7513,23 @@ static void sp_2048_mask_64(sp_digit* r, const sp_digit* a, sp_digit m)
  * return -ve, 0 or +ve if a is less than, equal to or greater than b
  * respectively.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_int32 sp_2048_cmp_64(const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_int32 sp_2048_cmp_64(const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register const sp_digit* a __asm__ ("r0") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r1") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r2, #0xffffffff\n\t"
         "MOV	r8, #0x1\n\t"
         "MOV	r7, #0x0\n\t"
         "MOV	r3, #0xffffffff\n\t"
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
         "MOV	r6, #0xfc\n\t"
         "\n"
 #if defined(__IAR_SYSTEMS_ICC__) && (__VER__ < 9000000)
@@ -8257,7 +8257,7 @@ static sp_int32 sp_2048_cmp_64(const sp_digit* a, const sp_digit* b)
         "IT	ne\n\t"
         "movne	r3, r7\n\t"
         "EOR	r2, r2, r3\n\t"
-#endif /*WOLFSSL_SP_SMALL */
+#endif /*CI_SP_SMALL */
         "MOV	%[a], r2\n\t"
         : [a] "+r" (a), [b] "+r" (b)
         :
@@ -8321,10 +8321,10 @@ static WC_INLINE int sp_2048_mod_64(sp_digit* r, const sp_digit* a, const sp_dig
     return sp_2048_div_64(a, m, NULL, r);
 }
 
-#endif /* WOLFSSL_HAVE_SP_DH || !WOLFSSL_RSA_PUBLIC_ONLY */
-#if (defined(WOLFSSL_HAVE_SP_RSA) && !defined(WOLFSSL_RSA_PUBLIC_ONLY)) || \
-                                                     defined(WOLFSSL_HAVE_SP_DH)
-#ifdef WOLFSSL_SP_SMALL
+#endif /* CI_HAVE_SP_DH || !CI_RSA_PUBLIC_ONLY */
+#if (defined(CI_HAVE_SP_RSA) && !defined(CI_RSA_PUBLIC_ONLY)) || \
+                                                     defined(CI_HAVE_SP_DH)
+#ifdef CI_SP_SMALL
 /* Modular exponentiate a to the e mod m. (r = a^e mod m)
  *
  * r     A single precision number that is the result of the operation.
@@ -8339,7 +8339,7 @@ static WC_INLINE int sp_2048_mod_64(sp_digit* r, const sp_digit* a, const sp_dig
 static int sp_2048_mod_exp_64(sp_digit* r, const sp_digit* a, const sp_digit* e,
         int bits, const sp_digit* m, int reduceA)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* td = NULL;
 #else
     sp_digit td[8 * 128];
@@ -8358,7 +8358,7 @@ static int sp_2048_mod_exp_64(sp_digit* r, const sp_digit* a, const sp_digit* e,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * (8 * 128), NULL,
                                 DYNAMIC_TYPE_TMP_BUFFER);
@@ -8460,7 +8460,7 @@ static int sp_2048_mod_exp_64(sp_digit* r, const sp_digit* a, const sp_digit* e,
         sp_2048_cond_sub_64(r, r, m, mask);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (td != NULL)
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -8482,7 +8482,7 @@ static int sp_2048_mod_exp_64(sp_digit* r, const sp_digit* a, const sp_digit* e,
 static int sp_2048_mod_exp_64(sp_digit* r, const sp_digit* a, const sp_digit* e,
         int bits, const sp_digit* m, int reduceA)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* td = NULL;
 #else
     sp_digit td[16 * 128];
@@ -8501,7 +8501,7 @@ static int sp_2048_mod_exp_64(sp_digit* r, const sp_digit* a, const sp_digit* e,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * (16 * 128), NULL,
                                 DYNAMIC_TYPE_TMP_BUFFER);
@@ -8612,18 +8612,18 @@ static int sp_2048_mod_exp_64(sp_digit* r, const sp_digit* a, const sp_digit* e,
         sp_2048_cond_sub_64(r, r, m, mask);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (td != NULL)
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
     return err;
 }
-#endif /* WOLFSSL_SP_SMALL */
-#endif /* (WOLFSSL_HAVE_SP_RSA && !WOLFSSL_RSA_PUBLIC_ONLY) || WOLFSSL_HAVE_SP_DH */
+#endif /* CI_SP_SMALL */
+#endif /* (CI_HAVE_SP_RSA && !CI_RSA_PUBLIC_ONLY) || CI_HAVE_SP_DH */
 
-#endif /* (WOLFSSL_HAVE_SP_RSA && !WOLFSSL_RSA_PUBLIC_ONLY) || WOLFSSL_HAVE_SP_DH */
-#ifdef WOLFSSL_HAVE_SP_RSA
+#endif /* (CI_HAVE_SP_RSA && !CI_RSA_PUBLIC_ONLY) || CI_HAVE_SP_DH */
+#ifdef CI_HAVE_SP_RSA
 /* RSA public key operation.
  *
  * in      Array of bytes representing the number to exponentiate, base.
@@ -8639,7 +8639,7 @@ static int sp_2048_mod_exp_64(sp_digit* r, const sp_digit* a, const sp_digit* e,
 int sp_RsaPublic_2048(const byte* in, word32 inLen, const mp_int* em,
     const mp_int* mm, byte* out, word32* outLen)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* a = NULL;
 #else
     sp_digit a[64 * 5];
@@ -8661,7 +8661,7 @@ int sp_RsaPublic_2048(const byte* in, word32 inLen, const mp_int* em,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         a = (sp_digit*)XMALLOC(sizeof(sp_digit) * 64 * 5, NULL,
                                                               DYNAMIC_TYPE_RSA);
@@ -8776,7 +8776,7 @@ int sp_RsaPublic_2048(const byte* in, word32 inLen, const mp_int* em,
         *outLen = 256;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (a != NULL)
         XFREE(a, NULL, DYNAMIC_TYPE_RSA);
 #endif
@@ -8784,8 +8784,8 @@ int sp_RsaPublic_2048(const byte* in, word32 inLen, const mp_int* em,
     return err;
 }
 
-#ifndef WOLFSSL_RSA_PUBLIC_ONLY
-#ifdef WOLFSSL_SP_SMALL
+#ifndef CI_RSA_PUBLIC_ONLY
+#ifdef CI_SP_SMALL
 /* Conditionally add a and b using the mask m.
  * m is -1 to add and 0 when not.
  *
@@ -8794,18 +8794,18 @@ int sp_RsaPublic_2048(const byte* in, word32 inLen, const mp_int* em,
  * b  A single precision number to add.
  * m  Mask value to apply.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_2048_cond_add_32(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p, sp_digit m_p)
 #else
 static sp_digit sp_2048_cond_add_32(sp_digit* r, const sp_digit* a, const sp_digit* b, sp_digit m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
     register sp_digit m __asm__ ("r3") = (sp_digit)m_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r5, #0x0\n\t"
@@ -8850,18 +8850,18 @@ static sp_digit sp_2048_cond_add_32(sp_digit* r, const sp_digit* a, const sp_dig
  * b  A single precision number to add.
  * m  Mask value to apply.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_2048_cond_add_32(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p, sp_digit m_p)
 #else
 static sp_digit sp_2048_cond_add_32(sp_digit* r, const sp_digit* a, const sp_digit* b, sp_digit m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
     register sp_digit m __asm__ ("r3") = (sp_digit)m_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r10, #0x0\n\t"
@@ -8985,7 +8985,7 @@ static sp_digit sp_2048_cond_add_32(sp_digit* r, const sp_digit* a, const sp_dig
     return (uint32_t)(size_t)r;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 /* RSA private key operation.
  *
  * in      Array of bytes representing the number to exponentiate, base.
@@ -9008,7 +9008,7 @@ int sp_RsaPrivate_2048(const byte* in, word32 inLen, const mp_int* dm,
     const mp_int* qim, const mp_int* mm, byte* out, word32* outLen)
 {
 #if defined(SP_RSA_PRIVATE_EXP_D) || defined(RSA_LOW_MEM)
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* d = NULL;
 #else
     sp_digit  d[64 * 4];
@@ -9042,7 +9042,7 @@ int sp_RsaPrivate_2048(const byte* in, word32 inLen, const mp_int* dm,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         d = (sp_digit*)XMALLOC(sizeof(sp_digit) * 64 * 4, NULL,
                                                               DYNAMIC_TYPE_RSA);
@@ -9067,21 +9067,21 @@ int sp_RsaPrivate_2048(const byte* in, word32 inLen, const mp_int* dm,
         *outLen = 256;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (d != NULL)
 #endif
     {
         /* only "a" and "r" are sensitive and need zeroized (same pointer) */
         if (a != NULL)
             ForceZero(a, sizeof(sp_digit) * 64);
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
         XFREE(d, NULL, DYNAMIC_TYPE_RSA);
 #endif
     }
 
     return err;
 #else
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* a = NULL;
 #else
     sp_digit a[32 * 11];
@@ -9116,7 +9116,7 @@ int sp_RsaPrivate_2048(const byte* in, word32 inLen, const mp_int* dm,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         a = (sp_digit*)XMALLOC(sizeof(sp_digit) * 32 * 11, NULL,
                                                               DYNAMIC_TYPE_RSA);
@@ -9164,22 +9164,22 @@ int sp_RsaPrivate_2048(const byte* in, word32 inLen, const mp_int* dm,
         *outLen = 256;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (a != NULL)
 #endif
     {
         ForceZero(a, sizeof(sp_digit) * 32 * 11);
-    #ifdef WOLFSSL_SP_SMALL_STACK
+    #ifdef CI_SP_SMALL_STACK
         XFREE(a, NULL, DYNAMIC_TYPE_RSA);
     #endif
     }
 #endif /* SP_RSA_PRIVATE_EXP_D || RSA_LOW_MEM */
     return err;
 }
-#endif /* WOLFSSL_RSA_PUBLIC_ONLY */
-#endif /* WOLFSSL_HAVE_SP_RSA */
-#if defined(WOLFSSL_HAVE_SP_DH) || (defined(WOLFSSL_HAVE_SP_RSA) && \
-                                              !defined(WOLFSSL_RSA_PUBLIC_ONLY))
+#endif /* CI_RSA_PUBLIC_ONLY */
+#endif /* CI_HAVE_SP_RSA */
+#if defined(CI_HAVE_SP_DH) || (defined(CI_HAVE_SP_RSA) && \
+                                              !defined(CI_RSA_PUBLIC_ONLY))
 /* Convert an array of sp_digit to an mp_int.
  *
  * a  A single precision integer.
@@ -9297,20 +9297,20 @@ int sp_ModExp_2048(const mp_int* base, const mp_int* exp, const mp_int* mod,
     return err;
 }
 
-#ifdef WOLFSSL_HAVE_SP_DH
+#ifdef CI_HAVE_SP_DH
 
 #ifdef HAVE_FFDHE_2048
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_2048_lshift_64(sp_digit* r_p, const sp_digit* a_p, byte n_p)
 #else
 static void sp_2048_lshift_64(sp_digit* r, const sp_digit* a, byte n)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register byte n __asm__ ("r2") = (byte)n_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "RSB	r7, %[n], #0x1f\n\t"
@@ -9717,7 +9717,7 @@ static void sp_2048_lshift_64(sp_digit* r, const sp_digit* a, byte n)
 static int sp_2048_mod_exp_2_64(sp_digit* r, const sp_digit* e, int bits,
         const sp_digit* m)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* td = NULL;
 #else
     sp_digit td[193];
@@ -9737,7 +9737,7 @@ static int sp_2048_mod_exp_2_64(sp_digit* r, const sp_digit* e, int bits,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * 193, NULL,
                                 DYNAMIC_TYPE_TMP_BUFFER);
@@ -9822,7 +9822,7 @@ static int sp_2048_mod_exp_2_64(sp_digit* r, const sp_digit* e, int bits,
         sp_2048_cond_sub_64(r, r, m, mask);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (td != NULL)
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -9895,7 +9895,7 @@ int sp_DhExp_2048(const mp_int* base, const byte* exp, word32 expLen,
 
     return err;
 }
-#endif /* WOLFSSL_HAVE_SP_DH */
+#endif /* CI_HAVE_SP_DH */
 
 /* Perform the modular exponentiation for Diffie-Hellman.
  *
@@ -9949,11 +9949,11 @@ int sp_ModExp_1024(const mp_int* base, const mp_int* exp, const mp_int* mod,
     return err;
 }
 
-#endif /* WOLFSSL_HAVE_SP_DH | (WOLFSSL_HAVE_SP_RSA & !WOLFSSL_RSA_PUBLIC_ONLY) */
+#endif /* CI_HAVE_SP_DH | (CI_HAVE_SP_RSA & !CI_RSA_PUBLIC_ONLY) */
 
-#endif /* !WOLFSSL_SP_NO_2048 */
+#endif /* !CI_SP_NO_2048 */
 
-#ifndef WOLFSSL_SP_NO_3072
+#ifndef CI_SP_NO_3072
 /* Read big endian unsigned byte array into r.
  *
  * r  A single precision integer.
@@ -10099,38 +10099,38 @@ static void sp_3072_to_bin_96(sp_digit* r, byte* a)
     }
 }
 
-#if (defined(WOLFSSL_HAVE_SP_RSA) && (!defined(WOLFSSL_RSA_PUBLIC_ONLY) || !defined(WOLFSSL_SP_SMALL))) || defined(WOLFSSL_HAVE_SP_DH)
+#if (defined(CI_HAVE_SP_RSA) && (!defined(CI_RSA_PUBLIC_ONLY) || !defined(CI_SP_SMALL))) || defined(CI_HAVE_SP_DH)
 /* Normalize the values in each word to 32.
  *
  * a  Array of sp_digit to normalize.
  */
 #define sp_3072_norm_96(a)
 
-#endif /* (WOLFSSL_HAVE_SP_RSA && (!WOLFSSL_RSA_PUBLIC_ONLY || !WOLFSSL_SP_SMALL)) || WOLFSSL_HAVE_SP_DH */
+#endif /* (CI_HAVE_SP_RSA && (!CI_RSA_PUBLIC_ONLY || !CI_SP_SMALL)) || CI_HAVE_SP_DH */
 /* Normalize the values in each word to 32.
  *
  * a  Array of sp_digit to normalize.
  */
 #define sp_3072_norm_96(a)
 
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
 /* Multiply a and b into r. (r = a * b)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_3072_mul_12(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static void sp_3072_mul_12(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x30\n\t"
@@ -11147,17 +11147,17 @@ static void sp_3072_mul_12(sp_digit* r, const sp_digit* a, const sp_digit* b)
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_3072_add_12(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_3072_add_12(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a]!, {r3, r4, r5, r6}\n\t"
@@ -11195,16 +11195,16 @@ static sp_digit sp_3072_add_12(sp_digit* r, const sp_digit* a, const sp_digit* b
  * a  A single precision integer and result.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_3072_sub_in_place_24(sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_3072_sub_in_place_24(sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r1") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a], {r2, r3, r4, r5}\n\t"
@@ -11263,17 +11263,17 @@ static sp_digit sp_3072_sub_in_place_24(sp_digit* a, const sp_digit* b)
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_3072_add_24(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_3072_add_24(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a]!, {r3, r4, r5, r6}\n\t"
@@ -11335,7 +11335,7 @@ static sp_digit sp_3072_add_24(sp_digit* r, const sp_digit* a, const sp_digit* b
  */
 static void sp_3072_mask_12(sp_digit* r, const sp_digit* a, sp_digit m)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     int i;
 
     for (i=0; i<12; i++) {
@@ -11401,16 +11401,16 @@ SP_NOINLINE static void sp_3072_mul_24(sp_digit* r, const sp_digit* a,
  * a  A single precision integer and result.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_3072_sub_in_place_48(sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_3072_sub_in_place_48(sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r1") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a], {r2, r3, r4, r5}\n\t"
@@ -11511,17 +11511,17 @@ static sp_digit sp_3072_sub_in_place_48(sp_digit* a, const sp_digit* b)
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_3072_add_48(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_3072_add_48(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a]!, {r3, r4, r5, r6}\n\t"
@@ -11625,7 +11625,7 @@ static sp_digit sp_3072_add_48(sp_digit* r, const sp_digit* a, const sp_digit* b
  */
 static void sp_3072_mask_24(sp_digit* r, const sp_digit* a, sp_digit m)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     int i;
 
     for (i=0; i<24; i++) {
@@ -11691,16 +11691,16 @@ SP_NOINLINE static void sp_3072_mul_48(sp_digit* r, const sp_digit* a,
  * a  A single precision integer and result.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_3072_sub_in_place_96(sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_3072_sub_in_place_96(sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r1") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a], {r2, r3, r4, r5}\n\t"
@@ -11885,17 +11885,17 @@ static sp_digit sp_3072_sub_in_place_96(sp_digit* a, const sp_digit* b)
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_3072_add_96(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_3072_add_96(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a]!, {r3, r4, r5, r6}\n\t"
@@ -12083,7 +12083,7 @@ static sp_digit sp_3072_add_96(sp_digit* r, const sp_digit* a, const sp_digit* b
  */
 static void sp_3072_mask_48(sp_digit* r, const sp_digit* a, sp_digit m)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     int i;
 
     for (i=0; i<48; i++) {
@@ -12149,16 +12149,16 @@ SP_NOINLINE static void sp_3072_mul_96(sp_digit* r, const sp_digit* a,
  * r  A single precision integer.
  * a  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_3072_sqr_12(sp_digit* r_p, const sp_digit* a_p)
 #else
 static void sp_3072_sqr_12(sp_digit* r, const sp_digit* a)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x30\n\t"
@@ -12850,17 +12850,17 @@ static void sp_3072_sqr_12(sp_digit* r, const sp_digit* a)
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_3072_sub_12(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_3072_sub_12(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a]!, {r3, r4, r5, r6}\n\t"
@@ -12934,17 +12934,17 @@ SP_NOINLINE static void sp_3072_sqr_24(sp_digit* r, const sp_digit* a)
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_3072_sub_24(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_3072_sub_24(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a]!, {r3, r4, r5, r6}\n\t"
@@ -13039,17 +13039,17 @@ SP_NOINLINE static void sp_3072_sqr_48(sp_digit* r, const sp_digit* a)
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_3072_sub_48(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_3072_sub_48(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a]!, {r3, r4, r5, r6}\n\t"
@@ -13180,25 +13180,25 @@ SP_NOINLINE static void sp_3072_sqr_96(sp_digit* r, const sp_digit* a)
     (void)sp_3072_add_48(r + 144, r + 144, zero);
 }
 
-#endif /* !WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_SMALL
+#endif /* !CI_SP_SMALL */
+#ifdef CI_SP_SMALL
 /* Add b to a into r. (r = a + b)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_3072_add_96(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_3072_add_96(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r3, #0x0\n\t"
@@ -13235,23 +13235,23 @@ static sp_digit sp_3072_add_96(sp_digit* r, const sp_digit* a, const sp_digit* b
     return (uint32_t)(size_t)r;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_SMALL
+#endif /* CI_SP_SMALL */
+#ifdef CI_SP_SMALL
 /* Sub b from a into a. (a -= b)
  *
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_3072_sub_in_place_96(sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_3072_sub_in_place_96(sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r1") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r10, #0x0\n\t"
@@ -13287,25 +13287,25 @@ static sp_digit sp_3072_sub_in_place_96(sp_digit* a, const sp_digit* b)
     return (uint32_t)(size_t)a;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_SMALL
+#endif /* CI_SP_SMALL */
+#ifdef CI_SP_SMALL
 /* Multiply a and b into r. (r = a * b)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_3072_mul_96(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static void sp_3072_mul_96(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x300\n\t"
@@ -13419,16 +13419,16 @@ static void sp_3072_mul_96(sp_digit* r, const sp_digit* a, const sp_digit* b)
  * r  A single precision integer.
  * a  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_3072_sqr_96(sp_digit* r_p, const sp_digit* a_p)
 #else
 static void sp_3072_sqr_96(sp_digit* r, const sp_digit* a)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x300\n\t"
@@ -13531,9 +13531,9 @@ static void sp_3072_sqr_96(sp_digit* r, const sp_digit* a)
     );
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#if (defined(WOLFSSL_HAVE_SP_RSA) && !defined(WOLFSSL_RSA_PUBLIC_ONLY)) || defined(WOLFSSL_HAVE_SP_DH)
-#ifdef WOLFSSL_SP_SMALL
+#endif /* CI_SP_SMALL */
+#if (defined(CI_HAVE_SP_RSA) && !defined(CI_RSA_PUBLIC_ONLY)) || defined(CI_HAVE_SP_DH)
+#ifdef CI_SP_SMALL
 /* AND m into each word of a and store in r.
  *
  * r  A single precision integer.
@@ -13549,25 +13549,25 @@ static void sp_3072_mask_48(sp_digit* r, const sp_digit* a, sp_digit m)
     }
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_SMALL
+#endif /* CI_SP_SMALL */
+#ifdef CI_SP_SMALL
 /* Add b to a into r. (r = a + b)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_3072_add_48(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_3072_add_48(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r3, #0x0\n\t"
@@ -13604,23 +13604,23 @@ static sp_digit sp_3072_add_48(sp_digit* r, const sp_digit* a, const sp_digit* b
     return (uint32_t)(size_t)r;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_SMALL
+#endif /* CI_SP_SMALL */
+#ifdef CI_SP_SMALL
 /* Sub b from a into a. (a -= b)
  *
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_3072_sub_in_place_48(sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_3072_sub_in_place_48(sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r1") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r10, #0x0\n\t"
@@ -13656,25 +13656,25 @@ static sp_digit sp_3072_sub_in_place_48(sp_digit* a, const sp_digit* b)
     return (uint32_t)(size_t)a;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_SMALL
+#endif /* CI_SP_SMALL */
+#ifdef CI_SP_SMALL
 /* Multiply a and b into r. (r = a * b)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_3072_mul_48(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static void sp_3072_mul_48(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x180\n\t"
@@ -13788,16 +13788,16 @@ static void sp_3072_mul_48(sp_digit* r, const sp_digit* a, const sp_digit* b)
  * r  A single precision integer.
  * a  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_3072_sqr_48(sp_digit* r_p, const sp_digit* a_p)
 #else
 static void sp_3072_sqr_48(sp_digit* r, const sp_digit* a)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x180\n\t"
@@ -13900,8 +13900,8 @@ static void sp_3072_sqr_48(sp_digit* r, const sp_digit* a)
     );
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#endif /* (WOLFSSL_HAVE_SP_RSA & !WOLFSSL_RSA_PUBLIC_ONLY) | WOLFSSL_HAVE_SP_DH */
+#endif /* CI_SP_SMALL */
+#endif /* (CI_HAVE_SP_RSA & !CI_RSA_PUBLIC_ONLY) | CI_HAVE_SP_DH */
 
 /* Calculate the bottom digit of -1/a mod 2^n.
  *
@@ -13923,24 +13923,24 @@ static void sp_3072_mont_setup(const sp_digit* a, sp_digit* rho)
     *rho = (sp_digit)0 - x;
 }
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /* Mul a by digit b into r. (r = a * b)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  * b  A single precision digit.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_3072_mul_d_96(sp_digit* r_p, const sp_digit* a_p, sp_digit b_p)
 #else
 static void sp_3072_mul_d_96(sp_digit* r, const sp_digit* a, sp_digit b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register sp_digit b __asm__ ("r2") = (sp_digit)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         /* A[0] * B */
@@ -13989,17 +13989,17 @@ static void sp_3072_mul_d_96(sp_digit* r, const sp_digit* a, sp_digit b)
  * a  A single precision integer.
  * b  A single precision digit.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_3072_mul_d_96(sp_digit* r_p, const sp_digit* a_p, sp_digit b_p)
 #else
 static void sp_3072_mul_d_96(sp_digit* r, const sp_digit* a, sp_digit b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register sp_digit b __asm__ ("r2") = (sp_digit)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         /* A[0] * B */
@@ -14488,8 +14488,8 @@ static void sp_3072_mul_d_96(sp_digit* r, const sp_digit* a, sp_digit b)
     );
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#if (defined(WOLFSSL_HAVE_SP_RSA) && !defined(WOLFSSL_RSA_PUBLIC_ONLY)) || defined(WOLFSSL_HAVE_SP_DH)
+#endif /* CI_SP_SMALL */
+#if (defined(CI_HAVE_SP_RSA) && !defined(CI_RSA_PUBLIC_ONLY)) || defined(CI_HAVE_SP_DH)
 /* r = 2^n mod m where n is the number of bits to reduce by.
  * Given m must be 3072 bits, just need to subtract.
  *
@@ -14504,7 +14504,7 @@ static void sp_3072_mont_norm_48(sp_digit* r, const sp_digit* m)
     sp_3072_sub_in_place_48(r, m);
 }
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /* Conditionally subtract b from a using the mask m.
  * m is -1 to subtract and 0 when not copying.
  *
@@ -14513,18 +14513,18 @@ static void sp_3072_mont_norm_48(sp_digit* r, const sp_digit* m)
  * b  A single precision number to subtract.
  * m  Mask value to apply.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_3072_cond_sub_48(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p, sp_digit m_p)
 #else
 static sp_digit sp_3072_cond_sub_48(sp_digit* r, const sp_digit* a, const sp_digit* b, sp_digit m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
     register sp_digit m __asm__ ("r3") = (sp_digit)m_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r8, #0x0\n\t"
@@ -14569,18 +14569,18 @@ static sp_digit sp_3072_cond_sub_48(sp_digit* r, const sp_digit* a, const sp_dig
  * b  A single precision number to subtract.
  * m  Mask value to apply.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_3072_cond_sub_48(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p, sp_digit m_p)
 #else
 static sp_digit sp_3072_cond_sub_48(sp_digit* r, const sp_digit* a, const sp_digit* b, sp_digit m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
     register sp_digit m __asm__ ("r3") = (sp_digit)m_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r5, #0x0\n\t"
@@ -14760,26 +14760,26 @@ static sp_digit sp_3072_cond_sub_48(sp_digit* r, const sp_digit* a, const sp_dig
     return (uint32_t)(size_t)r;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_NO_UMAAL
-#ifndef WOLFSSL_SP_SMALL
+#endif /* CI_SP_SMALL */
+#ifdef CI_SP_NO_UMAAL
+#ifndef CI_SP_SMALL
 /* Reduce the number back to 3072 bits using Montgomery reduction.
  *
  * a   A single precision number to reduce in place.
  * m   The single precision number representing the modulus.
  * mp  The digit representing the negative inverse of m mod 2^n.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_3072_mont_reduce_48(sp_digit* a_p, const sp_digit* m_p, sp_digit mp_p)
 #else
 SP_NOINLINE static void sp_3072_mont_reduce_48(sp_digit* a, const sp_digit* m, sp_digit mp)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* m __asm__ ("r1") = (const sp_digit*)m_p;
     register sp_digit mp __asm__ ("r2") = (sp_digit)mp_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDR	lr, [%[m]]\n\t"
@@ -15208,17 +15208,17 @@ SP_NOINLINE static void sp_3072_mont_reduce_48(sp_digit* a, const sp_digit* m, s
  * m   The single precision number representing the modulus.
  * mp  The digit representing the negative inverse of m mod 2^n.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_3072_mont_reduce_48(sp_digit* a_p, const sp_digit* m_p, sp_digit mp_p)
 #else
 SP_NOINLINE static void sp_3072_mont_reduce_48(sp_digit* a, const sp_digit* m, sp_digit mp)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* m __asm__ ("r1") = (const sp_digit*)m_p;
     register sp_digit mp __asm__ ("r2") = (sp_digit)mp_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDR	r11, [%[m]]\n\t"
@@ -15319,26 +15319,26 @@ SP_NOINLINE static void sp_3072_mont_reduce_48(sp_digit* a, const sp_digit* m, s
     sp_3072_cond_sub_48(a - 48, a, m, (sp_digit)0 - mp);
 }
 
-#endif /* !WOLFSSL_SP_SMALL */
+#endif /* !CI_SP_SMALL */
 #else
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
 /* Reduce the number back to 3072 bits using Montgomery reduction.
  *
  * a   A single precision number to reduce in place.
  * m   The single precision number representing the modulus.
  * mp  The digit representing the negative inverse of m mod 2^n.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_3072_mont_reduce_48(sp_digit* a_p, const sp_digit* m_p, sp_digit mp_p)
 #else
 SP_NOINLINE static void sp_3072_mont_reduce_48(sp_digit* a, const sp_digit* m, sp_digit mp)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* m __asm__ ("r1") = (const sp_digit*)m_p;
     register sp_digit mp __asm__ ("r2") = (sp_digit)mp_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         /* i = 0 */
@@ -15629,17 +15629,17 @@ SP_NOINLINE static void sp_3072_mont_reduce_48(sp_digit* a, const sp_digit* m, s
  * m   The single precision number representing the modulus.
  * mp  The digit representing the negative inverse of m mod 2^n.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_3072_mont_reduce_48(sp_digit* a_p, const sp_digit* m_p, sp_digit mp_p)
 #else
 SP_NOINLINE static void sp_3072_mont_reduce_48(sp_digit* a, const sp_digit* m, sp_digit mp)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* m __asm__ ("r1") = (const sp_digit*)m_p;
     register sp_digit mp __asm__ ("r2") = (sp_digit)mp_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDR	r11, [%[m]]\n\t"
@@ -15728,7 +15728,7 @@ SP_NOINLINE static void sp_3072_mont_reduce_48(sp_digit* a, const sp_digit* m, s
     sp_3072_cond_sub_48(a - 48, a, m, (sp_digit)0 - mp);
 }
 
-#endif /* !WOLFSSL_SP_SMALL */
+#endif /* !CI_SP_SMALL */
 #endif
 /* Multiply two Montgomery form numbers mod the modulus (prime).
  * (r = a * b mod m)
@@ -15760,24 +15760,24 @@ SP_NOINLINE static void sp_3072_mont_sqr_48(sp_digit* r, const sp_digit* a,
     sp_3072_mont_reduce_48(r, m, mp);
 }
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /* Mul a by digit b into r. (r = a * b)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  * b  A single precision digit.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_3072_mul_d_48(sp_digit* r_p, const sp_digit* a_p, sp_digit b_p)
 #else
 static void sp_3072_mul_d_48(sp_digit* r, const sp_digit* a, sp_digit b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register sp_digit b __asm__ ("r2") = (sp_digit)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         /* A[0] * B */
@@ -15826,17 +15826,17 @@ static void sp_3072_mul_d_48(sp_digit* r, const sp_digit* a, sp_digit b)
  * a  A single precision integer.
  * b  A single precision digit.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_3072_mul_d_48(sp_digit* r_p, const sp_digit* a_p, sp_digit b_p)
 #else
 static void sp_3072_mul_d_48(sp_digit* r, const sp_digit* a, sp_digit b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register sp_digit b __asm__ ("r2") = (sp_digit)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         /* A[0] * B */
@@ -16085,8 +16085,8 @@ static void sp_3072_mul_d_48(sp_digit* r, const sp_digit* a, sp_digit b)
     );
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_USE_UDIV
+#endif /* CI_SP_SMALL */
+#ifdef CI_SP_USE_UDIV
 /* Divide the double width number (d1|d0) by the divisor. (d1|d0 / div)
  *
  * d1   The high order half of the number to divide.
@@ -16096,17 +16096,17 @@ static void sp_3072_mul_d_48(sp_digit* r, const sp_digit* a, sp_digit b)
  *
  * Note that this is an approximate div. It may give an answer 1 larger.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static sp_digit div_3072_word_48(sp_digit d1_p, sp_digit d0_p, sp_digit div_p)
 #else
 SP_NOINLINE static sp_digit div_3072_word_48(sp_digit d1, sp_digit d0, sp_digit div)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit d1 __asm__ ("r0") = (sp_digit)d1_p;
     register sp_digit d0 __asm__ ("r1") = (sp_digit)d0_p;
     register sp_digit div __asm__ ("r2") = (sp_digit)div_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LSR	r8, %[div], #16\n\t"
@@ -16161,17 +16161,17 @@ SP_NOINLINE static sp_digit div_3072_word_48(sp_digit d1, sp_digit d0, sp_digit 
  *
  * Note that this is an approximate div. It may give an answer 1 larger.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static sp_digit div_3072_word_48(sp_digit d1_p, sp_digit d0_p, sp_digit div_p)
 #else
 SP_NOINLINE static sp_digit div_3072_word_48(sp_digit d1, sp_digit d0, sp_digit div)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit d1 __asm__ ("r0") = (sp_digit)d1_p;
     register sp_digit d0 __asm__ ("r1") = (sp_digit)d0_p;
     register sp_digit div __asm__ ("r2") = (sp_digit)div_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LSR	r5, %[div], #1\n\t"
@@ -16241,23 +16241,23 @@ SP_NOINLINE static sp_digit div_3072_word_48(sp_digit d1, sp_digit d0, sp_digit 
  * return -ve, 0 or +ve if a is less than, equal to or greater than b
  * respectively.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_int32 sp_3072_cmp_48(const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_int32 sp_3072_cmp_48(const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register const sp_digit* a __asm__ ("r0") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r1") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r2, #0xffffffff\n\t"
         "MOV	r8, #0x1\n\t"
         "MOV	r7, #0x0\n\t"
         "MOV	r3, #0xffffffff\n\t"
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
         "MOV	r6, #0xbc\n\t"
         "\n"
 #if defined(__IAR_SYSTEMS_ICC__) && (__VER__ < 9000000)
@@ -16809,7 +16809,7 @@ static sp_int32 sp_3072_cmp_48(const sp_digit* a, const sp_digit* b)
         "IT	ne\n\t"
         "movne	r3, r7\n\t"
         "EOR	r2, r2, r3\n\t"
-#endif /*WOLFSSL_SP_SMALL */
+#endif /*CI_SP_SMALL */
         "MOV	%[a], r2\n\t"
         : [a] "+r" (a), [b] "+r" (b)
         :
@@ -16873,7 +16873,7 @@ static WC_INLINE int sp_3072_mod_48(sp_digit* r, const sp_digit* a, const sp_dig
     return sp_3072_div_48(a, m, NULL, r);
 }
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /* Modular exponentiate a to the e mod m. (r = a^e mod m)
  *
  * r     A single precision number that is the result of the operation.
@@ -16888,7 +16888,7 @@ static WC_INLINE int sp_3072_mod_48(sp_digit* r, const sp_digit* a, const sp_dig
 static int sp_3072_mod_exp_48(sp_digit* r, const sp_digit* a, const sp_digit* e,
         int bits, const sp_digit* m, int reduceA)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* td = NULL;
 #else
     sp_digit td[16 * 96];
@@ -16907,7 +16907,7 @@ static int sp_3072_mod_exp_48(sp_digit* r, const sp_digit* a, const sp_digit* e,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * (16 * 96), NULL,
                                 DYNAMIC_TYPE_TMP_BUFFER);
@@ -17018,7 +17018,7 @@ static int sp_3072_mod_exp_48(sp_digit* r, const sp_digit* a, const sp_digit* e,
         sp_3072_cond_sub_48(r, r, m, mask);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (td != NULL)
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -17040,7 +17040,7 @@ static int sp_3072_mod_exp_48(sp_digit* r, const sp_digit* a, const sp_digit* e,
 static int sp_3072_mod_exp_48(sp_digit* r, const sp_digit* a, const sp_digit* e,
         int bits, const sp_digit* m, int reduceA)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* td = NULL;
 #else
     sp_digit td[32 * 96];
@@ -17059,7 +17059,7 @@ static int sp_3072_mod_exp_48(sp_digit* r, const sp_digit* a, const sp_digit* e,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * (32 * 96), NULL,
                                 DYNAMIC_TYPE_TMP_BUFFER);
@@ -17187,18 +17187,18 @@ static int sp_3072_mod_exp_48(sp_digit* r, const sp_digit* a, const sp_digit* e,
         sp_3072_cond_sub_48(r, r, m, mask);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (td != NULL)
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
     return err;
 }
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 
-#endif /* (WOLFSSL_HAVE_SP_RSA & !WOLFSSL_RSA_PUBLIC_ONLY) | WOLFSSL_HAVE_SP_DH */
+#endif /* (CI_HAVE_SP_RSA & !CI_RSA_PUBLIC_ONLY) | CI_HAVE_SP_DH */
 
-#if (defined(WOLFSSL_HAVE_SP_RSA) && !defined(WOLFSSL_RSA_PUBLIC_ONLY)) || defined(WOLFSSL_HAVE_SP_DH)
+#if (defined(CI_HAVE_SP_RSA) && !defined(CI_RSA_PUBLIC_ONLY)) || defined(CI_HAVE_SP_DH)
 /* r = 2^n mod m where n is the number of bits to reduce by.
  * Given m must be 3072 bits, just need to subtract.
  *
@@ -17213,8 +17213,8 @@ static void sp_3072_mont_norm_96(sp_digit* r, const sp_digit* m)
     sp_3072_sub_in_place_96(r, m);
 }
 
-#endif /* (WOLFSSL_HAVE_SP_RSA & !WOLFSSL_RSA_PUBLIC_ONLY) | WOLFSSL_HAVE_SP_DH */
-#ifdef WOLFSSL_SP_SMALL
+#endif /* (CI_HAVE_SP_RSA & !CI_RSA_PUBLIC_ONLY) | CI_HAVE_SP_DH */
+#ifdef CI_SP_SMALL
 /* Conditionally subtract b from a using the mask m.
  * m is -1 to subtract and 0 when not copying.
  *
@@ -17223,18 +17223,18 @@ static void sp_3072_mont_norm_96(sp_digit* r, const sp_digit* m)
  * b  A single precision number to subtract.
  * m  Mask value to apply.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_3072_cond_sub_96(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p, sp_digit m_p)
 #else
 static sp_digit sp_3072_cond_sub_96(sp_digit* r, const sp_digit* a, const sp_digit* b, sp_digit m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
     register sp_digit m __asm__ ("r3") = (sp_digit)m_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r8, #0x0\n\t"
@@ -17279,18 +17279,18 @@ static sp_digit sp_3072_cond_sub_96(sp_digit* r, const sp_digit* a, const sp_dig
  * b  A single precision number to subtract.
  * m  Mask value to apply.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_3072_cond_sub_96(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p, sp_digit m_p)
 #else
 static sp_digit sp_3072_cond_sub_96(sp_digit* r, const sp_digit* a, const sp_digit* b, sp_digit m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
     register sp_digit m __asm__ ("r3") = (sp_digit)m_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r5, #0x0\n\t"
@@ -17638,26 +17638,26 @@ static sp_digit sp_3072_cond_sub_96(sp_digit* r, const sp_digit* a, const sp_dig
     return (uint32_t)(size_t)r;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_NO_UMAAL
-#ifndef WOLFSSL_SP_SMALL
+#endif /* CI_SP_SMALL */
+#ifdef CI_SP_NO_UMAAL
+#ifndef CI_SP_SMALL
 /* Reduce the number back to 3072 bits using Montgomery reduction.
  *
  * a   A single precision number to reduce in place.
  * m   The single precision number representing the modulus.
  * mp  The digit representing the negative inverse of m mod 2^n.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_3072_mont_reduce_96(sp_digit* a_p, const sp_digit* m_p, sp_digit mp_p)
 #else
 SP_NOINLINE static void sp_3072_mont_reduce_96(sp_digit* a, const sp_digit* m, sp_digit mp)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* m __asm__ ("r1") = (const sp_digit*)m_p;
     register sp_digit mp __asm__ ("r2") = (sp_digit)mp_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDR	lr, [%[m]]\n\t"
@@ -18470,17 +18470,17 @@ SP_NOINLINE static void sp_3072_mont_reduce_96(sp_digit* a, const sp_digit* m, s
  * m   The single precision number representing the modulus.
  * mp  The digit representing the negative inverse of m mod 2^n.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_3072_mont_reduce_96(sp_digit* a_p, const sp_digit* m_p, sp_digit mp_p)
 #else
 SP_NOINLINE static void sp_3072_mont_reduce_96(sp_digit* a, const sp_digit* m, sp_digit mp)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* m __asm__ ("r1") = (const sp_digit*)m_p;
     register sp_digit mp __asm__ ("r2") = (sp_digit)mp_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDR	r11, [%[m]]\n\t"
@@ -18581,26 +18581,26 @@ SP_NOINLINE static void sp_3072_mont_reduce_96(sp_digit* a, const sp_digit* m, s
     sp_3072_cond_sub_96(a - 96, a, m, (sp_digit)0 - mp);
 }
 
-#endif /* !WOLFSSL_SP_SMALL */
+#endif /* !CI_SP_SMALL */
 #else
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
 /* Reduce the number back to 3072 bits using Montgomery reduction.
  *
  * a   A single precision number to reduce in place.
  * m   The single precision number representing the modulus.
  * mp  The digit representing the negative inverse of m mod 2^n.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_3072_mont_reduce_96(sp_digit* a_p, const sp_digit* m_p, sp_digit mp_p)
 #else
 SP_NOINLINE static void sp_3072_mont_reduce_96(sp_digit* a, const sp_digit* m, sp_digit mp)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* m __asm__ ("r1") = (const sp_digit*)m_p;
     register sp_digit mp __asm__ ("r2") = (sp_digit)mp_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         /* i = 0 */
@@ -19131,17 +19131,17 @@ SP_NOINLINE static void sp_3072_mont_reduce_96(sp_digit* a, const sp_digit* m, s
  * m   The single precision number representing the modulus.
  * mp  The digit representing the negative inverse of m mod 2^n.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_3072_mont_reduce_96(sp_digit* a_p, const sp_digit* m_p, sp_digit mp_p)
 #else
 SP_NOINLINE static void sp_3072_mont_reduce_96(sp_digit* a, const sp_digit* m, sp_digit mp)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* m __asm__ ("r1") = (const sp_digit*)m_p;
     register sp_digit mp __asm__ ("r2") = (sp_digit)mp_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDR	r11, [%[m]]\n\t"
@@ -19230,7 +19230,7 @@ SP_NOINLINE static void sp_3072_mont_reduce_96(sp_digit* a, const sp_digit* m, s
     sp_3072_cond_sub_96(a - 96, a, m, (sp_digit)0 - mp);
 }
 
-#endif /* !WOLFSSL_SP_SMALL */
+#endif /* !CI_SP_SMALL */
 #endif
 /* Multiply two Montgomery form numbers mod the modulus (prime).
  * (r = a * b mod m)
@@ -19262,24 +19262,24 @@ SP_NOINLINE static void sp_3072_mont_sqr_96(sp_digit* r, const sp_digit* a,
     sp_3072_mont_reduce_96(r, m, mp);
 }
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /* Sub b from a into r. (r = a - b)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_3072_sub_96(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_3072_sub_96(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r11, #0x0\n\t"
@@ -19322,17 +19322,17 @@ static sp_digit sp_3072_sub_96(sp_digit* r, const sp_digit* a, const sp_digit* b
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_3072_sub_96(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_3072_sub_96(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a]!, {r3, r4, r5, r6}\n\t"
@@ -19511,8 +19511,8 @@ static sp_digit sp_3072_sub_96(sp_digit* r, const sp_digit* a, const sp_digit* b
     return (uint32_t)(size_t)r;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_USE_UDIV
+#endif /* CI_SP_SMALL */
+#ifdef CI_SP_USE_UDIV
 /* Divide the double width number (d1|d0) by the divisor. (d1|d0 / div)
  *
  * d1   The high order half of the number to divide.
@@ -19522,17 +19522,17 @@ static sp_digit sp_3072_sub_96(sp_digit* r, const sp_digit* a, const sp_digit* b
  *
  * Note that this is an approximate div. It may give an answer 1 larger.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static sp_digit div_3072_word_96(sp_digit d1_p, sp_digit d0_p, sp_digit div_p)
 #else
 SP_NOINLINE static sp_digit div_3072_word_96(sp_digit d1, sp_digit d0, sp_digit div)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit d1 __asm__ ("r0") = (sp_digit)d1_p;
     register sp_digit d0 __asm__ ("r1") = (sp_digit)d0_p;
     register sp_digit div __asm__ ("r2") = (sp_digit)div_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LSR	r8, %[div], #16\n\t"
@@ -19587,17 +19587,17 @@ SP_NOINLINE static sp_digit div_3072_word_96(sp_digit d1, sp_digit d0, sp_digit 
  *
  * Note that this is an approximate div. It may give an answer 1 larger.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static sp_digit div_3072_word_96(sp_digit d1_p, sp_digit d0_p, sp_digit div_p)
 #else
 SP_NOINLINE static sp_digit div_3072_word_96(sp_digit d1, sp_digit d0, sp_digit div)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit d1 __asm__ ("r0") = (sp_digit)d1_p;
     register sp_digit d0 __asm__ ("r1") = (sp_digit)d0_p;
     register sp_digit div __asm__ ("r2") = (sp_digit)div_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LSR	r5, %[div], #1\n\t"
@@ -19731,8 +19731,8 @@ static WC_INLINE int sp_3072_mod_96_cond(sp_digit* r, const sp_digit* a, const s
     return sp_3072_div_96_cond(a, m, NULL, r);
 }
 
-#if (defined(WOLFSSL_HAVE_SP_RSA) && !defined(WOLFSSL_RSA_PUBLIC_ONLY)) || defined(WOLFSSL_HAVE_SP_DH)
-#if defined(WOLFSSL_HAVE_SP_DH) || !defined(WOLFSSL_RSA_PUBLIC_ONLY)
+#if (defined(CI_HAVE_SP_RSA) && !defined(CI_RSA_PUBLIC_ONLY)) || defined(CI_HAVE_SP_DH)
+#if defined(CI_HAVE_SP_DH) || !defined(CI_RSA_PUBLIC_ONLY)
 /* AND m into each word of a and store in r.
  *
  * r  A single precision integer.
@@ -19741,7 +19741,7 @@ static WC_INLINE int sp_3072_mod_96_cond(sp_digit* r, const sp_digit* a, const s
  */
 static void sp_3072_mask_96(sp_digit* r, const sp_digit* a, sp_digit m)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     int i;
 
     for (i=0; i<96; i++) {
@@ -19770,23 +19770,23 @@ static void sp_3072_mask_96(sp_digit* r, const sp_digit* a, sp_digit m)
  * return -ve, 0 or +ve if a is less than, equal to or greater than b
  * respectively.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_int32 sp_3072_cmp_96(const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_int32 sp_3072_cmp_96(const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register const sp_digit* a __asm__ ("r0") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r1") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r2, #0xffffffff\n\t"
         "MOV	r8, #0x1\n\t"
         "MOV	r7, #0x0\n\t"
         "MOV	r3, #0xffffffff\n\t"
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
         "MOV	r6, #0x17c\n\t"
         "\n"
 #if defined(__IAR_SYSTEMS_ICC__) && (__VER__ < 9000000)
@@ -20866,7 +20866,7 @@ static sp_int32 sp_3072_cmp_96(const sp_digit* a, const sp_digit* b)
         "IT	ne\n\t"
         "movne	r3, r7\n\t"
         "EOR	r2, r2, r3\n\t"
-#endif /*WOLFSSL_SP_SMALL */
+#endif /*CI_SP_SMALL */
         "MOV	%[a], r2\n\t"
         : [a] "+r" (a), [b] "+r" (b)
         :
@@ -20930,10 +20930,10 @@ static WC_INLINE int sp_3072_mod_96(sp_digit* r, const sp_digit* a, const sp_dig
     return sp_3072_div_96(a, m, NULL, r);
 }
 
-#endif /* WOLFSSL_HAVE_SP_DH || !WOLFSSL_RSA_PUBLIC_ONLY */
-#if (defined(WOLFSSL_HAVE_SP_RSA) && !defined(WOLFSSL_RSA_PUBLIC_ONLY)) || \
-                                                     defined(WOLFSSL_HAVE_SP_DH)
-#ifdef WOLFSSL_SP_SMALL
+#endif /* CI_HAVE_SP_DH || !CI_RSA_PUBLIC_ONLY */
+#if (defined(CI_HAVE_SP_RSA) && !defined(CI_RSA_PUBLIC_ONLY)) || \
+                                                     defined(CI_HAVE_SP_DH)
+#ifdef CI_SP_SMALL
 /* Modular exponentiate a to the e mod m. (r = a^e mod m)
  *
  * r     A single precision number that is the result of the operation.
@@ -20948,7 +20948,7 @@ static WC_INLINE int sp_3072_mod_96(sp_digit* r, const sp_digit* a, const sp_dig
 static int sp_3072_mod_exp_96(sp_digit* r, const sp_digit* a, const sp_digit* e,
         int bits, const sp_digit* m, int reduceA)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* td = NULL;
 #else
     sp_digit td[8 * 192];
@@ -20967,7 +20967,7 @@ static int sp_3072_mod_exp_96(sp_digit* r, const sp_digit* a, const sp_digit* e,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * (8 * 192), NULL,
                                 DYNAMIC_TYPE_TMP_BUFFER);
@@ -21069,7 +21069,7 @@ static int sp_3072_mod_exp_96(sp_digit* r, const sp_digit* a, const sp_digit* e,
         sp_3072_cond_sub_96(r, r, m, mask);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (td != NULL)
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -21091,7 +21091,7 @@ static int sp_3072_mod_exp_96(sp_digit* r, const sp_digit* a, const sp_digit* e,
 static int sp_3072_mod_exp_96(sp_digit* r, const sp_digit* a, const sp_digit* e,
         int bits, const sp_digit* m, int reduceA)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* td = NULL;
 #else
     sp_digit td[16 * 192];
@@ -21110,7 +21110,7 @@ static int sp_3072_mod_exp_96(sp_digit* r, const sp_digit* a, const sp_digit* e,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * (16 * 192), NULL,
                                 DYNAMIC_TYPE_TMP_BUFFER);
@@ -21221,18 +21221,18 @@ static int sp_3072_mod_exp_96(sp_digit* r, const sp_digit* a, const sp_digit* e,
         sp_3072_cond_sub_96(r, r, m, mask);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (td != NULL)
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
     return err;
 }
-#endif /* WOLFSSL_SP_SMALL */
-#endif /* (WOLFSSL_HAVE_SP_RSA && !WOLFSSL_RSA_PUBLIC_ONLY) || WOLFSSL_HAVE_SP_DH */
+#endif /* CI_SP_SMALL */
+#endif /* (CI_HAVE_SP_RSA && !CI_RSA_PUBLIC_ONLY) || CI_HAVE_SP_DH */
 
-#endif /* (WOLFSSL_HAVE_SP_RSA && !WOLFSSL_RSA_PUBLIC_ONLY) || WOLFSSL_HAVE_SP_DH */
-#ifdef WOLFSSL_HAVE_SP_RSA
+#endif /* (CI_HAVE_SP_RSA && !CI_RSA_PUBLIC_ONLY) || CI_HAVE_SP_DH */
+#ifdef CI_HAVE_SP_RSA
 /* RSA public key operation.
  *
  * in      Array of bytes representing the number to exponentiate, base.
@@ -21248,7 +21248,7 @@ static int sp_3072_mod_exp_96(sp_digit* r, const sp_digit* a, const sp_digit* e,
 int sp_RsaPublic_3072(const byte* in, word32 inLen, const mp_int* em,
     const mp_int* mm, byte* out, word32* outLen)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* a = NULL;
 #else
     sp_digit a[96 * 5];
@@ -21270,7 +21270,7 @@ int sp_RsaPublic_3072(const byte* in, word32 inLen, const mp_int* em,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         a = (sp_digit*)XMALLOC(sizeof(sp_digit) * 96 * 5, NULL,
                                                               DYNAMIC_TYPE_RSA);
@@ -21385,7 +21385,7 @@ int sp_RsaPublic_3072(const byte* in, word32 inLen, const mp_int* em,
         *outLen = 384;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (a != NULL)
         XFREE(a, NULL, DYNAMIC_TYPE_RSA);
 #endif
@@ -21393,8 +21393,8 @@ int sp_RsaPublic_3072(const byte* in, word32 inLen, const mp_int* em,
     return err;
 }
 
-#ifndef WOLFSSL_RSA_PUBLIC_ONLY
-#ifdef WOLFSSL_SP_SMALL
+#ifndef CI_RSA_PUBLIC_ONLY
+#ifdef CI_SP_SMALL
 /* Conditionally add a and b using the mask m.
  * m is -1 to add and 0 when not.
  *
@@ -21403,18 +21403,18 @@ int sp_RsaPublic_3072(const byte* in, word32 inLen, const mp_int* em,
  * b  A single precision number to add.
  * m  Mask value to apply.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_3072_cond_add_48(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p, sp_digit m_p)
 #else
 static sp_digit sp_3072_cond_add_48(sp_digit* r, const sp_digit* a, const sp_digit* b, sp_digit m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
     register sp_digit m __asm__ ("r3") = (sp_digit)m_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r5, #0x0\n\t"
@@ -21459,18 +21459,18 @@ static sp_digit sp_3072_cond_add_48(sp_digit* r, const sp_digit* a, const sp_dig
  * b  A single precision number to add.
  * m  Mask value to apply.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_3072_cond_add_48(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p, sp_digit m_p)
 #else
 static sp_digit sp_3072_cond_add_48(sp_digit* r, const sp_digit* a, const sp_digit* b, sp_digit m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
     register sp_digit m __asm__ ("r3") = (sp_digit)m_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r10, #0x0\n\t"
@@ -21650,7 +21650,7 @@ static sp_digit sp_3072_cond_add_48(sp_digit* r, const sp_digit* a, const sp_dig
     return (uint32_t)(size_t)r;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 /* RSA private key operation.
  *
  * in      Array of bytes representing the number to exponentiate, base.
@@ -21673,7 +21673,7 @@ int sp_RsaPrivate_3072(const byte* in, word32 inLen, const mp_int* dm,
     const mp_int* qim, const mp_int* mm, byte* out, word32* outLen)
 {
 #if defined(SP_RSA_PRIVATE_EXP_D) || defined(RSA_LOW_MEM)
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* d = NULL;
 #else
     sp_digit  d[96 * 4];
@@ -21707,7 +21707,7 @@ int sp_RsaPrivate_3072(const byte* in, word32 inLen, const mp_int* dm,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         d = (sp_digit*)XMALLOC(sizeof(sp_digit) * 96 * 4, NULL,
                                                               DYNAMIC_TYPE_RSA);
@@ -21732,21 +21732,21 @@ int sp_RsaPrivate_3072(const byte* in, word32 inLen, const mp_int* dm,
         *outLen = 384;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (d != NULL)
 #endif
     {
         /* only "a" and "r" are sensitive and need zeroized (same pointer) */
         if (a != NULL)
             ForceZero(a, sizeof(sp_digit) * 96);
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
         XFREE(d, NULL, DYNAMIC_TYPE_RSA);
 #endif
     }
 
     return err;
 #else
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* a = NULL;
 #else
     sp_digit a[48 * 11];
@@ -21781,7 +21781,7 @@ int sp_RsaPrivate_3072(const byte* in, word32 inLen, const mp_int* dm,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         a = (sp_digit*)XMALLOC(sizeof(sp_digit) * 48 * 11, NULL,
                                                               DYNAMIC_TYPE_RSA);
@@ -21829,22 +21829,22 @@ int sp_RsaPrivate_3072(const byte* in, word32 inLen, const mp_int* dm,
         *outLen = 384;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (a != NULL)
 #endif
     {
         ForceZero(a, sizeof(sp_digit) * 48 * 11);
-    #ifdef WOLFSSL_SP_SMALL_STACK
+    #ifdef CI_SP_SMALL_STACK
         XFREE(a, NULL, DYNAMIC_TYPE_RSA);
     #endif
     }
 #endif /* SP_RSA_PRIVATE_EXP_D || RSA_LOW_MEM */
     return err;
 }
-#endif /* WOLFSSL_RSA_PUBLIC_ONLY */
-#endif /* WOLFSSL_HAVE_SP_RSA */
-#if defined(WOLFSSL_HAVE_SP_DH) || (defined(WOLFSSL_HAVE_SP_RSA) && \
-                                              !defined(WOLFSSL_RSA_PUBLIC_ONLY))
+#endif /* CI_RSA_PUBLIC_ONLY */
+#endif /* CI_HAVE_SP_RSA */
+#if defined(CI_HAVE_SP_DH) || (defined(CI_HAVE_SP_RSA) && \
+                                              !defined(CI_RSA_PUBLIC_ONLY))
 /* Convert an array of sp_digit to an mp_int.
  *
  * a  A single precision integer.
@@ -21962,20 +21962,20 @@ int sp_ModExp_3072(const mp_int* base, const mp_int* exp, const mp_int* mod,
     return err;
 }
 
-#ifdef WOLFSSL_HAVE_SP_DH
+#ifdef CI_HAVE_SP_DH
 
 #ifdef HAVE_FFDHE_3072
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_3072_lshift_96(sp_digit* r_p, const sp_digit* a_p, byte n_p)
 #else
 static void sp_3072_lshift_96(sp_digit* r, const sp_digit* a, byte n)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register byte n __asm__ ("r2") = (byte)n_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "RSB	r7, %[n], #0x1f\n\t"
@@ -22574,7 +22574,7 @@ static void sp_3072_lshift_96(sp_digit* r, const sp_digit* a, byte n)
 static int sp_3072_mod_exp_2_96(sp_digit* r, const sp_digit* e, int bits,
         const sp_digit* m)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* td = NULL;
 #else
     sp_digit td[289];
@@ -22594,7 +22594,7 @@ static int sp_3072_mod_exp_2_96(sp_digit* r, const sp_digit* e, int bits,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * 289, NULL,
                                 DYNAMIC_TYPE_TMP_BUFFER);
@@ -22679,7 +22679,7 @@ static int sp_3072_mod_exp_2_96(sp_digit* r, const sp_digit* e, int bits,
         sp_3072_cond_sub_96(r, r, m, mask);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (td != NULL)
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -22752,7 +22752,7 @@ int sp_DhExp_3072(const mp_int* base, const byte* exp, word32 expLen,
 
     return err;
 }
-#endif /* WOLFSSL_HAVE_SP_DH */
+#endif /* CI_HAVE_SP_DH */
 
 /* Perform the modular exponentiation for Diffie-Hellman.
  *
@@ -22806,11 +22806,11 @@ int sp_ModExp_1536(const mp_int* base, const mp_int* exp, const mp_int* mod,
     return err;
 }
 
-#endif /* WOLFSSL_HAVE_SP_DH | (WOLFSSL_HAVE_SP_RSA & !WOLFSSL_RSA_PUBLIC_ONLY) */
+#endif /* CI_HAVE_SP_DH | (CI_HAVE_SP_RSA & !CI_RSA_PUBLIC_ONLY) */
 
-#endif /* !WOLFSSL_SP_NO_3072 */
+#endif /* !CI_SP_NO_3072 */
 
-#ifdef WOLFSSL_SP_4096
+#ifdef CI_SP_4096
 /* Read big endian unsigned byte array into r.
  *
  * r  A single precision integer.
@@ -22956,36 +22956,36 @@ static void sp_4096_to_bin_128(sp_digit* r, byte* a)
     }
 }
 
-#if (defined(WOLFSSL_HAVE_SP_RSA) && (!defined(WOLFSSL_RSA_PUBLIC_ONLY) || !defined(WOLFSSL_SP_SMALL))) || defined(WOLFSSL_HAVE_SP_DH)
+#if (defined(CI_HAVE_SP_RSA) && (!defined(CI_RSA_PUBLIC_ONLY) || !defined(CI_SP_SMALL))) || defined(CI_HAVE_SP_DH)
 /* Normalize the values in each word to 32.
  *
  * a  Array of sp_digit to normalize.
  */
 #define sp_4096_norm_128(a)
 
-#endif /* (WOLFSSL_HAVE_SP_RSA && (!WOLFSSL_RSA_PUBLIC_ONLY || !WOLFSSL_SP_SMALL)) || WOLFSSL_HAVE_SP_DH */
+#endif /* (CI_HAVE_SP_RSA && (!CI_RSA_PUBLIC_ONLY || !CI_SP_SMALL)) || CI_HAVE_SP_DH */
 /* Normalize the values in each word to 32.
  *
  * a  Array of sp_digit to normalize.
  */
 #define sp_4096_norm_128(a)
 
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
 /* Sub b from a into a. (a -= b)
  *
  * a  A single precision integer and result.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_4096_sub_in_place_128(sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_4096_sub_in_place_128(sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r1") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a], {r2, r3, r4, r5}\n\t"
@@ -23226,17 +23226,17 @@ static sp_digit sp_4096_sub_in_place_128(sp_digit* a, const sp_digit* b)
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_4096_add_128(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_4096_add_128(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a]!, {r3, r4, r5, r6}\n\t"
@@ -23547,25 +23547,25 @@ SP_NOINLINE static void sp_4096_sqr_128(sp_digit* r, const sp_digit* a)
     (void)sp_2048_add_64(r + 192, r + 192, zero);
 }
 
-#endif /* !WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_SMALL
+#endif /* !CI_SP_SMALL */
+#ifdef CI_SP_SMALL
 /* Add b to a into r. (r = a + b)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_4096_add_128(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_4096_add_128(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r3, #0x0\n\t"
@@ -23602,23 +23602,23 @@ static sp_digit sp_4096_add_128(sp_digit* r, const sp_digit* a, const sp_digit* 
     return (uint32_t)(size_t)r;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_SMALL
+#endif /* CI_SP_SMALL */
+#ifdef CI_SP_SMALL
 /* Sub b from a into a. (a -= b)
  *
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_4096_sub_in_place_128(sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_4096_sub_in_place_128(sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r1") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r10, #0x0\n\t"
@@ -23654,25 +23654,25 @@ static sp_digit sp_4096_sub_in_place_128(sp_digit* a, const sp_digit* b)
     return (uint32_t)(size_t)a;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_SMALL
+#endif /* CI_SP_SMALL */
+#ifdef CI_SP_SMALL
 /* Multiply a and b into r. (r = a * b)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_4096_mul_128(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static void sp_4096_mul_128(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x400\n\t"
@@ -23786,16 +23786,16 @@ static void sp_4096_mul_128(sp_digit* r, const sp_digit* a, const sp_digit* b)
  * r  A single precision integer.
  * a  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_4096_sqr_128(sp_digit* r_p, const sp_digit* a_p)
 #else
 static void sp_4096_sqr_128(sp_digit* r, const sp_digit* a)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x400\n\t"
@@ -23898,7 +23898,7 @@ static void sp_4096_sqr_128(sp_digit* r, const sp_digit* a)
     );
 }
 
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 /* Calculate the bottom digit of -1/a mod 2^n.
  *
  * a    A single precision number.
@@ -23919,24 +23919,24 @@ static void sp_4096_mont_setup(const sp_digit* a, sp_digit* rho)
     *rho = (sp_digit)0 - x;
 }
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /* Mul a by digit b into r. (r = a * b)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  * b  A single precision digit.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_4096_mul_d_128(sp_digit* r_p, const sp_digit* a_p, sp_digit b_p)
 #else
 static void sp_4096_mul_d_128(sp_digit* r, const sp_digit* a, sp_digit b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register sp_digit b __asm__ ("r2") = (sp_digit)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         /* A[0] * B */
@@ -23985,17 +23985,17 @@ static void sp_4096_mul_d_128(sp_digit* r, const sp_digit* a, sp_digit b)
  * a  A single precision integer.
  * b  A single precision digit.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_4096_mul_d_128(sp_digit* r_p, const sp_digit* a_p, sp_digit b_p)
 #else
 static void sp_4096_mul_d_128(sp_digit* r, const sp_digit* a, sp_digit b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register sp_digit b __asm__ ("r2") = (sp_digit)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         /* A[0] * B */
@@ -24644,8 +24644,8 @@ static void sp_4096_mul_d_128(sp_digit* r, const sp_digit* a, sp_digit b)
     );
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#if (defined(WOLFSSL_HAVE_SP_RSA) && !defined(WOLFSSL_RSA_PUBLIC_ONLY)) || defined(WOLFSSL_HAVE_SP_DH)
+#endif /* CI_SP_SMALL */
+#if (defined(CI_HAVE_SP_RSA) && !defined(CI_RSA_PUBLIC_ONLY)) || defined(CI_HAVE_SP_DH)
 /* r = 2^n mod m where n is the number of bits to reduce by.
  * Given m must be 4096 bits, just need to subtract.
  *
@@ -24660,8 +24660,8 @@ static void sp_4096_mont_norm_128(sp_digit* r, const sp_digit* m)
     sp_4096_sub_in_place_128(r, m);
 }
 
-#endif /* (WOLFSSL_HAVE_SP_RSA & !WOLFSSL_RSA_PUBLIC_ONLY) | WOLFSSL_HAVE_SP_DH */
-#ifdef WOLFSSL_SP_SMALL
+#endif /* (CI_HAVE_SP_RSA & !CI_RSA_PUBLIC_ONLY) | CI_HAVE_SP_DH */
+#ifdef CI_SP_SMALL
 /* Conditionally subtract b from a using the mask m.
  * m is -1 to subtract and 0 when not copying.
  *
@@ -24670,18 +24670,18 @@ static void sp_4096_mont_norm_128(sp_digit* r, const sp_digit* m)
  * b  A single precision number to subtract.
  * m  Mask value to apply.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_4096_cond_sub_128(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p, sp_digit m_p)
 #else
 static sp_digit sp_4096_cond_sub_128(sp_digit* r, const sp_digit* a, const sp_digit* b, sp_digit m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
     register sp_digit m __asm__ ("r3") = (sp_digit)m_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r8, #0x0\n\t"
@@ -24726,18 +24726,18 @@ static sp_digit sp_4096_cond_sub_128(sp_digit* r, const sp_digit* a, const sp_di
  * b  A single precision number to subtract.
  * m  Mask value to apply.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_4096_cond_sub_128(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p, sp_digit m_p)
 #else
 static sp_digit sp_4096_cond_sub_128(sp_digit* r, const sp_digit* a, const sp_digit* b, sp_digit m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
     register sp_digit m __asm__ ("r3") = (sp_digit)m_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r5, #0x0\n\t"
@@ -25197,26 +25197,26 @@ static sp_digit sp_4096_cond_sub_128(sp_digit* r, const sp_digit* a, const sp_di
     return (uint32_t)(size_t)r;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_NO_UMAAL
-#ifndef WOLFSSL_SP_SMALL
+#endif /* CI_SP_SMALL */
+#ifdef CI_SP_NO_UMAAL
+#ifndef CI_SP_SMALL
 /* Reduce the number back to 4096 bits using Montgomery reduction.
  *
  * a   A single precision number to reduce in place.
  * m   The single precision number representing the modulus.
  * mp  The digit representing the negative inverse of m mod 2^n.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_4096_mont_reduce_128(sp_digit* a_p, const sp_digit* m_p, sp_digit mp_p)
 #else
 SP_NOINLINE static void sp_4096_mont_reduce_128(sp_digit* a, const sp_digit* m, sp_digit mp)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* m __asm__ ("r1") = (const sp_digit*)m_p;
     register sp_digit mp __asm__ ("r2") = (sp_digit)mp_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDR	lr, [%[m]]\n\t"
@@ -26285,17 +26285,17 @@ SP_NOINLINE static void sp_4096_mont_reduce_128(sp_digit* a, const sp_digit* m, 
  * m   The single precision number representing the modulus.
  * mp  The digit representing the negative inverse of m mod 2^n.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_4096_mont_reduce_128(sp_digit* a_p, const sp_digit* m_p, sp_digit mp_p)
 #else
 SP_NOINLINE static void sp_4096_mont_reduce_128(sp_digit* a, const sp_digit* m, sp_digit mp)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* m __asm__ ("r1") = (const sp_digit*)m_p;
     register sp_digit mp __asm__ ("r2") = (sp_digit)mp_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDR	r11, [%[m]]\n\t"
@@ -26396,26 +26396,26 @@ SP_NOINLINE static void sp_4096_mont_reduce_128(sp_digit* a, const sp_digit* m, 
     sp_4096_cond_sub_128(a - 128, a, m, (sp_digit)0 - mp);
 }
 
-#endif /* !WOLFSSL_SP_SMALL */
+#endif /* !CI_SP_SMALL */
 #else
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
 /* Reduce the number back to 4096 bits using Montgomery reduction.
  *
  * a   A single precision number to reduce in place.
  * m   The single precision number representing the modulus.
  * mp  The digit representing the negative inverse of m mod 2^n.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_4096_mont_reduce_128(sp_digit* a_p, const sp_digit* m_p, sp_digit mp_p)
 #else
 SP_NOINLINE static void sp_4096_mont_reduce_128(sp_digit* a, const sp_digit* m, sp_digit mp)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* m __asm__ ("r1") = (const sp_digit*)m_p;
     register sp_digit mp __asm__ ("r2") = (sp_digit)mp_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         /* i = 0 */
@@ -27106,17 +27106,17 @@ SP_NOINLINE static void sp_4096_mont_reduce_128(sp_digit* a, const sp_digit* m, 
  * m   The single precision number representing the modulus.
  * mp  The digit representing the negative inverse of m mod 2^n.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_4096_mont_reduce_128(sp_digit* a_p, const sp_digit* m_p, sp_digit mp_p)
 #else
 SP_NOINLINE static void sp_4096_mont_reduce_128(sp_digit* a, const sp_digit* m, sp_digit mp)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* m __asm__ ("r1") = (const sp_digit*)m_p;
     register sp_digit mp __asm__ ("r2") = (sp_digit)mp_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDR	r11, [%[m]]\n\t"
@@ -27205,7 +27205,7 @@ SP_NOINLINE static void sp_4096_mont_reduce_128(sp_digit* a, const sp_digit* m, 
     sp_4096_cond_sub_128(a - 128, a, m, (sp_digit)0 - mp);
 }
 
-#endif /* !WOLFSSL_SP_SMALL */
+#endif /* !CI_SP_SMALL */
 #endif
 /* Multiply two Montgomery form numbers mod the modulus (prime).
  * (r = a * b mod m)
@@ -27237,24 +27237,24 @@ SP_NOINLINE static void sp_4096_mont_sqr_128(sp_digit* r, const sp_digit* a,
     sp_4096_mont_reduce_128(r, m, mp);
 }
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /* Sub b from a into r. (r = a - b)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_4096_sub_128(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_4096_sub_128(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r11, #0x0\n\t"
@@ -27297,17 +27297,17 @@ static sp_digit sp_4096_sub_128(sp_digit* r, const sp_digit* a, const sp_digit* 
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_4096_sub_128(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_4096_sub_128(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a]!, {r3, r4, r5, r6}\n\t"
@@ -27542,8 +27542,8 @@ static sp_digit sp_4096_sub_128(sp_digit* r, const sp_digit* a, const sp_digit* 
     return (uint32_t)(size_t)r;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_USE_UDIV
+#endif /* CI_SP_SMALL */
+#ifdef CI_SP_USE_UDIV
 /* Divide the double width number (d1|d0) by the divisor. (d1|d0 / div)
  *
  * d1   The high order half of the number to divide.
@@ -27553,17 +27553,17 @@ static sp_digit sp_4096_sub_128(sp_digit* r, const sp_digit* a, const sp_digit* 
  *
  * Note that this is an approximate div. It may give an answer 1 larger.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static sp_digit div_4096_word_128(sp_digit d1_p, sp_digit d0_p, sp_digit div_p)
 #else
 SP_NOINLINE static sp_digit div_4096_word_128(sp_digit d1, sp_digit d0, sp_digit div)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit d1 __asm__ ("r0") = (sp_digit)d1_p;
     register sp_digit d0 __asm__ ("r1") = (sp_digit)d0_p;
     register sp_digit div __asm__ ("r2") = (sp_digit)div_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LSR	r8, %[div], #16\n\t"
@@ -27618,17 +27618,17 @@ SP_NOINLINE static sp_digit div_4096_word_128(sp_digit d1, sp_digit d0, sp_digit
  *
  * Note that this is an approximate div. It may give an answer 1 larger.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static sp_digit div_4096_word_128(sp_digit d1_p, sp_digit d0_p, sp_digit div_p)
 #else
 SP_NOINLINE static sp_digit div_4096_word_128(sp_digit d1, sp_digit d0, sp_digit div)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit d1 __asm__ ("r0") = (sp_digit)d1_p;
     register sp_digit d0 __asm__ ("r1") = (sp_digit)d0_p;
     register sp_digit div __asm__ ("r2") = (sp_digit)div_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LSR	r5, %[div], #1\n\t"
@@ -27762,8 +27762,8 @@ static WC_INLINE int sp_4096_mod_128_cond(sp_digit* r, const sp_digit* a, const 
     return sp_4096_div_128_cond(a, m, NULL, r);
 }
 
-#if (defined(WOLFSSL_HAVE_SP_RSA) && !defined(WOLFSSL_RSA_PUBLIC_ONLY)) || defined(WOLFSSL_HAVE_SP_DH)
-#if defined(WOLFSSL_HAVE_SP_DH) || !defined(WOLFSSL_RSA_PUBLIC_ONLY)
+#if (defined(CI_HAVE_SP_RSA) && !defined(CI_RSA_PUBLIC_ONLY)) || defined(CI_HAVE_SP_DH)
+#if defined(CI_HAVE_SP_DH) || !defined(CI_RSA_PUBLIC_ONLY)
 /* AND m into each word of a and store in r.
  *
  * r  A single precision integer.
@@ -27772,7 +27772,7 @@ static WC_INLINE int sp_4096_mod_128_cond(sp_digit* r, const sp_digit* a, const 
  */
 static void sp_4096_mask_128(sp_digit* r, const sp_digit* a, sp_digit m)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     int i;
 
     for (i=0; i<128; i++) {
@@ -27801,23 +27801,23 @@ static void sp_4096_mask_128(sp_digit* r, const sp_digit* a, sp_digit m)
  * return -ve, 0 or +ve if a is less than, equal to or greater than b
  * respectively.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_int32 sp_4096_cmp_128(const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_int32 sp_4096_cmp_128(const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register const sp_digit* a __asm__ ("r0") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r1") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r2, #0xffffffff\n\t"
         "MOV	r8, #0x1\n\t"
         "MOV	r7, #0x0\n\t"
         "MOV	r3, #0xffffffff\n\t"
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
         "MOV	r6, #0x1fc\n\t"
         "\n"
 #if defined(__IAR_SYSTEMS_ICC__) && (__VER__ < 9000000)
@@ -29249,7 +29249,7 @@ static sp_int32 sp_4096_cmp_128(const sp_digit* a, const sp_digit* b)
         "IT	ne\n\t"
         "movne	r3, r7\n\t"
         "EOR	r2, r2, r3\n\t"
-#endif /*WOLFSSL_SP_SMALL */
+#endif /*CI_SP_SMALL */
         "MOV	%[a], r2\n\t"
         : [a] "+r" (a), [b] "+r" (b)
         :
@@ -29313,10 +29313,10 @@ static WC_INLINE int sp_4096_mod_128(sp_digit* r, const sp_digit* a, const sp_di
     return sp_4096_div_128(a, m, NULL, r);
 }
 
-#endif /* WOLFSSL_HAVE_SP_DH || !WOLFSSL_RSA_PUBLIC_ONLY */
-#if (defined(WOLFSSL_HAVE_SP_RSA) && !defined(WOLFSSL_RSA_PUBLIC_ONLY)) || \
-                                                     defined(WOLFSSL_HAVE_SP_DH)
-#ifdef WOLFSSL_SP_SMALL
+#endif /* CI_HAVE_SP_DH || !CI_RSA_PUBLIC_ONLY */
+#if (defined(CI_HAVE_SP_RSA) && !defined(CI_RSA_PUBLIC_ONLY)) || \
+                                                     defined(CI_HAVE_SP_DH)
+#ifdef CI_SP_SMALL
 /* Modular exponentiate a to the e mod m. (r = a^e mod m)
  *
  * r     A single precision number that is the result of the operation.
@@ -29331,7 +29331,7 @@ static WC_INLINE int sp_4096_mod_128(sp_digit* r, const sp_digit* a, const sp_di
 static int sp_4096_mod_exp_128(sp_digit* r, const sp_digit* a, const sp_digit* e,
         int bits, const sp_digit* m, int reduceA)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* td = NULL;
 #else
     sp_digit td[8 * 256];
@@ -29350,7 +29350,7 @@ static int sp_4096_mod_exp_128(sp_digit* r, const sp_digit* a, const sp_digit* e
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * (8 * 256), NULL,
                                 DYNAMIC_TYPE_TMP_BUFFER);
@@ -29452,7 +29452,7 @@ static int sp_4096_mod_exp_128(sp_digit* r, const sp_digit* a, const sp_digit* e
         sp_4096_cond_sub_128(r, r, m, mask);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (td != NULL)
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -29474,7 +29474,7 @@ static int sp_4096_mod_exp_128(sp_digit* r, const sp_digit* a, const sp_digit* e
 static int sp_4096_mod_exp_128(sp_digit* r, const sp_digit* a, const sp_digit* e,
         int bits, const sp_digit* m, int reduceA)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* td = NULL;
 #else
     sp_digit td[16 * 256];
@@ -29493,7 +29493,7 @@ static int sp_4096_mod_exp_128(sp_digit* r, const sp_digit* a, const sp_digit* e
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * (16 * 256), NULL,
                                 DYNAMIC_TYPE_TMP_BUFFER);
@@ -29604,18 +29604,18 @@ static int sp_4096_mod_exp_128(sp_digit* r, const sp_digit* a, const sp_digit* e
         sp_4096_cond_sub_128(r, r, m, mask);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (td != NULL)
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
     return err;
 }
-#endif /* WOLFSSL_SP_SMALL */
-#endif /* (WOLFSSL_HAVE_SP_RSA && !WOLFSSL_RSA_PUBLIC_ONLY) || WOLFSSL_HAVE_SP_DH */
+#endif /* CI_SP_SMALL */
+#endif /* (CI_HAVE_SP_RSA && !CI_RSA_PUBLIC_ONLY) || CI_HAVE_SP_DH */
 
-#endif /* (WOLFSSL_HAVE_SP_RSA && !WOLFSSL_RSA_PUBLIC_ONLY) || WOLFSSL_HAVE_SP_DH */
-#ifdef WOLFSSL_HAVE_SP_RSA
+#endif /* (CI_HAVE_SP_RSA && !CI_RSA_PUBLIC_ONLY) || CI_HAVE_SP_DH */
+#ifdef CI_HAVE_SP_RSA
 /* RSA public key operation.
  *
  * in      Array of bytes representing the number to exponentiate, base.
@@ -29631,7 +29631,7 @@ static int sp_4096_mod_exp_128(sp_digit* r, const sp_digit* a, const sp_digit* e
 int sp_RsaPublic_4096(const byte* in, word32 inLen, const mp_int* em,
     const mp_int* mm, byte* out, word32* outLen)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* a = NULL;
 #else
     sp_digit a[128 * 5];
@@ -29653,7 +29653,7 @@ int sp_RsaPublic_4096(const byte* in, word32 inLen, const mp_int* em,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         a = (sp_digit*)XMALLOC(sizeof(sp_digit) * 128 * 5, NULL,
                                                               DYNAMIC_TYPE_RSA);
@@ -29768,7 +29768,7 @@ int sp_RsaPublic_4096(const byte* in, word32 inLen, const mp_int* em,
         *outLen = 512;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (a != NULL)
         XFREE(a, NULL, DYNAMIC_TYPE_RSA);
 #endif
@@ -29776,8 +29776,8 @@ int sp_RsaPublic_4096(const byte* in, word32 inLen, const mp_int* em,
     return err;
 }
 
-#ifndef WOLFSSL_RSA_PUBLIC_ONLY
-#ifdef WOLFSSL_SP_SMALL
+#ifndef CI_RSA_PUBLIC_ONLY
+#ifdef CI_SP_SMALL
 /* Conditionally add a and b using the mask m.
  * m is -1 to add and 0 when not.
  *
@@ -29786,18 +29786,18 @@ int sp_RsaPublic_4096(const byte* in, word32 inLen, const mp_int* em,
  * b  A single precision number to add.
  * m  Mask value to apply.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_4096_cond_add_64(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p, sp_digit m_p)
 #else
 static sp_digit sp_4096_cond_add_64(sp_digit* r, const sp_digit* a, const sp_digit* b, sp_digit m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
     register sp_digit m __asm__ ("r3") = (sp_digit)m_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r5, #0x0\n\t"
@@ -29842,18 +29842,18 @@ static sp_digit sp_4096_cond_add_64(sp_digit* r, const sp_digit* a, const sp_dig
  * b  A single precision number to add.
  * m  Mask value to apply.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_4096_cond_add_64(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p, sp_digit m_p)
 #else
 static sp_digit sp_4096_cond_add_64(sp_digit* r, const sp_digit* a, const sp_digit* b, sp_digit m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
     register sp_digit m __asm__ ("r3") = (sp_digit)m_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r10, #0x0\n\t"
@@ -30089,7 +30089,7 @@ static sp_digit sp_4096_cond_add_64(sp_digit* r, const sp_digit* a, const sp_dig
     return (uint32_t)(size_t)r;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 /* RSA private key operation.
  *
  * in      Array of bytes representing the number to exponentiate, base.
@@ -30112,7 +30112,7 @@ int sp_RsaPrivate_4096(const byte* in, word32 inLen, const mp_int* dm,
     const mp_int* qim, const mp_int* mm, byte* out, word32* outLen)
 {
 #if defined(SP_RSA_PRIVATE_EXP_D) || defined(RSA_LOW_MEM)
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* d = NULL;
 #else
     sp_digit  d[128 * 4];
@@ -30146,7 +30146,7 @@ int sp_RsaPrivate_4096(const byte* in, word32 inLen, const mp_int* dm,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         d = (sp_digit*)XMALLOC(sizeof(sp_digit) * 128 * 4, NULL,
                                                               DYNAMIC_TYPE_RSA);
@@ -30171,21 +30171,21 @@ int sp_RsaPrivate_4096(const byte* in, word32 inLen, const mp_int* dm,
         *outLen = 512;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (d != NULL)
 #endif
     {
         /* only "a" and "r" are sensitive and need zeroized (same pointer) */
         if (a != NULL)
             ForceZero(a, sizeof(sp_digit) * 128);
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
         XFREE(d, NULL, DYNAMIC_TYPE_RSA);
 #endif
     }
 
     return err;
 #else
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* a = NULL;
 #else
     sp_digit a[64 * 11];
@@ -30220,7 +30220,7 @@ int sp_RsaPrivate_4096(const byte* in, word32 inLen, const mp_int* dm,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         a = (sp_digit*)XMALLOC(sizeof(sp_digit) * 64 * 11, NULL,
                                                               DYNAMIC_TYPE_RSA);
@@ -30268,22 +30268,22 @@ int sp_RsaPrivate_4096(const byte* in, word32 inLen, const mp_int* dm,
         *outLen = 512;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (a != NULL)
 #endif
     {
         ForceZero(a, sizeof(sp_digit) * 64 * 11);
-    #ifdef WOLFSSL_SP_SMALL_STACK
+    #ifdef CI_SP_SMALL_STACK
         XFREE(a, NULL, DYNAMIC_TYPE_RSA);
     #endif
     }
 #endif /* SP_RSA_PRIVATE_EXP_D || RSA_LOW_MEM */
     return err;
 }
-#endif /* WOLFSSL_RSA_PUBLIC_ONLY */
-#endif /* WOLFSSL_HAVE_SP_RSA */
-#if defined(WOLFSSL_HAVE_SP_DH) || (defined(WOLFSSL_HAVE_SP_RSA) && \
-                                              !defined(WOLFSSL_RSA_PUBLIC_ONLY))
+#endif /* CI_RSA_PUBLIC_ONLY */
+#endif /* CI_HAVE_SP_RSA */
+#if defined(CI_HAVE_SP_DH) || (defined(CI_HAVE_SP_RSA) && \
+                                              !defined(CI_RSA_PUBLIC_ONLY))
 /* Convert an array of sp_digit to an mp_int.
  *
  * a  A single precision integer.
@@ -30401,20 +30401,20 @@ int sp_ModExp_4096(const mp_int* base, const mp_int* exp, const mp_int* mod,
     return err;
 }
 
-#ifdef WOLFSSL_HAVE_SP_DH
+#ifdef CI_HAVE_SP_DH
 
 #ifdef HAVE_FFDHE_4096
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_4096_lshift_128(sp_digit* r_p, const sp_digit* a_p, byte n_p)
 #else
 static void sp_4096_lshift_128(sp_digit* r, const sp_digit* a, byte n)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register byte n __asm__ ("r2") = (byte)n_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "RSB	r7, %[n], #0x1f\n\t"
@@ -31205,7 +31205,7 @@ static void sp_4096_lshift_128(sp_digit* r, const sp_digit* a, byte n)
 static int sp_4096_mod_exp_2_128(sp_digit* r, const sp_digit* e, int bits,
         const sp_digit* m)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* td = NULL;
 #else
     sp_digit td[385];
@@ -31225,7 +31225,7 @@ static int sp_4096_mod_exp_2_128(sp_digit* r, const sp_digit* e, int bits,
         err = MP_VAL;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * 385, NULL,
                                 DYNAMIC_TYPE_TMP_BUFFER);
@@ -31310,7 +31310,7 @@ static int sp_4096_mod_exp_2_128(sp_digit* r, const sp_digit* e, int bits,
         sp_4096_cond_sub_128(r, r, m, mask);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (td != NULL)
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -31383,15 +31383,15 @@ int sp_DhExp_4096(const mp_int* base, const byte* exp, word32 expLen,
 
     return err;
 }
-#endif /* WOLFSSL_HAVE_SP_DH */
+#endif /* CI_HAVE_SP_DH */
 
-#endif /* WOLFSSL_HAVE_SP_DH | (WOLFSSL_HAVE_SP_RSA & !WOLFSSL_RSA_PUBLIC_ONLY) */
+#endif /* CI_HAVE_SP_DH | (CI_HAVE_SP_RSA & !CI_RSA_PUBLIC_ONLY) */
 
-#endif /* WOLFSSL_SP_4096 */
+#endif /* CI_SP_4096 */
 
-#endif /* WOLFSSL_HAVE_SP_RSA | WOLFSSL_HAVE_SP_DH */
-#ifdef WOLFSSL_HAVE_SP_ECC
-#ifndef WOLFSSL_SP_NO_256
+#endif /* CI_HAVE_SP_RSA | CI_HAVE_SP_DH */
+#ifdef CI_HAVE_SP_ECC
+#ifndef CI_SP_NO_256
 
 /* Point structure to use. */
 typedef struct sp_point_256 {
@@ -31417,7 +31417,7 @@ static const sp_digit p256_norm_mod[8] = {
 };
 /* The Montgomery multiplier for modulus of the curve P256. */
 static const sp_digit p256_mp_mod = 0x00000001;
-#if defined(WOLFSSL_VALIDATE_ECC_KEYGEN) || defined(HAVE_ECC_SIGN) || \
+#if defined(CI_VALIDATE_ECC_KEYGEN) || defined(HAVE_ECC_SIGN) || \
                                             defined(HAVE_ECC_VERIFY)
 /* The order of the curve P256. */
 static const sp_digit p256_order[8] = {
@@ -31474,24 +31474,24 @@ static const sp_digit p256_b[8] = {
 };
 #endif
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /* Multiply a and b into r. (r = a * b)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_256_mul_8(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static void sp_256_mul_8(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x40\n\t"
@@ -31601,24 +31601,24 @@ static void sp_256_mul_8(sp_digit* r, const sp_digit* a, const sp_digit* b)
 }
 
 #else
-#ifdef WOLFSSL_SP_NO_UMAAL
+#ifdef CI_SP_NO_UMAAL
 /* Multiply a and b into r. (r = a * b)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_256_mul_8(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 SP_NOINLINE static void sp_256_mul_8(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x24\n\t"
@@ -31967,26 +31967,26 @@ SP_NOINLINE static void sp_256_mul_8(sp_digit* r, const sp_digit* a, const sp_di
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_256_mul_8(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 SP_NOINLINE static void sp_256_mul_8(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x2c\n\t"
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
         "STRD	%[r], %[a], [sp, #36]\n\t"
 #else
         "STR	%[r], [sp, #36]\n\t"
         "STR	%[a], [sp, #40]\n\t"
-#endif /* WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* CI_NO_VAR_ASSIGN_REG */
         "MOV	lr, %[b]\n\t"
         "LDM	%[a], {r0, r1, r2, r3}\n\t"
         "LDM	lr!, {r4, r5, r6}\n\t"
@@ -32097,24 +32097,24 @@ SP_NOINLINE static void sp_256_mul_8(sp_digit* r, const sp_digit* a, const sp_di
     );
 }
 
-#endif /* WOLFSSL_SP_NO_UMAAL */
-#endif /* WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_SMALL
+#endif /* CI_SP_NO_UMAAL */
+#endif /* CI_SP_SMALL */
+#ifdef CI_SP_SMALL
 /* Square a and put result in r. (r = a * a)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_256_sqr_8(sp_digit* r_p, const sp_digit* a_p)
 #else
 static void sp_256_sqr_8(sp_digit* r, const sp_digit* a)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x40\n\t"
@@ -32218,22 +32218,22 @@ static void sp_256_sqr_8(sp_digit* r, const sp_digit* a)
 }
 
 #else
-#ifdef WOLFSSL_SP_NO_UMAAL
+#ifdef CI_SP_NO_UMAAL
 /* Square a and put result in r. (r = a * a)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_256_sqr_8(sp_digit* r_p, const sp_digit* a_p)
 #else
 SP_NOINLINE static void sp_256_sqr_8(sp_digit* r, const sp_digit* a)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x44\n\t"
@@ -32473,16 +32473,16 @@ SP_NOINLINE static void sp_256_sqr_8(sp_digit* r, const sp_digit* a)
  * r  A single precision integer.
  * a  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_256_sqr_8(sp_digit* r_p, const sp_digit* a_p)
 #else
 SP_NOINLINE static void sp_256_sqr_8(sp_digit* r, const sp_digit* a)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x20\n\t"
@@ -32584,26 +32584,26 @@ SP_NOINLINE static void sp_256_sqr_8(sp_digit* r, const sp_digit* a)
     );
 }
 
-#endif /* WOLFSSL_SP_NO_UMAAL */
-#endif /* WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_SMALL
+#endif /* CI_SP_NO_UMAAL */
+#endif /* CI_SP_SMALL */
+#ifdef CI_SP_SMALL
 /* Add b to a into r. (r = a + b)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_256_add_8(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_256_add_8(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r3, #0x0\n\t"
@@ -32647,17 +32647,17 @@ static sp_digit sp_256_add_8(sp_digit* r, const sp_digit* a, const sp_digit* b)
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_256_add_8(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_256_add_8(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a]!, {r3, r4, r5, r6}\n\t"
@@ -32683,23 +32683,23 @@ static sp_digit sp_256_add_8(sp_digit* r, const sp_digit* a, const sp_digit* b)
     return (uint32_t)(size_t)r;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 /* Multiply a number by Montgomery normalizer mod modulus (prime).
  *
  * r  The resulting Montgomery form number.
  * a  The number to convert.
  * m  The modulus (prime).
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static int sp_256_mod_mul_norm_8(sp_digit* r_p, const sp_digit* a_p, const sp_digit* m_p)
 #else
 static int sp_256_mod_mul_norm_8(sp_digit* r, const sp_digit* a, const sp_digit* m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x18\n\t"
@@ -32922,11 +32922,11 @@ static int sp_256_mod_mul_norm_8(sp_digit* r, const sp_digit* a, const sp_digit*
         :
         : "memory", "r2", "r3", "r4", "r5", "r6", "r7", "r8", "r9", "r10", "r11", "r12", "cc"
     );
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     (void)m_p;
 #else
     (void)m;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
     return (uint32_t)(size_t)r;
 }
 
@@ -33125,7 +33125,7 @@ static int sp_256_point_to_ecc_point_8(const sp_point_256* p, ecc_point* pm)
     return err;
 }
 
-#ifdef WOLFSSL_SP_NO_UMAAL
+#ifdef CI_SP_NO_UMAAL
 /* Multiply two Montgomery form numbers mod the modulus (prime).
  * (r = a * b mod m)
  *
@@ -33135,17 +33135,17 @@ static int sp_256_point_to_ecc_point_8(const sp_point_256* p, ecc_point* pm)
  * m   Modulus (prime).
  * mp  Montgomery multiplier.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_256_mont_mul_8(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p, const sp_digit* m_p, sp_digit mp_p)
 #else
 SP_NOINLINE static void sp_256_mont_mul_8(sp_digit* r, const sp_digit* a, const sp_digit* b, const sp_digit* m, sp_digit mp)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x44\n\t"
@@ -33604,16 +33604,16 @@ SP_NOINLINE static void sp_256_mont_mul_8(sp_digit* r, const sp_digit* a, const 
         :
         : "memory", "r3", "r4", "r5", "r6", "r7", "r8", "r9", "r10", "r11", "r12", "lr", "cc"
     );
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     (void)m_p;
 #else
     (void)m;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#endif /* !CI_NO_VAR_ASSIGN_REG */
+#ifndef CI_NO_VAR_ASSIGN_REG
     (void)mp_p;
 #else
     (void)mp;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 }
 
 #else
@@ -33626,26 +33626,26 @@ SP_NOINLINE static void sp_256_mont_mul_8(sp_digit* r, const sp_digit* a, const 
  * m   Modulus (prime).
  * mp  Montgomery multiplier.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_256_mont_mul_8(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p, const sp_digit* m_p, sp_digit mp_p)
 #else
 SP_NOINLINE static void sp_256_mont_mul_8(sp_digit* r, const sp_digit* a, const sp_digit* b, const sp_digit* m, sp_digit mp)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x4c\n\t"
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
         "STRD	%[r], %[a], [sp, #68]\n\t"
 #else
         "STR	%[r], [sp, #68]\n\t"
         "STR	%[a], [sp, #72]\n\t"
-#endif /* WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* CI_NO_VAR_ASSIGN_REG */
         "MOV	lr, %[b]\n\t"
         "LDM	%[a], {r0, r1, r2, r3}\n\t"
         "LDM	lr!, {r4, r5, r6}\n\t"
@@ -33873,20 +33873,20 @@ SP_NOINLINE static void sp_256_mont_mul_8(sp_digit* r, const sp_digit* a, const 
         :
         : "memory", "r3", "r4", "r5", "r6", "r10", "r11", "r12", "r7", "r8", "r9", "lr", "cc"
     );
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     (void)m_p;
 #else
     (void)m;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#endif /* !CI_NO_VAR_ASSIGN_REG */
+#ifndef CI_NO_VAR_ASSIGN_REG
     (void)mp_p;
 #else
     (void)mp;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 }
 
 #endif
-#ifdef WOLFSSL_SP_NO_UMAAL
+#ifdef CI_SP_NO_UMAAL
 /* Square the Montgomery form number mod the modulus (prime). (r = a * a mod m)
  *
  * r   Result of squaring.
@@ -33894,16 +33894,16 @@ SP_NOINLINE static void sp_256_mont_mul_8(sp_digit* r, const sp_digit* a, const 
  * m   Modulus (prime).
  * mp  Montgomery multiplier.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_256_mont_sqr_8(sp_digit* r_p, const sp_digit* a_p, const sp_digit* m_p, sp_digit mp_p)
 #else
 SP_NOINLINE static void sp_256_mont_sqr_8(sp_digit* r, const sp_digit* a, const sp_digit* m, sp_digit mp)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x44\n\t"
@@ -34254,16 +34254,16 @@ SP_NOINLINE static void sp_256_mont_sqr_8(sp_digit* r, const sp_digit* a, const 
         :
         : "memory", "r2", "r3", "r4", "r5", "r6", "r7", "r8", "r9", "r10", "r11", "r12", "lr", "cc"
     );
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     (void)m_p;
 #else
     (void)m;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#endif /* !CI_NO_VAR_ASSIGN_REG */
+#ifndef CI_NO_VAR_ASSIGN_REG
     (void)mp_p;
 #else
     (void)mp;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 }
 
 #else
@@ -34274,16 +34274,16 @@ SP_NOINLINE static void sp_256_mont_sqr_8(sp_digit* r, const sp_digit* a, const 
  * m   Modulus (prime).
  * mp  Montgomery multiplier.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_256_mont_sqr_8(sp_digit* r_p, const sp_digit* a_p, const sp_digit* m_p, sp_digit mp_p)
 #else
 SP_NOINLINE static void sp_256_mont_sqr_8(sp_digit* r, const sp_digit* a, const sp_digit* m, sp_digit mp)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x44\n\t"
@@ -34503,20 +34503,20 @@ SP_NOINLINE static void sp_256_mont_sqr_8(sp_digit* r, const sp_digit* a, const 
         :
         : "memory", "r2", "r3", "r4", "r5", "r6", "r7", "r8", "r9", "r10", "r11", "r12", "lr", "cc"
     );
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     (void)m_p;
 #else
     (void)m;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#endif /* !CI_NO_VAR_ASSIGN_REG */
+#ifndef CI_NO_VAR_ASSIGN_REG
     (void)mp_p;
 #else
     (void)mp;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 }
 
 #endif
-#if !defined(WOLFSSL_SP_SMALL) || defined(HAVE_COMP_KEY)
+#if !defined(CI_SP_SMALL) || defined(HAVE_COMP_KEY)
 /* Square the Montgomery form number a number of times. (r = a ^ n mod m)
  *
  * r   Result of squaring.
@@ -34534,14 +34534,14 @@ SP_NOINLINE static void sp_256_mont_sqr_n_8(sp_digit* r,
     }
 }
 
-#endif /* !WOLFSSL_SP_SMALL || HAVE_COMP_KEY */
-#ifdef WOLFSSL_SP_SMALL
+#endif /* !CI_SP_SMALL || HAVE_COMP_KEY */
+#ifdef CI_SP_SMALL
 /* Mod-2 for the P256 curve. */
 static const uint32_t p256_mod_minus_2[8] = {
     0xfffffffdU,0xffffffffU,0xffffffffU,0x00000000U,0x00000000U,0x00000000U,
     0x00000001U,0xffffffffU
 };
-#endif /* !WOLFSSL_SP_SMALL */
+#endif /* !CI_SP_SMALL */
 
 /* Invert the number, in Montgomery form, modulo the modulus (prime) of the
  * P256 curve. (r = 1 / a mod m)
@@ -34552,7 +34552,7 @@ static const uint32_t p256_mod_minus_2[8] = {
  */
 static void sp_256_mont_inv_8(sp_digit* r, const sp_digit* a, sp_digit* td)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     sp_digit* t = td;
     int i;
 
@@ -34609,7 +34609,7 @@ static void sp_256_mont_inv_8(sp_digit* r, const sp_digit* a, sp_digit* td)
     sp_256_mont_sqr_n_8(r, r, 32, p256_mod, p256_mp_mod);
     /* 0xffffffff00000001000000000000000000000000fffffffffffffffffffffffd */
     sp_256_mont_mul_8(r, r, t3, p256_mod, p256_mp_mod);
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 }
 
 /* Compare a with b in constant time.
@@ -34619,23 +34619,23 @@ static void sp_256_mont_inv_8(sp_digit* r, const sp_digit* a, sp_digit* td)
  * return -ve, 0 or +ve if a is less than, equal to or greater than b
  * respectively.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_int32 sp_256_cmp_8(const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_int32 sp_256_cmp_8(const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register const sp_digit* a __asm__ ("r0") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r1") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r2, #0xffffffff\n\t"
         "MOV	r8, #0x1\n\t"
         "MOV	r7, #0x0\n\t"
         "MOV	r3, #0xffffffff\n\t"
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
         "MOV	r6, #0x1c\n\t"
         "\n"
 #if defined(__IAR_SYSTEMS_ICC__) && (__VER__ < 9000000)
@@ -34747,7 +34747,7 @@ static sp_int32 sp_256_cmp_8(const sp_digit* a, const sp_digit* b)
         "IT	ne\n\t"
         "movne	r3, r7\n\t"
         "EOR	r2, r2, r3\n\t"
-#endif /*WOLFSSL_SP_SMALL */
+#endif /*CI_SP_SMALL */
         "MOV	%[a], r2\n\t"
         : [a] "+r" (a), [b] "+r" (b)
         :
@@ -34762,7 +34762,7 @@ static sp_int32 sp_256_cmp_8(const sp_digit* a, const sp_digit* b)
  */
 #define sp_256_norm_8(a)
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /* Conditionally subtract b from a using the mask m.
  * m is -1 to subtract and 0 when not copying.
  *
@@ -34771,18 +34771,18 @@ static sp_int32 sp_256_cmp_8(const sp_digit* a, const sp_digit* b)
  * b  A single precision number to subtract.
  * m  Mask value to apply.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_256_cond_sub_8(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p, sp_digit m_p)
 #else
 static sp_digit sp_256_cond_sub_8(sp_digit* r, const sp_digit* a, const sp_digit* b, sp_digit m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
     register sp_digit m __asm__ ("r3") = (sp_digit)m_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r8, #0x0\n\t"
@@ -34827,18 +34827,18 @@ static sp_digit sp_256_cond_sub_8(sp_digit* r, const sp_digit* a, const sp_digit
  * b  A single precision number to subtract.
  * m  Mask value to apply.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_256_cond_sub_8(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p, sp_digit m_p)
 #else
 static sp_digit sp_256_cond_sub_8(sp_digit* r, const sp_digit* a, const sp_digit* b, sp_digit m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
     register sp_digit m __asm__ ("r3") = (sp_digit)m_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r5, #0x0\n\t"
@@ -34878,28 +34878,28 @@ static sp_digit sp_256_cond_sub_8(sp_digit* r, const sp_digit* a, const sp_digit
     return (uint32_t)(size_t)r;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifndef WOLFSSL_SP_SMALL
+#endif /* CI_SP_SMALL */
+#ifndef CI_SP_SMALL
 #define sp_256_mont_reduce_order_8    sp_256_mont_reduce_8
 
-#ifdef WOLFSSL_SP_NO_UMAAL
+#ifdef CI_SP_NO_UMAAL
 /* Reduce the number back to 256 bits using Montgomery reduction.
  *
  * a   A single precision number to reduce in place.
  * m   The single precision number representing the modulus.
  * mp  The digit representing the negative inverse of m mod 2^n.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_256_mont_reduce_8(sp_digit* a_p, const sp_digit* m_p, sp_digit mp_p)
 #else
 SP_NOINLINE static void sp_256_mont_reduce_8(sp_digit* a, const sp_digit* m, sp_digit mp)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* m __asm__ ("r1") = (const sp_digit*)m_p;
     register sp_digit mp __asm__ ("r2") = (sp_digit)mp_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDR	lr, [%[m]]\n\t"
@@ -35008,17 +35008,17 @@ SP_NOINLINE static void sp_256_mont_reduce_8(sp_digit* a, const sp_digit* m, sp_
  * m   The single precision number representing the modulus.
  * mp  The digit representing the negative inverse of m mod 2^n.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_256_mont_reduce_8(sp_digit* a_p, const sp_digit* m_p, sp_digit mp_p)
 #else
 SP_NOINLINE static void sp_256_mont_reduce_8(sp_digit* a, const sp_digit* m, sp_digit mp)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* m __asm__ ("r1") = (const sp_digit*)m_p;
     register sp_digit mp __asm__ ("r2") = (sp_digit)mp_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         /* i = 0 */
@@ -35110,15 +35110,15 @@ SP_NOINLINE static void sp_256_mont_reduce_8(sp_digit* a, const sp_digit* m, sp_
  * m   The single precision number representing the modulus.
  * mp  The digit representing the negative inverse of m mod 2^n.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_256_mont_reduce_8(sp_digit* a_p, const sp_digit* m_p, sp_digit mp_p)
 #else
 SP_NOINLINE static void sp_256_mont_reduce_8(sp_digit* a, const sp_digit* m, sp_digit mp)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x44\n\t"
@@ -35256,36 +35256,36 @@ SP_NOINLINE static void sp_256_mont_reduce_8(sp_digit* a, const sp_digit* m, sp_
         :
         : "memory", "r1", "r2", "r3", "r4", "r5", "r6", "r7", "r8", "r9", "r10", "r11", "r12", "lr", "cc"
     );
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     (void)m_p;
 #else
     (void)m;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#endif /* !CI_NO_VAR_ASSIGN_REG */
+#ifndef CI_NO_VAR_ASSIGN_REG
     (void)mp_p;
 #else
     (void)mp;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 }
 
-#ifdef WOLFSSL_SP_NO_UMAAL
+#ifdef CI_SP_NO_UMAAL
 /* Reduce the number back to 256 bits using Montgomery reduction.
  *
  * a   A single precision number to reduce in place.
  * m   The single precision number representing the modulus.
  * mp  The digit representing the negative inverse of m mod 2^n.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_256_mont_reduce_order_8(sp_digit* a_p, const sp_digit* m_p, sp_digit mp_p)
 #else
 SP_NOINLINE static void sp_256_mont_reduce_order_8(sp_digit* a, const sp_digit* m, sp_digit mp)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* m __asm__ ("r1") = (const sp_digit*)m_p;
     register sp_digit mp __asm__ ("r2") = (sp_digit)mp_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDR	lr, [%[m]]\n\t"
@@ -35394,17 +35394,17 @@ SP_NOINLINE static void sp_256_mont_reduce_order_8(sp_digit* a, const sp_digit* 
  * m   The single precision number representing the modulus.
  * mp  The digit representing the negative inverse of m mod 2^n.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_256_mont_reduce_order_8(sp_digit* a_p, const sp_digit* m_p, sp_digit mp_p)
 #else
 SP_NOINLINE static void sp_256_mont_reduce_order_8(sp_digit* a, const sp_digit* m, sp_digit mp)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* m __asm__ ("r1") = (const sp_digit*)m_p;
     register sp_digit mp __asm__ ("r2") = (sp_digit)mp_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         /* i = 0 */
@@ -35489,7 +35489,7 @@ SP_NOINLINE static void sp_256_mont_reduce_order_8(sp_digit* a, const sp_digit* 
 }
 
 #endif
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 /* Map the Montgomery form projective coordinate point to an affine point.
  *
  * r  Resulting affine coordinate point.
@@ -35537,17 +35537,17 @@ static void sp_256_map_8(sp_point_256* r, const sp_point_256* p,
  * b   Second number to add in Montgomery form.
  * m   Modulus (prime).
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_256_mont_add_8(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p, const sp_digit* m_p)
 #else
 SP_NOINLINE static void sp_256_mont_add_8(sp_digit* r, const sp_digit* a, const sp_digit* b, const sp_digit* m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	lr, #0x0\n\t"
@@ -35589,11 +35589,11 @@ SP_NOINLINE static void sp_256_mont_add_8(sp_digit* r, const sp_digit* a, const 
         :
         : "memory", "r3", "r4", "r5", "r6", "r7", "r8", "r9", "r10", "r11", "r12", "lr", "cc"
     );
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     (void)m_p;
 #else
     (void)m;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 }
 
 /* Double a Montgomery form number (r = a + a % m).
@@ -35602,16 +35602,16 @@ SP_NOINLINE static void sp_256_mont_add_8(sp_digit* r, const sp_digit* a, const 
  * a   Number to double in Montgomery form.
  * m   Modulus (prime).
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_256_mont_dbl_8(sp_digit* r_p, const sp_digit* a_p, const sp_digit* m_p)
 #else
 SP_NOINLINE static void sp_256_mont_dbl_8(sp_digit* r, const sp_digit* a, const sp_digit* m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r2, #0x0\n\t"
@@ -35649,11 +35649,11 @@ SP_NOINLINE static void sp_256_mont_dbl_8(sp_digit* r, const sp_digit* a, const 
         :
         : "memory", "r4", "r5", "r6", "r7", "r8", "r9", "r10", "r11", "r2", "cc"
     );
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     (void)m_p;
 #else
     (void)m;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 }
 
 /* Triple a Montgomery form number (r = a + a + a % m).
@@ -35662,16 +35662,16 @@ SP_NOINLINE static void sp_256_mont_dbl_8(sp_digit* r, const sp_digit* a, const 
  * a   Number to triple in Montgomery form.
  * m   Modulus (prime).
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_256_mont_tpl_8(sp_digit* r_p, const sp_digit* a_p, const sp_digit* m_p)
 #else
 SP_NOINLINE static void sp_256_mont_tpl_8(sp_digit* r, const sp_digit* a, const sp_digit* m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r12, #0x0\n\t"
@@ -35741,11 +35741,11 @@ SP_NOINLINE static void sp_256_mont_tpl_8(sp_digit* r, const sp_digit* a, const 
         :
         : "memory", "r4", "r5", "r6", "r7", "r8", "r9", "r10", "r11", "r2", "r3", "r12", "cc"
     );
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     (void)m_p;
 #else
     (void)m;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 }
 
 /* Subtract two Montgomery form numbers (r = a - b % m).
@@ -35755,17 +35755,17 @@ SP_NOINLINE static void sp_256_mont_tpl_8(sp_digit* r, const sp_digit* a, const 
  * b   Number to subtract with in Montgomery form.
  * m   Modulus (prime).
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_256_mont_sub_8(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p, const sp_digit* m_p)
 #else
 SP_NOINLINE static void sp_256_mont_sub_8(sp_digit* r, const sp_digit* a, const sp_digit* b, const sp_digit* m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	lr, #0x0\n\t"
@@ -35805,11 +35805,11 @@ SP_NOINLINE static void sp_256_mont_sub_8(sp_digit* r, const sp_digit* a, const 
         :
         : "memory", "r3", "r4", "r5", "r6", "r7", "r8", "r9", "r10", "r11", "r12", "lr", "cc"
     );
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     (void)m_p;
 #else
     (void)m;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 }
 
 /* Divide the number by 2 mod the modulus (prime). (r = a / 2 % m)
@@ -35818,17 +35818,17 @@ SP_NOINLINE static void sp_256_mont_sub_8(sp_digit* r, const sp_digit* a, const 
  * a  Number to divide.
  * m  Modulus (prime).
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_256_mont_div2_8(sp_digit* r_p, const sp_digit* a_p, const sp_digit* m_p)
 #else
 SP_NOINLINE static void sp_256_mont_div2_8(sp_digit* r, const sp_digit* a, const sp_digit* m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* m __asm__ ("r2") = (const sp_digit*)m_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a], {r4, r5, r6, r7}\n\t"
@@ -35935,7 +35935,7 @@ static void sp_256_proj_point_dbl_8(sp_point_256* r, const sp_point_256* p,
     sp_256_mont_sub_8(y, y, t2, p256_mod);
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_256_proj_point_dbl_8_ctx {
     int state;
     sp_digit* t1;
@@ -36075,7 +36075,7 @@ static int sp_256_proj_point_dbl_8_nb(sp_ecc_ctx_t* sp_ctx, sp_point_256* r,
 
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 /* Compare two numbers to determine if they are equal.
  * Constant time implementation.
  *
@@ -36188,7 +36188,7 @@ static void sp_256_proj_point_add_8(sp_point_256* r,
     }
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_256_proj_point_add_8_ctx {
     int state;
     sp_256_proj_point_dbl_8_ctx dbl_ctx;
@@ -36390,7 +36390,7 @@ static int sp_256_proj_point_add_8_nb(sp_ecc_ctx_t* sp_ctx, sp_point_256* r,
     }
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 
 #ifndef WC_NO_CACHE_RESISTANT
 /* Touch each possible point that could be being copied.
@@ -36478,7 +36478,7 @@ static void sp_256_get_point_16_8(sp_point_256* r, const sp_point_256* table,
 static int sp_256_ecc_mulmod_fast_8(sp_point_256* r, const sp_point_256* g, const sp_digit* k,
         int map, int ct, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_256* t = NULL;
     sp_digit* tmp = NULL;
 #else
@@ -36487,7 +36487,7 @@ static int sp_256_ecc_mulmod_fast_8(sp_point_256* r, const sp_point_256* g, cons
 #endif
     sp_point_256* rt = NULL;
 #ifndef WC_NO_CACHE_RESISTANT
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_256* p = NULL;
 #else
     sp_point_256 p[1];
@@ -36503,7 +36503,7 @@ static int sp_256_ecc_mulmod_fast_8(sp_point_256* r, const sp_point_256* g, cons
     (void)ct;
     (void)heap;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t = (sp_point_256*)XMALLOC(sizeof(sp_point_256) * (16 + 1),
         heap, DYNAMIC_TYPE_ECC);
     if (t == NULL)
@@ -36614,32 +36614,32 @@ static int sp_256_ecc_mulmod_fast_8(sp_point_256* r, const sp_point_256* g, cons
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (tmp != NULL)
 #endif
     {
         ForceZero(tmp, sizeof(sp_digit) * 2 * 8 * 6);
-    #ifdef WOLFSSL_SP_SMALL_STACK
+    #ifdef CI_SP_SMALL_STACK
         XFREE(tmp, heap, DYNAMIC_TYPE_ECC);
     #endif
     }
 #ifndef WC_NO_CACHE_RESISTANT
-    #ifdef WOLFSSL_SP_SMALL_STACK
+    #ifdef CI_SP_SMALL_STACK
     if (p != NULL)
     #endif
         {
             ForceZero(p, sizeof(sp_point_256));
-        #ifdef WOLFSSL_SP_SMALL_STACK
+        #ifdef CI_SP_SMALL_STACK
             XFREE(p, heap, DYNAMIC_TYPE_ECC);
         #endif
         }
 #endif /* !WC_NO_CACHE_RESISTANT */
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
 #endif
     {
         ForceZero(t, sizeof(sp_point_256) * 17);
-    #ifdef WOLFSSL_SP_SMALL_STACK
+    #ifdef CI_SP_SMALL_STACK
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
     #endif
     }
@@ -36677,7 +36677,7 @@ static void sp_256_proj_point_dbl_n_8(sp_point_256* p, int i,
     /* W = Z^4 */
     sp_256_mont_sqr_8(w, z, p256_mod, p256_mp_mod);
     sp_256_mont_sqr_8(w, w, p256_mod, p256_mp_mod);
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
     while (--n > 0)
 #else
     while (--n >= 0)
@@ -36701,7 +36701,7 @@ static void sp_256_proj_point_dbl_n_8(sp_point_256* p, int i,
         sp_256_mont_mul_8(z, z, y, p256_mod, p256_mp_mod);
         /* t1 = Y^4 */
         sp_256_mont_sqr_8(t1, t1, p256_mod, p256_mp_mod);
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
         if (n != 0)
 #endif
         {
@@ -36712,7 +36712,7 @@ static void sp_256_proj_point_dbl_n_8(sp_point_256* p, int i,
         sp_256_mont_mul_8(y, b, a, p256_mod, p256_mp_mod);
         sp_256_mont_sub_8(y, y, t1, p256_mod);
     }
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
     /* A = 3*(X^2 - W) */
     sp_256_mont_sqr_8(t1, x, p256_mod, p256_mp_mod);
     sp_256_mont_sub_8(t1, t1, w, p256_mod);
@@ -36734,7 +36734,7 @@ static void sp_256_proj_point_dbl_n_8(sp_point_256* p, int i,
     /* y = 2*A*(B - X) - Y^4 */
     sp_256_mont_mul_8(y, b, a, p256_mod, p256_mp_mod);
     sp_256_mont_sub_8(y, y, t1, p256_mod);
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
     /* Y = Y/2 */
     sp_256_mont_div2_8(y, y, p256_mod);
 }
@@ -36851,7 +36851,7 @@ static void sp_256_proj_point_add_qz1_8(sp_point_256* r,
     }
 }
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 #ifdef FP_ECC
 /* Generate the pre-computed table of points for the base point.
  *
@@ -36867,7 +36867,7 @@ static void sp_256_proj_point_add_qz1_8(sp_point_256* r,
 static int sp_256_gen_stripe_table_8(const sp_point_256* a,
         sp_table_entry_256* table, sp_digit* tmp, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_256* t = NULL;
 #else
     sp_point_256 t[3];
@@ -36880,7 +36880,7 @@ static int sp_256_gen_stripe_table_8(const sp_point_256* a,
 
     (void)heap;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t = (sp_point_256*)XMALLOC(sizeof(sp_point_256) * 3, heap,
                                      DYNAMIC_TYPE_ECC);
     if (t == NULL)
@@ -36935,7 +36935,7 @@ static int sp_256_gen_stripe_table_8(const sp_point_256* a,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
 #endif
@@ -37014,7 +37014,7 @@ static int sp_256_ecc_mulmod_stripe_8(sp_point_256* r, const sp_point_256* g,
         const sp_table_entry_256* table, const sp_digit* k, int map,
         int ct, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_256* rt = NULL;
     sp_digit* t = NULL;
 #else
@@ -37034,7 +37034,7 @@ static int sp_256_ecc_mulmod_stripe_8(sp_point_256* r, const sp_point_256* g,
     (void)heap;
 
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     rt = (sp_point_256*)XMALLOC(sizeof(sp_point_256) * 2, heap,
                                       DYNAMIC_TYPE_ECC);
     if (rt == NULL)
@@ -37100,7 +37100,7 @@ static int sp_256_ecc_mulmod_stripe_8(sp_point_256* r, const sp_point_256* g,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
     if (rt != NULL)
@@ -37137,10 +37137,10 @@ static THREAD_LS_T int sp_cache_256_last = -1;
 static THREAD_LS_T int sp_cache_256_inited = 0;
 
 #ifndef HAVE_THREAD_LS
-    #ifndef WOLFSSL_MUTEX_INITIALIZER
+    #ifndef CI_MUTEX_INITIALIZER
     static volatile int initCacheMutex_256 = 0;
     #endif
-    static wolfSSL_Mutex sp_cache_256_lock WOLFSSL_MUTEX_INITIALIZER_CLAUSE(sp_cache_256_lock);
+    static cI_Mutex sp_cache_256_lock CI_MUTEX_INITIALIZER_CLAUSE(sp_cache_256_lock);
 #endif
 
 /* Get the cache entry for the point.
@@ -37222,7 +37222,7 @@ static int sp_256_ecc_mulmod_8(sp_point_256* r, const sp_point_256* g,
 #ifndef FP_ECC
     return sp_256_ecc_mulmod_fast_8(r, g, k, map, ct, heap);
 #else
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* tmp;
 #else
     sp_digit tmp[2 * 8 * 6];
@@ -37230,7 +37230,7 @@ static int sp_256_ecc_mulmod_8(sp_point_256* r, const sp_point_256* g,
     sp_cache_256_t* cache;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     tmp = (sp_digit*)XMALLOC(sizeof(sp_digit) * 2 * 8 * 6, heap, DYNAMIC_TYPE_ECC);
     if (tmp == NULL) {
         err = MEMORY_E;
@@ -37238,7 +37238,7 @@ static int sp_256_ecc_mulmod_8(sp_point_256* r, const sp_point_256* g,
 #endif
 #ifndef HAVE_THREAD_LS
     if (err == MP_OKAY) {
-        #ifndef WOLFSSL_MUTEX_INITIALIZER
+        #ifndef CI_MUTEX_INITIALIZER
         if (initCacheMutex_256 == 0) {
             wc_InitMutex(&sp_cache_256_lock);
             initCacheMutex_256 = 1;
@@ -37268,7 +37268,7 @@ static int sp_256_ecc_mulmod_8(sp_point_256* r, const sp_point_256* g,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     XFREE(tmp, heap, DYNAMIC_TYPE_ECC);
 #endif
     return err;
@@ -37291,7 +37291,7 @@ static int sp_256_ecc_mulmod_8(sp_point_256* r, const sp_point_256* g,
 static int sp_256_gen_stripe_table_8(const sp_point_256* a,
         sp_table_entry_256* table, sp_digit* tmp, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_256* t = NULL;
 #else
     sp_point_256 t[3];
@@ -37304,7 +37304,7 @@ static int sp_256_gen_stripe_table_8(const sp_point_256* a,
 
     (void)heap;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t = (sp_point_256*)XMALLOC(sizeof(sp_point_256) * 3, heap,
                                      DYNAMIC_TYPE_ECC);
     if (t == NULL)
@@ -37359,7 +37359,7 @@ static int sp_256_gen_stripe_table_8(const sp_point_256* a,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
 #endif
@@ -37438,7 +37438,7 @@ static int sp_256_ecc_mulmod_stripe_8(sp_point_256* r, const sp_point_256* g,
         const sp_table_entry_256* table, const sp_digit* k, int map,
         int ct, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_256* rt = NULL;
     sp_digit* t = NULL;
 #else
@@ -37458,7 +37458,7 @@ static int sp_256_ecc_mulmod_stripe_8(sp_point_256* r, const sp_point_256* g,
     (void)heap;
 
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     rt = (sp_point_256*)XMALLOC(sizeof(sp_point_256) * 2, heap,
                                       DYNAMIC_TYPE_ECC);
     if (rt == NULL)
@@ -37524,7 +37524,7 @@ static int sp_256_ecc_mulmod_stripe_8(sp_point_256* r, const sp_point_256* g,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
     if (rt != NULL)
@@ -37561,10 +37561,10 @@ static THREAD_LS_T int sp_cache_256_last = -1;
 static THREAD_LS_T int sp_cache_256_inited = 0;
 
 #ifndef HAVE_THREAD_LS
-    #ifndef WOLFSSL_MUTEX_INITIALIZER
+    #ifndef CI_MUTEX_INITIALIZER
     static volatile int initCacheMutex_256 = 0;
     #endif
-    static wolfSSL_Mutex sp_cache_256_lock WOLFSSL_MUTEX_INITIALIZER_CLAUSE(sp_cache_256_lock);
+    static cI_Mutex sp_cache_256_lock CI_MUTEX_INITIALIZER_CLAUSE(sp_cache_256_lock);
 #endif
 
 /* Get the cache entry for the point.
@@ -37646,7 +37646,7 @@ static int sp_256_ecc_mulmod_8(sp_point_256* r, const sp_point_256* g,
 #ifndef FP_ECC
     return sp_256_ecc_mulmod_fast_8(r, g, k, map, ct, heap);
 #else
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* tmp;
 #else
     sp_digit tmp[2 * 8 * 6];
@@ -37654,7 +37654,7 @@ static int sp_256_ecc_mulmod_8(sp_point_256* r, const sp_point_256* g,
     sp_cache_256_t* cache;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     tmp = (sp_digit*)XMALLOC(sizeof(sp_digit) * 2 * 8 * 6, heap, DYNAMIC_TYPE_ECC);
     if (tmp == NULL) {
         err = MEMORY_E;
@@ -37662,7 +37662,7 @@ static int sp_256_ecc_mulmod_8(sp_point_256* r, const sp_point_256* g,
 #endif
 #ifndef HAVE_THREAD_LS
     if (err == MP_OKAY) {
-        #ifndef WOLFSSL_MUTEX_INITIALIZER
+        #ifndef CI_MUTEX_INITIALIZER
         if (initCacheMutex_256 == 0) {
             wc_InitMutex(&sp_cache_256_lock);
             initCacheMutex_256 = 1;
@@ -37692,14 +37692,14 @@ static int sp_256_ecc_mulmod_8(sp_point_256* r, const sp_point_256* g,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     XFREE(tmp, heap, DYNAMIC_TYPE_ECC);
 #endif
     return err;
 #endif
 }
 
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 /* Multiply the point by the scalar and return the result.
  * If map is true then convert result to affine coordinates.
  *
@@ -37713,7 +37713,7 @@ static int sp_256_ecc_mulmod_8(sp_point_256* r, const sp_point_256* g,
 int sp_ecc_mulmod_256(const mp_int* km, const ecc_point* gm, ecc_point* r,
         int map, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_256* point = NULL;
     sp_digit* k = NULL;
 #else
@@ -37722,7 +37722,7 @@ int sp_ecc_mulmod_256(const mp_int* km, const ecc_point* gm, ecc_point* r,
 #endif
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     point = (sp_point_256*)XMALLOC(sizeof(sp_point_256), heap,
                                          DYNAMIC_TYPE_ECC);
     if (point == NULL)
@@ -37745,7 +37745,7 @@ int sp_ecc_mulmod_256(const mp_int* km, const ecc_point* gm, ecc_point* r,
         err = sp_256_point_to_ecc_point_8(point, r);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point != NULL)
@@ -37770,7 +37770,7 @@ int sp_ecc_mulmod_256(const mp_int* km, const ecc_point* gm, ecc_point* r,
 int sp_ecc_mulmod_add_256(const mp_int* km, const ecc_point* gm,
     const ecc_point* am, int inMont, ecc_point* r, int map, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_256* point = NULL;
     sp_digit* k = NULL;
 #else
@@ -37781,7 +37781,7 @@ int sp_ecc_mulmod_add_256(const mp_int* km, const ecc_point* gm,
     sp_digit* tmp = NULL;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     point = (sp_point_256*)XMALLOC(sizeof(sp_point_256) * 2, heap,
                                          DYNAMIC_TYPE_ECC);
     if (point == NULL)
@@ -37825,7 +37825,7 @@ int sp_ecc_mulmod_add_256(const mp_int* km, const ecc_point* gm,
         err = sp_256_point_to_ecc_point_8(point, r);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point != NULL)
@@ -37835,7 +37835,7 @@ int sp_ecc_mulmod_add_256(const mp_int* km, const ecc_point* gm,
     return err;
 }
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /* Striping precomputation table.
  * 4 points combined into a table of 16 points.
  * Distance of 64 between points.
@@ -39264,7 +39264,7 @@ static int sp_256_ecc_mulmod_base_8(sp_point_256* r, const sp_digit* k,
  */
 int sp_ecc_mulmod_base_256(const mp_int* km, ecc_point* r, int map, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_256* point = NULL;
     sp_digit* k = NULL;
 #else
@@ -39273,7 +39273,7 @@ int sp_ecc_mulmod_base_256(const mp_int* km, ecc_point* r, int map, void* heap)
 #endif
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     point = (sp_point_256*)XMALLOC(sizeof(sp_point_256), heap,
                                          DYNAMIC_TYPE_ECC);
     if (point == NULL)
@@ -39295,7 +39295,7 @@ int sp_ecc_mulmod_base_256(const mp_int* km, ecc_point* r, int map, void* heap)
         err = sp_256_point_to_ecc_point_8(point, r);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point != NULL)
@@ -39319,7 +39319,7 @@ int sp_ecc_mulmod_base_256(const mp_int* km, ecc_point* r, int map, void* heap)
 int sp_ecc_mulmod_base_add_256(const mp_int* km, const ecc_point* am,
         int inMont, ecc_point* r, int map, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_256* point = NULL;
     sp_digit* k = NULL;
 #else
@@ -39330,7 +39330,7 @@ int sp_ecc_mulmod_base_add_256(const mp_int* km, const ecc_point* am,
     sp_digit* tmp = NULL;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     point = (sp_point_256*)XMALLOC(sizeof(sp_point_256) * 2, heap,
                                          DYNAMIC_TYPE_ECC);
     if (point == NULL)
@@ -39373,7 +39373,7 @@ int sp_ecc_mulmod_base_add_256(const mp_int* km, const ecc_point* am,
         err = sp_256_point_to_ecc_point_8(point, r);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point)
@@ -39383,22 +39383,22 @@ int sp_ecc_mulmod_base_add_256(const mp_int* km, const ecc_point* am,
     return err;
 }
 
-#if defined(WOLFSSL_VALIDATE_ECC_KEYGEN) || defined(HAVE_ECC_SIGN) || \
+#if defined(CI_VALIDATE_ECC_KEYGEN) || defined(HAVE_ECC_SIGN) || \
                                                         defined(HAVE_ECC_VERIFY)
-#endif /* WOLFSSL_VALIDATE_ECC_KEYGEN | HAVE_ECC_SIGN | HAVE_ECC_VERIFY */
+#endif /* CI_VALIDATE_ECC_KEYGEN | HAVE_ECC_SIGN | HAVE_ECC_VERIFY */
 /* Add 1 to a. (a = a + 1)
  *
  * a  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_256_add_one_8(sp_digit* a_p)
 #else
 static void sp_256_add_one_8(sp_digit* a)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a], {r1, r2, r3, r4}\n\t"
@@ -39495,18 +39495,18 @@ static int sp_256_ecc_gen_k_8(WC_RNG* rng, sp_digit* k)
  */
 int sp_ecc_make_key_256(WC_RNG* rng, mp_int* priv, ecc_point* pub, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_256* point = NULL;
     sp_digit* k = NULL;
 #else
-    #ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+    #ifdef CI_VALIDATE_ECC_KEYGEN
     sp_point_256 point[2];
     #else
     sp_point_256 point[1];
     #endif
     sp_digit k[8];
 #endif
-#ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+#ifdef CI_VALIDATE_ECC_KEYGEN
     sp_point_256* infinity = NULL;
 #endif
     int err = MP_OKAY;
@@ -39514,8 +39514,8 @@ int sp_ecc_make_key_256(WC_RNG* rng, mp_int* priv, ecc_point* pub, void* heap)
 
     (void)heap;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
-    #ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+#ifdef CI_SP_SMALL_STACK
+    #ifdef CI_VALIDATE_ECC_KEYGEN
     point = (sp_point_256*)XMALLOC(sizeof(sp_point_256) * 2, heap, DYNAMIC_TYPE_ECC);
     #else
     point = (sp_point_256*)XMALLOC(sizeof(sp_point_256), heap, DYNAMIC_TYPE_ECC);
@@ -39531,7 +39531,7 @@ int sp_ecc_make_key_256(WC_RNG* rng, mp_int* priv, ecc_point* pub, void* heap)
 #endif
 
     if (err == MP_OKAY) {
-    #ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+    #ifdef CI_VALIDATE_ECC_KEYGEN
         infinity = point + 1;
     #endif
 
@@ -39541,7 +39541,7 @@ int sp_ecc_make_key_256(WC_RNG* rng, mp_int* priv, ecc_point* pub, void* heap)
             err = sp_256_ecc_mulmod_base_8(point, k, 1, 1, NULL);
     }
 
-#ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+#ifdef CI_VALIDATE_ECC_KEYGEN
     if (err == MP_OKAY) {
             err = sp_256_ecc_mulmod_8(infinity, point, p256_order, 1, 1, NULL);
     }
@@ -39559,7 +39559,7 @@ int sp_ecc_make_key_256(WC_RNG* rng, mp_int* priv, ecc_point* pub, void* heap)
         err = sp_256_point_to_ecc_point_8(point, pub);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point != NULL) {
@@ -39571,16 +39571,16 @@ int sp_ecc_make_key_256(WC_RNG* rng, mp_int* priv, ecc_point* pub, void* heap)
     return err;
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_ecc_key_gen_256_ctx {
     int state;
     sp_256_ecc_mulmod_8_ctx mulmod_ctx;
     sp_digit k[8];
-#ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+#ifdef CI_VALIDATE_ECC_KEYGEN
     sp_point_256  point[2];
 #else
     sp_point_256 point[1];
-#endif /* WOLFSSL_VALIDATE_ECC_KEYGEN */
+#endif /* CI_VALIDATE_ECC_KEYGEN */
 } sp_ecc_key_gen_256_ctx;
 
 int sp_ecc_make_key_256_nb(sp_ecc_ctx_t* sp_ctx, WC_RNG* rng, mp_int* priv,
@@ -39588,9 +39588,9 @@ int sp_ecc_make_key_256_nb(sp_ecc_ctx_t* sp_ctx, WC_RNG* rng, mp_int* priv,
 {
     int err = FP_WOULDBLOCK;
     sp_ecc_key_gen_256_ctx* ctx = (sp_ecc_key_gen_256_ctx*)sp_ctx->data;
-#ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+#ifdef CI_VALIDATE_ECC_KEYGEN
     sp_point_256* infinity = ctx->point + 1;
-#endif /* WOLFSSL_VALIDATE_ECC_KEYGEN */
+#endif /* CI_VALIDATE_ECC_KEYGEN */
 
     typedef char ctx_size_test[sizeof(sp_ecc_key_gen_256_ctx)
                                >= sizeof(*sp_ctx) ? -1 : 1];
@@ -39609,7 +39609,7 @@ int sp_ecc_make_key_256_nb(sp_ecc_ctx_t* sp_ctx, WC_RNG* rng, mp_int* priv,
                       ctx->point, ctx->k, 1, 1, heap);
             if (err == MP_OKAY) {
                 err = FP_WOULDBLOCK;
-            #ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+            #ifdef CI_VALIDATE_ECC_KEYGEN
                 XMEMSET(&ctx->mulmod_ctx, 0, sizeof(ctx->mulmod_ctx));
                 ctx->state = 2;
             #else
@@ -39617,7 +39617,7 @@ int sp_ecc_make_key_256_nb(sp_ecc_ctx_t* sp_ctx, WC_RNG* rng, mp_int* priv,
             #endif
             }
             break;
-    #ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+    #ifdef CI_VALIDATE_ECC_KEYGEN
         case 2:
             err = sp_256_ecc_mulmod_8_nb((sp_ecc_ctx_t*)&ctx->mulmod_ctx,
                       infinity, ctx->point, p256_order, 1, 1);
@@ -39632,7 +39632,7 @@ int sp_ecc_make_key_256_nb(sp_ecc_ctx_t* sp_ctx, WC_RNG* rng, mp_int* priv,
                 }
             }
             break;
-    #endif /* WOLFSSL_VALIDATE_ECC_KEYGEN */
+    #endif /* CI_VALIDATE_ECC_KEYGEN */
         case 3:
             err = sp_256_to_mp(ctx->k, priv);
             if (err == MP_OKAY) {
@@ -39647,7 +39647,7 @@ int sp_ecc_make_key_256_nb(sp_ecc_ctx_t* sp_ctx, WC_RNG* rng, mp_int* priv,
 
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 
 #ifdef HAVE_ECC_DHE
 /* Write r as big endian to byte array.
@@ -39684,7 +39684,7 @@ static void sp_256_to_bin_8(sp_digit* r, byte* a)
 int sp_ecc_secret_gen_256(const mp_int* priv, const ecc_point* pub, byte* out,
                           word32* outLen, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_256* point = NULL;
     sp_digit* k = NULL;
 #else
@@ -39697,7 +39697,7 @@ int sp_ecc_secret_gen_256(const mp_int* priv, const ecc_point* pub, byte* out,
         err = BUFFER_E;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         point = (sp_point_256*)XMALLOC(sizeof(sp_point_256), heap,
                                          DYNAMIC_TYPE_ECC);
@@ -39722,7 +39722,7 @@ int sp_ecc_secret_gen_256(const mp_int* priv, const ecc_point* pub, byte* out,
         *outLen = 32;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point != NULL)
@@ -39732,7 +39732,7 @@ int sp_ecc_secret_gen_256(const mp_int* priv, const ecc_point* pub, byte* out,
     return err;
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_ecc_sec_gen_256_ctx {
     int state;
     union {
@@ -39780,7 +39780,7 @@ int sp_ecc_secret_gen_256_nb(sp_ecc_ctx_t* sp_ctx, const mp_int* priv,
 
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 #endif /* HAVE_ECC_DHE */
 
 #if defined(HAVE_ECC_SIGN) || defined(HAVE_ECC_VERIFY)
@@ -39788,22 +39788,22 @@ int sp_ecc_secret_gen_256_nb(sp_ecc_ctx_t* sp_ctx, const mp_int* priv,
 #if defined(HAVE_ECC_SIGN) || defined(HAVE_ECC_VERIFY)
 #endif
 #if defined(HAVE_ECC_SIGN) || defined(HAVE_ECC_VERIFY)
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /* Sub b from a into a. (a -= b)
  *
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_256_sub_in_place_8(sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_256_sub_in_place_8(sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r1") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r10, #0x0\n\t"
@@ -39845,16 +39845,16 @@ static sp_digit sp_256_sub_in_place_8(sp_digit* a, const sp_digit* b)
  * a  A single precision integer and result.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_256_sub_in_place_8(sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_256_sub_in_place_8(sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r1") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a], {r2, r3, r4, r5}\n\t"
@@ -39879,25 +39879,25 @@ static sp_digit sp_256_sub_in_place_8(sp_digit* a, const sp_digit* b)
     return (uint32_t)(size_t)a;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_SMALL
+#endif /* CI_SP_SMALL */
+#ifdef CI_SP_SMALL
 /* Mul a by digit b into r. (r = a * b)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  * b  A single precision digit.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_256_mul_d_8(sp_digit* r_p, const sp_digit* a_p, sp_digit b_p)
 #else
 static void sp_256_mul_d_8(sp_digit* r, const sp_digit* a, sp_digit b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register sp_digit b __asm__ ("r2") = (sp_digit)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         /* A[0] * B */
@@ -39946,17 +39946,17 @@ static void sp_256_mul_d_8(sp_digit* r, const sp_digit* a, sp_digit b)
  * a  A single precision integer.
  * b  A single precision digit.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_256_mul_d_8(sp_digit* r_p, const sp_digit* a_p, sp_digit b_p)
 #else
 static void sp_256_mul_d_8(sp_digit* r, const sp_digit* a, sp_digit b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register sp_digit b __asm__ ("r2") = (sp_digit)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         /* A[0] * B */
@@ -40005,8 +40005,8 @@ static void sp_256_mul_d_8(sp_digit* r, const sp_digit* a, sp_digit b)
     );
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_USE_UDIV
+#endif /* CI_SP_SMALL */
+#ifdef CI_SP_USE_UDIV
 /* Divide the double width number (d1|d0) by the divisor. (d1|d0 / div)
  *
  * d1   The high order half of the number to divide.
@@ -40016,17 +40016,17 @@ static void sp_256_mul_d_8(sp_digit* r, const sp_digit* a, sp_digit b)
  *
  * Note that this is an approximate div. It may give an answer 1 larger.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static sp_digit div_256_word_8(sp_digit d1_p, sp_digit d0_p, sp_digit div_p)
 #else
 SP_NOINLINE static sp_digit div_256_word_8(sp_digit d1, sp_digit d0, sp_digit div)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit d1 __asm__ ("r0") = (sp_digit)d1_p;
     register sp_digit d0 __asm__ ("r1") = (sp_digit)d0_p;
     register sp_digit div __asm__ ("r2") = (sp_digit)div_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LSR	r8, %[div], #16\n\t"
@@ -40081,17 +40081,17 @@ SP_NOINLINE static sp_digit div_256_word_8(sp_digit d1, sp_digit d0, sp_digit di
  *
  * Note that this is an approximate div. It may give an answer 1 larger.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static sp_digit div_256_word_8(sp_digit d1_p, sp_digit d0_p, sp_digit div_p)
 #else
 SP_NOINLINE static sp_digit div_256_word_8(sp_digit d1, sp_digit d0, sp_digit div)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit d1 __asm__ ("r0") = (sp_digit)d1_p;
     register sp_digit d0 __asm__ ("r1") = (sp_digit)d0_p;
     register sp_digit div __asm__ ("r2") = (sp_digit)div_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LSR	r5, %[div], #1\n\t"
@@ -40162,7 +40162,7 @@ SP_NOINLINE static sp_digit div_256_word_8(sp_digit d1, sp_digit d0, sp_digit di
  */
 static void sp_256_mask_8(sp_digit* r, const sp_digit* a, sp_digit m)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     int i;
 
     for (i=0; i<8; i++) {
@@ -40249,8 +40249,8 @@ static void sp_256_mont_mul_order_8(sp_digit* r, const sp_digit* a, const sp_dig
     sp_256_mont_reduce_order_8(r, p256_order, p256_mp_order);
 }
 
-#if defined(HAVE_ECC_SIGN) || (defined(HAVE_ECC_VERIFY) && defined(WOLFSSL_SP_SMALL))
-#ifdef WOLFSSL_SP_SMALL
+#if defined(HAVE_ECC_SIGN) || (defined(HAVE_ECC_VERIFY) && defined(CI_SP_SMALL))
+#ifdef CI_SP_SMALL
 /* Order-2 for the P256 curve. */
 static const uint32_t p256_order_minus_2[8] = {
     0xfc63254fU,0xf3b9cac2U,0xa7179e84U,0xbce6faadU,0xffffffffU,0xffffffffU,
@@ -40261,7 +40261,7 @@ static const uint32_t p256_order_minus_2[8] = {
 static const sp_int_digit p256_order_low[4] = {
     0xfc63254fU,0xf3b9cac2U,0xa7179e84U,0xbce6faadU
 };
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 
 /* Square number mod the order of P256 curve. (r = a * a mod order)
  *
@@ -40274,7 +40274,7 @@ static void sp_256_mont_sqr_order_8(sp_digit* r, const sp_digit* a)
     sp_256_mont_reduce_order_8(r, p256_order, p256_mp_order);
 }
 
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
 /* Square number mod the order of P256 curve a number of times.
  * (r = a ^ n mod order)
  *
@@ -40290,7 +40290,7 @@ static void sp_256_mont_sqr_n_order_8(sp_digit* r, const sp_digit* a, int n)
         sp_256_mont_sqr_order_8(r, r);
     }
 }
-#endif /* !WOLFSSL_SP_SMALL */
+#endif /* !CI_SP_SMALL */
 
 /* Invert the number, in Montgomery form, modulo the order of the P256 curve.
  * (r = 1 / a mod order)
@@ -40300,7 +40300,7 @@ static void sp_256_mont_sqr_n_order_8(sp_digit* r, const sp_digit* a, int n)
  * td  Temporary data.
  */
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_256_mont_inv_order_8_ctx {
     int state;
     int i;
@@ -40338,12 +40338,12 @@ static int sp_256_mont_inv_order_8_nb(sp_ecc_ctx_t* sp_ctx, sp_digit* r, const s
     }
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 
 static void sp_256_mont_inv_order_8(sp_digit* r, const sp_digit* a,
         sp_digit* td)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     sp_digit* t = td;
     int i;
 
@@ -40434,10 +40434,10 @@ static void sp_256_mont_inv_order_8(sp_digit* r, const sp_digit* a,
     sp_256_mont_sqr_n_order_8(t2, t2, 4);
     /* r = a^ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc63254f */
     sp_256_mont_mul_order_8(r, t2, t3);
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 }
 
-#endif /* HAVE_ECC_SIGN || (HAVE_ECC_VERIFY && WOLFSSL_SP_SMALL) */
+#endif /* HAVE_ECC_SIGN || (HAVE_ECC_VERIFY && CI_SP_SMALL) */
 #endif /* HAVE_ECC_SIGN | HAVE_ECC_VERIFY */
 #ifdef HAVE_ECC_SIGN
 #ifndef SP_ECC_MAX_SIG_GEN
@@ -40515,7 +40515,7 @@ static int sp_256_calc_s_8(sp_digit* s, const sp_digit* r, sp_digit* k,
 int sp_ecc_sign_256(const byte* hash, word32 hashLen, WC_RNG* rng,
     const mp_int* priv, mp_int* rm, mp_int* sm, mp_int* km, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* e = NULL;
     sp_point_256* point = NULL;
 #else
@@ -40533,7 +40533,7 @@ int sp_ecc_sign_256(const byte* hash, word32 hashLen, WC_RNG* rng,
 
     (void)heap;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         point = (sp_point_256*)XMALLOC(sizeof(sp_point_256), heap,
                                              DYNAMIC_TYPE_ECC);
@@ -40596,7 +40596,7 @@ int sp_ecc_sign_256(const byte* hash, word32 hashLen, WC_RNG* rng,
                 }
             }
         }
-#ifdef WOLFSSL_ECDSA_SET_K_ONE_LOOP
+#ifdef CI_ECDSA_SET_K_ONE_LOOP
         i = 1;
 #endif
     }
@@ -40612,21 +40612,21 @@ int sp_ecc_sign_256(const byte* hash, word32 hashLen, WC_RNG* rng,
         err = sp_256_to_mp(s, sm);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (e != NULL)
 #endif
     {
         ForceZero(e, sizeof(sp_digit) * 7 * 2 * 8);
-    #ifdef WOLFSSL_SP_SMALL_STACK
+    #ifdef CI_SP_SMALL_STACK
         XFREE(e, heap, DYNAMIC_TYPE_ECC);
     #endif
     }
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (point != NULL)
 #endif
     {
         ForceZero(point, sizeof(sp_point_256));
-    #ifdef WOLFSSL_SP_SMALL_STACK
+    #ifdef CI_SP_SMALL_STACK
         XFREE(point, heap, DYNAMIC_TYPE_ECC);
     #endif
     }
@@ -40634,7 +40634,7 @@ int sp_ecc_sign_256(const byte* hash, word32 hashLen, WC_RNG* rng,
     return err;
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_ecc_sign_256_ctx {
     int state;
     union {
@@ -40762,7 +40762,7 @@ int sp_ecc_sign_256_nb(sp_ecc_ctx_t* sp_ctx, const byte* hash, word32 hashLen, W
             ctx->state = 10;
             break;
         }
-    #ifdef WOLFSSL_ECDSA_SET_K_ONE_LOOP
+    #ifdef CI_ECDSA_SET_K_ONE_LOOP
         ctx->i = 1;
     #endif
 
@@ -40795,28 +40795,28 @@ int sp_ecc_sign_256_nb(sp_ecc_ctx_t* sp_ctx, const byte* hash, word32 hashLen, W
 
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 #endif /* HAVE_ECC_SIGN */
 
-#ifndef WOLFSSL_SP_SMALL
-#ifdef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
+#ifdef CI_SP_SMALL
 /* Sub b from a into r. (r = a - b)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_256_sub_8(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_256_sub_8(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r11, #0x0\n\t"
@@ -40859,17 +40859,17 @@ static sp_digit sp_256_sub_8(sp_digit* r, const sp_digit* a, const sp_digit* b)
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_256_sub_8(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_256_sub_8(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a]!, {r3, r4, r5, r6}\n\t"
@@ -40894,17 +40894,17 @@ static sp_digit sp_256_sub_8(sp_digit* r, const sp_digit* a, const sp_digit* b)
     return (uint32_t)(size_t)r;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#endif /* CI_SP_SMALL */
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_256_rshift1_8(sp_digit* r_p, const sp_digit* a_p)
 #else
 static void sp_256_rshift1_8(sp_digit* r, const sp_digit* a)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r10, #0x0\n\t"
@@ -40945,17 +40945,17 @@ static void sp_256_rshift1_8(sp_digit* r, const sp_digit* a)
  * a  Number to divide.
  * m  Modulus.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_256_div2_mod_8(sp_digit* r_p, const sp_digit* a_p, const sp_digit* m_p)
 #else
 static void sp_256_div2_mod_8(sp_digit* r, const sp_digit* a, const sp_digit* m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* m __asm__ ("r2") = (const sp_digit*)m_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r12, #0x0\n\t"
@@ -41031,15 +41031,15 @@ static void sp_256_div2_mod_8(sp_digit* r, const sp_digit* a, const sp_digit* m)
     );
 }
 
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static int sp_256_num_bits_8(const sp_digit* a_p)
 #else
 static int sp_256_num_bits_8(const sp_digit* a)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register const sp_digit* a __asm__ ("r0") = (const sp_digit*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDR	r1, [%[a], #28]\n\t"
@@ -41317,7 +41317,7 @@ static int sp_256_mod_inv_8(sp_digit* r, const sp_digit* a, const sp_digit* m)
     return MP_OKAY;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 
 /* Add point p1 into point p2. Handles p1 == p2 and result at infinity.
  *
@@ -41364,17 +41364,17 @@ static int sp_256_calc_vfy_point_8(sp_point_256* p1, sp_point_256* p2,
 {
     int err;
 
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
     err = sp_256_mod_inv_8(s, s, p256_order);
     if (err == MP_OKAY)
-#endif /* !WOLFSSL_SP_SMALL */
+#endif /* !CI_SP_SMALL */
     {
         sp_256_mul_8(s, s, p256_norm_order);
         err = sp_256_mod_8(s, s, p256_order);
     }
     if (err == MP_OKAY) {
         sp_256_norm_8(s);
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
         {
             sp_256_mont_inv_order_8(s, s, tmp);
             sp_256_mont_mul_order_8(u1, u1, s);
@@ -41385,7 +41385,7 @@ static int sp_256_calc_vfy_point_8(sp_point_256* p1, sp_point_256* p2,
             sp_256_mont_mul_order_8(u1, u1, s);
             sp_256_mont_mul_order_8(u2, u2, s);
         }
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
         {
             err = sp_256_ecc_mulmod_base_8(p1, u1, 0, 0, heap);
         }
@@ -41431,7 +41431,7 @@ int sp_ecc_verify_256(const byte* hash, word32 hashLen, const mp_int* pX,
     const mp_int* pY, const mp_int* pZ, const mp_int* rm, const mp_int* sm,
     int* res, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* u1 = NULL;
     sp_point_256* p1 = NULL;
 #else
@@ -41446,7 +41446,7 @@ int sp_ecc_verify_256(const byte* hash, word32 hashLen, const mp_int* pX,
     sp_int32 c = 0;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         p1 = (sp_point_256*)XMALLOC(sizeof(sp_point_256) * 2, heap,
                                              DYNAMIC_TYPE_ECC);
@@ -41517,7 +41517,7 @@ int sp_ecc_verify_256(const byte* hash, word32 hashLen, const mp_int* pX,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (u1 != NULL)
         XFREE(u1, heap, DYNAMIC_TYPE_ECC);
     if (p1 != NULL)
@@ -41527,7 +41527,7 @@ int sp_ecc_verify_256(const byte* hash, word32 hashLen, const mp_int* pX,
     return err;
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_ecc_verify_256_ctx {
     int state;
     union {
@@ -41675,7 +41675,7 @@ int sp_ecc_verify_256_nb(sp_ecc_ctx_t* sp_ctx, const byte* hash,
 
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 #endif /* HAVE_ECC_VERIFY */
 
 #ifdef HAVE_ECC_CHECK_KEY
@@ -41689,7 +41689,7 @@ int sp_ecc_verify_256_nb(sp_ecc_ctx_t* sp_ctx, const byte* hash,
 static int sp_256_ecc_is_point_8(const sp_point_256* point,
     void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* t1 = NULL;
 #else
     sp_digit t1[8 * 4];
@@ -41697,7 +41697,7 @@ static int sp_256_ecc_is_point_8(const sp_point_256* point,
     sp_digit* t2 = NULL;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t1 = (sp_digit*)XMALLOC(sizeof(sp_digit) * 8 * 4, heap, DYNAMIC_TYPE_ECC);
     if (t1 == NULL)
         err = MEMORY_E;
@@ -41727,7 +41727,7 @@ static int sp_256_ecc_is_point_8(const sp_point_256* point,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t1 != NULL)
         XFREE(t1, heap, DYNAMIC_TYPE_ECC);
 #endif
@@ -41744,7 +41744,7 @@ static int sp_256_ecc_is_point_8(const sp_point_256* point,
  */
 int sp_ecc_is_point_256(const mp_int* pX, const mp_int* pY)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_256* pub = NULL;
 #else
     sp_point_256 pub[1];
@@ -41752,7 +41752,7 @@ int sp_ecc_is_point_256(const mp_int* pX, const mp_int* pY)
     const byte one[1] = { 1 };
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     pub = (sp_point_256*)XMALLOC(sizeof(sp_point_256), NULL,
                                        DYNAMIC_TYPE_ECC);
     if (pub == NULL)
@@ -41767,7 +41767,7 @@ int sp_ecc_is_point_256(const mp_int* pX, const mp_int* pY)
         err = sp_256_ecc_is_point_8(pub, NULL);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (pub != NULL)
         XFREE(pub, NULL, DYNAMIC_TYPE_ECC);
 #endif
@@ -41789,7 +41789,7 @@ int sp_ecc_is_point_256(const mp_int* pX, const mp_int* pY)
 int sp_ecc_check_key_256(const mp_int* pX, const mp_int* pY,
     const mp_int* privm, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* priv = NULL;
     sp_point_256* pub = NULL;
 #else
@@ -41810,7 +41810,7 @@ int sp_ecc_check_key_256(const mp_int* pX, const mp_int* pY,
         err = ECC_OUT_OF_RANGE_E;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         pub = (sp_point_256*)XMALLOC(sizeof(sp_point_256) * 2, heap,
                                            DYNAMIC_TYPE_ECC);
@@ -41876,7 +41876,7 @@ int sp_ecc_check_key_256(const mp_int* pX, const mp_int* pY,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (pub != NULL)
         XFREE(pub, heap, DYNAMIC_TYPE_ECC);
     if (priv != NULL)
@@ -41886,7 +41886,7 @@ int sp_ecc_check_key_256(const mp_int* pX, const mp_int* pY,
     return err;
 }
 #endif
-#ifdef WOLFSSL_PUBLIC_ECC_ADD_DBL
+#ifdef CI_PUBLIC_ECC_ADD_DBL
 /* Add two projective EC points together.
  * (pX, pY, pZ) + (qX, qY, qZ) = (rX, rY, rZ)
  *
@@ -41905,7 +41905,7 @@ int sp_ecc_proj_add_point_256(mp_int* pX, mp_int* pY, mp_int* pZ,
                               mp_int* qX, mp_int* qY, mp_int* qZ,
                               mp_int* rX, mp_int* rY, mp_int* rZ)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* tmp = NULL;
     sp_point_256* p = NULL;
 #else
@@ -41915,7 +41915,7 @@ int sp_ecc_proj_add_point_256(mp_int* pX, mp_int* pY, mp_int* pZ,
     sp_point_256* q = NULL;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         p = (sp_point_256*)XMALLOC(sizeof(sp_point_256) * 2, NULL,
                                          DYNAMIC_TYPE_ECC);
@@ -41958,7 +41958,7 @@ int sp_ecc_proj_add_point_256(mp_int* pX, mp_int* pY, mp_int* pZ,
         err = sp_256_to_mp(p->z, rZ);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (tmp != NULL)
         XFREE(tmp, NULL, DYNAMIC_TYPE_ECC);
     if (p != NULL)
@@ -41982,7 +41982,7 @@ int sp_ecc_proj_add_point_256(mp_int* pX, mp_int* pY, mp_int* pZ,
 int sp_ecc_proj_dbl_point_256(mp_int* pX, mp_int* pY, mp_int* pZ,
                               mp_int* rX, mp_int* rY, mp_int* rZ)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* tmp = NULL;
     sp_point_256* p = NULL;
 #else
@@ -41991,7 +41991,7 @@ int sp_ecc_proj_dbl_point_256(mp_int* pX, mp_int* pY, mp_int* pZ,
 #endif
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         p = (sp_point_256*)XMALLOC(sizeof(sp_point_256), NULL,
                                          DYNAMIC_TYPE_ECC);
@@ -42026,7 +42026,7 @@ int sp_ecc_proj_dbl_point_256(mp_int* pX, mp_int* pY, mp_int* pZ,
         err = sp_256_to_mp(p->z, rZ);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (tmp != NULL)
         XFREE(tmp, NULL, DYNAMIC_TYPE_ECC);
     if (p != NULL)
@@ -42046,7 +42046,7 @@ int sp_ecc_proj_dbl_point_256(mp_int* pX, mp_int* pY, mp_int* pZ,
  */
 int sp_ecc_map_256(mp_int* pX, mp_int* pY, mp_int* pZ)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* tmp = NULL;
     sp_point_256* p = NULL;
 #else
@@ -42056,7 +42056,7 @@ int sp_ecc_map_256(mp_int* pX, mp_int* pY, mp_int* pZ)
     int err = MP_OKAY;
 
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         p = (sp_point_256*)XMALLOC(sizeof(sp_point_256), NULL,
                                          DYNAMIC_TYPE_ECC);
@@ -42090,7 +42090,7 @@ int sp_ecc_map_256(mp_int* pX, mp_int* pY, mp_int* pZ)
         err = sp_256_to_mp(p->z, pZ);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (tmp != NULL)
         XFREE(tmp, NULL, DYNAMIC_TYPE_ECC);
     if (p != NULL)
@@ -42099,7 +42099,7 @@ int sp_ecc_map_256(mp_int* pX, mp_int* pY, mp_int* pZ)
 
     return err;
 }
-#endif /* WOLFSSL_PUBLIC_ECC_ADD_DBL */
+#endif /* CI_PUBLIC_ECC_ADD_DBL */
 #ifdef HAVE_COMP_KEY
 /* Find the square root of a number mod the prime of the curve.
  *
@@ -42108,7 +42108,7 @@ int sp_ecc_map_256(mp_int* pX, mp_int* pY, mp_int* pZ)
  */
 static int sp_256_mont_sqrt_8(sp_digit* y)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* t1 = NULL;
 #else
     sp_digit t1[4 * 8];
@@ -42116,7 +42116,7 @@ static int sp_256_mont_sqrt_8(sp_digit* y)
     sp_digit* t2 = NULL;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t1 = (sp_digit*)XMALLOC(sizeof(sp_digit) * 4 * 8, NULL, DYNAMIC_TYPE_ECC);
     if (t1 == NULL) {
         err = MEMORY_E;
@@ -42159,7 +42159,7 @@ static int sp_256_mont_sqrt_8(sp_digit* y)
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t1 != NULL)
         XFREE(t1, NULL, DYNAMIC_TYPE_ECC);
 #endif
@@ -42177,7 +42177,7 @@ static int sp_256_mont_sqrt_8(sp_digit* y)
  */
 int sp_ecc_uncompress_256(mp_int* xm, int odd, mp_int* ym)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* x = NULL;
 #else
     sp_digit x[4 * 8];
@@ -42185,7 +42185,7 @@ int sp_ecc_uncompress_256(mp_int* xm, int odd, mp_int* ym)
     sp_digit* y = NULL;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     x = (sp_digit*)XMALLOC(sizeof(sp_digit) * 4 * 8, NULL, DYNAMIC_TYPE_ECC);
     if (x == NULL)
         err = MEMORY_E;
@@ -42225,7 +42225,7 @@ int sp_ecc_uncompress_256(mp_int* xm, int odd, mp_int* ym)
         err = sp_256_to_mp(y, ym);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (x != NULL)
         XFREE(x, NULL, DYNAMIC_TYPE_ECC);
 #endif
@@ -42233,8 +42233,8 @@ int sp_ecc_uncompress_256(mp_int* xm, int odd, mp_int* ym)
     return err;
 }
 #endif
-#endif /* !WOLFSSL_SP_NO_256 */
-#ifdef WOLFSSL_SP_384
+#endif /* !CI_SP_NO_256 */
+#ifdef CI_SP_384
 
 /* Point structure to use. */
 typedef struct sp_point_384 {
@@ -42260,7 +42260,7 @@ static const sp_digit p384_norm_mod[12] = {
 };
 /* The Montgomery multiplier for modulus of the curve P384. */
 static sp_digit p384_mp_mod = 0x00000001;
-#if defined(WOLFSSL_VALIDATE_ECC_KEYGEN) || defined(HAVE_ECC_SIGN) || \
+#if defined(CI_VALIDATE_ECC_KEYGEN) || defined(HAVE_ECC_SIGN) || \
                                             defined(HAVE_ECC_VERIFY)
 /* The order of the curve P384. */
 static const sp_digit p384_order[12] = {
@@ -42320,24 +42320,24 @@ static const sp_digit p384_b[12] = {
 };
 #endif
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /* Multiply a and b into r. (r = a * b)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_384_mul_12(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static void sp_384_mul_12(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x60\n\t"
@@ -42453,17 +42453,17 @@ static void sp_384_mul_12(sp_digit* r, const sp_digit* a, const sp_digit* b)
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_384_mul_12(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static void sp_384_mul_12(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x30\n\t"
@@ -43474,23 +43474,23 @@ static void sp_384_mul_12(sp_digit* r, const sp_digit* a, const sp_digit* b)
     );
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_SMALL
+#endif /* CI_SP_SMALL */
+#ifdef CI_SP_SMALL
 /* Square a and put result in r. (r = a * a)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_384_sqr_12(sp_digit* r_p, const sp_digit* a_p)
 #else
 static void sp_384_sqr_12(sp_digit* r, const sp_digit* a)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x60\n\t"
@@ -43599,16 +43599,16 @@ static void sp_384_sqr_12(sp_digit* r, const sp_digit* a)
  * r  A single precision integer.
  * a  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_384_sqr_12(sp_digit* r_p, const sp_digit* a_p)
 #else
 static void sp_384_sqr_12(sp_digit* r, const sp_digit* a)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x30\n\t"
@@ -44294,25 +44294,25 @@ static void sp_384_sqr_12(sp_digit* r, const sp_digit* a)
     );
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_SMALL
+#endif /* CI_SP_SMALL */
+#ifdef CI_SP_SMALL
 /* Add b to a into r. (r = a + b)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_384_add_12(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_384_add_12(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r3, #0x0\n\t"
@@ -44356,17 +44356,17 @@ static sp_digit sp_384_add_12(sp_digit* r, const sp_digit* a, const sp_digit* b)
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_384_add_12(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_384_add_12(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a]!, {r3, r4, r5, r6}\n\t"
@@ -44399,7 +44399,7 @@ static sp_digit sp_384_add_12(sp_digit* r, const sp_digit* a, const sp_digit* b)
     return (uint32_t)(size_t)r;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 /* Multiply a number by Montgomery normalizer mod modulus (prime).
  *
  * r  The resulting Montgomery form number.
@@ -44409,7 +44409,7 @@ static sp_digit sp_384_add_12(sp_digit* r, const sp_digit* a, const sp_digit* b)
  */
 static int sp_384_mod_mul_norm_12(sp_digit* r, const sp_digit* a, const sp_digit* m)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     int64_t* t = NULL;
 #else
     int64_t t[12];
@@ -44419,7 +44419,7 @@ static int sp_384_mod_mul_norm_12(sp_digit* r, const sp_digit* a, const sp_digit
 
     (void)m;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t = (int64_t*)XMALLOC(sizeof(int64_t) * 12, NULL, DYNAMIC_TYPE_ECC);
     if (t == NULL) {
         err = MEMORY_E;
@@ -44494,7 +44494,7 @@ static int sp_384_mod_mul_norm_12(sp_digit* r, const sp_digit* a, const sp_digit
         r[11] = t[11];
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, NULL, DYNAMIC_TYPE_ECC);
 #endif
@@ -44697,7 +44697,7 @@ static int sp_384_point_to_ecc_point_12(const sp_point_384* p, ecc_point* pm)
     return err;
 }
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /* Conditionally subtract b from a using the mask m.
  * m is -1 to subtract and 0 when not copying.
  *
@@ -44706,18 +44706,18 @@ static int sp_384_point_to_ecc_point_12(const sp_point_384* p, ecc_point* pm)
  * b  A single precision number to subtract.
  * m  Mask value to apply.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_384_cond_sub_12(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p, sp_digit m_p)
 #else
 static sp_digit sp_384_cond_sub_12(sp_digit* r, const sp_digit* a, const sp_digit* b, sp_digit m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
     register sp_digit m __asm__ ("r3") = (sp_digit)m_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r8, #0x0\n\t"
@@ -44762,18 +44762,18 @@ static sp_digit sp_384_cond_sub_12(sp_digit* r, const sp_digit* a, const sp_digi
  * b  A single precision number to subtract.
  * m  Mask value to apply.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_384_cond_sub_12(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p, sp_digit m_p)
 #else
 static sp_digit sp_384_cond_sub_12(sp_digit* r, const sp_digit* a, const sp_digit* b, sp_digit m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
     register sp_digit m __asm__ ("r3") = (sp_digit)m_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r5, #0x0\n\t"
@@ -44827,27 +44827,27 @@ static sp_digit sp_384_cond_sub_12(sp_digit* r, const sp_digit* a, const sp_digi
     return (uint32_t)(size_t)r;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 #define sp_384_mont_reduce_order_12   sp_384_mont_reduce_12
 
-#ifdef WOLFSSL_SP_NO_UMAAL
+#ifdef CI_SP_NO_UMAAL
 /* Reduce the number back to 384 bits using Montgomery reduction.
  *
  * a   A single precision number to reduce in place.
  * m   The single precision number representing the modulus.
  * mp  The digit representing the negative inverse of m mod 2^n.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_384_mont_reduce_12(sp_digit* a_p, const sp_digit* m_p, sp_digit mp_p)
 #else
 SP_NOINLINE static void sp_384_mont_reduce_12(sp_digit* a, const sp_digit* m, sp_digit mp)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* m __asm__ ("r1") = (const sp_digit*)m_p;
     register sp_digit mp __asm__ ("r2") = (sp_digit)mp_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDR	lr, [%[m]]\n\t"
@@ -44988,17 +44988,17 @@ SP_NOINLINE static void sp_384_mont_reduce_12(sp_digit* a, const sp_digit* m, sp
  * m   The single precision number representing the modulus.
  * mp  The digit representing the negative inverse of m mod 2^n.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_384_mont_reduce_12(sp_digit* a_p, const sp_digit* m_p, sp_digit mp_p)
 #else
 SP_NOINLINE static void sp_384_mont_reduce_12(sp_digit* a, const sp_digit* m, sp_digit mp)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* m __asm__ ("r1") = (const sp_digit*)m_p;
     register sp_digit mp __asm__ ("r2") = (sp_digit)mp_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         /* i = 0 */
@@ -45133,7 +45133,7 @@ SP_NOINLINE static void sp_384_mont_sqr_12(sp_digit* r, const sp_digit* a,
     sp_384_mont_reduce_12(r, m, mp);
 }
 
-#if !defined(WOLFSSL_SP_SMALL) || defined(HAVE_COMP_KEY)
+#if !defined(CI_SP_SMALL) || defined(HAVE_COMP_KEY)
 /* Square the Montgomery form number a number of times. (r = a ^ n mod m)
  *
  * r   Result of squaring.
@@ -45151,14 +45151,14 @@ SP_NOINLINE static void sp_384_mont_sqr_n_12(sp_digit* r,
     }
 }
 
-#endif /* !WOLFSSL_SP_SMALL || HAVE_COMP_KEY */
-#ifdef WOLFSSL_SP_SMALL
+#endif /* !CI_SP_SMALL || HAVE_COMP_KEY */
+#ifdef CI_SP_SMALL
 /* Mod-2 for the P384 curve. */
 static const uint32_t p384_mod_minus_2[12] = {
     0xfffffffdU,0x00000000U,0x00000000U,0xffffffffU,0xfffffffeU,0xffffffffU,
     0xffffffffU,0xffffffffU,0xffffffffU,0xffffffffU,0xffffffffU,0xffffffffU
 };
-#endif /* !WOLFSSL_SP_SMALL */
+#endif /* !CI_SP_SMALL */
 
 /* Invert the number, in Montgomery form, modulo the modulus (prime) of the
  * P384 curve. (r = 1 / a mod m)
@@ -45169,7 +45169,7 @@ static const uint32_t p384_mod_minus_2[12] = {
  */
 static void sp_384_mont_inv_12(sp_digit* r, const sp_digit* a, sp_digit* td)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     sp_digit* t = td;
     int i;
 
@@ -45242,7 +45242,7 @@ static void sp_384_mont_inv_12(sp_digit* r, const sp_digit* a, sp_digit* td)
     /* 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000fffffffd */
     sp_384_mont_mul_12(r, r, t1, p384_mod, p384_mp_mod);
 
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 }
 
 /* Compare a with b in constant time.
@@ -45252,23 +45252,23 @@ static void sp_384_mont_inv_12(sp_digit* r, const sp_digit* a, sp_digit* td)
  * return -ve, 0 or +ve if a is less than, equal to or greater than b
  * respectively.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_int32 sp_384_cmp_12(const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_int32 sp_384_cmp_12(const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register const sp_digit* a __asm__ ("r0") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r1") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r2, #0xffffffff\n\t"
         "MOV	r8, #0x1\n\t"
         "MOV	r7, #0x0\n\t"
         "MOV	r3, #0xffffffff\n\t"
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
         "MOV	r6, #0x2c\n\t"
         "\n"
 #if defined(__IAR_SYSTEMS_ICC__) && (__VER__ < 9000000)
@@ -45424,7 +45424,7 @@ static sp_int32 sp_384_cmp_12(const sp_digit* a, const sp_digit* b)
         "IT	ne\n\t"
         "movne	r3, r7\n\t"
         "EOR	r2, r2, r3\n\t"
-#endif /*WOLFSSL_SP_SMALL */
+#endif /*CI_SP_SMALL */
         "MOV	%[a], r2\n\t"
         : [a] "+r" (a), [b] "+r" (b)
         :
@@ -45486,18 +45486,18 @@ static void sp_384_map_12(sp_point_384* r, const sp_point_384* p,
  * b   Second number to add in Montgomery form.
  * m   Modulus (prime).
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_384_mont_add_12(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p, const sp_digit* m_p)
 #else
 SP_NOINLINE static void sp_384_mont_add_12(sp_digit* r, const sp_digit* a, const sp_digit* b, const sp_digit* m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
     register const sp_digit* m __asm__ ("r3") = (const sp_digit*)m_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     sp_digit o;
 
@@ -45511,17 +45511,17 @@ SP_NOINLINE static void sp_384_mont_add_12(sp_digit* r, const sp_digit* a, const
  * a   Number to double in Montgomery form.
  * m   Modulus (prime).
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_384_mont_dbl_12(sp_digit* r_p, const sp_digit* a_p, const sp_digit* m_p)
 #else
 SP_NOINLINE static void sp_384_mont_dbl_12(sp_digit* r, const sp_digit* a, const sp_digit* m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* m __asm__ ("r2") = (const sp_digit*)m_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     sp_digit o;
 
@@ -45535,17 +45535,17 @@ SP_NOINLINE static void sp_384_mont_dbl_12(sp_digit* r, const sp_digit* a, const
  * a   Number to triple in Montgomery form.
  * m   Modulus (prime).
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_384_mont_tpl_12(sp_digit* r_p, const sp_digit* a_p, const sp_digit* m_p)
 #else
 SP_NOINLINE static void sp_384_mont_tpl_12(sp_digit* r, const sp_digit* a, const sp_digit* m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* m __asm__ ("r2") = (const sp_digit*)m_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     sp_digit o;
 
@@ -45555,24 +45555,24 @@ SP_NOINLINE static void sp_384_mont_tpl_12(sp_digit* r, const sp_digit* a, const
     sp_384_cond_sub_12(r, r, m, 0 - o);
 }
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /* Sub b from a into r. (r = a - b)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_384_sub_12(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_384_sub_12(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r11, #0x0\n\t"
@@ -45615,17 +45615,17 @@ static sp_digit sp_384_sub_12(sp_digit* r, const sp_digit* a, const sp_digit* b)
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_384_sub_12(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_384_sub_12(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a]!, {r3, r4, r5, r6}\n\t"
@@ -45657,8 +45657,8 @@ static sp_digit sp_384_sub_12(sp_digit* r, const sp_digit* a, const sp_digit* b)
     return (uint32_t)(size_t)r;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_SMALL
+#endif /* CI_SP_SMALL */
+#ifdef CI_SP_SMALL
 /* Conditionally add a and b using the mask m.
  * m is -1 to add and 0 when not.
  *
@@ -45667,18 +45667,18 @@ static sp_digit sp_384_sub_12(sp_digit* r, const sp_digit* a, const sp_digit* b)
  * b  A single precision number to add.
  * m  Mask value to apply.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_384_cond_add_12(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p, sp_digit m_p)
 #else
 static sp_digit sp_384_cond_add_12(sp_digit* r, const sp_digit* a, const sp_digit* b, sp_digit m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
     register sp_digit m __asm__ ("r3") = (sp_digit)m_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r5, #0x0\n\t"
@@ -45723,18 +45723,18 @@ static sp_digit sp_384_cond_add_12(sp_digit* r, const sp_digit* a, const sp_digi
  * b  A single precision number to add.
  * m  Mask value to apply.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_384_cond_add_12(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p, sp_digit m_p)
 #else
 static sp_digit sp_384_cond_add_12(sp_digit* r, const sp_digit* a, const sp_digit* b, sp_digit m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
     register sp_digit m __asm__ ("r3") = (sp_digit)m_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r10, #0x0\n\t"
@@ -45788,7 +45788,7 @@ static sp_digit sp_384_cond_add_12(sp_digit* r, const sp_digit* a, const sp_digi
     return (uint32_t)(size_t)r;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 /* Subtract two Montgomery form numbers (r = a - b % m).
  *
  * r   Result of subtration.
@@ -45796,18 +45796,18 @@ static sp_digit sp_384_cond_add_12(sp_digit* r, const sp_digit* a, const sp_digi
  * b   Number to subtract with in Montgomery form.
  * m   Modulus (prime).
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_384_mont_sub_12(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p, const sp_digit* m_p)
 #else
 SP_NOINLINE static void sp_384_mont_sub_12(sp_digit* r, const sp_digit* a, const sp_digit* b, const sp_digit* m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
     register const sp_digit* m __asm__ ("r3") = (const sp_digit*)m_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     sp_digit o;
 
@@ -45815,19 +45815,19 @@ SP_NOINLINE static void sp_384_mont_sub_12(sp_digit* r, const sp_digit* a, const
     sp_384_cond_add_12(r, r, m, o);
 }
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 #else
-#endif /* WOLFSSL_SP_SMALL */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#endif /* CI_SP_SMALL */
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_384_rshift1_12(sp_digit* r_p, const sp_digit* a_p)
 #else
 static void sp_384_rshift1_12(sp_digit* r, const sp_digit* a)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a], {r2, r3}\n\t"
@@ -45958,7 +45958,7 @@ static void sp_384_proj_point_dbl_12(sp_point_384* r, const sp_point_384* p,
     sp_384_mont_sub_12(y, y, t2, p384_mod);
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_384_proj_point_dbl_12_ctx {
     int state;
     sp_digit* t1;
@@ -46098,7 +46098,7 @@ static int sp_384_proj_point_dbl_12_nb(sp_ecc_ctx_t* sp_ctx, sp_point_384* r,
 
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 /* Compare two numbers to determine if they are equal.
  * Constant time implementation.
  *
@@ -46213,7 +46213,7 @@ static void sp_384_proj_point_add_12(sp_point_384* r,
     }
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_384_proj_point_add_12_ctx {
     int state;
     sp_384_proj_point_dbl_12_ctx dbl_ctx;
@@ -46415,7 +46415,7 @@ static int sp_384_proj_point_add_12_nb(sp_ecc_ctx_t* sp_ctx, sp_point_384* r,
     }
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 
 #ifndef WC_NO_CACHE_RESISTANT
 /* Touch each possible point that could be being copied.
@@ -46527,7 +46527,7 @@ static void sp_384_get_point_16_12(sp_point_384* r, const sp_point_384* table,
 static int sp_384_ecc_mulmod_fast_12(sp_point_384* r, const sp_point_384* g, const sp_digit* k,
         int map, int ct, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_384* t = NULL;
     sp_digit* tmp = NULL;
 #else
@@ -46536,7 +46536,7 @@ static int sp_384_ecc_mulmod_fast_12(sp_point_384* r, const sp_point_384* g, con
 #endif
     sp_point_384* rt = NULL;
 #ifndef WC_NO_CACHE_RESISTANT
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_384* p = NULL;
 #else
     sp_point_384 p[1];
@@ -46552,7 +46552,7 @@ static int sp_384_ecc_mulmod_fast_12(sp_point_384* r, const sp_point_384* g, con
     (void)ct;
     (void)heap;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t = (sp_point_384*)XMALLOC(sizeof(sp_point_384) * (16 + 1),
         heap, DYNAMIC_TYPE_ECC);
     if (t == NULL)
@@ -46663,32 +46663,32 @@ static int sp_384_ecc_mulmod_fast_12(sp_point_384* r, const sp_point_384* g, con
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (tmp != NULL)
 #endif
     {
         ForceZero(tmp, sizeof(sp_digit) * 2 * 12 * 6);
-    #ifdef WOLFSSL_SP_SMALL_STACK
+    #ifdef CI_SP_SMALL_STACK
         XFREE(tmp, heap, DYNAMIC_TYPE_ECC);
     #endif
     }
 #ifndef WC_NO_CACHE_RESISTANT
-    #ifdef WOLFSSL_SP_SMALL_STACK
+    #ifdef CI_SP_SMALL_STACK
     if (p != NULL)
     #endif
         {
             ForceZero(p, sizeof(sp_point_384));
-        #ifdef WOLFSSL_SP_SMALL_STACK
+        #ifdef CI_SP_SMALL_STACK
             XFREE(p, heap, DYNAMIC_TYPE_ECC);
         #endif
         }
 #endif /* !WC_NO_CACHE_RESISTANT */
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
 #endif
     {
         ForceZero(t, sizeof(sp_point_384) * 17);
-    #ifdef WOLFSSL_SP_SMALL_STACK
+    #ifdef CI_SP_SMALL_STACK
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
     #endif
     }
@@ -46726,7 +46726,7 @@ static void sp_384_proj_point_dbl_n_12(sp_point_384* p, int i,
     /* W = Z^4 */
     sp_384_mont_sqr_12(w, z, p384_mod, p384_mp_mod);
     sp_384_mont_sqr_12(w, w, p384_mod, p384_mp_mod);
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
     while (--n > 0)
 #else
     while (--n >= 0)
@@ -46750,7 +46750,7 @@ static void sp_384_proj_point_dbl_n_12(sp_point_384* p, int i,
         sp_384_mont_mul_12(z, z, y, p384_mod, p384_mp_mod);
         /* t1 = Y^4 */
         sp_384_mont_sqr_12(t1, t1, p384_mod, p384_mp_mod);
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
         if (n != 0)
 #endif
         {
@@ -46761,7 +46761,7 @@ static void sp_384_proj_point_dbl_n_12(sp_point_384* p, int i,
         sp_384_mont_mul_12(y, b, a, p384_mod, p384_mp_mod);
         sp_384_mont_sub_12(y, y, t1, p384_mod);
     }
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
     /* A = 3*(X^2 - W) */
     sp_384_mont_sqr_12(t1, x, p384_mod, p384_mp_mod);
     sp_384_mont_sub_12(t1, t1, w, p384_mod);
@@ -46783,7 +46783,7 @@ static void sp_384_proj_point_dbl_n_12(sp_point_384* p, int i,
     /* y = 2*A*(B - X) - Y^4 */
     sp_384_mont_mul_12(y, b, a, p384_mod, p384_mp_mod);
     sp_384_mont_sub_12(y, y, t1, p384_mod);
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
     /* Y = Y/2 */
     sp_384_mont_div2_12(y, y, p384_mod);
 }
@@ -46900,7 +46900,7 @@ static void sp_384_proj_point_add_qz1_12(sp_point_384* r,
     }
 }
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 #ifdef FP_ECC
 /* Generate the pre-computed table of points for the base point.
  *
@@ -46916,7 +46916,7 @@ static void sp_384_proj_point_add_qz1_12(sp_point_384* r,
 static int sp_384_gen_stripe_table_12(const sp_point_384* a,
         sp_table_entry_384* table, sp_digit* tmp, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_384* t = NULL;
 #else
     sp_point_384 t[3];
@@ -46929,7 +46929,7 @@ static int sp_384_gen_stripe_table_12(const sp_point_384* a,
 
     (void)heap;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t = (sp_point_384*)XMALLOC(sizeof(sp_point_384) * 3, heap,
                                      DYNAMIC_TYPE_ECC);
     if (t == NULL)
@@ -46984,7 +46984,7 @@ static int sp_384_gen_stripe_table_12(const sp_point_384* a,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
 #endif
@@ -47079,7 +47079,7 @@ static int sp_384_ecc_mulmod_stripe_12(sp_point_384* r, const sp_point_384* g,
         const sp_table_entry_384* table, const sp_digit* k, int map,
         int ct, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_384* rt = NULL;
     sp_digit* t = NULL;
 #else
@@ -47099,7 +47099,7 @@ static int sp_384_ecc_mulmod_stripe_12(sp_point_384* r, const sp_point_384* g,
     (void)heap;
 
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     rt = (sp_point_384*)XMALLOC(sizeof(sp_point_384) * 2, heap,
                                       DYNAMIC_TYPE_ECC);
     if (rt == NULL)
@@ -47165,7 +47165,7 @@ static int sp_384_ecc_mulmod_stripe_12(sp_point_384* r, const sp_point_384* g,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
     if (rt != NULL)
@@ -47202,10 +47202,10 @@ static THREAD_LS_T int sp_cache_384_last = -1;
 static THREAD_LS_T int sp_cache_384_inited = 0;
 
 #ifndef HAVE_THREAD_LS
-    #ifndef WOLFSSL_MUTEX_INITIALIZER
+    #ifndef CI_MUTEX_INITIALIZER
     static volatile int initCacheMutex_384 = 0;
     #endif
-    static wolfSSL_Mutex sp_cache_384_lock WOLFSSL_MUTEX_INITIALIZER_CLAUSE(sp_cache_384_lock);
+    static cI_Mutex sp_cache_384_lock CI_MUTEX_INITIALIZER_CLAUSE(sp_cache_384_lock);
 #endif
 
 /* Get the cache entry for the point.
@@ -47287,7 +47287,7 @@ static int sp_384_ecc_mulmod_12(sp_point_384* r, const sp_point_384* g,
 #ifndef FP_ECC
     return sp_384_ecc_mulmod_fast_12(r, g, k, map, ct, heap);
 #else
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* tmp;
 #else
     sp_digit tmp[2 * 12 * 7];
@@ -47295,7 +47295,7 @@ static int sp_384_ecc_mulmod_12(sp_point_384* r, const sp_point_384* g,
     sp_cache_384_t* cache;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     tmp = (sp_digit*)XMALLOC(sizeof(sp_digit) * 2 * 12 * 7, heap, DYNAMIC_TYPE_ECC);
     if (tmp == NULL) {
         err = MEMORY_E;
@@ -47303,7 +47303,7 @@ static int sp_384_ecc_mulmod_12(sp_point_384* r, const sp_point_384* g,
 #endif
 #ifndef HAVE_THREAD_LS
     if (err == MP_OKAY) {
-        #ifndef WOLFSSL_MUTEX_INITIALIZER
+        #ifndef CI_MUTEX_INITIALIZER
         if (initCacheMutex_384 == 0) {
             wc_InitMutex(&sp_cache_384_lock);
             initCacheMutex_384 = 1;
@@ -47333,7 +47333,7 @@ static int sp_384_ecc_mulmod_12(sp_point_384* r, const sp_point_384* g,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     XFREE(tmp, heap, DYNAMIC_TYPE_ECC);
 #endif
     return err;
@@ -47356,7 +47356,7 @@ static int sp_384_ecc_mulmod_12(sp_point_384* r, const sp_point_384* g,
 static int sp_384_gen_stripe_table_12(const sp_point_384* a,
         sp_table_entry_384* table, sp_digit* tmp, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_384* t = NULL;
 #else
     sp_point_384 t[3];
@@ -47369,7 +47369,7 @@ static int sp_384_gen_stripe_table_12(const sp_point_384* a,
 
     (void)heap;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t = (sp_point_384*)XMALLOC(sizeof(sp_point_384) * 3, heap,
                                      DYNAMIC_TYPE_ECC);
     if (t == NULL)
@@ -47424,7 +47424,7 @@ static int sp_384_gen_stripe_table_12(const sp_point_384* a,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
 #endif
@@ -47519,7 +47519,7 @@ static int sp_384_ecc_mulmod_stripe_12(sp_point_384* r, const sp_point_384* g,
         const sp_table_entry_384* table, const sp_digit* k, int map,
         int ct, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_384* rt = NULL;
     sp_digit* t = NULL;
 #else
@@ -47539,7 +47539,7 @@ static int sp_384_ecc_mulmod_stripe_12(sp_point_384* r, const sp_point_384* g,
     (void)heap;
 
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     rt = (sp_point_384*)XMALLOC(sizeof(sp_point_384) * 2, heap,
                                       DYNAMIC_TYPE_ECC);
     if (rt == NULL)
@@ -47605,7 +47605,7 @@ static int sp_384_ecc_mulmod_stripe_12(sp_point_384* r, const sp_point_384* g,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
     if (rt != NULL)
@@ -47642,10 +47642,10 @@ static THREAD_LS_T int sp_cache_384_last = -1;
 static THREAD_LS_T int sp_cache_384_inited = 0;
 
 #ifndef HAVE_THREAD_LS
-    #ifndef WOLFSSL_MUTEX_INITIALIZER
+    #ifndef CI_MUTEX_INITIALIZER
     static volatile int initCacheMutex_384 = 0;
     #endif
-    static wolfSSL_Mutex sp_cache_384_lock WOLFSSL_MUTEX_INITIALIZER_CLAUSE(sp_cache_384_lock);
+    static cI_Mutex sp_cache_384_lock CI_MUTEX_INITIALIZER_CLAUSE(sp_cache_384_lock);
 #endif
 
 /* Get the cache entry for the point.
@@ -47727,7 +47727,7 @@ static int sp_384_ecc_mulmod_12(sp_point_384* r, const sp_point_384* g,
 #ifndef FP_ECC
     return sp_384_ecc_mulmod_fast_12(r, g, k, map, ct, heap);
 #else
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* tmp;
 #else
     sp_digit tmp[2 * 12 * 7];
@@ -47735,7 +47735,7 @@ static int sp_384_ecc_mulmod_12(sp_point_384* r, const sp_point_384* g,
     sp_cache_384_t* cache;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     tmp = (sp_digit*)XMALLOC(sizeof(sp_digit) * 2 * 12 * 7, heap, DYNAMIC_TYPE_ECC);
     if (tmp == NULL) {
         err = MEMORY_E;
@@ -47743,7 +47743,7 @@ static int sp_384_ecc_mulmod_12(sp_point_384* r, const sp_point_384* g,
 #endif
 #ifndef HAVE_THREAD_LS
     if (err == MP_OKAY) {
-        #ifndef WOLFSSL_MUTEX_INITIALIZER
+        #ifndef CI_MUTEX_INITIALIZER
         if (initCacheMutex_384 == 0) {
             wc_InitMutex(&sp_cache_384_lock);
             initCacheMutex_384 = 1;
@@ -47773,14 +47773,14 @@ static int sp_384_ecc_mulmod_12(sp_point_384* r, const sp_point_384* g,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     XFREE(tmp, heap, DYNAMIC_TYPE_ECC);
 #endif
     return err;
 #endif
 }
 
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 /* Multiply the point by the scalar and return the result.
  * If map is true then convert result to affine coordinates.
  *
@@ -47794,7 +47794,7 @@ static int sp_384_ecc_mulmod_12(sp_point_384* r, const sp_point_384* g,
 int sp_ecc_mulmod_384(const mp_int* km, const ecc_point* gm, ecc_point* r,
         int map, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_384* point = NULL;
     sp_digit* k = NULL;
 #else
@@ -47803,7 +47803,7 @@ int sp_ecc_mulmod_384(const mp_int* km, const ecc_point* gm, ecc_point* r,
 #endif
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     point = (sp_point_384*)XMALLOC(sizeof(sp_point_384), heap,
                                          DYNAMIC_TYPE_ECC);
     if (point == NULL)
@@ -47826,7 +47826,7 @@ int sp_ecc_mulmod_384(const mp_int* km, const ecc_point* gm, ecc_point* r,
         err = sp_384_point_to_ecc_point_12(point, r);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point != NULL)
@@ -47851,7 +47851,7 @@ int sp_ecc_mulmod_384(const mp_int* km, const ecc_point* gm, ecc_point* r,
 int sp_ecc_mulmod_add_384(const mp_int* km, const ecc_point* gm,
     const ecc_point* am, int inMont, ecc_point* r, int map, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_384* point = NULL;
     sp_digit* k = NULL;
 #else
@@ -47862,7 +47862,7 @@ int sp_ecc_mulmod_add_384(const mp_int* km, const ecc_point* gm,
     sp_digit* tmp = NULL;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     point = (sp_point_384*)XMALLOC(sizeof(sp_point_384) * 2, heap,
                                          DYNAMIC_TYPE_ECC);
     if (point == NULL)
@@ -47906,7 +47906,7 @@ int sp_ecc_mulmod_add_384(const mp_int* km, const ecc_point* gm,
         err = sp_384_point_to_ecc_point_12(point, r);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point != NULL)
@@ -47916,7 +47916,7 @@ int sp_ecc_mulmod_add_384(const mp_int* km, const ecc_point* gm,
     return err;
 }
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /* Striping precomputation table.
  * 4 points combined into a table of 16 points.
  * Distance of 96 between points.
@@ -49345,7 +49345,7 @@ static int sp_384_ecc_mulmod_base_12(sp_point_384* r, const sp_digit* k,
  */
 int sp_ecc_mulmod_base_384(const mp_int* km, ecc_point* r, int map, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_384* point = NULL;
     sp_digit* k = NULL;
 #else
@@ -49354,7 +49354,7 @@ int sp_ecc_mulmod_base_384(const mp_int* km, ecc_point* r, int map, void* heap)
 #endif
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     point = (sp_point_384*)XMALLOC(sizeof(sp_point_384), heap,
                                          DYNAMIC_TYPE_ECC);
     if (point == NULL)
@@ -49376,7 +49376,7 @@ int sp_ecc_mulmod_base_384(const mp_int* km, ecc_point* r, int map, void* heap)
         err = sp_384_point_to_ecc_point_12(point, r);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point != NULL)
@@ -49400,7 +49400,7 @@ int sp_ecc_mulmod_base_384(const mp_int* km, ecc_point* r, int map, void* heap)
 int sp_ecc_mulmod_base_add_384(const mp_int* km, const ecc_point* am,
         int inMont, ecc_point* r, int map, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_384* point = NULL;
     sp_digit* k = NULL;
 #else
@@ -49411,7 +49411,7 @@ int sp_ecc_mulmod_base_add_384(const mp_int* km, const ecc_point* am,
     sp_digit* tmp = NULL;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     point = (sp_point_384*)XMALLOC(sizeof(sp_point_384) * 2, heap,
                                          DYNAMIC_TYPE_ECC);
     if (point == NULL)
@@ -49454,7 +49454,7 @@ int sp_ecc_mulmod_base_add_384(const mp_int* km, const ecc_point* am,
         err = sp_384_point_to_ecc_point_12(point, r);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point)
@@ -49464,22 +49464,22 @@ int sp_ecc_mulmod_base_add_384(const mp_int* km, const ecc_point* am,
     return err;
 }
 
-#if defined(WOLFSSL_VALIDATE_ECC_KEYGEN) || defined(HAVE_ECC_SIGN) || \
+#if defined(CI_VALIDATE_ECC_KEYGEN) || defined(HAVE_ECC_SIGN) || \
                                                         defined(HAVE_ECC_VERIFY)
-#endif /* WOLFSSL_VALIDATE_ECC_KEYGEN | HAVE_ECC_SIGN | HAVE_ECC_VERIFY */
+#endif /* CI_VALIDATE_ECC_KEYGEN | HAVE_ECC_SIGN | HAVE_ECC_VERIFY */
 /* Add 1 to a. (a = a + 1)
  *
  * a  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_384_add_one_12(sp_digit* a_p)
 #else
 static void sp_384_add_one_12(sp_digit* a)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a], {r1, r2, r3, r4}\n\t"
@@ -49582,18 +49582,18 @@ static int sp_384_ecc_gen_k_12(WC_RNG* rng, sp_digit* k)
  */
 int sp_ecc_make_key_384(WC_RNG* rng, mp_int* priv, ecc_point* pub, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_384* point = NULL;
     sp_digit* k = NULL;
 #else
-    #ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+    #ifdef CI_VALIDATE_ECC_KEYGEN
     sp_point_384 point[2];
     #else
     sp_point_384 point[1];
     #endif
     sp_digit k[12];
 #endif
-#ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+#ifdef CI_VALIDATE_ECC_KEYGEN
     sp_point_384* infinity = NULL;
 #endif
     int err = MP_OKAY;
@@ -49601,8 +49601,8 @@ int sp_ecc_make_key_384(WC_RNG* rng, mp_int* priv, ecc_point* pub, void* heap)
 
     (void)heap;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
-    #ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+#ifdef CI_SP_SMALL_STACK
+    #ifdef CI_VALIDATE_ECC_KEYGEN
     point = (sp_point_384*)XMALLOC(sizeof(sp_point_384) * 2, heap, DYNAMIC_TYPE_ECC);
     #else
     point = (sp_point_384*)XMALLOC(sizeof(sp_point_384), heap, DYNAMIC_TYPE_ECC);
@@ -49618,7 +49618,7 @@ int sp_ecc_make_key_384(WC_RNG* rng, mp_int* priv, ecc_point* pub, void* heap)
 #endif
 
     if (err == MP_OKAY) {
-    #ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+    #ifdef CI_VALIDATE_ECC_KEYGEN
         infinity = point + 1;
     #endif
 
@@ -49628,7 +49628,7 @@ int sp_ecc_make_key_384(WC_RNG* rng, mp_int* priv, ecc_point* pub, void* heap)
             err = sp_384_ecc_mulmod_base_12(point, k, 1, 1, NULL);
     }
 
-#ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+#ifdef CI_VALIDATE_ECC_KEYGEN
     if (err == MP_OKAY) {
             err = sp_384_ecc_mulmod_12(infinity, point, p384_order, 1, 1, NULL);
     }
@@ -49646,7 +49646,7 @@ int sp_ecc_make_key_384(WC_RNG* rng, mp_int* priv, ecc_point* pub, void* heap)
         err = sp_384_point_to_ecc_point_12(point, pub);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point != NULL) {
@@ -49658,16 +49658,16 @@ int sp_ecc_make_key_384(WC_RNG* rng, mp_int* priv, ecc_point* pub, void* heap)
     return err;
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_ecc_key_gen_384_ctx {
     int state;
     sp_384_ecc_mulmod_12_ctx mulmod_ctx;
     sp_digit k[12];
-#ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+#ifdef CI_VALIDATE_ECC_KEYGEN
     sp_point_384  point[2];
 #else
     sp_point_384 point[1];
-#endif /* WOLFSSL_VALIDATE_ECC_KEYGEN */
+#endif /* CI_VALIDATE_ECC_KEYGEN */
 } sp_ecc_key_gen_384_ctx;
 
 int sp_ecc_make_key_384_nb(sp_ecc_ctx_t* sp_ctx, WC_RNG* rng, mp_int* priv,
@@ -49675,9 +49675,9 @@ int sp_ecc_make_key_384_nb(sp_ecc_ctx_t* sp_ctx, WC_RNG* rng, mp_int* priv,
 {
     int err = FP_WOULDBLOCK;
     sp_ecc_key_gen_384_ctx* ctx = (sp_ecc_key_gen_384_ctx*)sp_ctx->data;
-#ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+#ifdef CI_VALIDATE_ECC_KEYGEN
     sp_point_384* infinity = ctx->point + 1;
-#endif /* WOLFSSL_VALIDATE_ECC_KEYGEN */
+#endif /* CI_VALIDATE_ECC_KEYGEN */
 
     typedef char ctx_size_test[sizeof(sp_ecc_key_gen_384_ctx)
                                >= sizeof(*sp_ctx) ? -1 : 1];
@@ -49696,7 +49696,7 @@ int sp_ecc_make_key_384_nb(sp_ecc_ctx_t* sp_ctx, WC_RNG* rng, mp_int* priv,
                       ctx->point, ctx->k, 1, 1, heap);
             if (err == MP_OKAY) {
                 err = FP_WOULDBLOCK;
-            #ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+            #ifdef CI_VALIDATE_ECC_KEYGEN
                 XMEMSET(&ctx->mulmod_ctx, 0, sizeof(ctx->mulmod_ctx));
                 ctx->state = 2;
             #else
@@ -49704,7 +49704,7 @@ int sp_ecc_make_key_384_nb(sp_ecc_ctx_t* sp_ctx, WC_RNG* rng, mp_int* priv,
             #endif
             }
             break;
-    #ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+    #ifdef CI_VALIDATE_ECC_KEYGEN
         case 2:
             err = sp_384_ecc_mulmod_12_nb((sp_ecc_ctx_t*)&ctx->mulmod_ctx,
                       infinity, ctx->point, p384_order, 1, 1);
@@ -49719,7 +49719,7 @@ int sp_ecc_make_key_384_nb(sp_ecc_ctx_t* sp_ctx, WC_RNG* rng, mp_int* priv,
                 }
             }
             break;
-    #endif /* WOLFSSL_VALIDATE_ECC_KEYGEN */
+    #endif /* CI_VALIDATE_ECC_KEYGEN */
         case 3:
             err = sp_384_to_mp(ctx->k, priv);
             if (err == MP_OKAY) {
@@ -49734,7 +49734,7 @@ int sp_ecc_make_key_384_nb(sp_ecc_ctx_t* sp_ctx, WC_RNG* rng, mp_int* priv,
 
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 
 #ifdef HAVE_ECC_DHE
 /* Write r as big endian to byte array.
@@ -49771,7 +49771,7 @@ static void sp_384_to_bin_12(sp_digit* r, byte* a)
 int sp_ecc_secret_gen_384(const mp_int* priv, const ecc_point* pub, byte* out,
                           word32* outLen, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_384* point = NULL;
     sp_digit* k = NULL;
 #else
@@ -49784,7 +49784,7 @@ int sp_ecc_secret_gen_384(const mp_int* priv, const ecc_point* pub, byte* out,
         err = BUFFER_E;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         point = (sp_point_384*)XMALLOC(sizeof(sp_point_384), heap,
                                          DYNAMIC_TYPE_ECC);
@@ -49809,7 +49809,7 @@ int sp_ecc_secret_gen_384(const mp_int* priv, const ecc_point* pub, byte* out,
         *outLen = 48;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point != NULL)
@@ -49819,7 +49819,7 @@ int sp_ecc_secret_gen_384(const mp_int* priv, const ecc_point* pub, byte* out,
     return err;
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_ecc_sec_gen_384_ctx {
     int state;
     union {
@@ -49867,7 +49867,7 @@ int sp_ecc_secret_gen_384_nb(sp_ecc_ctx_t* sp_ctx, const mp_int* priv,
 
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 #endif /* HAVE_ECC_DHE */
 
 #if defined(HAVE_ECC_SIGN) || defined(HAVE_ECC_VERIFY)
@@ -49875,22 +49875,22 @@ int sp_ecc_secret_gen_384_nb(sp_ecc_ctx_t* sp_ctx, const mp_int* priv,
 #if defined(HAVE_ECC_SIGN) || defined(HAVE_ECC_VERIFY)
 #endif
 #if defined(HAVE_ECC_SIGN) || defined(HAVE_ECC_VERIFY)
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /* Sub b from a into a. (a -= b)
  *
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_384_sub_in_place_12(sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_384_sub_in_place_12(sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r1") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r10, #0x0\n\t"
@@ -49932,16 +49932,16 @@ static sp_digit sp_384_sub_in_place_12(sp_digit* a, const sp_digit* b)
  * a  A single precision integer and result.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_384_sub_in_place_12(sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_384_sub_in_place_12(sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r1") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a], {r2, r3, r4, r5}\n\t"
@@ -49973,25 +49973,25 @@ static sp_digit sp_384_sub_in_place_12(sp_digit* a, const sp_digit* b)
     return (uint32_t)(size_t)a;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_SMALL
+#endif /* CI_SP_SMALL */
+#ifdef CI_SP_SMALL
 /* Mul a by digit b into r. (r = a * b)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  * b  A single precision digit.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_384_mul_d_12(sp_digit* r_p, const sp_digit* a_p, sp_digit b_p)
 #else
 static void sp_384_mul_d_12(sp_digit* r, const sp_digit* a, sp_digit b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register sp_digit b __asm__ ("r2") = (sp_digit)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         /* A[0] * B */
@@ -50040,17 +50040,17 @@ static void sp_384_mul_d_12(sp_digit* r, const sp_digit* a, sp_digit b)
  * a  A single precision integer.
  * b  A single precision digit.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_384_mul_d_12(sp_digit* r_p, const sp_digit* a_p, sp_digit b_p)
 #else
 static void sp_384_mul_d_12(sp_digit* r, const sp_digit* a, sp_digit b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register sp_digit b __asm__ ("r2") = (sp_digit)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         /* A[0] * B */
@@ -50119,8 +50119,8 @@ static void sp_384_mul_d_12(sp_digit* r, const sp_digit* a, sp_digit b)
     );
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_USE_UDIV
+#endif /* CI_SP_SMALL */
+#ifdef CI_SP_USE_UDIV
 /* Divide the double width number (d1|d0) by the divisor. (d1|d0 / div)
  *
  * d1   The high order half of the number to divide.
@@ -50130,17 +50130,17 @@ static void sp_384_mul_d_12(sp_digit* r, const sp_digit* a, sp_digit b)
  *
  * Note that this is an approximate div. It may give an answer 1 larger.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static sp_digit div_384_word_12(sp_digit d1_p, sp_digit d0_p, sp_digit div_p)
 #else
 SP_NOINLINE static sp_digit div_384_word_12(sp_digit d1, sp_digit d0, sp_digit div)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit d1 __asm__ ("r0") = (sp_digit)d1_p;
     register sp_digit d0 __asm__ ("r1") = (sp_digit)d0_p;
     register sp_digit div __asm__ ("r2") = (sp_digit)div_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LSR	r8, %[div], #16\n\t"
@@ -50195,17 +50195,17 @@ SP_NOINLINE static sp_digit div_384_word_12(sp_digit d1, sp_digit d0, sp_digit d
  *
  * Note that this is an approximate div. It may give an answer 1 larger.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static sp_digit div_384_word_12(sp_digit d1_p, sp_digit d0_p, sp_digit div_p)
 #else
 SP_NOINLINE static sp_digit div_384_word_12(sp_digit d1, sp_digit d0, sp_digit div)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit d1 __asm__ ("r0") = (sp_digit)d1_p;
     register sp_digit d0 __asm__ ("r1") = (sp_digit)d0_p;
     register sp_digit div __asm__ ("r2") = (sp_digit)div_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LSR	r5, %[div], #1\n\t"
@@ -50276,7 +50276,7 @@ SP_NOINLINE static sp_digit div_384_word_12(sp_digit d1, sp_digit d0, sp_digit d
  */
 static void sp_384_mask_12(sp_digit* r, const sp_digit* a, sp_digit m)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     int i;
 
     for (i=0; i<12; i++) {
@@ -50367,8 +50367,8 @@ static void sp_384_mont_mul_order_12(sp_digit* r, const sp_digit* a, const sp_di
     sp_384_mont_reduce_order_12(r, p384_order, p384_mp_order);
 }
 
-#if defined(HAVE_ECC_SIGN) || (defined(HAVE_ECC_VERIFY) && defined(WOLFSSL_SP_SMALL))
-#ifdef WOLFSSL_SP_SMALL
+#if defined(HAVE_ECC_SIGN) || (defined(HAVE_ECC_VERIFY) && defined(CI_SP_SMALL))
+#ifdef CI_SP_SMALL
 /* Order-2 for the P384 curve. */
 static const uint32_t p384_order_minus_2[12] = {
     0xccc52971U,0xecec196aU,0x48b0a77aU,0x581a0db2U,0xf4372ddfU,0xc7634d81U,
@@ -50379,7 +50379,7 @@ static const uint32_t p384_order_minus_2[12] = {
 static const uint32_t p384_order_low[6] = {
     0xccc52971U,0xecec196aU,0x48b0a77aU,0x581a0db2U,0xf4372ddfU,0xc7634d81U
 };
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 
 /* Square number mod the order of P384 curve. (r = a * a mod order)
  *
@@ -50392,7 +50392,7 @@ static void sp_384_mont_sqr_order_12(sp_digit* r, const sp_digit* a)
     sp_384_mont_reduce_order_12(r, p384_order, p384_mp_order);
 }
 
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
 /* Square number mod the order of P384 curve a number of times.
  * (r = a ^ n mod order)
  *
@@ -50408,7 +50408,7 @@ static void sp_384_mont_sqr_n_order_12(sp_digit* r, const sp_digit* a, int n)
         sp_384_mont_sqr_order_12(r, r);
     }
 }
-#endif /* !WOLFSSL_SP_SMALL */
+#endif /* !CI_SP_SMALL */
 
 /* Invert the number, in Montgomery form, modulo the order of the P384 curve.
  * (r = 1 / a mod order)
@@ -50418,7 +50418,7 @@ static void sp_384_mont_sqr_n_order_12(sp_digit* r, const sp_digit* a, int n)
  * td  Temporary data.
  */
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_384_mont_inv_order_12_ctx {
     int state;
     int i;
@@ -50456,12 +50456,12 @@ static int sp_384_mont_inv_order_12_nb(sp_ecc_ctx_t* sp_ctx, sp_digit* r, const 
     }
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 
 static void sp_384_mont_inv_order_12(sp_digit* r, const sp_digit* a,
         sp_digit* td)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     sp_digit* t = td;
     int i;
 
@@ -50519,10 +50519,10 @@ static void sp_384_mont_inv_order_12(sp_digit* r, const sp_digit* a,
     }
     sp_384_mont_sqr_order_12(t2, t2);
     sp_384_mont_mul_order_12(r, t2, a);
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 }
 
-#endif /* HAVE_ECC_SIGN || (HAVE_ECC_VERIFY && WOLFSSL_SP_SMALL) */
+#endif /* HAVE_ECC_SIGN || (HAVE_ECC_VERIFY && CI_SP_SMALL) */
 #endif /* HAVE_ECC_SIGN | HAVE_ECC_VERIFY */
 #ifdef HAVE_ECC_SIGN
 #ifndef SP_ECC_MAX_SIG_GEN
@@ -50600,7 +50600,7 @@ static int sp_384_calc_s_12(sp_digit* s, const sp_digit* r, sp_digit* k,
 int sp_ecc_sign_384(const byte* hash, word32 hashLen, WC_RNG* rng,
     const mp_int* priv, mp_int* rm, mp_int* sm, mp_int* km, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* e = NULL;
     sp_point_384* point = NULL;
 #else
@@ -50618,7 +50618,7 @@ int sp_ecc_sign_384(const byte* hash, word32 hashLen, WC_RNG* rng,
 
     (void)heap;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         point = (sp_point_384*)XMALLOC(sizeof(sp_point_384), heap,
                                              DYNAMIC_TYPE_ECC);
@@ -50681,7 +50681,7 @@ int sp_ecc_sign_384(const byte* hash, word32 hashLen, WC_RNG* rng,
                 }
             }
         }
-#ifdef WOLFSSL_ECDSA_SET_K_ONE_LOOP
+#ifdef CI_ECDSA_SET_K_ONE_LOOP
         i = 1;
 #endif
     }
@@ -50697,21 +50697,21 @@ int sp_ecc_sign_384(const byte* hash, word32 hashLen, WC_RNG* rng,
         err = sp_384_to_mp(s, sm);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (e != NULL)
 #endif
     {
         ForceZero(e, sizeof(sp_digit) * 7 * 2 * 12);
-    #ifdef WOLFSSL_SP_SMALL_STACK
+    #ifdef CI_SP_SMALL_STACK
         XFREE(e, heap, DYNAMIC_TYPE_ECC);
     #endif
     }
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (point != NULL)
 #endif
     {
         ForceZero(point, sizeof(sp_point_384));
-    #ifdef WOLFSSL_SP_SMALL_STACK
+    #ifdef CI_SP_SMALL_STACK
         XFREE(point, heap, DYNAMIC_TYPE_ECC);
     #endif
     }
@@ -50719,7 +50719,7 @@ int sp_ecc_sign_384(const byte* hash, word32 hashLen, WC_RNG* rng,
     return err;
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_ecc_sign_384_ctx {
     int state;
     union {
@@ -50847,7 +50847,7 @@ int sp_ecc_sign_384_nb(sp_ecc_ctx_t* sp_ctx, const byte* hash, word32 hashLen, W
             ctx->state = 10;
             break;
         }
-    #ifdef WOLFSSL_ECDSA_SET_K_ONE_LOOP
+    #ifdef CI_ECDSA_SET_K_ONE_LOOP
         ctx->i = 1;
     #endif
 
@@ -50880,27 +50880,27 @@ int sp_ecc_sign_384_nb(sp_ecc_ctx_t* sp_ctx, const byte* hash, word32 hashLen, W
 
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 #endif /* HAVE_ECC_SIGN */
 
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
 /* Divide the number by 2 mod the modulus. (r = a / 2 % m)
  *
  * r  Result of division by 2.
  * a  Number to divide.
  * m  Modulus.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_384_div2_mod_12(sp_digit* r_p, const sp_digit* a_p, const sp_digit* m_p)
 #else
 static void sp_384_div2_mod_12(sp_digit* r, const sp_digit* a, const sp_digit* m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* m __asm__ ("r2") = (const sp_digit*)m_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a]!, {r4}\n\t"
@@ -51014,15 +51014,15 @@ static void sp_384_div2_mod_12(sp_digit* r, const sp_digit* a, const sp_digit* m
     );
 }
 
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static int sp_384_num_bits_12(const sp_digit* a_p)
 #else
 static int sp_384_num_bits_12(const sp_digit* a)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register const sp_digit* a __asm__ ("r0") = (const sp_digit*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDR	r1, [%[a], #44]\n\t"
@@ -51400,7 +51400,7 @@ static int sp_384_mod_inv_12(sp_digit* r, const sp_digit* a, const sp_digit* m)
     return MP_OKAY;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 
 /* Add point p1 into point p2. Handles p1 == p2 and result at infinity.
  *
@@ -51451,17 +51451,17 @@ static int sp_384_calc_vfy_point_12(sp_point_384* p1, sp_point_384* p2,
 {
     int err;
 
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
     err = sp_384_mod_inv_12(s, s, p384_order);
     if (err == MP_OKAY)
-#endif /* !WOLFSSL_SP_SMALL */
+#endif /* !CI_SP_SMALL */
     {
         sp_384_mul_12(s, s, p384_norm_order);
         err = sp_384_mod_12(s, s, p384_order);
     }
     if (err == MP_OKAY) {
         sp_384_norm_12(s);
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
         {
             sp_384_mont_inv_order_12(s, s, tmp);
             sp_384_mont_mul_order_12(u1, u1, s);
@@ -51472,7 +51472,7 @@ static int sp_384_calc_vfy_point_12(sp_point_384* p1, sp_point_384* p2,
             sp_384_mont_mul_order_12(u1, u1, s);
             sp_384_mont_mul_order_12(u2, u2, s);
         }
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
         {
             err = sp_384_ecc_mulmod_base_12(p1, u1, 0, 0, heap);
         }
@@ -51518,7 +51518,7 @@ int sp_ecc_verify_384(const byte* hash, word32 hashLen, const mp_int* pX,
     const mp_int* pY, const mp_int* pZ, const mp_int* rm, const mp_int* sm,
     int* res, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* u1 = NULL;
     sp_point_384* p1 = NULL;
 #else
@@ -51533,7 +51533,7 @@ int sp_ecc_verify_384(const byte* hash, word32 hashLen, const mp_int* pX,
     sp_int32 c = 0;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         p1 = (sp_point_384*)XMALLOC(sizeof(sp_point_384) * 2, heap,
                                              DYNAMIC_TYPE_ECC);
@@ -51604,7 +51604,7 @@ int sp_ecc_verify_384(const byte* hash, word32 hashLen, const mp_int* pX,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (u1 != NULL)
         XFREE(u1, heap, DYNAMIC_TYPE_ECC);
     if (p1 != NULL)
@@ -51614,7 +51614,7 @@ int sp_ecc_verify_384(const byte* hash, word32 hashLen, const mp_int* pX,
     return err;
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_ecc_verify_384_ctx {
     int state;
     union {
@@ -51762,7 +51762,7 @@ int sp_ecc_verify_384_nb(sp_ecc_ctx_t* sp_ctx, const byte* hash,
 
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 #endif /* HAVE_ECC_VERIFY */
 
 #ifdef HAVE_ECC_CHECK_KEY
@@ -51776,7 +51776,7 @@ int sp_ecc_verify_384_nb(sp_ecc_ctx_t* sp_ctx, const byte* hash,
 static int sp_384_ecc_is_point_12(const sp_point_384* point,
     void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* t1 = NULL;
 #else
     sp_digit t1[12 * 4];
@@ -51784,7 +51784,7 @@ static int sp_384_ecc_is_point_12(const sp_point_384* point,
     sp_digit* t2 = NULL;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t1 = (sp_digit*)XMALLOC(sizeof(sp_digit) * 12 * 4, heap, DYNAMIC_TYPE_ECC);
     if (t1 == NULL)
         err = MEMORY_E;
@@ -51814,7 +51814,7 @@ static int sp_384_ecc_is_point_12(const sp_point_384* point,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t1 != NULL)
         XFREE(t1, heap, DYNAMIC_TYPE_ECC);
 #endif
@@ -51831,7 +51831,7 @@ static int sp_384_ecc_is_point_12(const sp_point_384* point,
  */
 int sp_ecc_is_point_384(const mp_int* pX, const mp_int* pY)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_384* pub = NULL;
 #else
     sp_point_384 pub[1];
@@ -51839,7 +51839,7 @@ int sp_ecc_is_point_384(const mp_int* pX, const mp_int* pY)
     const byte one[1] = { 1 };
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     pub = (sp_point_384*)XMALLOC(sizeof(sp_point_384), NULL,
                                        DYNAMIC_TYPE_ECC);
     if (pub == NULL)
@@ -51854,7 +51854,7 @@ int sp_ecc_is_point_384(const mp_int* pX, const mp_int* pY)
         err = sp_384_ecc_is_point_12(pub, NULL);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (pub != NULL)
         XFREE(pub, NULL, DYNAMIC_TYPE_ECC);
 #endif
@@ -51876,7 +51876,7 @@ int sp_ecc_is_point_384(const mp_int* pX, const mp_int* pY)
 int sp_ecc_check_key_384(const mp_int* pX, const mp_int* pY,
     const mp_int* privm, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* priv = NULL;
     sp_point_384* pub = NULL;
 #else
@@ -51897,7 +51897,7 @@ int sp_ecc_check_key_384(const mp_int* pX, const mp_int* pY,
         err = ECC_OUT_OF_RANGE_E;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         pub = (sp_point_384*)XMALLOC(sizeof(sp_point_384) * 2, heap,
                                            DYNAMIC_TYPE_ECC);
@@ -51963,7 +51963,7 @@ int sp_ecc_check_key_384(const mp_int* pX, const mp_int* pY,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (pub != NULL)
         XFREE(pub, heap, DYNAMIC_TYPE_ECC);
     if (priv != NULL)
@@ -51973,7 +51973,7 @@ int sp_ecc_check_key_384(const mp_int* pX, const mp_int* pY,
     return err;
 }
 #endif
-#ifdef WOLFSSL_PUBLIC_ECC_ADD_DBL
+#ifdef CI_PUBLIC_ECC_ADD_DBL
 /* Add two projective EC points together.
  * (pX, pY, pZ) + (qX, qY, qZ) = (rX, rY, rZ)
  *
@@ -51992,7 +51992,7 @@ int sp_ecc_proj_add_point_384(mp_int* pX, mp_int* pY, mp_int* pZ,
                               mp_int* qX, mp_int* qY, mp_int* qZ,
                               mp_int* rX, mp_int* rY, mp_int* rZ)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* tmp = NULL;
     sp_point_384* p = NULL;
 #else
@@ -52002,7 +52002,7 @@ int sp_ecc_proj_add_point_384(mp_int* pX, mp_int* pY, mp_int* pZ,
     sp_point_384* q = NULL;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         p = (sp_point_384*)XMALLOC(sizeof(sp_point_384) * 2, NULL,
                                          DYNAMIC_TYPE_ECC);
@@ -52045,7 +52045,7 @@ int sp_ecc_proj_add_point_384(mp_int* pX, mp_int* pY, mp_int* pZ,
         err = sp_384_to_mp(p->z, rZ);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (tmp != NULL)
         XFREE(tmp, NULL, DYNAMIC_TYPE_ECC);
     if (p != NULL)
@@ -52069,7 +52069,7 @@ int sp_ecc_proj_add_point_384(mp_int* pX, mp_int* pY, mp_int* pZ,
 int sp_ecc_proj_dbl_point_384(mp_int* pX, mp_int* pY, mp_int* pZ,
                               mp_int* rX, mp_int* rY, mp_int* rZ)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* tmp = NULL;
     sp_point_384* p = NULL;
 #else
@@ -52078,7 +52078,7 @@ int sp_ecc_proj_dbl_point_384(mp_int* pX, mp_int* pY, mp_int* pZ,
 #endif
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         p = (sp_point_384*)XMALLOC(sizeof(sp_point_384), NULL,
                                          DYNAMIC_TYPE_ECC);
@@ -52113,7 +52113,7 @@ int sp_ecc_proj_dbl_point_384(mp_int* pX, mp_int* pY, mp_int* pZ,
         err = sp_384_to_mp(p->z, rZ);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (tmp != NULL)
         XFREE(tmp, NULL, DYNAMIC_TYPE_ECC);
     if (p != NULL)
@@ -52133,7 +52133,7 @@ int sp_ecc_proj_dbl_point_384(mp_int* pX, mp_int* pY, mp_int* pZ,
  */
 int sp_ecc_map_384(mp_int* pX, mp_int* pY, mp_int* pZ)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* tmp = NULL;
     sp_point_384* p = NULL;
 #else
@@ -52143,7 +52143,7 @@ int sp_ecc_map_384(mp_int* pX, mp_int* pY, mp_int* pZ)
     int err = MP_OKAY;
 
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         p = (sp_point_384*)XMALLOC(sizeof(sp_point_384), NULL,
                                          DYNAMIC_TYPE_ECC);
@@ -52177,7 +52177,7 @@ int sp_ecc_map_384(mp_int* pX, mp_int* pY, mp_int* pZ)
         err = sp_384_to_mp(p->z, pZ);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (tmp != NULL)
         XFREE(tmp, NULL, DYNAMIC_TYPE_ECC);
     if (p != NULL)
@@ -52186,7 +52186,7 @@ int sp_ecc_map_384(mp_int* pX, mp_int* pY, mp_int* pZ)
 
     return err;
 }
-#endif /* WOLFSSL_PUBLIC_ECC_ADD_DBL */
+#endif /* CI_PUBLIC_ECC_ADD_DBL */
 #ifdef HAVE_COMP_KEY
 /* Find the square root of a number mod the prime of the curve.
  *
@@ -52195,7 +52195,7 @@ int sp_ecc_map_384(mp_int* pX, mp_int* pY, mp_int* pZ)
  */
 static int sp_384_mont_sqrt_12(sp_digit* y)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* t1 = NULL;
 #else
     sp_digit t1[5 * 2 * 12];
@@ -52206,7 +52206,7 @@ static int sp_384_mont_sqrt_12(sp_digit* y)
     sp_digit* t5 = NULL;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t1 = (sp_digit*)XMALLOC(sizeof(sp_digit) * 5 * 2 * 12, NULL, DYNAMIC_TYPE_ECC);
     if (t1 == NULL)
         err = MEMORY_E;
@@ -52276,7 +52276,7 @@ static int sp_384_mont_sqrt_12(sp_digit* y)
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t1 != NULL)
         XFREE(t1, NULL, DYNAMIC_TYPE_ECC);
 #endif
@@ -52294,7 +52294,7 @@ static int sp_384_mont_sqrt_12(sp_digit* y)
  */
 int sp_ecc_uncompress_384(mp_int* xm, int odd, mp_int* ym)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* x = NULL;
 #else
     sp_digit x[4 * 12];
@@ -52302,7 +52302,7 @@ int sp_ecc_uncompress_384(mp_int* xm, int odd, mp_int* ym)
     sp_digit* y = NULL;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     x = (sp_digit*)XMALLOC(sizeof(sp_digit) * 4 * 12, NULL, DYNAMIC_TYPE_ECC);
     if (x == NULL)
         err = MEMORY_E;
@@ -52342,7 +52342,7 @@ int sp_ecc_uncompress_384(mp_int* xm, int odd, mp_int* ym)
         err = sp_384_to_mp(y, ym);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (x != NULL)
         XFREE(x, NULL, DYNAMIC_TYPE_ECC);
 #endif
@@ -52350,8 +52350,8 @@ int sp_ecc_uncompress_384(mp_int* xm, int odd, mp_int* ym)
     return err;
 }
 #endif
-#endif /* WOLFSSL_SP_384 */
-#ifdef WOLFSSL_SP_521
+#endif /* CI_SP_384 */
+#ifdef CI_SP_521
 
 /* Point structure to use. */
 typedef struct sp_point_521 {
@@ -52379,7 +52379,7 @@ static const sp_digit p521_norm_mod[17] = {
 };
 /* The Montgomery multiplier for modulus of the curve P521. */
 static sp_digit p521_mp_mod = 0x00000001;
-#if defined(WOLFSSL_VALIDATE_ECC_KEYGEN) || defined(HAVE_ECC_SIGN) || \
+#if defined(CI_VALIDATE_ECC_KEYGEN) || defined(HAVE_ECC_SIGN) || \
                                             defined(HAVE_ECC_VERIFY)
 /* The order of the curve P521. */
 static const sp_digit p521_order[17] = {
@@ -52449,24 +52449,24 @@ static const sp_digit p521_b[17] = {
 };
 #endif
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /* Multiply a and b into r. (r = a * b)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_521_mul_17(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static void sp_521_mul_17(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x88\n\t"
@@ -52585,17 +52585,17 @@ static void sp_521_mul_17(sp_digit* r, const sp_digit* a, const sp_digit* b)
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_521_mul_17(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static void sp_521_mul_17(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x44\n\t"
@@ -54620,23 +54620,23 @@ static void sp_521_mul_17(sp_digit* r, const sp_digit* a, const sp_digit* b)
     );
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_SMALL
+#endif /* CI_SP_SMALL */
+#ifdef CI_SP_SMALL
 /* Square a and put result in r. (r = a * a)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_521_sqr_17(sp_digit* r_p, const sp_digit* a_p)
 #else
 static void sp_521_sqr_17(sp_digit* r, const sp_digit* a)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x88\n\t"
@@ -54748,16 +54748,16 @@ static void sp_521_sqr_17(sp_digit* r, const sp_digit* a)
  * r  A single precision integer.
  * a  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_521_sqr_17(sp_digit* r_p, const sp_digit* a_p)
 #else
 static void sp_521_sqr_17(sp_digit* r, const sp_digit* a)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x44\n\t"
@@ -56027,25 +56027,25 @@ static void sp_521_sqr_17(sp_digit* r, const sp_digit* a)
     );
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_SMALL
+#endif /* CI_SP_SMALL */
+#ifdef CI_SP_SMALL
 /* Add b to a into r. (r = a + b)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_521_add_17(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_521_add_17(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r3, #0x0\n\t"
@@ -56095,17 +56095,17 @@ static sp_digit sp_521_add_17(sp_digit* r, const sp_digit* a, const sp_digit* b)
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_521_add_17(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_521_add_17(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a]!, {r3, r4, r5, r6}\n\t"
@@ -56149,7 +56149,7 @@ static sp_digit sp_521_add_17(sp_digit* r, const sp_digit* a, const sp_digit* b)
     return (uint32_t)(size_t)r;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 /* Multiply a number by Montgomery normalizer mod modulus (prime).
  *
  * r  The resulting Montgomery form number.
@@ -56363,7 +56363,7 @@ static int sp_521_point_to_ecc_point_17(const sp_point_521* p, ecc_point* pm)
     return err;
 }
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /* Conditionally subtract b from a using the mask m.
  * m is -1 to subtract and 0 when not copying.
  *
@@ -56372,18 +56372,18 @@ static int sp_521_point_to_ecc_point_17(const sp_point_521* p, ecc_point* pm)
  * b  A single precision number to subtract.
  * m  Mask value to apply.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_521_cond_sub_17(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p, sp_digit m_p)
 #else
 static sp_digit sp_521_cond_sub_17(sp_digit* r, const sp_digit* a, const sp_digit* b, sp_digit m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
     register sp_digit m __asm__ ("r3") = (sp_digit)m_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r8, #0x0\n\t"
@@ -56428,18 +56428,18 @@ static sp_digit sp_521_cond_sub_17(sp_digit* r, const sp_digit* a, const sp_digi
  * b  A single precision number to subtract.
  * m  Mask value to apply.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_521_cond_sub_17(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p, sp_digit m_p)
 #else
 static sp_digit sp_521_cond_sub_17(sp_digit* r, const sp_digit* a, const sp_digit* b, sp_digit m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
     register sp_digit m __asm__ ("r3") = (sp_digit)m_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r5, #0x0\n\t"
@@ -56512,22 +56512,22 @@ static sp_digit sp_521_cond_sub_17(sp_digit* r, const sp_digit* a, const sp_digi
     return (uint32_t)(size_t)r;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 /* Reduce the number back to 521 bits using Montgomery reduction.
  *
  * a   A single precision number to reduce in place.
  * m   The single precision number representing the modulus.
  * mp  The digit representing the negative inverse of m mod 2^n.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_521_mont_reduce_17(sp_digit* a_p, const sp_digit* m_p, sp_digit mp_p)
 #else
 SP_NOINLINE static void sp_521_mont_reduce_17(sp_digit* a, const sp_digit* m, sp_digit mp)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x44\n\t"
@@ -56637,36 +56637,36 @@ SP_NOINLINE static void sp_521_mont_reduce_17(sp_digit* a, const sp_digit* m, sp
         :
         : "memory", "r1", "r2", "r3", "r4", "r5", "r6", "r7", "r8", "r9", "r10", "r11", "r12", "lr", "cc"
     );
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     (void)m_p;
 #else
     (void)m;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#endif /* !CI_NO_VAR_ASSIGN_REG */
+#ifndef CI_NO_VAR_ASSIGN_REG
     (void)mp_p;
 #else
     (void)mp;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 }
 
-#ifdef WOLFSSL_SP_NO_UMAAL
+#ifdef CI_SP_NO_UMAAL
 /* Reduce the number back to 521 bits using Montgomery reduction.
  *
  * a   A single precision number to reduce in place.
  * m   The single precision number representing the modulus.
  * mp  The digit representing the negative inverse of m mod 2^n.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_521_mont_reduce_order_17(sp_digit* a_p, const sp_digit* m_p, sp_digit mp_p)
 #else
 SP_NOINLINE static void sp_521_mont_reduce_order_17(sp_digit* a, const sp_digit* m, sp_digit mp)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* m __asm__ ("r1") = (const sp_digit*)m_p;
     register sp_digit mp __asm__ ("r2") = (sp_digit)mp_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDR	lr, [%[m]]\n\t"
@@ -56934,17 +56934,17 @@ SP_NOINLINE static void sp_521_mont_reduce_order_17(sp_digit* a, const sp_digit*
  * m   The single precision number representing the modulus.
  * mp  The digit representing the negative inverse of m mod 2^n.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_521_mont_reduce_order_17(sp_digit* a_p, const sp_digit* m_p, sp_digit mp_p)
 #else
 SP_NOINLINE static void sp_521_mont_reduce_order_17(sp_digit* a, const sp_digit* m, sp_digit mp)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* m __asm__ ("r1") = (const sp_digit*)m_p;
     register sp_digit mp __asm__ ("r2") = (sp_digit)mp_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         /* i = 0 */
@@ -57191,7 +57191,7 @@ SP_NOINLINE static void sp_521_mont_sqr_17(sp_digit* r, const sp_digit* a,
     sp_521_mont_reduce_17(r, m, mp);
 }
 
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
 /* Square the Montgomery form number a number of times. (r = a ^ n mod m)
  *
  * r   Result of squaring.
@@ -57209,15 +57209,15 @@ SP_NOINLINE static void sp_521_mont_sqr_n_17(sp_digit* r,
     }
 }
 
-#endif /* !WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_SMALL
+#endif /* !CI_SP_SMALL */
+#ifdef CI_SP_SMALL
 /* Mod-2 for the P521 curve. */
 static const uint32_t p521_mod_minus_2[17] = {
     0xfffffffdU,0xffffffffU,0xffffffffU,0xffffffffU,0xffffffffU,0xffffffffU,
     0xffffffffU,0xffffffffU,0xffffffffU,0xffffffffU,0xffffffffU,0xffffffffU,
     0xffffffffU,0xffffffffU,0xffffffffU,0xffffffffU,0x000001ffU
 };
-#endif /* !WOLFSSL_SP_SMALL */
+#endif /* !CI_SP_SMALL */
 
 /* Invert the number, in Montgomery form, modulo the modulus (prime) of the
  * P521 curve. (r = 1 / a mod m)
@@ -57228,7 +57228,7 @@ static const uint32_t p521_mod_minus_2[17] = {
  */
 static void sp_521_mont_inv_17(sp_digit* r, const sp_digit* a, sp_digit* td)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     sp_digit* t = td;
     int i;
 
@@ -57297,7 +57297,7 @@ static void sp_521_mont_inv_17(sp_digit* r, const sp_digit* a, sp_digit* td)
     /* 0x1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd */
     sp_521_mont_mul_17(r, t1, a, p521_mod, p521_mp_mod);
 
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 }
 
 /* Compare a with b in constant time.
@@ -57307,23 +57307,23 @@ static void sp_521_mont_inv_17(sp_digit* r, const sp_digit* a, sp_digit* td)
  * return -ve, 0 or +ve if a is less than, equal to or greater than b
  * respectively.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_int32 sp_521_cmp_17(const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_int32 sp_521_cmp_17(const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register const sp_digit* a __asm__ ("r0") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r1") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r2, #0xffffffff\n\t"
         "MOV	r8, #0x1\n\t"
         "MOV	r7, #0x0\n\t"
         "MOV	r3, #0xffffffff\n\t"
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
         "MOV	r6, #0x40\n\t"
         "\n"
 #if defined(__IAR_SYSTEMS_ICC__) && (__VER__ < 9000000)
@@ -57534,7 +57534,7 @@ static sp_int32 sp_521_cmp_17(const sp_digit* a, const sp_digit* b)
         "IT	ne\n\t"
         "movne	r3, r7\n\t"
         "EOR	r2, r2, r3\n\t"
-#endif /*WOLFSSL_SP_SMALL */
+#endif /*CI_SP_SMALL */
         "MOV	%[a], r2\n\t"
         : [a] "+r" (a), [b] "+r" (b)
         :
@@ -57596,17 +57596,17 @@ static void sp_521_map_17(sp_point_521* r, const sp_point_521* p,
  * b   Second number to add in Montgomery form.
  * m   Modulus (prime).
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_521_mont_add_17(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p, const sp_digit* m_p)
 #else
 SP_NOINLINE static void sp_521_mont_add_17(sp_digit* r, const sp_digit* a, const sp_digit* b, const sp_digit* m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r3, #0x0\n\t"
@@ -57673,11 +57673,11 @@ SP_NOINLINE static void sp_521_mont_add_17(sp_digit* r, const sp_digit* a, const
         :
         : "memory", "r4", "r5", "r6", "r7", "r8", "r9", "r10", "r11", "r3", "r12", "cc"
     );
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     (void)m_p;
 #else
     (void)m;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 }
 
 /* Double a Montgomery form number (r = a + a % m).
@@ -57686,16 +57686,16 @@ SP_NOINLINE static void sp_521_mont_add_17(sp_digit* r, const sp_digit* a, const
  * a   Number to double in Montgomery form.
  * m   Modulus (prime).
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_521_mont_dbl_17(sp_digit* r_p, const sp_digit* a_p, const sp_digit* m_p)
 #else
 SP_NOINLINE static void sp_521_mont_dbl_17(sp_digit* r, const sp_digit* a, const sp_digit* m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r2, #0x0\n\t"
@@ -57753,11 +57753,11 @@ SP_NOINLINE static void sp_521_mont_dbl_17(sp_digit* r, const sp_digit* a, const
         :
         : "memory", "r4", "r5", "r6", "r7", "r8", "r9", "r10", "r11", "r2", "r3", "cc"
     );
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     (void)m_p;
 #else
     (void)m;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 }
 
 /* Triple a Montgomery form number (r = a + a + a % m).
@@ -57766,16 +57766,16 @@ SP_NOINLINE static void sp_521_mont_dbl_17(sp_digit* r, const sp_digit* a, const
  * a   Number to triple in Montgomery form.
  * m   Modulus (prime).
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_521_mont_tpl_17(sp_digit* r_p, const sp_digit* a_p, const sp_digit* m_p)
 #else
 SP_NOINLINE static void sp_521_mont_tpl_17(sp_digit* r, const sp_digit* a, const sp_digit* m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r2, #0x0\n\t"
@@ -57853,11 +57853,11 @@ SP_NOINLINE static void sp_521_mont_tpl_17(sp_digit* r, const sp_digit* a, const
         :
         : "memory", "r4", "r5", "r6", "r7", "r8", "r9", "r10", "r11", "r2", "r3", "cc"
     );
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     (void)m_p;
 #else
     (void)m;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 }
 
 /* Subtract two Montgomery form numbers (r = a - b % m).
@@ -57867,17 +57867,17 @@ SP_NOINLINE static void sp_521_mont_tpl_17(sp_digit* r, const sp_digit* a, const
  * b   Number to subtract with in Montgomery form.
  * m   Modulus (prime).
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_521_mont_sub_17(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p, const sp_digit* m_p)
 #else
 SP_NOINLINE static void sp_521_mont_sub_17(sp_digit* r, const sp_digit* a, const sp_digit* b, const sp_digit* m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r3, #0x0\n\t"
@@ -57945,23 +57945,23 @@ SP_NOINLINE static void sp_521_mont_sub_17(sp_digit* r, const sp_digit* a, const
         :
         : "memory", "r4", "r5", "r6", "r7", "r8", "r9", "r10", "r11", "r3", "r12", "cc"
     );
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     (void)m_p;
 #else
     (void)m;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 }
 
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_521_rshift1_17(sp_digit* r_p, const sp_digit* a_p)
 #else
 static void sp_521_rshift1_17(sp_digit* r, const sp_digit* a)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a], {r2, r3}\n\t"
@@ -58113,7 +58113,7 @@ static void sp_521_proj_point_dbl_17(sp_point_521* r, const sp_point_521* p,
     sp_521_mont_sub_17(y, y, t2, p521_mod);
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_521_proj_point_dbl_17_ctx {
     int state;
     sp_digit* t1;
@@ -58253,7 +58253,7 @@ static int sp_521_proj_point_dbl_17_nb(sp_ecc_ctx_t* sp_ctx, sp_point_521* r,
 
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 /* Compare two numbers to determine if they are equal.
  * Constant time implementation.
  *
@@ -58371,7 +58371,7 @@ static void sp_521_proj_point_add_17(sp_point_521* r,
     }
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_521_proj_point_add_17_ctx {
     int state;
     sp_521_proj_point_dbl_17_ctx dbl_ctx;
@@ -58573,7 +58573,7 @@ static int sp_521_proj_point_add_17_nb(sp_ecc_ctx_t* sp_ctx, sp_point_521* r,
     }
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 
 #ifndef WC_NO_CACHE_RESISTANT
 /* Touch each possible point that could be being copied.
@@ -58715,7 +58715,7 @@ static void sp_521_get_point_16_17(sp_point_521* r, const sp_point_521* table,
 static int sp_521_ecc_mulmod_fast_17(sp_point_521* r, const sp_point_521* g, const sp_digit* k,
         int map, int ct, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_521* t = NULL;
     sp_digit* tmp = NULL;
 #else
@@ -58724,7 +58724,7 @@ static int sp_521_ecc_mulmod_fast_17(sp_point_521* r, const sp_point_521* g, con
 #endif
     sp_point_521* rt = NULL;
 #ifndef WC_NO_CACHE_RESISTANT
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_521* p = NULL;
 #else
     sp_point_521 p[1];
@@ -58740,7 +58740,7 @@ static int sp_521_ecc_mulmod_fast_17(sp_point_521* r, const sp_point_521* g, con
     (void)ct;
     (void)heap;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t = (sp_point_521*)XMALLOC(sizeof(sp_point_521) * (16 + 1),
         heap, DYNAMIC_TYPE_ECC);
     if (t == NULL)
@@ -58855,32 +58855,32 @@ static int sp_521_ecc_mulmod_fast_17(sp_point_521* r, const sp_point_521* g, con
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (tmp != NULL)
 #endif
     {
         ForceZero(tmp, sizeof(sp_digit) * 2 * 17 * 6);
-    #ifdef WOLFSSL_SP_SMALL_STACK
+    #ifdef CI_SP_SMALL_STACK
         XFREE(tmp, heap, DYNAMIC_TYPE_ECC);
     #endif
     }
 #ifndef WC_NO_CACHE_RESISTANT
-    #ifdef WOLFSSL_SP_SMALL_STACK
+    #ifdef CI_SP_SMALL_STACK
     if (p != NULL)
     #endif
         {
             ForceZero(p, sizeof(sp_point_521));
-        #ifdef WOLFSSL_SP_SMALL_STACK
+        #ifdef CI_SP_SMALL_STACK
             XFREE(p, heap, DYNAMIC_TYPE_ECC);
         #endif
         }
 #endif /* !WC_NO_CACHE_RESISTANT */
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
 #endif
     {
         ForceZero(t, sizeof(sp_point_521) * 17);
-    #ifdef WOLFSSL_SP_SMALL_STACK
+    #ifdef CI_SP_SMALL_STACK
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
     #endif
     }
@@ -58918,7 +58918,7 @@ static void sp_521_proj_point_dbl_n_17(sp_point_521* p, int i,
     /* W = Z^4 */
     sp_521_mont_sqr_17(w, z, p521_mod, p521_mp_mod);
     sp_521_mont_sqr_17(w, w, p521_mod, p521_mp_mod);
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
     while (--n > 0)
 #else
     while (--n >= 0)
@@ -58942,7 +58942,7 @@ static void sp_521_proj_point_dbl_n_17(sp_point_521* p, int i,
         sp_521_mont_mul_17(z, z, y, p521_mod, p521_mp_mod);
         /* t1 = Y^4 */
         sp_521_mont_sqr_17(t1, t1, p521_mod, p521_mp_mod);
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
         if (n != 0)
 #endif
         {
@@ -58953,7 +58953,7 @@ static void sp_521_proj_point_dbl_n_17(sp_point_521* p, int i,
         sp_521_mont_mul_17(y, b, a, p521_mod, p521_mp_mod);
         sp_521_mont_sub_17(y, y, t1, p521_mod);
     }
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
     /* A = 3*(X^2 - W) */
     sp_521_mont_sqr_17(t1, x, p521_mod, p521_mp_mod);
     sp_521_mont_sub_17(t1, t1, w, p521_mod);
@@ -58975,7 +58975,7 @@ static void sp_521_proj_point_dbl_n_17(sp_point_521* p, int i,
     /* y = 2*A*(B - X) - Y^4 */
     sp_521_mont_mul_17(y, b, a, p521_mod, p521_mp_mod);
     sp_521_mont_sub_17(y, y, t1, p521_mod);
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
     /* Y = Y/2 */
     sp_521_mont_div2_17(y, y, p521_mod);
 }
@@ -59092,7 +59092,7 @@ static void sp_521_proj_point_add_qz1_17(sp_point_521* r,
     }
 }
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 #ifdef FP_ECC
 /* Generate the pre-computed table of points for the base point.
  *
@@ -59108,7 +59108,7 @@ static void sp_521_proj_point_add_qz1_17(sp_point_521* r,
 static int sp_521_gen_stripe_table_17(const sp_point_521* a,
         sp_table_entry_521* table, sp_digit* tmp, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_521* t = NULL;
 #else
     sp_point_521 t[3];
@@ -59121,7 +59121,7 @@ static int sp_521_gen_stripe_table_17(const sp_point_521* a,
 
     (void)heap;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t = (sp_point_521*)XMALLOC(sizeof(sp_point_521) * 3, heap,
                                      DYNAMIC_TYPE_ECC);
     if (t == NULL)
@@ -59176,7 +59176,7 @@ static int sp_521_gen_stripe_table_17(const sp_point_521* a,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
 #endif
@@ -59291,7 +59291,7 @@ static int sp_521_ecc_mulmod_stripe_17(sp_point_521* r, const sp_point_521* g,
         const sp_table_entry_521* table, const sp_digit* k, int map,
         int ct, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_521* rt = NULL;
     sp_digit* t = NULL;
 #else
@@ -59311,7 +59311,7 @@ static int sp_521_ecc_mulmod_stripe_17(sp_point_521* r, const sp_point_521* g,
     (void)heap;
 
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     rt = (sp_point_521*)XMALLOC(sizeof(sp_point_521) * 2, heap,
                                       DYNAMIC_TYPE_ECC);
     if (rt == NULL)
@@ -59377,7 +59377,7 @@ static int sp_521_ecc_mulmod_stripe_17(sp_point_521* r, const sp_point_521* g,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
     if (rt != NULL)
@@ -59414,10 +59414,10 @@ static THREAD_LS_T int sp_cache_521_last = -1;
 static THREAD_LS_T int sp_cache_521_inited = 0;
 
 #ifndef HAVE_THREAD_LS
-    #ifndef WOLFSSL_MUTEX_INITIALIZER
+    #ifndef CI_MUTEX_INITIALIZER
     static volatile int initCacheMutex_521 = 0;
     #endif
-    static wolfSSL_Mutex sp_cache_521_lock WOLFSSL_MUTEX_INITIALIZER_CLAUSE(sp_cache_521_lock);
+    static cI_Mutex sp_cache_521_lock CI_MUTEX_INITIALIZER_CLAUSE(sp_cache_521_lock);
 #endif
 
 /* Get the cache entry for the point.
@@ -59499,7 +59499,7 @@ static int sp_521_ecc_mulmod_17(sp_point_521* r, const sp_point_521* g,
 #ifndef FP_ECC
     return sp_521_ecc_mulmod_fast_17(r, g, k, map, ct, heap);
 #else
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* tmp;
 #else
     sp_digit tmp[2 * 17 * 6];
@@ -59507,7 +59507,7 @@ static int sp_521_ecc_mulmod_17(sp_point_521* r, const sp_point_521* g,
     sp_cache_521_t* cache;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     tmp = (sp_digit*)XMALLOC(sizeof(sp_digit) * 2 * 17 * 6, heap, DYNAMIC_TYPE_ECC);
     if (tmp == NULL) {
         err = MEMORY_E;
@@ -59515,7 +59515,7 @@ static int sp_521_ecc_mulmod_17(sp_point_521* r, const sp_point_521* g,
 #endif
 #ifndef HAVE_THREAD_LS
     if (err == MP_OKAY) {
-        #ifndef WOLFSSL_MUTEX_INITIALIZER
+        #ifndef CI_MUTEX_INITIALIZER
         if (initCacheMutex_521 == 0) {
             wc_InitMutex(&sp_cache_521_lock);
             initCacheMutex_521 = 1;
@@ -59545,7 +59545,7 @@ static int sp_521_ecc_mulmod_17(sp_point_521* r, const sp_point_521* g,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     XFREE(tmp, heap, DYNAMIC_TYPE_ECC);
 #endif
     return err;
@@ -59568,7 +59568,7 @@ static int sp_521_ecc_mulmod_17(sp_point_521* r, const sp_point_521* g,
 static int sp_521_gen_stripe_table_17(const sp_point_521* a,
         sp_table_entry_521* table, sp_digit* tmp, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_521* t = NULL;
 #else
     sp_point_521 t[3];
@@ -59581,7 +59581,7 @@ static int sp_521_gen_stripe_table_17(const sp_point_521* a,
 
     (void)heap;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t = (sp_point_521*)XMALLOC(sizeof(sp_point_521) * 3, heap,
                                      DYNAMIC_TYPE_ECC);
     if (t == NULL)
@@ -59636,7 +59636,7 @@ static int sp_521_gen_stripe_table_17(const sp_point_521* a,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
 #endif
@@ -59751,7 +59751,7 @@ static int sp_521_ecc_mulmod_stripe_17(sp_point_521* r, const sp_point_521* g,
         const sp_table_entry_521* table, const sp_digit* k, int map,
         int ct, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_521* rt = NULL;
     sp_digit* t = NULL;
 #else
@@ -59771,7 +59771,7 @@ static int sp_521_ecc_mulmod_stripe_17(sp_point_521* r, const sp_point_521* g,
     (void)heap;
 
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     rt = (sp_point_521*)XMALLOC(sizeof(sp_point_521) * 2, heap,
                                       DYNAMIC_TYPE_ECC);
     if (rt == NULL)
@@ -59837,7 +59837,7 @@ static int sp_521_ecc_mulmod_stripe_17(sp_point_521* r, const sp_point_521* g,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
     if (rt != NULL)
@@ -59874,10 +59874,10 @@ static THREAD_LS_T int sp_cache_521_last = -1;
 static THREAD_LS_T int sp_cache_521_inited = 0;
 
 #ifndef HAVE_THREAD_LS
-    #ifndef WOLFSSL_MUTEX_INITIALIZER
+    #ifndef CI_MUTEX_INITIALIZER
     static volatile int initCacheMutex_521 = 0;
     #endif
-    static wolfSSL_Mutex sp_cache_521_lock WOLFSSL_MUTEX_INITIALIZER_CLAUSE(sp_cache_521_lock);
+    static cI_Mutex sp_cache_521_lock CI_MUTEX_INITIALIZER_CLAUSE(sp_cache_521_lock);
 #endif
 
 /* Get the cache entry for the point.
@@ -59959,7 +59959,7 @@ static int sp_521_ecc_mulmod_17(sp_point_521* r, const sp_point_521* g,
 #ifndef FP_ECC
     return sp_521_ecc_mulmod_fast_17(r, g, k, map, ct, heap);
 #else
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* tmp;
 #else
     sp_digit tmp[2 * 17 * 6];
@@ -59967,7 +59967,7 @@ static int sp_521_ecc_mulmod_17(sp_point_521* r, const sp_point_521* g,
     sp_cache_521_t* cache;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     tmp = (sp_digit*)XMALLOC(sizeof(sp_digit) * 2 * 17 * 6, heap, DYNAMIC_TYPE_ECC);
     if (tmp == NULL) {
         err = MEMORY_E;
@@ -59975,7 +59975,7 @@ static int sp_521_ecc_mulmod_17(sp_point_521* r, const sp_point_521* g,
 #endif
 #ifndef HAVE_THREAD_LS
     if (err == MP_OKAY) {
-        #ifndef WOLFSSL_MUTEX_INITIALIZER
+        #ifndef CI_MUTEX_INITIALIZER
         if (initCacheMutex_521 == 0) {
             wc_InitMutex(&sp_cache_521_lock);
             initCacheMutex_521 = 1;
@@ -60005,14 +60005,14 @@ static int sp_521_ecc_mulmod_17(sp_point_521* r, const sp_point_521* g,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     XFREE(tmp, heap, DYNAMIC_TYPE_ECC);
 #endif
     return err;
 #endif
 }
 
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 /* Multiply the point by the scalar and return the result.
  * If map is true then convert result to affine coordinates.
  *
@@ -60026,7 +60026,7 @@ static int sp_521_ecc_mulmod_17(sp_point_521* r, const sp_point_521* g,
 int sp_ecc_mulmod_521(const mp_int* km, const ecc_point* gm, ecc_point* r,
         int map, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_521* point = NULL;
     sp_digit* k = NULL;
 #else
@@ -60035,7 +60035,7 @@ int sp_ecc_mulmod_521(const mp_int* km, const ecc_point* gm, ecc_point* r,
 #endif
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     point = (sp_point_521*)XMALLOC(sizeof(sp_point_521), heap,
                                          DYNAMIC_TYPE_ECC);
     if (point == NULL)
@@ -60058,7 +60058,7 @@ int sp_ecc_mulmod_521(const mp_int* km, const ecc_point* gm, ecc_point* r,
         err = sp_521_point_to_ecc_point_17(point, r);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point != NULL)
@@ -60083,7 +60083,7 @@ int sp_ecc_mulmod_521(const mp_int* km, const ecc_point* gm, ecc_point* r,
 int sp_ecc_mulmod_add_521(const mp_int* km, const ecc_point* gm,
     const ecc_point* am, int inMont, ecc_point* r, int map, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_521* point = NULL;
     sp_digit* k = NULL;
 #else
@@ -60094,7 +60094,7 @@ int sp_ecc_mulmod_add_521(const mp_int* km, const ecc_point* gm,
     sp_digit* tmp = NULL;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     point = (sp_point_521*)XMALLOC(sizeof(sp_point_521) * 2, heap,
                                          DYNAMIC_TYPE_ECC);
     if (point == NULL)
@@ -60138,7 +60138,7 @@ int sp_ecc_mulmod_add_521(const mp_int* km, const ecc_point* gm,
         err = sp_521_point_to_ecc_point_17(point, r);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point != NULL)
@@ -60148,7 +60148,7 @@ int sp_ecc_mulmod_add_521(const mp_int* km, const ecc_point* gm,
     return err;
 }
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /* Striping precomputation table.
  * 4 points combined into a table of 16 points.
  * Distance of 131 between points.
@@ -62121,7 +62121,7 @@ static int sp_521_ecc_mulmod_base_17(sp_point_521* r, const sp_digit* k,
  */
 int sp_ecc_mulmod_base_521(const mp_int* km, ecc_point* r, int map, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_521* point = NULL;
     sp_digit* k = NULL;
 #else
@@ -62130,7 +62130,7 @@ int sp_ecc_mulmod_base_521(const mp_int* km, ecc_point* r, int map, void* heap)
 #endif
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     point = (sp_point_521*)XMALLOC(sizeof(sp_point_521), heap,
                                          DYNAMIC_TYPE_ECC);
     if (point == NULL)
@@ -62152,7 +62152,7 @@ int sp_ecc_mulmod_base_521(const mp_int* km, ecc_point* r, int map, void* heap)
         err = sp_521_point_to_ecc_point_17(point, r);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point != NULL)
@@ -62176,7 +62176,7 @@ int sp_ecc_mulmod_base_521(const mp_int* km, ecc_point* r, int map, void* heap)
 int sp_ecc_mulmod_base_add_521(const mp_int* km, const ecc_point* am,
         int inMont, ecc_point* r, int map, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_521* point = NULL;
     sp_digit* k = NULL;
 #else
@@ -62187,7 +62187,7 @@ int sp_ecc_mulmod_base_add_521(const mp_int* km, const ecc_point* am,
     sp_digit* tmp = NULL;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     point = (sp_point_521*)XMALLOC(sizeof(sp_point_521) * 2, heap,
                                          DYNAMIC_TYPE_ECC);
     if (point == NULL)
@@ -62230,7 +62230,7 @@ int sp_ecc_mulmod_base_add_521(const mp_int* km, const ecc_point* am,
         err = sp_521_point_to_ecc_point_17(point, r);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point)
@@ -62240,22 +62240,22 @@ int sp_ecc_mulmod_base_add_521(const mp_int* km, const ecc_point* am,
     return err;
 }
 
-#if defined(WOLFSSL_VALIDATE_ECC_KEYGEN) || defined(HAVE_ECC_SIGN) || \
+#if defined(CI_VALIDATE_ECC_KEYGEN) || defined(HAVE_ECC_SIGN) || \
                                                         defined(HAVE_ECC_VERIFY)
-#endif /* WOLFSSL_VALIDATE_ECC_KEYGEN | HAVE_ECC_SIGN | HAVE_ECC_VERIFY */
+#endif /* CI_VALIDATE_ECC_KEYGEN | HAVE_ECC_SIGN | HAVE_ECC_VERIFY */
 /* Add 1 to a. (a = a + 1)
  *
  * a  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_521_add_one_17(sp_digit* a_p)
 #else
 static void sp_521_add_one_17(sp_digit* a)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a], {r1, r2, r3, r4}\n\t"
@@ -62368,18 +62368,18 @@ static int sp_521_ecc_gen_k_17(WC_RNG* rng, sp_digit* k)
  */
 int sp_ecc_make_key_521(WC_RNG* rng, mp_int* priv, ecc_point* pub, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_521* point = NULL;
     sp_digit* k = NULL;
 #else
-    #ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+    #ifdef CI_VALIDATE_ECC_KEYGEN
     sp_point_521 point[2];
     #else
     sp_point_521 point[1];
     #endif
     sp_digit k[17];
 #endif
-#ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+#ifdef CI_VALIDATE_ECC_KEYGEN
     sp_point_521* infinity = NULL;
 #endif
     int err = MP_OKAY;
@@ -62387,8 +62387,8 @@ int sp_ecc_make_key_521(WC_RNG* rng, mp_int* priv, ecc_point* pub, void* heap)
 
     (void)heap;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
-    #ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+#ifdef CI_SP_SMALL_STACK
+    #ifdef CI_VALIDATE_ECC_KEYGEN
     point = (sp_point_521*)XMALLOC(sizeof(sp_point_521) * 2, heap, DYNAMIC_TYPE_ECC);
     #else
     point = (sp_point_521*)XMALLOC(sizeof(sp_point_521), heap, DYNAMIC_TYPE_ECC);
@@ -62404,7 +62404,7 @@ int sp_ecc_make_key_521(WC_RNG* rng, mp_int* priv, ecc_point* pub, void* heap)
 #endif
 
     if (err == MP_OKAY) {
-    #ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+    #ifdef CI_VALIDATE_ECC_KEYGEN
         infinity = point + 1;
     #endif
 
@@ -62414,7 +62414,7 @@ int sp_ecc_make_key_521(WC_RNG* rng, mp_int* priv, ecc_point* pub, void* heap)
             err = sp_521_ecc_mulmod_base_17(point, k, 1, 1, NULL);
     }
 
-#ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+#ifdef CI_VALIDATE_ECC_KEYGEN
     if (err == MP_OKAY) {
             err = sp_521_ecc_mulmod_17(infinity, point, p521_order, 1, 1, NULL);
     }
@@ -62432,7 +62432,7 @@ int sp_ecc_make_key_521(WC_RNG* rng, mp_int* priv, ecc_point* pub, void* heap)
         err = sp_521_point_to_ecc_point_17(point, pub);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point != NULL) {
@@ -62444,16 +62444,16 @@ int sp_ecc_make_key_521(WC_RNG* rng, mp_int* priv, ecc_point* pub, void* heap)
     return err;
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_ecc_key_gen_521_ctx {
     int state;
     sp_521_ecc_mulmod_17_ctx mulmod_ctx;
     sp_digit k[17];
-#ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+#ifdef CI_VALIDATE_ECC_KEYGEN
     sp_point_521  point[2];
 #else
     sp_point_521 point[1];
-#endif /* WOLFSSL_VALIDATE_ECC_KEYGEN */
+#endif /* CI_VALIDATE_ECC_KEYGEN */
 } sp_ecc_key_gen_521_ctx;
 
 int sp_ecc_make_key_521_nb(sp_ecc_ctx_t* sp_ctx, WC_RNG* rng, mp_int* priv,
@@ -62461,9 +62461,9 @@ int sp_ecc_make_key_521_nb(sp_ecc_ctx_t* sp_ctx, WC_RNG* rng, mp_int* priv,
 {
     int err = FP_WOULDBLOCK;
     sp_ecc_key_gen_521_ctx* ctx = (sp_ecc_key_gen_521_ctx*)sp_ctx->data;
-#ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+#ifdef CI_VALIDATE_ECC_KEYGEN
     sp_point_521* infinity = ctx->point + 1;
-#endif /* WOLFSSL_VALIDATE_ECC_KEYGEN */
+#endif /* CI_VALIDATE_ECC_KEYGEN */
 
     typedef char ctx_size_test[sizeof(sp_ecc_key_gen_521_ctx)
                                >= sizeof(*sp_ctx) ? -1 : 1];
@@ -62482,7 +62482,7 @@ int sp_ecc_make_key_521_nb(sp_ecc_ctx_t* sp_ctx, WC_RNG* rng, mp_int* priv,
                       ctx->point, ctx->k, 1, 1, heap);
             if (err == MP_OKAY) {
                 err = FP_WOULDBLOCK;
-            #ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+            #ifdef CI_VALIDATE_ECC_KEYGEN
                 XMEMSET(&ctx->mulmod_ctx, 0, sizeof(ctx->mulmod_ctx));
                 ctx->state = 2;
             #else
@@ -62490,7 +62490,7 @@ int sp_ecc_make_key_521_nb(sp_ecc_ctx_t* sp_ctx, WC_RNG* rng, mp_int* priv,
             #endif
             }
             break;
-    #ifdef WOLFSSL_VALIDATE_ECC_KEYGEN
+    #ifdef CI_VALIDATE_ECC_KEYGEN
         case 2:
             err = sp_521_ecc_mulmod_17_nb((sp_ecc_ctx_t*)&ctx->mulmod_ctx,
                       infinity, ctx->point, p521_order, 1, 1);
@@ -62505,7 +62505,7 @@ int sp_ecc_make_key_521_nb(sp_ecc_ctx_t* sp_ctx, WC_RNG* rng, mp_int* priv,
                 }
             }
             break;
-    #endif /* WOLFSSL_VALIDATE_ECC_KEYGEN */
+    #endif /* CI_VALIDATE_ECC_KEYGEN */
         case 3:
             err = sp_521_to_mp(ctx->k, priv);
             if (err == MP_OKAY) {
@@ -62520,7 +62520,7 @@ int sp_ecc_make_key_521_nb(sp_ecc_ctx_t* sp_ctx, WC_RNG* rng, mp_int* priv,
 
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 
 #ifdef HAVE_ECC_DHE
 /* Write r as big endian to byte array.
@@ -62559,7 +62559,7 @@ static void sp_521_to_bin_17(sp_digit* r, byte* a)
 int sp_ecc_secret_gen_521(const mp_int* priv, const ecc_point* pub, byte* out,
                           word32* outLen, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_521* point = NULL;
     sp_digit* k = NULL;
 #else
@@ -62572,7 +62572,7 @@ int sp_ecc_secret_gen_521(const mp_int* priv, const ecc_point* pub, byte* out,
         err = BUFFER_E;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         point = (sp_point_521*)XMALLOC(sizeof(sp_point_521), heap,
                                          DYNAMIC_TYPE_ECC);
@@ -62597,7 +62597,7 @@ int sp_ecc_secret_gen_521(const mp_int* priv, const ecc_point* pub, byte* out,
         *outLen = 66;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point != NULL)
@@ -62607,7 +62607,7 @@ int sp_ecc_secret_gen_521(const mp_int* priv, const ecc_point* pub, byte* out,
     return err;
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_ecc_sec_gen_521_ctx {
     int state;
     union {
@@ -62655,21 +62655,21 @@ int sp_ecc_secret_gen_521_nb(sp_ecc_ctx_t* sp_ctx, const mp_int* priv,
 
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 #endif /* HAVE_ECC_DHE */
 
 #if defined(HAVE_ECC_SIGN) || defined(HAVE_ECC_VERIFY)
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_521_rshift_17(sp_digit* r_p, const sp_digit* a_p, byte n_p)
 #else
 static void sp_521_rshift_17(sp_digit* r, const sp_digit* a, byte n)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register byte n __asm__ ("r2") = (byte)n_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "RSB	r7, %[n], #0x20\n\t"
@@ -62764,17 +62764,17 @@ static void sp_521_rshift_17(sp_digit* r, const sp_digit* a, byte n)
 #if defined(HAVE_ECC_SIGN) || defined(HAVE_ECC_VERIFY)
 #endif
 #if defined(HAVE_ECC_SIGN) || defined(HAVE_ECC_VERIFY)
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_521_lshift_17(sp_digit* r_p, const sp_digit* a_p, byte n_p)
 #else
 static void sp_521_lshift_17(sp_digit* r, const sp_digit* a, byte n)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register byte n __asm__ ("r2") = (byte)n_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "RSB	r7, %[n], #0x1f\n\t"
@@ -62886,17 +62886,17 @@ static void sp_521_lshift_17(sp_digit* r, const sp_digit* a, byte n)
     );
 }
 
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_521_lshift_34(sp_digit* r_p, const sp_digit* a_p, byte n_p)
 #else
 static void sp_521_lshift_34(sp_digit* r, const sp_digit* a, byte n)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register byte n __asm__ ("r2") = (byte)n_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "RSB	r7, %[n], #0x1f\n\t"
@@ -63110,22 +63110,22 @@ static void sp_521_lshift_34(sp_digit* r, const sp_digit* a, byte n)
     );
 }
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /* Sub b from a into a. (a -= b)
  *
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_521_sub_in_place_17(sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_521_sub_in_place_17(sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r1") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r10, #0x0\n\t"
@@ -63172,16 +63172,16 @@ static sp_digit sp_521_sub_in_place_17(sp_digit* a, const sp_digit* b)
  * a  A single precision integer and result.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_521_sub_in_place_17(sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_521_sub_in_place_17(sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r1") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a], {r2, r3, r4, r5}\n\t"
@@ -63224,25 +63224,25 @@ static sp_digit sp_521_sub_in_place_17(sp_digit* a, const sp_digit* b)
     return (uint32_t)(size_t)a;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_SMALL
+#endif /* CI_SP_SMALL */
+#ifdef CI_SP_SMALL
 /* Mul a by digit b into r. (r = a * b)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  * b  A single precision digit.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_521_mul_d_17(sp_digit* r_p, const sp_digit* a_p, sp_digit b_p)
 #else
 static void sp_521_mul_d_17(sp_digit* r, const sp_digit* a, sp_digit b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register sp_digit b __asm__ ("r2") = (sp_digit)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         /* A[0] * B */
@@ -63291,17 +63291,17 @@ static void sp_521_mul_d_17(sp_digit* r, const sp_digit* a, sp_digit b)
  * a  A single precision integer.
  * b  A single precision digit.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_521_mul_d_17(sp_digit* r_p, const sp_digit* a_p, sp_digit b_p)
 #else
 static void sp_521_mul_d_17(sp_digit* r, const sp_digit* a, sp_digit b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register sp_digit b __asm__ ("r2") = (sp_digit)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         /* A[0] * B */
@@ -63395,8 +63395,8 @@ static void sp_521_mul_d_17(sp_digit* r, const sp_digit* a, sp_digit b)
     );
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_USE_UDIV
+#endif /* CI_SP_SMALL */
+#ifdef CI_SP_USE_UDIV
 /* Divide the double width number (d1|d0) by the divisor. (d1|d0 / div)
  *
  * d1   The high order half of the number to divide.
@@ -63406,17 +63406,17 @@ static void sp_521_mul_d_17(sp_digit* r, const sp_digit* a, sp_digit b)
  *
  * Note that this is an approximate div. It may give an answer 1 larger.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static sp_digit div_521_word_17(sp_digit d1_p, sp_digit d0_p, sp_digit div_p)
 #else
 SP_NOINLINE static sp_digit div_521_word_17(sp_digit d1, sp_digit d0, sp_digit div)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit d1 __asm__ ("r0") = (sp_digit)d1_p;
     register sp_digit d0 __asm__ ("r1") = (sp_digit)d0_p;
     register sp_digit div __asm__ ("r2") = (sp_digit)div_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LSR	r8, %[div], #16\n\t"
@@ -63471,17 +63471,17 @@ SP_NOINLINE static sp_digit div_521_word_17(sp_digit d1, sp_digit d0, sp_digit d
  *
  * Note that this is an approximate div. It may give an answer 1 larger.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static sp_digit div_521_word_17(sp_digit d1_p, sp_digit d0_p, sp_digit div_p)
 #else
 SP_NOINLINE static sp_digit div_521_word_17(sp_digit d1, sp_digit d0, sp_digit div)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit d1 __asm__ ("r0") = (sp_digit)d1_p;
     register sp_digit d0 __asm__ ("r1") = (sp_digit)d0_p;
     register sp_digit div __asm__ ("r2") = (sp_digit)div_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LSR	r5, %[div], #1\n\t"
@@ -63552,7 +63552,7 @@ SP_NOINLINE static sp_digit div_521_word_17(sp_digit d1, sp_digit d0, sp_digit d
  */
 static void sp_521_mask_17(sp_digit* r, const sp_digit* a, sp_digit m)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     int i;
 
     for (i=0; i<17; i++) {
@@ -63650,8 +63650,8 @@ static void sp_521_mont_mul_order_17(sp_digit* r, const sp_digit* a, const sp_di
     sp_521_mont_reduce_order_17(r, p521_order, p521_mp_order);
 }
 
-#if defined(HAVE_ECC_SIGN) || (defined(HAVE_ECC_VERIFY) && defined(WOLFSSL_SP_SMALL))
-#ifdef WOLFSSL_SP_SMALL
+#if defined(HAVE_ECC_SIGN) || (defined(HAVE_ECC_VERIFY) && defined(CI_SP_SMALL))
+#ifdef CI_SP_SMALL
 /* Order-2 for the P521 curve. */
 static const uint32_t p521_order_minus_2[17] = {
     0x91386407U,0xbb6fb71eU,0x899c47aeU,0x3bb5c9b8U,0xf709a5d0U,0x7fcc0148U,
@@ -63664,7 +63664,7 @@ static const uint32_t p521_order_low[9] = {
     0x91386407U,0xbb6fb71eU,0x899c47aeU,0x3bb5c9b8U,0xf709a5d0U,0x7fcc0148U,
     0xbf2f966bU,0x51868783U,0xfffffffaU
 };
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 
 /* Square number mod the order of P521 curve. (r = a * a mod order)
  *
@@ -63677,7 +63677,7 @@ static void sp_521_mont_sqr_order_17(sp_digit* r, const sp_digit* a)
     sp_521_mont_reduce_order_17(r, p521_order, p521_mp_order);
 }
 
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
 /* Square number mod the order of P521 curve a number of times.
  * (r = a ^ n mod order)
  *
@@ -63693,7 +63693,7 @@ static void sp_521_mont_sqr_n_order_17(sp_digit* r, const sp_digit* a, int n)
         sp_521_mont_sqr_order_17(r, r);
     }
 }
-#endif /* !WOLFSSL_SP_SMALL */
+#endif /* !CI_SP_SMALL */
 
 /* Invert the number, in Montgomery form, modulo the order of the P521 curve.
  * (r = 1 / a mod order)
@@ -63703,7 +63703,7 @@ static void sp_521_mont_sqr_n_order_17(sp_digit* r, const sp_digit* a, int n)
  * td  Temporary data.
  */
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_521_mont_inv_order_17_ctx {
     int state;
     int i;
@@ -63741,12 +63741,12 @@ static int sp_521_mont_inv_order_17_nb(sp_ecc_ctx_t* sp_ctx, sp_digit* r, const 
     }
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 
 static void sp_521_mont_inv_order_17(sp_digit* r, const sp_digit* a,
         sp_digit* td)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     sp_digit* t = td;
     int i;
 
@@ -63817,10 +63817,10 @@ static void sp_521_mont_inv_order_17(sp_digit* r, const sp_digit* a,
     }
     sp_521_mont_sqr_order_17(t2, t2);
     sp_521_mont_mul_order_17(r, t2, a);
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 }
 
-#endif /* HAVE_ECC_SIGN || (HAVE_ECC_VERIFY && WOLFSSL_SP_SMALL) */
+#endif /* HAVE_ECC_SIGN || (HAVE_ECC_VERIFY && CI_SP_SMALL) */
 #endif /* HAVE_ECC_SIGN | HAVE_ECC_VERIFY */
 #ifdef HAVE_ECC_SIGN
 #ifndef SP_ECC_MAX_SIG_GEN
@@ -63898,7 +63898,7 @@ static int sp_521_calc_s_17(sp_digit* s, const sp_digit* r, sp_digit* k,
 int sp_ecc_sign_521(const byte* hash, word32 hashLen, WC_RNG* rng,
     const mp_int* priv, mp_int* rm, mp_int* sm, mp_int* km, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* e = NULL;
     sp_point_521* point = NULL;
 #else
@@ -63916,7 +63916,7 @@ int sp_ecc_sign_521(const byte* hash, word32 hashLen, WC_RNG* rng,
 
     (void)heap;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         point = (sp_point_521*)XMALLOC(sizeof(sp_point_521), heap,
                                              DYNAMIC_TYPE_ECC);
@@ -63984,7 +63984,7 @@ int sp_ecc_sign_521(const byte* hash, word32 hashLen, WC_RNG* rng,
                 }
             }
         }
-#ifdef WOLFSSL_ECDSA_SET_K_ONE_LOOP
+#ifdef CI_ECDSA_SET_K_ONE_LOOP
         i = 1;
 #endif
     }
@@ -64000,21 +64000,21 @@ int sp_ecc_sign_521(const byte* hash, word32 hashLen, WC_RNG* rng,
         err = sp_521_to_mp(s, sm);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (e != NULL)
 #endif
     {
         ForceZero(e, sizeof(sp_digit) * 7 * 2 * 17);
-    #ifdef WOLFSSL_SP_SMALL_STACK
+    #ifdef CI_SP_SMALL_STACK
         XFREE(e, heap, DYNAMIC_TYPE_ECC);
     #endif
     }
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (point != NULL)
 #endif
     {
         ForceZero(point, sizeof(sp_point_521));
-    #ifdef WOLFSSL_SP_SMALL_STACK
+    #ifdef CI_SP_SMALL_STACK
         XFREE(point, heap, DYNAMIC_TYPE_ECC);
     #endif
     }
@@ -64022,7 +64022,7 @@ int sp_ecc_sign_521(const byte* hash, word32 hashLen, WC_RNG* rng,
     return err;
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_ecc_sign_521_ctx {
     int state;
     union {
@@ -64153,7 +64153,7 @@ int sp_ecc_sign_521_nb(sp_ecc_ctx_t* sp_ctx, const byte* hash, word32 hashLen, W
             ctx->state = 10;
             break;
         }
-    #ifdef WOLFSSL_ECDSA_SET_K_ONE_LOOP
+    #ifdef CI_ECDSA_SET_K_ONE_LOOP
         ctx->i = 1;
     #endif
 
@@ -64186,28 +64186,28 @@ int sp_ecc_sign_521_nb(sp_ecc_ctx_t* sp_ctx, const byte* hash, word32 hashLen, W
 
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 #endif /* HAVE_ECC_SIGN */
 
-#ifndef WOLFSSL_SP_SMALL
-#ifdef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
+#ifdef CI_SP_SMALL
 /* Sub b from a into r. (r = a - b)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_521_sub_17(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_521_sub_17(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r11, #0x0\n\t"
@@ -64255,17 +64255,17 @@ static sp_digit sp_521_sub_17(sp_digit* r, const sp_digit* a, const sp_digit* b)
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_521_sub_17(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_521_sub_17(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a]!, {r3, r4, r5, r6}\n\t"
@@ -64308,24 +64308,24 @@ static sp_digit sp_521_sub_17(sp_digit* r, const sp_digit* a, const sp_digit* b)
     return (uint32_t)(size_t)r;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 /* Divide the number by 2 mod the modulus. (r = a / 2 % m)
  *
  * r  Result of division by 2.
  * a  Number to divide.
  * m  Modulus.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_521_div2_mod_17(sp_digit* r_p, const sp_digit* a_p, const sp_digit* m_p)
 #else
 static void sp_521_div2_mod_17(sp_digit* r, const sp_digit* a, const sp_digit* m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* m __asm__ ("r2") = (const sp_digit*)m_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a]!, {r4}\n\t"
@@ -64474,15 +64474,15 @@ static void sp_521_div2_mod_17(sp_digit* r, const sp_digit* a, const sp_digit* m
     );
 }
 
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static int sp_521_num_bits_17(const sp_digit* a_p)
 #else
 static int sp_521_num_bits_17(const sp_digit* a)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register const sp_digit* a __asm__ ("r0") = (const sp_digit*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDR	r1, [%[a], #64]\n\t"
@@ -64985,7 +64985,7 @@ static int sp_521_mod_inv_17(sp_digit* r, const sp_digit* a, const sp_digit* m)
     return MP_OKAY;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 
 /* Add point p1 into point p2. Handles p1 == p2 and result at infinity.
  *
@@ -65041,17 +65041,17 @@ static int sp_521_calc_vfy_point_17(sp_point_521* p1, sp_point_521* p2,
 {
     int err;
 
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
     err = sp_521_mod_inv_17(s, s, p521_order);
     if (err == MP_OKAY)
-#endif /* !WOLFSSL_SP_SMALL */
+#endif /* !CI_SP_SMALL */
     {
         sp_521_mul_17(s, s, p521_norm_order);
         err = sp_521_mod_17(s, s, p521_order);
     }
     if (err == MP_OKAY) {
         sp_521_norm_17(s);
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
         {
             sp_521_mont_inv_order_17(s, s, tmp);
             sp_521_mont_mul_order_17(u1, u1, s);
@@ -65062,7 +65062,7 @@ static int sp_521_calc_vfy_point_17(sp_point_521* p1, sp_point_521* p2,
             sp_521_mont_mul_order_17(u1, u1, s);
             sp_521_mont_mul_order_17(u2, u2, s);
         }
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
         {
             err = sp_521_ecc_mulmod_base_17(p1, u1, 0, 0, heap);
         }
@@ -65108,7 +65108,7 @@ int sp_ecc_verify_521(const byte* hash, word32 hashLen, const mp_int* pX,
     const mp_int* pY, const mp_int* pZ, const mp_int* rm, const mp_int* sm,
     int* res, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* u1 = NULL;
     sp_point_521* p1 = NULL;
 #else
@@ -65123,7 +65123,7 @@ int sp_ecc_verify_521(const byte* hash, word32 hashLen, const mp_int* pX,
     sp_int32 c = 0;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         p1 = (sp_point_521*)XMALLOC(sizeof(sp_point_521) * 2, heap,
                                              DYNAMIC_TYPE_ECC);
@@ -65198,7 +65198,7 @@ int sp_ecc_verify_521(const byte* hash, word32 hashLen, const mp_int* pX,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (u1 != NULL)
         XFREE(u1, heap, DYNAMIC_TYPE_ECC);
     if (p1 != NULL)
@@ -65208,7 +65208,7 @@ int sp_ecc_verify_521(const byte* hash, word32 hashLen, const mp_int* pX,
     return err;
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_ecc_verify_521_ctx {
     int state;
     union {
@@ -65359,7 +65359,7 @@ int sp_ecc_verify_521_nb(sp_ecc_ctx_t* sp_ctx, const byte* hash,
 
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 #endif /* HAVE_ECC_VERIFY */
 
 #ifdef HAVE_ECC_CHECK_KEY
@@ -65373,7 +65373,7 @@ int sp_ecc_verify_521_nb(sp_ecc_ctx_t* sp_ctx, const byte* hash,
 static int sp_521_ecc_is_point_17(const sp_point_521* point,
     void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* t1 = NULL;
 #else
     sp_digit t1[17 * 4];
@@ -65381,7 +65381,7 @@ static int sp_521_ecc_is_point_17(const sp_point_521* point,
     sp_digit* t2 = NULL;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t1 = (sp_digit*)XMALLOC(sizeof(sp_digit) * 17 * 4, heap, DYNAMIC_TYPE_ECC);
     if (t1 == NULL)
         err = MEMORY_E;
@@ -65411,7 +65411,7 @@ static int sp_521_ecc_is_point_17(const sp_point_521* point,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t1 != NULL)
         XFREE(t1, heap, DYNAMIC_TYPE_ECC);
 #endif
@@ -65428,7 +65428,7 @@ static int sp_521_ecc_is_point_17(const sp_point_521* point,
  */
 int sp_ecc_is_point_521(const mp_int* pX, const mp_int* pY)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_521* pub = NULL;
 #else
     sp_point_521 pub[1];
@@ -65436,7 +65436,7 @@ int sp_ecc_is_point_521(const mp_int* pX, const mp_int* pY)
     const byte one[1] = { 1 };
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     pub = (sp_point_521*)XMALLOC(sizeof(sp_point_521), NULL,
                                        DYNAMIC_TYPE_ECC);
     if (pub == NULL)
@@ -65451,7 +65451,7 @@ int sp_ecc_is_point_521(const mp_int* pX, const mp_int* pY)
         err = sp_521_ecc_is_point_17(pub, NULL);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (pub != NULL)
         XFREE(pub, NULL, DYNAMIC_TYPE_ECC);
 #endif
@@ -65473,7 +65473,7 @@ int sp_ecc_is_point_521(const mp_int* pX, const mp_int* pY)
 int sp_ecc_check_key_521(const mp_int* pX, const mp_int* pY,
     const mp_int* privm, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* priv = NULL;
     sp_point_521* pub = NULL;
 #else
@@ -65494,7 +65494,7 @@ int sp_ecc_check_key_521(const mp_int* pX, const mp_int* pY,
         err = ECC_OUT_OF_RANGE_E;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         pub = (sp_point_521*)XMALLOC(sizeof(sp_point_521) * 2, heap,
                                            DYNAMIC_TYPE_ECC);
@@ -65560,7 +65560,7 @@ int sp_ecc_check_key_521(const mp_int* pX, const mp_int* pY,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (pub != NULL)
         XFREE(pub, heap, DYNAMIC_TYPE_ECC);
     if (priv != NULL)
@@ -65570,7 +65570,7 @@ int sp_ecc_check_key_521(const mp_int* pX, const mp_int* pY,
     return err;
 }
 #endif
-#ifdef WOLFSSL_PUBLIC_ECC_ADD_DBL
+#ifdef CI_PUBLIC_ECC_ADD_DBL
 /* Add two projective EC points together.
  * (pX, pY, pZ) + (qX, qY, qZ) = (rX, rY, rZ)
  *
@@ -65589,7 +65589,7 @@ int sp_ecc_proj_add_point_521(mp_int* pX, mp_int* pY, mp_int* pZ,
                               mp_int* qX, mp_int* qY, mp_int* qZ,
                               mp_int* rX, mp_int* rY, mp_int* rZ)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* tmp = NULL;
     sp_point_521* p = NULL;
 #else
@@ -65599,7 +65599,7 @@ int sp_ecc_proj_add_point_521(mp_int* pX, mp_int* pY, mp_int* pZ,
     sp_point_521* q = NULL;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         p = (sp_point_521*)XMALLOC(sizeof(sp_point_521) * 2, NULL,
                                          DYNAMIC_TYPE_ECC);
@@ -65642,7 +65642,7 @@ int sp_ecc_proj_add_point_521(mp_int* pX, mp_int* pY, mp_int* pZ,
         err = sp_521_to_mp(p->z, rZ);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (tmp != NULL)
         XFREE(tmp, NULL, DYNAMIC_TYPE_ECC);
     if (p != NULL)
@@ -65666,7 +65666,7 @@ int sp_ecc_proj_add_point_521(mp_int* pX, mp_int* pY, mp_int* pZ,
 int sp_ecc_proj_dbl_point_521(mp_int* pX, mp_int* pY, mp_int* pZ,
                               mp_int* rX, mp_int* rY, mp_int* rZ)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* tmp = NULL;
     sp_point_521* p = NULL;
 #else
@@ -65675,7 +65675,7 @@ int sp_ecc_proj_dbl_point_521(mp_int* pX, mp_int* pY, mp_int* pZ,
 #endif
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         p = (sp_point_521*)XMALLOC(sizeof(sp_point_521), NULL,
                                          DYNAMIC_TYPE_ECC);
@@ -65710,7 +65710,7 @@ int sp_ecc_proj_dbl_point_521(mp_int* pX, mp_int* pY, mp_int* pZ,
         err = sp_521_to_mp(p->z, rZ);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (tmp != NULL)
         XFREE(tmp, NULL, DYNAMIC_TYPE_ECC);
     if (p != NULL)
@@ -65730,7 +65730,7 @@ int sp_ecc_proj_dbl_point_521(mp_int* pX, mp_int* pY, mp_int* pZ,
  */
 int sp_ecc_map_521(mp_int* pX, mp_int* pY, mp_int* pZ)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* tmp = NULL;
     sp_point_521* p = NULL;
 #else
@@ -65740,7 +65740,7 @@ int sp_ecc_map_521(mp_int* pX, mp_int* pY, mp_int* pZ)
     int err = MP_OKAY;
 
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         p = (sp_point_521*)XMALLOC(sizeof(sp_point_521), NULL,
                                          DYNAMIC_TYPE_ECC);
@@ -65774,7 +65774,7 @@ int sp_ecc_map_521(mp_int* pX, mp_int* pY, mp_int* pZ)
         err = sp_521_to_mp(p->z, pZ);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (tmp != NULL)
         XFREE(tmp, NULL, DYNAMIC_TYPE_ECC);
     if (p != NULL)
@@ -65783,7 +65783,7 @@ int sp_ecc_map_521(mp_int* pX, mp_int* pY, mp_int* pZ)
 
     return err;
 }
-#endif /* WOLFSSL_PUBLIC_ECC_ADD_DBL */
+#endif /* CI_PUBLIC_ECC_ADD_DBL */
 #ifdef HAVE_COMP_KEY
 /* Square root power for the P521 curve. */
 static const uint32_t p521_sqrt_power[17] = {
@@ -65799,14 +65799,14 @@ static const uint32_t p521_sqrt_power[17] = {
  */
 static int sp_521_mont_sqrt_17(sp_digit* y)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* t = NULL;
 #else
     sp_digit t[2 * 17];
 #endif
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t = (sp_digit*)XMALLOC(sizeof(sp_digit) * 2 * 17, NULL, DYNAMIC_TYPE_ECC);
     if (t == NULL)
         err = MEMORY_E;
@@ -65827,7 +65827,7 @@ static int sp_521_mont_sqrt_17(sp_digit* y)
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, NULL, DYNAMIC_TYPE_ECC);
 #endif
@@ -65845,7 +65845,7 @@ static int sp_521_mont_sqrt_17(sp_digit* y)
  */
 int sp_ecc_uncompress_521(mp_int* xm, int odd, mp_int* ym)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* x = NULL;
 #else
     sp_digit x[4 * 17];
@@ -65853,7 +65853,7 @@ int sp_ecc_uncompress_521(mp_int* xm, int odd, mp_int* ym)
     sp_digit* y = NULL;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     x = (sp_digit*)XMALLOC(sizeof(sp_digit) * 4 * 17, NULL, DYNAMIC_TYPE_ECC);
     if (x == NULL)
         err = MEMORY_E;
@@ -65893,7 +65893,7 @@ int sp_ecc_uncompress_521(mp_int* xm, int odd, mp_int* ym)
         err = sp_521_to_mp(y, ym);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (x != NULL)
         XFREE(x, NULL, DYNAMIC_TYPE_ECC);
 #endif
@@ -65901,9 +65901,9 @@ int sp_ecc_uncompress_521(mp_int* xm, int odd, mp_int* ym)
     return err;
 }
 #endif
-#endif /* WOLFSSL_SP_521 */
+#endif /* CI_SP_521 */
 #ifdef WOLFCRYPT_HAVE_SAKKE
-#ifdef WOLFSSL_SP_1024
+#ifdef CI_SP_1024
 
 /* Point structure to use. */
 typedef struct sp_point_1024 {
@@ -65917,24 +65917,24 @@ typedef struct sp_point_1024 {
     int infinity;
 } sp_point_1024;
 
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
 /* Multiply a and b into r. (r = a * b)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_1024_mul_16(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static void sp_1024_mul_16(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x40\n\t"
@@ -67732,16 +67732,16 @@ static void sp_1024_mul_16(sp_digit* r, const sp_digit* a, const sp_digit* b)
  * r  A single precision integer.
  * a  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_1024_sqr_16(sp_digit* r_p, const sp_digit* a_p)
 #else
 static void sp_1024_sqr_16(sp_digit* r, const sp_digit* a)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x40\n\t"
@@ -68885,17 +68885,17 @@ static void sp_1024_sqr_16(sp_digit* r, const sp_digit* a)
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_1024_add_16(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_1024_add_16(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a]!, {r3, r4, r5, r6}\n\t"
@@ -68940,16 +68940,16 @@ static sp_digit sp_1024_add_16(sp_digit* r, const sp_digit* a, const sp_digit* b
  * a  A single precision integer and result.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_1024_sub_in_place_32(sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_1024_sub_in_place_32(sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r1") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a], {r2, r3, r4, r5}\n\t"
@@ -69022,17 +69022,17 @@ static sp_digit sp_1024_sub_in_place_32(sp_digit* a, const sp_digit* b)
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_1024_add_32(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_1024_add_32(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a]!, {r3, r4, r5, r6}\n\t"
@@ -69108,7 +69108,7 @@ static sp_digit sp_1024_add_32(sp_digit* r, const sp_digit* a, const sp_digit* b
  */
 static void sp_1024_mask_16(sp_digit* r, const sp_digit* a, sp_digit m)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     int i;
 
     for (i=0; i<16; i++) {
@@ -69175,17 +69175,17 @@ SP_NOINLINE static void sp_1024_mul_32(sp_digit* r, const sp_digit* a,
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_1024_sub_16(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_1024_sub_16(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a]!, {r3, r4, r5, r6}\n\t"
@@ -69267,17 +69267,17 @@ SP_NOINLINE static void sp_1024_sqr_32(sp_digit* r, const sp_digit* a)
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_1024_mul_32(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static void sp_1024_mul_32(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x100\n\t"
@@ -69391,16 +69391,16 @@ static void sp_1024_mul_32(sp_digit* r, const sp_digit* a, const sp_digit* b)
  * r  A single precision integer.
  * a  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_1024_sqr_32(sp_digit* r_p, const sp_digit* a_p)
 #else
 static void sp_1024_sqr_32(sp_digit* r, const sp_digit* a)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "SUB	sp, sp, #0x100\n\t"
@@ -69503,7 +69503,7 @@ static void sp_1024_sqr_32(sp_digit* r, const sp_digit* a)
     );
 }
 
-#endif /* !WOLFSSL_SP_SMALL */
+#endif /* !CI_SP_SMALL */
 /* The modulus (prime) of the curve P1024. */
 static const sp_digit p1024_mod[32] = {
     0xfea85feb,0x666d807a,0xac7ace87,0x80c5df10,0x89857db0,0xfce3e823,
@@ -69524,7 +69524,7 @@ static const sp_digit p1024_norm_mod[32] = {
 };
 /* The Montgomery multiplier for modulus of the curve P1024. */
 static sp_digit p1024_mp_mod = 0x7c8f2f3d;
-#if defined(WOLFSSL_SP_SMALL) || defined(HAVE_ECC_CHECK_KEY)
+#if defined(CI_SP_SMALL) || defined(HAVE_ECC_CHECK_KEY)
 /* The order of the curve P1024. */
 static const sp_digit p1024_order[32] = {
     0xbfaa17fb,0xd99b601e,0x2b1eb3a1,0x203177c4,0xe2615f6c,0xff38fa08,
@@ -69589,22 +69589,22 @@ static const sp_point_1024 p1024_base = {
     0
 };
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /* Sub b from a into a. (a -= b)
  *
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_1024_sub_in_place_32(sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_1024_sub_in_place_32(sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r1") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r10, #0x0\n\t"
@@ -69640,8 +69640,8 @@ static sp_digit sp_1024_sub_in_place_32(sp_digit* a, const sp_digit* b)
     return (uint32_t)(size_t)a;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_SMALL
+#endif /* CI_SP_SMALL */
+#ifdef CI_SP_SMALL
 /* Conditionally subtract b from a using the mask m.
  * m is -1 to subtract and 0 when not copying.
  *
@@ -69650,18 +69650,18 @@ static sp_digit sp_1024_sub_in_place_32(sp_digit* a, const sp_digit* b)
  * b  A single precision number to subtract.
  * m  Mask value to apply.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_1024_cond_sub_32(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p, sp_digit m_p)
 #else
 static sp_digit sp_1024_cond_sub_32(sp_digit* r, const sp_digit* a, const sp_digit* b, sp_digit m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
     register sp_digit m __asm__ ("r3") = (sp_digit)m_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r8, #0x0\n\t"
@@ -69706,18 +69706,18 @@ static sp_digit sp_1024_cond_sub_32(sp_digit* r, const sp_digit* a, const sp_dig
  * b  A single precision number to subtract.
  * m  Mask value to apply.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_1024_cond_sub_32(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p, sp_digit m_p)
 #else
 static sp_digit sp_1024_cond_sub_32(sp_digit* r, const sp_digit* a, const sp_digit* b, sp_digit m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
     register sp_digit m __asm__ ("r3") = (sp_digit)m_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r5, #0x0\n\t"
@@ -69841,25 +69841,25 @@ static sp_digit sp_1024_cond_sub_32(sp_digit* r, const sp_digit* a, const sp_dig
     return (uint32_t)(size_t)r;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_SMALL
+#endif /* CI_SP_SMALL */
+#ifdef CI_SP_SMALL
 /* Add b to a into r. (r = a + b)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  * b  A single precision integer.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_1024_add_32(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_digit sp_1024_add_32(sp_digit* r, const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r3, #0x0\n\t"
@@ -69896,25 +69896,25 @@ static sp_digit sp_1024_add_32(sp_digit* r, const sp_digit* a, const sp_digit* b
     return (uint32_t)(size_t)r;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_SMALL
+#endif /* CI_SP_SMALL */
+#ifdef CI_SP_SMALL
 /* Mul a by digit b into r. (r = a * b)
  *
  * r  A single precision integer.
  * a  A single precision integer.
  * b  A single precision digit.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_1024_mul_d_32(sp_digit* r_p, const sp_digit* a_p, sp_digit b_p)
 #else
 static void sp_1024_mul_d_32(sp_digit* r, const sp_digit* a, sp_digit b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register sp_digit b __asm__ ("r2") = (sp_digit)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         /* A[0] * B */
@@ -69963,17 +69963,17 @@ static void sp_1024_mul_d_32(sp_digit* r, const sp_digit* a, sp_digit b)
  * a  A single precision integer.
  * b  A single precision digit.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_1024_mul_d_32(sp_digit* r_p, const sp_digit* a_p, sp_digit b_p)
 #else
 static void sp_1024_mul_d_32(sp_digit* r, const sp_digit* a, sp_digit b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register sp_digit b __asm__ ("r2") = (sp_digit)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         /* A[0] * B */
@@ -70142,8 +70142,8 @@ static void sp_1024_mul_d_32(sp_digit* r, const sp_digit* a, sp_digit b)
     );
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_USE_UDIV
+#endif /* CI_SP_SMALL */
+#ifdef CI_SP_USE_UDIV
 /* Divide the double width number (d1|d0) by the divisor. (d1|d0 / div)
  *
  * d1   The high order half of the number to divide.
@@ -70153,17 +70153,17 @@ static void sp_1024_mul_d_32(sp_digit* r, const sp_digit* a, sp_digit b)
  *
  * Note that this is an approximate div. It may give an answer 1 larger.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static sp_digit div_1024_word_32(sp_digit d1_p, sp_digit d0_p, sp_digit div_p)
 #else
 SP_NOINLINE static sp_digit div_1024_word_32(sp_digit d1, sp_digit d0, sp_digit div)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit d1 __asm__ ("r0") = (sp_digit)d1_p;
     register sp_digit d0 __asm__ ("r1") = (sp_digit)d0_p;
     register sp_digit div __asm__ ("r2") = (sp_digit)div_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LSR	r8, %[div], #16\n\t"
@@ -70218,17 +70218,17 @@ SP_NOINLINE static sp_digit div_1024_word_32(sp_digit d1, sp_digit d0, sp_digit 
  *
  * Note that this is an approximate div. It may give an answer 1 larger.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static sp_digit div_1024_word_32(sp_digit d1_p, sp_digit d0_p, sp_digit div_p)
 #else
 SP_NOINLINE static sp_digit div_1024_word_32(sp_digit d1, sp_digit d0, sp_digit div)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit d1 __asm__ ("r0") = (sp_digit)d1_p;
     register sp_digit d0 __asm__ ("r1") = (sp_digit)d0_p;
     register sp_digit div __asm__ ("r2") = (sp_digit)div_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LSR	r5, %[div], #1\n\t"
@@ -70299,7 +70299,7 @@ SP_NOINLINE static sp_digit div_1024_word_32(sp_digit d1, sp_digit d0, sp_digit 
  */
 static void sp_1024_mask_32(sp_digit* r, const sp_digit* a, sp_digit m)
 {
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
     int i;
 
     for (i=0; i<32; i++) {
@@ -70328,23 +70328,23 @@ static void sp_1024_mask_32(sp_digit* r, const sp_digit* a, sp_digit m)
  * return -ve, 0 or +ve if a is less than, equal to or greater than b
  * respectively.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_int32 sp_1024_cmp_32(const sp_digit* a_p, const sp_digit* b_p)
 #else
 static sp_int32 sp_1024_cmp_32(const sp_digit* a, const sp_digit* b)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register const sp_digit* a __asm__ ("r0") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r1") = (const sp_digit*)b_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r2, #0xffffffff\n\t"
         "MOV	r8, #0x1\n\t"
         "MOV	r7, #0x0\n\t"
         "MOV	r3, #0xffffffff\n\t"
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
         "MOV	r6, #0x7c\n\t"
         "\n"
 #if defined(__IAR_SYSTEMS_ICC__) && (__VER__ < 9000000)
@@ -70720,7 +70720,7 @@ static sp_int32 sp_1024_cmp_32(const sp_digit* a, const sp_digit* b)
         "IT	ne\n\t"
         "movne	r3, r7\n\t"
         "EOR	r2, r2, r3\n\t"
-#endif /*WOLFSSL_SP_SMALL */
+#endif /*CI_SP_SMALL */
         "MOV	%[a], r2\n\t"
         : [a] "+r" (a), [b] "+r" (b)
         :
@@ -70812,8 +70812,8 @@ static int sp_1024_point_new_ex_32(void* heap, sp_point_1024* sp,
 {
     int ret = MP_OKAY;
     (void)heap;
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     (void)sp;
     *p = (sp_point_1024*)XMALLOC(sizeof(sp_point_1024), heap, DYNAMIC_TYPE_ECC);
 #else
@@ -70825,8 +70825,8 @@ static int sp_1024_point_new_ex_32(void* heap, sp_point_1024* sp,
     return ret;
 }
 
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
 /* Allocate memory for point and return error. */
 #define sp_1024_point_new_32(heap, sp, p) sp_1024_point_new_ex_32((heap), NULL, &(p))
 #else
@@ -70843,8 +70843,8 @@ static int sp_1024_point_new_ex_32(void* heap, sp_point_1024* sp,
  */
 static void sp_1024_point_free_32(sp_point_1024* p, int clear, void* heap)
 {
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
 /* If valid pointer then clear point data if requested and free data. */
     if (p != NULL) {
         if (clear != 0) {
@@ -71057,24 +71057,24 @@ static int sp_1024_point_to_ecc_point_32(const sp_point_1024* p, ecc_point* pm)
     return err;
 }
 
-#ifdef WOLFSSL_SP_NO_UMAAL
+#ifdef CI_SP_NO_UMAAL
 /* Reduce the number back to 1024 bits using Montgomery reduction.
  *
  * a   A single precision number to reduce in place.
  * m   The single precision number representing the modulus.
  * mp  The digit representing the negative inverse of m mod 2^n.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_1024_mont_reduce_32(sp_digit* a_p, const sp_digit* m_p, sp_digit mp_p)
 #else
 SP_NOINLINE static void sp_1024_mont_reduce_32(sp_digit* a, const sp_digit* m, sp_digit mp)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* m __asm__ ("r1") = (const sp_digit*)m_p;
     register sp_digit mp __asm__ ("r2") = (sp_digit)mp_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDR	lr, [%[m]]\n\t"
@@ -71380,17 +71380,17 @@ SP_NOINLINE static void sp_1024_mont_reduce_32(sp_digit* a, const sp_digit* m, s
  * m   The single precision number representing the modulus.
  * mp  The digit representing the negative inverse of m mod 2^n.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_1024_mont_reduce_32(sp_digit* a_p, const sp_digit* m_p, sp_digit mp_p)
 #else
 SP_NOINLINE static void sp_1024_mont_reduce_32(sp_digit* a, const sp_digit* m, sp_digit mp)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* a __asm__ ("r0") = (sp_digit*)a_p;
     register const sp_digit* m __asm__ ("r1") = (const sp_digit*)m_p;
     register sp_digit mp __asm__ ("r2") = (sp_digit)mp_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         /* i = 0 */
@@ -71744,18 +71744,18 @@ static void sp_1024_map_32(sp_point_1024* r, const sp_point_1024* p,
  * b   Second number to add in Montgomery form.
  * m   Modulus (prime).
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_1024_mont_add_32(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p, const sp_digit* m_p)
 #else
 SP_NOINLINE static void sp_1024_mont_add_32(sp_digit* r, const sp_digit* a, const sp_digit* b, const sp_digit* m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
     register const sp_digit* m __asm__ ("r3") = (const sp_digit*)m_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r12, #0x0\n\t"
@@ -71922,17 +71922,17 @@ SP_NOINLINE static void sp_1024_mont_add_32(sp_digit* r, const sp_digit* a, cons
  * a   Number to double in Montgomery form.
  * m   Modulus (prime).
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_1024_mont_dbl_32(sp_digit* r_p, const sp_digit* a_p, const sp_digit* m_p)
 #else
 SP_NOINLINE static void sp_1024_mont_dbl_32(sp_digit* r, const sp_digit* a, const sp_digit* m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* m __asm__ ("r2") = (const sp_digit*)m_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r12, #0x0\n\t"
@@ -72083,17 +72083,17 @@ SP_NOINLINE static void sp_1024_mont_dbl_32(sp_digit* r, const sp_digit* a, cons
  * a   Number to triple in Montgomery form.
  * m   Modulus (prime).
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_1024_mont_tpl_32(sp_digit* r_p, const sp_digit* a_p, const sp_digit* m_p)
 #else
 SP_NOINLINE static void sp_1024_mont_tpl_32(sp_digit* r, const sp_digit* a, const sp_digit* m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* m __asm__ ("r2") = (const sp_digit*)m_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r12, #0x0\n\t"
@@ -72400,18 +72400,18 @@ SP_NOINLINE static void sp_1024_mont_tpl_32(sp_digit* r, const sp_digit* a, cons
  * b   Number to subtract with in Montgomery form.
  * m   Modulus (prime).
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 SP_NOINLINE static void sp_1024_mont_sub_32(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p, const sp_digit* m_p)
 #else
 SP_NOINLINE static void sp_1024_mont_sub_32(sp_digit* r, const sp_digit* a, const sp_digit* b, const sp_digit* m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
     register const sp_digit* m __asm__ ("r3") = (const sp_digit*)m_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a]!, {r4, r5, r6, r7}\n\t"
@@ -72566,7 +72566,7 @@ SP_NOINLINE static void sp_1024_mont_sub_32(sp_digit* r, const sp_digit* a, cons
     );
 }
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /* Conditionally add a and b using the mask m.
  * m is -1 to add and 0 when not.
  *
@@ -72575,18 +72575,18 @@ SP_NOINLINE static void sp_1024_mont_sub_32(sp_digit* r, const sp_digit* a, cons
  * b  A single precision number to add.
  * m  Mask value to apply.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_1024_cond_add_32(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p, sp_digit m_p)
 #else
 static sp_digit sp_1024_cond_add_32(sp_digit* r, const sp_digit* a, const sp_digit* b, sp_digit m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
     register sp_digit m __asm__ ("r3") = (sp_digit)m_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r5, #0x0\n\t"
@@ -72631,18 +72631,18 @@ static sp_digit sp_1024_cond_add_32(sp_digit* r, const sp_digit* a, const sp_dig
  * b  A single precision number to add.
  * m  Mask value to apply.
  */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
 static sp_digit sp_1024_cond_add_32(sp_digit* r_p, const sp_digit* a_p, const sp_digit* b_p, sp_digit m_p)
 #else
 static sp_digit sp_1024_cond_add_32(sp_digit* r, const sp_digit* a, const sp_digit* b, sp_digit m)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
     register const sp_digit* b __asm__ ("r2") = (const sp_digit*)b_p;
     register sp_digit m __asm__ ("r3") = (sp_digit)m_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "MOV	r10, #0x0\n\t"
@@ -72766,17 +72766,17 @@ static sp_digit sp_1024_cond_add_32(sp_digit* r, const sp_digit* a, const sp_dig
     return (uint32_t)(size_t)r;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#endif /* CI_SP_SMALL */
+#ifndef CI_NO_VAR_ASSIGN_REG
 static void sp_1024_rshift1_32(sp_digit* r_p, const sp_digit* a_p)
 #else
 static void sp_1024_rshift1_32(sp_digit* r, const sp_digit* a)
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 {
-#ifndef WOLFSSL_NO_VAR_ASSIGN_REG
+#ifndef CI_NO_VAR_ASSIGN_REG
     register sp_digit* r __asm__ ("r0") = (sp_digit*)r_p;
     register const sp_digit* a __asm__ ("r1") = (const sp_digit*)a_p;
-#endif /* !WOLFSSL_NO_VAR_ASSIGN_REG */
+#endif /* !CI_NO_VAR_ASSIGN_REG */
 
     __asm__ __volatile__ (
         "LDM	%[a], {r2, r3}\n\t"
@@ -72987,7 +72987,7 @@ static void sp_1024_proj_point_dbl_32(sp_point_1024* r, const sp_point_1024* p,
     sp_1024_mont_sub_32(y, y, t2, p1024_mod);
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_1024_proj_point_dbl_32_ctx {
     int state;
     sp_digit* t1;
@@ -73127,7 +73127,7 @@ static int sp_1024_proj_point_dbl_32_nb(sp_ecc_ctx_t* sp_ctx, sp_point_1024* r,
 
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 /* Compare two numbers to determine if they are equal.
  * Constant time implementation.
  *
@@ -73251,7 +73251,7 @@ static void sp_1024_proj_point_add_32(sp_point_1024* r,
     }
 }
 
-#ifdef WOLFSSL_SP_NONBLOCK
+#ifdef CI_SP_NONBLOCK
 typedef struct sp_1024_proj_point_add_32_ctx {
     int state;
     sp_1024_proj_point_dbl_32_ctx dbl_ctx;
@@ -73453,7 +73453,7 @@ static int sp_1024_proj_point_add_32_nb(sp_ecc_ctx_t* sp_ctx, sp_point_1024* r,
     }
     return err;
 }
-#endif /* WOLFSSL_SP_NONBLOCK */
+#endif /* CI_SP_NONBLOCK */
 
 /* Multiply the point by the scalar and return the result.
  * If map is true then convert result to affine coordinates.
@@ -73475,7 +73475,7 @@ static int sp_1024_proj_point_add_32_nb(sp_ecc_ctx_t* sp_ctx, sp_point_1024* r,
 static int sp_1024_ecc_mulmod_fast_32(sp_point_1024* r, const sp_point_1024* g, const sp_digit* k,
         int map, int ct, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_1024* t = NULL;
     sp_digit* tmp = NULL;
 #else
@@ -73493,7 +73493,7 @@ static int sp_1024_ecc_mulmod_fast_32(sp_point_1024* r, const sp_point_1024* g, 
     (void)ct;
     (void)heap;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t = (sp_point_1024*)XMALLOC(sizeof(sp_point_1024) * (16 + 1),
         heap, DYNAMIC_TYPE_ECC);
     if (t == NULL)
@@ -73576,21 +73576,21 @@ static int sp_1024_ecc_mulmod_fast_32(sp_point_1024* r, const sp_point_1024* g, 
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (tmp != NULL)
 #endif
     {
         ForceZero(tmp, sizeof(sp_digit) * 2 * 32 * 37);
-    #ifdef WOLFSSL_SP_SMALL_STACK
+    #ifdef CI_SP_SMALL_STACK
         XFREE(tmp, heap, DYNAMIC_TYPE_ECC);
     #endif
     }
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
 #endif
     {
         ForceZero(t, sizeof(sp_point_1024) * 17);
-    #ifdef WOLFSSL_SP_SMALL_STACK
+    #ifdef CI_SP_SMALL_STACK
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
     #endif
     }
@@ -73598,7 +73598,7 @@ static int sp_1024_ecc_mulmod_fast_32(sp_point_1024* r, const sp_point_1024* g, 
     return err;
 }
 
-#if defined(FP_ECC) || !defined(WOLFSSL_SP_SMALL)
+#if defined(FP_ECC) || !defined(CI_SP_SMALL)
 /* Double the Montgomery form projective point p a number of times.
  *
  * r  Result of repeated doubling of point.
@@ -73628,7 +73628,7 @@ static void sp_1024_proj_point_dbl_n_32(sp_point_1024* p, int i,
     /* W = Z^4 */
     sp_1024_mont_sqr_32(w, z, p1024_mod, p1024_mp_mod);
     sp_1024_mont_sqr_32(w, w, p1024_mod, p1024_mp_mod);
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
     while (--n > 0)
 #else
     while (--n >= 0)
@@ -73652,7 +73652,7 @@ static void sp_1024_proj_point_dbl_n_32(sp_point_1024* p, int i,
         sp_1024_mont_mul_32(z, z, y, p1024_mod, p1024_mp_mod);
         /* t1 = Y^4 */
         sp_1024_mont_sqr_32(t1, t1, p1024_mod, p1024_mp_mod);
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
         if (n != 0)
 #endif
         {
@@ -73663,7 +73663,7 @@ static void sp_1024_proj_point_dbl_n_32(sp_point_1024* p, int i,
         sp_1024_mont_mul_32(y, b, a, p1024_mod, p1024_mp_mod);
         sp_1024_mont_sub_32(y, y, t1, p1024_mod);
     }
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
     /* A = 3*(X^2 - W) */
     sp_1024_mont_sqr_32(t1, x, p1024_mod, p1024_mp_mod);
     sp_1024_mont_sub_32(t1, t1, w, p1024_mod);
@@ -73685,7 +73685,7 @@ static void sp_1024_proj_point_dbl_n_32(sp_point_1024* p, int i,
     /* y = 2*A*(B - X) - Y^4 */
     sp_1024_mont_mul_32(y, b, a, p1024_mod, p1024_mp_mod);
     sp_1024_mont_sub_32(y, y, t1, p1024_mod);
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
     /* Y = Y/2 */
     sp_1024_mont_div2_32(y, y, p1024_mod);
 }
@@ -73712,7 +73712,7 @@ static void sp_1024_proj_to_affine_32(sp_point_1024* a, sp_digit* t)
     XMEMCPY(a->z, p1024_norm_mod, sizeof(p1024_norm_mod));
 }
 
-#endif /* FP_ECC || !WOLFSSL_SP_SMALL */
+#endif /* FP_ECC || !CI_SP_SMALL */
 /* A table entry for pre-computed points. */
 typedef struct sp_table_entry_1024 {
     sp_digit x[32];
@@ -73802,8 +73802,8 @@ static void sp_1024_proj_point_add_qz1_32(sp_point_1024* r,
     }
 }
 
-#ifdef WOLFSSL_SP_SMALL
-#if defined(FP_ECC) || !defined(WOLFSSL_SP_SMALL)
+#ifdef CI_SP_SMALL
+#if defined(FP_ECC) || !defined(CI_SP_SMALL)
 /* Generate the pre-computed table of points for the base point.
  *
  * width = 4
@@ -73818,7 +73818,7 @@ static void sp_1024_proj_point_add_qz1_32(sp_point_1024* r,
 static int sp_1024_gen_stripe_table_32(const sp_point_1024* a,
         sp_table_entry_1024* table, sp_digit* tmp, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_1024* t = NULL;
 #else
     sp_point_1024 t[3];
@@ -73831,7 +73831,7 @@ static int sp_1024_gen_stripe_table_32(const sp_point_1024* a,
 
     (void)heap;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t = (sp_point_1024*)XMALLOC(sizeof(sp_point_1024) * 3, heap,
                                      DYNAMIC_TYPE_ECC);
     if (t == NULL)
@@ -73886,7 +73886,7 @@ static int sp_1024_gen_stripe_table_32(const sp_point_1024* a,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
 #endif
@@ -73894,7 +73894,7 @@ static int sp_1024_gen_stripe_table_32(const sp_point_1024* a,
     return err;
 }
 
-#endif /* FP_ECC || !WOLFSSL_SP_SMALL */
+#endif /* FP_ECC || !CI_SP_SMALL */
 /* Multiply the point by the scalar and return the result.
  * If map is true then convert result to affine coordinates.
  *
@@ -73915,7 +73915,7 @@ static int sp_1024_ecc_mulmod_stripe_32(sp_point_1024* r, const sp_point_1024* g
         const sp_table_entry_1024* table, const sp_digit* k, int map,
         int ct, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_1024* rt = NULL;
     sp_digit* t = NULL;
 #else
@@ -73935,7 +73935,7 @@ static int sp_1024_ecc_mulmod_stripe_32(sp_point_1024* r, const sp_point_1024* g
     (void)heap;
 
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     rt = (sp_point_1024*)XMALLOC(sizeof(sp_point_1024) * 2, heap,
                                       DYNAMIC_TYPE_ECC);
     if (rt == NULL)
@@ -73986,7 +73986,7 @@ static int sp_1024_ecc_mulmod_stripe_32(sp_point_1024* r, const sp_point_1024* g
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
     if (rt != NULL)
@@ -74023,10 +74023,10 @@ static THREAD_LS_T int sp_cache_1024_last = -1;
 static THREAD_LS_T int sp_cache_1024_inited = 0;
 
 #ifndef HAVE_THREAD_LS
-    #ifndef WOLFSSL_MUTEX_INITIALIZER
+    #ifndef CI_MUTEX_INITIALIZER
     static volatile int initCacheMutex_1024 = 0;
     #endif
-    static wolfSSL_Mutex sp_cache_1024_lock WOLFSSL_MUTEX_INITIALIZER_CLAUSE(sp_cache_1024_lock);
+    static cI_Mutex sp_cache_1024_lock CI_MUTEX_INITIALIZER_CLAUSE(sp_cache_1024_lock);
 #endif
 
 /* Get the cache entry for the point.
@@ -74108,7 +74108,7 @@ static int sp_1024_ecc_mulmod_32(sp_point_1024* r, const sp_point_1024* g,
 #ifndef FP_ECC
     return sp_1024_ecc_mulmod_fast_32(r, g, k, map, ct, heap);
 #else
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* tmp;
 #else
     sp_digit tmp[2 * 32 * 38];
@@ -74116,7 +74116,7 @@ static int sp_1024_ecc_mulmod_32(sp_point_1024* r, const sp_point_1024* g,
     sp_cache_1024_t* cache;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     tmp = (sp_digit*)XMALLOC(sizeof(sp_digit) * 2 * 32 * 38, heap, DYNAMIC_TYPE_ECC);
     if (tmp == NULL) {
         err = MEMORY_E;
@@ -74124,7 +74124,7 @@ static int sp_1024_ecc_mulmod_32(sp_point_1024* r, const sp_point_1024* g,
 #endif
 #ifndef HAVE_THREAD_LS
     if (err == MP_OKAY) {
-        #ifndef WOLFSSL_MUTEX_INITIALIZER
+        #ifndef CI_MUTEX_INITIALIZER
         if (initCacheMutex_1024 == 0) {
             wc_InitMutex(&sp_cache_1024_lock);
             initCacheMutex_1024 = 1;
@@ -74154,7 +74154,7 @@ static int sp_1024_ecc_mulmod_32(sp_point_1024* r, const sp_point_1024* g,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     XFREE(tmp, heap, DYNAMIC_TYPE_ECC);
 #endif
     return err;
@@ -74162,7 +74162,7 @@ static int sp_1024_ecc_mulmod_32(sp_point_1024* r, const sp_point_1024* g,
 }
 
 #else
-#if defined(FP_ECC) || !defined(WOLFSSL_SP_SMALL)
+#if defined(FP_ECC) || !defined(CI_SP_SMALL)
 /* Generate the pre-computed table of points for the base point.
  *
  * width = 8
@@ -74177,7 +74177,7 @@ static int sp_1024_ecc_mulmod_32(sp_point_1024* r, const sp_point_1024* g,
 static int sp_1024_gen_stripe_table_32(const sp_point_1024* a,
         sp_table_entry_1024* table, sp_digit* tmp, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_1024* t = NULL;
 #else
     sp_point_1024 t[3];
@@ -74190,7 +74190,7 @@ static int sp_1024_gen_stripe_table_32(const sp_point_1024* a,
 
     (void)heap;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t = (sp_point_1024*)XMALLOC(sizeof(sp_point_1024) * 3, heap,
                                      DYNAMIC_TYPE_ECC);
     if (t == NULL)
@@ -74245,7 +74245,7 @@ static int sp_1024_gen_stripe_table_32(const sp_point_1024* a,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
 #endif
@@ -74253,7 +74253,7 @@ static int sp_1024_gen_stripe_table_32(const sp_point_1024* a,
     return err;
 }
 
-#endif /* FP_ECC || !WOLFSSL_SP_SMALL */
+#endif /* FP_ECC || !CI_SP_SMALL */
 /* Multiply the point by the scalar and return the result.
  * If map is true then convert result to affine coordinates.
  *
@@ -74274,7 +74274,7 @@ static int sp_1024_ecc_mulmod_stripe_32(sp_point_1024* r, const sp_point_1024* g
         const sp_table_entry_1024* table, const sp_digit* k, int map,
         int ct, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_1024* rt = NULL;
     sp_digit* t = NULL;
 #else
@@ -74294,7 +74294,7 @@ static int sp_1024_ecc_mulmod_stripe_32(sp_point_1024* r, const sp_point_1024* g
     (void)heap;
 
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     rt = (sp_point_1024*)XMALLOC(sizeof(sp_point_1024) * 2, heap,
                                       DYNAMIC_TYPE_ECC);
     if (rt == NULL)
@@ -74345,7 +74345,7 @@ static int sp_1024_ecc_mulmod_stripe_32(sp_point_1024* r, const sp_point_1024* g
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
     if (rt != NULL)
@@ -74382,10 +74382,10 @@ static THREAD_LS_T int sp_cache_1024_last = -1;
 static THREAD_LS_T int sp_cache_1024_inited = 0;
 
 #ifndef HAVE_THREAD_LS
-    #ifndef WOLFSSL_MUTEX_INITIALIZER
+    #ifndef CI_MUTEX_INITIALIZER
     static volatile int initCacheMutex_1024 = 0;
     #endif
-    static wolfSSL_Mutex sp_cache_1024_lock WOLFSSL_MUTEX_INITIALIZER_CLAUSE(sp_cache_1024_lock);
+    static cI_Mutex sp_cache_1024_lock CI_MUTEX_INITIALIZER_CLAUSE(sp_cache_1024_lock);
 #endif
 
 /* Get the cache entry for the point.
@@ -74467,7 +74467,7 @@ static int sp_1024_ecc_mulmod_32(sp_point_1024* r, const sp_point_1024* g,
 #ifndef FP_ECC
     return sp_1024_ecc_mulmod_fast_32(r, g, k, map, ct, heap);
 #else
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* tmp;
 #else
     sp_digit tmp[2 * 32 * 38];
@@ -74475,7 +74475,7 @@ static int sp_1024_ecc_mulmod_32(sp_point_1024* r, const sp_point_1024* g,
     sp_cache_1024_t* cache;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     tmp = (sp_digit*)XMALLOC(sizeof(sp_digit) * 2 * 32 * 38, heap, DYNAMIC_TYPE_ECC);
     if (tmp == NULL) {
         err = MEMORY_E;
@@ -74483,7 +74483,7 @@ static int sp_1024_ecc_mulmod_32(sp_point_1024* r, const sp_point_1024* g,
 #endif
 #ifndef HAVE_THREAD_LS
     if (err == MP_OKAY) {
-        #ifndef WOLFSSL_MUTEX_INITIALIZER
+        #ifndef CI_MUTEX_INITIALIZER
         if (initCacheMutex_1024 == 0) {
             wc_InitMutex(&sp_cache_1024_lock);
             initCacheMutex_1024 = 1;
@@ -74513,14 +74513,14 @@ static int sp_1024_ecc_mulmod_32(sp_point_1024* r, const sp_point_1024* g,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     XFREE(tmp, heap, DYNAMIC_TYPE_ECC);
 #endif
     return err;
 #endif
 }
 
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 /* Multiply the point by the scalar and return the result.
  * If map is true then convert result to affine coordinates.
  *
@@ -74534,7 +74534,7 @@ static int sp_1024_ecc_mulmod_32(sp_point_1024* r, const sp_point_1024* g,
 int sp_ecc_mulmod_1024(const mp_int* km, const ecc_point* gm, ecc_point* r,
         int map, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_1024* point = NULL;
     sp_digit* k = NULL;
 #else
@@ -74543,7 +74543,7 @@ int sp_ecc_mulmod_1024(const mp_int* km, const ecc_point* gm, ecc_point* r,
 #endif
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     point = (sp_point_1024*)XMALLOC(sizeof(sp_point_1024), heap,
                                          DYNAMIC_TYPE_ECC);
     if (point == NULL)
@@ -74566,7 +74566,7 @@ int sp_ecc_mulmod_1024(const mp_int* km, const ecc_point* gm, ecc_point* r,
         err = sp_1024_point_to_ecc_point_32(point, r);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point != NULL)
@@ -74576,7 +74576,7 @@ int sp_ecc_mulmod_1024(const mp_int* km, const ecc_point* gm, ecc_point* r,
     return err;
 }
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /* Striping precomputation table.
  * 4 points combined into a table of 16 points.
  * Distance of 256 between points.
@@ -78173,7 +78173,7 @@ static int sp_1024_ecc_mulmod_base_32(sp_point_1024* r, const sp_digit* k,
  */
 int sp_ecc_mulmod_base_1024(const mp_int* km, ecc_point* r, int map, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_1024* point = NULL;
     sp_digit* k = NULL;
 #else
@@ -78182,7 +78182,7 @@ int sp_ecc_mulmod_base_1024(const mp_int* km, ecc_point* r, int map, void* heap)
 #endif
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     point = (sp_point_1024*)XMALLOC(sizeof(sp_point_1024), heap,
                                          DYNAMIC_TYPE_ECC);
     if (point == NULL)
@@ -78204,7 +78204,7 @@ int sp_ecc_mulmod_base_1024(const mp_int* km, ecc_point* r, int map, void* heap)
         err = sp_1024_point_to_ecc_point_32(point, r);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point != NULL)
@@ -78228,7 +78228,7 @@ int sp_ecc_mulmod_base_1024(const mp_int* km, ecc_point* r, int map, void* heap)
 int sp_ecc_mulmod_base_add_1024(const mp_int* km, const ecc_point* am,
         int inMont, ecc_point* r, int map, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_1024* point = NULL;
     sp_digit* k = NULL;
 #else
@@ -78239,7 +78239,7 @@ int sp_ecc_mulmod_base_add_1024(const mp_int* km, const ecc_point* am,
     sp_digit* tmp = NULL;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     point = (sp_point_1024*)XMALLOC(sizeof(sp_point_1024) * 2, heap,
                                          DYNAMIC_TYPE_ECC);
     if (point == NULL)
@@ -78282,7 +78282,7 @@ int sp_ecc_mulmod_base_add_1024(const mp_int* km, const ecc_point* am,
         err = sp_1024_point_to_ecc_point_32(point, r);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point)
@@ -78292,7 +78292,7 @@ int sp_ecc_mulmod_base_add_1024(const mp_int* km, const ecc_point* am,
     return err;
 }
 
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
 /* Generate a pre-computation table for the point.
  *
  * gm     Point to generate table for.
@@ -78305,7 +78305,7 @@ int sp_ecc_mulmod_base_add_1024(const mp_int* km, const ecc_point* am,
 int sp_ecc_gen_table_1024(const ecc_point* gm, byte* table, word32* len,
     void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_1024* point = NULL;
     sp_digit* t = NULL;
 #else
@@ -78326,7 +78326,7 @@ int sp_ecc_gen_table_1024(const ecc_point* gm, byte* table, word32* len,
         err = BUFFER_E;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         point = (sp_point_1024*)XMALLOC(sizeof(sp_point_1024), heap,
             DYNAMIC_TYPE_ECC);
@@ -78350,7 +78350,7 @@ int sp_ecc_gen_table_1024(const ecc_point* gm, byte* table, word32* len,
         *len = sizeof(sp_table_entry_1024) * 256;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t != NULL)
         XFREE(t, heap, DYNAMIC_TYPE_ECC);
     if (point != NULL)
@@ -78408,7 +78408,7 @@ int sp_ecc_gen_table_1024(const ecc_point* gm, byte* table, word32* len,
 int sp_ecc_mulmod_table_1024(const mp_int* km, const ecc_point* gm, byte* table,
         ecc_point* r, int map, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_1024* point = NULL;
     sp_digit* k = NULL;
 #else
@@ -78417,7 +78417,7 @@ int sp_ecc_mulmod_table_1024(const mp_int* km, const ecc_point* gm, byte* table,
 #endif
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     point = (sp_point_1024*)XMALLOC(sizeof(sp_point_1024), heap,
         DYNAMIC_TYPE_ECC);
     if (point == NULL) {
@@ -78434,7 +78434,7 @@ int sp_ecc_mulmod_table_1024(const mp_int* km, const ecc_point* gm, byte* table,
         sp_1024_from_mp(k, 32, km);
         sp_1024_point_from_ecc_point_32(point, gm);
 
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
             err = sp_1024_ecc_mulmod_stripe_32(point, point,
                 (const sp_table_entry_1024*)table, k, map, 0, heap);
 #else
@@ -78446,7 +78446,7 @@ int sp_ecc_mulmod_table_1024(const mp_int* km, const ecc_point* gm, byte* table,
         err = sp_1024_point_to_ecc_point_32(point, r);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (k != NULL)
         XFREE(k, heap, DYNAMIC_TYPE_ECC);
     if (point != NULL)
@@ -78508,7 +78508,7 @@ static void sp_1024_proj_sqr_32(sp_digit* px, sp_digit* py, sp_digit* t)
     sp_1024_mont_dbl_32(py, py, p1024_mod);
 }
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /* Perform the modular exponentiation in Fp* for SAKKE.
  *
  * Simple square and multiply when expontent bit is one algorithm.
@@ -78521,8 +78521,8 @@ static void sp_1024_proj_sqr_32(sp_digit* px, sp_digit* py, sp_digit* t)
  */
 int sp_ModExp_Fp_star_1024(const mp_int* base, mp_int* exp, mp_int* res)
 {
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     sp_digit* td;
     sp_digit* t;
     sp_digit* tx;
@@ -78541,8 +78541,8 @@ int sp_ModExp_Fp_star_1024(const mp_int* base, mp_int* exp, mp_int* res)
     int bits;
     int i;
 
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     td = (sp_digit*)XMALLOC(sizeof(sp_digit) * 40 * 32 * 2, NULL,
                             DYNAMIC_TYPE_TMP_BUFFER);
     if (td == NULL) {
@@ -78551,8 +78551,8 @@ int sp_ModExp_Fp_star_1024(const mp_int* base, mp_int* exp, mp_int* res)
 #endif
 
     if (err == MP_OKAY) {
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
         t  = td;
         tx = td + 36 * 32 * 2;
         ty = td + 37 * 32 * 2;
@@ -78595,8 +78595,8 @@ int sp_ModExp_Fp_star_1024(const mp_int* base, mp_int* exp, mp_int* res)
         err = sp_1024_to_mp(r, res);
     }
 
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     if (td != NULL) {
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     }
@@ -80420,8 +80420,8 @@ static const sp_digit sp_1024_g_table[256][32] = {
  */
 int sp_ModExp_Fp_star_1024(const mp_int* base, mp_int* exp, mp_int* res)
 {
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     sp_digit* td;
     sp_digit* t;
     sp_digit* tx;
@@ -80439,8 +80439,8 @@ int sp_ModExp_Fp_star_1024(const mp_int* base, mp_int* exp, mp_int* res)
 
     (void)base;
 
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     td = (sp_digit*)XMALLOC(sizeof(sp_digit) * 38 * 32 * 2, NULL,
                             DYNAMIC_TYPE_TMP_BUFFER);
     if (td == NULL) {
@@ -80449,8 +80449,8 @@ int sp_ModExp_Fp_star_1024(const mp_int* base, mp_int* exp, mp_int* res)
 #endif
 
     if (err == MP_OKAY) {
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
         t  = td;
         tx = td + 36 * 32 * 2;
         ty = td + 37 * 32 * 2;
@@ -80493,8 +80493,8 @@ int sp_ModExp_Fp_star_1024(const mp_int* base, mp_int* exp, mp_int* res)
         err = sp_1024_to_mp(r, res);
     }
 
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     if (td != NULL) {
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     }
@@ -80502,7 +80502,7 @@ int sp_ModExp_Fp_star_1024(const mp_int* base, mp_int* exp, mp_int* res)
     return err;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 /* Multiply p* by q* in projective coordinates.
  *
  *   p.x' = (p.x * q.x) - (p.y * q.y)
@@ -80545,7 +80545,7 @@ static void sp_1024_proj_mul_32(sp_digit* px, sp_digit* py,
     sp_1024_mont_sub_32(px, px, t1, p1024_mod);
 }
 
-#ifndef WOLFSSL_SP_SMALL
+#ifndef CI_SP_SMALL
 /*
  * Convert point from projective to affine but keep in Montgomery form.
  *
@@ -80565,7 +80565,7 @@ static void sp_1024_mont_map_32(sp_point_1024* p, sp_digit* t)
     XMEMCPY(p->z, p1024_norm_mod, sizeof(sp_digit) * 32);
 }
 
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 /*
  * Calculate gradient of line through P, P and [-2]P, accumulate line and
  * double P.
@@ -80655,7 +80655,7 @@ static void sp_1024_accumulate_line_dbl_32(sp_digit* vx, sp_digit* vy,
     sp_1024_mont_sub_32(p->y, p->y, t1, p1024_mod);
 }
 
-#ifdef WOLFSSL_SP_SMALL
+#ifdef CI_SP_SMALL
 /*
  * Calculate gradient of line through C, P and -C-P, accumulate line and
  * add P to C.
@@ -80764,8 +80764,8 @@ static void sp_1024_accumulate_line_add_one_32(sp_digit* vx, sp_digit* vy,
 int sp_Pairing_1024(const ecc_point* pm, const ecc_point* qm, mp_int* res)
 {
     int err = MP_OKAY;
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     sp_digit* td = NULL;
     sp_digit* t;
     sp_digit* vx;
@@ -80794,8 +80794,8 @@ int sp_Pairing_1024(const ecc_point* pm, const ecc_point* qm, mp_int* res)
         err = sp_1024_point_new_32(NULL, cd, c);
     }
 
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * 39 * 32 * 2, NULL,
                                 DYNAMIC_TYPE_TMP_BUFFER);
@@ -80806,8 +80806,8 @@ int sp_Pairing_1024(const ecc_point* pm, const ecc_point* qm, mp_int* res)
 #endif
 
     if (err == MP_OKAY) {
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
         t     = td;
         vx    = td + 36 * 32 * 2;
         vy    = td + 37 * 32 * 2;
@@ -80863,8 +80863,8 @@ int sp_Pairing_1024(const ecc_point* pm, const ecc_point* qm, mp_int* res)
         err = sp_1024_to_mp(r, res);
     }
 
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     if (td != NULL) {
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     }
@@ -81142,8 +81142,8 @@ static const signed char sp_1024_order_op[] = {
 int sp_Pairing_1024(const ecc_point* pm, const ecc_point* qm, mp_int* res)
 {
     int err;
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     sp_digit* td = NULL;
     sp_digit* t;
     sp_digit* vx;
@@ -81179,8 +81179,8 @@ int sp_Pairing_1024(const ecc_point* pm, const ecc_point* qm, mp_int* res)
         err = sp_1024_point_new_32(NULL, cd, c);
     }
 
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * 86 * 32 * 2 + 16 * sizeof(sp_point_1024), NULL,
                                 DYNAMIC_TYPE_TMP_BUFFER);
@@ -81191,8 +81191,8 @@ int sp_Pairing_1024(const ecc_point* pm, const ecc_point* qm, mp_int* res)
 #endif
 
     if (err == MP_OKAY) {
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
         t       = td;
         vx      = td + 36 * 32 * 2;
         vy      = td + 37 * 32 * 2;
@@ -81290,8 +81290,8 @@ int sp_Pairing_1024(const ecc_point* pm, const ecc_point* qm, mp_int* res)
         err = sp_1024_to_mp(r, res);
     }
 
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     if (td != NULL) {
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     }
@@ -81302,8 +81302,8 @@ int sp_Pairing_1024(const ecc_point* pm, const ecc_point* qm, mp_int* res)
     return err;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
-#ifdef WOLFSSL_SP_SMALL
+#endif /* CI_SP_SMALL */
+#ifdef CI_SP_SMALL
 /*
  * Generate table for pairing.
  *
@@ -81531,8 +81531,8 @@ int sp_Pairing_gen_precomp_1024(const ecc_point* pm, byte* table,
         word32* len)
 {
     int err = 0;
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     sp_digit* td = NULL;
     sp_digit* t;
     sp_point_1024* pre_p;
@@ -81571,8 +81571,8 @@ int sp_Pairing_gen_precomp_1024(const ecc_point* pm, byte* table,
         err = sp_1024_point_new_32(NULL, negd, neg);
     }
 
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * 36 * 32 * 2 + 16 *
             sizeof(sp_point_1024), NULL, DYNAMIC_TYPE_TMP_BUFFER);
@@ -81583,8 +81583,8 @@ int sp_Pairing_gen_precomp_1024(const ecc_point* pm, byte* table,
 #endif
 
     if (err == MP_OKAY) {
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
         t     = td;
         pre_p = (sp_point_1024*)(td + 36 * 32 * 2);
 #endif
@@ -81658,8 +81658,8 @@ int sp_Pairing_gen_precomp_1024(const ecc_point* pm, byte* table,
         *len = sizeof(sp_table_entry_1024) * 1167;
     }
 
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     if (td != NULL) {
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     }
@@ -81693,8 +81693,8 @@ int sp_Pairing_precomp_1024(const ecc_point* pm, const ecc_point* qm,
     mp_int* res, const byte* table, word32 len)
 {
     int err = 0;
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     sp_digit* td = NULL;
     sp_digit* t;
     sp_digit* vx;
@@ -81736,8 +81736,8 @@ int sp_Pairing_precomp_1024(const ecc_point* pm, const ecc_point* qm,
         err = sp_1024_point_new_32(NULL, cd, c);
     }
 
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     if (err == MP_OKAY) {
         td = (sp_digit*)XMALLOC(sizeof(sp_digit) * 86 * 32 * 2, NULL,
                                 DYNAMIC_TYPE_TMP_BUFFER);
@@ -81748,8 +81748,8 @@ int sp_Pairing_precomp_1024(const ecc_point* pm, const ecc_point* qm,
 #endif
 
     if (err == MP_OKAY) {
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
         t       = td;
         vx      = td + 36 * 32 * 2;
         vy      = td + 37 * 32 * 2;
@@ -81853,8 +81853,8 @@ int sp_Pairing_precomp_1024(const ecc_point* pm, const ecc_point* qm,
         err = sp_1024_to_mp(r, res);
     }
 
-#if (defined(WOLFSSL_SP_SMALL) && !defined(WOLFSSL_SP_NO_MALLOC)) || \
-    defined(WOLFSSL_SP_SMALL_STACK)
+#if (defined(CI_SP_SMALL) && !defined(CI_SP_NO_MALLOC)) || \
+    defined(CI_SP_SMALL_STACK)
     if (td != NULL) {
         XFREE(td, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     }
@@ -81865,7 +81865,7 @@ int sp_Pairing_precomp_1024(const ecc_point* pm, const ecc_point* qm,
     return err;
 }
 
-#endif /* WOLFSSL_SP_SMALL */
+#endif /* CI_SP_SMALL */
 #ifdef HAVE_ECC_CHECK_KEY
 /* Read big endian unsigned byte array into r.
  *
@@ -81915,7 +81915,7 @@ static void sp_1024_from_bin(sp_digit* r, int size, const byte* a, int n)
 static int sp_1024_ecc_is_point_32(const sp_point_1024* point,
     void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* t1 = NULL;
 #else
     sp_digit t1[32 * 4];
@@ -81924,7 +81924,7 @@ static int sp_1024_ecc_is_point_32(const sp_point_1024* point,
     sp_int32 n;
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     t1 = (sp_digit*)XMALLOC(sizeof(sp_digit) * 32 * 4, heap, DYNAMIC_TYPE_ECC);
     if (t1 == NULL)
         err = MEMORY_E;
@@ -81957,7 +81957,7 @@ static int sp_1024_ecc_is_point_32(const sp_point_1024* point,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (t1 != NULL)
         XFREE(t1, heap, DYNAMIC_TYPE_ECC);
 #endif
@@ -81974,7 +81974,7 @@ static int sp_1024_ecc_is_point_32(const sp_point_1024* point,
  */
 int sp_ecc_is_point_1024(const mp_int* pX, const mp_int* pY)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_point_1024* pub = NULL;
 #else
     sp_point_1024 pub[1];
@@ -81982,7 +81982,7 @@ int sp_ecc_is_point_1024(const mp_int* pX, const mp_int* pY)
     const byte one[1] = { 1 };
     int err = MP_OKAY;
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     pub = (sp_point_1024*)XMALLOC(sizeof(sp_point_1024), NULL,
                                        DYNAMIC_TYPE_ECC);
     if (pub == NULL)
@@ -81997,7 +81997,7 @@ int sp_ecc_is_point_1024(const mp_int* pX, const mp_int* pY)
         err = sp_1024_ecc_is_point_32(pub, NULL);
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (pub != NULL)
         XFREE(pub, NULL, DYNAMIC_TYPE_ECC);
 #endif
@@ -82019,7 +82019,7 @@ int sp_ecc_is_point_1024(const mp_int* pX, const mp_int* pY)
 int sp_ecc_check_key_1024(const mp_int* pX, const mp_int* pY,
     const mp_int* privm, void* heap)
 {
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     sp_digit* priv = NULL;
     sp_point_1024* pub = NULL;
 #else
@@ -82040,7 +82040,7 @@ int sp_ecc_check_key_1024(const mp_int* pX, const mp_int* pY,
         err = ECC_OUT_OF_RANGE_E;
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (err == MP_OKAY) {
         pub = (sp_point_1024*)XMALLOC(sizeof(sp_point_1024) * 2, heap,
                                            DYNAMIC_TYPE_ECC);
@@ -82106,7 +82106,7 @@ int sp_ecc_check_key_1024(const mp_int* pX, const mp_int* pY,
         }
     }
 
-#ifdef WOLFSSL_SP_SMALL_STACK
+#ifdef CI_SP_SMALL_STACK
     if (pub != NULL)
         XFREE(pub, heap, DYNAMIC_TYPE_ECC);
     if (priv != NULL)
@@ -82116,8 +82116,8 @@ int sp_ecc_check_key_1024(const mp_int* pX, const mp_int* pY,
     return err;
 }
 #endif
-#endif /* WOLFSSL_SP_1024 */
+#endif /* CI_SP_1024 */
 #endif /* WOLFCRYPT_HAVE_SAKKE */
-#endif /* WOLFSSL_HAVE_SP_ECC */
-#endif /* WOLFSSL_SP_ARM_CORTEX_M_ASM */
-#endif /* WOLFSSL_HAVE_SP_RSA | WOLFSSL_HAVE_SP_DH | WOLFSSL_HAVE_SP_ECC */
+#endif /* CI_HAVE_SP_ECC */
+#endif /* CI_SP_ARM_CORTEX_M_ASM */
+#endif /* CI_HAVE_SP_RSA | CI_HAVE_SP_DH | CI_HAVE_SP_ECC */

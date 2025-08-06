@@ -22,9 +22,9 @@ counter=0
 client_result=-1
 
 remove_ready_file() {
-    if test -e /tmp/wolfssl_server_ready; then
+    if test -e /tmp/ci_server_ready; then
         echo "removing existing server_ready file"
-        rm /tmp/wolfssl_server_ready
+        rm /tmp/ci_server_ready
     fi
 }
 
@@ -71,7 +71,7 @@ fi
 #       with "time", bear in mind that those 2 seconds will be reflected in
 #       the "real" time.
 echo "Waiting for server_ready file..."
-while [ ! -s /tmp/wolfssl_server_ready -a "$counter" -lt 20 ]; do
+while [ ! -s /tmp/ci_server_ready -a "$counter" -lt 20 ]; do
     sleep 0.1
     counter=$((counter+ 1))
 done

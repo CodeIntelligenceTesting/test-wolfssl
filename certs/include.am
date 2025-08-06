@@ -49,7 +49,7 @@ EXTRA_DIST += \
              certs/server-keyPkcs8.pem \
              certs/server-revoked-cert.pem \
              certs/server-revoked-key.pem \
-             certs/wolfssl-website-ca.pem \
+             certs/ci-website-ca.pem \
              certs/test-degenerate.p7b \
              certs/test-stream-sign.p7b \
              certs/test-ber-exp02-05-2022.p7b \

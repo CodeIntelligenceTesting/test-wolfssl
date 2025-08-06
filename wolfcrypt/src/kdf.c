@@ -1,15 +1,15 @@
 /* kdf.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,9 +24,9 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/wc_port.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/wc_port.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
 
 #ifndef NO_KDF
 
@@ -42,16 +42,16 @@
 
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
-#include <wolfssl/wolfcrypt/hmac.h>
-#include <wolfssl/wolfcrypt/kdf.h>
+#include <ci/wolfcrypt/hmac.h>
+#include <ci/wolfcrypt/kdf.h>
 #ifdef WC_SRTP_KDF
-#include <wolfssl/wolfcrypt/aes.h>
+#include <ci/wolfcrypt/aes.h>
 #endif
 
 #if FIPS_VERSION3_GE(6,0,0)
@@ -63,11 +63,11 @@
     }
 #endif
 
-#if defined(WOLFSSL_HAVE_PRF) && !defined(NO_HMAC)
+#if defined(CI_HAVE_PRF) && !defined(NO_HMAC)
 
-#ifdef WOLFSSL_SHA512
+#ifdef CI_SHA512
     #define P_HASH_MAX_SIZE WC_SHA512_DIGEST_SIZE
-#elif defined(WOLFSSL_SHA384)
+#elif defined(CI_SHA384)
     #define P_HASH_MAX_SIZE WC_SHA384_DIGEST_SIZE
 #else
     #define P_HASH_MAX_SIZE WC_SHA256_DIGEST_SIZE
@@ -83,7 +83,7 @@ int wc_PRF(byte* result, word32 resLen, const byte* secret,
     word32 lastLen;
     word32 lastTime;
     int    ret = 0;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte*  previous;
     byte*  current;
     Hmac*  hmac;
@@ -108,21 +108,21 @@ int wc_PRF(byte* result, word32 resLen, const byte* secret,
         break;
     #endif
 
-    #ifdef WOLFSSL_SHA384
+    #ifdef CI_SHA384
         case sha384_mac:
             hash = WC_SHA384;
             len  = WC_SHA384_DIGEST_SIZE;
         break;
     #endif
 
-    #ifdef WOLFSSL_SHA512
+    #ifdef CI_SHA512
         case sha512_mac:
             hash = WC_SHA512;
             len  = WC_SHA512_DIGEST_SIZE;
         break;
     #endif
 
-    #ifdef WOLFSSL_SM3
+    #ifdef CI_SM3
         case sm3_mac:
             hash = WC_SM3;
             len  = WC_SM3_DIGEST_SIZE;
@@ -152,7 +152,7 @@ int wc_PRF(byte* result, word32 resLen, const byte* secret,
 
     lastTime = times - 1;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     previous = (byte*)XMALLOC(P_HASH_MAX_SIZE, heap, DYNAMIC_TYPE_DIGEST);
     current  = (byte*)XMALLOC(P_HASH_MAX_SIZE, heap, DYNAMIC_TYPE_DIGEST);
     hmac     = (Hmac*)XMALLOC(sizeof(Hmac),    heap, DYNAMIC_TYPE_HMAC);
@@ -163,7 +163,7 @@ int wc_PRF(byte* result, word32 resLen, const byte* secret,
         return MEMORY_E;
     }
 #endif
-#ifdef WOLFSSL_CHECK_MEM_ZERO
+#ifdef CI_CHECK_MEM_ZERO
     XMEMSET(previous, 0xff, P_HASH_MAX_SIZE);
     wc_MemZero_Add("wc_PRF previous", previous, P_HASH_MAX_SIZE);
     wc_MemZero_Add("wc_PRF current", current, P_HASH_MAX_SIZE);
@@ -214,13 +214,13 @@ int wc_PRF(byte* result, word32 resLen, const byte* secret,
     ForceZero(current,   P_HASH_MAX_SIZE);
     ForceZero(hmac,      sizeof(Hmac));
 
-#if defined(WOLFSSL_CHECK_MEM_ZERO)
+#if defined(CI_CHECK_MEM_ZERO)
     wc_MemZero_Check(previous, P_HASH_MAX_SIZE);
     wc_MemZero_Check(current,  P_HASH_MAX_SIZE);
     wc_MemZero_Check(hmac,     sizeof(Hmac));
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(previous, heap, DYNAMIC_TYPE_DIGEST);
     XFREE(current,  heap, DYNAMIC_TYPE_DIGEST);
     XFREE(hmac,     heap, DYNAMIC_TYPE_HMAC);
@@ -240,7 +240,7 @@ int wc_PRF_TLSv1(byte* digest, word32 digLen, const byte* secret,
     const byte* md5_half;
     const byte* sha_half;
     byte*      md5_result;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte*      sha_result;
     byte*      labelSeed;
 #else
@@ -255,7 +255,7 @@ int wc_PRF_TLSv1(byte* digest, word32 digLen, const byte* secret,
         return BUFFER_E;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     sha_result = (byte*)XMALLOC(MAX_PRF_DIG, heap, DYNAMIC_TYPE_DIGEST);
     labelSeed = (byte*)XMALLOC(MAX_PRF_LABSEED, heap, DYNAMIC_TYPE_DIGEST);
     if (sha_result == NULL || labelSeed == NULL) {
@@ -276,7 +276,7 @@ int wc_PRF_TLSv1(byte* digest, word32 digLen, const byte* secret,
                                 labLen + seedLen, md5_mac, heap, devId)) == 0) {
         if ((ret = wc_PRF(sha_result, digLen, sha_half, half, labelSeed,
                                 labLen + seedLen, sha_mac, heap, devId)) == 0) {
-        #ifdef WOLFSSL_CHECK_MEM_ZERO
+        #ifdef CI_CHECK_MEM_ZERO
             wc_MemZero_Add("wc_PRF_TLSv1 sha_result", sha_result, digLen);
         #endif
             /* calculate XOR for TLSv1 PRF */
@@ -286,11 +286,11 @@ int wc_PRF_TLSv1(byte* digest, word32 digLen, const byte* secret,
         }
     }
 
-#if defined(WOLFSSL_CHECK_MEM_ZERO)
+#if defined(CI_CHECK_MEM_ZERO)
     wc_MemZero_Check(sha_result, MAX_PRF_DIG);
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(sha_result, heap, DYNAMIC_TYPE_DIGEST);
     XFREE(labelSeed, heap, DYNAMIC_TYPE_DIGEST);
 #endif
@@ -306,18 +306,18 @@ int wc_PRF_TLS(byte* digest, word32 digLen, const byte* secret, word32 secLen,
 {
     int ret = 0;
 
-#ifdef WOLFSSL_DEBUG_TLS
-    WOLFSSL_MSG("  secret");
-    WOLFSSL_BUFFER(secret, secLen);
-    WOLFSSL_MSG("  label");
-    WOLFSSL_BUFFER(label, labLen);
-    WOLFSSL_MSG("  seed");
-    WOLFSSL_BUFFER(seed, seedLen);
+#ifdef CI_DEBUG_TLS
+    CI_MSG("  secret");
+    CI_BUFFER(secret, secLen);
+    CI_MSG("  label");
+    CI_BUFFER(label, labLen);
+    CI_MSG("  seed");
+    CI_BUFFER(seed, seedLen);
 #endif
 
 
     if (useAtLeastSha256) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         byte* labelSeed;
     #else
         byte  labelSeed[MAX_PRF_LABSEED];
@@ -327,7 +327,7 @@ int wc_PRF_TLS(byte* digest, word32 digLen, const byte* secret, word32 secLen,
             return BUFFER_E;
         }
 
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         labelSeed = (byte*)XMALLOC(MAX_PRF_LABSEED, heap, DYNAMIC_TYPE_DIGEST);
         if (labelSeed == NULL) {
             return MEMORY_E;
@@ -346,7 +346,7 @@ int wc_PRF_TLS(byte* digest, word32 digLen, const byte* secret, word32 secLen,
         ret = wc_PRF(digest, digLen, secret, secLen, labelSeed,
                      labLen + seedLen, hash_type, heap, devId);
 
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(labelSeed, heap, DYNAMIC_TYPE_DIGEST);
     #endif
     }
@@ -360,15 +360,15 @@ int wc_PRF_TLS(byte* digest, word32 digLen, const byte* secret, word32 secLen,
 #endif
     }
 
-#ifdef WOLFSSL_DEBUG_TLS
-    WOLFSSL_MSG("  digest");
-    WOLFSSL_BUFFER(digest, digLen);
-    WOLFSSL_MSG_EX("hash_type %d", hash_type);
+#ifdef CI_DEBUG_TLS
+    CI_MSG("  digest");
+    CI_BUFFER(digest, digLen);
+    CI_MSG_EX("hash_type %d", hash_type);
 #endif
 
     return ret;
 }
-#endif /* WOLFSSL_HAVE_PRF && !NO_HMAC */
+#endif /* CI_HAVE_PRF && !NO_HMAC */
 
 
 #if defined(HAVE_HKDF) && !defined(NO_HMAC)
@@ -389,19 +389,19 @@ int wc_PRF_TLS(byte* digest, word32 digLen, const byte* secret, word32 secLen,
                 break;
             #endif
 
-            #ifdef WOLFSSL_SHA384
+            #ifdef CI_SHA384
             case WC_SHA384:
                 len = WC_SHA384_DIGEST_SIZE;
                 break;
             #endif
 
-            #ifdef WOLFSSL_TLS13_SHA512
+            #ifdef CI_TLS13_SHA512
             case WC_SHA512:
                 len = WC_SHA512_DIGEST_SIZE;
                 break;
             #endif
 
-            #ifdef WOLFSSL_SM3
+            #ifdef CI_SM3
             case WC_SM3:
                 len = WC_SM3_DIGEST_SIZE;
                 break;
@@ -417,11 +417,11 @@ int wc_PRF_TLS(byte* digest, word32 digLen, const byte* secret, word32 secLen,
             XMEMSET(ikm, 0, len);
         }
 
-#ifdef WOLFSSL_DEBUG_TLS
-        WOLFSSL_MSG("  Salt");
-        WOLFSSL_BUFFER(salt, saltLen);
-        WOLFSSL_MSG("  IKM");
-        WOLFSSL_BUFFER(ikm, ikmLen);
+#ifdef CI_DEBUG_TLS
+        CI_MSG("  Salt");
+        CI_BUFFER(salt, saltLen);
+        CI_MSG("  IKM");
+        CI_BUFFER(ikm, ikmLen);
 #endif
 
 #if !defined(HAVE_SELFTEST) && (!defined(HAVE_FIPS) || \
@@ -434,9 +434,9 @@ int wc_PRF_TLS(byte* digest, word32 digLen, const byte* secret, word32 secLen,
         (void)devId;
 #endif
 
-#ifdef WOLFSSL_DEBUG_TLS
-        WOLFSSL_MSG("  PRK");
-        WOLFSSL_BUFFER(prk, len);
+#ifdef CI_DEBUG_TLS
+        CI_MSG("  PRK");
+        CI_BUFFER(prk, len);
 #endif
 
         return ret;
@@ -460,7 +460,7 @@ int wc_PRF_TLS(byte* digest, word32 digLen, const byte* secret, word32 secLen,
     {
         int    ret = 0;
         word32 idx = 0;
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         byte*  data;
     #else
         byte   data[MAX_TLS13_HKDF_LABEL_SZ];
@@ -473,7 +473,7 @@ int wc_PRF_TLS(byte* digest, word32 digLen, const byte* secret, word32 secLen,
             return BUFFER_E;
         }
 
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         data = (byte*)XMALLOC(idx, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         if (data == NULL) {
             return MEMORY_E;
@@ -504,16 +504,16 @@ int wc_PRF_TLS(byte* digest, word32 digLen, const byte* secret, word32 secLen,
             idx += infoLen;
         }
 
-    #ifdef WOLFSSL_CHECK_MEM_ZERO
+    #ifdef CI_CHECK_MEM_ZERO
         wc_MemZero_Add("wc_Tls13_HKDF_Expand_Label data", data, idx);
     #endif
 
-#ifdef WOLFSSL_DEBUG_TLS
-        WOLFSSL_MSG("  PRK");
-        WOLFSSL_BUFFER(prk, prkLen);
-        WOLFSSL_MSG("  Info");
-        WOLFSSL_BUFFER(data, idx);
-        WOLFSSL_MSG_EX("  Digest %d", digest);
+#ifdef CI_DEBUG_TLS
+        CI_MSG("  PRK");
+        CI_BUFFER(prk, prkLen);
+        CI_MSG("  Info");
+        CI_BUFFER(data, idx);
+        CI_MSG_EX("  Digest %d", digest);
 #endif
 
 #if !defined(HAVE_SELFTEST) && (!defined(HAVE_FIPS) || \
@@ -526,17 +526,17 @@ int wc_PRF_TLS(byte* digest, word32 digLen, const byte* secret, word32 secLen,
         (void)devId;
 #endif
 
-#ifdef WOLFSSL_DEBUG_TLS
-        WOLFSSL_MSG("  OKM");
-        WOLFSSL_BUFFER(okm, okmLen);
+#ifdef CI_DEBUG_TLS
+        CI_MSG("  OKM");
+        CI_BUFFER(okm, okmLen);
 #endif
 
         ForceZero(data, idx);
 
-    #ifdef WOLFSSL_CHECK_MEM_ZERO
+    #ifdef CI_CHECK_MEM_ZERO
         wc_MemZero_Check(data, idx);
     #endif
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(data, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     #endif
         return ret;
@@ -554,7 +554,7 @@ int wc_PRF_TLS(byte* digest, word32 digLen, const byte* secret, word32 secLen,
             NULL, INVALID_DEVID);
     }
 
-#if defined(WOLFSSL_TICKET_NONCE_MALLOC) &&                                    \
+#if defined(CI_TICKET_NONCE_MALLOC) &&                                    \
     (!defined(HAVE_FIPS) || (defined(FIPS_VERSION_GE) && FIPS_VERSION_GE(5,3)))
     /* Expand data using HMAC, salt and label and info.
      * TLS v1.3 defines this function. */
@@ -594,28 +594,28 @@ int wc_PRF_TLS(byte* digest, word32 digLen, const byte* secret, word32 secLen,
         XMEMCPY(&data[idx], info, infoLen);
         idx += infoLen;
 
-    #ifdef WOLFSSL_CHECK_MEM_ZERO
+    #ifdef CI_CHECK_MEM_ZERO
         wc_MemZero_Add("wc_Tls13_HKDF_Expand_Label data", data, idx);
     #endif
 
-#ifdef WOLFSSL_DEBUG_TLS
-        WOLFSSL_MSG("  PRK");
-        WOLFSSL_BUFFER(prk, prkLen);
-        WOLFSSL_MSG("  Info");
-        WOLFSSL_BUFFER(data, idx);
-        WOLFSSL_MSG_EX("  Digest %d", digest);
+#ifdef CI_DEBUG_TLS
+        CI_MSG("  PRK");
+        CI_BUFFER(prk, prkLen);
+        CI_MSG("  Info");
+        CI_BUFFER(data, idx);
+        CI_MSG_EX("  Digest %d", digest);
 #endif
 
         ret = wc_HKDF_Expand(digest, prk, prkLen, data, idx, okm, okmLen);
 
-#ifdef WOLFSSL_DEBUG_TLS
-        WOLFSSL_MSG("  OKM");
-        WOLFSSL_BUFFER(okm, okmLen);
+#ifdef CI_DEBUG_TLS
+        CI_MSG("  OKM");
+        CI_BUFFER(okm, okmLen);
 #endif
 
         ForceZero(data, idx);
 
-    #ifdef WOLFSSL_CHECK_MEM_ZERO
+    #ifdef CI_CHECK_MEM_ZERO
         wc_MemZero_Check(data, len);
     #endif
         XFREE(data, heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -623,13 +623,13 @@ int wc_PRF_TLS(byte* digest, word32 digLen, const byte* secret, word32 secLen,
     }
 
 #endif
-/* defined(WOLFSSL_TICKET_NONCE_MALLOC) && (!defined(HAVE_FIPS) ||
+/* defined(CI_TICKET_NONCE_MALLOC) && (!defined(HAVE_FIPS) ||
  *  FIPS_VERSION_GE(5,3)) */
 
 #endif /* HAVE_HKDF && !NO_HMAC */
 
 
-#ifdef WOLFSSL_WOLFSSH
+#ifdef CI_WOLFSSH
 
 /* hash union */
 typedef union {
@@ -639,19 +639,19 @@ typedef union {
 #ifndef NO_SHA
     wc_Sha sha;
 #endif
-#ifdef WOLFSSL_SHA224
+#ifdef CI_SHA224
     wc_Sha224 sha224;
 #endif
 #ifndef NO_SHA256
     wc_Sha256 sha256;
 #endif
-#ifdef WOLFSSL_SHA384
+#ifdef CI_SHA384
     wc_Sha384 sha384;
 #endif
-#ifdef WOLFSSL_SHA512
+#ifdef CI_SHA512
     wc_Sha512 sha512;
 #endif
-#ifdef WOLFSSL_SHA3
+#ifdef CI_SHA3
     wc_Sha3 sha3;
 #endif
 } _hash;
@@ -674,16 +674,16 @@ int _HashInit(byte hashId, _hash* hash)
             break;
     #endif /* !NO_SHA256 */
 
-    #ifdef WOLFSSL_SHA384
+    #ifdef CI_SHA384
         case WC_SHA384:
             ret = wc_InitSha384(&hash->sha384);
             break;
-    #endif /* WOLFSSL_SHA384 */
-    #ifdef WOLFSSL_SHA512
+    #endif /* CI_SHA384 */
+    #ifdef CI_SHA512
         case WC_SHA512:
             ret = wc_InitSha512(&hash->sha512);
             break;
-    #endif /* WOLFSSL_SHA512 */
+    #endif /* CI_SHA512 */
         default:
             ret = BAD_FUNC_ARG;
             break;
@@ -711,16 +711,16 @@ int _HashUpdate(byte hashId, _hash* hash,
             break;
     #endif /* !NO_SHA256 */
 
-    #ifdef WOLFSSL_SHA384
+    #ifdef CI_SHA384
         case WC_SHA384:
             ret = wc_Sha384Update(&hash->sha384, data, dataSz);
             break;
-    #endif /* WOLFSSL_SHA384 */
-    #ifdef WOLFSSL_SHA512
+    #endif /* CI_SHA384 */
+    #ifdef CI_SHA512
         case WC_SHA512:
             ret = wc_Sha512Update(&hash->sha512, data, dataSz);
             break;
-    #endif /* WOLFSSL_SHA512 */
+    #endif /* CI_SHA512 */
         default:
             ret = BAD_FUNC_ARG;
             break;
@@ -747,16 +747,16 @@ int _HashFinal(byte hashId, _hash* hash, byte* digest)
             break;
     #endif /* !NO_SHA256 */
 
-    #ifdef WOLFSSL_SHA384
+    #ifdef CI_SHA384
         case WC_SHA384:
             ret = wc_Sha384Final(&hash->sha384, digest);
             break;
-    #endif /* WOLFSSL_SHA384 */
-    #ifdef WOLFSSL_SHA512
+    #endif /* CI_SHA384 */
+    #ifdef CI_SHA512
         case WC_SHA512:
             ret = wc_Sha512Final(&hash->sha512, digest);
             break;
-    #endif /* WOLFSSL_SHA512 */
+    #endif /* CI_SHA512 */
         default:
             ret = BAD_FUNC_ARG;
             break;
@@ -781,16 +781,16 @@ void _HashFree(byte hashId, _hash* hash)
             break;
     #endif /* !NO_SHA256 */
 
-    #ifdef WOLFSSL_SHA384
+    #ifdef CI_SHA384
         case WC_SHA384:
             wc_Sha384Free(&hash->sha384);
             break;
-    #endif /* WOLFSSL_SHA384 */
-    #ifdef WOLFSSL_SHA512
+    #endif /* CI_SHA384 */
+    #ifdef CI_SHA512
         case WC_SHA512:
             wc_Sha512Free(&hash->sha512);
             break;
-    #endif /* WOLFSSL_SHA512 */
+    #endif /* CI_SHA512 */
     }
 }
 
@@ -905,7 +905,7 @@ int wc_SSH_KDF(byte hashId, byte keyId, byte* key, word32 keySz,
     return ret;
 }
 
-#endif /* WOLFSSL_WOLFSSH */
+#endif /* CI_WOLFSSH */
 
 #ifdef WC_SRTP_KDF
 /* Calculate first block to encrypt.
@@ -1035,7 +1035,7 @@ int wc_SRTP_KDF(const byte* key, word32 keySz, const byte* salt, word32 saltSz,
 {
     int ret = 0;
     byte block[AES_BLOCK_SIZE];
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     Aes* aes = NULL;
 #else
     Aes aes[1];
@@ -1048,7 +1048,7 @@ int wc_SRTP_KDF(const byte* key, word32 keySz, const byte* salt, word32 saltSz,
         ret = BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if (ret == 0) {
         aes = (Aes*)XMALLOC(sizeof(Aes), NULL, DYNAMIC_TYPE_CIPHER);
         if (aes == NULL) {
@@ -1094,7 +1094,7 @@ int wc_SRTP_KDF(const byte* key, word32 keySz, const byte* salt, word32 saltSz,
 
     if (aes_inited)
         wc_AesFree(aes);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(aes, NULL, DYNAMIC_TYPE_CIPHER);
 #endif
     return ret;
@@ -1130,7 +1130,7 @@ int wc_SRTCP_KDF_ex(const byte* key, word32 keySz, const byte* salt, word32 salt
 {
     int ret = 0;
     byte block[AES_BLOCK_SIZE];
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     Aes* aes = NULL;
 #else
     Aes aes[1];
@@ -1152,7 +1152,7 @@ int wc_SRTCP_KDF_ex(const byte* key, word32 keySz, const byte* salt, word32 salt
         ret = BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if (ret == 0) {
         aes = (Aes*)XMALLOC(sizeof(Aes), NULL, DYNAMIC_TYPE_CIPHER);
         if (aes == NULL) {
@@ -1197,7 +1197,7 @@ int wc_SRTCP_KDF_ex(const byte* key, word32 keySz, const byte* salt, word32 salt
 
     if (aes_inited)
         wc_AesFree(aes);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(aes, NULL, DYNAMIC_TYPE_CIPHER);
 #endif
     return ret;
@@ -1239,7 +1239,7 @@ int wc_SRTP_KDF_label(const byte* key, word32 keySz, const byte* salt,
 {
     int ret = 0;
     byte block[AES_BLOCK_SIZE];
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     Aes* aes = NULL;
 #else
     Aes aes[1];
@@ -1253,7 +1253,7 @@ int wc_SRTP_KDF_label(const byte* key, word32 keySz, const byte* salt,
         ret = BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if (ret == 0) {
         aes = (Aes*)XMALLOC(sizeof(Aes), NULL, DYNAMIC_TYPE_CIPHER);
         if (aes == NULL) {
@@ -1288,7 +1288,7 @@ int wc_SRTP_KDF_label(const byte* key, word32 keySz, const byte* salt,
 
     if (aes_inited)
         wc_AesFree(aes);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(aes, NULL, DYNAMIC_TYPE_CIPHER);
 #endif
     return ret;
@@ -1322,7 +1322,7 @@ int wc_SRTCP_KDF_label(const byte* key, word32 keySz, const byte* salt,
 {
     int ret = 0;
     byte block[AES_BLOCK_SIZE];
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     Aes* aes = NULL;
 #else
     Aes aes[1];
@@ -1336,7 +1336,7 @@ int wc_SRTCP_KDF_label(const byte* key, word32 keySz, const byte* salt,
         ret = BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if (ret == 0) {
         aes = (Aes*)XMALLOC(sizeof(Aes), NULL, DYNAMIC_TYPE_CIPHER);
         if (aes == NULL) {
@@ -1371,7 +1371,7 @@ int wc_SRTCP_KDF_label(const byte* key, word32 keySz, const byte* salt,
 
     if (aes_inited)
         wc_AesFree(aes);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(aes, NULL, DYNAMIC_TYPE_CIPHER);
 #endif
     return ret;

@@ -12,16 +12,16 @@
 */
 /* blake2s.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -37,13 +37,13 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #ifdef HAVE_BLAKE2S
 
-#include <wolfssl/wolfcrypt/blake2.h>
-#include <wolfssl/wolfcrypt/blake2-impl.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/blake2.h>
+#include <ci/wolfcrypt/blake2-impl.h>
+#include <ci/wolfcrypt/error-crypt.h>
 
 
 static const word32 blake2s_IV[8] =
@@ -119,7 +119,7 @@ int blake2s_init_param( blake2s_state *S, const blake2s_param *P )
 
 int blake2s_init( blake2s_state *S, const byte outlen )
 {
-#ifdef WOLFSSL_BLAKE2S_INIT_EACH_FIELD
+#ifdef CI_BLAKE2S_INIT_EACH_FIELD
   blake2s_param P[1];
 #else
   volatile blake2s_param P[1];
@@ -127,7 +127,7 @@ int blake2s_init( blake2s_state *S, const byte outlen )
 
   if ( ( !outlen ) || ( outlen > BLAKE2S_OUTBYTES ) ) return BAD_FUNC_ARG;
 
-#ifdef WOLFSSL_BLAKE2S_INIT_EACH_FIELD
+#ifdef CI_BLAKE2S_INIT_EACH_FIELD
   P->digest_length = outlen;
   P->key_length    = 0;
   P->fanout        = 1;
@@ -152,7 +152,7 @@ int blake2s_init_key( blake2s_state *S, const byte outlen, const void *key,
                       const byte keylen )
 {
   int ret = 0;
-#ifdef WOLFSSL_BLAKE2S_INIT_EACH_FIELD
+#ifdef CI_BLAKE2S_INIT_EACH_FIELD
   blake2s_param P[1];
 #else
   volatile blake2s_param P[1];
@@ -162,7 +162,7 @@ int blake2s_init_key( blake2s_state *S, const byte outlen, const void *key,
 
   if ( !key || !keylen || keylen > BLAKE2S_KEYBYTES ) return BAD_FUNC_ARG;
 
-#ifdef WOLFSSL_BLAKE2S_INIT_EACH_FIELD
+#ifdef CI_BLAKE2S_INIT_EACH_FIELD
   P->digest_length = outlen;
   P->key_length    = keylen;
   P->fanout        = 1;
@@ -186,7 +186,7 @@ int blake2s_init_key( blake2s_state *S, const byte outlen, const void *key,
       return ret;
 
   {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte* block;
 
     block = (byte*)XMALLOC(BLAKE2S_BLOCKBYTES, NULL, DYNAMIC_TYPE_TMP_BUFFER);
@@ -202,7 +202,7 @@ int blake2s_init_key( blake2s_state *S, const byte outlen, const void *key,
     secure_zero_memory( block, BLAKE2S_BLOCKBYTES ); /* Burn the key from */
                                                      /* memory */
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(block, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
   }
@@ -277,7 +277,7 @@ static WC_INLINE int blake2s_compress(
 int blake2s_update( blake2s_state *S, const byte *in, word32 inlen )
 {
   int ret = 0;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   word32* m;
   word32* v;
 
@@ -298,7 +298,7 @@ int blake2s_update( blake2s_state *S, const byte *in, word32 inlen )
 
     if( inlen > fill )
     {
-      XMEMCPY( S->buf + left, in, (wolfssl_word)fill ); /* Fill buffer */
+      XMEMCPY( S->buf + left, in, (ci_word)fill ); /* Fill buffer */
       S->buflen += fill;
       blake2s_increment_counter( S, BLAKE2S_BLOCKBYTES );
 
@@ -315,13 +315,13 @@ int blake2s_update( blake2s_state *S, const byte *in, word32 inlen )
     }
     else /* inlen <= fill */
     {
-      XMEMCPY( S->buf + left, in, (wolfssl_word)inlen );
+      XMEMCPY( S->buf + left, in, (ci_word)inlen );
       S->buflen += inlen; /* Be lazy, do not compress */
       inlen = 0;
     }
   }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   XFREE(m, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -334,7 +334,7 @@ int blake2s_final( blake2s_state *S, byte *out, byte outlen )
   int ret = 0;
   word32    i;
   byte buffer[BLAKE2S_BLOCKBYTES];
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   word32* m;
   word32* v;
 
@@ -358,12 +358,12 @@ int blake2s_final( blake2s_state *S, byte *out, byte outlen )
     }
 
     S->buflen -= BLAKE2S_BLOCKBYTES;
-    XMEMCPY( S->buf, S->buf + BLAKE2S_BLOCKBYTES, (wolfssl_word)S->buflen );
+    XMEMCPY( S->buf, S->buf + BLAKE2S_BLOCKBYTES, (ci_word)S->buflen );
   }
 
   blake2s_increment_counter( S, S->buflen );
   blake2s_set_lastblock( S );
-  XMEMSET( S->buf + S->buflen, 0, (wolfssl_word)(2 * BLAKE2S_BLOCKBYTES - S->buflen) );
+  XMEMSET( S->buf + S->buflen, 0, (ci_word)(2 * BLAKE2S_BLOCKBYTES - S->buflen) );
          /* Padding */
   {
       ret = blake2s_compress( S, S->buf, m, v );
@@ -377,7 +377,7 @@ int blake2s_final( blake2s_state *S, byte *out, byte outlen )
 
  out:
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
   XFREE(m, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 

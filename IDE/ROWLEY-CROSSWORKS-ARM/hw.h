@@ -1,6 +1,6 @@
 
-#ifndef WOLFSSL_ROWLEY_HW_H
-#define WOLFSSL_ROWLEY_HW_H
+#ifndef CI_ROWLEY_HW_H
+#define CI_ROWLEY_HW_H
 
 
 #include <__cross_studio_io.h>
@@ -19,5 +19,5 @@ uint32_t hw_rand(void);
 void delay_us(uint32_t microseconds);
 
 
-#endif /* WOLFSSL_ROWLEY_HW_H */
+#endif /* CI_ROWLEY_HW_H */
 

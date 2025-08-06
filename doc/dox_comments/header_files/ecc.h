@@ -615,7 +615,7 @@ ecc_key* wc_ecc_key_new(void* heap);
 
     \brief This function frees an ecc_key object after it has been used.
 
-    \return int integer returned indicating wolfSSL error or success status.
+    \return int integer returned indicating cI error or success status.
 
     \param key pointer to the ecc_key object to free
 
@@ -1970,9 +1970,9 @@ int wc_ecc_decrypt(ecc_key* privKey, ecc_key* pubKey, const byte* msg,
 
     \brief Enable ECC support for non-blocking operations. Supported for
         Single Precision (SP) math with the following build options:
-            WOLFSSL_SP_NONBLOCK
-            WOLFSSL_SP_SMALL
-            WOLFSSL_SP_NO_MALLOC
+            CI_SP_NONBLOCK
+            CI_SP_SMALL
+            CI_SP_NO_MALLOC
             WC_ECC_NONBLOCK
 
     \return 0 Returned upon successfully setting the callback context the input message

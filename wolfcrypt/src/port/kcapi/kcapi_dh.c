@@ -1,15 +1,15 @@
 /* kcapi_dh.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,16 +24,16 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_KCAPI_DH) && !defined(NO_DH)
+#if defined(CI_KCAPI_DH) && !defined(NO_DH)
 
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/port/kcapi/wc_kcapi.h>
-#include <wolfssl/wolfcrypt/port/kcapi/kcapi_dh.h>
-#include <wolfssl/wolfcrypt/dh.h>
-#include <wolfssl/wolfcrypt/asn.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/port/kcapi/wc_kcapi.h>
+#include <ci/wolfcrypt/port/kcapi/kcapi_dh.h>
+#include <ci/wolfcrypt/dh.h>
+#include <ci/wolfcrypt/asn.h>
 
 static const char WC_NAME_DH[] = "dh";
 
@@ -66,7 +66,7 @@ static int KcapiDh_SetParams(DhKey* key)
     if (ret == 0) {
         ret = kcapi_kpp_dh_setparam_pkcs3(key->handle, pkcs3, len);
         if (ret != 0) {
-            WOLFSSL_MSG("KcapiDh_SetParams: Failed to set");
+            CI_MSG("KcapiDh_SetParams: Failed to set");
         }
     }
 
@@ -87,7 +87,7 @@ int KcapiDh_MakeKey(DhKey* key, byte* pub, word32* pubSz)
     if (ret == 0) {
         ret = kcapi_kpp_init(&key->handle, WC_NAME_DH, 0);
         if (ret != 0) {
-            WOLFSSL_MSG("KcapiDh_MakeKey: Failed to initialization");
+            CI_MSG("KcapiDh_MakeKey: Failed to initialization");
         }
     }
 
@@ -108,7 +108,7 @@ int KcapiDh_MakeKey(DhKey* key, byte* pub, word32* pubSz)
     return ret;
 }
 
-#ifdef WOLFSSL_DH_EXTRA
+#ifdef CI_DH_EXTRA
 static int KcapiDh_SetPrivKey(DhKey* key)
 {
     int ret;
@@ -144,14 +144,14 @@ int KcapiDh_SharedSecret(DhKey* private_key, const byte* pub, word32 pubSz,
     if (private_key->handle == NULL) {
         ret = kcapi_kpp_init(&private_key->handle, WC_NAME_DH, 0);
         if (ret != 0) {
-            WOLFSSL_MSG("KcapiDh_SharedSecret: Failed to initialization");
+            CI_MSG("KcapiDh_SharedSecret: Failed to initialization");
         }
         if (ret == 0) {
             ret = KcapiDh_SetParams(private_key);
         }
     }
 
-#ifdef WOLFSSL_DH_EXTRA
+#ifdef CI_DH_EXTRA
     if (!mp_iszero(&private_key->priv)) {
         ret = KcapiDh_SetPrivKey(private_key);
     }
@@ -169,4 +169,4 @@ int KcapiDh_SharedSecret(DhKey* private_key, const byte* pub, word32 pubSz,
     return ret;
 }
 
-#endif /* WOLFSSL_KCAPI_DH && !NO_DH */
+#endif /* CI_KCAPI_DH && !NO_DH */

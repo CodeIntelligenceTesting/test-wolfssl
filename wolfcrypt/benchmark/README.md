@@ -11,14 +11,14 @@ Tool for performing cryptographic algorithm benchmarking.
 
 Compile with the following options for fixed units. Otherwise the units will auto-scale. See `-base10` parameter option, below.
 
-`-DWOLFSSL_BENCHMARK_FIXED_UNITS_GB` for GB/GiB  
-`-DWOLFSSL_BENCHMARK_FIXED_UNITS_MB` for MB/MiB  
-`-DWOLFSSL_BENCHMARK_FIXED_UNITS_KB` for KB/KiB  
-`-DWOLFSSL_BENCHMARK_FIXED_UNITS_B` for Bytes
+`-DCI_BENCHMARK_FIXED_UNITS_GB` for GB/GiB  
+`-DCI_BENCHMARK_FIXED_UNITS_MB` for MB/MiB  
+`-DCI_BENCHMARK_FIXED_UNITS_KB` for KB/KiB  
+`-DCI_BENCHMARK_FIXED_UNITS_B` for Bytes
 
 To set the output to always be CSV:
 
-`-DWOLFSSL_BENCHMARK_FIXED_CSV`
+`-DCI_BENCHMARK_FIXED_CSV`
 
 ## Usage
 
@@ -60,7 +60,7 @@ Run on Intel(R) Core(TM) i7-7920HQ CPU @ 3.10GHz.
 
 ./wolfcrypt/benchmark/benchmark
 ------------------------------------------------------------------------------
- wolfSSL version 4.0.0
+ cI version 4.0.0
 ------------------------------------------------------------------------------
 wolfCrypt Benchmark (block bytes 1048576, min 1.0 sec each)
 RNG                180 MB took 1.022 seconds,  176.201 MB/s Cycles per byte =  16.76
@@ -111,6 +111,6 @@ Benchmark complete
 
 For building wolfCrypt Benchmark project in Visual Studio open the `benchmark.sln`. For newer Visual Studio version it may prompt for a one-way upgrade. If prompted to overwrite the `benchmark.vcxproj` project, select "No". Then you may have to right-click on the solution and choose `Retarget solution` to update the project files for your Visual Studio version.
 
-If you see an error about `rc.exe` then you'll need to update the "Target Platform Version". You can do this by right-clicking on the benchmark project -> General -> "Target Platform Version" and changing to 8.1 (needs to match the wolfssl library project).
+If you see an error about `rc.exe` then you'll need to update the "Target Platform Version". You can do this by right-clicking on the benchmark project -> General -> "Target Platform Version" and changing to 8.1 (needs to match the ci library project).
 
-This solution includes the wolfSSL library project at `<wolfssl-root>wolfssl.vcxproj` and will compile the library, then the benchmark project.
+This solution includes the cI library project at `<ci-root>ci.vcxproj` and will compile the library, then the benchmark project.

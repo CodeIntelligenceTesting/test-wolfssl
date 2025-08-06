@@ -1,15 +1,15 @@
 /* main.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,14 +23,14 @@
 #include <config.h>
 #endif
 
-#include "wolfssl/wolfcrypt/settings.h"
+#include "ci/wolfcrypt/settings.h"
 
 #include "rl_net.h"                      /* Network definitions                */
 #include <time.h>
 
-#if defined(WOLFSSL_CMSIS_RTOS)
+#if defined(CI_CMSIS_RTOS)
 #include "cmsis_os.h"
-#elif defined(WOLFSSL_CMSIS_RTOSv2)
+#elif defined(CI_CMSIS_RTOSv2)
 #include "cmsis_os2.h"
 #endif
 
@@ -112,26 +112,26 @@ static void init_filesystem(void)
 }
 #endif
 
-#if defined(WOLFSSL_CMSIS_RTOS) || defined(WOLFSSL_CMSIS_RTOSv2)
+#if defined(CI_CMSIS_RTOS) || defined(CI_CMSIS_RTOSv2)
 
-#if defined(WOLFSSL_CMSIS_RTOS)
+#if defined(CI_CMSIS_RTOS)
 extern uint32_t os_time;
 #endif
 
 uint32_t HAL_GetTick(void)
 {
-#if defined(WOLFSSL_CMSIS_RTOS)
+#if defined(CI_CMSIS_RTOS)
     return os_time;
-#elif defined(WOLFSSL_CMSIS_RTOSv2)
+#elif defined(CI_CMSIS_RTOSv2)
     return osKernelGetTickCount();
 #endif
 }
 
 double current_time(int reset)
 {
-#if defined(WOLFSSL_CMSIS_RTOS)
+#if defined(CI_CMSIS_RTOS)
     return (double)os_time / 1000.0;
-#elif defined(WOLFSSL_CMSIS_RTOSv2)
+#elif defined(CI_CMSIS_RTOSv2)
     return (double)osKernelGetTickCount() / 1000.0;
 #endif
 }
@@ -170,7 +170,7 @@ void setTime(time_t t)
 
 extern void server_test(void const *arg);
 
-#if defined(WOLFSSL_CMSIS_RTOSv2)
+#if defined(CI_CMSIS_RTOSv2)
 void app_main(void *arg)
 #else
 void app_main(void const*arg)
@@ -182,7 +182,7 @@ void app_main(void const*arg)
         printf("ERROR: netInitialize\n");
 }
 
-#if defined(WOLFSSL_CMSIS_RTOS)
+#if defined(CI_CMSIS_RTOS)
 osThreadDef(app_main, osPriorityLow, 1, 32 * 1024);
 #endif
 
@@ -219,13 +219,13 @@ int main(void)
     init_filesystem ();
 #endif
 
-#if defined(WOLFSSL_CMSIS_RTOSv2)
+#if defined(CI_CMSIS_RTOSv2)
     osKernelInitialize();
 #endif
 
-#if defined(DEBUG_WOLFSSL)
+#if defined(DEBUG_CI)
     printf("Turning ON Debug message\n");
-    wolfSSL_Debugging_ON();
+    cI_Debugging_ON();
 #endif
 
     snprintf(ver, VERSIZE, "%d", TLS_VER);
@@ -238,9 +238,9 @@ int main(void)
              RTC_MONTH*30*24*60*60 +
              RTC_DAY*24*60*60);
 
-#if defined(WOLFSSL_CMSIS_RTOS)
+#if defined(CI_CMSIS_RTOS)
     osThreadCreate(osThread(app_main), (void *)&args);
-#elif defined(WOLFSSL_CMSIS_RTOSv2)
+#elif defined(CI_CMSIS_RTOSv2)
     osThreadNew(app_main, (void *)&args, NULL);
 #endif
     osKernelStart();

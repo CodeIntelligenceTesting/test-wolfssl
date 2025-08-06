@@ -1,15 +1,15 @@
 /* cryptocb.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,7 +23,7 @@
    using the devId scheme. If not supported return `CRYPTOCB_UNAVAILABLE`. */
 
 /* Some common, optional build settings:
- * these can also be set in wolfssl/options.h or user_settings.h
+ * these can also be set in ci/options.h or user_settings.h
  * -------------------------------------------------------------
  * enable the find device callback functions
  * WOLF_CRYPTO_CB_FIND
@@ -40,20 +40,20 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #ifdef WOLF_CRYPTO_CB
 
-#include <wolfssl/wolfcrypt/cryptocb.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/cryptocb.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
 
 #ifdef HAVE_ARIA
-    #include <wolfssl/wolfcrypt/port/aria/aria-cryptocb.h>
+    #include <ci/wolfcrypt/port/aria/aria-cryptocb.h>
 #endif
 
-#ifdef WOLFSSL_CAAM
-    #include <wolfssl/wolfcrypt/port/caam/wolfcaam.h>
+#ifdef CI_CAAM
+    #include <ci/wolfcrypt/port/caam/wolfcaam.h>
 #endif
 
 /* TODO: Consider linked list with mutex */
@@ -66,7 +66,7 @@ typedef struct CryptoCb {
     CryptoDevCallbackFunc cb;
     void* ctx;
 } CryptoCb;
-static WOLFSSL_GLOBAL CryptoCb gCryptoDev[MAX_CRYPTO_DEVID_CALLBACKS];
+static CI_GLOBAL CryptoCb gCryptoDev[MAX_CRYPTO_DEVID_CALLBACKS];
 
 #ifdef WOLF_CRYPTO_CB_FIND
 static CryptoDevCallbackFind CryptoCb_FindCb = NULL;
@@ -165,7 +165,7 @@ static const char* GetCryptoCbCmdTypeStr(int type)
 }
 #endif
 
-WOLFSSL_API void wc_CryptoCb_InfoString(wc_CryptoInfo* info)
+CI_API void wc_CryptoCb_InfoString(wc_CryptoInfo* info)
 {
     if (info == NULL)
         return;
@@ -418,7 +418,7 @@ int wc_CryptoCb_Rsa(const byte* in, word32 inLen, byte* out,
     return wc_CryptoCb_TranslateErrorCode(ret);
 }
 
-#ifdef WOLFSSL_KEY_GEN
+#ifdef CI_KEY_GEN
 int wc_CryptoCb_MakeRsaKey(RsaKey* key, int size, long e, WC_RNG* rng)
 {
     int ret = WC_NO_ERR_TRACE(CRYPTOCB_UNAVAILABLE);
@@ -785,7 +785,7 @@ int wc_CryptoCb_Ed25519Verify(const byte* sig, word32 sigLen,
 }
 #endif /* HAVE_ED25519 */
 
-#if defined(WOLFSSL_HAVE_KYBER)
+#if defined(CI_HAVE_KYBER)
 int wc_CryptoCb_PqcKemGetDevId(int type, void* key)
 {
     int devId = INVALID_DEVID;
@@ -904,7 +904,7 @@ int wc_CryptoCb_PqcDecapsulate(const byte* ciphertext, word32 ciphertextLen,
 
     return wc_CryptoCb_TranslateErrorCode(ret);
 }
-#endif /* WOLFSSL_HAVE_KYBER */
+#endif /* CI_HAVE_KYBER */
 
 #if defined(HAVE_FALCON) || defined(HAVE_DILITHIUM)
 int wc_CryptoCb_PqcSigGetDevId(int type, void* key)
@@ -1302,7 +1302,7 @@ int wc_CryptoCb_AesCbcDecrypt(Aes* aes, byte* out,
     return wc_CryptoCb_TranslateErrorCode(ret);
 }
 #endif /* HAVE_AES_CBC */
-#ifdef WOLFSSL_AES_COUNTER
+#ifdef CI_AES_COUNTER
 int wc_CryptoCb_AesCtrEncrypt(Aes* aes, byte* out,
                                const byte* in, word32 sz)
 {
@@ -1334,7 +1334,7 @@ int wc_CryptoCb_AesCtrEncrypt(Aes* aes, byte* out,
 
     return wc_CryptoCb_TranslateErrorCode(ret);
 }
-#endif /* WOLFSSL_AES_COUNTER */
+#endif /* CI_AES_COUNTER */
 #ifdef HAVE_AES_ECB
 int wc_CryptoCb_AesEcbEncrypt(Aes* aes, byte* out,
                                const byte* in, word32 sz)
@@ -1534,7 +1534,7 @@ int wc_CryptoCb_Sha256Hash(wc_Sha256* sha256, const byte* in,
 }
 #endif /* !NO_SHA256 */
 
-#ifdef WOLFSSL_SHA384
+#ifdef CI_SHA384
 int wc_CryptoCb_Sha384Hash(wc_Sha384* sha384, const byte* in,
     word32 inSz, byte* digest)
 {
@@ -1568,9 +1568,9 @@ int wc_CryptoCb_Sha384Hash(wc_Sha384* sha384, const byte* in,
 
     return wc_CryptoCb_TranslateErrorCode(ret);
 }
-#endif /* WOLFSSL_SHA384 */
+#endif /* CI_SHA384 */
 
-#ifdef WOLFSSL_SHA512
+#ifdef CI_SHA512
 int wc_CryptoCb_Sha512Hash(wc_Sha512* sha512, const byte* in,
     word32 inSz, byte* digest)
 {
@@ -1604,9 +1604,9 @@ int wc_CryptoCb_Sha512Hash(wc_Sha512* sha512, const byte* in,
 
     return wc_CryptoCb_TranslateErrorCode(ret);
 }
-#endif /* WOLFSSL_SHA512 */
+#endif /* CI_SHA512 */
 
-#if defined(WOLFSSL_SHA3) && (!defined(HAVE_FIPS) || FIPS_VERSION_GE(6, 0))
+#if defined(CI_SHA3) && (!defined(HAVE_FIPS) || FIPS_VERSION_GE(6, 0))
 int wc_CryptoCb_Sha3Hash(wc_Sha3* sha3, int type, const byte* in,
     word32 inSz, byte* digest)
 {
@@ -1638,7 +1638,7 @@ int wc_CryptoCb_Sha3Hash(wc_Sha3* sha3, int type, const byte* in,
 
     return wc_CryptoCb_TranslateErrorCode(ret);
 }
-#endif /* WOLFSSL_SHA3 && (!HAVE_FIPS || FIPS_VERSION_GE(6, 0)) */
+#endif /* CI_SHA3 && (!HAVE_FIPS || FIPS_VERSION_GE(6, 0)) */
 
 #ifndef NO_HMAC
 int wc_CryptoCb_Hmac(Hmac* hmac, int macType, const byte* in, word32 inSz,
@@ -1719,7 +1719,7 @@ int wc_CryptoCb_RandomSeed(OS_Seed* os, byte* seed, word32 sz)
     return wc_CryptoCb_TranslateErrorCode(ret);
 }
 #endif /* !WC_NO_RNG */
-#ifdef WOLFSSL_CMAC
+#ifdef CI_CMAC
 int wc_CryptoCb_Cmac(Cmac* cmac, const byte* key, word32 keySz,
         const byte* in, word32 inSz, byte* out, word32* outSz, int type,
         void* ctx)
@@ -1764,10 +1764,10 @@ int wc_CryptoCb_DefaultDevID(void)
     int ret;
 
     /* conditional macro selection based on build */
-#ifdef WOLFSSL_CAAM_DEVID
-    ret = WOLFSSL_CAAM_DEVID;
+#ifdef CI_CAAM_DEVID
+    ret = CI_CAAM_DEVID;
 #elif defined(HAVE_ARIA)
-    ret = WOLFSSL_ARIA_DEVID;
+    ret = CI_ARIA_DEVID;
 #elif defined(WC_USE_DEVID)
     ret = WC_USE_DEVID;
 #else

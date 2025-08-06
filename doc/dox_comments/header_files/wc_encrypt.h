@@ -11,7 +11,7 @@
     \return BAD_ALIGN_E Returned on block align error
     \return BAD_FUNC_ARG Returned if key length is invalid or AES object
     is null during AesSetIV
-    \return MEMORY_E Returned if WOLFSSL_SMALL_STACK is enabled and
+    \return MEMORY_E Returned if CI_SMALL_STACK is enabled and
     XMALLOC fails to instantiate an AES object.
 
     \param out pointer to the output buffer in which to store the plain

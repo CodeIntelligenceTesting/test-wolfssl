@@ -1,15 +1,15 @@
 /* echoclient.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,35 +24,35 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 /* let's use cyassl layer AND cyassl openssl layer */
 #undef TEST_OPENSSL_COEXIST /* can't use this option with this example */
-#include <wolfssl/ssl.h>
+#include <ci/ssl.h>
 
 /* Force enable the compatibility macros for this example */
-#ifdef WOLFSSL_DTLS
-    #include <wolfssl/error-ssl.h>
+#ifdef CI_DTLS
+    #include <ci/error-ssl.h>
 #endif
 
-#if defined(WOLFSSL_MDK_ARM) || defined(WOLFSSL_KEIL_TCP_NET)
+#if defined(CI_MDK_ARM) || defined(CI_KEIL_TCP_NET)
         #include <stdio.h>
         #include <string.h>
         #include "cmsis_os.h"
         #include "rl_fs.h"
         #include "rl_net.h"
-        #include "wolfssl_MDK_ARM.h"
+        #include "ci_MDK_ARM.h"
 #endif
 
-#include <wolfssl/test.h>
+#include <ci/test.h>
 
 #ifndef OPENSSL_EXTRA_X509_SMALL
 #define OPENSSL_EXTRA_X509_SMALL
 #endif
-#include <wolfssl/openssl/ssl.h>
+#include <ci/openssl/ssl.h>
 
 #include <examples/echoclient/echoclient.h>
 
-#ifndef NO_WOLFSSL_CLIENT
+#ifndef NO_CI_CLIENT
 
 
 #ifdef NO_FILESYSTEM
@@ -61,10 +61,10 @@
 #endif
 #undef USE_CERT_BUFFERS_2048
 #define USE_CERT_BUFFERS_2048
-#include <wolfssl/certs_test.h>
+#include <ci/certs_test.h>
 #endif
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     static int devId = INVALID_DEVID;
 #endif
 
@@ -76,7 +76,7 @@ void echoclient_test(void* args)
     FILE* fin   = stdin  ;
     FILE* fout = stdout;
 
-#ifndef WOLFSSL_MDK_SHELL
+#ifndef CI_MDK_SHELL
     int inCreated  = 0;
     int outCreated = 0;
 #endif
@@ -92,16 +92,16 @@ void echoclient_test(void* args)
     int doDTLS = 0;
     int doPSK = 0;
     int sendSz;
-#ifndef WOLFSSL_MDK_SHELL
+#ifndef CI_MDK_SHELL
     int argc    = 0;
     char** argv = 0;
 #endif
     word16 port;
-    char buffer[WOLFSSL_MAX_ERROR_SZ];
+    char buffer[CI_MAX_ERROR_SZ];
 
     ((func_args*)args)->return_code = -1; /* error state */
 
-#ifndef WOLFSSL_MDK_SHELL
+#ifndef CI_MDK_SHELL
     argc = ((func_args*)args)->argc;
     argv = ((func_args*)args)->argv;
 
@@ -118,11 +118,11 @@ void echoclient_test(void* args)
     if (!fin)  err_sys("can't open input file");
     if (!fout) err_sys("can't open output file");
 
-#ifdef WOLFSSL_DTLS
+#ifdef CI_DTLS
     doDTLS  = 1;
 #endif
 
-#ifdef WOLFSSL_LEANPSK
+#ifdef CI_LEANPSK
     doPSK = 1;
 #endif
 #if defined(NO_RSA) && !defined(HAVE_ECC) && !defined(HAVE_ED25519) && \
@@ -131,25 +131,25 @@ void echoclient_test(void* args)
 #endif
     (void)doPSK;
 
-#if defined(NO_MAIN_DRIVER) && !defined(USE_WINDOWS_API) && !defined(WOLFSSL_MDK_SHELL)
+#if defined(NO_MAIN_DRIVER) && !defined(USE_WINDOWS_API) && !defined(CI_MDK_SHELL)
     port = ((func_args*)args)->signal->port;
 #else
-    port = wolfSSLPort;
+    port = cIPort;
 #endif
 
-#if defined(WOLFSSL_DTLS)
-    #ifdef WOLFSSL_DTLS13
+#if defined(CI_DTLS)
+    #ifdef CI_DTLS13
     method = wolfDTLSv1_3_client_method();
-    #elif !defined(WOLFSSL_NO_TLS12)
+    #elif !defined(CI_NO_TLS12)
     method  = DTLSv1_2_client_method();
     #endif
 #elif !defined(NO_TLS)
-    #if defined(WOLFSSL_TLS13) && defined(WOLFSSL_SNIFFER)
+    #if defined(CI_TLS13) && defined(CI_SNIFFER)
     method = wolfTLSv1_2_client_method();
     #else
-    method = wolfSSLv23_client_method();
+    method = cIv23_client_method();
     #endif
-#elif defined(WOLFSSL_ALLOW_SSLV3)
+#elif defined(CI_ALLOW_SSLV3)
     method = SSLv3_client_method();
 #else
     #error "no valid client method type"
@@ -158,27 +158,27 @@ void echoclient_test(void* args)
 
 #ifndef NO_FILESYSTEM
     #ifndef NO_RSA
-    if (SSL_CTX_load_verify_locations(ctx, caCertFile, 0) != WOLFSSL_SUCCESS)
-        err_sys("can't load ca file, Please run from wolfSSL home dir");
+    if (SSL_CTX_load_verify_locations(ctx, caCertFile, 0) != CI_SUCCESS)
+        err_sys("can't load ca file, Please run from cI home dir");
     #endif
     #ifdef HAVE_ECC
-        if (SSL_CTX_load_verify_locations(ctx, caEccCertFile, 0) != WOLFSSL_SUCCESS)
-            err_sys("can't load ca file, Please run from wolfSSL home dir");
+        if (SSL_CTX_load_verify_locations(ctx, caEccCertFile, 0) != CI_SUCCESS)
+            err_sys("can't load ca file, Please run from cI home dir");
     #elif defined(HAVE_ED25519)
-        if (SSL_CTX_load_verify_locations(ctx, caEdCertFile, 0) != WOLFSSL_SUCCESS)
-            err_sys("can't load ca file, Please run from wolfSSL home dir");
+        if (SSL_CTX_load_verify_locations(ctx, caEdCertFile, 0) != CI_SUCCESS)
+            err_sys("can't load ca file, Please run from cI home dir");
     #elif defined(HAVE_ED448)
-        if (SSL_CTX_load_verify_locations(ctx, caEd448CertFile, 0) != WOLFSSL_SUCCESS)
-            err_sys("can't load ca file, Please run from wolfSSL home dir");
+        if (SSL_CTX_load_verify_locations(ctx, caEd448CertFile, 0) != CI_SUCCESS)
+            err_sys("can't load ca file, Please run from cI home dir");
     #endif
 #elif !defined(NO_CERTS)
     if (!doPSK)
-        if (wolfSSL_CTX_load_verify_buffer(ctx, ca_cert_der_2048,
-            sizeof_ca_cert_der_2048, WOLFSSL_FILETYPE_ASN1) != WOLFSSL_SUCCESS)
+        if (cI_CTX_load_verify_buffer(ctx, ca_cert_der_2048,
+            sizeof_ca_cert_der_2048, CI_FILETYPE_ASN1) != CI_SUCCESS)
             err_sys("can't load ca buffer");
 #endif
 
-#if defined(WOLFSSL_SNIFFER)
+#if defined(CI_SNIFFER)
     /* Only set if not running testsuite */
     if (XSTRSTR(argv[0], "testsuite") == NULL) {
         /* don't use EDH, can't sniff tmp keys */
@@ -189,55 +189,55 @@ void echoclient_test(void* args)
     if (doPSK) {
         const char *defaultCipherList;
 
-        wolfSSL_CTX_set_psk_client_callback(ctx, my_psk_client_cb);
+        cI_CTX_set_psk_client_callback(ctx, my_psk_client_cb);
         #ifdef HAVE_NULL_CIPHER
             defaultCipherList = "PSK-NULL-SHA256";
         #elif defined(HAVE_AESGCM) && !defined(NO_DH)
-            #ifdef WOLFSSL_TLS13
+            #ifdef CI_TLS13
             defaultCipherList = "TLS13-AES128-GCM-SHA256"
-                #ifndef WOLFSSL_NO_TLS12
+                #ifndef CI_NO_TLS12
                                 ":DHE-PSK-AES128-GCM-SHA256"
                 #endif
                 ;
             #else
             defaultCipherList = "DHE-PSK-AES128-GCM-SHA256";
             #endif
-        #elif defined(HAVE_AESGCM) && defined(WOLFSSL_TLS13)
+        #elif defined(HAVE_AESGCM) && defined(CI_TLS13)
             defaultCipherList = "TLS13-AES128-GCM-SHA256"
-                #ifndef WOLFSSL_NO_TLS12
+                #ifndef CI_NO_TLS12
                                 ":DHE-PSK-AES128-GCM-SHA256"
                 #endif
                 ;
         #else
             defaultCipherList = "PSK-AES128-CBC-SHA256";
         #endif
-        if (wolfSSL_CTX_set_cipher_list(ctx,defaultCipherList) !=WOLFSSL_SUCCESS)
+        if (cI_CTX_set_cipher_list(ctx,defaultCipherList) !=CI_SUCCESS)
             err_sys("client can't set cipher list 2");
-        wolfSSL_CTX_set_psk_callback_ctx(ctx, (void*)defaultCipherList);
+        cI_CTX_set_psk_callback_ctx(ctx, (void*)defaultCipherList);
     }
 #endif
 
-#ifdef WOLFSSL_ENCRYPTED_KEYS
+#ifdef CI_ENCRYPTED_KEYS
     SSL_CTX_set_default_passwd_cb(ctx, PasswordCallBack);
 #endif
 
-#if defined(WOLFSSL_MDK_ARM)
-    wolfSSL_CTX_set_verify(ctx, WOLFSSL_VERIFY_NONE, 0);
+#if defined(CI_MDK_ARM)
+    cI_CTX_set_verify(ctx, CI_VERIFY_NONE, 0);
 #endif
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     ret = wolfAsync_DevOpen(&devId);
     if (ret < 0) {
         fprintf(stderr, "Async device open failed\nRunning without async\n");
     }
-    wolfSSL_CTX_SetDevId(ctx, devId);
-#endif /* WOLFSSL_ASYNC_CRYPT */
+    cI_CTX_SetDevId(ctx, devId);
+#endif /* CI_ASYNC_CRYPT */
 
     ssl = SSL_new(ctx);
-    tcp_connect(&sockfd, wolfSSLIP, port, doDTLS, 0, ssl);
+    tcp_connect(&sockfd, cIIP, port, doDTLS, 0, ssl);
 
     SSL_set_fd(ssl, sockfd);
-#if defined(USE_WINDOWS_API) && defined(WOLFSSL_DTLS) && defined(NO_MAIN_DRIVER)
+#if defined(USE_WINDOWS_API) && defined(CI_DTLS) && defined(NO_MAIN_DRIVER)
     /* let echoserver bind first, TODO: add Windows signal like pthreads does */
     Sleep(100);
 #endif
@@ -245,17 +245,17 @@ void echoclient_test(void* args)
     do {
         err = 0; /* Reset error */
         ret = SSL_connect(ssl);
-        if (ret != WOLFSSL_SUCCESS) {
+        if (ret != CI_SUCCESS) {
             err = SSL_get_error(ssl, 0);
-        #ifdef WOLFSSL_ASYNC_CRYPT
+        #ifdef CI_ASYNC_CRYPT
             if (err == WC_PENDING_E) {
-                ret = wolfSSL_AsyncPoll(ssl, WOLF_POLL_FLAG_CHECK_HW);
+                ret = cI_AsyncPoll(ssl, WOLF_POLL_FLAG_CHECK_HW);
                 if (ret < 0) break;
             }
         #endif
         }
     } while (err == WC_PENDING_E);
-    if (ret != WOLFSSL_SUCCESS) {
+    if (ret != CI_SUCCESS) {
         fprintf(stderr, "SSL_connect error %d, %s\n", err,
             ERR_error_string((unsigned long)err, buffer));
         err_sys("SSL_connect failed");
@@ -270,9 +270,9 @@ void echoclient_test(void* args)
             ret = SSL_write(ssl, msg, sendSz);
             if (ret <= 0) {
                 err = SSL_get_error(ssl, 0);
-            #ifdef WOLFSSL_ASYNC_CRYPT
+            #ifdef CI_ASYNC_CRYPT
                 if (err == WC_PENDING_E) {
-                    ret = wolfSSL_AsyncPoll(ssl, WOLF_POLL_FLAG_CHECK_HW);
+                    ret = cI_AsyncPoll(ssl, WOLF_POLL_FLAG_CHECK_HW);
                     if (ret < 0) break;
                 }
             #endif
@@ -296,7 +296,7 @@ void echoclient_test(void* args)
             break;
         }
 
-    #ifndef WOLFSSL_MDK_SHELL
+    #ifndef CI_MDK_SHELL
         while (sendSz)
     #endif
         {
@@ -305,9 +305,9 @@ void echoclient_test(void* args)
                 ret = SSL_read(ssl, reply, sizeof(reply)-1);
                 if (ret <= 0) {
                     err = SSL_get_error(ssl, 0);
-                #ifdef WOLFSSL_ASYNC_CRYPT
+                #ifdef CI_ASYNC_CRYPT
                     if (err == WC_PENDING_E) {
-                        ret = wolfSSL_AsyncPoll(ssl, WOLF_POLL_FLAG_CHECK_HW);
+                        ret = cI_AsyncPoll(ssl, WOLF_POLL_FLAG_CHECK_HW);
                         if (ret < 0) break;
                     }
                 #endif
@@ -319,8 +319,8 @@ void echoclient_test(void* args)
                 LIBCALL_CHECK_RET(fflush(fout));
                 sendSz -= ret;
             }
-#ifdef WOLFSSL_DTLS
-            else if (wolfSSL_dtls(ssl) && err == DECRYPT_ERROR) {
+#ifdef CI_DTLS
+            else if (cI_dtls(ssl) && err == DECRYPT_ERROR) {
                 /* This condition is OK. The packet should be dropped
                  * silently when there is a decrypt or MAC error on
                  * a DTLS record. */
@@ -336,7 +336,7 @@ void echoclient_test(void* args)
     }
 
 
-#ifdef WOLFSSL_DTLS
+#ifdef CI_DTLS
     strncpy(msg, "break", 6);
     sendSz = (int)strlen(msg);
     /* try to tell server done */
@@ -345,9 +345,9 @@ void echoclient_test(void* args)
         ret = SSL_write(ssl, msg, sendSz);
         if (ret <= 0) {
             err = SSL_get_error(ssl, 0);
-        #ifdef WOLFSSL_ASYNC_CRYPT
+        #ifdef CI_ASYNC_CRYPT
             if (err == WC_PENDING_E) {
-                ret = wolfSSL_AsyncPoll(ssl, WOLF_POLL_FLAG_CHECK_HW);
+                ret = cI_AsyncPoll(ssl, WOLF_POLL_FLAG_CHECK_HW);
                 if (ret < 0) break;
             }
         #endif
@@ -360,12 +360,12 @@ void echoclient_test(void* args)
     SSL_free(ssl);
     SSL_CTX_free(ctx);
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     wolfAsync_DevClose(&devId);
 #endif
 
     LIBCALL_CHECK_RET(fflush(fout));
-#ifndef WOLFSSL_MDK_SHELL
+#ifndef CI_MDK_SHELL
     if (inCreated)  fclose(fin);
     if (outCreated) fclose(fout);
 #endif
@@ -374,7 +374,7 @@ void echoclient_test(void* args)
     ((func_args*)args)->return_code = 0;
 }
 
-#endif /* !NO_WOLFSSL_CLIENT */
+#endif /* !NO_CI_CLIENT */
 
 /* so overall tests can pull in test function */
 #ifndef NO_MAIN_DRIVER
@@ -394,18 +394,18 @@ void echoclient_test(void* args)
         args.argv = argv;
         args.return_code = 0;
 
-        wolfSSL_Init();
-#if defined(DEBUG_WOLFSSL) && !defined(WOLFSSL_MDK_SHELL)
-        wolfSSL_Debugging_ON();
+        cI_Init();
+#if defined(DEBUG_CI) && !defined(CI_MDK_SHELL)
+        cI_Debugging_ON();
 #endif
-#ifndef WOLFSSL_TIRTOS
+#ifndef CI_TIRTOS
         ChangeToWolfRoot();
 #endif
-#ifndef NO_WOLFSSL_CLIENT
+#ifndef NO_CI_CLIENT
         echoclient_test(&args);
 #endif
 
-        wolfSSL_Cleanup();
+        cI_Cleanup();
 
 #ifdef HAVE_WNR
         if (wc_FreeNetRandom() < 0)

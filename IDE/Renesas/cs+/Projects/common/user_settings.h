@@ -1,15 +1,15 @@
 /* user_settings.h
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -25,13 +25,13 @@
 #define NO_DEV_RANDOM
 #define USE_CERT_BUFFERS_2048
 #define SIZEOF_LONG_LONG 8
-#define NO_WOLFSSL_DIR 
-#define WOLFSSL_NO_CURRDIR
-#define WOLFSSL_LOG_PRINTF
-#define NO_WOLFSSL_STUB
+#define NO_CI_DIR 
+#define CI_NO_CURRDIR
+#define CI_LOG_PRINTF
+#define NO_CI_STUB
 #define NO_DYNAMIC_ARRAY       /* for compilers not allowed dynamic size array */ 
-#define WOLFSSL_SMALL_STACK
-#define WOLFSSL_DH_CONST
+#define CI_SMALL_STACK
+#define CI_DH_CONST
 
 #define TFM_TIMING_RESISTANT
 #define ECC_TIMING_RESISTANT
@@ -40,11 +40,11 @@
 #define HAVE_TLS_EXTENSIONS
 #define HAVE_SUPPORTED_CURVES
 
-#define WOLFSSL_USER_IO
+#define CI_USER_IO
 
-//#define WOLFSSL_USER_KEYFILES /* To be defined key and cert files in user_settings.h  */
-//#define WOLFSSL_NO_ABORT      /* No abort during the test except exception occurred */
-//#define DEBUG_WOLFSSL
+//#define CI_USER_KEYFILES /* To be defined key and cert files in user_settings.h  */
+//#define CI_NO_ABORT      /* No abort during the test except exception occurred */
+//#define DEBUG_CI
 
 #define OPENSSL_EXTRA
 
@@ -53,18 +53,18 @@
 #define USE_WOLF_SUSECONDS_T
 #define USE_WOLF_TIMEVAL_T
 
-#define WOLFSSL_USER_CURRTIME /* for benchmark */
+#define CI_USER_CURRTIME /* for benchmark */
 
-#define WOLFSSL_GENSEED_FORTEST /* Wardning: define your own seed gen */
+#define CI_GENSEED_FORTEST /* Wardning: define your own seed gen */
 
 #define SINGLE_THREADED  /* or define RTOS  option */
-/*#define WOLFSSL_CMSIS_RTOS */
+/*#define CI_CMSIS_RTOS */
 
 /* #define NO_DH */
 #define NO_RC4
 #define HAVE_AESGCM
-#define WOLFSSL_SHA512
-#define WOLFSSL_SHA384
+#define CI_SHA512
+#define CI_SHA384
 #define HAVE_ECC
 #define HAVE_CURVE25519
 #define CURVE25519_SMALL

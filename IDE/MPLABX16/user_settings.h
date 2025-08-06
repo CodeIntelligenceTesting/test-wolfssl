@@ -1,7 +1,7 @@
-/* Example custom user settings for wolfSSL */
+/* Example custom user settings for cI */
 
-#ifndef WOLFSSL_USER_SETTINGS_H
-#define WOLFSSL_USER_SETTINGS_H
+#ifndef CI_USER_SETTINGS_H
+#define CI_USER_SETTINGS_H
 
 #ifdef __cplusplus
 extern "C" {
@@ -10,35 +10,35 @@ extern "C" {
 /* ------------------------------------------------------------------------- */
 /* Platform */
 /* ------------------------------------------------------------------------- */
-#undef  WOLFSSL_GENERAL_ALIGNMENT
-#define WOLFSSL_GENERAL_ALIGNMENT   4
+#undef  CI_GENERAL_ALIGNMENT
+#define CI_GENERAL_ALIGNMENT   4
 
 #undef  SINGLE_THREADED
 #define SINGLE_THREADED
 
-#undef  WOLFSSL_SMALL_STACK
-#define WOLFSSL_SMALL_STACK
+#undef  CI_SMALL_STACK
+#define CI_SMALL_STACK
 
 #define MICROCHIP_PIC24
 
 /* Define for older versions of xc16 */
 #if 0
-    #define WOLFSSL_HAVE_MIN
-    #define WOLFSSL_HAVE_MAX
+    #define CI_HAVE_MIN
+    #define CI_HAVE_MAX
 #endif
 
 #ifdef MICROCHIP_PIC24
     #define SIZEOF_LONG_LONG 8
     #define SIZEOF_LONG 4
     #define SINGLE_THREADED
-    #define WOLFSSL_USER_IO
+    #define CI_USER_IO
     #define NO_WRITEV
     #define NO_DEV_RANDOM
     #define NO_FILESYSTEM
     #define BENCH_EMBEDDED
     #define WC_16BIT_CPU
     #define WORD64_AVAILABLE
-    #define WOLFSSL_GENSEED_FORTEST
+    #define CI_GENSEED_FORTEST
 #endif
 
 /* ------------------------------------------------------------------------- */
@@ -51,9 +51,9 @@ extern "C" {
     #undef  FP_MAX_BITS
     #define FP_MAX_BITS     2048
 #else
-    #define WOLFSSL_SP_MATH 
-    #define WOLFSSL_SP_SMALL
-    #define WOLFSSL_SP_MATH_ALL
+    #define CI_SP_MATH 
+    #define CI_SP_SMALL
+    #define CI_SP_MATH_ALL
     #define SP_INT_BITS 256
 #endif
 
@@ -160,8 +160,8 @@ extern "C" {
  /* #undef  HAVE_AESCCM
     #define HAVE_AESCCM */
 
- /* #undef  WOLFSSL_AES_DIRECT
-    #define WOLFSSL_AES_DIRECT */
+ /* #undef  CI_AES_DIRECT
+    #define CI_AES_DIRECT */
     
     #undef  NO_AES_CBC
     #define NO_AES_CBC
@@ -172,8 +172,8 @@ extern "C" {
 /* DES3 */
 #undef NO_DES3
 #if 0
-    #undef  WOLFSSL_DES_ECB
-    #define WOLFSSL_DES_ECB
+    #undef  CI_DES_ECB
+    #define CI_DES_ECB
 #else
     #define NO_DES3
 #endif
@@ -225,14 +225,14 @@ extern "C" {
 #endif
 
 /* Sha512 */
-#undef WOLFSSL_SHA512
+#undef CI_SHA512
 #if 0
-    #define WOLFSSL_SHA512
+    #define CI_SHA512
 
     /* Sha384 */
-    #undef  WOLFSSL_SHA384
+    #undef  CI_SHA384
     #if 0
-        #define WOLFSSL_SHA384
+        #define CI_SHA384
     #endif
 
     /* over twice as small, but 50% slower */
@@ -263,7 +263,7 @@ extern "C" {
 #if 0
     /* Override Current Time */
     /* Allows custom "custom_time()" function to be used for benchmark */
-    #define WOLFSSL_USER_CURRTIME
+    #define CI_USER_CURRTIME
     #define USER_TICKS
     extern unsigned long custom_time(unsigned long* timer);
     #define XTIME custom_time
@@ -276,30 +276,30 @@ extern "C" {
 /* ------------------------------------------------------------------------- */
 /* Debugging */
 /* ------------------------------------------------------------------------- */
-#undef  DEBUG_WOLFSSL
+#undef  DEBUG_CI
 
 #if 0
-    #define DEBUG_WOLFSSL
-    #define WOLFSSL_DEBUG_TLS
+    #define DEBUG_CI
+    #define CI_DEBUG_TLS
     /* Use this to measure / print heap usage */
-        #undef  USE_WOLFSSL_MEMORY
-        #define USE_WOLFSSL_MEMORY
-        #undef  WOLFSSL_TRACK_MEMORY
-        #define WOLFSSL_TRACK_MEMORY
+        #undef  USE_CI_MEMORY
+        #define USE_CI_MEMORY
+        #undef  CI_TRACK_MEMORY
+        #define CI_TRACK_MEMORY
 #else
-    #undef  NO_WOLFSSL_MEMORY
-    #define NO_WOLFSSL_MEMORY
+    #undef  NO_CI_MEMORY
+    #define NO_CI_MEMORY
 #endif
 
 /* ------------------------------------------------------------------------- */
 /* Misc */
 /* ------------------------------------------------------------------------- */
-#define WOLFSSL_ASN_TEMPLATE
+#define CI_ASN_TEMPLATE
 #define NO_ERROR_STRINGS
 #define NO_LARGE_HASH_TEST
 #define NO_PKCS12
 #define NO_PKCS8
-#define WOLFSSL_NO_PEM
+#define CI_NO_PEM
 
     
 /* ------------------------------------------------------------------------- */
@@ -311,8 +311,8 @@ extern "C" {
 #undef  HAVE_COMP_KEY
 #define HAVE_COMP_KEY
 
-#undef  WOLFSSL_TLS13
-#define WOLFSSL_TLS13
+#undef  CI_TLS13
+#define CI_TLS13
 
 #undef  HAVE_HKDF
 #define HAVE_HKDF
@@ -325,8 +325,8 @@ extern "C" {
 #define HAVE_SUPPORTED_CURVES
 #endif
 
-#undef  WOLFSSL_BASE64_ENCODE
-#define WOLFSSL_BASE64_ENCODE
+#undef  CI_BASE64_ENCODE
+#define CI_BASE64_ENCODE
 
 /* TLS Session Cache */
 #if 0
@@ -339,11 +339,11 @@ extern "C" {
 /* ------------------------------------------------------------------------- */
 /* Disable Features */
 /* ------------------------------------------------------------------------- */
-#undef  NO_WOLFSSL_SERVER
-//#define NO_WOLFSSL_SERVER
+#undef  NO_CI_SERVER
+//#define NO_CI_SERVER
 
-#undef  NO_WOLFSSL_CLIENT
-#define NO_WOLFSSL_CLIENT
+#undef  NO_CI_CLIENT
+#define NO_CI_CLIENT
 
 #undef  NO_CRYPT_TEST
 //#define NO_CRYPT_TEST
@@ -384,12 +384,12 @@ extern "C" {
 #undef  NO_OLD_TLS
 #define NO_OLD_TLS
 
-#undef  WOLFSSL_NO_TLS12
-#define WOLFSSL_NO_TLS12
+#undef  CI_NO_TLS12
+#define CI_NO_TLS12
 
 #undef  NO_PSK
 //#define NO_PSK
-#define WOLFSSL_STATIC_PSK
+#define CI_STATIC_PSK
 
 #undef  NO_MD4
 #define NO_MD4
@@ -411,4 +411,4 @@ extern "C" {
 }
 #endif
 
-#endif /* WOLFSSL_USER_SETTINGS_H */
+#endif /* CI_USER_SETTINGS_H */

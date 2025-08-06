@@ -1,15 +1,15 @@
 /* util.h
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -22,23 +22,23 @@
 #ifndef _UTIL_H_
 #define _UTIL_H_
 #include "common/user_settings.h"
-#include <wolfssl/ssl.h>
+#include <ci/ssl.h>
 #include "FreeRTOS_IP.h"
 #include <stdio.h>
 
-static void util_Cleanup(xSocket_t xSock, WOLFSSL_CTX *ctx, WOLFSSL *ssl) {
-    printf("Cleaning up socket and wolfSSL objects.\n");
+static void util_Cleanup(xSocket_t xSock, CI_CTX *ctx, CI *ssl) {
+    printf("Cleaning up socket and cI objects.\n");
     if (xSock != NULL)
         FreeRTOS_closesocket(xSock);
     if (ssl != NULL)
-        wolfSSL_free(ssl);
+        cI_free(ssl);
     if (ctx != NULL)
-        wolfSSL_CTX_free(ctx);
-    wolfSSL_Cleanup();
+        cI_CTX_free(ctx);
+    cI_Cleanup();
 }
 
-static inline void util_inf_loop(xSocket_t xClientSocket, WOLFSSL_CTX *ctx,
-        WOLFSSL *ssl) {
+static inline void util_inf_loop(xSocket_t xClientSocket, CI_CTX *ctx,
+        CI *ssl) {
     util_Cleanup(xClientSocket, ctx, ssl);
     printf("Reached infinite loop.\n");
     while (1)

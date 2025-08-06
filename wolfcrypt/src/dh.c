@@ -1,15 +1,15 @@
 /* dh.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,7 +24,7 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #ifndef NO_DH
 
@@ -40,18 +40,18 @@
     #endif
 #endif
 
-#include <wolfssl/wolfcrypt/dh.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/dh.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
 
-#ifdef WOLFSSL_HAVE_SP_DH
-#include <wolfssl/wolfcrypt/sp.h>
+#ifdef CI_HAVE_SP_DH
+#include <ci/wolfcrypt/sp.h>
 #endif
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
@@ -64,7 +64,7 @@
     }
 #endif
 
-#if defined(WOLFSSL_LINUXKM) && !defined(WOLFSSL_SP_ASM)
+#if defined(CI_LINUXKM) && !defined(CI_SP_ASM)
     /* force off unneeded vector register save/restore. */
     #undef SAVE_VECTOR_REGISTERS
     #define SAVE_VECTOR_REGISTERS(...) WC_DO_NOTHING
@@ -75,16 +75,16 @@
 /*
 Possible DH enable options:
  * NO_RSA:              Overall control of DH                 default: on (not defined)
- * WOLFSSL_OLD_PRIME_CHECK: Disables the new prime number check. It does not
+ * CI_OLD_PRIME_CHECK: Disables the new prime number check. It does not
                         directly effect this file, but it does speed up DH
                         removing the testing. It is not recommended to
                         disable the prime checking.           default: off
- * WOLFSSL_VALIDATE_DH_KEYGEN: Enable DH key gen consistency checking
+ * CI_VALIDATE_DH_KEYGEN: Enable DH key gen consistency checking
  *                             (on for FIPS 140-3 or later)   default: off
 */
 
 
-#if !defined(USER_MATH_LIB) && !defined(WOLFSSL_DH_CONST)
+#if !defined(USER_MATH_LIB) && !defined(CI_DH_CONST)
     #include <math.h>
     #define XPOW(x,y) pow((x),(y))
     #define XLOG(x)   log((x))
@@ -958,16 +958,16 @@ int wc_InitDhKey_ex(DhKey* key, void* heap, int devId)
     key->heap = heap; /* for XMALLOC/XFREE in future */
     key->trustedGroup = 0;
 
-#ifdef WOLFSSL_DH_EXTRA
+#ifdef CI_DH_EXTRA
     if (mp_init_multi(&key->p, &key->g, &key->q, &key->pub, &key->priv, NULL) != MP_OKAY)
 #else
     if (mp_init_multi(&key->p, &key->g, &key->q, NULL, NULL, NULL) != MP_OKAY)
 #endif
         return MEMORY_E;
 
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_DH)
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_DH)
     /* handle as async */
-    ret = wolfAsync_DevCtxInit(&key->asyncDev, WOLFSSL_ASYNC_MARKER_DH,
+    ret = wolfAsync_DevCtxInit(&key->asyncDev, CI_ASYNC_MARKER_DH,
         key->heap, devId);
 #else
     (void)devId;
@@ -975,7 +975,7 @@ int wc_InitDhKey_ex(DhKey* key, void* heap, int devId)
 
     key->trustedGroup = 0;
 
-#ifdef WOLFSSL_KCAPI_DH
+#ifdef CI_KCAPI_DH
     key->handle = NULL;
 #endif
 
@@ -994,15 +994,15 @@ int wc_FreeDhKey(DhKey* key)
         mp_clear(&key->p);
         mp_clear(&key->g);
         mp_clear(&key->q);
-    #ifdef WOLFSSL_DH_EXTRA
+    #ifdef CI_DH_EXTRA
         mp_clear(&key->pub);
         mp_forcezero(&key->priv);
     #endif
 
-    #if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_DH)
-        wolfAsync_DevCtxFree(&key->asyncDev, WOLFSSL_ASYNC_MARKER_DH);
+    #if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_DH)
+        wolfAsync_DevCtxFree(&key->asyncDev, CI_ASYNC_MARKER_DH);
     #endif
-    #ifdef WOLFSSL_KCAPI_DH
+    #ifdef CI_KCAPI_DH
         KcapiDh_Free(key);
     #endif
     }
@@ -1012,16 +1012,16 @@ int wc_FreeDhKey(DhKey* key)
 
 static int _ffc_validate_public_key(DhKey* key, const byte* pub, word32 pubSz,
        const byte* prime, word32 primeSz, int partial);
-#if FIPS_VERSION_GE(5,0) || defined(WOLFSSL_VALIDATE_DH_KEYGEN)
+#if FIPS_VERSION_GE(5,0) || defined(CI_VALIDATE_DH_KEYGEN)
 static int _ffc_pairwise_consistency_test(DhKey* key,
         const byte* pub, word32 pubSz, const byte* priv, word32 privSz);
 #endif
 
-#ifndef WOLFSSL_KCAPI_DH
+#ifndef CI_KCAPI_DH
 
 #ifndef WC_NO_RNG
 /* if defined to not use floating point values do not compile in */
-#ifndef WOLFSSL_DH_CONST
+#ifndef CI_DH_CONST
     static word32 DiscreteLogWorkFactor(word32 n)
     {
         /* assuming discrete log takes about the same time as factoring */
@@ -1031,15 +1031,15 @@ static int _ffc_pairwise_consistency_test(DhKey* key,
             return (word32)(2.4 * XPOW((double)n, 1.0/3.0) *
                     XPOW(XLOG((double)n), 2.0/3.0) - 5);
     }
-#endif /* WOLFSSL_DH_CONST*/
+#endif /* CI_DH_CONST*/
 
 
 /* if not using fixed points use DiscreteLogWorkFactor function for unusual size
    otherwise round up on size needed */
-#ifndef WOLFSSL_DH_CONST
-    #define WOLFSSL_DH_ROUND(x) WC_DO_NOTHING
+#ifndef CI_DH_CONST
+    #define CI_DH_ROUND(x) WC_DO_NOTHING
 #else
-    #define WOLFSSL_DH_ROUND(x) \
+    #define CI_DH_ROUND(x) \
         do {                    \
             if (x % 128) {      \
                 x &= 0xffffff80;\
@@ -1050,7 +1050,7 @@ static int _ffc_pairwise_consistency_test(DhKey* key,
 #endif
 
 
-#ifndef WOLFSSL_NO_DH186
+#ifndef CI_NO_DH186
 /* validate that (L,N) match allowed sizes from SP 800-56A, Section 5.5.1.1.
  * modLen - represents L, the size of p in bits
  * divLen - represents N, the size of q in bits
@@ -1094,19 +1094,19 @@ static int GeneratePrivateDh186(DhKey* key, WC_RNG* rng, byte* priv,
 {
     word32 qSz, pSz, cSz;
     int err;
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_NO_MALLOC)
     mp_int* tmpQ = NULL;
     mp_int* tmpX = NULL;
     byte* cBuf = NULL;
 #else
     mp_int tmpQ[1], tmpX[1];
-    byte cBuf[DH_MAX_SIZE + 64 / WOLFSSL_BIT_SIZE];
+    byte cBuf[DH_MAX_SIZE + 64 / CI_BIT_SIZE];
 #endif
 
     /* Parameters validated in calling functions. */
 
     if (mp_iszero(&key->q) == MP_YES) {
-        WOLFSSL_MSG("DH q parameter needed for FIPS 186-4 key generation");
+        CI_MSG("DH q parameter needed for FIPS 186-4 key generation");
         return BAD_FUNC_ARG;
     }
 
@@ -1116,14 +1116,14 @@ static int GeneratePrivateDh186(DhKey* key, WC_RNG* rng, byte* priv,
     /* verify (L,N) pair bit lengths */
     /* Trusted primes don't need to be checked. */
     if (!key->trustedGroup &&
-            CheckDhLN(pSz * WOLFSSL_BIT_SIZE, qSz * WOLFSSL_BIT_SIZE) != 0) {
-        WOLFSSL_MSG("DH param sizes do not match SP 800-56A requirements");
+            CheckDhLN(pSz * CI_BIT_SIZE, qSz * CI_BIT_SIZE) != 0) {
+        CI_MSG("DH param sizes do not match SP 800-56A requirements");
         return BAD_FUNC_ARG;
     }
 
     /* generate extra 64 bits so that bias from mod function is negligible */
-    cSz = *privSz + (64 / WOLFSSL_BIT_SIZE);
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_NO_MALLOC)
+    cSz = *privSz + (64 / CI_BIT_SIZE);
+#if defined(CI_SMALL_STACK) && !defined(CI_NO_MALLOC)
     cBuf = (byte*)XMALLOC(cSz, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
     if (cBuf == NULL) {
         return MEMORY_E;
@@ -1144,7 +1144,7 @@ static int GeneratePrivateDh186(DhKey* key, WC_RNG* rng, byte* priv,
 
     if ((err = mp_init_multi(tmpX, tmpQ, NULL, NULL, NULL, NULL))
                    != MP_OKAY) {
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_NO_MALLOC)
         XFREE(cBuf, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(tmpQ, key->heap, DYNAMIC_TYPE_DH);
         XFREE(tmpX, key->heap, DYNAMIC_TYPE_DH);
@@ -1152,7 +1152,7 @@ static int GeneratePrivateDh186(DhKey* key, WC_RNG* rng, byte* priv,
         return err;
     }
 
-#ifdef WOLFSSL_CHECK_MEM_ZERO
+#ifdef CI_CHECK_MEM_ZERO
     wc_MemZero_Add("GeneratePrivateDh186 cBuf", cBuf, cSz); /* cppcheck-suppress uninitvar */
     mp_memzero_add("GeneratePrivateDh186 tmpX", tmpX);
 #endif
@@ -1166,7 +1166,7 @@ static int GeneratePrivateDh186(DhKey* key, WC_RNG* rng, byte* priv,
         if (err != MP_OKAY) {
             mp_clear(tmpX);
             mp_clear(tmpQ);
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_NO_MALLOC)
             XFREE(cBuf, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
             XFREE(tmpQ, key->heap, DYNAMIC_TYPE_DH);
             XFREE(tmpX, key->heap, DYNAMIC_TYPE_DH);
@@ -1176,9 +1176,9 @@ static int GeneratePrivateDh186(DhKey* key, WC_RNG* rng, byte* priv,
     } while (mp_cmp_d(tmpX, 1) != MP_GT);
 
     ForceZero(cBuf, cSz);
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_NO_MALLOC)
     XFREE(cBuf, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
-#elif defined(WOLFSSL_CHECK_MEM_ZERO)
+#elif defined(CI_CHECK_MEM_ZERO)
     wc_MemZero_Check(cBuf, cSz);
 #endif
 
@@ -1207,7 +1207,7 @@ static int GeneratePrivateDh186(DhKey* key, WC_RNG* rng, byte* priv,
     if (err == MP_OKAY) {
         pSz = (word32)mp_unsigned_bin_size(tmpX);
         if (pSz > *privSz) {
-            WOLFSSL_MSG("DH private key output buffer too small");
+            CI_MSG("DH private key output buffer too small");
             err = BAD_FUNC_ARG;
         } else {
             *privSz = pSz;
@@ -1217,16 +1217,16 @@ static int GeneratePrivateDh186(DhKey* key, WC_RNG* rng, byte* priv,
 
     mp_forcezero(tmpX);
     mp_clear(tmpQ);
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_NO_MALLOC)
     XFREE(tmpQ, key->heap, DYNAMIC_TYPE_DH);
     XFREE(tmpX, key->heap, DYNAMIC_TYPE_DH);
-#elif defined(WOLFSSL_CHECK_MEM_ZERO)
+#elif defined(CI_CHECK_MEM_ZERO)
     mp_memzero_check(tmpX);
 #endif
 
     return err;
 }
-#endif /* WOLFSSL_NO_DH186 */
+#endif /* CI_NO_DH186 */
 #endif /* !WC_NO_RNG */
 
 static int GeneratePrivateDh(DhKey* key, WC_RNG* rng, byte* priv,
@@ -1240,7 +1240,7 @@ static int GeneratePrivateDh(DhKey* key, WC_RNG* rng, byte* priv,
         ret = MP_VAL;
     }
     else
-#ifndef WOLFSSL_NO_DH186
+#ifndef CI_NO_DH186
     if (mp_iszero(&key->q) == MP_NO) {
 
         /* q param available, use NIST SP 800-56Ar3, "5.6.1.1.3 Key Pair
@@ -1255,11 +1255,11 @@ static int GeneratePrivateDh(DhKey* key, WC_RNG* rng, byte* priv,
         sz = (word32)mp_unsigned_bin_size(&key->p);
 
         /* Table of predetermined values from the operation
-           2 * DiscreteLogWorkFactor(sz * WOLFSSL_BIT_SIZE) /
-           WOLFSSL_BIT_SIZE + 1
+           2 * DiscreteLogWorkFactor(sz * CI_BIT_SIZE) /
+           CI_BIT_SIZE + 1
            Sizes in table checked against RFC 3526
          */
-        WOLFSSL_DH_ROUND(sz); /* if using fixed points only, then round up */
+        CI_DH_ROUND(sz); /* if using fixed points only, then round up */
         switch (sz) {
             case 128:  sz = 21; break;
             case 256:  sz = 29; break;
@@ -1270,10 +1270,10 @@ static int GeneratePrivateDh(DhKey* key, WC_RNG* rng, byte* priv,
             case 896:  sz = 49; break;
             case 1024: sz = 52; break;
             default:
-            #ifndef WOLFSSL_DH_CONST
+            #ifndef CI_DH_CONST
                 /* if using floating points and size of p is not in table */
-                sz = min(sz, 2 * DiscreteLogWorkFactor(sz * WOLFSSL_BIT_SIZE) /
-                                           WOLFSSL_BIT_SIZE + 1);
+                sz = min(sz, 2 * DiscreteLogWorkFactor(sz * CI_BIT_SIZE) /
+                                           CI_BIT_SIZE + 1);
                 break;
             #else
                 return BAD_FUNC_ARG;
@@ -1307,8 +1307,8 @@ static int GeneratePublicDh(DhKey* key, byte* priv, word32 privSz,
     byte* pub, word32* pubSz)
 {
     int ret = 0;
-#ifndef WOLFSSL_SP_MATH
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_NO_MALLOC)
+#ifndef CI_SP_MATH
+#if defined(CI_SMALL_STACK) && !defined(CI_NO_MALLOC)
     mp_int* x;
     mp_int* y;
 #else
@@ -1321,23 +1321,23 @@ static int GeneratePublicDh(DhKey* key, byte* priv, word32 privSz,
         return WC_KEY_SIZE_E;
     }
 
-#ifdef WOLFSSL_HAVE_SP_DH
-#ifndef WOLFSSL_SP_NO_2048
+#ifdef CI_HAVE_SP_DH
+#ifndef CI_SP_NO_2048
     if (mp_count_bits(&key->p) == 2048)
         return sp_DhExp_2048(&key->g, priv, privSz, &key->p, pub, pubSz);
 #endif
-#ifndef WOLFSSL_SP_NO_3072
+#ifndef CI_SP_NO_3072
     if (mp_count_bits(&key->p) == 3072)
         return sp_DhExp_3072(&key->g, priv, privSz, &key->p, pub, pubSz);
 #endif
-#ifdef WOLFSSL_SP_4096
+#ifdef CI_SP_4096
     if (mp_count_bits(&key->p) == 4096)
         return sp_DhExp_4096(&key->g, priv, privSz, &key->p, pub, pubSz);
 #endif
 #endif
 
-#if !defined(WOLFSSL_SP_MATH)
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_NO_MALLOC)
+#if !defined(CI_SP_MATH)
+#if defined(CI_SMALL_STACK) && !defined(CI_NO_MALLOC)
     x = (mp_int*)XMALLOC(sizeof(mp_int), key->heap, DYNAMIC_TYPE_DH);
     if (x == NULL)
         return MEMORY_E;
@@ -1348,7 +1348,7 @@ static int GeneratePublicDh(DhKey* key, byte* priv, word32 privSz,
     }
 #endif
     if (mp_init_multi(x, y, 0, 0, 0, 0) != MP_OKAY) {
-    #if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_NO_MALLOC)
+    #if defined(CI_SMALL_STACK) && !defined(CI_NO_MALLOC)
         XFREE(y, key->heap, DYNAMIC_TYPE_DH);
         XFREE(x, key->heap, DYNAMIC_TYPE_DH);
     #endif
@@ -1369,7 +1369,7 @@ static int GeneratePublicDh(DhKey* key, byte* priv, word32 privSz,
 
     mp_clear(y);
     mp_forcezero(x);
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_NO_MALLOC)
     XFREE(y, key->heap, DYNAMIC_TYPE_DH);
     XFREE(x, key->heap, DYNAMIC_TYPE_DH);
 #endif
@@ -1396,21 +1396,21 @@ static int wc_DhGenerateKeyPair_Sync(DhKey* key, WC_RNG* rng,
 
     if (ret == 0)
         ret = GeneratePublicDh(key, priv, *privSz, pub, pubSz);
-#if FIPS_VERSION_GE(5,0) || defined(WOLFSSL_VALIDATE_DH_KEYGEN)
+#if FIPS_VERSION_GE(5,0) || defined(CI_VALIDATE_DH_KEYGEN)
     if (ret == 0)
         ret = _ffc_validate_public_key(key, pub, *pubSz, NULL, 0, 0);
     if (ret == 0)
         ret = _ffc_pairwise_consistency_test(key, pub, *pubSz, priv, *privSz);
-#endif /* FIPS V5 or later || WOLFSSL_VALIDATE_DH_KEYGEN */
+#endif /* FIPS V5 or later || CI_VALIDATE_DH_KEYGEN */
 
 
     RESTORE_VECTOR_REGISTERS();
 
     return ret;
 }
-#endif /* !WOLFSSL_KCAPI_DH */
+#endif /* !CI_KCAPI_DH */
 
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_DH)
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_DH)
 static int wc_DhGenerateKeyPair_Async(DhKey* key, WC_RNG* rng,
     byte* priv, word32* privSz, byte* pub, word32* pubSz)
 {
@@ -1449,7 +1449,7 @@ static int wc_DhGenerateKeyPair_Async(DhKey* key, WC_RNG* rng,
 #elif defined(HAVE_CAVIUM)
     /* TODO: Not implemented - use software for now */
 
-#elif defined(WOLFSSL_ASYNC_CRYPT_SW)
+#elif defined(CI_ASYNC_CRYPT_SW)
     if (wc_AsyncSwInit(&key->asyncDev, ASYNC_SW_DH_GEN)) {
         WC_ASYNC_SW* sw = &key->asyncDev.sw;
         sw->dhGen.key = key;
@@ -1467,7 +1467,7 @@ static int wc_DhGenerateKeyPair_Async(DhKey* key, WC_RNG* rng,
 
     return ret;
 }
-#endif /* WOLFSSL_ASYNC_CRYPT && WC_ASYNC_ENABLE_DH */
+#endif /* CI_ASYNC_CRYPT && WC_ASYNC_ENABLE_DH */
 
 
 /* Check DH Public Key for invalid numbers, optionally allowing
@@ -1488,7 +1488,7 @@ static int _ffc_validate_public_key(DhKey* key, const byte* pub, word32 pubSz,
        const byte* prime, word32 primeSz, int partial)
 {
     int ret = 0;
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_NO_MALLOC)
     mp_int* y = NULL;
     mp_int* p = NULL;
     mp_int* q = NULL;
@@ -1502,7 +1502,7 @@ static int _ffc_validate_public_key(DhKey* key, const byte* pub, word32 pubSz,
         return BAD_FUNC_ARG;
     }
 
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_NO_MALLOC)
     y = (mp_int*)XMALLOC(sizeof(mp_int), key->heap, DYNAMIC_TYPE_DH);
     if (y == NULL)
         return MEMORY_E;
@@ -1520,7 +1520,7 @@ static int _ffc_validate_public_key(DhKey* key, const byte* pub, word32 pubSz,
 #endif
 
     if (mp_init_multi(y, p, q, NULL, NULL, NULL) != MP_OKAY) {
-    #if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_NO_MALLOC)
+    #if defined(CI_SMALL_STACK) && !defined(CI_NO_MALLOC)
         XFREE(q, key->heap, DYNAMIC_TYPE_DH);
         XFREE(p, key->heap, DYNAMIC_TYPE_DH);
         XFREE(y, key->heap, DYNAMIC_TYPE_DH);
@@ -1571,8 +1571,8 @@ static int _ffc_validate_public_key(DhKey* key, const byte* pub, word32 pubSz,
 
         /* SP 800-56Ar3, section 5.6.2.3.1, process step 2 */
         if (ret == 0 && prime != NULL) {
-#ifdef WOLFSSL_HAVE_SP_DH
-#ifndef WOLFSSL_SP_NO_2048
+#ifdef CI_HAVE_SP_DH
+#ifndef CI_SP_NO_2048
             if (mp_count_bits(&key->p) == 2048) {
                 ret = sp_ModExp_2048(y, q, p, y);
                 if (ret != 0)
@@ -1580,7 +1580,7 @@ static int _ffc_validate_public_key(DhKey* key, const byte* pub, word32 pubSz,
             }
             else
 #endif
-#ifndef WOLFSSL_SP_NO_3072
+#ifndef CI_SP_NO_3072
             if (mp_count_bits(&key->p) == 3072) {
                 ret = sp_ModExp_3072(y, q, p, y);
                 if (ret != 0)
@@ -1588,7 +1588,7 @@ static int _ffc_validate_public_key(DhKey* key, const byte* pub, word32 pubSz,
             }
             else
 #endif
-#ifdef WOLFSSL_SP_4096
+#ifdef CI_SP_4096
             if (mp_count_bits(&key->p) == 4096) {
                 ret = sp_ModExp_4096(y, q, p, y);
                 if (ret != 0)
@@ -1599,7 +1599,7 @@ static int _ffc_validate_public_key(DhKey* key, const byte* pub, word32 pubSz,
 #endif
 
             {
-#if !defined(WOLFSSL_SP_MATH)
+#if !defined(CI_SP_MATH)
                 /* calculate (y^q) mod(p), store back into y */
                 if (mp_exptmod(y, q, p, y) != MP_OKAY)
                     ret = MP_EXPTMOD_E;
@@ -1620,7 +1620,7 @@ static int _ffc_validate_public_key(DhKey* key, const byte* pub, word32 pubSz,
 
     RESTORE_VECTOR_REGISTERS();
 
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_NO_MALLOC)
     XFREE(q, key->heap, DYNAMIC_TYPE_DH);
     XFREE(p, key->heap, DYNAMIC_TYPE_DH);
     XFREE(y, key->heap, DYNAMIC_TYPE_DH);
@@ -1709,7 +1709,7 @@ int wc_DhCheckPrivKey_ex(DhKey* key, const byte* priv, word32 privSz,
                          const byte* prime, word32 primeSz)
 {
     int ret = 0;
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_NO_MALLOC)
     mp_int* x = NULL;
     mp_int* q = NULL;
 #else
@@ -1721,7 +1721,7 @@ int wc_DhCheckPrivKey_ex(DhKey* key, const byte* priv, word32 privSz,
         return BAD_FUNC_ARG;
     }
 
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_NO_MALLOC)
     x = (mp_int*)XMALLOC(sizeof(mp_int), key->heap, DYNAMIC_TYPE_DH);
     if (x == NULL)
         return MEMORY_E;
@@ -1733,7 +1733,7 @@ int wc_DhCheckPrivKey_ex(DhKey* key, const byte* priv, word32 privSz,
 #endif
 
     if (mp_init_multi(x, q, NULL, NULL, NULL, NULL) != MP_OKAY) {
-    #if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_NO_MALLOC)
+    #if defined(CI_SMALL_STACK) && !defined(CI_NO_MALLOC)
         XFREE(q, key->heap, DYNAMIC_TYPE_DH);
         XFREE(x, key->heap, DYNAMIC_TYPE_DH);
     #endif
@@ -1745,7 +1745,7 @@ int wc_DhCheckPrivKey_ex(DhKey* key, const byte* priv, word32 privSz,
     }
 
     if (ret == 0) {
-    #ifdef WOLFSSL_CHECK_MEM_ZERO
+    #ifdef CI_CHECK_MEM_ZERO
         mp_memzero_add("wc_DhCheckPrivKey_ex x", x);
     #endif
         if (prime != NULL) {
@@ -1783,10 +1783,10 @@ int wc_DhCheckPrivKey_ex(DhKey* key, const byte* priv, word32 privSz,
 
     mp_forcezero(x);
     mp_clear(q);
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_NO_MALLOC)
     XFREE(q, key->heap, DYNAMIC_TYPE_DH);
     XFREE(x, key->heap, DYNAMIC_TYPE_DH);
-#elif defined(WOLFSSL_CHECK_MEM_ZERO)
+#elif defined(CI_CHECK_MEM_ZERO)
     mp_memzero_check(x);
 #endif
 
@@ -1814,7 +1814,7 @@ int wc_DhCheckPrivKey(DhKey* key, const byte* priv, word32 privSz)
 static int _ffc_pairwise_consistency_test(DhKey* key,
         const byte* pub, word32 pubSz, const byte* priv, word32 privSz)
 {
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_NO_MALLOC)
     mp_int* publicKey = NULL;
     mp_int* privateKey = NULL;
     mp_int* checkKey = NULL;
@@ -1830,7 +1830,7 @@ static int _ffc_pairwise_consistency_test(DhKey* key,
     if (mp_iseven(&key->p) == MP_YES)
         return MP_VAL;
 
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_NO_MALLOC)
     publicKey = (mp_int*)XMALLOC(sizeof(mp_int), key->heap, DYNAMIC_TYPE_DH);
     if (publicKey == NULL)
         return MEMORY_E;
@@ -1850,7 +1850,7 @@ static int _ffc_pairwise_consistency_test(DhKey* key,
     if (mp_init_multi(publicKey, privateKey, checkKey,
                       NULL, NULL, NULL) != MP_OKAY) {
 
-    #if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_NO_MALLOC)
+    #if defined(CI_SMALL_STACK) && !defined(CI_NO_MALLOC)
         XFREE(privateKey, key->heap, DYNAMIC_TYPE_DH);
         XFREE(publicKey, key->heap, DYNAMIC_TYPE_DH);
         XFREE(checkKey, key->heap, DYNAMIC_TYPE_DH);
@@ -1866,14 +1866,14 @@ static int _ffc_pairwise_consistency_test(DhKey* key,
 
         ret = MP_READ_E;
     }
-#ifdef WOLFSSL_CHECK_MEM_ZERO
+#ifdef CI_CHECK_MEM_ZERO
     mp_memzero_add("_ffc_pairwise_consistency_test privateKey", privateKey);
 #endif
 
     /* Calculate checkKey = g^privateKey mod p */
     if (ret == 0) {
-#ifdef WOLFSSL_HAVE_SP_DH
-#ifndef WOLFSSL_SP_NO_2048
+#ifdef CI_HAVE_SP_DH
+#ifndef CI_SP_NO_2048
         if (mp_count_bits(&key->p) == 2048) {
             ret = sp_ModExp_2048(&key->g, privateKey, &key->p, checkKey);
             if (ret != 0)
@@ -1881,7 +1881,7 @@ static int _ffc_pairwise_consistency_test(DhKey* key,
         }
         else
 #endif
-#ifndef WOLFSSL_SP_NO_3072
+#ifndef CI_SP_NO_3072
         if (mp_count_bits(&key->p) == 3072) {
             ret = sp_ModExp_3072(&key->g, privateKey, &key->p, checkKey);
             if (ret != 0)
@@ -1889,7 +1889,7 @@ static int _ffc_pairwise_consistency_test(DhKey* key,
         }
         else
 #endif
-#ifdef WOLFSSL_SP_4096
+#ifdef CI_SP_4096
         if (mp_count_bits(&key->p) == 4096) {
             ret = sp_ModExp_4096(&key->g, privateKey, &key->p, checkKey);
             if (ret != 0)
@@ -1899,7 +1899,7 @@ static int _ffc_pairwise_consistency_test(DhKey* key,
 #endif
 #endif
         {
-#if !defined(WOLFSSL_SP_MATH)
+#if !defined(CI_SP_MATH)
             if (mp_exptmod(&key->g, privateKey, &key->p, checkKey) != MP_OKAY)
                 ret = MP_EXPTMOD_E;
 #else
@@ -1920,11 +1920,11 @@ static int _ffc_pairwise_consistency_test(DhKey* key,
 
     RESTORE_VECTOR_REGISTERS();
 
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_NO_MALLOC)
     XFREE(checkKey, key->heap, DYNAMIC_TYPE_DH);
     XFREE(privateKey, key->heap, DYNAMIC_TYPE_DH);
     XFREE(publicKey, key->heap, DYNAMIC_TYPE_DH);
-#elif defined(WOLFSSL_CHECK_MEM_ZERO)
+#elif defined(CI_CHECK_MEM_ZERO)
     mp_memzero_check(privateKey);
 #endif
 
@@ -1960,13 +1960,13 @@ int wc_DhGenerateKeyPair(DhKey* key, WC_RNG* rng,
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_KCAPI_DH
+#ifdef CI_KCAPI_DH
     (void)priv;
     (void)privSz;
     ret = KcapiDh_MakeKey(key, pub, pubSz);
 #else
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_DH)
-    if (key->asyncDev.marker == WOLFSSL_ASYNC_MARKER_DH) {
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_DH)
+    if (key->asyncDev.marker == CI_ASYNC_MARKER_DH) {
         ret = wc_DhGenerateKeyPair_Async(key, rng, priv, privSz, pub, pubSz);
     }
     else
@@ -1974,25 +1974,25 @@ int wc_DhGenerateKeyPair(DhKey* key, WC_RNG* rng,
     {
         ret = wc_DhGenerateKeyPair_Sync(key, rng, priv, privSz, pub, pubSz);
     }
-#endif /* WOLFSSL_KCAPI_DH */
+#endif /* CI_KCAPI_DH */
 
     return ret;
 }
 
-#ifndef WOLFSSL_KCAPI_DH
+#ifndef CI_KCAPI_DH
 static int wc_DhAgree_Sync(DhKey* key, byte* agree, word32* agreeSz,
     const byte* priv, word32 privSz, const byte* otherPub, word32 pubSz)
 {
     int ret = 0;
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_NO_MALLOC)
     mp_int* y = NULL;
-#if !defined(WOLFSSL_SP_MATH)
+#if !defined(CI_SP_MATH)
     mp_int* x = NULL;
     mp_int* z = NULL;
 #endif
 #else
     mp_int y[1];
-#if !defined(WOLFSSL_SP_MATH)
+#if !defined(CI_SP_MATH)
     mp_int x[1];
     mp_int z[1];
 #endif
@@ -2001,23 +2001,23 @@ static int wc_DhAgree_Sync(DhKey* key, byte* agree, word32* agreeSz,
     if (mp_iseven(&key->p) == MP_YES) {
         return MP_VAL;
     }
-#ifdef WOLFSSL_VALIDATE_FFC_IMPORT
+#ifdef CI_VALIDATE_FFC_IMPORT
     if (wc_DhCheckPrivKey(key, priv, privSz) != 0) {
-        WOLFSSL_MSG("wc_DhAgree wc_DhCheckPrivKey failed");
+        CI_MSG("wc_DhAgree wc_DhCheckPrivKey failed");
         return DH_CHECK_PRIV_E;
     }
 
     if (wc_DhCheckPubKey(key, otherPub, pubSz) != 0) {
-        WOLFSSL_MSG("wc_DhAgree wc_DhCheckPubKey failed");
+        CI_MSG("wc_DhAgree wc_DhCheckPubKey failed");
         return DH_CHECK_PUB_E;
     }
 #endif
 
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_NO_MALLOC)
     y = (mp_int*)XMALLOC(sizeof(mp_int), key->heap, DYNAMIC_TYPE_DH);
     if (y == NULL)
         return MEMORY_E;
-#if !defined(WOLFSSL_SP_MATH)
+#if !defined(CI_SP_MATH)
     x = (mp_int*)XMALLOC(sizeof(mp_int), key->heap, DYNAMIC_TYPE_DH);
     if (x == NULL) {
         XFREE(y, key->heap, DYNAMIC_TYPE_DH);
@@ -2032,8 +2032,8 @@ static int wc_DhAgree_Sync(DhKey* key, byte* agree, word32* agreeSz,
 #endif
 #endif
 
-#ifdef WOLFSSL_HAVE_SP_DH
-#ifndef WOLFSSL_SP_NO_2048
+#ifdef CI_HAVE_SP_DH
+#ifndef CI_SP_NO_2048
     if (mp_count_bits(&key->p) == 2048) {
         if (mp_init(y) != MP_OKAY)
             return MP_INIT_E;
@@ -2057,8 +2057,8 @@ static int wc_DhAgree_Sync(DhKey* key, byte* agree, word32* agreeSz,
             ret = MP_VAL;
         }
 
-    #if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_NO_MALLOC)
-    #if !defined(WOLFSSL_SP_MATH)
+    #if defined(CI_SMALL_STACK) && !defined(CI_NO_MALLOC)
+    #if !defined(CI_SP_MATH)
         XFREE(z, key->heap, DYNAMIC_TYPE_DH);
         XFREE(x, key->heap, DYNAMIC_TYPE_DH);
     #endif
@@ -2067,7 +2067,7 @@ static int wc_DhAgree_Sync(DhKey* key, byte* agree, word32* agreeSz,
         return ret;
     }
 #endif
-#ifndef WOLFSSL_SP_NO_3072
+#ifndef CI_SP_NO_3072
     if (mp_count_bits(&key->p) == 3072) {
         if (mp_init(y) != MP_OKAY)
             return MP_INIT_E;
@@ -2091,8 +2091,8 @@ static int wc_DhAgree_Sync(DhKey* key, byte* agree, word32* agreeSz,
             ret = MP_VAL;
         }
 
-    #if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_NO_MALLOC)
-    #if !defined(WOLFSSL_SP_MATH)
+    #if defined(CI_SMALL_STACK) && !defined(CI_NO_MALLOC)
+    #if !defined(CI_SP_MATH)
         XFREE(z, key->heap, DYNAMIC_TYPE_DH);
         XFREE(x, key->heap, DYNAMIC_TYPE_DH);
     #endif
@@ -2101,7 +2101,7 @@ static int wc_DhAgree_Sync(DhKey* key, byte* agree, word32* agreeSz,
         return ret;
     }
 #endif
-#ifdef WOLFSSL_SP_4096
+#ifdef CI_SP_4096
     if (mp_count_bits(&key->p) == 4096) {
         if (mp_init(y) != MP_OKAY)
             return MP_INIT_E;
@@ -2125,8 +2125,8 @@ static int wc_DhAgree_Sync(DhKey* key, byte* agree, word32* agreeSz,
             ret = MP_VAL;
         }
 
-    #if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_NO_MALLOC)
-    #if !defined(WOLFSSL_SP_MATH)
+    #if defined(CI_SMALL_STACK) && !defined(CI_NO_MALLOC)
+    #if !defined(CI_SP_MATH)
         XFREE(z, key->heap, DYNAMIC_TYPE_DH);
         XFREE(x, key->heap, DYNAMIC_TYPE_DH);
     #endif
@@ -2137,9 +2137,9 @@ static int wc_DhAgree_Sync(DhKey* key, byte* agree, word32* agreeSz,
 #endif
 #endif
 
-#if !defined(WOLFSSL_SP_MATH)
+#if !defined(CI_SP_MATH)
     if (mp_init_multi(x, y, z, 0, 0, 0) != MP_OKAY) {
-    #if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_NO_MALLOC)
+    #if defined(CI_SMALL_STACK) && !defined(CI_NO_MALLOC)
         XFREE(z, key->heap, DYNAMIC_TYPE_DH);
         XFREE(x, key->heap, DYNAMIC_TYPE_DH);
         XFREE(y, key->heap, DYNAMIC_TYPE_DH);
@@ -2151,7 +2151,7 @@ static int wc_DhAgree_Sync(DhKey* key, byte* agree, word32* agreeSz,
 
     if (mp_read_unsigned_bin(x, priv, privSz) != MP_OKAY)
         ret = MP_READ_E;
-#ifdef WOLFSSL_CHECK_MEM_ZERO
+#ifdef CI_CHECK_MEM_ZERO
     if (ret == 0)
         mp_memzero_add("wc_DhAgree_Sync x", x);
 #endif
@@ -2161,7 +2161,7 @@ static int wc_DhAgree_Sync(DhKey* key, byte* agree, word32* agreeSz,
 
     if (ret == 0 && mp_exptmod(y, x, &key->p, z) != MP_OKAY)
         ret = MP_EXPTMOD_E;
-#ifdef WOLFSSL_CHECK_MEM_ZERO
+#ifdef CI_CHECK_MEM_ZERO
     if (ret == 0)
         mp_memzero_add("wc_DhAgree_Sync z", z);
 #endif
@@ -2186,13 +2186,13 @@ static int wc_DhAgree_Sync(DhKey* key, byte* agree, word32* agreeSz,
     ret = WC_KEY_SIZE_E;
 #endif
 
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_NO_MALLOC)
-#if !defined(WOLFSSL_SP_MATH)
+#if defined(CI_SMALL_STACK) && !defined(CI_NO_MALLOC)
+#if !defined(CI_SP_MATH)
     XFREE(z, key->heap, DYNAMIC_TYPE_DH);
     XFREE(x, key->heap, DYNAMIC_TYPE_DH);
 #endif
     XFREE(y, key->heap, DYNAMIC_TYPE_DH);
-#elif defined(WOLFSSL_CHECK_MEM_ZERO)
+#elif defined(CI_CHECK_MEM_ZERO)
     mp_memzero_check(x);
     mp_memzero_check(z);
 #endif
@@ -2200,7 +2200,7 @@ static int wc_DhAgree_Sync(DhKey* key, byte* agree, word32* agreeSz,
     return ret;
 }
 
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_DH)
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_DH)
 static int wc_DhAgree_Async(DhKey* key, byte* agree, word32* agreeSz,
     const byte* priv, word32 privSz, const byte* otherPub, word32 pubSz)
 {
@@ -2223,7 +2223,7 @@ static int wc_DhAgree_Async(DhKey* key, byte* agree, word32* agreeSz,
 #elif defined(HAVE_CAVIUM)
     /* TODO: Not implemented - use software for now */
 
-#elif defined(WOLFSSL_ASYNC_CRYPT_SW)
+#elif defined(CI_ASYNC_CRYPT_SW)
     if (wc_AsyncSwInit(&key->asyncDev, ASYNC_SW_DH_AGREE)) {
         WC_ASYNC_SW* sw = &key->asyncDev.sw;
         sw->dhAgree.key = key;
@@ -2242,8 +2242,8 @@ static int wc_DhAgree_Async(DhKey* key, byte* agree, word32* agreeSz,
 
     return ret;
 }
-#endif /* WOLFSSL_ASYNC_CRYPT */
-#endif /* !WOLFSSL_KCAPI_DH */
+#endif /* CI_ASYNC_CRYPT */
+#endif /* !CI_KCAPI_DH */
 
 int wc_DhAgree(DhKey* key, byte* agree, word32* agreeSz, const byte* priv,
             word32 privSz, const byte* otherPub, word32 pubSz)
@@ -2255,13 +2255,13 @@ int wc_DhAgree(DhKey* key, byte* agree, word32* agreeSz, const byte* priv,
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_KCAPI_DH
+#ifdef CI_KCAPI_DH
     (void)priv;
     (void)privSz;
     ret = KcapiDh_SharedSecret(key, otherPub, pubSz, agree, agreeSz);
 #else
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_DH)
-    if (key->asyncDev.marker == WOLFSSL_ASYNC_MARKER_DH) {
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_DH)
+    if (key->asyncDev.marker == CI_ASYNC_MARKER_DH) {
         ret = wc_DhAgree_Async(key, agree, agreeSz, priv, privSz, otherPub, pubSz);
     }
     else
@@ -2269,46 +2269,46 @@ int wc_DhAgree(DhKey* key, byte* agree, word32* agreeSz, const byte* priv,
     {
         ret = wc_DhAgree_Sync(key, agree, agreeSz, priv, privSz, otherPub, pubSz);
     }
-#endif /* WOLFSSL_KCAPI_DH */
+#endif /* CI_KCAPI_DH */
 
     return ret;
 }
 
-#ifdef WOLFSSL_DH_EXTRA
-WOLFSSL_LOCAL int wc_DhKeyCopy(DhKey* src, DhKey* dst)
+#ifdef CI_DH_EXTRA
+CI_LOCAL int wc_DhKeyCopy(DhKey* src, DhKey* dst)
 {
     int ret;
 
     if (!src || !dst || src == dst) {
-        WOLFSSL_MSG("Parameters not provided or are the same");
+        CI_MSG("Parameters not provided or are the same");
         return BAD_FUNC_ARG;
     }
 
     if ((ret = mp_copy(&src->p, &dst->p)) != MP_OKAY) {
-        WOLFSSL_MSG("mp_copy error");
+        CI_MSG("mp_copy error");
         return ret;
     }
 
     if ((ret = mp_copy(&src->g, &dst->g)) != MP_OKAY) {
-        WOLFSSL_MSG("mp_copy error");
+        CI_MSG("mp_copy error");
         return ret;
     }
 
     if ((ret = mp_copy(&src->q, &dst->q)) != MP_OKAY) {
-        WOLFSSL_MSG("mp_copy error");
+        CI_MSG("mp_copy error");
         return ret;
     }
 
     if ((ret = mp_copy(&src->pub, &dst->pub)) != MP_OKAY) {
-        WOLFSSL_MSG("mp_copy error");
+        CI_MSG("mp_copy error");
         return ret;
     }
 
     if ((ret = mp_copy(&src->priv, &dst->priv)) != MP_OKAY) {
-        WOLFSSL_MSG("mp_copy error");
+        CI_MSG("mp_copy error");
         return ret;
     }
-#ifdef WOLFSSL_CHECK_MEM_ZERO
+#ifdef CI_CHECK_MEM_ZERO
     mp_memzero_add("wc_DhKeyCopy dst->priv", &dst->priv);
 #endif
 
@@ -2332,7 +2332,7 @@ int wc_DhImportKeyPair(DhKey* key, const byte* priv, word32 privSz,
     havePub  = ( (pub  != NULL) && (pubSz  > 0) );
 
     if (!havePub && !havePriv) {
-        WOLFSSL_MSG("No Public or Private Key to Set");
+        CI_MSG("No Public or Private Key to Set");
         return BAD_FUNC_ARG;
     }
 
@@ -2350,8 +2350,8 @@ int wc_DhImportKeyPair(DhKey* key, const byte* priv, word32 privSz,
             mp_clear(&key->priv);
             havePriv = 0;
         } else {
-            WOLFSSL_MSG("DH Private Key Set");
-        #ifdef WOLFSSL_CHECK_MEM_ZERO
+            CI_MSG("DH Private Key Set");
+        #ifdef CI_CHECK_MEM_ZERO
             mp_memzero_add("wc_DhImportKeyPair key->priv", &key->priv);
         #endif
         }
@@ -2375,7 +2375,7 @@ int wc_DhImportKeyPair(DhKey* key, const byte* priv, word32 privSz,
                 havePriv = 0; /* set to 0 to error out with failed read pub */
             }
         } else {
-            WOLFSSL_MSG("DH Public Key Set");
+            CI_MSG("DH Public Key Set");
         }
     }
 
@@ -2386,7 +2386,7 @@ int wc_DhImportKeyPair(DhKey* key, const byte* priv, word32 privSz,
     return 0;
 }
 
-/* Can be used with WOLFSSL_DH_EXTRA when key is loaded with
+/* Can be used with CI_DH_EXTRA when key is loaded with
     wc_DhKeyDecode or wc_DhImportKeyPair */
 int wc_DhExportKeyPair(DhKey* key, byte* priv, word32* pPrivSz,
     byte* pub, word32* pPubSz)
@@ -2420,7 +2420,7 @@ int wc_DhExportKeyPair(DhKey* key, byte* priv, word32* pPrivSz,
     return ret;
 }
 
-#endif /* WOLFSSL_DH_EXTRA */
+#endif /* CI_DH_EXTRA */
 
 static int _DhSetKey(DhKey* key, const byte* p, word32 pSz, const byte* g,
                    word32 gSz, const byte* q, word32 qSz, int trusted,
@@ -2886,12 +2886,12 @@ int wc_DhCopyNamedKey(int name,
 }
 
 
-#ifdef WOLFSSL_KEY_GEN
+#ifdef CI_KEY_GEN
 
 /* modulus_size in bits */
 int wc_DhGenerateParams(WC_RNG *rng, int modSz, DhKey *dh)
 {
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_NO_MALLOC)
     mp_int *tmp = NULL, *tmp2 = NULL;
 #else
     mp_int tmp[1], tmp2[2];
@@ -2902,7 +2902,7 @@ int wc_DhGenerateParams(WC_RNG *rng, int modSz, DhKey *dh)
             ret = 0;
     unsigned char *buf = NULL;
 
-#if !defined(WOLFSSL_SMALL_STACK) || defined(WOLFSSL_NO_MALLOC)
+#if !defined(CI_SMALL_STACK) || defined(CI_NO_MALLOC)
     XMEMSET(tmp, 0, sizeof(tmp));
     XMEMSET(tmp2, 0, sizeof(tmp2));
 #endif
@@ -2923,7 +2923,7 @@ int wc_DhGenerateParams(WC_RNG *rng, int modSz, DhKey *dh)
                 groupSz = 32;
                 break;
             default:
-        #if !defined(HAVE_FIPS) && defined(WOLFSSL_NO_DH186)
+        #if !defined(HAVE_FIPS) && defined(CI_NO_DH186)
                 /* in non fips mode attempt to match strength of group size with
                  * mod size */
                 if (modSz < 2048)
@@ -2939,10 +2939,10 @@ int wc_DhGenerateParams(WC_RNG *rng, int modSz, DhKey *dh)
 
     if (ret == 0) {
         /* modulus size in bytes */
-        modSz /= WOLFSSL_BIT_SIZE;
+        modSz /= CI_BIT_SIZE;
 
         if ((word32)modSz < groupSz) {
-            WOLFSSL_MSG("DH modSz was too small");
+            CI_MSG("DH modSz was too small");
             ret = BAD_FUNC_ARG;
         }
     }
@@ -2961,7 +2961,7 @@ int wc_DhGenerateParams(WC_RNG *rng, int modSz, DhKey *dh)
     if (ret == 0)
         ret = wc_RNG_GenerateBlock(rng, buf, bufSz);
 
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_NO_MALLOC)
     if (ret == 0) {
         if ((tmp = (mp_int *)XMALLOC(sizeof(*tmp), NULL,
                 DYNAMIC_TYPE_WOLF_BIGINT)) == NULL) {
@@ -3095,7 +3095,7 @@ int wc_DhGenerateParams(WC_RNG *rng, int modSz, DhKey *dh)
         }
     }
 
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_NO_MALLOC)
+#if defined(CI_SMALL_STACK) && !defined(CI_NO_MALLOC)
     if (tmp != NULL) {
         mp_clear(tmp);
         XFREE(tmp, NULL, DYNAMIC_TYPE_WOLF_BIGINT);
@@ -3161,7 +3161,7 @@ int wc_DhExportParamsRaw(DhKey* dh, byte* p, word32* pSz,
     /* export p */
     if (ret == 0) {
         if (*pSz < pLen) {
-            WOLFSSL_MSG("Output buffer for DH p parameter too small, "
+            CI_MSG("Output buffer for DH p parameter too small, "
                         "required size placed into pSz");
             *pSz = pLen;
             ret = BUFFER_E;
@@ -3177,7 +3177,7 @@ int wc_DhExportParamsRaw(DhKey* dh, byte* p, word32* pSz,
     /* export q */
     if (ret == 0) {
         if (*qSz < qLen) {
-            WOLFSSL_MSG("Output buffer for DH q parameter too small, "
+            CI_MSG("Output buffer for DH q parameter too small, "
                         "required size placed into qSz");
             *qSz = qLen;
             ret = BUFFER_E;
@@ -3193,7 +3193,7 @@ int wc_DhExportParamsRaw(DhKey* dh, byte* p, word32* pSz,
     /* export g */
     if (ret == 0) {
         if (*gSz < gLen) {
-            WOLFSSL_MSG("Output buffer for DH g parameter too small, "
+            CI_MSG("Output buffer for DH g parameter too small, "
                         "required size placed into gSz");
             *gSz = gLen;
             ret = BUFFER_E;
@@ -3209,6 +3209,6 @@ int wc_DhExportParamsRaw(DhKey* dh, byte* p, word32* pSz,
     return ret;
 }
 
-#endif /* WOLFSSL_KEY_GEN */
+#endif /* CI_KEY_GEN */
 
 #endif /* NO_DH */

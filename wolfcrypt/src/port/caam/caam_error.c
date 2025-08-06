@@ -1,15 +1,15 @@
 /* caam_error.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -22,8 +22,8 @@
 #if (defined(__INTEGRITY) || defined(INTEGRITY)) || \
     (defined(__QNX__) || defined(__QNXNTO__))
 
-#include <wolfssl/wolfcrypt/port/caam/caam_driver.h>
-#include <wolfssl/wolfcrypt/port/caam/caam_error.h>
+#include <ci/wolfcrypt/port/caam/caam_driver.h>
+#include <ci/wolfcrypt/port/caam/caam_error.h>
 
 /* return a negative value if CAAM reset needed */
 int caamParseCCBError(unsigned int error)
@@ -31,60 +31,60 @@ int caamParseCCBError(unsigned int error)
     int ret = 0;
     switch((error >> 4) & 0xF) {
         case 0:
-            WOLFSSL_MSG("\tCHAID: CCB");
+            CI_MSG("\tCHAID: CCB");
             break;
 
         case 1:
-            WOLFSSL_MSG("\tCHAID: AESA");
+            CI_MSG("\tCHAID: AESA");
             switch (error & 0xF) {
                 case 0xC:
-                    WOLFSSL_MSG("\tAAD size error");
+                    CI_MSG("\tAAD size error");
             }
             break;
 
         case 2:
-            WOLFSSL_MSG("\tCHAID: DESA");
+            CI_MSG("\tCHAID: DESA");
             break;
 
         case 3:
-            WOLFSSL_MSG("\tCHAID: AFHA (ARC4)");
+            CI_MSG("\tCHAID: AFHA (ARC4)");
             break;
 
         case 4:
-            WOLFSSL_MSG("\tCHAID: MDHA hash");
+            CI_MSG("\tCHAID: MDHA hash");
             break;
 
         case 5:
-            WOLFSSL_MSG("\tCHAID: RNG - ERRID:");
+            CI_MSG("\tCHAID: RNG - ERRID:");
             ret = -1; /* treat RNG errors as fatal */
             switch(error & 0xF) {
                 case 3:
-                    WOLFSSL_MSG("\tRNG instantiate error");
+                    CI_MSG("\tRNG instantiate error");
                     break;
 
                 case 4:
-                    WOLFSSL_MSG("\tRNG not instantiated error");
+                    CI_MSG("\tRNG not instantiated error");
                     break;
 
                 case 5:
-                    WOLFSSL_MSG("\tRNG test instantiate error");
+                    CI_MSG("\tRNG test instantiate error");
                     break;
 
                 case 6:
-                    WOLFSSL_MSG("\tRNG prediction resistance error");
+                    CI_MSG("\tRNG prediction resistance error");
                     break;
 
                 default:
-                    WOLFSSL_MSG("\tUnknown");
+                    CI_MSG("\tUnknown");
             }
             break;
 
         case 8:
-            WOLFSSL_MSG("\tCHAID: PKHA");
+            CI_MSG("\tCHAID: PKHA");
             break;
 
         default:
-            WOLFSSL_MSG("\tCHAID: Unknown CCB error");
+            CI_MSG("\tCHAID: Unknown CCB error");
     }
     return ret;
 }
@@ -96,35 +96,35 @@ int caamParseDECOError(unsigned int error)
     int ret = 0;
     switch (error & 0xFF) {
         case 0x04:
-            WOLFSSL_MSG("\tInvalid Descriptor Command");
+            CI_MSG("\tInvalid Descriptor Command");
             break;
 
         case 0x06:
-            WOLFSSL_MSG("\tInvalid KEY Command");
+            CI_MSG("\tInvalid KEY Command");
             break;
 
         case 0x07:
-            WOLFSSL_MSG("\tInvalid Load Command");
+            CI_MSG("\tInvalid Load Command");
             break;
 
         case 0x08:
-            WOLFSSL_MSG("\tInvalid Store Command");
+            CI_MSG("\tInvalid Store Command");
             break;
 
         case 0x09:
-            WOLFSSL_MSG("\tInvalid Operation Command");
+            CI_MSG("\tInvalid Operation Command");
             break;
 
         case 0x82:
-            WOLFSSL_MSG("\tInvalid PRB setting");
+            CI_MSG("\tInvalid PRB setting");
             break;
 
         case 0x86:
-            WOLFSSL_MSG("\tVerify ECC/RSA signature fail");
+            CI_MSG("\tVerify ECC/RSA signature fail");
             break;
 
         default:
-            WOLFSSL_MSG("\tUnknown error");
+            CI_MSG("\tUnknown error");
     }
     return ret;
 }
@@ -142,12 +142,12 @@ int caamParseError(unsigned int error)
     */
 
     if ((error & 0x40000000) > 0) {
-        WOLFSSL_MSG("[DECO Error]");
+        CI_MSG("[DECO Error]");
         ret = caamParseDECOError(error);
     }
 
     if ((error & 0x20000000) > 0) {
-        WOLFSSL_MSG("[CCB Error]");
+        CI_MSG("[CCB Error]");
         ret = caamParseCCBError(error);
     }
     return ret;
@@ -161,11 +161,11 @@ unsigned int caamParseJRError(unsigned int error)
     unsigned int err = (error >> 8) & 0x1F;
 
     if (error & 0x10) {
-        WOLFSSL_MSG("Job Ring Interrupt ENTER_FAIL");
+        CI_MSG("Job Ring Interrupt ENTER_FAIL");
     }
 
     if (error & 0x20) {
-        WOLFSSL_MSG("Job Ring Interrupt EXIT_FAIL");
+        CI_MSG("Job Ring Interrupt EXIT_FAIL");
     }
 
     switch (err) {
@@ -174,45 +174,45 @@ unsigned int caamParseJRError(unsigned int error)
             break;
 
         case 0x01:
-            WOLFSSL_MSG("Error writing status to output ring");
+            CI_MSG("Error writing status to output ring");
             break;
 
         case 0x03:
-            WOLFSSL_MSG("Bad input ring address");
+            CI_MSG("Bad input ring address");
             break;
 
         case 0x04:
-            WOLFSSL_MSG("Bad output ring address");
+            CI_MSG("Bad output ring address");
             break;
 
         case 0x05:
-            WOLFSSL_MSG("Fatal, invalid write to input ring");
+            CI_MSG("Fatal, invalid write to input ring");
             break;
 
         case 0x06:
-            WOLFSSL_MSG("Invalid write to output ring");
+            CI_MSG("Invalid write to output ring");
             break;
 
         case 0x07:
-            WOLFSSL_MSG("Job ring released before halted");
+            CI_MSG("Job ring released before halted");
             break;
 
         case 0x08:
-            WOLFSSL_MSG("Removed too many jobs");
+            CI_MSG("Removed too many jobs");
             break;
 
         case 0x09:
-            WOLFSSL_MSG("Added too many jobs");
+            CI_MSG("Added too many jobs");
             break;
 
         default:
-            WOLFSSL_MSG("Unknown error");
+            CI_MSG("Unknown error");
             break;
     }
     return err;
 }
 
-#ifdef WOLFSSL_CAAM_PRINT
+#ifdef CI_CAAM_PRINT
 void DEBUG_PRINT_ARRAY(void* a, int aSz, char* str)
 {
     int i;

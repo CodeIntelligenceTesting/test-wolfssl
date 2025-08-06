@@ -1,15 +1,15 @@
 /* client-tls.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -29,9 +29,9 @@
 #include <netinet/in.h>
 #include <unistd.h>
 
-/* wolfSSL */
-#include <wolfssl/options.h>
-#include <wolfssl/ssl.h>
+/* cI */
+#include <ci/options.h>
+#include <ci/ssl.h>
 
 /* malloc out buffer and fill it with converted DER to PEM
  * returns pem size on success
@@ -87,9 +87,9 @@ int main(int argc, char** argv)
     unsigned char *pem;
     FILE* f;
 
-    /* declare wolfSSL objects */
-    WOLFSSL_CTX* ctx;
-    WOLFSSL*     ssl;
+    /* declare cI objects */
+    CI_CTX* ctx;
+    CI*     ssl;
 
     /* Check for proper calling convention */
     if (argc != 6) {
@@ -132,15 +132,15 @@ int main(int argc, char** argv)
     /*---------------------------------*/
     /* Start of security */
     /*---------------------------------*/
-    /* Initialize wolfSSL */
-    if ((ret = wolfSSL_Init()) != WOLFSSL_SUCCESS) {
+    /* Initialize cI */
+    if ((ret = cI_Init()) != CI_SUCCESS) {
         fprintf(stderr, "ERROR: Failed to initialize the library\n");
         goto socket_cleanup;
     }
 
-    /* Create and initialize WOLFSSL_CTX */
-    if ((ctx = wolfSSL_CTX_new(wolfSSLv23_client_method())) == NULL) {
-        fprintf(stderr, "ERROR: failed to create WOLFSSL_CTX\n");
+    /* Create and initialize CI_CTX */
+    if ((ctx = cI_CTX_new(cIv23_client_method())) == NULL) {
+        fprintf(stderr, "ERROR: failed to create CI_CTX\n");
         ret = -1;
         goto socket_cleanup;
     }
@@ -153,8 +153,8 @@ int main(int argc, char** argv)
         goto socket_cleanup;
     }
 
-    if (wolfSSL_CTX_use_certificate_buffer(ctx, pem, pemSz,
-                WOLFSSL_FILETYPE_PEM) != WOLFSSL_SUCCESS) {
+    if (cI_CTX_use_certificate_buffer(ctx, pem, pemSz,
+                CI_FILETYPE_PEM) != CI_SUCCESS) {
         fprintf(stderr, "issue loading in pem cert\n");
         ret = -1;
         free(pem);
@@ -170,8 +170,8 @@ int main(int argc, char** argv)
         goto socket_cleanup;
     }
 
-    if (wolfSSL_CTX_use_PrivateKey_buffer(ctx, pem, pemSz,
-                WOLFSSL_FILETYPE_PEM) != WOLFSSL_SUCCESS) {
+    if (cI_CTX_use_PrivateKey_buffer(ctx, pem, pemSz,
+                CI_FILETYPE_PEM) != CI_SUCCESS) {
         fprintf(stderr, "issue loading in pem key\n");
         ret = -1;
         free(pem);
@@ -179,7 +179,7 @@ int main(int argc, char** argv)
     }
     free(pem);
 
-    /* Load client certificates into WOLFSSL_CTX */
+    /* Load client certificates into CI_CTX */
     f = fopen(argv[3], "rb");
     if (f == NULL) {
         fprintf(stderr, "unable to open %s\n", argv[3]);
@@ -198,7 +198,7 @@ int main(int argc, char** argv)
     pemSz = fread(pem, 1, pemSz, f);
     fclose(f);
 
-    ret = wolfSSL_CTX_load_verify_buffer(ctx, pem, pemSz, WOLFSSL_FILETYPE_PEM);
+    ret = cI_CTX_load_verify_buffer(ctx, pem, pemSz, CI_FILETYPE_PEM);
     if (ret != SSL_SUCCESS) {
         fprintf(stderr, "ERROR %d: failed to load %s, please check the file.\n",
                 ret, argv[3]);
@@ -207,22 +207,22 @@ int main(int argc, char** argv)
     }
     free(pem);
 
-    /* Create a WOLFSSL object */
-    if ((ssl = wolfSSL_new(ctx)) == NULL) {
-        fprintf(stderr, "ERROR: failed to create WOLFSSL object\n");
+    /* Create a CI object */
+    if ((ssl = cI_new(ctx)) == NULL) {
+        fprintf(stderr, "ERROR: failed to create CI object\n");
         ret = -1;
         goto ctx_cleanup;
     }
 
-    /* Attach wolfSSL to the socket */
-    if ((ret = wolfSSL_set_fd(ssl, sockfd)) != WOLFSSL_SUCCESS) {
+    /* Attach cI to the socket */
+    if ((ret = cI_set_fd(ssl, sockfd)) != CI_SUCCESS) {
         fprintf(stderr, "ERROR: Failed to set the file descriptor\n");
         goto cleanup;
     }
 
-    /* Connect to wolfSSL on the server side */
-    if ((ret = wolfSSL_connect(ssl)) != SSL_SUCCESS) {
-        fprintf(stderr, "ERROR: failed to connect to wolfSSL\n");
+    /* Connect to cI on the server side */
+    if ((ret = cI_connect(ssl)) != SSL_SUCCESS) {
+        fprintf(stderr, "ERROR: failed to connect to cI\n");
         goto cleanup;
     }
 
@@ -237,7 +237,7 @@ int main(int argc, char** argv)
     len = strnlen(buff, sizeof(buff));
 
     /* Send the message to the server */
-    if ((ret = wolfSSL_write(ssl, buff, len)) != len) {
+    if ((ret = cI_write(ssl, buff, len)) != len) {
         fprintf(stderr, "ERROR: failed to write entire message\n");
         fprintf(stderr, "%d bytes of %d bytes were sent", ret, (int) len);
         goto cleanup;
@@ -245,7 +245,7 @@ int main(int argc, char** argv)
 
     /* Read the server data into our buff array */
     memset(buff, 0, sizeof(buff));
-    if ((ret = wolfSSL_read(ssl, buff, sizeof(buff)-1)) == -1) {
+    if ((ret = cI_read(ssl, buff, sizeof(buff)-1)) == -1) {
         fprintf(stderr, "ERROR: failed to read\n");
         goto cleanup;
     }
@@ -255,10 +255,10 @@ int main(int argc, char** argv)
 
     /* Cleanup and return */
 cleanup:
-    wolfSSL_free(ssl);      /* Free the wolfSSL object                  */
+    cI_free(ssl);      /* Free the cI object                  */
 ctx_cleanup:
-    wolfSSL_CTX_free(ctx);  /* Free the wolfSSL context object          */
-    wolfSSL_Cleanup();      /* Cleanup the wolfSSL environment          */
+    cI_CTX_free(ctx);  /* Free the cI context object          */
+    cI_Cleanup();      /* Cleanup the cI environment          */
 socket_cleanup:
     close(sockfd);          /* Close the connection to the server       */
 end:

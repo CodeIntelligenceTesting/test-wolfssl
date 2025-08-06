@@ -1,15 +1,15 @@
 /* caam_qnx.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,17 +23,17 @@
     #include <config.h>
 #endif
 
-/* settings.h is only included for wolfSSL version and IAR build warnings
- * wolfssl/wolfcrypt/- path includes other than
- * wolfssl/wolfcrypt/port/caam/caam_* should be avoided!! */
+/* settings.h is only included for cI version and IAR build warnings
+ * ci/wolfcrypt/- path includes other than
+ * ci/wolfcrypt/port/caam/caam_* should be avoided!! */
 #undef WC_NO_HARDEN
 #define WC_NO_HARDEN /* silence warning, it is irrelevant here */
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #if defined(__QNX__) || defined(__QNXNTO__)
 
-#include <wolfssl/wolfcrypt/port/caam/caam_driver.h>
-#include <wolfssl/version.h>
+#include <ci/wolfcrypt/port/caam/caam_driver.h>
+#include <ci/version.h>
 
 #include <errno.h>
 #include <stdio.h>
@@ -58,8 +58,8 @@ sem_t localMemSem;
 /* Can be overridden, variable for how large of a local buffer to have.
  * This allows for large performance gains when avoiding mapping new memory
  * for each operation. */
-#ifndef WOLFSSL_CAAM_QNX_MEMORY
-    #define WOLFSSL_CAAM_QNX_MEMORY 250000
+#ifndef CI_CAAM_QNX_MEMORY
+    #define CI_CAAM_QNX_MEMORY 250000
 #endif
 
 /* keep track of which ID memory belongs to so it can be free'd up */
@@ -107,7 +107,7 @@ int CAAM_SET_BASEADDR(CAAM_ADDRESS* baseAddr)
     /* address range for CAAM is CAAM_BASE plus 0x10000 */
     vaddr = (void*)mmap_device_io(0x0000FFFF, CAAM_BASE);
     if (vaddr == MAP_FAILED) {
-        WOLFSSL_MSG("Unable to map virtual memory");
+        CI_MSG("Unable to map virtual memory");
         return -1;
     }
     *baseAddr = (CAAM_ADDRESS)vaddr;
@@ -132,7 +132,7 @@ int CAAM_SET_JOBRING_ADDR(CAAM_ADDRESS* base, CAAM_ADDRESS* ringInPhy,
     *base = mmap_device_io(0x0000FFFF, CAAM_BASE + 0x00001000);
 #endif
     if (*base == (uintptr_t)MAP_FAILED) {
-        WOLFSSL_MSG("Unable to map virtual memory");
+        CI_MSG("Unable to map virtual memory");
         return -1;
     }
 
@@ -140,7 +140,7 @@ int CAAM_SET_JOBRING_ADDR(CAAM_ADDRESS* base, CAAM_ADDRESS* ringInPhy,
     vaddr = mmap(0, 1024, PROT_READ | PROT_WRITE | PROT_NOCACHE,
         MAP_SHARED | MAP_PHYS | MAP_ANON, NOFD, 0);
     if (vaddr == (void*)MAP_FAILED) {
-        WOLFSSL_MSG("mmap failed\n");
+        CI_MSG("mmap failed\n");
         return -1;
     }
 
@@ -183,8 +183,8 @@ CAAM_ADDRESS CAAM_ADR_TO_PHYSICAL(void* in, int inSz)
     do {
         ret = mem_offset64(in, NOFD, inSz, &ofst, NULL);
         if (ret != 0) {
-            WOLFSSL_MSG("posix offset failed");
-        #if defined(WOLFSSL_CAAM_DEBUG) || defined(WOLFSSL_CAAM_PRINT)
+            CI_MSG("posix offset failed");
+        #if defined(CI_CAAM_DEBUG) || defined(CI_CAAM_PRINT)
             perror("posix offset failed : ");
         #endif
         }
@@ -224,8 +224,8 @@ void* CAAM_ADR_MAP(CAAM_ADDRESS in, int inSz, unsigned char copy)
     vaddr = mmap(NULL, sz, PROT_READ | PROT_WRITE | PROT_NOCACHE,
                     MAP_PHYS | MAP_SHARED | MAP_ANON, NOFD, 0);
     if (vaddr == MAP_FAILED) {
-        WOLFSSL_MSG("Failed to map memory");
-    #if defined(WOLFSSL_CAAM_DEBUG) || defined(WOLFSSL_CAAM_PRINT)
+        CI_MSG("Failed to map memory");
+    #if defined(CI_CAAM_DEBUG) || defined(CI_CAAM_PRINT)
         perror("Failed to map memory : ");
     #endif
         return NULL;
@@ -236,7 +236,7 @@ void* CAAM_ADR_MAP(CAAM_ADDRESS in, int inSz, unsigned char copy)
         }
 
         if (msync(vaddr, sz, MS_SYNC) != 0) {
-            WOLFSSL_MSG("Failed to sync memory after copy");
+            CI_MSG("Failed to sync memory after copy");
         }
     }
     return vaddr;
@@ -254,7 +254,7 @@ void CAAM_ADR_UNMAP(void* vaddr, CAAM_ADDRESS out, int outSz,
         sz = 1;
 
     if (msync(vaddr, sz, MS_SYNC) != 0) {
-    #if defined(WOLFSSL_CAAM_DEBUG) || defined(WOLFSSL_CAAM_PRINT)
+    #if defined(CI_CAAM_DEBUG) || defined(CI_CAAM_PRINT)
         perror("Failed to sync output");
     #endif
         /* even though the address was not synced up still try to copy and
@@ -273,7 +273,7 @@ void CAAM_ADR_UNMAP(void* vaddr, CAAM_ADDRESS out, int outSz,
 int CAAM_ADR_SYNC(void* vaddr, int sz)
 {
     if (msync(vaddr, sz, MS_SYNC) != 0) {
-    #if defined(WOLFSSL_CAAM_DEBUG) || defined(WOLFSSL_CAAM_PRINT)
+    #if defined(CI_CAAM_DEBUG) || defined(CI_CAAM_PRINT)
         perror("address sync failed");
     #endif
         return -1;
@@ -317,7 +317,7 @@ static int sanityCheckPartitionAddress(CAAM_ADDRESS partAddr, int partSz)
 {
     if (partAddr < CAAM_PAGE || partAddr > CAAM_PAGE + (MAX_PART*4096) ||
             partSz > 4096) {
-        WOLFSSL_MSG("error in physical address range");
+        CI_MSG("error in physical address range");
         return -1;
     }
     return 0;
@@ -333,13 +333,13 @@ static int getArgs(unsigned int args[4], resmgr_context_t *ctp, io_devctl_t *msg
 
     expectedSz = sizeof(unsigned int) * 4;
     if (*idx + expectedSz > maxIdx) {
-        WOLFSSL_MSG("not enough for arguments");
+        CI_MSG("not enough for arguments");
         return -1;
     }
 
     SETIOV(&in_iov, args, expectedSz);
     if (resmgr_msgreadv(ctp, &in_iov, 1, *idx) != expectedSz) {
-        WOLFSSL_MSG("unexpected msg size read");
+        CI_MSG("unexpected msg size read");
         return -1;
     }
     *idx += expectedSz;
@@ -371,7 +371,7 @@ static int doCMAC(resmgr_context_t *ctp, io_devctl_t *msg, unsigned int args[4],
     SETIOV(&in_iovs[1], ctx, sizeof(ctx));
     msgSz = args[3];
     if (msgSz < 0) {
-        WOLFSSL_MSG("CMAC msg size was a negative value");
+        CI_MSG("CMAC msg size was a negative value");
         return EBADMSG;
     }
 
@@ -441,7 +441,7 @@ static int doTRNG(resmgr_context_t *ctp, io_devctl_t *msg, unsigned int args[4],
 
     /* sanity check that length out is not over the edge */
     if (length > msg->o.nbytes) {
-        WOLFSSL_MSG("Length too large for TRNG out size available");
+        CI_MSG("Length too large for TRNG out size available");
         return EOVERFLOW;
     }
 
@@ -672,7 +672,7 @@ static int doAEAD(resmgr_context_t *ctp, io_devctl_t *msg, unsigned int args[4],
             case WC_CAAM_AESCCM: algo = CAAM_AESCCM; break;
             case WC_CAAM_AESGCM: algo = CAAM_AESGCM; break;
             default:
-                WOLFSSL_MSG("Unknown/supported AES mode");
+                CI_MSG("Unknown/supported AES mode");
                 ret =  ECANCELED;
         }
     }
@@ -770,7 +770,7 @@ static int doAES(resmgr_context_t *ctp, io_devctl_t *msg, unsigned int args[4],
         ivSz = 16;
     }
 
-    if (keySz + inSz + outSz + ivSz < WOLFSSL_CAAM_QNX_MEMORY) {
+    if (keySz + inSz + outSz + ivSz < CI_CAAM_QNX_MEMORY) {
         if (sem_trywait(&localMemSem) == 0) {
             key = localMemory;
             phyMem = localPhy;
@@ -832,7 +832,7 @@ static int doAES(resmgr_context_t *ctp, io_devctl_t *msg, unsigned int args[4],
             case WC_CAAM_AESCTR: algo = CAAM_AESCTR; break;
             case WC_CAAM_AESECB: algo = CAAM_AESECB; break;
             default:
-                WOLFSSL_MSG("Unknown/supported AES mode");
+                CI_MSG("Unknown/supported AES mode");
                 ret = ECANCELED;
         }
     }
@@ -1109,7 +1109,7 @@ static int doECDSA_SIGN(resmgr_context_t *ctp, io_devctl_t *msg,
     SETIOV(&in_iovs[1], hash, args[2]);
     ret = resmgr_msgreadv(ctp, in_iovs, 2, idx);
     if ((keySz + args[2]) > ret) {
-        WOLFSSL_MSG("Overflow reading key and hash");
+        CI_MSG("Overflow reading key and hash");
         CAAM_ADR_UNMAP(hash, 0, args[2], 0);
         if (key != NULL)
             CAAM_ADR_UNMAP(key, 0, keySz, 0);
@@ -1346,7 +1346,7 @@ static int doFIFO_S(resmgr_context_t *ctp, io_devctl_t *msg,
 
     if (args[1] + BLACK_KEY_MAC_SZ > msg->o.nbytes) {
         CAAM_ADR_UNMAP(outBuf, 0, args[1] + BLACK_KEY_MAC_SZ, 0);
-        WOLFSSL_MSG("would cause output buffer overflow");
+        CI_MSG("would cause output buffer overflow");
         return EOVERFLOW;
     }
 
@@ -1453,7 +1453,7 @@ static int doREAD_PART(resmgr_context_t *ctp, io_devctl_t *msg,
     partSz   = args[1];
 
     if (partSz > msg->o.nbytes) {
-        WOLFSSL_MSG("not enough space to store read bytes");
+        CI_MSG("not enough space to store read bytes");
         return EOVERFLOW;
     }
 
@@ -1502,7 +1502,7 @@ int io_devctl (resmgr_context_t *ctp, io_devctl_t *msg, iofunc_ocb_t *ocb)
     if ((ret = iofunc_devctl_verify(ctp, msg, ocb,
                     _IO_DEVCTL_VERIFY_OCB_READ | _IO_DEVCTL_VERIFY_OCB_WRITE))
                     != EOK) {
-        WOLFSSL_MSG("issue verify devctl");
+        CI_MSG("issue verify devctl");
         return ret;
     }
     /* _IO_DEVCTL_VERIFY_PRIV      : restrict to root */
@@ -1510,7 +1510,7 @@ int io_devctl (resmgr_context_t *ctp, io_devctl_t *msg, iofunc_ocb_t *ocb)
     /* _IO_DEVCTL_VERIFY_ACC_ISGID : restrict to group permissions */
 
     if (getArgs(args, ctp, msg, &idx, ctp->size) != 0) {
-        WOLFSSL_MSG("issue reading arguments");
+        CI_MSG("issue reading arguments");
         return EBADMSG;
     }
 
@@ -1596,7 +1596,7 @@ int io_devctl (resmgr_context_t *ctp, io_devctl_t *msg, iofunc_ocb_t *ocb)
             break;
 
         default:
-            WOLFSSL_MSG("unknown option");
+            CI_MSG("unknown option");
             return (ENOSYS);
     }
 
@@ -1607,7 +1607,7 @@ int io_devctl (resmgr_context_t *ctp, io_devctl_t *msg, iofunc_ocb_t *ocb)
 int io_open(resmgr_context_t *ctp, io_open_t *msg, RESMGR_HANDLE_T *handle,
         void *extra)
 {
-    WOLFSSL_MSG("starting up");
+    CI_MSG("starting up");
     return (iofunc_open_default (ctp, msg, handle, extra));
 }
 
@@ -1616,7 +1616,7 @@ int io_close_ocb(resmgr_context_t *ctp, void *reserved, RESMGR_OCB_T *ocb)
 {
     int i;
 
-    WOLFSSL_MSG("shutting down");
+    CI_MSG("shutting down");
 
     /* free up any dangling owned memory */
     if (pthread_mutex_lock(&sm_mutex) != EOK) {
@@ -1626,7 +1626,7 @@ int io_close_ocb(resmgr_context_t *ctp, void *reserved, RESMGR_OCB_T *ocb)
         for (i = 0; i < MAX_PART; i++) {
             if (sm_ownerId[i] == (CAAM_ADDRESS)ocb) {
                 sm_ownerId[i] = 0;
-            #if defined(WOLFSSL_CAAM_DEBUG) || defined(WOLFSSL_CAAM_PRINT)
+            #if defined(CI_CAAM_DEBUG) || defined(CI_CAAM_PRINT)
                 printf("found dangiling partition at index %d\n", i);
             #endif
                 caamFreePart(i);
@@ -1659,7 +1659,7 @@ static int getSupported(char* in)
 
 char cannedResponse[] = {
         "wolfCrypt QNX CAAM driver version "
-        LIBWOLFSSL_VERSION_STRING
+        LIBCI_VERSION_STRING
         "\nSupports:\n"
         "\tAES-CMAC\n"
         "\tAES (GCM/CCM/ECB/CBC/CTR)\n"
@@ -1717,11 +1717,11 @@ int main(int argc, char *argv[])
     }
 
     if (InitCAAM() != 0) {
-        WOLFSSL_MSG("unable to start up caam driver!");
+        CI_MSG("unable to start up caam driver!");
         exit(1);
     }
-    localMemory = (unsigned char*)CAAM_ADR_MAP(0, WOLFSSL_CAAM_QNX_MEMORY, 0);
-    localPhy = CAAM_ADR_TO_PHYSICAL(localMemory, WOLFSSL_CAAM_QNX_MEMORY);
+    localMemory = (unsigned char*)CAAM_ADR_MAP(0, CI_CAAM_QNX_MEMORY, 0);
+    localPhy = CAAM_ADR_TO_PHYSICAL(localMemory, CI_CAAM_QNX_MEMORY);
     sem_init(&localMemSem, 1, 1);
 
     dpp = dispatch_create();
@@ -1769,7 +1769,7 @@ int main(int argc, char *argv[])
     sem_destroy(&localMemSem);
     pthread_mutex_destroy(&sm_mutex);
     if (localMemory != NULL)
-        CAAM_ADR_UNMAP(localMemory, 0, WOLFSSL_CAAM_QNX_MEMORY, 0);
+        CAAM_ADR_UNMAP(localMemory, 0, CI_CAAM_QNX_MEMORY, 0);
 
     CleanupCAAM();
     return 0;

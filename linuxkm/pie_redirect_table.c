@@ -1,15 +1,15 @@
-/* pie_redirect_table.c -- module load/unload hooks for libwolfssl.ko
+/* pie_redirect_table.c -- module load/unload hooks for libci.ko
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -27,13 +27,13 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/ssl.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/ssl.h>
 
 /* compiling -fPIE results in references to the GOT or equivalent thereof, which remain after linking
  * even if all other symbols are resolved by the link.  naturally there is no
- * GOT in the kernel, and the wolfssl Kbuild script explicitly checks that no
+ * GOT in the kernel, and the ci Kbuild script explicitly checks that no
  * GOT relocations occur in the PIE objects, but we still need to include a
  * dummy value here, scoped to the module, to eliminate the otherwise unresolved
  * symbol.
@@ -46,11 +46,11 @@
   void * const _gp_disp = 0;
 #endif
 
-struct wolfssl_linuxkm_pie_redirect_table wolfssl_linuxkm_pie_redirect_table;
+struct ci_linuxkm_pie_redirect_table ci_linuxkm_pie_redirect_table;
 
-const struct wolfssl_linuxkm_pie_redirect_table
-*wolfssl_linuxkm_get_pie_redirect_table(void) {
-    return &wolfssl_linuxkm_pie_redirect_table;
+const struct ci_linuxkm_pie_redirect_table
+*ci_linuxkm_get_pie_redirect_table(void) {
+    return &ci_linuxkm_pie_redirect_table;
 }
 
 /* placeholder implementations for missing functions. */

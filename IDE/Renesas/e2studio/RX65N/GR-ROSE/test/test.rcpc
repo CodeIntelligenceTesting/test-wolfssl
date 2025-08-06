@@ -16,8 +16,8 @@
         <Path>src\test_main.c</Path>
         <Path>src\wolf_client.c</Path>
         <Path>src\wolf_server.c</Path>
-        <Path>src\wolfssl_demo.h</Path>
-        <Path>..\common\wolfssl_dummy.c</Path>
+        <Path>src\ci_demo.h</Path>
+        <Path>..\common\ci_dummy.c</Path>
         <Category Name="smc_gen">
           <Category Name="Config_TMR0">
             <Path>src\smc_gen\Config_TMR0\Config_TMR0.c</Path>
@@ -277,7 +277,7 @@
           <Option>-include="${ProjDirPath}\..\${ProjName}\src\smc_gen\general"</Option>
           <Option>-include="${ProjDirPath}\..\${ProjName}\src\smc_gen\r_pincfg"</Option>
           <Option>-include="${ProjDirPath}\..\${ProjName}\src\smc_gen\Config_TMR0"</Option>
-          <Option>-define=DEBUG_CONSOLE,WOLFSSL_USER_SETTINGS</Option>
+          <Option>-define=DEBUG_CONSOLE,CI_USER_SETTINGS</Option>
           <Option>-utf8</Option>
           <Option>-nomessage</Option>
           <Option>-debug</Option>
@@ -311,7 +311,7 @@
           <Option>-nologo</Option>
           <Option>-library="${ProjDirPath}/../${ProjName}/src/smc_gen/r_t4_rx/lib/ccrx/T4_Library_ether_ccrx_rxv1_little_debug.lib"</Option>
           <Option>-library="${ProjDirPath}/../${ProjName}/src/smc_gen/r_tsip_rx/lib/ccrx/r_tsip_rx65n_little.lib"</Option>
-          <Option>-library="${ProjDirPath}/../wolfssl/Debug/wolfssl.lib"</Option>
+          <Option>-library="${ProjDirPath}/../ci/Debug/ci.lib"</Option>
           <Option>-start=SU,SI,B_1,R_1,B_2,R_2,B,R/04,B_ETHERNET_BUFFERS_1,B_RX_DESC_1,B_TX_DESC_1/03C000,C_1,C_2,C,C$*,D*,W*,L,P/0FFE00000,EXCEPTVECT/0FFFFFF80,RESETVECT/0FFFFFFFC</Option>
           <PreLinker>Auto</PreLinker>
         </LinkOptions>
@@ -367,7 +367,7 @@
           <Path>HardwareDebug\test_main.obj</Path>
           <Path>HardwareDebug\wolf_client.obj</Path>
           <Path>HardwareDebug\wolf_server.obj</Path>
-          <Path>HardwareDebug\wolfssl_dummy.obj</Path>
+          <Path>HardwareDebug\ci_dummy.obj</Path>
           <Path>HardwareDebug\test.lib</Path>
         </LinkOrder>
         <CommonOptions>
@@ -391,7 +391,7 @@
           <IncludePathForAsm>"${ProjDirPath}\..\${ProjName}\src\smc_gen\general"</IncludePathForAsm>
           <IncludePathForAsm>"${ProjDirPath}\..\${ProjName}\src\smc_gen\r_pincfg"</IncludePathForAsm>
           <MacroForC>DEBUG_CONSOLE</MacroForC>
-          <MacroForC>WOLFSSL_USER_SETTINGS</MacroForC>
+          <MacroForC>CI_USER_SETTINGS</MacroForC>
         </CommonOptions>
       </BuildMode>
       <BuildMode Active="False" Name="Debug">
@@ -504,7 +504,7 @@
           <Path>Debug\test_main.obj</Path>
           <Path>Debug\wolf_client.obj</Path>
           <Path>Debug\wolf_server.obj</Path>
-          <Path>Debug\wolfssl_dummy.obj</Path>
+          <Path>Debug\ci_dummy.obj</Path>
           <Path>Debug\test.lib</Path>
         </LinkOrder>
         <CommonOptions>

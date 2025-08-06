@@ -1,15 +1,15 @@
 /* wolfcaam_x25519.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,29 +23,29 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_CAAM) && defined(HAVE_CURVE25519)
+#if defined(CI_CAAM) && defined(HAVE_CURVE25519)
 
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/error-crypt.h>
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
-#include <wolfssl/wolfcrypt/port/caam/wolfcaam.h>
-#include <wolfssl/wolfcrypt/port/caam/wolfcaam_x25519.h>
+#include <ci/wolfcrypt/port/caam/wolfcaam.h>
+#include <ci/wolfcrypt/port/caam/wolfcaam_x25519.h>
 
-#if defined(WOLFSSL_CAAM_DEBUG) || defined(WOLFSSL_CAAM_PRINT)
+#if defined(CI_CAAM_DEBUG) || defined(CI_CAAM_PRINT)
 #include <stdio.h>
 #endif
 
-#if defined(WOLFSSL_DEVCRYPTO_CURVE25519)
-#include <wolfssl/wolfcrypt/port/devcrypto/wc_devcrypto.h>
+#if defined(CI_DEVCRYPTO_CURVE25519)
+#include <ci/wolfcrypt/port/devcrypto/wc_devcrypto.h>
 
 /* HSM lib does not support Curve25519 with QXP board, use devcrypto instead */
 static int wc_CAAM_Curve25519Generic(byte* out, word32 outSz, const byte* k,
@@ -124,6 +124,6 @@ int wc_CAAM_Curve25519(byte* out, word32* outlen, curve25519_key* k,
     (void)endian;
     return CRYPTOCB_UNAVAILABLE;
 }
-#endif /* WOLFSSL_DEVCRYPTO_CURVE25519 */
+#endif /* CI_DEVCRYPTO_CURVE25519 */
 #endif
 

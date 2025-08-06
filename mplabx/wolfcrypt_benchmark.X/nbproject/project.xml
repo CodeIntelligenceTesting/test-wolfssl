@@ -12,7 +12,7 @@
             <sourceEncoding>ISO-8859-1</sourceEncoding>
             <asminc-extensions/>
             <make-dep-projects>
-                <make-dep-project>../wolfssl.X</make-dep-project>
+                <make-dep-project>../ci.X</make-dep-project>
             </make-dep-projects>
         </data>
     </configuration>

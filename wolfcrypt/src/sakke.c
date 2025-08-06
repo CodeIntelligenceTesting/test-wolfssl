@@ -1,15 +1,15 @@
 /* sakke.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -25,26 +25,26 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
-#ifdef WOLFSSL_HAVE_SP_ECC
-    #include <wolfssl/wolfcrypt/sp.h>
+#ifdef CI_HAVE_SP_ECC
+    #include <ci/wolfcrypt/sp.h>
 #endif
 
 #ifdef WOLFCRYPT_HAVE_SAKKE
 
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/sakke.h>
-#include <wolfssl/wolfcrypt/asn_public.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/sakke.h>
+#include <ci/wolfcrypt/asn_public.h>
 
-#if defined(WOLFSSL_LINUXKM) && !defined(WOLFSSL_SP_ASM)
+#if defined(CI_LINUXKM) && !defined(CI_SP_ASM)
     /* force off unneeded vector register save/restore. */
     #undef SAVE_VECTOR_REGISTERS
     #define SAVE_VECTOR_REGISTERS(...) WC_DO_NOTHING
@@ -52,15 +52,15 @@
     #define RESTORE_VECTOR_REGISTERS() WC_DO_NOTHING
 #endif
 
-#ifndef WOLFSSL_HAVE_ECC_KEY_GET_PRIV
+#ifndef CI_HAVE_ECC_KEY_GET_PRIV
     /* FIPS build has replaced ecc.h. */
     #define wc_ecc_key_get_priv(key) (&((key)->k))
-    #define WOLFSSL_HAVE_ECC_KEY_GET_PRIV
+    #define CI_HAVE_ECC_KEY_GET_PRIV
 #endif
 
 /* SAKKE Build Options:
- * WOLFSSL_SAKKE_SMALL:          Small code size version of SAKKE.
- * WOLFSSL_SAKKE_SMALL_MODEXP:   Small code size for just SAKKE modexp.
+ * CI_SAKKE_SMALL:          Small code size version of SAKKE.
+ * CI_SAKKE_SMALL_MODEXP:   Small code size for just SAKKE modexp.
  */
 
 
@@ -313,7 +313,7 @@ static int sakke_load_base_point(SakkeKey* key)
     return err;
 }
 
-#ifdef WOLFSSL_HAVE_SP_ECC
+#ifdef CI_HAVE_SP_ECC
 /*
  * Scalar multiply the base point.
  *
@@ -329,7 +329,7 @@ static int sakke_mulmod_base(SakkeKey* key, const mp_int* n, ecc_point* res,
 {
     int err = WC_NO_ERR_TRACE(NOT_COMPILED_IN);
 
-#ifdef WOLFSSL_SP_1024
+#ifdef CI_SP_1024
     if ((key->ecc.idx != ECC_CUSTOM_IDX) &&
             (ecc_sets[key->ecc.idx].id == ECC_SAKKE_1)) {
         err = sp_ecc_mulmod_base_1024(n, res, map, key->heap);
@@ -359,7 +359,7 @@ static int sakke_mulmod_base_add(SakkeKey* key, const mp_int* n,
 {
     int err = WC_NO_ERR_TRACE(NOT_COMPILED_IN);
 
-#ifdef WOLFSSL_SP_1024
+#ifdef CI_SP_1024
     if ((key->ecc.idx != ECC_CUSTOM_IDX) &&
             (ecc_sets[key->ecc.idx].id == ECC_SAKKE_1)) {
         err = sp_ecc_mulmod_base_add_1024(n, a, 0, res, map, key->heap);
@@ -432,7 +432,7 @@ static int sakke_mulmod_base_add(SakkeKey* key, const mp_int* n, ecc_point* a,
 }
 #endif
 
-#ifdef WOLFSSL_HAVE_SP_ECC
+#ifdef CI_HAVE_SP_ECC
 /*
  * Scalar multiply a point.
  *
@@ -450,7 +450,7 @@ static int sakke_mulmod_point(SakkeKey* key, const mp_int* n,
 {
     int err = WC_NO_ERR_TRACE(NOT_COMPILED_IN);
 
-#ifdef WOLFSSL_SP_1024
+#ifdef CI_SP_1024
     if ((key->ecc.idx != ECC_CUSTOM_IDX) &&
             (ecc_sets[key->ecc.idx].id == ECC_SAKKE_1)) {
         if (table == NULL) {
@@ -1225,7 +1225,7 @@ static int sakke_load_pairing_base(SakkeKey* key)
     return err;
 }
 
-#ifndef WOLFSSL_HAVE_SP_ECC
+#ifndef CI_HAVE_SP_ECC
 /*
  * Put point into Montgomery form.
  *
@@ -1308,7 +1308,7 @@ static int sakke_z_to_mont(SakkeKey* key, mp_int* tmp)
 }
 #endif
 
-#ifdef WOLFSSL_HAVE_SP_ECC
+#ifdef CI_HAVE_SP_ECC
 /**
  * Generate a pre-computation table for the RSK point.
  *
@@ -1336,7 +1336,7 @@ int wc_GenerateSakkeRskTable(const SakkeKey* key, const ecc_point* rsk,
     }
     if (err == 0) {
         SAVE_VECTOR_REGISTERS(return _svr_ret;);
-#ifdef WOLFSSL_SP_1024
+#ifdef CI_SP_1024
         err = sp_Pairing_gen_precomp_1024(rsk, table, len);
 #else
         err = NOT_COMPILED_IN;
@@ -1365,7 +1365,7 @@ static int sakke_pairing(const SakkeKey* key, const ecc_point* p,
 {
     int err = WC_NO_ERR_TRACE(NOT_COMPILED_IN);
 
-#ifdef WOLFSSL_SP_1024
+#ifdef CI_SP_1024
     if ((key->ecc.idx != ECC_CUSTOM_IDX) &&
             (ecc_sets[key->ecc.idx].id == ECC_SAKKE_1)) {
         if (table == NULL) {
@@ -1391,7 +1391,7 @@ static int sakke_pairing(const SakkeKey* key, const ecc_point* p,
     return err;
 }
 
-#else /* WOLFSSL_HAVE_SP_ECC */
+#else /* CI_HAVE_SP_ECC */
 /**
  * Generate a pre-computation table for the RSK point.
  *
@@ -1547,7 +1547,7 @@ static int sakke_submod(mp_int* a, mp_int* b, mp_int* m, mp_int* r)
 {
     int err;
 
-#if !defined(WOLFSSL_SP_MATH_ALL) || defined(WOLFSSL_SP_INT_NEGATIVE)
+#if !defined(CI_SP_MATH_ALL) || defined(CI_SP_INT_NEGATIVE)
     err = mp_sub(a, b, r);
     if ((err == 0) && mp_isneg(r)) {
         err = mp_add(r, m, r);
@@ -1748,7 +1748,7 @@ static int sakke_calc_dbl_rx(ecc_point* p, ecc_point* q, mp_int* prime,
     return err;
 }
 
-#ifdef WOLFSSL_SAKKE_SMALL
+#ifdef CI_SAKKE_SMALL
 /*
  * Calculate gradient of line through P, P and [-2]P and accumulate line.
  *
@@ -1927,7 +1927,7 @@ static int sakke_accumulate_line_dbl(mp_proj* v, ecc_point* p, ecc_point* q,
     mp_int* t1 = t[0];
     mp_int* t2 = r->z;
     mp_int* z2 = t[1];
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     mp_int* l = NULL;
     mp_int* ty = NULL;
     l = (mp_int *)XMALLOC(sizeof(*l), NULL, DYNAMIC_TYPE_TMP_BUFFER);
@@ -2035,7 +2035,7 @@ static int sakke_accumulate_line_dbl(mp_proj* v, ecc_point* p, ecc_point* q,
         err = sakke_submod(p->y, t2, prime, p->y);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if (ty != NULL) {
         mp_free(ty);
         XFREE(ty, NULL, DYNAMIC_TYPE_TMP_BUFFER);
@@ -2082,7 +2082,7 @@ static int sakke_accumulate_line_add_one(mp_proj* v, mp_int* prime, mp_digit mp,
     int err = 0;
     mp_int* t1 = t[0];
     mp_int* t2 = t[1];
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     mp_int* h = NULL;
     mp_int* ty = NULL;
     mp_int* tz = NULL;
@@ -2216,7 +2216,7 @@ static int sakke_accumulate_line_add_one(mp_proj* v, mp_int* prime, mp_digit mp,
         err = sakke_addmod(t3, t2, prime, c->y);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if (t3 != NULL) {
         mp_free(t3);
         XFREE(t3, NULL, DYNAMIC_TYPE_TMP_BUFFER);
@@ -2242,7 +2242,7 @@ static int sakke_accumulate_line_add_one(mp_proj* v, mp_int* prime, mp_digit mp,
 
     return err;
 }
-#endif /* WOLFSSL_SAKKE_SMALL */
+#endif /* CI_SAKKE_SMALL */
 
 /*
  * Calculate r = pairing <P, Q>.
@@ -2297,7 +2297,7 @@ static int sakke_pairing(SakkeKey* key, ecc_point* p, ecc_point* q, mp_int* r,
     }
 
     for (i = mp_count_bits(&params->q) - 2; (err == 0) && (i >= 0); i--) {
-#ifdef WOLFSSL_SAKKE_SMALL
+#ifdef CI_SAKKE_SMALL
         /* Accumulate line into v and double point. */
         err = sakke_accumulate_line_dbl(v, c, q, prime, mp, t2, t);
         if (err == 0) {
@@ -2320,7 +2320,7 @@ static int sakke_pairing(SakkeKey* key, ecc_point* p, ecc_point* q, mp_int* r,
             /* Accumulate line into v and add P into C. */
             err = sakke_accumulate_line_add_one(v, prime, mp, p, q, c, t2, t);
         }
-#endif /* WOLFSSL_SAKKE_SMALL */
+#endif /* CI_SAKKE_SMALL */
     }
 
     /* Final exponentiation */
@@ -2347,7 +2347,7 @@ static int sakke_pairing(SakkeKey* key, ecc_point* p, ecc_point* q, mp_int* r,
 
     return err;
 }
-#endif /* WOLFSSL_HAVE_SP_ECC */
+#endif /* CI_HAVE_SP_ECC */
 
 /**
  * Set the Receiver Secret Key (RSK) and any table associated with it.
@@ -2406,7 +2406,7 @@ static int sakke_compute_point_i(SakkeKey* key, const byte* id, word16 idSz,
     if (err == 0) {
         err = sakke_load_base_point(key);
     }
-#ifndef WOLFSSL_HAVE_SP_ECC
+#ifndef CI_HAVE_SP_ECC
     /* Convert to montgomery form for add operation. */
     if (err == 0) {
         err = sakke_z_to_mont(key, &key->tmp.m2);
@@ -2524,7 +2524,7 @@ int wc_GetSakkeAuthSize(SakkeKey* key, word16* authSz)
     return err;
 }
 
-#ifdef WOLFSSL_HAVE_SP_ECC
+#ifdef CI_HAVE_SP_ECC
 /*
  * Modular exponentiate the value in F_p*.
  *
@@ -2541,7 +2541,7 @@ static int sakke_modexp(const SakkeKey* key, const mp_int* b, mp_int* e,
 {
     int err = WC_NO_ERR_TRACE(NOT_COMPILED_IN);
 
-#ifdef WOLFSSL_SP_1024
+#ifdef CI_SP_1024
     if ((key->ecc.idx != ECC_CUSTOM_IDX) &&
             (ecc_sets[key->ecc.idx].id == ECC_SAKKE_1)) {
         err = sp_ModExp_Fp_star_1024(b, e, r);
@@ -2555,7 +2555,7 @@ static int sakke_modexp(const SakkeKey* key, const mp_int* b, mp_int* e,
     return err;
 }
 #else
-#ifdef WOLFSSL_SAKKE_SMALL
+#ifdef CI_SAKKE_SMALL
 /*
  * Modular exponentiate the value in F_p*.
  *
@@ -2601,7 +2601,7 @@ static int sakke_modexp_loop(SakkeKey* key, mp_int* b, mp_int* e, mp_proj* c,
     return err;
 }
 
-#elif defined(WOLFSSL_SAKKE_SMALL_MODEXP) || !defined(USE_FAST_MATH)
+#elif defined(CI_SAKKE_SMALL_MODEXP) || !defined(USE_FAST_MATH)
 
 /*
  * Modular exponentiate the value in F_p*.
@@ -6067,7 +6067,7 @@ static int sakke_modexp_loop(SakkeKey* key, const mp_int* b, mp_int* e,
 
     return err;
 }
-#endif /* WOLFSSL_SAKKE_SMALL */
+#endif /* CI_SAKKE_SMALL */
 
 /*
  * Modular exponentiate the value in F_p*.
@@ -6110,7 +6110,7 @@ static int sakke_modexp(SakkeKey* key, mp_int* b, mp_int* e, mp_int* r)
 
     return err;
 }
-#endif /* WOLFSSL_HAVE_SP_ECC */
+#endif /* CI_HAVE_SP_ECC */
 
 /*
  * Calculate the hash values h and v.
@@ -6518,7 +6518,7 @@ int wc_GenerateSakkePointITable(SakkeKey* key, byte* table, word32* len)
         err = BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_HAVE_SP_ECC
+#ifdef CI_HAVE_SP_ECC
     if (err == 0) {
         SAVE_VECTOR_REGISTERS(return _svr_ret;);
         err = sp_ecc_gen_table_1024(key->i.i, table, len, key->heap);
@@ -6560,7 +6560,7 @@ int wc_GenerateSakkePointITable(SakkeKey* key, byte* table, word32* len)
 int wc_SetSakkePointITable(SakkeKey* key, byte* table, word32 len)
 {
     int err = 0;
-#ifdef WOLFSSL_HAVE_SP_ECC
+#ifdef CI_HAVE_SP_ECC
     word32 sz = 0;
 #endif
 
@@ -6568,7 +6568,7 @@ int wc_SetSakkePointITable(SakkeKey* key, byte* table, word32 len)
         err = BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_HAVE_SP_ECC
+#ifdef CI_HAVE_SP_ECC
     if (err == 0) {
         err = sp_ecc_gen_table_1024(key->i.i, NULL, &sz, NULL);
         if (err == WC_NO_ERR_TRACE(LENGTH_ONLY_E)) {

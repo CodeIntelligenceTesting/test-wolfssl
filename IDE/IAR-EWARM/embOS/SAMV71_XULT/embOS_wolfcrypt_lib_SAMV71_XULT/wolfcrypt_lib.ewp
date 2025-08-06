@@ -181,7 +181,7 @@
         <debug>1</debug>
         <option>
           <name>CCDefines</name>
-          <state>WOLFSSL_USER_SETTINGS</state>
+          <state>CI_USER_SETTINGS</state>
         </option>
         <option>
           <name>CCPreprocFile</name>
@@ -955,7 +955,7 @@
         </option>
         <option>
           <name>IarchiveOutput</name>
-          <state>C:\Users\boz_windows\Desktop\embos-wolfssl\IDE\IAR-EWARM\embOS\SAMV71_XULT\embOS_wolfcrypt_lib_SAMV71_XULT\Debug\Bin\wolfcrypt_lib.a</state>
+          <state>C:\Users\boz_windows\Desktop\embos-ci\IDE\IAR-EWARM\embOS\SAMV71_XULT\embOS_wolfcrypt_lib_SAMV71_XULT\Debug\Bin\wolfcrypt_lib.a</state>
         </option>
       </data>
     </settings>

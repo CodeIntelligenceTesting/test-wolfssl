@@ -1,23 +1,23 @@
-# wolfSSL CSharp Wrappers
+# cI CSharp Wrappers
 
-This directory contains the CSharp wrapper for the wolfSSL TLS layer with examples.
+This directory contains the CSharp wrapper for the cI TLS layer with examples.
 
-* `wolfSSL_CSharp`: wolfSSL TLS layer wrappers (library)
+* `cI_CSharp`: cI TLS layer wrappers (library)
 
 Examples:
-* `wolfSSL-DTLS-PSK-Server`
-* `wolfSSL-DTLS-Server`
-* `wolfSSL-Example-IOCallbacks`
-* `wolfSSL-TLS-Client`
-* `wolfSSL-TLS-PSK-Client`
-* `wolfSSL-TLS-PSK-Server`
-* `wolfSSL-TLS-Server`
-* `wolfSSL-TLS-ServerThreaded`
+* `cI-DTLS-PSK-Server`
+* `cI-DTLS-Server`
+* `cI-Example-IOCallbacks`
+* `cI-TLS-Client`
+* `cI-TLS-PSK-Client`
+* `cI-TLS-PSK-Server`
+* `cI-TLS-Server`
+* `cI-TLS-ServerThreaded`
 
 ## Windows
 
-A Visual Studio solution `wolfSSL_CSharp.sln` is provided. This will allow you
-to build the wrapper library and examples. It includes the wolfSSL Visual Studio
+A Visual Studio solution `cI_CSharp.sln` is provided. This will allow you
+to build the wrapper library and examples. It includes the cI Visual Studio
 project directly.
 
 ## Linux (Ubuntu) using mono
@@ -30,7 +30,7 @@ apt-get upgrade
 apt-get install mono-complete
 ```
 
-### Build wolfSSL and install
+### Build cI and install
 
 ```
 ./autogen.sh
@@ -42,7 +42,7 @@ sudo make install
 
 ### Build and run the wrapper
 
-From the wolfssl root directory:
+From the ci root directory:
 
 ```
 cd wrapper/CSharp
@@ -51,15 +51,15 @@ cd wrapper/CSharp
 Compile server:
 
 ```
-mcs wolfSSL_CSharp/wolfSSL.cs wolfSSL_CSharp/X509.cs \
-wolfSSL-TLS-Server/wolfSSL-TLS-Server.cs -OUT:server.exe
+mcs cI_CSharp/cI.cs cI_CSharp/X509.cs \
+cI-TLS-Server/cI-TLS-Server.cs -OUT:server.exe
 ```
 
 Compile client:
 
 ```
-mcs wolfSSL_CSharp/wolfSSL.cs wolfSSL_CSharp/X509.cs \
-wolfSSL-TLS-Client/wolfSSL-TLS-Client.cs -OUT:client.exe
+mcs cI_CSharp/cI.cs cI_CSharp/X509.cs \
+cI-TLS-Client/cI-TLS-Client.cs -OUT:client.exe
 ```
 
 ### Run the example

@@ -2,11 +2,11 @@
 #
 # aria_cmake_build_test.sh
 #
-# This is a test script for building wolfSSL examples with various settings
+# This is a test script for building cI examples with various settings
 # for the ARIA Magic Crypto ciphers.
 #
-# See https://github.com/wolfSSL/wolfssl/pull/6400 and
-#      https://github.com/wolfSSL/wolfssl/pull/6600
+# See https://github.com/cI/ci/pull/6400 and
+#      https://github.com/cI/ci/pull/6600
 #
 # The basic steps for building:
 #
@@ -15,7 +15,7 @@
 #
 # mkdir -p out
 # pushd out
-# cmake .. -DWOLFSSL_ARIA=yes
+# cmake .. -DCI_ARIA=yes
 # cmake --build .
 #
 # # View the available ciphers with:
@@ -158,7 +158,7 @@ build_aria_test 0 N "$THIS_MESSAGE" "$ARIA_BUILD_DIR"
 
 export ARIA_DIR=
 export THIS_MESSAGE="No ARIA Environment Variable, ARIA Enabled"
-build_aria_test 0 Y "$THIS_MESSAGE" "$ARIA_BUILD_DIR" "-DWOLFSSL_ARIA=yes"
+build_aria_test 0 Y "$THIS_MESSAGE" "$ARIA_BUILD_DIR" "-DCI_ARIA=yes"
 
 # ARIA Environment Variable with MagicCrypto in local user directory
 export ARIA_DIR=~/MagicCrypto
@@ -167,16 +167,16 @@ build_aria_test 0 N "$THIS_MESSAGE" "$ARIA_BUILD_DIR"
 
 export ARIA_DIR=~/MagicCrypto
 export THIS_MESSAGE="ARIA Environment Variable with MagicCrypto in local user directory, ARIA Enabled"
-build_aria_test 0 Y "$THIS_MESSAGE" "$ARIA_BUILD_DIR" "-DWOLFSSL_ARIA=yes"
+build_aria_test 0 Y "$THIS_MESSAGE" "$ARIA_BUILD_DIR" "-DCI_ARIA=yes"
 
-# ARIA Environment Variable with MagicCrypto in wolfssl directory
+# ARIA Environment Variable with MagicCrypto in ci directory
 export ARIA_DIR=~/MagicCrypto
-export THIS_MESSAGE="ARIA Environment Variable with MagicCrypto in wolfssl directory, ARIA not enabled."
+export THIS_MESSAGE="ARIA Environment Variable with MagicCrypto in ci directory, ARIA not enabled."
 build_aria_test 0 N "$THIS_MESSAGE" "$ARIA_BUILD_DIR"
 
 export ARIA_DIR=./MagicCrypto
-export THIS_MESSAGE="ARIA Environment Variable with MagicCrypto in wolfssl, ARIA Enabled"
-build_aria_test 0 Y "$THIS_MESSAGE" "$ARIA_BUILD_DIR" "-DWOLFSSL_ARIA=yes"
+export THIS_MESSAGE="ARIA Environment Variable with MagicCrypto in ci, ARIA Enabled"
+build_aria_test 0 Y "$THIS_MESSAGE" "$ARIA_BUILD_DIR" "-DCI_ARIA=yes"
 
 # ARIA Environment Variable with bad directory, ARIA not enabled so bad directory ignored
 export ARIA_DIR=./UnknownDirectory
@@ -187,7 +187,7 @@ build_aria_test 0 N "$THIS_MESSAGE" "$ARIA_BUILD_DIR"
 set +e
 export ARIA_DIR=./UnknownDirectory
 export THIS_MESSAGE="ARIA Environment Variable with bad directory, ARIA Enabled"
-build_aria_test $ARIA_ERROR_CMAKE_FAIL N "$THIS_MESSAGE" "$ARIA_BUILD_DIR" "-DWOLFSSL_ARIA=yes"
+build_aria_test $ARIA_ERROR_CMAKE_FAIL N "$THIS_MESSAGE" "$ARIA_BUILD_DIR" "-DCI_ARIA=yes"
 if [ $? -eq $ARIA_ERROR_CMAKE_FAIL ]; then
     echo "Properly detected bad directory and failed as expected."
 else

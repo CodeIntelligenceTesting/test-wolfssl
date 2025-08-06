@@ -1,15 +1,15 @@
 ﻿/* client.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -34,10 +34,10 @@
 /* utility functions shared between client and server */
 #include <shared/util.h>
 
-/* wolfSSL */
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/ssl.h>
-#include <wolfssl/certs_test.h>
+/* cI */
+#include <ci/wolfcrypt/settings.h>
+#include <ci/ssl.h>
+#include <ci/certs_test.h>
 
 /* Azure Sphere */
 #include <applibs/networking.h>
@@ -55,9 +55,9 @@ int azsphere_client_app(int argc, char** argv)
     size_t             len;
     int ret;
 
-    /* declare wolfSSL objects */
-    WOLFSSL_CTX* ctx = NULL;
-    WOLFSSL* ssl = NULL;
+    /* declare cI objects */
+    CI_CTX* ctx = NULL;
+    CI* ssl = NULL;
 
 	util_PrintIfAddr();
 
@@ -73,19 +73,19 @@ int azsphere_client_app(int argc, char** argv)
         return -1;
     }
 
-    /* Initialize wolfSSL */
-    wolfSSL_Init();
+    /* Initialize cI */
+    cI_Init();
 
-    /* Create and initialize WOLFSSL_CTX */
-    ctx = wolfSSL_CTX_new(wolfTLSv1_2_client_method());
+    /* Create and initialize CI_CTX */
+    ctx = cI_CTX_new(wolfTLSv1_2_client_method());
     if (ctx == NULL) {
-        fprintf(stderr, "ERROR: failed to create WOLFSSL_CTX\n");
+        fprintf(stderr, "ERROR: failed to create CI_CTX\n");
         util_Cleanup(sockfd,ctx,ssl);
         return -1;
     }
 
-    /* Load client certificates into WOLFSSL_CTX */
-    ret = wolfSSL_CTX_load_verify_buffer(ctx, CERT, SIZEOF_CERT, WOLFSSL_FILETYPE_ASN1);
+    /* Load client certificates into CI_CTX */
+    ret = cI_CTX_load_verify_buffer(ctx, CERT, SIZEOF_CERT, CI_FILETYPE_ASN1);
     if (ret != SSL_SUCCESS) {
         fprintf(stderr, "ERROR: failed to load client certificate, "
                         "please check the buffer.\n");
@@ -93,19 +93,19 @@ int azsphere_client_app(int argc, char** argv)
         return -1;
     }
 
-    /* Create a WOLFSSL object */
-    if ((ssl = wolfSSL_new(ctx)) == NULL) {
-        fprintf(stderr, "ERROR: failed to create WOLFSSL object\n");
+    /* Create a CI object */
+    if ((ssl = cI_new(ctx)) == NULL) {
+        fprintf(stderr, "ERROR: failed to create CI object\n");
         util_Cleanup(sockfd,ctx,ssl);
         return -1;
     }
 
-    /* Attach wolfSSL to the socket */
-    wolfSSL_set_fd(ssl, sockfd);
+    /* Attach cI to the socket */
+    cI_set_fd(ssl, sockfd);
 
-    /* Connect to wolfSSL on the server side */
-    if (wolfSSL_connect(ssl) != SSL_SUCCESS) {
-        fprintf(stderr, "ERROR: failed to connect to wolfSSL\n");
+    /* Connect to cI on the server side */
+    if (cI_connect(ssl) != SSL_SUCCESS) {
+        fprintf(stderr, "ERROR: failed to connect to cI\n");
         util_Cleanup(sockfd,ctx,ssl);
         return -1;
     }
@@ -115,7 +115,7 @@ int azsphere_client_app(int argc, char** argv)
     len = strnlen(msg, sizeof(msg));
 
     /* Send the message to the server */
-    if (wolfSSL_write(ssl, msg, (int)len) != len) {
+    if (cI_write(ssl, msg, (int)len) != len) {
         fprintf(stderr, "ERROR: failed to write\n");
         util_Cleanup(sockfd,ctx,ssl);
         return -1;
@@ -123,7 +123,7 @@ int azsphere_client_app(int argc, char** argv)
 
     /* Read the server data into our buff array */
     memset(buff, 0, sizeof(buff));
-    if (wolfSSL_read(ssl, buff, sizeof(buff) - 1) == -1) {
+    if (cI_read(ssl, buff, sizeof(buff) - 1) == -1) {
         fprintf(stderr, "ERROR: failed to read\n");
         util_Cleanup(sockfd,ctx,ssl);
         return -1;

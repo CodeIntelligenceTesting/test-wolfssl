@@ -1,15 +1,15 @@
 /* port/ti/ti-aes.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,21 +24,21 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#if !defined(NO_AES) && defined(WOLFSSL_TI_CRYPT)
+#if !defined(NO_AES) && defined(CI_TI_CRYPT)
 
 #include <stdbool.h>
 #include <stdint.h>
 
-#include <wolfssl/wolfcrypt/aes.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/port/ti/ti-ccm.h>
+#include <ci/wolfcrypt/aes.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/port/ti/ti-ccm.h>
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
@@ -72,7 +72,7 @@ static int AesSetIV(Aes* aes, const byte* iv)
 
 int wc_AesSetKey(Aes* aes, const byte* key, word32 len, const byte* iv, int dir)
 {
-    if (!wolfSSL_TI_CCMInit())
+    if (!cI_TI_CCMInit())
         return 1;
     if ((aes == NULL) || (key == NULL))
         return BAD_FUNC_ARG;
@@ -80,15 +80,15 @@ int wc_AesSetKey(Aes* aes, const byte* key, word32 len, const byte* iv, int dir)
         return BAD_FUNC_ARG;
 
     switch (len) {
-    #ifdef WOLFSSL_AES_128
+    #ifdef CI_AES_128
         case 16:
             break;
     #endif
-    #ifdef WOLFSSL_AES_192
+    #ifdef CI_AES_192
         case 24:
             break;
     #endif
-    #ifdef WOLFSSL_AES_256
+    #ifdef CI_AES_256
         case 32:
             break;
     #endif
@@ -99,7 +99,7 @@ int wc_AesSetKey(Aes* aes, const byte* key, word32 len, const byte* iv, int dir)
     aes->rounds = len / 4 + 6;
 
     XMEMCPY(aes->key, key, len);
-#ifdef WOLFSSL_AES_COUNTER
+#ifdef CI_AES_COUNTER
     aes->left = 0;
 #endif
     return AesSetIV(aes, iv);
@@ -114,17 +114,17 @@ int wc_AesGetKeySize(Aes* aes, word32* keySize)
     }
 
     switch (aes->rounds) {
-#ifdef WOLFSSL_AES_128
+#ifdef CI_AES_128
     case 10:
         *keySize = 16;
         break;
 #endif
-#ifdef WOLFSSL_AES_192
+#ifdef CI_AES_192
     case 12:
         *keySize = 24;
         break;
 #endif
-#ifdef WOLFSSL_AES_256
+#ifdef CI_AES_256
     case 14:
         *keySize = 32;
         break;
@@ -141,7 +141,7 @@ static int AesAlign16(Aes* aes, byte* out, const byte* in, word32 sz,
     word32 dir, word32 mode)
 {
     /* Processed aligned chunk to HW AES */
-    wolfSSL_TI_lockCCM();
+    cI_TI_lockCCM();
     ROM_AESReset(AES_BASE);
     ROM_AESConfigSet(AES_BASE, (aes->keylen-8 | dir |
         (mode == AES_CFG_MODE_CTR_NOCTR ? AES_CFG_MODE_CTR : mode)));
@@ -152,7 +152,7 @@ static int AesAlign16(Aes* aes, byte* out, const byte* in, word32 sz,
         XMEMCPY(aes->tmp, in + sz - AES_BLOCK_SIZE, AES_BLOCK_SIZE);
     }
     ROM_AESDataProcess(AES_BASE, (uint32_t *)in, (uint32_t *)out, sz);
-    wolfSSL_TI_unlockCCM();
+    cI_TI_unlockCCM();
 
     /* store iv for next call */
     if (mode == AES_CFG_MODE_CBC) {
@@ -221,7 +221,7 @@ int wc_AesCbcDecrypt(Aes* aes, byte* out, const byte* in, word32 sz)
     return AesProcess(aes, out, in, sz, AES_CFG_DIR_DECRYPT, AES_CFG_MODE_CBC);
 }
 
-#ifdef WOLFSSL_AES_COUNTER
+#ifdef CI_AES_COUNTER
 int wc_AesCtrEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
 {
     char out_block[AES_BLOCK_SIZE];
@@ -274,10 +274,10 @@ int wc_AesCtrEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
     }
     return 0;
 }
-#endif /* WOLFSSL_AES_COUNTER */
+#endif /* CI_AES_COUNTER */
 
 /* AES-DIRECT */
-#if defined(WOLFSSL_AES_DIRECT)
+#if defined(CI_AES_DIRECT)
 int wc_AesEncryptDirect(Aes* aes, byte* out, const byte* in)
 {
     return AesProcess(aes, out, in, AES_BLOCK_SIZE, AES_CFG_DIR_ENCRYPT,
@@ -293,7 +293,7 @@ int wc_AesSetKeyDirect(Aes* aes, const byte* key, word32 len, const byte* iv,
 {
     return wc_AesSetKey(aes, key, len, iv, dir);
 }
-#endif /* WOLFSSL_AES_DIRECT */
+#endif /* CI_AES_DIRECT */
 
 
 #if defined(HAVE_AESGCM) || defined(HAVE_AESCCM)
@@ -419,7 +419,7 @@ static void AesAuthSetIv(Aes *aes, const byte *nonce, word32 len, word32 L,
 
             XMEMSET(zeros, 0, sizeof(zeros)); /* init to zero */
 
-            wolfSSL_TI_lockCCM();
+            cI_TI_lockCCM();
             /* Perform a basic GHASH operation with the hashsubkey and IV */
             /* get subkey */
             ROM_AESReset(AES_BASE);
@@ -446,7 +446,7 @@ static void AesAuthSetIv(Aes *aes, const byte *nonce, word32 len, word32 L,
             }
 
             ROM_AESTagRead(AES_BASE, aes->reg);
-            wolfSSL_TI_unlockCCM();
+            cI_TI_unlockCCM();
         }
     }
 }
@@ -475,12 +475,12 @@ static int AesAuthEncrypt(Aes* aes, byte* out, const byte* in, word32 inSz,
         /* This is a special case that cannot use the GCM mode because the
          * data and AAD lengths are both zero. The work around is to perform
          * an ECB encryption on IV. */
-        wolfSSL_TI_lockCCM();
+        cI_TI_lockCCM();
         ROM_AESReset(AES_BASE);
         ROM_AESConfigSet(AES_BASE, (aes->keylen-8) | AES_CFG_DIR_ENCRYPT | AES_CFG_MODE_ECB);
         ROM_AESKey1Set(AES_BASE, aes->key, (aes->keylen-8));
         ROM_AESDataProcess(AES_BASE, aes->reg, tmpTag, AES_BLOCK_SIZE);
-        wolfSSL_TI_unlockCCM();
+        cI_TI_unlockCCM();
         XMEMCPY(authTag, tmpTag, authTagSz);
         return 0;
     }
@@ -515,7 +515,7 @@ static int AesAuthEncrypt(Aes* aes, byte* out, const byte* in, word32 inSz,
     }
 
     /* Do AES-CCM/GCM Cipher with Auth */
-    wolfSSL_TI_lockCCM();
+    cI_TI_lockCCM();
     ROM_AESReset(AES_BASE);
     ROM_AESConfigSet(AES_BASE,
         (aes->keylen-8 |
@@ -531,7 +531,7 @@ static int AesAuthEncrypt(Aes* aes, byte* out, const byte* in, word32 inSz,
         (unsigned int*)in_a, (unsigned int*)out_a, inSz,
         (unsigned int*)authIn_a, authInSz,
         (unsigned int*)tmpTag);
-    wolfSSL_TI_unlockCCM();
+    cI_TI_unlockCCM();
 
     if (ret == false) {
         XMEMSET(out, 0, inSz);
@@ -575,12 +575,12 @@ static int AesAuthDecrypt(Aes* aes, byte* out, const byte* in, word32 inSz,
         /* This is a special case that cannot use the GCM mode because the
          * data and AAD lengths are both zero. The work around is to perform
          * an ECB encryption on IV. */
-        wolfSSL_TI_lockCCM();
+        cI_TI_lockCCM();
         ROM_AESReset(AES_BASE);
         ROM_AESConfigSet(AES_BASE, (aes->keylen-8) | AES_CFG_DIR_ENCRYPT | AES_CFG_MODE_ECB);
         ROM_AESKey1Set(AES_BASE, aes->key, (aes->keylen-8));
         ROM_AESDataProcess(AES_BASE, aes->reg, tmpTag, AES_BLOCK_SIZE);
-        wolfSSL_TI_unlockCCM();
+        cI_TI_unlockCCM();
 
         if (XMEMCMP(authTag, tmpTag, authTagSz) != 0) {
             ret = AES_GCM_AUTH_E;
@@ -618,7 +618,7 @@ static int AesAuthDecrypt(Aes* aes, byte* out, const byte* in, word32 inSz,
     }
 
     /* Do AES-CCM/GCM Cipher with Auth */
-    wolfSSL_TI_lockCCM();
+    cI_TI_lockCCM();
     ROM_AESReset(AES_BASE);
     ROM_AESConfigSet(AES_BASE,
         (aes->keylen-8 |
@@ -633,7 +633,7 @@ static int AesAuthDecrypt(Aes* aes, byte* out, const byte* in, word32 inSz,
         (unsigned int*)in_a, (unsigned int*)out_a, inSz,
         (unsigned int*)authIn_a, authInSz,
         (unsigned int*)tmpTag);
-    wolfSSL_TI_unlockCCM();
+    cI_TI_unlockCCM();
 
     if ((ret == false) || (XMEMCMP(authTag, tmpTag, authTagSz) != 0)) {
         XMEMSET(out, 0, inSz);
@@ -664,7 +664,7 @@ int wc_AesGcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
                               byte* authTag, word32 authTagSz,
                               const byte* authIn, word32 authInSz)
 {
-    if (authTagSz < WOLFSSL_MIN_AUTH_TAG_SZ) {
+    if (authTagSz < CI_MIN_AUTH_TAG_SZ) {
         return BAD_FUNC_ARG;
     }
     return AesAuthEncrypt(aes, out, in, sz, iv, ivSz, authTag, authTagSz,
@@ -730,7 +730,7 @@ int wc_AesGcmSetIV(Aes* aes, word32 ivSz,
          * counter to 32-bits. (SP 800-38D 8.3) */
         aes->invokeCtr[0] = 0;
         aes->invokeCtr[1] = (ivSz == GCM_NONCE_MID_SZ) ? 0 : 0xFFFFFFFF;
-    #ifdef WOLFSSL_AESGCM_STREAM
+    #ifdef CI_AESGCM_STREAM
         aes->ctrSet = 1;
     #endif
         aes->nonceSz = ivSz;
@@ -779,7 +779,7 @@ int wc_Gmac(const byte* key, word32 keySz, byte* iv, word32 ivSz,
             const byte* authIn, word32 authInSz,
             byte* authTag, word32 authTagSz, WC_RNG* rng)
 {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     Aes *aes = NULL;
 #else
     Aes aes[1];
@@ -792,7 +792,7 @@ int wc_Gmac(const byte* key, word32 keySz, byte* iv, word32 ivSz,
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if ((aes = (Aes *)XMALLOC(sizeof *aes, NULL,
                               DYNAMIC_TYPE_AES)) == NULL)
         return MEMORY_E;
@@ -809,7 +809,7 @@ int wc_Gmac(const byte* key, word32 keySz, byte* iv, word32 ivSz,
         wc_AesFree(aes);
     }
     ForceZero(aes, sizeof *aes);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(aes, NULL, DYNAMIC_TYPE_AES);
 #endif
 
@@ -823,7 +823,7 @@ int wc_GmacVerify(const byte* key, word32 keySz,
 {
     int ret;
 #ifdef HAVE_AES_DECRYPT
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     Aes *aes = NULL;
 #else
     Aes aes[1];
@@ -835,7 +835,7 @@ int wc_GmacVerify(const byte* key, word32 keySz,
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if ((aes = (Aes *)XMALLOC(sizeof *aes, NULL,
                               DYNAMIC_TYPE_AES)) == NULL)
         return MEMORY_E;
@@ -850,7 +850,7 @@ int wc_GmacVerify(const byte* key, word32 keySz,
         wc_AesFree(aes);
     }
     ForceZero(aes, sizeof *aes);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(aes, NULL, DYNAMIC_TYPE_AES);
 #endif
 #else
@@ -978,4 +978,4 @@ void wc_AesFree(Aes* aes)
     (void)aes;
 }
 
-#endif /* !NO_AES && WOLFSSL_TI_CRYPT */
+#endif /* !NO_AES && CI_TI_CRYPT */

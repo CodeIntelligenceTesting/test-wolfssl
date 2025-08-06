@@ -10,5 +10,5 @@ EXTRA_DIST+= IDE/HEXAGON/ecc-verify.c
 EXTRA_DIST+= IDE/HEXAGON/ecc-verify-benchmark.c
 
 EXTRA_DIST+= IDE/HEXAGON/DSP/Makefile
-EXTRA_DIST+= IDE/HEXAGON/DSP/wolfssl_dsp.idl
+EXTRA_DIST+= IDE/HEXAGON/DSP/ci_dsp.idl
 

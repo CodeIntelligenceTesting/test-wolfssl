@@ -35,7 +35,7 @@ server_pid=$no_pid
 # let's use absolute path to a local dir (make distcheck may be in sub dir)
 # also let's add some randomness by adding pid in case multiple 'make check's
 # per source tree
-ready_file=`pwd`/wolfssl_crl_ready$$
+ready_file=`pwd`/ci_crl_ready$$
 CERT_DIR=certs
 
 remove_ready_file() {

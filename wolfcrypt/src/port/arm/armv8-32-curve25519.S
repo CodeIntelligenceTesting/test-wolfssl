@@ -1,15 +1,15 @@
 /* armv8-32-curve25519
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -19,19 +19,19 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1335, USA
  */
 
-/* Generated using (from wolfssl):
+/* Generated using (from ci):
  *   cd ../scripts
- *   ruby ./x25519/x25519.rb arm32 ../wolfssl/wolfcrypt/src/port/arm/armv8-32-curve25519.S
+ *   ruby ./x25519/x25519.rb arm32 ../ci/wolfcrypt/src/port/arm/armv8-32-curve25519.S
  */
 
 #ifdef HAVE_CONFIG_H
     #include <config.h>
 #endif /* HAVE_CONFIG_H */
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#ifdef WOLFSSL_ARMASM
+#ifdef CI_ARMASM
 #if !defined(__aarch64__) && defined(__arm__) && !defined(__thumb__)
-#ifndef WOLFSSL_ARMASM_INLINE
+#ifndef CI_ARMASM_INLINE
 #if defined(HAVE_CURVE25519) || defined(HAVE_ED25519)
 #if !defined(CURVE25519_SMALL) || !defined(ED25519_SMALL)
 
@@ -49,13 +49,13 @@ fe_init:
 fe_add_sub_op:
 	push	{lr}
 	# Add-Sub
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r2]
 	ldr	r5, [r2, #4]
 #else
 	ldrd	r4, r5, [r2]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r3]
 	ldr	r7, [r3, #4]
 #else
@@ -66,7 +66,7 @@ fe_add_sub_op:
 	mov	r12, #0
 	adcs	r9, r5, r7
 	adc	r12, r12, #0
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r0]
 	str	r9, [r0, #4]
 #else
@@ -75,19 +75,19 @@ fe_add_sub_op:
 	#  Sub
 	subs	r10, r4, r6
 	sbcs	r11, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r10, [r1]
 	str	r11, [r1, #4]
 #else
 	strd	r10, r11, [r1]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r2, #8]
 	ldr	r5, [r2, #12]
 #else
 	ldrd	r4, r5, [r2, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r3, #8]
 	ldr	r7, [r3, #12]
 #else
@@ -98,7 +98,7 @@ fe_add_sub_op:
 	mov	lr, #0
 	sbcs	r11, r5, r7
 	adc	lr, lr, #0
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r10, [r1, #8]
 	str	r11, [r1, #12]
 #else
@@ -108,19 +108,19 @@ fe_add_sub_op:
 	subs	r12, r12, #1
 	adcs	r8, r4, r6
 	adcs	r9, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r0, #8]
 	str	r9, [r0, #12]
 #else
 	strd	r8, r9, [r0, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r2, #16]
 	ldr	r5, [r2, #20]
 #else
 	ldrd	r4, r5, [r2, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r3, #16]
 	ldr	r7, [r3, #20]
 #else
@@ -131,7 +131,7 @@ fe_add_sub_op:
 	mov	r12, #0
 	adcs	r9, r5, r7
 	adc	r12, r12, #0
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r0, #16]
 	str	r9, [r0, #20]
 #else
@@ -141,19 +141,19 @@ fe_add_sub_op:
 	subs	lr, lr, #1
 	sbcs	r10, r4, r6
 	sbcs	r11, r5, r7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r10, [r1, #16]
 	str	r11, [r1, #20]
 #else
 	strd	r10, r11, [r1, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r2, #24]
 	ldr	r5, [r2, #28]
 #else
 	ldrd	r4, r5, [r2, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r3, #24]
 	ldr	r7, [r3, #28]
 #else
@@ -175,13 +175,13 @@ fe_add_sub_op:
 	orr	r3, r3, r9, lsr #31
 	mul	r12, r3, r12
 	#   Add -x*modulus (if overflow)
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0]
 	ldr	r5, [r0, #4]
 #else
 	ldrd	r4, r5, [r0]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r6, [r0, #8]
 	ldr	r7, [r0, #12]
 #else
@@ -191,19 +191,19 @@ fe_add_sub_op:
 	adcs	r5, r5, #0
 	adcs	r6, r6, #0
 	adcs	r7, r7, #0
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0]
 	str	r5, [r0, #4]
 #else
 	strd	r4, r5, [r0]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0, #8]
 	str	r7, [r0, #12]
 #else
 	strd	r6, r7, [r0, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r0, #16]
 	ldr	r5, [r0, #20]
 #else
@@ -211,20 +211,20 @@ fe_add_sub_op:
 #endif
 	adcs	r4, r4, #0
 	adcs	r5, r5, #0
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #16]
 	str	r5, [r0, #20]
 #else
 	strd	r4, r5, [r0, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r9, r9, #0x80000000
 #else
 	bfc	r9, #31, #1
 #endif
 	adcs	r8, r8, #0
 	adc	r9, r9, #0
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r0, #24]
 	str	r9, [r0, #28]
 #else
@@ -243,7 +243,7 @@ fe_add_sub_op:
 	sbcs	r7, r7, #0
 	sbcs	r8, r8, #0
 	sbcs	r9, r9, #0
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r11, r11, #0x80000000
 #else
 	bfc	r11, #31, #1
@@ -283,7 +283,7 @@ fe_sub_op:
 	sbcs	r9, r9, #0
 	sbcs	r10, r10, #0
 	sbcs	r11, r11, #0
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	lr, lr, #0x80000000
 #else
 	bfc	lr, #31, #1
@@ -333,7 +333,7 @@ fe_add_op:
 	adcs	r9, r9, #0
 	adcs	r10, r10, #0
 	adcs	r11, r11, #0
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	lr, lr, #0x80000000
 #else
 	bfc	lr, #31, #1
@@ -368,7 +368,7 @@ fe_frombytes:
 	ldr	r7, [r1, #20]
 	ldr	r8, [r1, #24]
 	ldr	r9, [r1, #28]
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r9, r9, #0x80000000
 #else
 	bfc	r9, #31, #1
@@ -408,7 +408,7 @@ fe_tobytes:
 	adcs	r7, r7, #0
 	adcs	r8, r8, #0
 	adc	r9, r9, #0
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r9, r9, #0x80000000
 #else
 	bfc	r9, #31, #1
@@ -466,49 +466,49 @@ fe_0:
 fe_copy:
 	push	{r4, r5, lr}
 	# Copy
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r2, [r1]
 	ldr	r3, [r1, #4]
 #else
 	ldrd	r2, r3, [r1]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r1, #8]
 	ldr	r5, [r1, #12]
 #else
 	ldrd	r4, r5, [r1, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r2, [r0]
 	str	r3, [r0, #4]
 #else
 	strd	r2, r3, [r0]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #8]
 	str	r5, [r0, #12]
 #else
 	strd	r4, r5, [r0, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r2, [r1, #16]
 	ldr	r3, [r1, #20]
 #else
 	ldrd	r2, r3, [r1, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r4, [r1, #24]
 	ldr	r5, [r1, #28]
 #else
 	ldrd	r4, r5, [r1, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r2, [r0, #16]
 	str	r3, [r0, #20]
 #else
 	strd	r2, r3, [r0, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #24]
 	str	r5, [r0, #28]
 #else
@@ -564,7 +564,7 @@ fe_isnonzero:
 	adcs	r7, r7, #0
 	adcs	r8, r8, #0
 	adc	r9, r9, #0
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r9, r9, #0x80000000
 #else
 	bfc	r9, #31, #1
@@ -608,13 +608,13 @@ fe_isnegative:
 	.type	fe_cmov_table, %function
 fe_cmov_table:
 	push	{r4, r5, r6, r7, r8, r9, r10, r11, lr}
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r2, r2, #24
 	asr	r2, r2, #24
 #else
 	sxtb	r2, r2
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	lsl	r3, r2, #24
 	asr	r3, r2, #31
 #else
@@ -628,7 +628,7 @@ fe_cmov_table:
 	mov	r7, #0
 	mov	r8, #0
 	mov	r9, #0
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r3, #0x800000
 	lsl	r3, r3, #8
 	add	r3, r3, #0x0
@@ -638,7 +638,7 @@ fe_cmov_table:
 	ror	r3, r3, #31
 	ror	r3, r3, r12
 	asr	r3, r3, #31
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1]
 	ldr	r11, [r1, #4]
 #else
@@ -650,7 +650,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r4, r4, r10
 	eor	r5, r5, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #32]
 	ldr	r11, [r1, #36]
 #else
@@ -662,7 +662,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r6, r6, r10
 	eor	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #64]
 	ldr	r11, [r1, #68]
 #else
@@ -675,7 +675,7 @@ fe_cmov_table:
 	eor	r8, r8, r10
 	eor	r9, r9, r11
 	add	r1, r1, #0x60
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r3, #0x800000
 	lsl	r3, r3, #8
 	add	r3, r3, #0x0
@@ -685,7 +685,7 @@ fe_cmov_table:
 	ror	r3, r3, #30
 	ror	r3, r3, r12
 	asr	r3, r3, #31
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1]
 	ldr	r11, [r1, #4]
 #else
@@ -697,7 +697,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r4, r4, r10
 	eor	r5, r5, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #32]
 	ldr	r11, [r1, #36]
 #else
@@ -709,7 +709,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r6, r6, r10
 	eor	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #64]
 	ldr	r11, [r1, #68]
 #else
@@ -722,7 +722,7 @@ fe_cmov_table:
 	eor	r8, r8, r10
 	eor	r9, r9, r11
 	add	r1, r1, #0x60
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r3, #0x800000
 	lsl	r3, r3, #8
 	add	r3, r3, #0x0
@@ -732,7 +732,7 @@ fe_cmov_table:
 	ror	r3, r3, #29
 	ror	r3, r3, r12
 	asr	r3, r3, #31
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1]
 	ldr	r11, [r1, #4]
 #else
@@ -744,7 +744,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r4, r4, r10
 	eor	r5, r5, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #32]
 	ldr	r11, [r1, #36]
 #else
@@ -756,7 +756,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r6, r6, r10
 	eor	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #64]
 	ldr	r11, [r1, #68]
 #else
@@ -769,7 +769,7 @@ fe_cmov_table:
 	eor	r8, r8, r10
 	eor	r9, r9, r11
 	add	r1, r1, #0x60
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r3, #0x800000
 	lsl	r3, r3, #8
 	add	r3, r3, #0x0
@@ -779,7 +779,7 @@ fe_cmov_table:
 	ror	r3, r3, #28
 	ror	r3, r3, r12
 	asr	r3, r3, #31
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1]
 	ldr	r11, [r1, #4]
 #else
@@ -791,7 +791,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r4, r4, r10
 	eor	r5, r5, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #32]
 	ldr	r11, [r1, #36]
 #else
@@ -803,7 +803,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r6, r6, r10
 	eor	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #64]
 	ldr	r11, [r1, #68]
 #else
@@ -816,7 +816,7 @@ fe_cmov_table:
 	eor	r8, r8, r10
 	eor	r9, r9, r11
 	add	r1, r1, #0x60
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r3, #0x800000
 	lsl	r3, r3, #8
 	add	r3, r3, #0x0
@@ -826,7 +826,7 @@ fe_cmov_table:
 	ror	r3, r3, #27
 	ror	r3, r3, r12
 	asr	r3, r3, #31
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1]
 	ldr	r11, [r1, #4]
 #else
@@ -838,7 +838,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r4, r4, r10
 	eor	r5, r5, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #32]
 	ldr	r11, [r1, #36]
 #else
@@ -850,7 +850,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r6, r6, r10
 	eor	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #64]
 	ldr	r11, [r1, #68]
 #else
@@ -863,7 +863,7 @@ fe_cmov_table:
 	eor	r8, r8, r10
 	eor	r9, r9, r11
 	add	r1, r1, #0x60
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r3, #0x800000
 	lsl	r3, r3, #8
 	add	r3, r3, #0x0
@@ -873,7 +873,7 @@ fe_cmov_table:
 	ror	r3, r3, #26
 	ror	r3, r3, r12
 	asr	r3, r3, #31
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1]
 	ldr	r11, [r1, #4]
 #else
@@ -885,7 +885,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r4, r4, r10
 	eor	r5, r5, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #32]
 	ldr	r11, [r1, #36]
 #else
@@ -897,7 +897,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r6, r6, r10
 	eor	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #64]
 	ldr	r11, [r1, #68]
 #else
@@ -910,7 +910,7 @@ fe_cmov_table:
 	eor	r8, r8, r10
 	eor	r9, r9, r11
 	add	r1, r1, #0x60
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r3, #0x800000
 	lsl	r3, r3, #8
 	add	r3, r3, #0x0
@@ -920,7 +920,7 @@ fe_cmov_table:
 	ror	r3, r3, #25
 	ror	r3, r3, r12
 	asr	r3, r3, #31
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1]
 	ldr	r11, [r1, #4]
 #else
@@ -932,7 +932,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r4, r4, r10
 	eor	r5, r5, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #32]
 	ldr	r11, [r1, #36]
 #else
@@ -944,7 +944,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r6, r6, r10
 	eor	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #64]
 	ldr	r11, [r1, #68]
 #else
@@ -957,7 +957,7 @@ fe_cmov_table:
 	eor	r8, r8, r10
 	eor	r9, r9, r11
 	add	r1, r1, #0x60
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r3, #0x800000
 	lsl	r3, r3, #8
 	add	r3, r3, #0x0
@@ -967,7 +967,7 @@ fe_cmov_table:
 	ror	r3, r3, #24
 	ror	r3, r3, r12
 	asr	r3, r3, #31
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1]
 	ldr	r11, [r1, #4]
 #else
@@ -979,7 +979,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r4, r4, r10
 	eor	r5, r5, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #32]
 	ldr	r11, [r1, #36]
 #else
@@ -991,7 +991,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r6, r6, r10
 	eor	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #64]
 	ldr	r11, [r1, #68]
 #else
@@ -1024,25 +1024,25 @@ fe_cmov_table:
 	eor	r11, r11, r9
 	and	r11, r11, r12
 	eor	r9, r9, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0]
 	str	r5, [r0, #4]
 #else
 	strd	r4, r5, [r0]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0, #32]
 	str	r7, [r0, #36]
 #else
 	strd	r6, r7, [r0, #32]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r0, #64]
 	str	r9, [r0, #68]
 #else
 	strd	r8, r9, [r0, #64]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	lsl	r3, r2, #24
 	asr	r3, r2, #31
 #else
@@ -1056,7 +1056,7 @@ fe_cmov_table:
 	mov	r7, #0
 	mov	r8, #0
 	mov	r9, #0
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r3, #0x800000
 	lsl	r3, r3, #8
 	add	r3, r3, #0x0
@@ -1066,7 +1066,7 @@ fe_cmov_table:
 	ror	r3, r3, #31
 	ror	r3, r3, r12
 	asr	r3, r3, #31
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #8]
 	ldr	r11, [r1, #12]
 #else
@@ -1078,7 +1078,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r4, r4, r10
 	eor	r5, r5, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #40]
 	ldr	r11, [r1, #44]
 #else
@@ -1090,7 +1090,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r6, r6, r10
 	eor	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #72]
 	ldr	r11, [r1, #76]
 #else
@@ -1103,7 +1103,7 @@ fe_cmov_table:
 	eor	r8, r8, r10
 	eor	r9, r9, r11
 	add	r1, r1, #0x60
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r3, #0x800000
 	lsl	r3, r3, #8
 	add	r3, r3, #0x0
@@ -1113,7 +1113,7 @@ fe_cmov_table:
 	ror	r3, r3, #30
 	ror	r3, r3, r12
 	asr	r3, r3, #31
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #8]
 	ldr	r11, [r1, #12]
 #else
@@ -1125,7 +1125,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r4, r4, r10
 	eor	r5, r5, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #40]
 	ldr	r11, [r1, #44]
 #else
@@ -1137,7 +1137,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r6, r6, r10
 	eor	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #72]
 	ldr	r11, [r1, #76]
 #else
@@ -1150,7 +1150,7 @@ fe_cmov_table:
 	eor	r8, r8, r10
 	eor	r9, r9, r11
 	add	r1, r1, #0x60
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r3, #0x800000
 	lsl	r3, r3, #8
 	add	r3, r3, #0x0
@@ -1160,7 +1160,7 @@ fe_cmov_table:
 	ror	r3, r3, #29
 	ror	r3, r3, r12
 	asr	r3, r3, #31
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #8]
 	ldr	r11, [r1, #12]
 #else
@@ -1172,7 +1172,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r4, r4, r10
 	eor	r5, r5, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #40]
 	ldr	r11, [r1, #44]
 #else
@@ -1184,7 +1184,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r6, r6, r10
 	eor	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #72]
 	ldr	r11, [r1, #76]
 #else
@@ -1197,7 +1197,7 @@ fe_cmov_table:
 	eor	r8, r8, r10
 	eor	r9, r9, r11
 	add	r1, r1, #0x60
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r3, #0x800000
 	lsl	r3, r3, #8
 	add	r3, r3, #0x0
@@ -1207,7 +1207,7 @@ fe_cmov_table:
 	ror	r3, r3, #28
 	ror	r3, r3, r12
 	asr	r3, r3, #31
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #8]
 	ldr	r11, [r1, #12]
 #else
@@ -1219,7 +1219,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r4, r4, r10
 	eor	r5, r5, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #40]
 	ldr	r11, [r1, #44]
 #else
@@ -1231,7 +1231,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r6, r6, r10
 	eor	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #72]
 	ldr	r11, [r1, #76]
 #else
@@ -1244,7 +1244,7 @@ fe_cmov_table:
 	eor	r8, r8, r10
 	eor	r9, r9, r11
 	add	r1, r1, #0x60
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r3, #0x800000
 	lsl	r3, r3, #8
 	add	r3, r3, #0x0
@@ -1254,7 +1254,7 @@ fe_cmov_table:
 	ror	r3, r3, #27
 	ror	r3, r3, r12
 	asr	r3, r3, #31
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #8]
 	ldr	r11, [r1, #12]
 #else
@@ -1266,7 +1266,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r4, r4, r10
 	eor	r5, r5, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #40]
 	ldr	r11, [r1, #44]
 #else
@@ -1278,7 +1278,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r6, r6, r10
 	eor	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #72]
 	ldr	r11, [r1, #76]
 #else
@@ -1291,7 +1291,7 @@ fe_cmov_table:
 	eor	r8, r8, r10
 	eor	r9, r9, r11
 	add	r1, r1, #0x60
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r3, #0x800000
 	lsl	r3, r3, #8
 	add	r3, r3, #0x0
@@ -1301,7 +1301,7 @@ fe_cmov_table:
 	ror	r3, r3, #26
 	ror	r3, r3, r12
 	asr	r3, r3, #31
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #8]
 	ldr	r11, [r1, #12]
 #else
@@ -1313,7 +1313,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r4, r4, r10
 	eor	r5, r5, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #40]
 	ldr	r11, [r1, #44]
 #else
@@ -1325,7 +1325,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r6, r6, r10
 	eor	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #72]
 	ldr	r11, [r1, #76]
 #else
@@ -1338,7 +1338,7 @@ fe_cmov_table:
 	eor	r8, r8, r10
 	eor	r9, r9, r11
 	add	r1, r1, #0x60
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r3, #0x800000
 	lsl	r3, r3, #8
 	add	r3, r3, #0x0
@@ -1348,7 +1348,7 @@ fe_cmov_table:
 	ror	r3, r3, #25
 	ror	r3, r3, r12
 	asr	r3, r3, #31
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #8]
 	ldr	r11, [r1, #12]
 #else
@@ -1360,7 +1360,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r4, r4, r10
 	eor	r5, r5, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #40]
 	ldr	r11, [r1, #44]
 #else
@@ -1372,7 +1372,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r6, r6, r10
 	eor	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #72]
 	ldr	r11, [r1, #76]
 #else
@@ -1385,7 +1385,7 @@ fe_cmov_table:
 	eor	r8, r8, r10
 	eor	r9, r9, r11
 	add	r1, r1, #0x60
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r3, #0x800000
 	lsl	r3, r3, #8
 	add	r3, r3, #0x0
@@ -1395,7 +1395,7 @@ fe_cmov_table:
 	ror	r3, r3, #24
 	ror	r3, r3, r12
 	asr	r3, r3, #31
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #8]
 	ldr	r11, [r1, #12]
 #else
@@ -1407,7 +1407,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r4, r4, r10
 	eor	r5, r5, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #40]
 	ldr	r11, [r1, #44]
 #else
@@ -1419,7 +1419,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r6, r6, r10
 	eor	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #72]
 	ldr	r11, [r1, #76]
 #else
@@ -1453,25 +1453,25 @@ fe_cmov_table:
 	eor	r11, r11, r9
 	and	r11, r11, r12
 	eor	r9, r9, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #8]
 	str	r5, [r0, #12]
 #else
 	strd	r4, r5, [r0, #8]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0, #40]
 	str	r7, [r0, #44]
 #else
 	strd	r6, r7, [r0, #40]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r0, #72]
 	str	r9, [r0, #76]
 #else
 	strd	r8, r9, [r0, #72]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	lsl	r3, r2, #24
 	asr	r3, r2, #31
 #else
@@ -1485,7 +1485,7 @@ fe_cmov_table:
 	mov	r7, #0
 	mov	r8, #0
 	mov	r9, #0
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r3, #0x800000
 	lsl	r3, r3, #8
 	add	r3, r3, #0x0
@@ -1495,7 +1495,7 @@ fe_cmov_table:
 	ror	r3, r3, #31
 	ror	r3, r3, r12
 	asr	r3, r3, #31
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #16]
 	ldr	r11, [r1, #20]
 #else
@@ -1507,7 +1507,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r4, r4, r10
 	eor	r5, r5, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #48]
 	ldr	r11, [r1, #52]
 #else
@@ -1519,7 +1519,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r6, r6, r10
 	eor	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #80]
 	ldr	r11, [r1, #84]
 #else
@@ -1532,7 +1532,7 @@ fe_cmov_table:
 	eor	r8, r8, r10
 	eor	r9, r9, r11
 	add	r1, r1, #0x60
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r3, #0x800000
 	lsl	r3, r3, #8
 	add	r3, r3, #0x0
@@ -1542,7 +1542,7 @@ fe_cmov_table:
 	ror	r3, r3, #30
 	ror	r3, r3, r12
 	asr	r3, r3, #31
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #16]
 	ldr	r11, [r1, #20]
 #else
@@ -1554,7 +1554,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r4, r4, r10
 	eor	r5, r5, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #48]
 	ldr	r11, [r1, #52]
 #else
@@ -1566,7 +1566,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r6, r6, r10
 	eor	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #80]
 	ldr	r11, [r1, #84]
 #else
@@ -1579,7 +1579,7 @@ fe_cmov_table:
 	eor	r8, r8, r10
 	eor	r9, r9, r11
 	add	r1, r1, #0x60
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r3, #0x800000
 	lsl	r3, r3, #8
 	add	r3, r3, #0x0
@@ -1589,7 +1589,7 @@ fe_cmov_table:
 	ror	r3, r3, #29
 	ror	r3, r3, r12
 	asr	r3, r3, #31
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #16]
 	ldr	r11, [r1, #20]
 #else
@@ -1601,7 +1601,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r4, r4, r10
 	eor	r5, r5, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #48]
 	ldr	r11, [r1, #52]
 #else
@@ -1613,7 +1613,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r6, r6, r10
 	eor	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #80]
 	ldr	r11, [r1, #84]
 #else
@@ -1626,7 +1626,7 @@ fe_cmov_table:
 	eor	r8, r8, r10
 	eor	r9, r9, r11
 	add	r1, r1, #0x60
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r3, #0x800000
 	lsl	r3, r3, #8
 	add	r3, r3, #0x0
@@ -1636,7 +1636,7 @@ fe_cmov_table:
 	ror	r3, r3, #28
 	ror	r3, r3, r12
 	asr	r3, r3, #31
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #16]
 	ldr	r11, [r1, #20]
 #else
@@ -1648,7 +1648,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r4, r4, r10
 	eor	r5, r5, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #48]
 	ldr	r11, [r1, #52]
 #else
@@ -1660,7 +1660,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r6, r6, r10
 	eor	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #80]
 	ldr	r11, [r1, #84]
 #else
@@ -1673,7 +1673,7 @@ fe_cmov_table:
 	eor	r8, r8, r10
 	eor	r9, r9, r11
 	add	r1, r1, #0x60
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r3, #0x800000
 	lsl	r3, r3, #8
 	add	r3, r3, #0x0
@@ -1683,7 +1683,7 @@ fe_cmov_table:
 	ror	r3, r3, #27
 	ror	r3, r3, r12
 	asr	r3, r3, #31
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #16]
 	ldr	r11, [r1, #20]
 #else
@@ -1695,7 +1695,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r4, r4, r10
 	eor	r5, r5, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #48]
 	ldr	r11, [r1, #52]
 #else
@@ -1707,7 +1707,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r6, r6, r10
 	eor	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #80]
 	ldr	r11, [r1, #84]
 #else
@@ -1720,7 +1720,7 @@ fe_cmov_table:
 	eor	r8, r8, r10
 	eor	r9, r9, r11
 	add	r1, r1, #0x60
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r3, #0x800000
 	lsl	r3, r3, #8
 	add	r3, r3, #0x0
@@ -1730,7 +1730,7 @@ fe_cmov_table:
 	ror	r3, r3, #26
 	ror	r3, r3, r12
 	asr	r3, r3, #31
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #16]
 	ldr	r11, [r1, #20]
 #else
@@ -1742,7 +1742,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r4, r4, r10
 	eor	r5, r5, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #48]
 	ldr	r11, [r1, #52]
 #else
@@ -1754,7 +1754,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r6, r6, r10
 	eor	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #80]
 	ldr	r11, [r1, #84]
 #else
@@ -1767,7 +1767,7 @@ fe_cmov_table:
 	eor	r8, r8, r10
 	eor	r9, r9, r11
 	add	r1, r1, #0x60
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r3, #0x800000
 	lsl	r3, r3, #8
 	add	r3, r3, #0x0
@@ -1777,7 +1777,7 @@ fe_cmov_table:
 	ror	r3, r3, #25
 	ror	r3, r3, r12
 	asr	r3, r3, #31
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #16]
 	ldr	r11, [r1, #20]
 #else
@@ -1789,7 +1789,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r4, r4, r10
 	eor	r5, r5, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #48]
 	ldr	r11, [r1, #52]
 #else
@@ -1801,7 +1801,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r6, r6, r10
 	eor	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #80]
 	ldr	r11, [r1, #84]
 #else
@@ -1814,7 +1814,7 @@ fe_cmov_table:
 	eor	r8, r8, r10
 	eor	r9, r9, r11
 	add	r1, r1, #0x60
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r3, #0x800000
 	lsl	r3, r3, #8
 	add	r3, r3, #0x0
@@ -1824,7 +1824,7 @@ fe_cmov_table:
 	ror	r3, r3, #24
 	ror	r3, r3, r12
 	asr	r3, r3, #31
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #16]
 	ldr	r11, [r1, #20]
 #else
@@ -1836,7 +1836,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r4, r4, r10
 	eor	r5, r5, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #48]
 	ldr	r11, [r1, #52]
 #else
@@ -1848,7 +1848,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r6, r6, r10
 	eor	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #80]
 	ldr	r11, [r1, #84]
 #else
@@ -1882,25 +1882,25 @@ fe_cmov_table:
 	eor	r11, r11, r9
 	and	r11, r11, r12
 	eor	r9, r9, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #16]
 	str	r5, [r0, #20]
 #else
 	strd	r4, r5, [r0, #16]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0, #48]
 	str	r7, [r0, #52]
 #else
 	strd	r6, r7, [r0, #48]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r0, #80]
 	str	r9, [r0, #84]
 #else
 	strd	r8, r9, [r0, #80]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	lsl	r3, r2, #24
 	asr	r3, r2, #31
 #else
@@ -1914,7 +1914,7 @@ fe_cmov_table:
 	mov	r7, #0
 	mov	r8, #0
 	mov	r9, #0
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r3, #0x800000
 	lsl	r3, r3, #8
 	add	r3, r3, #0x0
@@ -1924,7 +1924,7 @@ fe_cmov_table:
 	ror	r3, r3, #31
 	ror	r3, r3, r12
 	asr	r3, r3, #31
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #24]
 	ldr	r11, [r1, #28]
 #else
@@ -1936,7 +1936,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r4, r4, r10
 	eor	r5, r5, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #56]
 	ldr	r11, [r1, #60]
 #else
@@ -1948,7 +1948,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r6, r6, r10
 	eor	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #88]
 	ldr	r11, [r1, #92]
 #else
@@ -1961,7 +1961,7 @@ fe_cmov_table:
 	eor	r8, r8, r10
 	eor	r9, r9, r11
 	add	r1, r1, #0x60
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r3, #0x800000
 	lsl	r3, r3, #8
 	add	r3, r3, #0x0
@@ -1971,7 +1971,7 @@ fe_cmov_table:
 	ror	r3, r3, #30
 	ror	r3, r3, r12
 	asr	r3, r3, #31
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #24]
 	ldr	r11, [r1, #28]
 #else
@@ -1983,7 +1983,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r4, r4, r10
 	eor	r5, r5, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #56]
 	ldr	r11, [r1, #60]
 #else
@@ -1995,7 +1995,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r6, r6, r10
 	eor	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #88]
 	ldr	r11, [r1, #92]
 #else
@@ -2008,7 +2008,7 @@ fe_cmov_table:
 	eor	r8, r8, r10
 	eor	r9, r9, r11
 	add	r1, r1, #0x60
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r3, #0x800000
 	lsl	r3, r3, #8
 	add	r3, r3, #0x0
@@ -2018,7 +2018,7 @@ fe_cmov_table:
 	ror	r3, r3, #29
 	ror	r3, r3, r12
 	asr	r3, r3, #31
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #24]
 	ldr	r11, [r1, #28]
 #else
@@ -2030,7 +2030,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r4, r4, r10
 	eor	r5, r5, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #56]
 	ldr	r11, [r1, #60]
 #else
@@ -2042,7 +2042,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r6, r6, r10
 	eor	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #88]
 	ldr	r11, [r1, #92]
 #else
@@ -2055,7 +2055,7 @@ fe_cmov_table:
 	eor	r8, r8, r10
 	eor	r9, r9, r11
 	add	r1, r1, #0x60
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r3, #0x800000
 	lsl	r3, r3, #8
 	add	r3, r3, #0x0
@@ -2065,7 +2065,7 @@ fe_cmov_table:
 	ror	r3, r3, #28
 	ror	r3, r3, r12
 	asr	r3, r3, #31
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #24]
 	ldr	r11, [r1, #28]
 #else
@@ -2077,7 +2077,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r4, r4, r10
 	eor	r5, r5, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #56]
 	ldr	r11, [r1, #60]
 #else
@@ -2089,7 +2089,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r6, r6, r10
 	eor	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #88]
 	ldr	r11, [r1, #92]
 #else
@@ -2102,7 +2102,7 @@ fe_cmov_table:
 	eor	r8, r8, r10
 	eor	r9, r9, r11
 	add	r1, r1, #0x60
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r3, #0x800000
 	lsl	r3, r3, #8
 	add	r3, r3, #0x0
@@ -2112,7 +2112,7 @@ fe_cmov_table:
 	ror	r3, r3, #27
 	ror	r3, r3, r12
 	asr	r3, r3, #31
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #24]
 	ldr	r11, [r1, #28]
 #else
@@ -2124,7 +2124,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r4, r4, r10
 	eor	r5, r5, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #56]
 	ldr	r11, [r1, #60]
 #else
@@ -2136,7 +2136,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r6, r6, r10
 	eor	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #88]
 	ldr	r11, [r1, #92]
 #else
@@ -2149,7 +2149,7 @@ fe_cmov_table:
 	eor	r8, r8, r10
 	eor	r9, r9, r11
 	add	r1, r1, #0x60
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r3, #0x800000
 	lsl	r3, r3, #8
 	add	r3, r3, #0x0
@@ -2159,7 +2159,7 @@ fe_cmov_table:
 	ror	r3, r3, #26
 	ror	r3, r3, r12
 	asr	r3, r3, #31
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #24]
 	ldr	r11, [r1, #28]
 #else
@@ -2171,7 +2171,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r4, r4, r10
 	eor	r5, r5, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #56]
 	ldr	r11, [r1, #60]
 #else
@@ -2183,7 +2183,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r6, r6, r10
 	eor	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #88]
 	ldr	r11, [r1, #92]
 #else
@@ -2196,7 +2196,7 @@ fe_cmov_table:
 	eor	r8, r8, r10
 	eor	r9, r9, r11
 	add	r1, r1, #0x60
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r3, #0x800000
 	lsl	r3, r3, #8
 	add	r3, r3, #0x0
@@ -2206,7 +2206,7 @@ fe_cmov_table:
 	ror	r3, r3, #25
 	ror	r3, r3, r12
 	asr	r3, r3, #31
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #24]
 	ldr	r11, [r1, #28]
 #else
@@ -2218,7 +2218,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r4, r4, r10
 	eor	r5, r5, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #56]
 	ldr	r11, [r1, #60]
 #else
@@ -2230,7 +2230,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r6, r6, r10
 	eor	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #88]
 	ldr	r11, [r1, #92]
 #else
@@ -2243,7 +2243,7 @@ fe_cmov_table:
 	eor	r8, r8, r10
 	eor	r9, r9, r11
 	add	r1, r1, #0x60
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r3, #0x800000
 	lsl	r3, r3, #8
 	add	r3, r3, #0x0
@@ -2253,7 +2253,7 @@ fe_cmov_table:
 	ror	r3, r3, #24
 	ror	r3, r3, r12
 	asr	r3, r3, #31
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #24]
 	ldr	r11, [r1, #28]
 #else
@@ -2265,7 +2265,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r4, r4, r10
 	eor	r5, r5, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #56]
 	ldr	r11, [r1, #60]
 #else
@@ -2277,7 +2277,7 @@ fe_cmov_table:
 	and	r11, r11, r3
 	eor	r6, r6, r10
 	eor	r7, r7, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	ldr	r10, [r1, #88]
 	ldr	r11, [r1, #92]
 #else
@@ -2310,19 +2310,19 @@ fe_cmov_table:
 	eor	r11, r11, r9
 	and	r11, r11, r12
 	eor	r9, r9, r11
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r4, [r0, #24]
 	str	r5, [r0, #28]
 #else
 	strd	r4, r5, [r0, #24]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r6, [r0, #56]
 	str	r7, [r0, #60]
 #else
 	strd	r6, r7, [r0, #56]
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [r0, #88]
 	str	r9, [r0, #92]
 #else
@@ -2337,13 +2337,13 @@ fe_cmov_table:
 	.type	fe_cmov_table, %function
 fe_cmov_table:
 	push	{r4, r5, r6, r7, r8, r9, r10, r11, lr}
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	lsl	r2, r2, #24
 	asr	r2, r2, #24
 #else
 	sxtb	r2, r2
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	lsl	r3, r2, #24
 	asr	r3, r2, #31
 #else
@@ -2351,12 +2351,12 @@ fe_cmov_table:
 #endif
 	eor	r2, r2, r3
 	sub	r2, r2, r3
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	sub	lr, r2, #1
 #else
 	clz	lr, r2
 	lsl	lr, lr, #26
-#endif /* defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6) */
+#endif /* defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6) */
 	asr	lr, lr, #31
 	mvn	lr, lr
 	add	r2, r2, lr
@@ -2448,7 +2448,7 @@ fe_cmov_table:
 #endif /* WC_NO_CACHE_RESISTANT */
 #endif /* HAVE_ED25519_MAKE_KEY || HAVE_ED25519_SIGN */
 #endif /* HAVE_ED25519 */
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	.text
 	.align	4
 	.globl	fe_mul_op
@@ -2818,7 +2818,7 @@ fe_mul_op:
 	adds	r7, r7, r11
 	adc	r11, r0, #0
 	umlal	r7, r11, r9, r12
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r10, r10, #0x80000000
 #else
 	bfc	r10, #31, #1
@@ -2838,7 +2838,7 @@ fe_mul_op:
 fe_mul_op:
 	push	{lr}
 	sub	sp, sp, #44
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r0, [sp, #36]
 	str	r1, [sp, #40]
 #else
@@ -2958,7 +2958,7 @@ fe_mul_op:
 	umaal	r4, r11, r7, lr
 	umaal	r5, r11, r8, lr
 	pop	{r6}
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r10, r10, #0x80000000
 #else
 	bfc	r10, #31, #1
@@ -2971,7 +2971,7 @@ fe_mul_op:
 	add	sp, sp, #16
 	pop	{pc}
 	.size	fe_mul_op,.-fe_mul_op
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	.text
 	.align	4
 	.globl	fe_mul
@@ -2981,7 +2981,7 @@ fe_mul:
 	bl	fe_mul_op
 	pop	{r4, r5, r6, r7, r8, r9, r10, r11, pc}
 	.size	fe_mul,.-fe_mul
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	.text
 	.align	4
 	.globl	fe_sq_op
@@ -3244,7 +3244,7 @@ fe_sq_op:
 	adds	r7, r7, r11
 	adc	r11, r0, #0
 	umlal	r7, r11, r9, r12
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r10, r10, #0x80000000
 #else
 	bfc	r10, #31, #1
@@ -3281,7 +3281,7 @@ fe_sq_op:
 	umaal	r9, r12, r1, r2
 	adcs	r9, r9, r9
 	umaal	r9, r11, lr, lr
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [sp, #8]
 	str	r9, [sp, #12]
 #else
@@ -3371,7 +3371,7 @@ fe_sq_op:
 	mov	r12, r6
 	pop	{r5, r6}
 	umaal	r5, lr, r8, r12
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r7, r7, #0x80000000
 #else
 	bfc	r7, #31, #1
@@ -3383,7 +3383,7 @@ fe_sq_op:
 	stm	lr, {r0, r1, r2, r3, r4, r5, r6, r7}
 	pop	{pc}
 	.size	fe_sq_op,.-fe_sq_op
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	.text
 	.align	4
 	.globl	fe_sq
@@ -3394,7 +3394,7 @@ fe_sq:
 	pop	{r4, r5, r6, r7, r8, r9, r10, r11, pc}
 	.size	fe_sq,.-fe_sq
 #ifdef HAVE_CURVE25519
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	.text
 	.align	4
 	.globl	fe_mul121666
@@ -3403,14 +3403,14 @@ fe_mul121666:
 	push	{r4, r5, r6, r7, r8, r9, r10, lr}
 	# Multiply by 121666
 	ldm	r1, {r2, r3, r4, r5, r6, r7, r8, r9}
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r10, #1
 	lsl	r10, r10, #8
 	orr	r10, r10, #0xdb
 	lsl	r10, r10, #8
 	orr	r10, r10, #0x42
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r10, #0xdb
 	lsl	r10, r10, #8
 	add	r10, r10, #0x42
@@ -3451,7 +3451,7 @@ fe_mul121666:
 	adcs	r5, r5, #0
 	adcs	r6, r6, #0
 	adcs	r7, r7, #0
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r9, r9, #0x80000000
 #else
 	bfc	r9, #31, #1
@@ -3470,14 +3470,14 @@ fe_mul121666:
 	push	{r4, r5, r6, r7, r8, r9, r10, lr}
 	# Multiply by 121666
 	ldm	r1, {r2, r3, r4, r5, r6, r7, r8, r9}
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	lr, #1
 	lsl	lr, lr, #8
 	orr	lr, lr, #0xdb
 	lsl	lr, lr, #8
 	orr	lr, lr, #0x42
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	lr, #0xdb
 	lsl	lr, lr, #8
 	add	lr, lr, #0x42
@@ -3505,7 +3505,7 @@ fe_mul121666:
 	adcs	r5, r5, #0
 	adcs	r6, r6, #0
 	adcs	r7, r7, #0
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r9, r9, #0x80000000
 #else
 	bfc	r9, #31, #1
@@ -3515,7 +3515,7 @@ fe_mul121666:
 	stm	r0, {r2, r3, r4, r5, r6, r7, r8, r9}
 	pop	{r4, r5, r6, r7, r8, r9, r10, pc}
 	.size	fe_mul121666,.-fe_mul121666
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 #ifndef WC_NO_CACHE_RESISTANT
 	.text
 	.align	4
@@ -4176,7 +4176,7 @@ L_curve25519_inv_8:
 	adcs	r7, r7, #0
 	adcs	r8, r8, #0
 	adcs	r9, r9, #0
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r11, r11, #0x80000000
 #else
 	bfc	r11, #31, #1
@@ -4349,7 +4349,7 @@ L_fe_invert8:
 	add	sp, sp, #0x88
 	pop	{r4, r5, r6, r7, r8, r9, r10, r11, pc}
 	.size	fe_invert,.-fe_invert
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	.text
 	.align	4
 	.globl	fe_sq2
@@ -4612,7 +4612,7 @@ fe_sq2:
 	adds	r7, r7, r11
 	adc	r11, r0, #0
 	umlal	r7, r11, r9, r12
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r10, r10, #0x80000000
 #else
 	bfc	r10, #31, #1
@@ -4627,7 +4627,7 @@ fe_sq2:
 	adcs	r4, r4, #0
 	adcs	r5, r5, #0
 	adcs	r6, r6, #0
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r8, r8, #0x80000000
 #else
 	bfc	r8, #31, #1
@@ -4652,7 +4652,7 @@ fe_sq2:
 	adcs	r4, r4, #0
 	adcs	r5, r5, #0
 	adcs	r6, r6, #0
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r8, r8, #0x80000000
 #else
 	bfc	r8, #31, #1
@@ -4673,7 +4673,7 @@ fe_sq2:
 fe_sq2:
 	push	{lr}
 	sub	sp, sp, #36
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r0, [sp, #28]
 	str	r1, [sp, #32]
 #else
@@ -4695,7 +4695,7 @@ fe_sq2:
 	umaal	r9, r12, r1, r2
 	adcs	r9, r9, r9
 	umaal	r9, r11, lr, lr
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	str	r8, [sp, #8]
 	str	r9, [sp, #12]
 #else
@@ -4785,7 +4785,7 @@ fe_sq2:
 	mov	r12, r6
 	pop	{r5, r6}
 	umaal	r5, lr, r8, r12
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r7, r7, #0x80000000
 #else
 	bfc	r7, #31, #1
@@ -4801,7 +4801,7 @@ fe_sq2:
 	adcs	r3, r3, #0
 	adcs	r4, r4, #0
 	adcs	r5, r5, #0
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r7, r7, #0x80000000
 #else
 	bfc	r7, #31, #1
@@ -4826,7 +4826,7 @@ fe_sq2:
 	adcs	r3, r3, #0
 	adcs	r4, r4, #0
 	adcs	r5, r5, #0
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r7, r7, #0x80000000
 #else
 	bfc	r7, #31, #1
@@ -4840,7 +4840,7 @@ fe_sq2:
 	mov	r1, lr
 	pop	{pc}
 	.size	fe_sq2,.-fe_sq2
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 	.text
 	.align	4
 	.globl	fe_pow22523
@@ -5165,7 +5165,7 @@ ge_madd:
 	adcs	r7, r7, #0
 	adcs	r8, r8, #0
 	adcs	r9, r9, #0
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r11, r11, #0x80000000
 #else
 	bfc	r11, #31, #1
@@ -5246,7 +5246,7 @@ ge_msub:
 	adcs	r7, r7, #0
 	adcs	r8, r8, #0
 	adcs	r9, r9, #0
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r11, r11, #0x80000000
 #else
 	bfc	r11, #31, #1
@@ -5323,7 +5323,7 @@ ge_add:
 	adcs	r7, r7, #0
 	adcs	r8, r8, #0
 	adcs	r9, r9, #0
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r11, r11, #0x80000000
 #else
 	bfc	r11, #31, #1
@@ -5405,7 +5405,7 @@ ge_sub:
 	adcs	r7, r7, #0
 	adcs	r8, r8, #0
 	adcs	r9, r9, #0
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r11, r11, #0x80000000
 #else
 	bfc	r11, #31, #1
@@ -5426,7 +5426,7 @@ ge_sub:
 	add	sp, sp, #44
 	pop	{r4, r5, r6, r7, r8, r9, r10, r11, pc}
 	.size	ge_sub,.-ge_sub
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	.text
 	.align	4
 	.globl	sc_reduce
@@ -5455,14 +5455,14 @@ sc_reduce:
 	orr	r3, r3, r2, LSR #28
 	lsl	r2, r2, #4
 	orr	r2, r2, r1, LSR #28
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r9, r9, #0xf0000000
 #else
 	bfc	r9, #28, #4
 #endif
 	sub	r0, r0, #28
 	# Add order times bits 504..511
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r10, #0xa3
 	lsl	r10, r10, #8
 	orr	r10, r10, #10
@@ -5471,7 +5471,7 @@ sc_reduce:
 	lsl	r10, r10, #8
 	orr	r10, r10, #19
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r10, #0x2c
 	lsl	r10, r10, #8
 	add	r10, r10, #0x13
@@ -5480,7 +5480,7 @@ sc_reduce:
 #endif
 	movt	r10, #0xa30a
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r11, #0xa7
 	lsl	r11, r11, #8
 	orr	r11, r11, #0xed
@@ -5489,7 +5489,7 @@ sc_reduce:
 	lsl	r11, r11, #8
 	orr	r11, r11, #0xe5
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r11, #0x9c
 	lsl	r11, r11, #8
 	add	r11, r11, #0xe5
@@ -5504,7 +5504,7 @@ sc_reduce:
 	mov	r1, #0
 	adc	r1, r1, #0
 	umlal	r3, r1, r11, lr
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r10, #0x5d
 	lsl	r10, r10, #8
 	orr	r10, r10, #8
@@ -5513,7 +5513,7 @@ sc_reduce:
 	lsl	r10, r10, #8
 	orr	r10, r10, #41
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r10, #0x63
 	lsl	r10, r10, #8
 	add	r10, r10, #0x29
@@ -5522,7 +5522,7 @@ sc_reduce:
 #endif
 	movt	r10, #0x5d08
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r11, #0xeb
 	lsl	r11, r11, #8
 	orr	r11, r11, #33
@@ -5531,7 +5531,7 @@ sc_reduce:
 	lsl	r11, r11, #8
 	orr	r11, r11, #33
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r11, #0x6
 	lsl	r11, r11, #8
 	add	r11, r11, #0x21
@@ -5558,7 +5558,7 @@ sc_reduce:
 	sbc	r9, r9, #0
 	# Sub product of top 8 words and order
 	mov	r12, sp
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0xa3
 	lsl	r1, r1, #8
 	orr	r1, r1, #10
@@ -5567,7 +5567,7 @@ sc_reduce:
 	lsl	r1, r1, #8
 	orr	r1, r1, #19
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0x2c
 	lsl	r1, r1, #8
 	add	r1, r1, #0x13
@@ -5609,7 +5609,7 @@ sc_reduce:
 	mov	lr, #0
 	adc	lr, lr, #0
 	umlal	r10, lr, r8, r1
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r11, r11, #0xf0000000
 #else
 	bfc	r11, #28, #4
@@ -5621,7 +5621,7 @@ sc_reduce:
 	stm	r12!, {r10, r11, lr}
 	sub	r0, r0, #16
 	sub	r12, r12, #32
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0xa7
 	lsl	r1, r1, #8
 	orr	r1, r1, #0xed
@@ -5630,7 +5630,7 @@ sc_reduce:
 	lsl	r1, r1, #8
 	orr	r1, r1, #0xe5
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0x9c
 	lsl	r1, r1, #8
 	add	r1, r1, #0xe5
@@ -5678,7 +5678,7 @@ sc_reduce:
 	umlal	r11, lr, r9, r1
 	stm	r12!, {r10, r11, lr}
 	sub	r12, r12, #32
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0x5d
 	lsl	r1, r1, #8
 	orr	r1, r1, #8
@@ -5687,7 +5687,7 @@ sc_reduce:
 	lsl	r1, r1, #8
 	orr	r1, r1, #41
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0x63
 	lsl	r1, r1, #8
 	add	r1, r1, #0x29
@@ -5735,7 +5735,7 @@ sc_reduce:
 	umlal	r11, lr, r9, r1
 	stm	r12!, {r10, r11, lr}
 	sub	r12, r12, #32
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0xeb
 	lsl	r1, r1, #8
 	orr	r1, r1, #33
@@ -5744,7 +5744,7 @@ sc_reduce:
 	lsl	r1, r1, #8
 	orr	r1, r1, #33
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0x6
 	lsl	r1, r1, #8
 	add	r1, r1, #0x21
@@ -5812,14 +5812,14 @@ sc_reduce:
 	sub	r12, r12, #36
 	asr	lr, r11, #25
 	# Conditionally subtract order starting at bit 125
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0xa00000
 	lsl	r1, r1, #8
 	add	r1, r1, #0x0
 #else
 	mov	r1, #0xa0000000
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r2, #0x4b
 	lsl	r2, r2, #8
 	orr	r2, r2, #0x9e
@@ -5828,7 +5828,7 @@ sc_reduce:
 	lsl	r2, r2, #8
 	orr	r2, r2, #0x7d
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r2, #0xba
 	lsl	r2, r2, #8
 	add	r2, r2, #0x7d
@@ -5837,7 +5837,7 @@ sc_reduce:
 #endif
 	movt	r2, #0x4b9e
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r3, #0xcb
 	lsl	r3, r3, #8
 	orr	r3, r3, #2
@@ -5846,7 +5846,7 @@ sc_reduce:
 	lsl	r3, r3, #8
 	orr	r3, r3, #0x63
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r3, #0x4c
 	lsl	r3, r3, #8
 	add	r3, r3, #0x63
@@ -5855,7 +5855,7 @@ sc_reduce:
 #endif
 	movt	r3, #0xcb02
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r4, #0xd4
 	lsl	r4, r4, #8
 	orr	r4, r4, #0x5e
@@ -5864,7 +5864,7 @@ sc_reduce:
 	lsl	r4, r4, #8
 	orr	r4, r4, #0x9a
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r4, #0xf3
 	lsl	r4, r4, #8
 	add	r4, r4, #0x9a
@@ -5873,7 +5873,7 @@ sc_reduce:
 #endif
 	movt	r4, #0xd45e
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r5, #2
 	lsl	r5, r5, #8
 	orr	r5, r5, #0x9b
@@ -5882,7 +5882,7 @@ sc_reduce:
 	lsl	r5, r5, #8
 	orr	r5, r5, #59
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r5, #0xdf
 	lsl	r5, r5, #8
 	add	r5, r5, #0x3b
@@ -5891,7 +5891,7 @@ sc_reduce:
 #endif
 	movt	r5, #0x29b
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r9, #0x20000
 	lsl	r9, r9, #8
 	add	r9, r9, #0x0
@@ -5936,7 +5936,7 @@ sc_reduce:
 	orr	r3, r3, r2, lsr #28
 	lsl	r2, r2, #4
 	orr	r2, r2, r1, lsr #28
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r5, r5, #0xe0000000
 #else
 	bfc	r5, #29, #3
@@ -5945,7 +5945,7 @@ sc_reduce:
 	# Sub product of top 4 words and order
 	mov	r0, sp
 	#   * -5cf5d3ed
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0xa3
 	lsl	r1, r1, #8
 	orr	r1, r1, #10
@@ -5954,7 +5954,7 @@ sc_reduce:
 	lsl	r1, r1, #8
 	orr	r1, r1, #19
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0x2c
 	lsl	r1, r1, #8
 	add	r1, r1, #0x13
@@ -5981,7 +5981,7 @@ sc_reduce:
 	stm	r0, {r6, r7, r8, r9}
 	add	r0, r0, #4
 	#   * -5812631b
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0xa7
 	lsl	r1, r1, #8
 	orr	r1, r1, #0xed
@@ -5990,7 +5990,7 @@ sc_reduce:
 	lsl	r1, r1, #8
 	orr	r1, r1, #0xe5
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0x9c
 	lsl	r1, r1, #8
 	add	r1, r1, #0xe5
@@ -6017,7 +6017,7 @@ sc_reduce:
 	stm	r0, {r6, r7, r8, r9}
 	add	r0, r0, #4
 	#   * -a2f79cd7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0x5d
 	lsl	r1, r1, #8
 	orr	r1, r1, #8
@@ -6026,7 +6026,7 @@ sc_reduce:
 	lsl	r1, r1, #8
 	orr	r1, r1, #41
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0x63
 	lsl	r1, r1, #8
 	add	r1, r1, #0x29
@@ -6053,7 +6053,7 @@ sc_reduce:
 	stm	r0, {r6, r7, r8, r9}
 	add	r0, r0, #4
 	#   * -14def9df
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0xeb
 	lsl	r1, r1, #8
 	orr	r1, r1, #33
@@ -6062,7 +6062,7 @@ sc_reduce:
 	lsl	r1, r1, #8
 	orr	r1, r1, #33
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0x6
 	lsl	r1, r1, #8
 	add	r1, r1, #0x21
@@ -6090,7 +6090,7 @@ sc_reduce:
 	add	r0, r0, #4
 	# Add overflows at 4 * 32
 	ldm	r0, {r6, r7, r8, r9}
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r9, r9, #0xf0000000
 #else
 	bfc	r9, #28, #4
@@ -6107,7 +6107,7 @@ sc_reduce:
 	sbc	r1, r1, r1
 	sub	r0, r0, #16
 	ldm	r0, {r2, r3, r4, r5}
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r10, #0x5c
 	lsl	r10, r10, #8
 	orr	r10, r10, #0xf5
@@ -6116,7 +6116,7 @@ sc_reduce:
 	lsl	r10, r10, #8
 	orr	r10, r10, #0xed
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r10, #0xd3
 	lsl	r10, r10, #8
 	add	r10, r10, #0xed
@@ -6125,7 +6125,7 @@ sc_reduce:
 #endif
 	movt	r10, #0x5cf5
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r11, #0x58
 	lsl	r11, r11, #8
 	orr	r11, r11, #18
@@ -6134,7 +6134,7 @@ sc_reduce:
 	lsl	r11, r11, #8
 	orr	r11, r11, #26
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r11, #0x63
 	lsl	r11, r11, #8
 	add	r11, r11, #0x1a
@@ -6143,7 +6143,7 @@ sc_reduce:
 #endif
 	movt	r11, #0x5812
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r12, #0xa2
 	lsl	r12, r12, #8
 	orr	r12, r12, #0xf7
@@ -6152,7 +6152,7 @@ sc_reduce:
 	lsl	r12, r12, #8
 	orr	r12, r12, #0xd6
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r12, #0x9c
 	lsl	r12, r12, #8
 	add	r12, r12, #0xd6
@@ -6161,7 +6161,7 @@ sc_reduce:
 #endif
 	movt	r12, #0xa2f7
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	lr, #20
 	lsl	lr, lr, #8
 	orr	lr, lr, #0xde
@@ -6170,7 +6170,7 @@ sc_reduce:
 	lsl	lr, lr, #8
 	orr	lr, lr, #0xde
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	lr, #0xf9
 	lsl	lr, lr, #8
 	add	lr, lr, #0xde
@@ -6192,7 +6192,7 @@ sc_reduce:
 	and	r1, r1, #0x10000000
 	adcs	r8, r8, #0
 	adc	r9, r9, r1
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r9, r9, #0xf0000000
 #else
 	bfc	r9, #28, #4
@@ -6232,14 +6232,14 @@ sc_reduce:
 	orr	r3, r3, r2, LSR #28
 	lsl	r2, r2, #4
 	orr	r2, r2, r1, LSR #28
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r9, r9, #0xf0000000
 #else
 	bfc	r9, #28, #4
 #endif
 	sub	r0, r0, #28
 	# Add order times bits 504..511
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r10, #0xa3
 	lsl	r10, r10, #8
 	orr	r10, r10, #10
@@ -6248,7 +6248,7 @@ sc_reduce:
 	lsl	r10, r10, #8
 	orr	r10, r10, #19
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r10, #0x2c
 	lsl	r10, r10, #8
 	add	r10, r10, #0x13
@@ -6257,7 +6257,7 @@ sc_reduce:
 #endif
 	movt	r10, #0xa30a
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r11, #0xa7
 	lsl	r11, r11, #8
 	orr	r11, r11, #0xed
@@ -6266,7 +6266,7 @@ sc_reduce:
 	lsl	r11, r11, #8
 	orr	r11, r11, #0xe5
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r11, #0x9c
 	lsl	r11, r11, #8
 	add	r11, r11, #0xe5
@@ -6278,7 +6278,7 @@ sc_reduce:
 	mov	r1, #0
 	umlal	r2, r1, r10, lr
 	umaal	r3, r1, r11, lr
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r10, #0x5d
 	lsl	r10, r10, #8
 	orr	r10, r10, #8
@@ -6287,7 +6287,7 @@ sc_reduce:
 	lsl	r10, r10, #8
 	orr	r10, r10, #41
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r10, #0x63
 	lsl	r10, r10, #8
 	add	r10, r10, #0x29
@@ -6296,7 +6296,7 @@ sc_reduce:
 #endif
 	movt	r10, #0x5d08
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r11, #0xeb
 	lsl	r11, r11, #8
 	orr	r11, r11, #33
@@ -6305,7 +6305,7 @@ sc_reduce:
 	lsl	r11, r11, #8
 	orr	r11, r11, #33
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r11, #0x6
 	lsl	r11, r11, #8
 	add	r11, r11, #0x21
@@ -6326,7 +6326,7 @@ sc_reduce:
 	sbc	r9, r9, #0
 	# Sub product of top 8 words and order
 	mov	r12, sp
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0xa3
 	lsl	r1, r1, #8
 	orr	r1, r1, #10
@@ -6335,7 +6335,7 @@ sc_reduce:
 	lsl	r1, r1, #8
 	orr	r1, r1, #19
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0x2c
 	lsl	r1, r1, #8
 	add	r1, r1, #0x13
@@ -6359,7 +6359,7 @@ sc_reduce:
 	stm	r12!, {r10, r11}
 	ldm	r0!, {r10, r11}
 	umaal	r10, lr, r8, r1
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r11, r11, #0xf0000000
 #else
 	bfc	r11, #28, #4
@@ -6368,7 +6368,7 @@ sc_reduce:
 	stm	r12!, {r10, r11, lr}
 	sub	r0, r0, #16
 	sub	r12, r12, #32
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0xa7
 	lsl	r1, r1, #8
 	orr	r1, r1, #0xed
@@ -6377,7 +6377,7 @@ sc_reduce:
 	lsl	r1, r1, #8
 	orr	r1, r1, #0xe5
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0x9c
 	lsl	r1, r1, #8
 	add	r1, r1, #0xe5
@@ -6404,7 +6404,7 @@ sc_reduce:
 	umaal	r11, lr, r9, r1
 	stm	r12!, {r10, r11, lr}
 	sub	r12, r12, #32
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0x5d
 	lsl	r1, r1, #8
 	orr	r1, r1, #8
@@ -6413,7 +6413,7 @@ sc_reduce:
 	lsl	r1, r1, #8
 	orr	r1, r1, #41
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0x63
 	lsl	r1, r1, #8
 	add	r1, r1, #0x29
@@ -6440,7 +6440,7 @@ sc_reduce:
 	umaal	r11, lr, r9, r1
 	stm	r12!, {r10, r11, lr}
 	sub	r12, r12, #32
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0xeb
 	lsl	r1, r1, #8
 	orr	r1, r1, #33
@@ -6449,7 +6449,7 @@ sc_reduce:
 	lsl	r1, r1, #8
 	orr	r1, r1, #33
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0x6
 	lsl	r1, r1, #8
 	add	r1, r1, #0x21
@@ -6496,14 +6496,14 @@ sc_reduce:
 	sub	r12, r12, #36
 	asr	lr, r11, #25
 	# Conditionally subtract order starting at bit 125
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0xa00000
 	lsl	r1, r1, #8
 	add	r1, r1, #0x0
 #else
 	mov	r1, #0xa0000000
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r2, #0x4b
 	lsl	r2, r2, #8
 	orr	r2, r2, #0x9e
@@ -6512,7 +6512,7 @@ sc_reduce:
 	lsl	r2, r2, #8
 	orr	r2, r2, #0x7d
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r2, #0xba
 	lsl	r2, r2, #8
 	add	r2, r2, #0x7d
@@ -6521,7 +6521,7 @@ sc_reduce:
 #endif
 	movt	r2, #0x4b9e
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r3, #0xcb
 	lsl	r3, r3, #8
 	orr	r3, r3, #2
@@ -6530,7 +6530,7 @@ sc_reduce:
 	lsl	r3, r3, #8
 	orr	r3, r3, #0x63
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r3, #0x4c
 	lsl	r3, r3, #8
 	add	r3, r3, #0x63
@@ -6539,7 +6539,7 @@ sc_reduce:
 #endif
 	movt	r3, #0xcb02
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r4, #0xd4
 	lsl	r4, r4, #8
 	orr	r4, r4, #0x5e
@@ -6548,7 +6548,7 @@ sc_reduce:
 	lsl	r4, r4, #8
 	orr	r4, r4, #0x9a
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r4, #0xf3
 	lsl	r4, r4, #8
 	add	r4, r4, #0x9a
@@ -6557,7 +6557,7 @@ sc_reduce:
 #endif
 	movt	r4, #0xd45e
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r5, #2
 	lsl	r5, r5, #8
 	orr	r5, r5, #0x9b
@@ -6566,7 +6566,7 @@ sc_reduce:
 	lsl	r5, r5, #8
 	orr	r5, r5, #59
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r5, #0xdf
 	lsl	r5, r5, #8
 	add	r5, r5, #0x3b
@@ -6575,7 +6575,7 @@ sc_reduce:
 #endif
 	movt	r5, #0x29b
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r9, #0x20000
 	lsl	r9, r9, #8
 	add	r9, r9, #0x0
@@ -6620,7 +6620,7 @@ sc_reduce:
 	orr	r3, r3, r2, lsr #28
 	lsl	r2, r2, #4
 	orr	r2, r2, r1, lsr #28
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r5, r5, #0xe0000000
 #else
 	bfc	r5, #29, #3
@@ -6629,7 +6629,7 @@ sc_reduce:
 	# Sub product of top 4 words and order
 	mov	r0, sp
 	#   * -5cf5d3ed
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0xa3
 	lsl	r1, r1, #8
 	orr	r1, r1, #10
@@ -6638,7 +6638,7 @@ sc_reduce:
 	lsl	r1, r1, #8
 	orr	r1, r1, #19
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0x2c
 	lsl	r1, r1, #8
 	add	r1, r1, #0x13
@@ -6656,7 +6656,7 @@ sc_reduce:
 	stm	r0, {r6, r7, r8, r9}
 	add	r0, r0, #4
 	#   * -5812631b
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0xa7
 	lsl	r1, r1, #8
 	orr	r1, r1, #0xed
@@ -6665,7 +6665,7 @@ sc_reduce:
 	lsl	r1, r1, #8
 	orr	r1, r1, #0xe5
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0x9c
 	lsl	r1, r1, #8
 	add	r1, r1, #0xe5
@@ -6683,7 +6683,7 @@ sc_reduce:
 	stm	r0, {r6, r7, r8, r9}
 	add	r0, r0, #4
 	#   * -a2f79cd7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0x5d
 	lsl	r1, r1, #8
 	orr	r1, r1, #8
@@ -6692,7 +6692,7 @@ sc_reduce:
 	lsl	r1, r1, #8
 	orr	r1, r1, #41
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0x63
 	lsl	r1, r1, #8
 	add	r1, r1, #0x29
@@ -6710,7 +6710,7 @@ sc_reduce:
 	stm	r0, {r6, r7, r8, r9}
 	add	r0, r0, #4
 	#   * -14def9df
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0xeb
 	lsl	r1, r1, #8
 	orr	r1, r1, #33
@@ -6719,7 +6719,7 @@ sc_reduce:
 	lsl	r1, r1, #8
 	orr	r1, r1, #33
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0x6
 	lsl	r1, r1, #8
 	add	r1, r1, #0x21
@@ -6738,7 +6738,7 @@ sc_reduce:
 	add	r0, r0, #4
 	# Add overflows at 4 * 32
 	ldm	r0, {r6, r7, r8, r9}
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r9, r9, #0xf0000000
 #else
 	bfc	r9, #28, #4
@@ -6755,7 +6755,7 @@ sc_reduce:
 	sbc	r1, r1, r1
 	sub	r0, r0, #16
 	ldm	r0, {r2, r3, r4, r5}
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r10, #0x5c
 	lsl	r10, r10, #8
 	orr	r10, r10, #0xf5
@@ -6764,7 +6764,7 @@ sc_reduce:
 	lsl	r10, r10, #8
 	orr	r10, r10, #0xed
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r10, #0xd3
 	lsl	r10, r10, #8
 	add	r10, r10, #0xed
@@ -6773,7 +6773,7 @@ sc_reduce:
 #endif
 	movt	r10, #0x5cf5
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r11, #0x58
 	lsl	r11, r11, #8
 	orr	r11, r11, #18
@@ -6782,7 +6782,7 @@ sc_reduce:
 	lsl	r11, r11, #8
 	orr	r11, r11, #26
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r11, #0x63
 	lsl	r11, r11, #8
 	add	r11, r11, #0x1a
@@ -6791,7 +6791,7 @@ sc_reduce:
 #endif
 	movt	r11, #0x5812
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r12, #0xa2
 	lsl	r12, r12, #8
 	orr	r12, r12, #0xf7
@@ -6800,7 +6800,7 @@ sc_reduce:
 	lsl	r12, r12, #8
 	orr	r12, r12, #0xd6
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r12, #0x9c
 	lsl	r12, r12, #8
 	add	r12, r12, #0xd6
@@ -6809,7 +6809,7 @@ sc_reduce:
 #endif
 	movt	r12, #0xa2f7
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	lr, #20
 	lsl	lr, lr, #8
 	orr	lr, lr, #0xde
@@ -6818,7 +6818,7 @@ sc_reduce:
 	lsl	lr, lr, #8
 	orr	lr, lr, #0xde
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	lr, #0xf9
 	lsl	lr, lr, #8
 	add	lr, lr, #0xde
@@ -6840,7 +6840,7 @@ sc_reduce:
 	and	r1, r1, #0x10000000
 	adcs	r8, r8, #0
 	adc	r9, r9, r1
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r9, r9, #0xf0000000
 #else
 	bfc	r9, #28, #4
@@ -6851,9 +6851,9 @@ sc_reduce:
 	add	sp, sp, #56
 	pop	{r4, r5, r6, r7, r8, r9, r10, r11, pc}
 	.size	sc_reduce,.-sc_reduce
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 #ifdef HAVE_ED25519_SIGN
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 6)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 6)
 	.text
 	.align	4
 	.globl	sc_muladd
@@ -7233,13 +7233,13 @@ sc_muladd:
 	orr	r3, r3, r2, LSR #28
 	lsl	r2, r2, #4
 	orr	r2, r2, r1, LSR #28
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r9, r9, #0xf0000000
 #else
 	bfc	r9, #28, #4
 #endif
 	# Add order times bits 504..507
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r10, #0xa3
 	lsl	r10, r10, #8
 	orr	r10, r10, #10
@@ -7248,7 +7248,7 @@ sc_muladd:
 	lsl	r10, r10, #8
 	orr	r10, r10, #19
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r10, #0x2c
 	lsl	r10, r10, #8
 	add	r10, r10, #0x13
@@ -7257,7 +7257,7 @@ sc_muladd:
 #endif
 	movt	r10, #0xa30a
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r11, #0xa7
 	lsl	r11, r11, #8
 	orr	r11, r11, #0xed
@@ -7266,7 +7266,7 @@ sc_muladd:
 	lsl	r11, r11, #8
 	orr	r11, r11, #0xe5
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r11, #0x9c
 	lsl	r11, r11, #8
 	add	r11, r11, #0xe5
@@ -7281,7 +7281,7 @@ sc_muladd:
 	mov	r1, #0
 	adc	r1, r1, #0
 	umlal	r3, r1, r11, lr
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r10, #0x5d
 	lsl	r10, r10, #8
 	orr	r10, r10, #8
@@ -7290,7 +7290,7 @@ sc_muladd:
 	lsl	r10, r10, #8
 	orr	r10, r10, #41
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r10, #0x63
 	lsl	r10, r10, #8
 	add	r10, r10, #0x29
@@ -7299,7 +7299,7 @@ sc_muladd:
 #endif
 	movt	r10, #0x5d08
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r11, #0xeb
 	lsl	r11, r11, #8
 	orr	r11, r11, #33
@@ -7308,7 +7308,7 @@ sc_muladd:
 	lsl	r11, r11, #8
 	orr	r11, r11, #33
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r11, #0x6
 	lsl	r11, r11, #8
 	add	r11, r11, #0x21
@@ -7335,7 +7335,7 @@ sc_muladd:
 	sbc	r9, r9, #0
 	# Sub product of top 8 words and order
 	mov	r12, sp
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0xa3
 	lsl	r1, r1, #8
 	orr	r1, r1, #10
@@ -7344,7 +7344,7 @@ sc_muladd:
 	lsl	r1, r1, #8
 	orr	r1, r1, #19
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0x2c
 	lsl	r1, r1, #8
 	add	r1, r1, #0x13
@@ -7386,7 +7386,7 @@ sc_muladd:
 	mov	lr, #0
 	adc	lr, lr, #0
 	umlal	r10, lr, r8, r1
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r11, r11, #0xf0000000
 #else
 	bfc	r11, #28, #4
@@ -7398,7 +7398,7 @@ sc_muladd:
 	stm	r12!, {r10, r11, lr}
 	sub	r0, r0, #16
 	sub	r12, r12, #32
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0xa7
 	lsl	r1, r1, #8
 	orr	r1, r1, #0xed
@@ -7407,7 +7407,7 @@ sc_muladd:
 	lsl	r1, r1, #8
 	orr	r1, r1, #0xe5
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0x9c
 	lsl	r1, r1, #8
 	add	r1, r1, #0xe5
@@ -7455,7 +7455,7 @@ sc_muladd:
 	umlal	r11, lr, r9, r1
 	stm	r12!, {r10, r11, lr}
 	sub	r12, r12, #32
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0x5d
 	lsl	r1, r1, #8
 	orr	r1, r1, #8
@@ -7464,7 +7464,7 @@ sc_muladd:
 	lsl	r1, r1, #8
 	orr	r1, r1, #41
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0x63
 	lsl	r1, r1, #8
 	add	r1, r1, #0x29
@@ -7512,7 +7512,7 @@ sc_muladd:
 	umlal	r11, lr, r9, r1
 	stm	r12!, {r10, r11, lr}
 	sub	r12, r12, #32
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0xeb
 	lsl	r1, r1, #8
 	orr	r1, r1, #33
@@ -7521,7 +7521,7 @@ sc_muladd:
 	lsl	r1, r1, #8
 	orr	r1, r1, #33
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0x6
 	lsl	r1, r1, #8
 	add	r1, r1, #0x21
@@ -7589,14 +7589,14 @@ sc_muladd:
 	sub	r12, r12, #36
 	asr	lr, r11, #25
 	# Conditionally subtract order starting at bit 125
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0xa00000
 	lsl	r1, r1, #8
 	add	r1, r1, #0x0
 #else
 	mov	r1, #0xa0000000
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r2, #0x4b
 	lsl	r2, r2, #8
 	orr	r2, r2, #0x9e
@@ -7605,7 +7605,7 @@ sc_muladd:
 	lsl	r2, r2, #8
 	orr	r2, r2, #0x7d
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r2, #0xba
 	lsl	r2, r2, #8
 	add	r2, r2, #0x7d
@@ -7614,7 +7614,7 @@ sc_muladd:
 #endif
 	movt	r2, #0x4b9e
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r3, #0xcb
 	lsl	r3, r3, #8
 	orr	r3, r3, #2
@@ -7623,7 +7623,7 @@ sc_muladd:
 	lsl	r3, r3, #8
 	orr	r3, r3, #0x63
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r3, #0x4c
 	lsl	r3, r3, #8
 	add	r3, r3, #0x63
@@ -7632,7 +7632,7 @@ sc_muladd:
 #endif
 	movt	r3, #0xcb02
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r4, #0xd4
 	lsl	r4, r4, #8
 	orr	r4, r4, #0x5e
@@ -7641,7 +7641,7 @@ sc_muladd:
 	lsl	r4, r4, #8
 	orr	r4, r4, #0x9a
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r4, #0xf3
 	lsl	r4, r4, #8
 	add	r4, r4, #0x9a
@@ -7650,7 +7650,7 @@ sc_muladd:
 #endif
 	movt	r4, #0xd45e
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r5, #2
 	lsl	r5, r5, #8
 	orr	r5, r5, #0x9b
@@ -7659,7 +7659,7 @@ sc_muladd:
 	lsl	r5, r5, #8
 	orr	r5, r5, #59
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r5, #0xdf
 	lsl	r5, r5, #8
 	add	r5, r5, #0x3b
@@ -7668,7 +7668,7 @@ sc_muladd:
 #endif
 	movt	r5, #0x29b
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r9, #0x20000
 	lsl	r9, r9, #8
 	add	r9, r9, #0x0
@@ -7713,7 +7713,7 @@ sc_muladd:
 	orr	r3, r3, r2, lsr #28
 	lsl	r2, r2, #4
 	orr	r2, r2, r1, lsr #28
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r5, r5, #0xe0000000
 #else
 	bfc	r5, #29, #3
@@ -7722,7 +7722,7 @@ sc_muladd:
 	# Sub product of top 4 words and order
 	mov	r0, sp
 	#   * -5cf5d3ed
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0xa3
 	lsl	r1, r1, #8
 	orr	r1, r1, #10
@@ -7731,7 +7731,7 @@ sc_muladd:
 	lsl	r1, r1, #8
 	orr	r1, r1, #19
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0x2c
 	lsl	r1, r1, #8
 	add	r1, r1, #0x13
@@ -7758,7 +7758,7 @@ sc_muladd:
 	stm	r0, {r6, r7, r8, r9}
 	add	r0, r0, #4
 	#   * -5812631b
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0xa7
 	lsl	r1, r1, #8
 	orr	r1, r1, #0xed
@@ -7767,7 +7767,7 @@ sc_muladd:
 	lsl	r1, r1, #8
 	orr	r1, r1, #0xe5
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0x9c
 	lsl	r1, r1, #8
 	add	r1, r1, #0xe5
@@ -7794,7 +7794,7 @@ sc_muladd:
 	stm	r0, {r6, r7, r8, r9}
 	add	r0, r0, #4
 	#   * -a2f79cd7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0x5d
 	lsl	r1, r1, #8
 	orr	r1, r1, #8
@@ -7803,7 +7803,7 @@ sc_muladd:
 	lsl	r1, r1, #8
 	orr	r1, r1, #41
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0x63
 	lsl	r1, r1, #8
 	add	r1, r1, #0x29
@@ -7830,7 +7830,7 @@ sc_muladd:
 	stm	r0, {r6, r7, r8, r9}
 	add	r0, r0, #4
 	#   * -14def9df
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0xeb
 	lsl	r1, r1, #8
 	orr	r1, r1, #33
@@ -7839,7 +7839,7 @@ sc_muladd:
 	lsl	r1, r1, #8
 	orr	r1, r1, #33
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0x6
 	lsl	r1, r1, #8
 	add	r1, r1, #0x21
@@ -7867,7 +7867,7 @@ sc_muladd:
 	add	r0, r0, #4
 	# Add overflows at 4 * 32
 	ldm	r0, {r6, r7, r8, r9}
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r9, r9, #0xf0000000
 #else
 	bfc	r9, #28, #4
@@ -7884,7 +7884,7 @@ sc_muladd:
 	sbc	r1, r1, r1
 	sub	r0, r0, #16
 	ldm	r0, {r2, r3, r4, r5}
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r10, #0x5c
 	lsl	r10, r10, #8
 	orr	r10, r10, #0xf5
@@ -7893,7 +7893,7 @@ sc_muladd:
 	lsl	r10, r10, #8
 	orr	r10, r10, #0xed
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r10, #0xd3
 	lsl	r10, r10, #8
 	add	r10, r10, #0xed
@@ -7902,7 +7902,7 @@ sc_muladd:
 #endif
 	movt	r10, #0x5cf5
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r11, #0x58
 	lsl	r11, r11, #8
 	orr	r11, r11, #18
@@ -7911,7 +7911,7 @@ sc_muladd:
 	lsl	r11, r11, #8
 	orr	r11, r11, #26
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r11, #0x63
 	lsl	r11, r11, #8
 	add	r11, r11, #0x1a
@@ -7920,7 +7920,7 @@ sc_muladd:
 #endif
 	movt	r11, #0x5812
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r12, #0xa2
 	lsl	r12, r12, #8
 	orr	r12, r12, #0xf7
@@ -7929,7 +7929,7 @@ sc_muladd:
 	lsl	r12, r12, #8
 	orr	r12, r12, #0xd6
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r12, #0x9c
 	lsl	r12, r12, #8
 	add	r12, r12, #0xd6
@@ -7938,7 +7938,7 @@ sc_muladd:
 #endif
 	movt	r12, #0xa2f7
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	lr, #20
 	lsl	lr, lr, #8
 	orr	lr, lr, #0xde
@@ -7947,7 +7947,7 @@ sc_muladd:
 	lsl	lr, lr, #8
 	orr	lr, lr, #0xde
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	lr, #0xf9
 	lsl	lr, lr, #8
 	add	lr, lr, #0xde
@@ -7969,7 +7969,7 @@ sc_muladd:
 	and	r1, r1, #0x10000000
 	adcs	r8, r8, #0
 	adc	r9, r9, r1
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r9, r9, #0xf0000000
 #else
 	bfc	r9, #28, #4
@@ -8140,13 +8140,13 @@ sc_muladd:
 	orr	r3, r3, r2, LSR #28
 	lsl	r2, r2, #4
 	orr	r2, r2, r1, LSR #28
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r9, r9, #0xf0000000
 #else
 	bfc	r9, #28, #4
 #endif
 	# Add order times bits 504..507
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r10, #0xa3
 	lsl	r10, r10, #8
 	orr	r10, r10, #10
@@ -8155,7 +8155,7 @@ sc_muladd:
 	lsl	r10, r10, #8
 	orr	r10, r10, #19
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r10, #0x2c
 	lsl	r10, r10, #8
 	add	r10, r10, #0x13
@@ -8164,7 +8164,7 @@ sc_muladd:
 #endif
 	movt	r10, #0xa30a
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r11, #0xa7
 	lsl	r11, r11, #8
 	orr	r11, r11, #0xed
@@ -8173,7 +8173,7 @@ sc_muladd:
 	lsl	r11, r11, #8
 	orr	r11, r11, #0xe5
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r11, #0x9c
 	lsl	r11, r11, #8
 	add	r11, r11, #0xe5
@@ -8185,7 +8185,7 @@ sc_muladd:
 	mov	r1, #0
 	umlal	r2, r1, r10, lr
 	umaal	r3, r1, r11, lr
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r10, #0x5d
 	lsl	r10, r10, #8
 	orr	r10, r10, #8
@@ -8194,7 +8194,7 @@ sc_muladd:
 	lsl	r10, r10, #8
 	orr	r10, r10, #41
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r10, #0x63
 	lsl	r10, r10, #8
 	add	r10, r10, #0x29
@@ -8203,7 +8203,7 @@ sc_muladd:
 #endif
 	movt	r10, #0x5d08
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r11, #0xeb
 	lsl	r11, r11, #8
 	orr	r11, r11, #33
@@ -8212,7 +8212,7 @@ sc_muladd:
 	lsl	r11, r11, #8
 	orr	r11, r11, #33
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r11, #0x6
 	lsl	r11, r11, #8
 	add	r11, r11, #0x21
@@ -8233,7 +8233,7 @@ sc_muladd:
 	sbc	r9, r9, #0
 	# Sub product of top 8 words and order
 	mov	r12, sp
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0xa3
 	lsl	r1, r1, #8
 	orr	r1, r1, #10
@@ -8242,7 +8242,7 @@ sc_muladd:
 	lsl	r1, r1, #8
 	orr	r1, r1, #19
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0x2c
 	lsl	r1, r1, #8
 	add	r1, r1, #0x13
@@ -8266,7 +8266,7 @@ sc_muladd:
 	stm	r12!, {r10, r11}
 	ldm	r0!, {r10, r11}
 	umaal	r10, lr, r8, r1
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r11, r11, #0xf0000000
 #else
 	bfc	r11, #28, #4
@@ -8275,7 +8275,7 @@ sc_muladd:
 	stm	r12!, {r10, r11, lr}
 	sub	r0, r0, #16
 	sub	r12, r12, #32
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0xa7
 	lsl	r1, r1, #8
 	orr	r1, r1, #0xed
@@ -8284,7 +8284,7 @@ sc_muladd:
 	lsl	r1, r1, #8
 	orr	r1, r1, #0xe5
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0x9c
 	lsl	r1, r1, #8
 	add	r1, r1, #0xe5
@@ -8311,7 +8311,7 @@ sc_muladd:
 	umaal	r11, lr, r9, r1
 	stm	r12!, {r10, r11, lr}
 	sub	r12, r12, #32
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0x5d
 	lsl	r1, r1, #8
 	orr	r1, r1, #8
@@ -8320,7 +8320,7 @@ sc_muladd:
 	lsl	r1, r1, #8
 	orr	r1, r1, #41
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0x63
 	lsl	r1, r1, #8
 	add	r1, r1, #0x29
@@ -8347,7 +8347,7 @@ sc_muladd:
 	umaal	r11, lr, r9, r1
 	stm	r12!, {r10, r11, lr}
 	sub	r12, r12, #32
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0xeb
 	lsl	r1, r1, #8
 	orr	r1, r1, #33
@@ -8356,7 +8356,7 @@ sc_muladd:
 	lsl	r1, r1, #8
 	orr	r1, r1, #33
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0x6
 	lsl	r1, r1, #8
 	add	r1, r1, #0x21
@@ -8403,14 +8403,14 @@ sc_muladd:
 	sub	r12, r12, #36
 	asr	lr, r11, #25
 	# Conditionally subtract order starting at bit 125
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0xa00000
 	lsl	r1, r1, #8
 	add	r1, r1, #0x0
 #else
 	mov	r1, #0xa0000000
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r2, #0x4b
 	lsl	r2, r2, #8
 	orr	r2, r2, #0x9e
@@ -8419,7 +8419,7 @@ sc_muladd:
 	lsl	r2, r2, #8
 	orr	r2, r2, #0x7d
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r2, #0xba
 	lsl	r2, r2, #8
 	add	r2, r2, #0x7d
@@ -8428,7 +8428,7 @@ sc_muladd:
 #endif
 	movt	r2, #0x4b9e
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r3, #0xcb
 	lsl	r3, r3, #8
 	orr	r3, r3, #2
@@ -8437,7 +8437,7 @@ sc_muladd:
 	lsl	r3, r3, #8
 	orr	r3, r3, #0x63
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r3, #0x4c
 	lsl	r3, r3, #8
 	add	r3, r3, #0x63
@@ -8446,7 +8446,7 @@ sc_muladd:
 #endif
 	movt	r3, #0xcb02
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r4, #0xd4
 	lsl	r4, r4, #8
 	orr	r4, r4, #0x5e
@@ -8455,7 +8455,7 @@ sc_muladd:
 	lsl	r4, r4, #8
 	orr	r4, r4, #0x9a
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r4, #0xf3
 	lsl	r4, r4, #8
 	add	r4, r4, #0x9a
@@ -8464,7 +8464,7 @@ sc_muladd:
 #endif
 	movt	r4, #0xd45e
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r5, #2
 	lsl	r5, r5, #8
 	orr	r5, r5, #0x9b
@@ -8473,7 +8473,7 @@ sc_muladd:
 	lsl	r5, r5, #8
 	orr	r5, r5, #59
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r5, #0xdf
 	lsl	r5, r5, #8
 	add	r5, r5, #0x3b
@@ -8482,7 +8482,7 @@ sc_muladd:
 #endif
 	movt	r5, #0x29b
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r9, #0x20000
 	lsl	r9, r9, #8
 	add	r9, r9, #0x0
@@ -8527,7 +8527,7 @@ sc_muladd:
 	orr	r3, r3, r2, lsr #28
 	lsl	r2, r2, #4
 	orr	r2, r2, r1, lsr #28
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r5, r5, #0xe0000000
 #else
 	bfc	r5, #29, #3
@@ -8536,7 +8536,7 @@ sc_muladd:
 	# Sub product of top 4 words and order
 	mov	r0, sp
 	#   * -5cf5d3ed
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0xa3
 	lsl	r1, r1, #8
 	orr	r1, r1, #10
@@ -8545,7 +8545,7 @@ sc_muladd:
 	lsl	r1, r1, #8
 	orr	r1, r1, #19
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0x2c
 	lsl	r1, r1, #8
 	add	r1, r1, #0x13
@@ -8563,7 +8563,7 @@ sc_muladd:
 	stm	r0, {r6, r7, r8, r9}
 	add	r0, r0, #4
 	#   * -5812631b
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0xa7
 	lsl	r1, r1, #8
 	orr	r1, r1, #0xed
@@ -8572,7 +8572,7 @@ sc_muladd:
 	lsl	r1, r1, #8
 	orr	r1, r1, #0xe5
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0x9c
 	lsl	r1, r1, #8
 	add	r1, r1, #0xe5
@@ -8590,7 +8590,7 @@ sc_muladd:
 	stm	r0, {r6, r7, r8, r9}
 	add	r0, r0, #4
 	#   * -a2f79cd7
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0x5d
 	lsl	r1, r1, #8
 	orr	r1, r1, #8
@@ -8599,7 +8599,7 @@ sc_muladd:
 	lsl	r1, r1, #8
 	orr	r1, r1, #41
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0x63
 	lsl	r1, r1, #8
 	add	r1, r1, #0x29
@@ -8617,7 +8617,7 @@ sc_muladd:
 	stm	r0, {r6, r7, r8, r9}
 	add	r0, r0, #4
 	#   * -14def9df
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0xeb
 	lsl	r1, r1, #8
 	orr	r1, r1, #33
@@ -8626,7 +8626,7 @@ sc_muladd:
 	lsl	r1, r1, #8
 	orr	r1, r1, #33
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r1, #0x6
 	lsl	r1, r1, #8
 	add	r1, r1, #0x21
@@ -8645,7 +8645,7 @@ sc_muladd:
 	add	r0, r0, #4
 	# Add overflows at 4 * 32
 	ldm	r0, {r6, r7, r8, r9}
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r9, r9, #0xf0000000
 #else
 	bfc	r9, #28, #4
@@ -8662,7 +8662,7 @@ sc_muladd:
 	sbc	r1, r1, r1
 	sub	r0, r0, #16
 	ldm	r0, {r2, r3, r4, r5}
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r10, #0x5c
 	lsl	r10, r10, #8
 	orr	r10, r10, #0xf5
@@ -8671,7 +8671,7 @@ sc_muladd:
 	lsl	r10, r10, #8
 	orr	r10, r10, #0xed
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r10, #0xd3
 	lsl	r10, r10, #8
 	add	r10, r10, #0xed
@@ -8680,7 +8680,7 @@ sc_muladd:
 #endif
 	movt	r10, #0x5cf5
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r11, #0x58
 	lsl	r11, r11, #8
 	orr	r11, r11, #18
@@ -8689,7 +8689,7 @@ sc_muladd:
 	lsl	r11, r11, #8
 	orr	r11, r11, #26
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r11, #0x63
 	lsl	r11, r11, #8
 	add	r11, r11, #0x1a
@@ -8698,7 +8698,7 @@ sc_muladd:
 #endif
 	movt	r11, #0x5812
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r12, #0xa2
 	lsl	r12, r12, #8
 	orr	r12, r12, #0xf7
@@ -8707,7 +8707,7 @@ sc_muladd:
 	lsl	r12, r12, #8
 	orr	r12, r12, #0xd6
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	r12, #0x9c
 	lsl	r12, r12, #8
 	add	r12, r12, #0xd6
@@ -8716,7 +8716,7 @@ sc_muladd:
 #endif
 	movt	r12, #0xa2f7
 #endif
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	lr, #20
 	lsl	lr, lr, #8
 	orr	lr, lr, #0xde
@@ -8725,7 +8725,7 @@ sc_muladd:
 	lsl	lr, lr, #8
 	orr	lr, lr, #0xde
 #else
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	mov	lr, #0xf9
 	lsl	lr, lr, #8
 	add	lr, lr, #0xde
@@ -8747,7 +8747,7 @@ sc_muladd:
 	and	r1, r1, #0x10000000
 	adcs	r8, r8, #0
 	adc	r9, r9, r1
-#if defined(WOLFSSL_ARM_ARCH) && (WOLFSSL_ARM_ARCH < 7)
+#if defined(CI_ARM_ARCH) && (CI_ARM_ARCH < 7)
 	bic	r9, r9, #0xf0000000
 #else
 	bfc	r9, #28, #4
@@ -8765,16 +8765,16 @@ sc_muladd:
 	add	sp, sp, #0x50
 	pop	{r4, r5, r6, r7, r8, r9, r10, r11, pc}
 	.size	sc_muladd,.-sc_muladd
-#endif /* WOLFSSL_ARM_ARCH && WOLFSSL_ARM_ARCH < 6 */
+#endif /* CI_ARM_ARCH && CI_ARM_ARCH < 6 */
 #endif /* HAVE_ED25519_SIGN */
 #endif /* HAVE_ED25519 */
 
 #endif /* !CURVE25519_SMALL || !ED25519_SMALL */
 #endif /* HAVE_CURVE25519 || HAVE_ED25519 */
 #endif /* !__aarch64__ && __arm__ && !__thumb__ */
-#endif /* WOLFSSL_ARMASM */
+#endif /* CI_ARMASM */
 
 #if defined(__linux__) && defined(__ELF__)
 .section	.note.GNU-stack,"",%progbits
 #endif
-#endif /* !WOLFSSL_ARMASM_INLINE */
+#endif /* !CI_ARMASM_INLINE */

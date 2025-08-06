@@ -1,15 +1,15 @@
 /* renesas_common.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -19,24 +19,24 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1335, USA
  */
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_RENESAS_FSPSM_TLS) || \
-    defined(WOLFSSL_RENESAS_FSPSM_CRYPTONLY) || \
-    defined(WOLFSSL_RENESAS_TSIP_TLS) || \
-    defined(WOLFSSL_RENESAS_TSIP_CRYPTONLY)
+#if defined(CI_RENESAS_FSPSM_TLS) || \
+    defined(CI_RENESAS_FSPSM_CRYPTONLY) || \
+    defined(CI_RENESAS_TSIP_TLS) || \
+    defined(CI_RENESAS_TSIP_CRYPTONLY)
 
-#if defined(WOLFSSL_RENESAS_FSPSM_TLS) || \
-    defined(WOLFSSL_RENESAS_FSPSM_CRYPTONLY)
+#if defined(CI_RENESAS_FSPSM_TLS) || \
+    defined(CI_RENESAS_FSPSM_CRYPTONLY)
 
-    #include <wolfssl/wolfcrypt/port/Renesas/renesas-fspsm-crypt.h>
+    #include <ci/wolfcrypt/port/Renesas/renesas-fspsm-crypt.h>
     #define cmn_hw_lock    wc_fspsm_hw_lock
     #define cmn_hw_unlock  wc_fspsm_hw_unlock
 
-#elif defined(WOLFSSL_RENESAS_TSIP_TLS) || \
-      defined(WOLFSSL_RENESAS_TSIP_CRYPTONLY)
+#elif defined(CI_RENESAS_TSIP_TLS) || \
+      defined(CI_RENESAS_TSIP_CRYPTONLY)
 
-    #include <wolfssl/wolfcrypt/port/Renesas/renesas-tsip-crypt.h>
+    #include <ci/wolfcrypt/port/Renesas/renesas-tsip-crypt.h>
     #define cmn_hw_lock    tsip_hw_lock
     #define cmn_hw_unlock  tsip_hw_unlock
 
@@ -44,16 +44,16 @@
     #define MAX_FSPSM_CBINDEX 5
 #endif
 
-#include <wolfssl/wolfcrypt/wc_port.h>
-#include <wolfssl/wolfcrypt/types.h>
-#include <wolfssl/wolfcrypt/asn.h>
-#ifndef WOLFSSL_RENESAS_TSIP_CRYPTONLY
-#include <wolfssl/internal.h>
+#include <ci/wolfcrypt/wc_port.h>
+#include <ci/wolfcrypt/types.h>
+#include <ci/wolfcrypt/asn.h>
+#ifndef CI_RENESAS_TSIP_CRYPTONLY
+#include <ci/internal.h>
 #endif
-#include <wolfssl/error-ssl.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/port/Renesas/renesas_cmn.h>
+#include <ci/error-ssl.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/port/Renesas/renesas_cmn.h>
 
 #define INITIAL_DEVID 7890
 
@@ -62,85 +62,85 @@ static int gdevId = INITIAL_DEVID;     /* initial dev Id for Crypt Callback */
 
 #ifdef WOLF_CRYPTO_CB
 /* store callback ctx by devId */
-#if defined(WOLFSSL_RENESAS_FSPSM_TLS) || \
-    defined(WOLFSSL_RENESAS_FSPSM_CRYPTONLY)
+#if defined(CI_RENESAS_FSPSM_TLS) || \
+    defined(CI_RENESAS_FSPSM_CRYPTONLY)
 FSPSM_ST    *gCbCtx[MAX_FSPSM_CBINDEX];
-#elif defined(WOLFSSL_RENESAS_TSIP_TLS) || \
-      defined(WOLFSSL_RENESAS_TSIP_CRYPTONLY)
+#elif defined(CI_RENESAS_TSIP_TLS) || \
+      defined(CI_RENESAS_TSIP_CRYPTONLY)
 #define FSPSM_ST       TsipUserCtx;
 #define MAX_FSPSM_CBINDEX 5
 TsipUserCtx *gCbCtx[MAX_FSPSM_CBINDEX];
 #endif
 
-#include <wolfssl/wolfcrypt/cryptocb.h>
+#include <ci/wolfcrypt/cryptocb.h>
 
 
-WOLFSSL_LOCAL int Renesas_cmn_Cleanup(struct WOLFSSL* ssl)
+CI_LOCAL int Renesas_cmn_Cleanup(struct CI* ssl)
 {
     int ret = 0;
-    WOLFSSL_ENTER("Renesas_cmn_Cleanup");
+    CI_ENTER("Renesas_cmn_Cleanup");
     (void) ssl;
 
-#if defined(WOLFSSL_RENESAS_TSIP_TLS)
+#if defined(CI_RENESAS_TSIP_TLS)
     ret = tsip_TlsCleanup(ssl);
 #endif
 
-    WOLFSSL_LEAVE("Renesas_cmn_Cleanup", ret);
+    CI_LEAVE("Renesas_cmn_Cleanup", ret);
     return ret;
 }
 
-#if defined(WOLFSSL_RENESAS_TSIP_TLS)
-WOLFSSL_LOCAL int Renesas_cmn_RsaSignCb(WOLFSSL* ssl,
+#if defined(CI_RENESAS_TSIP_TLS)
+CI_LOCAL int Renesas_cmn_RsaSignCb(CI* ssl,
                                 const unsigned char* in, unsigned int inSz,
                                 unsigned char* out, word32* outSz,
                                 const unsigned char* keyDer, unsigned int keySz,
                                 void* ctx)
 {
     int ret = WC_NO_ERR_TRACE(CRYPTOCB_UNAVAILABLE);
-    WOLFSSL_ENTER("Renesas_cmn_RsaSignCb");
+    CI_ENTER("Renesas_cmn_RsaSignCb");
 
     /* This is just a stub function that provides no logic */
 
-    WOLFSSL_LEAVE("Renesas_cmn_RsaSignCb", ret);
+    CI_LEAVE("Renesas_cmn_RsaSignCb", ret);
     return ret;
 }
-/* This function is a callback passed to wolfSSL_CTX_SetRsaSignCheckCb.
+/* This function is a callback passed to cI_CTX_SetRsaSignCheckCb.
  * It tries to verify the signature passed to it by decrypting with a public
  * key.
  * returns 0 on success, CRYPTOCB_UNAVAILABLE when public key is not set.
  */
-WOLFSSL_LOCAL int Renesas_cmn_RsaSignCheckCb(WOLFSSL* ssl,
+CI_LOCAL int Renesas_cmn_RsaSignCheckCb(CI* ssl,
                                 unsigned char* sig, unsigned int sigSz,
                                 unsigned char** out,
                                 const unsigned char* keyDer, unsigned int keySz,
                                 void* ctx)
 {
     int ret = WC_NO_ERR_TRACE(CRYPTOCB_UNAVAILABLE);
-    WOLFSSL_ENTER("Renesas_cmn_RsaSignCheckCb");
+    CI_ENTER("Renesas_cmn_RsaSignCheckCb");
 
-#if defined(WOLFSSL_RENESAS_TSIP)
+#if defined(CI_RENESAS_TSIP)
     ret = tsip_VerifyRsaPkcsCb(ssl, sig, sigSz, out, keyDer, keySz, ctx);
-#endif /* WOLFSSL_RENESAS_TSIP */
+#endif /* CI_RENESAS_TSIP */
 
-    WOLFSSL_LEAVE("Renesas_cmn_RsaSignCheckCb", ret);
+    CI_LEAVE("Renesas_cmn_RsaSignCheckCb", ret);
     return ret;
 }
 
-WOLFSSL_LOCAL int Renesas_cmn_EccSignCb(WOLFSSL* ssl,
+CI_LOCAL int Renesas_cmn_EccSignCb(CI* ssl,
                                 const unsigned char* in, unsigned int inSz,
                                 unsigned char* out, word32* outSz,
                                 const unsigned char* keyDer, unsigned int keySz,
                                 void* ctx)
 {
     int ret = WC_NO_ERR_TRACE(CRYPTOCB_UNAVAILABLE);
-    WOLFSSL_ENTER("Renesas_cmn_EccSignCb");
+    CI_ENTER("Renesas_cmn_EccSignCb");
 
     /* This is just a stub function that provides no logic */
 
-    WOLFSSL_LEAVE("Renesas_cmn_EccSignCb", ret);
+    CI_LEAVE("Renesas_cmn_EccSignCb", ret);
     return ret;
 }
-#endif /* WOLFSSL_RENESAS_TSIP_TLS */
+#endif /* CI_RENESAS_TSIP_TLS */
 
 /* Renesas Security Library Common Callback
  * For Crypto Callbacks
@@ -154,20 +154,20 @@ static int Renesas_cmn_CryptoDevCb(int devIdArg, wc_CryptoInfo* info, void* ctx)
 {
     int ret = WC_NO_ERR_TRACE(NOT_COMPILED_IN); /* return this to bypass HW and use SW */
 
-    WOLFSSL_ENTER("Renesas_cmn_CryptoDevCb");
+    CI_ENTER("Renesas_cmn_CryptoDevCb");
 
-#if defined(WOLFSSL_RENESAS_TSIP_TLS) || \
-    defined(WOLFSSL_RENESAS_TSIP_CRYPTONLY)
+#if defined(CI_RENESAS_TSIP_TLS) || \
+    defined(CI_RENESAS_TSIP_CRYPTONLY)
     TsipUserCtx* cbInfo = (TsipUserCtx*)ctx;
-#elif defined(WOLFSSL_RENESAS_FSPSM_TLS) || \
-      defined(WOLFSSL_RENESAS_FSPSM_CRYPTONLY)
+#elif defined(CI_RENESAS_FSPSM_TLS) || \
+      defined(CI_RENESAS_FSPSM_CRYPTONLY)
     FSPSM_ST* cbInfo = (FSPSM_ST*)ctx;
 #endif
 
     if (info == NULL || ctx == NULL)
         return BAD_FUNC_ARG;
 
-#if defined(DEBUG_WOLFSSL)
+#if defined(DEBUG_CI)
     printf("CryptoDevCb: Algo Type %d session key set: %d\n",
                                     info->algo_type, cbInfo->session_key_set);
 #endif
@@ -175,15 +175,15 @@ static int Renesas_cmn_CryptoDevCb(int devIdArg, wc_CryptoInfo* info, void* ctx)
     wc_CryptoCb_InfoString(info);
 #endif
 
-#if defined(WOLFSSL_RENESAS_TSIP) || \
-    defined(WOLFSSL_RENESAS_TSIP_CRYPTONLY)
+#if defined(CI_RENESAS_TSIP) || \
+    defined(CI_RENESAS_TSIP_CRYPTONLY)
     ret = CRYPTOCB_UNAVAILABLE;
 
     if (info->algo_type == WC_ALGO_TYPE_CIPHER) {
     #if !defined(NO_AES)
     #ifdef HAVE_AESGCM
         if (info->cipher.type == WC_CIPHER_AES_GCM
-        #ifdef WOLFSSL_RENESAS_TSIP_TLS
+        #ifdef CI_RENESAS_TSIP_TLS
             && cbInfo->session_key_set == 1
         #endif
          ) {
@@ -221,7 +221,7 @@ static int Renesas_cmn_CryptoDevCb(int devIdArg, wc_CryptoInfo* info, void* ctx)
     #endif /* HAVE_AESGCM */
     #ifdef HAVE_AES_CBC
         if (info->cipher.type == WC_CIPHER_AES_CBC
-        #ifdef WOLFSSL_RENESAS_TSIP_TLS
+        #ifdef CI_RENESAS_TSIP_TLS
             && cbInfo->session_key_set == 1
         #endif
             ) {
@@ -248,7 +248,7 @@ static int Renesas_cmn_CryptoDevCb(int devIdArg, wc_CryptoInfo* info, void* ctx)
 
     if (info->algo_type == WC_ALGO_TYPE_PK) {
     #if !defined(NO_RSA)
-        #if defined(WOLFSSL_KEY_GEN)
+        #if defined(CI_KEY_GEN)
         if (info->pk.type == WC_PK_TYPE_RSA_KEYGEN &&
             (info->pk.rsakg.size == 1024 || info->pk.rsakg.size == 2048)) {
             ret = wc_tsip_MakeRsaKey(info->pk.rsakg.size, (void*)ctx);
@@ -261,7 +261,7 @@ static int Renesas_cmn_CryptoDevCb(int devIdArg, wc_CryptoInfo* info, void* ctx)
         if (info->pk.rsa.type == RSA_PRIVATE_ENCRYPT) {
             ret = tsip_SignRsaPkcs(info, cbInfo);
         }
-        #if defined(WOLFSSL_RENESAS_TSIP_CRYPTONLY)
+        #if defined(CI_RENESAS_TSIP_CRYPTONLY)
         /* RSA Verify */
         if (info->pk.rsa.type == RSA_PUBLIC_DECRYPT) {
             ret = wc_tsip_RsaVerifyPkcs(info, cbInfo);
@@ -270,12 +270,12 @@ static int Renesas_cmn_CryptoDevCb(int devIdArg, wc_CryptoInfo* info, void* ctx)
     #endif /* !NO_RSA */
 
     #if defined(HAVE_ECC)
-        #if defined(WOLFSSL_RENESAS_TSIP_TLS)
+        #if defined(CI_RENESAS_TSIP_TLS)
         if (info->pk.type == WC_PK_TYPE_ECDSA_SIGN) {
             ret = tsip_SignEcdsa(info, cbInfo);
         }
         #endif
-        #if defined(WOLFSSL_RENESAS_TSIP_CRYPTONLY)
+        #if defined(CI_RENESAS_TSIP_CRYPTONLY)
         if (info->pk.type == WC_PK_TYPE_ECDSA_VERIFY) {
             ret = tsip_VerifyEcdsa(info, cbInfo);
         }
@@ -283,8 +283,8 @@ static int Renesas_cmn_CryptoDevCb(int devIdArg, wc_CryptoInfo* info, void* ctx)
     #endif /* HAVE_ECC */
     }
 
-#elif defined(WOLFSSL_RENESAS_FSPSM_TLS) || \
-      defined(WOLFSSL_RENESAS_FSPSM_CRYPTONLY)
+#elif defined(CI_RENESAS_FSPSM_TLS) || \
+      defined(CI_RENESAS_FSPSM_CRYPTONLY)
 
     if (info->algo_type == WC_ALGO_TYPE_CIPHER) {
     #if !defined(NO_AES)
@@ -359,9 +359,9 @@ static int Renesas_cmn_CryptoDevCb(int devIdArg, wc_CryptoInfo* info, void* ctx)
     #endif /* !NO_AES */
     }
 
-#if !defined(NO_RSA) && defined(WOLFSSL_RENESAS_FSPSM_CRYPTONLY)
+#if !defined(NO_RSA) && defined(CI_RENESAS_FSPSM_CRYPTONLY)
     else if (info->algo_type == WC_ALGO_TYPE_PK) {
-    #if defined(WOLFSSL_KEY_GEN)
+    #if defined(CI_KEY_GEN)
         if (info->pk.type == WC_PK_TYPE_RSA_KEYGEN &&
             (info->pk.rsakg.size == 1024 ||
              info->pk.rsakg.size == 2048)) {
@@ -412,7 +412,7 @@ static int Renesas_cmn_CryptoDevCb(int devIdArg, wc_CryptoInfo* info, void* ctx)
                 }
             }
             else {
-                WOLFSSL_MSG(
+                CI_MSG(
                     "SCE can handle 1024 or 2048 bit key size. "
                     "key size is not either 1024 or 2048. "
                     "Or wrapped key is not installed. "
@@ -425,25 +425,25 @@ static int Renesas_cmn_CryptoDevCb(int devIdArg, wc_CryptoInfo* info, void* ctx)
 
     (void)devIdArg;
     (void)ctx;
-    WOLFSSL_LEAVE("Renesas_cmn_CryptoDevCb", ret);
+    CI_LEAVE("Renesas_cmn_CryptoDevCb", ret);
     return ret;
 }
 
 /* Renesas Security Library Common Entry Point
  * For usable method
  *
- * ssl     : a pointer to WOLFSSL object
+ * ssl     : a pointer to CI object
  * session_key_generated : if session key has been generated
  * return  1 for usable, 0 for unusable
  */
-int Renesas_cmn_usable(const struct WOLFSSL* ssl, byte session_key_generated)
+int Renesas_cmn_usable(const struct CI* ssl, byte session_key_generated)
 {
     int ret = 0;
 
-    #if defined(WOLFSSL_RENESAS_TSIP_TLS)
+    #if defined(CI_RENESAS_TSIP_TLS)
         ret = tsip_usable(ssl, session_key_generated);
-    #elif defined(WOLFSSL_RENESAS_FSPSM_TLS) ||\
-          defined(WOLFSSL_RENESAS_FSPSM_CRYPTONLY)
+    #elif defined(CI_RENESAS_FSPSM_TLS) ||\
+          defined(CI_RENESAS_FSPSM_CRYPTONLY)
         ret = wc_fspsm_usable(ssl, session_key_generated);
     #endif
 
@@ -460,7 +460,7 @@ int Renesas_cmn_usable(const struct WOLFSSL* ssl, byte session_key_generated)
  * return  asocciated CTX when the method is successfully called.
  *         otherwise, NULL
  */
-WOLFSSL_LOCAL void *Renesas_cmn_GetCbCtxBydevId(int devId)
+CI_LOCAL void *Renesas_cmn_GetCbCtxBydevId(int devId)
 {
     if (devId >= INITIAL_DEVID && devId <= (MAX_FSPSM_CBINDEX + INITIAL_DEVID))
         return gCbCtx[devId - INITIAL_DEVID];
@@ -471,33 +471,33 @@ WOLFSSL_LOCAL void *Renesas_cmn_GetCbCtxBydevId(int devId)
 /* Renesas Security Library Common Method
  * Crypt Callback initialization
  *
- * ssl     : a pointer to WOLFSSL object
+ * ssl     : a pointer to CI object
  * ctx     : callback context
  * return  valid device Id on success, otherwise INVALID_DEVIID
  *         device Id starts from 7890, and increases + 1 its number
  *         when the method is successfully called.
  */
-int wc_CryptoCb_CryptInitRenesasCmn(struct WOLFSSL* ssl, void* ctx)
+int wc_CryptoCb_CryptInitRenesasCmn(struct CI* ssl, void* ctx)
 {
     (void)ssl;
     (void)ctx;
 
- #if defined(WOLFSSL_RENESAS_TSIP_TLS) || \
-     defined(WOLFSSL_RENESAS_TSIP_CRYPTONLY)
+ #if defined(CI_RENESAS_TSIP_TLS) || \
+     defined(CI_RENESAS_TSIP_CRYPTONLY)
     TsipUserCtx* cbInfo = (TsipUserCtx*)ctx;
- #elif defined(WOLFSSL_RENESAS_FSPSM_TLS) || \
-       defined(WOLFSSL_RENESAS_FSPSM_CRYPTONLY)
+ #elif defined(CI_RENESAS_FSPSM_TLS) || \
+       defined(CI_RENESAS_FSPSM_CRYPTONLY)
     FSPSM_ST* cbInfo = (FSPSM_ST*)ctx;
  #endif
 
     if (cbInfo == NULL
-   #if (!defined(WOLFSSL_RENESAS_FSPSM_CRYPTONLY) && \
-        !defined(WOLFSSL_RENESAS_TSIP_CRYPTONLY)) && \
+   #if (!defined(CI_RENESAS_FSPSM_CRYPTONLY) && \
+        !defined(CI_RENESAS_TSIP_CRYPTONLY)) && \
         !defined(HAVE_RENESAS_SYNC)
         || ssl == NULL
    #endif
     ) {
-        WOLFSSL_MSG("Invalid devId\n");
+        CI_MSG("Invalid devId\n");
         return INVALID_DEVID;
     }
     /* need exclusive control because of static variable */
@@ -510,7 +510,7 @@ int wc_CryptoCb_CryptInitRenesasCmn(struct WOLFSSL* ssl, void* ctx)
         cmn_hw_unlock();
     }
     else {
-        WOLFSSL_MSG("Failed to lock tsip hw");
+        CI_MSG("Failed to lock tsip hw");
         return INVALID_DEVID;
     }
 
@@ -521,11 +521,11 @@ int wc_CryptoCb_CryptInitRenesasCmn(struct WOLFSSL* ssl, void* ctx)
         return INVALID_DEVID;
     }
 
-   #if !defined(WOLFSSL_RENESAS_FSPSM_CRYPTONLY) && \
-       !defined(WOLFSSL_RENESAS_TSIP_CRYPTONLY) && \
+   #if !defined(CI_RENESAS_FSPSM_CRYPTONLY) && \
+       !defined(CI_RENESAS_TSIP_CRYPTONLY) && \
        !defined(HAVE_RENESAS_SYNC)
     if (ssl)
-        wolfSSL_SetDevId(ssl, cbInfo->devId);
+        cI_SetDevId(ssl, cbInfo->devId);
    #endif
 
     gCbCtx[cbInfo->devId - INITIAL_DEVID] = (void*)cbInfo;
@@ -546,10 +546,10 @@ void wc_CryptoCb_CleanupRenesasCmn(int* id)
 }
 
 #endif /* WOLF_CRYPTO_CB */
-#endif /* WOLFSSL_RENESAS_FSPSM_TLS || WOLFSSL_RENESAS_FSPSM_CRYPTONLY
-          WOLFSSL_RENESAS_TSIP_TLS  || WOLFSSL_RENESAS_TSIP_CRYPTONLY */
+#endif /* CI_RENESAS_FSPSM_TLS || CI_RENESAS_FSPSM_CRYPTONLY
+          CI_RENESAS_TSIP_TLS  || CI_RENESAS_TSIP_CRYPTONLY */
 
-#if defined(WOLFSSL_RENESAS_FSPSM_TLS) || defined(WOLFSSL_RENESAS_TSIP_TLS)
+#if defined(CI_RENESAS_FSPSM_TLS) || defined(CI_RENESAS_TSIP_TLS)
 
 /* Renesas Security Library Common Method
  * Check CA index if CA can be used for SCE/TSIP because
@@ -558,9 +558,9 @@ void wc_CryptoCb_CleanupRenesasCmn(int* id)
  * cmdIdx : ca index
  * return 1 can be used, otherwise 0
  */
-WOLFSSL_LOCAL byte Renesas_cmn_checkCA(word32 cmIdx)
+CI_LOCAL byte Renesas_cmn_checkCA(word32 cmIdx)
 {
-    WOLFSSL_ENTER("Renesas_cmn_checkCA");
+    CI_ENTER("Renesas_cmn_checkCA");
     return (cmIdx == g_CAscm_Idx? 1:0);
 }
 
@@ -569,13 +569,13 @@ WOLFSSL_LOCAL byte Renesas_cmn_checkCA(word32 cmIdx)
  */
 static byte fspsm_tsip_rootCAverified(void)
 {
-    WOLFSSL_ENTER("fspsm_tsip_rootCAverified");
+    CI_ENTER("fspsm_tsip_rootCAverified");
     return (g_CAscm_Idx != (uint32_t)-1 ? 1:0);
 }
 /* Renesas Security Library Common Callback
  * Callback for Rsa verify
  *
- * ssl      the WOLFSSL object
+ * ssl      the CI object
  * sig      Buffer holding signature
  * sigSz    Length of signature in bytes
  * out      Buffer to hold hash
@@ -583,40 +583,40 @@ static byte fspsm_tsip_rootCAverified(void)
  * keySz    Length of key in bytes
  * return FSP_SUCCESS(0) on success, otherwise FSP/TSIP error code
  */
-WOLFSSL_LOCAL int Renesas_cmn_RsaVerify(WOLFSSL* ssl, unsigned char* sig,
+CI_LOCAL int Renesas_cmn_RsaVerify(CI* ssl, unsigned char* sig,
           unsigned int sigSz, unsigned char** out,
           const unsigned char* key, unsigned int keySz, void* ctx)
 {
     int ret = 0;
 
-    WOLFSSL_ENTER("Renesas_cmn_RsaVerify");
+    CI_ENTER("Renesas_cmn_RsaVerify");
 
-#if defined(WOLFSSL_RENESAS_TSIP_TLS)
+#if defined(CI_RENESAS_TSIP_TLS)
     ret = wc_tsip_RsaVerify(ssl, sig, sigSz, out, key, keySz, ctx);
 
     if (ret == 0) {
         /* Set Callback for SharedSecret when successful */
-        wolfSSL_CTX_SetEccSharedSecretCb(ssl->ctx, wc_tsip_EccSharedSecret);
-        wolfSSL_SetEccSharedSecretCtx(ssl, ctx);
+        cI_CTX_SetEccSharedSecretCb(ssl->ctx, wc_tsip_EccSharedSecret);
+        cI_SetEccSharedSecretCtx(ssl, ctx);
     }
     else {
-        WOLFSSL_MSG("failed wc_tsip_RsaVerify");
-        wolfSSL_CTX_SetEccSharedSecretCb(ssl->ctx, NULL);
-        wolfSSL_SetEccSharedSecretCtx(ssl, NULL);
+        CI_MSG("failed wc_tsip_RsaVerify");
+        cI_CTX_SetEccSharedSecretCb(ssl->ctx, NULL);
+        cI_SetEccSharedSecretCtx(ssl, NULL);
     }
 
-#elif defined(WOLFSSL_RENESAS_FSPSM_TLS)
+#elif defined(CI_RENESAS_FSPSM_TLS)
     ret = wc_fspsm_RsaVerifyTLS(ssl, sig, sigSz, out,key, keySz, ctx);
 
     if (ret == 0) {
         /* Set Callback for SharedSecret when successful */
-        wolfSSL_CTX_SetEccSharedSecretCb(ssl->ctx, fspsm_EccSharedSecret);
-        wolfSSL_SetEccSharedSecretCtx(ssl, ctx);
+        cI_CTX_SetEccSharedSecretCb(ssl->ctx, fspsm_EccSharedSecret);
+        cI_SetEccSharedSecretCtx(ssl, ctx);
     }
     else {
-        WOLFSSL_MSG("failed R_XXX_TLS_ServerKeyExchangeVerify");
-        wolfSSL_CTX_SetEccSharedSecretCb(ssl->ctx, NULL);
-        wolfSSL_SetEccSharedSecretCtx(ssl, NULL);
+        CI_MSG("failed R_XXX_TLS_ServerKeyExchangeVerify");
+        cI_CTX_SetEccSharedSecretCb(ssl->ctx, NULL);
+        cI_SetEccSharedSecretCtx(ssl, NULL);
     }
 #endif
 
@@ -625,7 +625,7 @@ WOLFSSL_LOCAL int Renesas_cmn_RsaVerify(WOLFSSL* ssl, unsigned char* sig,
 /* Renesas Security Library Common Callback
  * Callback for Ecc verify
  *
- * ssl      the WOLFSSL object
+ * ssl      the CI object
  * sig      Buffer holding signature
  * sigSz    Length of signature in bytes
  * hash     Buffer to hold hash
@@ -635,39 +635,39 @@ WOLFSSL_LOCAL int Renesas_cmn_RsaVerify(WOLFSSL* ssl, unsigned char* sig,
  * result   a pointer to int indicates if the verify is ok
  * return FSP_SUCCESS(0) on success, otherwise FSP/TSIP error code
  */
-WOLFSSL_LOCAL int Renesas_cmn_EccVerify(WOLFSSL* ssl, const unsigned char* sig,
+CI_LOCAL int Renesas_cmn_EccVerify(CI* ssl, const unsigned char* sig,
           unsigned int sigSz, const unsigned char* hash, unsigned int hashSz,
         const unsigned char* key, unsigned int keySz, int* result, void* ctx)
 {
     int ret = 0;
 
-    WOLFSSL_ENTER("Renesas_cmn_EccVerify");
+    CI_ENTER("Renesas_cmn_EccVerify");
 
-#if defined(WOLFSSL_RENESAS_TSIP)
+#if defined(CI_RENESAS_TSIP)
     ret = wc_tsip_EccVerify(ssl, sig, sigSz, hash, hashSz, key, keySz,
                                                         result, ctx);
     if (ret == 0 && *result == 1) {
         /* Set callback for SharedSecret when being successful */
-        wolfSSL_CTX_SetEccSharedSecretCb(ssl->ctx, wc_tsip_EccSharedSecret);
-        wolfSSL_SetEccSharedSecretCtx(ssl, ctx);
+        cI_CTX_SetEccSharedSecretCb(ssl->ctx, wc_tsip_EccSharedSecret);
+        cI_SetEccSharedSecretCtx(ssl, ctx);
     }
     else {
-        WOLFSSL_MSG("failed wc_tsip_EccVerify");
-        wolfSSL_CTX_SetEccSharedSecretCb(ssl->ctx, NULL);
-        wolfSSL_SetEccSharedSecretCtx(ssl, NULL);
+        CI_MSG("failed wc_tsip_EccVerify");
+        cI_CTX_SetEccSharedSecretCb(ssl->ctx, NULL);
+        cI_SetEccSharedSecretCtx(ssl, NULL);
     }
-#elif defined(WOLFSSL_RENESAS_FSPSM_TLS)
+#elif defined(CI_RENESAS_FSPSM_TLS)
     ret = wc_fspsm_EccVerifyTLS(ssl, sig, sigSz, hash, hashSz, key, keySz,
                                                         result, ctx);
     if (ret == 0 && *result == 1) {
         /* Set callback for SharedSecret when being successful */
-        wolfSSL_CTX_SetEccSharedSecretCb(ssl->ctx, fspsm_EccSharedSecret);
-        wolfSSL_SetEccSharedSecretCtx(ssl, ctx);
+        cI_CTX_SetEccSharedSecretCb(ssl->ctx, fspsm_EccSharedSecret);
+        cI_SetEccSharedSecretCtx(ssl, ctx);
     }
     else {
-        WOLFSSL_MSG("failed R_XXXX_TLS_ServerKeyExchangeVerify");
-        wolfSSL_CTX_SetEccSharedSecretCb(ssl->ctx, NULL);
-        wolfSSL_SetEccSharedSecretCtx(ssl, NULL);
+        CI_MSG("failed R_XXXX_TLS_ServerKeyExchangeVerify");
+        cI_CTX_SetEccSharedSecretCb(ssl->ctx, NULL);
+        cI_SetEccSharedSecretCtx(ssl, NULL);
     }
 #endif
 
@@ -683,7 +683,7 @@ WOLFSSL_LOCAL int Renesas_cmn_EccVerify(WOLFSSL* ssl, const unsigned char* sig,
  * key_e_start Byte position of public key exponent in cert
  * key_e_len   Length of public key exponent
  * cm_row      CA index
- * return FSP_SUCCESS(0) on success, otherwise WOLFSSL_FATAL_ERROR
+ * return FSP_SUCCESS(0) on success, otherwise CI_FATAL_ERROR
  */
 int wc_Renesas_cmn_RootCertVerify(const byte* cert, word32 cert_len,
         word32 key_n_start, word32 key_n_len, word32 key_e_start,
@@ -691,22 +691,22 @@ int wc_Renesas_cmn_RootCertVerify(const byte* cert, word32 cert_len,
 {
     int ret;
 
-    WOLFSSL_ENTER("wc_Renesas_cmn_RootCertVerify");
+    CI_ENTER("wc_Renesas_cmn_RootCertVerify");
 
     if (fspsm_tsip_rootCAverified() == 0) {
 
-    #if defined(WOLFSSL_RENESAS_TSIP_TLS)
+    #if defined(CI_RENESAS_TSIP_TLS)
         ret = wc_tsip_tls_RootCertVerify(cert, cert_len, key_n_start,
                 key_n_len, key_e_start, key_e_len, cm_row);
         if (ret != TSIP_SUCCESS) {
-            ret = WOLFSSL_FATAL_ERROR;
+            ret = CI_FATAL_ERROR;
         }
-    #elif defined(WOLFSSL_RENESAS_FSPSM_TLS)
+    #elif defined(CI_RENESAS_FSPSM_TLS)
 
         ret = wc_fspsm_tls_RootCertVerify(cert, cert_len, key_n_start,
                 key_n_len, key_e_start, key_e_len, cm_row);
         if (ret != FSP_SUCCESS) {
-            ret = WOLFSSL_FATAL_ERROR;
+            ret = CI_FATAL_ERROR;
         }
     #endif
 
@@ -715,20 +715,20 @@ int wc_Renesas_cmn_RootCertVerify(const byte* cert, word32 cert_len,
         /* already verified. skipped */
         ret = 0;
     }
-    WOLFSSL_LEAVE("wc_Renesas_cmn_RootCertVerify", ret);
+    CI_LEAVE("wc_Renesas_cmn_RootCertVerify", ret);
     return ret;
 }
 
 /* Renesas Security Library Common Callback
  * Callback for tls finished
  *
- * ssl      the WOLFSSL object
+ * ssl      the CI object
  * side     CLIENT or SERVER
  * handshake_hash hash while doing handshake
  * hashes  calculated data by SCE/TSIP pseudo random function
  * return FSP_SUCCESS(0) on success, otherwise FSP/TSIP error code
  */
-WOLFSSL_LOCAL int Renesas_cmn_TlsFinished(WOLFSSL* ssl, const byte *side,
+CI_LOCAL int Renesas_cmn_TlsFinished(CI* ssl, const byte *side,
                             const byte *handshake_hash, word32 hashSz,
                             byte *hashes, void* ctx)
 {
@@ -737,13 +737,13 @@ WOLFSSL_LOCAL int Renesas_cmn_TlsFinished(WOLFSSL* ssl, const byte *side,
     (void)hashSz;
     (void)ctx;
 
-    WOLFSSL_ENTER("Renesas_cmn_TlsFinished");
+    CI_ENTER("Renesas_cmn_TlsFinished");
 
     if (Renesas_cmn_usable(ssl, 1)) {
- #if defined(WOLFSSL_RENESAS_TSIP_TLS)
+ #if defined(CI_RENESAS_TSIP_TLS)
         ret = wc_tsip_generateVerifyData(ssl->arrays->tsip_masterSecret,
                             side, handshake_hash, hashes);
- #elif defined(WOLFSSL_RENESAS_FSPSM_TLS)
+ #elif defined(CI_RENESAS_FSPSM_TLS)
          ret = wc_fspsm_generateVerifyData(ssl->arrays->fspsm_masterSecret,
                    side, handshake_hash, hashes);
  #endif
@@ -759,25 +759,25 @@ WOLFSSL_LOCAL int Renesas_cmn_TlsFinished(WOLFSSL* ssl, const byte *side,
  * Register callback for setting Encrypt Keys when keys are generated
  * by SCE/TSIP
  *
- * ssl      the WOLFSSL object
+ * ssl      the CI object
  * ctx      Callback context
  * return 0 on success, -1 when keys are not generated by SCE/TSIP
  */
-static int Renesas_cmn_EncryptKeys(WOLFSSL* ssl, void* ctx)
+static int Renesas_cmn_EncryptKeys(CI* ssl, void* ctx)
 {
     int ret;
 
-    WOLFSSL_ENTER("Renesas_cmn_EncryptKeys");
+    CI_ENTER("Renesas_cmn_EncryptKeys");
 
     /* sanity check */
     if (ssl == NULL || ctx == NULL)
         return BAD_FUNC_ARG;
 
- #if defined(WOLFSSL_RENESAS_TSIP_TLS)
+ #if defined(CI_RENESAS_TSIP_TLS)
     TsipUserCtx* cbInfo = (TsipUserCtx*)ctx;
 
     if (cbInfo->session_key_set == 1) {
- #elif defined(WOLFSSL_RENESAS_FSPSM_TLS)
+ #elif defined(CI_RENESAS_FSPSM_TLS)
     FSPSM_ST* cbInfo = (FSPSM_ST*)ctx;
 
 
@@ -785,12 +785,12 @@ static int Renesas_cmn_EncryptKeys(WOLFSSL* ssl, void* ctx)
  #endif
         ret = 0;
 
-        wolfSSL_CTX_SetTlsFinishedCb(ssl->ctx, Renesas_cmn_TlsFinished);
-        wolfSSL_SetTlsFinishedCtx(ssl, cbInfo);
+        cI_CTX_SetTlsFinishedCb(ssl->ctx, Renesas_cmn_TlsFinished);
+        cI_SetTlsFinishedCtx(ssl, cbInfo);
     }
     else {
-        wolfSSL_CTX_SetTlsFinishedCb(ssl->ctx, NULL);
-        wolfSSL_SetTlsFinishedCtx(ssl, NULL);
+        cI_CTX_SetTlsFinishedCb(ssl->ctx, NULL);
+        cI_SetTlsFinishedCtx(ssl, NULL);
         ret = -1;
     }
 
@@ -802,25 +802,25 @@ static int Renesas_cmn_EncryptKeys(WOLFSSL* ssl, void* ctx)
  * Register callback for Set Keys when keys are successfully
  * generated by SCE/TSIP
  *
- * ssl      the WOLFSSL object
+ * ssl      the CI object
  * ctx      Callback context
  * return FSP_SUCCESS(0) on success, otherwise SCE/TSIP error code
  */
-WOLFSSL_LOCAL int Renesas_cmn_generateSessionKey(WOLFSSL* ssl, void* ctx)
+CI_LOCAL int Renesas_cmn_generateSessionKey(CI* ssl, void* ctx)
 {
     int ret = -1;
-#if defined(WOLFSSL_RENESAS_TSIP_TLS)
+#if defined(CI_RENESAS_TSIP_TLS)
     TsipUserCtx*      cbInfo = (TsipUserCtx*)ctx;
-#elif defined(WOLFSSL_RENESAS_FSPSM_TLS)
+#elif defined(CI_RENESAS_FSPSM_TLS)
     FSPSM_ST* cbInfo = (FSPSM_ST*)ctx;
 #endif
     (void)ctx;
 
-    WOLFSSL_ENTER("Renesas_cmn_generateSessionKey");
+    CI_ENTER("Renesas_cmn_generateSessionKey");
     if (Renesas_cmn_usable(ssl, 0)) {
-#if defined(WOLFSSL_RENESAS_TSIP_TLS)
+#if defined(CI_RENESAS_TSIP_TLS)
         ret = wc_tsip_generateSessionKey(ssl, cbInfo, cbInfo->devId);
-#elif defined(WOLFSSL_RENESAS_FSPSM_TLS)
+#elif defined(CI_RENESAS_FSPSM_TLS)
         ret = wc_fspsm_generateSessionKey(ssl, ctx, cbInfo->devId);
 #endif
     }
@@ -829,12 +829,12 @@ WOLFSSL_LOCAL int Renesas_cmn_generateSessionKey(WOLFSSL* ssl, void* ctx)
     }
 
     if (ret == 0) {
-        wolfSSL_CTX_SetEncryptKeysCb(ssl->ctx, Renesas_cmn_EncryptKeys);
-        wolfSSL_SetEncryptKeysCtx(ssl, ctx);
+        cI_CTX_SetEncryptKeysCb(ssl->ctx, Renesas_cmn_EncryptKeys);
+        cI_SetEncryptKeysCtx(ssl, ctx);
     }
     else {
-        wolfSSL_CTX_SetEncryptKeysCb(ssl->ctx, NULL);
-        wolfSSL_SetEncryptKeysCtx(ssl, NULL);
+        cI_CTX_SetEncryptKeysCb(ssl->ctx, NULL);
+        cI_SetEncryptKeysCtx(ssl, NULL);
     }
 
     return ret;
@@ -845,7 +845,7 @@ WOLFSSL_LOCAL int Renesas_cmn_generateSessionKey(WOLFSSL* ssl, void* ctx)
  * Register callback for Set Keys when keys are successfully
  * generated by SCE/TSIP
  *
- * ssl      the WOLFSSL object
+ * ssl      the CI object
  * premaster Buffer to hold pre master
  * preSz     Length of pre-master
  * ctx       Callback context
@@ -853,7 +853,7 @@ WOLFSSL_LOCAL int Renesas_cmn_generateSessionKey(WOLFSSL* ssl, void* ctx)
  * otherwise PROTOCOLCB_UNAVAILABLE
  *          so that caller could continue to process if want
  */
-WOLFSSL_LOCAL int Renesas_cmn_generatePremasterSecret(WOLFSSL* ssl,
+CI_LOCAL int Renesas_cmn_generatePremasterSecret(CI* ssl,
                             byte *premaster, word32 preSz, void* ctx)
 {
     int ret;
@@ -861,9 +861,9 @@ WOLFSSL_LOCAL int Renesas_cmn_generatePremasterSecret(WOLFSSL* ssl,
     (void) ctx;
     (void) ssl;
 
-    WOLFSSL_ENTER("Renesas_cmn_generatePremasterSecret");
+    CI_ENTER("Renesas_cmn_generatePremasterSecret");
 
-#if defined(WOLFSSL_RENESAS_TSIP_TLS)
+#if defined(CI_RENESAS_TSIP_TLS)
     if (Renesas_cmn_usable(ssl, 0)) {
         ret = wc_tsip_generatePremasterSecret(premaster, preSz);
         ssl->arrays->preMasterSz = preSz;
@@ -871,7 +871,7 @@ WOLFSSL_LOCAL int Renesas_cmn_generatePremasterSecret(WOLFSSL* ssl,
     else
         ret = PROTOCOLCB_UNAVAILABLE;
 
-#elif defined(WOLFSSL_RENESAS_FSPSM_TLS)
+#elif defined(CI_RENESAS_FSPSM_TLS)
     if (Renesas_cmn_usable(ssl, 0)) {
         ret = wc_fspsm_generatePremasterSecret(premaster, preSz);
         ssl->arrays->preMasterSz = preSz;
@@ -888,25 +888,25 @@ WOLFSSL_LOCAL int Renesas_cmn_generatePremasterSecret(WOLFSSL* ssl,
  * Register callback for Session Key Generation when master secret is
  * successfully generated by SCE/TSIP
  *
- * ssl       the WOLFSSL object
+ * ssl       the CI object
  * ctx       Callback context
  * return FSP_SUCCESS(0) on success,
  * otherwise PROTOCOLCB_UNAVAILABLE
  *          so that caller could continue to process if want
  */
-WOLFSSL_LOCAL int Renesas_cmn_genMasterSecret(struct WOLFSSL* ssl, void* ctx)
+CI_LOCAL int Renesas_cmn_genMasterSecret(struct CI* ssl, void* ctx)
 {
-    int ret = WC_NO_ERR_TRACE(WOLFSSL_NOT_IMPLEMENTED);
+    int ret = WC_NO_ERR_TRACE(CI_NOT_IMPLEMENTED);
 
     (void) ret;
     (void) ctx;
 
-    WOLFSSL_ENTER("Renesas_cmn_genMasterSecret");
+    CI_ENTER("Renesas_cmn_genMasterSecret");
 
- #if defined(WOLFSSL_RENESAS_TSIP_TLS)
+ #if defined(CI_RENESAS_TSIP_TLS)
 
     if (Renesas_cmn_usable(ssl, 0)) {
-    #if (WOLFSSL_RENESAS_TSIP_VER >= 109)
+    #if (CI_RENESAS_TSIP_VER >= 109)
         ret = wc_tsip_generateMasterSecretEx(
                             ssl->options.cipherSuite0,
                             ssl->options.cipherSuite,
@@ -925,19 +925,19 @@ WOLFSSL_LOCAL int Renesas_cmn_genMasterSecret(struct WOLFSSL* ssl, void* ctx)
         if (ret == 0) {
             wc_tsip_storeKeyCtx(ssl, (TsipUserCtx*)ctx);
             /* set Session Key generation Callback for use */
-            wolfSSL_CTX_SetGenSessionKeyCb(ssl->ctx,
+            cI_CTX_SetGenSessionKeyCb(ssl->ctx,
                                                 Renesas_cmn_generateSessionKey);
-            wolfSSL_SetGenSessionKeyCtx(ssl, ctx);
+            cI_SetGenSessionKeyCtx(ssl, ctx);
         }
         else {
-            wolfSSL_CTX_SetGenSessionKeyCb(ssl->ctx, NULL);
-            wolfSSL_SetGenSessionKeyCtx(ssl, NULL);
+            cI_CTX_SetGenSessionKeyCb(ssl->ctx, NULL);
+            cI_SetGenSessionKeyCtx(ssl, NULL);
         }
     }
     else
         ret = PROTOCOLCB_UNAVAILABLE;
 
- #elif defined(WOLFSSL_RENESAS_FSPSM_TLS)
+ #elif defined(CI_RENESAS_FSPSM_TLS)
     if (Renesas_cmn_usable(ssl, 0)) {
         ret = wc_fspsm_generateMasterSecret(
                             ssl->options.cipherSuite0,
@@ -949,17 +949,17 @@ WOLFSSL_LOCAL int Renesas_cmn_genMasterSecret(struct WOLFSSL* ssl, void* ctx)
         if (ret == 0) {
             wc_fspsm_storeKeyCtx(ssl, ctx);
             /* set Session Key generation Callback for use */
-            wolfSSL_CTX_SetGenSessionKeyCb(ssl->ctx,
+            cI_CTX_SetGenSessionKeyCb(ssl->ctx,
                                                 Renesas_cmn_generateSessionKey);
-            wolfSSL_SetGenSessionKeyCtx(ssl, ctx);
+            cI_SetGenSessionKeyCtx(ssl, ctx);
         }
         else {
-            wolfSSL_CTX_SetGenSessionKeyCb(ssl->ctx, NULL);
-            wolfSSL_SetGenSessionKeyCtx(ssl, NULL);
+            cI_CTX_SetGenSessionKeyCb(ssl->ctx, NULL);
+            cI_SetGenSessionKeyCtx(ssl, NULL);
         }
     }
     else {
-        WOLFSSL_MSG("PROTOCOLCB_UNAVAILABLE\n");
+        CI_MSG("PROTOCOLCB_UNAVAILABLE\n");
         ret = PROTOCOLCB_UNAVAILABLE;
     }
 
@@ -970,7 +970,7 @@ WOLFSSL_LOCAL int Renesas_cmn_genMasterSecret(struct WOLFSSL* ssl, void* ctx)
 /* Renesas Security Library Common Callback
  * Callback for Rsa Encryption
  *
- * ssl       the WOLFSSL object
+ * ssl       the CI object
  * in        Buffer to hold plain text
  * inSz      Length of plain text
  * out       Buffer to hold cipher text
@@ -982,7 +982,7 @@ WOLFSSL_LOCAL int Renesas_cmn_genMasterSecret(struct WOLFSSL* ssl, void* ctx)
  * otherwise CRYPTOCB_UNAVAILABLE
  *          so that caller could continue to process if want
  */
-WOLFSSL_LOCAL int Renesas_cmn_RsaEnc(WOLFSSL* ssl, const unsigned char* in,
+CI_LOCAL int Renesas_cmn_RsaEnc(CI* ssl, const unsigned char* in,
        unsigned int inSz, unsigned char* out, word32* outSz,
        const unsigned char* keyDer, unsigned int keySz, void* ctx)
 {
@@ -996,7 +996,7 @@ WOLFSSL_LOCAL int Renesas_cmn_RsaEnc(WOLFSSL* ssl, const unsigned char* in,
     (void)keySz;
     (void)EncSz;
 
-    WOLFSSL_ENTER("Renesas_cmn_RsaEnc");
+    CI_ENTER("Renesas_cmn_RsaEnc");
 
     /* sanity check */
     if (ssl == NULL || in == NULL || out == NULL || keyDer == NULL ||
@@ -1006,13 +1006,13 @@ WOLFSSL_LOCAL int Renesas_cmn_RsaEnc(WOLFSSL* ssl, const unsigned char* in,
 
     EncSz = wc_RsaEncryptSize(ssl->peerRsaKey);
 
- #if defined(WOLFSSL_RENESAS_TSIP_TLS)
+ #if defined(CI_RENESAS_TSIP_TLS)
     if (tsip_usable(ssl, 0)) {
         if (EncSz == 256) {
             ret = wc_tsip_generateEncryptPreMasterSecret(ssl, out, outSz);
         }
         else {
-            WOLFSSL_MSG("TSIP can only handle 256 bytes for RSA encrypt size.");
+            CI_MSG("TSIP can only handle 256 bytes for RSA encrypt size.");
             ret = CRYPTOCB_UNAVAILABLE;
         }
     }
@@ -1020,14 +1020,14 @@ WOLFSSL_LOCAL int Renesas_cmn_RsaEnc(WOLFSSL* ssl, const unsigned char* in,
         ret = CRYPTOCB_UNAVAILABLE;
     }
 
- #elif defined(WOLFSSL_RENESAS_FSPSM_TLS)
+ #elif defined(CI_RENESAS_FSPSM_TLS)
     if (wc_fspsm_usable(ssl, 0) && EncSz == 256) {
         ret = wc_fspsm_generateEncryptPreMasterSecret(ssl, out,
                                                             (uint32_t*)outSz);
     }
     else {
         if (EncSz != 256)
-            WOLFSSL_MSG("SCE cannot use"
+            CI_MSG("SCE cannot use"
                      "because Rsa Encrypt Size isn't 256 bytes(2048 bits).");
 
         ret = CRYPTOCB_UNAVAILABLE;
@@ -1039,7 +1039,7 @@ WOLFSSL_LOCAL int Renesas_cmn_RsaEnc(WOLFSSL* ssl, const unsigned char* in,
 /* Renesas Security Library Common Callback
  * Callback for Verify hmac
  *
- * ssl       the WOLFSSL object
+ * ssl       the CI object
  * message   Buffer to hold message
  * inSz      Length of message
  * macSz     Length of mac size
@@ -1049,21 +1049,21 @@ WOLFSSL_LOCAL int Renesas_cmn_RsaEnc(WOLFSSL* ssl, const unsigned char* in,
  * otherwise PROTOCOLCB_UNAVAILABLE
  *          so that caller could continue to process if want
  */
-WOLFSSL_LOCAL int Renesas_cmn_VerifyHmac(WOLFSSL *ssl, const byte* message,
+CI_LOCAL int Renesas_cmn_VerifyHmac(CI *ssl, const byte* message,
                     word32 messageSz, word32 macSz, word32 content, void* ctx)
 {
     int ret;
     (void)ctx;
 
-    WOLFSSL_ENTER("Renesas_cmn_VerifyHmac");
+    CI_ENTER("Renesas_cmn_VerifyHmac");
 
-#if defined(WOLFSSL_RENESAS_TSIP_TLS)
+#if defined(CI_RENESAS_TSIP_TLS)
     if (tsip_usable(ssl, 1)) {
         ret = wc_tsip_ShaXHmacVerify(ssl, message, messageSz, macSz, content);
     }
     else
         ret = PROTOCOLCB_UNAVAILABLE;
-#elif defined(WOLFSSL_RENESAS_FSPSM_TLS)
+#elif defined(CI_RENESAS_FSPSM_TLS)
     if (wc_fspsm_usable(ssl, 1)) {
         ret = wc_fspsm_Sha256VerifyHmac(ssl, message,
                                                 messageSz, macSz, content);
@@ -1075,11 +1075,11 @@ WOLFSSL_LOCAL int Renesas_cmn_VerifyHmac(WOLFSSL *ssl, const byte* message,
     return ret;
 }
 
-#ifndef WOLFSSL_AEAD_ONLY
+#ifndef CI_AEAD_ONLY
 /* Renesas Security Library Common Callback
  * Callback for TLS hmac
  *
- * ssl       the WOLFSSL object
+ * ssl       the CI object
  * digest    Buffer to hold digest by hmac
  * in        Buffer to hold in data
  * sz        Length of in data
@@ -1088,44 +1088,44 @@ WOLFSSL_LOCAL int Renesas_cmn_VerifyHmac(WOLFSSL *ssl, const byte* message,
  * epochOrder
  * return FSP_SUCCESS(0) on success, otherwise error code
  */
-WOLFSSL_LOCAL int Renesas_cmn_TLS_hmac(WOLFSSL* ssl, byte* digest,
+CI_LOCAL int Renesas_cmn_TLS_hmac(CI* ssl, byte* digest,
   const byte* in, word32 sz, int padSz, int content, int verify, int epochOrder)
 {
     int ret;
-    byte   myInner[WOLFSSL_TLS_HMAC_INNER_SZ];
+    byte   myInner[CI_TLS_HMAC_INNER_SZ];
 
-    WOLFSSL_ENTER("Renesas_cmn_TLS_hmac");
+    CI_ENTER("Renesas_cmn_TLS_hmac");
 
-#if defined(WOLFSSL_RENESAS_TSIP_TLS)
+#if defined(CI_RENESAS_TSIP_TLS)
     if (Renesas_cmn_usable(ssl, 1)) {
 
-        wolfSSL_SetTlsHmacInner(ssl, myInner, sz, content, verify);
+        cI_SetTlsHmacInner(ssl, myInner, sz, content, verify);
 
         if (ssl->specs.hash_size == WC_SHA_DIGEST_SIZE) {
             ret = wc_tsip_Sha1HmacGenerate(ssl, myInner,
-                                    WOLFSSL_TLS_HMAC_INNER_SZ, in, sz, digest);
+                                    CI_TLS_HMAC_INNER_SZ, in, sz, digest);
         }
         else if (ssl->specs.hash_size == WC_SHA256_DIGEST_SIZE) {
             ret = wc_tsip_Sha256HmacGenerate(ssl, myInner,
-                                    WOLFSSL_TLS_HMAC_INNER_SZ, in, sz, digest);
+                                    CI_TLS_HMAC_INNER_SZ, in, sz, digest);
         }
         else {
             ret = TSIP_MAC_DIGSZ_E;
         }
     }
     else {
-        WOLFSSL_MSG("TLS_hmac is used instead of TSIP");
+        CI_MSG("TLS_hmac is used instead of TSIP");
         /* fall through to original TLS hmac method when TSIP cannot be used */
         ret = TLS_hmac(ssl, digest, in, sz, padSz, content, verify, epochOrder);
 
     }
 
-#elif defined(WOLFSSL_RENESAS_FSPSM_TLS)
+#elif defined(CI_RENESAS_FSPSM_TLS)
     if (Renesas_cmn_usable(ssl, 1)) {
         if (ssl->specs.hash_size == WC_SHA256_DIGEST_SIZE) {
-            wolfSSL_SetTlsHmacInner(ssl, myInner, sz, content, verify);
+            cI_SetTlsHmacInner(ssl, myInner, sz, content, verify);
             ret = wc_fspsm_Sha256GenerateHmac(ssl, myInner,
-                                    WOLFSSL_TLS_HMAC_INNER_SZ, in, sz, digest);
+                                    CI_TLS_HMAC_INNER_SZ, in, sz, digest);
         }
         else
             ret = TSIP_MAC_DIGSZ_E;
@@ -1139,7 +1139,7 @@ WOLFSSL_LOCAL int Renesas_cmn_TLS_hmac(WOLFSSL* ssl, byte* digest,
 
     return ret;
 }
-#endif /* !WOLFSSL_AEAD_ONLY */
+#endif /* !CI_AEAD_ONLY */
 
 /* Renesas Security Library Common Callback
  * Callback for Signature PK Rsa verify
@@ -1154,7 +1154,7 @@ WOLFSSL_LOCAL int Renesas_cmn_TLS_hmac(WOLFSSL* ssl, byte* digest,
  * otherwise CRYPTOCB_UNAVAILABLE
  *          so that caller could continue to process if want
  */
-WOLFSSL_LOCAL int Renesas_cmn_SigPkCbRsaVerify(unsigned char* sig,
+CI_LOCAL int Renesas_cmn_SigPkCbRsaVerify(unsigned char* sig,
         unsigned int sigSz, unsigned char** out, const unsigned char* keyDer,
         unsigned int keySz, void* ctx)
 {
@@ -1165,7 +1165,7 @@ WOLFSSL_LOCAL int Renesas_cmn_SigPkCbRsaVerify(unsigned char* sig,
     (void)keyDer;
     (void)keySz;
 
-    WOLFSSL_ENTER("Renesas_cmn_SigPkCbRsaVerify");
+    CI_ENTER("Renesas_cmn_SigPkCbRsaVerify");
 
     /* sanity check */
     if (sig == NULL || out == NULL || keyDer == NULL || ctx == NULL)
@@ -1176,7 +1176,7 @@ WOLFSSL_LOCAL int Renesas_cmn_SigPkCbRsaVerify(unsigned char* sig,
         return CRYPTOCB_UNAVAILABLE;
     }
 
-#if defined(WOLFSSL_RENESAS_TSIP_TLS)
+#if defined(CI_RENESAS_TSIP_TLS)
     if (CertAtt->keyIndex != NULL) {
         ret = wc_tsip_tls_CertVerify(CertAtt->cert, CertAtt->certSz, sig, sigSz,
                                  CertAtt->pubkey_n_start - CertAtt->certBegin,
@@ -1188,14 +1188,14 @@ WOLFSSL_LOCAL int Renesas_cmn_SigPkCbRsaVerify(unsigned char* sig,
             CertAtt->verifyByTSIP_SCE = 1;
         }
         else {
-            WOLFSSL_MSG("RSA Verify by TSIP didn't match");
+            CI_MSG("RSA Verify by TSIP didn't match");
             ret = ASN_SIG_CONFIRM_E;
         }
     }
     else
         ret = CRYPTOCB_UNAVAILABLE;
 
-#elif defined(WOLFSSL_RENESAS_FSPSM_TLS)
+#elif defined(CI_RENESAS_FSPSM_TLS)
     if (CertAtt->keyIndex != NULL) {
         ret = wc_fspsm_tls_CertVerify(CertAtt->cert, CertAtt->certSz,
                                  sig, sigSz,
@@ -1208,7 +1208,7 @@ WOLFSSL_LOCAL int Renesas_cmn_SigPkCbRsaVerify(unsigned char* sig,
             CertAtt->verifyByTSIP_SCE = 1;
         }
         else {
-            WOLFSSL_MSG("RSA Verify by SCE didn't match");
+            CI_MSG("RSA Verify by SCE didn't match");
             ret = ASN_SIG_CONFIRM_E;
         }
     }
@@ -1234,7 +1234,7 @@ WOLFSSL_LOCAL int Renesas_cmn_SigPkCbRsaVerify(unsigned char* sig,
  * otherwise CRYPTOCB_UNAVAILABLE
  *          so that caller could continue to process if want
  */
-WOLFSSL_LOCAL int Renesas_cmn_SigPkCbEccVerify(const unsigned char* sig,
+CI_LOCAL int Renesas_cmn_SigPkCbEccVerify(const unsigned char* sig,
         unsigned int sigSz, const unsigned char* hash, unsigned int hashSz,
        const unsigned char* keyDer, unsigned int keySz,
        int* result, void* ctx)
@@ -1248,7 +1248,7 @@ WOLFSSL_LOCAL int Renesas_cmn_SigPkCbEccVerify(const unsigned char* sig,
     (void)hash;
     (void)hashSz;
 
-    WOLFSSL_ENTER("Renesas_cmn_SigPkCbEccVerify");
+    CI_ENTER("Renesas_cmn_SigPkCbEccVerify");
 
     /* sanity check */
     if (sig == NULL || keyDer == NULL || hash == NULL || ctx == NULL ||
@@ -1261,7 +1261,7 @@ WOLFSSL_LOCAL int Renesas_cmn_SigPkCbEccVerify(const unsigned char* sig,
         return CRYPTOCB_UNAVAILABLE;
     }
 
-#if defined(WOLFSSL_RENESAS_TSIP_TLS)
+#if defined(CI_RENESAS_TSIP_TLS)
     if (CertAtt->keyIndex != NULL) {
         ret = wc_tsip_tls_CertVerify(CertAtt->cert, CertAtt->certSz, sig, sigSz,
                                  CertAtt->pubkey_n_start - CertAtt->certBegin,
@@ -1274,13 +1274,13 @@ WOLFSSL_LOCAL int Renesas_cmn_SigPkCbEccVerify(const unsigned char* sig,
             *result = 1;
         }
         else {
-            WOLFSSL_MSG("RSA Verify by TSIP didn't match");
+            CI_MSG("RSA Verify by TSIP didn't match");
             ret = ASN_SIG_CONFIRM_E;
         }
     }
     else
         ret = CRYPTOCB_UNAVAILABLE;
-#elif defined(WOLFSSL_RENESAS_FSPSM_TLS)
+#elif defined(CI_RENESAS_FSPSM_TLS)
     if (CertAtt->keyIndex != NULL) {
         ret = wc_fspsm_tls_CertVerify(CertAtt->cert, CertAtt->certSz,
                                  sig, sigSz,
@@ -1294,7 +1294,7 @@ WOLFSSL_LOCAL int Renesas_cmn_SigPkCbEccVerify(const unsigned char* sig,
             *result = 1;
         }
         else {
-            WOLFSSL_MSG("RSA Verify by SCE didn't match");
+            CI_MSG("RSA Verify by SCE didn't match");
             ret = ASN_SIG_CONFIRM_E;
         }
     }

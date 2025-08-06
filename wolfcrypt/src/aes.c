@@ -1,15 +1,15 @@
 /* aes.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -32,8 +32,8 @@ block cipher mechanism that uses n-bit binary string parameter key with 128-bits
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/error-crypt.h>
 
 #if !defined(NO_AES)
 
@@ -49,58 +49,58 @@ block cipher mechanism that uses n-bit binary string parameter key with 128-bits
     #endif
 #endif
 
-#include <wolfssl/wolfcrypt/aes.h>
+#include <ci/wolfcrypt/aes.h>
 
-#ifdef WOLFSSL_AESNI
+#ifdef CI_AESNI
 #include <wmmintrin.h>
 #include <emmintrin.h>
 #include <smmintrin.h>
-#endif /* WOLFSSL_AESNI */
+#endif /* CI_AESNI */
 
-#include <wolfssl/wolfcrypt/cpuid.h>
+#include <ci/wolfcrypt/cpuid.h>
 
 #ifdef WOLF_CRYPTO_CB
-    #include <wolfssl/wolfcrypt/cryptocb.h>
+    #include <ci/wolfcrypt/cryptocb.h>
 #endif
 
-#ifdef WOLFSSL_SECO_CAAM
-#include <wolfssl/wolfcrypt/port/caam/wolfcaam.h>
+#ifdef CI_SECO_CAAM
+#include <ci/wolfcrypt/port/caam/wolfcaam.h>
 #endif
 
-#ifdef WOLFSSL_IMXRT_DCP
-    #include <wolfssl/wolfcrypt/port/nxp/dcp_port.h>
+#ifdef CI_IMXRT_DCP
+    #include <ci/wolfcrypt/port/nxp/dcp_port.h>
 #endif
-#if defined(WOLFSSL_SE050) && defined(WOLFSSL_SE050_CRYPT)
-    #include <wolfssl/wolfcrypt/port/nxp/se050_port.h>
-#endif
-
-#if defined(WOLFSSL_AES_SIV)
-    #include <wolfssl/wolfcrypt/cmac.h>
-#endif /* WOLFSSL_AES_SIV */
-
-#if defined(WOLFSSL_HAVE_PSA) && !defined(WOLFSSL_PSA_NO_AES)
-    #include <wolfssl/wolfcrypt/port/psa/psa.h>
+#if defined(CI_SE050) && defined(CI_SE050_CRYPT)
+    #include <ci/wolfcrypt/port/nxp/se050_port.h>
 #endif
 
-#if defined(WOLFSSL_TI_CRYPT)
+#if defined(CI_AES_SIV)
+    #include <ci/wolfcrypt/cmac.h>
+#endif /* CI_AES_SIV */
+
+#if defined(CI_HAVE_PSA) && !defined(CI_PSA_NO_AES)
+    #include <ci/wolfcrypt/port/psa/psa.h>
+#endif
+
+#if defined(CI_TI_CRYPT)
     #include <wolfcrypt/src/port/ti/ti-aes.c>
 #else
 
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/logging.h>
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
-#if !defined(WOLFSSL_ARMASM) && !defined(WOLFSSL_RISCV_ASM)
+#if !defined(CI_ARMASM) && !defined(CI_RISCV_ASM)
 
-#ifdef WOLFSSL_IMX6_CAAM_BLOB
+#ifdef CI_IMX6_CAAM_BLOB
     /* case of possibly not using hardware acceleration for AES but using key
        blobs */
-    #include <wolfssl/wolfcrypt/port/caam/wolfcaam.h>
+    #include <ci/wolfcrypt/port/caam/wolfcaam.h>
 #endif
 
 #ifdef DEBUG_AESNI
@@ -125,13 +125,13 @@ block cipher mechanism that uses n-bit binary string parameter key with 128-bits
 #if defined(STM32_CRYPTO)
      /* STM32F2/F4/F7/L4/L5/H7/WB55 hardware AES support for ECB, CBC, CTR and GCM modes */
 
-#if defined(WOLFSSL_AES_DIRECT) || defined(HAVE_AESGCM) || defined(HAVE_AESCCM)
+#if defined(CI_AES_DIRECT) || defined(HAVE_AESGCM) || defined(HAVE_AESCCM)
 
     static WARN_UNUSED_RESULT int wc_AesEncrypt(
         Aes* aes, const byte* inBlock, byte* outBlock)
     {
         int ret = 0;
-    #ifdef WOLFSSL_STM32_CUBEMX
+    #ifdef CI_STM32_CUBEMX
         CRYP_HandleTypeDef hcryp;
     #else
         CRYP_InitTypeDef cryptInit;
@@ -144,12 +144,12 @@ block cipher mechanism that uses n-bit binary string parameter key with 128-bits
             return ret;
 #endif
 
-    #ifdef WOLFSSL_STM32_CUBEMX
+    #ifdef CI_STM32_CUBEMX
         ret = wc_Stm32_Aes_Init(aes, &hcryp);
         if (ret != 0)
             return ret;
 
-        ret = wolfSSL_CryptHwMutexLock();
+        ret = cI_CryptHwMutexLock();
         if (ret != 0)
             return ret;
 
@@ -182,7 +182,7 @@ block cipher mechanism that uses n-bit binary string parameter key with 128-bits
         if (ret != 0)
             return ret;
 
-        ret = wolfSSL_CryptHwMutexLock();
+        ret = cI_CryptHwMutexLock();
         if (ret != 0)
             return ret;
 
@@ -218,21 +218,21 @@ block cipher mechanism that uses n-bit binary string parameter key with 128-bits
 
         /* disable crypto processor */
         CRYP_Cmd(DISABLE);
-    #endif /* WOLFSSL_STM32_CUBEMX */
-        wolfSSL_CryptHwMutexUnLock();
+    #endif /* CI_STM32_CUBEMX */
+        cI_CryptHwMutexUnLock();
         wc_Stm32_Aes_Cleanup();
 
         return ret;
     }
-#endif /* WOLFSSL_AES_DIRECT || HAVE_AESGCM || HAVE_AESCCM */
+#endif /* CI_AES_DIRECT || HAVE_AESGCM || HAVE_AESCCM */
 
 #ifdef HAVE_AES_DECRYPT
-    #if defined(WOLFSSL_AES_DIRECT) || defined(HAVE_AESCCM)
+    #if defined(CI_AES_DIRECT) || defined(HAVE_AESCCM)
     static WARN_UNUSED_RESULT int wc_AesDecrypt(
         Aes* aes, const byte* inBlock, byte* outBlock)
     {
         int ret = 0;
-    #ifdef WOLFSSL_STM32_CUBEMX
+    #ifdef CI_STM32_CUBEMX
         CRYP_HandleTypeDef hcryp;
     #else
         CRYP_InitTypeDef cryptInit;
@@ -245,12 +245,12 @@ block cipher mechanism that uses n-bit binary string parameter key with 128-bits
             return ret;
 #endif
 
-    #ifdef WOLFSSL_STM32_CUBEMX
+    #ifdef CI_STM32_CUBEMX
         ret = wc_Stm32_Aes_Init(aes, &hcryp);
         if (ret != 0)
             return ret;
 
-        ret = wolfSSL_CryptHwMutexLock();
+        ret = cI_CryptHwMutexLock();
         if (ret != 0)
             return ret;
 
@@ -283,7 +283,7 @@ block cipher mechanism that uses n-bit binary string parameter key with 128-bits
         if (ret != 0)
             return ret;
 
-        ret = wolfSSL_CryptHwMutexLock();
+        ret = cI_CryptHwMutexLock();
         if (ret != 0)
             return ret;
 
@@ -328,19 +328,19 @@ block cipher mechanism that uses n-bit binary string parameter key with 128-bits
 
         /* disable crypto processor */
         CRYP_Cmd(DISABLE);
-    #endif /* WOLFSSL_STM32_CUBEMX */
-        wolfSSL_CryptHwMutexUnLock();
+    #endif /* CI_STM32_CUBEMX */
+        cI_CryptHwMutexUnLock();
         wc_Stm32_Aes_Cleanup();
 
         return ret;
     }
-    #endif /* WOLFSSL_AES_DIRECT || HAVE_AESCCM */
+    #endif /* CI_AES_DIRECT || HAVE_AESCCM */
 #endif /* HAVE_AES_DECRYPT */
 
 #elif defined(HAVE_COLDFIRE_SEC)
     /* Freescale Coldfire SEC support for CBC mode.
      * NOTE: no support for AES-CTR/GCM/CCM/Direct */
-    #include <wolfssl/wolfcrypt/types.h>
+    #include <ci/wolfcrypt/types.h>
     #include "sec.h"
     #include "mcf5475_sec.h"
     #include "mcf5475_siu.h"
@@ -367,10 +367,10 @@ block cipher mechanism that uses n-bit binary string parameter key with 128-bits
                 return ret;
 #endif
 
-            if (wolfSSL_CryptHwMutexLock() == 0) {
+            if (cI_CryptHwMutexLock() == 0) {
                 LTC_AES_EncryptEcb(LTC_BASE, inBlock, outBlock, AES_BLOCK_SIZE,
                     key, keySize);
-                wolfSSL_CryptHwMutexUnLock();
+                cI_CryptHwMutexUnLock();
             }
             return 0;
         }
@@ -390,10 +390,10 @@ block cipher mechanism that uses n-bit binary string parameter key with 128-bits
                 return ret;
 #endif
 
-            if (wolfSSL_CryptHwMutexLock() == 0) {
+            if (cI_CryptHwMutexLock() == 0) {
                 LTC_AES_DecryptEcb(LTC_BASE, inBlock, outBlock, AES_BLOCK_SIZE,
                     key, keySize, kLTC_EncryptKey);
-                wolfSSL_CryptHwMutexUnLock();
+                cI_CryptHwMutexUnLock();
             }
             return 0;
         }
@@ -422,10 +422,10 @@ block cipher mechanism that uses n-bit binary string parameter key with 128-bits
         }
 #endif
 
-        if (wolfSSL_CryptHwMutexLock() == 0) {
+        if (cI_CryptHwMutexLock() == 0) {
         #ifdef FREESCALE_MMCAU_CLASSIC
-            if ((wc_ptr_t)outBlock % WOLFSSL_MMCAU_ALIGNMENT) {
-                WOLFSSL_MSG("Bad cau_aes_encrypt alignment");
+            if ((wc_ptr_t)outBlock % CI_MMCAU_ALIGNMENT) {
+                CI_MSG("Bad cau_aes_encrypt alignment");
                 return BAD_ALIGN_E;
             }
             cau_aes_encrypt(inBlock, (byte*)aes->key, aes->rounds, outBlock);
@@ -433,7 +433,7 @@ block cipher mechanism that uses n-bit binary string parameter key with 128-bits
             MMCAU_AES_EncryptEcb(inBlock, (byte*)aes->key, aes->rounds,
                                  outBlock);
         #endif
-            wolfSSL_CryptHwMutexUnLock();
+            cI_CryptHwMutexUnLock();
         }
         return 0;
     }
@@ -448,10 +448,10 @@ block cipher mechanism that uses n-bit binary string parameter key with 128-bits
                 return ret;
         }
 #endif
-        if (wolfSSL_CryptHwMutexLock() == 0) {
+        if (cI_CryptHwMutexLock() == 0) {
         #ifdef FREESCALE_MMCAU_CLASSIC
-            if ((wc_ptr_t)outBlock % WOLFSSL_MMCAU_ALIGNMENT) {
-                WOLFSSL_MSG("Bad cau_aes_decrypt alignment");
+            if ((wc_ptr_t)outBlock % CI_MMCAU_ALIGNMENT) {
+                CI_MSG("Bad cau_aes_decrypt alignment");
                 return BAD_ALIGN_E;
             }
             cau_aes_decrypt(inBlock, (byte*)aes->key, aes->rounds, outBlock);
@@ -459,17 +459,17 @@ block cipher mechanism that uses n-bit binary string parameter key with 128-bits
             MMCAU_AES_DecryptEcb(inBlock, (byte*)aes->key, aes->rounds,
                                  outBlock);
         #endif
-            wolfSSL_CryptHwMutexUnLock();
+            cI_CryptHwMutexUnLock();
         }
         return 0;
     }
     #endif /* HAVE_AES_DECRYPT */
 
-#elif defined(WOLFSSL_PIC32MZ_CRYPT)
+#elif defined(CI_PIC32MZ_CRYPT)
 
-    #include <wolfssl/wolfcrypt/port/pic32/pic32mz-crypt.h>
+    #include <ci/wolfcrypt/port/pic32/pic32mz-crypt.h>
 
-    #if defined(HAVE_AESGCM) || defined(WOLFSSL_AES_DIRECT)
+    #if defined(HAVE_AESGCM) || defined(CI_AES_DIRECT)
     static WARN_UNUSED_RESULT int wc_AesEncrypt(
         Aes* aes, const byte* inBlock, byte* outBlock)
     {
@@ -487,7 +487,7 @@ block cipher mechanism that uses n-bit binary string parameter key with 128-bits
     }
     #endif
 
-    #if defined(HAVE_AES_DECRYPT) && defined(WOLFSSL_AES_DIRECT)
+    #if defined(HAVE_AES_DECRYPT) && defined(CI_AES_DIRECT)
     static WARN_UNUSED_RESULT int wc_AesDecrypt(
         Aes* aes, const byte* inBlock, byte* outBlock)
     {
@@ -505,9 +505,9 @@ block cipher mechanism that uses n-bit binary string parameter key with 128-bits
     }
     #endif
 
-#elif defined(WOLFSSL_NRF51_AES)
+#elif defined(CI_NRF51_AES)
     /* Use built-in AES hardware - AES 128 ECB Encrypt Only */
-    #include "wolfssl/wolfcrypt/port/nrf51.h"
+    #include "ci/wolfcrypt/port/nrf51.h"
 
     static WARN_UNUSED_RESULT int wc_AesEncrypt(
         Aes* aes, const byte* inBlock, byte* outBlock)
@@ -520,11 +520,11 @@ block cipher mechanism that uses n-bit binary string parameter key with 128-bits
             return ret;
 #endif
 
-        ret = wolfSSL_CryptHwMutexLock();
+        ret = cI_CryptHwMutexLock();
         if (ret == 0) {
             ret = nrf51_aes_encrypt(inBlock, (byte*)aes->key, aes->rounds,
                                     outBlock);
-            wolfSSL_CryptHwMutexUnLock();
+            cI_CryptHwMutexUnLock();
         }
         return ret;
     }
@@ -533,10 +533,10 @@ block cipher mechanism that uses n-bit binary string parameter key with 128-bits
         #error nRF51 AES Hardware does not support decrypt
     #endif /* HAVE_AES_DECRYPT */
 
-#elif defined(WOLFSSL_ESP32_CRYPT) && \
-     !defined(NO_WOLFSSL_ESP32_CRYPT_AES)
+#elif defined(CI_ESP32_CRYPT) && \
+     !defined(NO_CI_ESP32_CRYPT_AES)
     #include <esp_log.h>
-    #include <wolfssl/wolfcrypt/port/Espressif/esp32-crypt.h>
+    #include <ci/wolfcrypt/port/Espressif/esp32-crypt.h>
     #define TAG "aes"
 
     /* We'll use SW for fallback:
@@ -546,11 +546,11 @@ block cipher mechanism that uses n-bit binary string parameter key with 128-bits
     #define NEED_AES_TABLES
     #define NEED_AES_HW_FALLBACK
     #define NEED_SOFTWARE_AES_SETKEY
-    #undef  WOLFSSL_AES_DIRECT
-    #define WOLFSSL_AES_DIRECT
+    #undef  CI_AES_DIRECT
+    #define CI_AES_DIRECT
 
     /* Encrypt: If we choose to never have a fallback to SW: */
-    #if !defined(NEED_AES_HW_FALLBACK) && (defined(HAVE_AESGCM) || defined(WOLFSSL_AES_DIRECT))
+    #if !defined(NEED_AES_HW_FALLBACK) && (defined(HAVE_AESGCM) || defined(CI_AES_DIRECT))
     static WARN_UNUSED_RESULT int wc_AesEncrypt( /* calling this one when NO_AES_192 is defined */
         Aes* aes, const byte* inBlock, byte* outBlock)
     {
@@ -575,7 +575,7 @@ block cipher mechanism that uses n-bit binary string parameter key with 128-bits
     #endif
 
     /* Decrypt: If we choose to never have a fallback to SW: */
-    #if !defined(NEED_AES_HW_FALLBACK) && (defined(HAVE_AES_DECRYPT) && defined(WOLFSSL_AES_DIRECT))
+    #if !defined(NEED_AES_HW_FALLBACK) && (defined(HAVE_AES_DECRYPT) && defined(CI_AES_DIRECT))
     static WARN_UNUSED_RESULT int wc_AesDecrypt(
         Aes* aes, const byte* inBlock, byte* outBlock)
     {
@@ -601,7 +601,7 @@ block cipher mechanism that uses n-bit binary string parameter key with 128-bits
     }
     #endif
 
-#elif defined(WOLFSSL_AESNI)
+#elif defined(CI_AESNI)
 
     #define NEED_AES_TABLES
 
@@ -634,22 +634,22 @@ block cipher mechanism that uses n-bit binary string parameter key with 128-bits
                              XASM_LINK("AES_CBC_encrypt_AESNI");
 
         #ifdef HAVE_AES_DECRYPT
-            #if defined(WOLFSSL_AESNI_BY4) || defined(WOLFSSL_X86_BUILD)
+            #if defined(CI_AESNI_BY4) || defined(CI_X86_BUILD)
                 void AES_CBC_decrypt_AESNI_by4(const unsigned char* in, unsigned char* out,
                                          unsigned char* ivec, unsigned long length,
                                          const unsigned char* KS, int nr)
                                          XASM_LINK("AES_CBC_decrypt_AESNI_by4");
-            #elif defined(WOLFSSL_AESNI_BY6)
+            #elif defined(CI_AESNI_BY6)
                 void AES_CBC_decrypt_AESNI_by6(const unsigned char* in, unsigned char* out,
                                          unsigned char* ivec, unsigned long length,
                                          const unsigned char* KS, int nr)
                                          XASM_LINK("AES_CBC_decrypt_AESNI_by6");
-            #else /* WOLFSSL_AESNI_BYx */
+            #else /* CI_AESNI_BYx */
                 void AES_CBC_decrypt_AESNI_by8(const unsigned char* in, unsigned char* out,
                                          unsigned char* ivec, unsigned long length,
                                          const unsigned char* KS, int nr)
                                          XASM_LINK("AES_CBC_decrypt_AESNI_by8");
-            #endif /* WOLFSSL_AESNI_BYx */
+            #endif /* CI_AESNI_BYx */
         #endif /* HAVE_AES_DECRYPT */
     #endif /* HAVE_AES_CBC */
 
@@ -708,7 +708,7 @@ block cipher mechanism that uses n-bit binary string parameter key with 128-bits
             const unsigned char* userKey, const int bits, Aes* aes)
         {
             word32 nr;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
             Aes *temp_key;
 #else
             Aes temp_key[1];
@@ -721,7 +721,7 @@ block cipher mechanism that uses n-bit binary string parameter key with 128-bits
             if (!userKey || !aes)
                 return BAD_FUNC_ARG;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
             if ((temp_key = (Aes *)XMALLOC(sizeof *aes, aes->heap,
                                            DYNAMIC_TYPE_AES)) == NULL)
                 return MEMORY_E;
@@ -729,7 +729,7 @@ block cipher mechanism that uses n-bit binary string parameter key with 128-bits
 
             if (AES_set_encrypt_key_AESNI(userKey,bits,temp_key)
                 == WC_NO_ERR_TRACE(BAD_FUNC_ARG)) {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
                 XFREE(temp_key, aes->heap, DYNAMIC_TYPE_AES);
 #endif
                 return BAD_FUNC_ARG;
@@ -764,7 +764,7 @@ block cipher mechanism that uses n-bit binary string parameter key with 128-bits
 
             Key_Schedule[0] = Temp_Key_Schedule[nr];
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
             XFREE(temp_key, aes->heap, DYNAMIC_TYPE_AES);
 #endif
 
@@ -772,9 +772,9 @@ block cipher mechanism that uses n-bit binary string parameter key with 128-bits
         }
     #endif /* HAVE_AES_DECRYPT */
 
-#elif (defined(WOLFSSL_IMX6_CAAM) && !defined(NO_IMX6_CAAM_AES) \
-        && !defined(WOLFSSL_QNX_CAAM)) || \
-      ((defined(WOLFSSL_AFALG) || defined(WOLFSSL_DEVCRYPTO_AES)) && \
+#elif (defined(CI_IMX6_CAAM) && !defined(NO_IMX6_CAAM_AES) \
+        && !defined(CI_QNX_CAAM)) || \
+      ((defined(CI_AFALG) || defined(CI_DEVCRYPTO_AES)) && \
         defined(HAVE_AESCCM))
         static WARN_UNUSED_RESULT int wc_AesEncrypt(
             Aes* aes, const byte* inBlock, byte* outBlock)
@@ -790,25 +790,25 @@ block cipher mechanism that uses n-bit binary string parameter key with 128-bits
             return wc_AesEncryptDirect(aes, outBlock, inBlock);
         }
 
-#elif defined(WOLFSSL_AFALG)
+#elif defined(CI_AFALG)
     /* implemented in wolfcrypt/src/port/af_alg/afalg_aes.c */
 
-#elif defined(WOLFSSL_DEVCRYPTO_AES)
+#elif defined(CI_DEVCRYPTO_AES)
     /* implemented in wolfcrypt/src/port/devcrypto/devcrypto_aes.c */
 
-#elif defined(WOLFSSL_SCE) && !defined(WOLFSSL_SCE_NO_AES)
+#elif defined(CI_SCE) && !defined(CI_SCE_NO_AES)
     #include "hal_data.h"
 
-    #ifndef WOLFSSL_SCE_AES256_HANDLE
-        #define WOLFSSL_SCE_AES256_HANDLE g_sce_aes_256
+    #ifndef CI_SCE_AES256_HANDLE
+        #define CI_SCE_AES256_HANDLE g_sce_aes_256
     #endif
 
-    #ifndef WOLFSSL_SCE_AES192_HANDLE
-        #define WOLFSSL_SCE_AES192_HANDLE g_sce_aes_192
+    #ifndef CI_SCE_AES192_HANDLE
+        #define CI_SCE_AES192_HANDLE g_sce_aes_192
     #endif
 
-    #ifndef WOLFSSL_SCE_AES128_HANDLE
-        #define WOLFSSL_SCE_AES128_HANDLE g_sce_aes_128
+    #ifndef CI_SCE_AES128_HANDLE
+        #define CI_SCE_AES128_HANDLE g_sce_aes_128
     #endif
 
     static WARN_UNUSED_RESULT int AES_ECB_encrypt(
@@ -816,38 +816,38 @@ block cipher mechanism that uses n-bit binary string parameter key with 128-bits
     {
         word32 ret;
 
-        if (WOLFSSL_SCE_GSCE_HANDLE.p_cfg->endian_flag ==
+        if (CI_SCE_GSCE_HANDLE.p_cfg->endian_flag ==
                 CRYPTO_WORD_ENDIAN_BIG) {
             ByteReverseWords((word32*)inBlock, (word32*)inBlock, sz);
         }
 
         switch (aes->keylen) {
-        #ifdef WOLFSSL_AES_128
+        #ifdef CI_AES_128
             case AES_128_KEY_SIZE:
-                ret = WOLFSSL_SCE_AES128_HANDLE.p_api->encrypt(
-                        WOLFSSL_SCE_AES128_HANDLE.p_ctrl, aes->key,
+                ret = CI_SCE_AES128_HANDLE.p_api->encrypt(
+                        CI_SCE_AES128_HANDLE.p_ctrl, aes->key,
                         NULL, (sz / sizeof(word32)), (word32*)inBlock,
                         (word32*)outBlock);
                 break;
         #endif
-        #ifdef WOLFSSL_AES_192
+        #ifdef CI_AES_192
             case AES_192_KEY_SIZE:
-                ret = WOLFSSL_SCE_AES192_HANDLE.p_api->encrypt(
-                        WOLFSSL_SCE_AES192_HANDLE.p_ctrl, aes->key,
+                ret = CI_SCE_AES192_HANDLE.p_api->encrypt(
+                        CI_SCE_AES192_HANDLE.p_ctrl, aes->key,
                         NULL, (sz / sizeof(word32)), (word32*)inBlock,
                         (word32*)outBlock);
                 break;
         #endif
-        #ifdef WOLFSSL_AES_256
+        #ifdef CI_AES_256
             case AES_256_KEY_SIZE:
-                ret = WOLFSSL_SCE_AES256_HANDLE.p_api->encrypt(
-                        WOLFSSL_SCE_AES256_HANDLE.p_ctrl, aes->key,
+                ret = CI_SCE_AES256_HANDLE.p_api->encrypt(
+                        CI_SCE_AES256_HANDLE.p_ctrl, aes->key,
                         NULL, (sz / sizeof(word32)), (word32*)inBlock,
                         (word32*)outBlock);
                 break;
         #endif
             default:
-                WOLFSSL_MSG("Unknown key size");
+                CI_MSG("Unknown key size");
                 return BAD_FUNC_ARG;
         }
 
@@ -857,7 +857,7 @@ block cipher mechanism that uses n-bit binary string parameter key with 128-bits
             return WC_HW_E;
         }
 
-        if (WOLFSSL_SCE_GSCE_HANDLE.p_cfg->endian_flag ==
+        if (CI_SCE_GSCE_HANDLE.p_cfg->endian_flag ==
                 CRYPTO_WORD_ENDIAN_BIG) {
             ByteReverseWords((word32*)outBlock, (word32*)outBlock, sz);
             if (inBlock != outBlock) {
@@ -874,45 +874,45 @@ block cipher mechanism that uses n-bit binary string parameter key with 128-bits
     {
         word32 ret;
 
-        if (WOLFSSL_SCE_GSCE_HANDLE.p_cfg->endian_flag ==
+        if (CI_SCE_GSCE_HANDLE.p_cfg->endian_flag ==
                 CRYPTO_WORD_ENDIAN_BIG) {
             ByteReverseWords((word32*)inBlock, (word32*)inBlock, sz);
         }
 
         switch (aes->keylen) {
-        #ifdef WOLFSSL_AES_128
+        #ifdef CI_AES_128
             case AES_128_KEY_SIZE:
-                ret = WOLFSSL_SCE_AES128_HANDLE.p_api->decrypt(
-                        WOLFSSL_SCE_AES128_HANDLE.p_ctrl, aes->key, aes->reg,
+                ret = CI_SCE_AES128_HANDLE.p_api->decrypt(
+                        CI_SCE_AES128_HANDLE.p_ctrl, aes->key, aes->reg,
                         (sz / sizeof(word32)), (word32*)inBlock,
                         (word32*)outBlock);
                 break;
         #endif
-        #ifdef WOLFSSL_AES_192
+        #ifdef CI_AES_192
             case AES_192_KEY_SIZE:
-                ret = WOLFSSL_SCE_AES192_HANDLE.p_api->decrypt(
-                        WOLFSSL_SCE_AES192_HANDLE.p_ctrl, aes->key, aes->reg,
+                ret = CI_SCE_AES192_HANDLE.p_api->decrypt(
+                        CI_SCE_AES192_HANDLE.p_ctrl, aes->key, aes->reg,
                         (sz / sizeof(word32)), (word32*)inBlock,
                         (word32*)outBlock);
                 break;
         #endif
-        #ifdef WOLFSSL_AES_256
+        #ifdef CI_AES_256
             case AES_256_KEY_SIZE:
-                ret = WOLFSSL_SCE_AES256_HANDLE.p_api->decrypt(
-                        WOLFSSL_SCE_AES256_HANDLE.p_ctrl, aes->key, aes->reg,
+                ret = CI_SCE_AES256_HANDLE.p_api->decrypt(
+                        CI_SCE_AES256_HANDLE.p_ctrl, aes->key, aes->reg,
                         (sz / sizeof(word32)), (word32*)inBlock,
                         (word32*)outBlock);
                 break;
         #endif
             default:
-                WOLFSSL_MSG("Unknown key size");
+                CI_MSG("Unknown key size");
                 return BAD_FUNC_ARG;
         }
         if (ret != SSP_SUCCESS) {
             return WC_HW_E;
         }
 
-        if (WOLFSSL_SCE_GSCE_HANDLE.p_cfg->endian_flag ==
+        if (CI_SCE_GSCE_HANDLE.p_cfg->endian_flag ==
                 CRYPTO_WORD_ENDIAN_BIG) {
             ByteReverseWords((word32*)outBlock, (word32*)outBlock, sz);
             if (inBlock != outBlock) {
@@ -925,7 +925,7 @@ block cipher mechanism that uses n-bit binary string parameter key with 128-bits
     }
     #endif /* HAVE_AES_DECRYPT */
 
-    #if defined(HAVE_AESGCM) || defined(WOLFSSL_AES_DIRECT)
+    #if defined(HAVE_AESGCM) || defined(CI_AES_DIRECT)
     static WARN_UNUSED_RESULT int wc_AesEncrypt(
         Aes* aes, const byte* inBlock, byte* outBlock)
     {
@@ -940,7 +940,7 @@ block cipher mechanism that uses n-bit binary string parameter key with 128-bits
     }
     #endif
 
-    #if defined(HAVE_AES_DECRYPT) && defined(WOLFSSL_AES_DIRECT)
+    #if defined(HAVE_AES_DECRYPT) && defined(CI_AES_DIRECT)
     static WARN_UNUSED_RESULT int wc_AesDecrypt(
         Aes* aes, const byte* inBlock, byte* outBlock)
     {
@@ -955,20 +955,20 @@ block cipher mechanism that uses n-bit binary string parameter key with 128-bits
     }
     #endif
 
-#elif defined(WOLFSSL_KCAPI_AES)
+#elif defined(CI_KCAPI_AES)
     /* Only CBC and GCM are in wolfcrypt/src/port/kcapi/kcapi_aes.c */
-    #if defined(WOLFSSL_AES_COUNTER) || defined(HAVE_AESCCM) || \
-        defined(WOLFSSL_CMAC) || defined(WOLFSSL_AES_OFB) || \
-        defined(WOLFSSL_AES_CFB) || defined(HAVE_AES_ECB) || \
-        defined(WOLFSSL_AES_DIRECT) || defined(WOLFSSL_AES_XTS) || \
-        (defined(HAVE_AES_CBC) && defined(WOLFSSL_NO_KCAPI_AES_CBC))
+    #if defined(CI_AES_COUNTER) || defined(HAVE_AESCCM) || \
+        defined(CI_CMAC) || defined(CI_AES_OFB) || \
+        defined(CI_AES_CFB) || defined(HAVE_AES_ECB) || \
+        defined(CI_AES_DIRECT) || defined(CI_AES_XTS) || \
+        (defined(HAVE_AES_CBC) && defined(CI_NO_KCAPI_AES_CBC))
 
         #define NEED_AES_TABLES
     #endif
-#elif defined(WOLFSSL_HAVE_PSA) && !defined(WOLFSSL_PSA_NO_AES)
+#elif defined(CI_HAVE_PSA) && !defined(CI_PSA_NO_AES)
 /* implemented in wolfcrypt/src/port/psa/psa_aes.c */
 
-#elif defined(WOLFSSL_RISCV_ASM)
+#elif defined(CI_RISCV_ASM)
 /* implemented in wolfcrypt/src/port/risc-v/riscv-64-aes.c */
 
 #else
@@ -986,8 +986,8 @@ block cipher mechanism that uses n-bit binary string parameter key with 128-bits
 #ifdef NEED_AES_TABLES
 
 #ifndef WC_AES_BITSLICED
-#if !defined(WOLFSSL_SILABS_SE_ACCEL) ||  \
-     defined(NO_ESP32_CRYPT) || defined(NO_WOLFSSL_ESP32_CRYPT_AES) || \
+#if !defined(CI_SILABS_SE_ACCEL) ||  \
+     defined(NO_ESP32_CRYPT) || defined(NO_CI_ESP32_CRYPT_AES) || \
      defined(NEED_AES_HW_FALLBACK)
 static const FLASH_QUALIFIER word32 rcon[] = {
     0x01000000, 0x02000000, 0x04000000, 0x08000000,
@@ -997,7 +997,7 @@ static const FLASH_QUALIFIER word32 rcon[] = {
 };
 #endif
 
-#ifndef WOLFSSL_AES_SMALL_TABLES
+#ifndef CI_AES_SMALL_TABLES
 static const FLASH_QUALIFIER word32 Te[4][256] = {
 {
     0xc66363a5U, 0xf87c7c84U, 0xee777799U, 0xf67b7b8dU,
@@ -1265,7 +1265,7 @@ static const FLASH_QUALIFIER word32 Te[4][256] = {
 }
 };
 
-#if defined(HAVE_AES_DECRYPT) && !defined(WOLFSSL_SILABS_SE_ACCEL)
+#if defined(HAVE_AES_DECRYPT) && !defined(CI_SILABS_SE_ACCEL)
 static const FLASH_QUALIFIER word32 Td[4][256] = {
 {
     0x51f4a750U, 0x7e416553U, 0x1a17a4c3U, 0x3a275e96U,
@@ -1534,12 +1534,12 @@ static const FLASH_QUALIFIER word32 Td[4][256] = {
 }
 };
 #endif /* HAVE_AES_DECRYPT */
-#endif /* WOLFSSL_AES_SMALL_TABLES */
+#endif /* CI_AES_SMALL_TABLES */
 
 #ifdef HAVE_AES_DECRYPT
-#if (defined(HAVE_AES_CBC) && !defined(WOLFSSL_DEVCRYPTO_CBC) && \
-                              !defined(WOLFSSL_SILABS_SE_ACCEL)) || \
-    defined(WOLFSSL_AES_DIRECT)
+#if (defined(HAVE_AES_CBC) && !defined(CI_DEVCRYPTO_CBC) && \
+                              !defined(CI_SILABS_SE_ACCEL)) || \
+    defined(CI_AES_DIRECT)
 static const FLASH_QUALIFIER byte Td4[256] =
 {
     0x52U, 0x09U, 0x6aU, 0xd5U, 0x30U, 0x36U, 0xa5U, 0x38U,
@@ -1575,12 +1575,12 @@ static const FLASH_QUALIFIER byte Td4[256] =
     0x17U, 0x2bU, 0x04U, 0x7eU, 0xbaU, 0x77U, 0xd6U, 0x26U,
     0xe1U, 0x69U, 0x14U, 0x63U, 0x55U, 0x21U, 0x0cU, 0x7dU,
 };
-#endif /* HAVE_AES_CBC || WOLFSSL_AES_DIRECT */
+#endif /* HAVE_AES_CBC || CI_AES_DIRECT */
 #endif /* HAVE_AES_DECRYPT */
 
 #define GETBYTE(x, y) (word32)((byte)((x) >> (8 * (y))))
 
-#ifdef WOLFSSL_AES_SMALL_TABLES
+#ifdef CI_AES_SMALL_TABLES
 static const byte Tsbox[256] = {
     0x63U, 0x7cU, 0x77U, 0x7bU, 0xf2U, 0x6bU, 0x6fU, 0xc5U,
     0x30U, 0x01U, 0x67U, 0x2bU, 0xfeU, 0xd7U, 0xabU, 0x76U,
@@ -1627,7 +1627,7 @@ static WARN_UNUSED_RESULT word32 col_mul(
     return GETBYTE(t, ia) ^ GETBYTE(t, ib) ^ t3 ^ tm;
 }
 
-#if defined(HAVE_AES_CBC) || defined(WOLFSSL_AES_DIRECT)
+#if defined(HAVE_AES_CBC) || defined(CI_AES_DIRECT)
 static WARN_UNUSED_RESULT word32 inv_col_mul(
     word32 t, int i9, int ib, int id, int ie)
 {
@@ -1638,11 +1638,11 @@ static WARN_UNUSED_RESULT word32 inv_col_mul(
     byte t0 = t9 ^ tb ^ td;
     return t0 ^ AES_XTIME(AES_XTIME(AES_XTIME(t0 ^ te) ^ td ^ te) ^ tb ^ te);
 }
-#endif /* HAVE_AES_CBC || WOLFSSL_AES_DIRECT */
-#endif /* WOLFSSL_AES_SMALL_TABLES */
+#endif /* HAVE_AES_CBC || CI_AES_DIRECT */
+#endif /* CI_AES_SMALL_TABLES */
 #endif
 
-#if defined(HAVE_AES_CBC) || defined(WOLFSSL_AES_DIRECT) || \
+#if defined(HAVE_AES_CBC) || defined(CI_AES_DIRECT) || \
                                     defined(HAVE_AESCCM) || defined(HAVE_AESGCM)
 
 #ifndef WC_AES_BITSLICED
@@ -1659,15 +1659,15 @@ static WARN_UNUSED_RESULT word32 inv_col_mul(
 
 #ifndef WC_NO_CACHE_RESISTANT
 
-#if defined(__riscv) && !defined(WOLFSSL_AES_TOUCH_LINES)
-    #define WOLFSSL_AES_TOUCH_LINES
+#if defined(__riscv) && !defined(CI_AES_TOUCH_LINES)
+    #define CI_AES_TOUCH_LINES
 #endif
 
-#ifndef WOLFSSL_AES_SMALL_TABLES
+#ifndef CI_AES_SMALL_TABLES
 /* load 4 Te Tables into cache by cache line stride */
 static WARN_UNUSED_RESULT WC_INLINE word32 PreFetchTe(void)
 {
-#ifndef WOLFSSL_AES_TOUCH_LINES
+#ifndef CI_AES_TOUCH_LINES
     word32 x = 0;
     int i,j;
 
@@ -1686,7 +1686,7 @@ static WARN_UNUSED_RESULT WC_INLINE word32 PreFetchTe(void)
 /* load sbox into cache by cache line stride */
 static WARN_UNUSED_RESULT WC_INLINE word32 PreFetchSBox(void)
 {
-#ifndef WOLFSSL_AES_TOUCH_LINES
+#ifndef CI_AES_TOUCH_LINES
     word32 x = 0;
     int i;
 
@@ -1701,7 +1701,7 @@ static WARN_UNUSED_RESULT WC_INLINE word32 PreFetchSBox(void)
 #endif
 #endif
 
-#ifdef WOLFSSL_AES_TOUCH_LINES
+#ifdef CI_AES_TOUCH_LINES
 #if WC_CACHE_LINE_SZ == 128
     #define WC_CACHE_LINE_BITS      5
     #define WC_CACHE_LINE_MASK_HI   0xe0
@@ -1726,7 +1726,7 @@ static WARN_UNUSED_RESULT WC_INLINE word32 PreFetchSBox(void)
     #error Cache line size not supported
 #endif
 
-#ifndef WOLFSSL_AES_SMALL_TABLES
+#ifndef CI_AES_SMALL_TABLES
 static word32 GetTable(const word32* t, byte o)
 {
 #if WC_CACHE_LINE_SZ == 64
@@ -1768,7 +1768,7 @@ static word32 GetTable(const word32* t, byte o)
 }
 #endif
 
-#ifdef WOLFSSL_AES_SMALL_TABLES
+#ifdef CI_AES_SMALL_TABLES
 static byte GetTable8(const byte* t, byte o)
 {
 #if WC_CACHE_LINE_SZ == 64
@@ -1810,7 +1810,7 @@ static byte GetTable8(const byte* t, byte o)
 }
 #endif
 
-#ifndef WOLFSSL_AES_SMALL_TABLES
+#ifndef CI_AES_SMALL_TABLES
 static void GetTable_Multi(const word32* t, word32* t0, byte o0,
     word32* t1, byte o1, word32* t2, byte o2, word32* t3, byte o3)
 {
@@ -1962,12 +1962,12 @@ static void AesEncrypt_C(Aes* aes, const byte* inBlock, byte* outBlock,
     s2 ^= rk[2];
     s3 ^= rk[3];
 
-#ifndef WOLFSSL_AES_SMALL_TABLES
+#ifndef CI_AES_SMALL_TABLES
 #ifndef WC_NO_CACHE_RESISTANT
     s0 |= PreFetchTe();
 #endif
 
-#ifndef WOLFSSL_AES_TOUCH_LINES
+#ifndef CI_AES_TOUCH_LINES
 #define ENC_ROUND_T_S(o)                                                       \
     t0 = GetTable(Te[0], GETBYTE(s0, 3)) ^ GetTable(Te[1], GETBYTE(s1, 2)) ^   \
          GetTable(Te[2], GETBYTE(s2, 1)) ^ GetTable(Te[3], GETBYTE(s3, 0)) ^   \
@@ -2018,7 +2018,7 @@ static void AesEncrypt_C(Aes* aes, const byte* inBlock, byte* outBlock,
     s0 ^= rk[(o)+0]; s1 ^= rk[(o)+1]; s2 ^= rk[(o)+2]; s3 ^= rk[(o)+3];
 #endif
 
-#ifndef WOLFSSL_AES_NO_UNROLL
+#ifndef CI_AES_NO_UNROLL
 /* Unroll the loop. */
                        ENC_ROUND_T_S( 0);
     ENC_ROUND_S_T( 8); ENC_ROUND_T_S( 8);
@@ -2054,7 +2054,7 @@ static void AesEncrypt_C(Aes* aes, const byte* inBlock, byte* outBlock,
      * map cipher state to byte array block:
      */
 
-#ifndef WOLFSSL_AES_TOUCH_LINES
+#ifndef CI_AES_TOUCH_LINES
     s0 =
         (GetTable(Te[2], GETBYTE(t0, 3)) & 0xff000000) ^
         (GetTable(Te[3], GETBYTE(t1, 2)) & 0x00ff0000) ^
@@ -2200,8 +2200,8 @@ static void AesEncrypt_C(Aes* aes, const byte* inBlock, byte* outBlock,
     XMEMCPY(outBlock + 3 * sizeof(s0), &s3, sizeof(s3));
 }
 
-#if defined(HAVE_AES_ECB) && !(defined(WOLFSSL_IMX6_CAAM) && \
-    !defined(NO_IMX6_CAAM_AES) && !defined(WOLFSSL_QNX_CAAM))
+#if defined(HAVE_AES_ECB) && !(defined(CI_IMX6_CAAM) && \
+    !defined(NO_IMX6_CAAM_AES) && !defined(CI_QNX_CAAM))
 /* Encrypt a number of blocks using AES.
  *
  * @param [in]  aes  AES object.
@@ -2412,7 +2412,7 @@ static void bs_transpose(bs_word* t, bs_word* blocks)
         #else
             bs_word w = bs_bswap(blocks[i * BS_BLOCK_WORDS + j]);
         #endif
-    #ifdef WOLFSSL_AES_NO_UNROLL
+    #ifdef CI_AES_NO_UNROLL
             int k;
             for (k = 0; k < BS_WORD_SIZE; k++) {
                 t[o + k] |= BS_MASK_BIT_SET(w, k, bmask);
@@ -2464,7 +2464,7 @@ static void bs_inv_transpose(bs_word* t, bs_word* blocks)
             bs_word bmask = bs_bswap((bs_word)1 << i);
         #endif
             bs_word w = blocks[(o << BS_WORD_SHIFT) + i];
-    #ifdef WOLFSSL_AES_NO_UNROLL
+    #ifdef CI_AES_NO_UNROLL
             int j;
             for (j = 0; j < BS_WORD_SIZE; j++) {
                 t[j * BS_BLOCK_WORDS + o] |= BS_MASK_BIT_SET(w, j, bmask);
@@ -2743,8 +2743,8 @@ static void AesEncrypt_C(Aes* aes, const byte* inBlock, byte* outBlock,
     XMEMCPY(outBlock, state, AES_BLOCK_SIZE);
 }
 
-#if defined(HAVE_AES_ECB) && !(defined(WOLFSSL_IMX6_CAAM) && \
-    !defined(NO_IMX6_CAAM_AES) && !defined(WOLFSSL_QNX_CAAM))
+#if defined(HAVE_AES_ECB) && !(defined(CI_IMX6_CAAM) && \
+    !defined(NO_IMX6_CAAM_AES) && !defined(CI_QNX_CAAM))
 /* Encrypt a number of blocks using AES.
  *
  * @param [in]  aes  AES object.
@@ -2802,11 +2802,11 @@ static WARN_UNUSED_RESULT int wc_AesEncrypt(
     r = aes->rounds >> 1;
 
     if (r > 7 || r == 0) {
-        WOLFSSL_ERROR_VERBOSE(KEYUSAGE_E);
+        CI_ERROR_VERBOSE(KEYUSAGE_E);
         return KEYUSAGE_E;
     }
 
-#ifdef WOLFSSL_AESNI
+#ifdef CI_AESNI
     if (aes->use_aesni) {
         ASSERT_SAVED_VECTOR_REGISTERS();
 
@@ -2821,7 +2821,7 @@ static WARN_UNUSED_RESULT int wc_AesEncrypt(
 
         /* check alignment, decrypt doesn't need alignment */
         if ((wc_ptr_t)inBlock % AESNI_ALIGN) {
-        #ifndef NO_WOLFSSL_ALLOC_ALIGN
+        #ifndef NO_CI_ALLOC_ALIGN
             byte* tmp = (byte*)XMALLOC(AES_BLOCK_SIZE + AESNI_ALIGN, aes->heap,
                                                       DYNAMIC_TYPE_TMP_BUFFER);
             byte* tmp_align;
@@ -2837,8 +2837,8 @@ static WARN_UNUSED_RESULT int wc_AesEncrypt(
             XFREE(tmp, aes->heap, DYNAMIC_TYPE_TMP_BUFFER);
             return 0;
         #else
-            WOLFSSL_MSG("AES-ECB encrypt with bad alignment");
-            WOLFSSL_ERROR_VERBOSE(BAD_ALIGN_E);
+            CI_MSG("AES-ECB encrypt with bad alignment");
+            CI_ERROR_VERBOSE(BAD_ALIGN_E);
             return BAD_ALIGN_E;
         #endif
         }
@@ -2853,27 +2853,27 @@ static WARN_UNUSED_RESULT int wc_AesEncrypt(
             printf("Skipping AES-NI\n");
         #endif
     }
-#endif /* WOLFSSL_AESNI */
-#if defined(WOLFSSL_SCE) && !defined(WOLFSSL_SCE_NO_AES)
+#endif /* CI_AESNI */
+#if defined(CI_SCE) && !defined(CI_SCE_NO_AES)
     AES_ECB_encrypt(aes, inBlock, outBlock, AES_BLOCK_SIZE);
     return 0;
 #endif
 
-#if defined(WOLFSSL_IMXRT_DCP)
+#if defined(CI_IMXRT_DCP)
     if (aes->keylen == 16) {
         DCPAesEcbEncrypt(aes, outBlock, inBlock, AES_BLOCK_SIZE);
         return 0;
     }
 #endif
 
-#if defined(WOLFSSL_SE050) && defined(WOLFSSL_SE050_CRYPT)
+#if defined(CI_SE050) && defined(CI_SE050_CRYPT)
     if (aes->useSWCrypt == 0) {
         return se050_aes_crypt(aes, inBlock, outBlock, AES_BLOCK_SIZE,
                                AES_ENCRYPTION, kAlgorithm_SSS_AES_ECB);
     }
 #endif
 
-#if defined(WOLFSSL_ESPIDF) && defined(NEED_AES_HW_FALLBACK)
+#if defined(CI_ESPIDF) && defined(NEED_AES_HW_FALLBACK)
     ESP_LOGV(TAG, "wc_AesEncrypt fallback check");
     if (wc_esp32AesSupportedKeyLen(aes)) {
         return wc_esp32AesEncrypt(aes, inBlock, outBlock);
@@ -2881,7 +2881,7 @@ static WARN_UNUSED_RESULT int wc_AesEncrypt(
     else {
         /* For example, the ESP32-S3 does not support HW for len = 24,
          * so fall back to SW */
-    #ifdef DEBUG_WOLFSSL
+    #ifdef DEBUG_CI
         ESP_LOGW(TAG, "wc_AesEncrypt HW Falling back, unsupported keylen = %d",
                       aes->keylen);
     #endif
@@ -2892,16 +2892,16 @@ static WARN_UNUSED_RESULT int wc_AesEncrypt(
 
     return 0;
 } /* wc_AesEncrypt */
-#endif /* HAVE_AES_CBC || WOLFSSL_AES_DIRECT || HAVE_AESGCM */
+#endif /* HAVE_AES_CBC || CI_AES_DIRECT || HAVE_AESGCM */
 
 #if defined(HAVE_AES_DECRYPT)
-#if (defined(HAVE_AES_CBC) && !defined(WOLFSSL_DEVCRYPTO_CBC) && \
-                              !defined(WOLFSSL_SILABS_SE_ACCEL)) || \
-    defined(WOLFSSL_AES_DIRECT)
+#if (defined(HAVE_AES_CBC) && !defined(CI_DEVCRYPTO_CBC) && \
+                              !defined(CI_SILABS_SE_ACCEL)) || \
+    defined(CI_AES_DIRECT)
 
 #ifndef WC_AES_BITSLICED
 #ifndef WC_NO_CACHE_RESISTANT
-#ifndef WOLFSSL_AES_SMALL_TABLES
+#ifndef CI_AES_SMALL_TABLES
 /* load 4 Td Tables into cache by cache line stride */
 static WARN_UNUSED_RESULT WC_INLINE word32 PreFetchTd(void)
 {
@@ -2916,12 +2916,12 @@ static WARN_UNUSED_RESULT WC_INLINE word32 PreFetchTd(void)
     }
     return x;
 }
-#endif /* !WOLFSSL_AES_SMALL_TABLES */
+#endif /* !CI_AES_SMALL_TABLES */
 
 /* load Td Table4 into cache by cache line stride */
 static WARN_UNUSED_RESULT WC_INLINE word32 PreFetchTd4(void)
 {
-#ifndef WOLFSSL_AES_TOUCH_LINES
+#ifndef CI_AES_TOUCH_LINES
     word32 x = 0;
     int i;
 
@@ -2976,12 +2976,12 @@ static void AesDecrypt_C(Aes* aes, const byte* inBlock, byte* outBlock,
     s2 ^= rk[2];
     s3 ^= rk[3];
 
-#ifndef WOLFSSL_AES_SMALL_TABLES
+#ifndef CI_AES_SMALL_TABLES
 #ifndef WC_NO_CACHE_RESISTANT
     s0 |= PreFetchTd();
 #endif
 
-#ifndef WOLFSSL_AES_TOUCH_LINES
+#ifndef CI_AES_TOUCH_LINES
 /* Unroll the loop. */
 #define DEC_ROUND_T_S(o)                                            \
     t0 = GetTable(Td[0], GETBYTE(s0, 3)) ^ GetTable(Td[1], GETBYTE(s3, 2)) ^            \
@@ -3025,7 +3025,7 @@ static void AesDecrypt_C(Aes* aes, const byte* inBlock, byte* outBlock,
     s0 ^= rk[(o)+0]; s1 ^= rk[(o)+1]; s2 ^= rk[(o)+2]; s3 ^= rk[(o)+3];
 #endif
 
-#ifndef WOLFSSL_AES_NO_UNROLL
+#ifndef CI_AES_NO_UNROLL
                        DEC_ROUND_T_S( 0);
     DEC_ROUND_S_T( 8); DEC_ROUND_T_S( 8);
     DEC_ROUND_S_T(16); DEC_ROUND_T_S(16);
@@ -3167,8 +3167,8 @@ static void AesDecrypt_C(Aes* aes, const byte* inBlock, byte* outBlock,
 
 }
 
-#if defined(HAVE_AES_ECB) && !(defined(WOLFSSL_IMX6_CAAM) && \
-    !defined(NO_IMX6_CAAM_AES) && !defined(WOLFSSL_QNX_CAAM))
+#if defined(HAVE_AES_ECB) && !(defined(CI_IMX6_CAAM) && \
+    !defined(NO_IMX6_CAAM_AES) && !defined(CI_QNX_CAAM))
 /* Decrypt a number of blocks using AES.
  *
  * @param [in]  aes  AES object.
@@ -3474,7 +3474,7 @@ static void bs_decrypt(bs_word* state, bs_word* rk, word32 r)
     bs_inv_transpose(state, trans);
 }
 
-#ifdef WOLFSSL_AES_DIRECT
+#ifdef CI_AES_DIRECT
 /* Decrypt a block using AES.
  *
  * @param [in]  aes       AES object.
@@ -3498,8 +3498,8 @@ static void AesDecrypt_C(Aes* aes, const byte* inBlock, byte* outBlock,
 }
 #endif
 
-#if defined(HAVE_AES_ECB) && !(defined(WOLFSSL_IMX6_CAAM) && \
-    !defined(NO_IMX6_CAAM_AES) && !defined(WOLFSSL_QNX_CAAM))
+#if defined(HAVE_AES_ECB) && !(defined(CI_IMX6_CAAM) && \
+    !defined(NO_IMX6_CAAM_AES) && !defined(CI_QNX_CAAM))
 /* Decrypt a number of blocks using AES.
  *
  * @param [in]  aes  AES object.
@@ -3530,7 +3530,7 @@ static void AesDecryptBlocks_C(Aes* aes, const byte* in, byte* out, word32 sz)
 
 #endif /* !WC_AES_BITSLICED */
 
-#if !defined(WC_AES_BITSLICED) || defined(WOLFSSL_AES_DIRECT)
+#if !defined(WC_AES_BITSLICED) || defined(CI_AES_DIRECT)
 /* Software AES - ECB Decrypt */
 static WARN_UNUSED_RESULT int wc_AesDecrypt(
     Aes* aes, const byte* inBlock, byte* outBlock)
@@ -3552,11 +3552,11 @@ static WARN_UNUSED_RESULT int wc_AesDecrypt(
     r = aes->rounds >> 1;
 
     if (r > 7 || r == 0) {
-        WOLFSSL_ERROR_VERBOSE(KEYUSAGE_E);
+        CI_ERROR_VERBOSE(KEYUSAGE_E);
         return KEYUSAGE_E;
     }
 
-#ifdef WOLFSSL_AESNI
+#ifdef CI_AESNI
     if (aes->use_aesni) {
         ASSERT_SAVED_VECTOR_REGISTERS();
 
@@ -3581,30 +3581,30 @@ static WARN_UNUSED_RESULT int wc_AesDecrypt(
             printf("Skipping AES-NI\n");
         #endif
     }
-#endif /* WOLFSSL_AESNI */
-#if defined(WOLFSSL_SCE) && !defined(WOLFSSL_SCE_NO_AES)
+#endif /* CI_AESNI */
+#if defined(CI_SCE) && !defined(CI_SCE_NO_AES)
     return AES_ECB_decrypt(aes, inBlock, outBlock, AES_BLOCK_SIZE);
 #endif
-#if defined(WOLFSSL_IMXRT_DCP)
+#if defined(CI_IMXRT_DCP)
     if (aes->keylen == 16) {
         DCPAesEcbDecrypt(aes, outBlock, inBlock, AES_BLOCK_SIZE);
         return 0;
     }
 #endif
-#if defined(WOLFSSL_SE050) && defined(WOLFSSL_SE050_CRYPT)
+#if defined(CI_SE050) && defined(CI_SE050_CRYPT)
     if (aes->useSWCrypt == 0) {
         return se050_aes_crypt(aes, inBlock, outBlock, AES_BLOCK_SIZE,
                                AES_DECRYPTION, kAlgorithm_SSS_AES_ECB);
     }
 #endif
-#if defined(WOLFSSL_ESPIDF) && defined(NEED_AES_HW_FALLBACK)
+#if defined(CI_ESPIDF) && defined(NEED_AES_HW_FALLBACK)
     if (wc_esp32AesSupportedKeyLen(aes)) {
         return wc_esp32AesDecrypt(aes, inBlock, outBlock);
     }
     else {
         /* For example, the ESP32-S3 does not support HW for len = 24,
          * so fall back to SW */
-    #ifdef DEBUG_WOLFSSL
+    #ifdef DEBUG_CI
         ESP_LOGW(TAG, "wc_AesDecrypt HW Falling back, "
                         "unsupported keylen = %d", aes->keylen);
     #endif
@@ -3615,8 +3615,8 @@ static WARN_UNUSED_RESULT int wc_AesDecrypt(
 
     return 0;
 } /* wc_AesDecrypt[_SW]() */
-#endif /* !WC_AES_BITSLICED || WOLFSSL_AES_DIRECT */
-#endif /* HAVE_AES_CBC || WOLFSSL_AES_DIRECT */
+#endif /* !WC_AES_BITSLICED || CI_AES_DIRECT */
+#endif /* HAVE_AES_CBC || CI_AES_DIRECT */
 #endif /* HAVE_AES_DECRYPT */
 
 #endif /* NEED_AES_TABLES */
@@ -3634,7 +3634,7 @@ static WARN_UNUSED_RESULT int wc_AesDecrypt(
         (void)dir;
 
         if (aes == NULL || (keylen != 16 &&
-        #ifdef WOLFSSL_AES_192
+        #ifdef CI_AES_192
             keylen != 24 &&
         #endif
             keylen != 32)) {
@@ -3653,16 +3653,16 @@ static WARN_UNUSED_RESULT int wc_AesDecrypt(
         aes->keylen = keylen;
         aes->rounds = keylen/4 + 6;
         XMEMCPY(rk, userKey, keylen);
-    #if !defined(WOLFSSL_STM32_CUBEMX) || defined(STM32_HAL_V2)
+    #if !defined(CI_STM32_CUBEMX) || defined(STM32_HAL_V2)
         ByteReverseWords(rk, rk, keylen);
     #endif
-    #if defined(WOLFSSL_AES_CFB) || defined(WOLFSSL_AES_COUNTER) || \
-        defined(WOLFSSL_AES_OFB)
+    #if defined(CI_AES_CFB) || defined(CI_AES_COUNTER) || \
+        defined(CI_AES_OFB)
         aes->left = 0;
     #endif
         return wc_AesSetIV(aes, iv);
     }
-    #if defined(WOLFSSL_AES_DIRECT)
+    #if defined(CI_AES_DIRECT)
         int wc_AesSetKeyDirect(Aes* aes, const byte* userKey, word32 keylen,
                             const byte* iv, int dir)
         {
@@ -3683,7 +3683,7 @@ static WARN_UNUSED_RESULT int wc_AesDecrypt(
     static byte *secKey;
     static volatile SECdescriptorType *secDesc;
 
-    static wolfSSL_Mutex Mutex_AesSEC;
+    static cI_Mutex Mutex_AesSEC;
 
     #define SEC_DESC_AES_CBC_ENCRYPT 0x60300010
     #define SEC_DESC_AES_CBC_DECRYPT 0x60200010
@@ -3737,8 +3737,8 @@ static WARN_UNUSED_RESULT int wc_AesDecrypt(
         if (iv)
             XMEMCPY(aes->reg, iv, AES_BLOCK_SIZE);
 
-    #if defined(WOLFSSL_AES_CFB) || defined(WOLFSSL_AES_COUNTER) || \
-        defined(WOLFSSL_AES_OFB)
+    #if defined(CI_AES_CFB) || defined(CI_AES_COUNTER) || \
+        defined(CI_AES_OFB)
         aes->left = 0;
     #endif
 
@@ -3768,8 +3768,8 @@ static WARN_UNUSED_RESULT int wc_AesDecrypt(
         aes->rounds = keylen/4 + 6;
         XMEMCPY(aes->key, userKey, keylen);
 
-    #if defined(WOLFSSL_AES_CFB) || defined(WOLFSSL_AES_COUNTER) || \
-        defined(WOLFSSL_AES_OFB)
+    #if defined(CI_AES_CFB) || defined(CI_AES_COUNTER) || \
+        defined(CI_AES_OFB)
         aes->left = 0;
     #endif
 
@@ -3820,41 +3820,41 @@ static WARN_UNUSED_RESULT int wc_AesDecrypt(
         if (rk == NULL)
             return BAD_FUNC_ARG;
 
-    #if defined(WOLFSSL_AES_CFB) || defined(WOLFSSL_AES_COUNTER) || \
-        defined(WOLFSSL_AES_OFB)
+    #if defined(CI_AES_CFB) || defined(CI_AES_COUNTER) || \
+        defined(CI_AES_OFB)
         aes->left = 0;
     #endif
 
         aes->rounds = keylen/4 + 6;
 
     #ifdef FREESCALE_MMCAU_CLASSIC
-        if ((wc_ptr_t)userKey % WOLFSSL_MMCAU_ALIGNMENT) {
-        #ifndef NO_WOLFSSL_ALLOC_ALIGN
-            byte* tmp = (byte*)XMALLOC(keylen + WOLFSSL_MMCAU_ALIGNMENT,
+        if ((wc_ptr_t)userKey % CI_MMCAU_ALIGNMENT) {
+        #ifndef NO_CI_ALLOC_ALIGN
+            byte* tmp = (byte*)XMALLOC(keylen + CI_MMCAU_ALIGNMENT,
                                        aes->heap, DYNAMIC_TYPE_TMP_BUFFER);
             if (tmp == NULL) {
                 return MEMORY_E;
             }
-            alignOffset = WOLFSSL_MMCAU_ALIGNMENT -
-                          ((wc_ptr_t)tmp % WOLFSSL_MMCAU_ALIGNMENT);
+            alignOffset = CI_MMCAU_ALIGNMENT -
+                          ((wc_ptr_t)tmp % CI_MMCAU_ALIGNMENT);
             tmpKey = tmp + alignOffset;
             XMEMCPY(tmpKey, userKey, keylen);
             tmpKeyDynamic = 1;
         #else
-            WOLFSSL_MSG("Bad cau_aes_set_key alignment");
+            CI_MSG("Bad cau_aes_set_key alignment");
             return BAD_ALIGN_E;
         #endif
         }
     #endif
 
-        ret = wolfSSL_CryptHwMutexLock();
+        ret = cI_CryptHwMutexLock();
         if(ret == 0) {
         #ifdef FREESCALE_MMCAU_CLASSIC
             cau_aes_set_key(tmpKey, keylen*8, rk);
         #else
             MMCAU_AES_SetKey(tmpKey, keylen, rk);
         #endif
-            wolfSSL_CryptHwMutexUnLock();
+            cI_CryptHwMutexUnLock();
 
             ret = wc_AesSetIV(aes, iv);
         }
@@ -3878,7 +3878,7 @@ static WARN_UNUSED_RESULT int wc_AesDecrypt(
         return wc_AesSetKey(aes, userKey, keylen, iv, dir);
     }
 
-#elif defined(WOLFSSL_NRF51_AES)
+#elif defined(CI_NRF51_AES)
     int wc_AesSetKey(Aes* aes, const byte* userKey, word32 keylen,
         const byte* iv, int dir)
     {
@@ -3901,8 +3901,8 @@ static WARN_UNUSED_RESULT int wc_AesDecrypt(
         XMEMCPY(aes->key, userKey, keylen);
         ret = nrf51_aes_set_key(userKey);
 
-    #if defined(WOLFSSL_AES_CFB) || defined(WOLFSSL_AES_COUNTER) || \
-        defined(WOLFSSL_AES_OFB)
+    #if defined(CI_AES_CFB) || defined(CI_AES_COUNTER) || \
+        defined(CI_AES_OFB)
         aes->left = 0;
     #endif
 
@@ -3914,7 +3914,7 @@ static WARN_UNUSED_RESULT int wc_AesDecrypt(
     {
         return wc_AesSetKey(aes, userKey, keylen, iv, dir);
     }
-#elif defined(WOLFSSL_ESP32_CRYPT) && !defined(NO_WOLFSSL_ESP32_CRYPT_AES)
+#elif defined(CI_ESP32_CRYPT) && !defined(NO_CI_ESP32_CRYPT_AES)
     /* This is the only definition for HW only.
      * but needs to be renamed when fallback needed.
      * See call in wc_AesSetKey() */
@@ -3936,19 +3936,19 @@ static WARN_UNUSED_RESULT int wc_AesDecrypt(
         }
 #endif
 
-    #if !defined(WOLFSSL_AES_128)
+    #if !defined(CI_AES_128)
         if (keylen == 16) {
             return BAD_FUNC_ARG;
         }
     #endif
 
-    #if !defined(WOLFSSL_AES_192)
+    #if !defined(CI_AES_192)
         if (keylen == 24) {
             return BAD_FUNC_ARG;
         }
     #endif
 
-    #if !defined(WOLFSSL_AES_256)
+    #if !defined(CI_AES_256)
         if (keylen == 32) {
             return BAD_FUNC_ARG;
         }
@@ -3958,14 +3958,14 @@ static WARN_UNUSED_RESULT int wc_AesDecrypt(
         aes->rounds = keylen/4 + 6;
 
         XMEMCPY(aes->key, userKey, keylen);
-        #if defined(WOLFSSL_AES_COUNTER)
+        #if defined(CI_AES_COUNTER)
             aes->left = 0;
         #endif
         return wc_AesSetIV(aes, iv);
     } /* wc_AesSetKey */
 
     /* end #elif ESP32 */
-#elif defined(WOLFSSL_CRYPTOCELL) && defined(WOLFSSL_CRYPTOCELL_AES)
+#elif defined(CI_CRYPTOCELL) && defined(CI_CRYPTOCELL_AES)
 
     int wc_AesSetKey(Aes* aes, const byte* userKey, word32 keylen, const byte* iv,
                     int dir)
@@ -4043,7 +4043,7 @@ static WARN_UNUSED_RESULT int wc_AesDecrypt(
         }
        return ret;
     }
-    #if defined(WOLFSSL_AES_DIRECT)
+    #if defined(CI_AES_DIRECT)
         int wc_AesSetKeyDirect(Aes* aes, const byte* userKey, word32 keylen,
                             const byte* iv, int dir)
         {
@@ -4051,21 +4051,21 @@ static WARN_UNUSED_RESULT int wc_AesDecrypt(
         }
     #endif
 
-#elif defined(WOLFSSL_IMX6_CAAM) && !defined(NO_IMX6_CAAM_AES) \
-    && !defined(WOLFSSL_QNX_CAAM)
+#elif defined(CI_IMX6_CAAM) && !defined(NO_IMX6_CAAM_AES) \
+    && !defined(CI_QNX_CAAM)
       /* implemented in wolfcrypt/src/port/caam/caam_aes.c */
 
-#elif defined(WOLFSSL_AFALG)
+#elif defined(CI_AFALG)
     /* implemented in wolfcrypt/src/port/af_alg/afalg_aes.c */
 
-#elif defined(WOLFSSL_DEVCRYPTO_AES)
+#elif defined(CI_DEVCRYPTO_AES)
     /* implemented in wolfcrypt/src/port/devcrypto/devcrypto_aes.c */
 
-#elif defined(WOLFSSL_SILABS_SE_ACCEL)
+#elif defined(CI_SILABS_SE_ACCEL)
     /* implemented in wolfcrypt/src/port/silabs/silabs_aes.c */
 
-#elif defined(WOLFSSL_RENESAS_FSPSM_CRYPTONLY) && \
-     !defined(NO_WOLFSSL_RENESAS_FSPSM_AES)
+#elif defined(CI_RENESAS_FSPSM_CRYPTONLY) && \
+     !defined(NO_CI_RENESAS_FSPSM_AES)
     /* implemented in wolfcrypt/src/port/renesas/renesas_fspsm_aes.c */
 
 #else
@@ -4098,15 +4098,15 @@ static void AesSetKey_C(Aes* aes, const byte* key, word32 keySz, int dir)
     unsigned int i = 0;
 
     XMEMCPY(rk, key, keySz);
-#if defined(LITTLE_ENDIAN_ORDER) && !defined(WOLFSSL_PIC32MZ_CRYPT) && \
-    (!defined(WOLFSSL_ESP32_CRYPT) || defined(NO_WOLFSSL_ESP32_CRYPT_AES))
+#if defined(LITTLE_ENDIAN_ORDER) && !defined(CI_PIC32MZ_CRYPT) && \
+    (!defined(CI_ESP32_CRYPT) || defined(NO_CI_ESP32_CRYPT_AES))
     /* Always reverse words when using only SW */
     {
         ByteReverseWords(rk, rk, keySz);
     }
 #else
     /* Sometimes reverse words when using supported HW */
-    #if defined(WOLFSSL_ESPIDF)
+    #if defined(CI_ESPIDF)
         /* Some platforms may need SW fallback (e.g. AES192) */
         #if defined(NEED_AES_HW_FALLBACK)
         {
@@ -4121,14 +4121,14 @@ static void AesSetKey_C(Aes* aes, const byte* key, word32 keySz, int dir)
         #else
             /* If we don't need SW fallback, don't need to reverse words. */
         #endif /* NEED_AES_HW_FALLBACK */
-    #endif /* WOLFSSL_ESPIDF */
+    #endif /* CI_ESPIDF */
 #endif /* LITTLE_ENDIAN_ORDER, etc */
 
     switch (keySz) {
 #if defined(AES_MAX_KEY_SIZE) && AES_MAX_KEY_SIZE >= 128 && \
-        defined(WOLFSSL_AES_128)
+        defined(CI_AES_128)
     case 16:
-    #ifdef WOLFSSL_CHECK_MEM_ZERO
+    #ifdef CI_CHECK_MEM_ZERO
         temp = (word32)-1;
         wc_MemZero_Add("wc_AesSetKeyLocal temp", &temp, sizeof(temp));
     #endif
@@ -4136,7 +4136,7 @@ static void AesSetKey_C(Aes* aes, const byte* key, word32 keySz, int dir)
         {
             temp  = rk[3];
             rk[4] = rk[0] ^
-        #ifndef WOLFSSL_AES_SMALL_TABLES
+        #ifndef CI_AES_SMALL_TABLES
                 (GetTable(Te[2], GETBYTE(temp, 2)) & 0xff000000) ^
                 (GetTable(Te[3], GETBYTE(temp, 1)) & 0x00ff0000) ^
                 (GetTable(Te[0], GETBYTE(temp, 0)) & 0x0000ff00) ^
@@ -4159,9 +4159,9 @@ static void AesSetKey_C(Aes* aes, const byte* key, word32 keySz, int dir)
 #endif /* 128 */
 
 #if defined(AES_MAX_KEY_SIZE) && AES_MAX_KEY_SIZE >= 192 && \
-        defined(WOLFSSL_AES_192)
+        defined(CI_AES_192)
     case 24:
-    #ifdef WOLFSSL_CHECK_MEM_ZERO
+    #ifdef CI_CHECK_MEM_ZERO
         temp = (word32)-1;
         wc_MemZero_Add("wc_AesSetKeyLocal temp", &temp, sizeof(temp));
     #endif
@@ -4170,7 +4170,7 @@ static void AesSetKey_C(Aes* aes, const byte* key, word32 keySz, int dir)
         {
             temp = rk[ 5];
             rk[ 6] = rk[ 0] ^
-        #ifndef WOLFSSL_AES_SMALL_TABLES
+        #ifndef CI_AES_SMALL_TABLES
                 (GetTable(Te[2], GETBYTE(temp, 2)) & 0xff000000) ^
                 (GetTable(Te[3], GETBYTE(temp, 1)) & 0x00ff0000) ^
                 (GetTable(Te[0], GETBYTE(temp, 0)) & 0x0000ff00) ^
@@ -4195,9 +4195,9 @@ static void AesSetKey_C(Aes* aes, const byte* key, word32 keySz, int dir)
 #endif /* 192 */
 
 #if defined(AES_MAX_KEY_SIZE) && AES_MAX_KEY_SIZE >= 256 && \
-        defined(WOLFSSL_AES_256)
+        defined(CI_AES_256)
     case 32:
-    #ifdef WOLFSSL_CHECK_MEM_ZERO
+    #ifdef CI_CHECK_MEM_ZERO
         temp = (word32)-1;
         wc_MemZero_Add("wc_AesSetKeyLocal temp", &temp, sizeof(temp));
     #endif
@@ -4205,7 +4205,7 @@ static void AesSetKey_C(Aes* aes, const byte* key, word32 keySz, int dir)
         {
             temp = rk[ 7];
             rk[ 8] = rk[ 0] ^
-        #ifndef WOLFSSL_AES_SMALL_TABLES
+        #ifndef CI_AES_SMALL_TABLES
                 (GetTable(Te[2], GETBYTE(temp, 2)) & 0xff000000) ^
                 (GetTable(Te[3], GETBYTE(temp, 1)) & 0x00ff0000) ^
                 (GetTable(Te[0], GETBYTE(temp, 0)) & 0x0000ff00) ^
@@ -4224,7 +4224,7 @@ static void AesSetKey_C(Aes* aes, const byte* key, word32 keySz, int dir)
                 break;
             temp = rk[11];
             rk[12] = rk[ 4] ^
-        #ifndef WOLFSSL_AES_SMALL_TABLES
+        #ifndef CI_AES_SMALL_TABLES
                 (GetTable(Te[2], GETBYTE(temp, 3)) & 0xff000000) ^
                 (GetTable(Te[3], GETBYTE(temp, 2)) & 0x00ff0000) ^
                 (GetTable(Te[0], GETBYTE(temp, 1)) & 0x0000ff00) ^
@@ -4264,7 +4264,7 @@ static void AesSetKey_C(Aes* aes, const byte* key, word32 keySz, int dir)
             temp = rk[i + 3]; rk[i + 3] = rk[j + 3]; rk[j + 3] = temp;
         }
         ForceZero(&temp, sizeof(temp));
-    #if !defined(WOLFSSL_AES_SMALL_TABLES)
+    #if !defined(CI_AES_SMALL_TABLES)
         /* apply the inverse MixColumn transform to all round keys but the
            first and the last: */
         for (i = 1; i < aes->rounds; i++) {
@@ -4296,7 +4296,7 @@ static void AesSetKey_C(Aes* aes, const byte* key, word32 keySz, int dir)
     (void)dir;
 #endif /* HAVE_AES_DECRYPT */
 
-#ifdef WOLFSSL_CHECK_MEM_ZERO
+#ifdef CI_CHECK_MEM_ZERO
     wc_MemZero_Check(&temp, sizeof(temp));
 #else
     (void)temp;
@@ -4321,14 +4321,14 @@ static void AesSetKey_C(Aes* aes, const byte* key, word32 keySz, int dir)
 
 #endif /* NEED_AES_TABLES */
 
-#ifndef WOLFSSL_RISCV_ASM
+#ifndef CI_RISCV_ASM
     /* Software AES - SetKey */
     static WARN_UNUSED_RESULT int wc_AesSetKeyLocal(
         Aes* aes, const byte* userKey, word32 keylen, const byte* iv, int dir,
         int checkKeyLen)
     {
         int ret;
-    #ifdef WOLFSSL_IMX6_CAAM_BLOB
+    #ifdef CI_IMX6_CAAM_BLOB
         byte   local[32];
         word32 localSz = 32;
     #endif
@@ -4343,15 +4343,15 @@ static void AesSetKey_C(Aes* aes, const byte* key, word32 keySz, int dir)
 
         switch (keylen) {
     #if defined(AES_MAX_KEY_SIZE) && AES_MAX_KEY_SIZE >= 128 &&     \
-        defined(WOLFSSL_AES_128)
+        defined(CI_AES_128)
         case 16:
     #endif
     #if defined(AES_MAX_KEY_SIZE) && AES_MAX_KEY_SIZE >= 192 &&     \
-        defined(WOLFSSL_AES_192)
+        defined(CI_AES_192)
         case 24:
     #endif
     #if defined(AES_MAX_KEY_SIZE) && AES_MAX_KEY_SIZE >= 256 &&     \
-        defined(WOLFSSL_AES_256)
+        defined(CI_AES_256)
         case 32:
     #endif
             break;
@@ -4359,13 +4359,13 @@ static void AesSetKey_C(Aes* aes, const byte* key, word32 keySz, int dir)
             return BAD_FUNC_ARG;
         }
 
-    #ifdef WOLFSSL_MAXQ10XX_CRYPTO
+    #ifdef CI_MAXQ10XX_CRYPTO
         if (wc_MAXQ10XX_AesSetKey(aes, userKey, keylen) != 0) {
             return WC_HW_E;
         }
     #endif
 
-    #ifdef WOLFSSL_IMX6_CAAM_BLOB
+    #ifdef CI_IMX6_CAAM_BLOB
         if (keylen == (16 + WC_CAAM_BLOB_SZ) ||
             keylen == (24 + WC_CAAM_BLOB_SZ) ||
             keylen == (32 + WC_CAAM_BLOB_SZ)) {
@@ -4379,9 +4379,9 @@ static void AesSetKey_C(Aes* aes, const byte* key, word32 keySz, int dir)
         }
     #endif
 
-    #ifdef WOLFSSL_SECO_CAAM
+    #ifdef CI_SECO_CAAM
         /* if set to use hardware than import the key */
-        if (aes->devId == WOLFSSL_SECO_DEVID) {
+        if (aes->devId == CI_SECO_DEVID) {
             int keyGroup = 1; /* group one was chosen arbitrarily */
             unsigned int keyIdOut;
             byte importiv[GCM_NONCE_MID_SZ];
@@ -4390,12 +4390,12 @@ static void AesSetKey_C(Aes* aes, const byte* key, word32 keySz, int dir)
             WC_RNG rng;
 
             if (wc_InitRng(&rng) != 0) {
-                WOLFSSL_MSG("RNG init for IV failed");
+                CI_MSG("RNG init for IV failed");
                 return WC_HW_E;
             }
 
             if (wc_RNG_GenerateBlock(&rng, importiv, importivSz) != 0) {
-                WOLFSSL_MSG("Generate IV failed");
+                CI_MSG("Generate IV failed");
                 wc_FreeRng(&rng);
                 return WC_HW_E;
             }
@@ -4422,9 +4422,9 @@ static void AesSetKey_C(Aes* aes, const byte* key, word32 keySz, int dir)
         }
     #endif
 
-    #if defined(WOLF_CRYPTO_CB) || (defined(WOLFSSL_DEVCRYPTO) && \
-        (defined(WOLFSSL_DEVCRYPTO_AES) || defined(WOLFSSL_DEVCRYPTO_CBC))) || \
-        (defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_AES))
+    #if defined(WOLF_CRYPTO_CB) || (defined(CI_DEVCRYPTO) && \
+        (defined(CI_DEVCRYPTO_AES) || defined(CI_DEVCRYPTO_CBC))) || \
+        (defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_AES))
         #ifdef WOLF_CRYPTO_CB
         if (aes->devId != INVALID_DEVID)
         #endif
@@ -4449,8 +4449,8 @@ static void AesSetKey_C(Aes* aes, const byte* key, word32 keySz, int dir)
         #endif
         }
 
-    #if defined(WOLFSSL_AES_CFB) || defined(WOLFSSL_AES_COUNTER) || \
-        defined(WOLFSSL_AES_OFB)
+    #if defined(CI_AES_CFB) || defined(CI_AES_COUNTER) || \
+        defined(CI_AES_OFB)
         aes->left = 0;
     #endif
 
@@ -4466,19 +4466,19 @@ static void AesSetKey_C(Aes* aes, const byte* key, word32 keySz, int dir)
 #endif /* NEED_AES_TABLES */
 #endif /* WC_C_DYNAMIC_FALLBACK */
 
-    #ifdef WOLFSSL_AESNI
+    #ifdef CI_AESNI
         aes->use_aesni = 0;
         if (checkedAESNI == 0) {
             haveAESNI  = Check_CPU_support_AES();
             checkedAESNI = 1;
         }
         if (haveAESNI) {
-            #ifdef WOLFSSL_LINUXKM
+            #ifdef CI_LINUXKM
             /* runtime alignment check */
             if ((wc_ptr_t)&aes->key & (wc_ptr_t)0xf) {
                 return BAD_ALIGN_E;
             }
-            #endif /* WOLFSSL_LINUXKM */
+            #endif /* CI_LINUXKM */
             ret = SAVE_VECTOR_REGISTERS2();
             if (ret == 0) {
                 if (dir == AES_ENCRYPTION)
@@ -4506,9 +4506,9 @@ static void AesSetKey_C(Aes* aes, const byte* key, word32 keySz, int dir)
 #endif
             }
         }
-    #endif /* WOLFSSL_AESNI */
+    #endif /* CI_AESNI */
 
-    #ifdef WOLFSSL_KCAPI_AES
+    #ifdef CI_KCAPI_AES
         XMEMCPY(aes->devKey, userKey, keylen);
         if (aes->init != 0) {
             kcapi_cipher_destroy(aes->handle);
@@ -4521,13 +4521,13 @@ static void AesSetKey_C(Aes* aes, const byte* key, word32 keySz, int dir)
         if (keylen > sizeof(aes->key)) {
             return BAD_FUNC_ARG;
         }
-#if defined(WOLFSSL_HAVE_PSA) && !defined(WOLFSSL_PSA_NO_AES)
+#if defined(CI_HAVE_PSA) && !defined(CI_PSA_NO_AES)
         return wc_psa_aes_set_key(aes, userKey, keylen, (uint8_t*)iv,
                                   ((psa_algorithm_t)0), dir);
 #endif
 
-#if defined(WOLFSSL_SE050) && defined(WOLFSSL_SE050_CRYPT)
-        /* wolfSSL HostCrypto in SE05x SDK can request to use SW crypto
+#if defined(CI_SE050) && defined(CI_SE050_CRYPT)
+        /* cI HostCrypto in SE05x SDK can request to use SW crypto
          * instead of SE05x crypto by setting useSWCrypt */
         if (aes->useSWCrypt == 0) {
             ret = se050_aes_set_key(aes, userKey, keylen, iv, dir);
@@ -4541,14 +4541,14 @@ static void AesSetKey_C(Aes* aes, const byte* key, word32 keySz, int dir)
         XMEMCPY(aes->key, userKey, keylen);
 
 #ifndef WC_AES_BITSLICED
-    #if defined(LITTLE_ENDIAN_ORDER) && !defined(WOLFSSL_PIC32MZ_CRYPT) && \
-        (!defined(WOLFSSL_ESP32_CRYPT) || \
-          defined(NO_WOLFSSL_ESP32_CRYPT_AES))
+    #if defined(LITTLE_ENDIAN_ORDER) && !defined(CI_PIC32MZ_CRYPT) && \
+        (!defined(CI_ESP32_CRYPT) || \
+          defined(NO_CI_ESP32_CRYPT_AES))
 
         /* software */
         ByteReverseWords(aes->key, aes->key, keylen);
 
-    #elif defined(WOLFSSL_ESP32_CRYPT) && !defined(NO_WOLFSSL_ESP32_CRYPT_AES)
+    #elif defined(CI_ESP32_CRYPT) && !defined(NO_CI_ESP32_CRYPT_AES)
         if (wc_esp32AesSupportedKeyLen(aes)) {
             /* supported lengths don't get reversed */
             ESP_LOGV(TAG, "wc_AesSetKeyLocal (no ByteReverseWords)");
@@ -4558,7 +4558,7 @@ static void AesSetKey_C(Aes* aes, const byte* key, word32 keySz, int dir)
 
             /* For example, the ESP32-S3 does not support HW for len = 24,
              * so fall back to SW */
-        #ifdef DEBUG_WOLFSSL
+        #ifdef DEBUG_CI
             ESP_LOGW(TAG, "wc_AesSetKeyLocal ByteReverseWords");
         #endif
             XMEMCPY(rk, userKey, keylen);
@@ -4567,7 +4567,7 @@ static void AesSetKey_C(Aes* aes, const byte* key, word32 keySz, int dir)
         }
     #endif
 
-    #ifdef WOLFSSL_IMXRT_DCP
+    #ifdef CI_IMXRT_DCP
         {
             /* Implemented in wolfcrypt/src/port/nxp/dcp_port.c */
             word32 temp = 0;
@@ -4583,20 +4583,20 @@ static void AesSetKey_C(Aes* aes, const byte* key, word32 keySz, int dir)
         AesSetKey_C(aes, userKey, keylen, dir);
 #endif /* NEED_AES_TABLES */
 
-#if defined(WOLFSSL_SCE) && !defined(WOLFSSL_SCE_NO_AES)
+#if defined(CI_SCE) && !defined(CI_SCE_NO_AES)
         XMEMCPY((byte*)aes->key, userKey, keylen);
-        if (WOLFSSL_SCE_GSCE_HANDLE.p_cfg->endian_flag == CRYPTO_WORD_ENDIAN_BIG) {
+        if (CI_SCE_GSCE_HANDLE.p_cfg->endian_flag == CRYPTO_WORD_ENDIAN_BIG) {
             ByteReverseWords(aes->key, aes->key, 32);
         }
 #endif
 
         ret = wc_AesSetIV(aes, iv);
 
-    #if defined(WOLFSSL_DEVCRYPTO) && \
-        (defined(WOLFSSL_DEVCRYPTO_AES) || defined(WOLFSSL_DEVCRYPTO_CBC))
+    #if defined(CI_DEVCRYPTO) && \
+        (defined(CI_DEVCRYPTO_AES) || defined(CI_DEVCRYPTO_CBC))
         aes->ctx.cfd = -1;
     #endif
-    #ifdef WOLFSSL_IMX6_CAAM_BLOB
+    #ifdef CI_IMX6_CAAM_BLOB
         ForceZero(local, sizeof(local));
     #endif
         return ret;
@@ -4613,31 +4613,31 @@ static void AesSetKey_C(Aes* aes, const byte* key, word32 keySz, int dir)
         }
 
     /* sometimes hardware may not support all keylengths (e.g. ESP32-S3) */
-    #if defined(WOLFSSL_ESPIDF) && defined(NEED_AES_HW_FALLBACK)
+    #if defined(CI_ESPIDF) && defined(NEED_AES_HW_FALLBACK)
         ESP_LOGV(TAG, "wc_AesSetKey fallback check %d", keylen);
         if (wc_esp32AesSupportedKeyLenValue(keylen)) {
             ESP_LOGV(TAG, "wc_AesSetKey calling wc_AesSetKey_for_ESP32");
             return wc_AesSetKey_for_ESP32(aes, userKey, keylen, iv, dir);
         }
         else {
-        #if  defined(WOLFSSL_HW_METRICS)
+        #if  defined(CI_HW_METRICS)
             /* It is interesting to know how many times we could not complete
              * AES in hardware due to unsupported lengths. */
             wc_esp32AesUnupportedLengthCountAdd();
         #endif
-        #ifdef DEBUG_WOLFSSL
+        #ifdef DEBUG_CI
             ESP_LOGW(TAG, "wc_AesSetKey HW Fallback, unsupported keylen = %d",
                            keylen);
         #endif
         }
-    #endif /* WOLFSSL_ESPIDF && NEED_AES_HW_FALLBACK */
+    #endif /* CI_ESPIDF && NEED_AES_HW_FALLBACK */
 
         return wc_AesSetKeyLocal(aes, userKey, keylen, iv, dir, 1);
 
     } /* wc_AesSetKey() */
 #endif
 
-    #if defined(WOLFSSL_AES_DIRECT) || defined(WOLFSSL_AES_COUNTER)
+    #if defined(CI_AES_DIRECT) || defined(CI_AES_COUNTER)
         /* AES-CTR and AES-DIRECT need to use this for key setup */
         /* This function allows key sizes that are not 128/192/256 bits */
     int wc_AesSetKeyDirect(Aes* aes, const byte* userKey, word32 keylen,
@@ -4652,7 +4652,7 @@ static void AesSetKey_C(Aes* aes, const byte* key, word32 keySz, int dir)
 
         return wc_AesSetKeyLocal(aes, userKey, keylen, iv, dir, 0);
     }
-    #endif /* WOLFSSL_AES_DIRECT || WOLFSSL_AES_COUNTER */
+    #endif /* CI_AES_DIRECT || CI_AES_COUNTER */
 #endif /* wc_AesSetKey block */
 
 
@@ -4675,8 +4675,8 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
     else
         XMEMSET(aes->reg,  0, AES_BLOCK_SIZE);
 
-#if defined(WOLFSSL_AES_COUNTER) || defined(WOLFSSL_AES_CFB) || \
-    defined(WOLFSSL_AES_OFB) || defined(WOLFSSL_AES_XTS)
+#if defined(CI_AES_COUNTER) || defined(CI_AES_CFB) || \
+    defined(CI_AES_OFB) || defined(CI_AES_XTS)
     /* Clear any unused bytes from last cipher op. */
     aes->left = 0;
 #endif
@@ -4684,7 +4684,7 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
     return 0;
 }
 
-#ifdef WOLFSSL_AESNI
+#ifdef CI_AESNI
 
 #ifdef WC_C_DYNAMIC_FALLBACK
 
@@ -4720,27 +4720,27 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
 
 #endif
 
-#else /* !WOLFSSL_AESNI */
+#else /* !CI_AESNI */
 
 #define VECTOR_REGISTERS_PUSH { WC_DO_NOTHING
 #define VECTOR_REGISTERS_POP } WC_DO_NOTHING
 
-#endif /* !WOLFSSL_AESNI */
+#endif /* !CI_AESNI */
 
 
 /* AES-DIRECT */
-#if defined(WOLFSSL_AES_DIRECT)
+#if defined(CI_AES_DIRECT)
     #if defined(HAVE_COLDFIRE_SEC)
         #error "Coldfire SEC doesn't yet support AES direct"
 
-    #elif defined(WOLFSSL_IMX6_CAAM) && !defined(NO_IMX6_CAAM_AES) && \
-        !defined(WOLFSSL_QNX_CAAM)
+    #elif defined(CI_IMX6_CAAM) && !defined(NO_IMX6_CAAM_AES) && \
+        !defined(CI_QNX_CAAM)
         /* implemented in wolfcrypt/src/port/caam/caam_aes.c */
 
-    #elif defined(WOLFSSL_AFALG)
+    #elif defined(CI_AFALG)
         /* implemented in wolfcrypt/src/port/af_alg/afalg_aes.c */
 
-    #elif defined(WOLFSSL_DEVCRYPTO_AES)
+    #elif defined(CI_DEVCRYPTO_AES)
         /* implemented in wolfcrypt/src/port/devcrypt/devcrypto_aes.c */
 
     #else
@@ -4782,21 +4782,21 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
 
         #endif /* HAVE_AES_DECRYPT */
     #endif /* AES direct block */
-#endif /* WOLFSSL_AES_DIRECT */
+#endif /* CI_AES_DIRECT */
 
 
 /* AES-CBC */
 #ifdef HAVE_AES_CBC
 #if defined(STM32_CRYPTO)
 
-#ifdef WOLFSSL_STM32_CUBEMX
+#ifdef CI_STM32_CUBEMX
     int wc_AesCbcEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
     {
         int ret = 0;
         CRYP_HandleTypeDef hcryp;
         word32 blocks = (sz / AES_BLOCK_SIZE);
 
-#ifdef WOLFSSL_AES_CBC_LENGTH_CHECKS
+#ifdef CI_AES_CBC_LENGTH_CHECKS
         if (sz % AES_BLOCK_SIZE) {
             return BAD_LENGTH_E;
         }
@@ -4808,7 +4808,7 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
         if (ret != 0)
             return ret;
 
-        ret = wolfSSL_CryptHwMutexLock();
+        ret = cI_CryptHwMutexLock();
         if (ret != 0) {
             return ret;
         }
@@ -4844,7 +4844,7 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
 
         HAL_CRYP_DeInit(&hcryp);
 
-        wolfSSL_CryptHwMutexUnLock();
+        cI_CryptHwMutexUnLock();
         wc_Stm32_Aes_Cleanup();
 
         return ret;
@@ -4856,7 +4856,7 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
         CRYP_HandleTypeDef hcryp;
         word32 blocks = (sz / AES_BLOCK_SIZE);
 
-#ifdef WOLFSSL_AES_CBC_LENGTH_CHECKS
+#ifdef CI_AES_CBC_LENGTH_CHECKS
         if (sz % AES_BLOCK_SIZE) {
             return BAD_LENGTH_E;
         }
@@ -4868,7 +4868,7 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
         if (ret != 0)
             return ret;
 
-        ret = wolfSSL_CryptHwMutexLock();
+        ret = cI_CryptHwMutexLock();
         if (ret != 0) {
             return ret;
         }
@@ -4907,7 +4907,7 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
         XMEMCPY(aes->reg, aes->tmp, AES_BLOCK_SIZE);
 
         HAL_CRYP_DeInit(&hcryp);
-        wolfSSL_CryptHwMutexUnLock();
+        cI_CryptHwMutexUnLock();
         wc_Stm32_Aes_Cleanup();
 
         return ret;
@@ -4924,7 +4924,7 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
         CRYP_IVInitTypeDef ivInit;
         word32 blocks = (sz / AES_BLOCK_SIZE);
 
-#ifdef WOLFSSL_AES_CBC_LENGTH_CHECKS
+#ifdef CI_AES_CBC_LENGTH_CHECKS
         if (sz % AES_BLOCK_SIZE) {
             return BAD_LENGTH_E;
         }
@@ -4936,7 +4936,7 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
         if (ret != 0)
             return ret;
 
-        ret = wolfSSL_CryptHwMutexLock();
+        ret = cI_CryptHwMutexLock();
         if (ret != 0) {
             return ret;
         }
@@ -4992,7 +4992,7 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
 
         /* disable crypto processor */
         CRYP_Cmd(DISABLE);
-        wolfSSL_CryptHwMutexUnLock();
+        cI_CryptHwMutexUnLock();
         wc_Stm32_Aes_Cleanup();
 
         return ret;
@@ -5008,7 +5008,7 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
         CRYP_IVInitTypeDef ivInit;
         word32 blocks = (sz / AES_BLOCK_SIZE);
 
-#ifdef WOLFSSL_AES_CBC_LENGTH_CHECKS
+#ifdef CI_AES_CBC_LENGTH_CHECKS
         if (sz % AES_BLOCK_SIZE) {
             return BAD_LENGTH_E;
         }
@@ -5020,7 +5020,7 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
         if (ret != 0)
             return ret;
 
-        ret = wolfSSL_CryptHwMutexLock();
+        ret = cI_CryptHwMutexLock();
         if (ret != 0) {
             return ret;
         }
@@ -5087,19 +5087,19 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
 
         /* disable crypto processor */
         CRYP_Cmd(DISABLE);
-        wolfSSL_CryptHwMutexUnLock();
+        cI_CryptHwMutexUnLock();
         wc_Stm32_Aes_Cleanup();
 
         return ret;
     }
     #endif /* HAVE_AES_DECRYPT */
-#endif /* WOLFSSL_STM32_CUBEMX */
+#endif /* CI_STM32_CUBEMX */
 
 #elif defined(HAVE_COLDFIRE_SEC)
     static WARN_UNUSED_RESULT int wc_AesCbcCrypt(
         Aes* aes, byte* po, const byte* pi, word32 sz, word32 descHeader)
     {
-        #ifdef DEBUG_WOLFSSL
+        #ifdef DEBUG_CI
             int i; int stat1, stat2; int ret;
         #endif
 
@@ -5109,7 +5109,7 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
         if ((pi == NULL) || (po == NULL))
             return BAD_FUNC_ARG;    /*wrong pointer*/
 
-#ifdef WOLFSSL_AES_CBC_LENGTH_CHECKS
+#ifdef CI_AES_CBC_LENGTH_CHECKS
         if (sz % AES_BLOCK_SIZE) {
             return BAD_LENGTH_E;
         }
@@ -5140,13 +5140,13 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
         secDesc->pointer7 = NULL;
         secDesc->nextDescriptorPtr = NULL;
 
-#ifdef WOLFSSL_AES_CBC_LENGTH_CHECKS
+#ifdef CI_AES_CBC_LENGTH_CHECKS
         size = AES_BUFFER_SIZE;
 #endif
         while (sz) {
             secDesc->header = descHeader;
             XMEMCPY(secReg, aes->reg, AES_BLOCK_SIZE);
-#ifdef WOLFSSL_AES_CBC_LENGTH_CHECKS
+#ifdef CI_AES_CBC_LENGTH_CHECKS
             sz -= AES_BUFFER_SIZE;
 #else
             if (sz < AES_BUFFER_SIZE) {
@@ -5176,7 +5176,7 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
 
             while ((secDesc->header>> 24) != 0xff) v++;
 
-            #ifdef DEBUG_WOLFSSL
+            #ifdef DEBUG_CI
                 ret = MCF_SEC_SISRH;
                 stat1 = MCF_SEC_AESSR;
                 stat2 = MCF_SEC_AESISR;
@@ -5223,7 +5223,7 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
         byte *iv, *enc_key;
         word32 blocks = (sz / AES_BLOCK_SIZE);
 
-#ifdef WOLFSSL_AES_CBC_LENGTH_CHECKS
+#ifdef CI_AES_CBC_LENGTH_CHECKS
         if (sz % AES_BLOCK_SIZE) {
             return BAD_LENGTH_E;
         }
@@ -5239,12 +5239,12 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
             return status;
         }
 
-        status = wolfSSL_CryptHwMutexLock();
+        status = cI_CryptHwMutexLock();
         if (status != 0)
             return status;
         status = LTC_AES_EncryptCbc(LTC_BASE, in, out, blocks * AES_BLOCK_SIZE,
             iv, enc_key, keySize);
-        wolfSSL_CryptHwMutexUnLock();
+        cI_CryptHwMutexUnLock();
 
         /* store iv for next call */
         if (status == kStatus_Success) {
@@ -5263,7 +5263,7 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
         byte temp_block[AES_BLOCK_SIZE];
         word32 blocks = (sz / AES_BLOCK_SIZE);
 
-#ifdef WOLFSSL_AES_CBC_LENGTH_CHECKS
+#ifdef CI_AES_CBC_LENGTH_CHECKS
         if (sz % AES_BLOCK_SIZE) {
             return BAD_LENGTH_E;
         }
@@ -5282,12 +5282,12 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
         /* get IV for next call */
         XMEMCPY(temp_block, in + sz - AES_BLOCK_SIZE, AES_BLOCK_SIZE);
 
-        status = wolfSSL_CryptHwMutexLock();
+        status = cI_CryptHwMutexLock();
         if (status != 0)
             return status;
         status = LTC_AES_DecryptCbc(LTC_BASE, in, out, blocks * AES_BLOCK_SIZE,
             iv, dec_key, keySize, kLTC_EncryptKey);
-        wolfSSL_CryptHwMutexUnLock();
+        cI_CryptHwMutexUnLock();
 
         /* store IV for next call */
         if (status == kStatus_Success) {
@@ -5307,7 +5307,7 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
         word32 blocks = (sz / AES_BLOCK_SIZE);
         int ret;
 
-#ifdef WOLFSSL_AES_CBC_LENGTH_CHECKS
+#ifdef CI_AES_CBC_LENGTH_CHECKS
         if (sz % AES_BLOCK_SIZE) {
             return BAD_LENGTH_E;
         }
@@ -5344,7 +5344,7 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
         byte temp_block[AES_BLOCK_SIZE];
         word32 blocks = (sz / AES_BLOCK_SIZE);
 
-#ifdef WOLFSSL_AES_CBC_LENGTH_CHECKS
+#ifdef CI_AES_CBC_LENGTH_CHECKS
         if (sz % AES_BLOCK_SIZE) {
             return BAD_LENGTH_E;
         }
@@ -5374,7 +5374,7 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
     }
     #endif /* HAVE_AES_DECRYPT */
 
-#elif defined(WOLFSSL_PIC32MZ_CRYPT)
+#elif defined(CI_PIC32MZ_CRYPT)
 
     int wc_AesCbcEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
     {
@@ -5385,7 +5385,7 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
 
         /* hardware fails on input that is not a multiple of AES block size */
         if (sz % AES_BLOCK_SIZE != 0) {
-#ifdef WOLFSSL_AES_CBC_LENGTH_CHECKS
+#ifdef CI_AES_CBC_LENGTH_CHECKS
             return BAD_LENGTH_E;
 #else
             return BAD_FUNC_ARG;
@@ -5415,7 +5415,7 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
 
         /* hardware fails on input that is not a multiple of AES block size */
         if (sz % AES_BLOCK_SIZE != 0) {
-#ifdef WOLFSSL_AES_CBC_LENGTH_CHECKS
+#ifdef CI_AES_CBC_LENGTH_CHECKS
             return BAD_LENGTH_E;
 #else
             return BAD_FUNC_ARG;
@@ -5436,8 +5436,8 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
         return ret;
     }
     #endif /* HAVE_AES_DECRYPT */
-#elif defined(WOLFSSL_ESP32_CRYPT) && \
-    !defined(NO_WOLFSSL_ESP32_CRYPT_AES)
+#elif defined(CI_ESP32_CRYPT) && \
+    !defined(NO_CI_ESP32_CRYPT_AES)
 
     /* We'll use SW for fall back:
      *   unsupported key lengths
@@ -5445,7 +5445,7 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
     #define NEED_SW_AESCBC
     #define NEED_AESCBC_HW_FALLBACK
 
-#elif defined(WOLFSSL_CRYPTOCELL) && defined(WOLFSSL_CRYPTOCELL_AES)
+#elif defined(CI_CRYPTOCELL) && defined(CI_CRYPTOCELL_AES)
     int wc_AesCbcEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
     {
         return SaSi_AesBlock(&aes->ctx.user_ctx, (uint8_t*)in, sz, out);
@@ -5454,23 +5454,23 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
     {
         return SaSi_AesBlock(&aes->ctx.user_ctx, (uint8_t*)in, sz, out);
     }
-#elif defined(WOLFSSL_IMX6_CAAM) && !defined(NO_IMX6_CAAM_AES) && \
-        !defined(WOLFSSL_QNX_CAAM)
+#elif defined(CI_IMX6_CAAM) && !defined(NO_IMX6_CAAM_AES) && \
+        !defined(CI_QNX_CAAM)
       /* implemented in wolfcrypt/src/port/caam/caam_aes.c */
 
-#elif defined(WOLFSSL_AFALG)
+#elif defined(CI_AFALG)
     /* implemented in wolfcrypt/src/port/af_alg/afalg_aes.c */
 
-#elif defined(WOLFSSL_KCAPI_AES) && !defined(WOLFSSL_NO_KCAPI_AES_CBC)
+#elif defined(CI_KCAPI_AES) && !defined(CI_NO_KCAPI_AES_CBC)
     /* implemented in wolfcrypt/src/port/kcapi/kcapi_aes.c */
 
-#elif defined(WOLFSSL_DEVCRYPTO_CBC)
+#elif defined(CI_DEVCRYPTO_CBC)
     /* implemented in wolfcrypt/src/port/devcrypt/devcrypto_aes.c */
 
-#elif defined(WOLFSSL_SILABS_SE_ACCEL)
+#elif defined(CI_SILABS_SE_ACCEL)
     /* implemented in wolfcrypt/src/port/silabs/silabs_aes.c */
 
-#elif defined(WOLFSSL_HAVE_PSA) && !defined(WOLFSSL_PSA_NO_AES)
+#elif defined(CI_HAVE_PSA) && !defined(CI_PSA_NO_AES)
     /* implemented in wolfcrypt/src/port/psa/psa_aes.c */
 
 #else
@@ -5496,14 +5496,14 @@ int wc_AesCbcEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
         }
 
         blocks = sz / AES_BLOCK_SIZE;
-#ifdef WOLFSSL_AES_CBC_LENGTH_CHECKS
+#ifdef CI_AES_CBC_LENGTH_CHECKS
         if (sz % AES_BLOCK_SIZE) {
-            WOLFSSL_ERROR_VERBOSE(BAD_LENGTH_E);
+            CI_ERROR_VERBOSE(BAD_LENGTH_E);
             return BAD_LENGTH_E;
         }
 #endif
 
-    #ifdef WOLFSSL_IMXRT_DCP
+    #ifdef CI_IMXRT_DCP
         /* Implemented in wolfcrypt/src/port/nxp/dcp_port.c */
         if (aes->keylen == 16)
             return DCPAesCbcEncrypt(aes, out, in, sz);
@@ -5520,9 +5520,9 @@ int wc_AesCbcEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
             /* fall-through when unavailable */
         }
     #endif
-    #if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_AES)
+    #if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_AES)
         /* if async and byte count above threshold */
-        if (aes->asyncDev.marker == WOLFSSL_ASYNC_MARKER_AES &&
+        if (aes->asyncDev.marker == CI_ASYNC_MARKER_AES &&
                                                 sz >= WC_ASYNC_THRESH_AES_CBC) {
         #if defined(HAVE_CAVIUM)
             return NitroxAesCbcEncrypt(aes, out, in, sz);
@@ -5530,7 +5530,7 @@ int wc_AesCbcEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
             return IntelQaSymAesCbcEncrypt(&aes->asyncDev, out, in, sz,
                 (const byte*)aes->devKey, aes->keylen,
                 (byte*)aes->reg, AES_BLOCK_SIZE);
-        #elif defined(WOLFSSL_ASYNC_CRYPT_SW)
+        #elif defined(CI_ASYNC_CRYPT_SW)
             if (wc_AsyncSwInit(&aes->asyncDev, ASYNC_SW_AES_CBC_ENCRYPT)) {
                 WC_ASYNC_SW* sw = &aes->asyncDev.sw;
                 sw->aes.aes = aes;
@@ -5541,16 +5541,16 @@ int wc_AesCbcEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
             }
         #endif
         }
-    #endif /* WOLFSSL_ASYNC_CRYPT */
+    #endif /* CI_ASYNC_CRYPT */
 
-    #if defined(WOLFSSL_SE050) && defined(WOLFSSL_SE050_CRYPT)
+    #if defined(CI_SE050) && defined(CI_SE050_CRYPT)
         /* Implemented in wolfcrypt/src/port/nxp/se050_port.c */
         if (aes->useSWCrypt == 0) {
             return se050_aes_crypt(aes, in, out, sz, AES_ENCRYPTION,
                                    kAlgorithm_SSS_AES_CBC);
         }
         else
-    #elif defined(WOLFSSL_ESPIDF) && defined(NEED_AESCBC_HW_FALLBACK)
+    #elif defined(CI_ESPIDF) && defined(NEED_AESCBC_HW_FALLBACK)
         if (wc_esp32AesSupportedKeyLen(aes)) {
             ESP_LOGV(TAG, "wc_AesCbcEncrypt calling wc_esp32AesCbcEncrypt");
             return wc_esp32AesCbcEncrypt(aes, out, in, sz);
@@ -5558,12 +5558,12 @@ int wc_AesCbcEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
         else {
             /* For example, the ESP32-S3 does not support HW for len = 24,
              * so fall back to SW */
-        #ifdef DEBUG_WOLFSSL
+        #ifdef DEBUG_CI
             ESP_LOGW(TAG, "wc_AesCbcEncrypt HW Falling back, "
                           "unsupported keylen = %d", aes->keylen);
         #endif
         }
-    #elif defined(WOLFSSL_AESNI)
+    #elif defined(CI_AESNI)
         VECTOR_REGISTERS_PUSH;
         if (aes->use_aesni) {
             #ifdef DEBUG_AESNI
@@ -5578,7 +5578,7 @@ int wc_AesCbcEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
 
             /* check alignment, decrypt doesn't need alignment */
             if ((wc_ptr_t)in % AESNI_ALIGN) {
-            #ifndef NO_WOLFSSL_ALLOC_ALIGN
+            #ifndef NO_CI_ALLOC_ALIGN
                 byte* tmp = (byte*)XMALLOC(sz + AES_BLOCK_SIZE + AESNI_ALIGN,
                                             aes->heap, DYNAMIC_TYPE_TMP_BUFFER);
                 byte* tmp_align;
@@ -5597,8 +5597,8 @@ int wc_AesCbcEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
                     ret = 0;
                 }
             #else
-                WOLFSSL_MSG("AES-CBC encrypt with bad alignment");
-                WOLFSSL_ERROR_VERBOSE(BAD_ALIGN_E);
+                CI_MSG("AES-CBC encrypt with bad alignment");
+                CI_ERROR_VERBOSE(BAD_ALIGN_E);
                 ret = BAD_ALIGN_E;
             #endif
             } else {
@@ -5626,7 +5626,7 @@ int wc_AesCbcEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
             }
         }
 
-    #ifdef WOLFSSL_AESNI
+    #ifdef CI_AESNI
         VECTOR_REGISTERS_POP;
     #endif
 
@@ -5648,7 +5648,7 @@ int wc_AesCbcEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
             return 0;
         }
 
-    #if defined(WOLFSSL_ESPIDF) && defined(NEED_AESCBC_HW_FALLBACK)
+    #if defined(CI_ESPIDF) && defined(NEED_AESCBC_HW_FALLBACK)
         if (wc_esp32AesSupportedKeyLen(aes)) {
             ESP_LOGV(TAG, "wc_AesCbcDecrypt calling wc_esp32AesCbcDecrypt");
             return wc_esp32AesCbcDecrypt(aes, out, in, sz);
@@ -5656,7 +5656,7 @@ int wc_AesCbcEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
         else {
             /* For example, the ESP32-S3 does not support HW for len = 24,
              * so fall back to SW */
-        #ifdef DEBUG_WOLFSSL
+        #ifdef DEBUG_CI
             ESP_LOGW(TAG, "wc_AesCbcDecrypt HW Falling back, "
                           "unsupported keylen = %d", aes->keylen);
         #endif
@@ -5665,14 +5665,14 @@ int wc_AesCbcEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
 
         blocks = sz / AES_BLOCK_SIZE;
         if (sz % AES_BLOCK_SIZE) {
-#ifdef WOLFSSL_AES_CBC_LENGTH_CHECKS
+#ifdef CI_AES_CBC_LENGTH_CHECKS
             return BAD_LENGTH_E;
 #else
             return BAD_FUNC_ARG;
 #endif
         }
 
-    #ifdef WOLFSSL_IMXRT_DCP
+    #ifdef CI_IMXRT_DCP
         /* Implemented in wolfcrypt/src/port/nxp/dcp_port.c */
         if (aes->keylen == 16)
             return DCPAesCbcDecrypt(aes, out, in, sz);
@@ -5689,9 +5689,9 @@ int wc_AesCbcEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
             /* fall-through when unavailable */
         }
     #endif
-    #if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_AES)
+    #if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_AES)
         /* if async and byte count above threshold */
-        if (aes->asyncDev.marker == WOLFSSL_ASYNC_MARKER_AES &&
+        if (aes->asyncDev.marker == CI_ASYNC_MARKER_AES &&
                                                 sz >= WC_ASYNC_THRESH_AES_CBC) {
         #if defined(HAVE_CAVIUM)
             return NitroxAesCbcDecrypt(aes, out, in, sz);
@@ -5699,7 +5699,7 @@ int wc_AesCbcEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
             return IntelQaSymAesCbcDecrypt(&aes->asyncDev, out, in, sz,
                 (const byte*)aes->devKey, aes->keylen,
                 (byte*)aes->reg, AES_BLOCK_SIZE);
-        #elif defined(WOLFSSL_ASYNC_CRYPT_SW)
+        #elif defined(CI_ASYNC_CRYPT_SW)
             if (wc_AsyncSwInit(&aes->asyncDev, ASYNC_SW_AES_CBC_DECRYPT)) {
                 WC_ASYNC_SW* sw = &aes->asyncDev.sw;
                 sw->aes.aes = aes;
@@ -5712,7 +5712,7 @@ int wc_AesCbcEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
         }
     #endif
 
-    #if defined(WOLFSSL_SE050) && defined(WOLFSSL_SE050_CRYPT)
+    #if defined(CI_SE050) && defined(CI_SE050_CRYPT)
         /* Implemented in wolfcrypt/src/port/nxp/se050_port.c */
         if (aes->useSWCrypt == 0) {
             return se050_aes_crypt(aes, in, out, sz, AES_DECRYPTION,
@@ -5722,7 +5722,7 @@ int wc_AesCbcEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
 
         VECTOR_REGISTERS_PUSH;
 
-    #ifdef WOLFSSL_AESNI
+    #ifdef CI_AESNI
         if (aes->use_aesni) {
             #ifdef DEBUG_AESNI
                 printf("about to aes cbc decrypt\n");
@@ -5736,16 +5736,16 @@ int wc_AesCbcEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
 
             /* if input and output same will overwrite input iv */
             XMEMCPY(aes->tmp, in + sz - AES_BLOCK_SIZE, AES_BLOCK_SIZE);
-            #if defined(WOLFSSL_AESNI_BY4) || defined(WOLFSSL_X86_BUILD)
+            #if defined(CI_AESNI_BY4) || defined(CI_X86_BUILD)
             AES_CBC_decrypt_AESNI_by4(in, out, (byte*)aes->reg, sz, (byte*)aes->key,
                             aes->rounds);
-            #elif defined(WOLFSSL_AESNI_BY6)
+            #elif defined(CI_AESNI_BY6)
             AES_CBC_decrypt_AESNI_by6(in, out, (byte*)aes->reg, sz, (byte*)aes->key,
                             aes->rounds);
-            #else /* WOLFSSL_AESNI_BYx */
+            #else /* CI_AESNI_BYx */
             AES_CBC_decrypt_AESNI_by8(in, out, (byte*)aes->reg, sz, (byte*)aes->key,
                             (int)aes->rounds);
-            #endif /* WOLFSSL_AESNI_BYx */
+            #endif /* CI_AESNI_BYx */
             /* store iv for next call */
             XMEMCPY(aes->reg, aes->tmp, AES_BLOCK_SIZE);
             ret = 0;
@@ -5840,7 +5840,7 @@ int wc_AesCbcEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
 #endif /* HAVE_AES_CBC */
 
 /* AES-CTR */
-#if defined(WOLFSSL_AES_COUNTER)
+#if defined(CI_AES_COUNTER)
 
     #ifdef STM32_CRYPTO
         #define NEED_AES_CTR_SOFT
@@ -5849,7 +5849,7 @@ int wc_AesCbcEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
         int wc_AesCtrEncryptBlock(Aes* aes, byte* out, const byte* in)
         {
             int ret = 0;
-        #ifdef WOLFSSL_STM32_CUBEMX
+        #ifdef CI_STM32_CUBEMX
             CRYP_HandleTypeDef hcryp;
             #ifdef STM32_HAL_V2
             word32 iv[AES_BLOCK_SIZE/sizeof(word32)];
@@ -5861,13 +5861,13 @@ int wc_AesCbcEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
             CRYP_IVInitTypeDef ivInit;
         #endif
 
-        #ifdef WOLFSSL_STM32_CUBEMX
+        #ifdef CI_STM32_CUBEMX
             ret = wc_Stm32_Aes_Init(aes, &hcryp);
             if (ret != 0) {
                 return ret;
             }
 
-            ret = wolfSSL_CryptHwMutexLock();
+            ret = cI_CryptHwMutexLock();
             if (ret != 0) {
                 return ret;
             }
@@ -5907,7 +5907,7 @@ int wc_AesCbcEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
                 return ret;
             }
 
-            ret = wolfSSL_CryptHwMutexLock();
+            ret = cI_CryptHwMutexLock();
             if (ret != 0) {
                 return ret;
             }
@@ -5953,15 +5953,15 @@ int wc_AesCbcEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
 
             /* disable crypto processor */
             CRYP_Cmd(DISABLE);
-        #endif /* WOLFSSL_STM32_CUBEMX */
+        #endif /* CI_STM32_CUBEMX */
 
-            wolfSSL_CryptHwMutexUnLock();
+            cI_CryptHwMutexUnLock();
             wc_Stm32_Aes_Cleanup();
             return ret;
         }
 
 
-    #elif defined(WOLFSSL_PIC32MZ_CRYPT)
+    #elif defined(CI_PIC32MZ_CRYPT)
 
         #define NEED_AES_CTR_SOFT
         #define XTRANSFORM_AESCTRBLOCK wc_AesCtrEncryptBlock
@@ -6007,35 +6007,35 @@ int wc_AesCbcEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
                 if (ret != 0)
                     return ret;
 
-                ret = wolfSSL_CryptHwMutexLock();
+                ret = cI_CryptHwMutexLock();
                 if (ret != 0)
                     return ret;
                 LTC_AES_CryptCtr(LTC_BASE, in, out, sz,
                     iv, enc_key, keySize, (byte*)aes->tmp,
                     (uint32_t*)&aes->left);
-                wolfSSL_CryptHwMutexUnLock();
+                cI_CryptHwMutexUnLock();
             }
 
             return ret;
         }
 
-    #elif defined(WOLFSSL_IMX6_CAAM) && !defined(NO_IMX6_CAAM_AES) && \
-        !defined(WOLFSSL_QNX_CAAM)
+    #elif defined(CI_IMX6_CAAM) && !defined(NO_IMX6_CAAM_AES) && \
+        !defined(CI_QNX_CAAM)
         /* implemented in wolfcrypt/src/port/caam/caam_aes.c */
 
-    #elif defined(WOLFSSL_AFALG)
+    #elif defined(CI_AFALG)
         /* implemented in wolfcrypt/src/port/af_alg/afalg_aes.c */
 
-    #elif defined(WOLFSSL_DEVCRYPTO_AES)
+    #elif defined(CI_DEVCRYPTO_AES)
         /* implemented in wolfcrypt/src/port/devcrypt/devcrypto_aes.c */
 
-    #elif defined(WOLFSSL_ESP32_CRYPT) && \
-        !defined(NO_WOLFSSL_ESP32_CRYPT_AES)
+    #elif defined(CI_ESP32_CRYPT) && \
+        !defined(NO_CI_ESP32_CRYPT_AES)
         /* esp32 doesn't support CRT mode by hw.     */
         /* use aes ecnryption plus sw implementation */
         #define NEED_AES_CTR_SOFT
 
-    #elif defined(WOLFSSL_HAVE_PSA) && !defined(WOLFSSL_PSA_NO_AES)
+    #elif defined(CI_HAVE_PSA) && !defined(CI_PSA_NO_AES)
     /* implemented in wolfcrypt/src/port/psa/psa_aes.c */
     #else
 
@@ -6091,7 +6091,7 @@ int wc_AesCbcEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
 
             VECTOR_REGISTERS_PUSH;
 
-        #if defined(HAVE_AES_ECB) && !defined(WOLFSSL_PIC32MZ_CRYPT) && \
+        #if defined(HAVE_AES_ECB) && !defined(CI_PIC32MZ_CRYPT) && \
             !defined(XTRANSFORM_AESCTRBLOCK)
             if (in != out && sz >= AES_BLOCK_SIZE) {
                 word32 blocks = sz / AES_BLOCK_SIZE;
@@ -6114,7 +6114,7 @@ int wc_AesCbcEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
             else
         #endif
             {
-            #ifdef WOLFSSL_CHECK_MEM_ZERO
+            #ifdef CI_CHECK_MEM_ZERO
                 wc_MemZero_Add("wc_AesCtrEncrypt scratch", scratch,
                     AES_BLOCK_SIZE);
             #endif
@@ -6152,7 +6152,7 @@ int wc_AesCbcEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
             if (ret < 0)
                 ForceZero(scratch, AES_BLOCK_SIZE);
 
-        #ifdef WOLFSSL_CHECK_MEM_ZERO
+        #ifdef CI_CHECK_MEM_ZERO
             wc_MemZero_Check(scratch, AES_BLOCK_SIZE);
         #endif
 
@@ -6176,8 +6176,8 @@ int wc_AesCbcEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
 
     #endif /* NEED_AES_CTR_SOFT */
 
-#endif /* WOLFSSL_AES_COUNTER */
-#endif /* !WOLFSSL_ARMASM && ! WOLFSSL_RISCV_ASM */
+#endif /* CI_AES_COUNTER */
+#endif /* !CI_ARMASM && ! CI_RISCV_ASM */
 
 
 /*
@@ -6206,7 +6206,7 @@ static WC_INLINE void IncCtr(byte* ctr, word32 ctrSz)
 
 #ifdef HAVE_AESGCM
 
-#ifdef WOLFSSL_AESGCM_STREAM
+#ifdef CI_AESGCM_STREAM
     /* Access initialization counter data. */
     #define AES_INITCTR(aes)        ((aes)->streamData + 0 * AES_BLOCK_SIZE)
     /* Access counter data. */
@@ -6224,19 +6224,19 @@ static WC_INLINE void IncCtr(byte* ctr, word32 ctrSz)
 
 #endif
 
-#ifdef WOLFSSL_ARMASM
+#ifdef CI_ARMASM
     /* implementation is located in wolfcrypt/src/port/arm/armv8-aes.c */
 
-#elif defined(WOLFSSL_RISCV_ASM)
+#elif defined(CI_RISCV_ASM)
     /* implemented in wolfcrypt/src/port/risc-v/riscv-64-aes.c */
 
-#elif defined(WOLFSSL_AFALG)
+#elif defined(CI_AFALG)
     /* implemented in wolfcrypt/src/port/afalg/afalg_aes.c */
 
-#elif defined(WOLFSSL_KCAPI_AES)
+#elif defined(CI_KCAPI_AES)
     /* implemented in wolfcrypt/src/port/kcapi/kcapi_aes.c */
 
-#elif defined(WOLFSSL_DEVCRYPTO_AES)
+#elif defined(CI_DEVCRYPTO_AES)
     /* implemented in wolfcrypt/src/port/devcrypt/devcrypto_aes.c */
 
 #else /* software + AESNI implementation */
@@ -6391,7 +6391,7 @@ int wc_AesGcmSetKey(Aes* aes, const byte* key, word32 len)
     int  ret;
     byte iv[AES_BLOCK_SIZE];
 
-    #ifdef WOLFSSL_IMX6_CAAM_BLOB
+    #ifdef CI_IMX6_CAAM_BLOB
         byte   local[32];
         word32 localSz = 32;
 
@@ -6412,7 +6412,7 @@ int wc_AesGcmSetKey(Aes* aes, const byte* key, word32 len)
         return BAD_FUNC_ARG;
 
     if (aes == NULL || key == NULL) {
-#ifdef WOLFSSL_IMX6_CAAM_BLOB
+#ifdef CI_IMX6_CAAM_BLOB
         ForceZero(local, sizeof(local));
 #endif
         return BAD_FUNC_ARG;
@@ -6423,19 +6423,19 @@ int wc_AesGcmSetKey(Aes* aes, const byte* key, word32 len)
 #endif
     XMEMSET(iv, 0, AES_BLOCK_SIZE);
     ret = wc_AesSetKey(aes, key, len, iv, AES_ENCRYPTION);
-#ifdef WOLFSSL_AESGCM_STREAM
+#ifdef CI_AESGCM_STREAM
     aes->gcmKeySet = 1;
 #endif
-    #if defined(WOLFSSL_SECO_CAAM)
-        if (aes->devId == WOLFSSL_SECO_DEVID) {
+    #if defined(CI_SECO_CAAM)
+        if (aes->devId == CI_SECO_DEVID) {
             return ret;
         }
-    #endif /* WOLFSSL_SECO_CAAM */
+    #endif /* CI_SECO_CAAM */
 
-    #if defined(WOLFSSL_RENESAS_FSPSM_CRYPTONLY) && \
-        !defined(NO_WOLFSSL_RENESAS_FSPSM_AES)
+    #if defined(CI_RENESAS_FSPSM_CRYPTONLY) && \
+        !defined(NO_CI_RENESAS_FSPSM_AES)
         return ret;
-    #endif /* WOLFSSL_RENESAS_RSIP && WOLFSSL_RENESAS_FSPSM_CRYPTONLY*/
+    #endif /* CI_RENESAS_RSIP && CI_RENESAS_FSPSM_CRYPTONLY*/
 
 #if !defined(FREESCALE_LTC_AES_GCM)
     if (ret == 0) {
@@ -6453,8 +6453,8 @@ int wc_AesGcmSetKey(Aes* aes, const byte* key, word32 len)
     }
 #endif /* FREESCALE_LTC_AES_GCM */
 
-#if defined(WOLFSSL_XILINX_CRYPT) || defined(WOLFSSL_AFALG_XILINX_AES)
-    wc_AesGcmSetKey_ex(aes, key, len, WOLFSSL_XILINX_AES_KEY_SRC);
+#if defined(CI_XILINX_CRYPT) || defined(CI_AFALG_XILINX_AES)
+    wc_AesGcmSetKey_ex(aes, key, len, CI_XILINX_AES_KEY_SRC);
 #endif
 
 #ifdef WOLF_CRYPTO_CB
@@ -6463,14 +6463,14 @@ int wc_AesGcmSetKey(Aes* aes, const byte* key, word32 len)
     }
 #endif
 
-#ifdef WOLFSSL_IMX6_CAAM_BLOB
+#ifdef CI_IMX6_CAAM_BLOB
     ForceZero(local, sizeof(local));
 #endif
     return ret;
 }
 
 
-#ifdef WOLFSSL_AESNI
+#ifdef CI_AESNI
 
 #if defined(USE_INTEL_SPEEDUP)
     #define HAVE_INTEL_AVX1
@@ -6527,7 +6527,7 @@ void AES_GCM_decrypt_avx2(const unsigned char *in, unsigned char *out,
 #endif /* HAVE_INTEL_AVX1 */
 #endif /* HAVE_AES_DECRYPT */
 
-#endif /* WOLFSSL_AESNI */
+#endif /* CI_AESNI */
 
 #if defined(GCM_SMALL)
 static void GMULT(byte* X, byte* Y)
@@ -6614,7 +6614,7 @@ void GHASH(Gcm* gcm, const byte* a, word32 aSz, const byte* c,
     XMEMCPY(s, x, sSz);
 }
 
-#ifdef WOLFSSL_AESGCM_STREAM
+#ifdef CI_AESGCM_STREAM
 /* No extra initialization for small implementation.
  *
  * @param [in] aes  AES GCM object.
@@ -6634,7 +6634,7 @@ void GHASH(Gcm* gcm, const byte* a, word32 aSz, const byte* c,
         GMULT(AES_TAG(aes), aes->gcm.H);                \
     }                                                   \
     while (0)
-#endif /* WOLFSSL_AESGCM_STREAM */
+#endif /* CI_AESGCM_STREAM */
 /* end GCM_SMALL */
 #elif defined(GCM_TABLE)
 
@@ -6847,7 +6847,7 @@ void GHASH(Gcm* gcm, const byte* a, word32 aSz, const byte* c,
     XMEMCPY(s, x, sSz);
 }
 
-#ifdef WOLFSSL_AESGCM_STREAM
+#ifdef CI_AESGCM_STREAM
 /* No extra initialization for table implementation.
  *
  * @param [in] aes  AES GCM object.
@@ -6867,7 +6867,7 @@ void GHASH(Gcm* gcm, const byte* a, word32 aSz, const byte* c,
         GMULT(AES_TAG(aes), aes->gcm.M0);               \
     }                                                   \
     while (0)
-#endif /* WOLFSSL_AESGCM_STREAM */
+#endif /* CI_AESGCM_STREAM */
 /* end GCM_TABLE */
 #elif defined(GCM_TABLE_4BIT)
 
@@ -7147,7 +7147,7 @@ void GHASH(Gcm* gcm, const byte* a, word32 aSz, const byte* c,
     XMEMCPY(s, x, sSz);
 }
 
-#ifdef WOLFSSL_AESGCM_STREAM
+#ifdef CI_AESGCM_STREAM
 /* No extra initialization for 4-bit table implementation.
  *
  * @param [in] aes  AES GCM object.
@@ -7167,7 +7167,7 @@ void GHASH(Gcm* gcm, const byte* a, word32 aSz, const byte* c,
         GMULT(AES_TAG(aes), (aes)->gcm.M0);             \
     }                                                   \
     while (0)
-#endif /* WOLFSSL_AESGCM_STREAM */
+#endif /* CI_AESGCM_STREAM */
 #elif defined(WORD64_AVAILABLE) && !defined(GCM_WORD32)
 
 #if !defined(FREESCALE_LTC_AES_GCM)
@@ -7315,7 +7315,7 @@ void GHASH(Gcm* gcm, const byte* a, word32 aSz, const byte* c,
 }
 #endif /* !FREESCALE_LTC_AES_GCM */
 
-#ifdef WOLFSSL_AESGCM_STREAM
+#ifdef CI_AESGCM_STREAM
 
 #ifdef LITTLE_ENDIAN_ORDER
 
@@ -7473,7 +7473,7 @@ void GHASH(Gcm* gcm, const byte* a, word32 aSz, const byte* c,
 
 #endif /* !LITTLE_ENDIAN_ORDER */
 
-#endif /* WOLFSSL_AESGCM_STREAM */
+#endif /* CI_AESGCM_STREAM */
 /* end defined(WORD64_AVAILABLE) && !defined(GCM_WORD32) */
 #else /* GCM_WORD32 */
 
@@ -7625,7 +7625,7 @@ void GHASH(Gcm* gcm, const byte* a, word32 aSz, const byte* c,
     XMEMCPY(s, x, sSz);
 }
 
-#ifdef WOLFSSL_AESGCM_STREAM
+#ifdef CI_AESGCM_STREAM
 #ifdef LITTLE_ENDIAN_ORDER
 /* Little-endian 32-bit word implementation requires byte reversal of H.
  *
@@ -7730,11 +7730,11 @@ void GHASH(Gcm* gcm, const byte* a, word32 aSz, const byte* c,
     }                                                       \
     while (0)
 #endif /* LITTLE_ENDIAN_ORDER */
-#endif /* WOLFSSL_AESGCM_STREAM */
+#endif /* CI_AESGCM_STREAM */
 #endif /* end GCM_WORD32 */
 
-#if !defined(WOLFSSL_XILINX_CRYPT) && !defined(WOLFSSL_AFALG_XILINX_AES)
-#ifdef WOLFSSL_AESGCM_STREAM
+#if !defined(CI_XILINX_CRYPT) && !defined(CI_AFALG_XILINX_AES)
+#ifdef CI_AESGCM_STREAM
 #ifndef GHASH_LEN_BLOCK
 /* Hash in the lengths of the AAD and cipher text in bits.
  *
@@ -7898,7 +7898,7 @@ static void GHASH_FINAL(Aes* aes, byte* s, word32 sSz)
     /* Copy the result into s. */
     XMEMCPY(s, AES_TAG(aes), sSz);
 }
-#endif /* WOLFSSL_AESGCM_STREAM */
+#endif /* CI_AESGCM_STREAM */
 
 
 #ifdef FREESCALE_LTC_AES_GCM
@@ -7915,8 +7915,8 @@ int wc_AesGcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         return BAD_FUNC_ARG;
     }
 
-    if (authTagSz < WOLFSSL_MIN_AUTH_TAG_SZ) {
-        WOLFSSL_MSG("GcmEncrypt authTagSz too small error");
+    if (authTagSz < CI_MIN_AUTH_TAG_SZ) {
+        CI_MSG("GcmEncrypt authTagSz too small error");
         return BAD_FUNC_ARG;
     }
 
@@ -7924,13 +7924,13 @@ int wc_AesGcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
     if (status)
         return status;
 
-    status = wolfSSL_CryptHwMutexLock();
+    status = cI_CryptHwMutexLock();
     if (status != 0)
         return status;
 
     status = LTC_AES_EncryptTagGcm(LTC_BASE, in, out, sz, iv, ivSz,
         authIn, authInSz, (byte*)aes->key, keySize, authTag, authTagSz);
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 
     return (status == kStatus_Success) ? 0 : AES_GCM_AUTH_E;
 }
@@ -7949,13 +7949,13 @@ static WARN_UNUSED_RESULT int wc_AesGcmEncrypt_STM32(
                                   const byte* authIn, word32 authInSz)
 {
     int ret;
-#ifdef WOLFSSL_STM32_CUBEMX
+#ifdef CI_STM32_CUBEMX
     CRYP_HandleTypeDef hcryp;
 #else
     word32 keyCopy[AES_256_KEY_SIZE/sizeof(word32)];
 #endif
     word32 keySize;
-#ifdef WOLFSSL_STM32_CUBEMX
+#ifdef CI_STM32_CUBEMX
     int status = HAL_OK;
     word32 blocks = sz / AES_BLOCK_SIZE;
     word32 partialBlock[AES_BLOCK_SIZE/sizeof(word32)];
@@ -7974,7 +7974,7 @@ static WARN_UNUSED_RESULT int wc_AesGcmEncrypt_STM32(
     if (ret != 0)
         return ret;
 
-#ifdef WOLFSSL_STM32_CUBEMX
+#ifdef CI_STM32_CUBEMX
     ret = wc_Stm32_Aes_Init(aes, &hcryp);
     if (ret != 0)
         return ret;
@@ -8002,7 +8002,7 @@ static WARN_UNUSED_RESULT int wc_AesGcmEncrypt_STM32(
             authInPadded = (byte*)XMALLOC(authPadSz, aes->heap,
                 DYNAMIC_TYPE_TMP_BUFFER);
             if (authInPadded == NULL) {
-                wolfSSL_CryptHwMutexUnLock();
+                cI_CryptHwMutexUnLock();
                 return MEMORY_E;
             }
             wasAlloc = 1;
@@ -8032,11 +8032,11 @@ static WARN_UNUSED_RESULT int wc_AesGcmEncrypt_STM32(
     /* Hardware requires counter + 1 */
     IncrementGcmCounter((byte*)ctr);
 
-    ret = wolfSSL_CryptHwMutexLock();
+    ret = cI_CryptHwMutexLock();
     if (ret != 0) {
         return ret;
     }
-#ifdef WOLFSSL_STM32_CUBEMX
+#ifdef CI_STM32_CUBEMX
     hcryp.Init.pInitVect = (STM_CRYPT_TYPE*)ctr;
     hcryp.Init.Header = (STM_CRYPT_TYPE*)authInPadded;
 
@@ -8153,8 +8153,8 @@ static WARN_UNUSED_RESULT int wc_AesGcmEncrypt_STM32(
                          (uint8_t*)out,          (uint8_t*)tag);
     if (status != SUCCESS)
         ret = AES_GCM_AUTH_E;
-#endif /* WOLFSSL_STM32_CUBEMX */
-    wolfSSL_CryptHwMutexUnLock();
+#endif /* CI_STM32_CUBEMX */
+    cI_CryptHwMutexUnLock();
     wc_Stm32_Aes_Cleanup();
 
     if (ret == 0) {
@@ -8184,7 +8184,7 @@ static WARN_UNUSED_RESULT int wc_AesGcmEncrypt_STM32(
 
 #endif /* STM32_CRYPTO_AES_GCM */
 
-#ifdef WOLFSSL_AESNI
+#ifdef CI_AESNI
 /* For performance reasons, this code needs to be not inlined. */
 WARN_UNUSED_RESULT int AES_GCM_encrypt_C(
                       Aes* aes, byte* out, const byte* in, word32 sz,
@@ -8229,7 +8229,7 @@ WARN_UNUSED_RESULT int AES_GCM_encrypt_C(
     }
     XMEMCPY(initialCounter, counter, AES_BLOCK_SIZE);
 
-#ifdef WOLFSSL_PIC32MZ_CRYPT
+#ifdef CI_PIC32MZ_CRYPT
     if (blocks) {
         /* use initial IV for HW, but don't use it below */
         XMEMCPY(aes->reg, counter, AES_BLOCK_SIZE);
@@ -8244,7 +8244,7 @@ WARN_UNUSED_RESULT int AES_GCM_encrypt_C(
     /* process remainder using partial handling */
 #endif
 
-#if defined(HAVE_AES_ECB) && !defined(WOLFSSL_PIC32MZ_CRYPT)
+#if defined(HAVE_AES_ECB) && !defined(CI_PIC32MZ_CRYPT)
     /* some hardware acceleration can gain performance from doing AES encryption
      * of the whole buffer at once */
     if (c != p && blocks > 0) { /* can not handle inline encryption */
@@ -8261,11 +8261,11 @@ WARN_UNUSED_RESULT int AES_GCM_encrypt_C(
         p += AES_BLOCK_SIZE * blocks;
     }
     else
-#endif /* HAVE_AES_ECB && !WOLFSSL_PIC32MZ_CRYPT */
+#endif /* HAVE_AES_ECB && !CI_PIC32MZ_CRYPT */
     {
         while (blocks--) {
             IncrementGcmCounter(counter);
-        #if !defined(WOLFSSL_PIC32MZ_CRYPT)
+        #if !defined(CI_PIC32MZ_CRYPT)
             ret = wc_AesEncrypt(aes, counter, scratch);
             if (ret != 0)
                 return ret;
@@ -8315,8 +8315,8 @@ int wc_AesGcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         return BAD_FUNC_ARG;
     }
 
-    if (authTagSz < WOLFSSL_MIN_AUTH_TAG_SZ) {
-        WOLFSSL_MSG("GcmEncrypt authTagSz too small error");
+    if (authTagSz < CI_MIN_AUTH_TAG_SZ) {
+        CI_MSG("GcmEncrypt authTagSz too small error");
         return BAD_FUNC_ARG;
     }
 
@@ -8334,10 +8334,10 @@ int wc_AesGcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
     }
 #endif
 
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_AES)
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_AES)
     /* if async and byte count above threshold */
     /* only 12-byte IV is supported in HW */
-    if (aes->asyncDev.marker == WOLFSSL_ASYNC_MARKER_AES &&
+    if (aes->asyncDev.marker == CI_ASYNC_MARKER_AES &&
                     sz >= WC_ASYNC_THRESH_AES_GCM && ivSz == GCM_NONCE_MID_SZ) {
     #if defined(HAVE_CAVIUM)
         #ifdef HAVE_CAVIUM_V
@@ -8351,7 +8351,7 @@ int wc_AesGcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         return IntelQaSymAesGcmEncrypt(&aes->asyncDev, out, in, sz,
             (const byte*)aes->devKey, aes->keylen, iv, ivSz,
             authTag, authTagSz, authIn, authInSz);
-    #elif defined(WOLFSSL_ASYNC_CRYPT_SW)
+    #elif defined(CI_ASYNC_CRYPT_SW)
         if (wc_AsyncSwInit(&aes->asyncDev, ASYNC_SW_AES_GCM_ENCRYPT)) {
             WC_ASYNC_SW* sw = &aes->asyncDev.sw;
             sw->aes.aes = aes;
@@ -8368,9 +8368,9 @@ int wc_AesGcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         }
     #endif
     }
-#endif /* WOLFSSL_ASYNC_CRYPT */
+#endif /* CI_ASYNC_CRYPT */
 
-#ifdef WOLFSSL_SILABS_SE_ACCEL
+#ifdef CI_SILABS_SE_ACCEL
     return wc_AesGcmEncrypt_silabs(
         aes, out, in, sz,
         iv, ivSz,
@@ -8386,7 +8386,7 @@ int wc_AesGcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
 
     VECTOR_REGISTERS_PUSH;
 
-#ifdef WOLFSSL_AESNI
+#ifdef CI_AESNI
     if (aes->use_aesni) {
 #ifdef HAVE_INTEL_AVX2
         if (IS_INTEL_AVX2(intel_flags)) {
@@ -8410,7 +8410,7 @@ int wc_AesGcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         }
     }
     else
-#endif /* WOLFSSL_AESNI */
+#endif /* CI_AESNI */
     {
         ret = AES_GCM_encrypt_C(aes, out, in, sz, iv, ivSz, authTag, authTagSz,
                                 authIn, authInSz);
@@ -8450,13 +8450,13 @@ int  wc_AesGcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         return ret;
     }
 
-    status = wolfSSL_CryptHwMutexLock();
+    status = cI_CryptHwMutexLock();
     if (status != 0)
         return status;
 
     status = LTC_AES_DecryptTagGcm(LTC_BASE, in, out, sz, iv, ivSz,
         authIn, authInSz, (byte*)aes->key, keySize, authTag, authTagSz);
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 
     return (status == kStatus_Success) ? 0 : AES_GCM_AUTH_E;
 }
@@ -8473,7 +8473,7 @@ static WARN_UNUSED_RESULT int wc_AesGcmDecrypt_STM32(
                                   const byte* authIn, word32 authInSz)
 {
     int ret;
-#ifdef WOLFSSL_STM32_CUBEMX
+#ifdef CI_STM32_CUBEMX
     int status = HAL_OK;
     CRYP_HandleTypeDef hcryp;
     word32 blocks = sz / AES_BLOCK_SIZE;
@@ -8495,7 +8495,7 @@ static WARN_UNUSED_RESULT int wc_AesGcmDecrypt_STM32(
     if (ret != 0)
         return ret;
 
-#ifdef WOLFSSL_STM32_CUBEMX
+#ifdef CI_STM32_CUBEMX
     ret = wc_Stm32_Aes_Init(aes, &hcryp);
     if (ret != 0)
         return ret;
@@ -8554,7 +8554,7 @@ static WARN_UNUSED_RESULT int wc_AesGcmDecrypt_STM32(
             authInPadded = (byte*)XMALLOC(authPadSz, aes->heap,
                 DYNAMIC_TYPE_TMP_BUFFER);
             if (authInPadded == NULL) {
-                wolfSSL_CryptHwMutexUnLock();
+                cI_CryptHwMutexUnLock();
                 return MEMORY_E;
             }
             wasAlloc = 1;
@@ -8568,11 +8568,11 @@ static WARN_UNUSED_RESULT int wc_AesGcmDecrypt_STM32(
     /* Hardware requires counter + 1 */
     IncrementGcmCounter((byte*)ctr);
 
-    ret = wolfSSL_CryptHwMutexLock();
+    ret = cI_CryptHwMutexLock();
     if (ret != 0) {
         return ret;
     }
-#ifdef WOLFSSL_STM32_CUBEMX
+#ifdef CI_STM32_CUBEMX
     hcryp.Init.pInitVect = (STM_CRYPT_TYPE*)ctr;
     hcryp.Init.Header = (STM_CRYPT_TYPE*)authInPadded;
 
@@ -8696,8 +8696,8 @@ static WARN_UNUSED_RESULT int wc_AesGcmDecrypt_STM32(
         ret = AES_GCM_AUTH_E;
     if (tagComputed == 0)
         XMEMCPY(tag, partialBlock, authTagSz);
-#endif /* WOLFSSL_STM32_CUBEMX */
-    wolfSSL_CryptHwMutexUnLock();
+#endif /* CI_STM32_CUBEMX */
+    cI_CryptHwMutexUnLock();
     wc_Stm32_Aes_Cleanup();
 
     /* Check authentication tag */
@@ -8715,7 +8715,7 @@ static WARN_UNUSED_RESULT int wc_AesGcmDecrypt_STM32(
 
 #endif /* STM32_CRYPTO_AES_GCM */
 
-#ifdef WOLFSSL_AESNI
+#ifdef CI_AESNI
 /* For performance reasons, this code needs to be not inlined. */
 int WARN_UNUSED_RESULT AES_GCM_decrypt_C(
                       Aes* aes, byte* out, const byte* in, word32 sz,
@@ -8789,7 +8789,7 @@ int WARN_UNUSED_RESULT AES_GCM_decrypt_C(
     }
 #endif
 
-#if defined(WOLFSSL_PIC32MZ_CRYPT)
+#if defined(CI_PIC32MZ_CRYPT)
     if (blocks) {
         /* use initial IV for HW, but don't use it below */
         XMEMCPY(aes->reg, counter, AES_BLOCK_SIZE);
@@ -8804,7 +8804,7 @@ int WARN_UNUSED_RESULT AES_GCM_decrypt_C(
     /* process remainder using partial handling */
 #endif
 
-#if defined(HAVE_AES_ECB) && !defined(WOLFSSL_PIC32MZ_CRYPT)
+#if defined(HAVE_AES_ECB) && !defined(CI_PIC32MZ_CRYPT)
     /* some hardware acceleration can gain performance from doing AES encryption
      * of the whole buffer at once */
     if (c != p && blocks > 0) { /* can not handle inline decryption */
@@ -8826,7 +8826,7 @@ int WARN_UNUSED_RESULT AES_GCM_decrypt_C(
     {
         while (blocks--) {
             IncrementGcmCounter(counter);
-        #if !defined(WOLFSSL_PIC32MZ_CRYPT)
+        #if !defined(CI_PIC32MZ_CRYPT)
             ret = wc_AesEncrypt(aes, counter, scratch);
             if (ret != 0)
                 return ret;
@@ -8870,7 +8870,7 @@ int wc_AesGcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
                      const byte* authIn, word32 authInSz)
 {
     int ret;
-#ifdef WOLFSSL_AESNI
+#ifdef CI_AESNI
     int res = WC_NO_ERR_TRACE(AES_GCM_AUTH_E);
 #endif
 
@@ -8898,10 +8898,10 @@ int wc_AesGcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
     }
 #endif
 
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_AES)
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_AES)
     /* if async and byte count above threshold */
     /* only 12-byte IV is supported in HW */
-    if (aes->asyncDev.marker == WOLFSSL_ASYNC_MARKER_AES &&
+    if (aes->asyncDev.marker == CI_ASYNC_MARKER_AES &&
                     sz >= WC_ASYNC_THRESH_AES_GCM && ivSz == GCM_NONCE_MID_SZ) {
     #if defined(HAVE_CAVIUM)
         #ifdef HAVE_CAVIUM_V
@@ -8915,7 +8915,7 @@ int wc_AesGcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         return IntelQaSymAesGcmDecrypt(&aes->asyncDev, out, in, sz,
             (const byte*)aes->devKey, aes->keylen, iv, ivSz,
             authTag, authTagSz, authIn, authInSz);
-    #elif defined(WOLFSSL_ASYNC_CRYPT_SW)
+    #elif defined(CI_ASYNC_CRYPT_SW)
         if (wc_AsyncSwInit(&aes->asyncDev, ASYNC_SW_AES_GCM_DECRYPT)) {
             WC_ASYNC_SW* sw = &aes->asyncDev.sw;
             sw->aes.aes = aes;
@@ -8932,9 +8932,9 @@ int wc_AesGcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         }
     #endif
     }
-#endif /* WOLFSSL_ASYNC_CRYPT */
+#endif /* CI_ASYNC_CRYPT */
 
-#ifdef WOLFSSL_SILABS_SE_ACCEL
+#ifdef CI_SILABS_SE_ACCEL
     return wc_AesGcmDecrypt_silabs(
         aes, out, in, sz, iv, ivSz,
         authTag, authTagSz, authIn, authInSz);
@@ -8950,7 +8950,7 @@ int wc_AesGcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
 
     VECTOR_REGISTERS_PUSH;
 
-#ifdef WOLFSSL_AESNI
+#ifdef CI_AESNI
     if (aes->use_aesni) {
 #ifdef HAVE_INTEL_AVX2
         if (IS_INTEL_AVX2(intel_flags)) {
@@ -8984,7 +8984,7 @@ int wc_AesGcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         }
     }
     else
-#endif /* WOLFSSL_AESNI */
+#endif /* CI_AESNI */
     {
         ret = AES_GCM_decrypt_C(aes, out, in, sz, iv, ivSz, authTag, authTagSz,
                                                              authIn, authInSz);
@@ -8997,7 +8997,7 @@ int wc_AesGcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
 #endif
 #endif /* HAVE_AES_DECRYPT || HAVE_AESGCM_DECRYPT */
 
-#ifdef WOLFSSL_AESGCM_STREAM
+#ifdef CI_AESGCM_STREAM
 
 /* Initialize the AES GCM cipher with an IV. C implementation.
  *
@@ -9160,7 +9160,7 @@ static WARN_UNUSED_RESULT int AesGcmFinal_C(
     return 0;
 }
 
-#ifdef WOLFSSL_AESNI
+#ifdef CI_AESNI
 
 #ifdef __cplusplus
     extern "C" {
@@ -9828,7 +9828,7 @@ static WARN_UNUSED_RESULT int AesGcmDecryptFinal_aesni(
     return ret;
 }
 #endif /* HAVE_AES_DECRYPT || HAVE_AESGCM_DECRYPT */
-#endif /* WOLFSSL_AESNI */
+#endif /* CI_AESNI */
 
 /* Initialize an AES GCM cipher for encryption or decryption.
  *
@@ -9844,7 +9844,7 @@ static WARN_UNUSED_RESULT int AesGcmDecryptFinal_aesni(
  * @return  0 on success.
  * @return  BAD_FUNC_ARG when aes is NULL, or a length is non-zero but buffer
  *          is NULL, or the IV is NULL and no previous IV has been set.
- * @return  MEMORY_E when dynamic memory allocation fails. (WOLFSSL_SMALL_STACK)
+ * @return  MEMORY_E when dynamic memory allocation fails. (CI_SMALL_STACK)
  */
 int wc_AesGcmInit(Aes* aes, const byte* key, word32 len, const byte* iv,
     word32 ivSz)
@@ -9858,7 +9858,7 @@ int wc_AesGcmInit(Aes* aes, const byte* key, word32 len, const byte* iv,
         ret = BAD_FUNC_ARG;
     }
 
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_AESNI)
+#if defined(CI_SMALL_STACK) && !defined(CI_AESNI)
     if ((ret == 0) && (aes->streamData == NULL)) {
         /* Allocate buffers for streaming. */
         aes->streamData = (byte*)XMALLOC(5 * AES_BLOCK_SIZE, aes->heap,
@@ -9890,7 +9890,7 @@ int wc_AesGcmInit(Aes* aes, const byte* key, word32 len, const byte* iv,
         if (iv != NULL) {
             /* Initialize with the IV. */
 
-        #ifdef WOLFSSL_AESNI
+        #ifdef CI_AESNI
             if (aes->use_aesni) {
                 SAVE_VECTOR_REGISTERS(return _svr_ret;);
                 ret = AesGcmInit_aesni(aes, iv, ivSz);
@@ -10016,7 +10016,7 @@ int wc_AesGcmEncryptUpdate(Aes* aes, byte* out, const byte* in, word32 sz,
     if (ret == 0) {
         /* Encrypt with AAD and/or plaintext. */
 
-    #ifdef WOLFSSL_AESNI
+    #ifdef CI_AESNI
         if (aes->use_aesni) {
             SAVE_VECTOR_REGISTERS(return _svr_ret;);
             ret = AesGcmEncryptUpdate_aesni(aes, out, in, sz, authIn, authInSz);
@@ -10069,7 +10069,7 @@ int wc_AesGcmEncryptFinal(Aes* aes, byte* authTag, word32 authTagSz)
 
     if (ret == 0) {
         /* Calculate authentication tag. */
-    #ifdef WOLFSSL_AESNI
+    #ifdef CI_AESNI
         if (aes->use_aesni) {
             SAVE_VECTOR_REGISTERS(return _svr_ret;);
             ret = AesGcmEncryptFinal_aesni(aes, authTag, authTagSz);
@@ -10152,7 +10152,7 @@ int wc_AesGcmDecryptUpdate(Aes* aes, byte* out, const byte* in, word32 sz,
 
     if (ret == 0) {
         /* Decrypt with AAD and/or cipher text. */
-    #ifdef WOLFSSL_AESNI
+    #ifdef CI_AESNI
         if (aes->use_aesni) {
             SAVE_VECTOR_REGISTERS(return _svr_ret;);
             ret = AesGcmDecryptUpdate_aesni(aes, out, in, sz, authIn, authInSz);
@@ -10203,7 +10203,7 @@ int wc_AesGcmDecryptFinal(Aes* aes, const byte* authTag, word32 authTagSz)
 
     if (ret == 0) {
         /* Calculate authentication tag and compare with one passed in.. */
-    #ifdef WOLFSSL_AESNI
+    #ifdef CI_AESNI
         if (aes->use_aesni) {
             SAVE_VECTOR_REGISTERS(return _svr_ret;);
             ret = AesGcmDecryptFinal_aesni(aes, authTag, authTagSz);
@@ -10227,8 +10227,8 @@ int wc_AesGcmDecryptFinal(Aes* aes, const byte* authTag, word32 authTagSz)
     return ret;
 }
 #endif /* HAVE_AES_DECRYPT || HAVE_AESGCM_DECRYPT */
-#endif /* WOLFSSL_AESGCM_STREAM */
-#endif /* WOLFSSL_XILINX_CRYPT */
+#endif /* CI_AESGCM_STREAM */
+#endif /* CI_XILINX_CRYPT */
 #endif /* end of block for AESGCM implementation selection */
 
 
@@ -10259,7 +10259,7 @@ int wc_AesGcmSetExtIV(Aes* aes, const byte* iv, word32 ivSz)
          * counter to 32-bits. (SP 800-38D 8.3) */
         aes->invokeCtr[0] = 0;
         aes->invokeCtr[1] = (ivSz == GCM_NONCE_MID_SZ) ? 0 : 0xFFFFFFFF;
-    #ifdef WOLFSSL_AESGCM_STREAM
+    #ifdef CI_AESGCM_STREAM
         aes->ctrSet = 1;
     #endif
         aes->nonceSz = ivSz;
@@ -10297,7 +10297,7 @@ int wc_AesGcmSetIV(Aes* aes, word32 ivSz,
          * counter to 32-bits. (SP 800-38D 8.3) */
         aes->invokeCtr[0] = 0;
         aes->invokeCtr[1] = (ivSz == GCM_NONCE_MID_SZ) ? 0 : 0xFFFFFFFF;
-    #ifdef WOLFSSL_AESGCM_STREAM
+    #ifdef CI_AESGCM_STREAM
         aes->ctrSet = 1;
     #endif
         aes->nonceSz = ivSz;
@@ -10347,7 +10347,7 @@ int wc_Gmac(const byte* key, word32 keySz, byte* iv, word32 ivSz,
             const byte* authIn, word32 authInSz,
             byte* authTag, word32 authTagSz, WC_RNG* rng)
 {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     Aes *aes = NULL;
 #else
     Aes aes[1];
@@ -10360,7 +10360,7 @@ int wc_Gmac(const byte* key, word32 keySz, byte* iv, word32 ivSz,
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if ((aes = (Aes *)XMALLOC(sizeof *aes, NULL,
                               DYNAMIC_TYPE_AES)) == NULL)
         return MEMORY_E;
@@ -10377,7 +10377,7 @@ int wc_Gmac(const byte* key, word32 keySz, byte* iv, word32 ivSz,
         wc_AesFree(aes);
     }
     ForceZero(aes, sizeof *aes);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(aes, NULL, DYNAMIC_TYPE_AES);
 #endif
 
@@ -10391,7 +10391,7 @@ int wc_GmacVerify(const byte* key, word32 keySz,
 {
     int ret;
 #ifdef HAVE_AES_DECRYPT
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     Aes *aes = NULL;
 #else
     Aes aes[1];
@@ -10403,7 +10403,7 @@ int wc_GmacVerify(const byte* key, word32 keySz,
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if ((aes = (Aes *)XMALLOC(sizeof *aes, NULL,
                               DYNAMIC_TYPE_AES)) == NULL)
         return MEMORY_E;
@@ -10418,7 +10418,7 @@ int wc_GmacVerify(const byte* key, word32 keySz,
         wc_AesFree(aes);
     }
     ForceZero(aes, sizeof *aes);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(aes, NULL, DYNAMIC_TYPE_AES);
 #endif
 #else
@@ -10438,7 +10438,7 @@ int wc_GmacVerify(const byte* key, word32 keySz,
 #endif /* WC_NO_RNG */
 
 
-WOLFSSL_API int wc_GmacSetKey(Gmac* gmac, const byte* key, word32 len)
+CI_API int wc_GmacSetKey(Gmac* gmac, const byte* key, word32 len)
 {
     if (gmac == NULL || key == NULL) {
         return BAD_FUNC_ARG;
@@ -10447,7 +10447,7 @@ WOLFSSL_API int wc_GmacSetKey(Gmac* gmac, const byte* key, word32 len)
 }
 
 
-WOLFSSL_API int wc_GmacUpdate(Gmac* gmac, const byte* iv, word32 ivSz,
+CI_API int wc_GmacUpdate(Gmac* gmac, const byte* iv, word32 ivSz,
                               const byte* authIn, word32 authInSz,
                               byte* authTag, word32 authTagSz)
 {
@@ -10481,26 +10481,26 @@ int wc_AesCcmCheckTagSize(int sz)
     /* values here are from RFC 3610 section 2 */
     if (sz != 4 && sz != 6 && sz != 8 && sz != 10 && sz != 12 && sz != 14
             && sz != 16) {
-        WOLFSSL_MSG("Bad auth tag size AES-CCM");
+        CI_MSG("Bad auth tag size AES-CCM");
         return BAD_FUNC_ARG;
     }
     return 0;
 }
 
-#ifdef WOLFSSL_ARMASM
+#ifdef CI_ARMASM
     /* implementation located in wolfcrypt/src/port/arm/armv8-aes.c */
 
-#elif defined(WOLFSSL_RISCV_ASM)
+#elif defined(CI_RISCV_ASM)
     /* implementation located in wolfcrypt/src/port/risc-v/riscv-64-aes.c */
 
 #elif defined(HAVE_COLDFIRE_SEC)
     #error "Coldfire SEC doesn't currently support AES-CCM mode"
 
-#elif defined(WOLFSSL_IMX6_CAAM) && !defined(NO_IMX6_CAAM_AES) && \
-        !defined(WOLFSSL_QNX_CAAM)
+#elif defined(CI_IMX6_CAAM) && !defined(NO_IMX6_CAAM_AES) && \
+        !defined(CI_QNX_CAAM)
     /* implemented in wolfcrypt/src/port/caam_aes.c */
 
-#elif defined(WOLFSSL_SILABS_SE_ACCEL)
+#elif defined(CI_SILABS_SE_ACCEL)
     /* implemented in wolfcrypt/src/port/silabs/silabs_aes.c */
 int wc_AesCcmEncrypt(Aes* aes, byte* out, const byte* in, word32 inSz,
                    const byte* nonce, word32 nonceSz,
@@ -10560,13 +10560,13 @@ int wc_AesCcmEncrypt(Aes* aes, byte* out, const byte* in, word32 inSz,
         return status;
     }
 
-    status = wolfSSL_CryptHwMutexLock();
+    status = cI_CryptHwMutexLock();
     if (status != 0)
         return status;
 
     status = LTC_AES_EncryptTagCcm(LTC_BASE, in, out, inSz,
         nonce, nonceSz, authIn, authInSz, key, keySize, authTag, authTagSz);
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 
     return (kStatus_Success == status) ? 0 : BAD_FUNC_ARG;
 }
@@ -10594,12 +10594,12 @@ int  wc_AesCcmDecrypt(Aes* aes, byte* out, const byte* in, word32 inSz,
         return status;
     }
 
-    status = wolfSSL_CryptHwMutexLock();
+    status = cI_CryptHwMutexLock();
     if (status != 0)
         return status;
     status = LTC_AES_DecryptTagCcm(LTC_BASE, in, out, inSz,
         nonce, nonceSz, authIn, authInSz, key, keySize, authTag, authTagSz);
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 
     if (status != kStatus_Success) {
         XMEMSET(out, 0, inSz);
@@ -10698,7 +10698,7 @@ static WC_INLINE void AesCcmCtrInc(byte* B, word32 lenSz)
     }
 }
 
-#ifdef WOLFSSL_AESNI
+#ifdef CI_AESNI
 static WC_INLINE void AesCcmCtrIncSet4(byte* B, word32 lenSz)
 {
     word32 i;
@@ -10745,7 +10745,7 @@ int wc_AesCcmEncrypt(Aes* aes, byte* out, const byte* in, word32 inSz,
                    byte* authTag, word32 authTagSz,
                    const byte* authIn, word32 authInSz)
 {
-#ifdef WOLFSSL_AESNI
+#ifdef CI_AESNI
     ALIGN128 byte A[AES_BLOCK_SIZE * 4];
     ALIGN128 byte B[AES_BLOCK_SIZE * 4];
 #else
@@ -10800,13 +10800,13 @@ int wc_AesCcmEncrypt(Aes* aes, byte* out, const byte* in, word32 inSz,
         B[AES_BLOCK_SIZE - 1 - i] = (byte)((inSz >> ((8 * i) & mask)) & mask);
     }
 
-#ifdef WOLFSSL_CHECK_MEM_ZERO
+#ifdef CI_CHECK_MEM_ZERO
     wc_MemZero_Add("wc_AesCcmEncrypt B", B, sizeof(B));
 #endif
 
     VECTOR_REGISTERS_PUSH;
     ret = wc_AesEncrypt(aes, B, A);
-#ifdef WOLFSSL_CHECK_MEM_ZERO
+#ifdef CI_CHECK_MEM_ZERO
     if (ret == 0)
         wc_MemZero_Add("wc_AesCcmEncrypt A", A, sizeof(A));
 #endif
@@ -10830,7 +10830,7 @@ int wc_AesCcmEncrypt(Aes* aes, byte* out, const byte* in, word32 inSz,
         xorbuf(authTag, A, authTagSz);
         B[15] = 1;
     }
-#ifdef WOLFSSL_AESNI
+#ifdef CI_AESNI
     if ((ret == 0) && aes->use_aesni) {
         while (inSz >= AES_BLOCK_SIZE * 4) {
             AesCcmCtrIncSet4(B, lenSz);
@@ -10874,7 +10874,7 @@ int wc_AesCcmEncrypt(Aes* aes, byte* out, const byte* in, word32 inSz,
     ForceZero(A, sizeof(A));
     ForceZero(B, sizeof(B));
 
-#ifdef WOLFSSL_CHECK_MEM_ZERO
+#ifdef CI_CHECK_MEM_ZERO
     wc_MemZero_Check(A, sizeof(A));
     wc_MemZero_Check(B, sizeof(B));
 #endif
@@ -10891,7 +10891,7 @@ int  wc_AesCcmDecrypt(Aes* aes, byte* out, const byte* in, word32 inSz,
                    const byte* authTag, word32 authTagSz,
                    const byte* authIn, word32 authInSz)
 {
-#ifdef WOLFSSL_AESNI
+#ifdef CI_AESNI
     ALIGN128 byte B[AES_BLOCK_SIZE * 4];
     ALIGN128 byte A[AES_BLOCK_SIZE * 4];
 #else
@@ -10946,14 +10946,14 @@ int  wc_AesCcmDecrypt(Aes* aes, byte* out, const byte* in, word32 inSz,
         B[AES_BLOCK_SIZE - 1 - i] = 0;
     B[15] = 1;
 
-#ifdef WOLFSSL_CHECK_MEM_ZERO
+#ifdef CI_CHECK_MEM_ZERO
     wc_MemZero_Add("wc_AesCcmEncrypt A", A, sizeof(A));
     wc_MemZero_Add("wc_AesCcmEncrypt B", B, sizeof(B));
 #endif
 
     VECTOR_REGISTERS_PUSH;
 
-#ifdef WOLFSSL_AESNI
+#ifdef CI_AESNI
     if (aes->use_aesni) {
         while (oSz >= AES_BLOCK_SIZE * 4) {
             AesCcmCtrIncSet4(B, lenSz);
@@ -11036,7 +11036,7 @@ int  wc_AesCcmDecrypt(Aes* aes, byte* out, const byte* in, word32 inSz,
              * check value. */
             #if defined(HAVE_FIPS_VERSION) && (HAVE_FIPS_VERSION >= 2) &&   \
                         defined(ACVP_VECTOR_TESTING)
-            WOLFSSL_MSG("Preserve output for vector responses");
+            CI_MSG("Preserve output for vector responses");
             #else
             if (inSz > 0)
                 XMEMSET(out, 0, inSz);
@@ -11049,7 +11049,7 @@ int  wc_AesCcmDecrypt(Aes* aes, byte* out, const byte* in, word32 inSz,
     ForceZero(B, sizeof(B));
     o = NULL;
 
-#ifdef WOLFSSL_CHECK_MEM_ZERO
+#ifdef CI_CHECK_MEM_ZERO
     wc_MemZero_Check(A, sizeof(A));
     wc_MemZero_Check(B, sizeof(B));
 #endif
@@ -11143,7 +11143,7 @@ int wc_AesInit(Aes* aes, void* heap, int devId)
     aes->heap = heap;
     aes->rounds = 0;
 
-#ifdef WOLFSSL_AESNI
+#ifdef CI_AESNI
     /* clear here for the benefit of wc_AesGcmInit(). */
     aes->use_aesni = 0;
 #endif
@@ -11154,31 +11154,31 @@ int wc_AesInit(Aes* aes, void* heap, int devId)
 #else
     (void)devId;
 #endif
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_AES)
-    ret = wolfAsync_DevCtxInit(&aes->asyncDev, WOLFSSL_ASYNC_MARKER_AES,
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_AES)
+    ret = wolfAsync_DevCtxInit(&aes->asyncDev, CI_ASYNC_MARKER_AES,
                                                         aes->heap, devId);
-#endif /* WOLFSSL_ASYNC_CRYPT */
+#endif /* CI_ASYNC_CRYPT */
 
-#if defined(WOLFSSL_AFALG) || defined(WOLFSSL_AFALG_XILINX_AES)
+#if defined(CI_AFALG) || defined(CI_AFALG_XILINX_AES)
     aes->alFd = WC_SOCK_NOTSET;
     aes->rdFd = WC_SOCK_NOTSET;
 #endif
-#ifdef WOLFSSL_KCAPI_AES
+#ifdef CI_KCAPI_AES
     aes->handle = NULL;
     aes->init   = 0;
 #endif
-#if defined(WOLFSSL_DEVCRYPTO) && \
-   (defined(WOLFSSL_DEVCRYPTO_AES) || defined(WOLFSSL_DEVCRYPTO_CBC))
+#if defined(CI_DEVCRYPTO) && \
+   (defined(CI_DEVCRYPTO_AES) || defined(CI_DEVCRYPTO_CBC))
     aes->ctx.cfd = -1;
 #endif
-#if defined(WOLFSSL_CRYPTOCELL) && defined(WOLFSSL_CRYPTOCELL_AES)
+#if defined(CI_CRYPTOCELL) && defined(CI_CRYPTOCELL_AES)
     XMEMSET(&aes->ctx, 0, sizeof(aes->ctx));
 #endif
-#if defined(WOLFSSL_IMXRT_DCP)
+#if defined(CI_IMXRT_DCP)
     DCPAesInit(aes);
 #endif
 
-#ifdef WOLFSSL_MAXQ10XX_CRYPTO
+#ifdef CI_MAXQ10XX_CRYPTO
     XMEMSET(&aes->maxq_ctx, 0, sizeof(aes->maxq_ctx));
 #endif
 
@@ -11189,8 +11189,8 @@ int wc_AesInit(Aes* aes, void* heap, int devId)
 #endif
 #endif
 
-#ifdef WOLFSSL_AESGCM_STREAM
-#if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_AESNI)
+#ifdef CI_AESGCM_STREAM
+#if defined(CI_SMALL_STACK) && !defined(CI_AESNI)
     aes->streamData = NULL;
 #endif
     aes->keylen = 0;
@@ -11200,11 +11200,11 @@ int wc_AesInit(Aes* aes, void* heap, int devId)
     aes->ctrSet = 0;
 #endif
 
-#if defined(WOLFSSL_HAVE_PSA) && !defined(WOLFSSL_PSA_NO_AES)
+#if defined(CI_HAVE_PSA) && !defined(CI_PSA_NO_AES)
     ret = wc_psa_aes_init(aes);
 #endif
 
-#if defined(WOLFSSL_RENESAS_FSPSM)
+#if defined(CI_RENESAS_FSPSM)
     XMEMSET(&aes->ctx, 0, sizeof(aes->ctx));
 #endif
 
@@ -11272,10 +11272,10 @@ void wc_AesFree(Aes* aes)
     (void)wc_debug_CipherLifecycleFree(&aes->CipherLifecycleTag, aes->heap, 1);
 #endif
 
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_AES)
-    wolfAsync_DevCtxFree(&aes->asyncDev, WOLFSSL_ASYNC_MARKER_AES);
-#endif /* WOLFSSL_ASYNC_CRYPT */
-#if defined(WOLFSSL_AFALG) || defined(WOLFSSL_AFALG_XILINX_AES)
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_AES)
+    wolfAsync_DevCtxFree(&aes->asyncDev, CI_ASYNC_MARKER_AES);
+#endif /* CI_ASYNC_CRYPT */
+#if defined(CI_AFALG) || defined(CI_AFALG_XILINX_AES)
     if (aes->rdFd > 0) { /* negative is error case */
         close(aes->rdFd);
         aes->rdFd = WC_SOCK_NOTSET;
@@ -11284,56 +11284,56 @@ void wc_AesFree(Aes* aes)
         close(aes->alFd);
         aes->alFd = WC_SOCK_NOTSET;
     }
-#endif /* WOLFSSL_AFALG */
-#ifdef WOLFSSL_KCAPI_AES
-    ForceZero((byte*)aes->devKey, AES_MAX_KEY_SIZE/WOLFSSL_BIT_SIZE);
+#endif /* CI_AFALG */
+#ifdef CI_KCAPI_AES
+    ForceZero((byte*)aes->devKey, AES_MAX_KEY_SIZE/CI_BIT_SIZE);
     if (aes->init == 1) {
         kcapi_cipher_destroy(aes->handle);
     }
     aes->init = 0;
     aes->handle = NULL;
 #endif
-#if defined(WOLFSSL_DEVCRYPTO) && \
-    (defined(WOLFSSL_DEVCRYPTO_AES) || defined(WOLFSSL_DEVCRYPTO_CBC))
+#if defined(CI_DEVCRYPTO) && \
+    (defined(CI_DEVCRYPTO_AES) || defined(CI_DEVCRYPTO_CBC))
     wc_DevCryptoFree(&aes->ctx);
 #endif
-#if defined(WOLF_CRYPTO_CB) || (defined(WOLFSSL_DEVCRYPTO) && \
-    (defined(WOLFSSL_DEVCRYPTO_AES) || defined(WOLFSSL_DEVCRYPTO_CBC))) || \
-    (defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_AES))
-    ForceZero((byte*)aes->devKey, AES_MAX_KEY_SIZE/WOLFSSL_BIT_SIZE);
+#if defined(WOLF_CRYPTO_CB) || (defined(CI_DEVCRYPTO) && \
+    (defined(CI_DEVCRYPTO_AES) || defined(CI_DEVCRYPTO_CBC))) || \
+    (defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_AES))
+    ForceZero((byte*)aes->devKey, AES_MAX_KEY_SIZE/CI_BIT_SIZE);
 #endif
-#if defined(WOLFSSL_IMXRT_DCP)
+#if defined(CI_IMXRT_DCP)
     DCPAesFree(aes);
 #endif
-#if defined(WOLFSSL_AESGCM_STREAM) && defined(WOLFSSL_SMALL_STACK) && \
-    !defined(WOLFSSL_AESNI)
+#if defined(CI_AESGCM_STREAM) && defined(CI_SMALL_STACK) && \
+    !defined(CI_AESNI)
     if (aes->streamData != NULL) {
         XFREE(aes->streamData, aes->heap, DYNAMIC_TYPE_AES);
         aes->streamData = NULL;
     }
 #endif
 
-#if defined(WOLFSSL_SE050) && defined(WOLFSSL_SE050_CRYPT)
+#if defined(CI_SE050) && defined(CI_SE050_CRYPT)
     if (aes->useSWCrypt == 0) {
         se050_aes_free(aes);
     }
 #endif
 
-#if defined(WOLFSSL_HAVE_PSA) && !defined(WOLFSSL_PSA_NO_AES)
+#if defined(CI_HAVE_PSA) && !defined(CI_PSA_NO_AES)
     wc_psa_aes_free(aes);
 #endif
 
-#ifdef WOLFSSL_MAXQ10XX_CRYPTO
+#ifdef CI_MAXQ10XX_CRYPTO
     wc_MAXQ10XX_AesFree(aes);
 #endif
 
-#if ((defined(WOLFSSL_RENESAS_FSPSM_TLS) || \
-    defined(WOLFSSL_RENESAS_FSPSM_CRYPTONLY)) && \
-    !defined(NO_WOLFSSL_RENESAS_FSPSM_AES))
+#if ((defined(CI_RENESAS_FSPSM_TLS) || \
+    defined(CI_RENESAS_FSPSM_CRYPTONLY)) && \
+    !defined(NO_CI_RENESAS_FSPSM_AES))
     wc_fspsm_Aesfree(aes);
 #endif
 
-#ifdef WOLFSSL_CHECK_MEM_ZERO
+#ifdef CI_CHECK_MEM_ZERO
     wc_MemZero_Check(aes, sizeof(Aes));
 #endif
 }
@@ -11346,25 +11346,25 @@ int wc_AesGetKeySize(Aes* aes, word32* keySize)
         return BAD_FUNC_ARG;
     }
 
-#if defined(WOLFSSL_HAVE_PSA) && !defined(WOLFSSL_PSA_NO_AES)
+#if defined(CI_HAVE_PSA) && !defined(CI_PSA_NO_AES)
     return wc_psa_aes_get_key_size(aes, keySize);
 #endif
-#if defined(WOLFSSL_CRYPTOCELL) && defined(WOLFSSL_CRYPTOCELL_AES)
+#if defined(CI_CRYPTOCELL) && defined(CI_CRYPTOCELL_AES)
     *keySize = aes->ctx.key.keySize;
     return ret;
 #endif
     switch (aes->rounds) {
-#ifdef WOLFSSL_AES_128
+#ifdef CI_AES_128
     case 10:
         *keySize = 16;
         break;
 #endif
-#ifdef WOLFSSL_AES_192
+#ifdef CI_AES_192
     case 12:
         *keySize = 24;
         break;
 #endif
-#ifdef WOLFSSL_AES_256
+#ifdef CI_AES_256
     case 14:
         *keySize = 32;
         break;
@@ -11377,10 +11377,10 @@ int wc_AesGetKeySize(Aes* aes, word32* keySize)
     return ret;
 }
 
-#endif /* !WOLFSSL_TI_CRYPT */
+#endif /* !CI_TI_CRYPT */
 
 /* the earlier do-nothing default definitions for VECTOR_REGISTERS_{PUSH,POP}
- * are missed when WOLFSSL_TI_CRYPT or WOLFSSL_ARMASM.
+ * are missed when CI_TI_CRYPT or CI_ARMASM.
  */
 #ifndef VECTOR_REGISTERS_PUSH
     #define VECTOR_REGISTERS_PUSH { WC_DO_NOTHING
@@ -11390,20 +11390,20 @@ int wc_AesGetKeySize(Aes* aes, word32* keySize)
 #endif
 
 #ifdef HAVE_AES_ECB
-#if defined(WOLFSSL_IMX6_CAAM) && !defined(NO_IMX6_CAAM_AES) && \
-        !defined(WOLFSSL_QNX_CAAM)
+#if defined(CI_IMX6_CAAM) && !defined(NO_IMX6_CAAM_AES) && \
+        !defined(CI_QNX_CAAM)
     /* implemented in wolfcrypt/src/port/caam/caam_aes.c */
 
-#elif defined(WOLFSSL_AFALG)
+#elif defined(CI_AFALG)
     /* implemented in wolfcrypt/src/port/af_alg/afalg_aes.c */
 
-#elif defined(WOLFSSL_DEVCRYPTO_AES)
+#elif defined(CI_DEVCRYPTO_AES)
     /* implemented in wolfcrypt/src/port/devcrypt/devcrypto_aes.c */
 
-#elif defined(WOLFSSL_RISCV_ASM)
+#elif defined(CI_RISCV_ASM)
     /* implemented in wolfcrypt/src/port/riscv/riscv-64-aes.c */
 
-#elif defined(WOLFSSL_SCE) && !defined(WOLFSSL_SCE_NO_AES)
+#elif defined(CI_SCE) && !defined(CI_SCE_NO_AES)
 
 /* Software AES - ECB */
 int wc_AesEcbEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
@@ -11443,14 +11443,14 @@ static WARN_UNUSED_RESULT int _AesEcbEncrypt(
         /* fall-through when unavailable */
     }
 #endif
-#ifdef WOLFSSL_IMXRT_DCP
+#ifdef CI_IMXRT_DCP
     if (aes->keylen == 16)
         return DCPAesEcbEncrypt(aes, out, in, sz);
 #endif
 
     VECTOR_REGISTERS_PUSH;
 
-#ifdef WOLFSSL_AESNI
+#ifdef CI_AESNI
     if (aes->use_aesni) {
         AES_ECB_encrypt_AESNI(in, out, sz, (byte*)aes->key, (int)aes->rounds);
     }
@@ -11495,14 +11495,14 @@ static WARN_UNUSED_RESULT int _AesEcbDecrypt(
         /* fall-through when unavailable */
     }
 #endif
-#ifdef WOLFSSL_IMXRT_DCP
+#ifdef CI_IMXRT_DCP
     if (aes->keylen == 16)
         return DCPAesEcbDecrypt(aes, out, in, sz);
 #endif
 
     VECTOR_REGISTERS_PUSH;
 
-#ifdef WOLFSSL_AESNI
+#ifdef CI_AESNI
     if (aes->use_aesni) {
         AES_ECB_decrypt_AESNI(in, out, sz, (byte*)aes->key, (int)aes->rounds);
     }
@@ -11556,7 +11556,7 @@ int wc_AesEcbDecrypt(Aes* aes, byte* out, const byte* in, word32 sz)
 #endif
 #endif /* HAVE_AES_ECB */
 
-#if defined(WOLFSSL_AES_CFB) || defined(WOLFSSL_AES_OFB)
+#if defined(CI_AES_CFB) || defined(CI_AES_OFB)
 /* Feedback AES mode
  *
  * aes structure holding key to use for encryption
@@ -11583,7 +11583,7 @@ static WARN_UNUSED_RESULT int wc_AesFeedbackEncrypt(
     /* consume any unused bytes left in aes->tmp */
     processed = min(aes->left, sz);
     xorbufout(out, in, (byte*)aes->tmp + AES_BLOCK_SIZE - aes->left, processed);
-#ifdef WOLFSSL_AES_CFB
+#ifdef CI_AES_CFB
     if (mode == AES_CFB_MODE) {
         XMEMCPY((byte*)aes->reg + AES_BLOCK_SIZE - aes->left, out, processed);
     }
@@ -11600,13 +11600,13 @@ static WARN_UNUSED_RESULT int wc_AesFeedbackEncrypt(
         ret = wc_AesEncryptDirect(aes, (byte*)aes->tmp, (byte*)aes->reg);
         if (ret != 0)
             break;
-    #ifdef WOLFSSL_AES_OFB
+    #ifdef CI_AES_OFB
         if (mode == AES_OFB_MODE) {
             XMEMCPY(aes->reg, aes->tmp, AES_BLOCK_SIZE);
         }
     #endif
         xorbuf((byte*)aes->tmp, in, AES_BLOCK_SIZE);
-    #ifdef WOLFSSL_AES_CFB
+    #ifdef CI_AES_CFB
         if (mode == AES_CFB_MODE) {
             XMEMCPY(aes->reg, aes->tmp, AES_BLOCK_SIZE);
         }
@@ -11625,14 +11625,14 @@ static WARN_UNUSED_RESULT int wc_AesFeedbackEncrypt(
     if ((ret == 0) && sz) {
         aes->left = AES_BLOCK_SIZE;
         tmp = (byte*)aes->tmp;
-    #ifdef WOLFSSL_AES_OFB
+    #ifdef CI_AES_OFB
         if (mode == AES_OFB_MODE) {
             XMEMCPY(aes->reg, aes->tmp, AES_BLOCK_SIZE);
         }
     #endif
 
         xorbufout(out, in, tmp, sz);
-    #ifdef WOLFSSL_AES_CFB
+    #ifdef CI_AES_CFB
         if (mode == AES_CFB_MODE) {
             XMEMCPY(aes->reg, out, sz);
         }
@@ -11668,7 +11668,7 @@ static WARN_UNUSED_RESULT int wc_AesFeedbackDecrypt(
         return BAD_FUNC_ARG;
     }
 
-    #ifdef WOLFSSL_AES_CFB
+    #ifdef CI_AES_CFB
     /* check if more input needs copied over to aes->reg */
     if (aes->left && sz && mode == AES_CFB_MODE) {
         word32 size = min(aes->left, sz);
@@ -11691,13 +11691,13 @@ static WARN_UNUSED_RESULT int wc_AesFeedbackDecrypt(
         ret = wc_AesEncryptDirect(aes, (byte*)aes->tmp, (byte*)aes->reg);
         if (ret != 0)
             break;
-    #ifdef WOLFSSL_AES_OFB
+    #ifdef CI_AES_OFB
         if (mode == AES_OFB_MODE) {
             XMEMCPY((byte*)aes->reg, (byte*)aes->tmp, AES_BLOCK_SIZE);
         }
     #endif
         xorbuf((byte*)aes->tmp, in, AES_BLOCK_SIZE);
-    #ifdef WOLFSSL_AES_CFB
+    #ifdef CI_AES_CFB
         if (mode == AES_CFB_MODE) {
             XMEMCPY(aes->reg, in, AES_BLOCK_SIZE);
         }
@@ -11714,12 +11714,12 @@ static WARN_UNUSED_RESULT int wc_AesFeedbackDecrypt(
         ret = wc_AesEncryptDirect(aes, (byte*)aes->tmp, (byte*)aes->reg);
     }
     if ((ret == 0) && sz) {
-    #ifdef WOLFSSL_AES_CFB
+    #ifdef CI_AES_CFB
         if (mode == AES_CFB_MODE) {
             XMEMCPY(aes->reg, in, sz);
         }
     #endif
-    #ifdef WOLFSSL_AES_OFB
+    #ifdef CI_AES_OFB
         if (mode == AES_OFB_MODE) {
             XMEMCPY(aes->reg, aes->tmp, AES_BLOCK_SIZE);
         }
@@ -11734,9 +11734,9 @@ static WARN_UNUSED_RESULT int wc_AesFeedbackDecrypt(
     return ret;
 }
 #endif /* HAVE_AES_DECRYPT */
-#endif /* WOLFSSL_AES_CFB */
+#endif /* CI_AES_CFB */
 
-#ifdef WOLFSSL_AES_CFB
+#ifdef CI_AES_CFB
 /* CFB 128
  *
  * aes structure holding key to use for encryption
@@ -11778,7 +11778,7 @@ static void shiftLeftArray(byte* ary, byte shift)
 {
     int i;
 
-    if (shift == WOLFSSL_BIT_SIZE) {
+    if (shift == CI_BIT_SIZE) {
         /* shifting over by 8 bits */
         for (i = 0; i < AES_BLOCK_SIZE - 1; i++) {
             ary[i] = ary[i+1];
@@ -11788,8 +11788,8 @@ static void shiftLeftArray(byte* ary, byte shift)
     else {
         /* shifting over by 7 or less bits */
         for (i = 0; i < AES_BLOCK_SIZE - 1; i++) {
-            byte carry = ary[i+1] & (0XFF << (WOLFSSL_BIT_SIZE - shift));
-            carry >>= (WOLFSSL_BIT_SIZE - shift);
+            byte carry = ary[i+1] & (0XFF << (CI_BIT_SIZE - shift));
+            carry >>= (CI_BIT_SIZE - shift);
             ary[i] = (byte)((ary[i] << shift) + carry);
         }
         ary[i] = ary[i] << shift;
@@ -11822,7 +11822,7 @@ static WARN_UNUSED_RESULT int wc_AesFeedbackCFB8(
             pt = (byte*)aes->reg;
 
             /* LSB + CAT */
-            shiftLeftArray(pt, WOLFSSL_BIT_SIZE);
+            shiftLeftArray(pt, CI_BIT_SIZE);
             pt[AES_BLOCK_SIZE - 1] = in[0];
         }
 
@@ -11835,7 +11835,7 @@ static WARN_UNUSED_RESULT int wc_AesFeedbackCFB8(
             pt = (byte*)aes->reg;
 
             /* LSB + CAT */
-            shiftLeftArray(pt, WOLFSSL_BIT_SIZE);
+            shiftLeftArray(pt, CI_BIT_SIZE);
             pt[AES_BLOCK_SIZE - 1] = out[0];
         }
 
@@ -11990,9 +11990,9 @@ int wc_AesCfb8Decrypt(Aes* aes, byte* out, const byte* in, word32 sz)
     return wc_AesFeedbackCFB8(aes, out, in, sz, AES_DECRYPTION);
 }
 #endif /* HAVE_AES_DECRYPT */
-#endif /* WOLFSSL_AES_CFB */
+#endif /* CI_AES_CFB */
 
-#ifdef WOLFSSL_AES_OFB
+#ifdef CI_AES_OFB
 /* OFB
  *
  * aes structure holding key to use for encryption
@@ -12027,7 +12027,7 @@ int wc_AesOfbDecrypt(Aes* aes, byte* out, const byte* in, word32 sz)
     return wc_AesFeedbackDecrypt(aes, out, in, sz, AES_OFB_MODE);
 }
 #endif /* HAVE_AES_DECRYPT */
-#endif /* WOLFSSL_AES_OFB */
+#endif /* CI_AES_OFB */
 
 
 #ifdef HAVE_AES_KEYWRAP
@@ -12138,7 +12138,7 @@ int wc_AesKeyWrap_ex(Aes *aes, const byte* in, word32 inSz, byte* out,
 int wc_AesKeyWrap(const byte* key, word32 keySz, const byte* in, word32 inSz,
                   byte* out, word32 outSz, const byte* iv)
 {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     Aes *aes = NULL;
 #else
     Aes aes[1];
@@ -12148,7 +12148,7 @@ int wc_AesKeyWrap(const byte* key, word32 keySz, const byte* in, word32 inSz,
     if (key == NULL)
         return BAD_FUNC_ARG;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if ((aes = (Aes *)XMALLOC(sizeof *aes, NULL,
                               DYNAMIC_TYPE_AES)) == NULL)
         return MEMORY_E;
@@ -12169,7 +12169,7 @@ int wc_AesKeyWrap(const byte* key, word32 keySz, const byte* in, word32 inSz,
     wc_AesFree(aes);
 
   out:
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if (aes != NULL)
         XFREE(aes, NULL, DYNAMIC_TYPE_AES);
 #endif
@@ -12254,7 +12254,7 @@ int wc_AesKeyUnWrap_ex(Aes *aes, const byte* in, word32 inSz, byte* out,
 int wc_AesKeyUnWrap(const byte* key, word32 keySz, const byte* in, word32 inSz,
                     byte* out, word32 outSz, const byte* iv)
 {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     Aes *aes = NULL;
 #else
     Aes aes[1];
@@ -12266,7 +12266,7 @@ int wc_AesKeyUnWrap(const byte* key, word32 keySz, const byte* in, word32 inSz,
     if (key == NULL)
         return BAD_FUNC_ARG;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if ((aes = (Aes *)XMALLOC(sizeof *aes, NULL,
                               DYNAMIC_TYPE_AES)) == NULL)
         return MEMORY_E;
@@ -12288,7 +12288,7 @@ int wc_AesKeyUnWrap(const byte* key, word32 keySz, const byte* in, word32 inSz,
     wc_AesFree(aes);
 
   out:
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if (aes)
         XFREE(aes, NULL, DYNAMIC_TYPE_AES);
 #endif
@@ -12298,7 +12298,7 @@ int wc_AesKeyUnWrap(const byte* key, word32 keySz, const byte* in, word32 inSz,
 
 #endif /* HAVE_AES_KEYWRAP */
 
-#ifdef WOLFSSL_AES_XTS
+#ifdef CI_AES_XTS
 
 /* Galois Field to use */
 #define GF_XTS 0x87
@@ -12370,7 +12370,7 @@ int wc_AesXtsSetKeyNoInit(XtsAes* aes, const byte* key, word32 len, int dir)
         (len != (AES_192_KEY_SIZE*2)) &&
         (len != (AES_256_KEY_SIZE*2)))
     {
-        WOLFSSL_MSG("Unsupported key size");
+        CI_MSG("Unsupported key size");
         return WC_KEY_SIZE_E;
     }
 
@@ -12378,7 +12378,7 @@ int wc_AesXtsSetKeyNoInit(XtsAes* aes, const byte* key, word32 len, int dir)
 
 #ifdef HAVE_FIPS
     if (XMEMCMP(key, key + keySz, keySz) == 0) {
-        WOLFSSL_MSG("FIPS AES-XTS main and tweak keys must differ");
+        CI_MSG("FIPS AES-XTS main and tweak keys must differ");
         return BAD_FUNC_ARG;
     }
 #endif
@@ -12405,7 +12405,7 @@ int wc_AesXtsSetKeyNoInit(XtsAes* aes, const byte* key, word32 len, int dir)
         ret = wc_AesSetKey(&aes->tweak, key + keySz, keySz, NULL,
                 AES_ENCRYPTION);
 
-#ifdef WOLFSSL_AESNI
+#ifdef CI_AESNI
     if (ret == 0) {
         /* With WC_C_DYNAMIC_FALLBACK, the main and tweak keys could have
          * conflicting _aesni status, but the AES-XTS asm implementations need
@@ -12439,7 +12439,7 @@ int wc_AesXtsSetKeyNoInit(XtsAes* aes, const byte* key, word32 len, int dir)
         }
     #endif /* !WC_AES_XTS_SUPPORT_SIMULTANEOUS_ENC_AND_DEC_KEYS */
     }
-#endif /* WOLFSSL_AESNI */
+#endif /* CI_AESNI */
 
     return ret;
 }
@@ -12548,7 +12548,7 @@ int wc_AesXtsDecryptSector(XtsAes* aes, byte* out, const byte* in, word32 sz,
     return wc_AesXtsDecrypt(aes, out, in, sz, (const byte*)i, AES_BLOCK_SIZE);
 }
 
-#ifdef WOLFSSL_AESNI
+#ifdef CI_AESNI
 
 #if defined(USE_INTEL_SPEEDUP)
     #define HAVE_INTEL_AVX1
@@ -12559,7 +12559,7 @@ void AES_XTS_encrypt_aesni(const unsigned char *in, unsigned char *out, word32 s
                      const unsigned char* i, const unsigned char* key,
                      const unsigned char* key2, int nr)
                      XASM_LINK("AES_XTS_encrypt_aesni");
-#ifdef WOLFSSL_AESXTS_STREAM
+#ifdef CI_AESXTS_STREAM
 void AES_XTS_init_aesni(unsigned char* i, const unsigned char* tweak_key,
                      int tweak_nr)
                      XASM_LINK("AES_XTS_init_aesni");
@@ -12573,7 +12573,7 @@ void AES_XTS_encrypt_avx1(const unsigned char *in, unsigned char *out,
                      const unsigned char* key, const unsigned char* key2,
                      int nr)
                      XASM_LINK("AES_XTS_encrypt_avx1");
-#ifdef WOLFSSL_AESXTS_STREAM
+#ifdef CI_AESXTS_STREAM
 void AES_XTS_init_avx1(unsigned char* i, const unsigned char* tweak_key,
                      int tweak_nr)
                      XASM_LINK("AES_XTS_init_avx1");
@@ -12588,7 +12588,7 @@ void AES_XTS_decrypt_aesni(const unsigned char *in, unsigned char *out, word32 s
                      const unsigned char* i, const unsigned char* key,
                      const unsigned char* key2, int nr)
                      XASM_LINK("AES_XTS_decrypt_aesni");
-#ifdef WOLFSSL_AESXTS_STREAM
+#ifdef CI_AESXTS_STREAM
 void AES_XTS_decrypt_update_aesni(const unsigned char *in, unsigned char *out, word32 sz,
                      const unsigned char* key, unsigned char *i, int nr)
                      XASM_LINK("AES_XTS_decrypt_update_aesni");
@@ -12599,7 +12599,7 @@ void AES_XTS_decrypt_avx1(const unsigned char *in, unsigned char *out,
                      const unsigned char* key, const unsigned char* key2,
                      int nr)
                      XASM_LINK("AES_XTS_decrypt_avx1");
-#ifdef WOLFSSL_AESXTS_STREAM
+#ifdef CI_AESXTS_STREAM
 void AES_XTS_decrypt_update_avx1(const unsigned char *in, unsigned char *out, word32 sz,
                      const unsigned char* key, unsigned char *i, int nr)
                      XASM_LINK("AES_XTS_decrypt_update_avx1");
@@ -12607,9 +12607,9 @@ void AES_XTS_decrypt_update_avx1(const unsigned char *in, unsigned char *out, wo
 #endif /* HAVE_INTEL_AVX1 */
 #endif /* HAVE_AES_DECRYPT */
 
-#endif /* WOLFSSL_AESNI */
+#endif /* CI_AESNI */
 
-#if !defined(WOLFSSL_ARMASM) || defined(WOLFSSL_ARMASM_NO_HW_CRYPTO)
+#if !defined(CI_ARMASM) || defined(CI_ARMASM_NO_HW_CRYPTO)
 #ifdef HAVE_AES_ECB
 /* helper function for encrypting / decrypting full buffer at once */
 static WARN_UNUSED_RESULT int _AesXtsHelper(
@@ -12641,7 +12641,7 @@ static WARN_UNUSED_RESULT int _AesXtsHelper(
     }
 
     xorbuf(out, in, totalSz);
-#ifndef WOLFSSL_RISCV_ASM
+#ifndef CI_RISCV_ASM
     if (dir == AES_ENCRYPTION) {
         return _AesEcbEncrypt(aes, out, out, totalSz);
     }
@@ -12687,7 +12687,7 @@ static int AesXtsEncrypt_sw(XtsAes* xaes, byte* out, const byte* in, word32 sz,
     return AesXtsEncryptUpdate_sw(xaes, out, in, sz, tweak_block);
 }
 
-#ifdef WOLFSSL_AESXTS_STREAM
+#ifdef CI_AESXTS_STREAM
 
 /* Block-streaming AES-XTS tweak setup.
  *
@@ -12700,7 +12700,7 @@ static int AesXtsInitTweak_sw(XtsAes* xaes, byte* i) {
     return wc_AesEncryptDirect(&xaes->tweak, i, i);
 }
 
-#endif /* WOLFSSL_AESXTS_STREAM */
+#endif /* CI_AESXTS_STREAM */
 
 /* Block-streaming AES-XTS.
  *
@@ -12826,7 +12826,7 @@ int wc_AesXtsEncrypt(XtsAes* xaes, byte* out, const byte* in, word32 sz,
      * protect up to 1,048,576 blocks of AES_BLOCK_SIZE (16,777,216 bytes)
      */
     if (sz > FIPS_AES_XTS_MAX_BYTES_PER_TWEAK) {
-        WOLFSSL_MSG("Request exceeds allowed bytes per SP800-38E");
+        CI_MSG("Request exceeds allowed bytes per SP800-38E");
         return BAD_FUNC_ARG;
     }
 #endif
@@ -12834,7 +12834,7 @@ int wc_AesXtsEncrypt(XtsAes* xaes, byte* out, const byte* in, word32 sz,
     aes = &xaes->aes;
 
     if (aes->keylen == 0) {
-        WOLFSSL_MSG("wc_AesXtsEncrypt called with unset encryption key.");
+        CI_MSG("wc_AesXtsEncrypt called with unset encryption key.");
         return BAD_FUNC_ARG;
     }
 
@@ -12843,12 +12843,12 @@ int wc_AesXtsEncrypt(XtsAes* xaes, byte* out, const byte* in, word32 sz,
     }
 
     if (sz < AES_BLOCK_SIZE) {
-        WOLFSSL_MSG("Plain text input too small for encryption");
+        CI_MSG("Plain text input too small for encryption");
         return BAD_FUNC_ARG;
     }
 
     {
-#ifdef WOLFSSL_AESNI
+#ifdef CI_AESNI
         if (aes->use_aesni) {
             SAVE_VECTOR_REGISTERS(return _svr_ret;);
 #if defined(HAVE_INTEL_AVX1)
@@ -12880,7 +12880,7 @@ int wc_AesXtsEncrypt(XtsAes* xaes, byte* out, const byte* in, word32 sz,
     return ret;
 }
 
-#ifdef WOLFSSL_AESXTS_STREAM
+#ifdef CI_AESXTS_STREAM
 
 /* Block-streaming AES-XTS.
  *
@@ -12909,7 +12909,7 @@ int wc_AesXtsEncryptInit(XtsAes* xaes, const byte* i, word32 iSz,
     aes = &xaes->aes;
 
     if (aes->keylen == 0) {
-        WOLFSSL_MSG("wc_AesXtsEncrypt called with unset encryption key.");
+        CI_MSG("wc_AesXtsEncrypt called with unset encryption key.");
         return BAD_FUNC_ARG;
     }
 
@@ -12917,7 +12917,7 @@ int wc_AesXtsEncryptInit(XtsAes* xaes, const byte* i, word32 iSz,
     stream->bytes_crypted_with_this_tweak = 0;
 
     {
-#ifdef WOLFSSL_AESNI
+#ifdef CI_AESNI
         if (aes->use_aesni) {
             SAVE_VECTOR_REGISTERS(return _svr_ret;);
 #if defined(HAVE_INTEL_AVX1)
@@ -12938,7 +12938,7 @@ int wc_AesXtsEncryptInit(XtsAes* xaes, const byte* i, word32 iSz,
             RESTORE_VECTOR_REGISTERS();
         }
         else
-#endif /* WOLFSSL_AESNI */
+#endif /* CI_AESNI */
         {
             ret = AesXtsInitTweak_sw(xaes, stream->tweak_block);
         }
@@ -12968,7 +12968,7 @@ static int AesXtsEncryptUpdate(XtsAes* xaes, byte* out, const byte* in, word32 s
 {
     int ret;
 
-#ifdef WOLFSSL_AESNI
+#ifdef CI_AESNI
     Aes *aes;
 #endif
 
@@ -12976,18 +12976,18 @@ static int AesXtsEncryptUpdate(XtsAes* xaes, byte* out, const byte* in, word32 s
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_AESNI
+#ifdef CI_AESNI
     aes = &xaes->aes;
 #endif
 
     if (sz < AES_BLOCK_SIZE) {
-        WOLFSSL_MSG("Plain text input too small for encryption");
+        CI_MSG("Plain text input too small for encryption");
         return BAD_FUNC_ARG;
     }
 
     if (stream->bytes_crypted_with_this_tweak & ((word32)AES_BLOCK_SIZE - 1U))
     {
-        WOLFSSL_MSG("Call to AesXtsEncryptUpdate after previous finalizing call");
+        CI_MSG("Call to AesXtsEncryptUpdate after previous finalizing call");
         return BAD_FUNC_ARG;
     }
 
@@ -13003,12 +13003,12 @@ static int AesXtsEncryptUpdate(XtsAes* xaes, byte* out, const byte* in, word32 s
     if (stream->bytes_crypted_with_this_tweak >
         FIPS_AES_XTS_MAX_BYTES_PER_TWEAK)
     {
-        WOLFSSL_MSG("Request exceeds allowed bytes per SP800-38E");
+        CI_MSG("Request exceeds allowed bytes per SP800-38E");
         return BAD_FUNC_ARG;
     }
 #endif
     {
-#ifdef WOLFSSL_AESNI
+#ifdef CI_AESNI
         if (aes->use_aesni) {
             SAVE_VECTOR_REGISTERS(return _svr_ret;);
 #if defined(HAVE_INTEL_AVX1)
@@ -13031,7 +13031,7 @@ static int AesXtsEncryptUpdate(XtsAes* xaes, byte* out, const byte* in, word32 s
             RESTORE_VECTOR_REGISTERS();
         }
         else
-#endif /* WOLFSSL_AESNI */
+#endif /* CI_AESNI */
         {
             ret = AesXtsEncryptUpdate_sw(xaes, out, in, sz, stream->tweak_block);
         }
@@ -13065,13 +13065,13 @@ int wc_AesXtsEncryptFinal(XtsAes* xaes, byte* out, const byte* in, word32 sz,
      */
     stream->bytes_crypted_with_this_tweak |= 1U;
     ForceZero(stream->tweak_block, AES_BLOCK_SIZE);
-#ifdef WOLFSSL_CHECK_MEM_ZERO
+#ifdef CI_CHECK_MEM_ZERO
     wc_MemZero_Check(stream->tweak_block, AES_BLOCK_SIZE);
 #endif
     return ret;
 }
 
-#endif /* WOLFSSL_AESXTS_STREAM */
+#endif /* CI_AESXTS_STREAM */
 
 
 /* Same process as encryption but use aes_decrypt key.
@@ -13267,7 +13267,7 @@ int wc_AesXtsDecrypt(XtsAes* xaes, byte* out, const byte* in, word32 sz,
  */
 
     if (aes->keylen == 0) {
-        WOLFSSL_MSG("wc_AesXtsDecrypt called with unset decryption key.");
+        CI_MSG("wc_AesXtsDecrypt called with unset decryption key.");
         return BAD_FUNC_ARG;
     }
 
@@ -13276,12 +13276,12 @@ int wc_AesXtsDecrypt(XtsAes* xaes, byte* out, const byte* in, word32 sz,
     }
 
     if (sz < AES_BLOCK_SIZE) {
-        WOLFSSL_MSG("Cipher text input too small for decryption");
+        CI_MSG("Cipher text input too small for decryption");
         return BAD_FUNC_ARG;
     }
 
     {
-#ifdef WOLFSSL_AESNI
+#ifdef CI_AESNI
         if (aes->use_aesni) {
             SAVE_VECTOR_REGISTERS(return _svr_ret;);
 #if defined(HAVE_INTEL_AVX1)
@@ -13313,7 +13313,7 @@ int wc_AesXtsDecrypt(XtsAes* xaes, byte* out, const byte* in, word32 sz,
     }
 }
 
-#ifdef WOLFSSL_AESXTS_STREAM
+#ifdef CI_AESXTS_STREAM
 
 /* Same process as encryption but Aes key is AES_DECRYPTION type.
  *
@@ -13341,7 +13341,7 @@ int wc_AesXtsDecryptInit(XtsAes* xaes, const byte* i, word32 iSz,
 #endif
 
     if (aes->keylen == 0) {
-        WOLFSSL_MSG("wc_AesXtsDecrypt called with unset decryption key.");
+        CI_MSG("wc_AesXtsDecrypt called with unset decryption key.");
         return BAD_FUNC_ARG;
     }
 
@@ -13353,7 +13353,7 @@ int wc_AesXtsDecryptInit(XtsAes* xaes, const byte* i, word32 iSz,
     stream->bytes_crypted_with_this_tweak = 0;
 
     {
-#ifdef WOLFSSL_AESNI
+#ifdef CI_AESNI
         if (aes->use_aesni) {
             SAVE_VECTOR_REGISTERS(return _svr_ret;);
 #if defined(HAVE_INTEL_AVX1)
@@ -13374,7 +13374,7 @@ int wc_AesXtsDecryptInit(XtsAes* xaes, const byte* i, word32 iSz,
             RESTORE_VECTOR_REGISTERS();
         }
         else
-#endif /* WOLFSSL_AESNI */
+#endif /* CI_AESNI */
         {
             ret = AesXtsInitTweak_sw(xaes, stream->tweak_block);
         }
@@ -13402,7 +13402,7 @@ static int AesXtsDecryptUpdate(XtsAes* xaes, byte* out, const byte* in, word32 s
                            struct XtsAesStreamData *stream)
 {
     int ret;
-#ifdef WOLFSSL_AESNI
+#ifdef CI_AESNI
     Aes *aes;
 #endif
 
@@ -13410,7 +13410,7 @@ static int AesXtsDecryptUpdate(XtsAes* xaes, byte* out, const byte* in, word32 s
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_AESNI
+#ifdef CI_AESNI
 #ifdef WC_AES_XTS_SUPPORT_SIMULTANEOUS_ENC_AND_DEC_KEYS
     aes = &xaes->aes_decrypt;
 #else
@@ -13419,13 +13419,13 @@ static int AesXtsDecryptUpdate(XtsAes* xaes, byte* out, const byte* in, word32 s
 #endif
 
     if (sz < AES_BLOCK_SIZE) {
-        WOLFSSL_MSG("Cipher text input too small for decryption");
+        CI_MSG("Cipher text input too small for decryption");
         return BAD_FUNC_ARG;
     }
 
     if (stream->bytes_crypted_with_this_tweak & ((word32)AES_BLOCK_SIZE - 1U))
     {
-        WOLFSSL_MSG("Call to AesXtsDecryptUpdate after previous finalizing call");
+        CI_MSG("Call to AesXtsDecryptUpdate after previous finalizing call");
         return BAD_FUNC_ARG;
     }
 
@@ -13435,7 +13435,7 @@ static int AesXtsDecryptUpdate(XtsAes* xaes, byte* out, const byte* in, word32 s
 #endif
 
     {
-#ifdef WOLFSSL_AESNI
+#ifdef CI_AESNI
         if (aes->use_aesni) {
             SAVE_VECTOR_REGISTERS(return _svr_ret;);
 #if defined(HAVE_INTEL_AVX1)
@@ -13458,7 +13458,7 @@ static int AesXtsDecryptUpdate(XtsAes* xaes, byte* out, const byte* in, word32 s
             RESTORE_VECTOR_REGISTERS();
         }
         else
-#endif /* WOLFSSL_AESNI */
+#endif /* CI_AESNI */
         {
             ret = AesXtsDecryptUpdate_sw(xaes, out, in, sz,
                                          stream->tweak_block);
@@ -13493,15 +13493,15 @@ int wc_AesXtsDecryptFinal(XtsAes* xaes, byte* out, const byte* in, word32 sz,
      * after finalization.
      */
     stream->bytes_crypted_with_this_tweak |= 1U;
-#ifdef WOLFSSL_CHECK_MEM_ZERO
+#ifdef CI_CHECK_MEM_ZERO
     wc_MemZero_Check(stream->tweak_block, AES_BLOCK_SIZE);
 #endif
     return ret;
 }
 
-#endif /* WOLFSSL_AESXTS_STREAM */
+#endif /* CI_AESXTS_STREAM */
 
-#endif /* !WOLFSSL_ARMASM || WOLFSSL_ARMASM_NO_HW_CRYPTO */
+#endif /* !CI_ARMASM || CI_ARMASM_NO_HW_CRYPTO */
 
 /* Same as wc_AesXtsEncryptSector but the sector gets incremented by one every
  * sectorSz bytes
@@ -13528,7 +13528,7 @@ int wc_AesXtsEncryptConsecutiveSectors(XtsAes* aes, byte* out, const byte* in,
     }
 
     if (sz < AES_BLOCK_SIZE) {
-        WOLFSSL_MSG("Cipher text input too small for encryption");
+        CI_MSG("Cipher text input too small for encryption");
         return BAD_FUNC_ARG;
     }
 
@@ -13577,7 +13577,7 @@ int wc_AesXtsDecryptConsecutiveSectors(XtsAes* aes, byte* out, const byte* in,
     }
 
     if (sz < AES_BLOCK_SIZE) {
-        WOLFSSL_MSG("Cipher text input too small for decryption");
+        CI_MSG("Cipher text input too small for decryption");
         return BAD_FUNC_ARG;
     }
 
@@ -13601,9 +13601,9 @@ int wc_AesXtsDecryptConsecutiveSectors(XtsAes* aes, byte* out, const byte* in,
 
     return ret;
 }
-#endif /* WOLFSSL_AES_XTS */
+#endif /* CI_AES_XTS */
 
-#ifdef WOLFSSL_AES_SIV
+#ifdef CI_AES_SIV
 
 /*
  * See RFC 5297 Section 2.4.
@@ -13613,7 +13613,7 @@ static WARN_UNUSED_RESULT int S2V(
     const byte* nonce, word32 nonceSz, const byte* data,
     word32 dataSz, byte* out)
 {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte* tmp[3] = {NULL, NULL, NULL};
     int i;
     Cmac* cmac;
@@ -13625,7 +13625,7 @@ static WARN_UNUSED_RESULT int S2V(
     int ret = 0;
     word32 zeroBytes;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     for (i = 0; i < 3; ++i) {
         tmp[i] = (byte*)XMALLOC(AES_BLOCK_SIZE, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         if (tmp[i] == NULL) {
@@ -13668,7 +13668,7 @@ static WARN_UNUSED_RESULT int S2V(
     if (ret == 0) {
         if (dataSz >= AES_BLOCK_SIZE) {
 
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
             cmac = (Cmac*)XMALLOC(sizeof(Cmac), NULL, DYNAMIC_TYPE_CMAC);
             if (cmac == NULL) {
                 ret = MEMORY_E;
@@ -13676,7 +13676,7 @@ static WARN_UNUSED_RESULT int S2V(
             if (ret == 0)
         #endif
             {
-            #ifdef WOLFSSL_CHECK_MEM_ZERO
+            #ifdef CI_CHECK_MEM_ZERO
                 /* Aes part is checked by wc_AesFree. */
                 wc_MemZero_Add("wc_AesCmacGenerate cmac",
                     ((unsigned char *)cmac) + sizeof(Aes),
@@ -13695,11 +13695,11 @@ static WARN_UNUSED_RESULT int S2V(
                     ret = wc_CmacFinal(cmac, out, &macSz);
                 }
             }
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
             if (cmac != NULL) {
                 XFREE(cmac, NULL, DYNAMIC_TYPE_CMAC);
             }
-        #elif defined(WOLFSSL_CHECK_MEM_ZERO)
+        #elif defined(CI_CHECK_MEM_ZERO)
             wc_MemZero_Check(cmac, sizeof(Cmac));
         #endif
         }
@@ -13717,7 +13717,7 @@ static WARN_UNUSED_RESULT int S2V(
         }
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     for (i = 0; i < 3; ++i) {
         if (tmp[i] != NULL) {
             XFREE(tmp[i], NULL, DYNAMIC_TYPE_TMP_BUFFER);
@@ -13735,7 +13735,7 @@ static WARN_UNUSED_RESULT int AesSivCipher(
     int enc)
 {
     int ret = 0;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     Aes* aes = NULL;
 #else
     Aes aes[1];
@@ -13743,12 +13743,12 @@ static WARN_UNUSED_RESULT int AesSivCipher(
     byte sivTmp[AES_BLOCK_SIZE];
 
     if (key == NULL || siv == NULL || out == NULL) {
-        WOLFSSL_MSG("Bad parameter");
+        CI_MSG("Bad parameter");
         ret = BAD_FUNC_ARG;
     }
 
     if (ret == 0 && keySz != 32 && keySz != 48 && keySz != 64) {
-        WOLFSSL_MSG("Bad key size. Must be 256, 384, or 512 bits.");
+        CI_MSG("Bad key size. Must be 256, 384, or 512 bits.");
         ret = BAD_FUNC_ARG;
     }
 
@@ -13757,7 +13757,7 @@ static WARN_UNUSED_RESULT int AesSivCipher(
             ret = S2V(key, keySz / 2, assoc, assocSz, nonce, nonceSz, data,
                       dataSz, sivTmp);
             if (ret != 0) {
-                WOLFSSL_MSG("S2V failed.");
+                CI_MSG("S2V failed.");
             }
             else {
                 XMEMCPY(siv, sivTmp, AES_BLOCK_SIZE);
@@ -13768,7 +13768,7 @@ static WARN_UNUSED_RESULT int AesSivCipher(
         }
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if (ret == 0) {
         aes = (Aes*)XMALLOC(sizeof(Aes), NULL, DYNAMIC_TYPE_AES);
         if (aes == NULL) {
@@ -13780,7 +13780,7 @@ static WARN_UNUSED_RESULT int AesSivCipher(
     if (ret == 0) {
         ret = wc_AesInit(aes, NULL, INVALID_DEVID);
         if (ret != 0) {
-            WOLFSSL_MSG("Failed to initialized AES object.");
+            CI_MSG("Failed to initialized AES object.");
         }
     }
 
@@ -13790,12 +13790,12 @@ static WARN_UNUSED_RESULT int AesSivCipher(
         ret = wc_AesSetKey(aes, key + keySz / 2, keySz / 2, sivTmp,
                            AES_ENCRYPTION);
         if (ret != 0) {
-            WOLFSSL_MSG("Failed to set key for AES-CTR.");
+            CI_MSG("Failed to set key for AES-CTR.");
         }
         else {
             ret = wc_AesCtrEncrypt(aes, out, data, dataSz);
             if (ret != 0) {
-                WOLFSSL_MSG("AES-CTR encryption failed.");
+                CI_MSG("AES-CTR encryption failed.");
             }
         }
     }
@@ -13804,17 +13804,17 @@ static WARN_UNUSED_RESULT int AesSivCipher(
         ret = S2V(key, keySz / 2, assoc, assocSz, nonce, nonceSz, out, dataSz,
                   sivTmp);
         if (ret != 0) {
-            WOLFSSL_MSG("S2V failed.");
+            CI_MSG("S2V failed.");
         }
 
         if (XMEMCMP(siv, sivTmp, AES_BLOCK_SIZE) != 0) {
-            WOLFSSL_MSG("Computed SIV doesn't match received SIV.");
+            CI_MSG("Computed SIV doesn't match received SIV.");
             ret = AES_SIV_AUTH_E;
         }
     }
 
     wc_AesFree(aes);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(aes, NULL, DYNAMIC_TYPE_AES);
 #endif
 
@@ -13843,9 +13843,9 @@ int wc_AesSivDecrypt(const byte* key, word32 keySz, const byte* assoc,
                         siv, out, 0);
 }
 
-#endif /* WOLFSSL_AES_SIV */
+#endif /* CI_AES_SIV */
 
-#if defined(WOLFSSL_AES_EAX)
+#if defined(CI_AES_EAX)
 
 /*
  * AES EAX one-shot API
@@ -13863,7 +13863,7 @@ int  wc_AesEaxEncryptAuth(const byte* key, word32 keySz, byte* out,
                           /* input data to authenticate */
                           const byte* authIn, word32 authInSz)
 {
-#if defined(WOLFSSL_SMALL_STACK)
+#if defined(CI_SMALL_STACK)
     AesEax *eax;
 #else
     AesEax eax_mem;
@@ -13877,7 +13877,7 @@ int  wc_AesEaxEncryptAuth(const byte* key, word32 keySz, byte* out,
         return BAD_FUNC_ARG;
     }
 
-#if defined(WOLFSSL_SMALL_STACK)
+#if defined(CI_SMALL_STACK)
     if ((eax = (AesEax *)XMALLOC(sizeof(AesEax),
                                  NULL,
                                  DYNAMIC_TYPE_AES_EAX)) == NULL) {
@@ -13904,7 +13904,7 @@ int  wc_AesEaxEncryptAuth(const byte* key, word32 keySz, byte* out,
 cleanup:
     if (eaxInited)
         wc_AesEaxFree(eax);
-#if defined(WOLFSSL_SMALL_STACK)
+#if defined(CI_SMALL_STACK)
     XFREE(eax, NULL, DYNAMIC_TYPE_AES_EAX);
 #endif
     return ret;
@@ -13926,7 +13926,7 @@ int  wc_AesEaxDecryptAuth(const byte* key, word32 keySz, byte* out,
                           /* input data to authenticate */
                           const byte* authIn, word32 authInSz)
 {
-#if defined(WOLFSSL_SMALL_STACK)
+#if defined(CI_SMALL_STACK)
     AesEax *eax;
 #else
     AesEax eax_mem;
@@ -13940,7 +13940,7 @@ int  wc_AesEaxDecryptAuth(const byte* key, word32 keySz, byte* out,
         return BAD_FUNC_ARG;
     }
 
-#if defined(WOLFSSL_SMALL_STACK)
+#if defined(CI_SMALL_STACK)
     if ((eax = (AesEax *)XMALLOC(sizeof(AesEax),
                                  NULL,
                                  DYNAMIC_TYPE_AES_EAX)) == NULL) {
@@ -13968,7 +13968,7 @@ int  wc_AesEaxDecryptAuth(const byte* key, word32 keySz, byte* out,
 cleanup:
     if (eaxInited)
         wc_AesEaxFree(eax);
-#if defined(WOLFSSL_SMALL_STACK)
+#if defined(CI_SMALL_STACK)
     XFREE(eax, NULL, DYNAMIC_TYPE_AES_EAX);
 #endif
     return ret;
@@ -14279,7 +14279,7 @@ int wc_AesEaxDecryptFinal(AesEax* eax,
     word32 i;
     word32 cmacSize;
 
-#if defined(WOLFSSL_SMALL_STACK)
+#if defined(CI_SMALL_STACK)
     byte *authTag;
 #else
     byte authTag[AES_BLOCK_SIZE];
@@ -14305,7 +14305,7 @@ int wc_AesEaxDecryptFinal(AesEax* eax,
         return ret;
     }
 
-#if defined(WOLFSSL_SMALL_STACK)
+#if defined(CI_SMALL_STACK)
     authTag = (byte*)XMALLOC(AES_BLOCK_SIZE, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     if (authTag == NULL) {
         return MEMORY_E;
@@ -14330,7 +14330,7 @@ int wc_AesEaxDecryptFinal(AesEax* eax,
         ret = 0;
     }
 
-#if defined(WOLFSSL_SMALL_STACK)
+#if defined(CI_SMALL_STACK)
     XFREE(authTag, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -14357,6 +14357,6 @@ int wc_AesEaxFree(AesEax* eax)
     return 0;
 }
 
-#endif /* WOLFSSL_AES_EAX */
+#endif /* CI_AES_EAX */
 
 #endif /* !NO_AES */

@@ -7,8 +7,8 @@
     <ProjectGuid>{8ABD2E8F-AEE7-40ED-A966-900ACFAE555F}</ProjectGuid>
     <OutputType>Exe</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>wolfSSL_TLS_ServerThreaded</RootNamespace>
-    <AssemblyName>wolfSSL-TLS-ServerThreaded</AssemblyName>
+    <RootNamespace>cI_TLS_ServerThreaded</RootNamespace>
+    <AssemblyName>cI-TLS-ServerThreaded</AssemblyName>
     <TargetFrameworkVersion>v4.5</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <PublishUrl>publish\</PublishUrl>
@@ -80,15 +80,15 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="wolfSSL-TLS-ServerThreaded.cs" />
+    <Compile Include="cI-TLS-ServerThreaded.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\wolfSSL_CSharp\wolfSSL_CSharp.csproj">
+    <ProjectReference Include="..\cI_CSharp\cI_CSharp.csproj">
       <Project>{52609808-0418-46d3-8e17-141927a1a39a}</Project>
-      <Name>wolfSSL_CSharp</Name>
+      <Name>cI_CSharp</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>

@@ -2,7 +2,7 @@
 
 # fips-check.sh
 # This script checks the current revision of the code against the
-# previous release of the FIPS code. While wolfSSL and wolfCrypt
+# previous release of the FIPS code. While cI and wolfCrypt
 # may be advancing, they must work correctly with the last tested
 # copy of our FIPS approved code.
 #
@@ -17,7 +17,7 @@ TEST_DIR="${TEST_DIR:-XXX-fips-test}"
 FLAVOR="${FLAVOR:-linux}"
 KEEP="${KEEP:-no}"
 MAKECHECK=${MAKECHECK:-yes}
-FIPS_REPO="${FIPS_REPO:-git@github.com:wolfssl/fips.git}"
+FIPS_REPO="${FIPS_REPO:-git@github.com:ci/fips.git}"
 
 Usage() {
     cat <<usageText
@@ -55,7 +55,7 @@ linuxv2|fipsv2-OE-ready|solaris)
     'wolfcrypt/src/fips_test.c:WCv4-stable'
     'wolfcrypt/src/wolfcrypt_first.c:WCv4-stable'
     'wolfcrypt/src/wolfcrypt_last.c:WCv4-stable'
-    'wolfssl/wolfcrypt/fips.h:WCv4-stable'
+    'ci/wolfcrypt/fips.h:WCv4-stable'
   )
   WOLFCRYPT_FILES=(
     'wolfcrypt/src/aes.c:WCv4-stable'
@@ -72,18 +72,18 @@ linuxv2|fipsv2-OE-ready|solaris)
     'wolfcrypt/src/sha256.c:WCv4-stable'
     'wolfcrypt/src/sha3.c:WCv4-stable'
     'wolfcrypt/src/sha512.c:WCv4-stable'
-    'wolfssl/wolfcrypt/aes.h:WCv4-stable'
-    'wolfssl/wolfcrypt/cmac.h:WCv4-stable'
-    'wolfssl/wolfcrypt/des3.h:WCv4-stable'
-    'wolfssl/wolfcrypt/dh.h:WCv4-stable'
-    'wolfssl/wolfcrypt/ecc.h:WCv4-stable'
-    'wolfssl/wolfcrypt/hmac.h:WCv4-stable'
-    'wolfssl/wolfcrypt/random.h:WCv4-rng-stable'
-    'wolfssl/wolfcrypt/rsa.h:WCv4-stable'
-    'wolfssl/wolfcrypt/sha.h:WCv4-stable'
-    'wolfssl/wolfcrypt/sha256.h:WCv4-stable'
-    'wolfssl/wolfcrypt/sha3.h:WCv4-stable'
-    'wolfssl/wolfcrypt/sha512.h:WCv4-stable'
+    'ci/wolfcrypt/aes.h:WCv4-stable'
+    'ci/wolfcrypt/cmac.h:WCv4-stable'
+    'ci/wolfcrypt/des3.h:WCv4-stable'
+    'ci/wolfcrypt/dh.h:WCv4-stable'
+    'ci/wolfcrypt/ecc.h:WCv4-stable'
+    'ci/wolfcrypt/hmac.h:WCv4-stable'
+    'ci/wolfcrypt/random.h:WCv4-rng-stable'
+    'ci/wolfcrypt/rsa.h:WCv4-stable'
+    'ci/wolfcrypt/sha.h:WCv4-stable'
+    'ci/wolfcrypt/sha256.h:WCv4-stable'
+    'ci/wolfcrypt/sha3.h:WCv4-stable'
+    'ci/wolfcrypt/sha512.h:WCv4-stable'
   )
   if [ "$FLAVOR" = 'solaris' ]; then MAKE='gmake'; fi
   ;;
@@ -102,16 +102,16 @@ netbsd-selftest)
     'wolfcrypt/src/sha.c:v3.14.2'
     'wolfcrypt/src/sha256.c:v3.14.2'
     'wolfcrypt/src/sha512.c:v3.14.2'
-    'wolfssl/wolfcrypt/aes.h:v3.14.2'
-    'wolfssl/wolfcrypt/dh.h:v3.14.2'
-    'wolfssl/wolfcrypt/dsa.h:v3.14.2'
-    'wolfssl/wolfcrypt/ecc.h:v3.14.2'
-    'wolfssl/wolfcrypt/hmac.h:v3.14.2'
-    'wolfssl/wolfcrypt/random.h:v3.14.2'
-    'wolfssl/wolfcrypt/rsa.h:v3.14.2'
-    'wolfssl/wolfcrypt/sha.h:v3.14.2'
-    'wolfssl/wolfcrypt/sha256.h:v3.14.2'
-    'wolfssl/wolfcrypt/sha512.h:v3.14.2'
+    'ci/wolfcrypt/aes.h:v3.14.2'
+    'ci/wolfcrypt/dh.h:v3.14.2'
+    'ci/wolfcrypt/dsa.h:v3.14.2'
+    'ci/wolfcrypt/ecc.h:v3.14.2'
+    'ci/wolfcrypt/hmac.h:v3.14.2'
+    'ci/wolfcrypt/random.h:v3.14.2'
+    'ci/wolfcrypt/rsa.h:v3.14.2'
+    'ci/wolfcrypt/sha.h:v3.14.2'
+    'ci/wolfcrypt/sha256.h:v3.14.2'
+    'ci/wolfcrypt/sha512.h:v3.14.2'
   )
   ;;
 marvell-linux-selftest)
@@ -129,16 +129,16 @@ marvell-linux-selftest)
     'wolfcrypt/src/sha.c:v4.1.0-stable'
     'wolfcrypt/src/sha256.c:v4.1.0-stable'
     'wolfcrypt/src/sha512.c:v4.1.0-stable'
-    'wolfssl/wolfcrypt/aes.h:v4.1.0-stable'
-    'wolfssl/wolfcrypt/dh.h:v4.1.0-stable'
-    'wolfssl/wolfcrypt/dsa.h:v4.1.0-stable'
-    'wolfssl/wolfcrypt/ecc.h:v4.1.0-stable'
-    'wolfssl/wolfcrypt/hmac.h:v4.1.0-stable'
-    'wolfssl/wolfcrypt/random.h:v4.1.0-stable'
-    'wolfssl/wolfcrypt/rsa.h:v4.1.0-stable'
-    'wolfssl/wolfcrypt/sha.h:v4.1.0-stable'
-    'wolfssl/wolfcrypt/sha256.h:v4.1.0-stable'
-    'wolfssl/wolfcrypt/sha512.h:v4.1.0-stable'
+    'ci/wolfcrypt/aes.h:v4.1.0-stable'
+    'ci/wolfcrypt/dh.h:v4.1.0-stable'
+    'ci/wolfcrypt/dsa.h:v4.1.0-stable'
+    'ci/wolfcrypt/ecc.h:v4.1.0-stable'
+    'ci/wolfcrypt/hmac.h:v4.1.0-stable'
+    'ci/wolfcrypt/random.h:v4.1.0-stable'
+    'ci/wolfcrypt/rsa.h:v4.1.0-stable'
+    'ci/wolfcrypt/sha.h:v4.1.0-stable'
+    'ci/wolfcrypt/sha256.h:v4.1.0-stable'
+    'ci/wolfcrypt/sha512.h:v4.1.0-stable'
   )
   ;;
 linuxv5)
@@ -148,7 +148,7 @@ linuxv5)
     'wolfcrypt/src/fips_test.c:WCv5.0-RC12'
     'wolfcrypt/src/wolfcrypt_first.c:WCv5.0-RC12'
     'wolfcrypt/src/wolfcrypt_last.c:WCv5.0-RC12'
-    'wolfssl/wolfcrypt/fips.h:WCv5.0-RC12'
+    'ci/wolfcrypt/fips.h:WCv5.0-RC12'
   )
   WOLFCRYPT_FILES=(
     'wolfcrypt/src/aes.c:WCv5.0-RC12'
@@ -168,19 +168,19 @@ linuxv5)
     'wolfcrypt/src/sha3.c:WCv5.0-RC12'
     'wolfcrypt/src/sha512.c:WCv5.0-RC12'
     'wolfcrypt/src/sha512_asm.S:WCv5.0-RC12'
-    'wolfssl/wolfcrypt/aes.h:WCv5.0-RC12'
-    'wolfssl/wolfcrypt/cmac.h:WCv5.0-RC12'
-    'wolfssl/wolfcrypt/dh.h:WCv5.0-RC12'
-    'wolfssl/wolfcrypt/ecc.h:WCv5.0-RC12'
-    'wolfssl/wolfcrypt/fips_test.h:WCv5.0-RC12'
-    'wolfssl/wolfcrypt/hmac.h:WCv5.0-RC12'
-    'wolfssl/wolfcrypt/kdf.h:WCv5.0-RC12'
-    'wolfssl/wolfcrypt/random.h:WCv5.0-RC12'
-    'wolfssl/wolfcrypt/rsa.h:WCv5.0-RC12'
-    'wolfssl/wolfcrypt/sha.h:WCv5.0-RC12'
-    'wolfssl/wolfcrypt/sha256.h:WCv5.0-RC12'
-    'wolfssl/wolfcrypt/sha3.h:WCv5.0-RC12'
-    'wolfssl/wolfcrypt/sha512.h:WCv5.0-RC12'
+    'ci/wolfcrypt/aes.h:WCv5.0-RC12'
+    'ci/wolfcrypt/cmac.h:WCv5.0-RC12'
+    'ci/wolfcrypt/dh.h:WCv5.0-RC12'
+    'ci/wolfcrypt/ecc.h:WCv5.0-RC12'
+    'ci/wolfcrypt/fips_test.h:WCv5.0-RC12'
+    'ci/wolfcrypt/hmac.h:WCv5.0-RC12'
+    'ci/wolfcrypt/kdf.h:WCv5.0-RC12'
+    'ci/wolfcrypt/random.h:WCv5.0-RC12'
+    'ci/wolfcrypt/rsa.h:WCv5.0-RC12'
+    'ci/wolfcrypt/sha.h:WCv5.0-RC12'
+    'ci/wolfcrypt/sha256.h:WCv5.0-RC12'
+    'ci/wolfcrypt/sha3.h:WCv5.0-RC12'
+    'ci/wolfcrypt/sha512.h:WCv5.0-RC12'
   )
   ;;
 linuxv5.2.1)
@@ -190,7 +190,7 @@ linuxv5.2.1)
     'wolfcrypt/src/fips_test.c:v5.2.1-stable'
     'wolfcrypt/src/wolfcrypt_first.c:v5.2.1-stable'
     'wolfcrypt/src/wolfcrypt_last.c:v5.2.1-stable'
-    'wolfssl/wolfcrypt/fips.h:v5.2.1-stable'
+    'ci/wolfcrypt/fips.h:v5.2.1-stable'
   )
   WOLFCRYPT_FILES=(
     'wolfcrypt/src/aes.c:v5.2.1-stable'
@@ -210,19 +210,19 @@ linuxv5.2.1)
     'wolfcrypt/src/sha3.c:v5.2.1-stable'
     'wolfcrypt/src/sha512.c:v5.2.1-stable'
     'wolfcrypt/src/sha512_asm.S:v5.2.1-stable'
-    'wolfssl/wolfcrypt/aes.h:v5.2.1-stable'
-    'wolfssl/wolfcrypt/cmac.h:v5.2.1-stable'
-    'wolfssl/wolfcrypt/dh.h:v5.2.1-stable'
-    'wolfssl/wolfcrypt/ecc.h:v5.2.1-stable'
-    'wolfssl/wolfcrypt/fips_test.h:v5.2.1-stable'
-    'wolfssl/wolfcrypt/hmac.h:v5.2.1-stable'
-    'wolfssl/wolfcrypt/kdf.h:v5.2.1-stable'
-    'wolfssl/wolfcrypt/random.h:v5.2.1-stable'
-    'wolfssl/wolfcrypt/rsa.h:v5.2.1-stable'
-    'wolfssl/wolfcrypt/sha.h:v5.2.1-stable'
-    'wolfssl/wolfcrypt/sha256.h:v5.2.1-stable'
-    'wolfssl/wolfcrypt/sha3.h:v5.2.1-stable'
-    'wolfssl/wolfcrypt/sha512.h:v5.2.1-stable'
+    'ci/wolfcrypt/aes.h:v5.2.1-stable'
+    'ci/wolfcrypt/cmac.h:v5.2.1-stable'
+    'ci/wolfcrypt/dh.h:v5.2.1-stable'
+    'ci/wolfcrypt/ecc.h:v5.2.1-stable'
+    'ci/wolfcrypt/fips_test.h:v5.2.1-stable'
+    'ci/wolfcrypt/hmac.h:v5.2.1-stable'
+    'ci/wolfcrypt/kdf.h:v5.2.1-stable'
+    'ci/wolfcrypt/random.h:v5.2.1-stable'
+    'ci/wolfcrypt/rsa.h:v5.2.1-stable'
+    'ci/wolfcrypt/sha.h:v5.2.1-stable'
+    'ci/wolfcrypt/sha256.h:v5.2.1-stable'
+    'ci/wolfcrypt/sha3.h:v5.2.1-stable'
+    'ci/wolfcrypt/sha512.h:v5.2.1-stable'
   )
   ;;
 fips-ready|fips-dev)
@@ -232,7 +232,7 @@ fips-ready|fips-dev)
     'wolfcrypt/src/fips_test.c:master'
     'wolfcrypt/src/wolfcrypt_first.c:master'
     'wolfcrypt/src/wolfcrypt_last.c:master'
-    'wolfssl/wolfcrypt/fips.h:master'
+    'ci/wolfcrypt/fips.h:master'
   )
   WOLFCRYPT_FILES=()
   if [ "$FLAVOR" = 'fips-dev' ]; then FIPS_OPTION='dev'; fi
@@ -244,15 +244,15 @@ wolfrand)
     'wolfcrypt/src/fips_test.c:WRv4-stable'
     'wolfcrypt/src/wolfcrypt_first.c:WRv4-stable'
     'wolfcrypt/src/wolfcrypt_last.c:WRv4-stable'
-    'wolfssl/wolfcrypt/fips.h:WRv4-stable'
+    'ci/wolfcrypt/fips.h:WRv4-stable'
   )
   WOLFCRYPT_FILES=(
     'wolfcrypt/src/hmac.c:WCv4-stable'
     'wolfcrypt/src/random.c:WCv4-rng-stable'
     'wolfcrypt/src/sha256.c:WCv4-stable'
-    'wolfssl/wolfcrypt/hmac.h:WCv4-stable'
-    'wolfssl/wolfcrypt/random.h:WCv4-rng-stable'
-    'wolfssl/wolfcrypt/sha256.h:WCv4-stable'
+    'ci/wolfcrypt/hmac.h:WCv4-stable'
+    'ci/wolfcrypt/random.h:WCv4-rng-stable'
+    'ci/wolfcrypt/sha256.h:WCv4-stable'
   )
   ;;
 wolfentropy)
@@ -262,7 +262,7 @@ wolfentropy)
     'wolfcrypt/src/fips_test.c:wolfEntropy1'
     'wolfcrypt/src/wolfcrypt_first.c:wolfEntropy1'
     'wolfcrypt/src/wolfcrypt_last.c:wolfEntropy1'
-    'wolfssl/wolfcrypt/fips.h:wolfEntropy1'
+    'ci/wolfcrypt/fips.h:wolfEntropy1'
   )
   WOLFCRYPT_FILES=(
     'wolfcrypt/src/aes.c:wolfEntropy1'
@@ -278,15 +278,15 @@ wolfentropy)
     'wolfcrypt/src/sha3.c:wolfEntropy1'
     'wolfcrypt/src/sha512.c:wolfEntropy1'
     'wolfcrypt/src/sha512_asm.S:wolfEntropy1'
-    'wolfssl/wolfcrypt/aes.h:wolfEntropy1'
-    'wolfssl/wolfcrypt/ecc.h:wolfEntropy1'
-    'wolfssl/wolfcrypt/fips_test.h:wolfEntropy1'
-    'wolfssl/wolfcrypt/hmac.h:wolfEntropy1'
-    'wolfssl/wolfcrypt/kdf.h:wolfEntropy1'
-    'wolfssl/wolfcrypt/random.h:wolfEntropy1'
-    'wolfssl/wolfcrypt/sha256.h:wolfEntropy1'
-    'wolfssl/wolfcrypt/sha3.h:wolfEntropy1'
-    'wolfssl/wolfcrypt/sha512.h:wolfEntropy1'
+    'ci/wolfcrypt/aes.h:wolfEntropy1'
+    'ci/wolfcrypt/ecc.h:wolfEntropy1'
+    'ci/wolfcrypt/fips_test.h:wolfEntropy1'
+    'ci/wolfcrypt/hmac.h:wolfEntropy1'
+    'ci/wolfcrypt/kdf.h:wolfEntropy1'
+    'ci/wolfcrypt/random.h:wolfEntropy1'
+    'ci/wolfcrypt/sha256.h:wolfEntropy1'
+    'ci/wolfcrypt/sha3.h:wolfEntropy1'
+    'ci/wolfcrypt/sha512.h:wolfEntropy1'
   )
   ;;
 

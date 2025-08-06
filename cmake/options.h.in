@@ -1,15 +1,15 @@
 /* options.h.in
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -22,32 +22,32 @@
 
 /* cmake template for options.h */
 
-#ifndef WOLFSSL_OPTIONS_H
-#define WOLFSSL_OPTIONS_H
+#ifndef CI_OPTIONS_H
+#define CI_OPTIONS_H
 
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-#ifndef WOLFSSL_OPTIONS_IGNORE_SYS
+#ifndef CI_OPTIONS_IGNORE_SYS
 #undef _GNU_SOURCE
 #cmakedefine _GNU_SOURCE
 #undef _POSIX_THREADS
 #cmakedefine _POSIX_THREADS
 #endif
-#undef ASIO_USE_WOLFSSL
-#cmakedefine ASIO_USE_WOLFSSL
-#undef BOOST_ASIO_USE_WOLFSSL
-#cmakedefine BOOST_ASIO_USE_WOLFSSL
+#undef ASIO_USE_CI
+#cmakedefine ASIO_USE_CI
+#undef BOOST_ASIO_USE_CI
+#cmakedefine BOOST_ASIO_USE_CI
 #undef CURVE25519_SMALL
 #cmakedefine CURVE25519_SMALL
 #undef CURVE448_SMALL
 #cmakedefine CURVE448_SMALL
 #undef DEBUG
 #cmakedefine DEBUG
-#undef DEBUG_WOLFSSL
-#cmakedefine DEBUG_WOLFSSL
+#undef DEBUG_CI
+#cmakedefine DEBUG_CI
 #undef ECC_SHAMIR
 #cmakedefine ECC_SHAMIR
 #undef ECC_TIMING_RESISTANT
@@ -210,8 +210,8 @@ extern "C" {
 #cmakedefine NO_SESSION_CACHE_REF
 #undef NO_SHA
 #cmakedefine NO_SHA
-#undef NO_WOLFSSL_MEMORY
-#cmakedefine NO_WOLFSSL_MEMORY
+#undef NO_CI_MEMORY
+#cmakedefine NO_CI_MEMORY
 #undef OPENSSL_ALL
 #cmakedefine OPENSSL_ALL
 #undef OPENSSL_EXTRA
@@ -252,127 +252,127 @@ extern "C" {
 #cmakedefine WC_RSA_PSS
 #undef WOLF_CRYPTO_CB
 #cmakedefine WOLF_CRYPTO_CB
-#undef WOLFSSL_AARCH64_BUILD
-#cmakedefine WOLFSSL_AARCH64_BUILD
-#undef WOLFSSL_AES_CFB
-#cmakedefine WOLFSSL_AES_CFB
-#undef WOLFSSL_AES_COUNTER
-#cmakedefine WOLFSSL_AES_COUNTER
-#undef WOLFSSL_AES_DIRECT
-#cmakedefine WOLFSSL_AES_DIRECT
-#undef WOLFSSL_AES_OFB
-#cmakedefine WOLFSSL_AES_OFB
-#undef WOLFSSL_AES_SIV
-#cmakedefine WOLFSSL_AES_SIV
-#undef WOLFSSL_ALT_CERT_CHAINS
-#cmakedefine WOLFSSL_ALT_CERT_CHAINS
-#undef WOLFSSL_APPLE_NATIVE_CERT_VALIDATION
-#cmakedefine WOLFSSL_APPLE_NATIVE_CERT_VALIDATION
-#undef WOLFSSL_ASIO
-#cmakedefine WOLFSSL_ASIO
-#undef WOLFSSL_BASE64_ENCODE
-#cmakedefine WOLFSSL_BASE64_ENCODE
-#undef WOLFSSL_CAAM
-#cmakedefine WOLFSSL_CAAM
-#undef WOLFSSL_CERT_EXT
-#cmakedefine WOLFSSL_CERT_EXT
-#undef WOLFSSL_CERT_GEN
-#cmakedefine WOLFSSL_CERT_GEN
-#undef WOLFSSL_CERT_GEN_CACHE
-#cmakedefine WOLFSSL_CERT_GEN_CACHE
-#undef WOLFSSL_CERT_NAME_ALL
-#cmakedefine WOLFSSL_CERT_NAME_ALL
-#undef WOLFSSL_CERT_REQ
-#cmakedefine WOLFSSL_CERT_REQ
-#undef WOLFSSL_CMAC
-#cmakedefine WOLFSSL_CMAC
-#undef WOLFSSL_DES_ECB
-#cmakedefine WOLFSSL_DES_ECB
-#undef WOLFSSL_DH_CONST
-#cmakedefine WOLFSSL_DH_CONST
-#undef WOLFSSL_DTLS
-#cmakedefine WOLFSSL_DTLS
-#undef WOLFSSL_DTLS_CID
-#cmakedefine WOLFSSL_DTLS_CID
-#undef WOLFSSL_DTLS13
-#cmakedefine WOLFSSL_DTLS13
-#undef WOLFSSL_EITHER_SIDE
-#cmakedefine WOLFSSL_EITHER_SIDE
-#undef WOLFSSL_ENCRYPTED_KEYS
-#cmakedefine WOLFSSL_ENCRYPTED_KEYS
-#undef WOLFSSL_ERROR_CODE_OPENSSL
-#cmakedefine WOLFSSL_ERROR_CODE_OPENSSL
-#undef WOLFSSL_IP_ALT_NAME
-#cmakedefine WOLFSSL_IP_ALT_NAME
-#undef WOLFSSL_KEY_GEN
-#cmakedefine WOLFSSL_KEY_GEN
-#undef WOLFSSL_NO_ASM
-#cmakedefine WOLFSSL_NO_ASM
-#undef WOLFSSL_NO_SHAKE128
-#cmakedefine WOLFSSL_NO_SHAKE128
-#undef WOLFSSL_NO_SHAKE256
-#cmakedefine WOLFSSL_NO_SHAKE256
-#undef WOLFSSL_NO_TLS12
-#cmakedefine WOLFSSL_NO_TLS12
-#undef WOLFSSL_POST_HANDSHAKE_AUTH
-#cmakedefine WOLFSSL_POST_HANDSHAKE_AUTH
-#undef WOLFSSL_PSS_LONG_SALT
-#cmakedefine WOLFSSL_PSS_LONG_SALT
-#undef WOLFSSL_PUBLIC_MP
-#cmakedefine WOLFSSL_PUBLIC_MP
-#undef WOLFSSL_QUIC
-#cmakedefine WOLFSSL_QUIC
-#undef WOLFSSL_SEND_HRR_COOKIE
-#cmakedefine WOLFSSL_SEND_HRR_COOKIE
-#undef WOLFSSL_SHA224
-#cmakedefine WOLFSSL_SHA224
-#undef WOLFSSL_SHA3
-#cmakedefine WOLFSSL_SHA3
-#undef WOLFSSL_SHA3_SMALL
-#cmakedefine WOLFSSL_SHA3_SMALL
-#undef WOLFSSL_SHA384
-#cmakedefine WOLFSSL_SHA384
-#undef WOLFSSL_SHA512
-#cmakedefine WOLFSSL_SHA512
-#undef WOLFSSL_SHAKE128
-#cmakedefine WOLFSSL_SHAKE128
-#undef WOLFSSL_SHAKE256
-#cmakedefine WOLFSSL_SHAKE256
-#undef WOLFSSL_SRTP
-#cmakedefine WOLFSSL_SRTP
-#undef WOLFSSL_SYS_CA_CERTS
-#cmakedefine WOLFSSL_SYS_CA_CERTS
-#undef WOLFSSL_TICKET_HAVE_ID
-#cmakedefine WOLFSSL_TICKET_HAVE_ID
-#undef WOLFSSL_TICKET_NONCE_MALLOC
-#cmakedefine WOLFSSL_TICKET_NONCE_MALLOC
-#undef WOLFSSL_TLS13
-#cmakedefine WOLFSSL_TLS13
-#undef WOLFSSL_USE_ALIGN
-#cmakedefine WOLFSSL_USE_ALIGN
-#undef WOLFSSL_USER_SETTINGS_ASM
-#cmakedefine WOLFSSL_USER_SETTINGS_ASM
-#undef WOLFSSL_W64_WRAPPER
-#cmakedefine WOLFSSL_W64_WRAPPER
-#undef WOLFSSL_WOLFSSH
-#cmakedefine WOLFSSL_WOLFSSH
-#undef WOLFSSL_X86_64_BUILD
-#cmakedefine WOLFSSL_X86_64_BUILD
+#undef CI_AARCH64_BUILD
+#cmakedefine CI_AARCH64_BUILD
+#undef CI_AES_CFB
+#cmakedefine CI_AES_CFB
+#undef CI_AES_COUNTER
+#cmakedefine CI_AES_COUNTER
+#undef CI_AES_DIRECT
+#cmakedefine CI_AES_DIRECT
+#undef CI_AES_OFB
+#cmakedefine CI_AES_OFB
+#undef CI_AES_SIV
+#cmakedefine CI_AES_SIV
+#undef CI_ALT_CERT_CHAINS
+#cmakedefine CI_ALT_CERT_CHAINS
+#undef CI_APPLE_NATIVE_CERT_VALIDATION
+#cmakedefine CI_APPLE_NATIVE_CERT_VALIDATION
+#undef CI_ASIO
+#cmakedefine CI_ASIO
+#undef CI_BASE64_ENCODE
+#cmakedefine CI_BASE64_ENCODE
+#undef CI_CAAM
+#cmakedefine CI_CAAM
+#undef CI_CERT_EXT
+#cmakedefine CI_CERT_EXT
+#undef CI_CERT_GEN
+#cmakedefine CI_CERT_GEN
+#undef CI_CERT_GEN_CACHE
+#cmakedefine CI_CERT_GEN_CACHE
+#undef CI_CERT_NAME_ALL
+#cmakedefine CI_CERT_NAME_ALL
+#undef CI_CERT_REQ
+#cmakedefine CI_CERT_REQ
+#undef CI_CMAC
+#cmakedefine CI_CMAC
+#undef CI_DES_ECB
+#cmakedefine CI_DES_ECB
+#undef CI_DH_CONST
+#cmakedefine CI_DH_CONST
+#undef CI_DTLS
+#cmakedefine CI_DTLS
+#undef CI_DTLS_CID
+#cmakedefine CI_DTLS_CID
+#undef CI_DTLS13
+#cmakedefine CI_DTLS13
+#undef CI_EITHER_SIDE
+#cmakedefine CI_EITHER_SIDE
+#undef CI_ENCRYPTED_KEYS
+#cmakedefine CI_ENCRYPTED_KEYS
+#undef CI_ERROR_CODE_OPENSSL
+#cmakedefine CI_ERROR_CODE_OPENSSL
+#undef CI_IP_ALT_NAME
+#cmakedefine CI_IP_ALT_NAME
+#undef CI_KEY_GEN
+#cmakedefine CI_KEY_GEN
+#undef CI_NO_ASM
+#cmakedefine CI_NO_ASM
+#undef CI_NO_SHAKE128
+#cmakedefine CI_NO_SHAKE128
+#undef CI_NO_SHAKE256
+#cmakedefine CI_NO_SHAKE256
+#undef CI_NO_TLS12
+#cmakedefine CI_NO_TLS12
+#undef CI_POST_HANDSHAKE_AUTH
+#cmakedefine CI_POST_HANDSHAKE_AUTH
+#undef CI_PSS_LONG_SALT
+#cmakedefine CI_PSS_LONG_SALT
+#undef CI_PUBLIC_MP
+#cmakedefine CI_PUBLIC_MP
+#undef CI_QUIC
+#cmakedefine CI_QUIC
+#undef CI_SEND_HRR_COOKIE
+#cmakedefine CI_SEND_HRR_COOKIE
+#undef CI_SHA224
+#cmakedefine CI_SHA224
+#undef CI_SHA3
+#cmakedefine CI_SHA3
+#undef CI_SHA3_SMALL
+#cmakedefine CI_SHA3_SMALL
+#undef CI_SHA384
+#cmakedefine CI_SHA384
+#undef CI_SHA512
+#cmakedefine CI_SHA512
+#undef CI_SHAKE128
+#cmakedefine CI_SHAKE128
+#undef CI_SHAKE256
+#cmakedefine CI_SHAKE256
+#undef CI_SRTP
+#cmakedefine CI_SRTP
+#undef CI_SYS_CA_CERTS
+#cmakedefine CI_SYS_CA_CERTS
+#undef CI_TICKET_HAVE_ID
+#cmakedefine CI_TICKET_HAVE_ID
+#undef CI_TICKET_NONCE_MALLOC
+#cmakedefine CI_TICKET_NONCE_MALLOC
+#undef CI_TLS13
+#cmakedefine CI_TLS13
+#undef CI_USE_ALIGN
+#cmakedefine CI_USE_ALIGN
+#undef CI_USER_SETTINGS_ASM
+#cmakedefine CI_USER_SETTINGS_ASM
+#undef CI_W64_WRAPPER
+#cmakedefine CI_W64_WRAPPER
+#undef CI_WOLFSSH
+#cmakedefine CI_WOLFSSH
+#undef CI_X86_64_BUILD
+#cmakedefine CI_X86_64_BUILD
 #undef NO_DES3_TLS_SUITES
 #cmakedefine NO_DES3_TLS_SUITES
-#undef WOLFSSL_EXPERIMENTAL_SETTINGS
-#cmakedefine WOLFSSL_EXPERIMENTAL_SETTINGS
-#undef WOLFSSL_HAVE_KYBER
-#cmakedefine WOLFSSL_HAVE_KYBER
-#undef WOLFSSL_WC_KYBER
-#cmakedefine WOLFSSL_WC_KYBER
-#undef NO_WOLFSSL_STUB
-#cmakedefine NO_WOLFSSL_STUB
+#undef CI_EXPERIMENTAL_SETTINGS
+#cmakedefine CI_EXPERIMENTAL_SETTINGS
+#undef CI_HAVE_KYBER
+#cmakedefine CI_HAVE_KYBER
+#undef CI_WC_KYBER
+#cmakedefine CI_WC_KYBER
+#undef NO_CI_STUB
+#cmakedefine NO_CI_STUB
 
 #ifdef __cplusplus
 }
 #endif
 
 
-#endif /* WOLFSSL_OPTIONS_H */
+#endif /* CI_OPTIONS_H */
 

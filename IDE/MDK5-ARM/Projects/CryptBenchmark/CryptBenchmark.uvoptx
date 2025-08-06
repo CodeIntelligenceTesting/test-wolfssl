@@ -22,7 +22,7 @@
   </DaveTm>
 
   <Target>
-    <TargetName>wolfSSL-Benchmark</TargetName>
+    <TargetName>cI-Benchmark</TargetName>
     <ToolsetNumber>0x4</ToolsetNumber>
     <ToolsetName>ARM-ADS</ToolsetName>
     <TargetOption>
@@ -329,7 +329,7 @@
   </Group>
 
   <Group>
-    <GroupName>::wolfSSL</GroupName>
+    <GroupName>::cI</GroupName>
     <tvExp>1</tvExp>
     <tvExpOptDlg>0</tvExpOptDlg>
     <cbSel>0</cbSel>

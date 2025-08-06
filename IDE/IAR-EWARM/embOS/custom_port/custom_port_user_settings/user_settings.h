@@ -1,8 +1,8 @@
 #ifndef _EMBOS_USER_SETTINGS_H_
 #define _EMBOS_USER_SETTINGS_H_
 
-    #undef WOLFSSL_EMBOS
-    #define WOLFSSL_EMBOS
+    #undef CI_EMBOS
+    #define CI_EMBOS
 
     #undef WOLFCRYPT_ONLY
     #define WOLFCRYPT_ONLY
@@ -40,11 +40,11 @@
     #undef TFM_TIMING_RESISTANT
     #define TFM_TIMING_RESISTANT
 
-    #undef WOLFSSL_SHA512
-    #define WOLFSSL_SHA512
+    #undef CI_SHA512
+    #define CI_SHA512
 
-    #undef WOLFSSL_SHA384
-    #define WOLFSSL_SHA384
+    #undef CI_SHA384
+    #define CI_SHA384
 
     #undef HAVE_AESGCM
     #define HAVE_AESGCM
@@ -55,10 +55,10 @@
     #undef BENCH_EMBEDDED
     #define BENCH_EMBEDDED
 
-    #undef WOLFSSL_SMALL_STACK
-    #define WOLFSSL_SMALL_STACK
+    #undef CI_SMALL_STACK
+    #define CI_SMALL_STACK
 
-    #undef USE_WOLFSSL_MEMORY
-    #define USE_WOLFSSL_MEMORY
+    #undef USE_CI_MEMORY
+    #define USE_CI_MEMORY
 
 #endif /* _EMBOS_USER_SETTINGS_H_ */

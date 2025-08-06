@@ -1,15 +1,15 @@
 /* crypto.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,28 +24,28 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/port/autosar/Csm.h>
-#include <wolfssl/wolfcrypt/port/autosar/Crypto.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/port/autosar/Csm.h>
+#include <ci/wolfcrypt/port/autosar/Crypto.h>
 
-#ifdef WOLFSSL_AUTOSAR
-#ifndef NO_WOLFSSL_AUTOSAR_CRYPTO
+#ifdef CI_AUTOSAR
+#ifndef NO_CI_AUTOSAR_CRYPTO
 
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/aes.h>
-#include <wolfssl/wolfcrypt/random.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/aes.h>
+#include <ci/wolfcrypt/random.h>
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
 /* Low level crypto (software based driver) where wolfCrypt gets called */
-Std_ReturnType wolfSSL_Crypto_CBC(Crypto_JobType* job);
-Std_ReturnType wolfSSL_Crypto(Crypto_JobType* job);
-Std_ReturnType wolfSSL_Crypto_RNG(Crypto_JobType* job);
+Std_ReturnType cI_Crypto_CBC(Crypto_JobType* job);
+Std_ReturnType cI_Crypto(Crypto_JobType* job);
+Std_ReturnType cI_Crypto_RNG(Crypto_JobType* job);
 
 
 #ifndef MAX_KEYSTORE
@@ -55,13 +55,13 @@ Std_ReturnType wolfSSL_Crypto_RNG(Crypto_JobType* job);
     #define MAX_JOBS 10
 #endif
 
-static wolfSSL_Mutex crypto_mutex;
+static cI_Mutex crypto_mutex;
 struct Keys {
     uint32 keyLen;
     uint32 eId;
 
     /* raw key */
-    uint8 key[AES_MAX_KEY_SIZE/WOLFSSL_BIT_SIZE];
+    uint8 key[AES_MAX_KEY_SIZE/CI_BIT_SIZE];
 } Keys;
 
 
@@ -83,19 +83,19 @@ static int GetKey(Crypto_JobType* job, uint32 eId, uint8 **key, uint32 *keySz)
     int i, ret = 0;
 
     if (key == NULL || keySz == NULL || *key != NULL) {
-        WOLFSSL_MSG("Bad parameter to GetKey");
+        CI_MSG("Bad parameter to GetKey");
         return -1;
     }
 
     if (wc_LockMutex(&crypto_mutex) != 0) {
-        WOLFSSL_MSG("Unable to lock crypto mutex");
+        CI_MSG("Unable to lock crypto mutex");
         return -1;
     }
 
 #ifdef REDIRECTION_CONFIG
     /* keys should be set... */
     if (job->jobRedirectionInfoRef == NULL) {
-        WOLFSSL_MSG("Issue with getting key redirection");
+        CI_MSG("Issue with getting key redirection");
         wc_UnLockMutex(&crypto_mutex);
         return -1;
     }
@@ -104,7 +104,7 @@ static int GetKey(Crypto_JobType* job, uint32 eId, uint8 **key, uint32 *keySz)
     switch (eid) {
         case job->jobRedirectionInfoRef->inputKeyElementId:
             if (job->jobRedirectionInfoRef->inputKeyId >= MAX_KEYSTORE) {
-                WOLFSSL_MSG("Bogus input key ID redirection (too large)");
+                CI_MSG("Bogus input key ID redirection (too large)");
                 ret = -1;
             }
             else {
@@ -115,7 +115,7 @@ static int GetKey(Crypto_JobType* job, uint32 eId, uint8 **key, uint32 *keySz)
             break;
         case job->jobRedirectionInfoRef->secondaryInputKeyElementId:
             if (job->jobRedirectionInfoRef->secondaryInputKeyId >= MAX_KEYSTORE) {
-                WOLFSSL_MSG("Bogus input key ID redirection (too large)");
+                CI_MSG("Bogus input key ID redirection (too large)");
                 ret = -1;
             }
             else {
@@ -126,7 +126,7 @@ static int GetKey(Crypto_JobType* job, uint32 eId, uint8 **key, uint32 *keySz)
             break;
         case job->jobRedirectionInfoRef->tertiaryInputKeyElementId:
             if (job->jobRedirectionInfoRef->tertiaryInputKeyId >= MAX_KEYSTORE) {
-                WOLFSSL_MSG("Bogus input key ID redirection (too large)");
+                CI_MSG("Bogus input key ID redirection (too large)");
                 ret = -1;
             }
             else {
@@ -136,7 +136,7 @@ static int GetKey(Crypto_JobType* job, uint32 eId, uint8 **key, uint32 *keySz)
             }
             break;
         default:
-            WOLFSSL_MSG("Unknown key element ID");
+            CI_MSG("Unknown key element ID");
             ret = -1;
             break;
     }
@@ -153,12 +153,12 @@ static int GetKey(Crypto_JobType* job, uint32 eId, uint8 **key, uint32 *keySz)
 #endif
 
     if (*key == NULL) {
-        WOLFSSL_MSG("Unable to find an available key");
+        CI_MSG("Unable to find an available key");
         ret = -1;
     }
 
     if (wc_UnLockMutex(&crypto_mutex) != 0) {
-        WOLFSSL_MSG("Unable to unlock crypto mutex");
+        CI_MSG("Unable to unlock crypto mutex");
         ret = -1;
     }
     return ret;
@@ -192,7 +192,7 @@ static Aes* NewAesStruct(Crypto_JobType* job)
             activeJobs[i].jobId = job->jobId;
             ret = wc_AesInit(&activeJobs[i].aes, NULL, INVALID_DEVID);
             if (ret != 0) {
-                WOLFSSL_MSG("Error initializing AES structure");
+                CI_MSG("Error initializing AES structure");
                 return NULL;
             }
             return &activeJobs[i].aes;
@@ -213,7 +213,7 @@ static void FreeAesStruct(Crypto_JobType* job) {
     }
 
     if (i >= MAX_JOBS) {
-        WOLFSSL_MSG("Error finding AES structure");
+        CI_MSG("Error finding AES structure");
     }
     else {
         wc_AesFree(&activeJobs[i].aes);
@@ -224,7 +224,7 @@ static void FreeAesStruct(Crypto_JobType* job) {
 
 
 /* returns E_OK on success */
-Std_ReturnType wolfSSL_Crypto_CBC(Crypto_JobType* job)
+Std_ReturnType cI_Crypto_CBC(Crypto_JobType* job)
 {
     Std_ReturnType ret = E_OK;
     int encrypt;
@@ -241,28 +241,28 @@ Std_ReturnType wolfSSL_Crypto_CBC(Crypto_JobType* job)
         uint32 ivSz  = 0;
 
         if (GetKey(job, CRYPTO_KE_CIPHER_KEY, &key, &keySz) != 0) {
-            WOLFSSL_MSG("Crypto error with getting a key");
+            CI_MSG("Crypto error with getting a key");
             return E_NOT_OK;
         }
 
         if (GetKey(job, CRYPTO_KE_CIPHER_IV, &iv, &ivSz) != 0) {
-            WOLFSSL_MSG("Crypto error with getting an IV");
+            CI_MSG("Crypto error with getting an IV");
             return E_NOT_OK;
         }
 
         if (iv != NULL && ivSz < AES_BLOCK_SIZE) {
-            WOLFSSL_MSG("Error IV is too small");
+            CI_MSG("Error IV is too small");
             return E_NOT_OK;
         }
 
         aes = NewAesStruct(job);
         if (aes == NULL) {
-            WOLFSSL_MSG("Unable to get AES structure for use");
+            CI_MSG("Unable to get AES structure for use");
             return E_NOT_OK;
         }
 
         if (wc_AesSetKey(aes, key, keySz, iv, encrypt) != 0) {
-            WOLFSSL_MSG("Crypto error setting up AES key");
+            CI_MSG("Crypto error setting up AES key");
             return E_NOT_OK;
         }
         ForceZero(key, keySz);
@@ -272,7 +272,7 @@ Std_ReturnType wolfSSL_Crypto_CBC(Crypto_JobType* job)
             != 0) {
         aes = GetAesStruct(job);
         if (aes == NULL) {
-            WOLFSSL_MSG("Error finding AES structure");
+            CI_MSG("Error finding AES structure");
             return E_NOT_OK;
         }
 
@@ -280,7 +280,7 @@ Std_ReturnType wolfSSL_Crypto_CBC(Crypto_JobType* job)
             if (wc_AesCbcEncrypt(aes, job->jobPrimitiveInputOutput.outputPtr,
                     job->jobPrimitiveInputOutput.inputPtr,
                     job->jobPrimitiveInputOutput.inputLength) != 0) {
-                WOLFSSL_MSG("AES-CBC encrypt error");
+                CI_MSG("AES-CBC encrypt error");
                 return E_NOT_OK;
             }
         }
@@ -288,7 +288,7 @@ Std_ReturnType wolfSSL_Crypto_CBC(Crypto_JobType* job)
             if (wc_AesCbcDecrypt(aes, job->jobPrimitiveInputOutput.outputPtr,
                     job->jobPrimitiveInputOutput.inputPtr,
                     job->jobPrimitiveInputOutput.inputLength) != 0) {
-                WOLFSSL_MSG("AES-CBC decrypt error");
+                CI_MSG("AES-CBC decrypt error");
                 return E_NOT_OK;
             }
         }
@@ -304,39 +304,39 @@ Std_ReturnType wolfSSL_Crypto_CBC(Crypto_JobType* job)
 
 
 /* returns E_OK on success and E_NOT_OK on failure */
-Std_ReturnType wolfSSL_Crypto(Crypto_JobType* job)
+Std_ReturnType cI_Crypto(Crypto_JobType* job)
 {
     Std_ReturnType ret = E_OK;
 
-    WOLFSSL_ENTER("wolfSSL_Crypto");
+    CI_ENTER("cI_Crypto");
 
     /* switch on encryption type */
     switch (job->jobPrimitiveInfo->primitiveInfo->algorithm.mode) {
         case CRYPTO_ALGOMODE_CBC:
-            ret = wolfSSL_Crypto_CBC(job);
+            ret = cI_Crypto_CBC(job);
             break;
 
         case CRYPTO_ALGOMODE_NOT_SET:
-            WOLFSSL_MSG("Encrypt algo mode not set!");
+            CI_MSG("Encrypt algo mode not set!");
             ret = E_NOT_OK;
             break;
 
         default:
-            WOLFSSL_MSG("Unsupported encryption mode");
+            CI_MSG("Unsupported encryption mode");
             ret = E_NOT_OK;
             break;
     }
 
-    WOLFSSL_LEAVE("wolfSSL_Crypto", ret);
+    CI_LEAVE("cI_Crypto", ret);
     return ret;
 }
 
 static WC_RNG rng;
-static wolfSSL_Mutex rngMutex;
+static cI_Mutex rngMutex;
 static volatile byte rngInit = 0;
 
 /* returns E_OK on success */
-Std_ReturnType wolfSSL_Crypto_RNG(Crypto_JobType* job)
+Std_ReturnType cI_Crypto_RNG(Crypto_JobType* job)
 {
     int ret;
 
@@ -344,31 +344,31 @@ Std_ReturnType wolfSSL_Crypto_RNG(Crypto_JobType* job)
     uint32 *outSz = job->jobPrimitiveInputOutput.outputLengthPtr;
 
     if (outSz == NULL || out == NULL) {
-        WOLFSSL_MSG("Bad parameter passed into wolfSSL_Crypto_RNG");
+        CI_MSG("Bad parameter passed into cI_Crypto_RNG");
         return E_NOT_OK;
     }
 
     if (rngInit == 1) {
         if (wc_LockMutex(&rngMutex) != 0) {
-            WOLFSSL_MSG("Error locking RNG mutex");
+            CI_MSG("Error locking RNG mutex");
             return E_NOT_OK;
         }
     }
 
     if (rngInit == 0) {
         if (wc_InitMutex(&rngMutex) != 0) {
-            WOLFSSL_MSG("Error initializing RNG mutex");
+            CI_MSG("Error initializing RNG mutex");
             return E_NOT_OK;
         }
 
         if (wc_LockMutex(&rngMutex) != 0) {
-            WOLFSSL_MSG("Error locking RNG mutex");
+            CI_MSG("Error locking RNG mutex");
             return E_NOT_OK;
         }
 
         ret = wc_InitRng_ex(&rng, NULL, 0);
         if (ret != 0) {
-            WOLFSSL_MSG("Error initializing RNG");
+            CI_MSG("Error initializing RNG");
             wc_UnLockMutex(&rngMutex);
             return E_NOT_OK;
         }
@@ -377,10 +377,10 @@ Std_ReturnType wolfSSL_Crypto_RNG(Crypto_JobType* job)
 
     ret = wc_RNG_GenerateBlock(&rng, out, *outSz);
     if (ret != 0) {
-        WOLFSSL_MSG("Unable to generate random values");
+        CI_MSG("Unable to generate random values");
         ret = wc_FreeRng(&rng);
         if (ret != 0) {
-            WOLFSSL_MSG("Error free'ing RNG");
+            CI_MSG("Error free'ing RNG");
         }
         rngInit = 0;
         wc_UnLockMutex(&rngMutex);
@@ -388,7 +388,7 @@ Std_ReturnType wolfSSL_Crypto_RNG(Crypto_JobType* job)
     }
 
     if (wc_UnLockMutex(&rngMutex) != 0) {
-        WOLFSSL_MSG("Error unlocking RNG mutex");
+        CI_MSG("Error unlocking RNG mutex");
         return E_NOT_OK;
     }
 
@@ -402,16 +402,16 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job)
     Std_ReturnType ret = E_OK;
     (void)objectId;
 
-    WOLFSSL_ENTER("Crypto_ProcessJob");
+    CI_ENTER("Crypto_ProcessJob");
     if (job == NULL) {
-        WOLFSSL_MSG("Bad parameter passed to Crypto_ProcessJob");
+        CI_MSG("Bad parameter passed to Crypto_ProcessJob");
         ret = E_NOT_OK;
     }
 
     /* only handle synchronous jobs */
     if (ret == E_OK &&
             job->jobPrimitiveInfo->processingType != CRYPTO_PROCESSING_SYNC) {
-        WOLFSSL_MSG("Crypto only supporting synchronous jobs");
+        CI_MSG("Crypto only supporting synchronous jobs");
         ret = E_NOT_OK;
     }
 
@@ -419,26 +419,26 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job)
         job->jobState = CRYPTO_JOBSTATE_ACTIVE;
         switch (job->jobPrimitiveInfo->primitiveInfo->service) {
             case CRYPTO_ENCRYPT:
-                ret = wolfSSL_Crypto(job);
+                ret = cI_Crypto(job);
                 break;
 
             case CRYPTO_DECRYPT:
-                ret = wolfSSL_Crypto(job);
+                ret = cI_Crypto(job);
                 break;
 
             case CRYPTO_RANDOMGENERATE:
-                ret = wolfSSL_Crypto_RNG(job);
+                ret = cI_Crypto_RNG(job);
                 break;
 
             default:
-                WOLFSSL_MSG("Unsupported Crypto service");
+                CI_MSG("Unsupported Crypto service");
                 ret = E_NOT_OK;
                 break;
         }
         job->jobState = CRYPTO_JOBSTATE_IDLE;
     }
 
-    WOLFSSL_LEAVE("Crypto_ProcessJob", ret);
+    CI_LEAVE("Crypto_ProcessJob", ret);
     return ret;
 }
 
@@ -447,7 +447,7 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job)
 void Crypto_Init(const Crypto_ConfigType* config)
 {
     if (wc_InitMutex(&crypto_mutex) != 0) {
-        WOLFSSL_MSG("Issues setting up crypto mutex");
+        CI_MSG("Issues setting up crypto mutex");
     }
     XMEMSET(&keyStore, 0, MAX_KEYSTORE * sizeof(Keys));
     XMEMSET(&activeJobs, 0, MAX_JOBS * sizeof(Jobs));
@@ -462,12 +462,12 @@ Std_ReturnType Crypto_KeyElementSet(uint32 keyId, uint32 eId, const uint8* key,
     Std_ReturnType ret = E_OK;
 
     if (key == NULL || keySz == 0 || keyId >= MAX_KEYSTORE) {
-        WOLFSSL_MSG("Bad argument to Crypto_KeyElementSet");
+        CI_MSG("Bad argument to Crypto_KeyElementSet");
         ret = E_NOT_OK;
     }
 
     if (ret == E_OK && wc_LockMutex(&crypto_mutex) != 0) {
-        WOLFSSL_MSG("Unable to lock crypto mutex");
+        CI_MSG("Unable to lock crypto mutex");
         ret = E_NOT_OK;
     }
 
@@ -476,20 +476,20 @@ Std_ReturnType Crypto_KeyElementSet(uint32 keyId, uint32 eId, const uint8* key,
             ret =  E_NOT_OK;
         }
         if (ret == E_OK) {
-            WOLFSSL_MSG("Setting new key");
+            CI_MSG("Setting new key");
             keyStore[keyId].eId   = eId;
             XMEMCPY(keyStore[keyId].key, key, keySz);
             keyStore[keyId].keyLen = keySz;
         }
 
         if (wc_UnLockMutex(&crypto_mutex) != 0) {
-            WOLFSSL_MSG("Unable to unlock crypto mutex");
+            CI_MSG("Unable to unlock crypto mutex");
             ret = E_NOT_OK;
         }
     }
 
     return ret;
 }
-#endif /* NO_WOLFSSL_AUTOSAR_CRYPTO */
-#endif /* WOLFSSL_AUTOSAR */
+#endif /* NO_CI_AUTOSAR_CRYPTO */
+#endif /* CI_AUTOSAR */
 

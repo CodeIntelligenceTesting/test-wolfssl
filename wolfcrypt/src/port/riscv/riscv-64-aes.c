@@ -1,15 +1,15 @@
 /* riscv-64-aes.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,24 +23,24 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/port/riscv/riscv-64-asm.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/port/riscv/riscv-64-asm.h>
+#include <ci/wolfcrypt/error-crypt.h>
 
 #if !defined(NO_AES)
 
-#include <wolfssl/wolfcrypt/aes.h>
+#include <ci/wolfcrypt/aes.h>
 
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/logging.h>
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
-#ifdef WOLFSSL_RISCV_ASM
+#ifdef CI_RISCV_ASM
 
 /* Copy a 16-byte value from in to out.
  *
@@ -56,16 +56,16 @@ static WC_INLINE void memcpy16(byte* out, const byte* in)
     out64[1] = in64[1];
 }
 
-#ifdef WOLFSSL_RISCV_BIT_MANIPULATION
+#ifdef CI_RISCV_BIT_MANIPULATION
 
 /* Reverse bits in each byte of 64-bit register. */
 #define BREV8(rd, rs)                                       \
     ASM_WORD(0b01101000011100000101000000010011 |           \
              (rs << 15) | (rd << 7))
 
-#endif /* WOLFSSL_RISCV_BIT_MANIPULATION */
+#endif /* CI_RISCV_BIT_MANIPULATION */
 
-#ifdef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifdef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
 
 /* Reverse bits in each byte of 128-bit vector register. */
 #define VBREV8(vd, vs2) \
@@ -105,7 +105,7 @@ static WC_INLINE void memcpy16(byte* out, const byte* in)
              (0b010 << 12) | (0b1010111 << 0) |     \
              (vs2 << 20) | (rd << 7))
 
-#if defined(WOLFSSL_RISCV_VECTOR_CRYPTO_ASM)
+#if defined(CI_RISCV_VECTOR_CRYPTO_ASM)
 
 /*
  * Vector crypto instruction implementation of base operations.
@@ -176,7 +176,7 @@ int wc_AesSetKey(Aes* aes, const byte* key, word32 keyLen, const byte* iv,
     if ((aes == NULL) || (key == NULL)) {
         ret = BAD_FUNC_ARG;
     }
-#ifdef WOLFSSL_AES_128
+#ifdef CI_AES_128
     else if ((keyLen == 16) && (dir == AES_ENCRYPTION)) {
         __asm__ __volatile__ (
             VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
@@ -234,7 +234,7 @@ int wc_AesSetKey(Aes* aes, const byte* key, word32 keyLen, const byte* iv,
     }
 #endif
 #endif
-#ifdef WOLFSSL_AES_192
+#ifdef CI_AES_192
 
 /* One round of computing key schedule for AES-192. */
 #define AES_192_ROUND(d, s, r)                          \
@@ -405,7 +405,7 @@ int wc_AesSetKey(Aes* aes, const byte* key, word32 keyLen, const byte* iv,
     }
 #endif
 #endif
-#ifdef WOLFSSL_AES_256
+#ifdef CI_AES_256
     else if ((keyLen == 32) && (dir == AES_ENCRYPTION)) {
         __asm__ __volatile__ (
             VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
@@ -510,8 +510,8 @@ int wc_AesSetKey(Aes* aes, const byte* key, word32 keyLen, const byte* iv,
     if (ret == 0) {
         /* Finish setting the AES object. */
         aes->keylen = keyLen;
-#if defined(WOLFSSL_AES_CFB) || defined(WOLFSSL_AES_COUNTER) || \
-    defined(WOLFSSL_AES_OFB)
+#if defined(CI_AES_CFB) || defined(CI_AES_COUNTER) || \
+    defined(CI_AES_OFB)
         aes->left = 0;
 #endif
     }
@@ -519,7 +519,7 @@ int wc_AesSetKey(Aes* aes, const byte* key, word32 keyLen, const byte* iv,
     return ret;
 }
 
-#if defined(WOLFSSL_AES_DIRECT) || defined(HAVE_AESGCM) || defined(HAVE_AESCCM)
+#if defined(CI_AES_DIRECT) || defined(HAVE_AESGCM) || defined(HAVE_AESCCM)
 /* Encrypt a block using AES.
  *
  * Uses Vector Cryptographic instructions.
@@ -599,7 +599,7 @@ static void wc_AesEncrypt(Aes* aes, const byte* in, byte* out)
 #endif
 
 #ifdef HAVE_AES_DECRYPT
-#ifdef WOLFSSL_AES_DIRECT
+#ifdef CI_AES_DIRECT
 /* Decrypt a block using AES.
  *
  * Uses Vector Cryptographic instructions.
@@ -676,7 +676,7 @@ static void wc_AesDecrypt(Aes* aes, const byte* in, byte* out)
         : "memory", "t0", "t1", "t2", "t4"
     );
 }
-#endif /* WOLFSSL_AES_DIRECT */
+#endif /* CI_AES_DIRECT */
 #endif /* HAVE_AES_DECRYPT */
 
 /* AES-CBC */
@@ -702,7 +702,7 @@ int wc_AesCbcEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
     if ((aes == NULL) || (out == NULL) || (in == NULL)) {
         ret = BAD_FUNC_ARG;
     }
-#ifdef WOLFSSL_AES_CBC_LENGTH_CHECKS
+#ifdef CI_AES_CBC_LENGTH_CHECKS
     /* Ensure a multiple of blocks is to be encrypted.  */
     if ((ret == 0) && (sz % AES_BLOCK_SIZE)) {
         ret = BAD_LENGTH_E;
@@ -711,7 +711,7 @@ int wc_AesCbcEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
 
     if ((ret == 0) && (sz > 0)) {
         switch (aes->rounds) {
-#ifdef WOLFSSL_AES_128
+#ifdef CI_AES_128
         case 10:
             __asm__ __volatile__ (
                 VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
@@ -766,7 +766,7 @@ int wc_AesCbcEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
             );
             break;
 #endif
-#ifdef WOLFSSL_AES_192
+#ifdef CI_AES_192
         case 12:
             __asm__ __volatile__ (
                 VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
@@ -823,7 +823,7 @@ int wc_AesCbcEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
             );
             break;
 #endif
-#ifdef WOLFSSL_AES_256
+#ifdef CI_AES_256
         case 14:
             __asm__ __volatile__ (
                 VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
@@ -916,7 +916,7 @@ int wc_AesCbcDecrypt(Aes* aes, byte* out, const byte* in, word32 sz)
     }
     /* Ensure a multiple of blocks is being decrypted.  */
     if ((ret == 0) && (sz % AES_BLOCK_SIZE)) {
-#ifdef WOLFSSL_AES_CBC_LENGTH_CHECKS
+#ifdef CI_AES_CBC_LENGTH_CHECKS
         ret = BAD_LENGTH_E;
 #else
         ret = BAD_FUNC_ARG;
@@ -925,7 +925,7 @@ int wc_AesCbcDecrypt(Aes* aes, byte* out, const byte* in, word32 sz)
 
     if ((ret == 0) && (sz > 0)) {
         switch (aes->rounds) {
-#ifdef WOLFSSL_AES_128
+#ifdef CI_AES_128
         case 10:
             __asm__ __volatile__ (
                 VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
@@ -981,7 +981,7 @@ int wc_AesCbcDecrypt(Aes* aes, byte* out, const byte* in, word32 sz)
             );
             break;
 #endif
-#ifdef WOLFSSL_AES_192
+#ifdef CI_AES_192
         case 12:
             __asm__ __volatile__ (
                 VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
@@ -1039,7 +1039,7 @@ int wc_AesCbcDecrypt(Aes* aes, byte* out, const byte* in, word32 sz)
             );
             break;
 #endif
-#ifdef WOLFSSL_AES_256
+#ifdef CI_AES_256
         case 14:
             __asm__ __volatile__ (
                 VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
@@ -1115,7 +1115,7 @@ int wc_AesCbcDecrypt(Aes* aes, byte* out, const byte* in, word32 sz)
 #endif /* HAVE_AES_CBC */
 
 /* AES-CTR */
-#ifdef WOLFSSL_AES_COUNTER
+#ifdef CI_AES_COUNTER
 /* Encrypt blocks using AES-CTR.
  *
  * Uses Vector Cryptographic instructions.
@@ -1129,7 +1129,7 @@ static void wc_aes_ctr_encrypt_asm(Aes* aes, byte* out, const byte* in,
     word32 blocks)
 {
     switch(aes->rounds) {
-#ifdef WOLFSSL_AES_128
+#ifdef CI_AES_128
     case 10:
         __asm__ __volatile__ (
             VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
@@ -1196,7 +1196,7 @@ static void wc_aes_ctr_encrypt_asm(Aes* aes, byte* out, const byte* in,
         );
         break;
 #endif
-#ifdef WOLFSSL_AES_192
+#ifdef CI_AES_192
     case 12:
         __asm__ __volatile__ (
             VSETIVLI(REG_X0, 4, 0, 0, 0b010, 0b000)
@@ -1265,7 +1265,7 @@ static void wc_aes_ctr_encrypt_asm(Aes* aes, byte* out, const byte* in,
         );
         break;
 #endif
-#ifdef WOLFSSL_AES_256
+#ifdef CI_AES_256
     case 14:
         __asm__ __volatile__ (
             VSETIVLI(REG_X0, 4, 0, 0, 0b010, 0b000)
@@ -1368,18 +1368,18 @@ int wc_AesCtrEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
     if (ret == 0) {
         /* Check key size is supported. */
         switch (aes->rounds) {
-        #ifdef WOLFSSL_AES_128
+        #ifdef CI_AES_128
             case 10: /* AES 128 BLOCK */
-        #endif /* WOLFSSL_AES_128 */
-        #ifdef WOLFSSL_AES_192
+        #endif /* CI_AES_128 */
+        #ifdef CI_AES_192
             case 12: /* AES 192 BLOCK */
-        #endif /* WOLFSSL_AES_192 */
-        #ifdef WOLFSSL_AES_256
+        #endif /* CI_AES_192 */
+        #ifdef CI_AES_256
             case 14: /* AES 256 BLOCK */
-        #endif /* WOLFSSL_AES_256 */
+        #endif /* CI_AES_256 */
                 break;
             default:
-                WOLFSSL_MSG("Bad AES-CTR round value");
+                CI_MSG("Bad AES-CTR round value");
                 ret = BAD_FUNC_ARG;
         }
     }
@@ -1431,9 +1431,9 @@ int wc_AesCtrEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
 /* Don't need generic implementation. */
 #define HAVE_AES_COUNTER_ENC
 
-#endif /* WOLFSSL_AES_COUNTER */
+#endif /* CI_AES_COUNTER */
 
-#elif defined(WOLFSSL_RISCV_SCALAR_CRYPTO_ASM)
+#elif defined(CI_RISCV_SCALAR_CRYPTO_ASM)
 
 /*
  * Scalar crypto instruction implementation of base operations.
@@ -1614,7 +1614,7 @@ int wc_AesSetKey(Aes* aes, const byte* key, word32 keyLen, const byte* iv,
     if ((aes == NULL) || (key == NULL)) {
         ret = BAD_FUNC_ARG;
     }
-#ifdef WOLFSSL_AES_128
+#ifdef CI_AES_128
     else if ((keyLen == 16) && (dir == AES_ENCRYPTION)) {
         __asm__ __volatile__ (
             "ld        t0, 0(%[key])\n\t"
@@ -1666,7 +1666,7 @@ int wc_AesSetKey(Aes* aes, const byte* key, word32 keyLen, const byte* iv,
     }
 #endif
 #endif
-#ifdef WOLFSSL_AES_192
+#ifdef CI_AES_192
     else if ((keyLen == 24) && (dir == AES_ENCRYPTION)) {
         __asm__ __volatile__ (
             "ld        t0,  0(%[key])\n\t"
@@ -1719,7 +1719,7 @@ int wc_AesSetKey(Aes* aes, const byte* key, word32 keyLen, const byte* iv,
     }
 #endif
 #endif
-#ifdef WOLFSSL_AES_256
+#ifdef CI_AES_256
     else if ((keyLen == 32) && (dir == AES_ENCRYPTION)) {
         __asm__ __volatile__ (
             "ld        t0,  0(%[key])\n\t"
@@ -1782,8 +1782,8 @@ int wc_AesSetKey(Aes* aes, const byte* key, word32 keyLen, const byte* iv,
     if (ret == 0) {
         /* Finish setting the AES object. */
         aes->keylen = keyLen;
-#if defined(WOLFSSL_AES_CFB) || defined(WOLFSSL_AES_COUNTER) || \
-    defined(WOLFSSL_AES_OFB)
+#if defined(CI_AES_CFB) || defined(CI_AES_COUNTER) || \
+    defined(CI_AES_OFB)
         aes->left = 0;
 #endif
     }
@@ -1864,7 +1864,7 @@ int wc_AesSetKey(Aes* aes, const byte* key, word32 keyLen, const byte* iv,
     "xor         t2, t2, a3\n\t"                    \
     "xor         t3, t3, a4\n\t"                    \
 
-#if defined(WOLFSSL_AES_DIRECT) || defined(HAVE_AES_CBC) || \
+#if defined(CI_AES_DIRECT) || defined(HAVE_AES_CBC) || \
     defined(HAVE_AESGCM) || defined(HAVE_AESCCM)
 /* Encrypt a block using AES.
  *
@@ -1912,7 +1912,7 @@ static void wc_AesEncrypt(Aes* aes, const byte* in, byte* out)
 #endif
 
 #ifdef HAVE_AES_DECRYPT
-#if defined(WOLFSSL_AES_DIRECT) || defined(HAVE_AES_CBC)
+#if defined(CI_AES_DIRECT) || defined(HAVE_AES_CBC)
 /* Decrypt a block using AES.
  *
  * @param [in]  aes  AES object.
@@ -2626,10 +2626,10 @@ static void AesSetKey_C(Aes* aes, const byte* key, word32 keySz, int dir)
 
     switch (keySz) {
 #if defined(AES_MAX_KEY_SIZE) && AES_MAX_KEY_SIZE >= 128 && \
-        defined(WOLFSSL_AES_128)
+        defined(CI_AES_128)
     case 16:
         __asm__ __volatile__ (
-#ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_BASE_BIT_MANIPULATION
             /* Load 4 32-bit words in reverse byte order. */
             LOAD_WORD_REV(t0, 0, %[key])
             LOAD_WORD_REV(t1, 4, %[key])
@@ -2675,10 +2675,10 @@ static void AesSetKey_C(Aes* aes, const byte* key, word32 keySz, int dir)
 #endif /* 128 */
 
 #if defined(AES_MAX_KEY_SIZE) && AES_MAX_KEY_SIZE >= 192 && \
-        defined(WOLFSSL_AES_192)
+        defined(CI_AES_192)
     case 24:
         __asm__ __volatile__ (
-#ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_BASE_BIT_MANIPULATION
             /* Load 6 32-bit words in reverse byte order. */
             LOAD_WORD_REV(t0, 0, %[key])
             LOAD_WORD_REV(t1, 4, %[key])
@@ -2737,10 +2737,10 @@ static void AesSetKey_C(Aes* aes, const byte* key, word32 keySz, int dir)
 #endif /* 192 */
 
 #if defined(AES_MAX_KEY_SIZE) && AES_MAX_KEY_SIZE >= 256 && \
-        defined(WOLFSSL_AES_256)
+        defined(CI_AES_256)
     case 32:
         __asm__ __volatile__ (
-#ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_BASE_BIT_MANIPULATION
             /* Load 8 32-bit words in reverse byte order. */
             LOAD_WORD_REV(t0, 0, %[key])
             LOAD_WORD_REV(t1, 4, %[key])
@@ -2966,15 +2966,15 @@ int wc_AesSetKey(Aes* aes, const byte* key, word32 keyLen, const byte* iv,
         /* Check key length is supported. */
         switch (keyLen) {
     #if defined(AES_MAX_KEY_SIZE) && (AES_MAX_KEY_SIZE >= 128) && \
-        defined(WOLFSSL_AES_128)
+        defined(CI_AES_128)
         case 16:
     #endif
     #if defined(AES_MAX_KEY_SIZE) && (AES_MAX_KEY_SIZE >= 192) && \
-        defined(WOLFSSL_AES_192)
+        defined(CI_AES_192)
         case 24:
     #endif
     #if defined(AES_MAX_KEY_SIZE) && (AES_MAX_KEY_SIZE >= 256) && \
-        defined(WOLFSSL_AES_256)
+        defined(CI_AES_256)
         case 32:
     #endif
             break;
@@ -2990,8 +2990,8 @@ int wc_AesSetKey(Aes* aes, const byte* key, word32 keyLen, const byte* iv,
 
     if (ret == 0) {
         /* Initialize fields. */
-    #if defined(WOLFSSL_AES_CFB) || defined(WOLFSSL_AES_COUNTER) || \
-        defined(WOLFSSL_AES_OFB)
+    #if defined(CI_AES_CFB) || defined(CI_AES_COUNTER) || \
+        defined(CI_AES_OFB)
         aes->left = 0;
     #endif
         aes->keylen = (int)keyLen;
@@ -3007,7 +3007,7 @@ int wc_AesSetKey(Aes* aes, const byte* key, word32 keyLen, const byte* iv,
     return ret;
 }
 
-#if defined(WOLFSSL_AES_DIRECT) || defined(HAVE_AES_CBC) || \
+#if defined(CI_AES_DIRECT) || defined(HAVE_AES_CBC) || \
     defined(HAVE_AESGCM) || defined(HAVE_AESCCM)
 /* Encrypt a block using AES.
  *
@@ -3206,7 +3206,7 @@ static void wc_AesEncrypt(Aes* aes, const byte* in, byte* out)
         "xor        a7, a7, t3\n\t"
 
     __asm__ __volatile__ (
-#ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_BASE_BIT_MANIPULATION
         /* Load 4 32-bit words in reverse byte order. */
         LOAD_WORD_REV(t0, 0, %[in])
         LOAD_WORD_REV(t1, 4, %[in])
@@ -3363,12 +3363,12 @@ static void wc_AesEncrypt(Aes* aes, const byte* in, byte* out)
         "xor        a7, a7, t3\n\t"
 
         /* Reverse byte in 32-bit words. */
-#ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_BASE_BIT_MANIPULATION
         STORE_WORD_REV(a4, 0, %[out])
         STORE_WORD_REV(a5, 4, %[out])
         STORE_WORD_REV(a6, 8, %[out])
         STORE_WORD_REV(a7, 12, %[out])
-#elif !defined(WOLFSSL_RISCV_BIT_MANIPULATION)
+#elif !defined(CI_RISCV_BIT_MANIPULATION)
         "slli        t0, a4, 32\n\t"
         "slli        t1, a5, 32\n\t"
         "slli        t2, a6, 32\n\t"
@@ -3400,9 +3400,9 @@ static void wc_AesEncrypt(Aes* aes, const byte* in, byte* out)
           "t5", "t6", "s1", "s2"
     );
 }
-#endif /* WOLFSSL_AES_DIRECT || HAVE_AES_CBC || HAVE_AESGCM || HAVE_AESCCM */
+#endif /* CI_AES_DIRECT || HAVE_AES_CBC || HAVE_AESGCM || HAVE_AESCCM */
 
-#if defined(WOLFSSL_AES_DIRECT) || defined(HAVE_AES_CBC)
+#if defined(CI_AES_DIRECT) || defined(HAVE_AES_CBC)
 #ifdef HAVE_AES_DECRYPT
 /* AES byte decryption table. */
 static const FLASH_QUALIFIER byte Td4[256] =
@@ -3638,7 +3638,7 @@ static void wc_AesDecrypt(Aes* aes, const byte* in, byte* out)
         "xor        a7, a7, t3\n\t"
 
     __asm__ __volatile__ (
-#ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_BASE_BIT_MANIPULATION
         /* Load 4 32-bit words in reverse byte order. */
         LOAD_WORD_REV(t0, 0, %[in])
         LOAD_WORD_REV(t1, 4, %[in])
@@ -3780,12 +3780,12 @@ static void wc_AesDecrypt(Aes* aes, const byte* in, byte* out)
         "xor        a7, a7, t3\n\t"
 
         /* Reverse byte in 32-bit words. */
-#ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_BASE_BIT_MANIPULATION
         STORE_WORD_REV(a4, 0, %[out])
         STORE_WORD_REV(a5, 4, %[out])
         STORE_WORD_REV(a6, 8, %[out])
         STORE_WORD_REV(a7, 12, %[out])
-#elif !defined(WOLFSSL_RISCV_BIT_MANIPULATION)
+#elif !defined(CI_RISCV_BIT_MANIPULATION)
         "slli        t0, a4, 32\n\t"
         "slli        t1, a5, 32\n\t"
         "slli        t2, a6, 32\n\t"
@@ -3818,14 +3818,14 @@ static void wc_AesDecrypt(Aes* aes, const byte* in, byte* out)
     );
 }
 #endif /* HAVE_AES_DECRYPT */
-#endif /* WOLFSSL_AES_DIRECT || HAVE_AES_CBC */
+#endif /* CI_AES_DIRECT || HAVE_AES_CBC */
 
-#endif /* WOLFSSL_RISCV_SCALAR_CRYPTO_ASM */
+#endif /* CI_RISCV_SCALAR_CRYPTO_ASM */
 
 /* AES-CBC */
 #if (defined(HAVE_AES_CBC) && !defined(HAVE_AES_CBC_ENC_DEC)) || \
-    (defined(WOLFSSL_AES_COUNTER) && !defined(HAVE_AES_COUNTER_ENC)) || \
-    (defined(HAVE_AESGCM) && !defined(WOLFSSL_RISCV_VECTOR_GCM)) || \
+    (defined(CI_AES_COUNTER) && !defined(HAVE_AES_COUNTER_ENC)) || \
+    (defined(HAVE_AESGCM) && !defined(CI_RISCV_VECTOR_GCM)) || \
     defined(HAVE_AESCCM)
 /* XOR two 16-byte values, out and in, into out.
  *
@@ -3843,8 +3843,8 @@ static WC_INLINE void xorbuf16(byte* out, const byte* in)
 #endif
 
 #if (defined(HAVE_AES_CBC) && !defined(HAVE_AES_CBC_ENC_DEC)) || \
-    (defined(HAVE_AESGCM) && (!defined(WOLFSSL_RISCV_VECTOR_CRYPTO_ASM) || \
-     !defined(WOLFSSL_RISCV_VECTOR_GCM)))
+    (defined(HAVE_AESGCM) && (!defined(CI_RISCV_VECTOR_CRYPTO_ASM) || \
+     !defined(CI_RISCV_VECTOR_GCM)))
 /* XOR two 16-byte values into out.
  *
  * @param [out] out  16-byte value.
@@ -3884,7 +3884,7 @@ int wc_AesCbcEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
     if ((aes == NULL) || (out == NULL) || (in == NULL)) {
         ret = BAD_FUNC_ARG;
     }
-#ifdef WOLFSSL_AES_CBC_LENGTH_CHECKS
+#ifdef CI_AES_CBC_LENGTH_CHECKS
     /* Ensure a multiple of blocks is to be encrypted.  */
     if ((ret == 0) && (sz % AES_BLOCK_SIZE)) {
         ret = BAD_LENGTH_E;
@@ -3954,7 +3954,7 @@ int wc_AesCbcDecrypt(Aes* aes, byte* out, const byte* in, word32 sz)
     }
     /* Ensure a multiple of blocks is being decrypted.  */
     if ((ret == 0) && (sz % AES_BLOCK_SIZE)) {
-#ifdef WOLFSSL_AES_CBC_LENGTH_CHECKS
+#ifdef CI_AES_CBC_LENGTH_CHECKS
         ret = BAD_LENGTH_E;
 #else
         ret = BAD_FUNC_ARG;
@@ -4083,7 +4083,7 @@ int wc_AesEcbDecrypt(Aes* aes, byte* out, const byte* in, word32 sz)
 #endif /* HAVE_AES_ECB */
 
 /* AES-CTR */
-#if defined(WOLFSSL_AES_COUNTER) && !defined(HAVE_AES_COUNTER_ENC)
+#if defined(CI_AES_COUNTER) && !defined(HAVE_AES_COUNTER_ENC)
 /* Increment AES counter.
  *
  * Big-endian byte ordering.
@@ -4128,18 +4128,18 @@ int wc_AesCtrEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
     if (ret == 0) {
         /* Check key size is supported. */
         switch(aes->rounds) {
-        #ifdef WOLFSSL_AES_128
+        #ifdef CI_AES_128
             case 10: /* AES 128 BLOCK */
-        #endif /* WOLFSSL_AES_128 */
-        #ifdef WOLFSSL_AES_192
+        #endif /* CI_AES_128 */
+        #ifdef CI_AES_192
             case 12: /* AES 192 BLOCK */
-        #endif /* WOLFSSL_AES_192 */
-        #ifdef WOLFSSL_AES_256
+        #endif /* CI_AES_192 */
+        #ifdef CI_AES_256
             case 14: /* AES 256 BLOCK */
-        #endif /* WOLFSSL_AES_256 */
+        #endif /* CI_AES_256 */
                 break;
             default:
-                WOLFSSL_MSG("Bad AES-CTR round value");
+                CI_MSG("Bad AES-CTR round value");
                 ret = BAD_FUNC_ARG;
         }
     }
@@ -4186,9 +4186,9 @@ int wc_AesCtrEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
     return ret;
 }
 
-#endif /* WOLFSSL_AES_COUNTER */
+#endif /* CI_AES_COUNTER */
 
-#if defined(WOLFSSL_AES_DIRECT) || defined(WOLFSSL_AES_COUNTER)
+#if defined(CI_AES_DIRECT) || defined(CI_AES_COUNTER)
 /* Set AES key directly.
  *
  * @param [in] aes     AES object.
@@ -4233,7 +4233,7 @@ int wc_AesSetIV(Aes* aes, const byte* iv)
 }
 
 /* AES-DIRECT */
-#ifdef WOLFSSL_AES_DIRECT
+#ifdef CI_AES_DIRECT
 /* Direct encryption of a block.
  *
  * @param [in]  aes  AES object.
@@ -4247,7 +4247,7 @@ int wc_AesEncryptDirect(Aes* aes, byte* out, const byte* in)
     int ret = 0;
 
     if ((aes == NULL) || (out == NULL) || (in == NULL)) {
-        WOLFSSL_MSG("Invalid input to wc_AesEncryptDirect");
+        CI_MSG("Invalid input to wc_AesEncryptDirect");
         ret = BAD_FUNC_ARG;
     }
     if (ret == 0) {
@@ -4270,7 +4270,7 @@ int wc_AesDecryptDirect(Aes* aes, byte* out, const byte* in)
     int ret = 0;
 
     if ((aes == NULL) || (out == NULL) || (in == NULL)) {
-        WOLFSSL_MSG("Invalid input to wc_AesDecryptDirect");
+        CI_MSG("Invalid input to wc_AesDecryptDirect");
         ret = BAD_FUNC_ARG;
     }
     if (ret == 0) {
@@ -4280,9 +4280,9 @@ int wc_AesDecryptDirect(Aes* aes, byte* out, const byte* in)
     return ret;
 }
 #endif /* HAVE_AES_DECRYPT */
-#endif /* WOLFSSL_AES_DIRECT */
+#endif /* CI_AES_DIRECT */
 
-#ifdef WOLFSSL_AES_COUNTER
+#ifdef CI_AES_COUNTER
 
 /* Set the key for AES-CTR.
  *
@@ -4303,13 +4303,13 @@ int wc_AesCtrSetKey(Aes* aes, const byte* key, word32 len, const byte* iv,
     return wc_AesSetKey(aes, key, len, iv, AES_ENCRYPTION);
 }
 
-#endif /* WOLFSSL_AES_COUNTER */
+#endif /* CI_AES_COUNTER */
 
 #ifdef HAVE_AESGCM
 
-#if !defined(WOLFSSL_RISCV_VECTOR_GCM) && \
-    !defined(WOLFSSL_RISCV_VECTOR_CARRYLESS) && \
-    !defined(WOLFSSL_RISCV_CARRYLESS)
+#if !defined(CI_RISCV_VECTOR_GCM) && \
+    !defined(CI_RISCV_VECTOR_CARRYLESS) && \
+    !defined(CI_RISCV_CARRYLESS)
 /* Shift x in GF2
  *
  * @param [in, out] x  128-bit value to shift.
@@ -4425,13 +4425,13 @@ int wc_AesGcmSetKey(Aes* aes, const byte* key, word32 len)
     }
     if (ret == 0) {
         wc_AesEncrypt(aes, (byte*)aes->reg, aes->gcm.H);
-#ifdef WOLFSSL_RISCV_VECTOR_GCM
+#ifdef CI_RISCV_VECTOR_GCM
         /* Vector crypto instructions do bit reversal. */
-#elif defined(WOLFSSL_RISCV_VECTOR_CARRYLESS)
+#elif defined(CI_RISCV_VECTOR_CARRYLESS)
         /* Vector crypto instructions do bit reversal. */
-#elif defined(WOLFSSL_RISCV_CARRYLESS)
+#elif defined(CI_RISCV_CARRYLESS)
         /* Reverse bits in aes->gcm.H. */
-#ifdef WOLFSSL_RISCV_BIT_MANIPULATION
+#ifdef CI_RISCV_BIT_MANIPULATION
         __asm__ __volatile__ (
             "ld          t0, 0(%[data])\n\t"
             "ld          t1, 8(%[data])\n\t"
@@ -4491,7 +4491,7 @@ int wc_AesGcmSetKey(Aes* aes, const byte* key, word32 len)
         : [data] "r" (aes->gcm.H)
         : "memory", "t0", "t1", "t2", "t3", "t4"
         );
-#endif /* WOLFSSL_RISCV_BIT_MANIPULATION */
+#endif /* CI_RISCV_BIT_MANIPULATION */
 #else
         GenerateM0(&aes->gcm);
 #endif
@@ -4500,7 +4500,7 @@ int wc_AesGcmSetKey(Aes* aes, const byte* key, word32 len)
     return ret;
 }
 
-#ifndef WOLFSSL_RISCV_VECTOR_GCM
+#ifndef CI_RISCV_VECTOR_GCM
 /* Encode sz in bytes into array as big-endian number of bits.
  *
  * @param [out] buf  Buffer to encode size into.
@@ -4508,7 +4508,7 @@ int wc_AesGcmSetKey(Aes* aes, const byte* key, word32 len)
  */
 static WC_INLINE void FlattenSzInBits(byte* buf, word32 sz)
 {
-#ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_BASE_BIT_MANIPULATION
     __asm__ __volatile__ (
         /* sz is only 32-bits */
         /* Multiply by 8 to get size in bits. */
@@ -4542,7 +4542,7 @@ static WC_INLINE void FlattenSzInBits(byte* buf, word32 sz)
 }
 #endif
 
-#if defined(WOLFSSL_RISCV_VECTOR_GCM)
+#if defined(CI_RISCV_VECTOR_GCM)
 
 /* Vector GHASH: vd = (vd ^ vs1) * vs2 */
 #define VGHSH_VV(vd, vs1, vs2)                                              \
@@ -4649,7 +4649,7 @@ void GHASH(Gcm* gcm, const byte* a, word32 aSz, const byte* c, word32 cSz,
          "L_ghash_ct_done:\n\t"
 
             /* Hash in the lengths of A and C in bits */
-        #ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+        #ifndef CI_RISCV_BASE_BIT_MANIPULATION
             /* aSz is only 32-bits */
             /* Multiply by 8 do get size in bits. */
             "slli       %[aSz], %[aSz], 3\n\t"
@@ -4707,7 +4707,7 @@ void GHASH(Gcm* gcm, const byte* a, word32 aSz, const byte* c, word32 cSz,
 
 #define HAVE_GHASH
 
-#elif defined(WOLFSSL_RISCV_VECTOR_CARRYLESS)
+#elif defined(CI_RISCV_VECTOR_CARRYLESS)
 
 #define VCLMUL_VV(vd, vs1, vs2) \
     ASM_WORD((0b001100 << 26) | (0b1 << 25) | (0b010 << 12) | \
@@ -4740,7 +4740,7 @@ static void GMULT(byte* x, byte* y)
         "mv          t0, %[y]\n\t"
         VL1RE64_V(REG_V1, REG_T0)
         /* Reverse x and y. */
-#ifdef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifdef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VBREV8(REG_V0, REG_V0)
         VBREV8(REG_V1, REG_V1)
 #else
@@ -4848,7 +4848,7 @@ static void GMULT(byte* x, byte* y)
         VXOR_VV(REG_V2, REG_V2, REG_V0)
 
         /* Reverse x. */
-#ifdef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifdef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VBREV8(REG_V2, REG_V2)
 #else
         VSETIVLI(REG_X0, 16, 0, 0, 0b000, 0b000)
@@ -4958,7 +4958,7 @@ void GHASH(Gcm* gcm, const byte* a, word32 aSz, const byte* c, word32 cSz,
 
 #define HAVE_GHASH
 
-#elif defined(WOLFSSL_RISCV_CARRYLESS)
+#elif defined(CI_RISCV_CARRYLESS)
 
 /* Bottom half of carryless-multiplication: rd = (rs1 * rs2)[0..63]. */
 #define CLMUL(rd, rs1, rs2)                                 \
@@ -4985,7 +4985,7 @@ static void GMULT(byte* x, byte* y)
         /* Load reduction value into t6 */
         "li         t6, 0x87\n\t"
         /* Reverse x. y was reversed in wc_AesGcmSetKey. */
-#ifdef WOLFSSL_RISCV_BIT_MANIPULATION
+#ifdef CI_RISCV_BIT_MANIPULATION
         BREV8(REG_T0, REG_T0)
         BREV8(REG_T1, REG_T1)
 #else
@@ -5055,7 +5055,7 @@ static void GMULT(byte* x, byte* y)
         "xor        t1, a3, t5\n\t"
 
         /* Reverse x. */
-#ifdef WOLFSSL_RISCV_BIT_MANIPULATION
+#ifdef CI_RISCV_BIT_MANIPULATION
         BREV8(REG_T0, REG_T0)
         BREV8(REG_T1, REG_T1)
 #else
@@ -5123,7 +5123,7 @@ static void ghash_blocks(byte* x, byte* y, const byte* in, word32 blocks)
         /* Load reduction value into t6 */
         "li         t6, 0x87\n\t"
         /* Reverse x. y was reversed in wc_AesGcmSetKey. */
-#ifdef WOLFSSL_RISCV_BIT_MANIPULATION
+#ifdef CI_RISCV_BIT_MANIPULATION
         BREV8(REG_T0, REG_T0)
         BREV8(REG_T1, REG_T1)
 #else
@@ -5170,7 +5170,7 @@ static void ghash_blocks(byte* x, byte* y, const byte* in, word32 blocks)
         "ld          t5, 0(%[in])\n\t"
         "ld          a5, 8(%[in])\n\t"
         /* Reverse bits to match x. */
-#ifdef WOLFSSL_RISCV_BIT_MANIPULATION
+#ifdef CI_RISCV_BIT_MANIPULATION
         BREV8(REG_T5, REG_T5)
         BREV8(REG_A5, REG_A5)
 #else
@@ -5247,7 +5247,7 @@ static void ghash_blocks(byte* x, byte* y, const byte* in, word32 blocks)
         "bnez        %[blocks], L_ghash_loop\n\t"
 
         /* Reverse x. */
-#ifdef WOLFSSL_RISCV_BIT_MANIPULATION
+#ifdef CI_RISCV_BIT_MANIPULATION
         BREV8(REG_T0, REG_T0)
         BREV8(REG_T1, REG_T1)
 #else
@@ -5363,18 +5363,18 @@ void GHASH(Gcm* gcm, const byte* a, word32 aSz, const byte* c, word32 cSz,
 
 #define HAVE_GHASH
 
-#endif /* !WOLFSSL_RISCV_VECTOR_GCM */
+#endif /* !CI_RISCV_VECTOR_GCM */
 
-#ifdef WOLFSSL_RISCV_VECTOR_CRYPTO_ASM
-#ifdef WOLFSSL_RISCV_VECTOR_GCM
+#ifdef CI_RISCV_VECTOR_CRYPTO_ASM
+#ifdef CI_RISCV_VECTOR_GCM
 /* START script replace AES-GCM RISC-V 64 with hardware vector crypto */
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
 static const word32 rev_idx[4] = {
     0x00010203, 0x04050607, 0x08090a0b, 0x0c0d0e0f
 };
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
 
-#ifdef WOLFSSL_AES_128
+#ifdef CI_AES_128
 /* Encrypt data using AES-128-GCM.
  *
  * @param [in]  aes      AES object.
@@ -5461,28 +5461,28 @@ static void Aes128GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
       "L_aes_gcm_128_encrypt_ghash_aad_done:\n\t"
         /* Done Hash in AAD */
 
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         "mv         t0, %[rev_idx]\n\t"
         VL1RE32_V(REG_V15, REG_T0)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
         /* Load the counter. */
         "mv         t0, %[ctr]\n\t"
         VL1RE32_V(REG_V16, REG_T0)
-#ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_BASE_BIT_MANIPULATION
         VSLIDEDOWN_VI(REG_V20, REG_V16, 3)
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V21, REG_V15, REG_V20)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
         VMV_V_V(REG_V20, REG_V21)
 #else
         VREV8(REG_V20, REG_V20)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
 #else
         "lw         t3, 12(%[ctr])\n\t"
         "slli       t3, t3, 32\n\t"
         REV8(REG_T3, REG_T3)
-#endif /* !WOLFSSL_RISCV_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_BASE_BIT_MANIPULATION */
 
         /* Load key[0..7]. */
         "mv         t0, %[key]\n\t"
@@ -5511,7 +5511,7 @@ static void Aes128GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
 
       "L_aes_gcm_128_encrypt_x4_block_loop:\n\t"
         /* Calculate next 4 counters (+1-4) */
-#ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_BASE_BIT_MANIPULATION
         VMV_V_V(REG_V24, REG_V16)
         VMV_V_V(REG_V25, REG_V16)
         VMV_V_V(REG_V26, REG_V16)
@@ -5520,37 +5520,37 @@ static void Aes128GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         VADD_VI(REG_V29, REG_V20, 2)
         VADD_VI(REG_V30, REG_V20, 3)
         VADD_VI(REG_V20, REG_V20, 4)
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V17, REG_V15, REG_V28)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
         VMV_V_V(REG_V28, REG_V17)
 #else
         VREV8(REG_V28, REG_V28)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V17, REG_V15, REG_V29)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
         VMV_V_V(REG_V29, REG_V17)
 #else
         VREV8(REG_V29, REG_V29)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V17, REG_V15, REG_V30)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
         VMV_V_V(REG_V30, REG_V17)
 #else
         VREV8(REG_V30, REG_V30)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V31, REG_V15, REG_V20)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
 #else
         VREV8(REG_V31, REG_V20)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
 #else
         "addi       t0, t3, 1\n\t"
         VMV_V_V(REG_V24, REG_V16)
@@ -5572,7 +5572,7 @@ static void Aes128GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         REV8(REG_T0, REG_T0)
         VMV_V_X(REG_V30, REG_T2)
         VMV_V_X(REG_V31, REG_T0)
-#endif /* !WOLFSSL_RISCV_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_BASE_BIT_MANIPULATION */
         VSLIDEUP_VI(REG_V24, REG_V28, 3)
         VSLIDEUP_VI(REG_V25, REG_V29, 3)
         VSLIDEUP_VI(REG_V26, REG_V30, 3)
@@ -5653,15 +5653,15 @@ static void Aes128GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "beqz       t2, L_aes_gcm_128_encrypt_blocks_done\n\t"
 
       "L_aes_gcm_128_encrypt_block_loop:\n\t"
-#ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_BASE_BIT_MANIPULATION
         VADD_VI(REG_V20, REG_V20, 1)
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V17, REG_V15, REG_V20)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
 #else
         VREV8(REG_V17, REG_V20)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
         VMV_V_V(REG_V27, REG_V16)
         VSLIDEUP_VI(REG_V27, REG_V17, 3)
 #else
@@ -5671,7 +5671,7 @@ static void Aes128GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         VMV_V_X(REG_V17, REG_T0)
         VMV_V_V(REG_V27, REG_V16)
         VSLIDEUP_VI(REG_V27, REG_V17, 3)
-#endif /* !WOLFSSL_RISCV_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_BASE_BIT_MANIPULATION */
 
         VAESZ_VS(REG_V27, REG_V0)
         VAESEM_VS(REG_V27, REG_V1)
@@ -5718,15 +5718,15 @@ static void Aes128GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "sub        %[scratch], %[scratch], t2\n\t"
 
         /* Encrypt counter for partial block. */
-#ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_BASE_BIT_MANIPULATION
         VADD_VI(REG_V20, REG_V20, 1)
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V17, REG_V15, REG_V20)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
 #else
         VREV8(REG_V17, REG_V20)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
         VMV_V_V(REG_V27, REG_V16)
         VSLIDEUP_VI(REG_V27, REG_V17, 3)
 #else
@@ -5736,7 +5736,7 @@ static void Aes128GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         VMV_V_X(REG_V17, REG_T0)
         VMV_V_V(REG_V27, REG_V16)
         VSLIDEUP_VI(REG_V27, REG_V17, 3)
-#endif /* !WOLFSSL_RISCV_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_BASE_BIT_MANIPULATION */
 
         VAESZ_VS(REG_V27, REG_V0)
         VAESEM_VS(REG_V27, REG_V1)
@@ -5779,7 +5779,7 @@ static void Aes128GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
       "L_aes_gcm_128_encrypt_done:\n\t"
 
         /* Hash in the lengths of A and C in bits */
-#ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_BASE_BIT_MANIPULATION
         /* aSz is only 32-bits */
         /* Multiply by 8 do get size in bits. */
         "slli       %[aSz], %[aSz], 3\n\t"
@@ -5817,7 +5817,7 @@ static void Aes128GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "slli       t0, %[sz], 3\n\t"
         REV8(REG_T0, REG_T0)
         "sd         t0, 8(%[scratch])\n\t"
-#endif /* !WOLFSSL_RISCV_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_BASE_BIT_MANIPULATION */
         "mv         t0, %[scratch]\n\t"
         VL1RE32_V(REG_V17, REG_T0)
         VGHSH_VV(REG_V18, REG_V17, REG_V19)
@@ -5857,7 +5857,7 @@ static void Aes128GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
           [aSz] "+r" (aadSz), [aad] "+r" (aad), [sz] "+r" (sz)
         : [ctr] "r" (ctr), [scratch] "r" (scratch),
           [h] "r" (aes->gcm.H), [tag] "r" (tag), [tagSz] "r" (tagSz)
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
           , [rev_idx] "r" (rev_idx)
 #endif
         : "memory", "t0", "t1", "t2", "t3", "t4"
@@ -5870,9 +5870,9 @@ static void Aes128GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
     }
 #endif
 }
-#endif /*  WOLFSSL_AES_128 */
+#endif /*  CI_AES_128 */
 
-#ifdef WOLFSSL_AES_192
+#ifdef CI_AES_192
 /* Encrypt data using AES-192-GCM.
  *
  * @param [in]  aes      AES object.
@@ -5959,28 +5959,28 @@ static void Aes192GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
       "L_aes_gcm_192_encrypt_ghash_aad_done:\n\t"
         /* Done Hash in AAD */
 
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         "mv         t0, %[rev_idx]\n\t"
         VL1RE32_V(REG_V15, REG_T0)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
         /* Load the counter. */
         "mv         t0, %[ctr]\n\t"
         VL1RE32_V(REG_V16, REG_T0)
-#ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_BASE_BIT_MANIPULATION
         VSLIDEDOWN_VI(REG_V20, REG_V16, 3)
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V21, REG_V15, REG_V20)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
         VMV_V_V(REG_V20, REG_V21)
 #else
         VREV8(REG_V20, REG_V20)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
 #else
         "lw         t3, 12(%[ctr])\n\t"
         "slli       t3, t3, 32\n\t"
         REV8(REG_T3, REG_T3)
-#endif /* !WOLFSSL_RISCV_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_BASE_BIT_MANIPULATION */
 
         /* Load key[0..7]. */
         "mv         t0, %[key]\n\t"
@@ -6009,7 +6009,7 @@ static void Aes192GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
 
       "L_aes_gcm_192_encrypt_x4_block_loop:\n\t"
         /* Calculate next 4 counters (+1-4) */
-#ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_BASE_BIT_MANIPULATION
         VMV_V_V(REG_V24, REG_V16)
         VMV_V_V(REG_V25, REG_V16)
         VMV_V_V(REG_V26, REG_V16)
@@ -6018,37 +6018,37 @@ static void Aes192GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         VADD_VI(REG_V29, REG_V20, 2)
         VADD_VI(REG_V30, REG_V20, 3)
         VADD_VI(REG_V20, REG_V20, 4)
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V17, REG_V15, REG_V28)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
         VMV_V_V(REG_V28, REG_V17)
 #else
         VREV8(REG_V28, REG_V28)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V17, REG_V15, REG_V29)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
         VMV_V_V(REG_V29, REG_V17)
 #else
         VREV8(REG_V29, REG_V29)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V17, REG_V15, REG_V30)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
         VMV_V_V(REG_V30, REG_V17)
 #else
         VREV8(REG_V30, REG_V30)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V31, REG_V15, REG_V20)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
 #else
         VREV8(REG_V31, REG_V20)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
 #else
         "addi       t0, t3, 1\n\t"
         VMV_V_V(REG_V24, REG_V16)
@@ -6070,7 +6070,7 @@ static void Aes192GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         REV8(REG_T0, REG_T0)
         VMV_V_X(REG_V30, REG_T2)
         VMV_V_X(REG_V31, REG_T0)
-#endif /* !WOLFSSL_RISCV_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_BASE_BIT_MANIPULATION */
         VSLIDEUP_VI(REG_V24, REG_V28, 3)
         VSLIDEUP_VI(REG_V25, REG_V29, 3)
         VSLIDEUP_VI(REG_V26, REG_V30, 3)
@@ -6159,15 +6159,15 @@ static void Aes192GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "beqz       t2, L_aes_gcm_192_encrypt_blocks_done\n\t"
 
       "L_aes_gcm_192_encrypt_block_loop:\n\t"
-#ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_BASE_BIT_MANIPULATION
         VADD_VI(REG_V20, REG_V20, 1)
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V17, REG_V15, REG_V20)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
 #else
         VREV8(REG_V17, REG_V20)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
         VMV_V_V(REG_V27, REG_V16)
         VSLIDEUP_VI(REG_V27, REG_V17, 3)
 #else
@@ -6177,7 +6177,7 @@ static void Aes192GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         VMV_V_X(REG_V17, REG_T0)
         VMV_V_V(REG_V27, REG_V16)
         VSLIDEUP_VI(REG_V27, REG_V17, 3)
-#endif /* !WOLFSSL_RISCV_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_BASE_BIT_MANIPULATION */
 
         VAESZ_VS(REG_V27, REG_V0)
         VAESEM_VS(REG_V27, REG_V1)
@@ -6226,15 +6226,15 @@ static void Aes192GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "sub        %[scratch], %[scratch], t2\n\t"
 
         /* Encrypt counter for partial block. */
-#ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_BASE_BIT_MANIPULATION
         VADD_VI(REG_V20, REG_V20, 1)
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V17, REG_V15, REG_V20)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
 #else
         VREV8(REG_V17, REG_V20)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
         VMV_V_V(REG_V27, REG_V16)
         VSLIDEUP_VI(REG_V27, REG_V17, 3)
 #else
@@ -6244,7 +6244,7 @@ static void Aes192GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         VMV_V_X(REG_V17, REG_T0)
         VMV_V_V(REG_V27, REG_V16)
         VSLIDEUP_VI(REG_V27, REG_V17, 3)
-#endif /* !WOLFSSL_RISCV_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_BASE_BIT_MANIPULATION */
 
         VAESZ_VS(REG_V27, REG_V0)
         VAESEM_VS(REG_V27, REG_V1)
@@ -6289,7 +6289,7 @@ static void Aes192GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
       "L_aes_gcm_192_encrypt_done:\n\t"
 
         /* Hash in the lengths of A and C in bits */
-#ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_BASE_BIT_MANIPULATION
         /* aSz is only 32-bits */
         /* Multiply by 8 do get size in bits. */
         "slli       %[aSz], %[aSz], 3\n\t"
@@ -6327,7 +6327,7 @@ static void Aes192GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "slli       t0, %[sz], 3\n\t"
         REV8(REG_T0, REG_T0)
         "sd         t0, 8(%[scratch])\n\t"
-#endif /* !WOLFSSL_RISCV_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_BASE_BIT_MANIPULATION */
         "mv         t0, %[scratch]\n\t"
         VL1RE32_V(REG_V17, REG_T0)
         VGHSH_VV(REG_V18, REG_V17, REG_V19)
@@ -6369,7 +6369,7 @@ static void Aes192GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
           [aSz] "+r" (aadSz), [aad] "+r" (aad), [sz] "+r" (sz)
         : [ctr] "r" (ctr), [scratch] "r" (scratch),
           [h] "r" (aes->gcm.H), [tag] "r" (tag), [tagSz] "r" (tagSz)
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
           , [rev_idx] "r" (rev_idx)
 #endif
         : "memory", "t0", "t1", "t2", "t3", "t4"
@@ -6382,9 +6382,9 @@ static void Aes192GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
     }
 #endif
 }
-#endif /*  WOLFSSL_AES_192 */
+#endif /*  CI_AES_192 */
 
-#ifdef WOLFSSL_AES_256
+#ifdef CI_AES_256
 /* Encrypt data using AES-256-GCM.
  *
  * @param [in]  aes      AES object.
@@ -6471,28 +6471,28 @@ static void Aes256GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
       "L_aes_gcm_256_encrypt_ghash_aad_done:\n\t"
         /* Done Hash in AAD */
 
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         "mv         t0, %[rev_idx]\n\t"
         VL1RE32_V(REG_V15, REG_T0)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
         /* Load the counter. */
         "mv         t0, %[ctr]\n\t"
         VL1RE32_V(REG_V16, REG_T0)
-#ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_BASE_BIT_MANIPULATION
         VSLIDEDOWN_VI(REG_V20, REG_V16, 3)
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V21, REG_V15, REG_V20)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
         VMV_V_V(REG_V20, REG_V21)
 #else
         VREV8(REG_V20, REG_V20)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
 #else
         "lw         t3, 12(%[ctr])\n\t"
         "slli       t3, t3, 32\n\t"
         REV8(REG_T3, REG_T3)
-#endif /* !WOLFSSL_RISCV_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_BASE_BIT_MANIPULATION */
 
         /* Load key[0..7]. */
         "mv         t0, %[key]\n\t"
@@ -6524,7 +6524,7 @@ static void Aes256GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
 
       "L_aes_gcm_256_encrypt_x4_block_loop:\n\t"
         /* Calculate next 4 counters (+1-4) */
-#ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_BASE_BIT_MANIPULATION
         VMV_V_V(REG_V24, REG_V16)
         VMV_V_V(REG_V25, REG_V16)
         VMV_V_V(REG_V26, REG_V16)
@@ -6533,37 +6533,37 @@ static void Aes256GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         VADD_VI(REG_V29, REG_V20, 2)
         VADD_VI(REG_V30, REG_V20, 3)
         VADD_VI(REG_V20, REG_V20, 4)
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V17, REG_V15, REG_V28)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
         VMV_V_V(REG_V28, REG_V17)
 #else
         VREV8(REG_V28, REG_V28)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V17, REG_V15, REG_V29)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
         VMV_V_V(REG_V29, REG_V17)
 #else
         VREV8(REG_V29, REG_V29)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V17, REG_V15, REG_V30)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
         VMV_V_V(REG_V30, REG_V17)
 #else
         VREV8(REG_V30, REG_V30)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V31, REG_V15, REG_V20)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
 #else
         VREV8(REG_V31, REG_V20)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
 #else
         "addi       t0, t3, 1\n\t"
         VMV_V_V(REG_V24, REG_V16)
@@ -6585,7 +6585,7 @@ static void Aes256GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         REV8(REG_T0, REG_T0)
         VMV_V_X(REG_V30, REG_T2)
         VMV_V_X(REG_V31, REG_T0)
-#endif /* !WOLFSSL_RISCV_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_BASE_BIT_MANIPULATION */
         VSLIDEUP_VI(REG_V24, REG_V28, 3)
         VSLIDEUP_VI(REG_V25, REG_V29, 3)
         VSLIDEUP_VI(REG_V26, REG_V30, 3)
@@ -6682,15 +6682,15 @@ static void Aes256GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "beqz       t2, L_aes_gcm_256_encrypt_blocks_done\n\t"
 
       "L_aes_gcm_256_encrypt_block_loop:\n\t"
-#ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_BASE_BIT_MANIPULATION
         VADD_VI(REG_V20, REG_V20, 1)
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V17, REG_V15, REG_V20)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
 #else
         VREV8(REG_V17, REG_V20)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
         VMV_V_V(REG_V27, REG_V16)
         VSLIDEUP_VI(REG_V27, REG_V17, 3)
 #else
@@ -6700,7 +6700,7 @@ static void Aes256GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         VMV_V_X(REG_V17, REG_T0)
         VMV_V_V(REG_V27, REG_V16)
         VSLIDEUP_VI(REG_V27, REG_V17, 3)
-#endif /* !WOLFSSL_RISCV_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_BASE_BIT_MANIPULATION */
 
         VAESZ_VS(REG_V27, REG_V0)
         VAESEM_VS(REG_V27, REG_V1)
@@ -6751,15 +6751,15 @@ static void Aes256GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "sub        %[scratch], %[scratch], t2\n\t"
 
         /* Encrypt counter for partial block. */
-#ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_BASE_BIT_MANIPULATION
         VADD_VI(REG_V20, REG_V20, 1)
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V17, REG_V15, REG_V20)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
 #else
         VREV8(REG_V17, REG_V20)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
         VMV_V_V(REG_V27, REG_V16)
         VSLIDEUP_VI(REG_V27, REG_V17, 3)
 #else
@@ -6769,7 +6769,7 @@ static void Aes256GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         VMV_V_X(REG_V17, REG_T0)
         VMV_V_V(REG_V27, REG_V16)
         VSLIDEUP_VI(REG_V27, REG_V17, 3)
-#endif /* !WOLFSSL_RISCV_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_BASE_BIT_MANIPULATION */
 
         VAESZ_VS(REG_V27, REG_V0)
         VAESEM_VS(REG_V27, REG_V1)
@@ -6816,7 +6816,7 @@ static void Aes256GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
       "L_aes_gcm_256_encrypt_done:\n\t"
 
         /* Hash in the lengths of A and C in bits */
-#ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_BASE_BIT_MANIPULATION
         /* aSz is only 32-bits */
         /* Multiply by 8 do get size in bits. */
         "slli       %[aSz], %[aSz], 3\n\t"
@@ -6854,7 +6854,7 @@ static void Aes256GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "slli       t0, %[sz], 3\n\t"
         REV8(REG_T0, REG_T0)
         "sd         t0, 8(%[scratch])\n\t"
-#endif /* !WOLFSSL_RISCV_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_BASE_BIT_MANIPULATION */
         "mv         t0, %[scratch]\n\t"
         VL1RE32_V(REG_V17, REG_T0)
         VGHSH_VV(REG_V18, REG_V17, REG_V19)
@@ -6898,7 +6898,7 @@ static void Aes256GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
           [aSz] "+r" (aadSz), [aad] "+r" (aad), [sz] "+r" (sz)
         : [ctr] "r" (ctr), [scratch] "r" (scratch),
           [h] "r" (aes->gcm.H), [tag] "r" (tag), [tagSz] "r" (tagSz)
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
           , [rev_idx] "r" (rev_idx)
 #endif
         : "memory", "t0", "t1", "t2", "t3", "t4"
@@ -6911,7 +6911,7 @@ static void Aes256GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
     }
 #endif
 }
-#endif /*  WOLFSSL_AES_256 */
+#endif /*  CI_AES_256 */
 
 /* Encrypt data using AES-GCM.
  *
@@ -6929,7 +6929,7 @@ static void Aes256GcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
  * @return  BAD_FUNC_ARG when aes, nonce or tag is NULL.
  * @return  BAD_FUNC_ARG when nonceSz is zero.
  * @return  BAD_FUNC_ARG when aad is NULL but aadSz is not zero.
- * @return  BAD_FUNC_ARG when tagSz is less than WOLFSSL_MIN_AUTH_TAG_SZ or
+ * @return  BAD_FUNC_ARG when tagSz is less than CI_MIN_AUTH_TAG_SZ or
  *          greater than AES_BLOCK_SIZE.
  * @return  BAD_FUNC_ARG when sz is not zero but in or out is NULL.
  */
@@ -6943,38 +6943,38 @@ int wc_AesGcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
     if ((aes == NULL) || (nonce == NULL) || (nonceSz == 0) || (tag == NULL) ||
             ((aad == NULL) && (aadSz > 0)) || ((sz != 0) && ((in == NULL) ||
             (out == NULL)))) {
-        WOLFSSL_MSG("a NULL parameter passed in when size is larger than 0");
+        CI_MSG("a NULL parameter passed in when size is larger than 0");
         ret = BAD_FUNC_ARG;
     }
 
-    if ((ret == 0) && ((tagSz < WOLFSSL_MIN_AUTH_TAG_SZ) ||
+    if ((ret == 0) && ((tagSz < CI_MIN_AUTH_TAG_SZ) ||
             (tagSz > AES_BLOCK_SIZE))) {
-        WOLFSSL_MSG("GcmEncrypt tagSz error");
+        CI_MSG("GcmEncrypt tagSz error");
         ret = BAD_FUNC_ARG;
     }
 
     if (ret == 0) {
         switch (aes->rounds) {
-        #ifdef WOLFSSL_AES_128
+        #ifdef CI_AES_128
             case 10:
                 Aes128GcmEncrypt(aes, out, in, sz, nonce, nonceSz, tag, tagSz,
                     aad, aadSz);
                 break;
         #endif
-        #ifdef WOLFSSL_AES_192
+        #ifdef CI_AES_192
             case 12:
                 Aes192GcmEncrypt(aes, out, in, sz, nonce, nonceSz, tag, tagSz,
                     aad, aadSz);
                 break;
         #endif
-        #ifdef WOLFSSL_AES_256
+        #ifdef CI_AES_256
             case 14:
                 Aes256GcmEncrypt(aes, out, in, sz, nonce, nonceSz, tag, tagSz,
                     aad, aadSz);
                 break;
         #endif
             default:
-                WOLFSSL_MSG("AES-GCM invalid round number");
+                CI_MSG("AES-GCM invalid round number");
                 ret = BAD_FUNC_ARG;
         }
     }
@@ -6985,7 +6985,7 @@ int wc_AesGcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
 
 #ifdef HAVE_AES_DECRYPT
 
-#ifdef WOLFSSL_AES_128
+#ifdef CI_AES_128
 /* Decrypt data using AES-128-GCM.
  *
  * @param [in]  aes      AES object.
@@ -7076,28 +7076,28 @@ static int Aes128GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
       "L_aes_gcm_128_decrypt_ghash_aad_done:\n\t"
         /* Done Hash in AAD */
 
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         "mv         t0, %[rev_idx]\n\t"
         VL1RE32_V(REG_V15, REG_T0)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
         /* Load the counter. */
         "mv         t0, %[ctr]\n\t"
         VL1RE32_V(REG_V16, REG_T0)
-#ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_BASE_BIT_MANIPULATION
         VSLIDEDOWN_VI(REG_V20, REG_V16, 3)
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V21, REG_V15, REG_V20)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
         VMV_V_V(REG_V20, REG_V21)
 #else
         VREV8(REG_V20, REG_V20)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
 #else
         "lw         t3, 12(%[ctr])\n\t"
         "slli       t3, t3, 32\n\t"
         REV8(REG_T3, REG_T3)
-#endif /* !WOLFSSL_RISCV_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_BASE_BIT_MANIPULATION */
 
         /* Load key[0..7]. */
         "mv         t0, %[key]\n\t"
@@ -7138,46 +7138,46 @@ static int Aes128GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         VXOR_VV(REG_V18, REG_V18, REG_V26)
         VXOR_VV(REG_V18, REG_V18, REG_V27)
         /* Calculate next 4 counters (+1-4) */
-#ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_BASE_BIT_MANIPULATION
         VADD_VI(REG_V20, REG_V20, 1)
         VMV_V_V(REG_V24, REG_V16)
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V17, REG_V15, REG_V20)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
 #else
         VREV8(REG_V17, REG_V20)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
         VSLIDEUP_VI(REG_V24, REG_V17, 3)
         VADD_VI(REG_V20, REG_V20, 1)
         VMV_V_V(REG_V25, REG_V16)
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V17, REG_V15, REG_V20)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
 #else
         VREV8(REG_V17, REG_V20)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
         VSLIDEUP_VI(REG_V25, REG_V17, 3)
         VADD_VI(REG_V20, REG_V20, 1)
         VMV_V_V(REG_V26, REG_V16)
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V17, REG_V15, REG_V20)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
 #else
         VREV8(REG_V17, REG_V20)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
         VSLIDEUP_VI(REG_V26, REG_V17, 3)
         VADD_VI(REG_V20, REG_V20, 1)
         VMV_V_V(REG_V27, REG_V16)
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V17, REG_V15, REG_V20)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
 #else
         VREV8(REG_V17, REG_V20)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
         VSLIDEUP_VI(REG_V27, REG_V17, 3)
 #else
         "addi       t0, t3, 1\n\t"
@@ -7204,7 +7204,7 @@ static int Aes128GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         VSLIDEUP_VI(REG_V26, REG_V20, 3)
         VMV_V_X(REG_V20, REG_T1)
         VSLIDEUP_VI(REG_V27, REG_V20, 3)
-#endif /* !WOLFSSL_RISCV_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_BASE_BIT_MANIPULATION */
 
         VAESZ_VS(REG_V24, REG_V0)
         VAESZ_VS(REG_V25, REG_V0)
@@ -7269,15 +7269,15 @@ static int Aes128GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "beqz       t2, L_aes_gcm_128_decrypt_blocks_done\n\t"
 
       "L_aes_gcm_128_decrypt_block_loop:\n\t"
-#ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_BASE_BIT_MANIPULATION
         VADD_VI(REG_V20, REG_V20, 1)
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V17, REG_V15, REG_V20)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
 #else
         VREV8(REG_V17, REG_V20)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
         VMV_V_V(REG_V27, REG_V16)
         VSLIDEUP_VI(REG_V27, REG_V17, 3)
 #else
@@ -7287,7 +7287,7 @@ static int Aes128GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         VMV_V_X(REG_V17, REG_T0)
         VMV_V_V(REG_V27, REG_V16)
         VSLIDEUP_VI(REG_V27, REG_V17, 3)
-#endif /* !WOLFSSL_RISCV_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_BASE_BIT_MANIPULATION */
 
         VAESZ_VS(REG_V27, REG_V0)
         VAESEM_VS(REG_V27, REG_V1)
@@ -7337,15 +7337,15 @@ static int Aes128GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         VGHSH_VV(REG_V18, REG_V17, REG_V19)
 
         /* Encrypt counter for partial block. */
-#ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_BASE_BIT_MANIPULATION
         VADD_VI(REG_V20, REG_V20, 1)
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V17, REG_V15, REG_V20)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
 #else
         VREV8(REG_V17, REG_V20)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
         VMV_V_V(REG_V27, REG_V16)
         VSLIDEUP_VI(REG_V27, REG_V17, 3)
 #else
@@ -7355,7 +7355,7 @@ static int Aes128GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         VMV_V_X(REG_V17, REG_T0)
         VMV_V_V(REG_V27, REG_V16)
         VSLIDEUP_VI(REG_V27, REG_V17, 3)
-#endif /* !WOLFSSL_RISCV_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_BASE_BIT_MANIPULATION */
 
         VAESZ_VS(REG_V27, REG_V0)
         VAESEM_VS(REG_V27, REG_V1)
@@ -7388,7 +7388,7 @@ static int Aes128GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
       "L_aes_gcm_128_decrypt_done:\n\t"
 
         /* Hash in the lengths of A and C in bits */
-#ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_BASE_BIT_MANIPULATION
         /* aSz is only 32-bits */
         /* Multiply by 8 do get size in bits. */
         "slli       %[aSz], %[aSz], 3\n\t"
@@ -7426,7 +7426,7 @@ static int Aes128GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "slli       t0, %[sz], 3\n\t"
         REV8(REG_T0, REG_T0)
         "sd         t0, 8(%[scratch])\n\t"
-#endif /* !WOLFSSL_RISCV_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_BASE_BIT_MANIPULATION */
         "mv         t0, %[scratch]\n\t"
         VL1RE32_V(REG_V17, REG_T0)
         VGHSH_VV(REG_V18, REG_V17, REG_V19)
@@ -7477,7 +7477,7 @@ static int Aes128GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
           [sz] "+r" (sz)
         : [ctr] "r" (ctr), [scratch] "r" (scratch),
           [h] "r" (aes->gcm.H), [tag] "r" (tag), [tagSz] "r" (tagSz)
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
           , [rev_idx] "r" (rev_idx)
 #endif
         : "memory", "t0", "t1", "t2", "t3", "t4"
@@ -7492,9 +7492,9 @@ static int Aes128GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
 
     return ret;
 }
-#endif /* WOLFSSL_AES_128 */
+#endif /* CI_AES_128 */
 
-#ifdef WOLFSSL_AES_192
+#ifdef CI_AES_192
 /* Decrypt data using AES-192-GCM.
  *
  * @param [in]  aes      AES object.
@@ -7585,28 +7585,28 @@ static int Aes192GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
       "L_aes_gcm_192_decrypt_ghash_aad_done:\n\t"
         /* Done Hash in AAD */
 
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         "mv         t0, %[rev_idx]\n\t"
         VL1RE32_V(REG_V15, REG_T0)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
         /* Load the counter. */
         "mv         t0, %[ctr]\n\t"
         VL1RE32_V(REG_V16, REG_T0)
-#ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_BASE_BIT_MANIPULATION
         VSLIDEDOWN_VI(REG_V20, REG_V16, 3)
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V21, REG_V15, REG_V20)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
         VMV_V_V(REG_V20, REG_V21)
 #else
         VREV8(REG_V20, REG_V20)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
 #else
         "lw         t3, 12(%[ctr])\n\t"
         "slli       t3, t3, 32\n\t"
         REV8(REG_T3, REG_T3)
-#endif /* !WOLFSSL_RISCV_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_BASE_BIT_MANIPULATION */
 
         /* Load key[0..7]. */
         "mv         t0, %[key]\n\t"
@@ -7647,46 +7647,46 @@ static int Aes192GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         VXOR_VV(REG_V18, REG_V18, REG_V26)
         VXOR_VV(REG_V18, REG_V18, REG_V27)
         /* Calculate next 4 counters (+1-4) */
-#ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_BASE_BIT_MANIPULATION
         VADD_VI(REG_V20, REG_V20, 1)
         VMV_V_V(REG_V24, REG_V16)
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V17, REG_V15, REG_V20)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
 #else
         VREV8(REG_V17, REG_V20)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
         VSLIDEUP_VI(REG_V24, REG_V17, 3)
         VADD_VI(REG_V20, REG_V20, 1)
         VMV_V_V(REG_V25, REG_V16)
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V17, REG_V15, REG_V20)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
 #else
         VREV8(REG_V17, REG_V20)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
         VSLIDEUP_VI(REG_V25, REG_V17, 3)
         VADD_VI(REG_V20, REG_V20, 1)
         VMV_V_V(REG_V26, REG_V16)
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V17, REG_V15, REG_V20)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
 #else
         VREV8(REG_V17, REG_V20)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
         VSLIDEUP_VI(REG_V26, REG_V17, 3)
         VADD_VI(REG_V20, REG_V20, 1)
         VMV_V_V(REG_V27, REG_V16)
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V17, REG_V15, REG_V20)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
 #else
         VREV8(REG_V17, REG_V20)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
         VSLIDEUP_VI(REG_V27, REG_V17, 3)
 #else
         "addi       t0, t3, 1\n\t"
@@ -7713,7 +7713,7 @@ static int Aes192GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         VSLIDEUP_VI(REG_V26, REG_V20, 3)
         VMV_V_X(REG_V20, REG_T1)
         VSLIDEUP_VI(REG_V27, REG_V20, 3)
-#endif /* !WOLFSSL_RISCV_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_BASE_BIT_MANIPULATION */
 
         VAESZ_VS(REG_V24, REG_V0)
         VAESZ_VS(REG_V25, REG_V0)
@@ -7786,15 +7786,15 @@ static int Aes192GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "beqz       t2, L_aes_gcm_192_decrypt_blocks_done\n\t"
 
       "L_aes_gcm_192_decrypt_block_loop:\n\t"
-#ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_BASE_BIT_MANIPULATION
         VADD_VI(REG_V20, REG_V20, 1)
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V17, REG_V15, REG_V20)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
 #else
         VREV8(REG_V17, REG_V20)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
         VMV_V_V(REG_V27, REG_V16)
         VSLIDEUP_VI(REG_V27, REG_V17, 3)
 #else
@@ -7804,7 +7804,7 @@ static int Aes192GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         VMV_V_X(REG_V17, REG_T0)
         VMV_V_V(REG_V27, REG_V16)
         VSLIDEUP_VI(REG_V27, REG_V17, 3)
-#endif /* !WOLFSSL_RISCV_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_BASE_BIT_MANIPULATION */
 
         VAESZ_VS(REG_V27, REG_V0)
         VAESEM_VS(REG_V27, REG_V1)
@@ -7856,15 +7856,15 @@ static int Aes192GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         VGHSH_VV(REG_V18, REG_V17, REG_V19)
 
         /* Encrypt counter for partial block. */
-#ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_BASE_BIT_MANIPULATION
         VADD_VI(REG_V20, REG_V20, 1)
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V17, REG_V15, REG_V20)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
 #else
         VREV8(REG_V17, REG_V20)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
         VMV_V_V(REG_V27, REG_V16)
         VSLIDEUP_VI(REG_V27, REG_V17, 3)
 #else
@@ -7874,7 +7874,7 @@ static int Aes192GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         VMV_V_X(REG_V17, REG_T0)
         VMV_V_V(REG_V27, REG_V16)
         VSLIDEUP_VI(REG_V27, REG_V17, 3)
-#endif /* !WOLFSSL_RISCV_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_BASE_BIT_MANIPULATION */
 
         VAESZ_VS(REG_V27, REG_V0)
         VAESEM_VS(REG_V27, REG_V1)
@@ -7909,7 +7909,7 @@ static int Aes192GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
       "L_aes_gcm_192_decrypt_done:\n\t"
 
         /* Hash in the lengths of A and C in bits */
-#ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_BASE_BIT_MANIPULATION
         /* aSz is only 32-bits */
         /* Multiply by 8 do get size in bits. */
         "slli       %[aSz], %[aSz], 3\n\t"
@@ -7947,7 +7947,7 @@ static int Aes192GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "slli       t0, %[sz], 3\n\t"
         REV8(REG_T0, REG_T0)
         "sd         t0, 8(%[scratch])\n\t"
-#endif /* !WOLFSSL_RISCV_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_BASE_BIT_MANIPULATION */
         "mv         t0, %[scratch]\n\t"
         VL1RE32_V(REG_V17, REG_T0)
         VGHSH_VV(REG_V18, REG_V17, REG_V19)
@@ -8000,7 +8000,7 @@ static int Aes192GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
           [sz] "+r" (sz)
         : [ctr] "r" (ctr), [scratch] "r" (scratch),
           [h] "r" (aes->gcm.H), [tag] "r" (tag), [tagSz] "r" (tagSz)
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
           , [rev_idx] "r" (rev_idx)
 #endif
         : "memory", "t0", "t1", "t2", "t3", "t4"
@@ -8015,9 +8015,9 @@ static int Aes192GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
 
     return ret;
 }
-#endif /* WOLFSSL_AES_192 */
+#endif /* CI_AES_192 */
 
-#ifdef WOLFSSL_AES_256
+#ifdef CI_AES_256
 /* Decrypt data using AES-256-GCM.
  *
  * @param [in]  aes      AES object.
@@ -8108,28 +8108,28 @@ static int Aes256GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
       "L_aes_gcm_256_decrypt_ghash_aad_done:\n\t"
         /* Done Hash in AAD */
 
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         "mv         t0, %[rev_idx]\n\t"
         VL1RE32_V(REG_V15, REG_T0)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
         /* Load the counter. */
         "mv         t0, %[ctr]\n\t"
         VL1RE32_V(REG_V16, REG_T0)
-#ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_BASE_BIT_MANIPULATION
         VSLIDEDOWN_VI(REG_V20, REG_V16, 3)
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V21, REG_V15, REG_V20)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
         VMV_V_V(REG_V20, REG_V21)
 #else
         VREV8(REG_V20, REG_V20)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
 #else
         "lw         t3, 12(%[ctr])\n\t"
         "slli       t3, t3, 32\n\t"
         REV8(REG_T3, REG_T3)
-#endif /* !WOLFSSL_RISCV_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_BASE_BIT_MANIPULATION */
 
         /* Load key[0..7]. */
         "mv         t0, %[key]\n\t"
@@ -8173,46 +8173,46 @@ static int Aes256GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         VXOR_VV(REG_V18, REG_V18, REG_V26)
         VXOR_VV(REG_V18, REG_V18, REG_V27)
         /* Calculate next 4 counters (+1-4) */
-#ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_BASE_BIT_MANIPULATION
         VADD_VI(REG_V20, REG_V20, 1)
         VMV_V_V(REG_V24, REG_V16)
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V17, REG_V15, REG_V20)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
 #else
         VREV8(REG_V17, REG_V20)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
         VSLIDEUP_VI(REG_V24, REG_V17, 3)
         VADD_VI(REG_V20, REG_V20, 1)
         VMV_V_V(REG_V25, REG_V16)
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V17, REG_V15, REG_V20)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
 #else
         VREV8(REG_V17, REG_V20)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
         VSLIDEUP_VI(REG_V25, REG_V17, 3)
         VADD_VI(REG_V20, REG_V20, 1)
         VMV_V_V(REG_V26, REG_V16)
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V17, REG_V15, REG_V20)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
 #else
         VREV8(REG_V17, REG_V20)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
         VSLIDEUP_VI(REG_V26, REG_V17, 3)
         VADD_VI(REG_V20, REG_V20, 1)
         VMV_V_V(REG_V27, REG_V16)
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V17, REG_V15, REG_V20)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
 #else
         VREV8(REG_V17, REG_V20)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
         VSLIDEUP_VI(REG_V27, REG_V17, 3)
 #else
         "addi       t0, t3, 1\n\t"
@@ -8239,7 +8239,7 @@ static int Aes256GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         VSLIDEUP_VI(REG_V26, REG_V20, 3)
         VMV_V_X(REG_V20, REG_T1)
         VSLIDEUP_VI(REG_V27, REG_V20, 3)
-#endif /* !WOLFSSL_RISCV_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_BASE_BIT_MANIPULATION */
 
         VAESZ_VS(REG_V24, REG_V0)
         VAESZ_VS(REG_V25, REG_V0)
@@ -8320,15 +8320,15 @@ static int Aes256GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "beqz       t2, L_aes_gcm_256_decrypt_blocks_done\n\t"
 
       "L_aes_gcm_256_decrypt_block_loop:\n\t"
-#ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_BASE_BIT_MANIPULATION
         VADD_VI(REG_V20, REG_V20, 1)
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V17, REG_V15, REG_V20)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
 #else
         VREV8(REG_V17, REG_V20)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
         VMV_V_V(REG_V27, REG_V16)
         VSLIDEUP_VI(REG_V27, REG_V17, 3)
 #else
@@ -8338,7 +8338,7 @@ static int Aes256GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         VMV_V_X(REG_V17, REG_T0)
         VMV_V_V(REG_V27, REG_V16)
         VSLIDEUP_VI(REG_V27, REG_V17, 3)
-#endif /* !WOLFSSL_RISCV_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_BASE_BIT_MANIPULATION */
 
         VAESZ_VS(REG_V27, REG_V0)
         VAESEM_VS(REG_V27, REG_V1)
@@ -8392,15 +8392,15 @@ static int Aes256GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         VGHSH_VV(REG_V18, REG_V17, REG_V19)
 
         /* Encrypt counter for partial block. */
-#ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_BASE_BIT_MANIPULATION
         VADD_VI(REG_V20, REG_V20, 1)
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
         VSETIVLI(REG_X0, 16, 1, 1, 0b000, 0b000)
         VRGATHER_VV(REG_V17, REG_V15, REG_V20)
         VSETIVLI(REG_X0, 4, 1, 1, 0b010, 0b000)
 #else
         VREV8(REG_V17, REG_V20)
-#endif /* !WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_VECTOR_BASE_BIT_MANIPULATION */
         VMV_V_V(REG_V27, REG_V16)
         VSLIDEUP_VI(REG_V27, REG_V17, 3)
 #else
@@ -8410,7 +8410,7 @@ static int Aes256GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         VMV_V_X(REG_V17, REG_T0)
         VMV_V_V(REG_V27, REG_V16)
         VSLIDEUP_VI(REG_V27, REG_V17, 3)
-#endif /* !WOLFSSL_RISCV_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_BASE_BIT_MANIPULATION */
 
         VAESZ_VS(REG_V27, REG_V0)
         VAESEM_VS(REG_V27, REG_V1)
@@ -8447,7 +8447,7 @@ static int Aes256GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
       "L_aes_gcm_256_decrypt_done:\n\t"
 
         /* Hash in the lengths of A and C in bits */
-#ifndef WOLFSSL_RISCV_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_BASE_BIT_MANIPULATION
         /* aSz is only 32-bits */
         /* Multiply by 8 do get size in bits. */
         "slli       %[aSz], %[aSz], 3\n\t"
@@ -8485,7 +8485,7 @@ static int Aes256GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         "slli       t0, %[sz], 3\n\t"
         REV8(REG_T0, REG_T0)
         "sd         t0, 8(%[scratch])\n\t"
-#endif /* !WOLFSSL_RISCV_BASE_BIT_MANIPULATION */
+#endif /* !CI_RISCV_BASE_BIT_MANIPULATION */
         "mv         t0, %[scratch]\n\t"
         VL1RE32_V(REG_V17, REG_T0)
         VGHSH_VV(REG_V18, REG_V17, REG_V19)
@@ -8540,7 +8540,7 @@ static int Aes256GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
           [sz] "+r" (sz)
         : [ctr] "r" (ctr), [scratch] "r" (scratch),
           [h] "r" (aes->gcm.H), [tag] "r" (tag), [tagSz] "r" (tagSz)
-#ifndef WOLFSSL_RISCV_VECTOR_BASE_BIT_MANIPULATION
+#ifndef CI_RISCV_VECTOR_BASE_BIT_MANIPULATION
           , [rev_idx] "r" (rev_idx)
 #endif
         : "memory", "t0", "t1", "t2", "t3", "t4"
@@ -8555,7 +8555,7 @@ static int Aes256GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
 
     return ret;
 }
-#endif /* WOLFSSL_AES_256 */
+#endif /* CI_AES_256 */
 
 /* Decrypt data using AES-GCM.
  *
@@ -8573,7 +8573,7 @@ static int Aes256GcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
  * @return  BAD_FUNC_ARG when aes, nonce or tag is NULL.
  * @return  BAD_FUNC_ARG when nonceSz is zero.
  * @return  BAD_FUNC_ARG when aad is NULL but aadSz is not zero.
- * @return  BAD_FUNC_ARG when tagSz is less than WOLFSSL_MIN_AUTH_TAG_SZ or
+ * @return  BAD_FUNC_ARG when tagSz is less than CI_MIN_AUTH_TAG_SZ or
  *          greater than AES_BLOCK_SIZE.
  * @return  BAD_FUNC_ARG when sz is not zero but in or out is NULL.
  * @return  AES_GCM_AUTH_E when authentication tag computed doesn't match
@@ -8587,35 +8587,35 @@ int wc_AesGcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
 
     /* sanity checks */
     if ((aes == NULL) || (nonce == NULL) || (tag == NULL) ||
-            (tagSz > AES_BLOCK_SIZE) || (tagSz < WOLFSSL_MIN_AUTH_TAG_SZ) ||
+            (tagSz > AES_BLOCK_SIZE) || (tagSz < CI_MIN_AUTH_TAG_SZ) ||
             ((aad == NULL) && (aadSz > 0)) || (nonceSz == 0) ||
             ((sz != 0) && ((in == NULL) || (out == NULL)))) {
-        WOLFSSL_MSG("a NULL parameter passed in when size is larger than 0");
+        CI_MSG("a NULL parameter passed in when size is larger than 0");
         return BAD_FUNC_ARG;
     }
 
     if (ret == 0) {
         switch (aes->rounds) {
-        #ifdef WOLFSSL_AES_128
+        #ifdef CI_AES_128
             case 10:
                 ret = Aes128GcmDecrypt(aes, out, in, sz, nonce, nonceSz, tag,
                     tagSz, aad, aadSz);
                 break;
         #endif
-        #ifdef WOLFSSL_AES_192
+        #ifdef CI_AES_192
             case 12:
                 ret = Aes192GcmDecrypt(aes, out, in, sz, nonce, nonceSz, tag,
                     tagSz, aad, aadSz);
                 break;
         #endif
-        #ifdef WOLFSSL_AES_256
+        #ifdef CI_AES_256
             case 14:
                 ret = Aes256GcmDecrypt(aes, out, in, sz, nonce, nonceSz, tag,
                     tagSz, aad, aadSz);
                 break;
         #endif
             default:
-                WOLFSSL_MSG("AES-GCM invalid round number");
+                CI_MSG("AES-GCM invalid round number");
                 ret = BAD_FUNC_ARG;
         }
     }
@@ -8630,9 +8630,9 @@ int wc_AesGcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
 
 #define HAVE_AES_GCM_ENC_DEC
 
-#endif /* !WOLFSSL_RISCV_VECTOR_GCM */
+#endif /* !CI_RISCV_VECTOR_GCM */
 
-#endif /* WOLFSSL_RISCV_VECTOR_CRYPTO_ASM */
+#endif /* CI_RISCV_VECTOR_CRYPTO_ASM */
 
 /* Implement GHASH if we haven't already. */
 #ifndef HAVE_GHASH
@@ -8825,7 +8825,7 @@ static WC_INLINE void IncrementGcmCounter(byte* inOutCtr)
  * @return  BAD_FUNC_ARG when aes, nonce or tag is NULL.
  * @return  BAD_FUNC_ARG when nonceSz is zero.
  * @return  BAD_FUNC_ARG when aad is NULL but aadSz is not zero.
- * @return  BAD_FUNC_ARG when tagSz is less than WOLFSSL_MIN_AUTH_TAG_SZ or
+ * @return  BAD_FUNC_ARG when tagSz is less than CI_MIN_AUTH_TAG_SZ or
  *          greater than AES_BLOCK_SIZE.
  * @return  BAD_FUNC_ARG when sz is not zero but in or out is NULL.
  */
@@ -8846,13 +8846,13 @@ int wc_AesGcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
     if ((aes == NULL) || (nonce == NULL) || (nonceSz == 0) || (tag == NULL) ||
             ((aad == NULL) && (aadSz > 0)) || ((sz != 0) && ((in == NULL) ||
             (out == NULL)))) {
-        WOLFSSL_MSG("a NULL parameter passed in when size is larger than 0");
+        CI_MSG("a NULL parameter passed in when size is larger than 0");
         ret = BAD_FUNC_ARG;
     }
 
-    if ((ret == 0) && ((tagSz < WOLFSSL_MIN_AUTH_TAG_SZ) ||
+    if ((ret == 0) && ((tagSz < CI_MIN_AUTH_TAG_SZ) ||
             (tagSz > AES_BLOCK_SIZE))) {
-        WOLFSSL_MSG("GcmEncrypt tagSz error");
+        CI_MSG("GcmEncrypt tagSz error");
         ret = BAD_FUNC_ARG;
     }
 
@@ -8923,7 +8923,7 @@ int wc_AesGcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
  * @return  BAD_FUNC_ARG when aes, nonce or tag is NULL.
  * @return  BAD_FUNC_ARG when nonceSz is zero.
  * @return  BAD_FUNC_ARG when aad is NULL but aadSz is not zero.
- * @return  BAD_FUNC_ARG when tagSz is less than WOLFSSL_MIN_AUTH_TAG_SZ or
+ * @return  BAD_FUNC_ARG when tagSz is less than CI_MIN_AUTH_TAG_SZ or
  *          greater than AES_BLOCK_SIZE.
  * @return  BAD_FUNC_ARG when sz is not zero but in or out is NULL.
  * @return  AES_GCM_AUTH_E when authentication tag computed doesn't match
@@ -8946,10 +8946,10 @@ int wc_AesGcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
 
     /* Validate parameters. */
     if ((aes == NULL) || (nonce == NULL) || (tag == NULL) ||
-            (tagSz > AES_BLOCK_SIZE) || (tagSz < WOLFSSL_MIN_AUTH_TAG_SZ) ||
+            (tagSz > AES_BLOCK_SIZE) || (tagSz < CI_MIN_AUTH_TAG_SZ) ||
             ((aad == NULL) && (aadSz > 0)) || (nonceSz == 0) ||
             ((sz != 0) && ((in == NULL) || (out == NULL)))) {
-        WOLFSSL_MSG("a NULL parameter passed in when size is larger than 0");
+        CI_MSG("a NULL parameter passed in when size is larger than 0");
         ret = BAD_FUNC_ARG;
     }
 
@@ -9289,7 +9289,7 @@ int  wc_AesCcmDecrypt(Aes* aes, byte* out, const byte* in, word32 inSz,
 #endif /* HAVE_AES_DECRYPT */
 #endif /* HAVE_AESCCM */
 
-#endif /* WOLFSSL_RISCV_ASM */
+#endif /* CI_RISCV_ASM */
 
 #endif /* !NO_AES */
 

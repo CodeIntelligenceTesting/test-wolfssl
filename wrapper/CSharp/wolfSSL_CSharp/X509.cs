@@ -3,28 +3,28 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 
-namespace wolfSSL.CSharp
+namespace cI.CSharp
 {
     public class X509
     {
-        private const string wolfssl_dll = "wolfssl.dll";
+        private const string ci_dll = "ci.dll";
 
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static int wolfSSL_X509_get_pubkey_buffer(IntPtr x509, IntPtr buf, IntPtr bufSz);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static IntPtr wolfSSL_X509_get_der(IntPtr x509, IntPtr bufSz);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static void wolfSSL_X509_free(IntPtr x509);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static int cI_X509_get_pubkey_buffer(IntPtr x509, IntPtr buf, IntPtr bufSz);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static IntPtr cI_X509_get_der(IntPtr x509, IntPtr bufSz);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static void cI_X509_free(IntPtr x509);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
         private extern static int wc_DerToPem(IntPtr der, int derSz, IntPtr pem, int pemSz, int type);
 
 
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static IntPtr wolfSSL_X509_get_name_oneline(IntPtr x509Name, IntPtr buf, int bufSz);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static IntPtr wolfSSL_X509_get_subject_name(IntPtr x509);
-        [DllImport(wolfssl_dll, CallingConvention = CallingConvention.Cdecl)]
-        private extern static IntPtr wolfSSL_X509_get_issuer_name(IntPtr x509);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static IntPtr cI_X509_get_name_oneline(IntPtr x509Name, IntPtr buf, int bufSz);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static IntPtr cI_X509_get_subject_name(IntPtr x509);
+        [DllImport(ci_dll, CallingConvention = CallingConvention.Cdecl)]
+        private extern static IntPtr cI_X509_get_issuer_name(IntPtr x509);
 
         private IntPtr x509;
         private int    type;
@@ -35,38 +35,38 @@ namespace wolfSSL.CSharp
         public string Subject;
 
 
-        /* enum from wolfssl */
+        /* enum from ci */
         private readonly int CERT_TYPE = 0;
 
         /// <summary>
         /// Creates a new X509 class
         /// </summary>
-        /// <param name="x509">Pointer to wolfSSL structure</param>
+        /// <param name="x509">Pointer to cI structure</param>
         /// <param name="isDynamic">Should the lower level x509 be free'd? </param>
         public X509(IntPtr x509, bool isDynamic)
         {
             IntPtr ret;
 
-            this.type = wolfssl.SSL_FILETYPE_PEM;
+            this.type = ci.SSL_FILETYPE_PEM;
             this.x509 = x509;
-            ret = wolfSSL_X509_get_name_oneline(
-                wolfSSL_X509_get_issuer_name(this.x509), IntPtr.Zero, 0);
+            ret = cI_X509_get_name_oneline(
+                cI_X509_get_issuer_name(this.x509), IntPtr.Zero, 0);
             this.Issuer = Marshal.PtrToStringAnsi(ret);
 
-            ret = wolfSSL_X509_get_name_oneline(
-                wolfSSL_X509_get_subject_name(this.x509), IntPtr.Zero, 0);
+            ret = cI_X509_get_name_oneline(
+                cI_X509_get_subject_name(this.x509), IntPtr.Zero, 0);
             this.Subject = Marshal.PtrToStringAnsi(ret);
             this.isDynamic = isDynamic;
         }
 
         /// <summary>
-        /// Free up the C level WOLFSSL_X509 struct if needed
+        /// Free up the C level CI_X509 struct if needed
         /// </summary>
         ~X509()
         {
             if (this.isDynamic)
             {
-                wolfSSL_X509_free(this.x509);
+                cI_X509_free(this.x509);
             }
         }
 
@@ -92,13 +92,13 @@ namespace wolfSSL.CSharp
                 byte[] key = null;
 
                 bufSz = Marshal.AllocHGlobal(4); /* pointer to 4 bytes */
-                ret = wolfSSL_X509_get_pubkey_buffer(this.x509, IntPtr.Zero, bufSz);
-                if (ret == wolfssl.SUCCESS)
+                ret = cI_X509_get_pubkey_buffer(this.x509, IntPtr.Zero, bufSz);
+                if (ret == ci.SUCCESS)
                 {
                     keySz = Marshal.ReadInt32(bufSz, 0);
                     buf = Marshal.AllocHGlobal(keySz);
-                    ret = wolfSSL_X509_get_pubkey_buffer(this.x509, buf, bufSz);
-                    if (ret == wolfssl.SUCCESS)
+                    ret = cI_X509_get_pubkey_buffer(this.x509, buf, bufSz);
+                    if (ret == ci.SUCCESS)
                     {
                         key = new byte[keySz];
                         Marshal.Copy(buf, key, 0, keySz);
@@ -110,7 +110,7 @@ namespace wolfSSL.CSharp
             }
             catch (Exception e)
             {
-                wolfssl.log(wolfssl.ERROR_LOG, "error getting public key" + e.ToString());
+                ci.log(ci.ERROR_LOG, "error getting public key" + e.ToString());
                 return null;
             }
         }
@@ -130,16 +130,16 @@ namespace wolfSSL.CSharp
                 byte[] ret = null;
 
                 bufSz = Marshal.AllocHGlobal(4); /* pointer to 4 bytes */
-                buf = wolfSSL_X509_get_der(this.x509, bufSz);
+                buf = cI_X509_get_der(this.x509, bufSz);
                 if (buf != IntPtr.Zero)
                 {
                     int derSz = Marshal.ReadInt32(bufSz, 0);
-                    if (type == wolfssl.SSL_FILETYPE_ASN1)
+                    if (type == ci.SSL_FILETYPE_ASN1)
                     {
                         ret = new byte[derSz];
                         Marshal.Copy(buf, ret, 0, derSz);
                     }
-                    else if (type == wolfssl.SSL_FILETYPE_PEM)
+                    else if (type == ci.SSL_FILETYPE_PEM)
                     {
                         int pemSz;
 
@@ -156,20 +156,20 @@ namespace wolfSSL.CSharp
                     }
                     else
                     {
-                        wolfssl.log(wolfssl.ERROR_LOG, "unsupported export type");
+                        ci.log(ci.ERROR_LOG, "unsupported export type");
                     }
                     Marshal.FreeHGlobal(bufSz);
                     return ret;
                 }
                 {
-                    wolfssl.log(wolfssl.ERROR_LOG, "unable to get buffer");
+                    ci.log(ci.ERROR_LOG, "unable to get buffer");
                 }
                 Marshal.FreeHGlobal(bufSz);
                 return ret;
             }
             catch (Exception e)
             {
-                wolfssl.log(wolfssl.ERROR_LOG, "error getting x509 DER" + e.ToString());
+                ci.log(ci.ERROR_LOG, "error getting x509 DER" + e.ToString());
                 return null;
             }
         }
@@ -189,11 +189,11 @@ namespace wolfSSL.CSharp
         /// <returns>X509 format on success</returns>
         public string GetFormat()
         {
-            if (this.type == wolfssl.SSL_FILETYPE_PEM)
+            if (this.type == ci.SSL_FILETYPE_PEM)
             {
                 return "PEM";
             }
-            if (this.type == wolfssl.SSL_FILETYPE_ASN1)
+            if (this.type == ci.SSL_FILETYPE_ASN1)
             {
                 return "DER";
             }

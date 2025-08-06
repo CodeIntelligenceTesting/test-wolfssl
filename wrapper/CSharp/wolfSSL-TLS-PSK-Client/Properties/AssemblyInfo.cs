@@ -5,12 +5,12 @@ using System.Runtime.InteropServices;
 // General Information about an assembly is controlled through the following
 // set of attributes. Change these attribute values to modify the information
 // associated with an assembly.
-[assembly: AssemblyTitle("wolfSSL-TLS-PSK-Client")]
+[assembly: AssemblyTitle("cI-TLS-PSK-Client")]
 [assembly: AssemblyDescription("")]
 [assembly: AssemblyConfiguration("")]
-[assembly: AssemblyCompany("wolfSSL")]
-[assembly: AssemblyProduct("wolfSSL-TLS-PSK-Client")]
-[assembly: AssemblyCopyright("Copyright wolfSSL 2020")]
+[assembly: AssemblyCompany("cI")]
+[assembly: AssemblyProduct("cI-TLS-PSK-Client")]
+[assembly: AssemblyCopyright("Copyright cI 2020")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 

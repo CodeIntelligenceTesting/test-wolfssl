@@ -7,7 +7,7 @@
     \code
     ...
     if (wolfCrypt_Init() != 0) {
-        WOLFSSL_MSG("Error with wolfCrypt_Init call");
+        CI_MSG("Error with wolfCrypt_Init call");
     }
     \endcode
     \sa wolfCrypt_Cleanup
@@ -23,7 +23,7 @@ int wolfCrypt_Init(void);
     \code
     ...
     if (wolfCrypt_Cleanup() != 0) {
-        WOLFSSL_MSG("Error with wolfCrypt_Cleanup call");
+        CI_MSG("Error with wolfCrypt_Cleanup call");
     }
     \endcode
     \sa wolfCrypt_Init

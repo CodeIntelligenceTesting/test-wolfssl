@@ -1,15 +1,15 @@
 /* iotsafe.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -25,21 +25,21 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#ifdef WOLFSSL_IOTSAFE
+#ifdef CI_IOTSAFE
 
-#include <wolfssl/wolfcrypt/random.h>
-#include <wolfssl/wolfcrypt/ecc.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/ssl.h>
-#include <wolfssl/wolfcrypt/port/iotsafe/iotsafe.h>
-#include <wolfssl/internal.h>
+#include <ci/wolfcrypt/random.h>
+#include <ci/wolfcrypt/ecc.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/ssl.h>
+#include <ci/wolfcrypt/port/iotsafe/iotsafe.h>
+#include <ci/internal.h>
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
@@ -54,8 +54,8 @@ static int wolfIoT_initialized = 0;
  */
 
 /* I/O calls */
-static wolfSSL_IOTSafe_CSIM_read_cb csim_read_cb = NULL;
-static wolfSSL_IOTSafe_CSIM_write_cb csim_write_cb = NULL;
+static cI_IOTSafe_CSIM_read_cb csim_read_cb = NULL;
+static cI_IOTSafe_CSIM_write_cb csim_write_cb = NULL;
 
 #define GETRAND_CMD_SIZE (24 + 2)
 #define IOTSAFE_MAX_RETRIES (8)
@@ -82,7 +82,7 @@ static int csim_read(char *buf, int len)
     if (csim_read_cb)
         return csim_read_cb(buf, len);
     else
-        return -WOLFSSL_ERROR_SYSCALL;
+        return -CI_ERROR_SYSCALL;
 }
 
 static int csim_write(const char *buf, int len)
@@ -93,7 +93,7 @@ static int csim_write(const char *buf, int len)
     if (csim_write_cb)
         return csim_write_cb(buf, len);
     else
-        return -WOLFSSL_ERROR_SYSCALL;
+        return -CI_ERROR_SYSCALL;
 }
 
 /* APDU string parser/expect
@@ -106,7 +106,7 @@ static int hex_to_bytes(const char *hex, unsigned char *output, unsigned long sz
         ch1 = HexCharToByte(hex[i * 2]);
         ch2 = HexCharToByte(hex[i * 2 + 1]);
         if ((ch1 < 0) || (ch2 < 0)) {
-            WOLFSSL_MSG("hex_to_bytes: syntax error");
+            CI_MSG("hex_to_bytes: syntax error");
             return -1;
         }
         output[i] = (unsigned char)((ch1 << 4) + ch2);
@@ -419,13 +419,13 @@ static int iotsafe_init(void)
     if (ret < 0)
         return ret;
 
-    WOLFSSL_MSG("ATE0 OK!");
+    CI_MSG("ATE0 OK!");
     if (expect_csim_response(atcmd_load_applet_str,
                 (word32)XSTRLEN(atcmd_load_applet_str), &reply) < 0) {
-        WOLFSSL_MSG("FAIL: no Applet code response from iot-safe init");
+        CI_MSG("FAIL: no Applet code response from iot-safe init");
         expect_ok("AT", 2);
     } else {
-        WOLFSSL_MSG("IoT Safe Applet INIT OK");
+        CI_MSG("IoT Safe Applet INIT OK");
     }
     if (expect_tok(NULL, 0, NULL, NULL) < 0)
         return -1;
@@ -465,14 +465,14 @@ static int iotsafe_readfile(uint8_t *file_id, uint16_t file_id_sz,
         if (hex_to_bytes(filesz_s + 6, &fs_lsb, 1) < 0)
             return -1;
         file_sz = (fs_msb << 8) + fs_lsb;
-        WOLFSSL_MSG("Stat successful on file");
+        CI_MSG("Stat successful on file");
         #ifdef DEBUG_IOTSAFE
             printf("File size: %d (%04x)", file_sz, file_sz);
         #endif
     }
 
     if (file_sz > max_size) {
-        WOLFSSL_MSG("iotsafe_readfile: insufficient space in buffer");
+        CI_MSG("iotsafe_readfile: insufficient space in buffer");
         return -1;
     }
 #endif
@@ -501,8 +501,8 @@ static int iotsafe_readfile(uint8_t *file_id, uint16_t file_id_sz,
                     if (content[idx] == 0 && content[idx+1] == 0) {
                         off = idx;
 #ifdef DEBUG_IOTSAFE
-                        WOLFSSL_MSG("Stripped trailing zeros from cert buffer.");
-                        WOLFSSL_BUFFER(content, off);
+                        CI_MSG("Stripped trailing zeros from cert buffer.");
+                        CI_BUFFER(content, off);
 #endif
                         break;
                     }
@@ -511,7 +511,7 @@ static int iotsafe_readfile(uint8_t *file_id, uint16_t file_id_sz,
             }
 #endif
         } else {
-            WOLFSSL_MSG("IoTSafe: Error reading file.");
+            CI_MSG("IoTSafe: Error reading file.");
             return -1;
         }
     }
@@ -541,7 +541,7 @@ static int iotsafe_getrandom(unsigned char* output, unsigned long sz)
 
     ret = expect_csim_response(csim_cmd, (word32)GETRAND_CMD_SIZE, &resp);
     if (ret <= 0) {
-        WOLFSSL_MSG("Unexpected reply from RAND");
+        CI_MSG("Unexpected reply from RAND");
         ret = WC_HW_E;
     } else {
         ret = hexbuffer_conv(resp, output, sz);
@@ -570,31 +570,31 @@ static int iotsafe_parse_public_key(char* resp, int len, ecc_key *key)
     char *rkey, *ktype, *payload_str;
     char Qx[IOTSAFE_ECC_KSIZE * 2 + 1], Qy[IOTSAFE_ECC_KSIZE * 2 + 1];
     if (len < IOTSAFE_TAG_ECC_KEY_FIELD_SZ + 2) {
-        WOLFSSL_MSG("Response from iot-safe: too short");
+        CI_MSG("Response from iot-safe: too short");
         return BAD_STATE_E;
     }
     rkey = search_tlv(resp, len, IOTSAFE_TAG_ECC_KEY_FIELD);
     if (rkey == NULL) {
-        WOLFSSL_MSG("IoT safe Error in rkey response");
+        CI_MSG("IoT safe Error in rkey response");
         return MISSING_KEY;
     }
     ktype = search_tlv(rkey + 4, IOTSAFE_TAG_ECC_KEY_FIELD_SZ,
             IOTSAFE_TAG_ECC_KEY_TYPE);
     if (ktype == NULL) {
-        WOLFSSL_MSG("IoT safe Error in ktype response");
+        CI_MSG("IoT safe Error in ktype response");
         return MISSING_KEY;
     }
     payload_str = search_tlv(ktype + 4, IOTSAFE_TAG_ECC_KEY_TYPE_SZ,
             IOTSAFE_TAG_ECC_KEY_XY);
     if (payload_str == NULL) {
-        WOLFSSL_MSG("IoT safe: Error in payload response");
+        CI_MSG("IoT safe: Error in payload response");
         return MISSING_KEY;
     }
     XMEMSET(Qx, 0, sizeof(Qx));
     XMEMSET(Qy, 0, sizeof(Qy));
     ret = wc_ecc_init(key);
     if (ret < 0) {
-        WOLFSSL_MSG("Cannot initialize ecc key to store IoTSafe public key");
+        CI_MSG("Cannot initialize ecc key to store IoTSafe public key");
         return -1;
     }
     XSTRNCPY(Qx, payload_str + 6, IOTSAFE_ECC_KSIZE * 2);
@@ -602,10 +602,10 @@ static int iotsafe_parse_public_key(char* resp, int len, ecc_key *key)
 
     ret = wc_ecc_import_raw_ex(key, Qx, Qy, NULL, IOTSAFE_ECC_KTYPE);
     if (ret < 0) {
-        WOLFSSL_MSG("Could not import raw key into ecc key");
+        CI_MSG("Could not import raw key into ecc key");
         return ret;
     }
-    WOLFSSL_MSG("Get Public key: OK");
+    CI_MSG("Get Public key: OK");
     return 0;
 }
 
@@ -626,7 +626,7 @@ static int iotsafe_gen_keypair(byte *wr_slot, unsigned long id_size,
     iotsafe_cmd_complete(csim_cmd);
     ret = expect_csim_response(csim_cmd, (word32)XSTRLEN(csim_cmd), &resp);
     if (ret < 1) {
-        WOLFSSL_MSG("Unexpected reply from Keygen");
+        CI_MSG("Unexpected reply from Keygen");
         ret = WC_HW_E;
     } else if (key != NULL) {
         if (iotsafe_parse_public_key(resp, ret, key) == 0) {
@@ -658,7 +658,7 @@ static int iotsafe_get_public_key(byte *pubkey_id, unsigned long id_size,
     iotsafe_cmd_complete(csim_cmd);
     ret = expect_csim_response(csim_cmd, (word32)XSTRLEN(csim_cmd), &resp);
     if (ret < 1) {
-        WOLFSSL_MSG("Error exporting EPH public key from IoT-Safe");
+        CI_MSG("Error exporting EPH public key from IoT-Safe");
         return WC_HW_E;
     }
 
@@ -686,7 +686,7 @@ static int iotsafe_put_public_key(byte *pubkey_id, unsigned long id_size,
         ecc_pub_raw + 5, &qxlen,
         ecc_pub_raw + 5 + IOTSAFE_ECC_KSIZE, &qylen);
     if (ret != 0) {
-        WOLFSSL_MSG("IoT Safe: Could not export public key: Error");
+        CI_MSG("IoT Safe: Could not export public key: Error");
         return ret;
     }
 
@@ -696,7 +696,7 @@ static int iotsafe_put_public_key(byte *pubkey_id, unsigned long id_size,
     iotsafe_cmd_add_tlv(csim_cmd, IOTSAFE_TAG_PUBKEY_ID, id_size, pubkey_id);
     iotsafe_cmd_complete(csim_cmd);
     if (expect_ok(csim_cmd, (word32)XSTRLEN(csim_cmd)) < 0) {
-        WOLFSSL_MSG("Unexpected reply when storing public key");
+        CI_MSG("Unexpected reply when storing public key");
         return WC_HW_E;
     }
 
@@ -718,7 +718,7 @@ static int iotsafe_put_public_key(byte *pubkey_id, unsigned long id_size,
         iotsafe_cmd_complete(csim_cmd);
         if (expect_csim_response(csim_cmd,
                     (word32)XSTRLEN(csim_cmd), &resp) < 0) {
-            WOLFSSL_MSG("Unexpected reply when storing public key (update)");
+            CI_MSG("Unexpected reply when storing public key (update)");
             ret = WC_HW_E;
         } else {
             iotsafe_cmd_start(csim_cmd, IOTSAFE_CLASS,
@@ -752,7 +752,7 @@ static int iotsafe_hkdf_extract(byte* prk, const byte* salt, word32 saltLen,
     int hash_len;
     uint16_t hash_algo_be = 0;
 
-    WOLFSSL_MSG("Enter iotsafe_hkdf_extract");
+    CI_MSG("Enter iotsafe_hkdf_extract");
     switch (digest) {
 #ifndef NO_SHA256
         case WC_SHA256:
@@ -760,13 +760,13 @@ static int iotsafe_hkdf_extract(byte* prk, const byte* salt, word32 saltLen,
             hash_len = WC_SHA256_DIGEST_SIZE;
             break;
 #endif
-#ifdef WOLFSSL_SHA384
+#ifdef CI_SHA384
         case WC_SHA384:
             hash_algo = (uint16_t)2;
             hash_len = WC_SHA384_DIGEST_SIZE;
             break;
 #endif
-#ifdef WOLFSSL_SHA512
+#ifdef CI_SHA512
         case WC_SHA512:
             hash_algo = (uint16_t)4;
             hash_len = WC_SHA512_DIGEST_SIZE;
@@ -803,7 +803,7 @@ static int iotsafe_hkdf_extract(byte* prk, const byte* salt, word32 saltLen,
     iotsafe_cmd_add_tlv(csim_cmd, IOTSAFE_TAG_HASH_ALGO, 2, (const byte*)&hash_algo_be);
     iotsafe_cmd_complete(csim_cmd);
     if (expect_csim_response(csim_cmd, (word32)XSTRLEN(csim_cmd), &resp) < 1) {
-        WOLFSSL_MSG("Unexpected reply from HKDF extract");
+        CI_MSG("Unexpected reply from HKDF extract");
         ret = WC_HW_E;
     } else {
         ret = hexbuffer_conv(resp, prk, hash_len);
@@ -831,7 +831,7 @@ static int iotsafe_sign_hash(byte *privkey_idx, uint16_t id_size,
     R[2*IOTSAFE_ECC_KSIZE] = '\0';
     S[2*IOTSAFE_ECC_KSIZE] = '\0';
 
-    WOLFSSL_MSG("Enter iotsafe_sign_hash");
+    CI_MSG("Enter iotsafe_sign_hash");
 
     iotsafe_cmd_start(csim_cmd, IOTSAFE_CLASS, IOTSAFE_INS_SIGN_INIT, 0, 1);
     iotsafe_cmd_add_tlv(csim_cmd, IOTSAFE_TAG_PRIVKEY_ID, id_size, privkey_idx);
@@ -847,7 +847,7 @@ static int iotsafe_sign_hash(byte *privkey_idx, uint16_t id_size,
             return -1;
         }
         if (expect_ok(csim_cmd, (word32)XSTRLEN(csim_cmd)) < 0) {
-            WOLFSSL_MSG("Unexpected reply from IoTsafe EC sign");
+            CI_MSG("Unexpected reply from IoTsafe EC sign");
             return WC_HW_E;
         }
         do {
@@ -893,10 +893,10 @@ static int iotsafe_sign_hash(byte *privkey_idx, uint16_t id_size,
                 ret = wc_ecc_rs_to_sig(R, S, signature, sigLen);
             } else {
                 ret = WC_HW_E;
-                WOLFSSL_MSG("Invalid response from EC sign update");
+                CI_MSG("Invalid response from EC sign update");
             }
         } else {
-            WOLFSSL_MSG("Invalid/no response from EC sign update");
+            CI_MSG("Invalid/no response from EC sign update");
         }
 
         /* Terminate sign/sign session. */
@@ -919,7 +919,7 @@ static int iotsafe_sign_hash(byte *privkey_idx, uint16_t id_size,
     } else {
         ret = NOT_COMPILED_IN; /* RSA not yet supported */
     }
-    WOLFSSL_MSG("iotsafe_sign_hash return point");
+    CI_MSG("iotsafe_sign_hash return point");
     return ret;
 }
 
@@ -947,7 +947,7 @@ static int iotsafe_verify_hash(byte *pubkey_idx, uint16_t id_size,
 
     if (sign_algo == IOTSAFE_SIGN_ECDSA) {
         if (expect_ok(csim_cmd, (word32)XSTRLEN(csim_cmd)) < 0) {
-            WOLFSSL_MSG("Unexpected reply from IoTsafe EC verify");
+            CI_MSG("Unexpected reply from IoTsafe EC verify");
             return WC_HW_E;
         }
         do {
@@ -973,10 +973,10 @@ static int iotsafe_verify_hash(byte *pubkey_idx, uint16_t id_size,
 
         ret = expect_csim_response(csim_cmd, (word32)XSTRLEN(csim_cmd), &resp);
         if (ret < 0) {
-            WOLFSSL_MSG("Invalid response from EC verify update");
+            CI_MSG("Invalid response from EC verify update");
         } else if (ret > 0) {
             if (XSTRCMP("6D01", resp) == 0) {
-                WOLFSSL_MSG("Invalid signature!");
+                CI_MSG("Invalid signature!");
                 /* 6D01 : Invalid signature. Return 0 and set *result to 0 */
                 *result = 0;
                 ret = 0;
@@ -1029,16 +1029,16 @@ static int iotsafe_verify_hash(byte *pubkey_idx, uint16_t id_size,
 #endif
 
 #ifdef HAVE_PK_CALLBACKS
-static int wolfIoT_ecc_keygen(WOLFSSL* ssl, struct ecc_key* key,
+static int wolfIoT_ecc_keygen(CI* ssl, struct ecc_key* key,
     unsigned int keySz, int ecc_curve, void* ctx)
 {
     int ret;
-    IOTSAFE *iotsafe = wolfSSL_get_iotsafe_ctx(ssl);
+    IOTSAFE *iotsafe = cI_get_iotsafe_ctx(ssl);
 
     if (iotsafe == NULL) {
         return BAD_FUNC_ARG;
     }
-    WOLFSSL_MSG("IOTSAFE: Called wolfIoT_ecc_keygen");
+    CI_MSG("IOTSAFE: Called wolfIoT_ecc_keygen");
 
 #ifdef DEBUG_IOTSAFE
     printf("IOTSAFE PK ECC KeyGen: keySz %d, Curve ID %d, Slot %d\n",
@@ -1056,7 +1056,7 @@ static int wolfIoT_ecc_keygen(WOLFSSL* ssl, struct ecc_key* key,
             ret = 0;
         }
     } else {
-        WC_RNG *rng = wolfSSL_GetRNG(ssl);
+        WC_RNG *rng = cI_GetRNG(ssl);
         ret = wc_ecc_init(key);
         if (ret == 0) {
             /* create new key */
@@ -1075,7 +1075,7 @@ static int wolfIoT_hkdf_extract(byte* prk, const byte* salt, word32 saltLen,
     const  byte* localSalt;  /* either points to user input or tmp */
     byte tmp[WC_MAX_DIGEST_SIZE]; /* localSalt helper */
 
-    WOLFSSL_MSG("IOTSAFE: Called wolfIoT_hkdf_extract\n");
+    CI_MSG("IOTSAFE: Called wolfIoT_hkdf_extract\n");
 
     localSalt = salt;
 
@@ -1096,26 +1096,26 @@ static int wolfIoT_hkdf_extract(byte* prk, const byte* salt, word32 saltLen,
 }
 #endif
 
-static int wolfIoT_ecc_sign(WOLFSSL* ssl,
+static int wolfIoT_ecc_sign(CI* ssl,
        const unsigned char* in, unsigned int inSz,
        unsigned char* out, word32* outSz,
        const unsigned char* keyDer, unsigned int keySz,
        void* ctx)
 {
     int ret;
-    IOTSAFE *iotsafe = wolfSSL_get_iotsafe_ctx(ssl);
+    IOTSAFE *iotsafe = cI_get_iotsafe_ctx(ssl);
     WC_RNG    *rng;
     word32    idx = 0;
     ecc_key   *myKey;
     byte*     keyBuf = (byte*)keyDer;
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
     ecc_key _myKey;
 #endif
 
     if (iotsafe == NULL) {
         return BAD_FUNC_ARG;
     }
-    WOLFSSL_MSG("IOTSAFE: Called wolfIoT_ecc_sign");
+    CI_MSG("IOTSAFE: Called wolfIoT_ecc_sign");
 
 #ifdef DEBUG_IOTSAFE
     printf("IOTSAFE PK ECC Sign: InSz %d, KeySz %d\n", inSz, keySz);
@@ -1129,7 +1129,7 @@ static int wolfIoT_ecc_sign(WOLFSSL* ssl,
         return ret;
     }
 
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
     myKey = &_myKey;
 #else
     myKey = (ecc_key*)XMALLOC(sizeof(ecc_key), NULL, DYNAMIC_TYPE_ECC);
@@ -1137,14 +1137,14 @@ static int wolfIoT_ecc_sign(WOLFSSL* ssl,
         return MEMORY_E;
 #endif
 
-    rng = wolfSSL_GetRNG(ssl);
+    rng = cI_GetRNG(ssl);
     ret = wc_ecc_init(myKey);
     if (ret == 0)
         ret = wc_EccPrivateKeyDecode(keyBuf, &idx, myKey, keySz);
     if (ret == 0)
         ret = wc_ecc_sign_hash(in, inSz, out, outSz, rng, myKey);
     wc_ecc_free(myKey);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(myKey, NULL, DYNAMIC_TYPE_ECC);
 #endif
 
@@ -1152,7 +1152,7 @@ static int wolfIoT_ecc_sign(WOLFSSL* ssl,
     return ret;
 }
 
-static int wolfIoT_ecc_verify(WOLFSSL *ssl,
+static int wolfIoT_ecc_verify(CI *ssl,
        const unsigned char* sig, unsigned int sigSz,
        const unsigned char* hash, unsigned int hashSz,
        const unsigned char* keyDer, unsigned int keySz,
@@ -1164,10 +1164,10 @@ static int wolfIoT_ecc_verify(WOLFSSL *ssl,
     word32 r_size = IOTSAFE_ECC_KSIZE, s_size = IOTSAFE_ECC_KSIZE;
     uint16_t id_size = IOTSAFE_ID_SIZE;
     word32 inOutIdx = 0;
-    IOTSAFE *iotsafe = wolfSSL_get_iotsafe_ctx(ssl);
+    IOTSAFE *iotsafe = cI_get_iotsafe_ctx(ssl);
     byte *pubkey_slot;
     byte *sig_raw;
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
     byte _sig_raw[IOTSAFE_ECC_KSIZE* 2];
     ecc_key _key;
 
@@ -1181,7 +1181,7 @@ static int wolfIoT_ecc_verify(WOLFSSL *ssl,
 
     pubkey_slot = (byte *)&iotsafe->peer_cert_slot;
 
-    WOLFSSL_MSG("IOTSAFE: Called wolfIoT_ecc_verify");
+    CI_MSG("IOTSAFE: Called wolfIoT_ecc_verify");
 
 #ifdef DEBUG_IOTSAFE
     printf("IOTSAFE PK ECC Verify: SigSz %d, HashSz %d, KeySz %d, Slot %d\n",
@@ -1191,7 +1191,7 @@ static int wolfIoT_ecc_verify(WOLFSSL *ssl,
     /* Invalidate verification, by default. */
     *result = 0;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     sig_raw = (byte*)XMALLOC(IOTSAFE_ECC_KSIZE * 2, NULL, DYNAMIC_TYPE_SIGNATURE);
     if (sig_raw == NULL)
         return MEMORY_E;
@@ -1203,7 +1203,7 @@ static int wolfIoT_ecc_verify(WOLFSSL *ssl,
 #endif
     ret = wc_ecc_init(key);
     if (ret != 0) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(key, NULL, DYNAMIC_TYPE_ECC);
         XFREE(sig_raw, NULL, DYNAMIC_TYPE_SIGNATURE);
     #endif
@@ -1246,7 +1246,7 @@ static int wolfIoT_ecc_verify(WOLFSSL *ssl,
         }
     }
     wc_ecc_free(key);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(key, NULL, DYNAMIC_TYPE_ECC);
     XFREE(sig_raw, NULL, DYNAMIC_TYPE_SIGNATURE);
 #endif
@@ -1254,7 +1254,7 @@ static int wolfIoT_ecc_verify(WOLFSSL *ssl,
     return ret;
 }
 
-static int wolfIoT_ecc_shared_secret(WOLFSSL* ssl, struct ecc_key* otherKey,
+static int wolfIoT_ecc_shared_secret(CI* ssl, struct ecc_key* otherKey,
         unsigned char* pubKeyDer, word32* pubKeySz,
         unsigned char* out, word32* outlen,
         int side, void* ctx)
@@ -1262,11 +1262,11 @@ static int wolfIoT_ecc_shared_secret(WOLFSSL* ssl, struct ecc_key* otherKey,
     int ret;
     char *resp;
     ecc_key *tmpKey;
-    IOTSAFE *iotsafe = wolfSSL_get_iotsafe_ctx(ssl);
+    IOTSAFE *iotsafe = cI_get_iotsafe_ctx(ssl);
     byte *keypair_slot;
     byte *pubkey_idx;
     int retries = 0;
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
     ecc_key _tmpKey;
     tmpKey = &_tmpKey;
 #endif
@@ -1275,21 +1275,21 @@ static int wolfIoT_ecc_shared_secret(WOLFSSL* ssl, struct ecc_key* otherKey,
         return BAD_FUNC_ARG;
     }
 
-    WOLFSSL_MSG("IOTSAFE: Called wolfIoT_ecc_shared_secret");
+    CI_MSG("IOTSAFE: Called wolfIoT_ecc_shared_secret");
 
 #ifdef DEBUG_IOTSAFE
     printf("IOTSAFE PK ECC PMS: Side %s, Peer Curve %d\n",
-        side == WOLFSSL_CLIENT_END ? "client" : "server", otherKey->dp->id);
+        side == CI_CLIENT_END ? "client" : "server", otherKey->dp->id);
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     tmpKey = (ecc_key*)XMALLOC(sizeof(ecc_key), NULL, DYNAMIC_TYPE_ECC);
     if (tmpKey == NULL)
         return MEMORY_E;
 #endif
     ret = wc_ecc_init(tmpKey);
     if (ret != 0) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(tmpKey, NULL, DYNAMIC_TYPE_ECC);
     #endif
         return ret;
@@ -1301,18 +1301,18 @@ static int wolfIoT_ecc_shared_secret(WOLFSSL* ssl, struct ecc_key* otherKey,
         pubkey_idx = (byte *)(&iotsafe->peer_pubkey_slot);
 
         /* TLS v1.3 calls key gen already, so don't do it here */
-        if (wolfSSL_GetVersion(ssl) < WOLFSSL_TLSV1_3) {
-            WOLFSSL_MSG("Generating ECDH key pair");
+        if (cI_GetVersion(ssl) < CI_TLSV1_3) {
+            CI_MSG("Generating ECDH key pair");
             ret = iotsafe_gen_keypair(keypair_slot, id_size, tmpKey);
             if (ret < 0) {
-                WOLFSSL_MSG("Error generating IoT-safe key pair");
+                CI_MSG("Error generating IoT-safe key pair");
             }
             if (ret == 0) {
-                WOLFSSL_MSG("Public key not yet retrieved, using GetPublic");
+                CI_MSG("Public key not yet retrieved, using GetPublic");
                 /* Importing generated public key */
                 ret = iotsafe_get_public_key(keypair_slot, id_size, tmpKey);
                 if (ret < 0) {
-                    WOLFSSL_MSG("Error retrieving public key via GetPublic");
+                    CI_MSG("Error retrieving public key via GetPublic");
                     ret = WC_HW_E;
                 }
             } else if (ret == 1) {
@@ -1322,10 +1322,10 @@ static int wolfIoT_ecc_shared_secret(WOLFSSL* ssl, struct ecc_key* otherKey,
                 /* Exporting generated public key into DER buffer */
                 ret = wc_ecc_export_x963(tmpKey, pubKeyDer, pubKeySz);
                 if (ret == 0) {
-                    WOLFSSL_MSG(
+                    CI_MSG(
                             "IoT-SAFE: Key pair generated, public key exported");
                 } else {
-                    WOLFSSL_MSG("IoT-SAFE: Error storing Public key.");
+                    CI_MSG("IoT-SAFE: Error storing Public key.");
                 }
             }
         }
@@ -1334,7 +1334,7 @@ static int wolfIoT_ecc_shared_secret(WOLFSSL* ssl, struct ecc_key* otherKey,
             /* Store received public key from other endpoint in applet */
             ret = iotsafe_put_public_key(pubkey_idx, id_size, otherKey);
             if (ret < 0) {
-                WOLFSSL_MSG("IoT-SAFE: Error in PutPublic");
+                CI_MSG("IoT-SAFE: Error in PutPublic");
             }
         }
         if (ret == 0) {
@@ -1360,7 +1360,7 @@ static int wolfIoT_ecc_shared_secret(WOLFSSL* ssl, struct ecc_key* otherKey,
             }
         }
         if (ret <= 0) {
-            WOLFSSL_MSG("Unexpected reply in ECDH command");
+            CI_MSG("Unexpected reply in ECDH command");
             ret = WC_HW_E;
         } else {
             int out_len = hex_to_bytes(resp, out, ret / 2);
@@ -1375,13 +1375,13 @@ static int wolfIoT_ecc_shared_secret(WOLFSSL* ssl, struct ecc_key* otherKey,
         ecc_key*  privKey = NULL;
         ecc_key*  pubKey = NULL;
         /* for client: create and export public key */
-        if (side == WOLFSSL_CLIENT_END) {
+        if (side == CI_CLIENT_END) {
             privKey = tmpKey;
             pubKey = otherKey;
 
             /* TLS v1.3 calls key gen already, so don't do it here */
-            if (wolfSSL_GetVersion(ssl) < WOLFSSL_TLSV1_3) {
-                WC_RNG *rng = wolfSSL_GetRNG(ssl);
+            if (cI_GetVersion(ssl) < CI_TLSV1_3) {
+                WC_RNG *rng = cI_GetRNG(ssl);
                 ret = wc_ecc_make_key_ex(rng, 0, privKey, otherKey->dp->id);
                 if (ret == 0) {
                     ret = wc_ecc_export_x963(privKey, pubKeyDer, pubKeySz);
@@ -1389,7 +1389,7 @@ static int wolfIoT_ecc_shared_secret(WOLFSSL* ssl, struct ecc_key* otherKey,
             }
         }
         /* for server: import public key */
-        else if (side == WOLFSSL_SERVER_END) {
+        else if (side == CI_SERVER_END) {
             privKey = otherKey;
             pubKey = tmpKey;
 
@@ -1405,7 +1405,7 @@ static int wolfIoT_ecc_shared_secret(WOLFSSL* ssl, struct ecc_key* otherKey,
         }
     }
     wc_ecc_free(tmpKey);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(tmpKey, NULL, DYNAMIC_TYPE_ECC);
 #endif
     (void)ctx;
@@ -1414,14 +1414,14 @@ static int wolfIoT_ecc_shared_secret(WOLFSSL* ssl, struct ecc_key* otherKey,
 
 #ifndef NO_DH
 /* Public DH Key Callback support */
-static int wolfIoT_dh_agree(WOLFSSL* ssl, struct DhKey* key,
+static int wolfIoT_dh_agree(CI* ssl, struct DhKey* key,
         const unsigned char* priv, unsigned int privSz,
         const unsigned char* otherPubKeyDer, unsigned int otherPubKeySz,
         unsigned char* out, word32* outlen,
         void* ctx)
 {
 
-    WOLFSSL_MSG("IOTSAFE: Called wolfIoT_ecc_dh_agree");
+    CI_MSG("IOTSAFE: Called wolfIoT_ecc_dh_agree");
     (void)ctx;
     (void)ssl;
     (void)key;
@@ -1540,18 +1540,18 @@ int wolfIoTSafe_GetCert(uint8_t id, unsigned char *output, unsigned long sz)
 }
 
 /* API to set target specific I/O callbacks */
-void wolfIoTSafe_SetCSIM_read_cb(wolfSSL_IOTSafe_CSIM_read_cb rf)
+void wolfIoTSafe_SetCSIM_read_cb(cI_IOTSafe_CSIM_read_cb rf)
 {
     csim_read_cb = rf;
 }
 
-void wolfIoTSafe_SetCSIM_write_cb(wolfSSL_IOTSafe_CSIM_write_cb wf)
+void wolfIoTSafe_SetCSIM_write_cb(cI_IOTSafe_CSIM_write_cb wf)
 {
     csim_write_cb = wf;
 }
 
-/* API to equip target wolfSSL CTX to the IoT-Safe subsystem. */
-int wolfSSL_CTX_iotsafe_enable(WOLFSSL_CTX *ctx)
+/* API to equip target cI CTX to the IoT-Safe subsystem. */
+int cI_CTX_iotsafe_enable(CI_CTX *ctx)
 {
     if ( !wolfIoT_initialized) {
         if (iotsafe_init() < 0)
@@ -1560,20 +1560,20 @@ int wolfSSL_CTX_iotsafe_enable(WOLFSSL_CTX *ctx)
 
 #if defined(HAVE_PK_CALLBACKS)
     #ifdef HAVE_ECC
-    wolfSSL_CTX_SetEccSignCb(ctx, wolfIoT_ecc_sign);
-    wolfSSL_CTX_SetEccVerifyCb(ctx, wolfIoT_ecc_verify);
-    wolfSSL_CTX_SetEccKeyGenCb(ctx, wolfIoT_ecc_keygen);
-    wolfSSL_CTX_SetEccSharedSecretCb(ctx, wolfIoT_ecc_shared_secret);
+    cI_CTX_SetEccSignCb(ctx, wolfIoT_ecc_sign);
+    cI_CTX_SetEccVerifyCb(ctx, wolfIoT_ecc_verify);
+    cI_CTX_SetEccKeyGenCb(ctx, wolfIoT_ecc_keygen);
+    cI_CTX_SetEccSharedSecretCb(ctx, wolfIoT_ecc_shared_secret);
     #ifdef HAVE_HKDF
-    wolfSSL_CTX_SetHKDFExtractCb(ctx, wolfIoT_hkdf_extract);
+    cI_CTX_SetHKDFExtractCb(ctx, wolfIoT_hkdf_extract);
     #endif
     #ifndef NO_DH
-    wolfSSL_CTX_SetDhAgreeCb(ctx, wolfIoT_dh_agree);
+    cI_CTX_SetDhAgreeCb(ctx, wolfIoT_dh_agree);
     #endif /* NO_DH */
-    WOLFSSL_MSG("ECC callbacks set to IoT_safe interface");
+    CI_MSG("ECC callbacks set to IoT_safe interface");
     #endif
     #ifndef NO_RSA
-    /* wolfSSL_CTX_SetRsaSignCb(wolfIoT_rsa_sign); */ /* TODO: RSA callbacks */
+    /* cI_CTX_SetRsaSignCb(wolfIoT_rsa_sign); */ /* TODO: RSA callbacks */
     #endif
 #else
     (void)ctx;
@@ -1581,7 +1581,7 @@ int wolfSSL_CTX_iotsafe_enable(WOLFSSL_CTX *ctx)
     return 0;
 }
 
-int wolfSSL_iotsafe_on_ex(WOLFSSL *ssl, byte *privkey_id, byte *ecdh_keypair_slot,
+int cI_iotsafe_on_ex(CI *ssl, byte *privkey_id, byte *ecdh_keypair_slot,
         byte *peer_pubkey_slot, byte *peer_cert_slot, word16 id_size)
 {
 #if defined(HAVE_PK_CALLBACKS)
@@ -1592,11 +1592,11 @@ int wolfSSL_iotsafe_on_ex(WOLFSSL *ssl, byte *privkey_id, byte *ecdh_keypair_slo
     XMEMCPY(&iotsafe.peer_pubkey_slot, peer_pubkey_slot, id_size);
     XMEMCPY(&iotsafe.peer_cert_slot, peer_cert_slot, id_size);
     iotsafe.enabled = 1;
-    ret = wolfSSL_set_iotsafe_ctx(ssl, &iotsafe);
+    ret = cI_set_iotsafe_ctx(ssl, &iotsafe);
     if (ret == 0) {
-        WOLFSSL_MSG("IOTSAFE is ON");
+        CI_MSG("IOTSAFE is ON");
     } else {
-        WOLFSSL_MSG("Error setting IOT-Safe Context on SSL Session");
+        CI_MSG("Error setting IOT-Safe Context on SSL Session");
     }
     return ret;
 #else
@@ -1610,10 +1610,10 @@ int wolfSSL_iotsafe_on_ex(WOLFSSL *ssl, byte *privkey_id, byte *ecdh_keypair_slo
 #endif
 }
 
-int wolfSSL_iotsafe_on(WOLFSSL *ssl, byte privkey_id,
+int cI_iotsafe_on(CI *ssl, byte privkey_id,
        byte ecdh_keypair_slot, byte peer_pubkey_slot, byte peer_cert_slot)
 {
-    return wolfSSL_iotsafe_on_ex(ssl, &privkey_id, &ecdh_keypair_slot,
+    return cI_iotsafe_on_ex(ssl, &privkey_id, &ecdh_keypair_slot,
             &peer_pubkey_slot, &peer_cert_slot, 1);
 }
-#endif /* WOLFSSL_IOTSAFE */
+#endif /* CI_IOTSAFE */

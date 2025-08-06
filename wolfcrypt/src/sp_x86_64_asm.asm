@@ -1,15 +1,15 @@
 ; /* sp_x86_64_asm.asm */
 ; /*
-; * Copyright (C) 2006-2024 wolfSSL Inc.
+; * Copyright (C) 2006-2024 cI Inc.
 ;  *
-;  * This file is part of wolfSSL.
+;  * This file is part of cI.
 ;  *
-;  * wolfSSL is free software; you can redistribute it and/or modify
+;  * cI is free software; you can redistribute it and/or modify
 ;  * it under the terms of the GNU General Public License as published by
 ;  * the Free Software Foundation; either version 2 of the License, or
 ;  * (at your option) any later version.
 ;  *
-;  * wolfSSL is distributed in the hope that it will be useful,
+;  * cI is distributed in the hope that it will be useful,
 ;  * but WITHOUT ANY WARRANTY; without even the implied warranty of
 ;  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 ;  * GNU General Public License for more details.
@@ -40,8 +40,8 @@ IFNDEF _WIN64
 _WIN64 = 1
 ENDIF
 
-IFNDEF WOLFSSL_SP_NO_2048
-IFNDEF WOLFSSL_SP_NO_2048
+IFNDEF CI_SP_NO_2048
+IFNDEF CI_SP_NO_2048
 ; /* Read big endian unsigned byte array into r.
 ;  * Uses the bswap instruction.
 ;  *
@@ -20706,8 +20706,8 @@ sp_2048_lshift_32 ENDP
 _text ENDS
 ENDIF
 ENDIF
-IFNDEF WOLFSSL_SP_NO_3072
-IFNDEF WOLFSSL_SP_NO_3072
+IFNDEF CI_SP_NO_3072
+IFNDEF CI_SP_NO_3072
 ; /* Read big endian unsigned byte array into r.
 ;  * Uses the bswap instruction.
 ;  *
@@ -40602,8 +40602,8 @@ sp_3072_lshift_48 ENDP
 _text ENDS
 ENDIF
 ENDIF
-IFDEF WOLFSSL_SP_4096
-IFDEF WOLFSSL_SP_4096
+IFDEF CI_SP_4096
+IFDEF CI_SP_4096
 ; /* Read big endian unsigned byte array into r.
 ;  * Uses the bswap instruction.
 ;  *
@@ -54177,7 +54177,7 @@ sp_4096_lshift_64 ENDP
 _text ENDS
 ENDIF
 ENDIF
-IFNDEF WOLFSSL_SP_NO_256
+IFNDEF CI_SP_NO_256
 ; /* Multiply a and b into r. (r = a * b)
 ;  *
 ;  * r  A single precision integer.
@@ -58003,7 +58003,7 @@ sp_256_mod_inv_avx2_4 ENDP
 _text ENDS
 ENDIF
 ENDIF
-IFDEF WOLFSSL_SP_384
+IFDEF CI_SP_384
 ; /* Multiply a and b into r. (r = a * b)
 ;  *
 ;  * r  A single precision integer.
@@ -61190,7 +61190,7 @@ L_384_num_bits_6_done:
 sp_384_num_bits_6 ENDP
 _text ENDS
 ENDIF
-IFDEF WOLFSSL_SP_521
+IFDEF CI_SP_521
 ; /* Multiply a and b into r. (r = a * b)
 ;  *
 ;  * r  A single precision integer.
@@ -68070,7 +68070,7 @@ L_521_num_bits_9_done:
 sp_521_num_bits_9 ENDP
 _text ENDS
 ENDIF
-IFDEF WOLFSSL_SP_1024
+IFDEF CI_SP_1024
 ; /* Multiply a and b into r. (r = a * b)
 ;  *
 ;  * r  A single precision integer.

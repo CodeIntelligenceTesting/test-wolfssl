@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # dtlscid.test
-# Copyright wolfSSL 2022-2024
+# Copyright cI 2022-2024
 
 # if we can, isolate the network namespace to eliminate port collisions.
 if [[ -n "$NETWORK_UNSHARE_HELPER" ]]; then
@@ -32,16 +32,16 @@ CCID="AA"
 SCID="BB"
 HEXCID=$(printf $CCID | od -An -tx1 | tr -d ' \n')
 HEXSCID=$(printf $SCID | od -An -tx1 | tr -d ' \n')
-WOLFSSL_ROOT=$(pwd)
+CI_ROOT=$(pwd)
 
 test_cid () {
     echo "Running test_cid"
     SERVER_FILE=$(mktemp)
     CLIENT_FILE=$(mktemp)
-    $WOLFSSL_ROOT/examples/server/server -v4 -u --cid $SCID 1> $SERVER_FILE &
+    $CI_ROOT/examples/server/server -v4 -u --cid $SCID 1> $SERVER_FILE &
     SERVER_PID=$!
     sleep 0.2
-    $WOLFSSL_ROOT/examples/client/client -v4 -u --cid $CCID 1> $CLIENT_FILE
+    $CI_ROOT/examples/client/client -v4 -u --cid $CCID 1> $CLIENT_FILE
     wait $SERVER_PID
     SERVER_PID=
     grep "Sending CID is ${HEXSCID}" $CLIENT_FILE > /dev/null

@@ -1,15 +1,15 @@
 /* mcapi_test.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -26,26 +26,26 @@
 
 
 /* mc api header */
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #include "crypto.h"
 
-/* sanity test against our default implementation, wolfssl headers  */
-#include <wolfssl/wolfcrypt/md5.h>
-#include <wolfssl/wolfcrypt/sha.h>
-#include <wolfssl/wolfcrypt/sha256.h>
-#include <wolfssl/wolfcrypt/sha512.h>
-#include <wolfssl/wolfcrypt/hmac.h>
-#include <wolfssl/wolfcrypt/compress.h>
-#include <wolfssl/wolfcrypt/random.h>
-#include <wolfssl/wolfcrypt/des3.h>
-#include <wolfssl/wolfcrypt/aes.h>
-#include <wolfssl/wolfcrypt/ecc.h>
-#include <wolfssl/wolfcrypt/rsa.h>
+/* sanity test against our default implementation, ci headers  */
+#include <ci/wolfcrypt/md5.h>
+#include <ci/wolfcrypt/sha.h>
+#include <ci/wolfcrypt/sha256.h>
+#include <ci/wolfcrypt/sha512.h>
+#include <ci/wolfcrypt/hmac.h>
+#include <ci/wolfcrypt/compress.h>
+#include <ci/wolfcrypt/random.h>
+#include <ci/wolfcrypt/des3.h>
+#include <ci/wolfcrypt/aes.h>
+#include <ci/wolfcrypt/ecc.h>
+#include <ci/wolfcrypt/rsa.h>
 #define USE_CERT_BUFFERS_1024
-#include <wolfssl/certs_test.h>
+#include <ci/certs_test.h>
 
-#if defined(WOLFSSL_MICROCHIP_PIC32MZ)
+#if defined(CI_MICROCHIP_PIC32MZ)
     #define MICROCHIP_PIC32
     #include <xc.h>
     #pragma config ICESEL = ICS_PGx2

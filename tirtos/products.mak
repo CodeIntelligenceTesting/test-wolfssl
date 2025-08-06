@@ -2,7 +2,7 @@
 #  ======== products.mak ========
 #
 #
-# Read the http://processors.wiki.ti.com/index.php/Using_wolfSSL_with_TI-RTOS
+# Read the http://processors.wiki.ti.com/index.php/Using_cI_with_TI-RTOS
 # for instructions to download the software required.
 
 # XDC_INSTALL_DIR is the path to XDCtools directory.

@@ -1,15 +1,15 @@
 /* xil-aesgcm.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,21 +24,21 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 /* Make calls to Xilinx hardened AES-GCM crypto */
 
-#if !defined(NO_AES) && defined(WOLFSSL_XILINX_CRYPT)
+#if !defined(NO_AES) && defined(CI_XILINX_CRYPT)
 
-#include <wolfssl/wolfcrypt/aes.h>
+#include <ci/wolfcrypt/aes.h>
 
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
@@ -50,7 +50,7 @@ enum {
 
 #ifdef HAVE_AESGCM
 
-#if defined(WOLFSSL_XILINX_CRYPT_VERSAL)
+#if defined(CI_XILINX_CRYPT_VERSAL)
 
 #include "xsecure_aesclient.h"
 
@@ -69,7 +69,7 @@ enum aad_state {
 
 static WC_INLINE int aligned_xmalloc(byte** buf, byte** aligned, void* heap, word32 size, word32 align)
 {
-#ifndef NO_WOLFSSL_ALLOC_ALIGN
+#ifndef NO_CI_ALLOC_ALIGN
     byte* tmp = (byte*)XMALLOC(size + align, heap, DYNAMIC_TYPE_TMP_BUFFER);
     if (tmp == NULL)
         return MEMORY_E;
@@ -79,8 +79,8 @@ static WC_INLINE int aligned_xmalloc(byte** buf, byte** aligned, void* heap, wor
 
     return 0;
 #else
-    WOLFSSL_MSG("AES-ECB encrypt with bad alignment");
-    WOLFSSL_ERROR_VERBOSE(BAD_ALIGN_E);
+    CI_MSG("AES-ECB encrypt with bad alignment");
+    CI_ERROR_VERBOSE(BAD_ALIGN_E);
     return BAD_ALIGN_E;
 #endif
 }
@@ -95,7 +95,7 @@ static WC_INLINE void aligned_xfree(void* buf, void* heap)
 static WC_INLINE int check_keysize(word32 len)
 {
     if (len != AES_128_KEY_SIZE && len != AES_256_KEY_SIZE) {
-        WOLFSSL_MSG("Expecting a 128 or 256 bit key");
+        CI_MSG("Expecting a 128 or 256 bit key");
         return BAD_FUNC_ARG;
     }
     return 0;
@@ -115,18 +115,18 @@ int wc_AesGcmSetKey_ex(Aes* aes, const byte* key, word32 len, word32 kup)
 
     ret = wc_InitXsecure(&(aes->xSec));
     if (ret != 0) {
-        WOLFSSL_MSG("Unable to initialize xSecure for AES-GCM");
+        CI_MSG("Unable to initialize xSecure for AES-GCM");
         return ret;
     }
     ret = XSecure_AesInitialize(&(aes->xSec.cinst));
     if (ret != XST_SUCCESS) {
-        WOLFSSL_XIL_ERROR("Failed to initialize AES client instance", ret);
+        CI_XIL_ERROR("Failed to initialize AES client instance", ret);
         return WC_HW_E;
     }
 #ifdef WC_XIL_AESGCM_DPA_CM
     ret = XSecure_AesSetDpaCm(&(aes->xSec.cinst), 1);
     if (ret != XST_SUCCESS) {
-        WOLFSSL_XIL_ERROR("Failed to enable AES DPA countermeasures", ret);
+        CI_XIL_ERROR("Failed to enable AES DPA countermeasures", ret);
         return WC_HW_E;
     }
 #endif
@@ -153,12 +153,12 @@ static WC_INLINE int setup(Aes* aes,
     byte *aad_buf = NULL;
     int err;
 
-    WOLFSSL_XIL_DCACHE_FLUSH_RANGE((UINTPTR)aes->keyInit,
+    CI_XIL_DCACHE_FLUSH_RANGE((UINTPTR)aes->keyInit,
                                         sizeof(aes->keyInit));
 
     if (XSecure_AesWriteKey(&(aes->xSec.cinst), aes->kup, aes->xKeySize,
                             XIL_CAST_U64(aes->keyInit))) {
-        WOLFSSL_XIL_MSG("Failed to write key");
+        CI_XIL_MSG("Failed to write key");
         return 1;
     }
 
@@ -166,10 +166,10 @@ static WC_INLINE int setup(Aes* aes,
         XMEMCPY(iv_, iv, AEAD_NONCE_SZ);
         piv = iv_;
     }
-    WOLFSSL_XIL_DCACHE_FLUSH_RANGE((UINTPTR)piv, AEAD_NONCE_SZ);
+    CI_XIL_DCACHE_FLUSH_RANGE((UINTPTR)piv, AEAD_NONCE_SZ);
 
     if (init(&(aes->xSec.cinst), aes->kup, aes->xKeySize, XIL_CAST_U64(piv))) {
-        WOLFSSL_XIL_MSG("Failed to init");
+        CI_XIL_MSG("Failed to init");
         return 1;
     }
 
@@ -182,7 +182,7 @@ static WC_INLINE int setup(Aes* aes,
     /* ... or the AAD length is no multiple of 16,
      * as the HW-engine can't handle this.
      */
-    if ((authInSz % WOLFSSL_XSECURE_QWORD_SIZE) != 0) {
+    if ((authInSz % CI_XSECURE_QWORD_SIZE) != 0) {
         aes->aadStyle = SW_AAD;
         return 0;
     }
@@ -191,17 +191,17 @@ static WC_INLINE int setup(Aes* aes,
         err = aligned_xmalloc(&aad_buf, (byte**)&aad, aes->heap, authInSz,
         XIL_AESGCM_ALIGN);
         if (err) {
-            WOLFSSL_MSG("Failed to alloc memory for AESGCM AAD alignment");
+            CI_MSG("Failed to alloc memory for AESGCM AAD alignment");
             return 1;
         }
         XMEMCPY((void* )aad, authIn, authInSz);
     }
 
-    WOLFSSL_XIL_DCACHE_FLUSH_RANGE((UINTPTR)aad, authInSz);
+    CI_XIL_DCACHE_FLUSH_RANGE((UINTPTR)aad, authInSz);
 
     if (XSecure_AesUpdateAad(&(aes->xSec.cinst), XIL_CAST_U64(authIn),
                              authInSz)) {
-        WOLFSSL_XIL_MSG("Failed to set AAD");
+        CI_XIL_MSG("Failed to set AAD");
         err = 1;
     } else {
         aes->aadStyle = HW_ENGINE_AAD;
@@ -249,7 +249,7 @@ int wc_AesGcmEncrypt(       Aes* aes, byte* out,
     }
 
     if (ivSz != AEAD_NONCE_SZ) {
-        WOLFSSL_MSG("Expecting an IV size of 12");
+        CI_MSG("Expecting an IV size of 12");
         return BAD_FUNC_ARG;
     }
 
@@ -270,7 +270,7 @@ int wc_AesGcmEncrypt(       Aes* aes, byte* out,
         ret = aligned_xmalloc(&in_buf, &in_aligned, aes->heap, sz,
                               XIL_AESGCM_ALIGN);
         if (ret) {
-            WOLFSSL_MSG(
+            CI_MSG(
                     "Failed to alloc memory for AESGCM Encrypt alignment (in)");
             return 1;
         }
@@ -288,7 +288,7 @@ int wc_AesGcmEncrypt(       Aes* aes, byte* out,
                                   XIL_AESGCM_ALIGN);
             if (ret) {
                 aligned_xfree(in_buf, aes->heap);
-                WOLFSSL_MSG(
+                CI_MSG(
                         "Failed to alloc memory for AESGCM Encrypt alignment (out)");
                 return 1;
             }
@@ -298,25 +298,25 @@ int wc_AesGcmEncrypt(       Aes* aes, byte* out,
         out_aligned = out;
     }
 
-    WOLFSSL_XIL_DCACHE_FLUSH_RANGE((UINTPTR)in_aligned, sz);
-    WOLFSSL_XIL_DCACHE_FLUSH_RANGE((UINTPTR)out_aligned, sz);
-    WOLFSSL_XIL_DCACHE_FLUSH_RANGE((UINTPTR)tag, sizeof(tag));
+    CI_XIL_DCACHE_FLUSH_RANGE((UINTPTR)in_aligned, sz);
+    CI_XIL_DCACHE_FLUSH_RANGE((UINTPTR)out_aligned, sz);
+    CI_XIL_DCACHE_FLUSH_RANGE((UINTPTR)tag, sizeof(tag));
 
     if (XSecure_AesEncryptUpdate(&(aes->xSec.cinst), XIL_CAST_U64(in_aligned),
                                  XIL_CAST_U64(out_aligned), sz, TRUE)) {
-        WOLFSSL_XIL_MSG("Encrypt failed");
+        CI_XIL_MSG("Encrypt failed");
         ret = WC_HW_E;
         goto error_out;
     }
 
     ret = XSecure_AesEncryptFinal(&(aes->xSec.cinst), XIL_CAST_U64(tag));
     if (ret != XST_SUCCESS) {
-        WOLFSSL_XIL_ERROR("EncryptFinal failed", ret);
+        CI_XIL_ERROR("EncryptFinal failed", ret);
         ret = WC_HW_E;
         ForceZero(authTag, authTagSz);
     } else {
-        WOLFSSL_XIL_DCACHE_FLUSH_RANGE((UINTPTR)out_aligned, sz);
-        WOLFSSL_XIL_DCACHE_FLUSH_RANGE((UINTPTR)tag, sizeof(tag));
+        CI_XIL_DCACHE_FLUSH_RANGE((UINTPTR)out_aligned, sz);
+        CI_XIL_DCACHE_FLUSH_RANGE((UINTPTR)tag, sizeof(tag));
 
         if (aes->aadStyle == SW_AAD) {
             ret = handle_aad(aes, out_aligned, sz, iv, authTag, authIn,
@@ -360,7 +360,7 @@ int  wc_AesGcmDecrypt(       Aes* aes, byte* out,
     }
 
     if (ivSz != AEAD_NONCE_SZ) {
-        WOLFSSL_MSG("Expecting an IV size of 12");
+        CI_MSG("Expecting an IV size of 12");
         return BAD_FUNC_ARG;
     }
 
@@ -385,7 +385,7 @@ int  wc_AesGcmDecrypt(       Aes* aes, byte* out,
         ret = aligned_xmalloc(&in_buf, &in_aligned, aes->heap, sz,
                               XIL_AESGCM_ALIGN);
         if (ret) {
-            WOLFSSL_MSG(
+            CI_MSG(
                     "Failed to alloc memory for AESGCM Decrypt alignment (in)");
             return 1;
         }
@@ -403,7 +403,7 @@ int  wc_AesGcmDecrypt(       Aes* aes, byte* out,
                                   XIL_AESGCM_ALIGN);
             if (ret) {
                 aligned_xfree(in_buf, aes->heap);
-                WOLFSSL_MSG(
+                CI_MSG(
                         "Failed to alloc memory for AESGCM Decrypt alignment (out)");
                 return 1;
             }
@@ -413,8 +413,8 @@ int  wc_AesGcmDecrypt(       Aes* aes, byte* out,
         out_aligned = out;
     }
 
-    WOLFSSL_XIL_DCACHE_FLUSH_RANGE((UINTPTR)in_aligned, sz);
-    WOLFSSL_XIL_DCACHE_FLUSH_RANGE((UINTPTR)out_aligned, sz);
+    CI_XIL_DCACHE_FLUSH_RANGE((UINTPTR)in_aligned, sz);
+    CI_XIL_DCACHE_FLUSH_RANGE((UINTPTR)out_aligned, sz);
 
     if (aes->aadStyle == HW_ENGINE_AAD) {
         /* Use the originally provided tag */
@@ -438,19 +438,19 @@ int  wc_AesGcmDecrypt(       Aes* aes, byte* out,
 
     if (XSecure_AesDecryptUpdate(&(aes->xSec.cinst), XIL_CAST_U64(in_aligned),
                                  XIL_CAST_U64(out_aligned), sz, TRUE)) {
-        WOLFSSL_XIL_MSG("Decrypt failed");
+        CI_XIL_MSG("Decrypt failed");
         ret = WC_HW_E;
         goto error_out;
     }
 
-    WOLFSSL_XIL_DCACHE_FLUSH_RANGE((UINTPTR)tag, AES_GCM_AUTH_SZ);
+    CI_XIL_DCACHE_FLUSH_RANGE((UINTPTR)tag, AES_GCM_AUTH_SZ);
 
     if (XSecure_AesDecryptFinal(&(aes->xSec.cinst), XIL_CAST_U64(tag))) {
-        WOLFSSL_XIL_MSG("DecryptFinal failed");
+        CI_XIL_MSG("DecryptFinal failed");
         ret = WC_HW_E;
     } else {
-        WOLFSSL_XIL_DCACHE_FLUSH_RANGE((UINTPTR)out_aligned, sz);
-        WOLFSSL_XIL_DCACHE_FLUSH_RANGE((UINTPTR)buf, sizeof(buf));
+        CI_XIL_DCACHE_FLUSH_RANGE((UINTPTR)out_aligned, sz);
+        CI_XIL_DCACHE_FLUSH_RANGE((UINTPTR)buf, sizeof(buf));
 
         if (aes->aadStyle == SW_AAD) {
             if (ConstantCompare(authTag, real_tag, authTagSz) != 0) {
@@ -485,24 +485,24 @@ int  wc_AesGcmSetKey_ex(Aes* aes, const byte* key, word32 len, word32 kup)
     }
 
     if (kup == XSECURE_CSU_AES_KEY_SRC_KUP && key == NULL) {
-        WOLFSSL_MSG("Expecting key buffer passed in if using KUP");
+        CI_MSG("Expecting key buffer passed in if using KUP");
         return BAD_FUNC_ARG;
     }
 
     if (len != AES_256_KEY_SIZE) {
-        WOLFSSL_MSG("Expecting a 256 bit key");
+        CI_MSG("Expecting a 256 bit key");
         return BAD_FUNC_ARG;
     }
 
     if ((con = XCsuDma_LookupConfig(0)) == NULL) {
-        WOLFSSL_MSG("Failed to look up config");
+        CI_MSG("Failed to look up config");
         return MEMORY_E;
     }
 
     /* XST_SUCCESS comes from Xilinx header file */
     if (XCsuDma_CfgInitialize(&(aes->dma), con, con->BaseAddress) !=
             XST_SUCCESS) {
-        WOLFSSL_MSG("Failed to initialize hardware");
+        CI_MSG("Failed to initialize hardware");
         return MEMORY_E;
     }
 
@@ -534,7 +534,7 @@ int  wc_AesGcmEncrypt(Aes* aes, byte* out,
     }
 
     if (ivSz != AEAD_NONCE_SZ) {
-        WOLFSSL_MSG("Expecting an IV size of 12");
+        CI_MSG("Expecting an IV size of 12");
         return BAD_FUNC_ARG;
     }
 
@@ -543,18 +543,18 @@ int  wc_AesGcmEncrypt(Aes* aes, byte* out,
      * out buffer. */
     if (in != NULL) {
         if (aes->keylen != AES_256_KEY_SIZE) {
-            WOLFSSL_MSG("Expecting 256 bit AES key");
+            CI_MSG("Expecting 256 bit AES key");
             return BAD_FUNC_ARG;
         }
 
-    #ifndef NO_WOLFSSL_XILINX_TAG_MALLOC
+    #ifndef NO_CI_XILINX_TAG_MALLOC
         tmp = (byte*)XMALLOC(sz + AES_GCM_AUTH_SZ, aes->heap,
             DYNAMIC_TYPE_TMP_BUFFER);
         if (tmp == NULL) {
             return MEMORY_E;
         }
     #else
-        /* if NO_WOLFSSL_XILINX_TAG_MALLOC is defined than it is assumed that
+        /* if NO_CI_XILINX_TAG_MALLOC is defined than it is assumed that
          * out buffer is large enough to hold both the cipher out and tag */
         tmp = out;
     #endif
@@ -563,7 +563,7 @@ int  wc_AesGcmEncrypt(Aes* aes, byte* out,
             aes->keyInit);
         XSecure_AesEncryptData(&(aes->xilAes), tmp, in, sz);
         XMEMCPY(authTag, tmp + sz, authTagSz);
-    #ifndef NO_WOLFSSL_XILINX_TAG_MALLOC
+    #ifndef NO_CI_XILINX_TAG_MALLOC
         XMEMCPY(out, tmp, sz);
         XFREE(tmp, aes->heap, DYNAMIC_TYPE_TMP_BUFFER);
     #endif
@@ -604,7 +604,7 @@ int  wc_AesGcmDecrypt(Aes* aes, byte* out,
     }
 
     if (ivSz != AEAD_NONCE_SZ) {
-        WOLFSSL_MSG("Expecting an IV size of 12");
+        CI_MSG("Expecting an IV size of 12");
         return BAD_FUNC_ARG;
     }
 

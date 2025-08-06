@@ -1,14 +1,14 @@
 #
-# Copyright (C) 2006-2024 wolfSSL Inc.
+# Copyright (C) 2006-2024 cI Inc.
 #
-# This file is part of wolfSSL.
+# This file is part of cI.
 #
-# wolfSSL is free software; you can redistribute it and/or modify
+# cI is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation; either version 2 of the License, or
 # (at your option) any later version.
 #
-# wolfSSL is distributed in the hope that it will be useful,
+# cI is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -17,14 +17,14 @@
 # along with this program; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1335, USA
 #
-# cmake for wolfssl
+# cmake for ci
 #
 cmake_minimum_required(VERSION 3.5)
-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DWOLFSSL_USER_SETTINGS")
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DCI_USER_SETTINGS")
 
 set(CMAKE_CURRENT_SOURCE_DIR ".")
-set(WOLFSSL_ROOT ${CMAKE_CURRENT_SOURCE_DIR})
-set(INCLUDE_PATH ${WOLFSSL_ROOT})
+set(CI_ROOT ${CMAKE_CURRENT_SOURCE_DIR})
+set(INCLUDE_PATH ${CI_ROOT})
 
 set(COMPONENT_SRCDIRS "./src/"
                       "./wolfcrypt/src/"
@@ -50,7 +50,7 @@ if(IS_DIRECTORY ${IDF_PATH}/components/freertos/FreeRTOS-Kernel/)
         "."
         "./include"
        "${RTOS_IDF_PATH5}"
-       "${WOLFSSL_ROOT}"
+       "${CI_ROOT}"
        )
 else()
 
@@ -58,7 +58,7 @@ else()
        "."
        "./include"
        "${RTOS_IDF_PATH}"
-       "${WOLFSSL_ROOT}"
+       "${CI_ROOT}"
       )
 endif()
 
@@ -87,10 +87,10 @@ set(COMPONENT_SRCEXCLUDE
 
 register_component()
 
-# check to see if there's both a local copy and EDP-IDF copy of the wolfssl components
-if( EXISTS "${CMAKE_HOME_DIRECTORY}/components/wolfssl/" AND EXISTS "$ENV{IDF_PATH}/components/wolfssl/" )
+# check to see if there's both a local copy and EDP-IDF copy of the ci components
+if( EXISTS "${CMAKE_HOME_DIRECTORY}/components/ci/" AND EXISTS "$ENV{IDF_PATH}/components/ci/" )
     message(STATUS  "")
-    message(STATUS  "WARNING: Found components/wolfssl in both local project and IDF_PATH")
+    message(STATUS  "WARNING: Found components/ci in both local project and IDF_PATH")
     message(STATUS  "")
 endif()
 # end multiple component check

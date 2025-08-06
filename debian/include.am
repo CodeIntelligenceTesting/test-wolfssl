@@ -4,10 +4,10 @@ DEB_HOST_MULTIARCH ?= $(shell dpkg-architecture -qDEB_HOST_MULTIARCH)
 
 deb:
 # Setup meta folders
-	mkdir -p debian/libwolfssl/DEBIAN debian/libwolfssl-dev/DEBIAN
-# "Install" wolfSSL
-	make install exec_prefix=$(CURDIR)/debian/libwolfssl/usr \
-		prefix=$(CURDIR)/debian/libwolfssl-dev/usr
+	mkdir -p debian/libci/DEBIAN debian/libci-dev/DEBIAN
+# "Install" cI
+	make install exec_prefix=$(CURDIR)/debian/libci/usr \
+		prefix=$(CURDIR)/debian/libci-dev/usr
 # deb shared lib stuff
 	fakeroot dh_makeshlibs
 	dh_shlibdeps
@@ -16,48 +16,48 @@ deb:
 	fakeroot dh_gencontrol
 # Make adjustments to the package structure and to satisfy lintian checks
 # Correct doc dir name
-	@rm -rf debian/libwolfssl-dev/usr/share/doc/libwolfssl-dev
-	@mv debian/libwolfssl-dev/usr/share/doc/wolfssl \
-		debian/libwolfssl-dev/usr/share/doc/libwolfssl-dev
+	@rm -rf debian/libci-dev/usr/share/doc/libci-dev
+	@mv debian/libci-dev/usr/share/doc/ci \
+		debian/libci-dev/usr/share/doc/libci-dev
 # Clear lib folder
-	@rm -rf debian/libwolfssl-dev/usr/lib
-	@mkdir -p debian/libwolfssl-dev/usr/lib
+	@rm -rf debian/libci-dev/usr/lib
+	@mkdir -p debian/libci-dev/usr/lib
 # Move the top level .so into the dev pkg
-	@mv debian/libwolfssl/usr/lib/libwolfssl.so debian/libwolfssl-dev/usr/lib
+	@mv debian/libci/usr/lib/libci.so debian/libci-dev/usr/lib
 # Create correct pkg doc dir
-	@rm -rf debian/libwolfssl/usr/share/doc/libwolfssl
-	@mkdir -p debian/libwolfssl/usr/share/doc/libwolfssl
+	@rm -rf debian/libci/usr/share/doc/libci
+	@mkdir -p debian/libci/usr/share/doc/libci
 # Place changelog
 	@gzip -n -9 -c debian/changelog | \
-		tee debian/libwolfssl/usr/share/doc/libwolfssl/changelog.gz > \
-		debian/libwolfssl-dev/usr/share/doc/libwolfssl-dev/changelog.gz
+		tee debian/libci/usr/share/doc/libci/changelog.gz > \
+		debian/libci-dev/usr/share/doc/libci-dev/changelog.gz
 # Place copyright
-	@cp debian/copyright debian/libwolfssl/usr/share/doc/libwolfssl
-	@cp debian/copyright debian/libwolfssl-dev/usr/share/doc/libwolfssl-dev
+	@cp debian/copyright debian/libci/usr/share/doc/libci
+	@cp debian/copyright debian/libci-dev/usr/share/doc/libci-dev
 # Remove .la file https://wiki.debian.org/ReleaseGoals/LAFileRemoval
-	@rm debian/libwolfssl/usr/lib/libwolfssl.la
+	@rm debian/libci/usr/lib/libci.la
 # Strip unwanted symbols
 # https://www.debian.org/doc/debian-policy/ch-files.html#binaries
-	@strip --strip-unneeded debian/libwolfssl/usr/lib/libwolfssl.so.*.*.*
+	@strip --strip-unneeded debian/libci/usr/lib/libci.so.*.*.*
 # Place pkgconfig so that it is available for cross-compilation
 # https://lintian.debian.org/tags/pkg-config-unavailable-for-cross-compilation
-	@rm -rf debian/libwolfssl/usr/lib/$(DEB_HOST_MULTIARCH)
-	@mkdir -p debian/libwolfssl/usr/lib/$(DEB_HOST_MULTIARCH)
-	@mv debian/libwolfssl/usr/lib/pkgconfig \
-		debian/libwolfssl/usr/lib/$(DEB_HOST_MULTIARCH)
+	@rm -rf debian/libci/usr/lib/$(DEB_HOST_MULTIARCH)
+	@mkdir -p debian/libci/usr/lib/$(DEB_HOST_MULTIARCH)
+	@mv debian/libci/usr/lib/pkgconfig \
+		debian/libci/usr/lib/$(DEB_HOST_MULTIARCH)
 # Set the expected access rules
-	@chmod 644 debian/libwolfssl/usr/lib/libwolfssl.so.*.*.*
-	@chmod 644 debian/libwolfssl/usr/share/doc/libwolfssl/changelog.gz \
-		debian/libwolfssl/usr/share/doc/libwolfssl/copyright \
-		debian/libwolfssl-dev/usr/share/doc/libwolfssl-dev/changelog.gz \
-		debian/libwolfssl-dev/usr/share/doc/libwolfssl-dev/copyright
+	@chmod 644 debian/libci/usr/lib/libci.so.*.*.*
+	@chmod 644 debian/libci/usr/share/doc/libci/changelog.gz \
+		debian/libci/usr/share/doc/libci/copyright \
+		debian/libci-dev/usr/share/doc/libci-dev/changelog.gz \
+		debian/libci-dev/usr/share/doc/libci-dev/copyright
 # Do this as the last step to mark all directories with the correct access bits
-	@find debian/libwolfssl*/usr -type d | xargs chmod 755
+	@find debian/libci*/usr -type d | xargs chmod 755
 # Generate debs
-	dpkg-deb --root-owner-group -b debian/libwolfssl .
-	dpkg-deb --root-owner-group -b debian/libwolfssl-dev .
+	dpkg-deb --root-owner-group -b debian/libci .
+	dpkg-deb --root-owner-group -b debian/libci-dev .
 # Check that everything is correct with lintian
-# - we don't provide a manual page for wolfssl-config
+# - we don't provide a manual page for ci-config
 # - we don't care about matching the soname for our debs
 	lintian *.deb --fail-on error,warning --tag-display-limit 0 \
 		--suppress-tags no-manual-page,package-name-doesnt-match-sonames
@@ -66,12 +66,12 @@ deb:
 
 deb-docker:
 	docker build -t "debian-builder:Dockerfile" Docker/packaging/debian
-	docker run --rm -v $(CURDIR):/opt/wolfssl debian-builder:Dockerfile \
-		bash -c 'cd /opt/wolfssl && ./config.status --recheck && make deb && \
+	docker run --rm -v $(CURDIR):/opt/ci debian-builder:Dockerfile \
+		bash -c 'cd /opt/ci && ./config.status --recheck && make deb && \
 				make clean deb-clean &> /dev/null'
 # To allow the user to keep using the configuration on the host
 	@./config.status --recheck &> /dev/null
 
 deb-clean:
-	rm -rf debian/libwolfssl debian/libwolfssl-dev debian/files \
+	rm -rf debian/libci debian/libci-dev debian/files \
 		debian/*.substvars debian/.debhelper

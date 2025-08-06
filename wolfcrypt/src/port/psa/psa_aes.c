@@ -1,15 +1,15 @@
 /* psa_aes.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -22,21 +22,21 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_HAVE_PSA)
-#if !defined(WOLFSSL_PSA_NO_AES)
+#if defined(CI_HAVE_PSA)
+#if !defined(CI_PSA_NO_AES)
 #if !defined(NO_AES)
 
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/port/psa/psa.h>
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/port/psa/psa.h>
+#include <ci/wolfcrypt/logging.h>
 
 #ifndef NO_INLINE
-#define WOLFSSL_MISC_INCLUDED
+#define CI_MISC_INCLUDED
 #include <wolfcrypt/src/misc.c>
 #else
-#include <wolfssl/wolfcrypt/misc.h>
+#include <ci/wolfcrypt/misc.h>
 #endif
 
 static int wc_psa_aes_import_key(Aes *aes, const uint8_t *key,
@@ -306,7 +306,7 @@ int wc_AesDecrypt(Aes *aes, const byte *inBlock, byte *outBlock)
 }
 #endif
 
-#if defined(WOLFSSL_AES_COUNTER)
+#if defined(CI_AES_COUNTER)
 
 int wc_AesCtrEncrypt(Aes *aes, byte *out, const byte *in, word32 sz)
 {
@@ -320,7 +320,7 @@ int wc_AesCbcEncrypt(Aes *aes, byte *out, const byte *in, word32 sz)
 {
 
     if (sz % AES_BLOCK_SIZE != 0)
-#if defined (WOLFSSL_AES_CBC_LENGTH_CHECKS)
+#if defined (CI_AES_CBC_LENGTH_CHECKS)
         return BAD_LENGTH_E;
 #else
         return BAD_FUNC_ARG;
@@ -335,7 +335,7 @@ int wc_AesCbcDecrypt(Aes *aes, byte *out, const byte *in, word32 sz)
 {
 
     if (sz % AES_BLOCK_SIZE != 0)
-#if defined (WOLFSSL_AES_CBC_LENGTH_CHECKS)
+#if defined (CI_AES_CBC_LENGTH_CHECKS)
         return BAD_LENGTH_E;
 #else
         return BAD_FUNC_ARG;
@@ -348,5 +348,5 @@ int wc_AesCbcDecrypt(Aes *aes, byte *out, const byte *in, word32 sz)
 #endif /* HAVE_AES_CBC */
 
 #endif /* ! NO_AES */
-#endif /* ! WOLFSSL_PSA_NO_AES */
-#endif /* WOLFSSL_HAVE_PSA */
+#endif /* ! CI_PSA_NO_AES */
+#endif /* CI_HAVE_PSA */

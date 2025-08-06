@@ -1,15 +1,15 @@
 /* asn1.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,16 +23,16 @@
     #include <config.h>
 #endif
 
-#ifndef WOLFSSL_USER_SETTINGS
-    #include <wolfssl/options.h>
+#ifndef CI_USER_SETTINGS
+    #include <ci/options.h>
 #endif
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/asn_public.h>
-#include <wolfssl/wolfcrypt/coding.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/asn_public.h>
+#include <ci/wolfcrypt/coding.h>
+#include <ci/wolfcrypt/error-crypt.h>
 #include <stdio.h>
 
-#if defined(WOLFSSL_ASN_PRINT) && !defined(NO_FILESYSTEM)
+#if defined(CI_ASN_PRINT) && !defined(NO_FILESYSTEM)
 
 /* Increment allocated data by this much. */
 #define DATA_INC_LEN    256
@@ -305,7 +305,7 @@ const char* usage[] = {
     "  -n, --no-text        do not show data as text",
     "  -N, --no-dump-text   do not show data as a hex dump text",
     "  -o, --offset OFFSET  start decoding from offset",
-    "  -O, --oid            show wolfSSL OID value in text",
+    "  -O, --oid            show cI OID value in text",
 #ifndef NO_CODING
     "  -p, --pem            file contents are PEM",
 #endif
@@ -411,7 +411,7 @@ int main(int argc, char* argv[])
             wc_Asn1PrintOptions_Set(&opts, ASN1_PRINT_OPT_OFFSET,
                 (word32)atoi(argv[0]));
         }
-        /* Show wolfSSL OID value for all OBJECT_IDs. */
+        /* Show cI OID value for all OBJECT_IDs. */
         else if ((strcmp(argv[0], "-O") == 0) ||
                  (strcmp(argv[0], "--oid") == 0)) {
             wc_Asn1PrintOptions_Set(&opts, ASN1_PRINT_OPT_SHOW_OID, 1);
@@ -516,4 +516,4 @@ int main(int argc, char* argv[])
     return 0;
 }
 
-#endif /* WOLFSSL_ASN_PRINT && !defined(NO_FILESYSTEM)*/
+#endif /* CI_ASN_PRINT && !defined(NO_FILESYSTEM)*/

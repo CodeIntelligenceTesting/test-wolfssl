@@ -1,15 +1,15 @@
 /* x509.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,10 +24,10 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#if !defined(WOLFSSL_X509_INCLUDED)
-    #ifndef WOLFSSL_IGNORE_FILE_WARN
+#if !defined(CI_X509_INCLUDED)
+    #ifndef CI_IGNORE_FILE_WARN
         #warning x509.c does not need to be compiled separately from ssl.c
     #endif
 #else
@@ -37,15 +37,15 @@
 #ifndef NO_CERTS
 
 #if defined(OPENSSL_EXTRA) || defined(OPENSSL_EXTRA_X509_SMALL)
-    #include <wolfssl/openssl/x509v3.h>
+    #include <ci/openssl/x509v3.h>
 #endif
 
 #if defined(OPENSSL_ALL) || defined(OPENSSL_EXTRA)
-unsigned int wolfSSL_X509_get_extension_flags(WOLFSSL_X509* x509)
+unsigned int cI_X509_get_extension_flags(CI_X509* x509)
 {
     unsigned int flags = 0;
 
-    WOLFSSL_ENTER("wolfSSL_X509_get_extension_flags");
+    CI_ENTER("cI_X509_get_extension_flags");
 
     if (x509 != NULL) {
         if (x509->keyUsageSet) {
@@ -56,39 +56,39 @@ unsigned int wolfSSL_X509_get_extension_flags(WOLFSSL_X509* x509)
         }
     }
 
-    WOLFSSL_LEAVE("wolfSSL_X509_get_extension_flags", flags);
+    CI_LEAVE("cI_X509_get_extension_flags", flags);
 
     return flags;
 }
 
-unsigned int wolfSSL_X509_get_key_usage(WOLFSSL_X509* x509)
+unsigned int cI_X509_get_key_usage(CI_X509* x509)
 {
     unsigned int ret = 0;
 
-    WOLFSSL_ENTER("wolfSSL_X509_get_key_usage");
+    CI_ENTER("cI_X509_get_key_usage");
 
     if (x509 == NULL) {
-        WOLFSSL_MSG("x509 is NULL");
+        CI_MSG("x509 is NULL");
     }
     else {
         if (x509->keyUsageSet) {
-            ret = wolfSSL_X509_get_keyUsage(x509);
+            ret = cI_X509_get_keyUsage(x509);
         }
         else {
             ret = (unsigned int)-1;
         }
     }
 
-    WOLFSSL_LEAVE("wolfSSL_X509_get_key_usage", ret);
+    CI_LEAVE("cI_X509_get_key_usage", ret);
 
     return ret;
 }
 
-unsigned int wolfSSL_X509_get_extended_key_usage(WOLFSSL_X509* x509)
+unsigned int cI_X509_get_extended_key_usage(CI_X509* x509)
 {
     int ret = 0;
 
-    WOLFSSL_ENTER("wolfSSL_X509_get_extended_key_usage");
+    CI_ENTER("cI_X509_get_extended_key_usage");
 
     if (x509 != NULL) {
         if (x509->extKeyUsage & EXTKEYUSE_OCSP_SIGN)
@@ -107,13 +107,13 @@ unsigned int wolfSSL_X509_get_extended_key_usage(WOLFSSL_X509* x509)
             ret |= XKU_ANYEKU;
     }
 
-    WOLFSSL_LEAVE("wolfSSL_X509_get_extended_key_usage", ret);
+    CI_LEAVE("cI_X509_get_extended_key_usage", ret);
 
     return (unsigned int)ret;
 }
 
 /* Returns the number of X509V3 extensions in X509 object, or 0 on failure */
-int wolfSSL_X509_get_ext_count(const WOLFSSL_X509* passedCert)
+int cI_X509_get_ext_count(const CI_X509* passedCert)
 {
     int extCount = 0;
     int length = 0;
@@ -122,41 +122,41 @@ int wolfSSL_X509_get_ext_count(const WOLFSSL_X509* passedCert)
     int sz = 0;
     word32 idx = 0;
     const byte* input;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     DecodedCert *cert;
 #else
     DecodedCert cert[1];
 #endif
 
-    WOLFSSL_ENTER("wolfSSL_X509_get_ext_count");
+    CI_ENTER("cI_X509_get_ext_count");
     if (passedCert == NULL) {
-        WOLFSSL_MSG("\tNot passed a certificate");
-        return WOLFSSL_FAILURE;
+        CI_MSG("\tNot passed a certificate");
+        return CI_FAILURE;
     }
 
-    rawCert = wolfSSL_X509_get_der((WOLFSSL_X509*)passedCert, &outSz);
+    rawCert = cI_X509_get_der((CI_X509*)passedCert, &outSz);
     if (rawCert == NULL) {
-        WOLFSSL_MSG("\tpassedCert has no internal DerBuffer set.");
-        return WOLFSSL_FAILURE;
+        CI_MSG("\tpassedCert has no internal DerBuffer set.");
+        return CI_FAILURE;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     cert = (DecodedCert *)XMALLOC(sizeof(*cert), NULL, DYNAMIC_TYPE_DCERT);
     if (cert == NULL) {
-        WOLFSSL_MSG("out of memory");
-        return WOLFSSL_FAILURE;
+        CI_MSG("out of memory");
+        return CI_FAILURE;
     }
 #endif
 
     InitDecodedCert(cert, rawCert, (word32)outSz, 0);
 
     if (ParseCert(cert,
-#ifdef WOLFSSL_CERT_REQ
+#ifdef CI_CERT_REQ
             passedCert->isCSR ? CERTREQ_TYPE :
 #endif
                     CA_TYPE,
             NO_VERIFY, NULL) < 0) {
-        WOLFSSL_MSG("\tCertificate parsing failed");
+        CI_MSG("\tCertificate parsing failed");
         goto out;
     }
 
@@ -164,35 +164,35 @@ int wolfSSL_X509_get_ext_count(const WOLFSSL_X509* passedCert)
     sz = cert->extensionsSz;
 
     if (input == NULL || sz == 0) {
-        WOLFSSL_MSG("\tsz or input NULL error");
+        CI_MSG("\tsz or input NULL error");
         goto out;
     }
 
-#ifdef WOLFSSL_CERT_REQ
+#ifdef CI_CERT_REQ
     if (!passedCert->isCSR)
 #endif
     {
         if (input[idx++] != ASN_EXTENSIONS) {
-            WOLFSSL_MSG("\tfail: should be an EXTENSIONS");
+            CI_MSG("\tfail: should be an EXTENSIONS");
             goto out;
         }
 
         if (GetLength(input, &idx, &length, (word32)sz) < 0) {
-            WOLFSSL_MSG("\tfail: invalid length");
+            CI_MSG("\tfail: invalid length");
             goto out;
         }
     }
 
     if (GetSequence(input, &idx, &length, (word32)sz) < 0) {
-        WOLFSSL_MSG("\tfail: should be a SEQUENCE (1)");
+        CI_MSG("\tfail: should be a SEQUENCE (1)");
         goto out;
     }
 
     while (idx < (word32)sz) {
         if (GetSequence(input, &idx, &length, (word32)sz) < 0) {
-            WOLFSSL_MSG("\tfail: should be a SEQUENCE");
+            CI_MSG("\tfail: should be a SEQUENCE");
             FreeDecodedCert(cert);
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
         }
         idx += length;
         extCount++;
@@ -201,24 +201,24 @@ int wolfSSL_X509_get_ext_count(const WOLFSSL_X509* passedCert)
 out:
 
     FreeDecodedCert(cert);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(cert, NULL, DYNAMIC_TYPE_DCERT);
 #endif
     return extCount;
 }
 
 /* Creates and returns pointer to a new X509_EXTENSION object in memory */
-WOLFSSL_X509_EXTENSION* wolfSSL_X509_EXTENSION_new(void)
+CI_X509_EXTENSION* cI_X509_EXTENSION_new(void)
 {
-    WOLFSSL_X509_EXTENSION* newExt;
+    CI_X509_EXTENSION* newExt;
 
-    WOLFSSL_ENTER("wolfSSL_X509_EXTENSION_new");
+    CI_ENTER("cI_X509_EXTENSION_new");
 
-    newExt = (WOLFSSL_X509_EXTENSION*)XMALLOC(sizeof(WOLFSSL_X509_EXTENSION),
+    newExt = (CI_X509_EXTENSION*)XMALLOC(sizeof(CI_X509_EXTENSION),
               NULL, DYNAMIC_TYPE_X509_EXT);
     if (newExt == NULL)
         return NULL;
-    XMEMSET(newExt, 0, sizeof(WOLFSSL_X509_EXTENSION));
+    XMEMSET(newExt, 0, sizeof(CI_X509_EXTENSION));
 
     return newExt;
 }
@@ -228,7 +228,7 @@ WOLFSSL_X509_EXTENSION* wolfSSL_X509_EXTENSION_new(void)
  *
  * @param [in] asn1  ASN.1 STRING object.
  */
-static void wolfSSL_ASN1_STRING_clear(WOLFSSL_ASN1_STRING* asn1)
+static void cI_ASN1_STRING_clear(CI_ASN1_STRING* asn1)
 {
     /* Check we have an object to free. */
     if (asn1 != NULL) {
@@ -236,121 +236,121 @@ static void wolfSSL_ASN1_STRING_clear(WOLFSSL_ASN1_STRING* asn1)
         if ((asn1->length > 0) && asn1->isDynamic) {
             XFREE(asn1->data, NULL, DYNAMIC_TYPE_OPENSSL);
         }
-        XMEMSET(asn1, 0, sizeof(WOLFSSL_ASN1_STRING));
+        XMEMSET(asn1, 0, sizeof(CI_ASN1_STRING));
     }
 }
 
 
-void wolfSSL_X509_EXTENSION_free(WOLFSSL_X509_EXTENSION* x)
+void cI_X509_EXTENSION_free(CI_X509_EXTENSION* x)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_EXTENSION_free");
+    CI_ENTER("cI_X509_EXTENSION_free");
     if (x == NULL)
         return;
 
     if (x->obj != NULL) {
-        wolfSSL_ASN1_OBJECT_free(x->obj);
+        cI_ASN1_OBJECT_free(x->obj);
     }
 
-    wolfSSL_ASN1_STRING_clear(&x->value);
-    wolfSSL_sk_pop_free(x->ext_sk, NULL);
+    cI_ASN1_STRING_clear(&x->value);
+    cI_sk_pop_free(x->ext_sk, NULL);
 
     XFREE(x, NULL, DYNAMIC_TYPE_X509_EXT);
 }
 
-WOLFSSL_X509_EXTENSION* wolfSSL_X509_EXTENSION_dup(WOLFSSL_X509_EXTENSION* src)
+CI_X509_EXTENSION* cI_X509_EXTENSION_dup(CI_X509_EXTENSION* src)
 {
-    WOLFSSL_X509_EXTENSION* ret = NULL;
+    CI_X509_EXTENSION* ret = NULL;
     int err = 0;
 
-    WOLFSSL_ENTER("wolfSSL_X509_EXTENSION_dup");
+    CI_ENTER("cI_X509_EXTENSION_dup");
 
     if (src == NULL) {
         err = 1;
     }
 
     if (err == 0) {
-        ret = wolfSSL_X509_EXTENSION_new();
+        ret = cI_X509_EXTENSION_new();
         if (ret == NULL) {
             err = 1;
         }
     }
     if (err == 0 && src->obj != NULL) {
-        ret->obj = wolfSSL_ASN1_OBJECT_dup(src->obj);
+        ret->obj = cI_ASN1_OBJECT_dup(src->obj);
         if (ret->obj == NULL) {
             err = 1;
         }
     }
     if (err == 0) {
         ret->crit = src->crit;
-        if (wolfSSL_ASN1_STRING_copy(&ret->value, &src->value) !=
-                WOLFSSL_SUCCESS) {
+        if (cI_ASN1_STRING_copy(&ret->value, &src->value) !=
+                CI_SUCCESS) {
             err = 1;
         }
     }
 
     if (err == 1 && ret != NULL) {
-        wolfSSL_X509_EXTENSION_free(ret);
+        cI_X509_EXTENSION_free(ret);
         ret = NULL;
     }
 
     return ret;
 }
 
-WOLFSSL_X509_EXTENSION* wolfSSL_X509_EXTENSION_create_by_OBJ(
-    WOLFSSL_X509_EXTENSION* ex, WOLFSSL_ASN1_OBJECT *obj, int crit,
-    WOLFSSL_ASN1_STRING *data)
+CI_X509_EXTENSION* cI_X509_EXTENSION_create_by_OBJ(
+    CI_X509_EXTENSION* ex, CI_ASN1_OBJECT *obj, int crit,
+    CI_ASN1_STRING *data)
 {
     int err = 0;
-    WOLFSSL_X509_EXTENSION *ret = ex;
+    CI_X509_EXTENSION *ret = ex;
 
-    WOLFSSL_ENTER("wolfSSL_X509_EXTENSION_create_by_OBJ");
+    CI_ENTER("cI_X509_EXTENSION_create_by_OBJ");
 
     if ((obj == NULL) || (data == NULL)) {
        return NULL;
     }
 
     if (ret == NULL) {
-        ret = wolfSSL_X509_EXTENSION_new();
+        ret = cI_X509_EXTENSION_new();
         if (ret == NULL) {
             err = 1;
         }
     } else {
         /* Prevent potential memory leaks and dangling pointers. */
-        wolfSSL_ASN1_OBJECT_free(ret->obj);
+        cI_ASN1_OBJECT_free(ret->obj);
         ret->obj = NULL;
-        wolfSSL_ASN1_STRING_clear(&ret->value);
+        cI_ASN1_STRING_clear(&ret->value);
     }
 
     if (err == 0) {
         ret->crit = crit;
-        ret->obj = wolfSSL_ASN1_OBJECT_dup(obj);
+        ret->obj = cI_ASN1_OBJECT_dup(obj);
         if (ret->obj == NULL) {
             err = 1;
         }
     }
 
     if (err == 0) {
-        if (wolfSSL_ASN1_STRING_copy(&ret->value, data) != WOLFSSL_SUCCESS) {
+        if (cI_ASN1_STRING_copy(&ret->value, data) != CI_SUCCESS) {
             err = 1;
         }
     }
 
     if (err == 1) {
         if (ret != ex) {
-            wolfSSL_X509_EXTENSION_free(ret);
+            cI_X509_EXTENSION_free(ret);
         }
         ret = NULL;
     }
     return ret;
 }
 
-/* Creates and returns a new WOLFSSL_X509_EXTENSION stack. */
-WOLFSSL_STACK* wolfSSL_sk_new_x509_ext(void)
+/* Creates and returns a new CI_X509_EXTENSION stack. */
+CI_STACK* cI_sk_new_x509_ext(void)
 {
-    WOLFSSL_STACK* sk;
-    WOLFSSL_ENTER("wolfSSL_sk_new_x509_ext");
+    CI_STACK* sk;
+    CI_ENTER("cI_sk_new_x509_ext");
 
-    sk = wolfSSL_sk_new_null();
+    sk = cI_sk_new_null();
     if (sk) {
         sk->type = STACK_TYPE_X509_EXT;
     }
@@ -360,14 +360,14 @@ WOLFSSL_STACK* wolfSSL_sk_new_x509_ext(void)
 /* This function does NOT return 1 on success. It returns 0 on fail, and the
  * number of items in the stack upon success. This is for compatibility with
  * OpenSSL. */
-int wolfSSL_sk_X509_EXTENSION_push(WOLFSSL_STACK* sk,WOLFSSL_X509_EXTENSION* ext)
+int cI_sk_X509_EXTENSION_push(CI_STACK* sk,CI_X509_EXTENSION* ext)
 {
-    WOLFSSL_STACK* node;
+    CI_STACK* node;
 
-    WOLFSSL_ENTER("wolfSSL_sk_X509_EXTENSION_push");
+    CI_ENTER("cI_sk_X509_EXTENSION_push");
 
     if (sk == NULL || ext == NULL) {
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
 
     /* no previous values in stack */
@@ -378,13 +378,13 @@ int wolfSSL_sk_X509_EXTENSION_push(WOLFSSL_STACK* sk,WOLFSSL_X509_EXTENSION* ext
     }
 
     /* stack already has value(s) create a new node and add more */
-    node = (WOLFSSL_STACK*)XMALLOC(sizeof(WOLFSSL_STACK), NULL,
+    node = (CI_STACK*)XMALLOC(sizeof(CI_STACK), NULL,
                                                              DYNAMIC_TYPE_X509);
     if (node == NULL) {
-        WOLFSSL_MSG("Memory error");
-        return WOLFSSL_FAILURE;
+        CI_MSG("Memory error");
+        return CI_FAILURE;
     }
-    XMEMSET(node, 0, sizeof(WOLFSSL_STACK));
+    XMEMSET(node, 0, sizeof(CI_STACK));
 
     /* push new obj onto head of stack */
     node->data.ext  = sk->data.ext;
@@ -401,11 +401,11 @@ int wolfSSL_sk_X509_EXTENSION_push(WOLFSSL_STACK* sk,WOLFSSL_X509_EXTENSION* ext
  *
  * sk  stack to free nodes in
  */
-void wolfSSL_sk_X509_EXTENSION_free(WOLFSSL_STACK* sk)
+void cI_sk_X509_EXTENSION_free(CI_STACK* sk)
 {
-    WOLFSSL_STACK* node;
+    CI_STACK* node;
 
-    WOLFSSL_ENTER("wolfSSL_sk_X509_EXTENSION_free");
+    CI_ENTER("cI_sk_X509_EXTENSION_free");
 
     if (sk == NULL) {
         return;
@@ -414,41 +414,41 @@ void wolfSSL_sk_X509_EXTENSION_free(WOLFSSL_STACK* sk)
     /* parse through stack freeing each node */
     node = sk->next;
     while ((node != NULL) && (sk->num > 1)) {
-        WOLFSSL_STACK* tmp = node;
+        CI_STACK* tmp = node;
         node = node->next;
 
-        wolfSSL_X509_EXTENSION_free(tmp->data.ext);
+        cI_X509_EXTENSION_free(tmp->data.ext);
         XFREE(tmp, NULL, DYNAMIC_TYPE_X509);
         sk->num -= 1;
     }
 
     /* free head of stack */
     if (sk->num == 1) {
-        wolfSSL_X509_EXTENSION_free(sk->data.ext);
+        cI_X509_EXTENSION_free(sk->data.ext);
     }
     XFREE(sk, NULL, DYNAMIC_TYPE_X509);
 }
 
-static WOLFSSL_STACK* generateExtStack(const WOLFSSL_X509 *x)
+static CI_STACK* generateExtStack(const CI_X509 *x)
 {
     int numOfExt, i;
-    WOLFSSL_X509 *x509 = (WOLFSSL_X509*)x;
-    WOLFSSL_STACK* ret;
-    WOLFSSL_STACK* tmp;
+    CI_X509 *x509 = (CI_X509*)x;
+    CI_STACK* ret;
+    CI_STACK* tmp;
 
     if (!x509) {
-        WOLFSSL_MSG("Bad parameter");
+        CI_MSG("Bad parameter");
         return NULL;
     }
 
     /* Save x509->ext_sk */
     tmp = x509->ext_sk;
     x509->ext_sk = NULL;
-    numOfExt = wolfSSL_X509_get_ext_count(x509);
+    numOfExt = cI_X509_get_ext_count(x509);
 
     for (i = 0; i < numOfExt; i++) {
         /* Build the extension stack */
-        (void)wolfSSL_X509_set_ext(x509, i);
+        (void)cI_X509_set_ext(x509, i);
     }
 
     /* Restore */
@@ -461,21 +461,21 @@ static WOLFSSL_STACK* generateExtStack(const WOLFSSL_X509 *x)
  * @param x Certificate to extract extensions from
  * @return STACK_OF(X509_EXTENSION)*
  */
-const WOLFSSL_STACK *wolfSSL_X509_get0_extensions(const WOLFSSL_X509 *x)
+const CI_STACK *cI_X509_get0_extensions(const CI_X509 *x)
 {
     int numOfExt;
-    WOLFSSL_X509 *x509 = (WOLFSSL_X509*)x;
-    WOLFSSL_ENTER("wolfSSL_X509_get0_extensions");
+    CI_X509 *x509 = (CI_X509*)x;
+    CI_ENTER("cI_X509_get0_extensions");
 
     if (!x509) {
-        WOLFSSL_MSG("Bad parameter");
+        CI_MSG("Bad parameter");
         return NULL;
     }
 
-    numOfExt = wolfSSL_X509_get_ext_count(x509);
+    numOfExt = cI_X509_get_ext_count(x509);
 
-    if (numOfExt != wolfSSL_sk_num(x509->ext_sk_full)) {
-        wolfSSL_sk_pop_free(x509->ext_sk_full, NULL);
+    if (numOfExt != cI_sk_num(x509->ext_sk_full)) {
+        cI_sk_pop_free(x509->ext_sk_full, NULL);
         x509->ext_sk_full = generateExtStack(x);
     }
 
@@ -485,12 +485,12 @@ const WOLFSSL_STACK *wolfSSL_X509_get0_extensions(const WOLFSSL_X509 *x)
 /**
  * Caller is responsible for freeing the returned stack.
  */
-const WOLFSSL_STACK *wolfSSL_X509_REQ_get_extensions(const WOLFSSL_X509 *x)
+const CI_STACK *cI_X509_REQ_get_extensions(const CI_X509 *x)
 {
     return generateExtStack(x);
 }
 
-/* Gets the X509_EXTENSION* ext based on it's location in WOLFSSL_X509* x509.
+/* Gets the X509_EXTENSION* ext based on it's location in CI_X509* x509.
  *
  * x509   : The X509 structure to look for the extension.
  * loc    : Location of the extension. If the extension is found at the given
@@ -505,37 +505,37 @@ const WOLFSSL_STACK *wolfSSL_X509_REQ_get_extensions(const WOLFSSL_X509 *x)
  * NOTE: for unknown extension NIDs, a X509_EXTENSION is populated with the
  * extension oid as the ASN1_OBJECT (QT compatibility)
  */
-WOLFSSL_X509_EXTENSION* wolfSSL_X509_get_ext(const WOLFSSL_X509* x509, int loc)
+CI_X509_EXTENSION* cI_X509_get_ext(const CI_X509* x509, int loc)
 {
-    WOLFSSL_X509_EXTENSION* ext = NULL;
-    WOLFSSL_ENTER("wolfSSL_X509_get_ext");
+    CI_X509_EXTENSION* ext = NULL;
+    CI_ENTER("cI_X509_get_ext");
     if (x509 == NULL)
         return NULL;
 
-   ext = wolfSSL_X509_set_ext((WOLFSSL_X509*) x509, loc);
+   ext = cI_X509_set_ext((CI_X509*) x509, loc);
    return ext;
 }
 
-int wolfSSL_X509_get_ext_by_OBJ(const WOLFSSL_X509 *x,
-        const WOLFSSL_ASN1_OBJECT *obj, int lastpos)
+int cI_X509_get_ext_by_OBJ(const CI_X509 *x,
+        const CI_ASN1_OBJECT *obj, int lastpos)
 {
-    const WOLF_STACK_OF(WOLFSSL_X509_EXTENSION) *sk;
+    const WOLF_STACK_OF(CI_X509_EXTENSION) *sk;
 
     if (!x || !obj) {
-        WOLFSSL_MSG("Bad parameter");
+        CI_MSG("Bad parameter");
         return -1;
     }
 
-    sk = wolfSSL_X509_get0_extensions(x);
+    sk = cI_X509_get0_extensions(x);
     if (!sk) {
-        WOLFSSL_MSG("No extensions");
+        CI_MSG("No extensions");
         return -1;
     }
     lastpos++;
     if (lastpos < 0)
         lastpos = 0;
-    for (; lastpos < wolfSSL_sk_num(sk); lastpos++)
-        if (wolfSSL_OBJ_cmp((WOLFSSL_ASN1_OBJECT*)wolfSSL_sk_value(sk,
+    for (; lastpos < cI_sk_num(sk); lastpos++)
+        if (cI_OBJ_cmp((CI_ASN1_OBJECT*)cI_sk_value(sk,
                         lastpos), obj) == 0)
             return lastpos;
     return -1;
@@ -544,7 +544,7 @@ int wolfSSL_X509_get_ext_by_OBJ(const WOLFSSL_X509 *x,
 #endif /* OPENSSL_ALL || OPENSSL_EXTRA */
 
 #if defined(OPENSSL_ALL) || defined(OPENSSL_EXTRA) || \
-    defined(WOLFSSL_WPAS_SMALL)
+    defined(CI_WPAS_SMALL)
 /* Set a general name from the DNS entry data.
  *
  * @param [in]      dns  DNS entry.
@@ -552,18 +552,18 @@ int wolfSSL_X509_get_ext_by_OBJ(const WOLFSSL_X509 *x,
  * @return  1 on success.
  * @return  0 on failure.
  */
-static int wolfssl_dns_entry_othername_to_gn(DNS_entry* dns,
-    WOLFSSL_GENERAL_NAME* gn)
+static int ci_dns_entry_othername_to_gn(DNS_entry* dns,
+    CI_GENERAL_NAME* gn)
 {
     int ret = 0;
-    WOLFSSL_ASN1_OBJECT* obj;
-    WOLFSSL_ASN1_TYPE* type;
-    WOLFSSL_ASN1_STRING* str;
+    CI_ASN1_OBJECT* obj;
+    CI_ASN1_TYPE* type;
+    CI_ASN1_STRING* str;
     byte tag;
     unsigned char* p = (unsigned char *)dns->name;
     long len = dns->len;
 
-#ifdef WOLFSSL_FPKI
+#ifdef CI_FPKI
     if (dns->oidSum != 0) {
         /* UPN OID: 1.3.6.1.4.1.311.20.2.3 */
         static const unsigned char upn_oid[] = {
@@ -590,7 +590,7 @@ static int wolfssl_dns_entry_othername_to_gn(DNS_entry* dns,
                 goto err;
             }
         }
-        if ((obj = wolfSSL_c2i_ASN1_OBJECT(NULL, &oid, oidSz)) == NULL) {
+        if ((obj = cI_c2i_ASN1_OBJECT(NULL, &oid, oidSz)) == NULL) {
             goto err;
         }
 
@@ -603,7 +603,7 @@ static int wolfssl_dns_entry_othername_to_gn(DNS_entry* dns,
         int nameLen;
 
         /* Create an object id for general name from DER encoding. */
-        obj = wolfSSL_d2i_ASN1_OBJECT(NULL, (const unsigned char**)&p, len);
+        obj = cI_d2i_ASN1_OBJECT(NULL, (const unsigned char**)&p, len);
         if (obj == NULL) {
             goto err;
         }
@@ -612,47 +612,47 @@ static int wolfssl_dns_entry_othername_to_gn(DNS_entry* dns,
 
         /* Next is: [0]. Check tag and length. */
         if (GetASNTag(p, &idx, &tag, (word32)len) < 0) {
-            wolfSSL_ASN1_OBJECT_free(obj);
+            cI_ASN1_OBJECT_free(obj);
             goto err;
         }
         if (tag != (ASN_CONTEXT_SPECIFIC | ASN_CONSTRUCTED | 0)) {
-            wolfSSL_ASN1_OBJECT_free(obj);
+            cI_ASN1_OBJECT_free(obj);
             goto err;
         }
         if (GetLength(p, &idx, &nameLen, (word32)len) <= 1) {
-            wolfSSL_ASN1_OBJECT_free(obj);
+            cI_ASN1_OBJECT_free(obj);
             goto err;
         }
 
         /* Next is a string of some type. */
         if (GetASNTag(p, &idx, &tag, (word32)len) < 0) {
-            wolfSSL_ASN1_OBJECT_free(obj);
+            cI_ASN1_OBJECT_free(obj);
             goto err;
         }
         if (GetLength(p, &idx, &nameLen, (word32)len) <= 0) {
-            wolfSSL_ASN1_OBJECT_free(obj);
+            cI_ASN1_OBJECT_free(obj);
             goto err;
         }
         p += idx;
         len -= idx;
     }
 
-    /* Create a WOLFSSL_ASN1_STRING from the DER. */
-    str = wolfSSL_ASN1_STRING_type_new(tag);
+    /* Create a CI_ASN1_STRING from the DER. */
+    str = cI_ASN1_STRING_type_new(tag);
     if (str == NULL) {
-        wolfSSL_ASN1_OBJECT_free(obj);
+        cI_ASN1_OBJECT_free(obj);
         goto err;
     }
-    wolfSSL_ASN1_STRING_set(str, p, (int)len);
+    cI_ASN1_STRING_set(str, p, (int)len);
 
-    /* Wrap string in a WOLFSSL_ASN1_TYPE. */
-    type = wolfSSL_ASN1_TYPE_new();
+    /* Wrap string in a CI_ASN1_TYPE. */
+    type = cI_ASN1_TYPE_new();
     if (type == NULL) {
-        wolfSSL_ASN1_OBJECT_free(obj);
-        wolfSSL_ASN1_STRING_free(str);
+        cI_ASN1_OBJECT_free(obj);
+        cI_ASN1_STRING_free(str);
         goto err;
     }
-    wolfSSL_ASN1_TYPE_set(type, tag, str);
+    cI_ASN1_TYPE_set(type, tag, str);
 
     /* Store the object and string in general name. */
     gn->d.otherName->type_id = obj;
@@ -662,32 +662,32 @@ static int wolfssl_dns_entry_othername_to_gn(DNS_entry* dns,
 err:
     return ret;
 }
-#endif /* OPENSSL_ALL || WOLFSSL_WPAS_SMALL */
+#endif /* OPENSSL_ALL || CI_WPAS_SMALL */
 
 #if defined(OPENSSL_ALL) || defined(OPENSSL_EXTRA)
-static int wolfssl_x509_alt_names_to_gn(WOLFSSL_X509* x509,
-    WOLFSSL_X509_EXTENSION* ext)
+static int ci_x509_alt_names_to_gn(CI_X509* x509,
+    CI_X509_EXTENSION* ext)
 {
     int ret = 0;
-    WOLFSSL_GENERAL_NAME* gn = NULL;
+    CI_GENERAL_NAME* gn = NULL;
     DNS_entry* dns = NULL;
-    WOLFSSL_STACK* sk;
+    CI_STACK* sk;
 
 #ifdef OPENSSL_ALL
-    ret = wolfSSL_ASN1_STRING_set(&ext->value, x509->subjAltNameSrc,
+    ret = cI_ASN1_STRING_set(&ext->value, x509->subjAltNameSrc,
               x509->subjAltNameSz);
-    if (ret != WOLFSSL_SUCCESS) {
-        WOLFSSL_MSG("ASN1_STRING_set() failed");
+    if (ret != CI_SUCCESS) {
+        CI_MSG("ASN1_STRING_set() failed");
         goto err;
     }
 #endif
 
-    sk = (WOLFSSL_GENERAL_NAMES*)XMALLOC(sizeof(WOLFSSL_GENERAL_NAMES), NULL,
+    sk = (CI_GENERAL_NAMES*)XMALLOC(sizeof(CI_GENERAL_NAMES), NULL,
         DYNAMIC_TYPE_ASN1);
     if (sk == NULL) {
         goto err;
     }
-    XMEMSET(sk, 0, sizeof(WOLFSSL_GENERAL_NAMES));
+    XMEMSET(sk, 0, sizeof(CI_GENERAL_NAMES));
     sk->type = STACK_TYPE_GEN_NAME;
 
     if (x509->subjAltNameSet && x509->altNames != NULL) {
@@ -695,37 +695,37 @@ static int wolfssl_x509_alt_names_to_gn(WOLFSSL_X509* x509,
         dns = x509->altNames;
         /* Currently only support GEN_DNS type */
         while (dns != NULL) {
-            gn = wolfSSL_GENERAL_NAME_new();
+            gn = cI_GENERAL_NAME_new();
             if (gn == NULL) {
-                WOLFSSL_MSG("Error creating GENERAL_NAME");
-                wolfSSL_sk_pop_free(sk, NULL);
+                CI_MSG("Error creating GENERAL_NAME");
+                cI_sk_pop_free(sk, NULL);
                 goto err;
             }
 
             gn->type = dns->type;
             if (gn->type == GEN_OTHERNAME) {
-                if (!wolfssl_dns_entry_othername_to_gn(dns, gn)) {
-                    WOLFSSL_MSG("OTHERNAME set failed");
-                    wolfSSL_GENERAL_NAME_free(gn);
-                    wolfSSL_sk_pop_free(sk, NULL);
+                if (!ci_dns_entry_othername_to_gn(dns, gn)) {
+                    CI_MSG("OTHERNAME set failed");
+                    cI_GENERAL_NAME_free(gn);
+                    cI_sk_pop_free(sk, NULL);
                     goto err;
                 }
             }
             else {
                 gn->d.ia5->length = dns->len;
-                if (wolfSSL_ASN1_STRING_set(gn->d.ia5, dns->name,
-                        gn->d.ia5->length) != WOLFSSL_SUCCESS) {
-                    WOLFSSL_MSG("ASN1_STRING_set failed");
-                    wolfSSL_GENERAL_NAME_free(gn);
-                    wolfSSL_sk_pop_free(sk, NULL);
+                if (cI_ASN1_STRING_set(gn->d.ia5, dns->name,
+                        gn->d.ia5->length) != CI_SUCCESS) {
+                    CI_MSG("ASN1_STRING_set failed");
+                    cI_GENERAL_NAME_free(gn);
+                    cI_sk_pop_free(sk, NULL);
                     goto err;
                 }
             }
 
-            if (wolfSSL_sk_GENERAL_NAME_push(sk, gn) != WOLFSSL_SUCCESS) {
-                WOLFSSL_MSG("Error pushing onto stack");
-                wolfSSL_GENERAL_NAME_free(gn);
-                wolfSSL_sk_pop_free(sk, NULL);
+            if (cI_sk_GENERAL_NAME_push(sk, gn) != CI_SUCCESS) {
+                CI_MSG("Error pushing onto stack");
+                cI_GENERAL_NAME_free(gn);
+                cI_sk_pop_free(sk, NULL);
                 goto err;
             }
 
@@ -740,11 +740,11 @@ err:
     return ret;
 }
 
-/* Pushes a new X509_EXTENSION* ext onto the stack inside WOLFSSL_X509* x509.
- * This is currently a helper function for wolfSSL_X509_get_ext
- * Caller does not free the returned WOLFSSL_X509_EXTENSION*
+/* Pushes a new X509_EXTENSION* ext onto the stack inside CI_X509* x509.
+ * This is currently a helper function for cI_X509_get_ext
+ * Caller does not free the returned CI_X509_EXTENSION*
  */
-WOLFSSL_X509_EXTENSION* wolfSSL_X509_set_ext(WOLFSSL_X509* x509, int loc)
+CI_X509_EXTENSION* cI_X509_set_ext(CI_X509* x509, int loc)
 {
     int extCount = 0, length = 0, outSz = 0, sz = 0, ret = 0;
     int objSz = 0, isSet = 0;
@@ -752,45 +752,45 @@ WOLFSSL_X509_EXTENSION* wolfSSL_X509_set_ext(WOLFSSL_X509* x509, int loc)
     const byte* input;
     byte* oidBuf;
     word32 oid, idx = 0, tmpIdx = 0, nid;
-    WOLFSSL_X509_EXTENSION* ext = NULL;
-    WOLFSSL_ASN1_INTEGER* a;
-    WOLFSSL_STACK* sk;
-#ifdef WOLFSSL_SMALL_STACK
+    CI_X509_EXTENSION* ext = NULL;
+    CI_ASN1_INTEGER* a;
+    CI_STACK* sk;
+#ifdef CI_SMALL_STACK
     DecodedCert* cert = NULL;
 #else
     DecodedCert cert[1];
 #endif
 
-    WOLFSSL_ENTER("wolfSSL_X509_set_ext");
+    CI_ENTER("cI_X509_set_ext");
 
     if(x509 == NULL){
-        WOLFSSL_MSG("\tNot passed a certificate");
+        CI_MSG("\tNot passed a certificate");
         return NULL;
     }
 
-    if(loc <0 || (loc > wolfSSL_X509_get_ext_count(x509))){
-        WOLFSSL_MSG("\tBad location argument");
+    if(loc <0 || (loc > cI_X509_get_ext_count(x509))){
+        CI_MSG("\tBad location argument");
         return NULL;
     }
 
-    ext = wolfSSL_X509_EXTENSION_new();
+    ext = cI_X509_EXTENSION_new();
     if (ext == NULL) {
-        WOLFSSL_MSG("\tX509_EXTENSION_new() failed");
+        CI_MSG("\tX509_EXTENSION_new() failed");
         return NULL;
     }
 
-    rawCert = wolfSSL_X509_get_der((WOLFSSL_X509*)x509, &outSz);
+    rawCert = cI_X509_get_der((CI_X509*)x509, &outSz);
     if (rawCert == NULL) {
-        WOLFSSL_MSG("\tX509_get_der() failed");
-        wolfSSL_X509_EXTENSION_free(ext);
+        CI_MSG("\tX509_get_der() failed");
+        cI_X509_EXTENSION_free(ext);
         return NULL;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     cert = (DecodedCert*)XMALLOC(sizeof(DecodedCert), NULL, DYNAMIC_TYPE_DCERT);
     if (cert == NULL) {
-        WOLFSSL_MSG("Failed to allocate memory for DecodedCert");
-        wolfSSL_X509_EXTENSION_free(ext);
+        CI_MSG("Failed to allocate memory for DecodedCert");
+        cI_X509_EXTENSION_free(ext);
         return NULL;
     }
 #endif
@@ -798,15 +798,15 @@ WOLFSSL_X509_EXTENSION* wolfSSL_X509_set_ext(WOLFSSL_X509* x509, int loc)
     InitDecodedCert(cert, rawCert, (word32)outSz, 0);
 
     if (ParseCert(cert,
-#ifdef WOLFSSL_CERT_REQ
+#ifdef CI_CERT_REQ
             x509->isCSR ? CERTREQ_TYPE :
 #endif
                     CA_TYPE,
             NO_VERIFY, NULL) < 0) {
-        WOLFSSL_MSG("\tCertificate parsing failed");
-        wolfSSL_X509_EXTENSION_free(ext);
+        CI_MSG("\tCertificate parsing failed");
+        cI_X509_EXTENSION_free(ext);
         FreeDecodedCert(cert);
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(cert, NULL, DYNAMIC_TYPE_DCERT);
     #endif
         return NULL;
@@ -816,34 +816,34 @@ WOLFSSL_X509_EXTENSION* wolfSSL_X509_set_ext(WOLFSSL_X509* x509, int loc)
     sz = cert->extensionsSz;
 
     if (input == NULL || sz == 0) {
-        WOLFSSL_MSG("\tfail: should be an EXTENSIONS");
-        wolfSSL_X509_EXTENSION_free(ext);
+        CI_MSG("\tfail: should be an EXTENSIONS");
+        cI_X509_EXTENSION_free(ext);
         FreeDecodedCert(cert);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(cert, NULL, DYNAMIC_TYPE_DCERT);
 #endif
         return NULL;
     }
 
-#ifdef WOLFSSL_CERT_REQ
+#ifdef CI_CERT_REQ
     if (!x509->isCSR)
 #endif
     {
         if (input[idx++] != ASN_EXTENSIONS) {
-            WOLFSSL_MSG("\tfail: should be an EXTENSIONS");
-            wolfSSL_X509_EXTENSION_free(ext);
+            CI_MSG("\tfail: should be an EXTENSIONS");
+            cI_X509_EXTENSION_free(ext);
             FreeDecodedCert(cert);
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
             XFREE(cert, NULL, DYNAMIC_TYPE_DCERT);
     #endif
             return NULL;
         }
 
         if (GetLength(input, &idx, &length, (word32)sz) < 0) {
-            WOLFSSL_MSG("\tfail: invalid length");
-            wolfSSL_X509_EXTENSION_free(ext);
+            CI_MSG("\tfail: invalid length");
+            cI_X509_EXTENSION_free(ext);
             FreeDecodedCert(cert);
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
             XFREE(cert, NULL, DYNAMIC_TYPE_DCERT);
     #endif
             return NULL;
@@ -851,10 +851,10 @@ WOLFSSL_X509_EXTENSION* wolfSSL_X509_set_ext(WOLFSSL_X509* x509, int loc)
     }
 
     if (GetSequence(input, &idx, &length, (word32)sz) < 0) {
-        WOLFSSL_MSG("\tfail: should be a SEQUENCE (1)");
-        wolfSSL_X509_EXTENSION_free(ext);
+        CI_MSG("\tfail: should be a SEQUENCE (1)");
+        cI_X509_EXTENSION_free(ext);
         FreeDecodedCert(cert);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(cert, NULL, DYNAMIC_TYPE_DCERT);
 #endif
         return NULL;
@@ -864,10 +864,10 @@ WOLFSSL_X509_EXTENSION* wolfSSL_X509_set_ext(WOLFSSL_X509* x509, int loc)
         oid = 0;
 
         if (GetSequence(input, &idx, &length, (word32)sz) < 0) {
-            WOLFSSL_MSG("\tfail: should be a SEQUENCE");
-            wolfSSL_X509_EXTENSION_free(ext);
+            CI_MSG("\tfail: should be a SEQUENCE");
+            cI_X509_EXTENSION_free(ext);
             FreeDecodedCert(cert);
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
             XFREE(cert, NULL, DYNAMIC_TYPE_DCERT);
     #endif
             return NULL;
@@ -876,10 +876,10 @@ WOLFSSL_X509_EXTENSION* wolfSSL_X509_set_ext(WOLFSSL_X509* x509, int loc)
         tmpIdx = idx;
         ret = GetObjectId(input, &idx, &oid, oidCertExtType, (word32)sz);
         if (ret < 0) {
-            WOLFSSL_MSG("\tfail: OBJECT ID");
-            wolfSSL_X509_EXTENSION_free(ext);
+            CI_MSG("\tfail: OBJECT ID");
+            cI_X509_EXTENSION_free(ext);
             FreeDecodedCert(cert);
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
             XFREE(cert, NULL, DYNAMIC_TYPE_DCERT);
         #endif
             return NULL;
@@ -895,16 +895,16 @@ WOLFSSL_X509_EXTENSION* wolfSSL_X509_set_ext(WOLFSSL_X509* x509, int loc)
         }
         /* extCount == loc. Now get the extension. */
         /* Check if extension has been set */
-        isSet = wolfSSL_X509_ext_isSet_by_NID((WOLFSSL_X509*)x509, (int)nid);
+        isSet = cI_X509_ext_isSet_by_NID((CI_X509*)x509, (int)nid);
 
-        if (wolfSSL_OBJ_nid2ln((int)nid) != NULL) {
+        if (cI_OBJ_nid2ln((int)nid) != NULL) {
             /* This is NOT an unknown OID. */
-            ext->obj = wolfSSL_OBJ_nid2obj((int)nid);
+            ext->obj = cI_OBJ_nid2obj((int)nid);
             if (ext->obj == NULL) {
-                WOLFSSL_MSG("\tfail: Invalid OBJECT");
-                wolfSSL_X509_EXTENSION_free(ext);
+                CI_MSG("\tfail: Invalid OBJECT");
+                cI_X509_EXTENSION_free(ext);
                 FreeDecodedCert(cert);
-            #ifdef WOLFSSL_SMALL_STACK
+            #ifdef CI_SMALL_STACK
                 XFREE(cert, NULL, DYNAMIC_TYPE_DCERT);
             #endif
                 return NULL;
@@ -920,11 +920,11 @@ WOLFSSL_X509_EXTENSION* wolfSSL_X509_set_ext(WOLFSSL_X509* x509, int loc)
                 if (!isSet)
                     break;
                 /* Set pathlength */
-                a = wolfSSL_ASN1_INTEGER_new();
+                a = cI_ASN1_INTEGER_new();
                 if (a == NULL) {
-                    wolfSSL_X509_EXTENSION_free(ext);
+                    cI_X509_EXTENSION_free(ext);
                     FreeDecodedCert(cert);
-                #ifdef WOLFSSL_SMALL_STACK
+                #ifdef CI_SMALL_STACK
                     XFREE(cert, NULL, DYNAMIC_TYPE_DCERT);
                 #endif
                     return NULL;
@@ -944,12 +944,12 @@ WOLFSSL_X509_EXTENSION* wolfSSL_X509_set_ext(WOLFSSL_X509* x509, int loc)
 
                 /* Create a stack to hold both the caIssuer and ocsp objects
                     in X509_EXTENSION structure */
-                sk = wolfSSL_sk_new_asn1_obj();
+                sk = cI_sk_new_asn1_obj();
                 if (sk == NULL) {
-                    WOLFSSL_MSG("Failed to malloc stack");
-                    wolfSSL_X509_EXTENSION_free(ext);
+                    CI_MSG("Failed to malloc stack");
+                    cI_X509_EXTENSION_free(ext);
                     FreeDecodedCert(cert);
-                #ifdef WOLFSSL_SMALL_STACK
+                #ifdef CI_SMALL_STACK
                     XFREE(cert, NULL, DYNAMIC_TYPE_DCERT);
                 #endif
                     return NULL;
@@ -959,14 +959,14 @@ WOLFSSL_X509_EXTENSION* wolfSSL_X509_set_ext(WOLFSSL_X509* x509, int loc)
                 if (x509->authInfoCaIssuer != NULL &&
                     x509->authInfoCaIssuerSz > 0)
                 {
-                    WOLFSSL_ASN1_OBJECT* obj;
-                    obj = wolfSSL_ASN1_OBJECT_new();
+                    CI_ASN1_OBJECT* obj;
+                    obj = cI_ASN1_OBJECT_new();
                     if (obj == NULL) {
-                        WOLFSSL_MSG("Error creating ASN1 object");
-                        wolfSSL_sk_ASN1_OBJECT_pop_free(sk, NULL);
-                        wolfSSL_X509_EXTENSION_free(ext);
+                        CI_MSG("Error creating ASN1 object");
+                        cI_sk_ASN1_OBJECT_pop_free(sk, NULL);
+                        cI_X509_EXTENSION_free(ext);
                         FreeDecodedCert(cert);
-                    #ifdef WOLFSSL_SMALL_STACK
+                    #ifdef CI_SMALL_STACK
                         XFREE(cert, NULL, DYNAMIC_TYPE_DCERT);
                     #endif
                         return NULL;
@@ -976,14 +976,14 @@ WOLFSSL_X509_EXTENSION* wolfSSL_X509_set_ext(WOLFSSL_X509* x509, int loc)
                     obj->grp = oidCertAuthInfoType;
                     obj->nid = NID_ad_ca_issuers;
 
-                    ret = wolfSSL_sk_ASN1_OBJECT_push(sk, obj);
-                    if (ret != WOLFSSL_SUCCESS) {
-                        WOLFSSL_MSG("Error pushing ASN1 object onto stack");
-                        wolfSSL_ASN1_OBJECT_free(obj);
-                        wolfSSL_sk_ASN1_OBJECT_pop_free(sk, NULL);
-                        wolfSSL_X509_EXTENSION_free(ext);
+                    ret = cI_sk_ASN1_OBJECT_push(sk, obj);
+                    if (ret != CI_SUCCESS) {
+                        CI_MSG("Error pushing ASN1 object onto stack");
+                        cI_ASN1_OBJECT_free(obj);
+                        cI_sk_ASN1_OBJECT_pop_free(sk, NULL);
+                        cI_X509_EXTENSION_free(ext);
                         FreeDecodedCert(cert);
-                    #ifdef WOLFSSL_SMALL_STACK
+                    #ifdef CI_SMALL_STACK
                         XFREE(cert, NULL, DYNAMIC_TYPE_DCERT);
                     #endif
                         return NULL;
@@ -994,14 +994,14 @@ WOLFSSL_X509_EXTENSION* wolfSSL_X509_set_ext(WOLFSSL_X509* x509, int loc)
                 if (x509->authInfo != NULL &&
                     x509->authInfoSz > 0)
                 {
-                    WOLFSSL_ASN1_OBJECT* obj;
-                    obj = wolfSSL_ASN1_OBJECT_new();
+                    CI_ASN1_OBJECT* obj;
+                    obj = cI_ASN1_OBJECT_new();
                     if (obj == NULL) {
-                        WOLFSSL_MSG("Error creating ASN1 object");
-                        wolfSSL_sk_ASN1_OBJECT_pop_free(sk, NULL);
-                        wolfSSL_X509_EXTENSION_free(ext);
+                        CI_MSG("Error creating ASN1 object");
+                        cI_sk_ASN1_OBJECT_pop_free(sk, NULL);
+                        cI_X509_EXTENSION_free(ext);
                         FreeDecodedCert(cert);
-                    #ifdef WOLFSSL_SMALL_STACK
+                    #ifdef CI_SMALL_STACK
                         XFREE(cert, NULL, DYNAMIC_TYPE_DCERT);
                     #endif
                         return NULL;
@@ -1011,14 +1011,14 @@ WOLFSSL_X509_EXTENSION* wolfSSL_X509_set_ext(WOLFSSL_X509* x509, int loc)
                     obj->grp = oidCertAuthInfoType;
                     obj->nid = NID_ad_OCSP;
 
-                    ret = wolfSSL_sk_ASN1_OBJECT_push(sk, obj);
-                    if (ret != WOLFSSL_SUCCESS) {
-                        WOLFSSL_MSG("Error pushing ASN1 object onto stack");
-                        wolfSSL_ASN1_OBJECT_free(obj);
-                        wolfSSL_sk_ASN1_OBJECT_pop_free(sk, NULL);
-                        wolfSSL_X509_EXTENSION_free(ext);
+                    ret = cI_sk_ASN1_OBJECT_push(sk, obj);
+                    if (ret != CI_SUCCESS) {
+                        CI_MSG("Error pushing ASN1 object onto stack");
+                        cI_ASN1_OBJECT_free(obj);
+                        cI_sk_ASN1_OBJECT_pop_free(sk, NULL);
+                        cI_X509_EXTENSION_free(ext);
                         FreeDecodedCert(cert);
-                    #ifdef WOLFSSL_SMALL_STACK
+                    #ifdef CI_SMALL_STACK
                         XFREE(cert, NULL, DYNAMIC_TYPE_DCERT);
                     #endif
                         return NULL;
@@ -1032,13 +1032,13 @@ WOLFSSL_X509_EXTENSION* wolfSSL_X509_set_ext(WOLFSSL_X509* x509, int loc)
                 if (!isSet)
                     break;
 
-                ret = wolfSSL_ASN1_STRING_set(&ext->value, x509->authKeyId,
+                ret = cI_ASN1_STRING_set(&ext->value, x509->authKeyId,
                                         x509->authKeyIdSz);
-                if (ret != WOLFSSL_SUCCESS) {
-                    WOLFSSL_MSG("ASN1_STRING_set() failed");
-                    wolfSSL_X509_EXTENSION_free(ext);
+                if (ret != CI_SUCCESS) {
+                    CI_MSG("ASN1_STRING_set() failed");
+                    cI_X509_EXTENSION_free(ext);
                     FreeDecodedCert(cert);
-                #ifdef WOLFSSL_SMALL_STACK
+                #ifdef CI_SMALL_STACK
                     XFREE(cert, NULL, DYNAMIC_TYPE_DCERT);
                 #endif
                     return NULL;
@@ -1050,13 +1050,13 @@ WOLFSSL_X509_EXTENSION* wolfSSL_X509_set_ext(WOLFSSL_X509* x509, int loc)
                 if (!isSet)
                     break;
 
-                ret = wolfSSL_ASN1_STRING_set(&ext->value, x509->subjKeyId,
+                ret = cI_ASN1_STRING_set(&ext->value, x509->subjKeyId,
                                         x509->subjKeyIdSz);
-                if (ret != WOLFSSL_SUCCESS) {
-                    WOLFSSL_MSG("ASN1_STRING_set() failed");
-                    wolfSSL_X509_EXTENSION_free(ext);
+                if (ret != CI_SUCCESS) {
+                    CI_MSG("ASN1_STRING_set() failed");
+                    cI_X509_EXTENSION_free(ext);
                     FreeDecodedCert(cert);
-                #ifdef WOLFSSL_SMALL_STACK
+                #ifdef CI_SMALL_STACK
                     XFREE(cert, NULL, DYNAMIC_TYPE_DCERT);
                 #endif
                     return NULL;
@@ -1074,13 +1074,13 @@ WOLFSSL_X509_EXTENSION* wolfSSL_X509_set_ext(WOLFSSL_X509* x509, int loc)
                 if (!isSet)
                     break;
 
-                ret = wolfSSL_ASN1_STRING_set(&ext->value,
+                ret = cI_ASN1_STRING_set(&ext->value,
                                   (byte*)&(x509->keyUsage), sizeof(word16));
-                if (ret != WOLFSSL_SUCCESS) {
-                    WOLFSSL_MSG("ASN1_STRING_set() failed");
-                    wolfSSL_X509_EXTENSION_free(ext);
+                if (ret != CI_SUCCESS) {
+                    CI_MSG("ASN1_STRING_set() failed");
+                    cI_X509_EXTENSION_free(ext);
                     FreeDecodedCert(cert);
-                #ifdef WOLFSSL_SMALL_STACK
+                #ifdef CI_SMALL_STACK
                     XFREE(cert, NULL, DYNAMIC_TYPE_DCERT);
                 #endif
                     return NULL;
@@ -1092,13 +1092,13 @@ WOLFSSL_X509_EXTENSION* wolfSSL_X509_set_ext(WOLFSSL_X509* x509, int loc)
                 if (!isSet)
                     break;
 
-                ret = wolfSSL_ASN1_STRING_set(&ext->value, x509->extKeyUsageSrc,
+                ret = cI_ASN1_STRING_set(&ext->value, x509->extKeyUsageSrc,
                                               x509->extKeyUsageSz);
-                if (ret != WOLFSSL_SUCCESS) {
-                    WOLFSSL_MSG("ASN1_STRING_set() failed");
-                    wolfSSL_X509_EXTENSION_free(ext);
+                if (ret != CI_SUCCESS) {
+                    CI_MSG("ASN1_STRING_set() failed");
+                    cI_X509_EXTENSION_free(ext);
                     FreeDecodedCert(cert);
-                #ifdef WOLFSSL_SMALL_STACK
+                #ifdef CI_SMALL_STACK
                     XFREE(cert, NULL, DYNAMIC_TYPE_DCERT);
                 #endif
                     return NULL;
@@ -1115,10 +1115,10 @@ WOLFSSL_X509_EXTENSION* wolfSSL_X509_set_ext(WOLFSSL_X509* x509, int loc)
             case ALT_NAMES_OID:
                 if (!isSet)
                     break;
-                if (!wolfssl_x509_alt_names_to_gn(x509, ext)) {
-                    wolfSSL_X509_EXTENSION_free(ext);
+                if (!ci_x509_alt_names_to_gn(x509, ext)) {
+                    cI_X509_EXTENSION_free(ext);
                     FreeDecodedCert(cert);
-                #ifdef WOLFSSL_SMALL_STACK
+                #ifdef CI_SMALL_STACK
                     XFREE(cert, NULL, DYNAMIC_TYPE_DCERT);
                 #endif
                     return NULL;
@@ -1126,17 +1126,17 @@ WOLFSSL_X509_EXTENSION* wolfSSL_X509_set_ext(WOLFSSL_X509* x509, int loc)
                 break;
 
             default:
-                WOLFSSL_MSG("Unknown extension type found, parsing OID");
+                CI_MSG("Unknown extension type found, parsing OID");
                 /* If the extension type is not recognized/supported,
                  *  set the ASN1_OBJECT in the extension with the
                  *  parsed oid for access in later function calls */
 
                 /* Get OID from input */
                 if (GetASNObjectId(input, &idx, &length, (word32)sz) != 0) {
-                    WOLFSSL_MSG("Failed to Get ASN Object Id");
-                    wolfSSL_X509_EXTENSION_free(ext);
+                    CI_MSG("Failed to Get ASN Object Id");
+                    cI_X509_EXTENSION_free(ext);
                     FreeDecodedCert(cert);
-                #ifdef WOLFSSL_SMALL_STACK
+                #ifdef CI_SMALL_STACK
                     XFREE(cert, NULL, DYNAMIC_TYPE_DCERT);
                 #endif
                     return NULL;
@@ -1144,10 +1144,10 @@ WOLFSSL_X509_EXTENSION* wolfSSL_X509_set_ext(WOLFSSL_X509* x509, int loc)
                 oidBuf = (byte*)XMALLOC(length+1+MAX_LENGTH_SZ, NULL,
                                     DYNAMIC_TYPE_TMP_BUFFER);
                 if (oidBuf == NULL) {
-                    WOLFSSL_MSG("Failed to malloc tmp buffer");
-                    wolfSSL_X509_EXTENSION_free(ext);
+                    CI_MSG("Failed to malloc tmp buffer");
+                    cI_X509_EXTENSION_free(ext);
                     FreeDecodedCert(cert);
-                #ifdef WOLFSSL_SMALL_STACK
+                #ifdef CI_SMALL_STACK
                     XFREE(cert, NULL, DYNAMIC_TYPE_DCERT);
                 #endif
                     return NULL;
@@ -1159,12 +1159,12 @@ WOLFSSL_X509_EXTENSION* wolfSSL_X509_set_ext(WOLFSSL_X509* x509, int loc)
 
                 /* Set object size and reallocate space in object buffer */
                 if (ext->obj == NULL) {
-                    ext->obj = wolfSSL_ASN1_OBJECT_new();
+                    ext->obj = cI_ASN1_OBJECT_new();
                     if (ext->obj == NULL) {
                         XFREE(oidBuf, NULL, DYNAMIC_TYPE_TMP_BUFFER);
-                        wolfSSL_X509_EXTENSION_free(ext);
+                        cI_X509_EXTENSION_free(ext);
                         FreeDecodedCert(cert);
-                #ifdef WOLFSSL_SMALL_STACK
+                #ifdef CI_SMALL_STACK
                         XFREE(cert, NULL, DYNAMIC_TYPE_DCERT);
                 #endif
                         return NULL;
@@ -1172,23 +1172,23 @@ WOLFSSL_X509_EXTENSION* wolfSSL_X509_set_ext(WOLFSSL_X509* x509, int loc)
                 }
 
                 ext->obj->objSz = (unsigned int)objSz;
-                if(((ext->obj->dynamic & WOLFSSL_ASN1_DYNAMIC_DATA) != 0) ||
+                if(((ext->obj->dynamic & CI_ASN1_DYNAMIC_DATA) != 0) ||
                    (ext->obj->obj == NULL)) {
                         ext->obj->obj =(byte*)XREALLOC((byte*)ext->obj->obj,
                                              ext->obj->objSz,
                                              NULL,DYNAMIC_TYPE_ASN1);
                     if (ext->obj->obj == NULL) {
-                        wolfSSL_X509_EXTENSION_free(ext);
+                        cI_X509_EXTENSION_free(ext);
                         FreeDecodedCert(cert);
                         XFREE(oidBuf, NULL, DYNAMIC_TYPE_TMP_BUFFER);
-                    #ifdef WOLFSSL_SMALL_STACK
+                    #ifdef CI_SMALL_STACK
                         XFREE(cert, NULL, DYNAMIC_TYPE_DCERT);
                     #endif
                         return NULL;
                     }
-                    ext->obj->dynamic |= WOLFSSL_ASN1_DYNAMIC_DATA;
+                    ext->obj->dynamic |= CI_ASN1_DYNAMIC_DATA;
                 } else {
-                    ext->obj->dynamic &= ~WOLFSSL_ASN1_DYNAMIC_DATA;
+                    ext->obj->dynamic &= ~CI_ASN1_DYNAMIC_DATA;
                 }
                 /* Get OID from input and copy to ASN1_OBJECT buffer */
                 XMEMCPY(oidBuf+2, input+idx, length);
@@ -1203,11 +1203,11 @@ WOLFSSL_X509_EXTENSION* wolfSSL_X509_set_ext(WOLFSSL_X509* x509, int loc)
                 if ((tmpIdx >= (word32)sz) ||
                     (input[tmpIdx] != ASN_OCTET_STRING))
                 {
-                    WOLFSSL_MSG("Error decoding unknown extension data");
-                    wolfSSL_ASN1_OBJECT_free(ext->obj);
-                    wolfSSL_X509_EXTENSION_free(ext);
+                    CI_MSG("Error decoding unknown extension data");
+                    cI_ASN1_OBJECT_free(ext->obj);
+                    cI_X509_EXTENSION_free(ext);
                     FreeDecodedCert(cert);
-                #ifdef WOLFSSL_SMALL_STACK
+                #ifdef CI_SMALL_STACK
                     XFREE(cert, NULL, DYNAMIC_TYPE_DCERT);
                 #endif
                     return NULL;
@@ -1216,11 +1216,11 @@ WOLFSSL_X509_EXTENSION* wolfSSL_X509_set_ext(WOLFSSL_X509* x509, int loc)
                 tmpIdx++;
 
                 if (GetLength(input, &tmpIdx, &length, (word32)sz) <= 0) {
-                    WOLFSSL_MSG("Error: Invalid Input Length.");
-                    wolfSSL_ASN1_OBJECT_free(ext->obj);
-                    wolfSSL_X509_EXTENSION_free(ext);
+                    CI_MSG("Error: Invalid Input Length.");
+                    cI_ASN1_OBJECT_free(ext->obj);
+                    cI_X509_EXTENSION_free(ext);
                     FreeDecodedCert(cert);
-                #ifdef WOLFSSL_SMALL_STACK
+                #ifdef CI_SMALL_STACK
                     XFREE(cert, NULL, DYNAMIC_TYPE_DCERT);
                 #endif
                     return NULL;
@@ -1228,10 +1228,10 @@ WOLFSSL_X509_EXTENSION* wolfSSL_X509_set_ext(WOLFSSL_X509* x509, int loc)
                 ext->value.data = (char*)XMALLOC(length, NULL, DYNAMIC_TYPE_ASN1);
                 ext->value.isDynamic = 1;
                 if (ext->value.data == NULL) {
-                    WOLFSSL_MSG("Failed to malloc ASN1_STRING data");
-                    wolfSSL_X509_EXTENSION_free(ext);
+                    CI_MSG("Failed to malloc ASN1_STRING data");
+                    cI_X509_EXTENSION_free(ext);
                     FreeDecodedCert(cert);
-                #ifdef WOLFSSL_SMALL_STACK
+                #ifdef CI_SMALL_STACK
                     XFREE(cert, NULL, DYNAMIC_TYPE_DCERT);
                 #endif
                     return NULL;
@@ -1248,14 +1248,14 @@ WOLFSSL_X509_EXTENSION* wolfSSL_X509_set_ext(WOLFSSL_X509* x509, int loc)
      * The extensions on the stack are free'd internally when FreeX509 is called
      */
     if (x509->ext_sk == NULL)
-        x509->ext_sk = wolfSSL_sk_new_x509_ext();
-    if (wolfSSL_sk_X509_EXTENSION_push(x509->ext_sk, ext) == WOLFSSL_FAILURE) {
-        wolfSSL_X509_EXTENSION_free(ext);
+        x509->ext_sk = cI_sk_new_x509_ext();
+    if (cI_sk_X509_EXTENSION_push(x509->ext_sk, ext) == CI_FAILURE) {
+        cI_X509_EXTENSION_free(ext);
         ext = NULL;
     }
 
     FreeDecodedCert(cert);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(cert, NULL, DYNAMIC_TYPE_DCERT);
 #endif
     return ext;
@@ -1266,12 +1266,12 @@ WOLFSSL_X509_EXTENSION* wolfSSL_X509_set_ext(WOLFSSL_X509* x509, int loc)
  * @param buf Output buffer. If this contains a pointer then it is free'd
  *            with the DYNAMIC_TYPE_X509_EXT hint.
  * @param len Output length
- * @return WOLFSSL_SUCCESS on success and WOLFSSL_FAILURE on error
+ * @return CI_SUCCESS on success and CI_FAILURE on error
  */
-static int asn1_string_copy_to_buffer(WOLFSSL_ASN1_STRING* str, byte** buf,
+static int asn1_string_copy_to_buffer(CI_ASN1_STRING* str, byte** buf,
         word32* len, void* heap) {
     if (!str || !buf || !len) {
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
     if (str->data && str->length > 0) {
         if (*buf)
@@ -1280,26 +1280,26 @@ static int asn1_string_copy_to_buffer(WOLFSSL_ASN1_STRING* str, byte** buf,
         *buf = (byte*)XMALLOC(str->length, heap,
                 DYNAMIC_TYPE_X509_EXT);
         if (!*buf) {
-            WOLFSSL_MSG("malloc error");
-            return WOLFSSL_FAILURE;
+            CI_MSG("malloc error");
+            return CI_FAILURE;
         }
         *len = (word32)str->length;
         XMEMCPY(*buf, str->data, str->length);
     }
 
     (void)heap;
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
-int wolfSSL_X509_add_ext(WOLFSSL_X509 *x509, WOLFSSL_X509_EXTENSION *ext, int loc)
+int cI_X509_add_ext(CI_X509 *x509, CI_X509_EXTENSION *ext, int loc)
 {
     int nid;
 
-    WOLFSSL_ENTER("wolfSSL_X509_add_ext");
+    CI_ENTER("cI_X509_add_ext");
 
     if (!x509 || !ext || loc >= 0) {
-        WOLFSSL_MSG("Bad parameter");
-        return WOLFSSL_FAILURE;
+        CI_MSG("Bad parameter");
+        return CI_FAILURE;
     }
     nid = (ext->obj != NULL) ? ext->obj->type : ext->value.nid;
 
@@ -1313,57 +1313,57 @@ int wolfSSL_X509_add_ext(WOLFSSL_X509 *x509, WOLFSSL_X509_EXTENSION *ext, int lo
             x509->authKeyId = NULL;
         }
         if (asn1_string_copy_to_buffer(&ext->value, &x509->authKeyId,
-                &x509->authKeyIdSz, x509->heap) != WOLFSSL_SUCCESS) {
-            WOLFSSL_MSG("asn1_string_copy_to_buffer error");
-            return WOLFSSL_FAILURE;
+                &x509->authKeyIdSz, x509->heap) != CI_SUCCESS) {
+            CI_MSG("asn1_string_copy_to_buffer error");
+            return CI_FAILURE;
         }
         x509->authKeyIdCrit = (byte)ext->crit;
         break;
     case NID_subject_key_identifier:
         if (asn1_string_copy_to_buffer(&ext->value, &x509->subjKeyId,
-                &x509->subjKeyIdSz, x509->heap) != WOLFSSL_SUCCESS) {
-            WOLFSSL_MSG("asn1_string_copy_to_buffer error");
-            return WOLFSSL_FAILURE;
+                &x509->subjKeyIdSz, x509->heap) != CI_SUCCESS) {
+            CI_MSG("asn1_string_copy_to_buffer error");
+            return CI_FAILURE;
         }
         x509->subjKeyIdCrit = (byte)ext->crit;
         break;
     case NID_subject_alt_name:
     {
-        WOLFSSL_GENERAL_NAMES* gns = ext->ext_sk;
+        CI_GENERAL_NAMES* gns = ext->ext_sk;
         while (gns) {
-            WOLFSSL_GENERAL_NAME* gn = gns->data.gn;
+            CI_GENERAL_NAME* gn = gns->data.gn;
             if ((gn != NULL) && (gn->type == ASN_OTHER_TYPE)) {
                 char *buf = NULL;
                 int ret = 0;
                 word32 len = 0;
 
                 len = SetOthername(gn->d.otherName, NULL);
-                if (len == WOLFSSL_FAILURE) {
-                    return WOLFSSL_FAILURE;
+                if (len == CI_FAILURE) {
+                    return CI_FAILURE;
                 }
 
                 buf = (char*)XMALLOC(len, x509->heap, DYNAMIC_TYPE_X509_EXT);
                 if (buf == NULL) {
-                    WOLFSSL_MSG("Couldn't allocate memory for othername");
-                    return WOLFSSL_FAILURE;
+                    CI_MSG("Couldn't allocate memory for othername");
+                    return CI_FAILURE;
                 }
 
                 /* SetOthername() cannot fail; already passed above. */
                 SetOthername(gn->d.otherName, (byte*)buf);
 
-                ret = wolfSSL_X509_add_altname_ex(x509, buf, len,
+                ret = cI_X509_add_altname_ex(x509, buf, len,
                                                   ASN_OTHER_TYPE);
                 XFREE(buf, x509->heap, DYNAMIC_TYPE_X509_EXT);
-                if (ret == WOLFSSL_FAILURE) {
-                     WOLFSSL_MSG("wolfSSL_X509_add_altname_ex() failed");
-                     return WOLFSSL_FAILURE;
+                if (ret == CI_FAILURE) {
+                     CI_MSG("cI_X509_add_altname_ex() failed");
+                     return CI_FAILURE;
                 }
             }
             else if (!gn || !gn->d.ia5 ||
-                wolfSSL_X509_add_altname_ex(x509, gn->d.ia5->data,
-                    gn->d.ia5->length, gn->type) != WOLFSSL_SUCCESS) {
-                WOLFSSL_MSG("Subject alternative name missing extension");
-                return WOLFSSL_FAILURE;
+                cI_X509_add_altname_ex(x509, gn->d.ia5->data,
+                    gn->d.ia5->length, gn->type) != CI_SUCCESS) {
+                CI_MSG("Subject alternative name missing extension");
+                return CI_FAILURE;
             }
             gns = gns->next;
         }
@@ -1383,13 +1383,13 @@ int wolfSSL_X509_add_ext(WOLFSSL_X509 *x509, WOLFSSL_X509_EXTENSION *ext, int lo
                 /* ext->value is comma-delimited string, convert to word16 */
                 if (ParseKeyUsageStr(ext->value.data, &x509->keyUsage,
                                      x509->heap) != 0) {
-                    return WOLFSSL_FAILURE;
+                    return CI_FAILURE;
                 }
                 x509->keyUsageCrit = (byte)ext->crit;
                 x509->keyUsageSet = 1;
             }
             else {
-                return WOLFSSL_FAILURE;
+                return CI_FAILURE;
             }
         }
         break;
@@ -1404,12 +1404,12 @@ int wolfSSL_X509_add_ext(WOLFSSL_X509 *x509, WOLFSSL_X509_EXTENSION *ext, int lo
                 /* ext->value is comma-delimited string, convert to word16 */
                 if (ParseExtKeyUsageStr(ext->value.data, &x509->extKeyUsage,
                                         x509->heap) != 0) {
-                    return WOLFSSL_FAILURE;
+                    return CI_FAILURE;
                 }
                 x509->extKeyUsageCrit = (byte)ext->crit;
             }
             else {
-                return WOLFSSL_FAILURE;
+                return CI_FAILURE;
             }
         }
         break;
@@ -1423,16 +1423,16 @@ int wolfSSL_X509_add_ext(WOLFSSL_X509 *x509, WOLFSSL_X509_EXTENSION *ext, int lo
         }
         break;
     default:
-#ifdef WOLFSSL_CUSTOM_OID
+#ifdef CI_CUSTOM_OID
         if ((ext->obj == NULL) || (ext->value.length == 0)) {
-            WOLFSSL_MSG("Extension has insufficient information.");
-            return WOLFSSL_FAILURE;
+            CI_MSG("Extension has insufficient information.");
+            return CI_FAILURE;
         }
 
         if ((x509->customExtCount < 0) ||
             (x509->customExtCount >= NUM_CUSTOM_EXT)) {
-            WOLFSSL_MSG("Bad value for customExtCount.");
-            return WOLFSSL_FAILURE;
+            CI_MSG("Bad value for customExtCount.");
+            return CI_FAILURE;
         }
 
         /* This is a viable custom extension. */
@@ -1443,13 +1443,13 @@ int wolfSSL_X509_add_ext(WOLFSSL_X509 *x509, WOLFSSL_X509_EXTENSION *ext, int lo
         int err = 0;
 
         if ((oid == NULL) || (val == NULL)) {
-            WOLFSSL_MSG("Memory allocation failure.\n");
+            CI_MSG("Memory allocation failure.\n");
             err = 1;
         }
 
         if (err == 0) {
             XMEMCPY(val, ext->value.data, ext->value.length);
-            if (wolfSSL_OBJ_obj2txt(oid, MAX_OID_STRING_SZ, ext->obj, 1) < 0) {
+            if (cI_OBJ_obj2txt(oid, MAX_OID_STRING_SZ, ext->obj, 1) < 0) {
                 err = 1;
             }
         }
@@ -1457,7 +1457,7 @@ int wolfSSL_X509_add_ext(WOLFSSL_X509 *x509, WOLFSSL_X509_EXTENSION *ext, int lo
         if (err == 1) {
             XFREE(val, x509->heap, DYNAMIC_TYPE_X509_EXT);
             XFREE(oid, x509->heap, DYNAMIC_TYPE_X509_EXT);
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
         }
 
         /* x509->custom_exts now owns the buffers and they must be managed. */
@@ -1467,49 +1467,49 @@ int wolfSSL_X509_add_ext(WOLFSSL_X509 *x509, WOLFSSL_X509_EXTENSION *ext, int lo
         x509->custom_exts[x509->customExtCount].valSz = ext->value.length;
         x509->customExtCount++;
 #else
-        WOLFSSL_MSG("Unsupported extension to add");
-        return WOLFSSL_FAILURE;
-#endif /* WOLFSSL_CUSTOM_OID */
+        CI_MSG("Unsupported extension to add");
+        return CI_FAILURE;
+#endif /* CI_CUSTOM_OID */
         break;
     }
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 #ifndef NO_BIO
 /* Return 0 on success and 1 on failure. Copies ext data to bio, using indent
  *  to pad the output. flag is ignored. */
-int wolfSSL_X509V3_EXT_print(WOLFSSL_BIO *out, WOLFSSL_X509_EXTENSION *ext,
+int cI_X509V3_EXT_print(CI_BIO *out, CI_X509_EXTENSION *ext,
         unsigned long flag, int indent)
 {
     ASN1_OBJECT* obj;
     ASN1_STRING* str;
     int nid;
-    int rc = WOLFSSL_FAILURE;
+    int rc = CI_FAILURE;
     char tmp[CTC_NAME_SIZE*2 + 1];
     const int tmpSz = sizeof(tmp);
     int tmpLen = 0;
-    WOLFSSL_ENTER("wolfSSL_X509V3_EXT_print");
+    CI_ENTER("cI_X509V3_EXT_print");
 
     if ((out == NULL) || (ext == NULL)) {
-        WOLFSSL_MSG("NULL parameter error");
+        CI_MSG("NULL parameter error");
         return rc;
     }
 
-    obj = wolfSSL_X509_EXTENSION_get_object(ext);
+    obj = cI_X509_EXTENSION_get_object(ext);
     if (obj == NULL) {
-        WOLFSSL_MSG("Error getting ASN1_OBJECT from X509_EXTENSION");
+        CI_MSG("Error getting ASN1_OBJECT from X509_EXTENSION");
         return rc;
     }
 
-    str = wolfSSL_X509_EXTENSION_get_data(ext);
+    str = cI_X509_EXTENSION_get_data(ext);
     if (str == NULL) {
-        WOLFSSL_MSG("Error getting ASN1_STRING from X509_EXTENSION");
+        CI_MSG("Error getting ASN1_STRING from X509_EXTENSION");
         return rc;
     }
 
     /* Print extension based on the type */
-    nid = wolfSSL_OBJ_obj2nid(obj);
+    nid = cI_OBJ_obj2nid(obj);
     switch (nid) {
         case BASIC_CA_OID:
         {
@@ -1523,7 +1523,7 @@ int wolfSSL_X509V3_EXT_print(WOLFSSL_BIO *out, WOLFSSL_X509_EXTENSION *ext,
         }
         case ALT_NAMES_OID:
         {
-            WOLFSSL_STACK* sk;
+            CI_STACK* sk;
             char* val;
             int valLen;
             int len;
@@ -1535,14 +1535,14 @@ int wolfSSL_X509V3_EXT_print(WOLFSSL_BIO *out, WOLFSSL_X509_EXTENSION *ext,
                     str = sk->data.gn->d.ia5;
                     len = str->length + 2; /* + 2 for NULL char and "," */
                     if (len > tmpSz) {
-                        WOLFSSL_MSG("len greater than buffer size");
+                        CI_MSG("len greater than buffer size");
                         return rc;
                     }
 
                     val = (char*)XMALLOC(len + indent, NULL,
                                                        DYNAMIC_TYPE_TMP_BUFFER);
                     if (val == NULL) {
-                        WOLFSSL_MSG("Memory error");
+                        CI_MSG("Memory error");
                         return rc;
                     }
                     valLen = XSNPRINTF(val, (size_t)len, "%*s%s", indent, "",
@@ -1564,7 +1564,7 @@ int wolfSSL_X509V3_EXT_print(WOLFSSL_BIO *out, WOLFSSL_X509_EXTENSION *ext,
         case SUBJ_KEY_OID:
         {
             char* asn1str;
-            asn1str = wolfSSL_i2s_ASN1_STRING(NULL, str);
+            asn1str = cI_i2s_ASN1_STRING(NULL, str);
             tmpLen = XSNPRINTF(tmp, tmpSz, "%*s%s", indent, "", asn1str);
             XFREE(asn1str, NULL, DYNAMIC_TYPE_TMP_BUFFER);
             if (tmpLen >= tmpSz) return rc;
@@ -1574,7 +1574,7 @@ int wolfSSL_X509V3_EXT_print(WOLFSSL_BIO *out, WOLFSSL_X509_EXTENSION *ext,
         case CERT_POLICY_OID:
         case CRL_DIST_OID:
         case KEY_USAGE_OID:
-            WOLFSSL_MSG("X509V3_EXT_print not yet implemented for ext type");
+            CI_MSG("X509V3_EXT_print not yet implemented for ext type");
             break;
 
         default:
@@ -1584,8 +1584,8 @@ int wolfSSL_X509V3_EXT_print(WOLFSSL_BIO *out, WOLFSSL_X509_EXTENSION *ext,
                 return rc;
     }
 
-    if (wolfSSL_BIO_write(out, tmp, tmpLen) == tmpLen) {
-        rc = WOLFSSL_SUCCESS;
+    if (cI_BIO_write(out, tmp, tmpLen) == tmpLen) {
+        rc = CI_SUCCESS;
     }
     (void) flag;
 
@@ -1593,39 +1593,39 @@ int wolfSSL_X509V3_EXT_print(WOLFSSL_BIO *out, WOLFSSL_X509_EXTENSION *ext,
 }
 #endif /* !NO_BIO */
 
-#ifndef NO_WOLFSSL_STUB
-int wolfSSL_X509V3_EXT_add_nconf(WOLFSSL_CONF *conf, WOLFSSL_X509V3_CTX *ctx,
-        const char *section, WOLFSSL_X509 *cert)
+#ifndef NO_CI_STUB
+int cI_X509V3_EXT_add_nconf(CI_CONF *conf, CI_X509V3_CTX *ctx,
+        const char *section, CI_X509 *cert)
 {
-    WOLFSSL_ENTER("wolfSSL_X509V3_EXT_add_nconf");
-    WOLFSSL_STUB("wolfSSL_X509V3_EXT_add_nconf");
+    CI_ENTER("cI_X509V3_EXT_add_nconf");
+    CI_STUB("cI_X509V3_EXT_add_nconf");
     (void)conf;
     (void)ctx;
     (void)section;
     (void)cert;
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 #endif
 
 /* Returns crit flag in X509_EXTENSION object */
-int wolfSSL_X509_EXTENSION_get_critical(const WOLFSSL_X509_EXTENSION* ex)
+int cI_X509_EXTENSION_get_critical(const CI_X509_EXTENSION* ex)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_EXTENSION_get_critical");
+    CI_ENTER("cI_X509_EXTENSION_get_critical");
     if (ex == NULL)
         return BAD_FUNC_ARG;
     return ex->crit;
 }
 
 /* Sets if the extension is critical
- * returns WOLFSSL_SUCCESS on success
+ * returns CI_SUCCESS on success
  */
-int wolfSSL_X509_EXTENSION_set_critical(WOLFSSL_X509_EXTENSION* ex, int crit)
+int cI_X509_EXTENSION_set_critical(CI_X509_EXTENSION* ex, int crit)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_EXTENSION_set_critical");
+    CI_ENTER("cI_X509_EXTENSION_set_critical");
     if (ex == NULL)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     ex->crit = crit;
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 /* Creates v3_ext_method for a given X509v3 extension
@@ -1643,59 +1643,59 @@ int wolfSSL_X509_EXTENSION_set_critical(WOLFSSL_X509_EXTENSION* ex, int crit)
  * only the NID.
  */
 #if defined(OPENSSL_VERSION_NUMBER) && OPENSSL_VERSION_NUMBER >= 0x10100000L
-const WOLFSSL_v3_ext_method* wolfSSL_X509V3_EXT_get(WOLFSSL_X509_EXTENSION* ex)
+const CI_v3_ext_method* cI_X509V3_EXT_get(CI_X509_EXTENSION* ex)
 #else
-WOLFSSL_v3_ext_method* wolfSSL_X509V3_EXT_get(WOLFSSL_X509_EXTENSION* ex)
+CI_v3_ext_method* cI_X509V3_EXT_get(CI_X509_EXTENSION* ex)
 #endif
 {
     int nid;
-    WOLFSSL_v3_ext_method method;
+    CI_v3_ext_method method;
 
-    WOLFSSL_ENTER("wolfSSL_X509V3_EXT_get");
+    CI_ENTER("cI_X509V3_EXT_get");
     if ((ex == NULL) || (ex->obj == NULL)) {
-        WOLFSSL_MSG("Passed an invalid X509_EXTENSION*");
+        CI_MSG("Passed an invalid X509_EXTENSION*");
         return NULL;
     }
     /* Initialize method to 0 */
-    XMEMSET(&method, 0, sizeof(struct WOLFSSL_v3_ext_method));
+    XMEMSET(&method, 0, sizeof(struct CI_v3_ext_method));
 
     nid = ex->obj->nid;
     if (nid <= 0) {
-        WOLFSSL_MSG("Failed to get nid from passed extension object");
+        CI_MSG("Failed to get nid from passed extension object");
         return NULL;
     }
-    XMEMSET(&method, 0, sizeof(WOLFSSL_v3_ext_method));
+    XMEMSET(&method, 0, sizeof(CI_v3_ext_method));
     switch (nid) {
         case NID_basic_constraints:
             break;
         case NID_subject_key_identifier:
-            method.i2s = (X509V3_EXT_I2S)wolfSSL_i2s_ASN1_STRING;
+            method.i2s = (X509V3_EXT_I2S)cI_i2s_ASN1_STRING;
             break;
         case NID_subject_alt_name:
-            WOLFSSL_MSG("i2v function not yet implemented for Subject Alternative Name");
+            CI_MSG("i2v function not yet implemented for Subject Alternative Name");
             break;
         case NID_key_usage:
-            WOLFSSL_MSG("i2v function not yet implemented for Key Usage");
+            CI_MSG("i2v function not yet implemented for Key Usage");
             break;
         case NID_authority_key_identifier:
-            WOLFSSL_MSG("i2v function not yet implemented for Auth Key Id");
+            CI_MSG("i2v function not yet implemented for Auth Key Id");
             break;
         case NID_info_access:
-            WOLFSSL_MSG("i2v function not yet implemented for Info Access");
+            CI_MSG("i2v function not yet implemented for Info Access");
             break;
         case NID_ext_key_usage:
-            WOLFSSL_MSG("i2v function not yet implemented for Ext Key Usage");
+            CI_MSG("i2v function not yet implemented for Ext Key Usage");
             break;
         case NID_certificate_policies:
-            WOLFSSL_MSG("r2i function not yet implemented for Cert Policies");
+            CI_MSG("r2i function not yet implemented for Cert Policies");
             break;
         case NID_crl_distribution_points:
-            WOLFSSL_MSG("r2i function not yet implemented for CRL Dist Points");
+            CI_MSG("r2i function not yet implemented for CRL Dist Points");
             break;
         default:
             /* If extension type is unknown, return NULL -- QT makes call to
                 X509_EXTENSION_get_data() if there is no v3_ext_method */
-            WOLFSSL_MSG("X509V3_EXT_get(): Unknown extension type found");
+            CI_MSG("X509V3_EXT_get(): Unknown extension type found");
             return NULL;
     }
 
@@ -1703,9 +1703,9 @@ WOLFSSL_v3_ext_method* wolfSSL_X509V3_EXT_get(WOLFSSL_X509_EXTENSION* ex)
     ex->ext_method = method;
 
 #if defined(OPENSSL_VERSION_NUMBER) && OPENSSL_VERSION_NUMBER >= 0x10100000L
-    return (const WOLFSSL_v3_ext_method*)&ex->ext_method;
+    return (const CI_v3_ext_method*)&ex->ext_method;
 #else
-    return (WOLFSSL_v3_ext_method*)&ex->ext_method;
+    return (CI_v3_ext_method*)&ex->ext_method;
 #endif
 }
 
@@ -1719,27 +1719,27 @@ WOLFSSL_v3_ext_method* wolfSSL_X509V3_EXT_get(WOLFSSL_X509_EXTENSION* ex)
  * @return  Stack of Access Descriptions as an AIA on success.
  * @return  NULL on error.
  */
-static WOLFSSL_AUTHORITY_INFO_ACCESS* wolfssl_x509v3_ext_aia_d2i(
-    WOLFSSL_X509_EXTENSION* ext)
+static CI_AUTHORITY_INFO_ACCESS* ci_x509v3_ext_aia_d2i(
+    CI_X509_EXTENSION* ext)
 {
     int err = 0;
     int ret;
-    WOLFSSL_AUTHORITY_INFO_ACCESS* aia = NULL;
-    WOLFSSL_STACK* sk;
-    WOLFSSL_ACCESS_DESCRIPTION* ad = NULL;
+    CI_AUTHORITY_INFO_ACCESS* aia = NULL;
+    CI_STACK* sk;
+    CI_ACCESS_DESCRIPTION* ad = NULL;
 
     /* Get the type specific data of this extension. */
     sk = ext->ext_sk;
     if (sk == NULL) {
-        WOLFSSL_MSG("ACCESS_DESCRIPTION stack NULL");
+        CI_MSG("ACCESS_DESCRIPTION stack NULL");
         err = 1;
     }
 
     if (!err) {
         /* AUTHORITY_INFO_ACCESS is a stack of ACCESS_DESCRIPTION entries. */
-        aia = wolfSSL_sk_new_null();
+        aia = cI_sk_new_null();
         if (aia == NULL) {
-            WOLFSSL_MSG("Failed to malloc AUTHORITY_INFO_ACCESS");
+            CI_MSG("Failed to malloc AUTHORITY_INFO_ACCESS");
             err = 1;
         }
     }
@@ -1749,7 +1749,7 @@ static WOLFSSL_AUTHORITY_INFO_ACCESS* wolfssl_x509v3_ext_aia_d2i(
     }
 
     while ((!err) && (sk != NULL)) {
-        WOLFSSL_ASN1_OBJECT* aiaEntry;
+        CI_ASN1_OBJECT* aiaEntry;
 
         /* Looking for objects in extension's data. */
         if (sk->type != STACK_TYPE_OBJ) {
@@ -1766,50 +1766,50 @@ static WOLFSSL_AUTHORITY_INFO_ACCESS* wolfssl_x509v3_ext_aia_d2i(
          */
 
         /* Allocate a new Access Description. */
-        ad = (WOLFSSL_ACCESS_DESCRIPTION*)XMALLOC(
-            sizeof(WOLFSSL_ACCESS_DESCRIPTION), NULL, DYNAMIC_TYPE_X509_EXT);
+        ad = (CI_ACCESS_DESCRIPTION*)XMALLOC(
+            sizeof(CI_ACCESS_DESCRIPTION), NULL, DYNAMIC_TYPE_X509_EXT);
         if (ad == NULL) {
-            WOLFSSL_MSG("Failed to malloc ACCESS_DESCRIPTION");
+            CI_MSG("Failed to malloc ACCESS_DESCRIPTION");
             err = 1;
             break;
         }
-        XMEMSET(ad, 0, sizeof(WOLFSSL_ACCESS_DESCRIPTION));
+        XMEMSET(ad, 0, sizeof(CI_ACCESS_DESCRIPTION));
 
         /* Create new ASN1_OBJECT from NID. */
-        ad->method = wolfSSL_OBJ_nid2obj(aiaEntry->nid);
+        ad->method = cI_OBJ_nid2obj(aiaEntry->nid);
         if (ad->method == NULL) {
-            WOLFSSL_MSG("OBJ_nid2obj() failed");
+            CI_MSG("OBJ_nid2obj() failed");
             err = 1;
             break;
         }
 
         /* Allocate memory for GENERAL NAME. */
-        ad->location = wolfSSL_GENERAL_NAME_new();
+        ad->location = cI_GENERAL_NAME_new();
         if (ad->location == NULL) {
-            WOLFSSL_MSG("Failed to malloc GENERAL_NAME");
+            CI_MSG("Failed to malloc GENERAL_NAME");
             err = 1;
             break;
         }
 
         /* Set the type of general name to URI (only type supported). */
-        ret = wolfSSL_GENERAL_NAME_set_type(ad->location, GEN_URI);
-        if (ret != WOLFSSL_SUCCESS) {
+        ret = cI_GENERAL_NAME_set_type(ad->location, GEN_URI);
+        if (ret != CI_SUCCESS) {
             err = 1;
             break;
         }
 
         /* Set the URI into GENERAL_NAME. */
-        ret = wolfSSL_ASN1_STRING_set(ad->location->d.uniformResourceIdentifier,
+        ret = cI_ASN1_STRING_set(ad->location->d.uniformResourceIdentifier,
             aiaEntry->obj, aiaEntry->objSz);
-        if (ret != WOLFSSL_SUCCESS) {
-            WOLFSSL_MSG("ASN1_STRING_set() failed");
+        if (ret != CI_SUCCESS) {
+            CI_MSG("ASN1_STRING_set() failed");
             err = 1;
             break;
         }
         /* Push onto AUTHORITY_INFO_ACCESS stack. */
-        ret = wolfSSL_sk_ACCESS_DESCRIPTION_push(aia, ad);
-        if (ret != WOLFSSL_SUCCESS) {
-            WOLFSSL_MSG("Error pushing ASN1 AD onto stack");
+        ret = cI_sk_ACCESS_DESCRIPTION_push(aia, ad);
+        if (ret != CI_SUCCESS) {
+            CI_MSG("Error pushing ASN1 AD onto stack");
             err = 1;
             break;
         }
@@ -1822,12 +1822,12 @@ static WOLFSSL_AUTHORITY_INFO_ACCESS* wolfssl_x509v3_ext_aia_d2i(
     if (err) {
         /* Dispose of Access Description if not put in stack. */
         if (ad != NULL) {
-            wolfSSL_ASN1_OBJECT_free(ad->method);
-            wolfSSL_GENERAL_NAME_free(ad->location);
+            cI_ASN1_OBJECT_free(ad->method);
+            cI_GENERAL_NAME_free(ad->location);
             XFREE(ad, NULL, DYNAMIC_TYPE_X509_EXT);
         }
         /* Dispose of incomplete Access Description stack. */
-        wolfSSL_sk_ACCESS_DESCRIPTION_pop_free(aia, NULL);
+        cI_sk_ACCESS_DESCRIPTION_pop_free(aia, NULL);
         aia = NULL;
     }
     return aia;
@@ -1843,32 +1843,32 @@ static WOLFSSL_AUTHORITY_INFO_ACCESS* wolfssl_x509v3_ext_aia_d2i(
  * the extension type-specific X509_EXTENSION internal structure.
  * Return is expected to be free'd by caller.
  */
-void* wolfSSL_X509V3_EXT_d2i(WOLFSSL_X509_EXTENSION* ext)
+void* cI_X509V3_EXT_d2i(CI_X509_EXTENSION* ext)
 {
-    const WOLFSSL_v3_ext_method* method;
+    const CI_v3_ext_method* method;
     int ret;
-    WOLFSSL_ASN1_OBJECT* object;
-    WOLFSSL_BASIC_CONSTRAINTS* bc;
-    WOLFSSL_AUTHORITY_KEYID* akey;
-    WOLFSSL_ASN1_STRING* asn1String, *newString;
-    WOLFSSL_STACK* sk;
+    CI_ASN1_OBJECT* object;
+    CI_BASIC_CONSTRAINTS* bc;
+    CI_AUTHORITY_KEYID* akey;
+    CI_ASN1_STRING* asn1String, *newString;
+    CI_STACK* sk;
 
-    WOLFSSL_ENTER("wolfSSL_X509V3_EXT_d2i");
+    CI_ENTER("cI_X509V3_EXT_d2i");
 
     if(ext == NULL) {
-        WOLFSSL_MSG("Bad function Argument");
+        CI_MSG("Bad function Argument");
         return NULL;
     }
 
     /* extract extension info */
-    method = wolfSSL_X509V3_EXT_get(ext);
+    method = cI_X509V3_EXT_get(ext);
     if (method == NULL) {
-        WOLFSSL_MSG("wolfSSL_X509V3_EXT_get error");
+        CI_MSG("cI_X509V3_EXT_get error");
         return NULL;
     }
-    object = wolfSSL_X509_EXTENSION_get_object(ext);
+    object = cI_X509_EXTENSION_get_object(ext);
     if (object == NULL) {
-        WOLFSSL_MSG("X509_EXTENSION_get_object failed");
+        CI_MSG("X509_EXTENSION_get_object failed");
         return NULL;
     }
 
@@ -1876,20 +1876,20 @@ void* wolfSSL_X509V3_EXT_d2i(WOLFSSL_X509_EXTENSION* ext)
     switch (object->type) {
         /* basicConstraints */
         case (NID_basic_constraints):
-            WOLFSSL_MSG("basicConstraints");
+            CI_MSG("basicConstraints");
             /* Allocate new BASIC_CONSTRAINTS structure */
-            bc = wolfSSL_BASIC_CONSTRAINTS_new();
+            bc = cI_BASIC_CONSTRAINTS_new();
             if (bc == NULL) {
-                WOLFSSL_MSG("Failed to malloc basic constraints");
+                CI_MSG("Failed to malloc basic constraints");
                 return NULL;
             }
             /* Copy pathlen and CA into BASIC_CONSTRAINTS from object */
             bc->ca = object->ca;
             if (object->pathlen->length > 0) {
-                bc->pathlen = wolfSSL_ASN1_INTEGER_dup(object->pathlen);
+                bc->pathlen = cI_ASN1_INTEGER_dup(object->pathlen);
                 if (bc->pathlen == NULL) {
-                    WOLFSSL_MSG("Failed to duplicate ASN1_INTEGER");
-                    wolfSSL_BASIC_CONSTRAINTS_free(bc);
+                    CI_MSG("Failed to duplicate ASN1_INTEGER");
+                    cI_BASIC_CONSTRAINTS_free(bc);
                     return NULL;
                 }
             }
@@ -1899,22 +1899,22 @@ void* wolfSSL_X509V3_EXT_d2i(WOLFSSL_X509_EXTENSION* ext)
 
         /* subjectKeyIdentifier */
         case (NID_subject_key_identifier):
-            WOLFSSL_MSG("subjectKeyIdentifier");
-            asn1String = wolfSSL_X509_EXTENSION_get_data(ext);
+            CI_MSG("subjectKeyIdentifier");
+            asn1String = cI_X509_EXTENSION_get_data(ext);
             if (asn1String == NULL) {
-                WOLFSSL_MSG("X509_EXTENSION_get_data() failed");
+                CI_MSG("X509_EXTENSION_get_data() failed");
                 return NULL;
             }
-            newString = wolfSSL_ASN1_STRING_new();
+            newString = cI_ASN1_STRING_new();
             if (newString == NULL) {
-                WOLFSSL_MSG("Failed to malloc ASN1_STRING");
+                CI_MSG("Failed to malloc ASN1_STRING");
                 return NULL;
             }
-            ret = wolfSSL_ASN1_STRING_set(newString, asn1String->data,
+            ret = cI_ASN1_STRING_set(newString, asn1String->data,
                                                             asn1String->length);
-            if (ret != WOLFSSL_SUCCESS) {
-                WOLFSSL_MSG("ASN1_STRING_set() failed");
-                wolfSSL_ASN1_STRING_free(newString);
+            if (ret != CI_SUCCESS) {
+                CI_MSG("ASN1_STRING_set() failed");
+                cI_ASN1_STRING_free(newString);
                 return NULL;
             };
             newString->type = asn1String->type;
@@ -1922,37 +1922,37 @@ void* wolfSSL_X509V3_EXT_d2i(WOLFSSL_X509_EXTENSION* ext)
 
         /* authorityKeyIdentifier */
         case (NID_authority_key_identifier):
-            WOLFSSL_MSG("AuthorityKeyIdentifier");
+            CI_MSG("AuthorityKeyIdentifier");
 
-            akey = (WOLFSSL_AUTHORITY_KEYID*)
-                    XMALLOC(sizeof(WOLFSSL_AUTHORITY_KEYID), NULL,
+            akey = (CI_AUTHORITY_KEYID*)
+                    XMALLOC(sizeof(CI_AUTHORITY_KEYID), NULL,
                     DYNAMIC_TYPE_X509_EXT);
             if (akey == NULL) {
-                WOLFSSL_MSG("Failed to malloc authority key id");
+                CI_MSG("Failed to malloc authority key id");
                 return NULL;
             }
 
-            XMEMSET(akey, 0, sizeof(WOLFSSL_AUTHORITY_KEYID));
+            XMEMSET(akey, 0, sizeof(CI_AUTHORITY_KEYID));
 
-            akey->keyid = wolfSSL_ASN1_STRING_new();
+            akey->keyid = cI_ASN1_STRING_new();
             if (akey->keyid == NULL) {
-                WOLFSSL_MSG("ASN1_STRING_new() failed");
-                wolfSSL_AUTHORITY_KEYID_free(akey);
+                CI_MSG("ASN1_STRING_new() failed");
+                cI_AUTHORITY_KEYID_free(akey);
                 return NULL;
             }
 
-            asn1String = wolfSSL_X509_EXTENSION_get_data(ext);
+            asn1String = cI_X509_EXTENSION_get_data(ext);
             if (asn1String == NULL) {
-                WOLFSSL_MSG("X509_EXTENSION_get_data() failed");
-                wolfSSL_AUTHORITY_KEYID_free(akey);
+                CI_MSG("X509_EXTENSION_get_data() failed");
+                cI_AUTHORITY_KEYID_free(akey);
                 return NULL;
             }
 
-            ret = wolfSSL_ASN1_STRING_set(akey->keyid, asn1String->data,
+            ret = cI_ASN1_STRING_set(akey->keyid, asn1String->data,
                                                             asn1String->length);
-            if (ret != WOLFSSL_SUCCESS) {
-                WOLFSSL_MSG("ASN1_STRING_set() failed");
-                wolfSSL_AUTHORITY_KEYID_free(akey);
+            if (ret != CI_SUCCESS) {
+                CI_MSG("ASN1_STRING_set() failed");
+                cI_AUTHORITY_KEYID_free(akey);
                 return NULL;
             };
             akey->keyid->type   = asn1String->type;
@@ -1965,25 +1965,25 @@ void* wolfSSL_X509V3_EXT_d2i(WOLFSSL_X509_EXTENSION* ext)
 
         /* keyUsage */
         case (NID_key_usage):
-            WOLFSSL_MSG("keyUsage");
+            CI_MSG("keyUsage");
             /* This may need to be updated for future use. The i2v method for
                 keyUsage is not currently set. For now, return the ASN1_STRING
                 representation of KeyUsage bit string */
-            asn1String = wolfSSL_X509_EXTENSION_get_data(ext);
+            asn1String = cI_X509_EXTENSION_get_data(ext);
             if (asn1String == NULL) {
-                WOLFSSL_MSG("X509_EXTENSION_get_data() failed");
+                CI_MSG("X509_EXTENSION_get_data() failed");
                 return NULL;
             }
-            newString = wolfSSL_ASN1_STRING_new();
+            newString = cI_ASN1_STRING_new();
             if (newString == NULL) {
-                WOLFSSL_MSG("Failed to malloc ASN1_STRING");
+                CI_MSG("Failed to malloc ASN1_STRING");
                 return NULL;
             }
-            ret = wolfSSL_ASN1_STRING_set(newString, asn1String->data,
+            ret = cI_ASN1_STRING_set(newString, asn1String->data,
                                                             asn1String->length);
-            if (ret != WOLFSSL_SUCCESS) {
-                WOLFSSL_MSG("ASN1_STRING_set() failed");
-                wolfSSL_ASN1_STRING_free(newString);
+            if (ret != CI_SUCCESS) {
+                CI_MSG("ASN1_STRING_set() failed");
+                cI_ASN1_STRING_free(newString);
                 return NULL;
             };
             newString->type = asn1String->type;
@@ -1991,38 +1991,38 @@ void* wolfSSL_X509V3_EXT_d2i(WOLFSSL_X509_EXTENSION* ext)
 
         /* extKeyUsage */
         case (NID_ext_key_usage):
-            WOLFSSL_MSG("extKeyUsage not supported yet");
+            CI_MSG("extKeyUsage not supported yet");
             return NULL;
 
         /* certificatePolicies */
         case (NID_certificate_policies):
-            WOLFSSL_MSG("certificatePolicies not supported yet");
+            CI_MSG("certificatePolicies not supported yet");
             return NULL;
 
         /* cRLDistributionPoints */
         case (NID_crl_distribution_points):
-            WOLFSSL_MSG("cRLDistributionPoints not supported yet");
+            CI_MSG("cRLDistributionPoints not supported yet");
             return NULL;
 
         case NID_subject_alt_name:
             if (ext->ext_sk == NULL) {
-                WOLFSSL_MSG("Subject alt name stack NULL");
+                CI_MSG("Subject alt name stack NULL");
                 return NULL;
             }
-            sk = wolfSSL_sk_dup(ext->ext_sk);
+            sk = cI_sk_dup(ext->ext_sk);
             if (sk == NULL) {
-                WOLFSSL_MSG("Failed to duplicate subject alt names stack.");
+                CI_MSG("Failed to duplicate subject alt names stack.");
                 return NULL;
             }
             return sk;
 
         /* authorityInfoAccess */
         case NID_info_access:
-            WOLFSSL_MSG("AuthorityInfoAccess");
-            return wolfssl_x509v3_ext_aia_d2i(ext);
+            CI_MSG("AuthorityInfoAccess");
+            return ci_x509v3_ext_aia_d2i(ext);
 
         default:
-            WOLFSSL_MSG("Extension NID not in table, returning NULL");
+            CI_MSG("Extension NID not in table, returning NULL");
             break;
     }
     return NULL;
@@ -2037,57 +2037,57 @@ void* wolfSSL_X509V3_EXT_d2i(WOLFSSL_X509_EXTENSION* ext)
  * return >= 0 If successful the extension index is returned.
  * return -1 If extension is not found or error is encountered.
  */
-int wolfSSL_X509_get_ext_by_NID(const WOLFSSL_X509* x509, int nid, int lastPos)
+int cI_X509_get_ext_by_NID(const CI_X509* x509, int nid, int lastPos)
 {
     int extCount = 0, length = 0, outSz = 0, sz = 0, ret = 0;
     int isSet = 0, found = 0, loc;
     const byte* rawCert;
     const byte* input;
     word32 oid, idx = 0, tmpIdx = 0, foundNID;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     DecodedCert *cert;
 #else
     DecodedCert cert[1];
 #endif
 
-    WOLFSSL_ENTER("wolfSSL_X509_get_ext_by_NID");
+    CI_ENTER("cI_X509_get_ext_by_NID");
 
     if(x509 == NULL){
-        WOLFSSL_MSG("\tNot passed a certificate");
-        return WOLFSSL_FATAL_ERROR;
+        CI_MSG("\tNot passed a certificate");
+        return CI_FATAL_ERROR;
     }
 
-    if(lastPos < -1 || (lastPos > (wolfSSL_X509_get_ext_count(x509) - 1))){
-        WOLFSSL_MSG("\tBad location argument");
-        return WOLFSSL_FATAL_ERROR;
+    if(lastPos < -1 || (lastPos > (cI_X509_get_ext_count(x509) - 1))){
+        CI_MSG("\tBad location argument");
+        return CI_FATAL_ERROR;
     }
 
     loc = lastPos + 1;
 
-    rawCert = wolfSSL_X509_get_der((WOLFSSL_X509*)x509, &outSz);
+    rawCert = cI_X509_get_der((CI_X509*)x509, &outSz);
     if (rawCert == NULL) {
-        WOLFSSL_MSG("\tX509_get_der() failed");
-        return WOLFSSL_FATAL_ERROR;
+        CI_MSG("\tX509_get_der() failed");
+        return CI_FATAL_ERROR;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     cert = (DecodedCert *)XMALLOC(sizeof(*cert), x509->heap,
                                   DYNAMIC_TYPE_DCERT);
     if (cert == NULL) {
-        WOLFSSL_MSG("\tout of memory");
-        return WOLFSSL_FATAL_ERROR;
+        CI_MSG("\tout of memory");
+        return CI_FATAL_ERROR;
     }
 #endif
 
     InitDecodedCert( cert, rawCert, (word32)outSz, 0);
 
     if (ParseCert(cert,
-#ifdef WOLFSSL_CERT_REQ
+#ifdef CI_CERT_REQ
             x509->isCSR ? CERTREQ_TYPE :
 #endif
             CA_TYPE,
             NO_VERIFY, NULL) < 0) {
-        WOLFSSL_MSG("\tCertificate parsing failed");
+        CI_MSG("\tCertificate parsing failed");
         goto out;
     }
 
@@ -2095,27 +2095,27 @@ int wolfSSL_X509_get_ext_by_NID(const WOLFSSL_X509* x509, int nid, int lastPos)
     sz = cert->extensionsSz;
 
     if (input == NULL || sz == 0) {
-        WOLFSSL_MSG("\tfail: should be an EXTENSIONS");
+        CI_MSG("\tfail: should be an EXTENSIONS");
         goto out;
     }
 
-#ifdef WOLFSSL_CERT_REQ
+#ifdef CI_CERT_REQ
     if (!x509->isCSR)
 #endif
     {
         if (input[idx++] != ASN_EXTENSIONS) {
-            WOLFSSL_MSG("\tfail: should be an EXTENSIONS");
+            CI_MSG("\tfail: should be an EXTENSIONS");
             goto out;
         }
 
         if (GetLength(input, &idx, &length, (word32)sz) < 0) {
-            WOLFSSL_MSG("\tfail: invalid length");
+            CI_MSG("\tfail: invalid length");
             goto out;
         }
     }
 
     if (GetSequence(input, &idx, &length, (word32)sz) < 0) {
-        WOLFSSL_MSG("\tfail: should be a SEQUENCE (1)");
+        CI_MSG("\tfail: should be a SEQUENCE (1)");
         goto out;
     }
 
@@ -2123,14 +2123,14 @@ int wolfSSL_X509_get_ext_by_NID(const WOLFSSL_X509* x509, int nid, int lastPos)
         oid = 0;
 
         if (GetSequence(input, &idx, &length, (word32)sz) < 0) {
-            WOLFSSL_MSG("\tfail: should be a SEQUENCE");
+            CI_MSG("\tfail: should be a SEQUENCE");
             goto out;
         }
 
         tmpIdx = idx;
         ret = GetObjectId(input, &idx, &oid, oidCertExtType, (word32)sz);
         if (ret < 0) {
-            WOLFSSL_MSG("\tfail: OBJECT ID");
+            CI_MSG("\tfail: OBJECT ID");
             goto out;
         }
         idx = tmpIdx;
@@ -2138,7 +2138,7 @@ int wolfSSL_X509_get_ext_by_NID(const WOLFSSL_X509* x509, int nid, int lastPos)
 
         if (extCount >= loc) {
             /* extCount >= loc. Now check if extension has been set */
-            isSet = wolfSSL_X509_ext_isSet_by_NID((WOLFSSL_X509*)x509, (int)foundNID);
+            isSet = cI_X509_ext_isSet_by_NID((CI_X509*)x509, (int)foundNID);
 
             if (isSet && ((word32)nid == foundNID)) {
                 found = 1;
@@ -2153,16 +2153,16 @@ int wolfSSL_X509_get_ext_by_NID(const WOLFSSL_X509* x509, int nid, int lastPos)
 out:
 
     FreeDecodedCert(cert);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(cert, x509->heap, DYNAMIC_TYPE_DCERT);
 #endif
 
-    return found ? extCount : WOLFSSL_FATAL_ERROR;
+    return found ? extCount : CI_FATAL_ERROR;
 }
 
 #endif /* OPENSSL_ALL || OPENSSL_EXTRA */
 
-#if defined(OPENSSL_EXTRA) || defined(WOLFSSL_WPAS_SMALL)
+#if defined(OPENSSL_EXTRA) || defined(CI_WPAS_SMALL)
 /* Looks for the extension matching the passed in nid
  *
  * c   : if not null then is set to status value -2 if multiple occurrences
@@ -2171,27 +2171,27 @@ out:
  * nid : Extension OID to be found.
  * idx : if NULL return first extension found match, otherwise start search at
  *       idx location and set idx to the location of extension returned.
- * returns NULL or a pointer to an WOLFSSL_ASN1_BIT_STRING (for KEY_USAGE_OID)
- * or WOLFSSL_STACK (for other)
+ * returns NULL or a pointer to an CI_ASN1_BIT_STRING (for KEY_USAGE_OID)
+ * or CI_STACK (for other)
  * holding extension structure
  *
  * NOTE code for decoding extensions is in asn.c DecodeCertExtensions --
  * use already decoded extension in this function to avoid decoding twice.
  * Currently we do not make use of idx since getting pre decoded extensions.
  */
-void* wolfSSL_X509_get_ext_d2i(const WOLFSSL_X509* x509, int nid, int* c,
+void* cI_X509_get_ext_d2i(const CI_X509* x509, int nid, int* c,
     int* idx)
 {
     void* ret = NULL;
-    WOLFSSL_STACK* sk = NULL;
-    WOLFSSL_ASN1_OBJECT* obj = NULL;
-    WOLFSSL_GENERAL_NAME* gn = NULL;
+    CI_STACK* sk = NULL;
+    CI_ASN1_OBJECT* obj = NULL;
+    CI_GENERAL_NAME* gn = NULL;
 #ifdef OPENSSL_EXTRA
-    WOLFSSL_DIST_POINT* dp = NULL;
+    CI_DIST_POINT* dp = NULL;
 #endif
-    WOLFSSL_BASIC_CONSTRAINTS* bc = NULL;
+    CI_BASIC_CONSTRAINTS* bc = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_X509_get_ext_d2i");
+    CI_ENTER("cI_X509_get_ext_d2i");
 
     if (x509 == NULL) {
         return NULL;
@@ -2204,24 +2204,24 @@ void* wolfSSL_X509_get_ext_d2i(const WOLFSSL_X509* x509, int nid, int* c,
     switch (nid) {
         case BASIC_CA_OID:
             if (x509->basicConstSet) {
-                WOLFSSL_ASN1_INTEGER* a;
+                CI_ASN1_INTEGER* a;
 
-                bc = wolfSSL_BASIC_CONSTRAINTS_new();
+                bc = cI_BASIC_CONSTRAINTS_new();
                 if (!bc) {
-                    WOLFSSL_MSG("wolfSSL_BASIC_CONSTRAINTS_new error");
+                    CI_MSG("cI_BASIC_CONSTRAINTS_new error");
                     return NULL;
                 }
 
-                a = wolfSSL_ASN1_INTEGER_new();
+                a = cI_ASN1_INTEGER_new();
                 if (!a) {
-                    WOLFSSL_MSG("wolfSSL_ASN1_INTEGER_new error");
-                    wolfSSL_BASIC_CONSTRAINTS_free(bc);
+                    CI_MSG("cI_ASN1_INTEGER_new error");
+                    cI_BASIC_CONSTRAINTS_free(bc);
                     return NULL;
                 }
                 a->length = (int)x509->pathLength;
 
-#if defined(OPENSSL_ALL) || defined(WOLFSSL_QT) || \
-        defined(WOLFSSL_APACHE_HTTPD)
+#if defined(OPENSSL_ALL) || defined(CI_QT) || \
+        defined(CI_APACHE_HTTPD)
                 bc->ca = x509->isCa;
 #endif
                 bc->pathlen = a;
@@ -2230,7 +2230,7 @@ void* wolfSSL_X509_get_ext_d2i(const WOLFSSL_X509* x509, int nid, int* c,
                 }
             }
             else {
-                WOLFSSL_MSG("No Basic Constraint set");
+                CI_MSG("No Basic Constraint set");
             }
             return bc;
 
@@ -2240,7 +2240,7 @@ void* wolfSSL_X509_get_ext_d2i(const WOLFSSL_X509* x509, int nid, int* c,
 
             if (x509->subjAltNameSet && x509->altNames != NULL) {
                 /* Malloc GENERAL_NAME stack */
-                sk = wolfSSL_sk_new_null();
+                sk = cI_sk_new_null();
                 if (sk == NULL)
                     return NULL;
                 sk->type = STACK_TYPE_GEN_NAME;
@@ -2258,9 +2258,9 @@ void* wolfSSL_X509_get_ext_d2i(const WOLFSSL_X509* x509, int nid, int* c,
                 dns = x509->altNames;
                 /* Currently only support GEN_DNS type */
                 while (dns != NULL) {
-                    gn = wolfSSL_GENERAL_NAME_new();
+                    gn = cI_GENERAL_NAME_new();
                     if (gn == NULL) {
-                        WOLFSSL_MSG("Error creating GENERAL_NAME");
+                        CI_MSG("Error creating GENERAL_NAME");
                         goto err;
                     }
 
@@ -2278,11 +2278,11 @@ void* wolfSSL_X509_get_ext_d2i(const WOLFSSL_X509* x509, int nid, int* c,
 
                                 localIdx += SetSequence(dns->len, n);
                                 XMEMCPY(n + localIdx, dns->name, dns->len);
-                                gn->d.dirn =  wolfSSL_d2i_X509_NAME(NULL, &n,
+                                gn->d.dirn =  cI_d2i_X509_NAME(NULL, &n,
                                         dns->len + localIdx);
                                 XFREE(n, x509->heap, DYNAMIC_TYPE_TMP_BUFFER);
                                 if (gn->d.dirn == NULL) {
-                                    WOLFSSL_MSG("Convert altDirName to X509 "
+                                    CI_MSG("Convert altDirName to X509 "
                                             "NAME failed");
                                     goto err;
                                 }
@@ -2290,24 +2290,24 @@ void* wolfSSL_X509_get_ext_d2i(const WOLFSSL_X509* x509, int nid, int* c,
                             break;
 
                         case ASN_OTHER_TYPE:
-                            if (!wolfssl_dns_entry_othername_to_gn(dns, gn)) {
+                            if (!ci_dns_entry_othername_to_gn(dns, gn)) {
                                 goto err;
                             }
                             break;
 
                         default:
-                            if (wolfSSL_ASN1_STRING_set(gn->d.dNSName,
-                                    dns->name, dns->len) != WOLFSSL_SUCCESS) {
-                                WOLFSSL_MSG("ASN1_STRING_set failed");
+                            if (cI_ASN1_STRING_set(gn->d.dNSName,
+                                    dns->name, dns->len) != CI_SUCCESS) {
+                                CI_MSG("ASN1_STRING_set failed");
                                 goto err;
                             }
                             gn->d.dNSName->type = V_ASN1_IA5STRING;
                     }
 
                     dns = dns->next;
-                    if (wolfSSL_sk_GENERAL_NAME_push(sk, gn) !=
-                                                      WOLFSSL_SUCCESS) {
-                        WOLFSSL_MSG("Error pushing ASN1 object onto stack");
+                    if (cI_sk_GENERAL_NAME_push(sk, gn) !=
+                                                      CI_SUCCESS) {
+                        CI_MSG("Error pushing ASN1 object onto stack");
                         goto err;
                     }
                     /* null so that it doesn't get pushed again after switch */
@@ -2315,7 +2315,7 @@ void* wolfSSL_X509_get_ext_d2i(const WOLFSSL_X509* x509, int nid, int* c,
                 }
             }
             else {
-                WOLFSSL_MSG("No Alt Names set");
+                CI_MSG("No Alt Names set");
             }
 
             break;
@@ -2328,47 +2328,47 @@ void* wolfSSL_X509_get_ext_d2i(const WOLFSSL_X509* x509, int nid, int* c,
                     *c = x509->CRLdistCrit;
                 }
 
-                sk = wolfSSL_sk_new_null();
+                sk = cI_sk_new_null();
                 if (sk == NULL) {
                     return NULL;
                 }
                 sk->type = STACK_TYPE_DIST_POINT;
 
-                gn = wolfSSL_GENERAL_NAME_new();
+                gn = cI_GENERAL_NAME_new();
                 if (gn == NULL) {
-                    WOLFSSL_MSG("Error creating GENERAL_NAME");
+                    CI_MSG("Error creating GENERAL_NAME");
                     goto err;
                 }
 
-                if (wolfSSL_GENERAL_NAME_set_type(gn, GEN_URI) !=
-                        WOLFSSL_SUCCESS) {
-                    WOLFSSL_MSG("Error setting GENERAL_NAME type");
+                if (cI_GENERAL_NAME_set_type(gn, GEN_URI) !=
+                        CI_SUCCESS) {
+                    CI_MSG("Error setting GENERAL_NAME type");
                     goto err;
                 }
 
-                if (wolfSSL_ASN1_STRING_set(gn->d.uniformResourceIdentifier,
-                        x509->CRLInfo, x509->CRLInfoSz) != WOLFSSL_SUCCESS) {
-                    WOLFSSL_MSG("ASN1_STRING_set failed");
+                if (cI_ASN1_STRING_set(gn->d.uniformResourceIdentifier,
+                        x509->CRLInfo, x509->CRLInfoSz) != CI_SUCCESS) {
+                    CI_MSG("ASN1_STRING_set failed");
                     goto err;
                 }
 
-                /* wolfSSL only decodes one dist point */
-                dp = wolfSSL_DIST_POINT_new();
+                /* cI only decodes one dist point */
+                dp = cI_DIST_POINT_new();
                 if (dp == NULL) {
-                    WOLFSSL_MSG("Error creating DIST_POINT");
+                    CI_MSG("Error creating DIST_POINT");
                     goto err;
                 }
 
                 /* push GENERAL_NAME onto fullname stack */
-                if (wolfSSL_sk_GENERAL_NAME_push(dp->distpoint->name.fullname,
-                                                 gn) != WOLFSSL_SUCCESS) {
-                    WOLFSSL_MSG("wolfSSL_sk_GENERAL_NAME_push error");
+                if (cI_sk_GENERAL_NAME_push(dp->distpoint->name.fullname,
+                                                 gn) != CI_SUCCESS) {
+                    CI_MSG("cI_sk_GENERAL_NAME_push error");
                     goto err;
                 }
 
                 /* push DIST_POINT onto stack */
-                if (wolfSSL_sk_DIST_POINT_push(sk, dp) != WOLFSSL_SUCCESS) {
-                    WOLFSSL_MSG("Error pushing DIST_POINT onto stack");
+                if (cI_sk_DIST_POINT_push(sk, dp) != CI_SUCCESS) {
+                    CI_MSG("Error pushing DIST_POINT onto stack");
                     goto err;
                 }
 
@@ -2377,7 +2377,7 @@ void* wolfSSL_X509_get_ext_d2i(const WOLFSSL_X509* x509, int nid, int* c,
 
             }
             else {
-                WOLFSSL_MSG("No CRL dist set");
+                CI_MSG("No CRL dist set");
             }
     #endif /* OPENSSL_EXTRA */
             break;
@@ -2387,9 +2387,9 @@ void* wolfSSL_X509_get_ext_d2i(const WOLFSSL_X509* x509, int nid, int* c,
                 if (c != NULL) {
                     *c = x509->authInfoCrit;
                 }
-                obj = wolfSSL_ASN1_OBJECT_new();
+                obj = cI_ASN1_OBJECT_new();
                 if (obj == NULL) {
-                    WOLFSSL_MSG("Issue creating WOLFSSL_ASN1_OBJECT struct");
+                    CI_MSG("Issue creating CI_ASN1_OBJECT struct");
                     return NULL;
                 }
                 obj->type  = AUTH_INFO_OID;
@@ -2398,25 +2398,25 @@ void* wolfSSL_X509_get_ext_d2i(const WOLFSSL_X509* x509, int nid, int* c,
                 obj->objSz = (unsigned int)x509->authInfoSz;
             }
             else {
-                WOLFSSL_MSG("No Auth Info set");
+                CI_MSG("No Auth Info set");
             }
             break;
 
         case AUTH_KEY_OID:
             if (x509->authKeyIdSet) {
-                WOLFSSL_AUTHORITY_KEYID* akey = wolfSSL_AUTHORITY_KEYID_new();
+                CI_AUTHORITY_KEYID* akey = cI_AUTHORITY_KEYID_new();
                 if (!akey) {
-                    WOLFSSL_MSG("Issue creating WOLFSSL_AUTHORITY_KEYID struct");
+                    CI_MSG("Issue creating CI_AUTHORITY_KEYID struct");
                     return NULL;
                 }
 
                 if (c != NULL) {
                     *c = x509->authKeyIdCrit;
                 }
-                obj = wolfSSL_ASN1_OBJECT_new();
+                obj = cI_ASN1_OBJECT_new();
                 if (obj == NULL) {
-                    WOLFSSL_MSG("Issue creating WOLFSSL_ASN1_OBJECT struct");
-                    wolfSSL_AUTHORITY_KEYID_free(akey);
+                    CI_MSG("Issue creating CI_ASN1_OBJECT struct");
+                    cI_AUTHORITY_KEYID_free(akey);
                     return NULL;
                 }
                 obj->type  = AUTH_KEY_OID;
@@ -2427,7 +2427,7 @@ void* wolfSSL_X509_get_ext_d2i(const WOLFSSL_X509* x509, int nid, int* c,
                 return akey;
             }
             else {
-                WOLFSSL_MSG("No Auth Key set");
+                CI_MSG("No Auth Key set");
             }
             break;
 
@@ -2436,9 +2436,9 @@ void* wolfSSL_X509_get_ext_d2i(const WOLFSSL_X509* x509, int nid, int* c,
                 if (c != NULL) {
                     *c = x509->subjKeyIdCrit;
                 }
-                obj = wolfSSL_ASN1_OBJECT_new();
+                obj = cI_ASN1_OBJECT_new();
                 if (obj == NULL) {
-                    WOLFSSL_MSG("Issue creating WOLFSSL_ASN1_OBJECT struct");
+                    CI_MSG("Issue creating CI_ASN1_OBJECT struct");
                     return NULL;
                 }
                 obj->type  = SUBJ_KEY_OID;
@@ -2447,13 +2447,13 @@ void* wolfSSL_X509_get_ext_d2i(const WOLFSSL_X509* x509, int nid, int* c,
                 obj->objSz = x509->subjKeyIdSz;
             }
             else {
-                WOLFSSL_MSG("No Subject Key set");
+                CI_MSG("No Subject Key set");
             }
             break;
 
         case CERT_POLICY_OID:
         {
-        #ifdef WOLFSSL_CERT_EXT
+        #ifdef CI_CERT_EXT
             int i;
 
             if (x509->certPoliciesNb > 0) {
@@ -2466,34 +2466,34 @@ void* wolfSSL_X509_get_ext_d2i(const WOLFSSL_X509* x509, int nid, int* c,
                     }
                 }
 
-                sk = wolfSSL_sk_new_asn1_obj();
+                sk = cI_sk_new_asn1_obj();
                 if (sk == NULL) {
                     return NULL;
                 }
 
                 for (i = 0; i < x509->certPoliciesNb - 1; i++) {
-                    obj = wolfSSL_ASN1_OBJECT_new();
+                    obj = cI_ASN1_OBJECT_new();
                     if (obj == NULL) {
-                        WOLFSSL_MSG("Issue creating WOLFSSL_ASN1_OBJECT struct");
-                        wolfSSL_sk_ASN1_OBJECT_pop_free(sk, NULL);
+                        CI_MSG("Issue creating CI_ASN1_OBJECT struct");
+                        cI_sk_ASN1_OBJECT_pop_free(sk, NULL);
                         return NULL;
                     }
                     obj->type  = CERT_POLICY_OID;
                     obj->grp   = oidCertExtType;
                     obj->obj   = (byte*)(x509->certPolicies[i]);
                     obj->objSz = MAX_CERTPOL_SZ;
-                    if (wolfSSL_sk_ASN1_OBJECT_push(sk, obj)
-                                                           != WOLFSSL_SUCCESS) {
-                        WOLFSSL_MSG("Error pushing ASN1 object onto stack");
-                        wolfSSL_ASN1_OBJECT_free(obj);
-                        wolfSSL_sk_ASN1_OBJECT_pop_free(sk, NULL);
+                    if (cI_sk_ASN1_OBJECT_push(sk, obj)
+                                                           != CI_SUCCESS) {
+                        CI_MSG("Error pushing ASN1 object onto stack");
+                        cI_ASN1_OBJECT_free(obj);
+                        cI_sk_ASN1_OBJECT_pop_free(sk, NULL);
                         sk = NULL;
                     }
                 }
-                obj = wolfSSL_ASN1_OBJECT_new();
+                obj = cI_ASN1_OBJECT_new();
                 if (obj == NULL) {
-                    WOLFSSL_MSG("Issue creating WOLFSSL_ASN1_OBJECT struct");
-                    wolfSSL_sk_ASN1_OBJECT_pop_free(sk, NULL);
+                    CI_MSG("Issue creating CI_ASN1_OBJECT struct");
+                    cI_sk_ASN1_OBJECT_pop_free(sk, NULL);
                     return NULL;
                 }
                 obj->type  = CERT_POLICY_OID;
@@ -2502,60 +2502,60 @@ void* wolfSSL_X509_get_ext_d2i(const WOLFSSL_X509* x509, int nid, int* c,
                 obj->objSz = MAX_CERTPOL_SZ;
             }
             else {
-                WOLFSSL_MSG("No Cert Policy set");
+                CI_MSG("No Cert Policy set");
             }
-        #elif defined(WOLFSSL_SEP)
+        #elif defined(CI_SEP)
             if (x509->certPolicySet) {
                 if (c != NULL) {
                     *c = x509->certPolicyCrit;
                 }
-                obj = wolfSSL_ASN1_OBJECT_new();
+                obj = cI_ASN1_OBJECT_new();
                 if (obj == NULL) {
-                    WOLFSSL_MSG("Issue creating WOLFSSL_ASN1_OBJECT struct");
+                    CI_MSG("Issue creating CI_ASN1_OBJECT struct");
                     return NULL;
                 }
                 obj->type  = CERT_POLICY_OID;
                 obj->grp   = oidCertExtType;
             }
             else {
-                WOLFSSL_MSG("No Cert Policy set");
+                CI_MSG("No Cert Policy set");
             }
         #else
-            WOLFSSL_MSG("wolfSSL not built with WOLFSSL_SEP or WOLFSSL_CERT_EXT");
+            CI_MSG("cI not built with CI_SEP or CI_CERT_EXT");
         #endif
             break;
         }
         case KEY_USAGE_OID:
         {
-            WOLFSSL_ASN1_STRING* asn1str = NULL;
+            CI_ASN1_STRING* asn1str = NULL;
             if (x509->keyUsageSet) {
                 if (c != NULL) {
                     *c = x509->keyUsageCrit;
                 }
 
-                asn1str = wolfSSL_ASN1_STRING_new();
+                asn1str = cI_ASN1_STRING_new();
                 if (asn1str == NULL) {
-                    WOLFSSL_MSG("Failed to malloc ASN1_STRING");
+                    CI_MSG("Failed to malloc ASN1_STRING");
                     return NULL;
                 }
 
-                if (wolfSSL_ASN1_STRING_set(asn1str, &x509->keyUsage,
-                        sizeof(word16)) != WOLFSSL_SUCCESS) {
-                    WOLFSSL_MSG("wolfSSL_ASN1_STRING_set error");
-                    wolfSSL_ASN1_STRING_free(asn1str);
+                if (cI_ASN1_STRING_set(asn1str, &x509->keyUsage,
+                        sizeof(word16)) != CI_SUCCESS) {
+                    CI_MSG("cI_ASN1_STRING_set error");
+                    cI_ASN1_STRING_free(asn1str);
                     return NULL;
                 }
 
                 asn1str->type = KEY_USAGE_OID;
             }
             else {
-                WOLFSSL_MSG("No Key Usage set");
+                CI_MSG("No Key Usage set");
             }
             /* don't add stack of and return bit string directly */
             return asn1str;
         }
         case INHIBIT_ANY_OID:
-            WOLFSSL_MSG("INHIBIT ANY extension not supported");
+            CI_MSG("INHIBIT ANY extension not supported");
             break;
 
         case EXT_KEY_USAGE_OID:
@@ -2568,9 +2568,9 @@ void* wolfSSL_X509_get_ext_d2i(const WOLFSSL_X509* x509, int nid, int* c,
                         *c = x509->extKeyUsageCrit;
                     }
                 }
-                obj = wolfSSL_ASN1_OBJECT_new();
+                obj = cI_ASN1_OBJECT_new();
                 if (obj == NULL) {
-                    WOLFSSL_MSG("Issue creating WOLFSSL_ASN1_OBJECT struct");
+                    CI_MSG("Issue creating CI_ASN1_OBJECT struct");
                     return NULL;
                 }
                 obj->type  = EXT_KEY_USAGE_OID;
@@ -2579,52 +2579,52 @@ void* wolfSSL_X509_get_ext_d2i(const WOLFSSL_X509* x509, int nid, int* c,
                 obj->objSz = x509->extKeyUsageSz;
             }
             else {
-                WOLFSSL_MSG("No Extended Key Usage set");
+                CI_MSG("No Extended Key Usage set");
             }
             break;
 
         case NAME_CONS_OID:
-            WOLFSSL_MSG("Name Constraint OID extension not supported");
+            CI_MSG("Name Constraint OID extension not supported");
             break;
 
         case PRIV_KEY_USAGE_PERIOD_OID:
-            WOLFSSL_MSG("Private Key Usage Period extension not supported");
+            CI_MSG("Private Key Usage Period extension not supported");
             break;
 
         case SUBJ_INFO_ACC_OID:
-            WOLFSSL_MSG("Subject Info Access extension not supported");
+            CI_MSG("Subject Info Access extension not supported");
             break;
 
         case POLICY_MAP_OID:
-            WOLFSSL_MSG("Policy Map extension not supported");
+            CI_MSG("Policy Map extension not supported");
             break;
 
         case POLICY_CONST_OID:
-            WOLFSSL_MSG("Policy Constraint extension not supported");
+            CI_MSG("Policy Constraint extension not supported");
             break;
 
         case ISSUE_ALT_NAMES_OID:
-            WOLFSSL_MSG("Issue Alt Names extension not supported");
+            CI_MSG("Issue Alt Names extension not supported");
             break;
 
         case TLS_FEATURE_OID:
-            WOLFSSL_MSG("TLS Feature extension not supported");
+            CI_MSG("TLS Feature extension not supported");
             break;
 
         default:
-            WOLFSSL_MSG("Unsupported/Unknown extension OID");
+            CI_MSG("Unsupported/Unknown extension OID");
     }
 
     /* make sure stack of is allocated */
     if ((obj || gn) && sk == NULL) {
-        sk = wolfSSL_sk_new_asn1_obj();
+        sk = cI_sk_new_asn1_obj();
         if (sk == NULL) {
             goto err;
         }
     }
     if (obj) {
-        if (wolfSSL_sk_ASN1_OBJECT_push(sk, obj) != WOLFSSL_SUCCESS) {
-            WOLFSSL_MSG("Error pushing ASN1_OBJECT object onto "
+        if (cI_sk_ASN1_OBJECT_push(sk, obj) != CI_SUCCESS) {
+            CI_MSG("Error pushing ASN1_OBJECT object onto "
                         "stack.");
             goto err;
         }
@@ -2638,44 +2638,44 @@ void* wolfSSL_X509_get_ext_d2i(const WOLFSSL_X509* x509, int nid, int* c,
 
 err:
     if (obj) {
-        wolfSSL_ASN1_OBJECT_free(obj);
+        cI_ASN1_OBJECT_free(obj);
     }
     if (gn) {
-        wolfSSL_GENERAL_NAME_free(gn);
+        cI_GENERAL_NAME_free(gn);
     }
     #ifdef OPENSSL_EXTRA
     if (dp) {
-        wolfSSL_DIST_POINT_free(dp);
+        cI_DIST_POINT_free(dp);
     }
     #endif
     if (sk) {
-        wolfSSL_sk_pop_free(sk, NULL);
+        cI_sk_pop_free(sk, NULL);
     }
     return NULL;
 }
-#endif /* OPENSSL_EXTRA || WOLFSSL_WPAS_SMALL */
+#endif /* OPENSSL_EXTRA || CI_WPAS_SMALL */
 
 #ifdef OPENSSL_EXTRA
-int wolfSSL_X509_add_altname_ex(WOLFSSL_X509* x509, const char* name,
+int cI_X509_add_altname_ex(CI_X509* x509, const char* name,
         word32 nameSz, int type)
 {
     DNS_entry* newAltName = NULL;
     char* nameCopy = NULL;
 
     if (x509 == NULL)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 
     if ((name == NULL) || (nameSz == 0))
-        return WOLFSSL_SUCCESS;
+        return CI_SUCCESS;
 
     newAltName = AltNameNew(x509->heap);
     if (newAltName == NULL)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 
     nameCopy = (char*)XMALLOC(nameSz + 1, x509->heap, DYNAMIC_TYPE_ALTNAME);
     if (nameCopy == NULL) {
         XFREE(newAltName, x509->heap, DYNAMIC_TYPE_ALTNAME);
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
 
     XMEMCPY(nameCopy, name, nameSz);
@@ -2688,46 +2688,46 @@ int wolfSSL_X509_add_altname_ex(WOLFSSL_X509* x509, const char* name,
     newAltName->name = nameCopy;
     x509->altNames = newAltName;
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
-int wolfSSL_X509_add_altname(WOLFSSL_X509* x509, const char* name, int type)
+int cI_X509_add_altname(CI_X509* x509, const char* name, int type)
 {
     word32 nameSz;
 
     if (name == NULL)
-        return WOLFSSL_SUCCESS;
+        return CI_SUCCESS;
 
     nameSz = (word32)XSTRLEN(name);
     if (nameSz == 0)
-        return WOLFSSL_SUCCESS;
+        return CI_SUCCESS;
 
     if (type == ASN_IP_TYPE) {
-        WOLFSSL_MSG("Type not supported, use wolfSSL_X509_add_altname_ex");
-        return WOLFSSL_FAILURE;
+        CI_MSG("Type not supported, use cI_X509_add_altname_ex");
+        return CI_FAILURE;
     }
 
-    return wolfSSL_X509_add_altname_ex(x509, name, nameSz, type);
+    return cI_X509_add_altname_ex(x509, name, nameSz, type);
 }
 
-#ifndef NO_WOLFSSL_STUB
-WOLFSSL_X509_EXTENSION *wolfSSL_X509_delete_ext(WOLFSSL_X509 *x509, int loc)
+#ifndef NO_CI_STUB
+CI_X509_EXTENSION *cI_X509_delete_ext(CI_X509 *x509, int loc)
 {
-    WOLFSSL_STUB("wolfSSL_X509_delete_ext");
+    CI_STUB("cI_X509_delete_ext");
     (void)x509;
     (void)loc;
     return NULL;
 }
 
 /* currently LHASH is not implemented (and not needed for Apache port) */
-WOLFSSL_X509_EXTENSION* wolfSSL_X509V3_EXT_conf_nid(
-        WOLF_LHASH_OF(CONF_VALUE)* conf, WOLFSSL_X509V3_CTX* ctx, int nid,
+CI_X509_EXTENSION* cI_X509V3_EXT_conf_nid(
+        WOLF_LHASH_OF(CONF_VALUE)* conf, CI_X509V3_CTX* ctx, int nid,
         char* value)
 {
-    WOLFSSL_STUB("wolfSSL_X509V3_EXT_conf_nid");
+    CI_STUB("cI_X509V3_EXT_conf_nid");
 
     if (conf != NULL) {
-        WOLFSSL_MSG("Handling LHASH not implemented yet");
+        CI_MSG("Handling LHASH not implemented yet");
         return NULL;
     }
 
@@ -2738,24 +2738,24 @@ WOLFSSL_X509_EXTENSION* wolfSSL_X509V3_EXT_conf_nid(
     return NULL;
 }
 
-void wolfSSL_X509V3_set_ctx_nodb(WOLFSSL_X509V3_CTX* ctx)
+void cI_X509V3_set_ctx_nodb(CI_X509V3_CTX* ctx)
 {
-    WOLFSSL_STUB("wolfSSL_X509V3_set_ctx_nodb");
+    CI_STUB("cI_X509V3_set_ctx_nodb");
     (void)ctx;
 }
-#endif /* !NO_WOLFSSL_STUB */
+#endif /* !NO_CI_STUB */
 
 #ifdef OPENSSL_EXTRA
-static WOLFSSL_X509_EXTENSION* createExtFromStr(int nid, const char *value)
+static CI_X509_EXTENSION* createExtFromStr(int nid, const char *value)
 {
-    WOLFSSL_X509_EXTENSION* ext;
+    CI_X509_EXTENSION* ext;
 
     if (value == NULL)
         return NULL;
 
-    ext = wolfSSL_X509_EXTENSION_new();
+    ext = cI_X509_EXTENSION_new();
     if (ext == NULL) {
-        WOLFSSL_MSG("memory error");
+        CI_MSG("memory error");
         return NULL;
     }
     ext->value.nid = nid;
@@ -2763,100 +2763,100 @@ static WOLFSSL_X509_EXTENSION* createExtFromStr(int nid, const char *value)
     switch (nid) {
         case NID_subject_key_identifier:
         case NID_authority_key_identifier:
-            if (wolfSSL_ASN1_STRING_set(&ext->value, value, -1)
-                    != WOLFSSL_SUCCESS) {
-                WOLFSSL_MSG("wolfSSL_ASN1_STRING_set error");
+            if (cI_ASN1_STRING_set(&ext->value, value, -1)
+                    != CI_SUCCESS) {
+                CI_MSG("cI_ASN1_STRING_set error");
                 goto err_cleanup;
             }
             ext->value.type = CTC_UTF8;
             break;
         case NID_subject_alt_name:
         {
-            WOLFSSL_GENERAL_NAMES* gns;
-            WOLFSSL_GENERAL_NAME* gn;
+            CI_GENERAL_NAMES* gns;
+            CI_GENERAL_NAME* gn;
 
-            if (wolfSSL_ASN1_STRING_set(&ext->value, value, -1)
-                    != WOLFSSL_SUCCESS) {
-                WOLFSSL_MSG("wolfSSL_ASN1_STRING_set error");
+            if (cI_ASN1_STRING_set(&ext->value, value, -1)
+                    != CI_SUCCESS) {
+                CI_MSG("cI_ASN1_STRING_set error");
                 goto err_cleanup;
             }
             ext->value.type = ASN_DNS_TYPE;
 
             /* add stack of general names */
-            gns = wolfSSL_sk_new_null();
+            gns = cI_sk_new_null();
             if (gns == NULL) {
-                WOLFSSL_MSG("wolfSSL_sk_new_null error");
+                CI_MSG("cI_sk_new_null error");
                 goto err_cleanup;
             }
-            ext->ext_sk = gns; /* wolfSSL_X509_EXTENSION_free will handle
+            ext->ext_sk = gns; /* cI_X509_EXTENSION_free will handle
                                 * free'ing gns */
             gns->type = STACK_TYPE_GEN_NAME;
-            gn = wolfSSL_GENERAL_NAME_new();
+            gn = cI_GENERAL_NAME_new();
             if (gn == NULL) {
-                WOLFSSL_MSG("wolfSSL_GENERAL_NAME_new error");
+                CI_MSG("cI_GENERAL_NAME_new error");
                 goto err_cleanup;
             }
-            if (wolfSSL_sk_GENERAL_NAME_push(gns, gn) != WOLFSSL_SUCCESS) {
-                WOLFSSL_MSG("wolfSSL_sk_GENERAL_NAME_push error");
-                wolfSSL_GENERAL_NAME_free(gn);
+            if (cI_sk_GENERAL_NAME_push(gns, gn) != CI_SUCCESS) {
+                CI_MSG("cI_sk_GENERAL_NAME_push error");
+                cI_GENERAL_NAME_free(gn);
                 goto err_cleanup;
             }
-            if (wolfSSL_ASN1_STRING_set(gn->d.ia5, value, -1)
-                    != WOLFSSL_SUCCESS) {
-                WOLFSSL_MSG("wolfSSL_ASN1_STRING_set failed");
+            if (cI_ASN1_STRING_set(gn->d.ia5, value, -1)
+                    != CI_SUCCESS) {
+                CI_MSG("cI_ASN1_STRING_set failed");
                 goto err_cleanup;
             }
             gn->type = ASN_DNS_TYPE;
             break;
         }
         case NID_key_usage:
-            if (wolfSSL_ASN1_STRING_set(&ext->value, value, -1)
-                    != WOLFSSL_SUCCESS) {
-                WOLFSSL_MSG("wolfSSL_ASN1_STRING_set error");
+            if (cI_ASN1_STRING_set(&ext->value, value, -1)
+                    != CI_SUCCESS) {
+                CI_MSG("cI_ASN1_STRING_set error");
                 goto err_cleanup;
             }
             ext->value.type = KEY_USAGE_OID;
             break;
         case NID_ext_key_usage:
-            if (wolfSSL_ASN1_STRING_set(&ext->value, value, -1)
-                    != WOLFSSL_SUCCESS) {
-                WOLFSSL_MSG("wolfSSL_ASN1_STRING_set error");
+            if (cI_ASN1_STRING_set(&ext->value, value, -1)
+                    != CI_SUCCESS) {
+                CI_MSG("cI_ASN1_STRING_set error");
                 goto err_cleanup;
             }
             ext->value.type = EXT_KEY_USAGE_OID;
             break;
         default:
-            WOLFSSL_MSG("invalid or unsupported NID");
+            CI_MSG("invalid or unsupported NID");
             goto err_cleanup;
     }
     return ext;
 err_cleanup:
-    wolfSSL_X509_EXTENSION_free(ext);
+    cI_X509_EXTENSION_free(ext);
     return NULL;
 }
 
 /**
- * Create a WOLFSSL_X509_EXTENSION from the input arguments.
+ * Create a CI_X509_EXTENSION from the input arguments.
  * @param conf  Not used
  * @param ctx   Not used
  * @param nid   Interprets the value parameter as the x509 extension that
  *              corresponds to this NID.
  * @param value A NULL terminated string that is taken as the value of the
  *              newly created extension object.
- * @return WOLFSSL_X509_EXTENSION* on success or NULL on failure.
+ * @return CI_X509_EXTENSION* on success or NULL on failure.
  */
-WOLFSSL_X509_EXTENSION* wolfSSL_X509V3_EXT_nconf_nid(WOLFSSL_CONF* conf,
-        WOLFSSL_X509V3_CTX *ctx, int nid, const char *value)
+CI_X509_EXTENSION* cI_X509V3_EXT_nconf_nid(CI_CONF* conf,
+        CI_X509V3_CTX *ctx, int nid, const char *value)
 {
-    WOLFSSL_ENTER("wolfSSL_X509V3_EXT_nconf_nid");
+    CI_ENTER("cI_X509V3_EXT_nconf_nid");
 
     if (value == NULL) {
-        WOLFSSL_MSG("value NULL parameter");
+        CI_MSG("value NULL parameter");
         return NULL;
     }
 
     if (conf != NULL || ctx != NULL) {
-        WOLFSSL_MSG("wolfSSL_X509V3_EXT_nconf_nid does not handle either "
+        CI_MSG("cI_X509V3_EXT_nconf_nid does not handle either "
                     "conf or ctx parameters");
     }
 
@@ -2864,52 +2864,52 @@ WOLFSSL_X509_EXTENSION* wolfSSL_X509V3_EXT_nconf_nid(WOLFSSL_CONF* conf,
 }
 
 /**
- * Create a WOLFSSL_X509_EXTENSION from the input arguments.
+ * Create a CI_X509_EXTENSION from the input arguments.
  * @param conf  Not used
  * @param ctx   Not used
  * @param sName The textual representation of the NID that the value parameter
  *              should be interpreted as.
  * @param value A NULL terminated string that is taken as the value of the
  *              newly created extension object.
- * @return WOLFSSL_X509_EXTENSION* on success or NULL on failure.
+ * @return CI_X509_EXTENSION* on success or NULL on failure.
  */
-WOLFSSL_X509_EXTENSION* wolfSSL_X509V3_EXT_nconf(WOLFSSL_CONF *conf,
-        WOLFSSL_X509V3_CTX *ctx, const char *sName, const char *value)
+CI_X509_EXTENSION* cI_X509V3_EXT_nconf(CI_CONF *conf,
+        CI_X509V3_CTX *ctx, const char *sName, const char *value)
 {
-    const WOLFSSL_ObjectInfo* info = wolfssl_object_info;
+    const CI_ObjectInfo* info = ci_object_info;
     size_t i;
 
-    WOLFSSL_ENTER("wolfSSL_X509V3_EXT_nconf");
+    CI_ENTER("cI_X509V3_EXT_nconf");
 
     if (value == NULL) {
-        WOLFSSL_MSG("value NULL parameter");
+        CI_MSG("value NULL parameter");
         return NULL;
     }
 
     if (conf != NULL || ctx != NULL) {
-        WOLFSSL_MSG("wolfSSL_X509V3_EXT_nconf does not handle either "
+        CI_MSG("cI_X509V3_EXT_nconf does not handle either "
                     "conf or ctx parameters");
     }
 
-    for (i = 0; i < wolfssl_object_info_sz; i++, info++) {
+    for (i = 0; i < ci_object_info_sz; i++, info++) {
         if (XSTRCMP(info->sName, sName) == 0)
             return createExtFromStr(info->nid, value);
     }
 
-    WOLFSSL_MSG("value didn't match any known NID");
+    CI_MSG("value didn't match any known NID");
     return NULL;
 }
 
-static void wolfSSL_X509V3_EXT_METHOD_populate(WOLFSSL_v3_ext_method *method,
+static void cI_X509V3_EXT_METHOD_populate(CI_v3_ext_method *method,
                                                int nid)
 {
     if (!method)
         return;
 
-    WOLFSSL_ENTER("wolfSSL_X509V3_EXT_METHOD_populate");
+    CI_ENTER("cI_X509V3_EXT_METHOD_populate");
     switch (nid) {
     case NID_subject_key_identifier:
-        method->i2s = (X509V3_EXT_I2S)wolfSSL_i2s_ASN1_STRING;
+        method->i2s = (X509V3_EXT_I2S)cI_i2s_ASN1_STRING;
         FALL_THROUGH;
     case NID_authority_key_identifier:
     case NID_key_usage:
@@ -2924,10 +2924,10 @@ static void wolfSSL_X509V3_EXT_METHOD_populate(WOLFSSL_v3_ext_method *method,
     case NID_crl_distribution_points:
     case NID_inhibit_any_policy:
     case NID_info_access:
-        WOLFSSL_MSG("Nothing to populate for current NID");
+        CI_MSG("Nothing to populate for current NID");
         break;
     default:
-        WOLFSSL_MSG("Unknown or unsupported NID");
+        CI_MSG("Unknown or unsupported NID");
         break;
     }
 
@@ -2940,39 +2940,39 @@ static void wolfSSL_X509V3_EXT_METHOD_populate(WOLFSSL_v3_ext_method *method,
  * @param data This data is copied to the returned extension.
  * @return
  */
-WOLFSSL_X509_EXTENSION *wolfSSL_X509V3_EXT_i2d(int nid, int crit,
+CI_X509_EXTENSION *cI_X509V3_EXT_i2d(int nid, int crit,
                                                void *data)
 {
-    WOLFSSL_X509_EXTENSION *ext = NULL;
-    WOLFSSL_ASN1_STRING* asn1str = NULL;
+    CI_X509_EXTENSION *ext = NULL;
+    CI_ASN1_STRING* asn1str = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_X509V3_EXT_i2d");
+    CI_ENTER("cI_X509V3_EXT_i2d");
 
     if (!data) {
         return NULL;
     }
 
-    if (!(ext = wolfSSL_X509_EXTENSION_new())) {
+    if (!(ext = cI_X509_EXTENSION_new())) {
         return NULL;
     }
 
-    wolfSSL_X509V3_EXT_METHOD_populate(&ext->ext_method, nid);
+    cI_X509V3_EXT_METHOD_populate(&ext->ext_method, nid);
 
     switch (nid) {
     case NID_subject_key_identifier:
-        /* WOLFSSL_ASN1_STRING */
+        /* CI_ASN1_STRING */
     case NID_key_usage:
-        /* WOLFSSL_ASN1_STRING */
+        /* CI_ASN1_STRING */
     {
-        asn1str = (WOLFSSL_ASN1_STRING*)data;
+        asn1str = (CI_ASN1_STRING*)data;
         ext->value = *asn1str;
         if (asn1str->isDynamic) {
             ext->value.data = (char*)XMALLOC(asn1str->length, NULL,
                                              DYNAMIC_TYPE_OPENSSL);
             if (!ext->value.data) {
-                WOLFSSL_MSG("malloc failed");
+                CI_MSG("malloc failed");
                 /* Zero so that no existing memory is freed */
-                XMEMSET(&ext->value, 0, sizeof(WOLFSSL_ASN1_STRING));
+                XMEMSET(&ext->value, 0, sizeof(CI_ASN1_STRING));
                 goto err_cleanup;
             }
             XMEMCPY(ext->value.data, asn1str->data, asn1str->length);
@@ -2981,8 +2981,8 @@ WOLFSSL_X509_EXTENSION *wolfSSL_X509V3_EXT_i2d(int nid, int crit,
             ext->value.data = ext->value.strData;
         }
 
-        if (!(ext->obj = wolfSSL_OBJ_nid2obj(nid))) {
-            WOLFSSL_MSG("wolfSSL_ASN1_OBJECT_new failed");
+        if (!(ext->obj = cI_OBJ_nid2obj(nid))) {
+            CI_MSG("cI_ASN1_OBJECT_new failed");
             goto err_cleanup;
         }
 
@@ -2997,19 +2997,19 @@ WOLFSSL_X509_EXTENSION *wolfSSL_X509V3_EXT_i2d(int nid, int crit,
     case NID_info_access:
         /* typedef STACK_OF(ACCESS_DESCRIPTION) AUTHORITY_INFO_ACCESS */
     {
-        WOLFSSL_STACK* sk = (WOLFSSL_STACK*)data;
+        CI_STACK* sk = (CI_STACK*)data;
 
         if (ext->ext_sk) {
-            wolfSSL_sk_pop_free(ext->ext_sk, NULL);
+            cI_sk_pop_free(ext->ext_sk, NULL);
         }
 
-        if (!(ext->ext_sk = wolfSSL_sk_dup(sk))) {
-            WOLFSSL_MSG("wolfSSL_sk_dup failed");
+        if (!(ext->ext_sk = cI_sk_dup(sk))) {
+            CI_MSG("cI_sk_dup failed");
             goto err_cleanup;
         }
 
-        if (!(ext->obj = wolfSSL_OBJ_nid2obj(nid))) {
-            WOLFSSL_MSG("wolfSSL_ASN1_OBJECT_new failed");
+        if (!(ext->obj = cI_OBJ_nid2obj(nid))) {
+            CI_MSG("cI_ASN1_OBJECT_new failed");
             goto err_cleanup;
         }
 
@@ -3017,19 +3017,19 @@ WOLFSSL_X509_EXTENSION *wolfSSL_X509V3_EXT_i2d(int nid, int crit,
     }
     case NID_basic_constraints:
     {
-        /* WOLFSSL_BASIC_CONSTRAINTS */
-        WOLFSSL_BASIC_CONSTRAINTS* bc = (WOLFSSL_BASIC_CONSTRAINTS*)data;
+        /* CI_BASIC_CONSTRAINTS */
+        CI_BASIC_CONSTRAINTS* bc = (CI_BASIC_CONSTRAINTS*)data;
 
-        if (!(ext->obj = wolfSSL_ASN1_OBJECT_new())) {
-            WOLFSSL_MSG("wolfSSL_ASN1_OBJECT_new failed");
+        if (!(ext->obj = cI_ASN1_OBJECT_new())) {
+            CI_MSG("cI_ASN1_OBJECT_new failed");
             goto err_cleanup;
         }
 
         ext->obj->ca = bc->ca;
         if (bc->pathlen) {
-            ext->obj->pathlen = wolfSSL_ASN1_INTEGER_dup(bc->pathlen);
+            ext->obj->pathlen = cI_ASN1_INTEGER_dup(bc->pathlen);
             if (!ext->obj->pathlen) {
-                WOLFSSL_MSG("wolfSSL_ASN1_INTEGER_dup failed");
+                CI_MSG("cI_ASN1_INTEGER_dup failed");
                 goto err_cleanup;
             }
         }
@@ -3038,31 +3038,31 @@ WOLFSSL_X509_EXTENSION *wolfSSL_X509V3_EXT_i2d(int nid, int crit,
     case NID_authority_key_identifier:
     {
         /* AUTHORITY_KEYID */
-        WOLFSSL_AUTHORITY_KEYID* akey = (WOLFSSL_AUTHORITY_KEYID*)data;
+        CI_AUTHORITY_KEYID* akey = (CI_AUTHORITY_KEYID*)data;
 
         if (akey->keyid) {
-            if (wolfSSL_ASN1_STRING_set(&ext->value, akey->keyid->data,
-                                    akey->keyid->length) != WOLFSSL_SUCCESS) {
-                WOLFSSL_MSG("wolfSSL_ASN1_STRING_set failed");
+            if (cI_ASN1_STRING_set(&ext->value, akey->keyid->data,
+                                    akey->keyid->length) != CI_SUCCESS) {
+                CI_MSG("cI_ASN1_STRING_set failed");
                 goto err_cleanup;
             }
             ext->value.type = akey->keyid->type;
 
-            if (!(ext->obj = wolfSSL_OBJ_nid2obj(nid))) {
-                WOLFSSL_MSG("wolfSSL_ASN1_OBJECT_new failed");
+            if (!(ext->obj = cI_OBJ_nid2obj(nid))) {
+                CI_MSG("cI_ASN1_OBJECT_new failed");
                 goto err_cleanup;
             }
 
         }
         else if (akey->issuer) {
-            ext->obj = wolfSSL_ASN1_OBJECT_dup(akey->issuer);
+            ext->obj = cI_ASN1_OBJECT_dup(akey->issuer);
             if (!ext->obj) {
-                WOLFSSL_MSG("wolfSSL_ASN1_OBJECT_dup failed");
+                CI_MSG("cI_ASN1_OBJECT_dup failed");
                 goto err_cleanup;
             }
         }
         else {
-            WOLFSSL_MSG("NID_authority_key_identifier empty data");
+            CI_MSG("NID_authority_key_identifier empty data");
             goto err_cleanup;
         }
         break;
@@ -3080,7 +3080,7 @@ WOLFSSL_X509_EXTENSION *wolfSSL_X509V3_EXT_i2d(int nid, int crit,
     case NID_crl_distribution_points:
         /* typedef STACK_OF(DIST_POINT) CRL_DIST_POINTS */
     default:
-        WOLFSSL_MSG("Unknown or unsupported NID");
+        CI_MSG("Unknown or unsupported NID");
         break;
     }
 
@@ -3089,16 +3089,16 @@ WOLFSSL_X509_EXTENSION *wolfSSL_X509V3_EXT_i2d(int nid, int crit,
     return ext;
 err_cleanup:
     if (ext) {
-        wolfSSL_X509_EXTENSION_free(ext);
+        cI_X509_EXTENSION_free(ext);
     }
     return NULL;
 }
 
 /* Returns pointer to ASN1_OBJECT from an X509_EXTENSION object */
-WOLFSSL_ASN1_OBJECT* wolfSSL_X509_EXTENSION_get_object \
-    (WOLFSSL_X509_EXTENSION* ext)
+CI_ASN1_OBJECT* cI_X509_EXTENSION_get_object \
+    (CI_X509_EXTENSION* ext)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_EXTENSION_get_object");
+    CI_ENTER("cI_X509_EXTENSION_get_object");
     if(ext == NULL)
         return NULL;
     return ext->obj;
@@ -3107,30 +3107,30 @@ WOLFSSL_ASN1_OBJECT* wolfSSL_X509_EXTENSION_get_object \
 
 /**
  * duplicates the 'obj' input and sets it into the 'ext' structure
- * returns WOLFSSL_SUCCESS on success
+ * returns CI_SUCCESS on success
  */
-int wolfSSL_X509_EXTENSION_set_object(WOLFSSL_X509_EXTENSION* ext,
-        const WOLFSSL_ASN1_OBJECT* obj)
+int cI_X509_EXTENSION_set_object(CI_X509_EXTENSION* ext,
+        const CI_ASN1_OBJECT* obj)
 {
-    WOLFSSL_ASN1_OBJECT *current;
+    CI_ASN1_OBJECT *current;
 
-    WOLFSSL_ENTER("wolfSSL_X509_EXTENSION_set_object");
+    CI_ENTER("cI_X509_EXTENSION_set_object");
     if (ext == NULL)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 
-    current = wolfSSL_X509_EXTENSION_get_object(ext);
+    current = cI_X509_EXTENSION_get_object(ext);
     if (current != NULL) {
-        wolfSSL_ASN1_OBJECT_free(current);
+        cI_ASN1_OBJECT_free(current);
     }
-    ext->obj = wolfSSL_ASN1_OBJECT_dup((WOLFSSL_ASN1_OBJECT*)obj);
-    return WOLFSSL_SUCCESS;
+    ext->obj = cI_ASN1_OBJECT_dup((CI_ASN1_OBJECT*)obj);
+    return CI_SUCCESS;
 }
 #endif /* OPENSSL_ALL */
 
 /* Returns pointer to ASN1_STRING in X509_EXTENSION object */
-WOLFSSL_ASN1_STRING* wolfSSL_X509_EXTENSION_get_data(WOLFSSL_X509_EXTENSION* ext)
+CI_ASN1_STRING* cI_X509_EXTENSION_get_data(CI_X509_EXTENSION* ext)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_EXTENSION_get_data");
+    CI_ENTER("cI_X509_EXTENSION_get_data");
     if (ext == NULL)
         return NULL;
     return &ext->value;
@@ -3139,68 +3139,68 @@ WOLFSSL_ASN1_STRING* wolfSSL_X509_EXTENSION_get_data(WOLFSSL_X509_EXTENSION* ext
 
 /**
  * Creates a duplicate of input 'data' and sets it into 'ext' structure
- * returns WOLFSSL_SUCCESS on success
+ * returns CI_SUCCESS on success
  */
-int wolfSSL_X509_EXTENSION_set_data(WOLFSSL_X509_EXTENSION* ext,
-        WOLFSSL_ASN1_STRING* data)
+int cI_X509_EXTENSION_set_data(CI_X509_EXTENSION* ext,
+        CI_ASN1_STRING* data)
 {
-    WOLFSSL_ASN1_STRING* current;
+    CI_ASN1_STRING* current;
 
     if (ext == NULL || data == NULL)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 
-    current = wolfSSL_X509_EXTENSION_get_data(ext);
+    current = cI_X509_EXTENSION_get_data(ext);
     if (current->length > 0 && current->data != NULL && current->isDynamic) {
         XFREE(current->data, NULL, DYNAMIC_TYPE_OPENSSL);
     }
 
-    return wolfSSL_ASN1_STRING_copy(&ext->value, data);
+    return cI_ASN1_STRING_copy(&ext->value, data);
 }
 
 #if !defined(NO_PWDBASED)
-int wolfSSL_X509_digest(const WOLFSSL_X509* x509, const WOLFSSL_EVP_MD* digest,
+int cI_X509_digest(const CI_X509* x509, const CI_EVP_MD* digest,
         unsigned char* buf, unsigned int* len)
 {
     int ret;
 
-    WOLFSSL_ENTER("wolfSSL_X509_digest");
+    CI_ENTER("cI_X509_digest");
 
     if (x509 == NULL || digest == NULL) {
-        WOLFSSL_MSG("Null argument found");
-        return WOLFSSL_FAILURE;
+        CI_MSG("Null argument found");
+        return CI_FAILURE;
     }
 
     if (x509->derCert == NULL) {
-        WOLFSSL_MSG("No DER certificate stored in X509");
-        return WOLFSSL_FAILURE;
+        CI_MSG("No DER certificate stored in X509");
+        return CI_FAILURE;
     }
 
-    ret = wolfSSL_EVP_Digest(x509->derCert->buffer, x509->derCert->length, buf,
+    ret = cI_EVP_Digest(x509->derCert->buffer, x509->derCert->length, buf,
                               len, digest, NULL);
-    WOLFSSL_LEAVE("wolfSSL_X509_digest", ret);
+    CI_LEAVE("cI_X509_digest", ret);
     return ret;
 }
 
-int wolfSSL_X509_pubkey_digest(const WOLFSSL_X509 *x509,
-        const WOLFSSL_EVP_MD *digest, unsigned char* buf, unsigned int* len)
+int cI_X509_pubkey_digest(const CI_X509 *x509,
+        const CI_EVP_MD *digest, unsigned char* buf, unsigned int* len)
 {
     int ret;
 
-    WOLFSSL_ENTER("wolfSSL_X509_pubkey_digest");
+    CI_ENTER("cI_X509_pubkey_digest");
 
     if (x509 == NULL || digest == NULL) {
-        WOLFSSL_MSG("Null argument found");
-        return WOLFSSL_FAILURE;
+        CI_MSG("Null argument found");
+        return CI_FAILURE;
     }
 
     if (x509->pubKey.buffer == NULL || x509->pubKey.length == 0) {
-        WOLFSSL_MSG("No DER public key stored in X509");
-        return WOLFSSL_FAILURE;
+        CI_MSG("No DER public key stored in X509");
+        return CI_FAILURE;
     }
 
-    ret = wolfSSL_EVP_Digest(x509->pubKey.buffer, x509->pubKey.length, buf,
+    ret = cI_EVP_Digest(x509->pubKey.buffer, x509->pubKey.length, buf,
                               len, digest, NULL);
-    WOLFSSL_LEAVE("wolfSSL_X509_pubkey_digest", ret);
+    CI_LEAVE("cI_X509_pubkey_digest", ret);
     return ret;
 }
 #endif
@@ -3209,28 +3209,28 @@ int wolfSSL_X509_pubkey_digest(const WOLFSSL_X509 *x509,
 
 #ifdef OPENSSL_EXTRA
 
-    #ifndef NO_WOLFSSL_STUB
-    const char* wolfSSL_X509_get_default_cert_file_env(void)
+    #ifndef NO_CI_STUB
+    const char* cI_X509_get_default_cert_file_env(void)
     {
-        WOLFSSL_STUB("X509_get_default_cert_file_env");
+        CI_STUB("X509_get_default_cert_file_env");
         return NULL;
     }
 
-    const char* wolfSSL_X509_get_default_cert_file(void)
+    const char* cI_X509_get_default_cert_file(void)
     {
-        WOLFSSL_STUB("X509_get_default_cert_file");
+        CI_STUB("X509_get_default_cert_file");
         return NULL;
     }
 
-    const char* wolfSSL_X509_get_default_cert_dir_env(void)
+    const char* cI_X509_get_default_cert_dir_env(void)
     {
-        WOLFSSL_STUB("X509_get_default_cert_dir_env");
+        CI_STUB("X509_get_default_cert_dir_env");
         return NULL;
     }
 
-    const char* wolfSSL_X509_get_default_cert_dir(void)
+    const char* cI_X509_get_default_cert_dir(void)
     {
-        WOLFSSL_STUB("X509_get_default_cert_dir");
+        CI_STUB("X509_get_default_cert_dir");
         return NULL;
     }
     #endif
@@ -3242,23 +3242,23 @@ int wolfSSL_X509_pubkey_digest(const WOLFSSL_X509 *x509,
 
 /* user externally called free X509, if dynamic go ahead with free, otherwise
  * don't */
-static void ExternalFreeX509(WOLFSSL_X509* x509)
+static void ExternalFreeX509(CI_X509* x509)
 {
 #if defined(OPENSSL_EXTRA_X509_SMALL) || defined(OPENSSL_EXTRA)
     int doFree = 0;
 #endif
 
-    WOLFSSL_ENTER("ExternalFreeX509");
+    CI_ENTER("ExternalFreeX509");
     if (x509) {
 #ifdef HAVE_EX_DATA_CLEANUP_HOOKS
-        wolfSSL_CRYPTO_cleanup_ex_data(&x509->ex_data);
+        cI_CRYPTO_cleanup_ex_data(&x509->ex_data);
 #endif
         if (x509->dynamicMemory) {
         #if defined(OPENSSL_EXTRA_X509_SMALL) || defined(OPENSSL_EXTRA)
             int ret;
-            wolfSSL_RefDec(&x509->ref, &doFree, &ret);
+            cI_RefDec(&x509->ref, &doFree, &ret);
             if (ret != 0) {
-                WOLFSSL_MSG("Couldn't lock x509 mutex");
+                CI_MSG("Couldn't lock x509 mutex");
             }
         #endif /* OPENSSL_EXTRA_X509_SMALL || OPENSSL_EXTRA */
 
@@ -3270,40 +3270,40 @@ static void ExternalFreeX509(WOLFSSL_X509* x509)
                 XFREE(x509, x509->heap, DYNAMIC_TYPE_X509);
             }
         } else {
-            WOLFSSL_MSG("free called on non dynamic object, not freeing");
+            CI_MSG("free called on non dynamic object, not freeing");
         }
     }
 }
 
-/* Frees an external WOLFSSL_X509 structure */
-WOLFSSL_ABI
-void wolfSSL_X509_free(WOLFSSL_X509* x509)
+/* Frees an external CI_X509 structure */
+CI_ABI
+void cI_X509_free(CI_X509* x509)
 {
-    WOLFSSL_ENTER("wolfSSL_FreeX509");
+    CI_ENTER("cI_FreeX509");
     ExternalFreeX509(x509);
 }
 
 
 /* copy name into in buffer, at most sz bytes, if buffer is null will
    malloc buffer, call responsible for freeing                     */
-WOLFSSL_ABI
-char* wolfSSL_X509_NAME_oneline(WOLFSSL_X509_NAME* name, char* in, int sz)
+CI_ABI
+char* cI_X509_NAME_oneline(CI_X509_NAME* name, char* in, int sz)
 {
     int copySz;
 
     if (name == NULL) {
-        WOLFSSL_MSG("WOLFSSL_X509_NAME pointer was NULL");
+        CI_MSG("CI_X509_NAME pointer was NULL");
         return NULL;
     }
 
     copySz = (int)min((word32)sz, (word32)name->sz);
 
-    WOLFSSL_ENTER("wolfSSL_X509_NAME_oneline");
+    CI_ENTER("cI_X509_NAME_oneline");
     if (!name->sz) return in;
 
     if (!in) {
-    #ifdef WOLFSSL_STATIC_MEMORY
-        WOLFSSL_MSG("Using static memory -- please pass in a buffer");
+    #ifdef CI_STATIC_MEMORY
+        CI_MSG("Using static memory -- please pass in a buffer");
         return NULL;
     #else
         in = (char*)XMALLOC(name->sz, NULL, DYNAMIC_TYPE_OPENSSL);
@@ -3325,7 +3325,7 @@ char* wolfSSL_X509_NAME_oneline(WOLFSSL_X509_NAME* name, char* in, int sz)
 /* Given an X509_NAME, convert it to canonical form and then hash
  * with the provided hash type. Returns the first 4 bytes of the hash
  * as unsigned long on success, and 0 otherwise. */
-static unsigned long X509NameHash(WOLFSSL_X509_NAME* name,
+static unsigned long X509NameHash(CI_X509_NAME* name,
     enum wc_HashType hashType)
 {
     unsigned long  hash = 0;
@@ -3334,22 +3334,22 @@ static unsigned long X509NameHash(WOLFSSL_X509_NAME* name,
     int            size = 0;
     int            rc;
 
-    WOLFSSL_ENTER("X509NameHash");
+    CI_ENTER("X509NameHash");
 
     if (name == NULL) {
-        WOLFSSL_ERROR_MSG("WOLFSSL_X509_NAME pointer was NULL");
+        CI_ERROR_MSG("CI_X509_NAME pointer was NULL");
         return 0;
     }
 
     if (name->sz == 0) {
-        WOLFSSL_ERROR_MSG("Nothing to hash in WOLFSSL_X509_NAME");
+        CI_ERROR_MSG("Nothing to hash in CI_X509_NAME");
         return 0;
     }
 
-    size = wolfSSL_i2d_X509_NAME_canon(name, &canonName);
+    size = cI_i2d_X509_NAME_canon(name, &canonName);
 
     if (size <= 0 || canonName == NULL) {
-        WOLFSSL_ERROR_MSG("wolfSSL_i2d_X509_NAME_canon error");
+        CI_ERROR_MSG("cI_i2d_X509_NAME_canon error");
         return 0;
     }
 
@@ -3363,24 +3363,24 @@ static unsigned long X509NameHash(WOLFSSL_X509_NAME* name,
                 ((unsigned long)digest[0]));
     }
     else if (rc == WC_NO_ERR_TRACE(HASH_TYPE_E)) {
-        WOLFSSL_ERROR_MSG("Hash function not compiled in");
+        CI_ERROR_MSG("Hash function not compiled in");
     }
     else {
-        WOLFSSL_ERROR_MSG("Error hashing name");
+        CI_ERROR_MSG("Error hashing name");
     }
 
     XFREE(canonName, NULL, DYNAMIC_TYPE_OPENSSL);
     return hash;
 }
 
-unsigned long wolfSSL_X509_NAME_hash(WOLFSSL_X509_NAME* name)
+unsigned long cI_X509_NAME_hash(CI_X509_NAME* name)
 {
     return X509NameHash(name, WC_HASH_TYPE_SHA);
 }
 
 /******************************************************************************
-* wolfSSL_X509_subject_name_hash
-* wolfSSL_X509_issuer_name_hash
+* cI_X509_subject_name_hash
+* cI_X509_issuer_name_hash
 * Compute the hash digest of the subject / issuer name.
 * These functions prefer SHA-1 (if available) for compatibility. Otherwise
 * they use SHA-256.
@@ -3395,38 +3395,38 @@ unsigned long wolfSSL_X509_NAME_hash(WOLFSSL_X509_NAME* name)
 * if SHA-1 support is compiled in. SHA-256 will be used if SHA-1 is
 * not available.
 */
-unsigned long wolfSSL_X509_subject_name_hash(const WOLFSSL_X509* x509)
+unsigned long cI_X509_subject_name_hash(const CI_X509* x509)
 {
     if (x509 == NULL) {
-        WOLFSSL_ERROR_MSG("WOLFSSL_X509 pointer was NULL");
+        CI_ERROR_MSG("CI_X509 pointer was NULL");
         return 0;
     }
 
     #ifndef NO_SHA
-    return X509NameHash((WOLFSSL_X509_NAME*) &x509->subject, WC_HASH_TYPE_SHA);
+    return X509NameHash((CI_X509_NAME*) &x509->subject, WC_HASH_TYPE_SHA);
     #elif !defined(NO_SHA256)
-    return X509NameHash((WOLFSSL_X509_NAME*) &x509->subject,
+    return X509NameHash((CI_X509_NAME*) &x509->subject,
                         WC_HASH_TYPE_SHA256);
     #else
-    WOLFSSL_ERROR_MSG("Hash function not compiled in");
+    CI_ERROR_MSG("Hash function not compiled in");
     return 0;
     #endif
 }
 
-unsigned long wolfSSL_X509_issuer_name_hash(const WOLFSSL_X509* x509)
+unsigned long cI_X509_issuer_name_hash(const CI_X509* x509)
 {
     if (x509 == NULL) {
-        WOLFSSL_ERROR_MSG("WOLFSSL_X509 pointer was NULL");
+        CI_ERROR_MSG("CI_X509 pointer was NULL");
         return 0;
     }
 
     #ifndef NO_SHA
-    return X509NameHash((WOLFSSL_X509_NAME*) &x509->issuer, WC_HASH_TYPE_SHA);
+    return X509NameHash((CI_X509_NAME*) &x509->issuer, WC_HASH_TYPE_SHA);
     #elif !defined(NO_SHA256)
-    return X509NameHash((WOLFSSL_X509_NAME*) &x509->issuer,
+    return X509NameHash((CI_X509_NAME*) &x509->issuer,
                         WC_HASH_TYPE_SHA256);
     #else
-    WOLFSSL_ERROR_MSG("Hash function not compiled in");
+    CI_ERROR_MSG("Hash function not compiled in");
     return 0;
     #endif
 }
@@ -3438,30 +3438,30 @@ unsigned long wolfSSL_X509_issuer_name_hash(const WOLFSSL_X509* x509)
  * Example Output for Issuer:
  *
  * C=US, ST=Montana, L=Bozeman, O=Sawtooth, OU=Consulting,
- *  CN=www.wolfssl.com, emailAddress=info@wolfssl.com
+ *  CN=www.ci.com, emailAddress=info@ci.com
  */
-char* wolfSSL_X509_get_name_oneline(WOLFSSL_X509_NAME* name, char* in, int sz)
+char* cI_X509_get_name_oneline(CI_X509_NAME* name, char* in, int sz)
 {
     int count, i;
     int totalLen = 0;
     char tmpBuf[256];
-    WOLFSSL_ENTER("wolfSSL_X509_get_name_oneline");
+    CI_ENTER("cI_X509_get_name_oneline");
 
     if (name == NULL) {
-        WOLFSSL_MSG("wolfSSL_X509_get_name_oneline failed");
+        CI_MSG("cI_X509_get_name_oneline failed");
         return NULL;
     }
-    #ifdef WOLFSSL_STATIC_MEMORY
+    #ifdef CI_STATIC_MEMORY
     if (!in) {
-        WOLFSSL_MSG("Using static memory -- please pass in a buffer");
+        CI_MSG("Using static memory -- please pass in a buffer");
         return NULL;
     }
     #endif
 
     /* Loop through X509 name entries and copy new format to buffer */
-    count = wolfSSL_X509_NAME_entry_count(name);
+    count = cI_X509_NAME_entry_count(name);
     for (i = 0; i < count; i++) {
-        WOLFSSL_X509_NAME_ENTRY* entry;
+        CI_X509_NAME_ENTRY* entry;
         int nameSz;
         int strSz;
         int strLen;
@@ -3471,22 +3471,22 @@ char* wolfSSL_X509_get_name_oneline(WOLFSSL_X509_NAME* name, char* in, int sz)
         const char* sn;
 
         /* Get name entry and size */
-        entry = wolfSSL_X509_NAME_get_entry(name, i);
+        entry = cI_X509_NAME_get_entry(name, i);
         if (entry == NULL) {
-            WOLFSSL_MSG("wolfSSL_X509_NAME_get_entry failed");
+            CI_MSG("cI_X509_NAME_get_entry failed");
             return NULL;
         }
-        nameSz = wolfSSL_X509_NAME_get_text_by_NID(name, entry->nid, buf,
+        nameSz = cI_X509_NAME_get_text_by_NID(name, entry->nid, buf,
                                                                    sizeof(buf));
         if (nameSz < 0) {
-            WOLFSSL_MSG("wolfSSL_X509_NAME_get_text_by_NID failed");
+            CI_MSG("cI_X509_NAME_get_text_by_NID failed");
             return NULL;
         }
 
         /* Get short name */
-        sn = wolfSSL_OBJ_nid2sn(entry->nid);
+        sn = cI_OBJ_nid2sn(entry->nid);
         if (sn == NULL) {
-            WOLFSSL_MSG("OBJ_nid2sn failed");
+            CI_MSG("OBJ_nid2sn failed");
             return NULL;
         }
 
@@ -3497,13 +3497,13 @@ char* wolfSSL_X509_get_name_oneline(WOLFSSL_X509_NAME* name, char* in, int sz)
             strSz = (int)XSTRLEN(sn) + nameSz + 4;
             str = (char*)XMALLOC(strSz, NULL, DYNAMIC_TYPE_TMP_BUFFER);
             if (str == NULL) {
-                WOLFSSL_MSG("Memory error");
+                CI_MSG("Memory error");
                 return NULL;
             }
             if ((strLen = XSNPRINTF(str, (size_t)strSz, "%s=%s, ", sn, buf))
                 >= strSz)
             {
-                WOLFSSL_MSG("buffer overrun");
+                CI_MSG("buffer overrun");
                 XFREE(str, NULL, DYNAMIC_TYPE_TMP_BUFFER);
                 return NULL;
             }
@@ -3515,18 +3515,18 @@ char* wolfSSL_X509_get_name_oneline(WOLFSSL_X509_NAME* name, char* in, int sz)
             strSz = (int)XSTRLEN(sn) + nameSz + 2;
             str = (char*)XMALLOC(strSz, NULL, DYNAMIC_TYPE_TMP_BUFFER);
             if (str == NULL) {
-                WOLFSSL_MSG("Memory error");
+                CI_MSG("Memory error");
                 return NULL;
             }
             if ((strLen = XSNPRINTF(str, (size_t)strSz, "%s=%s", sn, buf)) >= strSz) {
-                WOLFSSL_MSG("buffer overrun");
+                CI_MSG("buffer overrun");
                 XFREE(str, NULL, DYNAMIC_TYPE_TMP_BUFFER);
                 return NULL;
             }
         }
         /* Copy string to tmpBuf */
         if (totalLen + strLen > tmpBufSz) {
-            WOLFSSL_MSG("buffer overrun");
+            CI_MSG("buffer overrun");
             XFREE(str, NULL, DYNAMIC_TYPE_TMP_BUFFER);
             return NULL;
         }
@@ -3539,13 +3539,13 @@ char* wolfSSL_X509_get_name_oneline(WOLFSSL_X509_NAME* name, char* in, int sz)
     if (!in) {
         in = (char*)XMALLOC(totalLen+1, NULL, DYNAMIC_TYPE_OPENSSL);
         if (in == NULL) {
-            WOLFSSL_MSG("Memory error");
+            CI_MSG("Memory error");
             return in;
         }
     }
     else {
         if (totalLen + 1 > sz) {
-            WOLFSSL_MSG("buffer overrun");
+            CI_MSG("buffer overrun");
             return NULL;
         }
     }
@@ -3558,50 +3558,50 @@ char* wolfSSL_X509_get_name_oneline(WOLFSSL_X509_NAME* name, char* in, int sz)
 #endif
 
 
-/* Wraps wolfSSL_X509_d2i
+/* Wraps cI_X509_d2i
  *
- * returns a WOLFSSL_X509 structure pointer on success and NULL on fail
+ * returns a CI_X509 structure pointer on success and NULL on fail
  */
-WOLFSSL_X509* wolfSSL_d2i_X509(WOLFSSL_X509** x509, const unsigned char** in,
+CI_X509* cI_d2i_X509(CI_X509** x509, const unsigned char** in,
         int len)
 {
-    WOLFSSL_X509* newX509 = NULL;
-    WOLFSSL_ENTER("wolfSSL_d2i_X509");
+    CI_X509* newX509 = NULL;
+    CI_ENTER("cI_d2i_X509");
 
     if (in == NULL) {
-        WOLFSSL_MSG("NULL input for wolfSSL_d2i_X509");
+        CI_MSG("NULL input for cI_d2i_X509");
         return NULL;
     }
 
-    newX509 = wolfSSL_X509_d2i(x509, *in, len);
+    newX509 = cI_X509_d2i(x509, *in, len);
     if (newX509 != NULL) {
         *in += newX509->derCert->length;
     }
     return newX509;
 }
 
-static WOLFSSL_X509* d2i_X509orX509REQ(WOLFSSL_X509** x509,
+static CI_X509* d2i_X509orX509REQ(CI_X509** x509,
                                   const byte* in, int len, int req, void* heap)
 {
-    WOLFSSL_X509 *newX509 = NULL;
+    CI_X509 *newX509 = NULL;
     int type = req ? CERTREQ_TYPE : CERT_TYPE;
 
-    WOLFSSL_ENTER("wolfSSL_X509_d2i");
+    CI_ENTER("cI_X509_d2i");
 
     if (in != NULL && len != 0
-    #ifndef WOLFSSL_CERT_REQ
+    #ifndef CI_CERT_REQ
             && req == 0
     #else
             && (req == 0 || req == 1)
     #endif
             ) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         DecodedCert* cert;
     #else
         DecodedCert  cert[1];
     #endif
 
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         cert = (DecodedCert*)XMALLOC(sizeof(DecodedCert), NULL,
                                      DYNAMIC_TYPE_DCERT);
         if (cert == NULL)
@@ -3609,20 +3609,20 @@ static WOLFSSL_X509* d2i_X509orX509REQ(WOLFSSL_X509** x509,
     #endif
 
         InitDecodedCert(cert, (byte*)in, (word32)len, heap);
-    #ifdef WOLFSSL_CERT_REQ
+    #ifdef CI_CERT_REQ
         cert->isCSR = (byte)req;
     #endif
         if (ParseCertRelative(cert, type, 0, NULL, NULL) == 0) {
-            newX509 = wolfSSL_X509_new_ex(heap);
+            newX509 = cI_X509_new_ex(heap);
             if (newX509 != NULL) {
                 if (CopyDecodedToX509(newX509, cert) != 0) {
-                    wolfSSL_X509_free(newX509);
+                    cI_X509_free(newX509);
                     newX509 = NULL;
                 }
             }
         }
         FreeDecodedCert(cert);
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(cert, NULL, DYNAMIC_TYPE_DCERT);
     #endif
     }
@@ -3633,33 +3633,33 @@ static WOLFSSL_X509* d2i_X509orX509REQ(WOLFSSL_X509** x509,
     return newX509;
 }
 
-int wolfSSL_X509_get_isCA(WOLFSSL_X509* x509)
+int cI_X509_get_isCA(CI_X509* x509)
 {
     int isCA = 0;
 
-    WOLFSSL_ENTER("wolfSSL_X509_get_isCA");
+    CI_ENTER("cI_X509_get_isCA");
 
     if (x509 != NULL)
         isCA = x509->isCa;
 
-    WOLFSSL_LEAVE("wolfSSL_X509_get_isCA", isCA);
+    CI_LEAVE("cI_X509_get_isCA", isCA);
 
     return isCA;
 }
 
-WOLFSSL_X509* wolfSSL_X509_d2i_ex(WOLFSSL_X509** x509, const byte* in, int len,
+CI_X509* cI_X509_d2i_ex(CI_X509** x509, const byte* in, int len,
     void* heap)
 {
     return d2i_X509orX509REQ(x509, in, len, 0, heap);
 }
 
-WOLFSSL_X509* wolfSSL_X509_d2i(WOLFSSL_X509** x509, const byte* in, int len)
+CI_X509* cI_X509_d2i(CI_X509** x509, const byte* in, int len)
 {
-    return wolfSSL_X509_d2i_ex(x509, in, len, NULL);
+    return cI_X509_d2i_ex(x509, in, len, NULL);
 }
 
-#ifdef WOLFSSL_CERT_REQ
-WOLFSSL_X509* wolfSSL_X509_REQ_d2i(WOLFSSL_X509** x509,
+#ifdef CI_CERT_REQ
+CI_X509* cI_X509_REQ_d2i(CI_X509** x509,
         const unsigned char* in, int len)
 {
     return d2i_X509orX509REQ(x509, in, len, 1, NULL);
@@ -3670,17 +3670,17 @@ WOLFSSL_X509* wolfSSL_X509_REQ_d2i(WOLFSSL_X509** x509,
           OPENSSL_EXTRA_X509_SMALL */
 
 #if defined(OPENSSL_EXTRA) || defined(OPENSSL_EXTRA_X509_SMALL)
-/* returns the number of entries in the WOLFSSL_X509_NAME */
-int wolfSSL_X509_NAME_entry_count(WOLFSSL_X509_NAME* name)
+/* returns the number of entries in the CI_X509_NAME */
+int cI_X509_NAME_entry_count(CI_X509_NAME* name)
 {
     int count = 0;
 
-    WOLFSSL_ENTER("wolfSSL_X509_NAME_entry_count");
+    CI_ENTER("cI_X509_NAME_entry_count");
 
     if (name != NULL)
         count = name->entrySz;
 
-    WOLFSSL_LEAVE("wolfSSL_X509_NAME_entry_count", count);
+    CI_LEAVE("cI_X509_NAME_entry_count", count);
     return count;
 }
 #endif /* OPENSSL_EXTRA || OPENSSL_EXTRA_X509_SMALL */
@@ -3689,11 +3689,11 @@ int wolfSSL_X509_NAME_entry_count(WOLFSSL_X509_NAME* name)
     defined(KEEP_OUR_CERT) || defined(KEEP_PEER_CERT) || defined(SESSION_CERTS)
 
 /* return the next, if any, altname from the peer cert */
-WOLFSSL_ABI
-char* wolfSSL_X509_get_next_altname(WOLFSSL_X509* cert)
+CI_ABI
+char* cI_X509_get_next_altname(CI_X509* cert)
 {
     char* ret = NULL;
-    WOLFSSL_ENTER("wolfSSL_X509_get_next_altname");
+    CI_ENTER("cI_X509_get_next_altname");
 
     /* don't have any to work with */
     if (cert == NULL || cert->altNames == NULL)
@@ -3701,7 +3701,7 @@ char* wolfSSL_X509_get_next_altname(WOLFSSL_X509* cert)
 
     /* already went through them */
     if (cert->altNamesNext == NULL) {
-#ifdef WOLFSSL_MULTICIRCULATE_ALTNAMELIST
+#ifdef CI_MULTICIRCULATE_ALTNAMELIST
         /* Reset altNames List to head
          * so that caller can circulate the list again
          */
@@ -3711,7 +3711,7 @@ char* wolfSSL_X509_get_next_altname(WOLFSSL_X509* cert)
     }
 
     ret = cert->altNamesNext->name;
-#if defined(OPENSSL_ALL) || defined(WOLFSSL_IP_ALT_NAME)
+#if defined(OPENSSL_ALL) || defined(CI_IP_ALT_NAME)
     /* return the IP address as a string */
     if (cert->altNamesNext->type == ASN_IP_TYPE) {
         ret = cert->altNamesNext->ipString;
@@ -3722,19 +3722,19 @@ char* wolfSSL_X509_get_next_altname(WOLFSSL_X509* cert)
     return ret;
 }
 
-int wolfSSL_X509_get_signature(WOLFSSL_X509* x509,
+int cI_X509_get_signature(CI_X509* x509,
                                                 unsigned char* buf, int* bufSz)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_get_signature");
+    CI_ENTER("cI_X509_get_signature");
     if (x509 == NULL || bufSz == NULL || (*bufSz < (int)x509->sig.length &&
                 buf != NULL))
-        return WOLFSSL_FATAL_ERROR;
+        return CI_FATAL_ERROR;
 
     if (buf != NULL)
         XMEMCPY(buf, x509->sig.buffer, x509->sig.length);
     *bufSz = (int)x509->sig.length;
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 
@@ -3745,12 +3745,12 @@ int wolfSSL_X509_get_signature(WOLFSSL_X509* x509,
     * enough to hold the public key.
     *
     * Note: this is the X.509 form of key with "header" info.
-    * return WOLFSSL_SUCCESS on success
+    * return CI_SUCCESS on success
     */
-int wolfSSL_X509_get_pubkey_buffer(WOLFSSL_X509* x509,
+int cI_X509_get_pubkey_buffer(CI_X509* x509,
                                             unsigned char* buf, int* bufSz)
 {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     DecodedCert* cert;
 #else
     DecodedCert cert[1];
@@ -3762,23 +3762,23 @@ int wolfSSL_X509_get_pubkey_buffer(WOLFSSL_X509* x509,
     const byte* pubKeyX509 = NULL;
     int   pubKeyX509Sz = 0;
 
-    WOLFSSL_ENTER("wolfSSL_X509_get_pubkey_buffer");
+    CI_ENTER("cI_X509_get_pubkey_buffer");
     if (x509 == NULL || bufSz == NULL) {
-        WOLFSSL_LEAVE("wolfSSL_X509_get_pubkey_buffer", BAD_FUNC_ARG);
-        return WOLFSSL_FATAL_ERROR;
+        CI_LEAVE("cI_X509_get_pubkey_buffer", BAD_FUNC_ARG);
+        return CI_FATAL_ERROR;
     }
 
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     cert = (DecodedCert*)XMALLOC(sizeof(DecodedCert),
                                     x509->heap, DYNAMIC_TYPE_TMP_BUFFER);
     if (cert == NULL) {
-        WOLFSSL_LEAVE("wolfSSL_X509_get_pubkey_buffer", MEMORY_E);
-        return WOLFSSL_FATAL_ERROR;
+        CI_LEAVE("cI_X509_get_pubkey_buffer", MEMORY_E);
+        return CI_FATAL_ERROR;
     }
 #endif
 
-    der = wolfSSL_X509_get_der(x509, &derSz);
+    der = cI_X509_get_der(x509, &derSz);
     if (der != NULL) {
         InitDecodedCert(cert, der, (word32)derSz, NULL);
         ret = wc_GetPubX509(cert, 0, &badDate);
@@ -3791,70 +3791,70 @@ int wolfSSL_X509_get_pubkey_buffer(WOLFSSL_X509* x509,
         }
         FreeDecodedCert(cert);
     }
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(cert, x509->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
     if (ret < 0) {
-        WOLFSSL_LEAVE("wolfSSL_X509_get_pubkey_buffer", ret);
-        return WOLFSSL_FATAL_ERROR;
+        CI_LEAVE("cI_X509_get_pubkey_buffer", ret);
+        return CI_FATAL_ERROR;
     }
 
     if (buf != NULL && pubKeyX509 != NULL) {
         if (pubKeyX509Sz > *bufSz) {
-            WOLFSSL_LEAVE("wolfSSL_X509_get_pubkey_buffer", BUFFER_E);
-            return WOLFSSL_FATAL_ERROR;
+            CI_LEAVE("cI_X509_get_pubkey_buffer", BUFFER_E);
+            return CI_FATAL_ERROR;
         }
         XMEMCPY(buf, pubKeyX509, pubKeyX509Sz);
     }
     *bufSz = pubKeyX509Sz;
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 
 /* Getter function for the public key OID value
-    * return public key OID stored in WOLFSSL_X509 structure */
-int wolfSSL_X509_get_pubkey_type(WOLFSSL_X509* x509)
+    * return public key OID stored in CI_X509 structure */
+int cI_X509_get_pubkey_type(CI_X509* x509)
 {
     if (x509 == NULL)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     return x509->pubKeyOID;
 }
 
 #endif /* OPENSSL_EXTRA || KEEP_OUR_CERT || KEEP_PEER_CERT || SESSION_CERTS */
 
-#if defined(OPENSSL_EXTRA) || defined(WOLFSSL_WPAS_SMALL) || \
+#if defined(OPENSSL_EXTRA) || defined(CI_WPAS_SMALL) || \
     defined(KEEP_OUR_CERT) || defined(KEEP_PEER_CERT) || defined(SESSION_CERTS)
 
 /* write X509 serial number in unsigned binary to buffer
     buffer needs to be at least EXTERNAL_SERIAL_SIZE (32) for all cases
-    return WOLFSSL_SUCCESS on success */
-int wolfSSL_X509_get_serial_number(WOLFSSL_X509* x509,
+    return CI_SUCCESS on success */
+int cI_X509_get_serial_number(CI_X509* x509,
                                     byte* in, int* inOutSz)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_get_serial_number");
+    CI_ENTER("cI_X509_get_serial_number");
     if (x509 == NULL || inOutSz == NULL) {
-        WOLFSSL_MSG("Null argument passed in");
+        CI_MSG("Null argument passed in");
         return BAD_FUNC_ARG;
     }
 
     if (in != NULL) {
         if (*inOutSz < x509->serialSz) {
-            WOLFSSL_MSG("Serial buffer too small");
+            CI_MSG("Serial buffer too small");
             return BUFFER_E;
         }
         XMEMCPY(in, x509->serial, x509->serialSz);
     }
     *inOutSz = x509->serialSz;
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 /* not an openssl compatibility function - getting for derCert */
-const byte* wolfSSL_X509_get_der(WOLFSSL_X509* x509, int* outSz)
+const byte* cI_X509_get_der(CI_X509* x509, int* outSz)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_get_der");
+    CI_ENTER("cI_X509_get_der");
 
     if (x509 == NULL || x509->derCert == NULL || outSz == NULL)
         return NULL;
@@ -3863,17 +3863,17 @@ const byte* wolfSSL_X509_get_der(WOLFSSL_X509* x509, int* outSz)
     return x509->derCert->buffer;
 }
 
-#endif /* OPENSSL_EXTRA || WOLFSSL_WPAS_SMALL || KEEP_OUR_CERT || KEEP_PEER_CERT || SESSION_CERTS */
+#endif /* OPENSSL_EXTRA || CI_WPAS_SMALL || KEEP_OUR_CERT || KEEP_PEER_CERT || SESSION_CERTS */
 
 #if defined(OPENSSL_EXTRA_X509_SMALL) || defined(OPENSSL_EXTRA) || \
     defined(OPENSSL_ALL) || defined(KEEP_OUR_CERT) || \
     defined(KEEP_PEER_CERT) || defined(SESSION_CERTS)
 
 /* used by JSSE (not a standard compatibility function) */
-WOLFSSL_ABI
-const byte* wolfSSL_X509_notBefore(WOLFSSL_X509* x509)
+CI_ABI
+const byte* cI_X509_notBefore(CI_X509* x509)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_notBefore");
+    CI_ENTER("cI_X509_notBefore");
 
     if (x509 == NULL)
         return NULL;
@@ -3887,10 +3887,10 @@ const byte* wolfSSL_X509_notBefore(WOLFSSL_X509* x509)
 }
 
 /* used by JSSE (not a standard compatibility function) */
-WOLFSSL_ABI
-const byte* wolfSSL_X509_notAfter(WOLFSSL_X509* x509)
+CI_ABI
+const byte* cI_X509_notAfter(CI_X509* x509)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_notAfter");
+    CI_ENTER("cI_X509_notAfter");
 
     if (x509 == NULL)
         return NULL;
@@ -3903,9 +3903,9 @@ const byte* wolfSSL_X509_notAfter(WOLFSSL_X509* x509)
     return x509->notAfterData;
 }
 
-int wolfSSL_X509_version(WOLFSSL_X509* x509)
+int cI_X509_version(CI_X509* x509)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_version");
+    CI_ENTER("cI_X509_version");
 
     if (x509 == NULL)
         return 0;
@@ -3916,13 +3916,13 @@ int wolfSSL_X509_version(WOLFSSL_X509* x509)
 
 #ifdef OPENSSL_EXTRA
 
-/* get the buffer to be signed (tbs) from the WOLFSSL_X509 certificate
+/* get the buffer to be signed (tbs) from the CI_X509 certificate
     *
     * outSz : gets set to the size of the buffer
     * returns a pointer to the internal buffer at the location of TBS on
     *         on success and NULL on failure.
     */
-const unsigned char* wolfSSL_X509_get_tbs(WOLFSSL_X509* x509, int* outSz)
+const unsigned char* cI_X509_get_tbs(CI_X509* x509, int* outSz)
 {
     int sz = 0, len;
     unsigned int idx = 0, tmpIdx;
@@ -3933,7 +3933,7 @@ const unsigned char* wolfSSL_X509_get_tbs(WOLFSSL_X509* x509, int* outSz)
         return NULL;
     }
 
-    der = wolfSSL_X509_get_der(x509, &sz);
+    der = cI_X509_get_der(x509, &sz);
     if (der == NULL) {
         return NULL;
     }
@@ -3950,24 +3950,24 @@ const unsigned char* wolfSSL_X509_get_tbs(WOLFSSL_X509* x509, int* outSz)
     return tbs;
 }
 
-#ifdef WOLFSSL_SEP
+#ifdef CI_SEP
 
 /* copy oid into in buffer, at most *inOutSz bytes, if buffer is null will
    malloc buffer, call responsible for freeing. Actual size returned in
    *inOutSz. Requires inOutSz be non-null */
-byte* wolfSSL_X509_get_device_type(WOLFSSL_X509* x509, byte* in, int *inOutSz)
+byte* cI_X509_get_device_type(CI_X509* x509, byte* in, int *inOutSz)
 {
     int copySz;
 
-    WOLFSSL_ENTER("wolfSSL_X509_get_dev_type");
+    CI_ENTER("cI_X509_get_dev_type");
     if (inOutSz == NULL) return NULL;
     if (!x509->deviceTypeSz) return in;
 
     copySz = min(*inOutSz, x509->deviceTypeSz);
 
     if (!in) {
-    #ifdef WOLFSSL_STATIC_MEMORY
-        WOLFSSL_MSG("Using static memory -- please pass in a buffer");
+    #ifdef CI_STATIC_MEMORY
+        CI_MSG("Using static memory -- please pass in a buffer");
         return NULL;
     #else
         in = (byte*)XMALLOC(x509->deviceTypeSz, 0, DYNAMIC_TYPE_OPENSSL);
@@ -3983,19 +3983,19 @@ byte* wolfSSL_X509_get_device_type(WOLFSSL_X509* x509, byte* in, int *inOutSz)
 }
 
 
-byte* wolfSSL_X509_get_hw_type(WOLFSSL_X509* x509, byte* in, int* inOutSz)
+byte* cI_X509_get_hw_type(CI_X509* x509, byte* in, int* inOutSz)
 {
     int copySz;
 
-    WOLFSSL_ENTER("wolfSSL_X509_get_hw_type");
+    CI_ENTER("cI_X509_get_hw_type");
     if (inOutSz == NULL) return NULL;
     if (!x509->hwTypeSz) return in;
 
     copySz = min(*inOutSz, x509->hwTypeSz);
 
     if (!in) {
-    #ifdef WOLFSSL_STATIC_MEMORY
-        WOLFSSL_MSG("Using static memory -- please pass in a buffer");
+    #ifdef CI_STATIC_MEMORY
+        CI_MSG("Using static memory -- please pass in a buffer");
         return NULL;
     #else
         in = (byte*)XMALLOC(x509->hwTypeSz, 0, DYNAMIC_TYPE_OPENSSL);
@@ -4011,20 +4011,20 @@ byte* wolfSSL_X509_get_hw_type(WOLFSSL_X509* x509, byte* in, int* inOutSz)
 }
 
 
-byte* wolfSSL_X509_get_hw_serial_number(WOLFSSL_X509* x509,byte* in,
+byte* cI_X509_get_hw_serial_number(CI_X509* x509,byte* in,
                                         int* inOutSz)
 {
     int copySz;
 
-    WOLFSSL_ENTER("wolfSSL_X509_get_hw_serial_number");
+    CI_ENTER("cI_X509_get_hw_serial_number");
     if (inOutSz == NULL) return NULL;
     if (!x509->hwTypeSz) return in;
 
     copySz = min(*inOutSz, x509->hwSerialNumSz);
 
     if (!in) {
-    #ifdef WOLFSSL_STATIC_MEMORY
-        WOLFSSL_MSG("Using static memory -- please pass in a buffer");
+    #ifdef CI_STATIC_MEMORY
+        CI_MSG("Using static memory -- please pass in a buffer");
         return NULL;
     #else
         in = (byte*)XMALLOC(x509->hwSerialNumSz, 0, DYNAMIC_TYPE_OPENSSL);
@@ -4039,52 +4039,52 @@ byte* wolfSSL_X509_get_hw_serial_number(WOLFSSL_X509* x509,byte* in,
     return in;
 }
 
-#endif /* WOLFSSL_SEP */
+#endif /* CI_SEP */
 #endif /* OPENSSL_EXTRA */
 
-/* require OPENSSL_EXTRA since wolfSSL_X509_free is wrapped by OPENSSL_EXTRA */
+/* require OPENSSL_EXTRA since cI_X509_free is wrapped by OPENSSL_EXTRA */
 #if defined(OPENSSL_EXTRA)
 
-WOLFSSL_ASN1_TIME* wolfSSL_X509_get_notBefore(const WOLFSSL_X509* x509)
+CI_ASN1_TIME* cI_X509_get_notBefore(const CI_X509* x509)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_get_notBefore");
+    CI_ENTER("cI_X509_get_notBefore");
 
     if (x509 == NULL)
         return NULL;
 
-    return (WOLFSSL_ASN1_TIME*)&x509->notBefore;
+    return (CI_ASN1_TIME*)&x509->notBefore;
 }
 
 
-WOLFSSL_ASN1_TIME* wolfSSL_X509_get_notAfter(const WOLFSSL_X509* x509)
+CI_ASN1_TIME* cI_X509_get_notAfter(const CI_X509* x509)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_get_notAfter");
+    CI_ENTER("cI_X509_get_notAfter");
 
     if (x509 == NULL)
         return NULL;
 
-    return (WOLFSSL_ASN1_TIME*)&x509->notAfter;
+    return (CI_ASN1_TIME*)&x509->notAfter;
 }
 
 
 /* return 1 on success 0 on fail */
-int wolfSSL_sk_X509_push(WOLF_STACK_OF(WOLFSSL_X509_NAME)* sk, WOLFSSL_X509* x509)
+int cI_sk_X509_push(WOLF_STACK_OF(CI_X509_NAME)* sk, CI_X509* x509)
 {
-    WOLFSSL_ENTER("wolfSSL_sk_X509_push");
+    CI_ENTER("cI_sk_X509_push");
 
     if (sk == NULL || x509 == NULL) {
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
 
-    return wolfSSL_sk_push(sk, x509);
+    return cI_sk_push(sk, x509);
 }
 
 
 /* Return and remove the last x509 pushed on stack */
-WOLFSSL_X509* wolfSSL_sk_X509_pop(WOLF_STACK_OF(WOLFSSL_X509_NAME)* sk)
+CI_X509* cI_sk_X509_pop(WOLF_STACK_OF(CI_X509_NAME)* sk)
 {
-    WOLFSSL_STACK* node;
-    WOLFSSL_X509*  x509;
+    CI_STACK* node;
+    CI_X509*  x509;
 
     if (sk == NULL) {
         return NULL;
@@ -4109,17 +4109,17 @@ WOLFSSL_X509* wolfSSL_sk_X509_pop(WOLF_STACK_OF(WOLFSSL_X509_NAME)* sk)
     return x509;
 }
 
-/* Getter function for WOLFSSL_X509 pointer
+/* Getter function for CI_X509 pointer
  *
  * sk is the stack to retrieve pointer from
  * i  is the index value in stack
  *
- * returns a pointer to a WOLFSSL_X509 structure on success and NULL on
+ * returns a pointer to a CI_X509 structure on success and NULL on
  *         fail
  */
-WOLFSSL_X509* wolfSSL_sk_X509_value(STACK_OF(WOLFSSL_X509)* sk, int i)
+CI_X509* cI_sk_X509_value(STACK_OF(CI_X509)* sk, int i)
 {
-    WOLFSSL_ENTER("wolfSSL_sk_X509_value");
+    CI_ENTER("cI_sk_X509_value");
 
     for (; sk != NULL && i > 0; i--)
         sk = sk->next;
@@ -4131,10 +4131,10 @@ WOLFSSL_X509* wolfSSL_sk_X509_value(STACK_OF(WOLFSSL_X509)* sk, int i)
 
 
 /* Return and remove the first x509 pushed on stack */
-WOLFSSL_X509* wolfSSL_sk_X509_shift(WOLF_STACK_OF(WOLFSSL_X509)* sk)
+CI_X509* cI_sk_X509_shift(WOLF_STACK_OF(CI_X509)* sk)
 {
-    WOLFSSL_STACK* node;
-    WOLFSSL_X509*  x509;
+    CI_STACK* node;
+    CI_X509*  x509;
 
     if (sk == NULL) {
         return NULL;
@@ -4145,7 +4145,7 @@ WOLFSSL_X509* wolfSSL_sk_X509_shift(WOLF_STACK_OF(WOLFSSL_X509)* sk)
 
     if (node != NULL) {
         /* walk to end of stack to first node pushed, and remove it */
-        WOLFSSL_STACK* prevNode = sk;
+        CI_STACK* prevNode = sk;
 
         while (node->next != NULL) {
             prevNode = node;
@@ -4169,88 +4169,88 @@ WOLFSSL_X509* wolfSSL_sk_X509_shift(WOLF_STACK_OF(WOLFSSL_X509)* sk)
 
 #endif /* OPENSSL_EXTRA */
 
-#if defined(OPENSSL_EXTRA) || defined(WOLFSSL_WPAS_SMALL)
-/* Free's all nodes in X509 stack. This is different then wolfSSL_sk_X509_free
+#if defined(OPENSSL_EXTRA) || defined(CI_WPAS_SMALL)
+/* Free's all nodes in X509 stack. This is different then cI_sk_X509_free
  * in that it free's the underlying objects pushed to the stack.
  *
  * sk  stack to free nodes in
  * f   X509 free function
  */
-void wolfSSL_sk_X509_pop_free(STACK_OF(WOLFSSL_X509)* sk,
-    void (*f) (WOLFSSL_X509*))
+void cI_sk_X509_pop_free(STACK_OF(CI_X509)* sk,
+    void (*f) (CI_X509*))
 {
-    WOLFSSL_ENTER("wolfSSL_sk_X509_pop_free");
-    wolfSSL_sk_pop_free(sk, (wolfSSL_sk_freefunc)f);
+    CI_ENTER("cI_sk_X509_pop_free");
+    cI_sk_pop_free(sk, (cI_sk_freefunc)f);
 }
 
 
 /* free just the stack structure */
-void wolfSSL_sk_X509_free(WOLF_STACK_OF(WOLFSSL_X509)* sk)
+void cI_sk_X509_free(WOLF_STACK_OF(CI_X509)* sk)
 {
-    wolfSSL_sk_free(sk);
+    cI_sk_free(sk);
 }
 
 #ifdef HAVE_CRL
-WOLFSSL_STACK* wolfSSL_sk_X509_CRL_new(void)
+CI_STACK* cI_sk_X509_CRL_new(void)
 {
-    WOLFSSL_STACK* s = wolfSSL_sk_new_node(NULL);
+    CI_STACK* s = cI_sk_new_node(NULL);
     if (s != NULL)
         s->type = STACK_TYPE_X509_CRL;
     return s;
 }
 
-void wolfSSL_sk_X509_CRL_pop_free(WOLF_STACK_OF(WOLFSSL_X509_CRL)* sk,
-    void (*f) (WOLFSSL_X509_CRL*))
+void cI_sk_X509_CRL_pop_free(WOLF_STACK_OF(CI_X509_CRL)* sk,
+    void (*f) (CI_X509_CRL*))
 {
-    WOLFSSL_ENTER("wolfSSL_sk_X509_CRL_pop_free");
-    wolfSSL_sk_pop_free(sk, (wolfSSL_sk_freefunc)f);
+    CI_ENTER("cI_sk_X509_CRL_pop_free");
+    cI_sk_pop_free(sk, (cI_sk_freefunc)f);
 }
 
-void wolfSSL_sk_X509_CRL_free(WOLF_STACK_OF(WOLFSSL_X509_CRL)* sk)
+void cI_sk_X509_CRL_free(WOLF_STACK_OF(CI_X509_CRL)* sk)
 {
-    wolfSSL_sk_X509_CRL_pop_free(sk, NULL);
+    cI_sk_X509_CRL_pop_free(sk, NULL);
 }
 
 /* return 1 on success 0 on fail */
-int wolfSSL_sk_X509_CRL_push(WOLF_STACK_OF(WOLFSSL_X509_CRL)* sk, WOLFSSL_X509_CRL* crl)
+int cI_sk_X509_CRL_push(WOLF_STACK_OF(CI_X509_CRL)* sk, CI_X509_CRL* crl)
 {
-    WOLFSSL_ENTER("wolfSSL_sk_X509_CRL_push");
+    CI_ENTER("cI_sk_X509_CRL_push");
 
     if (sk == NULL || crl == NULL) {
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
 
-    return wolfSSL_sk_push(sk, crl);
+    return cI_sk_push(sk, crl);
 }
 
-WOLFSSL_X509_CRL* wolfSSL_sk_X509_CRL_value(WOLF_STACK_OF(WOLFSSL_X509)* sk,
+CI_X509_CRL* cI_sk_X509_CRL_value(WOLF_STACK_OF(CI_X509)* sk,
                                             int i)
 {
-    WOLFSSL_ENTER("wolfSSL_sk_X509_CRL_value");
+    CI_ENTER("cI_sk_X509_CRL_value");
     if (sk)
-        return (WOLFSSL_X509_CRL*)wolfSSL_sk_value(sk, i);
+        return (CI_X509_CRL*)cI_sk_value(sk, i);
     return NULL;
 }
 
-int wolfSSL_sk_X509_CRL_num(WOLF_STACK_OF(WOLFSSL_X509)* sk)
+int cI_sk_X509_CRL_num(WOLF_STACK_OF(CI_X509)* sk)
 {
-    WOLFSSL_ENTER("wolfSSL_sk_X509_CRL_num");
+    CI_ENTER("cI_sk_X509_CRL_num");
     if (sk)
-        return wolfSSL_sk_num(sk);
+        return cI_sk_num(sk);
     return 0;
 }
 #endif /* HAVE_CRL */
 
-#endif /* OPENSSL_EXTRA || WOLFSSL_WPAS_SMALL */
+#endif /* OPENSSL_EXTRA || CI_WPAS_SMALL */
 
-#if defined(OPENSSL_EXTRA) || defined(WOLFSSL_QT)
+#if defined(OPENSSL_EXTRA) || defined(CI_QT)
 /* return 1 on success 0 on fail */
-int wolfSSL_sk_ACCESS_DESCRIPTION_push(WOLF_STACK_OF(ACCESS_DESCRIPTION)* sk,
-                                              WOLFSSL_ACCESS_DESCRIPTION* a)
+int cI_sk_ACCESS_DESCRIPTION_push(WOLF_STACK_OF(ACCESS_DESCRIPTION)* sk,
+                                              CI_ACCESS_DESCRIPTION* a)
 {
-    WOLFSSL_ENTER("wolfSSL_sk_ACCESS_DESCRIPTION_push");
+    CI_ENTER("cI_sk_ACCESS_DESCRIPTION_push");
 
-    return wolfSSL_sk_push(sk, a);
+    return cI_sk_push(sk, a);
 }
 
 /* Frees all nodes in ACCESS_DESCRIPTION stack
@@ -4258,153 +4258,153 @@ int wolfSSL_sk_ACCESS_DESCRIPTION_push(WOLF_STACK_OF(ACCESS_DESCRIPTION)* sk,
 * sk stack of nodes to free
 * f  free function to use
 */
-void wolfSSL_sk_ACCESS_DESCRIPTION_pop_free(WOLFSSL_STACK* sk,
-    void (*f) (WOLFSSL_ACCESS_DESCRIPTION*))
+void cI_sk_ACCESS_DESCRIPTION_pop_free(CI_STACK* sk,
+    void (*f) (CI_ACCESS_DESCRIPTION*))
 {
-   WOLFSSL_ENTER("wolfSSL_sk_ACCESS_DESCRIPTION_pop_free");
-   wolfSSL_sk_pop_free(sk, (wolfSSL_sk_freefunc)f);
+   CI_ENTER("cI_sk_ACCESS_DESCRIPTION_pop_free");
+   cI_sk_pop_free(sk, (cI_sk_freefunc)f);
 }
 
-void wolfSSL_sk_ACCESS_DESCRIPTION_free(WOLFSSL_STACK* sk)
+void cI_sk_ACCESS_DESCRIPTION_free(CI_STACK* sk)
 {
-    wolfSSL_sk_free(sk);
+    cI_sk_free(sk);
 }
 
 
 /* AUTHORITY_INFO_ACCESS object is a stack of ACCESS_DESCRIPTION objects,
- * to free the stack the WOLFSSL_ACCESS_DESCRIPTION stack free function is
+ * to free the stack the CI_ACCESS_DESCRIPTION stack free function is
  * used */
-void wolfSSL_AUTHORITY_INFO_ACCESS_free(
-        WOLF_STACK_OF(WOLFSSL_ACCESS_DESCRIPTION)* sk)
+void cI_AUTHORITY_INFO_ACCESS_free(
+        WOLF_STACK_OF(CI_ACCESS_DESCRIPTION)* sk)
 {
-    WOLFSSL_ENTER("wolfSSL_AUTHORITY_INFO_ACCESS_free");
-    wolfSSL_sk_ACCESS_DESCRIPTION_free(sk);
+    CI_ENTER("cI_AUTHORITY_INFO_ACCESS_free");
+    cI_sk_ACCESS_DESCRIPTION_free(sk);
 }
 
-void wolfSSL_AUTHORITY_INFO_ACCESS_pop_free(
-        WOLF_STACK_OF(WOLFSSL_ACCESS_DESCRIPTION)* sk,
-        void (*f) (WOLFSSL_ACCESS_DESCRIPTION*))
+void cI_AUTHORITY_INFO_ACCESS_pop_free(
+        WOLF_STACK_OF(CI_ACCESS_DESCRIPTION)* sk,
+        void (*f) (CI_ACCESS_DESCRIPTION*))
 {
-    WOLFSSL_ENTER("wolfSSL_AUTHORITY_INFO_ACCESS_free");
-    wolfSSL_sk_ACCESS_DESCRIPTION_pop_free(sk, f);
+    CI_ENTER("cI_AUTHORITY_INFO_ACCESS_free");
+    cI_sk_ACCESS_DESCRIPTION_pop_free(sk, f);
 }
 
 
-void wolfSSL_ACCESS_DESCRIPTION_free(WOLFSSL_ACCESS_DESCRIPTION* a)
+void cI_ACCESS_DESCRIPTION_free(CI_ACCESS_DESCRIPTION* a)
 {
-    WOLFSSL_ENTER("wolfSSL_ACCESS_DESCRIPTION_free");
+    CI_ENTER("cI_ACCESS_DESCRIPTION_free");
     if (a == NULL)
         return;
 
     if (a->method)
-        wolfSSL_ASN1_OBJECT_free(a->method);
+        cI_ASN1_OBJECT_free(a->method);
     if (a->location)
-        wolfSSL_GENERAL_NAME_free(a->location);
+        cI_GENERAL_NAME_free(a->location);
     XFREE(a, NULL, DYNAMIC_TYPE_X509_EXT);
 
     /* a = NULL, don't try to a or double free it */
 }
-#endif /* OPENSSL_EXTRA || WOLFSSL_QT */
+#endif /* OPENSSL_EXTRA || CI_QT */
 
-#if defined(OPENSSL_EXTRA) || defined(WOLFSSL_WPAS_SMALL)
+#if defined(OPENSSL_EXTRA) || defined(CI_WPAS_SMALL)
 
 /* Creates and returns new GENERAL_NAME structure */
-WOLFSSL_GENERAL_NAME* wolfSSL_GENERAL_NAME_new(void)
+CI_GENERAL_NAME* cI_GENERAL_NAME_new(void)
 {
-    WOLFSSL_GENERAL_NAME* gn;
-    WOLFSSL_ENTER("GENERAL_NAME_new");
+    CI_GENERAL_NAME* gn;
+    CI_ENTER("GENERAL_NAME_new");
 
-    gn = (WOLFSSL_GENERAL_NAME*)XMALLOC(sizeof(WOLFSSL_GENERAL_NAME), NULL,
+    gn = (CI_GENERAL_NAME*)XMALLOC(sizeof(CI_GENERAL_NAME), NULL,
                                                              DYNAMIC_TYPE_ASN1);
     if (gn == NULL) {
         return NULL;
     }
-    XMEMSET(gn, 0, sizeof(WOLFSSL_GENERAL_NAME));
+    XMEMSET(gn, 0, sizeof(CI_GENERAL_NAME));
 
-    gn->d.ia5 = wolfSSL_ASN1_STRING_new();
+    gn->d.ia5 = cI_ASN1_STRING_new();
     if (gn->d.ia5 == NULL) {
-        WOLFSSL_MSG("Issue creating ASN1_STRING struct");
-        wolfSSL_GENERAL_NAME_free(gn);
+        CI_MSG("Issue creating ASN1_STRING struct");
+        cI_GENERAL_NAME_free(gn);
         return NULL;
     }
     gn->type = GEN_IA5;
     return gn;
 }
 
-WOLFSSL_GENERAL_NAME* wolfSSL_GENERAL_NAME_dup(WOLFSSL_GENERAL_NAME* gn)
+CI_GENERAL_NAME* cI_GENERAL_NAME_dup(CI_GENERAL_NAME* gn)
 {
-    WOLFSSL_GENERAL_NAME* dupl = NULL;
+    CI_GENERAL_NAME* dupl = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_GENERAL_NAME_dup");
+    CI_ENTER("cI_GENERAL_NAME_dup");
 
     if (!gn) {
-        WOLFSSL_MSG("Bad parameter");
+        CI_MSG("Bad parameter");
         return NULL;
     }
 
-    if (!(dupl = wolfSSL_GENERAL_NAME_new())) {
-        WOLFSSL_MSG("wolfSSL_GENERAL_NAME_new error");
+    if (!(dupl = cI_GENERAL_NAME_new())) {
+        CI_MSG("cI_GENERAL_NAME_new error");
         return NULL;
     }
 
-    wolfSSL_ASN1_STRING_free(dupl->d.ia5);
+    cI_ASN1_STRING_free(dupl->d.ia5);
     dupl->d.ia5 = NULL;
     switch (gn->type) {
-    /* WOLFSSL_ASN1_STRING types */
+    /* CI_ASN1_STRING types */
     case GEN_DNS:
-        if (!(dupl->d.dNSName = wolfSSL_ASN1_STRING_dup(gn->d.dNSName))) {
-            WOLFSSL_MSG("wolfSSL_ASN1_STRING_dup error");
+        if (!(dupl->d.dNSName = cI_ASN1_STRING_dup(gn->d.dNSName))) {
+            CI_MSG("cI_ASN1_STRING_dup error");
             goto error;
         }
         break;
     case GEN_IPADD:
-        if (!(dupl->d.iPAddress = wolfSSL_ASN1_STRING_dup(gn->d.iPAddress))) {
-            WOLFSSL_MSG("wolfSSL_ASN1_STRING_dup error");
+        if (!(dupl->d.iPAddress = cI_ASN1_STRING_dup(gn->d.iPAddress))) {
+            CI_MSG("cI_ASN1_STRING_dup error");
             goto error;
         }
         break;
     case GEN_EMAIL:
-        if (!(dupl->d.rfc822Name = wolfSSL_ASN1_STRING_dup(gn->d.rfc822Name))) {
-            WOLFSSL_MSG("wolfSSL_ASN1_STRING_dup error");
+        if (!(dupl->d.rfc822Name = cI_ASN1_STRING_dup(gn->d.rfc822Name))) {
+            CI_MSG("cI_ASN1_STRING_dup error");
             goto error;
         }
         break;
     case GEN_URI:
         if (!(dupl->d.uniformResourceIdentifier =
-                wolfSSL_ASN1_STRING_dup(gn->d.uniformResourceIdentifier))) {
-            WOLFSSL_MSG("wolfSSL_ASN1_STRING_dup error");
+                cI_ASN1_STRING_dup(gn->d.uniformResourceIdentifier))) {
+            CI_MSG("cI_ASN1_STRING_dup error");
             goto error;
         }
         break;
     case GEN_OTHERNAME:
         if (gn->d.otherName->value->type != V_ASN1_UTF8STRING) {
-            WOLFSSL_MSG("Unsupported othername value type");
+            CI_MSG("Unsupported othername value type");
             goto error;
         }
-        dupl->d.otherName = (WOLFSSL_ASN1_OTHERNAME*)XMALLOC(
-            sizeof(WOLFSSL_ASN1_OTHERNAME), NULL, DYNAMIC_TYPE_ASN1);
+        dupl->d.otherName = (CI_ASN1_OTHERNAME*)XMALLOC(
+            sizeof(CI_ASN1_OTHERNAME), NULL, DYNAMIC_TYPE_ASN1);
         if (dupl->d.otherName == NULL) {
-            WOLFSSL_MSG("XMALLOC error");
+            CI_MSG("XMALLOC error");
             goto error;
         }
-        dupl->d.otherName->type_id = wolfSSL_ASN1_OBJECT_dup(
+        dupl->d.otherName->type_id = cI_ASN1_OBJECT_dup(
             gn->d.otherName->type_id);
-        dupl->d.otherName->value = (WOLFSSL_ASN1_TYPE*)XMALLOC(
-            sizeof(WOLFSSL_ASN1_TYPE), NULL, DYNAMIC_TYPE_ASN1);
+        dupl->d.otherName->value = (CI_ASN1_TYPE*)XMALLOC(
+            sizeof(CI_ASN1_TYPE), NULL, DYNAMIC_TYPE_ASN1);
         if (dupl->d.otherName->value != NULL) {
             dupl->d.otherName->value->type = gn->d.otherName->value->type;
             dupl->d.otherName->value->value.utf8string =
-                wolfSSL_ASN1_STRING_dup(
+                cI_ASN1_STRING_dup(
                                       gn->d.otherName->value->value.utf8string);
         }
         if ((dupl->d.otherName->type_id == NULL) ||
             (dupl->d.otherName->value == NULL) ||
             (dupl->d.otherName->value->value.utf8string == NULL)) {
-            wolfSSL_ASN1_OBJECT_free(dupl->d.otherName->type_id);
-            wolfSSL_ASN1_TYPE_free(dupl->d.otherName->value);
+            cI_ASN1_OBJECT_free(dupl->d.otherName->type_id);
+            cI_ASN1_TYPE_free(dupl->d.otherName->value);
             XFREE(dupl->d.otherName, NULL, DYNAMIC_TYPE_ASN1);
             dupl->d.otherName = NULL;
-            WOLFSSL_MSG("error duping othername");
+            CI_MSG("error duping othername");
             goto error;
         }
         break;
@@ -4413,7 +4413,7 @@ WOLFSSL_GENERAL_NAME* wolfSSL_GENERAL_NAME_dup(WOLFSSL_GENERAL_NAME* gn)
     case GEN_EDIPARTY:
     case GEN_RID:
     default:
-        WOLFSSL_MSG("Unrecognized or unsupported GENERAL_NAME type");
+        CI_MSG("Unrecognized or unsupported GENERAL_NAME type");
         goto error;
     }
     dupl->type = gn->type;
@@ -4421,7 +4421,7 @@ WOLFSSL_GENERAL_NAME* wolfSSL_GENERAL_NAME_dup(WOLFSSL_GENERAL_NAME* gn)
     return dupl;
 error:
     if (dupl) {
-        wolfSSL_GENERAL_NAME_free(dupl);
+        cI_GENERAL_NAME_free(dupl);
     }
     return NULL;
 }
@@ -4431,39 +4431,39 @@ error:
  * @param [out] gen     Pointer to the GENERAL_NAME where the othername is set.
  * @param [in]  oid     Object ID (ie UPN).
  * @param [in]  name    The actual name.
- * @return  WOLFSSL_FAILURE on invalid parameter or memory error,
- *          WOLFSSL_SUCCESS otherwise.
+ * @return  CI_FAILURE on invalid parameter or memory error,
+ *          CI_SUCCESS otherwise.
  */
-int wolfSSL_GENERAL_NAME_set0_othername(WOLFSSL_GENERAL_NAME* gen,
+int cI_GENERAL_NAME_set0_othername(CI_GENERAL_NAME* gen,
                                         ASN1_OBJECT* oid, ASN1_TYPE* value)
 {
-    WOLFSSL_ASN1_OBJECT *x = NULL;
+    CI_ASN1_OBJECT *x = NULL;
 
     if ((gen == NULL) || (oid == NULL) || (value == NULL)) {
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
 
-    x = wolfSSL_ASN1_OBJECT_dup(oid);
+    x = cI_ASN1_OBJECT_dup(oid);
     if (x == NULL) {
-        WOLFSSL_MSG("wolfSSL_ASN1_OBJECT_dup() failed");
-        return WOLFSSL_FAILURE;
+        CI_MSG("cI_ASN1_OBJECT_dup() failed");
+        return CI_FAILURE;
     }
 
     gen->type = GEN_OTHERNAME;
     gen->d.otherName->type_id = x;
     gen->d.otherName->value = value;
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 /* return 1 on success 0 on fail */
-int wolfSSL_sk_GENERAL_NAME_push(WOLFSSL_GENERAL_NAMES* sk,
-                                 WOLFSSL_GENERAL_NAME* gn)
+int cI_sk_GENERAL_NAME_push(CI_GENERAL_NAMES* sk,
+                                 CI_GENERAL_NAME* gn)
 {
-    WOLFSSL_STACK* node;
-    WOLFSSL_ENTER("wolfSSL_sk_GENERAL_NAME_push");
+    CI_STACK* node;
+    CI_ENTER("cI_sk_GENERAL_NAME_push");
 
     if (sk == NULL || gn == NULL) {
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
 
     /* no previous values in stack */
@@ -4471,17 +4471,17 @@ int wolfSSL_sk_GENERAL_NAME_push(WOLFSSL_GENERAL_NAMES* sk,
         sk->data.gn = gn;
         sk->num += 1;
 
-        return WOLFSSL_SUCCESS;
+        return CI_SUCCESS;
     }
 
     /* stack already has value(s) create a new node and add more */
-    node = (WOLFSSL_STACK*)XMALLOC(sizeof(WOLFSSL_STACK), NULL,
+    node = (CI_STACK*)XMALLOC(sizeof(CI_STACK), NULL,
                                                              DYNAMIC_TYPE_ASN1);
     if (node == NULL) {
-        WOLFSSL_MSG("Memory error");
-        return WOLFSSL_FAILURE;
+        CI_MSG("Memory error");
+        return CI_FAILURE;
     }
-    XMEMSET(node, 0, sizeof(WOLFSSL_STACK));
+    XMEMSET(node, 0, sizeof(CI_STACK));
 
     /* push new obj onto head of stack */
     node->type    = STACK_TYPE_GEN_NAME;
@@ -4491,10 +4491,10 @@ int wolfSSL_sk_GENERAL_NAME_push(WOLFSSL_GENERAL_NAMES* sk,
     sk->data.gn   = gn;
     sk->num      += 1;
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
-#endif /* OPENSSL_EXTRA || WOLFSSL_WPAS_SMALL */
+#endif /* OPENSSL_EXTRA || CI_WPAS_SMALL */
 
 #ifdef OPENSSL_EXTRA
 
@@ -4505,15 +4505,15 @@ int wolfSSL_sk_GENERAL_NAME_push(WOLFSSL_GENERAL_NAMES* sk,
  *
  * return a pointer to the internal node of the stack
  */
-WOLFSSL_GENERAL_NAME* wolfSSL_sk_GENERAL_NAME_value(WOLFSSL_STACK* sk, int idx)
+CI_GENERAL_NAME* cI_sk_GENERAL_NAME_value(CI_STACK* sk, int idx)
 {
-    WOLFSSL_STACK* ret;
+    CI_STACK* ret;
 
     if (sk == NULL) {
         return NULL;
     }
 
-    ret = wolfSSL_sk_get_node(sk, idx);
+    ret = cI_sk_get_node(sk, idx);
     if (ret != NULL) {
         return ret->data.gn;
     }
@@ -4526,9 +4526,9 @@ WOLFSSL_GENERAL_NAME* wolfSSL_sk_GENERAL_NAME_value(WOLFSSL_STACK* sk, int idx)
  *
  * returns the number of nodes, -1 if no nodes
  */
-int wolfSSL_sk_GENERAL_NAME_num(WOLFSSL_STACK* sk)
+int cI_sk_GENERAL_NAME_num(CI_STACK* sk)
 {
-    WOLFSSL_ENTER("wolfSSL_sk_GENERAL_NAME_num");
+    CI_ENTER("cI_sk_GENERAL_NAME_num");
 
     if (sk == NULL) {
         return -1;
@@ -4538,12 +4538,12 @@ int wolfSSL_sk_GENERAL_NAME_num(WOLFSSL_STACK* sk)
 }
 
 /* Allocates an empty GENERAL NAME stack */
-WOLFSSL_STACK* wolfSSL_sk_GENERAL_NAME_new(void *cmpFunc) {
-    WOLFSSL_STACK* sk = NULL;
+CI_STACK* cI_sk_GENERAL_NAME_new(void *cmpFunc) {
+    CI_STACK* sk = NULL;
     (void)cmpFunc;
-    WOLFSSL_ENTER("wolfSSL_sk_GENERAL_NAME_new");
+    CI_ENTER("cI_sk_GENERAL_NAME_new");
 
-    sk = wolfSSL_sk_new_null();
+    sk = cI_sk_new_null();
     if (sk != NULL) {
         sk->type = STACK_TYPE_GEN_NAME;
     }
@@ -4552,33 +4552,33 @@ WOLFSSL_STACK* wolfSSL_sk_GENERAL_NAME_new(void *cmpFunc) {
 }
 #endif /* OPENSSL_EXTRA */
 
-#if defined(OPENSSL_EXTRA) || defined(WOLFSSL_WPAS_SMALL)
+#if defined(OPENSSL_EXTRA) || defined(CI_WPAS_SMALL)
 
 /* Frees all nodes in a GENERAL NAME stack
  *
  * sk stack of nodes to free
- * f  free function to use, not called with wolfSSL
+ * f  free function to use, not called with cI
  */
-void wolfSSL_sk_GENERAL_NAME_pop_free(WOLFSSL_STACK* sk,
-        void (*f) (WOLFSSL_GENERAL_NAME*))
+void cI_sk_GENERAL_NAME_pop_free(CI_STACK* sk,
+        void (*f) (CI_GENERAL_NAME*))
 {
-    WOLFSSL_ENTER("wolfSSL_sk_GENERAL_NAME_pop_free");
-    wolfSSL_sk_pop_free(sk, (wolfSSL_sk_freefunc)f);
+    CI_ENTER("cI_sk_GENERAL_NAME_pop_free");
+    cI_sk_pop_free(sk, (cI_sk_freefunc)f);
 }
 
-void wolfSSL_sk_GENERAL_NAME_free(WOLFSSL_STACK* sk)
+void cI_sk_GENERAL_NAME_free(CI_STACK* sk)
 {
-    WOLFSSL_ENTER("wolfSSL_sk_GENERAL_NAME_free");
-    wolfSSL_sk_X509_pop_free(sk, NULL);
+    CI_ENTER("cI_sk_GENERAL_NAME_free");
+    cI_sk_X509_pop_free(sk, NULL);
 }
-#endif /* OPENSSL_EXTRA || WOLFSSL_WPAS_SMALL */
+#endif /* OPENSSL_EXTRA || CI_WPAS_SMALL */
 
 #ifdef OPENSSL_EXTRA
-static void wolfSSL_DIST_POINT_NAME_free(WOLFSSL_DIST_POINT_NAME* dpn)
+static void cI_DIST_POINT_NAME_free(CI_DIST_POINT_NAME* dpn)
 {
     if (dpn != NULL) {
         if (dpn->name.fullname != NULL) {
-            wolfSSL_sk_X509_pop_free(dpn->name.fullname, NULL);
+            cI_sk_X509_pop_free(dpn->name.fullname, NULL);
         }
         XFREE(dpn, NULL, DYNAMIC_TYPE_OPENSSL);
     }
@@ -4586,21 +4586,21 @@ static void wolfSSL_DIST_POINT_NAME_free(WOLFSSL_DIST_POINT_NAME* dpn)
 
 
 /* returns new pointer on success and NULL on fail */
-static WOLFSSL_DIST_POINT_NAME* wolfSSL_DIST_POINT_NAME_new(void)
+static CI_DIST_POINT_NAME* cI_DIST_POINT_NAME_new(void)
 {
-    WOLFSSL_DIST_POINT_NAME* dpn = NULL;
-    WOLFSSL_GENERAL_NAMES* gns = NULL;
+    CI_DIST_POINT_NAME* dpn = NULL;
+    CI_GENERAL_NAMES* gns = NULL;
 
-    dpn = (WOLFSSL_DIST_POINT_NAME*)XMALLOC(sizeof(WOLFSSL_DIST_POINT_NAME),
+    dpn = (CI_DIST_POINT_NAME*)XMALLOC(sizeof(CI_DIST_POINT_NAME),
                                             NULL, DYNAMIC_TYPE_OPENSSL);
     if (dpn == NULL) {
         return NULL;
     }
-    XMEMSET(dpn, 0, sizeof(WOLFSSL_DIST_POINT_NAME));
+    XMEMSET(dpn, 0, sizeof(CI_DIST_POINT_NAME));
 
-    gns = wolfSSL_sk_new_null();
+    gns = cI_sk_new_null();
     if (gns == NULL) {
-        WOLFSSL_MSG("wolfSSL_sk_new_null error");
+        CI_MSG("cI_sk_new_null error");
         XFREE(dpn, NULL, DYNAMIC_TYPE_OPENSSL);
         return NULL;
     }
@@ -4616,21 +4616,21 @@ static WOLFSSL_DIST_POINT_NAME* wolfSSL_DIST_POINT_NAME_new(void)
 
 
 /* Creates and returns new DIST_POINT structure */
-WOLFSSL_DIST_POINT* wolfSSL_DIST_POINT_new(void)
+CI_DIST_POINT* cI_DIST_POINT_new(void)
 {
-    WOLFSSL_DIST_POINT* dp = NULL;
-    WOLFSSL_DIST_POINT_NAME* dpn = NULL;
+    CI_DIST_POINT* dp = NULL;
+    CI_DIST_POINT_NAME* dpn = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_DIST_POINT_new");
+    CI_ENTER("cI_DIST_POINT_new");
 
-    dp = (WOLFSSL_DIST_POINT*)XMALLOC(sizeof(WOLFSSL_DIST_POINT), NULL,
+    dp = (CI_DIST_POINT*)XMALLOC(sizeof(CI_DIST_POINT), NULL,
                                       DYNAMIC_TYPE_OPENSSL);
     if (dp == NULL) {
         return NULL;
     }
-    XMEMSET(dp, 0, sizeof(WOLFSSL_DIST_POINT));
+    XMEMSET(dp, 0, sizeof(CI_DIST_POINT));
 
-    dpn = wolfSSL_DIST_POINT_NAME_new();
+    dpn = cI_DIST_POINT_NAME_new();
     if (dpn == NULL) {
         XFREE(dp, NULL, DYNAMIC_TYPE_OPENSSL);
         return NULL;
@@ -4643,36 +4643,36 @@ WOLFSSL_DIST_POINT* wolfSSL_DIST_POINT_new(void)
 
 /* Frees DIST_POINT objects.
 */
-void wolfSSL_DIST_POINT_free(WOLFSSL_DIST_POINT* dp)
+void cI_DIST_POINT_free(CI_DIST_POINT* dp)
 {
-    WOLFSSL_ENTER("wolfSSL_DIST_POINT_free");
+    CI_ENTER("cI_DIST_POINT_free");
     if (dp != NULL) {
-        wolfSSL_DIST_POINT_NAME_free(dp->distpoint);
+        cI_DIST_POINT_NAME_free(dp->distpoint);
         XFREE(dp, NULL, DYNAMIC_TYPE_OPENSSL);
     }
 }
 
-void wolfSSL_DIST_POINTS_free(WOLFSSL_DIST_POINTS *dps)
+void cI_DIST_POINTS_free(CI_DIST_POINTS *dps)
 {
-    WOLFSSL_ENTER("wolfSSL_DIST_POINTS_free");
+    CI_ENTER("cI_DIST_POINTS_free");
 
     if (dps == NULL) {
         return;
     }
 
-    wolfSSL_sk_free(dps);
+    cI_sk_free(dps);
 }
 
 /* return 1 on success 0 on fail */
-int wolfSSL_sk_DIST_POINT_push(WOLFSSL_DIST_POINTS* sk, WOLFSSL_DIST_POINT* dp)
+int cI_sk_DIST_POINT_push(CI_DIST_POINTS* sk, CI_DIST_POINT* dp)
 {
-    WOLFSSL_ENTER("wolfSSL_sk_DIST_POINT_push");
+    CI_ENTER("cI_sk_DIST_POINT_push");
 
     if (sk == NULL || dp == NULL) {
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
 
-    return wolfSSL_sk_push(sk, dp);
+    return cI_sk_push(sk, dp);
 }
 
 /* Returns the CRL dist point at index i from the stack
@@ -4682,13 +4682,13 @@ int wolfSSL_sk_DIST_POINT_push(WOLFSSL_DIST_POINTS* sk, WOLFSSL_DIST_POINT* dp)
  *
  * return a pointer to the internal node of the stack
  */
-WOLFSSL_DIST_POINT* wolfSSL_sk_DIST_POINT_value(WOLFSSL_STACK* sk, int idx)
+CI_DIST_POINT* cI_sk_DIST_POINT_value(CI_STACK* sk, int idx)
 {
     if (sk == NULL) {
         return NULL;
     }
 
-    return (WOLFSSL_DIST_POINT*)wolfSSL_sk_value(sk, idx);
+    return (CI_DIST_POINT*)cI_sk_value(sk, idx);
 }
 
 /* Gets the number of nodes in the stack
@@ -4697,15 +4697,15 @@ WOLFSSL_DIST_POINT* wolfSSL_sk_DIST_POINT_value(WOLFSSL_STACK* sk, int idx)
  *
  * returns the number of nodes, -1 if no nodes
  */
-int wolfSSL_sk_DIST_POINT_num(WOLFSSL_STACK* sk)
+int cI_sk_DIST_POINT_num(CI_STACK* sk)
 {
-    WOLFSSL_ENTER("wolfSSL_sk_DIST_POINT_num");
+    CI_ENTER("cI_sk_DIST_POINT_num");
 
     if (sk == NULL) {
         return -1;
     }
 
-    return wolfSSL_sk_num(sk);
+    return cI_sk_num(sk);
 }
 
 /* Frees all nodes in a DIST_POINT stack
@@ -4713,41 +4713,41 @@ int wolfSSL_sk_DIST_POINT_num(WOLFSSL_STACK* sk)
  * sk stack of nodes to free
  * f  free function to use
  */
-void wolfSSL_sk_DIST_POINT_pop_free(WOLFSSL_STACK* sk,
-        void (*f) (WOLFSSL_DIST_POINT*))
+void cI_sk_DIST_POINT_pop_free(CI_STACK* sk,
+        void (*f) (CI_DIST_POINT*))
 {
-    WOLFSSL_ENTER("wolfSSL_sk_DIST_POINT_pop_free");
-    wolfSSL_sk_pop_free(sk, (wolfSSL_sk_freefunc)f);
+    CI_ENTER("cI_sk_DIST_POINT_pop_free");
+    cI_sk_pop_free(sk, (cI_sk_freefunc)f);
 }
 
-void wolfSSL_sk_DIST_POINT_free(WOLFSSL_STACK* sk)
+void cI_sk_DIST_POINT_free(CI_STACK* sk)
 {
-    WOLFSSL_ENTER("wolfSSL_sk_DIST_POINT_free");
-    wolfSSL_sk_free(sk);
+    CI_ENTER("cI_sk_DIST_POINT_free");
+    cI_sk_free(sk);
 }
 
-/* returns the number of nodes in stack on success and WOLFSSL_FATAL_ERROR
+/* returns the number of nodes in stack on success and CI_FATAL_ERROR
  * on fail */
-int wolfSSL_sk_ACCESS_DESCRIPTION_num(WOLFSSL_STACK* sk)
+int cI_sk_ACCESS_DESCRIPTION_num(CI_STACK* sk)
 {
     if (sk == NULL) {
-        return WOLFSSL_FATAL_ERROR;
+        return CI_FATAL_ERROR;
     }
 
     return (int)sk->num;
 }
 
 /* returns NULL on fail and pointer to internal data on success */
-WOLFSSL_ACCESS_DESCRIPTION* wolfSSL_sk_ACCESS_DESCRIPTION_value(
-        WOLFSSL_STACK* sk, int idx)
+CI_ACCESS_DESCRIPTION* cI_sk_ACCESS_DESCRIPTION_value(
+        CI_STACK* sk, int idx)
 {
-    WOLFSSL_STACK* ret;
+    CI_STACK* ret;
 
     if (sk == NULL) {
         return NULL;
     }
 
-    ret = wolfSSL_sk_get_node(sk, idx);
+    ret = cI_sk_get_node(sk, idx);
     if (ret != NULL) {
         return ret->data.access;
     }
@@ -4755,44 +4755,44 @@ WOLFSSL_ACCESS_DESCRIPTION* wolfSSL_sk_ACCESS_DESCRIPTION_value(
 }
 #endif /* OPENSSL_EXTRA */
 
-#if defined(OPENSSL_EXTRA) || defined(WOLFSSL_WPAS_SMALL)
+#if defined(OPENSSL_EXTRA) || defined(CI_WPAS_SMALL)
 /* free's the internal type for the general name */
-static void wolfSSL_GENERAL_NAME_type_free(WOLFSSL_GENERAL_NAME* name)
+static void cI_GENERAL_NAME_type_free(CI_GENERAL_NAME* name)
 {
     if (name != NULL) {
         switch (name->type) {
         case GEN_IA5:
-            wolfSSL_ASN1_STRING_free(name->d.ia5);
+            cI_ASN1_STRING_free(name->d.ia5);
             name->d.ia5 = NULL;
             break;
         case GEN_EMAIL:
-            wolfSSL_ASN1_STRING_free(name->d.rfc822Name);
+            cI_ASN1_STRING_free(name->d.rfc822Name);
             name->d.rfc822Name = NULL;
             break;
         case GEN_DNS:
-            wolfSSL_ASN1_STRING_free(name->d.dNSName);
+            cI_ASN1_STRING_free(name->d.dNSName);
             name->d.dNSName = NULL;
             break;
         case GEN_DIRNAME:
-            wolfSSL_X509_NAME_free(name->d.dirn);
+            cI_X509_NAME_free(name->d.dirn);
             name->d.dirn = NULL;
             break;
         case GEN_URI:
-            wolfSSL_ASN1_STRING_free(name->d.uniformResourceIdentifier);
+            cI_ASN1_STRING_free(name->d.uniformResourceIdentifier);
             name->d.uniformResourceIdentifier = NULL;
             break;
         case GEN_IPADD:
-            wolfSSL_ASN1_STRING_free(name->d.iPAddress);
+            cI_ASN1_STRING_free(name->d.iPAddress);
             name->d.iPAddress = NULL;
             break;
         case GEN_RID:
-            wolfSSL_ASN1_OBJECT_free(name->d.registeredID);
+            cI_ASN1_OBJECT_free(name->d.registeredID);
             name->d.registeredID = NULL;
             break;
         case GEN_OTHERNAME:
             if (name->d.otherName != NULL) {
-                wolfSSL_ASN1_OBJECT_free(name->d.otherName->type_id);
-                wolfSSL_ASN1_TYPE_free(name->d.otherName->value);
+                cI_ASN1_OBJECT_free(name->d.otherName->type_id);
+                cI_ASN1_TYPE_free(name->d.otherName->value);
                 XFREE(name->d.otherName, NULL, DYNAMIC_TYPE_ASN1);
                 name->d.otherName = NULL;
             }
@@ -4802,7 +4802,7 @@ static void wolfSSL_GENERAL_NAME_type_free(WOLFSSL_GENERAL_NAME* name)
         case GEN_EDIPARTY:
             /* Unsupported: fall through */
         default:
-            WOLFSSL_MSG("wolfSSL_GENERAL_NAME_type_free: possible leak");
+            CI_MSG("cI_GENERAL_NAME_type_free: possible leak");
             break;
         }
     }
@@ -4810,24 +4810,24 @@ static void wolfSSL_GENERAL_NAME_type_free(WOLFSSL_GENERAL_NAME* name)
 
 /* sets the general name type and free's the existing one
  * can fail with a memory error if malloc fails or bad arg error
- * otherwise return WOLFSSL_SUCCESS */
-int wolfSSL_GENERAL_NAME_set_type(WOLFSSL_GENERAL_NAME* name, int typ)
+ * otherwise return CI_SUCCESS */
+int cI_GENERAL_NAME_set_type(CI_GENERAL_NAME* name, int typ)
 {
-    int ret = WOLFSSL_SUCCESS;
+    int ret = CI_SUCCESS;
 
     if (name != NULL) {
-        wolfSSL_GENERAL_NAME_type_free(name);
+        cI_GENERAL_NAME_type_free(name);
         name->type = typ;
 
         switch (typ) {
             case GEN_URI:
-                name->d.uniformResourceIdentifier = wolfSSL_ASN1_STRING_new();
+                name->d.uniformResourceIdentifier = cI_ASN1_STRING_new();
                 if (name->d.uniformResourceIdentifier == NULL)
                     ret = MEMORY_E;
                 break;
             default:
                 name->type = GEN_IA5;
-                name->d.ia5 = wolfSSL_ASN1_STRING_new();
+                name->d.ia5 = cI_ASN1_STRING_new();
                 if (name->d.ia5 == NULL)
                     ret = MEMORY_E;
         }
@@ -4847,26 +4847,26 @@ int wolfSSL_GENERAL_NAME_set_type(WOLFSSL_GENERAL_NAME* name, int typ)
  * @return none
  * @note the set0 indicates we take ownership so the user does NOT free value.
  */
-void wolfSSL_GENERAL_NAME_set0_value(WOLFSSL_GENERAL_NAME *a, int type,
+void cI_GENERAL_NAME_set0_value(CI_GENERAL_NAME *a, int type,
                                      void *value)
 {
-    WOLFSSL_ASN1_STRING *val = (WOLFSSL_ASN1_STRING *)value;
+    CI_ASN1_STRING *val = (CI_ASN1_STRING *)value;
     if (a == NULL) {
-        WOLFSSL_MSG("a is NULL");
+        CI_MSG("a is NULL");
         return;
     }
 
     if (val == NULL) {
-        WOLFSSL_MSG("value is NULL");
+        CI_MSG("value is NULL");
         return;
     }
 
     if (type != GEN_DNS) {
-        WOLFSSL_MSG("Only GEN_DNS is supported");
+        CI_MSG("Only GEN_DNS is supported");
         return;
     }
 
-    wolfSSL_GENERAL_NAME_type_free(a);
+    cI_GENERAL_NAME_type_free(a);
     a->type = type;
     if (type == GEN_DNS) {
         a->d.dNSName = val;
@@ -4875,41 +4875,41 @@ void wolfSSL_GENERAL_NAME_set0_value(WOLFSSL_GENERAL_NAME *a, int type,
 
 /* Frees GENERAL_NAME objects.
 */
-void wolfSSL_GENERAL_NAME_free(WOLFSSL_GENERAL_NAME* name)
+void cI_GENERAL_NAME_free(CI_GENERAL_NAME* name)
 {
-    WOLFSSL_ENTER("wolfSSL_GENERAL_NAME_Free");
+    CI_ENTER("cI_GENERAL_NAME_Free");
     if (name != NULL) {
-        wolfSSL_GENERAL_NAME_type_free(name);
+        cI_GENERAL_NAME_type_free(name);
         XFREE(name, NULL, DYNAMIC_TYPE_OPENSSL);
     }
 }
-#endif /* OPENSSL_EXTRA || WOLFSSL_WPAS_SMALL*/
+#endif /* OPENSSL_EXTRA || CI_WPAS_SMALL*/
 
 #ifdef OPENSSL_EXTRA
-void wolfSSL_GENERAL_NAMES_free(WOLFSSL_GENERAL_NAMES *gens)
+void cI_GENERAL_NAMES_free(CI_GENERAL_NAMES *gens)
 {
-    WOLFSSL_ENTER("wolfSSL_GENERAL_NAMES_free");
+    CI_ENTER("cI_GENERAL_NAMES_free");
 
     if (gens == NULL) {
         return;
     }
 
-    wolfSSL_sk_GENERAL_NAME_free(gens);
+    cI_sk_GENERAL_NAME_free(gens);
 }
 
-void wolfSSL_EXTENDED_KEY_USAGE_free(WOLFSSL_STACK * sk)
+void cI_EXTENDED_KEY_USAGE_free(CI_STACK * sk)
 {
-    WOLFSSL_ENTER("wolfSSL_EXTENDED_KEY_USAGE_free");
+    CI_ENTER("cI_EXTENDED_KEY_USAGE_free");
 
     if (sk == NULL) {
         return;
     }
 
-    wolfSSL_sk_X509_pop_free(sk, NULL);
+    cI_sk_X509_pop_free(sk, NULL);
 }
 
 #if defined(OPENSSL_ALL) && !defined(NO_BIO)
-/* Outputs name string of the given WOLFSSL_GENERAL_NAME_OBJECT to WOLFSSL_BIO.
+/* Outputs name string of the given CI_GENERAL_NAME_OBJECT to CI_BIO.
  * Can handle following GENERAL_NAME_OBJECT types:
  *  - GEN_OTHERNAME #
  *  - GEN_EMAIL
@@ -4920,17 +4920,17 @@ void wolfSSL_EXTENDED_KEY_USAGE_free(WOLFSSL_STACK * sk)
  *  - GEN_URI
  *  - GEN_RID
  * The each name string to be output has "typename:namestring" format.
- * For instance, email name string will be output as "email:info@wolfssl.com".
+ * For instance, email name string will be output as "email:info@ci.com".
  * However,some types above marked with "#" will be output with
  * "typename:<unsupported>".
  *
  * Parameters:
- *  - out: WOLFSSL_BIO object which is the output destination
- *  - gen: WOLFSSL_GENERAL_NAME object to be output its name
+ *  - out: CI_BIO object which is the output destination
+ *  - gen: CI_GENERAL_NAME object to be output its name
  *
- * Returns WOLFSSL_SUCCESS on success, WOLFSSL_FAILURE on failure.
+ * Returns CI_SUCCESS on success, CI_FAILURE on failure.
  */
-int wolfSSL_GENERAL_NAME_print(WOLFSSL_BIO* out, WOLFSSL_GENERAL_NAME* gen)
+int cI_GENERAL_NAME_print(CI_BIO* out, CI_GENERAL_NAME* gen)
 {
     int ret, i;
     unsigned int wd;
@@ -4938,100 +4938,100 @@ int wolfSSL_GENERAL_NAME_print(WOLFSSL_BIO* out, WOLFSSL_GENERAL_NAME* gen)
     (void)wd;
     (void)p;
     (void)i;
-    WOLFSSL_ENTER("wolfSSL_GENERAL_NAME_print");
+    CI_ENTER("cI_GENERAL_NAME_print");
 
     if (out == NULL || gen == NULL)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 
-    ret = WOLFSSL_FAILURE;
+    ret = CI_FAILURE;
     switch (gen->type)
     {
     case GEN_OTHERNAME:
-        ret = wolfSSL_BIO_printf(out, "othername:<unsupported>");
-        ret = (ret > 0) ? WOLFSSL_SUCCESS : WOLFSSL_FAILURE;
+        ret = cI_BIO_printf(out, "othername:<unsupported>");
+        ret = (ret > 0) ? CI_SUCCESS : CI_FAILURE;
         break;
 
     case GEN_EMAIL:
-        ret = wolfSSL_BIO_printf(out, "email:");
-        ret = (ret > 0) ? WOLFSSL_SUCCESS : WOLFSSL_FAILURE;
-        if (ret == WOLFSSL_SUCCESS)
+        ret = cI_BIO_printf(out, "email:");
+        ret = (ret > 0) ? CI_SUCCESS : CI_FAILURE;
+        if (ret == CI_SUCCESS)
         {
-            ret = wolfSSL_ASN1_STRING_print(out, gen->d.rfc822Name);
+            ret = cI_ASN1_STRING_print(out, gen->d.rfc822Name);
         }
         break;
 
     case GEN_DNS:
-        ret = wolfSSL_BIO_printf(out, "DNS:");
-        ret = (ret > 0) ? WOLFSSL_SUCCESS : WOLFSSL_FAILURE;
-        if (ret == WOLFSSL_SUCCESS) {
-            ret = wolfSSL_BIO_printf(out, "%s", gen->d.dNSName->strData);
-            ret = (ret > 0) ? WOLFSSL_SUCCESS : WOLFSSL_FAILURE;
+        ret = cI_BIO_printf(out, "DNS:");
+        ret = (ret > 0) ? CI_SUCCESS : CI_FAILURE;
+        if (ret == CI_SUCCESS) {
+            ret = cI_BIO_printf(out, "%s", gen->d.dNSName->strData);
+            ret = (ret > 0) ? CI_SUCCESS : CI_FAILURE;
         }
         break;
 
     case GEN_X400:
-        ret = wolfSSL_BIO_printf(out, "X400Name:<unsupported>");
-        ret = (ret > 0) ? WOLFSSL_SUCCESS : WOLFSSL_FAILURE;
+        ret = cI_BIO_printf(out, "X400Name:<unsupported>");
+        ret = (ret > 0) ? CI_SUCCESS : CI_FAILURE;
         break;
 
     case GEN_DIRNAME:
-        ret = wolfSSL_BIO_printf(out, "DirName:");
-        if (ret == WOLFSSL_SUCCESS) {
-            ret = wolfSSL_X509_NAME_print_ex(out, gen->d.directoryName, 0,
+        ret = cI_BIO_printf(out, "DirName:");
+        if (ret == CI_SUCCESS) {
+            ret = cI_X509_NAME_print_ex(out, gen->d.directoryName, 0,
                                                          XN_FLAG_ONELINE);
         }
         break;
 
     case GEN_EDIPARTY:
-        ret = wolfSSL_BIO_printf(out, "EdiPartyName:<unsupported>");
-        ret = (ret > 0) ? WOLFSSL_SUCCESS : WOLFSSL_FAILURE;
+        ret = cI_BIO_printf(out, "EdiPartyName:<unsupported>");
+        ret = (ret > 0) ? CI_SUCCESS : CI_FAILURE;
         break;
 
     case GEN_URI:
-        ret = wolfSSL_BIO_printf(out, "URI:");
-        ret = (ret > 0) ? WOLFSSL_SUCCESS : WOLFSSL_FAILURE;
-        if (ret == WOLFSSL_SUCCESS) {
-            ret = wolfSSL_ASN1_STRING_print(out,
+        ret = cI_BIO_printf(out, "URI:");
+        ret = (ret > 0) ? CI_SUCCESS : CI_FAILURE;
+        if (ret == CI_SUCCESS) {
+            ret = cI_ASN1_STRING_print(out,
                                     gen->d.uniformResourceIdentifier);
         }
         break;
 
     case GEN_IPADD:
-        ret = wolfSSL_BIO_printf(out, "IP Address");
-        ret = (ret > 0) ? WOLFSSL_SUCCESS : WOLFSSL_FAILURE;
-        if (ret == WOLFSSL_SUCCESS) {
+        ret = cI_BIO_printf(out, "IP Address");
+        ret = (ret > 0) ? CI_SUCCESS : CI_FAILURE;
+        if (ret == CI_SUCCESS) {
 
             if (!gen->d.iPAddress->length) {
-                ret = WOLFSSL_FAILURE;
+                ret = CI_FAILURE;
                 break;
             }
             p = (unsigned char*)gen->d.iPAddress->strData;
 
             if (gen->d.iPAddress->length == 4) {
-                ret = wolfSSL_BIO_printf(out, ":%d.%d.%d.%d",
+                ret = cI_BIO_printf(out, ":%d.%d.%d.%d",
                                   p[0],p[1],p[2],p[3]);
             }
             else if (gen->d.iPAddress->length == 16) {
 
-                for (i = 0; i < 16 && ret == WOLFSSL_SUCCESS;) {
+                for (i = 0; i < 16 && ret == CI_SUCCESS;) {
                     wd = p[i] << 8 | p[i+1];
 
                     i += 2;
-                    ret = wolfSSL_BIO_printf(out, ":%X", wd);
-                    ret = (ret > 0) ? WOLFSSL_SUCCESS : WOLFSSL_FAILURE;
+                    ret = cI_BIO_printf(out, ":%X", wd);
+                    ret = (ret > 0) ? CI_SUCCESS : CI_FAILURE;
                 }
             }
             else {
-                ret = wolfSSL_BIO_printf(out, "<unsupported>");
+                ret = cI_BIO_printf(out, "<unsupported>");
             }
-            ret = (ret > 0) ? WOLFSSL_SUCCESS : WOLFSSL_FAILURE;
+            ret = (ret > 0) ? CI_SUCCESS : CI_FAILURE;
         }
         break;
 
     case GEN_RID:
-        ret = wolfSSL_BIO_printf(out, "Registered ID:");
-        if (ret == WOLFSSL_SUCCESS) {
-            ret = wolfSSL_i2a_ASN1_OBJECT(out, gen->d.registeredID);
+        ret = cI_BIO_printf(out, "Registered ID:");
+        if (ret == CI_SUCCESS) {
+            ret = cI_i2a_ASN1_OBJECT(out, gen->d.registeredID);
         }
         break;
 
@@ -5040,44 +5040,44 @@ int wolfSSL_GENERAL_NAME_print(WOLFSSL_BIO* out, WOLFSSL_GENERAL_NAME* gen)
         break;
     }
 
-    if (ret == WOLFSSL_FAILURE)
-        return WOLFSSL_FAILURE;
+    if (ret == CI_FAILURE)
+        return CI_FAILURE;
     else
-        return WOLFSSL_SUCCESS;
+        return CI_SUCCESS;
 }
 #endif /* OPENSSL_ALL */
 
-WOLF_STACK_OF(WOLFSSL_X509_EXTENSION)* wolfSSL_sk_X509_EXTENSION_new_null(void)
+WOLF_STACK_OF(CI_X509_EXTENSION)* cI_sk_X509_EXTENSION_new_null(void)
 {
-    WOLFSSL_STACK* sk = wolfSSL_sk_new_node(NULL);
+    CI_STACK* sk = cI_sk_new_node(NULL);
     if (sk) {
         sk->type = STACK_TYPE_X509_EXT;
     }
 
-    return (WOLF_STACK_OF(WOLFSSL_X509_EXTENSION)*)sk;;
+    return (WOLF_STACK_OF(CI_X509_EXTENSION)*)sk;;
 }
 
 /* returns the number of nodes on the stack */
-int wolfSSL_sk_X509_EXTENSION_num(WOLF_STACK_OF(WOLFSSL_X509_EXTENSION)* sk)
+int cI_sk_X509_EXTENSION_num(WOLF_STACK_OF(CI_X509_EXTENSION)* sk)
 {
     if (sk != NULL) {
         return (int)sk->num;
     }
-    return WOLFSSL_FATAL_ERROR;
+    return CI_FATAL_ERROR;
 }
 
 
 /* returns null on failure and pointer to internal value on success */
-WOLFSSL_X509_EXTENSION* wolfSSL_sk_X509_EXTENSION_value(
-        WOLF_STACK_OF(WOLFSSL_X509_EXTENSION)* sk, int idx)
+CI_X509_EXTENSION* cI_sk_X509_EXTENSION_value(
+        WOLF_STACK_OF(CI_X509_EXTENSION)* sk, int idx)
 {
-    WOLFSSL_STACK* ret;
+    CI_STACK* ret;
 
     if (sk == NULL) {
         return NULL;
     }
 
-    ret = wolfSSL_sk_get_node(sk, idx);
+    ret = cI_sk_get_node(sk, idx);
     if (ret != NULL) {
         return ret->data.ext;
     }
@@ -5085,22 +5085,22 @@ WOLFSSL_X509_EXTENSION* wolfSSL_sk_X509_EXTENSION_value(
 }
 
 /* frees all of the nodes and the values in stack */
-void wolfSSL_sk_X509_EXTENSION_pop_free(
-        WOLF_STACK_OF(WOLFSSL_X509_EXTENSION)* sk,
-        void (*f) (WOLFSSL_X509_EXTENSION*))
+void cI_sk_X509_EXTENSION_pop_free(
+        WOLF_STACK_OF(CI_X509_EXTENSION)* sk,
+        void (*f) (CI_X509_EXTENSION*))
 {
-    wolfSSL_sk_pop_free(sk, (wolfSSL_sk_freefunc)f);
+    cI_sk_pop_free(sk, (cI_sk_freefunc)f);
 }
 
 #endif /* OPENSSL_EXTRA */
 
 #if defined(OPENSSL_EXTRA) && !defined(NO_FILESYSTEM) && !defined(NO_STDIO_FILESYSTEM)
 
-WOLFSSL_X509* wolfSSL_X509_d2i_fp(WOLFSSL_X509** x509, XFILE file)
+CI_X509* cI_X509_d2i_fp(CI_X509** x509, XFILE file)
 {
-    WOLFSSL_X509* newX509 = NULL;
+    CI_X509* newX509 = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_X509_d2i_fp");
+    CI_ENTER("cI_X509_d2i_fp");
 
     if (file != XBADFILE) {
         byte* fileBuffer = NULL;
@@ -5112,8 +5112,8 @@ WOLFSSL_X509* wolfSSL_X509_d2i_fp(WOLFSSL_X509** x509, XFILE file)
         if (XFSEEK(file, 0, XSEEK_SET) != 0)
             return NULL;
 
-        if (sz > MAX_WOLFSSL_FILE_SIZE || sz < 0) {
-            WOLFSSL_MSG("X509_d2i file size error");
+        if (sz > MAX_CI_FILE_SIZE || sz < 0) {
+            CI_MSG("X509_d2i file size error");
             return NULL;
         }
 
@@ -5121,7 +5121,7 @@ WOLFSSL_X509* wolfSSL_X509_d2i_fp(WOLFSSL_X509** x509, XFILE file)
         if (fileBuffer != NULL) {
             int ret = (int)XFREAD(fileBuffer, 1, (size_t)sz, file);
             if (ret == sz) {
-                newX509 = wolfSSL_X509_d2i(NULL, fileBuffer, (int)sz);
+                newX509 = cI_X509_d2i(NULL, fileBuffer, (int)sz);
             }
             XFREE(fileBuffer, NULL, DYNAMIC_TYPE_FILE);
         }
@@ -5135,14 +5135,14 @@ WOLFSSL_X509* wolfSSL_X509_d2i_fp(WOLFSSL_X509** x509, XFILE file)
 
 #endif /* OPENSSL_EXTRA && !NO_FILESYSTEM && !NO_STDIO_FILESYSTEM */
 
-#if defined(OPENSSL_EXTRA) || defined(WOLFSSL_WPAS_SMALL) || \
+#if defined(OPENSSL_EXTRA) || defined(CI_WPAS_SMALL) || \
     defined(KEEP_PEER_CERT) || defined(SESSION_CERTS)
 
 #ifndef NO_FILESYSTEM
-WOLFSSL_ABI
-WOLFSSL_X509* wolfSSL_X509_load_certificate_file(const char* fname, int format)
+CI_ABI
+CI_X509* cI_X509_load_certificate_file(const char* fname, int format)
 {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte  staticBuffer[1]; /* force heap usage */
 #else
     byte  staticBuffer[FILE_BUFFER_SIZE];
@@ -5153,11 +5153,11 @@ WOLFSSL_X509* wolfSSL_X509_load_certificate_file(const char* fname, int format)
     long  sz = 0;
     XFILE file;
 
-    WOLFSSL_X509* x509 = NULL;
+    CI_X509* x509 = NULL;
 
     /* Check the inputs */
     if ((fname == NULL) ||
-        (format != WOLFSSL_FILETYPE_ASN1 && format != WOLFSSL_FILETYPE_PEM))
+        (format != CI_FILETYPE_ASN1 && format != CI_FILETYPE_PEM))
         return NULL;
 
     file = XFOPEN(fname, "rb");
@@ -5174,8 +5174,8 @@ WOLFSSL_X509* wolfSSL_X509_load_certificate_file(const char* fname, int format)
         return NULL;
     }
 
-    if (sz > MAX_WOLFSSL_FILE_SIZE || sz < 0) {
-        WOLFSSL_MSG("X509_load_certificate_file size error");
+    if (sz > MAX_CI_FILE_SIZE || sz < 0) {
+        CI_MSG("X509_load_certificate_file size error");
         XFCLOSE(file);
         return NULL;
     }
@@ -5199,7 +5199,7 @@ WOLFSSL_X509* wolfSSL_X509_load_certificate_file(const char* fname, int format)
 
     XFCLOSE(file);
 
-    x509 = wolfSSL_X509_load_certificate_buffer(fileBuffer, (int)sz, format);
+    x509 = cI_X509_load_certificate_buffer(fileBuffer, (int)sz, format);
 
     if (dynamic)
         XFREE(fileBuffer, NULL, DYNAMIC_TYPE_FILE);
@@ -5208,18 +5208,18 @@ WOLFSSL_X509* wolfSSL_X509_load_certificate_file(const char* fname, int format)
 }
 #endif /* !NO_FILESYSTEM */
 
-static WOLFSSL_X509* loadX509orX509REQFromBuffer(
+static CI_X509* loadX509orX509REQFromBuffer(
     const unsigned char* buf, int sz, int format, int type)
 {
 
     int ret = 0;
-    WOLFSSL_X509* x509 = NULL;
+    CI_X509* x509 = NULL;
     DerBuffer* der = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_X509_load_certificate_ex");
+    CI_ENTER("cI_X509_load_certificate_ex");
 
-    if (format == WOLFSSL_FILETYPE_PEM) {
-    #ifdef WOLFSSL_PEM_TO_DER
+    if (format == CI_FILETYPE_PEM) {
+    #ifdef CI_PEM_TO_DER
         ret = PemToDer(buf, sz, type, &der, NULL, NULL, NULL);
         if (ret != 0) {
             FreeDer(&der);
@@ -5238,13 +5238,13 @@ static WOLFSSL_X509* loadX509orX509REQFromBuffer(
     /* At this point we want `der` to have the certificate in DER format */
     /* ready to be decoded. */
     if (der != NULL && der->buffer != NULL) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         DecodedCert* cert;
     #else
         DecodedCert  cert[1];
     #endif
 
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         cert = (DecodedCert*)XMALLOC(sizeof(DecodedCert), NULL,
                                      DYNAMIC_TYPE_DCERT);
         if (cert == NULL) {
@@ -5256,13 +5256,13 @@ static WOLFSSL_X509* loadX509orX509REQFromBuffer(
             InitDecodedCert(cert, der->buffer, der->length, NULL);
             ret = ParseCertRelative(cert, type, 0, NULL, NULL);
             if (ret == 0) {
-                x509 = (WOLFSSL_X509*)XMALLOC(sizeof(WOLFSSL_X509), NULL,
+                x509 = (CI_X509*)XMALLOC(sizeof(CI_X509), NULL,
                                                              DYNAMIC_TYPE_X509);
                 if (x509 != NULL) {
                     InitX509(x509, 1, NULL);
                     ret = CopyDecodedToX509(x509, cert);
                     if (ret != 0) {
-                        wolfSSL_X509_free(x509);
+                        cI_X509_free(x509);
                         x509 = NULL;
                     }
                 }
@@ -5272,7 +5272,7 @@ static WOLFSSL_X509* loadX509orX509REQFromBuffer(
             }
 
             FreeDecodedCert(cert);
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
             XFREE(cert, NULL, DYNAMIC_TYPE_DCERT);
         #endif
         }
@@ -5281,21 +5281,21 @@ static WOLFSSL_X509* loadX509orX509REQFromBuffer(
     }
 
     if (ret != 0) {
-        WOLFSSL_ERROR(ret);
+        CI_ERROR(ret);
     }
 
     return x509;
 }
 
-WOLFSSL_X509* wolfSSL_X509_load_certificate_buffer(
+CI_X509* cI_X509_load_certificate_buffer(
     const unsigned char* buf, int sz, int format)
 {
     return loadX509orX509REQFromBuffer(buf, sz,
             format, CERT_TYPE);
 }
 
-#ifdef WOLFSSL_CERT_REQ
-WOLFSSL_X509* wolfSSL_X509_REQ_load_certificate_buffer(
+#ifdef CI_CERT_REQ
+CI_X509* cI_X509_REQ_load_certificate_buffer(
     const unsigned char* buf, int sz, int format)
 {
     return loadX509orX509REQFromBuffer(buf, sz,
@@ -5310,14 +5310,14 @@ WOLFSSL_X509* wolfSSL_X509_REQ_load_certificate_buffer(
 /* Smaller subset of X509 compatibility functions. Avoid increasing the size of
  * this subset and its memory usage */
 
-/* returns a pointer to a new WOLFSSL_X509 structure on success and NULL on
+/* returns a pointer to a new CI_X509 structure on success and NULL on
  * fail
  */
-WOLFSSL_X509* wolfSSL_X509_new_ex(void* heap)
+CI_X509* cI_X509_new_ex(void* heap)
 {
-    WOLFSSL_X509* x509;
+    CI_X509* x509;
 
-    x509 = (WOLFSSL_X509*)XMALLOC(sizeof(WOLFSSL_X509), heap,
+    x509 = (CI_X509*)XMALLOC(sizeof(CI_X509), heap,
             DYNAMIC_TYPE_X509);
     if (x509 != NULL) {
         InitX509(x509, 1, heap);
@@ -5326,35 +5326,35 @@ WOLFSSL_X509* wolfSSL_X509_new_ex(void* heap)
     return x509;
 }
 
-WOLFSSL_X509* wolfSSL_X509_new(void)
+CI_X509* cI_X509_new(void)
 {
-    return wolfSSL_X509_new_ex(NULL);
+    return cI_X509_new_ex(NULL);
 }
 
-WOLFSSL_ABI
-WOLFSSL_X509_NAME* wolfSSL_X509_get_subject_name(WOLFSSL_X509* cert)
+CI_ABI
+CI_X509_NAME* cI_X509_get_subject_name(CI_X509* cert)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_get_subject_name");
+    CI_ENTER("cI_X509_get_subject_name");
     if (cert)
         return &cert->subject;
     return NULL;
 }
 
-WOLFSSL_ABI
-WOLFSSL_X509_NAME* wolfSSL_X509_get_issuer_name(WOLFSSL_X509* cert)
+CI_ABI
+CI_X509_NAME* cI_X509_get_issuer_name(CI_X509* cert)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_get_issuer_name");
+    CI_ENTER("cI_X509_get_issuer_name");
     if (cert)
         return &cert->issuer;
     return NULL;
 }
 
 
-int wolfSSL_X509_get_signature_type(WOLFSSL_X509* x509)
+int cI_X509_get_signature_type(CI_X509* x509)
 {
     int type = 0;
 
-    WOLFSSL_ENTER("wolfSSL_X509_get_signature_type");
+    CI_ENTER("cI_X509_get_signature_type");
 
     if (x509 != NULL)
         type = x509->sigOID;
@@ -5364,9 +5364,9 @@ int wolfSSL_X509_get_signature_type(WOLFSSL_X509* x509)
 
 #if defined(OPENSSL_EXTRA_X509_SMALL)
 
-int wolfSSL_X509_NAME_get_sz(WOLFSSL_X509_NAME* name)
+int cI_X509_NAME_get_sz(CI_X509_NAME* name)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_NAME_get_sz");
+    CI_ENTER("cI_X509_NAME_get_sz");
     if (!name)
         return -1;
     return name->sz;
@@ -5376,11 +5376,11 @@ int wolfSSL_X509_NAME_get_sz(WOLFSSL_X509_NAME* name)
  * idx is the location to start searching from, the value at when the entry was
  *     found is stored into idx
  * returns a pointer to the entry on success and null on fail */
-static WOLFSSL_X509_NAME_ENTRY* GetEntryByNID(WOLFSSL_X509_NAME* name, int nid,
+static CI_X509_NAME_ENTRY* GetEntryByNID(CI_X509_NAME* name, int nid,
         int* idx)
 {
     int i;
-    WOLFSSL_X509_NAME_ENTRY* ret = NULL;
+    CI_X509_NAME_ENTRY* ret = NULL;
 
     /* and index of less than 0 is assumed to be starting from 0 */
     if (*idx < 0) {
@@ -5398,11 +5398,11 @@ static WOLFSSL_X509_NAME_ENTRY* GetEntryByNID(WOLFSSL_X509_NAME* name, int nid,
 }
 
 
-/* Used to get a string from the WOLFSSL_X509_NAME structure that
+/* Used to get a string from the CI_X509_NAME structure that
  * corresponds with the NID value passed in. This finds the first entry with
  * matching NID value, if searching for the case where there is multiple
  * entries with the same NID value than other functions should be used
- * (i.e. wolfSSL_X509_NAME_get_index_by_NID, wolfSSL_X509_NAME_get_entry)
+ * (i.e. cI_X509_NAME_get_index_by_NID, cI_X509_NAME_get_entry)
  *
  * name structure to get string from
  * nid  NID value to search for
@@ -5415,37 +5415,37 @@ static WOLFSSL_X509_NAME_ENTRY* GetEntryByNID(WOLFSSL_X509_NAME* name, int nid,
  *         case that len is less than or equal to 0. A negative value is
  *         considered an error case.
  */
-int wolfSSL_X509_NAME_get_text_by_NID(WOLFSSL_X509_NAME* name,
+int cI_X509_NAME_get_text_by_NID(CI_X509_NAME* name,
                                       int nid, char* buf, int len)
 {
-    WOLFSSL_X509_NAME_ENTRY* e;
+    CI_X509_NAME_ENTRY* e;
     unsigned char *text = NULL;
     int textSz = 0;
     int idx    = 0;
 
-    WOLFSSL_ENTER("wolfSSL_X509_NAME_get_text_by_NID");
+    CI_ENTER("cI_X509_NAME_get_text_by_NID");
 
     if (name == NULL) {
-        WOLFSSL_MSG("NULL argument passed in");
-        return WOLFSSL_FATAL_ERROR;
+        CI_MSG("NULL argument passed in");
+        return CI_FATAL_ERROR;
     }
 
     e = GetEntryByNID(name, nid, &idx);
     if (e == NULL) {
-        WOLFSSL_MSG("Entry type not found");
-        return WOLFSSL_FATAL_ERROR;
+        CI_MSG("Entry type not found");
+        return CI_FATAL_ERROR;
     }
-    text   = wolfSSL_ASN1_STRING_data(e->value);
-    textSz = wolfSSL_ASN1_STRING_length(e->value);
+    text   = cI_ASN1_STRING_data(e->value);
+    textSz = cI_ASN1_STRING_length(e->value);
 
     if (text == NULL) {
-        WOLFSSL_MSG("Unable to get entry text");
-        return WOLFSSL_FATAL_ERROR;
+        CI_MSG("Unable to get entry text");
+        return CI_FATAL_ERROR;
     }
 
     /* if buf is NULL return size of buffer needed (minus null char) */
     if (buf == NULL) {
-        WOLFSSL_MSG("Buffer is NULL, returning buffer size only");
+        CI_MSG("Buffer is NULL, returning buffer size only");
         return textSz;
     }
 
@@ -5458,24 +5458,24 @@ int wolfSSL_X509_NAME_get_text_by_NID(WOLFSSL_X509_NAME* name,
         }
     }
 
-    WOLFSSL_LEAVE("wolfSSL_X509_NAME_get_text_by_NID", textSz);
+    CI_LEAVE("cI_X509_NAME_get_text_by_NID", textSz);
     return (textSz - 1); /* do not include null character in size */
 }
 
-/* Creates a new WOLFSSL_EVP_PKEY structure that has the public key from x509
+/* Creates a new CI_EVP_PKEY structure that has the public key from x509
  *
- * returns a pointer to the created WOLFSSL_EVP_PKEY on success and NULL on fail
+ * returns a pointer to the created CI_EVP_PKEY on success and NULL on fail
  */
-WOLFSSL_EVP_PKEY* wolfSSL_X509_get_pubkey(WOLFSSL_X509* x509)
+CI_EVP_PKEY* cI_X509_get_pubkey(CI_X509* x509)
 {
-    WOLFSSL_EVP_PKEY* key = NULL;
+    CI_EVP_PKEY* key = NULL;
     int ret;
 
     (void)ret;
 
-    WOLFSSL_ENTER("wolfSSL_X509_get_pubkey");
+    CI_ENTER("cI_X509_get_pubkey");
     if (x509 != NULL) {
-        key = wolfSSL_EVP_PKEY_new_ex(x509->heap);
+        key = cI_EVP_PKEY_new_ex(x509->heap);
         if (key != NULL) {
             if (x509->pubKeyOID == RSAk) {
                 key->type = EVP_PKEY_RSA;
@@ -5491,7 +5491,7 @@ WOLFSSL_EVP_PKEY* wolfSSL_X509_get_pubkey(WOLFSSL_X509* x509)
                         x509->pubKey.length, x509->heap,
                                                        DYNAMIC_TYPE_PUBLIC_KEY);
             if (key->pkey.ptr == NULL) {
-                wolfSSL_EVP_PKEY_free(key);
+                cI_EVP_PKEY_free(key);
                 return NULL;
             }
             XMEMCPY(key->pkey.ptr, x509->pubKey.buffer, x509->pubKey.length);
@@ -5505,16 +5505,16 @@ WOLFSSL_EVP_PKEY* wolfSSL_X509_get_pubkey(WOLFSSL_X509* x509)
             #ifndef NO_RSA
             if (key->type == EVP_PKEY_RSA) {
                 key->ownRsa = 1;
-                key->rsa = wolfSSL_RSA_new();
+                key->rsa = cI_RSA_new();
                 if (key->rsa == NULL) {
-                    wolfSSL_EVP_PKEY_free(key);
+                    cI_EVP_PKEY_free(key);
                     return NULL;
                 }
 
-                if (wolfSSL_RSA_LoadDer_ex(key->rsa,
+                if (cI_RSA_LoadDer_ex(key->rsa,
                             (const unsigned char*)key->pkey.ptr, key->pkey_sz,
-                            WOLFSSL_RSA_LOAD_PUBLIC) != WOLFSSL_SUCCESS) {
-                    wolfSSL_EVP_PKEY_free(key);
+                            CI_RSA_LOAD_PUBLIC) != CI_SUCCESS) {
+                    cI_EVP_PKEY_free(key);
                     return NULL;
                 }
             }
@@ -5526,27 +5526,27 @@ WOLFSSL_EVP_PKEY* wolfSSL_X509_get_pubkey(WOLFSSL_X509* x509)
                 word32 idx = 0;
 
                 key->ownEcc = 1;
-                key->ecc = wolfSSL_EC_KEY_new();
+                key->ecc = cI_EC_KEY_new();
                 if (key->ecc == NULL || key->ecc->internal == NULL) {
-                    wolfSSL_EVP_PKEY_free(key);
+                    cI_EVP_PKEY_free(key);
                     return NULL;
                 }
 
-                /* not using wolfSSL_EC_KEY_LoadDer because public key in x509
+                /* not using cI_EC_KEY_LoadDer because public key in x509
                  * is in the format of x963 (no sequence at start of buffer) */
                 ret = wc_EccPublicKeyDecode((const unsigned char*)key->pkey.ptr,
                                             &idx, (ecc_key*)key->ecc->internal,
                                             key->pkey_sz);
                 if (ret < 0) {
-                    WOLFSSL_ERROR_VERBOSE(ret);
-                    WOLFSSL_MSG("wc_EccPublicKeyDecode failed");
-                    wolfSSL_EVP_PKEY_free(key);
+                    CI_ERROR_VERBOSE(ret);
+                    CI_MSG("wc_EccPublicKeyDecode failed");
+                    cI_EVP_PKEY_free(key);
                     return NULL;
                 }
 
-                if (SetECKeyExternal(key->ecc) != WOLFSSL_SUCCESS) {
-                    WOLFSSL_MSG("SetECKeyExternal failed");
-                    wolfSSL_EVP_PKEY_free(key);
+                if (SetECKeyExternal(key->ecc) != CI_SUCCESS) {
+                    CI_MSG("SetECKeyExternal failed");
+                    cI_EVP_PKEY_free(key);
                     return NULL;
                 }
 
@@ -5557,18 +5557,18 @@ WOLFSSL_EVP_PKEY* wolfSSL_X509_get_pubkey(WOLFSSL_X509* x509)
             #ifndef NO_DSA
             if (key->type == EVP_PKEY_DSA) {
                 key->ownDsa = 1;
-                key->dsa = wolfSSL_DSA_new();
+                key->dsa = cI_DSA_new();
                 if (key->dsa == NULL) {
-                    wolfSSL_EVP_PKEY_free(key);
+                    cI_EVP_PKEY_free(key);
                     return NULL;
                 }
 
-                if (wolfSSL_DSA_LoadDer_ex(key->dsa,
+                if (cI_DSA_LoadDer_ex(key->dsa,
                             (const unsigned char*)key->pkey.ptr, key->pkey_sz, \
-                            WOLFSSL_DSA_LOAD_PUBLIC) != WOLFSSL_SUCCESS) {
-                    wolfSSL_DSA_free(key->dsa);
+                            CI_DSA_LOAD_PUBLIC) != CI_SUCCESS) {
+                    cI_DSA_free(key->dsa);
                     key->dsa = NULL;
-                    wolfSSL_EVP_PKEY_free(key);
+                    cI_EVP_PKEY_free(key);
                     return NULL;
                 }
             }
@@ -5586,9 +5586,9 @@ WOLFSSL_EVP_PKEY* wolfSSL_X509_get_pubkey(WOLFSSL_X509* x509)
 #if defined(OPENSSL_ALL)
 /*
  * Converts a and b to DER and then does an XMEMCMP to check if they match.
- * Returns 0 when certificates match and WOLFSSL_FATAL_ERROR when they don't.
+ * Returns 0 when certificates match and CI_FATAL_ERROR when they don't.
  */
-int wolfSSL_X509_cmp(const WOLFSSL_X509 *a, const WOLFSSL_X509 *b)
+int cI_X509_cmp(const CI_X509 *a, const CI_X509 *b)
 {
         const byte* derA;
         const byte* derB;
@@ -5599,34 +5599,34 @@ int wolfSSL_X509_cmp(const WOLFSSL_X509 *a, const WOLFSSL_X509 *b)
             return BAD_FUNC_ARG;
         }
 
-        derA = wolfSSL_X509_get_der((WOLFSSL_X509*)a, &outSzA);
+        derA = cI_X509_get_der((CI_X509*)a, &outSzA);
         if (derA == NULL){
-            WOLFSSL_MSG("wolfSSL_X509_get_der - certificate A has failed");
-            return WOLFSSL_FATAL_ERROR;
+            CI_MSG("cI_X509_get_der - certificate A has failed");
+            return CI_FATAL_ERROR;
         }
-        derB = wolfSSL_X509_get_der((WOLFSSL_X509*)b, &outSzB);
+        derB = cI_X509_get_der((CI_X509*)b, &outSzB);
         if (derB == NULL){
-            WOLFSSL_MSG("wolfSSL_X509_get_der - certificate B has failed");
-            return WOLFSSL_FATAL_ERROR;
+            CI_MSG("cI_X509_get_der - certificate B has failed");
+            return CI_FATAL_ERROR;
         }
 
         if (outSzA != outSzB || XMEMCMP(derA, derB, outSzA) != 0) {
-            WOLFSSL_LEAVE("wolfSSL_X509_cmp", WOLFSSL_FATAL_ERROR);
-            return WOLFSSL_FATAL_ERROR;
+            CI_LEAVE("cI_X509_cmp", CI_FATAL_ERROR);
+            return CI_FATAL_ERROR;
         }
 
-        WOLFSSL_LEAVE("wolfSSL_X509_cmp", 0);
+        CI_LEAVE("cI_X509_cmp", 0);
 
         return 0;
     }
 #endif /* OPENSSL_ALL */
 
 #if defined(OPENSSL_EXTRA)
-    int wolfSSL_X509_ext_isSet_by_NID(WOLFSSL_X509* x509, int nid)
+    int cI_X509_ext_isSet_by_NID(CI_X509* x509, int nid)
     {
         int isSet = 0;
 
-        WOLFSSL_ENTER("wolfSSL_X509_ext_isSet_by_NID");
+        CI_ENTER("cI_X509_ext_isSet_by_NID");
 
         if (x509 != NULL) {
             switch (nid) {
@@ -5639,25 +5639,25 @@ int wolfSSL_X509_cmp(const WOLFSSL_X509 *a, const WOLFSSL_X509 *b)
                 case NID_ext_key_usage: isSet = ((x509->extKeyUsageSrc) ? 1 : 0);
                     break;
                 case NID_info_access: isSet = x509->authInfoSet; break;
-                #if defined(WOLFSSL_SEP) || defined(WOLFSSL_QT)
+                #if defined(CI_SEP) || defined(CI_QT)
                     case NID_certificate_policies: isSet = x509->certPolicySet; break;
-                #endif /* WOLFSSL_SEP || WOLFSSL_QT */
+                #endif /* CI_SEP || CI_QT */
                 default:
-                    WOLFSSL_MSG("NID not in table");
+                    CI_MSG("NID not in table");
             }
         }
 
-        WOLFSSL_LEAVE("wolfSSL_X509_ext_isSet_by_NID", isSet);
+        CI_LEAVE("cI_X509_ext_isSet_by_NID", isSet);
 
         return isSet;
     }
 
 
-    int wolfSSL_X509_ext_get_critical_by_NID(WOLFSSL_X509* x509, int nid)
+    int cI_X509_ext_get_critical_by_NID(CI_X509* x509, int nid)
     {
         int crit = 0;
 
-        WOLFSSL_ENTER("wolfSSL_X509_ext_get_critical_by_NID");
+        CI_ENTER("cI_X509_ext_get_critical_by_NID");
 
         if (x509 != NULL) {
             switch (nid) {
@@ -5668,70 +5668,70 @@ int wolfSSL_X509_cmp(const WOLFSSL_X509 *a, const WOLFSSL_X509 *b)
                 case NID_key_usage: crit = x509->keyUsageCrit; break;
                 case NID_crl_distribution_points: crit= x509->CRLdistCrit; break;
                 case NID_ext_key_usage: crit= x509->extKeyUsageCrit; break;
-                #if defined(WOLFSSL_SEP) || defined(WOLFSSL_QT)
+                #if defined(CI_SEP) || defined(CI_QT)
                     case NID_certificate_policies: crit = x509->certPolicyCrit; break;
-                #endif /* WOLFSSL_SEP || WOLFSSL_QT */
+                #endif /* CI_SEP || CI_QT */
             }
         }
 
-        WOLFSSL_LEAVE("wolfSSL_X509_ext_get_critical_by_NID", crit);
+        CI_LEAVE("cI_X509_ext_get_critical_by_NID", crit);
 
         return crit;
     }
 
 
-    int wolfSSL_X509_get_isSet_pathLength(WOLFSSL_X509* x509)
+    int cI_X509_get_isSet_pathLength(CI_X509* x509)
     {
         int isSet = 0;
 
-        WOLFSSL_ENTER("wolfSSL_X509_get_isSet_pathLength");
+        CI_ENTER("cI_X509_get_isSet_pathLength");
 
         if (x509 != NULL)
             isSet = x509->basicConstPlSet;
 
-        WOLFSSL_LEAVE("wolfSSL_X509_get_isSet_pathLength", isSet);
+        CI_LEAVE("cI_X509_get_isSet_pathLength", isSet);
 
         return isSet;
     }
 
 
-    word32 wolfSSL_X509_get_pathLength(WOLFSSL_X509* x509)
+    word32 cI_X509_get_pathLength(CI_X509* x509)
     {
         word32 pathLength = 0;
 
-        WOLFSSL_ENTER("wolfSSL_X509_get_pathLength");
+        CI_ENTER("cI_X509_get_pathLength");
 
         if (x509 != NULL)
             pathLength = x509->pathLength;
 
-        WOLFSSL_LEAVE("wolfSSL_X509_get_pathLength", pathLength);
+        CI_LEAVE("cI_X509_get_pathLength", pathLength);
 
         return pathLength;
     }
 
 
-    unsigned int wolfSSL_X509_get_keyUsage(WOLFSSL_X509* x509)
+    unsigned int cI_X509_get_keyUsage(CI_X509* x509)
     {
         word16 usage = 0;
 
-        WOLFSSL_ENTER("wolfSSL_X509_get_keyUsage");
+        CI_ENTER("cI_X509_get_keyUsage");
 
         if (x509 != NULL)
             usage = x509->keyUsage;
 
-        WOLFSSL_LEAVE("wolfSSL_X509_get_keyUsage", usage);
+        CI_LEAVE("cI_X509_get_keyUsage", usage);
 
         return usage;
     }
 
 
-    byte* wolfSSL_X509_get_authorityKeyID(WOLFSSL_X509* x509,
+    byte* cI_X509_get_authorityKeyID(CI_X509* x509,
                                           byte* dst, int* dstLen)
     {
         byte *id = NULL;
         int copySz = 0;
 
-        WOLFSSL_ENTER("wolfSSL_X509_get_authorityKeyID");
+        CI_ENTER("cI_X509_get_authorityKeyID");
 
         if (x509 != NULL) {
             if (x509->authKeyIdSet) {
@@ -5747,18 +5747,18 @@ int wolfSSL_X509_cmp(const WOLFSSL_X509 *a, const WOLFSSL_X509 *b)
             }
         }
 
-        WOLFSSL_LEAVE("wolfSSL_X509_get_authorityKeyID", copySz);
+        CI_LEAVE("cI_X509_get_authorityKeyID", copySz);
 
         return id;
     }
 
-    byte* wolfSSL_X509_get_subjectKeyID(WOLFSSL_X509* x509,
+    byte* cI_X509_get_subjectKeyID(CI_X509* x509,
                                         byte* dst, int* dstLen)
     {
         byte *id = NULL;
         int copySz = 0;
 
-        WOLFSSL_ENTER("wolfSSL_X509_get_subjectKeyID");
+        CI_ENTER("cI_X509_get_subjectKeyID");
 
         if (x509 != NULL) {
             if (x509->subjKeyIdSet) {
@@ -5774,24 +5774,24 @@ int wolfSSL_X509_cmp(const WOLFSSL_X509 *a, const WOLFSSL_X509 *b)
             }
         }
 
-        WOLFSSL_LEAVE("wolfSSL_X509_get_subjectKeyID", copySz);
+        CI_LEAVE("cI_X509_get_subjectKeyID", copySz);
 
         return id;
     }
 #endif /* OPENSSL_EXTRA */
 
-#if defined(OPENSSL_EXTRA) || defined(WOLFSSL_WPAS_SMALL) || \
+#if defined(OPENSSL_EXTRA) || defined(CI_WPAS_SMALL) || \
     defined(OPENSSL_EXTRA_X509_SMALL)
 
     /* Looks up the index of the first entry encountered with matching NID
      * The search starts from index 'pos'
      * returns a negative value on failure and positive index value on success*/
-    int wolfSSL_X509_NAME_get_index_by_NID(WOLFSSL_X509_NAME* name,
+    int cI_X509_NAME_get_index_by_NID(CI_X509_NAME* name,
                                           int nid, int pos)
     {
         int value = nid, i;
 
-        WOLFSSL_ENTER("wolfSSL_X509_NAME_get_index_by_NID");
+        CI_ENTER("cI_X509_NAME_get_index_by_NID");
 
         if (name == NULL) {
             return BAD_FUNC_ARG;
@@ -5807,21 +5807,21 @@ int wolfSSL_X509_cmp(const WOLFSSL_X509 *a, const WOLFSSL_X509 *b)
                 return i;
             }
         }
-        return WOLFSSL_FATAL_ERROR;
+        return CI_FATAL_ERROR;
     }
 
 
-    WOLFSSL_ASN1_STRING*  wolfSSL_X509_NAME_ENTRY_get_data(
-                                                    WOLFSSL_X509_NAME_ENTRY* in)
+    CI_ASN1_STRING*  cI_X509_NAME_ENTRY_get_data(
+                                                    CI_X509_NAME_ENTRY* in)
     {
-        WOLFSSL_ENTER("wolfSSL_X509_NAME_ENTRY_get_data");
+        CI_ENTER("cI_X509_NAME_ENTRY_get_data");
         if (in == NULL)
             return NULL;
 
         return in->value;
     }
 
-#endif /* OPENSSL_EXTRA || WOLFSSL_WPAS_SMALL */
+#endif /* OPENSSL_EXTRA || CI_WPAS_SMALL */
 
 #ifdef OPENSSL_EXTRA
 #ifndef NO_BIO
@@ -5830,38 +5830,38 @@ int wolfSSL_X509_cmp(const WOLFSSL_X509 *a, const WOLFSSL_X509 *b)
     #define MAX_WIDTH 80
 #endif
 
-static int X509PrintSubjAltName(WOLFSSL_BIO* bio, WOLFSSL_X509* x509,
+static int X509PrintSubjAltName(CI_BIO* bio, CI_X509* x509,
         int indent)
 {
-    int ret = WOLFSSL_SUCCESS;
+    int ret = CI_SUCCESS;
     DNS_entry* entry;
 
     if (bio == NULL || x509 == NULL) {
-        ret = WOLFSSL_FAILURE;
+        ret = CI_FAILURE;
     }
 
-    if (ret == WOLFSSL_SUCCESS && x509->subjAltNameSet &&
+    if (ret == CI_SUCCESS && x509->subjAltNameSet &&
             x509->altNames != NULL) {
         char scratch[MAX_WIDTH];
         int len;
 
         len = XSNPRINTF(scratch, MAX_WIDTH, "%*s", indent, "");
         if (len >= MAX_WIDTH)
-            ret = WOLFSSL_FAILURE;
-        if (ret == WOLFSSL_SUCCESS) {
-            if (wolfSSL_BIO_write(bio, scratch, (int)XSTRLEN(scratch)) <= 0) {
-                ret = WOLFSSL_FAILURE;
+            ret = CI_FAILURE;
+        if (ret == CI_SUCCESS) {
+            if (cI_BIO_write(bio, scratch, (int)XSTRLEN(scratch)) <= 0) {
+                ret = CI_FAILURE;
             }
         }
-        if (ret == WOLFSSL_SUCCESS) {
+        if (ret == CI_SUCCESS) {
             int nameCount = 0;
 
             entry = x509->altNames;
             while (entry != NULL) {
                 ++nameCount;
                 if (nameCount > 1) {
-                    if (wolfSSL_BIO_write(bio, ", ", 2) <= 0) {
-                        ret = WOLFSSL_FAILURE;
+                    if (cI_BIO_write(bio, ", ", 2) <= 0) {
+                        ret = CI_FAILURE;
                         break;
                     }
                 }
@@ -5869,25 +5869,25 @@ static int X509PrintSubjAltName(WOLFSSL_BIO* bio, WOLFSSL_X509* x509,
                 if (entry->type == ASN_DNS_TYPE) {
                     len = XSNPRINTF(scratch, MAX_WIDTH, "DNS:%s", entry->name);
                     if (len >= MAX_WIDTH) {
-                        ret = WOLFSSL_FAILURE;
+                        ret = CI_FAILURE;
                         break;
                     }
                 }
-            #if defined(OPENSSL_ALL) || defined(WOLFSSL_IP_ALT_NAME)
+            #if defined(OPENSSL_ALL) || defined(CI_IP_ALT_NAME)
                 else if (entry->type == ASN_IP_TYPE) {
                     len = XSNPRINTF(scratch, MAX_WIDTH, "IP Address:%s",
                             entry->ipString);
                     if (len >= MAX_WIDTH) {
-                        ret = WOLFSSL_FAILURE;
+                        ret = CI_FAILURE;
                         break;
                     }
                 }
-            #endif /* OPENSSL_ALL || WOLFSSL_IP_ALT_NAME */
+            #endif /* OPENSSL_ALL || CI_IP_ALT_NAME */
                 else if (entry->type == ASN_RFC822_TYPE) {
                     len = XSNPRINTF(scratch, MAX_WIDTH, "email:%s",
                             entry->name);
                     if (len >= MAX_WIDTH) {
-                        ret = WOLFSSL_FAILURE;
+                        ret = CI_FAILURE;
                         break;
                     }
                 }
@@ -5896,7 +5896,7 @@ static int X509PrintSubjAltName(WOLFSSL_BIO* bio, WOLFSSL_X509* x509,
                     len = XSNPRINTF(scratch, MAX_WIDTH,
                         "DirName:<print out not supported yet>");
                     if (len >= MAX_WIDTH) {
-                        ret = WOLFSSL_FAILURE;
+                        ret = CI_FAILURE;
                         break;
                     }
                 }
@@ -5904,7 +5904,7 @@ static int X509PrintSubjAltName(WOLFSSL_BIO* bio, WOLFSSL_X509* x509,
                     len = XSNPRINTF(scratch, MAX_WIDTH, "URI:%s",
                         entry->name);
                      if (len >= MAX_WIDTH) {
-                        ret = WOLFSSL_FAILURE;
+                        ret = CI_FAILURE;
                         break;
                     }
                 }
@@ -5913,7 +5913,7 @@ static int X509PrintSubjAltName(WOLFSSL_BIO* bio, WOLFSSL_X509* x509,
                     len = XSNPRINTF(scratch, MAX_WIDTH, "Registered ID:%s",
                         entry->ridString);
                     if (len >= MAX_WIDTH) {
-                        ret = WOLFSSL_FAILURE;
+                        ret = CI_FAILURE;
                         break;
                     }
                 }
@@ -5922,19 +5922,19 @@ static int X509PrintSubjAltName(WOLFSSL_BIO* bio, WOLFSSL_X509* x509,
                     len = XSNPRINTF(scratch, MAX_WIDTH,
                         "othername <unsupported>");
                     if (len >= MAX_WIDTH) {
-                        ret = WOLFSSL_FAILURE;
+                        ret = CI_FAILURE;
                         break;
                     }
                 }
                 else {
-                    WOLFSSL_MSG("Bad alt name type.");
-                    ret = WOLFSSL_FAILURE;
+                    CI_MSG("Bad alt name type.");
+                    ret = CI_FAILURE;
                     break;
                 }
 
-                if (wolfSSL_BIO_write(bio, scratch, (int)XSTRLEN(scratch))
+                if (cI_BIO_write(bio, scratch, (int)XSTRLEN(scratch))
                         <= 0) {
-                    ret = WOLFSSL_FAILURE;
+                    ret = CI_FAILURE;
                     break;
                 }
 
@@ -5942,8 +5942,8 @@ static int X509PrintSubjAltName(WOLFSSL_BIO* bio, WOLFSSL_X509* x509,
             }
         }
 
-        if (ret == WOLFSSL_SUCCESS && wolfSSL_BIO_write(bio, "\n", 1) <= 0) {
-            ret = WOLFSSL_FAILURE;
+        if (ret == CI_SUCCESS && cI_BIO_write(bio, "\n", 1) <= 0) {
+            ret = CI_FAILURE;
         }
     }
 
@@ -5951,9 +5951,9 @@ static int X509PrintSubjAltName(WOLFSSL_BIO* bio, WOLFSSL_X509* x509,
 }
 
 #ifdef XSNPRINTF
-static int X509PrintKeyUsage(WOLFSSL_BIO* bio, WOLFSSL_X509* x509, int indent)
+static int X509PrintKeyUsage(CI_BIO* bio, CI_X509* x509, int indent)
 {
-    int ret = WOLFSSL_SUCCESS;
+    int ret = CI_SUCCESS;
     const int usages[] = {
         KEYUSE_DIGITAL_SIG,
         KEYUSE_CONTENT_COMMIT,
@@ -5978,10 +5978,10 @@ static int X509PrintKeyUsage(WOLFSSL_BIO* bio, WOLFSSL_X509* x509, int indent)
     };
 
     if (bio == NULL || x509 == NULL) {
-        ret = WOLFSSL_FAILURE;
+        ret = CI_FAILURE;
     }
 
-    if (ret == WOLFSSL_SUCCESS && x509->keyUsageSet && x509->keyUsage != 0) {
+    if (ret == CI_SUCCESS && x509->keyUsageSet && x509->keyUsage != 0) {
         char scratch[MAX_WIDTH];
         int len;
         word32 i = 0;
@@ -5989,39 +5989,39 @@ static int X509PrintKeyUsage(WOLFSSL_BIO* bio, WOLFSSL_X509* x509, int indent)
 
         len = XSNPRINTF(scratch, MAX_WIDTH, "%*s", indent, "");
         if (len >= MAX_WIDTH)
-            ret = WOLFSSL_FAILURE;
-        if (ret == WOLFSSL_SUCCESS) {
-            if (wolfSSL_BIO_write(bio, scratch, (int)XSTRLEN(scratch)) <= 0) {
-                ret = WOLFSSL_FAILURE;
+            ret = CI_FAILURE;
+        if (ret == CI_SUCCESS) {
+            if (cI_BIO_write(bio, scratch, (int)XSTRLEN(scratch)) <= 0) {
+                ret = CI_FAILURE;
             }
         }
-        for (; ret == WOLFSSL_SUCCESS && i < sizeof(usages) / sizeof(usages[i]);
+        for (; ret == CI_SUCCESS && i < sizeof(usages) / sizeof(usages[i]);
              i++) {
             if (x509->keyUsage & usages[i]) {
                 ++usageCount;
-                if (usageCount > 1 && wolfSSL_BIO_write(bio, ", ", 2) <= 0) {
-                    ret = WOLFSSL_FAILURE;
+                if (usageCount > 1 && cI_BIO_write(bio, ", ", 2) <= 0) {
+                    ret = CI_FAILURE;
                     break;
                 }
-                if (wolfSSL_BIO_write(bio, usageStrs[i],
+                if (cI_BIO_write(bio, usageStrs[i],
                                       (int)XSTRLEN(usageStrs[i])) <= 0) {
-                    ret = WOLFSSL_FAILURE;
+                    ret = CI_FAILURE;
                     break;
                 }
             }
         }
-        if (ret == WOLFSSL_SUCCESS && wolfSSL_BIO_write(bio, "\n", 1) <= 0) {
-            ret = WOLFSSL_FAILURE;
+        if (ret == CI_SUCCESS && cI_BIO_write(bio, "\n", 1) <= 0) {
+            ret = CI_FAILURE;
         }
     }
 
     return ret;
 }
 
-static int X509PrintExtendedKeyUsage(WOLFSSL_BIO* bio, WOLFSSL_X509* x509,
+static int X509PrintExtendedKeyUsage(CI_BIO* bio, CI_X509* x509,
         int indent)
 {
-    int ret = WOLFSSL_SUCCESS;
+    int ret = CI_SUCCESS;
     const int usages[] = {
         EXTKEYUSE_OCSP_SIGN,
         EXTKEYUSE_TIMESTAMP,
@@ -6040,10 +6040,10 @@ static int X509PrintExtendedKeyUsage(WOLFSSL_BIO* bio, WOLFSSL_X509* x509,
     };
 
     if (bio == NULL || x509 == NULL) {
-        ret = WOLFSSL_FAILURE;
+        ret = CI_FAILURE;
     }
 
-    if (ret == WOLFSSL_SUCCESS && x509->extKeyUsageCount > 0
+    if (ret == CI_SUCCESS && x509->extKeyUsageCount > 0
             && x509->extKeyUsage != 0) {
         char scratch[MAX_WIDTH];
         int len;
@@ -6052,29 +6052,29 @@ static int X509PrintExtendedKeyUsage(WOLFSSL_BIO* bio, WOLFSSL_X509* x509,
 
         len = XSNPRINTF(scratch, MAX_WIDTH, "%*s", indent, "");
         if (len >= MAX_WIDTH)
-            ret = WOLFSSL_FAILURE;
-        if (ret == WOLFSSL_SUCCESS) {
-            if (wolfSSL_BIO_write(bio, scratch, (int)XSTRLEN(scratch)) <= 0) {
-                ret = WOLFSSL_FAILURE;
+            ret = CI_FAILURE;
+        if (ret == CI_SUCCESS) {
+            if (cI_BIO_write(bio, scratch, (int)XSTRLEN(scratch)) <= 0) {
+                ret = CI_FAILURE;
             }
         }
-        for (; ret == WOLFSSL_SUCCESS && i < sizeof(usages) / sizeof(usages[i]);
+        for (; ret == CI_SUCCESS && i < sizeof(usages) / sizeof(usages[i]);
              i++) {
             if (x509->extKeyUsage & usages[i]) {
                 ++usageCount;
-                if (usageCount > 1 && wolfSSL_BIO_write(bio, ", ", 2) <= 0) {
-                    ret = WOLFSSL_FAILURE;
+                if (usageCount > 1 && cI_BIO_write(bio, ", ", 2) <= 0) {
+                    ret = CI_FAILURE;
                     break;
                 }
-                if (wolfSSL_BIO_write(bio, usageStrs[i],
+                if (cI_BIO_write(bio, usageStrs[i],
                                       (int)XSTRLEN(usageStrs[i])) <= 0) {
-                    ret = WOLFSSL_FAILURE;
+                    ret = CI_FAILURE;
                     break;
                 }
             }
         }
-        if (ret == WOLFSSL_SUCCESS && wolfSSL_BIO_write(bio, "\n", 1) <= 0) {
-            ret = WOLFSSL_FAILURE;
+        if (ret == CI_SUCCESS && cI_BIO_write(bio, "\n", 1) <= 0) {
+            ret = CI_FAILURE;
         }
     }
 
@@ -6083,9 +6083,9 @@ static int X509PrintExtendedKeyUsage(WOLFSSL_BIO* bio, WOLFSSL_X509* x509,
 
 
 /* print serial number out
- * return WOLFSSL_SUCCESS on success
+ * return CI_SUCCESS on success
  */
-static int X509PrintSerial_ex(WOLFSSL_BIO* bio, byte* serial, int sz,
+static int X509PrintSerial_ex(CI_BIO* bio, byte* serial, int sz,
         int delimiter, int indent)
 {
     char scratch[MAX_WIDTH];
@@ -6094,11 +6094,11 @@ static int X509PrintSerial_ex(WOLFSSL_BIO* bio, byte* serial, int sz,
 
     if ((scratchLen = XSNPRINTF(scratch, MAX_WIDTH, "%*sSerial Number:",
                                  indent, "")) >= MAX_WIDTH) {
-        WOLFSSL_MSG("buffer overrun");
-        return WOLFSSL_FAILURE;
+        CI_MSG("buffer overrun");
+        return CI_FAILURE;
     }
-    if (wolfSSL_BIO_write(bio, scratch, scratchLen) <= 0) {
-        return WOLFSSL_FAILURE;
+    if (cI_BIO_write(bio, scratch, scratchLen) <= 0) {
+        return CI_FAILURE;
     }
 
     if (sz > (int)sizeof(byte)) {
@@ -6108,8 +6108,8 @@ static int X509PrintSerial_ex(WOLFSSL_BIO* bio, byte* serial, int sz,
         if ((scratchLen = XSNPRINTF(
                  scratch, MAX_WIDTH, "\n%*s", indent + 4, ""))
                 >= MAX_WIDTH) {
-            WOLFSSL_MSG("buffer overrun");
-            return WOLFSSL_FAILURE;
+            CI_MSG("buffer overrun");
+            return CI_FAILURE;
         }
         for (i = 0; i < sz; i++) {
             int valLen;
@@ -6120,13 +6120,13 @@ static int X509PrintSerial_ex(WOLFSSL_BIO* bio, byte* serial, int sz,
                      (delimiter ? ":" : "") : "\n"))
                 >= scratchSz - scratchLen)
             {
-                WOLFSSL_MSG("buffer overrun");
-                return WOLFSSL_FAILURE;
+                CI_MSG("buffer overrun");
+                return CI_FAILURE;
             }
             scratchLen += valLen;
         }
-        if (wolfSSL_BIO_write(bio, scratch, scratchLen) <= 0) {
-            return WOLFSSL_FAILURE;
+        if (cI_BIO_write(bio, scratch, scratchLen) <= 0) {
+            return CI_FAILURE;
         }
     }
 
@@ -6136,50 +6136,50 @@ static int X509PrintSerial_ex(WOLFSSL_BIO* bio, byte* serial, int sz,
                  scratch, MAX_WIDTH, " %d (0x%x)\n", serial[0], serial[0]))
             >= MAX_WIDTH)
         {
-            WOLFSSL_MSG("buffer overrun");
-            return WOLFSSL_FAILURE;
+            CI_MSG("buffer overrun");
+            return CI_FAILURE;
         }
-        if (wolfSSL_BIO_write(bio, scratch, scratchLen) <= 0) {
-            return WOLFSSL_FAILURE;
+        if (cI_BIO_write(bio, scratch, scratchLen) <= 0) {
+            return CI_FAILURE;
         }
     }
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
-static int X509PrintSerial(WOLFSSL_BIO* bio, WOLFSSL_X509* x509, int indent)
+static int X509PrintSerial(CI_BIO* bio, CI_X509* x509, int indent)
 {
     unsigned char serial[32];
     int  sz = sizeof(serial);
 
     XMEMSET(serial, 0, sz);
-    if (wolfSSL_X509_get_serial_number(x509, serial, &sz) == WOLFSSL_SUCCESS) {
+    if (cI_X509_get_serial_number(x509, serial, &sz) == CI_SUCCESS) {
         X509PrintSerial_ex(bio, serial, sz, 1, indent);
     }
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 /* iterate through certificate extensions printing them out in human readable
  * form
- * return WOLFSSL_SUCCESS on success
+ * return CI_SUCCESS on success
  */
-static int X509PrintExtensions(WOLFSSL_BIO* bio, WOLFSSL_X509* x509, int indent)
+static int X509PrintExtensions(CI_BIO* bio, CI_X509* x509, int indent)
 {
-    int  ret = WOLFSSL_SUCCESS;
+    int  ret = CI_SUCCESS;
     char scratch[MAX_WIDTH];
     const int scratchSz = sizeof(scratch);
     int scratchLen;
     int  count, i;
     char* buf = NULL;
 
-    count = wolfSSL_X509_get_ext_count(x509);
+    count = cI_X509_get_ext_count(x509);
     if (count <= 0)
-        return WOLFSSL_SUCCESS;
+        return CI_SUCCESS;
 
-#ifdef WOLFSSL_CERT_REQ
+#ifdef CI_CERT_REQ
     if (x509->isCSR) {
         if ((scratchLen = XSNPRINTF(scratch, MAX_WIDTH, "%*s%s\n", indent, "",
                       "Requested extensions:")) >= MAX_WIDTH) {
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
         }
     }
     else
@@ -6187,58 +6187,58 @@ static int X509PrintExtensions(WOLFSSL_BIO* bio, WOLFSSL_X509* x509, int indent)
     {
         if ((scratchLen = XSNPRINTF(scratch, MAX_WIDTH, "%*s%s\n", indent, "",
                                      "X509v3 extensions:")) >= MAX_WIDTH) {
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
         }
     }
-    if (wolfSSL_BIO_write(bio, scratch, scratchLen) <= 0) {
-        return WOLFSSL_FAILURE;
+    if (cI_BIO_write(bio, scratch, scratchLen) <= 0) {
+        return CI_FAILURE;
     }
 
     buf = (char*)XMALLOC(MAX_WIDTH-4-indent, x509->heap,
                          DYNAMIC_TYPE_TMP_BUFFER);
     if (buf == NULL) {
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
 
-    for (i = 0; (i < count) && (ret != WOLFSSL_FAILURE); i++) {
-        WOLFSSL_X509_EXTENSION* ext;
+    for (i = 0; (i < count) && (ret != CI_FAILURE); i++) {
+        CI_X509_EXTENSION* ext;
 
-        ext = wolfSSL_X509_get_ext(x509, i);
+        ext = cI_X509_get_ext(x509, i);
         if (ext != NULL) {
-            WOLFSSL_ASN1_OBJECT* obj;
+            CI_ASN1_OBJECT* obj;
             int nid;
             char val[6];
             int valLen;
             word32 j;
 
-            obj = wolfSSL_X509_EXTENSION_get_object(ext);
+            obj = cI_X509_EXTENSION_get_object(ext);
             if (obj == NULL) {
-                ret = WOLFSSL_FAILURE;
+                ret = CI_FAILURE;
                 break;
             }
-            if (wolfSSL_OBJ_obj2txt(buf, MAX_WIDTH, obj, 0)
-                == WOLFSSL_FAILURE)
+            if (cI_OBJ_obj2txt(buf, MAX_WIDTH, obj, 0)
+                == CI_FAILURE)
             {
-                ret = WOLFSSL_FAILURE;
+                ret = CI_FAILURE;
                 break;
             }
             if ((scratchLen = XSNPRINTF(
                      scratch, MAX_WIDTH, "%*s%s%s\n", indent + 4, "",
                      buf,
-                     (wolfSSL_X509_EXTENSION_get_critical(ext)
+                     (cI_X509_EXTENSION_get_critical(ext)
                       ? ": critical"
                       : ": ")))
                 >= MAX_WIDTH)
             {
-                ret = WOLFSSL_FAILURE;
+                ret = CI_FAILURE;
                 break;
             }
 
-            if (wolfSSL_BIO_write(bio, scratch, scratchLen) <= 0) {
-                ret = WOLFSSL_FAILURE;
+            if (cI_BIO_write(bio, scratch, scratchLen) <= 0) {
+                ret = CI_FAILURE;
                 break;
             }
-            nid = wolfSSL_OBJ_obj2nid(obj);
+            nid = cI_OBJ_obj2nid(obj);
             switch (nid) {
             case NID_subject_alt_name:
                 ret = X509PrintSubjAltName(bio, x509, indent + 8);
@@ -6248,7 +6248,7 @@ static int X509PrintExtensions(WOLFSSL_BIO* bio, WOLFSSL_X509* x509, int indent)
                 if (!x509->subjKeyIdSet || x509->subjKeyId == NULL ||
                     x509->subjKeyIdSz == 0)
                 {
-                    ret = WOLFSSL_FAILURE;
+                    ret = CI_FAILURE;
                     break;
                 }
 
@@ -6256,7 +6256,7 @@ static int X509PrintExtensions(WOLFSSL_BIO* bio, WOLFSSL_X509* x509, int indent)
                          scratch, scratchSz,
                          "%*s", indent + 8, "")) >= scratchSz)
                 {
-                    ret = WOLFSSL_FAILURE;
+                    ret = CI_FAILURE;
                     break;
                 }
                 for (j = 0; j < x509->subjKeyIdSz; j++) {
@@ -6266,13 +6266,13 @@ static int X509PrintExtensions(WOLFSSL_BIO* bio, WOLFSSL_X509* x509, int indent)
                              (j < x509->subjKeyIdSz - 1) ? ":" : "\n"))
                         >= (int)sizeof(val))
                     {
-                        ret = WOLFSSL_FAILURE;
+                        ret = CI_FAILURE;
                         break;
                     }
                     if (scratchLen + valLen >= scratchSz) {
-                        if (wolfSSL_BIO_write(bio, scratch,
+                        if (cI_BIO_write(bio, scratch,
                                               scratchLen) <= 0) {
-                            ret = WOLFSSL_FAILURE;
+                            ret = CI_FAILURE;
                             break;
                         }
                         scratchLen = 0;
@@ -6280,11 +6280,11 @@ static int X509PrintExtensions(WOLFSSL_BIO* bio, WOLFSSL_X509* x509, int indent)
                     XMEMCPY(scratch + scratchLen, val, valLen);
                     scratchLen += valLen;
                 }
-                if (ret == WOLFSSL_FAILURE)
+                if (ret == CI_FAILURE)
                     break;
-                if (wolfSSL_BIO_write(bio, scratch,
+                if (cI_BIO_write(bio, scratch,
                                       scratchLen) <= 0) {
-                    ret = WOLFSSL_FAILURE;
+                    ret = CI_FAILURE;
                     break;
                 }
                 break;
@@ -6292,7 +6292,7 @@ static int X509PrintExtensions(WOLFSSL_BIO* bio, WOLFSSL_X509* x509, int indent)
             case NID_authority_key_identifier:
                 if (!x509->authKeyIdSet || x509->authKeyId == NULL ||
                     x509->authKeyIdSz == 0) {
-                    ret = WOLFSSL_FAILURE;
+                    ret = CI_FAILURE;
                     break;
                 }
 
@@ -6300,7 +6300,7 @@ static int X509PrintExtensions(WOLFSSL_BIO* bio, WOLFSSL_X509* x509, int indent)
                          scratch, scratchSz, "%*s%s",
                          indent + 8, "", "keyid:")) >= scratchSz)
                 {
-                    ret = WOLFSSL_FAILURE;
+                    ret = CI_FAILURE;
                     break;
                 }
                 for (j = 0; j < x509->authKeyIdSz; j++) {
@@ -6310,37 +6310,37 @@ static int X509PrintExtensions(WOLFSSL_BIO* bio, WOLFSSL_X509* x509, int indent)
                              (j < x509->authKeyIdSz - 1) ? ":" : "\n\n"))
                         >= (int)sizeof(val))
                     {
-                        ret = WOLFSSL_FAILURE;
+                        ret = CI_FAILURE;
                         break;
                     }
                     if (scratchLen >= scratchSz - valLen) {
-                        if (wolfSSL_BIO_write(bio, scratch,
+                        if (cI_BIO_write(bio, scratch,
                                               scratchLen) <= 0)
                         {
-                            ret = WOLFSSL_FAILURE;
+                            ret = CI_FAILURE;
                             break;
                         }
                         scratchLen = 0;
                     }
                     if (scratchLen + valLen >= scratchSz) {
-                        ret = WOLFSSL_FAILURE;
+                        ret = CI_FAILURE;
                         break;
                     }
                     XMEMCPY(scratch + scratchLen, val, valLen);
                     scratchLen += valLen;
                 }
-                if (ret == WOLFSSL_FAILURE)
+                if (ret == CI_FAILURE)
                     break;
-                if (wolfSSL_BIO_write(bio, scratch,
+                if (cI_BIO_write(bio, scratch,
                                       scratchLen) <= 0) {
-                    ret = WOLFSSL_FAILURE;
+                    ret = CI_FAILURE;
                     break;
                 }
                 break;
 
             case NID_basic_constraints:
                 if (!x509->basicConstSet) {
-                    ret = WOLFSSL_FAILURE;
+                    ret = CI_FAILURE;
                     break;
                 }
                 if ((scratchLen = XSNPRINTF(
@@ -6349,12 +6349,12 @@ static int X509PrintExtensions(WOLFSSL_BIO* bio, WOLFSSL_X509* x509, int indent)
                          indent + 8, "", (x509->isCa)? "TRUE": "FALSE"))
                     >= scratchSz)
                 {
-                    ret = WOLFSSL_FAILURE;
+                    ret = CI_FAILURE;
                     break;
                 }
-                if (wolfSSL_BIO_write(bio, scratch,
+                if (cI_BIO_write(bio, scratch,
                                       scratchLen) <= 0) {
-                    ret = WOLFSSL_FAILURE;
+                    ret = CI_FAILURE;
                     break;
                 }
                 break;
@@ -6374,12 +6374,12 @@ static int X509PrintExtensions(WOLFSSL_BIO* bio, WOLFSSL_X509* x509, int indent)
                          "%*sNID %d print not yet supported\n",
                          indent + 8, "", nid)) >= MAX_WIDTH)
                 {
-                    ret = WOLFSSL_FAILURE;
+                    ret = CI_FAILURE;
                     break;
                 }
 
-                if (wolfSSL_BIO_write(bio, scratch, scratchLen) <= 0) {
-                    ret = WOLFSSL_FAILURE;
+                if (cI_BIO_write(bio, scratch, scratchLen) <= 0) {
+                    ret = CI_FAILURE;
                     break;
                 }
             }
@@ -6395,76 +6395,76 @@ static int X509PrintExtensions(WOLFSSL_BIO* bio, WOLFSSL_X509* x509, int indent)
 
 
 /* print out the signature in human readable format for use with
- * wolfSSL_X509_print()
- * return WOLFSSL_SUCCESS on success
+ * cI_X509_print()
+ * return CI_SUCCESS on success
  */
-static int X509PrintSignature_ex(WOLFSSL_BIO* bio, byte* sig,
+static int X509PrintSignature_ex(CI_BIO* bio, byte* sig,
         int sigSz, int sigNid, int algOnly, int indent)
 {
     char scratch[MAX_WIDTH];
     int scratchLen;
-    WOLFSSL_ASN1_OBJECT* obj = NULL;
-    int ret = WOLFSSL_SUCCESS;
+    CI_ASN1_OBJECT* obj = NULL;
+    int ret = CI_SUCCESS;
     char tmp[100];
     int tmpLen = 0;
 
     if (sigSz <= 0) {
-        return WOLFSSL_SUCCESS;
+        return CI_SUCCESS;
     }
 
     if ((scratchLen = XSNPRINTF(scratch, MAX_WIDTH, "%*s%s", indent, "",
                                 "Signature Algorithm: ")) >= MAX_WIDTH) {
-        ret = WOLFSSL_FAILURE;
+        ret = CI_FAILURE;
     }
 
-    if (ret == WOLFSSL_SUCCESS) {
-        if (wolfSSL_BIO_write(bio, scratch, scratchLen) <= 0)
-            ret = WOLFSSL_FAILURE;
+    if (ret == CI_SUCCESS) {
+        if (cI_BIO_write(bio, scratch, scratchLen) <= 0)
+            ret = CI_FAILURE;
     }
 
-    if (ret == WOLFSSL_SUCCESS) {
-        obj = wolfSSL_OBJ_nid2obj(sigNid);
+    if (ret == CI_SUCCESS) {
+        obj = cI_OBJ_nid2obj(sigNid);
         if (obj == NULL)
-            ret = WOLFSSL_FAILURE;
+            ret = CI_FAILURE;
     }
-    if (ret == WOLFSSL_SUCCESS) {
-        if (wolfSSL_OBJ_obj2txt(scratch, MAX_WIDTH, obj, 0)
-            == WOLFSSL_FAILURE)
+    if (ret == CI_SUCCESS) {
+        if (cI_OBJ_obj2txt(scratch, MAX_WIDTH, obj, 0)
+            == CI_FAILURE)
         {
-            ret = WOLFSSL_FAILURE;
+            ret = CI_FAILURE;
         }
     }
 
-    if (ret == WOLFSSL_SUCCESS) {
+    if (ret == CI_SUCCESS) {
         if ((tmpLen = XSNPRINTF(tmp, sizeof(tmp),"%s\n", scratch))
             >= (int)sizeof(tmp))
         {
-            ret = WOLFSSL_FAILURE;
+            ret = CI_FAILURE;
         }
     }
-    if (ret == WOLFSSL_SUCCESS) {
-        if (wolfSSL_BIO_write(bio, tmp, tmpLen) <= 0)
-            ret = WOLFSSL_FAILURE;
+    if (ret == CI_SUCCESS) {
+        if (cI_BIO_write(bio, tmp, tmpLen) <= 0)
+            ret = CI_FAILURE;
     }
 
     /* Leave function if the desired content to print
      * is only the signature algorithm */
     if (algOnly) {
         if (obj != NULL)
-            wolfSSL_ASN1_OBJECT_free(obj);
+            cI_ASN1_OBJECT_free(obj);
 
         return ret;
     }
 
-    if (ret == WOLFSSL_SUCCESS) {
+    if (ret == CI_SUCCESS) {
         if ((tmpLen = XSNPRINTF(tmp, sizeof(tmp), "%*s", indent + 5, ""))
             >= (int)sizeof(tmp))
         {
-            ret = WOLFSSL_FAILURE;
+            ret = CI_FAILURE;
         }
     }
 
-    if (ret == WOLFSSL_SUCCESS) {
+    if (ret == CI_SUCCESS) {
         int i;
 
         for (i = 0; i < sigSz; i++) {
@@ -6475,27 +6475,27 @@ static int X509PrintSignature_ex(WOLFSSL_BIO* bio, byte* sig,
                 if ((valLen = XSNPRINTF(val, sizeof(val), "%02x", sig[i]))
                     >= (int)sizeof(val))
                 {
-                    ret = WOLFSSL_FAILURE;
+                    ret = CI_FAILURE;
                     break;
                 }
             }
             else if (((i % 18) == 0)) {
-                if (wolfSSL_BIO_write(bio, tmp, tmpLen)
+                if (cI_BIO_write(bio, tmp, tmpLen)
                     <= 0) {
-                    ret = WOLFSSL_FAILURE;
+                    ret = CI_FAILURE;
                     break;
                 }
                 if ((tmpLen = XSNPRINTF(tmp, sizeof(tmp), ":\n%*s",
                                         indent + 5, ""))
                     >= (int)sizeof(tmp))
                 {
-                    ret = WOLFSSL_FAILURE;
+                    ret = CI_FAILURE;
                     break;
                 }
                 if ((valLen = XSNPRINTF(val, sizeof(val), "%02x", sig[i]))
                     >= (int)sizeof(val))
                 {
-                    ret = WOLFSSL_FAILURE;
+                    ret = CI_FAILURE;
                     break;
                 }
             }
@@ -6503,13 +6503,13 @@ static int X509PrintSignature_ex(WOLFSSL_BIO* bio, byte* sig,
                 if ((valLen = XSNPRINTF(val, sizeof(val), ":%02x", sig[i]))
                     >= (int)sizeof(val))
                 {
-                    ret = WOLFSSL_FAILURE;
+                    ret = CI_FAILURE;
                     break;
                 }
             }
             if ((tmpLen < 0) || (valLen < 0) ||
                     (valLen >= ((int)sizeof(tmp) - tmpLen - 1))) {
-                ret = WOLFSSL_FAILURE;
+                ret = CI_FAILURE;
                 break;
             }
             XMEMCPY(tmp + tmpLen, val, valLen);
@@ -6519,53 +6519,53 @@ static int X509PrintSignature_ex(WOLFSSL_BIO* bio, byte* sig,
     }
 
     /* print out remaining sig values */
-    if (ret == WOLFSSL_SUCCESS) {
+    if (ret == CI_SUCCESS) {
         if (tmpLen > 0) {
-            if (wolfSSL_BIO_write(bio, tmp, tmpLen)
+            if (cI_BIO_write(bio, tmp, tmpLen)
                 <= 0)
             {
-                ret = WOLFSSL_FAILURE;
+                ret = CI_FAILURE;
             }
         }
     }
 
     if (obj != NULL)
-        wolfSSL_ASN1_OBJECT_free(obj);
+        cI_ASN1_OBJECT_free(obj);
 
     return ret;
 }
 
-static int X509PrintSignature(WOLFSSL_BIO* bio, WOLFSSL_X509* x509,
+static int X509PrintSignature(CI_BIO* bio, CI_X509* x509,
         int algOnly, int indent)
 {
     int sigSz = 0;
-    if (wolfSSL_X509_get_signature(x509, NULL, &sigSz) <= 0) {
-        return WOLFSSL_FAILURE;
+    if (cI_X509_get_signature(x509, NULL, &sigSz) <= 0) {
+        return CI_FAILURE;
     }
 
     if (sigSz > 0) {
         unsigned char* sig;
         int sigNid;
 
-        sigNid = wolfSSL_X509_get_signature_nid(x509);
+        sigNid = cI_X509_get_signature_nid(x509);
         if (sigNid <= 0) {
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
         }
 
         sig = (unsigned char*)XMALLOC(sigSz, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         if (sig == NULL) {
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
         }
 
-        if (wolfSSL_X509_get_signature(x509, sig, &sigSz) <= 0) {
+        if (cI_X509_get_signature(x509, sig, &sigSz) <= 0) {
             XFREE(sig, NULL, DYNAMIC_TYPE_TMP_BUFFER);
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
         }
 
         if (X509PrintSignature_ex(bio, sig, sigSz, sigNid, algOnly, indent)
-                != WOLFSSL_SUCCESS) {
+                != CI_SUCCESS) {
             XFREE(sig, NULL, DYNAMIC_TYPE_TMP_BUFFER);
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
         }
 
         if (sig != NULL) {
@@ -6574,29 +6574,29 @@ static int X509PrintSignature(WOLFSSL_BIO* bio, WOLFSSL_X509* x509,
 
     }
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 
 /* print out the public key in human readable format for use with
- * wolfSSL_X509_print()
- * return WOLFSSL_SUCCESS on success
+ * cI_X509_print()
+ * return CI_SUCCESS on success
  */
-static int X509PrintPubKey(WOLFSSL_BIO* bio, WOLFSSL_X509* x509, int indent)
+static int X509PrintPubKey(CI_BIO* bio, CI_X509* x509, int indent)
 {
     char scratch[MAX_WIDTH];
-    WOLFSSL_EVP_PKEY* pubKey;
+    CI_EVP_PKEY* pubKey;
     int len;
-    int ret = WOLFSSL_SUCCESS;
+    int ret = CI_SUCCESS;
 
     if (bio == NULL || x509 == NULL)
         return BAD_FUNC_ARG;
 
     len = XSNPRINTF(scratch, MAX_WIDTH, "%*sSubject Public Key Info:\n", indent, "");
     if (len >= MAX_WIDTH)
-        return WOLFSSL_FAILURE;
-    if (wolfSSL_BIO_write(bio, scratch, len) <= 0)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
+    if (cI_BIO_write(bio, scratch, len) <= 0)
+        return CI_FAILURE;
 
     switch (x509->pubKeyOID) {
     #ifndef NO_RSA
@@ -6604,9 +6604,9 @@ static int X509PrintPubKey(WOLFSSL_BIO* bio, WOLFSSL_X509* x509, int indent)
             len = XSNPRINTF(scratch, MAX_WIDTH,
                     "%*sPublic Key Algorithm: rsaEncryption\n", indent + 4, "");
             if (len >= MAX_WIDTH)
-                return WOLFSSL_FAILURE;
-            if (wolfSSL_BIO_write(bio, scratch, len) <= 0)
-                return WOLFSSL_FAILURE;
+                return CI_FAILURE;
+            if (cI_BIO_write(bio, scratch, len) <= 0)
+                return CI_FAILURE;
             break;
     #endif
     #ifdef HAVE_ECC
@@ -6614,33 +6614,33 @@ static int X509PrintPubKey(WOLFSSL_BIO* bio, WOLFSSL_X509* x509, int indent)
             len = XSNPRINTF(scratch, MAX_WIDTH,
                     "%*sPublic Key Algorithm: EC\n", indent + 4, "");
             if (len >= MAX_WIDTH)
-                return WOLFSSL_FAILURE;
-            if (wolfSSL_BIO_write(bio, scratch, len) <= 0)
-                return WOLFSSL_FAILURE;
+                return CI_FAILURE;
+            if (cI_BIO_write(bio, scratch, len) <= 0)
+                return CI_FAILURE;
             break;
     #endif
         default:
-                WOLFSSL_MSG("Unknown key type");
-                return WOLFSSL_FAILURE;
+                CI_MSG("Unknown key type");
+                return CI_FAILURE;
     }
 
-    pubKey = wolfSSL_X509_get_pubkey(x509);
+    pubKey = cI_X509_get_pubkey(x509);
     if (pubKey == NULL)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 
-    ret = wolfSSL_EVP_PKEY_print_public(bio, pubKey, indent + 8, NULL);
+    ret = cI_EVP_PKEY_print_public(bio, pubKey, indent + 8, NULL);
 
-    wolfSSL_EVP_PKEY_free(pubKey);
+    cI_EVP_PKEY_free(pubKey);
 
     return ret;
 }
 
 
 /* human readable print out of x509 name formatted for use with
- * wolfSSL_X509_print()
- * return WOLFSSL_SUCCESS on success
+ * cI_X509_print()
+ * return CI_SUCCESS on success
  */
-static int X509PrintName(WOLFSSL_BIO* bio, WOLFSSL_X509_NAME* name,
+static int X509PrintName(CI_BIO* bio, CI_X509_NAME* name,
         char* type, int indent)
 {
     if (name != NULL) {
@@ -6651,26 +6651,26 @@ static int X509PrintName(WOLFSSL_BIO* bio, WOLFSSL_X509_NAME* name,
                                      "%*s%s", indent, "", type))
             >= MAX_WIDTH)
         {
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
         }
-        if (wolfSSL_BIO_write(bio, scratch, scratchLen) <= 0) {
-            return WOLFSSL_FAILURE;
+        if (cI_BIO_write(bio, scratch, scratchLen) <= 0) {
+            return CI_FAILURE;
         }
-        if (wolfSSL_X509_NAME_print_ex(bio, name, 1, 0) <= 0) {
-            return WOLFSSL_FAILURE;
+        if (cI_X509_NAME_print_ex(bio, name, 1, 0) <= 0) {
+            return CI_FAILURE;
         }
-        if (wolfSSL_BIO_write(bio, "\n", (int)XSTRLEN("\n")) <= 0) {
-            return WOLFSSL_FAILURE;
+        if (cI_BIO_write(bio, "\n", (int)XSTRLEN("\n")) <= 0) {
+            return CI_FAILURE;
         }
     }
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 
 /* human readable print out of x509 version
- * return WOLFSSL_SUCCESS on success
+ * return CI_SUCCESS on success
  */
-static int X509PrintVersion(WOLFSSL_BIO* bio, int version, int indent)
+static int X509PrintVersion(CI_BIO* bio, int version, int indent)
 {
     char scratch[MAX_WIDTH];
     int scratchLen;
@@ -6679,32 +6679,32 @@ static int X509PrintVersion(WOLFSSL_BIO* bio, int version, int indent)
                                  "%*s%s", indent, "", "Version:"))
         >= MAX_WIDTH)
     {
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
-    if (wolfSSL_BIO_write(bio, scratch, scratchLen) <= 0) {
-        return WOLFSSL_FAILURE;
+    if (cI_BIO_write(bio, scratch, scratchLen) <= 0) {
+        return CI_FAILURE;
     }
 
     if ((scratchLen = XSNPRINTF(scratch, MAX_WIDTH,
                                  " %d (0x%x)\n", version, (byte)version-1))
         >= MAX_WIDTH)
     {
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
-    if (wolfSSL_BIO_write(bio, scratch, scratchLen) <= 0) {
-        return WOLFSSL_FAILURE;
+    if (cI_BIO_write(bio, scratch, scratchLen) <= 0) {
+        return CI_FAILURE;
     }
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
-#ifdef WOLFSSL_CERT_REQ
+#ifdef CI_CERT_REQ
 /* Print out of REQ attributes
- * return WOLFSSL_SUCCESS on success
+ * return CI_SUCCESS on success
  */
-static int X509PrintReqAttributes(WOLFSSL_BIO* bio, WOLFSSL_X509* x509,
+static int X509PrintReqAttributes(CI_BIO* bio, CI_X509* x509,
         int indent)
 {
-    WOLFSSL_X509_ATTRIBUTE* attr;
+    CI_X509_ATTRIBUTE* attr;
     char scratch[MAX_WIDTH];
     int scratchLen;
     int i = 0;
@@ -6713,169 +6713,169 @@ static int X509PrintReqAttributes(WOLFSSL_BIO* bio, WOLFSSL_X509* x509,
                                  "%*s%s", indent, "", "Attributes: \n"))
         >= MAX_WIDTH)
     {
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
-    if (wolfSSL_BIO_write(bio, scratch, scratchLen) <= 0) {
-        return WOLFSSL_FAILURE;
+    if (cI_BIO_write(bio, scratch, scratchLen) <= 0) {
+        return CI_FAILURE;
     }
     do {
-        attr = wolfSSL_X509_REQ_get_attr(x509, i);
+        attr = cI_X509_REQ_get_attr(x509, i);
         if (attr != NULL) {
             char lName[NAME_SZ/4]; /* NAME_SZ default is 80 */
             int lNameSz = NAME_SZ/4;
             const byte* data;
 
-            if (wolfSSL_OBJ_obj2txt(lName, lNameSz, attr->object, 0)
-                == WOLFSSL_FAILURE)
+            if (cI_OBJ_obj2txt(lName, lNameSz, attr->object, 0)
+                == CI_FAILURE)
             {
-                return WOLFSSL_FAILURE;
+                return CI_FAILURE;
             }
             lNameSz = (int)XSTRLEN(lName);
-            data = wolfSSL_ASN1_STRING_get0_data(
+            data = cI_ASN1_STRING_get0_data(
                     attr->value->value.asn1_string);
             if (data == NULL) {
-                WOLFSSL_MSG("No REQ attribute found when expected");
-                return WOLFSSL_FAILURE;
+                CI_MSG("No REQ attribute found when expected");
+                return CI_FAILURE;
             }
             if ((scratchLen = XSNPRINTF(scratch, MAX_WIDTH,
                           "%*s%s%*s:%s\n", indent+4, "",
                           lName, (NAME_SZ/4)-lNameSz, "", data))
                 >= MAX_WIDTH)
             {
-                return WOLFSSL_FAILURE;
+                return CI_FAILURE;
             }
-            if (wolfSSL_BIO_write(bio, scratch, scratchLen) <= 0) {
-                WOLFSSL_MSG("Error writing REQ attribute");
-                return WOLFSSL_FAILURE;
+            if (cI_BIO_write(bio, scratch, scratchLen) <= 0) {
+                CI_MSG("Error writing REQ attribute");
+                return CI_FAILURE;
             }
         }
         i++;
     } while (attr != NULL);
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 
 /*
- * return WOLFSSL_SUCCESS on success
+ * return CI_SUCCESS on success
  */
-int wolfSSL_X509_REQ_print(WOLFSSL_BIO* bio, WOLFSSL_X509* x509)
+int cI_X509_REQ_print(CI_BIO* bio, CI_X509* x509)
 {
     char subjType[] = "Subject: ";
 
     if (bio == NULL || x509 == NULL) {
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
 
-    if (wolfSSL_BIO_write(bio, "Certificate Request:\n",
+    if (cI_BIO_write(bio, "Certificate Request:\n",
                   (int)XSTRLEN("Certificate Request:\n")) <= 0) {
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
     }
 
-    if (wolfSSL_BIO_write(bio, "    Data:\n",
+    if (cI_BIO_write(bio, "    Data:\n",
                   (int)XSTRLEN("    Data:\n")) <= 0) {
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
     }
 
     /* print version of cert */
-    if (X509PrintVersion(bio, wolfSSL_X509_version(x509), 8)
-            != WOLFSSL_SUCCESS) {
-        return WOLFSSL_FAILURE;
+    if (X509PrintVersion(bio, cI_X509_version(x509), 8)
+            != CI_SUCCESS) {
+        return CI_FAILURE;
     }
 
-    if (X509PrintSerial(bio, x509, 8) != WOLFSSL_SUCCESS) {
-        return WOLFSSL_FAILURE;
+    if (X509PrintSerial(bio, x509, 8) != CI_SUCCESS) {
+        return CI_FAILURE;
     }
 
     /* print subject */
-    if (X509PrintName(bio, wolfSSL_X509_get_subject_name(x509), subjType, 8)
-            != WOLFSSL_SUCCESS) {
-        return WOLFSSL_FAILURE;
+    if (X509PrintName(bio, cI_X509_get_subject_name(x509), subjType, 8)
+            != CI_SUCCESS) {
+        return CI_FAILURE;
     }
 
     /* get and print public key */
-    if (X509PrintPubKey(bio, x509, 8) != WOLFSSL_SUCCESS) {
-        return WOLFSSL_FAILURE;
+    if (X509PrintPubKey(bio, x509, 8) != CI_SUCCESS) {
+        return CI_FAILURE;
     }
 
     /* print out extensions */
-    if (X509PrintExtensions(bio, x509, 4) != WOLFSSL_SUCCESS) {
-        return WOLFSSL_FAILURE;
+    if (X509PrintExtensions(bio, x509, 4) != CI_SUCCESS) {
+        return CI_FAILURE;
     }
 
     /* print out req attributes */
-    if (X509PrintReqAttributes(bio, x509, 4) != WOLFSSL_SUCCESS) {
-        return WOLFSSL_FAILURE;
+    if (X509PrintReqAttributes(bio, x509, 4) != CI_SUCCESS) {
+        return CI_FAILURE;
     }
 
     /* print out signature */
-    if (X509PrintSignature(bio, x509, 0, 4) != WOLFSSL_SUCCESS) {
-        return WOLFSSL_FAILURE;
+    if (X509PrintSignature(bio, x509, 0, 4) != CI_SUCCESS) {
+        return CI_FAILURE;
     }
 
     /* done with print out */
-    if (wolfSSL_BIO_write(bio, "\n\0", (int)XSTRLEN("\n\0")) <= 0) {
-        return WOLFSSL_FAILURE;
+    if (cI_BIO_write(bio, "\n\0", (int)XSTRLEN("\n\0")) <= 0) {
+        return CI_FAILURE;
     }
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
-#endif /* WOLFSSL_CERT_REQ */
+#endif /* CI_CERT_REQ */
 
 
 /* Writes the human readable form of x509 to bio.
  *
- * bio  WOLFSSL_BIO to write to.
+ * bio  CI_BIO to write to.
  * x509 Certificate to write.
  *
- * returns WOLFSSL_SUCCESS on success and WOLFSSL_FAILURE on failure
+ * returns CI_SUCCESS on success and CI_FAILURE on failure
  */
-int wolfSSL_X509_print_ex(WOLFSSL_BIO* bio, WOLFSSL_X509* x509,
+int cI_X509_print_ex(CI_BIO* bio, CI_X509* x509,
     unsigned long nmflags, unsigned long cflag)
 {
     char issuType[] = "Issuer:";
     char subjType[] = "Subject:";
 
-    WOLFSSL_ENTER("wolfSSL_X509_print_ex");
+    CI_ENTER("cI_X509_print_ex");
 
     /* flags currently not supported */
     (void)nmflags;
     (void)cflag;
 
     if (bio == NULL || x509 == NULL) {
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
 
-    if (wolfSSL_BIO_write(bio, "Certificate:\n",
+    if (cI_BIO_write(bio, "Certificate:\n",
                   (int)XSTRLEN("Certificate:\n")) <= 0) {
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
     }
 
-    if (wolfSSL_BIO_write(bio, "    Data:\n",
+    if (cI_BIO_write(bio, "    Data:\n",
                   (int)XSTRLEN("    Data:\n")) <= 0) {
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
     }
 
     /* print version of cert */
-    if (X509PrintVersion(bio, wolfSSL_X509_version(x509), 8)
-            != WOLFSSL_SUCCESS) {
-        return WOLFSSL_FAILURE;
+    if (X509PrintVersion(bio, cI_X509_version(x509), 8)
+            != CI_SUCCESS) {
+        return CI_FAILURE;
     }
 
     /* print serial number out */
-    if (X509PrintSerial(bio, x509, 8) != WOLFSSL_SUCCESS) {
-        return WOLFSSL_FAILURE;
+    if (X509PrintSerial(bio, x509, 8) != CI_SUCCESS) {
+        return CI_FAILURE;
     }
 
     /* print out signature algo*/
-    if (X509PrintSignature(bio, x509, 1, 8) != WOLFSSL_SUCCESS) {
-        return WOLFSSL_FAILURE;
+    if (X509PrintSignature(bio, x509, 1, 8) != CI_SUCCESS) {
+        return CI_FAILURE;
     }
 
     /* print issuer */
-    if (X509PrintName(bio, wolfSSL_X509_get_issuer_name(x509), issuType, 8)
-            != WOLFSSL_SUCCESS) {
-        return WOLFSSL_FAILURE;
+    if (X509PrintName(bio, cI_X509_get_issuer_name(x509), issuType, 8)
+            != CI_SUCCESS) {
+        return CI_FAILURE;
     }
 
 #ifndef NO_ASN_TIME
@@ -6883,22 +6883,22 @@ int wolfSSL_X509_print_ex(WOLFSSL_BIO* bio, WOLFSSL_X509* x509,
     {
         char tmp[80];
 
-        if (wolfSSL_BIO_write(bio, "        Validity\n",
+        if (cI_BIO_write(bio, "        Validity\n",
                       (int)XSTRLEN("        Validity\n")) <= 0) {
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
         }
 
-        if (wolfSSL_BIO_write(bio, "            Not Before: ",
+        if (cI_BIO_write(bio, "            Not Before: ",
                       (int)XSTRLEN("            Not Before: ")) <= 0) {
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
         }
         if (x509->notBefore.length > 0) {
             if (GetTimeString(x509->notBefore.data, ASN_UTC_TIME,
-                tmp, sizeof(tmp)) != WOLFSSL_SUCCESS) {
+                tmp, sizeof(tmp)) != CI_SUCCESS) {
                 if (GetTimeString(x509->notBefore.data, ASN_GENERALIZED_TIME,
-                tmp, sizeof(tmp)) != WOLFSSL_SUCCESS) {
-                    WOLFSSL_MSG("Error getting not before date");
-                    return WOLFSSL_FAILURE;
+                tmp, sizeof(tmp)) != CI_SUCCESS) {
+                    CI_MSG("Error getting not before date");
+                    return CI_FAILURE;
                 }
             }
         }
@@ -6906,21 +6906,21 @@ int wolfSSL_X509_print_ex(WOLFSSL_BIO* bio, WOLFSSL_X509* x509,
             XSTRNCPY(tmp, "Not Set", sizeof(tmp)-1);
         }
         tmp[sizeof(tmp) - 1] = '\0'; /* make sure null terminated */
-        if (wolfSSL_BIO_write(bio, tmp, (int)XSTRLEN(tmp)) <= 0) {
-            return WOLFSSL_FAILURE;
+        if (cI_BIO_write(bio, tmp, (int)XSTRLEN(tmp)) <= 0) {
+            return CI_FAILURE;
         }
 
-        if (wolfSSL_BIO_write(bio, "\n            Not After : ",
+        if (cI_BIO_write(bio, "\n            Not After : ",
                       (int)XSTRLEN("\n            Not After : ")) <= 0) {
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
         }
         if (x509->notAfter.length > 0) {
             if (GetTimeString(x509->notAfter.data, ASN_UTC_TIME,
-                tmp, sizeof(tmp)) != WOLFSSL_SUCCESS) {
+                tmp, sizeof(tmp)) != CI_SUCCESS) {
                 if (GetTimeString(x509->notAfter.data, ASN_GENERALIZED_TIME,
-                    tmp, sizeof(tmp)) != WOLFSSL_SUCCESS) {
-                    WOLFSSL_MSG("Error getting not after date");
-                    return WOLFSSL_FAILURE;
+                    tmp, sizeof(tmp)) != CI_SUCCESS) {
+                    CI_MSG("Error getting not after date");
+                    return CI_FAILURE;
                 }
             }
         }
@@ -6928,76 +6928,76 @@ int wolfSSL_X509_print_ex(WOLFSSL_BIO* bio, WOLFSSL_X509* x509,
             XSTRNCPY(tmp, "Not Set", sizeof(tmp)-1);
         }
         tmp[sizeof(tmp) - 1] = '\0'; /* make sure null terminated */
-        if (wolfSSL_BIO_write(bio, tmp, (int)XSTRLEN(tmp)) <= 0) {
-            return WOLFSSL_FAILURE;
+        if (cI_BIO_write(bio, tmp, (int)XSTRLEN(tmp)) <= 0) {
+            return CI_FAILURE;
         }
 
-        if (wolfSSL_BIO_write(bio, "\n\0", (int)XSTRLEN("\n\0")) <= 0) {
-            return WOLFSSL_FAILURE;
+        if (cI_BIO_write(bio, "\n\0", (int)XSTRLEN("\n\0")) <= 0) {
+            return CI_FAILURE;
         }
     }
     #endif
 
     /* print subject */
-    if (X509PrintName(bio, wolfSSL_X509_get_subject_name(x509), subjType, 8)
-            != WOLFSSL_SUCCESS) {
-        return WOLFSSL_FAILURE;
+    if (X509PrintName(bio, cI_X509_get_subject_name(x509), subjType, 8)
+            != CI_SUCCESS) {
+        return CI_FAILURE;
     }
 
     /* get and print public key */
-    if (X509PrintPubKey(bio, x509, 8) != WOLFSSL_SUCCESS) {
-        return WOLFSSL_FAILURE;
+    if (X509PrintPubKey(bio, x509, 8) != CI_SUCCESS) {
+        return CI_FAILURE;
     }
 
     /* print out extensions */
-    if (X509PrintExtensions(bio, x509, 8) != WOLFSSL_SUCCESS) {
-        return WOLFSSL_FAILURE;
+    if (X509PrintExtensions(bio, x509, 8) != CI_SUCCESS) {
+        return CI_FAILURE;
     }
 
     /* print out signature */
-    if (X509PrintSignature(bio, x509, 0, 4) != WOLFSSL_SUCCESS) {
-        return WOLFSSL_FAILURE;
+    if (X509PrintSignature(bio, x509, 0, 4) != CI_SUCCESS) {
+        return CI_FAILURE;
     }
 
     /* done with print out */
-    if (wolfSSL_BIO_write(bio, "\n\0", (int)XSTRLEN("\n\0")) <= 0) {
-        return WOLFSSL_FAILURE;
+    if (cI_BIO_write(bio, "\n\0", (int)XSTRLEN("\n\0")) <= 0) {
+        return CI_FAILURE;
     }
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
-int wolfSSL_X509_print(WOLFSSL_BIO* bio, WOLFSSL_X509* x509)
+int cI_X509_print(CI_BIO* bio, CI_X509* x509)
 {
-    return wolfSSL_X509_print_ex(bio, x509, 0, 0);
+    return cI_X509_print_ex(bio, x509, 0, 0);
 }
 
 #ifndef NO_FILESYSTEM
-int wolfSSL_X509_print_fp(XFILE fp, WOLFSSL_X509 *x509)
+int cI_X509_print_fp(XFILE fp, CI_X509 *x509)
 {
-    WOLFSSL_BIO* bio;
+    CI_BIO* bio;
     int ret;
 
-    WOLFSSL_ENTER("wolfSSL_X509_print_fp");
+    CI_ENTER("cI_X509_print_fp");
 
     if (!fp || !x509) {
-        WOLFSSL_MSG("Bad parameter");
-        return WOLFSSL_FAILURE;
+        CI_MSG("Bad parameter");
+        return CI_FAILURE;
     }
 
-    if (!(bio = wolfSSL_BIO_new(wolfSSL_BIO_s_file()))) {
-        WOLFSSL_MSG("wolfSSL_BIO_new wolfSSL_BIO_s_file error");
-        return WOLFSSL_FAILURE;
+    if (!(bio = cI_BIO_new(cI_BIO_s_file()))) {
+        CI_MSG("cI_BIO_new cI_BIO_s_file error");
+        return CI_FAILURE;
     }
 
-    if (wolfSSL_BIO_set_fp(bio, fp, BIO_NOCLOSE) != WOLFSSL_SUCCESS) {
-        WOLFSSL_MSG("wolfSSL_BIO_set_fp error");
-        wolfSSL_BIO_free(bio);
-        return WOLFSSL_FAILURE;
+    if (cI_BIO_set_fp(bio, fp, BIO_NOCLOSE) != CI_SUCCESS) {
+        CI_MSG("cI_BIO_set_fp error");
+        cI_BIO_free(bio);
+        return CI_FAILURE;
     }
 
-    ret = wolfSSL_X509_print(bio, x509);
+    ret = cI_X509_print(bio, x509);
 
-    wolfSSL_BIO_free(bio);
+    cI_BIO_free(bio);
 
     return ret;
 }
@@ -7005,8 +7005,8 @@ int wolfSSL_X509_print_fp(XFILE fp, WOLFSSL_X509 *x509)
 
 #endif /* XSNPRINTF */
 
-int wolfSSL_X509_signature_print(WOLFSSL_BIO *bp,
-        const WOLFSSL_X509_ALGOR *sigalg, const WOLFSSL_ASN1_STRING *sig)
+int cI_X509_signature_print(CI_BIO *bp,
+        const CI_X509_ALGOR *sigalg, const CI_ASN1_STRING *sig)
 {
     int length = 0;
     word32 idx = 0;
@@ -7014,28 +7014,28 @@ int wolfSSL_X509_signature_print(WOLFSSL_BIO *bp,
 
     (void)sig;
 
-    WOLFSSL_ENTER("wolfSSL_X509_signature_print");
+    CI_ENTER("cI_X509_signature_print");
 
     if (!bp || !sigalg) {
-        WOLFSSL_MSG("Bad parameter");
-        return WOLFSSL_FAILURE;
+        CI_MSG("Bad parameter");
+        return CI_FAILURE;
     }
 
     if ((sigalg->algorithm->obj == NULL) ||
         (sigalg->algorithm->obj[idx] != ASN_OBJECT_ID)) {
-        WOLFSSL_MSG("Bad ASN1 Object");
-        return WOLFSSL_FAILURE;
+        CI_MSG("Bad ASN1 Object");
+        return CI_FAILURE;
     }
     idx++; /* skip object id */
 
     if (GetLength((const byte*)sigalg->algorithm->obj, &idx, &length,
                   sigalg->algorithm->objSz) < 0 || length < 0) {
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
 
-    if (wolfSSL_BIO_puts(bp, "    Raw Signature Algorithm:") <= 0) {
-        WOLFSSL_MSG("wolfSSL_BIO_puts error");
-        return WOLFSSL_FAILURE;
+    if (cI_BIO_puts(bp, "    Raw Signature Algorithm:") <= 0) {
+        CI_MSG("cI_BIO_puts error");
+        return CI_FAILURE;
     }
 
     for (i = 0; i < length; ++i) {
@@ -7044,87 +7044,87 @@ int wolfSSL_X509_signature_print(WOLFSSL_BIO *bp,
                   (unsigned int)sigalg->algorithm->obj[idx+i])
             >= (int)sizeof(hex_digits))
         {
-            WOLFSSL_MSG("buffer overrun");
-            return WOLFSSL_FAILURE;
+            CI_MSG("buffer overrun");
+            return CI_FAILURE;
         }
-        if (wolfSSL_BIO_puts(bp, hex_digits) <= 0)
-            return WOLFSSL_FAILURE;
+        if (cI_BIO_puts(bp, hex_digits) <= 0)
+            return CI_FAILURE;
     }
 
-    if (wolfSSL_BIO_puts(bp, "\n") <= 0)
-        return WOLFSSL_FAILURE;
+    if (cI_BIO_puts(bp, "\n") <= 0)
+        return CI_FAILURE;
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 #endif /* !NO_BIO */
 
-#ifndef NO_WOLFSSL_STUB
-void wolfSSL_X509_get0_signature(const WOLFSSL_ASN1_BIT_STRING **psig,
-        const WOLFSSL_X509_ALGOR **palg, const WOLFSSL_X509 *x509)
+#ifndef NO_CI_STUB
+void cI_X509_get0_signature(const CI_ASN1_BIT_STRING **psig,
+        const CI_X509_ALGOR **palg, const CI_X509 *x509)
 {
     (void)psig;
     (void)palg;
     (void)x509;
-    WOLFSSL_STUB("wolfSSL_X509_get0_signature");
+    CI_STUB("cI_X509_get0_signature");
 }
 #endif
 
 #endif /* OPENSSL_EXTRA */
 
-#if defined(OPENSSL_EXTRA) || defined(WOLFSSL_WPAS_SMALL)
-const char* wolfSSL_X509_verify_cert_error_string(long err)
+#if defined(OPENSSL_EXTRA) || defined(CI_WPAS_SMALL)
+const char* cI_X509_verify_cert_error_string(long err)
 {
-    return wolfSSL_ERR_reason_error_string((unsigned long)err);
+    return cI_ERR_reason_error_string((unsigned long)err);
 }
-#endif /* OPENSSL_EXTRA || WOLFSSL_WPAS_SMALL */
+#endif /* OPENSSL_EXTRA || CI_WPAS_SMALL */
 
 #ifdef OPENSSL_EXTRA
 
 /* Add directory path that will be used for loading certs and CRLs
  * which have the <hash>.rn name format.
- * type may be WOLFSSL_FILETYPE_PEM or WOLFSSL_FILETYPE_ASN1.
- * returns WOLFSSL_SUCCESS on successful, otherwise negative or zero. */
-int wolfSSL_X509_LOOKUP_add_dir(WOLFSSL_X509_LOOKUP* lookup, const char* dir,
+ * type may be CI_FILETYPE_PEM or CI_FILETYPE_ASN1.
+ * returns CI_SUCCESS on successful, otherwise negative or zero. */
+int cI_X509_LOOKUP_add_dir(CI_X509_LOOKUP* lookup, const char* dir,
                                long type)
 {
-    return wolfSSL_X509_LOOKUP_ctrl(lookup, WOLFSSL_X509_L_ADD_DIR, dir, type,
+    return cI_X509_LOOKUP_ctrl(lookup, CI_X509_L_ADD_DIR, dir, type,
                                     NULL);
 }
 
-int wolfSSL_X509_LOOKUP_load_file(WOLFSSL_X509_LOOKUP* lookup,
+int cI_X509_LOOKUP_load_file(CI_X509_LOOKUP* lookup,
                                  const char* file, long type)
 {
 #if !defined(NO_FILESYSTEM) && \
-    (defined(WOLFSSL_PEM_TO_DER) || defined(WOLFSSL_DER_TO_PEM))
-    int           ret = WOLFSSL_FAILURE;
+    (defined(CI_PEM_TO_DER) || defined(CI_DER_TO_PEM))
+    int           ret = CI_FAILURE;
     XFILE         fp;
     long          sz;
     byte*         pem = NULL;
     byte*         curr = NULL;
     byte*         prev = NULL;
-    WOLFSSL_X509* x509;
+    CI_X509* x509;
     const char* header = NULL;
     const char* footer = NULL;
 
-    if (type != WOLFSSL_FILETYPE_PEM)
-        return WS_RETURN_CODE(BAD_FUNC_ARG, (int)WOLFSSL_FAILURE);
+    if (type != CI_FILETYPE_PEM)
+        return WS_RETURN_CODE(BAD_FUNC_ARG, (int)CI_FAILURE);
 
     fp = XFOPEN(file, "rb");
     if (fp == XBADFILE)
-        return WS_RETURN_CODE(BAD_FUNC_ARG, (int)WOLFSSL_FAILURE);
+        return WS_RETURN_CODE(BAD_FUNC_ARG, (int)CI_FAILURE);
 
     if(XFSEEK(fp, 0, XSEEK_END) != 0) {
         XFCLOSE(fp);
-        return WS_RETURN_CODE(WOLFSSL_BAD_FILE,WOLFSSL_FAILURE);
+        return WS_RETURN_CODE(CI_BAD_FILE,CI_FAILURE);
     }
     sz = XFTELL(fp);
     if(XFSEEK(fp, 0, XSEEK_SET) != 0) {
         XFCLOSE(fp);
-        return WS_RETURN_CODE(WOLFSSL_BAD_FILE,WOLFSSL_FAILURE);
+        return WS_RETURN_CODE(CI_BAD_FILE,CI_FAILURE);
     }
 
-    if (sz > MAX_WOLFSSL_FILE_SIZE || sz <= 0) {
-        WOLFSSL_MSG("X509_LOOKUP_load_file size error");
+    if (sz > MAX_CI_FILE_SIZE || sz <= 0) {
+        CI_MSG("X509_LOOKUP_load_file size error");
         goto end;
     }
 
@@ -7144,32 +7144,32 @@ int wolfSSL_X509_LOOKUP_load_file(WOLFSSL_X509_LOOKUP* lookup,
         if (wc_PemGetHeaderFooter(CRL_TYPE, &header, &footer) == 0 &&
                 XSTRNSTR((char*)curr, header, (unsigned int)sz) != NULL) {
 #ifdef HAVE_CRL
-            WOLFSSL_CERT_MANAGER* cm = lookup->store->cm;
+            CI_CERT_MANAGER* cm = lookup->store->cm;
 
             if (cm->crl == NULL) {
-                if (wolfSSL_CertManagerEnableCRL(cm, WOLFSSL_CRL_CHECK)
-                    != WOLFSSL_SUCCESS) {
-                    WOLFSSL_MSG("Enable CRL failed");
+                if (cI_CertManagerEnableCRL(cm, CI_CRL_CHECK)
+                    != CI_SUCCESS) {
+                    CI_MSG("Enable CRL failed");
                     goto end;
                 }
             }
 
-            ret = BufferLoadCRL(cm->crl, curr, sz, WOLFSSL_FILETYPE_PEM,
+            ret = BufferLoadCRL(cm->crl, curr, sz, CI_FILETYPE_PEM,
                 NO_VERIFY);
-            if (ret != WOLFSSL_SUCCESS)
+            if (ret != CI_SUCCESS)
                 goto end;
 #endif
             curr = (byte*)XSTRNSTR((char*)curr, footer, (unsigned int)sz);
         }
         else if (wc_PemGetHeaderFooter(CERT_TYPE, &header, &footer) == 0 &&
                 XSTRNSTR((char*)curr, header, (unsigned int)sz) != NULL) {
-            x509 = wolfSSL_X509_load_certificate_buffer(curr, (int)sz,
-                                                        WOLFSSL_FILETYPE_PEM);
+            x509 = cI_X509_load_certificate_buffer(curr, (int)sz,
+                                                        CI_FILETYPE_PEM);
             if (x509 == NULL)
                  goto end;
-            ret = wolfSSL_X509_STORE_add_cert(lookup->store, x509);
-            wolfSSL_X509_free(x509);
-            if (ret != WOLFSSL_SUCCESS)
+            ret = cI_X509_STORE_add_cert(lookup->store, x509);
+            cI_X509_free(x509);
+            if (ret != CI_SUCCESS)
                 goto end;
             curr = (byte*)XSTRNSTR((char*)curr, footer, (unsigned int)sz);
         }
@@ -7183,67 +7183,67 @@ int wolfSSL_X509_LOOKUP_load_file(WOLFSSL_X509_LOOKUP* lookup,
         sz -= (long)(curr - prev);
         prev = curr;
     }
-    while (ret == WOLFSSL_SUCCESS);
+    while (ret == CI_SUCCESS);
 
 end:
     if (pem != NULL)
         XFREE(pem, 0, DYNAMIC_TYPE_PEM);
     XFCLOSE(fp);
-    return WS_RETURN_CODE(ret, (int)WOLFSSL_FAILURE);
+    return WS_RETURN_CODE(ret, (int)CI_FAILURE);
 #else
     (void)lookup;
     (void)file;
     (void)type;
-    return WS_RETURN_CODE(WOLFSSL_FAILURE,WOLFSSL_FAILURE);
+    return WS_RETURN_CODE(CI_FAILURE,CI_FAILURE);
 #endif
 }
 
-WOLFSSL_X509_LOOKUP_METHOD* wolfSSL_X509_LOOKUP_hash_dir(void)
+CI_X509_LOOKUP_METHOD* cI_X509_LOOKUP_hash_dir(void)
 {
     /* Method implementation in functions. */
-    static WOLFSSL_X509_LOOKUP_METHOD meth = { 1 };
+    static CI_X509_LOOKUP_METHOD meth = { 1 };
     return &meth;
 }
 
-WOLFSSL_X509_LOOKUP_METHOD* wolfSSL_X509_LOOKUP_file(void)
+CI_X509_LOOKUP_METHOD* cI_X509_LOOKUP_file(void)
 {
     /* Method implementation in functions. */
-    static WOLFSSL_X509_LOOKUP_METHOD meth = { 0 };
+    static CI_X509_LOOKUP_METHOD meth = { 0 };
     return &meth;
 }
 
 /* set directory path to load certificate or CRL which have the hash.N form */
 /* for late use                                                             */
-/* @param ctx    a pointer to WOLFSSL_BY_DIR structure                      */
+/* @param ctx    a pointer to CI_BY_DIR structure                      */
 /* @param argc   directory path                                             */
-/* @param argl   file type, either WOLFSSL_FILETYPE_PEM or                  */
-/*                                          WOLFSSL_FILETYPE_ASN1           */
-/* @return WOLFSSL_SUCCESS on successful, otherwise negative or zero        */
-static int x509AddCertDir(WOLFSSL_BY_DIR *ctx, const char *argc, long argl)
+/* @param argl   file type, either CI_FILETYPE_PEM or                  */
+/*                                          CI_FILETYPE_ASN1           */
+/* @return CI_SUCCESS on successful, otherwise negative or zero        */
+static int x509AddCertDir(CI_BY_DIR *ctx, const char *argc, long argl)
 {
-#if defined(OPENSSL_ALL) && !defined(NO_FILESYSTEM) && !defined(NO_WOLFSSL_DIR)
-    WOLFSSL_BY_DIR_entry *entry;
+#if defined(OPENSSL_ALL) && !defined(NO_FILESYSTEM) && !defined(NO_CI_DIR)
+    CI_BY_DIR_entry *entry;
     size_t pathLen;
     int i, num;
     const char* c;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     char *buf;
 #else
     char  buf[MAX_FILENAME_SZ];
 #endif
 
-    WOLFSSL_ENTER("x509AddCertDir");
+    CI_ENTER("x509AddCertDir");
 
     pathLen = 0;
     c = argc;
     /* sanity check, zero length */
     if (ctx == NULL || c == NULL || *c == '\0')
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     buf = (char*)XMALLOC(MAX_FILENAME_SZ, NULL, DYNAMIC_TYPE_OPENSSL);
     if (buf == NULL) {
-        WOLFSSL_LEAVE("x509AddCertDir", MEMORY_E);
+        CI_LEAVE("x509AddCertDir", MEMORY_E);
         return MEMORY_E;
     }
 #endif
@@ -7253,38 +7253,38 @@ static int x509AddCertDir(WOLFSSL_BY_DIR *ctx, const char *argc, long argl)
     do {
         if (*c == SEPARATOR_CHAR || *c == '\0') {
 
-            num = wolfSSL_sk_BY_DIR_entry_num(ctx->dir_entry);
+            num = cI_sk_BY_DIR_entry_num(ctx->dir_entry);
 
             for (i=0; i<num; i++) {
 
-                entry = wolfSSL_sk_BY_DIR_entry_value(ctx->dir_entry, i);
+                entry = cI_sk_BY_DIR_entry_value(ctx->dir_entry, i);
 
                 if (XSTRLEN(entry->dir_name) == pathLen &&
                     XSTRNCMP(entry->dir_name, buf, pathLen) == 0) {
-                    WOLFSSL_MSG("dir entry found");
+                    CI_MSG("dir entry found");
                     break;
                 }
             }
 
             if (num == -1 || i == num) {
-                WOLFSSL_MSG("no entry found");
+                CI_MSG("no entry found");
 
                 if (ctx->dir_entry == NULL) {
-                    ctx->dir_entry = wolfSSL_sk_BY_DIR_entry_new_null();
+                    ctx->dir_entry = cI_sk_BY_DIR_entry_new_null();
 
                     if (ctx->dir_entry == NULL) {
-                        WOLFSSL_MSG("failed to allocate dir_entry");
-                        #ifdef WOLFSSL_SMALL_STACK
+                        CI_MSG("failed to allocate dir_entry");
+                        #ifdef CI_SMALL_STACK
                             XFREE(buf, 0, DYNAMIC_TYPE_OPENSSL);
                         #endif
                         return 0;
                     }
                 }
 
-                entry = wolfSSL_BY_DIR_entry_new();
+                entry = cI_BY_DIR_entry_new();
                 if (entry == NULL) {
-                    WOLFSSL_MSG("failed to allocate dir entry");
-                    #ifdef WOLFSSL_SMALL_STACK
+                    CI_MSG("failed to allocate dir entry");
+                    #ifdef CI_SMALL_STACK
                         XFREE(buf, 0, DYNAMIC_TYPE_OPENSSL);
                     #endif
                     return 0;
@@ -7292,11 +7292,11 @@ static int x509AddCertDir(WOLFSSL_BY_DIR *ctx, const char *argc, long argl)
                 entry->dir_type = (int)argl;
                 entry->dir_name = (char*)XMALLOC(pathLen + 1/* \0 termination*/
                                                 , NULL, DYNAMIC_TYPE_OPENSSL);
-                entry->hashes = wolfSSL_sk_BY_DIR_HASH_new_null();
+                entry->hashes = cI_sk_BY_DIR_HASH_new_null();
                 if (entry->dir_name == NULL || entry->hashes == NULL) {
-                    WOLFSSL_MSG("failed to allocate dir name");
-                    wolfSSL_BY_DIR_entry_free(entry);
-                    #ifdef WOLFSSL_SMALL_STACK
+                    CI_MSG("failed to allocate dir name");
+                    cI_BY_DIR_entry_free(entry);
+                    #ifdef CI_SMALL_STACK
                         XFREE(buf, 0, DYNAMIC_TYPE_OPENSSL);
                     #endif
                     return 0;
@@ -7305,10 +7305,10 @@ static int x509AddCertDir(WOLFSSL_BY_DIR *ctx, const char *argc, long argl)
                 XSTRNCPY(entry->dir_name, buf, pathLen);
                 entry->dir_name[pathLen] = '\0';
 
-                if (wolfSSL_sk_BY_DIR_entry_push(ctx->dir_entry, entry)
-                                                    != WOLFSSL_SUCCESS) {
-                    wolfSSL_BY_DIR_entry_free(entry);
-                    #ifdef WOLFSSL_SMALL_STACK
+                if (cI_sk_BY_DIR_entry_push(ctx->dir_entry, entry)
+                                                    != CI_SUCCESS) {
+                    cI_BY_DIR_entry_free(entry);
+                    #ifdef CI_SMALL_STACK
                         XFREE(buf, 0, DYNAMIC_TYPE_OPENSSL);
                     #endif
                     return 0;
@@ -7324,16 +7324,16 @@ static int x509AddCertDir(WOLFSSL_BY_DIR *ctx, const char *argc, long argl)
 
     } while(*c++ != '\0');
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(buf, 0, DYNAMIC_TYPE_OPENSSL);
 #endif
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 #else
     (void)ctx;
     (void)argc;
     (void)argl;
-    return WOLFSSL_NOT_IMPLEMENTED;
+    return CI_NOT_IMPLEMENTED;
 #endif
 }
 
@@ -7345,36 +7345,36 @@ static int x509AddCertDir(WOLFSSL_BY_DIR *ctx, const char *argc, long argl)
 /* @param argc   arguments for the control command                      */
 /* @param argl   arguments for the control command                      */
 /* @param **ret  return value of the control command                    */
-/* @return WOLFSSL_SUCCESS on successful, otherwise WOLFSSL_FAILURE     */
-/* note: WOLFSSL_X509_L_ADD_STORE and WOLFSSL_X509_L_LOAD_STORE have not*/
-/*       yet implemented. It returns WOLFSSL_NOT_IMPLEMENTED            */
+/* @return CI_SUCCESS on successful, otherwise CI_FAILURE     */
+/* note: CI_X509_L_ADD_STORE and CI_X509_L_LOAD_STORE have not*/
+/*       yet implemented. It returns CI_NOT_IMPLEMENTED            */
 /*       when those control commands are passed.                        */
-int wolfSSL_X509_LOOKUP_ctrl(WOLFSSL_X509_LOOKUP *ctx, int cmd,
+int cI_X509_LOOKUP_ctrl(CI_X509_LOOKUP *ctx, int cmd,
         const char *argc, long argl, char **ret)
 {
-    int lret = WOLFSSL_FAILURE;
+    int lret = CI_FAILURE;
 
-    WOLFSSL_ENTER("wolfSSL_X509_LOOKUP_ctrl");
+    CI_ENTER("cI_X509_LOOKUP_ctrl");
 #if !defined(NO_FILESYSTEM)
     if (ctx != NULL) {
         switch (cmd) {
-        case WOLFSSL_X509_L_FILE_LOAD:
+        case CI_X509_L_FILE_LOAD:
             /* expects to return a number of processed cert or crl file */
-            lret = wolfSSL_X509_load_cert_crl_file(ctx, argc, (int)argl) > 0 ?
-                            WOLFSSL_SUCCESS : WOLFSSL_FAILURE;
+            lret = cI_X509_load_cert_crl_file(ctx, argc, (int)argl) > 0 ?
+                            CI_SUCCESS : CI_FAILURE;
             break;
-        case WOLFSSL_X509_L_ADD_DIR:
+        case CI_X509_L_ADD_DIR:
             /* store directory location to use it later */
-#if !defined(NO_WOLFSSL_DIR)
+#if !defined(NO_CI_DIR)
             lret = x509AddCertDir(ctx->dirs, argc, argl);
 #else
             (void)x509AddCertDir;
-            lret = WOLFSSL_NOT_IMPLEMENTED;
+            lret = CI_NOT_IMPLEMENTED;
 #endif
             break;
-        case WOLFSSL_X509_L_ADD_STORE:
-        case WOLFSSL_X509_L_LOAD_STORE:
-            return WOLFSSL_NOT_IMPLEMENTED;
+        case CI_X509_L_ADD_STORE:
+        case CI_X509_L_LOAD_STORE:
+            return CI_NOT_IMPLEMENTED;
 
         default:
             break;
@@ -7388,18 +7388,18 @@ int wolfSSL_X509_LOOKUP_ctrl(WOLFSSL_X509_LOOKUP *ctx, int cmd,
     (void)ret;
     (void)cmd;
     (void)x509AddCertDir;
-    lret = WOLFSSL_NOT_IMPLEMENTED;
+    lret = CI_NOT_IMPLEMENTED;
 #endif
     return lret;
 }
 
 
-#if defined(WOLFSSL_CERT_GEN)
-static int wolfssl_x509_make_der(WOLFSSL_X509* x509, int req,
+#if defined(CI_CERT_GEN)
+static int ci_x509_make_der(CI_X509* x509, int req,
         unsigned char* der, int* derSz, int includeSig);
 #endif
 
-#ifdef WOLFSSL_CERT_GEN
+#ifdef CI_CERT_GEN
 #ifndef NO_BIO
 /* Converts the X509 to DER format and outputs it into bio.
  *
@@ -7407,43 +7407,43 @@ static int wolfssl_x509_make_der(WOLFSSL_X509* x509, int req,
  * x509 certificate to create DER from
  * req  if set then a CSR is generated
  *
- * returns WOLFSSL_SUCCESS on success
+ * returns CI_SUCCESS on success
  */
-static int loadX509orX509REQFromBio(WOLFSSL_BIO* bio, WOLFSSL_X509* x509, int req)
+static int loadX509orX509REQFromBio(CI_BIO* bio, CI_X509* x509, int req)
 {
-    int ret = WOLFSSL_FAILURE;
+    int ret = CI_FAILURE;
     /* Get large buffer to hold cert der */
     int derSz = X509_BUFFER_SZ;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte* der;
 #else
     byte der[X509_BUFFER_SZ];
 #endif
-    WOLFSSL_ENTER("wolfSSL_i2d_X509_bio");
+    CI_ENTER("cI_i2d_X509_bio");
 
     if (bio == NULL || x509 == NULL) {
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     der = (byte*)XMALLOC(derSz, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     if (!der) {
-        WOLFSSL_MSG("malloc failed");
-        return WOLFSSL_FAILURE;
+        CI_MSG("malloc failed");
+        return CI_FAILURE;
     }
 #endif
 
-    if (wolfssl_x509_make_der(x509, req, der, &derSz, 1) != WOLFSSL_SUCCESS) {
+    if (ci_x509_make_der(x509, req, der, &derSz, 1) != CI_SUCCESS) {
         goto cleanup;
     }
 
-    if (wolfSSL_BIO_write(bio, der, derSz) != derSz) {
+    if (cI_BIO_write(bio, der, derSz) != derSz) {
         goto cleanup;
     }
 
-    ret = WOLFSSL_SUCCESS;
+    ret = CI_SUCCESS;
 cleanup:
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
     XFREE(der, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     #endif
 
@@ -7455,21 +7455,21 @@ cleanup:
  * bio  is the structure to hold output DER
  * x509 certificate to create DER from
  *
- * returns WOLFSSL_SUCCESS on success
+ * returns CI_SUCCESS on success
  */
-int wolfSSL_i2d_X509_bio(WOLFSSL_BIO* bio, WOLFSSL_X509* x509)
+int cI_i2d_X509_bio(CI_BIO* bio, CI_X509* x509)
 {
     return loadX509orX509REQFromBio(bio, x509, 0);
 }
 
-#ifdef WOLFSSL_CERT_REQ
-int wolfSSL_i2d_X509_REQ_bio(WOLFSSL_BIO* bio, WOLFSSL_X509* x509)
+#ifdef CI_CERT_REQ
+int cI_i2d_X509_REQ_bio(CI_BIO* bio, CI_X509* x509)
 {
     return loadX509orX509REQFromBio(bio, x509, 1);
 }
-#endif /* WOLFSSL_CERT_REQ */
+#endif /* CI_CERT_REQ */
 #endif /* !NO_BIO */
-#endif /* WOLFSSL_CERT_GEN */
+#endif /* CI_CERT_GEN */
 
 /* Converts an internal structure to a DER buffer
  *
@@ -7479,29 +7479,29 @@ int wolfSSL_i2d_X509_REQ_bio(WOLFSSL_BIO* bio, WOLFSSL_X509* x509)
  *
  * returns the size of the DER result on success
  */
-int wolfSSL_i2d_X509(WOLFSSL_X509* x509, unsigned char** out)
+int cI_i2d_X509(CI_X509* x509, unsigned char** out)
 {
     const unsigned char* der;
     int derSz = 0;
     int advance = 1;
 
-    WOLFSSL_ENTER("wolfSSL_i2d_X509");
+    CI_ENTER("cI_i2d_X509");
 
     if (x509 == NULL) {
-        WOLFSSL_LEAVE("wolfSSL_i2d_X509", BAD_FUNC_ARG);
+        CI_LEAVE("cI_i2d_X509", BAD_FUNC_ARG);
         return BAD_FUNC_ARG;
     }
 
-    der = wolfSSL_X509_get_der(x509, &derSz);
+    der = cI_X509_get_der(x509, &derSz);
     if (der == NULL) {
-        WOLFSSL_LEAVE("wolfSSL_i2d_X509", MEMORY_E);
+        CI_LEAVE("cI_i2d_X509", MEMORY_E);
         return MEMORY_E;
     }
 
     if (out != NULL && *out == NULL) {
         *out = (unsigned char*)XMALLOC(derSz, NULL, DYNAMIC_TYPE_OPENSSL);
         if (*out == NULL) {
-            WOLFSSL_LEAVE("wolfSSL_i2d_X509", MEMORY_E);
+            CI_LEAVE("cI_i2d_X509", MEMORY_E);
             return MEMORY_E;
         }
         advance = 0;
@@ -7513,14 +7513,14 @@ int wolfSSL_i2d_X509(WOLFSSL_X509* x509, unsigned char** out)
             *out += derSz;
     }
 
-    WOLFSSL_LEAVE("wolfSSL_i2d_X509", derSz);
+    CI_LEAVE("cI_i2d_X509", derSz);
     return derSz;
 }
 
-#ifdef WOLFSSL_DUAL_ALG_CERTS
+#ifdef CI_DUAL_ALG_CERTS
 int wc_GeneratePreTBS(DecodedCert* cert, byte *der, int derSz) {
     int ret = 0;
-    WOLFSSL_X509 *x = NULL;
+    CI_X509 *x = NULL;
     byte certOwnsAltNames = 0;
     byte certIsCSR = 0;
 
@@ -7530,16 +7530,16 @@ int wc_GeneratePreTBS(DecodedCert* cert, byte *der, int derSz) {
 
     /* The call to CopyDecodedToX509() transfers ownership of the altNames in
      * the DecodedCert to the temporary X509 object, causing the list to be
-     * freed in wolfSSL_X509_free(). As this is an unintended side-effect, we
+     * freed in cI_X509_free(). As this is an unintended side-effect, we
      * have to save the ownerFlag here and transfer ownership back to the
      * DecodedCert prior to freeing the X509 object. */
     certOwnsAltNames = cert->weOwnAltNames;
 
-#ifdef WOLFSSL_CERT_REQ
+#ifdef CI_CERT_REQ
     certIsCSR = cert->isCSR;
 #endif
 
-    x = wolfSSL_X509_new();
+    x = cI_X509_new();
     if (x == NULL) {
         ret = MEMORY_E;
     }
@@ -7558,8 +7558,8 @@ int wc_GeneratePreTBS(DecodedCert* cert, byte *der, int derSz) {
         /* Remove sigOID so it won't be encoded. */
         x->sigOID = 0;
         /* We now have a PreTBS. Encode it. */
-        ret = wolfssl_x509_make_der(x, certIsCSR, der, &derSz, 0);
-        if (ret == WOLFSSL_SUCCESS) {
+        ret = ci_x509_make_der(x, certIsCSR, der, &derSz, 0);
+        if (ret == CI_SUCCESS) {
             ret = derSz;
         }
     }
@@ -7568,65 +7568,65 @@ int wc_GeneratePreTBS(DecodedCert* cert, byte *der, int derSz) {
         /* Safe the altNames list from being freed unitentionally. */
         x->altNames = NULL;
 
-        wolfSSL_X509_free(x);
+        cI_X509_free(x);
     }
 
     return ret;
 }
-#endif /* WOLFSSL_DUAL_ALG_CERTS */
+#endif /* CI_DUAL_ALG_CERTS */
 
 #ifndef NO_BIO
 /**
- * Converts the DER from bio and creates a WOLFSSL_X509 structure from it.
+ * Converts the DER from bio and creates a CI_X509 structure from it.
  * @param bio  is the structure holding DER
  * @param x509 certificate to create from DER. Can be NULL
  * @param req  1 for a CSR and 0 for a x509 cert
- * @return pointer to WOLFSSL_X509 structure on success and NULL on fail
+ * @return pointer to CI_X509 structure on success and NULL on fail
  */
-static WOLFSSL_X509* d2i_X509orX509REQ_bio(WOLFSSL_BIO* bio,
-                                            WOLFSSL_X509** x509, int req)
+static CI_X509* d2i_X509orX509REQ_bio(CI_BIO* bio,
+                                            CI_X509** x509, int req)
 {
-    WOLFSSL_X509* localX509 = NULL;
+    CI_X509* localX509 = NULL;
     byte* mem  = NULL;
     int    size;
 
-    WOLFSSL_ENTER("wolfSSL_d2i_X509_bio");
+    CI_ENTER("cI_d2i_X509_bio");
 
     if (bio == NULL) {
-        WOLFSSL_MSG("Bad Function Argument bio is NULL");
+        CI_MSG("Bad Function Argument bio is NULL");
         return NULL;
     }
 
-    size = wolfSSL_BIO_get_len(bio);
+    size = cI_BIO_get_len(bio);
     if (size <= 0) {
-        WOLFSSL_MSG("wolfSSL_BIO_get_len error. Possibly no pending data.");
-        WOLFSSL_ERROR(ASN1_R_HEADER_TOO_LONG);
+        CI_MSG("cI_BIO_get_len error. Possibly no pending data.");
+        CI_ERROR(ASN1_R_HEADER_TOO_LONG);
         return NULL;
     }
 
     if (!(mem = (byte*)XMALLOC(size, NULL, DYNAMIC_TYPE_OPENSSL))) {
-        WOLFSSL_MSG("malloc error");
+        CI_MSG("malloc error");
         return NULL;
     }
 
-    if ((size = wolfSSL_BIO_read(bio, mem, size)) == 0) {
-        WOLFSSL_MSG("wolfSSL_BIO_read error");
+    if ((size = cI_BIO_read(bio, mem, size)) == 0) {
+        CI_MSG("cI_BIO_read error");
         XFREE(mem, NULL, DYNAMIC_TYPE_OPENSSL);
         return NULL;
     }
 
     if (req) {
-#ifdef WOLFSSL_CERT_REQ
-        localX509 = wolfSSL_X509_REQ_d2i(NULL, mem, size);
+#ifdef CI_CERT_REQ
+        localX509 = cI_X509_REQ_d2i(NULL, mem, size);
 #else
-        WOLFSSL_MSG("CSR not compiled in");
+        CI_MSG("CSR not compiled in");
 #endif
     }
     else {
-        localX509 = wolfSSL_X509_d2i_ex(NULL, mem, size, bio->heap);
+        localX509 = cI_X509_d2i_ex(NULL, mem, size, bio->heap);
     }
     if (localX509 == NULL) {
-        WOLFSSL_MSG("wolfSSL_X509_d2i error");
+        CI_MSG("cI_X509_d2i error");
         XFREE(mem, NULL, DYNAMIC_TYPE_OPENSSL);
         return NULL;
     }
@@ -7639,13 +7639,13 @@ static WOLFSSL_X509* d2i_X509orX509REQ_bio(WOLFSSL_BIO* bio,
     return localX509;
 }
 
-WOLFSSL_X509* wolfSSL_d2i_X509_bio(WOLFSSL_BIO* bio, WOLFSSL_X509** x509)
+CI_X509* cI_d2i_X509_bio(CI_BIO* bio, CI_X509** x509)
 {
     return d2i_X509orX509REQ_bio(bio, x509, 0);
 }
 
-#ifdef WOLFSSL_CERT_REQ
-WOLFSSL_X509* wolfSSL_d2i_X509_REQ_bio(WOLFSSL_BIO* bio, WOLFSSL_X509** x509)
+#ifdef CI_CERT_REQ
+CI_X509* cI_d2i_X509_REQ_bio(CI_BIO* bio, CI_X509** x509)
 {
     return d2i_X509orX509REQ_bio(bio, x509, 1);
 }
@@ -7657,8 +7657,8 @@ WOLFSSL_X509* wolfSSL_d2i_X509_REQ_bio(WOLFSSL_BIO* bio, WOLFSSL_X509** x509)
 #ifdef OPENSSL_EXTRA
 /* Use the public key to verify the signature. Note: this only verifies
  * the certificate signature.
- * returns WOLFSSL_SUCCESS on successful signature verification */
-static int verifyX509orX509REQ(WOLFSSL_X509* x509, WOLFSSL_EVP_PKEY* pkey, int req)
+ * returns CI_SUCCESS on successful signature verification */
+static int verifyX509orX509REQ(CI_X509* x509, CI_EVP_PKEY* pkey, int req)
 {
     int ret;
     const byte* der;
@@ -7668,13 +7668,13 @@ static int verifyX509orX509REQ(WOLFSSL_X509* x509, WOLFSSL_EVP_PKEY* pkey, int r
     (void)req;
 
     if (x509 == NULL || pkey == NULL) {
-        return WOLFSSL_FATAL_ERROR;
+        return CI_FATAL_ERROR;
     }
 
-    der = wolfSSL_X509_get_der(x509, &derSz);
+    der = cI_X509_get_der(x509, &derSz);
     if (der == NULL) {
-        WOLFSSL_MSG("Error getting WOLFSSL_X509 DER");
-        return WOLFSSL_FATAL_ERROR;
+        CI_MSG("Error getting CI_X509 DER");
+        return CI_FATAL_ERROR;
     }
 
     switch (pkey->type) {
@@ -7691,11 +7691,11 @@ static int verifyX509orX509REQ(WOLFSSL_X509* x509, WOLFSSL_EVP_PKEY* pkey, int r
             break;
 
         default:
-            WOLFSSL_MSG("Unknown pkey key type");
-            return WOLFSSL_FATAL_ERROR;
+            CI_MSG("Unknown pkey key type");
+            return CI_FATAL_ERROR;
     }
 
-#ifdef WOLFSSL_CERT_REQ
+#ifdef CI_CERT_REQ
     if (req)
         ret = CheckCSRSignaturePubKey(der, (word32)derSz, x509->heap,
                 (unsigned char*)pkey->pkey.ptr, pkey->pkey_sz, type);
@@ -7704,25 +7704,25 @@ static int verifyX509orX509REQ(WOLFSSL_X509* x509, WOLFSSL_EVP_PKEY* pkey, int r
         ret = CheckCertSignaturePubKey(der, (word32)derSz, x509->heap,
                 (unsigned char*)pkey->pkey.ptr, pkey->pkey_sz, type);
     if (ret == 0) {
-        return WOLFSSL_SUCCESS;
+        return CI_SUCCESS;
     }
-    return WOLFSSL_FAILURE;
+    return CI_FAILURE;
 }
 
-int wolfSSL_X509_verify(WOLFSSL_X509* x509, WOLFSSL_EVP_PKEY* pkey)
+int cI_X509_verify(CI_X509* x509, CI_EVP_PKEY* pkey)
 {
     return verifyX509orX509REQ(x509, pkey, 0);
 }
 
-#ifdef WOLFSSL_CERT_REQ
-int wolfSSL_X509_REQ_verify(WOLFSSL_X509* x509, WOLFSSL_EVP_PKEY* pkey)
+#ifdef CI_CERT_REQ
+int cI_X509_REQ_verify(CI_X509* x509, CI_EVP_PKEY* pkey)
 {
     return verifyX509orX509REQ(x509, pkey, 1);
 }
-#endif /* WOLFSSL_CERT_REQ */
+#endif /* CI_CERT_REQ */
 
 #if !defined(NO_FILESYSTEM)
-static void *wolfSSL_d2i_X509_fp_ex(XFILE file, void **x509, int type)
+static void *cI_d2i_X509_fp_ex(XFILE file, void **x509, int type)
 {
     void *newx509 = NULL;
     byte *fileBuffer = NULL;
@@ -7746,28 +7746,28 @@ static void *wolfSSL_d2i_X509_fp_ex(XFILE file, void **x509, int type)
         return NULL;
     }
 
-    if (sz > MAX_WOLFSSL_FILE_SIZE || sz <= 0) {
-        WOLFSSL_MSG("d2i_X509_fp_ex file size error");
+    if (sz > MAX_CI_FILE_SIZE || sz <= 0) {
+        CI_MSG("d2i_X509_fp_ex file size error");
         return NULL;
     }
 
     fileBuffer = (byte *)XMALLOC(sz, NULL, DYNAMIC_TYPE_FILE);
     if (fileBuffer != NULL) {
         if ((long)XFREAD(fileBuffer, 1, (size_t)sz, file) != sz) {
-            WOLFSSL_MSG("File read failed");
+            CI_MSG("File read failed");
             goto err_exit;
         }
         if (type == CERT_TYPE) {
-            newx509 = (void *)wolfSSL_X509_d2i(NULL, fileBuffer, (int)sz);
+            newx509 = (void *)cI_X509_d2i(NULL, fileBuffer, (int)sz);
         }
     #ifdef HAVE_CRL
         else if (type == CRL_TYPE) {
-            newx509 = (void *)wolfSSL_d2i_X509_CRL(NULL, fileBuffer, (int)sz);
+            newx509 = (void *)cI_d2i_X509_CRL(NULL, fileBuffer, (int)sz);
         }
     #endif
-    #ifdef WOLFSSL_CERT_REQ
+    #ifdef CI_CERT_REQ
         else if (type == CERTREQ_TYPE) {
-             newx509 = (void *)wolfSSL_X509_REQ_d2i(NULL, fileBuffer, (int)sz);
+             newx509 = (void *)cI_X509_REQ_d2i(NULL, fileBuffer, (int)sz);
         }
     #endif
     #if !defined(NO_ASN) && !defined(NO_PWDBASED) && defined(HAVE_PKCS12)
@@ -7784,7 +7784,7 @@ static void *wolfSSL_d2i_X509_fp_ex(XFILE file, void **x509, int type)
             goto err_exit;
         }
         if (newx509 == NULL) {
-            WOLFSSL_MSG("X509 failed");
+            CI_MSG("X509 failed");
             goto err_exit;
         }
     }
@@ -7808,149 +7808,149 @@ _exit:
     return newx509;
 }
 
-#ifdef WOLFSSL_CERT_REQ
-WOLFSSL_X509* wolfSSL_d2i_X509_REQ_fp(XFILE fp, WOLFSSL_X509 **req)
+#ifdef CI_CERT_REQ
+CI_X509* cI_d2i_X509_REQ_fp(XFILE fp, CI_X509 **req)
 {
-    return (WOLFSSL_X509 *)wolfSSL_d2i_X509_fp_ex(fp, (void **)req,
+    return (CI_X509 *)cI_d2i_X509_fp_ex(fp, (void **)req,
                                                   CERTREQ_TYPE);
 }
-#endif /* WOLFSSL_CERT_REQ */
+#endif /* CI_CERT_REQ */
 
-WOLFSSL_X509 *wolfSSL_d2i_X509_fp(XFILE fp, WOLFSSL_X509 **x509)
+CI_X509 *cI_d2i_X509_fp(XFILE fp, CI_X509 **x509)
 {
-    WOLFSSL_ENTER("wolfSSL_d2i_X509_fp");
-    return (WOLFSSL_X509 *)wolfSSL_d2i_X509_fp_ex(fp, (void **)x509, CERT_TYPE);
+    CI_ENTER("cI_d2i_X509_fp");
+    return (CI_X509 *)cI_d2i_X509_fp_ex(fp, (void **)x509, CERT_TYPE);
 }
 
 /* load certificate or CRL file, and add it to the STORE           */
 /* @param ctx    a pointer to X509_LOOKUP structure                */
 /* @param file   file name to load                                 */
-/* @param type   WOLFSSL_FILETYPE_PEM or WOLFSSL_FILETYPE_ASN1     */
+/* @param type   CI_FILETYPE_PEM or CI_FILETYPE_ASN1     */
 /* @return a number of loading CRL or certificate, otherwise zero  */
-WOLFSSL_API int wolfSSL_X509_load_cert_crl_file(WOLFSSL_X509_LOOKUP *ctx,
+CI_API int cI_X509_load_cert_crl_file(CI_X509_LOOKUP *ctx,
     const char *file, int type)
 {
-    WOLFSSL_X509 *x509 = NULL;
+    CI_X509 *x509 = NULL;
 
     int cnt = 0;
 
-    WOLFSSL_ENTER("wolfSSL_X509_load_cert_crl_file");
+    CI_ENTER("cI_X509_load_cert_crl_file");
 
     /* stanity check */
     if (ctx == NULL || file == NULL) {
-        WOLFSSL_MSG("bad arguments");
+        CI_MSG("bad arguments");
         return 0;
     }
 
-    if (type != WOLFSSL_FILETYPE_PEM) {
-        x509 = wolfSSL_X509_load_certificate_file(file, type);
+    if (type != CI_FILETYPE_PEM) {
+        x509 = cI_X509_load_certificate_file(file, type);
         if (x509 != NULL) {
-            if (wolfSSL_X509_STORE_add_cert(ctx->store, x509)
-                                    == WOLFSSL_SUCCESS) {
+            if (cI_X509_STORE_add_cert(ctx->store, x509)
+                                    == CI_SUCCESS) {
                 cnt++;
             } else {
-                WOLFSSL_MSG("wolfSSL_X509_STORE_add_cert error");
+                CI_MSG("cI_X509_STORE_add_cert error");
             }
-            wolfSSL_X509_free(x509);
+            cI_X509_free(x509);
             x509 = NULL;
         } else {
-            WOLFSSL_MSG("wolfSSL_X509_load_certificate_file error");
+            CI_MSG("cI_X509_load_certificate_file error");
         }
 
     } else {
 #if defined(OPENSSL_ALL)
     #if !defined(NO_BIO)
-        STACK_OF(WOLFSSL_X509_INFO) *info;
-        WOLFSSL_X509_INFO *info_tmp;
+        STACK_OF(CI_X509_INFO) *info;
+        CI_X509_INFO *info_tmp;
         int i;
         int num = 0;
-        WOLFSSL_BIO *bio = wolfSSL_BIO_new_file(file, "rb");
+        CI_BIO *bio = cI_BIO_new_file(file, "rb");
         if(!bio) {
-            WOLFSSL_MSG("wolfSSL_BIO_new error");
+            CI_MSG("cI_BIO_new error");
             return cnt;
         }
 
-        info = wolfSSL_PEM_X509_INFO_read_bio(bio, NULL, NULL, NULL);
+        info = cI_PEM_X509_INFO_read_bio(bio, NULL, NULL, NULL);
 
-        wolfSSL_BIO_free(bio);
+        cI_BIO_free(bio);
 
         if (!info) {
-            WOLFSSL_MSG("wolfSSL_PEM_X509_INFO_read_bio error");
+            CI_MSG("cI_PEM_X509_INFO_read_bio error");
             return cnt;
         }
-        num = wolfSSL_sk_X509_INFO_num(info);
+        num = cI_sk_X509_INFO_num(info);
         for (i=0; i < num; i++) {
-            info_tmp = wolfSSL_sk_X509_INFO_value(info, i);
+            info_tmp = cI_sk_X509_INFO_value(info, i);
 
             if (info_tmp->x509) {
-                if(wolfSSL_X509_STORE_add_cert(ctx->store, info_tmp->x509) ==
-                    WOLFSSL_SUCCESS) {
+                if(cI_X509_STORE_add_cert(ctx->store, info_tmp->x509) ==
+                    CI_SUCCESS) {
                     cnt ++;
                 } else {
-                    WOLFSSL_MSG("wolfSSL_X509_STORE_add_cert failed");
+                    CI_MSG("cI_X509_STORE_add_cert failed");
                 }
             }
 #ifdef HAVE_CRL
             if (info_tmp->crl) {
-                if(wolfSSL_X509_STORE_add_crl(ctx->store, info_tmp->crl) ==
-                    WOLFSSL_SUCCESS) {
+                if(cI_X509_STORE_add_crl(ctx->store, info_tmp->crl) ==
+                    CI_SUCCESS) {
                     cnt ++;
                 } else {
-                    WOLFSSL_MSG("wolfSSL_X509_STORE_add_crl failed");
+                    CI_MSG("cI_X509_STORE_add_crl failed");
                 }
             }
 #endif
         }
-        wolfSSL_sk_X509_INFO_pop_free(info, wolfSSL_X509_INFO_free);
+        cI_sk_X509_INFO_pop_free(info, cI_X509_INFO_free);
     #elif defined(HAVE_CRL)
         /* Only supports one certificate or CRL in the file. */
-        WOLFSSL_X509_CRL* crl = NULL;
+        CI_X509_CRL* crl = NULL;
         XFILE fp = XFOPEN(file, "rb");
         if (fp == XBADFILE) {
-            WOLFSSL_MSG("XFOPEN error");
+            CI_MSG("XFOPEN error");
             return cnt;
         }
 
-        x509 = wolfSSL_PEM_read_X509(fp, NULL, NULL, NULL);
+        x509 = cI_PEM_read_X509(fp, NULL, NULL, NULL);
         if (x509 != NULL) {
-            if (wolfSSL_X509_STORE_add_cert(ctx->store, x509) ==
-                WOLFSSL_SUCCESS) {
+            if (cI_X509_STORE_add_cert(ctx->store, x509) ==
+                CI_SUCCESS) {
                 cnt++;
             }
             else {
-                WOLFSSL_MSG("wolfSSL_X509_STORE_add_cert failed");
+                CI_MSG("cI_X509_STORE_add_cert failed");
             }
         }
         else {
             if (XFSEEK(fp, 0, XSEEK_SET) != 0) {
-                WOLFSSL_MSG("XFSEEK error");
+                CI_MSG("XFSEEK error");
                 return cnt;
             }
-            crl = wolfSSL_PEM_read_X509_CRL(fp, NULL, NULL, NULL);
+            crl = cI_PEM_read_X509_CRL(fp, NULL, NULL, NULL);
             if (crl != NULL) {
-                if (wolfSSL_X509_STORE_add_crl(ctx->store, crl) ==
-                    WOLFSSL_SUCCESS) {
+                if (cI_X509_STORE_add_crl(ctx->store, crl) ==
+                    CI_SUCCESS) {
                     cnt++;
                 }
                 else {
-                    WOLFSSL_MSG("wolfSSL_X509_STORE_add_crl failed");
+                    CI_MSG("cI_X509_STORE_add_crl failed");
                 }
             }
             else {
-                WOLFSSL_MSG("Certificate and CRL not recognized");
+                CI_MSG("Certificate and CRL not recognized");
                 return cnt;
             }
         }
 
-        wolfSSL_X509_free(x509);
-        wolfSSL_X509_CRL_free(crl);
+        cI_X509_free(x509);
+        cI_X509_CRL_free(crl);
     #endif
 #else
     (void)cnt;
 #endif /* OPENSSL_ALL && !NO_BIO */
     }
 
-    WOLFSSL_LEAVE("wolfSSL_X509_load_ceretificate_crl_file", cnt);
+    CI_LEAVE("cI_X509_load_ceretificate_crl_file", cnt);
     return cnt;
 }
 #endif /* !NO_FILESYSTEM */
@@ -7959,21 +7959,21 @@ WOLFSSL_API int wolfSSL_X509_load_cert_crl_file(WOLFSSL_X509_LOOKUP *ctx,
 #ifdef HAVE_CRL
 
 #ifndef NO_BIO
-WOLFSSL_API WOLFSSL_X509_CRL *wolfSSL_d2i_X509_CRL_bio(WOLFSSL_BIO *bp,
-                                                    WOLFSSL_X509_CRL **x)
+CI_API CI_X509_CRL *cI_d2i_X509_CRL_bio(CI_BIO *bp,
+                                                    CI_X509_CRL **x)
 {
     int derSz;
     byte* der = NULL;
-    WOLFSSL_X509_CRL* crl = NULL;
+    CI_X509_CRL* crl = NULL;
 
     if (bp == NULL)
         return NULL;
 
-    if ((derSz = wolfSSL_BIO_get_len(bp)) > 0) {
+    if ((derSz = cI_BIO_get_len(bp)) > 0) {
         der = (byte*)XMALLOC(derSz, 0, DYNAMIC_TYPE_DER);
         if (der != NULL) {
-            if (wolfSSL_BIO_read(bp, der, derSz) == derSz) {
-                crl = wolfSSL_d2i_X509_CRL(x, der, derSz);
+            if (cI_BIO_read(bp, der, derSz) == derSz) {
+                crl = cI_d2i_X509_CRL(x, der, derSz);
             }
         }
     }
@@ -7987,94 +7987,94 @@ WOLFSSL_API WOLFSSL_X509_CRL *wolfSSL_d2i_X509_CRL_bio(WOLFSSL_BIO *bp,
 #endif
 
 #if !defined(NO_FILESYSTEM) && !defined(NO_STDIO_FILESYSTEM)
-WOLFSSL_X509_CRL *wolfSSL_d2i_X509_CRL_fp(XFILE fp, WOLFSSL_X509_CRL **crl)
+CI_X509_CRL *cI_d2i_X509_CRL_fp(XFILE fp, CI_X509_CRL **crl)
 {
-    WOLFSSL_ENTER("wolfSSL_d2i_X509_CRL_fp");
-    return (WOLFSSL_X509_CRL *)wolfSSL_d2i_X509_fp_ex(fp, (void **)crl, CRL_TYPE);
+    CI_ENTER("cI_d2i_X509_CRL_fp");
+    return (CI_X509_CRL *)cI_d2i_X509_fp_ex(fp, (void **)crl, CRL_TYPE);
 }
 
 /* Read CRL file, and add it to store and corresponding cert manager     */
 /* @param ctx   a pointer of X509_LOOKUP back to the X509_STORE          */
 /* @param file  a file to read                                           */
-/* @param type  WOLFSSL_FILETYPE_PEM or WOLFSSL_FILETYPE_ASN1            */
-/* @return WOLFSSL_SUCCESS(1) on successful, otherwise WOLFSSL_FAILURE(0)*/
-WOLFSSL_API int wolfSSL_X509_load_crl_file(WOLFSSL_X509_LOOKUP *ctx,
+/* @param type  CI_FILETYPE_PEM or CI_FILETYPE_ASN1            */
+/* @return CI_SUCCESS(1) on successful, otherwise CI_FAILURE(0)*/
+CI_API int cI_X509_load_crl_file(CI_X509_LOOKUP *ctx,
                                              const char *file, int type)
 {
 #ifndef NO_BIO
-    int ret = WOLFSSL_FAILURE;
+    int ret = CI_FAILURE;
     int count = 0;
-    WOLFSSL_BIO *bio = NULL;
-    WOLFSSL_X509_CRL *crl = NULL;
+    CI_BIO *bio = NULL;
+    CI_X509_CRL *crl = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_X509_load_crl_file");
+    CI_ENTER("cI_X509_load_crl_file");
 
     if (ctx == NULL || file == NULL)
         return ret;
 
-    if ((bio = wolfSSL_BIO_new(wolfSSL_BIO_s_file())) == NULL)
+    if ((bio = cI_BIO_new(cI_BIO_s_file())) == NULL)
         return ret;
 
-    if (wolfSSL_BIO_read_filename(bio, file) <= 0) {
-        wolfSSL_BIO_free(bio);
-        return ret;
-    }
-
-    if (wolfSSL_BIO_read_filename(bio, file) <= 0) {
-        wolfSSL_BIO_free(bio);
+    if (cI_BIO_read_filename(bio, file) <= 0) {
+        cI_BIO_free(bio);
         return ret;
     }
 
-    if (type == WOLFSSL_FILETYPE_PEM) {
+    if (cI_BIO_read_filename(bio, file) <= 0) {
+        cI_BIO_free(bio);
+        return ret;
+    }
+
+    if (type == CI_FILETYPE_PEM) {
         do {
-            crl = wolfSSL_PEM_read_bio_X509_CRL(bio, NULL, NULL, NULL);
+            crl = cI_PEM_read_bio_X509_CRL(bio, NULL, NULL, NULL);
             if (crl == NULL) {
                 if (count <= 0) {
-                    WOLFSSL_MSG("Load crl failed");
+                    CI_MSG("Load crl failed");
                 }
                 break;
             }
 
-            ret = wolfSSL_X509_STORE_add_crl(ctx->store, crl);
-            if (ret == WOLFSSL_FAILURE) {
-                WOLFSSL_MSG("Adding crl failed");
+            ret = cI_X509_STORE_add_crl(ctx->store, crl);
+            if (ret == CI_FAILURE) {
+                CI_MSG("Adding crl failed");
                 break;
             }
             count++;
-            wolfSSL_X509_CRL_free(crl);
+            cI_X509_CRL_free(crl);
             crl = NULL;
         }   while(crl == NULL);
 
         ret = count;
     }
-    else if (type == WOLFSSL_FILETYPE_ASN1) {
-        crl = wolfSSL_d2i_X509_CRL_bio(bio, NULL);
+    else if (type == CI_FILETYPE_ASN1) {
+        crl = cI_d2i_X509_CRL_bio(bio, NULL);
         if (crl == NULL) {
-            WOLFSSL_MSG("Load crl failed");
+            CI_MSG("Load crl failed");
         } else {
-            ret = wolfSSL_X509_STORE_add_crl(ctx->store, crl);
-            if (ret == WOLFSSL_FAILURE) {
-                WOLFSSL_MSG("Adding crl failed");
+            ret = cI_X509_STORE_add_crl(ctx->store, crl);
+            if (ret == CI_FAILURE) {
+                CI_MSG("Adding crl failed");
             } else {
                 ret = 1;/* handled a file */
             }
         }
     } else {
-        WOLFSSL_MSG("Invalid file type");
+        CI_MSG("Invalid file type");
     }
 
-    wolfSSL_X509_CRL_free(crl);
-    wolfSSL_BIO_free(bio);
+    cI_X509_CRL_free(crl);
+    cI_BIO_free(bio);
 
-    WOLFSSL_LEAVE("wolfSSL_X509_load_crl_file", ret);
+    CI_LEAVE("cI_X509_load_crl_file", ret);
     return ret;
 #else
-    int ret = WOLFSSL_FAILURE;
+    int ret = CI_FAILURE;
     int count = 0;
     XFILE fp;
-    WOLFSSL_X509_CRL *crl = NULL;
+    CI_X509_CRL *crl = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_X509_load_crl_file");
+    CI_ENTER("cI_X509_load_crl_file");
 
     if (ctx == NULL || file == NULL)
         return ret;
@@ -8082,38 +8082,38 @@ WOLFSSL_API int wolfSSL_X509_load_crl_file(WOLFSSL_X509_LOOKUP *ctx,
     if ((fp = XFOPEN(file, "rb")) == XBADFILE)
         return ret;
 
-    if (type == WOLFSSL_FILETYPE_PEM) {
+    if (type == CI_FILETYPE_PEM) {
         do {
-            crl = wolfSSL_PEM_read_X509_CRL(fp, NULL, NULL, NULL);
+            crl = cI_PEM_read_X509_CRL(fp, NULL, NULL, NULL);
             if (crl == NULL) {
                 if (count <= 0) {
-                    WOLFSSL_MSG("Load crl failed");
+                    CI_MSG("Load crl failed");
                 }
                 break;
             }
 
-            ret = wolfSSL_X509_STORE_add_crl(ctx->store, crl);
-            if (ret == WOLFSSL_FAILURE) {
-                WOLFSSL_MSG("Adding crl failed");
+            ret = cI_X509_STORE_add_crl(ctx->store, crl);
+            if (ret == CI_FAILURE) {
+                CI_MSG("Adding crl failed");
                 break;
             }
             count++;
-            wolfSSL_X509_CRL_free(crl);
+            cI_X509_CRL_free(crl);
             crl = NULL;
         }
         while(crl == NULL);
 
         ret = count;
     }
-    else if (type == WOLFSSL_FILETYPE_ASN1) {
-        crl = wolfSSL_d2i_X509_CRL_fp(fp, NULL);
+    else if (type == CI_FILETYPE_ASN1) {
+        crl = cI_d2i_X509_CRL_fp(fp, NULL);
         if (crl == NULL) {
-            WOLFSSL_MSG("Load crl failed");
+            CI_MSG("Load crl failed");
         }
         else {
-            ret = wolfSSL_X509_STORE_add_crl(ctx->store, crl);
-            if (ret == WOLFSSL_FAILURE) {
-                WOLFSSL_MSG("Adding crl failed");
+            ret = cI_X509_STORE_add_crl(ctx->store, crl);
+            if (ret == CI_FAILURE) {
+                CI_MSG("Adding crl failed");
             }
             else {
                 ret = 1;/* handled a file */
@@ -8121,43 +8121,43 @@ WOLFSSL_API int wolfSSL_X509_load_crl_file(WOLFSSL_X509_LOOKUP *ctx,
         }
     }
     else {
-        WOLFSSL_MSG("Invalid file type");
+        CI_MSG("Invalid file type");
     }
 
-    wolfSSL_X509_CRL_free(crl);
+    cI_X509_CRL_free(crl);
     XFCLOSE(fp);
 
-    WOLFSSL_LEAVE("wolfSSL_X509_load_crl_file", ret);
+    CI_LEAVE("cI_X509_load_crl_file", ret);
     return ret;
 #endif /* !NO_BIO */
 }
 #endif /* !NO_FILESYSTEM */
 
 
-WOLFSSL_X509_CRL* wolfSSL_d2i_X509_CRL(WOLFSSL_X509_CRL** crl,
+CI_X509_CRL* cI_d2i_X509_CRL(CI_X509_CRL** crl,
         const unsigned char* in, int len)
 {
-    WOLFSSL_X509_CRL *newcrl = NULL;
-    int ret = WOLFSSL_SUCCESS;
+    CI_X509_CRL *newcrl = NULL;
+    int ret = CI_SUCCESS;
 
-    WOLFSSL_ENTER("wolfSSL_d2i_X509_CRL");
+    CI_ENTER("cI_d2i_X509_CRL");
 
     if (in == NULL) {
-        WOLFSSL_MSG("Bad argument value");
+        CI_MSG("Bad argument value");
     } else {
-        newcrl =(WOLFSSL_X509_CRL*)XMALLOC(sizeof(WOLFSSL_X509_CRL), NULL,
+        newcrl =(CI_X509_CRL*)XMALLOC(sizeof(CI_X509_CRL), NULL,
                 DYNAMIC_TYPE_CRL);
         if (newcrl == NULL){
-            WOLFSSL_MSG("New CRL allocation failed");
+            CI_MSG("New CRL allocation failed");
         } else {
             ret = InitCRL(newcrl, NULL);
             if (ret < 0) {
-                WOLFSSL_MSG("Init tmp CRL failed");
+                CI_MSG("Init tmp CRL failed");
             } else {
-                ret = BufferLoadCRL(newcrl, in, len, WOLFSSL_FILETYPE_ASN1,
+                ret = BufferLoadCRL(newcrl, in, len, CI_FILETYPE_ASN1,
                     NO_VERIFY);
-                if (ret != WOLFSSL_SUCCESS) {
-                    WOLFSSL_MSG("Buffer Load CRL failed");
+                if (ret != CI_SUCCESS) {
+                    CI_MSG("Buffer Load CRL failed");
                 } else {
                     if (crl) {
                         *crl = newcrl;
@@ -8167,8 +8167,8 @@ WOLFSSL_X509_CRL* wolfSSL_d2i_X509_CRL(WOLFSSL_X509_CRL** crl,
         }
     }
 
-    if((ret != WOLFSSL_SUCCESS) && (newcrl != NULL)) {
-        wolfSSL_X509_CRL_free(newcrl);
+    if((ret != CI_SUCCESS) && (newcrl != NULL)) {
+        cI_X509_CRL_free(newcrl);
         newcrl = NULL;
     }
 
@@ -8179,7 +8179,7 @@ WOLFSSL_X509_CRL* wolfSSL_d2i_X509_CRL(WOLFSSL_X509_CRL** crl,
  * return X509_NAME*  on success
  * return NULL on failure
  */
-WOLFSSL_X509_NAME* wolfSSL_X509_CRL_get_issuer_name(WOLFSSL_X509_CRL* crl)
+CI_X509_NAME* cI_X509_CRL_get_issuer_name(CI_X509_CRL* crl)
 {
     if (crl == NULL || crl->crlList == NULL)
         return NULL;
@@ -8191,7 +8191,7 @@ WOLFSSL_X509_NAME* wolfSSL_X509_CRL_get_issuer_name(WOLFSSL_X509_CRL* crl)
  * return version on success
  * return 0 on failure
  */
-int wolfSSL_X509_CRL_version(WOLFSSL_X509_CRL* crl)
+int cI_X509_CRL_version(CI_X509_CRL* crl)
 {
     if (crl == NULL || crl->crlList == NULL)
         return 0;
@@ -8203,7 +8203,7 @@ int wolfSSL_X509_CRL_version(WOLFSSL_X509_CRL* crl)
  * return OID on success
  * return 0 on failure
  */
-int wolfSSL_X509_CRL_get_signature_type(WOLFSSL_X509_CRL* crl)
+int cI_X509_CRL_get_signature_type(CI_X509_CRL* crl)
 {
     if (crl == NULL || crl->crlList == NULL)
         return 0;
@@ -8215,7 +8215,7 @@ int wolfSSL_X509_CRL_get_signature_type(WOLFSSL_X509_CRL* crl)
  * return NID on success
  * return 0 on failure
  */
-int wolfSSL_X509_CRL_get_signature_nid(const WOLFSSL_X509_CRL* crl)
+int cI_X509_CRL_get_signature_nid(const CI_X509_CRL* crl)
 {
     if (crl == NULL || crl->crlList == NULL)
         return 0;
@@ -8224,12 +8224,12 @@ int wolfSSL_X509_CRL_get_signature_nid(const WOLFSSL_X509_CRL* crl)
 }
 
 /* Retrieve signature from CRL
- * return WOLFSSL_SUCCESS on success and negative values on failure
+ * return CI_SUCCESS on success and negative values on failure
  */
-int wolfSSL_X509_CRL_get_signature(WOLFSSL_X509_CRL* crl,
+int cI_X509_CRL_get_signature(CI_X509_CRL* crl,
     unsigned char* buf, int* bufSz)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_CRL_get_signature");
+    CI_ENTER("cI_X509_CRL_get_signature");
 
     if (crl == NULL || crl->crlList == NULL ||
         crl->crlList->signature == NULL || bufSz == NULL)
@@ -8239,36 +8239,36 @@ int wolfSSL_X509_CRL_get_signature(WOLFSSL_X509_CRL* crl,
         XMEMCPY(buf, crl->crlList->signature, *bufSz);
     *bufSz = (int)crl->crlList->signatureSz;
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 /* Retrieve serial number from RevokedCert
- * return WOLFSSL_SUCCESS on success and negative values on failure
+ * return CI_SUCCESS on success and negative values on failure
  */
-int wolfSSL_X509_REVOKED_get_serial_number(RevokedCert* rev,
+int cI_X509_REVOKED_get_serial_number(RevokedCert* rev,
     byte* in, int* inOutSz)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_REVOKED_get_serial_number");
+    CI_ENTER("cI_X509_REVOKED_get_serial_number");
     if (rev == NULL || inOutSz == NULL) {
         return BAD_FUNC_ARG;
     }
 
     if (in != NULL) {
         if (*inOutSz < rev->serialSz) {
-            WOLFSSL_MSG("Serial buffer too small");
+            CI_MSG("Serial buffer too small");
             return BUFFER_E;
         }
         XMEMCPY(in, rev->serialNumber, rev->serialSz);
     }
     *inOutSz = rev->serialSz;
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
-const WOLFSSL_ASN1_INTEGER* wolfSSL_X509_REVOKED_get0_serial_number(const
-                                                      WOLFSSL_X509_REVOKED *rev)
+const CI_ASN1_INTEGER* cI_X509_REVOKED_get0_serial_number(const
+                                                      CI_X509_REVOKED *rev)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_REVOKED_get0_serial_number");
+    CI_ENTER("cI_X509_REVOKED_get0_serial_number");
 
     if (rev != NULL) {
         return rev->serialNumber;
@@ -8277,11 +8277,11 @@ const WOLFSSL_ASN1_INTEGER* wolfSSL_X509_REVOKED_get0_serial_number(const
         return NULL;
 }
 
-#ifndef NO_WOLFSSL_STUB
-const WOLFSSL_ASN1_TIME* wolfSSL_X509_REVOKED_get0_revocation_date(const
-                                                      WOLFSSL_X509_REVOKED *rev)
+#ifndef NO_CI_STUB
+const CI_ASN1_TIME* cI_X509_REVOKED_get0_revocation_date(const
+                                                      CI_X509_REVOKED *rev)
 {
-    WOLFSSL_STUB("wolfSSL_X509_REVOKED_get0_revocation_date");
+    CI_STUB("cI_X509_REVOKED_get0_revocation_date");
 
     (void) rev;
     return NULL;
@@ -8291,54 +8291,54 @@ const WOLFSSL_ASN1_TIME* wolfSSL_X509_REVOKED_get0_revocation_date(const
 
 #ifndef NO_BIO
 /* print serial number out
-*  return WOLFSSL_SUCCESS on success
+*  return CI_SUCCESS on success
 */
-static int X509RevokedPrintSerial(WOLFSSL_BIO* bio, RevokedCert* rev,
+static int X509RevokedPrintSerial(CI_BIO* bio, RevokedCert* rev,
     int indent)
 {
     unsigned char serial[32];
     int  sz = sizeof(serial);
 
     XMEMSET(serial, 0, sz);
-    if (wolfSSL_X509_REVOKED_get_serial_number(rev, serial, &sz)
-            == WOLFSSL_SUCCESS) {
+    if (cI_X509_REVOKED_get_serial_number(rev, serial, &sz)
+            == CI_SUCCESS) {
         X509PrintSerial_ex(bio, serial, sz, 0, indent);
     }
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 
 /* print out the signature in human readable format for use with
-* wolfSSL_X509_CRL_print()
- * return WOLFSSL_SUCCESS on success
+* cI_X509_CRL_print()
+ * return CI_SUCCESS on success
  */
-static int X509CRLPrintSignature(WOLFSSL_BIO* bio, WOLFSSL_X509_CRL* crl,
+static int X509CRLPrintSignature(CI_BIO* bio, CI_X509_CRL* crl,
         int algOnly, int indent)
 {
     int sigSz = 0;
 
-    if (wolfSSL_X509_CRL_get_signature(crl, NULL, &sigSz) <= 0) {
-        return WOLFSSL_FAILURE;
+    if (cI_X509_CRL_get_signature(crl, NULL, &sigSz) <= 0) {
+        return CI_FAILURE;
     }
 
     if (sigSz > 0) {
         unsigned char* sig;
-        int sigNid = wolfSSL_X509_CRL_get_signature_nid(crl);
+        int sigNid = cI_X509_CRL_get_signature_nid(crl);
 
         sig = (unsigned char*)XMALLOC(sigSz, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         if (sig == NULL) {
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
         }
 
-        if (wolfSSL_X509_CRL_get_signature(crl, sig, &sigSz) <= 0) {
+        if (cI_X509_CRL_get_signature(crl, sig, &sigSz) <= 0) {
             XFREE(sig, NULL, DYNAMIC_TYPE_TMP_BUFFER);
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
         }
 
         if (X509PrintSignature_ex(bio, sig, sigSz, sigNid, algOnly, indent)
-                != WOLFSSL_SUCCESS) {
+                != CI_SUCCESS) {
             XFREE(sig, NULL, DYNAMIC_TYPE_TMP_BUFFER);
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
         }
 
         if (sig != NULL) {
@@ -8347,46 +8347,46 @@ static int X509CRLPrintSignature(WOLFSSL_BIO* bio, WOLFSSL_X509_CRL* crl,
 
     }
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 #endif /* !NO_BIO */
 
 #if !defined(NO_BIO) && defined(XSNPRINTF)
 /* print out the extensions in human readable format for use with
- * wolfSSL_X509_CRL_print()
- * return WOLFSSL_SUCCESS on success
+ * cI_X509_CRL_print()
+ * return CI_SUCCESS on success
  */
-static int X509CRLPrintExtensions(WOLFSSL_BIO* bio, WOLFSSL_X509_CRL* crl,
+static int X509CRLPrintExtensions(CI_BIO* bio, CI_X509_CRL* crl,
         int indent)
 {
     char tmp[MAX_WIDTH]; /* buffer for XSNPRINTF */
 
     if (XSNPRINTF(tmp, MAX_WIDTH, "%*s%s\n", indent, "",
                 "CRL extensions:") >= MAX_WIDTH) {
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
 
-    if (wolfSSL_BIO_write(bio, tmp, (int)XSTRLEN(tmp)) <= 0) {
-            return WOLFSSL_FAILURE;
+    if (cI_BIO_write(bio, tmp, (int)XSTRLEN(tmp)) <= 0) {
+            return CI_FAILURE;
     }
 
     if (crl->crlList->crlNumber) {
         if (XSNPRINTF(tmp, MAX_WIDTH, "%*s%s\n", indent + 4, "",
                     "X509v3 CRL Number:") >= MAX_WIDTH) {
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
         }
 
-        if (wolfSSL_BIO_write(bio, tmp, (int)XSTRLEN(tmp)) <= 0) {
-            return WOLFSSL_FAILURE;
+        if (cI_BIO_write(bio, tmp, (int)XSTRLEN(tmp)) <= 0) {
+            return CI_FAILURE;
         }
 
         if (XSNPRINTF(tmp, MAX_WIDTH, "%*s%d\n", indent + 8, "",
             crl->crlList->crlNumber) >= MAX_WIDTH)
         {
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
         }
-        if (wolfSSL_BIO_write(bio, tmp, (int)XSTRLEN(tmp)) <= 0) {
-            return WOLFSSL_FAILURE;
+        if (cI_BIO_write(bio, tmp, (int)XSTRLEN(tmp)) <= 0) {
+            return CI_FAILURE;
         }
         XMEMSET(tmp, 0, sizeof(tmp));
     }
@@ -8399,53 +8399,53 @@ static int X509CRLPrintExtensions(WOLFSSL_BIO* bio, WOLFSSL_X509_CRL* crl,
 
         if (XSNPRINTF(tmp, MAX_WIDTH, "%*s%s", indent + 4, "",
                     "X509v3 Authority Key Identifier:") >= MAX_WIDTH) {
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
         }
 
         XSTRNCAT(tmp, "\n", MAX_WIDTH - XSTRLEN(tmp) - 1);
 
-        if (wolfSSL_BIO_write(bio, tmp, (int)XSTRLEN(tmp)) <= 0) {
-            return WOLFSSL_FAILURE;
+        if (cI_BIO_write(bio, tmp, (int)XSTRLEN(tmp)) <= 0) {
+            return CI_FAILURE;
         }
         XMEMSET(tmp, 0, MAX_WIDTH);
 
         if (XSNPRINTF(tmp, MAX_WIDTH - 1, "%*s%s",
                     indent + 8, "", "keyid") >= MAX_WIDTH) {
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
         }
 
 
         for (i = 0; i < XSTRLEN((char*)crl->crlList->extAuthKeyId); i++) {
             /* check if buffer is almost full */
             if (XSTRLEN(tmp) >= sizeof(tmp) - valSz) {
-                if (wolfSSL_BIO_write(bio, tmp, (int)XSTRLEN(tmp)) <= 0) {
-                    return WOLFSSL_FAILURE;
+                if (cI_BIO_write(bio, tmp, (int)XSTRLEN(tmp)) <= 0) {
+                    return CI_FAILURE;
                 }
                 tmp[0] = '\0';
             }
             if (XSNPRINTF(val, (size_t)valSz, ":%02X", crl->crlList->extAuthKeyId[i])
                 >= valSz)
             {
-                WOLFSSL_MSG("buffer overrun");
-                return WOLFSSL_FAILURE;
+                CI_MSG("buffer overrun");
+                return CI_FAILURE;
             }
             XSTRNCAT(tmp, val, valSz);
         }
         XSTRNCAT(tmp, "\n", XSTRLEN("\n") + 1);
-        if (wolfSSL_BIO_write(bio, tmp, (int)XSTRLEN(tmp)) <= 0) {
-            return WOLFSSL_FAILURE;
+        if (cI_BIO_write(bio, tmp, (int)XSTRLEN(tmp)) <= 0) {
+            return CI_FAILURE;
         }
     }
 #endif
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 /* iterate through a CRL's Revoked Certs and print out in human
- * readable format for use with wolfSSL_X509_CRL_print()
- * return WOLFSSL_SUCCESS on success
+ * readable format for use with cI_X509_CRL_print()
+ * return CI_SUCCESS on success
  */
-static int X509CRLPrintRevoked(WOLFSSL_BIO* bio, WOLFSSL_X509_CRL* crl,
+static int X509CRLPrintRevoked(CI_BIO* bio, CI_X509_CRL* crl,
         int indent)
 {
     char tmp[MAX_WIDTH]; /* buffer for XSNPRINTF */
@@ -8456,38 +8456,38 @@ static int X509CRLPrintRevoked(WOLFSSL_BIO* bio, WOLFSSL_X509_CRL* crl,
 
         if (XSNPRINTF(tmp, MAX_WIDTH, "%*s%s\n", indent, "",
                     "Revoked Certificates:") >= MAX_WIDTH) {
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
         }
 
-        if (wolfSSL_BIO_write(bio, tmp, (int)XSTRLEN(tmp)) <= 0) {
-            return WOLFSSL_FAILURE;
+        if (cI_BIO_write(bio, tmp, (int)XSTRLEN(tmp)) <= 0) {
+            return CI_FAILURE;
         }
         XMEMSET(tmp, 0, MAX_WIDTH);
 
         for (i = 0; i < crl->crlList->totalCerts; i++) {
             if (revoked->serialSz > 0) {
                 if (X509RevokedPrintSerial(bio, revoked, indent + 4)
-                        != WOLFSSL_SUCCESS) {
-                    return WOLFSSL_FAILURE;
+                        != CI_SUCCESS) {
+                    return CI_FAILURE;
                 }
             }
         #ifndef NO_ASN_TIME
              if (XSNPRINTF(tmp, MAX_WIDTH, "%*s%s", indent + 8, "",
                          "Revocation Date: ") >= MAX_WIDTH) {
-                return WOLFSSL_FAILURE;
+                return CI_FAILURE;
             }
 
-            if (wolfSSL_BIO_write(bio, tmp, (int)XSTRLEN(tmp)) <= 0) {
-                return WOLFSSL_FAILURE;
+            if (cI_BIO_write(bio, tmp, (int)XSTRLEN(tmp)) <= 0) {
+                return CI_FAILURE;
             }
 
             if (revoked->revDate[0] != 0) {
                 if (GetTimeString(revoked->revDate, ASN_UTC_TIME,
-                    tmp, MAX_WIDTH) != WOLFSSL_SUCCESS) {
+                    tmp, MAX_WIDTH) != CI_SUCCESS) {
                     if (GetTimeString(revoked->revDate, ASN_GENERALIZED_TIME,
-                    tmp, MAX_WIDTH) != WOLFSSL_SUCCESS) {
-                        WOLFSSL_MSG("Error getting revocation date");
-                        return WOLFSSL_FAILURE;
+                    tmp, MAX_WIDTH) != CI_SUCCESS) {
+                        CI_MSG("Error getting revocation date");
+                        return CI_FAILURE;
                     }
                 }
             }
@@ -8495,53 +8495,53 @@ static int X509CRLPrintRevoked(WOLFSSL_BIO* bio, WOLFSSL_X509_CRL* crl,
                 XSTRNCPY(tmp, "Not Set", MAX_WIDTH-1);
             }
             tmp[MAX_WIDTH - 1] = '\0'; /* make sure null terminated */
-            if (wolfSSL_BIO_write(bio, tmp, (int)XSTRLEN(tmp)) <= 0) {
-                return WOLFSSL_FAILURE;
+            if (cI_BIO_write(bio, tmp, (int)XSTRLEN(tmp)) <= 0) {
+                return CI_FAILURE;
             }
 
-            if (wolfSSL_BIO_write(bio, "\n", (int)XSTRLEN("\n")) <= 0) {
-                return WOLFSSL_FAILURE;
+            if (cI_BIO_write(bio, "\n", (int)XSTRLEN("\n")) <= 0) {
+                return CI_FAILURE;
             }
         #endif
             revoked = revoked->next;
         }
     }
     else {
-        if (wolfSSL_BIO_write(bio, "No Revoked Certificates.\n",
+        if (cI_BIO_write(bio, "No Revoked Certificates.\n",
                        (int)XSTRLEN("No Revoked Certificates.\n")) <= 0) {
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
         }
     }
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 #ifndef NO_ASN_TIME
 /* print out the last/next update times in human readable
- * format for use with wolfSSL_X509_CRL_print()
- * return WOLFSSL_SUCCESS on success
+ * format for use with cI_X509_CRL_print()
+ * return CI_SUCCESS on success
  */
-static int X509CRLPrintDates(WOLFSSL_BIO* bio, WOLFSSL_X509_CRL* crl,
+static int X509CRLPrintDates(CI_BIO* bio, CI_X509_CRL* crl,
         int indent)
 {
     char tmp[MAX_WIDTH]; /* buffer for XSNPRINTF */
 
     if (XSNPRINTF(tmp, MAX_WIDTH, "%*s%s", indent, "",
                 "Last Update: ") >= MAX_WIDTH) {
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
 
-    if (wolfSSL_BIO_write(bio, tmp, (int)XSTRLEN(tmp)) <= 0) {
-        return WOLFSSL_FAILURE;
+    if (cI_BIO_write(bio, tmp, (int)XSTRLEN(tmp)) <= 0) {
+        return CI_FAILURE;
     }
 
     if (crl->crlList->lastDate[0] != 0) {
         if (GetTimeString(crl->crlList->lastDate, ASN_UTC_TIME,
-            tmp, MAX_WIDTH) != WOLFSSL_SUCCESS) {
+            tmp, MAX_WIDTH) != CI_SUCCESS) {
             if (GetTimeString(crl->crlList->lastDate, ASN_GENERALIZED_TIME,
-            tmp, MAX_WIDTH) != WOLFSSL_SUCCESS) {
-                WOLFSSL_MSG("Error getting last update date");
-                return WOLFSSL_FAILURE;
+            tmp, MAX_WIDTH) != CI_SUCCESS) {
+                CI_MSG("Error getting last update date");
+                return CI_FAILURE;
             }
         }
     }
@@ -8549,30 +8549,30 @@ static int X509CRLPrintDates(WOLFSSL_BIO* bio, WOLFSSL_X509_CRL* crl,
         XSTRNCPY(tmp, "Not Set", sizeof(tmp)-1);
     }
     tmp[sizeof(tmp) - 1] = '\0'; /* make sure null terminated */
-    if (wolfSSL_BIO_write(bio, tmp, (int)XSTRLEN(tmp)) <= 0) {
-        return WOLFSSL_FAILURE;
+    if (cI_BIO_write(bio, tmp, (int)XSTRLEN(tmp)) <= 0) {
+        return CI_FAILURE;
     }
 
-    if (wolfSSL_BIO_write(bio, "\n", (int)XSTRLEN("\n")) <= 0) {
-        return WOLFSSL_FAILURE;
+    if (cI_BIO_write(bio, "\n", (int)XSTRLEN("\n")) <= 0) {
+        return CI_FAILURE;
     }
 
     if (XSNPRINTF(tmp, MAX_WIDTH, "%*s%s", indent, "",
                 "Next Update: ") >= MAX_WIDTH) {
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
 
-    if (wolfSSL_BIO_write(bio, tmp, (int)XSTRLEN(tmp)) <= 0) {
-        return WOLFSSL_FAILURE;
+    if (cI_BIO_write(bio, tmp, (int)XSTRLEN(tmp)) <= 0) {
+        return CI_FAILURE;
     }
 
     if (crl->crlList->nextDate[0] != 0) {
         if (GetTimeString(crl->crlList->nextDate, ASN_UTC_TIME,
-            tmp, MAX_WIDTH) != WOLFSSL_SUCCESS) {
+            tmp, MAX_WIDTH) != CI_SUCCESS) {
             if (GetTimeString(crl->crlList->nextDate, ASN_GENERALIZED_TIME,
-            tmp, MAX_WIDTH) != WOLFSSL_SUCCESS) {
-                WOLFSSL_MSG("Error getting next update date");
-                return WOLFSSL_FAILURE;
+            tmp, MAX_WIDTH) != CI_SUCCESS) {
+                CI_MSG("Error getting next update date");
+                return CI_FAILURE;
             }
         }
     }
@@ -8580,98 +8580,98 @@ static int X509CRLPrintDates(WOLFSSL_BIO* bio, WOLFSSL_X509_CRL* crl,
         XSTRNCPY(tmp, "Not Set", sizeof(tmp)-1);
     }
     tmp[sizeof(tmp) - 1] = '\0'; /* make sure null terminated */
-    if (wolfSSL_BIO_write(bio, tmp, (int)XSTRLEN(tmp)) <= 0) {
-        return WOLFSSL_FAILURE;
+    if (cI_BIO_write(bio, tmp, (int)XSTRLEN(tmp)) <= 0) {
+        return CI_FAILURE;
     }
 
-    if (wolfSSL_BIO_write(bio, "\n", (int)XSTRLEN("\n")) <= 0) {
-        return WOLFSSL_FAILURE;
+    if (cI_BIO_write(bio, "\n", (int)XSTRLEN("\n")) <= 0) {
+        return CI_FAILURE;
     }
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 #endif
 
 /* Writes the human readable form of x509 to bio.
  *
- * bio  WOLFSSL_BIO to write to.
+ * bio  CI_BIO to write to.
  * crl Certificate revocation list to write.
  *
- * returns WOLFSSL_SUCCESS on success and WOLFSSL_FAILURE on failure
+ * returns CI_SUCCESS on success and CI_FAILURE on failure
  */
-int wolfSSL_X509_CRL_print(WOLFSSL_BIO* bio, WOLFSSL_X509_CRL* crl)
+int cI_X509_CRL_print(CI_BIO* bio, CI_X509_CRL* crl)
 {
     char issuType[] = "Issuer: ";
 
     if (bio == NULL || crl == NULL || crl->crlList == NULL) {
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
 
-    if (wolfSSL_BIO_write(bio, "Certificate Revocation List (CRL):\n",
+    if (cI_BIO_write(bio, "Certificate Revocation List (CRL):\n",
                   (int)XSTRLEN("Certificate Revocation List (CRL):\n")) <= 0) {
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
     }
 
     /* print version */
-    if (X509PrintVersion(bio, wolfSSL_X509_CRL_version(crl), 8)
-            != WOLFSSL_SUCCESS) {
-        return WOLFSSL_FAILURE;
+    if (X509PrintVersion(bio, cI_X509_CRL_version(crl), 8)
+            != CI_SUCCESS) {
+        return CI_FAILURE;
     }
 
     /* print signature algo */
-    if (X509CRLPrintSignature(bio, crl, 1, 8) != WOLFSSL_SUCCESS) {
-        return WOLFSSL_FAILURE;
+    if (X509CRLPrintSignature(bio, crl, 1, 8) != CI_SUCCESS) {
+        return CI_FAILURE;
     }
 
     /* print issuer name */
-    if (X509PrintName(bio, wolfSSL_X509_CRL_get_issuer_name(crl), issuType, 8)
-            != WOLFSSL_SUCCESS) {
-        return WOLFSSL_FAILURE;
+    if (X509PrintName(bio, cI_X509_CRL_get_issuer_name(crl), issuType, 8)
+            != CI_SUCCESS) {
+        return CI_FAILURE;
     }
 
 #ifndef NO_ASN_TIME
     /* print last and next update times */
-    if (X509CRLPrintDates(bio, crl, 8) != WOLFSSL_SUCCESS) {
-        return WOLFSSL_FAILURE;
+    if (X509CRLPrintDates(bio, crl, 8) != CI_SUCCESS) {
+        return CI_FAILURE;
     }
 #endif
 
     /* print CRL extensions */
-    if (X509CRLPrintExtensions(bio, crl, 8) != WOLFSSL_SUCCESS) {
-        return WOLFSSL_FAILURE;
+    if (X509CRLPrintExtensions(bio, crl, 8) != CI_SUCCESS) {
+        return CI_FAILURE;
     }
 
     /* print CRL Revoked Certs */
-    if (X509CRLPrintRevoked(bio, crl, 0) != WOLFSSL_SUCCESS) {
-        return WOLFSSL_FAILURE;
+    if (X509CRLPrintRevoked(bio, crl, 0) != CI_SUCCESS) {
+        return CI_FAILURE;
     }
 
-    if (X509CRLPrintSignature(bio, crl, 0, 4) != WOLFSSL_SUCCESS) {
-        return WOLFSSL_FAILURE;
+    if (X509CRLPrintSignature(bio, crl, 0, 4) != CI_SUCCESS) {
+        return CI_FAILURE;
     }
 
-    if (wolfSSL_BIO_write(bio, "\n\0", (int)XSTRLEN("\n\0")) <= 0) {
-        return WOLFSSL_FAILURE;
+    if (cI_BIO_write(bio, "\n\0", (int)XSTRLEN("\n\0")) <= 0) {
+        return CI_FAILURE;
     }
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 #endif /* !NO_BIO && XSNPRINTF */
 #endif /* HAVE_CRL */
 #endif /* OPENSSL_EXTRA */
 
-#if defined(HAVE_CRL) && (defined(OPENSSL_EXTRA) || defined(WOLFSSL_WPAS_SMALL))
-void wolfSSL_X509_CRL_free(WOLFSSL_X509_CRL *crl)
+#if defined(HAVE_CRL) && (defined(OPENSSL_EXTRA) || defined(CI_WPAS_SMALL))
+void cI_X509_CRL_free(CI_X509_CRL *crl)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_CRL_free");
+    CI_ENTER("cI_X509_CRL_free");
 
     if (crl)
         FreeCRL(crl, 1);
 }
-#endif /* HAVE_CRL && (OPENSSL_EXTRA || WOLFSSL_WPAS_SMALL) */
+#endif /* HAVE_CRL && (OPENSSL_EXTRA || CI_WPAS_SMALL) */
 
 #ifdef OPENSSL_EXTRA
-WOLFSSL_ASN1_TIME* wolfSSL_X509_CRL_get_lastUpdate(WOLFSSL_X509_CRL* crl)
+CI_ASN1_TIME* cI_X509_CRL_get_lastUpdate(CI_X509_CRL* crl)
 {
     if ((crl != NULL) && (crl->crlList != NULL) &&
         (crl->crlList->lastDateAsn1.data[0] != 0)) {
@@ -8681,7 +8681,7 @@ WOLFSSL_ASN1_TIME* wolfSSL_X509_CRL_get_lastUpdate(WOLFSSL_X509_CRL* crl)
         return NULL;
 }
 
-WOLFSSL_ASN1_TIME* wolfSSL_X509_CRL_get_nextUpdate(WOLFSSL_X509_CRL* crl)
+CI_ASN1_TIME* cI_X509_CRL_get_nextUpdate(CI_X509_CRL* crl)
 {
     if ((crl != NULL) && (crl->crlList != NULL) &&
         (crl->crlList->nextDateAsn1.data[0] != 0)) {
@@ -8691,12 +8691,12 @@ WOLFSSL_ASN1_TIME* wolfSSL_X509_CRL_get_nextUpdate(WOLFSSL_X509_CRL* crl)
         return NULL;
 }
 
-#ifndef NO_WOLFSSL_STUB
-int wolfSSL_X509_CRL_verify(WOLFSSL_X509_CRL* crl, WOLFSSL_EVP_PKEY* key)
+#ifndef NO_CI_STUB
+int cI_X509_CRL_verify(CI_X509_CRL* crl, CI_EVP_PKEY* key)
 {
     (void)crl;
     (void)key;
-    WOLFSSL_STUB("X509_CRL_verify");
+    CI_STUB("X509_CRL_verify");
     return 0;
 }
 #endif
@@ -8705,19 +8705,19 @@ int wolfSSL_X509_CRL_verify(WOLFSSL_X509_CRL* crl, WOLFSSL_EVP_PKEY* key)
 #ifdef OPENSSL_EXTRA
 
 
-WOLFSSL_X509_VERIFY_PARAM* wolfSSL_X509_VERIFY_PARAM_new(void)
+CI_X509_VERIFY_PARAM* cI_X509_VERIFY_PARAM_new(void)
 {
-    WOLFSSL_X509_VERIFY_PARAM *param = NULL;
-    param = (WOLFSSL_X509_VERIFY_PARAM*)XMALLOC(
-            sizeof(WOLFSSL_X509_VERIFY_PARAM), NULL, DYNAMIC_TYPE_OPENSSL);
+    CI_X509_VERIFY_PARAM *param = NULL;
+    param = (CI_X509_VERIFY_PARAM*)XMALLOC(
+            sizeof(CI_X509_VERIFY_PARAM), NULL, DYNAMIC_TYPE_OPENSSL);
     if (param != NULL)
-        XMEMSET(param, 0, sizeof(WOLFSSL_X509_VERIFY_PARAM ));
+        XMEMSET(param, 0, sizeof(CI_X509_VERIFY_PARAM ));
 
     return(param);
 }
 
 
-void wolfSSL_X509_VERIFY_PARAM_free(WOLFSSL_X509_VERIFY_PARAM *param)
+void cI_X509_VERIFY_PARAM_free(CI_X509_VERIFY_PARAM *param)
 {
     if (param != NULL)
         XFREE(param, NULL, DYNAMIC_TYPE_OPENSSL);
@@ -8725,21 +8725,21 @@ void wolfSSL_X509_VERIFY_PARAM_free(WOLFSSL_X509_VERIFY_PARAM *param)
 
 
 /* Sets flags by OR'ing with existing value. */
-int wolfSSL_X509_VERIFY_PARAM_set_flags(WOLFSSL_X509_VERIFY_PARAM *param,
+int cI_X509_VERIFY_PARAM_set_flags(CI_X509_VERIFY_PARAM *param,
         unsigned long flags)
 {
-    int ret = WOLFSSL_FAILURE;
+    int ret = CI_FAILURE;
 
     if (param != NULL) {
         param->flags |= flags;
-        ret = WOLFSSL_SUCCESS;
+        ret = CI_SUCCESS;
     }
 
     return ret;
 }
 
 
-int wolfSSL_X509_VERIFY_PARAM_get_flags(WOLFSSL_X509_VERIFY_PARAM *param)
+int cI_X509_VERIFY_PARAM_get_flags(CI_X509_VERIFY_PARAM *param)
 {
     int ret = 0;
 
@@ -8751,23 +8751,23 @@ int wolfSSL_X509_VERIFY_PARAM_get_flags(WOLFSSL_X509_VERIFY_PARAM *param)
 }
 
 
-int wolfSSL_X509_VERIFY_PARAM_clear_flags(WOLFSSL_X509_VERIFY_PARAM *param,
+int cI_X509_VERIFY_PARAM_clear_flags(CI_X509_VERIFY_PARAM *param,
         unsigned long flags)
 {
-    int ret = WOLFSSL_FAILURE;
+    int ret = CI_FAILURE;
 
     if (param != NULL) {
         param->flags &= ~flags;
-        ret = WOLFSSL_SUCCESS;
+        ret = CI_SUCCESS;
     }
 
     return ret;
 }
 
-/* note WOLFSSL_X509_VERIFY_PARAM does not record purpose, trust, depth, or
+/* note CI_X509_VERIFY_PARAM does not record purpose, trust, depth, or
  * auth_level.
  */
-static const WOLFSSL_X509_VERIFY_PARAM x509_verify_param_builtins[] = {
+static const CI_X509_VERIFY_PARAM x509_verify_param_builtins[] = {
     {
      "ssl_client",              /* name */
      0,                         /* check_time */
@@ -8788,9 +8788,9 @@ static const WOLFSSL_X509_VERIFY_PARAM x509_verify_param_builtins[] = {
     }
 };
 
-const WOLFSSL_X509_VERIFY_PARAM *wolfSSL_X509_VERIFY_PARAM_lookup(const char *name)
+const CI_X509_VERIFY_PARAM *cI_X509_VERIFY_PARAM_lookup(const char *name)
 {
-    const WOLFSSL_X509_VERIFY_PARAM *param = &x509_verify_param_builtins[0],
+    const CI_X509_VERIFY_PARAM *param = &x509_verify_param_builtins[0],
         *param_end = &x509_verify_param_builtins[XELEM_CNT(x509_verify_param_builtins)];
     while (param < param_end) {
         if (XSTRCMP(name, param->name) == 0)
@@ -8802,17 +8802,17 @@ const WOLFSSL_X509_VERIFY_PARAM *wolfSSL_X509_VERIFY_PARAM_lookup(const char *na
 
 /* inherits properties of param "to" to param "from"
 *
-* WOLFSSL_VPARAM_DEFAULT          any values in "src" is copied
+* CI_VPARAM_DEFAULT          any values in "src" is copied
 *                                 if "src" value is new for "to".
-* WOLFSSL_VPARAM_OVERWRITE        all values of "form" are copied to "to"
-* WOLFSSL_VPARAM_RESET_FLAGS      the flag values are copied, not Ored
-* WOLFSSL_VPARAM_LOCKED           don't copy any values
-* WOLFSSL_VPARAM_ONCE             the current inherit_flags is zerroed
+* CI_VPARAM_OVERWRITE        all values of "form" are copied to "to"
+* CI_VPARAM_RESET_FLAGS      the flag values are copied, not Ored
+* CI_VPARAM_LOCKED           don't copy any values
+* CI_VPARAM_ONCE             the current inherit_flags is zerroed
 */
-int wolfSSL_X509_VERIFY_PARAM_inherit(WOLFSSL_X509_VERIFY_PARAM *to,
-                                         const WOLFSSL_X509_VERIFY_PARAM *from)
+int cI_X509_VERIFY_PARAM_inherit(CI_X509_VERIFY_PARAM *to,
+                                         const CI_X509_VERIFY_PARAM *from)
 {
-    int ret = WOLFSSL_FAILURE;
+    int ret = CI_FAILURE;
     int isOverWrite = 0;
     int isDefault = 0;
     unsigned int flags;
@@ -8820,30 +8820,30 @@ int wolfSSL_X509_VERIFY_PARAM_inherit(WOLFSSL_X509_VERIFY_PARAM *to,
     /* sanity check */
     if (!to || !from) {
         /* be compatible to openssl return value */
-        return WOLFSSL_SUCCESS;
+        return CI_SUCCESS;
     }
     flags = to->inherit_flags | from->inherit_flags;
 
-    if (flags & WOLFSSL_VPARAM_LOCKED) {
-        return WOLFSSL_SUCCESS;
+    if (flags & CI_VPARAM_LOCKED) {
+        return CI_SUCCESS;
     }
 
-    if (flags & WOLFSSL_VPARAM_ONCE) {
+    if (flags & CI_VPARAM_ONCE) {
         to->inherit_flags = 0;
     }
 
-    isOverWrite = (flags & WOLFSSL_VPARAM_OVERWRITE);
-    isDefault = (flags & WOLFSSL_VPARAM_DEFAULT);
+    isOverWrite = (flags & CI_VPARAM_OVERWRITE);
+    isDefault = (flags & CI_VPARAM_DEFAULT);
 
     /* copy check_time if check time is not set */
-    if ((to->flags & WOLFSSL_USE_CHECK_TIME) == 0 || isOverWrite) {
+    if ((to->flags & CI_USE_CHECK_TIME) == 0 || isOverWrite) {
            to->check_time = from->check_time;
-           to->flags &= ~WOLFSSL_USE_CHECK_TIME;
+           to->flags &= ~CI_USE_CHECK_TIME;
     }
     /* host name */
     if (isOverWrite ||
         (from->hostName[0] != 0 && (to->hostName[0] == 0 || isDefault))) {
-            if (!(ret = wolfSSL_X509_VERIFY_PARAM_set1_host(to, from->hostName,
+            if (!(ret = cI_X509_VERIFY_PARAM_set1_host(to, from->hostName,
                 (unsigned int)XSTRLEN(from->hostName))))
                 return ret;
         to->hostFlags = from->hostFlags;
@@ -8852,11 +8852,11 @@ int wolfSSL_X509_VERIFY_PARAM_inherit(WOLFSSL_X509_VERIFY_PARAM *to,
     if (isOverWrite ||
         (from->ipasc[0] != 0 && (to->ipasc[0] == 0 || isDefault))) {
 
-            if (!(ret = wolfSSL_X509_VERIFY_PARAM_set1_ip_asc(to, from->ipasc)))
+            if (!(ret = cI_X509_VERIFY_PARAM_set1_ip_asc(to, from->ipasc)))
                 return ret;
     }
 
-    if (flags & WOLFSSL_VPARAM_RESET_FLAGS)
+    if (flags & CI_VPARAM_RESET_FLAGS)
         to->flags = 0;
 
     to->flags |= from->flags;
@@ -8865,25 +8865,25 @@ int wolfSSL_X509_VERIFY_PARAM_inherit(WOLFSSL_X509_VERIFY_PARAM *to,
 }
 
 /******************************************************************************
-* wolfSSL_X509_VERIFY_PARAM_set1_host - sets the DNS hostname to name
+* cI_X509_VERIFY_PARAM_set1_host - sets the DNS hostname to name
 * hostnames is cleared if name is NULL or empty.
 *
 * RETURNS:
 *
 */
-int wolfSSL_X509_VERIFY_PARAM_set1_host(WOLFSSL_X509_VERIFY_PARAM* pParam,
+int cI_X509_VERIFY_PARAM_set1_host(CI_X509_VERIFY_PARAM* pParam,
                                          const char* name,
                                          unsigned int nameSz)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_VERIFY_PARAM_set1_host");
+    CI_ENTER("cI_X509_VERIFY_PARAM_set1_host");
 
     if (pParam == NULL)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 
     /* If name is NULL, clear hostname. */
     if (name == NULL) {
-        XMEMSET(pParam->hostName, 0, WOLFSSL_HOST_NAME_MAX);
-        return WOLFSSL_SUCCESS;
+        XMEMSET(pParam->hostName, 0, CI_HOST_NAME_MAX);
+        return CI_SUCCESS;
     }
 
     /* If name is NULL-terminated, namelen can be set to zero. */
@@ -8894,27 +8894,27 @@ int wolfSSL_X509_VERIFY_PARAM_set1_host(WOLFSSL_X509_VERIFY_PARAM* pParam,
     if (nameSz > 0 && name[nameSz - 1] == '\0')
         nameSz--;
 
-    if (nameSz > WOLFSSL_HOST_NAME_MAX-1) {
-        WOLFSSL_MSG("Truncating name");
-        nameSz = WOLFSSL_HOST_NAME_MAX-1;
+    if (nameSz > CI_HOST_NAME_MAX-1) {
+        CI_MSG("Truncating name");
+        nameSz = CI_HOST_NAME_MAX-1;
     }
 
     if (nameSz > 0) {
         XMEMCPY(pParam->hostName, name, nameSz);
         XMEMSET(pParam->hostName + nameSz, 0,
-                WOLFSSL_HOST_NAME_MAX - nameSz);
+                CI_HOST_NAME_MAX - nameSz);
     }
 
     pParam->hostName[nameSz] = '\0';
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 /* Set VERIFY PARAM from "from" pointer to "to" pointer */
-int wolfSSL_X509_VERIFY_PARAM_set1(WOLFSSL_X509_VERIFY_PARAM *to,
-                                   const WOLFSSL_X509_VERIFY_PARAM *from)
+int cI_X509_VERIFY_PARAM_set1(CI_X509_VERIFY_PARAM *to,
+                                   const CI_X509_VERIFY_PARAM *from)
 {
-    int ret = WOLFSSL_FAILURE;
+    int ret = CI_FAILURE;
     unsigned int _inherit_flags;
 
     if (!to) {
@@ -8926,9 +8926,9 @@ int wolfSSL_X509_VERIFY_PARAM_set1(WOLFSSL_X509_VERIFY_PARAM *to,
     /* Ored DEFAULT inherit flag property to copy "from" contents to "to"
     *  contents
     */
-    to->inherit_flags |= WOLFSSL_VPARAM_DEFAULT;
+    to->inherit_flags |= CI_VPARAM_DEFAULT;
 
-    ret = wolfSSL_X509_VERIFY_PARAM_inherit(to, from);
+    ret = cI_X509_VERIFY_PARAM_inherit(to, from);
 
     /* restore inherit flag */
     to->inherit_flags = _inherit_flags;
@@ -8937,7 +8937,7 @@ int wolfSSL_X509_VERIFY_PARAM_set1(WOLFSSL_X509_VERIFY_PARAM *to,
 }
 
 /* Set the host flag in the X509_VERIFY_PARAM structure */
-void wolfSSL_X509_VERIFY_PARAM_set_hostflags(WOLFSSL_X509_VERIFY_PARAM* param,
+void cI_X509_VERIFY_PARAM_set_hostflags(CI_X509_VERIFY_PARAM* param,
                                              unsigned int flags)
 {
     if (param != NULL) {
@@ -8953,20 +8953,20 @@ void wolfSSL_X509_VERIFY_PARAM_set_hostflags(WOLFSSL_X509_VERIFY_PARAM* param,
  *       parameter, and it must be an exact match with the IP in the cert.
  *
  * return 1 for success and 0 for failure*/
-int wolfSSL_X509_VERIFY_PARAM_set1_ip_asc(WOLFSSL_X509_VERIFY_PARAM *param,
+int cI_X509_VERIFY_PARAM_set1_ip_asc(CI_X509_VERIFY_PARAM *param,
         const char *ipasc)
 {
-    int ret = WOLFSSL_FAILURE;
+    int ret = CI_FAILURE;
 
     if (param != NULL) {
         if (ipasc == NULL) {
             param->ipasc[0] = '\0';
         }
         else {
-            XSTRLCPY(param->ipasc, ipasc, WOLFSSL_MAX_IPSTR);
-            param->ipasc[WOLFSSL_MAX_IPSTR-1] = '\0';
+            XSTRLCPY(param->ipasc, ipasc, CI_MAX_IPSTR);
+            param->ipasc[CI_MAX_IPSTR-1] = '\0';
         }
-        ret = WOLFSSL_SUCCESS;
+        ret = CI_SUCCESS;
     }
 
     return ret;
@@ -8978,10 +8978,10 @@ int wolfSSL_X509_VERIFY_PARAM_set1_ip_asc(WOLFSSL_X509_VERIFY_PARAM *param,
  * @param  iplen size of ip, 4 for ipv4, 16 for ipv6
  * @return 1 for success and 0 for failure
  */
-int wolfSSL_X509_VERIFY_PARAM_set1_ip(WOLFSSL_X509_VERIFY_PARAM* param,
+int cI_X509_VERIFY_PARAM_set1_ip(CI_X509_VERIFY_PARAM* param,
     const unsigned char* ip, size_t iplen)
 {
-    int ret = WOLFSSL_FAILURE;
+    int ret = CI_FAILURE;
 #ifndef NO_FILESYSTEM
     char* buf = NULL;
     char* p = NULL;
@@ -8993,7 +8993,7 @@ int wolfSSL_X509_VERIFY_PARAM_set1_ip(WOLFSSL_X509_VERIFY_PARAM* param,
 
     /* sanity check */
     if (param == NULL || (iplen != 0 && iplen != 4 && iplen != 16)) {
-        WOLFSSL_MSG("bad function arg");
+        CI_MSG("bad function arg");
         return ret;
     }
 #ifndef NO_FILESYSTEM
@@ -9001,7 +9001,7 @@ int wolfSSL_X509_VERIFY_PARAM_set1_ip(WOLFSSL_X509_VERIFY_PARAM* param,
         /* ipv4 www.xxx.yyy.zzz max 15 length + Null termination */
         buf = (char*)XMALLOC(16, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         if (!buf) {
-            WOLFSSL_MSG("failed malloc");
+            CI_MSG("failed malloc");
             return ret;
         }
 
@@ -9036,7 +9036,7 @@ int wolfSSL_X509_VERIFY_PARAM_set1_ip(WOLFSSL_X509_VERIFY_PARAM* param,
         */
         buf = (char*)XMALLOC(max_ipv6_len, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         if (!buf) {
-            WOLFSSL_MSG("failed malloc");
+            CI_MSG("failed malloc");
             return ret;
         }
         p = buf;
@@ -9058,7 +9058,7 @@ int wolfSSL_X509_VERIFY_PARAM_set1_ip(WOLFSSL_X509_VERIFY_PARAM* param,
             }
             /* sanity check */
             if (XSTRLEN(buf) > max_ipv6_len) {
-                WOLFSSL_MSG("The target ip address exceeds buffer length(40)");
+                CI_MSG("The target ip address exceeds buffer length(40)");
                 XFREE(buf, NULL, DYNAMIC_TYPE_TMP_BUFFER);
                 buf = NULL;
                 break;
@@ -9080,13 +9080,13 @@ int wolfSSL_X509_VERIFY_PARAM_set1_ip(WOLFSSL_X509_VERIFY_PARAM* param,
         }
     }
     else {
-        WOLFSSL_MSG("iplen is zero, do nothing");
-        return WOLFSSL_SUCCESS;
+        CI_MSG("iplen is zero, do nothing");
+        return CI_SUCCESS;
     }
 
     if (buf) {
         /* set address to ip asc */
-        ret = wolfSSL_X509_VERIFY_PARAM_set1_ip_asc(param, buf);
+        ret = cI_X509_VERIFY_PARAM_set1_ip_asc(param, buf);
         XFREE(buf, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     }
 #else
@@ -9098,26 +9098,26 @@ int wolfSSL_X509_VERIFY_PARAM_set1_ip(WOLFSSL_X509_VERIFY_PARAM* param,
     return ret;
 }
 
-#ifndef NO_WOLFSSL_STUB
-void wolfSSL_X509_OBJECT_free_contents(WOLFSSL_X509_OBJECT* obj)
+#ifndef NO_CI_STUB
+void cI_X509_OBJECT_free_contents(CI_X509_OBJECT* obj)
 {
     (void)obj;
-    WOLFSSL_STUB("X509_OBJECT_free_contents");
+    CI_STUB("X509_OBJECT_free_contents");
 }
 #endif
 
 #ifndef NO_ASN_TIME
-int wolfSSL_X509_cmp_current_time(const WOLFSSL_ASN1_TIME* asnTime)
+int cI_X509_cmp_current_time(const CI_ASN1_TIME* asnTime)
 {
-    return wolfSSL_X509_cmp_time(asnTime, NULL);
+    return cI_X509_cmp_time(asnTime, NULL);
 }
 
 /* return -1 if asnTime is earlier than or equal to cmpTime, and 1 otherwise
  * return 0 on error
  */
-int wolfSSL_X509_cmp_time(const WOLFSSL_ASN1_TIME* asnTime, time_t* cmpTime)
+int cI_X509_cmp_time(const CI_ASN1_TIME* asnTime, time_t* cmpTime)
 {
-    int ret = WOLFSSL_FAILURE;
+    int ret = CI_FAILURE;
     time_t tmpTime, *pTime = &tmpTime;
     struct tm ts, *tmpTs, *ct;
 #if defined(NEED_TMP_TIME)
@@ -9131,7 +9131,7 @@ int wolfSSL_X509_cmp_time(const WOLFSSL_ASN1_TIME* asnTime, time_t* cmpTime)
     (void)tmpTs;
 
     if (asnTime == NULL) {
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
 
     if (cmpTime == NULL) {
@@ -9142,10 +9142,10 @@ int wolfSSL_X509_cmp_time(const WOLFSSL_ASN1_TIME* asnTime, time_t* cmpTime)
         pTime = cmpTime;
     }
 
-    if (wolfSSL_ASN1_TIME_to_tm((WOLFSSL_ASN1_TIME*)asnTime, &ts) !=
-                                                              WOLFSSL_SUCCESS) {
-        WOLFSSL_MSG("Failed to convert WOLFSSL_ASN1_TIME to struct tm.");
-        return WOLFSSL_FAILURE;
+    if (cI_ASN1_TIME_to_tm((CI_ASN1_TIME*)asnTime, &ts) !=
+                                                              CI_SUCCESS) {
+        CI_MSG("Failed to convert CI_ASN1_TIME to struct tm.");
+        return CI_FAILURE;
     }
 
     /* Convert to time struct*/
@@ -9161,87 +9161,87 @@ int wolfSSL_X509_cmp_time(const WOLFSSL_ASN1_TIME* asnTime, time_t* cmpTime)
 }
 #endif /* !NO_ASN_TIME */
 
-#if (defined(OPENSSL_EXTRA) || defined(WOLFSSL_WPAS_SMALL)) && \
+#if (defined(OPENSSL_EXTRA) || defined(CI_WPAS_SMALL)) && \
     !defined(NO_ASN_TIME) && !defined(USER_TIME) && !defined(TIME_OVERRIDES)
-WOLFSSL_ASN1_TIME *wolfSSL_X509_time_adj_ex(WOLFSSL_ASN1_TIME *asnTime,
+CI_ASN1_TIME *cI_X509_time_adj_ex(CI_ASN1_TIME *asnTime,
     int offset_day, long offset_sec, time_t *in_tm)
 {
     /* get current time if in_tm is null */
     time_t t = in_tm ? *in_tm : wc_Time(0);
-    return wolfSSL_ASN1_TIME_adj(asnTime, t, offset_day, offset_sec);
+    return cI_ASN1_TIME_adj(asnTime, t, offset_day, offset_sec);
 }
 
-WOLFSSL_ASN1_TIME *wolfSSL_X509_time_adj(WOLFSSL_ASN1_TIME *asnTime,
+CI_ASN1_TIME *cI_X509_time_adj(CI_ASN1_TIME *asnTime,
     long offset_sec, time_t *in_tm)
 {
-    return wolfSSL_X509_time_adj_ex(asnTime, 0, offset_sec, in_tm);
+    return cI_X509_time_adj_ex(asnTime, 0, offset_sec, in_tm);
 }
 
-WOLFSSL_ASN1_TIME* wolfSSL_X509_gmtime_adj(WOLFSSL_ASN1_TIME *s, long adj)
+CI_ASN1_TIME* cI_X509_gmtime_adj(CI_ASN1_TIME *s, long adj)
 {
-    return wolfSSL_X509_time_adj(s, adj, NULL);
+    return cI_X509_time_adj(s, adj, NULL);
 }
 #endif
 
-#ifndef NO_WOLFSSL_STUB
-int wolfSSL_sk_X509_REVOKED_num(WOLFSSL_X509_REVOKED* revoked)
+#ifndef NO_CI_STUB
+int cI_sk_X509_REVOKED_num(CI_X509_REVOKED* revoked)
 {
     (void)revoked;
-    WOLFSSL_STUB("sk_X509_REVOKED_num");
+    CI_STUB("sk_X509_REVOKED_num");
     return 0;
 }
 #endif
 
-#ifndef NO_WOLFSSL_STUB
-WOLFSSL_X509_REVOKED* wolfSSL_X509_CRL_get_REVOKED(WOLFSSL_X509_CRL* crl)
+#ifndef NO_CI_STUB
+CI_X509_REVOKED* cI_X509_CRL_get_REVOKED(CI_X509_CRL* crl)
 {
     (void)crl;
-    WOLFSSL_STUB("X509_CRL_get_REVOKED");
+    CI_STUB("X509_CRL_get_REVOKED");
     return 0;
 }
 #endif
 
-#ifndef NO_WOLFSSL_STUB
-WOLFSSL_X509_REVOKED* wolfSSL_sk_X509_REVOKED_value(
-                                    WOLFSSL_X509_REVOKED* revoked, int value)
+#ifndef NO_CI_STUB
+CI_X509_REVOKED* cI_sk_X509_REVOKED_value(
+                                    CI_X509_REVOKED* revoked, int value)
 {
     (void)revoked;
     (void)value;
-    WOLFSSL_STUB("sk_X509_REVOKED_value");
+    CI_STUB("sk_X509_REVOKED_value");
     return 0;
 }
 #endif
 
 #endif /* OPENSSL_EXTRA */
 
-#if defined(OPENSSL_EXTRA) || defined(WOLFSSL_WPAS_SMALL)
+#if defined(OPENSSL_EXTRA) || defined(CI_WPAS_SMALL)
 
-WOLFSSL_ASN1_INTEGER* wolfSSL_X509_get_serialNumber(WOLFSSL_X509* x509)
+CI_ASN1_INTEGER* cI_X509_get_serialNumber(CI_X509* x509)
 {
-    WOLFSSL_ASN1_INTEGER* a;
+    CI_ASN1_INTEGER* a;
     int i = 0;
 
-    WOLFSSL_ENTER("wolfSSL_X509_get_serialNumber");
+    CI_ENTER("cI_X509_get_serialNumber");
 
     if (x509 == NULL) {
-        WOLFSSL_MSG("NULL function argument");
+        CI_MSG("NULL function argument");
         return NULL;
     }
 
     if (x509->serialNumber != NULL)
        return x509->serialNumber;
 
-    a = wolfSSL_ASN1_INTEGER_new();
+    a = cI_ASN1_INTEGER_new();
     if (a == NULL)
         return NULL;
 
     /* Make sure there is space for the data, ASN.1 type and length. */
-    if (x509->serialSz > (WOLFSSL_ASN1_INTEGER_MAX - 2)) {
+    if (x509->serialSz > (CI_ASN1_INTEGER_MAX - 2)) {
         /* dynamically create data buffer, +2 for type and length */
         a->data = (unsigned char*)XMALLOC(x509->serialSz + 2, NULL,
                 DYNAMIC_TYPE_OPENSSL);
         if (a->data == NULL) {
-            wolfSSL_ASN1_INTEGER_free(a);
+            cI_ASN1_INTEGER_free(a);
             return NULL;
         }
         a->dataMax   = (unsigned int)x509->serialSz + 2;
@@ -9249,10 +9249,10 @@ WOLFSSL_ASN1_INTEGER* wolfSSL_X509_get_serialNumber(WOLFSSL_X509* x509)
     } else {
         /* Use array instead of dynamic memory */
         a->data    = a->intData;
-        a->dataMax = WOLFSSL_ASN1_INTEGER_MAX;
+        a->dataMax = CI_ASN1_INTEGER_MAX;
     }
 
-    #if defined(WOLFSSL_QT) || defined(WOLFSSL_HAPROXY)
+    #if defined(CI_QT) || defined(CI_HAPROXY)
         XMEMCPY(&a->data[i], x509->serial, x509->serialSz);
         a->length = x509->serialSz;
     #else
@@ -9267,39 +9267,39 @@ WOLFSSL_ASN1_INTEGER* wolfSSL_X509_get_serialNumber(WOLFSSL_X509* x509)
     return a;
 }
 
-#endif /* OPENSSL_EXTRA || WOLFSSL_WPAS_SMALL */
+#endif /* OPENSSL_EXTRA || CI_WPAS_SMALL */
 
 #ifdef OPENSSL_EXTRA
 
-#if defined(OPENSSL_ALL) || defined(WOLFSSL_APACHE_HTTPD) \
-    || defined(WOLFSSL_HAPROXY) || defined(WOLFSSL_WPAS)
-WOLFSSL_X509_ALGOR* wolfSSL_X509_ALGOR_new(void)
+#if defined(OPENSSL_ALL) || defined(CI_APACHE_HTTPD) \
+    || defined(CI_HAPROXY) || defined(CI_WPAS)
+CI_X509_ALGOR* cI_X509_ALGOR_new(void)
 {
-    WOLFSSL_X509_ALGOR* ret;
-    ret = (WOLFSSL_X509_ALGOR*)XMALLOC(sizeof(WOLFSSL_X509_ALGOR), NULL,
+    CI_X509_ALGOR* ret;
+    ret = (CI_X509_ALGOR*)XMALLOC(sizeof(CI_X509_ALGOR), NULL,
                                        DYNAMIC_TYPE_OPENSSL);
     if (ret) {
-        XMEMSET(ret, 0, sizeof(WOLFSSL_X509_ALGOR));
+        XMEMSET(ret, 0, sizeof(CI_X509_ALGOR));
     }
     return ret;
 }
 
-void wolfSSL_X509_ALGOR_free(WOLFSSL_X509_ALGOR *alg)
+void cI_X509_ALGOR_free(CI_X509_ALGOR *alg)
 {
     if (alg) {
-        wolfSSL_ASN1_OBJECT_free(alg->algorithm);
-        wolfSSL_ASN1_TYPE_free(alg->parameter);
+        cI_ASN1_OBJECT_free(alg->algorithm);
+        cI_ASN1_TYPE_free(alg->parameter);
         XFREE(alg, NULL, DYNAMIC_TYPE_OPENSSL);
     }
 }
 
 /* Returns X509_ALGOR struct with signature algorithm */
-const WOLFSSL_X509_ALGOR* wolfSSL_X509_get0_tbs_sigalg(const WOLFSSL_X509 *x509)
+const CI_X509_ALGOR* cI_X509_get0_tbs_sigalg(const CI_X509 *x509)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_get0_tbs_sigalg");
+    CI_ENTER("cI_X509_get0_tbs_sigalg");
 
     if (x509 == NULL) {
-        WOLFSSL_MSG("x509 struct NULL error");
+        CI_MSG("x509 struct NULL error");
         return NULL;
     }
 
@@ -9307,13 +9307,13 @@ const WOLFSSL_X509_ALGOR* wolfSSL_X509_get0_tbs_sigalg(const WOLFSSL_X509 *x509)
 }
 
 /* Sets paobj pointer to X509_ALGOR signature algorithm */
-void wolfSSL_X509_ALGOR_get0(const WOLFSSL_ASN1_OBJECT **paobj, int *pptype,
-                            const void **ppval, const WOLFSSL_X509_ALGOR *algor)
+void cI_X509_ALGOR_get0(const CI_ASN1_OBJECT **paobj, int *pptype,
+                            const void **ppval, const CI_X509_ALGOR *algor)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_ALGOR_get0");
+    CI_ENTER("cI_X509_ALGOR_get0");
 
     if (!algor) {
-        WOLFSSL_MSG("algor object is NULL");
+        CI_MSG("algor object is NULL");
         return;
     }
 
@@ -9339,105 +9339,105 @@ void wolfSSL_X509_ALGOR_get0(const WOLFSSL_ASN1_OBJECT **paobj, int *pptype,
  * @param aobj The value to be set in algor->algorithm
  * @param ptype The type of algor->parameter
  * @param pval The value of algor->parameter
- * @return WOLFSSL_SUCCESS on success
- *         WOLFSSL_FAILURE on missing parameters or bad malloc
+ * @return CI_SUCCESS on success
+ *         CI_FAILURE on missing parameters or bad malloc
  */
-int wolfSSL_X509_ALGOR_set0(WOLFSSL_X509_ALGOR *algor, WOLFSSL_ASN1_OBJECT *aobj,
+int cI_X509_ALGOR_set0(CI_X509_ALGOR *algor, CI_ASN1_OBJECT *aobj,
                             int ptype, void *pval)
 {
     if (!algor) {
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
 
     if (!algor->parameter) {
-        algor->parameter = wolfSSL_ASN1_TYPE_new();
+        algor->parameter = cI_ASN1_TYPE_new();
         if (!algor->parameter) {
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
         }
     }
 
     if (aobj) {
         algor->algorithm = aobj;
     }
-    wolfSSL_ASN1_TYPE_set(algor->parameter, ptype, pval);
+    cI_ASN1_TYPE_set(algor->parameter, ptype, pval);
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 /**
- * Allocate a new WOLFSSL_X509_PUBKEY object.
+ * Allocate a new CI_X509_PUBKEY object.
  *
- * @return New zero'ed WOLFSSL_X509_PUBKEY object
+ * @return New zero'ed CI_X509_PUBKEY object
  */
-WOLFSSL_X509_PUBKEY *wolfSSL_X509_PUBKEY_new(void)
+CI_X509_PUBKEY *cI_X509_PUBKEY_new(void)
 {
-    WOLFSSL_X509_PUBKEY *ret;
-    ret = (WOLFSSL_X509_PUBKEY*)XMALLOC(sizeof(WOLFSSL_X509_PUBKEY), NULL,
+    CI_X509_PUBKEY *ret;
+    ret = (CI_X509_PUBKEY*)XMALLOC(sizeof(CI_X509_PUBKEY), NULL,
                                         DYNAMIC_TYPE_OPENSSL);
     if (!ret) {
         return NULL;
     }
-    XMEMSET(ret, 0, sizeof(WOLFSSL_X509_PUBKEY));
-    ret->algor = wolfSSL_X509_ALGOR_new();
+    XMEMSET(ret, 0, sizeof(CI_X509_PUBKEY));
+    ret->algor = cI_X509_ALGOR_new();
     if (!ret->algor) {
-        wolfSSL_X509_PUBKEY_free(ret);
+        cI_X509_PUBKEY_free(ret);
         return NULL;
     }
     return ret;
 }
 
 /**
- * Free WOLFSSL_X509_PUBKEY and all its members.
+ * Free CI_X509_PUBKEY and all its members.
  *
  * @param at Object to free
  */
-void wolfSSL_X509_PUBKEY_free(WOLFSSL_X509_PUBKEY *x)
+void cI_X509_PUBKEY_free(CI_X509_PUBKEY *x)
 {
     if (x) {
         if (x->algor) {
-            wolfSSL_X509_ALGOR_free(x->algor);
+            cI_X509_ALGOR_free(x->algor);
         }
         if (x->pkey) {
-            wolfSSL_EVP_PKEY_free(x->pkey);
+            cI_EVP_PKEY_free(x->pkey);
         }
         XFREE(x, NULL, DYNAMIC_TYPE_OPENSSL);
     }
 }
 
 /* Returns X509_PUBKEY structure containing X509_ALGOR and EVP_PKEY */
-WOLFSSL_X509_PUBKEY* wolfSSL_X509_get_X509_PUBKEY(const WOLFSSL_X509* x509)
+CI_X509_PUBKEY* cI_X509_get_X509_PUBKEY(const CI_X509* x509)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_get_X509_PUBKEY");
+    CI_ENTER("cI_X509_get_X509_PUBKEY");
 
     if (x509 == NULL) {
-        WOLFSSL_MSG("x509 struct NULL error");
+        CI_MSG("x509 struct NULL error");
         return NULL;
     }
 
-    return (WOLFSSL_X509_PUBKEY*)&x509->key;
+    return (CI_X509_PUBKEY*)&x509->key;
 }
 
-/* Sets ppkalg pointer to X509_PUBKEY algorithm. Returns WOLFSSL_SUCCESS on
-    success or WOLFSSL_FAILURE on error. */
-int wolfSSL_X509_PUBKEY_get0_param(WOLFSSL_ASN1_OBJECT **ppkalg,
-     const unsigned char **pk, int *ppklen, WOLFSSL_X509_ALGOR **pa,
-     WOLFSSL_X509_PUBKEY *pub)
+/* Sets ppkalg pointer to X509_PUBKEY algorithm. Returns CI_SUCCESS on
+    success or CI_FAILURE on error. */
+int cI_X509_PUBKEY_get0_param(CI_ASN1_OBJECT **ppkalg,
+     const unsigned char **pk, int *ppklen, CI_X509_ALGOR **pa,
+     CI_X509_PUBKEY *pub)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_PUBKEY_get0_param");
+    CI_ENTER("cI_X509_PUBKEY_get0_param");
 
     if (!pub || !pub->pubKeyOID) {
-        WOLFSSL_MSG("X509_PUBKEY struct not populated");
-        return WOLFSSL_FAILURE;
+        CI_MSG("X509_PUBKEY struct not populated");
+        return CI_FAILURE;
     }
 
     if (!pub->algor) {
-        if (!(pub->algor = wolfSSL_X509_ALGOR_new())) {
-            return WOLFSSL_FAILURE;
+        if (!(pub->algor = cI_X509_ALGOR_new())) {
+            return CI_FAILURE;
         }
-        pub->algor->algorithm = wolfSSL_OBJ_nid2obj(pub->pubKeyOID);
+        pub->algor->algorithm = cI_OBJ_nid2obj(pub->pubKeyOID);
         if (pub->algor->algorithm == NULL) {
-            WOLFSSL_MSG("Failed to create object from NID");
-            return WOLFSSL_FAILURE;
+            CI_MSG("Failed to create object from NID");
+            return CI_FAILURE;
         }
     }
 
@@ -9450,47 +9450,47 @@ int wolfSSL_X509_PUBKEY_get0_param(WOLFSSL_ASN1_OBJECT **ppkalg,
     if (ppklen)
         *ppklen = pub->pkey->pkey_sz;
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 /* Returns a pointer to the pkey when passed a key */
-WOLFSSL_EVP_PKEY* wolfSSL_X509_PUBKEY_get(WOLFSSL_X509_PUBKEY* key)
+CI_EVP_PKEY* cI_X509_PUBKEY_get(CI_X509_PUBKEY* key)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_PUBKEY_get");
+    CI_ENTER("cI_X509_PUBKEY_get");
     if (key == NULL || key->pkey == NULL) {
-        WOLFSSL_LEAVE("wolfSSL_X509_PUBKEY_get", BAD_FUNC_ARG);
+        CI_LEAVE("cI_X509_PUBKEY_get", BAD_FUNC_ARG);
         return NULL;
     }
-    if (wolfSSL_EVP_PKEY_up_ref(key->pkey) != WOLFSSL_SUCCESS) {
-        WOLFSSL_LEAVE("wolfSSL_X509_PUBKEY_get", BAD_MUTEX_E);
+    if (cI_EVP_PKEY_up_ref(key->pkey) != CI_SUCCESS) {
+        CI_LEAVE("cI_X509_PUBKEY_get", BAD_MUTEX_E);
         return NULL;
     }
-    WOLFSSL_LEAVE("wolfSSL_X509_PUBKEY_get", WOLFSSL_SUCCESS);
+    CI_LEAVE("cI_X509_PUBKEY_get", CI_SUCCESS);
     return key->pkey;
 }
 
-int wolfSSL_X509_PUBKEY_set(WOLFSSL_X509_PUBKEY **x, WOLFSSL_EVP_PKEY *key)
+int cI_X509_PUBKEY_set(CI_X509_PUBKEY **x, CI_EVP_PKEY *key)
 {
-    WOLFSSL_X509_PUBKEY *pk = NULL;
+    CI_X509_PUBKEY *pk = NULL;
     int ptype;
     void *pval;
 #ifndef NO_DSA
-    WOLFSSL_ASN1_STRING *str;
+    CI_ASN1_STRING *str;
 #endif
 #ifdef HAVE_ECC
     int nid;
-    const WOLFSSL_EC_GROUP *group;
+    const CI_EC_GROUP *group;
 #endif
-    WOLFSSL_ASN1_OBJECT *keyTypeObj;
+    CI_ASN1_OBJECT *keyTypeObj;
 
-    WOLFSSL_ENTER("wolfSSL_X509_PUBKEY_set");
+    CI_ENTER("cI_X509_PUBKEY_set");
 
     if (!x || !key) {
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
 
-    if (!(pk = wolfSSL_X509_PUBKEY_new())) {
-        return WOLFSSL_FAILURE;
+    if (!(pk = cI_X509_PUBKEY_new())) {
+        return CI_FAILURE;
     }
 
     switch (key->type) {
@@ -9506,14 +9506,14 @@ int wolfSSL_X509_PUBKEY_set(WOLFSSL_X509_PUBKEY **x, WOLFSSL_EVP_PKEY *key)
         if (!key->dsa->p || !key->dsa->q || !key->dsa->g)
             goto error;
 
-        str = wolfSSL_ASN1_STRING_new();
+        str = cI_ASN1_STRING_new();
         if (str == NULL)
             goto error;
 
-        str->length = wolfSSL_i2d_DSAparams(key->dsa,
+        str->length = cI_i2d_DSAparams(key->dsa,
              (unsigned char **)&str->data);
         if (str->length <= 0) {
-            wolfSSL_ASN1_STRING_free(str);
+            cI_ASN1_STRING_free(str);
             goto error;
         }
         str->isDynamic = 1;
@@ -9525,18 +9525,18 @@ int wolfSSL_X509_PUBKEY_set(WOLFSSL_X509_PUBKEY **x, WOLFSSL_EVP_PKEY *key)
 #endif
 #ifdef HAVE_ECC
     case EVP_PKEY_EC:
-        group = wolfSSL_EC_KEY_get0_group(key->ecc);
+        group = cI_EC_KEY_get0_group(key->ecc);
         if (!group)
             goto error;
 
-        nid = wolfSSL_EC_GROUP_get_curve_name(group);
+        nid = cI_EC_GROUP_get_curve_name(group);
         if (nid <= 0) {
             /* TODO: Add support for no nid case */
-            WOLFSSL_MSG("nid not found");
+            CI_MSG("nid not found");
             goto error;
         }
 
-        pval = wolfSSL_OBJ_nid2obj(nid);
+        pval = cI_OBJ_nid2obj(nid);
         if (!pval)
             goto error;
 
@@ -9545,124 +9545,124 @@ int wolfSSL_X509_PUBKEY_set(WOLFSSL_X509_PUBKEY **x, WOLFSSL_EVP_PKEY *key)
         break;
 #endif
     default:
-        WOLFSSL_MSG("Unknown key type");
+        CI_MSG("Unknown key type");
         goto error;
     }
 
-    keyTypeObj = wolfSSL_OBJ_nid2obj(key->type);
+    keyTypeObj = cI_OBJ_nid2obj(key->type);
     if (keyTypeObj == NULL) {
         if (ptype == V_ASN1_OBJECT)
-            ASN1_OBJECT_free((WOLFSSL_ASN1_OBJECT *)pval);
+            ASN1_OBJECT_free((CI_ASN1_OBJECT *)pval);
         else
-            ASN1_STRING_free((WOLFSSL_ASN1_STRING *)pval);
+            ASN1_STRING_free((CI_ASN1_STRING *)pval);
         goto error;
     }
-    if (!wolfSSL_X509_ALGOR_set0(pk->algor, keyTypeObj, ptype, pval)) {
-        WOLFSSL_MSG("Failed to create algorithm object");
+    if (!cI_X509_ALGOR_set0(pk->algor, keyTypeObj, ptype, pval)) {
+        CI_MSG("Failed to create algorithm object");
         ASN1_OBJECT_free(keyTypeObj);
         if (ptype == V_ASN1_OBJECT)
-            ASN1_OBJECT_free((WOLFSSL_ASN1_OBJECT *)pval);
+            ASN1_OBJECT_free((CI_ASN1_OBJECT *)pval);
         else
-            ASN1_STRING_free((WOLFSSL_ASN1_STRING *)pval);
+            ASN1_STRING_free((CI_ASN1_STRING *)pval);
         goto error;
     }
 
-    if (!wolfSSL_EVP_PKEY_up_ref(key)) {
-        WOLFSSL_MSG("Failed to up key reference");
+    if (!cI_EVP_PKEY_up_ref(key)) {
+        CI_MSG("Failed to up key reference");
         goto error;
     }
     pk->pkey = key;
 
-    wolfSSL_X509_PUBKEY_free(*x);
+    cI_X509_PUBKEY_free(*x);
     *x = pk;
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 error:
     if (pk) {
-        wolfSSL_X509_PUBKEY_free(pk);
+        cI_X509_PUBKEY_free(pk);
     }
-    return WOLFSSL_FAILURE;
+    return CI_FAILURE;
 }
 
-#endif /* OPENSSL_ALL || WOLFSSL_APACHE_HTTPD || WOLFSSL_HAPROXY || WOLFSSL_WPAS */
+#endif /* OPENSSL_ALL || CI_APACHE_HTTPD || CI_HAPROXY || CI_WPAS */
 
 #if !defined(NO_CERTS) && !defined(NO_ASN) && !defined(NO_PWDBASED)
 
-int wolfSSL_i2d_X509_PUBKEY(WOLFSSL_X509_PUBKEY* x509_PubKey, unsigned char** der)
+int cI_i2d_X509_PUBKEY(CI_X509_PUBKEY* x509_PubKey, unsigned char** der)
 {
     if (x509_PubKey == NULL)
-        return WOLFSSL_FATAL_ERROR;
-    return wolfSSL_i2d_PublicKey(x509_PubKey->pkey, der);
+        return CI_FATAL_ERROR;
+    return cI_i2d_PublicKey(x509_PubKey->pkey, der);
 }
 
 #endif /* !NO_CERTS && !NO_ASN && !NO_PWDBASED */
 
 #endif /* OPENSSL_EXTRA */
 
-#if defined(OPENSSL_EXTRA) || defined(WOLFSSL_WPAS_SMALL)
-WOLFSSL_BASIC_CONSTRAINTS* wolfSSL_BASIC_CONSTRAINTS_new(void)
+#if defined(OPENSSL_EXTRA) || defined(CI_WPAS_SMALL)
+CI_BASIC_CONSTRAINTS* cI_BASIC_CONSTRAINTS_new(void)
 {
-    WOLFSSL_BASIC_CONSTRAINTS* bc;
-    bc = (WOLFSSL_BASIC_CONSTRAINTS*)
-          XMALLOC(sizeof(WOLFSSL_BASIC_CONSTRAINTS), NULL,
+    CI_BASIC_CONSTRAINTS* bc;
+    bc = (CI_BASIC_CONSTRAINTS*)
+          XMALLOC(sizeof(CI_BASIC_CONSTRAINTS), NULL,
           DYNAMIC_TYPE_X509_EXT);
     if (bc == NULL) {
-        WOLFSSL_MSG("Failed to malloc basic constraints");
+        CI_MSG("Failed to malloc basic constraints");
         return NULL;
     }
-    XMEMSET(bc, 0, sizeof(WOLFSSL_BASIC_CONSTRAINTS));
+    XMEMSET(bc, 0, sizeof(CI_BASIC_CONSTRAINTS));
     return bc;
 }
 
-/* frees the wolfSSL_BASIC_CONSTRAINTS object */
-void wolfSSL_BASIC_CONSTRAINTS_free(WOLFSSL_BASIC_CONSTRAINTS *bc)
+/* frees the cI_BASIC_CONSTRAINTS object */
+void cI_BASIC_CONSTRAINTS_free(CI_BASIC_CONSTRAINTS *bc)
 {
-    WOLFSSL_ENTER("wolfSSL_BASIC_CONSTRAINTS_free");
+    CI_ENTER("cI_BASIC_CONSTRAINTS_free");
     if (bc == NULL) {
-        WOLFSSL_MSG("Argument is NULL");
+        CI_MSG("Argument is NULL");
         return;
     }
     if (bc->pathlen) {
-        wolfSSL_ASN1_INTEGER_free(bc->pathlen);
+        cI_ASN1_INTEGER_free(bc->pathlen);
     }
     XFREE(bc, NULL, DYNAMIC_TYPE_OPENSSL);
 }
 
-WOLFSSL_AUTHORITY_KEYID* wolfSSL_AUTHORITY_KEYID_new(void)
+CI_AUTHORITY_KEYID* cI_AUTHORITY_KEYID_new(void)
 {
-    WOLFSSL_AUTHORITY_KEYID* akey = (WOLFSSL_AUTHORITY_KEYID*)XMALLOC(
-          sizeof(WOLFSSL_AUTHORITY_KEYID), NULL, DYNAMIC_TYPE_OPENSSL);
+    CI_AUTHORITY_KEYID* akey = (CI_AUTHORITY_KEYID*)XMALLOC(
+          sizeof(CI_AUTHORITY_KEYID), NULL, DYNAMIC_TYPE_OPENSSL);
     if (!akey) {
-        WOLFSSL_MSG("Issue creating WOLFSSL_AUTHORITY_KEYID struct");
+        CI_MSG("Issue creating CI_AUTHORITY_KEYID struct");
         return NULL;
     }
-    XMEMSET(akey, 0, sizeof(WOLFSSL_AUTHORITY_KEYID));
+    XMEMSET(akey, 0, sizeof(CI_AUTHORITY_KEYID));
     return akey;
 }
 
-/* frees the wolfSSL_AUTHORITY_KEYID object */
-void wolfSSL_AUTHORITY_KEYID_free(WOLFSSL_AUTHORITY_KEYID *id)
+/* frees the cI_AUTHORITY_KEYID object */
+void cI_AUTHORITY_KEYID_free(CI_AUTHORITY_KEYID *id)
 {
-    WOLFSSL_ENTER("wolfSSL_AUTHORITY_KEYID_free");
+    CI_ENTER("cI_AUTHORITY_KEYID_free");
     if(id == NULL) {
-        WOLFSSL_MSG("Argument is NULL");
+        CI_MSG("Argument is NULL");
         return;
     }
     if (id->keyid) {
-        wolfSSL_ASN1_STRING_free(id->keyid);
+        cI_ASN1_STRING_free(id->keyid);
     }
     if (id->issuer) {
-        wolfSSL_ASN1_OBJECT_free(id->issuer);
+        cI_ASN1_OBJECT_free(id->issuer);
     }
     if (id->serial) {
-        wolfSSL_ASN1_INTEGER_free(id->serial);
+        cI_ASN1_INTEGER_free(id->serial);
     }
     XFREE(id, NULL, DYNAMIC_TYPE_OPENSSL);
 }
 
-#endif /* OPENSSL_EXTRA || WOLFSSL_WPAS_SMALL */
+#endif /* OPENSSL_EXTRA || CI_WPAS_SMALL */
 
 #ifdef KEEP_PEER_CERT
-char*  wolfSSL_X509_get_subjectCN(WOLFSSL_X509* x509)
+char*  cI_X509_get_subjectCN(CI_X509* x509)
 {
     if (x509 == NULL)
         return NULL;
@@ -9672,37 +9672,37 @@ char*  wolfSSL_X509_get_subjectCN(WOLFSSL_X509* x509)
 #endif /* KEEP_PEER_CERT */
 
 #if defined(OPENSSL_EXTRA_X509_SMALL) || defined(OPENSSL_EXTRA)
-/* increments ref count of WOLFSSL_X509. Return 1 on success, 0 on error */
-int wolfSSL_X509_up_ref(WOLFSSL_X509* x509)
+/* increments ref count of CI_X509. Return 1 on success, 0 on error */
+int cI_X509_up_ref(CI_X509* x509)
 {
     if (x509) {
         int ret;
-        wolfSSL_RefInc(&x509->ref, &ret);
+        cI_RefInc(&x509->ref, &ret);
         if (ret != 0) {
-            WOLFSSL_MSG("Failed to lock x509 mutex");
-            return WOLFSSL_FAILURE;
+            CI_MSG("Failed to lock x509 mutex");
+            return CI_FAILURE;
         }
 
-        return WOLFSSL_SUCCESS;
+        return CI_SUCCESS;
     }
 
-    return WOLFSSL_FAILURE;
+    return CI_FAILURE;
 }
 #endif /* OPENSSL_EXTRA_X509_SMALL || OPENSSL_EXTRA */
 
-#if defined(OPENSSL_EXTRA) || defined(WOLFSSL_WPAS_SMALL)
-WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
-        WOLF_STACK_OF(WOLFSSL_X509)* chain)
+#if defined(OPENSSL_EXTRA) || defined(CI_WPAS_SMALL)
+WOLF_STACK_OF(CI_X509)* cI_X509_chain_up_ref(
+        WOLF_STACK_OF(CI_X509)* chain)
 {
-    /* wolfSSL_sk_dup takes care of doing a deep copy */
-    return wolfSSL_sk_dup(chain);
+    /* cI_sk_dup takes care of doing a deep copy */
+    return cI_sk_dup(chain);
 }
 #endif
 
 #if defined(OPENSSL_EXTRA) || defined(OPENSSL_EXTRA_X509_SMALL)
-    void wolfSSL_X509_NAME_free(WOLFSSL_X509_NAME *name)
+    void cI_X509_NAME_free(CI_X509_NAME *name)
     {
-        WOLFSSL_ENTER("wolfSSL_X509_NAME_free");
+        CI_ENTER("cI_X509_NAME_free");
         FreeX509Name(name);
         if (name != NULL) {
             XFREE(name, name->heap, DYNAMIC_TYPE_X509);
@@ -9710,17 +9710,17 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
     }
 
 
-    /* Malloc's a new WOLFSSL_X509_NAME structure
+    /* Malloc's a new CI_X509_NAME structure
      *
      * returns NULL on failure, otherwise returns a new structure.
      */
-    WOLFSSL_X509_NAME* wolfSSL_X509_NAME_new_ex(void *heap)
+    CI_X509_NAME* cI_X509_NAME_new_ex(void *heap)
     {
-        WOLFSSL_X509_NAME* name;
+        CI_X509_NAME* name;
 
-        WOLFSSL_ENTER("wolfSSL_X509_NAME_new_ex");
+        CI_ENTER("cI_X509_NAME_new_ex");
 
-        name = (WOLFSSL_X509_NAME*)XMALLOC(sizeof(WOLFSSL_X509_NAME), heap,
+        name = (CI_X509_NAME*)XMALLOC(sizeof(CI_X509_NAME), heap,
                 DYNAMIC_TYPE_X509);
         if (name != NULL) {
             InitX509Name(name, 1, heap);
@@ -9728,54 +9728,54 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
         return name;
     }
 
-    WOLFSSL_X509_NAME* wolfSSL_X509_NAME_new(void) {
-        return wolfSSL_X509_NAME_new_ex(NULL);
+    CI_X509_NAME* cI_X509_NAME_new(void) {
+        return cI_X509_NAME_new_ex(NULL);
     }
 
-    /* Creates a duplicate of a WOLFSSL_X509_NAME structure.
-       Returns a new WOLFSSL_X509_NAME structure or NULL on failure */
-    WOLFSSL_X509_NAME* wolfSSL_X509_NAME_dup(WOLFSSL_X509_NAME *name)
+    /* Creates a duplicate of a CI_X509_NAME structure.
+       Returns a new CI_X509_NAME structure or NULL on failure */
+    CI_X509_NAME* cI_X509_NAME_dup(CI_X509_NAME *name)
     {
-        WOLFSSL_X509_NAME* copy = NULL;
+        CI_X509_NAME* copy = NULL;
 
-        WOLFSSL_ENTER("wolfSSL_X509_NAME_dup");
+        CI_ENTER("cI_X509_NAME_dup");
 
         if (name == NULL) {
-            WOLFSSL_MSG("NULL parameter");
+            CI_MSG("NULL parameter");
             return NULL;
         }
 
-        if (!(copy = wolfSSL_X509_NAME_new_ex(name->heap))) {
+        if (!(copy = cI_X509_NAME_new_ex(name->heap))) {
             return NULL;
         }
 
         /* copy contents */
         InitX509Name(copy, 1, name->heap);
-        if (wolfSSL_X509_NAME_copy(name, copy) != WOLFSSL_SUCCESS) {
-            wolfSSL_X509_NAME_free(copy);
+        if (cI_X509_NAME_copy(name, copy) != CI_SUCCESS) {
+            cI_X509_NAME_free(copy);
             return NULL;
         }
 
         return copy;
     }
 
-#ifdef WOLFSSL_CERT_GEN
+#ifdef CI_CERT_GEN
 
-#if defined(WOLFSSL_CERT_REQ) || defined(WOLFSSL_CERT_EXT) || defined(OPENSSL_EXTRA)
-    /* Helper function to copy cert name from a WOLFSSL_X509_NAME structure to
+#if defined(CI_CERT_REQ) || defined(CI_CERT_EXT) || defined(OPENSSL_EXTRA)
+    /* Helper function to copy cert name from a CI_X509_NAME structure to
     * a Cert structure.
     *
     * returns length of DER on success and a negative error value on failure
     */
-    static int CopyX509NameToCert(WOLFSSL_X509_NAME* n, byte* out)
+    static int CopyX509NameToCert(CI_X509_NAME* n, byte* out)
     {
         unsigned char* der = NULL;
         int length = BAD_FUNC_ARG, ret;
         word32 idx = 0;
 
-        ret = wolfSSL_i2d_X509_NAME(n, &der);
+        ret = cI_i2d_X509_NAME(n, &der);
         if (ret > (int)sizeof(CertName) || ret < 0) {
-            WOLFSSL_MSG("Name conversion error");
+            CI_MSG("Name conversion error");
             ret = MEMORY_E;
         }
 
@@ -9795,25 +9795,25 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
     }
 #endif
 
-#ifdef WOLFSSL_CERT_REQ
-    static int ReqCertFromX509(Cert* cert, WOLFSSL_X509* req)
+#ifdef CI_CERT_REQ
+    static int ReqCertFromX509(Cert* cert, CI_X509* req)
     {
         int ret;
 
         if (wc_InitCert(cert) != 0)
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
 
 
         ret = CopyX509NameToCert(&req->subject, cert->sbjRaw);
         if (ret < 0) {
-            WOLFSSL_MSG("REQ subject conversion error");
+            CI_MSG("REQ subject conversion error");
             ret = MEMORY_E;
         }
         else {
-            ret = WOLFSSL_SUCCESS;
+            ret = CI_SUCCESS;
         }
 
-        if (ret == WOLFSSL_SUCCESS) {
+        if (ret == CI_SUCCESS) {
         #if defined(OPENSSL_ALL)
             int idx;
         #endif
@@ -9821,7 +9821,7 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
             cert->version = req->version;
             cert->isCA = req->isCa;
             cert->basicConstSet = req->basicConstSet;
-    #ifdef WOLFSSL_CERT_EXT
+    #ifdef CI_CERT_EXT
             if (req->subjKeyIdSz != 0) {
                 XMEMCPY(cert->skid, req->subjKeyId, req->subjKeyIdSz);
                 cert->skidSz = (int)req->subjKeyIdSz;
@@ -9836,23 +9836,23 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
             cert->challengePwPrintableString = req->challengePw[0] != 0;
 
         #if defined(OPENSSL_ALL)
-            idx = wolfSSL_X509_REQ_get_attr_by_NID(req,
+            idx = cI_X509_REQ_get_attr_by_NID(req,
                     NID_pkcs9_unstructuredName, -1);
-            if (idx != WOLFSSL_FATAL_ERROR) {
-                WOLFSSL_X509_ATTRIBUTE *attr;
-                attr = wolfSSL_X509_REQ_get_attr(req, idx);
+            if (idx != CI_FATAL_ERROR) {
+                CI_X509_ATTRIBUTE *attr;
+                attr = cI_X509_REQ_get_attr(req, idx);
                 if (attr != NULL) {
                     const unsigned char *attrData;
                     int attrDataSz;
 
-                    attrData = wolfSSL_ASN1_STRING_get0_data(
+                    attrData = cI_ASN1_STRING_get0_data(
                             attr->value->value.asn1_string);
-                    attrDataSz = wolfSSL_ASN1_STRING_length(
+                    attrDataSz = cI_ASN1_STRING_length(
                             attr->value->value.asn1_string);
 
                     /* +1 to make sure is terminated string */
                     if (attrDataSz + 1 > CTC_NAME_SIZE) {
-                        WOLFSSL_MSG("attribute size was too large to copy");
+                        CI_MSG("attribute size was too large to copy");
                         ret = REQ_ATTRIBUTE_E;
                     }
                     else {
@@ -9862,15 +9862,15 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
                 }
             }
 
-        #ifdef WOLFSSL_CUSTOM_OID
-            if (ret == WOLFSSL_SUCCESS) {
+        #ifdef CI_CUSTOM_OID
+            if (ret == CI_SUCCESS) {
                 if ((req->customExtCount < 0) ||
                     (req->customExtCount >= NUM_CUSTOM_EXT)) {
-                    WOLFSSL_MSG("Bad value for customExtCount.");
-                    ret = WOLFSSL_FAILURE;
+                    CI_MSG("Bad value for customExtCount.");
+                    ret = CI_FAILURE;
                 }
 
-                if (ret == WOLFSSL_SUCCESS) {
+                if (ret == CI_SUCCESS) {
                     for (idx = 0; idx < req->customExtCount; idx++) {
                         /* Note that ownership is NOT transferred.
                          * req->custom_exts buffers still need to be cleaned
@@ -9880,24 +9880,24 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
                     cert->customCertExtCount = req->customExtCount;
                 }
             }
-        #endif /* WOLFSSL_CUSTOM_OID */
+        #endif /* CI_CUSTOM_OID */
         #endif /* OPENSSL_ALL */
 
-    #ifdef WOLFSSL_ALT_NAMES
-            if (ret == WOLFSSL_SUCCESS) {
+    #ifdef CI_ALT_NAMES
+            if (ret == CI_SUCCESS) {
                 cert->altNamesSz = FlattenAltNames(cert->altNames,
                         sizeof(cert->altNames), req->altNames);
             }
-    #endif /* WOLFSSL_ALT_NAMES */
+    #endif /* CI_ALT_NAMES */
         }
 
         return ret;
     }
-#endif /* WOLFSSL_CERT_REQ */
+#endif /* CI_CERT_REQ */
 
-    /* converts WOLFSSL_AN1_TIME to Cert form, returns positive size on
+    /* converts CI_AN1_TIME to Cert form, returns positive size on
      * success */
-    static int CertDateFromX509(byte* out, int outSz, WOLFSSL_ASN1_TIME* t)
+    static int CertDateFromX509(byte* out, int outSz, CI_ASN1_TIME* t)
     {
         int sz, i;
 
@@ -9913,15 +9913,15 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
         return t->length + sz;
     }
 
-    /* convert a WOLFSSL_X509 to a Cert structure for writing out */
-    static int CertFromX509(Cert* cert, WOLFSSL_X509* x509)
+    /* convert a CI_X509 to a Cert structure for writing out */
+    static int CertFromX509(Cert* cert, CI_X509* x509)
     {
         int ret;
-        #ifdef WOLFSSL_CERT_EXT
+        #ifdef CI_CERT_EXT
         int i;
         #endif
 
-        WOLFSSL_ENTER("wolfSSL_X509_to_Cert");
+        CI_ENTER("cI_X509_to_Cert");
 
         if (x509 == NULL || cert == NULL) {
             return BAD_FUNC_ARG;
@@ -9929,14 +9929,14 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
 
         wc_InitCert(cert);
 
-        cert->version = (int)wolfSSL_X509_get_version(x509);
+        cert->version = (int)cI_X509_get_version(x509);
 
         if (x509->notBefore.length > 0) {
             cert->beforeDateSz = CertDateFromX509(cert->beforeDate,
                         CTC_DATE_SIZE, &x509->notBefore);
             if (cert->beforeDateSz <= 0){
-                WOLFSSL_MSG("Error converting WOLFSSL_X509 not before date");
-                return WOLFSSL_FAILURE;
+                CI_MSG("Error converting CI_X509 not before date");
+                return CI_FAILURE;
             }
         }
         else {
@@ -9947,25 +9947,25 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
             cert->afterDateSz = CertDateFromX509(cert->afterDate,
                         CTC_DATE_SIZE, &x509->notAfter);
             if (cert->afterDateSz <= 0){
-                WOLFSSL_MSG("Error converting WOLFSSL_X509 not after date");
-                return WOLFSSL_FAILURE;
+                CI_MSG("Error converting CI_X509 not after date");
+                return CI_FAILURE;
             }
         }
         else {
             cert->afterDateSz = 0;
         }
 
-    #ifdef WOLFSSL_ALT_NAMES
+    #ifdef CI_ALT_NAMES
         cert->altNamesSz = FlattenAltNames(cert->altNames,
                 sizeof(cert->altNames), x509->altNames);
-    #endif /* WOLFSSL_ALT_NAMES */
+    #endif /* CI_ALT_NAMES */
 
-        cert->sigType = wolfSSL_X509_get_signature_type(x509);
+        cert->sigType = cI_X509_get_signature_type(x509);
         cert->keyType = x509->pubKeyOID;
-        cert->isCA    = wolfSSL_X509_get_isCA(x509);
+        cert->isCA    = cI_X509_get_isCA(x509);
         cert->basicConstSet = x509->basicConstSet;
 
-    #ifdef WOLFSSL_CERT_EXT
+    #ifdef CI_CERT_EXT
         if (x509->subjKeyIdSz <= CTC_MAX_SKID_SIZE) {
             if (x509->subjKeyId) {
                 XMEMCPY(cert->skid, x509->subjKeyId, x509->subjKeyIdSz);
@@ -9973,13 +9973,13 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
             cert->skidSz = (int)x509->subjKeyIdSz;
         }
         else {
-            WOLFSSL_MSG("Subject Key ID too large");
-            WOLFSSL_ERROR_VERBOSE(BUFFER_E);
-            return WOLFSSL_FAILURE;
+            CI_MSG("Subject Key ID too large");
+            CI_ERROR_VERBOSE(BUFFER_E);
+            return CI_FAILURE;
         }
 
         if (x509->authKeyIdSz < sizeof(cert->akid)) {
-        #ifdef WOLFSSL_AKID_NAME
+        #ifdef CI_AKID_NAME
             cert->rawAkid = 0;
             if (x509->authKeyIdSrc) {
                 XMEMCPY(cert->akid, x509->authKeyIdSrc, x509->authKeyIdSrcSz);
@@ -9994,9 +9994,9 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
             }
         }
         else {
-            WOLFSSL_MSG("Auth Key ID too large");
-            WOLFSSL_ERROR_VERBOSE(BUFFER_E);
-            return WOLFSSL_FAILURE;
+            CI_MSG("Auth Key ID too large");
+            CI_ERROR_VERBOSE(BUFFER_E);
+            return CI_FAILURE;
         }
 
         for (i = 0; i < x509->certPoliciesNb; i++) {
@@ -10018,15 +10018,15 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
 
         if (x509->rawCRLInfo != NULL) {
             if (x509->rawCRLInfoSz > CTC_MAX_CRLINFO_SZ) {
-                WOLFSSL_MSG("CRL Info too large");
-                WOLFSSL_ERROR_VERBOSE(BUFFER_E);
-                return WOLFSSL_FAILURE;
+                CI_MSG("CRL Info too large");
+                CI_ERROR_VERBOSE(BUFFER_E);
+                return CI_FAILURE;
             }
             XMEMCPY(cert->crlInfo, x509->rawCRLInfo, x509->rawCRLInfoSz);
             cert->crlInfoSz = x509->rawCRLInfoSz;
         }
 
-    #ifdef WOLFSSL_DUAL_ALG_CERTS
+    #ifdef CI_DUAL_ALG_CERTS
         /* We point to instance in x509 so DON'T need to be free'd. */
         cert->sapkiDer = x509->sapkiDer;
         cert->sapkiLen = x509->sapkiLen;
@@ -10034,10 +10034,10 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
         cert->altSigAlgLen = x509->altSigAlgLen;
         cert->altSigValDer = x509->altSigValDer;
         cert->altSigValLen = x509->altSigValLen;
-    #endif /* WOLFSSL_DUAL_ALG_CERTS */
-    #endif /* WOLFSSL_CERT_EXT */
+    #endif /* CI_DUAL_ALG_CERTS */
+    #endif /* CI_CERT_EXT */
 
-    #ifdef WOLFSSL_CERT_REQ
+    #ifdef CI_CERT_REQ
         /* copy over challenge password for REQ certs */
         XMEMCPY(cert->challengePw, x509->challengePw, CTC_NAME_SIZE);
     #endif
@@ -10049,10 +10049,10 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
                 /* Check if the buffer contains more than just the
                  * ASN tag and length */
                 x509->serialNumber->length > 2) {
-            if (wolfSSL_X509_set_serialNumber(x509, x509->serialNumber)
-                    != WOLFSSL_SUCCESS) {
-                WOLFSSL_MSG("Failed to set serial number");
-                return WOLFSSL_FAILURE;
+            if (cI_X509_set_serialNumber(x509, x509->serialNumber)
+                    != CI_SUCCESS) {
+                CI_MSG("Failed to set serial number");
+                return CI_FAILURE;
             }
         }
         #endif
@@ -10063,23 +10063,23 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
             byte serial[EXTERNAL_SERIAL_SIZE];
             int  serialSz = EXTERNAL_SERIAL_SIZE;
 
-            ret = wolfSSL_X509_get_serial_number(x509, serial, &serialSz);
-            if (ret != WOLFSSL_SUCCESS) {
-                WOLFSSL_MSG("Serial size error");
-                return WOLFSSL_FAILURE;
+            ret = cI_X509_get_serial_number(x509, serial, &serialSz);
+            if (ret != CI_SUCCESS) {
+                CI_MSG("Serial size error");
+                return CI_FAILURE;
             }
 
             if (serialSz > EXTERNAL_SERIAL_SIZE ||
                     serialSz > CTC_SERIAL_SIZE) {
-                WOLFSSL_MSG("Serial size too large error");
-                WOLFSSL_ERROR_VERBOSE(BUFFER_E);
-                return WOLFSSL_FAILURE;
+                CI_MSG("Serial size too large error");
+                CI_ERROR_VERBOSE(BUFFER_E);
+                return CI_FAILURE;
             }
             XMEMCPY(cert->serial, serial, serialSz);
             cert->serialSz = serialSz;
         #else
-            WOLFSSL_MSG("Getting X509 serial number not supported");
-            return WOLFSSL_FAILURE;
+            CI_MSG("Getting X509 serial number not supported");
+            return CI_FAILURE;
         #endif
         }
 
@@ -10087,10 +10087,10 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
         if (x509->issuerSet)
             cert->selfSigned = 0;
 
-    #if defined(WOLFSSL_CERT_EXT) || defined(OPENSSL_EXTRA)
+    #if defined(CI_CERT_EXT) || defined(OPENSSL_EXTRA)
         ret = CopyX509NameToCert(&x509->subject, cert->sbjRaw);
         if (ret < 0) {
-            WOLFSSL_MSG("Subject conversion error");
+            CI_MSG("Subject conversion error");
             return MEMORY_E;
         }
         if (cert->selfSigned) {
@@ -10099,7 +10099,7 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
         else {
             ret = CopyX509NameToCert(&x509->issuer, cert->issRaw);
             if (ret < 0) {
-                WOLFSSL_MSG("Issuer conversion error");
+                CI_MSG("Issuer conversion error");
                 return MEMORY_E;
             }
         }
@@ -10108,22 +10108,22 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
         cert->heap = x509->heap;
 
         (void)ret;
-        return WOLFSSL_SUCCESS;
+        return CI_SUCCESS;
     }
 
 
-    /* returns the sig type to use on success i.e CTC_SHAwRSA and WOLFSSL_FALURE
+    /* returns the sig type to use on success i.e CTC_SHAwRSA and CI_FALURE
      * on fail case */
-    static int wolfSSL_sigTypeFromPKEY(WOLFSSL_EVP_MD* md,
-            WOLFSSL_EVP_PKEY* pkey)
+    static int cI_sigTypeFromPKEY(CI_EVP_MD* md,
+            CI_EVP_PKEY* pkey)
     {
     #if !defined(NO_PWDBASED) && defined(OPENSSL_EXTRA)
         int hashType;
-        int sigType = WOLFSSL_FAILURE;
+        int sigType = CI_FAILURE;
 
         /* Convert key type and hash algorithm to a signature algorithm */
-        if (wolfSSL_EVP_get_hashinfo(md, &hashType, NULL) == WOLFSSL_FAILURE) {
-            return WOLFSSL_FAILURE;
+        if (cI_EVP_get_hashinfo(md, &hashType, NULL) == CI_FAILURE) {
+            return CI_FAILURE;
         }
 
         if (pkey->type == EVP_PKEY_RSA) {
@@ -10143,7 +10143,7 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
                 case WC_HASH_TYPE_SHA512:
                     sigType = CTC_SHA512wRSA;
                     break;
-            #ifdef WOLFSSL_SHA3
+            #ifdef CI_SHA3
                 case WC_HASH_TYPE_SHA3_224:
                     sigType = CTC_SHA3_224wRSA;
                     break;
@@ -10158,7 +10158,7 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
                     break;
             #endif
                 default:
-                    return WOLFSSL_FAILURE;
+                    return CI_FAILURE;
             }
         }
         else if (pkey->type == EVP_PKEY_EC) {
@@ -10178,7 +10178,7 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
                 case WC_HASH_TYPE_SHA512:
                     sigType = CTC_SHA512wECDSA;
                     break;
-            #ifdef WOLFSSL_SHA3
+            #ifdef CI_SHA3
                 case WC_HASH_TYPE_SHA3_224:
                     sigType = CTC_SHA3_224wECDSA;
                     break;
@@ -10193,31 +10193,31 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
                     break;
             #endif
                 default:
-                    return WOLFSSL_FAILURE;
+                    return CI_FAILURE;
             }
         }
         else
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
         return sigType;
 #else
         (void)md;
         (void)pkey;
-        WOLFSSL_MSG("Cannot get hashinfo when NO_PWDBASED is defined");
-        return WOLFSSL_FAILURE;
+        CI_MSG("Cannot get hashinfo when NO_PWDBASED is defined");
+        return CI_FAILURE;
 #endif /* !NO_PWDBASED && OPENSSL_EXTRA */
     }
 
 
-    /* generates DER buffer from WOLFSSL_X509
+    /* generates DER buffer from CI_X509
      * If req == 1 then creates a request DER buffer
      *
      * updates derSz with certificate body size on success
-     * return WOLFSSL_SUCCESS on success
+     * return CI_SUCCESS on success
      */
-    static int wolfssl_x509_make_der(WOLFSSL_X509* x509, int req,
+    static int ci_x509_make_der(CI_X509* x509, int req,
             unsigned char* der, int* derSz, int includeSig)
     {
-        int ret = WOLFSSL_FAILURE;
+        int ret = CI_FAILURE;
         int totalLen;
         Cert* cert = NULL;
         void* key = NULL;
@@ -10246,35 +10246,35 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
         if (x509 == NULL || der == NULL || derSz == NULL)
             return BAD_FUNC_ARG;
 
-    #ifndef WOLFSSL_CERT_REQ
+    #ifndef CI_CERT_REQ
         if (req) {
-            WOLFSSL_MSG("WOLFSSL_CERT_REQ needed for certificate request");
-            return WOLFSSL_FAILURE;
+            CI_MSG("CI_CERT_REQ needed for certificate request");
+            return CI_FAILURE;
         }
     #endif
 
         /* allocate Cert struct on heap since it is large */
         cert = (Cert*)XMALLOC(sizeof(Cert), NULL, DYNAMIC_TYPE_CERT);
         if (cert == NULL) {
-            WOLFSSL_MSG("Failed to allocate memory for Cert struct");
-            return WOLFSSL_FAILURE;
+            CI_MSG("Failed to allocate memory for Cert struct");
+            return CI_FAILURE;
         }
         XMEMSET(cert, 0, sizeof(Cert));
 
-    #ifdef WOLFSSL_CERT_REQ
+    #ifdef CI_CERT_REQ
         if (req) {
-            if (ReqCertFromX509(cert, x509) != WOLFSSL_SUCCESS) {
+            if (ReqCertFromX509(cert, x509) != CI_SUCCESS) {
                 XFREE(cert, NULL, DYNAMIC_TYPE_CERT);
-                return WOLFSSL_FAILURE;
+                return CI_FAILURE;
             }
         }
         else
     #endif
         {
             /* Create a Cert that has the certificate fields. */
-            if (CertFromX509(cert, x509) != WOLFSSL_SUCCESS) {
+            if (CertFromX509(cert, x509) != CI_SUCCESS) {
                 XFREE(cert, NULL, DYNAMIC_TYPE_CERT);
-                return WOLFSSL_FAILURE;
+                return CI_FAILURE;
             }
         }
 
@@ -10284,9 +10284,9 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
 
             rsa = (RsaKey*)XMALLOC(sizeof(RsaKey), NULL, DYNAMIC_TYPE_RSA);
             if (rsa == NULL) {
-                WOLFSSL_MSG("Failed to allocate memory for RsaKey");
+                CI_MSG("Failed to allocate memory for RsaKey");
                 XFREE(cert, NULL, DYNAMIC_TYPE_CERT);
-                return WOLFSSL_FAILURE;
+                return CI_FAILURE;
             }
 
             type = RSA_TYPE;
@@ -10299,7 +10299,7 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
             ret = wc_RsaPublicKeyDecode(x509->pubKey.buffer, &idx, rsa,
                                                            x509->pubKey.length);
             if (ret != 0) {
-                WOLFSSL_ERROR_VERBOSE(ret);
+                CI_ERROR_VERBOSE(ret);
                 wc_FreeRsaKey(rsa);
                 XFREE(rsa, NULL, DYNAMIC_TYPE_RSA);
                 XFREE(cert, NULL, DYNAMIC_TYPE_CERT);
@@ -10313,9 +10313,9 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
 
             ecc = (ecc_key*)XMALLOC(sizeof(ecc_key), NULL, DYNAMIC_TYPE_ECC);
             if (ecc == NULL) {
-                WOLFSSL_MSG("Failed to allocate memory for ecc_key");
+                CI_MSG("Failed to allocate memory for ecc_key");
                 XFREE(cert, NULL, DYNAMIC_TYPE_CERT);
-                return WOLFSSL_FAILURE;
+                return CI_FAILURE;
             }
 
             type = ECC_TYPE;
@@ -10328,7 +10328,7 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
             ret = wc_EccPublicKeyDecode(x509->pubKey.buffer, &idx, ecc,
                                                            x509->pubKey.length);
             if (ret != 0) {
-                WOLFSSL_ERROR_VERBOSE(ret);
+                CI_ERROR_VERBOSE(ret);
                 wc_ecc_free(ecc);
                 XFREE(ecc, NULL, DYNAMIC_TYPE_ECC);
                 XFREE(cert, NULL, DYNAMIC_TYPE_CERT);
@@ -10342,9 +10342,9 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
 
             dsa = (DsaKey*)XMALLOC(sizeof(DsaKey), NULL, DYNAMIC_TYPE_DSA);
             if (dsa == NULL) {
-                WOLFSSL_MSG("Failed to allocate memory for DsaKey");
+                CI_MSG("Failed to allocate memory for DsaKey");
                 XFREE(cert, NULL, DYNAMIC_TYPE_CERT);
-                return WOLFSSL_FAILURE;
+                return CI_FAILURE;
             }
 
             type = DSA_TYPE;
@@ -10357,7 +10357,7 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
             ret = wc_DsaPublicKeyDecode(x509->pubKey.buffer, &idx, dsa,
                                                            x509->pubKey.length);
             if (ret != 0) {
-                WOLFSSL_ERROR_VERBOSE(ret);
+                CI_ERROR_VERBOSE(ret);
                 wc_FreeDsaKey(dsa);
                 XFREE(dsa, NULL, DYNAMIC_TYPE_DSA);
                 XFREE(cert, NULL, DYNAMIC_TYPE_CERT);
@@ -10372,9 +10372,9 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
             falcon = (falcon_key*)XMALLOC(sizeof(falcon_key), NULL,
                                           DYNAMIC_TYPE_FALCON);
             if (falcon == NULL) {
-                WOLFSSL_MSG("Failed to allocate memory for falcon_key");
+                CI_MSG("Failed to allocate memory for falcon_key");
                 XFREE(cert, NULL, DYNAMIC_TYPE_CERT);
-                return WOLFSSL_FAILURE;
+                return CI_FAILURE;
             }
 
             ret = wc_falcon_init(falcon);
@@ -10396,7 +10396,7 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
             ret = wc_Falcon_PublicKeyDecode(x509->pubKey.buffer, &idx, falcon,
                                             x509->pubKey.length);
             if (ret != 0) {
-                WOLFSSL_ERROR_VERBOSE(ret);
+                CI_ERROR_VERBOSE(ret);
                 wc_falcon_free(falcon);
                 XFREE(falcon, NULL, DYNAMIC_TYPE_FALCON);
                 XFREE(cert, NULL, DYNAMIC_TYPE_CERT);
@@ -10412,9 +10412,9 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
             dilithium = (dilithium_key*)XMALLOC(sizeof(dilithium_key), NULL,
                                           DYNAMIC_TYPE_DILITHIUM);
             if (dilithium == NULL) {
-                WOLFSSL_MSG("Failed to allocate memory for dilithium_key");
+                CI_MSG("Failed to allocate memory for dilithium_key");
                 XFREE(cert, NULL, DYNAMIC_TYPE_CERT);
-                return WOLFSSL_FAILURE;
+                return CI_FAILURE;
             }
 
             ret = wc_dilithium_init(dilithium);
@@ -10440,7 +10440,7 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
             ret = wc_Dilithium_PublicKeyDecode(x509->pubKey.buffer, &idx,
                                     dilithium, x509->pubKey.length);
             if (ret != 0) {
-                WOLFSSL_ERROR_VERBOSE(ret);
+                CI_ERROR_VERBOSE(ret);
                 wc_dilithium_free(dilithium);
                 XFREE(dilithium, NULL, DYNAMIC_TYPE_DILITHIUM);
                 XFREE(cert, NULL, DYNAMIC_TYPE_CERT);
@@ -10459,9 +10459,9 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
             sphincs = (sphincs_key*)XMALLOC(sizeof(sphincs_key), NULL,
                                           DYNAMIC_TYPE_SPHINCS);
             if (sphincs == NULL) {
-                WOLFSSL_MSG("Failed to allocate memory for sphincs_key");
+                CI_MSG("Failed to allocate memory for sphincs_key");
                 XFREE(cert, NULL, DYNAMIC_TYPE_CERT);
-                return WOLFSSL_FAILURE;
+                return CI_FAILURE;
             }
 
             ret = wc_sphincs_init(sphincs);
@@ -10499,7 +10499,7 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
             ret = wc_Sphincs_PublicKeyDecode(x509->pubKey.buffer, &idx, sphincs,
                                              x509->pubKey.length);
             if (ret != 0) {
-                WOLFSSL_ERROR_VERBOSE(ret);
+                CI_ERROR_VERBOSE(ret);
                 wc_sphincs_free(sphincs);
                 XFREE(sphincs, NULL, DYNAMIC_TYPE_SPHINCS);
                 XFREE(cert, NULL, DYNAMIC_TYPE_CERT);
@@ -10509,13 +10509,13 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
         }
     #endif
         if (key == NULL) {
-            WOLFSSL_MSG("No public key found for certificate");
+            CI_MSG("No public key found for certificate");
             XFREE(cert, NULL, DYNAMIC_TYPE_CERT);
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
         }
 
         /* Make the body of the certificate request. */
-    #ifdef WOLFSSL_CERT_REQ
+    #ifdef CI_CERT_REQ
         if (req) {
             ret = wc_MakeCertReq_ex(cert, der, *derSz, type, key);
         }
@@ -10524,7 +10524,7 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
         {
             ret = wc_InitRng(&rng);
             if (ret != 0) {
-                ret = WOLFSSL_FAILURE;
+                ret = CI_FAILURE;
                 goto cleanup;
             }
 
@@ -10532,8 +10532,8 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
             wc_FreeRng(&rng);
         }
         if (ret <= 0) {
-            WOLFSSL_ERROR_VERBOSE(ret);
-            ret = WOLFSSL_FAILURE;
+            CI_ERROR_VERBOSE(ret);
+            ret = CI_FAILURE;
             goto cleanup;
         }
 
@@ -10541,11 +10541,11 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
                 (cert->serialSz <= EXTERNAL_SERIAL_SIZE) &&
                 (cert->serialSz > 0)) {
         #if defined(OPENSSL_EXTRA)
-            WOLFSSL_ASN1_INTEGER *i = wolfSSL_ASN1_INTEGER_new();
+            CI_ASN1_INTEGER *i = cI_ASN1_INTEGER_new();
 
             if (i == NULL) {
-                WOLFSSL_MSG("wolfSSL_ASN1_INTEGER_new error");
-                ret = WOLFSSL_FAILURE;
+                CI_MSG("cI_ASN1_INTEGER_new error");
+                ret = CI_FAILURE;
                 goto cleanup;
             }
             else {
@@ -10553,33 +10553,33 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
                 i->data[0] = ASN_INTEGER;
                 i->data[1] = (unsigned char)cert->serialSz;
                 XMEMCPY(i->data + 2, cert->serial, cert->serialSz);
-                if (wolfSSL_X509_set_serialNumber(x509, i) != WOLFSSL_SUCCESS) {
-                    WOLFSSL_MSG("Issue setting generated serial number");
-                    wolfSSL_ASN1_INTEGER_free(i);
-                    ret = WOLFSSL_FAILURE;
+                if (cI_X509_set_serialNumber(x509, i) != CI_SUCCESS) {
+                    CI_MSG("Issue setting generated serial number");
+                    cI_ASN1_INTEGER_free(i);
+                    ret = CI_FAILURE;
                     goto cleanup;
                 }
-                wolfSSL_ASN1_INTEGER_free(i);
+                cI_ASN1_INTEGER_free(i);
             }
         #else
-            WOLFSSL_MSG("ASN1_INTEGER API not in build");
+            CI_MSG("ASN1_INTEGER API not in build");
 
-            ret = WOLFSSL_FAILURE;
+            ret = CI_FAILURE;
             goto cleanup;
         #endif /* OPENSSL_EXTRA */
         }
 
         if (includeSig) {
             if (!x509->sig.buffer) {
-                WOLFSSL_MSG("No signature buffer");
-                ret = WOLFSSL_FAILURE;
+                CI_MSG("No signature buffer");
+                ret = CI_FAILURE;
                 goto cleanup;
             }
             totalLen = AddSignature(NULL, ret, NULL, x509->sig.length,
                                   x509->sigOID);
             if (totalLen > *derSz) {
-                WOLFSSL_MSG("Output der buffer too short");
-                ret = WOLFSSL_FAILURE;
+                CI_MSG("Output der buffer too short");
+                ret = CI_FAILURE;
                 goto cleanup;
             }
             ret = AddSignature(der, ret, x509->sig.buffer,
@@ -10587,7 +10587,7 @@ WOLF_STACK_OF(WOLFSSL_X509)* wolfSSL_X509_chain_up_ref(
         }
 
         *derSz = ret;
-        ret = WOLFSSL_SUCCESS;
+        ret = CI_SUCCESS;
 cleanup:
         /* Dispose of the public key object. */
     #ifndef NO_RSA
@@ -10640,16 +10640,16 @@ cleanup:
     }
 
 
-    /* signs a der buffer for the WOLFSSL_X509 structure using the PKEY and MD
+    /* signs a der buffer for the CI_X509 structure using the PKEY and MD
      * hash passed in
      *
      * WARNING: this free's and replaces the existing DER buffer in the
-     *          WOLFSSL_X509 with the newly signed buffer.
+     *          CI_X509 with the newly signed buffer.
      * returns size of signed buffer on success and negative values on fail
      */
-    static int wolfSSL_X509_resign_cert(WOLFSSL_X509* x509, int req,
-            unsigned char* der, int derSz, int certBodySz, WOLFSSL_EVP_MD* md,
-            WOLFSSL_EVP_PKEY* pkey)
+    static int cI_X509_resign_cert(CI_X509* x509, int req,
+            unsigned char* der, int derSz, int certBodySz, CI_EVP_MD* md,
+            CI_EVP_PKEY* pkey)
     {
         int ret;
         void* key = NULL;
@@ -10658,12 +10658,12 @@ cleanup:
         WC_RNG rng;
 
         (void)req;
-        WOLFSSL_ENTER("wolfSSL_X509_resign_cert");
+        CI_ENTER("cI_X509_resign_cert");
 
-        sigType = wolfSSL_sigTypeFromPKEY(md, pkey);
-        if (sigType == WOLFSSL_FAILURE) {
-            WOLFSSL_MSG("Error getting signature type from pkey");
-            return WOLFSSL_FATAL_ERROR;
+        sigType = cI_sigTypeFromPKEY(md, pkey);
+        if (sigType == CI_FAILURE) {
+            CI_MSG("Error getting signature type from pkey");
+            return CI_FATAL_ERROR;
         }
 
 
@@ -10688,7 +10688,7 @@ cleanup:
         ret = wc_SignCert_ex(certBodySz, sigType, der, (word32)derSz, type, key, &rng);
         wc_FreeRng(&rng);
         if (ret < 0) {
-            WOLFSSL_LEAVE("wolfSSL_X509_resign_cert", ret);
+            CI_LEAVE("cI_X509_resign_cert", ret);
             return ret;
         }
         derSz = ret;
@@ -10700,26 +10700,26 @@ cleanup:
 
             /* Read top level sequence */
             if (GetSequence(der, &idx, &len, (word32)derSz) < 0) {
-                WOLFSSL_MSG("GetSequence error");
-                return WOLFSSL_FATAL_ERROR;
+                CI_MSG("GetSequence error");
+                return CI_FATAL_ERROR;
             }
             /* Move idx to signature */
             idx += certBodySz;
             /* Read signature algo sequence */
             if (GetSequence(der, &idx, &len, (word32)derSz) < 0) {
-                WOLFSSL_MSG("GetSequence error");
-                return WOLFSSL_FATAL_ERROR;
+                CI_MSG("GetSequence error");
+                return CI_FATAL_ERROR;
             }
             idx += len;
             /* Read signature bit string */
             if (CheckBitString(der, &idx, &len, (word32)derSz, 0, NULL) != 0) {
-                WOLFSSL_MSG("CheckBitString error");
-                return WOLFSSL_FATAL_ERROR;
+                CI_MSG("CheckBitString error");
+                return CI_FATAL_ERROR;
             }
             /* Sanity check */
             if (idx + len != (word32)derSz) {
-                WOLFSSL_MSG("unexpected asn1 structure");
-                return WOLFSSL_FATAL_ERROR;
+                CI_MSG("unexpected asn1 structure");
+                return CI_FATAL_ERROR;
             }
             x509->sig.length = 0;
             if (x509->sig.buffer)
@@ -10727,8 +10727,8 @@ cleanup:
             x509->sig.buffer = (byte*)XMALLOC(len, x509->heap,
                                               DYNAMIC_TYPE_SIGNATURE);
             if (!x509->sig.buffer) {
-                WOLFSSL_MSG("malloc error");
-                return WOLFSSL_FATAL_ERROR;
+                CI_MSG("malloc error");
+                return CI_FATAL_ERROR;
             }
             XMEMCPY(x509->sig.buffer, der + idx, len);
             x509->sig.length = (unsigned int)len;
@@ -10737,13 +10737,13 @@ cleanup:
         /* Put in the new certificate encoding into the x509 object. */
         FreeDer(&x509->derCert);
         type = CERT_TYPE;
-    #ifdef WOLFSSL_CERT_REQ
+    #ifdef CI_CERT_REQ
         if (req) {
             type = CERTREQ_TYPE;
         }
     #endif
         if (AllocDer(&x509->derCert, (word32)derSz, type, NULL) != 0)
-            return WOLFSSL_FATAL_ERROR;
+            return CI_FATAL_ERROR;
         XMEMCPY(x509->derCert->buffer, der, derSz);
         x509->derCert->length = (word32)derSz;
 
@@ -10757,36 +10757,36 @@ cleanup:
     #endif
 
     /* returns the size of signature on success */
-    int wolfSSL_X509_sign(WOLFSSL_X509* x509, WOLFSSL_EVP_PKEY* pkey,
-            const WOLFSSL_EVP_MD* md)
+    int cI_X509_sign(CI_X509* x509, CI_EVP_PKEY* pkey,
+            const CI_EVP_MD* md)
     {
         int  ret;
         /* @TODO dynamic set based on expected cert size */
         byte *der = (byte *)XMALLOC(WC_MAX_X509_GEN, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         int  derSz = WC_MAX_X509_GEN;
 
-        WOLFSSL_ENTER("wolfSSL_X509_sign");
+        CI_ENTER("cI_X509_sign");
 
         if (x509 == NULL || pkey == NULL || md == NULL) {
-            ret = WOLFSSL_FAILURE;
+            ret = CI_FAILURE;
             goto out;
         }
 
-        x509->sigOID = wolfSSL_sigTypeFromPKEY((WOLFSSL_EVP_MD*)md, pkey);
-        if ((ret = wolfssl_x509_make_der(x509, 0, der, &derSz, 0)) !=
-                WOLFSSL_SUCCESS) {
-            WOLFSSL_MSG("Unable to make DER for X509");
-            WOLFSSL_LEAVE("wolfSSL_X509_sign", ret);
+        x509->sigOID = cI_sigTypeFromPKEY((CI_EVP_MD*)md, pkey);
+        if ((ret = ci_x509_make_der(x509, 0, der, &derSz, 0)) !=
+                CI_SUCCESS) {
+            CI_MSG("Unable to make DER for X509");
+            CI_LEAVE("cI_X509_sign", ret);
             (void)ret;
-            ret = WOLFSSL_FAILURE;
+            ret = CI_FAILURE;
             goto out;
         }
 
-        ret = wolfSSL_X509_resign_cert(x509, 0, der, WC_MAX_X509_GEN, derSz,
-                (WOLFSSL_EVP_MD*)md, pkey);
+        ret = cI_X509_resign_cert(x509, 0, der, WC_MAX_X509_GEN, derSz,
+                (CI_EVP_MD*)md, pkey);
         if (ret <= 0) {
-            WOLFSSL_LEAVE("wolfSSL_X509_sign", ret);
-            ret = WOLFSSL_FAILURE;
+            CI_LEAVE("cI_X509_sign", ret);
+            ret = CI_FAILURE;
             goto out;
         }
 
@@ -10798,39 +10798,39 @@ cleanup:
     }
 
 #if defined(OPENSSL_EXTRA)
-    int wolfSSL_X509_sign_ctx(WOLFSSL_X509 *x509, WOLFSSL_EVP_MD_CTX *ctx)
+    int cI_X509_sign_ctx(CI_X509 *x509, CI_EVP_MD_CTX *ctx)
     {
-        WOLFSSL_ENTER("wolfSSL_X509_sign_ctx");
+        CI_ENTER("cI_X509_sign_ctx");
 
         if (!x509 || !ctx || !ctx->pctx || !ctx->pctx->pkey) {
-            WOLFSSL_MSG("Bad parameter");
-            return WOLFSSL_FAILURE;
+            CI_MSG("Bad parameter");
+            return CI_FAILURE;
         }
 
-        return wolfSSL_X509_sign(x509, ctx->pctx->pkey, wolfSSL_EVP_MD_CTX_md(ctx));
+        return cI_X509_sign(x509, ctx->pctx->pkey, cI_EVP_MD_CTX_md(ctx));
     }
 #endif /* OPENSSL_EXTRA */
-#endif /* WOLFSSL_CERT_GEN */
+#endif /* CI_CERT_GEN */
 
 
 #if defined(OPENSSL_ALL) || defined(OPENSSL_EXTRA) || \
-    defined(OPENSSL_EXTRA_X509_SMALL) || defined(WOLFSSL_WPAS_SMALL)
-/* Converts from NID_* value to wolfSSL value if needed.
+    defined(OPENSSL_EXTRA_X509_SMALL) || defined(CI_WPAS_SMALL)
+/* Converts from NID_* value to cI value if needed.
  *
  * @param [in] nid  Numeric Id of a domain name component.
- * @return  Domain name tag values - wolfSSL internal values.
+ * @return  Domain name tag values - cI internal values.
  * @return  -1 when nid isn't known.
  */
 static int ConvertNIDToWolfSSL(int nid)
 {
     switch (nid) {
         case NID_commonName : return ASN_COMMON_NAME;
-    #ifdef WOLFSSL_CERT_NAME_ALL
+    #ifdef CI_CERT_NAME_ALL
         case NID_name :       return ASN_NAME;
         case NID_givenName:   return ASN_GIVEN_NAME;
         case NID_dnQualifier :   return ASN_DNQUALIFIER;
         case NID_initials:   return ASN_INITIALS;
-    #endif /* WOLFSSL_CERT_NAME_ALL */
+    #endif /* CI_CERT_NAME_ALL */
         case NID_surname :    return ASN_SUR_NAME;
         case NID_countryName: return ASN_COUNTRY_NAME;
         case NID_localityName: return ASN_LOCALITY_NAME;
@@ -10847,12 +10847,12 @@ static int ConvertNIDToWolfSSL(int nid)
         case NID_postalCode: return ASN_POSTAL_CODE;
         case NID_favouriteDrink: return ASN_FAVOURITE_DRINK;
         default:
-            WOLFSSL_MSG("Attribute NID not found");
+            CI_MSG("Attribute NID not found");
             return -1;
     }
 }
 #endif /* OPENSSL_ALL || OPENSSL_EXTRA ||
-          OPENSSL_EXTRA_X509_SMALL || WOLFSSL_WPAS_SMALL*/
+          OPENSSL_EXTRA_X509_SMALL || CI_WPAS_SMALL*/
 
 #if defined(OPENSSL_ALL) || defined(OPENSSL_EXTRA) || defined(OPENSSL_EXTRA_X509_SMALL)
 /* This is to convert the x509 name structure into canonical DER format     */
@@ -10864,11 +10864,11 @@ static int ConvertNIDToWolfSSL(int nid)
 /* @param  name a pointer to X509_NAME that is to be converted              */
 /* @param  out  a pointer to converted data                                 */
 /* @return a number of converted bytes, otherwise <=0 error code            */
-int wolfSSL_i2d_X509_NAME_canon(WOLFSSL_X509_NAME* name, unsigned char** out)
+int cI_i2d_X509_NAME_canon(CI_X509_NAME* name, unsigned char** out)
 {
     int  totalBytes = 0, i, idx;
     byte *output, *local = NULL;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     EncodedName* names = NULL;
 #else
     EncodedName  names[MAX_NAME_ENTRIES];
@@ -10877,7 +10877,7 @@ int wolfSSL_i2d_X509_NAME_canon(WOLFSSL_X509_NAME* name, unsigned char** out)
     if (name == NULL)
         return BAD_FUNC_ARG;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     names = (EncodedName*)XMALLOC(sizeof(EncodedName) * MAX_NAME_ENTRIES, NULL,
                                                        DYNAMIC_TYPE_TMP_BUFFER);
     if (names == NULL)
@@ -10887,59 +10887,59 @@ int wolfSSL_i2d_X509_NAME_canon(WOLFSSL_X509_NAME* name, unsigned char** out)
     XMEMSET(names, 0, sizeof(EncodedName) * MAX_NAME_ENTRIES);
 
     for (i = 0; i < MAX_NAME_ENTRIES; i++) {
-        WOLFSSL_X509_NAME_ENTRY* entry;
+        CI_X509_NAME_ENTRY* entry;
         int ret;
 
-        entry = wolfSSL_X509_NAME_get_entry(name, i);
+        entry = cI_X509_NAME_get_entry(name, i);
         if (entry != NULL && entry->set >= 1) {
             const char* nameStr;
-            WOLFSSL_ASN1_STRING* data;
-            WOLFSSL_ASN1_STRING* cano_data;
+            CI_ASN1_STRING* data;
+            CI_ASN1_STRING* cano_data;
 
-            cano_data = wolfSSL_ASN1_STRING_new();
+            cano_data = cI_ASN1_STRING_new();
             if (cano_data == NULL) {
-                #ifdef WOLFSSL_SMALL_STACK
+                #ifdef CI_SMALL_STACK
                 XFREE(names, NULL, DYNAMIC_TYPE_TMP_BUFFER);
                 #endif
                 return MEMORY_E;
             }
 
-            data = wolfSSL_X509_NAME_ENTRY_get_data(entry);
+            data = cI_X509_NAME_ENTRY_get_data(entry);
             if (data == NULL) {
-            #ifdef WOLFSSL_SMALL_STACK
+            #ifdef CI_SMALL_STACK
                 XFREE(names, NULL, DYNAMIC_TYPE_TMP_BUFFER);
             #endif
-                wolfSSL_ASN1_STRING_free(cano_data);
-                WOLFSSL_MSG("Error getting entry data");
-                return WOLFSSL_FATAL_ERROR;
+                cI_ASN1_STRING_free(cano_data);
+                CI_MSG("Error getting entry data");
+                return CI_FATAL_ERROR;
             }
-            if (wolfSSL_ASN1_STRING_canon(cano_data, data) != WOLFSSL_SUCCESS) {
-            #ifdef WOLFSSL_SMALL_STACK
+            if (cI_ASN1_STRING_canon(cano_data, data) != CI_SUCCESS) {
+            #ifdef CI_SMALL_STACK
                 XFREE(names, NULL, DYNAMIC_TYPE_TMP_BUFFER);
             #endif
-                wolfSSL_ASN1_STRING_free(cano_data);
-                return WOLFSSL_FAILURE;
+                cI_ASN1_STRING_free(cano_data);
+                return CI_FAILURE;
             }
-            nameStr = (const char*)wolfSSL_ASN1_STRING_data(cano_data);
+            nameStr = (const char*)cI_ASN1_STRING_data(cano_data);
 
             ret = wc_EncodeNameCanonical(&names[i], nameStr, CTC_UTF8,
                 (byte)ConvertNIDToWolfSSL(entry->nid));
             if (ret < 0) {
-            #ifdef WOLFSSL_SMALL_STACK
+            #ifdef CI_SMALL_STACK
                 XFREE(names, NULL, DYNAMIC_TYPE_TMP_BUFFER);
             #endif
-                wolfSSL_ASN1_STRING_free(cano_data);
-                WOLFSSL_MSG("EncodeName failed");
-                return WOLFSSL_FATAL_ERROR;
+                cI_ASN1_STRING_free(cano_data);
+                CI_MSG("EncodeName failed");
+                return CI_FATAL_ERROR;
             }
             totalBytes += ret;
-            wolfSSL_ASN1_STRING_free(cano_data);
+            cI_ASN1_STRING_free(cano_data);
         }
     }
 
     if (out == NULL) {
         /* If out is NULL, caller just wants length. */
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(names, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
         return totalBytes;
@@ -10964,7 +10964,7 @@ int wolfSSL_i2d_X509_NAME_canon(WOLFSSL_X509_NAME* name, unsigned char** out)
         }
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(names, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -10976,17 +10976,17 @@ int wolfSSL_i2d_X509_NAME_canon(WOLFSSL_X509_NAME* name, unsigned char** out)
 }
 #endif /* OPENSSL_ALL || OPENSSL_EXTRA || OPENSSL_EXTRA_X509_SMALL */
 
-#ifdef WOLFSSL_CERT_GEN
+#ifdef CI_CERT_GEN
 /* Guarded by either
- * A) WOLFSSL_WPAS_SMALL is on or
- * B) (OPENSSL_EXTRA or OPENSSL_EXTRA_X509_SMALL) + WOLFSSL_CERT_GEN +
- *    (WOLFSSL_CERT_REQ or WOLFSSL_CERT_EXT or OPENSSL_EXTRA) has been
+ * A) CI_WPAS_SMALL is on or
+ * B) (OPENSSL_EXTRA or OPENSSL_EXTRA_X509_SMALL) + CI_CERT_GEN +
+ *    (CI_CERT_REQ or CI_CERT_EXT or OPENSSL_EXTRA) has been
  *    defined
  */
-#if defined(WOLFSSL_WPAS_SMALL) || \
+#if defined(CI_WPAS_SMALL) || \
     (defined(OPENSSL_EXTRA) || defined(OPENSSL_EXTRA_X509_SMALL)) && \
-    defined(WOLFSSL_CERT_GEN) && \
-    (defined(WOLFSSL_CERT_REQ) || defined(WOLFSSL_CERT_EXT) || \
+    defined(CI_CERT_GEN) && \
+    (defined(CI_CERT_REQ) || defined(CI_CERT_EXT) || \
      defined(OPENSSL_EXTRA))
 
 /* Converts the x509 name structure into DER format.
@@ -10998,12 +10998,12 @@ int wolfSSL_i2d_X509_NAME_canon(WOLFSSL_X509_NAME* name, unsigned char** out)
  *
  * returns the size of the buffer on success, or negative value with failure
  */
-int wolfSSL_i2d_X509_NAME(WOLFSSL_X509_NAME* name, unsigned char** out)
+int cI_i2d_X509_NAME(CI_X509_NAME* name, unsigned char** out)
 {
     int  totalBytes = 0, i, idx;
     byte temp[MAX_SEQ_SZ];
     byte *output, *local = NULL;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     EncodedName* names = NULL;
 #else
     EncodedName  names[MAX_NAME_ENTRIES];
@@ -11012,7 +11012,7 @@ int wolfSSL_i2d_X509_NAME(WOLFSSL_X509_NAME* name, unsigned char** out)
     if (name == NULL)
         return BAD_FUNC_ARG;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     names = (EncodedName*)XMALLOC(sizeof(EncodedName) * MAX_NAME_ENTRIES, NULL,
                                                        DYNAMIC_TYPE_TMP_BUFFER);
     if (names == NULL)
@@ -11022,26 +11022,26 @@ int wolfSSL_i2d_X509_NAME(WOLFSSL_X509_NAME* name, unsigned char** out)
     XMEMSET(names, 0, sizeof(EncodedName) * MAX_NAME_ENTRIES);
 
     for (i = 0; i < MAX_NAME_ENTRIES; i++) {
-        WOLFSSL_X509_NAME_ENTRY* entry;
+        CI_X509_NAME_ENTRY* entry;
         int ret;
 
-        entry = wolfSSL_X509_NAME_get_entry(name, i);
+        entry = cI_X509_NAME_get_entry(name, i);
         if (entry != NULL && entry->set >= 1) {
             const char* nameStr;
             int type;
-            WOLFSSL_ASN1_STRING* data;
+            CI_ASN1_STRING* data;
 
-            data = wolfSSL_X509_NAME_ENTRY_get_data(entry);
+            data = cI_X509_NAME_ENTRY_get_data(entry);
             if (data == NULL) {
-            #ifdef WOLFSSL_SMALL_STACK
+            #ifdef CI_SMALL_STACK
                 XFREE(names, NULL, DYNAMIC_TYPE_TMP_BUFFER);
             #endif
-                WOLFSSL_MSG("Error getting entry data");
-                return WOLFSSL_FATAL_ERROR;
+                CI_MSG("Error getting entry data");
+                return CI_FATAL_ERROR;
             }
 
-            nameStr = (const char*)wolfSSL_ASN1_STRING_data(data);
-            type    = wolfSSL_ASN1_STRING_type(data);
+            nameStr = (const char*)cI_ASN1_STRING_data(data);
+            type    = cI_ASN1_STRING_type(data);
 
             switch (type) {
                 case MBSTRING_UTF8:
@@ -11052,17 +11052,17 @@ int wolfSSL_i2d_X509_NAME(WOLFSSL_X509_NAME* name, unsigned char** out)
                     type = CTC_PRINTABLE;
                     break;
                 default:
-                    WOLFSSL_MSG("Unknown encoding type conversion UTF8 by default");
+                    CI_MSG("Unknown encoding type conversion UTF8 by default");
                     type = CTC_UTF8;
             }
             ret = wc_EncodeName(&names[i], nameStr, (char)type,
                 (byte)ConvertNIDToWolfSSL(entry->nid));
             if (ret < 0) {
-            #ifdef WOLFSSL_SMALL_STACK
+            #ifdef CI_SMALL_STACK
                 XFREE(names, NULL, DYNAMIC_TYPE_TMP_BUFFER);
             #endif
-                WOLFSSL_MSG("EncodeName failed");
-                return WOLFSSL_FATAL_ERROR;
+                CI_MSG("EncodeName failed");
+                return CI_FATAL_ERROR;
             }
             totalBytes += ret;
         }
@@ -11071,17 +11071,17 @@ int wolfSSL_i2d_X509_NAME(WOLFSSL_X509_NAME* name, unsigned char** out)
     /* header */
     idx = (int)SetSequence((word32)totalBytes, temp);
     if (totalBytes + idx > ASN_NAME_MAX) {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(names, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
-        WOLFSSL_MSG("Total Bytes is greater than ASN_NAME_MAX");
+        CI_MSG("Total Bytes is greater than ASN_NAME_MAX");
         return BUFFER_E;
     }
 
     if (out == NULL) {
         /* If out is NULL, caller just wants length. */
         totalBytes += idx;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(names, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
         return totalBytes;
@@ -11106,7 +11106,7 @@ int wolfSSL_i2d_X509_NAME(WOLFSSL_X509_NAME* name, unsigned char** out)
         }
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(names, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -11116,30 +11116,30 @@ int wolfSSL_i2d_X509_NAME(WOLFSSL_X509_NAME* name, unsigned char** out)
     }
     return totalBytes;
 }
-#endif /* OPENSSL_EXTRA || WOLFSSL_WPAS_SMALL */
-#endif /* WOLFSSL_CERT_GEN */
+#endif /* OPENSSL_EXTRA || CI_WPAS_SMALL */
+#endif /* CI_CERT_GEN */
 
 #if defined(OPENSSL_EXTRA) || defined(OPENSSL_ALL) || \
-    defined (WOLFSSL_WPAS_SMALL)
+    defined (CI_WPAS_SMALL)
 
-    WOLFSSL_X509_NAME *wolfSSL_d2i_X509_NAME(WOLFSSL_X509_NAME **name,
+    CI_X509_NAME *cI_d2i_X509_NAME(CI_X509_NAME **name,
                                              unsigned char **in, long length)
     {
-        WOLFSSL_X509_NAME* tmp = NULL;
-    #ifdef WOLFSSL_SMALL_STACK
+        CI_X509_NAME* tmp = NULL;
+    #ifdef CI_SMALL_STACK
         DecodedCert* cert = NULL;
     #else
         DecodedCert cert[1];
     #endif
 
-        WOLFSSL_ENTER("wolfSSL_d2i_X509_NAME");
+        CI_ENTER("cI_d2i_X509_NAME");
 
         if (!in || !*in || length <= 0) {
-            WOLFSSL_MSG("Bad argument");
+            CI_MSG("Bad argument");
             return NULL;
         }
 
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         cert = (DecodedCert*)XMALLOC(sizeof(DecodedCert), NULL,
                                      DYNAMIC_TYPE_DCERT);
         if (cert == NULL) {
@@ -11153,18 +11153,18 @@ int wolfSSL_i2d_X509_NAME(WOLFSSL_X509_NAME* name, unsigned char** out)
 
         /* Parse the X509 subject name */
         if (GetName(cert, ASN_SUBJECT, (int)length) != 0) {
-            WOLFSSL_MSG("WOLFSSL_X509_NAME parse error");
+            CI_MSG("CI_X509_NAME parse error");
             goto cleanup;
         }
 
-        if (!(tmp = wolfSSL_X509_NAME_new_ex(cert->heap))) {
-            WOLFSSL_MSG("wolfSSL_X509_NAME_new_ex error");
+        if (!(tmp = cI_X509_NAME_new_ex(cert->heap))) {
+            CI_MSG("cI_X509_NAME_new_ex error");
             goto cleanup;
         }
 
-        if (wolfSSL_X509_NAME_copy((WOLFSSL_X509_NAME*)cert->subjectName,
-                    tmp) != WOLFSSL_SUCCESS) {
-            wolfSSL_X509_NAME_free(tmp);
+        if (cI_X509_NAME_copy((CI_X509_NAME*)cert->subjectName,
+                    tmp) != CI_SUCCESS) {
+            cI_X509_NAME_free(tmp);
             tmp = NULL;
             goto cleanup;
         }
@@ -11173,12 +11173,12 @@ int wolfSSL_i2d_X509_NAME(WOLFSSL_X509_NAME* name, unsigned char** out)
             *name = tmp;
 cleanup:
         FreeDecodedCert(cert);
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(cert, NULL, DYNAMIC_TYPE_DCERT);
     #endif
         return tmp;
     }
-#endif /* OPENSSL_EXTRA || OPENSSL_ALL || WOLFSSL_WPAS_SMALL */
+#endif /* OPENSSL_EXTRA || OPENSSL_ALL || CI_WPAS_SMALL */
 
 
 #if defined(OPENSSL_EXTRA) || defined(OPENSSL_ALL)
@@ -11191,15 +11191,15 @@ cleanup:
      * x First name for comparison
      * y Second name to compare with x
      */
-    int wolfSSL_X509_NAME_cmp(const WOLFSSL_X509_NAME* x,
-            const WOLFSSL_X509_NAME* y)
+    int cI_X509_NAME_cmp(const CI_X509_NAME* x,
+            const CI_X509_NAME* y)
     {
         const char* _x;
         const char* _y;
-        WOLFSSL_ENTER("wolfSSL_X509_NAME_cmp");
+        CI_ENTER("cI_X509_NAME_cmp");
 
         if (x == NULL || y == NULL) {
-            WOLFSSL_MSG("Bad argument passed in");
+            CI_MSG("Bad argument passed in");
             return -2;
         }
 
@@ -11223,29 +11223,29 @@ cleanup:
 
 #ifndef NO_BIO
 
-    static WOLFSSL_X509 *loadX509orX509REQFromPemBio(WOLFSSL_BIO *bp,
-            WOLFSSL_X509 **x, wc_pem_password_cb *cb, void *u, int type)
+    static CI_X509 *loadX509orX509REQFromPemBio(CI_BIO *bp,
+            CI_X509 **x, wc_pem_password_cb *cb, void *u, int type)
     {
-        WOLFSSL_X509* x509 = NULL;
-#if defined(WOLFSSL_PEM_TO_DER) || defined(WOLFSSL_DER_TO_PEM)
+        CI_X509* x509 = NULL;
+#if defined(CI_PEM_TO_DER) || defined(CI_DER_TO_PEM)
         unsigned char* pem = NULL;
         int pemSz;
         long  i = 0, l, footerSz;
         const char* footer = NULL;
 
-        WOLFSSL_ENTER("loadX509orX509REQFromPemBio");
+        CI_ENTER("loadX509orX509REQFromPemBio");
 
         if (bp == NULL || (type != CERT_TYPE && type != CERTREQ_TYPE)) {
-            WOLFSSL_LEAVE("wolfSSL_PEM_read_bio_X509", BAD_FUNC_ARG);
+            CI_LEAVE("cI_PEM_read_bio_X509", BAD_FUNC_ARG);
             return NULL;
         }
 
-        if ((l = wolfSSL_BIO_get_len(bp)) <= 0) {
+        if ((l = cI_BIO_get_len(bp)) <= 0) {
             /* No certificate in buffer */
-#if defined (WOLFSSL_HAPROXY)
-            WOLFSSL_ERROR(PEM_R_NO_START_LINE);
+#if defined (CI_HAPROXY)
+            CI_ERROR(PEM_R_NO_START_LINE);
 #else
-            WOLFSSL_ERROR(ASN_NO_PEM_HEADER);
+            CI_ERROR(ASN_NO_PEM_HEADER);
 #endif
             return NULL;
         }
@@ -11266,37 +11266,37 @@ cleanup:
         /* TODO: Inefficient
          * reading in one byte at a time until see the footer
          */
-        while ((l = wolfSSL_BIO_read(bp, (char *)&pem[i], 1)) == 1) {
+        while ((l = cI_BIO_read(bp, (char *)&pem[i], 1)) == 1) {
             i++;
             if (i > footerSz && XMEMCMP((char *)&pem[i-footerSz], footer,
                     footerSz) == 0) {
-                if (wolfSSL_BIO_read(bp, (char *)&pem[i], 1) == 1) {
+                if (cI_BIO_read(bp, (char *)&pem[i], 1) == 1) {
                     /* attempt to read newline following footer */
                     i++;
                     if (pem[i-1] == '\r') {
                         /* found \r , Windows line ending is \r\n so try to read one
                          * more byte for \n, ignoring return value */
-                        (void)wolfSSL_BIO_read(bp, (char *)&pem[i++], 1);
+                        (void)cI_BIO_read(bp, (char *)&pem[i++], 1);
                     }
                 }
                 break;
             }
         }
         if (l == 0)
-            WOLFSSL_ERROR(ASN_NO_PEM_HEADER);
+            CI_ERROR(ASN_NO_PEM_HEADER);
         if (i > pemSz) {
-            WOLFSSL_MSG("Error parsing PEM");
+            CI_MSG("Error parsing PEM");
         }
         else {
             pemSz = (int)i;
-        #ifdef WOLFSSL_CERT_REQ
+        #ifdef CI_CERT_REQ
             if (type == CERTREQ_TYPE)
-                x509 = wolfSSL_X509_REQ_load_certificate_buffer(pem, pemSz,
-                                                          WOLFSSL_FILETYPE_PEM);
+                x509 = cI_X509_REQ_load_certificate_buffer(pem, pemSz,
+                                                          CI_FILETYPE_PEM);
             else
         #endif
-                x509 = wolfSSL_X509_load_certificate_buffer(pem, pemSz,
-                                                          WOLFSSL_FILETYPE_PEM);
+                x509 = cI_X509_load_certificate_buffer(pem, pemSz,
+                                                          CI_FILETYPE_PEM);
         }
 
         if (x != NULL) {
@@ -11305,7 +11305,7 @@ cleanup:
 
         XFREE(pem, NULL, DYNAMIC_TYPE_PEM);
 
-#endif /* WOLFSSL_PEM_TO_DER || WOLFSSL_DER_TO_PEM */
+#endif /* CI_PEM_TO_DER || CI_DER_TO_PEM */
         (void)bp;
         (void)x;
         (void)cb;
@@ -11315,7 +11315,7 @@ cleanup:
     }
 
 
-    WOLFSSL_X509 *wolfSSL_PEM_read_bio_X509(WOLFSSL_BIO *bp, WOLFSSL_X509 **x,
+    CI_X509 *cI_PEM_read_bio_X509(CI_BIO *bp, CI_X509 **x,
                                             wc_pem_password_cb *cb, void *u)
     {
         return loadX509orX509REQFromPemBio(bp, x, cb, u, CERT_TYPE);
@@ -11328,78 +11328,78 @@ cleanup:
      * u  : password
      * _AUX is for working with a trusted X509 certificate
      */
-    WOLFSSL_X509 *wolfSSL_PEM_read_bio_X509_AUX(WOLFSSL_BIO *bp,
-                               WOLFSSL_X509 **x, wc_pem_password_cb *cb,
+    CI_X509 *cI_PEM_read_bio_X509_AUX(CI_BIO *bp,
+                               CI_X509 **x, wc_pem_password_cb *cb,
                                void *u)
     {
-        WOLFSSL_ENTER("wolfSSL_PEM_read_bio_X509");
+        CI_ENTER("cI_PEM_read_bio_X509");
 
         /* AUX info is; trusted/rejected uses, friendly name, private key id,
-         * and potentially a stack of "other" info. wolfSSL does not store
-         * friendly name or private key id yet in WOLFSSL_X509 for human
+         * and potentially a stack of "other" info. cI does not store
+         * friendly name or private key id yet in CI_X509 for human
          * readability and does not support extra trusted/rejected uses for
          * root CA. */
-        return wolfSSL_PEM_read_bio_X509(bp, x, cb, u);
+        return cI_PEM_read_bio_X509(bp, x, cb, u);
     }
 
-#ifdef WOLFSSL_CERT_REQ
-    WOLFSSL_X509 *wolfSSL_PEM_read_bio_X509_REQ(WOLFSSL_BIO *bp, WOLFSSL_X509 **x,
+#ifdef CI_CERT_REQ
+    CI_X509 *cI_PEM_read_bio_X509_REQ(CI_BIO *bp, CI_X509 **x,
                                                 wc_pem_password_cb *cb, void *u)
     {
         return loadX509orX509REQFromPemBio(bp, x, cb, u, CERTREQ_TYPE);
     }
 
 #ifndef NO_FILESYSTEM
-    WOLFSSL_X509* wolfSSL_PEM_read_X509_REQ(XFILE fp, WOLFSSL_X509** x,
+    CI_X509* cI_PEM_read_X509_REQ(XFILE fp, CI_X509** x,
                                             wc_pem_password_cb* cb, void* u)
     {
         int err = 0;
-        WOLFSSL_X509* ret = NULL;
-        WOLFSSL_BIO* bio = NULL;
+        CI_X509* ret = NULL;
+        CI_BIO* bio = NULL;
 
-        WOLFSSL_ENTER("wolfSSL_PEM_read_X509_REQ");
+        CI_ENTER("cI_PEM_read_X509_REQ");
 
         if (fp == XBADFILE) {
-            WOLFSSL_MSG("Invalid file.");
+            CI_MSG("Invalid file.");
             err = 1;
         }
 
         if (err == 0) {
-            bio = wolfSSL_BIO_new(wolfSSL_BIO_s_file());
+            bio = cI_BIO_new(cI_BIO_s_file());
             if (bio == NULL) {
-                WOLFSSL_MSG("Failed to create new BIO with input file.");
+                CI_MSG("Failed to create new BIO with input file.");
                 err = 1;
             }
         }
-        if (err == 0 && wolfSSL_BIO_set_fp(bio, fp, BIO_CLOSE)
-                != WOLFSSL_SUCCESS) {
-            WOLFSSL_MSG("Failed to set BIO file pointer.");
+        if (err == 0 && cI_BIO_set_fp(bio, fp, BIO_CLOSE)
+                != CI_SUCCESS) {
+            CI_MSG("Failed to set BIO file pointer.");
             err = 1;
         }
         if (err == 0) {
-            ret = wolfSSL_PEM_read_bio_X509_REQ(bio, x, cb, u);
+            ret = cI_PEM_read_bio_X509_REQ(bio, x, cb, u);
         }
 
         if (bio != NULL) {
-            wolfSSL_BIO_free(bio);
+            cI_BIO_free(bio);
         }
 
         return ret;
     }
 #endif /* !NO_FILESYSTEM */
-#endif /* WOLFSSL_CERT_REQ */
+#endif /* CI_CERT_REQ */
 
-    WOLFSSL_X509_CRL *wolfSSL_PEM_read_bio_X509_CRL(WOLFSSL_BIO *bp,
-            WOLFSSL_X509_CRL **x, wc_pem_password_cb *cb, void *u)
+    CI_X509_CRL *cI_PEM_read_bio_X509_CRL(CI_BIO *bp,
+            CI_X509_CRL **x, wc_pem_password_cb *cb, void *u)
     {
-#if defined(WOLFSSL_PEM_TO_DER) && defined(HAVE_CRL)
+#if defined(CI_PEM_TO_DER) && defined(HAVE_CRL)
         unsigned char* pem = NULL;
         int pemSz;
         int derSz;
         DerBuffer* der = NULL;
-        WOLFSSL_X509_CRL* crl = NULL;
+        CI_X509_CRL* crl = NULL;
 
-        if ((pemSz = wolfSSL_BIO_get_len(bp)) <= 0) {
+        if ((pemSz = cI_BIO_get_len(bp)) <= 0) {
             goto err;
         }
 
@@ -11408,7 +11408,7 @@ cleanup:
             goto err;
         }
 
-        if (wolfSSL_BIO_read(bp, pem, pemSz) != pemSz) {
+        if (cI_BIO_read(bp, pem, pemSz) != pemSz) {
             goto err;
         }
 
@@ -11416,7 +11416,7 @@ cleanup:
             goto err;
         }
         derSz = (int)der->length;
-        if((crl = wolfSSL_d2i_X509_CRL(x, der->buffer, derSz)) == NULL) {
+        if((crl = cI_d2i_X509_CRL(x, der->buffer, derSz)) == NULL) {
             goto err;
         }
 
@@ -11445,7 +11445,7 @@ err:
 #endif /* !NO_BIO */
 
 #if !defined(NO_FILESYSTEM)
-    static void* wolfSSL_PEM_read_X509_ex(XFILE fp, void **x,
+    static void* cI_PEM_read_X509_ex(XFILE fp, void **x,
         wc_pem_password_cb *cb, void *u, int type)
     {
         unsigned char* pem = NULL;
@@ -11455,16 +11455,16 @@ err:
         int derSz;
         DerBuffer* der = NULL;
 
-        WOLFSSL_ENTER("wolfSSL_PEM_read_X509");
+        CI_ENTER("cI_PEM_read_X509");
 
         if (fp == XBADFILE) {
-            WOLFSSL_LEAVE("wolfSSL_PEM_read_X509", BAD_FUNC_ARG);
+            CI_LEAVE("cI_PEM_read_X509", BAD_FUNC_ARG);
             return NULL;
         }
         /* Read cert from file */
         i = XFTELL(fp);
         if (i < 0) {
-            WOLFSSL_LEAVE("wolfSSL_PEM_read_X509", BAD_FUNC_ARG);
+            CI_LEAVE("cI_PEM_read_X509", BAD_FUNC_ARG);
             return NULL;
         }
 
@@ -11478,8 +11478,8 @@ err:
         pemSz = (int)(l - i);
 
         /* check calculated length */
-        if (pemSz > MAX_WOLFSSL_FILE_SIZE || pemSz <= 0) {
-            WOLFSSL_MSG("PEM_read_X509_ex file size error");
+        if (pemSz > MAX_CI_FILE_SIZE || pemSz <= 0) {
+            CI_MSG("PEM_read_X509_ex file size error");
             return NULL;
         }
 
@@ -11493,8 +11493,8 @@ err:
 
         switch (type) {
             case CERT_TYPE:
-                newx509 = (void *)wolfSSL_X509_load_certificate_buffer(pem,
-                    pemSz, WOLFSSL_FILETYPE_PEM);
+                newx509 = (void *)cI_X509_load_certificate_buffer(pem,
+                    pemSz, CI_FILETYPE_PEM);
                 break;
 
         #ifdef HAVE_CRL
@@ -11502,7 +11502,7 @@ err:
                 if ((PemToDer(pem, pemSz, CRL_TYPE, &der, NULL, NULL, NULL)) < 0)
                     goto err_exit;
                 derSz = (int)der->length;
-                newx509 = (void*)wolfSSL_d2i_X509_CRL((WOLFSSL_X509_CRL **)x,
+                newx509 = (void*)cI_d2i_X509_CRL((CI_X509_CRL **)x,
                     (const unsigned char *)der->buffer, derSz);
                 if (newx509 == NULL)
                     goto err_exit;
@@ -11533,64 +11533,64 @@ err:
         return NULL;
     }
 
-    WOLFSSL_API WOLFSSL_X509* wolfSSL_PEM_read_X509(XFILE fp, WOLFSSL_X509 **x,
+    CI_API CI_X509* cI_PEM_read_X509(XFILE fp, CI_X509 **x,
                                                     wc_pem_password_cb *cb,
                                                     void *u)
     {
-        return (WOLFSSL_X509* )wolfSSL_PEM_read_X509_ex(fp, (void **)x, cb, u, CERT_TYPE);
+        return (CI_X509* )cI_PEM_read_X509_ex(fp, (void **)x, cb, u, CERT_TYPE);
     }
 
 #if defined(HAVE_CRL)
-    WOLFSSL_API WOLFSSL_X509_CRL* wolfSSL_PEM_read_X509_CRL(XFILE fp, WOLFSSL_X509_CRL **crl,
+    CI_API CI_X509_CRL* cI_PEM_read_X509_CRL(XFILE fp, CI_X509_CRL **crl,
                                                     wc_pem_password_cb *cb, void *u)
     {
-        return (WOLFSSL_X509_CRL* )wolfSSL_PEM_read_X509_ex(fp, (void **)crl, cb, u, CRL_TYPE);
+        return (CI_X509_CRL* )cI_PEM_read_X509_ex(fp, (void **)crl, cb, u, CRL_TYPE);
     }
 #endif
 
-#ifdef WOLFSSL_CERT_GEN
+#ifdef CI_CERT_GEN
 #ifndef NO_BIO
-    int wolfSSL_PEM_write_X509(XFILE fp, WOLFSSL_X509* x)
+    int cI_PEM_write_X509(XFILE fp, CI_X509* x)
     {
         int ret;
-        WOLFSSL_BIO* bio;
+        CI_BIO* bio;
 
         if (x == NULL)
             return 0;
 
-        bio = wolfSSL_BIO_new(wolfSSL_BIO_s_file());
+        bio = cI_BIO_new(cI_BIO_s_file());
         if (bio == NULL)
             return 0;
 
-        if (wolfSSL_BIO_set_fp(bio, fp, BIO_NOCLOSE) != WOLFSSL_SUCCESS) {
-            wolfSSL_BIO_free(bio);
+        if (cI_BIO_set_fp(bio, fp, BIO_NOCLOSE) != CI_SUCCESS) {
+            cI_BIO_free(bio);
             bio = NULL;
         }
 
-        ret = wolfSSL_PEM_write_bio_X509(bio, x);
+        ret = cI_PEM_write_bio_X509(bio, x);
 
         if (bio != NULL)
-            wolfSSL_BIO_free(bio);
+            cI_BIO_free(bio);
 
         return ret;
     }
 #endif /* !NO_BIO */
-#endif /* WOLFSSL_CERT_GEN */
+#endif /* CI_CERT_GEN */
 #endif /* !NO_FILESYSTEM */
 
 #endif /* OPENSSL_EXTRA || OPENSSL_ALL */
 #ifdef OPENSSL_ALL
 
 #ifndef NO_BIO
-    /* create and return a new WOLFSSL_X509_PKEY structure or NULL on failure */
-    static WOLFSSL_X509_PKEY* wolfSSL_X509_PKEY_new(void* heap)
+    /* create and return a new CI_X509_PKEY structure or NULL on failure */
+    static CI_X509_PKEY* cI_X509_PKEY_new(void* heap)
     {
-        WOLFSSL_X509_PKEY* ret;
+        CI_X509_PKEY* ret;
 
-        ret = (WOLFSSL_X509_PKEY*)XMALLOC(sizeof(WOLFSSL_X509_PKEY), heap,
+        ret = (CI_X509_PKEY*)XMALLOC(sizeof(CI_X509_PKEY), heap,
             DYNAMIC_TYPE_KEY);
         if (ret != NULL) {
-            XMEMSET(ret, 0, sizeof(WOLFSSL_X509_PKEY));
+            XMEMSET(ret, 0, sizeof(CI_X509_PKEY));
             ret->heap = heap;
         }
         return ret;
@@ -11599,10 +11599,10 @@ err:
 
 
     /* free up all memory used by "xPkey" passed in */
-    static void wolfSSL_X509_PKEY_free(WOLFSSL_X509_PKEY* xPkey)
+    static void cI_X509_PKEY_free(CI_X509_PKEY* xPkey)
     {
         if (xPkey != NULL) {
-            wolfSSL_EVP_PKEY_free(xPkey->dec_pkey);
+            cI_EVP_PKEY_free(xPkey->dec_pkey);
             XFREE(xPkey, xPkey->heap, DYNAMIC_TYPE_KEY);
         }
     }
@@ -11623,14 +11623,14 @@ err:
      * @param x509   Output
      * @param crl    Output
      * @param x_pkey Output
-     * @return WOLFSSL_SUCCESS on success and WOLFSSL_FAILURE otherwise
+     * @return CI_SUCCESS on success and CI_FAILURE otherwise
      */
-    static int wolfSSL_PEM_X509_X509_CRL_X509_PKEY_read_bio(
-            WOLFSSL_BIO* bio, wc_pem_password_cb* cb, WOLFSSL_X509** x509,
-            WOLFSSL_X509_CRL** crl, WOLFSSL_X509_PKEY** x_pkey)
+    static int cI_PEM_X509_X509_CRL_X509_PKEY_read_bio(
+            CI_BIO* bio, wc_pem_password_cb* cb, CI_X509** x509,
+            CI_X509_CRL** crl, CI_X509_PKEY** x_pkey)
     {
 
-#if defined(WOLFSSL_PEM_TO_DER) || defined(WOLFSSL_DER_TO_PEM)
+#if defined(CI_PEM_TO_DER) || defined(CI_DER_TO_PEM)
         char* pem = NULL;
         long  i = pem_struct_min_sz, l;
         const char* header = NULL;
@@ -11640,32 +11640,32 @@ err:
     #ifdef HAVE_CRL
         DerBuffer* der = NULL;
     #endif
-        WOLFSSL_BIO* pemBio = NULL;
+        CI_BIO* pemBio = NULL;
 
         if (!bio || !x509 || *x509 || !crl || *crl || !x_pkey || *x_pkey) {
-            WOLFSSL_MSG("Bad input parameter or output parameters "
+            CI_MSG("Bad input parameter or output parameters "
                         "not set to a NULL value.");
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
         }
 
-        if ((l = wolfSSL_BIO_get_len(bio)) <= 0) {
+        if ((l = cI_BIO_get_len(bio)) <= 0) {
             /* No certificate in buffer */
-            WOLFSSL_ERROR(ASN_NO_PEM_HEADER);
-            return WOLFSSL_FAILURE;
+            CI_ERROR(ASN_NO_PEM_HEADER);
+            return CI_FAILURE;
         }
 
         pem = (char*)XMALLOC(l, 0, DYNAMIC_TYPE_PEM);
         if (pem == NULL)
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
 
-        if (wolfSSL_BIO_read(bio, &pem[0], pem_struct_min_sz) !=
+        if (cI_BIO_read(bio, &pem[0], pem_struct_min_sz) !=
                 pem_struct_min_sz) {
-            WOLFSSL_ERROR(ASN_NO_PEM_HEADER);
+            CI_ERROR(ASN_NO_PEM_HEADER);
             goto err;
         }
 
         /* Read the header and footer */
-        while (i < l && wolfSSL_BIO_read(bio, &pem[i], 1) == 1) {
+        while (i < l && cI_BIO_read(bio, &pem[i], 1) == 1) {
             i++;
             if (!header) {
                 header = XSTRNSTR(pem, "-----BEGIN ", (unsigned int)i);
@@ -11678,13 +11678,13 @@ err:
                 if (headerEnd) {
                     headerEnd += XSTR_SIZEOF("-----");
                     /* Read in the newline */
-                    if (wolfSSL_BIO_read(bio, &pem[i], 1) != 1) {
-                        WOLFSSL_MSG("wolfSSL_BIO_read error");
+                    if (cI_BIO_read(bio, &pem[i], 1) != 1) {
+                        CI_MSG("cI_BIO_read error");
                         goto err;
                     }
                     i++;
                     if (*headerEnd != '\n' && *headerEnd != '\r') {
-                        WOLFSSL_MSG("Missing newline after header");
+                        CI_MSG("Missing newline after header");
                         goto err;
                     }
                 }
@@ -11706,7 +11706,7 @@ err:
                                 footer + XSTR_SIZEOF("-----END "),
                         headerEnd - (header + XSTR_SIZEOF("-----BEGIN ")))
                             != 0) {
-                        WOLFSSL_MSG("Header and footer don't match");
+                        CI_MSG("Header and footer don't match");
                         goto err;
                     }
                     /* header and footer match */
@@ -11716,19 +11716,19 @@ err:
         }
         if (!footerEnd) {
             /* Only check footerEnd since it is set last */
-            WOLFSSL_ERROR(ASN_NO_PEM_HEADER);
+            CI_ERROR(ASN_NO_PEM_HEADER);
             goto err;
         }
         else {
             if (PEM_COMPARE_HEADER(header, headerEnd,
                     "-----BEGIN CERTIFICATE-----")) {
                 /* We have a certificate */
-                WOLFSSL_MSG("Parsing x509 cert");
-                *x509 = wolfSSL_X509_load_certificate_buffer(
+                CI_MSG("Parsing x509 cert");
+                *x509 = cI_X509_load_certificate_buffer(
                         (const unsigned char*) header,
-                        (int)(footerEnd - header), WOLFSSL_FILETYPE_PEM);
+                        (int)(footerEnd - header), CI_FILETYPE_PEM);
                 if (!*x509) {
-                    WOLFSSL_MSG("wolfSSL_X509_load_certificate_buffer error");
+                    CI_MSG("cI_X509_load_certificate_buffer error");
                     goto err;
                 }
             }
@@ -11736,46 +11736,46 @@ err:
             else if (PEM_COMPARE_HEADER(header, headerEnd,
                         "-----BEGIN X509 CRL-----")) {
                 /* We have a crl */
-                WOLFSSL_MSG("Parsing crl");
+                CI_MSG("Parsing crl");
                 if((PemToDer((const unsigned char*) header,
                         (long)(footerEnd - header), CRL_TYPE, &der, NULL, NULL,
                         NULL)) < 0) {
-                    WOLFSSL_MSG("PemToDer error");
+                    CI_MSG("PemToDer error");
                     goto err;
                 }
-                *crl = wolfSSL_d2i_X509_CRL(NULL, der->buffer, der->length);
+                *crl = cI_d2i_X509_CRL(NULL, der->buffer, der->length);
                 if (!*crl) {
-                    WOLFSSL_MSG("wolfSSL_d2i_X509_CRL error");
+                    CI_MSG("cI_d2i_X509_CRL error");
                     goto err;
                 }
             }
     #endif
             else {
-                WOLFSSL_MSG("Parsing x509 key");
+                CI_MSG("Parsing x509 key");
 
-                if (!(*x_pkey = wolfSSL_X509_PKEY_new(NULL))) {
-                    WOLFSSL_MSG("wolfSSL_X509_PKEY_new error");
+                if (!(*x_pkey = cI_X509_PKEY_new(NULL))) {
+                    CI_MSG("cI_X509_PKEY_new error");
                     goto err;
                 }
 
-                if (!(pemBio = wolfSSL_BIO_new(wolfSSL_BIO_s_mem()))) {
-                    WOLFSSL_MSG("wolfSSL_BIO_new error");
+                if (!(pemBio = cI_BIO_new(cI_BIO_s_mem()))) {
+                    CI_MSG("cI_BIO_new error");
                     goto err;
                 }
 
-                if (wolfSSL_BIO_write(pemBio, header,
+                if (cI_BIO_write(pemBio, header,
                         (int)(footerEnd - header)) != footerEnd - header) {
-                    WOLFSSL_MSG("wolfSSL_BIO_new error");
+                    CI_MSG("cI_BIO_new error");
                     goto err;
                 }
 
-                if (wolfSSL_PEM_read_bio_PrivateKey(pemBio,
+                if (cI_PEM_read_bio_PrivateKey(pemBio,
                         &(*x_pkey)->dec_pkey, cb, NULL) == NULL) {
-                    WOLFSSL_MSG("wolfSSL_PEM_read_bio_PrivateKey error");
+                    CI_MSG("cI_PEM_read_bio_PrivateKey error");
                     goto err;
                 }
 
-                wolfSSL_BIO_free(pemBio);
+                cI_BIO_free(pemBio);
             }
         }
 
@@ -11784,7 +11784,7 @@ err:
         if (der)
             FreeDer(&der);
     #endif
-        return WOLFSSL_SUCCESS;
+        return CI_SUCCESS;
 err:
         if (pem)
             XFREE(pem, 0, DYNAMIC_TYPE_PEM);
@@ -11793,66 +11793,66 @@ err:
             FreeDer(&der);
     #endif
         if (*x_pkey) {
-            wolfSSL_X509_PKEY_free(*x_pkey);
+            cI_X509_PKEY_free(*x_pkey);
             *x_pkey = NULL;
         }
         if (pemBio)
-            wolfSSL_BIO_free(pemBio);
-        return WOLFSSL_FAILURE;
-#else /* ! (WOLFSSL_PEM_TO_DER || WOLFSSL_DER_TO_PEM) */
-        return WOLFSSL_FAILURE;
-#endif /* WOLFSSL_PEM_TO_DER || WOLFSSL_DER_TO_PEM */
+            cI_BIO_free(pemBio);
+        return CI_FAILURE;
+#else /* ! (CI_PEM_TO_DER || CI_DER_TO_PEM) */
+        return CI_FAILURE;
+#endif /* CI_PEM_TO_DER || CI_DER_TO_PEM */
     }
 
 #ifndef NO_FILESYSTEM
-    WOLF_STACK_OF(WOLFSSL_X509_INFO)* wolfSSL_PEM_X509_INFO_read(
-            XFILE fp, WOLF_STACK_OF(WOLFSSL_X509_INFO)* sk,
+    WOLF_STACK_OF(CI_X509_INFO)* cI_PEM_X509_INFO_read(
+            XFILE fp, WOLF_STACK_OF(CI_X509_INFO)* sk,
             pem_password_cb* cb, void* u)
     {
-        WOLFSSL_BIO* fileBio = wolfSSL_BIO_new_fp(fp, BIO_NOCLOSE);
-        WOLF_STACK_OF(WOLFSSL_X509_INFO)* ret = NULL;
+        CI_BIO* fileBio = cI_BIO_new_fp(fp, BIO_NOCLOSE);
+        WOLF_STACK_OF(CI_X509_INFO)* ret = NULL;
 
-        WOLFSSL_ENTER("wolfSSL_PEM_X509_INFO_read");
+        CI_ENTER("cI_PEM_X509_INFO_read");
         if (fileBio != NULL) {
-            ret = wolfSSL_PEM_X509_INFO_read_bio(fileBio, sk, cb, u);
-            wolfSSL_BIO_free(fileBio);
+            ret = cI_PEM_X509_INFO_read_bio(fileBio, sk, cb, u);
+            cI_BIO_free(fileBio);
         }
         return ret;
     }
 #endif /* !NO_FILESYSTEM */
 
     /*
-     * bio WOLFSSL_BIO to read certificates from
+     * bio CI_BIO to read certificates from
      * sk  possible stack to push more X509_INFO structs to. Can be NULL
      * cb  callback password for encrypted PEM certificates
      * u   user input such as password
      *
      * returns stack on success and NULL or default stack passed in on fail
      */
-    WOLF_STACK_OF(WOLFSSL_X509_INFO)* wolfSSL_PEM_X509_INFO_read_bio(
-        WOLFSSL_BIO* bio, WOLF_STACK_OF(WOLFSSL_X509_INFO)* sk,
+    WOLF_STACK_OF(CI_X509_INFO)* cI_PEM_X509_INFO_read_bio(
+        CI_BIO* bio, WOLF_STACK_OF(CI_X509_INFO)* sk,
         wc_pem_password_cb* cb, void* u)
     {
-        WOLF_STACK_OF(WOLFSSL_X509_INFO)* localSk = NULL;
-        int ret = WOLFSSL_SUCCESS;
-        WOLFSSL_X509_INFO* current = NULL;
-        WOLFSSL_X509*      x509 = NULL;
-        WOLFSSL_X509_CRL*  crl  = NULL;
-        WOLFSSL_X509_PKEY* x_pkey = NULL;
+        WOLF_STACK_OF(CI_X509_INFO)* localSk = NULL;
+        int ret = CI_SUCCESS;
+        CI_X509_INFO* current = NULL;
+        CI_X509*      x509 = NULL;
+        CI_X509_CRL*  crl  = NULL;
+        CI_X509_PKEY* x_pkey = NULL;
 
         (void)u;
 
-        WOLFSSL_ENTER("wolfSSL_PEM_X509_INFO_read_bio");
+        CI_ENTER("cI_PEM_X509_INFO_read_bio");
 
         /* attempt to use passed in stack or create a new one */
         if (sk != NULL) {
             localSk = sk;
         }
         else {
-            localSk = wolfSSL_sk_X509_INFO_new_null();
+            localSk = cI_sk_X509_INFO_new_null();
         }
         if (localSk == NULL) {
-            WOLFSSL_LEAVE("wolfSSL_PEM_X509_INFO_read_bio",
+            CI_LEAVE("cI_PEM_X509_INFO_read_bio",
                     MEMORY_E);
             return NULL;
         }
@@ -11863,8 +11863,8 @@ err:
             crl  = NULL;
             x_pkey = NULL;
 
-            if (wolfSSL_PEM_X509_X509_CRL_X509_PKEY_read_bio(bio, cb,
-                    &x509, &crl, &x_pkey) == WOLFSSL_SUCCESS) {
+            if (cI_PEM_X509_X509_CRL_X509_PKEY_read_bio(bio, cb,
+                    &x509, &crl, &x_pkey) == CI_SUCCESS) {
                 if (current == NULL ||
                         (x509 && current->x509) ||
                         (crl && current->crl) ||
@@ -11872,16 +11872,16 @@ err:
                     /* Need to create new current since existing one already
                      * has the member filled or this is the first successful
                      * read. */
-                    current = wolfSSL_X509_INFO_new();
+                    current = cI_X509_INFO_new();
                     if (current == NULL) {
                         ret = MEMORY_E;
                         break;
                     }
-                    if (wolfSSL_sk_X509_INFO_push(localSk, current) !=
-                            WOLFSSL_SUCCESS) {
-                        wolfSSL_X509_INFO_free(current);
+                    if (cI_sk_X509_INFO_push(localSk, current) !=
+                            CI_SUCCESS) {
+                        cI_X509_INFO_free(current);
                         current = NULL;
-                        ret = WOLFSSL_FAILURE;
+                        ret = CI_FAILURE;
                         break;
                     }
                 }
@@ -11896,116 +11896,116 @@ err:
                     current->x_pkey = x_pkey;
                 }
                 else {
-                    WOLFSSL_MSG("No output parameters set");
-                    ret = WOLFSSL_FAILURE;
+                    CI_MSG("No output parameters set");
+                    ret = CI_FAILURE;
                     break;
                 }
             }
             else {
-#ifdef WOLFSSL_HAVE_ERROR_QUEUE
+#ifdef CI_HAVE_ERROR_QUEUE
                 unsigned long err;
                 CLEAR_ASN_NO_PEM_HEADER_ERROR(err);
                 if (ERR_GET_LIB(err) != ERR_LIB_PEM ||
                     ERR_GET_REASON(err) != PEM_R_NO_START_LINE) {
-                    ret = WOLFSSL_FAILURE;
+                    ret = CI_FAILURE;
                 }
 #else
-                if (wolfSSL_sk_X509_INFO_num(localSk) > 0) {
-                    WOLFSSL_MSG("At least one X509_INFO object on stack."
+                if (cI_sk_X509_INFO_num(localSk) > 0) {
+                    CI_MSG("At least one X509_INFO object on stack."
                                 "Assuming error means EOF or no more PEM"
                                 "headers found.");
                 }
                 else {
-                    ret = WOLFSSL_FAILURE;
+                    ret = CI_FAILURE;
                 }
 #endif
                 break;
             }
         }
-        if (ret != WOLFSSL_SUCCESS ||
-                wolfSSL_sk_X509_INFO_num(localSk) == 0) {
+        if (ret != CI_SUCCESS ||
+                cI_sk_X509_INFO_num(localSk) == 0) {
             /* current should always be pushed onto the localsk stack at this
              * point. The only case when it isn't is when
-             * wolfSSL_sk_X509_INFO_push fails but in that case the current
+             * cI_sk_X509_INFO_push fails but in that case the current
              * free is handled inside the loop. */
             if (localSk != sk) {
-                wolfSSL_sk_pop_free(localSk, NULL);
+                cI_sk_pop_free(localSk, NULL);
             }
-            wolfSSL_X509_free(x509);
+            cI_X509_free(x509);
 #ifdef HAVE_CRL
-            wolfSSL_X509_CRL_free(crl);
+            cI_X509_CRL_free(crl);
 #endif
-            wolfSSL_X509_PKEY_free(x_pkey);
+            cI_X509_PKEY_free(x_pkey);
             localSk = NULL;
         }
-        WOLFSSL_LEAVE("wolfSSL_PEM_X509_INFO_read_bio", ret);
+        CI_LEAVE("cI_PEM_X509_INFO_read_bio", ret);
         return localSk;
     }
 #endif /* !NO_BIO */
 #endif /* OPENSSL_ALL */
 
-    void wolfSSL_X509_NAME_ENTRY_free(WOLFSSL_X509_NAME_ENTRY* ne)
+    void cI_X509_NAME_ENTRY_free(CI_X509_NAME_ENTRY* ne)
     {
-        WOLFSSL_ENTER("wolfSSL_X509_NAME_ENTRY_free");
+        CI_ENTER("cI_X509_NAME_ENTRY_free");
         if (ne != NULL) {
-            wolfSSL_ASN1_OBJECT_free(ne->object);
+            cI_ASN1_OBJECT_free(ne->object);
             if (ne->value != NULL) {
-                wolfSSL_ASN1_STRING_free(ne->value);
+                cI_ASN1_STRING_free(ne->value);
             }
             XFREE(ne, NULL, DYNAMIC_TYPE_NAME_ENTRY);
         }
     }
 
 
-    WOLFSSL_X509_NAME_ENTRY* wolfSSL_X509_NAME_ENTRY_new(void)
+    CI_X509_NAME_ENTRY* cI_X509_NAME_ENTRY_new(void)
     {
-        WOLFSSL_X509_NAME_ENTRY* ne;
+        CI_X509_NAME_ENTRY* ne;
 
-        ne = (WOLFSSL_X509_NAME_ENTRY*)XMALLOC(sizeof(WOLFSSL_X509_NAME_ENTRY),
+        ne = (CI_X509_NAME_ENTRY*)XMALLOC(sizeof(CI_X509_NAME_ENTRY),
                 NULL, DYNAMIC_TYPE_NAME_ENTRY);
         if (ne != NULL) {
-            XMEMSET(ne, 0, sizeof(WOLFSSL_X509_NAME_ENTRY));
+            XMEMSET(ne, 0, sizeof(CI_X509_NAME_ENTRY));
         }
 
         return ne;
     }
 
-    static void wolfssl_x509_name_entry_set(WOLFSSL_X509_NAME_ENTRY* ne,
+    static void ci_x509_name_entry_set(CI_X509_NAME_ENTRY* ne,
         int nid, int type, const unsigned char *data, int dataSz)
     {
-        WOLFSSL_ASN1_OBJECT* object;
+        CI_ASN1_OBJECT* object;
 
         ne->nid = nid;
         /* Reuse the object if already available. */
-        object = wolfSSL_OBJ_nid2obj_ex(nid, ne->object);
+        object = cI_OBJ_nid2obj_ex(nid, ne->object);
         if (object != NULL) {
             /* Set the object when no error. */
             ne->object = object;
         }
-        ne->value = wolfSSL_ASN1_STRING_type_new(type);
+        ne->value = cI_ASN1_STRING_type_new(type);
         if (ne->value != NULL) {
-            if (wolfSSL_ASN1_STRING_set(ne->value, (const void*)data,
-                                            dataSz) == WOLFSSL_SUCCESS) {
+            if (cI_ASN1_STRING_set(ne->value, (const void*)data,
+                                            dataSz) == CI_SUCCESS) {
                 ne->set = 1;
             }
             else {
                 /* Free the ASN1_STRING if it is not set. */
-                wolfSSL_ASN1_STRING_free(ne->value);
+                cI_ASN1_STRING_free(ne->value);
                 ne->value = NULL;
             }
         }
     }
 
-    /* Create a new WOLFSSL_X509_NAME_ENTRY structure based on the text passed
+    /* Create a new CI_X509_NAME_ENTRY structure based on the text passed
      * in. Returns NULL on failure */
-    WOLFSSL_X509_NAME_ENTRY* wolfSSL_X509_NAME_ENTRY_create_by_txt(
-            WOLFSSL_X509_NAME_ENTRY **neIn, const char *txt, int type,
+    CI_X509_NAME_ENTRY* cI_X509_NAME_ENTRY_create_by_txt(
+            CI_X509_NAME_ENTRY **neIn, const char *txt, int type,
             const unsigned char *data, int dataSz)
     {
         int nid = -1;
-        WOLFSSL_X509_NAME_ENTRY* ne = NULL;
+        CI_X509_NAME_ENTRY* ne = NULL;
 
-        WOLFSSL_ENTER("wolfSSL_X509_NAME_ENTRY_create_by_txt");
+        CI_ENTER("cI_X509_NAME_ENTRY_create_by_txt");
 
         if (txt == NULL) {
             return NULL;
@@ -12015,20 +12015,20 @@ err:
             ne = *neIn;
         }
 
-        nid = wolfSSL_OBJ_txt2nid(txt);
+        nid = cI_OBJ_txt2nid(txt);
         if (nid == NID_undef) {
-            WOLFSSL_MSG("Unable to find text");
+            CI_MSG("Unable to find text");
             ne = NULL;
         }
         else {
             if (ne == NULL) {
-                ne = wolfSSL_X509_NAME_ENTRY_new();
+                ne = cI_X509_NAME_ENTRY_new();
                 if (ne == NULL) {
                     return NULL;
                 }
             }
 
-            wolfssl_x509_name_entry_set(ne, nid, type, data, dataSz);
+            ci_x509_name_entry_set(ne, nid, type, data, dataSz);
         }
 
         return ne;
@@ -12038,26 +12038,26 @@ err:
     /* Creates a new entry given the NID, type, and data
      * "dataSz" is number of bytes in data, if set to -1 then XSTRLEN is used
      * "out" can be used to store the new entry data in an existing structure
-     *       if NULL then a new WOLFSSL_X509_NAME_ENTRY structure is created
-     * returns a pointer to WOLFSSL_X509_NAME_ENTRY on success and NULL on fail
+     *       if NULL then a new CI_X509_NAME_ENTRY structure is created
+     * returns a pointer to CI_X509_NAME_ENTRY on success and NULL on fail
      */
-    WOLFSSL_X509_NAME_ENTRY* wolfSSL_X509_NAME_ENTRY_create_by_NID(
-            WOLFSSL_X509_NAME_ENTRY** out, int nid, int type,
+    CI_X509_NAME_ENTRY* cI_X509_NAME_ENTRY_create_by_NID(
+            CI_X509_NAME_ENTRY** out, int nid, int type,
             const unsigned char* data, int dataSz)
     {
-        WOLFSSL_X509_NAME_ENTRY* ne;
+        CI_X509_NAME_ENTRY* ne;
 
-#ifdef WOLFSSL_DEBUG_OPENSSL
-        WOLFSSL_ENTER("wolfSSL_X509_NAME_ENTRY_create_by_NID");
+#ifdef CI_DEBUG_OPENSSL
+        CI_ENTER("cI_X509_NAME_ENTRY_create_by_NID");
 #endif
 
         if (!data) {
-            WOLFSSL_MSG("Bad parameter");
+            CI_MSG("Bad parameter");
             return NULL;
         }
 
         if (out == NULL || *out == NULL) {
-            ne = wolfSSL_X509_NAME_ENTRY_new();
+            ne = cI_X509_NAME_ENTRY_new();
             if (ne == NULL) {
                 return NULL;
             }
@@ -12069,28 +12069,28 @@ err:
             ne = *out;
         }
 
-        wolfssl_x509_name_entry_set(ne, nid, type, data, dataSz);
+        ci_x509_name_entry_set(ne, nid, type, data, dataSz);
 
         return ne;
     }
 #endif /* OPENSSL_EXTRA || OPENSSL_EXTRA_X509_SMALL */
 
 #if defined(OPENSSL_EXTRA) || defined(OPENSSL_EXTRA_X509_SMALL) || \
-    defined(HAVE_LIGHTY) || defined(WOLFSSL_MYSQL_COMPATIBLE) || \
-    defined(HAVE_STUNNEL) || defined(WOLFSSL_NGINX) || \
-    defined(HAVE_POCO_LIB) || defined(WOLFSSL_HAPROXY)
-WOLFSSL_ASN1_OBJECT* wolfSSL_X509_NAME_ENTRY_get_object(
-    WOLFSSL_X509_NAME_ENTRY *ne)
+    defined(HAVE_LIGHTY) || defined(CI_MYSQL_COMPATIBLE) || \
+    defined(HAVE_STUNNEL) || defined(CI_NGINX) || \
+    defined(HAVE_POCO_LIB) || defined(CI_HAPROXY)
+CI_ASN1_OBJECT* cI_X509_NAME_ENTRY_get_object(
+    CI_X509_NAME_ENTRY *ne)
 {
-    WOLFSSL_ASN1_OBJECT* object = NULL;
+    CI_ASN1_OBJECT* object = NULL;
 
-#ifdef WOLFSSL_DEBUG_OPENSSL
-    WOLFSSL_ENTER("wolfSSL_X509_NAME_ENTRY_get_object");
+#ifdef CI_DEBUG_OPENSSL
+    CI_ENTER("cI_X509_NAME_ENTRY_get_object");
 #endif
 
     if (ne != NULL) {
         /* Create object from nid - reuse existing object if possible. */
-        object = wolfSSL_OBJ_nid2obj_ex(ne->nid, ne->object);
+        object = cI_OBJ_nid2obj_ex(ne->nid, ne->object);
         if (object != NULL) {
             /* Set the object when no error. */
             ne->object = object;
@@ -12099,15 +12099,15 @@ WOLFSSL_ASN1_OBJECT* wolfSSL_X509_NAME_ENTRY_get_object(
 
     return object;
 }
-#endif /* OPENSSL_ALL || HAVE_LIGHTY || WOLFSSL_MYSQL_COMPATIBLE ||
-        * HAVE_STUNNEL || WOLFSSL_NGINX || HAVE_POCO_LIB || WOLFSSL_HAPROXY */
+#endif /* OPENSSL_ALL || HAVE_LIGHTY || CI_MYSQL_COMPATIBLE ||
+        * HAVE_STUNNEL || CI_NGINX || HAVE_POCO_LIB || CI_HAPROXY */
 
 #if defined(OPENSSL_EXTRA) || defined(OPENSSL_EXTRA_X509_SMALL)
     /* add all entry of type "nid" to the buffer "fullName" and advance "idx"
      * since number of entries is small, a brute force search is used here
      * returns the number of entries added
      */
-    static int AddAllEntry(WOLFSSL_X509_NAME* name, char* fullName,
+    static int AddAllEntry(CI_X509_NAME* name, char* fullName,
             int fullNameSz, int* idx)
     {
         int i;
@@ -12115,14 +12115,14 @@ WOLFSSL_ASN1_OBJECT* wolfSSL_X509_NAME_ENTRY_get_object(
 
         for (i = 0; i < MAX_NAME_ENTRIES; i++) {
             if (name->entry[i].set) {
-                WOLFSSL_X509_NAME_ENTRY* e;
-                WOLFSSL_ASN1_OBJECT* obj;
+                CI_X509_NAME_ENTRY* e;
+                CI_ASN1_OBJECT* obj;
 
                 int sz;
                 unsigned char* data;
 
                 e = &name->entry[i];
-                obj = wolfSSL_X509_NAME_ENTRY_get_object(e);
+                obj = cI_X509_NAME_ENTRY_get_object(e);
                 if (obj == NULL) {
                     return BAD_FUNC_ARG;
                 }
@@ -12133,7 +12133,7 @@ WOLFSSL_ASN1_OBJECT* wolfSSL_X509_NAME_ENTRY_get_object(
                 *idx += sz;
                 XMEMCPY(fullName + *idx, "=", 1); *idx = *idx + 1;
 
-                data = wolfSSL_ASN1_STRING_data(e->value);
+                data = cI_ASN1_STRING_data(e->value);
                 if (data != NULL) {
                     sz = (int)XSTRLEN((const char*)data);
                     XMEMCPY(fullName + *idx, data, sz);
@@ -12148,9 +12148,9 @@ WOLFSSL_ASN1_OBJECT* wolfSSL_X509_NAME_ENTRY_get_object(
     }
 
 
-    /* Converts a list of entries in WOLFSSL_X509_NAME struct into a string
+    /* Converts a list of entries in CI_X509_NAME struct into a string
      * returns 0 on success */
-    static int RebuildFullName(WOLFSSL_X509_NAME* name)
+    static int RebuildFullName(CI_X509_NAME* name)
     {
         int totalLen = 0, i, idx, entryCount = 0;
 
@@ -12159,16 +12159,16 @@ WOLFSSL_ASN1_OBJECT* wolfSSL_X509_NAME_ENTRY_get_object(
 
         for (i = 0; i < MAX_NAME_ENTRIES; i++) {
             if (name->entry[i].set) {
-                WOLFSSL_X509_NAME_ENTRY* e;
-                WOLFSSL_ASN1_OBJECT* obj;
+                CI_X509_NAME_ENTRY* e;
+                CI_ASN1_OBJECT* obj;
 
                 e = &name->entry[i];
-                obj = wolfSSL_X509_NAME_ENTRY_get_object(e);
+                obj = cI_X509_NAME_ENTRY_get_object(e);
                 if (obj == NULL)
                     return BAD_FUNC_ARG;
 
                 totalLen += (int)XSTRLEN(obj->sName) + 2;/*+2 for '/' and '=' */
-                totalLen += wolfSSL_ASN1_STRING_length(e->value);
+                totalLen += cI_ASN1_STRING_length(e->value);
             }
         }
 
@@ -12201,27 +12201,27 @@ WOLFSSL_ASN1_OBJECT* wolfSSL_X509_NAME_ENTRY_get_object(
     /* Copies entry into name. With it being copied freeing entry becomes the
      * callers responsibility.
      * returns 1 for success and 0 for error */
-    int wolfSSL_X509_NAME_add_entry(WOLFSSL_X509_NAME* name,
-            WOLFSSL_X509_NAME_ENTRY* entry, int idx, int set)
+    int cI_X509_NAME_add_entry(CI_X509_NAME* name,
+            CI_X509_NAME_ENTRY* entry, int idx, int set)
     {
-        WOLFSSL_X509_NAME_ENTRY* current = NULL;
+        CI_X509_NAME_ENTRY* current = NULL;
         int ret, i;
 
-#ifdef WOLFSSL_DEBUG_OPENSSL
-        WOLFSSL_ENTER("wolfSSL_X509_NAME_add_entry");
+#ifdef CI_DEBUG_OPENSSL
+        CI_ENTER("cI_X509_NAME_add_entry");
 #endif
 
         if (name == NULL || entry == NULL || entry->value == NULL) {
-            WOLFSSL_MSG("NULL argument passed in");
-            return WOLFSSL_FAILURE;
+            CI_MSG("NULL argument passed in");
+            return CI_FAILURE;
         }
 
         if (idx >= 0) {
             /* place in specific index */
 
             if (idx >= MAX_NAME_ENTRIES) {
-                WOLFSSL_MSG("Error index to insert entry is larger than array");
-                return WOLFSSL_FAILURE;
+                CI_MSG("Error index to insert entry is larger than array");
+                return CI_FAILURE;
             }
             i = idx;
         }
@@ -12229,14 +12229,14 @@ WOLFSSL_ASN1_OBJECT* wolfSSL_X509_NAME_ENTRY_get_object(
             /* iterate through and find first open spot */
             for (i = 0; i < MAX_NAME_ENTRIES; i++) {
                 if (name->entry[i].set != 1) { /* not set so overwritten */
-                    WOLFSSL_MSG("Found place for name entry");
+                    CI_MSG("Found place for name entry");
                     break;
                 }
             }
 
             if (i == MAX_NAME_ENTRIES) {
-                WOLFSSL_MSG("No spot found for name entry");
-                return WOLFSSL_FAILURE;
+                CI_MSG("No spot found for name entry");
+                return CI_FAILURE;
             }
         }
 
@@ -12244,102 +12244,102 @@ WOLFSSL_ASN1_OBJECT* wolfSSL_X509_NAME_ENTRY_get_object(
         if (current->set == 0)
             name->entrySz++;
 
-        if (wolfSSL_X509_NAME_ENTRY_create_by_NID(&current,
+        if (cI_X509_NAME_ENTRY_create_by_NID(&current,
                             entry->nid,
-                            wolfSSL_ASN1_STRING_type(entry->value),
-                            wolfSSL_ASN1_STRING_data(entry->value),
-                            wolfSSL_ASN1_STRING_length(entry->value)) != NULL)
+                            cI_ASN1_STRING_type(entry->value),
+                            cI_ASN1_STRING_data(entry->value),
+                            cI_ASN1_STRING_length(entry->value)) != NULL)
         {
-            ret = WOLFSSL_SUCCESS;
+            ret = CI_SUCCESS;
         #ifdef OPENSSL_ALL
             if (name->entries == NULL) {
-                name->entries = wolfSSL_sk_X509_NAME_new(NULL);
+                name->entries = cI_sk_X509_NAME_new(NULL);
             }
-            if (wolfSSL_sk_X509_NAME_ENTRY_push(name->entries, current
-                                                         ) != WOLFSSL_SUCCESS) {
-                ret = WOLFSSL_FAILURE;
+            if (cI_sk_X509_NAME_ENTRY_push(name->entries, current
+                                                         ) != CI_SUCCESS) {
+                ret = CI_FAILURE;
             }
         #endif
         }
         else {
-            ret = WOLFSSL_FAILURE;
+            ret = CI_FAILURE;
         }
 
-        if (ret != WOLFSSL_SUCCESS) {
-            WOLFSSL_MSG("Error adding the name entry");
+        if (ret != CI_SUCCESS) {
+            CI_MSG("Error adding the name entry");
             if (current->set == 0)
                 name->entrySz--;
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
         }
 
         if (RebuildFullName(name) != 0)
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
 
         (void)set;
-        return WOLFSSL_SUCCESS;
+        return CI_SUCCESS;
     }
 
-    int wolfSSL_X509_NAME_add_entry_by_txt(WOLFSSL_X509_NAME *name,
+    int cI_X509_NAME_add_entry_by_txt(CI_X509_NAME *name,
                                            const char *field, int type,
                                            const unsigned char *bytes, int len,
                                            int loc, int set)
     {
-        int ret = WOLFSSL_FAILURE;
+        int ret = CI_FAILURE;
         int nid;
-        WOLFSSL_X509_NAME_ENTRY* entry;
+        CI_X509_NAME_ENTRY* entry;
 
         (void)type;
-        WOLFSSL_ENTER("wolfSSL_X509_NAME_add_entry_by_txt");
+        CI_ENTER("cI_X509_NAME_add_entry_by_txt");
 
         if (name == NULL || field == NULL)
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
 
-        if ((nid = wolfSSL_OBJ_txt2nid(field)) == NID_undef) {
-            WOLFSSL_MSG("Unable convert text to NID");
-            return WOLFSSL_FAILURE;
+        if ((nid = cI_OBJ_txt2nid(field)) == NID_undef) {
+            CI_MSG("Unable convert text to NID");
+            return CI_FAILURE;
         }
 
-        entry = wolfSSL_X509_NAME_ENTRY_create_by_NID(NULL,
+        entry = cI_X509_NAME_ENTRY_create_by_NID(NULL,
                   nid, type, (unsigned char*)bytes, len);
         if (entry == NULL)
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
 
-        ret = wolfSSL_X509_NAME_add_entry(name, entry, loc, set);
-        wolfSSL_X509_NAME_ENTRY_free(entry);
+        ret = cI_X509_NAME_add_entry(name, entry, loc, set);
+        cI_X509_NAME_ENTRY_free(entry);
 
         return ret;
     }
 
-    int wolfSSL_X509_NAME_add_entry_by_NID(WOLFSSL_X509_NAME *name, int nid,
+    int cI_X509_NAME_add_entry_by_NID(CI_X509_NAME *name, int nid,
                                            int type, const unsigned char *bytes,
                                            int len, int loc, int set)
     {
         int ret;
-        WOLFSSL_X509_NAME_ENTRY* entry;
-        WOLFSSL_ENTER("wolfSSL_X509_NAME_add_entry_by_NID");
-        entry = wolfSSL_X509_NAME_ENTRY_create_by_NID(NULL, nid, type, bytes,
+        CI_X509_NAME_ENTRY* entry;
+        CI_ENTER("cI_X509_NAME_add_entry_by_NID");
+        entry = cI_X509_NAME_ENTRY_create_by_NID(NULL, nid, type, bytes,
                 len);
         if (entry == NULL)
-            return WOLFSSL_FAILURE;
-        ret = wolfSSL_X509_NAME_add_entry(name, entry, loc, set);
-        wolfSSL_X509_NAME_ENTRY_free(entry);
+            return CI_FAILURE;
+        ret = cI_X509_NAME_add_entry(name, entry, loc, set);
+        cI_X509_NAME_ENTRY_free(entry);
         return ret;
     }
 
-    WOLFSSL_X509_NAME_ENTRY *wolfSSL_X509_NAME_delete_entry(
-            WOLFSSL_X509_NAME *name, int loc)
+    CI_X509_NAME_ENTRY *cI_X509_NAME_delete_entry(
+            CI_X509_NAME *name, int loc)
     {
-        WOLFSSL_X509_NAME_ENTRY* ret;
-        WOLFSSL_ENTER("wolfSSL_X509_NAME_delete_entry");
+        CI_X509_NAME_ENTRY* ret;
+        CI_ENTER("cI_X509_NAME_delete_entry");
 
         if (!name) {
-            WOLFSSL_MSG("Bad parameter");
+            CI_MSG("Bad parameter");
             return NULL;
         }
 
-        ret = wolfSSL_X509_NAME_get_entry(name, loc);
+        ret = cI_X509_NAME_get_entry(name, loc);
         if (!ret) {
-            WOLFSSL_MSG("loc entry not found");
+            CI_MSG("loc entry not found");
             return NULL;
         }
         name->entry[loc].set = 0;
@@ -12349,8 +12349,8 @@ WOLFSSL_ASN1_OBJECT* wolfSSL_X509_NAME_ENTRY_get_object(
 #endif /* OPENSSL_EXTRA || OPENSSL_EXTRA_X509_SMALL */
 
 #if defined(OPENSSL_EXTRA) && !defined(NO_ASN)
-    int wolfSSL_X509_NAME_get_index_by_OBJ(WOLFSSL_X509_NAME *name,
-                                           const WOLFSSL_ASN1_OBJECT *obj,
+    int cI_X509_NAME_get_index_by_OBJ(CI_X509_NAME *name,
+                                           const CI_ASN1_OBJECT *obj,
                                            int idx) {
         if (!name || idx >= MAX_NAME_ENTRIES ||
                 !obj || !obj->obj) {
@@ -12375,16 +12375,16 @@ WOLFSSL_ASN1_OBJECT* wolfSSL_X509_NAME_ENTRY_get_object(
     }
 #endif
 
-#if defined(OPENSSL_EXTRA) || defined(WOLFSSL_WPAS_SMALL) || \
+#if defined(OPENSSL_EXTRA) || defined(CI_WPAS_SMALL) || \
     defined(OPENSSL_EXTRA_X509_SMALL)
 
     /* returns a pointer to the internal entry at location 'loc' on success,
      * a null pointer is returned in fail cases */
-    WOLFSSL_X509_NAME_ENTRY *wolfSSL_X509_NAME_get_entry(
-                                             WOLFSSL_X509_NAME *name, int loc)
+    CI_X509_NAME_ENTRY *cI_X509_NAME_get_entry(
+                                             CI_X509_NAME *name, int loc)
     {
-#ifdef WOLFSSL_DEBUG_OPENSSL
-        WOLFSSL_ENTER("wolfSSL_X509_NAME_get_entry");
+#ifdef CI_DEBUG_OPENSSL
+        CI_ENTER("cI_X509_NAME_get_entry");
 #endif
 
         if (name == NULL) {
@@ -12392,12 +12392,12 @@ WOLFSSL_ASN1_OBJECT* wolfSSL_X509_NAME_ENTRY_get_object(
         }
 
         if (loc < 0 || loc >= MAX_NAME_ENTRIES) {
-            WOLFSSL_MSG("Bad argument");
+            CI_MSG("Bad argument");
             return NULL;
         }
 
         if (name->entry[loc].set) {
-#ifdef WOLFSSL_PYTHON
+#ifdef CI_PYTHON
             /* "set" is not only flag use, but also stack index position use in
             *  OpenSSL. Python makes tuple based on this number. Therefore,
             *  updating "set" by position + 1. "plus 1" means to avoid "not set"
@@ -12411,44 +12411,44 @@ WOLFSSL_ASN1_OBJECT* wolfSSL_X509_NAME_ENTRY_get_object(
             return NULL;
         }
     }
-#endif /* OPENSSL_EXTRA || WOLFSSL_WPAS_SMALL */
+#endif /* OPENSSL_EXTRA || CI_WPAS_SMALL */
 
 #ifdef OPENSSL_EXTRA
 
-    int wolfSSL_X509_check_private_key(WOLFSSL_X509 *x509, WOLFSSL_EVP_PKEY *key)
+    int cI_X509_check_private_key(CI_X509 *x509, CI_EVP_PKEY *key)
     {
-        WOLFSSL_ENTER("wolfSSL_X509_check_private_key");
+        CI_ENTER("cI_X509_check_private_key");
 
         if (!x509 || !key) {
-            WOLFSSL_MSG("Bad parameter");
-            return WOLFSSL_FAILURE;
+            CI_MSG("Bad parameter");
+            return CI_FAILURE;
         }
 
     #ifndef NO_CHECK_PRIVATE_KEY
         return wc_CheckPrivateKey((byte*)key->pkey.ptr, key->pkey_sz,
                 x509->pubKey.buffer, x509->pubKey.length,
                 (enum Key_Sum)x509->pubKeyOID) == 1 ?
-                        WOLFSSL_SUCCESS : WOLFSSL_FAILURE;
+                        CI_SUCCESS : CI_FAILURE;
     #else
         /* not compiled in */
-        return WOLFSSL_SUCCESS;
+        return CI_SUCCESS;
     #endif
     }
 
 #endif /* OPENSSL_EXTRA */
 
 #if defined(HAVE_LIGHTY) || defined(HAVE_STUNNEL) \
-    || defined(WOLFSSL_MYSQL_COMPATIBLE) || defined(OPENSSL_EXTRA)
+    || defined(CI_MYSQL_COMPATIBLE) || defined(OPENSSL_EXTRA)
 #ifndef NO_BIO
 
-#ifdef WOLFSSL_CERT_GEN
+#ifdef CI_CERT_GEN
 
-#ifdef WOLFSSL_CERT_REQ
-/* writes the x509 from x to the WOLFSSL_BIO bp
+#ifdef CI_CERT_REQ
+/* writes the x509 from x to the CI_BIO bp
  *
- * returns WOLFSSL_SUCCESS on success and WOLFSSL_FAILURE on fail
+ * returns CI_SUCCESS on success and CI_FAILURE on fail
  */
-int wolfSSL_PEM_write_bio_X509_REQ(WOLFSSL_BIO *bp, WOLFSSL_X509 *x)
+int cI_PEM_write_bio_X509_REQ(CI_BIO *bp, CI_X509 *x)
 {
     byte* pem;
     int   pemSz = 0;
@@ -12456,48 +12456,48 @@ int wolfSSL_PEM_write_bio_X509_REQ(WOLFSSL_BIO *bp, WOLFSSL_X509 *x)
     int derSz;
     int ret;
 
-    WOLFSSL_ENTER("wolfSSL_PEM_write_bio_X509_REQ");
+    CI_ENTER("cI_PEM_write_bio_X509_REQ");
 
     if (x == NULL || bp == NULL) {
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
 
-    der = wolfSSL_X509_get_der(x, &derSz);
+    der = cI_X509_get_der(x, &derSz);
     if (der == NULL) {
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
 
     /* get PEM size */
     pemSz = wc_DerToPemEx(der, (word32)derSz, NULL, 0, NULL, CERTREQ_TYPE);
     if (pemSz < 0) {
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
 
     /* create PEM buffer and convert from DER */
     pem = (byte*)XMALLOC(pemSz, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     if (pem == NULL) {
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
     if (wc_DerToPemEx(der, (word32)derSz, pem, pemSz, NULL, CERTREQ_TYPE) < 0) {
         XFREE(pem, NULL, DYNAMIC_TYPE_TMP_BUFFER);
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
 
     /* write the PEM to BIO */
-    ret = wolfSSL_BIO_write(bp, pem, pemSz);
+    ret = cI_BIO_write(bp, pem, pemSz);
     XFREE(pem, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 
-    if (ret <= 0) return WOLFSSL_FAILURE;
-    return WOLFSSL_SUCCESS;
+    if (ret <= 0) return CI_FAILURE;
+    return CI_SUCCESS;
 }
-#endif /* WOLFSSL_CERT_REQ */
+#endif /* CI_CERT_REQ */
 
 
-/* writes the x509 from x to the WOLFSSL_BIO bp
+/* writes the x509 from x to the CI_BIO bp
  *
- * returns WOLFSSL_SUCCESS on success and WOLFSSL_FAILURE on fail
+ * returns CI_SUCCESS on success and CI_FAILURE on fail
  */
-int wolfSSL_PEM_write_bio_X509_AUX(WOLFSSL_BIO *bp, WOLFSSL_X509 *x)
+int cI_PEM_write_bio_X509_AUX(CI_BIO *bp, CI_X509 *x)
 {
     byte* pem;
     int   pemSz = 0;
@@ -12505,43 +12505,43 @@ int wolfSSL_PEM_write_bio_X509_AUX(WOLFSSL_BIO *bp, WOLFSSL_X509 *x)
     int derSz;
     int ret;
 
-    WOLFSSL_ENTER("wolfSSL_PEM_write_bio_X509_AUX");
+    CI_ENTER("cI_PEM_write_bio_X509_AUX");
 
     if (bp == NULL || x == NULL) {
-        WOLFSSL_MSG("NULL argument passed in");
-        return WOLFSSL_FAILURE;
+        CI_MSG("NULL argument passed in");
+        return CI_FAILURE;
     }
 
-    der = wolfSSL_X509_get_der(x, &derSz);
+    der = cI_X509_get_der(x, &derSz);
     if (der == NULL) {
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
 
     /* get PEM size */
     pemSz = wc_DerToPemEx(der, (word32)derSz, NULL, 0, NULL, CERT_TYPE);
     if (pemSz < 0) {
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
 
     /* create PEM buffer and convert from DER */
     pem = (byte*)XMALLOC(pemSz, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     if (pem == NULL) {
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
     if (wc_DerToPemEx(der, (word32)derSz, pem, pemSz, NULL, CERT_TYPE) < 0) {
         XFREE(pem, NULL, DYNAMIC_TYPE_TMP_BUFFER);
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
 
     /* write the PEM to BIO */
-    ret = wolfSSL_BIO_write(bp, pem, pemSz);
+    ret = cI_BIO_write(bp, pem, pemSz);
     XFREE(pem, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 
-    if (ret <= 0) return WOLFSSL_FAILURE;
-    return WOLFSSL_SUCCESS;
+    if (ret <= 0) return CI_FAILURE;
+    return CI_SUCCESS;
 }
 
-int wolfSSL_PEM_write_bio_X509(WOLFSSL_BIO *bio, WOLFSSL_X509 *cert)
+int cI_PEM_write_bio_X509(CI_BIO *bio, CI_X509 *cert)
 {
     byte* pem = NULL;
     int   pemSz = 0;
@@ -12550,17 +12550,17 @@ int wolfSSL_PEM_write_bio_X509(WOLFSSL_BIO *bio, WOLFSSL_X509 *cert)
     int derSz = X509_BUFFER_SZ;
     int ret;
 
-    WOLFSSL_ENTER("wolfSSL_PEM_write_bio_X509");
+    CI_ENTER("cI_PEM_write_bio_X509");
 
     if (bio == NULL || cert == NULL) {
-        WOLFSSL_MSG("NULL argument passed in");
-        return WOLFSSL_FAILURE;
+        CI_MSG("NULL argument passed in");
+        return CI_FAILURE;
     }
 
-    /* Do not call wolfssl_x509_make_der() here. If we did, then need to re-sign
+    /* Do not call ci_x509_make_der() here. If we did, then need to re-sign
      * because we don't know the original order of the extensions and so we must
      * assume our extensions are in a different order, thus need to re-sign. */
-    der = wolfSSL_X509_get_der(cert, &derSz);
+    der = cI_X509_get_der(cert, &derSz);
     if (der == NULL) {
         goto error;
     }
@@ -12581,35 +12581,35 @@ int wolfSSL_PEM_write_bio_X509(WOLFSSL_BIO *bio, WOLFSSL_X509 *cert)
     }
 
     /* write the PEM to BIO */
-    ret = wolfSSL_BIO_write(bio, pem, pemSz);
+    ret = cI_BIO_write(bio, pem, pemSz);
     XFREE(pem, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 
-    if (ret <= 0) return WOLFSSL_FAILURE;
-    return WOLFSSL_SUCCESS;
+    if (ret <= 0) return CI_FAILURE;
+    return CI_SUCCESS;
 
 error:
     if (pem)
         XFREE(pem, NULL, DYNAMIC_TYPE_TMP_BUFFER);
-    return WOLFSSL_FAILURE;
+    return CI_FAILURE;
 }
-#endif /* WOLFSSL_CERT_GEN */
+#endif /* CI_CERT_GEN */
 
 #endif /* !NO_BIO */
-#endif /* HAVE_LIGHTY || HAVE_STUNNEL || WOLFSSL_MYSQL_COMPATIBLE */
+#endif /* HAVE_LIGHTY || HAVE_STUNNEL || CI_MYSQL_COMPATIBLE */
 
-#if defined(OPENSSL_EXTRA) || defined(HAVE_STUNNEL) || defined(WOLFSSL_NGINX) || \
-        defined(HAVE_LIGHTY) || defined(WOLFSSL_HAPROXY) || \
-        defined(WOLFSSL_OPENSSH) || defined(HAVE_SBLIM_SFCB)
+#if defined(OPENSSL_EXTRA) || defined(HAVE_STUNNEL) || defined(CI_NGINX) || \
+        defined(HAVE_LIGHTY) || defined(CI_HAPROXY) || \
+        defined(CI_OPENSSH) || defined(HAVE_SBLIM_SFCB)
 
-WOLF_STACK_OF(WOLFSSL_X509_NAME)* wolfSSL_sk_X509_NAME_new(
-        WOLF_SK_COMPARE_CB(WOLFSSL_X509_NAME, cb))
+WOLF_STACK_OF(CI_X509_NAME)* cI_sk_X509_NAME_new(
+        WOLF_SK_COMPARE_CB(CI_X509_NAME, cb))
 {
-    WOLFSSL_STACK* sk;
+    CI_STACK* sk;
     (void)cb;
 
-    WOLFSSL_ENTER("wolfSSL_sk_X509_NAME_new");
+    CI_ENTER("cI_sk_X509_NAME_new");
 
-    sk = wolfSSL_sk_new_node(NULL);
+    sk = cI_sk_new_node(NULL);
     if (sk != NULL) {
         sk->type = STACK_TYPE_X509_NAME;
     }
@@ -12617,9 +12617,9 @@ WOLF_STACK_OF(WOLFSSL_X509_NAME)* wolfSSL_sk_X509_NAME_new(
     return sk;
 }
 
-int wolfSSL_sk_X509_NAME_num(const WOLF_STACK_OF(WOLFSSL_X509_NAME) *sk)
+int cI_sk_X509_NAME_num(const WOLF_STACK_OF(CI_X509_NAME) *sk)
 {
-    WOLFSSL_ENTER("wolfSSL_sk_X509_NAME_num");
+    CI_ENTER("cI_sk_X509_NAME_num");
 
     if (sk == NULL)
         return BAD_FUNC_ARG;
@@ -12627,25 +12627,25 @@ int wolfSSL_sk_X509_NAME_num(const WOLF_STACK_OF(WOLFSSL_X509_NAME) *sk)
     return (int)sk->num;
 }
 
-/* Getter function for WOLFSSL_X509_NAME pointer
+/* Getter function for CI_X509_NAME pointer
  *
  * sk is the stack to retrieve pointer from
  * i  is the index value in stack
  *
- * returns a pointer to a WOLFSSL_X509_NAME structure on success and NULL on
+ * returns a pointer to a CI_X509_NAME structure on success and NULL on
  *         fail
  */
-WOLFSSL_X509_NAME* wolfSSL_sk_X509_NAME_value(const STACK_OF(WOLFSSL_X509_NAME)* sk,
+CI_X509_NAME* cI_sk_X509_NAME_value(const STACK_OF(CI_X509_NAME)* sk,
     int i)
 {
-    WOLFSSL_ENTER("wolfSSL_sk_X509_NAME_value");
-    return (WOLFSSL_X509_NAME*)wolfSSL_sk_value(sk, i);
+    CI_ENTER("cI_sk_X509_NAME_value");
+    return (CI_X509_NAME*)cI_sk_value(sk, i);
 }
 
-WOLFSSL_X509_NAME* wolfSSL_sk_X509_NAME_pop(WOLF_STACK_OF(WOLFSSL_X509_NAME)* sk)
+CI_X509_NAME* cI_sk_X509_NAME_pop(WOLF_STACK_OF(CI_X509_NAME)* sk)
 {
-    WOLFSSL_STACK* node;
-    WOLFSSL_X509_NAME* name;
+    CI_STACK* node;
+    CI_X509_NAME* name;
 
     if (sk == NULL) {
         return NULL;
@@ -12670,41 +12670,41 @@ WOLFSSL_X509_NAME* wolfSSL_sk_X509_NAME_pop(WOLF_STACK_OF(WOLFSSL_X509_NAME)* sk
     return name;
 }
 
-void wolfSSL_sk_X509_NAME_pop_free(WOLF_STACK_OF(WOLFSSL_X509_NAME)* sk,
-    void (*f) (WOLFSSL_X509_NAME*))
+void cI_sk_X509_NAME_pop_free(WOLF_STACK_OF(CI_X509_NAME)* sk,
+    void (*f) (CI_X509_NAME*))
 {
-    WOLFSSL_ENTER("wolfSSL_sk_X509_NAME_pop_free");
-    wolfSSL_sk_pop_free(sk, (wolfSSL_sk_freefunc)f);
+    CI_ENTER("cI_sk_X509_NAME_pop_free");
+    cI_sk_pop_free(sk, (cI_sk_freefunc)f);
 }
 
 /* Free only the sk structure, NOT X509_NAME members */
-void wolfSSL_sk_X509_NAME_free(WOLF_STACK_OF(WOLFSSL_X509_NAME)* sk)
+void cI_sk_X509_NAME_free(WOLF_STACK_OF(CI_X509_NAME)* sk)
 {
-    WOLFSSL_ENTER("wolfSSL_sk_X509_NAME_free");
-    wolfSSL_sk_free(sk);
+    CI_ENTER("cI_sk_X509_NAME_free");
+    cI_sk_free(sk);
 }
 
-int wolfSSL_sk_X509_NAME_push(WOLF_STACK_OF(WOLFSSL_X509_NAME)* sk,
-    WOLFSSL_X509_NAME* name)
+int cI_sk_X509_NAME_push(WOLF_STACK_OF(CI_X509_NAME)* sk,
+    CI_X509_NAME* name)
 {
-    WOLFSSL_ENTER("wolfSSL_sk_X509_NAME_push");
+    CI_ENTER("cI_sk_X509_NAME_push");
 
-    return wolfSSL_sk_push(sk, name);
+    return cI_sk_push(sk, name);
 }
 
 /* return index of found, or negative to indicate not found */
-int wolfSSL_sk_X509_NAME_find(const WOLF_STACK_OF(WOLFSSL_X509_NAME) *sk,
-    WOLFSSL_X509_NAME *name)
+int cI_sk_X509_NAME_find(const WOLF_STACK_OF(CI_X509_NAME) *sk,
+    CI_X509_NAME *name)
 {
     int i;
 
-    WOLFSSL_ENTER("wolfSSL_sk_X509_NAME_find");
+    CI_ENTER("cI_sk_X509_NAME_find");
 
     if (sk == NULL)
         return BAD_FUNC_ARG;
 
     for (i = 0; sk; i++, sk = sk->next) {
-        if (wolfSSL_X509_NAME_cmp(sk->data.name, name) == 0) {
+        if (cI_X509_NAME_cmp(sk->data.name, name) == 0) {
             return i;
         }
     }
@@ -12712,10 +12712,10 @@ int wolfSSL_sk_X509_NAME_find(const WOLF_STACK_OF(WOLFSSL_X509_NAME) *sk,
 }
 
 /* Name Entry */
-WOLF_STACK_OF(WOLFSSL_X509_NAME_ENTRY)* wolfSSL_sk_X509_NAME_ENTRY_new(
-    WOLF_SK_COMPARE_CB(WOLFSSL_X509_NAME_ENTRY, cb))
+WOLF_STACK_OF(CI_X509_NAME_ENTRY)* cI_sk_X509_NAME_ENTRY_new(
+    WOLF_SK_COMPARE_CB(CI_X509_NAME_ENTRY, cb))
 {
-    WOLFSSL_STACK* sk = wolfSSL_sk_new_node(NULL);
+    CI_STACK* sk = cI_sk_new_node(NULL);
     if (sk != NULL) {
         sk->type = STACK_TYPE_X509_NAME_ENTRY;
         (void)cb;
@@ -12723,44 +12723,44 @@ WOLF_STACK_OF(WOLFSSL_X509_NAME_ENTRY)* wolfSSL_sk_X509_NAME_ENTRY_new(
     return sk;
 }
 
-int wolfSSL_sk_X509_NAME_ENTRY_push(WOLF_STACK_OF(WOLFSSL_X509_NAME_ENTRY)* sk,
-    WOLFSSL_X509_NAME_ENTRY* name_entry)
+int cI_sk_X509_NAME_ENTRY_push(WOLF_STACK_OF(CI_X509_NAME_ENTRY)* sk,
+    CI_X509_NAME_ENTRY* name_entry)
 {
-    return wolfSSL_sk_push(sk, name_entry);
+    return cI_sk_push(sk, name_entry);
 }
 
-WOLFSSL_X509_NAME_ENTRY* wolfSSL_sk_X509_NAME_ENTRY_value(
-    const WOLF_STACK_OF(WOLFSSL_X509_NAME_ENTRY)* sk, int i)
+CI_X509_NAME_ENTRY* cI_sk_X509_NAME_ENTRY_value(
+    const WOLF_STACK_OF(CI_X509_NAME_ENTRY)* sk, int i)
 {
-    return (WOLFSSL_X509_NAME_ENTRY*)wolfSSL_sk_value(sk, i);
+    return (CI_X509_NAME_ENTRY*)cI_sk_value(sk, i);
 }
 
-int wolfSSL_sk_X509_NAME_ENTRY_num(const WOLF_STACK_OF(WOLFSSL_X509_NAME_ENTRY)* sk)
+int cI_sk_X509_NAME_ENTRY_num(const WOLF_STACK_OF(CI_X509_NAME_ENTRY)* sk)
 {
     if (sk == NULL)
         return BAD_FUNC_ARG;
     return (int)sk->num;
 }
 
-void wolfSSL_sk_X509_NAME_ENTRY_free(WOLF_STACK_OF(WOLFSSL_X509_NAME_ENTRY)* sk)
+void cI_sk_X509_NAME_ENTRY_free(WOLF_STACK_OF(CI_X509_NAME_ENTRY)* sk)
 {
-    wolfSSL_sk_free(sk);
+    cI_sk_free(sk);
 }
 
-#endif /* OPENSSL_EXTRA || HAVE_STUNNEL || WOLFSSL_NGINX ||
-            HAVE_LIGHTY || WOLFSSL_HAPROXY ||
-            WOLFSSL_OPENSSH || HAVE_SBLIM_SFCB */
+#endif /* OPENSSL_EXTRA || HAVE_STUNNEL || CI_NGINX ||
+            HAVE_LIGHTY || CI_HAPROXY ||
+            CI_OPENSSH || HAVE_SBLIM_SFCB */
 
 #if defined(OPENSSL_ALL) || defined(OPENSSL_EXTRA) || \
-    (defined(HAVE_STUNNEL) || defined(WOLFSSL_NGINX) || \
-    defined(HAVE_LIGHTY) || defined(WOLFSSL_HAPROXY) || \
-    defined(WOLFSSL_OPENSSH) || defined(HAVE_SBLIM_SFCB))
+    (defined(HAVE_STUNNEL) || defined(CI_NGINX) || \
+    defined(HAVE_LIGHTY) || defined(CI_HAPROXY) || \
+    defined(CI_OPENSSH) || defined(HAVE_SBLIM_SFCB))
 
 #if defined(OPENSSL_ALL)
-WOLFSSL_X509_INFO* wolfSSL_X509_INFO_new(void)
+CI_X509_INFO* cI_X509_INFO_new(void)
 {
-    WOLFSSL_X509_INFO* info;
-    info = (WOLFSSL_X509_INFO*)XMALLOC(sizeof(WOLFSSL_X509_INFO), NULL,
+    CI_X509_INFO* info;
+    info = (CI_X509_INFO*)XMALLOC(sizeof(CI_X509_INFO), NULL,
         DYNAMIC_TYPE_X509);
     if (info) {
         XMEMSET(info, 0, sizeof(*info));
@@ -12768,57 +12768,57 @@ WOLFSSL_X509_INFO* wolfSSL_X509_INFO_new(void)
     return info;
 }
 
-void wolfSSL_X509_INFO_free(WOLFSSL_X509_INFO* info)
+void cI_X509_INFO_free(CI_X509_INFO* info)
 {
     if (info == NULL)
         return;
 
     if (info->x509) {
-        wolfSSL_X509_free(info->x509);
+        cI_X509_free(info->x509);
         info->x509 = NULL;
     }
 #ifdef HAVE_CRL
     if (info->crl) {
-        wolfSSL_X509_CRL_free(info->crl);
+        cI_X509_CRL_free(info->crl);
         info->crl = NULL;
     }
 #endif
-    wolfSSL_X509_PKEY_free(info->x_pkey);
+    cI_X509_PKEY_free(info->x_pkey);
     info->x_pkey = NULL;
 
     XFREE(info, NULL, DYNAMIC_TYPE_X509);
 }
 #endif
 
-WOLFSSL_STACK* wolfSSL_sk_X509_INFO_new_null(void)
+CI_STACK* cI_sk_X509_INFO_new_null(void)
 {
-    WOLFSSL_STACK* sk = wolfSSL_sk_new_node(NULL);
+    CI_STACK* sk = cI_sk_new_node(NULL);
     if (sk) {
         sk->type = STACK_TYPE_X509_INFO;
     }
     return sk;
 }
 
-int wolfSSL_sk_X509_INFO_num(const WOLF_STACK_OF(WOLFSSL_X509_INFO) *sk)
+int cI_sk_X509_INFO_num(const WOLF_STACK_OF(CI_X509_INFO) *sk)
 {
-    WOLFSSL_ENTER("wolfSSL_sk_X509_INFO_num");
+    CI_ENTER("cI_sk_X509_INFO_num");
 
-    return wolfSSL_sk_num(sk);
+    return cI_sk_num(sk);
 }
 
-WOLFSSL_X509_INFO* wolfSSL_sk_X509_INFO_value(
-        const WOLF_STACK_OF(WOLFSSL_X509_INFO) *sk, int i)
+CI_X509_INFO* cI_sk_X509_INFO_value(
+        const WOLF_STACK_OF(CI_X509_INFO) *sk, int i)
 {
-    WOLFSSL_ENTER("wolfSSL_sk_X509_INFO_value");
+    CI_ENTER("cI_sk_X509_INFO_value");
 
-    return (WOLFSSL_X509_INFO *)wolfSSL_sk_value(sk, i);
+    return (CI_X509_INFO *)cI_sk_value(sk, i);
 }
 
-WOLFSSL_X509_INFO* wolfSSL_sk_X509_INFO_pop(
-        WOLF_STACK_OF(WOLFSSL_X509_INFO)* sk)
+CI_X509_INFO* cI_sk_X509_INFO_pop(
+        WOLF_STACK_OF(CI_X509_INFO)* sk)
 {
-    WOLFSSL_STACK* node;
-    WOLFSSL_X509_INFO* info;
+    CI_STACK* node;
+    CI_X509_INFO* info;
 
     if (sk == NULL) {
         return NULL;
@@ -12830,7 +12830,7 @@ WOLFSSL_X509_INFO* wolfSSL_sk_X509_INFO_pop(
     if (node != NULL) { /* update sk and remove node from stack */
         sk->data.info = node->data.info;
         sk->next = node->next;
-        wolfSSL_sk_free_node(node);
+        cI_sk_free_node(node);
     }
     else { /* last x509 in stack */
         sk->data.info = NULL;
@@ -12844,54 +12844,54 @@ WOLFSSL_X509_INFO* wolfSSL_sk_X509_INFO_pop(
 }
 
 #if defined(OPENSSL_ALL)
-void wolfSSL_sk_X509_INFO_pop_free(WOLF_STACK_OF(WOLFSSL_X509_INFO)* sk,
-    void (*f) (WOLFSSL_X509_INFO*))
+void cI_sk_X509_INFO_pop_free(WOLF_STACK_OF(CI_X509_INFO)* sk,
+    void (*f) (CI_X509_INFO*))
 {
-    WOLFSSL_ENTER("wolfSSL_sk_X509_INFO_pop_free");
-    wolfSSL_sk_pop_free(sk, (wolfSSL_sk_freefunc)f);
+    CI_ENTER("cI_sk_X509_INFO_pop_free");
+    cI_sk_pop_free(sk, (cI_sk_freefunc)f);
 }
 
-void wolfSSL_sk_X509_INFO_free(WOLF_STACK_OF(WOLFSSL_X509_INFO) *sk)
+void cI_sk_X509_INFO_free(WOLF_STACK_OF(CI_X509_INFO) *sk)
 {
-    WOLFSSL_ENTER("wolfSSL_sk_X509_INFO_free");
-    wolfSSL_sk_free(sk);
+    CI_ENTER("cI_sk_X509_INFO_free");
+    cI_sk_free(sk);
 }
 
-/* Adds the WOLFSSL_X509_INFO to the stack "sk". "sk" takes control of "in" and
+/* Adds the CI_X509_INFO to the stack "sk". "sk" takes control of "in" and
  * tries to free it when the stack is free'd.
  *
  * return 1 on success 0 on fail
  */
-int wolfSSL_sk_X509_INFO_push(WOLF_STACK_OF(WOLFSSL_X509_INFO)* sk,
-                                                      WOLFSSL_X509_INFO* in)
+int cI_sk_X509_INFO_push(WOLF_STACK_OF(CI_X509_INFO)* sk,
+                                                      CI_X509_INFO* in)
 {
-    return wolfSSL_sk_push(sk, in);
+    return cI_sk_push(sk, in);
 }
 
-/* Creates a duplicate of WOLF_STACK_OF(WOLFSSL_X509_NAME).
- * Returns a new WOLF_STACK_OF(WOLFSSL_X509_NAME) or NULL on failure */
-WOLF_STACK_OF(WOLFSSL_X509_NAME) *wolfSSL_dup_CA_list(
-    WOLF_STACK_OF(WOLFSSL_X509_NAME)* sk)
+/* Creates a duplicate of WOLF_STACK_OF(CI_X509_NAME).
+ * Returns a new WOLF_STACK_OF(CI_X509_NAME) or NULL on failure */
+WOLF_STACK_OF(CI_X509_NAME) *cI_dup_CA_list(
+    WOLF_STACK_OF(CI_X509_NAME)* sk)
 {
     int i;
-    const int num = wolfSSL_sk_X509_NAME_num(sk);
-    WOLF_STACK_OF(WOLFSSL_X509_NAME) *copy;
-    WOLFSSL_X509_NAME *name;
+    const int num = cI_sk_X509_NAME_num(sk);
+    WOLF_STACK_OF(CI_X509_NAME) *copy;
+    CI_X509_NAME *name;
 
-    WOLFSSL_ENTER("wolfSSL_dup_CA_list");
+    CI_ENTER("cI_dup_CA_list");
 
-    copy = wolfSSL_sk_X509_NAME_new(NULL);
+    copy = cI_sk_X509_NAME_new(NULL);
     if (copy == NULL) {
-        WOLFSSL_MSG("Memory error");
+        CI_MSG("Memory error");
         return NULL;
     }
 
     for (i = 0; i < num; i++) {
-        name = wolfSSL_X509_NAME_dup(wolfSSL_sk_X509_NAME_value(sk, i));
-        if (name == NULL || WOLFSSL_SUCCESS != wolfSSL_sk_X509_NAME_push(copy, name)) {
-            WOLFSSL_MSG("Memory error");
-            wolfSSL_sk_X509_NAME_pop_free(copy, wolfSSL_X509_NAME_free);
-            wolfSSL_X509_NAME_free(name);
+        name = cI_X509_NAME_dup(cI_sk_X509_NAME_value(sk, i));
+        if (name == NULL || CI_SUCCESS != cI_sk_X509_NAME_push(copy, name)) {
+            CI_MSG("Memory error");
+            cI_sk_X509_NAME_pop_free(copy, cI_X509_NAME_free);
+            cI_X509_NAME_free(name);
             return NULL;
         }
     }
@@ -12899,9 +12899,9 @@ WOLF_STACK_OF(WOLFSSL_X509_NAME) *wolfSSL_dup_CA_list(
     return copy;
 }
 
-void* wolfSSL_sk_X509_OBJECT_value(WOLF_STACK_OF(WOLFSSL_X509_OBJECT)* sk, int i)
+void* cI_sk_X509_OBJECT_value(WOLF_STACK_OF(CI_X509_OBJECT)* sk, int i)
 {
-    WOLFSSL_ENTER("wolfSSL_sk_X509_OBJECT_value");
+    CI_ENTER("cI_sk_X509_OBJECT_value");
     for (; sk != NULL && i > 0; i--)
         sk = sk->next;
 
@@ -12910,9 +12910,9 @@ void* wolfSSL_sk_X509_OBJECT_value(WOLF_STACK_OF(WOLFSSL_X509_OBJECT)* sk, int i
     return sk->data.x509_obj;
 }
 
-int wolfSSL_sk_X509_OBJECT_num(const WOLF_STACK_OF(WOLFSSL_X509_OBJECT) *s)
+int cI_sk_X509_OBJECT_num(const WOLF_STACK_OF(CI_X509_OBJECT) *s)
 {
-    WOLFSSL_ENTER("wolfSSL_sk_X509_OBJECT_num");
+    CI_ENTER("cI_sk_X509_OBJECT_num");
     if (s) {
         return (int)s->num;
     } else {
@@ -12920,15 +12920,15 @@ int wolfSSL_sk_X509_OBJECT_num(const WOLF_STACK_OF(WOLFSSL_X509_OBJECT) *s)
     }
 }
 
-int wolfSSL_sk_X509_NAME_set_cmp_func(WOLF_STACK_OF(WOLFSSL_X509_NAME)* sk,
-    WOLF_SK_COMPARE_CB(WOLFSSL_X509_NAME, cb))
+int cI_sk_X509_NAME_set_cmp_func(WOLF_STACK_OF(CI_X509_NAME)* sk,
+    WOLF_SK_COMPARE_CB(CI_X509_NAME, cb))
 {
-    WOLFSSL_ENTER("wolfSSL_sk_X509_NAME_set_cmp_func");
+    CI_ENTER("cI_sk_X509_NAME_set_cmp_func");
 
     if (sk == NULL)
         return BAD_FUNC_ARG;
 
-    WOLFSSL_MSG("Stack comparison not used in wolfSSL");
+    CI_MSG("Stack comparison not used in cI");
     (void)cb;
     return 0;
 }
@@ -13022,7 +13022,7 @@ static int get_dn_attr_by_nid(int n, const char** buf)
             len = 5;
             break;
         default:
-            WOLFSSL_MSG("Attribute type not found");
+            CI_MSG("Attribute type not found");
             str = NULL;
 
     }
@@ -13047,7 +13047,7 @@ static int get_dn_attr_by_nid(int n, const char** buf)
  * Returns size of output string (not counting NULL terminator) on success,
  * negative on error.
  */
-static int wolfSSL_EscapeString_RFC2253(char* in, word32 inSz,
+static int cI_EscapeString_RFC2253(char* in, word32 inSz,
                                         char* out, word32 outSz)
 {
     word32 inIdx = 0;
@@ -13102,9 +13102,9 @@ static int wolfSSL_EscapeString_RFC2253(char* in, word32 inSz,
  *                                XN_FLAG_RFC2253.
  *              XN_FLAG_SPC_EQ  - spaces before and after '=' character
  *
- * Returns WOLFSSL_SUCCESS (1) on success, WOLFSSL_FAILURE (0) on failure.
+ * Returns CI_SUCCESS (1) on success, CI_FAILURE (0) on failure.
  */
-int wolfSSL_X509_NAME_print_ex(WOLFSSL_BIO* bio, WOLFSSL_X509_NAME* name,
+int cI_X509_NAME_print_ex(CI_BIO* bio, CI_X509_NAME* name,
                 int indent, unsigned long flags)
 {
     int i, count = 0, nameStrSz = 0, escapeSz = 0;
@@ -13113,14 +13113,14 @@ int wolfSSL_X509_NAME_print_ex(WOLFSSL_BIO* bio, WOLFSSL_X509_NAME* name,
     char* tmp = NULL;
     char* nameStr = NULL;
     const char *buf = NULL;
-    WOLFSSL_X509_NAME_ENTRY* ne;
-    WOLFSSL_ASN1_STRING* str;
+    CI_X509_NAME_ENTRY* ne;
+    CI_ASN1_STRING* str;
     char escaped[ASN_NAME_MAX];
 
-    WOLFSSL_ENTER("wolfSSL_X509_NAME_print_ex");
+    CI_ENTER("cI_X509_NAME_print_ex");
 
     if ((name == NULL) || (name->sz == 0) || (bio == NULL))
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 
     XMEMSET(eqStr, 0, sizeof(eqStr));
     if (flags & XN_FLAG_SPC_EQ) {
@@ -13132,11 +13132,11 @@ int wolfSSL_X509_NAME_print_ex(WOLFSSL_BIO* bio, WOLFSSL_X509_NAME* name,
     }
 
     for (i = 0; i < indent; i++) {
-        if (wolfSSL_BIO_write(bio, " ", 1) != 1)
-            return WOLFSSL_FAILURE;
+        if (cI_BIO_write(bio, " ", 1) != 1)
+            return CI_FAILURE;
     }
 
-    count = wolfSSL_X509_NAME_entry_count(name);
+    count = cI_X509_NAME_entry_count(name);
 
     for (i = 0; i < count; i++) {
         int len;
@@ -13144,23 +13144,23 @@ int wolfSSL_X509_NAME_print_ex(WOLFSSL_BIO* bio, WOLFSSL_X509_NAME* name,
 
         /* reverse name order for RFC2253 and DN_REV */
         if ((flags & XN_FLAG_RFC2253) || (flags & XN_FLAG_DN_REV)) {
-            ne = wolfSSL_X509_NAME_get_entry(name, count - i - 1);
+            ne = cI_X509_NAME_get_entry(name, count - i - 1);
         } else {
-            ne = wolfSSL_X509_NAME_get_entry(name, i);
+            ne = cI_X509_NAME_get_entry(name, i);
         }
         if (ne == NULL)
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
 
-        str = wolfSSL_X509_NAME_ENTRY_get_data(ne);
+        str = cI_X509_NAME_ENTRY_get_data(ne);
         if (str == NULL)
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
 
         if (flags & XN_FLAG_RFC2253) {
             /* escape string for RFC 2253, ret sz not counting null term */
-            escapeSz = wolfSSL_EscapeString_RFC2253(str->data,
+            escapeSz = cI_EscapeString_RFC2253(str->data,
                             str->length, escaped, sizeof(escaped));
             if (escapeSz < 0)
-                return WOLFSSL_FAILURE;
+                return CI_FAILURE;
 
             nameStr = escaped;
             nameStrSz = escapeSz;
@@ -13173,22 +13173,22 @@ int wolfSSL_X509_NAME_print_ex(WOLFSSL_BIO* bio, WOLFSSL_X509_NAME* name,
         /* len is without null terminator */
         len = get_dn_attr_by_nid(ne->nid, &buf);
         if (len == 0 || buf == NULL)
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
 
         /* + 4 for '=', comma space and '\0'*/
         tmpSz = nameStrSz + len + 4 + eqSpace;
         tmp = (char*)XMALLOC(tmpSz, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         if (tmp == NULL) {
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
         }
 
         if (i < count - 1) {
             if (XSNPRINTF(tmp, (size_t)tmpSz, "%s%s%s, ", buf, eqStr, nameStr)
                 >= tmpSz)
             {
-                WOLFSSL_MSG("buffer overrun");
+                CI_MSG("buffer overrun");
                 XFREE(tmp, NULL, DYNAMIC_TYPE_TMP_BUFFER);
-                return WOLFSSL_FAILURE;
+                return CI_FAILURE;
             }
 
             tmpSz = len + nameStrSz + 3 + eqSpace; /* 3 for '=', comma space */
@@ -13197,133 +13197,133 @@ int wolfSSL_X509_NAME_print_ex(WOLFSSL_BIO* bio, WOLFSSL_X509_NAME* name,
             if (XSNPRINTF(tmp, (size_t)tmpSz, "%s%s%s", buf, eqStr, nameStr)
                 >= tmpSz)
             {
-                WOLFSSL_MSG("buffer overrun");
+                CI_MSG("buffer overrun");
                 XFREE(tmp, NULL, DYNAMIC_TYPE_TMP_BUFFER);
-                return WOLFSSL_FAILURE;
+                return CI_FAILURE;
             }
             tmpSz = len + nameStrSz + 1 + eqSpace; /* 1 for '=' */
-            if (bio->type != WOLFSSL_BIO_FILE && bio->type != WOLFSSL_BIO_MEMORY)
+            if (bio->type != CI_BIO_FILE && bio->type != CI_BIO_MEMORY)
                 ++tmpSz; /* include the terminating null when not writing to a
                           * file.
                           */
         }
 
-        if (wolfSSL_BIO_write(bio, tmp, tmpSz) != tmpSz) {
+        if (cI_BIO_write(bio, tmp, tmpSz) != tmpSz) {
             XFREE(tmp, NULL, DYNAMIC_TYPE_TMP_BUFFER);
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
         }
 
         XFREE(tmp, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     }
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 #ifndef NO_FILESYSTEM
-int wolfSSL_X509_NAME_print_ex_fp(XFILE file, WOLFSSL_X509_NAME* name,
+int cI_X509_NAME_print_ex_fp(XFILE file, CI_X509_NAME* name,
         int indent, unsigned long flags)
 {
-    WOLFSSL_BIO* bio;
+    CI_BIO* bio;
     int ret;
 
-    WOLFSSL_ENTER("wolfSSL_X509_NAME_print_ex_fp");
+    CI_ENTER("cI_X509_NAME_print_ex_fp");
 
-    if (!(bio = wolfSSL_BIO_new_fp(file, BIO_NOCLOSE))) {
-        WOLFSSL_MSG("wolfSSL_BIO_new_fp error");
-        return WOLFSSL_FAILURE;
+    if (!(bio = cI_BIO_new_fp(file, BIO_NOCLOSE))) {
+        CI_MSG("cI_BIO_new_fp error");
+        return CI_FAILURE;
     }
 
-    ret = wolfSSL_X509_NAME_print_ex(bio, name, indent, flags);
+    ret = cI_X509_NAME_print_ex(bio, name, indent, flags);
 
-    wolfSSL_BIO_free(bio);
+    cI_BIO_free(bio);
 
     return ret;
 }
 #endif /* NO_FILESYSTEM */
 #endif /* !NO_BIO */
 
-#ifndef NO_WOLFSSL_STUB
-WOLFSSL_ASN1_BIT_STRING* wolfSSL_X509_get0_pubkey_bitstr(const WOLFSSL_X509* x)
+#ifndef NO_CI_STUB
+CI_ASN1_BIT_STRING* cI_X509_get0_pubkey_bitstr(const CI_X509* x)
 {
     (void)x;
-    WOLFSSL_ENTER("wolfSSL_X509_get0_pubkey_bitstr");
-    WOLFSSL_STUB("X509_get0_pubkey_bitstr");
+    CI_ENTER("cI_X509_get0_pubkey_bitstr");
+    CI_STUB("X509_get0_pubkey_bitstr");
 
     return NULL;
 }
 #endif
 
 #ifdef OPENSSL_ALL
-WOLFSSL_X509_LOOKUP_TYPE wolfSSL_X509_OBJECT_get_type(
-        const WOLFSSL_X509_OBJECT* obj)
+CI_X509_LOOKUP_TYPE cI_X509_OBJECT_get_type(
+        const CI_X509_OBJECT* obj)
 {
     if (obj == NULL)
-        return WOLFSSL_X509_LU_NONE;
+        return CI_X509_LU_NONE;
     return obj->type;
 }
 
-WOLFSSL_X509_OBJECT* wolfSSL_X509_OBJECT_new(void)
+CI_X509_OBJECT* cI_X509_OBJECT_new(void)
 {
-    WOLFSSL_X509_OBJECT* ret = (WOLFSSL_X509_OBJECT*)
-            XMALLOC(sizeof(WOLFSSL_X509_OBJECT), NULL, DYNAMIC_TYPE_OPENSSL);
+    CI_X509_OBJECT* ret = (CI_X509_OBJECT*)
+            XMALLOC(sizeof(CI_X509_OBJECT), NULL, DYNAMIC_TYPE_OPENSSL);
     if (ret != NULL)
-        XMEMSET(ret, 0, sizeof(WOLFSSL_X509_OBJECT));
+        XMEMSET(ret, 0, sizeof(CI_X509_OBJECT));
     return ret;
 }
 
-void wolfSSL_X509_OBJECT_free(WOLFSSL_X509_OBJECT *obj)
+void cI_X509_OBJECT_free(CI_X509_OBJECT *obj)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_OBJECT_free");
+    CI_ENTER("cI_X509_OBJECT_free");
     if (obj != NULL) {
-        if (obj->type == WOLFSSL_X509_LU_X509) {
-            wolfSSL_X509_free(obj->data.x509);
+        if (obj->type == CI_X509_LU_X509) {
+            cI_X509_free(obj->data.x509);
         }
         else {
             /* We don't free as this will point to
              * store->cm->crl which we don't own */
-            WOLFSSL_MSG("Not free'ing CRL in WOLFSSL_X509_OBJECT");
+            CI_MSG("Not free'ing CRL in CI_X509_OBJECT");
         }
         XFREE(obj, NULL, DYNAMIC_TYPE_OPENSSL);
     }
 }
 #endif /* OPENSSL_ALL */
 
-#ifndef NO_WOLFSSL_STUB
-WOLFSSL_X509_OBJECT* wolfSSL_sk_X509_OBJECT_delete(
-    WOLF_STACK_OF(WOLFSSL_X509_OBJECT)* sk, int i)
+#ifndef NO_CI_STUB
+CI_X509_OBJECT* cI_sk_X509_OBJECT_delete(
+    WOLF_STACK_OF(CI_X509_OBJECT)* sk, int i)
 {
-    WOLFSSL_ENTER("wolfSSL_sk_X509_OBJECT_delete");
-    WOLFSSL_STUB("wolfSSL_sk_X509_OBJECT_delete");
+    CI_ENTER("cI_sk_X509_OBJECT_delete");
+    CI_STUB("cI_sk_X509_OBJECT_delete");
     (void)sk;
     (void)i;
     return NULL;
 }
 #endif
 
-WOLFSSL_X509 *wolfSSL_X509_OBJECT_get0_X509(const WOLFSSL_X509_OBJECT *obj)
+CI_X509 *cI_X509_OBJECT_get0_X509(const CI_X509_OBJECT *obj)
 {
-    if (obj != NULL && obj->type == WOLFSSL_X509_LU_X509)
+    if (obj != NULL && obj->type == CI_X509_LU_X509)
         return obj->data.x509;
     return NULL;
 }
 
-WOLFSSL_X509_CRL *wolfSSL_X509_OBJECT_get0_X509_CRL(WOLFSSL_X509_OBJECT *obj)
+CI_X509_CRL *cI_X509_OBJECT_get0_X509_CRL(CI_X509_OBJECT *obj)
 {
-    if (obj != NULL && obj->type == WOLFSSL_X509_LU_CRL)
+    if (obj != NULL && obj->type == CI_X509_LU_CRL)
         return obj->data.crl;
     return NULL;
 }
 
-#endif /* OPENSSL_ALL || (OPENSSL_EXTRA && (HAVE_STUNNEL || WOLFSSL_NGINX ||
-        * HAVE_LIGHTY || WOLFSSL_HAPROXY || WOLFSSL_OPENSSH ||
+#endif /* OPENSSL_ALL || (OPENSSL_EXTRA && (HAVE_STUNNEL || CI_NGINX ||
+        * HAVE_LIGHTY || CI_HAPROXY || CI_OPENSSH ||
         * HAVE_SBLIM_SFCB)) */
 
 
 #if defined(OPENSSL_EXTRA)
 
-int wolfSSL_sk_X509_num(const WOLF_STACK_OF(WOLFSSL_X509) *s)
+int cI_sk_X509_num(const WOLF_STACK_OF(CI_X509) *s)
 {
-    WOLFSSL_ENTER("wolfSSL_sk_X509_num");
+    CI_ENTER("cI_sk_X509_num");
 
     if (s == NULL)
         return -1;
@@ -13332,30 +13332,30 @@ int wolfSSL_sk_X509_num(const WOLF_STACK_OF(WOLFSSL_X509) *s)
 
 #endif /* OPENSSL_EXTRA */
 
-#if defined(HAVE_EX_DATA) && (defined(OPENSSL_ALL) || defined(WOLFSSL_NGINX) \
-     || defined(WOLFSSL_HAPROXY) || defined(OPENSSL_EXTRA)                   \
+#if defined(HAVE_EX_DATA) && (defined(OPENSSL_ALL) || defined(CI_NGINX) \
+     || defined(CI_HAPROXY) || defined(OPENSSL_EXTRA)                   \
      || defined(HAVE_LIGHTY))
 
-int wolfSSL_X509_get_ex_new_index(int idx, void *arg,
-                                  WOLFSSL_CRYPTO_EX_new* new_func,
-                                  WOLFSSL_CRYPTO_EX_dup* dup_func,
-                                  WOLFSSL_CRYPTO_EX_free* free_func)
+int cI_X509_get_ex_new_index(int idx, void *arg,
+                                  CI_CRYPTO_EX_new* new_func,
+                                  CI_CRYPTO_EX_dup* dup_func,
+                                  CI_CRYPTO_EX_free* free_func)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_get_ex_new_index");
+    CI_ENTER("cI_X509_get_ex_new_index");
 
-    return wolfssl_get_ex_new_index(CRYPTO_EX_INDEX_X509, idx, arg,
+    return ci_get_ex_new_index(CRYPTO_EX_INDEX_X509, idx, arg,
                                     new_func, dup_func, free_func);
 }
 #endif
 
 #if defined(OPENSSL_EXTRA) || defined(OPENSSL_EXTRA_X509_SMALL) || \
-    defined(WOLFSSL_WPAS_SMALL)
-void *wolfSSL_X509_get_ex_data(X509 *x509, int idx)
+    defined(CI_WPAS_SMALL)
+void *cI_X509_get_ex_data(X509 *x509, int idx)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_get_ex_data");
+    CI_ENTER("cI_X509_get_ex_data");
 #ifdef HAVE_EX_DATA
     if (x509 != NULL) {
-        return wolfSSL_CRYPTO_get_ex_data(&x509->ex_data, idx);
+        return cI_CRYPTO_get_ex_data(&x509->ex_data, idx);
     }
 #else
     (void)x509;
@@ -13364,84 +13364,84 @@ void *wolfSSL_X509_get_ex_data(X509 *x509, int idx)
     return NULL;
 }
 
-int wolfSSL_X509_set_ex_data(X509 *x509, int idx, void *data)
+int cI_X509_set_ex_data(X509 *x509, int idx, void *data)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_set_ex_data");
+    CI_ENTER("cI_X509_set_ex_data");
 #ifdef HAVE_EX_DATA
     if (x509 != NULL)
     {
-        return wolfSSL_CRYPTO_set_ex_data(&x509->ex_data, idx, data);
+        return cI_CRYPTO_set_ex_data(&x509->ex_data, idx, data);
     }
 #else
     (void)x509;
     (void)idx;
     (void)data;
 #endif
-    return WOLFSSL_FAILURE;
+    return CI_FAILURE;
 }
 
 #ifdef HAVE_EX_DATA_CLEANUP_HOOKS
-int wolfSSL_X509_set_ex_data_with_cleanup(
+int cI_X509_set_ex_data_with_cleanup(
     X509 *x509,
     int idx,
     void *data,
-    wolfSSL_ex_data_cleanup_routine_t cleanup_routine)
+    cI_ex_data_cleanup_routine_t cleanup_routine)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_set_ex_data_with_cleanup");
+    CI_ENTER("cI_X509_set_ex_data_with_cleanup");
     if (x509 != NULL)
     {
-        return wolfSSL_CRYPTO_set_ex_data_with_cleanup(&x509->ex_data, idx,
+        return cI_CRYPTO_set_ex_data_with_cleanup(&x509->ex_data, idx,
                                                        data, cleanup_routine);
     }
-    return WOLFSSL_FAILURE;
+    return CI_FAILURE;
 }
 #endif /* HAVE_EX_DATA_CLEANUP_HOOKS */
 
-#endif /* OPENSSL_EXTRA || OPENSSL_EXTRA_X509_SMALL || WOLFSSL_WPAS_SMALL */
+#endif /* OPENSSL_EXTRA || OPENSSL_EXTRA_X509_SMALL || CI_WPAS_SMALL */
 
 
 #ifndef NO_ASN
-int wolfSSL_X509_check_host(WOLFSSL_X509 *x, const char *chk, size_t chklen,
+int cI_X509_check_host(CI_X509 *x, const char *chk, size_t chklen,
                     unsigned int flags, char **peername)
 {
     int         ret;
     size_t      i;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     DecodedCert *dCert;
 #else
     DecodedCert dCert[1];
 #endif
 
-    WOLFSSL_ENTER("wolfSSL_X509_check_host");
+    CI_ENTER("cI_X509_check_host");
 
     /* flags and peername not needed for Nginx. */
     (void)flags;
     (void)peername;
 
     if ((x == NULL) || (chk == NULL)) {
-        WOLFSSL_MSG("Invalid parameter");
-        return WOLFSSL_FAILURE;
+        CI_MSG("Invalid parameter");
+        return CI_FAILURE;
     }
 
-    if (flags & WOLFSSL_NO_WILDCARDS) {
-        WOLFSSL_MSG("X509_CHECK_FLAG_NO_WILDCARDS not yet implemented");
-        return WOLFSSL_FAILURE;
+    if (flags & CI_NO_WILDCARDS) {
+        CI_MSG("X509_CHECK_FLAG_NO_WILDCARDS not yet implemented");
+        return CI_FAILURE;
     }
-    if (flags & WOLFSSL_NO_PARTIAL_WILDCARDS) {
-        WOLFSSL_MSG("X509_CHECK_FLAG_NO_PARTIAL_WILDCARDS not yet implemented");
-        return WOLFSSL_FAILURE;
+    if (flags & CI_NO_PARTIAL_WILDCARDS) {
+        CI_MSG("X509_CHECK_FLAG_NO_PARTIAL_WILDCARDS not yet implemented");
+        return CI_FAILURE;
     }
-    if (flags & WOLFSSL_MULTI_LABEL_WILDCARDS) {
-        WOLFSSL_MSG("X509_CHECK_FLAG_NO_PARTIAL_WILDCARDS not yet implemented");
-        return WOLFSSL_FAILURE;
+    if (flags & CI_MULTI_LABEL_WILDCARDS) {
+        CI_MSG("X509_CHECK_FLAG_NO_PARTIAL_WILDCARDS not yet implemented");
+        return CI_FAILURE;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     dCert = (DecodedCert *)XMALLOC(sizeof(*dCert), x->heap,
                                    DYNAMIC_TYPE_DCERT);
     if (dCert == NULL) {
-        WOLFSSL_MSG("\tout of memory");
-        return WOLFSSL_FATAL_ERROR;
+        CI_MSG("\tout of memory");
+        return CI_FATAL_ERROR;
     }
 #endif
 
@@ -13472,68 +13472,68 @@ int wolfSSL_X509_check_host(WOLFSSL_X509 *x, const char *chk, size_t chklen,
 out:
 
     FreeDecodedCert(dCert);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(dCert, x->heap, DYNAMIC_TYPE_DCERT);
 #endif
 
     if (ret != 0)
-        return WOLFSSL_FAILURE;
-    return WOLFSSL_SUCCESS;
+        return CI_FAILURE;
+    return CI_SUCCESS;
 }
 
 
-int wolfSSL_X509_check_ip_asc(WOLFSSL_X509 *x, const char *ipasc,
+int cI_X509_check_ip_asc(CI_X509 *x, const char *ipasc,
         unsigned int flags)
 {
-    int ret = WOLFSSL_FAILURE;
-#ifdef WOLFSSL_SMALL_STACK
+    int ret = CI_FAILURE;
+#ifdef CI_SMALL_STACK
     DecodedCert *dCert = NULL;
 #else
     DecodedCert dCert[1];
 #endif
 
-    WOLFSSL_ENTER("wolfSSL_X509_check_ip_asc");
+    CI_ENTER("cI_X509_check_ip_asc");
 
     /* flags not yet implemented */
     (void)flags;
 
     if ((x == NULL) || (x->derCert == NULL) || (ipasc == NULL)) {
-        WOLFSSL_MSG("Invalid parameter");
+        CI_MSG("Invalid parameter");
     }
     else {
-        ret = WOLFSSL_SUCCESS;
+        ret = CI_SUCCESS;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
-    if (ret == WOLFSSL_SUCCESS) {
+#ifdef CI_SMALL_STACK
+    if (ret == CI_SUCCESS) {
         dCert = (DecodedCert *)XMALLOC(sizeof(*dCert), x->heap,
                                        DYNAMIC_TYPE_DCERT);
         if (dCert == NULL) {
-            WOLFSSL_MSG("\tout of memory");
-            ret = WOLFSSL_FAILURE;
+            CI_MSG("\tout of memory");
+            ret = CI_FAILURE;
         }
     }
 #endif
 
-    if (ret == WOLFSSL_SUCCESS) {
+    if (ret == CI_SUCCESS) {
         InitDecodedCert(dCert, x->derCert->buffer, x->derCert->length, NULL);
         ret = ParseCertRelative(dCert, CERT_TYPE, 0, NULL, NULL);
         if (ret != 0) {
-            ret = WOLFSSL_FAILURE;
+            ret = CI_FAILURE;
         }
         else {
             ret = CheckIPAddr(dCert, ipasc);
             if (ret != 0) {
-                ret = WOLFSSL_FAILURE;
+                ret = CI_FAILURE;
             }
             else {
-                ret = WOLFSSL_SUCCESS;
+                ret = CI_SUCCESS;
             }
         }
         FreeDecodedCert(dCert);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if (dCert != NULL)
         XFREE(dCert, x->heap, DYNAMIC_TYPE_DCERT);
 #endif
@@ -13542,44 +13542,44 @@ int wolfSSL_X509_check_ip_asc(WOLFSSL_X509 *x, const char *ipasc,
 }
 #endif
 
-#if defined(OPENSSL_EXTRA) && defined(WOLFSSL_CERT_GEN)
-int wolfSSL_X509_check_email(WOLFSSL_X509 *x, const char *chk, size_t chkLen,
+#if defined(OPENSSL_EXTRA) && defined(CI_CERT_GEN)
+int cI_X509_check_email(CI_X509 *x, const char *chk, size_t chkLen,
                              unsigned int flags)
 {
-    WOLFSSL_X509_NAME *subjName;
+    CI_X509_NAME *subjName;
     int emailLen;
     char *emailBuf;
 
     (void)flags;
 
-    WOLFSSL_ENTER("wolfSSL_X509_check_email");
+    CI_ENTER("cI_X509_check_email");
 
     if ((x == NULL) || (chk == NULL)) {
-        WOLFSSL_MSG("Invalid parameter");
-        return WOLFSSL_FAILURE;
+        CI_MSG("Invalid parameter");
+        return CI_FAILURE;
     }
 
-    subjName = wolfSSL_X509_get_subject_name(x);
+    subjName = cI_X509_get_subject_name(x);
     if (subjName == NULL)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 
     /* Call with NULL buffer to get required length. */
-    emailLen = wolfSSL_X509_NAME_get_text_by_NID(subjName, NID_emailAddress,
+    emailLen = cI_X509_NAME_get_text_by_NID(subjName, NID_emailAddress,
                                                  NULL, 0);
     if (emailLen < 0)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 
     ++emailLen; /* Add 1 for the NUL. */
 
     emailBuf = (char*)XMALLOC(emailLen, x->heap, DYNAMIC_TYPE_OPENSSL);
     if (emailBuf == NULL)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 
-    emailLen = wolfSSL_X509_NAME_get_text_by_NID(subjName, NID_emailAddress,
+    emailLen = cI_X509_NAME_get_text_by_NID(subjName, NID_emailAddress,
                                                  emailBuf, emailLen);
     if (emailLen < 0) {
         XFREE(emailBuf, x->heap, DYNAMIC_TYPE_OPENSSL);
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
 
     if (chkLen == 0)
@@ -13588,27 +13588,27 @@ int wolfSSL_X509_check_email(WOLFSSL_X509 *x, const char *chk, size_t chkLen,
     if (chkLen != (size_t)emailLen
      || XSTRNCMP(chk, emailBuf, chkLen)) {
         XFREE(emailBuf, x->heap, DYNAMIC_TYPE_OPENSSL);
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
 
     XFREE(emailBuf, x->heap, DYNAMIC_TYPE_OPENSSL);
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
-#endif /* OPENSSL_EXTRA && WOLFSSL_CERT_GEN */
+#endif /* OPENSSL_EXTRA && CI_CERT_GEN */
 
-#if defined(OPENSSL_ALL) || defined(WOLFSSL_NGINX) || defined(WOLFSSL_HAPROXY) \
+#if defined(OPENSSL_ALL) || defined(CI_NGINX) || defined(CI_HAPROXY) \
     || defined(OPENSSL_EXTRA) || defined(HAVE_LIGHTY)
 
-int wolfSSL_X509_NAME_digest(const WOLFSSL_X509_NAME *name,
-        const WOLFSSL_EVP_MD *type, unsigned char *md, unsigned int *len)
+int cI_X509_NAME_digest(const CI_X509_NAME *name,
+        const CI_EVP_MD *type, unsigned char *md, unsigned int *len)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_NAME_digest");
+    CI_ENTER("cI_X509_NAME_digest");
 
     if (name == NULL || type == NULL)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 
 #if !defined(NO_FILESYSTEM) && !defined(NO_PWDBASED)
-    return wolfSSL_EVP_Digest((unsigned char*)name->name,
+    return cI_EVP_Digest((unsigned char*)name->name,
                               name->sz, md, len, type, NULL);
 #else
     (void)md;
@@ -13617,10 +13617,10 @@ int wolfSSL_X509_NAME_digest(const WOLFSSL_X509_NAME *name,
 #endif
 }
 
-#endif /* OPENSSL_ALL || WOLFSSL_NGINX || WOLFSSL_HAPROXY ||
+#endif /* OPENSSL_ALL || CI_NGINX || CI_HAPROXY ||
     OPENSSL_EXTRA || HAVE_LIGHTY */
 
-#if defined(WOLFSSL_NGINX) || defined(WOLFSSL_HAPROXY) || \
+#if defined(CI_NGINX) || defined(CI_HAPROXY) || \
     defined(OPENSSL_EXTRA) || defined(OPENSSL_ALL)
 
 /**
@@ -13629,29 +13629,29 @@ int wolfSSL_X509_NAME_digest(const WOLFSSL_X509_NAME *name,
  * @param issuer The issuer x509 struct is returned here
  * @param cm     The cert manager that is queried for the issuer
  * @param x      This cert's issuer will be queried in cm
- * @return       WOLFSSL_SUCCESS on success
- *               WOLFSSL_FAILURE on error
+ * @return       CI_SUCCESS on success
+ *               CI_FAILURE on error
  */
-static int x509GetIssuerFromCM(WOLFSSL_X509 **issuer, WOLFSSL_CERT_MANAGER* cm,
-        WOLFSSL_X509 *x)
+static int x509GetIssuerFromCM(CI_X509 **issuer, CI_CERT_MANAGER* cm,
+        CI_X509 *x)
 {
     Signer* ca = NULL;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     DecodedCert* cert = NULL;
 #else
     DecodedCert  cert[1];
 #endif
 
     if (cm == NULL || x == NULL || x->derCert == NULL) {
-        WOLFSSL_MSG("No cert DER buffer or NULL cm. Defining "
-                    "WOLFSSL_SIGNER_DER_CERT could solve the issue");
-        return WOLFSSL_FAILURE;
+        CI_MSG("No cert DER buffer or NULL cm. Defining "
+                    "CI_SIGNER_DER_CERT could solve the issue");
+        return CI_FAILURE;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     cert = (DecodedCert*)XMALLOC(sizeof(DecodedCert), NULL, DYNAMIC_TYPE_DCERT);
     if (cert == NULL)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 #endif
 
     /* Use existing CA retrieval APIs that use DecodedCert. */
@@ -13668,34 +13668,34 @@ static int x509GetIssuerFromCM(WOLFSSL_X509 **issuer, WOLFSSL_CERT_MANAGER* cm,
     #endif /* NO SKID */
     }
     FreeDecodedCert(cert);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(cert, NULL, DYNAMIC_TYPE_DCERT);
 #endif
 
     if (ca == NULL)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 
-#ifdef WOLFSSL_SIGNER_DER_CERT
+#ifdef CI_SIGNER_DER_CERT
     /* populate issuer with Signer DER */
-    if (wolfSSL_X509_d2i_ex(issuer, ca->derCert->buffer,
+    if (cI_X509_d2i_ex(issuer, ca->derCert->buffer,
             ca->derCert->length, cm->heap) == NULL)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 #else
     /* Create an empty certificate as CA doesn't have a certificate. */
-    *issuer = (WOLFSSL_X509 *)XMALLOC(sizeof(WOLFSSL_X509), 0,
+    *issuer = (CI_X509 *)XMALLOC(sizeof(CI_X509), 0,
         DYNAMIC_TYPE_OPENSSL);
     if (*issuer == NULL)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 
     InitX509((*issuer), 1, NULL);
 #endif
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
-void wolfSSL_X509_email_free(WOLF_STACK_OF(WOLFSSL_STRING) *sk)
+void cI_X509_email_free(WOLF_STACK_OF(CI_STRING) *sk)
 {
-    WOLFSSL_STACK *curr;
+    CI_STACK *curr;
 
     while (sk != NULL) {
         curr = sk;
@@ -13705,21 +13705,21 @@ void wolfSSL_X509_email_free(WOLF_STACK_OF(WOLFSSL_STRING) *sk)
     }
 }
 
-WOLF_STACK_OF(WOLFSSL_STRING) *wolfSSL_X509_get1_ocsp(WOLFSSL_X509 *x)
+WOLF_STACK_OF(CI_STRING) *cI_X509_get1_ocsp(CI_X509 *x)
 {
-    WOLFSSL_STACK* list = NULL;
+    CI_STACK* list = NULL;
     char*          url;
 
     if (x == NULL || x->authInfoSz == 0)
         return NULL;
 
-    list = (WOLFSSL_STACK*)XMALLOC(sizeof(WOLFSSL_STACK) + x->authInfoSz + 1,
+    list = (CI_STACK*)XMALLOC(sizeof(CI_STACK) + x->authInfoSz + 1,
                                    NULL, DYNAMIC_TYPE_OPENSSL);
     if (list == NULL)
         return NULL;
 
     url = (char*)list;
-    url += sizeof(WOLFSSL_STACK);
+    url += sizeof(CI_STACK);
     XMEMCPY(url, x->authInfo, x->authInfoSz);
     url[x->authInfoSz] = '\0';
 
@@ -13730,61 +13730,61 @@ WOLF_STACK_OF(WOLFSSL_STRING) *wolfSSL_X509_get1_ocsp(WOLFSSL_X509 *x)
     return list;
 }
 
-int wolfSSL_X509_check_issued(WOLFSSL_X509 *issuer, WOLFSSL_X509 *subject)
+int cI_X509_check_issued(CI_X509 *issuer, CI_X509 *subject)
 {
-    WOLFSSL_X509_NAME *issuerName = wolfSSL_X509_get_issuer_name(subject);
-    WOLFSSL_X509_NAME *subjectName = wolfSSL_X509_get_subject_name(issuer);
+    CI_X509_NAME *issuerName = cI_X509_get_issuer_name(subject);
+    CI_X509_NAME *subjectName = cI_X509_get_subject_name(issuer);
 
     if (issuerName == NULL || subjectName == NULL)
-        return WOLFSSL_X509_V_ERR_SUBJECT_ISSUER_MISMATCH;
+        return CI_X509_V_ERR_SUBJECT_ISSUER_MISMATCH;
 
     /* Literal matching of encoded names and key ids. */
     if (issuerName->sz != subjectName->sz ||
            XMEMCMP(issuerName->name, subjectName->name, subjectName->sz) != 0) {
-        return WOLFSSL_X509_V_ERR_SUBJECT_ISSUER_MISMATCH;
+        return CI_X509_V_ERR_SUBJECT_ISSUER_MISMATCH;
     }
 
     if (subject->authKeyId != NULL && issuer->subjKeyId != NULL) {
         if (subject->authKeyIdSz != issuer->subjKeyIdSz ||
                 XMEMCMP(subject->authKeyId, issuer->subjKeyId,
                         issuer->subjKeyIdSz) != 0) {
-            return WOLFSSL_X509_V_ERR_SUBJECT_ISSUER_MISMATCH;
+            return CI_X509_V_ERR_SUBJECT_ISSUER_MISMATCH;
         }
     }
 
-    return WOLFSSL_X509_V_OK;
+    return CI_X509_V_OK;
 }
 
-#endif /* WOLFSSL_NGINX || WOLFSSL_HAPROXY || OPENSSL_EXTRA || OPENSSL_ALL */
+#endif /* CI_NGINX || CI_HAPROXY || OPENSSL_EXTRA || OPENSSL_ALL */
 
-#if defined(OPENSSL_EXTRA) || defined(WOLFSSL_WPAS_SMALL) || \
+#if defined(OPENSSL_EXTRA) || defined(CI_WPAS_SMALL) || \
     defined(KEEP_PEER_CERT)
-WOLFSSL_X509* wolfSSL_X509_dup(WOLFSSL_X509 *x)
+CI_X509* cI_X509_dup(CI_X509 *x)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_dup");
+    CI_ENTER("cI_X509_dup");
 
     if (x == NULL) {
-        WOLFSSL_MSG("Error: NULL input");
+        CI_MSG("Error: NULL input");
         return NULL;
     }
 
     if (x->derCert == NULL) {
-        WOLFSSL_MSG("Error: NULL derCert parameter");
+        CI_MSG("Error: NULL derCert parameter");
         return NULL;
     }
 
-    return wolfSSL_X509_d2i_ex(NULL, x->derCert->buffer, x->derCert->length,
+    return cI_X509_d2i_ex(NULL, x->derCert->buffer, x->derCert->length,
         x->heap);
 }
-#endif /* OPENSSL_EXTRA || WOLFSSL_WPAS_SMALL */
+#endif /* OPENSSL_EXTRA || CI_WPAS_SMALL */
 
 #if defined(OPENSSL_EXTRA)
-int wolfSSL_X509_check_ca(WOLFSSL_X509 *x509)
+int cI_X509_check_ca(CI_X509 *x509)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_check_ca");
+    CI_ENTER("cI_X509_check_ca");
 
     if (x509 == NULL)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     if (x509->isCa)
         return 1;
     if (x509->extKeyUsageCrit)
@@ -13795,14 +13795,14 @@ int wolfSSL_X509_check_ca(WOLFSSL_X509 *x509)
 #endif /* OPENSSL_EXTRA */
 
 #if defined(OPENSSL_EXTRA) || defined(OPENSSL_EXTRA_X509_SMALL)
-long wolfSSL_X509_get_version(const WOLFSSL_X509 *x509)
+long cI_X509_get_version(const CI_X509 *x509)
 {
     int version = 0;
 
-    WOLFSSL_ENTER("wolfSSL_X509_get_version");
+    CI_ENTER("cI_X509_get_version");
 
     if (x509 == NULL){
-        WOLFSSL_MSG("invalid parameter");
+        CI_MSG("invalid parameter");
         return 0L;
     }
     version = x509->version;
@@ -13814,7 +13814,7 @@ long wolfSSL_X509_get_version(const WOLFSSL_X509 *x509)
 #endif /* OPENSSL_EXTRA || OPENSSL_EXTRA_X509_SMALL */
 
 #if defined(OPENSSL_EXTRA)
-int wolfSSL_X509_get_signature_nid(const WOLFSSL_X509 *x)
+int cI_X509_get_signature_nid(const CI_X509 *x)
 {
     if (x == NULL)
         return 0;
@@ -13824,15 +13824,15 @@ int wolfSSL_X509_get_signature_nid(const WOLFSSL_X509 *x)
 #endif  /* OPENSSL_EXTRA */
 
 #if defined(OPENSSL_EXTRA)
-WOLFSSL_STACK* wolfSSL_sk_X509_new(WOLF_SK_COMPARE_CB(WOLFSSL_X509, cb))
+CI_STACK* cI_sk_X509_new(WOLF_SK_COMPARE_CB(CI_X509, cb))
 {
     (void)cb;
-    return wolfSSL_sk_X509_new_null();
+    return cI_sk_X509_new_null();
 }
 
-WOLFSSL_STACK* wolfSSL_sk_X509_new_null(void)
+CI_STACK* cI_sk_X509_new_null(void)
 {
-    WOLFSSL_STACK* s = (WOLFSSL_STACK*)XMALLOC(sizeof(WOLFSSL_STACK), NULL,
+    CI_STACK* s = (CI_STACK*)XMALLOC(sizeof(CI_STACK), NULL,
             DYNAMIC_TYPE_OPENSSL);
     if (s != NULL) {
         XMEMSET(s, 0, sizeof(*s));
@@ -13845,11 +13845,11 @@ WOLFSSL_STACK* wolfSSL_sk_X509_new_null(void)
 
 #ifdef OPENSSL_ALL
 
-WOLFSSL_STACK* wolfSSL_sk_X509_OBJECT_new(void)
+CI_STACK* cI_sk_X509_OBJECT_new(void)
 {
-    WOLFSSL_STACK* s = (WOLFSSL_STACK*)XMALLOC(sizeof(WOLFSSL_STACK), NULL,
+    CI_STACK* s = (CI_STACK*)XMALLOC(sizeof(CI_STACK), NULL,
             DYNAMIC_TYPE_OPENSSL);
-    WOLFSSL_ENTER("wolfSSL_sk_X509_OBJECT_new");
+    CI_ENTER("cI_sk_X509_OBJECT_new");
     if (s != NULL) {
         XMEMSET(s, 0, sizeof(*s));
         s->type = STACK_TYPE_X509_OBJ;
@@ -13857,51 +13857,51 @@ WOLFSSL_STACK* wolfSSL_sk_X509_OBJECT_new(void)
     return s;
 }
 
-void wolfSSL_sk_X509_OBJECT_free(WOLFSSL_STACK* s)
+void cI_sk_X509_OBJECT_free(CI_STACK* s)
 {
-    WOLFSSL_ENTER("wolfSSL_sk_X509_OBJECT_free");
-    wolfSSL_sk_free(s);
+    CI_ENTER("cI_sk_X509_OBJECT_free");
+    cI_sk_free(s);
 }
 
-void wolfSSL_sk_X509_OBJECT_pop_free(WOLFSSL_STACK* s,
-        void (*f) (WOLFSSL_X509_OBJECT*))
+void cI_sk_X509_OBJECT_pop_free(CI_STACK* s,
+        void (*f) (CI_X509_OBJECT*))
 {
-    WOLFSSL_ENTER("wolfSSL_sk_X509_OBJECT_pop_free");
-    wolfSSL_sk_pop_free(s, (wolfSSL_sk_freefunc)f);
+    CI_ENTER("cI_sk_X509_OBJECT_pop_free");
+    cI_sk_pop_free(s, (cI_sk_freefunc)f);
 }
 
-int wolfSSL_sk_X509_OBJECT_push(WOLFSSL_STACK* sk, WOLFSSL_X509_OBJECT* obj)
+int cI_sk_X509_OBJECT_push(CI_STACK* sk, CI_X509_OBJECT* obj)
 {
-    WOLFSSL_ENTER("wolfSSL_sk_X509_OBJECT_push");
+    CI_ENTER("cI_sk_X509_OBJECT_push");
 
     if (sk == NULL || obj == NULL) {
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
 
-    return wolfSSL_sk_push(sk, obj);
+    return cI_sk_push(sk, obj);
 }
 
 #endif /* OPENSSL_ALL */
 
 #if defined(OPENSSL_EXTRA) || defined(OPENSSL_EXTRA_X509_SMALL)
-/* unlike wolfSSL_X509_NAME_dup this does not malloc a duplicate, only deep
+/* unlike cI_X509_NAME_dup this does not malloc a duplicate, only deep
  * copy. "to" is expected to be a fresh blank name, if not pointers could be
  * lost */
-int wolfSSL_X509_NAME_copy(WOLFSSL_X509_NAME* from, WOLFSSL_X509_NAME* to)
+int cI_X509_NAME_copy(CI_X509_NAME* from, CI_X509_NAME* to)
 {
     int i;
 
-    WOLFSSL_ENTER("wolfSSL_X509_NAME_copy");
+    CI_ENTER("cI_X509_NAME_copy");
 
     if (from == NULL || to == NULL) {
-        WOLFSSL_MSG("NULL parameter");
+        CI_MSG("NULL parameter");
         return BAD_FUNC_ARG;
     }
 
-#if defined(OPENSSL_ALL) || defined(WOLFSSL_NGINX) || defined(HAVE_LIGHTY)
+#if defined(OPENSSL_ALL) || defined(CI_NGINX) || defined(HAVE_LIGHTY)
     if (from->rawLen > 0) {
         if (from->rawLen > ASN_NAME_MAX) {
-            WOLFSSL_MSG("Bad raw size");
+            CI_MSG("Bad raw size");
             return BAD_FUNC_ARG;
         }
         XMEMCPY(to->raw, from->raw, from->rawLen);
@@ -13912,73 +13912,73 @@ int wolfSSL_X509_NAME_copy(WOLFSSL_X509_NAME* from, WOLFSSL_X509_NAME* to)
     if (from->dynamicName) {
         to->name = (char*)XMALLOC(from->sz, to->heap, DYNAMIC_TYPE_SUBJECT_CN);
         if (to->name == NULL)
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
         to->dynamicName = 1;
     }
     XMEMCPY(to->name, from->name, from->sz);
     to->sz = from->sz;
 
     for (i = 0; i < MAX_NAME_ENTRIES; i++) {
-        WOLFSSL_X509_NAME_ENTRY* ne = wolfSSL_X509_NAME_get_entry(from, i);
+        CI_X509_NAME_ENTRY* ne = cI_X509_NAME_get_entry(from, i);
         if (ne != NULL) {
-            if (wolfSSL_X509_NAME_add_entry(to, ne, i, 1) != WOLFSSL_SUCCESS) {
-                return WOLFSSL_FAILURE;
+            if (cI_X509_NAME_add_entry(to, ne, i, 1) != CI_SUCCESS) {
+                return CI_FAILURE;
             }
         }
     }
     to->entrySz = from->entrySz;
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 
 /* copies over information from "name" to the "cert" subject name
- * returns WOLFSSL_SUCCESS on success */
-int wolfSSL_X509_set_subject_name(WOLFSSL_X509 *cert, WOLFSSL_X509_NAME *name)
+ * returns CI_SUCCESS on success */
+int cI_X509_set_subject_name(CI_X509 *cert, CI_X509_NAME *name)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_set_subject_name");
+    CI_ENTER("cI_X509_set_subject_name");
     if (cert == NULL || name == NULL)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 
     FreeX509Name(&cert->subject);
     InitX509Name(&cert->subject, 0, cert->heap);
 
-    if (wolfSSL_X509_NAME_copy(name, &cert->subject) != WOLFSSL_SUCCESS) {
+    if (cI_X509_NAME_copy(name, &cert->subject) != CI_SUCCESS) {
         FreeX509Name(&cert->subject);
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
 
     cert->subject.x509 = cert;
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 
 /* copies over information from "name" to the "cert" issuer name
- * returns WOLFSSL_SUCCESS on success */
-int wolfSSL_X509_set_issuer_name(WOLFSSL_X509 *cert, WOLFSSL_X509_NAME *name)
+ * returns CI_SUCCESS on success */
+int cI_X509_set_issuer_name(CI_X509 *cert, CI_X509_NAME *name)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_set_issuer_name");
+    CI_ENTER("cI_X509_set_issuer_name");
     if (cert == NULL || name == NULL)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 
     FreeX509Name(&cert->issuer);
     InitX509Name(&cert->issuer, 0, cert->heap);
 
-    if (wolfSSL_X509_NAME_copy(name, &cert->issuer) != WOLFSSL_SUCCESS) {
+    if (cI_X509_NAME_copy(name, &cert->issuer) != CI_SUCCESS) {
         FreeX509Name(&cert->issuer);
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
 
     cert->issuer.x509 = cert;
     cert->issuerSet = 1;
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 
-int wolfSSL_X509_set_notAfter(WOLFSSL_X509* x509, const WOLFSSL_ASN1_TIME* t)
+int cI_X509_set_notAfter(CI_X509* x509, const CI_ASN1_TIME* t)
 {
     if (x509 == NULL || t == NULL) {
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
 
     x509->notAfter.type = t->type;
@@ -13986,13 +13986,13 @@ int wolfSSL_X509_set_notAfter(WOLFSSL_X509* x509, const WOLFSSL_ASN1_TIME* t)
 
     XMEMCPY(x509->notAfter.data, t->data, CTC_DATE_SIZE);
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
-int wolfSSL_X509_set_notBefore(WOLFSSL_X509* x509, const WOLFSSL_ASN1_TIME* t)
+int cI_X509_set_notBefore(CI_X509* x509, const CI_ASN1_TIME* t)
 {
     if (x509 == NULL || t == NULL) {
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
 
     x509->notBefore.type = t->type;
@@ -14000,263 +14000,263 @@ int wolfSSL_X509_set_notBefore(WOLFSSL_X509* x509, const WOLFSSL_ASN1_TIME* t)
 
     XMEMCPY(x509->notBefore.data, t->data, CTC_DATE_SIZE);
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
-int wolfSSL_X509_set1_notAfter(WOLFSSL_X509* x509, const WOLFSSL_ASN1_TIME *t)
+int cI_X509_set1_notAfter(CI_X509* x509, const CI_ASN1_TIME *t)
 {
-    return wolfSSL_X509_set_notAfter(x509, t);
+    return cI_X509_set_notAfter(x509, t);
 }
 
-int wolfSSL_X509_set1_notBefore(WOLFSSL_X509* x509, const WOLFSSL_ASN1_TIME *t)
+int cI_X509_set1_notBefore(CI_X509* x509, const CI_ASN1_TIME *t)
 {
-    return wolfSSL_X509_set_notBefore(x509, t);
+    return cI_X509_set_notBefore(x509, t);
 }
 
-int wolfSSL_X509_set_serialNumber(WOLFSSL_X509* x509, WOLFSSL_ASN1_INTEGER* s)
+int cI_X509_set_serialNumber(CI_X509* x509, CI_ASN1_INTEGER* s)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_set_serialNumber");
+    CI_ENTER("cI_X509_set_serialNumber");
     if (x509 == NULL || s == NULL || s->length >= EXTERNAL_SERIAL_SIZE)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 
-    /* WOLFSSL_ASN1_INTEGER has type | size | data
+    /* CI_ASN1_INTEGER has type | size | data
      * Sanity check that the data is actually in ASN format */
     if (s->length < 3 && s->data[0] != ASN_INTEGER &&
             s->data[1] != s->length - 2) {
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
     XMEMCPY(x509->serial, s->data + 2, s->length - 2);
     x509->serialSz = s->length - 2;
     x509->serial[s->length] = 0;
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 
-int wolfSSL_X509_set_pubkey(WOLFSSL_X509 *cert, WOLFSSL_EVP_PKEY *pkey)
+int cI_X509_set_pubkey(CI_X509 *cert, CI_EVP_PKEY *pkey)
 {
     byte* p = NULL;
     int derSz = 0;
-    WOLFSSL_ENTER("wolfSSL_X509_set_pubkey");
+    CI_ENTER("cI_X509_set_pubkey");
 
     if (cert == NULL || pkey == NULL)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 
     /* Regenerate since pkey->pkey.ptr may contain private key */
     switch (pkey->type) {
-#if (defined(WOLFSSL_KEY_GEN) || defined(OPENSSL_EXTRA)) && !defined(NO_RSA)
+#if (defined(CI_KEY_GEN) || defined(OPENSSL_EXTRA)) && !defined(NO_RSA)
     case EVP_PKEY_RSA:
         {
             RsaKey* rsa;
 
             if (pkey->rsa == NULL || pkey->rsa->internal == NULL)
-                return WOLFSSL_FAILURE;
+                return CI_FAILURE;
 
             rsa = (RsaKey*)pkey->rsa->internal;
             derSz = wc_RsaPublicKeyDerSize(rsa, 1);
             if (derSz <= 0)
-                return WOLFSSL_FAILURE;
+                return CI_FAILURE;
 
             p = (byte*)XMALLOC(derSz, cert->heap, DYNAMIC_TYPE_PUBLIC_KEY);
             if (p == NULL)
-                return WOLFSSL_FAILURE;
+                return CI_FAILURE;
 
             if ((derSz = wc_RsaKeyToPublicDer(rsa, p, (word32)derSz)) <= 0) {
                 XFREE(p, cert->heap, DYNAMIC_TYPE_PUBLIC_KEY);
-                return WOLFSSL_FAILURE;
+                return CI_FAILURE;
             }
             cert->pubKeyOID = RSAk;
         }
         break;
-#endif /* (WOLFSSL_KEY_GEN || OPENSSL_EXTRA) && !NO_RSA */
-#if !defined(HAVE_SELFTEST) && (defined(WOLFSSL_KEY_GEN) || \
-        defined(WOLFSSL_CERT_GEN)) && !defined(NO_DSA)
+#endif /* (CI_KEY_GEN || OPENSSL_EXTRA) && !NO_RSA */
+#if !defined(HAVE_SELFTEST) && (defined(CI_KEY_GEN) || \
+        defined(CI_CERT_GEN)) && !defined(NO_DSA)
     case EVP_PKEY_DSA:
         {
             DsaKey* dsa;
 
             if (pkey->dsa == NULL || pkey->dsa->internal == NULL)
-                return WOLFSSL_FAILURE;
+                return CI_FAILURE;
 
             dsa = (DsaKey*)pkey->dsa->internal;
             /* size of pub, priv, p, q, g + ASN.1 additional information */
             derSz = 5 * mp_unsigned_bin_size(&dsa->g) + MAX_ALGO_SZ;
             p = (byte*)XMALLOC(derSz, cert->heap, DYNAMIC_TYPE_PUBLIC_KEY);
             if (p == NULL)
-                return WOLFSSL_FAILURE;
+                return CI_FAILURE;
 
             if ((derSz = wc_DsaKeyToPublicDer(dsa, p, (word32)derSz)) <= 0) {
                 XFREE(p, cert->heap, DYNAMIC_TYPE_PUBLIC_KEY);
-                return WOLFSSL_FAILURE;
+                return CI_FAILURE;
             }
             cert->pubKeyOID = RSAk;
         }
         break;
-#endif /* !HAVE_SELFTEST && (WOLFSSL_KEY_GEN || WOLFSSL_CERT_GEN) && !NO_DSA */
+#endif /* !HAVE_SELFTEST && (CI_KEY_GEN || CI_CERT_GEN) && !NO_DSA */
 #ifdef HAVE_ECC
     case EVP_PKEY_EC:
         {
             ecc_key* ecc;
 
             if (pkey->ecc == NULL || pkey->ecc->internal == NULL)
-                return WOLFSSL_FAILURE;
+                return CI_FAILURE;
 
             ecc = (ecc_key*)pkey->ecc->internal;
             derSz = wc_EccPublicKeyDerSize(ecc, 1);
             if (derSz <= 0)
-                return WOLFSSL_FAILURE;
+                return CI_FAILURE;
 
             p = (byte*)XMALLOC(derSz, cert->heap, DYNAMIC_TYPE_PUBLIC_KEY);
             if (p == NULL)
-                return WOLFSSL_FAILURE;
+                return CI_FAILURE;
 
             if ((derSz = wc_EccPublicKeyToDer(ecc, p, (word32)derSz, 1)) <= 0) {
                 XFREE(p, cert->heap, DYNAMIC_TYPE_PUBLIC_KEY);
-                return WOLFSSL_FAILURE;
+                return CI_FAILURE;
             }
             cert->pubKeyOID = ECDSAk;
         }
         break;
 #endif
     default:
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
     cert->pubKey.buffer = p;
     cert->pubKey.length = (unsigned int)derSz;
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
-int wolfSSL_X509_set_version(WOLFSSL_X509* x509, long v)
+int cI_X509_set_version(CI_X509* x509, long v)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_set_version");
+    CI_ENTER("cI_X509_set_version");
     if ((x509 == NULL) || (v < 0) || (v >= INT_MAX)) {
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
     x509->version = (int) v + 1;
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
-#endif /* (OPENSSL_EXTRA || OPENSSL_EXTRA_X509_SMALL) && WOLFSSL_CERT_GEN */
+#endif /* (OPENSSL_EXTRA || OPENSSL_EXTRA_X509_SMALL) && CI_CERT_GEN */
 
 #if defined(OPENSSL_ALL) && \
-    defined(WOLFSSL_CERT_GEN) && defined(WOLFSSL_CERT_REQ)
+    defined(CI_CERT_GEN) && defined(CI_CERT_REQ)
 
-void wolfSSL_X509V3_set_ctx(WOLFSSL_X509V3_CTX* ctx, WOLFSSL_X509* issuer,
-        WOLFSSL_X509* subject, WOLFSSL_X509* req, WOLFSSL_X509_CRL* crl,
+void cI_X509V3_set_ctx(CI_X509V3_CTX* ctx, CI_X509* issuer,
+        CI_X509* subject, CI_X509* req, CI_X509_CRL* crl,
         int flag)
 {
-    int ret = WOLFSSL_SUCCESS;
-    WOLFSSL_ENTER("wolfSSL_X509V3_set_ctx");
+    int ret = CI_SUCCESS;
+    CI_ENTER("cI_X509V3_set_ctx");
     if (!ctx) {
-        ret = WOLFSSL_FAILURE;
-        WOLFSSL_MSG("wolfSSL_X509V3_set_ctx() called with null ctx.");
+        ret = CI_FAILURE;
+        CI_MSG("cI_X509V3_set_ctx() called with null ctx.");
     }
 
-    if (ret == WOLFSSL_SUCCESS && (ctx->x509 != NULL)) {
-        ret = WOLFSSL_FAILURE;
-        WOLFSSL_MSG("wolfSSL_X509V3_set_ctx() called "
+    if (ret == CI_SUCCESS && (ctx->x509 != NULL)) {
+        ret = CI_FAILURE;
+        CI_MSG("cI_X509V3_set_ctx() called "
                     "with ctx->x509 already allocated.");
     }
 
-    if (ret == WOLFSSL_SUCCESS) {
-        ctx->x509 = wolfSSL_X509_new_ex(
+    if (ret == CI_SUCCESS) {
+        ctx->x509 = cI_X509_new_ex(
             (issuer && issuer->heap) ? issuer->heap :
             (subject && subject->heap) ? subject->heap :
             (req && req->heap) ? req->heap :
             NULL);
         if (!ctx->x509) {
-            ret = WOLFSSL_FAILURE;
-            WOLFSSL_MSG("wolfSSL_X509_new_ex() failed "
-                        "in wolfSSL_X509V3_set_ctx().");
+            ret = CI_FAILURE;
+            CI_MSG("cI_X509_new_ex() failed "
+                        "in cI_X509V3_set_ctx().");
         }
     }
 
-    /* Set parameters in ctx as long as ret == WOLFSSL_SUCCESS */
-    if (ret == WOLFSSL_SUCCESS && issuer)
-        ret = wolfSSL_X509_set_issuer_name(ctx->x509,&issuer->issuer);
+    /* Set parameters in ctx as long as ret == CI_SUCCESS */
+    if (ret == CI_SUCCESS && issuer)
+        ret = cI_X509_set_issuer_name(ctx->x509,&issuer->issuer);
 
-    if (ret == WOLFSSL_SUCCESS && subject)
-        ret = wolfSSL_X509_set_subject_name(ctx->x509,&subject->subject);
+    if (ret == CI_SUCCESS && subject)
+        ret = cI_X509_set_subject_name(ctx->x509,&subject->subject);
 
-    if (ret == WOLFSSL_SUCCESS && req) {
-        WOLFSSL_MSG("req not implemented.");
+    if (ret == CI_SUCCESS && req) {
+        CI_MSG("req not implemented.");
     }
 
-    if (ret == WOLFSSL_SUCCESS && crl) {
-        WOLFSSL_MSG("crl not implemented.");
+    if (ret == CI_SUCCESS && crl) {
+        CI_MSG("crl not implemented.");
     }
 
-    if (ret == WOLFSSL_SUCCESS && flag) {
-        WOLFSSL_MSG("flag not implemented.");
+    if (ret == CI_SUCCESS && flag) {
+        CI_MSG("flag not implemented.");
     }
 
-    if (ret != WOLFSSL_SUCCESS) {
-        WOLFSSL_MSG("Error setting WOLFSSL_X509V3_CTX parameters.");
+    if (ret != CI_SUCCESS) {
+        CI_MSG("Error setting CI_X509V3_CTX parameters.");
     }
 }
 
 #ifndef NO_BIO
-int wolfSSL_i2d_X509_REQ(WOLFSSL_X509* req, unsigned char** out)
+int cI_i2d_X509_REQ(CI_X509* req, unsigned char** out)
 {
     int derSz = 0;
-    int ret = WOLFSSL_FAILURE;
-    WOLFSSL_BIO* bio = NULL;
-    WOLFSSL_ENTER("wolfSSL_i2d_X509_REQ");
+    int ret = CI_FAILURE;
+    CI_BIO* bio = NULL;
+    CI_ENTER("cI_i2d_X509_REQ");
 
     if (req == NULL || out == NULL) {
         return BAD_FUNC_ARG;
     }
 
-    if (!(bio = wolfSSL_BIO_new(wolfSSL_BIO_s_mem()))) {
-        return WOLFSSL_FAILURE;
+    if (!(bio = cI_BIO_new(cI_BIO_s_mem()))) {
+        return CI_FAILURE;
     }
 
-    if (wolfSSL_i2d_X509_REQ_bio(bio, req) != WOLFSSL_SUCCESS) {
-        WOLFSSL_MSG("wolfSSL_i2d_X509_REQ_bio error");
+    if (cI_i2d_X509_REQ_bio(bio, req) != CI_SUCCESS) {
+        CI_MSG("cI_i2d_X509_REQ_bio error");
         goto cleanup;
     }
 
-    derSz = wolfSSL_BIO_get_len(bio);
+    derSz = cI_BIO_get_len(bio);
 
     if (*out == NULL) {
         *out = (unsigned char*)XMALLOC(derSz, NULL, DYNAMIC_TYPE_OPENSSL);
         if (!*out) {
-            WOLFSSL_MSG("malloc error");
+            CI_MSG("malloc error");
             ret = MEMORY_E;
             goto cleanup;
         }
     }
 
-    if (wolfSSL_BIO_read(bio, *out, derSz) != derSz) {
-        WOLFSSL_MSG("wolfSSL_BIO_read error");
+    if (cI_BIO_read(bio, *out, derSz) != derSz) {
+        CI_MSG("cI_BIO_read error");
         goto cleanup;
     }
 
     ret = derSz;
 cleanup:
-    wolfSSL_BIO_free(bio);
+    cI_BIO_free(bio);
 
     return ret;
 }
 #endif /* !NO_BIO */
 
-WOLFSSL_X509* wolfSSL_X509_REQ_new(void)
+CI_X509* cI_X509_REQ_new(void)
 {
-    return wolfSSL_X509_new();
+    return cI_X509_new();
 }
 
-void wolfSSL_X509_REQ_free(WOLFSSL_X509* req)
+void cI_X509_REQ_free(CI_X509* req)
 {
-    wolfSSL_X509_free(req);
+    cI_X509_free(req);
 }
 
-int wolfSSL_X509_REQ_sign(WOLFSSL_X509 *req, WOLFSSL_EVP_PKEY *pkey,
-                          const WOLFSSL_EVP_MD *md)
+int cI_X509_REQ_sign(CI_X509 *req, CI_EVP_PKEY *pkey,
+                          const CI_EVP_MD *md)
 {
     int ret;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte* der = NULL;
 #else
     byte der[2048];
@@ -14264,108 +14264,108 @@ int wolfSSL_X509_REQ_sign(WOLFSSL_X509 *req, WOLFSSL_EVP_PKEY *pkey,
     int derSz = 2048;
 
     if (req == NULL || pkey == NULL || md == NULL) {
-        WOLFSSL_LEAVE("wolfSSL_X509_REQ_sign", BAD_FUNC_ARG);
-        return WOLFSSL_FAILURE;
+        CI_LEAVE("cI_X509_REQ_sign", BAD_FUNC_ARG);
+        return CI_FAILURE;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     der = (byte*)XMALLOC(derSz, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     if (der == NULL) {
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
 #endif
 
     /* Create a Cert that has the certificate request fields. */
-    req->sigOID = wolfSSL_sigTypeFromPKEY((WOLFSSL_EVP_MD*)md, pkey);
-    ret = wolfssl_x509_make_der(req, 1, der, &derSz, 0);
-    if (ret != WOLFSSL_SUCCESS) {
-#ifdef WOLFSSL_SMALL_STACK
+    req->sigOID = cI_sigTypeFromPKEY((CI_EVP_MD*)md, pkey);
+    ret = ci_x509_make_der(req, 1, der, &derSz, 0);
+    if (ret != CI_SUCCESS) {
+#ifdef CI_SMALL_STACK
         XFREE(der, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
-        WOLFSSL_MSG("Unable to make DER for X509");
-        WOLFSSL_LEAVE("wolfSSL_X509_REQ_sign", ret);
-        return WOLFSSL_FAILURE;
+        CI_MSG("Unable to make DER for X509");
+        CI_LEAVE("cI_X509_REQ_sign", ret);
+        return CI_FAILURE;
     }
 
-    if (wolfSSL_X509_resign_cert(req, 1, der, 2048, derSz,
-            (WOLFSSL_EVP_MD*)md, pkey) <= 0) {
-#ifdef WOLFSSL_SMALL_STACK
+    if (cI_X509_resign_cert(req, 1, der, 2048, derSz,
+            (CI_EVP_MD*)md, pkey) <= 0) {
+#ifdef CI_SMALL_STACK
         XFREE(der, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(der, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
-int wolfSSL_X509_REQ_sign_ctx(WOLFSSL_X509 *req,
-                              WOLFSSL_EVP_MD_CTX* md_ctx)
+int cI_X509_REQ_sign_ctx(CI_X509 *req,
+                              CI_EVP_MD_CTX* md_ctx)
 {
     if (md_ctx && md_ctx->pctx)
-        return wolfSSL_X509_REQ_sign(req, md_ctx->pctx->pkey,
-                wolfSSL_EVP_MD_CTX_md(md_ctx));
+        return cI_X509_REQ_sign(req, md_ctx->pctx->pkey,
+                cI_EVP_MD_CTX_md(md_ctx));
     else
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 }
 
-static int regenX509REQDerBuffer(WOLFSSL_X509* x509)
+static int regenX509REQDerBuffer(CI_X509* x509)
 {
     int derSz = X509_BUFFER_SZ;
-    int ret = WOLFSSL_FAILURE;
-#ifdef WOLFSSL_SMALL_STACK
+    int ret = CI_FAILURE;
+#ifdef CI_SMALL_STACK
     byte* der;
     der = (byte*)XMALLOC(derSz, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     if (!der) {
-        WOLFSSL_MSG("malloc failed");
-        return WOLFSSL_FAILURE;
+        CI_MSG("malloc failed");
+        return CI_FAILURE;
     }
 #else
     byte der[X509_BUFFER_SZ];
 #endif
 
-    if (wolfssl_x509_make_der(x509, 1, der, &derSz, 0) == WOLFSSL_SUCCESS) {
+    if (ci_x509_make_der(x509, 1, der, &derSz, 0) == CI_SUCCESS) {
         FreeDer(&x509->derCert);
         if (AllocDer(&x509->derCert, (word32)derSz, CERT_TYPE, x509->heap) == 0) {
             XMEMCPY(x509->derCert->buffer, der, derSz);
-            ret = WOLFSSL_SUCCESS;
+            ret = CI_SUCCESS;
         }
         else {
-            WOLFSSL_MSG("Failed to allocate DER buffer for X509");
+            CI_MSG("Failed to allocate DER buffer for X509");
         }
     }
     else {
-        WOLFSSL_MSG("Unable to make DER for X509 REQ");
+        CI_MSG("Unable to make DER for X509 REQ");
     }
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(der, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
     return ret;
 }
 
-int wolfSSL_X509_REQ_add_extensions(WOLFSSL_X509* req,
-        WOLF_STACK_OF(WOLFSSL_X509_EXTENSION)* ext_sk)
+int cI_X509_REQ_add_extensions(CI_X509* req,
+        WOLF_STACK_OF(CI_X509_EXTENSION)* ext_sk)
 {
-    WOLFSSL_X509_EXTENSION* ext = NULL;
+    CI_X509_EXTENSION* ext = NULL;
 
     if (!req || !ext_sk) {
-        WOLFSSL_MSG("Bad parameter");
-        return WOLFSSL_FAILURE;
+        CI_MSG("Bad parameter");
+        return CI_FAILURE;
     }
 
     /* It is not an error if the stack is empty. */
     ext = ext_sk->data.ext;
     if (ext == NULL) {
-        return WOLFSSL_SUCCESS;
+        return CI_SUCCESS;
     }
 
     while (ext_sk) {
         ext = ext_sk->data.ext;
 
-        if (wolfSSL_X509_add_ext(req, ext, -1) != WOLFSSL_SUCCESS) {
-            WOLFSSL_MSG("wolfSSL_X509_add_ext error");
-            return WOLFSSL_FAILURE;
+        if (cI_X509_add_ext(req, ext, -1) != CI_SUCCESS) {
+            CI_MSG("cI_X509_add_ext error");
+            return CI_FAILURE;
         }
 
         ext_sk = ext_sk->next;
@@ -14374,16 +14374,16 @@ int wolfSSL_X509_REQ_add_extensions(WOLFSSL_X509* req,
     return regenX509REQDerBuffer(req);
 }
 
-int wolfSSL_X509_REQ_add1_attr_by_txt(WOLFSSL_X509 *req,
+int cI_X509_REQ_add1_attr_by_txt(CI_X509 *req,
                               const char *attrname, int type,
                               const unsigned char *bytes, int len)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_REQ_add1_attr_by_txt");
+    CI_ENTER("cI_X509_REQ_add1_attr_by_txt");
 
 #ifdef HAVE_LIBEST
     if (!req || !attrname || !bytes || type != MBSTRING_ASC) {
-        WOLFSSL_MSG("Bad parameter");
-        return WOLFSSL_FAILURE;
+        CI_MSG("Bad parameter");
+        return CI_FAILURE;
     }
 
     if (len < 0) {
@@ -14404,58 +14404,58 @@ int wolfSSL_X509_REQ_add1_attr_by_txt(WOLFSSL_X509 *req,
         /* ecdsa-with-SHA384 */
     }
     else {
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
 
     /* return error if not built for libest */
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 #else
     (void)req;
     (void)attrname;
     (void)type;
     (void)bytes;
     (void)len;
-    return WOLFSSL_FAILURE;
+    return CI_FAILURE;
 #endif
 }
 
 
-static int wolfSSL_X509_ATTRIBUTE_set(WOLFSSL_X509_ATTRIBUTE* attr,
+static int cI_X509_ATTRIBUTE_set(CI_X509_ATTRIBUTE* attr,
         const char* data, int dataSz, int type, int nid)
 {
     if (attr) {
-        attr->value->value.asn1_string = wolfSSL_ASN1_STRING_new();
-        if (wolfSSL_ASN1_STRING_set(attr->value->value.asn1_string,
-                data, dataSz) != WOLFSSL_SUCCESS) {
-            wolfSSL_ASN1_STRING_free(attr->value->value.asn1_string);
-            WOLFSSL_MSG("wolfSSL_ASN1_STRING_set error");
-            return WOLFSSL_FAILURE;
+        attr->value->value.asn1_string = cI_ASN1_STRING_new();
+        if (cI_ASN1_STRING_set(attr->value->value.asn1_string,
+                data, dataSz) != CI_SUCCESS) {
+            cI_ASN1_STRING_free(attr->value->value.asn1_string);
+            CI_MSG("cI_ASN1_STRING_set error");
+            return CI_FAILURE;
         }
         attr->value->type = type;
         attr->object->nid = nid;
     }
     else {
-        WOLFSSL_MSG("wolfSSL_X509_ATTRIBUTE_new error");
-        return WOLFSSL_FAILURE;
+        CI_MSG("cI_X509_ATTRIBUTE_new error");
+        return CI_FAILURE;
     }
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 
-int wolfSSL_X509_REQ_add1_attr_by_NID(WOLFSSL_X509 *req,
+int cI_X509_REQ_add1_attr_by_NID(CI_X509 *req,
                                       int nid, int type,
                                       const unsigned char *bytes,
                                       int len)
 {
     int ret;
-    WOLFSSL_X509_ATTRIBUTE* attr;
+    CI_X509_ATTRIBUTE* attr;
 
-    WOLFSSL_ENTER("wolfSSL_X509_REQ_add1_attr_by_NID");
+    CI_ENTER("cI_X509_REQ_add1_attr_by_NID");
 
     if (!req || !bytes || type != MBSTRING_ASC) {
-        WOLFSSL_MSG("Bad parameter");
-        return WOLFSSL_FAILURE;
+        CI_MSG("Bad parameter");
+        return CI_FAILURE;
     }
 
     switch (nid) {
@@ -14467,18 +14467,18 @@ int wolfSSL_X509_REQ_add1_attr_by_NID(WOLFSSL_X509 *req,
             req->challengePw[len] = '\0';
         }
         else {
-            WOLFSSL_MSG("Challenge password too long");
-            WOLFSSL_ERROR_VERBOSE(BUFFER_E);
-            return WOLFSSL_FAILURE;
+            CI_MSG("Challenge password too long");
+            CI_ERROR_VERBOSE(BUFFER_E);
+            return CI_FAILURE;
         }
         break;
     case NID_serialNumber:
         if (len < 0)
             len = (int)XSTRLEN((char*)bytes);
         if (len + 1 > EXTERNAL_SERIAL_SIZE) {
-            WOLFSSL_MSG("SerialNumber too long");
-            WOLFSSL_ERROR_VERBOSE(BUFFER_E);
-            return WOLFSSL_FAILURE;
+            CI_MSG("SerialNumber too long");
+            CI_ERROR_VERBOSE(BUFFER_E);
+            return CI_FAILURE;
         }
         XMEMCPY(req->serial, bytes, len);
         req->serialSz = len;
@@ -14493,64 +14493,64 @@ int wolfSSL_X509_REQ_add1_attr_by_NID(WOLFSSL_X509 *req,
         break;
 
     default:
-        WOLFSSL_MSG("Unsupported attribute");
-        return WOLFSSL_FAILURE;
+        CI_MSG("Unsupported attribute");
+        return CI_FAILURE;
     }
 
-    attr = wolfSSL_X509_ATTRIBUTE_new();
-    ret = wolfSSL_X509_ATTRIBUTE_set(attr, (const char*)bytes, len,
+    attr = cI_X509_ATTRIBUTE_new();
+    ret = cI_X509_ATTRIBUTE_set(attr, (const char*)bytes, len,
             V_ASN1_PRINTABLESTRING, nid);
-    if (ret != WOLFSSL_SUCCESS) {
-        wolfSSL_X509_ATTRIBUTE_free(attr);
+    if (ret != CI_SUCCESS) {
+        cI_X509_ATTRIBUTE_free(attr);
     }
     else {
         if (req->reqAttributes == NULL) {
-            req->reqAttributes = wolfSSL_sk_new_node(req->heap);
+            req->reqAttributes = cI_sk_new_node(req->heap);
             if (req->reqAttributes != NULL) {
                 req->reqAttributes->type = STACK_TYPE_X509_REQ_ATTR;
             }
         }
-        ret = wolfSSL_sk_push(req->reqAttributes, attr);
-        if ((ret != WOLFSSL_SUCCESS) || (req->reqAttributes->type == STACK_TYPE_CIPHER)) {
+        ret = cI_sk_push(req->reqAttributes, attr);
+        if ((ret != CI_SUCCESS) || (req->reqAttributes->type == STACK_TYPE_CIPHER)) {
             /* CIPHER type makes a copy */
-            wolfSSL_X509_ATTRIBUTE_free(attr);
+            cI_X509_ATTRIBUTE_free(attr);
         }
     }
 
     return ret;
 }
 
-WOLFSSL_X509 *wolfSSL_X509_to_X509_REQ(WOLFSSL_X509 *x,
-        WOLFSSL_EVP_PKEY *pkey, const WOLFSSL_EVP_MD *md)
+CI_X509 *cI_X509_to_X509_REQ(CI_X509 *x,
+        CI_EVP_PKEY *pkey, const CI_EVP_MD *md)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_to_X509_REQ");
+    CI_ENTER("cI_X509_to_X509_REQ");
     (void)pkey;
     (void)md;
-    return wolfSSL_X509_dup(x);
+    return cI_X509_dup(x);
 }
 
-int wolfSSL_X509_REQ_set_subject_name(WOLFSSL_X509 *req,
-                                      WOLFSSL_X509_NAME *name)
+int cI_X509_REQ_set_subject_name(CI_X509 *req,
+                                      CI_X509_NAME *name)
 {
-    return wolfSSL_X509_set_subject_name(req, name);
+    return cI_X509_set_subject_name(req, name);
 }
 
-int wolfSSL_X509_REQ_set_pubkey(WOLFSSL_X509 *req, WOLFSSL_EVP_PKEY *pkey)
+int cI_X509_REQ_set_pubkey(CI_X509 *req, CI_EVP_PKEY *pkey)
 {
-    return wolfSSL_X509_set_pubkey(req, pkey);
+    return cI_X509_set_pubkey(req, pkey);
 }
-#endif /* OPENSSL_ALL && WOLFSSL_CERT_GEN && WOLFSSL_CERT_REQ */
+#endif /* OPENSSL_ALL && CI_CERT_GEN && CI_CERT_REQ */
 
 #if (defined(OPENSSL_ALL) || defined(OPENSSL_EXTRA)) && \
-    (defined(WOLFSSL_CERT_GEN) || defined(WOLFSSL_CERT_REQ))
+    (defined(CI_CERT_GEN) || defined(CI_CERT_REQ))
 
-WOLFSSL_ASN1_TYPE *wolfSSL_X509_ATTRIBUTE_get0_type(
-        WOLFSSL_X509_ATTRIBUTE *attr, int idx)
+CI_ASN1_TYPE *cI_X509_ATTRIBUTE_get0_type(
+        CI_X509_ATTRIBUTE *attr, int idx)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_ATTRIBUTE_get0_type");
+    CI_ENTER("cI_X509_ATTRIBUTE_get0_type");
 
     if (!attr || idx != 0) {
-        WOLFSSL_MSG("Bad parameter");
+        CI_MSG("Bad parameter");
         return NULL;
     }
 
@@ -14562,12 +14562,12 @@ WOLFSSL_ASN1_TYPE *wolfSSL_X509_ATTRIBUTE_get0_type(
  * @param req X509_REQ containing attribute
  * @return the number of attributes
  */
-int wolfSSL_X509_REQ_get_attr_count(const WOLFSSL_X509 *req)
+int cI_X509_REQ_get_attr_count(const CI_X509 *req)
 {
     if (req == NULL || req->reqAttributes == NULL)
         return 0;
 
-    return wolfSSL_sk_num(req->reqAttributes);
+    return cI_sk_num(req->reqAttributes);
 }
 
 
@@ -14575,40 +14575,40 @@ int wolfSSL_X509_REQ_get_attr_count(const WOLFSSL_X509 *req)
  * @param req X509_REQ containing attribute
  * @param loc NID of the attribute to return
  */
-WOLFSSL_X509_ATTRIBUTE *wolfSSL_X509_REQ_get_attr(
-        const WOLFSSL_X509 *req, int loc)
+CI_X509_ATTRIBUTE *cI_X509_REQ_get_attr(
+        const CI_X509 *req, int loc)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_REQ_get_attr");
+    CI_ENTER("cI_X509_REQ_get_attr");
 
     if (!req || req->reqAttributes == NULL) {
-        WOLFSSL_MSG("Bad parameter");
+        CI_MSG("Bad parameter");
         return NULL;
     }
 
-    return (WOLFSSL_X509_ATTRIBUTE*)wolfSSL_sk_value(req->reqAttributes, loc);
+    return (CI_X509_ATTRIBUTE*)cI_sk_value(req->reqAttributes, loc);
 }
 
 /* Return NID as the attr index */
-int wolfSSL_X509_REQ_get_attr_by_NID(const WOLFSSL_X509 *req,
+int cI_X509_REQ_get_attr_by_NID(const CI_X509 *req,
         int nid, int lastpos)
 {
-    WOLFSSL_STACK* sk;
+    CI_STACK* sk;
     int idx;
 
-    WOLFSSL_ENTER("wolfSSL_X509_REQ_get_attr_by_NID");
+    CI_ENTER("cI_X509_REQ_get_attr_by_NID");
 
     if (!req) {
-        WOLFSSL_MSG("Bad parameter");
-        return WOLFSSL_FATAL_ERROR;
+        CI_MSG("Bad parameter");
+        return CI_FATAL_ERROR;
     }
 
     /* search through stack for first matching nid */
     idx = lastpos + 1;
     do {
-        sk = wolfSSL_sk_get_node(req->reqAttributes, idx);
+        sk = cI_sk_get_node(req->reqAttributes, idx);
         if (sk != NULL) {
-            WOLFSSL_X509_ATTRIBUTE* attr;
-            attr = (WOLFSSL_X509_ATTRIBUTE*)sk->data.generic;
+            CI_X509_ATTRIBUTE* attr;
+            attr = (CI_X509_ATTRIBUTE*)sk->data.generic;
             if (nid == attr->object->nid) {
                 /* found a match */
                 break;
@@ -14619,47 +14619,47 @@ int wolfSSL_X509_REQ_get_attr_by_NID(const WOLFSSL_X509 *req,
 
     /* no matches found */
     if (sk == NULL) {
-        idx = WOLFSSL_FATAL_ERROR;
+        idx = CI_FATAL_ERROR;
     }
 
     return idx;
 }
 
-WOLFSSL_X509_ATTRIBUTE* wolfSSL_X509_ATTRIBUTE_new(void)
+CI_X509_ATTRIBUTE* cI_X509_ATTRIBUTE_new(void)
 {
-    WOLFSSL_X509_ATTRIBUTE* ret;
-    WOLFSSL_ENTER("wolfSSL_X509_ATTRIBUTE_new");
-    ret = (WOLFSSL_X509_ATTRIBUTE*)XMALLOC(sizeof(WOLFSSL_X509_ATTRIBUTE),
+    CI_X509_ATTRIBUTE* ret;
+    CI_ENTER("cI_X509_ATTRIBUTE_new");
+    ret = (CI_X509_ATTRIBUTE*)XMALLOC(sizeof(CI_X509_ATTRIBUTE),
             NULL, DYNAMIC_TYPE_OPENSSL);
     if (!ret) {
-        WOLFSSL_MSG("malloc error");
+        CI_MSG("malloc error");
         return NULL;
     }
-    XMEMSET(ret, 0, sizeof(WOLFSSL_X509_ATTRIBUTE));
-    ret->object = wolfSSL_ASN1_OBJECT_new();
-    ret->value = wolfSSL_ASN1_TYPE_new();
-    /* Don't allocate ret->set since WOLFSSL_ASN1_TYPE
+    XMEMSET(ret, 0, sizeof(CI_X509_ATTRIBUTE));
+    ret->object = cI_ASN1_OBJECT_new();
+    ret->value = cI_ASN1_TYPE_new();
+    /* Don't allocate ret->set since CI_ASN1_TYPE
      * is not supported as a stack type */
     if (!ret->object || !ret->value) {
-        WOLFSSL_MSG("wolfSSL_ASN1_OBJECT_new or wolfSSL_ASN1_TYPE_new error");
-        wolfSSL_X509_ATTRIBUTE_free(ret);
+        CI_MSG("cI_ASN1_OBJECT_new or cI_ASN1_TYPE_new error");
+        cI_X509_ATTRIBUTE_free(ret);
         return NULL;
     }
     return ret;
 }
 
-void wolfSSL_X509_ATTRIBUTE_free(WOLFSSL_X509_ATTRIBUTE* attr)
+void cI_X509_ATTRIBUTE_free(CI_X509_ATTRIBUTE* attr)
 {
-    WOLFSSL_ENTER("wolfSSL_X509_ATTRIBUTE_free");
+    CI_ENTER("cI_X509_ATTRIBUTE_free");
     if (attr) {
         if (attr->object) {
-            wolfSSL_ASN1_OBJECT_free(attr->object);
+            cI_ASN1_OBJECT_free(attr->object);
         }
         if (attr->value) {
-            wolfSSL_ASN1_TYPE_free(attr->value);
+            cI_ASN1_TYPE_free(attr->value);
         }
         if (attr->set) {
-            wolfSSL_sk_pop_free(attr->set, NULL);
+            cI_sk_pop_free(attr->set, NULL);
         }
         XFREE(attr, NULL, DYNAMIC_TYPE_OPENSSL);
     }
@@ -14670,4 +14670,4 @@ void wolfSSL_X509_ATTRIBUTE_free(WOLFSSL_X509_ATTRIBUTE* attr)
 
 #endif /* !WOLFCRYPT_ONLY */
 
-#endif /* WOLFSSL_X509_INCLUDED */
+#endif /* CI_X509_INCLUDED */

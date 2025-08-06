@@ -5,4 +5,4 @@
 EXTRA_DIST += \
     IDE/ECLIPSE/RTTHREAD/README.md \
     IDE/ECLIPSE/RTTHREAD/user_settings.h \
-    IDE/ECLIPSE/RTTHREAD/wolfssl_test.c
+    IDE/ECLIPSE/RTTHREAD/ci_test.c

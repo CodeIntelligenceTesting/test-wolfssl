@@ -4,8 +4,8 @@
 
 EXTRA_DIST+= IDE/WIN10/README.txt
 EXTRA_DIST+= IDE/WIN10/test.vcxproj
-EXTRA_DIST+= IDE/WIN10/wolfssl-fips.sln
-EXTRA_DIST+= IDE/WIN10/wolfssl-fips.vcxproj
+EXTRA_DIST+= IDE/WIN10/ci-fips.sln
+EXTRA_DIST+= IDE/WIN10/ci-fips.vcxproj
 EXTRA_DIST+= IDE/WIN10/user_settings.h
 EXTRA_DIST+= IDE/WIN10/resource.h
-EXTRA_DIST+= IDE/WIN10/wolfssl-fips.rc
+EXTRA_DIST+= IDE/WIN10/ci-fips.rc

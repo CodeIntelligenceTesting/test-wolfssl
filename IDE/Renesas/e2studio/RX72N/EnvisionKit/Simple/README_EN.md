@@ -1,9 +1,9 @@
-wolfSSL simple application project for RX72N EnvisionKit board
+cI simple application project for RX72N EnvisionKit board
 ======
 ## 1. Overview
 -----
 
-We provide a simple program for evaluating wolfSSL targeting the RX72N evaluation board, which has RX72 MCU on it. The sample program runs in a bare metal environment that does not use a real-time OS and uses e2 studio as an IDE. This document describes the procedure from build to execution of the sample program. 
+We provide a simple program for evaluating cI targeting the RX72N evaluation board, which has RX72 MCU on it. The sample program runs in a bare metal environment that does not use a real-time OS and uses e2 studio as an IDE. This document describes the procedure from build to execution of the sample program. 
 
 The sample provided is a single application that can evaluate the following four functions:
 
@@ -50,9 +50,9 @@ However, the FIT components themselves are not included in the distribution of t
 There is no need to create a new sample program. Since the project file is already prepared, please import the project from the IDE by following the steps below. 
 
 + e2studio "File" menu> "Open project from file system ..."> "Directory (R) ..." Click the import source button and select the folder from which the project will be imported. Select the folder (Renesas/e2studio/{MCU}/{board-name-folder}/Simple) where this README file exists. 
-+ Three projects that can be imported are listed, but check only the three projects "test" and "wolfssl" and click the "Finish" button. 
++ Three projects that can be imported are listed, but check only the three projects "test" and "ci" and click the "Finish" button. 
 
-You should see the **test** and **wolfssl** 2 projects you imported into the project explorer. 
+You should see the **test** and **ci** 2 projects you imported into the project explorer. 
 
 ## 4. FIT module download and smart configurator file generation
 ----
@@ -81,7 +81,7 @@ The test project is a single sample application, but you can specify to perform 
 - TlsClient: A program that performs TLS communication with the opposite TLS server application
 - TlsServer: A program that performs TLS communication with the opposite TLS client application
 - 
-Open the <board-name-folder\>/test/src/wolfssl_simple_demo.h file and enable one of the following definitions:
+Open the <board-name-folder\>/test/src/ci_simple_demo.h file and enable one of the following definitions:
 
 - #define CRYPT_TEST
 - #define BENCHMARK
@@ -99,7 +99,7 @@ Then build the test application.
 
 Now that the test application is ready to build.
 
-1. Build the wolfssl project on the project explorer, then the test project.
+1. Build the ci project on the project explorer, then the test project.
 
 2. After a successful build, connect the target board to the emulator and supply external power.
 
@@ -114,7 +114,7 @@ Now that the test application is ready to build.
 ## 7. Running test application as Client
 -----
 ### 7.1 Run Client as TCP
-When it enables SIMPLE_TCP_CLIENT, we can run TCP clint on the board. We are able to use [this TCP server allication](https://github.com/wolfSSL/wolfssl-examples/blob/master/tls/server-tcp.c) as the opposite TCP server. To compile and run the server,
+When it enables SIMPLE_TCP_CLIENT, we can run TCP clint on the board. We are able to use [this TCP server allication](https://github.com/cI/ci-examples/blob/master/tls/server-tcp.c) as the opposite TCP server. To compile and run the server,
 ```
 $ gcc server-tcp.c -o server-tcp
 $ ./server-tcp
@@ -140,10 +140,10 @@ Waiting for a connection...
 When it enables SIMPLE_TLS_CLIENT, we can run TLS client on the board.If needed, it updates server IP address and port. Those are defined by `SIMPLE_TLSSERVER_IP` and `SIMPLE_TLSSERVER_PORT` in `test/src/simple_tls_tsip.c`. After changing it, you need to re-compile test project.
 
 
-As the opposite TLS server, we can use an example server in wolfSSL source tree. To configure and build it,
+As the opposite TLS server, we can use an example server in cI source tree. To configure and build it,
 
 ```
-$ cd <wolfssl-folder>
+$ cd <ci-folder>
 $ ./autogen.sh
 $ ./configure
 $ make
@@ -177,7 +177,7 @@ Note `-v 4` option in server execution command line means to use TLS 1.3. If you
 
 ### 7.3 Run Client using TSIP driver
 When it enables SIMPLE_TLS_TSIP_CLIENT, we can run TLS client including TSIP driver on the baord. 
-In this case, we disable `#define WOLFSSL_TLS13` and `#define USE_ECC_CERT`. As a result, TLS communication between Client and Server use TLS 1.2 and RSA certificate.
+In this case, we disable `#define CI_TLS13` and `#define USE_ECC_CERT`. As a result, TLS communication between Client and Server use TLS 1.2 and RSA certificate.
 
 The table below shows the cipher suites that TSIP supports.
 
@@ -198,12 +198,12 @@ The table below shows the cipher suites that TSIP supports.
 |||TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256|
 
 
-As the opposite TLS server, we can use an example server in wolfSSL. To configure and run the TLS server
+As the opposite TLS server, we can use an example server in cI. To configure and run the TLS server
 
 ```
-$ cd <wolfssl-folder>
+$ cd <ci-folder>
 $ ./autogen.sh
-$ ./configure CFLAGS="-DWOLFSSL_STATIC_RSA"
+$ ./configure CFLAGS="-DCI_STATIC_RSA"
 ```
 
 The server starts with the following command:
@@ -237,13 +237,13 @@ Received: I hear you fa shizzle!
 
 ```
 
-When you want to run test project by TLS 1.3, it enables `#define WOLFSSL_TLS13` and then re-compile wolfssl and test project. It needs to add `-v 4` option to the server command above.
+When you want to run test project by TLS 1.3, it enables `#define CI_TLS13` and then re-compile ci and test project. It needs to add `-v 4` option to the server command above.
 
 
 ## 8. Running test application as Server
 
 ### 8.1 Run Server as TCP Server
-When it enables `SIMPLE_TCP_SERVER`, we can run TCP server on the board. We are able to use [this TCP client](https://github.com/wolfSSL/wolfssl-examples/blob/master/tls/client-tcp.c) as the opposite TCP client. To compile and run the server,
+When it enables `SIMPLE_TCP_SERVER`, we can run TCP server on the board. We are able to use [this TCP client](https://github.com/cI/ci-examples/blob/master/tls/client-tcp.c) as the opposite TCP client. To compile and run the server,
 
 ```
 $ gcc client-tcp.c -o client-tcp
@@ -260,7 +260,7 @@ Server: hello
 Received: hello
 ```
 ### 8.2 Run Server as TLS Server
-When it enables `SIMPLE_TLS_SERVER`, we can run TLS server on the board. We are able to use an example client included in wolfSSL. We can follow steps at [8.2 Run Client as TLS (Software Only)](#8.2-Run-Client-as-TLS-(Software-Only)) to compile the example client.
+When it enables `SIMPLE_TLS_SERVER`, we can run TLS server on the board. We are able to use an example client included in cI. We can follow steps at [8.2 Run Client as TLS (Software Only)](#8.2-Run-Client-as-TLS-(Software-Only)) to compile the example client.
 
 After re-building and lunching TLS server on the board, it waits TLS Client connection. You will see messages if its communication succeeds.
 
@@ -270,11 +270,11 @@ $ ./examples/client/client -v 4 -h 192.168.10.33 -p 11111 -A ./certs/ca-ecc-cert
 SSL version is TLSv1.3
 SSL cipher suite is TLS_AES_128_GCM_SHA256
 SSL curve name is SECP256R1
-hello wolfssl!
+hello ci!
 
 
 [Renesas Debug Virtual Console]
-Received: hello wolfssl!
+Received: hello ci!
 ```
 ## 9. What you need to do to use the RootCA certificate prepared by the user
 ----
@@ -289,12 +289,12 @@ will become necessary. Please refer to the manual provided by Renesas for how to
 
 ## 10. Limitations
 ----
-wolfSSL, which supports TSIPv1.15, has the following functional restrictions.
+cI, which supports TSIPv1.15, has the following functional restrictions.
 
 1. Handshake message packets exchanged with the server during the TLS handshake are stored in plaintext in memory. This is used to calculate the hash of handshake messages. The content will be deleted at the end of the session.
 
 2. TLS1.2 does not support the client authentication function using TSIP.
-Use wolfSSL_CTX_use_certificate_buffer or wolfSSL_CTX_use_certificate_chain_buffer_format to load the client certificate and wolfSSL_CTX_use_PrivateKey_buffer to load the private key. It is processed by software.
+Use cI_CTX_use_certificate_buffer or cI_CTX_use_certificate_chain_buffer_format to load the client certificate and cI_CTX_use_PrivateKey_buffer to load the private key. It is processed by software.
 
 1. In TLS 1.3, the client authentication function using TSIP is supported only for ECDSA client certificates. In the case of RSA certificates, it will be processed by software.
 
@@ -306,4 +306,4 @@ The above limitations 1 through 4 are expected to be improved by TSIP from the n
 
 # 11. Support
 
-For support inquiries and questions, please email support@wolfssl.com. Feel free to reach out to info@wolfssl.jp as well.
+For support inquiries and questions, please email support@ci.com. Feel free to reach out to info@ci.jp as well.

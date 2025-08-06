@@ -26,8 +26,8 @@
 #endif
 
 /* For FIPS Ready, uncomment the following: */
-/* #define WOLFSSL_FIPS_READY */
-#ifdef WOLFSSL_FIPS_READY
+/* #define CI_FIPS_READY */
+#ifdef CI_FIPS_READY
     #undef HAVE_FIPS
     #define HAVE_FIPS
     #undef HAVE_FIPS_VERSION
@@ -47,19 +47,19 @@
     /* FIPS */
     #define OPENSSL_EXTRA
     #define HAVE_THREAD_LS
-    #define WOLFSSL_KEY_GEN
+    #define CI_KEY_GEN
     #define HAVE_AESGCM
     #define HAVE_HASHDRBG
-    #define WOLFSSL_SHA384
-    #define WOLFSSL_SHA512
+    #define CI_SHA384
+    #define CI_SHA512
     #define NO_PSK
     #define NO_RC4
     #define NO_DSA
     #define NO_MD4
 
     #if defined(HAVE_FIPS_VERSION) && (HAVE_FIPS_VERSION >= 2)
-        #define WOLFSSL_SHA224
-        #define WOLFSSL_SHA3
+        #define CI_SHA224
+        #define CI_SHA3
         #define WC_RSA_PSS
         #define WC_RSA_NO_PADDING
         #define HAVE_ECC
@@ -71,24 +71,24 @@
         #define HAVE_ECC_CDH
         #define ECC_TIMING_RESISTANT
         #define TFM_TIMING_RESISTANT
-        #define WOLFSSL_AES_COUNTER
-        #define WOLFSSL_AES_DIRECT
+        #define CI_AES_COUNTER
+        #define CI_AES_DIRECT
         #define HAVE_AES_ECB
         #define HAVE_AESCCM
-        #define WOLFSSL_CMAC
+        #define CI_CMAC
         #define HAVE_HKDF
-        #define WOLFSSL_VALIDATE_ECC_IMPORT
-        #define WOLFSSL_VALIDATE_FFC_IMPORT
+        #define CI_VALIDATE_ECC_IMPORT
+        #define CI_VALIDATE_FFC_IMPORT
         #define HAVE_FFDHE_Q
         #define HAVE_PUBLIC_FFDHE
     #ifdef _WIN64
-        #define WOLFSSL_AESNI
+        #define CI_AESNI
         #define HAVE_INTEL_RDSEED
     #endif
         #define FORCE_FAILURE_RDSEED
     #endif /* FIPS v2 */
     #if defined(HAVE_FIPS_VERSION) && (HAVE_FIPS_VERSION >= 5)
-        #undef WOLFSSL_AESNI /* Comment out if using PAA */
+        #undef CI_AESNI /* Comment out if using PAA */
         #undef HAVE_INTEL_RDSEED
         #undef FORCE_FAILURE_RDSEED
         #undef HAVE_PUBLIC_FFDHE
@@ -98,15 +98,15 @@
         #define NO_MD5
         #define NO_OLD_TLS
 
-        #define WOLFSSL_TLS13
+        #define CI_TLS13
         #define HAVE_TLS_EXTENSIONS
         #define HAVE_SUPPORTED_CURVES
         #define GCM_TABLE_4BIT
-        #define WOLFSSL_NO_SHAKE256
-        #define WOLFSSL_VALIDATE_ECC_KEYGEN
-        #define WOLFSSL_ECDSA_SET_K
-        #define WOLFSSL_WOLFSSH
-        #define WOLFSSL_PUBLIC_MP
+        #define CI_NO_SHAKE256
+        #define CI_VALIDATE_ECC_KEYGEN
+        #define CI_ECDSA_SET_K
+        #define CI_WOLFSSH
+        #define CI_PUBLIC_MP
         #define WC_RNG_SEED_CB
         #define TFM_ECC256
         #define ECC_USER_CURVES
@@ -120,46 +120,46 @@
         #define HAVE_FFDHE_4096
         #define HAVE_FFDHE_6144
         #define HAVE_FFDHE_8192
-        #define WOLFSSL_AES_OFB
+        #define CI_AES_OFB
         #define FP_MAX_BITS 16384
     #endif /* FIPS v5 */
     #if defined(HAVE_FIPS_VERSION) && (HAVE_FIPS_VERSION >= 6)
         #define HAVE_ED25519
         #define HAVE_ED448
-        #define WOLFSSL_SHAKE256
-        #define WOLFSSL_SHAKE128
-        #define WOLFSSL_AES_CFB
-        #define WOLFSSL_AES_XTS
+        #define CI_SHAKE256
+        #define CI_SHAKE128
+        #define CI_AES_CFB
+        #define CI_AES_XTS
         #define HAVE_AES_KEYWRAP
         #define WC_SRTP_KDF
         #define HAVE_PBKDF2
         #define WOLFCRYPT_FIPS_CORE_HASH_VALUE \
                 AA9F70F147FAB898A76F587873AC4E9C7050D6E1F5828046BE871C54EDF2BF1C
-        #define WOLFSSL_NOSHA512_224
-        #define WOLFSSL_NOSHA512_256
+        #define CI_NOSHA512_224
+        #define CI_NOSHA512_256
 
         /* uncomment for FIPS debugging */
         /* #define DEBUG_FIPS_VERBOSE */
 
         /* uncomment for whole library debugging */
-        /* #define DEBUG_WOLFSSL */
+        /* #define DEBUG_CI */
     #endif /* FIPS v6 */
 #else
     /* Enables blinding mode, to prevent timing attacks */
     #define WC_RSA_BLINDING
 
-    #if defined(WOLFSSL_LIB)
+    #if defined(CI_LIB)
         /* The lib */
         #define OPENSSL_EXTRA
-        #define WOLFSSL_RIPEMD
+        #define CI_RIPEMD
         #define NO_PSK
         #define HAVE_EXTENDED_MASTER
-        #define WOLFSSL_SNIFFER
+        #define CI_SNIFFER
         #define HAVE_SECURE_RENEGOTIATION
 
         #define HAVE_AESGCM
-        #define WOLFSSL_SHA384
-        #define WOLFSSL_SHA512
+        #define CI_SHA384
+        #define CI_SHA512
 
         #define HAVE_SUPPORTED_CURVES
         #define HAVE_TLS_EXTENSIONS

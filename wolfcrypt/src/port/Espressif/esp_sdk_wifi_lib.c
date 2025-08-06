@@ -1,15 +1,15 @@
 /* esp_sdk_wifi_lib.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,11 +24,11 @@
 #endif
 
 /* Reminder: user_settings.h is needed and included from settings.h
- * Be sure to define WOLFSSL_USER_SETTINGS, typically in CMakeLists.txt */
-#include <wolfssl/wolfcrypt/settings.h>
+ * Be sure to define CI_USER_SETTINGS, typically in CMakeLists.txt */
+#include <ci/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_ESPIDF) /* Entire file is only for Espressif EDP-IDF */
-#if defined(USE_WOLFSSL_ESP_SDK_WIFI)
+#if defined(CI_ESPIDF) /* Entire file is only for Espressif EDP-IDF */
+#if defined(USE_CI_ESP_SDK_WIFI)
 
 /* Espressif */
 #include "sdkconfig.h" /* programmatically generated from sdkconfig */
@@ -37,9 +37,9 @@
 #include <esp_wifi.h>
 
 
-/* wolfSSL */
-#include <wolfssl/wolfcrypt/types.h>
-#include <wolfssl/wolfcrypt/port/Espressif/esp-sdk-lib.h>
+/* cI */
+#include <ci/wolfcrypt/types.h>
+#include <ci/wolfcrypt/port/Espressif/esp-sdk-lib.h>
 
 #define ESP_SDK_WIFI_LIB_VERSION 1
 
@@ -464,5 +464,5 @@ esp_err_t wc_wifi_show_ip(void)
 #endif
 
 
-#endif /* USE_WOLFSSL_ESP_SDK_WIFI */
-#endif /* WOLFSSL_ESPIDF */
+#endif /* USE_CI_ESP_SDK_WIFI */
+#endif /* CI_ESPIDF */

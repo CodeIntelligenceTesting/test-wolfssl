@@ -1,16 +1,16 @@
-/* wolfSSL_conf.h (example of generated wolfSSL.I-CUBE-wolfSSL_conf.h using
+/* cI_conf.h (example of generated cI.I-CUBE-cI_conf.h using
  * default_conf.ftl and STM32CubeIDE or STM32CubeMX tool)
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,11 +24,11 @@
  * Generated automatically using `default_conf.ftl` template
  *
  * Included automatically when USE_HAL_DRIVER is defined
- * (and not WOLFSSL_USER_SETTINGS or HAVE_CONFIG_H).
+ * (and not CI_USER_SETTINGS or HAVE_CONFIG_H).
  */
 
-#ifndef __WOLFSSL_I_CUBE_WOLFSSL_CONF_H__
-#define __WOLFSSL_I_CUBE_WOLFSSL_CONF_H__
+#ifndef __CI_I_CUBE_CI_CONF_H__
+#define __CI_I_CUBE_CI_CONF_H__
 
 #ifdef __cplusplus
 extern "C" {
@@ -133,93 +133,93 @@ extern "C" {
 #define NO_TLS_UART_TEST
 
 #if defined(STM32WB55xx)
-    #define WOLFSSL_STM32WB
-    #define WOLFSSL_STM32_PKA
+    #define CI_STM32WB
+    #define CI_STM32_PKA
     #undef  NO_STM32_CRYPTO
     #define HAL_CONSOLE_UART huart1
 #elif defined(STM32WL55xx)
-    #define WOLFSSL_STM32WL
-    #define WOLFSSL_STM32_PKA
+    #define CI_STM32WL
+    #define CI_STM32_PKA
     #undef  NO_STM32_CRYPTO
     #define HAL_CONSOLE_UART huart2
 #elif defined(STM32F407xx)
-    #define WOLFSSL_STM32F4
+    #define CI_STM32F4
     #define HAL_CONSOLE_UART huart2
 #elif defined(STM32F437xx)
-    #define WOLFSSL_STM32F4
+    #define CI_STM32F4
     #undef  NO_STM32_HASH
     #undef  NO_STM32_CRYPTO
     #define STM32_HAL_V2
     #define HAL_CONSOLE_UART huart4
 #elif defined(STM32F777xx)
-    #define WOLFSSL_STM32F7
+    #define CI_STM32F7
     #undef  NO_STM32_HASH
     #undef  NO_STM32_CRYPTO
     #define STM32_HAL_V2
     #define HAL_CONSOLE_UART huart2
 #elif defined(STM32F756xx)
-    #define WOLFSSL_STM32F7
+    #define CI_STM32F7
     #undef  NO_STM32_HASH
     #undef  NO_STM32_CRYPTO
     #define STM32_HAL_V2
     #define HAL_CONSOLE_UART huart3
 #elif defined(STM32H753xx)
-    #define WOLFSSL_STM32H7
+    #define CI_STM32H7
     #undef  NO_STM32_HASH
     #undef  NO_STM32_CRYPTO
     #define HAL_CONSOLE_UART huart3
 #elif defined(STM32H723xx)
-    #define WOLFSSL_STM32H7
+    #define CI_STM32H7
     #define HAL_CONSOLE_UART huart3
 #elif defined(STM32L4A6xx)
-    #define WOLFSSL_STM32L4
+    #define CI_STM32L4
     #undef  NO_STM32_HASH
     #undef  NO_STM32_CRYPTO
     #define HAL_CONSOLE_UART hlpuart1
 #elif defined(STM32L475xx)
-    #define WOLFSSL_STM32L4
+    #define CI_STM32L4
     #define HAL_CONSOLE_UART huart1
 #elif defined(STM32L562xx)
-    #define WOLFSSL_STM32L5
-    #define WOLFSSL_STM32_PKA
+    #define CI_STM32L5
+    #define CI_STM32_PKA
     #undef  NO_STM32_HASH
     #undef  NO_STM32_CRYPTO
     #define HAL_CONSOLE_UART huart1
 #elif defined(STM32L552xx)
-    #define WOLFSSL_STM32L5
+    #define CI_STM32L5
     #undef  NO_STM32_HASH
     #define HAL_CONSOLE_UART hlpuart1
 #elif defined(STM32F207xx)
-    #define WOLFSSL_STM32F2
+    #define CI_STM32F2
     #define HAL_CONSOLE_UART huart3
 #elif defined(STM32F217xx)
-    #define WOLFSSL_STM32F2
+    #define CI_STM32F2
     #define HAL_CONSOLE_UART huart2
 #elif defined(STM32F107xC)
-    #define WOLFSSL_STM32F1
+    #define CI_STM32F1
     #define HAL_CONSOLE_UART huart4
     #define NO_STM32_RNG
 #elif defined(STM32F401xE)
-    #define WOLFSSL_STM32F4
+    #define CI_STM32F4
     #define HAL_CONSOLE_UART huart2
     #define NO_STM32_RNG
-    #define WOLFSSL_GENSEED_FORTEST /* no HW RNG is available use test seed */
+    #define CI_GENSEED_FORTEST /* no HW RNG is available use test seed */
 #elif defined(STM32G071xx)
-    #define WOLFSSL_STM32G0
+    #define CI_STM32G0
     #define HAL_CONSOLE_UART huart2
     #define NO_STM32_RNG
-    #define WOLFSSL_GENSEED_FORTEST /* no HW RNG is available use test seed */
+    #define CI_GENSEED_FORTEST /* no HW RNG is available use test seed */
 #elif defined(STM32U575xx) || defined(STM32U585xx)
     #define HAL_CONSOLE_UART huart1
-    #define WOLFSSL_STM32U5
+    #define CI_STM32U5
     #define STM32_HAL_V2
     #ifdef STM32U585xx
         #undef  NO_STM32_HASH
         #undef  NO_STM32_CRYPTO
-        #define WOLFSSL_STM32_PKA
+        #define CI_STM32_PKA
     #endif
 #elif defined(STM32H563xx)
-    #define WOLFSSL_STM32H5
+    #define CI_STM32H5
     #define HAL_CONSOLE_UART huart3
     #define STM32_HAL_V2
     #undef  NO_STM32_HASH
@@ -228,10 +228,10 @@ extern "C" {
     #warning Please define a hardware platform!
     /* This means there is not a pre-defined platform for your board/CPU */
     /* You need to define a CPU type, HW crypto and debug UART */
-    /* CPU Type: WOLFSSL_STM32F1, WOLFSSL_STM32F2, WOLFSSL_STM32F4,
-        WOLFSSL_STM32F7, WOLFSSL_STM32H7, WOLFSSL_STM32L4, WOLFSSL_STM32L5,
-        WOLFSSL_STM32G0, WOLFSSL_STM32WB and WOLFSSL_STM32U5 */
-    #define WOLFSSL_STM32F4
+    /* CPU Type: CI_STM32F1, CI_STM32F2, CI_STM32F4,
+        CI_STM32F7, CI_STM32H7, CI_STM32L4, CI_STM32L5,
+        CI_STM32G0, CI_STM32WB and CI_STM32U5 */
+    #define CI_STM32F4
 
     /* Debug UART used for printf */
     /* The UART interface number varies for each board/CPU */
@@ -239,12 +239,12 @@ extern "C" {
     #define HAL_CONSOLE_UART huart4
 
     /* Hardware Crypto - uncomment as available on hardware */
-    //#define WOLFSSL_STM32_PKA
+    //#define CI_STM32_PKA
     //#define NO_STM32_RNG
     //#undef  NO_STM32_HASH
     //#undef  NO_STM32_CRYPTO
     /* if no HW RNG is available use test seed */
-    //#define WOLFSSL_GENSEED_FORTEST
+    //#define CI_GENSEED_FORTEST
     //#define STM32_HAL_V2
 #endif
 
@@ -252,12 +252,12 @@ extern "C" {
 /* Platform */
 /* ------------------------------------------------------------------------- */
 #define SIZEOF_LONG_LONG 8
-#define WOLFSSL_GENERAL_ALIGNMENT 4
-#define WOLFSSL_STM32_CUBEMX
-#define WOLFSSL_SMALL_STACK
-#define WOLFSSL_USER_IO
-#define WOLFSSL_NO_SOCK
-#define WOLFSSL_IGNORE_FILE_WARN
+#define CI_GENERAL_ALIGNMENT 4
+#define CI_STM32_CUBEMX
+#define CI_SMALL_STACK
+#define CI_USER_IO
+#define CI_NO_SOCK
+#define CI_IGNORE_FILE_WARN
 
 /* ------------------------------------------------------------------------- */
 /* Operating System */
@@ -292,38 +292,38 @@ extern "C" {
     #define USE_INTEGER_HEAP_MATH
 #elif defined(WOLF_CONF_MATH) && (WOLF_CONF_MATH >= 3)
     /* single precision only */
-    #define WOLFSSL_SP
+    #define CI_SP
     #if WOLF_CONF_MATH != 7
-        #define WOLFSSL_SP_SMALL      /* use smaller version of code */
+        #define CI_SP_SMALL      /* use smaller version of code */
     #endif
     #if defined(WOLF_CONF_RSA) && WOLF_CONF_RSA == 1
-        #define WOLFSSL_HAVE_SP_RSA
+        #define CI_HAVE_SP_RSA
     #endif
     #if defined(WOLF_CONF_DH) && WOLF_CONF_DH == 1
-        #define WOLFSSL_HAVE_SP_DH
+        #define CI_HAVE_SP_DH
     #endif
     #if defined(WOLF_CONF_ECC) && WOLF_CONF_ECC == 1
-        #define WOLFSSL_HAVE_SP_ECC
+        #define CI_HAVE_SP_ECC
     #endif
     #if WOLF_CONF_MATH == 6 || WOLF_CONF_MATH == 7
-        #define WOLFSSL_SP_MATH_ALL /* use sp_int.c multi precision math */
+        #define CI_SP_MATH_ALL /* use sp_int.c multi precision math */
     #else
-        #define WOLFSSL_SP_MATH    /* disable non-standard curves / key sizes */
+        #define CI_SP_MATH    /* disable non-standard curves / key sizes */
     #endif
     #define SP_WORD_SIZE 32
 
     /* Enable to put all math on stack (no heap) */
-    //#define WOLFSSL_SP_NO_MALLOC
+    //#define CI_SP_NO_MALLOC
 
     #if WOLF_CONF_MATH == 4 || WOLF_CONF_MATH == 5
-        #define WOLFSSL_SP_ASM /* required if using the ASM versions */
+        #define CI_SP_ASM /* required if using the ASM versions */
         #if WOLF_CONF_MATH == 4
             /* ARM Cortex-M3+ */
-            #define WOLFSSL_SP_ARM_CORTEX_M_ASM
+            #define CI_SP_ARM_CORTEX_M_ASM
         #endif
         #if WOLF_CONF_MATH == 5
             /* Generic ARM Thumb (Cortex-M0) Assembly */
-            #define WOLFSSL_SP_ARM_THUMB_ASM
+            #define CI_SP_ARM_THUMB_ASM
         #endif
     #endif
 #endif
@@ -338,11 +338,11 @@ extern "C" {
 #define HAVE_EXTENDED_MASTER
 
 #if defined(WOLF_CONF_TLS13) && WOLF_CONF_TLS13 == 1
-    #define WOLFSSL_TLS13
+    #define CI_TLS13
     #define HAVE_HKDF
 #endif
 #if defined(WOLF_CONF_DTLS) && WOLF_CONF_DTLS == 1
-    #define WOLFSSL_DTLS
+    #define CI_DTLS
 #endif
 #if defined(WOLF_CONF_PSK) && WOLF_CONF_PSK == 0
     #define NO_PSK
@@ -354,7 +354,7 @@ extern "C" {
     #define KEEP_PEER_CERT
 #endif
 #if defined(WOLF_CONF_BASE64_ENCODE) && WOLF_CONF_BASE64_ENCODE == 1
-    #define WOLFSSL_BASE64_ENCODE
+    #define CI_BASE64_ENCODE
 #endif
 #if defined(WOLF_CONF_OPENSSL_EXTRA) && WOLF_CONF_OPENSSL_EXTRA >= 1
     #define OPENSSL_EXTRA
@@ -402,7 +402,7 @@ extern "C" {
     #define WC_RSA_BLINDING
 
     /* RSA PSS Support (required for TLS v1.3) */
-    #ifdef WOLFSSL_TLS13
+    #ifdef CI_TLS13
         #define WC_RSA_PSS
     #endif
 #else
@@ -488,10 +488,10 @@ extern "C" {
 #endif
 
 /* Other possible AES modes */
-//#define WOLFSSL_AES_COUNTER
+//#define CI_AES_COUNTER
 //#define HAVE_AESCCM
-//#define WOLFSSL_AES_XTS
-//#define WOLFSSL_AES_DIRECT
+//#define CI_AES_XTS
+//#define CI_AES_DIRECT
 //#define HAVE_AES_ECB
 //#define HAVE_AES_KEYWRAP
 //#define AES_MAX_KEY_SIZE 256
@@ -537,36 +537,36 @@ extern "C" {
     /* not unrolled - ~2k smaller and ~25% slower */
     //#define USE_SLOW_SHA256
 
-    //#define WOLFSSL_SHAKE256
+    //#define CI_SHAKE256
 
     /* Sha2-224 */
     #if defined(WOLF_CONF_SHA2_224) && WOLF_CONF_SHA2_224 == 1
-        #define WOLFSSL_SHA224
+        #define CI_SHA224
     #endif
 #else
     #define NO_SHA256
 #endif
 
 /* Sha2-512 */
-#undef WOLFSSL_SHA512
+#undef CI_SHA512
 #if defined(WOLF_CONF_SHA2_512) && WOLF_CONF_SHA2_512 == 1
     /* over twice as small, but 50% slower */
     //#define USE_SLOW_SHA512
 
-    #define WOLFSSL_SHA512
+    #define CI_SHA512
     #define HAVE_SHA512 /* freeRTOS settings.h requires this */
 #endif
 
 /* Sha2-384 */
-#undef WOLFSSL_SHA384
+#undef CI_SHA384
 #if defined(WOLF_CONF_SHA2_384) && WOLF_CONF_SHA2_384 == 1
-    #define WOLFSSL_SHA384
+    #define CI_SHA384
 #endif
 
 /* Sha3 */
-#undef WOLFSSL_SHA3
+#undef CI_SHA3
 #if defined(WOLF_CONF_SHA3) && WOLF_CONF_SHA3 == 1
-    #define WOLFSSL_SHA3
+    #define CI_SHA3
 #endif
 
 /* MD5 */
@@ -588,17 +588,17 @@ extern "C" {
 /* Debugging */
 /* ------------------------------------------------------------------------- */
 #if defined(WOLF_CONF_DEBUG) && WOLF_CONF_DEBUG == 1
-    #define DEBUG_WOLFSSL
+    #define DEBUG_CI
 
     /* Use this to measure / print heap usage */
     #if 0
-        #define USE_WOLFSSL_MEMORY
-        #define WOLFSSL_TRACK_MEMORY
-        #define WOLFSSL_DEBUG_MEMORY
-        #define WOLFSSL_DEBUG_MEMORY_PRINT
+        #define USE_CI_MEMORY
+        #define CI_TRACK_MEMORY
+        #define CI_DEBUG_MEMORY
+        #define CI_DEBUG_MEMORY_PRINT
     #endif
 #else
-    //#define NO_WOLFSSL_MEMORY
+    //#define NO_CI_MEMORY
     //#define NO_ERROR_STRINGS
 #endif
 
@@ -608,7 +608,7 @@ extern "C" {
 
 /* Override Current Time */
 /* Allows custom "custom_time()" function to be used for benchmark */
-#define WOLFSSL_USER_CURRTIME
+#define CI_USER_CURRTIME
 
 /* ------------------------------------------------------------------------- */
 /* RNG */
@@ -626,13 +626,13 @@ extern "C" {
 /* Disable Features */
 /* ------------------------------------------------------------------------- */
 #if defined(WOLF_CONF_TLS12) && WOLF_CONF_TLS12 == 0
-    #define WOLFSSL_NO_TLS12
+    #define CI_NO_TLS12
 #endif
 #if defined(WOLF_CONF_WOLFCRYPT_ONLY) && WOLF_CONF_WOLFCRYPT_ONLY == 1
     #define WOLFCRYPT_ONLY
 #endif
-//#define NO_WOLFSSL_SERVER
-//#define NO_WOLFSSL_CLIENT
+//#define NO_CI_SERVER
+//#define NO_CI_CLIENT
 
 #if defined(WOLF_CONF_TEST) && WOLF_CONF_TEST == 0
     #define NO_CRYPT_TEST
@@ -644,7 +644,7 @@ extern "C" {
 #define NO_MAIN_DRIVER
 #define NO_DEV_RANDOM
 #define NO_OLD_TLS
-#define WOLFSSL_NO_CLIENT_AUTH /* disable client auth for Ed25519/Ed448 */
+#define CI_NO_CLIENT_AUTH /* disable client auth for Ed25519/Ed448 */
 
 #define NO_DSA
 #define NO_RC4
@@ -668,4 +668,4 @@ extern "C" {
 }
 #endif
 
-#endif /* __WOLFSSL_I_CUBE_WOLFSSL_CONF_H__ */
+#endif /* __CI_I_CUBE_CI_CONF_H__ */

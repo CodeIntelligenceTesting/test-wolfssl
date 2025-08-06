@@ -252,7 +252,7 @@ char *_sys_command_string (char *cmd, int len)
 
 void _sys_exit (int return_code) 
 {
-#ifdef WOLFSSL_MDK_SHELL
+#ifdef CI_MDK_SHELL
     return ;
 #else
     /* Endless loop. */

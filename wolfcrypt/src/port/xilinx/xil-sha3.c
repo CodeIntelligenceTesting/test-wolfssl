@@ -1,15 +1,15 @@
 /* xil-sha3.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,16 +24,16 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 
-#if defined(WOLFSSL_SHA3) && defined(WOLFSSL_XILINX_CRYPT)
+#if defined(CI_SHA3) && defined(CI_XILINX_CRYPT)
 
-#include <wolfssl/wolfcrypt/sha3.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/sha3.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
 
-#if defined(WOLFSSL_XILINX_CRYPT_VERSAL)
+#if defined(CI_XILINX_CRYPT_VERSAL)
 
 #include <xsecure_shaclient.h>
 
@@ -53,7 +53,7 @@ int wc_InitSha3_384(wc_Sha3* sha, void* heap, int devId)
     }
 
     if (wc_InitXsecure(&(sha->xSec))) {
-        WOLFSSL_MSG("Can't initialize Xsecure");
+        CI_MSG("Can't initialize Xsecure");
         return BAD_STATE_E;
     }
 
@@ -74,7 +74,7 @@ int wc_Sha3_384_Update(wc_Sha3* sha, const byte* data, word32 len)
     if (sha == NULL ||  (data == NULL && len > 0)) {
         return BAD_FUNC_ARG;
     }
-    WOLFSSL_XIL_DCACHE_FLUSH_RANGE((UINTPTR)data, len);
+    CI_XIL_DCACHE_FLUSH_RANGE((UINTPTR)data, len);
     XSecure_Sha3Update(&(sha->xSec.cinst), XIL_CAST_U64(data), len);
 
     return 0;
@@ -91,7 +91,7 @@ int wc_Sha3_384_Final(wc_Sha3* sha, byte* out)
     if (sha == NULL || out == NULL) {
         return BAD_FUNC_ARG;
     }
-    WOLFSSL_XIL_DCACHE_FLUSH_RANGE((UINTPTR)out, WC_SHA3_384_DIGEST_SIZE);
+    CI_XIL_DCACHE_FLUSH_RANGE((UINTPTR)out, WC_SHA3_384_DIGEST_SIZE);
     XSecure_Sha3Finish(&(sha->xSec.cinst), XIL_CAST_U64(out));
 
     return wc_InitSha3_384(sha, NULL, INVALID_DEVID);
@@ -110,8 +110,8 @@ void wc_Sha3_384_Free(wc_Sha3* sha)
 
 #else /* non-versal */
 
-#if !defined(WOLFSSL_NOSHA3_224) || !defined(WOLFSSL_NOSHA3_256) \
-    || !defined(WOLFSSL_NOSHA3_512)
+#if !defined(CI_NOSHA3_224) || !defined(CI_NOSHA3_256) \
+    || !defined(CI_NOSHA3_512)
     #error sizes of SHA3 other than 384 are not supported
 #endif
 
@@ -133,14 +133,14 @@ int wc_InitSha3_384(wc_Sha3* sha, void* heap, int devId)
     }
 
     if ((con = XCsuDma_LookupConfig(0)) == NULL) {
-        WOLFSSL_MSG("Unable to look up configure for SHA3");
+        CI_MSG("Unable to look up configure for SHA3");
         return BAD_STATE_E;
     }
 
     /* XST_SUCCESS is success macro from Xilinx header */
     if (XCsuDma_CfgInitialize(&(sha->dma), con, con->BaseAddress) !=
             XST_SUCCESS) {
-        WOLFSSL_MSG("Unable to initialize CsuDma");
+        CI_MSG("Unable to initialize CsuDma");
         return BAD_STATE_E;
     }
 
@@ -202,16 +202,16 @@ void wc_Sha3_384_Free(wc_Sha3* sha)
  */
 int wc_Sha3_384_GetHash(wc_Sha3* sha, byte* out)
 {
-#ifdef WOLFSSL_XILINX_CRYPTO_OLD
+#ifdef CI_XILINX_CRYPTO_OLD
     wc_Sha3 s;
 #endif
 
     if (sha == NULL || out == NULL) {
         return BAD_FUNC_ARG;
     }
-#ifdef WOLFSSL_XILINX_CRYPTO_OLD
+#ifdef CI_XILINX_CRYPTO_OLD
         if (wc_Sha3_384_Copy(sha, &s) != 0) {
-            WOLFSSL_MSG("Unable to copy SHA3 structure");
+            CI_MSG("Unable to copy SHA3 structure");
             return MEMORY_E;
         }
 
@@ -234,11 +234,11 @@ int wc_Sha3_384_Copy(wc_Sha3* src, wc_Sha3* dst)
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_XILINX_CRYPTO_OLD
+#ifdef CI_XILINX_CRYPTO_OLD
     XMEMCPY((byte*)dst, (byte*)src, sizeof(wc_Sha3));
     return 0;
 #else
-    WOLFSSL_MSG("Copy of SHA3 struct not supported with this build");
+    CI_MSG("Copy of SHA3 struct not supported with this build");
     return -1;
 #endif
 }

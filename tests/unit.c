@@ -1,15 +1,15 @@
 /* unit.c API unit tests driver
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -26,12 +26,12 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/types.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/types.h>
 
 #include <stdio.h>
 #include <tests/unit.h>
-#include <wolfssl/wolfcrypt/fips_test.h>
+#include <ci/wolfcrypt/fips_test.h>
 
 
 int allTesting = 1;
@@ -68,19 +68,19 @@ int unit_test(int argc, char** argv)
 
     (void)argc;
     (void)argv;
-#ifdef WOLFSSL_FORCE_MALLOC_FAIL_TEST
+#ifdef CI_FORCE_MALLOC_FAIL_TEST
     if (argc > 1) {
         int memFailCount = atoi(argv[1]);
         fprintf(stderr, "\n--- SET RNG MALLOC FAIL AT %d---\n", memFailCount);
-        wolfSSL_SetMemFailCount(memFailCount);
+        cI_SetMemFailCount(memFailCount);
     }
 #endif
 
     printf("starting unit tests...\n");
     fflush(stdout);
 
-#if defined(DEBUG_WOLFSSL) && !defined(HAVE_VALGRIND)
-    wolfSSL_Debugging_ON();
+#if defined(DEBUG_CI) && !defined(HAVE_VALGRIND)
+    cI_Debugging_ON();
 #endif
 
 #ifdef WC_RNG_SEED_CB
@@ -91,7 +91,7 @@ int unit_test(int argc, char** argv)
         err_sys("Whitewood netRandom global config failed");
 #endif /* HAVE_WNR */
 
-#ifndef WOLFSSL_TIRTOS
+#ifndef CI_TIRTOS
     ChangeToWolfRoot();
 #endif
 
@@ -115,12 +115,12 @@ int unit_test(int argc, char** argv)
     if (wc_RunCast_fips(FIPS_CAST_HMAC_SHA2_256) != 0) {
         err_sys("HMAC-SHA2-256 CAST failed");
     }
-#ifdef WOLFSSL_SHA512
+#ifdef CI_SHA512
     if (wc_RunCast_fips(FIPS_CAST_HMAC_SHA2_512) != 0) {
         err_sys("HMAC-SHA2-512 CAST failed");
     }
 #endif
-#ifdef WOLFSSL_SHA3
+#ifdef CI_SHA3
     if (wc_RunCast_fips(FIPS_CAST_HMAC_SHA3_256) != 0) {
         err_sys("HMAC-SHA3-256 CAST failed");
     }
@@ -155,7 +155,7 @@ int unit_test(int argc, char** argv)
         err_sys("DH Primitive Z CAST failed");
     }
 #endif
-#ifdef WOLFSSL_HAVE_PRF
+#ifdef CI_HAVE_PRF
     if (wc_RunCast_fips(FIPS_CAST_KDF_TLS12) != 0) {
         err_sys("KDF TLSv1.2 CAST failed");
     }
@@ -165,7 +165,7 @@ int unit_test(int argc, char** argv)
         err_sys("KDF TLSv1.3 CAST failed");
     }
 #endif
-#ifdef WOLFSSL_WOLFSSH
+#ifdef CI_WOLFSSH
     if (wc_RunCast_fips(FIPS_CAST_KDF_SSH) != 0) {
         err_sys("KDF SSHv2.0 CAST failed");
     }
@@ -215,7 +215,7 @@ int unit_test(int argc, char** argv)
         argv++;
     }
 
-#ifdef WOLFSSL_ALLOW_SKIP_UNIT_TESTS
+#ifdef CI_ALLOW_SKIP_UNIT_TESTS
     if (argc == 1)
 #endif
     {
@@ -234,14 +234,14 @@ int unit_test(int argc, char** argv)
             goto exit;
         }
 
-    #ifdef WOLFSSL_W64_WRAPPER
+    #ifdef CI_W64_WRAPPER
         if ((ret = w64wrapper_test()) != 0) {
             fprintf(stderr, "w64wrapper test failed with %d\n", ret);
             goto exit;
         }
-    #endif /* WOLFSSL_W64_WRAPPER */
+    #endif /* CI_W64_WRAPPER */
 
-    #ifdef WOLFSSL_QUIC
+    #ifdef CI_QUIC
         if ((ret = QuicTest()) != 0) {
             printf("quic test failed with %d\n", ret);
             goto exit;
@@ -251,8 +251,8 @@ int unit_test(int argc, char** argv)
         SrpTest();
     }
 
-#ifndef NO_WOLFSSL_CIPHER_SUITE_TEST
-#if !defined(NO_WOLFSSL_CLIENT) && !defined(NO_WOLFSSL_SERVER)
+#ifndef NO_CI_CIPHER_SUITE_TEST
+#if !defined(NO_CI_CLIENT) && !defined(NO_CI_SERVER)
 #ifndef SINGLE_THREADED
     if ((ret = SuiteTest(argc, argv)) != 0) {
         fprintf(stderr, "suite test failed with %d\n", ret);
@@ -260,7 +260,7 @@ int unit_test(int argc, char** argv)
     }
 #endif
 #endif
-#endif /* NO_WOLFSSL_CIPHER_SUITE_TEST */
+#endif /* NO_CI_CIPHER_SUITE_TEST */
 
 exit:
 #ifdef HAVE_WNR

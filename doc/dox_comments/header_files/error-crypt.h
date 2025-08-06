@@ -8,11 +8,11 @@
 
     \param error error code for which to get the string
     \param buffer buffer in which to store the error string. Buffer should be
-    at least WOLFSSL_MAX_ERROR_SZ (80 bytes) long
+    at least CI_MAX_ERROR_SZ (80 bytes) long
 
     _Example_
     \code
-    char errorMsg[WOLFSSL_MAX_ERROR_SZ];
+    char errorMsg[CI_MAX_ERROR_SZ];
     int err = wc_some_function();
 
     if( err != 0) { // error occurred

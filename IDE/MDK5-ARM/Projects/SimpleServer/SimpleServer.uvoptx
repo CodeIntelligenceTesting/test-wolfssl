@@ -278,8 +278,8 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>.\wolfssl-link.sct</PathWithFileName>
-      <FilenameWithoutPath>wolfssl-link.sct</FilenameWithoutPath>
+      <PathWithFileName>.\ci-link.sct</PathWithFileName>
+      <FilenameWithoutPath>ci-link.sct</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
     </File>
@@ -362,7 +362,7 @@
   </Group>
 
   <Group>
-    <GroupName>::wolfSSL</GroupName>
+    <GroupName>::cI</GroupName>
     <tvExp>1</tvExp>
     <tvExpOptDlg>0</tvExpOptDlg>
     <cbSel>0</cbSel>

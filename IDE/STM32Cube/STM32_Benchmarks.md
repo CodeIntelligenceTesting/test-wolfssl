@@ -26,7 +26,7 @@ RTOS: FreeRTOS
 
 ```
 ------------------------------------------------------------------------------
- wolfSSL version 4.4.1
+ cI version 4.4.1
 ------------------------------------------------------------------------------
 wolfCrypt Benchmark (block bytes 1024, min 1.0 sec each)
 RNG                875 KB took 1.019 seconds,  858.685 KB/s
@@ -71,16 +71,16 @@ SCB_EnableDCache();
 Build options for ARM ASM:
 
 ```c
-#define WOLFSSL_ARMASM
-#define WOLFSSL_ARMASM_INLINE
-#define WOLFSSL_ARMASM_NO_HW_CRYPTO
-#define WOLFSSL_ARMASM_NO_NEON
-#define WOLFSSL_ARM_ARCH 7
+#define CI_ARMASM
+#define CI_ARMASM_INLINE
+#define CI_ARMASM_NO_HW_CRYPTO
+#define CI_ARMASM_NO_NEON
+#define CI_ARM_ARCH 7
 ```
 
 ```
 ------------------------------------------------------------------------------
- wolfSSL version 5.6.6
+ cI version 5.6.6
 ------------------------------------------------------------------------------
 wolfCrypt Benchmark (block bytes 1024, min 1.0 sec each)
 RNG                          6 MiB took 1.000 seconds,    6.079 MiB/s
@@ -138,7 +138,7 @@ Benchmark Test: Return code 0
 
 ```
 ------------------------------------------------------------------------------
- wolfSSL version 4.4.1
+ cI version 4.4.1
 ------------------------------------------------------------------------------
 wolfCrypt Benchmark (block bytes 1024, min 1.0 sec each)
 RNG                  1 MB took 1.015 seconds,    1.010 MB/s
@@ -186,7 +186,7 @@ RTOS: FreeRTOS
 
 ```
 ------------------------------------------------------------------------------
- wolfSSL version 4.4.1
+ cI version 4.4.1
 ------------------------------------------------------------------------------
 wolfCrypt Benchmark (block bytes 1024, min 1.0 sec each)
 RNG                375 KB took 1.008 seconds,  372.024 KB/s
@@ -219,7 +219,7 @@ Benchmark Test: Return code 0
 
 ```
 ------------------------------------------------------------------------------
- wolfSSL version 4.4.1
+ cI version 4.4.1
 ------------------------------------------------------------------------------
 wolfCrypt Benchmark (block bytes 1024, min 1.0 sec each)
 RNG                375 KB took 1.008 seconds,  372.024 KB/s
@@ -256,7 +256,7 @@ Benchmark Test: Return code 0
 
 ```
 ------------------------------------------------------------------------------
- wolfSSL version 4.4.1
+ cI version 4.4.1
 ------------------------------------------------------------------------------
 wolfCrypt Benchmark (block bytes 1024, min 1.0 sec each)
 RNG                375 KB took 1.004 seconds,  373.506 KB/s
@@ -304,7 +304,7 @@ RTOS: Bare-Metal
 
 ```
 ------------------------------------------------------------------------------
- wolfSSL version 5.6.4
+ cI version 5.6.4
 ------------------------------------------------------------------------------
 wolfCrypt Benchmark (block bytes 1024, min 1.0 sec each)
 RNG                        200 KiB took 1.012 seconds,  197.628 KiB/s
@@ -326,7 +326,7 @@ Benchmark Test: Return code 0
 
 ```
 ------------------------------------------------------------------------------
- wolfSSL version 5.6.4
+ cI version 5.6.4
 ------------------------------------------------------------------------------
 wolfCrypt Benchmark (block bytes 1024, min 1.0 sec each)
 RNG                        200 KiB took 1.000 seconds,  200.000 KiB/s
@@ -348,7 +348,7 @@ Benchmark Test: Return code 0
 
 ```
 ------------------------------------------------------------------------------
- wolfSSL version 5.6.4
+ cI version 5.6.4
 ------------------------------------------------------------------------------
 wolfCrypt Benchmark (block bytes 1024, min 1.0 sec each)
 RNG                        200 KiB took 1.015 seconds,  197.044 KiB/s
@@ -383,7 +383,7 @@ RTOS: FreeRTOS
 
 ```
 ------------------------------------------------------------------------------
- wolfSSL version 4.4.1
+ cI version 4.4.1
 ------------------------------------------------------------------------------
 wolfCrypt Benchmark (block bytes 1024, min 1.0 sec each)
 RNG                500 KB took 1.000 seconds,  500.000 KB/s
@@ -420,7 +420,7 @@ Benchmark Test: Return code 0
 
 ```
 ------------------------------------------------------------------------------
- wolfSSL version 4.4.1
+ cI version 4.4.1
 ------------------------------------------------------------------------------
 wolfCrypt Benchmark (block bytes 1024, min 1.0 sec each)
 RNG                  1 MB took 1.024 seconds,    0.978 MB/s
@@ -470,22 +470,22 @@ Compiler: GCC with -Os
 Build options used:
 
 ```c
-#define WOLFSSL_HAVE_SP_ECC
-#define WOLFSSL_SP_ARM_CORTEX_M_ASM
-#define WOLFSSL_SP_384
-#define WOLFSSL_SP_SMALL
-#define WOLFSSL_SP_NO_MALLOC
+#define CI_HAVE_SP_ECC
+#define CI_SP_ARM_CORTEX_M_ASM
+#define CI_SP_384
+#define CI_SP_SMALL
+#define CI_SP_NO_MALLOC
 
-#define WOLFSSL_ARMASM
-#define WOLFSSL_ARMASM_INLINE
-#define WOLFSSL_ARMASM_NO_HW_CRYPTO
-#define WOLFSSL_ARMASM_NO_NEON
-#define WOLFSSL_ARM_ARCH 7
+#define CI_ARMASM
+#define CI_ARMASM_INLINE
+#define CI_ARMASM_NO_HW_CRYPTO
+#define CI_ARMASM_NO_NEON
+#define CI_ARM_ARCH 7
 ```
 
 ```
 ------------------------------------------------------------------------------
- wolfSSL version 5.6.4
+ cI version 5.6.4
 ------------------------------------------------------------------------------
 wolfCrypt Benchmark (block bytes 1024, min 1.0 sec each)
 RNG                        225 KiB took 1.078 seconds,  208.720 KiB/s
@@ -535,16 +535,16 @@ Benchmark Test: Return code 0
 ### STM32L4A6Z (No HW Crypto, SP Math All (sp_int.c) NO ASM)
 
 ```
-#define WOLFSSL_SP_MATH_ALL
-#define WOLFSSL_SP_SMALL
-#define WOLFSSL_NO_ASM
-#define WOLFSSL_SP_NO_MALLOC
+#define CI_SP_MATH_ALL
+#define CI_SP_SMALL
+#define CI_NO_ASM
+#define CI_SP_NO_MALLOC
 #define CURVED25519_SMALL
 ```
 
 ```
 ------------------------------------------------------------------------------
- wolfSSL version 5.6.4
+ cI version 5.6.4
 ------------------------------------------------------------------------------
 wolfCrypt Benchmark (block bytes 1024, min 1.0 sec each)
 RNG                        325 KiB took 1.059 seconds,  306.893 KiB/s
@@ -608,7 +608,7 @@ RTOS: FreeRTOS
 
 ```
 ------------------------------------------------------------------------------
- wolfSSL version 4.4.1
+ cI version 4.4.1
 ------------------------------------------------------------------------------
 wolfCrypt Benchmark (block bytes 1024, min 1.0 sec each)
 RNG                150 KB took 1.105 seconds,  135.747 KB/s
@@ -641,7 +641,7 @@ Benchmark Test: Return code 0
 
 ```
 ------------------------------------------------------------------------------
- wolfSSL version 4.4.1
+ cI version 4.4.1
 ------------------------------------------------------------------------------
 wolfCrypt Benchmark (block bytes 1024, min 1.0 sec each)
 RNG                150 KB took 1.105 seconds,  135.747 KB/s
@@ -674,7 +674,7 @@ Benchmark Test: Return code 0
 
 ```
 ------------------------------------------------------------------------------
- wolfSSL version 4.4.1
+ cI version 4.4.1
 ------------------------------------------------------------------------------
 wolfCrypt Benchmark (block bytes 1024, min 1.0 sec each)
 RNG                 75 KB took 1.274 seconds,   58.870 KB/s
@@ -722,7 +722,7 @@ RTOS: FreeRTOS
 
 ```
 ------------------------------------------------------------------------------
- wolfSSL version 4.4.1
+ cI version 4.4.1
 ------------------------------------------------------------------------------
 wolfCrypt Benchmark (block bytes 1024, min 1.0 sec each)
 RNG                525 KB took 1.012 seconds,  518.775 KB/s
@@ -759,7 +759,7 @@ Benchmark Test: Return code 0
 
 ```
 ------------------------------------------------------------------------------
- wolfSSL version 4.4.1
+ cI version 4.4.1
 ------------------------------------------------------------------------------
 wolfCrypt Benchmark (block bytes 1024, min 1.0 sec each)
 RNG                700 KB took 1.016 seconds,  688.976 KB/s
@@ -804,13 +804,13 @@ RTOS: FreeRTOS
 
 ### STM32U585 (STM Symmetric AES/SHA acceleration, STM PKA PKA w/Fast Math)
 
-This test uses `WOLFSSL_SMALL_STACK_CACHE`, which slightly improves the DRBG RNG performance.
+This test uses `CI_SMALL_STACK_CACHE`, which slightly improves the DRBG RNG performance.
 
 Only the ECC sign and verify are currently being accelerated by PKA.
 
 ```
 ------------------------------------------------------------------------------
- wolfSSL version 5.3.1
+ cI version 5.3.1
 ------------------------------------------------------------------------------
 Running wolfCrypt Benchmarks...
 wolfCrypt Benchmark (block bytes 1024, min 1.0 sec each)
@@ -851,7 +851,7 @@ Benchmark Test: Return code 0
 
 ```
 ------------------------------------------------------------------------------
- wolfSSL version 5.3.1
+ cI version 5.3.1
 ------------------------------------------------------------------------------
 Running wolfCrypt Benchmarks...
 wolfCrypt Benchmark (block bytes 1024, min 1.0 sec each)
@@ -891,7 +891,7 @@ Benchmark Test: Return code 0
 
 ```
 ------------------------------------------------------------------------------
- wolfSSL version 5.3.1
+ cI version 5.3.1
 ------------------------------------------------------------------------------
 Running wolfCrypt Benchmarks...
 wolfCrypt Benchmark (block bytes 1024, min 1.0 sec each)
@@ -940,7 +940,7 @@ Cortex-M33 at 150MHz
 
 ```
 ------------------------------------------------------------------------------
- wolfSSL version 5.6.0
+ cI version 5.6.0
 ------------------------------------------------------------------------------
 Running wolfCrypt Benchmarks...
 wolfCrypt Benchmark (block bytes 1024, min 1.0 sec each)
@@ -989,14 +989,14 @@ STM32G0 is a Cortex M0+ at up to 64MHz. The STM32G071RB has 128KB Flash and 36KB
 ### STM32G071RB Benchmarks (SP Math Small with ARM Thumb Assembly)
 
 Build options used:
-* `WOLFSSL_HAVE_SP_RSA`
-* `WOLFSSL_SP_ARM_THUMB_ASM`
-* `WOLFSSL_SP_SMALL`
-* `WOLFSSL_SP_MATH`
+* `CI_HAVE_SP_RSA`
+* `CI_SP_ARM_THUMB_ASM`
+* `CI_SP_SMALL`
+* `CI_SP_MATH`
 
 ```
 ------------------------------------------------------------------------------
- wolfSSL version 5.6.0
+ cI version 5.6.0
 ------------------------------------------------------------------------------
 Running wolfCrypt Benchmarks...
 wolfCrypt Benchmark (block bytes 1024, min 1.0 sec each)
@@ -1019,7 +1019,7 @@ Benchmark complete
 Benchmark Test: Return code 0
 ```
 
-Without `WOLFSSL_SP_SMALL` (larger version):
+Without `CI_SP_SMALL` (larger version):
 
 ```
 RSA     2048   public        14 ops took 1.016 sec, avg 72.571 ms, 13.780 ops/sec

@@ -1,15 +1,15 @@
 /* renesas_tsip_sha.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,32 +24,32 @@
 #ifdef HAVE_CONFIG_H
     #include <config.h>
 #endif
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/internal.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/internal.h>
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 #if !defined(NO_SHA) || !defined(NO_SHA256)
 
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/logging.h>
 
-#if (defined(WOLFSSL_RENESAS_TSIP_TLS) || \
-     defined(WOLFSSL_RENESAS_TSIP_CRYPTONLY))
+#if (defined(CI_RENESAS_TSIP_TLS) || \
+     defined(CI_RENESAS_TSIP_CRYPTONLY))
 
-#include <wolfssl/wolfcrypt/memory.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/port/Renesas/renesas-tsip-crypt.h>
+#include <ci/wolfcrypt/memory.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/port/Renesas/renesas-tsip-crypt.h>
 
-extern struct WOLFSSL_HEAP_HINT* tsip_heap_hint;
+extern struct CI_HEAP_HINT* tsip_heap_hint;
 
-#ifdef WOLFSSL_RENESAS_TSIP_TLS
+#ifdef CI_RENESAS_TSIP_TLS
 /*  get hmac from handshake messages exchanged with server.
  *
  */
-WOLFSSL_LOCAL int tsip_Tls13GetHmacMessages(struct WOLFSSL* ssl, byte* mac)
+CI_LOCAL int tsip_Tls13GetHmacMessages(struct CI* ssl, byte* mac)
 {
     int ret     = 0;
     int isTLS13 = 0;
@@ -58,7 +58,7 @@ WOLFSSL_LOCAL int tsip_Tls13GetHmacMessages(struct WOLFSSL* ssl, byte* mac)
     byte hash[WC_SHA256_DIGEST_SIZE];
     int     hmacSz = 0;
 
-    WOLFSSL_ENTER("tsip_Tls13GetHmacMessages");
+    CI_ENTER("tsip_Tls13GetHmacMessages");
 
     if (ssl == NULL)
         ret = BAD_FUNC_ARG;
@@ -69,7 +69,7 @@ WOLFSSL_LOCAL int tsip_Tls13GetHmacMessages(struct WOLFSSL* ssl, byte* mac)
             isTLS13 = 1;
 
         /* TSIP works only in TLS13 client side */
-        if (!isTLS13 || ssl->options.side != WOLFSSL_CLIENT_END) {
+        if (!isTLS13 || ssl->options.side != CI_CLIENT_END) {
             ret = CRYPTOCB_UNAVAILABLE;
         }
     }
@@ -81,7 +81,7 @@ WOLFSSL_LOCAL int tsip_Tls13GetHmacMessages(struct WOLFSSL* ssl, byte* mac)
             ret = CRYPTOCB_UNAVAILABLE;
         }
         else if (!tuc->HandshakeClientTrafficKey_set) {
-            WOLFSSL_MSG("Client handshake traffic keys aren't created by TSIP");
+            CI_MSG("Client handshake traffic keys aren't created by TSIP");
             ret = CRYPTOCB_UNAVAILABLE;
         }
     }
@@ -99,7 +99,7 @@ WOLFSSL_LOCAL int tsip_Tls13GetHmacMessages(struct WOLFSSL* ssl, byte* mac)
                                                 &(tuc->clientFinished13Idx));
 
             if (err != TSIP_SUCCESS) {
-                WOLFSSL_MSG("R_TSIP_Sha256HmacGenerateInit failed");
+                CI_MSG("R_TSIP_Sha256HmacGenerateInit failed");
                 ret = WC_HW_E;
             }
 
@@ -111,7 +111,7 @@ WOLFSSL_LOCAL int tsip_Tls13GetHmacMessages(struct WOLFSSL* ssl, byte* mac)
                                                 WC_SHA256_DIGEST_SIZE);
 
                 if (err != TSIP_SUCCESS) {
-                    WOLFSSL_MSG("R_TSIP_Sha256HmacGenerateUpdate failed");
+                    CI_MSG("R_TSIP_Sha256HmacGenerateUpdate failed");
                     ret = WC_HW_E;
                 }
             }
@@ -120,17 +120,17 @@ WOLFSSL_LOCAL int tsip_Tls13GetHmacMessages(struct WOLFSSL* ssl, byte* mac)
                 err = R_TSIP_Sha256HmacGenerateFinal(
                                             &(tuc->hmacFinished13Handle), mac);
                 if (err != TSIP_SUCCESS) {
-                    WOLFSSL_MSG("R_TSIP_Sha256HmacGenerateFinal failed");
+                    CI_MSG("R_TSIP_Sha256HmacGenerateFinal failed");
                     ret = WC_HW_E;
                 }
             }
             tsip_hw_unlock();
         }
         else {
-            WOLFSSL_MSG("mutex locking error");
+            CI_MSG("mutex locking error");
         }
     }
-    WOLFSSL_LEAVE("tsipTls13GetHmacMessages", ret);
+    CI_LEAVE("tsipTls13GetHmacMessages", ret);
     return ret;
 }
 
@@ -139,7 +139,7 @@ WOLFSSL_LOCAL int tsip_Tls13GetHmacMessages(struct WOLFSSL* ssl, byte* mac)
 /* store handshake message for later hash or hmac operation.
  *
  */
-WOLFSSL_LOCAL int tsip_StoreMessage(struct WOLFSSL* ssl, const byte* data,
+CI_LOCAL int tsip_StoreMessage(struct CI* ssl, const byte* data,
                                                                 int sz)
 {
     int     ret = 0;
@@ -148,7 +148,7 @@ WOLFSSL_LOCAL int tsip_StoreMessage(struct WOLFSSL* ssl, const byte* data,
     MsgBag* bag = NULL;
     TsipUserCtx* tuc = NULL;
 
-    WOLFSSL_ENTER("tsip_StoreMessage");
+    CI_ENTER("tsip_StoreMessage");
 
     if (ssl == NULL)
         ret = BAD_FUNC_ARG;
@@ -159,15 +159,15 @@ WOLFSSL_LOCAL int tsip_StoreMessage(struct WOLFSSL* ssl, const byte* data,
             isTLS13 = 1;
 
         /* TSIP works only in TLS13 client side */
-        if (!isTLS13 || ssl->options.side != WOLFSSL_CLIENT_END) {
-            WOLFSSL_MSG("Not in tls1.3 or not in client end");
+        if (!isTLS13 || ssl->options.side != CI_CLIENT_END) {
+            CI_MSG("Not in tls1.3 or not in client end");
             ret = CRYPTOCB_UNAVAILABLE;
         }
     }
     /* should work until handshake is done */
     if (ret == 0) {
         if (ssl->options.handShakeDone) {
-            WOLFSSL_MSG("handshake is done.");
+            CI_MSG("handshake is done.");
             ret = CRYPTOCB_UNAVAILABLE;
         }
     }
@@ -176,7 +176,7 @@ WOLFSSL_LOCAL int tsip_StoreMessage(struct WOLFSSL* ssl, const byte* data,
     if (ret == 0) {
         tuc = ssl->RenesasUserCtx;
         if (tuc == NULL) {
-            WOLFSSL_MSG("RenesasUserCtx is not set in ssl.");
+            CI_MSG("RenesasUserCtx is not set in ssl.");
             ret = CRYPTOCB_UNAVAILABLE;
         }
     }
@@ -184,7 +184,7 @@ WOLFSSL_LOCAL int tsip_StoreMessage(struct WOLFSSL* ssl, const byte* data,
     /* check if TSIP is used for this session */
     if (ret == 0) {
         if (!tuc->Dhe_key_set) {
-            WOLFSSL_MSG("DH key not set.");
+            CI_MSG("DH key not set.");
             ret = CRYPTOCB_UNAVAILABLE;
         }
     }
@@ -197,7 +197,7 @@ WOLFSSL_LOCAL int tsip_StoreMessage(struct WOLFSSL* ssl, const byte* data,
 
         if (bag->msgIdx +1 > MAX_MSGBAG_MESSAGES ||
             bag->buffIdx + sz > MSGBAG_SIZE) {
-            WOLFSSL_MSG("Capacity over error in tsip_StoreMessage");
+            CI_MSG("Capacity over error in tsip_StoreMessage");
             ret = MEMORY_E;
         }
 
@@ -206,13 +206,13 @@ WOLFSSL_LOCAL int tsip_StoreMessage(struct WOLFSSL* ssl, const byte* data,
         bag->buffIdx += sz;
     }
 
-    WOLFSSL_LEAVE("tsip_StoreMessage", ret);
+    CI_LEAVE("tsip_StoreMessage", ret);
     return ret;
 }
 
 
 
-WOLFSSL_LOCAL int tsip_GetMessageSha256(struct WOLFSSL* ssl, byte* hash,
+CI_LOCAL int tsip_GetMessageSha256(struct CI* ssl, byte* hash,
                                                                 int* sz)
 {
     int     ret = 0;
@@ -223,7 +223,7 @@ WOLFSSL_LOCAL int tsip_GetMessageSha256(struct WOLFSSL* ssl, byte* hash,
     e_tsip_err_t err = TSIP_SUCCESS;
     uint32_t hashSz = 0;
 
-    WOLFSSL_ENTER("tsip_GetMessageSha256");
+    CI_ENTER("tsip_GetMessageSha256");
 
     if (ssl == NULL)
         ret = BAD_FUNC_ARG;
@@ -234,7 +234,7 @@ WOLFSSL_LOCAL int tsip_GetMessageSha256(struct WOLFSSL* ssl, byte* hash,
             isTLS13 = 1;
 
         /* TSIP works only in TLS13 client side */
-        if (!isTLS13 || ssl->options.side != WOLFSSL_CLIENT_END) {
+        if (!isTLS13 || ssl->options.side != CI_CLIENT_END) {
             ret = CRYPTOCB_UNAVAILABLE;
         }
     }
@@ -270,19 +270,19 @@ WOLFSSL_LOCAL int tsip_GetMessageSha256(struct WOLFSSL* ssl, byte* hash,
             tsip_hw_unlock();
         }
         else {
-            WOLFSSL_MSG("mutex locking error");
+            CI_MSG("mutex locking error");
         }
     }
-    WOLFSSL_LEAVE("tsip_GetMessageSha256", ret);
+    CI_LEAVE("tsip_GetMessageSha256", ret);
     return ret;
 }
-#endif /* WOLFSSL_RENESAS_TSIP_TLS */
+#endif /* CI_RENESAS_TSIP_TLS */
 
 
 
 
 
-static void TSIPHashFree(wolfssl_TSIP_Hash* hash)
+static void TSIPHashFree(ci_TSIP_Hash* hash)
 {
     if (hash == NULL)
         return;
@@ -293,7 +293,7 @@ static void TSIPHashFree(wolfssl_TSIP_Hash* hash)
     }
 }
 
-static int TSIPHashInit(wolfssl_TSIP_Hash* hash, void* heap, int devId,
+static int TSIPHashInit(ci_TSIP_Hash* hash, void* heap, int devId,
     word32 sha_type)
 {
     if (hash == NULL) {
@@ -301,10 +301,10 @@ static int TSIPHashInit(wolfssl_TSIP_Hash* hash, void* heap, int devId,
     }
 
     (void)devId;
-    ForceZero(hash, sizeof(wolfssl_TSIP_Hash));
+    ForceZero(hash, sizeof(ci_TSIP_Hash));
 
     if (heap == NULL && tsip_heap_hint != NULL) {
-        hash->heap = (struct wolfSSL_HEAP_HINT*)tsip_heap_hint;
+        hash->heap = (struct cI_HEAP_HINT*)tsip_heap_hint;
     }
     else {
         hash->heap = heap;
@@ -318,7 +318,7 @@ static int TSIPHashInit(wolfssl_TSIP_Hash* hash, void* heap, int devId,
     return 0;
 }
 
-static int TSIPHashUpdate(wolfssl_TSIP_Hash* hash, const byte* data, word32 sz)
+static int TSIPHashUpdate(ci_TSIP_Hash* hash, const byte* data, word32 sz)
 {
     if (hash == NULL || (sz > 0 && data == NULL)) {
         return BAD_FUNC_ARG;
@@ -360,7 +360,7 @@ static int TSIPHashUpdate(wolfssl_TSIP_Hash* hash, const byte* data, word32 sz)
     return 0;
 }
 
-static int TSIPHashFinal(wolfssl_TSIP_Hash* hash, byte* out, word32 outSz)
+static int TSIPHashFinal(ci_TSIP_Hash* hash, byte* out, word32 outSz)
 {
     int ret;
     void* heap;
@@ -407,7 +407,7 @@ static int TSIPHashFinal(wolfssl_TSIP_Hash* hash, byte* out, word32 outSz)
     return TSIPHashInit(hash, heap, 0, hash->sha_type);
 }
 
-static int TSIPHashGet(wolfssl_TSIP_Hash* hash, byte* out, word32 outSz)
+static int TSIPHashGet(ci_TSIP_Hash* hash, byte* out, word32 outSz)
 {
     int ret;
     tsip_sha_md5_handle_t handle;
@@ -451,13 +451,13 @@ static int TSIPHashGet(wolfssl_TSIP_Hash* hash, byte* out, word32 outSz)
     return 0;
 }
 
-static int TSIPHashCopy(wolfssl_TSIP_Hash* src, wolfssl_TSIP_Hash* dst)
+static int TSIPHashCopy(ci_TSIP_Hash* src, ci_TSIP_Hash* dst)
 {
     if (src == NULL || dst == NULL) {
         return BAD_FUNC_ARG;
     }
 
-    XMEMCPY(dst, src, sizeof(wolfssl_TSIP_Hash));
+    XMEMCPY(dst, src, sizeof(ci_TSIP_Hash));
 
     if (src->len > 0 && src->msg != NULL) {
         dst->msg = (byte*)XMALLOC(src->len, dst->heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -469,8 +469,8 @@ static int TSIPHashCopy(wolfssl_TSIP_Hash* src, wolfssl_TSIP_Hash* dst)
 
     return 0;
 }
-#if !defined(NO_SHA) && !defined(NO_WOLFSSL_RENESAS_TSIP_CRYPT_HASH)
-#include <wolfssl/wolfcrypt/sha.h>
+#if !defined(NO_SHA) && !defined(NO_CI_RENESAS_TSIP_CRYPT_HASH)
+#include <ci/wolfcrypt/sha.h>
 
 int wc_InitSha_ex(wc_Sha* sha, void* heap, int devId)
 {
@@ -496,10 +496,10 @@ int wc_ShaCopy(wc_Sha256* src, wc_Sha256* dst)
 {
     return TSIPHashCopy(src, dst);
 }
-#endif /* !NO_SHA && !NO_WOLFSSL_RENESAS_TSIP_CRYPT_HASH*/
+#endif /* !NO_SHA && !NO_CI_RENESAS_TSIP_CRYPT_HASH*/
 
-#if !defined(NO_SHA256) && !defined(NO_WOLFSSL_RENESAS_TSIP_CRYPT_HASH)
-#include <wolfssl/wolfcrypt/sha256.h>
+#if !defined(NO_SHA256) && !defined(NO_CI_RENESAS_TSIP_CRYPT_HASH)
+#include <ci/wolfcrypt/sha256.h>
 
 /*  */
 int wc_InitSha256_ex(wc_Sha256* sha, void* heap, int devId)
@@ -527,5 +527,5 @@ int wc_Sha256Copy(wc_Sha256* src, wc_Sha256* dst)
     return TSIPHashCopy(src, dst);
 }
 #endif /* !NO_SHA256 */
-#endif /* WOLFSSL_RENESAS_TSIP_TLS || WOLFSSL_RENESAS_TSIP_CRYPTONLY */
+#endif /* CI_RENESAS_TSIP_TLS || CI_RENESAS_TSIP_CRYPTONLY */
 #endif /* #if !defined(NO_SHA) || !defined(NO_SHA256) */

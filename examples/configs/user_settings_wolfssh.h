@@ -1,15 +1,15 @@
 /* user_settings_wolfssh.h
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -20,7 +20,7 @@
  */
 
 
-/* To use the rename file to user_settings.h and define WOLFSSL_USER_SETTINGS */
+/* To use the rename file to user_settings.h and define CI_USER_SETTINGS */
 
 /* Started from the following configure and hand tuned, organized and commented:
 ./configure --enable-wolfssh --enable-sp=small --enable-sp-math \
@@ -35,19 +35,19 @@ make
 cp ./examples/configs/user_settings_wolfssh.h user_settings.h
 cp ./examples/configs/user_settings_wolfssh.h ../wolfSSH/user_settings.h
 
-wolfSSL:
+cI:
 ./configure --enable-usersettings --disable-examples CFLAGS="-Os"
 make
 sudo make install
 
 wolfSSH:
 ./configure --enable-scp --disable-shared --disable-term \
-    CFLAGS="-DWOLFSSL_USER_SETTINGS -Os"
+    CFLAGS="-DCI_USER_SETTINGS -Os"
 make
 */
 
-#ifndef WOLFSSL_USER_SETTINGS_SSH_H
-#define WOLFSSL_USER_SETTINGS_SSH_H
+#ifndef CI_USER_SETTINGS_SSH_H
+#define CI_USER_SETTINGS_SSH_H
 
 #ifdef __cplusplus
 extern "C" {
@@ -65,15 +65,15 @@ extern "C" {
 #endif
 
 /* Features */
-#define WOLFSSL_WOLFSSH
+#define CI_WOLFSSH
 #if 1
     #define WOLFCRYPT_ONLY /* no TLS */
 #endif
 #define HAVE_HASHDRBG
-#define WOLFSSL_ASN_TEMPLATE
-#define WOLFSSL_PUBLIC_MP
+#define CI_ASN_TEMPLATE
+#define CI_PUBLIC_MP
 #ifndef USE_LOW_RESOURCE
-    #define WOLFSSL_BASE64_ENCODE
+    #define CI_BASE64_ENCODE
 #endif
 
 #ifndef WOLFCRYPT_ONLY
@@ -130,7 +130,7 @@ extern "C" {
     #define GCM_SMALL
 #endif
 #ifdef USE_LOW_RESOURCE
-    #define WOLFSSL_AES_SMALL_TABLES
+    #define CI_AES_SMALL_TABLES
 #endif
 
 /* Hashing SHA-1/SHA2-256 */
@@ -141,8 +141,8 @@ extern "C" {
     #define USE_SLOW_SHA256
 #endif
 #if 0
-    #define WOLFSSL_SHA384
-    #define WOLFSSL_SHA512
+    #define CI_SHA384
+    #define CI_SHA512
     #ifdef USE_LOW_RESOURCE
         #define USE_SLOW_SHA512
     #endif
@@ -152,38 +152,38 @@ extern "C" {
 /* Math */
 /* Multi Precision (MP): Enable support for uncommon key sizes / curves */
 #if 0
-    #define WOLFSSL_SP_MATH_ALL
+    #define CI_SP_MATH_ALL
 #endif
 
 /* Single Precision (SP) Math */
-#define WOLFSSL_SP_MATH
-#define WOLFSSL_SP_SMALL
+#define CI_SP_MATH
+#define CI_SP_SMALL
 
 #if !defined(NO_RSA) || !defined(NO_DH)
-    #undef WOLFSSL_SP_NO_2048 /* 2048-bit */
+    #undef CI_SP_NO_2048 /* 2048-bit */
     #ifdef USE_LOW_RESOURCE
-        #define WOLFSSL_SP_NO_3072 /* 3072-bit */
+        #define CI_SP_NO_3072 /* 3072-bit */
     #else
-        #undef WOLFSSL_SP_NO_3072 /* 3072-bit */
-        #define WOLFSSL_SP_4096   /* 4096-bit */
+        #undef CI_SP_NO_3072 /* 3072-bit */
+        #define CI_SP_4096   /* 4096-bit */
     #endif
 
     #ifndef NO_RSA
-        #define WOLFSSL_HAVE_SP_RSA
+        #define CI_HAVE_SP_RSA
     #endif
     #ifndef NO_DH
-        #define WOLFSSL_HAVE_SP_DH
+        #define CI_HAVE_SP_DH
     #endif
 #endif
 #ifdef HAVE_ECC
-    #define WOLFSSL_HAVE_SP_ECC
+    #define CI_HAVE_SP_ECC
 
-    #undef WOLFSSL_SP_NO_256 /* 256-bit */
+    #undef CI_SP_NO_256 /* 256-bit */
     #ifdef HAVE_ECC384
-        #define WOLFSSL_SP_384 /* 384-bit */
+        #define CI_SP_384 /* 384-bit */
     #endif
     #ifdef HAVE_ECC521
-        #define WOLFSSL_SP_521 /* 521-bit */
+        #define CI_SP_521 /* 521-bit */
     #endif
 #endif
 
@@ -196,19 +196,19 @@ extern "C" {
 #define NO_PSK
 #define NO_PKCS12
 #define NO_PWDBASED
-#define WOLFSSL_NO_SHAKE128
-#define WOLFSSL_NO_SHAKE256
+#define CI_NO_SHAKE128
+#define CI_NO_SHAKE256
 
 /* Disable Features */
 #define NO_ERROR_STRINGS
 #define WC_NO_ASYNC_THREADING
 #define NO_DES3_TLS_SUITES
 #define NO_OLD_TLS
-#define WOLFSSL_NO_TLS12
+#define CI_NO_TLS12
 
 #ifdef __cplusplus
 }
 #endif
 
 
-#endif /* WOLFSSL_USER_SETTINGS_SSH_H */
+#endif /* CI_USER_SETTINGS_SSH_H */

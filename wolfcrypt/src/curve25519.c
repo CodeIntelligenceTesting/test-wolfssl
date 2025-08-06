@@ -1,15 +1,15 @@
 /* curve25519.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -27,31 +27,31 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #ifdef HAVE_CURVE25519
 
-#include <wolfssl/wolfcrypt/curve25519.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/curve25519.h>
+#include <ci/wolfcrypt/error-crypt.h>
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
 #if defined(FREESCALE_LTC_ECC)
-    #include <wolfssl/wolfcrypt/port/nxp/ksdk_port.h>
+    #include <ci/wolfcrypt/port/nxp/ksdk_port.h>
 #endif
-#ifdef WOLFSSL_SE050
-    #include <wolfssl/wolfcrypt/port/nxp/se050_port.h>
+#ifdef CI_SE050
+    #include <ci/wolfcrypt/port/nxp/se050_port.h>
 #endif
 
 #ifdef WOLF_CRYPTO_CB
-    #include <wolfssl/wolfcrypt/cryptocb.h>
+    #include <ci/wolfcrypt/cryptocb.h>
 #endif
 
-#if defined(WOLFSSL_LINUXKM) && !defined(USE_INTEL_SPEEDUP)
+#if defined(CI_LINUXKM) && !defined(USE_INTEL_SPEEDUP)
     /* force off unneeded vector register save/restore. */
     #undef SAVE_VECTOR_REGISTERS
     #define SAVE_VECTOR_REGISTERS(...) WC_DO_NOTHING
@@ -244,7 +244,7 @@ int wc_curve25519_make_key(WC_RNG* rng, int keysize, curve25519_key* key)
     }
 #endif
 
-#ifdef WOLFSSL_SE050
+#ifdef CI_SE050
     ret = se050_curve25519_create_key(key, keysize);
 #else
     ret = wc_curve25519_make_priv(rng, keysize, key->k);
@@ -283,7 +283,7 @@ int wc_curve25519_shared_secret_ex(curve25519_key* private_key,
 
     /* make sure we have a populated private and public key */
     if (!public_key->pubSet
-    #ifndef WOLFSSL_SE050
+    #ifndef CI_SE050
         || !private_key->privSet
     #endif
     ) {
@@ -312,7 +312,7 @@ int wc_curve25519_shared_secret_ex(curve25519_key* private_key,
     ret = nxp_ltc_curve25519(&o, private_key->k, &public_key->p,
         kLTC_Curve25519);
 #else
-    #ifdef WOLFSSL_SE050
+    #ifdef CI_SE050
     if (!private_key->privSet) {
         /* use NXP SE050: "privSet" is not set */
         ret = se050_curve25519_shared_secret(private_key, public_key, &o);
@@ -327,7 +327,7 @@ int wc_curve25519_shared_secret_ex(curve25519_key* private_key,
     RESTORE_VECTOR_REGISTERS();
     }
 #endif
-#ifdef WOLFSSL_ECDHX_SHARED_NOT_ZERO
+#ifdef CI_ECDHX_SHARED_NOT_ZERO
     if (ret == 0) {
         int i;
         byte t = 0;
@@ -638,7 +638,7 @@ int wc_curve25519_import_private_ex(const byte* priv, word32 privSz,
         return ECC_BAD_ARG_E;
     }
 
-#ifdef WOLFSSL_SE050
+#ifdef CI_SE050
     /* release NXP resources if set */
     se050_curve25519_free_key(key);
 #endif
@@ -676,7 +676,7 @@ int wc_curve25519_init_ex(curve25519_key* key, void* heap, int devId)
     fe_init();
 #endif
 
-#ifdef WOLFSSL_CHECK_MEM_ZERO
+#ifdef CI_CHECK_MEM_ZERO
     wc_MemZero_Add("wc_curve25519_init_ex key->k", key->k, CURVE25519_KEYSIZE);
 #endif
 
@@ -694,7 +694,7 @@ void wc_curve25519_free(curve25519_key* key)
     if (key == NULL)
        return;
 
-#ifdef WOLFSSL_SE050
+#ifdef CI_SE050
     se050_curve25519_free_key(key);
 #endif
 
@@ -703,7 +703,7 @@ void wc_curve25519_free(curve25519_key* key)
     XMEMSET(&key->p, 0, sizeof(key->p));
     key->pubSet = 0;
     key->privSet = 0;
-#ifdef WOLFSSL_CHECK_MEM_ZERO
+#ifdef CI_CHECK_MEM_ZERO
     wc_MemZero_Check(key, sizeof(curve25519_key));
 #endif
 }

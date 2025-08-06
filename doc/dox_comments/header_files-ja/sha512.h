@@ -6,7 +6,7 @@
     \code
     Sha512 sha512[1];
     if ((ret = wc_InitSha512(sha512)) != 0) {
-       WOLFSSL_MSG("wc_InitSha512 failed");
+       CI_MSG("wc_InitSha512 failed");
     }
     else {
        wc_Sha512Update(sha512, data, len);
@@ -32,7 +32,7 @@ int wc_InitSha512(wc_Sha512*);
     word32 len = sizeof(data);
 
     if ((ret = wc_InitSha512(sha512)) != 0) {
-       WOLFSSL_MSG("wc_InitSha512 failed");
+       CI_MSG("wc_InitSha512 failed");
     }
     else {
        wc_Sha512Update(sha512, data, len);
@@ -57,7 +57,7 @@ int wc_Sha512Update(wc_Sha512* sha, const byte* data, word32 len);
     word32 len = sizeof(data);
 
     if ((ret = wc_InitSha512(sha512)) != 0) {
-        WOLFSSL_MSG("wc_InitSha512 failed");
+        CI_MSG("wc_InitSha512 failed");
     }
     else {
        wc_Sha512Update(sha512, data, len);
@@ -78,7 +78,7 @@ int wc_Sha512Final(wc_Sha512* sha512, byte* hash);
     \code
     Sha384 sha384[1];
     if ((ret = wc_InitSha384(sha384)) != 0) {
-       WOLFSSL_MSG("wc_InitSha384 failed");
+       CI_MSG("wc_InitSha384 failed");
     }
     else {
        wc_Sha384Update(sha384, data, len);
@@ -104,7 +104,7 @@ int wc_InitSha384(wc_Sha384*);
     word32 len = sizeof(data);
 
     if ((ret = wc_InitSha384(sha384)) != 0) {
-       WOLFSSL_MSG("wc_InitSha384 failed");
+       CI_MSG("wc_InitSha384 failed");
     }
     else {
        wc_Sha384Update(sha384, data, len);
@@ -129,7 +129,7 @@ int wc_Sha384Update(wc_Sha384* sha, const byte* data, word32 len);
     word32 len = sizeof(data);
 
     if ((ret = wc_InitSha384(sha384)) != 0) {
-       WOLFSSL_MSG("wc_InitSha384 failed");
+       CI_MSG("wc_InitSha384 failed");
     }
     else {
        wc_Sha384Update(sha384, data, len);

@@ -1,7 +1,7 @@
-This is procedure how to build wolfssl and test project on Renesas cs+.
+This is procedure how to build ci and test project on Renesas cs+.
 
-wolfssl_lib:
-  Build wolfssl_lib.lib
+ci_lib:
+  Build ci_lib.lib
 
 test:
   - For getting BSP files, create "bsp" folder under "Projects".

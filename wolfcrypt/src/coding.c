@@ -1,15 +1,15 @@
 /* coding.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,20 +24,20 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #ifndef NO_CODING
 
-#include <wolfssl/wolfcrypt/coding.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/coding.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
 #ifndef NO_ASN
-    #include <wolfssl/wolfcrypt/asn.h> /* For PEM_LINE_SZ */
+    #include <ci/wolfcrypt/asn.h> /* For PEM_LINE_SZ */
 #endif
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
@@ -57,7 +57,7 @@ enum {
     #endif
 #endif
 
-#ifdef WOLFSSL_BASE64_DECODE
+#ifdef CI_BASE64_DECODE
 
 #ifdef BASE64_NO_TABLE
 static WC_INLINE byte Base64_Char2Val(byte c)
@@ -140,7 +140,7 @@ int Base64_SkipNewline(const byte* in, word32 *inLen,
             }
         }
         if (curChar != '\n') {
-            WOLFSSL_MSG("Bad end of line in Base64 Decode");
+            CI_MSG("Bad end of line in Base64 Decode");
             return ASN_INPUT_E;
         }
 
@@ -219,18 +219,18 @@ int Base64_Decode(const byte* in, word32 inLen, byte* out, word32* outLen)
 #ifndef BASE64_NO_TABLE
         if (e1 < BASE64_MIN || e2 < BASE64_MIN || e3 < BASE64_MIN ||
                                                               e4 < BASE64_MIN) {
-            WOLFSSL_MSG("Bad Base64 Decode data, too small");
+            CI_MSG("Bad Base64 Decode data, too small");
             return ASN_INPUT_E;
         }
 
         if (e1 > maxIdx || e2 > maxIdx || e3 > maxIdx || e4 > maxIdx) {
-            WOLFSSL_MSG("Bad Base64 Decode data, too big");
+            CI_MSG("Bad Base64 Decode data, too big");
             return ASN_INPUT_E;
         }
 #endif
 
         if (i + 1 + !pad3 + !pad4 > *outLen) {
-            WOLFSSL_MSG("Bad Base64 Decode out buffer, too small");
+            CI_MSG("Bad Base64 Decode out buffer, too small");
             return BAD_FUNC_ARG;
         }
 
@@ -240,7 +240,7 @@ int Base64_Decode(const byte* in, word32 inLen, byte* out, word32* outLen)
         e4 = (byte)((e4 == PAD) ? 0 : Base64_Char2Val(e4));
 
         if (e1 == BAD || e2 == BAD || e3 == BAD || e4 == BAD) {
-            WOLFSSL_MSG("Bad Base64 Decode bad character");
+            CI_MSG("Bad Base64 Decode bad character");
             return ASN_INPUT_E;
         }
 
@@ -265,9 +265,9 @@ int Base64_Decode(const byte* in, word32 inLen, byte* out, word32* outLen)
     return 0;
 }
 
-#endif /* WOLFSSL_BASE64_DECODE */
+#endif /* CI_BASE64_DECODE */
 
-#if defined(WOLFSSL_BASE64_ENCODE)
+#if defined(CI_BASE64_ENCODE)
 
 static
 const byte base64Encode[] = { 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J',
@@ -326,7 +326,7 @@ static int CEscape(int escaped, byte e, byte* out, word32* i, word32 maxSz,
 
     /* check size */
     if ( (idx+needed) > maxSz && !getSzOnly) {
-        WOLFSSL_MSG("Escape buffer max too small");
+        CI_MSG("Escape buffer max too small");
         return BUFFER_E;
     }
 
@@ -482,10 +482,10 @@ int Base64_Encode_NoNl(const byte* in, word32 inLen, byte* out, word32* outLen)
     return DoBase64_Encode(in, inLen, out, outLen, WC_NO_NL_ENC);
 }
 
-#endif /* WOLFSSL_BASE64_ENCODE */
+#endif /* CI_BASE64_ENCODE */
 
 
-#ifdef WOLFSSL_BASE16
+#ifdef CI_BASE16
 
 static
 const byte hexDecode[] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
@@ -591,6 +591,6 @@ int Base16_Encode(const byte* in, word32 inLen, byte* out, word32* outLen)
     return 0;
 }
 
-#endif /* WOLFSSL_BASE16 */
+#endif /* CI_BASE16 */
 
 #endif /* !NO_CODING */

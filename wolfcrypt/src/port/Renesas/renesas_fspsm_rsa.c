@@ -1,15 +1,15 @@
 /* renesas_fspsm_rsa.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -19,10 +19,10 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1335, USA
  */
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #if !defined(NO_RSA) && \
-    defined(WOLFSSL_RENESAS_FSPSM_CRYPTONLY)
+    defined(CI_RENESAS_FSPSM_CRYPTONLY)
 
 #include <string.h>
 #include <stdio.h>
@@ -31,12 +31,12 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/rsa.h>
-#include <wolfssl/wolfcrypt/port/Renesas/renesas-fspsm-crypt.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/rsa.h>
+#include <ci/wolfcrypt/port/Renesas/renesas-fspsm-crypt.h>
 
-#if defined(WOLFSSL_RENESAS_RSIP)
+#if defined(CI_RENESAS_RSIP)
 extern FSPSM_INSTANCE   gFSPSM_ctrl;
 #endif
 
@@ -46,7 +46,7 @@ extern FSPSM_INSTANCE   gFSPSM_ctrl;
  * key    RsaKey object
  * return none
  */
-WOLFSSL_LOCAL void wc_fspsm_RsaKeyFree(RsaKey *key)
+CI_LOCAL void wc_fspsm_RsaKeyFree(RsaKey *key)
 {
     if (key == NULL)
         return;
@@ -71,7 +71,7 @@ WOLFSSL_LOCAL void wc_fspsm_RsaKeyFree(RsaKey *key)
  * ctx    Callback context including pointer to hold generated key
  * return FSP_SUCCESS(0) on Success, otherwise negative value
  */
-WOLFSSL_LOCAL int wc_fspsm_MakeRsaKey(RsaKey *key, int size, void* ctx)
+CI_LOCAL int wc_fspsm_MakeRsaKey(RsaKey *key, int size, void* ctx)
 {
     FSPSM_ST    *info = (FSPSM_ST*)ctx;
 
@@ -82,8 +82,8 @@ WOLFSSL_LOCAL int wc_fspsm_MakeRsaKey(RsaKey *key, int size, void* ctx)
     if (size == 1024) {
         if(info->keyflgs_crypt.bits.rsapri1024_installedkey_set != 1 ||
            info->keyflgs_crypt.bits.rsapub1024_installedkey_set != 1) {
-            WOLFSSL_MSG("Caller should create user key in advance.");
-            WOLFSSL_MSG("Caller also need to installedkey to 1.");
+            CI_MSG("Caller should create user key in advance.");
+            CI_MSG("Caller also need to installedkey to 1.");
             return BAD_FUNC_ARG;
         }
         key->ctx.wrapped_pri1024_key = info->wrapped_key_rsapri1024;
@@ -92,8 +92,8 @@ WOLFSSL_LOCAL int wc_fspsm_MakeRsaKey(RsaKey *key, int size, void* ctx)
     } else if (size == 2048) {
         if(info->keyflgs_crypt.bits.rsapri2048_installedkey_set != 1 ||
             info->keyflgs_crypt.bits.rsapub2048_installedkey_set != 1) {
-                WOLFSSL_MSG("Caller should create user key in advance.");
-                WOLFSSL_MSG("Caller also need to installedkey to 1.");
+                CI_MSG("Caller should create user key in advance.");
+                CI_MSG("Caller also need to installedkey to 1.");
                 return BAD_FUNC_ARG;
         }
         key->ctx.wrapped_pri2048_key = info->wrapped_key_rsapri2048;
@@ -104,8 +104,8 @@ WOLFSSL_LOCAL int wc_fspsm_MakeRsaKey(RsaKey *key, int size, void* ctx)
            (info->keyflgs_crypt.bits.rsapub2048_installedkey_set != 1) &&
            (info->keyflgs_crypt.bits.rsapri1024_installedkey_set != 1) &&
            (info->keyflgs_crypt.bits.rsapub1024_installedkey_set != 1)) {
-                WOLFSSL_MSG("Caller should create user key in advance.");
-                WOLFSSL_MSG("Caller also need to installedkey to 1.");
+                CI_MSG("Caller should create user key in advance.");
+                CI_MSG("Caller also need to installedkey to 1.");
                 return BAD_FUNC_ARG;
         }
 
@@ -144,7 +144,7 @@ WOLFSSL_LOCAL int wc_fspsm_MakeRsaKey(RsaKey *key, int size, void* ctx)
  * ctx    Callback context
  * return FSP_SUCCESS(0) on Success, otherwise negative value
  */
-WOLFSSL_LOCAL int wc_fspsm_RsaFunction(const byte* in, word32 inLen, byte* out,
+CI_LOCAL int wc_fspsm_RsaFunction(const byte* in, word32 inLen, byte* out,
                     word32 *outLen, int type, struct RsaKey* key,
                     struct WC_RNG* rng)
 {
@@ -166,7 +166,7 @@ WOLFSSL_LOCAL int wc_fspsm_RsaFunction(const byte* in, word32 inLen, byte* out,
     keySize = (int)key->ctx.keySz;
 
     if (keySize == 0) {
-        WOLFSSL_MSG("keySize is invalid, neither 128 or 256 bytes, "
+        CI_MSG("keySize is invalid, neither 128 or 256 bytes, "
                                                         "1024 or 2048 bits.");
         return BAD_FUNC_ARG;
     }
@@ -225,7 +225,7 @@ WOLFSSL_LOCAL int wc_fspsm_RsaFunction(const byte* in, word32 inLen, byte* out,
  * return FSP_SUCCESS(0) on Success, otherwise negative value
  */
 
-WOLFSSL_LOCAL int wc_fspsm_RsaSign(const byte* in, word32 inLen, byte* out,
+CI_LOCAL int wc_fspsm_RsaSign(const byte* in, word32 inLen, byte* out,
                     word32* outLen, struct RsaKey* key, void* ctx)
 {
     int ret;
@@ -250,7 +250,7 @@ WOLFSSL_LOCAL int wc_fspsm_RsaSign(const byte* in, word32 inLen, byte* out,
     signature.pdata = out;
     signature.data_length = (word32*)outLen;
 
-    #if defined(WOLFSSL_RENESAS_RSIP)
+    #if defined(CI_RENESAS_RSIP)
     message_hash.hash_type = signature.hash_type =
                 info->hash_type;   /* hash type */
     #endif
@@ -291,7 +291,7 @@ WOLFSSL_LOCAL int wc_fspsm_RsaSign(const byte* in, word32 inLen, byte* out,
  * return FSP_SUCCESS(0) on Success, otherwise negative value
  */
 
-WOLFSSL_LOCAL int wc_fspsm_RsaVerify(const byte* in, word32 inLen, byte* out,
+CI_LOCAL int wc_fspsm_RsaVerify(const byte* in, word32 inLen, byte* out,
                     word32* outLen,struct RsaKey* key, void* ctx)
 {
     int ret;
@@ -319,7 +319,7 @@ WOLFSSL_LOCAL int wc_fspsm_RsaVerify(const byte* in, word32 inLen, byte* out,
 
     signature.pdata = out;
     signature.data_length = (word32)*outLen;
-    #if defined(WOLFSSL_RENESAS_RSIP)
+    #if defined(CI_RENESAS_RSIP)
     message_hash.hash_type = signature.hash_type =
                 info->hash_type;   /* hash type */
     #endif
@@ -345,4 +345,4 @@ WOLFSSL_LOCAL int wc_fspsm_RsaVerify(const byte* in, word32 inLen, byte* out,
     return ret;
 }
 
-#endif /* !NO_RSA && WOLFSSL_RENESAS_FSPSM_CRYPTONLY */
+#endif /* !NO_RSA && CI_RENESAS_FSPSM_CRYPTONLY */

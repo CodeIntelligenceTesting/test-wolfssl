@@ -1,7 +1,7 @@
 This program gives  wolfCrypt and CyaSSL library demo.
 
 In order to run the demo,
-Copy {PACK}\wolfSSL\CyaSSL\{version}\cyassl\certs folder and files to the SD memory.
+Copy {PACK}\cI\CyaSSL\{version}\cyassl\certs folder and files to the SD memory.
 For demo configuration, refer config-Crypt.h and config-CyaSSL.h.
 
 After download and start the execution, you can type in commands through the
@@ -82,4 +82,4 @@ http://www.st.com/. Copy Libraries\STM32F2xx_StdPeriph_Driver\{inc,src} to
 
 Support
 -------
-Please send questions or comments to support@wolfssl.com
+Please send questions or comments to support@ci.com

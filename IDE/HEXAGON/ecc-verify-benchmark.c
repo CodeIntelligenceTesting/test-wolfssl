@@ -1,15 +1,15 @@
 /* ecc-verify-benchmark.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -19,15 +19,15 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1335, USA
  */
 
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/sha256.h>
-#include <wolfssl/wolfcrypt/random.h>
-#include <wolfssl/wolfcrypt/ecc.h>
-#include <wolfssl/wolfcrypt/asn_public.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/sha256.h>
+#include <ci/wolfcrypt/random.h>
+#include <ci/wolfcrypt/ecc.h>
+#include <ci/wolfcrypt/asn_public.h>
 #include <pthread.h>
 
 #define USE_CERT_BUFFERS_256
-#include <wolfssl/certs_test.h>
+#include <ci/certs_test.h>
 
 #define MAX_TIMES 5000
 #define MAX_BLOCK_SIZE 1024
@@ -104,7 +104,7 @@ static int hash_firmware_verify_default(int numThreads)
     return 0;
 }
 
-#ifdef WOLFSSL_DSP
+#ifdef CI_DSP
 /* domain 0 = cDSP 1 = aDSP */
 static int hash_firmware_verify_dsp(int numThreads, int domain)
 {
@@ -117,10 +117,10 @@ static int hash_firmware_verify_dsp(int numThreads, int domain)
     ecc_key eccKey[numThreads];
 
     if (domain == 0) {
-        sp_URI_value = wolfSSL_URI "&_dom=cdsp";
+        sp_URI_value = cI_URI "&_dom=cdsp";
     }
     else {
-        sp_URI_value = wolfSSL_URI "&_dom=adsp";
+        sp_URI_value = cI_URI "&_dom=adsp";
     }
 
     for (i = 0; i < numThreads; i++) {
@@ -130,7 +130,7 @@ static int hash_firmware_verify_dsp(int numThreads, int domain)
         if (ret < 0)
             return ret;
 
-        ret = wolfSSL_open(sp_URI_value, &(handle[i]));
+        ret = cI_open(sp_URI_value, &(handle[i]));
         if (ret != 0) {
             printf("unable to open CDSP? retVal = %d\n", ret);
             return -1;
@@ -145,14 +145,14 @@ static int hash_firmware_verify_dsp(int numThreads, int domain)
 
     for (i = 0; i < numThreads; i++) {
         pthread_join(threads[i], NULL);
-        wolfSSL_close(handle[i]);
+        cI_close(handle[i]);
     }
     t = get_time() - t;
     printf("%d verifies on %d threads took %f seconds\n", MAX_TIMES * numThreads, numThreads, t);
 
     return 0;
 }
-#endif /* WOLFSSL_DSP */
+#endif /* CI_DSP */
 
 
 int main(int argc, char* argv[])
@@ -164,13 +164,13 @@ int main(int argc, char* argv[])
     hash_firmware_verify_default(2);
 
     printf("\nbenchmarking using software (+NEON if built in)\n");
-#ifdef WOLFSSL_DSP
-    wolfSSL_SetHandleCb(NULL); /* remove calls to DSP by default */
+#ifdef CI_DSP
+    cI_SetHandleCb(NULL); /* remove calls to DSP by default */
 #endif
     hash_firmware_verify_default(1);
     hash_firmware_verify_default(2);
 
-#ifdef WOLFSSL_DSP
+#ifdef CI_DSP
     printf("\nbenchmarking using threads on aDSP\n");
     hash_firmware_verify_dsp(1, 1);
     hash_firmware_verify_dsp(2, 1);
@@ -179,7 +179,7 @@ int main(int argc, char* argv[])
 
     printf("\nbenchmarking 1 thread on cDSP\n");
     hash_firmware_verify_dsp(1, 0);
-#endif /* WOLFSSL_DSP */
+#endif /* CI_DSP */
     wolfCrypt_Cleanup();
     return 0;
 }

@@ -183,7 +183,7 @@
           <name>CCDefines</name>
           <state>DEBUG=1</state>
           <state>__SAMV71Q21__</state>
-          <state>WOLFSSL_USER_SETTINGS</state>
+          <state>CI_USER_SETTINGS</state>
         </option>
         <option>
           <name>CCPreprocFile</name>
@@ -731,7 +731,7 @@
         </option>
         <option>
           <name>IlinkIcfFile</name>
-          <state>$PROJ_DIR$\..\embOS_SAMV71_XULT_Linker_Script\samv71q21_wolfssl.icf</state>
+          <state>$PROJ_DIR$\..\embOS_SAMV71_XULT_Linker_Script\samv71q21_ci.icf</state>
         </option>
         <option>
           <name>IlinkIcfFileSlave</name>

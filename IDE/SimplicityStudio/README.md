@@ -6,13 +6,13 @@ Tested with ERF32xG21 Starter Kit and Gecko SDK v3.2.2 and v4.2.3.
 
 Based on `cli_kernel_freertos`.
 * Create a new example project for your board based on the CLI FreeRTOS example.
-* Create a new `wolfssl` and put wolfSSL into it. Tip: Use `./scripts/makedistsmall.sh` to produce a reduced bundle.
+* Create a new `ci` and put cI into it. Tip: Use `./scripts/makedistsmall.sh` to produce a reduced bundle.
 * Exclude (or delete) all .S and asm.c files.
-* Exclude (or delete) directory not used (only the `src`, `wolfcrypt` and `wolfssl` directory are used).
-* Add the `IDE/SimplicityStudio/user_settings.h` into `wolfssl/user_settings.h`.
+* Exclude (or delete) directory not used (only the `src`, `wolfcrypt` and `ci` directory are used).
+* Add the `IDE/SimplicityStudio/user_settings.h` into `ci/user_settings.h`.
 * Add the `IDE/SimplicityStudio/test_wolf.c` to the project root.
-* Add C preprocessor `WOLFSSL_USER_SETTINGS`.
-* Add C include path `wolfssl`.
+* Add C preprocessor `CI_USER_SETTINGS`.
+* Add C include path `ci`.
 * Disable UART flow control: `config/sl_iostream_usart_vcom_config.h` -> `#define SL_IOSTREAM_USART_VCOM_FLOW_CONTROL_TYPE usartHwFlowControlNone`
 * Adjust stack and heap to larger size 12KB:
   - Adjust the CLI stack. Edit `config/sl_cli_config_inst.h` to `#define SL_CLI_INST_TASK_STACK_SIZE (12*1024)`
@@ -45,7 +45,7 @@ static sl_cli_command_entry_t a_table[] = {
 
 For SE Manager cryptography hardware acceleration see [/wolfcrypt/src/port/silabs/README.md](/wolfcrypt/src/port/silabs/README.md).
 
-Enabled with `WOLFSSL_SILABS_SE_ACCEL`. Requires the "SE Manager" component to be installed.
+Enabled with `CI_SILABS_SE_ACCEL`. Requires the "SE Manager" component to be installed.
 
 ## Benchmarks with SE Accel
 

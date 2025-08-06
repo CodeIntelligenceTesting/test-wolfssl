@@ -1,15 +1,15 @@
 /* quic.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -26,25 +26,25 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
 #ifndef WOLFCRYPT_ONLY
-#ifdef WOLFSSL_QUIC
+#ifdef CI_QUIC
 
-#include <wolfssl/error-ssl.h>
-#include <wolfssl/ssl.h>
-#include <wolfssl/internal.h>
+#include <ci/error-ssl.h>
+#include <ci/ssl.h>
+#include <ci/internal.h>
 
-#include <wolfssl/openssl/buffer.h>
-#include <wolfssl/openssl/ecdsa.h>
-#include <wolfssl/openssl/evp.h>
-#include <wolfssl/openssl/kdf.h>
+#include <ci/openssl/buffer.h>
+#include <ci/openssl/ecdsa.h>
+#include <ci/openssl/evp.h>
+#include <ci/openssl/kdf.h>
 
 
 static int qr_length(const uint8_t *data, size_t len)
@@ -57,7 +57,7 @@ static int qr_length(const uint8_t *data, size_t len)
     return (int)rlen + 4;
 }
 
-static void quic_record_free(WOLFSSL *ssl, QuicRecord *r)
+static void quic_record_free(CI *ssl, QuicRecord *r)
 {
     (void)ssl;
     if (r->data) {
@@ -68,8 +68,8 @@ static void quic_record_free(WOLFSSL *ssl, QuicRecord *r)
 }
 
 
-static QuicRecord *quic_record_make(WOLFSSL *ssl,
-                                    WOLFSSL_ENCRYPTION_LEVEL level,
+static QuicRecord *quic_record_make(CI *ssl,
+                                    CI_ENCRYPTION_LEVEL level,
                                     const uint8_t *data, size_t len)
 {
     QuicRecord *qr;
@@ -78,13 +78,13 @@ static QuicRecord *quic_record_make(WOLFSSL *ssl,
     if (qr) {
         memset(qr, 0, sizeof(*qr));
         qr->level = level;
-        if (level == wolfssl_encryption_early_data) {
+        if (level == ci_encryption_early_data) {
             qr->capacity = qr->len = (word32)len;
         }
         else {
             qr->capacity = qr->len = (word32) qr_length(data, len);
-            if (qr->capacity > WOLFSSL_QUIC_MAX_RECORD_CAPACITY) {
-                WOLFSSL_MSG("QUIC length read larger than expected");
+            if (qr->capacity > CI_QUIC_MAX_RECORD_CAPACITY) {
+                CI_MSG("QUIC length read larger than expected");
                 quic_record_free(ssl, qr);
                 return NULL;
             }
@@ -112,11 +112,11 @@ static int quic_record_done(QuicRecord *r)
     return r->len && r->end >= r->len && r->start >= r->end;
 }
 
-static int quic_record_append(WOLFSSL *ssl, QuicRecord *qr, const uint8_t *data,
+static int quic_record_append(CI *ssl, QuicRecord *qr, const uint8_t *data,
                               size_t len, size_t *pconsumed)
 {
     size_t missing, consumed = 0;
-    int ret = WOLFSSL_SUCCESS;
+    int ret = CI_SUCCESS;
 
     (void)ssl;
     if (!qr->len && len) {
@@ -136,8 +136,8 @@ static int quic_record_append(WOLFSSL *ssl, QuicRecord *qr, const uint8_t *data,
         qr->len = (word32)qr_length(qr->data, qr->end);
 
         /* sanity check on length read from wire before use */
-        if (qr->len > WOLFSSL_QUIC_MAX_RECORD_CAPACITY) {
-            WOLFSSL_MSG("Length read for quic is larger than expected");
+        if (qr->len > CI_QUIC_MAX_RECORD_CAPACITY) {
+            CI_MSG("Length read for quic is larger than expected");
             ret = BUFFER_E;
             goto cleanup;
         }
@@ -146,7 +146,7 @@ static int quic_record_append(WOLFSSL *ssl, QuicRecord *qr, const uint8_t *data,
             uint8_t *ndata = (uint8_t*)XREALLOC(qr->data, qr->len, ssl->heap,
                                                 DYNAMIC_TYPE_TMP_BUFFER);
             if (!ndata) {
-                ret = WOLFSSL_FAILURE;
+                ret = CI_FAILURE;
                 goto cleanup;
             }
             qr->data = ndata;
@@ -167,7 +167,7 @@ static int quic_record_append(WOLFSSL *ssl, QuicRecord *qr, const uint8_t *data,
     consumed += len;
 
 cleanup:
-    *pconsumed = (ret == WOLFSSL_SUCCESS) ? consumed : 0;
+    *pconsumed = (ret == CI_SUCCESS) ? consumed : 0;
     return ret;
 }
 
@@ -208,7 +208,7 @@ static sword32 quic_record_transfer(QuicRecord* qr, byte* buf, word32 sz)
         rlen = (qr->len <= (word32)MAX_RECORD_SIZE) ?
                 qr->len : (word32)MAX_RECORD_SIZE;
         offset += add_rec_header(buf, rlen,
-                                 (qr->level == wolfssl_encryption_early_data) ?
+                                 (qr->level == ci_encryption_early_data) ?
                                   application_data : handshake);
         qr->rec_hdr_remain = rlen;
         sz -= offset;
@@ -272,7 +272,7 @@ void QuicTransportParam_free(const QuicTransportParam* tp, void* heap)
 }
 
 
-void wolfSSL_quic_clear(WOLFSSL* ssl)
+void cI_quic_clear(CI* ssl)
 {
     QuicEncData* qd;
 
@@ -290,8 +290,8 @@ void wolfSSL_quic_clear(WOLFSSL* ssl)
         QTP_FREE(ssl->quic.transport_peer_draft, ssl->heap);
         ssl->quic.transport_peer_draft = NULL;
     }
-    ssl->quic.enc_level_write = wolfssl_encryption_initial;
-    ssl->quic.enc_level_latest_recvd = wolfssl_encryption_initial;
+    ssl->quic.enc_level_write = ci_encryption_initial;
+    ssl->quic.enc_level_latest_recvd = ci_encryption_initial;
 
     while ((qd = ssl->quic.input_head)) {
         ssl->quic.input_head = qd->next;
@@ -307,9 +307,9 @@ void wolfSSL_quic_clear(WOLFSSL* ssl)
 }
 
 
-void wolfSSL_quic_free(WOLFSSL* ssl)
+void cI_quic_free(CI* ssl)
 {
-    wolfSSL_quic_clear(ssl);
+    cI_quic_clear(ssl);
     if (ssl->quic.transport_local) {
         QTP_FREE(ssl->quic.transport_local, ssl->heap);
         ssl->quic.transport_local = NULL;
@@ -319,86 +319,86 @@ void wolfSSL_quic_free(WOLFSSL* ssl)
 }
 
 
-static int ctx_check_quic_compat(const WOLFSSL_CTX* ctx)
+static int ctx_check_quic_compat(const CI_CTX* ctx)
 {
-    WOLFSSL_ENTER("ctx_check_quic_compat");
+    CI_ENTER("ctx_check_quic_compat");
     if (ctx->method->version.major != SSLv3_MAJOR
         || ctx->method->version.minor != TLSv1_3_MINOR
         || (ctx->method->downgrade && ctx->minDowngrade < TLSv1_3_MINOR)) {
-        WOLFSSL_MSG_EX("ctx not quic compatible: vmajor=%d, vminor=%d, downgrade=%d",
+        CI_MSG_EX("ctx not quic compatible: vmajor=%d, vminor=%d, downgrade=%d",
                        ctx->method->version.major,
                        ctx->method->version.minor,
                        ctx->method->downgrade
                       );
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
-static int check_method_sanity(const WOLFSSL_QUIC_METHOD* m)
+static int check_method_sanity(const CI_QUIC_METHOD* m)
 {
-    WOLFSSL_ENTER("check_method_sanity");
+    CI_ENTER("check_method_sanity");
     if (m && m->set_encryption_secrets
         && m->add_handshake_data
         && m->flush_flight
         && m->send_alert) {
-        return WOLFSSL_SUCCESS;
+        return CI_SUCCESS;
     }
-    return WOLFSSL_FAILURE;
+    return CI_FAILURE;
 }
 
-int wolfSSL_CTX_set_quic_method(WOLFSSL_CTX* ctx,
-                                const WOLFSSL_QUIC_METHOD* quic_method)
+int cI_CTX_set_quic_method(CI_CTX* ctx,
+                                const CI_QUIC_METHOD* quic_method)
 {
-    WOLFSSL_ENTER("wolfSSL_CTX_set_quic_method");
-    if (ctx_check_quic_compat(ctx) != WOLFSSL_SUCCESS
-        || check_method_sanity(quic_method) != WOLFSSL_SUCCESS) {
-        return WOLFSSL_FAILURE;
+    CI_ENTER("cI_CTX_set_quic_method");
+    if (ctx_check_quic_compat(ctx) != CI_SUCCESS
+        || check_method_sanity(quic_method) != CI_SUCCESS) {
+        return CI_FAILURE;
     }
     ctx->quic.method = quic_method;
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 
-int wolfSSL_set_quic_method(WOLFSSL* ssl,
-                            const WOLFSSL_QUIC_METHOD* quic_method)
+int cI_set_quic_method(CI* ssl,
+                            const CI_QUIC_METHOD* quic_method)
 {
-    WOLFSSL_ENTER("wolfSSL_set_quic_method");
-    if (ctx_check_quic_compat(ssl->ctx) != WOLFSSL_SUCCESS
-        || check_method_sanity(quic_method) != WOLFSSL_SUCCESS) {
-        return WOLFSSL_FAILURE;
+    CI_ENTER("cI_set_quic_method");
+    if (ctx_check_quic_compat(ssl->ctx) != CI_SUCCESS
+        || check_method_sanity(quic_method) != CI_SUCCESS) {
+        return CI_FAILURE;
     }
     ssl->quic.method = quic_method;
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 
-int wolfSSL_is_quic(WOLFSSL* ssl)
+int cI_is_quic(CI* ssl)
 {
-    return WOLFSSL_IS_QUIC(ssl);
+    return CI_IS_QUIC(ssl);
 }
 
 
-WOLFSSL_ENCRYPTION_LEVEL wolfSSL_quic_read_level(const WOLFSSL* ssl)
+CI_ENCRYPTION_LEVEL cI_quic_read_level(const CI* ssl)
 {
     return ssl->quic.enc_level_read;
 }
 
 
-WOLFSSL_ENCRYPTION_LEVEL wolfSSL_quic_write_level(const WOLFSSL* ssl)
+CI_ENCRYPTION_LEVEL cI_quic_write_level(const CI* ssl)
 {
     return ssl->quic.enc_level_write;
 }
 
 
-int wolfSSL_set_quic_transport_params(WOLFSSL* ssl,
+int cI_set_quic_transport_params(CI* ssl,
                                       const uint8_t* params,
                                       size_t params_len)
 {
     const QuicTransportParam* tp;
-    int ret = WOLFSSL_SUCCESS;
+    int ret = CI_SUCCESS;
 
-    WOLFSSL_ENTER("wolfSSL_set_quic_transport_params");
+    CI_ENTER("cI_set_quic_transport_params");
 
     if (!params || params_len == 0) {
         tp = NULL;
@@ -406,7 +406,7 @@ int wolfSSL_set_quic_transport_params(WOLFSSL* ssl,
     else {
         tp = QuicTransportParam_new(params, params_len, ssl->heap);
         if (!tp) {
-            ret = WOLFSSL_FAILURE;
+            ret = CI_FAILURE;
             goto cleanup;
         }
     }
@@ -415,12 +415,12 @@ int wolfSSL_set_quic_transport_params(WOLFSSL* ssl,
     ssl->quic.transport_local = tp;
 
 cleanup:
-    WOLFSSL_LEAVE("wolfSSL_set_quic_transport_params", ret);
+    CI_LEAVE("cI_set_quic_transport_params", ret);
     return ret;
 }
 
 
-void wolfSSL_get_peer_quic_transport_params(const WOLFSSL* ssl,
+void cI_get_peer_quic_transport_params(const CI* ssl,
                                             const uint8_t** out_params,
                                             size_t* out_params_len)
 {
@@ -432,7 +432,7 @@ void wolfSSL_get_peer_quic_transport_params(const WOLFSSL* ssl,
 }
 
 
-int wolfSSL_get_peer_quic_transport_version(const WOLFSSL* ssl)
+int cI_get_peer_quic_transport_version(const CI* ssl)
 {
     return ssl->quic.transport_peer ?
         TLSX_KEY_QUIC_TP_PARAMS : (ssl->quic.transport_peer_draft ?
@@ -440,13 +440,13 @@ int wolfSSL_get_peer_quic_transport_version(const WOLFSSL* ssl)
 }
 
 
-void wolfSSL_set_quic_use_legacy_codepoint(WOLFSSL* ssl, int use_legacy)
+void cI_set_quic_use_legacy_codepoint(CI* ssl, int use_legacy)
 {
     ssl->quic.transport_version = use_legacy ? TLSX_KEY_QUIC_TP_PARAMS_DRAFT
         : TLSX_KEY_QUIC_TP_PARAMS;
 }
 
-void wolfSSL_set_quic_transport_version(WOLFSSL* ssl, int version)
+void cI_set_quic_transport_version(CI* ssl, int version)
 {
     if (version == TLSX_KEY_QUIC_TP_PARAMS
         || version == TLSX_KEY_QUIC_TP_PARAMS_DRAFT
@@ -454,18 +454,18 @@ void wolfSSL_set_quic_transport_version(WOLFSSL* ssl, int version)
         ssl->quic.transport_version = version;
     }
     else {
-        WOLFSSL_MSG("wolfSSL_set_quic_transport_version: invalid version");
+        CI_MSG("cI_set_quic_transport_version: invalid version");
     }
 }
 
 
-int wolfSSL_get_quic_transport_version(const WOLFSSL* ssl)
+int cI_get_quic_transport_version(const CI* ssl)
 {
     return ssl->quic.transport_version;
 }
 
 
-int wolfSSL_quic_add_transport_extensions(WOLFSSL* ssl, int msg_type)
+int cI_quic_add_transport_extensions(CI* ssl, int msg_type)
 {
     /* RFC 9001, ch. 8.2: "The quic_transport_parameters extension is carried
      * in the ClientHello and the EncryptedExtensions messages during the
@@ -528,20 +528,20 @@ int wolfSSL_quic_add_transport_extensions(WOLFSSL* ssl, int msg_type)
 
 #define QUIC_HS_FLIGHT_LIMIT_DEFAULT      (16*  1024)
 
-size_t wolfSSL_quic_max_handshake_flight_len(const WOLFSSL* ssl,
-                                             WOLFSSL_ENCRYPTION_LEVEL level)
+size_t cI_quic_max_handshake_flight_len(const CI* ssl,
+                                             CI_ENCRYPTION_LEVEL level)
 {
     switch (level) {
-        case wolfssl_encryption_initial:
-        case wolfssl_encryption_application:
+        case ci_encryption_initial:
+        case ci_encryption_application:
                 return QUIC_HS_FLIGHT_LIMIT_DEFAULT;
-        case wolfssl_encryption_early_data:
+        case ci_encryption_early_data:
             return 0; /* QUIC does not send at this level */
-        case wolfssl_encryption_handshake:
+        case ci_encryption_handshake:
             /* during handshake itself, certificates may be exchanged which
              * exceed our default limit, advise a higher limit one.
              */
-            if (ssl->options.side == WOLFSSL_SERVER_END) {
+            if (ssl->options.side == CI_SERVER_END) {
                 if (ssl->options.verifyPeer
                     && MAX_CERTIFICATE_SZ > QUIC_HS_FLIGHT_LIMIT_DEFAULT)
                     return MAX_CERTIFICATE_SZ;
@@ -558,8 +558,8 @@ size_t wolfSSL_quic_max_handshake_flight_len(const WOLFSSL* ssl,
 }
 
 
-#ifdef WOLFSSL_EARLY_DATA
-void wolfSSL_set_quic_early_data_enabled(WOLFSSL* ssl, int enabled)
+#ifdef CI_EARLY_DATA
+void cI_set_quic_early_data_enabled(CI* ssl, int enabled)
 {
     /* This only has effect on server and when the handshake has
      * not started yet.
@@ -567,27 +567,27 @@ void wolfSSL_set_quic_early_data_enabled(WOLFSSL* ssl, int enabled)
      * not return any error, sadly. So we just ignore any
      * unsuccessful use. But we can produce some warnings.
      */
-    if (!WOLFSSL_IS_QUIC(ssl)) {
-        WOLFSSL_MSG("wolfSSL_set_quic_early_data_enabled: not a QUIC SSL");
+    if (!CI_IS_QUIC(ssl)) {
+        CI_MSG("cI_set_quic_early_data_enabled: not a QUIC SSL");
     }
     else if (ssl->options.handShakeState != NULL_STATE) {
-        WOLFSSL_MSG("wolfSSL_set_quic_early_data_enabled: handshake started");
+        CI_MSG("cI_set_quic_early_data_enabled: handshake started");
     }
     else {
-        wolfSSL_set_max_early_data(ssl, enabled ? UINT32_MAX : 0);
+        cI_set_max_early_data(ssl, enabled ? UINT32_MAX : 0);
     }
 }
-#endif /* WOLFSSL_EARLY_DATA */
+#endif /* CI_EARLY_DATA */
 
-int wolfSSL_quic_do_handshake(WOLFSSL* ssl)
+int cI_quic_do_handshake(CI* ssl)
 {
-    int ret = WOLFSSL_SUCCESS;
+    int ret = CI_SUCCESS;
 
-    WOLFSSL_ENTER("wolfSSL_quic_do_handshake");
+    CI_ENTER("cI_quic_do_handshake");
 
-    if (!wolfSSL_is_quic(ssl)) {
-        WOLFSSL_MSG("WOLFSSL_QUIC_DO_HANDSHAKE not a QUIC SSL");
-        ret = WOLFSSL_FAILURE;
+    if (!cI_is_quic(ssl)) {
+        CI_MSG("CI_QUIC_DO_HANDSHAKE not a QUIC SSL");
+        ret = CI_FAILURE;
         goto cleanup;
     }
 
@@ -596,37 +596,37 @@ int wolfSSL_quic_do_handshake(WOLFSSL* ssl)
          * indicates that we are not DONE. This seems to happen
          * when resuming sessions and an EARLY_DATA indicator
          * is presented by the client.
-         * Theory: wolfSSL expects the APP to read the early data
+         * Theory: cI expects the APP to read the early data
          * and silently continues the handshake when the EndOfEarlyData
          * and the client Finished arrives.
          * This confuses the QUIC state handling.
          */
-#ifdef WOLFSSL_EARLY_DATA
+#ifdef CI_EARLY_DATA
         if (ssl->options.maxEarlyDataSz) {
             byte tmpbuffer[256];
             int len;
 
-            if (ssl->options.side == WOLFSSL_CLIENT_END) {
+            if (ssl->options.side == CI_CLIENT_END) {
                 if (ssl->options.resuming) {
-                    ret = wolfSSL_write_early_data(ssl, tmpbuffer, 0, &len);
+                    ret = cI_write_early_data(ssl, tmpbuffer, 0, &len);
                 }
             }
             else {
-                ret = wolfSSL_read_early_data(ssl, tmpbuffer,
+                ret = cI_read_early_data(ssl, tmpbuffer,
                                               sizeof(tmpbuffer), &len);
                 if (ret < 0 && ssl->error == ZERO_RETURN) {
                     /* this is expected, since QUIC handles the actual early
                      * data separately. */
-                    ret = WOLFSSL_SUCCESS;
+                    ret = CI_SUCCESS;
                 }
             }
             if (ret < 0) {
                 goto cleanup;
             }
         }
-#endif /* WOLFSSL_EARLY_DATA */
+#endif /* CI_EARLY_DATA */
 
-        ret = wolfSSL_SSL_do_handshake_internal(ssl);
+        ret = cI_SSL_do_handshake_internal(ssl);
         if (ret <= 0)
             goto cleanup;
     }
@@ -635,55 +635,55 @@ cleanup:
     if (ret <= 0
         && ssl->options.handShakeState == HANDSHAKE_DONE
         && (ssl->error == ZERO_RETURN || ssl->error == WANT_READ)) {
-        ret = WOLFSSL_SUCCESS;
+        ret = CI_SUCCESS;
     }
-    if (ret == WOLFSSL_SUCCESS) {
-        ssl->error = WOLFSSL_ERROR_NONE;
+    if (ret == CI_SUCCESS) {
+        ssl->error = CI_ERROR_NONE;
     }
-    WOLFSSL_LEAVE("wolfSSL_quic_do_handshake", ret);
+    CI_LEAVE("cI_quic_do_handshake", ret);
     return ret;
 }
 
-int wolfSSL_quic_read_write(WOLFSSL* ssl)
+int cI_quic_read_write(CI* ssl)
 {
-    int ret = WOLFSSL_SUCCESS;
+    int ret = CI_SUCCESS;
 
-    WOLFSSL_ENTER("wolfSSL_quic_read_write");
+    CI_ENTER("cI_quic_read_write");
 
-    if (!wolfSSL_is_quic(ssl)) {
-        WOLFSSL_MSG("WOLFSSL_QUIC_READ_WRITE not a QUIC SSL");
-        ret = WOLFSSL_FAILURE;
+    if (!cI_is_quic(ssl)) {
+        CI_MSG("CI_QUIC_READ_WRITE not a QUIC SSL");
+        ret = CI_FAILURE;
         goto cleanup;
     }
 
     if (ssl->options.handShakeState != HANDSHAKE_DONE) {
-        ret = wolfSSL_quic_do_handshake(ssl);
-        if (ret != WOLFSSL_SUCCESS)
+        ret = cI_quic_do_handshake(ssl);
+        if (ret != CI_SUCCESS)
             goto cleanup;
     }
 
-    ret = wolfSSL_process_quic_post_handshake(ssl);
+    ret = cI_process_quic_post_handshake(ssl);
 
 cleanup:
-    WOLFSSL_LEAVE("wolfSSL_quic_read_write", ret);
+    CI_LEAVE("cI_quic_read_write", ret);
     return ret;
 }
 
-int wolfSSL_process_quic_post_handshake(WOLFSSL* ssl)
+int cI_process_quic_post_handshake(CI* ssl)
 {
-    int ret = WOLFSSL_SUCCESS, nret;
+    int ret = CI_SUCCESS, nret;
 
-    WOLFSSL_ENTER("wolfSSL_process_quic_post_handshake");
+    CI_ENTER("cI_process_quic_post_handshake");
 
-    if (!wolfSSL_is_quic(ssl)) {
-        WOLFSSL_MSG("WOLFSSL_QUIC_POST_HS not a QUIC SSL");
-        ret = WOLFSSL_FAILURE;
+    if (!cI_is_quic(ssl)) {
+        CI_MSG("CI_QUIC_POST_HS not a QUIC SSL");
+        ret = CI_FAILURE;
         goto cleanup;
     }
 
     if (ssl->options.handShakeState != HANDSHAKE_DONE) {
-        WOLFSSL_MSG("WOLFSSL_QUIC_POST_HS handshake is not done yet");
-        ret = WOLFSSL_FAILURE;
+        CI_MSG("CI_QUIC_POST_HS handshake is not done yet");
+        ret = CI_FAILURE;
         goto cleanup;
     }
 
@@ -699,42 +699,42 @@ int wolfSSL_process_quic_post_handshake(WOLFSSL* ssl)
     }
 
 cleanup:
-    WOLFSSL_LEAVE("wolfSSL_process_quic_post_handshake", ret);
+    CI_LEAVE("cI_process_quic_post_handshake", ret);
     return ret;
 }
 
 
-int wolfSSL_provide_quic_data(WOLFSSL* ssl, WOLFSSL_ENCRYPTION_LEVEL level,
+int cI_provide_quic_data(CI* ssl, CI_ENCRYPTION_LEVEL level,
                               const uint8_t* data, size_t len)
 {
-    int ret = WOLFSSL_SUCCESS;
+    int ret = CI_SUCCESS;
     size_t l;
 
-    WOLFSSL_ENTER("wolfSSL_provide_quic_data");
-    if (!wolfSSL_is_quic(ssl)) {
-        WOLFSSL_MSG("WOLFSSL_QUIC_PROVIDE_DATA not a QUIC SSL");
-        ret = WOLFSSL_FAILURE;
+    CI_ENTER("cI_provide_quic_data");
+    if (!cI_is_quic(ssl)) {
+        CI_MSG("CI_QUIC_PROVIDE_DATA not a QUIC SSL");
+        ret = CI_FAILURE;
         goto cleanup;
     }
 
-    if (level < wolfSSL_quic_read_level(ssl)
+    if (level < cI_quic_read_level(ssl)
         || (ssl->quic.input_tail && level < ssl->quic.input_tail->level)
         || level < ssl->quic.enc_level_latest_recvd) {
-        WOLFSSL_MSG("WOLFSSL_QUIC_PROVIDE_DATA wrong encryption level");
-        ret = WOLFSSL_FAILURE;
+        CI_MSG("CI_QUIC_PROVIDE_DATA wrong encryption level");
+        ret = CI_FAILURE;
         goto cleanup;
     }
 
     while (len > 0) {
         if (ssl->quic.scratch) {
             if (ssl->quic.scratch->level != level) {
-                WOLFSSL_MSG("WOLFSSL_QUIC_PROVIDE_DATA wrong encryption level");
-                ret = WOLFSSL_FAILURE;
+                CI_MSG("CI_QUIC_PROVIDE_DATA wrong encryption level");
+                ret = CI_FAILURE;
                 goto cleanup;
             }
 
             ret = quic_record_append(ssl, ssl->quic.scratch, data, len, &l);
-            if (ret != WOLFSSL_SUCCESS) {
+            if (ret != CI_SUCCESS) {
                 goto cleanup;
             }
             data += l;
@@ -755,7 +755,7 @@ int wolfSSL_provide_quic_data(WOLFSSL* ssl, WOLFSSL_ENCRYPTION_LEVEL level,
             /* start of next record with all bytes for the header */
             ssl->quic.scratch = quic_record_make(ssl, level, data, len);
             if (!ssl->quic.scratch) {
-                ret = WOLFSSL_FAILURE;
+                ret = CI_FAILURE;
                 goto cleanup;
             }
         }
@@ -764,18 +764,18 @@ int wolfSSL_provide_quic_data(WOLFSSL* ssl, WOLFSSL_ENCRYPTION_LEVEL level,
     ssl->quic.enc_level_latest_recvd = level;
 
 cleanup:
-    WOLFSSL_LEAVE("wolfSSL_provide_quic_data", ret);
+    CI_LEAVE("cI_provide_quic_data", ret);
     return ret;
 }
 
 
 /* Called internally when SSL wants a certain amount of input. */
-int wolfSSL_quic_receive(WOLFSSL* ssl, byte* buf, word32 sz)
+int cI_quic_receive(CI* ssl, byte* buf, word32 sz)
 {
     sword32 n = 0;
     int transferred = 0;
 
-    WOLFSSL_ENTER("wolfSSL_quic_receive");
+    CI_ENTER("cI_quic_receive");
     while (sz > 0) {
         n = 0;
         if (ssl->quic.input_head) {
@@ -807,7 +807,7 @@ int wolfSSL_quic_receive(WOLFSSL* ssl, byte* buf, word32 sz)
         transferred += (int)n;
     }
 cleanup:
-    WOLFSSL_LEAVE("wolfSSL_quic_receive", transferred);
+    CI_LEAVE("cI_quic_receive", transferred);
     return transferred;
 }
 
@@ -817,7 +817,7 @@ cleanup:
  * The messages in the output buffer are unencrypted TLS records. We need
  * to forward the content of those records.
  */
-static int wolfSSL_quic_send_internal(WOLFSSL* ssl)
+static int cI_quic_send_internal(CI* ssl)
 {
     int ret = 0, aret;
     size_t len;
@@ -826,7 +826,7 @@ static int wolfSSL_quic_send_internal(WOLFSSL* ssl)
     word32 idx, length;
     byte* output;
 
-    WOLFSSL_ENTER("wolfSSL_quic_send");
+    CI_ENTER("cI_quic_send");
 
     idx = ssl->buffers.outputBuffer.idx;
     length = ssl->buffers.outputBuffer.length;
@@ -842,7 +842,7 @@ static int wolfSSL_quic_send_internal(WOLFSSL* ssl)
                 ssl->quic.output_rec_level, (const uint8_t*)output, len);
             if (aret != 1) {
                 /* The application has an error. General disaster. */
-                WOLFSSL_MSG("WOLFSSL_QUIC_SEND application failed");
+                CI_MSG("CI_QUIC_SEND application failed");
                 ret = FWRITE_ERROR;
                 goto cleanup;
             }
@@ -860,10 +860,10 @@ static int wolfSSL_quic_send_internal(WOLFSSL* ssl)
             ssl->quic.output_rec_level = ssl->quic.enc_level_write;
             if (rl->type == application_data) {
                 if (ssl->options.handShakeState != HANDSHAKE_DONE) {
-                    ssl->quic.output_rec_level = wolfssl_encryption_early_data;
+                    ssl->quic.output_rec_level = ci_encryption_early_data;
                 }
                 else {
-                    WOLFSSL_MSG("WOLFSSL_QUIC_SEND app data after handshake");
+                    CI_MSG("CI_QUIC_SEND app data after handshake");
                     ret = FWRITE_ERROR;
                     goto cleanup;
                 }
@@ -875,33 +875,33 @@ static int wolfSSL_quic_send_internal(WOLFSSL* ssl)
     ssl->buffers.outputBuffer.length = 0;
 
 cleanup:
-    WOLFSSL_LEAVE("wolfSSL_quic_send", ret);
+    CI_LEAVE("cI_quic_send", ret);
     return ret;
 }
 
-int wolfSSL_quic_send(WOLFSSL* ssl)
+int cI_quic_send(CI* ssl)
 {
-    return wolfSSL_quic_send_internal(ssl);
+    return cI_quic_send_internal(ssl);
 }
 
-int wolfSSL_quic_forward_secrets(WOLFSSL* ssl, int ktype, int side)
+int cI_quic_forward_secrets(CI* ssl, int ktype, int side)
 {
     const uint8_t* rx_secret = NULL, *tx_secret = NULL;
-    WOLFSSL_ENCRYPTION_LEVEL level;
+    CI_ENCRYPTION_LEVEL level;
     int ret = 0;
 
-    WOLFSSL_ENTER("wolfSSL_quic_forward_secrets");
+    CI_ENTER("cI_quic_forward_secrets");
     switch (ktype) {
         case early_data_key:
-            level = wolfssl_encryption_early_data;
+            level = ci_encryption_early_data;
             break;
         case handshake_key:
-            level = wolfssl_encryption_handshake;
+            level = ci_encryption_handshake;
             break;
         case traffic_key:
             FALL_THROUGH;
         case update_traffic_key:
-            level = wolfssl_encryption_application;
+            level = ci_encryption_application;
             break;
         case no_key:
             FALL_THROUGH;
@@ -911,16 +911,16 @@ int wolfSSL_quic_forward_secrets(WOLFSSL* ssl, int ktype, int side)
     }
 
     if (side == ENCRYPT_AND_DECRYPT_SIDE || side == ENCRYPT_SIDE_ONLY) {
-        tx_secret = (ssl->options.side == WOLFSSL_CLIENT_END) ?
+        tx_secret = (ssl->options.side == CI_CLIENT_END) ?
             ssl->clientSecret : ssl->serverSecret;
     }
     if (side == ENCRYPT_AND_DECRYPT_SIDE || side == DECRYPT_SIDE_ONLY) {
-        rx_secret = (ssl->options.side == WOLFSSL_CLIENT_END) ?
+        rx_secret = (ssl->options.side == CI_CLIENT_END) ?
             ssl->serverSecret : ssl->clientSecret;
     }
 
     if (!tx_secret && !rx_secret) {
-        WOLFSSL_MSG("WOLFSSL_QUIC_FORWARD_SECRETS neither "
+        CI_MSG("CI_QUIC_FORWARD_SECRETS neither "
                     "enc- nor decrypt specified");
         goto cleanup;
     }
@@ -943,22 +943,22 @@ int wolfSSL_quic_forward_secrets(WOLFSSL* ssl, int ktype, int side)
      }
 
 cleanup:
-    WOLFSSL_LEAVE("wolfSSL_quic_forward_secrets", ret);
+    CI_LEAVE("cI_quic_forward_secrets", ret);
     return ret;
 }
 
-int wolfSSL_quic_keys_active(WOLFSSL* ssl, enum encrypt_side side)
+int cI_quic_keys_active(CI* ssl, enum encrypt_side side)
 {
     int ret = 0;
 
-    WOLFSSL_ENTER("wolfSSL_quic_keys_active");
+    CI_ENTER("cI_quic_keys_active");
     /* Keys derived from recent secrets have been activated */
     if (side == ENCRYPT_AND_DECRYPT_SIDE || side == ENCRYPT_SIDE_ONLY) {
         /* If there is data in the output buffers, it was supposed to be
          * encrypted at the previous level. We need to remember that when
          * forwarding this data to the QUIC protocol application. */
         if (ssl->buffers.outputBuffer.length > 0) {
-            ret = wolfSSL_quic_send_internal(ssl);
+            ret = cI_quic_send_internal(ssl);
             if (ret)
                 goto cleanup;
         }
@@ -968,20 +968,20 @@ int wolfSSL_quic_keys_active(WOLFSSL* ssl, enum encrypt_side side)
         ssl->quic.enc_level_read = ssl->quic.enc_level_read_next;
     }
 cleanup:
-    WOLFSSL_LEAVE("wolfSSL_quic_keys_active", ret);
+    CI_LEAVE("cI_quic_keys_active", ret);
     return ret;
 }
 
-const WOLFSSL_EVP_CIPHER* wolfSSL_quic_get_aead(WOLFSSL* ssl)
+const CI_EVP_CIPHER* cI_quic_get_aead(CI* ssl)
 {
-    WOLFSSL_CIPHER* cipher = NULL;
-    const WOLFSSL_EVP_CIPHER* evp_cipher = NULL;
+    CI_CIPHER* cipher = NULL;
+    const CI_EVP_CIPHER* evp_cipher = NULL;
 
     if (ssl == NULL) {
         return NULL;
     }
 
-    cipher = wolfSSL_get_current_cipher(ssl);
+    cipher = cI_get_current_cipher(ssl);
 
     if (cipher == NULL) {
         return NULL;
@@ -990,23 +990,23 @@ const WOLFSSL_EVP_CIPHER* wolfSSL_quic_get_aead(WOLFSSL* ssl)
     switch (cipher->cipherSuite) {
 #if !defined(NO_AES) && defined(HAVE_AESGCM)
         case TLS_AES_128_GCM_SHA256:
-            evp_cipher = wolfSSL_EVP_aes_128_gcm();
+            evp_cipher = cI_EVP_aes_128_gcm();
             break;
         case TLS_AES_256_GCM_SHA384:
-            evp_cipher = wolfSSL_EVP_aes_256_gcm();
+            evp_cipher = cI_EVP_aes_256_gcm();
             break;
 #endif
 #if defined(HAVE_CHACHA) && defined(HAVE_POLY1305)
         case TLS_CHACHA20_POLY1305_SHA256:
-            evp_cipher = wolfSSL_EVP_chacha20_poly1305();
+            evp_cipher = cI_EVP_chacha20_poly1305();
             break;
 #endif
-#if !defined(NO_AES) && defined(HAVE_AESCCM) && defined(WOLFSSL_AES_128)
+#if !defined(NO_AES) && defined(HAVE_AESCCM) && defined(CI_AES_128)
         case TLS_AES_128_CCM_SHA256:
-            evp_cipher = wolfSSL_EVP_aes_128_ccm();
+            evp_cipher = cI_EVP_aes_128_ccm();
             break;
         case TLS_AES_128_CCM_8_SHA256:
-            WOLFSSL_MSG("wolfSSL_quic_get_aead: no CCM-8 support in EVP layer");
+            CI_MSG("cI_quic_get_aead: no CCM-8 support in EVP layer");
             evp_cipher = NULL;
             break;
 #endif
@@ -1018,67 +1018,67 @@ const WOLFSSL_EVP_CIPHER* wolfSSL_quic_get_aead(WOLFSSL* ssl)
 
     if (!evp_cipher) {
         /* should not happen, as SSL* should not have negotiated it? */
-        WOLFSSL_MSG("wolfSSL_quic_get_aead: current cipher not supported");
+        CI_MSG("cI_quic_get_aead: current cipher not supported");
         return NULL;
     }
     return evp_cipher;
 }
 
 /* currently only used if HAVE_CHACHA && HAVE_POLY1305. */
-WC_MAYBE_UNUSED static int evp_cipher_eq(const WOLFSSL_EVP_CIPHER* c1,
-                         const WOLFSSL_EVP_CIPHER* c2)
+WC_MAYBE_UNUSED static int evp_cipher_eq(const CI_EVP_CIPHER* c1,
+                         const CI_EVP_CIPHER* c2)
 {
     /* We could check on nid equality, but we seem to have singulars */
     return c1 == c2;
 }
 
-const WOLFSSL_EVP_CIPHER* wolfSSL_quic_get_hp(WOLFSSL* ssl)
+const CI_EVP_CIPHER* cI_quic_get_hp(CI* ssl)
 {
-    WOLFSSL_CIPHER* cipher = NULL;
-    const WOLFSSL_EVP_CIPHER* evp_cipher = NULL;
+    CI_CIPHER* cipher = NULL;
+    const CI_EVP_CIPHER* evp_cipher = NULL;
 
     if (ssl == NULL) {
         return NULL;
     }
 
-    cipher = wolfSSL_get_current_cipher(ssl);
+    cipher = cI_get_current_cipher(ssl);
 
     if (cipher == NULL) {
         return NULL;
     }
 
     switch (cipher->cipherSuite) {
-#if !defined(NO_AES) && defined(HAVE_AESGCM) && defined(WOLFSSL_AES_COUNTER)
+#if !defined(NO_AES) && defined(HAVE_AESGCM) && defined(CI_AES_COUNTER)
         /* This has to be CTR even though the spec says that ECB is used for
          * mask generation. ngtcp2_crypto_hp_mask uses a hack where they pass
          * in the "ECB" input as the IV for the CTR cipher and then the input
          * is just a cleared buffer. They do this so that the EVP
          * init-update-final cycle can be used without the padding that is added
          * for EVP_aes_(128|256)_ecb. */
-#if defined(WOLFSSL_AES_128)
+#if defined(CI_AES_128)
         case TLS_AES_128_GCM_SHA256:
-            evp_cipher = wolfSSL_EVP_aes_128_ctr();
+            evp_cipher = cI_EVP_aes_128_ctr();
             break;
 #endif
-#if defined(WOLFSSL_AES_256)
+#if defined(CI_AES_256)
         case TLS_AES_256_GCM_SHA384:
-            evp_cipher = wolfSSL_EVP_aes_256_ctr();
+            evp_cipher = cI_EVP_aes_256_ctr();
             break;
 #endif
 #endif
 #if defined(HAVE_CHACHA) && defined(HAVE_POLY1305)
         case TLS_CHACHA20_POLY1305_SHA256:
-            evp_cipher = wolfSSL_EVP_chacha20();
+            evp_cipher = cI_EVP_chacha20();
             break;
 #endif
-#if !defined(NO_AES) && defined(HAVE_AESCCM) && defined(WOLFSSL_AES_128) && \
-        defined(WOLFSSL_AES_COUNTER)
+#if !defined(NO_AES) && defined(HAVE_AESCCM) && defined(CI_AES_128) && \
+        defined(CI_AES_COUNTER)
         /* This has to be CTR. See comment above. */
         case TLS_AES_128_CCM_SHA256:
-            evp_cipher = wolfSSL_EVP_aes_128_ctr();
+            evp_cipher = cI_EVP_aes_128_ctr();
             break;
         case TLS_AES_128_CCM_8_SHA256:
-            WOLFSSL_MSG("wolfSSL_quic_get_hp: no CCM-8 support in EVP layer");
+            CI_MSG("cI_quic_get_hp: no CCM-8 support in EVP layer");
             evp_cipher = NULL;
             break;
 #endif
@@ -1089,231 +1089,231 @@ const WOLFSSL_EVP_CIPHER* wolfSSL_quic_get_hp(WOLFSSL* ssl)
 
     if (!evp_cipher) {
         /* should not happen, as SSL* should not have negotiated it? */
-        WOLFSSL_MSG("wolfSSL_quic_get_hp: current cipher not supported");
+        CI_MSG("cI_quic_get_hp: current cipher not supported");
         return NULL;
     }
     return evp_cipher;
 }
 
-size_t wolfSSL_quic_get_aead_tag_len(const WOLFSSL_EVP_CIPHER* aead_cipher)
+size_t cI_quic_get_aead_tag_len(const CI_EVP_CIPHER* aead_cipher)
 {
     size_t ret;
-#ifdef WOLFSSL_SMALL_STACK
-    WOLFSSL_EVP_CIPHER_CTX *ctx = wolfSSL_EVP_CIPHER_CTX_new();
+#ifdef CI_SMALL_STACK
+    CI_EVP_CIPHER_CTX *ctx = cI_EVP_CIPHER_CTX_new();
     if (ctx == NULL)
         return 0;
 #else
-    WOLFSSL_EVP_CIPHER_CTX ctx[1];
+    CI_EVP_CIPHER_CTX ctx[1];
 #endif
 
     XMEMSET(ctx, 0, sizeof(*ctx));
-    if (wolfSSL_EVP_CipherInit(ctx, aead_cipher, NULL, NULL, 0)
-        == WOLFSSL_SUCCESS) {
+    if (cI_EVP_CipherInit(ctx, aead_cipher, NULL, NULL, 0)
+        == CI_SUCCESS) {
         ret = (size_t)ctx->authTagSz;
     } else {
         ret = 0;
     }
 
-    (void)wolfSSL_EVP_CIPHER_CTX_cleanup(ctx);
-#ifdef WOLFSSL_SMALL_STACK
+    (void)cI_EVP_CIPHER_CTX_cleanup(ctx);
+#ifdef CI_SMALL_STACK
     XFREE(ctx, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
     return ret;
 }
 
-int wolfSSL_quic_aead_is_gcm(const WOLFSSL_EVP_CIPHER* aead_cipher)
+int cI_quic_aead_is_gcm(const CI_EVP_CIPHER* aead_cipher)
 {
-    return WOLFSSL_EVP_CIPHER_mode(aead_cipher) == WOLFSSL_EVP_CIPH_GCM_MODE;
+    return CI_EVP_CIPHER_mode(aead_cipher) == CI_EVP_CIPH_GCM_MODE;
 }
 
-int wolfSSL_quic_aead_is_ccm(const WOLFSSL_EVP_CIPHER* aead_cipher)
+int cI_quic_aead_is_ccm(const CI_EVP_CIPHER* aead_cipher)
 {
-    return WOLFSSL_EVP_CIPHER_mode(aead_cipher) == WOLFSSL_EVP_CIPH_CCM_MODE;
+    return CI_EVP_CIPHER_mode(aead_cipher) == CI_EVP_CIPH_CCM_MODE;
 }
 
-int wolfSSL_quic_aead_is_chacha20(const WOLFSSL_EVP_CIPHER* aead_cipher)
+int cI_quic_aead_is_chacha20(const CI_EVP_CIPHER* aead_cipher)
 {
 #if defined(HAVE_CHACHA) && defined(HAVE_POLY1305)
-    return evp_cipher_eq(aead_cipher, wolfSSL_EVP_chacha20_poly1305());
+    return evp_cipher_eq(aead_cipher, cI_EVP_chacha20_poly1305());
 #else
     (void)aead_cipher;
     return 0;
 #endif
 }
 
-const WOLFSSL_EVP_MD* wolfSSL_quic_get_md(WOLFSSL* ssl)
+const CI_EVP_MD* cI_quic_get_md(CI* ssl)
 {
     /* a copy from the handshake md setup */
     switch(ssl->specs.mac_algorithm) {
         case no_mac:
     #ifndef NO_MD5
         case md5_mac:
-            return wolfSSL_EVP_md5();
+            return cI_EVP_md5();
     #endif
     #ifndef NO_SHA
         case sha_mac:
-            return wolfSSL_EVP_sha1();
+            return cI_EVP_sha1();
     #endif
-    #ifdef WOLFSSL_SHA224
+    #ifdef CI_SHA224
         case sha224_mac:
-            return wolfSSL_EVP_sha224();
+            return cI_EVP_sha224();
     #endif
         case sha256_mac:
-            return wolfSSL_EVP_sha256();
-    #ifdef WOLFSSL_SHA384
+            return cI_EVP_sha256();
+    #ifdef CI_SHA384
         case sha384_mac:
-            return wolfSSL_EVP_sha384();
+            return cI_EVP_sha384();
     #endif
-    #ifdef WOLFSSL_SHA512
+    #ifdef CI_SHA512
         case sha512_mac:
-            return wolfSSL_EVP_sha512();
+            return cI_EVP_sha512();
     #endif
         case rmd_mac:
         case blake2b_mac:
-            WOLFSSL_MSG("no suitable EVP_MD");
+            CI_MSG("no suitable EVP_MD");
             return NULL;
         default:
-            WOLFSSL_MSG("Unknown mac algorithm");
+            CI_MSG("Unknown mac algorithm");
             return NULL;
     }
 }
 
 #ifdef OPENSSL_EXTRA
 
-int wolfSSL_quic_hkdf_extract(uint8_t* dest, const WOLFSSL_EVP_MD* md,
+int cI_quic_hkdf_extract(uint8_t* dest, const CI_EVP_MD* md,
                               const uint8_t* secret, size_t secretlen,
                               const uint8_t* salt, size_t saltlen)
 {
-    WOLFSSL_EVP_PKEY_CTX* pctx = NULL;
-    size_t destlen = (size_t)wolfSSL_EVP_MD_size(md);
-    int ret = WOLFSSL_SUCCESS;
+    CI_EVP_PKEY_CTX* pctx = NULL;
+    size_t destlen = (size_t)cI_EVP_MD_size(md);
+    int ret = CI_SUCCESS;
 
-    WOLFSSL_ENTER("wolfSSL_quic_hkdf_extract");
+    CI_ENTER("cI_quic_hkdf_extract");
 
-    pctx = wolfSSL_EVP_PKEY_CTX_new_id(NID_hkdf, NULL);
+    pctx = cI_EVP_PKEY_CTX_new_id(NID_hkdf, NULL);
     if (pctx == NULL) {
-        ret = WOLFSSL_FAILURE;
+        ret = CI_FAILURE;
         goto cleanup;
     }
 
-    if (wolfSSL_EVP_PKEY_derive_init(pctx) != WOLFSSL_SUCCESS
-        || wolfSSL_EVP_PKEY_CTX_hkdf_mode(
-                pctx, EVP_PKEY_HKDEF_MODE_EXTRACT_ONLY) != WOLFSSL_SUCCESS
-        || wolfSSL_EVP_PKEY_CTX_set_hkdf_md(pctx, md) != WOLFSSL_SUCCESS
-        || wolfSSL_EVP_PKEY_CTX_set1_hkdf_salt(
-                pctx, (byte*)salt, (int)saltlen) != WOLFSSL_SUCCESS
-        || wolfSSL_EVP_PKEY_CTX_set1_hkdf_key(
-                pctx, (byte*)secret, (int)secretlen) != WOLFSSL_SUCCESS
-        || wolfSSL_EVP_PKEY_derive(pctx, dest, &destlen) != WOLFSSL_SUCCESS) {
-        ret = WOLFSSL_FAILURE;
+    if (cI_EVP_PKEY_derive_init(pctx) != CI_SUCCESS
+        || cI_EVP_PKEY_CTX_hkdf_mode(
+                pctx, EVP_PKEY_HKDEF_MODE_EXTRACT_ONLY) != CI_SUCCESS
+        || cI_EVP_PKEY_CTX_set_hkdf_md(pctx, md) != CI_SUCCESS
+        || cI_EVP_PKEY_CTX_set1_hkdf_salt(
+                pctx, (byte*)salt, (int)saltlen) != CI_SUCCESS
+        || cI_EVP_PKEY_CTX_set1_hkdf_key(
+                pctx, (byte*)secret, (int)secretlen) != CI_SUCCESS
+        || cI_EVP_PKEY_derive(pctx, dest, &destlen) != CI_SUCCESS) {
+        ret = CI_FAILURE;
         goto cleanup;
     }
 
 cleanup:
     if (pctx)
-        wolfSSL_EVP_PKEY_CTX_free(pctx);
-    WOLFSSL_LEAVE("wolfSSL_quic_hkdf_extract", ret);
+        cI_EVP_PKEY_CTX_free(pctx);
+    CI_LEAVE("cI_quic_hkdf_extract", ret);
     return ret;
 }
 
 
-int wolfSSL_quic_hkdf_expand(uint8_t* dest, size_t destlen,
-                             const WOLFSSL_EVP_MD* md,
+int cI_quic_hkdf_expand(uint8_t* dest, size_t destlen,
+                             const CI_EVP_MD* md,
                              const uint8_t* secret, size_t secretlen,
                              const uint8_t* info, size_t infolen)
 {
-    WOLFSSL_EVP_PKEY_CTX* pctx = NULL;
-    int ret = WOLFSSL_SUCCESS;
+    CI_EVP_PKEY_CTX* pctx = NULL;
+    int ret = CI_SUCCESS;
 
-    WOLFSSL_ENTER("wolfSSL_quic_hkdf_expand");
+    CI_ENTER("cI_quic_hkdf_expand");
 
-    pctx = wolfSSL_EVP_PKEY_CTX_new_id(NID_hkdf, NULL);
+    pctx = cI_EVP_PKEY_CTX_new_id(NID_hkdf, NULL);
     if (pctx == NULL) {
-        ret = WOLFSSL_FAILURE;
+        ret = CI_FAILURE;
         goto cleanup;
     }
 
-    if (wolfSSL_EVP_PKEY_derive_init(pctx) != WOLFSSL_SUCCESS
-        || wolfSSL_EVP_PKEY_CTX_hkdf_mode(
-                pctx, EVP_PKEY_HKDEF_MODE_EXPAND_ONLY) != WOLFSSL_SUCCESS
-        || wolfSSL_EVP_PKEY_CTX_set_hkdf_md(pctx, md) != WOLFSSL_SUCCESS
-        || wolfSSL_EVP_PKEY_CTX_set1_hkdf_salt(
-                pctx, (byte*)"", 0) != WOLFSSL_SUCCESS
-        || wolfSSL_EVP_PKEY_CTX_set1_hkdf_key(
-                pctx, (byte*)secret, (int)secretlen) != WOLFSSL_SUCCESS
-        || wolfSSL_EVP_PKEY_CTX_add1_hkdf_info(
-                pctx, (byte*)info, (int)infolen) != WOLFSSL_SUCCESS
-        || wolfSSL_EVP_PKEY_derive(pctx, dest, &destlen) != WOLFSSL_SUCCESS) {
-        ret = WOLFSSL_FAILURE;
+    if (cI_EVP_PKEY_derive_init(pctx) != CI_SUCCESS
+        || cI_EVP_PKEY_CTX_hkdf_mode(
+                pctx, EVP_PKEY_HKDEF_MODE_EXPAND_ONLY) != CI_SUCCESS
+        || cI_EVP_PKEY_CTX_set_hkdf_md(pctx, md) != CI_SUCCESS
+        || cI_EVP_PKEY_CTX_set1_hkdf_salt(
+                pctx, (byte*)"", 0) != CI_SUCCESS
+        || cI_EVP_PKEY_CTX_set1_hkdf_key(
+                pctx, (byte*)secret, (int)secretlen) != CI_SUCCESS
+        || cI_EVP_PKEY_CTX_add1_hkdf_info(
+                pctx, (byte*)info, (int)infolen) != CI_SUCCESS
+        || cI_EVP_PKEY_derive(pctx, dest, &destlen) != CI_SUCCESS) {
+        ret = CI_FAILURE;
         goto cleanup;
     }
 
 cleanup:
     if (pctx)
         EVP_PKEY_CTX_free(pctx);
-    WOLFSSL_LEAVE("wolfSSL_quic_hkdf_expand", ret);
+    CI_LEAVE("cI_quic_hkdf_expand", ret);
     return ret;
 }
 
 
-int wolfSSL_quic_hkdf(uint8_t* dest, size_t destlen,
-                      const WOLFSSL_EVP_MD* md,
+int cI_quic_hkdf(uint8_t* dest, size_t destlen,
+                      const CI_EVP_MD* md,
                       const uint8_t* secret, size_t secretlen,
                       const uint8_t* salt, size_t saltlen,
                       const uint8_t* info, size_t infolen)
 {
-    WOLFSSL_EVP_PKEY_CTX* pctx = NULL;
-    int ret = WOLFSSL_SUCCESS;
+    CI_EVP_PKEY_CTX* pctx = NULL;
+    int ret = CI_SUCCESS;
 
-    WOLFSSL_ENTER("wolfSSL_quic_hkdf");
+    CI_ENTER("cI_quic_hkdf");
 
-    pctx = wolfSSL_EVP_PKEY_CTX_new_id(NID_hkdf, NULL);
+    pctx = cI_EVP_PKEY_CTX_new_id(NID_hkdf, NULL);
     if (pctx == NULL) {
-        ret = WOLFSSL_FAILURE;
+        ret = CI_FAILURE;
         goto cleanup;
     }
 
-    if (wolfSSL_EVP_PKEY_derive_init(pctx) != WOLFSSL_SUCCESS
-        || wolfSSL_EVP_PKEY_CTX_hkdf_mode(
-                pctx, EVP_PKEY_HKDEF_MODE_EXTRACT_AND_EXPAND) != WOLFSSL_SUCCESS
-        || wolfSSL_EVP_PKEY_CTX_set_hkdf_md(pctx, md) != WOLFSSL_SUCCESS
-        || wolfSSL_EVP_PKEY_CTX_set1_hkdf_salt(
-                pctx, (byte*)salt, (int)saltlen) != WOLFSSL_SUCCESS
-        || wolfSSL_EVP_PKEY_CTX_set1_hkdf_key(
-                pctx, (byte*)secret, (int)secretlen) != WOLFSSL_SUCCESS
-        || wolfSSL_EVP_PKEY_CTX_add1_hkdf_info(
-                pctx, (byte*)info, (int)infolen) != WOLFSSL_SUCCESS
-        || wolfSSL_EVP_PKEY_derive(pctx, dest, &destlen) != WOLFSSL_SUCCESS) {
-        ret = WOLFSSL_FAILURE;
+    if (cI_EVP_PKEY_derive_init(pctx) != CI_SUCCESS
+        || cI_EVP_PKEY_CTX_hkdf_mode(
+                pctx, EVP_PKEY_HKDEF_MODE_EXTRACT_AND_EXPAND) != CI_SUCCESS
+        || cI_EVP_PKEY_CTX_set_hkdf_md(pctx, md) != CI_SUCCESS
+        || cI_EVP_PKEY_CTX_set1_hkdf_salt(
+                pctx, (byte*)salt, (int)saltlen) != CI_SUCCESS
+        || cI_EVP_PKEY_CTX_set1_hkdf_key(
+                pctx, (byte*)secret, (int)secretlen) != CI_SUCCESS
+        || cI_EVP_PKEY_CTX_add1_hkdf_info(
+                pctx, (byte*)info, (int)infolen) != CI_SUCCESS
+        || cI_EVP_PKEY_derive(pctx, dest, &destlen) != CI_SUCCESS) {
+        ret = CI_FAILURE;
         goto cleanup;
     }
 
 cleanup:
     if (pctx)
         EVP_PKEY_CTX_free(pctx);
-    WOLFSSL_LEAVE("wolfSSL_quic_hkdf", ret);
+    CI_LEAVE("cI_quic_hkdf", ret);
     return ret;
 }
 
 #endif /* OPENSSL_EXTRA */
 
 
-WOLFSSL_EVP_CIPHER_CTX* wolfSSL_quic_crypt_new(const WOLFSSL_EVP_CIPHER* cipher,
+CI_EVP_CIPHER_CTX* cI_quic_crypt_new(const CI_EVP_CIPHER* cipher,
                                                const uint8_t* key,
                                                const uint8_t* iv,
                                                int encrypt)
 {
-    WOLFSSL_EVP_CIPHER_CTX* ctx;
+    CI_EVP_CIPHER_CTX* ctx;
 
-    ctx = wolfSSL_EVP_CIPHER_CTX_new();
+    ctx = cI_EVP_CIPHER_CTX_new();
     if (ctx == NULL) {
         return NULL;
     }
 
-    if (wolfSSL_EVP_CipherInit(ctx, cipher, key, iv, encrypt)
-            != WOLFSSL_SUCCESS) {
-        wolfSSL_EVP_CIPHER_CTX_free(ctx);
+    if (cI_EVP_CipherInit(ctx, cipher, key, iv, encrypt)
+            != CI_SUCCESS) {
+        cI_EVP_CIPHER_CTX_free(ctx);
         return NULL;
     }
 
@@ -1321,14 +1321,14 @@ WOLFSSL_EVP_CIPHER_CTX* wolfSSL_quic_crypt_new(const WOLFSSL_EVP_CIPHER* cipher,
 }
 
 
-int wolfSSL_quic_aead_encrypt(uint8_t* dest, WOLFSSL_EVP_CIPHER_CTX* ctx,
+int cI_quic_aead_encrypt(uint8_t* dest, CI_EVP_CIPHER_CTX* ctx,
                               const uint8_t* plain, size_t plainlen,
                               const uint8_t* iv, const uint8_t* aad,
                               size_t aadlen)
 {
     int len;
 
-    /* A case can be made if this really should be a function in wolfSSL, since
+    /* A case can be made if this really should be a function in cI, since
      * the same should be doable from the API by a QUIC protocol stack.
      * What speaks for this:
      * - it gives us a decent testing point
@@ -1337,23 +1337,23 @@ int wolfSSL_quic_aead_encrypt(uint8_t* dest, WOLFSSL_EVP_CIPHER_CTX* ctx,
      * TODO: there is some fiddling in OpenSSL+quic in regard to CCM ciphers
      *       which we need to check.
      */
-    if (wolfSSL_EVP_CipherInit(ctx, NULL, NULL, iv, 1) != WOLFSSL_SUCCESS
-        || wolfSSL_EVP_CipherUpdate(
-                ctx, NULL, &len, aad, (int)aadlen) != WOLFSSL_SUCCESS
-        || wolfSSL_EVP_CipherUpdate(
-                ctx, dest, &len, plain, (int)plainlen) != WOLFSSL_SUCCESS
-        || wolfSSL_EVP_CipherFinal(ctx, dest + len, &len) != WOLFSSL_SUCCESS
-        || wolfSSL_EVP_CIPHER_CTX_ctrl(
+    if (cI_EVP_CipherInit(ctx, NULL, NULL, iv, 1) != CI_SUCCESS
+        || cI_EVP_CipherUpdate(
+                ctx, NULL, &len, aad, (int)aadlen) != CI_SUCCESS
+        || cI_EVP_CipherUpdate(
+                ctx, dest, &len, plain, (int)plainlen) != CI_SUCCESS
+        || cI_EVP_CipherFinal(ctx, dest + len, &len) != CI_SUCCESS
+        || cI_EVP_CIPHER_CTX_ctrl(
                 ctx, EVP_CTRL_AEAD_GET_TAG, ctx->authTagSz, dest + plainlen)
-           != WOLFSSL_SUCCESS) {
-        return WOLFSSL_FAILURE;
+           != CI_SUCCESS) {
+        return CI_FAILURE;
     }
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 
-int wolfSSL_quic_aead_decrypt(uint8_t* dest, WOLFSSL_EVP_CIPHER_CTX* ctx,
+int cI_quic_aead_decrypt(uint8_t* dest, CI_EVP_CIPHER_CTX* ctx,
                               const uint8_t* enc, size_t enclen,
                               const uint8_t* iv, const uint8_t* aad,
                               size_t aadlen)
@@ -1361,30 +1361,30 @@ int wolfSSL_quic_aead_decrypt(uint8_t* dest, WOLFSSL_EVP_CIPHER_CTX* ctx,
     int len;
     const uint8_t* tag;
 
-    /* See rationale for wolfSSL_quic_aead_encrypt() on why this is here */
+    /* See rationale for cI_quic_aead_encrypt() on why this is here */
     if (enclen > INT_MAX || ctx->authTagSz > (int)enclen) {
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
 
     enclen -= (size_t)ctx->authTagSz;
     tag = enc + enclen;
 
-    if (wolfSSL_EVP_CipherInit(ctx, NULL, NULL, iv, 0) != WOLFSSL_SUCCESS
-        || wolfSSL_EVP_CIPHER_CTX_ctrl(
+    if (cI_EVP_CipherInit(ctx, NULL, NULL, iv, 0) != CI_SUCCESS
+        || cI_EVP_CIPHER_CTX_ctrl(
                 ctx, EVP_CTRL_AEAD_SET_TAG, ctx->authTagSz, (uint8_t*)tag)
-            != WOLFSSL_SUCCESS
-        || wolfSSL_EVP_CipherUpdate(ctx, NULL, &len, aad, (int)aadlen)
-            != WOLFSSL_SUCCESS
-        || wolfSSL_EVP_CipherUpdate(ctx, dest, &len, enc, (int)enclen)
-            != WOLFSSL_SUCCESS
-        || wolfSSL_EVP_CipherFinal(ctx, dest, &len) != WOLFSSL_SUCCESS) {
-        return WOLFSSL_FAILURE;
+            != CI_SUCCESS
+        || cI_EVP_CipherUpdate(ctx, NULL, &len, aad, (int)aadlen)
+            != CI_SUCCESS
+        || cI_EVP_CipherUpdate(ctx, dest, &len, enc, (int)enclen)
+            != CI_SUCCESS
+        || cI_EVP_CipherFinal(ctx, dest, &len) != CI_SUCCESS) {
+        return CI_FAILURE;
     }
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 
-#endif /* WOLFSSL_QUIC */
+#endif /* CI_QUIC */
 #endif /* WOLFCRYPT_ONLY */
 

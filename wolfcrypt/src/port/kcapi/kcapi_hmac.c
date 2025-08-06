@@ -1,15 +1,15 @@
 /* kcapi_hmac.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,31 +24,31 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_KCAPI_HMAC) && !defined(NO_HMAC)
+#if defined(CI_KCAPI_HMAC) && !defined(NO_HMAC)
 
 #define FIPS_NO_WRAPPERS
 
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/port/kcapi/wc_kcapi.h>
-#include <wolfssl/wolfcrypt/port/kcapi/kcapi_hmac.h>
-#include <wolfssl/wolfcrypt/hmac.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/port/kcapi/wc_kcapi.h>
+#include <ci/wolfcrypt/port/kcapi/kcapi_hmac.h>
+#include <ci/wolfcrypt/hmac.h>
 
-#if !defined(NO_SHA) && !defined(WOLFSSL_NO_KCAPI_HMAC_SHA1)
+#if !defined(NO_SHA) && !defined(CI_NO_KCAPI_HMAC_SHA1)
 static const char WC_NAME_HMAC_SHA1[] = "hmac(sha1)";
 #endif
-#if defined(WOLFSSL_SHA224) && !defined(WOLFSSL_NO_KCAPI_HMAC_SHA224)
+#if defined(CI_SHA224) && !defined(CI_NO_KCAPI_HMAC_SHA224)
 static const char WC_NAME_HMAC_SHA224[] = "hmac(sha224)";
 #endif
-#if !defined(NO_SHA256) && !defined(WOLFSSL_NO_KCAPI_HMAC_SHA256)
+#if !defined(NO_SHA256) && !defined(CI_NO_KCAPI_HMAC_SHA256)
 static const char WC_NAME_HMAC_SHA256[] = "hmac(sha256)";
 #endif
-#if defined(WOLFSSL_SHA384) && !defined(WOLFSSL_NO_KCAPI_HMAC_SHA384)
+#if defined(CI_SHA384) && !defined(CI_NO_KCAPI_HMAC_SHA384)
 static const char WC_NAME_HMAC_SHA384[] = "hmac(sha384)";
 #endif
-#if defined(WOLFSSL_SHA512) && !defined(WOLFSSL_NO_KCAPI_HMAC_SHA512)
+#if defined(CI_SHA512) && !defined(CI_NO_KCAPI_HMAC_SHA512)
 static const char WC_NAME_HMAC_SHA512[] = "hmac(sha512)";
 #endif
 
@@ -103,16 +103,16 @@ int wc_HmacSetKey(Hmac* hmac, int type, const byte* key, word32 length)
         #endif
         #ifndef NO_SHA
             case WC_SHA:
-            #if !defined(WOLFSSL_NO_KCAPI_HMAC_SHA1)
+            #if !defined(CI_NO_KCAPI_HMAC_SHA1)
                 ciphername = WC_NAME_HMAC_SHA1;
                 break;
             #else
                 return wc_HmacSetKey_Software(hmac, type, key, length);
             #endif
         #endif
-        #ifdef WOLFSSL_SHA224
+        #ifdef CI_SHA224
             case WC_SHA224:
-            #if !defined(WOLFSSL_NO_KCAPI_HMAC_SHA224)
+            #if !defined(CI_NO_KCAPI_HMAC_SHA224)
                 ciphername = WC_NAME_HMAC_SHA224;
                 break;
             #else
@@ -121,42 +121,42 @@ int wc_HmacSetKey(Hmac* hmac, int type, const byte* key, word32 length)
         #endif
         #ifndef NO_SHA256
             case WC_SHA256:
-            #if !defined(WOLFSSL_NO_KCAPI_HMAC_SHA256)
+            #if !defined(CI_NO_KCAPI_HMAC_SHA256)
                 ciphername = WC_NAME_HMAC_SHA256;
                 break;
             #else
                 return wc_HmacSetKey_Software(hmac, type, key, length);
             #endif
         #endif
-        #ifdef WOLFSSL_SHA384
+        #ifdef CI_SHA384
             case WC_SHA384:
-            #if !defined(WOLFSSL_NO_KCAPI_HMAC_SHA384)
+            #if !defined(CI_NO_KCAPI_HMAC_SHA384)
                 ciphername = WC_NAME_HMAC_SHA384;
                 break;
             #else
                 return wc_HmacSetKey_Software(hmac, type, key, length);
             #endif
         #endif
-        #ifdef WOLFSSL_SHA512
+        #ifdef CI_SHA512
             case WC_SHA512:
-            #if !defined(WOLFSSL_NO_KCAPI_HMAC_SHA512)
+            #if !defined(CI_NO_KCAPI_HMAC_SHA512)
                 ciphername = WC_NAME_HMAC_SHA512;
                 break;
             #else
                 return wc_HmacSetKey_Software(hmac, type, key, length);
             #endif
         #endif
-    #ifdef WOLFSSL_SHA3
-    #ifndef WOLFSSL_NOSHA3_224
+    #ifdef CI_SHA3
+    #ifndef CI_NOSHA3_224
         case WC_SHA3_224:
     #endif
-    #ifndef WOLFSSL_NOSHA3_256
+    #ifndef CI_NOSHA3_256
         case WC_SHA3_256:
     #endif
-    #ifndef WOLFSSL_NOSHA3_384
+    #ifndef CI_NOSHA3_384
         case WC_SHA3_384:
     #endif
-    #ifndef WOLFSSL_NOSHA3_512
+    #ifndef CI_NOSHA3_512
         case WC_SHA3_512:
     #endif
             return wc_HmacSetKey_Software(hmac, type, key, length);
@@ -196,19 +196,19 @@ int wc_HmacUpdate(Hmac* hmac, const byte* msg, word32 length)
         case WC_SHA3_256:
         case WC_SHA3_384:
         case WC_SHA3_512:
-    #if defined(WOLFSSL_NO_KCAPI_HMAC_SHA1)
+    #if defined(CI_NO_KCAPI_HMAC_SHA1)
         case WC_SHA:
     #endif
-    #if defined(WOLFSSL_NO_KCAPI_HMAC_SHA224)
+    #if defined(CI_NO_KCAPI_HMAC_SHA224)
         case WC_SHA224:
     #endif
-    #if defined(WOLFSSL_NO_KCAPI_HMAC_SHA256)
+    #if defined(CI_NO_KCAPI_HMAC_SHA256)
         case WC_SHA256:
     #endif
-    #if defined(WOLFSSL_NO_KCAPI_HMAC_SHA384)
+    #if defined(CI_NO_KCAPI_HMAC_SHA384)
         case WC_SHA384:
     #endif
-    #if defined(WOLFSSL_NO_KCAPI_HMAC_SHA512)
+    #if defined(CI_NO_KCAPI_HMAC_SHA512)
         case WC_SHA512:
     #endif
             ret = wc_HmacUpdate_Software(hmac, msg, length);
@@ -241,16 +241,16 @@ int wc_HmacFinal(Hmac* hmac, byte* hash)
         #endif
         #ifndef NO_SHA
             case WC_SHA:
-            #if !defined(WOLFSSL_NO_KCAPI_HMAC_SHA1)
+            #if !defined(CI_NO_KCAPI_HMAC_SHA1)
                 len = WC_SHA_DIGEST_SIZE;
                 break;
             #else
                 return wc_HmacFinal_Software(hmac, hash);
             #endif
         #endif
-        #ifdef WOLFSSL_SHA224
+        #ifdef CI_SHA224
             case WC_SHA224:
-            #if !defined(WOLFSSL_NO_KCAPI_HMAC_SHA224)
+            #if !defined(CI_NO_KCAPI_HMAC_SHA224)
                 len = WC_SHA224_DIGEST_SIZE;
                 break;
             #else
@@ -259,42 +259,42 @@ int wc_HmacFinal(Hmac* hmac, byte* hash)
         #endif
         #ifndef NO_SHA256
             case WC_SHA256:
-            #if !defined(WOLFSSL_NO_KCAPI_HMAC_SHA256)
+            #if !defined(CI_NO_KCAPI_HMAC_SHA256)
                 len = WC_SHA256_DIGEST_SIZE;
                 break;
             #else
                 return wc_HmacFinal_Software(hmac, hash);
             #endif
         #endif
-        #ifdef WOLFSSL_SHA384
+        #ifdef CI_SHA384
             case WC_SHA384:
-            #if !defined(WOLFSSL_NO_KCAPI_HMAC_SHA384)
+            #if !defined(CI_NO_KCAPI_HMAC_SHA384)
                 len = WC_SHA384_DIGEST_SIZE;
                 break;
             #else
                 return wc_HmacFinal_Software(hmac, hash);
             #endif
         #endif
-        #ifdef WOLFSSL_SHA512
+        #ifdef CI_SHA512
             case WC_SHA512:
-            #if !defined(WOLFSSL_NO_KCAPI_HMAC_SHA512)
+            #if !defined(CI_NO_KCAPI_HMAC_SHA512)
                 len = WC_SHA512_DIGEST_SIZE;
                 break;
             #else
                 return wc_HmacFinal_Software(hmac, hash);
             #endif
         #endif
-        #ifdef WOLFSSL_SHA3
-        #ifndef WOLFSSL_NOSHA3_224
+        #ifdef CI_SHA3
+        #ifndef CI_NOSHA3_224
             case WC_SHA3_224:
         #endif
-        #ifndef WOLFSSL_NOSHA3_256
+        #ifndef CI_NOSHA3_256
             case WC_SHA3_256:
         #endif
-        #ifndef WOLFSSL_NOSHA3_384
+        #ifndef CI_NOSHA3_384
             case WC_SHA3_384:
         #endif
-        #ifndef WOLFSSL_NOSHA3_512
+        #ifndef CI_NOSHA3_512
             case WC_SHA3_512:
         #endif
                 return wc_HmacFinal_Software(hmac, hash);
@@ -309,4 +309,4 @@ int wc_HmacFinal(Hmac* hmac, byte* hash)
     return ret;
 }
 
-#endif /* WOLFSSL_KCAPI_HMAC && !NO_HMAC */
+#endif /* CI_KCAPI_HMAC && !NO_HMAC */

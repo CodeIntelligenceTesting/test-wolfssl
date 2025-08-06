@@ -1,9 +1,9 @@
-## wolfSSL IoT-SAFE Example
+## cI IoT-SAFE Example
 
 
 ### Description
 
-This demo example will run an example TLS 1.3 client using wolfSSL, using an IoT-SAFE applet supporting the [IoT.05-v1-IoT standard](https://www.gsma.com/iot/wp-content/uploads/2019/12/IoT.05-v1-IoT-Security-Applet-Interface-Description.pdf).
+This demo example will run an example TLS 1.3 client using cI, using an IoT-SAFE applet supporting the [IoT.05-v1-IoT standard](https://www.gsma.com/iot/wp-content/uploads/2019/12/IoT.05-v1-IoT-Security-Applet-Interface-Description.pdf).
 
 
 ### Evaluation Platform
@@ -58,17 +58,17 @@ The below code explanations can be found in the `client-tls13.c`.
 
 In this demo, the client is the IoT-SAFE capable endpoint.
 
-First, it creates a wolfSSL context `ctx` with TLS 1.3.
+First, it creates a cI context `ctx` with TLS 1.3.
 
 ```c
-wolfSSL_CTX_new(wolfTLSv1_3_client_method());
+cI_CTX_new(wolfTLSv1_3_client_method());
 ```
 
 In order to activate IoT-SAFE support in this context, the following function is
 called:
 
 ```c
-wolfSSL_CTX_iotsafe_enable(ctx);
+cI_CTX_iotsafe_enable(ctx);
 ```
 
 Extracting the client and server certificate can be done by the following functions:
@@ -92,7 +92,7 @@ in which the extracted certificate inside the `cer_buffer` can be later loaded t
 Additionally, after the TLS session `ssl` creation, shown below:
 
 ```c
-ssl = wolfSSL_new(ctx);
+ssl = cI_new(ctx);
 ```
 
 the client associates the pre-provisioned keys and the available slots in the
@@ -100,29 +100,29 @@ IoT-SAFE applet to the current session:
 
 
 ```c
-wolfSSL_iotsafe_on(ssl, PRIVKEY_ID, ECDH_KEYPAIR_ID, PEER_PUBKEY_ID, PEER_CERT_ID);
+cI_iotsafe_on(ssl, PRIVKEY_ID, ECDH_KEYPAIR_ID, PEER_PUBKEY_ID, PEER_CERT_ID);
 ```
 
 
 ### Compiling
 
-First, user needs to build wolfSSL with the following options:
+First, user needs to build cI with the following options:
 ```
-./configure CFLAGS="-DWOLFSSL_TRUST_PEER_CERT" --enable-tls13 --enable-pkcallbacks --enable-debug --enable-iotsafe --enable-hkdf
-```
-
-Additionally, user can pass `CFLAGS="-DDEBUG_WOLFSSL -DWOLFSSL_DEBUG_TLS -DDEBUG_IOTSAFE"` if more debugging information is to be used. This can clutter the demo stdout more than `--enable-debug` does, but this is very useful to see the overall TLS 1.3 handshaking process with IoT-SAFE.
-
-Hence, the full wolfSSL build for the demo is:
-```
-./configure CFLAGS="-DWOLFSSL_TRUST_PEER_CERT -DDEBUG_WOLFSSL -DWOLFSSL_DEBUG_TLS -DDEBUG_IOTSAFE" --enable-tls13 --enable-pkcallbacks --enable-debug --enable-iotsafe
+./configure CFLAGS="-DCI_TRUST_PEER_CERT" --enable-tls13 --enable-pkcallbacks --enable-debug --enable-iotsafe --enable-hkdf
 ```
 
-`-DWOLFSSL_TRUST_PEER_CERT` is needed for `wolfSSL_CTX_trust_peer_buffer` in `IDE/iotsafe-raspberrypi/client-tls13.c`
+Additionally, user can pass `CFLAGS="-DDEBUG_CI -DCI_DEBUG_TLS -DDEBUG_IOTSAFE"` if more debugging information is to be used. This can clutter the demo stdout more than `--enable-debug` does, but this is very useful to see the overall TLS 1.3 handshaking process with IoT-SAFE.
+
+Hence, the full cI build for the demo is:
+```
+./configure CFLAGS="-DCI_TRUST_PEER_CERT -DDEBUG_CI -DCI_DEBUG_TLS -DDEBUG_IOTSAFE" --enable-tls13 --enable-pkcallbacks --enable-debug --enable-iotsafe
+```
+
+`-DCI_TRUST_PEER_CERT` is needed for `cI_CTX_trust_peer_buffer` in `IDE/iotsafe-raspberrypi/client-tls13.c`
 
 ### Running
 
-After building wolfSSL, from this directory, run `make` and a help usage will be shown.
+After building cI, from this directory, run `make` and a help usage will be shown.
 
 Run below to build a minimal demo:
 ```

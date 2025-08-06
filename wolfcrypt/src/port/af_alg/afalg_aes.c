@@ -1,15 +1,15 @@
 /* afalg_aes.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -25,34 +25,34 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/error-crypt.h>
 
-#if !defined(NO_AES) && (defined(WOLFSSL_AFALG) || \
-                         defined(WOLFSSL_AFALG_XILINX_AES))
+#if !defined(NO_AES) && (defined(CI_AFALG) || \
+                         defined(CI_AFALG_XILINX_AES))
 
-#include <wolfssl/wolfcrypt/aes.h>
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/port/af_alg/wc_afalg.h>
+#include <ci/wolfcrypt/aes.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/port/af_alg/wc_afalg.h>
 
 #include <sys/uio.h> /* for readv */
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
-#ifdef WOLFSSL_AFALG_XILINX_AES
-    #define WOLFSSL_XILINX_ALIGN sizeof(wolfssl_word)
+#ifdef CI_AFALG_XILINX_AES
+    #define CI_XILINX_ALIGN sizeof(ci_word)
 #endif
 
 static const char WC_TYPE_SYMKEY[] = "skcipher";
 
 static int wc_AesSetup(Aes* aes, const char* type, const char* name, int ivSz, int aadSz)
 {
-#ifdef WOLFSSL_AFALG_XILINX_AES
+#ifdef CI_AFALG_XILINX_AES
     byte* key = (byte*)aes->msgBuf;
 #else
     byte* key = (byte*)aes->key;
@@ -61,25 +61,25 @@ static int wc_AesSetup(Aes* aes, const char* type, const char* name, int ivSz, i
     if (aes->alFd <= 0) {
         aes->alFd = wc_Afalg_Socket();
         if (aes->alFd < 0) {
-            WOLFSSL_MSG("Unable to open an AF_ALG socket");
+            CI_MSG("Unable to open an AF_ALG socket");
             return WC_AFALG_SOCK_E;
         }
     }
 
     aes->rdFd = wc_Afalg_CreateRead(aes->alFd, type, name);
     if (aes->rdFd < 0) {
-        WOLFSSL_MSG("Unable to accept and get AF_ALG read socket");
+        CI_MSG("Unable to accept and get AF_ALG read socket");
         aes->rdFd = WC_SOCK_NOTSET;
         return WC_AFALG_SOCK_E;
     }
 
     if (setsockopt(aes->alFd, SOL_ALG, ALG_SET_KEY, key, aes->keylen) != 0) {
-        WOLFSSL_MSG("Unable to set AF_ALG key");
+        CI_MSG("Unable to set AF_ALG key");
         (void)close(aes->rdFd);
         aes->rdFd = WC_SOCK_NOTSET;
         return WC_AFALG_SOCK_E;
     }
-#ifdef WOLFSSL_AFALG_XILINX_AES
+#ifdef CI_AFALG_XILINX_AES
     ForceZero(key, sizeof(aes->msgBuf));
 #else
     ForceZero(key, sizeof(aes->key));
@@ -90,7 +90,7 @@ static int wc_AesSetup(Aes* aes, const char* type, const char* name, int ivSz, i
 
     aes->msg.msg_control = key;               /* use existing key buffer for
                                                * control buffer */
-#ifdef WOLFSSL_AFALG_XILINX_AES
+#ifdef CI_AFALG_XILINX_AES
     aes->msg.msg_controllen = CMSG_SPACE(4) +
                               CMSG_SPACE(sizeof(struct af_alg_iv) + ivSz);
     (void)aadSz;
@@ -105,7 +105,7 @@ static int wc_AesSetup(Aes* aes, const char* type, const char* name, int ivSz, i
 #endif
 
     if (wc_Afalg_SetOp(CMSG_FIRSTHDR(&(aes->msg)), aes->dir) < 0) {
-        WOLFSSL_MSG("Error with setting AF_ALG operation");
+        CI_MSG("Error with setting AF_ALG operation");
         (void)close(aes->rdFd);
         aes->rdFd = WC_SOCK_NOTSET;
         return WC_AFALG_SOCK_E;
@@ -115,7 +115,7 @@ static int wc_AesSetup(Aes* aes, const char* type, const char* name, int ivSz, i
 }
 
 
-#ifdef WOLFSSL_AFALG
+#ifdef CI_AFALG
 int wc_AesSetKey(Aes* aes, const byte* userKey, word32 keylen,
     const byte* iv, int dir)
 {
@@ -137,7 +137,7 @@ int wc_AesSetKey(Aes* aes, const byte* userKey, word32 keylen,
     aes->keylen = keylen;
     aes->rounds = keylen/4 + 6;
 
-#ifdef WOLFSSL_AES_COUNTER
+#ifdef CI_AES_COUNTER
     aes->left = 0;
 #endif
 
@@ -150,7 +150,7 @@ int wc_AesSetKey(Aes* aes, const byte* userKey, word32 keylen,
     }
 
     if (aes->alFd < 0) {
-         WOLFSSL_MSG("Unable to open an AF_ALG socket");
+         CI_MSG("Unable to open an AF_ALG socket");
          return WC_AFALG_SOCK_E;
     }
 
@@ -163,7 +163,7 @@ int wc_AesSetKey(Aes* aes, const byte* userKey, word32 keylen,
 #endif
 
 /* AES-CBC */
-#if defined(HAVE_AES_CBC) && defined(WOLFSSL_AFALG)
+#if defined(HAVE_AES_CBC) && defined(CI_AFALG)
     static const char WC_NAME_AESCBC[] = "cbc(aes)";
 
     int wc_AesCbcEncrypt(Aes* aes, byte* out, const byte* in, word32 sz)
@@ -176,7 +176,7 @@ int wc_AesSetKey(Aes* aes, const byte* userKey, word32 keylen,
             return BAD_FUNC_ARG;
         }
 
-#ifdef WOLFSSL_AES_CBC_LENGTH_CHECKS
+#ifdef CI_AES_CBC_LENGTH_CHECKS
         if (sz % AES_BLOCK_SIZE) {
             return BAD_LENGTH_E;
         }
@@ -185,7 +185,7 @@ int wc_AesSetKey(Aes* aes, const byte* userKey, word32 keylen,
         if (aes->rdFd == WC_SOCK_NOTSET) {
             if ((ret = wc_AesSetup(aes, WC_TYPE_SYMKEY, WC_NAME_AESCBC,
                                 AES_IV_SIZE, 0)) != 0) {
-                WOLFSSL_MSG("Error with first time setup of AF_ALG socket");
+                CI_MSG("Error with first time setup of AF_ALG socket");
                 return ret;
             }
         }
@@ -197,7 +197,7 @@ int wc_AesSetKey(Aes* aes, const byte* userKey, word32 keylen,
             ret = wc_Afalg_SetIv(CMSG_NXTHDR(&(aes->msg), cmsg),
                     (byte*)(aes->reg), AES_IV_SIZE);
             if (ret < 0) {
-                WOLFSSL_MSG("Error setting IV");
+                CI_MSG("Error setting IV");
                 return ret;
             }
 
@@ -236,7 +236,7 @@ int wc_AesSetKey(Aes* aes, const byte* userKey, word32 keylen,
         }
 
         if (sz % AES_BLOCK_SIZE) {
-#ifdef WOLFSSL_AES_CBC_LENGTH_CHECKS
+#ifdef CI_AES_CBC_LENGTH_CHECKS
             return BAD_LENGTH_E;
 #else
             return BAD_FUNC_ARG;
@@ -288,8 +288,8 @@ int wc_AesSetKey(Aes* aes, const byte* userKey, word32 keylen,
 
 
 /* AES-DIRECT */
-#if (defined(WOLFSSL_AES_DIRECT) || defined(HAVE_AES_ECB)) && \
-     defined(WOLFSSL_AFALG)
+#if (defined(CI_AES_DIRECT) || defined(HAVE_AES_ECB)) && \
+     defined(CI_AFALG)
 
 static const char WC_NAME_AESECB[] = "ecb(aes)";
 
@@ -307,7 +307,7 @@ static int wc_Afalg_AesDirect(Aes* aes, byte* out, const byte* in, word32 sz)
         if (aes->rdFd == WC_SOCK_NOTSET) {
                 if ((ret = wc_AesSetup(aes, WC_TYPE_SYMKEY, WC_NAME_AESECB,
                                 0, 0)) != 0) {
-                WOLFSSL_MSG("Error with first time setup of AF_ALG socket");
+                CI_MSG("Error with first time setup of AF_ALG socket");
                 return ret;
             }
         }
@@ -333,7 +333,7 @@ static int wc_Afalg_AesDirect(Aes* aes, byte* out, const byte* in, word32 sz)
 #endif
 
 
-#if defined(WOLFSSL_AES_DIRECT) && defined(WOLFSSL_AFALG)
+#if defined(CI_AES_DIRECT) && defined(CI_AFALG)
 int wc_AesEncryptDirect(Aes* aes, byte* out, const byte* in)
 {
     return wc_Afalg_AesDirect(aes, out, in, AES_BLOCK_SIZE);
@@ -355,7 +355,7 @@ int wc_AesSetKeyDirect(Aes* aes, const byte* userKey, word32 keylen,
 
 
 /* AES-CTR */
-#if defined(WOLFSSL_AES_COUNTER) && defined(WOLFSSL_AFALG)
+#if defined(CI_AES_COUNTER) && defined(CI_AFALG)
         static const char WC_NAME_AESCTR[] = "ctr(aes)";
 
         /* Increment AES counter */
@@ -391,7 +391,7 @@ int wc_AesSetKeyDirect(Aes* aes, const byte* userKey, word32 keylen,
             if (aes->rdFd == WC_SOCK_NOTSET) {
                 if ((ret = wc_AesSetup(aes, WC_TYPE_SYMKEY, WC_NAME_AESCTR,
                                     AES_IV_SIZE, 0)) != 0) {
-                    WOLFSSL_MSG("Error with first time setup of AF_ALG socket");
+                    CI_MSG("Error with first time setup of AF_ALG socket");
                     return ret;
                 }
             }
@@ -408,7 +408,7 @@ int wc_AesSetKeyDirect(Aes* aes, const byte* userKey, word32 keylen,
                 ret = wc_Afalg_SetIv(CMSG_NXTHDR(&(aes->msg), cmsg),
                         (byte*)(aes->reg), AES_IV_SIZE);
                 if (ret < 0) {
-                    WOLFSSL_MSG("Error setting IV");
+                    CI_MSG("Error setting IV");
                     return ret;
                 }
 
@@ -469,13 +469,13 @@ int wc_AesSetKeyDirect(Aes* aes, const byte* userKey, word32 keylen,
 
             return 0;
         }
-#endif /* WOLFSSL_AES_COUNTER */
+#endif /* CI_AES_COUNTER */
 
 
 #ifdef HAVE_AESGCM
 
 
-#ifdef WOLFSSL_AFALG_XILINX_AES
+#ifdef CI_AFALG_XILINX_AES
     static const char WC_NAME_AESGCM[] = "xilinx-zynqmp-aes";
     static const char* WC_TYPE_AEAD    = WC_TYPE_SYMKEY;
 #else
@@ -488,13 +488,13 @@ int wc_AesSetKeyDirect(Aes* aes, const byte* userKey, word32 keylen,
 #define WC_SYSTEM_AESGCM_IV 12
 #endif
 
-#ifndef WOLFSSL_MAX_AUTH_TAG_SZ
+#ifndef CI_MAX_AUTH_TAG_SZ
 /* size of tag is restricted by system for AES-GCM
  * check 'cat /proc/crypto' to see restricted size */
-#define WOLFSSL_MAX_AUTH_TAG_SZ 16
+#define CI_MAX_AUTH_TAG_SZ 16
 #endif
 
-#ifdef WOLFSSL_AFALG_XILINX_AES
+#ifdef CI_AFALG_XILINX_AES
 /* Xilinx uses a slightly different function because the default AES key is also
  * needed if handling additional data with creating/validating the TAG.
  *
@@ -532,12 +532,12 @@ int wc_AesGcmSetKey(Aes* aes, const byte* key, word32 len)
     }
 
     if (aes->alFd < 0) {
-         WOLFSSL_MSG("Unable to open an AF_ALG socket");
+         CI_MSG("Unable to open an AF_ALG socket");
          return WC_AFALG_SOCK_E;
     }
 
     /* save key until direction is known i.e. encrypt or decrypt */
-#ifdef WOLFSSL_AFALG_XILINX_AES
+#ifdef CI_AFALG_XILINX_AES
     (void)kup; /* using alternate buffer because software key is needed */
     XMEMCPY((byte*)(aes->msgBuf), key, len);
 #else
@@ -577,21 +577,21 @@ int wc_AesGcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         ivSz = WC_SYSTEM_AESGCM_IV;
 
     if (ivSz != WC_SYSTEM_AESGCM_IV) {
-        WOLFSSL_MSG("IV size not supported on system");
+        CI_MSG("IV size not supported on system");
         return BAD_FUNC_ARG;
     }
-    if (authTagSz > WOLFSSL_MAX_AUTH_TAG_SZ) {
-        WOLFSSL_MSG("Authentication tag size not supported on system");
+    if (authTagSz > CI_MAX_AUTH_TAG_SZ) {
+        CI_MSG("Authentication tag size not supported on system");
         return BAD_FUNC_ARG;
     }
 
-    if (authTagSz < WOLFSSL_MIN_AUTH_TAG_SZ) {
-        WOLFSSL_MSG("GcmEncrypt authTagSz too small error");
+    if (authTagSz < CI_MIN_AUTH_TAG_SZ) {
+        CI_MSG("GcmEncrypt authTagSz too small error");
         return BAD_FUNC_ARG;
     }
 
     if (aes->alFd <= 0) {
-        WOLFSSL_MSG("AF_ALG GcmEncrypt called with alFd unset");
+        CI_MSG("AF_ALG GcmEncrypt called with alFd unset");
         return BAD_FUNC_ARG;
     }
 
@@ -599,20 +599,20 @@ int wc_AesGcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         aes->dir = AES_ENCRYPTION;
         if ((ret = wc_AesSetup(aes, WC_TYPE_AEAD, WC_NAME_AESGCM, ivSz,
                         authInSz)) != 0) {
-            WOLFSSL_MSG("Error with first time setup of AF_ALG socket");
+            CI_MSG("Error with first time setup of AF_ALG socket");
             return ret;
         }
 
         /* note that if the ivSz was to change, the msg_controllen would need
            reset */
 
-#ifndef WOLFSSL_AFALG_XILINX_AES
+#ifndef CI_AFALG_XILINX_AES
         /* set auth tag
          * @TODO case where tag size changes between calls? */
         ret = setsockopt(aes->alFd, SOL_ALG, ALG_SET_AEAD_AUTHSIZE, NULL,
                 authTagSz);
         if (ret != 0) {
-            WOLFSSL_MSG("Unable to set AF_ALG tag size ");
+            CI_MSG("Unable to set AF_ALG tag size ");
             return WC_AFALG_SOCK_E;
         }
 #endif
@@ -626,29 +626,29 @@ int wc_AesGcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
     /* set IV and AAD size */
     ret = wc_Afalg_SetIv(cmsg, (byte*)iv, ivSz);
     if (ret < 0) {
-        WOLFSSL_MSG("Error setting IV");
+        CI_MSG("Error setting IV");
         return ret;
 
     }
-#ifdef WOLFSSL_AFALG_XILINX_AES
+#ifdef CI_AFALG_XILINX_AES
     if (sz > 0) {
-    #ifndef NO_WOLFSSL_ALLOC_ALIGN
+    #ifndef NO_CI_ALLOC_ALIGN
         byte* tmp = NULL;
     #endif
-        if ((wc_ptr_t)in % WOLFSSL_XILINX_ALIGN) {
-        #ifndef NO_WOLFSSL_ALLOC_ALIGN
+        if ((wc_ptr_t)in % CI_XILINX_ALIGN) {
+        #ifndef NO_CI_ALLOC_ALIGN
             byte* tmp_align;
-            tmp = (byte*)XMALLOC(sz + WOLFSSL_XILINX_ALIGN +
+            tmp = (byte*)XMALLOC(sz + CI_XILINX_ALIGN +
                     AES_BLOCK_SIZE, aes->heap, DYNAMIC_TYPE_TMP_BUFFER);
             if (tmp == NULL) {
                 return MEMORY_E;
             }
-            tmp_align = tmp + (WOLFSSL_XILINX_ALIGN -
-                    ((size_t)tmp % WOLFSSL_XILINX_ALIGN));
+            tmp_align = tmp + (CI_XILINX_ALIGN -
+                    ((size_t)tmp % CI_XILINX_ALIGN));
             XMEMCPY(tmp_align, in, sz);
             iov[0].iov_base = tmp_align;
         #else
-            WOLFSSL_MSG("Buffer expected to be word aligned");
+            CI_MSG("Buffer expected to be word aligned");
             return BAD_ALIGN_E;
         #endif
         }
@@ -661,7 +661,7 @@ int wc_AesGcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         msg->msg_iovlen = 1; /* # of iov structures */
 
         ret = (int)sendmsg(aes->rdFd, msg, 0);
-    #ifndef NO_WOLFSSL_ALLOC_ALIGN
+    #ifndef NO_CI_ALLOC_ALIGN
         XFREE(tmp, aes->heap, DYNAMIC_TYPE_TMP_BUFFER);
     #endif
         if (ret < 0) {
@@ -693,7 +693,7 @@ int wc_AesGcmEncrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         cmsg = CMSG_NXTHDR(msg, cmsg);
         ret = wc_Afalg_SetAad(cmsg, authInSz);
         if (ret < 0) {
-            WOLFSSL_MSG("Unable to set AAD size");
+            CI_MSG("Unable to set AAD size");
             return ret;
         }
     }
@@ -758,11 +758,11 @@ int wc_AesGcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
     struct iovec    iov[3];
     byte scratch[AES_BLOCK_SIZE];
     int ret;
-#ifdef WOLFSSL_AFALG_XILINX_AES
+#ifdef CI_AFALG_XILINX_AES
     byte* tag = (byte*)authTag;
     byte buf[AES_BLOCK_SIZE];
     byte initalCounter[AES_BLOCK_SIZE];
-#ifndef NO_WOLFSSL_ALLOC_ALIGN
+#ifndef NO_CI_ALLOC_ALIGN
     byte* tmp = NULL;
 #endif
 #endif
@@ -776,16 +776,16 @@ int wc_AesGcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         ivSz = WC_SYSTEM_AESGCM_IV;
 
     if (ivSz != WC_SYSTEM_AESGCM_IV) {
-        WOLFSSL_MSG("IV size not supported on system");
+        CI_MSG("IV size not supported on system");
         return BAD_FUNC_ARG;
     }
-    if (authTagSz > WOLFSSL_MAX_AUTH_TAG_SZ) {
-        WOLFSSL_MSG("Authentication tag size not supported on system");
+    if (authTagSz > CI_MAX_AUTH_TAG_SZ) {
+        CI_MSG("Authentication tag size not supported on system");
         return BAD_FUNC_ARG;
     }
 
-    if (authTagSz < WOLFSSL_MIN_AUTH_TAG_SZ) {
-        WOLFSSL_MSG("GcmEncrypt authTagSz too small error");
+    if (authTagSz < CI_MIN_AUTH_TAG_SZ) {
+        CI_MSG("GcmEncrypt authTagSz too small error");
         return BAD_FUNC_ARG;
     }
 
@@ -793,17 +793,17 @@ int wc_AesGcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         aes->dir = AES_DECRYPTION;
         if ((ret = wc_AesSetup(aes, WC_TYPE_AEAD, WC_NAME_AESGCM, ivSz,
                         authInSz)) != 0) {
-            WOLFSSL_MSG("Error with first time setup of AF_ALG socket");
+            CI_MSG("Error with first time setup of AF_ALG socket");
             return ret;
         }
 
-#ifndef WOLFSSL_AFALG_XILINX_AES
+#ifndef CI_AFALG_XILINX_AES
         /* set auth tag
          * @TODO case where tag size changes between calls? */
         ret = setsockopt(aes->alFd, SOL_ALG, ALG_SET_AEAD_AUTHSIZE, NULL,
                 authTagSz);
         if (ret != 0) {
-            WOLFSSL_MSG("Unable to set AF_ALG tag size ");
+            CI_MSG("Unable to set AF_ALG tag size ");
             return WC_AFALG_SOCK_E;
         }
 #endif
@@ -815,7 +815,7 @@ int wc_AesGcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         return WC_AFALG_SOCK_E;
     }
     if (wc_Afalg_SetOp(cmsg, aes->dir) < 0) {
-        WOLFSSL_MSG("Error with setting AF_ALG operation");
+        CI_MSG("Error with setting AF_ALG operation");
         return WC_AFALG_SOCK_E;
     }
     if ((cmsg = CMSG_NXTHDR(msg, cmsg)) == NULL) {
@@ -826,7 +826,7 @@ int wc_AesGcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
         return ret;
     }
 
-#ifdef WOLFSSL_AFALG_XILINX_AES
+#ifdef CI_AFALG_XILINX_AES
     /* check for and handle additional data */
     if (authIn != NULL && authInSz > 0) {
 
@@ -846,20 +846,20 @@ int wc_AesGcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
 
     /* it is assumed that in buffer size is large enough to hold TAG */
     XMEMCPY((byte*)in + sz, tag, AES_BLOCK_SIZE);
-    if ((wc_ptr_t)in % WOLFSSL_XILINX_ALIGN) {
-    #ifndef NO_WOLFSSL_ALLOC_ALIGN
+    if ((wc_ptr_t)in % CI_XILINX_ALIGN) {
+    #ifndef NO_CI_ALLOC_ALIGN
         byte* tmp_align;
-        tmp = (byte*)XMALLOC(sz + WOLFSSL_XILINX_ALIGN +
+        tmp = (byte*)XMALLOC(sz + CI_XILINX_ALIGN +
                 AES_BLOCK_SIZE, aes->heap, DYNAMIC_TYPE_TMP_BUFFER);
         if (tmp == NULL) {
             return MEMORY_E;
         }
-        tmp_align = tmp + (WOLFSSL_XILINX_ALIGN -
-                ((size_t)tmp % WOLFSSL_XILINX_ALIGN));
+        tmp_align = tmp + (CI_XILINX_ALIGN -
+                ((size_t)tmp % CI_XILINX_ALIGN));
         XMEMCPY(tmp_align, in, sz + AES_BLOCK_SIZE);
         iov[0].iov_base = tmp_align;
     #else
-        WOLFSSL_MSG("Buffer expected to be word aligned");
+        CI_MSG("Buffer expected to be word aligned");
         return BAD_ALIGN_E;
     #endif
     }
@@ -872,7 +872,7 @@ int wc_AesGcmDecrypt(Aes* aes, byte* out, const byte* in, word32 sz,
     msg->msg_iovlen = 1;
 
     ret = sendmsg(aes->rdFd, msg, 0);
-#ifndef NO_WOLFSSL_ALLOC_ALIGN
+#ifndef NO_CI_ALLOC_ALIGN
     XFREE(tmp, aes->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
     if (ret < 0) {
@@ -956,5 +956,5 @@ int wc_AesEcbDecrypt(Aes* aes, byte* out, const byte* in, word32 sz)
     return wc_Afalg_AesDirect(aes, out, in, sz);
 }
 #endif /* HAVE_AES_ECB */
-#endif /* !NO_AES && WOLFSSL_AFALG */
+#endif /* !NO_AES && CI_AFALG */
 

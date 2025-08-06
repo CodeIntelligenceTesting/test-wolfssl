@@ -1,22 +1,22 @@
-wolfSSL for Renesas RA Evaluation Kit (EK-RA6M4)
+cI for Renesas RA Evaluation Kit (EK-RA6M4)
 =================================================
 
 ## Description
 
 This directory contains e2studio projects targeted at the Renesas RA 32-bit MCUs.
-The example projects include a wolfSSL TLS client. 
+The example projects include a cI TLS client. 
 They also include benchmark and cryptography tests for the wolfCrypt library.
 
 
-The wolfssl project contains both the wolfSSL and wolfCrypt libraries.
+The ci project contains both the cI and wolfCrypt libraries.
 It is built as a `Renesas RA C Library Project` and contains the Renesas RA
-configuration. The wolfssl project uses `Secure Cryptography Engine on RA6 Protected Mode` 
+configuration. The ci project uses `Secure Cryptography Engine on RA6 Protected Mode` 
 as hardware acceleration for cypto and TLS operation.
 
 
 The other projects (benchmark, client, and test) are built as a
-`Renesas RA C Project Using RA Library`, where the RA library is the wolfssl project.
-The wolfssl Project Summary is listed below and is relevant for every project.
+`Renesas RA C Project Using RA Library`, where the RA library is the ci project.
+The ci Project Summary is listed below and is relevant for every project.
 
 ### Project Summary
 |Item|Name/Version|
@@ -46,11 +46,11 @@ The wolfssl Project Summary is listed below and is relevant for every project.
 |FreeRTOS+TCP|v2.3.2-LTS.Patch.1+fsp.3.6.0|
 |FreeRTOS - Buffer Allocation 2|v2.3.2-LTS.Patch.1+fsp.3.6.0|
 
-## Setup Steps and Build wolfSSL Library
+## Setup Steps and Build cI Library
 
 1.) Import  projects from [File]->[Open projects from File System]
 
-+ Select folder at /path/to/wolfssl/IDE/Renesas/e2studio/RA6M4
++ Select folder at /path/to/ci/IDE/Renesas/e2studio/RA6M4
 + Deselect the Non-Eclipse project, RA6M4, by clicking the checkbox\
    Only the folders with 'Eclipse project' under 'Import as' need to be selected.
 
@@ -87,11 +87,11 @@ The wolfssl Project Summary is listed below and is relevant for every project.
 |Use DHCP|Disable|
   
 + Save `dummy_library` FSP configuration
-+ Copy <u>configuration.xml</u> and pincfg under `dummy_library` to `wolfSSL_RA6M4`
++ Copy <u>configuration.xml</u> and pincfg under `dummy_library` to `cI_RA6M4`
 + Open Smart Configurator by clicking copied configuration.xml
 + Click `Generate Project Content` on Smart Configurator
 
-3.) Build the wolfSSL project
+3.) Build the cI project
 
 4.) Create a 'dummy_application' Renesas RA C Project Using RA Library.
 
@@ -100,7 +100,7 @@ The wolfssl Project Summary is listed below and is relevant for every project.
 + Check `Executable Using an RA Static Library`.
 + Select FreeRTOS from RTOS selection. Click Finish.
 + Enter `dummy_application` as the project name. Click Next.
-+ Under `RA library project`, select `wolfSSL_RA6M4`.
++ Under `RA library project`, select `cI_RA6M4`.
 + Click Finish.
 + Copy the following folder and file at `dummy_application` to `test_RA6M4`\
   script/\
@@ -118,7 +118,7 @@ The wolfssl Project Summary is listed below and is relevant for every project.
 
 + Download J-Link software from [Segger](https://www.segger.com/downloads/jlink)
 + Choose `J-Link Software and Documentation Pack`
-+ Copy sample program files below from `Installed SEGGER` folder, `e.g C:\Program Files\SEGGER\JLink\Samples\RTT`, to /path/to/wolfssl/IDE/Reenesas/e2studio/RA6M4/test/src/SEGGER_RTT\
++ Copy sample program files below from `Installed SEGGER` folder, `e.g C:\Program Files\SEGGER\JLink\Samples\RTT`, to /path/to/ci/IDE/Reenesas/e2studio/RA6M4/test/src/SEGGER_RTT\
   
     SEGGER_RTT.c\
     SEGGER_RTT.h\
@@ -136,7 +136,7 @@ The wolfssl Project Summary is listed below and is relevant for every project.
     you can specify "RTT control block" to 0x20020000 0x10000 by Search Range
   
 ## Run Client
-1.) Enable TLS_CLIENT definition in wolfssl_demo.h of test_RA6M4 project
+1.) Enable TLS_CLIENT definition in ci_demo.h of test_RA6M4 project
 
 2.) Client IP address and Server IP address
 
@@ -151,15 +151,15 @@ static const byte ucIPAddress[4]          = { 192, 168, 11, 241 };
 
 3.) Build test_RA6M4 project
 
-4.) Prepare peer wolfssl server
+4.) Prepare peer ci server
 
 + On Linux
 ```
 $ autogen.sh
-$ ./configure --enable-extended-master=no CFLAGS="-DWOLFSSL_STATIC_RSA -DHAVE_AES_CBC"
+$ ./configure --enable-extended-master=no CFLAGS="-DCI_STATIC_RSA -DHAVE_AES_CBC"
 ```
 
-Run peer wolfSSL server
+Run peer cI server
 
 RSA sign and verify use, launch server with the following option
 ```
@@ -178,25 +178,25 @@ You will see the following message on J-LinK RTT Viewer when using RSA sign and 
  Start Client Example, 
  Connecting to 192.168.11.xx
 
-[wolfSSL_TLS_client_do(00)][00]  Start to connect to the server.
-[wolfSSL_TLS_client_do(00)][00]   Cipher : NULL
-[wolfSSL_TLS_client_do(00)][00]  Received: I hear you fa shizzle!
+[cI_TLS_client_do(00)][00]  Start to connect to the server.
+[cI_TLS_client_do(00)][00]   Cipher : NULL
+[cI_TLS_client_do(00)][00]  Received: I hear you fa shizzle!
 
-[wolfSSL_TLS_client_do(01)][01]  Start to connect to the server.
-[wolfSSL_TLS_client_do(01)][01]   Cipher : ECDHE-RSA-AES128-GCM-SHA256
-[wolfSSL_TLS_client_do(01)][01]  Received: I hear you fa shizzle!
+[cI_TLS_client_do(01)][01]  Start to connect to the server.
+[cI_TLS_client_do(01)][01]   Cipher : ECDHE-RSA-AES128-GCM-SHA256
+[cI_TLS_client_do(01)][01]  Received: I hear you fa shizzle!
 
-[wolfSSL_TLS_client_do(02)][02]  Start to connect to the server.
-[wolfSSL_TLS_client_do(02)][02]   Cipher : ECDHE-RSA-AES256-SHA
-[wolfSSL_TLS_client_do(02)][02]  Received: I hear you fa shizzle!
+[cI_TLS_client_do(02)][02]  Start to connect to the server.
+[cI_TLS_client_do(02)][02]   Cipher : ECDHE-RSA-AES256-SHA
+[cI_TLS_client_do(02)][02]  Received: I hear you fa shizzle!
 
-[wolfSSL_TLS_client_do(03)][03]  Start to connect to the server.
-[wolfSSL_TLS_client_do(03)][03]   Cipher : ECDHE-RSA-AES128-SHA256
-[wolfSSL_TLS_client_do(03)][03]  Received: I hear you fa shizzle!
+[cI_TLS_client_do(03)][03]  Start to connect to the server.
+[cI_TLS_client_do(03)][03]   Cipher : ECDHE-RSA-AES128-SHA256
+[cI_TLS_client_do(03)][03]  Received: I hear you fa shizzle!
 
-[wolfSSL_TLS_client_do(04)][04]  Start to connect to the server.
-[wolfSSL_TLS_client_do(04)][04]   Cipher : AES128-SHA256
-[wolfSSL_TLS_client_do(04)][04]  Received: I hear you fa shizzle!
+[cI_TLS_client_do(04)][04]  Start to connect to the server.
+[cI_TLS_client_do(04)][04]   Cipher : AES128-SHA256
+[cI_TLS_client_do(04)][04]  Received: I hear you fa shizzle!
 
 
  End of Client Example
@@ -207,37 +207,37 @@ You will see the following message on J-LinK RTT Viewer when using ECDSA sign an
  Start Client Example, 
  Connecting to 192.168.11.xx
 
-[wolfSSL_TLS_client_do(00)][00]  Start to connect to the server.
-[wolfSSL_TLS_client_do(00)][00]   Cipher : NULL
-[wolfSSL_TLS_client_do(00)][00]  Received: I hear you fa shizzle!
+[cI_TLS_client_do(00)][00]  Start to connect to the server.
+[cI_TLS_client_do(00)][00]   Cipher : NULL
+[cI_TLS_client_do(00)][00]  Received: I hear you fa shizzle!
 
-[wolfSSL_TLS_client_do(01)][01]  Start to connect to the server.
-[wolfSSL_TLS_client_do(01)][01]   Cipher : ECDHE-ECDSA-AES128-GCM-SHA256
-[wolfSSL_TLS_client_do(01)][01]  Received: I hear you fa shizzle!
+[cI_TLS_client_do(01)][01]  Start to connect to the server.
+[cI_TLS_client_do(01)][01]   Cipher : ECDHE-ECDSA-AES128-GCM-SHA256
+[cI_TLS_client_do(01)][01]  Received: I hear you fa shizzle!
 
-[wolfSSL_TLS_client_do(02)][02]  Start to connect to the server.
-[wolfSSL_TLS_client_do(02)][02]   Cipher : ECDHE-ECDSA-AES256-SHA
-[wolfSSL_TLS_client_do(02)][02]  Received: I hear you fa shizzle!
+[cI_TLS_client_do(02)][02]  Start to connect to the server.
+[cI_TLS_client_do(02)][02]   Cipher : ECDHE-ECDSA-AES256-SHA
+[cI_TLS_client_do(02)][02]  Received: I hear you fa shizzle!
 
-[wolfSSL_TLS_client_do(03)][03]  Start to connect to the server.
-[wolfSSL_TLS_client_do(03)][03]   Cipher : ECDHE-ECDSA-AES128-SHA256
-[wolfSSL_TLS_client_do(03)][03]  Received: I hear you fa shizzle!
+[cI_TLS_client_do(03)][03]  Start to connect to the server.
+[cI_TLS_client_do(03)][03]   Cipher : ECDHE-ECDSA-AES128-SHA256
+[cI_TLS_client_do(03)][03]  Received: I hear you fa shizzle!
 
 
  End of Client Exampl
 ```
 
  **Note**\
-   To run "RSA verify" client, enable "#define USE_CERT_BUFFERS_2048" in wolfssl_demo.h\
-   To run "ECDSA verify" client, enable "#define USE_CERT_BUFFERS_256" in wolfssl_demo.h
+   To run "RSA verify" client, enable "#define USE_CERT_BUFFERS_2048" in ci_demo.h\
+   To run "ECDSA verify" client, enable "#define USE_CERT_BUFFERS_256" in ci_demo.h
 
 
 ### Run Multi Client Session example
-1.) Enable TLS_CLIENT and TLS_MULTITHREAD_TEST definition in wolfssl_demo.h of test_RA6M4 project
+1.) Enable TLS_CLIENT and TLS_MULTITHREAD_TEST definition in ci_demo.h of test_RA6M4 project
 
 2.) Follow [Run Client](#run-client) instruction 
 
-3.) Prepare peer wolfssl server
+3.) Prepare peer ci server
 
 RSA sign and verify use, launch server with the following option
 ```
@@ -316,7 +316,7 @@ The example program runs two threads that use SCE cipher suite.
 
 ## Run Crypt test and Benchmark
 
-1.) Enable CRYPT_TEST and/or BENCHMARK definition in wolfssl_demo.h
+1.) Enable CRYPT_TEST and/or BENCHMARK definition in ci_demo.h
 
 2.) Enable SCEKEY_INSTALLED definition in user_settings.h if you have installed key for AES
 
@@ -342,4 +342,4 @@ You can update code above to handle AES128 key when you install its key.
 
 ## Support
 
-For support inquiries and questions, please email support@wolfssl.com. Feel free to reach out to info@wolfssl.jp as well.
+For support inquiries and questions, please email support@ci.com. Feel free to reach out to info@ci.jp as well.

@@ -1,14 +1,14 @@
 /*
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,23 +24,23 @@
 
 
 /*
- * WOLFSSL_CAAM is used to enable CAAM support
+ * CI_CAAM is used to enable CAAM support
  *
  * Different Hardware Ports
- * WOLFSSL_IMX6_CAAM build for QNX + IMX6
- * WOLFSSL_SECO_CAAM make use of NXP's SECO HSM library on i.MX8
- * WOLFSSL_IMXRT1170_CAAM make use of NXP's CAAM driver for RT1170 series boards
+ * CI_IMX6_CAAM build for QNX + IMX6
+ * CI_SECO_CAAM make use of NXP's SECO HSM library on i.MX8
+ * CI_IMXRT1170_CAAM make use of NXP's CAAM driver for RT1170 series boards
  *
  */
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_CAAM)
+#if defined(CI_CAAM)
 
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/port/caam/wolfcaam.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/port/caam/wolfcaam.h>
 
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     #include <stdio.h>
 #endif
 
@@ -69,7 +69,7 @@
  */
 int wc_caamSetResource(IODevice ioDev)
 {
-    WOLFSSL_MSG("Setting CAAM driver");
+    CI_MSG("Setting CAAM driver");
     caam = ioDev;
     return 0;
 }
@@ -86,7 +86,7 @@ static int wc_CAAM_router(int devId, wc_CryptoInfo* info, void* ctx)
     switch (info->algo_type) {
         case WC_ALGO_TYPE_PK:
             switch (info->pk.type) {
-            #if defined(HAVE_ECC) && defined(WOLFSSL_CAAM_ECC)
+            #if defined(HAVE_ECC) && defined(CI_CAAM_ECC)
                 case WC_PK_TYPE_ECDSA_SIGN:
                     ret = wc_CAAM_EccSign(info->pk.eccsign.in,
                             info->pk.eccsign.inlen, info->pk.eccsign.out,
@@ -101,13 +101,13 @@ static int wc_CAAM_router(int devId, wc_CryptoInfo* info, void* ctx)
                             info->pk.eccverify.key, devId);
                     break;
 
-                #ifdef WOLFSSL_KEY_GEN
+                #ifdef CI_KEY_GEN
                 case WC_PK_TYPE_EC_KEYGEN:
                     ret = wc_CAAM_MakeEccKey(info->pk.eckg.rng,
                             info->pk.eckg.size, info->pk.eckg.key,
                             info->pk.eckg.curveId, devId);
                     break;
-                #endif /* WOLFSSL_KEY_GEN */
+                #endif /* CI_KEY_GEN */
 
                 case WC_PK_TYPE_ECDH:
                     ret = wc_CAAM_Ecdh(info->pk.ecdh.private_key,
@@ -121,8 +121,8 @@ static int wc_CAAM_router(int devId, wc_CryptoInfo* info, void* ctx)
                                    info->pk.ecc_check.pubKey,
                                    info->pk.ecc_check.pubKeySz);
                     break;
-            #endif /* HAVE_ECC && WOLFSSL_CAAM_ECC */
-            #if !defined(NO_RSA) && defined(WOLFSSL_DEVCRYPTO_RSA)
+            #endif /* HAVE_ECC && CI_CAAM_ECC */
+            #if !defined(NO_RSA) && defined(CI_DEVCRYPTO_RSA)
                 case WC_PK_TYPE_RSA:
                     ret = wc_CAAM_Rsa(info->pk.rsa.in,
                                    info->pk.rsa.inLen,
@@ -133,7 +133,7 @@ static int wc_CAAM_router(int devId, wc_CryptoInfo* info, void* ctx)
                                    info->pk.rsa.rng);
                     break;
 
-                #ifdef WOLFSSL_KEY_GEN
+                #ifdef CI_KEY_GEN
                 case WC_PK_TYPE_RSA_KEYGEN:
                     ret = wc_CAAM_MakeRsaKey(info->pk.rsakg.key,
                                 info->pk.rsakg.size,
@@ -142,7 +142,7 @@ static int wc_CAAM_router(int devId, wc_CryptoInfo* info, void* ctx)
                     break;
                 #endif
             #endif /* !NO_RSA */
-            #if defined(HAVE_CURVE25519) && defined(WOLFSSL_CAAM_CURVE25519)
+            #if defined(HAVE_CURVE25519) && defined(CI_CAAM_CURVE25519)
                 case WC_PK_TYPE_CURVE25519_KEYGEN:
                     ret = wc_CAAM_MakeCurve25519Key(info->pk.curve25519kg.key,
                         info->pk.curve25519kg.size,
@@ -156,20 +156,20 @@ static int wc_CAAM_router(int devId, wc_CryptoInfo* info, void* ctx)
                         info->pk.curve25519.public_key,
                         info->pk.curve25519.endian);
                     break;
-            #endif /* HAVE_CURVE25519 && WOLFSSL_CAAM_CURVE25519 */
+            #endif /* HAVE_CURVE25519 && CI_CAAM_CURVE25519 */
                 default:
-                    WOLFSSL_MSG("unsupported public key operation");
+                    CI_MSG("unsupported public key operation");
             }
             break;
 
         case WC_ALGO_TYPE_CMAC:
-        #if defined(WOLFSSL_CMAC) && defined(WOLFSSL_CAAM_CMAC)
-        #ifdef WOLFSSL_SECO_CAAM
-            if (devId != WOLFSSL_SECO_DEVID)
+        #if defined(CI_CMAC) && defined(CI_CAAM_CMAC)
+        #ifdef CI_SECO_CAAM
+            if (devId != CI_SECO_DEVID)
                 break;
         #endif
-        #if defined(WOLFSSL_CMAC) && !defined(NO_AES) && \
-            defined(WOLFSSL_AES_DIRECT)
+        #if defined(CI_CMAC) && !defined(NO_AES) && \
+            defined(CI_AES_DIRECT)
             ret = wc_CAAM_Cmac(info->cmac.cmac,
                         info->cmac.key,
                         info->cmac.keySz,
@@ -180,16 +180,16 @@ static int wc_CAAM_router(int devId, wc_CryptoInfo* info, void* ctx)
                         info->cmac.type,
                         info->cmac.ctx);
         #else
-            WOLFSSL_MSG("CMAC not compiled in");
+            CI_MSG("CMAC not compiled in");
             ret = NOT_COMPILED_IN;
         #endif
-        #endif /* WOLFSSL_CMAC && WOLFSSL_CAAM_CMAC */
+        #endif /* CI_CMAC && CI_CAAM_CMAC */
             break;
 
         case WC_ALGO_TYPE_HASH:
-        #ifdef WOLFSSL_CAAM_HASH
+        #ifdef CI_CAAM_HASH
             switch(info->hash.type) {
-                #ifdef WOLFSSL_SHA224
+                #ifdef CI_SHA224
                 case WC_HASH_TYPE_SHA224:
                     ret = wc_CAAM_Sha224Hash(info->hash.sha224,
                                 info->hash.in,
@@ -205,7 +205,7 @@ static int wc_CAAM_router(int devId, wc_CryptoInfo* info, void* ctx)
                               info->hash.digest);
                     break;
 
-                #ifdef WOLFSSL_SHA384
+                #ifdef CI_SHA384
                 case WC_HASH_TYPE_SHA384:
                     ret = wc_CAAM_Sha384Hash(info->hash.sha384,
                               info->hash.in,
@@ -213,7 +213,7 @@ static int wc_CAAM_router(int devId, wc_CryptoInfo* info, void* ctx)
                               info->hash.digest);
                     break;
                 #endif
-                #ifdef WOLFSSL_SHA512
+                #ifdef CI_SHA512
                 case WC_HASH_TYPE_SHA512:
                     ret = wc_CAAM_Sha512Hash(info->hash.sha512,
                               info->hash.in,
@@ -222,14 +222,14 @@ static int wc_CAAM_router(int devId, wc_CryptoInfo* info, void* ctx)
                     break;
                 #endif
                 default:
-                    WOLFSSL_MSG("Unknown or unsupported hash type");
+                    CI_MSG("Unknown or unsupported hash type");
                     ret = CRYPTOCB_UNAVAILABLE;
             }
-        #endif /* WOLFSSL_CAAM_HASH */
+        #endif /* CI_CAAM_HASH */
         break;
 
         case WC_ALGO_TYPE_HMAC:
-        #if defined(WOLFSSL_CAAM_HMAC)
+        #if defined(CI_CAAM_HMAC)
             ret = wc_CAAM_Hmac(info->hmac.hmac,
                         info->hmac.macType,
                         info->hmac.in, info->hmac.inSz,
@@ -238,13 +238,13 @@ static int wc_CAAM_router(int devId, wc_CryptoInfo* info, void* ctx)
             break;
 
         case WC_ALGO_TYPE_CIPHER:
-        #if defined(WOLFSSL_CAAM_CIPHER)
-        #ifdef WOLFSSL_SECO_CAAM
-            if (devId != WOLFSSL_SECO_DEVID)
-                break; /* only call to SECO if using WOLFSSL_SECO_DEVID */
+        #if defined(CI_CAAM_CIPHER)
+        #ifdef CI_SECO_CAAM
+            if (devId != CI_SECO_DEVID)
+                break; /* only call to SECO if using CI_SECO_DEVID */
         #endif
             switch (info->cipher.type) {
-            #if defined(HAVE_AESCCM) && defined(WOLFSSL_CAAM_AESCCM)
+            #if defined(HAVE_AESCCM) && defined(CI_CAAM_AESCCM)
                 case WC_CIPHER_AES_CCM:
                     if (info->cipher.enc == 1) {
                         ret = wc_CAAM_AesCcmEncrypt(
@@ -274,7 +274,7 @@ static int wc_CAAM_router(int devId, wc_CryptoInfo* info, void* ctx)
                     }
                     break;
                 #endif /* HAVE_AESCCM */
-                #if defined(HAVE_AESGCM) && defined(WOLFSSL_CAAM_AESGCM)
+                #if defined(HAVE_AESGCM) && defined(CI_CAAM_AESGCM)
                 case WC_CIPHER_AES_GCM:
                     if (info->cipher.enc == 1) {
                         ret = wc_CAAM_AesGcmEncrypt(
@@ -303,7 +303,7 @@ static int wc_CAAM_router(int devId, wc_CryptoInfo* info, void* ctx)
                                   info->cipher.aesgcm_dec.authInSz);
                     }
                     break;
-                #endif /* HAVE_AESGCM && WOLFSSL_CAAM_AESGCM */
+                #endif /* HAVE_AESGCM && CI_CAAM_AESGCM */
 
                 case WC_CIPHER_AES_CBC:
                     if (info->cipher.enc == 1) {
@@ -320,14 +320,14 @@ static int wc_CAAM_router(int devId, wc_CryptoInfo* info, void* ctx)
                     }
                     break;
 
-            #ifdef WOLFSSL_AES_COUNTER
+            #ifdef CI_AES_COUNTER
                 case WC_CIPHER_AES_CTR:
                     ret = wc_CAAM_AesCtrEncrypt(info->cipher.aesctr.aes,
                                 info->cipher.aesctr.out,
                                 info->cipher.aesctr.in,
                                 info->cipher.aesctr.sz);
                     break;
-            #endif /* WOLFSSL_AES_COUNTER */
+            #endif /* CI_AES_COUNTER */
 
             #if defined(HAVE_AES_ECB)
                 case WC_CIPHER_AES_ECB:
@@ -345,7 +345,7 @@ static int wc_CAAM_router(int devId, wc_CryptoInfo* info, void* ctx)
                         }
             #endif /* HAVE_AES_ECB */
             }
-        #endif /* WOLFSSL_CAAM_CIPHER */
+        #endif /* CI_CAAM_CIPHER */
             break;
 
         case WC_ALGO_TYPE_RNG:
@@ -367,9 +367,9 @@ static int wc_CAAM_router(int devId, wc_CryptoInfo* info, void* ctx)
 int wc_caamInit(void)
 {
     int ret = 0;
-    WOLFSSL_MSG("Starting interface with CAAM driver");
+    CI_MSG("Starting interface with CAAM driver");
     if (CAAM_INIT_INTERFACE() != 0) {
-        WOLFSSL_MSG("Error initializing CAAM");
+        CI_MSG("Error initializing CAAM");
         return -1;
     }
 
@@ -380,49 +380,49 @@ int wc_caamInit(void)
 
     #ifndef WC_NO_RNG
     if (((reg & 0x000F0000) >> 16) > 0) {
-        WOLFSSL_MSG("Found CAAM RNG hardware module");
+        CI_MSG("Found CAAM RNG hardware module");
         if ((WC_CAAM_READ(CAAM_RTMCTL) & 0x40000001) != 0x40000001) {
-             WOLFSSL_MSG("Error CAAM RNG has not been set up");
+             CI_MSG("Error CAAM RNG has not been set up");
         }
     }
     #endif
 
     #ifndef NO_SHA256
     if ((reg & 0x0000F000) > 0) {
-        WOLFSSL_MSG("Found CAAM MDHA module");
+        CI_MSG("Found CAAM MDHA module");
     }
     else {
-        WOLFSSL_MSG("Hashing not supported by CAAM");
+        CI_MSG("Hashing not supported by CAAM");
         return WC_HW_E;
     }
     #endif
 
     #ifndef NO_AES
     if ((reg & 0x0000000F) > 0) {
-        WOLFSSL_MSG("Found CAAM AES module");
+        CI_MSG("Found CAAM AES module");
     }
     else {
-        WOLFSSL_MSG("AES not supported by CAAM");
+        CI_MSG("AES not supported by CAAM");
         return WC_HW_E;
     }
     #endif
 
     #ifdef HAVE_ECC
     if ((reg & 0xF0000000) > 0) {
-        WOLFSSL_MSG("Found CAAM Public Key module");
+        CI_MSG("Found CAAM Public Key module");
     }
     else {
-        WOLFSSL_MSG("Public Key not supported by CAAM");
+        CI_MSG("Public Key not supported by CAAM");
     }
     #endif
 #endif
 
-#ifdef WOLFSSL_SECO_CAAM
-    ret = wc_CryptoDev_RegisterDevice(WOLFSSL_SECO_DEVID, wc_CAAM_router,
+#ifdef CI_SECO_CAAM
+    ret = wc_CryptoDev_RegisterDevice(CI_SECO_DEVID, wc_CAAM_router,
             NULL);
 #endif
     if (ret == 0) {
-        ret = wc_CryptoDev_RegisterDevice(WOLFSSL_CAAM_DEVID, wc_CAAM_router,
+        ret = wc_CryptoDev_RegisterDevice(CI_CAAM_DEVID, wc_CAAM_router,
             NULL);
     }
     return ret;
@@ -443,12 +443,12 @@ word32 wc_caamReadRegister(word32 reg)
     word32 out = 0;
 
     if (caam == NULLIODevice) {
-         WOLFSSL_MSG("Error CAAM IODevice not found! Bad password?");
+         CI_MSG("Error CAAM IODevice not found! Bad password?");
          return 0;
     }
 
     if (ReadIODeviceRegister(caam, reg, &out) != Success) {
-         WOLFSSL_MSG("Error reading register");
+         CI_MSG("Error reading register");
     }
 
     return (word32)out;
@@ -459,12 +459,12 @@ word32 wc_caamReadRegister(word32 reg)
 int wc_caamWriteRegister(word32 reg, word32 value)
 {
     if (caam == NULLIODevice) {
-         WOLFSSL_MSG("Error CAAM IODevice not found! Bad password?");
+         CI_MSG("Error CAAM IODevice not found! Bad password?");
          return -1;
     }
 
     if (WriteIODeviceRegister(caam, reg, value) != Success) {
-         WOLFSSL_MSG("Error writing to register");
+         CI_MSG("Error writing to register");
     }
     return 0;
 }
@@ -477,13 +477,13 @@ int wc_caamWriteRegister(word32 reg, word32 value)
 int wc_caamAddAndWait(CAAM_BUFFER* buf, int sz, word32 arg[4], word32 type)
 {
     int ret;
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     static int wait = 0;
 #endif
 
 #if defined(__INTEGRITY) || defined(INTEGRITY)
     if (caam == NULLIODevice) {
-        WOLFSSL_MSG("Error CAAM IODevice not found! Bad password?");
+        CI_MSG("Error CAAM IODevice not found! Bad password?");
         return WC_HW_E;
     }
 #endif
@@ -491,10 +491,10 @@ int wc_caamAddAndWait(CAAM_BUFFER* buf, int sz, word32 arg[4], word32 type)
     if ((ret = CAAM_SEND_REQUEST(type, sz, arg, buf)) != Success) {
         /* if waiting for resource or RNG return waiting */
         if (ret == CAAM_WAITING) {
-        #ifdef DEBUG_WOLFSSL
+        #ifdef DEBUG_CI
             if (wait == 0) {
                 wait = 1;
-                WOLFSSL_MSG("Waiting on entropy from driver");
+                CI_MSG("Waiting on entropy from driver");
             }
             fprintf(stderr, ".");
         #endif
@@ -502,13 +502,13 @@ int wc_caamAddAndWait(CAAM_BUFFER* buf, int sz, word32 arg[4], word32 type)
         }
 
         if (ret == ResourceNotAvailable) {
-            WOLFSSL_MSG("Waiting on CAAM driver");
+            CI_MSG("Waiting on CAAM driver");
             return WC_HW_WAIT_E;
         }
 
         return WC_HW_E;
     }
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     if (wait) {
         wait = 0;
         fprintf(stderr, "\n");
@@ -520,7 +520,7 @@ int wc_caamAddAndWait(CAAM_BUFFER* buf, int sz, word32 arg[4], word32 type)
 }
 
 
-#ifdef WOLFSSL_CAAM_BLOB
+#ifdef CI_CAAM_BLOB
 /* Create a red or black blob
  *
  * mod : key modifier, expected 8 bytes for RED key types and 16 for BLACK
@@ -549,7 +549,7 @@ int wc_caamCreateBlob_ex(byte* data, word32 dataSz, byte* out, word32* outSz,
         arg[0] = 0;
         if (mod != NULL) {
             if (modSz != WC_CAAM_RED_KEYMOD_SZ) {
-                WOLFSSL_MSG("bad key mod red size");
+                CI_MSG("bad key mod red size");
                 return BAD_FUNC_ARG;
             }
         }
@@ -559,19 +559,19 @@ int wc_caamCreateBlob_ex(byte* data, word32 dataSz, byte* out, word32* outSz,
         arg[0] = 1;
         if (mod != NULL) {
             if (modSz != WC_CAAM_BLACK_KEYMOD_SZ) {
-                WOLFSSL_MSG("bad key mod black size");
+                CI_MSG("bad key mod black size");
                 return BAD_FUNC_ARG;
             }
         }
         keyModSz = WC_CAAM_BLACK_KEYMOD_SZ;
     }
     else {
-        WOLFSSL_MSG("unknown blob type!");
+        CI_MSG("unknown blob type!");
         return BAD_FUNC_ARG;
     }
 
     if (mod == NULL) {
-        WOLFSSL_MSG("using local all 0's key modifier");
+        CI_MSG("using local all 0's key modifier");
         keyMod = local;
     }
 
@@ -591,7 +591,7 @@ int wc_caamCreateBlob_ex(byte* data, word32 dataSz, byte* out, word32* outSz,
     arg[3] = keyModSz;
 
     if ((ret = wc_caamAddAndWait(in, 3, arg, CAAM_BLOB_ENCAP)) != 0) {
-        WOLFSSL_MSG("Error with CAAM blob create");
+        CI_MSG("Error with CAAM blob create");
         return ret;
     }
 
@@ -626,7 +626,7 @@ int wc_caamOpenBlob_ex(byte* data, word32 dataSz, byte* out, word32* outSz,
 
     if (data == NULL || out == NULL || outSz == NULL ||
             *outSz < dataSz - WC_CAAM_BLOB_SZ) {
-        WOLFSSL_MSG("NULL argument or outSz is too small");
+        CI_MSG("NULL argument or outSz is too small");
         return BAD_FUNC_ARG;
     }
 
@@ -634,7 +634,7 @@ int wc_caamOpenBlob_ex(byte* data, word32 dataSz, byte* out, word32* outSz,
         arg[0] = 0;
         if (mod != NULL) {
             if (modSz != WC_CAAM_RED_KEYMOD_SZ) {
-                WOLFSSL_MSG("bad key mod red size");
+                CI_MSG("bad key mod red size");
                 return BAD_FUNC_ARG;
             }
         }
@@ -644,19 +644,19 @@ int wc_caamOpenBlob_ex(byte* data, word32 dataSz, byte* out, word32* outSz,
         arg[0] = 1;
         if (mod != NULL) {
             if (modSz != WC_CAAM_BLACK_KEYMOD_SZ) {
-                WOLFSSL_MSG("bad key mod black size");
+                CI_MSG("bad key mod black size");
                 return BAD_FUNC_ARG;
             }
         }
         keyModSz = WC_CAAM_BLACK_KEYMOD_SZ;
     }
     else {
-        WOLFSSL_MSG("unknown blob type!");
+        CI_MSG("unknown blob type!");
         return BAD_FUNC_ARG;
     }
 
     if (mod == NULL) {
-        WOLFSSL_MSG("using local all 0's key modifier");
+        CI_MSG("using local all 0's key modifier");
         keyMod = local;
     }
 
@@ -676,7 +676,7 @@ int wc_caamOpenBlob_ex(byte* data, word32 dataSz, byte* out, word32* outSz,
     arg[3] = keyModSz;
 
     if ((ret = wc_caamAddAndWait(in, 3, arg, CAAM_BLOB_DECAP)) != 0) {
-        WOLFSSL_MSG("Error with CAAM blob open");
+        CI_MSG("Error with CAAM blob open");
         return ret;
     }
 
@@ -692,7 +692,7 @@ int wc_caamOpenBlob(byte* data, word32 dataSz, byte* out, word32* outSz)
     return wc_caamOpenBlob_ex(data, dataSz, out, outSz, WC_CAAM_BLOB_RED,
             NULL, 0);
 }
-#endif /* WOLFSSL_CAAM_BLOB */
+#endif /* CI_CAAM_BLOB */
 
 /* outSz gets set to key size plus 16 for mac and padding
  * return 0 on success
@@ -719,7 +719,7 @@ int wc_caamCoverKey(byte* in, word32 inSz, byte* out, word32* outSz, int flag)
     arg[0] = CAAM_FIFO_CCM_FLAG;
     arg[1] = inSz;
     if ((ret = wc_caamAddAndWait(buf, 2, arg, CAAM_FIFO_S)) != 0) {
-        WOLFSSL_MSG("Error with CAAM blob create");
+        CI_MSG("Error with CAAM blob create");
         return ret;
     }
 
@@ -742,7 +742,7 @@ int caamFindUnusedPartition()
     buf[0].Length     = sizeof(int);
 
     if ((wc_caamAddAndWait(buf, 1, arg, CAAM_FIND_PART)) != 0) {
-        WOLFSSL_MSG("Error finding a partition to use");
+        CI_MSG("Error finding a partition to use");
         return -1;
     }
 
@@ -765,7 +765,7 @@ CAAM_ADDRESS caamGetPartition(int part, int sz)
     arg[1] = sz;
 
     if ((wc_caamAddAndWait(buf, 1, arg, CAAM_GET_PART)) != 0) {
-        WOLFSSL_MSG("Error getting a partition");
+        CI_MSG("Error getting a partition");
         return -1;
     }
 
@@ -782,7 +782,7 @@ int caamFreePart(int partNum)
     arg[0] = partNum;
 
     if ((wc_caamAddAndWait(NULL, 0, arg, CAAM_FREE_PART)) != 0) {
-        WOLFSSL_MSG("Error freeing a partition");
+        CI_MSG("Error freeing a partition");
         return -1;
     }
 
@@ -805,7 +805,7 @@ int caamWriteToPartition(CAAM_ADDRESS addr, const unsigned char* in, int inSz)
     arg[1] = inSz;
 
     if ((wc_caamAddAndWait(buf, 1, arg, CAAM_WRITE_PART)) != 0) {
-        WOLFSSL_MSG("Error writing to a partition");
+        CI_MSG("Error writing to a partition");
         return -1;
     }
 
@@ -828,11 +828,11 @@ int caamReadPartition(CAAM_ADDRESS addr, unsigned char* out, int outSz)
     arg[1] = outSz;
 
     if ((wc_caamAddAndWait(buf, 1, arg, CAAM_READ_PART)) != 0) {
-        WOLFSSL_MSG("Error reading a partition");
+        CI_MSG("Error reading a partition");
         return -1;
     }
 
     return 0;
 }
 
-#endif /* WOLFSSL_CAAM */
+#endif /* CI_CAAM */

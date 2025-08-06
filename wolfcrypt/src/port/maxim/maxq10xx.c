@@ -1,15 +1,15 @@
 /* maxq10xx.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,30 +23,30 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/types.h>
+#include <ci/wolfcrypt/types.h>
 
-#if defined(WOLFSSL_MAXQ1065) ||  defined(WOLFSSL_MAXQ108X)
+#if defined(CI_MAXQ1065) ||  defined(CI_MAXQ108X)
 
-#include <wolfssl/wolfcrypt/port/maxim/maxq10xx.h>
+#include <ci/wolfcrypt/port/maxim/maxq10xx.h>
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
 #include <stdint.h>
-#include <wolfssl/internal.h>
-#include <wolfssl/wolfcrypt/cryptocb.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/port/maxim/MXQ_API.h>
+#include <ci/internal.h>
+#include <ci/wolfcrypt/cryptocb.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/port/maxim/MXQ_API.h>
 
-#ifndef WOLFSSL_HAVE_ECC_KEY_GET_PRIV
+#ifndef CI_HAVE_ECC_KEY_GET_PRIV
     /* FIPS build has replaced ecc.h. */
     #define wc_ecc_key_get_priv(key) (&((key)->k))
-    #define WOLFSSL_HAVE_ECC_KEY_GET_PRIV
+    #define CI_HAVE_ECC_KEY_GET_PRIV
 #endif
 
 #ifdef MAXQ_DEBUG
@@ -65,7 +65,7 @@ void dbg_dumphex(const char *identifier, const uint8_t* pdata, uint32_t plen);
 #define ECC_KEY_ID_MAX_NUM    (32)
 
 #define TEMP_KEY_ID_START     (0)
-#if defined(WOLFSSL_MAXQ108X)
+#if defined(CI_MAXQ108X)
 #define TEMP_KEY_ID_MAX_NUM   (16)
 #else
 #define TEMP_KEY_ID_MAX_NUM   (2)
@@ -86,7 +86,7 @@ void dbg_dumphex(const char *identifier, const uint8_t* pdata, uint32_t plen);
 #define MAX_SIG_DATASIZE       64
 #define ECC_KEYCOMPLEN         32
 
-#ifdef WOLFSSL_MAXQ108X
+#ifdef CI_MAXQ108X
 
 #define PSK_KID (0x1235)
 static unsigned char tls13active          =  0;
@@ -116,11 +116,11 @@ static int tls13_server_cert_id           = -1;
 static int tls13_server_key_algo          = -1;
 static int tls13_server_key_len           = -1;
 
-#endif /* WOLFSSL_MAXQ108X */
+#endif /* CI_MAXQ108X */
 
 /* Please define MAXQ10XX_PRODUCTION_KEY in your build scripts once you have a
  * production key. */
-#if defined(MAXQ10XX_PRODUCTION_KEY) || !defined(DEBUG_WOLFSSL)
+#if defined(MAXQ10XX_PRODUCTION_KEY) || !defined(DEBUG_CI)
 #include "maxq10xx_key.h"
 #else
 /* TEST KEY. This must be changed for production environments!! */
@@ -133,9 +133,9 @@ static const mxq_u1 KeyPairImport[] = {
     0x72,0x5e,0x88,0xaf,0xc2,0xee,0x8b,0x6f,0xe5,0x36,0xe3,0x60,0x7c,0xf8,0x2c,
     0xea,0x3a,0x4f,0xe3,0x6d,0x73
 };
-#endif /* MAXQ10XX_PRODUCTION_KEY || !DEBUG_WOLFSSL */
+#endif /* MAXQ10XX_PRODUCTION_KEY || !DEBUG_CI */
 
-#if defined(WOLFSSL_MAXQ108X) && defined(HAVE_HKDF)
+#if defined(CI_MAXQ108X) && defined(HAVE_HKDF)
 
 /* These are from Section 7.1 of the TLS 1.3 specification (RFC 8446). */
 static const char derivedLabel[]     = "derived";
@@ -153,7 +153,7 @@ static const char extBinderLabel[]   = "ext binder";
 static int local_is_psk = 0;
 static int is_hs_key = 0;
 
-#endif /* WOLFSSL_MAXQ108X && HAVE_HKDF */
+#endif /* CI_MAXQ108X && HAVE_HKDF */
 
 static int aes_key_id_arr[AES_KEY_ID_MAX_NUM];
 static int ecc_key_id_arr[ECC_KEY_ID_MAX_NUM];
@@ -161,13 +161,13 @@ static int ecc_key_id_arr[ECC_KEY_ID_MAX_NUM];
 static int init_pk_callbacks = 0;
 static int device_key_len = 32;
 
-#if defined(WOLFSSL_MAXQ108X)
+#if defined(CI_MAXQ108X)
 static int temp_key_id_arr[TEMP_KEY_ID_MAX_NUM] = {0};
 static int *mac_key_obj_id = NULL;
 static int mac_comp_active = 0;
-#endif /* WOLFSSL_MAXQ108X */
+#endif /* CI_MAXQ108X */
 
-#ifdef WOLFSSL_MAXQ10XX_CRYPTO
+#ifdef CI_MAXQ10XX_CRYPTO
 /*
  * Helper Functions
  */
@@ -321,7 +321,7 @@ static int getSignAlgoFromCurve(int c)
     return BAD_FUNC_ARG;
 }
 
-#ifdef WOLFSSL_MAXQ108X
+#ifdef CI_MAXQ108X
 
 static int wc_MAXQ10XX_HmacSetKey(int type);
 static int wc_MAXQ10XX_HmacUpdate(const byte* msg, word32 length);
@@ -340,7 +340,7 @@ static int getMaxqKeyParamFromCurve(int c)
     return BAD_FUNC_ARG;
 }
 
-#endif /* WOLFSSL_MAXQ108X */
+#endif /* CI_MAXQ108X */
 
 static int ECDSA_sign(mxq_u1* dest, int* signlen, mxq_u1* key,
                       mxq_u1* data, mxq_length data_length, int curve)
@@ -452,7 +452,7 @@ static void free_ecc_key_id(int obj_id)
     }
 }
 
-#ifdef WOLFSSL_MAXQ108X
+#ifdef CI_MAXQ108X
 static int alloc_temp_key_id(void)
 {
     int i;
@@ -479,7 +479,7 @@ static void free_temp_key_id(int obj_id)
         temp_key_id_arr[idx_for_arr] = 0;
     }
 }
-#endif /* WOLFSSL_MAXQ108X */
+#endif /* CI_MAXQ108X */
 
 /*
  * WolfCrypt Functions
@@ -561,7 +561,7 @@ static int aes_set_key(Aes* aes, const byte* userKey, word32 keylen)
 
 
     if (aes == NULL || (keylen != AES_128_KEY_SIZE &&
-#ifdef WOLFSSL_AES_192
+#ifdef CI_AES_192
         keylen != AES_192_KEY_SIZE &&
 #endif
         keylen != AES_256_KEY_SIZE)) {
@@ -570,7 +570,7 @@ static int aes_set_key(Aes* aes, const byte* userKey, word32 keylen)
 
     rc = maxq_CryptHwMutexTryLock();
     if (rc != 0) {
-        WOLFSSL_ERROR_MSG("MAXQ: aes_set_key() lock could not be acquired");
+        CI_ERROR_MSG("MAXQ: aes_set_key() lock could not be acquired");
         rc = NOT_COMPILED_IN;
         return rc;
     }
@@ -581,7 +581,7 @@ static int aes_set_key(Aes* aes, const byte* userKey, word32 keylen)
 
     int obj_id = alloc_aes_key_id();
     if (!obj_id) {
-        WOLFSSL_ERROR_MSG("MAXQ: alloc_aes_key_id() failed");
+        CI_ERROR_MSG("MAXQ: alloc_aes_key_id() failed");
         rc = NOT_COMPILED_IN;
         goto end_AesSetKey;
     }
@@ -590,7 +590,7 @@ static int aes_set_key(Aes* aes, const byte* userKey, word32 keylen)
                               OBJPROP_PERSISTENT,
                               (char *)"ahs=rwdgx:ahs=rwdgx:ahs=rwdgx");
     if (mxq_rc) {
-        WOLFSSL_ERROR_MSG("MAXQ: MXQ_CreateObject() failed");
+        CI_ERROR_MSG("MAXQ: MXQ_CreateObject() failed");
         rc = NOT_COMPILED_IN;
         goto end_AesSetKey;
     }
@@ -604,7 +604,7 @@ static int aes_set_key(Aes* aes, const byte* userKey, word32 keylen)
                           ALGO_CIPHER_AES_ECB, MXQ_KEYUSE_NONE, ALGO_NONE,
                           (mxq_u1 *)userKey);
     if (mxq_rc) {
-        WOLFSSL_ERROR_MSG("MAXQ: MXQ_BuildKey() failed");
+        CI_ERROR_MSG("MAXQ: MXQ_BuildKey() failed");
         rc = WC_HW_E;
         goto end_AesSetKey;
     }
@@ -615,7 +615,7 @@ static int aes_set_key(Aes* aes, const byte* userKey, word32 keylen)
     rc = ECDSA_sign(signature, &signature_len, sign_key, key_buff, key_buff_len,
                     sign_key_curve);
     if (rc) {
-        WOLFSSL_ERROR_MSG("MAXQ: ECDSA_sign() failed");
+        CI_ERROR_MSG("MAXQ: ECDSA_sign() failed");
         goto end_AesSetKey;
     }
 
@@ -623,7 +623,7 @@ static int aes_set_key(Aes* aes, const byte* userKey, word32 keylen)
                            PUBKEY_IMPORT_OBJID, key_buff, key_buff_len,
                            signature, signature_len);
     if (mxq_rc) {
-        WOLFSSL_ERROR_MSG("MAXQ: MXQ_ImportKey() failed");
+        CI_ERROR_MSG("MAXQ: MXQ_ImportKey() failed");
         rc = WC_HW_E;
         goto end_AesSetKey;
     }
@@ -632,7 +632,7 @@ static int aes_set_key(Aes* aes, const byte* userKey, word32 keylen)
     aes->maxq_ctx.key_pending = 0;
 
 end_AesSetKey:
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
     return rc;
 }
 #endif /* MAXQ_AESGCM */
@@ -647,13 +647,13 @@ void wc_MAXQ10XX_AesFree(Aes* aes)
     }
 
     if (rc == 0) {
-        rc = wolfSSL_CryptHwMutexLock();
+        rc = cI_CryptHwMutexLock();
     }
 
     if (rc == 0) {
         mxq_rc = MXQ_DeleteObject(aes->maxq_ctx.key_obj_id);
         if (mxq_rc) {
-            WOLFSSL_ERROR_MSG("MAXQ: MXQ_DeleteObject() failed");
+            CI_ERROR_MSG("MAXQ: MXQ_DeleteObject() failed");
             rc = 1;
         }
 
@@ -661,7 +661,7 @@ void wc_MAXQ10XX_AesFree(Aes* aes)
             free_aes_key_id(aes->maxq_ctx.key_obj_id);
             aes->maxq_ctx.key_obj_id = 0;
         }
-        wolfSSL_CryptHwMutexUnLock();
+        cI_CryptHwMutexUnLock();
     }
 }
 
@@ -696,7 +696,7 @@ static int ecc_set_key(ecc_key* key, const byte* userKey, word32 keycomplen)
 
     rc = maxq_CryptHwMutexTryLock();
     if (rc != 0) {
-        WOLFSSL_ERROR_MSG("MAXQ: ecc_set_key() lock could not be acquired");
+        CI_ERROR_MSG("MAXQ: ecc_set_key() lock could not be acquired");
         rc = NOT_COMPILED_IN;
         return rc;
     }
@@ -707,7 +707,7 @@ static int ecc_set_key(ecc_key* key, const byte* userKey, word32 keycomplen)
 
     int obj_id = alloc_ecc_key_id();
     if (!obj_id) {
-        WOLFSSL_ERROR_MSG("MAXQ: alloc_ecc_key_id() failed");
+        CI_ERROR_MSG("MAXQ: alloc_ecc_key_id() failed");
         rc = NOT_COMPILED_IN;
         goto end_EccSetKey;
     }
@@ -715,7 +715,7 @@ static int ecc_set_key(ecc_key* key, const byte* userKey, word32 keycomplen)
     mxq_rc = MXQ_CreateObject(obj_id, keylen, objtype, OBJPROP_PERSISTENT,
                               (char *)"ahs=rwdgx:ahs=rwdgx:ahs=rwdgx");
     if (mxq_rc) {
-        WOLFSSL_ERROR_MSG("MAXQ: MXQ_CreateObject() failed");
+        CI_ERROR_MSG("MAXQ: MXQ_CreateObject() failed");
         rc = NOT_COMPILED_IN;
         goto end_EccSetKey;
     }
@@ -728,7 +728,7 @@ static int ecc_set_key(ecc_key* key, const byte* userKey, word32 keycomplen)
                           MXQ_KEYUSE_DATASIGNATURE, ALGO_ECDSA_SHA_256,
                           MXQ_KEYUSE_NONE, ALGO_NONE, (mxq_u1 *)userKey);
     if (mxq_rc) {
-        WOLFSSL_ERROR_MSG("MAXQ: MXQ_BuildKey() failed");
+        CI_ERROR_MSG("MAXQ: MXQ_BuildKey() failed");
         rc = WC_HW_E;
         goto end_EccSetKey;
     }
@@ -739,7 +739,7 @@ static int ecc_set_key(ecc_key* key, const byte* userKey, word32 keycomplen)
     rc = ECDSA_sign(signature, &signature_len, sign_key, key_buff, key_buff_len,
                     sign_key_curve);
     if (rc) {
-        WOLFSSL_ERROR_MSG("MAXQ: ECDSA_sign() failed");
+        CI_ERROR_MSG("MAXQ: ECDSA_sign() failed");
         goto end_EccSetKey;
     }
 
@@ -747,7 +747,7 @@ static int ecc_set_key(ecc_key* key, const byte* userKey, word32 keycomplen)
                            PUBKEY_IMPORT_OBJID, key_buff, key_buff_len,
                            signature, signature_len);
     if (mxq_rc) {
-        WOLFSSL_ERROR_MSG("MAXQ: MXQ_ImportKey() failed");
+        CI_ERROR_MSG("MAXQ: MXQ_ImportKey() failed");
         rc = WC_HW_E;
         goto end_EccSetKey;
     }
@@ -756,7 +756,7 @@ static int ecc_set_key(ecc_key* key, const byte* userKey, word32 keycomplen)
     key->maxq_ctx.key_pending = 0;
 
 end_EccSetKey:
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
     return rc;
 }
 #endif /* MAXQ_ECC */
@@ -767,21 +767,21 @@ void wc_MAXQ10XX_EccFree(ecc_key* key)
         return;
     }
 
-    int rc = wolfSSL_CryptHwMutexLock();
+    int rc = cI_CryptHwMutexLock();
     if (rc != 0) {
         return;
     }
 
     mxq_err_t mxq_rc = MXQ_DeleteObject(key->maxq_ctx.key_obj_id);
     if (mxq_rc) {
-        WOLFSSL_ERROR_MSG("MAXQ: MXQ_DeleteObject() failed");
-        wolfSSL_CryptHwMutexUnLock();
+        CI_ERROR_MSG("MAXQ: MXQ_DeleteObject() failed");
+        cI_CryptHwMutexUnLock();
         return;
     }
 
     free_ecc_key_id(key->maxq_ctx.key_obj_id);
     key->maxq_ctx.key_obj_id = 0;
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 }
 
 void wc_MAXQ10XX_Sha256Copy(wc_Sha256* sha256)
@@ -800,10 +800,10 @@ void wc_MAXQ10XX_Sha256Free(wc_Sha256* sha256)
     if (sha256->maxq_ctx.hash_running) {
         sha256->maxq_ctx.hash_running = 0;
         sha256->maxq_ctx.soft_hash = 1;
-        wolfSSL_CryptHwMutexUnLock();
+        cI_CryptHwMutexUnLock();
     }
 }
-#endif /* WOLFSSL_MAXQ10XX_CRYPTO */
+#endif /* CI_MAXQ10XX_CRYPTO */
 
 #ifdef WOLF_CRYPTO_CB
 #ifdef MAXQ_SHA256
@@ -815,7 +815,7 @@ static int maxq10xx_hash_update_sha256(const mxq_u1* psrc, mxq_length inlen,
     if (running == 0) {
         mxq_rc = MXQ_MD_Init(ALGO_MD_SHA256);
         if (mxq_rc) {
-            WOLFSSL_ERROR_MSG("MAXQ: MXQ_MD_Init() failed");
+            CI_ERROR_MSG("MAXQ: MXQ_MD_Init() failed");
             return WC_HW_E;
         }
     }
@@ -828,7 +828,7 @@ static int maxq10xx_hash_update_sha256(const mxq_u1* psrc, mxq_length inlen,
 
         mxq_rc = MXQ_MD_Update(&psrc[data_offset], data_len);
         if (mxq_rc) {
-            WOLFSSL_ERROR_MSG("MAXQ: MXQ_MD_Update() failed");
+            CI_ERROR_MSG("MAXQ: MXQ_MD_Update() failed");
             return WC_HW_E;
         }
 
@@ -846,7 +846,7 @@ static int maxq10xx_hash_finish_sha256(mxq_u1* pdest)
 
     mxq_rc = MXQ_MD_Finish(pdest, &hashlen);
     if (mxq_rc) {
-        WOLFSSL_ERROR_MSG("MAXQ: MXQ_MD_Finish() failed");
+        CI_ERROR_MSG("MAXQ: MXQ_MD_Finish() failed");
         return WC_HW_E;
     }
 
@@ -888,7 +888,7 @@ static int maxq10xx_cipher_do(mxq_algo_id_t algo_id, mxq_u1 encrypt,
 
     mxq_rc = MXQ_Cipher_Init(encrypt, algo_id, key_id, &cparams, 0);
     if (mxq_rc) {
-        WOLFSSL_ERROR_MSG("MAXQ: MXQ_Cipher_Init() failed");
+        CI_ERROR_MSG("MAXQ: MXQ_Cipher_Init() failed");
         return WC_HW_E;
     }
 
@@ -898,7 +898,7 @@ static int maxq10xx_cipher_do(mxq_algo_id_t algo_id, mxq_u1 encrypt,
 
         mxq_rc = MXQ_Cipher_Update(&p_out, &p_in[data_offset], &proc_len);
         if (mxq_rc) {
-            WOLFSSL_ERROR_MSG("MAXQ: MXQ_Cipher_Update() failed");
+            CI_ERROR_MSG("MAXQ: MXQ_Cipher_Update() failed");
             return WC_HW_E;
         }
 
@@ -910,7 +910,7 @@ static int maxq10xx_cipher_do(mxq_algo_id_t algo_id, mxq_u1 encrypt,
         proc_len = tag_len;
         mxq_rc = MXQ_Cipher_Finish(&p_int_data, &proc_len);
         if (mxq_rc) {
-            WOLFSSL_ERROR_MSG("MAXQ: Encrypt, MXQ_Cipher_Finish() failed");
+            CI_ERROR_MSG("MAXQ: Encrypt, MXQ_Cipher_Finish() failed");
             return WC_HW_E;
         }
 
@@ -929,7 +929,7 @@ static int maxq10xx_cipher_do(mxq_algo_id_t algo_id, mxq_u1 encrypt,
 
         mxq_rc = MXQ_Cipher_Finish(&p_int_data, &proc_len);
         if (mxq_rc) {
-            WOLFSSL_ERROR_MSG("MAXQ: Decrypt, MXQ_Cipher_Finish() failed");
+            CI_ERROR_MSG("MAXQ: Decrypt, MXQ_Cipher_Finish() failed");
             return WC_HW_E;
         }
 
@@ -977,7 +977,7 @@ static int maxq10xx_ecc_sign_local(mxq_u2 key_id,
     mxq_rc = MXQ_Sign(ALGO_ECDSA_PLAIN, key_id, input_digest,
                       keycomplen, buff_sign, &buff_len);
     if (mxq_rc) {
-        WOLFSSL_ERROR_MSG("MAXQ: MXQ_Sign() failed");
+        CI_ERROR_MSG("MAXQ: MXQ_Sign() failed");
         return WC_HW_E;
     }
 
@@ -985,7 +985,7 @@ static int maxq10xx_ecc_sign_local(mxq_u2 key_id,
     rc = wc_ecc_rs_raw_to_sig((const byte *)r, keycomplen, (const byte *)s,
                               keycomplen, p_sign_out, sign_len);
     if (rc != 0) {
-        WOLFSSL_ERROR_MSG("MAXQ: converting r and s to signature failed");
+        CI_ERROR_MSG("MAXQ: converting r and s to signature failed");
     }
 
     XFREE(input_digest, NULL, DYNAMIC_TYPE_TMP_BUFFER);
@@ -1040,7 +1040,7 @@ static int maxq10xx_ecc_verify_local(
         XFREE(input_digest, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(buff_rs, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(buff_signature, NULL, DYNAMIC_TYPE_TMP_BUFFER);
-        WOLFSSL_ERROR_MSG("MAXQ: extracting r and s from signature failed");
+        CI_ERROR_MSG("MAXQ: extracting r and s from signature failed");
         *result = 0;
         return rc;
     }
@@ -1049,7 +1049,7 @@ static int maxq10xx_ecc_verify_local(
         XFREE(input_digest, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(buff_rs, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(buff_signature, NULL, DYNAMIC_TYPE_TMP_BUFFER);
-        WOLFSSL_ERROR_MSG("MAXQ: r and s corrupted");
+        CI_ERROR_MSG("MAXQ: r and s corrupted");
         *result = 0;
         return BUFFER_E;
     }
@@ -1076,7 +1076,7 @@ static int maxq10xx_ecc_verify_local(
 #ifdef MAXQ_RNG
 static int maxq10xx_random(byte* output, unsigned short sz)
 {
-#if defined(WOLFSSL_MAXQ108X)
+#if defined(CI_MAXQ108X)
     if (!tls13active) {
         return NOT_COMPILED_IN;
     }
@@ -1088,18 +1088,18 @@ static int maxq10xx_random(byte* output, unsigned short sz)
 
     int ret = maxq_CryptHwMutexTryLock();
     if (ret != 0) {
-        WOLFSSL_ERROR_MSG("MAXQ: maxq10xx_random() lock could not be acquired");
+        CI_ERROR_MSG("MAXQ: maxq10xx_random() lock could not be acquired");
         ret = NOT_COMPILED_IN;
         return ret;
     }
 
     if (MXQ_Get_Random_Ext(output, sz, 0)) {
-        WOLFSSL_ERROR_MSG("MAXQ: MXQ_Get_Random_Ext() failed");
-        wolfSSL_CryptHwMutexUnLock();
+        CI_ERROR_MSG("MAXQ: MXQ_Get_Random_Ext() failed");
+        cI_CryptHwMutexUnLock();
         return WC_HW_E;
     }
 
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
     return 0;
 }
 #endif /* MAXQ_RNG */
@@ -1131,7 +1131,7 @@ static int do_aesgcm(wc_CryptoInfo* info)
             }
         }
 
-        rc = wolfSSL_CryptHwMutexLock();
+        rc = cI_CryptHwMutexLock();
         if (rc != 0) {
             return rc;
         }
@@ -1150,11 +1150,11 @@ static int do_aesgcm(wc_CryptoInfo* info)
             (byte *)info->cipher.aesgcm_enc.authTag,
             info->cipher.aesgcm_enc.authTagSz);
         if (rc != 0) {
-            wolfSSL_CryptHwMutexUnLock();
+            cI_CryptHwMutexUnLock();
             return rc;
         }
 
-        wolfSSL_CryptHwMutexUnLock();
+        cI_CryptHwMutexUnLock();
     }
     else {
         if (info->cipher.aesgcm_dec.authTagSz != 16) {
@@ -1179,7 +1179,7 @@ static int do_aesgcm(wc_CryptoInfo* info)
             }
         }
 
-        rc = wolfSSL_CryptHwMutexLock();
+        rc = cI_CryptHwMutexLock();
         if (rc != 0) {
             return rc;
         }
@@ -1198,11 +1198,11 @@ static int do_aesgcm(wc_CryptoInfo* info)
             (byte *)info->cipher.aesgcm_dec.authTag,
             info->cipher.aesgcm_dec.authTagSz);
         if (rc != 0) {
-            wolfSSL_CryptHwMutexUnLock();
+            cI_CryptHwMutexUnLock();
             return rc;
         }
 
-        wolfSSL_CryptHwMutexUnLock();
+        cI_CryptHwMutexUnLock();
     }
 
     /* done */
@@ -1235,7 +1235,7 @@ static int do_sha256(wc_CryptoInfo* info)
         if ((info->hash.sha256->maxq_ctx.hash_running == 0) &&
                 (info->hash.inSz == 0)) {
             info->hash.sha256->maxq_ctx.soft_hash = 1;
-            wolfSSL_CryptHwMutexUnLock();
+            cI_CryptHwMutexUnLock();
             return CRYPTOCB_UNAVAILABLE;
         }
 
@@ -1243,7 +1243,7 @@ static int do_sha256(wc_CryptoInfo* info)
                     info->hash.sha256->maxq_ctx.hash_running);
         if (rc != 0) {
             info->hash.sha256->maxq_ctx.hash_running = 0;
-            wolfSSL_CryptHwMutexUnLock();
+            cI_CryptHwMutexUnLock();
             return rc;
         }
 
@@ -1256,19 +1256,19 @@ static int do_sha256(wc_CryptoInfo* info)
         /* wc_Sha256Final */
         if (info->hash.sha256->maxq_ctx.hash_running == 0) {
             info->hash.sha256->maxq_ctx.soft_hash = 1;
-            wolfSSL_CryptHwMutexUnLock();
+            cI_CryptHwMutexUnLock();
             return CRYPTOCB_UNAVAILABLE;
         }
 
         rc = maxq10xx_hash_finish_sha256(info->hash.digest);
         if (rc != 0) {
             info->hash.sha256->maxq_ctx.hash_running = 0;
-            wolfSSL_CryptHwMutexUnLock();
+            cI_CryptHwMutexUnLock();
             return rc;
         }
 
         info->hash.sha256->maxq_ctx.hash_running = 0;
-        wolfSSL_CryptHwMutexUnLock();
+        cI_CryptHwMutexUnLock();
         /* done */
         rc = 0;
     }
@@ -1276,13 +1276,13 @@ static int do_sha256(wc_CryptoInfo* info)
 }
 #endif /* !NO_SHA && !NO_SHA256 && MAXQ_SHA256 */
 
-int wolfSSL_MAXQ10XX_CryptoDevCb(int devId, wc_CryptoInfo* info, void* ctx)
+int cI_MAXQ10XX_CryptoDevCb(int devId, wc_CryptoInfo* info, void* ctx)
 {
     int rc = CRYPTOCB_UNAVAILABLE;
     (void)devId;
     (void)ctx;
 
-#if defined(WOLFSSL_MAXQ108X)
+#if defined(CI_MAXQ108X)
     if (!tls13active)
 #endif
         return CRYPTOCB_UNAVAILABLE;
@@ -1358,7 +1358,7 @@ int wolfSSL_MAXQ10XX_CryptoDevCb(int devId, wc_CryptoInfo* info, void* ctx)
                 }
             }
 
-            rc = wolfSSL_CryptHwMutexLock();
+            rc = cI_CryptHwMutexLock();
             if (rc != 0) {
                 return rc;
             }
@@ -1370,11 +1370,11 @@ int wolfSSL_MAXQ10XX_CryptoDevCb(int devId, wc_CryptoInfo* info, void* ctx)
                      info->pk.eccsign.key->dp->size);
 
             if (rc != 0) {
-                wolfSSL_CryptHwMutexUnLock();
+                cI_CryptHwMutexUnLock();
                 return rc;
             }
 
-            wolfSSL_CryptHwMutexUnLock();
+            cI_CryptHwMutexUnLock();
             /* done */
             rc = 0;
         }
@@ -1404,7 +1404,7 @@ int wolfSSL_MAXQ10XX_CryptoDevCb(int devId, wc_CryptoInfo* info, void* ctx)
                 }
             }
 
-            rc = wolfSSL_CryptHwMutexLock();
+            rc = cI_CryptHwMutexLock();
             if (rc != 0) {
                 return rc;
             }
@@ -1419,7 +1419,7 @@ int wolfSSL_MAXQ10XX_CryptoDevCb(int devId, wc_CryptoInfo* info, void* ctx)
                     info->pk.eccverify.res,
                     info->pk.eccverify.key->dp->size);
 
-            wolfSSL_CryptHwMutexUnLock();
+            cI_CryptHwMutexUnLock();
 
             if (rc != 0) {
                 return rc;
@@ -1430,7 +1430,7 @@ int wolfSSL_MAXQ10XX_CryptoDevCb(int devId, wc_CryptoInfo* info, void* ctx)
         }
     #endif /* HAVE_ECC && MAXQ_ECC */
     }
-#ifdef WOLFSSL_MAXQ108X
+#ifdef CI_MAXQ108X
     else if (info->algo_type == WC_ALGO_TYPE_HMAC) {
         if (info->hmac.in != NULL && info->hmac.digest == NULL) {
             rc = 0;
@@ -1448,7 +1448,7 @@ int wolfSSL_MAXQ10XX_CryptoDevCb(int devId, wc_CryptoInfo* info, void* ctx)
             rc = BAD_FUNC_ARG;
         }
     }
-#endif /* WOLFSSL_MAXQ108X */
+#endif /* CI_MAXQ108X */
 
     if (rc != 0 && rc != WC_NO_ERR_TRACE(CRYPTOCB_UNAVAILABLE)) {
         rc = WC_HW_E;
@@ -1457,7 +1457,7 @@ int wolfSSL_MAXQ10XX_CryptoDevCb(int devId, wc_CryptoInfo* info, void* ctx)
     return rc;
 }
 
-static int wolfSSL_Soft_CryptoDevCb(int devId, wc_CryptoInfo* info, void* ctx)
+static int cI_Soft_CryptoDevCb(int devId, wc_CryptoInfo* info, void* ctx)
 {
     (void)devId;
     (void)info;
@@ -1467,8 +1467,8 @@ static int wolfSSL_Soft_CryptoDevCb(int devId, wc_CryptoInfo* info, void* ctx)
 }
 #endif /* WOLF_CRYPTO_CB */
 
-#ifdef WOLFSSL_MAXQ10XX_TLS
-#ifdef WOLFSSL_MAXQ108X
+#ifdef CI_MAXQ10XX_TLS
+#ifdef CI_MAXQ108X
 static int calculate_modulus_offset(const unsigned char * cert_data, int offset)
 {
     int i;
@@ -1489,7 +1489,7 @@ static int calculate_modulus_offset(const unsigned char * cert_data, int offset)
     return l_offset;
 }
 
-static int maxq_curve_wolfssl_id2mxq_id(word32 curve_id, mxq_length *keycomplen)
+static int maxq_curve_ci_id2mxq_id(word32 curve_id, mxq_length *keycomplen)
 {
     switch (curve_id) {
     case ECC_SECP256R1_OID:
@@ -1534,12 +1534,12 @@ static int mxq_get_sign_alg_from_sig_oid(word32 maxq_id) {
         return ALGO_INVALID;
     }
 }
-#endif /* WOLFSSL_MAXQ108X */
+#endif /* CI_MAXQ108X */
 
 /* TODO: Get rid of publicKeyIndex. Pass in the information it is parsing.
  *       Then Improve this to pass in the parts of decoded cert it needs.
  */
-static int maxq10xx_process_server_certificate(WOLFSSL* ssl,
+static int maxq10xx_process_server_certificate(CI* ssl,
                                                DecodedCert* p_cert)
 {
     mxq_keytype_id_t key_type = MXQ_KEYTYPE_ECC;
@@ -1553,33 +1553,33 @@ static int maxq10xx_process_server_certificate(WOLFSSL* ssl,
     mxq_u1 certdata[MAX_CERT_DATASIZE];
     mxq_length certdatalen = sizeof(certdata);
     (void)ssl;
-#if defined(WOLFSSL_MAXQ1065)
+#if defined(CI_MAXQ1065)
 
     if (p_cert->signatureOID != CTC_SHA256wECDSA) {
-        WOLFSSL_MSG("MAXQ: signature algo not supported");
+        CI_MSG("MAXQ: signature algo not supported");
         return NOT_COMPILED_IN;
     }
 
     if (p_cert->keyOID != ECDSAk) {
-        WOLFSSL_MSG("MAXQ: key algo not supported");
+        CI_MSG("MAXQ: key algo not supported");
         return NOT_COMPILED_IN;
     }
 
     if (p_cert->pkCurveOID != ECC_SECP256R1_OID) {
-        WOLFSSL_MSG("MAXQ: key curve not supported");
+        CI_MSG("MAXQ: key curve not supported");
         return NOT_COMPILED_IN;
     }
 
     totalkeylen = keycomplen * 2;
 
-#elif defined(WOLFSSL_MAXQ108X)
+#elif defined(CI_MAXQ108X)
 
     if (p_cert->keyOID == ECDSAk )
     {
-        keyparam = maxq_curve_wolfssl_id2mxq_id(p_cert->pkCurveOID,
+        keyparam = maxq_curve_ci_id2mxq_id(p_cert->pkCurveOID,
                                                 &keycomplen);
         if (keyparam == MXQ_UNKNOWN_CURVE) {
-            WOLFSSL_MSG("MAXQ: key curve not supported");
+            CI_MSG("MAXQ: key curve not supported");
             return NOT_COMPILED_IN;
         }
         totalkeylen = keycomplen * 2;
@@ -1602,7 +1602,7 @@ static int maxq10xx_process_server_certificate(WOLFSSL* ssl,
             keyparam = MXQ_KEYPARAM_RSA_PUB65537;
         }
         else {
-            WOLFSSL_MSG("MAXQ: RSA public key not supported");
+            CI_MSG("MAXQ: RSA public key not supported");
             return NOT_COMPILED_IN;
         }
         key_type = MXQ_KEYTYPE_RSA;
@@ -1610,7 +1610,7 @@ static int maxq10xx_process_server_certificate(WOLFSSL* ssl,
 
     }
     else {
-        WOLFSSL_MSG("MAXQ: key algo not supported");
+        CI_MSG("MAXQ: key algo not supported");
         return NOT_COMPILED_IN;
     }
 
@@ -1619,12 +1619,12 @@ static int maxq10xx_process_server_certificate(WOLFSSL* ssl,
     sign_algo = mxq_get_sign_alg_from_sig_oid(p_cert->signatureOID);
 
     if (sign_algo == ALGO_INVALID) {
-        WOLFSSL_MSG("MAXQ: signature algo not supported");
+        CI_MSG("MAXQ: signature algo not supported");
         return NOT_COMPILED_IN;
     }
 #endif
 
-    rc = wolfSSL_CryptHwMutexLock();
+    rc = cI_CryptHwMutexLock();
     if (rc != 0) {
         return rc;
     }
@@ -1638,17 +1638,17 @@ static int maxq10xx_process_server_certificate(WOLFSSL* ssl,
                                MXQ_KEYUSE_DATASIGNATURE, ALGO_ECDSA_SHA_any,
                                (mxq_u1 *)p_cert->source);
     if (mxq_rc) {
-        WOLFSSL_ERROR_MSG("MAXQ: MXQ_Build_EC_Cert() failed");
-        wolfSSL_CryptHwMutexUnLock();
+        CI_ERROR_MSG("MAXQ: MXQ_Build_EC_Cert() failed");
+        cI_CryptHwMutexUnLock();
         return WC_HW_E;
     }
 
-#if defined(WOLFSSL_MAXQ108X)
+#if defined(CI_MAXQ108X)
     if (tls13_server_cert_id == -1) {
         tls13_server_cert_id = alloc_temp_key_id();
         if (tls13_server_cert_id == -1) {
-            WOLFSSL_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
-            wolfSSL_CryptHwMutexUnLock();
+            CI_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
+            cI_CryptHwMutexUnLock();
             return WC_HW_E;
         }
     }
@@ -1661,16 +1661,16 @@ static int maxq10xx_process_server_certificate(WOLFSSL* ssl,
 #endif
 
     if (mxq_rc) {
-        WOLFSSL_ERROR_MSG("MAXQ: MXQ_ImportChildCert() failed");
-        wolfSSL_CryptHwMutexUnLock();
+        CI_ERROR_MSG("MAXQ: MXQ_ImportChildCert() failed");
+        cI_CryptHwMutexUnLock();
         return WC_HW_E;
     }
 
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
     return 0;
 }
 
-static int maxq10xx_process_server_sig_kex(WOLFSSL* ssl, byte p_sig_algo,
+static int maxq10xx_process_server_sig_kex(CI* ssl, byte p_sig_algo,
                const byte* p_sig, word32 p_sig_len,
                const byte* p_rand, word32 p_rand_len,
                const byte* p_server_params, word32 p_server_params_len)
@@ -1678,21 +1678,21 @@ static int maxq10xx_process_server_sig_kex(WOLFSSL* ssl, byte p_sig_algo,
     int rc;
     mxq_err_t mxq_rc;
     if (ssl->specs.kea != ecc_diffie_hellman_kea) {
-        WOLFSSL_MSG("MAXQ: key exchange algo not supported");
+        CI_MSG("MAXQ: key exchange algo not supported");
         return NOT_COMPILED_IN;
     }
 
     if (ssl->ecdhCurveOID != ECC_SECP256R1_OID) {
-        WOLFSSL_MSG("MAXQ: key curve not supported");
+        CI_MSG("MAXQ: key curve not supported");
         return NOT_COMPILED_IN;
     }
 
     if (p_sig_algo != ecc_dsa_sa_algo) {
-        WOLFSSL_MSG("MAXQ: signature algo not supported");
+        CI_MSG("MAXQ: signature algo not supported");
         return NOT_COMPILED_IN;
     }
 
-    rc = wolfSSL_CryptHwMutexLock();
+    rc = cI_CryptHwMutexLock();
     if (rc != 0) {
         return rc;
     }
@@ -1703,16 +1703,16 @@ static int maxq10xx_process_server_sig_kex(WOLFSSL* ssl, byte p_sig_algo,
                              (mxq_u1 *)p_server_params, p_server_params_len,
                              (mxq_u1 *)p_sig, p_sig_len);
     if (mxq_rc) {
-        WOLFSSL_ERROR_MSG("MAXQ: MXQ_SetECDHEKey() failed");
-        wolfSSL_CryptHwMutexUnLock();
+        CI_ERROR_MSG("MAXQ: MXQ_SetECDHEKey() failed");
+        cI_CryptHwMutexUnLock();
         return WC_HW_E;
     }
 
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
     return 0;
 }
 
-static int maxq10xx_gen_tls_master_secret(WOLFSSL* ssl, void *ctx)
+static int maxq10xx_gen_tls_master_secret(CI* ssl, void *ctx)
 {
     int rc;
     mxq_err_t mxq_rc;
@@ -1722,7 +1722,7 @@ static int maxq10xx_gen_tls_master_secret(WOLFSSL* ssl, void *ctx)
 
     if ((ssl->specs.kea != ecc_diffie_hellman_kea) &&
         (ssl->specs.kea != psk_kea)) {
-        WOLFSSL_MSG("MAXQ: key exchange algo not supported");
+        CI_MSG("MAXQ: key exchange algo not supported");
         return NOT_COMPILED_IN;
     }
 
@@ -1747,26 +1747,26 @@ static int maxq10xx_gen_tls_master_secret(WOLFSSL* ssl, void *ctx)
         secret_conf.PSK_info.psk_id = PSK_OBJ_ID;
     }
 
-    rc = wolfSSL_CryptHwMutexLock();
+    rc = cI_CryptHwMutexLock();
     if (rc != 0) {
         return rc;
     }
 
     mxq_rc = MXQ_Perform_Key_Exchange(&secret_conf);
     if (mxq_rc) {
-        WOLFSSL_ERROR_MSG("MAXQ: MXQ_Perform_Key_Exchange() failed");
-        wolfSSL_CryptHwMutexUnLock();
+        CI_ERROR_MSG("MAXQ: MXQ_Perform_Key_Exchange() failed");
+        cI_CryptHwMutexUnLock();
         return WC_HW_E;
     }
 
     ssl->maxq_ctx.use_hw_keys = 1;
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 
 #ifdef MAXQ_EXPORT_TLS_KEYS
     rc = StoreKeys(ssl, secret_conf.PSK_info.psk_key_bloc,
                    PROVISION_CLIENT_SERVER);
     if (rc != 0) {
-        WOLFSSL_ERROR_MSG("MAXQ: StoreKeys() failed");
+        CI_ERROR_MSG("MAXQ: StoreKeys() failed");
         return rc;
     }
 #endif
@@ -1774,7 +1774,7 @@ static int maxq10xx_gen_tls_master_secret(WOLFSSL* ssl, void *ctx)
     return 0;
 }
 
-static int maxq10xx_perform_client_finished(WOLFSSL* ssl, const byte* p_label,
+static int maxq10xx_perform_client_finished(CI* ssl, const byte* p_label,
                const byte* p_seed, word32 seedSz, byte* p_dest, void* ctx)
 {
     int rc;
@@ -1782,7 +1782,7 @@ static int maxq10xx_perform_client_finished(WOLFSSL* ssl, const byte* p_label,
     (void)ssl;
     (void)ctx;
 
-    rc = wolfSSL_CryptHwMutexLock();
+    rc = cI_CryptHwMutexLock();
     if (rc != 0) {
         return rc;
     }
@@ -1791,16 +1791,16 @@ static int maxq10xx_perform_client_finished(WOLFSSL* ssl, const byte* p_label,
                                  p_seed, seedSz,
                                  p_dest, TLS_FINISHED_SZ);
     if (mxq_rc) {
-        WOLFSSL_ERROR_MSG("MAXQ: MXQ_tls_prf_sha_256() failed");
-        wolfSSL_CryptHwMutexUnLock();
+        CI_ERROR_MSG("MAXQ: MXQ_tls_prf_sha_256() failed");
+        cI_CryptHwMutexUnLock();
         return WC_HW_E;
     }
 
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
     return 0;
 }
 
-static int maxq10xx_perform_tls12_record_processing(WOLFSSL* ssl,
+static int maxq10xx_perform_tls12_record_processing(CI* ssl,
                int is_encrypt,
                byte* out, const byte* in, word32 sz,
                const byte* iv, word32 ivSz,
@@ -1816,20 +1816,20 @@ static int maxq10xx_perform_tls12_record_processing(WOLFSSL* ssl,
         return NOT_COMPILED_IN;
     }
 
-    if ((ssl->specs.bulk_cipher_algorithm != wolfssl_aes_gcm) &&
-            (ssl->specs.bulk_cipher_algorithm != wolfssl_aes_ccm)) {
-        WOLFSSL_MSG("MAXQ: tls record cipher algo not supported");
+    if ((ssl->specs.bulk_cipher_algorithm != ci_aes_gcm) &&
+            (ssl->specs.bulk_cipher_algorithm != ci_aes_ccm)) {
+        CI_MSG("MAXQ: tls record cipher algo not supported");
         return NOT_COMPILED_IN;
     }
 
-    if (ssl->specs.bulk_cipher_algorithm == wolfssl_aes_gcm) {
+    if (ssl->specs.bulk_cipher_algorithm == ci_aes_gcm) {
         algo_id = ALGO_CIPHER_AES_GCM;
     }
-    else if (ssl->specs.bulk_cipher_algorithm == wolfssl_aes_ccm) {
+    else if (ssl->specs.bulk_cipher_algorithm == ci_aes_ccm) {
         algo_id = ALGO_CIPHER_AES_CCM;
     }
 
-    rc = wolfSSL_CryptHwMutexLock();
+    rc = cI_CryptHwMutexLock();
     if (rc != 0) {
         return rc;
     }
@@ -1838,12 +1838,12 @@ static int maxq10xx_perform_tls12_record_processing(WOLFSSL* ssl,
                                 out, sz, (mxq_u1 *)iv, ivSz,
                                 (mxq_u1 *)authIn, authInSz, authTag, authTagSz);
     if (mxq_rc) {
-        WOLFSSL_ERROR_MSG("MAXQ: maxq10xx_cipher_do() failed");
-        wolfSSL_CryptHwMutexUnLock();
+        CI_ERROR_MSG("MAXQ: maxq10xx_cipher_do() failed");
+        cI_CryptHwMutexUnLock();
         return WC_HW_E;
     }
 
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
     return 0;
 }
 
@@ -1853,44 +1853,44 @@ static int maxq10xx_read_device_cert_der(byte* p_dest_buff, word32* p_len)
     mxq_err_t mxq_rc;
     word32 cert_size = 0;
 
-#if defined(WOLFSSL_MAXQ108X)
+#if defined(CI_MAXQ108X)
     DecodedCert decoded;
     mxq_keyparam_id_t keyparam = MXQ_KEYPARAM_EC_P256R1;
     int pk_offset = 0;
 #endif
 
-    WOLFSSL_ENTER("maxq10xx_read_device_cert_der");
+    CI_ENTER("maxq10xx_read_device_cert_der");
     if (!p_dest_buff || !p_len) {
         return BAD_FUNC_ARG;
     }
 
     if (*p_len < 1024) {
-        WOLFSSL_ERROR_MSG("MAXQ: insufficient buffer length");
+        CI_ERROR_MSG("MAXQ: insufficient buffer length");
         return BAD_FUNC_ARG;
     }
 
-    rc = wolfSSL_CryptHwMutexLock();
+    rc = cI_CryptHwMutexLock();
     if (rc != 0) {
         return rc;
     }
 
     mxq_rc = MXQ_ReadObject(DEVICE_CERT_OBJ_ID, 24, p_dest_buff, p_len);
     if (mxq_rc) {
-        WOLFSSL_ERROR_MSG("MAXQ: MXQ_ReadObject() failed");
-        wolfSSL_CryptHwMutexUnLock();
+        CI_ERROR_MSG("MAXQ: MXQ_ReadObject() failed");
+        cI_CryptHwMutexUnLock();
         return WC_HW_E;
     }
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 
-#if defined(WOLFSSL_MAXQ108X)
+#if defined(CI_MAXQ108X)
     wc_InitDecodedCert(&decoded, p_dest_buff, *p_len, NULL);
     wc_ParseCert(&decoded, CERT_TYPE, NO_VERIFY, NULL);
     pk_offset = decoded.publicKeyIndex;
     if (decoded.keyOID == ECDSAk ) {
-        keyparam = maxq_curve_wolfssl_id2mxq_id(decoded.pkCurveOID,
+        keyparam = maxq_curve_ci_id2mxq_id(decoded.pkCurveOID,
                        (unsigned int *)&device_key_len);
         if (keyparam == MXQ_UNKNOWN_CURVE) {
-            WOLFSSL_MSG("MAXQ: key curve not supported");
+            CI_MSG("MAXQ: key curve not supported");
             return NOT_COMPILED_IN;
         }
     }
@@ -1910,8 +1910,8 @@ static int maxq10xx_read_device_cert_der(byte* p_dest_buff, word32* p_len)
     return 0;
 }
 
-#if defined(WOLFSSL_MAXQ10XX_TLS)
-int wolfSSL_maxq10xx_load_certificate(WOLFSSL *ssl) {
+#if defined(CI_MAXQ10XX_TLS)
+int cI_maxq10xx_load_certificate(CI *ssl) {
     DerBuffer* maxq_der = NULL;
     int ret = 0;
 
@@ -1934,11 +1934,11 @@ int wolfSSL_maxq10xx_load_certificate(WOLFSSL *ssl) {
 
     ssl->buffers.certificate = maxq_der;
     ssl->buffers.weOwnCert = 1;
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
-#endif /* WOLFSSL_MAXQ10XX_TLS */
+#endif /* CI_MAXQ10XX_TLS */
 
-static int maxq10xx_ecc_sign(WOLFSSL* ssl,
+static int maxq10xx_ecc_sign(CI* ssl,
                const unsigned char* p_in, unsigned int p_in_len,
                unsigned char* p_out, word32* p_out_len,
                const unsigned char* keyDer, unsigned int keySz, void* ctx)
@@ -1949,7 +1949,7 @@ static int maxq10xx_ecc_sign(WOLFSSL* ssl,
     (void)keySz;
     (void)ctx;
 
-    rc = wolfSSL_CryptHwMutexLock();
+    rc = cI_CryptHwMutexLock();
     if (rc != 0) {
         return rc;
     }
@@ -1957,15 +1957,15 @@ static int maxq10xx_ecc_sign(WOLFSSL* ssl,
     rc = maxq10xx_ecc_sign_local(DEVICE_KEY_PAIR_OBJ_ID, (byte *)p_in, p_in_len,
                                  p_out, p_out_len, device_key_len);
 
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
     if (rc) {
-        WOLFSSL_ERROR_MSG("MAXQ: maxq10xx_ecc_sign() failed");
+        CI_ERROR_MSG("MAXQ: maxq10xx_ecc_sign() failed");
         return rc;
     }
 
     return 0;
 }
-#endif /* WOLFSSL_MAXQ10XX_TLS */
+#endif /* CI_MAXQ10XX_TLS */
 
 int maxq10xx_port_init(void)
 {
@@ -1973,9 +1973,9 @@ int maxq10xx_port_init(void)
     mxq_err_t mxq_rc;
 
     #ifdef WOLF_CRYPTO_CB
-    ret = wc_CryptoCb_RegisterDevice(0, wolfSSL_Soft_CryptoDevCb, NULL);
+    ret = wc_CryptoCb_RegisterDevice(0, cI_Soft_CryptoDevCb, NULL);
     if (ret != 0) {
-        WOLFSSL_ERROR_MSG("MAXQ: wolfSSL_Soft_CryptoDevCb, "
+        CI_ERROR_MSG("MAXQ: cI_Soft_CryptoDevCb, "
                     "wc_CryptoCb_RegisterDevice() failed");
         return ret;
     }
@@ -1983,25 +1983,25 @@ int maxq10xx_port_init(void)
 
     ret = maxq_CryptHwMutexTryLock();
     if (ret) {
-        WOLFSSL_ERROR_MSG("MAXQ: maxq10xx_port_init() -> device is busy "
+        CI_ERROR_MSG("MAXQ: maxq10xx_port_init() -> device is busy "
                     "(switching to soft mode)");
         return 0;
     }
 
     mxq_rc = MXQ_Module_Init();
     if (mxq_rc) {
-        WOLFSSL_ERROR_MSG("MAXQ: MXQ_Module_Init() failed");
+        CI_ERROR_MSG("MAXQ: MXQ_Module_Init() failed");
         ret = WC_HW_E;
     }
 
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 
     #if defined(WOLF_CRYPTO_CB)
     if (ret == 0) {
         ret = wc_CryptoCb_RegisterDevice(MAXQ_DEVICE_ID,
-                                         wolfSSL_MAXQ10XX_CryptoDevCb, NULL);
+                                         cI_MAXQ10XX_CryptoDevCb, NULL);
         if (ret != 0) {
-            WOLFSSL_ERROR_MSG("MAXQ: wolfSSL_MAXQ10XX_CryptoDevCb, "
+            CI_ERROR_MSG("MAXQ: cI_MAXQ10XX_CryptoDevCb, "
                         "wc_CryptoCb_RegisterDevice() failed");
         }
     }
@@ -2013,7 +2013,7 @@ int maxq10xx_port_init(void)
 /* This basically does all the work that SendClientKeyExchange() does in the
  * case of ECDSA. That's because if a callback is defined, almost nothing is
  * done in SendClientKeyExchange(). */
-static int maxq10xx_tls12_ecc_shared_secret(WOLFSSL* ssl, ecc_key* otherKey,
+static int maxq10xx_tls12_ecc_shared_secret(CI* ssl, ecc_key* otherKey,
                unsigned char* pubKeyDer, word32* pubKeySz,
                unsigned char* out, word32* outlen,
                int side, void* ctx)
@@ -2032,15 +2032,15 @@ static int maxq10xx_tls12_ecc_shared_secret(WOLFSSL* ssl, ecc_key* otherKey,
     (void)outlen;
     (void)side;
 
-    WOLFSSL_ENTER("maxq10xx_ecc_shared_secret");
+    CI_ENTER("maxq10xx_ecc_shared_secret");
 
     if (ssl->specs.kea != ecc_diffie_hellman_kea) {
-        WOLFSSL_MSG("MAXQ: key exchange algo not supported");
+        CI_MSG("MAXQ: key exchange algo not supported");
         return NOT_COMPILED_IN;
     }
 
     if (ssl->ecdhCurveOID != ECC_SECP256R1_OID) {
-        WOLFSSL_MSG("MAXQ: key curve not supported");
+        CI_MSG("MAXQ: key curve not supported");
         return NOT_COMPILED_IN;
     }
 
@@ -2052,7 +2052,7 @@ static int maxq10xx_tls12_ecc_shared_secret(WOLFSSL* ssl, ecc_key* otherKey,
 
     p_key = (ecc_key*)ssl->hsKey;
 
-    rc = wolfSSL_CryptHwMutexLock();
+    rc = cI_CryptHwMutexLock();
     if (rc != 0) {
         return rc;
     }
@@ -2066,19 +2066,19 @@ static int maxq10xx_tls12_ecc_shared_secret(WOLFSSL* ssl, ecc_key* otherKey,
                                      server_public_key_param, result_public_key,
                                      key_len_param, csid_param);
     if (mxq_rc) {
-        WOLFSSL_ERROR_MSG("MAXQ: MXQ_Ecdh_Compute_Shared() failed");
-        wolfSSL_CryptHwMutexUnLock();
+        CI_ERROR_MSG("MAXQ: MXQ_Ecdh_Compute_Shared() failed");
+        cI_CryptHwMutexUnLock();
         return WC_HW_E;
     }
 
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 
     /* client public key */
     p_key->state = 0;
 
     rc = wc_ecc_set_curve(p_key, ECC256_KEYSIZE, ECC_SECP256R1);
     if (rc != 0) {
-        WOLFSSL_ERROR_MSG("MAXQ: wc_ecc_set_curve() failed");
+        CI_ERROR_MSG("MAXQ: wc_ecc_set_curve() failed");
         return rc;
     }
 
@@ -2088,7 +2088,7 @@ static int maxq10xx_tls12_ecc_shared_secret(WOLFSSL* ssl, ecc_key* otherKey,
     rc = mp_read_unsigned_bin(p_key->pubkey.x, &result_public_key[1],
                               ECC256_KEYSIZE);
     if (rc != 0) {
-        WOLFSSL_ERROR_MSG("MAXQ: mp_read_unsigned_bin() failed");
+        CI_ERROR_MSG("MAXQ: mp_read_unsigned_bin() failed");
         return rc;
     }
 
@@ -2096,7 +2096,7 @@ static int maxq10xx_tls12_ecc_shared_secret(WOLFSSL* ssl, ecc_key* otherKey,
                               &result_public_key[1 + ECC256_KEYSIZE],
                               ECC256_KEYSIZE);
     if (rc != 0) {
-        WOLFSSL_ERROR_MSG("MAXQ: mp_read_unsigned_bin() failed");
+        CI_ERROR_MSG("MAXQ: mp_read_unsigned_bin() failed");
         return rc;
     }
 
@@ -2109,7 +2109,7 @@ static int maxq10xx_tls12_ecc_shared_secret(WOLFSSL* ssl, ecc_key* otherKey,
     return rc;
 }
 
-#ifdef WOLFSSL_MAXQ108X
+#ifdef CI_MAXQ108X
 static int wc_MAXQ10XX_HmacSetKey(int type)
 {
     mxq_algo_id_t algo;
@@ -2140,23 +2140,23 @@ static int wc_MAXQ10XX_HmacSetKey(int type)
     }
 
     if (mac_key_obj_id == NULL) {
-        WOLFSSL_MSG("MAXQ: wc_MAXQ10XX_HmacSetKey No MAC Key is set");
+        CI_MSG("MAXQ: wc_MAXQ10XX_HmacSetKey No MAC Key is set");
         return NOT_COMPILED_IN;
     }
 
-    rc = wolfSSL_CryptHwMutexLock();
+    rc = cI_CryptHwMutexLock();
     if (rc != 0) {
         return rc;
     }
 
     mxq_rc = MXQ_MAC_Init(0x02, algo, *mac_key_obj_id, NULL, 0);
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 
     if (mxq_rc == 0) {
         mac_comp_active = 1;
     }
     else {
-        WOLFSSL_ERROR_MSG("MAXQ: MXQ_MAC_Init() failed");
+        CI_ERROR_MSG("MAXQ: MXQ_MAC_Init() failed");
         rc = WC_HW_E;
     }
 
@@ -2171,16 +2171,16 @@ static int wc_MAXQ10XX_HmacUpdate(const byte* msg, word32 length)
         return NOT_COMPILED_IN;
     }
 
-    rc = wolfSSL_CryptHwMutexLock();
+    rc = cI_CryptHwMutexLock();
     if (rc != 0) {
         return rc;
     }
 
     mxq_rc = MXQ_MAC_Update((unsigned char *)msg, length);
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 
     if (mxq_rc) {
-        WOLFSSL_ERROR_MSG("MAXQ: MXQ_MAC_Update() failed");
+        CI_ERROR_MSG("MAXQ: MXQ_MAC_Update() failed");
         rc = WC_HW_E;
     }
 
@@ -2196,15 +2196,15 @@ static int wc_MAXQ10XX_HmacFinal(byte* hash)
         return NOT_COMPILED_IN;
     }
 
-    rc = wolfSSL_CryptHwMutexLock();
+    rc = cI_CryptHwMutexLock();
     if (rc != 0) {
         return rc;
     }
 
     mxq_rc = MXQ_MAC_Finish(hash, &maclen);
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
     if (mxq_rc) {
-        WOLFSSL_ERROR_MSG("MAXQ: MXQ_MAC_Finish() failed");
+        CI_ERROR_MSG("MAXQ: MXQ_MAC_Finish() failed");
         rc = WC_HW_E;
     }
 
@@ -2222,7 +2222,7 @@ static int maxq10xx_create_dh_key(byte* p, word32 pSz, byte* g, word32 gSz,
     int rc;
     mxq_err_t mxq_rc;
 
-    WOLFSSL_ENTER("maxq10xx_create_dh_key");
+    CI_ENTER("maxq10xx_create_dh_key");
     if (!tls13active) {
         return NOT_COMPILED_IN;
     }
@@ -2231,13 +2231,13 @@ static int maxq10xx_create_dh_key(byte* p, word32 pSz, byte* g, word32 gSz,
     if (tls13_dh_obj_id == -1) {
         tls13_dh_obj_id = alloc_temp_key_id();
         if (tls13_dh_obj_id == -1) {
-            WOLFSSL_MSG("MAXQ: alloc_temp_key_id() failed");
+            CI_MSG("MAXQ: alloc_temp_key_id() failed");
             rc = NOT_COMPILED_IN;
             return rc;
         }
     }
 
-    rc = wolfSSL_CryptHwMutexLock();
+    rc = cI_CryptHwMutexLock();
     if (rc != 0) {
         return rc;
     }
@@ -2245,9 +2245,9 @@ static int maxq10xx_create_dh_key(byte* p, word32 pSz, byte* g, word32 gSz,
     mxq_rc = MXQ_TLS13_Generate_Key(pub, tls13_dh_obj_id, 0, MXQ_KEYPARAM_DHE,
                                     pSz, p, gSz, g);
 
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
     if (mxq_rc) {
-        WOLFSSL_ERROR_MSG("MAXQ: MXQ_TLS13_Generate_Key() failed");
+        CI_ERROR_MSG("MAXQ: MXQ_TLS13_Generate_Key() failed");
         rc = WC_HW_E;
     }
 
@@ -2272,7 +2272,7 @@ static int maxq10xx_dh_gen_key_pair(DhKey* key, WC_RNG* rng,
     return maxq10xx_create_dh_key(pbuf, p_size, gbuf, g_size, pub, pubSz);
 }
 
-static int maxq10xx_dh_agree(WOLFSSL* ssl, struct DhKey* key,
+static int maxq10xx_dh_agree(CI* ssl, struct DhKey* key,
                const unsigned char* priv, unsigned int privSz,
                const unsigned char* pubKeyDer, unsigned int pubKeySz,
                unsigned char* out, unsigned int* outlen,
@@ -2285,13 +2285,13 @@ static int maxq10xx_dh_agree(WOLFSSL* ssl, struct DhKey* key,
     (void)priv;
     (void)privSz;
 
-    WOLFSSL_ENTER("maxq10xx_dh_agree");
+    CI_ENTER("maxq10xx_dh_agree");
 
     mxq_u2 csid_param = ssl->options.cipherSuite |
                         (ssl->options.cipherSuite0 << 8);
 
     if (tls13_dh_obj_id == -1) {
-        WOLFSSL_ERROR_MSG("MAXQ: DH key is not created before");
+        CI_ERROR_MSG("MAXQ: DH key is not created before");
         rc = NOT_COMPILED_IN;
         return rc;
     }
@@ -2299,12 +2299,12 @@ static int maxq10xx_dh_agree(WOLFSSL* ssl, struct DhKey* key,
     if (tls13_shared_secret_obj_id == -1) {
         tls13_shared_secret_obj_id = alloc_temp_key_id();
         if (tls13_shared_secret_obj_id == -1) {
-            WOLFSSL_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
+            CI_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
             return NOT_COMPILED_IN;
         }
     }
 
-    rc = wolfSSL_CryptHwMutexLock();
+    rc = cI_CryptHwMutexLock();
     if (rc != 0) {
         return rc;
     }
@@ -2313,9 +2313,9 @@ static int maxq10xx_dh_agree(WOLFSSL* ssl, struct DhKey* key,
                                      tls13_dh_obj_id, 0, MXQ_KEYPARAM_DHE,
                                      csid_param, tls13_shared_secret_obj_id,
                                      out, outlen);
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
     if (mxq_rc) {
-        WOLFSSL_ERROR_MSG("MAXQ: wolfSSL_CryptHwMutexUnLock() failed");
+        CI_ERROR_MSG("MAXQ: cI_CryptHwMutexUnLock() failed");
         rc = WC_HW_E;
     }
 
@@ -2328,7 +2328,7 @@ static int maxq10xx_dh_agree(WOLFSSL* ssl, struct DhKey* key,
     return rc;
 }
 
-static int  maxq10xx_ecc_key_gen(WOLFSSL* ssl, ecc_key* key, word32 keySz,
+static int  maxq10xx_ecc_key_gen(CI* ssl, ecc_key* key, word32 keySz,
                 int ecc_curve, void* ctx)
 {
     int rc;
@@ -2337,18 +2337,18 @@ static int  maxq10xx_ecc_key_gen(WOLFSSL* ssl, ecc_key* key, word32 keySz,
     (void)ctx;
     (void)ssl;
 
-    WOLFSSL_ENTER("maxq10xx_ecc_key_gen");
+    CI_ENTER("maxq10xx_ecc_key_gen");
 
     if (tls13_ecc_obj_id == -1) {
         tls13_ecc_obj_id = alloc_temp_key_id();
         if (tls13_ecc_obj_id == -1) {
-            WOLFSSL_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
+            CI_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
             rc = NOT_COMPILED_IN;
             return rc;
         }
     }
 
-    rc = wolfSSL_CryptHwMutexLock();
+    rc = cI_CryptHwMutexLock();
     if (rc != 0) {
         return rc;
     }
@@ -2356,22 +2356,22 @@ static int  maxq10xx_ecc_key_gen(WOLFSSL* ssl, ecc_key* key, word32 keySz,
                                     getMaxqKeyParamFromCurve(key->dp->id),
                                     keySz, NULL, 0, NULL);
 
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
     if (mxq_rc) {
-        WOLFSSL_ERROR_MSG("MAXQ: MXQ_TLS13_Generate_Key() failed");
+        CI_ERROR_MSG("MAXQ: MXQ_TLS13_Generate_Key() failed");
         return WC_HW_E;
     }
 
     rc = wc_ecc_import_unsigned(key, (byte*)mxq_key, (byte*)mxq_key + keySz,
                                 NULL, ecc_curve);
     if (rc) {
-        WOLFSSL_ERROR_MSG("MAXQ: wc_ecc_import_raw_ex() failed");
+        CI_ERROR_MSG("MAXQ: wc_ecc_import_raw_ex() failed");
     }
 
     return rc;
 }
 
-static int maxq10xx_ecc_verify(WOLFSSL* ssl, const byte* sig,
+static int maxq10xx_ecc_verify(CI* ssl, const byte* sig,
                                word32 sigSz, const byte* hash,
                                word32 hashSz, const byte* key,
                                word32 keySz, int* result, void* ctx)
@@ -2382,7 +2382,7 @@ static int maxq10xx_ecc_verify(WOLFSSL* ssl, const byte* sig,
     (void)keySz;
     (void)ctx;
 
-    WOLFSSL_ENTER("maxq10xx_ecc_verify");
+    CI_ENTER("maxq10xx_ecc_verify");
 
     if (!tls13active) {
         return CRYPTOCB_UNAVAILABLE;
@@ -2392,7 +2392,7 @@ static int maxq10xx_ecc_verify(WOLFSSL* ssl, const byte* sig,
         return CRYPTOCB_UNAVAILABLE;
     }
 
-    rc = wolfSSL_CryptHwMutexLock();
+    rc = cI_CryptHwMutexLock();
     if (rc != 0) {
         return rc;
     }
@@ -2400,12 +2400,12 @@ static int maxq10xx_ecc_verify(WOLFSSL* ssl, const byte* sig,
     rc = maxq10xx_ecc_verify_local(tls13_server_cert_id, (mxq_u1*)hash, hashSz,
                                    (mxq_u1*)sig, sigSz,
                                    result, tls13_server_key_len);
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 
     return rc;
 }
 
-static int maxq10xx_tls13_ecc_shared_secret(WOLFSSL* ssl, ecc_key* otherKey,
+static int maxq10xx_tls13_ecc_shared_secret(CI* ssl, ecc_key* otherKey,
                unsigned char* pubKeyDer, word32* pubKeySz,
                unsigned char* out, word32* outlen,
                int side, void* ctx)
@@ -2425,12 +2425,12 @@ static int maxq10xx_tls13_ecc_shared_secret(WOLFSSL* ssl, ecc_key* otherKey,
     (void)side;
     (void)pubKeySz;
 
-    WOLFSSL_ENTER("maxq10xx_ecc_shared_secret");
+    CI_ENTER("maxq10xx_ecc_shared_secret");
 
     rc = wc_ecc_export_public_raw(otherKey, qx, &qxLen, qy, &qyLen);
 
     if (tls13_ecc_obj_id == -1) {
-        WOLFSSL_ERROR_MSG("MAXQ: ECDHE key is not created before");
+        CI_ERROR_MSG("MAXQ: ECDHE key is not created before");
         rc = NOT_COMPILED_IN;
         return rc;
     }
@@ -2438,12 +2438,12 @@ static int maxq10xx_tls13_ecc_shared_secret(WOLFSSL* ssl, ecc_key* otherKey,
     if (tls13_shared_secret_obj_id == -1) {
         tls13_shared_secret_obj_id = alloc_temp_key_id();
         if (tls13_shared_secret_obj_id == -1) {
-            WOLFSSL_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
+            CI_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
             return NOT_COMPILED_IN;
         }
     }
 
-    rc = wolfSSL_CryptHwMutexLock();
+    rc = cI_CryptHwMutexLock();
     if (rc != 0) {
         return rc;
     }
@@ -2454,9 +2454,9 @@ static int maxq10xx_tls13_ecc_shared_secret(WOLFSSL* ssl, ecc_key* otherKey,
                                      csid_param, tls13_shared_secret_obj_id,
                                      out, outlen);
 
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
     if (mxq_rc) {
-        WOLFSSL_ERROR_MSG("MAXQ: MXQ_TLS13_Create_Secret() failed");
+        CI_ERROR_MSG("MAXQ: MXQ_TLS13_Create_Secret() failed");
         rc = WC_HW_E;
     }
 
@@ -2469,7 +2469,7 @@ static int maxq10xx_tls13_ecc_shared_secret(WOLFSSL* ssl, ecc_key* otherKey,
     return rc;
 }
 
-static int maxq10xx_rsa_pss_verify_ex(WOLFSSL* ssl,
+static int maxq10xx_rsa_pss_verify_ex(CI* ssl,
                                       byte* hashed_msg, word32 hashed_msg_sz,
                                       byte* pss_sign, word32 pss_signlen,
                                       int isCertId)
@@ -2479,7 +2479,7 @@ static int maxq10xx_rsa_pss_verify_ex(WOLFSSL* ssl,
     mxq_err_t mxq_rc;
     (void)ssl;
 
-    WOLFSSL_ENTER("maxq10xx_rsa_pss_verify_ex");
+    CI_ENTER("maxq10xx_rsa_pss_verify_ex");
 
     if (!tls13active) {
         return NOT_COMPILED_IN;
@@ -2492,17 +2492,17 @@ static int maxq10xx_rsa_pss_verify_ex(WOLFSSL* ssl,
         pubkey_objectid = DEVICE_KEY_PAIR_OBJ_ID;
     }
 
-    ret = wolfSSL_CryptHwMutexLock();
+    ret = cI_CryptHwMutexLock();
     if (ret != 0) {
         return ret;
     }
     mxq_rc = MXQ_Verify(ALGO_RSASSAPSSPKCS1_V2_1_PLAIN, pubkey_objectid,
                         hashed_msg, hashed_msg_sz, pss_sign, pss_signlen);
 
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 
     if (mxq_rc) {
-        WOLFSSL_ERROR_MSG("MAXQ: MXQ_Verify() failed");
+        CI_ERROR_MSG("MAXQ: MXQ_Verify() failed");
         ret = WC_HW_E;
     }
     return ret;
@@ -2512,7 +2512,7 @@ static int maxq10xx_rsa_pss_verify_ex(WOLFSSL* ssl,
  * CheckRSASignature(). That is why at the bottom, we release the key. Because
  * verification has been completed and CheckRSASignature() should be skipped.
  * The same reasoning for maxq10xx_RsaSkipSignCheck() doing nothing. */
-static int maxq10xx_rsa_pss_verify(WOLFSSL* ssl,
+static int maxq10xx_rsa_pss_verify(CI* ssl,
                                    unsigned char* in, unsigned int inSz,
                                    unsigned char** out, int hash, int mgf,
                                    const unsigned char* key, unsigned int keySz,
@@ -2563,7 +2563,7 @@ static int maxq10xx_rsa_pss_verify(WOLFSSL* ssl,
     return ret;
 }
 
-static int maxq10xx_skip_sign_check(WOLFSSL* ssl,
+static int maxq10xx_skip_sign_check(CI* ssl,
                unsigned char* sig, unsigned int sigSz,
                unsigned char** out, int hash, int mgf,
                const unsigned char* key, unsigned int keySz,
@@ -2580,7 +2580,7 @@ static int maxq10xx_skip_sign_check(WOLFSSL* ssl,
     return 0;
 }
 
-static int maxq10xx_rsa_pss_sign(WOLFSSL* ssl, const byte* in, word32 inSz,
+static int maxq10xx_rsa_pss_sign(CI* ssl, const byte* in, word32 inSz,
                                  byte* out, word32* outSz, int hash, int mgf,
                                  const byte* key, word32 keySz, void* ctx)
 {
@@ -2593,13 +2593,13 @@ static int maxq10xx_rsa_pss_sign(WOLFSSL* ssl, const byte* in, word32 inSz,
     (void)keySz;
     (void)ctx;
 
-    WOLFSSL_ENTER("maxq10xx_rsa_pss_sign");
+    CI_ENTER("maxq10xx_rsa_pss_sign");
 
     if (!tls13active) {
         return NOT_COMPILED_IN;
     }
 
-    ret = wolfSSL_CryptHwMutexLock();
+    ret = cI_CryptHwMutexLock();
     if (ret != 0) {
         return ret;
     }
@@ -2607,14 +2607,14 @@ static int maxq10xx_rsa_pss_sign(WOLFSSL* ssl, const byte* in, word32 inSz,
     mxq_rc = MXQ_Sign(ALGO_RSASSAPSSPKCS1_V2_1_PLAIN, DEVICE_KEY_PAIR_OBJ_ID,
                       in, inSz, out, outSz);
 
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
 
     if (mxq_rc) {
-        WOLFSSL_ERROR_MSG("MAXQ: MXQ_Sign() failed");
+        CI_ERROR_MSG("MAXQ: MXQ_Sign() failed");
         return WC_HW_E;
     }
 
-    ret = wolfSSL_CryptHwMutexLock();
+    ret = cI_CryptHwMutexLock();
     if (ret != 0) {
         return ret;
     }
@@ -2622,9 +2622,9 @@ static int maxq10xx_rsa_pss_sign(WOLFSSL* ssl, const byte* in, word32 inSz,
     mxq_rc = MXQ_Verify(ALGO_RSASSAPSSPKCS1_V2_1_PLAIN, DEVICE_KEY_PAIR_OBJ_ID,
                         in, inSz, out, *outSz);
 
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
     if (mxq_rc) {
-        WOLFSSL_ERROR_MSG("MAXQ: MXQ_Verify() failed");
+        CI_ERROR_MSG("MAXQ: MXQ_Verify() failed");
         return WC_HW_E;
     }
 
@@ -2651,14 +2651,14 @@ static int maxq10xx_hkdf_extract(byte* prk, const byte* salt, word32 saltLen,
             break;
         #endif
 
-        #ifdef WOLFSSL_SHA384
+        #ifdef CI_SHA384
         case WC_SHA384:
             prk_len = WC_SHA384_DIGEST_SIZE;
             mxq_digest_id = ALGO_MD_SHA384;
             break;
         #endif
 
-        #ifdef WOLFSSL_TLS13_SHA512
+        #ifdef CI_TLS13_SHA512
         case WC_SHA512:
             prk_len = WC_SHA512_DIGEST_SIZE;
             mxq_digest_id = ALGO_MD_SHA512;
@@ -2675,7 +2675,7 @@ static int maxq10xx_hkdf_extract(byte* prk, const byte* salt, word32 saltLen,
         if (tls13_handshake_secret_obj_id == -1) {
             tls13_handshake_secret_obj_id = alloc_temp_key_id();
             if (tls13_handshake_secret_obj_id == -1) {
-                WOLFSSL_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
+                CI_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
                 return NOT_COMPILED_IN;
             }
         }
@@ -2691,7 +2691,7 @@ static int maxq10xx_hkdf_extract(byte* prk, const byte* salt, word32 saltLen,
         if (tls13_master_secret_obj_id == -1) {
             tls13_master_secret_obj_id = alloc_temp_key_id();
             if (tls13_master_secret_obj_id == -1) {
-                WOLFSSL_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
+                CI_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
                 return NOT_COMPILED_IN;
             }
         }
@@ -2707,7 +2707,7 @@ static int maxq10xx_hkdf_extract(byte* prk, const byte* salt, word32 saltLen,
         if (tls13_early_secret_obj_id == -1) {
             tls13_early_secret_obj_id = alloc_temp_key_id();
             if (tls13_early_secret_obj_id == -1) {
-                WOLFSSL_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
+                CI_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
                 return NOT_COMPILED_IN;
             }
         }
@@ -2723,7 +2723,7 @@ static int maxq10xx_hkdf_extract(byte* prk, const byte* salt, word32 saltLen,
         if (tls13_hs_early_secret_obj_id == -1) {
             tls13_hs_early_secret_obj_id = alloc_temp_key_id();
             if (tls13_hs_early_secret_obj_id == -1) {
-                WOLFSSL_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
+                CI_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
                 return NOT_COMPILED_IN;
             }
         }
@@ -2735,7 +2735,7 @@ static int maxq10xx_hkdf_extract(byte* prk, const byte* salt, word32 saltLen,
         tls13early = 1;
     }
     else {
-        WOLFSSL_MSG("MAXQ: MXQ_TLS13_Extract_Secret() does not support");
+        CI_MSG("MAXQ: MXQ_TLS13_Extract_Secret() does not support");
         return NOT_COMPILED_IN;
     }
 
@@ -2758,7 +2758,7 @@ static int maxq10xx_hkdf_extract(byte* prk, const byte* salt, word32 saltLen,
         prk_len = 0;
     }
 
-    rc = wolfSSL_CryptHwMutexLock();
+    rc = cI_CryptHwMutexLock();
     if (rc != 0) {
         return rc;
     }
@@ -2768,12 +2768,12 @@ static int maxq10xx_hkdf_extract(byte* prk, const byte* salt, word32 saltLen,
                                       salt, (mxq_u2)saltLen,
                                       (mxq_u2)ikm_kid, ikm, (mxq_u2)ikmLen);
     if (mxq_rc) {
-        WOLFSSL_ERROR_MSG("MAXQ: MXQ_TLS13_Extract_Secret() failed");
-        wolfSSL_CryptHwMutexUnLock();
+        CI_ERROR_MSG("MAXQ: MXQ_TLS13_Extract_Secret() failed");
+        cI_CryptHwMutexUnLock();
         return WC_HW_E;
     }
 
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
     return 0;
 }
 
@@ -2814,13 +2814,13 @@ static int maxq10xx_HkdfExpand(int digest, const byte* inKey, word32 inKeySz,
             break;
         #endif
 
-        #ifdef WOLFSSL_SHA384
+        #ifdef CI_SHA384
         case WC_SHA384:
             mxq_digest_id = ALGO_MD_SHA384;
             break;
         #endif
 
-        #ifdef WOLFSSL_TLS13_SHA512
+        #ifdef CI_TLS13_SHA512
         case WC_SHA512:
             mxq_digest_id = ALGO_MD_SHA512;
             break;
@@ -2834,14 +2834,14 @@ static int maxq10xx_HkdfExpand(int digest, const byte* inKey, word32 inKeySz,
         if (tls13early) {
             if (local_is_psk) {
                 if (tls13_hs_early_secret_obj_id == -1) {
-                        WOLFSSL_ERROR_MSG("MAXQ: Handshake early secret is not "
+                        CI_ERROR_MSG("MAXQ: Handshake early secret is not "
                                     "created yet");
                         return NOT_COMPILED_IN;
                 }
 
                 tls13_derived_secret_obj_id = alloc_temp_key_id();
                 if (tls13_derived_secret_obj_id == -1) {
-                    WOLFSSL_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
+                    CI_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
                     return NOT_COMPILED_IN;
                 }
                 prk_kid = tls13_hs_early_secret_obj_id;
@@ -2855,7 +2855,7 @@ static int maxq10xx_HkdfExpand(int digest, const byte* inKey, word32 inKeySz,
                  *                      label: "derived", ctx: empty_hash) */
                 tls13_derived_secret_obj_id = alloc_temp_key_id();
                 if (tls13_derived_secret_obj_id == -1) {
-                    WOLFSSL_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
+                    CI_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
                     return NOT_COMPILED_IN;
                 }
 
@@ -2873,7 +2873,7 @@ static int maxq10xx_HkdfExpand(int digest, const byte* inKey, word32 inKeySz,
              *                      label: "derived", ctx: empty_hash) */
             tls13_derived_secret_obj_id = alloc_temp_key_id();
             if (tls13_derived_secret_obj_id == -1) {
-                WOLFSSL_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
+                CI_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
                 return NOT_COMPILED_IN;
             }
 
@@ -2893,7 +2893,7 @@ static int maxq10xx_HkdfExpand(int digest, const byte* inKey, word32 inKeySz,
         if (tls13_client_secret_obj_id == -1) {
             tls13_client_secret_obj_id = alloc_temp_key_id();
             if (tls13_client_secret_obj_id == -1) {
-                WOLFSSL_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
+                CI_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
                 return NOT_COMPILED_IN;
             }
         }
@@ -2910,7 +2910,7 @@ static int maxq10xx_HkdfExpand(int digest, const byte* inKey, word32 inKeySz,
         if (tls13_server_secret_obj_id == -1) {
             tls13_server_secret_obj_id = alloc_temp_key_id();
             if (tls13_server_secret_obj_id == -1) {
-                WOLFSSL_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
+                CI_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
                 return NOT_COMPILED_IN;
             }
         }
@@ -2928,7 +2928,7 @@ static int maxq10xx_HkdfExpand(int digest, const byte* inKey, word32 inKeySz,
         if (tls13_client_secret_obj_id == -1) {
             tls13_client_secret_obj_id = alloc_temp_key_id();
             if (tls13_client_secret_obj_id == -1) {
-                WOLFSSL_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
+                CI_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
                 return NOT_COMPILED_IN;
             }
         }
@@ -2944,7 +2944,7 @@ static int maxq10xx_HkdfExpand(int digest, const byte* inKey, word32 inKeySz,
          *                     label: "s ap traffic", ctx: handshake_hash) */
         tls13_server_secret_obj_id = alloc_temp_key_id();
         if (tls13_server_secret_obj_id == -1) {
-            WOLFSSL_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
+            CI_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
             return NOT_COMPILED_IN;
         }
 
@@ -2955,7 +2955,7 @@ static int maxq10xx_HkdfExpand(int digest, const byte* inKey, word32 inKeySz,
     }
     else if (strstr_with_size((char *)info, keyLabel, infoSz) != NULL) {
         /* first client key then server */
-        if (side == WOLFSSL_CLIENT_END) {
+        if (side == CI_CLIENT_END) {
             /* client_handshake_key = HKDF-Expand-Label(key: client_secret,
              *                            label: "key", ctx: "")
              * client_application_key = HKDF-Expand-Label(key: client_secret,
@@ -2965,7 +2965,7 @@ static int maxq10xx_HkdfExpand(int digest, const byte* inKey, word32 inKeySz,
                 if (tls13_client_hs_key_obj_id == -1) {
                     tls13_client_hs_key_obj_id = alloc_temp_key_id();
                     if (tls13_client_hs_key_obj_id == -1) {
-                        WOLFSSL_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
+                        CI_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
                         return NOT_COMPILED_IN;
                     }
                 }
@@ -2975,7 +2975,7 @@ static int maxq10xx_HkdfExpand(int digest, const byte* inKey, word32 inKeySz,
                 if (tls13_client_app_key_obj_id == -1) {
                     tls13_client_app_key_obj_id = alloc_temp_key_id();
                     if (tls13_client_app_key_obj_id == -1) {
-                        WOLFSSL_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
+                        CI_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
                         return NOT_COMPILED_IN;
                     }
                 }
@@ -2997,7 +2997,7 @@ static int maxq10xx_HkdfExpand(int digest, const byte* inKey, word32 inKeySz,
                 if (tls13_server_hs_key_obj_id == -1) {
                     tls13_server_hs_key_obj_id = alloc_temp_key_id();
                     if (tls13_server_hs_key_obj_id == -1) {
-                        WOLFSSL_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
+                        CI_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
                         return NOT_COMPILED_IN;
                     }
                 }
@@ -3007,7 +3007,7 @@ static int maxq10xx_HkdfExpand(int digest, const byte* inKey, word32 inKeySz,
                 if (tls13_server_app_key_obj_id == -1) {
                     tls13_server_app_key_obj_id = alloc_temp_key_id();
                     if (tls13_server_app_key_obj_id == -1) {
-                        WOLFSSL_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
+                        CI_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
                         return NOT_COMPILED_IN;
                     }
                 }
@@ -3022,7 +3022,7 @@ static int maxq10xx_HkdfExpand(int digest, const byte* inKey, word32 inKeySz,
     }
     else if (strstr_with_size((char *)info, ivLabel, infoSz) != NULL) {
         /* first client key then server */
-        if (side == WOLFSSL_CLIENT_END) {
+        if (side == CI_CLIENT_END) {
             /* client_handshake_iv = HKDF-Expand-Label(key: client_secret,
              *                           label: "iv", ctx: "")
              * cient_application_iv = HKDF-Expand-Label(key: client_secret,
@@ -3030,14 +3030,14 @@ static int maxq10xx_HkdfExpand(int digest, const byte* inKey, word32 inKeySz,
             int tls13_client_iv_obj_id = -1;
             if (is_hs_key) {
                 if (tls13_client_hs_key_obj_id == -1) {
-                    WOLFSSL_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
+                    CI_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
                     return NOT_COMPILED_IN;
                 }
                 tls13_client_iv_obj_id = tls13_client_hs_key_obj_id;
             }
             else {
                 if (tls13_client_app_key_obj_id == -1) {
-                    WOLFSSL_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
+                    CI_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
                     return NOT_COMPILED_IN;
                 }
                 tls13_client_iv_obj_id = tls13_client_app_key_obj_id;
@@ -3056,14 +3056,14 @@ static int maxq10xx_HkdfExpand(int digest, const byte* inKey, word32 inKeySz,
             int tls13_server_iv_obj_id = -1;
             if (is_hs_key) {
                 if (tls13_server_hs_key_obj_id == -1) {
-                    WOLFSSL_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
+                    CI_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
                     return NOT_COMPILED_IN;
                 }
                 tls13_server_iv_obj_id = tls13_server_hs_key_obj_id;
             }
             else {
                 if (tls13_server_app_key_obj_id == -1) {
-                    WOLFSSL_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
+                    CI_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
                     return NOT_COMPILED_IN;
                 }
                 tls13_server_iv_obj_id = tls13_server_app_key_obj_id;
@@ -3081,12 +3081,12 @@ static int maxq10xx_HkdfExpand(int digest, const byte* inKey, word32 inKeySz,
             if (tls13_client_finish_obj_id == -1) {
                 tls13_client_finish_obj_id = alloc_temp_key_id();
                 if (tls13_client_finish_obj_id == -1) {
-                    WOLFSSL_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
+                    CI_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
                     return NOT_COMPILED_IN;
                 }
             }
             if (tls13_binder_key_obj_id == -1) {
-                WOLFSSL_ERROR_MSG("MAXQ: Binder key is not created yet");
+                CI_ERROR_MSG("MAXQ: Binder key is not created yet");
                 return NOT_COMPILED_IN;
             }
             prk_kid = tls13_binder_key_obj_id;
@@ -3097,7 +3097,7 @@ static int maxq10xx_HkdfExpand(int digest, const byte* inKey, word32 inKeySz,
         }
         else {
             /* first client key then server */
-            if (side == WOLFSSL_CLIENT_END) {
+            if (side == CI_CLIENT_END) {
                 /* finished_key = HKDF-Expand-Label(key: client_secret,
                  * label: "finished", ctx: "") */
                 if (is_hs_key) {
@@ -3109,7 +3109,7 @@ static int maxq10xx_HkdfExpand(int digest, const byte* inKey, word32 inKeySz,
                 if (tls13_client_finish_obj_id == -1) {
                     tls13_client_finish_obj_id = alloc_temp_key_id();
                     if (tls13_client_finish_obj_id == -1) {
-                        WOLFSSL_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
+                        CI_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
                         return NOT_COMPILED_IN;
                     }
                 }
@@ -3135,7 +3135,7 @@ static int maxq10xx_HkdfExpand(int digest, const byte* inKey, word32 inKeySz,
                 if (tls13_server_finish_obj_id == -1) {
                     tls13_server_finish_obj_id = alloc_temp_key_id();
                     if (tls13_server_finish_obj_id == -1) {
-                        WOLFSSL_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
+                        CI_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
                         return NOT_COMPILED_IN;
                     }
                 }
@@ -3156,7 +3156,7 @@ static int maxq10xx_HkdfExpand(int digest, const byte* inKey, word32 inKeySz,
              *                  label: "ext binder", ctx: empty_hash) */
             tls13_binder_key_obj_id = alloc_temp_key_id();
             if (tls13_binder_key_obj_id == -1) {
-                WOLFSSL_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
+                CI_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
                 return NOT_COMPILED_IN;
             }
 
@@ -3171,7 +3171,7 @@ static int maxq10xx_HkdfExpand(int digest, const byte* inKey, word32 inKeySz,
         /* TODO: */
         tls13_res_master_obj_id = alloc_temp_key_id();
         if (tls13_res_master_obj_id == -1) {
-            WOLFSSL_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
+            CI_ERROR_MSG("MAXQ: alloc_temp_key_id() failed");
             return NOT_COMPILED_IN;
         }
         prk_kid = tls13_master_secret_obj_id;
@@ -3182,11 +3182,11 @@ static int maxq10xx_HkdfExpand(int digest, const byte* inKey, word32 inKeySz,
         *tls13_client_key_id = -1;
     }
     else if (strstr_with_size((char *)info, appTrafUpdLabel, infoSz) != NULL) {
-        if (side == WOLFSSL_CLIENT_END) {
+        if (side == CI_CLIENT_END) {
             /* updated_client_secret = HKDF-Expand-Label(key: client_secret,
              *                             label: "traffic upd", ctx: "") */
             if (tls13_client_app_key_obj_id == -1) {
-                WOLFSSL_ERROR_MSG("MAXQ: Client Application Key was not set");
+                CI_ERROR_MSG("MAXQ: Client Application Key was not set");
                 return NOT_COMPILED_IN;
             }
             prk_kid = tls13_client_secret_obj_id;
@@ -3198,7 +3198,7 @@ static int maxq10xx_HkdfExpand(int digest, const byte* inKey, word32 inKeySz,
             /* updated_server_secret = HKDF-Expand-Label(key: server_secret,
              *                             label: "traffic upd", ctx: "") */
             if (tls13_server_app_key_obj_id == -1) {
-                WOLFSSL_ERROR_MSG("MAXQ: Client Application Key was not set");
+                CI_ERROR_MSG("MAXQ: Client Application Key was not set");
                 return NOT_COMPILED_IN;
             }
             prk_kid = tls13_server_secret_obj_id;
@@ -3208,7 +3208,7 @@ static int maxq10xx_HkdfExpand(int digest, const byte* inKey, word32 inKeySz,
         }
     }
     else {
-        WOLFSSL_ERROR_MSG("MAXQ: MXQ_TLS13_Expand_Secret() does not support");
+        CI_ERROR_MSG("MAXQ: MXQ_TLS13_Expand_Secret() does not support");
         return NOT_COMPILED_IN;
     }
 
@@ -3220,7 +3220,7 @@ static int maxq10xx_HkdfExpand(int digest, const byte* inKey, word32 inKeySz,
         XMEMSET(out, 0, outSz);
     }
 
-    rc = wolfSSL_CryptHwMutexLock();
+    rc = cI_CryptHwMutexLock();
     if (rc != 0) {
         return rc;
     }
@@ -3230,12 +3230,12 @@ static int maxq10xx_HkdfExpand(int digest, const byte* inKey, word32 inKeySz,
                                      (mxq_u2)prk_kid, inKey, inKeySz,
                                      info, infoSz );
     if (mxq_rc) {
-        WOLFSSL_ERROR_MSG("MAXQ: MXQ_TLS13_Expand_Secret() failed");
-        wolfSSL_CryptHwMutexUnLock();
+        CI_ERROR_MSG("MAXQ: MXQ_TLS13_Expand_Secret() failed");
+        cI_CryptHwMutexUnLock();
         return WC_HW_E;
     }
 
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
     return 0;
 }
 
@@ -3267,7 +3267,7 @@ static int maxq10xx_hkdf_expand_label(byte* okm, word32 okmLen,
     XMEMCPY(&data[idx], info, infoLen);
     idx += infoLen;
 
-#ifdef WOLFSSL_CHECK_MEM_ZERO
+#ifdef CI_CHECK_MEM_ZERO
     wc_MemZero_Add("wc_Tls13_HKDF_Expand_Label data", data, idx);
 #endif
 
@@ -3275,14 +3275,14 @@ static int maxq10xx_hkdf_expand_label(byte* okm, word32 okmLen,
                               side);
     ForceZero(data, idx);
 
-#ifdef WOLFSSL_CHECK_MEM_ZERO
+#ifdef CI_CHECK_MEM_ZERO
     wc_MemZero_Check(data, MAX_TLS13_HKDF_LABEL_SZ);
 #endif
 
     return ret;
 }
 
-static int maxq10xx_perform_tls13_record_processing(WOLFSSL* ssl,
+static int maxq10xx_perform_tls13_record_processing(CI* ssl,
                int is_encrypt, byte* out, const byte* in,
                word32 sz, const byte* iv, word32 ivSz,
                byte* authTag, word32 authTagSz,
@@ -3296,9 +3296,9 @@ static int maxq10xx_perform_tls13_record_processing(WOLFSSL* ssl,
         return NOT_COMPILED_IN;
     }
 
-    if ((ssl->specs.bulk_cipher_algorithm != wolfssl_aes_gcm) &&
-        (ssl->specs.bulk_cipher_algorithm != wolfssl_aes_ccm)) {
-        WOLFSSL_MSG("MAXQ: tls record cipher algo not supported");
+    if ((ssl->specs.bulk_cipher_algorithm != ci_aes_gcm) &&
+        (ssl->specs.bulk_cipher_algorithm != ci_aes_ccm)) {
+        CI_MSG("MAXQ: tls record cipher algo not supported");
         return NOT_COMPILED_IN;
     }
 
@@ -3310,7 +3310,7 @@ static int maxq10xx_perform_tls13_record_processing(WOLFSSL* ssl,
             key_id = tls13_client_app_key_obj_id;
         }
         else {
-            WOLFSSL_ERROR_MSG("MAXQ: tls record enc key was not selected");
+            CI_ERROR_MSG("MAXQ: tls record enc key was not selected");
         }
     }
     else {
@@ -3321,28 +3321,28 @@ static int maxq10xx_perform_tls13_record_processing(WOLFSSL* ssl,
             key_id = tls13_server_app_key_obj_id;
         }
         else {
-            WOLFSSL_ERROR_MSG("MAXQ: tls record dec key was not selected");
+            CI_ERROR_MSG("MAXQ: tls record dec key was not selected");
         }
     }
     mxq_algo_id_t algo_id = 0;
 
-    if (ssl->specs.bulk_cipher_algorithm == wolfssl_aes_gcm) {
+    if (ssl->specs.bulk_cipher_algorithm == ci_aes_gcm) {
         algo_id = ALGO_CIPHER_AES_GCM;
     }
-    else if (ssl->specs.bulk_cipher_algorithm == wolfssl_aes_ccm) {
+    else if (ssl->specs.bulk_cipher_algorithm == ci_aes_ccm) {
         algo_id = ALGO_CIPHER_AES_CCM;
     }
 
-    rc = wolfSSL_CryptHwMutexLock();
+    rc = cI_CryptHwMutexLock();
     if (rc != 0) {
         return rc;
     }
 
-    WOLFSSL_MSG("MAXQ: MXQ_TLS13_Update_IV");
+    CI_MSG("MAXQ: MXQ_TLS13_Update_IV");
     mxq_rc = MXQ_TLS13_Update_IV( key_id, (mxq_u1 *)iv, ivSz);
     if (mxq_rc) {
-        WOLFSSL_ERROR_MSG("MAXQ: MXQ_TLS13_Update_IV() failed");
-        wolfSSL_CryptHwMutexUnLock();
+        CI_ERROR_MSG("MAXQ: MXQ_TLS13_Update_IV() failed");
+        cI_CryptHwMutexUnLock();
         return WC_HW_E;
     }
 
@@ -3350,18 +3350,18 @@ static int maxq10xx_perform_tls13_record_processing(WOLFSSL* ssl,
                                 sz, (mxq_u1 *)iv, ivSz, (mxq_u1 *)authIn,
                                 authInSz, authTag, authTagSz);
     if (mxq_rc) {
-        WOLFSSL_ERROR_MSG("MAXQ: maxq10xx_cipher_do() failed");
-        wolfSSL_CryptHwMutexUnLock();
+        CI_ERROR_MSG("MAXQ: maxq10xx_cipher_do() failed");
+        cI_CryptHwMutexUnLock();
         return WC_HW_E;
     }
 
-    wolfSSL_CryptHwMutexUnLock();
+    cI_CryptHwMutexUnLock();
     return 0;
 }
 #endif /* HAVE_HKDF */
-#endif /* WOLFSSL_MAXQ108X */
+#endif /* CI_MAXQ108X */
 
-void maxq10xx_SetupPkCallbacks(struct WOLFSSL_CTX* ctx, ProtocolVersion *pv)
+void maxq10xx_SetupPkCallbacks(struct CI_CTX* ctx, ProtocolVersion *pv)
 {
     (void)pv;
 
@@ -3369,47 +3369,47 @@ void maxq10xx_SetupPkCallbacks(struct WOLFSSL_CTX* ctx, ProtocolVersion *pv)
         return;
     }
 
-    WOLFSSL_ENTER("maxq10xx_SetupPkCallbacks");
+    CI_ENTER("maxq10xx_SetupPkCallbacks");
     if (init_pk_callbacks) {
         return;
     }
 
-#ifdef WOLFSSL_MAXQ108X
+#ifdef CI_MAXQ108X
     #ifdef HAVE_HKDF
-    wolfSSL_CTX_SetHKDFExtractCb(ctx, maxq10xx_hkdf_extract);
-    wolfSSL_CTX_SetHKDFExpandLabelCb(ctx, maxq10xx_hkdf_expand_label);
+    cI_CTX_SetHKDFExtractCb(ctx, maxq10xx_hkdf_extract);
+    cI_CTX_SetHKDFExpandLabelCb(ctx, maxq10xx_hkdf_expand_label);
     #endif
 
-    if ((pv->major == SSLv3_MAJOR) && (pv->minor == WOLFSSL_TLSV1_3)) {
+    if ((pv->major == SSLv3_MAJOR) && (pv->minor == CI_TLSV1_3)) {
         tls13active = 1;
-        wolfSSL_CTX_SetEccKeyGenCb(ctx, maxq10xx_ecc_key_gen);
-        wolfSSL_CTX_SetEccSharedSecretCb(ctx, maxq10xx_tls13_ecc_shared_secret);
-        wolfSSL_CTX_SetEccVerifyCb(ctx, maxq10xx_ecc_verify);
-        wolfSSL_CTX_SetDhGenerateKeyPair(ctx, maxq10xx_dh_gen_key_pair);
-        wolfSSL_CTX_SetDhAgreeCb(ctx, maxq10xx_dh_agree);
-        wolfSSL_CTX_SetRsaPssSignCb(ctx, maxq10xx_rsa_pss_sign);
-        wolfSSL_CTX_SetRsaPssSignCheckCb(ctx, maxq10xx_skip_sign_check);
-        wolfSSL_CTX_SetRsaPssVerifyCb(ctx, maxq10xx_rsa_pss_verify);
+        cI_CTX_SetEccKeyGenCb(ctx, maxq10xx_ecc_key_gen);
+        cI_CTX_SetEccSharedSecretCb(ctx, maxq10xx_tls13_ecc_shared_secret);
+        cI_CTX_SetEccVerifyCb(ctx, maxq10xx_ecc_verify);
+        cI_CTX_SetDhGenerateKeyPair(ctx, maxq10xx_dh_gen_key_pair);
+        cI_CTX_SetDhAgreeCb(ctx, maxq10xx_dh_agree);
+        cI_CTX_SetRsaPssSignCb(ctx, maxq10xx_rsa_pss_sign);
+        cI_CTX_SetRsaPssSignCheckCb(ctx, maxq10xx_skip_sign_check);
+        cI_CTX_SetRsaPssVerifyCb(ctx, maxq10xx_rsa_pss_verify);
 
-        wolfSSL_CTX_SetPerformTlsRecordProcessingCb(ctx,
+        cI_CTX_SetPerformTlsRecordProcessingCb(ctx,
             maxq10xx_perform_tls13_record_processing);
     }
     else
-#endif /* WOLFSSL_MAXQ108X */
+#endif /* CI_MAXQ108X */
     {
-        wolfSSL_CTX_SetEccSharedSecretCb(ctx, maxq10xx_tls12_ecc_shared_secret);
-        wolfSSL_CTX_SetPerformTlsRecordProcessingCb(ctx,
+        cI_CTX_SetEccSharedSecretCb(ctx, maxq10xx_tls12_ecc_shared_secret);
+        cI_CTX_SetPerformTlsRecordProcessingCb(ctx,
             maxq10xx_perform_tls12_record_processing);
     }
 
-    wolfSSL_CTX_SetProcessPeerCertCb(ctx, maxq10xx_process_server_certificate);
-    wolfSSL_CTX_SetProcessServerSigKexCb(ctx, maxq10xx_process_server_sig_kex);
-    wolfSSL_CTX_SetGenMasterSecretCb(ctx, maxq10xx_gen_tls_master_secret);
-    wolfSSL_CTX_SetTlsFinishedCb(ctx, maxq10xx_perform_client_finished);
+    cI_CTX_SetProcessPeerCertCb(ctx, maxq10xx_process_server_certificate);
+    cI_CTX_SetProcessServerSigKexCb(ctx, maxq10xx_process_server_sig_kex);
+    cI_CTX_SetGenMasterSecretCb(ctx, maxq10xx_gen_tls_master_secret);
+    cI_CTX_SetTlsFinishedCb(ctx, maxq10xx_perform_client_finished);
 
-    wolfSSL_CTX_SetEccSignCb(ctx, maxq10xx_ecc_sign);
+    cI_CTX_SetEccSignCb(ctx, maxq10xx_ecc_sign);
 
     init_pk_callbacks = 1;
 }
 
-#endif /* WOLFSSL_MAXQ1065 || WOLFSSL_MAXQ108X */
+#endif /* CI_MAXQ1065 || CI_MAXQ108X */

@@ -10,8 +10,8 @@
 #undef  SINGLE_THREADED
 #define SINGLE_THREADED
 
-#undef  WOLFSSL_SMALL_STACK
-#define WOLFSSL_SMALL_STACK
+#undef  CI_SMALL_STACK
+#define CI_SMALL_STACK
 
 
 /* ------------------------------------------------------------------------- */
@@ -87,7 +87,7 @@
         #undef  ALT_ECC_SIZE
         #define ALT_ECC_SIZE
 
-        /* wolfSSL will compute the FP_MAX_BITS_ECC, but it can be overridden */
+        /* cI will compute the FP_MAX_BITS_ECC, but it can be overridden */
         /* MAX ECC BITS = ROUND8(MAX ECC) * 2 */
         //#undef  FP_MAX_BITS_ECC
         //#define FP_MAX_BITS_ECC (528 * 2)
@@ -163,14 +163,14 @@
 #endif
 
 /* Sha512 */
-#undef WOLFSSL_SHA512
+#undef CI_SHA512
 #if 1
-    #define WOLFSSL_SHA512
+    #define CI_SHA512
 
     /* Sha384 */
-    #undef  WOLFSSL_SHA384
+    #undef  CI_SHA384
     #if 1
-        #define WOLFSSL_SHA384
+        #define CI_SHA384
     #endif
 #endif
 

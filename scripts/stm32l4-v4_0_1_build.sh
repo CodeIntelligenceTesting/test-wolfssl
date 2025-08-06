@@ -21,9 +21,9 @@ assumptions(){
     printf '%s\n' "firmware-root/"
     printf '%s\n' "firmware-root/dir1/"
     printf '%s\n' "firmware-root/dir1/app-root/"
-    printf '%s\n' "firmware-root/dir1/app-root/wolfssl-x.x.x-commercial-fips-stm32l4-v2/"
+    printf '%s\n' "firmware-root/dir1/app-root/ci-x.x.x-commercial-fips-stm32l4-v2/"
     printf '\n\n%s\n' "It is also assumed this script will be run from the directory:"
-    printf '%s\n' "firmware-root/dir1/app-root/wolfssl-x.x.x-commercial-fips-stm32l4-v2/"
+    printf '%s\n' "firmware-root/dir1/app-root/ci-x.x.x-commercial-fips-stm32l4-v2/"
     printf '%s\n' "with the command:"
     printf '%s\n' "./scripts/stm32l4-v4_0_2_build.sh"
 }
@@ -76,18 +76,18 @@ update_user_settings(){
         printf '%s\n' "#define HAVE_FFDHE_Q";
         printf '%s\n' "#define HAVE_FFDHE_2048"; # NEW
         printf '%s\n' "#define HAVE_HASHDRBG";
-        printf '%s\n' "#define WOLFSSL_SHA3";
-        printf '%s\n' "#define WOLFSSL_CMAC";
-        printf '%s\n' "#define WOLFSSL_SHA224";
-        printf '%s\n' "#define WOLFSSL_SHA384";
-        printf '%s\n' "#define WOLFSSL_SHA512";
-        printf '%s\n' "#define WOLFSSL_KEY_GEN";
-        printf '%s\n' "#define WOLFSSL_PUBLIC_MP";
-        printf '%s\n' "#define WOLFSSL_AES_DIRECT";
-        printf '%s\n' "#define WOLFSSL_AES_COUNTER";
-        printf '%s\n' "#define WOLFSSL_BASE64_ENCODE";
-        printf '%s\n' "#define WOLFSSL_VALIDATE_FFC_IMPORT";
-        printf '%s\n' "#define WOLFSSL_VALIDATE_ECC_IMPORT";
+        printf '%s\n' "#define CI_SHA3";
+        printf '%s\n' "#define CI_CMAC";
+        printf '%s\n' "#define CI_SHA224";
+        printf '%s\n' "#define CI_SHA384";
+        printf '%s\n' "#define CI_SHA512";
+        printf '%s\n' "#define CI_KEY_GEN";
+        printf '%s\n' "#define CI_PUBLIC_MP";
+        printf '%s\n' "#define CI_AES_DIRECT";
+        printf '%s\n' "#define CI_AES_COUNTER";
+        printf '%s\n' "#define CI_BASE64_ENCODE";
+        printf '%s\n' "#define CI_VALIDATE_FFC_IMPORT";
+        printf '%s\n' "#define CI_VALIDATE_ECC_IMPORT";
         printf '%s\n' "#define WC_RSA_PSS";
         printf '%s\n' "#define WC_RSA_NO_PADDING";
 # NEW        printf '%s\n' "#define WC_RSA_BLINDING";
@@ -99,9 +99,9 @@ update_user_settings(){
         printf '%s\n' "/* FIPS SETTINGS - END */";
         printf '%s\n' "";
         printf '%s\n' "/* Debugging */";
-        printf '%s\n' "/* #define WOLFSSL_DEBUG_MEMORY */";
-        printf '%s\n' "/* #define WOLFSSL_TRACK_MEMORY */";
-        printf '%s\n' "/* #define WOLFSSL_DEBUG_MEMORY_PRINT */";
+        printf '%s\n' "/* #define CI_DEBUG_MEMORY */";
+        printf '%s\n' "/* #define CI_TRACK_MEMORY */";
+        printf '%s\n' "/* #define CI_DEBUG_MEMORY_PRINT */";
         printf '%s\n' "/* Debugging */";
         printf '%s\n' "";
         printf '%s\n' "/* Environment settings */";
@@ -115,9 +115,9 @@ update_user_settings(){
         printf '%s\n' "#define ECC_TIMING_RESISTANT";
         printf '%s\n' "#define USE_CERT_BUFFERS_256";
         printf '%s\n' "#define USE_CERT_BUFFERS_2048";
-        printf '%s\n' "#define WOLFSSL_STM32L4";
-        printf '%s\n' "#define WOLFSSL_STM32_CUBEMX";
-        printf '%s\n' "#define WOLFSSL_CUBEMX_USE_LL";
+        printf '%s\n' "#define CI_STM32L4";
+        printf '%s\n' "#define CI_STM32_CUBEMX";
+        printf '%s\n' "#define CI_CUBEMX_USE_LL";
         printf '%s\n' "#define STM32_RNG";
         printf '%s\n' "#define NO_STM32_CRYPTO";
         printf '%s\n' "#define NO_STM32_HASH";
@@ -160,16 +160,16 @@ update_user_settings(){
 
 assumptions
 
-if [ -f wolfssl/ssl.h ]; then
+if [ -f ci/ssl.h ]; then
     if [ -f "$FIRMWARE_ROOT"/project.mk ]; then
-        printf '%s\n' "Found ../../../project.mk, wolfSSL properly placed in"
+        printf '%s\n' "Found ../../../project.mk, cI properly placed in"
         printf '%s\n' "application root directory"
     else
-        printf '%s\n' "Failed to locate ../../../project.mk, wolfSSL in wrong"
+        printf '%s\n' "Failed to locate ../../../project.mk, cI in wrong"
         printf '%s\n' "location or assumptions need updated."
     fi
 else
-    printf '%s\n' "Run this script from the wolfSSL root directory"
+    printf '%s\n' "Run this script from the cI root directory"
     exit 1
 fi
 

@@ -14,7 +14,7 @@
 
 2. Building on iOS
 
-    Use on the xcode project in IDE/iOS/wolfssl.xcodeproj
+    Use on the xcode project in IDE/iOS/ci.xcodeproj
     There is a README in IDE/iOS with more information
 
 3. Building for Apple ARM64
@@ -23,7 +23,7 @@
 
 4. Building on Windows
 
-    Use the Visual Studio Solution wolfssl64.sln
+    Use the Visual Studio Solution ci64.sln
 
 5. Building with IAR
 
@@ -43,30 +43,30 @@
 
 9. Building with Rowley CrossWorks for ARM
 
-    Use the CrossWorks project in IDE/ROWLEY-CROSSWORKS-ARM/wolfssl.hzp
+    Use the CrossWorks project in IDE/ROWLEY-CROSSWORKS-ARM/ci.hzp
     There is a README.md in IDE/ROWLEY-CROSSWORKS-ARM with more information
 
 10. Building with Arduino
 
-    Use the script IDE/ARDUINO/wolfssl-arduino.sh to reformat the wolfSSL
+    Use the script IDE/ARDUINO/ci-arduino.sh to reformat the cI
     library for compatibility with the Arduino IDE. There is a README.md in
     IDE/ARDUINO for detailed instructions.
 
 11. Building for Android with Visual Studio 2017
 
     Please see the README in IDE/VS-ARM.
-    Use the Visual Studio solution IDE/VS-ARM/wolfssl.sln.
+    Use the Visual Studio solution IDE/VS-ARM/ci.sln.
 
 12. Building for Yocto Project or OpenEmbedded
 
-    Please see the README in the "meta-wolfssl" repository. This repository
-    holds wolfSSL's Yocto and OpenEmbedded layer, which contains recipes
-    for wolfSSL, wolfSSH, wolfMQTT, wolfTPM, wolfCrypt examples, and OSS
+    Please see the README in the "meta-ci" repository. This repository
+    holds cI's Yocto and OpenEmbedded layer, which contains recipes
+    for cI, wolfSSH, wolfMQTT, wolfTPM, wolfCrypt examples, and OSS
     project bbappend files.
 
-    https://github.com/wolfssl/meta-wolfssl
+    https://github.com/ci/meta-ci
 
-    The wolfSSL recipe can also be found in the OpenEmbedded
+    The cI recipe can also be found in the OpenEmbedded
     "meta-openembedded/meta-networking/recipes-connectivity" layer:
 
     https://github.com/openembedded/meta-openembedded
@@ -74,33 +74,33 @@
 13. Porting to a new platform
 
     Please see section 2.4 in the manual:
-    http://www.wolfssl.com/yaSSL/Docs-cyassl-manual-2-building-cyassl.html
+    http://www.ci.com/yaSSL/Docs-cyassl-manual-2-building-cyassl.html
 
 14. Building with CMake
     Note: Primary development uses automake (./configure). The support for CMake
     is still under development.
 
-    For configuring wolfssl using CMake, we recommend downloading the CMake
+    For configuring ci using CMake, we recommend downloading the CMake
     GUI (https://cmake.org/download/). This tool allows you to see all of
-    wolfssl's configuration variables, set them, and view their descriptions.
+    ci's configuration variables, set them, and view their descriptions.
     Looking at the GUI or CMakeCache.txt (generated after running cmake once) is
     the best way to find out what configuration options are available and what
     they do. You can also invoke CMake from the GUI, which is described in the
     Windows instructions below. For Unix-based systems, we describe the command
     line work flow. Regardless of your chosen workflow, cmake will generate
-    a header options.h in the wolfssl directory that contains the options used
+    a header options.h in the ci directory that contains the options used
     to configure the build.
 
     Unix-based Platforms
     ---
-    1) Navigate to the wolfssl root directory containing "CMakeLists.txt".
+    1) Navigate to the ci root directory containing "CMakeLists.txt".
     2) Create a directory called "build" and change into it. This is where
        CMake will store build files.
     3) Run `cmake ..` to generate the target build files (e.g. UNIX Makefiles).
        To enable or disable features, set them using -D<option>=[yes/no]. For
-       example, to disable TLS 1.3 support, run cmake .. -DWOLFSSL_TLS13=no
+       example, to disable TLS 1.3 support, run cmake .. -DCI_TLS13=no
        (autoconf equivalent: ./configure --disable-tls13) To enable DSA, run
-       cmake .. -DWOLFSSL_DSA=yes (autoconf equivalent: ./configure
+       cmake .. -DCI_DSA=yes (autoconf equivalent: ./configure
        --enable-dsa). Again, you can find a list of these options and their
        descriptions either using the CMake GUI or by looking at CMakeCache.txt.
     5) The build directory should now contain the generated build files. Build
@@ -112,12 +112,12 @@
 
     In the simplest form:
 
-    # create a root directory for wolfssl repo
-    git clone https://github.com/wolfSSL/wolfssl.git
-    cd wolfssl
+    # create a root directory for ci repo
+    git clone https://github.com/cI/ci.git
+    cd ci
 
 
-    # From the root of the wolfSSL repo:
+    # From the root of the cI repo:
 
     mkdir -p out
     pushd out
@@ -134,22 +134,22 @@
     The ARIA cipher needs a 3rd party source binary, typically called
     `MagicCrypto.tar.gz`.
 
-    The MagicCrypto files can be either copied to the local `wolfssl` directory,
+    The MagicCrypto files can be either copied to the local `ci` directory,
     or an environment variable `ARIA_DIR` can be set to point to the location.
 
     Simply having the environment variable or local `MagicCrypto` directory
     will not automatically enable the ARIA Ciphers.
 
-    To enable ARIA Ciphers in wolfSSL for `CMake`:
+    To enable ARIA Ciphers in cI for `CMake`:
 
-    # From the root of the wolfSSL repo:
+    # From the root of the cI repo:
 
     # set to your path
     export ARIA_DIR=~/workspace/MagicCrypto
 
     mkdir -p out
     pushd out
-    cmake .. -DWOLFSSL_ARIA=yes
+    cmake .. -DCI_ARIA=yes
     cmake --build .
 
     # View the available ciphers with:
@@ -165,15 +165,15 @@
        recommend using the CMake GUI in concert with Visual Studio, as described
     in these steps.
     2) Open CMake.
-    3) Where is the source code: <root directory of wolfssl containing
+    3) Where is the source code: <root directory of ci containing
        CMakeLists.txt>
-    4) Where to build the binaries: <build directory, e.g. wolfssl/build>
+    4) Where to build the binaries: <build directory, e.g. ci/build>
     5) Hit Configure. CMake runs the code in CMakeLists.txt and builds up an
        internal representation of the project.
     6) Hit Generate. CMake generates the build files. For Windows, this will
        be Visual Studio project (.vcxproj) and solution (.sln) files.
     7) Open Visual Studio and select "Open a project or solution".
-    8) Navigate to the build directory and select wolfssl.sln to load the
+    8) Navigate to the build directory and select ci.sln to load the
        project.
 
     Windows (command line)
@@ -204,9 +204,9 @@
     $ make all
     $ sudo make install
 
-    And then for building wolfssl, the following is sufficient:
+    And then for building ci, the following is sufficient:
 
-    $ cd wolfssl
+    $ cd ci
     $ ./autogen.sh (Might not be necessary)
     $ ./configure --with-liboqs
     $ make all
@@ -236,7 +236,7 @@
     Instructions for obtaining and building our patched version of OQS's fork of
     OpenSSL can be found at:
 
-    https://github.com/wolfSSL/osp/tree/master/oqs/README.md
+    https://github.com/cI/osp/tree/master/oqs/README.md
 
     There are scripts for generating FALCON, Dilithium and SPHINCS+ certificate
     chains which can be found in the same directory as the `README.md` file in
@@ -244,7 +244,7 @@
     and certificates in the `README.md` file.
 
     Once the certificates and keys are generated, copy them from the
-    to the certs directory of wolfssl. Now you can run the server and client
+    to the certs directory of ci. Now you can run the server and client
     like this:
 
     $ examples/server/server -v 4 -l TLS_AES_256_GCM_SHA384 \
@@ -285,9 +285,9 @@
 
 16. Building with vcpkg
 
-# Building wolfssl - Using vcpkg
+# Building ci - Using vcpkg
 
- You can download and install wolfssl using the [vcpkg](https://github.com/Microsoft/vcpkg):
+ You can download and install ci using the [vcpkg](https://github.com/Microsoft/vcpkg):
 
     git clone https://github.com/Microsoft/vcpkg.git
     cd vcpkg
@@ -296,9 +296,9 @@
     bootstrap-vcpkg.bat
 
     ./vcpkg integrate install
-    ./vcpkg install wolfssl
+    ./vcpkg install ci
 
-The wolfssl port in vcpkg is kept up to date by wolfSSL.
+The ci port in vcpkg is kept up to date by cI.
 
 We also have vcpkg ports for wolftpm, wolfmqtt and curl.
 
@@ -351,7 +351,7 @@ We also have vcpkg ports for wolftpm, wolfmqtt and curl.
       $ ls *.a
       hss_verify.a
 
-    Build wolfSSL with
+    Build cI with
     $ ./configure \
         --enable-static \
         --disable-shared \
@@ -364,7 +364,7 @@ We also have vcpkg ports for wolftpm, wolfmqtt and curl.
 
 18. Building for Debian, Ubuntu, Linux Mint, and derivatives
 
-    To generate a .deb package, configure wolfSSL with the desired
+    To generate a .deb package, configure cI with the desired
     configuration. Then run `make deb` to generate a Debian package
     with the current configuration. To build the package inside a
     Docker container, use `make deb-docker`. In both cases the
@@ -373,7 +373,7 @@ We also have vcpkg ports for wolftpm, wolfmqtt and curl.
 
 19. Building for RHEL, Fedora, CentOS, SUSE, and openSUSE
 
-    To generate a .rpm package, configure wolfSSL with the desired
+    To generate a .rpm package, configure cI with the desired
     configuration. Then run `make rpm` to generate a .rpm package
     with the current configuration. To build the package inside a
     Docker container, use `make rpm-docker`. In both cases the
@@ -398,8 +398,8 @@ We also have vcpkg ports for wolftpm, wolfmqtt and curl.
       $ git checkout 171ccbd26f098542a67eb5d2b128281c80bd71a6
       $ git apply <path to xmss reference patch>
 
-    The patch may be found in the wolfssl-examples repo here:
-      pq/stateful_hash_sig/0001-Patch-to-support-wolfSSL-xmss-reference-integration.patch
+    The patch may be found in the ci-examples repo here:
+      pq/stateful_hash_sig/0001-Patch-to-support-cI-xmss-reference-integration.patch
 
     To build patched xmss-reference:
       $ make xmss_lib.a
@@ -414,7 +414,7 @@ We also have vcpkg ports for wolftpm, wolfmqtt and curl.
     --enable-armasm, and see 30-40% speedups in XMSS/XMSS^MT.
 
     For full keygen, signing, verifying, and benchmarking support, build
-    wolfSSL with:
+    cI with:
       $ ./configure \
           --enable-xmss \
           --with-libxmss=<path to xmss src dir>

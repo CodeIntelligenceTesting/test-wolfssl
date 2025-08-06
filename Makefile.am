@@ -139,9 +139,9 @@ dist_example_DATA=
 ACLOCAL_AMFLAGS= -I m4
 
 EXTRA_DIST+= .cyignore
-EXTRA_DIST+= wolfssl.vcproj
-EXTRA_DIST+= wolfssl.vcxproj
-EXTRA_DIST+= wolfssl64.sln
+EXTRA_DIST+= ci.vcproj
+EXTRA_DIST+= ci.vcxproj
+EXTRA_DIST+= ci64.sln
 EXTRA_DIST+= valgrind-error.sh
 EXTRA_DIST+= valgrind-bash.supp
 EXTRA_DIST+= fips-hash.sh
@@ -153,13 +153,13 @@ EXTRA_DIST+= LICENSING
 EXTRA_DIST+= INSTALL
 EXTRA_DIST+= LPCExpresso.cproject
 EXTRA_DIST+= LPCExpresso.project
-EXTRA_DIST+= resource.h wolfssl.rc
+EXTRA_DIST+= resource.h ci.rc
 EXTRA_DIST+= CMakeLists.txt
 EXTRA_DIST+= m4/ax_atomic.m4
 
 include cmake/include.am
 include wrapper/include.am
-include wolfssl/include.am
+include ci/include.am
 include certs/include.am
 include doc/include.am
 include Docker/include.am
@@ -184,16 +184,16 @@ if !BUILD_DISTRO
 include mqx/util_lib/Sources/include.am
 include mqx/wolfcrypt_benchmark/Sources/include.am
 include mqx/wolfcrypt_test/Sources/include.am
-include mqx/wolfssl/include.am
-include mqx/wolfssl_client/Sources/include.am
+include mqx/ci/include.am
+include mqx/ci_client/Sources/include.am
 include mplabx/include.am
 include mplabx/wolfcrypt_benchmark.X/nbproject/include.am
 include mplabx/wolfcrypt_test.X/nbproject/include.am
-include mplabx/wolfssl.X/nbproject/include.am
+include mplabx/ci.X/nbproject/include.am
 include mcapi/include.am
 include mcapi/wolfcrypt_mcapi.X/nbproject/include.am
 include mcapi/wolfcrypt_test.X/nbproject/include.am
-include mcapi/wolfssl.X/nbproject/include.am
+include mcapi/ci.X/nbproject/include.am
 include mcapi/zlib.X/nbproject/include.am
 include tirtos/include.am
 include IDE/include.am
@@ -212,14 +212,14 @@ if BUILD_LINUXKM
         EXTRA_CFLAGS EXTRA_CPPFLAGS EXTRA_CCASFLAGS EXTRA_LDFLAGS \
 	AM_CPPFLAGS CPPFLAGS AM_CFLAGS CFLAGS \
         AM_CCASFLAGS CCASFLAGS \
-        src_libwolfssl_la_OBJECTS ENABLED_CRYPT_TESTS ENABLED_LINUXKM_PIE ENABLED_ASM \
+        src_libci_la_OBJECTS ENABLED_CRYPT_TESTS ENABLED_LINUXKM_PIE ENABLED_ASM \
         CFLAGS_FPU_DISABLE CFLAGS_FPU_ENABLE CFLAGS_SIMD_DISABLE CFLAGS_SIMD_ENABLE \
         CFLAGS_AUTO_VECTORIZE_DISABLE CFLAGS_AUTO_VECTORIZE_ENABLE \
         ASFLAGS_FPU_DISABLE_SIMD_ENABLE ASFLAGS_FPU_ENABLE_SIMD_DISABLE \
         ASFLAGS_FPUSIMD_DISABLE ASFLAGS_FPUSIMD_ENABLE ENABLED_LINUXKM_BENCHMARKS
 
 module:
-	+$(MAKE) -C linuxkm libwolfssl.ko
+	+$(MAKE) -C linuxkm libci.ko
 
 clean_module:
 	+$(MAKE) -C linuxkm clean
@@ -243,13 +243,13 @@ test: check
 tests/unit.log: testsuite/testsuite.log
 scripts/unit.log: testsuite/testsuite.log
 
-DISTCLEANFILES+= wolfssl-config
+DISTCLEANFILES+= ci-config
 
-MAINTAINERCLEANFILES+= wolfssl/wolfcrypt/async.h
-MAINTAINERCLEANFILES+= wolfssl/wolfcrypt/fips.h
-MAINTAINERCLEANFILES+= wolfssl/wolfcrypt/port/cavium/cavium_nitrox.h
-MAINTAINERCLEANFILES+= wolfssl/wolfcrypt/port/intel/quickassist.h
-MAINTAINERCLEANFILES+= wolfssl/wolfcrypt/port/intel/quickassist_mem.h
+MAINTAINERCLEANFILES+= ci/wolfcrypt/async.h
+MAINTAINERCLEANFILES+= ci/wolfcrypt/fips.h
+MAINTAINERCLEANFILES+= ci/wolfcrypt/port/cavium/cavium_nitrox.h
+MAINTAINERCLEANFILES+= ci/wolfcrypt/port/intel/quickassist.h
+MAINTAINERCLEANFILES+= ci/wolfcrypt/port/intel/quickassist_mem.h
 
 SUBDIRS=$(SUBDIRS_OPT)
 DIST_SUBDIRS=$(DIST_SUBDIRS_OPT)
@@ -274,7 +274,7 @@ maintainer-clean-local:
 	-rm m4/ltsugar.m4
 	-rm m4/ltversion.m4
 	-rm m4/lt~obsolete.m4
-	-rm support/wolfssl.pc
+	-rm support/ci.pc
 	find . -type f -name '*~' -exec rm -f '{}' \;
 	-rm -f @PACKAGE@-*.tar.gz
 	-rm -f @PACKAGE@-*.rpm

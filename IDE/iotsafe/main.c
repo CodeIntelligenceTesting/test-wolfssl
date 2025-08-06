@@ -1,15 +1,15 @@
 /* main.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -25,10 +25,10 @@
 
 #include <stdio.h>
 #include "devices.h"
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/ssl.h>
-#include <wolfssl/wolfcrypt/random.h>
-#include <wolfssl/wolfcrypt/port/iotsafe/iotsafe.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/ssl.h>
+#include <ci/wolfcrypt/random.h>
+#include <ci/wolfcrypt/port/iotsafe/iotsafe.h>
 
 #define STDIO USART2_BASE
 #define MODEM  USART1_BASE
@@ -88,7 +88,7 @@ void main(void)
     if (usart_init(STDIO, 115200, 8, 'N', 1) < 0)
         while(1)
             ;
-    printf("wolfSSL IoT-SAFE demo\n");
+    printf("cI IoT-SAFE demo\n");
 
     printf("Press a key to continue...\n");
     do {
@@ -102,9 +102,9 @@ void main(void)
     printf("System up and running\r\n");
     sleep_ms(1000);
 
-    printf("Initializing wolfSSL...\n");
-    wolfSSL_Init();
-    wolfSSL_Debugging_ON();
+    printf("Initializing cI...\n");
+    cI_Init();
+    cI_Debugging_ON();
 
     printf("Initializing modem port\n");
     if(usart_init(MODEM, 115200, 8, 'N', 1) < 0)

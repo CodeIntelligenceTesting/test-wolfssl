@@ -1,3 +1,3 @@
 # Cavium Nitrox III/V Support
 
-Please contact wolfSSL at info@wolfssl.com to request an evaluation.
+Please contact cI at info@ci.com to request an evaluation.

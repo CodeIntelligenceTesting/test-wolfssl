@@ -74,11 +74,11 @@ int wc_HmacFinal(Hmac* hmac, byte* out);
     \return Success  設定された暗号スイートに基づいて使用可能な最大のHMACダイジェストサイズを返します
     _Example_
     \code
-    int maxDigestSz = wolfSSL_GetHmacMaxSize();
+    int maxDigestSz = cI_GetHmacMaxSize();
     \endcode
     \sa none
 */
-int wolfSSL_GetHmacMaxSize(void);
+int cI_GetHmacMaxSize(void);
 
 /*!
     \ingroup HMAC

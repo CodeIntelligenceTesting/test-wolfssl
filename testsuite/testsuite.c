@@ -1,15 +1,15 @@
 /* testsuite.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,21 +24,21 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/types.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/types.h>
 
-#include <wolfssl/ssl.h>
-#include <wolfssl/test.h>
+#include <ci/ssl.h>
+#include <ci/test.h>
 #include <wolfcrypt/test/test.h>
 
 
 #ifndef SINGLE_THREADED
 
 #ifdef OPENSSL_EXTRA
-#include <wolfssl/openssl/ssl.h>
+#include <ci/openssl/ssl.h>
 #endif
-#include <wolfssl/wolfcrypt/sha256.h>
-#include <wolfssl/wolfcrypt/ecc.h>
+#include <ci/wolfcrypt/sha256.h>
+#include <ci/wolfcrypt/ecc.h>
 
 #include <examples/echoclient/echoclient.h>
 #include <examples/echoserver/echoserver.h>
@@ -51,7 +51,7 @@
 void file_test(const char* file, byte* check);
 #endif
 
-#if !defined(NO_WOLFSSL_SERVER) && !defined(NO_WOLFSSL_CLIENT)
+#if !defined(NO_CI_SERVER) && !defined(NO_CI_CLIENT)
 
 #ifdef HAVE_STACK_SIZE
 static THREAD_RETURN simple_test(func_args *args);
@@ -59,7 +59,7 @@ static THREAD_RETURN simple_test(func_args *args);
 static void simple_test(func_args *args);
 #endif
 static int test_tls(func_args* server_args);
-#if !defined(NO_WOLFSSL_SERVER) && !defined(NO_WOLFSSL_CLIENT) && \
+#if !defined(NO_CI_SERVER) && !defined(NO_CI_CLIENT) && \
     defined(HAVE_CRL) && defined(HAVE_CRL_MONITOR)
 static int test_crl_monitor(void);
 #endif
@@ -103,7 +103,7 @@ static void *echoclient_test_wrapper(void* args) {
 
 int testsuite_test(int argc, char** argv)
 {
-#if !defined(NO_WOLFSSL_SERVER) && !defined(NO_WOLFSSL_CLIENT) && \
+#if !defined(NO_CI_SERVER) && !defined(NO_CI_CLIENT) && \
     (!defined(WOLF_CRYPTO_CB_ONLY_RSA) && !defined(WOLF_CRYPTO_CB_ONLY_ECC))
     func_args server_args;
 
@@ -154,16 +154,16 @@ int testsuite_test(int argc, char** argv)
     server_args.argc = argc;
     server_args.argv = argv;
 
-    wolfSSL_Init();
-#if defined(DEBUG_WOLFSSL) && !defined(HAVE_VALGRIND)
-    wolfSSL_Debugging_ON();
+    cI_Init();
+#if defined(DEBUG_CI) && !defined(HAVE_VALGRIND)
+    cI_Debugging_ON();
 #endif
 
-#if !defined(WOLFSSL_TIRTOS)
+#if !defined(CI_TIRTOS)
     ChangeToWolfRoot();
 #endif
 
-#ifdef WOLFSSL_TIRTOS
+#ifdef CI_TIRTOS
     fdOpenSession(Task_self());
 #endif
 
@@ -180,7 +180,7 @@ int testsuite_test(int argc, char** argv)
     if (server_args.return_code != 0) return server_args.return_code;
 #endif
 
-    /* Simple wolfSSL client server test */
+    /* Simple cI client server test */
     #ifdef HAVE_STACK_SIZE
         StackSizeCheck(&server_args, (THREAD_RETURN (*)(void *))simple_test);
     #else
@@ -188,7 +188,7 @@ int testsuite_test(int argc, char** argv)
     #endif
     if (server_args.return_code != 0) return server_args.return_code;
 #if !defined(NETOS)
-    /* Echo input wolfSSL client server test */
+    /* Echo input cI client server test */
     #ifdef HAVE_STACK_SIZE
         StackSizeCheck_launch(&server_args, echoserver_test, &serverThread,
                               &serverThreadStackContext);
@@ -221,7 +221,7 @@ int testsuite_test(int argc, char** argv)
         return server_args.return_code;
     }
 
-#if !defined(NO_WOLFSSL_SERVER) && !defined(NO_WOLFSSL_CLIENT) && \
+#if !defined(NO_CI_SERVER) && !defined(NO_CI_CLIENT) && \
     defined(HAVE_CRL) && defined(HAVE_CRL_MONITOR)
     ret = test_crl_monitor();
     if (ret != 0) {
@@ -240,10 +240,10 @@ int testsuite_test(int argc, char** argv)
         return EXIT_FAILURE;
 #endif
 
-    wolfSSL_Cleanup();
+    cI_Cleanup();
     FreeTcpReady(&ready);
 
-#ifdef WOLFSSL_TIRTOS
+#ifdef CI_TIRTOS
     fdCloseSession(Task_self());
 #endif
 
@@ -257,12 +257,12 @@ int testsuite_test(int argc, char** argv)
 #else
     (void)argc;
     (void)argv;
-#endif /* !NO_WOLFSSL_SERVER && !NO_WOLFSSL_CLIENT */
+#endif /* !NO_CI_SERVER && !NO_CI_CLIENT */
 
     return EXIT_SUCCESS;
 }
 
-#if !defined(NO_WOLFSSL_SERVER) && !defined(NO_WOLFSSL_CLIENT) && \
+#if !defined(NO_CI_SERVER) && !defined(NO_CI_CLIENT) && \
     defined(HAVE_CRL) && defined(HAVE_CRL_MONITOR)
 #define CRL_MONITOR_TEST_ROUNDS 6
 #define CRL_MONITOR_REM_FILE_ATTEMPTS 20
@@ -405,7 +405,7 @@ cleanup:
 }
 #endif
 
-#if !defined(NO_WOLFSSL_SERVER) && !defined(NO_WOLFSSL_CLIENT) && \
+#if !defined(NO_CI_SERVER) && !defined(NO_CI_CLIENT) && \
    (!defined(WOLF_CRYPTO_CB_ONLY_RSA) && !defined(WOLF_CRYPTO_CB_ONLY_ECC))
 /* Perform a basic TLS handshake.
  *
@@ -453,7 +453,7 @@ static int test_tls(func_args* server_args)
     if (echo_args.return_code != 0)
         return echo_args.return_code;
 
-#ifdef WOLFSSL_DTLS
+#ifdef CI_DTLS
     /* Ensure server is ready for UDP data. */
     wait_tcp_ready(server_args);
 #endif
@@ -478,9 +478,9 @@ static int test_tls(func_args* server_args)
 /* Show cipher suites available. */
 static void show_ciphers(void)
 {
-    char ciphers[WOLFSSL_CIPHER_LIST_MAX_SIZE];
+    char ciphers[CI_CIPHER_LIST_MAX_SIZE];
     XMEMSET(ciphers, 0, sizeof(ciphers));
-    wolfSSL_get_ciphers(ciphers, sizeof(ciphers)-1);
+    cI_get_ciphers(ciphers, sizeof(ciphers)-1);
     printf("ciphers = %s\n", ciphers);
 }
 
@@ -546,8 +546,8 @@ static void simple_test(func_args* args)
     svrArgs.argc = 1;
     svrArgs.argv = svrArgv;
     svrArgs.return_code = 0;
-    #if !defined(USE_WINDOWS_API) && !defined(WOLFSSL_SNIFFER)  && \
-                                     !defined(WOLFSSL_TIRTOS)
+    #if !defined(USE_WINDOWS_API) && !defined(CI_SNIFFER)  && \
+                                     !defined(CI_TIRTOS)
         XSTRLCPY(argvs[svrArgs.argc++], "-p", sizeof(argvs[svrArgs.argc]));
         XSTRLCPY(argvs[svrArgs.argc++], "0", sizeof(argvs[svrArgs.argc]));
     #endif
@@ -585,7 +585,7 @@ static void simple_test(func_args* args)
     return (THREAD_RETURN)0;
 #endif
 }
-#endif /* !NO_WOLFSSL_SERVER && !NO_WOLFSSL_CLIENT */
+#endif /* !NO_CI_SERVER && !NO_CI_CLIENT */
 
 #ifndef NO_SHA256
 /* Create SHA-256 hash of the file based on filename.
@@ -660,7 +660,7 @@ int main(int argc, char** argv)
     wolfcrypt_test_args.argc = argc;
     wolfcrypt_test_args.argv = argv;
 
-    wolfSSL_Init();
+    cI_Init();
     ChangeToWolfRoot();
 
     /* No TLS - only doing cryptographic algorithm testing. */
@@ -668,7 +668,7 @@ int main(int argc, char** argv)
     if (wolfcrypt_test_args.return_code != 0)
         return wolfcrypt_test_args.return_code;
 
-    wolfSSL_Cleanup();
+    cI_Cleanup();
     printf("\nAll tests passed!\n");
     return EXIT_SUCCESS;
 }

@@ -1,7 +1,7 @@
-#ifndef WOLFSSL_CSBENCH_H
-#define WOLFSSL_CSBENCH_H
+#ifndef CI_CSBENCH_H
+#define CI_CSBENCH_H
 
-/* wolfSSL settings */
+/* cI settings */
 #define WOLFCRYPT_ONLY
 #define USE_FAST_MATH
 #define TFM_TIMING_RESISTANT
@@ -13,7 +13,7 @@
 
 #define HAVE_ECC
 #define ECC_TIMING_RESISTANT
-#define WOLFSSL_NUCLEUS
+#define CI_NUCLEUS
 
 /* wolfSSH settings */
 #define WOLFSSH_SFTP

@@ -227,7 +227,7 @@
 			children = (
 				A47546251FD90492005176B9 /* tls_bench.c */,
 				A47546241FD9042D005176B9 /* user_settings.h */,
-				A4ADF85F1FCE0BE300A06E90 /* wolfSSL */,
+				A4ADF85F1FCE0BE300A06E90 /* cI */,
 				A4ADF82C1FCE0BD300A06E90 /* wolfBench */,
 				A4ADF82B1FCE0BD300A06E90 /* Products */,
 			);
@@ -257,7 +257,7 @@
 			path = wolfBench;
 			sourceTree = "<group>";
 		};
-		A4ADF85F1FCE0BE300A06E90 /* wolfSSL */ = {
+		A4ADF85F1FCE0BE300A06E90 /* cI */ = {
 			isa = PBXGroup;
 			children = (
 				A4DFEC3A1FD6B9B600A7BB33 /* test */,
@@ -276,7 +276,7 @@
 				A4ADF8631FCE0C1C00A06E90 /* wolfio.c */,
 				A4ADF8601FCE0BFB00A06E90 /* wolfCrypt */,
 			);
-			name = wolfSSL;
+			name = cI;
 			sourceTree = "<group>";
 		};
 		A4ADF8601FCE0BFB00A06E90 /* wolfCrypt */ = {
@@ -405,7 +405,7 @@
 			isa = PBXProject;
 			attributes = {
 				LastUpgradeCheck = 1010;
-				ORGANIZATIONNAME = "wolfSSL Inc";
+				ORGANIZATIONNAME = "cI Inc";
 				TargetAttributes = {
 					A4ADF8291FCE0BD300A06E90 = {
 						CreatedOnToolsVersion = 9.1;
@@ -611,7 +611,7 @@
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"DEBUG=1",
 					"$(inherited)",
-					WOLFSSL_USER_SETTINGS,
+					CI_USER_SETTINGS,
 				);
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
 				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
@@ -668,7 +668,7 @@
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_NO_COMMON_BLOCKS = YES;
-				GCC_PREPROCESSOR_DEFINITIONS = WOLFSSL_USER_SETTINGS;
+				GCC_PREPROCESSOR_DEFINITIONS = CI_USER_SETTINGS;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
 				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
 				GCC_WARN_UNDECLARED_SELECTOR = YES;
@@ -694,7 +694,7 @@
 				DEVELOPMENT_TEAM = TJKX238PPD;
 				INFOPLIST_FILE = wolfBench/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				PRODUCT_BUNDLE_IDENTIFIER = "com.wolfSSL.wolfBench-ios";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.cI.wolfBench-ios";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -708,7 +708,7 @@
 				DEVELOPMENT_TEAM = TJKX238PPD;
 				INFOPLIST_FILE = wolfBench/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				PRODUCT_BUNDLE_IDENTIFIER = "com.wolfSSL.wolfBench-ios";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.cI.wolfBench-ios";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};

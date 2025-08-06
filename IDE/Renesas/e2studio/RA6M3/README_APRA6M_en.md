@@ -1,15 +1,15 @@
-wolfSSL for Alpha Project AP-RA6M-0A Setup Guide
+cI for Alpha Project AP-RA6M-0A Setup Guide
 =================================================
 
 ## Description
 
 This directory contains e2studio projects targeted at the Alpha Project AP-RA6M-0A board including the Renesas RA 32-bit MCUs.
-The example projects include a wolfSSL TLS client and server. They also include benchmark and cryptography tests for the wolfCrypt library.
+The example projects include a cI TLS client and server. They also include benchmark and cryptography tests for the wolfCrypt library.
 
-The wolfssl project contains both the wolfSSL and wolfCrypt libraries. It is built as a `Renesas RA C Library Project` and contains the Renesas RA configuration.
+The ci project contains both the cI and wolfCrypt libraries. It is built as a `Renesas RA C Library Project` and contains the Renesas RA configuration.
 
-The other projects (benchmark, client, server and test) are built as a `Renesas RA C Project Using RA Library`, where the RA library is the wolfssl project.
-The wolfssl Project Summary is listed below and is relevant for every project.
+The other projects (benchmark, client, server and test) are built as a `Renesas RA C Project Using RA Library`, where the RA library is the ci project.
+The ci Project Summary is listed below and is relevant for every project.
 
 ### Project Summary
 |Item|Name/Version|
@@ -68,19 +68,19 @@ The following steps explain how to generate the missing files and where to place
 + Enter `dummy_app` as Project name
 + Select RA library project `dummy_library`
 
-4.) Import all the wolfSSL Projects into e2studio workspace.
+4.) Import all the cI Projects into e2studio workspace.
 
 + Click File->`Open Projects from File System`
 + Click `Directory...` to the right of Import source
 + Select the RA6M3G folder location that contains the projects
-   example path: wolfssl/IDE/Renesas/e2studio/RA6M3
+   example path: ci/IDE/Renesas/e2studio/RA6M3
 + Deselect the Non-Eclipse project, RA6M3G, by clicking the checkbox
    Only the folders with 'Eclipse project' under 'Import as' need to be selected.
 + Click Finish.
 
-5.) Copy files from `dummy_library` into `wolfSSL_RA6M3G`
+5.) Copy files from `dummy_library` into `cI_RA6M3G`
 
-+ Expand the dummy_library and wolfSSL_RA6M3G projects
++ Expand the dummy_library and cI_RA6M3G projects
   (Click the drop-down arrow to the left of the project name.)
 + Select and Copy the following folders/files inside dummy_library
 
@@ -89,10 +89,10 @@ The following steps explain how to generate the missing files and where to place
     `ra_cfg/`  
     `script/`
 
-+ Paste the copied folders/files into wolfSSL_RA6M3G
++ Paste the copied folders/files into cI_RA6M3G
 + The `dummy_library` project can now be deleted.
-+ Copy `APRA6M0A.pincfg` from ap_ra6m_0a_sample\sample\ap_ra6m_0a_ether_sample to wolfSSL_RA6M3G
-+ Delete `R7FA6M3AH3CFC.pincfg` from wolfSSL_RA6M3G
++ Copy `APRA6M0A.pincfg` from ap_ra6m_0a_sample\sample\ap_ra6m_0a_ether_sample to cI_RA6M3G
++ Delete `R7FA6M3AH3CFC.pincfg` from cI_RA6M3G
 + Generate Project Content.
 
   + Click `Open RA Configuration` in the top bar (Grey Settings Cog)
@@ -101,7 +101,7 @@ The following steps explain how to generate the missing files and where to place
   + Go to `Pins` tab and select APRA6M0A.pincfg
   + Go to `Stacks` tab and add Heap 4 stack from New Stack(+ Icon)
   + Click `Generate Project Content` at top right (Green Icon)
-+ Build wolfSSL_RA6M3G.
++ Build cI_RA6M3G.
 
 6.) Copy files from `dummy_app` into `./IDE/Renesas/e2studio/RA6M3/common/ra6m3g/`
     **NOTE:** This may need to be done outside of the e2studio environment (e.g. File Explorer).
@@ -117,11 +117,11 @@ The following steps explain how to generate the missing files and where to place
 
 7.) Setup Network Environment
 
-        The client and server projects have defines inside their wolfssl_thread_entry.h.
+        The client and server projects have defines inside their ci_thread_entry.h.
         These defines (ucIPAddress ... ucDNSServerAddress) may need to be changed
         based on your internal network environment.  The g_ether0_mac_address is the default
-        mac address found inside the RA configuration inside the wolfssl project.
-        The client wolfssl_thread_entry.h has defines (SERVER_IP and DEFAULT_PORT) that
+        mac address found inside the RA configuration inside the ci project.
+        The client ci_thread_entry.h has defines (SERVER_IP and DEFAULT_PORT) that
         will need to be changed based on the server you're trying to connect to over
         the ethernet connection.
 
@@ -137,29 +137,29 @@ Right-Click each Project and select Build.
 3.) Select J-Link ARM. Click OK.  
 4.) Select R7Fa6M3AH. Click OK.
 
-### Run the wolfSSL TLS Server Example.
+### Run the cI TLS Server Example.
 
 1.) Right-Click the Project name.  
 2.) Select `Debug As` -> `Renesas GDB Hardware Debugging`  
 3.) Select J-Link ARM. Click OK.  
 4.) Select R7Fa6M3AH. Click OK.  
-5.) Run the following wolfSSL example client command inside the base of the wolfssl directory.
+5.) Run the following cI example client command inside the base of the ci directory.
 
 ```
 ./examples/client/client -v 4 -h "ucIPAddress" -p 11111 -A ./certs/1024/ca-cert.pem
 ```
 
-**NOTE:** "ucIPAddress" is "192.168.1.241" by default. (See wolfssl_thread_entry.h)
+**NOTE:** "ucIPAddress" is "192.168.1.241" by default. (See ci_thread_entry.h)
 
-### Run the wolfSSL TLS Client Example.
+### Run the cI TLS Client Example.
 
- 1.) Run the following wolfSSL example server command inside the base of the wolfssl directory.
+ 1.) Run the following cI example server command inside the base of the ci directory.
 
 ```
 ./examples/server/server -v 4 -b -d -p 11111 -c ./certs/1024/server-cert.pem -k ./certs/1024/server-key.pem
 ```
 
-   **NOTE:** The port 11111 is the DEFAULT_PORT inside wolfssl_thread_entry.h.
+   **NOTE:** The port 11111 is the DEFAULT_PORT inside ci_thread_entry.h.
    If DEFAULT_PORT was changed then the above command will need to match it.
 
  2.) Right-Click the Project name.\
@@ -170,29 +170,29 @@ Right-Click each Project and select Build.
 ## Troubleshooting
 
 + The commands for the example client/server assumes it is being run from the
-  base directory of wolfssl.
+  base directory of ci.
 
-+ Enter "#define DEBUG_WOLFSSL" inside user_settings.h or wolfssl_thread_entry.c
-   to enable wolfssl debug messages to the Renesas Virtual Debug Console.
++ Enter "#define DEBUG_CI" inside user_settings.h or ci_thread_entry.c
+   to enable ci debug messages to the Renesas Virtual Debug Console.
 
 + Some linking errors can be caused by the e2studio project files needing to be rebuilt and freshened.
 Right-Click a project, select Index, click Rebuild and then click Freshen Files. Repeat for each project.
 
-[Support Forum](https://www.wolfssl.com/forums/)
+[Support Forum](https://www.ci.com/forums/)
 
-Support Email: support@wolfssl.com
+Support Email: support@ci.com
 
 
 ## Resources
 
-[wolfSSL Website](https://www.wolfssl.com/)
+[cI Website](https://www.ci.com/)
 
-[wolfSSL Wiki](https://github.com/wolfSSL/wolfssl/wiki)
+[cI Wiki](https://github.com/cI/ci/wiki)
 
-[wolfSSL Manual](https://wolfssl.com/wolfSSL/Docs-wolfssl-manual-toc.html)
+[cI Manual](https://ci.com/cI/Docs-ci-manual-toc.html)
 
-[wolfSSL API Reference](https://wolfssl.com/wolfSSL/Docs-wolfssl-manual-17-wolfssl-api-reference.html)
+[cI API Reference](https://ci.com/cI/Docs-ci-manual-17-ci-api-reference.html)
 
-[wolfCrypt API Reference](https://wolfssl.com/wolfSSL/Docs-wolfssl-manual-18-wolfcrypt-api-reference.html)
+[wolfCrypt API Reference](https://ci.com/cI/Docs-ci-manual-18-wolfcrypt-api-reference.html)
 
-[TLS 1.3](https://www.wolfssl.com/docs/tls13/)
+[TLS 1.3](https://www.ci.com/docs/tls13/)

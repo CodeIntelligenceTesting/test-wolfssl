@@ -1,9 +1,9 @@
-wolfSSL Example Project for Atollic TrueSTUDIO
+cI Example Project for Atollic TrueSTUDIO
 
-This directory contains an example wolfSSL static library project for
+This directory contains an example cI static library project for
 Atollic TrueSTUDIO.
 
-The "wolfssl" TrueSTUDIO project has been set up to compile a generic
+The "ci" TrueSTUDIO project has been set up to compile a generic
 static library for ARM Cortex-M4 devices.  This can be configured
 and changed in the project properties window.
 
@@ -13,12 +13,12 @@ Steps to compile this project:
 2. Import project into workspace (File->Import)
 3. Build project (Project->Build Project)
 
-This project defines WOLFSSL_USER_SETTINGS in the C/C++ Compiler
-toolchain preprocessor symbols.  This causes wolfSSL to look for and
+This project defines CI_USER_SETTINGS in the C/C++ Compiler
+toolchain preprocessor symbols.  This causes cI to look for and
 include a "user_settings.h" file at build time.  This header controls
-how the wolfSSL library is compiled.
+how the cI library is compiled.
 
 The existing "user_settings.h" file is very minimal and users should
 modify it to meet the requirements and specifics of their projects.
 
-For support, please email wolfSSL at support@wolfssl.com.
+For support, please email cI at support@ci.com.

@@ -1,15 +1,15 @@
 /* async-tls.h
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -20,8 +20,8 @@
  */
 
 
-#ifndef WOLFSSL_ASYNC_TLS_EXAMPLES_H
-#define WOLFSSL_ASYNC_TLS_EXAMPLES_H
+#ifndef CI_ASYNC_TLS_EXAMPLES_H
+#define CI_ASYNC_TLS_EXAMPLES_H
 
 #define DEFAULT_PORT 11111
 #define TEST_BUF_SZ  256
@@ -39,4 +39,4 @@ int client_async_test(int argc, char** argv);
 int server_async_test(int argc, char** argv);
 
 
-#endif /* WOLFSSL_ASYNC_TLS_EXAMPLES_H */
+#endif /* CI_ASYNC_TLS_EXAMPLES_H */

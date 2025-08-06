@@ -1,15 +1,15 @@
 /* user_settings.h
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -80,20 +80,20 @@
 
 
 /* Platform */
-#define WOLFSSL_IOTSAFE
-#define WOLFSSL_SMALL_STACK
-#define WOLFSSL_GENERAL_ALIGNMENT 4
+#define CI_IOTSAFE
+#define CI_SMALL_STACK
+#define CI_GENERAL_ALIGNMENT 4
 #define SINGLE_THREADED
-#define WOLFSSL_USER_IO
+#define CI_USER_IO
 
 
 /* Debugging */
-#define WOLFSSL_LOG_PRINTF
+#define CI_LOG_PRINTF
 
 /* Change to "if 1" to enable debug */
 #if 0
-    #define DEBUG_WOLFSSL
-    #define WOLFSSL_DEBUG_TLS
+    #define DEBUG_CI
+    #define CI_DEBUG_TLS
     #define DEBUG_IOTSAFE
 #endif
 
@@ -113,18 +113,18 @@
 #define TIME_OVERRIDES
 extern volatile unsigned long jiffies;
 static inline long XTIME(long *x) { return jiffies;}
-#define WOLFSSL_USER_CURRTIME
+#define CI_USER_CURRTIME
 #define NO_ASN_TIME
 
 /* Math */
 #define TFM_TIMING_RESISTANT
 #define TFM_ARM
-#define WOLFSSL_SP_MATH
-#define WOLFSSL_SP_MATH_ALL
-#define WOLFSSL_SP_SMALL
-#define WOLFSSL_HAVE_SP_DH
-#define WOLFSSL_HAVE_SP_ECC
-#define WOLFSSL_HAVE_SP_RSA
+#define CI_SP_MATH
+#define CI_SP_MATH_ALL
+#define CI_SP_SMALL
+#define CI_HAVE_SP_DH
+#define CI_HAVE_SP_ECC
+#define CI_HAVE_SP_RSA
 #define SP_WORD_SIZE 32
 
 /* ECC */
@@ -138,7 +138,7 @@ static inline long XTIME(long *x) { return jiffies;}
 #define WC_RSA_PSS
 
 /* DH - on by default */
-#define WOLFSSL_DH_CONST
+#define CI_DH_CONST
 #define HAVE_FFDHE_2048
 
 /* AES */
@@ -146,8 +146,8 @@ static inline long XTIME(long *x) { return jiffies;}
 #define HAVE_AESGCM
 #define GCM_SMALL
 #define HAVE_AESCCM
-#define WOLFSSL_AES_COUNTER
-#define WOLFSSL_AES_DIRECT
+#define CI_AES_COUNTER
+#define CI_AES_DIRECT
 
 /* Hashing */
 #define HAVE_SHA384
@@ -157,8 +157,8 @@ static inline long XTIME(long *x) { return jiffies;}
 /* TLS */
 #if 0
     /* TLS v1.3 only */
-    #define WOLFSSL_TLS13
-    #define WOLFSSL_NO_TLS12
+    #define CI_TLS13
+    #define CI_NO_TLS12
 #else
     /* TLS v1.2 only */
 #endif

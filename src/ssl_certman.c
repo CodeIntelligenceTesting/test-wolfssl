@@ -1,15 +1,15 @@
 /* ssl_certman.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,12 +23,12 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#include <wolfssl/internal.h>
+#include <ci/internal.h>
 
-#if !defined(WOLFSSL_SSL_CERTMAN_INCLUDED)
-    #ifndef WOLFSSL_IGNORE_FILE_WARN
+#if !defined(CI_SSL_CERTMAN_INCLUDED)
+    #ifndef CI_IGNORE_FILE_WARN
         #warning ssl_certman.c does not need to be compiled separately from ssl.c
     #endif
 #else
@@ -37,37 +37,37 @@
 
 /* Pick an available TLS method.
  *
- * Used when creating temporary WOLFSSL_CTX.
+ * Used when creating temporary CI_CTX.
  *
  * @return  A TLS method on success.
- * @return  NULL when no TLS method built into wolfSSL.
+ * @return  NULL when no TLS method built into cI.
  */
-static WC_INLINE WOLFSSL_METHOD* cm_pick_method(void* heap)
+static WC_INLINE CI_METHOD* cm_pick_method(void* heap)
 {
-    #ifndef NO_WOLFSSL_CLIENT
-        #if !defined(NO_OLD_TLS) && defined(WOLFSSL_ALLOW_SSLV3)
-            return wolfSSLv3_client_method_ex(heap);
-        #elif !defined(NO_OLD_TLS) && defined(WOLFSSL_ALLOW_TLSV10)
+    #ifndef NO_CI_CLIENT
+        #if !defined(NO_OLD_TLS) && defined(CI_ALLOW_SSLV3)
+            return cIv3_client_method_ex(heap);
+        #elif !defined(NO_OLD_TLS) && defined(CI_ALLOW_TLSV10)
             return wolfTLSv1_client_method_ex(heap);
         #elif !defined(NO_OLD_TLS)
             return wolfTLSv1_1_client_method_ex(heap);
-        #elif !defined(WOLFSSL_NO_TLS12)
+        #elif !defined(CI_NO_TLS12)
             return wolfTLSv1_2_client_method_ex(heap);
-        #elif defined(WOLFSSL_TLS13)
+        #elif defined(CI_TLS13)
             return wolfTLSv1_3_client_method_ex(heap);
         #else
             return NULL;
         #endif
-    #elif !defined(NO_WOLFSSL_SERVER)
-        #if !defined(NO_OLD_TLS) && defined(WOLFSSL_ALLOW_SSLV3)
-            return wolfSSLv3_server_method_ex(heap);
-        #elif !defined(NO_OLD_TLS) && defined(WOLFSSL_ALLOW_TLSV10)
+    #elif !defined(NO_CI_SERVER)
+        #if !defined(NO_OLD_TLS) && defined(CI_ALLOW_SSLV3)
+            return cIv3_server_method_ex(heap);
+        #elif !defined(NO_OLD_TLS) && defined(CI_ALLOW_TLSV10)
             return wolfTLSv1_server_method_ex(heap);
         #elif !defined(NO_OLD_TLS)
             return wolfTLSv1_1_server_method_ex(heap);
-        #elif !defined(WOLFSSL_NO_TLS12)
+        #elif !defined(CI_NO_TLS12)
             return wolfTLSv1_2_server_method_ex(heap);
-        #elif defined(WOLFSSL_TLS13)
+        #elif defined(CI_TLS13)
             return wolfTLSv1_3_server_method_ex(heap);
         #else
             return NULL;
@@ -83,53 +83,53 @@ static WC_INLINE WOLFSSL_METHOD* cm_pick_method(void* heap)
  * @return  Certificate manager object on success.
  * @return  NULL on failure.
  */
-WOLFSSL_CERT_MANAGER* wolfSSL_CertManagerNew_ex(void* heap)
+CI_CERT_MANAGER* cI_CertManagerNew_ex(void* heap)
 {
     int err = 0;
-    WOLFSSL_CERT_MANAGER* cm;
+    CI_CERT_MANAGER* cm;
 
-    WOLFSSL_ENTER("wolfSSL_CertManagerNew");
+    CI_ENTER("cI_CertManagerNew");
     if (heap == NULL) {
-         WOLFSSL_MSG("heap param is null");
+         CI_MSG("heap param is null");
     }
     else {
         /* Some systems may have heap in unexpected segments. (IRAM vs DRAM) */
-        WOLFSSL_MSG_EX("heap param = %p", heap);
+        CI_MSG_EX("heap param = %p", heap);
     }
-    WOLFSSL_MSG_EX("DYNAMIC_TYPE_CERT_MANAGER Allocating = %d bytes",
-                    (word32)sizeof(WOLFSSL_CERT_MANAGER));
+    CI_MSG_EX("DYNAMIC_TYPE_CERT_MANAGER Allocating = %d bytes",
+                    (word32)sizeof(CI_CERT_MANAGER));
 
     /* Allocate memory for certificate manager. */
-    cm = (WOLFSSL_CERT_MANAGER*)XMALLOC(sizeof(WOLFSSL_CERT_MANAGER), heap,
+    cm = (CI_CERT_MANAGER*)XMALLOC(sizeof(CI_CERT_MANAGER), heap,
         DYNAMIC_TYPE_CERT_MANAGER);
     if (cm == NULL) {
-        WOLFSSL_MSG_EX("XMALLOC failed to allocate WOLFSSL_CERT_MANAGER %d "
-                    "bytes.", (int)sizeof(WOLFSSL_CERT_MANAGER));
+        CI_MSG_EX("XMALLOC failed to allocate CI_CERT_MANAGER %d "
+                    "bytes.", (int)sizeof(CI_CERT_MANAGER));
         err = 1;
     }
     if (!err) {
         /* Reset all fields. */
-        XMEMSET(cm, 0, sizeof(WOLFSSL_CERT_MANAGER));
+        XMEMSET(cm, 0, sizeof(CI_CERT_MANAGER));
 
         /* Create a mutex for use when modify table of stored CAs. */
         if (wc_InitMutex(&cm->caLock) != 0) {
-            WOLFSSL_MSG("Bad mutex init");
+            CI_MSG("Bad mutex init");
             err = 1;
         }
     }
     if (!err) {
         /* Initialize reference count. */
-        wolfSSL_RefInit(&cm->ref, &err);
-    #ifdef WOLFSSL_REFCNT_ERROR_RETURN
+        cI_RefInit(&cm->ref, &err);
+    #ifdef CI_REFCNT_ERROR_RETURN
         if (err != 0) {
-            WOLFSSL_MSG("Bad reference count init");
+            CI_MSG("Bad reference count init");
         }
     #endif
     }
-#ifdef WOLFSSL_TRUST_PEER_CERT
+#ifdef CI_TRUST_PEER_CERT
     /* Create a mutex for use when modify table of trusted peers. */
     if ((!err) && (wc_InitMutex(&cm->tpLock) != 0)) {
-        WOLFSSL_MSG("Bad mutex init");
+        CI_MSG("Bad mutex init");
         err = 1;
     }
 #endif
@@ -154,7 +154,7 @@ WOLFSSL_CERT_MANAGER* wolfSSL_CertManagerNew_ex(void* heap)
 
     /* Dispose of certificate manager on error. */
     if (err && (cm != NULL)) {
-        wolfSSL_CertManagerFree(cm);
+        cI_CertManagerFree(cm);
         cm = NULL;
     }
     return cm;
@@ -165,19 +165,19 @@ WOLFSSL_CERT_MANAGER* wolfSSL_CertManagerNew_ex(void* heap)
  * @return  Certificate manager object on success.
  * @return  NULL on failure.
  */
-WOLFSSL_CERT_MANAGER* wolfSSL_CertManagerNew(void)
+CI_CERT_MANAGER* cI_CertManagerNew(void)
 {
     /* No heap hint. */
-    return wolfSSL_CertManagerNew_ex(NULL);
+    return cI_CertManagerNew_ex(NULL);
 }
 
 /* Dispose of certificate manager.
  *
  * @param [in, out] cm  Certificate manager.
  */
-void wolfSSL_CertManagerFree(WOLFSSL_CERT_MANAGER* cm)
+void cI_CertManagerFree(CI_CERT_MANAGER* cm)
 {
-    WOLFSSL_ENTER("wolfSSL_CertManagerFree");
+    CI_ENTER("cI_CertManagerFree");
 
     /* Validate parameter. */
     if (cm != NULL) {
@@ -185,10 +185,10 @@ void wolfSSL_CertManagerFree(WOLFSSL_CERT_MANAGER* cm)
         int ret;
 
         /* Decrement reference count and check if value is 0. */
-        wolfSSL_RefDec(&cm->ref, &doFree, &ret);
-    #ifdef WOLFSSL_REFCNT_ERROR_RETURN
+        cI_RefDec(&cm->ref, &doFree, &ret);
+    #ifdef CI_REFCNT_ERROR_RETURN
         if (ret != 0) {
-            WOLFSSL_MSG("Couldn't lock cm mutex");
+            CI_MSG("Couldn't lock cm mutex");
         }
     #else
         (void)ret;
@@ -209,7 +209,7 @@ void wolfSSL_CertManagerFree(WOLFSSL_CERT_MANAGER* cm)
             }
             /* Dispose of URL. */
             XFREE(cm->ocspOverrideURL, cm->heap, DYNAMIC_TYPE_URL);
-        #if !defined(NO_WOLFSSL_SERVER) && \
+        #if !defined(NO_CI_SERVER) && \
             (defined(HAVE_CERTIFICATE_STATUS_REQUEST) || \
              defined(HAVE_CERTIFICATE_STATUS_REQUEST_V2))
             /* Dispose of OCSP stapling handler. */
@@ -223,14 +223,14 @@ void wolfSSL_CertManagerFree(WOLFSSL_CERT_MANAGER* cm)
             FreeSignerTable(cm->caTable, CA_TABLE_SIZE, cm->heap);
             wc_FreeMutex(&cm->caLock);
 
-        #ifdef WOLFSSL_TRUST_PEER_CERT
+        #ifdef CI_TRUST_PEER_CERT
             /* Dispose of trusted peer table and mutex. */
             FreeTrustedPeerTable(cm->tpTable, TP_TABLE_SIZE, cm->heap);
             wc_FreeMutex(&cm->tpLock);
         #endif
 
             /* Dispose of reference count. */
-            wolfSSL_RefFree(&cm->ref);
+            cI_RefFree(&cm->ref);
             /* Dispose of certificate manager memory. */
             XFREE(cm, cm->heap, DYNAMIC_TYPE_CERT_MANAGER);
         }
@@ -240,25 +240,25 @@ void wolfSSL_CertManagerFree(WOLFSSL_CERT_MANAGER* cm)
 /* Increase reference count on certificate manager.
  *
  * @param [in, out] cm  Certificate manager.
- * @return  WOLFSSL_SUCCESS on success.
+ * @return  CI_SUCCESS on success.
  * @return  0 when cm is NULL or locking mutex fails.
  */
-int wolfSSL_CertManager_up_ref(WOLFSSL_CERT_MANAGER* cm)
+int cI_CertManager_up_ref(CI_CERT_MANAGER* cm)
 {
-    int ret = WOLFSSL_SUCCESS;
+    int ret = CI_SUCCESS;
 
     /* Validate parameter. */
     if (cm == NULL) {
         ret = 0;
     }
-    if (ret == WOLFSSL_SUCCESS) {
+    if (ret == CI_SUCCESS) {
         int err;
 
         /* Increment reference. */
-        wolfSSL_RefInc(&cm->ref, &err);
-    #ifdef WOLFSSL_REFCNT_ERROR_RETURN
+        cI_RefInc(&cm->ref, &err);
+    #ifdef CI_REFCNT_ERROR_RETURN
         if (err) {
-            WOLFSSL_MSG("Failed to lock cm mutex");
+            CI_MSG("Failed to lock cm mutex");
             ret = 0;
         }
     #else
@@ -270,8 +270,8 @@ int wolfSSL_CertManager_up_ref(WOLFSSL_CERT_MANAGER* cm)
 }
 
 #if defined(OPENSSL_EXTRA) && !defined(NO_FILESYSTEM)
-#if defined(WOLFSSL_SIGNER_DER_CERT)
-static WC_INLINE int wolfssl_cm_get_certs_der(WOLFSSL_CERT_MANAGER* cm,
+#if defined(CI_SIGNER_DER_CERT)
+static WC_INLINE int ci_cm_get_certs_der(CI_CERT_MANAGER* cm,
     DerBuffer*** buffers, int* cnt)
 {
     int err = 0;
@@ -313,7 +313,7 @@ static WC_INLINE int wolfssl_cm_get_certs_der(WOLFSSL_CERT_MANAGER* cm,
     }
 
     /* Copy the certs locally so that we can release the caLock. If the lock
-     * is held when wolfSSL_d2i_X509 is called, GetCA will also try to get
+     * is held when cI_d2i_X509 is called, GetCA will also try to get
      * the lock, leading to deadlock. */
     for (row = 0; (!err) && (row < CA_TABLE_SIZE); row++) {
         /* Get signer information of CAs in a row. */
@@ -353,15 +353,15 @@ static WC_INLINE int wolfssl_cm_get_certs_der(WOLFSSL_CERT_MANAGER* cm,
  * @return  Stack of X509 certs on success
  * @return  NULL on failure.
  */
-WOLFSSL_STACK* wolfSSL_CertManagerGetCerts(WOLFSSL_CERT_MANAGER* cm)
+CI_STACK* cI_CertManagerGetCerts(CI_CERT_MANAGER* cm)
 {
-    WOLFSSL_STACK* sk = NULL;
+    CI_STACK* sk = NULL;
     int numCerts = 0;
     DerBuffer** certBuffers = NULL;
     int i = 0;
     int err = 0;
 
-    WOLFSSL_ENTER("wolfSSL_CertManagerGetCerts");
+    CI_ENTER("cI_CertManagerGetCerts");
 
     /* Validate parameter. */
     if (cm == NULL) {
@@ -369,7 +369,7 @@ WOLFSSL_STACK* wolfSSL_CertManagerGetCerts(WOLFSSL_CERT_MANAGER* cm)
     }
     if (!err) {
         /* Create an empty certificate stack to return. */
-        sk = wolfSSL_sk_X509_new_null();
+        sk = cI_sk_X509_new_null();
         if (sk == NULL) {
             err = 1;
         }
@@ -379,27 +379,27 @@ WOLFSSL_STACK* wolfSSL_CertManagerGetCerts(WOLFSSL_CERT_MANAGER* cm)
         err = 1;
     }
     if (!err) {
-        err = wolfssl_cm_get_certs_der(cm, &certBuffers, &numCerts);
+        err = ci_cm_get_certs_der(cm, &certBuffers, &numCerts);
         /* Release CA lock. */
         wc_UnLockMutex(&cm->caLock);
     }
 
-    /* Put each DER certificate buffer into a stack of WOLFSSL_X509 */
+    /* Put each DER certificate buffer into a stack of CI_X509 */
     for (i = 0; (!err) && (i < numCerts); ++i) {
         const byte* derBuffer = NULL;
-        WOLFSSL_X509* x509 = NULL;
+        CI_X509* x509 = NULL;
 
         /* Get pointer to DER encoding of certificate. */
         derBuffer = certBuffers[i]->buffer;
         /* Decode certificate. */
-        wolfSSL_d2i_X509(&x509, &derBuffer, (int)certBuffers[i]->length);
+        cI_d2i_X509(&x509, &derBuffer, (int)certBuffers[i]->length);
         if (x509 == NULL) {
             err = 1;
         }
 
         /* Decode certificate. */
-        if ((!err) && (wolfSSL_sk_X509_push(sk, x509) != WOLFSSL_SUCCESS)) {
-            wolfSSL_X509_free(x509);
+        if ((!err) && (cI_sk_X509_push(sk, x509) != CI_SUCCESS)) {
+            cI_X509_free(x509);
             err = 1;
         }
     }
@@ -414,37 +414,37 @@ WOLFSSL_STACK* wolfSSL_CertManagerGetCerts(WOLFSSL_CERT_MANAGER* cm)
 
     /* Dispose of stack of certificates on error. */
     if (err && (sk != NULL)) {
-        wolfSSL_sk_X509_pop_free(sk, NULL);
+        cI_sk_X509_pop_free(sk, NULL);
         sk = NULL;
     }
     return sk;
 }
 
-#endif /* WOLFSSL_SIGNER_DER_CERT */
+#endif /* CI_SIGNER_DER_CERT */
 #endif /* OPENSSL_EXTRA && !NO_FILESYSTEM */
 
 /* Unload the CA signer table.
  *
  * @param [in] cm  Certificate manager.
- * @return  WOLFSSL_SUCCESS on success.
+ * @return  CI_SUCCESS on success.
  * @return  BAD_FUNC_ARG when cm is NULL.
  * @return  BAD_MUTEX_E when locking fails.
  */
-int wolfSSL_CertManagerUnloadCAs(WOLFSSL_CERT_MANAGER* cm)
+int cI_CertManagerUnloadCAs(CI_CERT_MANAGER* cm)
 {
-    int ret = WOLFSSL_SUCCESS;
+    int ret = CI_SUCCESS;
 
-    WOLFSSL_ENTER("wolfSSL_CertManagerUnloadCAs");
+    CI_ENTER("cI_CertManagerUnloadCAs");
 
     /* Validate parameter. */
     if (cm == NULL) {
         ret = BAD_FUNC_ARG;
     }
     /* Lock CA table. */
-    if ((ret == WOLFSSL_SUCCESS) && (wc_LockMutex(&cm->caLock) != 0)) {
+    if ((ret == CI_SUCCESS) && (wc_LockMutex(&cm->caLock) != 0)) {
         ret = BAD_MUTEX_E;
     }
-    if (ret == WOLFSSL_SUCCESS) {
+    if (ret == CI_SUCCESS) {
         /* Dispose of CA table. */
         FreeSignerTable(cm->caTable, CA_TABLE_SIZE, cm->heap);
 
@@ -455,23 +455,23 @@ int wolfSSL_CertManagerUnloadCAs(WOLFSSL_CERT_MANAGER* cm)
     return ret;
 }
 
-int wolfSSL_CertManagerUnloadIntermediateCerts(WOLFSSL_CERT_MANAGER* cm)
+int cI_CertManagerUnloadIntermediateCerts(CI_CERT_MANAGER* cm)
 {
-    int ret = WOLFSSL_SUCCESS;
+    int ret = CI_SUCCESS;
 
-    WOLFSSL_ENTER("wolfSSL_CertManagerUnloadIntermediateCerts");
+    CI_ENTER("cI_CertManagerUnloadIntermediateCerts");
 
     /* Validate parameter. */
     if (cm == NULL) {
         ret = BAD_FUNC_ARG;
     }
     /* Lock CA table. */
-    if ((ret == WOLFSSL_SUCCESS) && (wc_LockMutex(&cm->caLock) != 0)) {
+    if ((ret == CI_SUCCESS) && (wc_LockMutex(&cm->caLock) != 0)) {
         ret = BAD_MUTEX_E;
     }
-    if (ret == WOLFSSL_SUCCESS) {
+    if (ret == CI_SUCCESS) {
         /* Dispose of CA table. */
-        FreeSignerTableType(cm->caTable, CA_TABLE_SIZE, WOLFSSL_CHAIN_CA,
+        FreeSignerTableType(cm->caTable, CA_TABLE_SIZE, CI_CHAIN_CA,
                 cm->heap);
 
         /* Unlock CA table. */
@@ -481,29 +481,29 @@ int wolfSSL_CertManagerUnloadIntermediateCerts(WOLFSSL_CERT_MANAGER* cm)
     return ret;
 }
 
-#ifdef WOLFSSL_TRUST_PEER_CERT
+#ifdef CI_TRUST_PEER_CERT
 /* Unload the trusted peers table.
  *
  * @param [in] cm  Certificate manager.
- * @return  WOLFSSL_SUCCESS on success.
+ * @return  CI_SUCCESS on success.
  * @return  BAD_FUNC_ARG when cm is NULL.
  * @return  BAD_MUTEX_E when locking fails.
  */
-int wolfSSL_CertManagerUnload_trust_peers(WOLFSSL_CERT_MANAGER* cm)
+int cI_CertManagerUnload_trust_peers(CI_CERT_MANAGER* cm)
 {
-    int ret = WOLFSSL_SUCCESS;
+    int ret = CI_SUCCESS;
 
-    WOLFSSL_ENTER("wolfSSL_CertManagerUnload_trust_peers");
+    CI_ENTER("cI_CertManagerUnload_trust_peers");
 
     /* Validate parameter. */
     if (cm == NULL) {
         ret = BAD_FUNC_ARG;
     }
     /* Lock trusted peers table. */
-    if ((ret == WOLFSSL_SUCCESS) && (wc_LockMutex(&cm->tpLock) != 0)) {
+    if ((ret == CI_SUCCESS) && (wc_LockMutex(&cm->tpLock) != 0)) {
         ret = BAD_MUTEX_E;
     }
-    if (ret == WOLFSSL_SUCCESS) {
+    if (ret == CI_SUCCESS) {
         /* Dispose of trusted peers table. */
         FreeTrustedPeerTable(cm->tpTable, TP_TABLE_SIZE, cm->heap);
 
@@ -513,7 +513,7 @@ int wolfSSL_CertManagerUnload_trust_peers(WOLFSSL_CERT_MANAGER* cm)
 
     return ret;
 }
-#endif /* WOLFSSL_TRUST_PEER_CERT */
+#endif /* CI_TRUST_PEER_CERT */
 
 /* Load certificate/s from buffer with flags.
  *
@@ -521,56 +521,56 @@ int wolfSSL_CertManagerUnload_trust_peers(WOLFSSL_CERT_MANAGER* cm)
  * @param [in] buff       Buffer holding encoding of certificate.
  * @param [in] sz         Length in bytes of data in buffer.
  * @param [in] format     Format of encoding. Valid values:
- *                          WOLFSSL_FILETYPE_ASN1, WOLFSSL_FILETYPE_PEM.
+ *                          CI_FILETYPE_ASN1, CI_FILETYPE_PEM.
  * @param [in] userChain  Indicates buffer holds chain of certificates.
  * @param [in] flags      Flags to modify behaviour of loading. Valid flags:
- *                          WOLFSSL_LOAD_FLAG_IGNORE_ERR,
- *                          WOLFSSL_LOAD_FLAG_DATE_ERR_OKAY,
- *                          WOLFSSL_LOAD_FLAG_PEM_CA_ONLY,
- *                          WOLFSSL_LOAD_FLAG_IGNORE_BAD_PATH_ERR, and
- *                          WOLFSSL_LOAD_FLAG_IGNORE_ZEROFILE.
- * @return  WOLFSSL_SUCCESS on success.
- * @return  WOLFSSL_FATAL_ERROR when cm is NULL or failed create WOLFSSL_CTX.
+ *                          CI_LOAD_FLAG_IGNORE_ERR,
+ *                          CI_LOAD_FLAG_DATE_ERR_OKAY,
+ *                          CI_LOAD_FLAG_PEM_CA_ONLY,
+ *                          CI_LOAD_FLAG_IGNORE_BAD_PATH_ERR, and
+ *                          CI_LOAD_FLAG_IGNORE_ZEROFILE.
+ * @return  CI_SUCCESS on success.
+ * @return  CI_FATAL_ERROR when cm is NULL or failed create CI_CTX.
  * @return  Other values on loading failure.
  */
-int wolfSSL_CertManagerLoadCABuffer_ex(WOLFSSL_CERT_MANAGER* cm,
+int cI_CertManagerLoadCABuffer_ex(CI_CERT_MANAGER* cm,
     const unsigned char* buff, long sz, int format, int userChain, word32 flags)
 {
-    int ret = WOLFSSL_SUCCESS;
-    WOLFSSL_CTX* tmp = NULL;
+    int ret = CI_SUCCESS;
+    CI_CTX* tmp = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_CertManagerLoadCABuffer_ex");
+    CI_ENTER("cI_CertManagerLoadCABuffer_ex");
 
     /* Validate parameters. */
     if (cm == NULL) {
-        WOLFSSL_MSG("No CertManager error");
-        ret = WOLFSSL_FATAL_ERROR;
+        CI_MSG("No CertManager error");
+        ret = CI_FATAL_ERROR;
     }
-    /* Allocate a temporary WOLFSSL_CTX to load with. */
-    if ((ret == WOLFSSL_SUCCESS) && ((tmp =
-        wolfSSL_CTX_new_ex(cm_pick_method(cm->heap), cm->heap)) == NULL)) {
-        WOLFSSL_MSG("CTX new failed");
-        ret = WOLFSSL_FATAL_ERROR;
+    /* Allocate a temporary CI_CTX to load with. */
+    if ((ret == CI_SUCCESS) && ((tmp =
+        cI_CTX_new_ex(cm_pick_method(cm->heap), cm->heap)) == NULL)) {
+        CI_MSG("CTX new failed");
+        ret = CI_FATAL_ERROR;
     }
-    if (ret == WOLFSSL_SUCCESS) {
+    if (ret == CI_SUCCESS) {
         /* Some configurations like OPENSSL_COMPATIBLE_DEFAULTS may turn off
          * verification by default. Let's restore our desired defaults. */
-        wolfSSL_CTX_set_verify(tmp, WOLFSSL_VERIFY_DEFAULT, NULL);
+        cI_CTX_set_verify(tmp, CI_VERIFY_DEFAULT, NULL);
 
         /* Replace certificate manager with one to load certificate/s into. */
-        wolfSSL_CertManagerFree(tmp->cm);
+        cI_CertManagerFree(tmp->cm);
         tmp->cm = cm;
 
         /* Load certificate buffer. */
-        ret = wolfSSL_CTX_load_verify_buffer_ex(tmp, buff, sz, format,
+        ret = cI_CTX_load_verify_buffer_ex(tmp, buff, sz, format,
             userChain, flags);
 
-        /* Clear certificate manager in WOLFSSL_CTX so it won't be freed. */
+        /* Clear certificate manager in CI_CTX so it won't be freed. */
         tmp->cm = NULL;
     }
 
-    /* Dispose of temporary WOLFSSL_CTX. */
-    wolfSSL_CTX_free(tmp);
+    /* Dispose of temporary CI_CTX. */
+    cI_CTX_free(tmp);
     return ret;
 }
 
@@ -582,47 +582,47 @@ int wolfSSL_CertManagerLoadCABuffer_ex(WOLFSSL_CERT_MANAGER* cm,
  * @param [in] buff       Buffer holding encoding of certificate.
  * @param [in] sz         Length in bytes of data in buffer.
  * @param [in] format     Format of encoding. Valid values:
- *                          WOLFSSL_FILETYPE_ASN1, WOLFSSL_FILETYPE_PEM.
- * @return  WOLFSSL_SUCCESS on success.
- * @return  WOLFSSL_FATAL_ERROR when cm is NULL or failed create WOLFSSL_CTX.
+ *                          CI_FILETYPE_ASN1, CI_FILETYPE_PEM.
+ * @return  CI_SUCCESS on success.
+ * @return  CI_FATAL_ERROR when cm is NULL or failed create CI_CTX.
  * @return  Other values on loading failure.
  */
-int wolfSSL_CertManagerLoadCABuffer(WOLFSSL_CERT_MANAGER* cm,
+int cI_CertManagerLoadCABuffer(CI_CERT_MANAGER* cm,
     const unsigned char* buff, long sz, int format)
 {
-    return wolfSSL_CertManagerLoadCABuffer_ex(cm, buff, sz, format, 0,
-        WOLFSSL_LOAD_VERIFY_DEFAULT_FLAGS);
+    return cI_CertManagerLoadCABuffer_ex(cm, buff, sz, format, 0,
+        CI_LOAD_VERIFY_DEFAULT_FLAGS);
 }
 
-#ifndef NO_WOLFSSL_CM_VERIFY
+#ifndef NO_CI_CM_VERIFY
 /* Set the verification callback into certificate manager.
  *
  * @param [in] cm  Certificate manager.
  * @param [in] vc  Verification callback.
  */
-void wolfSSL_CertManagerSetVerify(WOLFSSL_CERT_MANAGER* cm, VerifyCallback vc)
+void cI_CertManagerSetVerify(CI_CERT_MANAGER* cm, VerifyCallback vc)
 {
-    WOLFSSL_ENTER("wolfSSL_CertManagerSetVerify");
+    CI_ENTER("cI_CertManagerSetVerify");
     if (cm != NULL) {
         cm->verifyCallback = vc;
     }
 }
-#endif /* NO_WOLFSSL_CM_VERIFY */
+#endif /* NO_CI_CM_VERIFY */
 
-#if defined(WOLFSSL_CUSTOM_OID) && defined(WOLFSSL_ASN_TEMPLATE) \
+#if defined(CI_CUSTOM_OID) && defined(CI_ASN_TEMPLATE) \
     && defined(HAVE_OID_DECODING)
-void wolfSSL_CertManagerSetUnknownExtCallback(WOLFSSL_CERT_MANAGER* cm,
+void cI_CertManagerSetUnknownExtCallback(CI_CERT_MANAGER* cm,
         wc_UnknownExtCallback cb)
 {
-    WOLFSSL_ENTER("wolfSSL_CertManagerSetUnknownExtCallback");
+    CI_ENTER("cI_CertManagerSetUnknownExtCallback");
     if (cm != NULL) {
         cm->unknownExtCallback = cb;
     }
 
 }
-#endif /* WOLFSSL_CUSTOM_OID && WOLFSSL_ASN_TEMPLATE && HAVE_OID_DECODING */
+#endif /* CI_CUSTOM_OID && CI_ASN_TEMPLATE && HAVE_OID_DECODING */
 
-#if !defined(NO_WOLFSSL_CLIENT) || !defined(WOLFSSL_NO_CLIENT_AUTH)
+#if !defined(NO_CI_CLIENT) || !defined(CI_NO_CLIENT_AUTH)
 /* Verify the certificate.
  *
  * Uses the verification callback if available.
@@ -631,30 +631,30 @@ void wolfSSL_CertManagerSetUnknownExtCallback(WOLFSSL_CERT_MANAGER* cm,
  * @param [in] buff      Buffer holding encoded certificate.
  * @param [in] sz        Size in bytes of data in buffer.
  * @param [in] format    Format of encoding. Valid values:
- *                         WOLFSSL_FILETYPE_ASN1, WOLFSSL_FILETYPE_PEM.
+ *                         CI_FILETYPE_ASN1, CI_FILETYPE_PEM.
  * @param [in] prev_err  Previous error. Passed to callback.
- * @return  WOLFSSL_SUCCESS on success.
+ * @return  CI_SUCCESS on success.
  * @return  MEMORY_E when dynamic memory allocation fails.
  * @return  NOT_COMPILED_IN when converting from PEM to DER is not a feature of
- *          the wolfSSL build.
+ *          the cI build.
  */
-int CM_VerifyBuffer_ex(WOLFSSL_CERT_MANAGER* cm, const unsigned char* buff,
+int CM_VerifyBuffer_ex(CI_CERT_MANAGER* cm, const unsigned char* buff,
     long sz, int format, int prev_err)
 {
     int ret = 0;
     int fatal = 0;
     DerBuffer* der = NULL;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     DecodedCert* cert = NULL;
 #else
     DecodedCert  cert[1];
 #endif
 
-    WOLFSSL_ENTER("CM_VerifyBuffer_ex");
+    CI_ENTER("CM_VerifyBuffer_ex");
 
     (void)prev_err;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     /* Allocate memory for decoded certificate. */
     cert = (DecodedCert*)XMALLOC(sizeof(DecodedCert), cm->heap,
          DYNAMIC_TYPE_DCERT);
@@ -668,8 +668,8 @@ int CM_VerifyBuffer_ex(WOLFSSL_CERT_MANAGER* cm, const unsigned char* buff,
         /* Reset fields of decoded certificate. */
         XMEMSET(cert, 0, sizeof(DecodedCert));
 
-        if (format == WOLFSSL_FILETYPE_PEM) {
-        #ifndef WOLFSSL_PEM_TO_DER
+        if (format == CI_FILETYPE_PEM) {
+        #ifndef CI_PEM_TO_DER
             ret = NOT_COMPILED_IN;
             fatal = 1;
         #else
@@ -690,7 +690,7 @@ int CM_VerifyBuffer_ex(WOLFSSL_CERT_MANAGER* cm, const unsigned char* buff,
         /* Create a decoded certificate with DER buffer. */
         InitDecodedCert(cert, buff, (word32)sz, cm->heap);
 
-#if defined(WOLFSSL_CUSTOM_OID) && defined(WOLFSSL_ASN_TEMPLATE) \
+#if defined(CI_CUSTOM_OID) && defined(CI_ASN_TEMPLATE) \
     && defined(HAVE_OID_DECODING)
         if (cm->unknownExtCallback != NULL)
             wc_SetUnknownExtCallback(cert, cm->unknownExtCallback);
@@ -710,17 +710,17 @@ int CM_VerifyBuffer_ex(WOLFSSL_CERT_MANAGER* cm, const unsigned char* buff,
 
     (void)fatal;
 
-#ifndef NO_WOLFSSL_CM_VERIFY
+#ifndef NO_CI_CM_VERIFY
     /* Use callback to perform verification too if available. */
     if ((!fatal) && cm->verifyCallback) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         ProcPeerCertArgs* args;
     #else
         ProcPeerCertArgs  args[1];
     #endif
         buffer certBuf;
 
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         /* Allocate memory for object to hold arguments for callback. */
         args = (ProcPeerCertArgs*)XMALLOC(sizeof(ProcPeerCertArgs), cm->heap,
             DYNAMIC_TYPE_TMP_BUFFER);
@@ -750,7 +750,7 @@ int CM_VerifyBuffer_ex(WOLFSSL_CERT_MANAGER* cm, const unsigned char* buff,
             /* Use callback to verify certificate. */
             ret = DoVerifyCallback(cm, NULL, ret, args);
         }
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         /* Dispose of allocated callback args. */
         XFREE(args, cm->heap, DYNAMIC_TYPE_TMP_BUFFER);
     #endif
@@ -760,12 +760,12 @@ int CM_VerifyBuffer_ex(WOLFSSL_CERT_MANAGER* cm, const unsigned char* buff,
     /* Dispose of allocated memory. */
     FreeDecodedCert(cert);
     FreeDer(&der);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(cert, cm->heap, DYNAMIC_TYPE_DCERT);
 #endif
 
     /* Convert the ret value to a return value. */
-    return (ret == 0) ? WOLFSSL_SUCCESS : ret;
+    return (ret == 0) ? CI_SUCCESS : ret;
 }
 
 /* Verify the certificate.
@@ -776,29 +776,29 @@ int CM_VerifyBuffer_ex(WOLFSSL_CERT_MANAGER* cm, const unsigned char* buff,
  * @param [in] buff      Buffer holding encoded certificate.
  * @param [in] sz        Size in bytes of data in buffer.
  * @param [in] format    Format of encoding. Valid values:
- *                         WOLFSSL_FILETYPE_ASN1, WOLFSSL_FILETYPE_PEM.
+ *                         CI_FILETYPE_ASN1, CI_FILETYPE_PEM.
  * @param [in] prev_err  Previous error. Passed to callback.
- * @return  WOLFSSL_SUCCESS on success.
+ * @return  CI_SUCCESS on success.
  * @return  BAD_FUNC_ARG when cm or buff is NULL or sz is negative or zero.
- * @return  WOLFSSL_BAD_FILETYPE when format is invalid.
+ * @return  CI_BAD_FILETYPE when format is invalid.
  * @return  MEMORY_E when dynamic memory allocation fails.
  * @return  NOT_COMPILED_IN when converting from PEM to DER is not a feature of
- *          the wolfSSL build.
+ *          the cI build.
  */
-int wolfSSL_CertManagerVerifyBuffer(WOLFSSL_CERT_MANAGER* cm,
+int cI_CertManagerVerifyBuffer(CI_CERT_MANAGER* cm,
     const unsigned char* buff, long sz, int format)
 {
     int ret;
 
-    WOLFSSL_ENTER("wolfSSL_CertManagerVerifyBuffer");
+    CI_ENTER("cI_CertManagerVerifyBuffer");
 
     /* Validate parameters. */
     if ((cm == NULL) || (buff == NULL) || (sz <= 0)) {
         ret = BAD_FUNC_ARG;
     }
-    else if ((format != WOLFSSL_FILETYPE_ASN1) &&
-             (format != WOLFSSL_FILETYPE_PEM)) {
-        ret = WOLFSSL_BAD_FILETYPE;
+    else if ((format != CI_FILETYPE_ASN1) &&
+             (format != CI_FILETYPE_PEM)) {
+        ret = CI_BAD_FILETYPE;
     }
     else {
         /* No previous error. */
@@ -807,93 +807,93 @@ int wolfSSL_CertManagerVerifyBuffer(WOLFSSL_CERT_MANAGER* cm,
 
     return ret;
 }
-#endif /* !NO_WOLFSSL_CLIENT || !WOLFSSL_NO_CLIENT_AUTH */
+#endif /* !NO_CI_CLIENT || !CI_NO_CLIENT_AUTH */
 
 #ifndef NO_FILESYSTEM
 
-#if !defined(NO_WOLFSSL_CLIENT) || !defined(WOLFSSL_NO_CLIENT_AUTH)
+#if !defined(NO_CI_CLIENT) || !defined(CI_NO_CLIENT_AUTH)
 /* Verify the certificate loaded from a file.
  *
  * Uses the verification callback if available.
  *
  * @param [in] cm        Certificate manager.
  * @param [in] format    Format of encoding. Valid values:
- *                         WOLFSSL_FILETYPE_ASN1, WOLFSSL_FILETYPE_PEM.
+ *                         CI_FILETYPE_ASN1, CI_FILETYPE_PEM.
  * @param [in] prev_err  Previous error. Passed to callback.
- * @return  WOLFSSL_SUCCESS on success.
+ * @return  CI_SUCCESS on success.
  * @return  BAD_FUNC_ARG when cm or buff is NULL or sz is negative.
- * @return  WOLFSSL_BAD_FILETYPE when format is invalid.
- * @return  WOLFSSL_BAD_FILE when reading the certificate file fails.
+ * @return  CI_BAD_FILETYPE when format is invalid.
+ * @return  CI_BAD_FILE when reading the certificate file fails.
  * @return  MEMORY_E when dynamic memory allocation fails.
  * @return  NOT_COMPILED_IN when converting from PEM to DER is not a feature of
- *          the wolfSSL build.
+ *          the cI build.
  */
-int wolfSSL_CertManagerVerify(WOLFSSL_CERT_MANAGER* cm, const char* fname,
+int cI_CertManagerVerify(CI_CERT_MANAGER* cm, const char* fname,
     int format)
 {
-    int    ret = WOLFSSL_SUCCESS;
-#ifndef WOLFSSL_SMALL_STACK
+    int    ret = CI_SUCCESS;
+#ifndef CI_SMALL_STACK
     byte   staticBuffer[FILE_BUFFER_SIZE];
 #endif
     byte*  buff = NULL;
     long   sz = 0;
     XFILE  file = XBADFILE;
 
-    WOLFSSL_ENTER("wolfSSL_CertManagerVerify");
+    CI_ENTER("cI_CertManagerVerify");
 
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
     buff = staticBuffer;
 #endif
 
     /* Validate parameters. cm and format validated in:
-     *   wolfSSL_CertManagerVerifyBuffer */
+     *   cI_CertManagerVerifyBuffer */
     if ((cm == NULL) || (fname == NULL)) {
         ret = BAD_FUNC_ARG;
     }
 
     /* Open the file containing a certificate. */
-    if ((ret == WOLFSSL_SUCCESS) &&
+    if ((ret == CI_SUCCESS) &&
             ((file = XFOPEN(fname, "rb")) == XBADFILE)) {
-        ret = WOLFSSL_BAD_FILE;
+        ret = CI_BAD_FILE;
     }
     /* Get the length of the file. */
-    if (ret == WOLFSSL_SUCCESS) {
-        ret = wolfssl_file_len(file, &sz);
+    if (ret == CI_SUCCESS) {
+        ret = ci_file_len(file, &sz);
         if (ret == 0) {
-            ret = WOLFSSL_SUCCESS;
+            ret = CI_SUCCESS;
         }
     }
     /* Allocate dynamic memory for file contents if no static buffer or too
      * small. */
-#ifndef WOLFSSL_SMALL_STACK
-    if ((ret == WOLFSSL_SUCCESS) && (sz > (long)sizeof(staticBuffer)))
+#ifndef CI_SMALL_STACK
+    if ((ret == CI_SUCCESS) && (sz > (long)sizeof(staticBuffer)))
 #else
 
-    if (ret == WOLFSSL_SUCCESS)
+    if (ret == CI_SUCCESS)
 #endif
     {
-        WOLFSSL_MSG("Getting dynamic buffer");
+        CI_MSG("Getting dynamic buffer");
         buff = (byte*)XMALLOC((size_t)sz, cm->heap, DYNAMIC_TYPE_FILE);
         if (buff == NULL) {
-            ret = WOLFSSL_BAD_FILE;
+            ret = CI_BAD_FILE;
         }
     }
     /* Read all the file into buffer. */
-    if ((ret == WOLFSSL_SUCCESS) && (XFREAD(buff, 1, (size_t)sz, file) !=
+    if ((ret == CI_SUCCESS) && (XFREAD(buff, 1, (size_t)sz, file) !=
             (size_t)sz)) {
-        ret = WOLFSSL_BAD_FILE;
+        ret = CI_BAD_FILE;
     }
     /* Close file if opened. */
     if (file != XBADFILE) {
         XFCLOSE(file);
     }
-    if (ret == WOLFSSL_SUCCESS) {
+    if (ret == CI_SUCCESS) {
         /* Verify the certificate read. */
-        ret = wolfSSL_CertManagerVerifyBuffer(cm, buff, sz, format);
+        ret = cI_CertManagerVerifyBuffer(cm, buff, sz, format);
     }
 
     /* Dispose of buffer if it was allocated. */
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
     if (buff != staticBuffer)
 #endif
     {
@@ -910,48 +910,48 @@ int wolfSSL_CertManagerVerify(WOLFSSL_CERT_MANAGER* cm, const char* fname,
  * @param [in] cm    Certificate manager.
  * @param [in] file  Name of CA file.
  * @param [in] path  Path to a directory containing certificates.
- * @return  WOLFSSL_SUCCESS on success.
- * @return  WOLFSSL_FATAL_ERROR when cm is NULL or unable to create WOLFSSL_CTX.
+ * @return  CI_SUCCESS on success.
+ * @return  CI_FATAL_ERROR when cm is NULL or unable to create CI_CTX.
  * @return  Otherwise failure.
  */
-int wolfSSL_CertManagerLoadCA(WOLFSSL_CERT_MANAGER* cm, const char* file,
+int cI_CertManagerLoadCA(CI_CERT_MANAGER* cm, const char* file,
                              const char* path)
 {
-    int ret = WOLFSSL_SUCCESS;
-    WOLFSSL_CTX* tmp = NULL;
+    int ret = CI_SUCCESS;
+    CI_CTX* tmp = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_CertManagerLoadCA");
+    CI_ENTER("cI_CertManagerLoadCA");
 
     /* Validate parameters. file and path validated in:
-     *   wolfSSL_CTX_load_verify_locations*/
+     *   cI_CTX_load_verify_locations*/
     if (cm == NULL) {
-        WOLFSSL_MSG("No CertManager error");
-        ret = WOLFSSL_FATAL_ERROR;
+        CI_MSG("No CertManager error");
+        ret = CI_FATAL_ERROR;
     }
-    /* Create temporary WOLFSSL_CTX. */
-    if ((ret == WOLFSSL_SUCCESS) && ((tmp =
-        wolfSSL_CTX_new_ex(cm_pick_method(cm->heap), cm->heap)) == NULL)) {
-        WOLFSSL_MSG("CTX new failed");
-        ret = WOLFSSL_FATAL_ERROR;
+    /* Create temporary CI_CTX. */
+    if ((ret == CI_SUCCESS) && ((tmp =
+        cI_CTX_new_ex(cm_pick_method(cm->heap), cm->heap)) == NULL)) {
+        CI_MSG("CTX new failed");
+        ret = CI_FATAL_ERROR;
     }
-    if (ret == WOLFSSL_SUCCESS) {
+    if (ret == CI_SUCCESS) {
         /* Some configurations like OPENSSL_COMPATIBLE_DEFAULTS may turn off
          * verification by default. Let's restore our desired defaults. */
-        wolfSSL_CTX_set_verify(tmp, WOLFSSL_VERIFY_DEFAULT, NULL);
+        cI_CTX_set_verify(tmp, CI_VERIFY_DEFAULT, NULL);
 
         /* Replace certificate manager with one to load certificate/s into. */
-        wolfSSL_CertManagerFree(tmp->cm);
+        cI_CertManagerFree(tmp->cm);
         tmp->cm = cm;
 
         /* Load certificate from file and path. */
-        ret = wolfSSL_CTX_load_verify_locations(tmp, file, path);
+        ret = cI_CTX_load_verify_locations(tmp, file, path);
 
-        /* Clear certificate manager in WOLFSSL_CTX so it won't be freed. */
+        /* Clear certificate manager in CI_CTX so it won't be freed. */
         tmp->cm = NULL;
     }
 
-    /* Dispose of temporary WOLFSSL_CTX. */
-    wolfSSL_CTX_free(tmp);
+    /* Dispose of temporary CI_CTX. */
+    cI_CTX_free(tmp);
     return ret;
 }
 
@@ -960,7 +960,7 @@ int wolfSSL_CertManagerLoadCA(WOLFSSL_CERT_MANAGER* cm, const char* file,
 #if defined(PERSIST_CERT_CACHE)
 
 /* Version of layout of cache of CA certificates. */
-#define WOLFSSL_CACHE_CERT_VERSION 1
+#define CI_CACHE_CERT_VERSION 1
 
 /* CA certificates cache information. */
 typedef struct {
@@ -979,7 +979,7 @@ typedef struct {
    1) CertCacheHeader
    2) caTable
 
-   update WOLFSSL_CERT_CACHE_VERSION if change layout for the following
+   update CI_CERT_CACHE_VERSION if change layout for the following
    PERSIST_CERT_CACHE functions
 */
 
@@ -1037,7 +1037,7 @@ static WC_INLINE int cm_get_cert_cache_row_memory(Signer* row)
  * @param [in] cm  Certificate manager.
  * @return  Number of bytes.
  */
-static WC_INLINE int cm_get_cert_cache_mem_size(WOLFSSL_CERT_MANAGER* cm)
+static WC_INLINE int cm_get_cert_cache_mem_size(CI_CERT_MANAGER* cm)
 {
     int sz;
     int i;
@@ -1061,7 +1061,7 @@ static WC_INLINE int cm_get_cert_cache_mem_size(WOLFSSL_CERT_MANAGER* cm)
  * @param [in] cm       Certificate manager.
  * @param [in] columns  Array of row counts.
  */
-static WC_INLINE void cm_set_cert_header_Columns(WOLFSSL_CERT_MANAGER* cm,
+static WC_INLINE void cm_set_cert_header_Columns(CI_CERT_MANAGER* cm,
     int* columns)
 {
     int     i;
@@ -1100,7 +1100,7 @@ static WC_INLINE void cm_set_cert_header_Columns(WOLFSSL_CERT_MANAGER* cm,
  * @return  MEMORY_E when dynamic memory allocation fails.
  * @return  Negative value on error.
  */
-static WC_INLINE int cm_restore_cert_row(WOLFSSL_CERT_MANAGER* cm,
+static WC_INLINE int cm_restore_cert_row(CI_CERT_MANAGER* cm,
     byte* current, int row, int listSz, const byte* end)
 {
     int ret = 0;
@@ -1108,7 +1108,7 @@ static WC_INLINE int cm_restore_cert_row(WOLFSSL_CERT_MANAGER* cm,
 
     /* Validate parameters. */
     if (listSz < 0) {
-        WOLFSSL_MSG("Row header corrupted, negative value");
+        CI_MSG("Row header corrupted, negative value");
         ret = PARSE_ERROR;
     }
 
@@ -1125,7 +1125,7 @@ static WC_INLINE int cm_restore_cert_row(WOLFSSL_CERT_MANAGER* cm,
 
         /* Check minimal size of bytes available. */
         if (start + minSz > end) {
-            WOLFSSL_MSG("Would overread restore buffer");
+            CI_MSG("Would overread restore buffer");
             ret = BUFFER_E;
         }
         /* Make a new signer. */
@@ -1145,7 +1145,7 @@ static WC_INLINE int cm_restore_cert_row(WOLFSSL_CERT_MANAGER* cm,
 
             /* Check bytes available for public key. */
             if (start + minSz + signer->pubKeySize > end) {
-                WOLFSSL_MSG("Would overread restore buffer");
+                CI_MSG("Would overread restore buffer");
                 ret = BUFFER_E;
             }
         }
@@ -1170,7 +1170,7 @@ static WC_INLINE int cm_restore_cert_row(WOLFSSL_CERT_MANAGER* cm,
 
             /* Check bytes available for certificate name. */
             if (start + minSz + signer->pubKeySize + signer->nameLen > end) {
-                WOLFSSL_MSG("Would overread restore buffer");
+                CI_MSG("Would overread restore buffer");
                 ret = BUFFER_E;
             }
         }
@@ -1230,7 +1230,7 @@ static WC_INLINE int cm_restore_cert_row(WOLFSSL_CERT_MANAGER* cm,
  * @param [in] row      Row number being stored.
  * @return  Number of bytes added.
  */
-static WC_INLINE int cm_store_cert_row(WOLFSSL_CERT_MANAGER* cm, byte* current,
+static WC_INLINE int cm_store_cert_row(CI_CERT_MANAGER* cm, byte* current,
     int row)
 {
     int     added  = 0;
@@ -1285,30 +1285,30 @@ static WC_INLINE int cm_store_cert_row(WOLFSSL_CERT_MANAGER* cm, byte* current,
  * @param [in] cm   Certificate manager.
  * @param [in] mem  Memory to persist into.
  * @param [in] sz   Size in bytes of memory.
- * @return  WOLFSSL_SUCCESS on success.
+ * @return  CI_SUCCESS on success.
  * @return  BUFFER_E when memory is too small.
  */
-static WC_INLINE int cm_do_mem_save_cert_cache(WOLFSSL_CERT_MANAGER* cm,
+static WC_INLINE int cm_do_mem_save_cert_cache(CI_CERT_MANAGER* cm,
     void* mem, int sz)
 {
-    int ret = WOLFSSL_SUCCESS;
+    int ret = CI_SUCCESS;
     int realSz;
     int i;
 
-    WOLFSSL_ENTER("cm_do_mem_save_cert_cache");
+    CI_ENTER("cm_do_mem_save_cert_cache");
 
     /* Calculate amount of memory required to store CA certificate table. */
     realSz = cm_get_cert_cache_mem_size(cm);
     if (realSz > sz) {
-        WOLFSSL_MSG("Mem output buffer too small");
+        CI_MSG("Mem output buffer too small");
         ret = BUFFER_E;
     }
-    if (ret == WOLFSSL_SUCCESS) {
+    if (ret == CI_SUCCESS) {
         byte*           current;
         CertCacheHeader hdr;
 
         /* Create header for storage. */
-        hdr.version  = WOLFSSL_CACHE_CERT_VERSION;
+        hdr.version  = CI_CACHE_CERT_VERSION;
         hdr.rows     = CA_TABLE_SIZE;
         cm_set_cert_header_Columns(cm, hdr.columns);
         hdr.signerSz = (int)sizeof(Signer);
@@ -1336,51 +1336,51 @@ static WC_INLINE int cm_do_mem_save_cert_cache(WOLFSSL_CERT_MANAGER* cm,
  *
  * @param [in] cm     Certificate manager.
  * @param [in] fname  File name to write to.
- * @return  WOLFSSL_SUCCESS on success.
- * @return  WOLFSSL_BAD_FILE when opening file fails.
+ * @return  CI_SUCCESS on success.
+ * @return  CI_BAD_FILE when opening file fails.
  * @return  BAD_MUTEX_E when locking fails.
  * @return  MEMORY_E when dynamic memory allocation fails.
  * @return  FWRITE_ERROR when writing to file fails.
  */
-int CM_SaveCertCache(WOLFSSL_CERT_MANAGER* cm, const char* fname)
+int CM_SaveCertCache(CI_CERT_MANAGER* cm, const char* fname)
 {
     XFILE file;
-    int   ret = WOLFSSL_SUCCESS;
+    int   ret = CI_SUCCESS;
 
-    WOLFSSL_ENTER("CM_SaveCertCache");
+    CI_ENTER("CM_SaveCertCache");
 
     /* Open file for writing. */
     file = XFOPEN(fname, "w+b");
     if (file == XBADFILE) {
-       WOLFSSL_MSG("Couldn't open cert cache save file");
-       ret = WOLFSSL_BAD_FILE;
+       CI_MSG("Couldn't open cert cache save file");
+       ret = CI_BAD_FILE;
     }
 
     /* Lock CA table. */
-    if ((ret == WOLFSSL_SUCCESS) && (wc_LockMutex(&cm->caLock) != 0)) {
-        WOLFSSL_MSG("wc_LockMutex on caLock failed");
+    if ((ret == CI_SUCCESS) && (wc_LockMutex(&cm->caLock) != 0)) {
+        CI_MSG("wc_LockMutex on caLock failed");
         ret = BAD_MUTEX_E;
     }
 
-    if (ret == WOLFSSL_SUCCESS) {
+    if (ret == CI_SUCCESS) {
         byte* mem;
         /* Calculate size of memory required to store CA table. */
         size_t memSz = (size_t)cm_get_cert_cache_mem_size(cm);
         /* Allocate memory to hold CA table. */
         mem = (byte*)XMALLOC(memSz, cm->heap, DYNAMIC_TYPE_TMP_BUFFER);
         if (mem == NULL) {
-            WOLFSSL_MSG("Alloc for tmp buffer failed");
+            CI_MSG("Alloc for tmp buffer failed");
             ret = MEMORY_E;
         }
-        if (ret == WOLFSSL_SUCCESS) {
+        if (ret == CI_SUCCESS) {
             /* Store CA table in memory. */
             ret = cm_do_mem_save_cert_cache(cm, mem, (int)memSz);
         }
-        if (ret == WOLFSSL_SUCCESS) {
+        if (ret == CI_SUCCESS) {
             /* Write memory to file. */
             int sz = (int)XFWRITE(mem, memSz, 1, file);
             if (sz != 1) {
-                WOLFSSL_MSG("Cert cache file write failed");
+                CI_MSG("Cert cache file write failed");
                 ret = FWRITE_ERROR;
             }
         }
@@ -1404,39 +1404,39 @@ int CM_SaveCertCache(WOLFSSL_CERT_MANAGER* cm, const char* fname)
  *
  * @param [in] cm     Certificate manager.
  * @param [in] fname  File name to write to.
- * @return  WOLFSSL_SUCCESS on success.
- * @return  WOLFSSL_BAD_FILE when opening or using file fails.
+ * @return  CI_SUCCESS on success.
+ * @return  CI_BAD_FILE when opening or using file fails.
  * @return  MEMORY_E when dynamic memory allocation fails.
  * @return  FREAD_ERROR when reading from file fails.
  */
-int CM_RestoreCertCache(WOLFSSL_CERT_MANAGER* cm, const char* fname)
+int CM_RestoreCertCache(CI_CERT_MANAGER* cm, const char* fname)
 {
     XFILE file;
-    int   ret = WOLFSSL_SUCCESS;
+    int   ret = CI_SUCCESS;
     int   memSz = 0;
     byte* mem = NULL;
 
-    WOLFSSL_ENTER("CM_RestoreCertCache");
+    CI_ENTER("CM_RestoreCertCache");
 
     /* Open file for reading. */
     file = XFOPEN(fname, "rb");
     if (file == XBADFILE) {
-       WOLFSSL_MSG("Couldn't open cert cache save file");
-       ret = WOLFSSL_BAD_FILE;
+       CI_MSG("Couldn't open cert cache save file");
+       ret = CI_BAD_FILE;
     }
 
-    if (ret == WOLFSSL_SUCCESS) {
+    if (ret == CI_SUCCESS) {
         /* Read file into allocated memory. */
-        ret = wolfssl_read_file(file, (char**)&mem, &memSz);
+        ret = ci_read_file(file, (char**)&mem, &memSz);
         if (ret == 0) {
-            ret = WOLFSSL_SUCCESS;
+            ret = CI_SUCCESS;
         }
     }
-    if (ret == WOLFSSL_SUCCESS) {
+    if (ret == CI_SUCCESS) {
         /* Create the CA certificate table from memory. */
         ret = CM_MemRestoreCertCache(cm, mem, memSz);
-        if (ret != WOLFSSL_SUCCESS) {
-            WOLFSSL_MSG("Mem restore cert cache failed");
+        if (ret != CI_SUCCESS) {
+            CI_MSG("Mem restore cert cache failed");
         }
     }
 
@@ -1460,25 +1460,25 @@ int CM_RestoreCertCache(WOLFSSL_CERT_MANAGER* cm, const char* fname)
  * @param [in]  mem   Memory to persist into.
  * @param [in]  sz    Size in bytes of memory.
  * @param [out] used  Number of bytes used when persisting cache.
- * @return  WOLFSSL_SUCCESS on success.
+ * @return  CI_SUCCESS on success.
  * @return  BAD_MUTEX_E when locking fails.
  * @return  BUFFER_E when memory is too small.
  */
-int CM_MemSaveCertCache(WOLFSSL_CERT_MANAGER* cm, void* mem, int sz, int* used)
+int CM_MemSaveCertCache(CI_CERT_MANAGER* cm, void* mem, int sz, int* used)
 {
-    int ret = WOLFSSL_SUCCESS;
+    int ret = CI_SUCCESS;
 
-    WOLFSSL_ENTER("CM_MemSaveCertCache");
+    CI_ENTER("CM_MemSaveCertCache");
 
     /* Lock CA table. */
     if (wc_LockMutex(&cm->caLock) != 0) {
-        WOLFSSL_MSG("wc_LockMutex on caLock failed");
+        CI_MSG("wc_LockMutex on caLock failed");
         ret = BAD_MUTEX_E;
     }
-    if (ret == WOLFSSL_SUCCESS) {
+    if (ret == CI_SUCCESS) {
         /* Save CA table into memory. */
         ret = cm_do_mem_save_cert_cache(cm, mem, sz);
-        if (ret == WOLFSSL_SUCCESS) {
+        if (ret == CI_SUCCESS) {
             /* Get the number of bytes used. */
             *used  = cm_get_cert_cache_mem_size(cm);
         }
@@ -1498,43 +1498,43 @@ int CM_MemSaveCertCache(WOLFSSL_CERT_MANAGER* cm, void* mem, int sz, int* used)
  * @param [in] cm   Certificate manager.
  * @param [in] mem  Buffer containing rows.
  * @param [in] sz   Size in bytes of data in buffer.
- * @return  WOLFSSL_SUCCESS on success.
+ * @return  CI_SUCCESS on success.
  * @return  BUFFER_E when buffer is too small.
  * @return  BAD_MUTEX_E when locking fails.
  * @return  MEMORY_E when dynamic memory allocation fails.
  */
-int CM_MemRestoreCertCache(WOLFSSL_CERT_MANAGER* cm, const void* mem, int sz)
+int CM_MemRestoreCertCache(CI_CERT_MANAGER* cm, const void* mem, int sz)
 {
-    int ret = WOLFSSL_SUCCESS;
+    int ret = CI_SUCCESS;
     int i;
     CertCacheHeader* hdr = (CertCacheHeader*)mem;
     byte*            current = (byte*)mem + sizeof(CertCacheHeader);
     byte*            end     = (byte*)mem + sz;  /* don't go over */
 
-    WOLFSSL_ENTER("CM_MemRestoreCertCache");
+    CI_ENTER("CM_MemRestoreCertCache");
 
     /* Check memory available is bigger than cache header. */
     if (current > end) {
-        WOLFSSL_MSG("Cert Cache Memory buffer too small");
+        CI_MSG("Cert Cache Memory buffer too small");
         ret = BUFFER_E;
     }
 
     /* Validate the cache header. */
-    if ((ret == WOLFSSL_SUCCESS) &&
-            ((hdr->version  != WOLFSSL_CACHE_CERT_VERSION) ||
+    if ((ret == CI_SUCCESS) &&
+            ((hdr->version  != CI_CACHE_CERT_VERSION) ||
              (hdr->rows     != CA_TABLE_SIZE) ||
              (hdr->signerSz != (int)sizeof(Signer)))) {
-        WOLFSSL_MSG("Cert Cache Memory header mismatch");
+        CI_MSG("Cert Cache Memory header mismatch");
         ret = CACHE_MATCH_ERROR;
     }
 
     /* Lock CA table. */
-    if ((ret == WOLFSSL_SUCCESS) && (wc_LockMutex(&cm->caLock) != 0)) {
-        WOLFSSL_MSG("wc_LockMutex on caLock failed");
+    if ((ret == CI_SUCCESS) && (wc_LockMutex(&cm->caLock) != 0)) {
+        CI_MSG("wc_LockMutex on caLock failed");
         ret = BAD_MUTEX_E;
     }
 
-    if (ret == WOLFSSL_SUCCESS) {
+    if (ret == CI_SUCCESS) {
         /* Dispose of current CA certificate table. */
         FreeSignerTable(cm->caTable, CA_TABLE_SIZE, cm->heap);
 
@@ -1545,7 +1545,7 @@ int CM_MemRestoreCertCache(WOLFSSL_CERT_MANAGER* cm, const void* mem, int sz)
                 end);
             /* Bail on error. */
             if (added < 0) {
-                WOLFSSL_MSG("cm_restore_cert_row error");
+                CI_MSG("cm_restore_cert_row error");
                 ret = added;
                 break;
             }
@@ -1569,15 +1569,15 @@ int CM_MemRestoreCertCache(WOLFSSL_CERT_MANAGER* cm, const void* mem, int sz)
  * @return  Number of bytes on success.
  * @return  BAD_MUTEX_E when locking fails.
  */
-int CM_GetCertCacheMemSize(WOLFSSL_CERT_MANAGER* cm)
+int CM_GetCertCacheMemSize(CI_CERT_MANAGER* cm)
 {
     int ret;
 
-    WOLFSSL_ENTER("CM_GetCertCacheMemSize");
+    CI_ENTER("CM_GetCertCacheMemSize");
 
     /* Lock CA table. */
     if (wc_LockMutex(&cm->caLock) != 0) {
-        WOLFSSL_MSG("wc_LockMutex on caLock failed");
+        CI_MSG("wc_LockMutex on caLock failed");
         ret = BAD_MUTEX_E;
     }
     else {
@@ -1601,18 +1601,18 @@ int CM_GetCertCacheMemSize(WOLFSSL_CERT_MANAGER* cm)
  *
  * @param [in] cm       Certificate manager.
  * @param [in] options  Options for using CRLs. Valid flags:
- *                        WOLFSSL_CRL_CHECKALL, WOLFSSL_CRL_CHECK.
- * @return  WOLFSSL_SUCCESS on success.
- * @return  WOLFSSL_FAILURE when initializing the CRL object fails.
+ *                        CI_CRL_CHECKALL, CI_CRL_CHECK.
+ * @return  CI_SUCCESS on success.
+ * @return  CI_FAILURE when initializing the CRL object fails.
  * @return  BAD_FUNC_ARG when cm is NULL.
  * @return  MEMORY_E when dynamic memory allocation fails.
  * @return  NOT_COMPILED_IN when the CRL feature is disabled.
  */
-int wolfSSL_CertManagerEnableCRL(WOLFSSL_CERT_MANAGER* cm, int options)
+int cI_CertManagerEnableCRL(CI_CERT_MANAGER* cm, int options)
 {
-    int ret = WOLFSSL_SUCCESS;
+    int ret = CI_SUCCESS;
 
-    WOLFSSL_ENTER("wolfSSL_CertManagerEnableCRL");
+    CI_ENTER("cI_CertManagerEnableCRL");
 
     (void)options;
 
@@ -1623,7 +1623,7 @@ int wolfSSL_CertManagerEnableCRL(WOLFSSL_CERT_MANAGER* cm, int options)
 
 #if defined(OPENSSL_COMPATIBLE_DEFAULTS)
     /* If disabling then don't worry about whether CRL feature is enabled. */
-    if ((ret == WOLFSSL_SUCCESS) && (options == 0)) {
+    if ((ret == CI_SUCCESS) && (options == 0)) {
         /* Disable leaf CRL check. */
         cm->crlEnabled = 0;
         /* Disable all CRL checks. */
@@ -1631,7 +1631,7 @@ int wolfSSL_CertManagerEnableCRL(WOLFSSL_CERT_MANAGER* cm, int options)
     }
     else
 #endif
-    if (ret == WOLFSSL_SUCCESS) {
+    if (ret == CI_SUCCESS) {
 #ifndef HAVE_CRL
         /* CRL feature not enabled. */
         ret = NOT_COMPILED_IN;
@@ -1639,39 +1639,39 @@ int wolfSSL_CertManagerEnableCRL(WOLFSSL_CERT_MANAGER* cm, int options)
         /* Create CRL object if not present. */
         if (cm->crl == NULL) {
             /* Allocate memory for CRL object. */
-            cm->crl = (WOLFSSL_CRL*)XMALLOC(sizeof(WOLFSSL_CRL), cm->heap,
+            cm->crl = (CI_CRL*)XMALLOC(sizeof(CI_CRL), cm->heap,
                                             DYNAMIC_TYPE_CRL);
             if (cm->crl == NULL) {
                 ret = MEMORY_E;
             }
-            if (ret == WOLFSSL_SUCCESS) {
+            if (ret == CI_SUCCESS) {
                 /* Reset fields of CRL object. */
-                XMEMSET(cm->crl, 0, sizeof(WOLFSSL_CRL));
+                XMEMSET(cm->crl, 0, sizeof(CI_CRL));
                 /* Initialize CRL object. */
                 if (InitCRL(cm->crl, cm) != 0) {
-                    WOLFSSL_MSG("Init CRL failed");
+                    CI_MSG("Init CRL failed");
                     /* Dispose of CRL object - indicating dynamically allocated.
                      */
                     FreeCRL(cm->crl, 1);
                     cm->crl = NULL;
-                    ret = WOLFSSL_FAILURE;
+                    ret = CI_FAILURE;
                 }
             }
         }
 
-        if (ret == WOLFSSL_SUCCESS) {
-        #if defined(HAVE_CRL_IO) && defined(USE_WOLFSSL_IO)
+        if (ret == CI_SUCCESS) {
+        #if defined(HAVE_CRL_IO) && defined(USE_CI_IO)
             /* Use built-in callback to lookup CRL from URL. */
             cm->crl->crlIOCb = EmbedCrlLookup;
         #endif
         #if defined(OPENSSL_COMPATIBLE_DEFAULTS)
-            if ((options & WOLFSSL_CRL_CHECKALL) ||
-                (options & WOLFSSL_CRL_CHECK))
+            if ((options & CI_CRL_CHECKALL) ||
+                (options & CI_CRL_CHECK))
         #endif
             {
                 /* Enable leaf CRL check. */
                 cm->crlEnabled = 1;
-                if (options & WOLFSSL_CRL_CHECKALL) {
+                if (options & CI_CRL_CHECKALL) {
                     /* Enable all CRL check. */
                     cm->crlCheckAll = 1;
                 }
@@ -1687,20 +1687,20 @@ int wolfSSL_CertManagerEnableCRL(WOLFSSL_CERT_MANAGER* cm, int options)
 /* Disables the CRL checks.
  *
  * @param [in] cm  Certificate manager.
- * @return  WOLFSSL_SUCCESS on success.
+ * @return  CI_SUCCESS on success.
  * @return  BAD_FUNC_ARG when cm is NULL.
  */
-int wolfSSL_CertManagerDisableCRL(WOLFSSL_CERT_MANAGER* cm)
+int cI_CertManagerDisableCRL(CI_CERT_MANAGER* cm)
 {
-    int ret = WOLFSSL_SUCCESS;
+    int ret = CI_SUCCESS;
 
-    WOLFSSL_ENTER("wolfSSL_CertManagerDisableCRL");
+    CI_ENTER("cI_CertManagerDisableCRL");
 
     /* Validate parameter. */
     if (cm == NULL) {
         ret = BAD_FUNC_ARG;
     }
-    if (ret == WOLFSSL_SUCCESS) {
+    if (ret == CI_SUCCESS) {
         /* Disable CRL checking. */
         cm->crlEnabled = 0;
         cm->crlCheckAll = 0;
@@ -1717,17 +1717,17 @@ int wolfSSL_CertManagerDisableCRL(WOLFSSL_CERT_MANAGER* cm)
  * @param [in] buff  Buffer holding CRL.
  * @param [in] sz    Size in bytes of CRL in buffer.
  * @param [in] type  Format of encoding. Valid values:
- *                     WOLFSSL_FILETYPE_ASN1, WOLFSSL_FILETYPE_PEM.
- * @return  WOLFSSL_SUCCESS on success.
+ *                     CI_FILETYPE_ASN1, CI_FILETYPE_PEM.
+ * @return  CI_SUCCESS on success.
  * @return  BAD_FUNC_ARG when cm or buff is NULL or sz is negative or zero.
- * @return  WOLFSSL_FATAL_ERROR when creating CRL object fails.
+ * @return  CI_FATAL_ERROR when creating CRL object fails.
  */
-int wolfSSL_CertManagerLoadCRLBuffer(WOLFSSL_CERT_MANAGER* cm,
+int cI_CertManagerLoadCRLBuffer(CI_CERT_MANAGER* cm,
     const unsigned char* buff, long sz, int type)
 {
-    int ret = WOLFSSL_SUCCESS;
+    int ret = CI_SUCCESS;
 
-    WOLFSSL_ENTER("wolfSSL_CertManagerLoadCRLBuffer");
+    CI_ENTER("cI_CertManagerLoadCRLBuffer");
 
     /* Validate parameters. */
     if ((cm == NULL) || (buff == NULL) || (sz <= 0)) {
@@ -1735,14 +1735,14 @@ int wolfSSL_CertManagerLoadCRLBuffer(WOLFSSL_CERT_MANAGER* cm,
     }
 
     /* Create a CRL object if not available and enable CRL checking. */
-    if ((ret == WOLFSSL_SUCCESS) && (cm->crl == NULL) &&
-            (wolfSSL_CertManagerEnableCRL(cm, WOLFSSL_CRL_CHECK) !=
-             WOLFSSL_SUCCESS)) {
-        WOLFSSL_MSG("Enable CRL failed");
-        ret = WOLFSSL_FATAL_ERROR;
+    if ((ret == CI_SUCCESS) && (cm->crl == NULL) &&
+            (cI_CertManagerEnableCRL(cm, CI_CRL_CHECK) !=
+             CI_SUCCESS)) {
+        CI_MSG("Enable CRL failed");
+        ret = CI_FATAL_ERROR;
     }
 
-    if (ret == WOLFSSL_SUCCESS) {
+    if (ret == CI_SUCCESS) {
         /* Load CRL into CRL object of the certificate manager. */
         ret = BufferLoadCRL(cm->crl, buff, sz, type, VERIFY);
     }
@@ -1753,21 +1753,21 @@ int wolfSSL_CertManagerLoadCRLBuffer(WOLFSSL_CERT_MANAGER* cm,
 /* Free the CRL object of the certificate manager.
  *
  * @param [in] cm  Certificate manager.
- * @return  WOLFSSL_SUCCESS on success.
+ * @return  CI_SUCCESS on success.
  * @return  BAD_FUNC_ARG when cm is NULL.
  */
-int wolfSSL_CertManagerFreeCRL(WOLFSSL_CERT_MANAGER* cm)
+int cI_CertManagerFreeCRL(CI_CERT_MANAGER* cm)
 {
-    int ret = WOLFSSL_SUCCESS;
+    int ret = CI_SUCCESS;
 
-    WOLFSSL_ENTER("wolfSSL_CertManagerFreeCRL");
+    CI_ENTER("cI_CertManagerFreeCRL");
 
     /* Validate parameter. */
     if (cm == NULL) {
         ret = BAD_FUNC_ARG;
     }
     /* Check whether CRL object exists. */
-    if ((ret == WOLFSSL_SUCCESS) && (cm->crl != NULL)) {
+    if ((ret == CI_SUCCESS) && (cm->crl != NULL)) {
         /* Dispose of CRL object - indicating dynamically allocated. */
         FreeCRL(cm->crl, 1);
         cm->crl = NULL;
@@ -1781,21 +1781,21 @@ int wolfSSL_CertManagerFreeCRL(WOLFSSL_CERT_MANAGER* cm)
  * @param [in] cm   Certificate manager.
  * @param [in] der  DER encode certificate.
  * @param [in] sz   Size in bytes of DER encode certificate.
- * @return  WOLFSSL_SUCCESS on success.
+ * @return  CI_SUCCESS on success.
  * @return  BAD_FUNC_ARG when cm or der is NULL or sz is negative or zero.
  * @return  MEMORY_E when dynamic memory allocation fails.
  */
-int wolfSSL_CertManagerCheckCRL(WOLFSSL_CERT_MANAGER* cm,
+int cI_CertManagerCheckCRL(CI_CERT_MANAGER* cm,
     const unsigned char* der, int sz)
 {
     int ret = 0;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     DecodedCert* cert = NULL;
 #else
     DecodedCert  cert[1];
 #endif
 
-    WOLFSSL_ENTER("wolfSSL_CertManagerCheckCRL");
+    CI_ENTER("cI_CertManagerCheckCRL");
 
     /* Validate parameters. */
     if ((cm == NULL) || (der == NULL) || (sz <= 0)) {
@@ -1804,7 +1804,7 @@ int wolfSSL_CertManagerCheckCRL(WOLFSSL_CERT_MANAGER* cm,
 
     /* Check if CRL checking enabled. */
     if ((ret == 0) && cm->crlEnabled) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         /* Allocate memory for decoded certificate. */
         cert = (DecodedCert*)XMALLOC(sizeof(DecodedCert), NULL,
             DYNAMIC_TYPE_DCERT);
@@ -1819,42 +1819,42 @@ int wolfSSL_CertManagerCheckCRL(WOLFSSL_CERT_MANAGER* cm,
             /* Parse certificate and perform CRL checks. */
             ret = ParseCertRelative(cert, CERT_TYPE, VERIFY_CRL, cm, NULL);
             if (ret != 0) {
-                WOLFSSL_MSG("ParseCert failed");
+                CI_MSG("ParseCert failed");
             }
             /* Do CRL checks with decoded certificate. */
             else if ((ret = CheckCertCRL(cm->crl, cert)) != 0) {
-                WOLFSSL_MSG("CheckCertCRL failed");
+                CI_MSG("CheckCertCRL failed");
             }
 
             /* Dispose of dynamically allocated memory. */
             FreeDecodedCert(cert);
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
             XFREE(cert, NULL, DYNAMIC_TYPE_DCERT);
         #endif
         }
     }
 
-    return (ret == 0) ? WOLFSSL_SUCCESS : ret;
+    return (ret == 0) ? CI_SUCCESS : ret;
 }
 
 /* Set the missing CRL callback.
  *
  * @param [in] cm  Certificate manager.
  * @param [in] cb  Missing CRL callback.
- * @return  WOLFSSL_SUCCESS on success.
+ * @return  CI_SUCCESS on success.
  * @return  BAD_FUNC_ARG when cm is NULL.
  */
-int wolfSSL_CertManagerSetCRL_Cb(WOLFSSL_CERT_MANAGER* cm, CbMissingCRL cb)
+int cI_CertManagerSetCRL_Cb(CI_CERT_MANAGER* cm, CbMissingCRL cb)
 {
-    int ret = WOLFSSL_SUCCESS;
+    int ret = CI_SUCCESS;
 
-    WOLFSSL_ENTER("wolfSSL_CertManagerSetCRL_Cb");
+    CI_ENTER("cI_CertManagerSetCRL_Cb");
 
     /* Validate parameters. */
     if (cm == NULL) {
         ret = BAD_FUNC_ARG;
     }
-    if (ret == WOLFSSL_SUCCESS) {
+    if (ret == CI_SUCCESS) {
         /* Store callback. */
         cm->cbMissingCRL = cb;
     }
@@ -1867,18 +1867,18 @@ int wolfSSL_CertManagerSetCRL_Cb(WOLFSSL_CERT_MANAGER* cm, CbMissingCRL cb)
  *
  * @param [in] cm  Certificate manager.
  * @param [in] cb  CRL I/O callback.
- * @return  WOLFSSL_SUCCESS on success.
+ * @return  CI_SUCCESS on success.
  * @return  BAD_FUNC_ARG when cm is NULL.
  */
-int wolfSSL_CertManagerSetCRL_IOCb(WOLFSSL_CERT_MANAGER* cm, CbCrlIO cb)
+int cI_CertManagerSetCRL_IOCb(CI_CERT_MANAGER* cm, CbCrlIO cb)
 {
-    int ret = WOLFSSL_SUCCESS;
+    int ret = CI_SUCCESS;
 
     /* Validate parameters. */
     if (cm == NULL) {
         ret = BAD_FUNC_ARG;
     }
-    if ((ret == WOLFSSL_SUCCESS) && (cm->crl != NULL)) {
+    if ((ret == CI_SUCCESS) && (cm->crl != NULL)) {
         /* Store callback. */
         cm->crl->crlIOCb = cb;
     }
@@ -1893,18 +1893,18 @@ int wolfSSL_CertManagerSetCRL_IOCb(WOLFSSL_CERT_MANAGER* cm, CbCrlIO cb)
  * @param [in] cm       Certificate manager.
  * @param [in] path     Path to a directory containing CRLs.
  * @param [in] type     Format of encoding. Valid values:
- *                        WOLFSSL_FILETYPE_ASN1, WOLFSSL_FILETYPE_PEM.
+ *                        CI_FILETYPE_ASN1, CI_FILETYPE_PEM.
  * @param [in] monitor  Whether to monitor path for changes to files.
- * @return  WOLFSSL_SUCCESS on success.
+ * @return  CI_SUCCESS on success.
  * @return  BAD_FUNC_ARG when cm or path is NULL.
- * @return  WOLFSSL_FATAL_ERROR when enabling CRLs fails.
+ * @return  CI_FATAL_ERROR when enabling CRLs fails.
  */
-int wolfSSL_CertManagerLoadCRL(WOLFSSL_CERT_MANAGER* cm, const char* path,
+int cI_CertManagerLoadCRL(CI_CERT_MANAGER* cm, const char* path,
     int type, int monitor)
 {
-    int ret = WOLFSSL_SUCCESS;
+    int ret = CI_SUCCESS;
 
-    WOLFSSL_ENTER("wolfSSL_CertManagerLoadCRL");
+    CI_ENTER("cI_CertManagerLoadCRL");
 
     /* Validate parameters. */
     if ((cm == NULL) || (path == NULL)) {
@@ -1912,14 +1912,14 @@ int wolfSSL_CertManagerLoadCRL(WOLFSSL_CERT_MANAGER* cm, const char* path,
     }
 
     /* Create a CRL object if not available. */
-    if ((ret == WOLFSSL_SUCCESS) && (cm->crl == NULL) &&
-            (wolfSSL_CertManagerEnableCRL(cm, WOLFSSL_CRL_CHECK) !=
-             WOLFSSL_SUCCESS)) {
-        WOLFSSL_MSG("Enable CRL failed");
-        ret = WOLFSSL_FATAL_ERROR;
+    if ((ret == CI_SUCCESS) && (cm->crl == NULL) &&
+            (cI_CertManagerEnableCRL(cm, CI_CRL_CHECK) !=
+             CI_SUCCESS)) {
+        CI_MSG("Enable CRL failed");
+        ret = CI_FATAL_ERROR;
     }
 
-    if (ret == WOLFSSL_SUCCESS) {
+    if (ret == CI_SUCCESS) {
         /* Load CRLs from path into CRL object of certificate manager. */
         ret = LoadCRL(cm->crl, path, type, monitor);
     }
@@ -1932,17 +1932,17 @@ int wolfSSL_CertManagerLoadCRL(WOLFSSL_CERT_MANAGER* cm, const char* path,
  * @param [in] cm    Certificate manager.
  * @param [in] file  Path to a directory containing CRLs.
  * @param [in] type  Format of encoding. Valid values:
- *                       WOLFSSL_FILETYPE_ASN1, WOLFSSL_FILETYPE_PEM.
- * @return  WOLFSSL_SUCCESS on success.
+ *                       CI_FILETYPE_ASN1, CI_FILETYPE_PEM.
+ * @return  CI_SUCCESS on success.
  * @return  BAD_FUNC_ARG when cm or file is NULL.
- * @return  WOLFSSL_FATAL_ERROR when enabling CRLs fails.
+ * @return  CI_FATAL_ERROR when enabling CRLs fails.
  */
-int wolfSSL_CertManagerLoadCRLFile(WOLFSSL_CERT_MANAGER* cm, const char* file,
+int cI_CertManagerLoadCRLFile(CI_CERT_MANAGER* cm, const char* file,
     int type)
 {
-    int ret = WOLFSSL_SUCCESS;
+    int ret = CI_SUCCESS;
 
-    WOLFSSL_ENTER("wolfSSL_CertManagerLoadCRLFile");
+    CI_ENTER("cI_CertManagerLoadCRLFile");
 
     /* Validate parameters. */
     if ((cm == NULL) || (file == NULL)) {
@@ -1950,14 +1950,14 @@ int wolfSSL_CertManagerLoadCRLFile(WOLFSSL_CERT_MANAGER* cm, const char* file,
     }
 
     /* Create a CRL object if not available. */
-    if ((ret == WOLFSSL_SUCCESS) && (cm->crl == NULL) &&
-            (wolfSSL_CertManagerEnableCRL(cm, WOLFSSL_CRL_CHECK) !=
-             WOLFSSL_SUCCESS)) {
-        WOLFSSL_MSG("Enable CRL failed");
-        ret = WOLFSSL_FATAL_ERROR;
+    if ((ret == CI_SUCCESS) && (cm->crl == NULL) &&
+            (cI_CertManagerEnableCRL(cm, CI_CRL_CHECK) !=
+             CI_SUCCESS)) {
+        CI_MSG("Enable CRL failed");
+        ret = CI_FATAL_ERROR;
     }
 
-    if (ret == WOLFSSL_SUCCESS) {
+    if (ret == CI_SUCCESS) {
         /* Load CRL file into CRL object of certificate manager. */
         ret = ProcessFile(NULL, file, type, CRL_TYPE, NULL, 0, cm->crl, VERIFY);
     }
@@ -1976,21 +1976,21 @@ int wolfSSL_CertManagerLoadCRLFile(WOLFSSL_CERT_MANAGER* cm, const char* file,
  *
  * @param [in] cm       Certificate manager.
  * @param [in] options  Options for using OCSP. Valid flags:
- *                        WOLFSSL_OCSP_URL_OVERRIDE, WOLFSSL_OCSP_NO_NONCE,
- *                        WOLFSSL_OCSP_CHECKALL.
- * @return  WOLFSSL_SUCCESS on success.
+ *                        CI_OCSP_URL_OVERRIDE, CI_OCSP_NO_NONCE,
+ *                        CI_OCSP_CHECKALL.
+ * @return  CI_SUCCESS on success.
  * @return  0 when initializing the OCSP object fails.
  * @return  BAD_FUNC_ARG when cm is NULL.
  * @return  MEMORY_E when dynamic memory allocation fails.
  * @return  NOT_COMPILED_IN when the OCSP feature is disabled.
  */
-int wolfSSL_CertManagerEnableOCSP(WOLFSSL_CERT_MANAGER* cm, int options)
+int cI_CertManagerEnableOCSP(CI_CERT_MANAGER* cm, int options)
 {
-    int ret = WOLFSSL_SUCCESS;
+    int ret = CI_SUCCESS;
 
     (void)options;
 
-    WOLFSSL_ENTER("wolfSSL_CertManagerEnableOCSP");
+    CI_ENTER("cI_CertManagerEnableOCSP");
 
     /* Validate parameters. */
     if (cm == NULL) {
@@ -1998,26 +1998,26 @@ int wolfSSL_CertManagerEnableOCSP(WOLFSSL_CERT_MANAGER* cm, int options)
     }
 
 #ifndef HAVE_OCSP
-    if (ret == WOLFSSL_SUCCESS) {
+    if (ret == CI_SUCCESS) {
         /* OCSP feature not enabled. */
         ret = NOT_COMPILED_IN;
     }
 #else
-    if (ret == WOLFSSL_SUCCESS) {
+    if (ret == CI_SUCCESS) {
         /* Check whether OCSP object is available. */
         if (cm->ocsp == NULL) {
             /* Allocate memory for OCSP object. */
-            cm->ocsp = (WOLFSSL_OCSP*)XMALLOC(sizeof(WOLFSSL_OCSP), cm->heap,
+            cm->ocsp = (CI_OCSP*)XMALLOC(sizeof(CI_OCSP), cm->heap,
                 DYNAMIC_TYPE_OCSP);
             if (cm->ocsp == NULL) {
                 ret = MEMORY_E;
             }
-            if (ret == WOLFSSL_SUCCESS) {
+            if (ret == CI_SUCCESS) {
                 /* Reset the fields of the OCSP object. */
-                XMEMSET(cm->ocsp, 0, sizeof(WOLFSSL_OCSP));
+                XMEMSET(cm->ocsp, 0, sizeof(CI_OCSP));
                 /* Initialize the OCSP object. */
                 if (InitOCSP(cm->ocsp, cm) != 0) {
-                    WOLFSSL_MSG("Init OCSP failed");
+                    CI_MSG("Init OCSP failed");
                     /* Dispose of OCSP object - indicating dynamically allocated.
                      */
                     FreeOCSP(cm->ocsp, 1);
@@ -2027,26 +2027,26 @@ int wolfSSL_CertManagerEnableOCSP(WOLFSSL_CERT_MANAGER* cm, int options)
             }
         }
     }
-    if (ret == WOLFSSL_SUCCESS) {
+    if (ret == CI_SUCCESS) {
         /* Enable OCSP checking. */
         cm->ocspEnabled = 1;
         /* Enable URL override if requested. */
-        if (options & WOLFSSL_OCSP_URL_OVERRIDE) {
+        if (options & CI_OCSP_URL_OVERRIDE) {
             cm->ocspUseOverrideURL = 1;
         }
         /* Set nonce option for creating OCSP requests. */
-        cm->ocspSendNonce = (options & WOLFSSL_OCSP_NO_NONCE) !=
-            WOLFSSL_OCSP_NO_NONCE;
+        cm->ocspSendNonce = (options & CI_OCSP_NO_NONCE) !=
+            CI_OCSP_NO_NONCE;
         /* Set all OCSP checks on if requested. */
-        if (options & WOLFSSL_OCSP_CHECKALL) {
+        if (options & CI_OCSP_CHECKALL) {
             cm->ocspCheckAll = 1;
         }
-    #ifndef WOLFSSL_USER_IO
+    #ifndef CI_USER_IO
         /* Set built-in OCSP lookup. */
         cm->ocspIOCb = EmbedOcspLookup;
         cm->ocspRespFreeCb = EmbedOcspRespFree;
         cm->ocspIOCtx = cm->heap;
-    #endif /* WOLFSSL_USER_IO */
+    #endif /* CI_USER_IO */
     }
 #endif /* HAVE_OCSP */
 
@@ -2056,20 +2056,20 @@ int wolfSSL_CertManagerEnableOCSP(WOLFSSL_CERT_MANAGER* cm, int options)
 /* Disables the OCSP checks.
  *
  * @param [in] cm  Certificate manager.
- * @return  WOLFSSL_SUCCESS on success.
+ * @return  CI_SUCCESS on success.
  * @return  BAD_FUNC_ARG when cm is NULL.
  */
-int wolfSSL_CertManagerDisableOCSP(WOLFSSL_CERT_MANAGER* cm)
+int cI_CertManagerDisableOCSP(CI_CERT_MANAGER* cm)
 {
-    int ret = WOLFSSL_SUCCESS;
+    int ret = CI_SUCCESS;
 
-    WOLFSSL_ENTER("wolfSSL_CertManagerDisableOCSP");
+    CI_ENTER("cI_CertManagerDisableOCSP");
 
     /* Validate parameter. */
     if (cm == NULL) {
         ret = BAD_FUNC_ARG;
     }
-    if (ret == WOLFSSL_SUCCESS) {
+    if (ret == CI_SUCCESS) {
         /* Disable use of OCSP with certificate validation. */
         cm->ocspEnabled = 0;
     }
@@ -2081,19 +2081,19 @@ int wolfSSL_CertManagerDisableOCSP(WOLFSSL_CERT_MANAGER* cm)
  *
  * @param [in] cm       Certificate manager.
  * @param [in] options  Options for using OCSP. Valid flags:
- *                        WOLFSSL_OCSP_URL_OVERRIDE, WOLFSSL_OCSP_NO_NONCE,
- *                        WOLFSSL_OCSP_CHECKALL.
- * @return  WOLFSSL_SUCCESS on success.
+ *                        CI_OCSP_URL_OVERRIDE, CI_OCSP_NO_NONCE,
+ *                        CI_OCSP_CHECKALL.
+ * @return  CI_SUCCESS on success.
  * @return  0 when initializing the OCSP stapling object fails.
  * @return  BAD_FUNC_ARG when cm is NULL.
  * @return  MEMORY_E when dynamic memory allocation fails.
  * @return  NOT_COMPILED_IN when the OCSP stapling feature is disabled.
  */
-int wolfSSL_CertManagerEnableOCSPStapling(WOLFSSL_CERT_MANAGER* cm)
+int cI_CertManagerEnableOCSPStapling(CI_CERT_MANAGER* cm)
 {
-    int ret = WOLFSSL_SUCCESS;
+    int ret = CI_SUCCESS;
 
-    WOLFSSL_ENTER("wolfSSL_CertManagerEnableOCSPStapling");
+    CI_ENTER("cI_CertManagerEnableOCSPStapling");
 
     /* Validate parameters. */
     if (cm == NULL) {
@@ -2102,27 +2102,27 @@ int wolfSSL_CertManagerEnableOCSPStapling(WOLFSSL_CERT_MANAGER* cm)
 
 #if !defined(HAVE_CERTIFICATE_STATUS_REQUEST) && \
     !defined(HAVE_CERTIFICATE_STATUS_REQUEST_V2)
-    if (ret == WOLFSSL_SUCCESS) {
+    if (ret == CI_SUCCESS) {
         /* OCSP stapling feature not enabled. */
         ret = NOT_COMPILED_IN;
     }
 #else
-#ifndef NO_WOLFSSL_SERVER
-    if (ret == WOLFSSL_SUCCESS) {
+#ifndef NO_CI_SERVER
+    if (ret == CI_SUCCESS) {
         /* Check whether OCSP object is available. */
         if (cm->ocsp_stapling == NULL) {
             /* Allocate memory for OCSP stapling object. */
-            cm->ocsp_stapling = (WOLFSSL_OCSP*)XMALLOC(sizeof(WOLFSSL_OCSP),
+            cm->ocsp_stapling = (CI_OCSP*)XMALLOC(sizeof(CI_OCSP),
                 cm->heap, DYNAMIC_TYPE_OCSP);
             if (cm->ocsp_stapling == NULL) {
                 ret = MEMORY_E;
             }
-            if (ret == WOLFSSL_SUCCESS) {
+            if (ret == CI_SUCCESS) {
                 /* Reset the fields of the OCSP object. */
-                XMEMSET(cm->ocsp_stapling, 0, sizeof(WOLFSSL_OCSP));
+                XMEMSET(cm->ocsp_stapling, 0, sizeof(CI_OCSP));
                 /* Initialize the OCSP stapling object. */
                 if (InitOCSP(cm->ocsp_stapling, cm) != 0) {
-                    WOLFSSL_MSG("Init OCSP failed");
+                    CI_MSG("Init OCSP failed");
                     /* Dispose of OCSP stapling object - indicating dynamically
                      * allocated. */
                     FreeOCSP(cm->ocsp_stapling, 1);
@@ -2132,16 +2132,16 @@ int wolfSSL_CertManagerEnableOCSPStapling(WOLFSSL_CERT_MANAGER* cm)
             }
         }
     }
-#ifndef WOLFSSL_USER_IO
-    if (ret == WOLFSSL_SUCCESS) {
+#ifndef CI_USER_IO
+    if (ret == CI_SUCCESS) {
         /* Set built-in OCSP lookup. */
         cm->ocspIOCb = EmbedOcspLookup;
         cm->ocspRespFreeCb = EmbedOcspRespFree;
         cm->ocspIOCtx = cm->heap;
     }
-#endif /* WOLFSSL_USER_IO */
-#endif /* NO_WOLFSSL_SERVER */
-    if (ret == WOLFSSL_SUCCESS) {
+#endif /* CI_USER_IO */
+#endif /* NO_CI_SERVER */
+    if (ret == CI_SUCCESS) {
         /* Enable OCSP stapling. */
         cm->ocspStaplingEnabled = 1;
     }
@@ -2154,20 +2154,20 @@ int wolfSSL_CertManagerEnableOCSPStapling(WOLFSSL_CERT_MANAGER* cm)
 /* Disables OCSP Stapling.
  *
  * @param [in] cm  Certificate manager.
- * @return  WOLFSSL_SUCCESS on success.
+ * @return  CI_SUCCESS on success.
  * @return  BAD_FUNC_ARG when cm is NULL.
  */
-int wolfSSL_CertManagerDisableOCSPStapling(WOLFSSL_CERT_MANAGER* cm)
+int cI_CertManagerDisableOCSPStapling(CI_CERT_MANAGER* cm)
 {
-    int ret = WOLFSSL_SUCCESS;
+    int ret = CI_SUCCESS;
 
-    WOLFSSL_ENTER("wolfSSL_CertManagerDisableOCSPStapling");
+    CI_ENTER("cI_CertManagerDisableOCSPStapling");
 
     /* Validate parameter. */
     if (cm == NULL) {
         ret = BAD_FUNC_ARG;
     }
-    if (ret == WOLFSSL_SUCCESS) {
+    if (ret == CI_SUCCESS) {
     #if defined(HAVE_CERTIFICATE_STATUS_REQUEST) || \
         defined(HAVE_CERTIFICATE_STATUS_REQUEST_V2)
         /* Disable use of OCSP Stapling. */
@@ -2184,23 +2184,23 @@ int wolfSSL_CertManagerDisableOCSPStapling(WOLFSSL_CERT_MANAGER* cm)
 /* Enable the must use OCSP Stapling option.
  *
  * @param [in] cm  Certificate manager.
- * @return  WOLFSSL_SUCCESS on success.
+ * @return  CI_SUCCESS on success.
  * @return  BAD_FUNC_ARG when cm is NULL.
  */
-int wolfSSL_CertManagerEnableOCSPMustStaple(WOLFSSL_CERT_MANAGER* cm)
+int cI_CertManagerEnableOCSPMustStaple(CI_CERT_MANAGER* cm)
 {
-    int ret = WOLFSSL_SUCCESS;
+    int ret = CI_SUCCESS;
 
-    WOLFSSL_ENTER("wolfSSL_CertManagerEnableOCSPMustStaple");
+    CI_ENTER("cI_CertManagerEnableOCSPMustStaple");
 
     /* Validate parameter. */
     if (cm == NULL) {
         ret = BAD_FUNC_ARG;
     }
-    if (ret == WOLFSSL_SUCCESS) {
+    if (ret == CI_SUCCESS) {
 #if defined(HAVE_CERTIFICATE_STATUS_REQUEST) || \
     defined(HAVE_CERTIFICATE_STATUS_REQUEST_V2)
-    #ifndef NO_WOLFSSL_CLIENT
+    #ifndef NO_CI_CLIENT
         /* Enable must use OCSP Stapling option. */
         cm->ocspMustStaple = 1;
     #endif
@@ -2216,24 +2216,24 @@ int wolfSSL_CertManagerEnableOCSPMustStaple(WOLFSSL_CERT_MANAGER* cm)
 /* Disable the must use OCSP Stapling option.
  *
  * @param [in] cm  Certificate manager.
- * @return  WOLFSSL_SUCCESS on success.
+ * @return  CI_SUCCESS on success.
  * @return  BAD_FUNC_ARG when cm is NULL.
  */
-int wolfSSL_CertManagerDisableOCSPMustStaple(WOLFSSL_CERT_MANAGER* cm)
+int cI_CertManagerDisableOCSPMustStaple(CI_CERT_MANAGER* cm)
 {
-    int ret = WOLFSSL_SUCCESS;
+    int ret = CI_SUCCESS;
 
-    WOLFSSL_ENTER("wolfSSL_CertManagerDisableOCSPMustStaple");
+    CI_ENTER("cI_CertManagerDisableOCSPMustStaple");
 
     /* Validate parameter. */
     if (cm == NULL) {
         ret = BAD_FUNC_ARG;
     }
 
-    if (ret == WOLFSSL_SUCCESS) {
+    if (ret == CI_SUCCESS) {
 #if defined(HAVE_CERTIFICATE_STATUS_REQUEST) || \
     defined(HAVE_CERTIFICATE_STATUS_REQUEST_V2)
-    #ifndef NO_WOLFSSL_CLIENT
+    #ifndef NO_CI_CLIENT
         /* Disable must use OCSP Stapling option. */
         cm->ocspMustStaple = 0;
     #endif
@@ -2252,21 +2252,21 @@ int wolfSSL_CertManagerDisableOCSPMustStaple(WOLFSSL_CERT_MANAGER* cm)
  * @param [in] cm   Certificate manager.
  * @param [in] der  DER encode certificate.
  * @param [in] sz   Size in bytes of DER encode certificate.
- * @return  WOLFSSL_SUCCESS on success.
+ * @return  CI_SUCCESS on success.
  * @return  BAD_FUNC_ARG when cm or der is NULL or sz is negative or 0.
  * @return  MEMORY_E when dynamic memory allocation fails.
  */
-int wolfSSL_CertManagerCheckOCSP(WOLFSSL_CERT_MANAGER* cm,
+int cI_CertManagerCheckOCSP(CI_CERT_MANAGER* cm,
     const unsigned char* der, int sz)
 {
     int ret = 0;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     DecodedCert* cert = NULL;
 #else
     DecodedCert  cert[1];
 #endif
 
-    WOLFSSL_ENTER("wolfSSL_CertManagerCheckOCSP");
+    CI_ENTER("cI_CertManagerCheckOCSP");
 
     /* Validate parameters. */
     if ((cm == NULL) || (der == NULL) || (sz <= 0)) {
@@ -2275,7 +2275,7 @@ int wolfSSL_CertManagerCheckOCSP(WOLFSSL_CERT_MANAGER* cm,
 
     /* Check if OCSP checking enabled. */
     if ((ret == 0) && cm->ocspEnabled) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         /* Allocate memory for decoded certificate. */
         cert = (DecodedCert*)XMALLOC(sizeof(DecodedCert), cm->heap,
             DYNAMIC_TYPE_DCERT);
@@ -2291,22 +2291,22 @@ int wolfSSL_CertManagerCheckOCSP(WOLFSSL_CERT_MANAGER* cm,
             /* Parse certificate and perform CRL checks. */
             ret = ParseCertRelative(cert, CERT_TYPE, VERIFY_OCSP, cm, NULL);
             if (ret != 0) {
-                WOLFSSL_MSG("ParseCert failed");
+                CI_MSG("ParseCert failed");
             }
             /* Do OCSP checks with decoded certificate. */
             else if ((ret = CheckCertOCSP(cm->ocsp, cert)) != 0) {
-                WOLFSSL_MSG("CheckCertOCSP failed");
+                CI_MSG("CheckCertOCSP failed");
             }
 
             /* Dispose of dynamically allocated memory. */
             FreeDecodedCert(cert);
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
             XFREE(cert, cm->heap, DYNAMIC_TYPE_DCERT);
         #endif
         }
     }
 
-    return (ret == 0) ? WOLFSSL_SUCCESS : ret;
+    return (ret == 0) ? CI_SUCCESS : ret;
 }
 
 /* Check OCSP response.
@@ -2318,16 +2318,16 @@ int wolfSSL_CertManagerCheckOCSP(WOLFSSL_CERT_MANAGER* cm,
  * @param [in] status          Place to store certificate status.
  * @param [in] entry           Place to store OCSP entry.
  * @param [in] ocspRequest     OCSP request to match with response.
- * @return  WOLFSSL_SUCCESS on success.
+ * @return  CI_SUCCESS on success.
  * @return  BAD_FUNC_ARG when cm or response is NULL.
  */
-int wolfSSL_CertManagerCheckOCSPResponse(WOLFSSL_CERT_MANAGER *cm,
+int cI_CertManagerCheckOCSPResponse(CI_CERT_MANAGER *cm,
     byte *response, int responseSz, buffer *responseBuffer,
     CertStatus *status, OcspEntry *entry, OcspRequest *ocspRequest)
 {
     int ret = 0;
 
-    WOLFSSL_ENTER("wolfSSL_CertManagerCheckOCSPResponse");
+    CI_ENTER("cI_CertManagerCheckOCSPResponse");
 
     /* Validate parameters. */
     if ((cm == NULL) || (response == NULL)) {
@@ -2339,30 +2339,30 @@ int wolfSSL_CertManagerCheckOCSPResponse(WOLFSSL_CERT_MANAGER *cm,
             status, entry, ocspRequest, NULL);
     }
 
-    return (ret == 0) ? WOLFSSL_SUCCESS : ret;
+    return (ret == 0) ? CI_SUCCESS : ret;
 }
 
 /* Set the OCSP override URL.
  *
  * @param [in] cm   Certificate manager.
  * @param [in] url  URL to get an OCSP response from.
- * @return  WOLFSSL_SUCCESS on success.
+ * @return  CI_SUCCESS on success.
  * @return  BAD_FUNC_ARG when cm is NULL.
  * @return  MEMORY_E when dynamic memory allocation fails.
  */
-int wolfSSL_CertManagerSetOCSPOverrideURL(WOLFSSL_CERT_MANAGER* cm,
+int cI_CertManagerSetOCSPOverrideURL(CI_CERT_MANAGER* cm,
     const char* url)
 {
-    int ret = WOLFSSL_SUCCESS;
+    int ret = CI_SUCCESS;
 
-    WOLFSSL_ENTER("wolfSSL_CertManagerSetOCSPOverrideURL");
+    CI_ENTER("cI_CertManagerSetOCSPOverrideURL");
 
     /* Validate parameters. */
     if (cm == NULL) {
         ret = BAD_FUNC_ARG;
     }
 
-    if (ret == WOLFSSL_SUCCESS) {
+    if (ret == CI_SUCCESS) {
         /* Dispose of old URL. */
         XFREE(cm->ocspOverrideURL, cm->heap, DYNAMIC_TYPE_URL);
         if (url != NULL) {
@@ -2374,7 +2374,7 @@ int wolfSSL_CertManagerSetOCSPOverrideURL(WOLFSSL_CERT_MANAGER* cm,
             if (cm->ocspOverrideURL == NULL) {
                 ret = MEMORY_E;
             }
-            if (ret == WOLFSSL_SUCCESS) {
+            if (ret == CI_SUCCESS) {
                 /* Copy URL into certificate manager. */
                 XMEMCPY(cm->ocspOverrideURL, url, (size_t)urlSz);
             }
@@ -2394,21 +2394,21 @@ int wolfSSL_CertManagerSetOCSPOverrideURL(WOLFSSL_CERT_MANAGER* cm,
  * @param [in] ioCb        OCSP callback.
  * @param [in] respFreeCb  Callback to free OCSP response buffer.
  * @param [in] ioCbCtx     Context data to pass to OCSP callbacks.
- * @return  WOLFSSL_SUCCESS on success.
+ * @return  CI_SUCCESS on success.
  * @return  BAD_FUNC_ARG when cm is NULL.
  */
-int wolfSSL_CertManagerSetOCSP_Cb(WOLFSSL_CERT_MANAGER* cm, CbOCSPIO ioCb,
+int cI_CertManagerSetOCSP_Cb(CI_CERT_MANAGER* cm, CbOCSPIO ioCb,
     CbOCSPRespFree respFreeCb, void* ioCbCtx)
 {
-    int ret = WOLFSSL_SUCCESS;
+    int ret = CI_SUCCESS;
 
-    WOLFSSL_ENTER("wolfSSL_CertManagerSetOCSP_Cb");
+    CI_ENTER("cI_CertManagerSetOCSP_Cb");
 
     /* Validate parameters. */
     if (cm == NULL) {
         ret = BAD_FUNC_ARG;
     }
-    if (ret == WOLFSSL_SUCCESS) {
+    if (ret == CI_SUCCESS) {
         /* Set callbacks and data into certificate manager. */
         cm->ocspIOCb = ioCb;
         cm->ocspRespFreeCb = respFreeCb;
@@ -2422,4 +2422,4 @@ int wolfSSL_CertManagerSetOCSP_Cb(WOLFSSL_CERT_MANAGER* cm, CbOCSPIO ioCb,
 
 #endif /* NO_CERTS */
 
-#endif /* !WOLFSSL_SSL_CERTMAN_INCLUDED */
+#endif /* !CI_SSL_CERTMAN_INCLUDED */

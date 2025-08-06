@@ -1,15 +1,15 @@
 /* kcapi_rsa.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,16 +24,16 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_KCAPI_RSA) && !defined(NO_RSA)
+#if defined(CI_KCAPI_RSA) && !defined(NO_RSA)
 
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/port/kcapi/wc_kcapi.h>
-#include <wolfssl/wolfcrypt/port/kcapi/kcapi_rsa.h>
-#include <wolfssl/wolfcrypt/rsa.h>
-#include <wolfssl/wolfcrypt/asn.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/port/kcapi/wc_kcapi.h>
+#include <ci/wolfcrypt/port/kcapi/kcapi_rsa.h>
+#include <ci/wolfcrypt/rsa.h>
+#include <ci/wolfcrypt/asn.h>
 
 static const char WC_NAME_RSA[] = "rsa";
 
@@ -45,7 +45,7 @@ void KcapiRsa_Free(RsaKey* key)
     }
 }
 
-#if !defined(WOLFSSL_RSA_PUBLIC_ONLY) && !defined(WOLFSSL_RSA_VERIFY_ONLY)
+#if !defined(CI_RSA_PUBLIC_ONLY) && !defined(CI_RSA_VERIFY_ONLY)
 static int KcapiRsa_SetPrivKey(RsaKey* key)
 {
     int ret = 0;
@@ -65,14 +65,14 @@ static int KcapiRsa_SetPrivKey(RsaKey* key)
     if (ret == 0) {
         len = ret = wc_RsaKeyToDer(key, priv, len);
         if (ret < 0) {
-            WOLFSSL_MSG("KcapiRsa_SetPrivKey: to DER failed");
+            CI_MSG("KcapiRsa_SetPrivKey: to DER failed");
         }
     }
 
     if (ret >= 0) {
         ret = kcapi_akcipher_setkey(key->handle, priv, len);
         if (ret != 0) {
-            WOLFSSL_MSG("KcapiRsa_SetPrivKey: Failed to set");
+            CI_MSG("KcapiRsa_SetPrivKey: Failed to set");
         }
     }
 
@@ -90,7 +90,7 @@ int KcapiRsa_Decrypt(RsaKey* key, const byte* in, word32 inLen, byte* out,
     if (key->handle == NULL) {
         ret = kcapi_akcipher_init(&key->handle, WC_NAME_RSA, 0);
         if (ret != 0) {
-            WOLFSSL_MSG("KcapiRsa_Decrypt: Failed initialization");
+            CI_MSG("KcapiRsa_Decrypt: Failed initialization");
         }
         else {
             ret = KcapiRsa_SetPrivKey(key);
@@ -107,7 +107,7 @@ int KcapiRsa_Decrypt(RsaKey* key, const byte* in, word32 inLen, byte* out,
 
     return ret;
 }
-#endif /* !WOLFSSL_RSA_PUBLIC_ONLY && !WOLFSSL_RSA_VERIFY_ONLY */
+#endif /* !CI_RSA_PUBLIC_ONLY && !CI_RSA_VERIFY_ONLY */
 
 static int KcapiRsa_SetPubKey(RsaKey* key)
 {
@@ -163,7 +163,7 @@ static int KcapiRsa_SetPubKey(RsaKey* key)
 
         ret = kcapi_akcipher_setpubkey(key->handle, pub + idx, len - idx);
         if (ret != 0) {
-            WOLFSSL_MSG("KcapiRsa_SetPubKey: Failed to set");
+            CI_MSG("KcapiRsa_SetPubKey: Failed to set");
         }
     }
 
@@ -181,7 +181,7 @@ int KcapiRsa_Encrypt(RsaKey* key, const byte* in, word32 inLen, byte* out,
     if (key->handle == NULL) {
         ret = kcapi_akcipher_init(&key->handle, WC_NAME_RSA, 0);
         if (ret != 0) {
-            WOLFSSL_MSG("KcapiRsa_Encrypt: Failed initialization");
+            CI_MSG("KcapiRsa_Encrypt: Failed initialization");
         }
         else {
             ret = KcapiRsa_SetPubKey(key);
@@ -199,4 +199,4 @@ int KcapiRsa_Encrypt(RsaKey* key, const byte* in, word32 inLen, byte* out,
     return ret;
 }
 
-#endif /* WOLFSSL_KCAPI_RSA && !NO_RSA */
+#endif /* CI_KCAPI_RSA && !NO_RSA */

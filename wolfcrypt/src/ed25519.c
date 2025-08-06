@@ -1,15 +1,15 @@
 /* ed25519.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,7 +24,7 @@
 
 
 /* Possible Ed25519 enable options:
- *   WOLFSSL_EDDSA_CHECK_PRIV_ON_SIGN                               Default: OFF
+ *   CI_EDDSA_CHECK_PRIV_ON_SIGN                               Default: OFF
  *     Check that the private key didn't change during the signing operations.
  */
 
@@ -33,7 +33,7 @@
 #endif
 
 /* in case user set HAVE_ED25519 there */
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #ifdef HAVE_ED25519
 #if FIPS_VERSION3_GE(6,0,0)
@@ -46,14 +46,14 @@
        #endif
 #endif
 
-#include <wolfssl/wolfcrypt/ed25519.h>
-#include <wolfssl/wolfcrypt/ge_operations.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/hash.h>
+#include <ci/wolfcrypt/ed25519.h>
+#include <ci/wolfcrypt/ge_operations.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/hash.h>
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
@@ -67,14 +67,14 @@
 #endif
 
 #ifdef FREESCALE_LTC_ECC
-    #include <wolfssl/wolfcrypt/port/nxp/ksdk_port.h>
+    #include <ci/wolfcrypt/port/nxp/ksdk_port.h>
 #endif
-#ifdef WOLFSSL_SE050
-    #include <wolfssl/wolfcrypt/port/nxp/se050_port.h>
+#ifdef CI_SE050
+    #include <ci/wolfcrypt/port/nxp/se050_port.h>
 #endif
 
 #ifdef WOLF_CRYPTO_CB
-    #include <wolfssl/wolfcrypt/cryptocb.h>
+    #include <ci/wolfcrypt/cryptocb.h>
 #endif
 
 #if defined(HAVE_ED25519_SIGN) || defined(HAVE_ED25519_VERIFY)
@@ -94,7 +94,7 @@ static int ed25519_hash_init(ed25519_key* key, wc_Sha512 *sha)
 {
     int ret;
 
-#ifndef WOLFSSL_ED25519_PERSISTENT_SHA
+#ifndef CI_ED25519_PERSISTENT_SHA
     /* when not using persistent SHA, we'll zero the sha param */
     XMEMSET(sha, 0, sizeof(wc_Sha512));
 #endif
@@ -108,7 +108,7 @@ static int ed25519_hash_init(ed25519_key* key, wc_Sha512 *sha)
 #endif
         );
 
-#ifdef WOLFSSL_ED25519_PERSISTENT_SHA
+#ifdef CI_ED25519_PERSISTENT_SHA
     if (ret == 0)
         key->sha_clean_flag = 1;
 #endif
@@ -116,7 +116,7 @@ static int ed25519_hash_init(ed25519_key* key, wc_Sha512 *sha)
     return ret;
 }
 
-#ifdef WOLFSSL_ED25519_PERSISTENT_SHA
+#ifdef CI_ED25519_PERSISTENT_SHA
 static int ed25519_hash_reset(ed25519_key* key)
 {
     int ret;
@@ -136,12 +136,12 @@ static int ed25519_hash_reset(ed25519_key* key)
     }
     return ret;
 }
-#endif /* WOLFSSL_ED25519_PERSISTENT_SHA */
+#endif /* CI_ED25519_PERSISTENT_SHA */
 
 static int ed25519_hash_update(ed25519_key* key, wc_Sha512 *sha,
                                const byte* data, word32 len)
 {
-#ifdef WOLFSSL_ED25519_PERSISTENT_SHA
+#ifdef CI_ED25519_PERSISTENT_SHA
     if (key->sha_clean_flag)
         key->sha_clean_flag = 0;
 #else
@@ -153,7 +153,7 @@ static int ed25519_hash_update(ed25519_key* key, wc_Sha512 *sha,
 static int ed25519_hash_final(ed25519_key* key, wc_Sha512 *sha, byte* hash)
 {
     int ret = wc_Sha512Final(sha, hash);
-#ifdef WOLFSSL_ED25519_PERSISTENT_SHA
+#ifdef CI_ED25519_PERSISTENT_SHA
     if (ret == 0)
         key->sha_clean_flag = 1;
 #else
@@ -165,7 +165,7 @@ static int ed25519_hash_final(ed25519_key* key, wc_Sha512 *sha, byte* hash)
 static void ed25519_hash_free(ed25519_key* key, wc_Sha512 *sha)
 {
     wc_Sha512Free(sha);
-#ifdef WOLFSSL_ED25519_PERSISTENT_SHA
+#ifdef CI_ED25519_PERSISTENT_SHA
     key->sha_clean_flag = 0;
 #else
     (void)key;
@@ -177,7 +177,7 @@ static int ed25519_hash(ed25519_key* key, const byte* in, word32 inLen,
     byte* hash)
 {
     int ret;
-#ifndef WOLFSSL_ED25519_PERSISTENT_SHA
+#ifndef CI_ED25519_PERSISTENT_SHA
     wc_Sha512 sha[1];
 #else
     wc_Sha512 *sha;
@@ -187,7 +187,7 @@ static int ed25519_hash(ed25519_key* key, const byte* in, word32 inLen,
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_ED25519_PERSISTENT_SHA
+#ifdef CI_ED25519_PERSISTENT_SHA
     sha = &key->sha;
     ret = ed25519_hash_reset(key);
 #else
@@ -200,7 +200,7 @@ static int ed25519_hash(ed25519_key* key, const byte* in, word32 inLen,
     if (ret == 0)
         ret = ed25519_hash_final(key, sha, hash);
 
-#ifndef WOLFSSL_ED25519_PERSISTENT_SHA
+#ifndef CI_ED25519_PERSISTENT_SHA
     ed25519_hash_free(key, sha);
 #endif
 
@@ -371,7 +371,7 @@ int wc_ed25519_sign_msg_ex(const byte* in, word32 inLen, byte* out,
                             const byte* context, byte contextLen)
 {
     int    ret;
-#ifdef WOLFSSL_SE050
+#ifdef CI_SE050
     (void)context;
     (void)contextLen;
     (void)type;
@@ -386,7 +386,7 @@ int wc_ed25519_sign_msg_ex(const byte* in, word32 inLen, byte* out,
     ALIGN16 byte nonce[WC_SHA512_DIGEST_SIZE];
     ALIGN16 byte hram[WC_SHA512_DIGEST_SIZE];
     ALIGN16 byte az[ED25519_PRV_KEY_SIZE];
-#ifdef WOLFSSL_EDDSA_CHECK_PRIV_ON_SIGN
+#ifdef CI_EDDSA_CHECK_PRIV_ON_SIGN
     byte orig_k[ED25519_KEY_SIZE];
 #endif
 
@@ -416,7 +416,7 @@ int wc_ed25519_sign_msg_ex(const byte* in, word32 inLen, byte* out,
     }
     *outLen = ED25519_SIG_SIZE;
 
-#ifdef WOLFSSL_EDDSA_CHECK_PRIV_ON_SIGN
+#ifdef CI_EDDSA_CHECK_PRIV_ON_SIGN
     XMEMCPY(orig_k, key->k, ED25519_KEY_SIZE);
 #endif
 
@@ -432,7 +432,7 @@ int wc_ed25519_sign_msg_ex(const byte* in, word32 inLen, byte* out,
     az[31] |= 64;
 
     {
-#ifdef WOLFSSL_ED25519_PERSISTENT_SHA
+#ifdef CI_ED25519_PERSISTENT_SHA
         wc_Sha512 *sha = &key->sha;
 #else
         wc_Sha512 sha[1];
@@ -459,7 +459,7 @@ int wc_ed25519_sign_msg_ex(const byte* in, word32 inLen, byte* out,
             ret = ed25519_hash_update(key, sha, in, inLen);
         if (ret == 0)
             ret = ed25519_hash_final(key, sha, nonce);
-#ifndef WOLFSSL_ED25519_PERSISTENT_SHA
+#ifndef CI_ED25519_PERSISTENT_SHA
         ed25519_hash_free(key, sha);
 #endif
     }
@@ -486,7 +486,7 @@ int wc_ed25519_sign_msg_ex(const byte* in, word32 inLen, byte* out,
     /* step 3: hash R + public key + message getting H(R,A,M) then
        creating S = (r + H(R,A,M)a) mod l */
     {
-#ifdef WOLFSSL_ED25519_PERSISTENT_SHA
+#ifdef CI_ED25519_PERSISTENT_SHA
         wc_Sha512 *sha = &key->sha;
 #else
         wc_Sha512 sha[1];
@@ -514,7 +514,7 @@ int wc_ed25519_sign_msg_ex(const byte* in, word32 inLen, byte* out,
             ret = ed25519_hash_update(key, sha, in, inLen);
         if (ret == 0)
             ret = ed25519_hash_final(key, sha, hram);
-#ifndef WOLFSSL_ED25519_PERSISTENT_SHA
+#ifndef CI_ED25519_PERSISTENT_SHA
         ed25519_hash_free(key, sha);
 #endif
     }
@@ -529,9 +529,9 @@ int wc_ed25519_sign_msg_ex(const byte* in, word32 inLen, byte* out,
     sc_reduce(hram);
     sc_muladd(out + (ED25519_SIG_SIZE/2), hram, az, nonce);
 #endif
-#endif /* WOLFSSL_SE050 */
+#endif /* CI_SE050 */
 
-#ifdef WOLFSSL_EDDSA_CHECK_PRIV_ON_SIGN
+#ifdef CI_EDDSA_CHECK_PRIV_ON_SIGN
     {
         int  i;
         byte c = 0;
@@ -627,7 +627,7 @@ int wc_ed25519ph_sign_msg(const byte* in, word32 inLen, byte* out,
 #endif /* HAVE_ED25519_SIGN */
 
 #ifdef HAVE_ED25519_VERIFY
-#ifndef WOLFSSL_SE050
+#ifndef CI_SE050
 /*
    sig        is array of bytes containing the signature
    sigLen     is the length of sig byte array
@@ -656,7 +656,7 @@ static int ed25519_verify_msg_init_with_sha(const byte* sig, word32 sigLen,
 
     /* find H(R,A,M) and store it as h */
 
-#ifdef WOLFSSL_ED25519_PERSISTENT_SHA
+#ifdef CI_ED25519_PERSISTENT_SHA
     ret = ed25519_hash_reset(key);
     if (ret != 0)
         return ret;
@@ -798,9 +798,9 @@ static int ed25519_verify_msg_final_with_sha(const byte* sig, word32 sigLen,
 
     return ret;
 }
-#endif /* WOLFSSL_SE050 */
+#endif /* CI_SE050 */
 
-#if defined(WOLFSSL_ED25519_STREAMING_VERIFY) && !defined(WOLFSSL_SE050)
+#if defined(CI_ED25519_STREAMING_VERIFY) && !defined(CI_SE050)
 
 int wc_ed25519_verify_msg_init(const byte* sig, word32 sigLen, ed25519_key* key,
                                byte type, const byte* context, byte contextLen) {
@@ -820,7 +820,7 @@ int wc_ed25519_verify_msg_final(const byte* sig, word32 sigLen, int* res,
                                          key, &key->sha);
 }
 
-#endif /* WOLFSSL_ED25519_STREAMING_VERIFY && !WOLFSSL_SE050 */
+#endif /* CI_ED25519_STREAMING_VERIFY && !CI_SE050 */
 
 /*
    sig     is array of bytes containing the signature
@@ -836,14 +836,14 @@ int wc_ed25519_verify_msg_ex(const byte* sig, word32 sigLen, const byte* msg,
                               byte type, const byte* context, byte contextLen)
 {
     int ret;
-#ifdef WOLFSSL_SE050
+#ifdef CI_SE050
     (void)type;
     (void)context;
     (void)contextLen;
     (void)ed25519Ctx;
     ret = se050_ed25519_verify_msg(sig, sigLen, msg, msgLen, key, res);
 #else
-#ifdef WOLFSSL_ED25519_PERSISTENT_SHA
+#ifdef CI_ED25519_PERSISTENT_SHA
     wc_Sha512 *sha;
 #else
     wc_Sha512 sha[1];
@@ -864,14 +864,14 @@ int wc_ed25519_verify_msg_ex(const byte* sig, word32 sigLen, const byte* msg,
     }
 #endif
 
-#ifdef WOLFSSL_ED25519_PERSISTENT_SHA
+#ifdef CI_ED25519_PERSISTENT_SHA
     sha = &key->sha;
 #else
     ret = ed25519_hash_init(key, sha);
     if (ret < 0) {
         return ret;
     }
-#endif /* WOLFSSL_ED25519_PERSISTENT_SHA */
+#endif /* CI_ED25519_PERSISTENT_SHA */
 
     ret = ed25519_verify_msg_init_with_sha(sig, sigLen, key, sha, type, context,
         contextLen);
@@ -880,10 +880,10 @@ int wc_ed25519_verify_msg_ex(const byte* sig, word32 sigLen, const byte* msg,
     if (ret == 0)
         ret = ed25519_verify_msg_final_with_sha(sig, sigLen, res, key, sha);
 
-#ifndef WOLFSSL_ED25519_PERSISTENT_SHA
+#ifndef CI_ED25519_PERSISTENT_SHA
     ed25519_hash_free(key, sha);
 #endif
-#endif /* WOLFSSL_SE050 */
+#endif /* CI_SE050 */
     return ret;
 }
 
@@ -989,15 +989,15 @@ int wc_ed25519_init_ex(ed25519_key* key, void* heap, int devId)
     fe_init();
 #endif
 
-#ifdef WOLFSSL_CHECK_MEM_ZERO
+#ifdef CI_CHECK_MEM_ZERO
     wc_MemZero_Add("wc_ed25519_init_ex key->k", &key->k, sizeof(key->k));
 #endif
 
-#ifdef WOLFSSL_ED25519_PERSISTENT_SHA
+#ifdef CI_ED25519_PERSISTENT_SHA
     return ed25519_hash_init(key, &key->sha);
-#else /* !WOLFSSL_ED25519_PERSISTENT_SHA */
+#else /* !CI_ED25519_PERSISTENT_SHA */
     return 0;
-#endif /* WOLFSSL_ED25519_PERSISTENT_SHA */
+#endif /* CI_ED25519_PERSISTENT_SHA */
 }
 
 int wc_ed25519_init(ed25519_key* key)
@@ -1011,16 +1011,16 @@ void wc_ed25519_free(ed25519_key* key)
     if (key == NULL)
         return;
 
-#ifdef WOLFSSL_ED25519_PERSISTENT_SHA
+#ifdef CI_ED25519_PERSISTENT_SHA
     ed25519_hash_free(key, &key->sha);
 #endif
 
-#ifdef WOLFSSL_SE050
+#ifdef CI_SE050
     se050_ed25519_free_key(key);
 #endif
 
     ForceZero(key, sizeof(ed25519_key));
-#ifdef WOLFSSL_CHECK_MEM_ZERO
+#ifdef CI_CHECK_MEM_ZERO
     wc_MemZero_Check(key, sizeof(ed25519_key));
 #endif
 }

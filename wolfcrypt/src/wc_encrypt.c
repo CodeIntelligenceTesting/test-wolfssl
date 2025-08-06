@@ -1,15 +1,15 @@
 /* wc_encrypt.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,23 +24,23 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/aes.h>
-#include <wolfssl/wolfcrypt/des3.h>
-#include <wolfssl/wolfcrypt/hash.h>
-#include <wolfssl/wolfcrypt/rc2.h>
-#include <wolfssl/wolfcrypt/arc4.h>
-#include <wolfssl/wolfcrypt/wc_encrypt.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/asn.h>
-#include <wolfssl/wolfcrypt/coding.h>
-#include <wolfssl/wolfcrypt/pwdbased.h>
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/aes.h>
+#include <ci/wolfcrypt/des3.h>
+#include <ci/wolfcrypt/hash.h>
+#include <ci/wolfcrypt/rc2.h>
+#include <ci/wolfcrypt/arc4.h>
+#include <ci/wolfcrypt/wc_encrypt.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/asn.h>
+#include <ci/wolfcrypt/coding.h>
+#include <ci/wolfcrypt/pwdbased.h>
+#include <ci/wolfcrypt/logging.h>
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
@@ -50,7 +50,7 @@ int wc_AesCbcDecryptWithKey(byte* out, const byte* in, word32 inSz,
                                   const byte* key, word32 keySz, const byte* iv)
 {
     int  ret = 0;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     Aes* aes = NULL;
 #else
     Aes  aes[1];
@@ -60,7 +60,7 @@ int wc_AesCbcDecryptWithKey(byte* out, const byte* in, word32 inSz,
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     aes = (Aes*)XMALLOC(sizeof(Aes), NULL, DYNAMIC_TYPE_TMP_BUFFER);
     if (aes == NULL)
         return MEMORY_E;
@@ -75,7 +75,7 @@ int wc_AesCbcDecryptWithKey(byte* out, const byte* in, word32 inSz,
         wc_AesFree(aes);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(aes, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -87,13 +87,13 @@ int wc_AesCbcEncryptWithKey(byte* out, const byte* in, word32 inSz,
                             const byte* key, word32 keySz, const byte* iv)
 {
     int  ret = 0;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     Aes* aes;
 #else
     Aes  aes[1];
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     aes = (Aes*)XMALLOC(sizeof(Aes), NULL, DYNAMIC_TYPE_TMP_BUFFER);
     if (aes == NULL)
         return MEMORY_E;
@@ -108,7 +108,7 @@ int wc_AesCbcEncryptWithKey(byte* out, const byte* in, word32 inSz,
         wc_AesFree(aes);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(aes, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -117,18 +117,18 @@ int wc_AesCbcEncryptWithKey(byte* out, const byte* in, word32 inSz,
 #endif /* !NO_AES && HAVE_AES_CBC */
 
 
-#if !defined(NO_DES3) && !defined(WOLFSSL_TI_CRYPT)
+#if !defined(NO_DES3) && !defined(CI_TI_CRYPT)
 int wc_Des_CbcEncryptWithKey(byte* out, const byte* in, word32 sz,
                              const byte* key, const byte* iv)
 {
     int ret  = 0;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     Des* des;
 #else
     Des  des[1];
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     des = (Des*)XMALLOC(sizeof(Des), NULL, DYNAMIC_TYPE_TMP_BUFFER);
     if (des == NULL)
         return MEMORY_E;
@@ -138,7 +138,7 @@ int wc_Des_CbcEncryptWithKey(byte* out, const byte* in, word32 sz,
     if (ret == 0)
         ret = wc_Des_CbcEncrypt(des, out, in, sz);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(des, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -149,13 +149,13 @@ int wc_Des_CbcDecryptWithKey(byte* out, const byte* in, word32 sz,
                              const byte* key, const byte* iv)
 {
     int ret  = 0;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     Des* des;
 #else
     Des  des[1];
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     des = (Des*)XMALLOC(sizeof(Des), NULL, DYNAMIC_TYPE_TMP_BUFFER);
     if (des == NULL)
         return MEMORY_E;
@@ -165,7 +165,7 @@ int wc_Des_CbcDecryptWithKey(byte* out, const byte* in, word32 sz,
     if (ret == 0)
         ret = wc_Des_CbcDecrypt(des, out, in, sz);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(des, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -177,13 +177,13 @@ int wc_Des3_CbcEncryptWithKey(byte* out, const byte* in, word32 sz,
                               const byte* key, const byte* iv)
 {
     int ret    = 0;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     Des3* des3;
 #else
     Des3  des3[1];
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     des3 = (Des3*)XMALLOC(sizeof(Des3), NULL, DYNAMIC_TYPE_TMP_BUFFER);
     if (des3 == NULL)
         return MEMORY_E;
@@ -197,7 +197,7 @@ int wc_Des3_CbcEncryptWithKey(byte* out, const byte* in, word32 sz,
         wc_Des3Free(des3);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(des3, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -209,13 +209,13 @@ int wc_Des3_CbcDecryptWithKey(byte* out, const byte* in, word32 sz,
                               const byte* key, const byte* iv)
 {
     int ret    = 0;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     Des3* des3;
 #else
     Des3  des3[1];
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     des3 = (Des3*)XMALLOC(sizeof(Des3), NULL, DYNAMIC_TYPE_TMP_BUFFER);
     if (des3 == NULL)
         return MEMORY_E;
@@ -229,7 +229,7 @@ int wc_Des3_CbcDecryptWithKey(byte* out, const byte* in, word32 sz,
         wc_Des3Free(des3);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(des3, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -239,13 +239,13 @@ int wc_Des3_CbcDecryptWithKey(byte* out, const byte* in, word32 sz,
 #endif /* !NO_DES3 */
 
 
-#if !defined(NO_ASN) && defined(WOLFSSL_ENCRYPTED_KEYS)
+#if !defined(NO_ASN) && defined(CI_ENCRYPTED_KEYS)
 
 int wc_BufferKeyDecrypt(EncryptedInfo* info, byte* der, word32 derSz,
     const byte* password, int passwordSz, int hashType)
 {
     int ret = WC_NO_ERR_TRACE(NOT_COMPILED_IN);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte* key      = NULL;
 #else
     byte  key[WC_MAX_SYM_KEY_SIZE];
@@ -261,21 +261,21 @@ int wc_BufferKeyDecrypt(EncryptedInfo* info, byte* der, word32 derSz,
 
     /* use file's salt for key derivation, hex decode first */
     if (Base16_Decode(info->iv, info->ivSz, info->iv, &info->ivSz) != 0) {
-        WOLFSSL_ERROR_VERBOSE(BUFFER_E);
+        CI_ERROR_VERBOSE(BUFFER_E);
         return BUFFER_E;
     }
     if (info->ivSz < PKCS5_SALT_SZ) {
-        WOLFSSL_ERROR_VERBOSE(BUFFER_E);
+        CI_ERROR_VERBOSE(BUFFER_E);
         return BUFFER_E;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     key = (byte*)XMALLOC(WC_MAX_SYM_KEY_SIZE, NULL, DYNAMIC_TYPE_SYMMETRIC_KEY);
     if (key == NULL) {
         return MEMORY_E;
     }
 #endif
-#ifdef WOLFSSL_CHECK_MEM_ZERO
+#ifdef CI_CHECK_MEM_ZERO
     wc_MemZero_Add("wc_BufferKeyDecrypt key", key, WC_MAX_SYM_KEY_SIZE);
 #endif
 
@@ -284,9 +284,9 @@ int wc_BufferKeyDecrypt(EncryptedInfo* info, byte* der, word32 derSz,
 #ifndef NO_PWDBASED
     if ((ret = wc_PBKDF1(key, password, passwordSz, info->iv, PKCS5_SALT_SZ, 1,
                                         (int)info->keySz, hashType)) != 0) {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(key, NULL, DYNAMIC_TYPE_SYMMETRIC_KEY);
-#elif defined(WOLFSSL_CHECK_MEM_ZERO)
+#elif defined(CI_CHECK_MEM_ZERO)
         wc_MemZero_Check(key, WC_MAX_SYM_KEY_SIZE);
 #endif
         return ret;
@@ -306,9 +306,9 @@ int wc_BufferKeyDecrypt(EncryptedInfo* info, byte* der, word32 derSz,
 #endif /* !NO_AES && HAVE_AES_CBC && HAVE_AES_DECRYPT */
 
     ForceZero(key, WC_MAX_SYM_KEY_SIZE);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(key, NULL, DYNAMIC_TYPE_SYMMETRIC_KEY);
-#elif defined(WOLFSSL_CHECK_MEM_ZERO)
+#elif defined(CI_CHECK_MEM_ZERO)
     wc_MemZero_Check(key, WC_MAX_SYM_KEY_SIZE);
 #endif
 
@@ -319,7 +319,7 @@ int wc_BufferKeyEncrypt(EncryptedInfo* info, byte* der, word32 derSz,
     const byte* password, int passwordSz, int hashType)
 {
     int ret = WC_NO_ERR_TRACE(NOT_COMPILED_IN);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte* key      = NULL;
 #else
     byte  key[WC_MAX_SYM_KEY_SIZE];
@@ -334,13 +334,13 @@ int wc_BufferKeyEncrypt(EncryptedInfo* info, byte* der, word32 derSz,
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     key = (byte*)XMALLOC(WC_MAX_SYM_KEY_SIZE, NULL, DYNAMIC_TYPE_SYMMETRIC_KEY);
     if (key == NULL) {
         return MEMORY_E;
     }
-#endif /* WOLFSSL_SMALL_STACK */
-#ifdef WOLFSSL_CHECK_MEM_ZERO
+#endif /* CI_SMALL_STACK */
+#ifdef CI_CHECK_MEM_ZERO
     XMEMSET(key, 0xff, WC_MAX_SYM_KEY_SIZE);
     wc_MemZero_Add("wc_BufferKeyDecrypt key", key, WC_MAX_SYM_KEY_SIZE);
 #endif
@@ -350,9 +350,9 @@ int wc_BufferKeyEncrypt(EncryptedInfo* info, byte* der, word32 derSz,
 #ifndef NO_PWDBASED
     if ((ret = wc_PBKDF1(key, password, passwordSz, info->iv, PKCS5_SALT_SZ, 1,
                                         (int)info->keySz, hashType)) != 0) {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(key, NULL, DYNAMIC_TYPE_SYMMETRIC_KEY);
-#elif defined(WOLFSSL_CHECK_MEM_ZERO)
+#elif defined(CI_CHECK_MEM_ZERO)
         wc_MemZero_Check(key, WC_MAX_SYM_KEY_SIZE);
 #endif
         return ret;
@@ -372,16 +372,16 @@ int wc_BufferKeyEncrypt(EncryptedInfo* info, byte* der, word32 derSz,
 #endif /* !NO_AES && HAVE_AES_CBC */
 
     ForceZero(key, WC_MAX_SYM_KEY_SIZE);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(key, NULL, DYNAMIC_TYPE_SYMMETRIC_KEY);
-#elif defined(WOLFSSL_CHECK_MEM_ZERO)
+#elif defined(CI_CHECK_MEM_ZERO)
     wc_MemZero_Check(key, WC_MAX_SYM_KEY_SIZE);
 #endif
 
     return ret;
 }
 
-#endif /* !NO_ASN && WOLFSSL_ENCRYPTED_KEYS */
+#endif /* !NO_ASN && CI_ENCRYPTED_KEYS */
 
 
 #if !defined(NO_PWDBASED) && !defined(NO_ASN)
@@ -398,7 +398,7 @@ int wc_CryptKey(const char* password, int passwordSz, byte* salt,
     int typeH = WC_HASH_TYPE_NONE;
     word32 derivedLen = 0;
     int ret = 0;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte* key = NULL;
 #else
     byte key[PKCS_MAX_KEY_SIZE];
@@ -408,7 +408,7 @@ int wc_CryptKey(const char* password, int passwordSz, byte* salt,
     (void)length;
     (void)enc;
 
-    WOLFSSL_ENTER("wc_CryptKey");
+    CI_ENTER("wc_CryptKey");
 
     if (length < 0)
         return BAD_LENGTH_E;
@@ -452,7 +452,7 @@ int wc_CryptKey(const char* password, int passwordSz, byte* salt,
             derivedLen = 16;
             break;
     #endif
-    #if defined(WOLFSSL_AES_256)
+    #if defined(CI_AES_256)
         case PBE_AES256_CBC:
             switch(shaOid) {
                 case HMAC_SHA256_OID:
@@ -467,8 +467,8 @@ int wc_CryptKey(const char* password, int passwordSz, byte* salt,
             #endif
             }
             break;
-    #endif /* WOLFSSL_AES_256 && !NO_SHA */
-    #if defined(WOLFSSL_AES_128)
+    #endif /* CI_AES_256 && !NO_SHA */
+    #if defined(CI_AES_128)
         case PBE_AES128_CBC:
             switch(shaOid) {
                 case HMAC_SHA256_OID:
@@ -483,7 +483,7 @@ int wc_CryptKey(const char* password, int passwordSz, byte* salt,
             #endif
             }
             break;
-    #endif /* WOLFSSL_AES_128 && !NO_SHA */
+    #endif /* CI_AES_128 && !NO_SHA */
     #ifdef WC_RC2
         case PBE_SHA1_40RC2_CBC:
             typeH = WC_SHA;
@@ -491,13 +491,13 @@ int wc_CryptKey(const char* password, int passwordSz, byte* salt,
             break;
     #endif
         default:
-            WOLFSSL_MSG("Unknown/Unsupported encrypt/decrypt id");
+            CI_MSG("Unknown/Unsupported encrypt/decrypt id");
             (void)shaOid;
             ret = ALGO_ID_E;
-            WOLFSSL_ERROR_VERBOSE(ret);
+            CI_ERROR_VERBOSE(ret);
     }
 
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
     if (ret == 0) {
         key = (byte*)XMALLOC(PKCS_MAX_KEY_SIZE, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         if (key == NULL)
@@ -506,7 +506,7 @@ int wc_CryptKey(const char* password, int passwordSz, byte* salt,
     #endif
 
     if (ret == 0) {
-    #ifdef WOLFSSL_CHECK_MEM_ZERO
+    #ifdef CI_CHECK_MEM_ZERO
         XMEMSET(key, 0xff, PKCS_MAX_KEY_SIZE);
         wc_MemZero_Add("wc_CryptKey key", key, PKCS_MAX_KEY_SIZE);
     #endif
@@ -559,9 +559,9 @@ int wc_CryptKey(const char* password, int passwordSz, byte* salt,
             }
     #endif /* HAVE_PKCS12 */
             default:
-                WOLFSSL_MSG("Unknown/Unsupported PKCS version");
+                CI_MSG("Unknown/Unsupported PKCS version");
                 ret = ALGO_ID_E;
-                WOLFSSL_ERROR_VERBOSE(ret);
+                CI_ERROR_VERBOSE(ret);
         } /* switch (version) */
     }
 
@@ -639,13 +639,13 @@ int wc_CryptKey(const char* password, int passwordSz, byte* salt,
             }
     #endif
     #if !defined(NO_AES) && defined(HAVE_AES_CBC)
-        #ifdef WOLFSSL_AES_256
+        #ifdef CI_AES_256
             case PBE_AES256_CBC:
             case PBE_AES128_CBC:
             {
                 int free_aes;
 
-            #ifdef WOLFSSL_SMALL_STACK
+            #ifdef CI_SMALL_STACK
                 Aes *aes;
                 aes = (Aes *)XMALLOC(sizeof *aes, NULL, DYNAMIC_TYPE_AES);
                 if (aes == NULL) {
@@ -683,12 +683,12 @@ int wc_CryptKey(const char* password, int passwordSz, byte* salt,
                 if (free_aes)
                     wc_AesFree(aes);
                 ForceZero(aes, sizeof(Aes));
-            #ifdef WOLFSSL_SMALL_STACK
+            #ifdef CI_SMALL_STACK
                 XFREE(aes, NULL, DYNAMIC_TYPE_AES);
             #endif
                 break;
             }
-        #endif /* WOLFSSL_AES_256 */
+        #endif /* CI_AES_256 */
     #endif /* !NO_AES && HAVE_AES_CBC */
     #ifdef WC_RC2
             case PBE_SHA1_40RC2_CBC:
@@ -710,20 +710,20 @@ int wc_CryptKey(const char* password, int passwordSz, byte* salt,
     #endif
 
             default:
-                WOLFSSL_MSG("Unknown/Unsupported encrypt/decryption algorithm");
+                CI_MSG("Unknown/Unsupported encrypt/decryption algorithm");
                 ret = ALGO_ID_E;
-                WOLFSSL_ERROR_VERBOSE(ret);
+                CI_ERROR_VERBOSE(ret);
         }
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if (key != NULL)
 #endif
     {
         ForceZero(key, PKCS_MAX_KEY_SIZE);
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(key, NULL, DYNAMIC_TYPE_TMP_BUFFER);
-    #elif defined(WOLFSSL_CHECK_MEM_ZERO)
+    #elif defined(CI_CHECK_MEM_ZERO)
         wc_MemZero_Check(key, PKCS_MAX_KEY_SIZE);
     #endif
     }

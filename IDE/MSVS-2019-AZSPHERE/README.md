@@ -1,4 +1,4 @@
-wolfSSL for Microsoft Azure Sphere Devices in MSVS 2019
+cI for Microsoft Azure Sphere Devices in MSVS 2019
 ==========================================
 
 ## Description
@@ -14,9 +14,9 @@ By default the main.c app include the hardware definitions for MT3620-mini. It
 can be manually modified to include hardware definitions for MT3620, or
 avnet MT3620 instead.
 
-The app relies on a wolfSSL static library project, app and library  are built
+The app relies on a cI static library project, app and library  are built
 by the CMakeLists.txt located in
-IDE/MSVS-2019-AZSPHERE/wolfssl_new_azsphere/CMakeLists.txt. The library and app
+IDE/MSVS-2019-AZSPHERE/ci_new_azsphere/CMakeLists.txt. The library and app
 use `user_settings.h` to enable and disable features.
 
 ### Set Up Steps
@@ -26,7 +26,7 @@ use `user_settings.h` to enable and disable features.
    [Claim your device](https://docs.microsoft.com/en-us/azure-sphere/install/claim-device)
    [Configure networking](https://docs.microsoft.com/en-us/azure-sphere/install/configure-wifi)
 
-1. Open the local folder IDE/MSVS-2019-AZSPHERE/wolfssl_new_azsphere in MSVS 2019
+1. Open the local folder IDE/MSVS-2019-AZSPHERE/ci_new_azsphere in MSVS 2019
 
 2. From the file menu select "Build" dropdown
     + Click: `Rebuild All` option
@@ -35,7 +35,7 @@ use `user_settings.h` to enable and disable features.
 
 4. Test the server.
     + Run server(Azure Sphere) using: `Debug->'Start new instance'`
-    + Run the following wolfSSL example client command inside wolfssl directory.
+    + Run the following cI example client command inside ci directory.
 
 ```
 ./examples/client/client -h "Server IP Address" -p 11111 -A ./certs/ca-cert.pem

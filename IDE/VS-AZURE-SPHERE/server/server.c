@@ -1,15 +1,15 @@
 ﻿/* server.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -34,9 +34,9 @@
 /* <shared/util.h> includes */
 #include <shared/util.h>
 
-/* wolfSSL */
-#include <wolfssl/ssl.h>
-#include <wolfssl/certs_test.h>
+/* cI */
+#include <ci/ssl.h>
+#include <ci/certs_test.h>
 
 /* Azure Sphere */
 #include <applibs/log.h>
@@ -62,9 +62,9 @@ int main(void)
     int                ret;
     const char*        reply = "I hear ya fa shizzle!\n";
 
-    /* declare wolfSSL objects */
-    WOLFSSL_CTX* ctx = NULL;
-    WOLFSSL*     ssl = NULL;
+    /* declare cI objects */
+    CI_CTX* ctx = NULL;
+    CI*     ssl = NULL;
 
     util_PrintIfAddr();
 
@@ -74,8 +74,8 @@ int main(void)
         return -1;
     }
 
-    /* Initialize wolfSSL */
-    wolfSSL_Init();
+    /* Initialize cI */
+    cI_Init();
 
     /* Create a socket that uses an internet IPv4 address,
      * Sets the socket to be stream based (TCP),
@@ -86,15 +86,15 @@ int main(void)
         return -1;
     }
 
-    /* Create and initialize WOLFSSL_CTX */
-    if ((ctx = wolfSSL_CTX_new(wolfTLSv1_2_server_method())) == NULL) {
-        fprintf(stderr, "ERROR: failed to create WOLFSSL_CTX\n");
+    /* Create and initialize CI_CTX */
+    if ((ctx = cI_CTX_new(wolfTLSv1_2_server_method())) == NULL) {
+        fprintf(stderr, "ERROR: failed to create CI_CTX\n");
         util_Cleanup(sockfd, ctx, ssl);
         return -1;
     }
 
-    /* Load server certificates into WOLFSSL_CTX */
-    if (wolfSSL_CTX_use_certificate_buffer(ctx, CERT_BUF, SIZEOF_CERT_BUF, SSL_FILETYPE_ASN1)
+    /* Load server certificates into CI_CTX */
+    if (cI_CTX_use_certificate_buffer(ctx, CERT_BUF, SIZEOF_CERT_BUF, SSL_FILETYPE_ASN1)
         != SSL_SUCCESS) {
         fprintf(stderr, "ERROR: failed to load %s, please check the file.\n",
                 CERT_BUF);
@@ -102,8 +102,8 @@ int main(void)
         return -1;
     }
 
-    /* Load server key into WOLFSSL_CTX */
-    if (wolfSSL_CTX_use_PrivateKey_buffer(ctx, KEY_BUF, SIZEOF_KEY_BUF, SSL_FILETYPE_ASN1)
+    /* Load server key into CI_CTX */
+    if (cI_CTX_use_PrivateKey_buffer(ctx, KEY_BUF, SIZEOF_KEY_BUF, SSL_FILETYPE_ASN1)
         != SSL_SUCCESS) {
         fprintf(stderr, "ERROR: failed to load %s, please check the file.\n",
                 KEY_BUF);
@@ -145,21 +145,21 @@ int main(void)
             return -1;
         }
 
-        /* Create a WOLFSSL object */
-        if ((ssl = wolfSSL_new(ctx)) == NULL) {
-            fprintf(stderr, "ERROR: failed to create WOLFSSL object\n");
+        /* Create a CI object */
+        if ((ssl = cI_new(ctx)) == NULL) {
+            fprintf(stderr, "ERROR: failed to create CI object\n");
             util_Cleanup(sockfd, ctx, ssl);
             return -1;
         }
 
-        /* Attach wolfSSL to the socket */
-        wolfSSL_set_fd(ssl, connd);
+        /* Attach cI to the socket */
+        cI_set_fd(ssl, connd);
 
         /* Establish TLS connection */
-        ret = wolfSSL_accept(ssl);
+        ret = cI_accept(ssl);
         if (ret != SSL_SUCCESS) {
-            fprintf(stderr, "wolfSSL_accept error = %d\n",
-                wolfSSL_get_error(ssl, ret));
+            fprintf(stderr, "cI_accept error = %d\n",
+                cI_get_error(ssl, ret));
             util_Cleanup(sockfd, ctx, ssl);
             return -1;
         }
@@ -168,7 +168,7 @@ int main(void)
 
         /* Read the client data into our buff array */
         memset(buff, 0, sizeof(buff));
-        if (wolfSSL_read(ssl, buff, sizeof(buff)-1) == -1) {
+        if (cI_read(ssl, buff, sizeof(buff)-1) == -1) {
             fprintf(stderr, "ERROR: failed to read\n");
             util_Cleanup(sockfd, ctx, ssl);
             return -1;
@@ -189,14 +189,14 @@ int main(void)
         len = strnlen(buff, sizeof(buff));
 
         /* Reply back to the client */
-        if (wolfSSL_write(ssl, buff, (int)len) != len) {
+        if (cI_write(ssl, buff, (int)len) != len) {
             fprintf(stderr, "ERROR: failed to write\n");
             util_Cleanup(sockfd, ctx, ssl);
             return -1;
         }
 
         /* Cleanup after this connection */
-        wolfSSL_free(ssl);      /* Free the wolfSSL object              */
+        cI_free(ssl);      /* Free the cI object              */
         close(connd);           /* Close the connection to the client   */
     }
 

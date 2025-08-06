@@ -1,15 +1,15 @@
 /* user_settings.h
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,13 +23,13 @@
 #define USER_SETTINGS_H_
 
 #define FREERTOS
-#define NO_WOLFSSL_DIR
-#define WOLFSSL_NO_SOCK
-#define WOLFSSL_LWIP
-#define WOLFSSL_USER_IO
+#define NO_CI_DIR
+#define CI_NO_SOCK
+#define CI_LWIP
+#define CI_USER_IO
 
-#define DEBUG_WOLFSSL
-#define WOLFSSL_LOG_PRINTF
+#define DEBUG_CI
+#define CI_LOG_PRINTF
 
 /* macros for test suite and benchmark */
 //#define NO_CRYPT_TEST
@@ -63,7 +63,7 @@
     #define BENCH_EMBEDDED
 
     /* set high for handling wolfcrypt tests */
-    #define WOLFSSL_STATIC_MEMORY_TEST_SZ 350000
+    #define CI_STATIC_MEMORY_TEST_SZ 350000
 #endif
 
 /* math implementation (fast math or sp math, choose one) */
@@ -76,16 +76,16 @@
     #define ALT_ECC_SIZE
 #endif
 
-//#define WOLFSSL_SP_MATH_ALL
-#ifdef  WOLFSSL_SP_MATH_ALL
+//#define CI_SP_MATH_ALL
+#ifdef  CI_SP_MATH_ALL
 #endif
 
 /* optimizations for common public key operations
  * adds a lot of code size in exchange for performance increase */
 #if 1
-#define WOLFSSL_HAVE_SP_RSA
-#define WOLFSSL_HAVE_SP_DH
-#define WOLFSSL_HAVE_SP_ECC
+#define CI_HAVE_SP_RSA
+#define CI_HAVE_SP_DH
+#define CI_HAVE_SP_ECC
 #endif
 
 /* RT685 uses the same fsl_trng API, note that the application
@@ -95,28 +95,28 @@
 
 /* use loaded stack as a pool of memory for allocations rather than
  * using heap */
-#define WOLFSSL_STATIC_MEMORY
-#define WOLFSSL_SP_NO_MALLOC /* use no malloc version of SP if compiled in */
-#define WOLFSSL_NO_REALLOC
+#define CI_STATIC_MEMORY
+#define CI_SP_NO_MALLOC /* use no malloc version of SP if compiled in */
+#define CI_NO_REALLOC
 
 /* this removes all system malloc calls, will fail on some compatibility
  * layer API's and others that have no heap hint */
-//#define WOLFSSL_NO_MALLOC
+//#define CI_NO_MALLOC
 
 #define WC_RSA_BLINDING
 #define HAVE_ECC
 #define OPENSSL_EXTRA
 #define OPENSSL_ALL
-#define NO_WOLFSSL_SERVER
+#define NO_CI_SERVER
 #define HAVE_TLS_EXTENSIONS
 #define WC_RSA_PSS
-#define WOLFSSL_KEY_GEN
+#define CI_KEY_GEN
 #define HAVE_SMIME
 #ifdef  HAVE_SMIME
     #define HAVE_PKCS7
     #define HAVE_X963_KDF
     #define HAVE_AES_KEYWRAP
-    #define WOLFSSL_AES_DIRECT
+    #define CI_AES_DIRECT
 #endif
 
 #endif /* USER_SETTINGS_H_ */

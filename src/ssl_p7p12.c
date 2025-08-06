@@ -1,15 +1,15 @@
 /* ssl_p7p12.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,17 +23,17 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #if defined(OPENSSL_EXTRA) && (defined(HAVE_FIPS) || defined(HAVE_SELFTEST))
-    #include <wolfssl/wolfcrypt/pkcs7.h>
+    #include <ci/wolfcrypt/pkcs7.h>
 #endif
 #if defined(OPENSSL_ALL) && defined(HAVE_PKCS7)
-    #include <wolfssl/openssl/pkcs7.h>
+    #include <ci/openssl/pkcs7.h>
 #endif
 
-#if !defined(WOLFSSL_SSL_P7P12_INCLUDED)
-    #ifndef WOLFSSL_IGNORE_FILE_WARN
+#if !defined(CI_SSL_P7P12_INCLUDED)
+    #ifndef CI_IGNORE_FILE_WARN
         #warning ssl_p7p12.c does not need to be compiled separately from ssl.c
     #endif
 #else
@@ -46,15 +46,15 @@
 #ifdef HAVE_PKCS7
 
 #ifdef OPENSSL_ALL
-PKCS7* wolfSSL_PKCS7_new(void)
+PKCS7* cI_PKCS7_new(void)
 {
-    WOLFSSL_PKCS7* pkcs7;
+    CI_PKCS7* pkcs7;
     int ret = 0;
 
-    pkcs7 = (WOLFSSL_PKCS7*)XMALLOC(sizeof(WOLFSSL_PKCS7), NULL,
+    pkcs7 = (CI_PKCS7*)XMALLOC(sizeof(CI_PKCS7), NULL,
                                     DYNAMIC_TYPE_PKCS7);
     if (pkcs7 != NULL) {
-        XMEMSET(pkcs7, 0, sizeof(WOLFSSL_PKCS7));
+        XMEMSET(pkcs7, 0, sizeof(CI_PKCS7));
         ret = wc_PKCS7_Init(&pkcs7->pkcs7, NULL, INVALID_DEVID);
     }
 
@@ -67,45 +67,45 @@ PKCS7* wolfSSL_PKCS7_new(void)
 }
 
 /******************************************************************************
-* wolfSSL_PKCS7_SIGNED_new - allocates PKCS7 and initialize it for a signed data
+* cI_PKCS7_SIGNED_new - allocates PKCS7 and initialize it for a signed data
 *
 * RETURNS:
 * returns pointer to the PKCS7 structure on success, otherwise returns NULL
 */
-PKCS7_SIGNED* wolfSSL_PKCS7_SIGNED_new(void)
+PKCS7_SIGNED* cI_PKCS7_SIGNED_new(void)
 {
     byte signedData[]= { 0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x07, 0x02};
     PKCS7* pkcs7 = NULL;
 
-    if ((pkcs7 = wolfSSL_PKCS7_new()) == NULL)
+    if ((pkcs7 = cI_PKCS7_new()) == NULL)
         return NULL;
     pkcs7->contentOID = SIGNED_DATA;
     if ((wc_PKCS7_SetContentType(pkcs7, signedData, sizeof(signedData))) < 0) {
         if (pkcs7) {
-            wolfSSL_PKCS7_free(pkcs7);
+            cI_PKCS7_free(pkcs7);
             return NULL;
         }
     }
     return pkcs7;
 }
 
-void wolfSSL_PKCS7_free(PKCS7* pkcs7)
+void cI_PKCS7_free(PKCS7* pkcs7)
 {
-    WOLFSSL_PKCS7* p7 = (WOLFSSL_PKCS7*)pkcs7;
+    CI_PKCS7* p7 = (CI_PKCS7*)pkcs7;
 
     if (p7 != NULL) {
         if (p7->data != NULL)
             XFREE(p7->data, NULL, DYNAMIC_TYPE_PKCS7);
         wc_PKCS7_Free(&p7->pkcs7);
         if (p7->certs)
-            wolfSSL_sk_pop_free(p7->certs, NULL);
+            cI_sk_pop_free(p7->certs, NULL);
         XFREE(p7, NULL, DYNAMIC_TYPE_PKCS7);
     }
 }
 
-void wolfSSL_PKCS7_SIGNED_free(PKCS7_SIGNED* p7)
+void cI_PKCS7_SIGNED_free(PKCS7_SIGNED* p7)
 {
-    wolfSSL_PKCS7_free(p7);
+    cI_PKCS7_free(p7);
     return;
 }
 
@@ -119,9 +119,9 @@ void wolfSSL_PKCS7_SIGNED_free(PKCS7_SIGNED* p7)
  *
  * Returns newly allocated and populated PKCS7 structure or NULL on error.
  */
-PKCS7* wolfSSL_d2i_PKCS7(PKCS7** p7, const unsigned char** in, int len)
+PKCS7* cI_d2i_PKCS7(PKCS7** p7, const unsigned char** in, int len)
 {
-    return wolfSSL_d2i_PKCS7_ex(p7, in, len, NULL, 0);
+    return cI_d2i_PKCS7_ex(p7, in, len, NULL, 0);
 }
 
 /* This internal function is only decoding and setting up the PKCS7 struct. It
@@ -130,23 +130,23 @@ PKCS7* wolfSSL_d2i_PKCS7(PKCS7** p7, const unsigned char** in, int len)
 * RETURNS:
 * returns pointer to a PKCS7 structure on success, otherwise returns NULL
 */
-static PKCS7* wolfSSL_d2i_PKCS7_only(PKCS7** p7, const unsigned char** in,
+static PKCS7* cI_d2i_PKCS7_only(PKCS7** p7, const unsigned char** in,
     int len, byte* content, word32 contentSz)
 {
-    WOLFSSL_PKCS7* pkcs7 = NULL;
+    CI_PKCS7* pkcs7 = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_d2i_PKCS7_ex");
+    CI_ENTER("cI_d2i_PKCS7_ex");
 
     if (in == NULL || *in == NULL || len < 0)
         return NULL;
 
-    if ((pkcs7 = (WOLFSSL_PKCS7*)wolfSSL_PKCS7_new()) == NULL)
+    if ((pkcs7 = (CI_PKCS7*)cI_PKCS7_new()) == NULL)
         return NULL;
 
     pkcs7->len = len;
     pkcs7->data = (byte*)XMALLOC(pkcs7->len, NULL, DYNAMIC_TYPE_PKCS7);
     if (pkcs7->data == NULL) {
-        wolfSSL_PKCS7_free((PKCS7*)pkcs7);
+        cI_PKCS7_free((PKCS7*)pkcs7);
         return NULL;
     }
     XMEMCPY(pkcs7->data, *in, pkcs7->len);
@@ -164,7 +164,7 @@ static PKCS7* wolfSSL_d2i_PKCS7_only(PKCS7** p7, const unsigned char** in,
 
 
 /*****************************************************************************
-* wolfSSL_d2i_PKCS7_ex - Converts the given unsigned char buffer of size len
+* cI_d2i_PKCS7_ex - Converts the given unsigned char buffer of size len
 * into a PKCS7 object.  Optionally, accepts a byte buffer of content which
 * is stored as the PKCS7 object's content, to support detached signatures.
 * @param content The content which is signed, in case the signature is
@@ -174,23 +174,23 @@ static PKCS7* wolfSSL_d2i_PKCS7_only(PKCS7** p7, const unsigned char** in,
 * RETURNS:
 * returns pointer to a PKCS7 structure on success, otherwise returns NULL
 */
-PKCS7* wolfSSL_d2i_PKCS7_ex(PKCS7** p7, const unsigned char** in, int len,
+PKCS7* cI_d2i_PKCS7_ex(PKCS7** p7, const unsigned char** in, int len,
         byte* content, word32 contentSz)
 {
-    WOLFSSL_PKCS7* pkcs7 = NULL;
+    CI_PKCS7* pkcs7 = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_d2i_PKCS7_ex");
+    CI_ENTER("cI_d2i_PKCS7_ex");
 
     if (in == NULL || *in == NULL || len < 0)
         return NULL;
 
-    pkcs7 = (WOLFSSL_PKCS7*)wolfSSL_d2i_PKCS7_only(p7, in, len, content,
+    pkcs7 = (CI_PKCS7*)cI_d2i_PKCS7_only(p7, in, len, content,
             contentSz);
     if (pkcs7 != NULL) {
         if (wc_PKCS7_VerifySignedData(&pkcs7->pkcs7, pkcs7->data, pkcs7->len)
                                                                          != 0) {
-            WOLFSSL_MSG("wc_PKCS7_VerifySignedData failed");
-            wolfSSL_PKCS7_free((PKCS7*)pkcs7);
+            CI_MSG("wc_PKCS7_VerifySignedData failed");
+            cI_PKCS7_free((PKCS7*)pkcs7);
             if (p7 != NULL) {
                 *p7 = NULL;
             }
@@ -206,18 +206,18 @@ PKCS7* wolfSSL_d2i_PKCS7_ex(PKCS7** p7, const unsigned char** in, int len,
  * This API was added as a helper function for libest. It
  * extracts a stack of certificates from the pkcs7 object.
  * @param pkcs7 PKCS7 parameter object
- * @return WOLFSSL_STACK_OF(WOLFSSL_X509)*
+ * @return CI_STACK_OF(CI_X509)*
  */
-WOLFSSL_STACK* wolfSSL_PKCS7_to_stack(PKCS7* pkcs7)
+CI_STACK* cI_PKCS7_to_stack(PKCS7* pkcs7)
 {
     int i;
-    WOLFSSL_PKCS7* p7 = (WOLFSSL_PKCS7*)pkcs7;
-    WOLF_STACK_OF(WOLFSSL_X509)* ret = NULL;
+    CI_PKCS7* p7 = (CI_PKCS7*)pkcs7;
+    WOLF_STACK_OF(CI_X509)* ret = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_PKCS7_to_stack");
+    CI_ENTER("cI_PKCS7_to_stack");
 
     if (!p7) {
-        WOLFSSL_MSG("Bad parameter");
+        CI_MSG("Bad parameter");
         return NULL;
     }
 
@@ -225,32 +225,32 @@ WOLFSSL_STACK* wolfSSL_PKCS7_to_stack(PKCS7* pkcs7)
         return p7->certs;
 
     for (i = 0; i < MAX_PKCS7_CERTS && p7->pkcs7.cert[i]; i++) {
-        WOLFSSL_X509* x509 = wolfSSL_X509_d2i_ex(NULL, p7->pkcs7.cert[i],
+        CI_X509* x509 = cI_X509_d2i_ex(NULL, p7->pkcs7.cert[i],
             p7->pkcs7.certSz[i], pkcs7->heap);
         if (!ret)
-            ret = wolfSSL_sk_X509_new_null();
+            ret = cI_sk_X509_new_null();
         if (x509) {
-            if (wolfSSL_sk_X509_push(ret, x509) != WOLFSSL_SUCCESS) {
-                wolfSSL_X509_free(x509);
-                WOLFSSL_MSG("wolfSSL_sk_X509_push error");
+            if (cI_sk_X509_push(ret, x509) != CI_SUCCESS) {
+                cI_X509_free(x509);
+                CI_MSG("cI_sk_X509_push error");
                 goto error;
             }
         }
         else {
-            WOLFSSL_MSG("wolfSSL_X509_d2i error");
+            CI_MSG("cI_X509_d2i error");
             goto error;
         }
     }
 
     /* Save stack to free later */
     if (p7->certs)
-        wolfSSL_sk_pop_free(p7->certs, NULL);
+        cI_sk_pop_free(p7->certs, NULL);
     p7->certs = ret;
 
     return ret;
 error:
     if (ret) {
-        wolfSSL_sk_pop_free(ret, NULL);
+        cI_sk_pop_free(ret, NULL);
     }
     return NULL;
 }
@@ -259,20 +259,20 @@ error:
  * Return stack of signers contained in PKCS7 cert.
  * Notes:
  * - Currently only PKCS#7 messages with a single signer cert is supported.
- * - Returned WOLFSSL_STACK must be freed by caller.
+ * - Returned CI_STACK must be freed by caller.
  *
  * pkcs7 - PKCS7 struct to retrieve signer certs from.
  * certs - currently unused
  * flags - flags to control function behavior.
  *
- * Return WOLFSSL_STACK of signers on success, NULL on error.
+ * Return CI_STACK of signers on success, NULL on error.
  */
-WOLFSSL_STACK* wolfSSL_PKCS7_get0_signers(PKCS7* pkcs7, WOLFSSL_STACK* certs,
+CI_STACK* cI_PKCS7_get0_signers(PKCS7* pkcs7, CI_STACK* certs,
                                           int flags)
 {
-    WOLFSSL_X509* x509 = NULL;
-    WOLFSSL_STACK* signers = NULL;
-    WOLFSSL_PKCS7* p7 = (WOLFSSL_PKCS7*)pkcs7;
+    CI_X509* x509 = NULL;
+    CI_STACK* signers = NULL;
+    CI_PKCS7* p7 = (CI_PKCS7*)pkcs7;
 
     if (p7 == NULL)
         return NULL;
@@ -281,22 +281,22 @@ WOLFSSL_STACK* wolfSSL_PKCS7_get0_signers(PKCS7* pkcs7, WOLFSSL_STACK* certs,
      * is supported.
      */
     if (flags & PKCS7_NOINTERN) {
-        WOLFSSL_MSG("PKCS7_NOINTERN flag not supported");
+        CI_MSG("PKCS7_NOINTERN flag not supported");
         return NULL;
     }
 
-    signers = wolfSSL_sk_X509_new_null();
+    signers = cI_sk_X509_new_null();
     if (signers == NULL)
         return NULL;
 
-    if (wolfSSL_d2i_X509(&x509, (const byte**)&p7->pkcs7.singleCert,
+    if (cI_d2i_X509(&x509, (const byte**)&p7->pkcs7.singleCert,
                          p7->pkcs7.singleCertSz) == NULL) {
-        wolfSSL_sk_X509_pop_free(signers, NULL);
+        cI_sk_X509_pop_free(signers, NULL);
         return NULL;
     }
 
-    if (wolfSSL_sk_X509_push(signers, x509) != WOLFSSL_SUCCESS) {
-        wolfSSL_sk_X509_pop_free(signers, NULL);
+    if (cI_sk_X509_push(signers, x509) != CI_SUCCESS) {
+        cI_sk_X509_pop_free(signers, NULL);
         return NULL;
     }
 
@@ -307,28 +307,28 @@ WOLFSSL_STACK* wolfSSL_PKCS7_get0_signers(PKCS7* pkcs7, WOLFSSL_STACK* certs,
 
 #ifndef NO_BIO
 
-PKCS7* wolfSSL_d2i_PKCS7_bio(WOLFSSL_BIO* bio, PKCS7** p7)
+PKCS7* cI_d2i_PKCS7_bio(CI_BIO* bio, PKCS7** p7)
 {
-    WOLFSSL_PKCS7* pkcs7;
+    CI_PKCS7* pkcs7;
     int ret;
 
-    WOLFSSL_ENTER("wolfSSL_d2i_PKCS7_bio");
+    CI_ENTER("cI_d2i_PKCS7_bio");
 
     if (bio == NULL)
         return NULL;
 
-    if ((pkcs7 = (WOLFSSL_PKCS7*)wolfSSL_PKCS7_new()) == NULL)
+    if ((pkcs7 = (CI_PKCS7*)cI_PKCS7_new()) == NULL)
         return NULL;
 
-    pkcs7->len = wolfSSL_BIO_get_len(bio);
+    pkcs7->len = cI_BIO_get_len(bio);
     pkcs7->data = (byte*)XMALLOC(pkcs7->len, NULL, DYNAMIC_TYPE_PKCS7);
     if (pkcs7->data == NULL) {
-        wolfSSL_PKCS7_free((PKCS7*)pkcs7);
+        cI_PKCS7_free((PKCS7*)pkcs7);
         return NULL;
     }
 
-    if ((ret = wolfSSL_BIO_read(bio, pkcs7->data, pkcs7->len)) <= 0) {
-        wolfSSL_PKCS7_free((PKCS7*)pkcs7);
+    if ((ret = cI_BIO_read(bio, pkcs7->data, pkcs7->len)) <= 0) {
+        cI_PKCS7_free((PKCS7*)pkcs7);
         return NULL;
     }
     /* pkcs7->len may change if using b64 for example */
@@ -336,8 +336,8 @@ PKCS7* wolfSSL_d2i_PKCS7_bio(WOLFSSL_BIO* bio, PKCS7** p7)
 
     if (wc_PKCS7_VerifySignedData(&pkcs7->pkcs7, pkcs7->data, pkcs7->len)
                                                                          != 0) {
-        WOLFSSL_MSG("wc_PKCS7_VerifySignedData failed");
-        wolfSSL_PKCS7_free((PKCS7*)pkcs7);
+        CI_MSG("wc_PKCS7_VerifySignedData failed");
+        cI_PKCS7_free((PKCS7*)pkcs7);
         return NULL;
     }
 
@@ -346,38 +346,38 @@ PKCS7* wolfSSL_d2i_PKCS7_bio(WOLFSSL_BIO* bio, PKCS7** p7)
     return (PKCS7*)pkcs7;
 }
 
-int wolfSSL_i2d_PKCS7(PKCS7 *p7, unsigned char **out)
+int cI_i2d_PKCS7(PKCS7 *p7, unsigned char **out)
 {
     byte* output = NULL;
     int localBuf = 0;
     int len;
     WC_RNG rng;
-    int ret = WOLFSSL_FAILURE;
-    WOLFSSL_ENTER("wolfSSL_i2d_PKCS7");
+    int ret = CI_FAILURE;
+    CI_ENTER("cI_i2d_PKCS7");
 
     if (!out || !p7) {
-        WOLFSSL_MSG("Bad parameter");
-        return WOLFSSL_FAILURE;
+        CI_MSG("Bad parameter");
+        return CI_FAILURE;
     }
 
     if (!p7->rng) {
         if (wc_InitRng(&rng) != 0) {
-            WOLFSSL_MSG("wc_InitRng error");
-            return WOLFSSL_FAILURE;
+            CI_MSG("wc_InitRng error");
+            return CI_FAILURE;
         }
         p7->rng = &rng; /* cppcheck-suppress autoVariables
                          */
     }
 
     if ((len = wc_PKCS7_EncodeSignedData(p7, NULL, 0)) < 0) {
-        WOLFSSL_MSG("wc_PKCS7_EncodeSignedData error");
+        CI_MSG("wc_PKCS7_EncodeSignedData error");
         goto cleanup;
     }
 
     if (*out == NULL) {
         output = (byte*)XMALLOC(len, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         if (!output) {
-            WOLFSSL_MSG("malloc error");
+            CI_MSG("malloc error");
             goto cleanup;
         }
         localBuf = 1;
@@ -387,7 +387,7 @@ int wolfSSL_i2d_PKCS7(PKCS7 *p7, unsigned char **out)
     }
 
     if ((len = wc_PKCS7_EncodeSignedData(p7, output, (word32)len)) < 0) {
-        WOLFSSL_MSG("wc_PKCS7_EncodeSignedData error");
+        CI_MSG("wc_PKCS7_EncodeSignedData error");
         goto cleanup;
     }
 
@@ -397,36 +397,36 @@ cleanup:
         wc_FreeRng(&rng);
         p7->rng = NULL;
     }
-    if (ret == WOLFSSL_FAILURE && localBuf && output)
+    if (ret == CI_FAILURE && localBuf && output)
         XFREE(output, NULL, DYNAMIC_TYPE_TMP_BUFFER);
-    if (ret != WOLFSSL_FAILURE)
+    if (ret != CI_FAILURE)
         *out = output;
     return ret;
 }
 
-int wolfSSL_i2d_PKCS7_bio(WOLFSSL_BIO *bio, PKCS7 *p7)
+int cI_i2d_PKCS7_bio(CI_BIO *bio, PKCS7 *p7)
 {
     byte* output = NULL;
     int len;
-    int ret = WOLFSSL_FAILURE;
-    WOLFSSL_ENTER("wolfSSL_i2d_PKCS7_bio");
+    int ret = CI_FAILURE;
+    CI_ENTER("cI_i2d_PKCS7_bio");
 
     if (!bio || !p7) {
-        WOLFSSL_MSG("Bad parameter");
-        return WOLFSSL_FAILURE;
+        CI_MSG("Bad parameter");
+        return CI_FAILURE;
     }
 
-    if ((len = wolfSSL_i2d_PKCS7(p7, &output)) == WOLFSSL_FAILURE) {
-        WOLFSSL_MSG("wolfSSL_i2d_PKCS7 error");
+    if ((len = cI_i2d_PKCS7(p7, &output)) == CI_FAILURE) {
+        CI_MSG("cI_i2d_PKCS7 error");
         goto cleanup;
     }
 
-    if (wolfSSL_BIO_write(bio, output, len) <= 0) {
-        WOLFSSL_MSG("wolfSSL_BIO_write error");
+    if (cI_BIO_write(bio, output, len) <= 0) {
+        CI_MSG("cI_BIO_write error");
         goto cleanup;
     }
 
-    ret = WOLFSSL_SUCCESS;
+    ret = CI_SUCCESS;
 cleanup:
     if (output)
         XFREE(output, NULL, DYNAMIC_TYPE_TMP_BUFFER);
@@ -459,44 +459,44 @@ cleanup:
  *
  * Returns valid PKCS7 structure pointer, or NULL if an error occurred.
  */
-PKCS7* wolfSSL_PKCS7_sign(WOLFSSL_X509* signer, WOLFSSL_EVP_PKEY* pkey,
-        WOLFSSL_STACK* certs, WOLFSSL_BIO* in, int flags)
+PKCS7* cI_PKCS7_sign(CI_X509* signer, CI_EVP_PKEY* pkey,
+        CI_STACK* certs, CI_BIO* in, int flags)
 {
     int err = 0;
-    WOLFSSL_PKCS7* p7 = NULL;
-    WOLFSSL_STACK* cert = certs;
+    CI_PKCS7* p7 = NULL;
+    CI_STACK* cert = certs;
 
-    WOLFSSL_ENTER("wolfSSL_PKCS7_sign");
+    CI_ENTER("cI_PKCS7_sign");
 
     if (flags & PKCS7_NOCERTS) {
-        WOLFSSL_MSG("PKCS7_NOCERTS flag not yet supported");
+        CI_MSG("PKCS7_NOCERTS flag not yet supported");
         err = 1;
     }
 
     if (flags & PKCS7_PARTIAL) {
-        WOLFSSL_MSG("PKCS7_PARTIAL flag not yet supported");
+        CI_MSG("PKCS7_PARTIAL flag not yet supported");
         err = 1;
     }
 
     if ((err == 0) && (signer == NULL || signer->derCert == NULL ||
                        signer->derCert->length == 0)) {
-        WOLFSSL_MSG("Bad function arg, signer is NULL or incomplete");
+        CI_MSG("Bad function arg, signer is NULL or incomplete");
         err = 1;
     }
 
     if ((err == 0) && (pkey == NULL || pkey->pkey.ptr == NULL ||
                        pkey->pkey_sz <= 0)) {
-        WOLFSSL_MSG("Bad function arg, pkey is NULL or incomplete");
+        CI_MSG("Bad function arg, pkey is NULL or incomplete");
         err = 1;
     }
 
     if ((err == 0) && (in == NULL) && !(flags & PKCS7_STREAM)) {
-        WOLFSSL_MSG("input data required unless PKCS7_STREAM used");
+        CI_MSG("input data required unless PKCS7_STREAM used");
         err = 1;
     }
 
-    if ((err == 0) && ((p7 = (WOLFSSL_PKCS7*)wolfSSL_PKCS7_new()) == NULL)) {
-        WOLFSSL_MSG("Error allocating new WOLFSSL_PKCS7");
+    if ((err == 0) && ((p7 = (CI_PKCS7*)cI_PKCS7_new()) == NULL)) {
+        CI_MSG("Error allocating new CI_PKCS7");
         err = 1;
     }
 
@@ -504,7 +504,7 @@ PKCS7* wolfSSL_PKCS7_sign(WOLFSSL_X509* signer, WOLFSSL_EVP_PKEY* pkey,
     if (err == 0) {
         if (wc_PKCS7_InitWithCert(&p7->pkcs7, signer->derCert->buffer,
                                   signer->derCert->length) != 0) {
-            WOLFSSL_MSG("Failed to load signer certificate");
+            CI_MSG("Failed to load signer certificate");
             err = 1;
         }
     }
@@ -524,7 +524,7 @@ PKCS7* wolfSSL_PKCS7_sign(WOLFSSL_X509* signer, WOLFSSL_EVP_PKEY* pkey,
             if (wc_PKCS7_AddCertificate(&p7->pkcs7,
                                 cert->data.x509->derCert->buffer,
                                 cert->data.x509->derCert->length) != 0) {
-                WOLFSSL_MSG("Error in wc_PKCS7_AddCertificate");
+                CI_MSG("Error in wc_PKCS7_AddCertificate");
                 err = 1;
             }
         }
@@ -533,7 +533,7 @@ PKCS7* wolfSSL_PKCS7_sign(WOLFSSL_X509* signer, WOLFSSL_EVP_PKEY* pkey,
 
     if ((err == 0) && (flags & PKCS7_DETACHED)) {
         if (wc_PKCS7_SetDetached(&p7->pkcs7, 1) != 0) {
-            WOLFSSL_MSG("Failed to set signature detached");
+            CI_MSG("Failed to set signature detached");
             err = 1;
         }
     }
@@ -543,13 +543,13 @@ PKCS7* wolfSSL_PKCS7_sign(WOLFSSL_X509* signer, WOLFSSL_EVP_PKEY* pkey,
         return (PKCS7*)p7;
     }
 
-    if ((err == 0) && (wolfSSL_PKCS7_final((PKCS7*)p7, in, flags) != 1)) {
-        WOLFSSL_MSG("Error calling wolfSSL_PKCS7_final");
+    if ((err == 0) && (cI_PKCS7_final((PKCS7*)p7, in, flags) != 1)) {
+        CI_MSG("Error calling cI_PKCS7_final");
         err = 1;
     }
 
     if ((err != 0) && (p7 != NULL)) {
-        wolfSSL_PKCS7_free((PKCS7*)p7);
+        cI_PKCS7_free((PKCS7*)p7);
         p7 = NULL;
     }
 
@@ -566,18 +566,18 @@ PKCS7* wolfSSL_PKCS7_sign(WOLFSSL_X509* signer, WOLFSSL_EVP_PKEY* pkey,
  * Copy input BIO to output BIO, but convert all line endings to CRLF (\r\n),
  * used by PKCS7_final().
  *
- * in  - input WOLFSSL_BIO to be converted
- * out - output WOLFSSL_BIO to hold copy of in, with line endings adjusted
+ * in  - input CI_BIO to be converted
+ * out - output CI_BIO to hold copy of in, with line endings adjusted
  *
  * Return 0 on success, negative on error
  */
-static int wolfSSL_BIO_to_MIME_crlf(WOLFSSL_BIO* in, WOLFSSL_BIO* out)
+static int cI_BIO_to_MIME_crlf(CI_BIO* in, CI_BIO* out)
 {
     int ret = 0;
     int lineLen = 0;
     word32 canonLineLen = 0;
     char* canonLine = NULL;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     char* line = NULL;
 #else
     char line[MAX_MIME_LINE_LEN];
@@ -587,7 +587,7 @@ static int wolfSSL_BIO_to_MIME_crlf(WOLFSSL_BIO* in, WOLFSSL_BIO* out)
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     line = (char*)XMALLOC(MAX_MIME_LINE_LEN, in->heap,
                           DYNAMIC_TYPE_TMP_BUFFER);
     if (line == NULL) {
@@ -596,7 +596,7 @@ static int wolfSSL_BIO_to_MIME_crlf(WOLFSSL_BIO* in, WOLFSSL_BIO* out)
 #endif
     XMEMSET(line, 0, MAX_MIME_LINE_LEN);
 
-    while ((lineLen = wolfSSL_BIO_gets(in, line, MAX_MIME_LINE_LEN)) > 0) {
+    while ((lineLen = cI_BIO_gets(in, line, MAX_MIME_LINE_LEN)) > 0) {
 
         if (line[lineLen - 1] == '\r' || line[lineLen - 1] == '\n') {
             canonLineLen = (word32)lineLen;
@@ -611,7 +611,7 @@ static int wolfSSL_BIO_to_MIME_crlf(WOLFSSL_BIO* in, WOLFSSL_BIO* out)
                 canonLineLen--;
             }
 
-            if (wolfSSL_BIO_write(out, canonLine, (int)canonLineLen) < 0) {
+            if (cI_BIO_write(out, canonLine, (int)canonLineLen) < 0) {
                 ret = -1;
                 break;
             }
@@ -620,7 +620,7 @@ static int wolfSSL_BIO_to_MIME_crlf(WOLFSSL_BIO* in, WOLFSSL_BIO* out)
         }
         else {
             /* no line ending in current line, write direct to out */
-            if (wolfSSL_BIO_write(out, line, lineLen) < 0) {
+            if (cI_BIO_write(out, line, lineLen) < 0) {
                 ret = -1;
                 break;
             }
@@ -630,7 +630,7 @@ static int wolfSSL_BIO_to_MIME_crlf(WOLFSSL_BIO* in, WOLFSSL_BIO* out)
     if (canonLine != NULL) {
         XFREE(canonLine, NULL, DYNAMIC_TYPE_PKCS7);
     }
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(line, in->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -660,33 +660,33 @@ static const char contTypeText[] = "Content-Type: text/plain\r\n\r\n";
  *
  * Returns 1 on success, 0 on error
  */
-int wolfSSL_PKCS7_final(PKCS7* pkcs7, WOLFSSL_BIO* in, int flags)
+int cI_PKCS7_final(PKCS7* pkcs7, CI_BIO* in, int flags)
 {
     int ret = 1;
     int memSz = 0;
     unsigned char* mem = NULL;
-    WOLFSSL_PKCS7* p7 = (WOLFSSL_PKCS7*)pkcs7;
-    WOLFSSL_BIO* data = NULL;
+    CI_PKCS7* p7 = (CI_PKCS7*)pkcs7;
+    CI_BIO* data = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_PKCS7_final");
+    CI_ENTER("cI_PKCS7_final");
 
     if (p7 == NULL || in == NULL) {
-        WOLFSSL_MSG("Bad input args to PKCS7_final");
+        CI_MSG("Bad input args to PKCS7_final");
         ret = 0;
     }
 
     if (ret == 1) {
-        if ((data = wolfSSL_BIO_new(wolfSSL_BIO_s_mem())) == NULL) {
-            WOLFSSL_MSG("Error in wolfSSL_BIO_new");
+        if ((data = cI_BIO_new(cI_BIO_s_mem())) == NULL) {
+            CI_MSG("Error in cI_BIO_new");
             ret = 0;
         }
     }
 
     /* prepend Content-Type header if PKCS7_TEXT */
     if ((ret == 1) && (flags & PKCS7_TEXT)) {
-        if (wolfSSL_BIO_write(data, contTypeText,
+        if (cI_BIO_write(data, contTypeText,
                               (int)XSTR_SIZEOF(contTypeText)) < 0) {
-            WOLFSSL_MSG("Error prepending Content-Type header");
+            CI_MSG("Error prepending Content-Type header");
             ret = 0;
         }
     }
@@ -696,24 +696,24 @@ int wolfSSL_PKCS7_final(PKCS7* pkcs7, WOLFSSL_BIO* in, int flags)
         if (flags & PKCS7_BINARY) {
 
             /* no CRLF conversion, direct copy content */
-            if ((memSz = wolfSSL_BIO_get_len(in)) <= 0) {
+            if ((memSz = cI_BIO_get_len(in)) <= 0) {
                 ret = 0;
             }
             if (ret == 1) {
                 mem = (unsigned char*)XMALLOC(memSz, in->heap,
                                               DYNAMIC_TYPE_TMP_BUFFER);
                 if (mem == NULL) {
-                    WOLFSSL_MSG("Failed to allocate memory for input data");
+                    CI_MSG("Failed to allocate memory for input data");
                     ret = 0;
                 }
             }
 
             if (ret == 1) {
-                if (wolfSSL_BIO_read(in, mem, memSz) != memSz) {
-                    WOLFSSL_MSG("Error reading from input BIO");
+                if (cI_BIO_read(in, mem, memSz) != memSz) {
+                    CI_MSG("Error reading from input BIO");
                     ret = 0;
                 }
-                else if (wolfSSL_BIO_write(data, mem, memSz) < 0) {
+                else if (cI_BIO_write(data, mem, memSz) < 0) {
                     ret = 0;
                 }
             }
@@ -725,23 +725,23 @@ int wolfSSL_PKCS7_final(PKCS7* pkcs7, WOLFSSL_BIO* in, int flags)
         else {
     #ifdef HAVE_SMIME
             /* convert content line endings to CRLF */
-            if (wolfSSL_BIO_to_MIME_crlf(in, data) != 0) {
-                WOLFSSL_MSG("Error converting line endings to CRLF");
+            if (cI_BIO_to_MIME_crlf(in, data) != 0) {
+                CI_MSG("Error converting line endings to CRLF");
                 ret = 0;
             }
             else {
                 p7->pkcs7.contentCRLF = 1;
             }
     #else
-            WOLFSSL_MSG("Without PKCS7_BINARY requires wolfSSL to be built "
+            CI_MSG("Without PKCS7_BINARY requires cI to be built "
                         "with HAVE_SMIME");
             ret = 0;
     #endif
         }
     }
 
-    if ((ret == 1) && ((memSz = wolfSSL_BIO_get_mem_data(data, &mem)) < 0)) {
-        WOLFSSL_MSG("Error in wolfSSL_BIO_get_mem_data");
+    if ((ret == 1) && ((memSz = cI_BIO_get_mem_data(data, &mem)) < 0)) {
+        CI_MSG("Error in cI_BIO_get_mem_data");
         ret = 0;
     }
 
@@ -765,31 +765,31 @@ int wolfSSL_PKCS7_final(PKCS7* pkcs7, WOLFSSL_BIO* in, int flags)
     }
 
     if (data != NULL) {
-        wolfSSL_BIO_free(data);
+        cI_BIO_free(data);
     }
 
     return ret;
 }
 
-int wolfSSL_PKCS7_verify(PKCS7* pkcs7, WOLFSSL_STACK* certs,
-        WOLFSSL_X509_STORE* store, WOLFSSL_BIO* in, WOLFSSL_BIO* out, int flags)
+int cI_PKCS7_verify(PKCS7* pkcs7, CI_STACK* certs,
+        CI_X509_STORE* store, CI_BIO* in, CI_BIO* out, int flags)
 {
     int i, ret = 0;
     unsigned char* mem = NULL;
     int memSz = 0;
-    WOLFSSL_PKCS7* p7 = (WOLFSSL_PKCS7*)pkcs7;
+    CI_PKCS7* p7 = (CI_PKCS7*)pkcs7;
     int contTypeLen;
-    WOLFSSL_X509* signer = NULL;
-    WOLFSSL_STACK* signers = NULL;
+    CI_X509* signer = NULL;
+    CI_STACK* signers = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_PKCS7_verify");
+    CI_ENTER("cI_PKCS7_verify");
 
     if (pkcs7 == NULL)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 
     if (in != NULL) {
-        if ((memSz = wolfSSL_BIO_get_mem_data(in, &mem)) < 0)
-            return WOLFSSL_FAILURE;
+        if ((memSz = cI_BIO_get_mem_data(in, &mem)) < 0)
+            return CI_FAILURE;
 
         p7->pkcs7.content = mem;
         p7->pkcs7.contentSz = (word32)memSz;
@@ -804,33 +804,33 @@ int wolfSSL_PKCS7_verify(PKCS7* pkcs7, WOLFSSL_STACK* certs,
 
     ret = wc_PKCS7_VerifySignedData(&p7->pkcs7, p7->data, p7->len);
     if (ret != 0)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 
     if ((flags & PKCS7_NOVERIFY) != PKCS7_NOVERIFY) {
         /* Verify signer certificates */
         if (store == NULL || store->cm == NULL) {
-            WOLFSSL_MSG("No store or store certs, but PKCS7_NOVERIFY not set");
-            return WOLFSSL_FAILURE;
+            CI_MSG("No store or store certs, but PKCS7_NOVERIFY not set");
+            return CI_FAILURE;
         }
 
-        signers = wolfSSL_PKCS7_get0_signers(pkcs7, certs, flags);
+        signers = cI_PKCS7_get0_signers(pkcs7, certs, flags);
         if (signers == NULL) {
-            WOLFSSL_MSG("No signers found to verify");
-            return WOLFSSL_FAILURE;
+            CI_MSG("No signers found to verify");
+            return CI_FAILURE;
         }
-        for (i = 0; i < wolfSSL_sk_X509_num(signers); i++) {
-            signer = wolfSSL_sk_X509_value(signers, i);
+        for (i = 0; i < cI_sk_X509_num(signers); i++) {
+            signer = cI_sk_X509_value(signers, i);
 
-            if (wolfSSL_CertManagerVerifyBuffer(store->cm,
+            if (cI_CertManagerVerifyBuffer(store->cm,
                         signer->derCert->buffer,
                         signer->derCert->length,
-                        WOLFSSL_FILETYPE_ASN1) != WOLFSSL_SUCCESS) {
-                WOLFSSL_MSG("Failed to verify signer certificate");
-                wolfSSL_sk_X509_pop_free(signers, NULL);
-                return WOLFSSL_FAILURE;
+                        CI_FILETYPE_ASN1) != CI_SUCCESS) {
+                CI_MSG("Failed to verify signer certificate");
+                cI_sk_X509_pop_free(signers, NULL);
+                return CI_FAILURE;
             }
         }
-        wolfSSL_sk_X509_pop_free(signers, NULL);
+        cI_sk_X509_pop_free(signers, NULL);
     }
 
     if (flags & PKCS7_TEXT) {
@@ -838,52 +838,52 @@ int wolfSSL_PKCS7_verify(PKCS7* pkcs7, WOLFSSL_STACK* certs,
         contTypeLen = XSTR_SIZEOF(contTypeText);
         if ((p7->pkcs7.contentSz < (word32)contTypeLen) ||
             (XMEMCMP(p7->pkcs7.content, contTypeText, contTypeLen) != 0)) {
-            WOLFSSL_MSG("Error PKCS7 Content-Type not found with PKCS7_TEXT");
-            return WOLFSSL_FAILURE;
+            CI_MSG("Error PKCS7 Content-Type not found with PKCS7_TEXT");
+            return CI_FAILURE;
         }
         p7->pkcs7.content += contTypeLen;
         p7->pkcs7.contentSz -= contTypeLen;
     }
 
     if (out != NULL) {
-        wolfSSL_BIO_write(out, p7->pkcs7.content, p7->pkcs7.contentSz);
+        cI_BIO_write(out, p7->pkcs7.content, p7->pkcs7.contentSz);
     }
 
-    WOLFSSL_LEAVE("wolfSSL_PKCS7_verify", WOLFSSL_SUCCESS);
+    CI_LEAVE("cI_PKCS7_verify", CI_SUCCESS);
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 /**
  * This API was added as a helper function for libest. It
  * encodes a stack of certificates to pkcs7 format.
  * @param pkcs7 PKCS7 parameter object
- * @param certs WOLFSSL_STACK_OF(WOLFSSL_X509)*
+ * @param certs CI_STACK_OF(CI_X509)*
  * @param out   Output bio
- * @return WOLFSSL_SUCCESS on success and WOLFSSL_FAILURE on failure
+ * @return CI_SUCCESS on success and CI_FAILURE on failure
  */
-int wolfSSL_PKCS7_encode_certs(PKCS7* pkcs7, WOLFSSL_STACK* certs,
-        WOLFSSL_BIO* out)
+int cI_PKCS7_encode_certs(PKCS7* pkcs7, CI_STACK* certs,
+        CI_BIO* out)
 {
     int ret;
-    WOLFSSL_PKCS7* p7;
-    WOLFSSL_ENTER("wolfSSL_PKCS7_encode_certs");
+    CI_PKCS7* p7;
+    CI_ENTER("cI_PKCS7_encode_certs");
 
     if (!pkcs7 || !certs || !out) {
-        WOLFSSL_MSG("Bad parameter");
-        return WOLFSSL_FAILURE;
+        CI_MSG("Bad parameter");
+        return CI_FAILURE;
     }
 
-    p7 = (WOLFSSL_PKCS7*)pkcs7;
+    p7 = (CI_PKCS7*)pkcs7;
 
     /* take ownership of certs */
     p7->certs = certs;
     /* TODO: takes ownership even on failure below but not on above failure. */
 
     if (pkcs7->certList) {
-        WOLFSSL_MSG("wolfSSL_PKCS7_encode_certs called multiple times on same "
+        CI_MSG("cI_PKCS7_encode_certs called multiple times on same "
                     "struct");
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
 
     if (certs) {
@@ -892,14 +892,14 @@ int wolfSSL_PKCS7_encode_certs(PKCS7* pkcs7, WOLFSSL_STACK* certs,
         byte version = pkcs7->version;
 
         if (!certs->data.x509 || !certs->data.x509->derCert) {
-            WOLFSSL_MSG("Missing cert");
-            return WOLFSSL_FAILURE;
+            CI_MSG("Missing cert");
+            return CI_FAILURE;
         }
 
         if (wc_PKCS7_InitWithCert(pkcs7, certs->data.x509->derCert->buffer,
                                       certs->data.x509->derCert->length) != 0) {
-            WOLFSSL_MSG("wc_PKCS7_InitWithCert error");
-            return WOLFSSL_FAILURE;
+            CI_MSG("wc_PKCS7_InitWithCert error");
+            return CI_FAILURE;
         }
         certs = certs->next;
 
@@ -910,36 +910,36 @@ int wolfSSL_PKCS7_encode_certs(PKCS7* pkcs7, WOLFSSL_STACK* certs,
     /* Add the certs to the PKCS7 struct */
     while (certs) {
         if (!certs->data.x509 || !certs->data.x509->derCert) {
-            WOLFSSL_MSG("Missing cert");
-            return WOLFSSL_FAILURE;
+            CI_MSG("Missing cert");
+            return CI_FAILURE;
         }
         if (wc_PKCS7_AddCertificate(pkcs7, certs->data.x509->derCert->buffer,
                                       certs->data.x509->derCert->length) != 0) {
-            WOLFSSL_MSG("wc_PKCS7_AddCertificate error");
-            return WOLFSSL_FAILURE;
+            CI_MSG("wc_PKCS7_AddCertificate error");
+            return CI_FAILURE;
         }
         certs = certs->next;
     }
 
     if (wc_PKCS7_SetSignerIdentifierType(pkcs7, DEGENERATE_SID) != 0) {
-        WOLFSSL_MSG("wc_PKCS7_SetSignerIdentifierType error");
-        return WOLFSSL_FAILURE;
+        CI_MSG("wc_PKCS7_SetSignerIdentifierType error");
+        return CI_FAILURE;
     }
 
-    ret = wolfSSL_i2d_PKCS7_bio(out, pkcs7);
+    ret = cI_i2d_PKCS7_bio(out, pkcs7);
 
     return ret;
 }
 
 /******************************************************************************
-* wolfSSL_PEM_write_bio_PKCS7 - writes the PKCS7 data to BIO
+* cI_PEM_write_bio_PKCS7 - writes the PKCS7 data to BIO
 *
 * RETURNS:
-* returns WOLFSSL_SUCCESS on success, otherwise returns WOLFSSL_FAILURE
+* returns CI_SUCCESS on success, otherwise returns CI_FAILURE
 */
-int wolfSSL_PEM_write_bio_PKCS7(WOLFSSL_BIO* bio, PKCS7* p7)
+int cI_PEM_write_bio_PKCS7(CI_BIO* bio, PKCS7* p7)
 {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte* outputHead;
     byte* outputFoot;
 #else
@@ -956,12 +956,12 @@ int wolfSSL_PEM_write_bio_PKCS7(WOLFSSL_BIO* bio, PKCS7* p7)
     byte hashBuf[WC_MAX_DIGEST_SIZE];
     word32 hashSz = -1;
 
-    WOLFSSL_ENTER("wolfSSL_PEM_write_bio_PKCS7");
+    CI_ENTER("cI_PEM_write_bio_PKCS7");
 
     if (bio == NULL || p7 == NULL)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     outputHead = (byte*)XMALLOC(outputHeadSz, bio->heap,
         DYNAMIC_TYPE_TMP_BUFFER);
     if (outputHead == NULL)
@@ -988,7 +988,7 @@ int wolfSSL_PEM_write_bio_PKCS7(WOLFSSL_BIO* bio, PKCS7* p7)
         case SIGNED_DATA:
             break;
         default:
-            WOLFSSL_MSG("Unknown PKCS#7 Type");
+            CI_MSG("Unknown PKCS#7 Type");
             goto error;
     };
 
@@ -1028,18 +1028,18 @@ int wolfSSL_PEM_write_bio_PKCS7(WOLFSSL_BIO* bio, PKCS7* p7)
     if (wc_DerToPemEx(output, outputSz, pem, (word32)pemSz, NULL, CERT_TYPE) < 0) {
         goto error;
     }
-    if ((wolfSSL_BIO_write(bio, pem, pemSz) == pemSz)) {
+    if ((cI_BIO_write(bio, pem, pemSz) == pemSz)) {
         XFREE(output, bio->heap, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(pem, bio->heap, DYNAMIC_TYPE_TMP_BUFFER);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(outputHead, bio->heap, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(outputFoot, bio->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
-        return WOLFSSL_SUCCESS;
+        return CI_SUCCESS;
     }
 
 error:
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if (outputHead) {
         XFREE(outputHead, bio->heap, DYNAMIC_TYPE_TMP_BUFFER);
     }
@@ -1053,20 +1053,20 @@ error:
     if (pem) {
         XFREE(pem, bio->heap, DYNAMIC_TYPE_TMP_BUFFER);
     }
-    return WOLFSSL_FAILURE;
+    return CI_FAILURE;
 }
 
 #ifdef HAVE_SMIME
 /*****************************************************************************
-* wolfSSL_SMIME_read_PKCS7 - Reads the given S/MIME message and parses it into
+* cI_SMIME_read_PKCS7 - Reads the given S/MIME message and parses it into
 * a PKCS7 object. In case of a multipart message, stores the signed data in
 * bcont.
 *
 * RETURNS:
 * returns pointer to a PKCS7 structure on success, otherwise returns NULL
 */
-PKCS7* wolfSSL_SMIME_read_PKCS7(WOLFSSL_BIO* in,
-        WOLFSSL_BIO** bcont)
+PKCS7* cI_SMIME_read_PKCS7(CI_BIO* in,
+        CI_BIO** bcont)
 {
     MimeHdr* allHdrs = NULL;
     MimeHdr* curHdr = NULL;
@@ -1101,16 +1101,16 @@ PKCS7* wolfSSL_SMIME_read_PKCS7(WOLFSSL_BIO* in,
     static const char kAppPkcs7Mime[] = "application/pkcs7-mime";
     static const char kAppXPkcs7Mime[] = "application/x-pkcs7-mime";
 
-    WOLFSSL_ENTER("wolfSSL_SMIME_read_PKCS7");
+    CI_ENTER("cI_SMIME_read_PKCS7");
 
     if (in == NULL || bcont == NULL) {
         goto error;
     }
-    inLen = wolfSSL_BIO_get_len(in);
+    inLen = cI_BIO_get_len(in);
     if (inLen <= 0) {
         goto error;
     }
-    remainLen = wolfSSL_BIO_get_len(in);
+    remainLen = cI_BIO_get_len(in);
     if (remainLen <= 0) {
         goto error;
     }
@@ -1119,14 +1119,14 @@ PKCS7* wolfSSL_SMIME_read_PKCS7(WOLFSSL_BIO* in,
     if (section == NULL) {
         goto error;
     }
-    lineLen = wolfSSL_BIO_gets(in, section, remainLen);
+    lineLen = cI_BIO_gets(in, section, remainLen);
     if (lineLen <= 0) {
         goto error;
     }
     while (isEnd == 0 && remainLen > 0) {
         sectionLen += lineLen;
         remainLen -= lineLen;
-        lineLen = wolfSSL_BIO_gets(in, &section[sectionLen], remainLen);
+        lineLen = cI_BIO_gets(in, &section[sectionLen], remainLen);
         if (lineLen <= 0) {
             goto error;
         }
@@ -1141,7 +1141,7 @@ PKCS7* wolfSSL_SMIME_read_PKCS7(WOLFSSL_BIO* in,
     section[sectionLen] = '\0';
     ret = wc_MIME_parse_headers(section, sectionLen, &allHdrs);
     if (ret < 0) {
-        WOLFSSL_MSG("Parsing MIME headers failed.");
+        CI_MSG("Parsing MIME headers failed.");
         goto error;
     }
     isEnd = 0;
@@ -1171,7 +1171,7 @@ PKCS7* wolfSSL_SMIME_read_PKCS7(WOLFSSL_BIO* in,
             XSTRNCPY(&boundary[2], curParam->value, boundLen-2);
 
             /* Parse up to first boundary, ignore everything here. */
-            lineLen = wolfSSL_BIO_gets(in, section, remainLen);
+            lineLen = cI_BIO_gets(in, section, remainLen);
             if (lineLen <= 0) {
                 goto error;
             }
@@ -1179,7 +1179,7 @@ PKCS7* wolfSSL_SMIME_read_PKCS7(WOLFSSL_BIO* in,
                    remainLen > 0) {
                 sectionLen += lineLen;
                 remainLen -= lineLen;
-                lineLen = wolfSSL_BIO_gets(in, &section[sectionLen],
+                lineLen = cI_BIO_gets(in, &section[sectionLen],
                                            remainLen);
                 if (lineLen <= 0) {
                     goto error;
@@ -1195,7 +1195,7 @@ PKCS7* wolfSSL_SMIME_read_PKCS7(WOLFSSL_BIO* in,
                 goto error;
             }
 
-            lineLen = wolfSSL_BIO_gets(in, section, remainLen);
+            lineLen = cI_BIO_gets(in, section, remainLen);
             if (lineLen < 0) {
                 goto error;
             }
@@ -1226,7 +1226,7 @@ PKCS7* wolfSSL_SMIME_read_PKCS7(WOLFSSL_BIO* in,
                 sectionLen += lineLen;
                 remainLen -= lineLen;
 
-                lineLen = wolfSSL_BIO_gets(in, &section[sectionLen],
+                lineLen = cI_BIO_gets(in, &section[sectionLen],
                                            remainLen);
                 if (lineLen <= 0) {
                     goto error;
@@ -1252,13 +1252,13 @@ PKCS7* wolfSSL_SMIME_read_PKCS7(WOLFSSL_BIO* in,
 
             canonSection[canonPos+1] = '\0';
 
-            *bcont = wolfSSL_BIO_new(wolfSSL_BIO_s_mem());
-            ret = wolfSSL_BIO_write(*bcont, canonSection,
+            *bcont = cI_BIO_new(cI_BIO_s_mem());
+            ret = cI_BIO_write(*bcont, canonSection,
                                     canonPos + 1);
             if (ret != (canonPos+1)) {
                 goto error;
             }
-            if ((bcontMemSz = wolfSSL_BIO_get_mem_data(*bcont, &bcontMem))
+            if ((bcontMemSz = cI_BIO_get_mem_data(*bcont, &bcontMem))
                                                                           < 0) {
                 goto error;
             }
@@ -1269,14 +1269,14 @@ PKCS7* wolfSSL_SMIME_read_PKCS7(WOLFSSL_BIO* in,
             allHdrs = NULL;
             section[0] = '\0';
             sectionLen = 0;
-            lineLen = wolfSSL_BIO_gets(in, section, remainLen);
+            lineLen = cI_BIO_gets(in, section, remainLen);
             if (lineLen <= 0) {
                 goto error;
             }
             while (isEnd == 0 && remainLen > 0) {
                 sectionLen += lineLen;
                 remainLen -= lineLen;
-                lineLen = wolfSSL_BIO_gets(in, &section[sectionLen],
+                lineLen = cI_BIO_gets(in, &section[sectionLen],
                                            remainLen);
                 if (lineLen <= 0) {
                     goto error;
@@ -1292,7 +1292,7 @@ PKCS7* wolfSSL_SMIME_read_PKCS7(WOLFSSL_BIO* in,
             section[sectionLen] = '\0';
             ret = wc_MIME_parse_headers(section, sectionLen, &allHdrs);
             if (ret < 0) {
-                WOLFSSL_MSG("Parsing MIME headers failed.");
+                CI_MSG("Parsing MIME headers failed.");
                 goto error;
             }
             curHdr = wc_MIME_find_header_name(kContType, allHdrs);
@@ -1300,19 +1300,19 @@ PKCS7* wolfSSL_SMIME_read_PKCS7(WOLFSSL_BIO* in,
                                    XSTR_SIZEOF(kAppPkcsSign)) &&
                                    XSTRNCMP(curHdr->body, kAppXPkcsSign,
                                    XSTR_SIZEOF(kAppXPkcsSign)))) {
-                WOLFSSL_MSG("S/MIME headers not found inside "
+                CI_MSG("S/MIME headers not found inside "
                             "multipart message.\n");
                 goto error;
             }
 
             section[0] = '\0';
             sectionLen = 0;
-            lineLen = wolfSSL_BIO_gets(in, section, remainLen);
+            lineLen = cI_BIO_gets(in, section, remainLen);
             while (XSTRNCMP(&section[sectionLen], boundary, boundLen) &&
                    remainLen > 0) {
                 sectionLen += lineLen;
                 remainLen -= lineLen;
-                lineLen = wolfSSL_BIO_gets(in, &section[sectionLen],
+                lineLen = cI_BIO_gets(in, &section[sectionLen],
                                            remainLen);
                 if (lineLen <= 0) {
                     goto error;
@@ -1327,28 +1327,28 @@ PKCS7* wolfSSL_SMIME_read_PKCS7(WOLFSSL_BIO* in,
                                   XSTR_SIZEOF(kAppPkcs7Mime)) ||
                         !XSTRNCMP(curHdr->body, kAppXPkcs7Mime,
                                   XSTR_SIZEOF(kAppXPkcs7Mime)))) {
-        sectionLen = wolfSSL_BIO_get_len(in);
+        sectionLen = cI_BIO_get_len(in);
         if (sectionLen <= 0) {
             goto error;
         }
-        ret = wolfSSL_BIO_read(in, section, sectionLen);
+        ret = cI_BIO_read(in, section, sectionLen);
         if (ret < 0 || ret != sectionLen) {
-            WOLFSSL_MSG("Error reading input BIO.");
+            CI_MSG("Error reading input BIO.");
             goto error;
         }
     }
     else {
-        WOLFSSL_MSG("S/MIME headers not found.");
+        CI_MSG("S/MIME headers not found.");
         goto error;
     }
 
     curHdr = wc_MIME_find_header_name(kCTE, allHdrs);
     if (curHdr == NULL) {
-        WOLFSSL_MSG("Content-Transfer-Encoding header not found, "
+        CI_MSG("Content-Transfer-Encoding header not found, "
                     "assuming base64 encoding.");
     }
     else if (XSTRNCMP(curHdr->body, "base64", XSTRLEN("base64"))) {
-        WOLFSSL_MSG("S/MIME encodings other than base64 are not "
+        CI_MSG("S/MIME encodings other than base64 are not "
                     "currently supported.\n");
         goto error;
     }
@@ -1370,10 +1370,10 @@ PKCS7* wolfSSL_SMIME_read_PKCS7(WOLFSSL_BIO* in,
     section[sectionLen] = '\0';
     ret = Base64_Decode((const byte*)section, (word32)sectionLen, out, &outLen);
     if (ret < 0) {
-        WOLFSSL_MSG("Error base64 decoding S/MIME message.");
+        CI_MSG("Error base64 decoding S/MIME message.");
         goto error;
     }
-    pkcs7 = wolfSSL_d2i_PKCS7_only(NULL, (const unsigned char**)&out, (int)outLen,
+    pkcs7 = cI_d2i_PKCS7_only(NULL, (const unsigned char**)&out, (int)outLen,
         bcontMem, (word32)bcontMemSz);
 
     wc_MIME_free_hdrs(allHdrs);
@@ -1392,7 +1392,7 @@ error:
     if (canonLine != NULL)
         XFREE(canonLine, NULL, DYNAMIC_TYPE_PKCS7);
     if (bcont) {
-        wolfSSL_BIO_free(*bcont);
+        cI_BIO_free(*bcont);
         *bcont = NULL; /* reset 'bcount' pointer to NULL on failure */
     }
 
@@ -1401,7 +1401,7 @@ error:
 
 /* Convert hash algo OID (from Hash_Sum in asn.h) to SMIME string equivalent.
  * Returns hash algorithm string or "unknown" if not found */
-static const char* wolfSSL_SMIME_HashOIDToString(int hashOID)
+static const char* cI_SMIME_HashOIDToString(int hashOID)
 {
     switch (hashOID) {
         case MD5h:
@@ -1432,7 +1432,7 @@ static const char* wolfSSL_SMIME_HashOIDToString(int hashOID)
 /* Convert PKCS#7 type (from PKCS7_TYPES in pkcs7.h) to SMIME string.
  * RFC2633 only defines signed-data, enveloped-data, certs-only.
  * Returns string on success, NULL on unknown type. */
-static const char* wolfSSL_SMIME_PKCS7TypeToString(int type)
+static const char* cI_SMIME_PKCS7TypeToString(int type)
 {
     switch (type) {
         case SIGNED_DATA:
@@ -1460,12 +1460,12 @@ static const char* wolfSSL_SMIME_PKCS7TypeToString(int type)
  *
  * Returns 1 on success, 0 or negative on failure
  */
-int wolfSSL_SMIME_write_PKCS7(WOLFSSL_BIO* out, PKCS7* pkcs7, WOLFSSL_BIO* in,
+int cI_SMIME_write_PKCS7(CI_BIO* out, PKCS7* pkcs7, CI_BIO* in,
                               int flags)
 {
     int i;
     int ret = 1;
-    WOLFSSL_PKCS7* p7 = (WOLFSSL_PKCS7*)pkcs7;
+    CI_PKCS7* p7 = (CI_PKCS7*)pkcs7;
     byte* p7out = NULL;
     int len = 0;
 
@@ -1477,22 +1477,22 @@ int wolfSSL_SMIME_write_PKCS7(WOLFSSL_BIO* out, PKCS7* pkcs7, WOLFSSL_BIO* in,
     static const char alphanum[] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
     if (out == NULL || p7 == NULL) {
-        WOLFSSL_MSG("Bad function arguments");
+        CI_MSG("Bad function arguments");
         return 0;
     }
 
     if (in != NULL && (p7->pkcs7.content == NULL || p7->pkcs7.contentSz == 0 ||
                        p7->pkcs7.contentCRLF == 0)) {
         /* store and adjust content line endings for CRLF if needed */
-        if (wolfSSL_PKCS7_final((PKCS7*)p7, in, flags) != 1) {
+        if (cI_PKCS7_final((PKCS7*)p7, in, flags) != 1) {
             ret = 0;
         }
     }
 
     if (ret > 0) {
         /* Generate signedData bundle, DER in output (dynamic) */
-        if ((len = wolfSSL_i2d_PKCS7((PKCS7*)p7, &p7out)) == WOLFSSL_FAILURE) {
-            WOLFSSL_MSG("Error in wolfSSL_i2d_PKCS7");
+        if ((len = cI_i2d_PKCS7((PKCS7*)p7, &p7out)) == CI_FAILURE) {
+            CI_MSG("Error in cI_i2d_PKCS7");
             ret = 0;
         }
     }
@@ -1515,7 +1515,7 @@ int wolfSSL_SMIME_write_PKCS7(WOLFSSL_BIO* out, PKCS7* pkcs7, WOLFSSL_BIO* in,
     if (ret > 0) {
         XMEMSET(sigBase64, 0, sigBase64Len);
         if (Base64_Encode(p7out, (word32)len, sigBase64, &sigBase64Len) < 0) {
-            WOLFSSL_MSG("Error in Base64_Encode of signature");
+            CI_MSG("Error in Base64_Encode of signature");
             ret = 0;
         }
     }
@@ -1525,15 +1525,15 @@ int wolfSSL_SMIME_write_PKCS7(WOLFSSL_BIO* out, PKCS7* pkcs7, WOLFSSL_BIO* in,
         if (flags & PKCS7_DETACHED) {
 
             /* generate random boundary */
-            if (initGlobalRNG == 0 && wolfSSL_RAND_Init() != WOLFSSL_SUCCESS) {
-                WOLFSSL_MSG("No RNG to use");
+            if (initGlobalRNG == 0 && cI_RAND_Init() != CI_SUCCESS) {
+                CI_MSG("No RNG to use");
                 ret = 0;
             }
 
             /* no need to generate random byte for null terminator (size-1) */
             if ((ret > 0) && (wc_RNG_GenerateBlock(&globalRNG, (byte*)boundary,
                                   sizeof(boundary) - 1 ) != 0)) {
-                    WOLFSSL_MSG("Error in wc_RNG_GenerateBlock");
+                    CI_MSG("Error in wc_RNG_GenerateBlock");
                     ret = 0;
             }
 
@@ -1547,7 +1547,7 @@ int wolfSSL_SMIME_write_PKCS7(WOLFSSL_BIO* out, PKCS7* pkcs7, WOLFSSL_BIO* in,
 
             if (ret > 0) {
                 /* S/MIME header beginning */
-                ret = wolfSSL_BIO_printf(out,
+                ret = cI_BIO_printf(out,
                         "MIME-Version: 1.0\n"
                         "Content-Type: multipart/signed; "
                         "protocol=\"application/x-pkcs7-signature\"; "
@@ -1555,25 +1555,25 @@ int wolfSSL_SMIME_write_PKCS7(WOLFSSL_BIO* out, PKCS7* pkcs7, WOLFSSL_BIO* in,
                         "boundary=\"----%s\"\n\n"
                         "This is an S/MIME signed message\n\n"
                         "------%s\n",
-                        wolfSSL_SMIME_HashOIDToString(p7->pkcs7.hashOID),
+                        cI_SMIME_HashOIDToString(p7->pkcs7.hashOID),
                         boundary, boundary);
             }
 
             if (ret > 0) {
                 /* S/MIME content */
-                ret = wolfSSL_BIO_write(out,
+                ret = cI_BIO_write(out,
                         p7->pkcs7.content, p7->pkcs7.contentSz);
             }
 
             if (ret > 0) {
                 /* S/SMIME header end boundary */
-                ret = wolfSSL_BIO_printf(out,
+                ret = cI_BIO_printf(out,
                         "\n------%s\n", boundary);
             }
 
             if (ret > 0) {
                 /* Signature and header */
-                ret = wolfSSL_BIO_printf(out,
+                ret = cI_BIO_printf(out,
                         "Content-Type: application/x-pkcs7-signature; "
                         "name=\"smime.p7s\"\n"
                         "Content-Transfer-Encoding: base64\n"
@@ -1586,15 +1586,15 @@ int wolfSSL_SMIME_write_PKCS7(WOLFSSL_BIO* out, PKCS7* pkcs7, WOLFSSL_BIO* in,
             }
         }
         else {
-            p7TypeString = wolfSSL_SMIME_PKCS7TypeToString(p7->type);
+            p7TypeString = cI_SMIME_PKCS7TypeToString(p7->type);
             if (p7TypeString == NULL) {
-                WOLFSSL_MSG("Unsupported PKCS7 SMIME type");
+                CI_MSG("Unsupported PKCS7 SMIME type");
                 ret = 0;
             }
 
             if (ret > 0) {
                 /* not detached */
-                ret = wolfSSL_BIO_printf(out,
+                ret = cI_BIO_printf(out,
                         "MIME-Version: 1.0\n"
                         "Content-Disposition: attachment; "
                         "filename=\"smime.p7m\"\n"
@@ -1615,10 +1615,10 @@ int wolfSSL_SMIME_write_PKCS7(WOLFSSL_BIO* out, PKCS7* pkcs7, WOLFSSL_BIO* in,
     }
 
     if (ret > 0) {
-        return WOLFSSL_SUCCESS;
+        return CI_SUCCESS;
     }
 
-    return WOLFSSL_FAILURE;
+    return CI_FAILURE;
 }
 
 #endif /* HAVE_SMIME */
@@ -1637,17 +1637,17 @@ int wolfSSL_SMIME_write_PKCS7(WOLFSSL_BIO* out, PKCS7* pkcs7, WOLFSSL_BIO* in,
 
 /* no-op function. Was initially used for adding encryption algorithms available
  * for PKCS12 */
-void wolfSSL_PKCS12_PBE_add(void)
+void cI_PKCS12_PBE_add(void)
 {
-    WOLFSSL_ENTER("wolfSSL_PKCS12_PBE_add");
+    CI_ENTER("cI_PKCS12_PBE_add");
 }
 
 #if !defined(NO_FILESYSTEM) && !defined(NO_STDIO_FILESYSTEM)
-WOLFSSL_X509_PKCS12 *wolfSSL_d2i_PKCS12_fp(XFILE fp,
-        WOLFSSL_X509_PKCS12 **pkcs12)
+CI_X509_PKCS12 *cI_d2i_PKCS12_fp(XFILE fp,
+        CI_X509_PKCS12 **pkcs12)
 {
-    WOLFSSL_ENTER("wolfSSL_d2i_PKCS12_fp");
-    return (WOLFSSL_X509_PKCS12 *)wolfSSL_d2i_X509_fp_ex(fp, (void **)pkcs12,
+    CI_ENTER("cI_d2i_PKCS12_fp");
+    return (CI_X509_PKCS12 *)cI_d2i_X509_fp_ex(fp, (void **)pkcs12,
         PKCS12_TYPE);
 }
 #endif /* !NO_FILESYSTEM */
@@ -1661,21 +1661,21 @@ WOLFSSL_X509_PKCS12 *wolfSSL_d2i_PKCS12_fp(XFILE fp,
 #if !defined(NO_ASN) && !defined(NO_PWDBASED)
 
 #ifndef NO_BIO
-WC_PKCS12* wolfSSL_d2i_PKCS12_bio(WOLFSSL_BIO* bio, WC_PKCS12** pkcs12)
+WC_PKCS12* cI_d2i_PKCS12_bio(CI_BIO* bio, WC_PKCS12** pkcs12)
 {
     WC_PKCS12* localPkcs12 = NULL;
     unsigned char* mem = NULL;
     long memSz;
     int ret = -1;
 
-    WOLFSSL_ENTER("wolfSSL_d2i_PKCS12_bio");
+    CI_ENTER("cI_d2i_PKCS12_bio");
 
     if (bio == NULL) {
-        WOLFSSL_MSG("Bad Function Argument bio is NULL");
+        CI_MSG("Bad Function Argument bio is NULL");
         return NULL;
     }
 
-    memSz = wolfSSL_BIO_get_len(bio);
+    memSz = cI_BIO_get_len(bio);
     if (memSz <= 0) {
         return NULL;
     }
@@ -1687,19 +1687,19 @@ WC_PKCS12* wolfSSL_d2i_PKCS12_bio(WOLFSSL_BIO* bio, WC_PKCS12** pkcs12)
     if (mem != NULL) {
         localPkcs12 = wc_PKCS12_new_ex(bio->heap);
         if (localPkcs12 == NULL) {
-            WOLFSSL_MSG("Memory error");
+            CI_MSG("Memory error");
         }
     }
 
     if (mem != NULL && localPkcs12 != NULL) {
-        if (wolfSSL_BIO_read(bio, mem, (int)memSz) == memSz) {
+        if (cI_BIO_read(bio, mem, (int)memSz) == memSz) {
             ret = wc_d2i_PKCS12(mem, (word32)memSz, localPkcs12);
             if (ret < 0) {
-                WOLFSSL_MSG("Failed to get PKCS12 sequence");
+                CI_MSG("Failed to get PKCS12 sequence");
             }
         }
         else {
-            WOLFSSL_MSG("Failed to get data from bio struct");
+            CI_MSG("Failed to get data from bio struct");
         }
     }
 
@@ -1723,11 +1723,11 @@ WC_PKCS12* wolfSSL_d2i_PKCS12_bio(WOLFSSL_BIO* bio, WC_PKCS12** pkcs12)
  *
  * return 1 for success or 0 if an error occurs
  */
-int wolfSSL_i2d_PKCS12_bio(WOLFSSL_BIO *bio, WC_PKCS12 *pkcs12)
+int cI_i2d_PKCS12_bio(CI_BIO *bio, WC_PKCS12 *pkcs12)
 {
-    int ret = WOLFSSL_FAILURE;
+    int ret = CI_FAILURE;
 
-    WOLFSSL_ENTER("wolfSSL_i2d_PKCS12_bio");
+    CI_ENTER("cI_i2d_PKCS12_bio");
 
     if ((bio != NULL) && (pkcs12 != NULL)) {
         word32 certSz = 0;
@@ -1735,8 +1735,8 @@ int wolfSSL_i2d_PKCS12_bio(WOLFSSL_BIO *bio, WC_PKCS12 *pkcs12)
 
         certSz = (word32)wc_i2d_PKCS12(pkcs12, &certDer, NULL);
         if ((certSz > 0) && (certDer != NULL)) {
-            if (wolfSSL_BIO_write(bio, certDer, (int)certSz) == (int)certSz) {
-                ret = WOLFSSL_SUCCESS;
+            if (cI_BIO_write(bio, certDer, (int)certSz) == (int)certSz) {
+                ret = CI_SUCCESS;
             }
         }
 
@@ -1764,8 +1764,8 @@ int wolfSSL_i2d_PKCS12_bio(WOLFSSL_BIO *bio, WC_PKCS12 *pkcs12)
  *
  * returns a pointer to a new WC_PKCS12 structure on success and NULL on fail
  */
-WC_PKCS12* wolfSSL_PKCS12_create(char* pass, char* name, WOLFSSL_EVP_PKEY* pkey,
-        WOLFSSL_X509* cert, WOLF_STACK_OF(WOLFSSL_X509)* ca, int keyNID,
+WC_PKCS12* cI_PKCS12_create(char* pass, char* name, CI_EVP_PKEY* pkey,
+        CI_X509* cert, WOLF_STACK_OF(CI_X509)* ca, int keyNID,
         int certNID, int itt, int macItt, int keyType)
 {
     WC_PKCS12* pkcs12;
@@ -1776,10 +1776,10 @@ WC_PKCS12* wolfSSL_PKCS12_create(char* pass, char* name, WOLFSSL_EVP_PKEY* pkey,
     byte* certDer;
     int certDerSz;
 
-    WOLFSSL_ENTER("wolfSSL_PKCS12_create");
+    CI_ENTER("cI_PKCS12_create");
 
     if (pass == NULL || pkey == NULL || cert == NULL) {
-        WOLFSSL_LEAVE("wolfSSL_PKCS12_create", BAD_FUNC_ARG);
+        CI_LEAVE("cI_PKCS12_create", BAD_FUNC_ARG);
         return NULL;
     }
     passSz = (word32)XSTRLEN(pass);
@@ -1787,14 +1787,14 @@ WC_PKCS12* wolfSSL_PKCS12_create(char* pass, char* name, WOLFSSL_EVP_PKEY* pkey,
     keyDer = (byte*)pkey->pkey.ptr;
     keyDerSz = (word32)pkey->pkey_sz;
 
-    certDer = (byte*)wolfSSL_X509_get_der(cert, &certDerSz);
+    certDer = (byte*)cI_X509_get_der(cert, &certDerSz);
     if (certDer == NULL) {
         return NULL;
     }
 
     if (ca != NULL) {
         unsigned long numCerts = ca->num;
-        WOLFSSL_STACK* sk = ca;
+        CI_STACK* sk = ca;
 
         while (numCerts > 0 && sk != NULL) {
             byte* curDer;
@@ -1808,7 +1808,7 @@ WC_PKCS12* wolfSSL_PKCS12_create(char* pass, char* name, WOLFSSL_EVP_PKEY* pkey,
                 return NULL;
             }
 
-            curDer = (byte*)wolfSSL_X509_get_der(sk->data.x509, &curDerSz);
+            curDer = (byte*)cI_X509_get_der(sk->data.x509, &curDerSz);
             if (curDer == NULL || curDerSz < 0) {
                 XFREE(cur, NULL, DYNAMIC_TYPE_PKCS);
                 wc_FreeCertList(list, NULL);
@@ -1843,10 +1843,10 @@ WC_PKCS12* wolfSSL_PKCS12_create(char* pass, char* name, WOLFSSL_EVP_PKEY* pkey,
 }
 
 
-/* return WOLFSSL_SUCCESS on success, WOLFSSL_FAILURE on failure */
-int wolfSSL_PKCS12_parse(WC_PKCS12* pkcs12, const char* psw,
-          WOLFSSL_EVP_PKEY** pkey, WOLFSSL_X509** cert,
-          WOLF_STACK_OF(WOLFSSL_X509)** ca)
+/* return CI_SUCCESS on success, CI_FAILURE on failure */
+int cI_PKCS12_parse(WC_PKCS12* pkcs12, const char* psw,
+          CI_EVP_PKEY** pkey, CI_X509** cert,
+          WOLF_STACK_OF(CI_X509)** ca)
 {
     void* heap = NULL;
     int ret;
@@ -1855,13 +1855,13 @@ int wolfSSL_PKCS12_parse(WC_PKCS12* pkcs12, const char* psw,
     byte* pk = NULL;
     word32 pkSz;
     WC_DerCertList* certList = NULL;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     DecodedCert *DeCert;
 #else
     DecodedCert DeCert[1];
 #endif
 
-    WOLFSSL_ENTER("wolfSSL_PKCS12_parse");
+    CI_ENTER("cI_PKCS12_parse");
 
     /* make sure we init return args */
     if (pkey) *pkey = NULL;
@@ -1869,8 +1869,8 @@ int wolfSSL_PKCS12_parse(WC_PKCS12* pkcs12, const char* psw,
     if (ca)   *ca = NULL;
 
     if (pkcs12 == NULL || psw == NULL || pkey == NULL || cert == NULL) {
-        WOLFSSL_MSG("Bad argument value");
-        return WOLFSSL_FAILURE;
+        CI_MSG("Bad argument value");
+        return CI_FAILURE;
     }
 
     heap  = wc_PKCS12_GetHeap(pkcs12);
@@ -1884,16 +1884,16 @@ int wolfSSL_PKCS12_parse(WC_PKCS12* pkcs12, const char* psw,
             &certList);
     }
     if (ret < 0) {
-        WOLFSSL_LEAVE("wolfSSL_PKCS12_parse", ret);
-        return WOLFSSL_FAILURE;
+        CI_LEAVE("cI_PKCS12_parse", ret);
+        return CI_FAILURE;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     DeCert = (DecodedCert *)XMALLOC(sizeof(*DeCert), heap,
                                     DYNAMIC_TYPE_DCERT);
     if (DeCert == NULL) {
-        WOLFSSL_MSG("out of memory");
-        return WOLFSSL_FAILURE;
+        CI_MSG("out of memory");
+        return CI_FAILURE;
     }
 #endif
 
@@ -1901,8 +1901,8 @@ int wolfSSL_PKCS12_parse(WC_PKCS12* pkcs12, const char* psw,
     if (certList != NULL) {
         WC_DerCertList* current = certList;
 
-        *ca = (WOLF_STACK_OF(WOLFSSL_X509)*)XMALLOC(
-            sizeof(WOLF_STACK_OF(WOLFSSL_X509)), heap, DYNAMIC_TYPE_X509);
+        *ca = (WOLF_STACK_OF(CI_X509)*)XMALLOC(
+            sizeof(WOLF_STACK_OF(CI_X509)), heap, DYNAMIC_TYPE_X509);
         if (*ca == NULL) {
             if (pk != NULL) {
                 XFREE(pk, heap, DYNAMIC_TYPE_PUBLIC_KEY);
@@ -1918,31 +1918,31 @@ int wolfSSL_PKCS12_parse(WC_PKCS12* pkcs12, const char* psw,
                 XFREE(current, heap, DYNAMIC_TYPE_PKCS);
                 current = next;
             }
-            ret = WOLFSSL_FAILURE;
+            ret = CI_FAILURE;
             goto out;
         }
-        XMEMSET(*ca, 0, sizeof(WOLF_STACK_OF(WOLFSSL_X509)));
+        XMEMSET(*ca, 0, sizeof(WOLF_STACK_OF(CI_X509)));
 
         /* add list of DER certs as X509's to stack */
         while (current != NULL) {
             WC_DerCertList*  toFree = current;
-            WOLFSSL_X509* x509;
+            CI_X509* x509;
 
-            x509 = (WOLFSSL_X509*)XMALLOC(sizeof(WOLFSSL_X509), heap,
+            x509 = (CI_X509*)XMALLOC(sizeof(CI_X509), heap,
                 DYNAMIC_TYPE_X509);
             InitX509(x509, 1, heap);
             InitDecodedCert(DeCert, current->buffer, current->bufferSz, heap);
             if (ParseCertRelative(DeCert, CERT_TYPE, NO_VERIFY, NULL, NULL) != 0) {
-                WOLFSSL_MSG("Issue with parsing certificate");
+                CI_MSG("Issue with parsing certificate");
                 FreeDecodedCert(DeCert);
-                wolfSSL_X509_free(x509);
+                cI_X509_free(x509);
             }
             else {
                 if (CopyDecodedToX509(x509, DeCert) != 0) {
-                    WOLFSSL_MSG("Failed to copy decoded cert");
+                    CI_MSG("Failed to copy decoded cert");
                     FreeDecodedCert(DeCert);
-                    wolfSSL_X509_free(x509);
-                    wolfSSL_sk_X509_pop_free(*ca, NULL); *ca = NULL;
+                    cI_X509_free(x509);
+                    cI_sk_X509_pop_free(*ca, NULL); *ca = NULL;
                     if (pk != NULL) {
                         XFREE(pk, heap, DYNAMIC_TYPE_PUBLIC_KEY);
                     }
@@ -1957,15 +1957,15 @@ int wolfSSL_PKCS12_parse(WC_PKCS12* pkcs12, const char* psw,
                         XFREE(current, heap, DYNAMIC_TYPE_PKCS);
                         current = next;
                     }
-                    ret = WOLFSSL_FAILURE;
+                    ret = CI_FAILURE;
                     goto out;
                 }
                 FreeDecodedCert(DeCert);
 
-                if (wolfSSL_sk_X509_push(*ca, x509) != 1) {
-                    WOLFSSL_MSG("Failed to push x509 onto stack");
-                    wolfSSL_X509_free(x509);
-                    wolfSSL_sk_X509_pop_free(*ca, NULL); *ca = NULL;
+                if (cI_sk_X509_push(*ca, x509) != 1) {
+                    CI_MSG("Failed to push x509 onto stack");
+                    cI_X509_free(x509);
+                    cI_sk_X509_pop_free(*ca, NULL); *ca = NULL;
                     if (pk != NULL) {
                         XFREE(pk, heap, DYNAMIC_TYPE_PUBLIC_KEY);
                     }
@@ -1981,7 +1981,7 @@ int wolfSSL_PKCS12_parse(WC_PKCS12* pkcs12, const char* psw,
                         XFREE(current, heap, DYNAMIC_TYPE_PKCS);
                         current = next;
                     }
-                    ret = WOLFSSL_FAILURE;
+                    ret = CI_FAILURE;
                     goto out;
                 }
             }
@@ -1994,36 +1994,36 @@ int wolfSSL_PKCS12_parse(WC_PKCS12* pkcs12, const char* psw,
 
     /* Decode cert and place in X509 struct */
     if (certData != NULL) {
-        *cert = (WOLFSSL_X509*)XMALLOC(sizeof(WOLFSSL_X509), heap,
+        *cert = (CI_X509*)XMALLOC(sizeof(CI_X509), heap,
             DYNAMIC_TYPE_X509);
         if (*cert == NULL) {
             if (pk != NULL) {
                 XFREE(pk, heap, DYNAMIC_TYPE_PUBLIC_KEY);
             }
             if (ca != NULL) {
-                wolfSSL_sk_X509_pop_free(*ca, NULL); *ca = NULL;
+                cI_sk_X509_pop_free(*ca, NULL); *ca = NULL;
             }
             XFREE(certData, heap, DYNAMIC_TYPE_PKCS);
-            ret = WOLFSSL_FAILURE;
+            ret = CI_FAILURE;
             goto out;
         }
         InitX509(*cert, 1, heap);
         InitDecodedCert(DeCert, certData, certDataSz, heap);
         if (ParseCertRelative(DeCert, CERT_TYPE, NO_VERIFY, NULL, NULL) != 0) {
-            WOLFSSL_MSG("Issue with parsing certificate");
+            CI_MSG("Issue with parsing certificate");
         }
         if (CopyDecodedToX509(*cert, DeCert) != 0) {
-            WOLFSSL_MSG("Failed to copy decoded cert");
+            CI_MSG("Failed to copy decoded cert");
             FreeDecodedCert(DeCert);
             if (pk != NULL) {
                 XFREE(pk, heap, DYNAMIC_TYPE_PUBLIC_KEY);
             }
             if (ca != NULL) {
-                wolfSSL_sk_X509_pop_free(*ca, NULL); *ca = NULL;
+                cI_sk_X509_pop_free(*ca, NULL); *ca = NULL;
             }
-            wolfSSL_X509_free(*cert); *cert = NULL;
+            cI_X509_free(*cert); *cert = NULL;
             XFREE(certData, heap, DYNAMIC_TYPE_PKCS);
-            ret = WOLFSSL_FAILURE;
+            ret = CI_FAILURE;
             goto out;
         }
         FreeDecodedCert(DeCert);
@@ -2034,21 +2034,21 @@ int wolfSSL_PKCS12_parse(WC_PKCS12* pkcs12, const char* psw,
     /* get key type */
     ret = BAD_STATE_E;
     if (pk != NULL) { /* decode key if present */
-        *pkey = wolfSSL_EVP_PKEY_new_ex(heap);
+        *pkey = cI_EVP_PKEY_new_ex(heap);
         if (*pkey == NULL) {
-            wolfSSL_X509_free(*cert); *cert = NULL;
+            cI_X509_free(*cert); *cert = NULL;
             if (ca != NULL) {
-                wolfSSL_sk_X509_pop_free(*ca, NULL); *ca = NULL;
+                cI_sk_X509_pop_free(*ca, NULL); *ca = NULL;
             }
             XFREE(pk, heap, DYNAMIC_TYPE_PUBLIC_KEY);
-            ret = WOLFSSL_FAILURE;
+            ret = CI_FAILURE;
             goto out;
         }
 
     #ifndef NO_RSA
         {
             const unsigned char* pt = pk;
-            if (wolfSSL_d2i_PrivateKey(EVP_PKEY_RSA, pkey, &pt, pkSz) !=
+            if (cI_d2i_PrivateKey(EVP_PKEY_RSA, pkey, &pt, pkSz) !=
                     NULL) {
                 ret = 0;
             }
@@ -2058,7 +2058,7 @@ int wolfSSL_PKCS12_parse(WC_PKCS12* pkcs12, const char* psw,
     #ifdef HAVE_ECC
         if (ret != 0) { /* if is in fail state check if ECC key */
             const unsigned char* pt = pk;
-            if (wolfSSL_d2i_PrivateKey(EVP_PKEY_EC, pkey, &pt, pkSz) !=
+            if (cI_d2i_PrivateKey(EVP_PKEY_EC, pkey, &pt, pkSz) !=
                     NULL) {
                 ret = 0;
             }
@@ -2067,13 +2067,13 @@ int wolfSSL_PKCS12_parse(WC_PKCS12* pkcs12, const char* psw,
         if (pk != NULL)
             XFREE(pk, heap, DYNAMIC_TYPE_PKCS);
         if (ret != 0) { /* if is in fail state and no PKEY then fail */
-            wolfSSL_X509_free(*cert); *cert = NULL;
+            cI_X509_free(*cert); *cert = NULL;
             if (ca != NULL) {
-                wolfSSL_sk_X509_pop_free(*ca, NULL); *ca = NULL;
+                cI_sk_X509_pop_free(*ca, NULL); *ca = NULL;
             }
-            wolfSSL_EVP_PKEY_free(*pkey); *pkey = NULL;
-            WOLFSSL_MSG("Bad PKCS12 key format");
-            ret = WOLFSSL_FAILURE;
+            cI_EVP_PKEY_free(*pkey); *pkey = NULL;
+            CI_MSG("Bad PKCS12 key format");
+            ret = CI_FAILURE;
             goto out;
         }
 
@@ -2085,28 +2085,28 @@ int wolfSSL_PKCS12_parse(WC_PKCS12* pkcs12, const char* psw,
     (void)ret;
     (void)ca;
 
-    ret = WOLFSSL_SUCCESS;
+    ret = CI_SUCCESS;
 
 out:
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(DeCert, heap, DYNAMIC_TYPE_DCERT);
 #endif
 
     return ret;
 }
 
-int wolfSSL_PKCS12_verify_mac(WC_PKCS12 *pkcs12, const char *psw,
+int cI_PKCS12_verify_mac(WC_PKCS12 *pkcs12, const char *psw,
         int pswLen)
 {
-    WOLFSSL_ENTER("wolfSSL_PKCS12_verify_mac");
+    CI_ENTER("cI_PKCS12_verify_mac");
 
     if (!pkcs12) {
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
     }
 
     return wc_PKCS12_verify_ex(pkcs12, (const byte*)psw, (word32)pswLen) == 0 ?
-            WOLFSSL_SUCCESS : WOLFSSL_FAILURE;
+            CI_SUCCESS : CI_FAILURE;
 }
 
 #endif /* !NO_ASN && !NO_PWDBASED */
@@ -2120,4 +2120,4 @@ int wolfSSL_PKCS12_verify_mac(WC_PKCS12 *pkcs12, const char *psw,
 
 #endif /* !WOLFCRYPT_ONLY && !NO_CERTS */
 
-#endif /* !WOLFSSL_SSL_P7P12_INCLUDED */
+#endif /* !CI_SSL_P7P12_INCLUDED */

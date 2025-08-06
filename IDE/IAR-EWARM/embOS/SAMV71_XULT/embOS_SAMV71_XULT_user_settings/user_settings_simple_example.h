@@ -25,11 +25,11 @@
     #undef HAVE_ECC
     #define HAVE_ECC
 
-    #undef WOLFSSL_SHA512
-    #define WOLFSSL_SHA512
+    #undef CI_SHA512
+    #define CI_SHA512
 
-    #undef WOLFSSL_SHA384
-    #define WOLFSSL_SHA384
+    #undef CI_SHA384
+    #define CI_SHA384
 
     #undef HAVE_AESGCM
     #define HAVE_AESGCM

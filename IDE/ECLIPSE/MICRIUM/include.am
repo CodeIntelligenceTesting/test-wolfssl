@@ -5,8 +5,8 @@
 EXTRA_DIST += \
     IDE/ECLIPSE/MICRIUM/README.md \
     IDE/ECLIPSE/MICRIUM/user_settings.h \
-    IDE/ECLIPSE/MICRIUM/client_wolfssl.h \
-    IDE/ECLIPSE/MICRIUM/server_wolfssl.h \
-    IDE/ECLIPSE/MICRIUM/client_wolfssl.c \
-    IDE/ECLIPSE/MICRIUM/server_wolfssl.c \
-    IDE/ECLIPSE/MICRIUM/wolfsslRunTests.c
+    IDE/ECLIPSE/MICRIUM/client_ci.h \
+    IDE/ECLIPSE/MICRIUM/server_ci.h \
+    IDE/ECLIPSE/MICRIUM/client_ci.c \
+    IDE/ECLIPSE/MICRIUM/server_ci.c \
+    IDE/ECLIPSE/MICRIUM/ciRunTests.c

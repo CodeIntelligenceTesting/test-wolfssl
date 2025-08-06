@@ -1,15 +1,15 @@
 /* utils.h
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -22,7 +22,7 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 #include <tests/unit.h>
 
 #ifndef NO_FILESYSTEM
@@ -125,7 +125,7 @@ int link_file(const char* in, const char* out)
 #endif /* !NO_FILESYSTEM */
 
 #if !defined(NO_FILESYSTEM) && !defined(NO_CERTS) && !defined(NO_RSA) && \
-    !defined(NO_WOLFSSL_SERVER) && !defined(NO_WOLFSSL_CLIENT)
+    !defined(NO_CI_SERVER) && !defined(NO_CI_CLIENT)
 
 /* This set of memio functions allows for more fine tuned control of the TLS
  * connection operations. For new tests, try to use ssl_memio first. */
@@ -154,19 +154,19 @@ struct test_memio_ctx
     const char* s_ciphers;
 };
 
-int test_memio_do_handshake(WOLFSSL *ssl_c, WOLFSSL *ssl_s,
+int test_memio_do_handshake(CI *ssl_c, CI *ssl_s,
     int max_rounds, int *rounds);
 int test_memio_setup(struct test_memio_ctx *ctx,
-    WOLFSSL_CTX **ctx_c, WOLFSSL_CTX **ctx_s, WOLFSSL **ssl_c, WOLFSSL **ssl_s,
+    CI_CTX **ctx_c, CI_CTX **ctx_s, CI **ssl_c, CI **ssl_s,
     method_provider method_c, method_provider method_s);
 int test_memio_setup_ex(struct test_memio_ctx *ctx,
-    WOLFSSL_CTX **ctx_c, WOLFSSL_CTX **ctx_s, WOLFSSL **ssl_c, WOLFSSL **ssl_s,
+    CI_CTX **ctx_c, CI_CTX **ctx_s, CI **ssl_c, CI **ssl_s,
     method_provider method_c, method_provider method_s,
     byte *caCert, int caCertSz, byte *serverCert, int serverCertSz,
     byte *serverKey, int serverKeySz);
 
 
-static WC_INLINE int test_memio_write_cb(WOLFSSL *ssl, char *data, int sz,
+static WC_INLINE int test_memio_write_cb(CI *ssl, char *data, int sz,
     void *ctx)
 {
     struct test_memio_ctx *test_ctx;
@@ -175,7 +175,7 @@ static WC_INLINE int test_memio_write_cb(WOLFSSL *ssl, char *data, int sz,
 
     test_ctx = (struct test_memio_ctx*)ctx;
 
-    if (wolfSSL_GetSide(ssl) == WOLFSSL_SERVER_END) {
+    if (cI_GetSide(ssl) == CI_SERVER_END) {
         buf = test_ctx->c_buff;
         len = &test_ctx->c_len;
     }
@@ -185,14 +185,14 @@ static WC_INLINE int test_memio_write_cb(WOLFSSL *ssl, char *data, int sz,
     }
 
     if ((unsigned)(*len + sz) > TEST_MEMIO_BUF_SZ)
-        return WOLFSSL_CBIO_ERR_WANT_WRITE;
+        return CI_CBIO_ERR_WANT_WRITE;
 
-#ifdef WOLFSSL_DUMP_MEMIO_STREAM
+#ifdef CI_DUMP_MEMIO_STREAM
     {
-        WOLFSSL_BIO *dump_file = wolfSSL_BIO_new_file("test_memio.dump", "a");
+        CI_BIO *dump_file = cI_BIO_new_file("test_memio.dump", "a");
         if (dump_file != NULL) {
-            (void)wolfSSL_BIO_write(dump_file, data, sz);
-            wolfSSL_BIO_free(dump_file);
+            (void)cI_BIO_write(dump_file, data, sz);
+            cI_BIO_free(dump_file);
         }
     }
 #endif
@@ -202,7 +202,7 @@ static WC_INLINE int test_memio_write_cb(WOLFSSL *ssl, char *data, int sz,
     return sz;
 }
 
-static WC_INLINE int test_memio_read_cb(WOLFSSL *ssl, char *data, int sz,
+static WC_INLINE int test_memio_read_cb(CI *ssl, char *data, int sz,
     void *ctx)
 {
     struct test_memio_ctx *test_ctx;
@@ -212,7 +212,7 @@ static WC_INLINE int test_memio_read_cb(WOLFSSL *ssl, char *data, int sz,
 
     test_ctx = (struct test_memio_ctx*)ctx;
 
-    if (wolfSSL_GetSide(ssl) == WOLFSSL_SERVER_END) {
+    if (cI_GetSide(ssl) == CI_SERVER_END) {
         buf = test_ctx->s_buff;
         len = &test_ctx->s_len;
     }
@@ -222,7 +222,7 @@ static WC_INLINE int test_memio_read_cb(WOLFSSL *ssl, char *data, int sz,
     }
 
     if (*len == 0)
-        return WOLFSSL_CBIO_ERR_WANT_READ;
+        return CI_CBIO_ERR_WANT_READ;
 
     read_sz = sz < *len ? sz : *len;
 
@@ -234,7 +234,7 @@ static WC_INLINE int test_memio_read_cb(WOLFSSL *ssl, char *data, int sz,
     return read_sz;
 }
 
-int test_memio_do_handshake(WOLFSSL *ssl_c, WOLFSSL *ssl_s,
+int test_memio_do_handshake(CI *ssl_c, CI *ssl_s,
     int max_rounds, int *rounds)
 {
     byte handshake_complete = 0, hs_c = 0, hs_s = 0;
@@ -244,30 +244,30 @@ int test_memio_do_handshake(WOLFSSL *ssl_c, WOLFSSL *ssl_s,
         *rounds = 0;
     while (!handshake_complete && max_rounds > 0) {
         if (!hs_c) {
-            wolfSSL_SetLoggingPrefix("client");
-            ret = wolfSSL_connect(ssl_c);
-            wolfSSL_SetLoggingPrefix(NULL);
-            if (ret == WOLFSSL_SUCCESS) {
+            cI_SetLoggingPrefix("client");
+            ret = cI_connect(ssl_c);
+            cI_SetLoggingPrefix(NULL);
+            if (ret == CI_SUCCESS) {
                 hs_c = 1;
             }
             else {
-                err = wolfSSL_get_error(ssl_c, ret);
-                if (err != WOLFSSL_ERROR_WANT_READ &&
-                    err != WOLFSSL_ERROR_WANT_WRITE)
+                err = cI_get_error(ssl_c, ret);
+                if (err != CI_ERROR_WANT_READ &&
+                    err != CI_ERROR_WANT_WRITE)
                     return -1;
             }
         }
         if (!hs_s) {
-            wolfSSL_SetLoggingPrefix("server");
-            ret = wolfSSL_accept(ssl_s);
-            wolfSSL_SetLoggingPrefix(NULL);
-            if (ret == WOLFSSL_SUCCESS) {
+            cI_SetLoggingPrefix("server");
+            ret = cI_accept(ssl_s);
+            cI_SetLoggingPrefix(NULL);
+            if (ret == CI_SUCCESS) {
                 hs_s = 1;
             }
             else {
-                err = wolfSSL_get_error(ssl_s, ret);
-                if (err != WOLFSSL_ERROR_WANT_READ &&
-                    err != WOLFSSL_ERROR_WANT_WRITE)
+                err = cI_get_error(ssl_s, ret);
+                if (err != CI_ERROR_WANT_READ &&
+                    err != CI_ERROR_WANT_WRITE)
                     return -1;
             }
         }
@@ -284,7 +284,7 @@ int test_memio_do_handshake(WOLFSSL *ssl_c, WOLFSSL *ssl_s,
 }
 
 int test_memio_setup_ex(struct test_memio_ctx *ctx,
-    WOLFSSL_CTX **ctx_c, WOLFSSL_CTX **ctx_s, WOLFSSL **ssl_c, WOLFSSL **ssl_s,
+    CI_CTX **ctx_c, CI_CTX **ctx_s, CI **ssl_c, CI **ssl_s,
     method_provider method_c, method_provider method_s,
     byte *caCert, int caCertSz, byte *serverCert, int serverCertSz,
     byte *serverKey, int serverKeySz)
@@ -298,78 +298,78 @@ int test_memio_setup_ex(struct test_memio_ctx *ctx,
     (void)serverKeySz;
 
     if (ctx_c != NULL && *ctx_c == NULL) {
-        *ctx_c = wolfSSL_CTX_new(method_c());
+        *ctx_c = cI_CTX_new(method_c());
         if (*ctx_c == NULL)
             return -1;
 #ifndef NO_CERTS
         if (caCert == NULL) {
-            ret = wolfSSL_CTX_load_verify_locations(*ctx_c, caCertFile, 0);
+            ret = cI_CTX_load_verify_locations(*ctx_c, caCertFile, 0);
         }
         else {
-            ret = wolfSSL_CTX_load_verify_buffer(*ctx_c, caCert, (long)caCertSz,
-                                                 WOLFSSL_FILETYPE_ASN1);
+            ret = cI_CTX_load_verify_buffer(*ctx_c, caCert, (long)caCertSz,
+                                                 CI_FILETYPE_ASN1);
         }
-        if (ret != WOLFSSL_SUCCESS)
+        if (ret != CI_SUCCESS)
             return -1;
 #endif /* NO_CERTS */
-        wolfSSL_SetIORecv(*ctx_c, test_memio_read_cb);
-        wolfSSL_SetIOSend(*ctx_c, test_memio_write_cb);
+        cI_SetIORecv(*ctx_c, test_memio_read_cb);
+        cI_SetIOSend(*ctx_c, test_memio_write_cb);
         if (ctx->c_ciphers != NULL) {
-            ret = wolfSSL_CTX_set_cipher_list(*ctx_c, ctx->c_ciphers);
-            if (ret != WOLFSSL_SUCCESS)
+            ret = cI_CTX_set_cipher_list(*ctx_c, ctx->c_ciphers);
+            if (ret != CI_SUCCESS)
                 return -1;
         }
     }
 
     if (ctx_s != NULL && *ctx_s == NULL) {
-        *ctx_s = wolfSSL_CTX_new(method_s());
+        *ctx_s = cI_CTX_new(method_s());
         if (*ctx_s == NULL)
             return -1;
 #ifndef NO_CERTS
         if (serverKey == NULL) {
-            ret = wolfSSL_CTX_use_PrivateKey_file(*ctx_s, svrKeyFile,
-                WOLFSSL_FILETYPE_PEM);
+            ret = cI_CTX_use_PrivateKey_file(*ctx_s, svrKeyFile,
+                CI_FILETYPE_PEM);
         }
         else {
-            ret = wolfSSL_CTX_use_PrivateKey_buffer(*ctx_s, serverKey,
-                (long)serverKeySz, WOLFSSL_FILETYPE_ASN1);
+            ret = cI_CTX_use_PrivateKey_buffer(*ctx_s, serverKey,
+                (long)serverKeySz, CI_FILETYPE_ASN1);
         }
-        if (ret != WOLFSSL_SUCCESS)
+        if (ret != CI_SUCCESS)
             return- -1;
 
         if (serverCert == NULL) {
-            ret = wolfSSL_CTX_use_certificate_file(*ctx_s, svrCertFile,
-                                                   WOLFSSL_FILETYPE_PEM);
+            ret = cI_CTX_use_certificate_file(*ctx_s, svrCertFile,
+                                                   CI_FILETYPE_PEM);
         }
         else {
-            ret = wolfSSL_CTX_use_certificate_chain_buffer_format(*ctx_s,
-                serverCert, (long)serverCertSz, WOLFSSL_FILETYPE_ASN1);
+            ret = cI_CTX_use_certificate_chain_buffer_format(*ctx_s,
+                serverCert, (long)serverCertSz, CI_FILETYPE_ASN1);
         }
-        if (ret != WOLFSSL_SUCCESS)
+        if (ret != CI_SUCCESS)
             return -1;
 #endif /* NO_CERTS */
-        wolfSSL_SetIORecv(*ctx_s, test_memio_read_cb);
-        wolfSSL_SetIOSend(*ctx_s, test_memio_write_cb);
+        cI_SetIORecv(*ctx_s, test_memio_read_cb);
+        cI_SetIOSend(*ctx_s, test_memio_write_cb);
         if (ctx->s_ciphers != NULL) {
-            ret = wolfSSL_CTX_set_cipher_list(*ctx_s, ctx->s_ciphers);
-            if (ret != WOLFSSL_SUCCESS)
+            ret = cI_CTX_set_cipher_list(*ctx_s, ctx->s_ciphers);
+            if (ret != CI_SUCCESS)
                 return -1;
         }
     }
 
     if (ctx_c != NULL && ssl_c != NULL) {
-        *ssl_c = wolfSSL_new(*ctx_c);
+        *ssl_c = cI_new(*ctx_c);
         if (*ssl_c == NULL)
             return -1;
-        wolfSSL_SetIOWriteCtx(*ssl_c, ctx);
-        wolfSSL_SetIOReadCtx(*ssl_c, ctx);
+        cI_SetIOWriteCtx(*ssl_c, ctx);
+        cI_SetIOReadCtx(*ssl_c, ctx);
     }
     if (ctx_s != NULL && ssl_s != NULL) {
-        *ssl_s = wolfSSL_new(*ctx_s);
+        *ssl_s = cI_new(*ctx_s);
         if (*ssl_s == NULL)
             return -1;
-        wolfSSL_SetIOWriteCtx(*ssl_s, ctx);
-        wolfSSL_SetIOReadCtx(*ssl_s, ctx);
+        cI_SetIOWriteCtx(*ssl_s, ctx);
+        cI_SetIOReadCtx(*ssl_s, ctx);
 #if !defined(NO_DH)
         SetDH(*ssl_s);
 #endif
@@ -379,7 +379,7 @@ int test_memio_setup_ex(struct test_memio_ctx *ctx,
 }
 
 int test_memio_setup(struct test_memio_ctx *ctx,
-    WOLFSSL_CTX **ctx_c, WOLFSSL_CTX **ctx_s, WOLFSSL **ssl_c, WOLFSSL **ssl_s,
+    CI_CTX **ctx_c, CI_CTX **ctx_s, CI **ssl_c, CI **ssl_s,
     method_provider method_c, method_provider method_s)
 {
     return test_memio_setup_ex(ctx, ctx_c, ctx_s, ssl_c, ssl_s, method_c,
@@ -387,26 +387,26 @@ int test_memio_setup(struct test_memio_ctx *ctx,
 }
 #endif
 
-#if !defined(SINGLE_THREADED) && defined(WOLFSSL_COND)
+#if !defined(SINGLE_THREADED) && defined(CI_COND)
 void signal_ready(tcp_ready* ready)
 {
-    THREAD_CHECK_RET(wolfSSL_CondStart(&ready->cond));
+    THREAD_CHECK_RET(cI_CondStart(&ready->cond));
     ready->ready = 1;
-    THREAD_CHECK_RET(wolfSSL_CondSignal(&ready->cond));
-    THREAD_CHECK_RET(wolfSSL_CondEnd(&ready->cond));
+    THREAD_CHECK_RET(cI_CondSignal(&ready->cond));
+    THREAD_CHECK_RET(cI_CondEnd(&ready->cond));
 }
 #endif
 
 void wait_tcp_ready(func_args* args)
 {
-#if !defined(SINGLE_THREADED) && defined(WOLFSSL_COND)
+#if !defined(SINGLE_THREADED) && defined(CI_COND)
     tcp_ready* ready = args->signal;
-    THREAD_CHECK_RET(wolfSSL_CondStart(&ready->cond));
+    THREAD_CHECK_RET(cI_CondStart(&ready->cond));
     if (!ready->ready) {
-        THREAD_CHECK_RET(wolfSSL_CondWait(&ready->cond));
+        THREAD_CHECK_RET(cI_CondWait(&ready->cond));
     }
     ready->ready = 0; /* reset */
-    THREAD_CHECK_RET(wolfSSL_CondEnd(&ready->cond));
+    THREAD_CHECK_RET(cI_CondEnd(&ready->cond));
 #else
     /* no threading wait or single threaded */
     (void)args;
@@ -422,7 +422,7 @@ void wait_tcp_ready(func_args* args)
  */
 void start_thread(THREAD_CB fun, func_args* args, THREAD_TYPE* thread)
 {
-    THREAD_CHECK_RET(wolfSSL_NewThread(thread, fun, args));
+    THREAD_CHECK_RET(cI_NewThread(thread, fun, args));
 }
 
 
@@ -432,11 +432,11 @@ void start_thread(THREAD_CB fun, func_args* args, THREAD_TYPE* thread)
  */
 void join_thread(THREAD_TYPE thread)
 {
-    THREAD_CHECK_RET(wolfSSL_JoinThread(thread));
+    THREAD_CHECK_RET(cI_JoinThread(thread));
 }
 #endif /* SINGLE_THREADED */
 
-/* These correspond to WOLFSSL_SSLV3...WOLFSSL_DTLSV1_3 */
+/* These correspond to CI_SSLV3...CI_DTLSV1_3 */
 const char* tls_desc[] = {
     "SSLv3", "TLSv1.0", "TLSv1.1", "TLSv1.2", "TLSv1.3",
     "DTLSv1.0", "DTLSv1.2", "DTLSv1.3"

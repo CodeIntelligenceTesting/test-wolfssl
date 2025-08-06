@@ -1,12 +1,12 @@
-## 1.0 Intro To Using wolfSSL with AutoSAR
+## 1.0 Intro To Using cI with AutoSAR
 
-This readme covers building and using wolfSSL for AutoSAR applications. Currently AES-CBC and RNG are supported. The version of AutoSAR used for reference was 4.4. Currently there is no asynchronous support.
+This readme covers building and using cI for AutoSAR applications. Currently AES-CBC and RNG are supported. The version of AutoSAR used for reference was 4.4. Currently there is no asynchronous support.
 
 
-## 2.0 Building wolfSSL
+## 2.0 Building cI
 
-### 2.1 wolfSSL Library
-To enable the use of AutoSAR with wolfSSL use the enable option --enable-autosar. In example “./configure --eanble-autosar”. If building without autotools then the macro WOLFSSL_AUTOSAR should be defined. This is usually defined in a user_settings.h file which gets included to the wolfSSL build when the macro WOLFSSL_USER_SETTINGS is defined.
+### 2.1 cI Library
+To enable the use of AutoSAR with cI use the enable option --enable-autosar. In example “./configure --eanble-autosar”. If building without autotools then the macro CI_AUTOSAR should be defined. This is usually defined in a user_settings.h file which gets included to the cI build when the macro CI_USER_SETTINGS is defined.
 
 
 ### 2.2 Key Redirection

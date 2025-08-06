@@ -1,15 +1,15 @@
 /* kcapi_hash.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -22,7 +22,7 @@
 /*
  * KCAPI hash options:
  *
- * WOLFSSL_KCAPI_HASH_KEEP: Cache the hash data instead of streaming.
+ * CI_KCAPI_HASH_KEEP: Cache the hash data instead of streaming.
  *     Needed to get the current hash and continue with more data.
  */
 
@@ -30,19 +30,19 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_KCAPI_HASH)
+#if defined(CI_KCAPI_HASH)
 
 #define FIPS_NO_WRAPPERS
 
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/port/kcapi/wc_kcapi.h>
-#include <wolfssl/wolfcrypt/port/kcapi/kcapi_hash.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/port/kcapi/wc_kcapi.h>
+#include <ci/wolfcrypt/port/kcapi/kcapi_hash.h>
 
 /* generic KCAPI hash free */
-void KcapiHashFree(wolfssl_KCAPI_Hash* hash)
+void KcapiHashFree(ci_KCAPI_Hash* hash)
 {
     if (hash != NULL) {
         if (hash->handle != NULL) {
@@ -50,7 +50,7 @@ void KcapiHashFree(wolfssl_KCAPI_Hash* hash)
             hash->handle = NULL;
         }
 
-    #if defined(WOLFSSL_KCAPI_HASH_KEEP)
+    #if defined(CI_KCAPI_HASH_KEEP)
         if (hash->msg != NULL) {
             XFREE(hash->msg, hash->heap, DYNAMIC_TYPE_TMP_BUFFER);
             hash->msg = NULL;
@@ -61,7 +61,7 @@ void KcapiHashFree(wolfssl_KCAPI_Hash* hash)
 
 
 /* generic hash init for KCAPI, returns 0 on success */
-static int KcapiHashInit(wolfssl_KCAPI_Hash* hash, void* heap, int devId,
+static int KcapiHashInit(ci_KCAPI_Hash* hash, void* heap, int devId,
         const char* type)
 {
     int ret = 0;
@@ -72,9 +72,9 @@ static int KcapiHashInit(wolfssl_KCAPI_Hash* hash, void* heap, int devId,
 
     if (ret == 0) {
         (void)devId; /* no async for now */
-        XMEMSET(hash, 0, sizeof(wolfssl_KCAPI_Hash));
+        XMEMSET(hash, 0, sizeof(ci_KCAPI_Hash));
         hash->heap = heap;
-#if defined(WOLFSSL_KCAPI_HASH_KEEP)
+#if defined(CI_KCAPI_HASH_KEEP)
         hash->len  = 0;
         hash->used = 0;
         hash->msg  = NULL;
@@ -89,7 +89,7 @@ static int KcapiHashInit(wolfssl_KCAPI_Hash* hash, void* heap, int devId,
 
 
 /* generic hash update for KCAPI, returns 0 on success */
-static int KcapiHashUpdate(wolfssl_KCAPI_Hash* hash, const byte* in, word32 sz)
+static int KcapiHashUpdate(ci_KCAPI_Hash* hash, const byte* in, word32 sz)
 {
     int ret = 0;
 
@@ -97,7 +97,7 @@ static int KcapiHashUpdate(wolfssl_KCAPI_Hash* hash, const byte* in, word32 sz)
         ret = BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_KCAPI_HASH_KEEP
+#ifdef CI_KCAPI_HASH_KEEP
     if (ret == 0) {
         /* keep full message to hash at end instead of incremental updates */
         if (hash->len < hash->used + sz) {
@@ -146,7 +146,7 @@ static int KcapiHashUpdate(wolfssl_KCAPI_Hash* hash, const byte* in, word32 sz)
 
 
 /* generic hash final for KCAPI, return 0 on success */
-static int KcapiHashFinal(wolfssl_KCAPI_Hash* hash, byte* out, word32 outSz,
+static int KcapiHashFinal(ci_KCAPI_Hash* hash, byte* out, word32 outSz,
         const char* type)
 {
     int   ret = 0;
@@ -162,7 +162,7 @@ static int KcapiHashFinal(wolfssl_KCAPI_Hash* hash, byte* out, word32 outSz,
     }
     if (ret == 0) {
         heap = hash->heap; /* keep because KcapiHashInit clears the pointer */
-    #ifdef WOLFSSL_KCAPI_HASH_KEEP
+    #ifdef CI_KCAPI_HASH_KEEP
         /* keep full message to out at end instead of incremental updates */
         ret = (int)kcapi_md_update(hash->handle, hash->msg, hash->used);
         XFREE(hash->msg, heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -185,7 +185,7 @@ static int KcapiHashFinal(wolfssl_KCAPI_Hash* hash, byte* out, word32 outSz,
 
 
 /* generic function to get intermediate hash */
-static int KcapiHashGet(wolfssl_KCAPI_Hash* hash, byte* out, word32 outSz)
+static int KcapiHashGet(ci_KCAPI_Hash* hash, byte* out, word32 outSz)
 {
     int ret = 0;
 
@@ -193,7 +193,7 @@ static int KcapiHashGet(wolfssl_KCAPI_Hash* hash, byte* out, word32 outSz)
         ret = BAD_FUNC_ARG;
     }
 
-    #ifdef WOLFSSL_KCAPI_HASH_KEEP
+    #ifdef CI_KCAPI_HASH_KEEP
     if ((ret == 0) && (hash->handle == NULL)) {
         ret = kcapi_md_init(&hash->handle, hash->type, 0);
     }
@@ -214,7 +214,7 @@ static int KcapiHashGet(wolfssl_KCAPI_Hash* hash, byte* out, word32 outSz)
         (void)out;
         (void)outSz;
 
-        WOLFSSL_MSG("Compile with WOLFSSL_KCAPI_HASH_KEEP for this feature");
+        CI_MSG("Compile with CI_KCAPI_HASH_KEEP for this feature");
         ret = NOT_COMPILED_IN;
     }
     #endif
@@ -224,7 +224,7 @@ static int KcapiHashGet(wolfssl_KCAPI_Hash* hash, byte* out, word32 outSz)
 
 
 /* generic struct copy for KCAPI, returns 0 on success */
-static int KcapiHashCopy(wolfssl_KCAPI_Hash* src, wolfssl_KCAPI_Hash* dst)
+static int KcapiHashCopy(ci_KCAPI_Hash* src, ci_KCAPI_Hash* dst)
 {
     int ret = 0;
 
@@ -233,10 +233,10 @@ static int KcapiHashCopy(wolfssl_KCAPI_Hash* src, wolfssl_KCAPI_Hash* dst)
     }
 
     if (ret == 0) {
-        XMEMCPY(dst, src, sizeof(wolfssl_KCAPI_Hash));
+        XMEMCPY(dst, src, sizeof(ci_KCAPI_Hash));
         dst->handle = NULL;
 
-    #ifdef WOLFSSL_KCAPI_HASH_KEEP
+    #ifdef CI_KCAPI_HASH_KEEP
         dst->msg = (byte*)XMALLOC(src->len, dst->heap, DYNAMIC_TYPE_TMP_BUFFER);
         if (dst->msg == NULL) {
             ret = MEMORY_E;
@@ -258,9 +258,9 @@ static int KcapiHashCopy(wolfssl_KCAPI_Hash* src, wolfssl_KCAPI_Hash* dst)
 }
 
 
-#if defined(WOLFSSL_SHA224) && defined(WOLFSSL_KCAPI_HASH) && \
-                                               !defined(WOLFSSL_NO_KCAPI_SHA224)
-#include <wolfssl/wolfcrypt/sha256.h>
+#if defined(CI_SHA224) && defined(CI_KCAPI_HASH) && \
+                                               !defined(CI_NO_KCAPI_SHA224)
+#include <ci/wolfcrypt/sha256.h>
 
 static const char WC_NAME_SHA224[] = "sha224";
 
@@ -310,10 +310,10 @@ int wc_Sha224Copy(wc_Sha224* src, wc_Sha224* dst)
     }
     return KcapiHashCopy(&src->kcapi, &dst->kcapi);
 }
-#endif /* WOLFSSL_SHA224 */
+#endif /* CI_SHA224 */
 
-#if !defined(NO_SHA256) && defined(WOLFSSL_KCAPI_HASH)
-#include <wolfssl/wolfcrypt/sha256.h>
+#if !defined(NO_SHA256) && defined(CI_KCAPI_HASH)
+#include <ci/wolfcrypt/sha256.h>
 
 static const char WC_NAME_SHA256[] = "sha256";
 
@@ -363,8 +363,8 @@ int wc_Sha256Copy(wc_Sha256* src, wc_Sha256* dst)
 }
 #endif /* !NO_SHA256 */
 
-#if defined(WOLFSSL_SHA384) && defined(WOLFSSL_KCAPI_HASH)
-#include <wolfssl/wolfcrypt/sha512.h>
+#if defined(CI_SHA384) && defined(CI_KCAPI_HASH)
+#include <ci/wolfcrypt/sha512.h>
 
 static const char WC_NAME_SHA384[] = "sha384";
 
@@ -412,10 +412,10 @@ int wc_Sha384Copy(wc_Sha384* src, wc_Sha384* dst)
     }
     return KcapiHashCopy(&src->kcapi, &dst->kcapi);
 }
-#endif /* WOLFSSL_SHA384 */
+#endif /* CI_SHA384 */
 
-#if defined(WOLFSSL_SHA512) && defined(WOLFSSL_KCAPI_HASH)
-#include <wolfssl/wolfcrypt/sha512.h>
+#if defined(CI_SHA512) && defined(CI_KCAPI_HASH)
+#include <ci/wolfcrypt/sha512.h>
 
 static const char WC_NAME_SHA512[] = "sha512";
 
@@ -465,7 +465,7 @@ int wc_Sha512Copy(wc_Sha512* src, wc_Sha512* dst)
 }
 
 #if !defined(HAVE_FIPS) && !defined(HAVE_SELFTEST)
-#if !defined(WOLFSSL_NOSHA512_224)
+#if !defined(CI_NOSHA512_224)
 static const char WC_NAME_SHA512_224[] = "sha512-224";
 
 /* create KCAPI handle for SHA512 operation */
@@ -502,9 +502,9 @@ int wc_Sha512_224Copy(wc_Sha512* src, wc_Sha512* dst)
     }
     return KcapiHashCopy(&src->kcapi, &dst->kcapi);
 }
-#endif /* !WOLFSSL_NOSHA512_224 */
+#endif /* !CI_NOSHA512_224 */
 
-#if !defined(WOLFSSL_NOSHA512_256)
+#if !defined(CI_NOSHA512_256)
 static const char WC_NAME_SHA512_256[] = "sha512-256";
 
 /* create KCAPI handle for SHA512 operation */
@@ -541,9 +541,9 @@ int wc_Sha512_256Copy(wc_Sha512* src, wc_Sha512* dst)
     }
     return KcapiHashCopy(&src->kcapi, &dst->kcapi);
 }
-#endif /* !WOLFSSL_NOSHA512_256 */
+#endif /* !CI_NOSHA512_256 */
 #endif /* !HAVE_FIPS && !HAVE_SELFTEST */
 
-#endif /* WOLFSSL_SHA512 */
+#endif /* CI_SHA512 */
 
-#endif /* WOLFSSL_KCAPI_HASH */
+#endif /* CI_KCAPI_HASH */

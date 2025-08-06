@@ -12,7 +12,7 @@
     \code
     wc_Sha3 sha3[1];
     if ((ret = wc_InitSha3_224(sha3, NULL, INVALID_DEVID)) != 0) {
-        WOLFSSL_MSG("wc_InitSha3_224 failed");
+        CI_MSG("wc_InitSha3_224 failed");
     }
     else {
         wc_Sha3_224_Update(sha3, data, len);
@@ -45,7 +45,7 @@ int wc_InitSha3_224(wc_Sha3* sha3, void* heap, int devId);
     word32 len = sizeof(data);
 
     if ((ret = wc_InitSha3_224(sha3, NULL, INVALID_DEVID)) != 0) {
-       WOLFSSL_MSG("wc_InitSha3_224 failed");
+       CI_MSG("wc_InitSha3_224 failed");
     }
     else {
         wc_Sha3_224_Update(sha3, data, len);
@@ -77,7 +77,7 @@ int wc_Sha3_224_Update(wc_Sha3* sha, const byte* data, word32 len);
     word32 len = sizeof(data);
 
     if ((ret = wc_InitSha3_224(sha3, NULL, INVALID_DEVID)) != 0) {
-       WOLFSSL_MSG("wc_InitSha3_224 failed");
+       CI_MSG("wc_InitSha3_224 failed");
     }
     else {
        wc_Sha3_224_Update(sha3, data, len);
@@ -95,7 +95,7 @@ int wc_Sha3_224_Final(wc_Sha3* sha3, byte* hash);
     \ingroup SHA
 
     \brief Resets the wc_Sha3 structure.  Note: this is only supported
-    if you have WOLFSSL_TI_HASH defined.
+    if you have CI_TI_HASH defined.
 
     \return none No returns.
 
@@ -108,7 +108,7 @@ int wc_Sha3_224_Final(wc_Sha3* sha3, byte* hash);
     word32 len = sizeof(data);
 
     if ((ret = wc_InitSha3_224(&sha3, NULL, INVALID_DEVID)) != 0) {
-        WOLFSSL_MSG("wc_InitSha3_224 failed");
+        CI_MSG("wc_InitSha3_224 failed");
     }
     else {
         wc_Sha3_224_Update(&sha3, data, len);
@@ -138,7 +138,7 @@ void wc_Sha3_224_Free(wc_Sha3*);
     \code
     wc_Sha3 sha3[1];
     if ((ret = wc_InitSha3_224(sha3, NULL, INVALID_DEVID)) != 0) {
-       WOLFSSL_MSG("wc_InitSha3_224 failed");
+       CI_MSG("wc_InitSha3_224 failed");
     }
     else {
        wc_Sha3_224_Update(sha3, data, len);
@@ -168,7 +168,7 @@ int wc_Sha3_224_GetHash(wc_Sha3* sha3, byte* hash);
     wc_Sha3 sha3[1];
     wc_Sha3 sha3_dup[1];
     if ((ret = wc_InitSha3_224(sha3, NULL, INVALID_DEVID)) != 0) {
-       WOLFSSL_MSG("wc_InitSha3_224 failed");
+       CI_MSG("wc_InitSha3_224 failed");
     }
     else {
        wc_Sha3_224_Update(sha3, data, len);
@@ -197,7 +197,7 @@ int wc_Sha3_224_Copy(wc_Sha3* sha3, wc_Sha3* dst);
     \code
     wc_Sha3 sha3[1];
     if ((ret = wc_InitSha3_256(sha3, NULL, INVALID_DEVID)) != 0) {
-        WOLFSSL_MSG("wc_InitSha3_256 failed");
+        CI_MSG("wc_InitSha3_256 failed");
     }
     else {
         wc_Sha3_256_Update(sha3, data, len);
@@ -230,7 +230,7 @@ int wc_InitSha3_256(wc_Sha3* sha3, void* heap, int devId);
     word32 len = sizeof(data);
 
     if ((ret = wc_InitSha3_256(sha3, NULL, INVALID_DEVID)) != 0) {
-       WOLFSSL_MSG("wc_InitSha3_256 failed");
+       CI_MSG("wc_InitSha3_256 failed");
     }
     else {
         wc_Sha3_256_Update(sha3, data, len);
@@ -262,7 +262,7 @@ int wc_Sha3_256_Update(wc_Sha3* sha, const byte* data, word32 len);
     word32 len = sizeof(data);
 
     if ((ret = wc_InitSha3_256(sha3, NULL, INVALID_DEVID)) != 0) {
-       WOLFSSL_MSG("wc_InitSha3_256 failed");
+       CI_MSG("wc_InitSha3_256 failed");
     }
     else {
        wc_Sha3_256_Update(sha3, data, len);
@@ -280,7 +280,7 @@ int wc_Sha3_256_Final(wc_Sha3* sha3, byte* hash);
     \ingroup SHA
 
     \brief Resets the wc_Sha3 structure.  Note: this is only supported
-    if you have WOLFSSL_TI_HASH defined.
+    if you have CI_TI_HASH defined.
 
     \return none No returns.
 
@@ -293,7 +293,7 @@ int wc_Sha3_256_Final(wc_Sha3* sha3, byte* hash);
     word32 len = sizeof(data);
 
     if ((ret = wc_InitSha3_256(&sha3, NULL, INVALID_DEVID)) != 0) {
-        WOLFSSL_MSG("wc_InitSha3_256 failed");
+        CI_MSG("wc_InitSha3_256 failed");
     }
     else {
         wc_Sha3_256_Update(&sha3, data, len);
@@ -323,7 +323,7 @@ void wc_Sha3_256_Free(wc_Sha3*);
     \code
     wc_Sha3 sha3[1];
     if ((ret = wc_InitSha3_256(sha3, NULL, INVALID_DEVID)) != 0) {
-       WOLFSSL_MSG("wc_InitSha3_256 failed");
+       CI_MSG("wc_InitSha3_256 failed");
     }
     else {
        wc_Sha3_256_Update(sha3, data, len);
@@ -353,7 +353,7 @@ int wc_Sha3_256_GetHash(wc_Sha3* sha3, byte* hash);
     wc_Sha3 sha3[1];
     wc_Sha3 sha3_dup[1];
     if ((ret = wc_InitSha3_256(sha3, NULL, INVALID_DEVID)) != 0) {
-       WOLFSSL_MSG("wc_InitSha3_256 failed");
+       CI_MSG("wc_InitSha3_256 failed");
     }
     else {
        wc_Sha3_256_Update(sha3, data, len);
@@ -382,7 +382,7 @@ int wc_Sha3_256_Copy(wc_Sha3* sha3, wc_Sha3* dst);
     \code
     wc_Sha3 sha3[1];
     if ((ret = wc_InitSha3_384(sha3, NULL, INVALID_DEVID)) != 0) {
-        WOLFSSL_MSG("wc_InitSha3_384 failed");
+        CI_MSG("wc_InitSha3_384 failed");
     }
     else {
         wc_Sha3_384_Update(sha3, data, len);
@@ -415,7 +415,7 @@ int wc_InitSha3_384(wc_Sha3* sha3, void* heap, int devId);
     word32 len = sizeof(data);
 
     if ((ret = wc_InitSha3_384(sha3, NULL, INVALID_DEVID)) != 0) {
-       WOLFSSL_MSG("wc_InitSha3_384 failed");
+       CI_MSG("wc_InitSha3_384 failed");
     }
     else {
         wc_Sha3_384_Update(sha3, data, len);
@@ -447,7 +447,7 @@ int wc_Sha3_384_Update(wc_Sha3* sha, const byte* data, word32 len);
     word32 len = sizeof(data);
 
     if ((ret = wc_InitSha3_384(sha3, NULL, INVALID_DEVID)) != 0) {
-       WOLFSSL_MSG("wc_InitSha3_384 failed");
+       CI_MSG("wc_InitSha3_384 failed");
     }
     else {
        wc_Sha3_384_Update(sha3, data, len);
@@ -465,7 +465,7 @@ int wc_Sha3_384_Final(wc_Sha3* sha3, byte* hash);
     \ingroup SHA
 
     \brief Resets the wc_Sha3 structure.  Note: this is only supported
-    if you have WOLFSSL_TI_HASH defined.
+    if you have CI_TI_HASH defined.
 
     \return none No returns.
 
@@ -478,7 +478,7 @@ int wc_Sha3_384_Final(wc_Sha3* sha3, byte* hash);
     word32 len = sizeof(data);
 
     if ((ret = wc_InitSha3_384(&sha3, NULL, INVALID_DEVID)) != 0) {
-        WOLFSSL_MSG("wc_InitSha3_384 failed");
+        CI_MSG("wc_InitSha3_384 failed");
     }
     else {
         wc_Sha3_384_Update(&sha3, data, len);
@@ -508,7 +508,7 @@ void wc_Sha3_384_Free(wc_Sha3*);
     \code
     wc_Sha3 sha3[1];
     if ((ret = wc_InitSha3_384(sha3, NULL, INVALID_DEVID)) != 0) {
-       WOLFSSL_MSG("wc_InitSha3_38384ailed");
+       CI_MSG("wc_InitSha3_38384ailed");
     }
     else {
        wc_Sha3_384_Update(sha3, data, len);
@@ -538,7 +538,7 @@ int wc_Sha3_384_GetHash(wc_Sha3* sha3, byte* hash);
     wc_Sha3 sha3[1];
     wc_Sha3 sha3_dup[1];
     if ((ret = wc_InitSha3_384(sha3, NULL, INVALID_DEVID)) != 0) {
-       WOLFSSL_MSG("wc_InitSha3_384 failed");
+       CI_MSG("wc_InitSha3_384 failed");
     }
     else {
        wc_Sha3_384_Update(sha3, data, len);
@@ -567,7 +567,7 @@ int wc_Sha3_384_Copy(wc_Sha3* sha3, wc_Sha3* dst);
     \code
     wc_Sha3 sha3[1];
     if ((ret = wc_InitSha3_512(sha3, NULL, INVALID_DEVID)) != 0) {
-        WOLFSSL_MSG("wc_InitSha3_512 failed");
+        CI_MSG("wc_InitSha3_512 failed");
     }
     else {
         wc_Sha3_512_Update(sha3, data, len);
@@ -600,7 +600,7 @@ int wc_InitSha3_512(wc_Sha3* sha3, void* heap, int devId);
     word32 len = sizeof(data);
 
     if ((ret = wc_InitSha3_512(sha3, NULL, INVALID_DEVID)) != 0) {
-       WOLFSSL_MSG("wc_InitSha3_512 failed");
+       CI_MSG("wc_InitSha3_512 failed");
     }
     else {
         wc_Sha3_512_Update(sha3, data, len);
@@ -632,7 +632,7 @@ int wc_Sha3_512_Update(wc_Sha3* sha, const byte* data, word32 len);
     word32 len = sizeof(data);
 
     if ((ret = wc_InitSha3_512(sha3, NULL, INVALID_DEVID)) != 0) {
-       WOLFSSL_MSG("wc_InitSha3_512 failed");
+       CI_MSG("wc_InitSha3_512 failed");
     }
     else {
        wc_Sha3_512_Update(sha3, data, len);
@@ -650,7 +650,7 @@ int wc_Sha3_512_Final(wc_Sha3* sha3, byte* hash);
     \ingroup SHA
 
     \brief Resets the wc_Sha3 structure.  Note: this is only supported
-    if you have WOLFSSL_TI_HASH defined.
+    if you have CI_TI_HASH defined.
 
     \return none No returns.
 
@@ -663,7 +663,7 @@ int wc_Sha3_512_Final(wc_Sha3* sha3, byte* hash);
     word32 len = sizeof(data);
 
     if ((ret = wc_InitSha3_512(&sha3, NULL, INVALID_DEVID)) != 0) {
-        WOLFSSL_MSG("wc_InitSha3_512 failed");
+        CI_MSG("wc_InitSha3_512 failed");
     }
     else {
         wc_Sha3_512_Update(&sha3, data, len);
@@ -693,7 +693,7 @@ void wc_Sha3_512_Free(wc_Sha3*);
     \code
     wc_Sha3 sha3[1];
     if ((ret = wc_InitSha3_512(sha3, NULL, INVALID_DEVID)) != 0) {
-       WOLFSSL_MSG("wc_InitSha3_512 failed");
+       CI_MSG("wc_InitSha3_512 failed");
     }
     else {
        wc_Sha3_512_Update(sha3, data, len);
@@ -723,7 +723,7 @@ int wc_Sha3_512_GetHash(wc_Sha3* sha3, byte* hash);
     wc_Sha3 sha3[1];
     wc_Sha3 sha3_dup[1];
     if ((ret = wc_InitSha3_512(sha3, NULL, INVALID_DEVID)) != 0) {
-       WOLFSSL_MSG("wc_InitSha3_512 failed");
+       CI_MSG("wc_InitSha3_512 failed");
     }
     else {
        wc_Sha3_512_Update(sha3, data, len);
@@ -752,7 +752,7 @@ int wc_Sha3_512_Copy(wc_Sha3* sha3, wc_Sha3* dst);
     \code
     wc_Shake shake[1];
     if ((ret = wc_InitShake128(shake, NULL, INVALID_DEVID)) != 0) {
-        WOLFSSL_MSG("wc_InitShake128 failed");
+        CI_MSG("wc_InitShake128 failed");
     }
     else {
         wc_Shake128_Update(shake, data, len);
@@ -785,7 +785,7 @@ int wc_InitShake128(wc_Shake* shake, void* heap, int devId);
     word32 len = sizeof(data);
 
     if ((ret = wc_InitShake128(shake, NULL, INVALID_DEVID)) != 0) {
-       WOLFSSL_MSG("wc_InitShake128 failed");
+       CI_MSG("wc_InitShake128 failed");
     }
     else {
         wc_Shake128_Update(shake, data, len);
@@ -817,7 +817,7 @@ int wc_Shake128_Update(wc_Shake* sha, const byte* data, word32 len);
     word32 len = sizeof(data);
 
     if ((ret = wc_InitShake128(shake, NULL, INVALID_DEVID)) != 0) {
-       WOLFSSL_MSG("wc_InitShake128 failed");
+       CI_MSG("wc_InitShake128 failed");
     }
     else {
        wc_Shake128_Update(shake, data, len);
@@ -852,7 +852,7 @@ int wc_Shake128_Final(wc_Shake* shake, byte* hash);
     int blocks = 2;
 
     if ((ret = wc_InitShake128(shake, NULL, INVALID_DEVID)) != 0) {
-       WOLFSSL_MSG("wc_InitShake128 failed");
+       CI_MSG("wc_InitShake128 failed");
     }
     else {
        wc_Shake128_Absorb(shake, data, len);
@@ -887,7 +887,7 @@ int wc_Shake128_Absorb(wc_Shake* sha, const byte* data, word32 len);
     int blocks = 2;
 
     if ((ret = wc_InitShake128(shake, NULL, INVALID_DEVID)) != 0) {
-       WOLFSSL_MSG("wc_InitShake128 failed");
+       CI_MSG("wc_InitShake128 failed");
     }
     else {
        wc_Shake128_Absorb(shake, data, len);
@@ -904,7 +904,7 @@ int wc_Shake128_SqueezeBlocks(wc_Shake* shake, byte* out, word32 blockCnt);
     \ingroup SHA
 
     \brief Resets the wc_Shake structure.  Note: this is only supported
-    if you have WOLFSSL_TI_HASH defined.
+    if you have CI_TI_HASH defined.
 
     \return none No returns.
 
@@ -917,7 +917,7 @@ int wc_Shake128_SqueezeBlocks(wc_Shake* shake, byte* out, word32 blockCnt);
     word32 len = sizeof(data);
 
     if ((ret = wc_InitShake128(&shake, NULL, INVALID_DEVID)) != 0) {
-        WOLFSSL_MSG("wc_InitShake128 failed");
+        CI_MSG("wc_InitShake128 failed");
     }
     else {
         wc_Shake128_Update(&shake, data, len);
@@ -947,7 +947,7 @@ void wc_Shake128_Free(wc_Shake*);
     \code
     wc_Shake shake[1];
     if ((ret = wc_InitShake128(shake, NULL, INVALID_DEVID)) != 0) {
-       WOLFSSL_MSG("wc_InitShake128 failed");
+       CI_MSG("wc_InitShake128 failed");
     }
     else {
        wc_Shake128_Update(shake, data, len);
@@ -977,7 +977,7 @@ int wc_Shake128_GetHash(wc_Shake* shake, byte* hash);
     wc_Shake shake[1];
     wc_Shake shake_dup[1];
     if ((ret = wc_InitShake128(shake, NULL, INVALID_DEVID)) != 0) {
-       WOLFSSL_MSG("wc_InitShake128 failed");
+       CI_MSG("wc_InitShake128 failed");
     }
     else {
        wc_Shake128_Update(shake, data, len);
@@ -1006,7 +1006,7 @@ int wc_Shake128_Copy(wc_Shake* shake, wc_Shake* dst);
     \code
     wc_Shake shake[1];
     if ((ret = wc_InitShake256(shake, NULL, INVALID_DEVID)) != 0) {
-        WOLFSSL_MSG("wc_InitShake256 failed");
+        CI_MSG("wc_InitShake256 failed");
     }
     else {
         wc_Shake256_Update(shake, data, len);
@@ -1039,7 +1039,7 @@ int wc_InitShake256(wc_Shake* shake, void* heap, int devId);
     word32 len = sizeof(data);
 
     if ((ret = wc_InitShake256(shake, NULL, INVALID_DEVID)) != 0) {
-       WOLFSSL_MSG("wc_InitShake256 failed");
+       CI_MSG("wc_InitShake256 failed");
     }
     else {
         wc_Shake256_Update(shake, data, len);
@@ -1072,7 +1072,7 @@ int wc_Shake256_Update(wc_Shake* sha, const byte* data, word32 len);
     word32 len = sizeof(data);
 
     if ((ret = wc_InitShake256(shake, NULL, INVALID_DEVID)) != 0) {
-       WOLFSSL_MSG("wc_InitShake256 failed");
+       CI_MSG("wc_InitShake256 failed");
     }
     else {
        wc_Shake256_Update(shake, data, len);
@@ -1107,7 +1107,7 @@ int wc_Shake256_Final(wc_Shake* shake, byte* hash, word32 hashLen);
     int blocks = 2;
 
     if ((ret = wc_InitShake256(shake, NULL, INVALID_DEVID)) != 0) {
-       WOLFSSL_MSG("wc_InitShake256 failed");
+       CI_MSG("wc_InitShake256 failed");
     }
     else {
        wc_Shake256_Absorb(shake, data, len);
@@ -1142,7 +1142,7 @@ int wc_Shake256_Absorb(wc_Shake* sha, const byte* data, word32 len);
     int blocks = 2;
 
     if ((ret = wc_InitShake256(shake, NULL, INVALID_DEVID)) != 0) {
-       WOLFSSL_MSG("wc_InitShake256 failed");
+       CI_MSG("wc_InitShake256 failed");
     }
     else {
        wc_Shake256_Absorb(shake, data, len);
@@ -1159,7 +1159,7 @@ int wc_Shake256_SqueezeBlocks(wc_Shake* shake, byte* out, word32 blockCnt);
     \ingroup SHA
 
     \brief Resets the wc_Shake structure.  Note: this is only supported
-    if you have WOLFSSL_TI_HASH defined.
+    if you have CI_TI_HASH defined.
 
     \return none No returns.
 
@@ -1172,7 +1172,7 @@ int wc_Shake256_SqueezeBlocks(wc_Shake* shake, byte* out, word32 blockCnt);
     word32 len = sizeof(data);
 
     if ((ret = wc_InitShake256(&shake, NULL, INVALID_DEVID)) != 0) {
-        WOLFSSL_MSG("wc_InitShake256 failed");
+        CI_MSG("wc_InitShake256 failed");
     }
     else {
         wc_Shake256_Update(&shake, data, len);
@@ -1202,7 +1202,7 @@ void wc_Shake256_Free(wc_Shake*);
     \code
     wc_Shake shake[1];
     if ((ret = wc_InitShake256(shake, NULL, INVALID_DEVID)) != 0) {
-       WOLFSSL_MSG("wc_InitShake256 failed");
+       CI_MSG("wc_InitShake256 failed");
     }
     else {
        wc_Shake256_Update(shake, data, len);
@@ -1232,7 +1232,7 @@ int wc_Shake256_GetHash(wc_Shake* shake, byte* hash);
     wc_Shake shake[1];
     wc_Shake shake_dup[1];
     if ((ret = wc_InitShake256(shake, NULL, INVALID_DEVID)) != 0) {
-       WOLFSSL_MSG("wc_InitShake256 failed");
+       CI_MSG("wc_InitShake256 failed");
     }
     else {
        wc_Shake256_Update(shake, data, len);

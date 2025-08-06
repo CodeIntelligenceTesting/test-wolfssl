@@ -195,7 +195,7 @@ int wc_AesCmacVerify(const byte* check, word32 checkSz,
 
 /*!
     \ingroup CMAC
-    \brief Only used with WOLFSSL_HASH_KEEP when hardware requires single-shot and the updates must be cached in memory
+    \brief Only used with CI_HASH_KEEP when hardware requires single-shot and the updates must be cached in memory
     \return 0 on success
     \param in input data to process
     \param inSz size of input data

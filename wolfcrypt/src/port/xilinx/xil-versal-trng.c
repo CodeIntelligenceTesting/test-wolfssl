@@ -1,15 +1,15 @@
 /* xil-versal-trng.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,13 +23,13 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_XILINX_CRYPT_VERSAL)
+#if defined(CI_XILINX_CRYPT_VERSAL)
 
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/port/xilinx/xil-versal-glue.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/port/xilinx/xil-versal-glue.h>
 
 #include <xtrngpsv.h>
 
@@ -140,10 +140,10 @@ int wc_VersalTrngInit(byte* nonce, word32 nonceSz)
     if (trng.State == XTRNGPSV_HEALTHY) {
         return 0;
     }
-    cfg = XTrngpsv_LookupConfig(WOLFSSL_PSV_TRNG_DEV_ID);
+    cfg = XTrngpsv_LookupConfig(CI_PSV_TRNG_DEV_ID);
     if (!cfg) {
         ret = WC_HW_E;
-        WOLFSSL_MSG("Could not lookup TRNG config");
+        CI_MSG("Could not lookup TRNG config");
         goto out;
     }
     xret = XTrngpsv_CfgInitialize(&trng, cfg, cfg->BaseAddress);
@@ -170,7 +170,7 @@ int wc_VersalTrngInit(byte* nonce, word32 nonceSz)
 
 out:
     if (xret) {
-        WOLFSSL_MSG_EX("Xilinx API returned 0x%08x", xret);
+        CI_MSG_EX("Xilinx API returned 0x%08x", xret);
     }
     return ret;
 }
@@ -184,7 +184,7 @@ int wc_VersalTrngReset(void)
 {
     sword32 xret = XTrngpsv_Uninstantiate(&trng);
     if (xret) {
-        WOLFSSL_MSG_EX("XTrngpsv_Uninstantiate() returned 0x%08x", xret);
+        CI_MSG_EX("XTrngpsv_Uninstantiate() returned 0x%08x", xret);
         return WC_HW_E;
     }
     return 0;
@@ -222,7 +222,7 @@ int wc_VersalTrngGenerate(byte* output, word32 sz)
                                          XTRNGPSV_SEC_STRENGTH_BYTES,
                                          XTRNGPSV_FALSE);
         if (xret) {
-            WOLFSSL_MSG_EX("XTrngpsv_Generate() returned 0x%08x", xret);
+            CI_MSG_EX("XTrngpsv_Generate() returned 0x%08x", xret);
             return WC_HW_E;
         }
         XMEMCPY(&output[bytes_generated], buf, bytes_required);

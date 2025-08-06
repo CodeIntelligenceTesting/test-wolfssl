@@ -1,15 +1,15 @@
 /* ksdk_port.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,21 +23,21 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
 /* If FREESCALE_LTC_TFM or FREESCALE_LTC_ECC */
 #if defined(FREESCALE_LTC_TFM) || defined(FREESCALE_LTC_ECC)
 
-#include <wolfssl/wolfcrypt/port/nxp/ksdk_port.h>
-#include <wolfssl/wolfcrypt/random.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/port/nxp/ksdk_port.h>
+#include <ci/wolfcrypt/random.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
 #include <stdint.h>
 
 #define ERROR_OUT(res) { ret = (res); goto done; }
@@ -72,7 +72,7 @@ static void ltc_reverse_array(uint8_t *src, size_t src_len)
 }
 
 
-#ifndef WOLFSSL_SP_MATH
+#ifndef CI_SP_MATH
 /* same as mp_to_unsigned_bin() with mp_reverse() skipped */
 static int mp_to_unsigned_lsb_bin(mp_int *a, unsigned char *b)
 {
@@ -99,7 +99,7 @@ static int ltc_get_lsb_bin_from_mp_int(uint8_t *dst, mp_int *A, uint16_t *psz)
     uint16_t sz;
 
     sz = mp_unsigned_bin_size(A);
-#ifndef WOLFSSL_SP_MATH
+#ifndef CI_SP_MATH
     /* result is lsbyte at lowest addr as required by LTC */
     res = mp_to_unsigned_lsb_bin(A, dst);
 #else
@@ -115,7 +115,7 @@ static int ltc_get_lsb_bin_from_mp_int(uint8_t *dst, mp_int *A, uint16_t *psz)
 /* LTC TFM */
 #if defined(FREESCALE_LTC_TFM)
 
-/* these function are used by wolfSSL upper layers (like RSA) */
+/* these function are used by cI upper layers (like RSA) */
 
 /* c = a * b */
 int mp_mul(mp_int *A, mp_int *B, mp_int *C)
@@ -147,8 +147,8 @@ int mp_mul(mp_int *A, mp_int *B, mp_int *C)
             DYNAMIC_TYPE_BIGINT);
 
         /* unsigned multiply */
-#if (!defined(WOLFSSL_SP_MATH) && !defined(WOLFSSL_SP_MATH_ALL)) || \
-      defined(WOLFSSL_SP_INT_NEGATIVE)
+#if (!defined(CI_SP_MATH) && !defined(CI_SP_MATH_ALL)) || \
+      defined(CI_SP_INT_NEGATIVE)
         int neg = (A->sign == B->sign) ? MP_ZPOS : MP_NEG;
 #endif
 
@@ -174,8 +174,8 @@ int mp_mul(mp_int *A, mp_int *B, mp_int *C)
                     ltc_reverse_array(ptrC, sizeC);
                     res = mp_read_unsigned_bin(C, ptrC, sizeC);
 
-#if (!defined(WOLFSSL_SP_MATH) && !defined(WOLFSSL_SP_MATH_ALL)) || \
-      defined(WOLFSSL_SP_INT_NEGATIVE)
+#if (!defined(CI_SP_MATH) && !defined(CI_SP_MATH_ALL)) || \
+      defined(CI_SP_INT_NEGATIVE)
                     /* fix sign */
                     C->sign = neg;
 #endif
@@ -200,7 +200,7 @@ int mp_mul(mp_int *A, mp_int *B, mp_int *C)
         }
     }
     else {
-#ifdef WOLFSSL_SP_MATH
+#ifdef CI_SP_MATH
         res = sp_mul(A, B, C);
 #else
         res = wolfcrypt_mp_mul(A, B, C);
@@ -244,8 +244,8 @@ int mp_mod(mp_int *a, mp_int *b, mp_int *c)
         uint8_t *ptrC = (uint8_t*)XMALLOC(LTC_MAX_INT_BYTES, NULL,
             DYNAMIC_TYPE_BIGINT);
 
-#if (!defined(WOLFSSL_SP_MATH) && !defined(WOLFSSL_SP_MATH_ALL)) || \
-      defined(WOLFSSL_SP_INT_NEGATIVE)
+#if (!defined(CI_SP_MATH) && !defined(CI_SP_MATH_ALL)) || \
+      defined(CI_SP_INT_NEGATIVE)
         /* get sign for the result */
         int neg = (a->sign == b->sign) ? MP_ZPOS : MP_NEG;
 #endif
@@ -265,8 +265,8 @@ int mp_mod(mp_int *a, mp_int *b, mp_int *c)
                     ltc_reverse_array(ptrC, sizeC);
                     res = mp_read_unsigned_bin(c, ptrC, sizeC);
 
-#if (!defined(WOLFSSL_SP_MATH) && !defined(WOLFSSL_SP_MATH_ALL)) || \
-      defined(WOLFSSL_SP_INT_NEGATIVE)
+#if (!defined(CI_SP_MATH) && !defined(CI_SP_MATH_ALL)) || \
+      defined(CI_SP_INT_NEGATIVE)
                     /* fix sign */
                     c->sign = neg;
 #endif
@@ -358,8 +358,8 @@ int mp_invmod(mp_int *a, mp_int *b, mp_int *c)
                     res = mp_read_unsigned_bin(c, ptrC, sizeC);
 
 
-#if (!defined(WOLFSSL_SP_MATH) && !defined(WOLFSSL_SP_MATH_ALL)) || \
-      defined(WOLFSSL_SP_INT_NEGATIVE)
+#if (!defined(CI_SP_MATH) && !defined(CI_SP_MATH_ALL)) || \
+      defined(CI_SP_INT_NEGATIVE)
                     c->sign = a->sign;
 #endif
                 }
@@ -438,8 +438,8 @@ int mp_mulmod(mp_int *a, mp_int *b, mp_int *c, mp_int *d)
             uint16_t sizeA, sizeB, sizeC, sizeD = 0;
 
             /* unsigned multiply */
-#if (!defined(WOLFSSL_SP_MATH) && !defined(WOLFSSL_SP_MATH_ALL)) || \
-      defined(WOLFSSL_SP_INT_NEGATIVE)
+#if (!defined(CI_SP_MATH) && !defined(CI_SP_MATH_ALL)) || \
+      defined(CI_SP_INT_NEGATIVE)
             int neg = (a->sign == b->sign) ? MP_ZPOS : MP_NEG;
 #endif
 
@@ -480,8 +480,8 @@ int mp_mulmod(mp_int *a, mp_int *b, mp_int *c, mp_int *d)
                 ltc_reverse_array(ptrD, sizeD);
                 res = mp_read_unsigned_bin(d, ptrD, sizeD);
 
-#if (!defined(WOLFSSL_SP_MATH) && !defined(WOLFSSL_SP_MATH_ALL)) || \
-      defined(WOLFSSL_SP_INT_NEGATIVE)
+#if (!defined(CI_SP_MATH) && !defined(CI_SP_MATH_ALL)) || \
+      defined(CI_SP_INT_NEGATIVE)
                 /* fix sign */
                 d->sign = neg;
 #endif
@@ -637,7 +637,7 @@ int mp_exptmod_nct(mp_int * G, mp_int * X, mp_int * P, mp_int * Y)
 }
 
 #if !defined(NO_DH) || !defined(NO_DSA) || !defined(NO_RSA) || \
-    defined(WOLFSSL_KEY_GEN)
+    defined(CI_KEY_GEN)
 int mp_prime_is_prime_ex(mp_int* a, int t, int* result, WC_RNG* rng)
 {
     int res = MP_OKAY;
@@ -717,7 +717,7 @@ int mp_prime_is_prime(mp_int* a, int t, int* result)
     /* the NXP LTC prime check requires an RNG, so use software version */
     return wolfcrypt_mp_prime_is_prime_ex(a, t, result, NULL);
 }
-#endif /* !NO_RSA || !NO_DSA || !NO_DH || WOLFSSL_KEY_GEN */
+#endif /* !NO_RSA || !NO_DSA || !NO_DH || CI_KEY_GEN */
 
 #endif /* FREESCALE_LTC_TFM */
 
@@ -1086,8 +1086,8 @@ int wc_ecc_mulmod_ex(const mp_int *k, ecc_point *G, ecc_point *R, mp_int* a,
         /* if k is negative, we compute the multiplication with abs(-k)
          * with result (x, y) and modify the result to (x, -y)
          */
-#if (!defined(WOLFSSL_SP_MATH) && !defined(WOLFSSL_SP_MATH_ALL)) || \
-      defined(WOLFSSL_SP_INT_NEGATIVE)
+#if (!defined(CI_SP_MATH) && !defined(CI_SP_MATH_ALL)) || \
+      defined(CI_SP_INT_NEGATIVE)
         R->y->sign = k->sign;
 #endif
     }

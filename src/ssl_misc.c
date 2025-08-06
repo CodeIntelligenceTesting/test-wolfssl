@@ -1,15 +1,15 @@
 /* ssl_misc.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,12 +23,12 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/types.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/types.h>
+#include <ci/wolfcrypt/error-crypt.h>
 
-#if !defined(WOLFSSL_SSL_MISC_INCLUDED)
-    #ifndef WOLFSSL_IGNORE_FILE_WARN
+#if !defined(CI_SSL_MISC_INCLUDED)
+    #ifndef CI_IGNORE_FILE_WARN
         #warning ssl_misc.c does not need to be compiled separately from ssl.c
     #endif
 #else
@@ -36,7 +36,7 @@
 #if defined(OPENSSL_EXTRA) && !defined(WOLFCRYPT_ONLY)
 #ifndef NO_BIO
 
-#ifdef WOLFSSL_NO_FSEEK
+#ifdef CI_NO_FSEEK
 /* Amount of memory to allocate/add. */
 #define READ_BIO_FILE_CHUNK     128
 
@@ -49,7 +49,7 @@
  * @return  Negative on error.
  * @return  Number of bytes read on success.
  */
-static int wolfssl_read_bio_file(WOLFSSL_BIO* bio, char** data)
+static int ci_read_bio_file(CI_BIO* bio, char** data)
 {
     int ret = 0;
     char* mem;
@@ -58,7 +58,7 @@ static int wolfssl_read_bio_file(WOLFSSL_BIO* bio, char** data)
     /* Allocate buffer to hold a chunk of data. */
     mem = (char*)XMALLOC(READ_BIO_FILE_CHUNK, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     if (mem == NULL) {
-        WOLFSSL_ERROR_MSG("Memory allocation error");
+        CI_ERROR_MSG("Memory allocation error");
         ret = MEMORY_E;
     }
 
@@ -72,7 +72,7 @@ static int wolfssl_read_bio_file(WOLFSSL_BIO* bio, char** data)
         /* Memory available to read into is one chunk. */
         sz = READ_BIO_FILE_CHUNK;
         /* Keep reading in chunks until no more or an error. */
-        while ((sz = wolfSSL_BIO_read(bio, p, sz)) > 0) {
+        while ((sz = cI_BIO_read(bio, p, sz)) > 0) {
             int remaining;
 
             /* Update total read. */
@@ -125,7 +125,7 @@ static int wolfssl_read_bio_file(WOLFSSL_BIO* bio, char** data)
  * @return  Negative on error.
  * @return  Number of bytes read on success.
  */
-static int wolfssl_read_bio_len(WOLFSSL_BIO* bio, int sz, char** data)
+static int ci_read_bio_len(CI_BIO* bio, int sz, char** data)
 {
     int ret = 0;
     char* mem;
@@ -133,10 +133,10 @@ static int wolfssl_read_bio_len(WOLFSSL_BIO* bio, int sz, char** data)
     /* Allocate buffer to hold data. */
     mem = (char*)XMALLOC((size_t)sz, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     if (mem == NULL) {
-        WOLFSSL_ERROR_MSG("Memory allocation error");
+        CI_ERROR_MSG("Memory allocation error");
         ret = MEMORY_E;
     }
-    else if ((ret = wolfSSL_BIO_read(bio, mem, sz)) != sz) {
+    else if ((ret = cI_BIO_read(bio, mem, sz)) != sz) {
         /* Pending data not read. */
         XFREE(mem, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         mem = NULL;
@@ -156,43 +156,43 @@ static int wolfssl_read_bio_len(WOLFSSL_BIO* bio, int sz, char** data)
  * @return  Negative on error.
  * @return  0 on success.
  */
-static int wolfssl_read_bio(WOLFSSL_BIO* bio, char** data, int* dataSz,
+static int ci_read_bio(CI_BIO* bio, char** data, int* dataSz,
     int* memAlloced)
 {
     int ret;
     int sz;
 
-    if (bio->type == WOLFSSL_BIO_MEMORY) {
-        ret = wolfSSL_BIO_get_mem_data(bio, data);
+    if (bio->type == CI_BIO_MEMORY) {
+        ret = cI_BIO_get_mem_data(bio, data);
         if (ret > 0) {
             bio->rdIdx += ret;
         }
         *memAlloced = 0;
     }
-#ifndef WOLFSSL_NO_FSEEK
+#ifndef CI_NO_FSEEK
     /* Get pending or, when a file BIO, get length of file. */
-    else if ((sz = wolfSSL_BIO_get_len(bio)) > 0) {
-        ret = wolfssl_read_bio_len(bio, sz, data);
+    else if ((sz = cI_BIO_get_len(bio)) > 0) {
+        ret = ci_read_bio_len(bio, sz, data);
         if (ret > 0) {
             *memAlloced = 1;
         }
     }
 #else
-    else if ((sz = wolfSSL_BIO_pending(bio)) > 0) {
-        ret = wolfssl_read_bio_len(bio, sz, data);
+    else if ((sz = cI_BIO_pending(bio)) > 0) {
+        ret = ci_read_bio_len(bio, sz, data);
         if (ret > 0) {
             *memAlloced = 1;
         }
     }
-    else if (bio->type == WOLFSSL_BIO_FILE) {
-        ret = wolfssl_read_bio_file(bio, data);
+    else if (bio->type == CI_BIO_FILE) {
+        ret = ci_read_bio_file(bio, data);
         if (ret > 0) {
             *memAlloced = 1;
         }
     }
 #endif
     else {
-        WOLFSSL_ERROR_MSG("No data read from bio");
+        CI_ERROR_MSG("No data read from bio");
         *memAlloced = 0;
         ret = NOT_COMPILED_IN;
     }
@@ -213,43 +213,43 @@ static int wolfssl_read_bio(WOLFSSL_BIO* bio, char** data, int* dataSz,
  *
  * @param [in]  fp          File pointer to read with.
  * @param [out] fileSz      Amount of data remaining in file in bytes.
- * @return  WOLFSSL_BAD_FILE on error.
+ * @return  CI_BAD_FILE on error.
  * @return  0 on success.
  */
-static int wolfssl_file_len(XFILE fp, long* fileSz)
+static int ci_file_len(XFILE fp, long* fileSz)
 {
     int ret = 0;
     long sz = 0;
     long curr = 0;
 
     if (fp == XBADFILE) {
-        ret = WOLFSSL_BAD_FILE;
+        ret = CI_BAD_FILE;
     }
     if (ret == 0) {
         /* Get file offset at end of file. */
         curr = (long)XFTELL(fp);
         if (curr < 0) {
-            ret = WOLFSSL_BAD_FILE;
+            ret = CI_BAD_FILE;
         }
     }
     /* Move to end of file. */
     if ((ret == 0) && (XFSEEK(fp, 0, SEEK_END) != 0)) {
-        ret = WOLFSSL_BAD_FILE;
+        ret = CI_BAD_FILE;
     }
     if (ret == 0) {
         /* Get file offset at end of file and subtract current offset. */
         sz = (long)XFTELL(fp) - curr;
         if (sz < 0) {
-            ret = WOLFSSL_BAD_FILE;
+            ret = CI_BAD_FILE;
         }
     }
     /* Go back to original offset in file. */
     if ((ret == 0) && (XFSEEK(fp, curr, SEEK_SET) != 0)) {
-        ret = WOLFSSL_BAD_FILE;
+        ret = CI_BAD_FILE;
     }
     /* Validate size. */
-    if ((ret == 0) && ((sz > MAX_WOLFSSL_FILE_SIZE) || (sz <= 0L))) {
-        ret = WOLFSSL_BAD_FILE;
+    if ((ret == 0) && ((sz > MAX_CI_FILE_SIZE) || (sz <= 0L))) {
+        ret = CI_BAD_FILE;
     }
     if (ret == 0) {
         *fileSz = sz;
@@ -266,17 +266,17 @@ static int wolfssl_file_len(XFILE fp, long* fileSz)
  * @param [in]  fp          File pointer to read with.
  * @param [out] data        Read data in an allocated buffer.
  * @param [out] dataSz      Amount of data read in bytes.
- * @return  WOLFSSL_BAD_FILE when reading fails.
+ * @return  CI_BAD_FILE when reading fails.
  * @return  MEMORY_E when memory allocation fails.
  * @return  0 on success.
  */
-static int wolfssl_read_file(XFILE fp, char** data, int* dataSz)
+static int ci_read_file(XFILE fp, char** data, int* dataSz)
 {
     int ret = 0;
     long sz = 0;
     char* mem = NULL;
 
-    ret = wolfssl_file_len(fp, &sz);
+    ret = ci_file_len(fp, &sz);
     if (ret == 0) {
         /* Allocate memory big enough to hold whole file. */
         mem = (char*)XMALLOC((size_t)sz, NULL, DYNAMIC_TYPE_TMP_BUFFER);
@@ -286,7 +286,7 @@ static int wolfssl_read_file(XFILE fp, char** data, int* dataSz)
     }
     /* Read whole file into new buffer. */
     if ((ret == 0) && ((int)XFREAD(mem, 1, (size_t)sz, fp) != sz)) {
-        ret = WOLFSSL_BAD_FILE;
+        ret = CI_BAD_FILE;
     }
     if (ret == 0) {
         *dataSz = (int)sz;
@@ -302,7 +302,7 @@ static int wolfssl_read_file(XFILE fp, char** data, int* dataSz)
 
 #if !defined(WOLFCRYPT_ONLY) && !defined(NO_CERTS)
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
 
 /* Buffer and size with no stack buffer. */
 typedef struct {
@@ -441,7 +441,7 @@ static void static_buffer_free(StaticBuffer* sb, void* heap, int type)
     }
 }
 
-#endif /* WOLFSSL_SMALL_STACK */
+#endif /* CI_SMALL_STACK */
 
 #ifndef NO_FILESYSTEM
 
@@ -453,10 +453,10 @@ static void static_buffer_free(StaticBuffer* sb, void* heap, int type)
  * @param [in]      type     Type of dynamic memory.
  * @param [out]     size     Amount of data read in bytes.
  * @return  0 on success.
- * @return  WOLFSSL_BAD_FILE when reading fails.
+ * @return  CI_BAD_FILE when reading fails.
  * @return  MEMORY_E when memory allocation fails.
  */
-static int wolfssl_read_file_static(const char* fname, StaticBuffer* content,
+static int ci_read_file_static(const char* fname, StaticBuffer* content,
     void* heap, int type, long* size)
 {
     int ret = 0;
@@ -465,15 +465,15 @@ static int wolfssl_read_file_static(const char* fname, StaticBuffer* content,
 
     /* Check filename is usable. */
     if (fname == NULL) {
-        ret = WOLFSSL_BAD_FILE;
+        ret = CI_BAD_FILE;
     }
     /* Open file for reading. */
     if ((ret == 0) && ((file = XFOPEN(fname, "rb")) == XBADFILE)) {
-        ret = WOLFSSL_BAD_FILE;
+        ret = CI_BAD_FILE;
     }
     if (ret == 0) {
         /* Get length of file. */
-        ret = wolfssl_file_len(file, &sz);
+        ret = ci_file_len(file, &sz);
     }
     if (ret == 0) {
         /* Set the buffer to be big enough to hold all data. */
@@ -482,7 +482,7 @@ static int wolfssl_read_file_static(const char* fname, StaticBuffer* content,
     /* Read data from file. */
     if ((ret == 0) && ((size_t)XFREAD(content->buffer, 1, (size_t)sz, file) !=
             (size_t)sz)) {
-        ret = WOLFSSL_BAD_FILE;
+        ret = CI_BAD_FILE;
     }
 
     /* Close file if opened. */
@@ -498,5 +498,5 @@ static int wolfssl_read_file_static(const char* fname, StaticBuffer* content,
 
 #endif /* !WOLFCRYPT_ONLY && !NO_CERTS */
 
-#endif /* !WOLFSSL_SSL_MISC_INCLUDED */
+#endif /* !CI_SSL_MISC_INCLUDED */
 

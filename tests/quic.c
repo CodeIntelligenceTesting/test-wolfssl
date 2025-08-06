@@ -1,15 +1,15 @@
 /* quic.c QUIC unit tests
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,22 +24,22 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #include <tests/unit.h>
 
-#ifdef WOLFSSL_QUIC
+#ifdef CI_QUIC
 
-#include <wolfssl/ssl.h>
-#include <wolfssl/quic.h>
+#include <ci/ssl.h>
+#include <ci/quic.h>
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
-#include <wolfssl/error-ssl.h>
-#include <wolfssl/internal.h>
+#include <ci/error-ssl.h>
+#include <ci/internal.h>
 
 
 #define testingFmt "   %s:"
@@ -49,11 +49,11 @@ static const char* failed = "failed";
 
 typedef struct {
     const char *name;
-    WOLFSSL_METHOD *method;
+    CI_METHOD *method;
     int is_server;
 } ctx_setups;
 
-static int dummy_set_encryption_secrets(WOLFSSL *ssl, WOLFSSL_ENCRYPTION_LEVEL level,
+static int dummy_set_encryption_secrets(CI *ssl, CI_ENCRYPTION_LEVEL level,
                                          const uint8_t *read_secret,
                                          const uint8_t *write_secret, size_t secret_len)
 {
@@ -63,7 +63,7 @@ static int dummy_set_encryption_secrets(WOLFSSL *ssl, WOLFSSL_ENCRYPTION_LEVEL l
     return 1;
 }
 
-static int dummy_add_handshake_data(WOLFSSL *ssl, WOLFSSL_ENCRYPTION_LEVEL level,
+static int dummy_add_handshake_data(CI *ssl, CI_ENCRYPTION_LEVEL level,
                                     const uint8_t *data, size_t len)
 {
     (void)ssl;
@@ -72,46 +72,46 @@ static int dummy_add_handshake_data(WOLFSSL *ssl, WOLFSSL_ENCRYPTION_LEVEL level
     return 1;
 }
 
-static int dummy_flush_flight(WOLFSSL *ssl)
+static int dummy_flush_flight(CI *ssl)
 {
     (void)ssl;
     printf("QUIC_flush_flight()\n");
     return 1;
 }
 
-static int dummy_send_alert(WOLFSSL *ssl, WOLFSSL_ENCRYPTION_LEVEL level, uint8_t err)
+static int dummy_send_alert(CI *ssl, CI_ENCRYPTION_LEVEL level, uint8_t err)
 {
     (void)ssl;
     printf("QUIC_send_alert(level=%d, err=%d)\n", level, err);
     return 1;
 }
 
-static WOLFSSL_QUIC_METHOD dummy_method = {
+static CI_QUIC_METHOD dummy_method = {
     dummy_set_encryption_secrets,
     dummy_add_handshake_data,
     dummy_flush_flight,
     dummy_send_alert,
 };
 
-static WOLFSSL_QUIC_METHOD null_method = {
+static CI_QUIC_METHOD null_method = {
     NULL, NULL, NULL, NULL
 };
 
 static int test_set_quic_method(void) {
-    WOLFSSL_CTX *ctx;
-    WOLFSSL *ssl;
+    CI_CTX *ctx;
+    CI *ssl;
     int ret = 0, i;
     const uint8_t *data;
     size_t data_len;
     ctx_setups valids[] = {
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
         { "TLSv1.3 server", wolfTLSv1_3_server_method(), 1},
         { "TLSv1.3 client", wolfTLSv1_3_client_method(), 0},
 #endif
         { NULL, NULL, 0}
     };
     ctx_setups invalids[] = {
-#ifndef WOLFSSL_NO_TLS12
+#ifndef CI_NO_TLS12
         { "TLSv1.2 server", wolfTLSv1_2_server_method(), 1},
         { "TLSv1.2 client", wolfTLSv1_2_client_method(), 0},
 #endif
@@ -123,73 +123,73 @@ static int test_set_quic_method(void) {
     };
 
     for (i = 0; valids[i].name != NULL; ++i) {
-        AssertNotNull(ctx = wolfSSL_CTX_new(valids[i].method));
+        AssertNotNull(ctx = cI_CTX_new(valids[i].method));
         if (valids[i].is_server) {
-            AssertTrue(wolfSSL_CTX_use_certificate_file(ctx, svrCertFile,
-                                                        WOLFSSL_FILETYPE_PEM));
-            AssertTrue(wolfSSL_CTX_use_PrivateKey_file(ctx, svrKeyFile,
-                                                       WOLFSSL_FILETYPE_PEM));
+            AssertTrue(cI_CTX_use_certificate_file(ctx, svrCertFile,
+                                                        CI_FILETYPE_PEM));
+            AssertTrue(cI_CTX_use_PrivateKey_file(ctx, svrKeyFile,
+                                                       CI_FILETYPE_PEM));
         }
         /* ctx does not have quic enabled, so will SSL* derived from it */
-        AssertNotNull(ssl = wolfSSL_new(ctx));
-        AssertFalse(wolfSSL_is_quic(ssl));
+        AssertNotNull(ssl = cI_new(ctx));
+        AssertFalse(cI_is_quic(ssl));
         /* Enable quic on the SSL* */
-        AssertFalse(wolfSSL_set_quic_method(ssl, &null_method) == WOLFSSL_SUCCESS);
-        AssertTrue(wolfSSL_set_quic_method(ssl, &dummy_method) == WOLFSSL_SUCCESS);
-        AssertTrue(wolfSSL_is_quic(ssl));
+        AssertFalse(cI_set_quic_method(ssl, &null_method) == CI_SUCCESS);
+        AssertTrue(cI_set_quic_method(ssl, &dummy_method) == CI_SUCCESS);
+        AssertTrue(cI_is_quic(ssl));
         /* Check some default, initial behaviour */
-        AssertTrue(wolfSSL_set_quic_transport_params(ssl, NULL, 0) == WOLFSSL_SUCCESS);
-        wolfSSL_get_peer_quic_transport_params(ssl, &data, &data_len);
+        AssertTrue(cI_set_quic_transport_params(ssl, NULL, 0) == CI_SUCCESS);
+        cI_get_peer_quic_transport_params(ssl, &data, &data_len);
         AssertNull(data);
         AssertTrue(data_len == 0);
-        AssertTrue(wolfSSL_quic_read_level(ssl) == wolfssl_encryption_initial);
-        AssertTrue(wolfSSL_quic_write_level(ssl) == wolfssl_encryption_initial);
-        AssertTrue(wolfSSL_get_quic_transport_version(ssl) == 0);
-        wolfSSL_set_quic_transport_version(ssl, TLSX_KEY_QUIC_TP_PARAMS);
-        AssertTrue(wolfSSL_get_quic_transport_version(ssl) == TLSX_KEY_QUIC_TP_PARAMS);
-        wolfSSL_set_quic_use_legacy_codepoint(ssl, 1);
-        AssertTrue(wolfSSL_get_quic_transport_version(ssl) == TLSX_KEY_QUIC_TP_PARAMS_DRAFT);
-        wolfSSL_set_quic_use_legacy_codepoint(ssl, 0);
-        AssertTrue(wolfSSL_get_quic_transport_version(ssl) == TLSX_KEY_QUIC_TP_PARAMS);
+        AssertTrue(cI_quic_read_level(ssl) == ci_encryption_initial);
+        AssertTrue(cI_quic_write_level(ssl) == ci_encryption_initial);
+        AssertTrue(cI_get_quic_transport_version(ssl) == 0);
+        cI_set_quic_transport_version(ssl, TLSX_KEY_QUIC_TP_PARAMS);
+        AssertTrue(cI_get_quic_transport_version(ssl) == TLSX_KEY_QUIC_TP_PARAMS);
+        cI_set_quic_use_legacy_codepoint(ssl, 1);
+        AssertTrue(cI_get_quic_transport_version(ssl) == TLSX_KEY_QUIC_TP_PARAMS_DRAFT);
+        cI_set_quic_use_legacy_codepoint(ssl, 0);
+        AssertTrue(cI_get_quic_transport_version(ssl) == TLSX_KEY_QUIC_TP_PARAMS);
         /* max flight len during stages of handhshake, we us 16k initial and on
          * app data, and during handshake allow larger for cert exchange. This is
          * more advisory for the network code. ngtcp2 has its own ideas, for example.
          */
-        data_len = wolfSSL_quic_max_handshake_flight_len(ssl, wolfssl_encryption_initial);
+        data_len = cI_quic_max_handshake_flight_len(ssl, ci_encryption_initial);
         AssertTrue(data_len == 16*1024);
-        data_len = wolfSSL_quic_max_handshake_flight_len(ssl, wolfssl_encryption_early_data);
+        data_len = cI_quic_max_handshake_flight_len(ssl, ci_encryption_early_data);
         AssertTrue(data_len == 0);
-        data_len = wolfSSL_quic_max_handshake_flight_len(ssl, wolfssl_encryption_handshake);
+        data_len = cI_quic_max_handshake_flight_len(ssl, ci_encryption_handshake);
         AssertTrue(data_len >= 16*1024);
-        data_len = wolfSSL_quic_max_handshake_flight_len(ssl, wolfssl_encryption_application);
+        data_len = cI_quic_max_handshake_flight_len(ssl, ci_encryption_application);
         AssertTrue(data_len == 16*1024);
-        wolfSSL_free(ssl);
+        cI_free(ssl);
         /* Enabled quic on the ctx */
-        AssertTrue(wolfSSL_CTX_set_quic_method(ctx, &dummy_method) == WOLFSSL_SUCCESS);
+        AssertTrue(cI_CTX_set_quic_method(ctx, &dummy_method) == CI_SUCCESS);
         /* It will be enabled on the SSL* */
-        AssertNotNull(ssl = wolfSSL_new(ctx));
-        AssertTrue(wolfSSL_is_quic(ssl));
-        wolfSSL_free(ssl);
+        AssertNotNull(ssl = cI_new(ctx));
+        AssertTrue(cI_is_quic(ssl));
+        cI_free(ssl);
 
-        wolfSSL_CTX_free(ctx);
+        cI_CTX_free(ctx);
     }
 
     for (i = 0; invalids[i].name != NULL; ++i) {
 
-        AssertNotNull(ctx = wolfSSL_CTX_new(invalids[i].method));
-        AssertTrue(wolfSSL_CTX_use_certificate_file(ctx, svrCertFile,
-                                                    WOLFSSL_FILETYPE_PEM));
-        AssertTrue(wolfSSL_CTX_use_PrivateKey_file(ctx, svrKeyFile,
-                                                   WOLFSSL_FILETYPE_PEM));
-        AssertFalse(wolfSSL_CTX_set_quic_method(ctx, &dummy_method) == WOLFSSL_SUCCESS);
-        AssertNotNull(ssl = wolfSSL_new(ctx));
-        AssertFalse(wolfSSL_set_quic_method(ssl, &dummy_method) == WOLFSSL_SUCCESS);
-        AssertFalse(wolfSSL_is_quic(ssl));
+        AssertNotNull(ctx = cI_CTX_new(invalids[i].method));
+        AssertTrue(cI_CTX_use_certificate_file(ctx, svrCertFile,
+                                                    CI_FILETYPE_PEM));
+        AssertTrue(cI_CTX_use_PrivateKey_file(ctx, svrKeyFile,
+                                                   CI_FILETYPE_PEM));
+        AssertFalse(cI_CTX_set_quic_method(ctx, &dummy_method) == CI_SUCCESS);
+        AssertNotNull(ssl = cI_new(ctx));
+        AssertFalse(cI_set_quic_method(ssl, &dummy_method) == CI_SUCCESS);
+        AssertFalse(cI_is_quic(ssl));
         /* even though not quic, this is the only level we can return */
-        AssertTrue(wolfSSL_quic_read_level(ssl) == wolfssl_encryption_initial);
-        AssertTrue(wolfSSL_quic_write_level(ssl) == wolfssl_encryption_initial);
-        wolfSSL_free(ssl);
-        wolfSSL_CTX_free(ctx);
+        AssertTrue(cI_quic_read_level(ssl) == ci_encryption_initial);
+        AssertTrue(cI_quic_write_level(ssl) == ci_encryption_initial);
+        cI_free(ssl);
+        cI_CTX_free(ctx);
     }
 
     printf("    test_set_quic_method: %s\n", (ret == 0)? passed : failed);
@@ -229,7 +229,7 @@ static void dump_buffer(const char *name, const byte *p, size_t len, int indent)
     printf("\n%*s};\n", indent, " ");
 }
 
-static void dump_ssl_buffers(WOLFSSL *ssl, FILE *fp)
+static void dump_ssl_buffers(CI *ssl, FILE *fp)
 {
     QuicRecord *qr = ssl->quic.input_head;
 
@@ -248,12 +248,12 @@ static void dump_ssl_buffers(WOLFSSL *ssl, FILE *fp)
     }
 }
 
-static int provide_data(WOLFSSL *ssl, WOLFSSL_ENCRYPTION_LEVEL level,
+static int provide_data(CI *ssl, CI_ENCRYPTION_LEVEL level,
                         const uint8_t *data, size_t len, int excpect_fail)
 {
     int ret;
 
-    ret = (wolfSSL_provide_quic_data(ssl, level, data, len) == WOLFSSL_SUCCESS);
+    ret = (cI_provide_quic_data(ssl, level, data, len) == CI_SUCCESS);
     if (!!ret != !excpect_fail) {
         dump_ssl_buffers(ssl, stdout);
         return 0;
@@ -262,14 +262,14 @@ static int provide_data(WOLFSSL *ssl, WOLFSSL_ENCRYPTION_LEVEL level,
 }
 
 static int test_provide_quic_data(void) {
-    WOLFSSL_CTX *ctx;
-    WOLFSSL *ssl;
+    CI_CTX *ctx;
+    CI *ssl;
     uint8_t lbuffer[16*1024];
     size_t len;
     int ret = 0;
 
-    AssertNotNull(ctx = wolfSSL_CTX_new(wolfTLSv1_3_client_method()));
-    AssertTrue(wolfSSL_CTX_set_quic_method(ctx, &dummy_method) == WOLFSSL_SUCCESS);
+    AssertNotNull(ctx = cI_CTX_new(wolfTLSv1_3_client_method()));
+    AssertTrue(cI_CTX_set_quic_method(ctx, &dummy_method) == CI_SUCCESS);
     /* provide_quic_data() feeds CRYPTO packets inside a QUIC Frame into
     * the TLSv1.3 state machine.
      * The data fed is not the QUIC frame, but the TLS record inside it.
@@ -279,41 +279,41 @@ static int test_provide_quic_data(void) {
      * - encryption level only ever increases for subsequent TLS records
      * - a TLS record is received complete before the encryption level increases
      */
-    AssertNotNull(ssl = wolfSSL_new(ctx));
+    AssertNotNull(ssl = cI_new(ctx));
     len = fake_record(1, 100, lbuffer);
-    AssertTrue(provide_data(ssl, wolfssl_encryption_initial, lbuffer, len, 0));
+    AssertTrue(provide_data(ssl, ci_encryption_initial, lbuffer, len, 0));
     len = fake_record(2, 1523, lbuffer);
-    AssertTrue(provide_data(ssl, wolfssl_encryption_handshake, lbuffer, len, 0));
+    AssertTrue(provide_data(ssl, ci_encryption_handshake, lbuffer, len, 0));
     len = fake_record(2, 1, lbuffer);
     len += fake_record(3, 190, lbuffer+len);
-    AssertTrue(provide_data(ssl, wolfssl_encryption_handshake, lbuffer, len, 0));
+    AssertTrue(provide_data(ssl, ci_encryption_handshake, lbuffer, len, 0));
     len = fake_record(5, 2049, lbuffer);
-    AssertTrue(provide_data(ssl, wolfssl_encryption_application, lbuffer, len, 0));
+    AssertTrue(provide_data(ssl, ci_encryption_application, lbuffer, len, 0));
     /* adding another record with decreased level must fail */
     len = fake_record(1, 100, lbuffer);
-    AssertTrue(provide_data(ssl, wolfssl_encryption_initial, lbuffer, len, 1));
-    wolfSSL_free(ssl);
+    AssertTrue(provide_data(ssl, ci_encryption_initial, lbuffer, len, 1));
+    cI_free(ssl);
 
-    AssertNotNull(ssl = wolfSSL_new(ctx));
+    AssertNotNull(ssl = cI_new(ctx));
     len = fake_record(1, 100, lbuffer);
-    AssertTrue(provide_data(ssl, wolfssl_encryption_initial, lbuffer, 24, 0));
+    AssertTrue(provide_data(ssl, ci_encryption_initial, lbuffer, 24, 0));
     len = shift_record(lbuffer, len, 24);
     len += fake_record(2, 4000, lbuffer+len);
-    AssertTrue(provide_data(ssl, wolfssl_encryption_initial, lbuffer, len - 99, 0));
+    AssertTrue(provide_data(ssl, ci_encryption_initial, lbuffer, len - 99, 0));
     len = shift_record(lbuffer, len, len - 99);
     len += fake_record(5, 2049, lbuffer+len);
-    AssertTrue(provide_data(ssl, wolfssl_encryption_initial, lbuffer, len, 0));
+    AssertTrue(provide_data(ssl, ci_encryption_initial, lbuffer, len, 0));
     /* should be recognized as complete and level increase needs to be accepted */
     len = fake_record(2, 1, lbuffer);
     len += fake_record(3, 190, lbuffer+len);
-    AssertTrue(provide_data(ssl, wolfssl_encryption_handshake, lbuffer, len - 10, 0));
+    AssertTrue(provide_data(ssl, ci_encryption_handshake, lbuffer, len - 10, 0));
     len = shift_record(lbuffer, len, len - 10);
     /* Change level with incomplete record in lbuffer, needs to fail */
     len += fake_record(5, 8102, lbuffer+len);
-    AssertTrue(provide_data(ssl, wolfssl_encryption_application, lbuffer, len - 10, 1));
-    wolfSSL_free(ssl);
+    AssertTrue(provide_data(ssl, ci_encryption_application, lbuffer, len - 10, 1));
+    cI_free(ssl);
 
-    wolfSSL_CTX_free(ctx);
+    cI_CTX_free(ctx);
 
     printf("    test_provide_quic_data: %s\n", (ret == 0)? passed : failed);
     return 0;
@@ -321,21 +321,21 @@ static int test_provide_quic_data(void) {
 
 
 static int test_quic_crypt(void) {
-    WOLFSSL_CTX *ctx;
-    WOLFSSL *ssl;
-    const WOLFSSL_EVP_CIPHER *aead_cipher;
+    CI_CTX *ctx;
+    CI *ssl;
+    const CI_EVP_CIPHER *aead_cipher;
     int ret = 0;
 
-    AssertNotNull(ctx = wolfSSL_CTX_new(wolfTLSv1_3_client_method()));
-    AssertTrue(wolfSSL_CTX_set_quic_method(ctx, &dummy_method) == WOLFSSL_SUCCESS);
-    AssertNotNull(ssl = wolfSSL_new(ctx));
+    AssertNotNull(ctx = cI_CTX_new(wolfTLSv1_3_client_method()));
+    AssertTrue(cI_CTX_set_quic_method(ctx, &dummy_method) == CI_SUCCESS);
+    AssertNotNull(ssl = cI_new(ctx));
 
     /* don't have an AEAD cipher selected before start */
-    AssertTrue(wolfSSL_CIPHER_get_id(wolfSSL_get_current_cipher(ssl)) == 0);
-    AssertNotNull(aead_cipher = wolfSSL_EVP_aes_128_gcm());
-    AssertTrue(wolfSSL_quic_aead_is_gcm(aead_cipher) != 0);
-    AssertTrue(wolfSSL_quic_aead_is_ccm(aead_cipher) == 0);
-    AssertTrue(wolfSSL_quic_aead_is_chacha20(aead_cipher) == 0);
+    AssertTrue(cI_CIPHER_get_id(cI_get_current_cipher(ssl)) == 0);
+    AssertNotNull(aead_cipher = cI_EVP_aes_128_gcm());
+    AssertTrue(cI_quic_aead_is_gcm(aead_cipher) != 0);
+    AssertTrue(cI_quic_aead_is_ccm(aead_cipher) == 0);
+    AssertTrue(cI_quic_aead_is_chacha20(aead_cipher) == 0);
 
     if (1) {
         /* check that our enc-/decrypt support in quic rount-trips */
@@ -351,11 +351,11 @@ static int test_quic_crypt(void) {
                                            0x77, 0x08, 0xa9, 0x60, 0x17, 0x73, 0xc5, 0x07, 0xf3, 0x04, 0xc9, 0x3f, 0x67, 0x4d, 0x12,
                                            0xa1, 0x02, 0x93, 0xc2, 0x3c, 0xd3, 0xf8, 0x59, 0x33, 0xd5, 0x01, 0xc3, 0xbb, 0xaa, 0xe6,
                                            0x3f, 0xbb, 0x23, 0x66, 0x94, 0x26, 0x28, 0x43, 0xa5, 0xfd, 0x2f};
-        WOLFSSL_EVP_CIPHER_CTX *enc_ctx, *dec_ctx;
+        CI_EVP_CIPHER_CTX *enc_ctx, *dec_ctx;
         uint8_t *encrypted, *decrypted;
         size_t tag_len, enc_len, dec_len;
 
-        AssertTrue((tag_len = wolfSSL_quic_get_aead_tag_len(aead_cipher)) == 16);
+        AssertTrue((tag_len = cI_quic_get_aead_tag_len(aead_cipher)) == 16);
         dec_len = sizeof(plaintext);
         enc_len = dec_len + tag_len;
         encrypted = (uint8_t*)XMALLOC(enc_len, NULL, DYNAMIC_TYPE_TMP_BUFFER);
@@ -363,27 +363,27 @@ static int test_quic_crypt(void) {
         decrypted = (uint8_t*)XMALLOC(dec_len, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         AssertNotNull(decrypted);
 
-        AssertNotNull(enc_ctx = wolfSSL_quic_crypt_new(aead_cipher, key, iv, 1));
-        AssertTrue(wolfSSL_quic_aead_encrypt(encrypted, enc_ctx,
+        AssertNotNull(enc_ctx = cI_quic_crypt_new(aead_cipher, key, iv, 1));
+        AssertTrue(cI_quic_aead_encrypt(encrypted, enc_ctx,
                                              plaintext, sizeof(plaintext),
-                                             NULL, aad, sizeof(aad)) == WOLFSSL_SUCCESS);
+                                             NULL, aad, sizeof(aad)) == CI_SUCCESS);
         AssertTrue(memcmp(expected, encrypted, dec_len) == 0);
         AssertTrue(memcmp(expected+dec_len, encrypted+dec_len, tag_len) == 0);
 
-        AssertNotNull(dec_ctx = wolfSSL_quic_crypt_new(aead_cipher, key, iv, 0));
-        AssertTrue(wolfSSL_quic_aead_decrypt(decrypted, dec_ctx,
+        AssertNotNull(dec_ctx = cI_quic_crypt_new(aead_cipher, key, iv, 0));
+        AssertTrue(cI_quic_aead_decrypt(decrypted, dec_ctx,
                                              encrypted, enc_len,
-                                             NULL, aad, sizeof(aad)) == WOLFSSL_SUCCESS);
+                                             NULL, aad, sizeof(aad)) == CI_SUCCESS);
         AssertTrue(memcmp(plaintext, decrypted, dec_len) == 0);
 
         XFREE(encrypted, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         XFREE(decrypted, NULL, DYNAMIC_TYPE_TMP_BUFFER);
-        wolfSSL_EVP_CIPHER_CTX_free(enc_ctx);
-        wolfSSL_EVP_CIPHER_CTX_free(dec_ctx);
+        cI_EVP_CIPHER_CTX_free(enc_ctx);
+        cI_EVP_CIPHER_CTX_free(dec_ctx);
     }
 
-    wolfSSL_free(ssl);
-    wolfSSL_CTX_free(ctx);
+    cI_free(ssl);
+    cI_CTX_free(ctx);
 
     printf("    test_quic_crypt: %s\n", (ret == 0)? passed : failed);
     return ret;
@@ -392,13 +392,13 @@ static int test_quic_crypt(void) {
 typedef struct OutputBuffer {
     byte data[64*1024];
     size_t len;
-    WOLFSSL_ENCRYPTION_LEVEL level;
+    CI_ENCRYPTION_LEVEL level;
     struct OutputBuffer *next;
 } OutputBuffer;
 
 typedef struct {
     const char *name;
-    WOLFSSL *ssl;
+    CI *ssl;
     OutputBuffer output;
     byte rx_secret[4][1024];
     size_t rx_secret_len[4];
@@ -415,27 +415,27 @@ typedef struct {
     word32 session_len;
 } QuicTestContext;
 
-static int ctx_set_encryption_secrets(WOLFSSL *ssl, WOLFSSL_ENCRYPTION_LEVEL level,
+static int ctx_set_encryption_secrets(CI *ssl, CI_ENCRYPTION_LEVEL level,
                                       const uint8_t *read_secret,
                                       const uint8_t *write_secret, size_t secret_len);
-static int ctx_add_handshake_data(WOLFSSL *ssl, WOLFSSL_ENCRYPTION_LEVEL level,
+static int ctx_add_handshake_data(CI *ssl, CI_ENCRYPTION_LEVEL level,
                                   const uint8_t *data, size_t len);
-static int ctx_flush_flight(WOLFSSL *ssl);
-static int ctx_send_alert(WOLFSSL *ssl, WOLFSSL_ENCRYPTION_LEVEL level, uint8_t err);
+static int ctx_flush_flight(CI *ssl);
+static int ctx_send_alert(CI *ssl, CI_ENCRYPTION_LEVEL level, uint8_t err);
 #ifdef HAVE_SESSION_TICKET
-static int ctx_session_ticket_cb(WOLFSSL* ssl,
+static int ctx_session_ticket_cb(CI* ssl,
                                  const unsigned char* ticket, int ticketSz,
                                  void* cb_ctx);
 #endif
 
-static WOLFSSL_QUIC_METHOD ctx_method = {
+static CI_QUIC_METHOD ctx_method = {
     ctx_set_encryption_secrets,
     ctx_add_handshake_data,
     ctx_flush_flight,
     ctx_send_alert,
 };
 
-static void QuicTestContext_init(QuicTestContext *tctx, WOLFSSL_CTX *ctx,
+static void QuicTestContext_init(QuicTestContext *tctx, CI_CTX *ctx,
                                  const char *name, int verbose)
 {
     static const byte tp_params_c[] = {0, 1, 2, 3, 4, 5, 6, 7};
@@ -444,22 +444,22 @@ static void QuicTestContext_init(QuicTestContext *tctx, WOLFSSL_CTX *ctx,
     AssertNotNull(tctx);
     memset(tctx, 0, sizeof(*tctx));
     tctx->name = name;
-    AssertNotNull((tctx->ssl = wolfSSL_new(ctx)));
+    AssertNotNull((tctx->ssl = cI_new(ctx)));
     tctx->verbose = verbose;
-    wolfSSL_set_app_data(tctx->ssl, tctx);
-    AssertTrue(wolfSSL_set_quic_method(tctx->ssl, &ctx_method) == WOLFSSL_SUCCESS);
-    wolfSSL_set_verify(tctx->ssl, SSL_VERIFY_NONE, 0);
+    cI_set_app_data(tctx->ssl, tctx);
+    AssertTrue(cI_set_quic_method(tctx->ssl, &ctx_method) == CI_SUCCESS);
+    cI_set_verify(tctx->ssl, SSL_VERIFY_NONE, 0);
 #ifdef HAVE_SESSION_TICKET
-    wolfSSL_UseSessionTicket(tctx->ssl);
-    wolfSSL_set_SessionTicket_cb(tctx->ssl, ctx_session_ticket_cb, NULL);
+    cI_UseSessionTicket(tctx->ssl);
+    cI_set_SessionTicket_cb(tctx->ssl, ctx_session_ticket_cb, NULL);
 #endif
-    if (wolfSSL_is_server(tctx->ssl)) {
-        wolfSSL_set_quic_transport_version(tctx->ssl, 0);
-        wolfSSL_set_quic_transport_params(tctx->ssl, tp_params_s, sizeof(tp_params_s));
+    if (cI_is_server(tctx->ssl)) {
+        cI_set_quic_transport_version(tctx->ssl, 0);
+        cI_set_quic_transport_params(tctx->ssl, tp_params_s, sizeof(tp_params_s));
     }
     else {
-        wolfSSL_set_quic_transport_version(tctx->ssl, 0);
-        wolfSSL_set_quic_transport_params(tctx->ssl, tp_params_c, sizeof(tp_params_c));
+        cI_set_quic_transport_version(tctx->ssl, 0);
+        cI_set_quic_transport_params(tctx->ssl, tp_params_c, sizeof(tp_params_c));
     }
 }
 
@@ -468,7 +468,7 @@ static void QuicTestContext_free(QuicTestContext *tctx)
     OutputBuffer *out, *n;
 
     if (tctx->ssl) {
-        wolfSSL_free(tctx->ssl);
+        cI_free(tctx->ssl);
         tctx->ssl = NULL;
     }
     out = tctx->output.next;
@@ -479,11 +479,11 @@ static void QuicTestContext_free(QuicTestContext *tctx)
     }
 }
 
-static int ctx_set_encryption_secrets(WOLFSSL *ssl, WOLFSSL_ENCRYPTION_LEVEL level,
+static int ctx_set_encryption_secrets(CI *ssl, CI_ENCRYPTION_LEVEL level,
                                       const uint8_t *read_secret,
                                       const uint8_t *write_secret, size_t secret_len)
 {
-    QuicTestContext *ctx = (QuicTestContext*)wolfSSL_get_app_data(ssl);
+    QuicTestContext *ctx = (QuicTestContext*)cI_get_app_data(ssl);
 
     AssertNotNull(ctx);
     AssertTrue(secret_len <= sizeof(ctx->rx_secret[0]));
@@ -499,10 +499,10 @@ static int ctx_set_encryption_secrets(WOLFSSL *ssl, WOLFSSL_ENCRYPTION_LEVEL lev
     return 1;
 }
 
-static int ctx_add_handshake_data(WOLFSSL *ssl, WOLFSSL_ENCRYPTION_LEVEL level,
+static int ctx_add_handshake_data(CI *ssl, CI_ENCRYPTION_LEVEL level,
                                   const uint8_t *data, size_t len)
 {
-    QuicTestContext *ctx = (QuicTestContext*)wolfSSL_get_app_data(ssl);
+    QuicTestContext *ctx = (QuicTestContext*)cI_get_app_data(ssl);
     OutputBuffer *out;
 
     AssertNotNull(ctx);
@@ -530,18 +530,18 @@ static int ctx_add_handshake_data(WOLFSSL *ssl, WOLFSSL_ENCRYPTION_LEVEL level,
     return 1;
 }
 
-static int ctx_flush_flight(WOLFSSL *ssl)
+static int ctx_flush_flight(CI *ssl)
 {
-    QuicTestContext *ctx = (QuicTestContext*)wolfSSL_get_app_data(ssl);
+    QuicTestContext *ctx = (QuicTestContext*)cI_get_app_data(ssl);
 
     AssertNotNull(ctx);
     ctx->flushed = 1;
     return 1;
 }
 
-static int ctx_send_alert(WOLFSSL *ssl, WOLFSSL_ENCRYPTION_LEVEL level, uint8_t err)
+static int ctx_send_alert(CI *ssl, CI_ENCRYPTION_LEVEL level, uint8_t err)
 {
-    QuicTestContext *ctx = (QuicTestContext*)wolfSSL_get_app_data(ssl);
+    QuicTestContext *ctx = (QuicTestContext*)cI_get_app_data(ssl);
 
     AssertNotNull(ctx);
 
@@ -554,11 +554,11 @@ static int ctx_send_alert(WOLFSSL *ssl, WOLFSSL_ENCRYPTION_LEVEL level, uint8_t 
 }
 
 #ifdef HAVE_SESSION_TICKET
-static int ctx_session_ticket_cb(WOLFSSL* ssl,
+static int ctx_session_ticket_cb(CI* ssl,
                                  const unsigned char* ticket, int ticketSz,
                                  void* cb_ctx)
 {
-    QuicTestContext *ctx = (QuicTestContext*)wolfSSL_get_app_data(ssl);
+    QuicTestContext *ctx = (QuicTestContext*)cI_get_app_data(ssl);
 
     AssertNotNull(ctx);
 
@@ -713,7 +713,7 @@ static void check_quic_client_hello_tp(OutputBuffer *out, int tp_v1, int tp_draf
     AssertTrue(!ext_has(exts, exts_len, TLSX_KEY_QUIC_TP_PARAMS_DRAFT) == !tp_draft);
 }
 
-static void check_secrets(QuicTestContext *ctx, WOLFSSL_ENCRYPTION_LEVEL level, size_t rx_len, size_t tx_len)
+static void check_secrets(QuicTestContext *ctx, CI_ENCRYPTION_LEVEL level, size_t rx_len, size_t tx_len)
 {
     int idx = (int)level;
     AssertTrue(idx < 4);
@@ -722,7 +722,7 @@ static void check_secrets(QuicTestContext *ctx, WOLFSSL_ENCRYPTION_LEVEL level, 
 }
 
 static void assert_secrets_EQ(QuicTestContext *ctx1, QuicTestContext *ctx2,
-                              WOLFSSL_ENCRYPTION_LEVEL level)
+                              CI_ENCRYPTION_LEVEL level)
 {
     int idx = (int)level;
     /* rx secrets are the other ones tx secrets */
@@ -876,15 +876,15 @@ static void QuicTestContext_forward(QuicTestContext *from, QuicTestContext *to, 
             printf("[%s -> %s] forward %d bytes at level %d\n",
                    from->name, to->name, (int)out->len, out->level);
         }
-        if (out->level == wolfssl_encryption_early_data) {
+        if (out->level == ci_encryption_early_data) {
             if (from->verbose) dump_buffer("EarlyData", out->data, out->len, 4);
         }
         else {
             check_crypto_records(from, out, 4, rec_log, rec_log_size);
         }
-        ret = wolfSSL_provide_quic_data(to->ssl, out->level, out->data, out->len);
+        ret = cI_provide_quic_data(to->ssl, out->level, out->data, out->len);
         out->len = 0;
-        AssertIntEQ(ret, WOLFSSL_SUCCESS);
+        AssertIntEQ(ret, CI_SUCCESS);
         if (out->next) {
             old = out->next;
             memcpy(out, out->next, sizeof(*out));
@@ -925,13 +925,13 @@ static int QuicConversation_start(QuicConversation *conv, const byte *data,
         printf("[%s <-> %s] starting\n", conv->client->name, conv->server->name);
     }
     if (data && data_len > 0) {
-#ifdef WOLFSSL_EARLY_DATA
+#ifdef CI_EARLY_DATA
         int written;
-        ret = wolfSSL_write_early_data(conv->client->ssl, data, (int)data_len, &written);
+        ret = cI_write_early_data(conv->client->ssl, data, (int)data_len, &written);
         if (ret < 0) {
-            int err = wolfSSL_get_error(conv->client->ssl, ret);
+            int err = cI_get_error(conv->client->ssl, ret);
             char lbuffer[1024];
-            printf("EARLY DATA ret = %d, error = %d, %s\n", ret, err, wolfSSL_ERR_error_string((unsigned long)err, lbuffer));
+            printf("EARLY DATA ret = %d, error = %d, %s\n", ret, err, cI_ERR_error_string((unsigned long)err, lbuffer));
             AssertTrue(0);
         }
         *pwritten = (size_t)written;
@@ -942,9 +942,9 @@ static int QuicConversation_start(QuicConversation *conv, const byte *data,
 #endif
     }
     else {
-        ret = wolfSSL_connect(conv->client->ssl);
-        if (ret != WOLFSSL_SUCCESS) {
-            AssertIntEQ(wolfSSL_get_error(conv->client->ssl, 0), SSL_ERROR_WANT_READ);
+        ret = cI_connect(conv->client->ssl);
+        if (ret != CI_SUCCESS) {
+            AssertIntEQ(cI_get_error(conv->client->ssl, 0), SSL_ERROR_WANT_READ);
         }
         if (pwritten) *pwritten = 0;
     }
@@ -957,37 +957,37 @@ static int QuicConversation_step(QuicConversation *conv, int may_fail)
     int n;
 
     if (!conv->started) {
-        n = wolfSSL_connect(conv->client->ssl);
-        if (n != WOLFSSL_SUCCESS
-            && wolfSSL_get_error(conv->client->ssl, 0) != SSL_ERROR_WANT_READ) {
+        n = cI_connect(conv->client->ssl);
+        if (n != CI_SUCCESS
+            && cI_get_error(conv->client->ssl, 0) != SSL_ERROR_WANT_READ) {
             if (may_fail) return 0;
-            AssertIntEQ(SSL_ERROR_WANT_READ, wolfSSL_get_error(conv->client->ssl, 0));
+            AssertIntEQ(SSL_ERROR_WANT_READ, cI_get_error(conv->client->ssl, 0));
         }
         conv->started = 1;
     }
     if (conv->server->output.len > 0) {
         QuicTestContext_forward(conv->server, conv->client, conv->rec_log, sizeof(conv->rec_log));
-        n = wolfSSL_quic_read_write(conv->client->ssl);
-        if (n != WOLFSSL_SUCCESS
-            && wolfSSL_get_error(conv->client->ssl, 0) != SSL_ERROR_WANT_READ) {
+        n = cI_quic_read_write(conv->client->ssl);
+        if (n != CI_SUCCESS
+            && cI_get_error(conv->client->ssl, 0) != SSL_ERROR_WANT_READ) {
             if (may_fail) return 0;
-            AssertIntEQ(SSL_ERROR_WANT_READ, wolfSSL_get_error(conv->client->ssl, 0));
+            AssertIntEQ(SSL_ERROR_WANT_READ, cI_get_error(conv->client->ssl, 0));
         }
         return 1;
     }
     else if (conv->client->output.len > 0) {
         QuicTestContext_forward(conv->client, conv->server, conv->rec_log, sizeof(conv->rec_log));
-#ifdef WOLFSSL_EARLY_DATA
+#ifdef CI_EARLY_DATA
         if (conv->accept_early_data) {
             int written;
-            n = wolfSSL_read_early_data(conv->server->ssl,
+            n = cI_read_early_data(conv->server->ssl,
                                         conv->early_data + conv->early_data_len,
                                         (int)(sizeof(conv->early_data) - conv->early_data_len),
                                         &written);
             if (n < 0) {
-                if (wolfSSL_get_error(conv->server->ssl, 0) != SSL_ERROR_WANT_READ) {
+                if (cI_get_error(conv->server->ssl, 0) != SSL_ERROR_WANT_READ) {
                     if (may_fail) return 0;
-                    AssertIntEQ(wolfSSL_get_error(conv->server->ssl, 0), SSL_ERROR_WANT_READ);
+                    AssertIntEQ(cI_get_error(conv->server->ssl, 0), SSL_ERROR_WANT_READ);
                 }
             }
             else if (n > 0) {
@@ -997,13 +997,13 @@ static int QuicConversation_step(QuicConversation *conv, int may_fail)
             }
         }
         else
- #endif /* WOLFSSL_EARLY_DATA */
+ #endif /* CI_EARLY_DATA */
         {
-            n = wolfSSL_quic_read_write(conv->server->ssl);
-            if (n != WOLFSSL_SUCCESS
-                && wolfSSL_get_error(conv->server->ssl, 0) != SSL_ERROR_WANT_READ) {
+            n = cI_quic_read_write(conv->server->ssl);
+            if (n != CI_SUCCESS
+                && cI_get_error(conv->server->ssl, 0) != SSL_ERROR_WANT_READ) {
                 if (may_fail) return 0;
-                AssertIntEQ(wolfSSL_get_error(conv->server->ssl, 0), SSL_ERROR_WANT_READ);
+                AssertIntEQ(cI_get_error(conv->server->ssl, 0), SSL_ERROR_WANT_READ);
             }
         }
         return 1;
@@ -1019,8 +1019,8 @@ static void QuicConversation_do(QuicConversation *conv)
 
     while (1) {
         if (!QuicConversation_step(conv, 0)) {
-            int c_err = wolfSSL_get_error(conv->client->ssl, 0);
-            int s_err = wolfSSL_get_error(conv->server->ssl, 0);
+            int c_err = cI_get_error(conv->client->ssl, 0);
+            int s_err = cI_get_error(conv->server->ssl, 0);
             if (c_err == 0 && s_err == 0) {
                 break;  /* handshake done */
             }
@@ -1042,8 +1042,8 @@ static void QuicConversation_fail(QuicConversation *conv)
 
     while (1) {
         if (!QuicConversation_step(conv, 1)) {
-            int c_err = wolfSSL_get_error(conv->client->ssl, 0);
-            int s_err = wolfSSL_get_error(conv->server->ssl, 0);
+            int c_err = cI_get_error(conv->client->ssl, 0);
+            int s_err = cI_get_error(conv->server->ssl, 0);
             AssertTrue(c_err != 0 || s_err != 0);
             break;
         }
@@ -1053,69 +1053,69 @@ static void QuicConversation_fail(QuicConversation *conv)
 #endif /* HAVE_SESSION_TICKET */
 
 static int test_quic_client_hello(int verbose) {
-    WOLFSSL_CTX *ctx;
+    CI_CTX *ctx;
     int ret = 0;
     QuicTestContext tctx;
 
     (void)ctx_dump_output;
 
-    AssertNotNull(ctx = wolfSSL_CTX_new(wolfTLSv1_3_client_method()));
+    AssertNotNull(ctx = cI_CTX_new(wolfTLSv1_3_client_method()));
 
     QuicTestContext_init(&tctx, ctx, "client", verbose);
     /* Without any QUIC transport params, this needs to fail */
-    AssertTrue(wolfSSL_set_quic_transport_params(tctx.ssl, NULL, 0) == WOLFSSL_SUCCESS);
-    AssertTrue(wolfSSL_quic_read_write(tctx.ssl) != 0);
-    AssertIntEQ(wolfSSL_get_error(tctx.ssl, 0), QUIC_TP_MISSING_E);
+    AssertTrue(cI_set_quic_transport_params(tctx.ssl, NULL, 0) == CI_SUCCESS);
+    AssertTrue(cI_quic_read_write(tctx.ssl) != 0);
+    AssertIntEQ(cI_get_error(tctx.ssl, 0), QUIC_TP_MISSING_E);
     QuicTestContext_free(&tctx);
 
     /* Set transport params, expect both extensions */
     QuicTestContext_init(&tctx, ctx, "client", verbose);
 #ifdef HAVE_SNI
-    wolfSSL_UseSNI(tctx.ssl, WOLFSSL_SNI_HOST_NAME,
-                   "wolfssl.com", sizeof("wolfssl.com")-1);
+    cI_UseSNI(tctx.ssl, CI_SNI_HOST_NAME,
+                   "ci.com", sizeof("ci.com")-1);
 #endif
-    AssertTrue(wolfSSL_connect(tctx.ssl) != 0);
-    AssertIntEQ(wolfSSL_get_error(tctx.ssl, 0), SSL_ERROR_WANT_READ);
+    AssertTrue(cI_connect(tctx.ssl) != 0);
+    AssertIntEQ(cI_get_error(tctx.ssl, 0), SSL_ERROR_WANT_READ);
     check_quic_client_hello_tp(&tctx.output, 1, 1);
     QuicTestContext_free(&tctx);
 
     /* Set transport params v1, expect v1 extension */
     QuicTestContext_init(&tctx, ctx, "client", verbose);
-    wolfSSL_set_quic_transport_version(tctx.ssl, TLSX_KEY_QUIC_TP_PARAMS);
-    AssertTrue(wolfSSL_connect(tctx.ssl) != 0);
+    cI_set_quic_transport_version(tctx.ssl, TLSX_KEY_QUIC_TP_PARAMS);
+    AssertTrue(cI_connect(tctx.ssl) != 0);
     check_quic_client_hello_tp(&tctx.output, 1, 0);
     QuicTestContext_free(&tctx);
 
     /* Set transport params draft, expect draft extension */
     QuicTestContext_init(&tctx, ctx, "client", verbose);
-    wolfSSL_set_quic_transport_version(tctx.ssl, TLSX_KEY_QUIC_TP_PARAMS_DRAFT);
-    AssertTrue(wolfSSL_connect(tctx.ssl) != 0);
+    cI_set_quic_transport_version(tctx.ssl, TLSX_KEY_QUIC_TP_PARAMS_DRAFT);
+    AssertTrue(cI_connect(tctx.ssl) != 0);
     check_quic_client_hello_tp(&tctx.output, 0, 1);
     QuicTestContext_free(&tctx);
 
     /* Set transport params 0, expect both extension */
     QuicTestContext_init(&tctx, ctx, "client", verbose);
-    wolfSSL_set_quic_transport_version(tctx.ssl, 0);
-    AssertTrue(wolfSSL_connect(tctx.ssl) != 0);
+    cI_set_quic_transport_version(tctx.ssl, 0);
+    AssertTrue(cI_connect(tctx.ssl) != 0);
     check_quic_client_hello_tp(&tctx.output, 1, 1);
     QuicTestContext_free(&tctx);
 
-    wolfSSL_CTX_free(ctx);
+    cI_CTX_free(ctx);
     printf("    test_quic_client_hello: %s\n", (ret == 0)? passed : failed);
 
     return ret;
 }
 
 static int test_quic_server_hello(int verbose) {
-    WOLFSSL_CTX *ctx_c, *ctx_s;
+    CI_CTX *ctx_c, *ctx_s;
     int ret = 0;
     QuicTestContext tclient, tserver;
     QuicConversation conv;
 
-    AssertNotNull(ctx_c = wolfSSL_CTX_new(wolfTLSv1_3_client_method()));
-    AssertNotNull(ctx_s = wolfSSL_CTX_new(wolfTLSv1_3_server_method()));
-    AssertTrue(wolfSSL_CTX_use_certificate_file(ctx_s, svrCertFile, WOLFSSL_FILETYPE_PEM));
-    AssertTrue(wolfSSL_CTX_use_PrivateKey_file(ctx_s, svrKeyFile, WOLFSSL_FILETYPE_PEM));
+    AssertNotNull(ctx_c = cI_CTX_new(wolfTLSv1_3_client_method()));
+    AssertNotNull(ctx_s = cI_CTX_new(wolfTLSv1_3_server_method()));
+    AssertTrue(cI_CTX_use_certificate_file(ctx_s, svrCertFile, CI_FILETYPE_PEM));
+    AssertTrue(cI_CTX_use_PrivateKey_file(ctx_s, svrKeyFile, CI_FILETYPE_PEM));
 
     /* setup ssls */
     QuicTestContext_init(&tclient, ctx_c, "client", verbose);
@@ -1125,14 +1125,14 @@ static int test_quic_server_hello(int verbose) {
     QuicConversation_init(&conv, &tclient, &tserver);
     QuicConversation_step(&conv, 0);
     /* check established/missing secrets */
-    check_secrets(&tserver, wolfssl_encryption_initial, 0, 0);
-    check_secrets(&tserver, wolfssl_encryption_handshake, 32, 32);
-    check_secrets(&tserver, wolfssl_encryption_application, 32, 32);
-    check_secrets(&tclient, wolfssl_encryption_handshake, 0, 0);
+    check_secrets(&tserver, ci_encryption_initial, 0, 0);
+    check_secrets(&tserver, ci_encryption_handshake, 32, 32);
+    check_secrets(&tserver, ci_encryption_application, 32, 32);
+    check_secrets(&tclient, ci_encryption_handshake, 0, 0);
     /* feed the server data to the client */
     QuicConversation_step(&conv, 0);
     /* client has generated handshake secret */
-    check_secrets(&tclient, wolfssl_encryption_handshake, 32, 32);
+    check_secrets(&tclient, ci_encryption_handshake, 32, 32);
     /* continue the handshake till done */
     conv.started = 1;
     /* run till end */
@@ -1148,30 +1148,30 @@ static int test_quic_server_hello(int verbose) {
         "Certificate:CertificateVerify:Finished:Finished");
 #endif
     /* we are at application encryption level */
-    AssertTrue(wolfSSL_quic_read_level(tclient.ssl) == wolfssl_encryption_application);
-    AssertTrue(wolfSSL_quic_write_level(tclient.ssl) == wolfssl_encryption_application);
-    AssertTrue(wolfSSL_quic_read_level(tserver.ssl) == wolfssl_encryption_application);
-    AssertTrue(wolfSSL_quic_write_level(tserver.ssl) == wolfssl_encryption_application);
+    AssertTrue(cI_quic_read_level(tclient.ssl) == ci_encryption_application);
+    AssertTrue(cI_quic_write_level(tclient.ssl) == ci_encryption_application);
+    AssertTrue(cI_quic_read_level(tserver.ssl) == ci_encryption_application);
+    AssertTrue(cI_quic_write_level(tserver.ssl) == ci_encryption_application);
     /* the last client write (FINISHED) was at handshake level */
-    AssertTrue(tclient.output.level == wolfssl_encryption_handshake);
+    AssertTrue(tclient.output.level == ci_encryption_handshake);
     /* we have the app secrets */
-    check_secrets(&tclient, wolfssl_encryption_application, 32, 32);
-    check_secrets(&tserver, wolfssl_encryption_application, 32, 32);
+    check_secrets(&tclient, ci_encryption_application, 32, 32);
+    check_secrets(&tserver, ci_encryption_application, 32, 32);
     /* verify client and server have the same secrets established */
-    assert_secrets_EQ(&tclient, &tserver, wolfssl_encryption_handshake);
-    assert_secrets_EQ(&tclient, &tserver, wolfssl_encryption_application);
+    assert_secrets_EQ(&tclient, &tserver, ci_encryption_handshake);
+    assert_secrets_EQ(&tclient, &tserver, ci_encryption_application);
     /* AEAD cipher should be known */
-    AssertNotNull(wolfSSL_quic_get_aead(tclient.ssl));
-    AssertNotNull(wolfSSL_quic_get_aead(tserver.ssl));
+    AssertNotNull(cI_quic_get_aead(tclient.ssl));
+    AssertNotNull(cI_quic_get_aead(tserver.ssl));
     /* What was negiotiated and is it the same? */
-    AssertIntEQ(wolfSSL_get_peer_quic_transport_version(tclient.ssl),
-                wolfSSL_get_peer_quic_transport_version(tserver.ssl));
+    AssertIntEQ(cI_get_peer_quic_transport_version(tclient.ssl),
+                cI_get_peer_quic_transport_version(tserver.ssl));
 
     QuicTestContext_free(&tclient);
     QuicTestContext_free(&tserver);
 
-    wolfSSL_CTX_free(ctx_c);
-    wolfSSL_CTX_free(ctx_s);
+    cI_CTX_free(ctx_c);
+    cI_CTX_free(ctx_s);
     printf("    test_quic_server_hello: %s\n", (ret == 0)? passed : failed);
 
     return ret;
@@ -1179,9 +1179,9 @@ static int test_quic_server_hello(int verbose) {
 
 /* This has gotten a bit out of hand. */
 #if (defined(OPENSSL_ALL) || (defined(OPENSSL_EXTRA) && \
-    (defined(HAVE_STUNNEL) || defined(WOLFSSL_NGINX) || \
-    defined(HAVE_LIGHTY) || defined(WOLFSSL_HAPROXY) || \
-    defined(WOLFSSL_OPENSSH) || defined(HAVE_SBLIM_SFCB)))) \
+    (defined(HAVE_STUNNEL) || defined(CI_NGINX) || \
+    defined(HAVE_LIGHTY) || defined(CI_HAPROXY) || \
+    defined(CI_OPENSSH) || defined(HAVE_SBLIM_SFCB)))) \
     && defined(HAVE_ALPN) && defined(HAVE_SNI)
 #define REALLY_HAVE_ALPN_AND_SNI
 #else
@@ -1193,7 +1193,7 @@ struct stripe_buffer {
     char stripe[256];
 };
 
-static int inspect_SNI(WOLFSSL *ssl, int *ad, void *baton)
+static int inspect_SNI(CI *ssl, int *ad, void *baton)
 {
     struct stripe_buffer *stripe = (struct stripe_buffer *)baton;
 
@@ -1203,7 +1203,7 @@ static int inspect_SNI(WOLFSSL *ssl, int *ad, void *baton)
     return 0;
 }
 
-static int select_ALPN(WOLFSSL *ssl,
+static int select_ALPN(CI *ssl,
             const unsigned char **out,
             unsigned char *outlen,
             const unsigned char *in,
@@ -1222,22 +1222,22 @@ static int select_ALPN(WOLFSSL *ssl,
 }
 
 static int test_quic_alpn(int verbose) {
-    WOLFSSL_CTX *ctx_c, *ctx_s;
+    CI_CTX *ctx_c, *ctx_s;
     int ret = 0;
     QuicTestContext tclient, tserver;
     QuicConversation conv;
     struct stripe_buffer stripe;
     unsigned char alpn_protos[256];
 
-    AssertNotNull(ctx_c = wolfSSL_CTX_new(wolfTLSv1_3_client_method()));
-    AssertNotNull(ctx_s = wolfSSL_CTX_new(wolfTLSv1_3_server_method()));
-    AssertTrue(wolfSSL_CTX_use_certificate_file(ctx_s, svrCertFile, WOLFSSL_FILETYPE_PEM));
-    AssertTrue(wolfSSL_CTX_use_PrivateKey_file(ctx_s, svrKeyFile, WOLFSSL_FILETYPE_PEM));
+    AssertNotNull(ctx_c = cI_CTX_new(wolfTLSv1_3_client_method()));
+    AssertNotNull(ctx_s = cI_CTX_new(wolfTLSv1_3_server_method()));
+    AssertTrue(cI_CTX_use_certificate_file(ctx_s, svrCertFile, CI_FILETYPE_PEM));
+    AssertTrue(cI_CTX_use_PrivateKey_file(ctx_s, svrKeyFile, CI_FILETYPE_PEM));
 
     stripe.stripe[0] = '\0';
-    wolfSSL_CTX_set_servername_callback(ctx_s, inspect_SNI);
-    wolfSSL_CTX_set_servername_arg(ctx_s, &stripe);
-    wolfSSL_CTX_set_alpn_select_cb(ctx_s, select_ALPN, &stripe);
+    cI_CTX_set_servername_callback(ctx_s, inspect_SNI);
+    cI_CTX_set_servername_arg(ctx_s, &stripe);
+    cI_CTX_set_alpn_select_cb(ctx_s, select_ALPN, &stripe);
 
     /* setup ssls */
     QuicTestContext_init(&tclient, ctx_c, "client", verbose);
@@ -1245,14 +1245,14 @@ static int test_quic_alpn(int verbose) {
 
     /* set SNI and ALPN callbacks on server side,
      * provide values on client side */
-    wolfSSL_UseSNI(tclient.ssl, WOLFSSL_SNI_HOST_NAME,
-                   "wolfssl.com", sizeof("wolfssl.com")-1);
+    cI_UseSNI(tclient.ssl, CI_SNI_HOST_NAME,
+                   "ci.com", sizeof("ci.com")-1);
     /* connect */
     QuicConversation_init(&conv, &tclient, &tserver);
 
     XSTRLCPY((char*)(alpn_protos + 1), "test", sizeof(alpn_protos));
     alpn_protos[0] = strlen("test");
-    wolfSSL_set_alpn_protos(tclient.ssl, alpn_protos, 1 + strlen("test"));
+    cI_set_alpn_protos(tclient.ssl, alpn_protos, 1 + strlen("test"));
 
     QuicConversation_do(&conv);
     AssertIntEQ(tclient.output.len, 0);
@@ -1264,8 +1264,8 @@ static int test_quic_alpn(int verbose) {
     QuicTestContext_free(&tclient);
     QuicTestContext_free(&tserver);
 
-    wolfSSL_CTX_free(ctx_c);
-    wolfSSL_CTX_free(ctx_s);
+    cI_CTX_free(ctx_c);
+    cI_CTX_free(ctx_s);
     printf("    test_quic_alpn: %s\n", (ret == 0)? passed : failed);
 
     return ret;
@@ -1276,15 +1276,15 @@ static int test_quic_alpn(int verbose) {
 #ifdef HAVE_SESSION_TICKET
 
 static int test_quic_key_share(int verbose) {
-    WOLFSSL_CTX *ctx_c, *ctx_s;
+    CI_CTX *ctx_c, *ctx_s;
     int ret = 0;
     QuicTestContext tclient, tserver;
     QuicConversation conv;
 
-    AssertNotNull(ctx_c = wolfSSL_CTX_new(wolfTLSv1_3_client_method()));
-    AssertNotNull(ctx_s = wolfSSL_CTX_new(wolfTLSv1_3_server_method()));
-    AssertTrue(wolfSSL_CTX_use_certificate_file(ctx_s, svrCertFile, WOLFSSL_FILETYPE_PEM));
-    AssertTrue(wolfSSL_CTX_use_PrivateKey_file(ctx_s, svrKeyFile, WOLFSSL_FILETYPE_PEM));
+    AssertNotNull(ctx_c = cI_CTX_new(wolfTLSv1_3_client_method()));
+    AssertNotNull(ctx_s = cI_CTX_new(wolfTLSv1_3_server_method()));
+    AssertTrue(cI_CTX_use_certificate_file(ctx_s, svrCertFile, CI_FILETYPE_PEM));
+    AssertTrue(cI_CTX_use_PrivateKey_file(ctx_s, svrKeyFile, CI_FILETYPE_PEM));
 
     /* setup & handshake defaults */
     QuicTestContext_init(&tclient, ctx_c, "client", verbose);
@@ -1301,10 +1301,10 @@ static int test_quic_key_share(int verbose) {
     /*If that is supported by the server, expect a smooth handshake.*/
     QuicTestContext_init(&tclient, ctx_c, "client", verbose);
     QuicTestContext_init(&tserver, ctx_s, "server", verbose);
-    AssertTrue(wolfSSL_set1_curves_list(tclient.ssl, "X25519:P-256")
-               == WOLFSSL_SUCCESS);
-    AssertTrue(wolfSSL_set1_curves_list(tserver.ssl, "X25519")
-               == WOLFSSL_SUCCESS);
+    AssertTrue(cI_set1_curves_list(tclient.ssl, "X25519:P-256")
+               == CI_SUCCESS);
+    AssertTrue(cI_set1_curves_list(tserver.ssl, "X25519")
+               == CI_SUCCESS);
     QuicConversation_init(&conv, &tclient, &tserver);
     QuicConversation_do(&conv);
     AssertStrEQ(conv.rec_log,
@@ -1317,10 +1317,10 @@ static int test_quic_key_share(int verbose) {
     /* If group is not supported by server, expect HelloRetry */
     QuicTestContext_init(&tclient, ctx_c, "client", verbose);
     QuicTestContext_init(&tserver, ctx_s, "server", verbose);
-    AssertTrue(wolfSSL_set1_curves_list(tclient.ssl, "X25519:P-256")
-               == WOLFSSL_SUCCESS);
-    AssertTrue(wolfSSL_set1_curves_list(tserver.ssl, "P-256")
-               == WOLFSSL_SUCCESS);
+    AssertTrue(cI_set1_curves_list(tclient.ssl, "X25519:P-256")
+               == CI_SUCCESS);
+    AssertTrue(cI_set1_curves_list(tserver.ssl, "P-256")
+               == CI_SUCCESS);
     QuicConversation_init(&conv, &tclient, &tserver);
     QuicConversation_do(&conv);
     AssertStrEQ(conv.rec_log,
@@ -1333,27 +1333,27 @@ static int test_quic_key_share(int verbose) {
     /* If no group overlap, expect failure */
     QuicTestContext_init(&tclient, ctx_c, "client", verbose);
     QuicTestContext_init(&tserver, ctx_s, "server", verbose);
-    AssertTrue(wolfSSL_set1_curves_list(tclient.ssl, "P-256")
-               == WOLFSSL_SUCCESS);
-    AssertTrue(wolfSSL_set1_curves_list(tserver.ssl, "X25519")
-               == WOLFSSL_SUCCESS);
+    AssertTrue(cI_set1_curves_list(tclient.ssl, "P-256")
+               == CI_SUCCESS);
+    AssertTrue(cI_set1_curves_list(tserver.ssl, "X25519")
+               == CI_SUCCESS);
     QuicConversation_init(&conv, &tclient, &tserver);
     QuicConversation_fail(&conv);
-    AssertIntEQ(wolfSSL_get_error(tserver.ssl, 0), SSL_ERROR_WANT_READ);
-    AssertIntEQ(wolfSSL_get_error(tclient.ssl, 0), BAD_KEY_SHARE_DATA);
+    AssertIntEQ(cI_get_error(tserver.ssl, 0), SSL_ERROR_WANT_READ);
+    AssertIntEQ(cI_get_error(tclient.ssl, 0), BAD_KEY_SHARE_DATA);
     QuicTestContext_free(&tclient);
     QuicTestContext_free(&tserver);
     printf("    test_quic_key_share: no match ok\n");
 
-    wolfSSL_CTX_free(ctx_c);
-    wolfSSL_CTX_free(ctx_s);
+    cI_CTX_free(ctx_c);
+    cI_CTX_free(ctx_s);
     printf("    test_quic_key_share: %s\n", (ret == 0)? passed : failed);
     return ret;
 }
 
 static int test_quic_resumption(int verbose) {
-    WOLFSSL_CTX *ctx_c, *ctx_s;
-    WOLFSSL_SESSION *session, *session_restored;
+    CI_CTX *ctx_c, *ctx_s;
+    CI_SESSION *session, *session_restored;
     int ret = 0;
     QuicTestContext tclient, tserver;
     QuicConversation conv;
@@ -1361,10 +1361,10 @@ static int test_quic_resumption(int verbose) {
     const unsigned char *session_data2;
     unsigned int session_size;
 
-    AssertNotNull(ctx_c = wolfSSL_CTX_new(wolfTLSv1_3_client_method()));
-    AssertNotNull(ctx_s = wolfSSL_CTX_new(wolfTLSv1_3_server_method()));
-    AssertTrue(wolfSSL_CTX_use_certificate_file(ctx_s, svrCertFile, WOLFSSL_FILETYPE_PEM));
-    AssertTrue(wolfSSL_CTX_use_PrivateKey_file(ctx_s, svrKeyFile, WOLFSSL_FILETYPE_PEM));
+    AssertNotNull(ctx_c = cI_CTX_new(wolfTLSv1_3_client_method()));
+    AssertNotNull(ctx_s = cI_CTX_new(wolfTLSv1_3_server_method()));
+    AssertTrue(cI_CTX_use_certificate_file(ctx_s, svrCertFile, CI_FILETYPE_PEM));
+    AssertTrue(cI_CTX_use_PrivateKey_file(ctx_s, svrKeyFile, CI_FILETYPE_PEM));
 
     /* setup ssls */
     QuicTestContext_init(&tclient, ctx_c, "client", verbose);
@@ -1381,12 +1381,12 @@ static int test_quic_resumption(int verbose) {
      * and also make a serialized/deserialized copy to check that persisting
      * a session works. */
     AssertTrue(tclient.ticket_len > 0);
-    AssertNotNull(session = wolfSSL_get1_session(tclient.ssl));
-    AssertTrue((session_size = (unsigned int)wolfSSL_i2d_SSL_SESSION(session, NULL)) > 0);
+    AssertNotNull(session = cI_get1_session(tclient.ssl));
+    AssertTrue((session_size = (unsigned int)cI_i2d_SSL_SESSION(session, NULL)) > 0);
     AssertTrue((size_t)session_size < sizeof(session_buffer));
     session_data2 = session_data = session_buffer;
-    session_size = (unsigned int)wolfSSL_i2d_SSL_SESSION(session, &session_data);
-    session_restored = wolfSSL_d2i_SSL_SESSION(NULL, &session_data2, session_size);
+    session_size = (unsigned int)cI_i2d_SSL_SESSION(session, &session_data);
+    session_restored = cI_d2i_SSL_SESSION(NULL, &session_data2, session_size);
     AssertNotNull(session_restored);
 
     QuicTestContext_free(&tserver);
@@ -1395,7 +1395,7 @@ static int test_quic_resumption(int verbose) {
     /* Do a Session resumption with the session object */
     QuicTestContext_init(&tserver, ctx_s, "server", verbose);
     QuicTestContext_init(&tclient, ctx_c, "client_resume", verbose);
-    AssertIntEQ(wolfSSL_set_session(tclient.ssl, session), WOLFSSL_SUCCESS);
+    AssertIntEQ(cI_set_session(tclient.ssl, session), CI_SUCCESS);
     /* let them talk */
     QuicConversation_init(&conv, &tclient, &tserver);
     QuicConversation_do(&conv);
@@ -1408,7 +1408,7 @@ static int test_quic_resumption(int verbose) {
     /* Do a Session resumption with the restored session object */
     QuicTestContext_init(&tserver, ctx_s, "server", verbose);
     QuicTestContext_init(&tclient, ctx_c, "client_resume_restored", verbose);
-    AssertIntEQ(wolfSSL_set_session(tclient.ssl, session_restored), WOLFSSL_SUCCESS);
+    AssertIntEQ(cI_set_session(tclient.ssl, session_restored), CI_SUCCESS);
     /* let them talk */
     QuicConversation_init(&conv, &tclient, &tserver);
     QuicConversation_do(&conv);
@@ -1420,14 +1420,14 @@ static int test_quic_resumption(int verbose) {
 
     {
         /* Do a Session resumption with a new server ctx */
-        WOLFSSL_CTX *ctx_s2;
-        AssertNotNull(ctx_s2 = wolfSSL_CTX_new(wolfTLSv1_3_server_method()));
-        AssertTrue(wolfSSL_CTX_use_certificate_file(ctx_s2, eccCertFile, WOLFSSL_FILETYPE_PEM));
-        AssertTrue(wolfSSL_CTX_use_PrivateKey_file(ctx_s2, eccKeyFile, WOLFSSL_FILETYPE_PEM));
+        CI_CTX *ctx_s2;
+        AssertNotNull(ctx_s2 = cI_CTX_new(wolfTLSv1_3_server_method()));
+        AssertTrue(cI_CTX_use_certificate_file(ctx_s2, eccCertFile, CI_FILETYPE_PEM));
+        AssertTrue(cI_CTX_use_PrivateKey_file(ctx_s2, eccKeyFile, CI_FILETYPE_PEM));
 
         QuicTestContext_init(&tserver, ctx_s2, "server2", verbose);
         QuicTestContext_init(&tclient, ctx_c, "client_resume2", verbose);
-        AssertIntEQ(wolfSSL_set_session(tclient.ssl, session_restored), WOLFSSL_SUCCESS);
+        AssertIntEQ(cI_set_session(tclient.ssl, session_restored), CI_SUCCESS);
         /* let them talk */
         QuicConversation_init(&conv, &tclient, &tserver);
         QuicConversation_do(&conv);
@@ -1435,42 +1435,42 @@ static int test_quic_resumption(int verbose) {
             "Certificate:CertificateVerify:Finished:Finished:SessionTicket");
         QuicTestContext_free(&tclient);
         QuicTestContext_free(&tserver);
-        wolfSSL_CTX_free(ctx_s2);
+        cI_CTX_free(ctx_s2);
     }
 
-    wolfSSL_SESSION_free(session);
-    wolfSSL_SESSION_free(session_restored);
-    wolfSSL_CTX_free(ctx_c);
-    wolfSSL_CTX_free(ctx_s);
+    cI_SESSION_free(session);
+    cI_SESSION_free(session_restored);
+    cI_CTX_free(ctx_c);
+    cI_CTX_free(ctx_s);
 
     printf("    test_quic_resumption: %s\n", (ret == 0)? passed : failed);
     return ret;
 }
 
-#ifdef WOLFSSL_EARLY_DATA
+#ifdef CI_EARLY_DATA
 static int test_quic_early_data(int verbose) {
-    WOLFSSL_CTX *ctx_c, *ctx_s;
+    CI_CTX *ctx_c, *ctx_s;
     int ret = 0;
     QuicTestContext tclient, tserver;
     QuicConversation conv;
     const byte early_data[] = "Nulla dies sine linea!";
     size_t ed_written;
-    WOLFSSL_SESSION *session;
+    CI_SESSION *session;
     unsigned int max_early_sz;
 
-    AssertNotNull(ctx_c = wolfSSL_CTX_new(wolfTLSv1_3_client_method()));
-    wolfSSL_CTX_UseSessionTicket(ctx_c);
+    AssertNotNull(ctx_c = cI_CTX_new(wolfTLSv1_3_client_method()));
+    cI_CTX_UseSessionTicket(ctx_c);
 
-    AssertNotNull(ctx_s = wolfSSL_CTX_new(wolfTLSv1_3_server_method()));
-    AssertTrue(wolfSSL_CTX_use_certificate_file(ctx_s, svrCertFile, WOLFSSL_FILETYPE_PEM));
-    AssertTrue(wolfSSL_CTX_use_PrivateKey_file(ctx_s, svrKeyFile, WOLFSSL_FILETYPE_PEM));
+    AssertNotNull(ctx_s = cI_CTX_new(wolfTLSv1_3_server_method()));
+    AssertTrue(cI_CTX_use_certificate_file(ctx_s, svrCertFile, CI_FILETYPE_PEM));
+    AssertTrue(cI_CTX_use_PrivateKey_file(ctx_s, svrKeyFile, CI_FILETYPE_PEM));
 
     /* setup ssls */
     QuicTestContext_init(&tclient, ctx_c, "client", verbose);
     QuicTestContext_init(&tserver, ctx_s, "server", verbose);
-    wolfSSL_set_quic_early_data_enabled(tserver.ssl, 1);
+    cI_set_quic_early_data_enabled(tserver.ssl, 1);
     /* QUIC only allows 0xffffffff or 0x0 as values */
-    AssertIntEQ(wolfSSL_get_max_early_data(tserver.ssl), UINT32_MAX);
+    AssertIntEQ(cI_get_max_early_data(tserver.ssl), UINT32_MAX);
 
     QuicConversation_init(&conv, &tclient, &tserver);
     /* run till end */
@@ -1481,66 +1481,66 @@ static int test_quic_early_data(int verbose) {
 
     /* Should have received a session ticket, save the session */
     AssertTrue(tclient.ticket_len > 0);
-    AssertNotNull(session = wolfSSL_get1_session(tclient.ssl));
+    AssertNotNull(session = cI_get1_session(tclient.ssl));
     QuicTestContext_free(&tclient);
     QuicTestContext_free(&tserver);
 
     /* QUIC requires 0 or 0xffffffff as only allowed values.
      * Since we enabled early data in the server that created the session,
      * we need to see it here. */
-    max_early_sz = wolfSSL_SESSION_get_max_early_data(session);
+    max_early_sz = cI_SESSION_get_max_early_data(session);
     AssertIntEQ(max_early_sz, UINT32_MAX);
 
     /* Do a Session resumption with the ticket */
     QuicTestContext_init(&tserver, ctx_s, "server", verbose);
     QuicTestContext_init(&tclient, ctx_c, "client", verbose);
-    AssertIntEQ(wolfSSL_set_session(tclient.ssl, session), WOLFSSL_SUCCESS);
+    AssertIntEQ(cI_set_session(tclient.ssl, session), CI_SUCCESS);
     /* enable early data -*/
-    wolfSSL_set_quic_early_data_enabled(tserver.ssl, 1);
+    cI_set_quic_early_data_enabled(tserver.ssl, 1);
     /* client will send, and server will receive implicitly */
     QuicConversation_init(&conv, &tclient, &tserver);
     QuicConversation_start(&conv, early_data, sizeof(early_data), &ed_written);
     QuicConversation_do(&conv);
-    AssertIntEQ(wolfSSL_get_early_data_status(tclient.ssl), WOLFSSL_EARLY_DATA_ACCEPTED);
+    AssertIntEQ(cI_get_early_data_status(tclient.ssl), CI_EARLY_DATA_ACCEPTED);
 
     QuicTestContext_free(&tclient);
     QuicTestContext_free(&tserver);
 
     QuicTestContext_init(&tserver, ctx_s, "server", verbose);
     QuicTestContext_init(&tclient, ctx_c, "client", verbose);
-    AssertIntEQ(wolfSSL_set_session(tclient.ssl, session), WOLFSSL_SUCCESS);
+    AssertIntEQ(cI_set_session(tclient.ssl, session), CI_SUCCESS);
     /* client will send, and server will receive */
     QuicConversation_init(&conv, &tclient, &tserver);
-    /* make QuicConversation_do() use wolfSSL_read_early_data() */
+    /* make QuicConversation_do() use cI_read_early_data() */
     conv.accept_early_data = 1;
     QuicConversation_start(&conv, early_data, sizeof(early_data), &ed_written);
     QuicConversation_do(&conv);
-    AssertIntEQ(wolfSSL_get_early_data_status(tclient.ssl), WOLFSSL_EARLY_DATA_ACCEPTED);
+    AssertIntEQ(cI_get_early_data_status(tclient.ssl), CI_EARLY_DATA_ACCEPTED);
     AssertIntEQ(conv.early_data_len, sizeof(early_data));
     AssertStrEQ(conv.early_data, (const char*)early_data);
 
     QuicTestContext_free(&tclient);
     QuicTestContext_free(&tserver);
 
-    wolfSSL_SESSION_free(session);
-    wolfSSL_CTX_free(ctx_c);
-    wolfSSL_CTX_free(ctx_s);
+    cI_SESSION_free(session);
+    cI_CTX_free(ctx_c);
+    cI_CTX_free(ctx_s);
     printf("    test_quic_early_data: %s\n", (ret == 0)? passed : failed);
 
     return ret;
 }
-#endif /* WOLFSSL_EARLY_DATA */
+#endif /* CI_EARLY_DATA */
 
-static int new_session_cb(WOLFSSL *ssl, WOLFSSL_SESSION *session)
+static int new_session_cb(CI *ssl, CI_SESSION *session)
 {
-    QuicTestContext *ctx = (QuicTestContext*)wolfSSL_get_app_data(ssl);
+    QuicTestContext *ctx = (QuicTestContext*)cI_get_app_data(ssl);
     byte *data;
     int ret = 0;
     int sz;
 
     AssertNotNull(ctx);
 
-    sz = wolfSSL_i2d_SSL_SESSION(session, NULL);
+    sz = cI_i2d_SSL_SESSION(session, NULL);
     if (sz <= 0) {
         printf("[%s] session serialization error: %d <- ", ctx->name, sz);
         return sz;
@@ -1550,7 +1550,7 @@ static int new_session_cb(WOLFSSL *ssl, WOLFSSL_SESSION *session)
         return -1;
     }
     data = ctx->session;
-    ctx->session_len = (word32)wolfSSL_i2d_SSL_SESSION(session, &data);
+    ctx->session_len = (word32)cI_i2d_SSL_SESSION(session, &data);
     if (ctx->verbose) {
         printf("[%s]", ctx->name);
         dump_buffer(" new SESSION", ctx->session, ctx->session_len, 4);
@@ -1560,8 +1560,8 @@ static int new_session_cb(WOLFSSL *ssl, WOLFSSL_SESSION *session)
 
 static int test_quic_session_export(int verbose)
 {
-    WOLFSSL_CTX *ctx_c, *ctx_s;
-    WOLFSSL_SESSION *session = NULL;
+    CI_CTX *ctx_c, *ctx_s;
+    CI_SESSION *session = NULL;
     int ret = 0;
     QuicTestContext tclient, tserver;
     QuicConversation conv;
@@ -1569,13 +1569,13 @@ static int test_quic_session_export(int verbose)
     const byte *bp;
     word32 session_len;
 
-    AssertNotNull(ctx_c = wolfSSL_CTX_new(wolfTLSv1_3_client_method()));
-    AssertNotNull(ctx_s = wolfSSL_CTX_new(wolfTLSv1_3_server_method()));
-    AssertTrue(wolfSSL_CTX_use_certificate_file(ctx_s, svrCertFile, WOLFSSL_FILETYPE_PEM));
-    AssertTrue(wolfSSL_CTX_use_PrivateKey_file(ctx_s, svrKeyFile, WOLFSSL_FILETYPE_PEM));
+    AssertNotNull(ctx_c = cI_CTX_new(wolfTLSv1_3_client_method()));
+    AssertNotNull(ctx_s = cI_CTX_new(wolfTLSv1_3_server_method()));
+    AssertTrue(cI_CTX_use_certificate_file(ctx_s, svrCertFile, CI_FILETYPE_PEM));
+    AssertTrue(cI_CTX_use_PrivateKey_file(ctx_s, svrKeyFile, CI_FILETYPE_PEM));
 
     /* Uses CTX session callback for new sessions */
-    wolfSSL_CTX_sess_set_new_cb(ctx_c, new_session_cb);
+    cI_CTX_sess_set_new_cb(ctx_c, new_session_cb);
 
     /* setup ssls */
     QuicTestContext_init(&tclient, ctx_c, "client", verbose);
@@ -1601,9 +1601,9 @@ static int test_quic_session_export(int verbose)
     QuicTestContext_init(&tserver, ctx_s, "server", verbose);
     QuicTestContext_init(&tclient, ctx_c, "client_resume", verbose);
     bp = session_data;
-    AssertNotNull(session = wolfSSL_d2i_SSL_SESSION(NULL, &bp, session_len));
-    AssertIntEQ(wolfSSL_set_session(tclient.ssl, session), WOLFSSL_SUCCESS);
-    wolfSSL_SESSION_free(session);
+    AssertNotNull(session = cI_d2i_SSL_SESSION(NULL, &bp, session_len));
+    AssertIntEQ(cI_set_session(tclient.ssl, session), CI_SUCCESS);
+    cI_SESSION_free(session);
 
     /* let them talk */
     QuicConversation_init(&conv, &tclient, &tserver);
@@ -1614,21 +1614,21 @@ static int test_quic_session_export(int verbose)
     QuicTestContext_free(&tclient);
     QuicTestContext_free(&tserver);
 
-    wolfSSL_CTX_free(ctx_c);
-    wolfSSL_CTX_free(ctx_s);
+    cI_CTX_free(ctx_c);
+    cI_CTX_free(ctx_s);
 
     printf("    test_quic_session_export: %s\n", (ret == 0)? passed : failed);
     return ret;
 }
-#endif /* WOLFSSL_SESSION_EXPORT */
+#endif /* CI_SESSION_EXPORT */
 
-#endif /* WOLFSSL_QUIC */
+#endif /* CI_QUIC */
 
 
 int QuicTest(void)
 {
     int ret = 0;
-#ifdef WOLFSSL_QUIC
+#ifdef CI_QUIC
     int verbose = 0;
     printf(" Begin QUIC Tests\n");
 
@@ -1643,9 +1643,9 @@ int QuicTest(void)
 #ifdef HAVE_SESSION_TICKET
     if ((ret = test_quic_key_share(verbose)) != 0) goto leave;
     if ((ret = test_quic_resumption(verbose)) != 0) goto leave;
-#ifdef WOLFSSL_EARLY_DATA
+#ifdef CI_EARLY_DATA
     if ((ret = test_quic_early_data(verbose)) != 0) goto leave;
-#endif /* WOLFSSL_EARLY_DATA */
+#endif /* CI_EARLY_DATA */
     if ((ret = test_quic_session_export(verbose)) != 0) goto leave;
 #endif /* HAVE_SESSION_TICKET */
 

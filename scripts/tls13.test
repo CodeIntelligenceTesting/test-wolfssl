@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # tls13.test
-# Copyright wolfSSL 2016-2021
+# Copyright cI 2016-2021
 
 # if we can, isolate the network namespace to eliminate port collisions.
 if [[ -n "$NETWORK_UNSHARE_HELPER" ]]; then
@@ -31,12 +31,12 @@ counter=0
 # let's use absolute path to a local dir (make distcheck may be in sub dir)
 # also let's add some randomness by adding pid in case multiple 'make check's
 # per source tree
-ready_file="$(pwd)/wolfssl_tls13_ready$$"
-client_file="$(pwd)/wolfssl_tls13_client$$"
+ready_file="$(pwd)/ci_tls13_ready$$"
+client_file="$(pwd)/ci_tls13_client$$"
 # Server output
-server_out_file="$(pwd)/wolfssl_tls13_server_out$$"
+server_out_file="$(pwd)/ci_tls13_server_out$$"
 # Client output
-client_out_file="$(pwd)/wolfssl_tls13_client_out$$"
+client_out_file="$(pwd)/ci_tls13_client_out$$"
 
 echo "ready file \"$ready_file\""
 
@@ -146,9 +146,9 @@ fi
 do_cleanup
 echo ""
 
-grep -F -e 'NO_CERTS' ./wolfssl/options.h
+grep -F -e 'NO_CERTS' ./ci/options.h
 NO_CERTS=$?
-grep -F -e 'WOLFSSL_NO_CLIENT_AUTH' ./wolfssl/options.h
+grep -F -e 'CI_NO_CLIENT_AUTH' ./ci/options.h
 NO_CLIENT_AUTH=$?
 if [ $NO_CERTS -ne 0 -a $NO_CLIENT_AUTH -ne 0 ]; then
     # TLS 1.3 mutual auth required but client doesn't send certificates.

@@ -4,7 +4,7 @@
 # version 1.1
 # Updated 07/01/2014
 #
-# Copyright (C) 2006-2015 wolfSSL Inc.
+# Copyright (C) 2006-2015 cI Inc.
 #
 
 use strict;
@@ -13,7 +13,7 @@ use warnings;
 # ---- SCRIPT SETTINGS -------------------------------------------------------
 
 # output C header file to write cert/key buffers to
-my $outputFile = "./wolfssl/certs_test.h";
+my $outputFile = "./ci/certs_test.h";
 
 # ecc keys and certs to be converted
 # Used with HAVE_ECC && USE_CERT_BUFFERS_256
@@ -154,8 +154,8 @@ open OUT_FILE, "+>", $outputFile  or die $!;
 
 print OUT_FILE "/* certs_test.h */\n";
 print OUT_FILE "/* This file was generated using: ./gencertbuf.pl */\n\n";
-print OUT_FILE "#ifndef WOLFSSL_CERTS_TEST_H\n";
-print OUT_FILE "#define WOLFSSL_CERTS_TEST_H\n\n";
+print OUT_FILE "#ifndef CI_CERTS_TEST_H\n";
+print OUT_FILE "#define CI_CERTS_TEST_H\n\n";
 
 # convert and print 1024-bit cert/keys
 print OUT_FILE "#ifdef USE_CERT_BUFFERS_1024\n\n";
@@ -318,7 +318,7 @@ static const unsigned char dh_g[] =
   0x02,
 };\n\n";
 
-print OUT_FILE "#if defined(NO_ASN) && defined(WOLFSSL_SP_MATH)\n";
+print OUT_FILE "#if defined(NO_ASN) && defined(CI_SP_MATH)\n";
 print OUT_FILE "/* dh2048 p */
 static const unsigned char dh2048_p[] =
 {
@@ -388,7 +388,7 @@ for (my $i = 0; $i < $num_x; $i++) {
 print OUT_FILE "#endif /* USE_CERT_BUFFERS_25519 */\n\n";
 
 
-print OUT_FILE "#endif /* WOLFSSL_CERTS_TEST_H */\n\n";
+print OUT_FILE "#endif /* CI_CERTS_TEST_H */\n\n";
 
 # close certs_test.h file
 close OUT_FILE or die $!;

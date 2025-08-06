@@ -1,15 +1,15 @@
 /*shell.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -20,21 +20,21 @@
  */
 
 
- /*** tiny Shell for wolfSSL apps ***/
+ /*** tiny Shell for cI apps ***/
 
  #ifdef HAVE_CONFIG_H
     #include <config.h>
 #endif
 
 
-#include "wolfssl/internal.h"
-#include <wolfssl/wolfcrypt/logging.h>
+#include "ci/internal.h"
+#include <ci/wolfcrypt/logging.h>
 
-#if defined(WOLFSSL_MDK_ARM) || defined(WOLFSSL_KEIL_TCP_NET)
+#if defined(CI_MDK_ARM) || defined(CI_KEIL_TCP_NET)
     #include <stdio.h>
     #include <string.h>
     #include <stdlib.h>
-        #if defined(WOLFSSL_MDK5) || defined(WOLFSSL_KEIL_TCP_NET)
+        #if defined(CI_MDK5) || defined(CI_KEIL_TCP_NET)
             #include "cmsis_os.h"
         #include "rl_fs.h"
     #else
@@ -42,8 +42,8 @@
         #endif
 #endif
 
-#ifdef WOLFSSL_KEIL_TCP_NET
-#include "wolfssl/test.h"
+#ifdef CI_KEIL_TCP_NET
+#include "ci/test.h"
 #else
 typedef struct func_args {
     int    argc;
@@ -52,7 +52,7 @@ typedef struct func_args {
 } func_args;
 #endif
 
-#if defined(WOLFSSL_CMSIS_RTOS)
+#if defined(CI_CMSIS_RTOS)
 #define HAVE_KEIL_RTX
 #endif
 
@@ -75,7 +75,7 @@ typedef struct func_args {
 #define ctaocrypt_test command_not_found
 #endif
 
-#ifndef WOLFSSL_KEIL_TCP_NET
+#ifndef CI_KEIL_TCP_NET
 #define ipaddr_comm command_not_found
 #endif
 
@@ -84,7 +84,7 @@ typedef struct func_args {
 #endif
 
 
-#if !defined(DEBUG_WOLFSSL)
+#if !defined(DEBUG_CI)
 #define dbg_comm command_not_found
 #endif
 
@@ -111,7 +111,7 @@ extern void help_comm(void *arg) ;
 #ifndef NO_MD5
 extern void md5_test(void *arg) ;
 #endif
-#ifdef WOLFSSL_MD2
+#ifdef CI_MD2
 extern void md2_test(void *arg) ;
 #endif
 #ifndef NO_MD4
@@ -123,15 +123,15 @@ extern void sha_test(void *arg) ;
 #ifndef NO_SHA256
 extern void sha256_test(void *arg) ;
 #endif
-#ifdef WOLFSSL_SHA384
+#ifdef CI_SHA384
 extern void sha384_test(void *arg) ;
 #endif
 
-#ifdef WOLFSSL_SHA512
+#ifdef CI_SHA512
 extern void sha512_test(void *arg) ;
 #endif
 
-#ifdef WOLFSSL_RIPEMD
+#ifdef CI_RIPEMD
 extern void ripemd_test(void *arg) ;
 #endif
 #ifndef NO_HMAC
@@ -144,7 +144,7 @@ extern void hmac_sha_test(void *arg) ;
 extern void hmac_sha256_test(void *arg) ;
     #endif
 
-    #ifdef WOLFSSL_SHA384
+    #ifdef CI_SHA384
 extern void hmac_sha384_test(void *arg) ;
     #endif
 #endif
@@ -232,7 +232,7 @@ static struct {
 #ifndef NO_MD5
   "md5",  md5_test,
 #endif
-#ifdef WOLFSSL_MD2
+#ifdef CI_MD2
   "md2",  md2_test,
 #endif
 #ifndef NO_MD4
@@ -242,13 +242,13 @@ static struct {
 #ifndef NO_SHA256
   "sha256",  sha256_test,
 #endif
-#ifdef WOLFSSL_SHA384
+#ifdef CI_SHA384
   "sha384",  sha384_test,
 #endif
-#ifdef WOLFSSL_SHA512
+#ifdef CI_SHA512
   "sha512",  sha512_test,
 #endif
-#ifdef WOLFSSL_RIPEMD
+#ifdef CI_RIPEMD
   "ripemd",  ripemd_test,
 #endif
 #ifndef NO_HMAC
@@ -259,7 +259,7 @@ static struct {
     #ifndef NO_SHA256
   "hmac_sha256",  hmac_sha256_test,
     #endif
-    #ifdef WOLFSSL_SHA384
+    #ifdef CI_SHA384
   "hmac_sha384",  hmac_sha384_test,
   #endif
 #endif
@@ -314,13 +314,13 @@ enum jobtype { FOREGROUND, BACKGROUND }  ;
 
 static int BackGround = 0 ; /* 1: background job is running */
 
-char * wolfssl_fgets ( char * str, int num, FILE * f )
+char * ci_fgets ( char * str, int num, FILE * f )
 {
     int i ;
 
     for(i = 0 ; i< num ; i++) {
             while((str[i] = getchar()) == 0) {
-            #if defined (HAVE_KEIL_RTX) && !defined(WOLFSSL_CMSIS_RTOS)
+            #if defined (HAVE_KEIL_RTX) && !defined(CI_CMSIS_RTOS)
                 os_tsk_pass ();
             #else
                 osThreadYield ();
@@ -359,7 +359,7 @@ static int getline(char * line, int sz, func_args *args, int*bf_flg)
 
     putchar('>') ;
     fflush(stdout) ;
-    ret = wolfssl_fgets(line, sz, stdin) ;
+    ret = ci_fgets(line, sz, stdin) ;
 
     #define SHELL_ERROR_FGETS -102
     if(ret != line) return(SHELL_ERROR_FGETS) ;
@@ -389,11 +389,11 @@ static int getline(char * line, int sz, func_args *args, int*bf_flg)
 /************* Embedded Shell Commands **********************************/
 #define IP_SIZE 16
 
-#ifdef WOLFSSL_KEIL_TCP_NET
+#ifdef CI_KEIL_TCP_NET
 static void ipaddr_comm(void *args)
 {
     if(((func_args *)args)->argc == 1) {
-            printf("IP addr: %s, port %d\n", wolfSSLIP, wolfSSLPort) ;
+            printf("IP addr: %s, port %d\n", cIIP, cIPort) ;
     } else {
         if(BackGround != 0) {
         printf("Cannot change IP addr while background server is running\n") ;
@@ -469,20 +469,20 @@ static void for_command(void *args)
 }
 
 
-#if defined(DEBUG_WOLFSSL)
+#if defined(DEBUG_CI)
 
-static int wolfsslDebug = 1 ;
+static int ciDebug = 1 ;
 
 static void dbg_comm(void *args)
 {
-    if(wolfsslDebug == 1) {
-        wolfsslDebug = 0 ;
+    if(ciDebug == 1) {
+        ciDebug = 0 ;
         printf("Turning OFF Debug message\n") ;
-        wolfSSL_Debugging_OFF() ;
+        cI_Debugging_OFF() ;
     } else {
         wolfasslDebug = 1 ;
         printf("Turning ON Debug message\n") ;
-        wolfSSL_Debugging_ON() ;
+        cI_Debugging_ON() ;
     }
 }
 #endif
@@ -514,25 +514,25 @@ static void help_comm(void *args)
 #define BG_JOB_STACK_SIZE 16000
 #if (!defined(NO_SIMPLE_SERVER) && !defined(NO_ECHOSERVER)) && \
                                                    defined(HAVE_KEIL_RTX)
-#if !defined(WOLFSSL_CMSIS_RTOS)
+#if !defined(CI_CMSIS_RTOS)
 static char bg_job_stack[BG_JOB_STACK_SIZE] ;
 #endif
 
 #endif
 
 #define COMMAND_STACK_SIZE 24000
-#if defined(HAVE_KEIL_RTX) && !defined(WOLFSSL_CMSIS_RTOS)
+#if defined(HAVE_KEIL_RTX) && !defined(CI_CMSIS_RTOS)
 static char command_stack[COMMAND_STACK_SIZE] ;
 #endif
 
 
-#if defined(HAVE_KEIL_RTX) || defined(WOLFSSL_CMSIS_RTOS)
-static   wolfSSL_Mutex command_mutex ;
+#if defined(HAVE_KEIL_RTX) || defined(CI_CMSIS_RTOS)
+static   cI_Mutex command_mutex ;
 #endif
 
 void exit_command(void) {
     printf("Command Aborted\n") ;
-    #ifdef WOLFSSL_CMSIS_RTOS
+    #ifdef CI_CMSIS_RTOS
         osThreadTerminate(osThreadGetId()) ;
     #else
         os_tsk_delete_self() ;
@@ -548,18 +548,18 @@ static void command_invoke(void const *args)
 
     func = (void(*)(void const *))((func_args *)args)->argv[0] ;
     #if defined(HAVE_KEIL_RTX)
-    wc_LockMutex((wolfSSL_Mutex *)&command_mutex) ;
+    wc_LockMutex((cI_Mutex *)&command_mutex) ;
     #endif
     iteration = for_iteration ;
     for(i=0; i< iteration; i++) {
         if(iteration > 1) printf("--- Start for %d ---->\n", i) ;
-        #if defined(HAVE_KEIL_RTX) && !defined(WOLFSSL_CMSIS_RTOS)
+        #if defined(HAVE_KEIL_RTX) && !defined(CI_CMSIS_RTOS)
         stack_fill(command_stack, COMMAND_STACK_SIZE) ;
         #endif
 
         func(args) ;        /* invoke command */
 
-        #if defined(HAVE_KEIL_RTX)&& !defined(WOLFSSL_CMSIS_RTOS)
+        #if defined(HAVE_KEIL_RTX)&& !defined(CI_CMSIS_RTOS)
         stack_check(command_stack, COMMAND_STACK_SIZE) ;
         #endif
     }
@@ -568,8 +568,8 @@ static void command_invoke(void const *args)
     for_iteration = 1 ;
     osDelay(20000) ;
     #ifdef HAVE_KEIL_RTX
-        wc_UnLockMutex((wolfSSL_Mutex *)&command_mutex) ;
-        #ifdef WOLFSSL_CMSIS_RTOS
+        wc_UnLockMutex((cI_Mutex *)&command_mutex) ;
+        #ifdef CI_CMSIS_RTOS
             osThreadTerminate(osThreadGetId()) ;
         #else
             os_tsk_delete_self() ;
@@ -577,26 +577,26 @@ static void command_invoke(void const *args)
     #endif
 }
 
-#if defined(HAVE_KEIL_RTX) || defined(WOLFSSL_CMSIS_RTOS)
+#if defined(HAVE_KEIL_RTX) || defined(CI_CMSIS_RTOS)
 /*******  Invoke Background Job   *******************************/
 static void bg_job_invoke(void const *args)
 {
     void (*func)(void const * ) ;
     BackGround = 1 ;
-    #if defined(HAVE_KEIL_RTX)&& !defined(WOLFSSL_CMSIS_RTOS)
+    #if defined(HAVE_KEIL_RTX)&& !defined(CI_CMSIS_RTOS)
     stack_fill(bg_job_stack, BG_JOB_STACK_SIZE) ;
     #endif
 
     func = (void(*)(void const *))((func_args *)args)->argv[0] ;
     func(args) ;        /* invoke command */
-    #if defined(HAVE_KEIL_RTX) && !defined(WOLFSSL_CMSIS_RTOS)
+    #if defined(HAVE_KEIL_RTX) && !defined(CI_CMSIS_RTOS)
     stack_check(bg_job_stack, BG_JOB_STACK_SIZE) ;
     #endif
 
     osDelay(20000) ;
     BackGround = 0 ;
 
-    #ifdef WOLFSSL_CMSIS_RTOS
+    #ifdef CI_CMSIS_RTOS
         osThreadTerminate(osThreadGetId()) ;
     #else
         os_tsk_delete_self() ; ;
@@ -607,7 +607,7 @@ static void bg_job_invoke(void const *args)
 #define LINESIZE 100
 static char line[LINESIZE] ;
 
-#if defined(WOLFSSL_CMSIS_RTOS)
+#if defined(CI_CMSIS_RTOS)
     osThreadDef (command_invoke, osPriorityAboveNormal , 1, COMMAND_STACK_SIZE) ;
     osThreadDef (bg_job_invoke, osPriorityNormal , 1 , BG_JOB_STACK_SIZE) ;
 #endif
@@ -616,7 +616,7 @@ void shell_main(void *arg) {
     int i ;
     func_args args ;
     int bf_flg ;
-#if defined(WOLFSSL_CMSIS_RTOS)
+#if defined(CI_CMSIS_RTOS)
     osThreadId cmd ;
 #endif
     i = BackGround ;
@@ -634,14 +634,14 @@ void shell_main(void *arg) {
             if(strcmp(commandTable[i].command, args.argv[0]) == 0) {
             args.argv[0] = (char *) commandTable[i].func ;
                 if(bf_flg == FOREGROUND) {
-                    #if defined(HAVE_KEIL_RTX) && !defined(WOLFSSL_CMSIS_RTOS)
-                        wc_UnLockMutex((wolfSSL_Mutex *)&command_mutex) ;
+                    #if defined(HAVE_KEIL_RTX) && !defined(CI_CMSIS_RTOS)
+                        wc_UnLockMutex((cI_Mutex *)&command_mutex) ;
                         os_tsk_create_user_ex( (void(*)(void *))&command_invoke, 7,
                                  command_stack, COMMAND_STACK_SIZE, &args) ;
                         os_tsk_pass ();
                     #else
-                        #if defined(WOLFSSL_CMSIS_RTOS)
-                            wc_UnLockMutex((wolfSSL_Mutex *)&command_mutex) ;
+                        #if defined(CI_CMSIS_RTOS)
+                            wc_UnLockMutex((cI_Mutex *)&command_mutex) ;
                             cmd = osThreadCreate (osThread (command_invoke) , &args);
                             if(cmd == NULL) {
                                 printf("Cannon create command thread\n") ;
@@ -652,7 +652,7 @@ void shell_main(void *arg) {
                         #endif
                     #endif
                     #ifdef  HAVE_KEIL_RTX
-                    wc_LockMutex((wolfSSL_Mutex *)&command_mutex) ;
+                    wc_LockMutex((cI_Mutex *)&command_mutex) ;
                     #endif
                 } else {
                     #if (!defined(NO_SIMPLE_SERVER) && \
@@ -663,7 +663,7 @@ void shell_main(void *arg) {
                     } else {
                         printf("\"%s\" is running with the background mode.\n",
                                                      commandTable[i].command) ;
-                        #if  defined(HAVE_KEIL_RTX) && !defined(WOLFSSL_CMSIS_RTOS)
+                        #if  defined(HAVE_KEIL_RTX) && !defined(CI_CMSIS_RTOS)
                              os_tsk_create_user_ex( (void(*)(void *))&bg_job_invoke,
                                    6, bg_job_stack, BG_JOB_STACK_SIZE, &args) ;
                         #else

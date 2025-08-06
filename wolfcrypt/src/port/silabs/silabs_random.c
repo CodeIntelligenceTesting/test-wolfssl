@@ -1,15 +1,15 @@
 /* silabs_random.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -25,14 +25,14 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_SILABS_SE_ACCEL)
+#if defined(CI_SILABS_SE_ACCEL)
 
 #include <sl_se_manager.h>
 #include <sl_se_manager_entropy.h>
 
-#include <wolfssl/wolfcrypt/port/silabs/silabs_random.h>
+#include <ci/wolfcrypt/port/silabs/silabs_random.h>
 
 int silabs_GenerateRand(byte* output, word32 sz)
 {
@@ -45,4 +45,4 @@ int silabs_GenerateRand(byte* output, word32 sz)
     return (status != SL_STATUS_OK);
 }
 
-#endif /* WOLFSSL_SILABS_SE_ACCEL */
+#endif /* CI_SILABS_SE_ACCEL */

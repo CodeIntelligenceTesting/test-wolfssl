@@ -45,9 +45,9 @@
       <ParentItem>50fc1b96-47f0-4f15-8600-cc418d9c8c0e</ParentItem>
     </Instance>
     <Instance Guid="51e5ea6a-93e6-443f-b567-c41822d6135e">
-      <Name>wolfssl_dummy.c</Name>
+      <Name>ci_dummy.c</Name>
       <Type>File</Type>
-      <RelativePath>..\common\wolfssl_dummy.c</RelativePath>
+      <RelativePath>..\common\ci_dummy.c</RelativePath>
       <TreeImageGuid>941832c1-fc3b-4e1b-94e8-01ea17128b42</TreeImageGuid>
       <ParentItem>50fc1b96-47f0-4f15-8600-cc418d9c8c0e</ParentItem>
     </Instance>
@@ -309,12 +309,12 @@
       <COptionShowExpansions-DefaultValue>False</COptionShowExpansions-DefaultValue>
       <COptionCommandLine-DefaultValue>-isa=rxv2
 -fpu
--include=..\..\..\..\..\wolfssl\openssl
+-include=..\..\..\..\..\ci\openssl
 -include=..\..\..\..\..
 -include=.
 -include=..\common
 -include=..\..\..\..\..\..\ap_rx71m_0a_sample_cs\Sample\ap_rx71m_0a_ether_sample_cs\src\r_t4_rx\lib
--define=WOLFSSL_USER_SETTINGS
+-define=CI_USER_SETTINGS
 -output=obj
 -obj_path=%BuildModeName%
 -debug
@@ -404,7 +404,7 @@
       <COptionXcref-0>False</COptionXcref-0>
       <COptionControlFlowIntegrity-0>None</COptionControlFlowIntegrity-0>
       <COptionDebug-0>True</COptionDebug-0>
-      <COptionInclude-0>..\..\..\..\..\wolfssl\openssl
+      <COptionInclude-0>..\..\..\..\..\ci\openssl
 ..\..\..\..\..
 .
 ..\common
@@ -428,19 +428,19 @@
       <COptionShowExpansions-0>False</COptionShowExpansions-0>
       <COptionCommandLine-0>-isa=rxv2
 -fpu
--include=..\..\..\..\..\wolfssl\openssl
+-include=..\..\..\..\..\ci\openssl
 -include=..\..\..\..\..
 -include=.
 -include=..\common
 -include=..\..\..\..\..\..\ap_rx71m_0a_sample_cs\Sample\ap_rx71m_0a_ether_sample_cs\src\r_t4_rx\lib
--define=WOLFSSL_USER_SETTINGS
+-define=CI_USER_SETTINGS
 -output=obj
 -obj_path=%BuildModeName%
 -debug
 -nologo
 -exec_time
 </COptionCommandLine-0>
-      <COptionDefine-0>WOLFSSL_USER_SETTINGS
+      <COptionDefine-0>CI_USER_SETTINGS
 </COptionDefine-0>
       <COptionInline-0>Auto</COptionInline-0>
       <COptionMisra2004RuleNumberRequiredAdd-0 />
@@ -1226,7 +1226,7 @@
   </Class>
   <Class Guid="90536345-15c8-40cb-957c-e59974e4bf78">
     <Instance Guid="90536345-15c8-40cb-957c-e59974e4bf78">
-      <GenerateFileFolder>E:\Support\AlphaProject\RX71M\wolfssl\IDE\Renesas\cs+\Projects\demo</GenerateFileFolder>
+      <GenerateFileFolder>E:\Support\AlphaProject\RX71M\ci\IDE\Renesas\cs+\Projects\demo</GenerateFileFolder>
       <SmcExePath>E:\ProgramFiles\Renesas\SmartConfigurator\RX\eclipse\SmartConfigurator.exe</SmcExePath>
       <CodeGeneratorFilesGuid>ab969cad-a48e-4926-b0d6-6ea8ba0de305</CodeGeneratorFilesGuid>
       <SCFGFile>demo.scfg</SCFGFile>

@@ -1,15 +1,15 @@
 /* sha256.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -42,29 +42,29 @@ on the specific device platform.
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/types.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/types.h>
 
 /*
  * SHA256 Build Options:
  * USE_SLOW_SHA256:            Reduces code size by not partially unrolling
                                 (~2KB smaller and ~25% slower) (default OFF)
- * WOLFSSL_SHA256_BY_SPEC:     Uses the Ch/Maj based on SHA256 specification
+ * CI_SHA256_BY_SPEC:     Uses the Ch/Maj based on SHA256 specification
                                 (default ON)
- * WOLFSSL_SHA256_ALT_CH_MAJ:  Alternate Ch/Maj that is easier for compilers to
+ * CI_SHA256_ALT_CH_MAJ:  Alternate Ch/Maj that is easier for compilers to
                                 optimize and recognize as SHA256 (default OFF)
  * SHA256_MANY_REGISTERS:      A SHA256 version that keeps all data in registers
                                 and partial unrolled (default OFF)
  */
 
 /* Default SHA256 to use Ch/Maj based on specification */
-#if !defined(WOLFSSL_SHA256_BY_SPEC) && !defined(WOLFSSL_SHA256_ALT_CH_MAJ)
-    #define WOLFSSL_SHA256_BY_SPEC
+#if !defined(CI_SHA256_BY_SPEC) && !defined(CI_SHA256_ALT_CH_MAJ)
+    #define CI_SHA256_BY_SPEC
 #endif
 
 
-#if !defined(NO_SHA256) && !(defined(WOLFSSL_ARMASM) || \
-    defined(WOLFSSL_ARMASM_NO_NEON)) && !defined(WOLFSSL_RISCV_ASM)
+#if !defined(NO_SHA256) && !(defined(CI_ARMASM) || \
+    defined(CI_ARMASM_NO_NEON)) && !defined(CI_RISCV_ASM)
 
 #if defined(HAVE_FIPS) && defined(HAVE_FIPS_VERSION) && (HAVE_FIPS_VERSION >= 2)
     /* set NO_WRAPPERS before headers, use direct internal f()s not wrappers */
@@ -76,69 +76,69 @@ on the specific device platform.
     #endif
 #endif
 
-#include <wolfssl/wolfcrypt/sha256.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/cpuid.h>
-#include <wolfssl/wolfcrypt/hash.h>
+#include <ci/wolfcrypt/sha256.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/cpuid.h>
+#include <ci/wolfcrypt/hash.h>
 
 #ifdef WOLF_CRYPTO_CB
-    #include <wolfssl/wolfcrypt/cryptocb.h>
+    #include <ci/wolfcrypt/cryptocb.h>
 #endif
 
-#ifdef WOLFSSL_IMXRT1170_CAAM
-    #include <wolfssl/wolfcrypt/port/caam/wolfcaam_fsl_nxp.h>
+#ifdef CI_IMXRT1170_CAAM
+    #include <ci/wolfcrypt/port/caam/wolfcaam_fsl_nxp.h>
 #endif
 
 
 /* determine if we are using Espressif SHA hardware acceleration */
-#undef WOLFSSL_USE_ESP32_CRYPT_HASH_HW
-#if defined(WOLFSSL_ESP32_CRYPT) && \
-    !defined(NO_WOLFSSL_ESP32_CRYPT_HASH)
+#undef CI_USE_ESP32_CRYPT_HASH_HW
+#if defined(CI_ESP32_CRYPT) && \
+    !defined(NO_CI_ESP32_CRYPT_HASH)
     /* define a single keyword for simplicity & readability
      *
      * by default the HW acceleration is on for ESP32-WROOM32
      * but individual components can be turned off.
      */
-    #define WOLFSSL_USE_ESP32_CRYPT_HASH_HW
+    #define CI_USE_ESP32_CRYPT_HASH_HW
 #else
-    #undef WOLFSSL_USE_ESP32_CRYPT_HASH_HW
+    #undef CI_USE_ESP32_CRYPT_HASH_HW
 #endif
 
-#ifdef WOLFSSL_ESPIDF
-    /* Define the ESP_LOGx(TAG,  WOLFSSL_ESPIDF_BLANKLINE_MESSAGE value for output messages here.
+#ifdef CI_ESPIDF
+    /* Define the ESP_LOGx(TAG,  CI_ESPIDF_BLANKLINE_MESSAGE value for output messages here.
     **
     ** Beware of possible conflict in test.c (that one now named TEST_TAG)
     */
-    #if defined(WOLFSSL_USE_ESP32_CRYPT_HASH_HW) && \
-       !defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA256)
+    #if defined(CI_USE_ESP32_CRYPT_HASH_HW) && \
+       !defined(NO_CI_ESP32_CRYPT_HASH_SHA256)
         static const char* TAG = "wc_sha256";
     #endif
 #endif
 
-#if defined(WOLFSSL_TI_HASH)
+#if defined(CI_TI_HASH)
     /* #include <wolfcrypt/src/port/ti/ti-hash.c> included by wc_port.c */
-#elif defined(WOLFSSL_CRYPTOCELL)
+#elif defined(CI_CRYPTOCELL)
     /* wc_port.c includes wolfcrypt/src/port/arm/cryptoCellHash.c */
 
-#elif defined(WOLFSSL_PSOC6_CRYPTO)
+#elif defined(CI_PSOC6_CRYPTO)
 
 
 #else
 
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/logging.h>
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
-#ifdef WOLFSSL_DEVCRYPTO_HASH
-    #include <wolfssl/wolfcrypt/port/devcrypto/wc_devcrypto.h>
+#ifdef CI_DEVCRYPTO_HASH
+    #include <ci/wolfcrypt/port/devcrypto/wc_devcrypto.h>
 #endif
-#if defined(WOLFSSL_SE050) && defined(WOLFSSL_SE050_HASH)
-    #include <wolfssl/wolfcrypt/port/nxp/se050_port.h>
+#if defined(CI_SE050) && defined(CI_SE050_HASH)
+    #include <ci/wolfcrypt/port/nxp/se050_port.h>
 #endif
 
 #if FIPS_VERSION3_GE(6,0,0)
@@ -150,7 +150,7 @@ on the specific device platform.
     }
 #endif
 
-#if defined(WOLFSSL_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP)
+#if defined(CI_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP)
     #if defined(__GNUC__) && ((__GNUC__ < 4) || \
                               (__GNUC__ == 4 && __GNUC_MINOR__ <= 8))
         #undef  NO_AVX2_SUPPORT
@@ -170,7 +170,7 @@ on the specific device platform.
 #else
     #undef HAVE_INTEL_AVX1
     #undef HAVE_INTEL_AVX2
-#endif /* WOLFSSL_X86_64_BUILD && USE_INTEL_SPEEDUP */
+#endif /* CI_X86_64_BUILD && USE_INTEL_SPEEDUP */
 
 #if defined(HAVE_INTEL_AVX2)
     #define HAVE_INTEL_RORX
@@ -182,9 +182,9 @@ on the specific device platform.
           defined(CONFIG_IDF_TARGET_ESP32C3) || \
           defined(CONFIG_IDF_TARGET_ESP32C6)    \
         ) && \
-        defined(WOLFSSL_ESP32_CRYPT) &&         \
-        !defined(NO_WOLFSSL_ESP32_CRYPT_HASH) && \
-        !defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA256)
+        defined(CI_ESP32_CRYPT) &&         \
+        !defined(NO_CI_ESP32_CRYPT_HASH) && \
+        !defined(NO_CI_ESP32_CRYPT_HASH_SHA256)
         /* For Espressif RISC-V Targets, we *may* need to reverse bytes
          * depending on if HW is active or not. */
         #define SHA256_REV_BYTES(ctx) \
@@ -201,7 +201,7 @@ on the specific device platform.
     #endif
 #endif
 #if defined(LITTLE_ENDIAN_ORDER) && \
-        defined(WOLFSSL_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
+        defined(CI_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
         (defined(HAVE_INTEL_AVX1) || defined(HAVE_INTEL_AVX2))
     #ifdef WC_C_DYNAMIC_FALLBACK
         #define SHA256_UPDATE_REV_BYTES(ctx) (sha256->sha_method == SHA256_C)
@@ -216,23 +216,23 @@ on the specific device platform.
 #endif
 
 
-#if !defined(WOLFSSL_PIC32MZ_HASH) && !defined(STM32_HASH_SHA2) && \
-    (!defined(WOLFSSL_IMX6_CAAM) || defined(NO_IMX6_CAAM_HASH) || \
-     defined(WOLFSSL_QNX_CAAM)) && \
-    !defined(WOLFSSL_AFALG_HASH) && !defined(WOLFSSL_DEVCRYPTO_HASH) && \
-    (!defined(WOLFSSL_ESP32_CRYPT) || defined(NO_WOLFSSL_ESP32_CRYPT_HASH)) && \
-    ((!defined(WOLFSSL_RENESAS_TSIP_TLS) && \
-      !defined(WOLFSSL_RENESAS_TSIP_CRYPTONLY)) || \
-     defined(NO_WOLFSSL_RENESAS_TSIP_CRYPT_HASH)) && \
-    !defined(WOLFSSL_PSOC6_CRYPTO) && !defined(WOLFSSL_IMXRT_DCP) && !defined(WOLFSSL_SILABS_SE_ACCEL) && \
-    !defined(WOLFSSL_KCAPI_HASH) && !defined(WOLFSSL_SE050_HASH) && \
-    ((!defined(WOLFSSL_RENESAS_SCEPROTECT) && \
-      !defined(WOLFSSL_RENESAS_RSIP)) \
-      || defined(NO_WOLFSSL_RENESAS_FSPSM_HASH)) && \
-    (!defined(WOLFSSL_HAVE_PSA) || defined(WOLFSSL_PSA_NO_HASH)) && \
-    !defined(WOLFSSL_RENESAS_RX64_HASH)
+#if !defined(CI_PIC32MZ_HASH) && !defined(STM32_HASH_SHA2) && \
+    (!defined(CI_IMX6_CAAM) || defined(NO_IMX6_CAAM_HASH) || \
+     defined(CI_QNX_CAAM)) && \
+    !defined(CI_AFALG_HASH) && !defined(CI_DEVCRYPTO_HASH) && \
+    (!defined(CI_ESP32_CRYPT) || defined(NO_CI_ESP32_CRYPT_HASH)) && \
+    ((!defined(CI_RENESAS_TSIP_TLS) && \
+      !defined(CI_RENESAS_TSIP_CRYPTONLY)) || \
+     defined(NO_CI_RENESAS_TSIP_CRYPT_HASH)) && \
+    !defined(CI_PSOC6_CRYPTO) && !defined(CI_IMXRT_DCP) && !defined(CI_SILABS_SE_ACCEL) && \
+    !defined(CI_KCAPI_HASH) && !defined(CI_SE050_HASH) && \
+    ((!defined(CI_RENESAS_SCEPROTECT) && \
+      !defined(CI_RENESAS_RSIP)) \
+      || defined(NO_CI_RENESAS_FSPSM_HASH)) && \
+    (!defined(CI_HAVE_PSA) || defined(CI_PSA_NO_HASH)) && \
+    !defined(CI_RENESAS_RX64_HASH)
 
-#if defined(WOLFSSL_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
+#if defined(CI_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
     (defined(HAVE_INTEL_AVX1) || defined(HAVE_INTEL_AVX2))
 #ifdef WC_C_DYNAMIC_FALLBACK
     #define SHA256_SETTRANSFORM_ARGS int *sha_method
@@ -257,16 +257,16 @@ static int InitSha256(wc_Sha256* sha256)
     sha256->buffLen = 0;
     sha256->loLen   = 0;
     sha256->hiLen   = 0;
-#ifdef WOLFSSL_HASH_FLAGS
+#ifdef CI_HASH_FLAGS
     sha256->flags = 0;
 #endif
-#ifdef WOLFSSL_HASH_KEEP
+#ifdef CI_HASH_KEEP
     sha256->msg  = NULL;
     sha256->len  = 0;
     sha256->used = 0;
 #endif
 
-#if defined(WOLFSSL_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
+#if defined(CI_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
     (defined(HAVE_INTEL_AVX1) || defined(HAVE_INTEL_AVX2))
     /* choose best Transform function under this runtime environment */
 #ifdef WC_C_DYNAMIC_FALLBACK
@@ -281,7 +281,7 @@ static int InitSha256(wc_Sha256* sha256)
     sha256->devId = wc_CryptoCb_DefaultDevID();
 #endif
 
-#ifdef WOLFSSL_MAXQ10XX_CRYPTO
+#ifdef CI_MAXQ10XX_CRYPTO
     XMEMSET(&sha256->maxq_ctx, 0, sizeof(sha256->maxq_ctx));
 #endif
 
@@ -295,7 +295,7 @@ static int InitSha256(wc_Sha256* sha256)
 
 
 /* Hardware Acceleration */
-#if defined(WOLFSSL_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
+#if defined(CI_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
                           (defined(HAVE_INTEL_AVX1) || defined(HAVE_INTEL_AVX2))
 
     /* in case intel instructions aren't available, plus we need the K[] global */
@@ -570,12 +570,12 @@ static int InitSha256(wc_Sha256* sha256)
 
     static WC_INLINE int inline_XTRANSFORM(wc_Sha256* S, const byte* D) {
         int ret;
-    #ifdef WOLFSSL_LINUXKM
+    #ifdef CI_LINUXKM
         if (Transform_Sha256_is_vectorized)
             SAVE_VECTOR_REGISTERS(return _svr_ret;);
     #endif
         ret = (*Transform_Sha256_p)(S, D);
-    #ifdef WOLFSSL_LINUXKM
+    #ifdef CI_LINUXKM
         if (Transform_Sha256_is_vectorized)
             RESTORE_VECTOR_REGISTERS();
     #endif
@@ -585,12 +585,12 @@ static int InitSha256(wc_Sha256* sha256)
 
     static WC_INLINE int inline_XTRANSFORM_LEN(wc_Sha256* S, const byte* D, word32 L) {
         int ret;
-    #ifdef WOLFSSL_LINUXKM
+    #ifdef CI_LINUXKM
         if (Transform_Sha256_is_vectorized)
             SAVE_VECTOR_REGISTERS(return _svr_ret;);
     #endif
         ret = (*Transform_Sha256_Len_p)(S, D, L);
-    #ifdef WOLFSSL_LINUXKM
+    #ifdef CI_LINUXKM
         if (Transform_Sha256_is_vectorized)
             RESTORE_VECTOR_REGISTERS();
     #endif
@@ -669,7 +669,7 @@ static int InitSha256(wc_Sha256* sha256)
 
 #endif /* !WC_NO_INTERNAL_FUNCTION_POINTERS */
 
-#if !defined(WOLFSSL_KCAPI_HASH)
+#if !defined(CI_KCAPI_HASH)
     int wc_InitSha256_ex(wc_Sha256* sha256, void* heap, int devId)
     {
         int ret = 0;
@@ -681,7 +681,7 @@ static int InitSha256(wc_Sha256* sha256)
         sha256->devId = devId;
         sha256->devCtx = NULL;
     #endif
-    #ifdef WOLFSSL_SMALL_STACK_CACHE
+    #ifdef CI_SMALL_STACK_CACHE
         sha256->W = NULL;
     #endif
 
@@ -689,16 +689,16 @@ static int InitSha256(wc_Sha256* sha256)
         if (ret != 0)
             return ret;
 
-    #if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA256)
+    #if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA256)
         ret = wolfAsync_DevCtxInit(&sha256->asyncDev,
-                            WOLFSSL_ASYNC_MARKER_SHA256, sha256->heap, devId);
+                            CI_ASYNC_MARKER_SHA256, sha256->heap, devId);
     #else
         (void)devId;
-    #endif /* WOLFSSL_ASYNC_CRYPT */
+    #endif /* CI_ASYNC_CRYPT */
 
         return ret;
     }
-#endif /* !WOLFSSL_KCAPI_HASH */
+#endif /* !CI_KCAPI_HASH */
 
 #elif defined(FREESCALE_LTC_SHA)
     int wc_InitSha256_ex(wc_Sha256* sha256, void* heap, int devId)
@@ -734,7 +734,7 @@ static int InitSha256(wc_Sha256* sha256)
         (void)heap;
         (void)devId;
 
-        ret = wolfSSL_CryptHwMutexLock();
+        ret = cI_CryptHwMutexLock();
         if (ret != 0) {
             return ret;
         }
@@ -744,12 +744,12 @@ static int InitSha256(wc_Sha256* sha256)
     #else
         MMCAU_SHA256_InitializeOutput((uint32_t*)sha256->digest);
     #endif
-        wolfSSL_CryptHwMutexUnLock();
+        cI_CryptHwMutexUnLock();
 
         sha256->buffLen = 0;
         sha256->loLen   = 0;
         sha256->hiLen   = 0;
-    #ifdef WOLFSSL_SMALL_STACK_CACHE
+    #ifdef CI_SMALL_STACK_CACHE
         sha256->W = NULL;
     #endif
 
@@ -758,14 +758,14 @@ static int InitSha256(wc_Sha256* sha256)
 
     static int Transform_Sha256(wc_Sha256* sha256, const byte* data)
     {
-        int ret = wolfSSL_CryptHwMutexLock();
+        int ret = cI_CryptHwMutexLock();
         if (ret == 0) {
     #ifdef FREESCALE_MMCAU_CLASSIC_SHA
             cau_sha256_hash_n((byte*)data, 1, sha256->digest);
     #else
             MMCAU_SHA256_HashN((byte*)data, 1, (uint32_t*)sha256->digest);
     #endif
-            wolfSSL_CryptHwMutexUnLock();
+            cI_CryptHwMutexUnLock();
         }
         return ret;
     }
@@ -773,7 +773,7 @@ static int InitSha256(wc_Sha256* sha256)
     static int Transform_Sha256_Len(wc_Sha256* sha256, const byte* data,
         word32 len)
     {
-        int ret = wolfSSL_CryptHwMutexLock();
+        int ret = cI_CryptHwMutexLock();
         if (ret == 0) {
         #if defined(WC_HASH_DATA_ALIGNMENT) && WC_HASH_DATA_ALIGNMENT > 0
             if ((wc_ptr_t)data % WC_HASH_DATA_ALIGNMENT) {
@@ -802,13 +802,13 @@ static int InitSha256(wc_Sha256* sha256)
                 (uint32_t*)sha256->digest);
     #endif
             }
-            wolfSSL_CryptHwMutexUnLock();
+            cI_CryptHwMutexUnLock();
         }
         return ret;
     }
 
-#elif defined(WOLFSSL_PIC32MZ_HASH)
-    #include <wolfssl/wolfcrypt/port/pic32/pic32mz-crypt.h>
+#elif defined(CI_PIC32MZ_HASH)
+    #include <ci/wolfcrypt/port/pic32/pic32mz-crypt.h>
 
 #elif defined(STM32_HASH_SHA2)
 
@@ -842,11 +842,11 @@ static int InitSha256(wc_Sha256* sha256)
             return BAD_FUNC_ARG;
         }
 
-        ret = wolfSSL_CryptHwMutexLock();
+        ret = cI_CryptHwMutexLock();
         if (ret == 0) {
             ret = wc_Stm32_Hash_Update(&sha256->stmCtx,
                 HASH_AlgoSelection_SHA256, data, len, WC_SHA256_BLOCK_SIZE);
-            wolfSSL_CryptHwMutexUnLock();
+            cI_CryptHwMutexUnLock();
         }
         return ret;
     }
@@ -859,11 +859,11 @@ static int InitSha256(wc_Sha256* sha256)
             return BAD_FUNC_ARG;
         }
 
-        ret = wolfSSL_CryptHwMutexLock();
+        ret = cI_CryptHwMutexLock();
         if (ret == 0) {
             ret = wc_Stm32_Hash_Final(&sha256->stmCtx,
                 HASH_AlgoSelection_SHA256, hash, WC_SHA256_DIGEST_SIZE);
-            wolfSSL_CryptHwMutexUnLock();
+            cI_CryptHwMutexUnLock();
         }
 
         (void)wc_InitSha256(sha256); /* reset state */
@@ -871,11 +871,11 @@ static int InitSha256(wc_Sha256* sha256)
         return ret;
     }
 
-#elif defined(WOLFSSL_IMX6_CAAM) && !defined(NO_IMX6_CAAM_HASH) && \
-    !defined(WOLFSSL_QNX_CAAM)
+#elif defined(CI_IMX6_CAAM) && !defined(NO_IMX6_CAAM_HASH) && \
+    !defined(CI_QNX_CAAM)
     /* functions defined in wolfcrypt/src/port/caam/caam_sha256.c */
 
-#elif defined(WOLFSSL_SE050) && defined(WOLFSSL_SE050_HASH)
+#elif defined(CI_SE050) && defined(CI_SE050_HASH)
 
     int wc_InitSha256_ex(wc_Sha256* sha256, void* heap, int devId)
     {
@@ -918,24 +918,24 @@ static int InitSha256(wc_Sha256* sha256)
         return ret;
     }
 
-#elif defined(WOLFSSL_AFALG_HASH)
+#elif defined(CI_AFALG_HASH)
     /* implemented in wolfcrypt/src/port/af_alg/afalg_hash.c */
 
-#elif defined(WOLFSSL_DEVCRYPTO_HASH)
+#elif defined(CI_DEVCRYPTO_HASH)
     /* implemented in wolfcrypt/src/port/devcrypto/devcrypt_hash.c */
 
-#elif defined(WOLFSSL_SCE) && !defined(WOLFSSL_SCE_NO_HASH)
+#elif defined(CI_SCE) && !defined(CI_SCE_NO_HASH)
     #include "hal_data.h"
 
-    #ifndef WOLFSSL_SCE_SHA256_HANDLE
-        #define WOLFSSL_SCE_SHA256_HANDLE g_sce_hash_0
+    #ifndef CI_SCE_SHA256_HANDLE
+        #define CI_SCE_SHA256_HANDLE g_sce_hash_0
     #endif
 
     #define WC_SHA256_DIGEST_WORD_SIZE 16
     #define XTRANSFORM(S, D) wc_Sha256SCE_XTRANSFORM((S), (D))
     static int wc_Sha256SCE_XTRANSFORM(wc_Sha256* sha256, const byte* data)
     {
-        if (WOLFSSL_SCE_GSCE_HANDLE.p_cfg->endian_flag ==
+        if (CI_SCE_GSCE_HANDLE.p_cfg->endian_flag ==
                 CRYPTO_WORD_ENDIAN_LITTLE)
         {
             ByteReverseWords((word32*)data, (word32*)data,
@@ -944,14 +944,14 @@ static int InitSha256(wc_Sha256* sha256)
                     WC_SHA256_DIGEST_SIZE);
         }
 
-        if (WOLFSSL_SCE_SHA256_HANDLE.p_api->hashUpdate(
-                    WOLFSSL_SCE_SHA256_HANDLE.p_ctrl, (word32*)data,
+        if (CI_SCE_SHA256_HANDLE.p_api->hashUpdate(
+                    CI_SCE_SHA256_HANDLE.p_ctrl, (word32*)data,
                     WC_SHA256_DIGEST_WORD_SIZE, sha256->digest) != SSP_SUCCESS){
-            WOLFSSL_MSG("Unexpected hardware return value");
+            CI_MSG("Unexpected hardware return value");
             return WC_HW_E;
         }
 
-        if (WOLFSSL_SCE_GSCE_HANDLE.p_cfg->endian_flag ==
+        if (CI_SCE_GSCE_HANDLE.p_cfg->endian_flag ==
                 CRYPTO_WORD_ENDIAN_LITTLE)
         {
             ByteReverseWords((word32*)data, (word32*)data,
@@ -981,7 +981,7 @@ static int InitSha256(wc_Sha256* sha256)
         return ret;
     }
 
-#elif defined(WOLFSSL_USE_ESP32_CRYPT_HASH_HW)
+#elif defined(CI_USE_ESP32_CRYPT_HASH_HW)
 
     /* HW may fail since there's only one, so we still need SW */
     #define NEED_SOFT_SHA256
@@ -1010,7 +1010,7 @@ static int InitSha256(wc_Sha256* sha256)
         sha256->loLen   = 0;
         sha256->hiLen   = 0;
 
-#ifndef NO_WOLFSSL_ESP32_CRYPT_HASH_SHA256
+#ifndef NO_CI_ESP32_CRYPT_HASH_SHA256
         ret = esp_sha_init((WC_ESP32SHA*)&(sha256->ctx), WC_HASH_TYPE_SHA256);
 #endif
         return ret;
@@ -1028,8 +1028,8 @@ static int InitSha256(wc_Sha256* sha256)
             return BAD_FUNC_ARG;
         }
 
-    #if defined(WOLFSSL_USE_ESP32_CRYPT_HASH_HW) && \
-       !defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA256)
+    #if defined(CI_USE_ESP32_CRYPT_HASH_HW) && \
+       !defined(NO_CI_ESP32_CRYPT_HASH_SHA256)
         /* We know this is a fresh, uninitialized item, so set to INIT */
         if (sha256->ctx.mode != ESP32_SHA_INIT) {
             ESP_LOGV(TAG, "Set ctx mode from prior value: "
@@ -1041,35 +1041,35 @@ static int InitSha256(wc_Sha256* sha256)
         return InitSha256(sha256);
     }
 
-#elif (defined(WOLFSSL_RENESAS_TSIP_TLS) || \
-       defined(WOLFSSL_RENESAS_TSIP_CRYPTONLY)) && \
-    !defined(NO_WOLFSSL_RENESAS_TSIP_CRYPT_HASH)
+#elif (defined(CI_RENESAS_TSIP_TLS) || \
+       defined(CI_RENESAS_TSIP_CRYPTONLY)) && \
+    !defined(NO_CI_RENESAS_TSIP_CRYPT_HASH)
 
     /* implemented in wolfcrypt/src/port/Renesas/renesas_tsip_sha.c */
 
-#elif (defined(WOLFSSL_RENESAS_SCEPROTECT) || defined(WOLFSSL_RENESAS_RSIP)) \
-     && !defined(NO_WOLFSSL_RENESAS_FSPSM_HASH)
+#elif (defined(CI_RENESAS_SCEPROTECT) || defined(CI_RENESAS_RSIP)) \
+     && !defined(NO_CI_RENESAS_FSPSM_HASH)
 
     /* implemented in wolfcrypt/src/port/Renesas/renesas_fspsm_sha.c */
 
-#elif defined(WOLFSSL_PSOC6_CRYPTO)
+#elif defined(CI_PSOC6_CRYPTO)
 
     /* implemented in wolfcrypt/src/port/cypress/psoc6_crypto.c */
 
-#elif defined(WOLFSSL_IMXRT_DCP)
-    #include <wolfssl/wolfcrypt/port/nxp/dcp_port.h>
+#elif defined(CI_IMXRT_DCP)
+    #include <ci/wolfcrypt/port/nxp/dcp_port.h>
     /* implemented in wolfcrypt/src/port/nxp/dcp_port.c */
 
-#elif defined(WOLFSSL_SILABS_SE_ACCEL)
+#elif defined(CI_SILABS_SE_ACCEL)
     /* implemented in wolfcrypt/src/port/silabs/silabs_hash.c */
 
-#elif defined(WOLFSSL_KCAPI_HASH)
+#elif defined(CI_KCAPI_HASH)
     /* implemented in wolfcrypt/src/port/kcapi/kcapi_hash.c */
 
-#elif defined(WOLFSSL_HAVE_PSA) && !defined(WOLFSSL_PSA_NO_HASH)
+#elif defined(CI_HAVE_PSA) && !defined(CI_PSA_NO_HASH)
     /* implemented in wolfcrypt/src/port/psa/psa_hash.c */
 
-#elif defined(WOLFSSL_RENESAS_RX64_HASH)
+#elif defined(CI_RENESAS_RX64_HASH)
 
     /* implemented in wolfcrypt/src/port/Renesas/renesas_rx64_hw_sha.c */
 
@@ -1090,17 +1090,17 @@ static int InitSha256(wc_Sha256* sha256)
         sha256->devId = devId;
         sha256->devCtx = NULL;
     #endif
-    #ifdef WOLFSSL_SMALL_STACK_CACHE
+    #ifdef CI_SMALL_STACK_CACHE
         sha256->W = NULL;
     #endif
 
-    #if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA256)
+    #if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA256)
         ret = wolfAsync_DevCtxInit(&sha256->asyncDev,
-                            WOLFSSL_ASYNC_MARKER_SHA256, sha256->heap, devId);
+                            CI_ASYNC_MARKER_SHA256, sha256->heap, devId);
     #else
         (void)devId;
-    #endif /* WOLFSSL_ASYNC_CRYPT */
-    #ifdef WOLFSSL_IMXRT1170_CAAM
+    #endif /* CI_ASYNC_CRYPT */
+    #ifdef CI_IMXRT1170_CAAM
          ret = wc_CAAM_HashInit(&sha256->hndl, &sha256->ctx, WC_HASH_TYPE_SHA256);
     #endif
 
@@ -1128,7 +1128,7 @@ static int InitSha256(wc_Sha256* sha256)
 
 /* Both versions of Ch and Maj are logically the same, but with the second set
     the compilers can recognize them better for optimization */
-#ifdef WOLFSSL_SHA256_BY_SPEC
+#ifdef CI_SHA256_BY_SPEC
     /* SHA256 math based on specification */
     #define Ch(x,y,z)       ((z) ^ ((x) & ((y) ^ (z))))
     #define Maj(x,y,z)      ((((x) | (y)) & (z)) | ((x) & (y)))
@@ -1170,7 +1170,7 @@ static int InitSha256(wc_Sha256* sha256)
         word32 S[8], t0, t1;
         int i;
 
-    #ifdef WOLFSSL_SMALL_STACK_CACHE
+    #ifdef CI_SMALL_STACK_CACHE
         word32* W = sha256->W;
         if (W == NULL) {
             W = (word32*)XMALLOC(sizeof(word32) * WC_SHA256_BLOCK_SIZE, NULL,
@@ -1179,7 +1179,7 @@ static int InitSha256(wc_Sha256* sha256)
                 return MEMORY_E;
             sha256->W = W;
         }
-    #elif defined(WOLFSSL_SMALL_STACK)
+    #elif defined(CI_SMALL_STACK)
         word32* W;
         W = (word32*)XMALLOC(sizeof(word32) * WC_SHA256_BLOCK_SIZE, NULL,
                                                        DYNAMIC_TYPE_TMP_BUFFER);
@@ -1220,7 +1220,7 @@ static int InitSha256(wc_Sha256* sha256)
             sha256->digest[i] += S[i];
         }
 
-    #if defined(WOLFSSL_SMALL_STACK) && !defined(WOLFSSL_SMALL_STACK_CACHE)
+    #if defined(CI_SMALL_STACK) && !defined(CI_SMALL_STACK_CACHE)
         ForceZero(W, sizeof(word32) * WC_SHA256_BLOCK_SIZE);
         XFREE(W, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     #endif
@@ -1331,8 +1331,8 @@ static int InitSha256(wc_Sha256* sha256)
             len             -= blocksLen;
 
             if (sha256->buffLen == WC_SHA256_BLOCK_SIZE) {
-            #if defined(WOLFSSL_USE_ESP32_CRYPT_HASH_HW) && \
-               !defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA256)
+            #if defined(CI_USE_ESP32_CRYPT_HASH_HW) && \
+               !defined(NO_CI_ESP32_CRYPT_HASH_SHA256)
                 if (sha256->ctx.mode == ESP32_SHA_INIT) {
                     ESP_LOGV(TAG, "Sha256Update try hardware");
                     esp_sha_try_hw_lock(&sha256->ctx);
@@ -1344,24 +1344,24 @@ static int InitSha256(wc_Sha256* sha256)
                     WC_SHA256_BLOCK_SIZE);
             }
 
-            #if defined(WOLFSSL_USE_ESP32_CRYPT_HASH_HW) && \
-               !defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA256)
+            #if defined(CI_USE_ESP32_CRYPT_HASH_HW) && \
+               !defined(NO_CI_ESP32_CRYPT_HASH_SHA256)
                 if (sha256->ctx.mode == ESP32_SHA_SW) {
-                    #if defined(WOLFSSL_DEBUG_MUTEX)
+                    #if defined(CI_DEBUG_MUTEX)
                     {
                         ESP_LOGI(TAG, "Sha256Update process software");
                     }
                     #endif
-                    #ifdef WOLFSSL_HW_METRICS
+                    #ifdef CI_HW_METRICS
                     {
                         /* Track of # SW during transforms during active HW */
                         esp_sw_sha256_count_add();
                     }
-                    #endif /* WOLFSSL_HW_METRICS */
+                    #endif /* CI_HW_METRICS */
                     ret = XTRANSFORM(sha256, (const byte*)local);
                 }
                 else {
-                    #if defined(WOLFSSL_DEBUG_MUTEX)
+                    #if defined(CI_DEBUG_MUTEX)
                     {
                         ESP_LOGI(TAG, "Sha256Update process hardware");
                     }
@@ -1381,7 +1381,7 @@ static int InitSha256(wc_Sha256* sha256)
 
         /* process blocks */
     #ifdef XTRANSFORM_LEN
-        #if defined(WOLFSSL_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
+        #if defined(CI_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
                           (defined(HAVE_INTEL_AVX1) || defined(HAVE_INTEL_AVX2))
 
         #ifdef WC_C_DYNAMIC_FALLBACK
@@ -1406,13 +1406,13 @@ static int InitSha256(wc_Sha256* sha256)
                 len  -= blocksLen;
             }
         }
-        #if defined(WOLFSSL_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
+        #if defined(CI_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
                           (defined(HAVE_INTEL_AVX1) || defined(HAVE_INTEL_AVX2))
         else
         #endif
     #endif /* XTRANSFORM_LEN */
     #if !defined(XTRANSFORM_LEN) || \
-        (defined(WOLFSSL_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
+        (defined(CI_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
          (defined(HAVE_INTEL_AVX1) || defined(HAVE_INTEL_AVX2)))
         {
             while (len >= WC_SHA256_BLOCK_SIZE) {
@@ -1421,7 +1421,7 @@ static int InitSha256(wc_Sha256* sha256)
                 /* Intel transform function requires use of sha256->buffer */
                 /* Little Endian requires byte swap, so can't use data directly */
             #if defined(WC_HASH_DATA_ALIGNMENT) && !defined(LITTLE_ENDIAN_ORDER) && \
-                !(defined(WOLFSSL_X86_64_BUILD) && \
+                !(defined(CI_X86_64_BUILD) && \
                          defined(USE_INTEL_SPEEDUP) && \
                          (defined(HAVE_INTEL_AVX1) || defined(HAVE_INTEL_AVX2)))
                 if (((wc_ptr_t)data % WC_HASH_DATA_ALIGNMENT) == 0) {
@@ -1435,8 +1435,8 @@ static int InitSha256(wc_Sha256* sha256)
 
                 data += WC_SHA256_BLOCK_SIZE;
                 len  -= WC_SHA256_BLOCK_SIZE;
-            #if defined(WOLFSSL_USE_ESP32_CRYPT_HASH_HW) && \
-               !defined( NO_WOLFSSL_ESP32_CRYPT_HASH_SHA256)
+            #if defined(CI_USE_ESP32_CRYPT_HASH_HW) && \
+               !defined( NO_CI_ESP32_CRYPT_HASH_SHA256)
                 if (sha256->ctx.mode == ESP32_SHA_INIT){
                     ESP_LOGV(TAG, "Sha256Update try hardware loop");
                     esp_sha_try_hw_lock(&sha256->ctx);
@@ -1447,8 +1447,8 @@ static int InitSha256(wc_Sha256* sha256)
                 ByteReverseWords(local32, local32, WC_SHA256_BLOCK_SIZE);
             }
 
-            #if defined(WOLFSSL_USE_ESP32_CRYPT_HASH_HW) && \
-               !defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA256)
+            #if defined(CI_USE_ESP32_CRYPT_HASH_HW) && \
+               !defined(NO_CI_ESP32_CRYPT_HASH_SHA256)
                 if (sha256->ctx.mode == ESP32_SHA_SW) {
                     ESP_LOGV(TAG, "Sha256Update process software loop");
                     ret = XTRANSFORM(sha256, (const byte*)local32);
@@ -1476,7 +1476,7 @@ static int InitSha256(wc_Sha256* sha256)
         return ret;
     }
 
-#if defined(WOLFSSL_KCAPI_HASH)
+#if defined(CI_KCAPI_HASH)
     /* implemented in wolfcrypt/src/port/kcapi/kcapi_hash.c */
 
 #else
@@ -1504,13 +1504,13 @@ static int InitSha256(wc_Sha256* sha256)
             /* fall-through when unavailable */
         }
     #endif
-    #if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA256)
-        if (sha256->asyncDev.marker == WOLFSSL_ASYNC_MARKER_SHA256) {
+    #if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA256)
+        if (sha256->asyncDev.marker == CI_ASYNC_MARKER_SHA256) {
         #if defined(HAVE_INTEL_QA)
             return IntelQaSymSha256(&sha256->asyncDev, NULL, data, len);
         #endif
         }
-    #endif /* WOLFSSL_ASYNC_CRYPT */
+    #endif /* CI_ASYNC_CRYPT */
 
         return Sha256Update(sha256, data, len);
     }
@@ -1538,8 +1538,8 @@ static int InitSha256(wc_Sha256* sha256)
                     WC_SHA256_BLOCK_SIZE - sha256->buffLen);
             }
 
-        #if defined(WOLFSSL_USE_ESP32_CRYPT_HASH_HW) && \
-           !defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA256)
+        #if defined(CI_USE_ESP32_CRYPT_HASH_HW) && \
+           !defined(NO_CI_ESP32_CRYPT_HASH_SHA256)
             if (sha256->ctx.mode == ESP32_SHA_INIT) {
                 esp_sha_try_hw_lock(&sha256->ctx);
             }
@@ -1550,8 +1550,8 @@ static int InitSha256(wc_Sha256* sha256)
                 WC_SHA256_BLOCK_SIZE);
         }
 
-        #if defined(WOLFSSL_USE_ESP32_CRYPT_HASH_HW) && \
-           !defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA256)
+        #if defined(CI_USE_ESP32_CRYPT_HASH_HW) && \
+           !defined(NO_CI_ESP32_CRYPT_HASH_SHA256)
             if (sha256->ctx.mode == ESP32_SHA_INIT) {
                 esp_sha_try_hw_lock(&sha256->ctx);
             }
@@ -1577,8 +1577,8 @@ static int InitSha256(wc_Sha256* sha256)
                                                          (sha256->hiLen << 3);
         sha256->loLen = sha256->loLen << 3;
 
-    #if defined(WOLFSSL_USE_ESP32_CRYPT_HASH_HW) && \
-       !defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA256)
+    #if defined(CI_USE_ESP32_CRYPT_HASH_HW) && \
+       !defined(NO_CI_ESP32_CRYPT_HASH_SHA256)
         if (sha256->ctx.mode == ESP32_SHA_INIT) {
             esp_sha_try_hw_lock(&sha256->ctx);
         }
@@ -1601,13 +1601,13 @@ static int InitSha256(wc_Sha256* sha256)
           defined(CONFIG_IDF_TARGET_ESP32C3) || \
           defined(CONFIG_IDF_TARGET_ESP32C6)    \
         ) && \
-        defined(WOLFSSL_ESP32_CRYPT) &&         \
-       !defined(NO_WOLFSSL_ESP32_CRYPT_HASH) && \
-       !defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA256)
+        defined(CI_ESP32_CRYPT) &&         \
+       !defined(NO_CI_ESP32_CRYPT_HASH) && \
+       !defined(NO_CI_ESP32_CRYPT_HASH_SHA256)
         /* For Espressif RISC-V Targets, we *may* need to reverse bytes
          * depending on if HW is active or not. */
         if (sha256->ctx.mode == ESP32_SHA_HW) {
-        #if defined(WOLFSSL_SUPER_VERBOSE_DEBUG)
+        #if defined(CI_SUPER_VERBOSE_DEBUG)
             ESP_LOGV(TAG, "Start: Reverse PAD SIZE Endianness.");
         #endif
             ByteReverseWords(
@@ -1615,17 +1615,17 @@ static int InitSha256(wc_Sha256* sha256)
                 &sha256->buffer[WC_SHA256_PAD_SIZE / sizeof(word32)], /* in  */
                 2 * sizeof(word32) /* byte count to reverse */
             );
-        #if defined(WOLFSSL_SUPER_VERBOSE_DEBUG)
+        #if defined(CI_SUPER_VERBOSE_DEBUG)
             ESP_LOGV(TAG, "End: Reverse PAD SIZE Endianness.");
         #endif
         } /* end if (sha256->ctx.mode == ESP32_SHA_HW) */
     #endif
 
     #if defined(FREESCALE_MMCAU_SHA) || \
-        (defined(WOLFSSL_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
+        (defined(CI_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
                          (defined(HAVE_INTEL_AVX1) || defined(HAVE_INTEL_AVX2)))
         /* Kinetis requires only these bytes reversed */
-        #if defined(WOLFSSL_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
+        #if defined(CI_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
                           (defined(HAVE_INTEL_AVX1) || defined(HAVE_INTEL_AVX2))
         #ifdef WC_C_DYNAMIC_FALLBACK
         if (sha256->sha_method != SHA256_C)
@@ -1641,8 +1641,8 @@ static int InitSha256(wc_Sha256* sha256)
         }
     #endif
 
-    #if defined(WOLFSSL_USE_ESP32_CRYPT_HASH_HW) && \
-       !defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA256)
+    #if defined(CI_USE_ESP32_CRYPT_HASH_HW) && \
+       !defined(NO_CI_ESP32_CRYPT_HASH_SHA256)
         if (sha256->ctx.mode == ESP32_SHA_INIT) {
             esp_sha_try_hw_lock(&sha256->ctx);
         }
@@ -1661,7 +1661,7 @@ static int InitSha256(wc_Sha256* sha256)
         return ret;
     }
 
-#if !defined(WOLFSSL_KCAPI_HASH)
+#if !defined(CI_KCAPI_HASH)
 
     int wc_Sha256FinalRaw(wc_Sha256* sha256, byte* hash)
     {
@@ -1706,14 +1706,14 @@ static int InitSha256(wc_Sha256* sha256)
         }
     #endif
 
-    #if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA256)
-        if (sha256->asyncDev.marker == WOLFSSL_ASYNC_MARKER_SHA256) {
+    #if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA256)
+        if (sha256->asyncDev.marker == CI_ASYNC_MARKER_SHA256) {
         #if defined(HAVE_INTEL_QA)
             return IntelQaSymSha256(&sha256->asyncDev, hash, NULL,
                                             WC_SHA256_DIGEST_SIZE);
         #endif
         }
-    #endif /* WOLFSSL_ASYNC_CRYPT */
+    #endif /* CI_ASYNC_CRYPT */
 
         ret = Sha256Final(sha256);
         if (ret != 0) {
@@ -1745,7 +1745,7 @@ static int InitSha256(wc_Sha256* sha256)
     }
 #endif /* OPENSSL_EXTRA || HAVE_CURL */
 
-#if defined(WOLFSSL_HAVE_LMS) && !defined(WOLFSSL_LMS_FULL_HASH)
+#if defined(CI_HAVE_LMS) && !defined(CI_LMS_FULL_HASH)
     /* One block will be used from data.
      * hash must be big enough to hold all of digest output.
      */
@@ -1770,7 +1770,7 @@ static int InitSha256(wc_Sha256* sha256)
                 XMEMCPY(hash, sha256->digest, WC_SHA256_DIGEST_SIZE);
             }
             else {
-        #if defined(WOLFSSL_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP)
+        #if defined(CI_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP)
                 __asm__ __volatile__ (
                     "mov    0x00(%[d]), %%esi\n\t"
                     "movbe  %%esi, 0x00(%[h])\n\t"
@@ -1795,7 +1795,7 @@ static int InitSha256(wc_Sha256* sha256)
         #else
                 word32* hash32 = (word32*)hash;
                 word32* digest = (word32*)sha256->digest;
-            #if WOLFSSL_GENERAL_ALIGNMENT < 4
+            #if CI_GENERAL_ALIGNMENT < 4
                 ALIGN16 word32 buf[WC_SHA256_DIGEST_SIZE / sizeof(word32)];
 
                 if (((size_t)digest & 0x3) != 0) {
@@ -1821,12 +1821,12 @@ static int InitSha256(wc_Sha256* sha256)
                 hash32[5] = ByteReverseWord32(digest[5]);
                 hash32[6] = ByteReverseWord32(digest[6]);
                 hash32[7] = ByteReverseWord32(digest[7]);
-            #if WOLFSSL_GENERAL_ALIGNMENT < 4
+            #if CI_GENERAL_ALIGNMENT < 4
                 if (hash != (byte*)hash32) {
                     XMEMCPY(hash, hash32, WC_SHA256_DIGEST_SIZE);
                 }
             #endif
-        #endif /* WOLFSSL_X86_64_BUILD && USE_INTEL_SPEEDUP */
+        #endif /* CI_X86_64_BUILD && USE_INTEL_SPEEDUP */
             }
             sha256->digest[0] = 0x6A09E667L;
             sha256->digest[1] = 0xBB67AE85L;
@@ -1840,13 +1840,13 @@ static int InitSha256(wc_Sha256* sha256)
 
         return ret;
     }
-#endif /* WOLFSSL_HAVE_LMS && !WOLFSSL_LMS_FULL_HASH */
-#endif /* !WOLFSSL_KCAPI_HASH */
+#endif /* CI_HAVE_LMS && !CI_LMS_FULL_HASH */
+#endif /* !CI_KCAPI_HASH */
 
 #endif /* XTRANSFORM */
 
 
-#ifdef WOLFSSL_SHA224
+#ifdef CI_SHA224
 
 #ifdef STM32_HASH_SHA2
 
@@ -1872,11 +1872,11 @@ static int InitSha256(wc_Sha256* sha256)
             return BAD_FUNC_ARG;
         }
 
-        ret = wolfSSL_CryptHwMutexLock();
+        ret = cI_CryptHwMutexLock();
         if (ret == 0) {
             ret = wc_Stm32_Hash_Update(&sha224->stmCtx,
                 HASH_AlgoSelection_SHA224, data, len, WC_SHA224_BLOCK_SIZE);
-            wolfSSL_CryptHwMutexUnLock();
+            cI_CryptHwMutexUnLock();
         }
         return ret;
     }
@@ -1889,18 +1889,18 @@ static int InitSha256(wc_Sha256* sha256)
             return BAD_FUNC_ARG;
         }
 
-        ret = wolfSSL_CryptHwMutexLock();
+        ret = cI_CryptHwMutexLock();
         if (ret == 0) {
             ret = wc_Stm32_Hash_Final(&sha224->stmCtx,
                 HASH_AlgoSelection_SHA224, hash, WC_SHA224_DIGEST_SIZE);
-            wolfSSL_CryptHwMutexUnLock();
+            cI_CryptHwMutexUnLock();
         }
 
         (void)wc_InitSha224(sha224); /* reset state */
 
         return ret;
     }
-#elif defined(WOLFSSL_SE050) && defined(WOLFSSL_SE050_HASH)
+#elif defined(CI_SE050) && defined(CI_SE050_HASH)
 
     int wc_InitSha224_ex(wc_Sha224* sha224, void* heap, int devId)
     {
@@ -1926,31 +1926,31 @@ static int InitSha256(wc_Sha256* sha256)
         return ret;
     }
 
-#elif defined(WOLFSSL_IMX6_CAAM) && !defined(NO_IMX6_CAAM_HASH) && \
-    !defined(WOLFSSL_QNX_CAAM)
+#elif defined(CI_IMX6_CAAM) && !defined(NO_IMX6_CAAM_HASH) && \
+    !defined(CI_QNX_CAAM)
     /* functions defined in wolfcrypt/src/port/caam/caam_sha256.c */
 
-#elif defined(WOLFSSL_AFALG_HASH)
+#elif defined(CI_AFALG_HASH)
     #error SHA224 currently not supported with AF_ALG enabled
 
-#elif defined(WOLFSSL_DEVCRYPTO_HASH)
+#elif defined(CI_DEVCRYPTO_HASH)
     /* implemented in wolfcrypt/src/port/devcrypto/devcrypt_hash.c */
 
-#elif defined(WOLFSSL_SILABS_SE_ACCEL)
+#elif defined(CI_SILABS_SE_ACCEL)
     /* implemented in wolfcrypt/src/port/silabs/silabs_hash.c */
 
-#elif defined(WOLFSSL_KCAPI_HASH) && !defined(WOLFSSL_NO_KCAPI_SHA224)
+#elif defined(CI_KCAPI_HASH) && !defined(CI_NO_KCAPI_SHA224)
     /* implemented in wolfcrypt/src/port/kcapi/kcapi_hash.c */
 
-#elif defined(WOLFSSL_HAVE_PSA) && !defined(WOLFSSL_PSA_NO_HASH)
+#elif defined(CI_HAVE_PSA) && !defined(CI_PSA_NO_HASH)
     /* implemented in wolfcrypt/src/port/psa/psa_hash.c */
 
-#elif defined(WOLFSSL_RENESAS_RX64_HASH)
+#elif defined(CI_RENESAS_RX64_HASH)
 
 /* implemented in wolfcrypt/src/port/Renesas/renesas_rx64_hw_sha.c */
 
-#elif defined(WOLFSSL_RENESAS_RSIP) && \
-     !defined(NO_WOLFSSL_RENESAS_FSPSM_HASH)
+#elif defined(CI_RENESAS_RSIP) && \
+     !defined(NO_CI_RENESAS_FSPSM_HASH)
 
     /* implemented in wolfcrypt/src/port/Renesas/renesas_fspsm_sha.c */
 
@@ -1980,7 +1980,7 @@ static int InitSha256(wc_Sha256* sha256)
         sha224->sha_method = 0;
     #endif
 
-    #if defined(WOLFSSL_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
+    #if defined(CI_X86_64_BUILD) && defined(USE_INTEL_SPEEDUP) && \
                           (defined(HAVE_INTEL_AVX1) || defined(HAVE_INTEL_AVX2))
         /* choose best Transform function under this runtime environment */
     #ifdef WC_C_DYNAMIC_FALLBACK
@@ -1989,18 +1989,18 @@ static int InitSha256(wc_Sha256* sha256)
         Sha256_SetTransform();
     #endif
     #endif
-    #ifdef WOLFSSL_HASH_FLAGS
+    #ifdef CI_HASH_FLAGS
         sha224->flags = 0;
     #endif
-    #ifdef WOLFSSL_HASH_KEEP
+    #ifdef CI_HASH_KEEP
         sha224->msg  = NULL;
         sha224->len  = 0;
         sha224->used = 0;
     #endif
 
-    #if defined(WOLFSSL_USE_ESP32_CRYPT_HASH_HW) && \
-       (!defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA256) || \
-        !defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA224))
+    #if defined(CI_USE_ESP32_CRYPT_HASH_HW) && \
+       (!defined(NO_CI_ESP32_CRYPT_HASH_SHA256) || \
+        !defined(NO_CI_ESP32_CRYPT_HASH_SHA224))
         /* not to be confused with SHAS512_224 */
         ret = esp_sha_init(&(sha224->ctx), WC_HASH_TYPE_SHA224);
     #endif
@@ -2019,12 +2019,12 @@ static int InitSha256(wc_Sha256* sha256)
             return BAD_FUNC_ARG;
 
         sha224->heap = heap;
-    #ifdef WOLFSSL_SMALL_STACK_CACHE
+    #ifdef CI_SMALL_STACK_CACHE
         sha224->W = NULL;
     #endif
 
-    #if defined(WOLFSSL_USE_ESP32_CRYPT_HASH_HW)
-        #if defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA224)
+    #if defined(CI_USE_ESP32_CRYPT_HASH_HW)
+        #if defined(NO_CI_ESP32_CRYPT_HASH_SHA224)
         /* We know this is a fresh, uninitialized item, so set to INIT */
         if (sha224->ctx.mode != ESP32_SHA_SW) {
             ESP_LOGV(TAG, "Set sha224 ctx mode init to ESP32_SHA_SW. "
@@ -2043,19 +2043,19 @@ static int InitSha256(wc_Sha256* sha256)
             return ret;
         }
 
-    #if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA224)
+    #if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA224)
         ret = wolfAsync_DevCtxInit(&sha224->asyncDev,
-                            WOLFSSL_ASYNC_MARKER_SHA224, sha224->heap, devId);
+                            CI_ASYNC_MARKER_SHA224, sha224->heap, devId);
     #else
         (void)devId;
-    #endif /* WOLFSSL_ASYNC_CRYPT */
-#ifdef WOLFSSL_IMXRT1170_CAAM
+    #endif /* CI_ASYNC_CRYPT */
+#ifdef CI_IMXRT1170_CAAM
      ret = wc_CAAM_HashInit(&sha224->hndl, &sha224->ctx, WC_HASH_TYPE_SHA224);
 #endif
 
-    #if defined(WOLFSSL_USE_ESP32_CRYPT_HASH_HW) && \
-       (!defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA256) || \
-        !defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA224))
+    #if defined(CI_USE_ESP32_CRYPT_HASH_HW) && \
+       (!defined(NO_CI_ESP32_CRYPT_HASH_SHA256) || \
+        !defined(NO_CI_ESP32_CRYPT_HASH_SHA224))
         if (sha224->ctx.mode != ESP32_SHA_INIT) {
             ESP_LOGV("SHA224", "Set ctx mode from prior value: "
                                "%d", sha224->ctx.mode);
@@ -2082,17 +2082,17 @@ static int InitSha256(wc_Sha256* sha256)
             return BAD_FUNC_ARG;
         }
 
-    #if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA224)
-        if (sha224->asyncDev.marker == WOLFSSL_ASYNC_MARKER_SHA224) {
+    #if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA224)
+        if (sha224->asyncDev.marker == CI_ASYNC_MARKER_SHA224) {
         #if defined(HAVE_INTEL_QA)
             return IntelQaSymSha224(&sha224->asyncDev, NULL, data, len);
         #endif
         }
-    #endif /* WOLFSSL_ASYNC_CRYPT */
+    #endif /* CI_ASYNC_CRYPT */
 
-    #if defined(WOLFSSL_USE_ESP32_CRYPT_HASH_HW) && \
-       (defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA256) || \
-        defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA224))
+    #if defined(CI_USE_ESP32_CRYPT_HASH_HW) && \
+       (defined(NO_CI_ESP32_CRYPT_HASH_SHA256) || \
+        defined(NO_CI_ESP32_CRYPT_HASH_SHA224))
         sha224->ctx.mode = ESP32_SHA_SW; /* no SHA224 HW, so always SW */
     #endif
 
@@ -2109,18 +2109,18 @@ static int InitSha256(wc_Sha256* sha256)
             return BAD_FUNC_ARG;
         }
 
-    #if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA224)
-        if (sha224->asyncDev.marker == WOLFSSL_ASYNC_MARKER_SHA224) {
+    #if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA224)
+        if (sha224->asyncDev.marker == CI_ASYNC_MARKER_SHA224) {
         #if defined(HAVE_INTEL_QA)
             return IntelQaSymSha224(&sha224->asyncDev, hash, NULL,
                                             WC_SHA224_DIGEST_SIZE);
         #endif
         }
-    #endif /* WOLFSSL_ASYNC_CRYPT */
+    #endif /* CI_ASYNC_CRYPT */
 
-    #if defined(WOLFSSL_USE_ESP32_CRYPT_HASH_HW) &&      \
-       ( !defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA256) || \
-         !defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA224) )
+    #if defined(CI_USE_ESP32_CRYPT_HASH_HW) &&      \
+       ( !defined(NO_CI_ESP32_CRYPT_HASH_SHA256) || \
+         !defined(NO_CI_ESP32_CRYPT_HASH_SHA224) )
 
         /* nothing enabled here for RISC-V C2/C3/C6 success */
     #endif
@@ -2152,7 +2152,7 @@ static int InitSha256(wc_Sha256* sha256)
         return wc_InitSha224_ex(sha224, NULL, devId);
     }
 
-#if !defined(WOLFSSL_HAVE_PSA) || defined(WOLFSSL_PSA_NO_HASH)
+#if !defined(CI_HAVE_PSA) || defined(CI_PSA_NO_HASH)
     /* implemented in wolfcrypt/src/port/psa/psa_hash.c */
 
     void wc_Sha224Free(wc_Sha224* sha224)
@@ -2160,7 +2160,7 @@ static int InitSha256(wc_Sha256* sha256)
         if (sha224 == NULL)
             return;
 
-#ifdef WOLFSSL_SMALL_STACK_CACHE
+#ifdef CI_SMALL_STACK_CACHE
         if (sha224->W != NULL) {
             ForceZero(sha224->W, sizeof(word32) * WC_SHA224_BLOCK_SIZE);
             XFREE(sha224->W, NULL, DYNAMIC_TYPE_DIGEST);
@@ -2168,17 +2168,17 @@ static int InitSha256(wc_Sha256* sha256)
         }
 #endif
 
-    #if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA224)
-        wolfAsync_DevCtxFree(&sha224->asyncDev, WOLFSSL_ASYNC_MARKER_SHA224);
-    #endif /* WOLFSSL_ASYNC_CRYPT */
+    #if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA224)
+        wolfAsync_DevCtxFree(&sha224->asyncDev, CI_ASYNC_MARKER_SHA224);
+    #endif /* CI_ASYNC_CRYPT */
 
-    #ifdef WOLFSSL_PIC32MZ_HASH
+    #ifdef CI_PIC32MZ_HASH
         wc_Sha256Pic32Free(sha224);
     #endif
-    #if defined(WOLFSSL_KCAPI_HASH)
+    #if defined(CI_KCAPI_HASH)
         KcapiHashFree(&sha224->kcapi);
     #endif
-    #if defined(WOLFSSL_RENESAS_RX64_HASH)
+    #if defined(CI_RENESAS_RX64_HASH)
         if (sha224->msg != NULL) {
             ForceZero(sha224->msg, sha224->len);
             XFREE(sha224->msg, sha224->heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -2187,8 +2187,8 @@ static int InitSha256(wc_Sha256* sha256)
     #endif
         ForceZero(sha224, sizeof(*sha224));
     }
-#endif /* !defined(WOLFSSL_HAVE_PSA) || defined(WOLFSSL_PSA_NO_HASH)  */
-#endif /*  WOLFSSL_SHA224 */
+#endif /* !defined(CI_HAVE_PSA) || defined(CI_PSA_NO_HASH)  */
+#endif /*  CI_SHA224 */
 
 
 int wc_InitSha256(wc_Sha256* sha256)
@@ -2201,7 +2201,7 @@ int wc_InitSha256(wc_Sha256* sha256)
     return wc_InitSha256_ex(sha256, NULL, devId);
 }
 
-#if !defined(WOLFSSL_HAVE_PSA) || defined(WOLFSSL_PSA_NO_HASH)
+#if !defined(CI_HAVE_PSA) || defined(CI_PSA_NO_HASH)
     /* implemented in wolfcrypt/src/port/psa/psa_hash.c */
 
 void wc_Sha256Free(wc_Sha256* sha256)
@@ -2209,13 +2209,13 @@ void wc_Sha256Free(wc_Sha256* sha256)
     if (sha256 == NULL)
         return;
 
-#if defined(WOLFSSL_ESP32) && \
-    !defined(NO_WOLFSSL_ESP32_CRYPT_HASH) && \
-    !defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA256)
+#if defined(CI_ESP32) && \
+    !defined(NO_CI_ESP32_CRYPT_HASH) && \
+    !defined(NO_CI_ESP32_CRYPT_HASH_SHA256)
     esp_sha_release_unfinished_lock(&sha256->ctx);
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK_CACHE
+#ifdef CI_SMALL_STACK_CACHE
     if (sha256->W != NULL) {
         ForceZero(sha256->W, sizeof(word32) * WC_SHA256_BLOCK_SIZE);
         XFREE(sha256->W, NULL, DYNAMIC_TYPE_DIGEST);
@@ -2223,13 +2223,13 @@ void wc_Sha256Free(wc_Sha256* sha256)
     }
 #endif
 
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA256)
-    wolfAsync_DevCtxFree(&sha256->asyncDev, WOLFSSL_ASYNC_MARKER_SHA256);
-#endif /* WOLFSSL_ASYNC_CRYPT */
-#ifdef WOLFSSL_PIC32MZ_HASH
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA256)
+    wolfAsync_DevCtxFree(&sha256->asyncDev, CI_ASYNC_MARKER_SHA256);
+#endif /* CI_ASYNC_CRYPT */
+#ifdef CI_PIC32MZ_HASH
     wc_Sha256Pic32Free(sha256);
 #endif
-#if defined(WOLFSSL_AFALG_HASH)
+#if defined(CI_AFALG_HASH)
     if (sha256->alFd > 0) {
         close(sha256->alFd);
         sha256->alFd = -1; /* avoid possible double close on socket */
@@ -2238,19 +2238,19 @@ void wc_Sha256Free(wc_Sha256* sha256)
         close(sha256->rdFd);
         sha256->rdFd = -1; /* avoid possible double close on socket */
     }
-#endif /* WOLFSSL_AFALG_HASH */
-#ifdef WOLFSSL_DEVCRYPTO_HASH
+#endif /* CI_AFALG_HASH */
+#ifdef CI_DEVCRYPTO_HASH
     wc_DevCryptoFree(&sha256->ctx);
-#endif /* WOLFSSL_DEVCRYPTO */
-#if (defined(WOLFSSL_AFALG_HASH) && defined(WOLFSSL_AFALG_HASH_KEEP)) || \
-    (defined(WOLFSSL_DEVCRYPTO_HASH) && defined(WOLFSSL_DEVCRYPTO_HASH_KEEP)) || \
-    ((defined(WOLFSSL_RENESAS_TSIP_TLS) || \
-      defined(WOLFSSL_RENESAS_TSIP_CRYPTONLY)) && \
-    !defined(NO_WOLFSSL_RENESAS_TSIP_CRYPT_HASH)) || \
-    (defined(WOLFSSL_RENESAS_SCEPROTECT) && \
-    !defined(NO_WOLFSSL_RENESAS_FSPSM_HASH)) || \
-    defined(WOLFSSL_RENESAS_RX64_HASH) || \
-    defined(WOLFSSL_HASH_KEEP)
+#endif /* CI_DEVCRYPTO */
+#if (defined(CI_AFALG_HASH) && defined(CI_AFALG_HASH_KEEP)) || \
+    (defined(CI_DEVCRYPTO_HASH) && defined(CI_DEVCRYPTO_HASH_KEEP)) || \
+    ((defined(CI_RENESAS_TSIP_TLS) || \
+      defined(CI_RENESAS_TSIP_CRYPTONLY)) && \
+    !defined(NO_CI_RENESAS_TSIP_CRYPT_HASH)) || \
+    (defined(CI_RENESAS_SCEPROTECT) && \
+    !defined(NO_CI_RENESAS_FSPSM_HASH)) || \
+    defined(CI_RENESAS_RX64_HASH) || \
+    defined(CI_HASH_KEEP)
 
     if (sha256->msg != NULL) {
         ForceZero(sha256->msg, sha256->len);
@@ -2258,16 +2258,16 @@ void wc_Sha256Free(wc_Sha256* sha256)
         sha256->msg = NULL;
     }
 #endif
-#if defined(WOLFSSL_SE050) && defined(WOLFSSL_SE050_HASH)
+#if defined(CI_SE050) && defined(CI_SE050_HASH)
     se050_hash_free(&sha256->se050Ctx);
 #endif
-#if defined(WOLFSSL_KCAPI_HASH)
+#if defined(CI_KCAPI_HASH)
     KcapiHashFree(&sha256->kcapi);
 #endif
-#ifdef WOLFSSL_IMXRT_DCP
+#ifdef CI_IMXRT_DCP
     DCPSha256Free(sha256);
 #endif
-#ifdef WOLFSSL_MAXQ10XX_CRYPTO
+#ifdef CI_MAXQ10XX_CRYPTO
     wc_MAXQ10XX_Sha256Free(sha256);
 #endif
 
@@ -2279,9 +2279,9 @@ void wc_Sha256Free(wc_Sha256* sha256)
 #endif
 
 /* Espressif embedded hardware acceleration specific: */
-#if defined(WOLFSSL_USE_ESP32_CRYPT_HASH_HW) && \
-   !defined(NO_WOLFSSL_ESP32_CRYPT_HASH) && \
-   !defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA256)
+#if defined(CI_USE_ESP32_CRYPT_HASH_HW) && \
+   !defined(NO_CI_ESP32_CRYPT_HASH) && \
+   !defined(NO_CI_ESP32_CRYPT_HASH_SHA256)
     if (sha256->ctx.lockDepth > 0) {
         /* probably due to unclean shutdown, error, or other problem.
          *
@@ -2300,8 +2300,8 @@ void wc_Sha256Free(wc_Sha256* sha256)
     ForceZero(sha256, sizeof(*sha256));
 } /* wc_Sha256Free */
 
-#endif /* !defined(WOLFSSL_HAVE_PSA) || defined(WOLFSSL_PSA_NO_HASH) */
-#ifdef WOLFSSL_HASH_KEEP
+#endif /* !defined(CI_HAVE_PSA) || defined(CI_PSA_NO_HASH) */
+#ifdef CI_HASH_KEEP
 /* Some hardware have issues with update, this function stores the data to be
  * hashed into an array. Once ready, the Final operation is called on all of the
  * data to be hashed at once.
@@ -2312,27 +2312,27 @@ int wc_Sha256_Grow(wc_Sha256* sha256, const byte* in, int inSz)
     return _wc_Hash_Grow(&(sha256->msg), &(sha256->used), &(sha256->len), in,
                         inSz, sha256->heap);
 }
-#ifdef WOLFSSL_SHA224
+#ifdef CI_SHA224
 int wc_Sha224_Grow(wc_Sha224* sha224, const byte* in, int inSz)
 {
     return _wc_Hash_Grow(&(sha224->msg), &(sha224->used), &(sha224->len), in,
                         inSz, sha224->heap);
 }
-#endif /* WOLFSSL_SHA224 */
-#endif /* WOLFSSL_HASH_KEEP */
+#endif /* CI_SHA224 */
+#endif /* CI_HASH_KEEP */
 
-#endif /* !WOLFSSL_TI_HASH */
+#endif /* !CI_TI_HASH */
 
 
-#ifndef WOLFSSL_TI_HASH
-#if !defined(WOLFSSL_RENESAS_RX64_HASH) && \
-    (!defined(WOLFSSL_RENESAS_RSIP) || \
-      defined(NO_WOLFSSL_RENESAS_FSPSM_HASH))
-#ifdef WOLFSSL_SHA224
+#ifndef CI_TI_HASH
+#if !defined(CI_RENESAS_RX64_HASH) && \
+    (!defined(CI_RENESAS_RSIP) || \
+      defined(NO_CI_RENESAS_FSPSM_HASH))
+#ifdef CI_SHA224
 
-#if defined(WOLFSSL_KCAPI_HASH) && !defined(WOLFSSL_NO_KCAPI_SHA224)
+#if defined(CI_KCAPI_HASH) && !defined(CI_NO_KCAPI_SHA224)
     /* implemented in wolfcrypt/src/port/kcapi/kcapi_hash.c */
-#elif defined(WOLFSSL_HAVE_PSA) && !defined(WOLFSSL_PSA_NO_HASH)
+#elif defined(CI_HAVE_PSA) && !defined(CI_PSA_NO_HASH)
     /* implemented in wolfcrypt/src/port/psa/psa_hash.c */
 
 #else
@@ -2340,7 +2340,7 @@ int wc_Sha224_Grow(wc_Sha224* sha224, const byte* in, int inSz)
     int wc_Sha224GetHash(wc_Sha224* sha224, byte* hash)
     {
         int ret;
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         wc_Sha224* tmpSha224;
     #else
         wc_Sha224  tmpSha224[1];
@@ -2350,7 +2350,7 @@ int wc_Sha224_Grow(wc_Sha224* sha224, const byte* in, int inSz)
             return BAD_FUNC_ARG;
         }
 
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         tmpSha224 = (wc_Sha224*)XMALLOC(sizeof(wc_Sha224), NULL,
             DYNAMIC_TYPE_TMP_BUFFER);
         if (tmpSha224 == NULL) {
@@ -2364,7 +2364,7 @@ int wc_Sha224_Grow(wc_Sha224* sha224, const byte* in, int inSz)
             wc_Sha224Free(tmpSha224);
         }
 
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         XFREE(tmpSha224, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     #endif
         return ret;
@@ -2380,33 +2380,33 @@ int wc_Sha224_Grow(wc_Sha224* sha224, const byte* in, int inSz)
 
         XMEMCPY(dst, src, sizeof(wc_Sha224));
 
-    #ifdef WOLFSSL_SMALL_STACK_CACHE
+    #ifdef CI_SMALL_STACK_CACHE
         dst->W = NULL;
     #endif
 
-    #if defined(WOLFSSL_SILABS_SE_ACCEL) && defined(WOLFSSL_SILABS_SE_ACCEL_3)
+    #if defined(CI_SILABS_SE_ACCEL) && defined(CI_SILABS_SE_ACCEL_3)
         dst->silabsCtx.hash_ctx.cmd_ctx = &dst->silabsCtx.cmd_ctx;
         dst->silabsCtx.hash_ctx.hash_type_ctx = &dst->silabsCtx.hash_type_ctx;
     #endif
 
-    #if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA224)
+    #if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA224)
         ret = wolfAsync_DevCopy(&src->asyncDev, &dst->asyncDev);
     #endif
 
-    #if defined(WOLFSSL_USE_ESP32_CRYPT_HASH_HW) && \
-       (!defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA256) || \
-        !defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA224))
+    #if defined(CI_USE_ESP32_CRYPT_HASH_HW) && \
+       (!defined(NO_CI_ESP32_CRYPT_HASH_SHA256) || \
+        !defined(NO_CI_ESP32_CRYPT_HASH_SHA224))
         /* regardless of any other settings, there's no SHA-224 HW on ESP32 */
         #ifndef CONFIG_IDF_TARGET_ESP32
             ret = esp_sha224_ctx_copy(src, dst);
         #endif
     #endif
 
-    #ifdef WOLFSSL_HASH_FLAGS
+    #ifdef CI_HASH_FLAGS
         dst->flags |= WC_HASH_FLAG_ISCOPY;
     #endif
 
-    #if defined(WOLFSSL_HASH_KEEP)
+    #if defined(CI_HASH_KEEP)
         if (src->msg != NULL) {
             dst->msg = (byte*)XMALLOC(src->len, dst->heap,
                                       DYNAMIC_TYPE_TMP_BUFFER);
@@ -2419,9 +2419,9 @@ int wc_Sha224_Grow(wc_Sha224* sha224, const byte* in, int inSz)
         return ret;
     }
 
-#endif /* WOLFSSL_KCAPI_HASH && !WOLFSSL_NO_KCAPI_SHA224 */
+#endif /* CI_KCAPI_HASH && !CI_NO_KCAPI_SHA224 */
 
-#ifdef WOLFSSL_HASH_FLAGS
+#ifdef CI_HASH_FLAGS
     int wc_Sha224SetFlags(wc_Sha224* sha224, word32 flags)
     {
         if (sha224) {
@@ -2438,36 +2438,36 @@ int wc_Sha224_Grow(wc_Sha224* sha224, const byte* in, int inSz)
     }
 #endif
 
-#endif /* WOLFSSL_SHA224 */
-#endif /* WOLFSSL_RENESAS_RX64_HASH */
+#endif /* CI_SHA224 */
+#endif /* CI_RENESAS_RX64_HASH */
 
-#ifdef WOLFSSL_AFALG_HASH
+#ifdef CI_AFALG_HASH
     /* implemented in wolfcrypt/src/port/af_alg/afalg_hash.c */
 
-#elif defined(WOLFSSL_DEVCRYPTO_HASH)
+#elif defined(CI_DEVCRYPTO_HASH)
     /* implemented in wolfcrypt/src/port/devcrypto/devcrypt_hash.c */
 
-#elif (defined(WOLFSSL_RENESAS_TSIP_TLS) || \
-       defined(WOLFSSL_RENESAS_TSIP_CRYPTONLY)) && \
-    !defined(NO_WOLFSSL_RENESAS_TSIP_CRYPT_HASH)
+#elif (defined(CI_RENESAS_TSIP_TLS) || \
+       defined(CI_RENESAS_TSIP_CRYPTONLY)) && \
+    !defined(NO_CI_RENESAS_TSIP_CRYPT_HASH)
 
     /* implemented in wolfcrypt/src/port/Renesas/renesas_tsip_sha.c */
 
-#elif (defined(WOLFSSL_RENESAS_SCEPROTECT) || defined(WOLFSSL_RENESAS_RSIP))\
-     && !defined(NO_WOLFSSL_RENESAS_FSPSM_HASH)
+#elif (defined(CI_RENESAS_SCEPROTECT) || defined(CI_RENESAS_RSIP))\
+     && !defined(NO_CI_RENESAS_FSPSM_HASH)
 
     /* implemented in wolfcrypt/src/port/Renesas/renesas_fspsm_sha.c */
 
-#elif defined(WOLFSSL_PSOC6_CRYPTO)
+#elif defined(CI_PSOC6_CRYPTO)
     /* implemented in wolfcrypt/src/port/cypress/psoc6_crypto.c */
-#elif defined(WOLFSSL_IMXRT_DCP)
+#elif defined(CI_IMXRT_DCP)
     /* implemented in wolfcrypt/src/port/nxp/dcp_port.c */
-#elif defined(WOLFSSL_KCAPI_HASH)
+#elif defined(CI_KCAPI_HASH)
     /* implemented in wolfcrypt/src/port/kcapi/kcapi_hash.c */
 
-#elif defined(WOLFSSL_HAVE_PSA) && !defined(WOLFSSL_PSA_NO_HASH)
+#elif defined(CI_HAVE_PSA) && !defined(CI_PSA_NO_HASH)
     /* implemented in wolfcrypt/src/port/psa/psa_hash.c */
-#elif defined(WOLFSSL_RENESAS_RX64_HASH)
+#elif defined(CI_RENESAS_RX64_HASH)
     /* implemented in wolfcrypt/src/port/Renesas/renesas_rx64_hw_sha.c */
 
 #else
@@ -2475,7 +2475,7 @@ int wc_Sha224_Grow(wc_Sha224* sha224, const byte* in, int inSz)
 int wc_Sha256GetHash(wc_Sha256* sha256, byte* hash)
 {
     int ret;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     wc_Sha256* tmpSha256;
 #else
     wc_Sha256  tmpSha256[1];
@@ -2485,7 +2485,7 @@ int wc_Sha256GetHash(wc_Sha256* sha256, byte* hash)
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     tmpSha256 = (wc_Sha256*)XMALLOC(sizeof(wc_Sha256), NULL,
         DYNAMIC_TYPE_TMP_BUFFER);
     if (tmpSha256 == NULL) {
@@ -2500,7 +2500,7 @@ int wc_Sha256GetHash(wc_Sha256* sha256, byte* hash)
     }
 
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(tmpSha256, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -2516,29 +2516,29 @@ int wc_Sha256Copy(wc_Sha256* src, wc_Sha256* dst)
 
     XMEMCPY(dst, src, sizeof(wc_Sha256));
 
-#ifdef WOLFSSL_MAXQ10XX_CRYPTO
+#ifdef CI_MAXQ10XX_CRYPTO
     wc_MAXQ10XX_Sha256Copy(src);
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK_CACHE
+#ifdef CI_SMALL_STACK_CACHE
     dst->W = NULL;
 #endif
 
-#if defined(WOLFSSL_SILABS_SE_ACCEL) && defined(WOLFSSL_SILABS_SE_ACCEL_3)
+#if defined(CI_SILABS_SE_ACCEL) && defined(CI_SILABS_SE_ACCEL_3)
     dst->silabsCtx.hash_ctx.cmd_ctx = &dst->silabsCtx.cmd_ctx;
     dst->silabsCtx.hash_ctx.hash_type_ctx = &dst->silabsCtx.hash_type_ctx;
 #endif
 
-#if defined(WOLFSSL_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA256)
+#if defined(CI_ASYNC_CRYPT) && defined(WC_ASYNC_ENABLE_SHA256)
     ret = wolfAsync_DevCopy(&src->asyncDev, &dst->asyncDev);
 #endif
 
-#ifdef WOLFSSL_PIC32MZ_HASH
+#ifdef CI_PIC32MZ_HASH
     ret = wc_Pic32HashCopy(&src->cache, &dst->cache);
 #endif
 
-#if defined(WOLFSSL_USE_ESP32_CRYPT_HASH_HW) && \
-   !defined(NO_WOLFSSL_ESP32_CRYPT_HASH_SHA256)
+#if defined(CI_USE_ESP32_CRYPT_HASH_HW) && \
+   !defined(NO_CI_ESP32_CRYPT_HASH_SHA256)
     esp_sha256_ctx_copy(src, dst);
 #endif
 
@@ -2549,11 +2549,11 @@ int wc_Sha256Copy(wc_Sha256* src, wc_Sha256* dst)
     }
 #endif
 
-#ifdef WOLFSSL_HASH_FLAGS
+#ifdef CI_HASH_FLAGS
      dst->flags |= WC_HASH_FLAG_ISCOPY;
 #endif
 
-#if defined(WOLFSSL_HASH_KEEP)
+#if defined(CI_HASH_KEEP)
     if (src->msg != NULL) {
         dst->msg = (byte*)XMALLOC(src->len, dst->heap, DYNAMIC_TYPE_TMP_BUFFER);
         if (dst->msg == NULL)
@@ -2566,7 +2566,7 @@ int wc_Sha256Copy(wc_Sha256* src, wc_Sha256* dst)
 }
 #endif
 
-#ifdef WOLFSSL_HASH_FLAGS
+#ifdef CI_HASH_FLAGS
 int wc_Sha256SetFlags(wc_Sha256* sha256, word32 flags)
 {
     if (sha256) {
@@ -2582,6 +2582,6 @@ int wc_Sha256GetFlags(wc_Sha256* sha256, word32* flags)
     return 0;
 }
 #endif
-#endif /* !WOLFSSL_TI_HASH */
+#endif /* !CI_TI_HASH */
 
 #endif /* NO_SHA256 */

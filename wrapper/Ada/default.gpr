@@ -28,7 +28,7 @@ project Default is
 
    package Compiler is
       for Switches ("C") use
-         ("-DWOLFSSL_USER_SETTINGS", --  Use the user_settings.h file.
+         ("-DCI_USER_SETTINGS", --  Use the user_settings.h file.
           "-Wno-pragmas",
           "-Wall",
           "-Wextra",

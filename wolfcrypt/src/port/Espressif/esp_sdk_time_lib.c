@@ -1,15 +1,15 @@
 /* esp_sdk_time_lib.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,18 +24,18 @@
 #endif
 
 /* Reminder: user_settings.h is needed and included from settings.h
- * Be sure to define WOLFSSL_USER_SETTINGS, typically in CMakeLists.txt */
-#include <wolfssl/wolfcrypt/settings.h>
+ * Be sure to define CI_USER_SETTINGS, typically in CMakeLists.txt */
+#include <ci/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_ESPIDF) /* Entire file is only for Espressif EDP-IDF */
-#if defined(USE_WOLFSSL_ESP_SDK_TIME)
+#if defined(CI_ESPIDF) /* Entire file is only for Espressif EDP-IDF */
+#if defined(USE_CI_ESP_SDK_TIME)
 /* Espressif */
 #include "sdkconfig.h" /* programmatically generated from sdkconfig */
 #include <esp_log.h>
 #include <esp_err.h>
 
-/* wolfSSL */
-#include <wolfssl/wolfcrypt/port/Espressif/esp-sdk-lib.h>
+/* cI */
+#include <ci/wolfcrypt/port/Espressif/esp-sdk-lib.h>
 
 #define ESP_SDK_TIME_LIB_VERSION 1
 
@@ -319,11 +319,11 @@ int set_time(void)
     ESP_LOGI(TAG, "Setting the time. Startup time:");
     esp_show_current_datetime();
 
-#ifdef LIBWOLFSSL_VERSION_GIT_HASH_DATE
+#ifdef LIBCI_VERSION_GIT_HASH_DATE
     /* initially set a default approximate time from recent git commit */
     ESP_LOGI(TAG, "Found git hash date, attempting to set system date: %s",
-                   LIBWOLFSSL_VERSION_GIT_HASH_DATE);
-    set_time_from_string(LIBWOLFSSL_VERSION_GIT_HASH_DATE"\0");
+                   LIBCI_VERSION_GIT_HASH_DATE);
+    set_time_from_string(LIBCI_VERSION_GIT_HASH_DATE"\0");
     esp_show_current_datetime();
 
     ret = -4;
@@ -438,5 +438,5 @@ int set_time_wait_for_ntp(void)
 }
 #endif /* ESP32 or ESP8266 time helpers */
 
-#endif /* USE_WOLFSSL_ESP_SDK_TIME */
-#endif /* WOLFSSL_ESPIDF*/
+#endif /* USE_CI_ESP_SDK_TIME */
+#endif /* CI_ESPIDF*/

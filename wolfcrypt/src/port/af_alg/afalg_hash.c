@@ -1,15 +1,15 @@
 /* afalg_hash.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,21 +24,21 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_AFALG_HASH) || (defined(WOLFSSL_AFALG_XILINX_SHA3) \
-        && defined(WOLFSSL_SHA3))
+#if defined(CI_AFALG_HASH) || (defined(CI_AFALG_XILINX_SHA3) \
+        && defined(CI_SHA3))
 
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/port/af_alg/wc_afalg.h>
-#include <wolfssl/wolfcrypt/port/af_alg/afalg_hash.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/port/af_alg/wc_afalg.h>
+#include <ci/wolfcrypt/port/af_alg/afalg_hash.h>
 
 static const char WC_TYPE_HASH[] = "hash";
 
 
 /* generic AF_ALG hash free */
-static void AfalgHashFree(wolfssl_AFALG_Hash* hash)
+static void AfalgHashFree(ci_AFALG_Hash* hash)
 {
     if (hash == NULL)
         return;
@@ -52,7 +52,7 @@ static void AfalgHashFree(wolfssl_AFALG_Hash* hash)
         hash->rdFd = -1; /* avoid possible double close on socket */
     }
 
-    #if defined(WOLFSSL_AFALG_HASH_KEEP)
+    #if defined(CI_AFALG_HASH_KEEP)
     if (hash->msg != NULL) {
         XFREE(hash->msg, hash->heap, DYNAMIC_TYPE_TMP_BUFFER);
         hash->msg = NULL;
@@ -62,7 +62,7 @@ static void AfalgHashFree(wolfssl_AFALG_Hash* hash)
 
 
 /* generic hash init for AF_ALG, returns 0 on success */
-static int AfalgHashInit(wolfssl_AFALG_Hash* hash, void* heap, int devId,
+static int AfalgHashInit(ci_AFALG_Hash* hash, void* heap, int devId,
         const char* type)
 {
     if (hash == NULL) {
@@ -70,7 +70,7 @@ static int AfalgHashInit(wolfssl_AFALG_Hash* hash, void* heap, int devId,
     }
 
     (void)devId; /* no async for now */
-    XMEMSET(hash, 0, sizeof(wolfssl_AFALG_Hash));
+    XMEMSET(hash, 0, sizeof(ci_AFALG_Hash));
     hash->heap = heap;
 
     hash->len  = 0;
@@ -96,13 +96,13 @@ static int AfalgHashInit(wolfssl_AFALG_Hash* hash, void* heap, int devId,
 
 
 /* generic hash update for AF_ALG, returns 0 on success */
-static int AfalgHashUpdate(wolfssl_AFALG_Hash* hash, const byte* in, word32 sz)
+static int AfalgHashUpdate(ci_AFALG_Hash* hash, const byte* in, word32 sz)
 {
     if (hash == NULL || (sz > 0 && in == NULL)) {
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_AFALG_HASH_KEEP
+#ifdef CI_AFALG_HASH_KEEP
     /* keep full message to hash at end instead of incremental updates */
     if (hash->len < hash->used + sz) {
         if (hash->msg == NULL) {
@@ -137,7 +137,7 @@ static int AfalgHashUpdate(wolfssl_AFALG_Hash* hash, const byte* in, word32 sz)
 
 
 /* generic hash final for AF_ALG, return 0 on success */
-static int AfalgHashFinal(wolfssl_AFALG_Hash* hash, byte* out, word32 outSz,
+static int AfalgHashFinal(ci_AFALG_Hash* hash, byte* out, word32 outSz,
         const char* type)
 {
     int   ret;
@@ -146,7 +146,7 @@ static int AfalgHashFinal(wolfssl_AFALG_Hash* hash, byte* out, word32 outSz,
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_AFALG_HASH_KEEP
+#ifdef CI_AFALG_HASH_KEEP
     /* keep full message to out at end instead of incremental updates */
     if ((ret = (int)send(hash->rdFd, hash->msg, hash->used, 0)) < 0) {
         ret = WC_AFALG_SOCK_E;
@@ -180,7 +180,7 @@ out:
 
 
 /* generic function to get intermediate hash */
-static int AfalgHashGet(wolfssl_AFALG_Hash* hash, byte* out, word32 outSz)
+static int AfalgHashGet(ci_AFALG_Hash* hash, byte* out, word32 outSz)
 {
     int ret;
 
@@ -189,7 +189,7 @@ static int AfalgHashGet(wolfssl_AFALG_Hash* hash, byte* out, word32 outSz)
     }
 
     (void)ret;
-#ifdef WOLFSSL_AFALG_HASH_KEEP
+#ifdef CI_AFALG_HASH_KEEP
     if ((ret = (int)send(hash->rdFd, hash->msg, hash->used, 0)) < 0) {
         return ret;
     }
@@ -203,22 +203,22 @@ static int AfalgHashGet(wolfssl_AFALG_Hash* hash, byte* out, word32 outSz)
     (void)out;
     (void)outSz;
 
-    WOLFSSL_MSG("Compile with WOLFSSL_AFALG_HASH_KEEP for this feature");
+    CI_MSG("Compile with CI_AFALG_HASH_KEEP for this feature");
     return NOT_COMPILED_IN;
 #endif
 }
 
 
 /* generic struct copy for AF_ALG, returns 0 on success */
-static int AfalgHashCopy(wolfssl_AFALG_Hash* src, wolfssl_AFALG_Hash* dst)
+static int AfalgHashCopy(ci_AFALG_Hash* src, ci_AFALG_Hash* dst)
 {
     if (src == NULL || dst == NULL) {
         return BAD_FUNC_ARG;
     }
 
-    XMEMCPY(dst, src, sizeof(wolfssl_AFALG_Hash));
+    XMEMCPY(dst, src, sizeof(ci_AFALG_Hash));
 
-#ifdef WOLFSSL_AFALG_HASH_KEEP
+#ifdef CI_AFALG_HASH_KEEP
     dst->msg = (byte*)XMALLOC(src->len, dst->heap, DYNAMIC_TYPE_TMP_BUFFER);
     if (dst->msg == NULL) {
         return MEMORY_E;
@@ -239,8 +239,8 @@ static int AfalgHashCopy(wolfssl_AFALG_Hash* src, wolfssl_AFALG_Hash* dst)
 }
 
 
-#if !defined(NO_SHA256) && defined(WOLFSSL_AFALG_HASH)
-#include <wolfssl/wolfcrypt/sha256.h>
+#if !defined(NO_SHA256) && defined(CI_AFALG_HASH)
+#include <ci/wolfcrypt/sha256.h>
 
 static const char WC_NAME_SHA256[] = "sha256";
 
@@ -278,8 +278,8 @@ int wc_Sha256Copy(wc_Sha256* src, wc_Sha256* dst)
 
 
 
-#if defined(WOLFSSL_SHA3) && defined(WOLFSSL_AFALG_XILINX_SHA3)
-#include <wolfssl/wolfcrypt/sha3.h>
+#if defined(CI_SHA3) && defined(CI_AFALG_XILINX_SHA3)
+#include <ci/wolfcrypt/sha3.h>
 
 static const char WC_NAME_SHA3[] = "xilinx-keccak-384";
 
@@ -298,9 +298,9 @@ int wc_InitSha3_384(wc_Sha3* sha, void* heap, int devId)
 
 int wc_Sha3_384_Update(wc_Sha3* sha, const byte* in, word32 sz)
 {
-#ifndef WOLFSSL_AFALG_HASH_KEEP
+#ifndef CI_AFALG_HASH_KEEP
     if (sz % 4) {
-        WOLFSSL_MSG("Alignment issue. Message size needs to be divisible by 4")
+        CI_MSG("Alignment issue. Message size needs to be divisible by 4")
         return BAD_FUNC_ARG;
     }
 #endif
@@ -315,9 +315,9 @@ int wc_Sha3_384_Final(wc_Sha3* sha, byte* hash)
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_AFALG_HASH_KEEP
+#ifdef CI_AFALG_HASH_KEEP
     if (sha->used % 4) {
-        WOLFSSL_MSG("Alignment issue. Message size needs to be divisible by 4");
+        CI_MSG("Alignment issue. Message size needs to be divisible by 4");
         return BAD_FUNC_ARG;
     }
 #endif
@@ -332,9 +332,9 @@ int wc_Sha3_384_GetHash(wc_Sha3* sha, byte* hash)
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_AFALG_HASH_KEEP
+#ifdef CI_AFALG_HASH_KEEP
     if (sha->used % 4) {
-        WOLFSSL_MSG("Alignment issue. Message size needs to be divisible by 4");
+        CI_MSG("Alignment issue. Message size needs to be divisible by 4");
         return BAD_FUNC_ARG;
     }
 #endif
@@ -346,6 +346,6 @@ int wc_Sha3_384_Copy(wc_Sha3* src, wc_Sha3* dst)
 {
     return AfalgHashCopy(src, dst);
 }
-#endif /* WOLFSSL_SHA3 && WOLFSSL_AFALG_XILINX_SHA3 */
+#endif /* CI_SHA3 && CI_AFALG_XILINX_SHA3 */
 
-#endif /* WOLFSSL_AFALG */
+#endif /* CI_AFALG */

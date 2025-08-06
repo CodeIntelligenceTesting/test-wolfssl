@@ -1,15 +1,15 @@
 /* srp.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,18 +24,18 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #ifdef WOLFCRYPT_HAVE_SRP
 
-#include <wolfssl/wolfcrypt/srp.h>
-#include <wolfssl/wolfcrypt/random.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/srp.h>
+#include <ci/wolfcrypt/random.h>
+#include <ci/wolfcrypt/error-crypt.h>
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
@@ -62,14 +62,14 @@ static int SrpHashInit(SrpHash* hash, SrpType type, void* heap)
             #endif
 
         case SRP_TYPE_SHA384:
-            #ifdef WOLFSSL_SHA384
+            #ifdef CI_SHA384
                 return wc_InitSha384_ex(&hash->data.sha384, heap, INVALID_DEVID);
             #else
                 return BAD_FUNC_ARG;
             #endif
 
         case SRP_TYPE_SHA512:
-            #ifdef WOLFSSL_SHA512
+            #ifdef CI_SHA512
                 return wc_InitSha512_ex(&hash->data.sha512, heap, INVALID_DEVID);
             #else
                 return BAD_FUNC_ARG;
@@ -98,14 +98,14 @@ static int SrpHashUpdate(SrpHash* hash, const byte* data, word32 size)
             #endif
 
         case SRP_TYPE_SHA384:
-            #ifdef WOLFSSL_SHA384
+            #ifdef CI_SHA384
                 return wc_Sha384Update(&hash->data.sha384, data, size);
             #else
                 return BAD_FUNC_ARG;
             #endif
 
         case SRP_TYPE_SHA512:
-            #ifdef WOLFSSL_SHA512
+            #ifdef CI_SHA512
                 return wc_Sha512Update(&hash->data.sha512, data, size);
             #else
                 return BAD_FUNC_ARG;
@@ -134,14 +134,14 @@ static int SrpHashFinal(SrpHash* hash, byte* digest)
             #endif
 
         case SRP_TYPE_SHA384:
-            #ifdef WOLFSSL_SHA384
+            #ifdef CI_SHA384
                 return wc_Sha384Final(&hash->data.sha384, digest);
             #else
                 return BAD_FUNC_ARG;
             #endif
 
         case SRP_TYPE_SHA512:
-            #ifdef WOLFSSL_SHA512
+            #ifdef CI_SHA512
                 return wc_Sha512Final(&hash->data.sha512, digest);
             #else
                 return BAD_FUNC_ARG;
@@ -170,14 +170,14 @@ static word32 SrpHashSize(SrpType type)
             #endif
 
         case SRP_TYPE_SHA384:
-            #ifdef WOLFSSL_SHA384
+            #ifdef CI_SHA384
                 return WC_SHA384_DIGEST_SIZE;
             #else
                 return 0;
             #endif
 
         case SRP_TYPE_SHA512:
-            #ifdef WOLFSSL_SHA512
+            #ifdef CI_SHA512
                 return WC_SHA512_DIGEST_SIZE;
             #else
                 return 0;
@@ -202,12 +202,12 @@ static void SrpHashFree(SrpHash* hash)
         #endif
             break;
         case SRP_TYPE_SHA384:
-        #ifdef WOLFSSL_SHA384
+        #ifdef CI_SHA384
             wc_Sha384Free(&hash->data.sha384);
         #endif
             break;
         case SRP_TYPE_SHA512:
-        #ifdef WOLFSSL_SHA512
+        #ifdef CI_SHA512
             wc_Sha512Free(&hash->data.sha512);
         #endif
             break;
@@ -245,14 +245,14 @@ int wc_SrpInit_ex(Srp* srp, SrpType type, SrpSide side, void* heap, int devId)
             #endif
 
         case SRP_TYPE_SHA384:
-            #ifndef WOLFSSL_SHA384
+            #ifndef CI_SHA384
                 return NOT_COMPILED_IN;
             #else
                 break; /* OK */
             #endif
 
         case SRP_TYPE_SHA512:
-            #ifndef WOLFSSL_SHA512
+            #ifndef CI_SHA512
                 return NOT_COMPILED_IN;
             #else
                 break; /* OK */
@@ -287,11 +287,11 @@ int wc_SrpInit_ex(Srp* srp, SrpType type, SrpSide side, void* heap, int devId)
     srp->keyGenFunc_cb = wc_SrpSetKey;
 
     /* default heap hint to NULL or test value */
-#ifdef WOLFSSL_HEAP_TEST
-    srp->heap = (void*)WOLFSSL_HEAP_TEST;
+#ifdef CI_HEAP_TEST
+    srp->heap = (void*)CI_HEAP_TEST;
 #else
     srp->heap = heap;
-#endif /* WOLFSSL_HEAP_TEST */
+#endif /* CI_HEAP_TEST */
 
     (void)devId; /* future */
 
@@ -472,7 +472,7 @@ int wc_SrpSetPassword(Srp* srp, const byte* password, word32 size)
 
 int wc_SrpGetVerifier(Srp* srp, byte* verifier, word32* size)
 {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     mp_int *v = NULL;
 #else
     mp_int v[1];
@@ -485,7 +485,7 @@ int wc_SrpGetVerifier(Srp* srp, byte* verifier, word32* size)
     if (mp_iszero(&srp->auth) == MP_YES)
         return SRP_CALL_ORDER_E;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if ((v = (mp_int *)XMALLOC(sizeof(*v), srp->heap, DYNAMIC_TYPE_TMP_BUFFER)) == NULL)
         return MEMORY_E;
 #endif
@@ -500,7 +500,7 @@ int wc_SrpGetVerifier(Srp* srp, byte* verifier, word32* size)
     if (!r) *size = (word32)mp_unsigned_bin_size(v);
 
     mp_clear(v);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(v, srp->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -517,7 +517,7 @@ int wc_SrpSetVerifier(Srp* srp, const byte* verifier, word32 size)
 
 int wc_SrpSetPrivate(Srp* srp, const byte* priv, word32 size)
 {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     mp_int *p = NULL;
 #else
     mp_int p[1];
@@ -530,7 +530,7 @@ int wc_SrpSetPrivate(Srp* srp, const byte* priv, word32 size)
     if (mp_iszero(&srp->auth) == MP_YES)
         return SRP_CALL_ORDER_E;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if ((p = (mp_int *)XMALLOC(sizeof(*p), srp->heap, DYNAMIC_TYPE_TMP_BUFFER)) == NULL)
         return MEMORY_E;
 #endif
@@ -543,7 +543,7 @@ int wc_SrpSetPrivate(Srp* srp, const byte* priv, word32 size)
     if (!r) r = mp_iszero(&srp->priv) == MP_YES ? SRP_BAD_KEY_E : 0;
 
     mp_clear(p);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(p, srp->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -565,7 +565,7 @@ static int wc_SrpGenPrivate(Srp* srp, byte* priv, word32 size)
 
 int wc_SrpGetPublic(Srp* srp, byte* pub, word32* size)
 {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     mp_int *pubkey = NULL;
 #else
     mp_int pubkey[1];
@@ -583,7 +583,7 @@ int wc_SrpGetPublic(Srp* srp, byte* pub, word32* size)
     if (*size < modulusSz)
         return BUFFER_E;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if ((pubkey = (mp_int *)XMALLOC(sizeof(*pubkey), srp->heap, DYNAMIC_TYPE_TMP_BUFFER)) == NULL)
         return MEMORY_E;
 #endif
@@ -602,12 +602,12 @@ int wc_SrpGetPublic(Srp* srp, byte* pub, word32* size)
     /* server side: B = (k * v + (g ^ b % N)) % N */
     } else {
         if (! r) {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
             mp_int *i = NULL, *j = NULL;
 #else
             mp_int i[1], j[1];
 #endif
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
             if (((i = (mp_int *)XMALLOC(sizeof(*i), srp->heap, DYNAMIC_TYPE_TMP_BUFFER)) == NULL) ||
                 ((j = (mp_int *)XMALLOC(sizeof(*j), srp->heap, DYNAMIC_TYPE_TMP_BUFFER)) == NULL))
                 r = MEMORY_E;
@@ -622,7 +622,7 @@ int wc_SrpGetPublic(Srp* srp, byte* pub, word32* size)
             if (!r) r = mp_mulmod(i, &srp->auth, &srp->N, j);
             if (!r) r = mp_add(j, pubkey, i);
             if (!r) r = mp_mod(i, &srp->N, pubkey);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
             if (i != NULL) {
                 mp_clear(i);
                 XFREE(i, srp->heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -643,7 +643,7 @@ int wc_SrpGetPublic(Srp* srp, byte* pub, word32* size)
     if (!r) *size = (word32)mp_unsigned_bin_size(pubkey);
 
     mp_clear(pubkey);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(pubkey, srp->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -702,7 +702,7 @@ static int wc_SrpSetKey(Srp* srp, byte* secret, word32 size)
 int wc_SrpComputeKey(Srp* srp, byte* clientPubKey, word32 clientPubKeySz,
                                byte* serverPubKey, word32 serverPubKeySz)
 {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     SrpHash *hash = NULL;
     byte *digest = NULL;
     mp_int *u = NULL;
@@ -726,7 +726,7 @@ int wc_SrpComputeKey(Srp* srp, byte* clientPubKey, word32 clientPubKeySz,
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     hash = (SrpHash *)XMALLOC(sizeof *hash, srp->heap, DYNAMIC_TYPE_SRP);
     digest = (byte *)XMALLOC(SRP_MAX_DIGEST_SIZE, srp->heap, DYNAMIC_TYPE_SRP);
     u = (mp_int *)XMALLOC(sizeof *u, srp->heap, DYNAMIC_TYPE_SRP);
@@ -902,7 +902,7 @@ int wc_SrpComputeKey(Srp* srp, byte* clientPubKey, word32 clientPubKeySz,
         XFREE(secret, srp->heap, DYNAMIC_TYPE_SRP);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if (hash)
         XFREE(hash, srp->heap, DYNAMIC_TYPE_SRP);
     if (digest)

@@ -1,15 +1,15 @@
 /* armv8-sha256.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,10 +24,10 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#ifdef WOLFSSL_ARMASM
-#if !defined(NO_SHA256) || defined(WOLFSSL_SHA224)
+#ifdef CI_ARMASM
+#if !defined(NO_SHA256) || defined(CI_SHA224)
 
 #if FIPS_VERSION3_LT(6,0,0) && defined(HAVE_FIPS)
     #undef HAVE_FIPS
@@ -38,7 +38,7 @@
     #endif
 #endif
 
-#include <wolfssl/wolfcrypt/sha256.h>
+#include <ci/wolfcrypt/sha256.h>
 #if FIPS_VERSION3_GE(6,0,0)
     const unsigned int wolfCrypt_FIPS_sha256_ro_sanity[2] =
                                                      { 0x1a2b3c4d, 0x00000014 };
@@ -47,13 +47,13 @@
         return 0;
     }
 #endif
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/error-crypt.h>
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
@@ -65,7 +65,7 @@
     #endif
 #endif
 
-#ifndef WOLFSSL_ARMASM_NO_HW_CRYPTO
+#ifndef CI_ARMASM_NO_HW_CRYPTO
 static const ALIGN32 word32 K[64] = {
     0x428A2F98L, 0x71374491L, 0xB5C0FBCFL, 0xE9B5DBA5L, 0x3956C25BL,
     0x59F111F1L, 0x923F82A4L, 0xAB1C5ED5L, 0xD807AA98L, 0x12835B01L,
@@ -93,14 +93,14 @@ static int InitSha256(wc_Sha256* sha256)
     }
 
 #ifdef FREESCALE_MMCAU_SHA
-    ret = wolfSSL_CryptHwMutexLock();
+    ret = cI_CryptHwMutexLock();
     if (ret == 0) {
     #ifdef FREESCALE_MMCAU_CLASSIC_SHA
         cau_sha256_initialize_output(sha256->digest);
     #else
         MMCAU_SHA256_InitializeOutput((uint32_t*)sha256->digest);
     #endif
-        wolfSSL_CryptHwMutexUnLock();
+        cI_CryptHwMutexUnLock();
     }
 #else
     sha256->digest[0] = 0x6A09E667L;
@@ -117,7 +117,7 @@ static int InitSha256(wc_Sha256* sha256)
     sha256->loLen   = 0;
     sha256->hiLen   = 0;
 
-#ifdef WOLFSSL_HASH_FLAGS
+#ifdef CI_HASH_FLAGS
     sha256->flags = 0;
 #endif
 
@@ -132,7 +132,7 @@ static WC_INLINE void AddLength(wc_Sha256* sha256, word32 len)
 }
 
 
-#ifndef WOLFSSL_ARMASM_NO_HW_CRYPTO
+#ifndef CI_ARMASM_NO_HW_CRYPTO
 
 #ifdef __aarch64__
 
@@ -1357,7 +1357,7 @@ static WC_INLINE int Sha256Final(wc_Sha256* sha256, byte* hash)
 
 #endif /* __aarch64__ */
 
-#else /* WOLFSSL_ARMASM_NO_HW_CRYPTO */
+#else /* CI_ARMASM_NO_HW_CRYPTO */
 
 #if defined(FREESCALE_MMCAU_SHA)
 
@@ -1369,7 +1369,7 @@ static WC_INLINE int Sha256Final(wc_Sha256* sha256, byte* hash)
     static int Transform_Sha256_Len(wc_Sha256* sha256, const byte* data,
         word32 len)
     {
-        int ret = wolfSSL_CryptHwMutexLock();
+        int ret = cI_CryptHwMutexLock();
         if (ret == 0) {
         #if defined(WC_HASH_DATA_ALIGNMENT) && WC_HASH_DATA_ALIGNMENT > 0
             if ((wc_ptr_t)data % WC_HASH_DATA_ALIGNMENT) {
@@ -1398,7 +1398,7 @@ static WC_INLINE int Sha256Final(wc_Sha256* sha256, byte* hash)
                 (uint32_t*)sha256->digest);
     #endif
             }
-            wolfSSL_CryptHwMutexUnLock();
+            cI_CryptHwMutexUnLock();
         }
         return ret;
     }
@@ -1506,7 +1506,7 @@ static WC_INLINE int Sha256Final(wc_Sha256* sha256, byte* hash)
     return 0;
 }
 
-#endif /* !WOLFSSL_ARMASM_NO_HW_CRYPTO */
+#endif /* !CI_ARMASM_NO_HW_CRYPTO */
 
 
 #ifndef NO_SHA256
@@ -1595,7 +1595,7 @@ int wc_Sha256GetHash(wc_Sha256* sha256, byte* hash)
     return ret;
 }
 
-#ifdef WOLFSSL_HASH_FLAGS
+#ifdef CI_HASH_FLAGS
 int wc_Sha256SetFlags(wc_Sha256* sha256, word32 flags)
 {
     if (sha256) {
@@ -1635,7 +1635,7 @@ int wc_Sha256Transform(wc_Sha256* sha256, const unsigned char* data)
 #else
     XMEMCPY(sha256->buffer, data, WC_SHA256_BLOCK_SIZE);
 #endif
-#ifndef WOLFSSL_ARMASM_NO_HW_CRYPTO
+#ifndef CI_ARMASM_NO_HW_CRYPTO
     Sha256Transform(sha256, (byte*)sha256->buffer, 1);
 #else
     Transform_Sha256_Len(sha256, (byte*)sha256->buffer, WC_SHA256_BLOCK_SIZE);
@@ -1644,7 +1644,7 @@ int wc_Sha256Transform(wc_Sha256* sha256, const unsigned char* data)
 }
 #endif
 
-#if defined(WOLFSSL_HAVE_LMS) && !defined(WOLFSSL_LMS_FULL_HASH)
+#if defined(CI_HAVE_LMS) && !defined(CI_LMS_FULL_HASH)
 /* One block will be used from data.
  * hash must be big enough to hold all of digest output.
  */
@@ -1657,7 +1657,7 @@ int wc_Sha256HashBlock(wc_Sha256* sha256, const unsigned char* data,
         return BAD_FUNC_ARG;
     }
 
-#ifndef WOLFSSL_ARMASM_NO_HW_CRYPTO
+#ifndef CI_ARMASM_NO_HW_CRYPTO
     Sha256Transform(sha256, data, 1);
 #else
     Transform_Sha256_Len(sha256, data, WC_SHA256_BLOCK_SIZE);
@@ -1665,7 +1665,7 @@ int wc_Sha256HashBlock(wc_Sha256* sha256, const unsigned char* data,
 
     if (hash != NULL) {
 #ifdef LITTLE_ENDIAN_ORDER
-    #ifndef WOLFSSL_ARMASM_NO_HW_CRYPTO
+    #ifndef CI_ARMASM_NO_HW_CRYPTO
         #ifdef __aarch64__
             __asm__ __volatile__ (
                 "LD1 {v0.2d-v1.2d}, [%[digest]]   \n"
@@ -1698,7 +1698,7 @@ int wc_Sha256HashBlock(wc_Sha256* sha256, const unsigned char* data,
         hash32[5] = ByteReverseWord32(digest[5]);
         hash32[6] = ByteReverseWord32(digest[6]);
         hash32[7] = ByteReverseWord32(digest[7]);
-    #endif /* !WOLFSSL_ARMASM_NO_HW_CRYPTO */
+    #endif /* !CI_ARMASM_NO_HW_CRYPTO */
 #else
         XMEMCPY(hash, sha256->digest, WC_SHA256_DIGEST_SIZE);
 #endif
@@ -1714,12 +1714,12 @@ int wc_Sha256HashBlock(wc_Sha256* sha256, const unsigned char* data,
 
     return ret;
 }
-#endif /* WOLFSSL_HAVE_LMS && !WOLFSSL_LMS_FULL_HASH */
+#endif /* CI_HAVE_LMS && !CI_LMS_FULL_HASH */
 
 #endif /* !NO_SHA256 */
 
 
-#ifdef WOLFSSL_SHA224
+#ifdef CI_SHA224
     static int InitSha224(wc_Sha224* sha224)
     {
 
@@ -1742,7 +1742,7 @@ int wc_Sha256HashBlock(wc_Sha256* sha256, const unsigned char* data,
         sha224->loLen   = 0;
         sha224->hiLen   = 0;
 
-    #ifdef WOLFSSL_HASH_FLAGS
+    #ifdef CI_HASH_FLAGS
         sha224->flags = 0;
     #endif
         return ret;
@@ -1816,7 +1816,7 @@ int wc_Sha256HashBlock(wc_Sha256* sha256, const unsigned char* data,
         return ret;
     }
 
-#ifdef WOLFSSL_HASH_FLAGS
+#ifdef CI_HASH_FLAGS
     int wc_Sha224SetFlags(wc_Sha224* sha224, word32 flags)
     {
         if (sha224) {
@@ -1845,7 +1845,7 @@ int wc_Sha256HashBlock(wc_Sha256* sha256, const unsigned char* data,
         return ret;
     }
 
-#endif /* WOLFSSL_SHA224 */
+#endif /* CI_SHA224 */
 
-#endif /* !NO_SHA256 || WOLFSSL_SHA224 */
-#endif /* WOLFSSL_ARMASM */
+#endif /* !NO_SHA256 || CI_SHA224 */
+#endif /* CI_ARMASM */

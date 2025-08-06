@@ -1,38 +1,38 @@
-# wolfSSL Release 5.7.2 (July 08, 2024)
+# cI Release 5.7.2 (July 08, 2024)
 
-Release 5.7.2 has been developed according to wolfSSL's development and QA
+Release 5.7.2 has been developed according to cI's development and QA
 process (see link below) and successfully passed the quality criteria.
-https://www.wolfssl.com/about/wolfssl-software-development-process-quality-assurance
+https://www.ci.com/about/ci-software-development-process-quality-assurance
 
 NOTE: * --enable-heapmath is being deprecated and will be removed by end of 2024
 
 ## Vulnerabilities
 * [Medium] CVE-2024-1544
-Potential ECDSA nonce side channel attack in versions of wolfSSL before 5.6.6 with wc_ecc_sign_hash calls. Generating the ECDSA nonce k samples a random number r and then truncates this randomness with a modular reduction mod n where n is the order of the elliptic curve. Analyzing the division through a control-flow revealing side-channel reveals a bias in the most significant bits of k. Depending on the curve this is either a negligible bias or a significant bias large enough to reconstruct k with lattice reduction methods. Thanks to Luca Wilke, Florian Sieck and Thomas Eisenbarth (University of Lübeck) for reporting the vulnerability. Details will appear in the proceedings of CCS 24.
-Fixed https://github.com/wolfSSL/wolfssl/pull/7020
+Potential ECDSA nonce side channel attack in versions of cI before 5.6.6 with wc_ecc_sign_hash calls. Generating the ECDSA nonce k samples a random number r and then truncates this randomness with a modular reduction mod n where n is the order of the elliptic curve. Analyzing the division through a control-flow revealing side-channel reveals a bias in the most significant bits of k. Depending on the curve this is either a negligible bias or a significant bias large enough to reconstruct k with lattice reduction methods. Thanks to Luca Wilke, Florian Sieck and Thomas Eisenbarth (University of Lübeck) for reporting the vulnerability. Details will appear in the proceedings of CCS 24.
+Fixed https://github.com/cI/ci/pull/7020
 
 
 * [Medium] CVE-2024-5288
-A private key blinding operation, enabled by defining the macro WOLFSSL_BLIND_PRIVATE_KEY, was added to mitigate a potential row hammer attack on ECC operations. If performing ECC private key operations in an environment where a malicious user could gain fine control over the device and perform row hammer style attacks it is recommended to update the version of wolfSSL used and to build with WOLFSSL_BLIND_PRIVATE_KEY defined. Thanks to Kemal Derya, M. Caner Tol, Berk Sunar for the report (Vernam Applied Cryptography and Cybersecurity Lab at Worcester Polytechnic Institute)
-Fixed in github pull request https://github.com/wolfSSL/wolfssl/pull/7416
+A private key blinding operation, enabled by defining the macro CI_BLIND_PRIVATE_KEY, was added to mitigate a potential row hammer attack on ECC operations. If performing ECC private key operations in an environment where a malicious user could gain fine control over the device and perform row hammer style attacks it is recommended to update the version of cI used and to build with CI_BLIND_PRIVATE_KEY defined. Thanks to Kemal Derya, M. Caner Tol, Berk Sunar for the report (Vernam Applied Cryptography and Cybersecurity Lab at Worcester Polytechnic Institute)
+Fixed in github pull request https://github.com/cI/ci/pull/7416
 
 
-* [Low] When parsing a provided maliciously crafted certificate directly using wolfSSL API, outside of a TLS connection, a certificate with an excessively large number of extensions could lead to a potential DoS. There are existing sanity checks during a TLS handshake with wolfSSL which mitigate this issue. Thanks to Bing Shi for the report.
-Fixed in github pull request https://github.com/wolfSSL/wolfssl/pull/7597
+* [Low] When parsing a provided maliciously crafted certificate directly using cI API, outside of a TLS connection, a certificate with an excessively large number of extensions could lead to a potential DoS. There are existing sanity checks during a TLS handshake with cI which mitigate this issue. Thanks to Bing Shi for the report.
+Fixed in github pull request https://github.com/cI/ci/pull/7597
 
 * [Low] CVE-2024-5991
 In the function MatchDomainName(), input param str is treated as a NULL terminated string despite being user provided and unchecked. Specifically, the Openssl compatibility function X509_check_host() takes in a pointer and length to check against, with no requirements that it be NULL terminated. While calling without a NULL terminated string is very uncommon, it is still technically allowed. If a caller was attempting to do a name check on a non*NULL terminated buffer, the code would read beyond the bounds of the input array until it found a NULL terminator.
-Fixed in github pull request https://github.com/wolfSSL/wolfssl/pull/7604
+Fixed in github pull request https://github.com/cI/ci/pull/7604
 
 * [Medium] CVE-2024-5814
 A malicious TLS1.2 server can force a TLS1.3 client with downgrade capability to use a ciphersuite that it did not agree to and achieve a successful connection. This is because, aside from the extensions, the client was skipping fully parsing the server hello when downgrading from TLS 1.3.
-Fixed in github pull request https://github.com/wolfSSL/wolfssl/pull/7619
+Fixed in github pull request https://github.com/cI/ci/pull/7619
 
 * [Medium] OCSP stapling version 2 response verification bypass issue when a crafted response of length 0 is received. Found with internal testing.
-Fixed in github pull request https://github.com/wolfSSL/wolfssl/pull/7702
+Fixed in github pull request https://github.com/cI/ci/pull/7702
 
 * [Medium] OCSP stapling version 2 revocation bypass with a retry of a TLS connection attempt. A revoked CA certificate could incorrectly be loaded into the trusted signers list and used in a repeat connection attempt. Found with internal testing.
-Fixed in github pull request https://github.com/wolfSSL/wolfssl/pull/7702
+Fixed in github pull request https://github.com/cI/ci/pull/7702
 
 
 ## New Feature Additions
@@ -42,8 +42,8 @@ Fixed in github pull request https://github.com/wolfSSL/wolfssl/pull/7702
 * Added support for gRPC (PR 7445)
 * Added function wc_RsaPrivateKeyDecodeRaw to import raw RSA private keys (PR 7608)
 * Added crypto callback for SHA-3 (PR 7670)
-* Support for Infineon Modus Toolbox with wolfSSL (PR 7369)
-* Allow user to send a user_canceled alert by calling wolfSSL_SendUserCanceled (PR 7590)
+* Support for Infineon Modus Toolbox with cI (PR 7369)
+* Allow user to send a user_canceled alert by calling cI_SendUserCanceled (PR 7590)
 * C# wrapper SNI support added (PR 7610)
 * Quantum-safe algorithm support added to the Linux kernel module (PR 7574)
 * Support for NIST 800-56C Option 1 KDF, using the macro WC_KDF_NIST_SP_800_56C added (PR 7589)
@@ -61,15 +61,15 @@ Fixed in github pull request https://github.com/wolfSSL/wolfssl/pull/7702
 * cmake build improvements, expanding build options with SINGLE_THREADED and post-quantum algorithms, adjusting the generation of options.h file and using “yes;no” boolean instead of strings (PR 7611, 7546, 7479, 7480, 7380)
 * Improvements for Renesas RZ support (PR 7474)
 * Improvements to dual algorithm certificates for post-quantum keys (PR 7286)
-* Added wolfSSL_SessionIsSetup so the user can check if a session ticket has been sent by the server (PR 7430)
+* Added cI_SessionIsSetup so the user can check if a session ticket has been sent by the server (PR 7430)
 * hostap updates: Implement PACs for EAP-FAST and filter cipher list on TLS version change (PR 7446)
 * Changed subject name comparison to match different upper and lower cases (PR 7420)
 * Support for DTLS 1.3 downgrade when using PSK (PR 7367)
 * Update to static memory build for more generic memory pools used (PR 7418)
 * Improved performance of Kyber C implementation (PR 7654)
 * Support for ECC_CACHE_CURVE with no malloc (PR 7490)
-* Added the configure option --enable-debug-trace-errcodes (macro WOLFSSL_DEBUG_TRACE_ERROR_CODES) which enables more debug tracking of error code values (PR 7634)
-* Enhanced wc_MakeRsaKey and wc_RsaKeyToDer to work with WOLFSSL_NO_MALLOC (PR 7362)
+* Added the configure option --enable-debug-trace-errcodes (macro CI_DEBUG_TRACE_ERROR_CODES) which enables more debug tracking of error code values (PR 7634)
+* Enhanced wc_MakeRsaKey and wc_RsaKeyToDer to work with CI_NO_MALLOC (PR 7362)
 * Improvements to assembly implementations of ChaCha20 and Poly1305 ASM for use with MSVC (PR 7319)
 * Cortex-M inline assembly labels with unique number appended (PR 7649)
 * Added secret logging callback to TLS <= 1.2, enabled with the macro HAVE_SECRET_CALLBACK (PR 7372)
@@ -83,7 +83,7 @@ Fixed in github pull request https://github.com/wolfSSL/wolfssl/pull/7702
 * Exposed DTLS in Ada wrapper and updated examples (PR 7397)
 * Added additional minimum TLS extension size sanity checks (PR 7602)
 * ESP improvements: updating the examples and libraries, updates for Apple HomeKit SHA/SRP, and fix for endianness with SHA512 software fallback (PR 7607, 7392, 7505, 7535)
-* Made the wc_CheckCertSigPubKey API publicly available with the define of the macro WOLFSSL_SMALL_CERT_VERIFY (PR 7599)
+* Made the wc_CheckCertSigPubKey API publicly available with the define of the macro CI_SMALL_CERT_VERIFY (PR 7599)
 * Added an alpha/preview of additional FIPS 140-3 full submission, bringing additional algorithms such as SRTP-KDF, AES-XTS, GCM streaming, AES-CFB, ED25519, and ED448 into the FIPS module boundary (PR 7295)
 * XCODE support for v5.2.3 of the FIPS module (PR 7140)
 * Expanded OpenSSL compatibility layer and added EC_POINT_hex2point (PR 7191)
@@ -99,36 +99,36 @@ Fixed in github pull request https://github.com/wolfSSL/wolfssl/pull/7702
 * Added sanity check on record header with QUIC use (PR 7638)
 * Added sanity check for empty directory strings in X.509 when parsing (PR 7669)
 * Added sanity check on non-conforming serial number of 0 in certificates being parsed (PR 7625)
-* Fixed wolfSSL_CTX_set1_sigalgs_list() to make the TLS connection conform to the selected sig hash algorithm (PR 7693)
+* Fixed cI_CTX_set1_sigalgs_list() to make the TLS connection conform to the selected sig hash algorithm (PR 7693)
 * Various fixes for dual algorithm certificates including small stack use and support for Certificate Signing Requests (PR 7577)
-* Added sanity check for critical policy extension when wolfSSL is built without policy extension support enabled (PR 7388)
+* Added sanity check for critical policy extension when cI is built without policy extension support enabled (PR 7388)
 * Added sanity check that the ed25519 signature is smaller than the order (PR 7513)
 * Fixed Segger emNet to handle non-blocking want read/want write (PR 7581)
 
 
-# wolfSSL Release 5.7.0 (Mar 20, 2024)
+# cI Release 5.7.0 (Mar 20, 2024)
 
-Release 5.7.0 has been developed according to wolfSSL's development and QA
+Release 5.7.0 has been developed according to cI's development and QA
 process (see link below) and successfully passed the quality criteria.
-https://www.wolfssl.com/about/wolfssl-software-development-process-quality-assurance
+https://www.ci.com/about/ci-software-development-process-quality-assurance
 
 NOTE: * --enable-heapmath is being deprecated and will be removed by end of 2024
 
 NOTE: In future releases, --enable-des3 (which is disabled by default) will be insufficient in itself to enable DES3 in TLS cipher suites. A new option, --enable-des3-tls-suites, will need to be supplied in addition.  This option should only be used in backward compatibility scenarios, as it is inherently insecure.
 
-NOTE: This release switches the default ASN.1 parser to the new ASN template code. If the original ASN.1 code is preferred define `WOLFSSL_ASN_ORIGINAL` to use it. See PR #7199.
+NOTE: This release switches the default ASN.1 parser to the new ASN template code. If the original ASN.1 code is preferred define `CI_ASN_ORIGINAL` to use it. See PR #7199.
 
 
 ## Vulnerabilities
-* [High] CVE-2024-0901 Potential denial of service and out of bounds read. Affects TLS 1.3 on the server side when accepting a connection from a malicious TLS 1.3 client. If using TLS 1.3 on the server side it is recommended to update the version of wolfSSL used. Fixed in this GitHub pull request https://github.com/wolfSSL/wolfssl/pull/7099
+* [High] CVE-2024-0901 Potential denial of service and out of bounds read. Affects TLS 1.3 on the server side when accepting a connection from a malicious TLS 1.3 client. If using TLS 1.3 on the server side it is recommended to update the version of cI used. Fixed in this GitHub pull request https://github.com/cI/ci/pull/7099
 
 
 * [Med] CVE-2024-1545 Fault Injection vulnerability in RsaPrivateDecryption function that potentially allows an attacker that has access to the same system with a victims process to perform a Rowhammer fault injection. Thanks to Junkai Liang, Zhi Zhang, Xin Zhang, Qingni Shen for the report (Peking University, The University of Western Australia)."
-Fixed in this GitHub pull request https://github.com/wolfSSL/wolfssl/pull/7167
+Fixed in this GitHub pull request https://github.com/cI/ci/pull/7167
 
 
 * [Med] Fault injection attack with EdDSA signature operations. This affects ed25519 sign operations where the system could be susceptible to Rowhammer attacks. Thanks to Junkai Liang, Zhi Zhang, Xin Zhang, Qingni Shen for the report (Peking University, The University of Western Australia).
-Fixed in this GitHub pull request https://github.com/wolfSSL/wolfssl/pull/7212
+Fixed in this GitHub pull request https://github.com/cI/ci/pull/7212
 
 
 ## New Feature Additions
@@ -136,9 +136,9 @@ Fixed in this GitHub pull request https://github.com/wolfSSL/wolfssl/pull/7212
 * Added --enable-experimental configure flag to gate out features that are currently experimental. Now liboqs, kyber, lms, xmss, and dual-alg-certs require the --enable-experimental flag.
 
 ### POST QUANTUM SUPPORT ADDITIONS
-* Experimental framework for using wolfSSL’s XMSS implementation (PR 7161)
-* Experimental framework for using wolfSSL’s LMS implementation (PR 7283)
-* Experimental wolfSSL Kyber implementation and assembly optimizations, enabled with --enable-experimental --enable-kyber (PR 7318)
+* Experimental framework for using cI’s XMSS implementation (PR 7161)
+* Experimental framework for using cI’s LMS implementation (PR 7283)
+* Experimental cI Kyber implementation and assembly optimizations, enabled with --enable-experimental --enable-kyber (PR 7318)
 * Experimental support for post quantum dual key/signature certificates. A few known issues and sanitizer checks are in progress with this feature. Enabled with the configure flags --enable-experimental --enable-dual-alg-certs (PR 7112)
 * CryptoCb support for PQC algorithms (PR 7110)
 
@@ -150,7 +150,7 @@ Fixed in this GitHub pull request https://github.com/wolfSSL/wolfssl/pull/7212
 * I/O callbacks for content and output with PKCS7 bundle sign/encrypt to reduce peak memory usage (PR 7272)
 * Microchip PIC24 support and example project (PR 7151)
 * AutoSAR shim layer for RNG, SHA256, and AES (PR 7296)
-* wolfSSL_CertManagerUnloadIntermediateCerts API to clear intermediate certs added to certificate store (PR 7245)
+* cI_CertManagerUnloadIntermediateCerts API to clear intermediate certs added to certificate store (PR 7245)
 * Implement SSL_get_peer_signature_nid and SSL_get_peer_signature_type_nid (PR 7236)
 
 
@@ -166,13 +166,13 @@ Fixed in this GitHub pull request https://github.com/wolfSSL/wolfssl/pull/7212
 * Update Arduino example TLS Client/Server and improve support for ESP32 (PR 7304 & 7177)
 * XC32 compiler version 4.x compatibility (PR 7128)
 * Porting for build on PlayStation 3 and 4 (PR 7072)
-* Improvements for Espressif use; SHA HW/SW selection and use on ESP32-C2/ESP8684, wolfSSL_NewThread() type, component cmake fix, and update TLS client example for ESP8266 (PR 7081, 7173, 7077, 7148, 7240)
+* Improvements for Espressif use; SHA HW/SW selection and use on ESP32-C2/ESP8684, cI_NewThread() type, component cmake fix, and update TLS client example for ESP8266 (PR 7081, 7173, 7077, 7148, 7240)
 * Allow crypto callbacks with SHA-1 HW (PR 7087)
 * Update OpenSSH port to version 9.6p1(PR 7203)
 * ARM Thumb2 enhancements, AES-GCM support for GCM_SMALL, alignment fix on key, fix for ASM clobber list (PR 7291,7301,7221)
 * Expand heap hint support for static memory build with more x509 functions (PR 7136)
 * Improving ARMv8 ChaCha20 ASM (alignment) (PR 7182)
-* Unknown extension callback wolfSSL_CertManagerSetUnknownExtCallback added to CertManager (PR 7194)
+* Unknown extension callback cI_CertManagerSetUnknownExtCallback added to CertManager (PR 7194)
 * Implement wc_rng_new_ex for use with devID’s with crypto callback (PR 7271)
 * Allow reading 0-RTT data after writing 0.5-RTT data (PR 7102)
 * Send alert on bad PSK binder error (PR 7235)
@@ -198,13 +198,13 @@ Fixed in this GitHub pull request https://github.com/wolfSSL/wolfssl/pull/7212
 * Fix for write_dup use with chacha-poly cipher suites (PR 7206)
 * Fix for multiple handshake messages in one record failing with OUT_OF_ORDER_E when downgrading from TLS 1.3 to TLS 1.2 (PR 7141)
 * Fix for AES ECB build with Thumb and alignment (PR 7094)
-* Fix for negotiate handshake until the end in wolfSSL_read/wolfSSL_write if hitting an edge case with want read/write (PR 7237)
+* Fix for negotiate handshake until the end in cI_read/cI_write if hitting an edge case with want read/write (PR 7237)
 
-# wolfSSL Release 5.6.6 (Dec 19, 2023)
+# cI Release 5.6.6 (Dec 19, 2023)
 
-Release 5.6.6 has been developed according to wolfSSL's development and QA
+Release 5.6.6 has been developed according to cI's development and QA
 process (see link below) and successfully passed the quality criteria.
-https://www.wolfssl.com/about/wolfssl-software-development-process-quality-assurance
+https://www.ci.com/about/ci-software-development-process-quality-assurance
 
 NOTE: * --enable-heapmath is being deprecated and will be removed by 2024
 
@@ -216,21 +216,21 @@ fixed this omission in several PRs for this release.
 
 ## Vulnerabilities
 
-* [Medium] CVE-2023-6935: After review of the previous RSA timing fix in wolfSSL 5.6.4, additional changes were found to be required. A complete resistant change is delivered in this release. This fix is for the Marvin attack, leading to being able to decrypt a saved TLS connection and potentially forge a signature after probing with a very large number of trial connections. This issue is around RSA decryption and affects the optional static RSA cipher suites on the server side, which are considered weak, not recommended to be used and are off by default in wolfSSL (even with `--enable-all`). Static RSA cipher suites were also removed from the TLS 1.3 protocol and are only present in TLS 1.2 and lower. All padding versions of RSA decrypt are affected since the code under review is outside of the padding processing. Information about the private keys is NOT compromised in affected code. It is recommended to disable static RSA cipher suites and update the version of wolfSSL used if using RSA private decryption alone outside of TLS. Thanks to Hubert Kario for the report. The fix for this issue is located in the following GitHub Pull Request: https://github.com/wolfSSL/wolfssl/pull/6955.
+* [Medium] CVE-2023-6935: After review of the previous RSA timing fix in cI 5.6.4, additional changes were found to be required. A complete resistant change is delivered in this release. This fix is for the Marvin attack, leading to being able to decrypt a saved TLS connection and potentially forge a signature after probing with a very large number of trial connections. This issue is around RSA decryption and affects the optional static RSA cipher suites on the server side, which are considered weak, not recommended to be used and are off by default in cI (even with `--enable-all`). Static RSA cipher suites were also removed from the TLS 1.3 protocol and are only present in TLS 1.2 and lower. All padding versions of RSA decrypt are affected since the code under review is outside of the padding processing. Information about the private keys is NOT compromised in affected code. It is recommended to disable static RSA cipher suites and update the version of cI used if using RSA private decryption alone outside of TLS. Thanks to Hubert Kario for the report. The fix for this issue is located in the following GitHub Pull Request: https://github.com/cI/ci/pull/6955.
 
-* [Low] CVE-2023-6936: A potential heap overflow read is possible in servers connecting over TLS 1.3 when the optional `WOLFSSL_CALLBACKS` has been defined. The out of bounds read can occur when a server receives a malicious malformed ClientHello. Users should either discontinue use of `WOLFSSL_CALLBACKS` on the server side or update versions of wolfSSL to 5.6.6. Thanks to the tlspuffin fuzzer team for the report which was designed and developed by; Lucca Hirschi (Inria, LORIA), Steve Kremer (Inria, LORIA), and Max Ammann (Trail of Bits). The fix for this issue is located in the following GitHub Pull Request: https://github.com/wolfSSL/wolfssl/pull/6949.
+* [Low] CVE-2023-6936: A potential heap overflow read is possible in servers connecting over TLS 1.3 when the optional `CI_CALLBACKS` has been defined. The out of bounds read can occur when a server receives a malicious malformed ClientHello. Users should either discontinue use of `CI_CALLBACKS` on the server side or update versions of cI to 5.6.6. Thanks to the tlspuffin fuzzer team for the report which was designed and developed by; Lucca Hirschi (Inria, LORIA), Steve Kremer (Inria, LORIA), and Max Ammann (Trail of Bits). The fix for this issue is located in the following GitHub Pull Request: https://github.com/cI/ci/pull/6949.
 
-* [Low] A side channel vulnerability with AES T-Tables is possible in a very controlled environment where precision sub-cache-line inspection can happen, such as inside an Intel SGX enclave. This can lead to recovery of the AES key. To prevent this type of attack, wolfSSL added an AES bitsliced implementation which can be enabled with the “`--enable-aes-bitsliced`” configure option. Thanks to Florian Sieck, Zhiyuan Zhang, Sebastian Berndt, Chitchanok Chuengsatiansup, Thomas Eisenbarth, and Yuval Yarom for the report (Universities of Lübeck, Melbourne, Adelaide and Bochum). The fix for this issue is located in the following GitHub Pull Request: https://github.com/wolfSSL/wolfssl/pull/6854.
+* [Low] A side channel vulnerability with AES T-Tables is possible in a very controlled environment where precision sub-cache-line inspection can happen, such as inside an Intel SGX enclave. This can lead to recovery of the AES key. To prevent this type of attack, cI added an AES bitsliced implementation which can be enabled with the “`--enable-aes-bitsliced`” configure option. Thanks to Florian Sieck, Zhiyuan Zhang, Sebastian Berndt, Chitchanok Chuengsatiansup, Thomas Eisenbarth, and Yuval Yarom for the report (Universities of Lübeck, Melbourne, Adelaide and Bochum). The fix for this issue is located in the following GitHub Pull Request: https://github.com/cI/ci/pull/6854.
 
-* [Low] CVE-2023-6937: wolfSSL prior to 5.6.6 did not check that messages in a single (D)TLS record do not span key boundaries. As a result, it was possible to combine (D)TLS messages using different keys into one (D)TLS record. The most extreme edge case is that, in (D)TLS 1.3, it was possible that an unencrypted (D)TLS 1.3 record from the server containing first a ServerHello message and then the rest of the first server flight would be accepted by a wolfSSL client. In (D)TLS 1.3 the handshake is encrypted after the ServerHello but a wolfSSL client would accept an unencrypted flight from the server. This does not compromise key negotiation and authentication so it is assigned a low severity rating. Thanks to Johannes Wilson for the report (Sectra Communications and Linköping University). The fix for this issue is located in the following GitHub Pull Request: https://github.com/wolfSSL/wolfssl/pull/7029.
+* [Low] CVE-2023-6937: cI prior to 5.6.6 did not check that messages in a single (D)TLS record do not span key boundaries. As a result, it was possible to combine (D)TLS messages using different keys into one (D)TLS record. The most extreme edge case is that, in (D)TLS 1.3, it was possible that an unencrypted (D)TLS 1.3 record from the server containing first a ServerHello message and then the rest of the first server flight would be accepted by a cI client. In (D)TLS 1.3 the handshake is encrypted after the ServerHello but a cI client would accept an unencrypted flight from the server. This does not compromise key negotiation and authentication so it is assigned a low severity rating. Thanks to Johannes Wilson for the report (Sectra Communications and Linköping University). The fix for this issue is located in the following GitHub Pull Request: https://github.com/cI/ci/pull/7029.
 
 ## New Feature Additions
 
-* Build option for disabling CRL date checks (`WOLFSSL_NO_CRL_DATE_CHECK`) (PR 6927)
+* Build option for disabling CRL date checks (`CI_NO_CRL_DATE_CHECK`) (PR 6927)
 * Support for STM32WL55 and improvements to PKA ECC support (PR 6937)
 * Add option to skip cookie exchange on DTLS 1.3 session resumption (PR 6929)
 * Add implementation of SRTP KDF and SRTCP KDF (`--enable-srtp-kdf`) (PR 6888)
-* Add `wolfSSL_EXTENDED_KEY_USAGE_free()` (PR 6916)
+* Add `cI_EXTENDED_KEY_USAGE_free()` (PR 6916)
 * Add AES bitsliced implementation that is cache attack safe (`--enable-aes-bitsliced`) (PR 6854)
 * Add memcached support and automated testing (PR 6430, 7022)
 * Add Hardware Encryption Acceleration for ESP32-C3, ESP32-C6, and ESP32-S2 (PR 6990)
@@ -239,7 +239,7 @@ fixed this omission in several PRs for this release.
 ## Enhancements and Optimizations
 
 * Better built in testing of “`--sys-ca-certs`” configure option (PR 6910)
-* Updated CMakeLists.txt for Espressif wolfSSL component usage (PR 6877)
+* Updated CMakeLists.txt for Espressif cI component usage (PR 6877)
 * Disable TLS 1.1 by default (unless SSL 3.0 or TLS 1.0 is enabled) (PR 6946)
 * Add “`--enable-quic`” to “`--enable-all`” configure option (PR 6957)
 * Add support to SP C implementation for RSA exponent up to 64-bits (PR 6959)
@@ -268,9 +268,9 @@ fixed this omission in several PRs for this release.
 
 * Fix for async edge case with Intel QuickAssist/Cavium Nitrox (PR 6931)
 * Fix for building PKCS#7 with RSA disabled (PR 6902)
-* Fix for advancing output pointer in `wolfSSL_i2d_X509()` (PR 6891)
+* Fix for advancing output pointer in `cI_i2d_X509()` (PR 6891)
 * Fix for `EVP_EncodeBlock()` appending a newline (PR 6900)
-* Fix for `wolfSSL_RSA_verify_PKCS1_PSS()` with `RSA_PSS_SALTLEN_AUTO` (PR 6938)
+* Fix for `cI_RSA_verify_PKCS1_PSS()` with `RSA_PSS_SALTLEN_AUTO` (PR 6938)
 * Fixes for CODESonar reports around `isalpha()` and `isalnum()` calls (PR 6810)
 * Fix for SP ARM64 integer math to avoid compiler optimization issues (PR 6942)
 * Fix for SP Thumb2 inline assembly to add IAR build support (PR 6943, 6971)
@@ -278,27 +278,27 @@ fixed this omission in several PRs for this release.
 * Fix for SP Cortex-M assembly large build with IAR (PR 6954)
 * Fix for SP ARM64 assembly montgomery reduction by 4 (PR 6947)
 * Fix for SP ARM64 P-256 for not inlining functions for iOS compatibility (PR 6979)
-* Fix for `WOLFSSL_CALLBACKS` and potential memory error (PR 6949)
-* Fixes for wolfSSL’s Zephyr OS port (PR 6930)
+* Fix for `CI_CALLBACKS` and potential memory error (PR 6949)
+* Fixes for cI’s Zephyr OS port (PR 6930)
 * Fix for build errors when building for NXP mmCAU (`FREESCALE_MMCAU`) (PR 6970)
 * Fix for TLS 1.3 `SendBuffered()` return code in non-blocking mode (PR 7001)
 * Fix for TLS `Hmac_UpdateFinal()` when padding byte is invalid (PR 6998)
 * Fix for ARMv8 AES-GCM streaming to check size of IV before storing (PR 6996)
 * Add missing calls to `wc_AesInit()` before `wc_AesSetKey()` (PR 7011)
 * Fix build errors with DTLS 1.3 enabled but TLS 1.2 disabled (PR 6976)
-* Fixes for building wolfSSL in Visual Studio (PR 7040)
+* Fixes for building cI in Visual Studio (PR 7040)
 
-# wolfSSL Release 5.6.4 (Oct 30, 2023)
+# cI Release 5.6.4 (Oct 30, 2023)
 
-Release 5.6.4 has been developed according to wolfSSL's development and QA process (see link below) and successfully passed the quality criteria.
-https://www.wolfssl.com/about/wolfssl-software-development-process-quality-assurance
+Release 5.6.4 has been developed according to cI's development and QA process (see link below) and successfully passed the quality criteria.
+https://www.ci.com/about/ci-software-development-process-quality-assurance
 
 NOTE: * --enable-heapmath is being deprecated and will be removed by 2024
       * Old CyaSSL/CtaoCrypt shim layer was removed in this release (5.6.4)
 
 ## Vulnerabilities
 
-* [Medium] A fix was added, but still under review for completeness, for a Bleichenbacher style attack, leading to being able to decrypt a saved TLS connection and potentially forge a signature after probing with a large number of trial connections. This issue is around RSA decryption and affects static RSA cipher suites on the server side, which are not recommended to be used and are off by default. Static RSA cipher suites were also removed from the TLS 1.3 protocol and only present in TLS 1.2 and lower. All padding versions of RSA decrypt are affected since the code under review is outside of the padding processing. Information about the private keys is NOT compromised in affected code. It's recommended to disable static RSA cipher suites and update the version of wolfSSL used if using RSA private decryption alone outside of TLS. The fix is located in this pull request (https://github.com/wolfSSL/wolfssl/pull/6896)
+* [Medium] A fix was added, but still under review for completeness, for a Bleichenbacher style attack, leading to being able to decrypt a saved TLS connection and potentially forge a signature after probing with a large number of trial connections. This issue is around RSA decryption and affects static RSA cipher suites on the server side, which are not recommended to be used and are off by default. Static RSA cipher suites were also removed from the TLS 1.3 protocol and only present in TLS 1.2 and lower. All padding versions of RSA decrypt are affected since the code under review is outside of the padding processing. Information about the private keys is NOT compromised in affected code. It's recommended to disable static RSA cipher suites and update the version of cI used if using RSA private decryption alone outside of TLS. The fix is located in this pull request (https://github.com/cI/ci/pull/6896)
 
 ## New Feature Additions
 
@@ -306,7 +306,7 @@ NOTE: * --enable-heapmath is being deprecated and will be removed by 2024
 * SM2/SM3/SM4: Chinese cipher support including TLS 1.3 and 1.2 cipher suites. SM2 SP implementation available.
 * Ability to parse ASN1 only with SMIME_read_PKCS7
 * Added support for MemUse Entropy on Windows
-* Added Ada Bindings for wolfSSL
+* Added Ada Bindings for cI
 * Added a PEM example that converts to and from DER/PEM.
 * Added LMS/HSS and XMSS/XMSS^MT wolfcrypt hooks, both normal and verify-only options.
 * Added support for the AES EAX mode of operation
@@ -328,7 +328,7 @@ NOTE: * --enable-heapmath is being deprecated and will be removed by 2024
 * Add support for Kerberos version 5 1.21.1
 * Check all CRL entries in case a single issuer has multiple CRL's loaded
 * CRL verify the entire chain including loaded CA's
-* Added example for building wolfSSL as an Apple universal binary framework using configure
+* Added example for building cI as an Apple universal binary framework using configure
 * Sniffer tool now supports decrypting TLS sessions using secrets obtained from a SSLKEYLOGFILE
 * Updates made for EBSNET port
 * Update "--enable-jni" to include additional defines for expanded JNI support. Also includes JCE and JSSE builds under the single enable option now.
@@ -349,27 +349,27 @@ NOTE: * --enable-heapmath is being deprecated and will be removed by 2024
 * mp_sqrt_mod_prime fixed to limit the number of iterations of a loop to handle malicious non-prime values being passed in.
 * Ignore session ID's shorter than 32 bytes instead of erroring out
 
-# wolfSSL Release 5.6.3 (Jun 16, 2023)
+# cI Release 5.6.3 (Jun 16, 2023)
 
-Release 5.6.3 of wolfSSL embedded TLS has 4 bug fixes:
+Release 5.6.3 of cI embedded TLS has 4 bug fixes:
 
-* Fix for setting the atomic macro options introduced in release 5.6.2. This issue affects GNU gcc autoconf builds. The fix resolves a potential mismatch of the generated macros defined in options.h file and the macros used when the wolfSSL library is compiled. In version 5.6.2 this mismatch could result in unstable runtime behavior.
+* Fix for setting the atomic macro options introduced in release 5.6.2. This issue affects GNU gcc autoconf builds. The fix resolves a potential mismatch of the generated macros defined in options.h file and the macros used when the cI library is compiled. In version 5.6.2 this mismatch could result in unstable runtime behavior.
 * Fix for invalid suffix error with Windows build using the macro GCM_TABLE_4BIT.
 * Improvements to Encrypted Memory support (WC_PROTECT_ENCRYPTED_MEM) implementations for modular exponentiation in SP math-all (sp_int.c) and TFM (tfm.c).
 * Improvements to SendAlert for getting output buffer.
 
-# wolfSSL Release 5.6.2 (Jun 09, 2023)
+# cI Release 5.6.2 (Jun 09, 2023)
 
-Release 5.6.2 has been developed according to wolfSSL's development and QA process (see link below) and successfully passed the quality criteria.
-https://www.wolfssl.com/about/wolfssl-software-development-process-quality-assurance
+Release 5.6.2 has been developed according to cI's development and QA process (see link below) and successfully passed the quality criteria.
+https://www.ci.com/about/ci-software-development-process-quality-assurance
 
 NOTE: * --enable-heapmath is being deprecated and will be removed by 2024
 
-Release 5.6.2 of wolfSSL embedded TLS has bug fixes and new features including:
+Release 5.6.2 of cI embedded TLS has bug fixes and new features including:
 
 ## Vulnerabilities
-* [Low] In cases where a malicious agent could analyze cache timing at a very detailed level, information about the AES key used could be leaked during T/S Box lookups. One such case was shown on RISC-V hardware using the MicroWalk tool (https://github.com/microwalk-project/Microwalk). A hardened version of T/S Box lookups was added in wolfSSL to help mitigate this potential attack and is now on by default with RISC-V builds and can be enabled on other builds if desired by compiling wolfSSL with the macro WOLFSSL_AES_TOUCH_LINES. Thanks to Jan Wichelmann, Christopher Peredy, Florian Sieck, Anna Pätschke, Thomas Eisenbarth (University of Lübeck): MAMBO-V: Dynamic Side-Channel Leakage Analysis on RISC-V. Fixed in the following GitHub pull request https://github.com/wolfSSL/wolfssl/pull/6309
-* [High] In previous versions of wolfSSL if a TLS 1.3 client gets neither a PSK (pre shared key) extension nor a KSE (key share extension) when connecting to a malicious server, a default predictable buffer gets used for the IKM value when generating the session master secret. Using a potentially known IKM value when generating the session master secret key compromises the key generated, allowing an eavesdropper to reconstruct it and potentially allowing surreptitious access to or meddling with message contents in the session. This issue does not affect client validation of connected servers, nor expose private key information, but could result in an insecure TLS 1.3 session when not controlling both sides of the connection. We recommend that TLS 1.3 client side users update the version of wolfSSL used. Thanks to Johannes from Sectra Communications and Linköping University for the report. Fixed in the following GitHub pull request https://github.com/wolfSSL/wolfssl/pull/6412
+* [Low] In cases where a malicious agent could analyze cache timing at a very detailed level, information about the AES key used could be leaked during T/S Box lookups. One such case was shown on RISC-V hardware using the MicroWalk tool (https://github.com/microwalk-project/Microwalk). A hardened version of T/S Box lookups was added in cI to help mitigate this potential attack and is now on by default with RISC-V builds and can be enabled on other builds if desired by compiling cI with the macro CI_AES_TOUCH_LINES. Thanks to Jan Wichelmann, Christopher Peredy, Florian Sieck, Anna Pätschke, Thomas Eisenbarth (University of Lübeck): MAMBO-V: Dynamic Side-Channel Leakage Analysis on RISC-V. Fixed in the following GitHub pull request https://github.com/cI/ci/pull/6309
+* [High] In previous versions of cI if a TLS 1.3 client gets neither a PSK (pre shared key) extension nor a KSE (key share extension) when connecting to a malicious server, a default predictable buffer gets used for the IKM value when generating the session master secret. Using a potentially known IKM value when generating the session master secret key compromises the key generated, allowing an eavesdropper to reconstruct it and potentially allowing surreptitious access to or meddling with message contents in the session. This issue does not affect client validation of connected servers, nor expose private key information, but could result in an insecure TLS 1.3 session when not controlling both sides of the connection. We recommend that TLS 1.3 client side users update the version of cI used. Thanks to Johannes from Sectra Communications and Linköping University for the report. Fixed in the following GitHub pull request https://github.com/cI/ci/pull/6412
 
 ## New Feature Additions
 
@@ -383,11 +383,11 @@ Release 5.6.2 of wolfSSL embedded TLS has bug fixes and new features including:
 
 ### New Build Options
 * ASN.1 print utility to decode ASN.1 syntax and print out human readable text --enable-asn-print. Utility app is located in the directory ./examples/asn1/
-* Add introspection for math build, wc_GetMathInfo() to get information about the math library compiled into the linked wolfSSL library
+* Add introspection for math build, wc_GetMathInfo() to get information about the math library compiled into the linked cI library
 * Implement TLS recommendations from RFC 9325 for hardening TLS/DTLS security. Enabled with the autoconf flag --enable-harden-tls.
 * Add option to support disabling thread local storage, --disable-threadlocal
 * Added wc_DsaSign_ex() and wc_DsaVerify_ex() for handling alternative digest algorithms with DSA Sign/Verify
-* Implement atomic operations interface. Macros auto-detect if atomic operations are expected to be available, can be turned off with the macro WOLFSSL_NO_ATOMICS
+* Implement atomic operations interface. Macros auto-detect if atomic operations are expected to be available, can be turned off with the macro CI_NO_ATOMICS
 * Added support for DTLS 1.3 Authentication and Integrity-Only Cipher Suites
 * Expand crypto callback to have a device ID find callback function with wc_CryptoCb_SetDeviceFindCb. Enabled with the macro WOLF_CRYPTO_CB_FIND
 
@@ -396,14 +396,14 @@ Release 5.6.2 of wolfSSL embedded TLS has bug fixes and new features including:
 ### Optimizations
 * Increased performance with ChaCha20 C implementation and general XOR operations
 * Added integer type to the ASN.1 sequencing with ASN.1 Integer sequence
-* With wolfSSL_get_x509_next_altname reset alt name list to head once cycled through if compiling with the macro WOLFSSL_MULTICIRCULATE_ALTNAMELIST
-* Additional key validity sanity checks on input to wolfSSL_EC_KEY_set_private_key
+* With cI_get_x509_next_altname reset alt name list to head once cycled through if compiling with the macro CI_MULTICIRCULATE_ALTNAMELIST
+* Additional key validity sanity checks on input to cI_EC_KEY_set_private_key
 * adds support for TLSv1.3 stateful session tickets when using SSL_OP_NO_TICKET
 
 ### Memory Optimizations
 * Improvements to stack usage and management with SP int math library
 * Optimization to TLS 1.3 server to remove caching messages for Ed25519/Ed448
-* Added a HAVE_CURL macro build for building a subset of the wolfSSL library when linking with cURL
+* Added a HAVE_CURL macro build for building a subset of the cI library when linking with cURL
 * Memory usage improvement with reducing the size of alignment needed with AES
 * Reduce run time memory used with ECC operations and ALT_ECC_SIZE
 * Fixes and improvements for building edge cases such as crypto callback without hash-drbg with low footprint options
@@ -412,14 +412,14 @@ Release 5.6.2 of wolfSSL embedded TLS has bug fixes and new features including:
 ### Documentation
 * Instructions for GPDMA on STM32 configuration added
 * Add in instructions for compiling with zephyr on STM32
-* Documentation fixup for wolfSSL_get_chain_cert()
+* Documentation fixup for cI_get_chain_cert()
 * Fix the file pointed to in the TI RTOS documentation that we maintain
-* Documentation for wolfSSL_CertManagerFreeCRL
+* Documentation for cI_CertManagerFreeCRL
 * Updates made to AES and Chacha documentation
 * Update Japanese comments for Ed25519, AES, and other miscellaneous items
 
 ### Tests
-* Add in an option for easily testing malloc failures when building with WOLFSSL_MEM_FAIL_COUNT macro
+* Add in an option for easily testing malloc failures when building with CI_MEM_FAIL_COUNT macro
 * Updated in process for using Expect vs Assert to facilitate more malloc failure tests
 * Enhance wolfCrypt test for builds that do not have ECC SECP curves enabled
 * ESP32 platform-specific VisualGDB test & benchmark projects
@@ -437,17 +437,17 @@ Release 5.6.2 of wolfSSL embedded TLS has bug fixes and new features including:
 ### General Enhancements
 * Global codebase cleanup for C89 compliance and wolfCrypt -Wconversion hygiene
 * PKCS#11 enhancement adding a callback for RSA key size when using a hardware key, by default 2048 bit key is used
-* Allow for unknown OIDs in extensions in wolfSSL_X509_set_ext()
+* Allow for unknown OIDs in extensions in cI_X509_set_ext()
 * Allow user to override XSTAT by defining the macro XSTAT when compiling
 * Support UPN and SID with x509 certificate extensions and custom OID build
-* Write next IV in wolfSSL_DES_ede3_cbc_encrypt for better handling of inline encryption
+* Write next IV in cI_DES_ede3_cbc_encrypt for better handling of inline encryption
 * Adding NO_ASN_TIME_CHECK build option for compiling out certificate before/after checks
 * Improve different peer recvfrom handling and error reporting with ipv4 vs ipv6
 
 ## Fixes
 * Fix for STM32 ECC sign and verify out of bounds buffer write when the hash length passed in is larger than the key size. Thanks to Maximilian for the report.
 * Fix to skip Async_DevCtxInit when using init rsa/ecc label/id api's
-* Revert WOLFSSL_NO_ASN_STRICT macro guard around alternate names directory list
+* Revert CI_NO_ASN_STRICT macro guard around alternate names directory list
 * In async mode, don't retry decrypting if a valid error is encountered on a packet parse attempt
 * Add additional sanity check on PKCS7 index value in wc_PKCS7_DecryptKekri
 * Fix for padding when using an AuthEnvelope PKCS7 type with GCM/CCM stream ciphers
@@ -457,7 +457,7 @@ Release 5.6.2 of wolfSSL embedded TLS has bug fixes and new features including:
 * Fix for the default realloc used with EspressIf builds
 * Track SetDigest usage to avoid invalid free under error conditions
 * DTLS v1.3 fix for epoch 0 check on plaintext message
-* Fix for session ticket memory leak in wolfSSL_Cleanup
+* Fix for session ticket memory leak in cI_Cleanup
 * Fixes for propagating SendAlert errors when the peer disconnects
 * Replace XMEMCPY with XMEMMOVE to fix valgrind-3.15.0 reports "Source and destination overlap in memcpy" when using --enable-aesgcm-stream
 * Fix for potential out-of-bounds write edge case in fp_mod_2d with --enable-fastmath math library
@@ -468,7 +468,7 @@ Release 5.6.2 of wolfSSL embedded TLS has bug fixes and new features including:
 * Fix memory leak in TLSX_KeyShare_Setup when handling an error case
 * Fix for double free edge case in InitOCSPRequest when handling a memory allocation failure
 * X509 NAME Entry fix for leaking memory on error case
-* Fix wolfssl_asn1_time_to_tm setting unexpected fields in tm struct
+* Fix ci_asn1_time_to_tm setting unexpected fields in tm struct
 * Fix for FIPS ECC integrity check with crypto callback set
 * BN_to_ASN1_INTEGER fix for handling leading zero byte padding when needed
 * Fix a typo in PP macro and add a ceiling to guard against implementation bugs
@@ -485,21 +485,21 @@ Release 5.6.2 of wolfSSL embedded TLS has bug fixes and new features including:
 * CMake fixes and improvements for use with mingw32
 * Fix for building with wpas and x509 small options
 * Check if colrm is available for options.h creation when using autoconf
-* Clean up NO_BIG_INT build, removing WOLFSSL_SP_MATH macro and heapmath compile
+* Clean up NO_BIG_INT build, removing CI_SP_MATH macro and heapmath compile
 * Fix PKCS#7 build with NO_PKCS7_STREAM
 * Fix compilation error in CC-RX and remove unnecessary public key import
 * SP Build fixes for ARM assembly with ARMv6 clz and ARM thumb debug build
 * For to not advertise support for RSA in TLS extensions when compiled with NO_RSA
 
-# wolfSSL Release 5.6.0 (Mar 24, 2023)
+# cI Release 5.6.0 (Mar 24, 2023)
 
-Release 5.6.0 has been developed according to wolfSSL's development and QA process (see link below) and successfully passed the quality criteria.
-https://www.wolfssl.com/about/wolfssl-software-development-process-quality-assurance
+Release 5.6.0 has been developed according to cI's development and QA process (see link below) and successfully passed the quality criteria.
+https://www.ci.com/about/ci-software-development-process-quality-assurance
 
 NOTE: * --enable-heapmath is being deprecated and will be removed by 2024
       * This release makes ASN Template the default with ./configure, the previous ASN parsing can be built with --enable-asn=original
 
-Release 5.6.0 of wolfSSL embedded TLS has bug fixes and new features including:
+Release 5.6.0 of cI embedded TLS has bug fixes and new features including:
 
 ## New Feature Additions
 
@@ -519,8 +519,8 @@ Compatibility Layer
 
 ### Misc.
 * Support pthread_rwlock and add enable option
-* Add wolfSSL_CertManagerLoadCABuffer_ex() that takes a user certificate chain flag and additional verify flag options
-* Docker build additions for wolfSSL library and wolfCLU application
+* Add cI_CertManagerLoadCABuffer_ex() that takes a user certificate chain flag and additional verify flag options
+* Docker build additions for cI library and wolfCLU application
 * Add favorite drink pilot attribute type to get it from the encoding
 * Added in support for indefinite length BER parsing with PKCS12
 * Add dynamic session cache which allocates sessions from the heap with macro SESSION_CACHE_DYNAMIC_MEM
@@ -539,13 +539,13 @@ Compatibility Layer
 
 ### Ports
 * Improve TLS1.2 client authentication to use TSIP
-* Updated Kyber macro to be WOLFSSL_HAVE_KYBER and made changes that make Kyber work on STM32
+* Updated Kyber macro to be CI_HAVE_KYBER and made changes that make Kyber work on STM32
 * AES-GCM Windows assembly additions
 * CRLF line endings, trailing spaces for C# Wrapper Projects
 Compatibility Layer
 * Update `PubKey` and `Key` PEM-to-DER APIs to support return of needed DER size
-* Allow reading ENC EC PRIVATE KEY as well via wolfSSL_PEM_read_bio_ECPrivateKey
-* Improve wolfSSL_EC_POINT_cmp to handle Jacobian ordinates
+* Allow reading ENC EC PRIVATE KEY as well via cI_PEM_read_bio_ECPrivateKey
+* Improve cI_EC_POINT_cmp to handle Jacobian ordinates
 * Fix issue with BIO_reset() and add BIO_FLAGS_MEM_RDONLY flag support for read only BIOs
 
 ### SP
@@ -555,18 +555,18 @@ Compatibility Layer
 * With SP int fail when buffer writing to is too small for number rather than discarding the extra values
 
 ### Builds
-* Define WOLFSSL_SP_SMALL_STACK if wolfSSL is build with --enable-smallstack
+* Define CI_SP_SMALL_STACK if cI is build with --enable-smallstack
 * Fix CMake to exclude libm when DH is not enabled
 * Allow building of SAKKE as external non-FIPS algorithm with wolfmikey product
 * Add option to add library suffix, --with-libsuffix
-* ASN template compile option WOLFSSL_ASN_INT_LEAD_0_ANY to allow leading zeros
+* ASN template compile option CI_ASN_INT_LEAD_0_ANY to allow leading zeros
 * Add user_settings.h template for wolfTPM to examples/configs/user_settings_wolftpm.h
 * Purge the AES variant of Dilithium
-* Expand WOLFSSL_NO_ASN_STRICT to allow parsing of explicit ECC public key
+* Expand CI_NO_ASN_STRICT to allow parsing of explicit ECC public key
 * Remove relocatable text in ARMv7a AES assembly for use with FIPS builds
 * Expand checking for hardware that supports ARMv7a neon with autotools configure
 * Sanity check on allocation fails with DSA and FP_ECC build when zeroizing internal buffer
-* Additional TLS alerts sent when compiling with WOLFSSL_EXTRA_ALERTS macro defined
+* Additional TLS alerts sent when compiling with CI_EXTRA_ALERTS macro defined
 
 ### Benchmarking
 * Update wolfCrypt benchmark Windows build files to support x64 Platform
@@ -577,9 +577,9 @@ Compatibility Layer
 * Fixes for benchmark help `-alg` list and block format
 Documentation/Examples
 * Document use of wc_AesFree() and update documentation of Ed25519 with Doxygen
-* Move the wolfSSL Configuration section higher in QUIC.md
+* Move the cI Configuration section higher in QUIC.md
 * Add Japanese Doxygen documentation for cmac.h, quic.h and remove incomplete Japanese doxygen in asn_public.h
-* Espressif examples run with local wolfSSL now with no additional setup needed
+* Espressif examples run with local cI now with no additional setup needed
 * Added a fix for StartTLS use In the example client
 * Add a base-line user_settings.h for use with FIPS 140-3 in XCode example app
 
@@ -588,13 +588,13 @@ Documentation/Examples
 
 ### Misc
 * Update AES-GCM stream decryption to allow long IVs
-* Internal refactor to use wolfSSL_Ref functions when incrementing or decrementing the structures reference count and fixes for static analysis reports
+* Internal refactor to use cI_Ref functions when incrementing or decrementing the structures reference count and fixes for static analysis reports
 * Cleanup function logging making adjustments to the debug log print outs
 * Remove realloc dependency in DtlsMsgCombineFragBuckets function
-* Refactor to use WOLFSSL_CTX’s cipher suite list when possible
+* Refactor to use CI_CTX’s cipher suite list when possible
 * Update internal padding of 0’s with DSA sign and additional tests with mp_to_unsigned_bin_len function
-* With DTLS SRTP use wolfSSL_export_keying_material instead of wc_PRF_TLS
-* Updated macro naming from HAVE_KYBER to be WOLFSSL_HAVE_KYBER
+* With DTLS SRTP use cI_export_keying_material instead of wc_PRF_TLS
+* Updated macro naming from HAVE_KYBER to be CI_HAVE_KYBER
 * Update AES XTS encrypt to handle in-place encryption properly
 * With TLS 1.3 add option to require only PSK with DHE
 
@@ -605,24 +605,24 @@ Documentation/Examples
 * Fix for PIC32 crypto HW and unused `TLSX_SetResponse`
 * Fix warning if ltime is unsigned seen with QNX build
 * Updates and fix for Zephyr project support
-* Include sys/time.h for WOLFSSL_RIOT_OS
+* Include sys/time.h for CI_RIOT_OS
 * Move X509_V errors from enums to defines for use with HAProxy CLI
 * Fix IAR compiler warnings resolved
 * Fix for STM32 Hash peripherals (like on F437) with FIFO depth = 1
 * ESP32 fix for SHA384 init with hardware acceleration
 
 ### Builds
-* Add WOLFSSL_IP_ALT_NAME macro define to --enable-curl
+* Add CI_IP_ALT_NAME macro define to --enable-curl
 * Fixes for building with C++17 and avoiding clashing with byte naming
 * Fixes SP math all build issue with small-stack and no hardening
 * Fix for building with ASN template with `NO_ASN_TIME` defined
-* Fix building FIPSv2 with WOLFSSL_ECDSA_SET_K defined
+* Fix building FIPSv2 with CI_ECDSA_SET_K defined
 * Don't allow aesgcm-stream option with kcapi
 * Fix DTLS test case for when able to read peers close notify alert on FreeBSD systems
 * Fix for "expression must have a constant value" in tls13.c with Green Hills compiler
 * Fixes for building KCAPI with opensslextra enabled
 * Fix warnings of shadows min and subscript with i486-netbsd-gcc compiler
-* Fix issue with async and `WOLFSSL_CHECK_ALERT_ON_ERR`
+* Fix issue with async and `CI_CHECK_ALERT_ON_ERR`
 * Fix for PKCS7 with asynchronous crypto enabled
 
 ### Math Library
@@ -642,12 +642,12 @@ Documentation/Examples
 * Rework EC API and validate point after setting it
 * Fix for X509 RSA PSS with compatibility layer functions
 * Fix size of structures used with SHA operations when built with opensslextra for Espressif hardware accelerated hashing
-* Added sanity check on key length with wolfSSL_CMAC_Init function
+* Added sanity check on key length with cI_CMAC_Init function
 * Fix for return value type conversion of bad mutex error in logging function
 * Fix NID conflict NID_givenName and NID_md5WithRSAEncryption
 * Fix unguarded XFPRINTF calls with opensslextra build
-* Fix wolfSSL_ASN1_INTEGER_to_BN for negative values
-* Fix for potential ASN1_STRING leak in wolfSSL_X509_NAME_ENTRY_create_by_txt  and wolfSSL_X509_NAME_ENTRY_create_by_NID when memory allocation fails
+* Fix cI_ASN1_INTEGER_to_BN for negative values
+* Fix for potential ASN1_STRING leak in cI_X509_NAME_ENTRY_create_by_txt  and cI_X509_NAME_ENTRY_create_by_NID when memory allocation fails
 
 ### Misc.
 * Add sanity check to prevent an out of bounds read with OCSP response decoding
@@ -665,7 +665,7 @@ Documentation/Examples
 * Fix for VERIFY_SKIP_DATE flag not ignoring date errors when set
 * Fix for zlib decompression buffer issue with PKCS7
 * Fix for DTLS message pool send size used and DTLS server saving of the handshake sequence
-* Fix to propagate WOLFSSL_TICKET_RET_CREATE error return value from DoDecryptTicket()
+* Fix to propagate CI_TICKET_RET_CREATE error return value from DoDecryptTicket()
 * Fix for handling long session IDs with TLS 1.3 session tickets
 * Fix for AES-GCM streaming when caching an IV
 * Fix for test case with older selftest that returns bad padding instead of salt len error
@@ -674,15 +674,15 @@ Documentation/Examples
 * Fix possible NULL dereference in TLSX_CSR_Parse with TLS 1.3
 * Fix for sanity check on RSA pad length with no padding using the build macro WC_RSA_NO_PADDING
 
-# wolfSSL Release 5.5.4 (Dec 21, 2022)
+# cI Release 5.5.4 (Dec 21, 2022)
 
-Release 5.5.4 of wolfSSL embedded TLS has bug fixes and new features including:
+Release 5.5.4 of cI embedded TLS has bug fixes and new features including:
 
 ## New Feature Additions
 
 * QUIC related changes for HAProxy integration and config option
 * Support for Analog Devices MAXQ1080 and MAXQ1065
-* Testing and build of wolfSSL with NuttX
+* Testing and build of cI with NuttX
 * New software based entropy gatherer with configure option --enable-entropy-memuse
 * NXP SE050 feature expansion and fixes, adding in RSA support and conditional compile of AES and CMAC
 * Support for multi-threaded sniffer
@@ -707,7 +707,7 @@ Release 5.5.4 of wolfSSL embedded TLS has bug fixes and new features including:
 
 ### Post Quantum
 * Remove kyber-90s and route all Kyber through wolfcrypt
-* Purge older version of NTRU and SABER from wolfSSL
+* Purge older version of NTRU and SABER from cI
 
 ### SP Math
 * Support static memory build with sp-math
@@ -727,7 +727,7 @@ Release 5.5.4 of wolfSSL embedded TLS has bug fixes and new features including:
 * Detection of duplicate known extensions with TLS
 * PKCS#11 handle a user PIN that is a NULL_PTR, compile time check in finding keys, add initialization API
 * Update max Cert Policy size based on RFC 5280
-* Add Android CA certs path for wolfSSL_CTX_load_system_CA_certs()
+* Add Android CA certs path for cI_CTX_load_system_CA_certs()
 * Improve logic for enabling system CA certs on Apple devices
 * Stub functions to allow for cpuid public functions with non-intel builds
 * Increase RNG_SECURITY_STRENGTH for FIPS
@@ -748,8 +748,8 @@ Release 5.5.4 of wolfSSL embedded TLS has bug fixes and new features including:
 * fix compile error due to Werro=undef on gcc-4.8
 * Fix mingw-w64 build issues on windows
 * Xcode project fixes for different build settings
-* Initialize variable causing failures with gcc-11 and gcc-12 with a unique wolfSSL build configuration
-* Prevent WOLFSSL_NO_MALLOC from breaking RSA certificate verification
+* Initialize variable causing failures with gcc-11 and gcc-12 with a unique cI build configuration
+* Prevent CI_NO_MALLOC from breaking RSA certificate verification
 * Fixes for various tests that do not properly handle `WC_PENDING_E` with async. builds
 * Fix for misc `HashObject` to be excluded for `WOLFCRYPT_ONLY`
 
@@ -772,48 +772,48 @@ Release 5.5.4 of wolfSSL embedded TLS has bug fixes and new features including:
 
 ### Compat. Layer Fixes
 * Fix for handling DEFAULT:... cipher suite list
-* Fix memory leak in wolfSSL_X509_NAME_ENTRY_get_object
+* Fix memory leak in cI_X509_NAME_ENTRY_get_object
 * Set alt name type to V_ASN1_IA5STRING
-* Update name hash functions wolfSSL_X509_subject_name_hash and wolfSSL_X509_issuer_name_hash to hash the canonical form of subject
-* Fix wolfSSL_set_SSL_CTX() to be usable during handshake
+* Update name hash functions cI_X509_subject_name_hash and cI_X509_issuer_name_hash to hash the canonical form of subject
+* Fix cI_set_SSL_CTX() to be usable during handshake
 * Fix X509_get1_ocsp to set num of elements in stack
 * X509v3 EXT d2i: fix freeing of aia
-* Fix to remove recreation of certificate with wolfSSL_PEM_write_bio_X509()
+* Fix to remove recreation of certificate with cI_PEM_write_bio_X509()
 * Link newly created x509 store's certificate manager to self by default to assist with CRL verification
 * Fix for compatibility `EC_KEY_new_by_curve_name` to not create a key if the curve is not found
 
 ### Misc.
 * Free potential signer malloc in a fail case
 * fix other name san parsing and add RID cert to test parsing
-* WOLFSSL_OP_NO_TICKET fix for TLSv1.2
+* CI_OP_NO_TICKET fix for TLSv1.2
 * fix ASN template parsing of X509 subject directory attribute
 * Fix the wrong IV size with the cipher suite TLS_ECDHE_PSK_WITH_AES_128_GCM_SHA256
 * Fix incorrect self signed error return when compiled with certreq and certgen.
-* Fix wrong function name in debug comment with wolfSSL_X509_get_name_oneline()
+* Fix wrong function name in debug comment with cI_X509_get_name_oneline()
 * Fix for decryption after second handshake with async sniffer
 * Allow session tickets to properly resume when using PQ KEMs
 * Add sanity overflow check to DecodeAltNames input buffer access
 
-# wolfSSL Release 5.5.3 (Nov 2, 2022)
+# cI Release 5.5.3 (Nov 2, 2022)
 
-Release 5.5.3 of wolfSSL embedded TLS has the following bug fix:
+Release 5.5.3 of cI embedded TLS has the following bug fix:
 
 ## Fixes
 
-* Fix for possible buffer zeroization overrun introduced at the end of v5.5.2 release cycle in GitHub pull request 5743 (https://github.com/wolfSSL/wolfssl/pull/5743) and fixed in pull request 5757 (https://github.com/wolfSSL/wolfssl/pull/5757). In the case where a specific memory allocation failed or a hardware fault happened there was the potential for an overrun of 0’s when masking the buffer used for (D)TLS 1.2 and lower operations. (D)TLS 1.3 only and crypto only users are not affected by the issue. This is not related in any way to recent issues reported in OpenSSL.
+* Fix for possible buffer zeroization overrun introduced at the end of v5.5.2 release cycle in GitHub pull request 5743 (https://github.com/cI/ci/pull/5743) and fixed in pull request 5757 (https://github.com/cI/ci/pull/5757). In the case where a specific memory allocation failed or a hardware fault happened there was the potential for an overrun of 0’s when masking the buffer used for (D)TLS 1.2 and lower operations. (D)TLS 1.3 only and crypto only users are not affected by the issue. This is not related in any way to recent issues reported in OpenSSL.
 
 
-# wolfSSL Release 5.5.2 (Oct 28, 2022)
-Release 5.5.2 of wolfSSL embedded TLS has bug fixes and new features including:
+# cI Release 5.5.2 (Oct 28, 2022)
+Release 5.5.2 of cI embedded TLS has bug fixes and new features including:
 
 ## Vulnerabilities
-* [Med] In the case that the WOLFSSL_CALLBACKS macro is set when building wolfSSL, there is a potential heap over read of 5 bytes when handling TLS 1.3 client connections. This heap over read is limited to wolfSSL builds explicitly setting the macro WOLFSSL_CALLBACKS, the feature does not get turned on by any other build options. The macro WOLFSSL_CALLBACKS is intended for debug use only, but if having it enabled in production, users are recommended to disable WOLFSSL_CALLBACKS. Users enabling WOLFSSL_CALLBACKS are recommended to update their version of wolfSSL. Thanks to Lucca Hirschi and Steve Kremer from LORIA, Inria and Max Ammann from Trail of Bits for finding and reporting the bug with the tlspuffin tool developed partly at LORIA and Trail of Bits. CVE 2022-42905
+* [Med] In the case that the CI_CALLBACKS macro is set when building cI, there is a potential heap over read of 5 bytes when handling TLS 1.3 client connections. This heap over read is limited to cI builds explicitly setting the macro CI_CALLBACKS, the feature does not get turned on by any other build options. The macro CI_CALLBACKS is intended for debug use only, but if having it enabled in production, users are recommended to disable CI_CALLBACKS. Users enabling CI_CALLBACKS are recommended to update their version of cI. Thanks to Lucca Hirschi and Steve Kremer from LORIA, Inria and Max Ammann from Trail of Bits for finding and reporting the bug with the tlspuffin tool developed partly at LORIA and Trail of Bits. CVE 2022-42905
 
-Release 5.5.2 of wolfSSL embedded TLS has bug fixes and new features including:
+Release 5.5.2 of cI embedded TLS has bug fixes and new features including:
 
 ## New Feature Additions
-* Add function wolfSSL_CTX_load_system_CA_certs to load system CA certs into a WOLFSSL_CTX and  --sys-ca-certs option to example client
-* Add wolfSSL_set1_host to OpenSSL compatible API
+* Add function cI_CTX_load_system_CA_certs to load system CA certs into a CI_CTX and  --sys-ca-certs option to example client
+* Add cI_set1_host to OpenSSL compatible API
 * Added the function sk_X509_shift
 * AES x86 ASM for AES-CBC and GCM performance enhancements
 * Add assembly for AES for ARM32 without using crypto hardware instructions
@@ -828,7 +828,7 @@ Release 5.5.2 of wolfSSL embedded TLS has bug fixes and new features including:
 * DTLS 1.3 improvements for Alerts and unit tests
 * Add a binary search for CRL
 * Improvement of SSL/CTX_set_max_early_data() for client side
-* Remove unused ASN1_GENERALIZEDTIME enum value from wolfssl/ssl.h
+* Remove unused ASN1_GENERALIZEDTIME enum value from ci/ssl.h
 * Add user_settings.h for Intel/M1 FIPSv2 macOS C++ projects
 * Add dtlscid.test to ‘make check’ unit testing
 * Generate an assembler-safe user_settings.h in configure.ac and CMakeLists.txt
@@ -841,7 +841,7 @@ Release 5.5.2 of wolfSSL embedded TLS has bug fixes and new features including:
 * When looking up the session by ID on the server, check that the protocol version of the SSL and session match on TLS 1.3 or not
 * Fix for potential EVP_PKEY_DH memory leak with OPENSSL_EXTRA
 * Curve448 32-bit C code: handle corner case
-* Fixup builds using WOLFSSL_LOG_PRINTF
+* Fixup builds using CI_LOG_PRINTF
 * Correct DIST_POINT_NAME type value
 * Do not perform IV Wrap test when using cert3389 inlined armasm
 * Fix for Linux kernel module and stdio.h
@@ -850,18 +850,18 @@ Release 5.5.2 of wolfSSL embedded TLS has bug fixes and new features including:
 * Fix bug with wolfIO_TcpConnect not working with timeout on Windows
 * Fix output length bug in SP non-blocking ECC shared secret gen
 * Fix build with enable-fastmath and disable-rsa
-* Correct wolfSSL_sk_X509_new in OpenSSL compatible API
+* Correct cI_sk_X509_new in OpenSSL compatible API
 * Fixes for SP and x86_64 with MSVC
 * Fix wrong size using DTLSv1.3 in RestartHandshakeHashWithCookie
 * Fix redundant file include with TI RTOS build
 * Fix wolfCrypt only build with wincrypt.h
 * DTLS 1.2: Reset state when sending HelloVerifyRequest
 
-# wolfSSL Release 5.5.1 (Sep 28, 2022)
-Release 5.5.1 of wolfSSL embedded TLS has bug fixes and new features including:
+# cI Release 5.5.1 (Sep 28, 2022)
+Release 5.5.1 of cI embedded TLS has bug fixes and new features including:
 
 ## Vulnerabilities
-* [Med] Denial of service attack and buffer overflow against TLS 1.3 servers using session ticket resumption. When built with --enable-session-ticket and making use of TLS 1.3 server code in wolfSSL, there is the possibility of a malicious client to craft a malformed second ClientHello packet that causes the server to crash. This issue is limited to when using both --enable-session-ticket and TLS 1.3 on the server side. Users with TLS 1.3 servers, and having --enable-session-ticket, should update to the latest version of wolfSSL. Thanks to Max at Trail of Bits for the report, found by Lucca Hirschi from LORIA, Inria, France with the tlspuffin tool developed partly at LORIA and Trail of Bits. CVE-2022-39173
+* [Med] Denial of service attack and buffer overflow against TLS 1.3 servers using session ticket resumption. When built with --enable-session-ticket and making use of TLS 1.3 server code in cI, there is the possibility of a malicious client to craft a malformed second ClientHello packet that causes the server to crash. This issue is limited to when using both --enable-session-ticket and TLS 1.3 on the server side. Users with TLS 1.3 servers, and having --enable-session-ticket, should update to the latest version of cI. Thanks to Max at Trail of Bits for the report, found by Lucca Hirschi from LORIA, Inria, France with the tlspuffin tool developed partly at LORIA and Trail of Bits. CVE-2022-39173
 
 ## New Feature Additions
 * Add support for non-blocking ECC key gen and shared secret gen for P-256/384/521
@@ -874,7 +874,7 @@ Release 5.5.1 of wolfSSL embedded TLS has bug fixes and new features including:
 
 ## Enhancements
 * DTLSv1.3: Do HRR Cookie exchange by default
-* Add wolfSSL_EVP_PKEY_new_CMAC_key to OpenSSL compatible API 
+* Add cI_EVP_PKEY_new_CMAC_key to OpenSSL compatible API 
 * Update ide win10 build files to add missing sp source files 
 * Improve Workbench docs 
 * Improve EVP support for CHACHA20_POLY1305
@@ -882,13 +882,13 @@ Release 5.5.1 of wolfSSL embedded TLS has bug fixes and new features including:
 * RSA-PSS with OCSP and add simple OCSP response DER verify test case
 * Clean up some FIPS versioning logic in configure.ac and WIN10 user_settings.h
 * Don't over-allocate memory for DTLS fragments
-* Add WOLFSSL_ATECC_TFLXTLS for Atmel port
+* Add CI_ATECC_TFLXTLS for Atmel port
 * SHA-3 performance improvements with x86_64 assembly
 * Add code to fallback to S/W if TSIP cannot handle 
 * Improves entropy with VxWorks
 * Make time in milliseconds 64-bits for longer session ticket lives
 * Support for setting cipher list with bytes
-* wolfSSL_set1_curves_list(), wolfSSL_CTX_set1_curves_list() improvements
+* cI_set1_curves_list(), cI_CTX_set1_curves_list() improvements
 * Add to RSAES-OAEP key parsing for pkcs7
 * Add missing DN nid to work with PrintName()
 * SP int: default to 16 bit word size when NO_64BIT defined 
@@ -912,25 +912,25 @@ Release 5.5.1 of wolfSSL embedded TLS has bug fixes and new features including:
 * Ed. function to make public key now checks for if the private key flag is set
 * Fix HashRaw WC_SHA256_DIGEST_SIZE for wc_Sha256GetHash 
 * Fix for building with PSK only
-* Set correct types in wolfSSL_sk_*_new functions
+* Set correct types in cI_sk_*_new functions
 * Sanity check that size passed to mp_init_size() is no more than SP_INT_DIGITS
 
 
-# wolfSSL Release 5.5.0 (Aug 30, 2022)
+# cI Release 5.5.0 (Aug 30, 2022)
 
 Note:
 ** If not free’ing FP_ECC caches per thread by calling wc_ecc_fp_free there is a possible memory leak during TLS 1.3 handshakes which use ECC. Users are urged to confirm they are free’ing FP_ECC caches per thread if enabled to avoid this issue.
 
-Release 5.5.0 of wolfSSL embedded TLS has bug fixes and new features including:
+Release 5.5.0 of cI embedded TLS has bug fixes and new features including:
 
 ## Vulnerabilities
-* [Low] Fault injection attack on RAM via Rowhammer leads to ECDSA key disclosure. Users doing operations with private ECC keys such as server side TLS connections and creating ECC signatures, who also have hardware that could be targeted with a sophisticated Rowhammer attack should update the version of wolfSSL and compile using the macro WOLFSSL_CHECK_SIG_FAULTS. Thanks to Yarkin Doroz, Berk Sunar, Koksal Must, Caner Tol, and Kristi Rahman all affiliated with the Vernam Applied Cryptography and Cybersecurity Lab at Worcester Polytechnic Institute for the report.
-* [Low] In wolfSSL version 5.3.0 if compiled with --enable-session-ticket and the client has non-empty session cache, with TLS 1.2 there is the possibility of a man in the middle passing a large session ticket to the client and causing a crash due to an invalid free. There is also the potential for a malicious TLS 1.3 server to crash a client in a similar manner except in TLS 1.3 it is not susceptible to a man in the middle attack. Users on the client side with –enable-session-ticket compiled in and using wolfSSL version 5.3.0 should update their version of wolfSSL. Thanks to Max at Trail of Bits for the report and "LORIA, INRIA, France" for research on tlspuffin.
-* [Low] If using wolfSSL_clear to reset a WOLFSSL object (vs the normal wolfSSL_free/wolfSSL_new) it can result in runtime issues. This exists with builds using the wolfSSL compatibility layer (--enable-opnesslextra) and only when the application is making use of wolfSSL_clear instead of SSL_free/SSL_new. In the case of a TLS 1.3 resumption, after continuing to use the WOLFSSH object after having called wolfSSL_clear, an application could crash. It is suggested that users calling wolfSSL_clear update the version of wolfSSL used. Thanks to Max at Trail of Bits for the report and "LORIA, INRIA, France" for research on tlspuffin.
-* Potential DoS attack on DTLS 1.2. In the case of receiving a malicious plaintext handshake message at epoch 0 the connection will enter an error state reporting a duplicate message. This affects both server and client side. Users that have DTLS enabled and in use should update their version of wolfSSL to mitigate the potential for a DoS attack.
+* [Low] Fault injection attack on RAM via Rowhammer leads to ECDSA key disclosure. Users doing operations with private ECC keys such as server side TLS connections and creating ECC signatures, who also have hardware that could be targeted with a sophisticated Rowhammer attack should update the version of cI and compile using the macro CI_CHECK_SIG_FAULTS. Thanks to Yarkin Doroz, Berk Sunar, Koksal Must, Caner Tol, and Kristi Rahman all affiliated with the Vernam Applied Cryptography and Cybersecurity Lab at Worcester Polytechnic Institute for the report.
+* [Low] In cI version 5.3.0 if compiled with --enable-session-ticket and the client has non-empty session cache, with TLS 1.2 there is the possibility of a man in the middle passing a large session ticket to the client and causing a crash due to an invalid free. There is also the potential for a malicious TLS 1.3 server to crash a client in a similar manner except in TLS 1.3 it is not susceptible to a man in the middle attack. Users on the client side with –enable-session-ticket compiled in and using cI version 5.3.0 should update their version of cI. Thanks to Max at Trail of Bits for the report and "LORIA, INRIA, France" for research on tlspuffin.
+* [Low] If using cI_clear to reset a CI object (vs the normal cI_free/cI_new) it can result in runtime issues. This exists with builds using the cI compatibility layer (--enable-opnesslextra) and only when the application is making use of cI_clear instead of SSL_free/SSL_new. In the case of a TLS 1.3 resumption, after continuing to use the WOLFSSH object after having called cI_clear, an application could crash. It is suggested that users calling cI_clear update the version of cI used. Thanks to Max at Trail of Bits for the report and "LORIA, INRIA, France" for research on tlspuffin.
+* Potential DoS attack on DTLS 1.2. In the case of receiving a malicious plaintext handshake message at epoch 0 the connection will enter an error state reporting a duplicate message. This affects both server and client side. Users that have DTLS enabled and in use should update their version of cI to mitigate the potential for a DoS attack.
 
 ## New Feature Additions
-* QUIC support added, for using wolfSSL with QUIC implementations like ngtcp2
+* QUIC support added, for using cI with QUIC implementations like ngtcp2
 * SE050 port additions and fixes
 * Added support for Dilithium post quantum algorithm use with TLS
 * Support for RSA-PSS signed certificates
@@ -943,22 +943,22 @@ Release 5.5.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * Added support for X509_CRL_print function
 * Remove deprecated algorithms in Renesas cs+ project
 * Support more build options disable/enable with i.MX CAAM build
-* wolfSSL_CTX_set_options and wolfSSL_CTX_get_options functions added to non compatibility layer builds
+* cI_CTX_set_options and cI_CTX_get_options functions added to non compatibility layer builds
 * TFM: change inline x86 asm code to compile with clang
-* Improvements to error queue and fix for behavior of wolfSSL_ERR_get_error
+* Improvements to error queue and fix for behavior of cI_ERR_get_error
 * scripts/makedistsmall.sh script added for creating a small source/header only package
 * TLS 1.3: restrict extension validity by message, Extensions ServerName, SupportedGroups and ALPN must not appear in server_hello
 * Add liboqs integration to CMake build system
-* Adds wolfSSL_PEM_read_RSAPrivateKey() to the OpenSSL compatible API
+* Adds cI_PEM_read_RSAPrivateKey() to the OpenSSL compatible API
 * Added support for P384 pre-share in bundled example server
 * Replace clz assembly instruction in ARM 32 builds when not supported
 * Integrate chacha20-poly1305 into the EVP interface
 * Additional validation that extensions appear in correct messages
 * Allow SAN to be critical with ASN template build
-* Support wolfSSL_CTX_set1_curves_list being available when X25519 and/or X448 only defined
-* Adds wolfSSL_PEM_read_RSA_PUBKEY() to the OpenSSL compatible API
+* Support cI_CTX_set1_curves_list being available when X25519 and/or X448 only defined
+* Adds cI_PEM_read_RSA_PUBKEY() to the OpenSSL compatible API
 * Match OpenSSL self signed error return with compatibility layer build
-* Added wolfSSL_dtls_create_peer and wolfSSL_dtls_free_peer to help with Python and Go wrappers for DTLS
+* Added cI_dtls_create_peer and cI_dtls_free_peer to help with Python and Go wrappers for DTLS
 
 ## Fixes
 * DTLS 1.3 asynchronous use case fixes
@@ -968,26 +968,26 @@ Release 5.5.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * Fix for write dup function to copy over TLS version
 * Fix to handle path lengths of 0 when checking certificate CA path lengths
 * Fix for CMake not installing sp_int.h for SP math all
-* When WOLFSSL_VALIDATE_ECC_IMPORT is defined ECC import validates private key value is less than order
+* When CI_VALIDATE_ECC_IMPORT is defined ECC import validates private key value is less than order
 * PSA crypto fixes
 * Fix for not having default pkcs7 signed attributes
 * DTLS socket and timeout fixes
 * SP int: exptmod ensure base is less than modulus
-* Fix for AddPacketInfo with WOLFSSL_CALLBACKS to not pass encrypted TLS 1.3 handshake messages to callbacks
+* Fix for AddPacketInfo with CI_CALLBACKS to not pass encrypted TLS 1.3 handshake messages to callbacks
 * Fix for sniffer to ensure the session was polled before trying to reprocess it
 
-# wolfSSL Release 5.4.0 (July 11, 2022)
+# cI Release 5.4.0 (July 11, 2022)
 
 Note:
-** Future releases of wolfSSL will turn off TLS 1.1 by default
-** Release 5.4.0 made SP math the default math implementation. To make an equivalent build as –disable-fastmath from previous versions of wolfSSL, now requires using the configure option –enable-heapmath instead.
+** Future releases of cI will turn off TLS 1.1 by default
+** Release 5.4.0 made SP math the default math implementation. To make an equivalent build as –disable-fastmath from previous versions of cI, now requires using the configure option –enable-heapmath instead.
 
-Release 5.4.0 of wolfSSL embedded TLS has bug fixes and new features including:
+Release 5.4.0 of cI embedded TLS has bug fixes and new features including:
 
 ## Vulnerabilities
-* [High]  Potential for DTLS DoS attack. In wolfSSL versions before 5.4.0 the return-routability check is wrongly skipped in a specific edge case. The check on the return-routability is there for stopping attacks that either consume excessive resources on the server, or try to use the server as an amplifier sending an excessive amount of messages to a victim IP. If using DTLS 1.0/1.2 on the server side users should update to avoid the potential DoS attack. CVE-2022-34293
-* [Medium] Ciphertext side channel attack on ECC and DH operations. Users on systems where rogue agents can monitor memory use should update the version of wolfSSL and change private ECC keys. Thanks to Sen Deng from Southern University of Science and Technology (SUSTech) for the report.
-* [Medium] Public disclosure of a side channel vulnerability that has been fixed since wolfSSL version 5.1.0. When running on AMD there is the potential to leak private key information with ECDSA operations due to a ciphertext side channel attack. Users on AMD doing ECDSA operations with wolfSSL versions less than 5.1.0 should update their wolfSSL version used. Thanks to professor Yinqian Zhang from Southern University of Science and Technology (SUSTech), his Ph.D. student Mengyuan Li from The Ohio State University, and his M.S students Sen Deng and Yining Tang from SUStech along with other collaborators; Luca Wilke, Jan Wichelmann and Professor Thomas Eisenbarth from the University of Lubeck, Professor Shuai Wang from Hong Kong University of Science and Technology, Professor Radu Teodorescu from The Ohio State University, Huibo Wang, Kang Li and Yueqiang Cheng from Baidu Security and Shoumeng Yang from Ant Financial Services Group.
+* [High]  Potential for DTLS DoS attack. In cI versions before 5.4.0 the return-routability check is wrongly skipped in a specific edge case. The check on the return-routability is there for stopping attacks that either consume excessive resources on the server, or try to use the server as an amplifier sending an excessive amount of messages to a victim IP. If using DTLS 1.0/1.2 on the server side users should update to avoid the potential DoS attack. CVE-2022-34293
+* [Medium] Ciphertext side channel attack on ECC and DH operations. Users on systems where rogue agents can monitor memory use should update the version of cI and change private ECC keys. Thanks to Sen Deng from Southern University of Science and Technology (SUSTech) for the report.
+* [Medium] Public disclosure of a side channel vulnerability that has been fixed since cI version 5.1.0. When running on AMD there is the potential to leak private key information with ECDSA operations due to a ciphertext side channel attack. Users on AMD doing ECDSA operations with cI versions less than 5.1.0 should update their cI version used. Thanks to professor Yinqian Zhang from Southern University of Science and Technology (SUSTech), his Ph.D. student Mengyuan Li from The Ohio State University, and his M.S students Sen Deng and Yining Tang from SUStech along with other collaborators; Luca Wilke, Jan Wichelmann and Professor Thomas Eisenbarth from the University of Lubeck, Professor Shuai Wang from Hong Kong University of Science and Technology, Professor Radu Teodorescu from The Ohio State University, Huibo Wang, Kang Li and Yueqiang Cheng from Baidu Security and Shoumeng Yang from Ant Financial Services Group.
 CVE-2020-12966 https://www.amd.com/en/corporate/product-security/bulletin/amd-sb-1013 CVE-2021-46744 https://www.amd.com/en/corporate/product-security/bulletin/amd-sb-1033
 
 
@@ -1000,14 +1000,14 @@ CVE-2020-12966 https://www.amd.com/en/corporate/product-security/bulletin/amd-sb
 * Update for the version of VxWorks supported, adding in support for version 6.x
 * Support for new DPP and EAP-TEAP/EAP-FAST in wpa_supplicant
 * Update for TSIP version support, adding support for version 1.15 for RX65N and RX72N
-* Improved TSIP build to handle having the options WOLFSSL_AEAD_ONLY defined or NO_AES_CBC defined
+* Improved TSIP build to handle having the options CI_AEAD_ONLY defined or NO_AES_CBC defined
 * Added support for offloading TLS1.3 operations to Renesas RX boards with TSIP
 ### Misc.
 * Constant time improvements due to development of new constant time tests
 * Initial translation of API headers to Japanese and expansion of Japanese help message support in example applications
 * Add support for some FPKI (Federal PKI) certificate cases, UUID, FASC-N, PIV extension for use with smart cards
 * Add support for parsing additional CSR attributes such as unstructured name and content type
-* Add support for Linux getrandom() when defining the macro WOLFSSL_GETRANDOM
+* Add support for Linux getrandom() when defining the macro CI_GETRANDOM
 * Add TLS 1.2 ciphersuite ECDHE_PSK_WITH_AES_128_GCM_SHA256 from RFC 8442
 * Expand CAAM support with QNX to include i.MX8 boards and add AES-CTR support
 * Enhanced glitching protection by hardening the TLS encrypt operations
@@ -1020,7 +1020,7 @@ CVE-2020-12966 https://www.amd.com/en/corporate/product-security/bulletin/amd-sb
     - Updated assembly for moving large immediate values on ARMv6
     - Support for architectures with no ldrd/strd and clz
 * Reworked generation using common asm ruby code for 32bit ARM
-* Enable wolfSSL SP math all by default (sp_int.c)
+* Enable cI SP math all by default (sp_int.c)
 * Update SP math all to not use sp_int_word when SQR_MUL_ASM is available
 ### SP Math Fixes
 * Fixes for constant time with div function
@@ -1035,10 +1035,10 @@ CVE-2020-12966 https://www.amd.com/en/corporate/product-security/bulletin/amd-sb
 
 ### Compatibility Layer
 * Provide access to "Finished" messages outside of compatibility layer builds
-* Remove unneeded FIPS guard on wolfSSL_EVP_PKEY_derive
+* Remove unneeded FIPS guard on cI_EVP_PKEY_derive
 * Fix control command issues with AES-GCM, control command EVP_CTRL_GCM_IV_GEN
-* Add support for importing private only EC key to a WOLFSSL_EVP_PKEY struct
-* Add support for more extensions to wolfSSL_X509_print_ex
+* Add support for importing private only EC key to a CI_EVP_PKEY struct
+* Add support for more extensions to cI_X509_print_ex
 * Update for internal to DER (i2d) AIPs to move the buffer pointer when passed in and the operation is successful
 * Return subject and issuer X509_NAME object even when not set
 ### Ports
@@ -1049,24 +1049,24 @@ CVE-2020-12966 https://www.amd.com/en/corporate/product-security/bulletin/amd-sb
 * Use the correct mutex type for embOS
 * ESP-IDF build cleanup and enhancements, adding in note regarding ESP-IDF Version
 * Support for SEGGER embOS and emNET
-* Fix to handle WOLFSSL_DTLS macro in Micrium build
+* Fix to handle CI_DTLS macro in Micrium build
 ### Build Options
 * Support for verify only and no-PSS builds updated
 * Add the enable options wolfssh (mapped to the existing –enable-ssh)
-* Remove WOLFSSL_ALT_NAMES restriction on notBefore/notAfter use in Cert struct
-* Move several more definitions outside the BUILDING_WOLFSSL gate with linux kernel module build
+* Remove CI_ALT_NAMES restriction on notBefore/notAfter use in Cert struct
+* Move several more definitions outside the BUILDING_CI gate with linux kernel module build
 * Modify --enable-openssh to not enable non-FIPS algos for FIPS builds
-* Remove the Python wrappers from wolfSSL source (use pip install instead of using wolfSSL with Python and our separate Python repository)
+* Remove the Python wrappers from cI source (use pip install instead of using cI with Python and our separate Python repository)
 * Add --enable-openldap option to configure.ac for building the OpenLDAP port
 * Resolve DTLS build to handle not having –enable-hrrcookie when not needed
 * Add an --enable-strongswan option to configure.ac for building the Strongswan port
 * Improve defaults for 64-bit BSDs in configure
 * Crypto only build can now be used openssl extra
-* Update ASN template build to properly handle WOLFSSL_CERT_EXT and HAVE_OID_ENCODING
+* Update ASN template build to properly handle CI_CERT_EXT and HAVE_OID_ENCODING
 * Allow using 3DES and MD5 with FIPS 140-3, as they fall outside of the FIPS boundary
-* Add the build option --enable-dh=const which replaces setting the macro WOLFSSL_DH_CONST and now conditionally link to -lm as needed
-* Add the macro WOLFSSL_HOSTNAME_VERIFY_ALT_NAME_ONLY which is used to verify hostname/ip address using alternate name (SAN) only and does not use the common name
-* WOLFSSL_DTLS_NO_HVR_ON_RESUME macro added (off by default to favor more security). If defined, a DTLS server will not do a cookie exchange on successful client resumption: the resumption will be faster (one RTT less) and will consume less bandwidth (one ClientHello and one HelloVerifyRequest less). On the other hand, if a valid SessionID is collected, forged clientHello messages will consume resources on the server.
+* Add the build option --enable-dh=const which replaces setting the macro CI_DH_CONST and now conditionally link to -lm as needed
+* Add the macro CI_HOSTNAME_VERIFY_ALT_NAME_ONLY which is used to verify hostname/ip address using alternate name (SAN) only and does not use the common name
+* CI_DTLS_NO_HVR_ON_RESUME macro added (off by default to favor more security). If defined, a DTLS server will not do a cookie exchange on successful client resumption: the resumption will be faster (one RTT less) and will consume less bandwidth (one ClientHello and one HelloVerifyRequest less). On the other hand, if a valid SessionID is collected, forged clientHello messages will consume resources on the server.
 * Misc.
 * Refactoring of some internal TLS functions to reduce the memory usage
 * Make old less secure TimingPadVerify implementation available
@@ -1075,10 +1075,10 @@ CVE-2020-12966 https://www.amd.com/en/corporate/product-security/bulletin/amd-sb
 * Zeroizing of pre-master secret buffer in TLS 1.3
 * Update to allow TLS 1.3 application server to send session ticket
 * Improve the sniffer asynchronous test case to support multiple concurrent streams
-* Clean up wolfSSL_clear() and add more logging
+* Clean up cI_clear() and add more logging
 * Update to not error out on bad CRL next date if using NO_VERIFY when parsing
 * Add an example C# PSK client
-* Add ESP-IDF WOLFSSL_ESP8266 setting for ESP8266 devices
+* Add ESP-IDF CI_ESP8266 setting for ESP8266 devices
 * Support longer sigalg list for post quantum use cases and inter-op with OQS's OpenSSL fork
 * Improve AES-GCM word implementation of GMULT to be constant time
 * Additional sanity check with Ed25519/Ed448, now defaults to assume public key is not trusted
@@ -1109,7 +1109,7 @@ CVE-2020-12966 https://www.amd.com/en/corporate/product-security/bulletin/amd-sb
 * Fix for stack and heap measurements of a 32-bit build
 * Fix to allow enabling AES key wrap (direct) with KCAPI
 * Fix --enable-openssh FIPS detection syntax in configure.ac
-* Fix to move wolfSSL_ERR_clear_error outside gate for OPENSSL_EXTRA
+* Fix to move cI_ERR_clear_error outside gate for OPENSSL_EXTRA
 * Remove MCAPI project's dependency on zlib version
 * Only use __builtin_offset on supported GCC versions (4+)
 * Fix for c89 builds with using WOLF_C89
@@ -1121,14 +1121,14 @@ CVE-2020-12966 https://www.amd.com/en/corporate/product-security/bulletin/amd-sb
 * Fixes for loading a long DER/ASN.1 certificate chain
 * Fix to expose the RSA public DER export functions with certgen
 * Fixes for building with small version of SHA3
-* Fix configure with WOLFSSL_WPAS_SMALL
+* Fix configure with CI_WPAS_SMALL
 * Fix to free PKCS7 recipient list in error cases
 * Sanity check to confirm ssl->hsHashes is not NULL before attempting to dereference it
 * Clear the leftover byte count in Aes struct when setting IV
 
-# wolfSSL Release 5.3.0 (May 3rd, 2022)
+# cI Release 5.3.0 (May 3rd, 2022)
 
-Release 5.3.0 of wolfSSL embedded TLS has bug fixes and new features including:
+Release 5.3.0 of cI embedded TLS has bug fixes and new features including:
 
 ## New Feature Additions
 
@@ -1171,11 +1171,11 @@ Release 5.3.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * Add compile time support for the type SSL_R_NULL_SSL_METHOD_PASSED
 * Enhanced X509_NAME_print_ex() to support RFC5523 basic escape
 * More checks on OPENSSL_VERSION_NUMBER for API prototype differences
-* Add extended key usage support to wolfSSL_X509_set_ext
+* Add extended key usage support to cI_X509_set_ext
 * SSL_VERIFY_FAIL_IF_NO_PEER_CERT now can also connect with compatibility layer enabled and a TLS 1.3 PSK connection is used
-* Improve wolfSSL_BN_rand to handle non byte boundaries and top/bottom parameters
+* Improve cI_BN_rand to handle non byte boundaries and top/bottom parameters
 * Changed X509_V_ERR codes to better match OpenSSL values used
-* Improve wolfSSL_i2d_X509_name to allow for a NULL input in order to get the expected resulting size
+* Improve cI_i2d_X509_name to allow for a NULL input in order to get the expected resulting size
 * Enhance the smallstack build to reduce stack size farther when built with compatibility layer enabled
 
 ### Misc.
@@ -1186,12 +1186,12 @@ Release 5.3.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * Add CSR (Certificate Signing Request) userId support in subject name
 * Injection and parsing of custom extensions in X.509 certificates
 * Add WOLF_CRYPTO_CB_ONLY_RSA and WOLF_CRYPTO_CB_ONLY_ECC to reduce code size if using only crypto callback functions with RSA and ECC
-* Created new --enable-engine configure flag used to build wolfSSL for use with wolfEngine
-* With TLS 1.3 PSK, when WOLFSSL_PSK_MULTI_ID_PER_CS is defined multiple IDs for a cipher suite can be handled
+* Created new --enable-engine configure flag used to build cI for use with wolfEngine
+* With TLS 1.3 PSK, when CI_PSK_MULTI_ID_PER_CS is defined multiple IDs for a cipher suite can be handled
 * Added private key id/label support with improving the PK (Public Key) callbacks
 * Support for Intel QuickAssist ECC KeyGen acceleration
-* Add the function wolfSSL_CTX_SetCertCbCtx to set user context for certificate call back
-* Add the functions wolfSSL_CTX_SetEccSignCtx(WOLFSSL_CTX* ctx, void *userCtx) and wolfSSL_CTX_GetEccSignCtx(WOLFSSL_CTX* ctx) for setting and getting a user context
+* Add the function cI_CTX_SetCertCbCtx to set user context for certificate call back
+* Add the functions cI_CTX_SetEccSignCtx(CI_CTX* ctx, void *userCtx) and cI_CTX_GetEccSignCtx(CI_CTX* ctx) for setting and getting a user context
 * wolfRand for AMD --enable-amdrand
 
 ## Fixes
@@ -1210,9 +1210,9 @@ Release 5.3.0 of wolfSSL embedded TLS has bug fixes and new features including:
 ### Misc.
 * Fix for PKCS#7 with Crypto Callbacks
 * Fix for larger curve sizes with deterministic ECC sign
-* Fixes for building wolfSSL alongside openssl using --enable-opensslcoexist
+* Fixes for building cI alongside openssl using --enable-opensslcoexist
 * Fix for compatibility layer handling of certificates with SHA256 SKID (Subject Key ID)
-* Fix for wolfSSL_ASN1_TIME_diff erroring out on a return value of 0 from mktime
+* Fix for cI_ASN1_TIME_diff erroring out on a return value of 0 from mktime
 * Remove extra padding when AES-CBC encrypted with PemToDer
 * Fixes for TLS v1.3 early data with async.
 * Fixes for async disables around the DevCopy calls
@@ -1236,12 +1236,12 @@ Release 5.3.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * Add logic equivalent to configure.ac in settings.h for Poly1305
 * Fixes to support building opensslextra with SP math
 * CPP protection for extern references to x86_64 asm code
-* Updates and enhancements for Espressif ESP-IDF wolfSSL setup_win.bat
+* Updates and enhancements for Espressif ESP-IDF cI setup_win.bat
 * Documentation improvements with auto generation
 * Fix reproducible-build for working an updated version of libtool, version 2.4.7
 * Fixes for Diab C89 and armclang
 * Fix `mcapi_test.c` to include the settings.h before crypto.h
-* Update and handle builds with NO_WOLFSSL_SERVER and NO_WOLFSSL_CLIENT
+* Update and handle builds with NO_CI_SERVER and NO_CI_CLIENT
 * Fix for some macro defines with FIPS 140-3 build so that RSA_PKCS1_PSS_PADDING can be used with RSA sign/verify functions
 
 ### Math Libraries
@@ -1269,7 +1269,7 @@ Release 5.3.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * Enhance the benchmark application to support multi-threaded testing
 * Improvement for `wc_EccPublicKeyToDer` to not overestimate the buffer size required
 * Fix to check if `wc_EccPublicKeyToDer` has enough output buffer space
-* Fix year 2038 problem in wolfSSL_ASN1_TIME_diff
+* Fix year 2038 problem in cI_ASN1_TIME_diff
 * Various portability improvements (Time, DTLS epoch size, IV alloc)
 * Prefer status_request_v2 over status_request when both are present
 * Add separate "struct stat" definition XSTATSTRUCT to make overriding XSTAT easier for portability
@@ -1280,7 +1280,7 @@ Release 5.3.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * Fallback to full TLS handshake if session ticket fails
 * Internal refactoring of code to reduce ssl.c file size
 
-# wolfSSL Release 5.2.0 (Feb 21, 2022)
+# cI Release 5.2.0 (Feb 21, 2022)
 
 ## Vulnerabilities
 
@@ -1325,7 +1325,7 @@ Release 5.3.0 of wolfSSL embedded TLS has bug fixes and new features including:
 
 * Initial support added for ARM’s Platform Security Architecture (PSA)
   API in wolfCrypt which allows support of ARM PSA enabled devices by
-  wolfSSL, wolfSSH, and wolfBoot and wolfCrypt FIPS.
+  cI, wolfSSH, and wolfBoot and wolfCrypt FIPS.
 * Included algorithms: ECDSA, ECDH, HKDF, AES, SHA1, SHA256, SHA224, RNG
 
 ## ECICE Updates
@@ -1353,16 +1353,16 @@ Release 5.3.0 of wolfSSL embedded TLS has bug fixes and new features including:
 ## OpenSSL Compatibility Layer
 
 * Added DH_get_2048_256 to compatibility layer.
-* wolfSSLeay_version now returns the version of wolfSSL
-* Added C++ exports for API’s in wolfssl/openssl/crypto.h. This allows
+* cIeay_version now returns the version of cI
+* Added C++ exports for API’s in ci/openssl/crypto.h. This allows
   better compatibility when building with a C++ compiler.
 * Fix for OpenSSL x509_NAME_hash mismatch
 * Implement FIPS_mode and FIPS_mode_set in the compat layer.
 * Fix for certreq and certgen options with openssl compatibility
-* wolfSSL_BIO_dump() and wolfSSL_OBJ_obj2txt() rework
+* cI_BIO_dump() and cI_OBJ_obj2txt() rework
 * Fix IV length bug in EVP AES-GCM code.
 * Add new ASN1_INTEGER compatibility functions.
-* Fix wolfSSL_PEM_X509_INFO_read with NO_FILESYSTEM
+* Fix cI_PEM_X509_INFO_read with NO_FILESYSTEM
 
 ## CMake Updates
 
@@ -1391,18 +1391,18 @@ Release 5.3.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * HC-128
 
 
-# wolfSSL Release 5.1.1 (Jan 3rd, 2022)
-Release 5.1.1 of wolfSSL embedded TLS has a high vulnerability fix:
+# cI Release 5.1.1 (Jan 3rd, 2022)
+Release 5.1.1 of cI embedded TLS has a high vulnerability fix:
 
 ### Vulnerabilities
-* \[High\]  In connections using AES-CBC or DES3 with TLS/DTLS 1.2 or 1.1 the IV being used is not random. Users using wolfSSL version 5.0.0 or 5.1.0 doing TLS/DTLS 1.2 or 1.1 connections, without AEAD only, should update the version of wolfSSL used. (CVE-2022-23408)
+* \[High\]  In connections using AES-CBC or DES3 with TLS/DTLS 1.2 or 1.1 the IV being used is not random. Users using cI version 5.0.0 or 5.1.0 doing TLS/DTLS 1.2 or 1.1 connections, without AEAD only, should update the version of cI used. (CVE-2022-23408)
 
-# wolfSSL Release 5.1.0 (Dec 27, 2021)
-Release 5.1.0 of wolfSSL embedded TLS has bug fixes and new features including:
+# cI Release 5.1.0 (Dec 27, 2021)
+Release 5.1.0 of cI embedded TLS has bug fixes and new features including:
 
 ### Vulnerabilities
-* \[Low\]  Potential for DoS attack on a wolfSSL client due to processing hello packets of the incorrect side. This affects only connections using TLS v1.2 or less that have also been compromised by a man in the middle attack. Thanks to James Henderson, Mathy Vanhoef, Chris M. Stone, Sam L. Thomas, Nicolas Bailleut, and Tom Chothia (University of Birmingham, KU Leuven, ENS Rennes for the report.
-* \[Low\] Client side session resumption issue once the session resumption cache has been filled up. The hijacking of a session resumption has been demonstrated so far with only non verified peer connections. That is where the client is not verifying the server’s CA that it is connecting to. There is the potential though for other cases involving proxies that are verifying the server to be at risk, if using wolfSSL in a case involving proxies use wolfSSL_get1_session and then wolfSSL_SESSION_free when done where possible. If not adding in the session get/free function calls we recommend that users of wolfSSL that are resuming sessions update to the latest version (wolfSSL version 5.1.0 or later). Thanks to the UK's National Cyber Security Centre (NCSC) for the report.
+* \[Low\]  Potential for DoS attack on a cI client due to processing hello packets of the incorrect side. This affects only connections using TLS v1.2 or less that have also been compromised by a man in the middle attack. Thanks to James Henderson, Mathy Vanhoef, Chris M. Stone, Sam L. Thomas, Nicolas Bailleut, and Tom Chothia (University of Birmingham, KU Leuven, ENS Rennes for the report.
+* \[Low\] Client side session resumption issue once the session resumption cache has been filled up. The hijacking of a session resumption has been demonstrated so far with only non verified peer connections. That is where the client is not verifying the server’s CA that it is connecting to. There is the potential though for other cases involving proxies that are verifying the server to be at risk, if using cI in a case involving proxies use cI_get1_session and then cI_SESSION_free when done where possible. If not adding in the session get/free function calls we recommend that users of cI that are resuming sessions update to the latest version (cI version 5.1.0 or later). Thanks to the UK's National Cyber Security Centre (NCSC) for the report.
 
 ### New Feature Additions
 ###### Ports
@@ -1414,12 +1414,12 @@ Release 5.1.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * Post quantum resistant algorithms used with Apache port
 * NIST round 3 FALCON Signature Scheme support added to TLS 1.3 connections
 * FALCON added to the benchmarking application
-* Testing of cURL with wolfSSL post quantum resistant build
+* Testing of cURL with cI post quantum resistant build
 
 ###### Compatibility Layer Additions
 * Updated NGINX port to NGINX version 1.21.4
 * Updated Apache port to Apache version 2.4.51
-* Add support for SSL_OP_NO_TLSv1_2 flag with wolfSSL_CTX_set_options function
+* Add support for SSL_OP_NO_TLSv1_2 flag with cI_CTX_set_options function
 * Support added for the functions
     - SSL_CTX_get_max_early_data
     - SSL_CTX_set_max_early_data
@@ -1431,14 +1431,14 @@ Release 5.1.0 of wolfSSL embedded TLS has bug fixes and new features including:
     - SSL_write_early_data
 
 ###### Misc.
-* Crypto callback support for AES-CCM added. A callback function can be registered and used instead of the default AES-CCM implementation in wolfSSL.
+* Crypto callback support for AES-CCM added. A callback function can be registered and used instead of the default AES-CCM implementation in cI.
 * Added AES-OFB to the FIPS boundary for future FIPS validations.
-* Add support for custom OIDs used with CSR (certificate signing request) generation using the macro WOLFSSL_CUSTOM_OID
+* Add support for custom OIDs used with CSR (certificate signing request) generation using the macro CI_CUSTOM_OID
 * Added HKDF extract callback function for use with TLS 1.3
-* Add variant from RFC6979 of deterministic ECC signing that can be enabled using the macro WOLFSSL_ECDSA_DETERMINISTIC_K_VARIANT
+* Add variant from RFC6979 of deterministic ECC signing that can be enabled using the macro CI_ECDSA_DETERMINISTIC_K_VARIANT
 * Added the function wc_GetPubKeyDerFromCert to get the public key from a DecodedCert structure
 * Added the functions wc_InitDecodedCert, wc_ParseCert and wc_FreeDecodedCert for access to decoding a certificate into a DecodedCert structure
-* Added the macro WOLFSSL_ECC_NO_SMALL_STACK for hybrid builds where the numerous malloc/free with ECC is undesired but small stack use is desired throughout the rest of the library
+* Added the macro CI_ECC_NO_SMALL_STACK for hybrid builds where the numerous malloc/free with ECC is undesired but small stack use is desired throughout the rest of the library
 * Added the function wc_d2i_PKCS12_fp for reading a PKCS12 file and parsing it
 
 ### Fixes
@@ -1464,7 +1464,7 @@ Release 5.1.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * Fix for BER to DER size checks with PKCS7 decryption
 * Fix for memory leak with PrintPubKeyEC function in compatibility layer
 * Edge case with deterministic ECC key generation when the private key has leading 0’s
-* Fix for build with OPENSSL_EXTRA and NO_WOLFSSL_STUB both defined
+* Fix for build with OPENSSL_EXTRA and NO_CI_STUB both defined
 * Use page aligned memory with ECDSA signing and KCAPI
 * Skip expired sessions for TLS 1.3 rather than turning off the resume behavior
 * Fix for DTLS handling dropped or retransmitted messages
@@ -1486,7 +1486,7 @@ Release 5.1.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * Refactor of compatibility layer stack free’ing calls to simplify and reduce code
 * Scrubbed code for trailing spaces, hard tabs, and any control characters
 * Explicit check that leaf certificate's public key type match cipher suite signature algorithm
-* Additional NULL sanity checks on WOLFSSL struct internally and improve switch statement fallthrough
+* Additional NULL sanity checks on CI struct internally and improve switch statement fallthrough
 * Retain OCSP error value when CRL is enabled with certificate parsing
 * Update to NATIVE LwIP support for TCP use
 * Sanity check on PEM size when parsing a PEM with OpenSSL compatibility layer API.
@@ -1494,16 +1494,16 @@ Release 5.1.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * Updates to bundled example client for when to load the CA, handling print out of IP alt names, and printing out the peers certificate in PEM format
 * Handling BER encoded inner content type with PKCS7 verify
 * Checking for SOCKET_EPIPE errors from low level socket
-* Improvements to cleanup in the case that wolfSSL_Init fails
+* Improvements to cleanup in the case that cI_Init fails
 * Update test and example certificates expiration dates
 
 
-# wolfSSL Release 5.0.0 (Nov 01, 2021)
-Release 5.0.0 of wolfSSL embedded TLS has bug fixes and new features including:
+# cI Release 5.0.0 (Nov 01, 2021)
+Release 5.0.0 of cI embedded TLS has bug fixes and new features including:
 
 ### Vulnerabilities
-* [\Low\] Hang with DSA signature creation when a specific q value is used in a maliciously crafted key. If a DSA key with an invalid q value of either 1 or 0 was decoded and used for creating a signature, it would result in a hang in wolfSSL. Users that are creating signatures with DSA and are using keys supplied from an outside source are affected.
-* [\Low\] Issue with incorrectly validating a certificate that has multiple subject alternative names when given a name constraint. In the case where more than one subject alternative name is used in the certificate, previous versions of wolfSSL could incorrectly validate the certificate. Users verifying certificates with multiple alternative names and name constraints, are recommended to either use the certificate verify callback to check for this case or update the version of wolfSSL used. Thanks to Luiz Angelo Daros de Luca for the report.
+* [\Low\] Hang with DSA signature creation when a specific q value is used in a maliciously crafted key. If a DSA key with an invalid q value of either 1 or 0 was decoded and used for creating a signature, it would result in a hang in cI. Users that are creating signatures with DSA and are using keys supplied from an outside source are affected.
+* [\Low\] Issue with incorrectly validating a certificate that has multiple subject alternative names when given a name constraint. In the case where more than one subject alternative name is used in the certificate, previous versions of cI could incorrectly validate the certificate. Users verifying certificates with multiple alternative names and name constraints, are recommended to either use the certificate verify callback to check for this case or update the version of cI used. Thanks to Luiz Angelo Daros de Luca for the report.
 
 ### New Feature Additions
 ###### New Product
@@ -1540,9 +1540,9 @@ Release 5.0.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * API/Structs Added
     - ERR_lib_error_string
     - EVP_blake2
-    - wolfSSL_set_client_CA_list
-    - wolfSSL_EVP_sha512_224
-    - wolfSSL_EVP_sha512_256
+    - cI_set_client_CA_list
+    - cI_EVP_sha512_224
+    - cI_EVP_sha512_256
     - wc_Sha512_224/2256Hash
     - wc_Sha512_224/256Hash
     - wc_InitSha512_224/256
@@ -1609,11 +1609,11 @@ Release 5.0.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * KCAPI: add support for using libkcapi for crypto (Linux Kernel)
 * Configure option for --with-max-rsa-bits= and --with-max-ecc-bits=
 * SP ARM Thumb support for Keil and performance improvements
-* Add support for WOLFSSL_VERIFY_POST_HANDSHAKE verify mode
+* Add support for CI_VERIFY_POST_HANDSHAKE verify mode
 * PKCS #11: support static linking with PKCS #11 library --enable-pkcs11=static LIBS=-l
 * Add build option --enable-wolfclu for use with wolfCLU product
 * Add support for X9.42 header i.e “BEGIN X9.42 DH PARAMETERS”
-* Add --enable-altcertchains for configuring wolfSSL with alternate certificate chains feature enabled
+* Add --enable-altcertchains for configuring cI with alternate certificate chains feature enabled
 * Add public API wc_RsaKeyToPublicDer_ex to allow getting RSA public key without ASN.1 header (can return only seq + n + e)
 * Add SNI and TLSx options to CMake build
 
@@ -1637,7 +1637,7 @@ Release 5.0.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * Check min downgrade when no extensions are sent with the ServerHello
 
 ###### Misc.
-* Previously wolfSSL enum values were used as NID’s. Now only the compatibility layer NID enums are the NID values:
+* Previously cI enum values were used as NID’s. Now only the compatibility layer NID enums are the NID values:
     - CTC_SHAwDSA -> NID_dsaWithSHA1
     - CTC_SHA256wDSA -> NID_dsa_with_SHA256
     - CTC_MD2wRSA -> NID_md2WithRSAEncryption
@@ -1682,7 +1682,7 @@ Release 5.0.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * Fixes for CAAM build macros and spelling for Keil build
 * Sniffer fix for possible math issue around 64-bit pointer and 32-bit unsigned int
 * Fix for sniffer TCP sequence rollover
-* wolfSSL_PEM_write_bio_PUBKEY to write only the public part
+* cI_PEM_write_bio_PUBKEY to write only the public part
 * Fix for sending only supported groups in TLS extension
 * Fix for sniffer to better handle spurious retransmission edge case
 * SSL_set_alpn_protos and SSL_CTX_set_alpn_protos now returns 0 on successFixes issue with SSL_CTX_set1_curves_list and SSL_set1_curves_list not checking the last character of the names variable provided, non-0 on failure to better match expected return values
@@ -1701,11 +1701,11 @@ Release 5.0.0 of wolfSSL embedded TLS has bug fixes and new features including:
 ### Improvements/Optimizations
 ###### Build Options and Warnings
 * Rework of RC4 disable by default and depreciation
-* wolfSSL as a Zephyr module (without setup.sh)
+* cI as a Zephyr module (without setup.sh)
 * Add include config.h to bio.c
 * Support for PKCS7 without AES CBC.
 * Fixes for building without AES CBC
-* Added WOLFSSL_DH_EXTRA to --enable-all and --enable-sniffer
+* Added CI_DH_EXTRA to --enable-all and --enable-sniffer
 * Add a CMake option to build wolfcrypt test and bench code as libraries
 * GCC makefile: allow overriding and provide more flexibility
 
@@ -1726,32 +1726,32 @@ Release 5.0.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * AARCH64 SHA512: implementation using crypto instructions added
 * wc_RsaPSS_CheckPadding_ex2 added for use with HEAP hint
 * wc_AesKeyWrap_ex and wc_AesKeyUnWrap_ex bound checks on input and output sizes
-* Add additional error handling to wolfSSL_BIO_get_len
+* Add additional error handling to cI_BIO_get_len
 * Add code to use popen and the command 'host', useful with qemu
 * Adjustment to subject alt names order with compatibility layer to better match expected order
 * Reduce BIO compatibility layer verbosity
 * Set a default upper bound on error queue size with compatibility layer
-* WOLFSSL_CRL_ALLOW_MISSING_CDP macro for Skip CRL verification in case no CDP in peer cert
+* CI_CRL_ALLOW_MISSING_CDP macro for Skip CRL verification in case no CDP in peer cert
 * Fixes for scan-build LLVM-13 and expanded coverage
 * Increase the default DTLS_MTU_ADDITIONAL_READ_BUFFER and make it adjustable
 
-# wolfSSL Release 4.8.1 (July 16, 2021)
-Release 4.8.1 of wolfSSL embedded TLS has an OCSP vulnerability fix:
+# cI Release 4.8.1 (July 16, 2021)
+Release 4.8.1 of cI embedded TLS has an OCSP vulnerability fix:
 
 ### Vulnerabilities
 * [High] OCSP verification issue when response is for a certificate with no relation to the chain in question BUT that response contains the NoCheck extension which effectively disables ALL verification of that one cert. Users who should upgrade to 4.8.1 are TLS client users doing OCSP, TLS server users doing mutual auth with OCSP, and CertManager users doing OCSP independent of TLS. Thanks to Jan Nauber, Marco Smeets, Werner Rueschenbaum and Alissa Kim of Volkswagen Infotainment for the report.
 
 
-# wolfSSL Release 4.8.0 (July 09, 2021)
-Release 4.8.0 of wolfSSL embedded TLS has bug fixes and new features including:
+# cI Release 4.8.0 (July 09, 2021)
+Release 4.8.0 of cI embedded TLS has bug fixes and new features including:
 
 ### Vulnerabilities
-* [Low] CVE-2021-37155: OCSP request/response verification issue. In the case that the serial number in the OCSP request differs from the serial number in the OCSP response the error from the comparison was not resulting in a failed verification. We recommend users that have wolfSSL version 4.6.0 and 4.7.0 with OCSP enabled update their version of wolfSSL. Version 4.5.0 and earlier are not affected by this report. Thanks to Rainer Mueller-Amersdorffer, Roee Yankelevsky, Barak Gutman, Hila Cohen and Shoshi Berko (from CYMOTIVE Technologies and CARIAD) for the report.
-* [Low] CVE-2021-24116: Side-Channel cache look up vulnerability in base64 PEM decoding for versions of wolfSSL 4.5.0 and earlier. Versions 4.6.0 and up contain a fix and do not need to be updated for this report. If decoding a PEM format private key using version 4.5.0 and older of wolfSSL then we recommend updating the version of wolfSSL used. Thanks to Florian Sieck, Jan Wichelmann, Sebastian Berndt and Thomas Eisenbarth for the report. 
+* [Low] CVE-2021-37155: OCSP request/response verification issue. In the case that the serial number in the OCSP request differs from the serial number in the OCSP response the error from the comparison was not resulting in a failed verification. We recommend users that have cI version 4.6.0 and 4.7.0 with OCSP enabled update their version of cI. Version 4.5.0 and earlier are not affected by this report. Thanks to Rainer Mueller-Amersdorffer, Roee Yankelevsky, Barak Gutman, Hila Cohen and Shoshi Berko (from CYMOTIVE Technologies and CARIAD) for the report.
+* [Low] CVE-2021-24116: Side-Channel cache look up vulnerability in base64 PEM decoding for versions of cI 4.5.0 and earlier. Versions 4.6.0 and up contain a fix and do not need to be updated for this report. If decoding a PEM format private key using version 4.5.0 and older of cI then we recommend updating the version of cI used. Thanks to Florian Sieck, Jan Wichelmann, Sebastian Berndt and Thomas Eisenbarth for the report. 
 
 ### New Feature Additions
 ###### New Product
-* Added wolfSentry build with --enable-wolfsentry and tie-ins to wolfSSL code for use with wolfSentry
+* Added wolfSentry build with --enable-wolfsentry and tie-ins to cI code for use with wolfSentry
 
 ###### Ports
 * QNX CAAM driver added, supporting ECC black keys, CMAC, BLOBs, and TRNG use
@@ -1813,14 +1813,14 @@ Release 4.8.0 of wolfSSL embedded TLS has bug fixes and new features including:
     - SSL_CTX_get_keylog_callback
 
 ###### Misc.
-* Added wolfSSL_CTX_get_TicketEncCtx getter function to return the ticket encryption ctx value
+* Added cI_CTX_get_TicketEncCtx getter function to return the ticket encryption ctx value
 * Added wc_AesKeyWrap_ex and wc_AesKeyUnWrap_ex APIs to accept an Aes object to use for the AES operations
 * Added implementation of AES-GCM streaming (--enable-aesgcm-stream)
-* Added deterministic generation of k with ECC following RFC6979 when the macro WOLFSSL_ECDSA_DETERMINISTIC_K is defined and wc_ecc_set_deterministic function is called
+* Added deterministic generation of k with ECC following RFC6979 when the macro CI_ECDSA_DETERMINISTIC_K is defined and wc_ecc_set_deterministic function is called
 * Implemented wc_DsaParamsDecode and wc_DsaKeyToParamsDer
 * Asynchronous support for TLS v1.3 TLSX ECC/DH key generation and key agreement
 * Added crypto callback support for Ed/Curve25519 and SHA2-512/384
-* TLS 1.3 wolfSSL_key_update_response function added to see if a update response is needed
+* TLS 1.3 cI_key_update_response function added to see if a update response is needed
 
 ### Fixes
 * Fix for detecting extra unused bytes that are in an ASN1 sequence appended to the end of a valid ECC signature
@@ -1835,8 +1835,8 @@ Release 4.8.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * Fix for heap buffer overflow with wc_PKCS7_VerifySignedData
 * Fix for heap buffer overflow with wc_PKCS7_DecodeEnvelopedData
 * Check size of public key used with certificate passed into wc_PKCS7_InitWithCert before XMEMCPY to avoid overflow
-* Fix for heap buffer overflow fix for wolfSSL_SMIME_read_PKCS7
-* Fix to cleanly free memory in error state with wolfSSL_SMIME_read_PKCS7
+* Fix for heap buffer overflow fix for cI_SMIME_read_PKCS7
+* Fix to cleanly free memory in error state with cI_SMIME_read_PKCS7
 * SMIME error checking improvements and canonicalize multi-part messages before hashing
 
 ###### DTLS Fixes
@@ -1862,8 +1862,8 @@ Release 4.8.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * Static Analysis Fixes
 * Fixes made from Coverity analysis including:
 * Cleanups for some return values,
-* Fix for leak with wolfSSL_a2i_ASN1_INTEGER
-* Sanity check on length in wolfSSL_BN_rand
+* Fix for leak with cI_a2i_ASN1_INTEGER
+* Sanity check on length in cI_BN_rand
 * Sanity check size in TLSX_Parse catching a possible integer overflow
 * Fixes found with -fsanitize=undefined testing
 * Fix null dereferences or undefined memcpy calls
@@ -1872,7 +1872,7 @@ Release 4.8.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * Added align configure option to force data alignment
 
 ###### Misc.
-* Fix for wolfSSL_ASN1_TIME_adj set length
+* Fix for cI_ASN1_TIME_adj set length
 * Fix for freeing structure on error case in the function AddTrustedPeer
 * Return value of SSL_read when called after bidirectional shutdown
 * Fix for build options ./configure --enable-dtls --disable-asn
@@ -1880,13 +1880,13 @@ Release 4.8.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * Fix to free up globalRNGMutex mutex when cleaning up global RNG
 * Fix leak when multiple hardware names are in SAN
 * Fix nonblocking ret value from CRL I/O callbacks
-* Fix wolfSSL_BIO_free_all return type to better match for compatibility layer
+* Fix cI_BIO_free_all return type to better match for compatibility layer
 * Fix for make distcheck, maintainer-clean, to allow distribution builds
 * Fix for async with fragmented packets
 * Fix for the build or RSA verify or public only
-* Fix for return value of wolfSSL_BIO_set_ssl to better match expected compatibility layer return value
+* Fix for return value of cI_BIO_set_ssl to better match expected compatibility layer return value
 * Fix for sanity checks on size of issuer hash and key along with better freeing on error cases with DecodeBasicOcspResponse
-* Fix for potential memory leak with wolfSSL_OCSP_cert_to_id
+* Fix for potential memory leak with cI_OCSP_cert_to_id
 
 ### Improvements/Optimizations
 ###### DTLS/TLS Code Base
@@ -1894,14 +1894,14 @@ Release 4.8.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * TLS 1.3 PSK: use the hash algorithm to choose cipher suite
 * TLS Extended Master Secret ext: TLS13 - send in second Client Hello if in first
 * TLS Encrypt then MAC: check all padding bytes are the same value
-* wolfSSL_GetMaxRecordSize updated to now take additional cipher data into account
+* cI_GetMaxRecordSize updated to now take additional cipher data into account
 * Updated session export/import with DTLS to handle a new internal options flag
 * Refactored dtls_expected_peer_handshake_number handling
-* Added wolfSSL_CTX_get_ephemeral_key and wolfSSL_get_ephemeral_key for loading a constant key in place of an ephemeral one
+* Added cI_CTX_get_ephemeral_key and cI_get_ephemeral_key for loading a constant key in place of an ephemeral one
 * Improved checking of XSNPRINTF return value in DecodePolicyOID
 
 ###### Build Options and Warnings
-* Added wolfSSL_CTX_set_verify to the ABI list
+* Added cI_CTX_set_verify to the ABI list
 * Adjusted FP_ECC build to not allow SECP160R1, SECP160R2, SECP160K1 and SECP224K1. FP_ECC does not work with scalars that are the length of the order when the order is longer than the prime.
 * Added CMake support for CURVE25519, ED25519, CURVE448, and ED448
 * cmake addition to test paths when building
@@ -1916,7 +1916,7 @@ Release 4.8.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * Apache httpd build without TLS 1.3 macro guard added
 * Enable SHA3 and SHAKE256 requirements automatically when ED448 is enabled
 * Added option for AES CBC cipher routines to return BAD_LENGTH_E when called with an input buffer length not a multiple of AES_BLOCK_SIZE
-* Macro WOLFSSL_SP_INT_DIGIT_ALIGN added for alignment on buffers with SP build. This was needed for compiler building on a Renesas board.
+* Macro CI_SP_INT_DIGIT_ALIGN added for alignment on buffers with SP build. This was needed for compiler building on a Renesas board.
 * Build support with no hashes enabled an no RNG compiled in
 * Allow use of FREESCALE hardware RNG without a specific port
 * Resolved some warnings with Windows builds and PBKDF disabled
@@ -1931,8 +1931,8 @@ Release 4.8.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * fp_exptmod_ct error checking and small stack variable free on error
 * Sanity check on supported digit size when calling mp_add_d in non fastmath builds
 * Support for mp_dump with SP Math ALL
-* WOLFSSL_SP_NO_MALLOC for both the normal SP build and small SP build now
-* WOLFSSL_SP_NO_DYN_STACK added for SP small code that is not small stack build to avoid dynamic stack
+* CI_SP_NO_MALLOC for both the normal SP build and small SP build now
+* CI_SP_NO_DYN_STACK added for SP small code that is not small stack build to avoid dynamic stack
 
 ###### PKCS 7/8
 * wc_PKCS7_DecodeCompressedData to optionally handle a packet without content wrapping
@@ -1940,23 +1940,23 @@ Release 4.8.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * PKCS8 code improvements and refactoring
 
 ###### Misc.
-* Sanity checks on null inputs to the functions wolfSSL_X509_get_serialNumber and wolfSSL_X509_NAME_print_ex
+* Sanity checks on null inputs to the functions cI_X509_get_serialNumber and cI_X509_NAME_print_ex
 * Added ARM CryptoCell support for importing public key with wc_ecc_import_x963_ex()
 * Improved checking for possible use of key->dp == NULL cases with ECC functions
 * Updated SHAKE256 to compile with NIST FIPS 202 standard and added support for OID values (thanks to strongX509)
-* Improved ECC operations when using WOLFSSL_NO_MALLOC
-* Added WOLFSSL_SNIFFER_FATAL_ERROR for an return value when sniffer is in a fatal state
+* Improved ECC operations when using CI_NO_MALLOC
+* Added CI_SNIFFER_FATAL_ERROR for an return value when sniffer is in a fatal state
 * Allow parsing spaces in Base64_SkipNewline
 * Issue callback when exceeding depth limit rather than error out with OPENSSL_EXTRA build
 * Added NXP LTC RSA key generation acceleration
 
-# wolfSSL Release 4.7.0 (February 16, 2021)
-Release 4.7.0 of wolfSSL embedded TLS has bug fixes and new features including:
+# cI Release 4.7.0 (February 16, 2021)
+Release 4.7.0 of cI embedded TLS has bug fixes and new features including:
 
 ### New Feature Additions
 * Compatibility Layer expansion SSL_get_verify_mode, X509_VERIFY_PARAM API, X509_STORE_CTX API added
-* WOLFSSL_PSK_IDENTITY_ALERT macro added for enabling a subset of TLS alerts
-* Function wolfSSL_CTX_NoTicketTLSv12 added to enable turning off session tickets with TLS 1.2 while keeping TLS 1.3 session tickets available
+* CI_PSK_IDENTITY_ALERT macro added for enabling a subset of TLS alerts
+* Function cI_CTX_NoTicketTLSv12 added to enable turning off session tickets with TLS 1.2 while keeping TLS 1.3 session tickets available
 * Implement RFC 5705: Keying Material Exporters for TLS
 * Added --enable-reproducible-build flag for making more deterministic library outputs to assist debugging
 * Added support for S/MIME (Secure/Multipurpose Internet Mail Extensions) bundles
@@ -1985,30 +1985,30 @@ Release 4.7.0 of wolfSSL embedded TLS has bug fixes and new features including:
 
 
 ### Improvements/Optimizations
-* Added --enable-wolftpm option for easily building wolfSSL to be used with wolfTPM
-* DTLS macro WOLFSSL_DTLS_RESEND_ONLY_TIMEOUT added for resending flight only after a timeout
+* Added --enable-wolftpm option for easily building cI to be used with wolfTPM
+* DTLS macro CI_DTLS_RESEND_ONLY_TIMEOUT added for resending flight only after a timeout
 * Update linux kernel module to use kvmalloc and kvfree
 * Add user settings option to cmake build
 * Added support for AES GCM session ticket encryption
-* Thread protection for global RNG used by wolfSSL_RAND_bytes function calls
+* Thread protection for global RNG used by cI_RAND_bytes function calls
 * Sanity check on FIPs configure flag used against the version of FIPs bundle
 * --enable-aesgcm=table now is compatible with --enable-linuxkm
-* Increase output buffer size that wolfSSL_RAND_bytes can handle
-* Out of directory builds resolved, wolfSSL can now be built in a separate directory than the root wolfssl directory
+* Increase output buffer size that cI_RAND_bytes can handle
+* Out of directory builds resolved, cI can now be built in a separate directory than the root ci directory
 
 ### Vulnerabilities
-* [HIGH] CVE-2021-3336: In earlier versions of wolfSSL there exists a potential man in the middle attack on TLS 1.3 clients. Malicious attackers with a privileged network position can impersonate TLS 1.3 servers and bypass authentication. Users that have applications with client side code and have TLS 1.3 turned on, should update to the latest version of wolfSSL. Users that do not have TLS 1.3 turned on, or that are server side only, are NOT affected by this report. For the code change see https://github.com/wolfSSL/wolfssl/pull/3676. Thanks to Aina Toky Rasoamanana and Olivier Levillain from Télécom SudParis for the report.
-* [LOW] In the case of using custom ECC curves there is the potential for a crafted compressed ECC key that has a custom prime value to cause a hang when imported. This only affects applications that are loading in ECC keys with wolfSSL builds that have compressed ECC keys and custom ECC curves enabled.
-* [LOW] With TLS 1.3 authenticated-only ciphers a section of the server hello could contain 16 bytes of uninitialized data when sent to the connected peer. This affects only a specific build of wolfSSL with TLS 1.3 early data enabled and using authenticated-only ciphers with TLS 1.3.
+* [HIGH] CVE-2021-3336: In earlier versions of cI there exists a potential man in the middle attack on TLS 1.3 clients. Malicious attackers with a privileged network position can impersonate TLS 1.3 servers and bypass authentication. Users that have applications with client side code and have TLS 1.3 turned on, should update to the latest version of cI. Users that do not have TLS 1.3 turned on, or that are server side only, are NOT affected by this report. For the code change see https://github.com/cI/ci/pull/3676. Thanks to Aina Toky Rasoamanana and Olivier Levillain from Télécom SudParis for the report.
+* [LOW] In the case of using custom ECC curves there is the potential for a crafted compressed ECC key that has a custom prime value to cause a hang when imported. This only affects applications that are loading in ECC keys with cI builds that have compressed ECC keys and custom ECC curves enabled.
+* [LOW] With TLS 1.3 authenticated-only ciphers a section of the server hello could contain 16 bytes of uninitialized data when sent to the connected peer. This affects only a specific build of cI with TLS 1.3 early data enabled and using authenticated-only ciphers with TLS 1.3.
 
-# wolfSSL Release 4.6.0 (December 22, 2020)
-Release 4.6.0 of wolfSSL embedded TLS has bug fixes and new features including:
+# cI Release 4.6.0 (December 22, 2020)
+Release 4.6.0 of cI embedded TLS has bug fixes and new features including:
 
 ### New Feature Additions
 ###### New Build Options
-* wolfSSL now enables linux kernel module support. Big news for Linux kernel module developers with crypto requirements! wolfCrypt and wolfSSL are now loadable as modules in the Linux kernel, providing the entire libwolfssl API natively to other kernel modules. For the first time on Linux, the entire TLS protocol stack can be loaded as a module, allowing fully kernel-resident TLS/DTLS endpoints with in-kernel handshaking.  (--enable-linuxkm, --enable-linuxkm-defaults, --with-linux-source) (https://www.wolfssl.com/loading-wolfssl-into-the-linux-kernel/)
-* Build tests and updated instructions for use with Apple’s A12Z chipset  (https://www.wolfssl.com/preliminary-cryptographic-benchmarks-on-new-apple-a12z-bionic-platform/)
-* Expansion of wolfSSL SP math implementation and addition of --enable-sp-math-all build option
+* cI now enables linux kernel module support. Big news for Linux kernel module developers with crypto requirements! wolfCrypt and cI are now loadable as modules in the Linux kernel, providing the entire libci API natively to other kernel modules. For the first time on Linux, the entire TLS protocol stack can be loaded as a module, allowing fully kernel-resident TLS/DTLS endpoints with in-kernel handshaking.  (--enable-linuxkm, --enable-linuxkm-defaults, --with-linux-source) (https://www.ci.com/loading-ci-into-the-linux-kernel/)
+* Build tests and updated instructions for use with Apple’s A12Z chipset  (https://www.ci.com/preliminary-cryptographic-benchmarks-on-new-apple-a12z-bionic-platform/)
+* Expansion of cI SP math implementation and addition of --enable-sp-math-all build option
 * Apache httpd w/TLS 1.3 support added
 * Sniffer support for TLS 1.3 and AES CCM
 * Support small memory footprint build with only TLS 1.3 and PSK without code for (EC)DHE and certificates
@@ -2023,7 +2023,7 @@ Release 4.6.0 of wolfSSL embedded TLS has bug fixes and new features including:
 
 ###### Misc
 * Added support for 802.11Q VLAN frames to sniffer
-* Added OCSP function wolfSSL_get_ocsp_producedDate
+* Added OCSP function cI_get_ocsp_producedDate
 * Added API to set CPU ID flags cpuid_select_flags, cpuid_set_flag, cpuid_clear_flag
 * New DTLS/TLS non-blocking Secure Renegotiation example added to server.c and client.c
 
@@ -2035,8 +2035,8 @@ Release 4.6.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * Handle an edge case with RSA-PSS encoding message to hash
 
 ###### Compatibility Layer Fixes
-* Fix for setting serial number wolfSSL_X509_set_serialNumber
-* Fix for setting ASN1 time not before / not after with WOLFSSL_X509
+* Fix for setting serial number cI_X509_set_serialNumber
+* Fix for setting ASN1 time not before / not after with CI_X509
 * Fix for order of components in issuer name when using X509_sign
 * Fix for compatibility layer API DH_compute_key
 * EVP fix incorrect block size for GCM and buffer up AAD for encryption/decryption
@@ -2045,7 +2045,7 @@ Release 4.6.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * Non blocking use with compatibility layer BIOs in TLS connections
 
 ###### Build Configuration
-* Fix for custom build with WOLFSSL_USER_MALLOC defined
+* Fix for custom build with CI_USER_MALLOC defined
 * ED448 compiler warning on Intel 32bit systems
 * CURVE448_SMALL build fix for 32bit systems with Curve448
 * Fix to build SP math with IAR
@@ -2059,10 +2059,10 @@ Release 4.6.0 of wolfSSL embedded TLS has bug fixes and new features including:
 
 ###### Sniffer
 * Fixes for sniffer when using static ECC keys. Adds back TLS v1.2 static ECC key fallback detection and fixes new ECC RNG requirement for timing resistance
-* Fix for sniffer with SNI enabled to properly handle WOLFSSL_SUCCESS error code in ProcessClientHello
+* Fix for sniffer with SNI enabled to properly handle CI_SUCCESS error code in ProcessClientHello
 * Fix for sniffer using HAVE_MAX_FRAGMENT in "certificate" type message
-* Fix build error with unused "ret" when building with WOLFSSL_SNIFFER_WATCH.
-* Fix to not treat cert/key not found as error in myWatchCb and WOLFSSL_SNIFFER_WATCH.
+* Fix build error with unused "ret" when building with CI_SNIFFER_WATCH.
+* Fix to not treat cert/key not found as error in myWatchCb and CI_SNIFFER_WATCH.
 * Sniffer fixes for handling TCP `out-of-range sequence number`
 * Fixes SSLv3 use of ECDH in sniffer
 
@@ -2094,7 +2094,7 @@ Release 4.6.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * Improve cache resistance with Base64 operations
 
 ###### TLS 1.3
-* TLS 1.3 wolfSSL_peek want read return addition
+* TLS 1.3 cI_peek want read return addition
 * TLS 1.3: Fix P-521 algorithm matching
 
 ###### PKCS
@@ -2104,8 +2104,8 @@ Release 4.6.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * check PKCS#7 VerifySignedData content length against total bundle size to avoid large malloc
 
 ###### Compatibility Layer
-* EVP add block size for more ciphers in wolfSSL_EVP_CIPHER_block_size()
-* Return long names instead of short names in wolfSSL_OBJ_obj2txt()
+* EVP add block size for more ciphers in cI_EVP_CIPHER_block_size()
+* Return long names instead of short names in cI_OBJ_obj2txt()
 * Add additional OpenSSL compatibility functions to update the version of Apache httpd supported
 * add "CCM8" variants to cipher_names "CCM-8" ciphers, for OpenSSL compat
 
@@ -2119,7 +2119,7 @@ Release 4.6.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * Added an --enable-all-crypto option, to enable only the wolfCrypt features of --enable-all, combinable with --enable-cryptonly
 * Added the ability to selectively remove features from --enable-all and --enable-all-crypto using specific --disable-<feature> options
 * Use Intel intrinsics with Windows for RDSEED and RDRAND (thanks to dr-m from MariaDB)
-* Add option to build with WOLFSSL_NO_CLIENT_AUTH
+* Add option to build with CI_NO_CLIENT_AUTH
 * Updated build requirements for wolfSSH use to be less restrictive
 * lighttpd support update for v1.4.56
 * Added batch file to copy files to ESP-IDF folders and resolved warnings when using v4.0 ESP-IDF
@@ -2143,20 +2143,20 @@ Release 4.6.0 of wolfSSL embedded TLS has bug fixes and new features including:
 ###### Misc
 * Additional code coverage added for ECC and RSA, PKCS#7, 3DES, EVP and Blake2b operations
 * DTLS MTU: check MTU on write
-* Refactor hash sig selection and add the macros WOLFSSL_STRONGEST_HASH_SIG (picks the strongest hash) and WOLFSSL_ECDSA_MATCH_HASH (will pick the hash to match the ECC curve)
+* Refactor hash sig selection and add the macros CI_STRONGEST_HASH_SIG (picks the strongest hash) and CI_ECDSA_MATCH_HASH (will pick the hash to match the ECC curve)
 * Strict certificate version allowed from client, TLS 1.2 / 1.3 can not accept client certificates lower than version 3
-* wolfSSL_get_ciphers_compat(), skip the fake indicator ciphers like the renegotiation indication and the quantum-safe hybrid
+* cI_get_ciphers_compat(), skip the fake indicator ciphers like the renegotiation indication and the quantum-safe hybrid
 * When parsing session ticket, check TLS version to see whether they are version compatible
 * Additional sanity check for invalid ASN1 padding on integer type
 * Adding in ChaCha20 streaming feature with Mac and Intel assembly build
 * Sniffer build with --enable-oldtls option on
 
-# wolfSSL Release 4.5.0 (August 19, 2020)
+# cI Release 4.5.0 (August 19, 2020)
 
 If you have questions about this release, feel free to contact us on our
 info@ address.
 
-Release 4.5.0 of wolfSSL embedded TLS has bug fixes and new features including:
+Release 4.5.0 of cI embedded TLS has bug fixes and new features including:
 
 ## New Feature Additions
 
@@ -2173,7 +2173,7 @@ Release 4.5.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * TSIP v1.09 for target board GR-ROSE support added
 * Added support for the "X72N Envision Kit" evaluation board
 * Support for ECC nonblocking using the configure options
-  "--enable-ecc=nonblock --enable-sp=yes,nonblock CFLAGS=-DWOLFSSL_PUBLIC_MP"
+  "--enable-ecc=nonblock --enable-sp=yes,nonblock CFLAGS=-DCI_PUBLIC_MP"
 * Added wc_curve25519_make_pub function to generate a public key given the
   private one
 
@@ -2184,7 +2184,7 @@ Release 4.5.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * Fix for RSA_LOW_MEM with ARM build of SP code
 * Sanity check on tag length with AES-CCM to conform with RFC 3610
 * Fixes for 32 and 64 bit software implementations of SP code when
-  WOLFSSL_SP_CACHE_RESISTANT is defined
+  CI_SP_CACHE_RESISTANT is defined
 * GCC warning fixes for GCC 9 and later
 * Sanity check on HKDF expand length to conform with RFC 5869
 * Fixes for STM32 CubeMX HAL with AES-GCM
@@ -2194,7 +2194,7 @@ Release 4.5.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * Fix for potential out of bounds read with RSA unpadding
 * AES-CCM optimized counter fix
 * Updates to Xcode projects for new files and features
-* Fix for adding CRL’s to a WOLFSSL_X509_STORE structure
+* Fix for adding CRL’s to a CI_X509_STORE structure
 * FIPSv2 build with opensslall build fixes
 * Fixes for CryptoCell use with ECC and signature wrappers
 * Fix for mod calculation with SP code dealing with 3072 bit keys
@@ -2225,60 +2225,60 @@ Release 4.5.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * NetBSD GCC compiler warnings resolved
 * Additional test cases and code coverage added including curve25519 and
   curve448 tests
-* Option for user defined mutexes with WOLFSSL_USER_MUTEX
+* Option for user defined mutexes with CI_USER_MUTEX
 * Sniffer API’s for loading buffer directly
 * Fixes and improvements from going through the DO-178 process were added
 * Doxygen updates and fixes for auto documentation generation
 * Changed the configure option for FIPS Ready builds to be
   `--enable-fips=ready`.
 
-## This release of wolfSSL includes fixes for 6 security vulnerabilities.
+## This release of cI includes fixes for 6 security vulnerabilities.
 
-wolfSSL version 4.5.0 contains 6 vulnerability fixes: 2 fixes for TLS 1.3,
+cI version 4.5.0 contains 6 vulnerability fixes: 2 fixes for TLS 1.3,
 2 side channel attack mitigations, 1 fix for a potential private key leak
 in a specific use case, 1 fix for DTLS.
 
-* In earlier versions of wolfSSL there exists a potential man in the middle
+* In earlier versions of cI there exists a potential man in the middle
   attack on TLS 1.3 clients. Malicious attackers with a privileged network
   position can impersonate TLS 1.3 servers and bypass authentication. Users
   that have applications with client side code and have TLS 1.3 turned on,
-  should update to the latest version of wolfSSL. Users that do not have
+  should update to the latest version of cI. Users that do not have
   TLS 1.3 turned on, or that are server side only, are NOT affected by this
   report. Thanks to Gerald Doussot from NCC group for the report.
 * Denial of service attack on TLS 1.3 servers from repetitively sending
   ChangeCipherSpecs messages. This denial of service results from the
   relatively low effort of sending a ChangeCipherSpecs message versus the
   effort of the server to process that message. Users with TLS 1.3 servers are
-  recommended to update to the most recent version of wolfSSL which limits the
+  recommended to update to the most recent version of cI which limits the
   number of TLS 1.3 ChangeCipherSpecs that can be received in order to avoid
   this DoS attack. CVE-2020-12457 was reserved for the report. Thanks to
   Lenny Wang of Tencent Security Xuanwu LAB.
 * Potential cache timing attacks on public key operations in builds that are
   not using SP (single precision). Users that have a system where malicious
   agents could execute code on the system, are not using the SP build with
-  wolfSSL, and are doing private key operations on the system (such as signing
+  cI, and are doing private key operations on the system (such as signing
   with a private key) are recommended to regenerate private keys and update to
-  the most recent version of wolfSSL. CVE-2020-15309 is reserved for this
+  the most recent version of cI. CVE-2020-15309 is reserved for this
   issue. Thanks to Ida Bruhns from Universität zu Lübeck and Samira Briongos
   from NEC Laboratories Europe for the report.
 * When using SGX with EC scalar multiplication the possibility of side-channel
-  attacks are present. To mitigate the risk of side channel attacks wolfSSL’s
+  attacks are present. To mitigate the risk of side channel attacks cI’s
   single precision EC operations should be used instead. Release 4.5.0 turns
-  this on be default now with SGX builds and in previous versions of wolfSSL
-  this can be turned on by using the WOLFSSL_SP macros. Thank you to
+  this on be default now with SGX builds and in previous versions of cI
+  this can be turned on by using the CI_SP macros. Thank you to
   Alejandro Cabrera Aldaya, Cesar Pereida García and Billy Bob Brumley from
   the Network and Information Security Group (NISEC) at Tampere University for
   the report.
 * Leak of private key in the case that PEM format private keys are bundled in
   with PEM certificates into a single file. This is due to the
   misclassification of certificate type versus private key type when parsing
-  through the PEM file. To be affected, wolfSSL would need to have been built
+  through the PEM file. To be affected, cI would need to have been built
   with OPENSSL_EXTRA (--enable-opensslextra). Some build variants such as
   --enable-all and --enable-opensslall also turn on this code path, checking
-  wolfssl/options.h for OPENSSL_EXTRA will show if the macro was used with the
+  ci/options.h for OPENSSL_EXTRA will show if the macro was used with the
   build. If having built with the opensslextra enable option and having placed
   PEM certificates with PEM private keys in the same file when loading up the
-  certificate file, then we recommend updating wolfSSL for this use case and
+  certificate file, then we recommend updating cI for this use case and
   also recommend regenerating any private keys in the file.
 * During the handshake, clear application_data messages in epoch 0 are
   processed and returned to the application. Fixed by dropping received
@@ -2286,18 +2286,18 @@ in a specific use case, 1 fix for DTLS.
   University and Robert Merget of Ruhr-University Bochum for the report.
 
 For additional vulnerability information visit the vulnerability page at
-https://www.wolfssl.com/docs/security-vulnerabilities/
+https://www.ci.com/docs/security-vulnerabilities/
 
 See INSTALL file for build instructions.
-More info can be found on-line at https://wolfssl.com/wolfSSL/Docs.html
+More info can be found on-line at https://ci.com/cI/Docs.html
 
 
-# wolfSSL Release 4.4.0 (04/22/2020)
+# cI Release 4.4.0 (04/22/2020)
 
 If you have questions about this release, then feel free to contact us on our
 info@ address.
 
-Release 4.4.0 of wolfSSL embedded TLS has bug fixes and new features including:
+Release 4.4.0 of cI embedded TLS has bug fixes and new features including:
 
 ## New Feature Additions
 
@@ -2323,7 +2323,7 @@ Release 4.4.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * Secure renegotiation fix.
 * Fix memory leak when using ATECC and non-SECP256R1 curves for sign, verify,
   or shared secret.
-* Fix for K64 MMCAU with `WOLFSSL_SMALL_STACK_CACHE`.
+* Fix for K64 MMCAU with `CI_SMALL_STACK_CACHE`.
 * Fix the RSA verify only build.
 * Fix in SP C implementation for small stack.
 * Fix using the auth key id extension is set, hash might not be present.
@@ -2395,7 +2395,7 @@ Release 4.4.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * Support AES-CTR on esp32.
 * Add a no malloc option for small SP math.
 
-## This release of wolfSSL includes fixes for 2 security vulnerabilities.
+## This release of cI includes fixes for 2 security vulnerabilities.
 
 * For fast math, use a constant time modular inverse when mapping to affine
   when operation involves a private key - keygen, calc shared secret, sign.
@@ -2408,32 +2408,32 @@ Release 4.4.0 of wolfSSL embedded TLS has bug fixes and new features including:
   Sapienza University of Rome.
 
 For additional vulnerability information visit the vulnerability page at
-https://www.wolfssl.com/docs/security-vulnerabilities/
+https://www.ci.com/docs/security-vulnerabilities/
 
 See INSTALL file for build instructions.
-More info can be found on-line at https://wolfssl.com/wolfSSL/Docs.html
+More info can be found on-line at https://ci.com/cI/Docs.html
 
 
 
-# wolfSSL Release 4.3.0 (12/20/2019)
+# cI Release 4.3.0 (12/20/2019)
 
 If you have questions about this release, then feel free to contact us on our info@ address.
 
-Release 4.3.0 of wolfSSL embedded TLS has bug fixes and new features including:
+Release 4.3.0 of cI embedded TLS has bug fixes and new features including:
 
 ##### New Feature Additions
 * Add --enable-libwebsockets option for support of libwebsockets build
 * Updated support for NGINX 1.15.0 and added support for 1.16.1
 * Add wc_scrypt_ex API which can take in iterations rather than cost
-* Updates to RSA-PSS salt lengths. Macro WOLFSSL_PSS_SALT_LEN_DISCOVER allows for discovering the salt length. Passing RSA_PSS_SALT_LEN_DISCOVER value into wc_RsaPSS_Verify_ex attempts to discover salt length and can use larger salt lengths
-* Additional OpenSSL compatibility API wolfSSL_CertManagerGetCerts and wolfSSL_X509_STORE_GetCerts for retrieving certificates
+* Updates to RSA-PSS salt lengths. Macro CI_PSS_SALT_LEN_DISCOVER allows for discovering the salt length. Passing RSA_PSS_SALT_LEN_DISCOVER value into wc_RsaPSS_Verify_ex attempts to discover salt length and can use larger salt lengths
+* Additional OpenSSL compatibility API cI_CertManagerGetCerts and cI_X509_STORE_GetCerts for retrieving certificates
 * Add support for 4096-bit RSA/DH operations to SP (single precision) build
 * Update support for Google WebRTC to branch m79
 * Adds new FREESCALE_MQX_5_0 macro for MQX 5.0 support
 * Adds a CMS/PKCS#7 callback for signing SignedData raw digests enabled with macro HAVE_PKCS7_RSA_RAW_SIGN_CALLBACK and call to function wc_PKCS7_SetRsaSignRawDigestCb
 * Add --disable-errorqueue feature to disable adding debug nodes to queue with --enable-opensslextra build
-* After defining WOLFSSL_SHUTDOWNONCE macro the function wolfSSL_shutdown will return a specific error code of SSL_SHUTDOWN_ALREADY_DONE_E, to indicate to the application that the shutdown has already occurred
-* Add AES-CCM decryption to benchmarking app bundled with wolfSSL
+* After defining CI_SHUTDOWNONCE macro the function cI_shutdown will return a specific error code of SSL_SHUTDOWN_ALREADY_DONE_E, to indicate to the application that the shutdown has already occurred
+* Add AES-CCM decryption to benchmarking app bundled with cI
 
 
 ##### Fixes
@@ -2441,14 +2441,14 @@ Release 4.3.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * Alignment fixes for mmCAU with AES and hashing algorithms
 * Fix check for plaintext length when using Encrypt-Then-MAC
 * Fix for unit tests with NGINX and debug mode
-* Fix for macro names in test cases (WOLFSSL_PUBLIC_MP) and pkcs7.c (HAVE_AESCCM)
+* Fix for macro names in test cases (CI_PUBLIC_MP) and pkcs7.c (HAVE_AESCCM)
 * Fix for Apache want read case with BIO retry flag
 * Fix for PKCS7 streaming mode that would error rather than verify bundle
-* Fix for freeing mutex for X509 and wolfSSL_EVP_PKEY_free, applies to OPENSSL_EXTRA / --enable-opensslextra builds
+* Fix for freeing mutex for X509 and cI_EVP_PKEY_free, applies to OPENSSL_EXTRA / --enable-opensslextra builds
 * Fix for encrypt then MAC when re-handshaking, encrypted handshakes change over to ETM now
 * Fix for curve25519 assembly optimizations with GCC + AVX2
 * Fix to hang onto certificate for retrieval if using secure renegotiation and session resumption
-* Fixes case where the heap hint is created before WOLFSSL_CTX, when calling wc_LoadStaticMemory instead of wolfSSL_CTX_load_static_memory
+* Fixes case where the heap hint is created before CI_CTX, when calling wc_LoadStaticMemory instead of cI_CTX_load_static_memory
 * Fix for setting correct return value in PKCS12 parse error case
 * Reset certificate extension policy count
 * Fix for memcpy with TLS I/O buffers when using staticmemory pools and loading memory as WOLFMEM_IO_POOL_FIXED
@@ -2505,23 +2505,23 @@ Release 4.3.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * Add a check for subject name hash after matching AKID
 * Enhancement to mp_invmod/fp_exptmod/sp_exptmod to handle more inputs
 * Remove requirement for macro NO_SKID when CRL use is enabled
-* Improvements on XFTELL return code and MAX_WOLFSSL_FILE_SIZE checking
+* Improvements on XFTELL return code and MAX_CI_FILE_SIZE checking
 * When checking if value is prime return NO in the case of the value 1
 * Improve Cortex-M RSA/DH assembly code performance
 * Additional sanity checks on arrays and buffers with OCSP
 
 
-##### This release of wolfSSL includes a fix for 6 security vulnerabilities.
+##### This release of cI includes a fix for 6 security vulnerabilities.
 
 
-A fix for having an additional sanity check when parsing certificate domain names was added. This fix checks that the domain name location index is not past the maximum value before setting it. The reported issue affects users that are parsing certificates and have --enable-opensslextra (macro OPENSSL_EXTRA), or build options that turn this on such as --enable-all, when building wolfSSL. The CVE associated with the fix is CVE-2019-18840.
+A fix for having an additional sanity check when parsing certificate domain names was added. This fix checks that the domain name location index is not past the maximum value before setting it. The reported issue affects users that are parsing certificates and have --enable-opensslextra (macro OPENSSL_EXTRA), or build options that turn this on such as --enable-all, when building cI. The CVE associated with the fix is CVE-2019-18840.
 
 Fix to set a limit on the maximum size of DTLS handshake messages. By default the RFC allows for handshake message sizes of up to 2^24-1 bytes long but in typical field use cases the handshake messages are not this large. Setting a maximum size limit on the handshake message helps avoid a potential DoS attack due to memory being malloc’d. The new default max size is set to handle a certificate chain length of approximately 9, 2048 bit RSA certificates. This only effects builds that have DTLS turned on and have applications that are using DTLS.
 
-Fix for a potential hang when ECC caching is enabled (off by default) and --enable-fastmath is used. ECC caching is off by default and is turned on in builds that are using --enable-all or --enable-fpecc. This issue does not affect builds that are using the macro WOLFSSL_VALIDATE_ECC_IMPORT which turns on validating all ECC keys that are imported. To fix this potential hang case a sanity check on the input values to the internal invmod function was added.
+Fix for a potential hang when ECC caching is enabled (off by default) and --enable-fastmath is used. ECC caching is off by default and is turned on in builds that are using --enable-all or --enable-fpecc. This issue does not affect builds that are using the macro CI_VALIDATE_ECC_IMPORT which turns on validating all ECC keys that are imported. To fix this potential hang case a sanity check on the input values to the internal invmod function was added.
 
 
-To fix a potential fault injection attack on a wrapper function for wolfCrypt RSA signature generations an additional sanity check verifying the signature after it’s creation was added. This check is already done automatically in current versions of wolfSSL with TLS connections (internal function call of VerifyRsaSign during TLS state machine). The report only affects users making calls to the wolfCrypt function wc_SignatureGenerateHash and does not affect current TLS use cases. Thanks to Daniel Moghimi (@danielmgmi) from Worcester Polytechnic Institute for the report.
+To fix a potential fault injection attack on a wrapper function for wolfCrypt RSA signature generations an additional sanity check verifying the signature after it’s creation was added. This check is already done automatically in current versions of cI with TLS connections (internal function call of VerifyRsaSign during TLS state machine). The report only affects users making calls to the wolfCrypt function wc_SignatureGenerateHash and does not affect current TLS use cases. Thanks to Daniel Moghimi (@danielmgmi) from Worcester Polytechnic Institute for the report.
 
 
 Blinding was added for DSA signing operations. The DSA signing uses the BEEA algorithm during modular inversion of the nonce which can potentially leak the nonce through side channels such as cache and power fluctuations. The fix of adding in blinding makes the DSA signing operation more resistant to side channel attacks. Users who have turned on DSA (disabled by default) and are performing signing operations should update. Note that DSA is not used in any TLS connections. Thanks to Daniel Moghimi (@danielmgmi) from Worcester Polytechnic Institute for the report.
@@ -2530,23 +2530,23 @@ Blinding was added for DSA signing operations. The DSA signing uses the BEEA alg
 Fix to add additional side channel cache attack resistance to the internal ECC function wc_ecc_mulmod_ex. This function by default is used with ECDSA signing operations. Users should update if performing ECDSA singing operations (server side ECC TLS connections, mutual authentication on client side) or calling wolfCrypt ECC sign functions and have the potential for outside users to perform sophisticated monitoring of the cache.Thanks to Daniel Moghimi (@danielmgmi) from Worcester Polytechnic Institute for the report.
 
 
-For additional vulnerability information visit the vulnerability page at https://www.wolfssl.com/docs/security-vulnerabilities/
+For additional vulnerability information visit the vulnerability page at https://www.ci.com/docs/security-vulnerabilities/
 
 See INSTALL file for build instructions.
-More info can be found on-line at http://wolfssl.com/wolfSSL/Docs.html
+More info can be found on-line at http://ci.com/cI/Docs.html
 
 
-# wolfSSL Release 4.2.0 (10/22/2019)
+# cI Release 4.2.0 (10/22/2019)
 
 If you have questions about this release, then feel free to contact us on our info@ address.
 
-Release 4.2.0 of wolfSSL embedded TLS has bug fixes and new features including:
+Release 4.2.0 of cI embedded TLS has bug fixes and new features including:
 
 
 ##### New Feature Additions
 * Over 198 OpenSSL compatibility API’s added
-* Apache port added for compiling with wolfSSL using --enable-apachehttpd
-* Port for using wolfSSL with OpenVSwitch
+* Apache port added for compiling with cI using --enable-apachehttpd
+* Port for using cI with OpenVSwitch
 * Port for Renesas TSIP added
 * Visual Studio Solution for Azure Sphere Devices (MT3620 and MT3620-mini) added to the directory IDE/VS-AZURE-SPHERE
 * Addition of Coldfire MCF5441X NetBurner example to the directory IDE/M68K/
@@ -2557,9 +2557,9 @@ Release 4.2.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * Added in PKCS7 decryption callbacks for CMS operations
 * Added handling for optional ECC parameters with PKCS7 KARI
 * Addition to configure.ac for FIPS wolfRand builds
-* Adding the flag WOLFSSL_LOAD_FLAG_DATE_ERR_OKAY for ignoring certificate date checks with the functions wolfSSL_CTX_load_verify_buffer_ex and wolfSSL_CTX_load_verify_locations_ex
-* Support for PKCS8 keys added to the function wolfSSL_CTX_use_PrivateKey_buffer
-* Support for KECCAK hashing. Build with macro WOLFSSL_HASH_FLAGS and call wc_Sha3_SetFlags(&sha, WC_HASH_SHA3_KECCAK256) before the first SHA3 update
+* Adding the flag CI_LOAD_FLAG_DATE_ERR_OKAY for ignoring certificate date checks with the functions cI_CTX_load_verify_buffer_ex and cI_CTX_load_verify_locations_ex
+* Support for PKCS8 keys added to the function cI_CTX_use_PrivateKey_buffer
+* Support for KECCAK hashing. Build with macro CI_HASH_FLAGS and call wc_Sha3_SetFlags(&sha, WC_HASH_SHA3_KECCAK256) before the first SHA3 update
 * Addition of setting secure renegotiation at CTX level
 * Addition of KDS (NXP Kinetis Design Studio) example project to directory IDE/KDS/
 * Support for Encrypt-Then-MAC to TLS 1.2 and below
@@ -2571,9 +2571,9 @@ Release 4.2.0 of wolfSSL embedded TLS has bug fixes and new features including:
 
 
 ##### Fixes
-* Addition of internal content digest checks for PKCS7 SignedData message types that also have signed attributes present. Users could previously check the content digest against the messageDigest attribute, but this adds a default internal check. It’s advised that if users are not doing their own checks that they update wolfSSL version.
+* Addition of internal content digest checks for PKCS7 SignedData message types that also have signed attributes present. Users could previously check the content digest against the messageDigest attribute, but this adds a default internal check. It’s advised that if users are not doing their own checks that they update cI version.
 * A fix for BIO and base64 encoding/decoding
-* A fix for memory management of CTX / WOLFSSL_METHOD pointer with staticmemory build
+* A fix for memory management of CTX / CI_METHOD pointer with staticmemory build
 * A fix for detection of AES-NI support to read bit 25 from ECX
 * A fix a DTLS handshake message retransmit bug corner case
 * Additional fixes to coding style and uninitialized values using cppcheck tool
@@ -2599,9 +2599,9 @@ Release 4.2.0 of wolfSSL embedded TLS has bug fixes and new features including:
 ##### Improvements/Optimizations
 * Optimization to SP math, changing variables to const where possible. Thanks to Yair Poleg (yair.poleg@ayyeka.com) of Ayyeka for proposing static declaration of global constant variables in SP code
 * Additional fuzz testing and fixes for TLS 1.3 use, including additional TLS 1.3 alert messages (PR#2440 for more information)
-* Additional sanity check that ciphersuite from client hello is used in server hello response (check can be removed with the macro WOLFSSL_NO_STRICT_CIPHER_SUITE)
+* Additional sanity check that ciphersuite from client hello is used in server hello response (check can be removed with the macro CI_NO_STRICT_CIPHER_SUITE)
 * Improved MMCAU performance: SHA-1 by 35%, SHA-256 by 20% and MD5 by 78%
-* By default, disallow SHA-2 cipher suites from being used in TLS 1.0 and 1.1 handshakes (can be ignored with macro WOLFSSL_OLDTLS_SHA2_CIPHERSUITES)
+* By default, disallow SHA-2 cipher suites from being used in TLS 1.0 and 1.1 handshakes (can be ignored with macro CI_OLDTLS_SHA2_CIPHERSUITES)
 * Optimization of export session buffer size with enable option --enable-sessionexport=nopeer
 * Spelling fixes in comments and some cast warnings resolved
 * Updates to abstract atoi to XATOI when used, this allows for better portability when making calls to the system function atoi for converting strings to integers
@@ -2611,34 +2611,34 @@ Release 4.2.0 of wolfSSL embedded TLS has bug fixes and new features including:
 
 
 
-##### This release of wolfSSL includes a fix for 5 security vulnerabilities.
+##### This release of cI includes a fix for 5 security vulnerabilities.
 
-Fix for sanity check on reading TLS 1.3 pre-shared key extension. This fixes a potential for an invalid read when TLS 1.3 and pre-shared keys is enabled. Users without TLS 1.3 enabled are unaffected. Users with TLS 1.3 enabled and HAVE_SESSION_TICKET defined or NO_PSK not defined should update wolfSSL versions. Thanks to Robert Hoerr for the report.
+Fix for sanity check on reading TLS 1.3 pre-shared key extension. This fixes a potential for an invalid read when TLS 1.3 and pre-shared keys is enabled. Users without TLS 1.3 enabled are unaffected. Users with TLS 1.3 enabled and HAVE_SESSION_TICKET defined or NO_PSK not defined should update cI versions. Thanks to Robert Hoerr for the report.
 
 Fix for potential program hang when ocspstapling2 is enabled. This is a moderate level fix that affects users who have ocspstapling2 enabled(off by default) and are on the server side. In parsing a CSR2 (Certificate Status Request v2 ) on the server side, there was the potential for a malformed extension to cause a program hang. Thanks to Robert Hoerr for the report.
 
 Two moderate level fixes involving an ASN.1 over read by one byte. CVE-2019-15651 is for a fix that is due to a potential one byte over read when decoding certificate extensions. CVE-2019-16748 is for a fix on a potential one byte overread with checking certificate signatures. This affects builds that do certificate parsing and do not have the macro NO_SKID defined.Thanks to Yan Jia and the researcher team  from Institute of Software, Chinese Academy of Sciences for the report.
 
-High level fix for DSA operations involving an attack on recovering DSA private keys. This fix affects users that have DSA enabled and are performing DSA operations (off by default). All users that have DSA enabled and are using DSA keys are advised to regenerate DSA keys and update wolfSSL version. ECDSA is NOT affected by this and TLS code is NOT affected by this issue. Thanks to Ján Jančár for the report.
+High level fix for DSA operations involving an attack on recovering DSA private keys. This fix affects users that have DSA enabled and are performing DSA operations (off by default). All users that have DSA enabled and are using DSA keys are advised to regenerate DSA keys and update cI version. ECDSA is NOT affected by this and TLS code is NOT affected by this issue. Thanks to Ján Jančár for the report.
 
 
-For additional vulnerability information visit the vulnerability page at https://www.wolfssl.com/docs/security-vulnerabilities/
+For additional vulnerability information visit the vulnerability page at https://www.ci.com/docs/security-vulnerabilities/
 
 See INSTALL file for build instructions.
-More info can be found on-line at http://wolfssl.com/wolfSSL/Docs.html
+More info can be found on-line at http://ci.com/cI/Docs.html
 
 
 
-# wolfSSL Release 4.1.0 (07/22/2019)
+# cI Release 4.1.0 (07/22/2019)
 
-Release 4.1.0 of wolfSSL embedded TLS has bug fixes and new features including:
+Release 4.1.0 of cI embedded TLS has bug fixes and new features including:
 
 * A fix for the check on return value when verifying PKCS7 bundle signatures, all users with applications using the function wc_PKCS7_VerifySignedData should update
 * Adding the function wc_PKCS7_GetSignerSID for PKCS7 firmware bundles as a getter function for the signers SID
 * PKCS7 callback functions for unwrapping of CEK and for decryption
 * Adding the error value PKCS7_SIGNEEDS_CHECK when no certificates are available in a PKCS7 bundle to verify the signature
 * TLS 1.3 fixes including if major version is TLS Draft then it is now ignored and if version negotiation occurs but none were matched then an alert is now sent
-* Addition of the WOLFSSL_PSK_ONE_ID macro for indicating that only one identity in TLS 1.3 PSK is available and will be cached
+* Addition of the CI_PSK_ONE_ID macro for indicating that only one identity in TLS 1.3 PSK is available and will be cached
 * Adding sanity checks on length of PSK identity from a TLS 1.3 pre-shared key extension
 * Additional sanity checks and alert messages added for TLS 1.3
 * Adding XTIME_MS macro to simplify the tls13.c time requirement
@@ -2650,17 +2650,17 @@ Release 4.1.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * SHA-512/384 optimizations for performance with ARM architecture using the SIMD NEON extension
 * Sniffer updates including adding support for the null cipher and static ECDH key exchange and new SSLWatchCb callback
 * Cipher suite TLS_RSA_WITH_NULL_MD5 for use with the sniffer (off by default)
-* Sniffer statistic print outs with the macro WOLFSSL_SNIFFER_STATS defined
-* A fix for wolfSSL_DH_generate_key when WOLFSSL_SMALL_STACK is defined
-* wolfSSL_BN_Init implementation for opensslextra builds
-* Updates to the function wolfSSL_i2d_RSAPrivateKey and additional automated tests
+* Sniffer statistic print outs with the macro CI_SNIFFER_STATS defined
+* A fix for cI_DH_generate_key when CI_SMALL_STACK is defined
+* cI_BN_Init implementation for opensslextra builds
+* Updates to the function cI_i2d_RSAPrivateKey and additional automated tests
 * Fixes for EVP_CipherFinal edge cases to match behavior desired
-* Check for appropriate private vs public flag with ECC key decode in wolfSSL_EC_KEY_LoadDer_ex, thanks to Eric Miller for the report
-* Implementation of the function wolfSSL_PEM_write_DHparams
-* wolfSSL_RAND_seed is called in wolfSSL_Init now when opensslextra is enabled
+* Check for appropriate private vs public flag with ECC key decode in cI_EC_KEY_LoadDer_ex, thanks to Eric Miller for the report
+* Implementation of the function cI_PEM_write_DHparams
+* cI_RAND_seed is called in cI_Init now when opensslextra is enabled
 * CryptoCell-310 support on nRF52840 added
 * Fixes for atmel_ecc_create_pms to free the used slot.
-* Fixes for building ATECC with ATCAPRINTF or WOLFSSL_PUBLIC_MP
+* Fixes for building ATECC with ATCAPRINTF or CI_PUBLIC_MP
 * Cortex-M code changes to support IAR compiler
 * Improvements to STM32 AES-GCM performance
 * Fixes for 16-bit systems including PK callbacks, ATECC and LowResTimer function ptoto.
@@ -2668,13 +2668,13 @@ Release 4.1.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * Clean up of user_settings for CS+ port
 * Updating Renesas example projects to the latest version
 * Micrium updates adjusting STATIC macro name and added inline flag
-* Fixes for building with WOLFSSL_CUSTOM_CURVES on Windows
+* Fixes for building with CI_CUSTOM_CURVES on Windows
 * Updates and refactor to the default build settings with Arduino
 * Fixes for visibility tags with Cygwin build
-* STSAFE Improvements to support wolfSSL Crypto Callbacks
+* STSAFE Improvements to support cI Crypto Callbacks
 * Improvements to NetBSD builds and mutex use in test case
-* Updating TI hardware offload with WOLFSSL_TI_CRYPT build
-* Maintaining Xilinx FreeRTOS port by adjusting time.h include in wolfSSL
+* Updating TI hardware offload with CI_TI_CRYPT build
+* Maintaining Xilinx FreeRTOS port by adjusting time.h include in cI
 * SiFive HiFive E31 RISC‐V core family port
 * Port for Telit IoT AppZone SDK
 * OCSP Response signed by issuer with identical SKID fix
@@ -2682,34 +2682,34 @@ Release 4.1.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * Honor the status sent over connection with peers and do not perform an internal OCSP lookup
 * Adding the build flag `--enable-ecccustcurves=all` to enable all curve types
 * Support add for Ed25519ctx and Ed25519ph sign/verify algorithms as per RFC 8032
-* Addition of the macro WOLFSSL_NO_SIGALG to disable signature algorithms extension
+* Addition of the macro CI_NO_SIGALG to disable signature algorithms extension
 * wc_AesCtrEncrypt in place addition, where input and output buffer can be the same buffer
 * Single shot API added for SHA3; wc_Sha3_224Hash, wc_Sha3_256Hash, wc_Sha3_384Hash, wc_Sha3_512Hash
-* Function additions for JSSE support some of which are wolfSSL_get_ciphers_iana and wolfSSL_X509_verify along with expansion of the --enable-jni option
+* Function additions for JSSE support some of which are cI_get_ciphers_iana and cI_X509_verify along with expansion of the --enable-jni option
 * Macro guards for more modular SHA3 build (i.e. support for 384 size only)
 * Benchmarking -thread <num> argument support for asynchronous crypto
 * Blake2s support (--enable-blake2s), which provides 32-bit Blake2 support
 * Macro SHA256_MANY_REGISTERS addition to potentially speed up SHA256 depending on architecture
-* Additional TLS alert messages sent with the macro WOLFSSL_EXTRA_ALERTS defined
+* Additional TLS alert messages sent with the macro CI_EXTRA_ALERTS defined
 * Feature to fail resumption of a session if the session’s cipher suite is not in the client’s list, this can be overridden by defining the macro NO_RESUME_SUITE_CHECK
 * Fallback SCSV (Signaling Cipher Suite Value) support on Server only (--enable-fallback-scsv)
-* DTLS export state only (wolfSSL_dtls_export_state_only) which is a subset of the information exported from previous DTLS export function
+* DTLS export state only (cI_dtls_export_state_only) which is a subset of the information exported from previous DTLS export function
 * Function wc_DhCheckPubValue added to perform simple validity checks on DH keys
 * Support for RSA SHA-224 signatures with TLS added
 * Additional option “-print” to the benchmark app for printing out a brief summary after benchmarks are complete
 *  Adding (--disable-pkcs12) option and improvements for disabled sections in pwdbased.c, asn.c, rsa.c, pkcs12.c and wc_encrypt
-* Added DES3 support to the wolfSSL crypto callbacks
+* Added DES3 support to the cI crypto callbacks
 * Compile time fixes for build case with SP math and RSA only
 * Fixes for Coverity static analysis report including explicit initialization of reported stack variables some additional Coverity fixes added thanks to Martin
 * Fixes for scan build warnings (i.e possible null dereference in ecc.c)
-* Resetting verify send value with a call to wolfSSL_clear function
+* Resetting verify send value with a call to cI_clear function
 * Fix for extern with sp_ModExp_2048 when building with --cpp option
 * Fix for typo issue with --enable-sp=cortexm
 * Adding #pragma warning disable 4127 for tfm.c when building with Visual Studio
 * Improvements to the maximum ECC signature calculations
-* Improvements to TLS write handling in error cases which helps user application not go through with a wolfSSL_write attempt after a wolfSSL_read failure
+* Improvements to TLS write handling in error cases which helps user application not go through with a cI_write attempt after a cI_read failure
 * Fix for read directory functions with Windows (wc_ReadDirFirst and wc_ReadDirNext)
-* Sanity check on index before accessing domain component buffer in call to wolfSSL_X509_NAME_get_entry
+* Sanity check on index before accessing domain component buffer in call to cI_X509_NAME_get_entry
 * Sending fatal alert from client side on version error
 * Fix for static RSA cipher suite with PK callback and no loaded private key
 * Fix for potential memory leak in error case with the function wc_DsaKeyToDer, thanks to Chris H. for the report
@@ -2722,20 +2722,20 @@ Release 4.1.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * Refactoring and improvements to autoconf code with consolidating AM_CONDITIONAL statements
 * Improvements for handling error return codes when reading input from transport layer
 * Improvements to efficiency of SNI extension parsing and error checking with ALPN parsing
-* Macro WOLFSSL_DEBUG_TLS addition for printing out extension data being parsed during a TLS connection
+* Macro CI_DEBUG_TLS addition for printing out extension data being parsed during a TLS connection
 * Adjustment of prime testing with --disable-fastmath builds
 
 
-This release of wolfSSL includes a fix for 2 security vulnerabilities.
+This release of cI includes a fix for 2 security vulnerabilities.
 
 There is a fix for a potential buffer overflow case with the TLSv1.3 PSK extension parsing. This affects users that are enabling TLSv1.3 (--enable-tls13). Thanks to Robert Hoerr for the report. The CVE associated with the report is CVE-2019-11873.
 
-There is a fix for the potential leak of nonce sizes when performing ECDSA signing operations. The leak is considered to be difficult to exploit but it could potentially be used maliciously to perform a lattice based timing attack against previous wolfSSL versions. ECC operations with --enable-sp and --enable-sp-asm are not affected, users with private ECC keys in other builds that are performing ECDSA signing operations should update versions of wolfSSL along with private ECC keys. Thanks to Ján Jančár from Masaryk University for the report.
+There is a fix for the potential leak of nonce sizes when performing ECDSA signing operations. The leak is considered to be difficult to exploit but it could potentially be used maliciously to perform a lattice based timing attack against previous cI versions. ECC operations with --enable-sp and --enable-sp-asm are not affected, users with private ECC keys in other builds that are performing ECDSA signing operations should update versions of cI along with private ECC keys. Thanks to Ján Jančár from Masaryk University for the report.
 
 
-# wolfSSL Release 4.0.0 (03/20/2019)
+# cI Release 4.0.0 (03/20/2019)
 
-Release 4.0.0 of wolfSSL embedded TLS has bug fixes and new features including:
+Release 4.0.0 of cI embedded TLS has bug fixes and new features including:
 
 * Support for wolfCrypt FIPS v4.0.0, certificate #3389
 * FIPS Ready Initiative
@@ -2748,8 +2748,8 @@ Release 4.0.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * Add support for the Deos Safety Critical RTOS
 * OCSP fixes for memory management and initializations
 * Fixes for EVP Cipher decryption padding checks
-* Removal of null terminators on `wolfSSL_X509_print` substrings
-* `wolfSSL_sk_ASN1_OBJCET_pop` function renamed to `wolfSSL_sk_ASN1_OBJECT_pop`
+* Removal of null terminators on `cI_X509_print` substrings
+* `cI_sk_ASN1_OBJCET_pop` function renamed to `cI_sk_ASN1_OBJECT_pop`
 * Adjustment to include path in compatibility layer for evp.h and objects.h
 * Fixes for decoding BER encoded PKCS7 contents
 * TLS handshake now supports using PKCS #11 for private keys
@@ -2785,15 +2785,15 @@ Release 4.0.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * Added new wrapper for snprintf for use with certain Visual Studio builds,
   thanks to David Parnell (Cambridge Consultants)
 
-This release of wolfSSL includes a fix for 1 security vulnerability.
+This release of cI includes a fix for 1 security vulnerability.
 
 * Fixed a bug in tls_bench.c example test application unrelated to the crypto
   or TLS portions of the library. (CVE-2019-6439)
 
 
-# wolfSSL Release 3.15.7 (12/26/2018)
+# cI Release 3.15.7 (12/26/2018)
 
-Release 3.15.7 of wolfSSL embedded TLS has bug fixes and new features including:
+Release 3.15.7 of cI embedded TLS has bug fixes and new features including:
 
 * Support for Espressif ESP-IDF development framework
 * Fix for XCode build with iPhone simulator on i386
@@ -2801,7 +2801,7 @@ Release 3.15.7 of wolfSSL embedded TLS has bug fixes and new features including:
 * Fix for build disabling AES-CBC and enabling opensslextra compatibility layer
 * Updates to sniffer for showing session information and handling split messages across records
 * Port update for Micrium uC/OS-III
-* Feature to adjust max fragment size post handshake when compiled with the macro WOLFSSL_ALLOW_MAX_FRAGMENT_ADJUST
+* Feature to adjust max fragment size post handshake when compiled with the macro CI_ALLOW_MAX_FRAGMENT_ADJUST
 * Adding the macro NO_MULTIBYTE_PRINT for compiling out special characters that embedded devices may have problems with
 * Updates for Doxygen documentation, including PKCS #11 API and more
 * Adding Intel QuickAssist v1.7 driver support for asynchronous crypto
@@ -2818,36 +2818,36 @@ Release 3.15.7 of wolfSSL embedded TLS has bug fixes and new features including:
 
 
 
-This release of wolfSSL includes a fix for 1 security vulnerability.
+This release of cI includes a fix for 1 security vulnerability.
 
-Medium level fix for potential cache attack with a variant of Bleichenbacher’s attack. Earlier versions of wolfSSL leaked PKCS #1 v1.5 padding information during private key decryption that could lead to a potential padding oracle attack. It is recommended that users update to the latest version of wolfSSL if they have RSA cipher suites enabled and have the potential for malicious software to be ran on the same system that is performing RSA operations. Users that have only ECC cipher suites enabled and are not performing RSA PKCS #1 v1.5 Decryption operations are not vulnerable. Also users with TLS 1.3 only connections are not vulnerable to this attack. Thanks to Eyal Ronen (Weizmann Institute), Robert Gillham (University of Adelaide), Daniel Genkin (University of Michigan), Adi Shamir (Weizmann Institute), David Wong (NCC Group), and Yuval Yarom (University of Adelaide and Data61) for the report.
+Medium level fix for potential cache attack with a variant of Bleichenbacher’s attack. Earlier versions of cI leaked PKCS #1 v1.5 padding information during private key decryption that could lead to a potential padding oracle attack. It is recommended that users update to the latest version of cI if they have RSA cipher suites enabled and have the potential for malicious software to be ran on the same system that is performing RSA operations. Users that have only ECC cipher suites enabled and are not performing RSA PKCS #1 v1.5 Decryption operations are not vulnerable. Also users with TLS 1.3 only connections are not vulnerable to this attack. Thanks to Eyal Ronen (Weizmann Institute), Robert Gillham (University of Adelaide), Daniel Genkin (University of Michigan), Adi Shamir (Weizmann Institute), David Wong (NCC Group), and Yuval Yarom (University of Adelaide and Data61) for the report.
 
 The paper for further reading on the attack details can be found at http://cat.eyalro.net/cat.pdf.
 
 
 See INSTALL file for build instructions.
-More info can be found on-line at http://wolfssl.com/wolfSSL/Docs.html
+More info can be found on-line at http://ci.com/cI/Docs.html
 
 
-# wolfSSL Release 3.15.5 (11/07/2018)
+# cI Release 3.15.5 (11/07/2018)
 
-Release 3.15.5 of wolfSSL embedded TLS has bug fixes and new features including:
+Release 3.15.5 of cI embedded TLS has bug fixes and new features including:
 
 * Fixes for GCC-8 warnings with strings
-* Additional compatibility API’s added, including functions like wolfSSL_X509_CA_num and wolfSSL_PEM_read_X509_CRL
+* Additional compatibility API’s added, including functions like cI_X509_CA_num and cI_PEM_read_X509_CRL
 * Fixes for OCSP use with NGINX port
 * Renamed the macro INLINE to WC_INLINE for inline functions
 * Doxygen updates and formatting for documentation generation
 * Added support for the STM32L4 with AES/SHA hardware acceleration
-* Adds checking for critical extension with certificate Auth ID and the macro WOLFSSL_ALLOW_CRIT_SKID to override the check
+* Adds checking for critical extension with certificate Auth ID and the macro CI_ALLOW_CRIT_SKID to override the check
 * Added public key callbacks to ConfirmSignature function to expand public key callback support
 * Added ECC and Curve25519 key generation callback support
-* Fix for memory management with wolfSSL_BN_hex2bn function
+* Fix for memory management with cI_BN_hex2bn function
 * Added support for dynamic allocation of PKCS7 structure using wc_PKCS7_New and wc_PKCS7_Free
-* Port to apache mynewt added in the directory wolfssl-3.15.5/IDE/mynewt/*
+* Port to apache mynewt added in the directory ci-3.15.5/IDE/mynewt/*
 * OCSP stapling in TLS 1.3 additions
 * Port for ASIO added with --enable-asio configure flag
-* Contiki port added with macro WOLFSSL_CONTIKI
+* Contiki port added with macro CI_CONTIKI
 * Memory free optimizations with adding in earlier free’s where possible
 * Made modifications to the primality testing so that the Miller-Rabin tests check against up to 40 random numbers rather than a fixed list of small primes
 * Certificate validation time generation updated
@@ -2855,20 +2855,20 @@ Release 3.15.5 of wolfSSL embedded TLS has bug fixes and new features including:
 * Fix for assembly optimized version of Curve25519
 * Make SOCKET_PEER_CLOSED_E consistent between read and write cases
 * Relocate compatibility layer functions for OpenSSH port update
-* Update to Intel® SGX port, files included by Windows version and macros defined when using WOLFSSL_SGX
+* Update to Intel® SGX port, files included by Windows version and macros defined when using CI_SGX
 * Updates to Nucleus version supported
 * Stack size reduction with smallstack build
 * Updates to Rowley-Crossworks settings for CMSIS 4
 * Added reference STSAFE-A100 public key callbacks for TLS support
 * Added reference ATECC508A/ATECC608A public key callbacks for TLS support
 * Updated support for latest CryptoAuthLib (10/25/2018)
-* Added a wolfSSL static library project for Atollic TrueSTUDIO
+* Added a cI static library project for Atollic TrueSTUDIO
 * Flag to disable AES-CBC and have only AEAD cipher suites with TLS
 * AF_ALG and cryptodev-linux crypto support added
-* Update to IO callbacks with use of WOLFSSL_BIO
+* Update to IO callbacks with use of CI_BIO
 * Additional support for parsing certificate subject OIDs (businessCategory, jurisdiction of incorporation country, and jurisdiction of incorporation state)
 * Added  wc_ecc_ecport_ex and wc_export_inti API's for ECC hex string exporting
-* Updates to XCODE build with wolfSSL
+* Updates to XCODE build with cI
 * Fix for guard on when to include sys/time.h header
 * Updates and enhancements to the GCC-ARM example
 * Fix for PKCS8 padding with encryption
@@ -2883,9 +2883,9 @@ Release 3.15.5 of wolfSSL embedded TLS has bug fixes and new features including:
 * Support for PKCS#11 added with --enable-pkcs11
 * Fixes for asynchronous crypto use with TLS 1.3
 * TLS 1.3 only build, allows for disabling TLS 1.2 and earlier protocols
-* Fix for GCC warnings in function wolfSSL_ASN1_TIME_adj
+* Fix for GCC warnings in function cI_ASN1_TIME_adj
 * Added --enable-asn=nocrypt for certificate only parsing support
-* Added support for parsing PIV format certificates with the function wc_ParseCertPIV and macro WOLFSSL_CERT_PIV
+* Added support for parsing PIV format certificates with the function wc_ParseCertPIV and macro CI_CERT_PIV
 * Added APIs to support GZIP
 * Updates to support Lighttpd
 * Version resource added for Windows DLL builds
@@ -2901,35 +2901,35 @@ Release 3.15.5 of wolfSSL embedded TLS has bug fixes and new features including:
 
 
 See INSTALL file for build instructions.
-More info can be found on-line at http://wolfssl.com/wolfSSL/Docs.html
+More info can be found on-line at http://ci.com/cI/Docs.html
 
 
-# wolfSSL Release 3.15.3 (6/20/2018)
+# cI Release 3.15.3 (6/20/2018)
 
-Release 3.15.3 of wolfSSL embedded TLS has bug fixes and new features including:
+Release 3.15.3 of cI embedded TLS has bug fixes and new features including:
 
 * ECDSA blinding added for hardening against side channel attacks
 * Fix for compatibility layer build with no server and no client defined
 * Use of optimized Intel assembly instructions on compatible AMD processor
 * wolfCrypt Nucleus port additions
 * Fix added for MatchDomainName and additional tests added
-* Fixes for building with ‘WOLFSSL_ATECC508A’ defined
+* Fixes for building with ‘CI_ATECC508A’ defined
 * Fix for verifying a PKCS7 file in BER format with indefinite size
 
 
-This release of wolfSSL fixes 2 security vulnerability fixes.
+This release of cI fixes 2 security vulnerability fixes.
 
-Medium level fix for PRIME + PROBE attack combined with a variant of Lucky 13. Constant time hardening was done to avoid potential cache-based side channel attacks when verifying the MAC on a TLS packet. CBC cipher suites are susceptible on systems where an attacker could gain access and run a parallel program for inspecting caching. Only wolfSSL users that are using TLS/DTLS CBC cipher suites need to update. Users that have only AEAD and stream cipher suites set, or have built with WOLFSSL_MAX_STRENGTH (--enable-maxstrength), are not vulnerable. Thanks to Eyal Ronen, Kenny Paterson, and Adi Shamir for the report.
+Medium level fix for PRIME + PROBE attack combined with a variant of Lucky 13. Constant time hardening was done to avoid potential cache-based side channel attacks when verifying the MAC on a TLS packet. CBC cipher suites are susceptible on systems where an attacker could gain access and run a parallel program for inspecting caching. Only cI users that are using TLS/DTLS CBC cipher suites need to update. Users that have only AEAD and stream cipher suites set, or have built with CI_MAX_STRENGTH (--enable-maxstrength), are not vulnerable. Thanks to Eyal Ronen, Kenny Paterson, and Adi Shamir for the report.
 
-Medium level fix for a ECDSA side channel attack. wolfSSL is one of over a dozen vendors mentioned in the recent Technical Advisory “ROHNP” by author Ryan Keegan. Only wolfSSL users with long term ECDSA private keys using our fastmath or normal math libraries on systems where attackers can get access to the machine using the ECDSA key need to update.  An attacker gaining access to the system could mount a memory cache side channel attack that could recover the key within a few thousand signatures. wolfSSL users that are not using ECDSA private keys, that are using the single precision math library, or that are using ECDSA offloading do not need to update. (blog with more information https://www.wolfssl.com/wolfssh-and-rohnp/)
+Medium level fix for a ECDSA side channel attack. cI is one of over a dozen vendors mentioned in the recent Technical Advisory “ROHNP” by author Ryan Keegan. Only cI users with long term ECDSA private keys using our fastmath or normal math libraries on systems where attackers can get access to the machine using the ECDSA key need to update.  An attacker gaining access to the system could mount a memory cache side channel attack that could recover the key within a few thousand signatures. cI users that are not using ECDSA private keys, that are using the single precision math library, or that are using ECDSA offloading do not need to update. (blog with more information https://www.ci.com/wolfssh-and-rohnp/)
 
 
 See INSTALL file for build instructions.
-More info can be found on-line at http://wolfssl.com/wolfSSL/Docs.html
+More info can be found on-line at http://ci.com/cI/Docs.html
 
-# wolfSSL Release 3.15.0 (06/05/2018)
+# cI Release 3.15.0 (06/05/2018)
 
-Release 3.15.0 of wolfSSL embedded TLS has bug fixes and new features including:
+Release 3.15.0 of cI embedded TLS has bug fixes and new features including:
 
 * Support for TLS 1.3 Draft versions 23, 26 and 28.
 * Add FIPS SGX support!
@@ -2939,7 +2939,7 @@ Release 3.15.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * Improved TLS 1.3 support from interoperability testing.
 * Added option to allow TLS 1.2 to be compiled out to reduce size and enhance security.
 * Added option to support Ed25519 in TLS 1.2 and 1.3.
-* Update wolfSSL_HMAC_Final() so the length parameter is optional.
+* Update cI_HMAC_Final() so the length parameter is optional.
 * Various fixes for Coverity static analysis reports.
 * Add define to use internal struct timeval (USE_WOLF_TIMEVAL_T).
 * Switch LowResTimer() to call XTIME instead of time(0) for better portability.
@@ -2947,22 +2947,22 @@ Release 3.15.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * Added Renesas CS+ project files.
 * Align DH support with NIST SP 800-56A, add wc_DhSetKey_ex() for q parameter.
 * Add build option for CAVP self test build (--enable-selftest).
-* Expose mp_toradix() when WOLFSSL_PUBLIC_MP is defined.
+* Expose mp_toradix() when CI_PUBLIC_MP is defined.
 * Example certificate expiration dates and generation script updated.
 * Additional optimizations to trim out unused strings depending on build options.
 * Fix for DN tag strings to have “=” when returning the string value to users.
-* Fix for wolfSSL_ERR_get_error_line_data return value if no more errors are in the queue.
+* Fix for cI_ERR_get_error_line_data return value if no more errors are in the queue.
 * Fix for AES-CBC IV value with PIC32 hardware acceleration.
-* Fix for wolfSSL_X509_print with ECC certificates.
+* Fix for cI_X509_print with ECC certificates.
 * Fix for strict checking on URI absolute vs relative path.
 * Added crypto device framework to handle PK RSA/ECC operations using callbacks, which adds new build option `./configure --enable-cryptodev` or `WOLF_CRYPTO_DEV`.
 * Added devId support to ECC and PKCS7 for hardware based private key.
 * Fixes in PKCS7 for handling possible memory leak in some error cases.
-* Added test for invalid cert common name when set with `wolfSSL_check_domain_name`.
+* Added test for invalid cert common name when set with `cI_check_domain_name`.
 * Refactor of the cipher suite names to use single array, which contains internal name, IANA name and cipher suite bytes.
-* Added new function `wolfSSL_get_cipher_name_from_suite` for getting IANA cipher suite name using bytes.
+* Added new function `cI_get_cipher_name_from_suite` for getting IANA cipher suite name using bytes.
 * Fixes for fsanitize reports.
-* Fix for openssl compatibility function `wolfSSL_RSA_verify` to check returned size.
+* Fix for openssl compatibility function `cI_RSA_verify` to check returned size.
 * Fixes and improvements for FreeRTOS AWS.
 * Fixes for building openssl compatibility with FreeRTOS.
 * Fix and new test for handling match on domain name that may have a null terminator inside.
@@ -2975,9 +2975,9 @@ Release 3.15.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * Added a new `--enable-opensslall` option to enable all openssl compatibility features.
 * Added new `--enable-webclient` option for enabling a few HTTP API's.
 * Added new `wc_OidGetHash` API for getting the hash type from a hash OID.
-* Moved `wolfSSL_CertPemToDer`, `wolfSSL_KeyPemToDer`, `wolfSSL_PubKeyPemToDer` to asn.c and renamed to `wc_`. Added backwards compatibility macro for old function names.
+* Moved `cI_CertPemToDer`, `cI_KeyPemToDer`, `cI_PubKeyPemToDer` to asn.c and renamed to `wc_`. Added backwards compatibility macro for old function names.
 * Added new `WC_MAX_SYM_KEY_SIZE` macro for helping determine max key size.
-* Added `--enable-enckeys` or (`WOLFSSL_ENCRYPTED_KEYS`) to enable support for encrypted PEM private keys using password callback without having to use opensslextra.
+* Added `--enable-enckeys` or (`CI_ENCRYPTED_KEYS`) to enable support for encrypted PEM private keys using password callback without having to use opensslextra.
 * Added ForceZero on the password buffer after done using it.
 * Refactor unique hash types to use same internal values (ex WC_MD5 == WC_HASH_TYPE_MD5).
 * Refactor the Sha3 types to use `wc_` naming, while retaining old names for compatibility.
@@ -2990,22 +2990,22 @@ Release 3.15.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * Added support for building and using PKCS7 without RSA (assuming ECC is enabled).
 * Fixes and additions for Cavium Nitrox V to support ECC, AES-GCM and HMAC (SHA-224 and SHA3).
 * Enabled ECC, AES-GCM and SHA-512/384 by default in (Linux and Windows)
-* Added `./configure --enable-base16` and `WOLFSSL_BASE16` configuration option to enable Base16 API's.
-* Improvements to ATECC508A support for building without `WOLFSSL_ATMEL` defined.
+* Added `./configure --enable-base16` and `CI_BASE16` configuration option to enable Base16 API's.
+* Improvements to ATECC508A support for building without `CI_ATMEL` defined.
 * Refactor IO callback function names to use `_CTX_` to eliminate confusion about the first parameter.
 * Added support for not loading a private key for server or client when `HAVE_PK_CALLBACK` is defined and the private PK callback is set.
 * Added new ECC API `wc_ecc_sig_size_calc` to return max signature size for a key size.
 * Cleanup ECC point import/export code and added new API `wc_ecc_import_unsigned`.
 * Fixes for handling OCSP with non-blocking.
-* Added new PK (Primary Key) callbacks for the VerifyRsaSign. The new callbacks API's are `wolfSSL_CTX_SetRsaVerifySignCb` and `wolfSSL_CTX_SetRsaPssVerifySignCb`.
+* Added new PK (Primary Key) callbacks for the VerifyRsaSign. The new callbacks API's are `cI_CTX_SetRsaVerifySignCb` and `cI_CTX_SetRsaPssVerifySignCb`.
 * Added new ECC API `wc_ecc_rs_raw_to_sig` to take raw unsigned R and S and encodes them into ECDSA signature format.
-* Added support for `WOLFSSL_STM32F1`.
+* Added support for `CI_STM32F1`.
 * Cleanup of the ASN X509 header/footer and XSTRNCPY logic.
 * Add copyright notice to autoconf files. (Thanks Brian Aker!)
 * Updated the M4 files for autotools. (Thanks Brian Aker!)
 * Add support for the cipher suite TLS_DH_anon_WITH_AES256_GCM_SHA384 with test cases. (Thanks Thivya Ashok!)
 * Add the TLS alert message unknown_psk_identity (115) from RFC 4279, section 2. (Thanks Thivya Ashok!)
-* Fix the case when using TCP with timeouts with TLS. wolfSSL shall be agnostic to network socket behavior for TLS. (DTLS is another matter.) The functions `wolfSSL_set_using_nonblock()` and `wolfSSL_get_using_nonblock()` are deprecated.
+* Fix the case when using TCP with timeouts with TLS. cI shall be agnostic to network socket behavior for TLS. (DTLS is another matter.) The functions `cI_set_using_nonblock()` and `cI_get_using_nonblock()` are deprecated.
 * Hush the AR warning when building the static library with autotools.
 * Hush the “-pthread” warning when building in some environments.
 * Added a dist-hook target to the Makefile to reset the default options.h file.
@@ -3014,18 +3014,18 @@ Release 3.15.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * Add a disable option (--disable-optflags) to turn off the default optimization flags so user may supply their own custom flags.
 * Correctly touch the dummy fips.h header.
 
-If you have questions on any of this, then email us at info@wolfssl.com.
+If you have questions on any of this, then email us at info@ci.com.
 See INSTALL file for build instructions.
-More info can be found on-line at http://wolfssl.com/wolfSSL/Docs.html
+More info can be found on-line at http://ci.com/cI/Docs.html
 
 
-# wolfSSL Release 3.14.0 (03/02/2018)
+# cI Release 3.14.0 (03/02/2018)
 
-Release 3.14.0 of wolfSSL embedded TLS has bug fixes and new features including:
+Release 3.14.0 of cI embedded TLS has bug fixes and new features including:
 
 * TLS 1.3 draft 22 and 23 support added
 * Additional unit tests for; SHA3, AES-CMAC, Ed25519, ECC, RSA-PSS, AES-GCM
-* Many additions to the OpenSSL compatibility layer were made in this release. Some of these being enhancements to PKCS12, WOLFSSL_X509 use, WOLFSSL_EVP_PKEY, and WOLFSSL_BIO operations
+* Many additions to the OpenSSL compatibility layer were made in this release. Some of these being enhancements to PKCS12, CI_X509 use, CI_EVP_PKEY, and CI_BIO operations
 * AVX1 and AVX2 performance improvements with ChaCha20 and Poly1305
 * Added i.MX CAAM driver support with Integrity OS support
 * Improvements to logging with debugging, including exposing more API calls and adding options to reduce debugging code size
@@ -3034,11 +3034,11 @@ Release 3.14.0 of wolfSSL embedded TLS has bug fixes and new features including:
 * RSA-PSS API added for operating on non inline buffers (separate input and output buffers)
 * API added for importing and exporting raw DSA parameters
 * Updated DSA key generation to be FIPS 186-4 compliant
-* Fix for wolfSSL_check_private_key when comparing ECC keys
+* Fix for cI_check_private_key when comparing ECC keys
 * Support for AES Cipher Feedback(CFB) mode added
 * Updated RSA key generation to be FIPS 186-4 compliant
 * Update added for the ARM CMSIS software pack
-* WOLFSSL_IGNORE_FILE_WARN macro added for avoiding build warnings when not working with autotools
+* CI_IGNORE_FILE_WARN macro added for avoiding build warnings when not working with autotools
 * Performance improvements for AES-GCM with AVX1 and AVX2
 * Fix for possible memory leak on error case with wc_RsaKeyToDer function
 * Make wc_PKCS7_PadData function available
@@ -3059,12 +3059,12 @@ Release 3.14.0 of wolfSSL embedded TLS has bug fixes and new features including:
 
 
 See INSTALL file for build instructions.
-More info can be found on-line at http://wolfssl.com/wolfSSL/Docs.html
+More info can be found on-line at http://ci.com/cI/Docs.html
 
 
-# wolfSSL (Formerly CyaSSL) Release 3.13.0 (12/21/2017)
+# cI (Formerly CyaSSL) Release 3.13.0 (12/21/2017)
 
-wolfSSL 3.13.0 includes bug fixes and new features, including support for
+cI 3.13.0 includes bug fixes and new features, including support for
 TLS 1.3 Draft 21, performance and footprint optimizations, build fixes,
 updated examples and project files, and one vulnerability fix. The full list
 of changes and additions in this release include:
@@ -3081,7 +3081,7 @@ of changes and additions in this release include:
 * Intel assembly for Curve25519, and Ed25519 performance optimizations
 * New option to force 32-bit mode with “--enable-32bit”
 * New option to disable all inline assembly with “--disable-asm”
-* Ability to override maximum signature algorithms using WOLFSSL_MAX_SIGALGO
+* Ability to override maximum signature algorithms using CI_MAX_SIGALGO
 * Fixes for handling of unsupported TLS extensions.
 * Fixes for compiling AES-GCM code with GCC 4.8.*
 * Allow adjusting static I/O buffer size with WOLFMEM_IO_SZ
@@ -3091,8 +3091,8 @@ of changes and additions in this release include:
 * Add ability to get client-side SNI
 * Expanded OpenSSL compatibility layer
 * Fix for logging file names with OpenSSL compatibility layer enabled, with
-  WOLFSSL_MAX_ERROR_SZ user-overridable
-* Adds static memory support to the wolfSSL example client
+  CI_MAX_ERROR_SZ user-overridable
+* Adds static memory support to the cI example client
 * Fixes for sniffer to use TLS 1.2 client method
 * Adds option to wolfCrypt benchmark to benchmark individual algorithms
 * Adds option to wolfCrypt benchmark to display benchmarks in powers
@@ -3103,28 +3103,28 @@ of changes and additions in this release include:
 * Updated IAR EWARM project files
 * Updated Apple Xcode projects with the addition of a benchmark example project
 
-This release of wolfSSL fixes 1 security vulnerability.
+This release of cI fixes 1 security vulnerability.
 
-wolfSSL is cited in the recent ROBOT Attack by Böck, Somorovsky, and Young.
-The paper notes that wolfSSL only gives a weak oracle without a practical
+cI is cited in the recent ROBOT Attack by Böck, Somorovsky, and Young.
+The paper notes that cI only gives a weak oracle without a practical
 attack but this is still a flaw.  This release contains a fix for this report.
-Please note that wolfSSL has static RSA cipher suites disabled by default as
+Please note that cI has static RSA cipher suites disabled by default as
 of version 3.6.6 because of the lack of perfect forward secrecy.  Only users
-who have explicitly enabled static RSA cipher suites with WOLFSSL_STATIC_RSA
+who have explicitly enabled static RSA cipher suites with CI_STATIC_RSA
 and use those suites on a host are affected.  More information will be
 available on our website at:
 
-https://wolfssl.com/wolfSSL/security/vulnerabilities.php
+https://ci.com/cI/security/vulnerabilities.php
 
 See INSTALL file for build instructions.
-More info can be found on-line at http://wolfssl.com/wolfSSL/Docs.html
+More info can be found on-line at http://ci.com/cI/Docs.html
 
 
-# wolfSSL (Formerly CyaSSL) Release 3.12.2 (10/23/2017)
+# cI (Formerly CyaSSL) Release 3.12.2 (10/23/2017)
 
-## Release 3.12.2 of wolfSSL has bug fixes and new features including:
+## Release 3.12.2 of cI has bug fixes and new features including:
 
-This release includes many performance improvements with Intel ASM (AVX/AVX2) and AES-NI. New single precision math option to speedup RSA, DH and ECC. Embedded hardware support has been expanded for STM32, PIC32MZ and ATECC508A. AES now supports XTS mode for disk encryption. Certificate improvements for setting serial number, key usage and extended key usage. Refactor of SSL_ and hash types to allow openssl coexistence. Improvements for TLS 1.3. Fixes for OCSP stapling to allow disable and WOLFSSL specific user context for callbacks. Fixes for openssl and MySQL compatibility. Updated Micrium port. Fixes for asynchronous modes.
+This release includes many performance improvements with Intel ASM (AVX/AVX2) and AES-NI. New single precision math option to speedup RSA, DH and ECC. Embedded hardware support has been expanded for STM32, PIC32MZ and ATECC508A. AES now supports XTS mode for disk encryption. Certificate improvements for setting serial number, key usage and extended key usage. Refactor of SSL_ and hash types to allow openssl coexistence. Improvements for TLS 1.3. Fixes for OCSP stapling to allow disable and CI specific user context for callbacks. Fixes for openssl and MySQL compatibility. Updated Micrium port. Fixes for asynchronous modes.
 
 * Added TLS extension for Supported Point Formats (ec_point_formats)
 * Fix to not send OCSP stapling extensions in client_hello when not enabled
@@ -3132,17 +3132,17 @@ This release includes many performance improvements with Intel ASM (AVX/AVX2) an
 * Add check for SIZEOF_LONG with sun and LP64
 * Fixes for various TLS 1.3 disable options (RSA, ECC and ED/Curve 25519).
 * Fix to disallow upgrading to TLS v1.3
-* Fixes for wolfSSL_EVP_CipherFinal() when message size is a round multiple of a block size.
+* Fixes for cI_EVP_CipherFinal() when message size is a round multiple of a block size.
 * Add HMAC benchmark and expanded AES key size benchmarks
 * Added simple GCC ARM Makefile example
 * Add tests for 3072-bit RSA and DH.
 * Fixed DRAFT_18 define and fixed downgrading with TLS v1.3
 * Fixes to allow custom serial number during certificate generation
-* Add method to get WOLFSSL_CTX certificate manager
-* Improvement to `wolfSSL_SetOCSP_Cb` to allow context per WOLFSSL object
-* Alternate certificate chain support `WOLFSSL_ALT_CERT_CHAINS`. Enables checking cert against multiple CA's.
-* Added new `--disable-oldnames` option to allow for using openssl along-side wolfssl headers (without OPENSSL_EXTRA).
-* Refactor SSL_ and hashing types to use wolf specific prefix (WOLFSSL and WC_) to allow openssl coexistence.
+* Add method to get CI_CTX certificate manager
+* Improvement to `cI_SetOCSP_Cb` to allow context per CI object
+* Alternate certificate chain support `CI_ALT_CERT_CHAINS`. Enables checking cert against multiple CA's.
+* Added new `--disable-oldnames` option to allow for using openssl along-side ci headers (without OPENSSL_EXTRA).
+* Refactor SSL_ and hashing types to use wolf specific prefix (CI and WC_) to allow openssl coexistence.
 * Fixes for HAVE_INTEL_MULX
 * Cleanup include paths for MySQL cmake build
 * Added configure option for building library for wolfSSH (--enable-wolfssh)
@@ -3173,9 +3173,9 @@ This release includes many performance improvements with Intel ASM (AVX/AVX2) an
 * Speedups for SHA2, ChaCha20/Poly1035 using AVX/AVX2
 
 
-# wolfSSL (Formerly CyaSSL) Release 3.12.0 (8/04/2017)
+# cI (Formerly CyaSSL) Release 3.12.0 (8/04/2017)
 
-## Release 3.12.0 of wolfSSL has bug fixes and new features including:
+## Release 3.12.0 of cI has bug fixes and new features including:
 
 - TLS 1.3 with Nginx! TLS 1.3 with ARMv8! TLS 1.3 with Async Crypto! (--enable-tls13)
 - TLS 1.3 0RTT feature added
@@ -3190,18 +3190,18 @@ This release includes many performance improvements with Intel ASM (AVX/AVX2) an
 - Fix for making PKCS12 dynamic types match
 - Fixes for potential memory leaks when using --enable-fast-rsa
 - Fix for when using custom ECC curves and add BRAINPOOLP256R1 test
-- Update TI-RTOS port for dependency on new wolfSSL source files
+- Update TI-RTOS port for dependency on new cI source files
 - DTLS multicast feature added, --enable-mcast
 - Fix for Async crypto with GCC 7.1 and HMAC when not using Intel QuickAssist
 - Improvements and enhancements to Intel QuickAssist support
 - Added Xilinx port
 - Added SHA3 Keccak feature, --enable-sha3
-- Expand wolfSSL Python wrapper to now include a client side implementation
+- Expand cI Python wrapper to now include a client side implementation
 - Adjust example servers to not treat a peer closed error as a hard error
 - Added more sanity checks to fp_read_unsigned_bin function
 - Add SHA224 and AES key wrap to ARMv8 port
 - Update MQX classics and mmCAU ports
-- Fix for potential buffer over read with wolfSSL_CertPemToDer
+- Fix for potential buffer over read with cI_CertPemToDer
 - Add PKCS7/CMS decode support for KARI with IssuerAndSerialNumber
 - Fix ThreadX/NetX warning
 - Fixes for OCSP and CRL non blocking sockets and for incomplete cert chain with OCSP
@@ -3213,40 +3213,40 @@ This release includes many performance improvements with Intel ASM (AVX/AVX2) an
 - Added benchmark block size argument
 - Support use of staticmemory with PKCS7
 - Fix for Blake2b build with GCC 5.4
-- Fixes for compiling wolfSSL with GCC version 7, most dealing with switch statement fall through warnings.
+- Fixes for compiling cI with GCC version 7, most dealing with switch statement fall through warnings.
 - Added warning when compiling without hardened math operations
 
 
 Note:
-There is a known issue with using ChaCha20 AVX assembly on versions of GCC earlier than 5.2. This is encountered with using the wolfSSL enable options --enable-intelasm and --enable-chacha. To avoid this issue ChaCha20 can be enabled with --enable-chacha=noasm.
+There is a known issue with using ChaCha20 AVX assembly on versions of GCC earlier than 5.2. This is encountered with using the cI enable options --enable-intelasm and --enable-chacha. To avoid this issue ChaCha20 can be enabled with --enable-chacha=noasm.
 If using --enable-intelasm and also using --enable-sha224 or --enable-sha256 there is a known issue with trying to use -fsanitize=address.
 
-This release of wolfSSL fixes 1 low level security vulnerability.
+This release of cI fixes 1 low level security vulnerability.
 
-Low level fix for a potential DoS attack on a wolfSSL client. Previously a client would accept many warning alert messages without a limit. This fix puts a limit to the number of warning alert messages received and if this limit is reached a fatal error ALERT_COUNT_E is returned. The max number of warning alerts by default is set to 5 and can be adjusted with the macro WOLFSSL_ALERT_COUNT_MAX. Thanks for the report from Tarun Yadav and Koustav Sadhukhan from Defence Research and Development Organization, INDIA.
+Low level fix for a potential DoS attack on a cI client. Previously a client would accept many warning alert messages without a limit. This fix puts a limit to the number of warning alert messages received and if this limit is reached a fatal error ALERT_COUNT_E is returned. The max number of warning alerts by default is set to 5 and can be adjusted with the macro CI_ALERT_COUNT_MAX. Thanks for the report from Tarun Yadav and Koustav Sadhukhan from Defence Research and Development Organization, INDIA.
 
 
 See INSTALL file for build instructions.
-More info can be found on-line at http://wolfssl.com/wolfSSL/Docs.html
+More info can be found on-line at http://ci.com/cI/Docs.html
 
 
-# wolfSSL (Formerly CyaSSL) Release 3.11.1 (5/11/2017)
+# cI (Formerly CyaSSL) Release 3.11.1 (5/11/2017)
 
-## Release 3.11.1 of wolfSSL is a TLS 1.3 BETA release, which includes:
+## Release 3.11.1 of cI is a TLS 1.3 BETA release, which includes:
 
 - TLS 1.3 client and server support for TLS 1.3 with Draft 18 support
 
 This is strictly a BETA release, and designed for testing and user feedback.
-Please send any comments, testing results, or feedback to wolfSSL at
-support@wolfssl.com.
+Please send any comments, testing results, or feedback to cI at
+support@ci.com.
 
 See INSTALL file for build instructions.
-More info can be found on-line at http://wolfssl.com/wolfSSL/Docs.html
+More info can be found on-line at http://ci.com/cI/Docs.html
 
 
-# wolfSSL (Formerly CyaSSL) Release 3.11.0 (5/04/2017)
+# cI (Formerly CyaSSL) Release 3.11.0 (5/04/2017)
 
-## Release 3.11.0 of wolfSSL has bug fixes and new features including:
+## Release 3.11.0 of cI has bug fixes and new features including:
 
 - Code updates for warnings reported by Coverity scans
 - Testing and warning fixes for FreeBSD on PowerPC
@@ -3256,15 +3256,15 @@ More info can be found on-line at http://wolfssl.com/wolfSSL/Docs.html
 - Added support for PKCS#7 Signed Data with ECDSA
 - Fix for interoperability with ChaCha20-Poly1305 suites using older draft versions
 - DTLS update to allow multiple handshake messages in one DTLS record. Thanks to Eric Samsel over at Welch Allyn for reporting this bug.
-- Intel QuickAssist asynchronous support (PR #715 - https://www.wolfssl.com/wolfSSL/Blog/Entries/2017/1/18_wolfSSL_Asynchronous_Intel_QuickAssist_Support.html)
+- Intel QuickAssist asynchronous support (PR #715 - https://www.ci.com/cI/Blog/Entries/2017/1/18_cI_Asynchronous_Intel_QuickAssist_Support.html)
 - Added support for HAproxy load balancer
-- Added option to allow SHA1 with TLS 1.2 for IIS compatibility (WOLFSSL_ALLOW_TLS_SHA1)
+- Added option to allow SHA1 with TLS 1.2 for IIS compatibility (CI_ALLOW_TLS_SHA1)
 - Added Curve25519 51-bit Implementation, increasing performance on systems that have 128 bit types
 - Fix to not send session ID on server side if session cache is off unless we're echoing
 session ID as part of session tickets
 - Fixes for ensuring all default ciphers are setup correctly (see PR #830)
 - Added NXP Hexiwear example in `IDE/HEXIWEAR`.
-- Added wolfSSL_write_dup() to create write only WOLFSSL object for concurrent access
+- Added cI_write_dup() to create write only CI object for concurrent access
 - Fixes for TLS elliptic curve selection on private key import.
 - Fixes for RNG with Intel rdrand and rdseed speedups.
 - Improved performance with Intel rdrand to use full 64-bit output
@@ -3281,7 +3281,7 @@ session ID as part of session tickets
 - Fixes for building CRL with Windows
 - Added support for inline CRL lookup when HAVE_CRL_IO is defined
 - Added port for tenAsys INtime RTOS
-- Improvements to uTKernel port (WOLFSSL_uTKERNEL2)
+- Improvements to uTKernel port (CI_uTKERNEL2)
 - Updated WPA Supplicant support
 - Added support for Nginx
 - Update stunnel port for version 5.40
@@ -3290,28 +3290,28 @@ session ID as part of session tickets
 - Added a sanity check for minimum authentication tag size with AES-GCM. Thanks to Yueh-Hsun Lin and Peng Li at KNOX Security at Samsung Research America for suggesting this.
 - Added a sanity check that subject key identifier is marked as non-critical and a check that no policy OIDS appear more than once in the cert policies extension. Thanks to the report from Professor Zhenhua Duan, Professor Cong Tian, and Ph.D candidate Chu Chen from Institute of Computing Theory and Technology (ICTT) of Xidian University, China. Profs. Zhenhua Duan and Cong Tian are supervisors of Ph.D candidate Chu Chen.
 
-This release of wolfSSL fixes 5 low and 1 medium level security vulnerability.
+This release of cI fixes 5 low and 1 medium level security vulnerability.
 
 3 Low level fixes reported by Yueh-Hsun Lin and Peng Li from KNOX Security, Samsung Research America.
-- Fix for out of bounds memory access in wc_DhParamsLoad() when GetLength() returns a zero. Before this fix there is a case where wolfSSL would read out of bounds memory in the function wc_DhParamsLoad.
+- Fix for out of bounds memory access in wc_DhParamsLoad() when GetLength() returns a zero. Before this fix there is a case where cI would read out of bounds memory in the function wc_DhParamsLoad.
 - Fix for DH key accepted by wc_DhAgree when the key was malformed.
 - Fix for a double free case when adding CA cert into X509_store.
 
 Low level fix for memory management with static memory feature enabled. By default static memory is disabled. Thanks to GitHub user hajjihraf for reporting this.
 
 
-Low level fix for out of bounds write in the function wolfSSL_X509_NAME_get_text_by_NID. This function is not used by TLS or crypto operations but could result in a buffer out of bounds write by one if called explicitly in an application. Discovered by Aleksandar Nikolic of Cisco Talos. http://talosintelligence.com/vulnerability-reports/
+Low level fix for out of bounds write in the function cI_X509_NAME_get_text_by_NID. This function is not used by TLS or crypto operations but could result in a buffer out of bounds write by one if called explicitly in an application. Discovered by Aleksandar Nikolic of Cisco Talos. http://talosintelligence.com/vulnerability-reports/
 
 Medium level fix for check on certificate signature. There is a case in release versions 3.9.10, 3.10.0 and 3.10.2 where a corrupted signature on a peer certificate would not be properly flagged. Thanks to Wens Lo, James Tsai, Kenny Chang, and Oscar Yang at Castles Technology.
 
 
 See INSTALL file for build instructions.
-More info can be found on-line at http://wolfssl.com/wolfSSL/Docs.html
+More info can be found on-line at http://ci.com/cI/Docs.html
 
 
-# wolfSSL (Formerly CyaSSL) Release 3.10.2 (2/10/2017)
+# cI (Formerly CyaSSL) Release 3.10.2 (2/10/2017)
 
-## Release 3.10.2 of wolfSSL has bug fixes and new features including:
+## Release 3.10.2 of cI has bug fixes and new features including:
 
 - Poly1305 Windows macros fix. Thanks to GitHub user Jay Satiro
 - Compatibility layer expanded with multiple functions added
@@ -3324,29 +3324,29 @@ More info can be found on-line at http://wolfssl.com/wolfSSL/Docs.html
 - Supported curves extensions now populated by default
 - Add DTLS build without big integer math
 - Fix for static memory feature with wc_ecc_verify_hash_ex and not SHAMIR
-- Added PSK interoperability testing to script bundled with wolfSSL
+- Added PSK interoperability testing to script bundled with cI
 - Fix for Python wrapper random number generation. Compiler optimizations with Python could place the random number in same buffer location each time. Thanks to GitHub user Erik Bray (embray)
 - Fix for tests on unaligned memory with static memory feature
-- Add macro WOLFSSL_NO_OCSP_OPTIONAL_CERTS to skip optional OCSP certificates
-- Sanity checks on NULL arguments added to wolfSSL_set_fd and wolfSSL_DTLS_SetCookieSecret
+- Add macro CI_NO_OCSP_OPTIONAL_CERTS to skip optional OCSP certificates
+- Sanity checks on NULL arguments added to cI_set_fd and cI_DTLS_SetCookieSecret
 - mp_jacobi stack use reduced, thanks to Szabi Tolnai for providing a solution to reduce stack usage
 
 
-This release of wolfSSL fixes 2 low and 1 medium level security vulnerability.
+This release of cI fixes 2 low and 1 medium level security vulnerability.
 
 Low level fix of buffer overflow for when loading in a malformed temporary DH file. Thanks to Yueh-Hsun Lin and Peng Li from KNOX Security, Samsung Research America for the report.
 
 Medium level fix for processing of OCSP response. If using OCSP without hard faults enforced and no alternate revocation checks like OCSP stapling then it is recommended to update.
 
-Low level fix for potential cache attack on RSA operations. If using wolfSSL RSA on a server that other users can have access to monitor the cache, then it is recommended to update wolfSSL. Thanks to Andreas Zankl, Johann Heyszl and Georg Sigl at Fraunhofer AISEC for the initial report.
+Low level fix for potential cache attack on RSA operations. If using cI RSA on a server that other users can have access to monitor the cache, then it is recommended to update cI. Thanks to Andreas Zankl, Johann Heyszl and Georg Sigl at Fraunhofer AISEC for the initial report.
 
 See INSTALL file for build instructions.
-More info can be found on-line at http://wolfssl.com/wolfSSL/Docs.html
+More info can be found on-line at http://ci.com/cI/Docs.html
 
 
-# wolfSSL (Formerly CyaSSL) Release 3.10.0 (12/21/2016)
+# cI (Formerly CyaSSL) Release 3.10.0 (12/21/2016)
 
-## Release 3.10.0 of wolfSSL has bug fixes and new features including:
+## Release 3.10.0 of cI has bug fixes and new features including:
 
 - Added support for SHA224
 - Added scrypt feature
@@ -3360,7 +3360,7 @@ More info can be found on-line at http://wolfssl.com/wolfSSL/Docs.html
 - Added ANSI-X9.63-KDF support
 - Port to STM32 F2/F4 CubeMX
 - Port to Atmel ATECC508A board
-- Removed fPIE by default when wolfSSL library is compiled
+- Removed fPIE by default when cI library is compiled
 - Update to Python wrapper, dropping DES and adding wc_RSASetRNG
 - Added support for NXP K82 hardware acceleration
 - Added SCR client and server verify check
@@ -3368,23 +3368,23 @@ More info can be found on-line at http://wolfssl.com/wolfSSL/Docs.html
 - Added more tests vectors to test.c with AES-CTR
 - Updated DTLS session export version number
 - Updated DTLS for 64 bit sequence numbers
-- Fix for memory management with TI and WOLFSSL_SMALL_STACK
+- Fix for memory management with TI and CI_SMALL_STACK
 - Hardening RSA CRT to be constant time
 - Fix uninitialized warning with IAR compiler
 - Fix for C# wrapper example IO hang on unexpected connection termination
 
 
-This release of wolfSSL fixes a low level security vulnerability. The vulnerability reported was a potential cache attack on RSA operations. If using wolfSSL RSA on a server that other users can have access to monitor the cache, then it is recommended to update wolfSSL. Thanks to Andreas Zankl, Johann Heyszl and Georg Sigl at Fraunhofer AISEC for the report. More information will be available on our site:
+This release of cI fixes a low level security vulnerability. The vulnerability reported was a potential cache attack on RSA operations. If using cI RSA on a server that other users can have access to monitor the cache, then it is recommended to update cI. Thanks to Andreas Zankl, Johann Heyszl and Georg Sigl at Fraunhofer AISEC for the report. More information will be available on our site:
 
-https://wolfssl.com/wolfSSL/security/vulnerabilities.php
+https://ci.com/cI/security/vulnerabilities.php
 
 See INSTALL file for build instructions.
-More info can be found on-line at http://wolfssl.com/wolfSSL/Docs.html
+More info can be found on-line at http://ci.com/cI/Docs.html
 
 
-# wolfSSL (Formerly CyaSSL) Release 3.9.10 (9/23/2016)
+# cI (Formerly CyaSSL) Release 3.9.10 (9/23/2016)
 
-## Release 3.9.10 of wolfSSL has bug fixes and new features including:
+## Release 3.9.10 of cI has bug fixes and new features including:
 
 - Default configure option changes:
   1. DES3 disabled by default
@@ -3408,7 +3408,7 @@ More info can be found on-line at http://wolfssl.com/wolfSSL/Docs.html
 - Added distribution build configure option
 - Update the test certificates
 
-This release of wolfSSL fixes medium level security vulnerabilities.  Fixes for
+This release of cI fixes medium level security vulnerabilities.  Fixes for
 potential AES, RSA, and ECC side channel leaks is included that a local user
 monitoring the same CPU core cache could exploit.  VM users, hyper-threading
 users, and users where potential attackers have access to the CPU cache will
@@ -3416,21 +3416,21 @@ need to update if they utilize AES, RSA private keys, or ECC private keys.
 Thanks to Gorka Irazoqui Apecechea and Xiaofei Guo from Intel Corporation for
 the report.  More information will be available on our site:
 
-https://wolfssl.com/wolfSSL/security/vulnerabilities.php
+https://ci.com/cI/security/vulnerabilities.php
 
 See INSTALL file for build instructions.
-More info can be found on-line at https://wolfssl.com/wolfSSL/Docs.html
+More info can be found on-line at https://ci.com/cI/Docs.html
 
 
-# wolfSSL (Formerly CyaSSL) Release 3.9.8 (7/29/2016)
+# cI (Formerly CyaSSL) Release 3.9.8 (7/29/2016)
 
-##Release 3.9.8 of wolfSSL has bug fixes and new features including:
+##Release 3.9.8 of cI has bug fixes and new features including:
 
 - Add support for custom ECC curves.
 - Add cipher suite ECDHE-ECDSA-AES128-CCM.
 - Add compkey enable option. This option is for compressed ECC keys.
 - Add in the option to use test.h without gettimeofday function using the macro
-  WOLFSSL_USER_CURRTIME.
+  CI_USER_CURRTIME.
 - Add RSA blinding for private key operations. Enable option of harden which is
   on by default. This negates timing attacks.
 - Add ECC and TLS support for all SECP, Koblitz and Brainpool curves.
@@ -3439,7 +3439,7 @@ More info can be found on-line at https://wolfssl.com/wolfSSL/Docs.html
 - Update DTLS behavior on bad MAC. DTLS silently drops packets with bad MACs now.
 - Update fp_isprime function from libtom enhancement/cleanup repository.
 - Update sanity checks on inputs and return values for AES-CMAC.
-- Update wolfSSL for use with MYSQL v5.6.30.
+- Update cI for use with MYSQL v5.6.30.
 - Update LPCXpresso eclipse project to not include misc.c when not needed.
 - Fix retransmit of last DTLS flight with timeout notification. The last flight
   is no longer retransmitted on timeout.
@@ -3464,11 +3464,11 @@ More info can be found on-line at https://wolfssl.com/wolfSSL/Docs.html
   turned off by default.
 
 See INSTALL file for build instructions.
-More info can be found on-line at //http://wolfssl.com/wolfSSL/Docs.html
+More info can be found on-line at //http://ci.com/cI/Docs.html
 
-# wolfSSL (Formerly CyaSSL) Release 3.9.6 (6/14/2016)
+# cI (Formerly CyaSSL) Release 3.9.6 (6/14/2016)
 
-##Release 3.9.6 of wolfSSL has bug fixes and new features including:
+##Release 3.9.6 of cI has bug fixes and new features including:
 
 - Add staticmemory feature
 - Add public wc_GetTime API with base64encode feature
@@ -3496,7 +3496,7 @@ More info can be found on-line at //http://wolfssl.com/wolfSSL/Docs.html
 - Fix certificate buffers github issue #422
 - Fix decrypt max size with RSA OAEP
 - Fix DTLS sanity check with DTLS timeout notification
-- Fix free of WOLFSSL_METHOD on failure to create CTX
+- Fix free of CI_METHOD on failure to create CTX
 - Fix memory leak in failure case with wc_RsaFunction (2)
 
 - No high level security fixes that requires an update though we always
@@ -3505,11 +3505,11 @@ recommend updating to the latest
 - (2) Builds using RSA with using normal math and not RSA_LOW_MEM should update
 
 See INSTALL file for build instructions.
-More info can be found on-line at //http://wolfssl.com/wolfSSL/Docs.html
+More info can be found on-line at //http://ci.com/cI/Docs.html
 
-# wolfSSL (Formerly CyaSSL) Release 3.9.0 (03/18/2016)
+# cI (Formerly CyaSSL) Release 3.9.0 (03/18/2016)
 
-##Release 3.9.0 of wolfSSL has bug fixes and new features including:
+##Release 3.9.0 of cI has bug fixes and new features including:
 
 - Add new leantls configuration
 - Add RSA OAEP padding at wolfCrypt level
@@ -3540,11 +3540,11 @@ recommend updating to the latest
 sized hash fix
 
 See INSTALL file for build instructions.
-More info can be found on-line at //http://wolfssl.com/yaSSL/Docs.html
+More info can be found on-line at //http://ci.com/yaSSL/Docs.html
 
-# wolfSSL (Formerly CyaSSL) Release 3.8.0 (12/30/2015)
+# cI (Formerly CyaSSL) Release 3.8.0 (12/30/2015)
 
-##Release 3.8.0 of wolfSSL has bug fixes and new features including:
+##Release 3.8.0 of cI has bug fixes and new features including:
 
 - Example client/server with VxWorks
 - AESNI use with AES-GCM
@@ -3552,7 +3552,7 @@ More info can be found on-line at //http://wolfssl.com/yaSSL/Docs.html
 - Single shot hash and signature/verify API added
 - Update cavium nitrox port
 - LPCXpresso IDE support added
-- C# wrapper to support wolfSSL use by a C# program
+- C# wrapper to support cI use by a C# program
 - (BETA version)OCSP stapling added
 - Update OpenSSH compatibility
 - Improve DTLS handshake when retransmitting finished message
@@ -3563,11 +3563,11 @@ More info can be found on-line at //http://wolfssl.com/yaSSL/Docs.html
 recommend updating to the latest
 
 See INSTALL file for build instructions.
-More info can be found on-line at //http://wolfssl.com/yaSSL/Docs.html
+More info can be found on-line at //http://ci.com/yaSSL/Docs.html
 
-# wolfSSL (Formerly CyaSSL) Release 3.7.0 (10/26/2015)
+# cI (Formerly CyaSSL) Release 3.7.0 (10/26/2015)
 
-##Release 3.7.0 of wolfSSL has bug fixes and new features including:
+##Release 3.7.0 of cI has bug fixes and new features including:
 
 - ALPN extension support added for HTTP2 connections with --enable-alpn
 - Change of example/client/client max fragment flag -L -> -F
@@ -3586,29 +3586,29 @@ More info can be found on-line at //http://wolfssl.com/yaSSL/Docs.html
 - MDK5-ARM project update
 - FreeRTOS support updates.
 - VXWorks support updates.
-- Added the IDEA cipher and support in wolfSSL.
-- Update wolfSSL website CA.
+- Added the IDEA cipher and support in cI.
+- Update cI website CA.
 - CFLAGS is usable when configuring source.
 
 - No high level security fixes that requires an update though we always
 recommend updating to the latest
 
 See INSTALL file for build instructions.
-More info can be found on-line at //http://wolfssl.com/yaSSL/Docs.html
+More info can be found on-line at //http://ci.com/yaSSL/Docs.html
 
-#wolfSSL (Formerly CyaSSL) Release 3.6.8 (09/17/2015)
+#cI (Formerly CyaSSL) Release 3.6.8 (09/17/2015)
 
-##Release 3.6.8 of wolfSSL fixes two high severity vulnerabilities.
+##Release 3.6.8 of cI fixes two high severity vulnerabilities.
 ##It also includes bug fixes and new features including:
 
 - Two High level security fixes, all users SHOULD update.
-  a) If using wolfSSL for DTLS on the server side of a publicly accessible
+  a) If using cI for DTLS on the server side of a publicly accessible
      machine you MUST update.
-  b) If using wolfSSL for TLS on the server side with private RSA keys allowing
+  b) If using cI for TLS on the server side with private RSA keys allowing
      ephemeral key exchange without low memory optimizations you MUST update and
      regenerate the private RSA keys.
 
-     Please see https://www.wolfssl.com/wolfSSL/Blog/Blog.html for more details
+     Please see https://www.ci.com/cI/Blog/Blog.html for more details
 
 - No filesystem build fixes for various configurations
 - Certificate generation now supports several extensions including KeyUsage,
@@ -3618,20 +3618,20 @@ More info can be found on-line at //http://wolfssl.com/yaSSL/Docs.html
 - Fixes for sniffer reassembly processing
 
 See INSTALL file for build instructions.
-More info can be found on-line at //http://wolfssl.com/yaSSL/Docs.html
+More info can be found on-line at //http://ci.com/yaSSL/Docs.html
 
-#wolfSSL (Formerly CyaSSL) Release 3.6.6 (08/20/2015)
+#cI (Formerly CyaSSL) Release 3.6.6 (08/20/2015)
 
-##Release 3.6.6 of wolfSSL has bug fixes and new features including:
+##Release 3.6.6 of cI has bug fixes and new features including:
 
 - OpenSSH  compatibility with --enable-openssh
 - stunnel  compatibility with --enable-stunnel
 - lighttpd compatibility with --enable-lighty
 - SSLv3 is now disabled by default, can be enabled with --enable-sslv3
 - Ephemeral key cipher suites only are now supported by default
-    To enable static ECDH cipher suites define WOLFSSL_STATIC_DH
-    To enable static  RSA cipher suites define WOLFSSL_STATIC_RSA
-    To enable static  PSK cipher suites define WOLFSSL_STATIC_PSK
+    To enable static ECDH cipher suites define CI_STATIC_DH
+    To enable static  RSA cipher suites define CI_STATIC_RSA
+    To enable static  PSK cipher suites define CI_STATIC_PSK
 - Added QSH (quantum-safe handshake) extension with --enable-ntru
 - SRP is now part of wolfCrypt, enable with --enabe-srp
 - Certificate handshake messages can now be sent fragmented if the record
@@ -3645,25 +3645,25 @@ More info can be found on-line at //http://wolfssl.com/yaSSL/Docs.html
   recommend updating to the latest
 
 See INSTALL file for build instructions.
-More info can be found on-line at //http://wolfssl.com/yaSSL/Docs.html
+More info can be found on-line at //http://ci.com/yaSSL/Docs.html
 
 
-#wolfSSL (Formerly CyaSSL) Release 3.6.0 (06/19/2015)
+#cI (Formerly CyaSSL) Release 3.6.0 (06/19/2015)
 
-##Release 3.6.0 of wolfSSL has bug fixes and new features including:
+##Release 3.6.0 of cI has bug fixes and new features including:
 
 - Max Strength build that only allows TLSv1.2, AEAD ciphers, and PFS (Perfect
    Forward Secrecy).  With --enable-maxstrength
 - Server side session ticket support, the example server and echosever use the
-   example callback myTicketEncCb(), see wolfSSL_CTX_set_TicketEncCb()
+   example callback myTicketEncCb(), see cI_CTX_set_TicketEncCb()
 - FIPS version submitted for iOS.
 - TI Crypto Hardware Acceleration
 - DTLS fragmentation fixes
 - ECC key check validation with wc_ecc_check_key()
 - 32bit code options to reduce memory for Curve25519 and Ed25519
-- wolfSSL JNI build switch with --enable-jni
+- cI JNI build switch with --enable-jni
 - PicoTCP support improvements
-- DH min ephemeral key size enforcement with wolfSSL_CTX_SetMinDhKey_Sz()
+- DH min ephemeral key size enforcement with cI_CTX_SetMinDhKey_Sz()
 - KEEP_PEER_CERT and AltNames can now be used together
 - ChaCha20 big endian fix
 - SHA-512 signature algorithm support for key exchange and verify messages
@@ -3677,12 +3677,12 @@ More info can be found on-line at //http://wolfssl.com/yaSSL/Docs.html
   recommend updating to the latest (except note 14, ecc RNG failure)
 
 See INSTALL file for build instructions.
-More info can be found on-line at //http://wolfssl.com/yaSSL/Docs.html
+More info can be found on-line at //http://ci.com/yaSSL/Docs.html
 
 
-#wolfSSL (Formerly CyaSSL) Release 3.4.8 (04/06/2015)
+#cI (Formerly CyaSSL) Release 3.4.8 (04/06/2015)
 
-##Release 3.4.8 of wolfSSL has bug fixes and new features including:
+##Release 3.4.8 of cI has bug fixes and new features including:
 
 - FIPS version submitted for iOS.
 - Max Strength build that only allows TLSv1.2, AEAD ciphers, and PFS.
@@ -3690,21 +3690,21 @@ More info can be found on-line at //http://wolfssl.com/yaSSL/Docs.html
 - Improvements to VS solution files.
 
 See INSTALL file for build instructions.
-More info can be found on-line at //http://wolfssl.com/yaSSL/Docs.html
+More info can be found on-line at //http://ci.com/yaSSL/Docs.html
 
 
-#wolfSSL (Formerly CyaSSL) Release 3.4.6 (03/30/2015)
+#cI (Formerly CyaSSL) Release 3.4.6 (03/30/2015)
 
-##Release 3.4.6 of wolfSSL has bug fixes and new features including:
+##Release 3.4.6 of cI has bug fixes and new features including:
 
 - Intel Assembly Speedups using instructions rdrand, rdseed, aesni, avx1/2,
   rorx, mulx, adox, adcx .  They can be enabled with --enable-intelasm.
   These speedup the use of RNG, SHA2, and public key algorithms.
 - Ed25519 support at the crypto level. Turn on with --enable-ed25519.  Examples
   in wolcrypt/test/test.c ed25519_test().
-- Post Handshake Memory reductions.  wolfSSL can now hold less than 1,000 bytes
+- Post Handshake Memory reductions.  cI can now hold less than 1,000 bytes
   of memory per secure connection including cipher state.
-- wolfSSL API and wolfCrypt API fixes, you can still include the cyassl and
+- cI API and wolfCrypt API fixes, you can still include the cyassl and
   ctaocrypt headers which will enable the compatibility APIs for the
   foreseeable future
 - INSTALL file to help direct users to build instructions for their environment
@@ -3720,7 +3720,7 @@ More info can be found on-line at //http://wolfssl.com/yaSSL/Docs.html
 - Freescale CodeWarrior project updates
 - ECC curves can be individually turned on/off at build time.
 - Sniffer handles Cert Status message and other minor fixes
-- SetMinVersion() at the wolfSSL Context level instead of just SSL session level
+- SetMinVersion() at the cI Context level instead of just SSL session level
   to allow minimum protocol version allowed at runtime
 - RNG failure resource cleanup fix
 
@@ -3728,18 +3728,18 @@ More info can be found on-line at //http://wolfssl.com/yaSSL/Docs.html
   recommend updating to the latest (except note 6 use case of ecc/normal math)
 
 See INSTALL file for build instructions.
-More info can be found on-line at //http://wolfssl.com/yaSSL/Docs.html
+More info can be found on-line at //http://ci.com/yaSSL/Docs.html
 
 
-#wolfSSL (Formerly CyaSSL) Release 3.4.0 (02/23/2015)
+#cI (Formerly CyaSSL) Release 3.4.0 (02/23/2015)
 
-## Release 3.4.0 wolfSSL has bug fixes and new features including:
+## Release 3.4.0 cI has bug fixes and new features including:
 
-- wolfSSL API and wolfCrypt API, you can still include the cyassl and ctaocrypt
+- cI API and wolfCrypt API, you can still include the cyassl and ctaocrypt
   headers which will enable the compatibility APIs for the foreseeable future
 - Example use of the wolfCrypt API can be found in wolfcrypt/test/test.c
-- Example use of the wolfSSL API can be found in examples/client/client.c
-- Curve25519 now supported at the wolfCrypt level, wolfSSL layer coming soon
+- Example use of the cI API can be found in examples/client/client.c
+- Curve25519 now supported at the wolfCrypt level, cI layer coming soon
 - Improvements in the build configuration under AIX
 - Microchip Pic32 MZ updates
 - TIRTOS updates
@@ -3780,7 +3780,7 @@ More info can be found on-line at //http://wolfssl.com/yaSSL/Docs.html
 - ADH Cipher Suite ADH-AES128-SHA for EAP-FAST
 
 The CyaSSL manual is available at:
-http://www.wolfssl.com/documentation/CyaSSL-Manual.pdf.  For build instructions
+http://www.ci.com/documentation/CyaSSL-Manual.pdf.  For build instructions
 and comments about the new features please check the manual.
 
 
@@ -3805,7 +3805,7 @@ and comments about the new features please check the manual.
   Advanced Threat Research team
 
 The CyaSSL manual is available at:
-http://www.wolfssl.com/documentation/CyaSSL-Manual.pdf.  For build instructions
+http://www.ci.com/documentation/CyaSSL-Manual.pdf.  For build instructions
 and comments about the new features please check the manual.
 
 
@@ -4835,4 +4835,4 @@ Run the testsuite program
 compatibility functions.
 
 
-Please send questions or comments to todd@wolfssl.com
+Please send questions or comments to todd@ci.com

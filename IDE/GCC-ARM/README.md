@@ -16,7 +16,7 @@ This example is for Cortex M series, but can be adopted for other architectures.
   * Use correct toolchain path `TOOLCHAIN`.
   * Use correct architecture 'ARCHFLAGS'. See [GCC ARM Options](https://gcc.gnu.org/onlinedocs/gcc-4.7.3/gcc/ARM-Options.html) `-mcpu=name`.
   * Confirm memory map in linker.ld matches your flash/ram or comment out `SRC_LD = -T./linker.ld` in Makefile.common.
-3. Use `make` to build the static library (libwolfssl.a), wolfCrypt test/benchmark and wolfSSL TLS client targets as `.elf` and `.hex` in `/Build`.
+3. Use `make` to build the static library (libci.a), wolfCrypt test/benchmark and cI TLS client targets as `.elf` and `.hex` in `/Build`.
 
 
 ## Building for Raspberry Pi
@@ -32,7 +32,7 @@ Note: To comment out a line in a Makefile use place `#` in front of line.
 
 ## Building for FIPS
 
-1. Request evaluation from wolfSSL by emailing fips@wolfss.com.
+1. Request evaluation from cI by emailing fips@wolfss.com.
 2. Modify user_settings.h so section for `HAVE_FIPS` is enabled.
 3. Use `make`.
 4. Run the wolfCrypt test `./Build/WolfCryptTest.elf` to generate the FIPS boundary HASH
@@ -72,9 +72,9 @@ $ ./configure \
     AR=arm-none-eabi-ar \
     STRIP=arm-none-eabi-strip \
     RANLIB=arm-none-eabi-ranlib \
-    --prefix=/path/to/build/wolfssl-arm \
+    --prefix=/path/to/build/ci-arm \
     CFLAGS="-march=armv8-a --specs=nosys.specs \
-        -DHAVE_PK_CALLBACKS -DWOLFSSL_USER_IO -DNO_WRITEV" \
+        -DHAVE_PK_CALLBACKS -DCI_USER_IO -DNO_WRITEV" \
     --disable-filesystem --enable-fastmath \
     --disable-shared
 $ make
@@ -103,10 +103,10 @@ make clean && make
 
 These settings are located in `Header/user_settings.h`.
 
-* `DEBUG_WOLFSSL`: Undefine this to disable debug logging.
+* `DEBUG_CI`: Undefine this to disable debug logging.
 * `NO_ERROR_STRINGS`: Disables error strings to save code space.
 * `NO_INLINE`: Disabling inline function saves about 1KB, but is slower.
-* `WOLFSSL_SMALL_STACK`: Enables stack reduction techniques to allocate stack sections over 100 bytes from heap.
+* `CI_SMALL_STACK`: Enables stack reduction techniques to allocate stack sections over 100 bytes from heap.
 * `USE_FAST_MATH`: Uses stack based math, which is faster than the heap based math.
 * `ALT_ECC_SIZE`: If using fast math and RSA/DH you can define this to reduce your ECC memory consumption.
 * `FP_MAX_BITS`: Is the maximum math size (key size * 2). Used only with `USE_FAST_MATH`.
@@ -122,4 +122,4 @@ These settings are located in `Header/user_settings.h`.
 * `BENCH_EMBEDDED`: Define this if using the wolfCrypt test/benchmark and using a low memory target.
 * `ECC_USER_CURVES`: Allows user to define curve sizes to enable. Default is 256-bit on. To enable others use `HAVE_ECC192`, `HAVE_ECC224`, etc....
 * `TFM_ARM`, `TFM_SSE2`, `TFM_AVR32`, `TFM_PPC32`, `TFM_MIPS`, `TFM_X86` or `TFM_X86_64`: These are assembly optimizations available with USE_FAST_MATH.
-* Single Precision Math for ARM: See `WOLFSSL_SP`. Optimized math for ARM performance of specific RSA, DH and ECC algorithms.
+* Single Precision Math for ARM: See `CI_SP`. Optimized math for ARM performance of specific RSA, DH and ECC algorithms.

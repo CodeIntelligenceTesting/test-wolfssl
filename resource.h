@@ -1,6 +1,6 @@
 //{{NO_DEPENDENCIES}}
 // Microsoft Visual C++ generated include file.
-// Used by wolfssl.rc
+// Used by ci.rc
 
 // Next default values for new objects
 //

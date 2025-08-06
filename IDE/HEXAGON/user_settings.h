@@ -8,7 +8,7 @@
 #define NO_DSA
 #define NO_DH
 #define NO_RSA
-//#define DEBUG_WOLFSSL
+//#define DEBUG_CI
 
 #define USE_FAST_MATH
 #define TFM_TIMING_RESISTANT
@@ -20,17 +20,17 @@
 #endif
 
 #if 1
-    #define WOLFSSL_HAVE_SP_RSA
-    #define WOLFSSL_HAVE_SP_ECC
-    #define WOLFSSL_SP_MATH
+    #define CI_HAVE_SP_RSA
+    #define CI_HAVE_SP_ECC
+    #define CI_SP_MATH
 
     #if 1
         /* ARM NEON instructions */
-        #define WOLFSSL_SP_ARM64_ASM
+        #define CI_SP_ARM64_ASM
     #endif
     #if 1
         /* Use DSP */
-        #define WOLFSSL_DSP
+        #define CI_DSP
     #endif
 #endif
 

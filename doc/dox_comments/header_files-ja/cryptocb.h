@@ -1,14 +1,14 @@
 /*!
     \ingroup CryptoCb 
-    \brief  この関数は、Crypto Operationsをキーストア、Secure Element、HSM、PKCS11またはTPMなどの外部ハードウェアにオフロードするための固有のデバイス識別子（DEVID）とコールバック関数を登録します。CryptoコールバックのSTSAFEの場合は、wolfcrypt / src / port / st / stsafe.cとwolfssl_stsafe_cryptodevcb関数を参照してください。TPMベースのCryptoコールバックの例では、wolftpm src / tpm2_wrap.cのwolftpm2_cryptodevcb関数を参照してください。
+    \brief  この関数は、Crypto Operationsをキーストア、Secure Element、HSM、PKCS11またはTPMなどの外部ハードウェアにオフロードするための固有のデバイス識別子（DEVID）とコールバック関数を登録します。CryptoコールバックのSTSAFEの場合は、wolfcrypt / src / port / st / stsafe.cとci_stsafe_cryptodevcb関数を参照してください。TPMベースのCryptoコールバックの例では、wolftpm src / tpm2_wrap.cのwolftpm2_cryptodevcb関数を参照してください。
     \return CRYPTOCB_UNAVAILABLE  ソフトウェア暗号を使用するためにフォールバックする
     \return 0  成功のために
     \return negative  失敗の値
     \param devId  -2（invalid_devid）ではなく、一意の値ではありません。
     _Example_
     \code
-    #include <wolfssl/wolfcrypt/settings.h>
-    #include <wolfssl/wolfcrypt/cryptocb.h>
+    #include <ci/wolfcrypt/settings.h>
+    #include <ci/wolfcrypt/cryptocb.h>
     static int myCryptoCb_Func(int devId, wc_CryptoInfo* info, void* ctx)
     {
         int ret = CRYPTOCB_UNAVAILABLE;
@@ -64,11 +64,11 @@
 
     int devId = 1;
     wc_CryptoCb_RegisterDevice(devId, myCryptoCb_Func, &myCtx);
-    wolfSSL_CTX_SetDevId(ctx, devId);
+    cI_CTX_SetDevId(ctx, devId);
     \endcode
     \sa wc_CryptoCb_UnRegisterDevice
-    \sa wolfSSL_SetDevId
-    \sa wolfSSL_CTX_SetDevId
+    \sa cI_SetDevId
+    \sa cI_CTX_SetDevId
 */
 int  wc_CryptoCb_RegisterDevice(int devId, CryptoDevCallbackFunc cb, void* ctx);
 
@@ -80,10 +80,10 @@ int  wc_CryptoCb_RegisterDevice(int devId, CryptoDevCallbackFunc cb, void* ctx);
     \code
     wc_CryptoCb_UnRegisterDevice(devId);
     devId = INVALID_DEVID;
-    wolfSSL_CTX_SetDevId(ctx, devId);
+    cI_CTX_SetDevId(ctx, devId);
     \endcode
     \sa wc_CryptoCb_RegisterDevice
-    \sa wolfSSL_SetDevId
-    \sa wolfSSL_CTX_SetDevId
+    \sa cI_SetDevId
+    \sa cI_CTX_SetDevId
 */
 void wc_CryptoCb_UnRegisterDevice(int devId);

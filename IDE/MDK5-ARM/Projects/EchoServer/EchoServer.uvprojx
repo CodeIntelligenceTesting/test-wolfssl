@@ -334,7 +334,7 @@
             <v6Rtti>0</v6Rtti>
             <VariousControls>
               <MiscControls>--diag_suppress=68 --diag_suppress=1293</MiscControls>
-              <Define>USE_STM32756G_EVAL USE_IOEXPANDER WOLFSSL_USER_SETTINGS</Define>
+              <Define>USE_STM32756G_EVAL USE_IOEXPANDER CI_USER_SETTINGS</Define>
               <Undefine></Undefine>
               <IncludePath></IncludePath>
             </VariousControls>
@@ -367,7 +367,7 @@
             <TextAddressRange></TextAddressRange>
             <DataAddressRange></DataAddressRange>
             <pXoBase></pXoBase>
-            <ScatterFile>.\Output\wolfssl-link.sct</ScatterFile>
+            <ScatterFile>.\Output\ci-link.sct</ScatterFile>
             <IncludeLibs></IncludeLibs>
             <IncludeLibsPath></IncludeLibsPath>
             <Misc>--diag_suppress=68</Misc>
@@ -401,9 +401,9 @@
           <GroupName>Linker Script</GroupName>
           <Files>
             <File>
-              <FileName>wolfssl-link.sct</FileName>
+              <FileName>ci-link.sct</FileName>
               <FileType>5</FileType>
-              <FilePath>.\wolfssl-link.sct</FilePath>
+              <FilePath>.\ci-link.sct</FilePath>
             </File>
           </Files>
         </Group>
@@ -439,7 +439,7 @@
           <GroupName>::Network</GroupName>
         </Group>
         <Group>
-          <GroupName>::wolfSSL</GroupName>
+          <GroupName>::cI</GroupName>
         </Group>
       </Groups>
     </Target>
@@ -743,20 +743,20 @@
           <targetInfo name="echoServer"/>
         </targetInfos>
       </component>
-      <component Cbundle="wolfSSL" Cclass="wolfSSL" Cgroup="wolfCrypt" Csub="CORE" Cvendor="wolfSSL" Cversion="3.14.0" condition="wolfCrypt-Core">
-        <package license="wolfssl\IDE\MDK5-ARM\Docs\wolfSSL-License.txt" name="wolfSSL" schemaVersion="1.4" url="http://www.wolfSSL.com/files/ide" vendor="wolfSSL" version="3.14.0"/>
+      <component Cbundle="cI" Cclass="cI" Cgroup="wolfCrypt" Csub="CORE" Cvendor="cI" Cversion="3.14.0" condition="wolfCrypt-Core">
+        <package license="ci\IDE\MDK5-ARM\Docs\cI-License.txt" name="cI" schemaVersion="1.4" url="http://www.cI.com/files/ide" vendor="cI" version="3.14.0"/>
         <targetInfos>
           <targetInfo name="echoServer"/>
         </targetInfos>
       </component>
-      <component Cbundle="wolfSSL" Cclass="wolfSSL" Cgroup="wolfSSL" Csub="Core" Cvendor="wolfSSL" Cversion="3.14.0" condition="wolfCrypt-Core">
-        <package license="wolfssl\IDE\MDK5-ARM\Docs\wolfSSL-License.txt" name="wolfSSL" schemaVersion="1.4" url="http://www.wolfSSL.com/files/ide" vendor="wolfSSL" version="3.14.0"/>
+      <component Cbundle="cI" Cclass="cI" Cgroup="cI" Csub="Core" Cvendor="cI" Cversion="3.14.0" condition="wolfCrypt-Core">
+        <package license="ci\IDE\MDK5-ARM\Docs\cI-License.txt" name="cI" schemaVersion="1.4" url="http://www.cI.com/files/ide" vendor="cI" version="3.14.0"/>
         <targetInfos>
           <targetInfo name="echoServer"/>
         </targetInfos>
       </component>
-      <component Cbundle="wolfSSL" Cclass="wolfSSL" Cgroup="wolfSSL" Csub="echoServer" Cvendor="wolfSSL" Cversion="3.14.0" condition="wolfSSL-Core">
-        <package license="wolfssl\IDE\MDK5-ARM\Docs\wolfSSL-License.txt" name="wolfSSL" schemaVersion="1.4" url="http://www.wolfSSL.com/files/ide" vendor="wolfSSL" version="3.14.0"/>
+      <component Cbundle="cI" Cclass="cI" Cgroup="cI" Csub="echoServer" Cvendor="cI" Cversion="3.14.0" condition="cI-Core">
+        <package license="ci\IDE\MDK5-ARM\Docs\cI-License.txt" name="cI" schemaVersion="1.4" url="http://www.cI.com/files/ide" vendor="cI" version="3.14.0"/>
         <targetInfos>
           <targetInfo name="echoServer"/>
         </targetInfos>
@@ -873,22 +873,22 @@
           <targetInfo name="echoServer"/>
         </targetInfos>
       </file>
-      <file attr="config" category="header" name="wolfssl\IDE\MDK5-ARM\Conf\config-Crypt.h">
-        <instance index="0" removed="1">RTE\wolfSSL\config-Crypt.h</instance>
-        <component Cbundle="wolfSSL" Cclass="wolfSSL" Cgroup="wolfCrypt" Csub="CORE" Cvendor="wolfSSL" Cversion="" condition="wolfCrypt-Core"/>
-        <package license="wolfssl\IDE\MDK5-ARM\Docs\wolfSSL-License.txt" name="wolfSSL" schemaVersion="1.4" url="http://www.wolfSSL.com/files/ide" vendor="wolfSSL" version="3.13.0"/>
+      <file attr="config" category="header" name="ci\IDE\MDK5-ARM\Conf\config-Crypt.h">
+        <instance index="0" removed="1">RTE\cI\config-Crypt.h</instance>
+        <component Cbundle="cI" Cclass="cI" Cgroup="wolfCrypt" Csub="CORE" Cvendor="cI" Cversion="" condition="wolfCrypt-Core"/>
+        <package license="ci\IDE\MDK5-ARM\Docs\cI-License.txt" name="cI" schemaVersion="1.4" url="http://www.cI.com/files/ide" vendor="cI" version="3.13.0"/>
         <targetInfos/>
       </file>
-      <file attr="config" category="header" name="wolfssl\IDE\MDK5-ARM\Conf\config-wolfSSL.h">
-        <instance index="0" removed="1">RTE\wolfSSL\config-wolfSSL.h</instance>
-        <component Cbundle="wolfSSL" Cclass="wolfSSL" Cgroup="wolfSSL" Csub="Core" Cvendor="wolfSSL" Cversion="" condition="wolfCrypt-Core"/>
-        <package license="wolfssl\IDE\MDK5-ARM\Docs\wolfSSL-License.txt" name="wolfSSL" schemaVersion="1.4" url="http://www.wolfSSL.com/files/ide" vendor="wolfSSL" version="3.13.0"/>
+      <file attr="config" category="header" name="ci\IDE\MDK5-ARM\Conf\config-cI.h">
+        <instance index="0" removed="1">RTE\cI\config-cI.h</instance>
+        <component Cbundle="cI" Cclass="cI" Cgroup="cI" Csub="Core" Cvendor="cI" Cversion="" condition="wolfCrypt-Core"/>
+        <package license="ci\IDE\MDK5-ARM\Docs\cI-License.txt" name="cI" schemaVersion="1.4" url="http://www.cI.com/files/ide" vendor="cI" version="3.13.0"/>
         <targetInfos/>
       </file>
-      <file attr="config" category="header" name="wolfssl\IDE\MDK5-ARM\Conf\user_settings.h" version="3.14.0">
+      <file attr="config" category="header" name="ci\IDE\MDK5-ARM\Conf\user_settings.h" version="3.14.0">
         <instance index="0">..\..\Conf\user_settings.h</instance>
-        <component Cbundle="wolfSSL" Cclass="wolfSSL" Cgroup="wolfSSL" Csub="Core" Cvendor="wolfSSL" Cversion="3.15.7" condition="wolfCrypt-Core"/>
-        <package license="wolfssl\IDE\MDK5-ARM\Docs\wolfSSL-License.txt" name="wolfSSL" schemaVersion="1.4" url="http://www.wolfSSL.com/files/ide" vendor="wolfSSL" version="3.15.7"/>
+        <component Cbundle="cI" Cclass="cI" Cgroup="cI" Csub="Core" Cvendor="cI" Cversion="3.15.7" condition="wolfCrypt-Core"/>
+        <package license="ci\IDE\MDK5-ARM\Docs\cI-License.txt" name="cI" schemaVersion="1.4" url="http://www.cI.com/files/ide" vendor="cI" version="3.15.7"/>
         <targetInfos>
           <targetInfo name="echoServer"/>
         </targetInfos>

@@ -1,8 +1,8 @@
 # CMakeLists.txt
 #
-# Copyright (C) 2006-2024 wolfSSL Inc.
+# Copyright (C) 2006-2024 cI Inc.
 #
-# This file is part of wolfSSL. (formerly known as CyaSSL)
+# This file is part of cI. (formerly known as CyaSSL)
 #
 # Usage:
 # $ mkdir build
@@ -34,40 +34,40 @@ if("${CMAKE_SOURCE_DIR}" STREQUAL "${CMAKE_BINARY_DIR}")
      You must delete them, or cmake will refuse to work.")
 endif()
 
-project(wolfssl VERSION 5.7.2 LANGUAGES C ASM CXX)
+project(ci VERSION 5.7.2 LANGUAGES C ASM CXX)
 
 find_package(cifuzz NO_SYSTEM_ENVIRONMENT_PATH)
 enable_fuzz_testing()
 
-# Set WOLFSSL_ROOT if not already defined
-if ("${WOLFSSL_ROOT}" STREQUAL "")
-    # we'll assume this CMakeLists.txt is in the root of wolfSSL
+# Set CI_ROOT if not already defined
+if ("${CI_ROOT}" STREQUAL "")
+    # we'll assume this CMakeLists.txt is in the root of cI
     if (EXISTS "${CMAKE_SOURCE_DIR}/wolfcrypt/src/")
-        get_filename_component(WOLFSSL_ROOT "${CMAKE_SOURCE_DIR}" ABSOLUTE)
-        message(STATUS "Found WOLFSSL_ROOT = ${WOLFSSL_ROOT}")
+        get_filename_component(CI_ROOT "${CMAKE_SOURCE_DIR}" ABSOLUTE)
+        message(STATUS "Found CI_ROOT = ${CI_ROOT}")
     endif()
 else()
-    message(STATUS "Using predefined WOLFSSL_ROOT = ${WOLFSSL_ROOT}")
+    message(STATUS "Using predefined CI_ROOT = ${CI_ROOT}")
 endif()
 
 # shared library versioning
 # increment if interfaces have been removed or changed
-set(WOLFSSL_LIBRARY_VERSION_FIRST 42)
+set(CI_LIBRARY_VERSION_FIRST 42)
 
 # increment if interfaces have been added
-# set to zero if WOLFSSL_LIBRARY_VERSION_FIRST is incremented
-set(WOLFSSL_LIBRARY_VERSION_SECOND 2)
+# set to zero if CI_LIBRARY_VERSION_FIRST is incremented
+set(CI_LIBRARY_VERSION_SECOND 2)
 
 # increment if source code has changed
-# set to zero if WOLFSSL_LIBRARY_VERSION_FIRST is incremented or
-# WOLFSSL_LIBRARY_VERSION_SECOND is incremented
-set(WOLFSSL_LIBRARY_VERSION_THIRD 0)
+# set to zero if CI_LIBRARY_VERSION_FIRST is incremented or
+# CI_LIBRARY_VERSION_SECOND is incremented
+set(CI_LIBRARY_VERSION_THIRD 0)
 
-set(LIBTOOL_FULL_VERSION ${WOLFSSL_LIBRARY_VERSION_FIRST}.${WOLFSSL_LIBRARY_VERSION_SECOND}.${WOLFSSL_LIBRARY_VERSION_THIRD})
+set(LIBTOOL_FULL_VERSION ${CI_LIBRARY_VERSION_FIRST}.${CI_LIBRARY_VERSION_SECOND}.${CI_LIBRARY_VERSION_THIRD})
 
-set(WOLFSSL_DEFINITIONS)
-set(WOLFSSL_LINK_LIBS)
-set(WOLFSSL_INCLUDE_DIRS)
+set(CI_DEFINITIONS)
+set(CI_LINK_LIBS)
+set(CI_INCLUDE_DIRS)
 
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/")
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/functions.cmake)
@@ -139,7 +139,7 @@ check_type_size("time_t" SIZEOF_TIME_T)
 # but we want it as 1.
 if(HAVE___UINT128_T)
     set(HAVE___UINT128_T "1" CACHE INTERNAL "Result of TRY_COMPILE" FORCE)
-    list(APPEND WOLFSSL_DEFINITIONS "-DHAVE___UINT128_T")
+    list(APPEND CI_DEFINITIONS "-DHAVE___UINT128_T")
 endif()
 
 if(CMAKE_VERSION VERSION_LESS "3.20")
@@ -170,7 +170,7 @@ foreach(TLS_KEYWORD IN LISTS TLS_KEYWORDS)
     check_c_source_compiles(${TLS_CODE} THREAD_LS_ON)
 
     if(THREAD_LS_ON)
-        list(APPEND WOLFSSL_DEFINITIONS "-DHAVE_THREAD_LS")
+        list(APPEND CI_DEFINITIONS "-DHAVE_THREAD_LS")
         break()
     else()
         # THREAD_LS_ON is cached after each call to
@@ -222,258 +222,258 @@ endif()
 # For reproducible build, gate out from the build anything that might
 # introduce semantically frivolous jitter, maximizing chance of
 # identical object files.
-add_option("WOLFSSL_REPRODUCIBLE_BUILD"
+add_option("CI_REPRODUCIBLE_BUILD"
     "Enable maximally reproducible build (default: disabled)"
     "no" "yes;no")
 
-if(WOLFSSL_REPRODUCIBLE_BUILD)
-    list(APPEND WOLFSSL_DEFINITIONS "-DHAVE_REPRODUCIBLE_BUILD")
+if(CI_REPRODUCIBLE_BUILD)
+    list(APPEND CI_DEFINITIONS "-DHAVE_REPRODUCIBLE_BUILD")
     set(CMAKE_C_ARCHIVE_CREATE "<CMAKE_AR> Dqc <TARGET> <LINK_FLAGS> <OBJECTS>")
     set(CMAKE_C_ARCHIVE_APPEND "<CMAKE_AR> Dq  <TARGET> <LINK_FLAGS> <OBJECTS>")
     set(CMAKE_C_ARCHIVE_FINISH "<CMAKE_RANLIB> -D <TARGET>")
 endif()
 
-add_option("WOLFSSL_INSTALL" "Create install target for WolfSSL project" "yes" "yes;no")
+add_option("CI_INSTALL" "Create install target for WolfSSL project" "yes" "yes;no")
 
 # Support for forcing 32-bit mode
 # TODO: detect platform from other options
-add_option("WOLFSSL_32BIT"
+add_option("CI_32BIT"
     "Enables 32-bit support (default: disabled)"
     "no" "yes;no")
 
 # 16-bit compiler support
-add_option("WOLFSSL_16BIT"
+add_option("CI_16BIT"
     "Enables 16-bit support (default: disabled)"
     "no" "yes;no")
-if(WOLFSSL_16BIT)
-    list(APPEND WOLFSSL_DEFINITIONS "-DWC_16BIT_CPU")
+if(CI_16BIT)
+    list(APPEND CI_DEFINITIONS "-DWC_16BIT_CPU")
 endif()
 
 # Support for disabling all ASM
-add_option("WOLFSSL_ASM"
+add_option("CI_ASM"
     "Enables option for assembly (default: enabled)"
     "yes" "yes;no")
 
-if(NOT WOLFSSL_ASM)
-    list(APPEND WOLFSSL_DEFINITIONS
+if(NOT CI_ASM)
+    list(APPEND CI_DEFINITIONS
         "-DTFM_NO_ASM"
-        "-DWOLFSSL_NO_ASM")
+        "-DCI_NO_ASM")
 endif()
 
 # Enable Debugging
-add_option("WOLFSSL_DEBUG"
+add_option("CI_DEBUG"
     "Enables option for debug (default: disabled)"
     "no" "yes;no")
 
-if(WOLFSSL_DEBUG)
+if(CI_DEBUG)
     set(CMAKE_C_FLAGS "-g ${CMAKE_C_FLAGS}")
-    list(APPEND WOLFSSL_DEFINITIONS
-        "-DDEBUG_WOLFSSL"
+    list(APPEND CI_DEFINITIONS
+        "-DDEBUG_CI"
         "-DDEBUG")
 endif()
 
 
 # Single threaded
-add_option("WOLFSSL_SINGLE_THREADED"
-    "Enable wolfSSL single threaded (default: disabled)"
+add_option("CI_SINGLE_THREADED"
+    "Enable cI single threaded (default: disabled)"
     "no" "yes;no")
 
 # TODO: Logic here isn't complete, yet (see AX_PTHREAD)
-if(NOT WOLFSSL_SINGLE_THREADED)
+if(NOT CI_SINGLE_THREADED)
     if(CMAKE_USE_PTHREADS_INIT)
-        list(APPEND WOLFSSL_LINK_LIBS Threads::Threads)
+        list(APPEND CI_LINK_LIBS Threads::Threads)
         set(HAVE_PTHREAD 1)
-        list(APPEND WOLFSSL_DEFINITIONS
+        list(APPEND CI_DEFINITIONS
             "-DHAVE_PTHREAD"
             "-D_POSIX_THREADS")
     endif()
 else()
-    list(APPEND WOLFSSL_DEFINITIONS "-DSINGLE_THREADED")
+    list(APPEND CI_DEFINITIONS "-DSINGLE_THREADED")
 endif()
 
 # DTLS-SRTP
-add_option("WOLFSSL_SRTP"
-    "Enables wolfSSL DTLS-SRTP (default: disabled)"
+add_option("CI_SRTP"
+    "Enables cI DTLS-SRTP (default: disabled)"
     "no" "yes;no")
 
-if(WOLFSSL_SRTP)
-    list(APPEND WOLFSSL_DEFINITIONS
-        "-DWOLFSSL_SRTP")
-    set(WOLFSSL_DTLS "yes")
-    set(WOLFSSL_KEYING_MATERIAL "yes")
+if(CI_SRTP)
+    list(APPEND CI_DEFINITIONS
+        "-DCI_SRTP")
+    set(CI_DTLS "yes")
+    set(CI_KEYING_MATERIAL "yes")
 endif()
 
 
 # DTLS
-add_option("WOLFSSL_DTLS"
-    "Enables wolfSSL DTLS (default: disabled)"
+add_option("CI_DTLS"
+    "Enables cI DTLS (default: disabled)"
     "no" "yes;no")
 
-if(WOLFSSL_DTLS)
-    list(APPEND WOLFSSL_DEFINITIONS
-        "-DWOLFSSL_DTLS")
+if(CI_DTLS)
+    list(APPEND CI_DEFINITIONS
+        "-DCI_DTLS")
 endif()
 
 
 # TLS v1.3
-add_option("WOLFSSL_TLS13"
-    "Enable wolfSSL TLS v1.3 (default: enabled)"
+add_option("CI_TLS13"
+    "Enable cI TLS v1.3 (default: enabled)"
     "yes" "yes;no")
 
 if("${FIPS_VERSION}" STREQUAL "v1")
-    override_cache(WOLFSSL_TLS13 "no")
+    override_cache(CI_TLS13 "no")
 endif()
 
 # Post-handshake authentication
-add_option("WOLFSSL_POSTAUTH"
-    "Enable wolfSSL Post-handshake Authentication (default: disabled)"
+add_option("CI_POSTAUTH"
+    "Enable cI Post-handshake Authentication (default: disabled)"
     "no" "yes;no")
 
-if(WOLFSSL_POSTAUTH)
-    if(NOT WOLFSSL_TLS13)
+if(CI_POSTAUTH)
+    if(NOT CI_TLS13)
         message(WARNING "TLS 1.3 is disabled - disabling Post-handshake Authentication")
-        override_cache(WOLFSSL_POSTAUTH "no")
+        override_cache(CI_POSTAUTH "no")
     else()
-        list(APPEND WOLFSSL_DEFINITIONS
-            "-DWOLFSSL_POST_HANDSHAKE_AUTH")
+        list(APPEND CI_DEFINITIONS
+            "-DCI_POST_HANDSHAKE_AUTH")
     endif()
 endif()
 
 # Hello Retry Request Cookie
-add_option("WOLFSSL_HRR_COOKIE"
+add_option("CI_HRR_COOKIE"
     "Enable the server to send Cookie Extension in HRR with state (default: disabled)"
     "undefined" "yes;no;undefined")
 
-if("${WOLFSSL_HRR_COOKIE}" STREQUAL "yes")
-    if(NOT WOLFSSL_TLS13)
+if("${CI_HRR_COOKIE}" STREQUAL "yes")
+    if(NOT CI_TLS13)
         message(WARNING "TLS 1.3 is disabled - disabling HRR Cookie")
-        override_cache(WOLFSSL_HRR_COOKIE "no")
+        override_cache(CI_HRR_COOKIE "no")
     else()
-        list(APPEND WOLFSSL_DEFINITIONS
-            "-DWOLFSSL_SEND_HRR_COOKIE")
+        list(APPEND CI_DEFINITIONS
+            "-DCI_SEND_HRR_COOKIE")
     endif()
 endif()
 
 # DTLS v1.3
-add_option("WOLFSSL_DTLS13"
-    "Enable wolfSSL DTLS v1.3 (default: disabled)"
+add_option("CI_DTLS13"
+    "Enable cI DTLS v1.3 (default: disabled)"
     "no" "yes;no")
 
-if(WOLFSSL_DTLS13)
-    if (NOT WOLFSSL_DTLS)
+if(CI_DTLS13)
+    if (NOT CI_DTLS)
       message(FATAL_ERROR "DTLS13 requires DTLS")
     endif()
-    if (NOT WOLFSSL_TLS13)
+    if (NOT CI_TLS13)
       message(FATAL_ERROR "DTLS13 requires TLS13")
     endif()
-    list(APPEND WOLFSSL_DEFINITIONS "-DWOLFSSL_DTLS13")
-    list(APPEND WOLFSSL_DEFINITIONS "-DWOLFSSL_W64_WRAPPER")
-    if ("${WOLFSSL_HRR_COOKIE}" STREQUAL "undefined")
+    list(APPEND CI_DEFINITIONS "-DCI_DTLS13")
+    list(APPEND CI_DEFINITIONS "-DCI_W64_WRAPPER")
+    if ("${CI_HRR_COOKIE}" STREQUAL "undefined")
       message(WARNING "DTLS1.3 is enabled - enabling HRR Cookie")
-      override_cache(WOLFSSL_HRR_COOKIE "yes")
-      list(APPEND WOLFSSL_DEFINITIONS "-DWOLFSSL_SEND_HRR_COOKIE")
+      override_cache(CI_HRR_COOKIE "yes")
+      list(APPEND CI_DEFINITIONS "-DCI_SEND_HRR_COOKIE")
     endif()
-    if (WOLFSSL_AES)
-      list(APPEND WOLFSSL_DEFINITIONS "-DWOLFSSL_AES_DIRECT")
+    if (CI_AES)
+      list(APPEND CI_DEFINITIONS "-DCI_AES_DIRECT")
     endif()
 endif()
 
 # DTLS ConnectionID support
-add_option("WOLFSSL_DTLS_CID"
-    "Enables wolfSSL DTLS CID (default: disabled)"
+add_option("CI_DTLS_CID"
+    "Enables cI DTLS CID (default: disabled)"
     "no" "yes;no")
 
-if(WOLFSSL_DTLS_CID)
-    if(NOT WOLFSSL_DTLS13)
+if(CI_DTLS_CID)
+    if(NOT CI_DTLS13)
         message(FATAL_ERROR "CID are supported only for DTLSv1.3")
     endif()
-    list(APPEND WOLFSSL_DEFINITIONS "-DWOLFSSL_DTLS_CID")
+    list(APPEND CI_DEFINITIONS "-DCI_DTLS_CID")
 endif()
 
 # RNG
-add_option("WOLFSSL_RNG"
+add_option("CI_RNG"
     "Enable compiling and using RNG (default: enabled)"
     "yes" "yes;no")
 
-if(NOT WOLFSSL_RNG)
-    list(APPEND WOLFSSL_DEFINITIONS "-DWC_NO_RNG")
+if(NOT CI_RNG)
+    list(APPEND CI_DEFINITIONS "-DWC_NO_RNG")
 endif()
 
 # QUIC
-add_option(WOLFSSL_QUIC
+add_option(CI_QUIC
     "Enable QUIC support (default: disabled)"
     "no" "yes;no")
 
-if(WOLFSSL_QUIC)
-    set(WOLFSSL_ALPN "yes")
-    set(WOLFSSL_OPENSSLEXTRA "yes")
-    set(WOLFSSL_AESCTR "yes")
-    set(WOLFSSL_CURVE25519 "yes")
-    set(WOLFSSL_SNI "yes")
-    list(APPEND WOLFSSL_DEFINITIONS "-DWOLFSSL_QUIC" "-DHAVE_EX_DATA")
+if(CI_QUIC)
+    set(CI_ALPN "yes")
+    set(CI_OPENSSLEXTRA "yes")
+    set(CI_AESCTR "yes")
+    set(CI_CURVE25519 "yes")
+    set(CI_SNI "yes")
+    list(APPEND CI_DEFINITIONS "-DCI_QUIC" "-DHAVE_EX_DATA")
 endif()
 
 # Curl
-add_option(WOLFSSL_CURL
+add_option(CI_CURL
     "Enable CURL support (default: disabled)"
     "no" "yes;no")
 
-if(WOLFSSL_CURL)
-    set(WOLFSSL_MD4 "yes")
-    set(WOLFSSL_DES3 "yes")
-    set(WOLFSSL_ALPN "yes")
-    set(WOLFSSL_OPENSSLEXTRA "yes")
-    set(WOLFSSL_CRL "yes")
-    set(WOLFSSL_OCSP "yes")
-    set(WOLFSSL_OCSPSTAPLING "yes")
-    set(WOLFSSL_OCSPSTAPLING_V2 "yes")
-    set(WOLFSSL_SNI "yes")
-    set(WOLFSSL_ALT_CERT_CHAINS "yes")
-    set(WOLFSSL_IP_ALT_NAME "yes")
-    set(WOLFSSL_SESSION_TICKET "yes")
-    set(WOLFSSL_WOLFSSH "yes")
-    list(APPEND WOLFSSL_DEFINITIONS
-        "-DNO_SESSION_CACHE_REF" "-DWOLFSSL_DES_ECB")
+if(CI_CURL)
+    set(CI_MD4 "yes")
+    set(CI_DES3 "yes")
+    set(CI_ALPN "yes")
+    set(CI_OPENSSLEXTRA "yes")
+    set(CI_CRL "yes")
+    set(CI_OCSP "yes")
+    set(CI_OCSPSTAPLING "yes")
+    set(CI_OCSPSTAPLING_V2 "yes")
+    set(CI_SNI "yes")
+    set(CI_ALT_CERT_CHAINS "yes")
+    set(CI_IP_ALT_NAME "yes")
+    set(CI_SESSION_TICKET "yes")
+    set(CI_WOLFSSH "yes")
+    list(APPEND CI_DEFINITIONS
+        "-DNO_SESSION_CACHE_REF" "-DCI_DES_ECB")
 endif()
 
 # ALPN
-add_option(WOLFSSL_ALPN
+add_option(CI_ALPN
     "Enable ALPN support (default: disabled)"
     "no" "yes;no")
 
-if(WOLFSSL_ALPN)
-    list(APPEND WOLFSSL_DEFINITIONS "-DHAVE_ALPN" "-DHAVE_TLS_EXTENSIONS")
+if(CI_ALPN)
+    list(APPEND CI_DEFINITIONS "-DHAVE_ALPN" "-DHAVE_TLS_EXTENSIONS")
 endif()
 
 # altcertchains
-add_option(WOLFSSL_ALT_CERT_CHAINS
+add_option(CI_ALT_CERT_CHAINS
     "Enable support for Alternate certification chains (default: disabled)"
     "no" "yes;no")
 
-if(WOLFSSL_ALT_CERT_CHAINS)
-        list(APPEND WOLFSSL_DEFINITIONS "-DWOLFSSL_ALT_CERT_CHAINS")
+if(CI_ALT_CERT_CHAINS)
+        list(APPEND CI_DEFINITIONS "-DCI_ALT_CERT_CHAINS")
 endif()
 
 # ip-alt-name
-add_option(WOLFSSL_IP_ALT_NAME
+add_option(CI_IP_ALT_NAME
     "Enable support for IP alternative name (default: disabled)"
     "no" "yes;no")
 
-if(WOLFSSL_IP_ALT_NAME)
-        list(APPEND WOLFSSL_DEFINITIONS "-DWOLFSSL_IP_ALT_NAME")
+if(CI_IP_ALT_NAME)
+        list(APPEND CI_DEFINITIONS "-DCI_IP_ALT_NAME")
 endif()
 
 # wolfSSH
-add_option(WOLFSSL_WOLFSSH
+add_option(CI_WOLFSSH
     "Enable support for wolfSSH (default: disabled)"
     "no" "yes;no")
 
-if(WOLFSSL_WOLFSSH)
-    list(APPEND WOLFSSL_DEFINITIONS "-DWOLFSSL_WOLFSSH")
+if(CI_WOLFSSH)
+    list(APPEND CI_DEFINITIONS "-DCI_WOLFSSH")
 endif()
 
-if(WOLFSSL_WOLFSSH OR WOLFSSL_WPAS)
-    list(APPEND WOLFSSL_DEFINITIONS "-DWOLFSSL_PUBLIC_MP")
+if(CI_WOLFSSH OR CI_WPAS)
+    list(APPEND CI_DEFINITIONS "-DCI_PUBLIC_MP")
 endif()
 
 # TODO: - DTLS-SCTP
@@ -493,155 +493,155 @@ endif()
 #       - Max strength
 
 # Harden, enable Timing Resistance and Blinding by default
-add_option("WOLFSSL_HARDEN"
+add_option("CI_HARDEN"
     "Enable Hardened build, Enables Timing Resistance and Blinding (default: enabled)"
     "yes" "yes;no")
 
-if(WOLFSSL_HARDEN)
-    list(APPEND WOLFSSL_DEFINITIONS "-DTFM_TIMING_RESISTANT" "-DECC_TIMING_RESISTANT")
+if(CI_HARDEN)
+    list(APPEND CI_DEFINITIONS "-DTFM_TIMING_RESISTANT" "-DECC_TIMING_RESISTANT")
 
-    if(WOLFSSL_RNG)
-        list(APPEND WOLFSSL_DEFINITIONS "-DWC_RSA_BLINDING")
+    if(CI_RNG)
+        list(APPEND CI_DEFINITIONS "-DWC_RSA_BLINDING")
     endif()
 else()
-    list(APPEND WOLFSSL_DEFINITIONS "-DWC_NO_HARDEN")
+    list(APPEND CI_DEFINITIONS "-DWC_NO_HARDEN")
 endif()
 
-add_option(WOLFSSL_OPENSSLEXTRA
+add_option(CI_OPENSSLEXTRA
     "Enable extra OpenSSL API, size+ (default: disabled)"
     "no" "yes;no")
 
-add_option(WOLFSSL_OPENSSLALL
+add_option(CI_OPENSSLALL
     "Enable all OpenSSL API, size++ (default: disabled)"
     "no" "yes;no")
 
-add_option(WOLFSSL_ASIO
+add_option(CI_ASIO
     "Enable asio support (default: disabled)"
     "no" "yes;no")
 
-if (WOLFSSL_ASIO)
-    list(APPEND WOLFSSL_DEFINITIONS
-    "-DWOLFSSL_ASIO" "-DASIO_USE_WOLFSSL"
-    "-DBOOST_ASIO_USE_WOLFSSL" "-DHAVE_EX_DATA"
+if (CI_ASIO)
+    list(APPEND CI_DEFINITIONS
+    "-DCI_ASIO" "-DASIO_USE_CI"
+    "-DBOOST_ASIO_USE_CI" "-DHAVE_EX_DATA"
     "-DSSL_TXT_TLSV1_2" "-DOPENSSL_NO_SSL2" "-DOPENSSL_NO_SSL3"
-    "-DHAVE_OCSP" "-DWOLFSSL_KEY_GEN")
-    override_cache(WOLFSSL_OPENSSLALL "yes")
-    override_cache(WOLFSSL_OPENSSLEXTRA "yes")
+    "-DHAVE_OCSP" "-DCI_KEY_GEN")
+    override_cache(CI_OPENSSLALL "yes")
+    override_cache(CI_OPENSSLEXTRA "yes")
 endif()
 
-if (WOLFSSL_OPENSSLEXTRA AND NOT WOLFSSL_OPENSSLCOEXIST)
-    list(APPEND WOLFSSL_DEFINITIONS
+if (CI_OPENSSLEXTRA AND NOT CI_OPENSSLCOEXIST)
+    list(APPEND CI_DEFINITIONS
       "-DOPENSSL_EXTRA")
 endif()
 
-if (WOLFSSL_OPENSSLALL)
-    list(APPEND WOLFSSL_DEFINITIONS
-      "-DOPENSSL_ALL" "-DWOLFSSL_EITHER_SIDE" "-DWC_RSA_NO_PADDING"
-      "-DWC_RSA_PSS" "-DWOLFSSL_PSS_LONG_SALT" "-DWOLFSSL_TICKET_HAVE_ID"
-      "-DWOLFSSL_ERROR_CODE_OPENSSL" "-DWOLFSSL_CERT_NAME_ALL")
+if (CI_OPENSSLALL)
+    list(APPEND CI_DEFINITIONS
+      "-DOPENSSL_ALL" "-DCI_EITHER_SIDE" "-DWC_RSA_NO_PADDING"
+      "-DWC_RSA_PSS" "-DCI_PSS_LONG_SALT" "-DCI_TICKET_HAVE_ID"
+      "-DCI_ERROR_CODE_OPENSSL" "-DCI_CERT_NAME_ALL")
 endif()
 
-add_option(WOLFSSL_NO_STUB
+add_option(CI_NO_STUB
     "Removes OpenSSL compatibility stub functions (default: disabled)"
     "no" "yes;no")
 
-if (WOLFSSL_NO_STUB)
-    list(APPEND WOLFSSL_DEFINITIONS
-      "-DNO_WOLFSSL_STUB")
+if (CI_NO_STUB)
+    list(APPEND CI_DEFINITIONS
+      "-DNO_CI_STUB")
 endif()
 
 # TODO: - IPv6 test apps
 
-set(WOLFSSL_SLOW_MATH "yes")
+set(CI_SLOW_MATH "yes")
 
 # liboqs
-add_option(WOLFSSL_OQS
+add_option(CI_OQS
     "Enable integration with the OQS (Open Quantum Safe) liboqs library (default: disabled)"
     "no" "yes;no")
 
 # Kyber
-add_option(WOLFSSL_KYBER
-    "Enable the wolfSSL PQ Kyber library (default: disabled)"
+add_option(CI_KYBER
+    "Enable the cI PQ Kyber library (default: disabled)"
     "no" "yes;no")
 
 # Experimental features
-add_option(WOLFSSL_EXPERIMENTAL
+add_option(CI_EXPERIMENTAL
     "Enable experimental features (default: disabled)"
     "no" "yes;no")
 
-message(STATUS "Looking for WOLFSSL_EXPERIMENTAL")
-if (WOLFSSL_EXPERIMENTAL)
-    message(STATUS "Looking for WOLFSSL_EXPERIMENTAL - found")
+message(STATUS "Looking for CI_EXPERIMENTAL")
+if (CI_EXPERIMENTAL)
+    message(STATUS "Looking for CI_EXPERIMENTAL - found")
 
     # We've enabled the experimental environment, but let's
     # check if any experimental features are also enabled:
-    set(WOLFSSL_FOUND_EXPERIMENTAL_FEATURE 0)
+    set(CI_FOUND_EXPERIMENTAL_FEATURE 0)
 
-    set_wolfssl_definitions("WOLFSSL_EXPERIMENTAL_SETTINGS" RESUlT)
+    set_ci_definitions("CI_EXPERIMENTAL_SETTINGS" RESUlT)
 
     # Checking for experimental feature: OQS
-    message(STATUS "Looking for WOLFSSL_OQS")
-    if (WOLFSSL_OQS)
-        set(WOLFSSL_FOUND_EXPERIMENTAL_FEATURE 1)
-        message(STATUS "Looking for WOLFSSL_OQS - found")
+    message(STATUS "Looking for CI_OQS")
+    if (CI_OQS)
+        set(CI_FOUND_EXPERIMENTAL_FEATURE 1)
+        message(STATUS "Looking for CI_OQS - found")
 
         message(STATUS "Checking OQS")
         find_package(OQS)
         if (OQS_FOUND)
             message(STATUS "Checking OQS - found")
-            list(APPEND WOLFSSL_LINK_LIBS ${OQS_LIBRARY})
-            list(APPEND WOLFSSL_INCLUDE_DIRS ${OQS_INCLUDE_DIR})
+            list(APPEND CI_LINK_LIBS ${OQS_LIBRARY})
+            list(APPEND CI_INCLUDE_DIRS ${OQS_INCLUDE_DIR})
 
-            set_wolfssl_definitions("HAVE_LIBOQS"          RESUlT)
-            set_wolfssl_definitions("HAVE_TLS_EXTENSIONS"  RESUlT)
-            set_wolfssl_definitions("OPENSSL_EXTRA"        RESUlT)
+            set_ci_definitions("HAVE_LIBOQS"          RESUlT)
+            set_ci_definitions("HAVE_TLS_EXTENSIONS"  RESUlT)
+            set_ci_definitions("OPENSSL_EXTRA"        RESUlT)
 
         else()
             message(STATUS "Checking OQS - not found")
-            message(STATUS "WARNING: WOLFSSL_OQS enabled but not found: OQS_LIBRARY=${OQS_LIBRARY}, OQS_INCLUDE_DIR=${OQS_INCLUDE_DIR} ")
+            message(STATUS "WARNING: CI_OQS enabled but not found: OQS_LIBRARY=${OQS_LIBRARY}, OQS_INCLUDE_DIR=${OQS_INCLUDE_DIR} ")
         endif()
     else()
-        message(STATUS "Looking for WOLFSSL_OQS - not found")
+        message(STATUS "Looking for CI_OQS - not found")
     endif()
 
     # Checking for experimental feature: Kyber
-    message(STATUS "Looking for WOLFSSL_KYBER")
-    if (WOLFSSL_KYBER)
-        set(WOLFSSL_FOUND_EXPERIMENTAL_FEATURE 1)
+    message(STATUS "Looking for CI_KYBER")
+    if (CI_KYBER)
+        set(CI_FOUND_EXPERIMENTAL_FEATURE 1)
 
         message(STATUS "Automatically set related requirements for Kyber:")
-        set_wolfssl_definitions("WOLFSSL_HAVE_KYBER" RESUlT)
-        set_wolfssl_definitions("WOLFSSL_WC_KYBER"   RESUlT)
-        set_wolfssl_definitions("WOLFSSL_SHA3"       RESUlT)
-        set_wolfssl_definitions("WOLFSSL_SHAKE128"   RESUlT)
-        set_wolfssl_definitions("WOLFSSL_SHAKE256"   RESUlT)
-        message(STATUS "Looking for WOLFSSL_KYBER - found")
+        set_ci_definitions("CI_HAVE_KYBER" RESUlT)
+        set_ci_definitions("CI_WC_KYBER"   RESUlT)
+        set_ci_definitions("CI_SHA3"       RESUlT)
+        set_ci_definitions("CI_SHAKE128"   RESUlT)
+        set_ci_definitions("CI_SHAKE256"   RESUlT)
+        message(STATUS "Looking for CI_KYBER - found")
     else()
-        message(STATUS "Looking for WOLFSSL_KYBER - not found")
+        message(STATUS "Looking for CI_KYBER - not found")
     endif()
 
     # Other experimental feature detection can be added here...
 
     # Were any experimental features found? Display a message.
-    if(WOLFSSL_FOUND_EXPERIMENTAL_FEATURE)
-        message(STATUS "WOLFSSL_EXPERIMENTAL enabled, experimental features enabled.")
+    if(CI_FOUND_EXPERIMENTAL_FEATURE)
+        message(STATUS "CI_EXPERIMENTAL enabled, experimental features enabled.")
     else()
-        message(STATUS "Warning: WOLFSSL_EXPERIMENTAL enabled, but no experimental features enabled.")
+        message(STATUS "Warning: CI_EXPERIMENTAL enabled, but no experimental features enabled.")
     endif()
 
     # Sanity checks
-    if(WOLFSSL_OQS AND WOLFSSL_KYBER)
-        message(FATAL_ERROR "Error: cannot enable both WOLFSSL_OQS and WOLFSSL_KYBER at the same time.")
+    if(CI_OQS AND CI_KYBER)
+        message(FATAL_ERROR "Error: cannot enable both CI_OQS and CI_KYBER at the same time.")
     endif()
 
 else()
     # Experimental mode not enabled, but were any experimental features enabled? Error out if so:
-    message(STATUS "Looking for WOLFSSL_EXPERIMENTAL - not found")
-    if (WOLFSSL_OQS)
-        message(FATAL_ERROR "Error: WOLFSSL_OQS requires WOLFSSL_EXPERIMENTAL at this time.")
+    message(STATUS "Looking for CI_EXPERIMENTAL - not found")
+    if (CI_OQS)
+        message(FATAL_ERROR "Error: CI_OQS requires CI_EXPERIMENTAL at this time.")
     endif()
-    if(WOLFSSL_KYBER)
-        message(FATAL_ERROR "Error: WOLFSSL_KYBER requires WOLFSSL_EXPERIMENTAL at this time.")
+    if(CI_KYBER)
+        message(FATAL_ERROR "Error: CI_KYBER requires CI_EXPERIMENTAL at this time.")
     endif()
 endif()
 
@@ -663,100 +663,100 @@ endif()
 #       - dual-certs
 
 # AES-CBC
-add_option("WOLFSSL_AESCBC"
-    "Enable wolfSSL AES-CBC support (default: enabled)"
+add_option("CI_AESCBC"
+    "Enable cI AES-CBC support (default: enabled)"
     "yes" "yes;no")
 
-if(NOT WOLFSSL_AESCBC)
-    list(APPEND WOLFSSL_DEFINITIONS "-DNO_AES_CBC")
+if(NOT CI_AESCBC)
+    list(APPEND CI_DEFINITIONS "-DNO_AES_CBC")
 endif()
 
 # AES-GCM
-add_option("WOLFSSL_AESGCM"
-    "Enable wolfSSL AES-GCM support (default: enabled)"
+add_option("CI_AESGCM"
+    "Enable cI AES-GCM support (default: enabled)"
     "yes" "yes;no;table;small;word32;4bit")
 
 # leanpsk and leantls don't need gcm
-if(WOLFSSL_LEAN_PSK OR (WOLFSSL_LEAN_TLS AND NOT WOLFSSL_TLS13))
-    override_cache(WOLFSSL_AESGCM "no")
+if(CI_LEAN_PSK OR (CI_LEAN_TLS AND NOT CI_TLS13))
+    override_cache(CI_AESGCM "no")
 endif()
 
-if(WOLFSSL_AESGCM AND CMAKE_C_BYTE_ORDER STREQUAL "LITTLE_ENDIAN")
-    override_cache(WOLFSSL_AESGCM "4bit")
+if(CI_AESGCM AND CMAKE_C_BYTE_ORDER STREQUAL "LITTLE_ENDIAN")
+    override_cache(CI_AESGCM "4bit")
 endif()
 
-if(WOLFSSL_AESGCM)
-    if("${WOLFSSL_AESGCM}" STREQUAL "word32")
-        list(APPEND WOLFSSL_DEFINITIONS "-DGCM_WORD32")
-        override_cache(WOLFSSL_AESGCM "yes")
+if(CI_AESGCM)
+    if("${CI_AESGCM}" STREQUAL "word32")
+        list(APPEND CI_DEFINITIONS "-DGCM_WORD32")
+        override_cache(CI_AESGCM "yes")
     endif()
 
-    if(("${WOLFSSL_AESGCM}" STREQUAL "small") OR WOLFSSL_LOW_RESOURCE)
-        list(APPEND WOLFSSL_DEFINITIONS "-DGCM_SMALL")
-        override_cache(WOLFSSL_AESGCM "yes")
+    if(("${CI_AESGCM}" STREQUAL "small") OR CI_LOW_RESOURCE)
+        list(APPEND CI_DEFINITIONS "-DGCM_SMALL")
+        override_cache(CI_AESGCM "yes")
     endif()
 
-    if("${WOLFSSL_AESGCM}" STREQUAL "table")
-        list(APPEND WOLFSSL_DEFINITIONS "-DGCM_TABLE")
-        override_cache(WOLFSSL_AESGCM "yes")
+    if("${CI_AESGCM}" STREQUAL "table")
+        list(APPEND CI_DEFINITIONS "-DGCM_TABLE")
+        override_cache(CI_AESGCM "yes")
     endif()
 
-    if("${WOLFSSL_AESGCM}" STREQUAL "4bit")
-        list(APPEND WOLFSSL_DEFINITIONS "-DGCM_TABLE_4BIT")
-        override_cache(WOLFSSL_AESGCM "yes")
+    if("${CI_AESGCM}" STREQUAL "4bit")
+        list(APPEND CI_DEFINITIONS "-DGCM_TABLE_4BIT")
+        override_cache(CI_AESGCM "yes")
     endif()
 
-    list(APPEND WOLFSSL_DEFINITIONS "-DHAVE_AESGCM")
+    list(APPEND CI_DEFINITIONS "-DHAVE_AESGCM")
 endif()
 
-if(WOLFSSL_QUIC)
-    if(NOT WOLFSSL_TLS13)
+if(CI_QUIC)
+    if(NOT CI_TLS13)
         message(FATAL_ERROR "TLS 1.3 is disabled - necessary for QUIC")
     endif()
-    if(NOT WOLFSSL_AESGCM)
+    if(NOT CI_AESGCM)
         message(FATAL_ERROR "AES-GCM is disabled - necessary for QUIC")
     endif()
 endif()
 
 # AES-SIV
-add_option("WOLFSSL_AESSIV"
-    "Enable wolfSSL AES-SIV support (default: disabled)"
+add_option("CI_AESSIV"
+    "Enable cI AES-SIV support (default: disabled)"
     "no" "yes;no")
 
-if(WOLFSSL_AESSIV)
-    list(APPEND WOLFSSL_DEFINITIONS "-DWOLFSSL_AES_SIV")
+if(CI_AESSIV)
+    list(APPEND CI_DEFINITIONS "-DCI_AES_SIV")
 endif()
 
 # AES-CTR
-add_option("WOLFSSL_AESCTR"
-    "Enable wolfSSL AES-CTR support (default: disabled)"
+add_option("CI_AESCTR"
+    "Enable cI AES-CTR support (default: disabled)"
     "no" "yes;no")
 
-if(WOLFSSL_OPENVPN OR
-   WOLFSSL_LIBSSH2 OR
-   WOLFSSL_AESSIV)
-    override_cache(WOLFSSL_AESCTR "yes")
+if(CI_OPENVPN OR
+   CI_LIBSSH2 OR
+   CI_AESSIV)
+    override_cache(CI_AESCTR "yes")
 endif()
 
-if(WOLFSSL_AESCTR AND NOT WOLFSSL_FORTRESS)
-    list(APPEND WOLFSSL_DEFINITIONS
-        "-DWOLFSSL_AES_COUNTER"
-        "-DWOLFSSL_AES_DIRECT")
+if(CI_AESCTR AND NOT CI_FORTRESS)
+    list(APPEND CI_DEFINITIONS
+        "-DCI_AES_COUNTER"
+        "-DCI_AES_DIRECT")
 endif()
 
 # ARIA
-add_option("WOLFSSL_ARIA"
-    "Enable wolfSSL ARIA support (default: disabled)"
+add_option("CI_ARIA"
+    "Enable cI ARIA support (default: disabled)"
     "no" "yes;no")
 
 # AES-CCM
-add_option("WOLFSSL_AESCCM"
-    "Enable wolfSSL AES-CCM support (default: disabled)"
+add_option("CI_AESCCM"
+    "Enable cI AES-CCM support (default: disabled)"
     "no" "yes;no")
 
 # AES-OFB
-add_option("WOLFSSL_AESOFB"
-    "Enable wolfSSL AES-OFB support (default: disabled)"
+add_option("CI_AESOFB"
+    "Enable cI AES-OFB support (default: disabled)"
     "no" "yes;no")
 
 # TODO: - AES-GCM stream
@@ -773,178 +773,178 @@ add_option("WOLFSSL_AESOFB"
 #       - RIPEMD
 #       - BLAKE2
 
-add_option("WOLFSSL_AESCFB"
-    "Enable wolfSSL AES-CFB support (default: disabled)"
+add_option("CI_AESCFB"
+    "Enable cI AES-CFB support (default: disabled)"
     "no" "yes;no")
 
 # Align data
-add_option("WOLFSSL_ALIGN_DATA"
+add_option("CI_ALIGN_DATA"
     "Align data for ciphers (default: enabled)"
     "yes" "yes;no")
-if(WOLFSSL_ALIGN_DATA)
-    list(APPEND WOLFSSL_DEFINITIONS "-DWOLFSSL_USE_ALIGN")
+if(CI_ALIGN_DATA)
+    list(APPEND CI_DEFINITIONS "-DCI_USE_ALIGN")
 endif()
 
 # SHA224
 set(SHA224_DEFAULT "no")
 if(("${CMAKE_SYSTEM_PROCESSOR}" MATCHES "x86_64|AMD64|arm64") OR
     ("${CMAKE_SYSTEM_PROCESSOR}" STREQUAL "aarch64"))
-    if(NOT WOLFSSL_AFALG AND NOT WOLFSSL_DEVCRYPTO AND
-       (NOT WOLFSSL_FIPS OR ("${FIPS_VERSION}" STREQUAL "v2")))
+    if(NOT CI_AFALG AND NOT CI_DEVCRYPTO AND
+       (NOT CI_FIPS OR ("${FIPS_VERSION}" STREQUAL "v2")))
         set(SHA224_DEFAULT "yes")
     endif()
 endif()
 
-add_option("WOLFSSL_SHA224"
-    "Enable wolfSSL SHA-224 support (default: enabled on x86_64/aarch64)"
+add_option("CI_SHA224"
+    "Enable cI SHA-224 support (default: enabled on x86_64/aarch64)"
     ${SHA224_DEFAULT} "yes;no")
 
 # SHA3
 set(SHA3_DEFAULT "no")
 if(("${CMAKE_SYSTEM_PROCESSOR}" MATCHES "x86_64|AMD64|arm64") OR
     ("${CMAKE_SYSTEM_PROCESSOR}" STREQUAL "aarch64"))
-    if(NOT WOLFSSL_FIPS OR ("${FIPS_VERSION}" STREQUAL "v2"))
+    if(NOT CI_FIPS OR ("${FIPS_VERSION}" STREQUAL "v2"))
         set(SHA3_DEFAULT "yes")
     endif()
 endif()
 
-add_option("WOLFSSL_SHA3"
-    "Enable wolfSSL SHA-3 support (default: enabled on x86_64/aarch64)"
+add_option("CI_SHA3"
+    "Enable cI SHA-3 support (default: enabled on x86_64/aarch64)"
      ${SHA3_DEFAULT} "yes;no;small")
 
 # SHAKE256
-add_option("WOLFSSL_SHAKE256"
-    "Enable wolfSSL SHAKE256 support (default: enabled on x86_64/aarch64)"
+add_option("CI_SHAKE256"
+    "Enable cI SHAKE256 support (default: enabled on x86_64/aarch64)"
     "no" "yes;no;small")
 
 # SHAKE128
-add_option("WOLFSSL_SHAKE128"
-    "Enable wolfSSL SHAKE128 support (default: enabled on x86_64/aarch64)"
+add_option("CI_SHAKE128"
+    "Enable cI SHAKE128 support (default: enabled on x86_64/aarch64)"
     "no" "yes;no;small")
 
 # SHA512
-add_option("WOLFSSL_SHA512"
-    "Enable wolfSSL SHA-512 support (default: enabled)"
+add_option("CI_SHA512"
+    "Enable cI SHA-512 support (default: enabled)"
     "yes" "yes;no")
 
 # options that don't require sha512
-if(WOLFSSL_LEAN_PSK OR
-   WOLFSSL_LEAN_TLS OR
-   WOLFSSL_32BIT OR
-   WOLFSSL_16BIT)
-    override_cache(WOLFSSL_SHA512 "no")
+if(CI_LEAN_PSK OR
+   CI_LEAN_TLS OR
+   CI_32BIT OR
+   CI_16BIT)
+    override_cache(CI_SHA512 "no")
 endif()
 
 # options that require sha512
-if(WOLFSSL_OPENSSH OR
-   WOLFSSL_WPAS OR
-   WOLFSSL_FORTRESS)
-    override_cache(WOLFSSL_SHA512 "yes")
+if(CI_OPENSSH OR
+   CI_WPAS OR
+   CI_FORTRESS)
+    override_cache(CI_SHA512 "yes")
 endif()
 
-if(WOLFSSL_SHA512)
-    list(APPEND WOLFSSL_DEFINITIONS "-DWOLFSSL_SHA512")
+if(CI_SHA512)
+    list(APPEND CI_DEFINITIONS "-DCI_SHA512")
 endif()
 
 # SHA384
-add_option("WOLFSSL_SHA384"
-    "Enable wolfSSL SHA-384 support (default: enabled)"
+add_option("CI_SHA384"
+    "Enable cI SHA-384 support (default: enabled)"
     "yes" "yes;no")
 
 # options that don't require sha384
-if(WOLFSSL_LEAN_PSK OR
-   WOLFSSL_LEAN_TLS OR
-   WOLFSSL_32BIT OR
-   WOLFSSL_16BIT)
-    override_cache(WOLFSSL_SHA384 "no")
+if(CI_LEAN_PSK OR
+   CI_LEAN_TLS OR
+   CI_32BIT OR
+   CI_16BIT)
+    override_cache(CI_SHA384 "no")
 endif()
 
 # options that require sha384
-if(WOLFSSL_OPENSSH OR
-   WOLFSSL_WPAS OR
-   WOLFSSL_FORTRESS)
-    override_cache(WOLFSSL_SHA384 "yes")
+if(CI_OPENSSH OR
+   CI_WPAS OR
+   CI_FORTRESS)
+    override_cache(CI_SHA384 "yes")
 endif()
 
-if(WOLFSSL_SHA384)
-    list(APPEND WOLFSSL_DEFINITIONS "-DWOLFSSL_SHA384")
+if(CI_SHA384)
+    list(APPEND CI_DEFINITIONS "-DCI_SHA384")
 endif()
 
 # TODO: - Session certs
 #       - SEP
 
-add_option("WOLFSSL_KEYGEN"
+add_option("CI_KEYGEN"
     "Enable key generation (default: disabled)])"
     "no" "yes;no")
 
-add_option("WOLFSSL_CERTGEN"
+add_option("CI_CERTGEN"
     "Enable cert generation (default: disabled)"
     "no" "yes;no")
 
-add_option("WOLFSSL_CERTREQ"
+add_option("CI_CERTREQ"
     "Enable cert request generation (default: disabled)"
     "no" "yes;no")
 
-add_option("WOLFSSL_CERTEXT"
+add_option("CI_CERTEXT"
     "Enable cert request extensions (default: disabled)"
     "no" "yes;no")
 
-add_option("WOLFSSL_CERTGENCACHE"
+add_option("CI_CERTGENCACHE"
     "Enable decoded cert caching (default: disabled)"
     "no" "yes;no")
 
 # HKDF
-add_option("WOLFSSL_HKDF"
+add_option("CI_HKDF"
     "Enable HKDF (HMAC-KDF) support (default: disabled)"
     "no" "yes;no")
 
-if(WOLFSSL_TLS13)
-    override_cache(WOLFSSL_HKDF "yes")
+if(CI_TLS13)
+    override_cache(CI_HKDF "yes")
 endif()
 
-if(WOLFSSL_HKDF)
-    list(APPEND WOLFSSL_DEFINITIONS "-DHAVE_HKDF")
+if(CI_HKDF)
+    list(APPEND CI_DEFINITIONS "-DHAVE_HKDF")
 endif()
 
 # DSA
-add_option("WOLFSSL_DSA"
+add_option("CI_DSA"
     "Enable DSA (default: disabled)"
     "no" "yes;no")
 
-if(NOT WOLFSSL_DSA AND NOT WOLFSSL_OPENSSH)
-    list(APPEND WOLFSSL_DEFINITIONS "-DNO_DSA")
+if(NOT CI_DSA AND NOT CI_OPENSSH)
+    list(APPEND CI_DEFINITIONS "-DNO_DSA")
 endif()
 
 # ECC Shamir
-add_option("WOLFSSL_ECCSHAMIR"
+add_option("CI_ECCSHAMIR"
     "Enable ECC Shamir (default: enabled)"
     "yes" "yes;no")
 
 # ECC
-add_option("WOLFSSL_ECC"
+add_option("CI_ECC"
     "Enable ECC (default: enabled)"
     "yes" "yes;no;nonblock")
 
 # lean psk doesn't need ecc
-if(WOLFSSL_LEAN_PSK)
-    override_cache(WOLFSSL_ECC "no")
+if(CI_LEAN_PSK)
+    override_cache(CI_ECC "no")
 endif()
 
-if(WOLFSSL_OPENSSH OR
-   WOLFSSL_NGINX OR
-   WOLFSSL_SIGNAL)
-    override_cache(WOLFSSL_ECC "yes")
+if(CI_OPENSSH OR
+   CI_NGINX OR
+   CI_SIGNAL)
+    override_cache(CI_ECC "yes")
 endif()
 
-if(WOLFSSL_ECC)
-    list(APPEND WOLFSSL_DEFINITIONS "-DHAVE_ECC" "-DTFM_ECC256")
+if(CI_ECC)
+    list(APPEND CI_DEFINITIONS "-DHAVE_ECC" "-DTFM_ECC256")
 
-    if(WOLFSSL_ECCSHAMIR AND NOT WOLFSSL_LOW_RESOURCE)
-        list(APPEND WOLFSSL_DEFINITIONS "-DECC_SHAMIR")
+    if(CI_ECCSHAMIR AND NOT CI_LOW_RESOURCE)
+        list(APPEND CI_DEFINITIONS "-DECC_SHAMIR")
     endif()
 
-    if("${WOLFSSL_ECC}" STREQUAL "nonblock")
-        list(APPEND WOLFSSL_DEFINITIONS "-DWC_ECC_NONBLOCK")
+    if("${CI_ECC}" STREQUAL "nonblock")
+        list(APPEND CI_DEFINITIONS "-DWC_ECC_NONBLOCK")
     endif()
 endif()
 
@@ -956,147 +956,147 @@ endif()
 #       - Single PSK identity
 
 # CURVE25519
-set(WOLFSSL_CURVE25519_SMALL "no")
-add_option("WOLFSSL_CURVE25519"
+set(CI_CURVE25519_SMALL "no")
+add_option("CI_CURVE25519"
     "Enable Curve25519 (default: disabled)"
     "no" "yes;no;small;no128bit")
 
-if(WOLFSSL_OPENSSH)
-    override_cache(WOLFSSL_CURVE25519 "yes")
+if(CI_OPENSSH)
+    override_cache(CI_CURVE25519 "yes")
 endif()
 
-if(WOLFSSL_CURVE25519)
-    if("${WOLFSSL_CURVE25519}" STREQUAL "small" OR WOLFSSL_LOW_RESOURCE)
-        list(APPEND WOLFSSL_DEFINITIONS "-DCURVE25519_SMALL")
-        set(WOLFSSL_CURVE25519_SMALL "yes")
+if(CI_CURVE25519)
+    if("${CI_CURVE25519}" STREQUAL "small" OR CI_LOW_RESOURCE)
+        list(APPEND CI_DEFINITIONS "-DCURVE25519_SMALL")
+        set(CI_CURVE25519_SMALL "yes")
     endif()
 
-    if("${WOLFSSL_CURVE25519}" STREQUAL "no128bit" OR WOLFSSL_32BIT)
-        list(APPEND WOLFSSL_DEFINITIONS "-DNO_CURVED25519_128BIT")
+    if("${CI_CURVE25519}" STREQUAL "no128bit" OR CI_32BIT)
+        list(APPEND CI_DEFINITIONS "-DNO_CURVED25519_128BIT")
     endif()
 
-    list(APPEND WOLFSSL_DEFINITIONS "-DHAVE_CURVE25519")
-    set(WOLFSSL_FEMATH "yes")
+    list(APPEND CI_DEFINITIONS "-DHAVE_CURVE25519")
+    set(CI_FEMATH "yes")
 endif()
 
 # ED25519
-set(WOLFSSL_ED25519_SMALL "no")
-add_option("WOLFSSL_ED25519"
+set(CI_ED25519_SMALL "no")
+add_option("CI_ED25519"
     "Enable ED25519 (default: disabled)"
     "no" "yes;no")
 
-if(WOLFSSL_OPENSSH)
-    override_cache(WOLFSSL_ED25519 "yes")
+if(CI_OPENSSH)
+    override_cache(CI_ED25519 "yes")
 endif()
 
-if(WOLFSSL_ED25519 AND NOT WOLFSSL_32BIT)
-    if("${WOLFSSL_ED25519}" STREQUAL "small" OR WOLFSSL_LOW_RESOURCE)
-        list(APPEND WOLFSSL_DEFINITIONS "-DED25519_SMALL")
-        set(WOLFSSL_ED25519_SMALL "yes")
-        set(WOLFSSL_CURVE25519_SMALL "yes")
+if(CI_ED25519 AND NOT CI_32BIT)
+    if("${CI_ED25519}" STREQUAL "small" OR CI_LOW_RESOURCE)
+        list(APPEND CI_DEFINITIONS "-DED25519_SMALL")
+        set(CI_ED25519_SMALL "yes")
+        set(CI_CURVE25519_SMALL "yes")
     endif()
 
-    if(NOT WOLFSSL_SHA512)
+    if(NOT CI_SHA512)
         message(FATAL_ERROR "cannot enable ed25519 without enabling sha512.")
     endif()
 
-    set(WOLFSSL_FEMATH "yes")
-    set(WOLFSSL_GEMATH "yes")
-    list(APPEND WOLFSSL_DEFINITIONS "-DHAVE_ED25519")
+    set(CI_FEMATH "yes")
+    set(CI_GEMATH "yes")
+    list(APPEND CI_DEFINITIONS "-DHAVE_ED25519")
 endif()
 
 # CURVE448
-set(WOLFSSL_CURVE448_SMALL "no")
-add_option("WOLFSSL_CURVE448"
+set(CI_CURVE448_SMALL "no")
+add_option("CI_CURVE448"
     "Enable Curve448 (default: disabled)"
     "no" "yes;no;small")
 
-if(WOLFSSL_CURVE448)
-    if("${WOLFSSL_CURVE448}" STREQUAL "small" OR WOLFSSL_LOW_RESOURCE)
-        list(APPEND WOLFSSL_DEFINITIONS "-DCURVE448_SMALL")
-        set(WOLFSSL_CURVE448_SMALL "yes")
+if(CI_CURVE448)
+    if("${CI_CURVE448}" STREQUAL "small" OR CI_LOW_RESOURCE)
+        list(APPEND CI_DEFINITIONS "-DCURVE448_SMALL")
+        set(CI_CURVE448_SMALL "yes")
     endif()
 
-    if("${WOLFSSL_CURVE448}" STREQUAL "no128bit" OR WOLFSSL_32BIT)
-        list(APPEND WOLFSSL_DEFINITIONS "-DNO_CURVED448_128BIT")
+    if("${CI_CURVE448}" STREQUAL "no128bit" OR CI_32BIT)
+        list(APPEND CI_DEFINITIONS "-DNO_CURVED448_128BIT")
     endif()
 
-    list(APPEND WOLFSSL_DEFINITIONS "-DHAVE_CURVE448")
-    set(WOLFSSL_FE448 "yes")
+    list(APPEND CI_DEFINITIONS "-DHAVE_CURVE448")
+    set(CI_FE448 "yes")
 endif()
 
 # ED448
-set(WOLFSSL_ED448_SMALL "no")
-add_option("WOLFSSL_ED448"
+set(CI_ED448_SMALL "no")
+add_option("CI_ED448"
     "Enable ED448 (default: disabled)"
     "no" "yes;no;small")
 
-if(WOLFSSL_ED448 AND NOT WOLFSSL_32BIT)
-    if("${WOLFSSL_ED448}" STREQUAL "small" OR WOLFSSL_LOW_RESOURCE)
-        list(APPEND WOLFSSL_DEFINITIONS "-DED448_SMALL")
-        set(WOLFSSL_ED448_SMALL "yes")
-        set(WOLFSSL_CURVE448_SMALL "yes")
+if(CI_ED448 AND NOT CI_32BIT)
+    if("${CI_ED448}" STREQUAL "small" OR CI_LOW_RESOURCE)
+        list(APPEND CI_DEFINITIONS "-DED448_SMALL")
+        set(CI_ED448_SMALL "yes")
+        set(CI_CURVE448_SMALL "yes")
     endif()
 
-    if(NOT WOLFSSL_SHA512)
+    if(NOT CI_SHA512)
         message(FATAL_ERROR "cannot enable ed448 without enabling sha512.")
     endif()
 
-    set(WOLFSSL_FE448 "yes")
-    set(WOLFSSL_GE448 "yes")
-    list(APPEND WOLFSSL_DEFINITIONS "-DHAVE_ED448")
+    set(CI_FE448 "yes")
+    set(CI_GE448 "yes")
+    list(APPEND CI_DEFINITIONS "-DHAVE_ED448")
 
     # EdDSA448 requires SHAKE256 which requires SHA-3
-    override_cache(WOLFSSL_SHAKE256 "yes")
+    override_cache(CI_SHAKE256 "yes")
 endif()
 
 # Error strings
-add_option("WOLFSSL_ERROR_STRINGS"
+add_option("CI_ERROR_STRINGS"
     "Enable error strings table (default: enabled)"
     "yes" "yes;no")
 
-if(NOT WOLFSSL_ERROR_STRINGS)
-    list(APPEND WOLFSSL_DEFINITIONS "-DNO_ERROR_STRINGS")
+if(NOT CI_ERROR_STRINGS)
+    list(APPEND CI_DEFINITIONS "-DNO_ERROR_STRINGS")
 else()
     # turn off error strings if leanpsk or leantls on
-    if(WOLFSSL_LEAN_PSK OR WOLFSSL_LEAN_TLS)
-        list(APPEND WOLFSSL_DEFINITIONS "-DNO_ERROR_STRINGS")
-        override_cache(WOLFSSL_ERROR_STRINGS "no")
+    if(CI_LEAN_PSK OR CI_LEAN_TLS)
+        list(APPEND CI_DEFINITIONS "-DNO_ERROR_STRINGS")
+        override_cache(CI_ERROR_STRINGS "no")
     endif()
 endif()
 
 # Error queue
-add_option("WOLFSSL_ERROR_QUEUE"
+add_option("CI_ERROR_QUEUE"
     "Enables adding nodes to error queue when compiled with OPENSSL_EXTRA (default: enabled)"
     "yes" "yes;no")
 
-if(NOT WOLFSSL_ERROR_QUEUE)
-    list(APPEND WOLFSSL_DEFINITIONS "-DNO_ERROR_QUEUE")
+if(NOT CI_ERROR_QUEUE)
+    list(APPEND CI_DEFINITIONS "-DNO_ERROR_QUEUE")
 endif()
 
 # Old TLS
-add_option("WOLFSSL_OLD_TLS"
+add_option("CI_OLD_TLS"
     "Enable old TLS versions < 1.2 (default: enabled)"
     "yes" "yes;no")
 
-if(NOT WOLFSSL_OLD_TLS)
-    list(APPEND WOLFSSL_DEFINITIONS "-DNO_OLD_TLS")
+if(NOT CI_OLD_TLS)
+    list(APPEND CI_DEFINITIONS "-DNO_OLD_TLS")
 else()
     # turn off old if leanpsk or leantls on
-    if(WOLFSSL_LEAN_PSK OR WOLFSSL_LEAN_TLS)
-        list(APPEND WOLFSSL_DEFINITIONS "-DNO_OLD_TLS")
-        override_cache(WOLFSSL_OLD_TLS "no")
+    if(CI_LEAN_PSK OR CI_LEAN_TLS)
+        list(APPEND CI_DEFINITIONS "-DNO_OLD_TLS")
+        override_cache(CI_OLD_TLS "no")
     endif()
 endif()
 
 # TLSv1.2
-add_option("WOLFSSL_TLSV12"
+add_option("CI_TLSV12"
     "Enable TLS versions 1.2 (default: enabled)"
     "yes" "yes;no")
 
-if(NOT WOLFSSL_TLSV12)
-    list(APPEND WOLFSSL_DEFINITIONS
-        "-DWOLFSSL_NO_TLS12"
+if(NOT CI_TLSV12)
+    list(APPEND CI_DEFINITIONS
+        "-DCI_NO_TLS12"
         "-DNO_OLD_TLS")
 endif()
 
@@ -1106,17 +1106,17 @@ endif()
 #       - Stack size verbose
 
 # Memory
-add_option("WOLFSSL_MEMORY"
+add_option("CI_MEMORY"
     "Enable memory callbacks (default: enabled)"
     "yes" "yes;no")
 
-if(NOT WOLFSSL_MEMORY)
-    list(APPEND WOLFSSL_DEFINITIONS "-DNO_WOLFSSL_MEMORY")
+if(NOT CI_MEMORY)
+    list(APPEND CI_DEFINITIONS "-DNO_CI_MEMORY")
 else()
     # turn off memory cb if leanpsk or leantls on
-    if(WOLFSSL_LEAN_PSK OR WOLFSSL_LEAN_TLS)
-        # but don't turn on NO_WOLFSSL_MEMORY because using own
-        override_cache(WOLFSSL_MEMORY "no")
+    if(CI_LEAN_PSK OR CI_LEAN_TLS)
+        # but don't turn on NO_CI_MEMORY because using own
+        override_cache(CI_MEMORY "no")
     endif()
 endif()
 
@@ -1125,69 +1125,69 @@ endif()
 #       - Stack log
 
 # RSA
-add_option("WOLFSSL_RSA"
+add_option("CI_RSA"
     "Enable RSA (default: enabled)"
     "yes" "yes;no")
 
-if(NOT WOLFSSL_RSA)
-    list(APPEND WOLFSSL_DEFINITIONS "-DNO_RSA")
+if(NOT CI_RSA)
+    list(APPEND CI_DEFINITIONS "-DNO_RSA")
 else()
-    if(WOLFSSL_LEAN_PSK OR WOLFSSL_LEAN_TLS)
-        list(APPEND WOLFSSL_DEFINITIONS "-DNO_RSA")
-        override_cache(WOLFSSL_RSA "no")
+    if(CI_LEAN_PSK OR CI_LEAN_TLS)
+        list(APPEND CI_DEFINITIONS "-DNO_RSA")
+        override_cache(CI_RSA "no")
     endif()
 endif()
 
 # OAEP
-add_option("WOLFSSL_OAEP"
+add_option("CI_OAEP"
     "Enable RSA OAEP (default: enabled)"
     "yes" "yes;no")
 
-if(NOT WOLFSSL_OAEP)
-    list(APPEND WOLFSSL_DEFINITIONS "-DWC_NO_RSA_OAEP")
+if(NOT CI_OAEP)
+    list(APPEND CI_DEFINITIONS "-DWC_NO_RSA_OAEP")
 endif()
 
 # TODO: - RSA public only
 #       - RSA verify inline only
 
 # RSA-PSS
-add_option("WOLFSSL_RSA_PSS"
+add_option("CI_RSA_PSS"
     "Enable RSA-PSS (default: disabled)"
     "no" "yes;no")
 
-if(NOT WOLFSSL_RSA)
-    override_cache(WOLFSSL_RSA_PSS "no")
+if(NOT CI_RSA)
+    override_cache(CI_RSA_PSS "no")
 else()
-    if(WOLFSSL_TLS13)
-        override_cache(WOLFSSL_RSA_PSS "yes")
+    if(CI_TLS13)
+        override_cache(CI_RSA_PSS "yes")
     endif()
 endif()
-if(WOLFSSL_RSA_PSS)
-    list(APPEND WOLFSSL_DEFINITIONS "-DWC_RSA_PSS")
-    list(APPEND WOLFSSL_DEFINITIONS "-DWOLFSSL_PSS_LONG_SALT")
+if(CI_RSA_PSS)
+    list(APPEND CI_DEFINITIONS "-DWC_RSA_PSS")
+    list(APPEND CI_DEFINITIONS "-DCI_PSS_LONG_SALT")
 endif()
 
 # DH
-add_option("WOLFSSL_DH"
+add_option("CI_DH"
     "Enable DH (default: enabled)"
     "yes" "yes;no;const")
 
-if(WOLFSSL_OPENSSH)
-    override_cache(WOLFSSL_DH "yes")
+if(CI_OPENSSH)
+    override_cache(CI_DH "yes")
 endif()
 
-if(NOT WOLFSSL_DH)
-    list(APPEND WOLFSSL_DEFINITIONS "-DNO_DH")
+if(NOT CI_DH)
+    list(APPEND CI_DEFINITIONS "-DNO_DH")
 else()
-    if(WOLFSSL_LEAN_PSK OR WOLFSSL_LEAN_TLS)
-      list(APPEND WOLFSSL_DEFINITIONS "-DNO_DH")
-      override_cache(WOLFSSL_DH "no")
+    if(CI_LEAN_PSK OR CI_LEAN_TLS)
+      list(APPEND CI_DEFINITIONS "-DNO_DH")
+      override_cache(CI_DH "no")
     endif()
 endif()
 
-if("${WOLFSSL_DH}" STREQUAL "const")
-    list(APPEND WOLFSSL_DEFINITIONS "-DWOLFSSL_DH_CONST")
-    set(WOLFSSL_DH_CONST "yes")
+if("${CI_DH}" STREQUAL "const")
+    list(APPEND CI_DEFINITIONS "-DCI_DH_CONST")
+    set(CI_DH_CONST "yes")
 endif()
 
 # TODO: - Anonymous
@@ -1195,93 +1195,93 @@ endif()
 # ASN
 # turn off asn, which means no certs, no rsa, no dsa, no ecc,
 # and no big int (unless dh is on)
-add_option("WOLFSSL_ASN"
+add_option("CI_ASN"
     "Enable ASN (default: enabled)"
     "yes" "yes;no")
 
-if(NOT WOLFSSL_ASN)
-    list(APPEND WOLFSSL_DEFINITIONS "-DNO_ASN" "-DNO_CERTS")
+if(NOT CI_ASN)
+    list(APPEND CI_DEFINITIONS "-DNO_ASN" "-DNO_CERTS")
 
-    if(NOT WOLFSSL_DH AND NOT WOLFSSL_ECC)
+    if(NOT CI_DH AND NOT CI_ECC)
         # DH and ECC need bigint
-        list(APPEND WOLFSSL_DEFINITIONS "-DNO_BIG_INT")
+        list(APPEND CI_DEFINITIONS "-DNO_BIG_INT")
     endif()
 else()
     # turn off ASN if leanpsk on
-    if(WOLFSSL_LEAN_PSK)
-        list(APPEND WOLFSSL_DEFINITIONS
+    if(CI_LEAN_PSK)
+        list(APPEND CI_DEFINITIONS
             "-DNO_ASN"
             "-DNO_CERTS"
             "-DNO_BIG_INT")
-        override_cache(WOLFSSL_ASN "no")
+        override_cache(CI_ASN "no")
     else()
-        if("${WOLFSSL_ASN}" STREQUAL "nocrypt")
-            list(APPEND WOLFSSL_DEFINITIONS "-DNO_ASN_CRYPT")
+        if("${CI_ASN}" STREQUAL "nocrypt")
+            list(APPEND CI_DEFINITIONS "-DNO_ASN_CRYPT")
             # TODO: verify that this is correct
-            override_cache(WOLFSSL_PWDBASED "no")
+            override_cache(CI_PWDBASED "no")
         endif()
     endif()
 endif()
 
-if(WOLFSSL_RSA AND NOT WOLFSSL_RSA_VFY AND NOT WOLFSSL_ASN)
+if(CI_RSA AND NOT CI_RSA_VFY AND NOT CI_ASN)
     message(FATAL_ERROR "please disable rsa if disabling asn.")
 endif()
 
-if(WOLFSSL_DSA AND NOT WOLFSSL_ASN)
+if(CI_DSA AND NOT CI_ASN)
     message(FATAL_ERROR "please disable dsa if disabling asn.")
 endif()
 
 # DH and ECC need bigint
-if(NOT WOLFSSL_ASN AND
-   NOT WOLFSSL_DH AND
-   NOT WOLFSSL_ECC AND
-   NOT WOLFSSL_RSA)
-    override_cache(WOLFSSL_FAST_MATH "no")
-    set(WOLFSSL_SLOWMATH "no")
+if(NOT CI_ASN AND
+   NOT CI_DH AND
+   NOT CI_ECC AND
+   NOT CI_RSA)
+    override_cache(CI_FAST_MATH "no")
+    set(CI_SLOWMATH "no")
 endif()
 
 # AES
-add_option("WOLFSSL_AES"
+add_option("CI_AES"
     "Enable AES (default: enabled)"
     "yes" "yes;no")
 
-if(NOT WOLFSSL_AES)
-    list(APPEND WOLFSSL_DEFINITIONS "-DNO_AES")
+if(NOT CI_AES)
+    list(APPEND CI_DEFINITIONS "-DNO_AES")
 
-    if(WOLFSSL_FORTRESS)
+    if(CI_FORTRESS)
         message(FATAL_ERROR "fortress requires aes")
     endif()
-    if(WOLFSSL_ECC_ENCRYPT)
+    if(CI_ECC_ENCRYPT)
         message(FATAL_ERROR "cannot enable eccencrypt and hkdf without aes.")
     endif()
-    if(WOLFSSL_AESGCM)
+    if(CI_AESGCM)
         message(FATAL_ERROR "AESGCM requires AES.")
     endif()
-    if(WOLFSSL_AESCCM)
+    if(CI_AESCCM)
         message(FATAL_ERROR "AESCCM requires AES.")
     endif()
-    if(WOLFSSL_AESCTR)
+    if(CI_AESCTR)
         message(FATAL_ERROR "AESCTR requires AES.")
     endif()
 else()
-    if(WOLFSSL_LEAN_PSK)
-        list(APPEND WOLFSSL_DEFINITIONS "-DNO_AES")
-        override_cache(WOLFSSL_AES "no")
+    if(CI_LEAN_PSK)
+        list(APPEND CI_DEFINITIONS "-DNO_AES")
+        override_cache(CI_AES "no")
     endif()
 endif()
 
 # Coding
-add_option("WOLFSSL_CODING"
+add_option("CI_CODING"
     "Enable coding base 16/64 (default: enabled)"
     "yes" "yes;no")
 
-if(NOT WOLFSSL_CODING)
-    list(APPEND WOLFSSL_DEFINITIONS "-DNO_CODING")
+if(NOT CI_CODING)
+    list(APPEND CI_DEFINITIONS "-DNO_CODING")
 else()
     # turn off CODING if leanpsk on
-    if(WOLFSSL_LEAN_PSK)
-        list(APPEND WOLFSSL_DEFINITIONS "-DNO_CODING")
-        override_cache(WOLFSSL_CODING "no")
+    if(CI_LEAN_PSK)
+        list(APPEND CI_DEFINITIONS "-DNO_CODING")
+        override_cache(CI_CODING "no")
     endif()
 endif()
 
@@ -1291,92 +1291,92 @@ if("${CMAKE_SYSTEM_PROCESSOR}" MATCHES "x86_64|AMD64|arm64")
     set(BASE64_ENCODE_DEFAULT "yes")
 endif()
 
-set(WOLFSSL_BASE64_ENCODE_HELP_STRING "Enable Base64 encoding (default: enabled on x86_64)")
-add_option("WOLFSSL_BASE64_ENCODE" ${WOLFSSL_BASE64_ENCODE_HELP_STRING} ${BASE64_ENCODE_DEFAULT} "yes;no")
+set(CI_BASE64_ENCODE_HELP_STRING "Enable Base64 encoding (default: enabled on x86_64)")
+add_option("CI_BASE64_ENCODE" ${CI_BASE64_ENCODE_HELP_STRING} ${BASE64_ENCODE_DEFAULT} "yes;no")
 
-if(WOLFSSL_BASE64_ENCODE)
-    list(APPEND WOLFSSL_DEFINITIONS "-DWOLFSSL_BASE64_ENCODE")
+if(CI_BASE64_ENCODE)
+    list(APPEND CI_DEFINITIONS "-DCI_BASE64_ENCODE")
 endif()
 
 # TODO: - Base16
 
 # DES3
-set(WOLFSSL_DES3_HELP_STRING "Enable DES3 (default: disabled)")
-add_option("WOLFSSL_DES3" ${WOLFSSL_DES3_HELP_STRING} "no" "yes;no")
+set(CI_DES3_HELP_STRING "Enable DES3 (default: disabled)")
+add_option("CI_DES3" ${CI_DES3_HELP_STRING} "no" "yes;no")
 
-if(WOLFSSL_OPENSSH OR
-   WOLFSSL_QT OR
-   WOLFSSL_OPENVPN OR
-   WOLFSSL_WPAS OR
-   WOLFSSL_ASIO)
-    override_cache(WOLFSSL_DES3 "yes")
+if(CI_OPENSSH OR
+   CI_QT OR
+   CI_OPENVPN OR
+   CI_WPAS OR
+   CI_ASIO)
+    override_cache(CI_DES3 "yes")
 endif()
 
 # DES3 TLS Suites
-set(WOLFSSL_DES3_TLS_SUITES_STRING "Enable DES3 TLS cipher suites (default: disabled)")
-add_option("WOLFSSL_DES3_TLS_SUITES" ${WOLFSSL_DES3_TLS_SUITES_STRING} "no" "yes;no")
+set(CI_DES3_TLS_SUITES_STRING "Enable DES3 TLS cipher suites (default: disabled)")
+add_option("CI_DES3_TLS_SUITES" ${CI_DES3_TLS_SUITES_STRING} "no" "yes;no")
 
-if(NOT WOLFSSL_DES3_TLS_SUITES)
-    list(APPEND WOLFSSL_DEFINITIONS "-DNO_DES3_TLS_SUITES")
+if(NOT CI_DES3_TLS_SUITES)
+    list(APPEND CI_DEFINITIONS "-DNO_DES3_TLS_SUITES")
 endif()
 
 # ARC4
-set(WOLFSSL_ARC4_HELP_STRING "Enable ARC4 (default: disabled)")
-add_option("WOLFSSL_ARC4" ${WOLFSSL_ARC4_HELP_STRING} "no" "yes;no")
+set(CI_ARC4_HELP_STRING "Enable ARC4 (default: disabled)")
+add_option("CI_ARC4" ${CI_ARC4_HELP_STRING} "no" "yes;no")
 
-if(WOLFSSL_OPENSSH OR WOLFSSL_WPAS)
-    override_cache(WOLFSSL_ARC4 "yes")
+if(CI_OPENSSH OR CI_WPAS)
+    override_cache(CI_ARC4 "yes")
 endif()
 
 # MD5
-set(WOLFSSL_MD5_HELP_STRING "Enable MD5 (default: enabled)")
-add_option("WOLFSSL_MD5" ${WOLFSSL_MD5_HELP_STRING} "yes" "yes;no")
+set(CI_MD5_HELP_STRING "Enable MD5 (default: enabled)")
+add_option("CI_MD5" ${CI_MD5_HELP_STRING} "yes" "yes;no")
 
-if(NOT WOLFSSL_MD5)
-    list(APPEND WOLFSSL_DEFINITIONS "-DNO_MD5" "-DNO_OLD_TLS")
+if(NOT CI_MD5)
+    list(APPEND CI_DEFINITIONS "-DNO_MD5" "-DNO_OLD_TLS")
 else()
     # turn off MD5 if leanpsk or leantls on
-    if(WOLFSSL_LEAN_PSK OR WOLFSSL_LEAN_TLS)
-        list(APPEND WOLFSSL_DEFINITIONS "-DNO_MD5" "-DNO_OLD_TLS")
-        override_cache(WOLFSSL_MD5 "no")
+    if(CI_LEAN_PSK OR CI_LEAN_TLS)
+        list(APPEND CI_DEFINITIONS "-DNO_MD5" "-DNO_OLD_TLS")
+        override_cache(CI_MD5 "no")
     endif()
 endif()
 
 # SHA
-add_option("WOLFSSL_SHA"
+add_option("CI_SHA"
     "Enable SHA (default: enabled)"
     "yes" "yes;no")
 
-if(NOT WOLFSSL_SHA)
-    list(APPEND WOLFSSL_DEFINITIONS "-DNO_SHA" "-DNO_OLD_TLS")
+if(NOT CI_SHA)
+    list(APPEND CI_DEFINITIONS "-DNO_SHA" "-DNO_OLD_TLS")
 else()
     # turn off SHA if leanpsk or leantls on
-    if(WOLFSSL_LEAN_PSK OR WOLFSSL_LEAN_TLS)
-        list(APPEND WOLFSSL_DEFINITIONS "-DNO_SHA" "-DNO_OLD_TLS")
-        override_cache(WOLFSSL_SHA "no")
+    if(CI_LEAN_PSK OR CI_LEAN_TLS)
+        list(APPEND CI_DEFINITIONS "-DNO_SHA" "-DNO_OLD_TLS")
+        override_cache(CI_SHA "no")
     endif()
 endif()
 
 # TODO: - AES-XTS
 #       - Web server
 #       - Web client
-add_option("WOLFSSL_CMAC"
+add_option("CI_CMAC"
     "Enable CMAC (default: disabled)"
     "no" "yes;no")
 
-if(WOLFSSL_WPAS OR
-   WOLFSSL_NTP OR
-   WOLFSSL_AESSIV)
-    override_cache(WOLFSSL_CMAC "yes")
+if(CI_WPAS OR
+   CI_NTP OR
+   CI_AESSIV)
+    override_cache(CI_CMAC "yes")
 endif()
 
-if(WOLFSSL_CMAC)
-    if (NOT WOLFSSL_AES)
+if(CI_CMAC)
+    if (NOT CI_AES)
         message(FATAL_ERROR "Cannot use CMAC without AES.")
     else()
-        list(APPEND WOLFSSL_DEFINITIONS
-            "-DWOLFSSL_CMAC"
-            "-DWOLFSSL_AES_DIRECT")
+        list(APPEND CI_DEFINITIONS
+            "-DCI_CMAC"
+            "-DCI_AES_DIRECT")
     endif()
 endif()
 
@@ -1385,135 +1385,135 @@ endif()
 #       - Selftest
 
 # SHA224
-if(WOLFSSL_SHA224)
-    list(APPEND WOLFSSL_DEFINITIONS "-DWOLFSSL_SHA224")
+if(CI_SHA224)
+    list(APPEND CI_DEFINITIONS "-DCI_SHA224")
 endif()
 
 # SHA3
-if("${WOLFSSL_SHA3}" STREQUAL "small")
-    list(APPEND WOLFSSL_DEFINITIONS "-DWOLFSSL_SHA3_SMALL")
-    override_cache(WOLFSSL_SHA3 "yes")
+if("${CI_SHA3}" STREQUAL "small")
+    list(APPEND CI_DEFINITIONS "-DCI_SHA3_SMALL")
+    override_cache(CI_SHA3 "yes")
 endif()
 
-if(WOLFSSL_SHA3 AND NOT WOLFSSL_32BIT)
-    list(APPEND WOLFSSL_DEFINITIONS "-DWOLFSSL_SHA3")
+if(CI_SHA3 AND NOT CI_32BIT)
+    list(APPEND CI_DEFINITIONS "-DCI_SHA3")
 endif()
 
 # SHAKE256
-if(WOLFSSL_SHAKE256)
-    if(NOT WOLFSSL_32BIT)
-        list(APPEND WOLFSSL_DEFINITIONS "-DWOLFSSL_SHAKE256")
+if(CI_SHAKE256)
+    if(NOT CI_32BIT)
+        list(APPEND CI_DEFINITIONS "-DCI_SHAKE256")
 
-        if(NOT WOLFSSL_SHA3)
+        if(NOT CI_SHA3)
             message(FATAL_ERROR "Must have SHA-3 enabled: --enable-sha3")
         endif()
     endif()
 else()
-    list(APPEND WOLFSSL_DEFINITIONS "-DWOLFSSL_NO_SHAKE256")
+    list(APPEND CI_DEFINITIONS "-DCI_NO_SHAKE256")
 endif()
 
 # SHAKE128
-if(WOLFSSL_SHAKE128)
-    if(NOT WOLFSSL_32BIT)
-        list(APPEND WOLFSSL_DEFINITIONS "-DWOLFSSL_SHAKE128")
+if(CI_SHAKE128)
+    if(NOT CI_32BIT)
+        list(APPEND CI_DEFINITIONS "-DCI_SHAKE128")
 
-        if(NOT WOLFSSL_SHA3)
+        if(NOT CI_SHA3)
             message(FATAL_ERROR "Must have SHA-3 enabled: --enable-sha3")
         endif()
     endif()
 else()
-    list(APPEND WOLFSSL_DEFINITIONS "-DWOLFSSL_NO_SHAKE128")
+    list(APPEND CI_DEFINITIONS "-DCI_NO_SHAKE128")
 endif()
 
 # POLY1305
 set(POLY1305_DEFAULT "yes")
-if(WOLFSSL_FIPS)
+if(CI_FIPS)
     set(POLY1305_DEFAULT "no")
 endif()
 
-set(WOLFSSL_POLY1305_HELP_STRING "Enable wolfSSL POLY1305 support (default: enabled)")
-add_option("WOLFSSL_POLY1305" ${WOLFSSL_POLY1305_HELP_STRING} ${POLY1305_DEFAULT} "yes;no")
+set(CI_POLY1305_HELP_STRING "Enable cI POLY1305 support (default: enabled)")
+add_option("CI_POLY1305" ${CI_POLY1305_HELP_STRING} ${POLY1305_DEFAULT} "yes;no")
 
 # leanpsk and leantls don't need poly1305
-if(WOLFSSL_LEAN_PSK OR WOLFSSL_LEAN_TLS)
-    override_cache(WOLFSSL_POLY1305 "no")
+if(CI_LEAN_PSK OR CI_LEAN_TLS)
+    override_cache(CI_POLY1305 "no")
 endif()
 
-if(WOLFSSL_POLY1305)
-    list(APPEND WOLFSSL_DEFINITIONS
+if(CI_POLY1305)
+    list(APPEND CI_DEFINITIONS
         "-DHAVE_POLY1305"
         "-DHAVE_ONE_TIME_AUTH")
 endif()
 
 # CHACHA
 set(CHACHA_DEFAULT "yes")
-if(WOLFSSL_FIPS)
+if(CI_FIPS)
     set(CHACHA_DEFAULT "no")
 endif()
 
-add_option("WOLFSSL_CHACHA"
+add_option("CI_CHACHA"
     "Enable CHACHA (default: enabled). Use `=noasm` to disable ASM AVX/AVX2 speedups"
     ${CHACHA_DEFAULT} "yes;no;noasm")
 
 # leanpsk and leantls don't need chacha
-if(WOLFSSL_LEAN_PSK OR WOLFSSL_LEAN_TLS)
-    override_cache(WOLFSSL_CHACHA "no")
+if(CI_LEAN_PSK OR CI_LEAN_TLS)
+    override_cache(CI_CHACHA "no")
 endif()
 
-if(("${WOLFSSL_CHACHA}" STREQUAL "noasm") OR NOT WOLFSSL_ASM)
-    list(APPEND WOLFSSL_DEFINITIONS "-DNO_CHACHA_ASM")
+if(("${CI_CHACHA}" STREQUAL "noasm") OR NOT CI_ASM)
+    list(APPEND CI_DEFINITIONS "-DNO_CHACHA_ASM")
 endif()
 
-if(NOT ("${WOLFSSL_CHACHA}" STREQUAL "noasm") AND WOLFSSL_CHACHA)
-    list(APPEND WOLFSSL_DEFINITIONS "-DHAVE_CHACHA")
+if(NOT ("${CI_CHACHA}" STREQUAL "noasm") AND CI_CHACHA)
+    list(APPEND CI_DEFINITIONS "-DHAVE_CHACHA")
 endif()
 
 # TODO: - XCHACHA
 
 # Hash DRBG
-add_option("WOLFSSL_HASH_DRBG"
+add_option("CI_HASH_DRBG"
     "Enable Hash DRBG support (default: enabled)"
     "yes" "yes;no")
 
-if(WOLFSSL_HASH_DRBG)
-    list(APPEND WOLFSSL_DEFINITIONS "-DHAVE_HASHDRBG")
+if(CI_HASH_DRBG)
+    list(APPEND CI_DEFINITIONS "-DHAVE_HASHDRBG")
 else()
     # turn on Hash DRBG if FIPS is on
-    if(WOLFSSL_FIPS)
-        list(APPEND WOLFSSL_DEFINITIONS "-DHAVE_HASHDRBG")
-        override_cache(WOLFSSL_HASH_DRBG "yes")
+    if(CI_FIPS)
+        list(APPEND CI_DEFINITIONS "-DHAVE_HASHDRBG")
+        override_cache(CI_HASH_DRBG "yes")
     else()
-        list(APPEND WOLFSSL_DEFINITIONS "-DWC_NO_HASHDRBG")
+        list(APPEND CI_DEFINITIONS "-DWC_NO_HASHDRBG")
     endif()
 endif()
 
 # Filesystem
-if(WOLFSSL_LINUX_KM)
+if(CI_LINUX_KM)
     set(FILESYSTEM_DEFAULT "no")
 else()
     set(FILESYSTEM_DEFAULT "yes")
 endif()
 
-add_option("WOLFSSL_FILESYSTEM"
+add_option("CI_FILESYSTEM"
     "Enable Filesystem support (default: enabled)"
     ${FILESYSTEM_DEFAULT} "yes;no")
 
-if(NOT WOLFSSL_FILESYSTEM)
-    list(APPEND WOLFSSL_DEFINITIONS "-DNO_FILESYSTEM")
+if(NOT CI_FILESYSTEM)
+    list(APPEND CI_DEFINITIONS "-DNO_FILESYSTEM")
 else()
-    if(WOLFSSL_LEAN_PSK OR WOLFSSL_LEAN_TLS)
-        list(APPEND WOLFSSL_DEFINITIONS "-DNO_FILESYSTEM")
-        override_cache(WOLFSSL_FILESYSTEM "no")
+    if(CI_LEAN_PSK OR CI_LEAN_TLS)
+        list(APPEND CI_DEFINITIONS "-DNO_FILESYSTEM")
+        override_cache(CI_FILESYSTEM "no")
     endif()
 endif()
 
 # Inline function support
-add_option("WOLFSSL_INLINE"
+add_option("CI_INLINE"
     "Enable inline functions (default: enabled)"
     "yes" "yes;no")
 
-if(NOT WOLFSSL_INLINE)
-    list(APPEND WOLFSSL_DEFINITIONS "-DNO_INLINE")
+if(NOT CI_INLINE)
+    list(APPEND CI_DEFINITIONS "-DNO_INLINE")
 endif()
 
 # TODO:
@@ -1528,10 +1528,10 @@ endif()
 #       - Secure renegotiation
 #       - Fallback SCSV
 
-add_option(WOLFSSL_OCSP "Enable OCSP (default: disabled)" "no" "yes;no")
-add_option(WOLFSSL_OCSPSTAPLING "Enable OCSP Stapling (default: disabled)" "no" "yes;no")
-add_option(WOLFSSL_OCSPSTAPLING_V2 "Enable OCSP Stapling v2 (default: disabled)" "no" "yes;no")
-add_option(WOLFSSL_CRL
+add_option(CI_OCSP "Enable OCSP (default: disabled)" "no" "yes;no")
+add_option(CI_OCSPSTAPLING "Enable OCSP Stapling (default: disabled)" "no" "yes;no")
+add_option(CI_OCSPSTAPLING_V2 "Enable OCSP Stapling v2 (default: disabled)" "no" "yes;no")
+add_option(CI_CRL
     "Enable CRL (Use =io for inline CRL HTTP GET) (default: disabled)"
     "no" "yes;no;io")
 
@@ -1541,101 +1541,101 @@ if(("${CMAKE_SYSTEM_PROCESSOR}" MATCHES "x86_64|x86|AMD64|arm64") OR
     ("${CMAKE_SYSTEM_PROCESSOR}" STREQUAL "aarch64"))
     set(SNI_DEFAULT "yes")
 endif()
-set(WOLFSSL_SNI_HELP_STRING "Enable SNI (default: disabled)")
-add_option(WOLFSSL_SNI ${WOLFSSL_SNI_HELP_STRING} ${SNI_DEFAULT} "yes;no")
+set(CI_SNI_HELP_STRING "Enable SNI (default: disabled)")
+add_option(CI_SNI ${CI_SNI_HELP_STRING} ${SNI_DEFAULT} "yes;no")
 
-set(WOLFSSL_TLSX_HELP_STRING "Enable all TLS Extensions (default: disabled)")
-add_option(WOLFSSL_TLSX ${WOLFSSL_TLSX_HELP_STRING} "no" "yes;no")
+set(CI_TLSX_HELP_STRING "Enable all TLS Extensions (default: disabled)")
+add_option(CI_TLSX ${CI_TLSX_HELP_STRING} "no" "yes;no")
 
-add_option(WOLFSSL_EX_DATA
+add_option(CI_EX_DATA
     "Enable app data (default: disabled)"
     "no" "yes;no")
 
-if (WOLFSSL_EX_DATA)
-    list(APPEND WOLFSSL_DEFINITIONS
+if (CI_EX_DATA)
+    list(APPEND CI_DEFINITIONS
       "-DHAVE_EX_DATA")
 endif()
 
 # Supported elliptic curves extensions
-add_option("WOLFSSL_SUPPORTED_CURVES"
+add_option("CI_SUPPORTED_CURVES"
     "Enable Supported Elliptic Curves (default: enabled)"
     "yes" "yes;no")
 
-if(WOLFSSL_SUPPORTED_CURVES)
-    if(NOT WOLFSSL_ECC AND NOT WOLFSSL_CURVE25519 AND NOT WOLFSSL_CURVE448)
-        override_cache(WOLFSSL_SUPPORTED_CURVES "no")
+if(CI_SUPPORTED_CURVES)
+    if(NOT CI_ECC AND NOT CI_CURVE25519 AND NOT CI_CURVE448)
+        override_cache(CI_SUPPORTED_CURVES "no")
     else()
-        list(APPEND WOLFSSL_DEFINITIONS
+        list(APPEND CI_DEFINITIONS
             "-DHAVE_TLS_EXTENSIONS"
             "-DHAVE_SUPPORTED_CURVES")
     endif()
 endif()
 
 # Diffie-Hellman
-if(WOLFSSL_DH)
-    if(WOLFSSL_TLS13 OR WOLFSSL_SUPPORTED_CURVES)
-        list(APPEND WOLFSSL_DEFINITIONS "-DHAVE_FFDHE_2048")
+if(CI_DH)
+    if(CI_TLS13 OR CI_SUPPORTED_CURVES)
+        list(APPEND CI_DEFINITIONS "-DHAVE_FFDHE_2048")
     endif()
 endif()
 
 # TODO: - FFDHE params only
 
 # TLS 1.3 Requires either ECC or (RSA/DH), or CURVE25519/ED25519 or CURVE448/ED448
-if (NOT WOLFSSL_ECC AND
-    (NOT WOLFSSL_RSA OR NOT WOLFSSL_DH) AND
-    (NOT WOLFSSL_CURVE25519 OR NOT WOLFSSL_ED25519) AND
-    (NOT WOLFSSL_CURVE448 AND NOT WOLFSSL_ED448))
-    override_cache(WOLFSSL_TLS13 "no")
+if (NOT CI_ECC AND
+    (NOT CI_RSA OR NOT CI_DH) AND
+    (NOT CI_CURVE25519 OR NOT CI_ED25519) AND
+    (NOT CI_CURVE448 AND NOT CI_ED448))
+    override_cache(CI_TLS13 "no")
 endif()
-if (WOLFSSL_TLS13)
-    list(APPEND WOLFSSL_DEFINITIONS
+if (CI_TLS13)
+    list(APPEND CI_DEFINITIONS
         "-DHAVE_SUPPORTED_CURVES"
-        "-DWOLFSSL_TLS13"
+        "-DCI_TLS13"
         "-DHAVE_TLS_EXTENSIONS"
         )
 endif()
 
 # Session Ticket Extension
-add_option("WOLFSSL_SESSION_TICKET"
+add_option("CI_SESSION_TICKET"
     "Enable Session Ticket (default: disabled)"
     "no" "yes;no")
 
-if(WOLFSSL_NGINX OR WOLFSSL_WPAS OR WOLFSSL_HAPROXY OR WOLFSSL_LIGHTY)
-    override_cache(WOLFSSL_SESSION_TICKET "yes")
+if(CI_NGINX OR CI_WPAS OR CI_HAPROXY OR CI_LIGHTY)
+    override_cache(CI_SESSION_TICKET "yes")
 endif()
 
-if(WOLFSSL_SESSION_TICKET)
-    list(APPEND WOLFSSL_DEFINITIONS
+if(CI_SESSION_TICKET)
+    list(APPEND CI_DEFINITIONS
         "-DHAVE_TLS_EXTENSIONS"
         "-DHAVE_SESSION_TICKET")
 endif()
 
-add_option("WOLFSSL_TICKET_NONCE_MALLOC"
+add_option("CI_TICKET_NONCE_MALLOC"
     "Enable dynamic allocation of ticket nonces (default: disabled)"
     "no" "yes;no")
 
-if(WOLFSSL_TICKET_NONCE_MALLOC)
-    list(APPEND WOLFSSL_DEFINITIONS
-        "-DWOLFSSL_TICKET_NONCE_MALLOC")
+if(CI_TICKET_NONCE_MALLOC)
+    list(APPEND CI_DEFINITIONS
+        "-DCI_TICKET_NONCE_MALLOC")
 endif()
 
 # Extended master secret extension
-add_option("WOLFSSL_EXTENDED_MASTER"
+add_option("CI_EXTENDED_MASTER"
     "Enable Extended Master Secret (default: enabled)"
     "yes" "yes;no")
 
-if(WOLFSSL_EXTENDED_MASTER)
-    list(APPEND WOLFSSL_DEFINITIONS "-DHAVE_EXTENDED_MASTER")
+if(CI_EXTENDED_MASTER)
+    list(APPEND CI_DEFINITIONS "-DHAVE_EXTENDED_MASTER")
 endif()
 
 
-if(NOT WOLFSSL_ARC4)
-    list(APPEND WOLFSSL_DEFINITIONS "-DNO_RC4")
+if(NOT CI_ARC4)
+    list(APPEND CI_DEFINITIONS "-DNO_RC4")
 else()
     # turn off ARC4 if leanpsk or leantls on
-    if(WOLFSSL_LEAN_PSK OR WOLFSSL_LEAN_TLS)
-        list(APPEND WOLFSSL_DEFINITIONS "-DNO_RC4")
-        override_cache(WOLFSSL_ARC4 "no")
+    if(CI_LEAN_PSK OR CI_LEAN_TLS)
+        list(APPEND CI_DEFINITIONS "-DNO_RC4")
+        override_cache(CI_ARC4 "no")
     endif()
 endif()
 
@@ -1650,116 +1650,116 @@ endif()
 #       - Test certs
 #       - I/O pool example
 #       - Certificate service
-#       - wolfSSL JNI
+#       - cI JNI
 #       - lighttpd/lighty
 #       - Asio
 #       - Apache HTTPD
 
-set(WOLFSSL_PKCS7_HELP_STRING "Enable PKCS7 (default: disabled)")
-add_option(WOLFSSL_PKCS7 ${WOLFSSL_PKCS7_HELP_STRING} "no" "yes;no")
+set(CI_PKCS7_HELP_STRING "Enable PKCS7 (default: disabled)")
+add_option(CI_PKCS7 ${CI_PKCS7_HELP_STRING} "no" "yes;no")
 
-set(WOLFSSL_TPM_HELP_STRING "Enable wolfTPM options (default: disabled)")
-add_option(WOLFSSL_TPM ${WOLFSSL_TPM_HELP_STRING} "no" "yes;no")
+set(CI_TPM_HELP_STRING "Enable wolfTPM options (default: disabled)")
+add_option(CI_TPM ${CI_TPM_HELP_STRING} "no" "yes;no")
 
-set(WOLFSSL_AESKEYWRAP_HELP_STRING "Enable AES key wrap support (default: disabled)")
-add_option(WOLFSSL_AESKEYWRAP ${WOLFSSL_AESKEYWRAP_HELP_STRING} "no" "yes;no")
+set(CI_AESKEYWRAP_HELP_STRING "Enable AES key wrap support (default: disabled)")
+add_option(CI_AESKEYWRAP ${CI_AESKEYWRAP_HELP_STRING} "no" "yes;no")
 
-set(WOLFSSL_X963KDF_HELP_STRING "Enable X9.63 KDF support (default: disabled)")
-add_option(WOLFSSL_X963KDF ${WOLFSSL_X963KDF_HELP_STRING} "no" "yes;no")
+set(CI_X963KDF_HELP_STRING "Enable X9.63 KDF support (default: disabled)")
+add_option(CI_X963KDF ${CI_X963KDF_HELP_STRING} "no" "yes;no")
 
 
 # Encrypt-then-mac
-add_option("WOLFSSL_ENC_THEN_MAC"
+add_option("CI_ENC_THEN_MAC"
     "Enable Encryptr-Then-Mac extension (default: enabled)"
     "yes" "yes;no")
 
-if(WOLFSSL_APACHE_HTTPD)
-    override_cache(WOLFSSL_ENC_THEN_MAC "no")
+if(CI_APACHE_HTTPD)
+    override_cache(CI_ENC_THEN_MAC "no")
 endif()
 
-if(WOLFSSL_TLSX)
-    override_cache(WOLFSSL_ENC_THEN_MAC "yes")
+if(CI_TLSX)
+    override_cache(CI_ENC_THEN_MAC "yes")
 endif()
 
-if(WOLFSSL_SNIFFER)
-    override_cache(WOLFSSL_ENC_THEN_MAC "no")
+if(CI_SNIFFER)
+    override_cache(CI_ENC_THEN_MAC "no")
 endif()
 
 # stunnel Support
 # TODO: rest of stunnel support
-add_option("WOLFSSL_STUNNEL"
+add_option("CI_STUNNEL"
     "Enable stunnel (default: disabled)"
     "no" "yes;no")
 
-if(WOLFSSL_ENC_THEN_MAC)
-    list(APPEND WOLFSSL_DEFINITIONS "-DHAVE_ENCRYPT_THEN_MAC")
+if(CI_ENC_THEN_MAC)
+    list(APPEND CI_DEFINITIONS "-DHAVE_ENCRYPT_THEN_MAC")
 endif()
 
-if(NOT WOLFSSL_PSK AND
-   NOT WOLFSSL_LEAN_PSK AND
-   NOT WOLFSSL_STUNNEL)
-    list(APPEND WOLFSSL_DEFINITIONS "-DNO_PSK")
+if(NOT CI_PSK AND
+   NOT CI_LEAN_PSK AND
+   NOT CI_STUNNEL)
+    list(APPEND CI_DEFINITIONS "-DNO_PSK")
 endif()
 
 # MD4
-set(WOLFSSL_MD4_HELP_STRING "Enable MD4 (default: disabled)")
-add_option("WOLFSSL_MD4" ${WOLFSSL_MD4_HELP_STRING} "no" "yes;no")
+set(CI_MD4_HELP_STRING "Enable MD4 (default: disabled)")
+add_option("CI_MD4" ${CI_MD4_HELP_STRING} "no" "yes;no")
 
-if(NOT WOLFSSL_MD4)
+if(NOT CI_MD4)
     # turn on MD4 if using stunnel
-    if(WOLFSSL_STUNNEL OR WOLFSSL_WPAS)
-        override_cache(WOLFSSL_MD4 "yes")
+    if(CI_STUNNEL OR CI_WPAS)
+        override_cache(CI_MD4 "yes")
     else()
-        list(APPEND WOLFSSL_DEFINITIONS "-DNO_MD4")
+        list(APPEND CI_DEFINITIONS "-DNO_MD4")
     endif()
 endif()
 
 #  Encrypted keys
-add_option("WOLFSSL_ENCKEYS"
+add_option("CI_ENCKEYS"
     "Enable PEM encrypted key support (default: disabled)"
     "no" "yes;no")
 
-if(NOT WOLFSSL_ENCKEYS)
-    if(WOLFSSL_OPENSSLEXTRA OR
-        WOLFSSL_WEBSERVER OR
-        WOLFSSL_WPAS)
+if(NOT CI_ENCKEYS)
+    if(CI_OPENSSLEXTRA OR
+        CI_WEBSERVER OR
+        CI_WPAS)
         # opensslextra, webserver, and WPAS  needs enckeys
-        override_cache(WOLFSSL_ENCKEYS "yes")
+        override_cache(CI_ENCKEYS "yes")
     endif()
 endif()
 
-if(WOLFSSL_ENCKEYS)
-    list(APPEND WOLFSSL_DEFINITIONS "-DWOLFSSL_ENCRYPTED_KEYS")
+if(CI_ENCKEYS)
+    list(APPEND CI_DEFINITIONS "-DCI_ENCRYPTED_KEYS")
 endif()
 
 # PKCS#12
-set(WOLFSSL_PKCS12_HELP_STRING "Enable pkcs12 (default: enabled)")
-add_option("WOLFSSL_PKCS12" ${WOLFSSL_PKCS12_HELP_STRING} "yes" "yes;no")
-if(NOT WOLFSSL_ASN)
-  override_cache(WOLFSSL_PKCS12 "no")
+set(CI_PKCS12_HELP_STRING "Enable pkcs12 (default: enabled)")
+add_option("CI_PKCS12" ${CI_PKCS12_HELP_STRING} "yes" "yes;no")
+if(NOT CI_ASN)
+  override_cache(CI_PKCS12 "no")
 endif()
 
-if(NOT WOLFSSL_PKCS12)
-  list(APPEND WOLFSSL_DEFINITIONS "-DNO_PKCS12")
+if(NOT CI_PKCS12)
+  list(APPEND CI_DEFINITIONS "-DNO_PKCS12")
 endif()
 
 
 # PWDBASED has to come after certservice since we want it on w/o explicit on
 # PWDBASED
-add_option("WOLFSSL_PWDBASED"
+add_option("CI_PWDBASED"
     "Enable PWDBASED (default: disabled)"
     "no" "yes;no")
 
-if(NOT WOLFSSL_PWDBASED)
-    if(WOLFSSL_OPENSSLEXTRA OR
-        WOLFSSL_OPENSSLALL OR
-        WOLFSSL_WEBSERVER OR
-        WOLFSSL_ENC_KEYS OR
-        WOLFSSL_PKCS12)
+if(NOT CI_PWDBASED)
+    if(CI_OPENSSLEXTRA OR
+        CI_OPENSSLALL OR
+        CI_WEBSERVER OR
+        CI_ENC_KEYS OR
+        CI_PKCS12)
         # opensslextra, opensslall, webserver, and enckeys needs pwdbased
-        override_cache(WOLFSSL_PWDBASED "yes")
+        override_cache(CI_PWDBASED "yes")
     else()
-        list(APPEND WOLFSSL_DEFINITIONS "-DNO_PWDBASED")
+        list(APPEND CI_DEFINITIONS "-DNO_PWDBASED")
     endif()
 endif()
 
@@ -1767,24 +1767,24 @@ endif()
 #       - wolfCrypt only
 
 # fastmath
-add_option("WOLFSSL_FAST_MATH"
+add_option("CI_FAST_MATH"
     "Enable fast math ops (default: disabled)"
     "no" "yes;no")
 
-if(WOLFSSL_FAST_MATH)
+if(CI_FAST_MATH)
     # turn off fastmath if leanpsk on or asn off (w/o DH and ECC)
-    if(WOLFSSL_LEAN_PSK OR NOT WOLFSSL_ASN)
-        if(NOT WOLFSSL_DH AND
-           NOT WOLFSSL_ECC AND
-           NOT WOLFSSL_RSA)
-            override_cache(WOLFSSL_FAST_MATH "no")
+    if(CI_LEAN_PSK OR NOT CI_ASN)
+        if(NOT CI_DH AND
+           NOT CI_ECC AND
+           NOT CI_RSA)
+            override_cache(CI_FAST_MATH "no")
         else()
-            list(APPEND WOLFSSL_DEFINITIONS "-DUSE_FAST_MATH")
-            set(WOLFSSL_SLOWMATH "no")
+            list(APPEND CI_DEFINITIONS "-DUSE_FAST_MATH")
+            set(CI_SLOWMATH "no")
         endif()
     else()
-        list(APPEND WOLFSSL_DEFINITIONS "-DUSE_FAST_MATH")
-        set(WOLFSSL_SLOWMATH "no")
+        list(APPEND CI_DEFINITIONS "-DUSE_FAST_MATH")
+        set(CI_SLOWMATH "no")
     endif()
 endif()
 
@@ -1792,51 +1792,51 @@ endif()
 
 # Set processor-specific build macros
 if("${CMAKE_SYSTEM_PROCESSOR}" MATCHES "x86_64|AMD64")
-    set(WOLFSSL_X86_64_BUILD ON)
-    add_option("WOLFSSL_X86_64_BUILD_ASM" "Build ASM files" "yes" "yes;no")
-    list(APPEND WOLFSSL_DEFINITIONS "-DWOLFSSL_X86_64_BUILD")
+    set(CI_X86_64_BUILD ON)
+    add_option("CI_X86_64_BUILD_ASM" "Build ASM files" "yes" "yes;no")
+    list(APPEND CI_DEFINITIONS "-DCI_X86_64_BUILD")
 elseif("${CMAKE_SYSTEM_PROCESSOR}" MATCHES "aarch64|arm64")
-    list(APPEND WOLFSSL_DEFINITIONS "-DWOLFSSL_AARCH64_BUILD")
+    list(APPEND CI_DEFINITIONS "-DCI_AARCH64_BUILD")
 endif()
 
 # SP math all
-add_option("WOLFSSL_SP_MATH_ALL"
+add_option("CI_SP_MATH_ALL"
     "Enable Single Precision math implementation for full algorithm suite (default: enabled)"
     "yes" "yes;no")
 
 # Enable examples, used to disable examples
-if(WOLFSSL_LINUX_KM)
+if(CI_LINUX_KM)
     set(EXAMPLES_DEFAULT "no")
 else()
     set(EXAMPLES_DEFAULT "yes")
 endif()
 
-add_option("WOLFSSL_EXAMPLES"
+add_option("CI_EXAMPLES"
     "Enable examples (default: enabled)"
     ${EXAMPLES_DEFAULT} "yes;no")
 
-if(NOT WOLFSSL_FILESYSTEM OR
-   NOT WOLFSSL_INLINE OR
-   WOLFSSL_CRYPT_ONLY)
-    override_cache(WOLFSSL_EXAMPLES "no")
+if(NOT CI_FILESYSTEM OR
+   NOT CI_INLINE OR
+   CI_CRYPT_ONLY)
+    override_cache(CI_EXAMPLES "no")
 endif()
 
 # Enable wolfCrypt test and benchmark
-if(WOLFSSL_LINUX_KM)
+if(CI_LINUX_KM)
     set(CRYPT_TESTS_DEFAULT "no")
 else()
     set(CRYPT_TESTS_DEFAULT "yes")
 endif()
 
-add_option("WOLFSSL_CRYPT_TESTS"
+add_option("CI_CRYPT_TESTS"
     "Enable Crypt Bench/Test (default: enabled)"
     ${CRYPT_TESTS_DEFAULT} "yes;no")
 
-add_option("WOLFSSL_CRYPT_TESTS_LIBS"
+add_option("CI_CRYPT_TESTS_LIBS"
     "Build static libraries from the wolfCrypt test and benchmark sources (default: disabled)"
     "no" "yes;no")
 
-add_option("WOLFSSL_CRYPT_TESTS_HELP"
+add_option("CI_CRYPT_TESTS_HELP"
     "Add help text to wolfCrypt test (default: disabled)"
     "no" "yes;no")
 
@@ -1853,43 +1853,43 @@ add_option("WOLFSSL_CRYPT_TESTS_HELP"
 #       - Asynchronous crypto
 
 # Asynchronous threading
-add_option("WOLFSSL_ASYNC_THREADS"
+add_option("CI_ASYNC_THREADS"
     "Enable Asynchronous Threading (default: enabled)"
     "yes" "yes;no")
 
-if(WOLFSSL_ASYNC_CRYPT AND WOLFSSL_ASYNC_THREADS)
+if(CI_ASYNC_CRYPT AND CI_ASYNC_THREADS)
     if(CMAKE_USE_PTHREADS_INIT)
-        override_cache(WOLFSSL_ASYNC_THREADS "yes")
+        override_cache(CI_ASYNC_THREADS "yes")
     else()
-        override_cache(WOLFSSL_ASYNC_THREADS "no")
+        override_cache(CI_ASYNC_THREADS "no")
     endif()
 else()
-    override_cache(WOLFSSL_ASYNC_THREADS "no")
+    override_cache(CI_ASYNC_THREADS "no")
 endif()
 
-if(WOLFSSL_ASYNC_THREADS)
-    list(APPEND WOLFSSL_LINK_LIBS Threads::Threads)
-    list(APPEND WOLFSSL_DEFINITIONS "-D_GNU_SOURCE")
+if(CI_ASYNC_THREADS)
+    list(APPEND CI_LINK_LIBS Threads::Threads)
+    list(APPEND CI_DEFINITIONS "-D_GNU_SOURCE")
 else()
-    list(APPEND WOLFSSL_DEFINITIONS "-DWC_NO_ASYNC_THREADING")
+    list(APPEND CI_DEFINITIONS "-DWC_NO_ASYNC_THREADING")
 endif()
 
 # TODO: - Session export
 
-add_option("WOLFSSL_CRYPTOCB"
+add_option("CI_CRYPTOCB"
     "Enable crypto callbacks (default: disabled)"
     "no" "yes;no")
 
-add_option("WOLFSSL_PKCALLBACKS"
+add_option("CI_PKCALLBACKS"
     "Enable public key callbacks (default: disabled)"
     "no" "yes;no")
 
-add_option("WOLFSSL_OLD_NAMES"
+add_option("CI_OLD_NAMES"
     "Keep backwards compat with old names (default: enabled)"
     "yes" "yes;no")
 
-if(NOT WOLFSSL_OLD_NAMES AND NOT WOLFSSL_OPENSSL_COEXIST)
-    list(APPEND WOLFSSL_DEFINITIONS
+if(NOT CI_OLD_NAMES AND NOT CI_OPENSSL_COEXIST)
+    list(APPEND CI_DEFINITIONS
         "-DNO_OLD_RNGNAME"
         "-DNO_OLD_WC_NAMES"
         "-DNO_OLD_SSL_NAMES"
@@ -1900,45 +1900,45 @@ endif()
 #       - Hash flags
 
 # Support for enabling setting default DH parameters
-add_option("WOLFSSL_DH_DEFAULT_PARAMS"
+add_option("CI_DH_DEFAULT_PARAMS"
     "Enables option for default dh parameters (default: disabled)"
     "no" "yes;no")
 
-if(WOLFSSL_DH_DEFAULT_PARAMS OR NOT WOLFSSL_QT)
-    override_cache(WOLFSSL_DH_DEFAULT_PARAMS "yes")
-    list(APPEND WOLFSSL_DEFINITIONS "-DHAVE_DH_DEFAULT_PARAMS")
+if(CI_DH_DEFAULT_PARAMS OR NOT CI_QT)
+    override_cache(CI_DH_DEFAULT_PARAMS "yes")
+    list(APPEND CI_DEFINITIONS "-DHAVE_DH_DEFAULT_PARAMS")
 endif()
 
-if(NOT WOLFSSL_DES3)
-    list(APPEND WOLFSSL_DEFINITIONS "-DNO_DES3")
+if(NOT CI_DES3)
+    list(APPEND CI_DEFINITIONS "-DNO_DES3")
 else()
     # turn off DES3 if leanpsk or leantls on
-    if(WOLFSSL_LEAN_PSK OR WOLFSSL_LEAN_TLS)
-        list(APPEND WOLFSSL_DEFINITIONS "-DNO_DES3")
-        override_cache(WOLFSSL_DES3 "no")
+    if(CI_LEAN_PSK OR CI_LEAN_TLS)
+        list(APPEND CI_DEFINITIONS "-DNO_DES3")
+        override_cache(CI_DES3 "no")
     endif()
 endif()
 
-add_option("WOLFSSL_USER_SETTINGS"
+add_option("CI_USER_SETTINGS"
     "Use your own user_settings.h and do not add Makefile CFLAGS (default: disabled)"
     "no" "yes;no")
 
-add_option("WOLFSSL_USER_SETTINGS_ASM"
+add_option("CI_USER_SETTINGS_ASM"
     "Enable use of user_settings_asm.h in assembly files (default: disabled)"
     "no" "yes;no")
 
-add_option("WOLFSSL_OPTFLAGS"
+add_option("CI_OPTFLAGS"
     "Enable default optimization CFLAGS for the compiler (default: enabled)"
     "yes" "yes;no")
 
-add_option("WOLFSSL_SYS_CA_CERTS"
+add_option("CI_SYS_CA_CERTS"
     "Enable ability to load CA certs from OS (default: enabled)"
     "yes" "yes;no")
 
-if(WOLFSSL_SYS_CA_CERTS)
-    if(NOT WOLFSSL_FILESYSTEM)
+if(CI_SYS_CA_CERTS)
+    if(NOT CI_FILESYSTEM)
         message("Can't enable system CA certs without a filesystem.")
-        override_cache(WOLFSSL_SYS_CA_CERTS "no")
+        override_cache(CI_SYS_CA_CERTS "no")
     elseif(APPLE)
         # Headers used for MacOS default system CA certs behavior. Only MacOS SDK will have this header
         check_include_file("Security/SecTrustSettings.h" HAVE_SECURITY_SECTRUSTSETTINGS_H)
@@ -1967,7 +1967,7 @@ if(WOLFSSL_SYS_CA_CERTS)
             if(NOT HAVE_SECURITY_SECTRUSTSETTINGS_H AND HAVE_SECURITY_SECCERTIFICATE_H
                                                     AND HAVE_SECURITY_SECTRUST_H
                                                     AND HAVE_SECURITY_SECPOLICY_H)
-                list(APPEND WOLFSSL_DEFINITIONS "-DWOLFSSL_APPLE_NATIVE_CERT_VALIDATION")
+                list(APPEND CI_DEFINITIONS "-DCI_APPLE_NATIVE_CERT_VALIDATION")
             endif()
 
         else()
@@ -1976,166 +1976,166 @@ if(WOLFSSL_SYS_CA_CERTS)
     endif()
 
 
-    if(WOLFSSL_SYS_CA_CERTS)
-        list(APPEND WOLFSSL_DEFINITIONS "-DWOLFSSL_SYS_CA_CERTS")
+    if(CI_SYS_CA_CERTS)
+        list(APPEND CI_DEFINITIONS "-DCI_SYS_CA_CERTS")
     endif()
 endif()
 
 # FLAGS operations
 
-if(WOLFSSL_AESCCM)
-    list(APPEND WOLFSSL_DEFINITIONS "-DHAVE_AESCCM")
+if(CI_AESCCM)
+    list(APPEND CI_DEFINITIONS "-DHAVE_AESCCM")
 endif()
 
-if(WOLFSSL_AESOFB)
-    list(APPEND WOLFSSL_DEFINITIONS "-DWOLFSSL_AES_OFB" "-DWOLFSSL_AES_DIRECT")
+if(CI_AESOFB)
+    list(APPEND CI_DEFINITIONS "-DCI_AES_OFB" "-DCI_AES_DIRECT")
 endif()
 
-if(WOLFSSL_TPM)
-    override_cache(WOLFSSL_KEYGEN   "yes")
-    override_cache(WOLFSSL_CERTGEN  "yes")
-    override_cache(WOLFSSL_CRYPTOCB "yes")
-    override_cache(WOLFSSL_CERTREQ  "yes")
-    override_cache(WOLFSSL_CERTEXT  "yes")
-    override_cache(WOLFSSL_PKCS7    "yes")
-    override_cache(WOLFSSL_AESCFB   "yes")
+if(CI_TPM)
+    override_cache(CI_KEYGEN   "yes")
+    override_cache(CI_CERTGEN  "yes")
+    override_cache(CI_CRYPTOCB "yes")
+    override_cache(CI_CERTREQ  "yes")
+    override_cache(CI_CERTEXT  "yes")
+    override_cache(CI_PKCS7    "yes")
+    override_cache(CI_AESCFB   "yes")
 endif()
 
-if(WOLFSSL_AESCFB)
-    list(APPEND WOLFSSL_DEFINITIONS "-DWOLFSSL_AES_CFB")
+if(CI_AESCFB)
+    list(APPEND CI_DEFINITIONS "-DCI_AES_CFB")
 endif()
 
 
-if(WOLFSSL_PKCS7)
-    list(APPEND WOLFSSL_DEFINITIONS "-DHAVE_PKCS7")
-    override_cache(WOLFSSL_AESKEYWRAP "yes")
+if(CI_PKCS7)
+    list(APPEND CI_DEFINITIONS "-DHAVE_PKCS7")
+    override_cache(CI_AESKEYWRAP "yes")
     # Enable prereqs if not already enabled
-    if(WOLFSSL_ECC)
-        override_cache(WOLFSSL_X963KDF "yes")
+    if(CI_ECC)
+        override_cache(CI_X963KDF "yes")
     endif()
 endif()
 
-if(WOLFSSL_X963KDF)
-    list(APPEND WOLFSSL_DEFINITIONS "-DHAVE_X963_KDF")
+if(CI_X963KDF)
+    list(APPEND CI_DEFINITIONS "-DHAVE_X963_KDF")
 endif()
 
-if(WOLFSSL_AESKEYWRAP)
-    list(APPEND WOLFSSL_DEFINITIONS
+if(CI_AESKEYWRAP)
+    list(APPEND CI_DEFINITIONS
         "-DHAVE_AES_KEYWRAP"
-        "-DWOLFSSL_AES_DIRECT"
+        "-DCI_AES_DIRECT"
         )
 endif()
 
 # Hybrid Public Key Encryption (RFC9180)
-add_option("WOLFSSL_HPKE"
-        "Enable wolfSSL hybrid public key encryption (default: disabled)"
+add_option("CI_HPKE"
+        "Enable cI hybrid public key encryption (default: disabled)"
         "no" "yes;no")
 
 # Encrypted Client Hello (ECH)
-add_option("WOLFSSL_ECH"
-        "Enable wolfSSL encrypted client hello (default: disabled)"
+add_option("CI_ECH"
+        "Enable cI encrypted client hello (default: disabled)"
         "no" "yes;no")
 
 # Keying Material Exporter / TLS Exporter
-add_option("WOLFSSL_KEYING_MATERIAL"
-        "Enable wolfSSL keying material export (default: disabled)"
+add_option("CI_KEYING_MATERIAL"
+        "Enable cI keying material export (default: disabled)"
         "no" "yes;no")
 
-if(WOLFSSL_HPKE)
-    if(NOT WOLFSSL_ECC)
-        message(FATAL_ERROR "HPKE supported only with ECC (WOLFSSL_ECC)")
+if(CI_HPKE)
+    if(NOT CI_ECC)
+        message(FATAL_ERROR "HPKE supported only with ECC (CI_ECC)")
     endif()
-    list(APPEND WOLFSSL_DEFINITIONS "-DHAVE_HPKE")
-    override_cache(WOLFSSL_HKDF "yes")
+    list(APPEND CI_DEFINITIONS "-DHAVE_HPKE")
+    override_cache(CI_HKDF "yes")
 endif()
 
-if(WOLFSSL_ECH)
-    if(NOT WOLFSSL_HPKE)
-        message(FATAL_ERROR "ECH supported only with HPKE (WOLFSSL_HPKE)")
+if(CI_ECH)
+    if(NOT CI_HPKE)
+        message(FATAL_ERROR "ECH supported only with HPKE (CI_HPKE)")
     endif()
-    if(NOT WOLFSSL_SNI)
-        message(FATAL_ERROR "ECH supported only with SNI (WOLFSSL_SNI)")
+    if(NOT CI_SNI)
+        message(FATAL_ERROR "ECH supported only with SNI (CI_SNI)")
     endif()
-    list(APPEND WOLFSSL_DEFINITIONS "-DHAVE_ECH")
+    list(APPEND CI_DEFINITIONS "-DHAVE_ECH")
 endif()
 
-if(WOLFSSL_KEYING_MATERIAL)
-    list(APPEND WOLFSSL_DEFINITIONS "-DHAVE_KEYING_MATERIAL")
+if(CI_KEYING_MATERIAL)
+    list(APPEND CI_DEFINITIONS "-DHAVE_KEYING_MATERIAL")
 endif()
 
-if(WOLFSSL_KEYGEN)
-    list(APPEND WOLFSSL_DEFINITIONS "-DWOLFSSL_KEY_GEN")
+if(CI_KEYGEN)
+    list(APPEND CI_DEFINITIONS "-DCI_KEY_GEN")
 endif()
-if(WOLFSSL_CERTGEN)
-    list(APPEND WOLFSSL_DEFINITIONS "-DWOLFSSL_CERT_GEN")
+if(CI_CERTGEN)
+    list(APPEND CI_DEFINITIONS "-DCI_CERT_GEN")
 endif()
-if(WOLFSSL_CERTREQ)
-    list(APPEND WOLFSSL_DEFINITIONS "-DWOLFSSL_CERT_REQ")
+if(CI_CERTREQ)
+    list(APPEND CI_DEFINITIONS "-DCI_CERT_REQ")
 endif()
-if(WOLFSSL_CERTEXT)
-    list(APPEND WOLFSSL_DEFINITIONS "-DWOLFSSL_CERT_EXT")
+if(CI_CERTEXT)
+    list(APPEND CI_DEFINITIONS "-DCI_CERT_EXT")
 endif()
-if(WOLFSSL_CERTGENCACHE)
-    list(APPEND WOLFSSL_DEFINITIONS "-DWOLFSSL_CERT_GEN_CACHE")
+if(CI_CERTGENCACHE)
+    list(APPEND CI_DEFINITIONS "-DCI_CERT_GEN_CACHE")
 endif()
 
-if(WOLFSSL_CRYPTOCB)
-    list(APPEND WOLFSSL_DEFINITIONS "-DWOLF_CRYPTO_CB")
+if(CI_CRYPTOCB)
+    list(APPEND CI_DEFINITIONS "-DWOLF_CRYPTO_CB")
 endif()
 
 # Public Key Callbacks
-if(WOLFSSL_PKCALLBACKS)
-    list(APPEND WOLFSSL_DEFINITIONS "-DHAVE_PK_CALLBACKS")
+if(CI_PKCALLBACKS)
+    list(APPEND CI_DEFINITIONS "-DHAVE_PK_CALLBACKS")
 endif()
 
-if(WOLFSSL_OCSPSTAPLING)
-    list(APPEND WOLFSSL_DEFINITIONS "-DHAVE_CERTIFICATE_STATUS_REQUEST" "-DHAVE_TLS_EXTENSIONS")
-    override_cache(WOLFSSL_OCSP "yes")
+if(CI_OCSPSTAPLING)
+    list(APPEND CI_DEFINITIONS "-DHAVE_CERTIFICATE_STATUS_REQUEST" "-DHAVE_TLS_EXTENSIONS")
+    override_cache(CI_OCSP "yes")
 endif()
 
-if(WOLFSSL_OCSPSTAPLING_V2)
-    list(APPEND WOLFSSL_DEFINITIONS "-DHAVE_CERTIFICATE_STATUS_REQUEST_V2" "-DHAVE_TLS_EXTENSIONS")
-    override_cache(WOLFSSL_OCSP "yes")
+if(CI_OCSPSTAPLING_V2)
+    list(APPEND CI_DEFINITIONS "-DHAVE_CERTIFICATE_STATUS_REQUEST_V2" "-DHAVE_TLS_EXTENSIONS")
+    override_cache(CI_OCSP "yes")
 endif()
 
 # must be below OCSP stapling options to allow override
-if (WOLFSSL_OCSP)
-   list(APPEND WOLFSSL_DEFINITIONS "-DHAVE_OCSP")
+if (CI_OCSP)
+   list(APPEND CI_DEFINITIONS "-DHAVE_OCSP")
 endif()
 
-if (WOLFSSL_CRL STREQUAL "yes")
-    list(APPEND WOLFSSL_DEFINITIONS "-DHAVE_CRL")
-elseif(WOLFSSL_CRL STREQUAL "io")
-    list(APPEND WOLFSSL_DEFINITIONS "-DHAVE_CRL" "-DHAVE_CRL_IO")
+if (CI_CRL STREQUAL "yes")
+    list(APPEND CI_DEFINITIONS "-DHAVE_CRL")
+elseif(CI_CRL STREQUAL "io")
+    list(APPEND CI_DEFINITIONS "-DHAVE_CRL" "-DHAVE_CRL_IO")
 endif()
 
-if (WOLFSSL_SNI)
-   list(APPEND WOLFSSL_DEFINITIONS "-DHAVE_TLS_EXTENSIONS" "-DHAVE_SNI")
+if (CI_SNI)
+   list(APPEND CI_DEFINITIONS "-DHAVE_TLS_EXTENSIONS" "-DHAVE_SNI")
 endif()
 
-if (WOLFSSL_TLSX)
-  list(APPEND WOLFSSL_DEFINITIONS
+if (CI_TLSX)
+  list(APPEND CI_DEFINITIONS
     "-DHAVE_TLS_EXTENSIONS"
     "-DHAVE_SNI"
     "-DHAVE_MAX_FRAGMENT"
     "-DHAVE_TRUNCATED_HMAC"
     "-DHAVE_ALPN"
     "-DHAVE_TRUSTED_CA")
-    if (WOLFSSL_ECC OR WOLFSSL_CURVE25519 OR WOLFSSL_CURVE448 OR WOLFSSL_TLS13)
-       list(APPEND WOLFSSL_DEFINITIONS  "-DHAVE_SUPPORTED_CURVES")
+    if (CI_ECC OR CI_CURVE25519 OR CI_CURVE448 OR CI_TLS13)
+       list(APPEND CI_DEFINITIONS  "-DHAVE_SUPPORTED_CURVES")
     endif()
 endif()
 
 
-add_option("WOLFSSL_CAAM"
+add_option("CI_CAAM"
     "Enable use of CAAM with NXP (default: disabled)"
     "no" "yes;no")
-if (WOLFSSL_CAAM)
-   list(APPEND WOLFSSL_DEFINITIONS  "-DWOLFSSL_CAAM")
+if (CI_CAAM)
+   list(APPEND CI_DEFINITIONS  "-DCI_CAAM")
 endif()
 
-if (WOLFSSL_ARIA)
-   list(APPEND WOLFSSL_DEFINITIONS  "-DHAVE_ARIA")
+if (CI_ARIA)
+   list(APPEND CI_DEFINITIONS  "-DHAVE_ARIA")
 endif()
 
 # Generates the BUILD_* flags. These control what source files are included in
@@ -2146,14 +2146,14 @@ generate_build_flags()
 #       - Check for build-type conflicts section
 
 # USER SETTINGS
-if(WOLFSSL_USER_SETTINGS)
-    # Replace all options and just use WOLFSSL_USER_SETTINGS
-    set(WOLFSSL_DEFINITIONS "-DWOLFSSL_USER_SETTINGS")
+if(CI_USER_SETTINGS)
+    # Replace all options and just use CI_USER_SETTINGS
+    set(CI_DEFINITIONS "-DCI_USER_SETTINGS")
 endif()
 
-if(WOLFSSL_USER_SETTINGS_ASM)
-    if(WOLFSSL_USER_SETTINGS)
-        list(APPEND WOLFSSL_DEFINITIONS "-DWOLFSSL_USER_SETTINGS_ASM")
+if(CI_USER_SETTINGS_ASM)
+    if(CI_USER_SETTINGS)
+        list(APPEND CI_DEFINITIONS "-DCI_USER_SETTINGS_ASM")
         # Create user_settings_asm.h for use in assembly files (e.g. .S files).
         if(WIN32)
             execute_process(COMMAND
@@ -2172,15 +2172,15 @@ if(WOLFSSL_USER_SETTINGS_ASM)
         endif()
     else()
         message(FATAL_ERROR
-        "Must have WOLFSSL_USER_SETTINGS to enable WOLFSSL_USER_SETTINGS_ASM.")
+        "Must have CI_USER_SETTINGS to enable CI_USER_SETTINGS_ASM.")
     endif()
 endif()
 
-add_option("WOLFSSL_CONFIG_H"
+add_option("CI_CONFIG_H"
     "Enable generation of config.h and define HAVE_CONFIG_H (default: enabled)"
     "yes" "yes;no")
 
-if(WOLFSSL_CONFIG_H)
+if(CI_CONFIG_H)
     add_definitions("-DHAVE_CONFIG_H")
     configure_file("${CMAKE_CURRENT_SOURCE_DIR}/cmake/config.in"
                    "${CMAKE_CURRENT_BINARY_DIR}/config.h" )
@@ -2190,10 +2190,10 @@ if(WOLFSSL_CONFIG_H)
                    "${CMAKE_CURRENT_BINARY_DIR}/wolfcrypt/test/test_paths.h" )
 endif()
 
-# If config.h or wolfssl/options.h exists, delete it to avoid
-# a mixup with build/wolfssl/options.h.
-if (EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/wolfssl/options.h")
-    file(REMOVE "${CMAKE_CURRENT_SOURCE_DIR}/wolfssl/options.h")
+# If config.h or ci/options.h exists, delete it to avoid
+# a mixup with build/ci/options.h.
+if (EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/ci/options.h")
+    file(REMOVE "${CMAKE_CURRENT_SOURCE_DIR}/ci/options.h")
 endif()
 
 if (EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/config.h")
@@ -2201,30 +2201,30 @@ if (EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/config.h")
 endif()
 
 # Suppress some warnings about separate compilation, inlining
-add_definitions("-DWOLFSSL_IGNORE_FILE_WARN")
+add_definitions("-DCI_IGNORE_FILE_WARN")
 # Generate user options header
 message(STATUS "Generating user options header...")
 if (${CMAKE_DISABLE_SOURCE_CHANGES})
-    set(WOLFSSL_BUILD_OUT_OF_TREE_DEFAULT "${CMAKE_DISABLE_SOURCE_CHANGES}")
+    set(CI_BUILD_OUT_OF_TREE_DEFAULT "${CMAKE_DISABLE_SOURCE_CHANGES}")
 else()
-    set(WOLFSSL_BUILD_OUT_OF_TREE_DEFAULT "yes")
+    set(CI_BUILD_OUT_OF_TREE_DEFAULT "yes")
 endif()
-add_option("WOLFSSL_BUILD_OUT_OF_TREE"
-    "Don't generate files in the source tree (default: ${WOLFSSL_BUILD_OUT_OF_TREE_DEFAULT})"
-    "${WOLFSSL_BUILD_OUT_OF_TREE_DEFAULT}" "yes;no")
-if (${WOLFSSL_BUILD_OUT_OF_TREE})
-   set(WOLFSSL_OUTPUT_BASE ${CMAKE_CURRENT_BINARY_DIR})
+add_option("CI_BUILD_OUT_OF_TREE"
+    "Don't generate files in the source tree (default: ${CI_BUILD_OUT_OF_TREE_DEFAULT})"
+    "${CI_BUILD_OUT_OF_TREE_DEFAULT}" "yes;no")
+if (${CI_BUILD_OUT_OF_TREE})
+   set(CI_OUTPUT_BASE ${CMAKE_CURRENT_BINARY_DIR})
 else()
-   set(WOLFSSL_OUTPUT_BASE ${CMAKE_CURRENT_SOURCE_DIR})
+   set(CI_OUTPUT_BASE ${CMAKE_CURRENT_SOURCE_DIR})
 endif()
-set(OPTION_FILE "${WOLFSSL_OUTPUT_BASE}/wolfssl/options.h")
+set(OPTION_FILE "${CI_OUTPUT_BASE}/ci/options.h")
 
 # sccache
 add_option("ENABLE_SCCACHE"
         "Enable sccache (default: disabled)"
         "no" "yes;no")
 
-if (ENABLE_SCCACHE AND (NOT WOLFSSL_SCCACHE_ALREADY_SET_FLAG))
+if (ENABLE_SCCACHE AND (NOT CI_SCCACHE_ALREADY_SET_FLAG))
     find_program(SCCACHE sccache REQUIRED)
     if(SCCACHE)
         message(STATUS "Enable sccache")
@@ -2252,7 +2252,7 @@ if (ENABLE_SCCACHE AND (NOT WOLFSSL_SCCACHE_ALREADY_SET_FLAG))
                 string(REPLACE "/Zi" "/Z7" CMAKE_C_FLAGS_RELWITHDEBINFO "${CMAKE_C_FLAGS_RELWITHDEBINFO}")
             endif()
         endif()
-        set(WOLFSSL_SCCACHE_ALREADY_SET_FLAG ON)
+        set(CI_SCCACHE_ALREADY_SET_FLAG ON)
     endif()
 endif()
 
@@ -2269,55 +2269,55 @@ option(BUILD_SHARED_LIBS "Build shared libraries (.dll/.so) instead of static on
 
 set(LIB_SOURCES "")
 # Generates a list of sources to include in the library.
-# Corresponds to the instances of "src_libwolfssl_la_SOURCES += ..."
+# Corresponds to the instances of "src_libci_la_SOURCES += ..."
 # in the *.am files.
 generate_lib_src_list("${LIB_SOURCES}")
 if(BUILD_SHARED_LIBS)
     message(STATUS "BUILD_SHARED_LIBS enabled: ${LIB_SOURCES}")
-    add_library(wolfssl SHARED ${LIB_SOURCES})
+    add_library(ci SHARED ${LIB_SOURCES})
 else()
     message(STATUS "Static Libs: ${LIB_SOURCES}")
-    add_library(wolfssl STATIC ${LIB_SOURCES})
+    add_library(ci STATIC ${LIB_SOURCES})
 endif()
 
-add_library(wolfssl::wolfssl ALIAS wolfssl)
+add_library(ci::ci ALIAS ci)
 
 if (NOT "$ENV{ARIA_DIR}" STREQUAL "")
     message(STATUS "Found Environment variable ARIA_DIR=$ENV{ARIA_DIR}")
-    if(WOLFSSL_ARIA)
-        message(STATUS "wolfSSL WOLFSSL_ARIA is enabled")
+    if(CI_ARIA)
+        message(STATUS "cI CI_ARIA is enabled")
     else()
-        message(STATUS "wolfSSL WOLFSSL_ARIA is not enabled. To enable, specify a user_settings.h file or run: cmake .. -DWOLFSSL_ARIA=yes")
+        message(STATUS "cI CI_ARIA is not enabled. To enable, specify a user_settings.h file or run: cmake .. -DCI_ARIA=yes")
         message(STATUS "Clear the ARIA_DIR environment variable to otherwise suppress this message when not using ARIA ciphers.")
     endif()
 endif()
 
 # ARIA Check
-if(WOLFSSL_ARIA)
-    message(STATUS "WOLFSSL_ARIA is enabled")
+if(CI_ARIA)
+    message(STATUS "CI_ARIA is enabled")
 
     find_package(ARIA)
 
     if(ARIA_FOUND)
         message(STATUS "ARIA find_package() success.")
     else()
-        message(FATAL_ERROR "WOLFSSL_ARIA is enabled, but find_package() did not find ARIA MagicCrypto.\n"
+        message(FATAL_ERROR "CI_ARIA is enabled, but find_package() did not find ARIA MagicCrypto.\n"
                             "Check ARIA_DIR environment variable and/or copy MagicCrypto directory locally.")
     endif()
 
-    list(APPEND WOLFSSL_LINK_LIBS "${ARIA_LIB_FILE}")
+    list(APPEND CI_LINK_LIBS "${ARIA_LIB_FILE}")
 
     # The cmake target_include_directories() will complain about local directories,
-    # so we'll handle MagicCrypto differently when found in wolfssl.
+    # so we'll handle MagicCrypto differently when found in ci.
     # see below to use include_directories() instead.
     if(ARIA_IS_LOCAL)
-        # there's also a wolfssl port API to include, plus local ARIA include
-        include_directories("wolfssl/wolfcrypt/port/aria" "MagicCrypto/include")
+        # there's also a ci port API to include, plus local ARIA include
+        include_directories("ci/wolfcrypt/port/aria" "MagicCrypto/include")
     else()
         # see below for target_include_directories() instead
-        include_directories("wolfssl/wolfcrypt/port/aria")
-        message(STATUS "ARIA_IS_LOCAL is false, appending ${ARIA_INCLUDE_DIR} to WOLFSSL_INCLUDE_DIRS")
-        list(APPEND WOLFSSL_INCLUDE_DIRS "${ARIA_INCLUDE_DIR}")
+        include_directories("ci/wolfcrypt/port/aria")
+        message(STATUS "ARIA_IS_LOCAL is false, appending ${ARIA_INCLUDE_DIR} to CI_INCLUDE_DIRS")
+        list(APPEND CI_INCLUDE_DIRS "${ARIA_INCLUDE_DIR}")
     endif()
 
     add_library(MagicCrypto_lib
@@ -2326,17 +2326,17 @@ if(WOLFSSL_ARIA)
     )
 
     set_target_properties(MagicCrypto_lib PROPERTIES OUTPUT_NAME "MagicCrypto")
-    target_link_libraries(MagicCrypto_lib wolfssl)
+    target_link_libraries(MagicCrypto_lib ci)
     target_compile_options(MagicCrypto_lib PRIVATE "-DHAVE_ARIA")
 
     # ARIA was enabled and we successfully found it.
     set(HAVE_ARIA 1)
-    list(APPEND WOLFSSL_DEFINITIONS "-DHAVE_ARIA")
+    list(APPEND CI_DEFINITIONS "-DHAVE_ARIA")
 
-    message(STATUS "ARIA Check: WOLFSSL_LINK_LIBS    = ${WOLFSSL_LINK_LIBS}")
+    message(STATUS "ARIA Check: CI_LINK_LIBS    = ${CI_LINK_LIBS}")
 endif()
 
-foreach(DEF IN LISTS WOLFSSL_DEFINITIONS)
+foreach(DEF IN LISTS CI_DEFINITIONS)
     string(REGEX MATCH "^(-D)?([^=]+)(=(.*))?$" DEF_MATCH ${DEF})
     if (DEFINED CMAKE_MATCH_4)
         set(${CMAKE_MATCH_2} ${CMAKE_MATCH_4})
@@ -2350,56 +2350,56 @@ endforeach()
 # If new build options are added please update the cmake/options.h.in
 configure_file(${CMAKE_CURRENT_SOURCE_DIR}/cmake/options.h.in ${OPTION_FILE})
 
-set_target_properties(wolfssl
+set_target_properties(ci
     PROPERTIES
-        SOVERSION ${WOLFSSL_LIBRARY_VERSION_FIRST}
+        SOVERSION ${CI_LIBRARY_VERSION_FIRST}
         VERSION ${LIBTOOL_FULL_VERSION}
 )
 
-target_compile_definitions(wolfssl PRIVATE "BUILDING_WOLFSSL")
+target_compile_definitions(ci PRIVATE "BUILDING_CI")
 if(${BUILD_SHARED_LIBS})
-    target_compile_definitions(wolfssl PUBLIC "WOLFSSL_DLL")
+    target_compile_definitions(ci PUBLIC "CI_DLL")
 endif()
-target_compile_definitions(wolfssl PUBLIC ${WOLFSSL_DEFINITIONS})
+target_compile_definitions(ci PUBLIC ${CI_DEFINITIONS})
 
 ####################################################
 # Include Directories
 ####################################################
 
-if("${WOLFSSL_INCLUDE_DIRS}" STREQUAL "")
-    message(STATUS "WOLFSSL_INCLUDE_DIRS is blank. No additional directories will be added.")
+if("${CI_INCLUDE_DIRS}" STREQUAL "")
+    message(STATUS "CI_INCLUDE_DIRS is blank. No additional directories will be added.")
 else()
-    message(STATUS "WOLFSSL_INCLUDE_DIRS = ${WOLFSSL_INCLUDE_DIRS}")
+    message(STATUS "CI_INCLUDE_DIRS = ${CI_INCLUDE_DIRS}")
 endif()
 
-target_include_directories(wolfssl
+target_include_directories(ci
     PUBLIC
         $<INSTALL_INTERFACE:include>
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
         $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>
-        ${WOLFSSL_INCLUDE_DIRS}
+        ${CI_INCLUDE_DIRS}
 )
 
 ####################################################
 # Link Libraries
 ####################################################
 
-target_link_libraries(wolfssl PUBLIC ${WOLFSSL_LINK_LIBS})
+target_link_libraries(ci PUBLIC ${CI_LINK_LIBS})
 
 if(WIN32)
     # For Windows link ws2_32
-    target_link_libraries(wolfssl PUBLIC
+    target_link_libraries(ci PUBLIC
         $<$<PLATFORM_ID:Windows>:ws2_32 crypt32>)
 elseif(APPLE)
-    if(WOLFSSL_SYS_CA_CERTS)
-        target_link_libraries(wolfssl PUBLIC
+    if(CI_SYS_CA_CERTS)
+        target_link_libraries(ci PUBLIC
             ${CORE_FOUNDATION_FRAMEWORK}
             ${SECURITY_FRAMEWORK})
     endif()
 else()
-    if(WOLFSSL_DH AND NOT WOLFSSL_DH_CONST)
+    if(CI_DH AND NOT CI_DH_CONST)
         # DH requires math (m) library
-        target_link_libraries(wolfssl
+        target_link_libraries(ci
             PUBLIC
                 m)
     endif()
@@ -2410,53 +2410,53 @@ endif()
 ####################################################
 
 enable_testing()
-if(WOLFSSL_EXAMPLES)
+if(CI_EXAMPLES)
 
-    # Build wolfSSL client example
+    # Build cI client example
     add_executable(client
         ${CMAKE_CURRENT_SOURCE_DIR}/examples/client/client.c)
-    target_link_libraries(client wolfssl)
+    target_link_libraries(client ci)
     set_property(TARGET client
                  PROPERTY RUNTIME_OUTPUT_DIRECTORY
-                 ${WOLFSSL_OUTPUT_BASE}/examples/client)
+                 ${CI_OUTPUT_BASE}/examples/client)
 
-    # Build wolfSSL server example
+    # Build cI server example
     add_executable(server
         ${CMAKE_CURRENT_SOURCE_DIR}/examples/server/server.c)
-    target_link_libraries(server wolfssl)
+    target_link_libraries(server ci)
     set_property(TARGET server
                  PROPERTY RUNTIME_OUTPUT_DIRECTORY
-                 ${WOLFSSL_OUTPUT_BASE}/examples/server)
+                 ${CI_OUTPUT_BASE}/examples/server)
 
     # Build echo client example
     add_executable(echoclient
         ${CMAKE_CURRENT_SOURCE_DIR}/examples/echoclient/echoclient.c)
     target_include_directories(echoclient PRIVATE
         ${CMAKE_CURRENT_BINARY_DIR})
-    target_link_libraries(echoclient wolfssl)
+    target_link_libraries(echoclient ci)
     set_property(TARGET echoclient
                  PROPERTY RUNTIME_OUTPUT_DIRECTORY
-                 ${WOLFSSL_OUTPUT_BASE}/examples/echoclient)
+                 ${CI_OUTPUT_BASE}/examples/echoclient)
 
     # Build echo server example
     add_executable(echoserver
         ${CMAKE_CURRENT_SOURCE_DIR}/examples/echoserver/echoserver.c)
     target_include_directories(echoserver PRIVATE
         ${CMAKE_CURRENT_BINARY_DIR})
-    target_link_libraries(echoserver wolfssl)
+    target_link_libraries(echoserver ci)
     set_property(TARGET echoserver
                  PROPERTY RUNTIME_OUTPUT_DIRECTORY
-                 ${WOLFSSL_OUTPUT_BASE}/examples/echoserver)
+                 ${CI_OUTPUT_BASE}/examples/echoserver)
 
-    if(NOT WIN32 AND NOT WOLFSSL_SINGLE_THREADED)
+    if(NOT WIN32 AND NOT CI_SINGLE_THREADED)
         # Build TLS benchmark example
         add_executable(tls_bench
             ${CMAKE_CURRENT_SOURCE_DIR}/examples/benchmark/tls_bench.c)
-        target_link_libraries(tls_bench wolfssl)
+        target_link_libraries(tls_bench ci)
         target_link_libraries(tls_bench Threads::Threads)
         set_property(TARGET tls_bench
                  PROPERTY RUNTIME_OUTPUT_DIRECTORY
-                 ${WOLFSSL_OUTPUT_BASE}/examples/benchmark)
+                 ${CI_OUTPUT_BASE}/examples/benchmark)
     endif()
 
     # Build unit tests
@@ -2473,11 +2473,11 @@ if(WOLFSSL_EXAMPLES)
     target_include_directories(unit_test PRIVATE
         ${CMAKE_CURRENT_BINARY_DIR})
     target_compile_options(unit_test PUBLIC "-DNO_MAIN_DRIVER")
-    target_link_libraries(unit_test wolfssl)
+    target_link_libraries(unit_test ci)
     target_link_libraries(unit_test Threads::Threads)
     set_property(TARGET unit_test
                  PROPERTY RUNTIME_OUTPUT_DIRECTORY
-                 ${WOLFSSL_OUTPUT_BASE}/tests/)
+                 ${CI_OUTPUT_BASE}/tests/)
     set_property(TARGET unit_test
                  PROPERTY RUNTIME_OUTPUT_NAME
                  unit.test)
@@ -2486,8 +2486,8 @@ if(WOLFSSL_EXAMPLES)
              WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 endif()
 
-if(WOLFSSL_CRYPT_TESTS)
-    if(WOLFSSL_CRYPT_TESTS_LIBS)
+if(CI_CRYPT_TESTS)
+    if(CI_CRYPT_TESTS_LIBS)
         # Build wolfCrypt test as a library. This will compile test.c and make
         # its functions available as a CMake target that other CMake targets can
         # pull in, in addition to producing the library itself. Note that this
@@ -2496,9 +2496,9 @@ if(WOLFSSL_CRYPT_TESTS)
         add_library(wolfcrypttest_lib
             ${CMAKE_CURRENT_SOURCE_DIR}/wolfcrypt/test/test.c)
         set_target_properties(wolfcrypttest_lib PROPERTIES OUTPUT_NAME "wolfcrypttest")
-        target_link_libraries(wolfcrypttest_lib wolfssl)
+        target_link_libraries(wolfcrypttest_lib ci)
         target_compile_options(wolfcrypttest_lib PRIVATE "-DNO_MAIN_DRIVER")
-        if(WOLFSSL_CRYPT_TESTS_HELP)
+        if(CI_CRYPT_TESTS_HELP)
             target_compile_options(wolfcrypttest_lib PRIVATE "-DHAVE_WOLFCRYPT_TEST_OPTIONS")
         endif()
 
@@ -2506,21 +2506,21 @@ if(WOLFSSL_CRYPT_TESTS)
         add_library(wolfcryptbench_lib
             ${CMAKE_CURRENT_SOURCE_DIR}/wolfcrypt/benchmark/benchmark.c)
         set_target_properties(wolfcryptbench_lib PROPERTIES OUTPUT_NAME "wolfcryptbench")
-        target_link_libraries(wolfcryptbench_lib wolfssl)
+        target_link_libraries(wolfcryptbench_lib ci)
         target_compile_options(wolfcryptbench_lib PRIVATE "-DNO_MAIN_DRIVER")
     endif()
 
     # Build wolfCrypt test executable.
     add_executable(wolfcrypttest
         ${CMAKE_CURRENT_SOURCE_DIR}/wolfcrypt/test/test.c)
-    target_link_libraries(wolfcrypttest wolfssl)
+    target_link_libraries(wolfcrypttest ci)
     set_property(TARGET wolfcrypttest
                  PROPERTY RUNTIME_OUTPUT_DIRECTORY
-                 ${WOLFSSL_OUTPUT_BASE}/wolfcrypt/test)
+                 ${CI_OUTPUT_BASE}/wolfcrypt/test)
     set_property(TARGET wolfcrypttest
                  PROPERTY RUNTIME_OUTPUT_NAME
                  testwolfcrypt)
-    if(WOLFSSL_CRYPT_TESTS_HELP)
+    if(CI_CRYPT_TESTS_HELP)
         target_compile_options(wolfcrypttest PRIVATE "-DHAVE_WOLFCRYPT_TEST_OPTIONS")
     endif()
     add_test(NAME wolfcrypttest
@@ -2532,10 +2532,10 @@ if(WOLFSSL_CRYPT_TESTS)
         ${CMAKE_CURRENT_SOURCE_DIR}/wolfcrypt/benchmark/benchmark.c)
     target_include_directories(wolfcryptbench PRIVATE
         ${CMAKE_CURRENT_BINARY_DIR})
-    target_link_libraries(wolfcryptbench wolfssl)
+    target_link_libraries(wolfcryptbench ci)
     set_property(TARGET wolfcryptbench
                  PROPERTY RUNTIME_OUTPUT_DIRECTORY
-                 ${WOLFSSL_OUTPUT_BASE}/wolfcrypt/benchmark)
+                 ${CI_OUTPUT_BASE}/wolfcrypt/benchmark)
     set_property(TARGET wolfcryptbench
                  PROPERTY RUNTIME_OUTPUT_NAME
                  benchmark)
@@ -2549,18 +2549,18 @@ include(GNUInstallDirs)
 
 set(HEADER_EXCLUDE
   "internal.h"
-  "wolfssl/wolfcrypt/port/nrf51.h"
-  "wolfssl/wolfcrypt/port/arm"
-  "wolfssl/wolfcrypt/port/cypress"
-  "wolfssl/wolfcrypt/port/Espressif"
-  "wolfssl/wolfcrypt/port/iotsafe"
-  "wolfssl/wolfcrypt/port/nxp"
-  "wolfssl/wolfcrypt/port/pic"
-  "wolfssl/wolfcrypt/port/Renesas"
-  "wolfssl/wolfcrypt/port/silabs"
-  "wolfssl/wolfcrypt/port/st"
-  "wolfssl/wolfcrypt/port/ti"
-  "wolfssl/wolfcrypt/port/xilinx"
+  "ci/wolfcrypt/port/nrf51.h"
+  "ci/wolfcrypt/port/arm"
+  "ci/wolfcrypt/port/cypress"
+  "ci/wolfcrypt/port/Espressif"
+  "ci/wolfcrypt/port/iotsafe"
+  "ci/wolfcrypt/port/nxp"
+  "ci/wolfcrypt/port/pic"
+  "ci/wolfcrypt/port/Renesas"
+  "ci/wolfcrypt/port/silabs"
+  "ci/wolfcrypt/port/st"
+  "ci/wolfcrypt/port/ti"
+  "ci/wolfcrypt/port/xilinx"
   )
 
 # TODO: add support for the various ports
@@ -2574,49 +2574,49 @@ endif()
 
 if(NOT BUILD_CRYPTOAUTHLIB)
   list(APPEND HEADER_EXCLUDE
-    "wolfssl/wolfcrypt/port/atmel")
+    "ci/wolfcrypt/port/atmel")
 endif()
 
 if(NOT BUILD_AFALG)
   list(APPEND HEADER_EXCLUDE
-    "wolfssl/wolfcrypt/port/af_alg")
+    "ci/wolfcrypt/port/af_alg")
 endif()
 
 if(NOT BUILD_KCAPI)
   list(APPEND HEADER_EXCLUDE
-    "wolfssl/wolfcrypt/port/kcapi"
+    "ci/wolfcrypt/port/kcapi"
     )
 endif()
 
 if(NOT BUILD_DEVCRYPTO)
   list(APPEND HEADER_EXCLUDE
-    "wolfssl/wolfcrypt/port/devcrypto")
+    "ci/wolfcrypt/port/devcrypto")
 endif()
 
 if(NOT BUILD_ASYNCCRYPT)
   list(APPEND HEADER_EXCLUDE
-    "wolfssl/wolfcrypt/async.h")
+    "ci/wolfcrypt/async.h")
 endif()
 
 if(NOT BUILD_PKCS11)
     list(APPEND HEADER_EXCLUDE
-      "wolfssl/wolfcrypt/wc_pkcs11.h"
-      "wolfssl/wolfcrypt/pkcs11.h"
+      "ci/wolfcrypt/wc_pkcs11.h"
+      "ci/wolfcrypt/pkcs11.h"
       )
 endif()
 
 if(NOT BUILD_CAVIUM AND NOT BUILD_OCTEON_SYNC)
   list(APPEND HEADER_EXCLUDE
-    "wolfssl/wolfcrypt/port/cavium")
+    "ci/wolfcrypt/port/cavium")
 else()
   if(NOT BUILD_CAVIUM)
     list(APPEND HEADER_EXCLUDE
-      "wolfssl/wolfcrypt/port/cavium/cavium_nitrox.h")
+      "ci/wolfcrypt/port/cavium/cavium_nitrox.h")
   endif()
 
   if(NOT BUILD_OCTEON_SYNC)
     list(APPEND HEADER_EXCLUDE
-      "wolfssl/wolfcrypt/port/cavium/cavium_octeon_sync.h"
+      "ci/wolfcrypt/port/cavium/cavium_octeon_sync.h"
       )
   endif()
 endif()
@@ -2624,44 +2624,44 @@ endif()
 
 if(NOT BUILD_INTEL_QA AND NOT BUILD_INTEL_QA_SYNC)
   list(APPEND HEADER_EXCLUDE
-    "wolfssl/wolfcrypt/port/intel")
+    "ci/wolfcrypt/port/intel")
 else()
   if(NOT BUILD_INTEL_QA)
     list(APPEND HEADER_EXCLUDE
-      "wolfssl/wolfcrypt/port/intel/quickassist.h"
-      "wolfssl/wolfcrypt/port/intel/quickassist_mem.h"
+      "ci/wolfcrypt/port/intel/quickassist.h"
+      "ci/wolfcrypt/port/intel/quickassist_mem.h"
       )
   endif()
 
   if(NOT BUILD_INTEL_QA_SYNC)
     list(APPEND HEADER_EXCLUDE
-      "wolfssl/wolfcrypt/port/intel/quickassist_sync.h")
+      "ci/wolfcrypt/port/intel/quickassist_sync.h")
   endif()
 endif()
 
 if(NOT BUILD_SP)
   list(APPEND HEADER_EXCLUDE
-    "wolfssl/wolfcrypt/sp.h")
+    "ci/wolfcrypt/sp.h")
 endif()
 
 if(NOT BUILD_SP_INT)
   list(APPEND HEADER_EXCLUDE
-    "wolfssl/wolfcrypt/sp_int.h")
+    "ci/wolfcrypt/sp_int.h")
 endif()
 
 if(NOT BUILD_SELFTEST)
   list(APPEND HEADER_EXCLUDE
-    "wolfssl/wolfcrypt/selftest.h")
+    "ci/wolfcrypt/selftest.h")
 endif()
 
 if(NOT BUILD_FIPS OR BUILD_FIPS_V1)
   list(APPEND HEADER_EXCLUDE
-    "wolfssl/wolfcrypt/fips.h")
+    "ci/wolfcrypt/fips.h")
 endif()
 
 if(NOT BUILD_QNXCAAM OR BUILD_CAAM)
   list(APPEND HEADER_EXCLUDE
-    "wolfssl/wolfcrypt/port/caam"
+    "ci/wolfcrypt/port/caam"
     )
 endif()
 
@@ -2670,7 +2670,7 @@ list(JOIN HEADER_EXCLUDE "|" EXCLUDED_HEADERS_REGEX)
 string(PREPEND EXCLUDED_HEADERS_REGEX "(")
 string(APPEND  EXCLUDED_HEADERS_REGEX ")")
 
-if(WOLFSSL_INSTALL)
+if(CI_INSTALL)
 
     set(INSTALLED_EXAMPLES
         ${CMAKE_CURRENT_SOURCE_DIR}/examples/echoserver/echoserver.c
@@ -2685,19 +2685,19 @@ if(WOLFSSL_INSTALL)
 
 
     # Install the library
-    install(TARGETS wolfssl
-            EXPORT wolfssl-targets
+    install(TARGETS ci
+            EXPORT ci-targets
             LIBRARY DESTINATION lib
             ARCHIVE DESTINATION lib
             RUNTIME DESTINATION bin
             )
     # Install the headers
-    install(DIRECTORY ${WOLFSSL_OUTPUT_BASE}/wolfssl/
-            DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/wolfssl
+    install(DIRECTORY ${CI_OUTPUT_BASE}/ci/
+            DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/ci
             FILES_MATCHING PATTERN "*.h"
             REGEX ${EXCLUDED_HEADERS_REGEX} EXCLUDE)
-    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/wolfssl/
-            DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/wolfssl
+    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/ci/
+            DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/ci
             FILES_MATCHING PATTERN "*.h"
             REGEX ${EXCLUDED_HEADERS_REGEX} EXCLUDE)
 
@@ -2710,10 +2710,10 @@ if(WOLFSSL_INSTALL)
             ${CMAKE_CURRENT_SOURCE_DIR}/certs/taoCert.txt
             DESTINATION ${CMAKE_INSTALL_DOCDIR})
     # Install the export set
-    install(EXPORT wolfssl-targets
-            DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/wolfssl
-            FILE wolfssl-targets.cmake
-            NAMESPACE wolfssl::)
+    install(EXPORT ci-targets
+            DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/ci
+            FILE ci-targets.cmake
+            NAMESPACE ci::)
 
     # TODO: Distro build + rules for what to include in the distro.
     #       See various include.am files.
@@ -2724,47 +2724,47 @@ if(WOLFSSL_INSTALL)
     set(includedir "\${prefix}/include")
     set(VERSION ${PROJECT_VERSION})
 
-    # Setting libm in Libs.private of wolfssl.pc.
+    # Setting libm in Libs.private of ci.pc.
     # See "Link Libraries" in above about `m` insertion to LINK_LIBRARIES
-    get_target_property(_wolfssl_dep_libs wolfssl LINK_LIBRARIES)
-    list(FIND _wolfssl_dep_libs m _dep_libm)
+    get_target_property(_ci_dep_libs ci LINK_LIBRARIES)
+    list(FIND _ci_dep_libs m _dep_libm)
     if ("${_dep_libm}" GREATER -1)
       set(LIBM -lm)
     else()
       set(LIBM)
     endif()
 
-    configure_file(support/wolfssl.pc.in ${CMAKE_CURRENT_BINARY_DIR}/support/wolfssl.pc @ONLY)
-    install(FILES ${CMAKE_CURRENT_BINARY_DIR}/support/wolfssl.pc
+    configure_file(support/ci.pc.in ${CMAKE_CURRENT_BINARY_DIR}/support/ci.pc @ONLY)
+    install(FILES ${CMAKE_CURRENT_BINARY_DIR}/support/ci.pc
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
 
     include(CMakePackageConfigHelpers)
     configure_package_config_file(${CMAKE_CURRENT_SOURCE_DIR}/cmake/Config.cmake.in
-    "${CMAKE_CURRENT_BINARY_DIR}/wolfssl-config.cmake"
-    INSTALL_DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/wolfssl"
+    "${CMAKE_CURRENT_BINARY_DIR}/ci-config.cmake"
+    INSTALL_DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/ci"
     NO_SET_AND_CHECK_MACRO
     NO_CHECK_REQUIRED_COMPONENTS_MACRO
     )
 
-    export(EXPORT wolfssl-targets
-    FILE "${CMAKE_CURRENT_BINARY_DIR}/wolfssl-targets.cmake"
-    NAMESPACE wolfssl::
+    export(EXPORT ci-targets
+    FILE "${CMAKE_CURRENT_BINARY_DIR}/ci-targets.cmake"
+    NAMESPACE ci::
     )
 
     write_basic_package_version_file(
-    "${CMAKE_CURRENT_BINARY_DIR}/wolfssl-config-version.cmake"
-    VERSION "${wolfssl_VERSION_MAJOR}.${wolfssl_VERSION_MINOR}"
+    "${CMAKE_CURRENT_BINARY_DIR}/ci-config-version.cmake"
+    VERSION "${ci_VERSION_MAJOR}.${ci_VERSION_MINOR}"
     COMPATIBILITY AnyNewerVersion
     )
 
     install(FILES
-    ${CMAKE_CURRENT_BINARY_DIR}/wolfssl-config.cmake
-    ${CMAKE_CURRENT_BINARY_DIR}/wolfssl-config-version.cmake
-    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/wolfssl
+    ${CMAKE_CURRENT_BINARY_DIR}/ci-config.cmake
+    ${CMAKE_CURRENT_BINARY_DIR}/ci-config-version.cmake
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/ci
     )
 endif()
 
 add_fuzz_test(fuzz fuzz.cpp)
-target_link_libraries(fuzz PRIVATE wolfssl)
+target_link_libraries(fuzz PRIVATE ci)
 
 add_subdirectory(cifuzz-spark)

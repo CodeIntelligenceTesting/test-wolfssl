@@ -1,15 +1,15 @@
 /* ssl_crypto.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,10 +24,10 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#ifndef WOLFSSL_SSL_CRYPTO_INCLUDED
-    #ifndef WOLFSSL_IGNORE_FILE_WARN
+#ifndef CI_SSL_CRYPTO_INCLUDED
+    #ifndef CI_IGNORE_FILE_WARN
         #warning ssl_crypto.c does not need to be compiled separately from ssl.c
     #endif
 #else
@@ -42,13 +42,13 @@
  *
  * @param [in, out] md4  MD4 context object.
  */
-void wolfSSL_MD4_Init(WOLFSSL_MD4_CTX* md4)
+void cI_MD4_Init(CI_MD4_CTX* md4)
 {
-    /* Ensure WOLFSSL_MD4_CTX is big enough for wolfCrypt Md4. */
+    /* Ensure CI_MD4_CTX is big enough for wolfCrypt Md4. */
     typedef char ok[sizeof(md4->buffer) >= sizeof(Md4) ? 1 : -1];
     (void)sizeof(ok);
 
-    WOLFSSL_ENTER("MD4_Init");
+    CI_ENTER("MD4_Init");
 
     /* Initialize wolfCrypt MD4 object. */
     wc_InitMd4((Md4*)md4);
@@ -60,10 +60,10 @@ void wolfSSL_MD4_Init(WOLFSSL_MD4_CTX* md4)
  * @param [in]      data  Data to be hashed.
  * @param [in]      len   Length of data in bytes.
  */
-void wolfSSL_MD4_Update(WOLFSSL_MD4_CTX* md4, const void* data,
+void cI_MD4_Update(CI_MD4_CTX* md4, const void* data,
     unsigned long len)
 {
-    WOLFSSL_ENTER("MD4_Update");
+    CI_ENTER("MD4_Update");
 
     /* Update wolfCrypt MD4 object with data. */
     wc_Md4Update((Md4*)md4, (const byte*)data, (word32)len);
@@ -75,9 +75,9 @@ void wolfSSL_MD4_Update(WOLFSSL_MD4_CTX* md4, const void* data,
  *                          Must be able to hold MD4_DIGEST_SIZE bytes.
  * @param [in, out] md4     MD4 context object.
  */
-void wolfSSL_MD4_Final(unsigned char* digest, WOLFSSL_MD4_CTX* md4)
+void cI_MD4_Final(unsigned char* digest, CI_MD4_CTX* md4)
 {
-    WOLFSSL_ENTER("MD4_Final");
+    CI_ENTER("MD4_Final");
 
     /* Finalize wolfCrypt MD4 hash into digest. */
     wc_Md4Final((Md4*)md4, digest);
@@ -94,13 +94,13 @@ void wolfSSL_MD4_Final(unsigned char* digest, WOLFSSL_MD4_CTX* md4)
  * @return  1 on success.
  * @return  0 when md5 is NULL.
  */
-int wolfSSL_MD5_Init(WOLFSSL_MD5_CTX* md5)
+int cI_MD5_Init(CI_MD5_CTX* md5)
 {
-    /* Ensure WOLFSSL_MD5_CTX is big enough for wolfCrypt wc_Md5. */
-    typedef char md5_test[sizeof(WOLFSSL_MD5_CTX) >= sizeof(wc_Md5) ? 1 : -1];
+    /* Ensure CI_MD5_CTX is big enough for wolfCrypt wc_Md5. */
+    typedef char md5_test[sizeof(CI_MD5_CTX) >= sizeof(wc_Md5) ? 1 : -1];
     (void)sizeof(md5_test);
 
-    WOLFSSL_ENTER("MD5_Init");
+    CI_ENTER("MD5_Init");
 
     /* Initialize wolfCrypt MD5 object. */
     return wc_InitMd5((wc_Md5*)md5) == 0;
@@ -114,10 +114,10 @@ int wolfSSL_MD5_Init(WOLFSSL_MD5_CTX* md5)
  * @return  1 on success.
  * @return  0 when md5 is NULL.
  */
-int wolfSSL_MD5_Update(WOLFSSL_MD5_CTX* md5, const void* input,
+int cI_MD5_Update(CI_MD5_CTX* md5, const void* input,
     unsigned long sz)
 {
-    WOLFSSL_ENTER("MD5_Update");
+    CI_ENTER("MD5_Update");
 
     /* Update wolfCrypt MD5 object with data. */
     return wc_Md5Update((wc_Md5*)md5, (const byte*)input, (word32)sz) == 0;
@@ -131,11 +131,11 @@ int wolfSSL_MD5_Update(WOLFSSL_MD5_CTX* md5, const void* input,
  * @return  1 on success.
  * @return  0 when md5 or output is NULL.
  */
-int wolfSSL_MD5_Final(byte* output, WOLFSSL_MD5_CTX* md5)
+int cI_MD5_Final(byte* output, CI_MD5_CTX* md5)
 {
     int ret;
 
-    WOLFSSL_ENTER("MD5_Final");
+    CI_ENTER("MD5_Final");
 
     /* Finalize wolfCrypt MD5 hash into output. */
     ret = (wc_Md5Final((wc_Md5*)md5, output) == 0);
@@ -154,9 +154,9 @@ int wolfSSL_MD5_Final(byte* output, WOLFSSL_MD5_CTX* md5)
  * @return  1 on success.
  * @return  0 when md5 or data is NULL.
  */
-int wolfSSL_MD5_Transform(WOLFSSL_MD5_CTX* md5, const unsigned char* data)
+int cI_MD5_Transform(CI_MD5_CTX* md5, const unsigned char* data)
 {
-    WOLFSSL_ENTER("MD5_Transform");
+    CI_ENTER("MD5_Transform");
 
 #if defined(BIG_ENDIAN_ORDER)
     /* Byte reversal done outside transform. */
@@ -180,13 +180,13 @@ int wolfSSL_MD5_Transform(WOLFSSL_MD5_CTX* md5, const unsigned char* data)
  * @return  Buffer holding hash on success.
  * @return  NULL when hashing fails.
  */
-unsigned char* wolfSSL_MD5(const unsigned char* data, size_t len,
+unsigned char* cI_MD5(const unsigned char* data, size_t len,
     unsigned char* hash)
 {
     /* Buffer to use when hash is NULL. */
     static unsigned char dgst[WC_MD5_DIGEST_SIZE];
 
-    WOLFSSL_ENTER("wolfSSL_MD5");
+    CI_ENTER("cI_MD5");
 
     /* Ensure buffer available for digest result. */
     if (hash == NULL) {
@@ -194,7 +194,7 @@ unsigned char* wolfSSL_MD5(const unsigned char* data, size_t len,
     }
     /* One shot MD5 hash with wolfCrypt. */
     if (wc_Md5Hash(data, (word32)len, hash) != 0) {
-        WOLFSSL_MSG("wc_Md5Hash error");
+        CI_MSG("wc_Md5Hash error");
         hash = NULL;
     }
 
@@ -209,13 +209,13 @@ unsigned char* wolfSSL_MD5(const unsigned char* data, size_t len,
  * @return  1 on success.
  * @return  0 when sha is NULL.
  */
-int wolfSSL_SHA_Init(WOLFSSL_SHA_CTX* sha)
+int cI_SHA_Init(CI_SHA_CTX* sha)
 {
-    /* Ensure WOLFSSL_SHA_CTX is big enough for wolfCrypt wc_Sha. */
-    typedef char sha_test[sizeof(WOLFSSL_SHA_CTX) >= sizeof(wc_Sha) ? 1 : -1];
+    /* Ensure CI_SHA_CTX is big enough for wolfCrypt wc_Sha. */
+    typedef char sha_test[sizeof(CI_SHA_CTX) >= sizeof(wc_Sha) ? 1 : -1];
     (void)sizeof(sha_test);
 
-    WOLFSSL_ENTER("SHA_Init");
+    CI_ENTER("SHA_Init");
 
     /* Initialize wolfCrypt SHA object. */
     return wc_InitSha((wc_Sha*)sha) == 0;
@@ -229,10 +229,10 @@ int wolfSSL_SHA_Init(WOLFSSL_SHA_CTX* sha)
  * @return  1 on success.
  * @return  0 when md5 is NULL.
  */
-int wolfSSL_SHA_Update(WOLFSSL_SHA_CTX* sha, const void* input,
+int cI_SHA_Update(CI_SHA_CTX* sha, const void* input,
     unsigned long sz)
 {
-    WOLFSSL_ENTER("SHA_Update");
+    CI_ENTER("SHA_Update");
 
     /* Update wolfCrypt SHA object with data. */
     return wc_ShaUpdate((wc_Sha*)sha, (const byte*)input, (word32)sz) == 0;
@@ -246,11 +246,11 @@ int wolfSSL_SHA_Update(WOLFSSL_SHA_CTX* sha, const void* input,
  * @return  1 on success.
  * @return  0 when sha or output is NULL.
  */
-int wolfSSL_SHA_Final(byte* output, WOLFSSL_SHA_CTX* sha)
+int cI_SHA_Final(byte* output, CI_SHA_CTX* sha)
 {
     int ret;
 
-    WOLFSSL_ENTER("SHA_Final");
+    CI_ENTER("SHA_Final");
 
     /* Finalize wolfCrypt SHA hash into output. */
     ret = (wc_ShaFinal((wc_Sha*)sha, output) == 0);
@@ -271,9 +271,9 @@ int wolfSSL_SHA_Final(byte* output, WOLFSSL_SHA_CTX* sha)
  * @return  1 on success.
  * @return  0 when sha or data is NULL.
  */
-int wolfSSL_SHA_Transform(WOLFSSL_SHA_CTX* sha, const unsigned char* data)
+int cI_SHA_Transform(CI_SHA_CTX* sha, const unsigned char* data)
 {
-    WOLFSSL_ENTER("SHA_Transform");
+    CI_ENTER("SHA_Transform");
 
 #if defined(LITTLE_ENDIAN_ORDER)
     /* Byte reversal done outside transform. */
@@ -292,9 +292,9 @@ int wolfSSL_SHA_Transform(WOLFSSL_SHA_CTX* sha, const unsigned char* data)
  * @return  1 on success.
  * @return  0 when sha is NULL.
  */
-int wolfSSL_SHA1_Init(WOLFSSL_SHA_CTX* sha)
+int cI_SHA1_Init(CI_SHA_CTX* sha)
 {
-    WOLFSSL_ENTER("SHA1_Init");
+    CI_ENTER("SHA1_Init");
 
     return SHA_Init(sha);
 }
@@ -308,10 +308,10 @@ int wolfSSL_SHA1_Init(WOLFSSL_SHA_CTX* sha)
  * @return  1 on success.
  * @return  0 when sha is NULL.
  */
-int wolfSSL_SHA1_Update(WOLFSSL_SHA_CTX* sha, const void* input,
+int cI_SHA1_Update(CI_SHA_CTX* sha, const void* input,
     unsigned long sz)
 {
-    WOLFSSL_ENTER("SHA1_Update");
+    CI_ENTER("SHA1_Update");
 
     return SHA_Update(sha, input, sz);
 }
@@ -324,9 +324,9 @@ int wolfSSL_SHA1_Update(WOLFSSL_SHA_CTX* sha, const void* input,
  * @return  1 on success.
  * @return  0 when sha or output is NULL.
  */
-int wolfSSL_SHA1_Final(byte* output, WOLFSSL_SHA_CTX* sha)
+int cI_SHA1_Final(byte* output, CI_SHA_CTX* sha)
 {
-    WOLFSSL_ENTER("SHA1_Final");
+    CI_ENTER("SHA1_Final");
 
     return SHA_Final(output, sha);
 }
@@ -342,30 +342,30 @@ int wolfSSL_SHA1_Final(byte* output, WOLFSSL_SHA_CTX* sha)
  * @return  1 on success.
  * @return  0 when sha or data is NULL.
  */
-int wolfSSL_SHA1_Transform(WOLFSSL_SHA_CTX* sha, const unsigned char* data)
+int cI_SHA1_Transform(CI_SHA_CTX* sha, const unsigned char* data)
 {
-   WOLFSSL_ENTER("SHA1_Transform");
+   CI_ENTER("SHA1_Transform");
 
-   return wolfSSL_SHA_Transform(sha, data);
+   return cI_SHA_Transform(sha, data);
 }
 #endif
 #endif /* !NO_SHA */
 
 #ifndef NO_SHA256
-#ifdef WOLFSSL_SHA224
+#ifdef CI_SHA224
 /* Initialize SHA-224 hash operation.
  *
  * @param [in, out] sha224  SHA-224 context object.
  * @return  1 on success.
  * @return  0 when sha224 is NULL.
  */
-int wolfSSL_SHA224_Init(WOLFSSL_SHA224_CTX* sha224)
+int cI_SHA224_Init(CI_SHA224_CTX* sha224)
 {
-    /* Ensure WOLFSSL_SHA224_CTX is big enough for wolfCrypt wc_Sha224. */
+    /* Ensure CI_SHA224_CTX is big enough for wolfCrypt wc_Sha224. */
     typedef char sha_test[sizeof(SHA224_CTX) >= sizeof(wc_Sha224) ? 1 : -1];
     (void)sizeof(sha_test);
 
-    WOLFSSL_ENTER("SHA224_Init");
+    CI_ENTER("SHA224_Init");
 
     /* Initialize wolfCrypt SHA-224 object. */
     return wc_InitSha224((wc_Sha224*)sha224) == 0;
@@ -379,10 +379,10 @@ int wolfSSL_SHA224_Init(WOLFSSL_SHA224_CTX* sha224)
  * @return  1 on success.
  * @return  0 when sha224 is NULL.
  */
-int wolfSSL_SHA224_Update(WOLFSSL_SHA224_CTX* sha224, const void* input,
+int cI_SHA224_Update(CI_SHA224_CTX* sha224, const void* input,
     unsigned long sz)
 {
-    WOLFSSL_ENTER("SHA224_Update");
+    CI_ENTER("SHA224_Update");
 
     /* Update wolfCrypt SHA-224 object with data. */
     return wc_Sha224Update((wc_Sha224*)sha224, (const byte*)input, (word32)sz)
@@ -397,11 +397,11 @@ int wolfSSL_SHA224_Update(WOLFSSL_SHA224_CTX* sha224, const void* input,
  * @return  1 on success.
  * @return  0 when sha224 or output is NULL.
  */
-int wolfSSL_SHA224_Final(byte* output, WOLFSSL_SHA224_CTX* sha224)
+int cI_SHA224_Final(byte* output, CI_SHA224_CTX* sha224)
 {
     int ret;
 
-    WOLFSSL_ENTER("SHA224_Final");
+    CI_ENTER("SHA224_Final");
 
     /* Finalize wolfCrypt SHA-224 hash into output. */
     ret = (wc_Sha224Final((wc_Sha224*)sha224, output) == 0);
@@ -411,7 +411,7 @@ int wolfSSL_SHA224_Final(byte* output, WOLFSSL_SHA224_CTX* sha224)
     return ret;
 }
 
-#endif /* WOLFSSL_SHA224 */
+#endif /* CI_SHA224 */
 
 /* Initialize SHA-256 hash operation.
  *
@@ -419,13 +419,13 @@ int wolfSSL_SHA224_Final(byte* output, WOLFSSL_SHA224_CTX* sha224)
  * @return  1 on success.
  * @return  0 when sha256 is NULL.
  */
-int wolfSSL_SHA256_Init(WOLFSSL_SHA256_CTX* sha256)
+int cI_SHA256_Init(CI_SHA256_CTX* sha256)
 {
-    /* Ensure WOLFSSL_SHA256_CTX is big enough for wolfCrypt wc_Sha256. */
+    /* Ensure CI_SHA256_CTX is big enough for wolfCrypt wc_Sha256. */
     typedef char sha_test[sizeof(SHA256_CTX) >= sizeof(wc_Sha256) ? 1 : -1];
     (void)sizeof(sha_test);
 
-    WOLFSSL_ENTER("SHA256_Init");
+    CI_ENTER("SHA256_Init");
 
     /* Initialize wolfCrypt SHA-256 object. */
     return wc_InitSha256((wc_Sha256*)sha256) == 0;
@@ -439,10 +439,10 @@ int wolfSSL_SHA256_Init(WOLFSSL_SHA256_CTX* sha256)
  * @return  1 on success.
  * @return  0 when sha256 is NULL.
  */
-int wolfSSL_SHA256_Update(WOLFSSL_SHA256_CTX* sha256, const void* input,
+int cI_SHA256_Update(CI_SHA256_CTX* sha256, const void* input,
     unsigned long sz)
 {
-    WOLFSSL_ENTER("SHA256_Update");
+    CI_ENTER("SHA256_Update");
 
     /* Update wolfCrypt SHA-256 object with data. */
     return wc_Sha256Update((wc_Sha256*)sha256, (const byte*)input, (word32)sz)
@@ -457,11 +457,11 @@ int wolfSSL_SHA256_Update(WOLFSSL_SHA256_CTX* sha256, const void* input,
  * @return  1 on success.
  * @return  0 when sha256 or output is NULL.
  */
-int wolfSSL_SHA256_Final(byte* output, WOLFSSL_SHA256_CTX* sha256)
+int cI_SHA256_Final(byte* output, CI_SHA256_CTX* sha256)
 {
     int ret;
 
-    WOLFSSL_ENTER("SHA256_Final");
+    CI_ENTER("SHA256_Final");
 
     /* Finalize wolfCrypt SHA-256 hash into output. */
     ret = (wc_Sha256Final((wc_Sha256*)sha256, output) == 0);
@@ -473,8 +473,8 @@ int wolfSSL_SHA256_Final(byte* output, WOLFSSL_SHA256_CTX* sha256)
 
 #if !defined(HAVE_SELFTEST) && (!defined(HAVE_FIPS) || \
     (defined(HAVE_FIPS_VERSION) && (HAVE_FIPS_VERSION > 2))) && \
-    !defined(WOLFSSL_DEVCRYPTO_HASH) && !defined(WOLFSSL_AFALG_HASH) && \
-    !defined(WOLFSSL_KCAPI_HASH) /* doesn't support direct transform */
+    !defined(CI_DEVCRYPTO_HASH) && !defined(CI_AFALG_HASH) && \
+    !defined(CI_KCAPI_HASH) /* doesn't support direct transform */
 /* Apply SHA-256 transformation to the data.
  *
  * 'data' has words reversed in this function when little endian.
@@ -484,10 +484,10 @@ int wolfSSL_SHA256_Final(byte* output, WOLFSSL_SHA256_CTX* sha256)
  * @return  1 on success.
  * @return  0 when sha256 or data is NULL.
  */
-int wolfSSL_SHA256_Transform(WOLFSSL_SHA256_CTX* sha256,
+int cI_SHA256_Transform(CI_SHA256_CTX* sha256,
     const unsigned char* data)
 {
-    WOLFSSL_ENTER("SHA256_Transform");
+    CI_ENTER("SHA256_Transform");
 
 #if defined(LITTLE_ENDIAN_ORDER)
     /* Byte reversal done outside transform. */
@@ -501,7 +501,7 @@ int wolfSSL_SHA256_Transform(WOLFSSL_SHA256_CTX* sha256,
 #endif
 #endif /* !NO_SHA256 */
 
-#ifdef WOLFSSL_SHA384
+#ifdef CI_SHA384
 
 /* Initialize SHA-384 hash operation.
  *
@@ -509,13 +509,13 @@ int wolfSSL_SHA256_Transform(WOLFSSL_SHA256_CTX* sha256,
  * @return  1 on success.
  * @return  0 when sha384 is NULL.
  */
-int wolfSSL_SHA384_Init(WOLFSSL_SHA384_CTX* sha384)
+int cI_SHA384_Init(CI_SHA384_CTX* sha384)
 {
-    /* Ensure WOLFSSL_SHA384_CTX is big enough for wolfCrypt wc_Sha384. */
+    /* Ensure CI_SHA384_CTX is big enough for wolfCrypt wc_Sha384. */
     typedef char sha_test[sizeof(SHA384_CTX) >= sizeof(wc_Sha384) ? 1 : -1];
     (void)sizeof(sha_test);
 
-    WOLFSSL_ENTER("SHA384_Init");
+    CI_ENTER("SHA384_Init");
 
     /* Initialize wolfCrypt SHA-384 object. */
     return wc_InitSha384((wc_Sha384*)sha384) == 0;
@@ -529,10 +529,10 @@ int wolfSSL_SHA384_Init(WOLFSSL_SHA384_CTX* sha384)
  * @return  1 on success.
  * @return  0 when sha384 is NULL.
  */
-int wolfSSL_SHA384_Update(WOLFSSL_SHA384_CTX* sha384, const void* input,
+int cI_SHA384_Update(CI_SHA384_CTX* sha384, const void* input,
     unsigned long sz)
 {
-    WOLFSSL_ENTER("SHA384_Update");
+    CI_ENTER("SHA384_Update");
 
     /* Update wolfCrypt SHA-384 object with data. */
     return wc_Sha384Update((wc_Sha384*)sha384, (const byte*)input, (word32)sz)
@@ -547,11 +547,11 @@ int wolfSSL_SHA384_Update(WOLFSSL_SHA384_CTX* sha384, const void* input,
  * @return  1 on success.
  * @return  0 when sha384 or output is NULL.
  */
-int wolfSSL_SHA384_Final(byte* output, WOLFSSL_SHA384_CTX* sha384)
+int cI_SHA384_Final(byte* output, CI_SHA384_CTX* sha384)
 {
     int ret;
 
-    WOLFSSL_ENTER("SHA384_Final");
+    CI_ENTER("SHA384_Final");
 
     /* Finalize wolfCrypt SHA-384 hash into output. */
     ret = (wc_Sha384Final((wc_Sha384*)sha384, output) == 0);
@@ -560,22 +560,22 @@ int wolfSSL_SHA384_Final(byte* output, WOLFSSL_SHA384_CTX* sha384)
 
     return ret;
 }
-#endif /* WOLFSSL_SHA384 */
+#endif /* CI_SHA384 */
 
-#ifdef WOLFSSL_SHA512
+#ifdef CI_SHA512
 /* Initialize SHA-512 hash operation.
  *
  * @param [in, out] sha512  SHA-512 context object.
  * @return  1 on success.
  * @return  0 when sha512 is NULL.
  */
-int wolfSSL_SHA512_Init(WOLFSSL_SHA512_CTX* sha512)
+int cI_SHA512_Init(CI_SHA512_CTX* sha512)
 {
-    /* Ensure WOLFSSL_SHA512_CTX is big enough for wolfCrypt wc_Sha512. */
+    /* Ensure CI_SHA512_CTX is big enough for wolfCrypt wc_Sha512. */
     typedef char sha_test[sizeof(SHA512_CTX) >= sizeof(wc_Sha512) ? 1 : -1];
     (void)sizeof(sha_test);
 
-    WOLFSSL_ENTER("SHA512_Init");
+    CI_ENTER("SHA512_Init");
 
     /* Initialize wolfCrypt SHA-512 object. */
     return wc_InitSha512((wc_Sha512*)sha512) == 0;
@@ -589,10 +589,10 @@ int wolfSSL_SHA512_Init(WOLFSSL_SHA512_CTX* sha512)
  * @return  1 on success.
  * @return  0 when sha512 is NULL.
  */
-int wolfSSL_SHA512_Update(WOLFSSL_SHA512_CTX* sha512, const void* input,
+int cI_SHA512_Update(CI_SHA512_CTX* sha512, const void* input,
     unsigned long sz)
 {
-    WOLFSSL_ENTER("SHA512_Update");
+    CI_ENTER("SHA512_Update");
 
     /* Update wolfCrypt SHA-512 object with data. */
     return wc_Sha512Update((wc_Sha512*)sha512, (const byte*)input, (word32)sz)
@@ -607,11 +607,11 @@ int wolfSSL_SHA512_Update(WOLFSSL_SHA512_CTX* sha512, const void* input,
  * @return  1 on success.
  * @return  0 when sha512 or output is NULL.
  */
-int wolfSSL_SHA512_Final(byte* output, WOLFSSL_SHA512_CTX* sha512)
+int cI_SHA512_Final(byte* output, CI_SHA512_CTX* sha512)
 {
     int ret;
 
-    WOLFSSL_ENTER("SHA512_Final");
+    CI_ENTER("SHA512_Final");
 
     /* Finalize wolfCrypt SHA-512 hash into output. */
     ret = (wc_Sha512Final((wc_Sha512*)sha512, output) == 0);
@@ -623,7 +623,7 @@ int wolfSSL_SHA512_Final(byte* output, WOLFSSL_SHA512_CTX* sha512)
 
 #if !defined(HAVE_SELFTEST) && (!defined(HAVE_FIPS) || \
     (defined(HAVE_FIPS_VERSION) && (HAVE_FIPS_VERSION > 2))) && \
-    !defined(WOLFSSL_KCAPI_HASH) /* doesn't support direct transform */
+    !defined(CI_KCAPI_HASH) /* doesn't support direct transform */
 /* Apply SHA-512 transformation to the data.
  *
  * @param [in, out] sha512  SHA512 context object.
@@ -631,18 +631,18 @@ int wolfSSL_SHA512_Final(byte* output, WOLFSSL_SHA512_CTX* sha512)
  * @return  1 on success.
  * @return  0 when sha512 or data is NULL.
  */
-int wolfSSL_SHA512_Transform(WOLFSSL_SHA512_CTX* sha512,
+int cI_SHA512_Transform(CI_SHA512_CTX* sha512,
     const unsigned char* data)
 {
-    WOLFSSL_ENTER("SHA512_Transform");
+    CI_ENTER("SHA512_Transform");
 
     /* Transform block of data with wolfCrypt SHA-512 object. */
     return wc_Sha512Transform((wc_Sha512*)sha512, data) == 0;
 }
 #endif /* !defined(HAVE_FIPS) || (defined(HAVE_FIPS_VERSION) && \
-          (HAVE_FIPS_VERSION > 2)) && !WOLFSSL_KCAPI_HASH */
+          (HAVE_FIPS_VERSION > 2)) && !CI_KCAPI_HASH */
 
-#if !defined(WOLFSSL_NOSHA512_224) && \
+#if !defined(CI_NOSHA512_224) && \
    (!defined(HAVE_FIPS) || FIPS_VERSION_GE(5, 3)) && !defined(HAVE_SELFTEST)
 /* Initialize SHA-512-224 hash operation.
  *
@@ -650,9 +650,9 @@ int wolfSSL_SHA512_Transform(WOLFSSL_SHA512_CTX* sha512,
  * @return  1 on success.
  * @return  0 when sha512 is NULL.
  */
-int wolfSSL_SHA512_224_Init(WOLFSSL_SHA512_224_CTX* sha512)
+int cI_SHA512_224_Init(CI_SHA512_224_CTX* sha512)
 {
-    WOLFSSL_ENTER("SHA512_224_Init");
+    CI_ENTER("SHA512_224_Init");
 
     /* Initialize wolfCrypt SHA-512-224 object. */
     return wc_InitSha512_224((wc_Sha512*)sha512) == 0;
@@ -666,10 +666,10 @@ int wolfSSL_SHA512_224_Init(WOLFSSL_SHA512_224_CTX* sha512)
  * @return  1 on success.
  * @return  0 when sha512 is NULL.
  */
-int wolfSSL_SHA512_224_Update(WOLFSSL_SHA512_224_CTX* sha512, const void* input,
+int cI_SHA512_224_Update(CI_SHA512_224_CTX* sha512, const void* input,
     unsigned long sz)
 {
-    WOLFSSL_ENTER("SHA512_224_Update");
+    CI_ENTER("SHA512_224_Update");
 
     /* Update wolfCrypt SHA-512-224 object with data. */
     return wc_Sha512_224Update((wc_Sha512*)sha512, (const byte*)input,
@@ -684,11 +684,11 @@ int wolfSSL_SHA512_224_Update(WOLFSSL_SHA512_224_CTX* sha512, const void* input,
  * @return  1 on success.
  * @return  0 when sha512 or output is NULL.
  */
-int wolfSSL_SHA512_224_Final(byte* output, WOLFSSL_SHA512_224_CTX* sha512)
+int cI_SHA512_224_Final(byte* output, CI_SHA512_224_CTX* sha512)
 {
     int ret;
 
-    WOLFSSL_ENTER("SHA512_224_Final");
+    CI_ENTER("SHA512_224_Final");
 
     /* Finalize wolfCrypt SHA-512-224 hash into output. */
     ret = (wc_Sha512_224Final((wc_Sha512*)sha512, output) == 0);
@@ -707,10 +707,10 @@ int wolfSSL_SHA512_224_Final(byte* output, WOLFSSL_SHA512_224_CTX* sha512)
  * @return  1 on success.
  * @return  0 when sha512 or data is NULL.
  */
-int wolfSSL_SHA512_224_Transform(WOLFSSL_SHA512_CTX* sha512,
+int cI_SHA512_224_Transform(CI_SHA512_CTX* sha512,
     const unsigned char* data)
 {
-    WOLFSSL_ENTER("SHA512_224_Transform");
+    CI_ENTER("SHA512_224_Transform");
 
     /* Transform block of data with wolfCrypt SHA-512-224 object. */
     return wc_Sha512_224Transform((wc_Sha512*)sha512, data) == 0;
@@ -718,9 +718,9 @@ int wolfSSL_SHA512_224_Transform(WOLFSSL_SHA512_CTX* sha512,
 #endif /* !defined(HAVE_FIPS) || (defined(HAVE_FIPS_VERSION) && \
           (HAVE_FIPS_VERSION > 2)) */
 
-#endif /* !WOLFSSL_NOSHA512_224 && !FIPS ... */
+#endif /* !CI_NOSHA512_224 && !FIPS ... */
 
-#if !defined(WOLFSSL_NOSHA512_256) && \
+#if !defined(CI_NOSHA512_256) && \
    (!defined(HAVE_FIPS) || FIPS_VERSION_GE(5, 3)) && !defined(HAVE_SELFTEST)
 /* Initialize SHA-512-256 hash operation.
  *
@@ -728,9 +728,9 @@ int wolfSSL_SHA512_224_Transform(WOLFSSL_SHA512_CTX* sha512,
  * @return  1 on success.
  * @return  0 when sha512 is NULL.
  */
-int wolfSSL_SHA512_256_Init(WOLFSSL_SHA512_256_CTX* sha)
+int cI_SHA512_256_Init(CI_SHA512_256_CTX* sha)
 {
-    WOLFSSL_ENTER("SHA512_256_Init");
+    CI_ENTER("SHA512_256_Init");
 
     /* Initialize wolfCrypt SHA-512-256 object. */
     return wc_InitSha512_256((wc_Sha512*)sha) == 0;
@@ -744,10 +744,10 @@ int wolfSSL_SHA512_256_Init(WOLFSSL_SHA512_256_CTX* sha)
  * @return  1 on success.
  * @return  0 when sha512 is NULL.
  */
-int wolfSSL_SHA512_256_Update(WOLFSSL_SHA512_256_CTX* sha512, const void* input,
+int cI_SHA512_256_Update(CI_SHA512_256_CTX* sha512, const void* input,
     unsigned long sz)
 {
-    WOLFSSL_ENTER("SHA512_256_Update");
+    CI_ENTER("SHA512_256_Update");
 
     /* Update wolfCrypt SHA-512-256 object with data. */
     return wc_Sha512_256Update((wc_Sha512*)sha512, (const byte*)input,
@@ -762,11 +762,11 @@ int wolfSSL_SHA512_256_Update(WOLFSSL_SHA512_256_CTX* sha512, const void* input,
  * @return  1 on success.
  * @return  0 when sha512 or output is NULL.
  */
-int wolfSSL_SHA512_256_Final(byte* output, WOLFSSL_SHA512_256_CTX* sha512)
+int cI_SHA512_256_Final(byte* output, CI_SHA512_256_CTX* sha512)
 {
     int ret;
 
-    WOLFSSL_ENTER("SHA512_256_Final");
+    CI_ENTER("SHA512_256_Final");
 
     /* Finalize wolfCrypt SHA-512-256 hash into output. */
     ret = (wc_Sha512_256Final((wc_Sha512*)sha512, output) == 0);
@@ -785,34 +785,34 @@ int wolfSSL_SHA512_256_Final(byte* output, WOLFSSL_SHA512_256_CTX* sha512)
  * @return  1 on success.
  * @return  0 when sha512 or data is NULL.
  */
-int wolfSSL_SHA512_256_Transform(WOLFSSL_SHA512_CTX* sha512,
+int cI_SHA512_256_Transform(CI_SHA512_CTX* sha512,
     const unsigned char* data)
 {
-    WOLFSSL_ENTER("SHA512_256_Transform");
+    CI_ENTER("SHA512_256_Transform");
 
     /* Transform block of data with wolfCrypt SHA-512-256 object. */
     return wc_Sha512_256Transform((wc_Sha512*)sha512, data) == 0;
 }
 #endif /* !defined(HAVE_FIPS) || (defined(HAVE_FIPS_VERSION) && \
           (HAVE_FIPS_VERSION > 2)) */
-#endif /* !WOLFSSL_NOSHA512_256 && !FIPS ... */
-#endif /* WOLFSSL_SHA512 */
+#endif /* !CI_NOSHA512_256 && !FIPS ... */
+#endif /* CI_SHA512 */
 
-#ifdef WOLFSSL_SHA3
-#ifndef WOLFSSL_NOSHA3_224
+#ifdef CI_SHA3
+#ifndef CI_NOSHA3_224
 /* Initialize SHA3-224 hash operation.
  *
  * @param [in, out] sha3_224  SHA3-224 context object.
  * @return  1 on success.
  * @return  0 when sha3_224 is NULL.
  */
-int wolfSSL_SHA3_224_Init(WOLFSSL_SHA3_224_CTX* sha3_224)
+int cI_SHA3_224_Init(CI_SHA3_224_CTX* sha3_224)
 {
-    /* Ensure WOLFSSL_SHA3_224_CTX is big enough for wolfCrypt wc_Sha3. */
+    /* Ensure CI_SHA3_224_CTX is big enough for wolfCrypt wc_Sha3. */
     typedef char sha_test[sizeof(SHA3_224_CTX) >= sizeof(wc_Sha3) ? 1 : -1];
     (void)sizeof(sha_test);
 
-    WOLFSSL_ENTER("SHA3_224_Init");
+    CI_ENTER("SHA3_224_Init");
 
     /* Initialize wolfCrypt SHA3-224 object. */
     return wc_InitSha3_224((wc_Sha3*)sha3_224, NULL, INVALID_DEVID) == 0;
@@ -826,10 +826,10 @@ int wolfSSL_SHA3_224_Init(WOLFSSL_SHA3_224_CTX* sha3_224)
  * @return  1 on success.
  * @return  0 when sha3 is NULL.
  */
-int wolfSSL_SHA3_224_Update(WOLFSSL_SHA3_224_CTX* sha3, const void* input,
+int cI_SHA3_224_Update(CI_SHA3_224_CTX* sha3, const void* input,
     unsigned long sz)
 {
-    WOLFSSL_ENTER("SHA3_224_Update");
+    CI_ENTER("SHA3_224_Update");
 
     /* Update wolfCrypt SHA3-224 object with data. */
     return wc_Sha3_224_Update((wc_Sha3*)sha3, (const byte*)input, (word32)sz)
@@ -844,11 +844,11 @@ int wolfSSL_SHA3_224_Update(WOLFSSL_SHA3_224_CTX* sha3, const void* input,
  * @return  1 on success.
  * @return  0 when sha3 or output is NULL.
  */
-int wolfSSL_SHA3_224_Final(byte* output, WOLFSSL_SHA3_224_CTX* sha3)
+int cI_SHA3_224_Final(byte* output, CI_SHA3_224_CTX* sha3)
 {
     int ret;
 
-    WOLFSSL_ENTER("SHA3_224_Final");
+    CI_ENTER("SHA3_224_Final");
 
     /* Finalize wolfCrypt SHA3-224 hash into output. */
     ret = (wc_Sha3_224_Final((wc_Sha3*)sha3, output) == 0);
@@ -857,22 +857,22 @@ int wolfSSL_SHA3_224_Final(byte* output, WOLFSSL_SHA3_224_CTX* sha3)
 
     return ret;
 }
-#endif /* WOLFSSL_NOSHA3_224 */
+#endif /* CI_NOSHA3_224 */
 
-#ifndef WOLFSSL_NOSHA3_256
+#ifndef CI_NOSHA3_256
 /* Initialize SHA3-256 hash operation.
  *
  * @param [in, out] sha3_256  SHA3-256 context object.
  * @return  1 on success.
  * @return  0 when sha3_256 is NULL.
  */
-int wolfSSL_SHA3_256_Init(WOLFSSL_SHA3_256_CTX* sha3_256)
+int cI_SHA3_256_Init(CI_SHA3_256_CTX* sha3_256)
 {
-    /* Ensure WOLFSSL_SHA3_256_CTX is big enough for wolfCrypt wc_Sha3. */
+    /* Ensure CI_SHA3_256_CTX is big enough for wolfCrypt wc_Sha3. */
     typedef char sha_test[sizeof(SHA3_256_CTX) >= sizeof(wc_Sha3) ? 1 : -1];
     (void)sizeof(sha_test);
 
-    WOLFSSL_ENTER("SHA3_256_Init");
+    CI_ENTER("SHA3_256_Init");
 
     /* Initialize wolfCrypt SHA3-256 object. */
     return wc_InitSha3_256((wc_Sha3*)sha3_256, NULL, INVALID_DEVID) == 0;
@@ -886,10 +886,10 @@ int wolfSSL_SHA3_256_Init(WOLFSSL_SHA3_256_CTX* sha3_256)
  * @return  1 on success.
  * @return  0 when sha3 is NULL.
  */
-int wolfSSL_SHA3_256_Update(WOLFSSL_SHA3_256_CTX* sha3, const void* input,
+int cI_SHA3_256_Update(CI_SHA3_256_CTX* sha3, const void* input,
     unsigned long sz)
 {
-    WOLFSSL_ENTER("SHA3_256_Update");
+    CI_ENTER("SHA3_256_Update");
 
     /* Update wolfCrypt SHA3-256 object with data. */
     return wc_Sha3_256_Update((wc_Sha3*)sha3, (const byte*)input, (word32)sz)
@@ -904,11 +904,11 @@ int wolfSSL_SHA3_256_Update(WOLFSSL_SHA3_256_CTX* sha3, const void* input,
  * @return  1 on success.
  * @return  0 when sha3 or output is NULL.
  */
-int wolfSSL_SHA3_256_Final(byte* output, WOLFSSL_SHA3_256_CTX* sha3)
+int cI_SHA3_256_Final(byte* output, CI_SHA3_256_CTX* sha3)
 {
     int ret;
 
-    WOLFSSL_ENTER("SHA3_256_Final");
+    CI_ENTER("SHA3_256_Final");
 
     /* Finalize wolfCrypt SHA3-256 hash into output. */
     ret = (wc_Sha3_256_Final((wc_Sha3*)sha3, output) == 0);
@@ -917,22 +917,22 @@ int wolfSSL_SHA3_256_Final(byte* output, WOLFSSL_SHA3_256_CTX* sha3)
 
     return ret;
 }
-#endif /* WOLFSSL_NOSHA3_256 */
+#endif /* CI_NOSHA3_256 */
 
-#ifndef WOLFSSL_NOSHA3_384
+#ifndef CI_NOSHA3_384
 /* Initialize SHA3-384 hash operation.
  *
  * @param [in, out] sha3_384  SHA3-384 context object.
  * @return  1 on success.
  * @return  0 when sha3_384 is NULL.
  */
-int wolfSSL_SHA3_384_Init(WOLFSSL_SHA3_384_CTX* sha3_384)
+int cI_SHA3_384_Init(CI_SHA3_384_CTX* sha3_384)
 {
-    /* Ensure WOLFSSL_SHA3_384_CTX is big enough for wolfCrypt wc_Sha3. */
+    /* Ensure CI_SHA3_384_CTX is big enough for wolfCrypt wc_Sha3. */
     typedef char sha_test[sizeof(SHA3_384_CTX) >= sizeof(wc_Sha3) ? 1 : -1];
     (void)sizeof(sha_test);
 
-    WOLFSSL_ENTER("SHA3_384_Init");
+    CI_ENTER("SHA3_384_Init");
 
     /* Initialize wolfCrypt SHA3-384 object. */
     return wc_InitSha3_384((wc_Sha3*)sha3_384, NULL, INVALID_DEVID) == 0;
@@ -946,10 +946,10 @@ int wolfSSL_SHA3_384_Init(WOLFSSL_SHA3_384_CTX* sha3_384)
  * @return  1 on success.
  * @return  0 when sha3 is NULL.
  */
-int wolfSSL_SHA3_384_Update(WOLFSSL_SHA3_384_CTX* sha3, const void* input,
+int cI_SHA3_384_Update(CI_SHA3_384_CTX* sha3, const void* input,
     unsigned long sz)
 {
-    WOLFSSL_ENTER("SHA3_384_Update");
+    CI_ENTER("SHA3_384_Update");
 
     /* Update wolfCrypt SHA3-384 object with data. */
     return wc_Sha3_384_Update((wc_Sha3*)sha3, (const byte*)input, (word32)sz)
@@ -964,11 +964,11 @@ int wolfSSL_SHA3_384_Update(WOLFSSL_SHA3_384_CTX* sha3, const void* input,
  * @return  1 on success.
  * @return  0 when sha3 or output is NULL.
  */
-int wolfSSL_SHA3_384_Final(byte* output, WOLFSSL_SHA3_384_CTX* sha3)
+int cI_SHA3_384_Final(byte* output, CI_SHA3_384_CTX* sha3)
 {
     int ret;
 
-    WOLFSSL_ENTER("SHA3_384_Final");
+    CI_ENTER("SHA3_384_Final");
 
     /* Finalize wolfCrypt SHA3-384 hash into output. */
     ret = (wc_Sha3_384_Final((wc_Sha3*)sha3, output) == 0);
@@ -977,22 +977,22 @@ int wolfSSL_SHA3_384_Final(byte* output, WOLFSSL_SHA3_384_CTX* sha3)
 
     return ret;
 }
-#endif /* WOLFSSL_NOSHA3_384 */
+#endif /* CI_NOSHA3_384 */
 
-#ifndef WOLFSSL_NOSHA3_512
+#ifndef CI_NOSHA3_512
 /* Initialize SHA3-512 hash operation.
  *
  * @param [in, out] sha3_512  SHA3-512 context object.
  * @return  1 on success.
  * @return  0 when sha3_512 is NULL.
  */
-int wolfSSL_SHA3_512_Init(WOLFSSL_SHA3_512_CTX* sha3_512)
+int cI_SHA3_512_Init(CI_SHA3_512_CTX* sha3_512)
 {
-    /* Ensure WOLFSSL_SHA3_512_CTX is big enough for wolfCrypt wc_Sha3. */
+    /* Ensure CI_SHA3_512_CTX is big enough for wolfCrypt wc_Sha3. */
     typedef char sha_test[sizeof(SHA3_512_CTX) >= sizeof(wc_Sha3) ? 1 : -1];
     (void)sizeof(sha_test);
 
-    WOLFSSL_ENTER("SHA3_512_Init");
+    CI_ENTER("SHA3_512_Init");
 
     /* Initialize wolfCrypt SHA3-512 object. */
     return wc_InitSha3_512((wc_Sha3*)sha3_512, NULL, INVALID_DEVID) == 0;
@@ -1006,10 +1006,10 @@ int wolfSSL_SHA3_512_Init(WOLFSSL_SHA3_512_CTX* sha3_512)
  * @return  1 on success.
  * @return  0 when sha3 is NULL.
  */
-int wolfSSL_SHA3_512_Update(WOLFSSL_SHA3_512_CTX* sha3, const void* input,
+int cI_SHA3_512_Update(CI_SHA3_512_CTX* sha3, const void* input,
     unsigned long sz)
 {
-    WOLFSSL_ENTER("SHA3_512_Update");
+    CI_ENTER("SHA3_512_Update");
 
     /* Update wolfCrypt SHA3-512 object with data. */
     return wc_Sha3_512_Update((wc_Sha3*)sha3, (const byte*)input, (word32)sz)
@@ -1024,11 +1024,11 @@ int wolfSSL_SHA3_512_Update(WOLFSSL_SHA3_512_CTX* sha3, const void* input,
  * @return  1 on success.
  * @return  0 when sha3 or output is NULL.
  */
-int wolfSSL_SHA3_512_Final(byte* output, WOLFSSL_SHA3_512_CTX* sha3)
+int cI_SHA3_512_Final(byte* output, CI_SHA3_512_CTX* sha3)
 {
     int ret;
 
-    WOLFSSL_ENTER("SHA3_512_Final");
+    CI_ENTER("SHA3_512_Final");
 
     /* Finalize wolfCrypt SHA3-512 hash into output. */
     ret = (wc_Sha3_512_Final((wc_Sha3*)sha3, output) == 0);
@@ -1037,14 +1037,14 @@ int wolfSSL_SHA3_512_Final(byte* output, WOLFSSL_SHA3_512_CTX* sha3)
 
     return ret;
 }
-#endif /* WOLFSSL_NOSHA3_512 */
-#endif /* WOLFSSL_SHA3 */
+#endif /* CI_NOSHA3_512 */
+#endif /* CI_SHA3 */
 #endif /* OPENSSL_EXTRA || HAVE_CURL */
 
 #if defined(OPENSSL_EXTRA) || defined(HAVE_LIGHTY) || \
-    defined(WOLFSSL_MYSQL_COMPATIBLE) || defined(HAVE_STUNNEL) || \
-    defined(WOLFSSL_NGINX) || defined(HAVE_POCO_LIB) || \
-    defined(WOLFSSL_HAPROXY)
+    defined(CI_MYSQL_COMPATIBLE) || defined(HAVE_STUNNEL) || \
+    defined(CI_NGINX) || defined(HAVE_POCO_LIB) || \
+    defined(CI_HAPROXY)
 
 #ifndef NO_SHA
 /* One shot SHA1 hash of data.
@@ -1059,29 +1059,29 @@ int wolfSSL_SHA3_512_Final(byte* output, WOLFSSL_SHA3_512_CTX* sha3)
  * @return  Buffer holding hash on success.
  * @return  NULL when hashing fails.
  */
-unsigned char* wolfSSL_SHA1(const unsigned char* data, size_t len,
+unsigned char* cI_SHA1(const unsigned char* data, size_t len,
     unsigned char* hash)
 {
     /* Buffer to use when hash is NULL. */
     static byte dgst[WC_SHA_DIGEST_SIZE];
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     wc_Sha* sha;
 #else
     wc_Sha sha[1];
 #endif
     int ret = 0;
 
-    WOLFSSL_ENTER("wolfSSL_SHA1");
+    CI_ENTER("cI_SHA1");
 
     /* Use static buffer if none passed in. */
     if (hash == NULL) {
-        WOLFSSL_MSG("STATIC BUFFER BEING USED. wolfSSL_SHA1 IS NOT "
+        CI_MSG("STATIC BUFFER BEING USED. cI_SHA1 IS NOT "
                     "THREAD SAFE WHEN hash == NULL");
         hash = dgst;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
-    /* Allocate dynamic memory for a wolfSSL SHA object. */
+#ifdef CI_SMALL_STACK
+    /* Allocate dynamic memory for a cI SHA object. */
     sha = (wc_Sha*)XMALLOC(sizeof(wc_Sha), NULL, DYNAMIC_TYPE_DIGEST);
     if (sha == NULL) {
         ret = MEMORY_E;
@@ -1092,7 +1092,7 @@ unsigned char* wolfSSL_SHA1(const unsigned char* data, size_t len,
         /* Initialize wolfCrypt SHA object. */
         ret = wc_InitSha_ex(sha, NULL, INVALID_DEVID);
         if (ret != 0) {
-            WOLFSSL_MSG("SHA1 Init failed");
+            CI_MSG("SHA1 Init failed");
             hash = NULL;
         }
     }
@@ -1100,7 +1100,7 @@ unsigned char* wolfSSL_SHA1(const unsigned char* data, size_t len,
         /* Update wolfCrypt SHA object with data. */
         ret = wc_ShaUpdate(sha, (const byte*)data, (word32)len);
         if (ret != 0) {
-            WOLFSSL_MSG("SHA1 Update failed");
+            CI_MSG("SHA1 Update failed");
             hash = NULL;
         }
 
@@ -1108,7 +1108,7 @@ unsigned char* wolfSSL_SHA1(const unsigned char* data, size_t len,
             /* Finalize wolfCrypt SHA hash into hash. */
             ret = wc_ShaFinal(sha, hash);
             if (ret != 0) {
-                WOLFSSL_MSG("SHA1 Final failed");
+                CI_MSG("SHA1 Final failed");
                 hash = NULL;
             }
         }
@@ -1116,15 +1116,15 @@ unsigned char* wolfSSL_SHA1(const unsigned char* data, size_t len,
         wc_ShaFree(sha);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
-    /* Free dynamic memory of a wolfSSL SHA object. */
+#ifdef CI_SMALL_STACK
+    /* Free dynamic memory of a cI SHA object. */
     XFREE(sha, NULL, DYNAMIC_TYPE_DIGEST);
 #endif
     return hash;
 }
 #endif /* ! NO_SHA */
 
-#ifdef WOLFSSL_SHA224
+#ifdef CI_SHA224
 /* One shot SHA-224 hash of data.
  *
  * When hash is null, a static buffer of SHA224_DIGEST_SIZE is used.
@@ -1137,29 +1137,29 @@ unsigned char* wolfSSL_SHA1(const unsigned char* data, size_t len,
  * @return  Buffer holding hash on success.
  * @return  NULL when hashing fails.
  */
-unsigned char* wolfSSL_SHA224(const unsigned char* data, size_t len,
+unsigned char* cI_SHA224(const unsigned char* data, size_t len,
     unsigned char* hash)
 {
     /* Buffer to use when hash is NULL. */
     static byte dgst[WC_SHA224_DIGEST_SIZE];
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     wc_Sha224* sha224;
 #else
     wc_Sha224 sha224[1];
 #endif
     int ret = 0;
 
-    WOLFSSL_ENTER("wolfSSL_SHA224");
+    CI_ENTER("cI_SHA224");
 
     /* Use static buffer if none passed in. */
     if (hash == NULL) {
-        WOLFSSL_MSG("STATIC BUFFER BEING USED. wolfSSL_SHA224 IS NOT "
+        CI_MSG("STATIC BUFFER BEING USED. cI_SHA224 IS NOT "
                     "THREAD SAFE WHEN hash == NULL");
         hash = dgst;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
-    /* Allocate dynamic memory for a wolfSSL SHA-224 object. */
+#ifdef CI_SMALL_STACK
+    /* Allocate dynamic memory for a cI SHA-224 object. */
     sha224 = (wc_Sha224*)XMALLOC(sizeof(wc_Sha224), NULL, DYNAMIC_TYPE_DIGEST);
     if (sha224 == NULL) {
         ret = MEMORY_E;
@@ -1170,7 +1170,7 @@ unsigned char* wolfSSL_SHA224(const unsigned char* data, size_t len,
         /* Initialize wolfCrypt SHA224 object. */
         ret = wc_InitSha224_ex(sha224, NULL, INVALID_DEVID);
         if (ret != 0) {
-            WOLFSSL_MSG("SHA224 Init failed");
+            CI_MSG("SHA224 Init failed");
             hash = NULL;
         }
     }
@@ -1178,7 +1178,7 @@ unsigned char* wolfSSL_SHA224(const unsigned char* data, size_t len,
         /* Update wolfCrypt SHA-224 object with data. */
         ret = wc_Sha224Update(sha224, (const byte*)data, (word32)len);
         if (ret != 0) {
-            WOLFSSL_MSG("SHA224 Update failed");
+            CI_MSG("SHA224 Update failed");
             hash = NULL;
         }
 
@@ -1186,7 +1186,7 @@ unsigned char* wolfSSL_SHA224(const unsigned char* data, size_t len,
             /* Finalize wolfCrypt SHA-224 hash into hash. */
             ret = wc_Sha224Final(sha224, hash);
             if (ret != 0) {
-                WOLFSSL_MSG("SHA224 Final failed");
+                CI_MSG("SHA224 Final failed");
                 hash = NULL;
             }
         }
@@ -1194,8 +1194,8 @@ unsigned char* wolfSSL_SHA224(const unsigned char* data, size_t len,
         wc_Sha224Free(sha224);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
-    /* Free dynamic memory of a wolfSSL SHA-224 object. */
+#ifdef CI_SMALL_STACK
+    /* Free dynamic memory of a cI SHA-224 object. */
     XFREE(sha224, NULL, DYNAMIC_TYPE_DIGEST);
 #endif
     return hash;
@@ -1215,29 +1215,29 @@ unsigned char* wolfSSL_SHA224(const unsigned char* data, size_t len,
  * @return  Buffer holding hash on success.
  * @return  NULL when hashing fails.
  */
-unsigned char* wolfSSL_SHA256(const unsigned char* data, size_t len,
+unsigned char* cI_SHA256(const unsigned char* data, size_t len,
     unsigned char* hash)
 {
     /* Buffer to use when hash is NULL. */
     static byte dgst[WC_SHA256_DIGEST_SIZE];
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     wc_Sha256* sha256;
 #else
     wc_Sha256 sha256[1];
 #endif
     int ret = 0;
 
-    WOLFSSL_ENTER("wolfSSL_SHA256");
+    CI_ENTER("cI_SHA256");
 
     /* Use static buffer if none passed in. */
     if (hash == NULL) {
-        WOLFSSL_MSG("STATIC BUFFER BEING USED. wolfSSL_SHA256 IS NOT "
+        CI_MSG("STATIC BUFFER BEING USED. cI_SHA256 IS NOT "
                     "THREAD SAFE WHEN hash == NULL");
         hash = dgst;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
-    /* Allocate dynamic memory for a wolfSSL SHA-256 object. */
+#ifdef CI_SMALL_STACK
+    /* Allocate dynamic memory for a cI SHA-256 object. */
     sha256 = (wc_Sha256*)XMALLOC(sizeof(wc_Sha256), NULL, DYNAMIC_TYPE_DIGEST);
     if (sha256 == NULL) {
         ret = MEMORY_E;
@@ -1248,7 +1248,7 @@ unsigned char* wolfSSL_SHA256(const unsigned char* data, size_t len,
         /* Initialize wolfCrypt SHA256 object. */
         ret = wc_InitSha256_ex(sha256, NULL, INVALID_DEVID);
         if (ret != 0) {
-            WOLFSSL_MSG("SHA256 Init failed");
+            CI_MSG("SHA256 Init failed");
             hash = NULL;
         }
     }
@@ -1256,7 +1256,7 @@ unsigned char* wolfSSL_SHA256(const unsigned char* data, size_t len,
         /* Update wolfCrypt SHA-256 object with data. */
         ret = wc_Sha256Update(sha256, (const byte*)data, (word32)len);
         if (ret != 0) {
-            WOLFSSL_MSG("SHA256 Update failed");
+            CI_MSG("SHA256 Update failed");
             hash = NULL;
         }
 
@@ -1264,7 +1264,7 @@ unsigned char* wolfSSL_SHA256(const unsigned char* data, size_t len,
             /* Finalize wolfCrypt SHA-256 hash into hash. */
             ret = wc_Sha256Final(sha256, hash);
             if (ret != 0) {
-                WOLFSSL_MSG("SHA256 Final failed");
+                CI_MSG("SHA256 Final failed");
                 hash = NULL;
             }
         }
@@ -1272,15 +1272,15 @@ unsigned char* wolfSSL_SHA256(const unsigned char* data, size_t len,
         wc_Sha256Free(sha256);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
-    /* Free dynamic memory of a wolfSSL SHA object. */
+#ifdef CI_SMALL_STACK
+    /* Free dynamic memory of a cI SHA object. */
     XFREE(sha256, NULL, DYNAMIC_TYPE_DIGEST);
 #endif
     return hash;
 }
 #endif /* ! NO_SHA256 */
 
-#ifdef WOLFSSL_SHA384
+#ifdef CI_SHA384
 /* One shot SHA-384 hash of data.
  *
  * When hash is null, a static buffer of SHA384_DIGEST_SIZE is used.
@@ -1293,29 +1293,29 @@ unsigned char* wolfSSL_SHA256(const unsigned char* data, size_t len,
  * @return  Buffer holding hash on success.
  * @return  NULL when hashing fails.
  */
-unsigned char* wolfSSL_SHA384(const unsigned char* data, size_t len,
+unsigned char* cI_SHA384(const unsigned char* data, size_t len,
     unsigned char* hash)
 {
     /* Buffer to use when hash is NULL. */
     static byte dgst[WC_SHA384_DIGEST_SIZE];
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     wc_Sha384* sha384;
 #else
     wc_Sha384 sha384[1];
 #endif
     int ret = 0;
 
-    WOLFSSL_ENTER("wolfSSL_SHA384");
+    CI_ENTER("cI_SHA384");
 
     /* Use static buffer if none passed in. */
     if (hash == NULL) {
-        WOLFSSL_MSG("STATIC BUFFER BEING USED. wolfSSL_SHA384 IS NOT "
+        CI_MSG("STATIC BUFFER BEING USED. cI_SHA384 IS NOT "
                     "THREAD SAFE WHEN hash == NULL");
         hash = dgst;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
-    /* Allocate dynamic memory for a wolfSSL SHA-384 object. */
+#ifdef CI_SMALL_STACK
+    /* Allocate dynamic memory for a cI SHA-384 object. */
     sha384 = (wc_Sha384*)XMALLOC(sizeof(wc_Sha384), NULL, DYNAMIC_TYPE_DIGEST);
     if (sha384 == NULL) {
         ret = MEMORY_E;
@@ -1326,7 +1326,7 @@ unsigned char* wolfSSL_SHA384(const unsigned char* data, size_t len,
         /* Initialize wolfCrypt SHA384 object. */
         ret = wc_InitSha384_ex(sha384, NULL, INVALID_DEVID);
         if (ret != 0) {
-            WOLFSSL_MSG("SHA384 Init failed");
+            CI_MSG("SHA384 Init failed");
             hash = NULL;
         }
     }
@@ -1334,7 +1334,7 @@ unsigned char* wolfSSL_SHA384(const unsigned char* data, size_t len,
         /* Update wolfCrypt SHA-384 object with data. */
         ret = wc_Sha384Update(sha384, (const byte*)data, (word32)len);
         if (ret != 0) {
-            WOLFSSL_MSG("SHA384 Update failed");
+            CI_MSG("SHA384 Update failed");
             hash = NULL;
         }
 
@@ -1342,7 +1342,7 @@ unsigned char* wolfSSL_SHA384(const unsigned char* data, size_t len,
             /* Finalize wolfCrypt SHA-384 hash into hash. */
             ret = wc_Sha384Final(sha384, hash);
             if (ret != 0) {
-                WOLFSSL_MSG("SHA384 Final failed");
+                CI_MSG("SHA384 Final failed");
                 hash = NULL;
             }
         }
@@ -1350,15 +1350,15 @@ unsigned char* wolfSSL_SHA384(const unsigned char* data, size_t len,
         wc_Sha384Free(sha384);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
-    /* Free dynamic memory of a wolfSSL SHA-384 object. */
+#ifdef CI_SMALL_STACK
+    /* Free dynamic memory of a cI SHA-384 object. */
     XFREE(sha384, NULL, DYNAMIC_TYPE_DIGEST);
 #endif
     return hash;
 }
-#endif /* WOLFSSL_SHA384  */
+#endif /* CI_SHA384  */
 
-#if defined(WOLFSSL_SHA512)
+#if defined(CI_SHA512)
 /* One shot SHA-512 hash of data.
  *
  * When hash is null, a static buffer of SHA512_DIGEST_SIZE is used.
@@ -1371,29 +1371,29 @@ unsigned char* wolfSSL_SHA384(const unsigned char* data, size_t len,
  * @return  Buffer holding hash on success.
  * @return  NULL when hashing fails.
  */
-unsigned char* wolfSSL_SHA512(const unsigned char* data, size_t len,
+unsigned char* cI_SHA512(const unsigned char* data, size_t len,
     unsigned char* hash)
 {
     /* Buffer to use when hash is NULL. */
     static byte dgst[WC_SHA512_DIGEST_SIZE];
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     wc_Sha512* sha512;
 #else
     wc_Sha512 sha512[1];
 #endif
     int ret = 0;
 
-    WOLFSSL_ENTER("wolfSSL_SHA512");
+    CI_ENTER("cI_SHA512");
 
     /* Use static buffer if none passed in. */
     if (hash == NULL) {
-        WOLFSSL_MSG("STATIC BUFFER BEING USED. wolfSSL_SHA512 IS NOT "
+        CI_MSG("STATIC BUFFER BEING USED. cI_SHA512 IS NOT "
                     "THREAD SAFE WHEN hash == NULL");
         hash = dgst;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
-    /* Allocate dynamic memory for a wolfSSL SHA-512 object. */
+#ifdef CI_SMALL_STACK
+    /* Allocate dynamic memory for a cI SHA-512 object. */
     sha512 = (wc_Sha512*)XMALLOC(sizeof(wc_Sha512), NULL, DYNAMIC_TYPE_DIGEST);
     if (sha512 == NULL) {
         ret = MEMORY_E;
@@ -1404,7 +1404,7 @@ unsigned char* wolfSSL_SHA512(const unsigned char* data, size_t len,
         /* Initialize wolfCrypt SHA512 object. */
         ret = wc_InitSha512_ex(sha512, NULL, INVALID_DEVID);
         if (ret != 0) {
-            WOLFSSL_MSG("SHA512 Init failed");
+            CI_MSG("SHA512 Init failed");
             hash = NULL;
         }
     }
@@ -1412,7 +1412,7 @@ unsigned char* wolfSSL_SHA512(const unsigned char* data, size_t len,
         /* Update wolfCrypt SHA-512 object with data. */
         ret = wc_Sha512Update(sha512, (const byte*)data, (word32)len);
         if (ret != 0) {
-            WOLFSSL_MSG("SHA512 Update failed");
+            CI_MSG("SHA512 Update failed");
             hash = NULL;
         }
 
@@ -1420,7 +1420,7 @@ unsigned char* wolfSSL_SHA512(const unsigned char* data, size_t len,
             /* Finalize wolfCrypt SHA-512 hash into hash. */
             ret = wc_Sha512Final(sha512, hash);
             if (ret != 0) {
-                WOLFSSL_MSG("SHA512 Final failed");
+                CI_MSG("SHA512 Final failed");
                 hash = NULL;
             }
         }
@@ -1428,15 +1428,15 @@ unsigned char* wolfSSL_SHA512(const unsigned char* data, size_t len,
         wc_Sha512Free(sha512);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
-    /* Free dynamic memory of a wolfSSL SHA-512 object. */
+#ifdef CI_SMALL_STACK
+    /* Free dynamic memory of a cI SHA-512 object. */
     XFREE(sha512, NULL, DYNAMIC_TYPE_DIGEST);
 #endif
     return hash;
 }
-#endif /* WOLFSSL_SHA512 */
-#endif /* OPENSSL_EXTRA || HAVE_LIGHTY || WOLFSSL_MYSQL_COMPATIBLE ||
-        * HAVE_STUNNEL || WOLFSSL_NGINX || HAVE_POCO_LIB || WOLFSSL_HAPROXY */
+#endif /* CI_SHA512 */
+#endif /* OPENSSL_EXTRA || HAVE_LIGHTY || CI_MYSQL_COMPATIBLE ||
+        * HAVE_STUNNEL || CI_NGINX || HAVE_POCO_LIB || CI_HAPROXY */
 
 /*******************************************************************************
  * END OF Digest APIs
@@ -1455,7 +1455,7 @@ unsigned char* wolfSSL_SHA512(const unsigned char* data, size_t len,
  * Helper Functions
  */
 
-/* Copy a wolfSSL HMAC object.
+/* Copy a cI HMAC object.
  *
  * Requires that hash structures have no dynamic parts to them.
  *
@@ -1464,7 +1464,7 @@ unsigned char* wolfSSL_SHA512(const unsigned char* data, size_t len,
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_HmacCopy(Hmac* dst, Hmac* src)
+int cI_HmacCopy(Hmac* dst, Hmac* src)
 {
     void* heap;
     int ret = 1;
@@ -1497,11 +1497,11 @@ int wolfSSL_HmacCopy(Hmac* dst, Hmac* src)
             break;
     #endif /* !NO_SHA */
 
-    #ifdef WOLFSSL_SHA224
+    #ifdef CI_SHA224
         case WC_SHA224:
             rc = wc_Sha224Copy(&src->hash.sha224, &dst->hash.sha224);
             break;
-    #endif /* WOLFSSL_SHA224 */
+    #endif /* CI_SHA224 */
 
     #ifndef NO_SHA256
         case WC_SHA256:
@@ -1509,38 +1509,38 @@ int wolfSSL_HmacCopy(Hmac* dst, Hmac* src)
             break;
     #endif /* !NO_SHA256 */
 
-    #ifdef WOLFSSL_SHA384
+    #ifdef CI_SHA384
         case WC_SHA384:
             rc = wc_Sha384Copy(&src->hash.sha384, &dst->hash.sha384);
             break;
-    #endif /* WOLFSSL_SHA384 */
-    #ifdef WOLFSSL_SHA512
+    #endif /* CI_SHA384 */
+    #ifdef CI_SHA512
         case WC_SHA512:
             rc = wc_Sha512Copy(&src->hash.sha512, &dst->hash.sha512);
             break;
-    #endif /* WOLFSSL_SHA512 */
-#ifdef WOLFSSL_SHA3
-    #ifndef WOLFSSL_NOSHA3_224
+    #endif /* CI_SHA512 */
+#ifdef CI_SHA3
+    #ifndef CI_NOSHA3_224
         case WC_SHA3_224:
             rc = wc_Sha3_224_Copy(&src->hash.sha3, &dst->hash.sha3);
             break;
-    #endif /* WOLFSSL_NO_SHA3_224 */
-    #ifndef WOLFSSL_NOSHA3_256
+    #endif /* CI_NO_SHA3_224 */
+    #ifndef CI_NOSHA3_256
         case WC_SHA3_256:
             rc = wc_Sha3_256_Copy(&src->hash.sha3, &dst->hash.sha3);
             break;
-    #endif /* WOLFSSL_NO_SHA3_256 */
-    #ifndef WOLFSSL_NOSHA3_384
+    #endif /* CI_NO_SHA3_256 */
+    #ifndef CI_NOSHA3_384
         case WC_SHA3_384:
             rc = wc_Sha3_384_Copy(&src->hash.sha3, &dst->hash.sha3);
             break;
-    #endif /* WOLFSSL_NO_SHA3_384 */
-    #ifndef WOLFSSL_NOSHA3_512
+    #endif /* CI_NO_SHA3_384 */
+    #ifndef CI_NOSHA3_512
         case WC_SHA3_512:
             rc = wc_Sha3_512_Copy(&src->hash.sha3, &dst->hash.sha3);
             break;
-    #endif /* WOLFSSL_NO_SHA3_512 */
-#endif /* WOLFSSL_SHA3 */
+    #endif /* CI_NO_SHA3_512 */
+#endif /* CI_SHA3 */
 
         default:
             /* Digest algorithm not supported. */
@@ -1567,7 +1567,7 @@ int wolfSSL_HmacCopy(Hmac* dst, Hmac* src)
         dst->macType = src->macType;
         dst->innerHashKeyed = src->innerHashKeyed;
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
         XMEMCPY(&dst->asyncDev, &src->asyncDev, sizeof(WC_ASYNC_DEV));
         dst->keyLen = src->keyLen;
     #ifdef HAVE_CAVIUM
@@ -1581,7 +1581,7 @@ int wolfSSL_HmacCopy(Hmac* dst, Hmac* src)
             dst->dataLen = src->dataLen;
        }
     #endif /* HAVE_CAVIUM */
-#endif /* WOLFSSL_ASYNC_CRYPT */
+#endif /* CI_ASYNC_CRYPT */
     }
 
     return ret;
@@ -1589,7 +1589,7 @@ int wolfSSL_HmacCopy(Hmac* dst, Hmac* src)
 
 
 /*
- * wolfSSL_HMAC_CTX APIs.
+ * cI_HMAC_CTX APIs.
  */
 
 /* Allocate a new HMAC context object and initialize.
@@ -1597,16 +1597,16 @@ int wolfSSL_HmacCopy(Hmac* dst, Hmac* src)
  * @return  A cleared HMAC context object on success.
  * @return  NULL on failure.
  */
-WOLFSSL_HMAC_CTX* wolfSSL_HMAC_CTX_new(void)
+CI_HMAC_CTX* cI_HMAC_CTX_new(void)
 {
-    WOLFSSL_HMAC_CTX* hmac_ctx;
+    CI_HMAC_CTX* hmac_ctx;
 
     /* Allocate dynamic memory for HMAC context object. */
-    hmac_ctx = (WOLFSSL_HMAC_CTX*)XMALLOC(sizeof(WOLFSSL_HMAC_CTX), NULL,
+    hmac_ctx = (CI_HMAC_CTX*)XMALLOC(sizeof(CI_HMAC_CTX), NULL,
         DYNAMIC_TYPE_OPENSSL);
     if (hmac_ctx != NULL) {
         /* Initialize HMAC context object. */
-        wolfSSL_HMAC_CTX_Init(hmac_ctx);
+        cI_HMAC_CTX_Init(hmac_ctx);
     }
 
     return hmac_ctx;
@@ -1619,13 +1619,13 @@ WOLFSSL_HMAC_CTX* wolfSSL_HMAC_CTX_new(void)
  * @param [in, out] ctx  HMAC context object.
  * @return  1 indicating success.
  */
-int wolfSSL_HMAC_CTX_Init(WOLFSSL_HMAC_CTX* ctx)
+int cI_HMAC_CTX_Init(CI_HMAC_CTX* ctx)
 {
-    WOLFSSL_MSG("wolfSSL_HMAC_CTX_Init");
+    CI_MSG("cI_HMAC_CTX_Init");
 
     if (ctx != NULL) {
         /* Clear all fields. */
-        XMEMSET(ctx, 0, sizeof(WOLFSSL_HMAC_CTX));
+        XMEMSET(ctx, 0, sizeof(CI_HMAC_CTX));
         /* type field is 0 == WC_HASH_TYPE_NONE. */
         /* TODO: for FIPS and selftest 0 == WC_HASH_TYPE_MD5 instead. */
     }
@@ -1640,11 +1640,11 @@ int wolfSSL_HMAC_CTX_Init(WOLFSSL_HMAC_CTX* ctx)
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_HMAC_CTX_copy(WOLFSSL_HMAC_CTX* dst, WOLFSSL_HMAC_CTX* src)
+int cI_HMAC_CTX_copy(CI_HMAC_CTX* dst, CI_HMAC_CTX* src)
 {
     int ret = 1;
 
-    WOLFSSL_ENTER("wolfSSL_HMAC_CTX_copy");
+    CI_ENTER("cI_HMAC_CTX_copy");
 
     /* Validate parameters. */
     if ((dst == NULL) || (src == NULL)) {
@@ -1659,8 +1659,8 @@ int wolfSSL_HMAC_CTX_copy(WOLFSSL_HMAC_CTX* dst, WOLFSSL_HMAC_CTX* src)
             WC_HMAC_BLOCK_SIZE);
         XMEMCPY((byte *)&dst->save_opad, (byte *)&src->hmac.opad,
             WC_HMAC_BLOCK_SIZE);
-        /* Copy the wolfSSL Hmac ocbject. */
-        ret = wolfSSL_HmacCopy(&dst->hmac, &src->hmac);
+        /* Copy the cI Hmac ocbject. */
+        ret = cI_HmacCopy(&dst->hmac, &src->hmac);
     }
 
     return ret;
@@ -1672,11 +1672,11 @@ int wolfSSL_HMAC_CTX_copy(WOLFSSL_HMAC_CTX* dst, WOLFSSL_HMAC_CTX* src)
  *
  * @param [in, out] ctx  HMAC context object.
  */
-void wolfSSL_HMAC_CTX_cleanup(WOLFSSL_HMAC_CTX* ctx)
+void cI_HMAC_CTX_cleanup(CI_HMAC_CTX* ctx)
 {
     if (ctx != NULL) {
         /* Cleanup HMAC operation data. */
-        wolfSSL_HMAC_cleanup(ctx);
+        cI_HMAC_cleanup(ctx);
     }
 }
 
@@ -1686,11 +1686,11 @@ void wolfSSL_HMAC_CTX_cleanup(WOLFSSL_HMAC_CTX* ctx)
  *
  * @param [in] ctx  HMAC context object.
  */
-void wolfSSL_HMAC_CTX_free(WOLFSSL_HMAC_CTX* ctx)
+void cI_HMAC_CTX_free(CI_HMAC_CTX* ctx)
 {
     if (ctx != NULL) {
         /* Cleanup HMAC context object, including freeing dynamic data. */
-        wolfSSL_HMAC_CTX_cleanup(ctx);
+        cI_HMAC_CTX_cleanup(ctx);
         /* Dispose of the memory for the HMAC context object. */
         XFREE(ctx, NULL, DYNAMIC_TYPE_OPENSSL);
     }
@@ -1702,20 +1702,20 @@ void wolfSSL_HMAC_CTX_free(WOLFSSL_HMAC_CTX* ctx)
  * @return  EVP digest object.
  * @return  NULL when ctx is NULL or EVP digest not set.
  */
-const WOLFSSL_EVP_MD* wolfSSL_HMAC_CTX_get_md(const WOLFSSL_HMAC_CTX* ctx)
+const CI_EVP_MD* cI_HMAC_CTX_get_md(const CI_HMAC_CTX* ctx)
 {
-    const WOLFSSL_EVP_MD* ret = NULL;
+    const CI_EVP_MD* ret = NULL;
 
     if (ctx != NULL) {
         /* Get EVP digest based on digest type. */
-        ret = wolfSSL_macType2EVP_md((enum wc_HashType)ctx->type);
+        ret = cI_macType2EVP_md((enum wc_HashType)ctx->type);
     }
 
     return ret;
 }
 
 /*
- * wolfSSL_HMAC APIs.
+ * cI_HMAC APIs.
  */
 
 /* Initialize the HMAC operation.
@@ -1728,19 +1728,19 @@ const WOLFSSL_EVP_MD* wolfSSL_HMAC_CTX_get_md(const WOLFSSL_HMAC_CTX* ctx)
  *                         0+ in non-FIPS, 14+ in FIPS.
  * @param [in]      type   EVP digest indicate digest type.
  *                         May be NULL if initialized previously.
- * @param [in]      e      wolfSSL engine. Ignored.
+ * @param [in]      e      cI engine. Ignored.
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_HMAC_Init_ex(WOLFSSL_HMAC_CTX* ctx, const void* key, int keySz,
-    const EVP_MD* type, WOLFSSL_ENGINE* e)
+int cI_HMAC_Init_ex(CI_HMAC_CTX* ctx, const void* key, int keySz,
+    const EVP_MD* type, CI_ENGINE* e)
 {
-    WOLFSSL_ENTER("wolfSSL_HMAC_Init_ex");
+    CI_ENTER("cI_HMAC_Init_ex");
 
-    /* WOLFSSL_ENGINE not used, call wolfSSL_HMAC_Init */
+    /* CI_ENGINE not used, call cI_HMAC_Init */
     (void)e;
 
-    return wolfSSL_HMAC_Init(ctx, key, keySz, type);
+    return cI_HMAC_Init(ctx, key, keySz, type);
 }
 
 /* Initialize the HMAC operation.
@@ -1756,29 +1756,29 @@ int wolfSSL_HMAC_Init_ex(WOLFSSL_HMAC_CTX* ctx, const void* key, int keySz,
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_HMAC_Init(WOLFSSL_HMAC_CTX* ctx, const void* key, int keylen,
+int cI_HMAC_Init(CI_HMAC_CTX* ctx, const void* key, int keylen,
     const EVP_MD* type)
 {
     int ret = 1;
     void* heap = NULL;
     int rc;
 
-    WOLFSSL_MSG("wolfSSL_HMAC_Init");
+    CI_MSG("cI_HMAC_Init");
 
     /* Validate parameters. */
     if (ctx == NULL) {
-        WOLFSSL_MSG("no ctx on init");
+        CI_MSG("no ctx on init");
         ret = 0;
     }
     /* Digest type must have been previously set if not specified. */
     if ((ret == 1) && (type == NULL) && (ctx->type == (int)WC_HASH_TYPE_NONE)) {
-        WOLFSSL_MSG("no hash type");
+        CI_MSG("no hash type");
         ret = 0;
     }
-    /* wolfSSL HMAC object must have been setup with a key if not specified. */
+    /* cI HMAC object must have been setup with a key if not specified. */
     if ((ret == 1) && (key == NULL) &&
             (ctx->hmac.macType == (int)WC_HASH_TYPE_NONE)) {
-        WOLFSSL_MSG("wolfCrypt hash not setup");
+        CI_MSG("wolfCrypt hash not setup");
         ret = 0;
     }
 
@@ -1788,10 +1788,10 @@ int wolfSSL_HMAC_Init(WOLFSSL_HMAC_CTX* ctx, const void* key, int keylen,
     #endif
 
         if (type != NULL) {
-            WOLFSSL_MSG("init has type");
+            CI_MSG("init has type");
             /* Get the digest type based on EVP digest. */
-            if (wolfssl_evp_md_to_hash_type(type, &ctx->type) != 0) {
-                WOLFSSL_MSG("bad init type");
+            if (ci_evp_md_to_hash_type(type, &ctx->type) != 0) {
+                CI_MSG("bad init type");
                 ret = 0;
             }
         }
@@ -1800,24 +1800,24 @@ int wolfSSL_HMAC_Init(WOLFSSL_HMAC_CTX* ctx, const void* key, int keylen,
     if (ret == 1) {
         /* Check if init has been called before */
         int inited = (ctx->hmac.macType != WC_HASH_TYPE_NONE);
-        /* Free if wolfSSL HMAC object when initialized. */
+        /* Free if cI HMAC object when initialized. */
         if (inited) {
             wc_HmacFree(&ctx->hmac);
         }
-        /* Initialize wolfSSL HMAC object for new HMAC operation. */
+        /* Initialize cI HMAC object for new HMAC operation. */
         rc = wc_HmacInit(&ctx->hmac, NULL, INVALID_DEVID);
         if (rc != 0) {
             ret = 0;
         }
     }
     if ((ret == 1) && (key != NULL)) {
-        /* Set the key into wolfSSL HMAC object. */
+        /* Set the key into cI HMAC object. */
         rc = wc_HmacSetKey(&ctx->hmac, ctx->type, (const byte*)key,
             (word32)keylen);
         if (rc != 0) {
             /* in FIPS mode a key < 14 characters will fail here */
-            WOLFSSL_MSG("hmac set key error");
-            WOLFSSL_ERROR(rc);
+            CI_MSG("hmac set key error");
+            CI_ERROR(rc);
             wc_HmacFree(&ctx->hmac);
             ret = 0;
         }
@@ -1830,8 +1830,8 @@ int wolfSSL_HMAC_Init(WOLFSSL_HMAC_CTX* ctx, const void* key, int keylen,
         }
     }
     else if (ret == 1) {
-        WOLFSSL_MSG("recover hmac");
-        /* Set state of wolfSSL HMAC object. */
+        CI_MSG("recover hmac");
+        /* Set state of cI HMAC object. */
         ctx->hmac.macType = (byte)ctx->type;
         ctx->hmac.innerHashKeyed = 0;
         /* Restore key by copying in saved pads. */
@@ -1839,11 +1839,11 @@ int wolfSSL_HMAC_Init(WOLFSSL_HMAC_CTX* ctx, const void* key, int keylen,
             WC_HMAC_BLOCK_SIZE);
         XMEMCPY((byte *)&ctx->hmac.opad, (byte *)&ctx->save_opad,
             WC_HMAC_BLOCK_SIZE);
-        /* Initialize the wolfSSL HMAC object. */
+        /* Initialize the cI HMAC object. */
         rc = _HMAC_Init(&ctx->hmac, ctx->hmac.macType, heap);
         if (rc != 0) {
-            WOLFSSL_MSG("hmac init error");
-            WOLFSSL_ERROR(rc);
+            CI_MSG("hmac init error");
+            CI_ERROR(rc);
             ret = 0;
         }
     }
@@ -1861,16 +1861,16 @@ int wolfSSL_HMAC_Init(WOLFSSL_HMAC_CTX* ctx, const void* key, int keylen,
  * @return  1 on success.
  * @return  0 when ctx is NULL or HMAC update fails.
  */
-int wolfSSL_HMAC_Update(WOLFSSL_HMAC_CTX* ctx, const unsigned char* data,
+int cI_HMAC_Update(CI_HMAC_CTX* ctx, const unsigned char* data,
     int len)
 {
     int ret = 1;
 
-    WOLFSSL_MSG("wolfSSL_HMAC_Update");
+    CI_MSG("cI_HMAC_Update");
 
     /* Validate parameters. */
     if (ctx == NULL) {
-        WOLFSSL_MSG("no ctx");
+        CI_MSG("no ctx");
         ret = 0;
     }
 
@@ -1878,11 +1878,11 @@ int wolfSSL_HMAC_Update(WOLFSSL_HMAC_CTX* ctx, const unsigned char* data,
     if ((ret == 1) && (data != NULL) && (len > 0)) {
         int rc;
 
-        WOLFSSL_MSG("updating hmac");
-        /* Update wolfSSL HMAC object. */
+        CI_MSG("updating hmac");
+        /* Update cI HMAC object. */
         rc = wc_HmacUpdate(&ctx->hmac, data, (word32)len);
         if (rc != 0){
-            WOLFSSL_MSG("hmac update error");
+            CI_MSG("hmac update error");
             ret = 0;
         }
     }
@@ -1900,33 +1900,33 @@ int wolfSSL_HMAC_Update(WOLFSSL_HMAC_CTX* ctx, const unsigned char* data,
  * @return  0 when ctx or hash is NULL.
  * @return  0 when HMAC finalization fails.
  */
-int wolfSSL_HMAC_Final(WOLFSSL_HMAC_CTX* ctx, unsigned char* hash,
+int cI_HMAC_Final(CI_HMAC_CTX* ctx, unsigned char* hash,
     unsigned int* len)
 {
     int ret = 1;
     int rc;
 
-    WOLFSSL_MSG("wolfSSL_HMAC_Final");
+    CI_MSG("cI_HMAC_Final");
 
     /* Validate parameters. */
     if ((ctx == NULL) || (hash == NULL)) {
-        WOLFSSL_MSG("invalid parameter");
+        CI_MSG("invalid parameter");
         ret = 0;
     }
 
     if (ret == 1) {
-        WOLFSSL_MSG("final hmac");
-        /* Finalize wolfSSL HMAC object. */
+        CI_MSG("final hmac");
+        /* Finalize cI HMAC object. */
         rc = wc_HmacFinal(&ctx->hmac, hash);
         if (rc != 0){
-            WOLFSSL_MSG("final hmac error");
+            CI_MSG("final hmac error");
             ret = 0;
         }
     }
     if ((ret == 1) && (len != NULL)) {
-        WOLFSSL_MSG("setting output len");
+        CI_MSG("setting output len");
         /* Get the length of the output based on digest type. */
-        *len = wolfssl_mac_len((unsigned char)ctx->type);
+        *len = ci_mac_len((unsigned char)ctx->type);
     }
 
     return ret;
@@ -1940,12 +1940,12 @@ int wolfSSL_HMAC_Final(WOLFSSL_HMAC_CTX* ctx, unsigned char* hash,
  * @param [in, out] ctx  HMAC context object.
  * @return  1 indicating success.
  */
-int wolfSSL_HMAC_cleanup(WOLFSSL_HMAC_CTX* ctx)
+int cI_HMAC_cleanup(CI_HMAC_CTX* ctx)
 {
-    WOLFSSL_MSG("wolfSSL_HMAC_cleanup");
+    CI_MSG("cI_HMAC_cleanup");
 
     if (ctx != NULL) {
-        /* Free the dynamic data in the wolfSSL HMAC object. */
+        /* Free the dynamic data in the cI HMAC object. */
         wc_HmacFree(&ctx->hmac);
     }
 
@@ -1965,7 +1965,7 @@ int wolfSSL_HMAC_cleanup(WOLFSSL_HMAC_CTX* ctx)
  * @return  Buffer holding HMAC output.
  * @return  NULL on failure.
  */
-unsigned char* wolfSSL_HMAC(const WOLFSSL_EVP_MD* evp_md, const void* key,
+unsigned char* cI_HMAC(const CI_EVP_MD* evp_md, const void* key,
     int key_len, const unsigned char* data, size_t len, unsigned char* md,
     unsigned int* md_len)
 {
@@ -1973,7 +1973,7 @@ unsigned char* wolfSSL_HMAC(const WOLFSSL_EVP_MD* evp_md, const void* key,
     int rc = 0;
     int type = 0;
     int hmacLen = 0;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     Hmac* hmac = NULL;
 #else
     Hmac  hmac[1];
@@ -1987,11 +1987,11 @@ unsigned char* wolfSSL_HMAC(const WOLFSSL_EVP_MD* evp_md, const void* key,
 
     if (rc == 0) {
         /* Get the hash type corresponding to the EVP digest. */
-        rc = wolfssl_evp_md_to_hash_type(evp_md, &type);
+        rc = ci_evp_md_to_hash_type(evp_md, &type);
     }
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if (rc == 0) {
-        /* Allocate dynamic memory for a wolfSSL HMAC object. */
+        /* Allocate dynamic memory for a cI HMAC object. */
         hmac = (Hmac*)XMALLOC(sizeof(Hmac), heap, DYNAMIC_TYPE_HMAC);
         if (hmac == NULL) {
             rc = MEMORY_E;
@@ -2000,21 +2000,21 @@ unsigned char* wolfSSL_HMAC(const WOLFSSL_EVP_MD* evp_md, const void* key,
 #endif
     if (rc == 0)  {
         /* Get the HMAC output length. */
-        hmacLen = (int)wolfssl_mac_len((unsigned char)type);
+        hmacLen = (int)ci_mac_len((unsigned char)type);
         /* 0 indicates the digest is not supported. */
         if (hmacLen == 0) {
             rc = BAD_FUNC_ARG;
         }
     }
-    /* Initialize the wolfSSL HMAC object. */
+    /* Initialize the cI HMAC object. */
     if ((rc == 0) && (wc_HmacInit(hmac, heap, INVALID_DEVID) == 0)) {
-        /* Set the key into the wolfSSL HMAC object. */
+        /* Set the key into the cI HMAC object. */
         rc = wc_HmacSetKey(hmac, type, (const byte*)key, (word32)key_len);
         if (rc == 0) {
-           /* Update the wolfSSL HMAC object with data. */
+           /* Update the cI HMAC object with data. */
             rc = wc_HmacUpdate(hmac, data, (word32)len);
         }
-        /* Finalize the wolfSSL HMAC object. */
+        /* Finalize the cI HMAC object. */
         if ((rc == 0) && (wc_HmacFinal(hmac, md) == 0)) {
             /* Return the length of the HMAC output if required. */
             if (md_len != NULL) {
@@ -2023,12 +2023,12 @@ unsigned char* wolfSSL_HMAC(const WOLFSSL_EVP_MD* evp_md, const void* key,
             /* Set the buffer to return. */
             ret = md;
         }
-        /* Dispose of dynamic memory associated with the wolfSSL HMAC object. */
+        /* Dispose of dynamic memory associated with the cI HMAC object. */
         wc_HmacFree(hmac);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
-    /* Free dynamic memory of a wolfSSL HMAC object. */
+#ifdef CI_SMALL_STACK
+    /* Free dynamic memory of a cI HMAC object. */
     XFREE(hmac, heap, DYNAMIC_TYPE_HMAC);
 #endif
     return ret;
@@ -2040,12 +2040,12 @@ unsigned char* wolfSSL_HMAC(const WOLFSSL_EVP_MD* evp_md, const void* key,
  * @return  Size of HMAC output in bytes.
  * @return  0 when ctx is NULL or no digest algorithm set.
  */
-size_t wolfSSL_HMAC_size(const WOLFSSL_HMAC_CTX* ctx)
+size_t cI_HMAC_size(const CI_HMAC_CTX* ctx)
 {
     size_t ret = 0;
 
     if (ctx != NULL) {
-        /* Look up digest size with wolfSSL. */
+        /* Look up digest size with cI. */
         ret = (size_t)wc_HashGetDigestSize((enum wc_HashType)ctx->hmac.macType);
     }
 
@@ -2062,8 +2062,8 @@ size_t wolfSSL_HMAC_size(const WOLFSSL_HMAC_CTX* ctx)
  ******************************************************************************/
 
 #if defined(OPENSSL_EXTRA) && !defined(WOLFCRYPT_ONLY)
-#if defined(WOLFSSL_CMAC) && defined(OPENSSL_EXTRA) && \
-    defined(WOLFSSL_AES_DIRECT)
+#if defined(CI_CMAC) && defined(OPENSSL_EXTRA) && \
+    defined(CI_AES_DIRECT)
 /* Allocate a new CMAC context object.
  *
  * TODO: make fields static.
@@ -2071,20 +2071,20 @@ size_t wolfSSL_HMAC_size(const WOLFSSL_HMAC_CTX* ctx)
  * @return  A CMAC context object on success.
  * @return  NULL on failure.
  */
-WOLFSSL_CMAC_CTX* wolfSSL_CMAC_CTX_new(void)
+CI_CMAC_CTX* cI_CMAC_CTX_new(void)
 {
-    WOLFSSL_CMAC_CTX* ctx = NULL;
+    CI_CMAC_CTX* ctx = NULL;
 
     /* Allocate memory for CMAC context object. */
-    ctx = (WOLFSSL_CMAC_CTX*)XMALLOC(sizeof(WOLFSSL_CMAC_CTX), NULL,
+    ctx = (CI_CMAC_CTX*)XMALLOC(sizeof(CI_CMAC_CTX), NULL,
         DYNAMIC_TYPE_OPENSSL);
     if (ctx != NULL) {
-        /* Memory for wolfSSL CMAC object is allocated in
-         * wolfSSL_CMAC_Init().
+        /* Memory for cI CMAC object is allocated in
+         * cI_CMAC_Init().
          */
         ctx->internal = NULL;
         /* Allocate memory for EVP cipher context object. */
-        ctx->cctx = wolfSSL_EVP_CIPHER_CTX_new();
+        ctx->cctx = cI_EVP_CIPHER_CTX_new();
         if (ctx->cctx == NULL) {
             XFREE(ctx->internal, NULL, DYNAMIC_TYPE_CMAC);
             XFREE(ctx, NULL, DYNAMIC_TYPE_OPENSSL);
@@ -2101,7 +2101,7 @@ WOLFSSL_CMAC_CTX* wolfSSL_CMAC_CTX_new(void)
  *
  * @param [in] ctx  CMAC context object.
  */
-void wolfSSL_CMAC_CTX_free(WOLFSSL_CMAC_CTX *ctx)
+void cI_CMAC_CTX_free(CI_CMAC_CTX *ctx)
 {
     if (ctx != NULL) {
         /* Deallocate dynamically allocated fields. */
@@ -2112,8 +2112,8 @@ void wolfSSL_CMAC_CTX_free(WOLFSSL_CMAC_CTX *ctx)
             XFREE(ctx->internal, NULL, DYNAMIC_TYPE_CMAC);
         }
         if (ctx->cctx != NULL) {
-            wolfSSL_EVP_CIPHER_CTX_cleanup(ctx->cctx);
-            wolfSSL_EVP_CIPHER_CTX_free(ctx->cctx);
+            cI_EVP_CIPHER_CTX_cleanup(ctx->cctx);
+            cI_EVP_CIPHER_CTX_free(ctx->cctx);
         }
         /* Deallocate CMAC context object. */
         XFREE(ctx, NULL, DYNAMIC_TYPE_OPENSSL);
@@ -2126,9 +2126,9 @@ void wolfSSL_CMAC_CTX_free(WOLFSSL_CMAC_CTX *ctx)
  * @return  EVP cipher context.
  * @return  NULL when ctx is NULL.
  */
-WOLFSSL_EVP_CIPHER_CTX* wolfSSL_CMAC_CTX_get0_cipher_ctx(WOLFSSL_CMAC_CTX* ctx)
+CI_EVP_CIPHER_CTX* cI_CMAC_CTX_get0_cipher_ctx(CI_CMAC_CTX* ctx)
 {
-    WOLFSSL_EVP_CIPHER_CTX* cctx = NULL;
+    CI_EVP_CIPHER_CTX* cctx = NULL;
 
     if (ctx != NULL) {
         /* Return EVP cipher context object. */
@@ -2145,20 +2145,20 @@ WOLFSSL_EVP_CIPHER_CTX* wolfSSL_CMAC_CTX_get0_cipher_ctx(WOLFSSL_CMAC_CTX* ctx)
  * @param [in]      keySz   Length of key in bytes.
  * @param [in]      cipher  EVP cipher object describing encryption algorithm
  *                          to use.
- * @param [in]      engine  wolfSSL Engine. Not used.
+ * @param [in]      engine  cI Engine. Not used.
  * @return  1 on success.
  * @return  0 when ctx or cipher is NULL.
  * @return  0 when cipher is not an AES-CBC algorithm.
  * @return  0 when key length does not match cipher.
  */
-int wolfSSL_CMAC_Init(WOLFSSL_CMAC_CTX* ctx, const void *key, size_t keySz,
-    const WOLFSSL_EVP_CIPHER* cipher, WOLFSSL_ENGINE* engine)
+int cI_CMAC_Init(CI_CMAC_CTX* ctx, const void *key, size_t keySz,
+    const CI_EVP_CIPHER* cipher, CI_ENGINE* engine)
 {
     int ret = 1;
 
     (void)engine;
 
-    WOLFSSL_ENTER("wolfSSL_CMAC_Init");
+    CI_ENTER("cI_CMAC_Init");
 
     /* Validate parameters. */
     if ((ctx == NULL) || (cipher == NULL)) {
@@ -2167,18 +2167,18 @@ int wolfSSL_CMAC_Init(WOLFSSL_CMAC_CTX* ctx, const void *key, size_t keySz,
     /* Only AES-CBC ciphers are supported. */
     if ((ret == 1) && (cipher != EVP_AES_128_CBC) &&
             (cipher != EVP_AES_192_CBC) && (cipher != EVP_AES_256_CBC)) {
-        WOLFSSL_MSG("wolfSSL_CMAC_Init: requested cipher is unsupported");
+        CI_MSG("cI_CMAC_Init: requested cipher is unsupported");
         ret = 0;
     }
     /* Key length must match cipher. */
-    if ((ret == 1) && ((int)keySz != wolfSSL_EVP_Cipher_key_length(cipher))) {
-        WOLFSSL_MSG("wolfSSL_CMAC_Init: "
+    if ((ret == 1) && ((int)keySz != cI_EVP_Cipher_key_length(cipher))) {
+        CI_MSG("cI_CMAC_Init: "
                     "supplied key size doesn't match requested cipher");
         ret = 0;
     }
 
     if ((ret == 1) && (ctx->internal == NULL)) {
-        /* Allocate memory for wolfSSL CMAC object. */
+        /* Allocate memory for cI CMAC object. */
         ctx->internal = (Cmac*)XMALLOC(sizeof(Cmac), NULL, DYNAMIC_TYPE_CMAC);
         if (ctx->internal == NULL)
             ret = 0;
@@ -2187,20 +2187,20 @@ int wolfSSL_CMAC_Init(WOLFSSL_CMAC_CTX* ctx, const void *key, size_t keySz,
     /* Initialize the wolfCrypt CMAC object. */
     if ((ret == 1) && (wc_InitCmac((Cmac*)ctx->internal, (const byte*)key,
             (word32)keySz, WC_CMAC_AES, NULL) != 0)) {
-        WOLFSSL_MSG("wolfSSL_CMAC_Init: wc_InitCmac() failed");
+        CI_MSG("cI_CMAC_Init: wc_InitCmac() failed");
         XFREE(ctx->internal, NULL, DYNAMIC_TYPE_CMAC);
         ctx->internal = NULL;
         ret = 0;
     }
     if (ret == 1) {
         /* Initialize the EVP cipher context object for encryption. */
-        ret = wolfSSL_EVP_CipherInit(ctx->cctx, cipher, (const byte*)key, NULL,
+        ret = cI_EVP_CipherInit(ctx->cctx, cipher, (const byte*)key, NULL,
             1);
-        if (ret != WOLFSSL_SUCCESS)
-            WOLFSSL_MSG("wolfSSL_CMAC_Init: wolfSSL_EVP_CipherInit() failed");
+        if (ret != CI_SUCCESS)
+            CI_MSG("cI_CMAC_Init: cI_EVP_CipherInit() failed");
     }
 
-    WOLFSSL_LEAVE("wolfSSL_CMAC_Init", ret);
+    CI_LEAVE("cI_CMAC_Init", ret);
 
     return ret;
 }
@@ -2213,11 +2213,11 @@ int wolfSSL_CMAC_Init(WOLFSSL_CMAC_CTX* ctx, const void *key, size_t keySz,
  * @return  1 on success.
  * @return  0 when ctx is NULL.
  */
-int wolfSSL_CMAC_Update(WOLFSSL_CMAC_CTX* ctx, const void* data, size_t len)
+int cI_CMAC_Update(CI_CMAC_CTX* ctx, const void* data, size_t len)
 {
     int ret = 1;
 
-    WOLFSSL_ENTER("wolfSSL_CMAC_Update");
+    CI_ENTER("cI_CMAC_Update");
 
     /* Validate parameters. */
     if (ctx == NULL) {
@@ -2230,7 +2230,7 @@ int wolfSSL_CMAC_Update(WOLFSSL_CMAC_CTX* ctx, const void* data, size_t len)
         ret = 0;
     }
 
-    WOLFSSL_LEAVE("wolfSSL_CMAC_Update", ret);
+    CI_LEAVE("cI_CMAC_Update", ret);
 
     return ret;
 }
@@ -2244,13 +2244,13 @@ int wolfSSL_CMAC_Update(WOLFSSL_CMAC_CTX* ctx, const void* data, size_t len)
  * @return  1 on success.
  * @return  0 when ctx is NULL.
  */
-int wolfSSL_CMAC_Final(WOLFSSL_CMAC_CTX* ctx, unsigned char* out, size_t* len)
+int cI_CMAC_Final(CI_CMAC_CTX* ctx, unsigned char* out, size_t* len)
 {
     int ret = 1;
     int blockSize;
     word32 len32;
 
-    WOLFSSL_ENTER("wolfSSL_CMAC_Final");
+    CI_ENTER("cI_CMAC_Final");
 
     /* Validate parameters. */
     if (ctx == NULL) {
@@ -2288,11 +2288,11 @@ int wolfSSL_CMAC_Final(WOLFSSL_CMAC_CTX* ctx, unsigned char* out, size_t* len)
         ctx->internal = NULL;
     }
 
-    WOLFSSL_LEAVE("wolfSSL_CMAC_Final", ret);
+    CI_LEAVE("cI_CMAC_Final", ret);
 
     return ret;
 }
-#endif /* WOLFSSL_CMAC && OPENSSL_EXTRA && WOLFSSL_AES_DIRECT */
+#endif /* CI_CMAC && OPENSSL_EXTRA && CI_AES_DIRECT */
 #endif /* OPENSSL_EXTRA && !WOLFCRYPT_ONLY */
 
 /*******************************************************************************
@@ -2309,11 +2309,11 @@ int wolfSSL_CMAC_Final(WOLFSSL_CMAC_CTX* ctx, unsigned char* out, size_t* len)
  *
  * @param [in, out] key  DES key.
  */
-void wolfSSL_DES_set_odd_parity(WOLFSSL_DES_cblock* key)
+void cI_DES_set_odd_parity(CI_DES_cblock* key)
 {
     int i;
 
-    WOLFSSL_ENTER("wolfSSL_DES_set_odd_parity");
+    CI_ENTER("cI_DES_set_odd_parity");
 
     for (i = 0; i < DES_KEY_SIZE; i++) {
         unsigned char c = (*key)[i];
@@ -2336,13 +2336,13 @@ void wolfSSL_DES_set_odd_parity(WOLFSSL_DES_cblock* key)
  * @return  1 when odd parity on all bytes.
  * @return  0 when even parity on any byte.
  */
-int wolfSSL_DES_check_key_parity(WOLFSSL_DES_cblock *key)
+int cI_DES_check_key_parity(CI_DES_cblock *key)
 {
     int i;
     /* Assume odd parity. */
     unsigned char p = 1;
 
-    WOLFSSL_ENTER("wolfSSL_DES_check_key_parity");
+    CI_ENTER("cI_DES_check_key_parity");
 
     for (i = 0; i < DES_KEY_SIZE; i++) {
         unsigned char c = (*key)[i];
@@ -2363,7 +2363,7 @@ int wolfSSL_DES_check_key_parity(WOLFSSL_DES_cblock *key)
  * @param [in] k2   Second part of key.
  * @param [in] key  DES key as an array of bytes.
  **/
-static int wolfssl_des_check(word32 k1, word32 k2, unsigned char* key)
+static int ci_des_check(word32 k1, word32 k2, unsigned char* key)
 {
     /* Compare the two 32-bit words. */
     return (((word32*)key)[0] == k1) && (((word32*)key)[1] == k2);
@@ -2378,41 +2378,41 @@ static int wolfssl_des_check(word32 k1, word32 k2, unsigned char* key)
  * @return  0 when #key is not a weak key.
  * @return  1 when #key is a weak key.
  */
-int wolfSSL_DES_is_weak_key(WOLFSSL_const_DES_cblock* key)
+int cI_DES_is_weak_key(CI_const_DES_cblock* key)
 {
     int ret = 0;
 
-    WOLFSSL_ENTER("wolfSSL_DES_is_weak_key");
+    CI_ENTER("cI_DES_is_weak_key");
 
     /* Validate parameter. */
     if (key == NULL) {
-        WOLFSSL_MSG("NULL key passed in");
+        CI_MSG("NULL key passed in");
         ret = 1;
     }
 
     /* Check weak keys - endian doesn't matter. */
-    if ((ret == 0) && (wolfssl_des_check(0x01010101, 0x01010101, *key) ||
-                       wolfssl_des_check(0xFEFEFEFE, 0xFEFEFEFE, *key) ||
-                       wolfssl_des_check(0xE0E0E0E0, 0xF1F1F1F1, *key) ||
-                       wolfssl_des_check(0x1F1F1F1F, 0x0E0E0E0E, *key))) {
-        WOLFSSL_MSG("Weak key found");
+    if ((ret == 0) && (ci_des_check(0x01010101, 0x01010101, *key) ||
+                       ci_des_check(0xFEFEFEFE, 0xFEFEFEFE, *key) ||
+                       ci_des_check(0xE0E0E0E0, 0xF1F1F1F1, *key) ||
+                       ci_des_check(0x1F1F1F1F, 0x0E0E0E0E, *key))) {
+        CI_MSG("Weak key found");
         ret = 1;
     }
 
     /* Check semi-weak keys - endian doesn't matter. */
-    if ((ret == 0) && (wolfssl_des_check(0x011F011F, 0x010E010E, *key) ||
-                       wolfssl_des_check(0x1F011F01, 0x0E010E01, *key) ||
-                       wolfssl_des_check(0x01E001E0, 0x01F101F1, *key) ||
-                       wolfssl_des_check(0xE001E001, 0xF101F101, *key) ||
-                       wolfssl_des_check(0x01FE01FE, 0x01FE01FE, *key) ||
-                       wolfssl_des_check(0xFE01FE01, 0xFE01FE01, *key) ||
-                       wolfssl_des_check(0x1FE01FE0, 0x0EF10EF1, *key) ||
-                       wolfssl_des_check(0xE01FE01F, 0xF10EF10E, *key) ||
-                       wolfssl_des_check(0x1FFE1FFE, 0x0EFE0EFE, *key) ||
-                       wolfssl_des_check(0xFE1FFE1F, 0xFE0EFE0E, *key) ||
-                       wolfssl_des_check(0xE0FEE0FE, 0xF1FEF1FE, *key) ||
-                       wolfssl_des_check(0xFEE0FEE0, 0xFEF1FEF1, *key))) {
-        WOLFSSL_MSG("Semi-weak key found");
+    if ((ret == 0) && (ci_des_check(0x011F011F, 0x010E010E, *key) ||
+                       ci_des_check(0x1F011F01, 0x0E010E01, *key) ||
+                       ci_des_check(0x01E001E0, 0x01F101F1, *key) ||
+                       ci_des_check(0xE001E001, 0xF101F101, *key) ||
+                       ci_des_check(0x01FE01FE, 0x01FE01FE, *key) ||
+                       ci_des_check(0xFE01FE01, 0xFE01FE01, *key) ||
+                       ci_des_check(0x1FE01FE0, 0x0EF10EF1, *key) ||
+                       ci_des_check(0xE01FE01F, 0xF10EF10E, *key) ||
+                       ci_des_check(0x1FFE1FFE, 0x0EFE0EFE, *key) ||
+                       ci_des_check(0xFE1FFE1F, 0xFE0EFE0E, *key) ||
+                       ci_des_check(0xE0FEE0FE, 0xF1FEF1FE, *key) ||
+                       ci_des_check(0xFEE0FEE0, 0xFEF1FEF1, *key))) {
+        CI_MSG("Semi-weak key found");
         ret = 1;
     }
 
@@ -2428,25 +2428,25 @@ int wolfSSL_DES_is_weak_key(WOLFSSL_const_DES_cblock* key)
  * @return  -2 when key or schedule is NULL.
  * @return  -2 when key is weak or semi-weak.
  */
-int wolfSSL_DES_set_key_checked(WOLFSSL_const_DES_cblock* key,
-    WOLFSSL_DES_key_schedule* schedule)
+int cI_DES_set_key_checked(CI_const_DES_cblock* key,
+    CI_DES_key_schedule* schedule)
 {
     int ret = 0;
 
     /* Validate parameters. */
     if ((key == NULL) || (schedule == NULL)) {
-        WOLFSSL_MSG("Bad argument passed to wolfSSL_DES_set_key_checked");
+        CI_MSG("Bad argument passed to cI_DES_set_key_checked");
         ret = -2;
     }
 
     /* Check key parity is odd. */
-    if ((ret == 0) && (!wolfSSL_DES_check_key_parity(key))) {
-        WOLFSSL_MSG("Odd parity test fail");
+    if ((ret == 0) && (!cI_DES_check_key_parity(key))) {
+        CI_MSG("Odd parity test fail");
         ret = -1;
     }
     /* Check whether key is weak. */
-    if ((ret == 0) && wolfSSL_DES_is_weak_key(key)) {
-        WOLFSSL_MSG("Weak key found");
+    if ((ret == 0) && cI_DES_is_weak_key(key)) {
+        CI_MSG("Weak key found");
         ret = -2;
     }
     if (ret == 0) {
@@ -2462,8 +2462,8 @@ int wolfSSL_DES_set_key_checked(WOLFSSL_const_DES_cblock* key,
  * @param [in]  key       DES key data.
  * @param [out] schedule  DES key schedule.
  */
-void wolfSSL_DES_set_key_unchecked(WOLFSSL_const_DES_cblock* key,
-    WOLFSSL_DES_key_schedule* schedule)
+void cI_DES_set_key_unchecked(CI_const_DES_cblock* key,
+    CI_DES_key_schedule* schedule)
 {
     /* Validate parameters. */
     if ((key != NULL) && (schedule != NULL)) {
@@ -2481,13 +2481,13 @@ void wolfSSL_DES_set_key_unchecked(WOLFSSL_const_DES_cblock* key,
  * @return  -2 when key or schedule is NULL.
  * @return  -2 when key is weak or semi-weak.
  */
-int wolfSSL_DES_set_key(WOLFSSL_const_DES_cblock* key,
-    WOLFSSL_DES_key_schedule* schedule)
+int cI_DES_set_key(CI_const_DES_cblock* key,
+    CI_DES_key_schedule* schedule)
 {
-#ifdef WOLFSSL_CHECK_DESKEY
-    return wolfSSL_DES_set_key_checked(key, schedule);
+#ifdef CI_CHECK_DESKEY
+    return cI_DES_set_key_checked(key, schedule);
 #else
-    wolfSSL_DES_set_key_unchecked(key, schedule);
+    cI_DES_set_key_unchecked(key, schedule);
     return 0;
 #endif
 }
@@ -2500,18 +2500,18 @@ int wolfSSL_DES_set_key(WOLFSSL_const_DES_cblock* key,
  * @param [out] schedule  DES key schedule.
  * @return  0 on success.
  */
-int wolfSSL_DES_key_sched(WOLFSSL_const_DES_cblock* key,
-    WOLFSSL_DES_key_schedule* schedule)
+int cI_DES_key_sched(CI_const_DES_cblock* key,
+    CI_DES_key_schedule* schedule)
 {
-    WOLFSSL_ENTER("wolfSSL_DES_key_sched");
+    CI_ENTER("cI_DES_key_sched");
 
     /* Check parameters are usable. */
     if ((key == NULL) || (schedule == NULL)) {
-        WOLFSSL_MSG("Null argument passed in");
+        CI_MSG("Null argument passed in");
     }
     else {
         /* Copy the key data into the schedule. */
-        XMEMCPY(schedule, key, sizeof(WOLFSSL_const_DES_cblock));
+        XMEMCPY(schedule, key, sizeof(CI_const_DES_cblock));
     }
 
     return 0;
@@ -2532,21 +2532,21 @@ int wolfSSL_DES_key_sched(WOLFSSL_const_DES_cblock* key,
  * @return  Checksum of encryption.
  * @return  0 on error.
  */
-WOLFSSL_DES_LONG wolfSSL_DES_cbc_cksum(const unsigned char* in,
-    WOLFSSL_DES_cblock* out, long length, WOLFSSL_DES_key_schedule* sc,
-    WOLFSSL_const_DES_cblock* iv)
+CI_DES_LONG cI_DES_cbc_cksum(const unsigned char* in,
+    CI_DES_cblock* out, long length, CI_DES_key_schedule* sc,
+    CI_const_DES_cblock* iv)
 {
-    WOLFSSL_DES_LONG ret = 0;
+    CI_DES_LONG ret = 0;
     int err = 0;
     unsigned char* data = (unsigned char*)in;
     unsigned char* tmp = NULL;
     long dataSz = length;
 
-    WOLFSSL_ENTER("wolfSSL_DES_cbc_cksum");
+    CI_ENTER("cI_DES_cbc_cksum");
 
     /* Validate parameters. */
     if ((in == NULL) || (out == NULL) || (sc == NULL) || (iv == NULL)) {
-        WOLFSSL_MSG("Bad argument passed in");
+        CI_MSG("Bad argument passed in");
         err = 1;
     }
 
@@ -2556,7 +2556,7 @@ WOLFSSL_DES_LONG wolfSSL_DES_cbc_cksum(const unsigned char* in,
         dataSz += DES_BLOCK_SIZE - (dataSz % DES_BLOCK_SIZE);
         data = (unsigned char*)XMALLOC(dataSz, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         if (data == NULL) {
-            WOLFSSL_MSG("Issue creating temporary buffer");
+            CI_MSG("Issue creating temporary buffer");
             err = 1;
         }
         else {
@@ -2570,14 +2570,14 @@ WOLFSSL_DES_LONG wolfSSL_DES_cbc_cksum(const unsigned char* in,
         /* Allocate buffer to hold encrypted data. */
         tmp = (unsigned char*)XMALLOC(dataSz, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         if (tmp == NULL) {
-            WOLFSSL_MSG("Issue creating temporary buffer");
+            CI_MSG("Issue creating temporary buffer");
             err = 1;
         }
     }
 
     if (!err) {
         /* Encrypt data into temporary. */
-        wolfSSL_DES_cbc_encrypt(data, tmp, dataSz, sc, (WOLFSSL_DES_cblock*)iv,
+        cI_DES_cbc_encrypt(data, tmp, dataSz, sc, (CI_DES_cblock*)iv,
             DES_ENCRYPT);
         /* Copy out last block. */
         XMEMCPY((unsigned char*)out, tmp + (dataSz - DES_BLOCK_SIZE),
@@ -2611,30 +2611,30 @@ WOLFSSL_DES_LONG wolfSSL_DES_cbc_cksum(const unsigned char* in,
  * @param [in]  ivec      IV for CBC operation.
  * @param [in]  enc       Whether to encrypt.
  */
-void wolfSSL_DES_cbc_encrypt(const unsigned char* input, unsigned char* output,
-    long length, WOLFSSL_DES_key_schedule* schedule, WOLFSSL_DES_cblock* ivec,
+void cI_DES_cbc_encrypt(const unsigned char* input, unsigned char* output,
+    long length, CI_DES_key_schedule* schedule, CI_DES_cblock* ivec,
     int enc)
 {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     Des* des = NULL;
 #else
     Des  des[1];
 #endif
     byte lastBlock[DES_BLOCK_SIZE];
 
-    WOLFSSL_ENTER("wolfSSL_DES_cbc_encrypt");
+    CI_ENTER("cI_DES_cbc_encrypt");
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     des = XMALLOC(sizeof(Des3), NULL, DYNAMIC_TYPE_CIPHER);
     if (des == NULL) {
-        WOLFSSL_MSG("Failed to allocate memory for Des object");
+        CI_MSG("Failed to allocate memory for Des object");
     }
     else
 #endif
     /* OpenSSL compat, no ret */
     if (wc_Des_SetKey(des, (const byte*)schedule, (const byte*)ivec,
             !enc) != 0) {
-        WOLFSSL_MSG("wc_Des_SetKey return error.");
+        CI_MSG("wc_Des_SetKey return error.");
     }
     else {
         /* Last incomplete block size. 0 means none over. */
@@ -2667,7 +2667,7 @@ void wolfSSL_DES_cbc_encrypt(const unsigned char* input, unsigned char* output,
         }
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(des, NULL, DYNAMIC_TYPE_CIPHER);
 #endif
 }
@@ -2685,22 +2685,22 @@ void wolfSSL_DES_cbc_encrypt(const unsigned char* input, unsigned char* output,
  * @param [in, out] ivec      IV for CBC operation.
  * @param [in]      enc       Whether to encrypt.
  */
-void wolfSSL_DES_ncbc_encrypt(const unsigned char* input, unsigned char* output,
-    long length, WOLFSSL_DES_key_schedule* schedule, WOLFSSL_DES_cblock* ivec,
+void cI_DES_ncbc_encrypt(const unsigned char* input, unsigned char* output,
+    long length, CI_DES_key_schedule* schedule, CI_DES_cblock* ivec,
     int enc)
 {
     unsigned char tmp[DES_IV_SIZE];
     /* Calculate length to a multiple of block size. */
     size_t offset = (size_t)length;
 
-    WOLFSSL_ENTER("wolfSSL_DES_ncbc_encrypt");
+    CI_ENTER("cI_DES_ncbc_encrypt");
 
     offset = (offset + DES_BLOCK_SIZE - 1) / DES_BLOCK_SIZE;
     offset *= DES_BLOCK_SIZE;
     offset -= DES_BLOCK_SIZE;
     if (enc == DES_ENCRYPT) {
         /* Encrypt data. */
-        wolfSSL_DES_cbc_encrypt(input, output, length, schedule, ivec, enc);
+        cI_DES_cbc_encrypt(input, output, length, schedule, ivec, enc);
         /* Use last encrypted block as new IV. */
         XMEMCPY(ivec, output + offset, DES_IV_SIZE);
     }
@@ -2708,7 +2708,7 @@ void wolfSSL_DES_ncbc_encrypt(const unsigned char* input, unsigned char* output,
         /* Get last encrypted block for new IV. */
         XMEMCPY(tmp, input + offset, DES_IV_SIZE);
         /* Decrypt data. */
-        wolfSSL_DES_cbc_encrypt(input, output, length, schedule, ivec, enc);
+        cI_DES_cbc_encrypt(input, output, length, schedule, ivec, enc);
         /* Use last encrypted block as new IV. */
         XMEMCPY(ivec, tmp, DES_IV_SIZE);
     }
@@ -2716,7 +2716,7 @@ void wolfSSL_DES_ncbc_encrypt(const unsigned char* input, unsigned char* output,
 
 /* Encrypt/decrypt data with DES-CBC.
  *
- * WOLFSSL_DES_key_schedule is an unsigned char array of size 8.
+ * CI_DES_key_schedule is an unsigned char array of size 8.
  *
  * TODO: OpenSSL expects a length that is a multiple of the block size but
  *       we are padding the last block. This is not a padding API.
@@ -2729,23 +2729,23 @@ void wolfSSL_DES_ncbc_encrypt(const unsigned char* input, unsigned char* output,
  * @param [in, out] ivec      IV for CBC operation.
  * @param [in]      enc       Whether to encrypt.
  */
-void wolfSSL_DES_ede3_cbc_encrypt(const unsigned char* input,
-    unsigned char* output, long sz, WOLFSSL_DES_key_schedule* ks1,
-    WOLFSSL_DES_key_schedule* ks2, WOLFSSL_DES_key_schedule* ks3,
-    WOLFSSL_DES_cblock* ivec, int enc)
+void cI_DES_ede3_cbc_encrypt(const unsigned char* input,
+    unsigned char* output, long sz, CI_DES_key_schedule* ks1,
+    CI_DES_key_schedule* ks2, CI_DES_key_schedule* ks3,
+    CI_DES_cblock* ivec, int enc)
 {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     Des3* des3;
 #else
     Des3  des3[1];
 #endif
 
-    WOLFSSL_ENTER("wolfSSL_DES_ede3_cbc_encrypt");
+    CI_ENTER("cI_DES_ede3_cbc_encrypt");
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     des3 = XMALLOC(sizeof(Des3), NULL, DYNAMIC_TYPE_CIPHER);
     if (des3 == NULL) {
-        WOLFSSL_MSG("Failed to allocate memory for Des3 object");
+        CI_MSG("Failed to allocate memory for Des3 object");
         sz = 0;
     }
 #endif
@@ -2779,7 +2779,7 @@ void wolfSSL_DES_ede3_cbc_encrypt(const unsigned char* input,
                 /* Encrypt full blocks into output. */
                 ret = wc_Des3_CbcEncrypt(des3, output, input, len);
                 (void)ret;
-            #if defined(WOLFSSL_ASYNC_CRYPT)
+            #if defined(CI_ASYNC_CRYPT)
                 ret = wc_AsyncWait(ret, &des3->asyncDev, WC_ASYNC_FLAG_NONE);
                 (void)ret;
             #endif
@@ -2791,7 +2791,7 @@ void wolfSSL_DES_ede3_cbc_encrypt(const unsigned char* input,
                     ret = wc_Des3_CbcEncrypt(des3, output + len, lastBlock,
                         (word32)DES_BLOCK_SIZE);
                     (void)ret;
-                #if defined(WOLFSSL_ASYNC_CRYPT)
+                #if defined(CI_ASYNC_CRYPT)
                     ret = wc_AsyncWait(ret, &des3->asyncDev,
                         WC_ASYNC_FLAG_NONE);
                     (void)ret;
@@ -2820,7 +2820,7 @@ void wolfSSL_DES_ede3_cbc_encrypt(const unsigned char* input,
                 /* Decrypt full blocks into output. */
                 ret = wc_Des3_CbcDecrypt(des3, output, input, len);
                 (void)ret;
-            #if defined(WOLFSSL_ASYNC_CRYPT)
+            #if defined(CI_ASYNC_CRYPT)
                 ret = wc_AsyncWait(ret, &des3->asyncDev, WC_ASYNC_FLAG_NONE);
                 (void)ret;
             #endif
@@ -2830,7 +2830,7 @@ void wolfSSL_DES_ede3_cbc_encrypt(const unsigned char* input,
                     ret = wc_Des3_CbcDecrypt(des3, lastBlock, input + len,
                         (word32)DES_BLOCK_SIZE);
                     (void)ret;
-                #if defined(WOLFSSL_ASYNC_CRYPT)
+                #if defined(CI_ASYNC_CRYPT)
                     ret = wc_AsyncWait(ret, &des3->asyncDev,
                         WC_ASYNC_FLAG_NONE);
                     (void)ret;
@@ -2843,12 +2843,12 @@ void wolfSSL_DES_ede3_cbc_encrypt(const unsigned char* input,
         wc_Des3Free(des3);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(des3, NULL, DYNAMIC_TYPE_CIPHER);
 #endif
 }
 
-#ifdef WOLFSSL_DES_ECB
+#ifdef CI_DES_ECB
 /* Encrypt or decrypt input message desa with key and get output in desb.
  *
  * @param [in]  in   Block to encipher with DES-ECB.
@@ -2856,50 +2856,50 @@ void wolfSSL_DES_ede3_cbc_encrypt(const unsigned char* input,
  * @param [in]  key  DES key schedule.
  * @param [in]  enc  Whether to encrypt.
  */
-void wolfSSL_DES_ecb_encrypt(WOLFSSL_DES_cblock* in, WOLFSSL_DES_cblock* out,
-    WOLFSSL_DES_key_schedule* key, int enc)
+void cI_DES_ecb_encrypt(CI_DES_cblock* in, CI_DES_cblock* out,
+    CI_DES_key_schedule* key, int enc)
 {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     Des* des = NULL;
 #else
     Des  des[1];
 #endif
 
-    WOLFSSL_ENTER("wolfSSL_DES_ecb_encrypt");
+    CI_ENTER("cI_DES_ecb_encrypt");
 
     /* Validate parameters. */
     if ((in == NULL) || (out == NULL) || (key == NULL) ||
            ((enc != DES_ENCRYPT) && (enc != DES_DECRYPT))) {
-        WOLFSSL_MSG("Bad argument passed to wolfSSL_DES_ecb_encrypt");
+        CI_MSG("Bad argument passed to cI_DES_ecb_encrypt");
     }
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     else if ((des = XMALLOC(sizeof(Des), NULL, DYNAMIC_TYPE_CIPHER)) == NULL) {
-        WOLFSSL_MSG("Failed to allocate memory for Des object");
+        CI_MSG("Failed to allocate memory for Des object");
     }
 #endif
     /* Set key in wolfCrypt DES object for encryption or decryption.
-     * DES_ENCRYPT = 1, wolfSSL DES_ENCRYPTION = 0.
-     * DES_DECRYPT = 0, wolfSSL DES_DECRYPTION = 1.
+     * DES_ENCRYPT = 1, cI DES_ENCRYPTION = 0.
+     * DES_DECRYPT = 0, cI DES_DECRYPTION = 1.
      */
     else if (wc_Des_SetKey(des, (const byte*)key, NULL, !enc) != 0) {
-        WOLFSSL_MSG("wc_Des_SetKey return error.");
+        CI_MSG("wc_Des_SetKey return error.");
     }
     else if (enc == DES_ENCRYPT) {
         /* Encrypt a block with wolfCrypt DES object. */
         if (wc_Des_EcbEncrypt(des, (byte*)out, (const byte*)in, DES_KEY_SIZE)
                 != 0) {
-            WOLFSSL_MSG("wc_Des_EcbEncrypt return error.");
+            CI_MSG("wc_Des_EcbEncrypt return error.");
         }
     }
     else {
         /* Decrypt a block with wolfCrypt DES object. */
         if (wc_Des_EcbDecrypt(des, (byte*)out, (const byte*)in, DES_KEY_SIZE)
                 != 0) {
-            WOLFSSL_MSG("wc_Des_EcbDecrpyt return error.");
+            CI_MSG("wc_Des_EcbDecrpyt return error.");
         }
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(des, NULL, DYNAMIC_TYPE_CIPHER);
 #endif
 }
@@ -2917,7 +2917,7 @@ void wolfSSL_DES_ecb_encrypt(WOLFSSL_DES_cblock* in, WOLFSSL_DES_cblock* out,
 
 #ifdef OPENSSL_EXTRA
 
-#if !defined(NO_AES) && !defined(WOLFSSL_NO_OPENSSL_AES_LOW_LEVEL_API)
+#if !defined(NO_AES) && !defined(CI_NO_OPENSSL_AES_LOW_LEVEL_API)
 
 /* Sets the key into the AES key object for encryption or decryption.
  *
@@ -2931,7 +2931,7 @@ void wolfSSL_DES_ecb_encrypt(WOLFSSL_DES_cblock* in, WOLFSSL_DES_cblock* out,
  * @return  -1 when key or aes is NULL.
  * @return  -1 when setting key with wolfCrypt fails.
  */
-static int wolfssl_aes_set_key(const unsigned char *key, const int bits,
+static int ci_aes_set_key(const unsigned char *key, const int bits,
     AES_KEY *aes, int enc)
 {
     typedef char aes_test[sizeof(AES_KEY) >= sizeof(Aes) ? 1 : -1];
@@ -2939,19 +2939,19 @@ static int wolfssl_aes_set_key(const unsigned char *key, const int bits,
 
     /* Validate parameters. */
     if ((key == NULL) || (aes == NULL)) {
-        WOLFSSL_MSG("Null argument passed in");
+        CI_MSG("Null argument passed in");
         return -1;
     }
 
     XMEMSET(aes, 0, sizeof(AES_KEY));
 
     if (wc_AesInit((Aes*)aes, NULL, INVALID_DEVID) != 0) {
-        WOLFSSL_MSG("Error in initting AES key");
+        CI_MSG("Error in initting AES key");
         return -1;
     }
 
     if (wc_AesSetKey((Aes*)aes, key, ((bits)/8), NULL, enc) != 0) {
-        WOLFSSL_MSG("Error in setting AES key");
+        CI_MSG("Error in setting AES key");
         return -1;
     }
     return 0;
@@ -2966,12 +2966,12 @@ static int wolfssl_aes_set_key(const unsigned char *key, const int bits,
  * @return  -1 when key or aes is NULL.
  * @return  -1 when setting key with wolfCrypt fails.
  */
-int wolfSSL_AES_set_encrypt_key(const unsigned char *key, const int bits,
+int cI_AES_set_encrypt_key(const unsigned char *key, const int bits,
     AES_KEY *aes)
 {
-    WOLFSSL_ENTER("wolfSSL_AES_set_encrypt_key");
+    CI_ENTER("cI_AES_set_encrypt_key");
 
-    return wolfssl_aes_set_key(key, bits, aes, AES_ENCRYPT);
+    return ci_aes_set_key(key, bits, aes, AES_ENCRYPT);
 }
 
 /* Sets the key into the AES key object for decryption.
@@ -2983,18 +2983,18 @@ int wolfSSL_AES_set_encrypt_key(const unsigned char *key, const int bits,
  * @return  -1 when key or aes is NULL.
  * @return  -1 when setting key with wolfCrypt fails.
  */
-int wolfSSL_AES_set_decrypt_key(const unsigned char *key, const int bits,
+int cI_AES_set_decrypt_key(const unsigned char *key, const int bits,
     AES_KEY *aes)
 {
-    WOLFSSL_ENTER("wolfSSL_AES_set_decrypt_key");
+    CI_ENTER("cI_AES_set_decrypt_key");
 
-    return wolfssl_aes_set_key(key, bits, aes, AES_DECRYPT);
+    return ci_aes_set_key(key, bits, aes, AES_DECRYPT);
 }
 
-#ifdef WOLFSSL_AES_DIRECT
+#ifdef CI_AES_DIRECT
 /* Encrypt a 16-byte block of data using AES-ECB.
  *
- * wolfSSL_AES_set_encrypt_key() must have been called.
+ * cI_AES_set_encrypt_key() must have been called.
  *
  * #input must contain AES_BLOCK_SIZE bytes of data.
  * #output must be a buffer at least AES_BLOCK_SIZE bytes in length.
@@ -3003,21 +3003,21 @@ int wolfSSL_AES_set_decrypt_key(const unsigned char *key, const int bits,
  * @param [out] output  Encrypted data.
  * @param [in]  key     AES key to use for encryption.
  */
-void wolfSSL_AES_encrypt(const unsigned char* input, unsigned char* output,
+void cI_AES_encrypt(const unsigned char* input, unsigned char* output,
     AES_KEY *key)
 {
-    WOLFSSL_ENTER("wolfSSL_AES_encrypt");
+    CI_ENTER("cI_AES_encrypt");
 
     /* Validate parameters. */
     if ((input == NULL) || (output == NULL) || (key == NULL)) {
-        WOLFSSL_MSG("Null argument passed in");
+        CI_MSG("Null argument passed in");
     }
     else
 #if !defined(HAVE_SELFTEST) && \
     (!defined(HAVE_FIPS) || (defined(FIPS_VERSION_GE) && FIPS_VERSION_GE(5,3)))
     /* Encrypt a block with wolfCrypt AES. */
     if (wc_AesEncryptDirect((Aes*)key, output, input) != 0) {
-        WOLFSSL_MSG("wc_AesEncryptDirect failed");
+        CI_MSG("wc_AesEncryptDirect failed");
     }
 #else
     {
@@ -3030,7 +3030,7 @@ void wolfSSL_AES_encrypt(const unsigned char* input, unsigned char* output,
 
 /* Decrypt a 16-byte block of data using AES-ECB.
  *
- * wolfSSL_AES_set_decrypt_key() must have been called.
+ * cI_AES_set_decrypt_key() must have been called.
  *
  * #input must contain AES_BLOCK_SIZE bytes of data.
  * #output must be a buffer at least AES_BLOCK_SIZE bytes in length.
@@ -3039,21 +3039,21 @@ void wolfSSL_AES_encrypt(const unsigned char* input, unsigned char* output,
  * @param [out] output  Decrypted data.
  * @param [in]  key     AES key to use for encryption.
  */
-void wolfSSL_AES_decrypt(const unsigned char* input, unsigned char* output,
+void cI_AES_decrypt(const unsigned char* input, unsigned char* output,
     AES_KEY *key)
 {
-    WOLFSSL_ENTER("wolfSSL_AES_decrypt");
+    CI_ENTER("cI_AES_decrypt");
 
     /* Validate parameters. */
     if ((input == NULL) || (output == NULL) || (key == NULL)) {
-        WOLFSSL_MSG("Null argument passed in");
+        CI_MSG("Null argument passed in");
     }
     else
 #if !defined(HAVE_SELFTEST) && \
     (!defined(HAVE_FIPS) || (defined(FIPS_VERSION_GE) && FIPS_VERSION_GE(5,3)))
     /* Decrypt a block with wolfCrypt AES. */
     if (wc_AesDecryptDirect((Aes*)key, output, input) != 0) {
-        WOLFSSL_MSG("wc_AesDecryptDirect failed");
+        CI_MSG("wc_AesDecryptDirect failed");
     }
 #else
     {
@@ -3062,14 +3062,14 @@ void wolfSSL_AES_decrypt(const unsigned char* input, unsigned char* output,
     }
 #endif
 }
-#endif /* WOLFSSL_AES_DIRECT */
+#endif /* CI_AES_DIRECT */
 
 
 
 #ifdef HAVE_AES_ECB
 /* Encrypt/decrypt a 16-byte block of data using AES-ECB.
  *
- * wolfSSL_AES_set_encrypt_key() or wolfSSL_AES_set_decrypt_key ()must have been
+ * cI_AES_set_encrypt_key() or cI_AES_set_decrypt_key ()must have been
  * called.
  *
  * #input must contain AES_BLOCK_SIZE bytes of data.
@@ -3081,29 +3081,29 @@ void wolfSSL_AES_decrypt(const unsigned char* input, unsigned char* output,
  * @param [in]  enc  Whether to encrypt.
  *                   AES_ENCRPT for encryption, AES_DECRYPT for decryption.
  */
-void wolfSSL_AES_ecb_encrypt(const unsigned char *in, unsigned char* out,
+void cI_AES_ecb_encrypt(const unsigned char *in, unsigned char* out,
     AES_KEY *key, const int enc)
 {
-    WOLFSSL_ENTER("wolfSSL_AES_ecb_encrypt");
+    CI_ENTER("cI_AES_ecb_encrypt");
 
     /* Validate parameters. */
     if ((key == NULL) || (in == NULL) || (out == NULL)) {
-        WOLFSSL_MSG("Error, Null argument passed in");
+        CI_MSG("Error, Null argument passed in");
     }
     else if (enc == AES_ENCRYPT) {
         /* Encrypt block. */
         if (wc_AesEcbEncrypt((Aes*)key, out, in, AES_BLOCK_SIZE) != 0) {
-            WOLFSSL_MSG("Error with AES CBC encrypt");
+            CI_MSG("Error with AES CBC encrypt");
         }
     }
     else {
     #ifdef HAVE_AES_DECRYPT
         /* Decrypt block. */
         if (wc_AesEcbDecrypt((Aes*)key, out, in, AES_BLOCK_SIZE) != 0) {
-            WOLFSSL_MSG("Error with AES CBC decrypt");
+            CI_MSG("Error with AES CBC decrypt");
         }
     #else
-        WOLFSSL_MSG("AES decryption not compiled in");
+        CI_MSG("AES decryption not compiled in");
     #endif
     }
 }
@@ -3112,7 +3112,7 @@ void wolfSSL_AES_ecb_encrypt(const unsigned char *in, unsigned char* out,
 #ifdef HAVE_AES_CBC
 /* Encrypt/decrypt data with IV using AES-CBC.
  *
- * wolfSSL_AES_set_encrypt_key() or wolfSSL_AES_set_decrypt_key() must have been
+ * cI_AES_set_encrypt_key() or cI_AES_set_decrypt_key() must have been
  * called.
  *
  * @param [in]       in   Data to encipher.
@@ -3125,15 +3125,15 @@ void wolfSSL_AES_ecb_encrypt(const unsigned char *in, unsigned char* out,
  * @param [in]       enc  Whether to encrypt.
  *                   AES_ENCRPT for encryption, AES_DECRYPT for decryption.
  */
-void wolfSSL_AES_cbc_encrypt(const unsigned char *in, unsigned char* out,
+void cI_AES_cbc_encrypt(const unsigned char *in, unsigned char* out,
     size_t len, AES_KEY *key, unsigned char* iv, const int enc)
 {
-    WOLFSSL_ENTER("wolfSSL_AES_cbc_encrypt");
+    CI_ENTER("cI_AES_cbc_encrypt");
 
     /* Validate parameters. */
     if ((key == NULL) || (in == NULL) || (out == NULL) || (iv == NULL) ||
             (len == 0)) {
-        WOLFSSL_MSG("Error, Null argument passed in");
+        CI_MSG("Error, Null argument passed in");
     }
     /* Set IV for operation. */
     else {
@@ -3141,18 +3141,18 @@ void wolfSSL_AES_cbc_encrypt(const unsigned char *in, unsigned char* out,
         Aes* aes = (Aes*)key;
 
         if ((ret = wc_AesSetIV(aes, (const byte*)iv)) != 0) {
-            WOLFSSL_MSG("Error with setting iv");
+            CI_MSG("Error with setting iv");
         }
         else if (enc == AES_ENCRYPT) {
             /* Encrypt with wolfCrypt AES object. */
             if ((ret = wc_AesCbcEncrypt(aes, out, in, (word32)len)) != 0) {
-                WOLFSSL_MSG("Error with AES CBC encrypt");
+                CI_MSG("Error with AES CBC encrypt");
             }
         }
         else {
             /* Decrypt with wolfCrypt AES object. */
             if ((ret = wc_AesCbcDecrypt(aes, out, in, (word32)len)) != 0) {
-                WOLFSSL_MSG("Error with AES CBC decrypt");
+                CI_MSG("Error with AES CBC decrypt");
             }
         }
 
@@ -3167,7 +3167,7 @@ void wolfSSL_AES_cbc_encrypt(const unsigned char *in, unsigned char* out,
 
 /* Encrypt/decrypt data with IV using AES-CFB.
  *
- * wolfSSL_AES_set_encrypt_key() must have been called.
+ * cI_AES_set_encrypt_key() must have been called.
  *
  * @param [in]       in   Data to encipher.
  * @param [out]      out  Enciphered data.
@@ -3180,11 +3180,11 @@ void wolfSSL_AES_cbc_encrypt(const unsigned char *in, unsigned char* out,
  * @param [in]       enc  Whether to encrypt.
  *                   AES_ENCRPT for encryption, AES_DECRYPT for decryption.
  */
-void wolfSSL_AES_cfb128_encrypt(const unsigned char *in, unsigned char* out,
+void cI_AES_cfb128_encrypt(const unsigned char *in, unsigned char* out,
     size_t len, AES_KEY *key, unsigned char* iv, int* num, const int enc)
 {
-#ifndef WOLFSSL_AES_CFB
-    WOLFSSL_MSG("CFB mode not enabled please use macro WOLFSSL_AES_CFB");
+#ifndef CI_AES_CFB
+    CI_MSG("CFB mode not enabled please use macro CI_AES_CFB");
 
     (void)in;
     (void)out;
@@ -3194,11 +3194,11 @@ void wolfSSL_AES_cfb128_encrypt(const unsigned char *in, unsigned char* out,
     (void)num;
     (void)enc;
 #else
-    WOLFSSL_ENTER("wolfSSL_AES_cfb_encrypt");
+    CI_ENTER("cI_AES_cfb_encrypt");
 
     /* Validate parameters. */
     if ((key == NULL) || (in == NULL) || (out == NULL) || (iv == NULL)) {
-        WOLFSSL_MSG("Error, Null argument passed in");
+        CI_MSG("Error, Null argument passed in");
     }
     else {
         int ret;
@@ -3213,13 +3213,13 @@ void wolfSSL_AES_cfb128_encrypt(const unsigned char *in, unsigned char* out,
         if (enc == AES_ENCRYPT) {
             /* Encrypt data with AES-CFB. */
             if ((ret = wc_AesCfbEncrypt(aes, out, in, (word32)len)) != 0) {
-                WOLFSSL_MSG("Error with AES CBC encrypt");
+                CI_MSG("Error with AES CBC encrypt");
             }
         }
         else {
             /* Decrypt data with AES-CFB. */
             if ((ret = wc_AesCfbDecrypt(aes, out, in, (word32)len)) != 0) {
-                WOLFSSL_MSG("Error with AES CBC decrypt");
+                CI_MSG("Error with AES CBC decrypt");
             }
         }
 
@@ -3233,7 +3233,7 @@ void wolfSSL_AES_cfb128_encrypt(const unsigned char *in, unsigned char* out,
             }
         }
     }
-#endif /* WOLFSSL_AES_CFB */
+#endif /* CI_AES_CFB */
 }
 
 /* wc_AesKey*Wrap_ex API not available in FIPS and SELFTEST */
@@ -3249,17 +3249,17 @@ void wolfSSL_AES_cfb128_encrypt(const unsigned char *in, unsigned char* out,
  * @return  0 when key, iv, out or in is NULL.
  * @return  0 when key length is not valid.
  */
-int wolfSSL_AES_wrap_key(AES_KEY *key, const unsigned char *iv,
+int cI_AES_wrap_key(AES_KEY *key, const unsigned char *iv,
     unsigned char *out, const unsigned char *in, unsigned int inSz)
 {
     int ret = 0;
     int len = 0;
 
-    WOLFSSL_ENTER("wolfSSL_AES_wrap_key");
+    CI_ENTER("cI_AES_wrap_key");
 
     /* Validate parameters. */
     if ((out == NULL) || (in == NULL)) {
-        WOLFSSL_MSG("Error, Null argument passed in");
+        CI_MSG("Error, Null argument passed in");
         ret = BAD_FUNC_ARG;
     }
 
@@ -3284,17 +3284,17 @@ int wolfSSL_AES_wrap_key(AES_KEY *key, const unsigned char *iv,
  * @return  0 when key, iv, out or in is NULL.
  * @return  0 when wrapped key data length is not valid.
  */
-int wolfSSL_AES_unwrap_key(AES_KEY *key, const unsigned char *iv,
+int cI_AES_unwrap_key(AES_KEY *key, const unsigned char *iv,
     unsigned char *out, const unsigned char *in, unsigned int inSz)
 {
     int ret = 0;
     int len = 0;
 
-    WOLFSSL_ENTER("wolfSSL_AES_wrap_key");
+    CI_ENTER("cI_AES_wrap_key");
 
     /* Validate parameters. */
     if ((out == NULL) || (in == NULL)) {
-        WOLFSSL_MSG("Error, Null argument passed in");
+        CI_MSG("Error, Null argument passed in");
         ret = BAD_FUNC_ARG;
     }
 
@@ -3322,26 +3322,26 @@ int wolfSSL_AES_unwrap_key(AES_KEY *key, const unsigned char *iv,
  * @return  0 when in, out, cbc, key or iv are NULL.
  * @return  0 when len is less than or equal to 16 bytes.
  */
-size_t wolfSSL_CRYPTO_cts128_encrypt(const unsigned char *in,
+size_t cI_CRYPTO_cts128_encrypt(const unsigned char *in,
     unsigned char *out, size_t len, const void *key, unsigned char *iv,
-    WOLFSSL_CBC128_CB cbc)
+    CI_CBC128_CB cbc)
 {
-    byte lastBlk[WOLFSSL_CTS128_BLOCK_SZ];
-    int lastBlkLen = len % WOLFSSL_CTS128_BLOCK_SZ;
+    byte lastBlk[CI_CTS128_BLOCK_SZ];
+    int lastBlkLen = len % CI_CTS128_BLOCK_SZ;
 
-    WOLFSSL_ENTER("wolfSSL_CRYPTO_cts128_encrypt");
+    CI_ENTER("cI_CRYPTO_cts128_encrypt");
 
     /* Validate parameters. */
-    if ((in == NULL) || (out == NULL) || (len <= WOLFSSL_CTS128_BLOCK_SZ) ||
+    if ((in == NULL) || (out == NULL) || (len <= CI_CTS128_BLOCK_SZ) ||
             (cbc == NULL) || (key == NULL) || (iv == NULL)) {
-        WOLFSSL_MSG("Bad parameter");
+        CI_MSG("Bad parameter");
         len = 0;
     }
 
     if (len > 0) {
         /* Must have a last block. */
         if (lastBlkLen == 0) {
-            lastBlkLen = WOLFSSL_CTS128_BLOCK_SZ;
+            lastBlkLen = CI_CTS128_BLOCK_SZ;
         }
 
         /* Encrypt data up to last block */
@@ -3353,11 +3353,11 @@ size_t wolfSSL_CRYPTO_cts128_encrypt(const unsigned char *in,
 
         /* RFC2040: Pad Pn with zeros at the end to create P of length BB. */
         XMEMCPY(lastBlk, in, lastBlkLen);
-        XMEMSET(lastBlk + lastBlkLen, 0, WOLFSSL_CTS128_BLOCK_SZ - lastBlkLen);
+        XMEMSET(lastBlk + lastBlkLen, 0, CI_CTS128_BLOCK_SZ - lastBlkLen);
         /* RFC2040: Select the first Ln bytes of En-1 to create Cn */
-        XMEMCPY(out, out - WOLFSSL_CTS128_BLOCK_SZ, lastBlkLen);
+        XMEMCPY(out, out - CI_CTS128_BLOCK_SZ, lastBlkLen);
         /* Encrypt last block. */
-        (*cbc)(lastBlk, out - WOLFSSL_CTS128_BLOCK_SZ, WOLFSSL_CTS128_BLOCK_SZ,
+        (*cbc)(lastBlk, out - CI_CTS128_BLOCK_SZ, CI_CTS128_BLOCK_SZ,
                 key, iv, AES_ENCRYPT);
     }
 
@@ -3376,57 +3376,57 @@ size_t wolfSSL_CRYPTO_cts128_encrypt(const unsigned char *in,
  * @return  0 when in, out, cbc, key or iv are NULL.
  * @return  0 when len is less than or equal to 16 bytes.
  */
-size_t wolfSSL_CRYPTO_cts128_decrypt(const unsigned char *in,
+size_t cI_CRYPTO_cts128_decrypt(const unsigned char *in,
     unsigned char *out, size_t len, const void *key, unsigned char *iv,
-    WOLFSSL_CBC128_CB cbc)
+    CI_CBC128_CB cbc)
 {
-    byte lastBlk[WOLFSSL_CTS128_BLOCK_SZ];
-    byte prevBlk[WOLFSSL_CTS128_BLOCK_SZ];
-    int lastBlkLen = len % WOLFSSL_CTS128_BLOCK_SZ;
+    byte lastBlk[CI_CTS128_BLOCK_SZ];
+    byte prevBlk[CI_CTS128_BLOCK_SZ];
+    int lastBlkLen = len % CI_CTS128_BLOCK_SZ;
 
-    WOLFSSL_ENTER("wolfSSL_CRYPTO_cts128_decrypt");
+    CI_ENTER("cI_CRYPTO_cts128_decrypt");
 
     /* Validate parameters. */
-    if ((in == NULL) || (out == NULL) || (len <= WOLFSSL_CTS128_BLOCK_SZ) ||
+    if ((in == NULL) || (out == NULL) || (len <= CI_CTS128_BLOCK_SZ) ||
             (cbc == NULL) || (key == NULL) || (iv == NULL)) {
-        WOLFSSL_MSG("Bad parameter");
+        CI_MSG("Bad parameter");
         len = 0;
     }
 
     if (len > 0) {
         /* Must have a last block. */
         if (lastBlkLen == 0) {
-            lastBlkLen = WOLFSSL_CTS128_BLOCK_SZ;
+            lastBlkLen = CI_CTS128_BLOCK_SZ;
         }
 
-        if (len - lastBlkLen - WOLFSSL_CTS128_BLOCK_SZ != 0) {
+        if (len - lastBlkLen - CI_CTS128_BLOCK_SZ != 0) {
             /* Decrypt up to last two blocks */
-            (*cbc)(in, out, len - lastBlkLen - WOLFSSL_CTS128_BLOCK_SZ, key, iv,
+            (*cbc)(in, out, len - lastBlkLen - CI_CTS128_BLOCK_SZ, key, iv,
                     AES_DECRYPTION);
 
             /* Move to last two blocks */
-            in += len - lastBlkLen - WOLFSSL_CTS128_BLOCK_SZ;
-            out += len - lastBlkLen - WOLFSSL_CTS128_BLOCK_SZ;
+            in += len - lastBlkLen - CI_CTS128_BLOCK_SZ;
+            out += len - lastBlkLen - CI_CTS128_BLOCK_SZ;
         }
 
         /* RFC2040: Decrypt Cn-1 to create Dn.
          * Use 0 buffer as IV to do straight decryption.
          * This places the Cn-1 block at lastBlk */
-        XMEMSET(lastBlk, 0, WOLFSSL_CTS128_BLOCK_SZ);
-        (*cbc)(in, prevBlk, WOLFSSL_CTS128_BLOCK_SZ, key, lastBlk, AES_DECRYPT);
+        XMEMSET(lastBlk, 0, CI_CTS128_BLOCK_SZ);
+        (*cbc)(in, prevBlk, CI_CTS128_BLOCK_SZ, key, lastBlk, AES_DECRYPT);
         /* RFC2040: Append the tail (BB minus Ln) bytes of Xn to Cn
          *          to create En. */
-        XMEMCPY(prevBlk, in + WOLFSSL_CTS128_BLOCK_SZ, lastBlkLen);
+        XMEMCPY(prevBlk, in + CI_CTS128_BLOCK_SZ, lastBlkLen);
         /* Cn and Cn-1 can now be decrypted */
-        (*cbc)(prevBlk, out, WOLFSSL_CTS128_BLOCK_SZ, key, iv, AES_DECRYPT);
-        (*cbc)(lastBlk, lastBlk, WOLFSSL_CTS128_BLOCK_SZ, key, iv, AES_DECRYPT);
-        XMEMCPY(out + WOLFSSL_CTS128_BLOCK_SZ, lastBlk, lastBlkLen);
+        (*cbc)(prevBlk, out, CI_CTS128_BLOCK_SZ, key, iv, AES_DECRYPT);
+        (*cbc)(lastBlk, lastBlk, CI_CTS128_BLOCK_SZ, key, iv, AES_DECRYPT);
+        XMEMCPY(out + CI_CTS128_BLOCK_SZ, lastBlk, lastBlkLen);
     }
 
     return len;
 }
 #endif /* HAVE_CTS */
-#endif /* !NO_AES && !WOLFSSL_NO_OPENSSL_AES_LOW_LEVEL_API */
+#endif /* !NO_AES && !CI_NO_OPENSSL_AES_LOW_LEVEL_API */
 #endif /* OPENSSL_EXTRA */
 
 /*******************************************************************************
@@ -3446,21 +3446,21 @@ size_t wolfSSL_CRYPTO_cts128_decrypt(const unsigned char *in,
  * @param [in]  len   Length of key in buffer.
  * @param [in]  data  Key data buffer.
  */
-void wolfSSL_RC4_set_key(WOLFSSL_RC4_KEY* key, int len,
+void cI_RC4_set_key(CI_RC4_KEY* key, int len,
     const unsigned char* data)
 {
-    typedef char rc4_test[sizeof(WOLFSSL_RC4_KEY) >= sizeof(Arc4) ? 1 : -1];
+    typedef char rc4_test[sizeof(CI_RC4_KEY) >= sizeof(Arc4) ? 1 : -1];
     (void)sizeof(rc4_test);
 
-    WOLFSSL_ENTER("wolfSSL_RC4_set_key");
+    CI_ENTER("cI_RC4_set_key");
 
     /* Validate parameters. */
     if ((key == NULL) || (len < 0) || (data == NULL)) {
-        WOLFSSL_MSG("bad argument passed in");
+        CI_MSG("bad argument passed in");
     }
     else {
         /* Reset wolfCrypt Arc4 object. */
-        XMEMSET(key, 0, sizeof(WOLFSSL_RC4_KEY));
+        XMEMSET(key, 0, sizeof(CI_RC4_KEY));
         /* Set key into wolfCrypt Arc4 object. */
         wc_Arc4SetKey((Arc4*)key, data, (word32)len);
     }
@@ -3473,14 +3473,14 @@ void wolfSSL_RC4_set_key(WOLFSSL_RC4_KEY* key, int len,
  * @param [in]  in   Data to encrypt/decrypt.
  * @param [out] out  Enciphered data.
  */
-void wolfSSL_RC4(WOLFSSL_RC4_KEY* key, size_t len, const unsigned char* in,
+void cI_RC4(CI_RC4_KEY* key, size_t len, const unsigned char* in,
     unsigned char* out)
 {
-    WOLFSSL_ENTER("wolfSSL_RC4");
+    CI_ENTER("cI_RC4");
 
     /* Validate parameters. */
     if ((key == NULL) || (in == NULL) || (out == NULL)) {
-        WOLFSSL_MSG("Bad argument passed in");
+        CI_MSG("Bad argument passed in");
     }
     else {
         /* Encrypt/decrypt data. */
@@ -3495,5 +3495,5 @@ void wolfSSL_RC4(WOLFSSL_RC4_KEY* key, size_t len, const unsigned char* in,
  * END OF RC4 API
  ******************************************************************************/
 
-#endif /* WOLFSSL_SSL_CRYPTO_INCLUDED */
+#endif /* CI_SSL_CRYPTO_INCLUDED */
 

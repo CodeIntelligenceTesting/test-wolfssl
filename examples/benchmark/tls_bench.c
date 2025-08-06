@@ -1,15 +1,15 @@
 /* tls_bench.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,7 +23,7 @@
 /*
 Example gcc build statement
 
-  gcc -lwolfssl -lpthread -o tls_bench tls_bench.c
+  gcc -lci -lpthread -o tls_bench tls_bench.c
   ./tls_bench
 
 Or
@@ -36,16 +36,16 @@ Or
 #ifdef HAVE_CONFIG_H
     #include <config.h>
 #endif
-#ifndef WOLFSSL_USER_SETTINGS
-    #include <wolfssl/options.h>
+#ifndef CI_USER_SETTINGS
+    #include <ci/options.h>
 #endif
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/types.h>
-#include <wolfssl/wolfcrypt/wc_port.h>
-#include <wolfssl/ssl.h>
-#include <wolfssl/wolfcrypt/hash.h> /* WC_MAX_DIGEST_SIZE */
-#include <wolfssl/test.h>
-#include <wolfssl/wolfio.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/types.h>
+#include <ci/wolfcrypt/wc_port.h>
+#include <ci/ssl.h>
+#include <ci/wolfcrypt/hash.h> /* WC_MAX_DIGEST_SIZE */
+#include <ci/test.h>
+#include <ci/wolfio.h>
 #include <examples/benchmark/tls_bench.h>
 
 /* force certificate test buffers to be included via headers */
@@ -53,7 +53,7 @@ Or
 #define USE_CERT_BUFFERS_2048
 #undef  USE_CERT_BUFFERS_256
 #define USE_CERT_BUFFERS_256
-#include <wolfssl/certs_test.h>
+#include <ci/certs_test.h>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -69,7 +69,7 @@ Or
 #endif
 
 /* PTHREAD requires server and client enabled */
-#if defined(NO_WOLFSSL_CLIENT) || defined(NO_WOLFSSL_SERVER)
+#if defined(NO_CI_CLIENT) || defined(NO_CI_SERVER)
     #if !defined(SINGLE_THREADED)
         #ifdef __GNUC__  /* GCC compiler */
             #pragma message "PTHREAD requires server and client enabled."
@@ -82,7 +82,7 @@ Or
     #endif
 #endif
 /* Conversely, if both server and client are enabled, we must require pthreads */
-#if !defined(NO_WOLFSSL_CLIENT) && !defined(NO_WOLFSSL_SERVER) \
+#if !defined(NO_CI_CLIENT) && !defined(NO_CI_SERVER) \
     && defined(SINGLE_THREADED)
     #error "threads must be enabled if building benchmark suite \
 to run both client and server. Please define HAVE_PTHREAD if your \
@@ -121,9 +121,9 @@ platform supports it"
     #endif
 #endif
 
-#ifdef WOLFSSL_DTLS
+#ifdef CI_DTLS
     #ifdef BENCH_EMBEDDED
-        /* WOLFSSL_MAX_MTU in internal.h */
+        /* CI_MAX_MTU in internal.h */
         #define TEST_DTLS_PACKET_SIZE   (1500)
     #else
         /* MAX_UDP_SIZE in interna.h */
@@ -136,13 +136,13 @@ platform supports it"
 #define MEM_BUFFER_SZ       (TEST_PACKET_SIZE + 38 + WC_MAX_DIGEST_SIZE)
 #define SHOW_VERBOSE        0 /* Default output is tab delimited format */
 
-#if (!defined(NO_WOLFSSL_CLIENT) || !defined(NO_WOLFSSL_SERVER)) && \
-    !defined(WOLFCRYPT_ONLY) && defined(USE_WOLFSSL_IO)
+#if (!defined(NO_CI_CLIENT) || !defined(NO_CI_SERVER)) && \
+    !defined(WOLFCRYPT_ONLY) && defined(USE_CI_IO)
 
 /* shutdown message - nice signal to server, we are done */
 static const char* kShutdown = "shutdown";
 
-#ifndef NO_WOLFSSL_CLIENT
+#ifndef NO_CI_CLIENT
 PEDANTIC_EXTENSION static const char* kTestStr =
 "Biodiesel cupidatat marfa, cliche aute put a bird on it incididunt elit\n"
 "polaroid. Sunt tattooed bespoke reprehenderit. Sint twee organic id\n"
@@ -225,7 +225,7 @@ PEDANTIC_EXTENSION static const char* kTestStr =
 
 #define MIN_DHKEY_BITS      1024
 
-#if !defined(NO_WOLFSSL_SERVER)
+#if !defined(NO_CI_SERVER)
 /* dh2048 p */
 static const unsigned char dhp[] =
 {
@@ -256,48 +256,48 @@ static const unsigned char dhg[] =
 {
     0x02,
 };
-#endif /* !NO_WOLFSSL_SERVER */
+#endif /* !NO_CI_SERVER */
 #endif /* !NO_DH */
 
-#if defined(WOLFSSL_TLS13) && defined(HAVE_SUPPORTED_CURVES)
+#if defined(CI_TLS13) && defined(HAVE_SUPPORTED_CURVES)
 struct group_info {
     word16 group;
     const char *name;
 };
 
 static struct group_info groups[] = {
-    { WOLFSSL_ECC_SECP160K1, "ECC_SECP160K1" },
-    { WOLFSSL_ECC_SECP160R1, "ECC_SECP160R1" },
-    { WOLFSSL_ECC_SECP160R2, "ECC_SECP160R2" },
-    { WOLFSSL_ECC_SECP192K1, "ECC_SECP192K1" },
-    { WOLFSSL_ECC_SECP192R1, "ECC_SECP192R1" },
-    { WOLFSSL_ECC_SECP224K1, "ECC_SECP224K1" },
-    { WOLFSSL_ECC_SECP224R1, "ECC_SECP224R1" },
-    { WOLFSSL_ECC_SECP256K1, "ECC_SECP256K1" },
-    { WOLFSSL_ECC_SECP256R1, "ECC_SECP256R1" },
-    { WOLFSSL_ECC_SECP384R1, "ECC_SECP384R1" },
-    { WOLFSSL_ECC_SECP521R1, "ECC_SECP521R1" },
-    { WOLFSSL_ECC_BRAINPOOLP256R1, "ECC_BRAINPOOLP256R1" },
-    { WOLFSSL_ECC_BRAINPOOLP384R1, "ECC_BRAINPOOLP384R1" },
-    { WOLFSSL_ECC_BRAINPOOLP512R1, "ECC_BRAINPOOLP512R1" },
-    { WOLFSSL_ECC_X25519, "ECC_X25519" },
-    { WOLFSSL_ECC_X448, "ECC_X448" },
-    { WOLFSSL_FFDHE_2048, "FFDHE_2048" },
-    { WOLFSSL_FFDHE_3072, "FFDHE_3072" },
-    { WOLFSSL_FFDHE_4096, "FFDHE_4096" },
-    { WOLFSSL_FFDHE_6144, "FFDHE_6144" },
-    { WOLFSSL_FFDHE_8192, "FFDHE_8192" },
+    { CI_ECC_SECP160K1, "ECC_SECP160K1" },
+    { CI_ECC_SECP160R1, "ECC_SECP160R1" },
+    { CI_ECC_SECP160R2, "ECC_SECP160R2" },
+    { CI_ECC_SECP192K1, "ECC_SECP192K1" },
+    { CI_ECC_SECP192R1, "ECC_SECP192R1" },
+    { CI_ECC_SECP224K1, "ECC_SECP224K1" },
+    { CI_ECC_SECP224R1, "ECC_SECP224R1" },
+    { CI_ECC_SECP256K1, "ECC_SECP256K1" },
+    { CI_ECC_SECP256R1, "ECC_SECP256R1" },
+    { CI_ECC_SECP384R1, "ECC_SECP384R1" },
+    { CI_ECC_SECP521R1, "ECC_SECP521R1" },
+    { CI_ECC_BRAINPOOLP256R1, "ECC_BRAINPOOLP256R1" },
+    { CI_ECC_BRAINPOOLP384R1, "ECC_BRAINPOOLP384R1" },
+    { CI_ECC_BRAINPOOLP512R1, "ECC_BRAINPOOLP512R1" },
+    { CI_ECC_X25519, "ECC_X25519" },
+    { CI_ECC_X448, "ECC_X448" },
+    { CI_FFDHE_2048, "FFDHE_2048" },
+    { CI_FFDHE_3072, "FFDHE_3072" },
+    { CI_FFDHE_4096, "FFDHE_4096" },
+    { CI_FFDHE_6144, "FFDHE_6144" },
+    { CI_FFDHE_8192, "FFDHE_8192" },
 #ifdef HAVE_PQC
-    { WOLFSSL_KYBER_LEVEL1, "KYBER_LEVEL1" },
-    { WOLFSSL_KYBER_LEVEL3, "KYBER_LEVEL3" },
-    { WOLFSSL_KYBER_LEVEL5, "KYBER_LEVEL5" },
-    { WOLFSSL_P256_KYBER_LEVEL1, "P256_KYBER_LEVEL1" },
-    { WOLFSSL_P384_KYBER_LEVEL3, "P384_KYBER_LEVEL3" },
-    { WOLFSSL_P521_KYBER_LEVEL5, "P521_KYBER_LEVEL5" },
+    { CI_KYBER_LEVEL1, "KYBER_LEVEL1" },
+    { CI_KYBER_LEVEL3, "KYBER_LEVEL3" },
+    { CI_KYBER_LEVEL5, "KYBER_LEVEL5" },
+    { CI_P256_KYBER_LEVEL1, "P256_KYBER_LEVEL1" },
+    { CI_P384_KYBER_LEVEL3, "P384_KYBER_LEVEL3" },
+    { CI_P521_KYBER_LEVEL5, "P521_KYBER_LEVEL5" },
 #endif
     { 0, NULL }
 };
-#endif /* WOLFSSL_TLS13 && HAVE_SUPPORTED_CURVES */
+#endif /* CI_TLS13 && HAVE_SUPPORTED_CURVES */
 
 #ifndef SINGLE_THREADED
 typedef struct {
@@ -338,17 +338,17 @@ typedef struct {
     int runTimeSec;
     int showPeerInfo;
     int showVerbose;
-#ifndef NO_WOLFSSL_SERVER
+#ifndef NO_CI_SERVER
     int listenFd;
 #endif
-#ifdef WOLFSSL_DTLS
+#ifdef CI_DTLS
     int doDTLS;
     struct sockaddr_in serverAddr;
     struct sockaddr_in clientAddr;
 #ifndef SINGLE_THREADED
     int serverReady;
     int clientOrserverOnly;
-    wolfSSL_Mutex dtls_mutex;
+    cI_Mutex dtls_mutex;
     COND_TYPE dtls_cond;
 #endif
 #endif
@@ -379,7 +379,7 @@ typedef struct {
 int myoptind = 0;
 char* myoptarg = NULL;
 
-#ifdef WOLFSSL_DTLS
+#ifdef CI_DTLS
 int DoneHandShake = 0;
 #endif
 
@@ -423,12 +423,12 @@ static double gettime_secs(int reset)
 /* server send callback */
 static int ServerMemSend(info_t* info, char* buf, int sz)
 {
-    THREAD_CHECK_RET(wolfSSL_CondStart(&info->to_client.cond));
+    THREAD_CHECK_RET(cI_CondStart(&info->to_client.cond));
 
 #ifndef BENCH_USE_NONBLOCK
     /* check for overflow */
     if (info->to_client.write_idx + sz > MEM_BUFFER_SZ) {
-        THREAD_CHECK_RET(wolfSSL_CondEnd(&info->to_client.cond));
+        THREAD_CHECK_RET(cI_CondEnd(&info->to_client.cond));
         fprintf(stderr, "ServerMemSend overflow\n");
         return -1;
     }
@@ -442,12 +442,12 @@ static int ServerMemSend(info_t* info, char* buf, int sz)
     info->to_client.write_idx += sz;
     info->to_client.write_bytes += sz;
 
-    THREAD_CHECK_RET(wolfSSL_CondSignal(&info->to_client.cond));
-    THREAD_CHECK_RET(wolfSSL_CondEnd(&info->to_client.cond));
+    THREAD_CHECK_RET(cI_CondSignal(&info->to_client.cond));
+    THREAD_CHECK_RET(cI_CondEnd(&info->to_client.cond));
 
 #ifdef BENCH_USE_NONBLOCK
     if (sz == 0) {
-        return WOLFSSL_CBIO_ERR_WANT_WRITE;
+        return CI_CBIO_ERR_WANT_WRITE;
     }
 #endif
     return sz;
@@ -456,12 +456,12 @@ static int ServerMemSend(info_t* info, char* buf, int sz)
 /* server recv callback */
 static int ServerMemRecv(info_t* info, char* buf, int sz)
 {
-    THREAD_CHECK_RET(wolfSSL_CondStart(&info->to_server.cond));
+    THREAD_CHECK_RET(cI_CondStart(&info->to_server.cond));
 
 #ifndef BENCH_USE_NONBLOCK
     while (info->to_server.write_idx - info->to_server.read_idx < sz &&
             !info->to_client.done) {
-        THREAD_CHECK_RET(wolfSSL_CondWait(&info->to_server.cond));
+        THREAD_CHECK_RET(cI_CondWait(&info->to_server.cond));
     }
 #else
     if (info->to_server.write_idx - info->to_server.read_idx < sz) {
@@ -479,7 +479,7 @@ static int ServerMemRecv(info_t* info, char* buf, int sz)
         info->to_server.write_bytes = info->to_server.write_idx = 0;
     }
 
-    THREAD_CHECK_RET(wolfSSL_CondEnd(&info->to_server.cond));
+    THREAD_CHECK_RET(cI_CondEnd(&info->to_server.cond));
 
     if (info->to_client.done != 0) {
         return -1;
@@ -487,7 +487,7 @@ static int ServerMemRecv(info_t* info, char* buf, int sz)
 
 #ifdef BENCH_USE_NONBLOCK
     if (sz == 0) {
-        return WOLFSSL_CBIO_ERR_WANT_READ;
+        return CI_CBIO_ERR_WANT_READ;
     }
 #endif
     return sz;
@@ -496,14 +496,14 @@ static int ServerMemRecv(info_t* info, char* buf, int sz)
 /* client send callback */
 static int ClientMemSend(info_t* info, char* buf, int sz)
 {
-    THREAD_CHECK_RET(wolfSSL_CondStart(&info->to_server.cond));
+    THREAD_CHECK_RET(cI_CondStart(&info->to_server.cond));
 
 #ifndef BENCH_USE_NONBLOCK
     /* check for overflow */
     if (info->to_server.write_idx + sz > MEM_BUFFER_SZ) {
         fprintf(stderr, "ClientMemSend overflow %d %d %d\n",
             info->to_server.write_idx, sz, MEM_BUFFER_SZ);
-        THREAD_CHECK_RET(wolfSSL_CondEnd(&info->to_server.cond));
+        THREAD_CHECK_RET(cI_CondEnd(&info->to_server.cond));
         return -1;
     }
 #else
@@ -516,12 +516,12 @@ static int ClientMemSend(info_t* info, char* buf, int sz)
     info->to_server.write_idx += sz;
     info->to_server.write_bytes += sz;
 
-    THREAD_CHECK_RET(wolfSSL_CondSignal(&info->to_server.cond));
-    THREAD_CHECK_RET(wolfSSL_CondEnd(&info->to_server.cond));
+    THREAD_CHECK_RET(cI_CondSignal(&info->to_server.cond));
+    THREAD_CHECK_RET(cI_CondEnd(&info->to_server.cond));
 
 #ifdef BENCH_USE_NONBLOCK
     if (sz == 0) {
-        return WOLFSSL_CBIO_ERR_WANT_WRITE;
+        return CI_CBIO_ERR_WANT_WRITE;
     }
 #endif
     return sz;
@@ -530,12 +530,12 @@ static int ClientMemSend(info_t* info, char* buf, int sz)
 /* client recv callback */
 static int ClientMemRecv(info_t* info, char* buf, int sz)
 {
-    THREAD_CHECK_RET(wolfSSL_CondStart(&info->to_client.cond));
+    THREAD_CHECK_RET(cI_CondStart(&info->to_client.cond));
 
 #ifndef BENCH_USE_NONBLOCK
     while (info->to_client.write_idx - info->to_client.read_idx < sz &&
             !info->to_server.done) {
-        THREAD_CHECK_RET(wolfSSL_CondWait(&info->to_client.cond));
+        THREAD_CHECK_RET(cI_CondWait(&info->to_client.cond));
     }
 #else
     if (info->to_client.write_idx - info->to_client.read_idx < sz) {
@@ -553,7 +553,7 @@ static int ClientMemRecv(info_t* info, char* buf, int sz)
         info->to_client.write_bytes = info->to_client.write_idx = 0;
     }
 
-    THREAD_CHECK_RET(wolfSSL_CondEnd(&info->to_client.cond));
+    THREAD_CHECK_RET(cI_CondEnd(&info->to_client.cond));
 
     if (info->to_server.done != 0) {
         return -1;
@@ -561,7 +561,7 @@ static int ClientMemRecv(info_t* info, char* buf, int sz)
 
 #ifdef BENCH_USE_NONBLOCK
     if (sz == 0) {
-        return WOLFSSL_CBIO_ERR_WANT_READ;
+        return CI_CBIO_ERR_WANT_READ;
     }
 #endif
     return sz;
@@ -577,21 +577,21 @@ static int SocketRecv(int sockFd, char* buf, int sz)
         case EAGAIN: /* EAGAIN == EWOULDBLOCK on some systems, but not others */
     #endif
         case SOCKET_EWOULDBLOCK:
-            return WOLFSSL_CBIO_ERR_WANT_READ;
+            return CI_CBIO_ERR_WANT_READ;
         case SOCKET_ECONNRESET:
-            return WOLFSSL_CBIO_ERR_CONN_RST;
+            return CI_CBIO_ERR_CONN_RST;
         case SOCKET_EINTR:
-            return WOLFSSL_CBIO_ERR_ISR;
+            return CI_CBIO_ERR_ISR;
         case SOCKET_ECONNREFUSED: /* DTLS case */
-            return WOLFSSL_CBIO_ERR_WANT_READ;
+            return CI_CBIO_ERR_WANT_READ;
         case SOCKET_ECONNABORTED:
-            return WOLFSSL_CBIO_ERR_CONN_CLOSE;
+            return CI_CBIO_ERR_CONN_CLOSE;
         default:
-            return WOLFSSL_CBIO_ERR_GENERAL;
+            return CI_CBIO_ERR_GENERAL;
         }
     }
     else if (recvd == 0) {
-        return WOLFSSL_CBIO_ERR_CONN_CLOSE;
+        return CI_CBIO_ERR_CONN_CLOSE;
     }
     return recvd;
 }
@@ -605,15 +605,15 @@ static int SocketSend(int sockFd, char* buf, int sz)
         case EAGAIN: /* EAGAIN == EWOULDBLOCK on some systems, but not others */
     #endif
         case SOCKET_EWOULDBLOCK:
-            return WOLFSSL_CBIO_ERR_WANT_READ;
+            return CI_CBIO_ERR_WANT_READ;
         case SOCKET_ECONNRESET:
-            return WOLFSSL_CBIO_ERR_CONN_RST;
+            return CI_CBIO_ERR_CONN_RST;
         case SOCKET_EINTR:
-            return WOLFSSL_CBIO_ERR_ISR;
+            return CI_CBIO_ERR_ISR;
         case SOCKET_EPIPE:
-            return WOLFSSL_CBIO_ERR_CONN_CLOSE;
+            return CI_CBIO_ERR_CONN_CLOSE;
         default:
-            return WOLFSSL_CBIO_ERR_GENERAL;
+            return CI_CBIO_ERR_GENERAL;
         }
     }
     else if (sent == 0) {
@@ -621,11 +621,11 @@ static int SocketSend(int sockFd, char* buf, int sz)
     }
     return sent;
 }
-#if defined(WOLFSSL_DTLS) && !defined(NO_WOLFSSL_SERVER)
-static int ReceiveFrom(WOLFSSL *ssl, int sd, char *buf, int sz)
+#if defined(CI_DTLS) && !defined(NO_CI_SERVER)
+static int ReceiveFrom(CI *ssl, int sd, char *buf, int sz)
 {
     int recvd;
-    int dtls_timeout = wolfSSL_dtls_get_current_timeout(ssl);
+    int dtls_timeout = cI_dtls_get_current_timeout(ssl);
     struct sockaddr peer;
     socklen_t peerSz = 0;
 
@@ -633,7 +633,7 @@ static int ReceiveFrom(WOLFSSL *ssl, int sd, char *buf, int sz)
         dtls_timeout = 0;
     }
 
-    if (!wolfSSL_get_using_nonblock(ssl)) {
+    if (!cI_get_using_nonblock(ssl)) {
         struct timeval timeout;
         XMEMSET(&timeout, 0, sizeof(timeout));
         timeout.tv_sec = dtls_timeout;
@@ -648,37 +648,37 @@ static int ReceiveFrom(WOLFSSL *ssl, int sd, char *buf, int sz)
 
     if (recvd < 0) {
         if (errno == SOCKET_EWOULDBLOCK || errno == SOCKET_EAGAIN) {
-            if (wolfSSL_dtls_get_using_nonblock(ssl)) {
-                return WOLFSSL_CBIO_ERR_WANT_READ;
+            if (cI_dtls_get_using_nonblock(ssl)) {
+                return CI_CBIO_ERR_WANT_READ;
             }
             else {
-                return WOLFSSL_CBIO_ERR_TIMEOUT;
+                return CI_CBIO_ERR_TIMEOUT;
             }
         }
         else if (errno == SOCKET_ECONNRESET) {
-            return WOLFSSL_CBIO_ERR_CONN_RST;
+            return CI_CBIO_ERR_CONN_RST;
         }
         else if (errno == SOCKET_EINTR) {
-            return WOLFSSL_CBIO_ERR_ISR;
+            return CI_CBIO_ERR_ISR;
         }
         else if (errno == SOCKET_ECONNREFUSED) {
-            return WOLFSSL_CBIO_ERR_WANT_READ;
+            return CI_CBIO_ERR_WANT_READ;
         }
         else {
-            return WOLFSSL_CBIO_ERR_GENERAL;
+            return CI_CBIO_ERR_GENERAL;
         }
     }
     else {
         if (recvd == 0) {
-            return WOLFSSL_CBIO_ERR_CONN_CLOSE;
+            return CI_CBIO_ERR_CONN_CLOSE;
         }
     }
 
     return recvd;
 }
-#endif /* WOLFSSL_DTLS && !NO_WOLFSSL_SERVER */
+#endif /* CI_DTLS && !NO_CI_SERVER */
 
-#if defined(WOLFSSL_DTLS) && !defined(NO_WOLFSSL_CLIENT)
+#if defined(CI_DTLS) && !defined(NO_CI_CLIENT)
 static int SendTo(int sd, char *buf, int sz, const struct sockaddr *peer,
                   socklen_t peerSz)
 {
@@ -688,26 +688,26 @@ static int SendTo(int sd, char *buf, int sz, const struct sockaddr *peer,
 
     if (sent < 0) {
         if (errno == SOCKET_EWOULDBLOCK || errno == SOCKET_EAGAIN) {
-            return WOLFSSL_CBIO_ERR_WANT_WRITE;
+            return CI_CBIO_ERR_WANT_WRITE;
         }
         else if (errno == SOCKET_ECONNRESET) {
-            return WOLFSSL_CBIO_ERR_CONN_RST;
+            return CI_CBIO_ERR_CONN_RST;
         }
         else if (errno == SOCKET_EINTR) {
-            return WOLFSSL_CBIO_ERR_ISR;
+            return CI_CBIO_ERR_ISR;
         }
         else if (errno == SOCKET_EPIPE) {
-            return WOLFSSL_CBIO_ERR_CONN_CLOSE;
+            return CI_CBIO_ERR_CONN_CLOSE;
         }
         else {
-            return WOLFSSL_CBIO_ERR_GENERAL;
+            return CI_CBIO_ERR_GENERAL;
         }
     }
 
     return sent;
 }
 
-static int myDoneHsCb(WOLFSSL* ssl, void* user_ctx)
+static int myDoneHsCb(CI* ssl, void* user_ctx)
 {
     (void) ssl;
     (void) user_ctx;
@@ -715,10 +715,10 @@ static int myDoneHsCb(WOLFSSL* ssl, void* user_ctx)
     DoneHandShake = 1;
     return 1;
 }
-#endif /* WOLFSSL_DTLS && !NO_WOLFSSL_CLIENT */
+#endif /* CI_DTLS && !NO_CI_CLIENT */
 
-#ifndef NO_WOLFSSL_SERVER
-static int ServerSend(WOLFSSL* ssl, char* buf, int sz, void* ctx)
+#ifndef NO_CI_SERVER
+static int ServerSend(CI* ssl, char* buf, int sz, void* ctx)
 {
     info_t* info = (info_t*)ctx;
     (void)ssl;
@@ -727,7 +727,7 @@ static int ServerSend(WOLFSSL* ssl, char* buf, int sz, void* ctx)
         return ServerMemSend(info, buf, sz);
     }
 #endif
-#if defined(WOLFSSL_DTLS) && !defined(NO_WOLFSSL_CLIENT)
+#if defined(CI_DTLS) && !defined(NO_CI_CLIENT)
     if (info->doDTLS) {
         return SendTo(info->server.sockFd, buf, sz,
             (const struct sockaddr*)&info->clientAddr, sizeof(info->clientAddr));
@@ -738,7 +738,7 @@ static int ServerSend(WOLFSSL* ssl, char* buf, int sz, void* ctx)
         return SocketSend(info->server.sockFd, buf, sz);
     }
 }
-static int ServerRecv(WOLFSSL* ssl, char* buf, int sz, void* ctx)
+static int ServerRecv(CI* ssl, char* buf, int sz, void* ctx)
 {
     info_t* info = (info_t*)ctx;
     (void)ssl;
@@ -747,7 +747,7 @@ static int ServerRecv(WOLFSSL* ssl, char* buf, int sz, void* ctx)
         return ServerMemRecv(info, buf, sz);
     }
 #endif
-#ifdef WOLFSSL_DTLS
+#ifdef CI_DTLS
     if (info->doDTLS) {
         return ReceiveFrom(ssl, info->server.sockFd, buf, sz);
     }
@@ -757,10 +757,10 @@ static int ServerRecv(WOLFSSL* ssl, char* buf, int sz, void* ctx)
         return SocketRecv(info->server.sockFd, buf, sz);
     }
 }
-#endif /* !NO_WOLFSSL_SERVER */
+#endif /* !NO_CI_SERVER */
 
-#ifndef NO_WOLFSSL_CLIENT
-static int ClientSend(WOLFSSL* ssl, char* buf, int sz, void* ctx)
+#ifndef NO_CI_CLIENT
+static int ClientSend(CI* ssl, char* buf, int sz, void* ctx)
 {
     info_t* info = (info_t*)ctx;
     (void)ssl;
@@ -769,7 +769,7 @@ static int ClientSend(WOLFSSL* ssl, char* buf, int sz, void* ctx)
         return ClientMemSend(info, buf, sz);
     }
 #endif
-#ifdef WOLFSSL_DTLS
+#ifdef CI_DTLS
     if (info->doDTLS) {
         return SendTo(info->client.sockFd, buf, sz,
             (const struct sockaddr*)&info->serverAddr, sizeof(info->serverAddr));
@@ -780,7 +780,7 @@ static int ClientSend(WOLFSSL* ssl, char* buf, int sz, void* ctx)
         return SocketSend(info->client.sockFd, buf, sz);
     }
 }
-static int ClientRecv(WOLFSSL* ssl, char* buf, int sz, void* ctx)
+static int ClientRecv(CI* ssl, char* buf, int sz, void* ctx)
 {
     info_t* info = (info_t*)ctx;
     (void)ssl;
@@ -789,7 +789,7 @@ static int ClientRecv(WOLFSSL* ssl, char* buf, int sz, void* ctx)
         return ClientMemRecv(info, buf, sz);
     }
 #endif
-#if defined(WOLFSSL_DTLS) && !defined(NO_WOLFSSL_SERVER)
+#if defined(CI_DTLS) && !defined(NO_CI_SERVER)
     if (info->doDTLS) {
         return ReceiveFrom(ssl, info->client.sockFd, buf, sz);
     }
@@ -799,7 +799,7 @@ static int ClientRecv(WOLFSSL* ssl, char* buf, int sz, void* ctx)
         return SocketRecv(info->client.sockFd, buf, sz);
     }
 }
-#endif /* !NO_WOLFSSL_CLIENT */
+#endif /* !NO_CI_CLIENT */
 
 static void CloseAndCleanupSocket(int* sockFd)
 {
@@ -807,7 +807,7 @@ static void CloseAndCleanupSocket(int* sockFd)
         close(*sockFd);
         *sockFd = -1;
     }
-#ifdef WOLFSSL_DTLS
+#ifdef CI_DTLS
     DoneHandShake = 0;
 #endif
 }
@@ -829,7 +829,7 @@ static int SetSocketNonBlocking(int sockFd)
 }
 #endif
 
-#ifndef NO_WOLFSSL_CLIENT
+#ifndef NO_CI_CLIENT
 static int SetupSocketAndConnect(info_t* info, const char* host,
     word32 port)
 {
@@ -851,7 +851,7 @@ static int SetupSocketAndConnect(info_t* info, const char* host,
         servAddr.sin_addr.s_addr = inet_addr(host);
     }
 
-#ifdef WOLFSSL_DTLS
+#ifdef CI_DTLS
     if (info->doDTLS) {
         /* Create the SOCK_DGRAM socket type is implemented on the User
         *  Datagram Protocol/Internet Protocol(UDP/IP protocol).*/
@@ -912,8 +912,8 @@ static int bench_tls_client(info_t* info)
     byte *writeBuf = NULL, *readBuf = NULL;
     double start, total = 0;
     int ret, readBufSz;
-    WOLFSSL_CTX* cli_ctx = NULL;
-    WOLFSSL* cli_ssl = NULL;
+    CI_CTX* cli_ctx = NULL;
+    CI* cli_ssl = NULL;
     int haveShownPeerInfo = 0;
     int tls13 = XSTRNCMP(info->cipher, "TLS13", 5) == 0;
     int total_sz;
@@ -921,33 +921,33 @@ static int bench_tls_client(info_t* info)
     total = gettime_secs(0);
 
     /* set up client */
-#ifdef WOLFSSL_DTLS
+#ifdef CI_DTLS
     if (info->doDTLS) {
         if (tls13) {
-        #ifdef WOLFSSL_DTLS13
-            cli_ctx = wolfSSL_CTX_new(wolfDTLSv1_3_client_method());
+        #ifdef CI_DTLS13
+            cli_ctx = cI_CTX_new(wolfDTLSv1_3_client_method());
         #endif
         }
         else {
-        #ifndef WOLFSSL_NO_TLS12
-            cli_ctx = wolfSSL_CTX_new(wolfDTLSv1_2_client_method());
+        #ifndef CI_NO_TLS12
+            cli_ctx = cI_CTX_new(wolfDTLSv1_2_client_method());
         #endif
         }
     }
     else
 #endif
     {
-    #ifdef WOLFSSL_TLS13
+    #ifdef CI_TLS13
         if (tls13) {
-            cli_ctx = wolfSSL_CTX_new(wolfTLSv1_3_client_method());
+            cli_ctx = cI_CTX_new(wolfTLSv1_3_client_method());
         }
         else
     #endif
         {
-        #if !defined(WOLFSSL_TLS13)
-            cli_ctx = wolfSSL_CTX_new(wolfSSLv23_client_method());
-        #elif !defined(WOLFSSL_NO_TLS12)
-            cli_ctx = wolfSSL_CTX_new(wolfTLSv1_2_client_method());
+        #if !defined(CI_TLS13)
+            cli_ctx = cI_CTX_new(cIv23_client_method());
+        #elif !defined(CI_NO_TLS12)
+            cli_ctx = cI_CTX_new(wolfTLSv1_2_client_method());
         #endif
         }
     }
@@ -960,49 +960,49 @@ static int bench_tls_client(info_t* info)
 #ifndef NO_CERTS
 #ifdef HAVE_ECC
     if (XSTRSTR(info->cipher, "ECDSA")) {
-        ret = wolfSSL_CTX_load_verify_buffer(cli_ctx, ca_ecc_cert_der_256,
-            sizeof_ca_ecc_cert_der_256, WOLFSSL_FILETYPE_ASN1);
+        ret = cI_CTX_load_verify_buffer(cli_ctx, ca_ecc_cert_der_256,
+            sizeof_ca_ecc_cert_der_256, CI_FILETYPE_ASN1);
     }
     else
 #endif
     {
-        ret = wolfSSL_CTX_load_verify_buffer(cli_ctx, ca_cert_der_2048,
-            sizeof_ca_cert_der_2048, WOLFSSL_FILETYPE_ASN1);
+        ret = cI_CTX_load_verify_buffer(cli_ctx, ca_cert_der_2048,
+            sizeof_ca_cert_der_2048, CI_FILETYPE_ASN1);
     }
-    if (ret != WOLFSSL_SUCCESS) {
+    if (ret != CI_SUCCESS) {
         fprintf(stderr, "error loading CA\n");
         goto exit;
     }
 #endif
 
-    wolfSSL_CTX_SetIOSend(cli_ctx, ClientSend);
-    wolfSSL_CTX_SetIORecv(cli_ctx, ClientRecv);
+    cI_CTX_SetIOSend(cli_ctx, ClientSend);
+    cI_CTX_SetIORecv(cli_ctx, ClientRecv);
 
     /* set cipher suite */
-    ret = wolfSSL_CTX_set_cipher_list(cli_ctx, info->cipher);
-    if (ret != WOLFSSL_SUCCESS) {
+    ret = cI_CTX_set_cipher_list(cli_ctx, info->cipher);
+    if (ret != CI_SUCCESS) {
         fprintf(stderr, "error setting cipher suite\n");
         goto exit;
     }
 
 #ifndef NO_DH
-    ret = wolfSSL_CTX_SetMinDhKey_Sz(cli_ctx, MIN_DHKEY_BITS);
-    if (ret != WOLFSSL_SUCCESS) {
+    ret = cI_CTX_SetMinDhKey_Sz(cli_ctx, MIN_DHKEY_BITS);
+    if (ret != CI_SUCCESS) {
         fprintf(stderr, "Error setting minimum DH key size\n");
         goto exit;
     }
 #endif
 
 #ifndef NO_PSK
-    wolfSSL_CTX_set_psk_client_callback(cli_ctx, my_psk_client_cb);
-    #ifdef WOLFSSL_TLS13
-    #if !defined(WOLFSSL_PSK_TLS13_CB) && !defined(WOLFSSL_PSK_ONE_ID)
-    wolfSSL_CTX_set_psk_client_cs_callback(cli_ctx, my_psk_client_cs_cb);
+    cI_CTX_set_psk_client_callback(cli_ctx, my_psk_client_cb);
+    #ifdef CI_TLS13
+    #if !defined(CI_PSK_TLS13_CB) && !defined(CI_PSK_ONE_ID)
+    cI_CTX_set_psk_client_cs_callback(cli_ctx, my_psk_client_cs_cb);
     #else
-    wolfSSL_CTX_set_psk_client_tls13_callback(cli_ctx, my_psk_client_tls13_cb);
+    cI_CTX_set_psk_client_tls13_callback(cli_ctx, my_psk_client_tls13_cb);
     #endif
     #endif
-    wolfSSL_CTX_set_psk_callback_ctx(cli_ctx, (void*)info->cipher);
+    cI_CTX_set_psk_callback_ctx(cli_ctx, (void*)info->cipher);
 #endif /* !NO_PSK */
 
 
@@ -1038,68 +1038,68 @@ static int bench_tls_client(info_t* info)
             if (ret != 0) goto exit;
         }
 
-        cli_ssl = wolfSSL_new(cli_ctx);
+        cli_ssl = cI_new(cli_ctx);
         if (cli_ssl == NULL) {
             fprintf(stderr, "error creating client object\n");
             goto exit;
         }
 
-#if defined(WOLFSSL_TLS13) && defined(HAVE_SUPPORTED_CURVES)
+#if defined(CI_TLS13) && defined(HAVE_SUPPORTED_CURVES)
         if (info->group != 0) {
-            ret = wolfSSL_UseKeyShare(cli_ssl, info->group);
-            if (ret != WOLFSSL_SUCCESS) {
+            ret = cI_UseKeyShare(cli_ssl, info->group);
+            if (ret != CI_SUCCESS) {
                 fprintf(stderr, "error setting client key share.\n");
                 goto exit;
             }
         }
 #endif
 
-#ifdef WOLFSSL_DTLS
+#ifdef CI_DTLS
         if (info->doDTLS) {
-            ret = wolfSSL_dtls_set_peer(cli_ssl, &info->serverAddr,
+            ret = cI_dtls_set_peer(cli_ssl, &info->serverAddr,
                                                     sizeof(info->serverAddr));
-            if (ret != WOLFSSL_SUCCESS) {
+            if (ret != CI_SUCCESS) {
                 fprintf(stderr, "error setting dtls peer\n");
                 goto exit;
             }
-            ret = wolfSSL_SetHsDoneCb(cli_ssl, myDoneHsCb, NULL);
-            if (ret != WOLFSSL_SUCCESS) {
+            ret = cI_SetHsDoneCb(cli_ssl, myDoneHsCb, NULL);
+            if (ret != CI_SUCCESS) {
                 fprintf(stderr, "error handshake done callback\n");
                 goto exit;
             }
         }
 #endif
-        wolfSSL_SetIOReadCtx(cli_ssl, info);
-        wolfSSL_SetIOWriteCtx(cli_ssl, info);
+        cI_SetIOReadCtx(cli_ssl, info);
+        cI_SetIOWriteCtx(cli_ssl, info);
 
-#if !defined(SINGLE_THREADED) && defined(WOLFSSL_DTLS)
+#if !defined(SINGLE_THREADED) && defined(CI_DTLS)
         /* synchronize with server */
         if (info->doDTLS && !info->clientOrserverOnly) {
-            THREAD_CHECK_RET(wolfSSL_CondStart(&info->dtls_cond));
+            THREAD_CHECK_RET(cI_CondStart(&info->dtls_cond));
             if (info->serverReady != 1) {
-                THREAD_CHECK_RET(wolfSSL_CondWait(&info->dtls_cond));
+                THREAD_CHECK_RET(cI_CondWait(&info->dtls_cond));
             }
             /* for next loop */
             info->serverReady = 0;
-            THREAD_CHECK_RET(wolfSSL_CondEnd(&info->dtls_cond));
+            THREAD_CHECK_RET(cI_CondEnd(&info->dtls_cond));
         }
 #endif
         /* perform connect */
         start = gettime_secs(1);
     #ifndef BENCH_USE_NONBLOCK
-        ret = wolfSSL_connect(cli_ssl);
+        ret = cI_connect(cli_ssl);
     #else
         do
         {
-            ret = wolfSSL_connect(cli_ssl);
-            err = wolfSSL_get_error(cli_ssl, ret);
+            ret = cI_connect(cli_ssl);
+            err = cI_get_error(cli_ssl, ret);
         }
-        while (err == WOLFSSL_ERROR_WANT_READ || err == WOLFSSL_ERROR_WANT_WRITE);
+        while (err == CI_ERROR_WANT_READ || err == CI_ERROR_WANT_WRITE);
     #endif
         start = gettime_secs(0) - start;
-        if (ret != WOLFSSL_SUCCESS) {
+        if (ret != CI_SUCCESS) {
             fprintf(stderr, "error connecting client\n");
-            ret = wolfSSL_get_error(cli_ssl, ret);
+            ret = cI_get_error(cli_ssl, ret);
             goto exit;
         }
         info->client_stats.connTime += start;
@@ -1120,10 +1120,10 @@ static int bench_tls_client(info_t* info)
                 fprintf(stderr, "Sending shutdown\n");
             }
 
-            ret = wolfSSL_write(cli_ssl, writeBuf, writeSz);
+            ret = cI_write(cli_ssl, writeBuf, writeSz);
             if (ret < 0) {
                 fprintf(stderr, "error on client write\n");
-                ret = wolfSSL_get_error(cli_ssl, ret);
+                ret = cI_get_error(cli_ssl, ret);
                 goto exit;
             }
         }
@@ -1139,18 +1139,18 @@ static int bench_tls_client(info_t* info)
             /* write test message to server */
             start = gettime_secs(1);
         #ifndef BENCH_USE_NONBLOCK
-            ret = wolfSSL_write(cli_ssl, writeBuf, writeSz);
+            ret = cI_write(cli_ssl, writeBuf, writeSz);
         #else
             do {
-                ret = wolfSSL_write(cli_ssl, writeBuf, writeSz);
-                err = wolfSSL_get_error(cli_ssl, ret);
+                ret = cI_write(cli_ssl, writeBuf, writeSz);
+                err = cI_get_error(cli_ssl, ret);
             }
-            while (err == WOLFSSL_ERROR_WANT_WRITE);
+            while (err == CI_ERROR_WANT_WRITE);
         #endif
             info->client_stats.txTime += gettime_secs(0) - start;
             if (ret < 0) {
                 fprintf(stderr, "error on client write\n");
-                ret = wolfSSL_get_error(cli_ssl, ret);
+                ret = cI_get_error(cli_ssl, ret);
                 goto exit;
             }
             info->client_stats.txTotal += ret;
@@ -1160,18 +1160,18 @@ static int bench_tls_client(info_t* info)
             XMEMSET(readBuf, 0, (size_t)readBufSz);
             start = gettime_secs(1);
         #ifndef BENCH_USE_NONBLOCK
-            ret = wolfSSL_read(cli_ssl, readBuf, readBufSz);
+            ret = cI_read(cli_ssl, readBuf, readBufSz);
         #else
             do {
-                ret = wolfSSL_read(cli_ssl, readBuf, readBufSz);
-                err = wolfSSL_get_error(cli_ssl, ret);
+                ret = cI_read(cli_ssl, readBuf, readBufSz);
+                err = cI_get_error(cli_ssl, ret);
             }
-            while (err == WOLFSSL_ERROR_WANT_READ);
+            while (err == CI_ERROR_WANT_READ);
         #endif
             info->client_stats.rxTime += gettime_secs(0) - start;
             if (ret < 0) {
                 fprintf(stderr, "error on client read\n");
-                ret = wolfSSL_get_error(cli_ssl, ret);
+                ret = cI_get_error(cli_ssl, ret);
                 goto exit;
             }
             info->client_stats.rxTotal += ret;
@@ -1180,31 +1180,31 @@ static int bench_tls_client(info_t* info)
             /* validate echo */
             if (XMEMCMP((char*)writeBuf, (char*)readBuf, (size_t)writeSz) != 0) {
                 fprintf(stderr, "echo check failed!\n");
-                ret = wolfSSL_get_error(cli_ssl, ret);
+                ret = cI_get_error(cli_ssl, ret);
                 goto exit;
             }
         }
 
         CloseAndCleanupSocket(&info->client.sockFd);
 
-        wolfSSL_free(cli_ssl);
+        cI_free(cli_ssl);
         cli_ssl = NULL;
     }
 
 exit:
 
-    if (ret != 0 && ret != WOLFSSL_SUCCESS) {
+    if (ret != 0 && ret != CI_SUCCESS) {
         fprintf(stderr, "Client Error: %d (%s)\n", ret,
-            wolfSSL_ERR_reason_error_string((unsigned long)ret));
+            cI_ERR_reason_error_string((unsigned long)ret));
     }
 
     /* clean up */
     CloseAndCleanupSocket(&info->client.sockFd);
     if (cli_ssl != NULL) {
-        wolfSSL_free(cli_ssl);
+        cI_free(cli_ssl);
     }
     if (cli_ctx != NULL) {
-        wolfSSL_CTX_free(cli_ctx);
+        cI_CTX_free(cli_ctx);
     }
     XFREE(readBuf, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     XFREE(writeBuf, NULL, DYNAMIC_TYPE_TMP_BUFFER);
@@ -1215,27 +1215,27 @@ exit:
     return ret;
 }
 
-#if !defined(SINGLE_THREADED) && defined(WOLFSSL_THREAD_NO_JOIN)
-static THREAD_RETURN WOLFSSL_THREAD_NO_JOIN client_thread(void* args)
+#if !defined(SINGLE_THREADED) && defined(CI_THREAD_NO_JOIN)
+static THREAD_RETURN CI_THREAD_NO_JOIN client_thread(void* args)
 {
     int ret;
     info_t* info = (info_t*)args;
 
     ret = bench_tls_client(info);
 
-    THREAD_CHECK_RET(wolfSSL_CondStart(&info->to_server.cond));
+    THREAD_CHECK_RET(cI_CondStart(&info->to_server.cond));
     info->to_client.done = 1;
     info->client.ret = ret;
-    THREAD_CHECK_RET(wolfSSL_CondSignal(&info->to_server.cond));
-    THREAD_CHECK_RET(wolfSSL_CondEnd(&info->to_server.cond));
+    THREAD_CHECK_RET(cI_CondSignal(&info->to_server.cond));
+    THREAD_CHECK_RET(cI_CondEnd(&info->to_server.cond));
 
-    WOLFSSL_RETURN_FROM_THREAD(0);
+    CI_RETURN_FROM_THREAD(0);
 }
 #endif /* !SINGLE_THREADED */
-#endif /* !NO_WOLFSSL_CLIENT */
+#endif /* !NO_CI_CLIENT */
 
 
-#ifndef NO_WOLFSSL_SERVER
+#ifndef NO_CI_SERVER
 static int SetupSocketAndListen(int* listenFd, word32 port, int doDTLS)
 {
     struct sockaddr_in servAddr;
@@ -1244,7 +1244,7 @@ static int SetupSocketAndListen(int* listenFd, word32 port, int doDTLS)
 #else
     int optval = 1;
 #endif
-#ifndef WOLFSSL_DTLS
+#ifndef CI_DTLS
     (void) doDTLS;
 #endif
     /* Setup server address */
@@ -1253,7 +1253,7 @@ static int SetupSocketAndListen(int* listenFd, word32 port, int doDTLS)
     servAddr.sin_port = htons((uint16_t)port);
     servAddr.sin_addr.s_addr = INADDR_ANY;
 
-#ifdef WOLFSSL_DTLS
+#ifdef CI_DTLS
     if (doDTLS) {
         /* Create a socket that is implemented on the User Datagram Protocol/
         * Interet Protocol(UDP/IP protocol). */
@@ -1308,15 +1308,15 @@ static int SocketWaitClient(info_t* info)
     struct sockaddr_in clientAddr;
     socklen_t size = sizeof(clientAddr);
 
-#ifdef WOLFSSL_DTLS
+#ifdef CI_DTLS
     if (info->doDTLS) {
         char msg[64];
 #ifndef SINGLE_THREADED
         if (!info->clientOrserverOnly) {
-            THREAD_CHECK_RET(wolfSSL_CondStart(&info->dtls_cond));
+            THREAD_CHECK_RET(cI_CondStart(&info->dtls_cond));
             info->serverReady = 1;
-            THREAD_CHECK_RET(wolfSSL_CondSignal(&info->dtls_cond));
-            THREAD_CHECK_RET(wolfSSL_CondEnd(&info->dtls_cond));
+            THREAD_CHECK_RET(cI_CondSignal(&info->dtls_cond));
+            THREAD_CHECK_RET(cI_CondEnd(&info->dtls_cond));
         }
 #endif
         connd = (int)recvfrom(info->listenFd, (char *)msg, sizeof(msg),
@@ -1364,39 +1364,39 @@ static int bench_tls_server(info_t* info)
     byte *readBuf = NULL;
     double start;
     int ret, len = 0, readBufSz;
-    WOLFSSL_CTX* srv_ctx = NULL;
-    WOLFSSL* srv_ssl = NULL;
+    CI_CTX* srv_ctx = NULL;
+    CI* srv_ssl = NULL;
     int tls13 = XSTRNCMP(info->cipher, "TLS13", 5) == 0;
     int total_sz;
 
     /* set up server */
-#ifdef WOLFSSL_DTLS
+#ifdef CI_DTLS
     if (info->doDTLS) {
         if (tls13) {
-        #ifdef WOLFSSL_DTLS13
-            srv_ctx = wolfSSL_CTX_new(wolfDTLSv1_3_server_method());
+        #ifdef CI_DTLS13
+            srv_ctx = cI_CTX_new(wolfDTLSv1_3_server_method());
         #endif
         }
         else {
-        #ifndef WOLFSSL_NO_TLS12
-            srv_ctx = wolfSSL_CTX_new(wolfDTLSv1_2_server_method());
+        #ifndef CI_NO_TLS12
+            srv_ctx = cI_CTX_new(wolfDTLSv1_2_server_method());
         #endif
         }
     }
     else
 #endif
     {
-    #ifdef WOLFSSL_TLS13
+    #ifdef CI_TLS13
         if (tls13) {
-            srv_ctx = wolfSSL_CTX_new(wolfTLSv1_3_server_method());
+            srv_ctx = cI_CTX_new(wolfTLSv1_3_server_method());
         }
         else
     #endif
         {
-        #if !defined(WOLFSSL_TLS13)
-            srv_ctx = wolfSSL_CTX_new(wolfSSLv23_server_method());
-        #elif !defined(WOLFSSL_NO_TLS12)
-            srv_ctx = wolfSSL_CTX_new(wolfTLSv1_2_server_method());
+        #if !defined(CI_TLS13)
+            srv_ctx = cI_CTX_new(cIv23_server_method());
+        #elif !defined(CI_NO_TLS12)
+            srv_ctx = cI_CTX_new(wolfTLSv1_2_server_method());
         #endif
         }
     }
@@ -1408,59 +1408,59 @@ static int bench_tls_server(info_t* info)
 #ifndef NO_CERTS
 #ifdef HAVE_ECC
     if (XSTRSTR(info->cipher, "ECDSA")) {
-        ret = wolfSSL_CTX_use_PrivateKey_buffer(srv_ctx, ecc_key_der_256,
-            sizeof_ecc_key_der_256, WOLFSSL_FILETYPE_ASN1);
+        ret = cI_CTX_use_PrivateKey_buffer(srv_ctx, ecc_key_der_256,
+            sizeof_ecc_key_der_256, CI_FILETYPE_ASN1);
     }
     else
 #endif
     {
-        ret = wolfSSL_CTX_use_PrivateKey_buffer(srv_ctx, server_key_der_2048,
-            sizeof_server_key_der_2048, WOLFSSL_FILETYPE_ASN1);
+        ret = cI_CTX_use_PrivateKey_buffer(srv_ctx, server_key_der_2048,
+            sizeof_server_key_der_2048, CI_FILETYPE_ASN1);
     }
-    if (ret != WOLFSSL_SUCCESS) {
+    if (ret != CI_SUCCESS) {
         fprintf(stderr, "error loading server key\n");
         goto exit;
     }
 
 #ifdef HAVE_ECC
     if (XSTRSTR(info->cipher, "ECDSA")) {
-        ret = wolfSSL_CTX_use_certificate_buffer(srv_ctx, serv_ecc_der_256,
-            sizeof_serv_ecc_der_256, WOLFSSL_FILETYPE_ASN1);
+        ret = cI_CTX_use_certificate_buffer(srv_ctx, serv_ecc_der_256,
+            sizeof_serv_ecc_der_256, CI_FILETYPE_ASN1);
     }
     else
 #endif
     {
-        ret = wolfSSL_CTX_use_certificate_buffer(srv_ctx, server_cert_der_2048,
-            sizeof_server_cert_der_2048, WOLFSSL_FILETYPE_ASN1);
+        ret = cI_CTX_use_certificate_buffer(srv_ctx, server_cert_der_2048,
+            sizeof_server_cert_der_2048, CI_FILETYPE_ASN1);
     }
-    if (ret != WOLFSSL_SUCCESS) {
+    if (ret != CI_SUCCESS) {
         fprintf(stderr, "error loading server cert\n");
         goto exit;
     }
 #endif /* !NO_CERTS */
 
-    wolfSSL_CTX_SetIOSend(srv_ctx, ServerSend);
-    wolfSSL_CTX_SetIORecv(srv_ctx, ServerRecv);
+    cI_CTX_SetIOSend(srv_ctx, ServerSend);
+    cI_CTX_SetIORecv(srv_ctx, ServerRecv);
 
     /* set cipher suite */
-    ret = wolfSSL_CTX_set_cipher_list(srv_ctx, info->cipher);
-    if (ret != WOLFSSL_SUCCESS) {
+    ret = cI_CTX_set_cipher_list(srv_ctx, info->cipher);
+    if (ret != CI_SUCCESS) {
         fprintf(stderr, "error setting cipher suite\n");
         goto exit;
     }
 
 #ifndef NO_DH
-    ret = wolfSSL_CTX_SetMinDhKey_Sz(srv_ctx, MIN_DHKEY_BITS);
-    if (ret != WOLFSSL_SUCCESS) {
+    ret = cI_CTX_SetMinDhKey_Sz(srv_ctx, MIN_DHKEY_BITS);
+    if (ret != CI_SUCCESS) {
         fprintf(stderr, "Error setting minimum DH key size\n");
         goto exit;
     }
 #endif
 
 #ifndef NO_PSK
-    wolfSSL_CTX_set_psk_server_callback(srv_ctx, my_psk_server_cb);
-    #ifdef WOLFSSL_TLS13
-    wolfSSL_CTX_set_psk_server_tls13_callback(srv_ctx, my_psk_server_tls13_cb);
+    cI_CTX_set_psk_server_callback(srv_ctx, my_psk_server_cb);
+    #ifdef CI_TLS13
+    cI_CTX_set_psk_server_tls13_callback(srv_ctx, my_psk_server_tls13_cb);
     #endif
 #endif /* !NO_PSK */
 
@@ -1495,52 +1495,52 @@ static int bench_tls_server(info_t* info)
             }
         }
 
-        srv_ssl = wolfSSL_new(srv_ctx);
+        srv_ssl = cI_new(srv_ctx);
         if (srv_ssl == NULL) {
             fprintf(stderr, "error creating server object\n");
             ret = MEMORY_E; goto exit;
         }
 
-#if defined(WOLFSSL_TLS13) && defined(HAVE_SUPPORTED_CURVES)
+#if defined(CI_TLS13) && defined(HAVE_SUPPORTED_CURVES)
         if (info->group != 0) {
-            ret = wolfSSL_UseKeyShare(srv_ssl, info->group);
-            if (ret != WOLFSSL_SUCCESS) {
+            ret = cI_UseKeyShare(srv_ssl, info->group);
+            if (ret != CI_SUCCESS) {
                 fprintf(stderr, "error setting server key share.\n");
                 goto exit;
             }
         }
 #endif
 
-#ifdef WOLFSSL_DTLS
+#ifdef CI_DTLS
         if (info->doDTLS) {
-            ret = wolfSSL_dtls_set_peer(srv_ssl, &info->clientAddr,
+            ret = cI_dtls_set_peer(srv_ssl, &info->clientAddr,
                         sizeof(info->clientAddr));
-            if (ret != WOLFSSL_SUCCESS) {
+            if (ret != CI_SUCCESS) {
                 fprintf(stderr, "error setting dtls peer\n");
                 goto exit;
             }
         }
 #endif
 
-        wolfSSL_SetIOReadCtx(srv_ssl, info);
-        wolfSSL_SetIOWriteCtx(srv_ssl, info);
+        cI_SetIOReadCtx(srv_ssl, info);
+        cI_SetIOWriteCtx(srv_ssl, info);
     #ifndef NO_DH
-        wolfSSL_SetTmpDH(srv_ssl, dhp, sizeof(dhp), dhg, sizeof(dhg));
+        cI_SetTmpDH(srv_ssl, dhp, sizeof(dhp), dhg, sizeof(dhg));
     #endif
 
         /* accept TLS connection */
         start = gettime_secs(1);
     #ifndef BENCH_USE_NONBLOCK
-        ret = wolfSSL_accept(srv_ssl);
+        ret = cI_accept(srv_ssl);
     #else
         do {
-            ret = wolfSSL_accept(srv_ssl);
-            err = wolfSSL_get_error(srv_ssl, ret);
+            ret = cI_accept(srv_ssl);
+            err = cI_get_error(srv_ssl, ret);
         }
-        while (err == WOLFSSL_ERROR_WANT_READ || err == WOLFSSL_ERROR_WANT_WRITE);
+        while (err == CI_ERROR_WANT_READ || err == CI_ERROR_WANT_WRITE);
     #endif
         start = gettime_secs(0) - start;
-        if (ret != WOLFSSL_SUCCESS) {
+        if (ret != CI_SUCCESS) {
         #ifndef SINGLE_THREADED
             if (info->to_client.done) {
                 ret = 0; /* done - success */
@@ -1549,7 +1549,7 @@ static int bench_tls_server(info_t* info)
         #endif
             {
                 fprintf(stderr, "error on server accept\n");
-                ret = wolfSSL_get_error(srv_ssl, ret);
+                ret = cI_get_error(srv_ssl, ret);
             }
             goto exit;
         }
@@ -1567,13 +1567,13 @@ static int bench_tls_server(info_t* info)
             XMEMSET(readBuf, 0, (size_t)readBufSz);
             start = gettime_secs(1);
         #ifndef BENCH_USE_NONBLOCK
-            ret = wolfSSL_read(srv_ssl, readBuf, readBufSz);
+            ret = cI_read(srv_ssl, readBuf, readBufSz);
         #else
             do {
-                ret = wolfSSL_read(srv_ssl, readBuf, readBufSz);
-                err = wolfSSL_get_error(srv_ssl, ret);
+                ret = cI_read(srv_ssl, readBuf, readBufSz);
+                err = cI_get_error(srv_ssl, ret);
             }
-            while (err == WOLFSSL_ERROR_WANT_READ);
+            while (err == CI_ERROR_WANT_READ);
         #endif
             rxTime = gettime_secs(0) - start;
 
@@ -1597,7 +1597,7 @@ static int bench_tls_server(info_t* info)
             #endif
                 {
                     fprintf(stderr, "error on server read\n");
-                    ret = wolfSSL_get_error(srv_ssl, ret);
+                    ret = cI_get_error(srv_ssl, ret);
                 }
                 goto exit;
             }
@@ -1608,18 +1608,18 @@ static int bench_tls_server(info_t* info)
             /* write message back to client */
             start = gettime_secs(1);
         #ifndef BENCH_USE_NONBLOCK
-            ret = wolfSSL_write(srv_ssl, readBuf, len);
+            ret = cI_write(srv_ssl, readBuf, len);
         #else
             do {
-                ret = wolfSSL_write(srv_ssl, readBuf, len);
-                err = wolfSSL_get_error(srv_ssl, ret);
+                ret = cI_write(srv_ssl, readBuf, len);
+                err = cI_get_error(srv_ssl, ret);
             }
-            while (err == WOLFSSL_ERROR_WANT_WRITE);
+            while (err == CI_ERROR_WANT_WRITE);
         #endif
             info->server_stats.txTime += gettime_secs(0) - start;
             if (ret < 0) {
                 fprintf(stderr, "error on server write\n");
-                ret = wolfSSL_get_error(srv_ssl, ret);
+                ret = cI_get_error(srv_ssl, ret);
                 goto exit;
             }
             info->server_stats.txTotal += ret;
@@ -1628,9 +1628,9 @@ static int bench_tls_server(info_t* info)
 
         CloseAndCleanupSocket(&info->server.sockFd);
 
-        wolfSSL_free(srv_ssl);
+        cI_free(srv_ssl);
         srv_ssl = NULL;
-#ifdef WOLFSSL_DTLS
+#ifdef CI_DTLS
         if (info->doDTLS) {
             SetupSocketAndListen(&info->listenFd, info->port, info->doDTLS);
         }
@@ -1639,18 +1639,18 @@ static int bench_tls_server(info_t* info)
 
 exit:
 
-    if (ret != 0 && ret != WOLFSSL_SUCCESS) {
+    if (ret != 0 && ret != CI_SUCCESS) {
         fprintf(stderr, "Server Error: %d (%s)\n", ret,
-                wolfSSL_ERR_reason_error_string((unsigned long)ret));
+                cI_ERR_reason_error_string((unsigned long)ret));
     }
 
     /* clean up */
     CloseAndCleanupSocket(&info->server.sockFd);
     if (srv_ssl != NULL) {
-        wolfSSL_free(srv_ssl);
+        cI_free(srv_ssl);
     }
     if (srv_ctx != NULL) {
-        wolfSSL_CTX_free(srv_ctx);
+        cI_CTX_free(srv_ctx);
     }
     XFREE(readBuf, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     info->server.ret = ret;
@@ -1660,15 +1660,15 @@ exit:
     return ret;
 }
 
-#if !defined(SINGLE_THREADED) && defined(WOLFSSL_THREAD_NO_JOIN)
-static THREAD_RETURN WOLFSSL_THREAD_NO_JOIN server_thread(void* args)
+#if !defined(SINGLE_THREADED) && defined(CI_THREAD_NO_JOIN)
+static THREAD_RETURN CI_THREAD_NO_JOIN server_thread(void* args)
 {
     int ret = 0;
     info_t* info = (info_t*)args;
 
     if (!info->useLocalMem) {
         /* Setup TLS server listener */
-#ifdef WOLFSSL_DTLS
+#ifdef CI_DTLS
         ret = SetupSocketAndListen(&info->listenFd, info->port, info->doDTLS);
 #else
         ret = SetupSocketAndListen(&info->listenFd, info->port, 0);
@@ -1683,23 +1683,23 @@ static THREAD_RETURN WOLFSSL_THREAD_NO_JOIN server_thread(void* args)
         }
     }
 
-    THREAD_CHECK_RET(wolfSSL_CondStart(&info->to_client.cond));
+    THREAD_CHECK_RET(cI_CondStart(&info->to_client.cond));
     info->to_server.done = 1;
     info->server.ret = ret;
-    THREAD_CHECK_RET(wolfSSL_CondSignal(&info->to_client.cond));
-    THREAD_CHECK_RET(wolfSSL_CondEnd(&info->to_client.cond));
+    THREAD_CHECK_RET(cI_CondSignal(&info->to_client.cond));
+    THREAD_CHECK_RET(cI_CondEnd(&info->to_client.cond));
 
-    WOLFSSL_RETURN_FROM_THREAD(0);
+    CI_RETURN_FROM_THREAD(0);
 }
 #endif /* !SINGLE_THREADED */
-#endif /* !NO_WOLFSSL_SERVER */
+#endif /* !NO_CI_SERVER */
 
 
 static void print_stats(stats_t* wcStat, const char* desc, const char* cipher, const char *group, int verbose)
 {
     if (verbose) {
         fprintf(stderr,
-                "wolfSSL %s Benchmark on %s with group %s:\n"
+                "cI %s Benchmark on %s with group %s:\n"
                 "\tTotal       : %9d bytes\n"
                 "\tNum Conns   : %9d\n"
                 "\tRx Total    : %9.3f ms\n"
@@ -1740,8 +1740,8 @@ static void print_stats(stats_t* wcStat, const char* desc, const char* cipher, c
 
 static void Usage(void)
 {
-    fprintf(stderr, "tls_bench "    LIBWOLFSSL_VERSION_STRING
-            " NOTE: All files relative to wolfSSL home dir\n");
+    fprintf(stderr, "tls_bench "    LIBCI_VERSION_STRING
+            " NOTE: All files relative to cI home dir\n");
     fprintf(stderr, "-?          Help, print this usage\n");
     fprintf(stderr, "-c          Run as client only, no threading and uses sockets\n");
     fprintf(stderr, "-s          Run as server only, no threading and uses sockets\n");
@@ -1749,51 +1749,51 @@ static void Usage(void)
     fprintf(stderr, "-P          Port (default %d)\n", BENCH_DEFAULT_PORT);
     fprintf(stderr, "-e          List Every cipher suite available\n");
     fprintf(stderr, "-i          Show peer info\n");
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
     fprintf(stderr, "-g          Run through each of the TLS 1.3 groups that are available\n");
 #endif
     fprintf(stderr, "-l <str>    Cipher suite list (: delimited)\n");
     fprintf(stderr, "-t <num>    Time <num> (seconds) to run each test (default %d)\n", BENCH_RUNTIME_SEC);
     fprintf(stderr, "-p <num>    The packet size <num> in bytes [1-16kB] (default %d)\n", TEST_PACKET_SIZE);
-#ifdef WOLFSSL_DTLS
+#ifdef CI_DTLS
     fprintf(stderr, "            In the case of DTLS, [1-8kB] (default %d)\n", TEST_DTLS_PACKET_SIZE);
 #endif
     fprintf(stderr, "-S <num>    The total size <num> in bytes (default %d)\n", TEST_MAX_SIZE);
     fprintf(stderr, "-v          Show verbose output\n");
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     fprintf(stderr, "-d          Enable debug messages\n");
 #endif
 #ifndef SINGLE_THREADED
     fprintf(stderr, "-T <num>    Number of threaded server/client pairs (default %d)\n", NUM_THREAD_PAIRS);
     fprintf(stderr, "-m          Use local memory, not socket\n");
 #endif
-#ifdef WOLFSSL_DTLS
+#ifdef CI_DTLS
     fprintf(stderr, "-u          Use DTLS\n");
 #endif
 }
 
 static void ShowCiphers(void)
 {
-    char ciphers[WOLFSSL_CIPHER_LIST_MAX_SIZE];
-    int ret = wolfSSL_get_ciphers(ciphers, (int)sizeof(ciphers));
-    if (ret == WOLFSSL_SUCCESS) {
+    char ciphers[CI_CIPHER_LIST_MAX_SIZE];
+    int ret = cI_get_ciphers(ciphers, (int)sizeof(ciphers));
+    if (ret == CI_SUCCESS) {
         fprintf(stderr, "%s\n", ciphers);
     }
 }
 
-#if defined(WOLFSSL_TLS13) && defined(HAVE_SUPPORTED_CURVES)
+#if defined(CI_TLS13) && defined(HAVE_SUPPORTED_CURVES)
 static int SetupSupportedGroups(int verbose)
 {
     int i;
-    WOLFSSL_CTX* ctx = NULL;
-    WOLFSSL* ssl = NULL;
+    CI_CTX* ctx = NULL;
+    CI* ssl = NULL;
     int ret = 0;
 
     if (ret == 0) {
-#ifdef NO_WOLFSSL_CLIENT
-        ctx = wolfSSL_CTX_new(wolfTLSv1_3_server_method());
+#ifdef NO_CI_CLIENT
+        ctx = cI_CTX_new(wolfTLSv1_3_server_method());
 #else
-        ctx = wolfSSL_CTX_new(wolfTLSv1_3_client_method());
+        ctx = cI_CTX_new(wolfTLSv1_3_client_method());
 #endif
         if (ctx == NULL) {
             ret = -1;
@@ -1801,7 +1801,7 @@ static int SetupSupportedGroups(int verbose)
     }
 
     if (ret == 0) {
-        ssl = wolfSSL_new(ctx);
+        ssl = cI_new(ctx);
         if (ssl == NULL) {
             ret = -1;
         }
@@ -1810,8 +1810,8 @@ static int SetupSupportedGroups(int verbose)
     /* Determine which groups are actually supported. */
     for (i = 0; groups[i].name != NULL; i++) {
         if (ret == 0) {
-            int uks_ret = wolfSSL_UseKeyShare(ssl, groups[i].group);
-            if (uks_ret == WOLFSSL_SUCCESS) {
+            int uks_ret = cI_UseKeyShare(ssl, groups[i].group);
+            if (uks_ret == CI_SUCCESS) {
                 if (verbose) {
                     printf("Will benchmark the following group: %s\n",
                        groups[i].name);
@@ -1829,10 +1829,10 @@ static int SetupSupportedGroups(int verbose)
     }
 
     if (ssl != NULL) {
-        wolfSSL_free(ssl);
+        cI_free(ssl);
     }
     if (ctx != NULL) {
-        wolfSSL_CTX_free(ctx);
+        cI_CTX_free(ctx);
     }
     return ret;
 }
@@ -1865,17 +1865,17 @@ int bench_tls(void* args)
 #ifndef SINGLE_THREADED
     int doShutdown;
 #endif
-#if !defined(NO_WOLFSSL_SERVER) || !defined(SINGLE_THREADED)
+#if !defined(NO_CI_SERVER) || !defined(SINGLE_THREADED)
     int argLocalMem = 0;
     int listenFd = -1;
 #endif
-#if defined(WOLFSSL_DTLS) && !defined(NO_WOLFSSL_SERVER)
+#if defined(CI_DTLS) && !defined(NO_CI_SERVER)
     int option_p = 0;
 #endif
-#ifdef WOLFSSL_DTLS
+#ifdef CI_DTLS
     int doDTLS = 0;
 #endif
-#if defined(WOLFSSL_TLS13) && defined(HAVE_SUPPORTED_CURVES)
+#if defined(CI_TLS13) && defined(HAVE_SUPPORTED_CURVES)
     int group_index = 0;
     int argDoGroups = 0;
 #endif
@@ -1886,8 +1886,8 @@ int bench_tls(void* args)
         ((func_args*)args)->return_code = -1; /* error state */
     }
 
-    /* Initialize wolfSSL */
-    wolfSSL_Init();
+    /* Initialize cI */
+    cI_Init();
 
 #if defined(HAVE_FIPS) && defined(HAVE_FIPS_VERSION) && (HAVE_FIPS_VERSION == 5)
     /*
@@ -1930,8 +1930,8 @@ int bench_tls(void* args)
                 break;
 
             case 'd' :
-            #ifdef DEBUG_WOLFSSL
-                wolfSSL_Debugging_ON();
+            #ifdef DEBUG_CI
+                cI_Debugging_ON();
             #endif
                 break;
 
@@ -1940,7 +1940,7 @@ int bench_tls(void* args)
                 goto exit;
 
             case 'g' :
-#if defined(WOLFSSL_TLS13) && defined(HAVE_SUPPORTED_CURVES)
+#if defined(CI_TLS13) && defined(HAVE_SUPPORTED_CURVES)
                 argDoGroups = 1;
                 break;
 #else
@@ -1963,7 +1963,7 @@ int bench_tls(void* args)
                     Usage();
                     ret = MY_EX_USAGE; goto exit;
                 }
-            #if defined(WOLFSSL_DTLS) && !defined(NO_WOLFSSL_SERVER)
+            #if defined(CI_DTLS) && !defined(NO_CI_SERVER)
                 option_p = 1;
             #endif
                 break;
@@ -1992,7 +1992,7 @@ int bench_tls(void* args)
             #endif
                 break;
             case 'u':
-            #ifdef WOLFSSL_DTLS
+            #ifdef CI_DTLS
                 doDTLS = 1;
                 #ifdef BENCH_USE_NONBLOCK
                     fprintf(stderr, "tls_bench hasn't yet supported DTLS "
@@ -2017,15 +2017,15 @@ int bench_tls(void* args)
     }
     else {
         /* Run for each cipher */
-        ciphers = (char*)XMALLOC(WOLFSSL_CIPHER_LIST_MAX_SIZE, NULL, DYNAMIC_TYPE_TMP_BUFFER);
+        ciphers = (char*)XMALLOC(CI_CIPHER_LIST_MAX_SIZE, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         if (ciphers == NULL) {
             goto exit;
         }
-        wolfSSL_get_ciphers(ciphers, WOLFSSL_CIPHER_LIST_MAX_SIZE);
+        cI_get_ciphers(ciphers, CI_CIPHER_LIST_MAX_SIZE);
         cipher = ciphers;
     }
 
-#if defined(WOLFSSL_TLS13) && defined(HAVE_SUPPORTED_CURVES)
+#if defined(CI_TLS13) && defined(HAVE_SUPPORTED_CURVES)
     if (argDoGroups) {
         if (SetupSupportedGroups(argShowVerbose) != 0) {
             goto exit;
@@ -2053,11 +2053,11 @@ int bench_tls(void* args)
     }
     XMEMSET(theadInfo, 0, sizeof(info_t) * (size_t)argThreadPairs);
 
-#ifndef NO_WOLFSSL_SERVER
+#ifndef NO_CI_SERVER
     /* Use same listen socket to avoid timing issues between client and server */
     if (argServerOnly && !argLocalMem) {
         /* Setup TLS server listener */
-#ifdef WOLFSSL_DTLS
+#ifdef CI_DTLS
         ret = SetupSocketAndListen(&listenFd, argPort, doDTLS);
 #else
         ret = SetupSocketAndListen(&listenFd, argPort, 0);
@@ -2068,7 +2068,7 @@ int bench_tls(void* args)
     }
 #endif
 
-#if defined(WOLFSSL_DTLS) && !defined(NO_WOLFSSL_SERVER)
+#if defined(CI_DTLS) && !defined(NO_CI_SERVER)
     if (doDTLS) {
         if (argLocalMem) {
             fprintf(stderr, "tls_bench hasn't yet supported DTLS with local memory.\n");
@@ -2089,7 +2089,7 @@ int bench_tls(void* args)
 
     /* parse by : */
     while ((cipher != NULL) && (cipher[0] != '\0')) {
-#if ! (defined(WOLFSSL_TLS13) && defined(HAVE_SUPPORTED_CURVES))
+#if ! (defined(CI_TLS13) && defined(HAVE_SUPPORTED_CURVES))
         const char *gname = "N/A";
 #endif
         next_cipher = strchr(cipher, ':');
@@ -2101,7 +2101,7 @@ int bench_tls(void* args)
             fprintf(stderr, "Cipher: %s\n", cipher);
         }
 
-#if defined(WOLFSSL_TLS13) && defined(HAVE_SUPPORTED_CURVES)
+#if defined(CI_TLS13) && defined(HAVE_SUPPORTED_CURVES)
         for (group_index = 0; groups[group_index].name != NULL; group_index++) {
             const char *gname = theadInfo[0].group == 0 ? "N/A"
                 : groups[group_index].name;
@@ -2119,7 +2119,7 @@ int bench_tls(void* args)
                 info->port = argPort + (word32)i; /* threads must have separate ports */
                 info->cipher = cipher;
 
-            #if defined(WOLFSSL_TLS13) && defined(HAVE_SUPPORTED_CURVES)
+            #if defined(CI_TLS13) && defined(HAVE_SUPPORTED_CURVES)
                 if (argDoGroups && XSTRNCMP(theadInfo[0].cipher, "TLS13", 5) == 0) {
                     info->group = groups[group_index].group;
                 }
@@ -2135,13 +2135,13 @@ int bench_tls(void* args)
                 info->maxSize = argTestMaxSize;
                 info->showPeerInfo = argShowPeerInfo;
                 info->showVerbose = argShowVerbose;
-        #ifndef NO_WOLFSSL_SERVER
+        #ifndef NO_CI_SERVER
                 info->listenFd = listenFd;
         #endif
                 info->client.sockFd = -1;
                 info->server.sockFd = -1;
 
-        #ifdef WOLFSSL_DTLS
+        #ifdef CI_DTLS
                 info->doDTLS = doDTLS;
         #ifndef SINGLE_THREADED
                 info->serverReady = 0;
@@ -2151,33 +2151,33 @@ int bench_tls(void* args)
         #endif
         #endif
                 if (argClientOnly) {
-            #if !defined(NO_WOLFSSL_SERVER) && !defined(NO_WOLFSSL_CLIENT) && !defined(SINGLE_THREADED)
+            #if !defined(NO_CI_SERVER) && !defined(NO_CI_CLIENT) && !defined(SINGLE_THREADED)
                     /* to avoid to wait server forever */
                     info->serverListening = 1;
             #endif
-            #ifndef NO_WOLFSSL_CLIENT
+            #ifndef NO_CI_CLIENT
                     ret = bench_tls_client(info);
             #endif
                 }
                 else if (argServerOnly) {
-            #ifndef NO_WOLFSSL_SERVER
+            #ifndef NO_CI_SERVER
                     ret = bench_tls_server(info);
             #endif
                 }
                 else {
-            #if !defined(SINGLE_THREADED) && defined(WOLFSSL_THREAD_NO_JOIN)
+            #if !defined(SINGLE_THREADED) && defined(CI_THREAD_NO_JOIN)
                     info->useLocalMem = argLocalMem;
-            #ifdef WOLFSSL_DTLS
+            #ifdef CI_DTLS
                     THREAD_CHECK_RET(wc_InitMutex(&info->dtls_mutex));
-                    THREAD_CHECK_RET(wolfSSL_CondInit(&info->dtls_cond));
+                    THREAD_CHECK_RET(cI_CondInit(&info->dtls_cond));
             #endif
-                    THREAD_CHECK_RET(wolfSSL_CondInit(&info->to_server.cond));
-                    THREAD_CHECK_RET(wolfSSL_CondInit(&info->to_client.cond));
+                    THREAD_CHECK_RET(cI_CondInit(&info->to_server.cond));
+                    THREAD_CHECK_RET(cI_CondInit(&info->to_client.cond));
 
                     THREAD_CHECK_RET(
-                        wolfSSL_NewThreadNoJoin(server_thread, info));
+                        cI_NewThreadNoJoin(server_thread, info));
                     THREAD_CHECK_RET(
-                        wolfSSL_NewThreadNoJoin(client_thread, info));
+                        cI_NewThreadNoJoin(client_thread, info));
             #endif
                 }
             }
@@ -2210,13 +2210,13 @@ int bench_tls(void* args)
                     info = &theadInfo[i];
 
                     fprintf(stderr, "\nThread %d\n", i);
-            #ifndef NO_WOLFSSL_SERVER
+            #ifndef NO_CI_SERVER
                     if (!argClientOnly) {
                         print_stats(&info->server_stats, "Server", info->cipher,
                             gname, 1);
                     }
             #endif
-            #ifndef NO_WOLFSSL_CLIENT
+            #ifndef NO_CI_CLIENT
                     if (!argServerOnly) {
                         print_stats(&info->client_stats, "Client", info->cipher,
                             gname, 1);
@@ -2258,13 +2258,13 @@ int bench_tls(void* args)
                 fprintf(stderr, "%-6s  %-33s  %-25s  %11s  %9s  %9s  %9s  %9s  %9s  %17s  %15s\n",
                         "Side", "Cipher", "Group", "Total Bytes", "Num Conns", "Rx ms", "Tx ms",
                         "Rx MB/s", "Tx MB/s", "Connect Total ms", "Connect Avg ms");
-        #ifndef NO_WOLFSSL_SERVER
+        #ifndef NO_CI_SERVER
                 if (!argClientOnly) {
                     print_stats(&srv_comb, "Server", theadInfo[0].cipher, gname,
                         0);
                 }
         #endif
-        #ifndef NO_WOLFSSL_CLIENT
+        #ifndef NO_CI_CLIENT
                 if (!argServerOnly) {
                     print_stats(&cli_comb, "Client", theadInfo[0].cipher, gname,
                         0);
@@ -2272,7 +2272,7 @@ int bench_tls(void* args)
         #endif
             }
 
-#if defined(WOLFSSL_TLS13) && defined(HAVE_SUPPORTED_CURVES)
+#if defined(CI_TLS13) && defined(HAVE_SUPPORTED_CURVES)
             if (!argDoGroups || theadInfo[0].group == 0) {
                 /* We only needed to do this once because they don't want to
                  * benchmarks groups or this isn't a TLS 1.3 cipher. */
@@ -2286,15 +2286,15 @@ int bench_tls(void* args)
 
 exit:
 
-#ifndef NO_WOLFSSL_SERVER
+#ifndef NO_CI_SERVER
     if (argServerOnly && !argLocalMem) {
         /* Close server listener */
         CloseAndCleanupListenSocket(&listenFd);
     }
 #endif
 
-    /* Cleanup the wolfSSL environment */
-    wolfSSL_Cleanup();
+    /* Cleanup the cI environment */
+    cI_Cleanup();
 
     /* Free theadInfo array */
     XFREE(theadInfo, NULL, DYNAMIC_TYPE_TMP_BUFFER);
@@ -2309,7 +2309,7 @@ exit:
 
     return ret;
 }
-#endif /* (!NO_WOLFSSL_CLIENT || !NO_WOLFSSL_SERVER) && !WOLFCRYPT_ONLY && USE_WOLFSSL_IO */
+#endif /* (!NO_CI_CLIENT || !NO_CI_SERVER) && !WOLFCRYPT_ONLY && USE_CI_IO */
 
 #ifndef NO_MAIN_DRIVER
 
@@ -2321,8 +2321,8 @@ int main(int argc, char** argv)
     args.argv = argv;
     args.return_code = 0;
 
-#if (!defined(NO_WOLFSSL_CLIENT) || !defined(NO_WOLFSSL_SERVER)) && \
-    !defined(WOLFCRYPT_ONLY) && defined(USE_WOLFSSL_IO)
+#if (!defined(NO_CI_CLIENT) || !defined(NO_CI_SERVER)) && \
+    !defined(WOLFCRYPT_ONLY) && defined(USE_CI_IO)
     bench_tls(&args);
 #endif
 

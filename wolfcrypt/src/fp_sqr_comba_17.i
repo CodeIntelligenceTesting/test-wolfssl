@@ -1,15 +1,15 @@
 /* fp_sqr_comba_17.i
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -28,13 +28,13 @@ int fp_sqr_comba17(fp_int *A, fp_int *B)
 #ifdef TFM_ISO
    fp_word tt;
 #endif
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
    fp_digit b[34];
 #else
    fp_digit *b;
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
    b = (fp_digit*)XMALLOC(sizeof(fp_digit) * 34, NULL, DYNAMIC_TYPE_TMP_BUFFER);
    if (b == NULL)
       return FP_MEM;
@@ -217,7 +217,7 @@ int fp_sqr_comba17(fp_int *A, fp_int *B)
    XMEMCPY(B->dp, b, 34 * sizeof(fp_digit));
    fp_clamp(B);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
    XFREE(b, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
    return FP_OKAY;

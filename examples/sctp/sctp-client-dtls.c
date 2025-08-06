@@ -1,15 +1,15 @@
 /* sctp-client-dtls.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -20,14 +20,14 @@
  */
 
 
-/* wolfssl */
-#ifndef WOLFSSL_USER_SETTINGS
-    #include <wolfssl/options.h>
+/* ci */
+#ifndef CI_USER_SETTINGS
+    #include <ci/options.h>
 #endif
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/ssl.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/ssl.h>
 
-#if defined(WOLFSSL_SCTP) && defined(WOLFSSL_DTLS) && !defined(WOLFSSL_NO_TLS12)
+#if defined(CI_SCTP) && defined(CI_DTLS) && !defined(CI_NO_TLS12)
 /* sctp */
 #include <sys/socket.h>
 #include <sys/types.h>
@@ -47,13 +47,13 @@ static int err_sys(const char* msg)
     perror(msg);
     exit(EXIT_FAILURE);
 }
-#endif /* WOLFSSL_SCTP && WOLFSSL_DTLS && !WOLFSSL_NO_TLS12 */
+#endif /* CI_SCTP && CI_DTLS && !CI_NO_TLS12 */
 
 int main(int argc, char **argv)
 {
     (void)argc;
     (void)argv;
-#if defined(WOLFSSL_SCTP) && defined(WOLFSSL_DTLS) && !defined(WOLFSSL_NO_TLS12)
+#if defined(CI_SCTP) && defined(CI_DTLS) && !defined(CI_NO_TLS12)
     int sd = socket(PF_INET, SOCK_STREAM, IPPROTO_SCTP);
 
     if (sd < 0)
@@ -72,34 +72,34 @@ int main(int argc, char **argv)
     const char* response = "hello there";
     char buffer[80];
 
-    WOLFSSL_CTX* ctx = wolfSSL_CTX_new(wolfDTLSv1_2_client_method());
+    CI_CTX* ctx = cI_CTX_new(wolfDTLSv1_2_client_method());
     if (ctx == NULL)
         err_sys("ctx new dtls client failed");
 
-    ret = wolfSSL_CTX_dtls_set_sctp(ctx);
-    if (ret != WOLFSSL_SUCCESS)
+    ret = cI_CTX_dtls_set_sctp(ctx);
+    if (ret != CI_SUCCESS)
         err_sys("set sctp mode failed");
 
-    ret = wolfSSL_CTX_load_verify_locations(ctx, cacert, NULL);
-    if (ret != WOLFSSL_SUCCESS)
+    ret = cI_CTX_load_verify_locations(ctx, cacert, NULL);
+    if (ret != CI_SUCCESS)
         err_sys("ca cert error");
 
-    WOLFSSL* ssl = wolfSSL_new(ctx);
+    CI* ssl = cI_new(ctx);
     if (ssl == NULL)
         err_sys("ssl new dtls client failed");
 
-    wolfSSL_set_fd(ssl, sd);
+    cI_set_fd(ssl, sd);
 
-    ret = wolfSSL_connect(ssl);
-    if (ret != WOLFSSL_SUCCESS)
+    ret = cI_connect(ssl);
+    if (ret != CI_SUCCESS)
         err_sys("ssl connect failed");
 
-    printf("TLS version is %s\n", wolfSSL_get_version(ssl));
+    printf("TLS version is %s\n", cI_get_version(ssl));
     printf("Cipher Suite is %s\n",
-           wolfSSL_CIPHER_get_name(wolfSSL_get_current_cipher(ssl)));
+           cI_CIPHER_get_name(cI_get_current_cipher(ssl)));
 
-    wolfSSL_write(ssl, response, (int)strlen(response));
-    int got = wolfSSL_read(ssl, buffer, sizeof(buffer));
+    cI_write(ssl, response, (int)strlen(response));
+    int got = cI_read(ssl, buffer, sizeof(buffer));
     if (got > 0) {
         buffer[got] = 0;
         printf("server said: %s\n", buffer);
@@ -110,10 +110,10 @@ int main(int argc, char **argv)
 
     for (i = 0; i < (int)sizeof(bigBuf); i++)
         bigBuf[i] = (unsigned char)(i & 0xFF);
-    wolfSSL_write(ssl, bigBuf, sizeof(bigBuf));
+    cI_write(ssl, bigBuf, sizeof(bigBuf));
     memset(bigBuf, 0, sizeof(bigBuf));
 
-    wolfSSL_read(ssl, bigBuf, sizeof(bigBuf));
+    cI_read(ssl, bigBuf, sizeof(bigBuf));
     for (i = 0; i < sizeof(bigBuf); i++) {
         if (bigBuf[i] != (unsigned char)(i & 0xFF)) {
             fprintf(stderr, "big message check fail\n");
@@ -121,12 +121,12 @@ int main(int argc, char **argv)
         }
     }
 
-    wolfSSL_shutdown(ssl);
-    wolfSSL_free(ssl);
-    wolfSSL_CTX_free(ctx);
+    cI_shutdown(ssl);
+    cI_free(ssl);
+    cI_CTX_free(ctx);
 
     close(sd);
-#endif /* WOLFSSL_SCTP && WOLFSSL_DTLS && !WOLFSSL_NO_TLS12 */
+#endif /* CI_SCTP && CI_DTLS && !CI_NO_TLS12 */
 
     return 0;
 }

@@ -1,7 +1,7 @@
-/* Example custom user settings for wolfSSL and INtime RTOS port */
+/* Example custom user settings for cI and INtime RTOS port */
 
-#ifndef WOLFSSL_USER_SETTINGS_H
-#define WOLFSSL_USER_SETTINGS_H
+#ifndef CI_USER_SETTINGS_H
+#define CI_USER_SETTINGS_H
 
 #ifdef __cplusplus
 extern "C" {
@@ -16,18 +16,18 @@ extern "C" {
 #undef  WOLF_EXAMPLES_STACK
 #define WOLF_EXAMPLES_STACK         (1<<17)
 
-#undef  WOLFSSL_GENERAL_ALIGNMENT
-#define WOLFSSL_GENERAL_ALIGNMENT   4
+#undef  CI_GENERAL_ALIGNMENT
+#define CI_GENERAL_ALIGNMENT   4
 
 /* platform already has min()/max() */
-#undef  WOLFSSL_HAVE_MIN
-#define WOLFSSL_HAVE_MIN
-#undef  WOLFSSL_HAVE_MAX
-#define WOLFSSL_HAVE_MAX
+#undef  CI_HAVE_MIN
+#define CI_HAVE_MIN
+#undef  CI_HAVE_MAX
+#define CI_HAVE_MAX
 
 /* disable directory support */
-#undef  NO_WOLFSSL_DIR
-//#define NO_WOLFSSL_DIR
+#undef  NO_CI_DIR
+//#define NO_CI_DIR
 
 /* disable writev */
 #undef  NO_WRITEV
@@ -43,8 +43,8 @@ extern "C" {
 /* Note: HAVE_THREAD_LS is not support for INtime RTOS */
 
 /* reduces stack usage, by using malloc/free for stack variables over 100 bytes */
-#undef  WOLFSSL_SMALL_STACK
-//#define WOLFSSL_SMALL_STACK
+#undef  CI_SMALL_STACK
+//#define CI_SMALL_STACK
 
 
 /* ------------------------------------------------------------------------- */
@@ -70,7 +70,7 @@ extern "C" {
     #define HAVE_ECC
 
     /* Support for custom curves */
-    #define WOLFSSL_CUSTOM_CURVES
+    #define CI_CUSTOM_CURVES
 
     /* Curve types */
     //#define NO_ECC_SECP
@@ -174,14 +174,14 @@ extern "C" {
         #define GCM_TABLE
     #endif
 
-    #undef  WOLFSSL_AES_COUNTER
-    #define WOLFSSL_AES_COUNTER
+    #undef  CI_AES_COUNTER
+    #define CI_AES_COUNTER
 
     #undef  HAVE_AESCCM
     #define HAVE_AESCCM
 
-    #undef  WOLFSSL_AES_DIRECT
-    #define WOLFSSL_AES_DIRECT
+    #undef  CI_AES_DIRECT
+    #define CI_AES_DIRECT
 
     #undef  HAVE_AES_KEYWRAP
     #define HAVE_AES_KEYWRAP
@@ -235,14 +235,14 @@ extern "C" {
 #endif
 
 /* Sha512 */
-#undef WOLFSSL_SHA512
+#undef CI_SHA512
 #if 1
-    #define WOLFSSL_SHA512
+    #define CI_SHA512
 
     /* Sha384 */
-    #undef  WOLFSSL_SHA384
+    #undef  CI_SHA384
     #if 1
-        #define WOLFSSL_SHA384
+        #define CI_SHA384
     #endif
 
     /* over twice as small, but 50% slower */
@@ -278,32 +278,32 @@ extern "C" {
 #undef  HAVE_EXTENDED_MASTER
 #define HAVE_EXTENDED_MASTER
 
-#undef  WOLFSSL_DTLS
-#define WOLFSSL_DTLS
+#undef  CI_DTLS
+#define CI_DTLS
 
 #undef  OPENSSL_EXTRA
 #define OPENSSL_EXTRA
 
-#undef  WOLFSSL_BASE64_ENCODE
-#define WOLFSSL_BASE64_ENCODE
+#undef  CI_BASE64_ENCODE
+#define CI_BASE64_ENCODE
 
 #undef  HAVE_HKDF
 #define HAVE_HKDF
 
-#undef  WOLFSSL_CMAC
-#define WOLFSSL_CMAC
+#undef  CI_CMAC
+#define CI_CMAC
 
-#undef  WOLFSSL_KEY_GEN
-#define WOLFSSL_KEY_GEN
+#undef  CI_KEY_GEN
+#define CI_KEY_GEN
 
-#undef  WOLFSSL_CERT_GEN
-#define WOLFSSL_CERT_GEN
+#undef  CI_CERT_GEN
+#define CI_CERT_GEN
 
-#undef  WOLFSSL_CERT_REQ
-#define WOLFSSL_CERT_REQ
+#undef  CI_CERT_REQ
+#define CI_CERT_REQ
 
-#undef  WOLFSSL_CERT_EXT
-#define WOLFSSL_CERT_EXT
+#undef  CI_CERT_EXT
+#define CI_CERT_EXT
 
 #undef  HAVE_PK_CALLBACKS
 #define HAVE_PK_CALLBACKS
@@ -329,8 +329,8 @@ extern "C" {
 #undef  WOLFCRYPT_HAVE_SRP
 #define WOLFCRYPT_HAVE_SRP
 
-#undef  WOLFSSL_HAVE_CERT_SERVICE
-#define WOLFSSL_HAVE_CERT_SERVICE
+#undef  CI_HAVE_CERT_SERVICE
+#define CI_HAVE_CERT_SERVICE
 
 #undef  HAVE_PKCS7
 #define HAVE_PKCS7
@@ -338,17 +338,17 @@ extern "C" {
 #undef  HAVE_X963_KDF
 #define HAVE_X963_KDF
 
-#undef  WOLFSSL_HAVE_WOLFSCEP
-#define WOLFSSL_HAVE_WOLFSCEP
+#undef  CI_HAVE_WOLFSCEP
+#define CI_HAVE_WOLFSCEP
 
-#undef  WOLFSSL_ALWAYS_KEEP_SNI
-#define WOLFSSL_ALWAYS_KEEP_SNI
+#undef  CI_ALWAYS_KEEP_SNI
+#define CI_ALWAYS_KEEP_SNI
 
-#undef  WOLFSSL_ALWAYS_VERIFY_CB
-#define WOLFSSL_ALWAYS_VERIFY_CB
+#undef  CI_ALWAYS_VERIFY_CB
+#define CI_ALWAYS_VERIFY_CB
 
-#undef  WOLFSSL_SEP
-#define WOLFSSL_SEP
+#undef  CI_SEP
+#define CI_SEP
 
 #undef  ATOMIC_USER
 #define ATOMIC_USER
@@ -371,11 +371,11 @@ extern "C" {
 #undef  PERSIST_SESSION_CACHE
 //#define PERSIST_SESSION_CACHE
 
-#undef  WOLFSSL_DER_LOAD
-//#define WOLFSSL_DER_LOAD
+#undef  CI_DER_LOAD
+//#define CI_DER_LOAD
 
-#undef  WOLFSSL_DES_ECB
-//#define WOLFSSL_DES_ECB
+#undef  CI_DES_ECB
+//#define CI_DES_ECB
 
 #undef  HAVE_CAMELLIA
 //#define HAVE_CAMELLIA
@@ -383,8 +383,8 @@ extern "C" {
 #undef  HAVE_NULL_CIPHER
 //#define HAVE_NULL_CIPHER
 
-#undef  WOLFSSL_RIPEMD
-//#define WOLFSSL_RIPEMD
+#undef  CI_RIPEMD
+//#define CI_RIPEMD
 
 
 /* TLS Session Cache */
@@ -401,11 +401,11 @@ extern "C" {
 /* ------------------------------------------------------------------------- */
 /* Disable Features */
 /* ------------------------------------------------------------------------- */
-#undef  NO_WOLFSSL_SERVER
-//#define NO_WOLFSSL_SERVER
+#undef  NO_CI_SERVER
+//#define NO_CI_SERVER
 
-#undef  NO_WOLFSSL_CLIENT
-//#define NO_WOLFSSL_CLIENT
+#undef  NO_CI_CLIENT
+//#define NO_CI_CLIENT
 
 /* disables TLS 1.0/1.1 support */
 #undef  NO_OLD_TLS
@@ -442,8 +442,8 @@ extern "C" {
 //#define NO_CODING
 
 /* memory wrappers and memory callbacks */
-#undef  NO_WOLFSSL_MEMORY
-//#define NO_WOLFSSL_MEMORY
+#undef  NO_CI_MEMORY
+//#define NO_CI_MEMORY
 
 /* In-lining of misc.c functions */
 /* If defined, must include wolfcrypt/src/misc.c in build */
@@ -477,21 +477,21 @@ extern "C" {
 /* ------------------------------------------------------------------------- */
 /* Debugging */
 /* ------------------------------------------------------------------------- */
-#undef  DEBUG_WOLFSSL
-//#define DEBUG_WOLFSSL
-#ifdef DEBUG_WOLFSSL
+#undef  DEBUG_CI
+//#define DEBUG_CI
+#ifdef DEBUG_CI
     /* Use this to measure / print heap usage */
     #if 0
-        #undef  USE_WOLFSSL_MEMORY
-        #define USE_WOLFSSL_MEMORY
+        #undef  USE_CI_MEMORY
+        #define USE_CI_MEMORY
 
-        #undef  WOLFSSL_TRACK_MEMORY
-        #define WOLFSSL_TRACK_MEMORY
+        #undef  CI_TRACK_MEMORY
+        #define CI_TRACK_MEMORY
     #endif
 
     /* Math debugging (adds support for mp_dump) */
-    #undef  WOLFSSL_DEBUG_MATH
-    //#define WOLFSSL_DEBUG_MATH
+    #undef  CI_DEBUG_MATH
+    //#define CI_DEBUG_MATH
 #else
     #undef  NO_ERROR_STRINGS
     //#define NO_ERROR_STRINGS
@@ -502,4 +502,4 @@ extern "C" {
 }
 #endif
 
-#endif /* WOLFSSL_USER_SETTINGS_H */
+#endif /* CI_USER_SETTINGS_H */

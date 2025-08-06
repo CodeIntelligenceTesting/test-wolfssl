@@ -1,15 +1,15 @@
 -- tls_client.adb
 --
--- Copyright (C) 2006-2023 wolfSSL Inc.
+-- Copyright (C) 2006-2023 cI Inc.
 --
--- This file is part of wolfSSL.
+-- This file is part of cI.
 --
--- wolfSSL is free software; you can redistribute it and/or modify
+-- cI is free software; you can redistribute it and/or modify
 -- it under the terms of the GNU General Public License as published by
 -- the Free Software Foundation; either version 2 of the License, or
 -- (at your option) any later version.
 --
--- wolfSSL is distributed in the hope that it will be useful,
+-- cI is distributed in the hope that it will be useful,
 -- but WITHOUT ANY WARRANTY; without even the implied warranty of
 -- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 -- GNU General Public License for more details.
@@ -200,7 +200,7 @@ package body Tls_Client with SPARK_Mode is
          end if;
       end if;
 
-      --  Create and initialize WOLFSSL_CTX.
+      --  Create and initialize CI_CTX.
       WolfSSL.Create_Context
         (Method  =>
            (if DTLS then
@@ -210,7 +210,7 @@ package body Tls_Client with SPARK_Mode is
          Context => Ctx);
 
       if not WolfSSL.Is_Valid (Ctx) then
-         Put_Line ("ERROR: failed to create WOLFSSL_CTX.");
+         Put_Line ("ERROR: failed to create CI_CTX.");
          SPARK_Sockets.Close_Socket (C);
          Set (Exit_Status_Failure);
          return;
@@ -221,7 +221,7 @@ package body Tls_Client with SPARK_Mode is
          (Context => Ctx,
           Mode    => WolfSSL.Verify_Peer & WolfSSL.Verify_Fail_If_No_Peer_Cert);
 
-      --  Load client certificate into WOLFSSL_CTX.
+      --  Load client certificate into CI_CTX.
       Result := WolfSSL.Use_Certificate_File (Context => Ctx,
                                               File    => CERT_FILE,
                                               Format  => WolfSSL.Format_Pem);
@@ -236,7 +236,7 @@ package body Tls_Client with SPARK_Mode is
          return;
       end if;
 
-      --  Load client key into WOLFSSL_CTX.
+      --  Load client key into CI_CTX.
       Result := WolfSSL.Use_Private_Key_File (Context => Ctx,
                                               File    => KEY_FILE,
                                               Format  => WolfSSL.Format_Pem);
@@ -251,7 +251,7 @@ package body Tls_Client with SPARK_Mode is
          return;
       end if;
 
-      --  Load CA certificate into WOLFSSL_CTX.
+      --  Load CA certificate into CI_CTX.
       Result := WolfSSL.Load_Verify_Locations (Context => Ctx,
                                                File    => CA_FILE,
                                                Path    => "");
@@ -266,10 +266,10 @@ package body Tls_Client with SPARK_Mode is
          return;
       end if;
 
-      --  Create a WOLFSSL object.
+      --  Create a CI object.
       WolfSSL.Create_WolfSSL (Context => Ctx, Ssl => Ssl);
       if not WolfSSL.Is_Valid (Ssl) then
-         Put_Line ("ERROR: failed to create WOLFSSL object.");
+         Put_Line ("ERROR: failed to create CI object.");
          SPARK_Sockets.Close_Socket (C);
          WolfSSL.Free (Context => Ctx);
          Set (Exit_Status_Failure);
@@ -289,7 +289,7 @@ package body Tls_Client with SPARK_Mode is
          end if;
       end if;
 
-      --  Attach wolfSSL to the socket.
+      --  Attach cI to the socket.
       Result := WolfSSL.Attach (Ssl    => Ssl,
                                 Socket => SPARK_Sockets.To_C (C.Socket));
       if Result /= Success then
@@ -303,7 +303,7 @@ package body Tls_Client with SPARK_Mode is
 
       Result := WolfSSL.Connect (Ssl);
       if Result /= Success then
-         Put_Line ("ERROR: failed to connect to wolfSSL.");
+         Put_Line ("ERROR: failed to connect to cI.");
          SPARK_Sockets.Close_Socket (C);
          WolfSSL.Free (Ssl);
          WolfSSL.Free (Context => Ctx);

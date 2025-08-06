@@ -1,15 +1,15 @@
 /* dtls.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -20,8 +20,8 @@
  */
 
 /*
- * WOLFSSL_DTLS_NO_HVR_ON_RESUME
- * WOLFSSL_DTLS13_NO_HRR_ON_RESUME
+ * CI_DTLS_NO_HVR_ON_RESUME
+ * CI_DTLS13_NO_HRR_ON_RESUME
  *     If defined, a DTLS server will not do a cookie exchange on successful
  *     client resumption: the resumption will be faster (one RTT less) and
  *     will consume less bandwidth (one ClientHello and one
@@ -33,16 +33,16 @@
  *     processing until receiving a verified ClientHello with the cookie.
  *
  *     To allow DTLS 1.3 resumption without the cookie exchange:
- *     - Compile wolfSSL with WOLFSSL_DTLS13_NO_HRR_ON_RESUME defined
- *     - Call wolfSSL_dtls13_no_hrr_on_resume(ssl, 1) on the WOLFSSL object to
+ *     - Compile cI with CI_DTLS13_NO_HRR_ON_RESUME defined
+ *     - Call cI_dtls13_no_hrr_on_resume(ssl, 1) on the CI object to
  *       disable the cookie exchange on resumption
  *     - Continue like with a normal connection
- * WOLFSSL_DTLS_CH_FRAG
+ * CI_DTLS_CH_FRAG
  *     Allow a server to process a fragmented second/verified (one containing a
  *     valid cookie response) ClientHello message. The first/unverified (one
  *     without a cookie extension) ClientHello MUST be unfragmented so that the
  *     DTLS server can process it statelessly. This is only implemented for
- *     DTLS 1.3. The user MUST call wolfSSL_dtls13_allow_ch_frag() on the server
+ *     DTLS 1.3. The user MUST call cI_dtls13_allow_ch_frag() on the server
  *     to explicitly enable this during runtime.
  */
 
@@ -50,32 +50,32 @@
 #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #ifndef WOLFCRYPT_ONLY
 
-#include <wolfssl/error-ssl.h>
-#include <wolfssl/internal.h>
-#include <wolfssl/ssl.h>
+#include <ci/error-ssl.h>
+#include <ci/internal.h>
+#include <ci/ssl.h>
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
 #define ERROR_OUT(err, eLabel) { ret = (err); goto eLabel; }
 
-#ifdef WOLFSSL_DTLS
+#ifdef CI_DTLS
 
-void DtlsResetState(WOLFSSL* ssl)
+void DtlsResetState(CI* ssl)
 {
     /* Reset the state so that we can statelessly await the
      * ClientHello that contains the cookie. Don't gate on IsAtLeastTLSv1_3
      * to handle the edge case when the peer wants a lower version. */
 
     /* Reset DTLS window */
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     w64Zero(&ssl->dtls13Epochs[0].nextSeqNumber);
     w64Zero(&ssl->dtls13Epochs[0].nextPeerSeqNumber);
     XMEMSET(ssl->dtls13Epochs[0].window, 0,
@@ -121,7 +121,7 @@ int DtlsIgnoreError(int err)
     }
 }
 
-void DtlsSetSeqNumForReply(WOLFSSL* ssl)
+void DtlsSetSeqNumForReply(CI* ssl)
 {
     /* We cover both DTLS 1.2 and 1.3 cases because we may be negotiating
      * protocols. */
@@ -129,7 +129,7 @@ void DtlsSetSeqNumForReply(WOLFSSL* ssl)
      * Client Hello. */
     ssl->keys.dtls_sequence_number_hi = ssl->keys.curSeq_hi;
     ssl->keys.dtls_sequence_number_lo = ssl->keys.curSeq_lo;
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (ssl->dtls13EncryptEpoch != NULL) {
         ssl->dtls13EncryptEpoch->nextSeqNumber =
                 w64From32(ssl->keys.curSeq_hi, ssl->keys.curSeq_lo);
@@ -141,7 +141,7 @@ void DtlsSetSeqNumForReply(WOLFSSL* ssl)
             ssl->keys.dtls_peer_handshake_number;
 }
 
-#if !defined(NO_WOLFSSL_SERVER)
+#if !defined(NO_CI_SERVER)
 
 #if defined(NO_SHA) && defined(NO_SHA256)
 #error "DTLS needs either SHA or SHA-256"
@@ -157,7 +157,7 @@ void DtlsSetSeqNumForReply(WOLFSSL* ssl)
 #define DTLS_COOKIE_SZ WC_SHA256_DIGEST_SIZE
 #endif /* !NO_SHA256 */
 
-#if defined(WOLFSSL_DTLS13) && (defined(HAVE_SESSION_TICKET) || \
+#if defined(CI_DTLS13) && (defined(HAVE_SESSION_TICKET) || \
                                 !defined(NO_PSK))
 typedef struct PskInfo {
     byte cipherSuite0;
@@ -203,7 +203,7 @@ static word32 ReadVector16(const byte* input, WolfSSL_ConstVector* v)
     return v->size + OPAQUE16_LEN;
 }
 
-static int CreateDtls12Cookie(const WOLFSSL* ssl, const WolfSSL_CH* ch,
+static int CreateDtls12Cookie(const CI* ssl, const WolfSSL_CH* ch,
                               byte* cookie)
 {
     int ret;
@@ -211,7 +211,7 @@ static int CreateDtls12Cookie(const WOLFSSL* ssl, const WolfSSL_CH* ch,
 
     if (ssl->buffers.dtlsCookieSecret.buffer == NULL ||
             ssl->buffers.dtlsCookieSecret.length == 0) {
-        WOLFSSL_MSG("Missing DTLS 1.2 cookie secret");
+        CI_MSG("Missing DTLS 1.2 cookie secret");
         return COOKIE_ERROR;
     }
 
@@ -249,7 +249,7 @@ static int CreateDtls12Cookie(const WOLFSSL* ssl, const WolfSSL_CH* ch,
     return ret;
 }
 
-static int CheckDtlsCookie(const WOLFSSL* ssl, WolfSSL_CH* ch,
+static int CheckDtlsCookie(const CI* ssl, WolfSSL_CH* ch,
                            byte isTls13, byte* cookieGood)
 {
     int ret = 0;
@@ -257,7 +257,7 @@ static int CheckDtlsCookie(const WOLFSSL* ssl, WolfSSL_CH* ch,
     (void)isTls13;
 
     *cookieGood = 0;
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (isTls13) {
         word16  len;
         if (ch->cookieExt.size < OPAQUE16_LEN + 1)
@@ -317,12 +317,12 @@ static int ParseClientHello(const byte* input, word32 helloSz, WolfSSL_CH* ch,
     idx += ReadVector8(input + idx, &ch->compression);
     if (idx < helloSz - OPAQUE16_LEN) {
         /* Extensions are optional */
-#ifdef WOLFSSL_DTLS_CH_FRAG
+#ifdef CI_DTLS_CH_FRAG
         word32 extStart = idx + OPAQUE16_LEN;
 #endif
         idx += ReadVector16(input + idx, &ch->extension);
         if (idx > helloSz) {
-#ifdef WOLFSSL_DTLS_CH_FRAG
+#ifdef CI_DTLS_CH_FRAG
             idx = helloSz;
             /* Allow incomplete extensions if we are parsing a fragment */
             if (isFirstCHFrag && extStart < helloSz)
@@ -338,8 +338,8 @@ static int ParseClientHello(const byte* input, word32 helloSz, WolfSSL_CH* ch,
     return 0;
 }
 
-#if (defined(WOLFSSL_DTLS_NO_HVR_ON_RESUME) && defined(HAVE_SESSION_TICKET)) \
-    || defined(WOLFSSL_DTLS13)
+#if (defined(CI_DTLS_NO_HVR_ON_RESUME) && defined(HAVE_SESSION_TICKET)) \
+    || defined(CI_DTLS13)
 static int FindExtByType(WolfSSL_ConstVector* ret, word16 extType,
     WolfSSL_ConstVector exts, int* tlsxFound)
 {
@@ -368,9 +368,9 @@ static int FindExtByType(WolfSSL_ConstVector* ret, word16 extType,
 }
 #endif
 
-#if defined(WOLFSSL_DTLS_NO_HVR_ON_RESUME)
+#if defined(CI_DTLS_NO_HVR_ON_RESUME)
 #ifdef HAVE_SESSION_TICKET
-static int TlsTicketIsValid(const WOLFSSL* ssl, WolfSSL_ConstVector exts,
+static int TlsTicketIsValid(const CI* ssl, WolfSSL_ConstVector exts,
                             int* resume)
 {
     WolfSSL_ConstVector tlsxSessionTicket;
@@ -391,7 +391,7 @@ static int TlsTicketIsValid(const WOLFSSL* ssl, WolfSSL_ConstVector exts,
         return 0;
     XMEMCPY(tempTicket, tlsxSessionTicket.elements, tlsxSessionTicket.size);
     ret = DoDecryptTicket(ssl, tempTicket, (word32)tlsxSessionTicket.size, &it);
-    if (ret == WOLFSSL_TICKET_RET_OK || ret == WOLFSSL_TICKET_RET_CREATE) {
+    if (ret == CI_TICKET_RET_OK || ret == CI_TICKET_RET_CREATE) {
         /* This logic is only for TLS <= 1.2 tickets. Don't accept TLS 1.3. */
         if (!IsAtLeastTLSv1_3(it->pv))
             *resume = TRUE;
@@ -402,10 +402,10 @@ static int TlsTicketIsValid(const WOLFSSL* ssl, WolfSSL_ConstVector exts,
 }
 #endif /* HAVE_SESSION_TICKET */
 
-static int TlsSessionIdIsValid(const WOLFSSL* ssl, WolfSSL_ConstVector sessionID,
+static int TlsSessionIdIsValid(const CI* ssl, WolfSSL_ConstVector sessionID,
                                int* resume)
 {
-    const WOLFSSL_SESSION* sess;
+    const CI_SESSION* sess;
     word32 sessRow;
     int ret;
 #ifdef HAVE_EXT_CACHE
@@ -420,11 +420,11 @@ static int TlsSessionIdIsValid(const WOLFSSL* ssl, WolfSSL_ConstVector sessionID
 
 #ifdef HAVE_EXT_CACHE
     if (ssl->ctx->get_sess_cb != NULL) {
-        WOLFSSL_SESSION* extSess =
-            ssl->ctx->get_sess_cb((WOLFSSL*)ssl, sessionID.elements, ID_LEN,
+        CI_SESSION* extSess =
+            ssl->ctx->get_sess_cb((CI*)ssl, sessionID.elements, ID_LEN,
                                   &copy);
         if (extSess != NULL) {
-#if defined(SESSION_CERTS) || (defined(WOLFSSL_TLS13) && \
+#if defined(SESSION_CERTS) || (defined(CI_TLS13) && \
                            defined(HAVE_SESSION_TICKET))
             /* This logic is only for TLS <= 1.2 tickets. Don't accept
              * TLS 1.3. */
@@ -432,7 +432,7 @@ static int TlsSessionIdIsValid(const WOLFSSL* ssl, WolfSSL_ConstVector sessionID
 #endif
                 *resume = TRUE;
             if (!copy)
-                wolfSSL_FreeSession(ssl->ctx, extSess);
+                cI_FreeSession(ssl->ctx, extSess);
             if (*resume)
                 return 0;
         }
@@ -445,7 +445,7 @@ static int TlsSessionIdIsValid(const WOLFSSL* ssl, WolfSSL_ConstVector sessionID
     ret = TlsSessionCacheGetAndRdLock(sessionID.elements, &sess, &sessRow,
             ssl->options.side);
     if (ret == 0 && sess != NULL) {
-#if defined(SESSION_CERTS) || (defined(WOLFSSL_TLS13) && \
+#if defined(SESSION_CERTS) || (defined(CI_TLS13) && \
                                defined(HAVE_SESSION_TICKET))
         /* This logic is only for TLS <= 1.2 tickets. Don't accept
          * TLS 1.3. */
@@ -458,7 +458,7 @@ static int TlsSessionIdIsValid(const WOLFSSL* ssl, WolfSSL_ConstVector sessionID
     return 0;
 }
 
-static int TlsResumptionIsValid(const WOLFSSL* ssl, WolfSSL_CH* ch,
+static int TlsResumptionIsValid(const CI* ssl, WolfSSL_CH* ch,
                                 int* resume)
 {
     int ret;
@@ -473,10 +473,10 @@ static int TlsResumptionIsValid(const WOLFSSL* ssl, WolfSSL_CH* ch,
     ret = TlsSessionIdIsValid(ssl, ch->sessionId, resume);
     return ret;
 }
-#endif /* WOLFSSL_DTLS13 || WOLFSSL_DTLS_NO_HVR_ON_RESUME */
+#endif /* CI_DTLS13 || CI_DTLS_NO_HVR_ON_RESUME */
 
-#ifdef WOLFSSL_DTLS13
-static int TlsCheckSupportedVersion(const WOLFSSL* ssl,
+#ifdef CI_DTLS13
+static int TlsCheckSupportedVersion(const CI* ssl,
         WolfSSL_CH* ch, byte *isTls13)
 {
     WolfSSL_ConstVector tlsxSupportedVersions;
@@ -505,10 +505,10 @@ static int TlsCheckSupportedVersion(const WOLFSSL* ssl,
 }
 #endif
 
-#if defined(WOLFSSL_DTLS13) && \
+#if defined(CI_DTLS13) && \
         (!defined(NO_PSK) || defined(HAVE_SESSION_TICKET))
 /* Very simplified version of CheckPreSharedKeys to find the current suite */
-static void FindPskSuiteFromExt(const WOLFSSL* ssl, TLSX* extensions,
+static void FindPskSuiteFromExt(const CI* ssl, TLSX* extensions,
                                 PskInfo* pskInfo, Suites* suites)
 {
     TLSX* pskExt = TLSX_Find(extensions, TLSX_PRE_SHARED_KEY);
@@ -530,17 +530,17 @@ static void FindPskSuiteFromExt(const WOLFSSL* ssl, TLSX* extensions,
                         ret = DoClientTicket_ex(ssl, current, 0);
                         break;
                     case PSK_DECRYPT_OK:
-                        ret = WOLFSSL_TICKET_RET_OK;
+                        ret = CI_TICKET_RET_OK;
                         break;
                     case PSK_DECRYPT_CREATE:
-                        ret = WOLFSSL_TICKET_RET_CREATE;
+                        ret = CI_TICKET_RET_CREATE;
                         break;
                     case PSK_DECRYPT_FAIL:
                     default:
-                        ret = WOLFSSL_TICKET_RET_REJECT;
+                        ret = CI_TICKET_RET_REJECT;
                         break;
                 }
-                if (ret == WOLFSSL_TICKET_RET_OK) {
+                if (ret == CI_TICKET_RET_OK) {
                     if (DoClientTicketCheck(ssl, current, ssl->timeout,
                             suites->suites + i) != 0) {
                         continue;
@@ -583,18 +583,18 @@ cleanup:
 }
 #endif
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
 
-#ifndef WOLFSSL_SEND_HRR_COOKIE
-#error "WOLFSSL_SEND_HRR_COOKIE has to be defined to use DTLS 1.3 server"
+#ifndef CI_SEND_HRR_COOKIE
+#error "CI_SEND_HRR_COOKIE has to be defined to use DTLS 1.3 server"
 #endif
 
-#ifdef WOLFSSL_PSK_ONE_ID
-#error WOLFSSL_PSK_ONE_ID is not compatible with stateless DTLS 1.3 server. \
-        wolfSSL needs to be able to make multiple calls for the same PSK.
+#ifdef CI_PSK_ONE_ID
+#error CI_PSK_ONE_ID is not compatible with stateless DTLS 1.3 server. \
+        cI needs to be able to make multiple calls for the same PSK.
 #endif
 
-static int SendStatelessReplyDtls13(const WOLFSSL* ssl, WolfSSL_CH* ch)
+static int SendStatelessReplyDtls13(const CI* ssl, WolfSSL_CH* ch)
 {
     int ret = -1;
     TLSX* parsedExts = NULL;
@@ -634,7 +634,7 @@ static int SendStatelessReplyDtls13(const WOLFSSL* ssl, WolfSSL_CH* ch)
     suites.suiteSz = (word16)ch->cipherSuite.size;
     if ((suites.suiteSz % 2) != 0)
         ERROR_OUT(INVALID_PARAMETER, dtls13_cleanup);
-    if (suites.suiteSz > WOLFSSL_MAX_SUITE_SZ)
+    if (suites.suiteSz > CI_MAX_SUITE_SZ)
         ERROR_OUT(BUFFER_ERROR, dtls13_cleanup);
     XMEMCPY(suites.suites, ch->cipherSuite.elements, suites.suiteSz);
 
@@ -754,7 +754,7 @@ static int SendStatelessReplyDtls13(const WOLFSSL* ssl, WolfSSL_CH* ch)
 
         /* https://datatracker.ietf.org/doc/html/rfc8446#section-9.2 */
         if (haveSG ^ haveKS) {
-            WOLFSSL_MSG("Client needs to send both or none of KeyShare and "
+            CI_MSG("Client needs to send both or none of KeyShare and "
                         "SupportedGroups");
             ERROR_OUT(INCOMPLETE_DATA, dtls13_cleanup);
         }
@@ -776,23 +776,23 @@ static int SendStatelessReplyDtls13(const WOLFSSL* ssl, WolfSSL_CH* ch)
     {
         /* https://datatracker.ietf.org/doc/html/rfc8446#section-9.2 */
         if (!haveKS || !haveSA || !haveSG) {
-            WOLFSSL_MSG("Client didn't send KeyShare or SigAlgs or "
+            CI_MSG("Client didn't send KeyShare or SigAlgs or "
                         "SupportedGroups.");
             ERROR_OUT(INCOMPLETE_DATA, dtls13_cleanup);
         }
         /* TLSX_KeyShare_Choose is done deep inside MatchSuite_ex */
         ret = MatchSuite_ex(ssl, &suites, &cs, parsedExts);
         if (ret < 0) {
-            WOLFSSL_MSG("Unsupported cipher suite, ClientHello DTLS 1.3");
+            CI_MSG("Unsupported cipher suite, ClientHello DTLS 1.3");
             ERROR_OUT(INCOMPLETE_DATA, dtls13_cleanup);
         }
     }
 
-#ifdef WOLFSSL_DTLS13_NO_HRR_ON_RESUME
+#ifdef CI_DTLS13_NO_HRR_ON_RESUME
     if (ssl->options.dtls13NoHrrOnResume && usePSK && pskInfo.isValid &&
             !cs.doHelloRetry) {
         /* Skip HRR on resumption */
-        ((WOLFSSL*)ssl)->options.dtlsStateful = 1;
+        ((CI*)ssl)->options.dtlsStateful = 1;
         goto dtls13_cleanup;
     }
 #endif
@@ -811,7 +811,7 @@ static int SendStatelessReplyDtls13(const WOLFSSL* ssl, WolfSSL_CH* ch)
 #endif /* HAVE_SUPPORTED_CURVES */
 
     /* This is required to correctly generate the hash */
-    ret = GetCipherSpec(WOLFSSL_SERVER_END, cs.cipherSuite0,
+    ret = GetCipherSpec(CI_SERVER_END, cs.cipherSuite0,
                          cs.cipherSuite, &specs, NULL);
     if (ret != 0)
         goto dtls13_cleanup;
@@ -829,7 +829,7 @@ static int SendStatelessReplyDtls13(const WOLFSSL* ssl, WolfSSL_CH* ch)
         goto dtls13_cleanup;
 
     {
-        WOLFSSL* nonConstSSL = (WOLFSSL*)ssl;
+        CI* nonConstSSL = (CI*)ssl;
         TLSX* sslExts = nonConstSSL->extensions;
 
         if (ret != 0)
@@ -865,29 +865,29 @@ dtls13_cleanup:
 }
 #endif
 
-static int SendStatelessReply(const WOLFSSL* ssl, WolfSSL_CH* ch, byte isTls13)
+static int SendStatelessReply(const CI* ssl, WolfSSL_CH* ch, byte isTls13)
 {
     int ret;
     (void)isTls13;
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (isTls13) {
         ret = SendStatelessReplyDtls13(ssl, ch);
     }
     else
 #endif
     {
-#if !defined(WOLFSSL_NO_TLS12)
+#if !defined(CI_NO_TLS12)
         if (!ch->dtls12cookieSet) {
             ret = CreateDtls12Cookie(ssl, ch, ch->dtls12cookie);
             if (ret != 0)
                 return ret;
             ch->dtls12cookieSet = 1;
         }
-        ret = SendHelloVerifyRequest((WOLFSSL*)ssl, ch->dtls12cookie,
+        ret = SendHelloVerifyRequest((CI*)ssl, ch->dtls12cookie,
                 DTLS_COOKIE_SZ);
 #else
-        WOLFSSL_MSG("DTLS1.2 disabled with WOLFSSL_NO_TLS12");
-        WOLFSSL_ERROR_VERBOSE(NOT_COMPILED_IN);
+        CI_MSG("DTLS1.2 disabled with CI_NO_TLS12");
+        CI_ERROR_VERBOSE(NOT_COMPILED_IN);
         ret = NOT_COMPILED_IN;
 #endif
     }
@@ -915,20 +915,20 @@ static int ClientHelloSanityCheck(WolfSSL_CH* ch, byte isTls13)
     return 0;
 }
 
-int DoClientHelloStateless(WOLFSSL* ssl, const byte* input, word32 helloSz,
+int DoClientHelloStateless(CI* ssl, const byte* input, word32 helloSz,
         byte isFirstCHFrag, byte* tls13)
 {
     int ret;
     WolfSSL_CH ch;
     byte isTls13 = 0;
 
-    WOLFSSL_ENTER("DoClientHelloStateless");
+    CI_ENTER("DoClientHelloStateless");
     if (isFirstCHFrag) {
-#ifdef WOLFSSL_DTLS_CH_FRAG
-        WOLFSSL_MSG("\tProcessing fragmented ClientHello");
+#ifdef CI_DTLS_CH_FRAG
+        CI_MSG("\tProcessing fragmented ClientHello");
 #else
-        WOLFSSL_MSG("\tProcessing fragmented ClientHello but "
-                "WOLFSSL_DTLS_CH_FRAG is not defined. This should not happen.");
+        CI_MSG("\tProcessing fragmented ClientHello but "
+                "CI_DTLS_CH_FRAG is not defined. This should not happen.");
         return BAD_STATE_E;
 #endif
     }
@@ -942,7 +942,7 @@ int DoClientHelloStateless(WOLFSSL* ssl, const byte* input, word32 helloSz,
     if (ret != 0)
         return ret;
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     if (IsAtLeastTLSv1_3(ssl->version)) {
         ret = TlsCheckSupportedVersion(ssl, &ch, &isTls13);
         if (ret != 0)
@@ -963,7 +963,7 @@ int DoClientHelloStateless(WOLFSSL* ssl, const byte* input, word32 helloSz,
     if (ret != 0)
         return ret;
 
-#ifdef WOLFSSL_DTLS_NO_HVR_ON_RESUME
+#ifdef CI_DTLS_NO_HVR_ON_RESUME
     if (!isTls13 && !isFirstCHFrag) {
         int resume = FALSE;
         ret = TlsResumptionIsValid(ssl, &ch, &resume);
@@ -977,7 +977,7 @@ int DoClientHelloStateless(WOLFSSL* ssl, const byte* input, word32 helloSz,
 #endif
 
     if (ch.cookie.size == 0 && ch.cookieExt.size == 0) {
-#ifdef WOLFSSL_DTLS_CH_FRAG
+#ifdef CI_DTLS_CH_FRAG
         /* Don't send anything here when processing fragment */
         if (isFirstCHFrag)
             ret = COOKIE_ERROR;
@@ -991,14 +991,14 @@ int DoClientHelloStateless(WOLFSSL* ssl, const byte* input, word32 helloSz,
         if (ret != 0)
             return ret;
         if (!cookieGood) {
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
             /* Invalid cookie for DTLS 1.3 results in an alert. Alert to be sent
              * in DoTls13ClientHello. */
             if (isTls13)
                 ret = INVALID_PARAMETER;
             else
 #endif
-#ifdef WOLFSSL_DTLS_CH_FRAG
+#ifdef CI_DTLS_CH_FRAG
             /* Don't send anything here when processing fragment */
             if (isFirstCHFrag)
                 ret = COOKIE_ERROR;
@@ -1009,7 +1009,7 @@ int DoClientHelloStateless(WOLFSSL* ssl, const byte* input, word32 helloSz,
         else {
             ssl->options.dtlsStateful = 1;
             /* Update the window now that we enter the stateful parsing */
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
             if (isTls13) {
                 /* Set record numbers before current record number as read */
                 Dtls13Epoch* e;
@@ -1029,9 +1029,9 @@ int DoClientHelloStateless(WOLFSSL* ssl, const byte* input, word32 helloSz,
 
     return ret;
 }
-#endif /* !defined(NO_WOLFSSL_SERVER) */
+#endif /* !defined(NO_CI_SERVER) */
 
-#if defined(WOLFSSL_DTLS_CID)
+#if defined(CI_DTLS_CID)
 
 typedef struct ConnectionID {
     byte length;
@@ -1064,12 +1064,12 @@ static ConnectionID* DtlsCidNew(const byte* cid, byte size, void* heap)
     return ret;
 }
 
-static WC_INLINE CIDInfo* DtlsCidGetInfo(WOLFSSL* ssl)
+static WC_INLINE CIDInfo* DtlsCidGetInfo(CI* ssl)
 {
     return ssl->dtlsCidInfo;
 }
 
-static int DtlsCidGetSize(WOLFSSL* ssl, unsigned int* size, int rx)
+static int DtlsCidGetSize(CI* ssl, unsigned int* size, int rx)
 {
     ConnectionID* id;
     CIDInfo* info;
@@ -1079,19 +1079,19 @@ static int DtlsCidGetSize(WOLFSSL* ssl, unsigned int* size, int rx)
 
     info = DtlsCidGetInfo(ssl);
     if (info == NULL)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 
     id = rx ? info->rx : info->tx;
     if (id == NULL) {
         *size = 0;
-        return WOLFSSL_SUCCESS;
+        return CI_SUCCESS;
     }
 
     *size = id->length;
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
-static int DtlsCidGet(WOLFSSL* ssl, unsigned char* buf, int bufferSz, int rx)
+static int DtlsCidGet(CI* ssl, unsigned char* buf, int bufferSz, int rx)
 {
     ConnectionID* id;
     CIDInfo* info;
@@ -1101,27 +1101,27 @@ static int DtlsCidGet(WOLFSSL* ssl, unsigned char* buf, int bufferSz, int rx)
 
     info = DtlsCidGetInfo(ssl);
     if (info == NULL)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 
     id = rx ? info->rx : info->tx;
     if (id == NULL || id->length == 0)
-        return WOLFSSL_SUCCESS;
+        return CI_SUCCESS;
 
     if (id->length > bufferSz)
         return LENGTH_ERROR;
 
     XMEMCPY(buf, id->id, id->length);
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
 static CIDInfo* DtlsCidGetInfoFromExt(byte* ext)
 {
-    WOLFSSL** sslPtr;
-    WOLFSSL* ssl;
+    CI** sslPtr;
+    CI* ssl;
 
     if (ext == NULL)
         return NULL;
-    sslPtr = (WOLFSSL**)ext;
+    sslPtr = (CI**)ext;
     ssl = *sslPtr;
     if (ssl == NULL)
         return NULL;
@@ -1130,12 +1130,12 @@ static CIDInfo* DtlsCidGetInfoFromExt(byte* ext)
 
 static void DtlsCidUnsetInfoFromExt(byte* ext)
 {
-    WOLFSSL** sslPtr;
-    WOLFSSL* ssl;
+    CI** sslPtr;
+    CI* ssl;
 
     if (ext == NULL)
         return;
-    sslPtr = (WOLFSSL**)ext;
+    sslPtr = (CI**)ext;
     ssl = *sslPtr;
     if (ssl == NULL)
         return;
@@ -1186,20 +1186,20 @@ word16 TLSX_ConnectionID_GetSize(byte* ext)
     return info->rx == NULL ? OPAQUE8_LEN : OPAQUE8_LEN + info->rx->length;
 }
 
-int TLSX_ConnectionID_Use(WOLFSSL* ssl)
+int TLSX_ConnectionID_Use(CI* ssl)
 {
     CIDInfo* info;
-    WOLFSSL** ext;
+    CI** ext;
     int ret;
 
-    ext = (WOLFSSL**)TLSX_Find(ssl->extensions, TLSX_CONNECTION_ID);
+    ext = (CI**)TLSX_Find(ssl->extensions, TLSX_CONNECTION_ID);
     if (ext != NULL)
         return 0;
 
     info = (CIDInfo*)XMALLOC(sizeof(CIDInfo), ssl->heap, DYNAMIC_TYPE_TLSX);
     if (info == NULL)
         return MEMORY_ERROR;
-    ext = (WOLFSSL**)XMALLOC(sizeof(WOLFSSL**), ssl->heap, DYNAMIC_TYPE_TLSX);
+    ext = (CI**)XMALLOC(sizeof(CI**), ssl->heap, DYNAMIC_TYPE_TLSX);
     if (ext == NULL) {
         XFREE(info, ssl->heap, DYNAMIC_TYPE_TLSX);
         return MEMORY_ERROR;
@@ -1225,7 +1225,7 @@ int TLSX_ConnectionID_Use(WOLFSSL* ssl)
     return 0;
 }
 
-int TLSX_ConnectionID_Parse(WOLFSSL* ssl, const byte* input, word16 length,
+int TLSX_ConnectionID_Parse(CI* ssl, const byte* input, word16 length,
     byte isRequest)
 {
     ConnectionID* id;
@@ -1237,11 +1237,11 @@ int TLSX_ConnectionID_Parse(WOLFSSL* ssl, const byte* input, word16 length,
     if (ext == NULL) {
         /* CID not enabled */
         if (isRequest) {
-            WOLFSSL_MSG("Received CID ext but it's not enabled, ignoring");
+            CI_MSG("Received CID ext but it's not enabled, ignoring");
             return 0;
         }
         else {
-            WOLFSSL_MSG("CID ext not requested by the Client, aborting");
+            CI_MSG("CID ext not requested by the Client, aborting");
             return UNSUPPORTED_EXTENSION;
         }
     }
@@ -1253,7 +1253,7 @@ int TLSX_ConnectionID_Parse(WOLFSSL* ssl, const byte* input, word16 length,
     /* it may happen if we process two ClientHello because the server sent an
      * HRR request */
     if (info->tx != NULL) {
-        if (ssl->options.side != WOLFSSL_SERVER_END &&
+        if (ssl->options.side != CI_SERVER_END &&
             ssl->options.serverState != SERVER_HELLO_RETRY_REQUEST_COMPLETE)
             return BAD_STATE_E;
 
@@ -1285,7 +1285,7 @@ int TLSX_ConnectionID_Parse(WOLFSSL* ssl, const byte* input, word16 length,
     return 0;
 }
 
-void DtlsCIDOnExtensionsParsed(WOLFSSL* ssl)
+void DtlsCIDOnExtensionsParsed(CI* ssl)
 {
     CIDInfo* info;
 
@@ -1299,7 +1299,7 @@ void DtlsCIDOnExtensionsParsed(WOLFSSL* ssl)
     }
 }
 
-byte DtlsCIDCheck(WOLFSSL* ssl, const byte* input, word16 inputSize)
+byte DtlsCIDCheck(CI* ssl, const byte* input, word16 inputSize)
 {
     CIDInfo* info;
     info = DtlsCidGetInfo(ssl);
@@ -1310,37 +1310,37 @@ byte DtlsCIDCheck(WOLFSSL* ssl, const byte* input, word16 inputSize)
     return XMEMCMP(input, info->rx->id, info->rx->length) == 0;
 }
 
-int wolfSSL_dtls_cid_use(WOLFSSL* ssl)
+int cI_dtls_cid_use(CI* ssl)
 {
     int ret;
 
     /* CID is supported on DTLSv1.3 only */
     if (!IsAtLeastTLSv1_3(ssl->version))
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 
     ssl->options.useDtlsCID = 1;
     ret = TLSX_ConnectionID_Use(ssl);
     if (ret != 0)
         return ret;
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
-int wolfSSL_dtls_cid_is_enabled(WOLFSSL* ssl)
+int cI_dtls_cid_is_enabled(CI* ssl)
 {
     return DtlsCidGetInfo(ssl) != NULL;
 }
 
-int wolfSSL_dtls_cid_set(WOLFSSL* ssl, unsigned char* cid, unsigned int size)
+int cI_dtls_cid_set(CI* ssl, unsigned char* cid, unsigned int size)
 {
     ConnectionID* newCid;
     CIDInfo* cidInfo;
 
     if (!ssl->options.useDtlsCID)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 
     cidInfo = DtlsCidGetInfo(ssl);
     if (cidInfo == NULL)
-        return WOLFSSL_FAILURE;
+        return CI_FAILURE;
 
     if (cidInfo->rx != NULL) {
         XFREE(cidInfo->rx, ssl->heap, DYNAMIC_TYPE_TLSX);
@@ -1349,7 +1349,7 @@ int wolfSSL_dtls_cid_set(WOLFSSL* ssl, unsigned char* cid, unsigned int size)
 
     /* empty CID */
     if (size == 0)
-        return WOLFSSL_SUCCESS;
+        return CI_SUCCESS;
 
     if (size > DTLS_CID_MAX_SIZE)
         return LENGTH_ERROR;
@@ -1358,32 +1358,32 @@ int wolfSSL_dtls_cid_set(WOLFSSL* ssl, unsigned char* cid, unsigned int size)
     if (newCid == NULL)
         return MEMORY_ERROR;
     cidInfo->rx = newCid;
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
-int wolfSSL_dtls_cid_get_rx_size(WOLFSSL* ssl, unsigned int* size)
+int cI_dtls_cid_get_rx_size(CI* ssl, unsigned int* size)
 {
     return DtlsCidGetSize(ssl, size, 1);
 }
 
-int wolfSSL_dtls_cid_get_rx(WOLFSSL* ssl, unsigned char* buf,
+int cI_dtls_cid_get_rx(CI* ssl, unsigned char* buf,
     unsigned int bufferSz)
 {
     return DtlsCidGet(ssl, buf, bufferSz, 1);
 }
 
-int wolfSSL_dtls_cid_get_tx_size(WOLFSSL* ssl, unsigned int* size)
+int cI_dtls_cid_get_tx_size(CI* ssl, unsigned int* size)
 {
     return DtlsCidGetSize(ssl, size, 0);
 }
 
-int wolfSSL_dtls_cid_get_tx(WOLFSSL* ssl, unsigned char* buf,
+int cI_dtls_cid_get_tx(CI* ssl, unsigned char* buf,
     unsigned int bufferSz)
 {
     return DtlsCidGet(ssl, buf, bufferSz, 0);
 }
 
-#endif /* WOLFSSL_DTLS_CID */
-#endif /* WOLFSSL_DTLS */
+#endif /* CI_DTLS_CID */
+#endif /* CI_DTLS */
 
 #endif /* WOLFCRYPT_ONLY */

@@ -1,15 +1,15 @@
 /* caam_aes.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,26 +23,26 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_IMX6_CAAM) && !defined(NO_AES) && \
+#if defined(CI_IMX6_CAAM) && !defined(NO_AES) && \
    !defined(NO_IMX6_CAAM_AES)
 
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/aes.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/aes.h>
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
-#include <wolfssl/wolfcrypt/port/caam/wolfcaam.h>
-#include <wolfssl/wolfcrypt/port/caam/caam_driver.h>
+#include <ci/wolfcrypt/port/caam/wolfcaam.h>
+#include <ci/wolfcrypt/port/caam/caam_driver.h>
 
-#if defined(WOLFSSL_CAAM_DEBUG) || defined(WOLFSSL_CAAM_PRINT)
+#if defined(CI_CAAM_DEBUG) || defined(CI_CAAM_PRINT)
 #include <stdio.h>
 #endif
 
@@ -93,7 +93,7 @@ int  wc_AesSetKey(Aes* aes, const byte* key, word32 len,
         return ret;
     }
 
-#ifdef WOLFSSL_AES_COUNTER
+#ifdef CI_AES_COUNTER
     aes->left = 0;
 #endif
 
@@ -106,7 +106,7 @@ int  wc_AesCbcEncrypt(Aes* aes, byte* out,
 {
     word32  blocks;
 
-    WOLFSSL_ENTER("wc_AesCbcEncrypt");
+    CI_ENTER("wc_AesCbcEncrypt");
     if (aes == NULL || out == NULL || in == NULL) {
         return BAD_FUNC_ARG;
     }
@@ -145,7 +145,7 @@ int  wc_AesCbcEncrypt(Aes* aes, byte* out,
         arg[2] = blocks * AES_BLOCK_SIZE;
 
         if ((ret = wc_caamAddAndWait(buf, 4, arg, CAAM_AESCBC)) != 0) {
-            WOLFSSL_MSG("Error with CAAM AES CBC encrypt");
+            CI_MSG("Error with CAAM AES CBC encrypt");
             return ret;
         }
     }
@@ -159,7 +159,7 @@ int  wc_AesCbcDecrypt(Aes* aes, byte* out,
 {
     word32  blocks;
 
-    WOLFSSL_ENTER("wc_AesCbcDecrypt");
+    CI_ENTER("wc_AesCbcDecrypt");
     if (aes == NULL || out == NULL || in == NULL) {
         return BAD_FUNC_ARG;
     }
@@ -198,7 +198,7 @@ int  wc_AesCbcDecrypt(Aes* aes, byte* out,
         arg[2] = blocks * AES_BLOCK_SIZE;
 
         if ((ret = wc_caamAddAndWait(buf, arg, CAAM_AESCBC)) != 0) {
-            WOLFSSL_MSG("Error with CAAM AES CBC decrypt");
+            CI_MSG("Error with CAAM AES CBC decrypt");
             return ret;
         }
     }
@@ -245,7 +245,7 @@ int wc_AesEcbEncrypt(Aes* aes, byte* out,
     arg[2] = blocks * AES_BLOCK_SIZE;
 
     if ((ret = wc_caamAddAndWait(buf, arg, CAAM_AESECB)) != 0) {
-        WOLFSSL_MSG("Error with CAAM AES ECB encrypt");
+        CI_MSG("Error with CAAM AES ECB encrypt");
         return ret;
     }
 
@@ -290,7 +290,7 @@ int wc_AesEcbDecrypt(Aes* aes, byte* out,
     arg[2] = blocks * AES_BLOCK_SIZE;
 
     if ((ret = wc_caamAddAndWait(buf, arg, CAAM_AESECB)) != 0) {
-        WOLFSSL_MSG("Error with CAAM AES ECB decrypt");
+        CI_MSG("Error with CAAM AES ECB decrypt");
         return ret;
     }
 
@@ -299,7 +299,7 @@ int wc_AesEcbDecrypt(Aes* aes, byte* out,
 #endif
 
 /* AES-CTR */
-#ifdef WOLFSSL_AES_COUNTER
+#ifdef CI_AES_COUNTER
 /* Increment AES counter (from wolfcrypt/src/aes.c) */
 static WC_INLINE void IncrementAesCounter(byte* inOutCtr)
 {
@@ -362,7 +362,7 @@ int wc_AesCtrEncrypt(Aes* aes, byte* out,
         arg[2] = blocks * AES_BLOCK_SIZE;
 
         if ((ret = wc_caamAddAndWait(buf, arg, CAAM_AESCTR)) != 0) {
-            WOLFSSL_MSG("Error with CAAM AES CTR encrypt");
+            CI_MSG("Error with CAAM AES CTR encrypt");
             return ret;
         }
 
@@ -391,7 +391,7 @@ int wc_AesCtrEncrypt(Aes* aes, byte* out,
 
 
 /* AES-DIRECT */
-#if defined(WOLFSSL_AES_DIRECT) || defined(WOLFSSL_AES_COUNTER)
+#if defined(CI_AES_DIRECT) || defined(CI_AES_COUNTER)
 int wc_AesEncryptDirect(Aes* aes, byte* out, const byte* in)
 {
      Buffer buf[3];
@@ -425,7 +425,7 @@ int wc_AesEncryptDirect(Aes* aes, byte* out, const byte* in)
      arg[2] = AES_BLOCK_SIZE;
 
      if ((ret = wc_caamAddAndWait(buf, arg, CAAM_AESECB)) != 0) {
-         WOLFSSL_MSG("Error with CAAM AES direct encrypt");
+         CI_MSG("Error with CAAM AES direct encrypt");
          return ret;
      }
 
@@ -466,7 +466,7 @@ int wc_AesDecryptDirect(Aes* aes, byte* out, const byte* in)
      arg[2] = AES_BLOCK_SIZE;
 
      if ((ret = wc_caamAddAndWait(buf, arg, CAAM_AESECB)) != 0) {
-         WOLFSSL_MSG("Error with CAAM AES direct decrypt");
+         CI_MSG("Error with CAAM AES direct decrypt");
          return ret;
      }
 
@@ -554,7 +554,7 @@ int  wc_AesCcmEncrypt(Aes* aes, byte* out,
     arg[3] = authInSz;
 
     if ((ret = wc_caamAddAndWait(buf, arg, CAAM_AESCCM)) != 0) {
-        WOLFSSL_MSG("Error with CAAM AES-CCM encrypt");
+        CI_MSG("Error with CAAM AES-CCM encrypt");
         return ret;
     }
 
@@ -639,7 +639,7 @@ int  wc_AesCcmDecrypt(Aes* aes, byte* out,
     arg[3] = authInSz;
 
     if ((ret = wc_caamAddAndWait(buf, arg, CAAM_AESCCM)) != 0) {
-        WOLFSSL_MSG("Error with CAAM AES-CCM derypt");
+        CI_MSG("Error with CAAM AES-CCM derypt");
         return ret;
     }
 
@@ -661,5 +661,5 @@ int  wc_AesCcmDecrypt(Aes* aes, byte* out,
 #endif /* HAVE_AES_DECRYPT */
 #endif /* HAVE_AESCCM */
 
-#endif /* WOLFSSL_IMX6_CAAM && !NO_AES */
+#endif /* CI_IMX6_CAAM && !NO_AES */
 

@@ -20,8 +20,8 @@ fi
 # associated with fips/self-test and asynccrypt:
 
 for dir in \
-        ./wolfssl/wolfcrypt/port/intel \
-        ./wolfssl/wolfcrypt/port/cavium
+        ./ci/wolfcrypt/port/intel \
+        ./ci/wolfcrypt/port/cavium
 do
     if [ ! -e "$dir" ]; then
         mkdir "$dir" || exit $?
@@ -29,21 +29,21 @@ do
 done
 
 for file in \
-        ./wolfssl/options.h \
+        ./ci/options.h \
         ./wolfcrypt/src/fips.c \
         ./wolfcrypt/src/fips_test.c \
         ./wolfcrypt/src/wolfcrypt_first.c \
         ./wolfcrypt/src/wolfcrypt_last.c \
-        ./wolfssl/wolfcrypt/fips.h \
+        ./ci/wolfcrypt/fips.h \
         ./wolfcrypt/src/selftest.c \
         ./wolfcrypt/src/async.c \
-        ./wolfssl/wolfcrypt/async.h \
+        ./ci/wolfcrypt/async.h \
         ./wolfcrypt/src/port/intel/quickassist.c \
         ./wolfcrypt/src/port/intel/quickassist_mem.c \
         ./wolfcrypt/src/port/cavium/cavium_nitrox.c \
-        ./wolfssl/wolfcrypt/port/intel/quickassist.h \
-        ./wolfssl/wolfcrypt/port/intel/quickassist_mem.h \
-        ./wolfssl/wolfcrypt/port/cavium/cavium_nitrox.h
+        ./ci/wolfcrypt/port/intel/quickassist.h \
+        ./ci/wolfcrypt/port/intel/quickassist_mem.h \
+        ./ci/wolfcrypt/port/cavium/cavium_nitrox.h
 do
     if [ ! -e "$file" ]; then
         > "$file" || exit $?

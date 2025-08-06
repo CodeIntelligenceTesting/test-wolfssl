@@ -1,5 +1,5 @@
 ﻿#-----------------------------------------------------------------------------#
-wolfSSL + embOS + IAR Workbench
+cI + embOS + IAR Workbench
 #-----------------------------------------------------------------------------#
 
 #-----------------------------------------------------------------------------#
@@ -11,7 +11,7 @@ For building the existing examples on a SAMV71_Explained_Ultra with Cortex M7
     I.E. SAMV71_XULT\embOS_wolfcrypt_lib_SAMV71_XULT\README_wolfcrypt_lib
 
 #-----------------------------------------------------------------------------#
-For building wolfssl on a new CPU that is supported by embOS in IAR Workbench
+For building ci on a new CPU that is supported by embOS in IAR Workbench
 #-----------------------------------------------------------------------------#
 
     See custom_port\README_custom_port
@@ -19,10 +19,10 @@ For building wolfssl on a new CPU that is supported by embOS in IAR Workbench
 #-----------------------------------------------------------------------------#
 #-----------------------------------------------------------------------------#
 
-Thank you for choosing wolfSSL if you ever have any questions please contact us!
+Thank you for choosing cI if you ever have any questions please contact us!
 
-support@wolfssl.com
-info@wolfssl.com
+support@ci.com
+info@ci.com
 
-Copyright © 2016 wolfSSL Inc.  All rights reserved.
+Copyright © 2016 cI Inc.  All rights reserved.
 

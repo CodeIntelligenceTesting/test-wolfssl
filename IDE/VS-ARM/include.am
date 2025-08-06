@@ -3,6 +3,6 @@
 # All paths should be given relative to the root
 
 EXTRA_DIST+= IDE/VS-ARM/README.md
-EXTRA_DIST+= IDE/VS-ARM/wolfssl.sln
-EXTRA_DIST+= IDE/VS-ARM/wolfssl.vcxproj
+EXTRA_DIST+= IDE/VS-ARM/ci.sln
+EXTRA_DIST+= IDE/VS-ARM/ci.vcxproj
 EXTRA_DIST+= IDE/VS-ARM/user_settings.h

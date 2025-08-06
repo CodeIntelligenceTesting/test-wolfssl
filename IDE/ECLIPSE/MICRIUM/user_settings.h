@@ -1,15 +1,15 @@
 /* user_setting.h
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -29,10 +29,10 @@
 #define MICRIUM
 
 /* You can select one or all of the following tests */
-#define WOLFSSL_WOLFCRYPT_TEST
-#define WOLFSSL_BENCHMARK_TEST
-#define WOLFSSL_CLIENT_TEST
-#define WOLFSSL_SERVER_TEST
+#define CI_WOLFCRYPT_TEST
+#define CI_BENCHMARK_TEST
+#define CI_CLIENT_TEST
+#define CI_SERVER_TEST
 
 /* adjust CURRENT_UNIX_TS to seconds since Jan 01 1970. (UTC)
 You can get the current time from https://www.unixtimestamp.com/
@@ -61,7 +61,7 @@ You can get the current time from https://www.unixtimestamp.com/
 #define XSNPRINTF snprintf
 
 #define HAVE_AESGCM
-#define WOLFSSL_SHA512
+#define CI_SHA512
 #define HAVE_ECC
 #define HAVE_CURVE25519
 #define CURVE25519_SMALL

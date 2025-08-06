@@ -1,15 +1,15 @@
 /* sniffer.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,16 +24,16 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/types.h>
-#include <wolfssl/wolfcrypt/wc_port.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/types.h>
+#include <ci/wolfcrypt/wc_port.h>
 
-#ifdef WOLFSSL_ASYNC_CRYPT
-    #include <wolfssl/wolfcrypt/async.h>
+#ifdef CI_ASYNC_CRYPT
+    #include <ci/wolfcrypt/async.h>
 #endif
 
 /* Build Options:
- * WOLFSSL_SNIFFER_NO_RECOVERY: Do not track missed data count.
+ * CI_SNIFFER_NO_RECOVERY: Do not track missed data count.
  */
 
 
@@ -73,7 +73,7 @@
 #endif
 
 #if !defined(WOLFCRYPT_ONLY) && !defined(NO_FILESYSTEM)
-#ifdef WOLFSSL_SNIFFER
+#ifdef CI_SNIFFER
 
 #include <time.h>
 
@@ -96,45 +96,45 @@
     #define SNPRINTF snprintf
 #endif
 
-#include <wolfssl/internal.h>
-#include <wolfssl/error-ssl.h>
-#include <wolfssl/sniffer.h>
-#include <wolfssl/sniffer_error.h>
+#include <ci/internal.h>
+#include <ci/error-ssl.h>
+#include <ci/sniffer.h>
+#include <ci/sniffer_error.h>
 
 #ifndef NO_RSA
-    #include <wolfssl/wolfcrypt/rsa.h>
+    #include <ci/wolfcrypt/rsa.h>
 #endif
 #ifndef NO_DH
-    #include <wolfssl/wolfcrypt/dh.h>
+    #include <ci/wolfcrypt/dh.h>
 #endif
 #if defined(HAVE_ECC) || defined(HAVE_CURVE25519)
-    #include <wolfssl/wolfcrypt/ecc.h>
+    #include <ci/wolfcrypt/ecc.h>
 #endif
 #ifdef HAVE_CURVE25519
-    #include <wolfssl/wolfcrypt/curve25519.h>
+    #include <ci/wolfcrypt/curve25519.h>
 #endif
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
 #ifdef WOLF_CRYPTO_CB
-    #include <wolfssl/wolfcrypt/cryptocb.h>
+    #include <ci/wolfcrypt/cryptocb.h>
     #ifdef HAVE_INTEL_QA_SYNC
-        #include <wolfssl/wolfcrypt/port/intel/quickassist_sync.h>
+        #include <ci/wolfcrypt/port/intel/quickassist_sync.h>
     #endif
     #ifdef HAVE_CAVIUM_OCTEON_SYNC
-        #include <wolfssl/wolfcrypt/port/cavium/cavium_octeon_sync.h>
+        #include <ci/wolfcrypt/port/cavium/cavium_octeon_sync.h>
     #endif
 #endif
 
 #define ERROR_OUT(err, eLabel) { ret = (err); goto eLabel; }
 
-#ifndef WOLFSSL_SNIFFER_TIMEOUT
-    #define WOLFSSL_SNIFFER_TIMEOUT 900
+#ifndef CI_SNIFFER_TIMEOUT
+    #define CI_SNIFFER_TIMEOUT 900
     /* Cache unclosed Sessions for 15 minutes since last used */
 #endif
 
@@ -227,8 +227,8 @@ BOOL APIENTRY DllMain( HMODULE hModule,
 #endif /* _WIN32 */
 
 
-static WOLFSSL_GLOBAL int TraceOn = 0;         /* Trace is off by default */
-static WOLFSSL_GLOBAL XFILE TraceFile = 0;
+static CI_GLOBAL int TraceOn = 0;         /* Trace is off by default */
+static CI_GLOBAL XFILE TraceFile = 0;
 
 
 /* windows uses .rc table for this */
@@ -431,18 +431,18 @@ typedef struct NamedKey {
 
 /* Sniffer Server holds info for each server/port monitored */
 typedef struct SnifferServer {
-    WOLFSSL_CTX*   ctx;                          /* SSL context */
+    CI_CTX*   ctx;                          /* SSL context */
     char           address[MAX_SERVER_ADDRESS];  /* passed in server address */
     IpAddrInfo     server;                       /* network order address */
     int            port;                         /* server port */
 #ifdef HAVE_SNI
     NamedKey*      namedKeys;                    /* mapping of names and keys */
-    wolfSSL_Mutex  namedKeysMutex;               /* mutex for namedKey list */
+    cI_Mutex  namedKeysMutex;               /* mutex for namedKey list */
 #endif
-#if defined(WOLFSSL_SNIFFER_KEYLOGFILE)
+#if defined(CI_SNIFFER_KEYLOGFILE)
     byte           useKeyLogFile; /* True if session secrets are coming from a
                                      keylog file */
-#endif /* WOLFSSL_SNIFFER_KEYLOGFILE */
+#endif /* CI_SNIFFER_KEYLOGFILE */
 
     struct SnifferServer* next;                  /* for list */
 } SnifferServer;
@@ -466,7 +466,7 @@ typedef struct Flags {
 #endif
     byte           gotFinished;     /* processed finished */
     byte           secRenegEn;      /* secure renegotiation enabled */
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     byte           wasPolled;
 #endif
 } Flags;
@@ -493,7 +493,7 @@ typedef struct HsHashes {
 #ifndef NO_SHA256
     wc_Sha256 hashSha256;
 #endif
-#ifdef WOLFSSL_SHA384
+#ifdef CI_SHA384
     wc_Sha384 hashSha384;
 #endif
 } HsHashes;
@@ -516,8 +516,8 @@ typedef struct KeyShareInfo {
 /* Sniffer Session holds info for each client/server SSL/TLS session */
 typedef struct SnifferSession {
     SnifferServer* context;         /* server context */
-    WOLFSSL*       sslServer;       /* SSL server side decode */
-    WOLFSSL*       sslClient;       /* SSL client side decode */
+    CI*       sslServer;       /* SSL server side decode */
+    CI*       sslClient;       /* SSL client side decode */
     IpAddrInfo     server;          /* server address in network byte order */
     IpAddrInfo     client;          /* client address in network byte order */
     word16         srvPort;         /* server port */
@@ -549,13 +549,13 @@ typedef struct SnifferSession {
 #ifdef HAVE_EXTENDED_MASTER
     HsHashes*      hash;
 #endif
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
     byte*          cliKeyShare;
     word32         cliKeyShareSz;
     KeyShareInfo   srvKs;
     KeyShareInfo   cliKs;
 #endif
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     void*          userCtx;
     word32         pendSeq; /* when WC_PENDING_E is returned capture sequence */
 #endif
@@ -566,56 +566,56 @@ typedef struct SnifferSession {
 
 
 /* Sniffer Server List and mutex */
-static THREAD_LS_T WOLFSSL_GLOBAL SnifferServer* ServerList = NULL;
+static THREAD_LS_T CI_GLOBAL SnifferServer* ServerList = NULL;
 #ifndef HAVE_C___ATOMIC
-static WOLFSSL_GLOBAL wolfSSL_Mutex ServerListMutex WOLFSSL_MUTEX_INITIALIZER_CLAUSE(ServerListMutex);
+static CI_GLOBAL cI_Mutex ServerListMutex CI_MUTEX_INITIALIZER_CLAUSE(ServerListMutex);
 #endif
 
 /* Session Hash Table, mutex, and count */
-static THREAD_LS_T WOLFSSL_GLOBAL SnifferSession* SessionTable[HASH_SIZE];
+static THREAD_LS_T CI_GLOBAL SnifferSession* SessionTable[HASH_SIZE];
 #ifndef HAVE_C___ATOMIC
-static WOLFSSL_GLOBAL wolfSSL_Mutex SessionMutex WOLFSSL_MUTEX_INITIALIZER_CLAUSE(SessionMutex);
+static CI_GLOBAL cI_Mutex SessionMutex CI_MUTEX_INITIALIZER_CLAUSE(SessionMutex);
 #endif
-static THREAD_LS_T WOLFSSL_GLOBAL int SessionCount = 0;
+static THREAD_LS_T CI_GLOBAL int SessionCount = 0;
 
-static WOLFSSL_GLOBAL int RecoveryEnabled    = 0;  /* global switch */
-static WOLFSSL_GLOBAL int MaxRecoveryMemory  = -1;
+static CI_GLOBAL int RecoveryEnabled    = 0;  /* global switch */
+static CI_GLOBAL int MaxRecoveryMemory  = -1;
                                            /* per session max recovery memory */
-#ifndef WOLFSSL_SNIFFER_NO_RECOVERY
+#ifndef CI_SNIFFER_NO_RECOVERY
 /* Recovery of missed data switches and stats */
-static WOLFSSL_GLOBAL wolfSSL_Mutex RecoveryMutex WOLFSSL_MUTEX_INITIALIZER_CLAUSE(RecoveryMutex); /* for stats */
+static CI_GLOBAL cI_Mutex RecoveryMutex CI_MUTEX_INITIALIZER_CLAUSE(RecoveryMutex); /* for stats */
 /* # of sessions with missed data */
-static WOLFSSL_GLOBAL word32 MissedDataSessions = 0;
+static CI_GLOBAL word32 MissedDataSessions = 0;
 #endif
 
 /* Connection Info Callback */
-static WOLFSSL_GLOBAL SSLConnCb ConnectionCb;
-static WOLFSSL_GLOBAL void*     ConnectionCbCtx = NULL;
+static CI_GLOBAL SSLConnCb ConnectionCb;
+static CI_GLOBAL void*     ConnectionCbCtx = NULL;
 
-#ifdef WOLFSSL_SNIFFER_STATS
+#ifdef CI_SNIFFER_STATS
 /* Sessions Statistics */
-static WOLFSSL_GLOBAL SSLStats SnifferStats;
-static WOLFSSL_GLOBAL wolfSSL_Mutex StatsMutex WOLFSSL_MUTEX_INITIALIZER_CLAUSE(StatsMutex);
+static CI_GLOBAL SSLStats SnifferStats;
+static CI_GLOBAL cI_Mutex StatsMutex CI_MUTEX_INITIALIZER_CLAUSE(StatsMutex);
 #endif
 
-#ifdef WOLFSSL_SNIFFER_KEY_CALLBACK
-static WOLFSSL_GLOBAL SSLKeyCb KeyCb;
-static WOLFSSL_GLOBAL void*    KeyCbCtx = NULL;
+#ifdef CI_SNIFFER_KEY_CALLBACK
+static CI_GLOBAL SSLKeyCb KeyCb;
+static CI_GLOBAL void*    KeyCbCtx = NULL;
 #endif
 
-#ifdef WOLFSSL_SNIFFER_WATCH
+#ifdef CI_SNIFFER_WATCH
 /* Watch Key Callback */
-static WOLFSSL_GLOBAL SSLWatchCb WatchCb;
-static WOLFSSL_GLOBAL void*      WatchCbCtx = NULL;
+static CI_GLOBAL SSLWatchCb WatchCb;
+static CI_GLOBAL void*      WatchCbCtx = NULL;
 #endif
 
-#ifdef WOLFSSL_SNIFFER_STORE_DATA_CB
+#ifdef CI_SNIFFER_STORE_DATA_CB
 /* Store Data Callback */
-static WOLFSSL_GLOBAL SSLStoreDataCb StoreDataCb;
+static CI_GLOBAL SSLStoreDataCb StoreDataCb;
 #endif
 
 
-#ifndef WOLFSSL_SNIFFER_NO_RECOVERY
+#ifndef CI_SNIFFER_NO_RECOVERY
 static void UpdateMissedDataSessions(void)
 {
     wc_LockMutex(&RecoveryMutex);
@@ -624,7 +624,7 @@ static void UpdateMissedDataSessions(void)
 }
 #endif
 
-#ifdef WOLFSSL_SNIFFER_STATS
+#ifdef CI_SNIFFER_STATS
     #ifdef HAVE_C___ATOMIC
         #define LOCK_STAT() WC_DO_NOTHING
         #define UNLOCK_STAT() WC_DO_NOTHING
@@ -640,7 +640,7 @@ static void UpdateMissedDataSessions(void)
         NOLOCK_ADD_TO_STAT(x,y); UNLOCK_STAT(); } while (0)
     #define INC_STAT(x) do { LOCK_STAT(); \
         NOLOCK_INC_STAT(x); UNLOCK_STAT(); } while (0)
-#endif /* WOLFSSL_SNIFFER_STATS */
+#endif /* CI_SNIFFER_STATS */
 
 #ifdef HAVE_C___ATOMIC
     #define LOCK_SESSION() WC_DO_NOTHING
@@ -655,11 +655,11 @@ static void UpdateMissedDataSessions(void)
 #endif
 
 
-#if defined(WOLF_CRYPTO_CB) || defined(WOLFSSL_ASYNC_CRYPT)
-    static WOLFSSL_GLOBAL int CryptoDeviceId = INVALID_DEVID;
+#if defined(WOLF_CRYPTO_CB) || defined(CI_ASYNC_CRYPT)
+    static CI_GLOBAL int CryptoDeviceId = INVALID_DEVID;
 #endif
 
-#if defined(WOLFSSL_SNIFFER_KEYLOGFILE)
+#if defined(CI_SNIFFER_KEYLOGFILE)
 static int addSecretNode(unsigned char* clientRandom,
                          int type,
                          unsigned char* masterSecret,
@@ -675,31 +675,31 @@ static void setSnifferSecretCb(SnifferSession* session);
 static int addKeyLogSnifferServerHelper(const char* address,
                                         int port,
                                         char* error);
-#endif /* WOLFSSL_SNIFFER_KEYLOGFILE */
+#endif /* CI_SNIFFER_KEYLOGFILE */
 
 
 /* Initialize overall Sniffer */
 void ssl_InitSniffer_ex(int devId)
 {
-    wolfSSL_Init();
-#ifndef WOLFSSL_MUTEX_INITIALIZER
+    cI_Init();
+#ifndef CI_MUTEX_INITIALIZER
 #ifndef HAVE_C___ATOMIC
     wc_InitMutex(&ServerListMutex);
     wc_InitMutex(&SessionMutex);
 #endif
-#ifndef WOLFSSL_SNIFFER_NO_RECOVERY
+#ifndef CI_SNIFFER_NO_RECOVERY
     wc_InitMutex(&RecoveryMutex);
 #endif
-#ifdef WOLFSSL_SNIFFER_STATS
+#ifdef CI_SNIFFER_STATS
     XMEMSET(&SnifferStats, 0, sizeof(SSLStats));
     wc_InitMutex(&StatsMutex);
 #endif
-#endif /* !WOLFSSL_MUTEX_INITIALIZER */
+#endif /* !CI_MUTEX_INITIALIZER */
 
-#ifdef WOLFSSL_SNIFFER_STATS
+#ifdef CI_SNIFFER_STATS
     XMEMSET(&SnifferStats, 0, sizeof(SSLStats));
 #endif
-#if defined(WOLF_CRYPTO_CB) || defined(WOLFSSL_ASYNC_CRYPT)
+#if defined(WOLF_CRYPTO_CB) || defined(CI_ASYNC_CRYPT)
     CryptoDeviceId = devId;
 #endif
     (void)devId;
@@ -731,12 +731,12 @@ void ssl_InitSniffer(void)
 {
     int devId = GetDevId();
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     if (wolfAsync_DevOpen(&devId) < 0) {
         fprintf(stderr, "Async device open failed\nRunning without async\n");
         devId = INVALID_DEVID;
     }
-#endif /* WOLFSSL_ASYNC_CRYPT */
+#endif /* CI_ASYNC_CRYPT */
 
     (void)devId;
 
@@ -747,7 +747,7 @@ void ssl_InitSniffer_ex2(int threadNum)
 {
     int devId = GetDevId();
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
 #ifndef WC_NO_ASYNC_THREADING
     if (wolfAsync_DevOpenThread(&devId, &threadNum) < 0)
 #else
@@ -757,7 +757,7 @@ void ssl_InitSniffer_ex2(int threadNum)
         fprintf(stderr, "Async device open failed\nRunning without async\n");
         devId = INVALID_DEVID;
     }
-#endif /* WOLFSSL_ASYNC_CRYPT */
+#endif /* CI_ASYNC_CRYPT */
 
     (void)devId;
     (void)threadNum;
@@ -804,7 +804,7 @@ static void FreeSnifferServer(SnifferServer* srv)
         wc_UnLockMutex(&srv->namedKeysMutex);
         wc_FreeMutex(&srv->namedKeysMutex);
 #endif
-        wolfSSL_CTX_free(srv->ctx);
+        cI_CTX_free(srv->ctx);
     }
     XFREE(srv, NULL, DYNAMIC_TYPE_SNIFFER_SERVER);
 }
@@ -840,8 +840,8 @@ static void FreePacketList(PacketBuffer* in)
 static void FreeSnifferSession(SnifferSession* session)
 {
     if (session) {
-        wolfSSL_free(session->sslClient);
-        wolfSSL_free(session->sslServer);
+        cI_free(session->sslClient);
+        cI_free(session->sslServer);
 
         FreePacketList(session->cliReassemblyList);
         FreePacketList(session->srvReassemblyList);
@@ -850,7 +850,7 @@ static void FreeSnifferSession(SnifferSession* session)
 #ifdef HAVE_EXTENDED_MASTER
         XFREE(session->hash, NULL, DYNAMIC_TYPE_HASHES);
 #endif
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
         if (session->cliKeyShare)
             XFREE(session->cliKeyShare, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -877,7 +877,7 @@ void ssl_FreeSniffer(void)
     LOCK_SERVER_LIST();
     LOCK_SESSION();
 
-    /* Free sessions (wolfSSL objects) first */
+    /* Free sessions (cI objects) first */
     for (i = 0; i < HASH_SIZE; i++) {
         session = SessionTable[i];
         while (session) {
@@ -889,7 +889,7 @@ void ssl_FreeSniffer(void)
     XMEMSET(SessionTable, 0, sizeof(SessionTable));
     SessionCount = 0;
 
-    /* Then server (wolfSSL_CTX) */
+    /* Then server (cI_CTX) */
     srv = ServerList;
     while (srv) {
         removeServer = srv;
@@ -903,20 +903,20 @@ void ssl_FreeSniffer(void)
     UNLOCK_SESSION();
     UNLOCK_SERVER_LIST();
 
-#if defined(WOLFSSL_SNIFFER_KEYLOGFILE)
+#if defined(CI_SNIFFER_KEYLOGFILE)
     freeSecretList();
-#endif /* WOLFSSL_SNIFFER_KEYLOGFILE */
+#endif /* CI_SNIFFER_KEYLOGFILE */
 
 
-#ifndef WOLFSSL_MUTEX_INITIALIZER
-#ifndef WOLFSSL_SNIFFER_NO_RECOVERY
+#ifndef CI_MUTEX_INITIALIZER
+#ifndef CI_SNIFFER_NO_RECOVERY
     wc_FreeMutex(&RecoveryMutex);
 #endif
 #ifndef HAVE_C___ATOMIC
     wc_FreeMutex(&SessionMutex);
     wc_FreeMutex(&ServerListMutex);
 #endif
-#endif /* !WOLFSSL_MUTEX_INITIALIZER */
+#endif /* !CI_MUTEX_INITIALIZER */
 
 #ifdef WOLF_CRYPTO_CB
     #ifdef HAVE_INTEL_QA_SYNC
@@ -926,7 +926,7 @@ void ssl_FreeSniffer(void)
     wc_CryptoCb_CleanupOcteon(&CryptoDeviceId);
     #endif
 #endif
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     wolfAsync_DevClose(&CryptoDeviceId);
 #endif
 
@@ -936,7 +936,7 @@ void ssl_FreeSniffer(void)
         TraceFile = NULL;
     }
 
-    wolfSSL_Cleanup();
+    cI_Cleanup();
 }
 
 
@@ -962,7 +962,7 @@ static int HashInit(HsHashes* hash)
     if (ret == 0)
         ret = wc_InitSha256(&hash->hashSha256);
 #endif
-#ifdef WOLFSSL_SHA384
+#ifdef CI_SHA384
     if (ret == 0)
         ret = wc_InitSha384(&hash->hashSha384);
 #endif
@@ -991,7 +991,7 @@ static int HashUpdate(HsHashes* hash, const byte* input, int sz)
     if (ret == 0)
         ret = wc_Sha256Update(&hash->hashSha256, input, sz);
 #endif
-#ifdef WOLFSSL_SHA384
+#ifdef CI_SHA384
     if (ret == 0)
         ret = wc_Sha384Update(&hash->hashSha384, input, sz);
 #endif
@@ -1012,7 +1012,7 @@ static int HashCopy(HS_Hashes* d, HsHashes* s)
 #ifndef NO_SHA256
     XMEMCPY(&d->hashSha256, &s->hashSha256, sizeof(wc_Sha256));
 #endif
-#ifdef WOLFSSL_SHA384
+#ifdef CI_SHA384
     XMEMCPY(&d->hashSha384, &s->hashSha384, sizeof(wc_Sha384));
 #endif
 
@@ -1086,7 +1086,7 @@ typedef struct TcpPseudoHdr {
 } TcpPseudoHdr;
 
 
-#ifdef WOLFSSL_ENCRYPTED_KEYS
+#ifdef CI_ENCRYPTED_KEYS
 /* Password Setting Callback */
 static int SetPassword(char* passwd, int sz, int rw, void* userdata)
 {
@@ -1427,7 +1427,7 @@ static void TraceSessionInfo(SSLInfo* sslInfo)
 }
 
 
-#ifdef WOLFSSL_SNIFFER_STATS
+#ifdef CI_SNIFFER_STATS
 
 /* Show value added to a named statistic. */
 static void TraceStat(const char* name, int add)
@@ -1465,7 +1465,7 @@ static WC_INLINE int MatchAddr(IpAddrInfo l, IpAddrInfo r)
 }
 
 
-#ifndef WOLFSSL_SNIFFER_WATCH
+#ifndef CI_SNIFFER_WATCH
 
 /* See if this IPV4 network order address has been registered */
 /* return 1 is true, 0 is false */
@@ -1552,7 +1552,7 @@ static SnifferServer* GetSnifferServer(IpInfo* ipInfo, TcpInfo* tcpInfo)
 
     sniffer = ServerList;
 
-#ifndef WOLFSSL_SNIFFER_WATCH
+#ifndef CI_SNIFFER_WATCH
     while (sniffer) {
         if (sniffer->port == tcpInfo->srcPort &&
                 MatchAddr(sniffer->server, ipInfo->src))
@@ -1636,10 +1636,10 @@ static SnifferSession* GetSnifferSession(IpInfo* ipInfo, TcpInfo* tcpInfo)
         if (MatchAddr(ipInfo->dst, session->server) &&
             tcpInfo->dstPort == session->srvPort) {
 
-            session->flags.side = WOLFSSL_SERVER_END;
+            session->flags.side = CI_SERVER_END;
         }
         else {
-            session->flags.side = WOLFSSL_CLIENT_END;
+            session->flags.side = CI_CLIENT_END;
         }
     }
 
@@ -1647,7 +1647,7 @@ static SnifferSession* GetSnifferSession(IpInfo* ipInfo, TcpInfo* tcpInfo)
 }
 
 
-#if defined(HAVE_SNI) || defined(WOLFSSL_SNIFFER_WATCH)
+#if defined(HAVE_SNI) || defined(CI_SNIFFER_WATCH)
 
 static int LoadKeyFile(byte** keyBuf, word32* keyBufSz,
                 const char* keyFile, int keySz, int typeKey,
@@ -1671,7 +1671,7 @@ static int LoadKeyFile(byte** keyBuf, word32* keyBufSz,
             return -1;
         }
         fileSz = XFTELL(file);
-        if (fileSz > MAX_WOLFSSL_FILE_SIZE || fileSz < 0) {
+        if (fileSz > MAX_CI_FILE_SIZE || fileSz < 0) {
             XFCLOSE(file);
             return -1;
         }
@@ -1704,7 +1704,7 @@ static int LoadKeyFile(byte** keyBuf, word32* keyBufSz,
         XMEMCPY(loadBuf, keyFile, fileSz);
     }
 
-    if (typeKey == WOLFSSL_FILETYPE_PEM) {
+    if (typeKey == CI_FILETYPE_PEM) {
         byte* saveBuf   = (byte*)XMALLOC(fileSz, NULL, DYNAMIC_TYPE_X509);
         int   saveBufSz = 0;
 
@@ -1744,7 +1744,7 @@ static int LoadKeyFile(byte** keyBuf, word32* keyBufSz,
 #endif
 
 
-#ifdef WOLFSSL_SNIFFER_WATCH
+#ifdef CI_SNIFFER_WATCH
 
 static int CreateWatchSnifferServer(char* error)
 {
@@ -1757,15 +1757,15 @@ static int CreateWatchSnifferServer(char* error)
         return -1;
     }
     InitSnifferServer(sniffer);
-    sniffer->ctx = wolfSSL_CTX_new(wolfSSLv23_client_method());
+    sniffer->ctx = cI_CTX_new(cIv23_client_method());
     if (!sniffer->ctx) {
         SetError(MEMORY_STR, error, NULL, 0);
         FreeSnifferServer(sniffer);
         return -1;
     }
-#if defined(WOLF_CRYPTO_CB) || defined(WOLFSSL_ASYNC_CRYPT)
+#if defined(WOLF_CRYPTO_CB) || defined(CI_ASYNC_CRYPT)
     if (CryptoDeviceId != INVALID_DEVID)
-        wolfSSL_CTX_SetDevId(sniffer->ctx, CryptoDeviceId);
+        cI_CTX_SetDevId(sniffer->ctx, CryptoDeviceId);
 #endif
 
     /* add to server list */
@@ -1787,8 +1787,8 @@ static int SetNamedPrivateKey(const char* name, const char* address, int port,
 {
     SnifferServer* sniffer;
     int            ret;
-    int            type = (typeKey == FILETYPE_PEM) ? WOLFSSL_FILETYPE_PEM :
-                                                      WOLFSSL_FILETYPE_ASN1;
+    int            type = (typeKey == FILETYPE_PEM) ? CI_FILETYPE_PEM :
+                                                      CI_FILETYPE_ASN1;
     int            isNew = 0;
     IpAddrInfo     serverIp;
 
@@ -1861,7 +1861,7 @@ static int SetNamedPrivateKey(const char* name, const char* address, int port,
         sniffer->server = serverIp;
         sniffer->port = port;
 
-        sniffer->ctx = wolfSSL_CTX_new(wolfSSLv23_client_method());
+        sniffer->ctx = cI_CTX_new(cIv23_client_method());
         if (!sniffer->ctx) {
             SetError(MEMORY_STR, error, NULL, 0);
 #ifdef HAVE_SNI
@@ -1870,49 +1870,49 @@ static int SetNamedPrivateKey(const char* name, const char* address, int port,
             FreeSnifferServer(sniffer);
             return -1;
         }
-    #if defined(WOLF_CRYPTO_CB) || defined(WOLFSSL_ASYNC_CRYPT)
+    #if defined(WOLF_CRYPTO_CB) || defined(CI_ASYNC_CRYPT)
         if (CryptoDeviceId != INVALID_DEVID)
-            wolfSSL_CTX_SetDevId(sniffer->ctx, CryptoDeviceId);
+            cI_CTX_SetDevId(sniffer->ctx, CryptoDeviceId);
     #endif
     }
 
     if (name == NULL) {
         if (password) {
-    #ifdef WOLFSSL_ENCRYPTED_KEYS
-            wolfSSL_CTX_set_default_passwd_cb(sniffer->ctx, SetPassword);
-            wolfSSL_CTX_set_default_passwd_cb_userdata(
+    #ifdef CI_ENCRYPTED_KEYS
+            cI_CTX_set_default_passwd_cb(sniffer->ctx, SetPassword);
+            cI_CTX_set_default_passwd_cb_userdata(
                                                  sniffer->ctx, (void*)password);
     #endif
         }
 
-    #ifdef WOLFSSL_STATIC_EPHEMERAL
+    #ifdef CI_STATIC_EPHEMERAL
         if (isEphemeralKey) {
             /* auto detect key type with WC_PK_TYPE_NONE */
             /* keySz == 0 mean load file */
-            ret = wolfSSL_CTX_set_ephemeral_key(sniffer->ctx, WC_PK_TYPE_NONE,
+            ret = cI_CTX_set_ephemeral_key(sniffer->ctx, WC_PK_TYPE_NONE,
                 keyFile, keySz, type);
             if (ret == 0)
-                ret = WOLFSSL_SUCCESS;
+                ret = CI_SUCCESS;
         }
         else
     #endif
         {
             if (keySz == 0) {
-                ret = wolfSSL_CTX_use_PrivateKey_file(sniffer->ctx, keyFile, type);
+                ret = cI_CTX_use_PrivateKey_file(sniffer->ctx, keyFile, type);
             }
             else {
-                ret = wolfSSL_CTX_use_PrivateKey_buffer(sniffer->ctx,
+                ret = cI_CTX_use_PrivateKey_buffer(sniffer->ctx,
                                             (const byte*)keyFile, keySz, type);
             }
         }
-        if (ret != WOLFSSL_SUCCESS) {
+        if (ret != CI_SUCCESS) {
             SetError(KEY_FILE_STR, error, NULL, 0);
             if (isNew)
                 FreeSnifferServer(sniffer);
             return -1;
         }
     #ifdef WOLF_CRYPTO_CB
-        wolfSSL_CTX_SetDevId(sniffer->ctx, CryptoDeviceId);
+        cI_CTX_SetDevId(sniffer->ctx, CryptoDeviceId);
     #endif
     }
 #ifdef HAVE_SNI
@@ -1929,7 +1929,7 @@ static int SetNamedPrivateKey(const char* name, const char* address, int port,
         ServerList = sniffer;
     }
 
-#ifndef WOLFSSL_STATIC_EPHEMERAL
+#ifndef CI_STATIC_EPHEMERAL
     (void)isEphemeralKey;
 #endif
 
@@ -2025,7 +2025,7 @@ int ssl_SetPrivateKeyBuffer(const char* address, int port,
     return ret;
 }
 
-#ifdef WOLFSSL_STATIC_EPHEMERAL
+#ifdef CI_STATIC_EPHEMERAL
 #ifdef HAVE_SNI
 /* Sets the ephemeral key for a specific name, server and port  */
 /* returns 0 on success, -1 on error */
@@ -2113,7 +2113,7 @@ int ssl_SetEphemeralKeyBuffer(const char* address, int port,
 
     return ret;
 }
-#endif /* WOLFSSL_STATIC_EPHEMERAL */
+#endif /* CI_STATIC_EPHEMERAL */
 
 /* Check IP Header for IPV6, TCP, and a registered server address */
 /* returns 0 on success, -1 on error */
@@ -2146,7 +2146,7 @@ static int CheckIp6Hdr(Ip6Hdr* iphdr, IpInfo* info, int length, char* error)
                 exthdr->next_header != NO_NEXT_HEADER);
     }
 
-#ifndef WOLFSSL_SNIFFER_WATCH
+#ifndef CI_SNIFFER_WATCH
     if (!IsServerRegistered6(iphdr->src) && !IsServerRegistered6(iphdr->dst)) {
         SetError(SERVER_NOT_REG_STR, error, NULL, 0);
         return -1;
@@ -2263,7 +2263,7 @@ static void CopySessionInfo(SnifferSession* session, SSLInfo* sslInfo)
             sslInfo->serverCipherSuite =
                         session->sslServer->options.cipherSuite;
 
-            pCipher = wolfSSL_get_cipher(session->sslServer);
+            pCipher = cI_get_cipher(session->sslServer);
             if (NULL != pCipher) {
                 XSTRNCPY((char*)sslInfo->serverCipherSuiteName, pCipher,
                          sizeof(sslInfo->serverCipherSuiteName) - 1);
@@ -2321,7 +2321,7 @@ typedef struct {
     #ifndef NO_RSA
         RsaKey rsa;
     #endif
-    #if !defined(NO_DH) && defined(WOLFSSL_DH_EXTRA)
+    #if !defined(NO_DH) && defined(CI_DH_EXTRA)
         struct {
             word32 pLen; /* modulus length */
             word32 privKeySz;
@@ -2360,7 +2360,7 @@ typedef struct {
 } SnifferKey;
 
 typedef struct SetupKeysArgs {
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     SnifferKey* key;
 #else
     SnifferKey  key[1];
@@ -2371,7 +2371,7 @@ typedef struct SetupKeysArgs {
     byte        keyLocked:1;
 } SetupKeysArgs;
 
-static void FreeSetupKeysArgs(WOLFSSL* ssl, void* pArgs)
+static void FreeSetupKeysArgs(CI* ssl, void* pArgs)
 {
     SetupKeysArgs* args = (SetupKeysArgs*)pArgs;
 
@@ -2379,7 +2379,7 @@ static void FreeSetupKeysArgs(WOLFSSL* ssl, void* pArgs)
         return;
     }
     (void)ssl;
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     if (args->key != NULL)
 #endif
     {
@@ -2390,7 +2390,7 @@ static void FreeSetupKeysArgs(WOLFSSL* ssl, void* pArgs)
             }
         }
     #endif
-    #if !defined(NO_DH) && defined(WOLFSSL_DH_EXTRA)
+    #if !defined(NO_DH) && defined(CI_DH_EXTRA)
         if (args->key->type == WC_PK_TYPE_DH) {
             if (args->key->initPriv) {
                 wc_FreeDhKey(&args->key->priv.dh.key);
@@ -2430,7 +2430,7 @@ static void FreeSetupKeysArgs(WOLFSSL* ssl, void* pArgs)
         args->key->type = WC_PK_TYPE_NONE;
         args->key->initPriv = 0; args->key->initPub = 0;
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
         XFREE(args->key, NULL, DYNAMIC_TYPE_SNIFFER_KEY);
         args->key = NULL;
 #else
@@ -2451,12 +2451,12 @@ static int SetupKeys(const byte* input, int* sslBytes, SnifferSession* session,
     word32 idx;
     int ret;
     int devId = INVALID_DEVID;
-    WOLFSSL_CTX* ctx = session->context->ctx;
-    WOLFSSL* ssl = session->sslServer;
+    CI_CTX* ctx = session->context->ctx;
+    CI* ssl = session->sslServer;
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     SetupKeysArgs* args = NULL;
-    WOLFSSL_ASSERT_SIZEOF_GE(ssl->async->args, *args);
+    CI_ASSERT_SIZEOF_GE(ssl->async->args, *args);
 #else
     SetupKeysArgs  args[1];
 #endif
@@ -2470,17 +2470,17 @@ static int SetupKeys(const byte* input, int* sslBytes, SnifferSession* session,
         return 0;
     }
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     if (ssl->async == NULL) {
-        ssl->async = (struct WOLFSSL_ASYNC*)
-                XMALLOC(sizeof(struct WOLFSSL_ASYNC), ssl->heap,
+        ssl->async = (struct CI_ASYNC*)
+                XMALLOC(sizeof(struct CI_ASYNC), ssl->heap,
                         DYNAMIC_TYPE_ASYNC);
         if (ssl->async == NULL)
             ERROR_OUT(MEMORY_E, exit_sk);
     }
     args = (SetupKeysArgs*)ssl->async->args;
 
-    ret = wolfSSL_AsyncPop(ssl, &ssl->options.asyncState);
+    ret = cI_AsyncPop(ssl, &ssl->options.asyncState);
     if (ret != WC_NO_ERR_TRACE(WC_NO_PENDING_E)) {
         /* Check for error */
         if (ret < 0)
@@ -2493,26 +2493,26 @@ static int SetupKeys(const byte* input, int* sslBytes, SnifferSession* session,
         ret = 0;
         ssl->options.asyncState = TLS_ASYNC_BEGIN;
         XMEMSET(args, 0, sizeof(SetupKeysArgs));
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
         ssl->async->freeArgs = FreeSetupKeysArgs;
     #endif
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
         args->key = (SnifferKey*)XMALLOC(sizeof(SnifferKey), NULL,
             DYNAMIC_TYPE_SNIFFER_KEY);
     #endif
     }
 
-#if defined(WOLF_CRYPTO_CB) || defined(WOLFSSL_ASYNC_CRYPT)
+#if defined(WOLF_CRYPTO_CB) || defined(CI_ASYNC_CRYPT)
     devId = CryptoDeviceId;
 #endif
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     if (args->key == NULL) {
         ERROR_OUT(MEMORY_E, exit_sk);
     }
 #endif
 
-    #if defined(WOLFSSL_SNIFFER_KEYLOGFILE)
+    #if defined(CI_SNIFFER_KEYLOGFILE)
     if (session->context->useKeyLogFile) {
         ret = 0;
         XMEMSET(args, 0, sizeof(SetupKeysArgs));
@@ -2533,7 +2533,7 @@ static int SetupKeys(const byte* input, int* sslBytes, SnifferSession* session,
         }
     #endif
 
-    #if defined(WOLFSSL_STATIC_EPHEMERAL) && !defined(SINGLE_THREADED)
+    #if defined(CI_STATIC_EPHEMERAL) && !defined(SINGLE_THREADED)
         if (ctx->staticKELockInit &&
             wc_LockMutex(&ctx->staticKELock) == 0) {
             args->keyLocked = 1;
@@ -2548,8 +2548,8 @@ static int SetupKeys(const byte* input, int* sslBytes, SnifferSession* session,
                 args->key->type = WC_PK_TYPE_RSA;
                 args->key->initPriv = 1;
                 args->keyBuf = ssl->buffers.key;
-            #ifdef WOLFSSL_ASYNC_CRYPT
-                ret = wolfSSL_AsyncInit(ssl, &args->key->priv.rsa.asyncDev,
+            #ifdef CI_ASYNC_CRYPT
+                ret = cI_AsyncInit(ssl, &args->key->priv.rsa.asyncDev,
                     WC_ASYNC_FLAG_CALL_AGAIN);
             #endif
             }
@@ -2596,14 +2596,14 @@ static int SetupKeys(const byte* input, int* sslBytes, SnifferSession* session,
         #endif
 
             if (ret == 0) {
-                session->keySz = args->length * WOLFSSL_BIT_SIZE;
+                session->keySz = args->length * CI_BIT_SIZE;
                 /* length is the key size in bytes */
                 session->sslServer->arrays->preMasterSz = SECRET_LEN;
             }
         }
     #endif /* !NO_RSA */
 
-    #if !defined(NO_DH) && defined(WOLFSSL_DH_EXTRA)
+    #if !defined(NO_DH) && defined(CI_DH_EXTRA)
         /* Static DH Key */
         if (ksInfo && ksInfo->dh_key_bits != 0 && args->keyBuf == NULL) {
         #ifdef HAVE_PUBLIC_FFDHE
@@ -2611,14 +2611,14 @@ static int SetupKeys(const byte* input, int* sslBytes, SnifferSession* session,
         #endif
 
             /* try and load static ephemeral */
-        #ifdef WOLFSSL_STATIC_EPHEMERAL
+        #ifdef CI_STATIC_EPHEMERAL
             args->keyBuf = ssl->staticKE.dhKey;
             if (args->keyBuf == NULL)
                 args->keyBuf = ctx->staticKE.dhKey;
         #endif
 
             ret = 0;
-        #ifdef WOLFSSL_SNIFFER_KEY_CALLBACK
+        #ifdef CI_SNIFFER_KEY_CALLBACK
             if (KeyCb != NULL) {
                 if (args->keyBuf == NULL) {
                     ret = AllocDer(&args->keyBuf, FILE_BUFFER_SIZE,
@@ -2644,31 +2644,31 @@ static int SetupKeys(const byte* input, int* sslBytes, SnifferSession* session,
                 /* get DH params */
                 switch (ksInfo->named_group) {
                 #ifdef HAVE_FFDHE_2048
-                    case WOLFSSL_FFDHE_2048:
+                    case CI_FFDHE_2048:
                         params = wc_Dh_ffdhe2048_Get();
                         args->key->priv.dh.privKeySz = 29;
                         break;
                 #endif
                 #ifdef HAVE_FFDHE_3072
-                    case WOLFSSL_FFDHE_3072:
+                    case CI_FFDHE_3072:
                         params = wc_Dh_ffdhe3072_Get();
                         args->key->priv.dh.privKeySz = 34;
                         break;
                 #endif
                 #ifdef HAVE_FFDHE_4096
-                    case WOLFSSL_FFDHE_4096:
+                    case CI_FFDHE_4096:
                         params = wc_Dh_ffdhe4096_Get();
                         args->key->priv.dh.privKeySz = 39;
                         break;
                 #endif
                 #ifdef HAVE_FFDHE_6144
-                    case WOLFSSL_FFDHE_6144:
+                    case CI_FFDHE_6144:
                         params = wc_Dh_ffdhe6144_Get();
                         args->key->priv.dh.privKeySz = 46;
                         break;
                 #endif
                 #ifdef HAVE_FFDHE_8192
-                    case WOLFSSL_FFDHE_8192:
+                    case CI_FFDHE_8192:
                         params = wc_Dh_ffdhe8192_Get();
                         args->key->priv.dh.privKeySz = 52;
                         break;
@@ -2684,8 +2684,8 @@ static int SetupKeys(const byte* input, int* sslBytes, SnifferSession* session,
                 if (ret == 0) {
                     args->key->type = WC_PK_TYPE_DH;
                     args->key->initPriv = 1;
-                #ifdef WOLFSSL_ASYNC_CRYPT
-                    ret = wolfSSL_AsyncInit(ssl,
+                #ifdef CI_ASYNC_CRYPT
+                    ret = cI_AsyncInit(ssl,
                         &args->key->priv.dh.key.asyncDev, WC_ASYNC_FLAG_NONE);
                 #endif
                 }
@@ -2718,7 +2718,7 @@ static int SetupKeys(const byte* input, int* sslBytes, SnifferSession* session,
                     NULL, NULL);
             }
         }
-    #endif /* !NO_DH && WOLFSSL_DH_EXTRA */
+    #endif /* !NO_DH && CI_DH_EXTRA */
 
     #ifdef HAVE_ECC
         /* Static ECC Key */
@@ -2731,7 +2731,7 @@ static int SetupKeys(const byte* input, int* sslBytes, SnifferSession* session,
         #endif
         ) {
             /* try and load static ephemeral */
-        #ifdef WOLFSSL_STATIC_EPHEMERAL
+        #ifdef CI_STATIC_EPHEMERAL
             args->keyBuf = ssl->staticKE.ecKey;
             if (args->keyBuf == NULL)
                 args->keyBuf = ctx->staticKE.ecKey;
@@ -2743,7 +2743,7 @@ static int SetupKeys(const byte* input, int* sslBytes, SnifferSession* session,
             }
 
             ret = 0;
-        #ifdef WOLFSSL_SNIFFER_KEY_CALLBACK
+        #ifdef CI_SNIFFER_KEY_CALLBACK
             if (KeyCb != NULL && ksInfo) {
                 if (args->keyBuf == NULL) {
                     ret = AllocDer(&args->keyBuf, FILE_BUFFER_SIZE,
@@ -2769,8 +2769,8 @@ static int SetupKeys(const byte* input, int* sslBytes, SnifferSession* session,
                 if (ret == 0) {
                     args->key->type = WC_PK_TYPE_ECDH;
                     args->key->initPriv = 1;
-                #ifdef WOLFSSL_ASYNC_CRYPT
-                    ret = wolfSSL_AsyncInit(ssl, &args->key->priv.ecc.asyncDev,
+                #ifdef CI_ASYNC_CRYPT
+                    ret = cI_AsyncInit(ssl, &args->key->priv.ecc.asyncDev,
                         WC_ASYNC_FLAG_CALL_AGAIN);
                 #endif
                 }
@@ -2827,7 +2827,7 @@ static int SetupKeys(const byte* input, int* sslBytes, SnifferSession* session,
                 }
             }
             if (ret == 0) {
-                session->keySz = ((args->length - 1) / 2) * WOLFSSL_BIT_SIZE;
+                session->keySz = ((args->length - 1) / 2) * CI_BIT_SIZE;
                 /* Length is in bytes. Subtract 1 for the ECC key type. Divide
                 * by two as the key is in (x,y) coordinates, where x and y are
                 * the same size, the key size. Convert from bytes to bits. */
@@ -2840,14 +2840,14 @@ static int SetupKeys(const byte* input, int* sslBytes, SnifferSession* session,
         /* Static Curve25519 Key */
         if (useCurveId == ECC_X25519) {
             /* try and load static ephemeral */
-        #ifdef WOLFSSL_STATIC_EPHEMERAL
+        #ifdef CI_STATIC_EPHEMERAL
             args->keyBuf = ssl->staticKE.x25519Key;
             if (args->keyBuf == NULL)
                 args->keyBuf = ctx->staticKE.x25519Key;
         #endif
 
             ret = 0;
-        #ifdef WOLFSSL_SNIFFER_KEY_CALLBACK
+        #ifdef CI_SNIFFER_KEY_CALLBACK
             if (KeyCb != NULL && ksInfo) {
                 if (args->keyBuf == NULL) {
                     ret = AllocDer(&args->keyBuf, FILE_BUFFER_SIZE,
@@ -2875,8 +2875,8 @@ static int SetupKeys(const byte* input, int* sslBytes, SnifferSession* session,
                 if (ret == 0) {
                     args->key->type = WC_PK_TYPE_CURVE25519;
                     args->key->initPriv = 1;
-                #ifdef WOLFSSL_ASYNC_CRYPT
-                    ret = wolfSSL_AsyncInit(ssl,
+                #ifdef CI_ASYNC_CRYPT
+                    ret = cI_AsyncInit(ssl,
                         &args->key->priv.x25519.asyncDev,
                         WC_ASYNC_FLAG_CALL_AGAIN);
                 #endif
@@ -2925,14 +2925,14 @@ static int SetupKeys(const byte* input, int* sslBytes, SnifferSession* session,
         /* Static Curve448 Key */
         if (useCurveId == ECC_X448) {
             /* try and load static ephemeral */
-        #ifdef WOLFSSL_STATIC_EPHEMERAL
+        #ifdef CI_STATIC_EPHEMERAL
             args->keyBuf = ssl->staticKE.x448Key;
             if (args->keyBuf == NULL)
                 args->keyBuf = ctx->staticKE.x448Key;
         #endif
 
             ret = 0;
-        #ifdef WOLFSSL_SNIFFER_KEY_CALLBACK
+        #ifdef CI_SNIFFER_KEY_CALLBACK
             if (KeyCb != NULL && ksInfo) {
                 if (args->keyBuf == NULL) {
                     ret = AllocDer(&args->keyBuf, FILE_BUFFER_SIZE,
@@ -2959,8 +2959,8 @@ static int SetupKeys(const byte* input, int* sslBytes, SnifferSession* session,
                 if (ret == 0) {
                     args->key->type = WC_PK_TYPE_CURVE448;
                     args->key->initPriv = 1;
-                #ifdef WOLFSSL_ASYNC_CRYPT
-                    ret = wolfSSL_AsyncInit(ssl, &args->key->priv.x448.asyncDev,
+                #ifdef CI_ASYNC_CRYPT
+                    ret = cI_AsyncInit(ssl, &args->key->priv.x448.asyncDev,
                         WC_ASYNC_FLAG_CALL_AGAIN);
                 #endif
                 }
@@ -3003,7 +3003,7 @@ static int SetupKeys(const byte* input, int* sslBytes, SnifferSession* session,
         }
     #endif /* HAVE_CURVE448 */
 
-    #if defined(WOLFSSL_STATIC_EPHEMERAL) && !defined(SINGLE_THREADED)
+    #if defined(CI_STATIC_EPHEMERAL) && !defined(SINGLE_THREADED)
         if (args->keyLocked) {
             wc_UnLockMutex(&ctx->staticKELock);
         }
@@ -3026,7 +3026,7 @@ static int SetupKeys(const byte* input, int* sslBytes, SnifferSession* session,
 
     case TLS_ASYNC_DO:
     {
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
         WC_ASYNC_DEV* asyncDev = NULL;
     #endif
     #ifndef NO_RSA
@@ -3035,12 +3035,12 @@ static int SetupKeys(const byte* input, int* sslBytes, SnifferSession* session,
                     session->sslServer->arrays->preMasterSecret,
                     session->sslServer->arrays->preMasterSz,
                     &args->key->priv.rsa);
-        #ifdef WOLFSSL_ASYNC_CRYPT
+        #ifdef CI_ASYNC_CRYPT
             asyncDev = &args->key->priv.rsa.asyncDev;
         #endif
         }
     #endif /* !NO_RSA */
-    #if !defined(NO_DH) && defined(WOLFSSL_DH_EXTRA)
+    #if !defined(NO_DH) && defined(CI_DH_EXTRA)
         if (args->key->type == WC_PK_TYPE_DH) {
             /* Derive secret from private key and peer's public key */
             ret = wc_DhAgree(&args->key->priv.dh.key,
@@ -3048,18 +3048,18 @@ static int SetupKeys(const byte* input, int* sslBytes, SnifferSession* session,
                 &session->sslServer->arrays->preMasterSz,
                 args->key->priv.dh.privKey, args->key->priv.dh.privKeySz,
                 input, *sslBytes);
-        #ifdef WOLFSSL_ASYNC_CRYPT
+        #ifdef CI_ASYNC_CRYPT
             asyncDev = &args->key->priv.dh.key.asyncDev;
         #endif
         }
-    #endif /* !NO_DH && WOLFSSL_DH_EXTRA */
+    #endif /* !NO_DH && CI_DH_EXTRA */
     #ifdef HAVE_ECC
         if (args->key->type == WC_PK_TYPE_ECDH) {
             ret = wc_ecc_shared_secret(&args->key->priv.ecc,
                 &args->key->pub.ecc,
                 session->sslServer->arrays->preMasterSecret,
                 &session->sslServer->arrays->preMasterSz);
-        #ifdef WOLFSSL_ASYNC_CRYPT
+        #ifdef CI_ASYNC_CRYPT
             asyncDev = &args->key->priv.ecc.asyncDev;
         #endif
         }
@@ -3071,7 +3071,7 @@ static int SetupKeys(const byte* input, int* sslBytes, SnifferSession* session,
                 session->sslServer->arrays->preMasterSecret,
                 &session->sslServer->arrays->preMasterSz,
                 EC25519_LITTLE_ENDIAN);
-        #ifdef WOLFSSL_ASYNC_CRYPT
+        #ifdef CI_ASYNC_CRYPT
             asyncDev = &args->key->priv.x25519.asyncDev;
         #endif
         }
@@ -3082,19 +3082,19 @@ static int SetupKeys(const byte* input, int* sslBytes, SnifferSession* session,
                 &args->key->pub.x448,
                 session->sslServer->arrays->preMasterSecret,
                 &session->sslServer->arrays->preMasterSz, EC448_LITTLE_ENDIAN);
-        #ifdef WOLFSSL_ASYNC_CRYPT
+        #ifdef CI_ASYNC_CRYPT
             asyncDev = &args->key->priv.x448.asyncDev;
         #endif
         }
     #endif /* HAVE_CURVE448 */
 
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
         if (ret == WC_NO_ERR_TRACE(WC_PENDING_E)) {
             /* Handle async pending response */
-            ret = wolfSSL_AsyncPush(ssl, asyncDev);
+            ret = cI_AsyncPush(ssl, asyncDev);
             break;
         }
-    #endif /* WOLFSSL_ASYNC_CRYPT */
+    #endif /* CI_ASYNC_CRYPT */
 
         /* check for errors before moving to next state */
         if (ret < 0) {
@@ -3116,7 +3116,7 @@ static int SetupKeys(const byte* input, int* sslBytes, SnifferSession* session,
             }
         }
     #endif /* !NO_RSA */
-    #if !defined(NO_DH) && defined(WOLFSSL_DH_EXTRA)
+    #if !defined(NO_DH) && defined(CI_DH_EXTRA)
         if (args->key->type == WC_PK_TYPE_DH) {
             /* left-padded with zeros up to the size of the prime */
             if (args->key->priv.dh.pLen >
@@ -3130,7 +3130,7 @@ static int SetupKeys(const byte* input, int* sslBytes, SnifferSession* session,
                 session->sslServer->arrays->preMasterSz=args->key->priv.dh.pLen;
             }
         }
-    #endif /* !NO_DH && WOLFSSL_DH_EXTRA */
+    #endif /* !NO_DH && CI_DH_EXTRA */
 
         /* check for errors before moving to next state */
         if (ret < 0) {
@@ -3144,9 +3144,9 @@ static int SetupKeys(const byte* input, int* sslBytes, SnifferSession* session,
 
     case TLS_ASYNC_FINALIZE:
     {
-    #if defined(WOLFSSL_SNIFFER_KEYLOGFILE)
+    #if defined(CI_SNIFFER_KEYLOGFILE)
         if (!session->context->useKeyLogFile)
-    #endif /* !WOLFSSL_SNIFFER_KEYLOGFILE */
+    #endif /* !CI_SNIFFER_KEYLOGFILE */
         {
             /* store for client side as well */
             XMEMCPY(session->sslClient->arrays->preMasterSecret,
@@ -3174,7 +3174,7 @@ static int SetupKeys(const byte* input, int* sslBytes, SnifferSession* session,
             ret = -1; break;
         }
 
-    #ifdef WOLFSSL_TLS13
+    #ifdef CI_TLS13
         /* TLS v1.3 derive handshake key */
         if (IsAtLeastTLSv1_3(session->sslServer->version)) {
             ret  = DeriveEarlySecret(session->sslServer);
@@ -3185,7 +3185,7 @@ static int SetupKeys(const byte* input, int* sslBytes, SnifferSession* session,
                 ENCRYPT_AND_DECRYPT_SIDE, 1);
             ret += DeriveTls13Keys(session->sslClient, handshake_key,
                 ENCRYPT_AND_DECRYPT_SIDE, 1);
-        #ifdef WOLFSSL_EARLY_DATA
+        #ifdef CI_EARLY_DATA
             ret += SetKeysSide(session->sslServer, DECRYPT_SIDE_ONLY);
             ret += SetKeysSide(session->sslClient, DECRYPT_SIDE_ONLY);
         #else
@@ -3194,7 +3194,7 @@ static int SetupKeys(const byte* input, int* sslBytes, SnifferSession* session,
         #endif
         }
         else
-    #endif /* WOLFSSL_TLS13 */
+    #endif /* CI_TLS13 */
         {
             ret  = MakeMasterSecret(session->sslServer);
             ret += MakeMasterSecret(session->sslClient);
@@ -3207,7 +3207,7 @@ static int SetupKeys(const byte* input, int* sslBytes, SnifferSession* session,
         }
 
     #ifdef SHOW_SECRETS
-        #ifdef WOLFSSL_TLS13
+        #ifdef CI_TLS13
         if (!IsAtLeastTLSv1_3(session->sslServer->version))
         #endif
         {
@@ -3224,27 +3224,27 @@ static int SetupKeys(const byte* input, int* sslBytes, SnifferSession* session,
         ret = INPUT_CASE_ERROR;
     } /* switch(ssl->options.asyncState) */
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
 exit_sk:
 
     /* Handle async pending response */
     if (ret == WC_NO_ERR_TRACE(WC_PENDING_E)) {
         return ret;
     }
-#endif /* WOLFSSL_ASYNC_CRYPT */
+#endif /* CI_ASYNC_CRYPT */
 
-#ifdef WOLFSSL_SNIFFER_STATS
+#ifdef CI_SNIFFER_STATS
     if (ret < 0)
         INC_STAT(SnifferStats.sslKeyFails);
 #endif
 
     /* Final cleanup */
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     FreeAsyncCtx(ssl, 1);
 #else
     FreeSetupKeysArgs(ssl, args);
 #endif
-#ifndef WOLFSSL_STATIC_EPHEMERAL
+#ifndef CI_STATIC_EPHEMERAL
     (void)ctx;
 #endif
 
@@ -3257,7 +3257,7 @@ static int ProcessClientKeyExchange(const byte* input, int* sslBytes,
 {
     int ret;
 
-#ifndef WOLFSSL_STATIC_EPHEMERAL
+#ifndef CI_STATIC_EPHEMERAL
     if (session->sslServer->buffers.key == NULL ||
         session->sslServer->buffers.key->buffer == NULL ||
         session->sslServer->buffers.key->length == 0) {
@@ -3272,7 +3272,7 @@ static int ProcessClientKeyExchange(const byte* input, int* sslBytes,
     return ret;
 }
 
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
 static int ProcessKeyShare(KeyShareInfo* info, const byte* input, int len,
     word16 filter_group)
 {
@@ -3300,27 +3300,27 @@ static int ProcessKeyShare(KeyShareInfo* info, const byte* input, int len,
         switch (info->named_group) {
     #ifndef NO_DH
         #ifdef HAVE_FFDHE_2048
-            case WOLFSSL_FFDHE_2048:
+            case CI_FFDHE_2048:
                 info->dh_key_bits = 2048;
                 break;
         #endif
         #ifdef HAVE_FFDHE_3072
-            case WOLFSSL_FFDHE_3072:
+            case CI_FFDHE_3072:
                 info->dh_key_bits = 3072;
                 break;
         #endif
         #ifdef HAVE_FFDHE_4096
-            case WOLFSSL_FFDHE_4096:
+            case CI_FFDHE_4096:
                 info->dh_key_bits = 4096;
                 break;
         #endif
         #ifdef HAVE_FFDHE_6144
-            case WOLFSSL_FFDHE_6144:
+            case CI_FFDHE_6144:
                 info->dh_key_bits = 6144;
                 break;
         #endif
         #ifdef HAVE_FFDHE_8192
-            case WOLFSSL_FFDHE_8192:
+            case CI_FFDHE_8192:
                 info->dh_key_bits = 8192;
                 break;
         #endif
@@ -3328,38 +3328,38 @@ static int ProcessKeyShare(KeyShareInfo* info, const byte* input, int len,
     #ifdef HAVE_ECC
         #if !defined(NO_ECC256) || defined(HAVE_ALL_CURVES)
             #ifndef NO_ECC_SECP
-            case WOLFSSL_ECC_SECP256R1:
+            case CI_ECC_SECP256R1:
                 info->curve_id = ECC_SECP256R1;
                 break;
             #endif /* !NO_ECC_SECP */
-            #ifdef WOLFSSL_SM2
-            case WOLFSSL_ECC_SM2P256V1:
+            #ifdef CI_SM2
+            case CI_ECC_SM2P256V1:
                 info->curve_id = ECC_SM2P256V1;
                 break;
-            #endif /* WOLFSSL_SM2 */
+            #endif /* CI_SM2 */
         #endif
         #if defined(HAVE_ECC384) || defined(HAVE_ALL_CURVES)
             #ifndef NO_ECC_SECP
-            case WOLFSSL_ECC_SECP384R1:
+            case CI_ECC_SECP384R1:
                 info->curve_id = ECC_SECP384R1;
                 break;
             #endif /* !NO_ECC_SECP */
         #endif
         #if defined(HAVE_ECC521) || defined(HAVE_ALL_CURVES)
             #ifndef NO_ECC_SECP
-            case WOLFSSL_ECC_SECP521R1:
+            case CI_ECC_SECP521R1:
                 info->curve_id = ECC_SECP521R1;
                 break;
             #endif /* !NO_ECC_SECP */
         #endif
     #endif /* HAVE_ECC */
         #ifdef HAVE_CURVE25519
-            case WOLFSSL_ECC_X25519:
+            case CI_ECC_X25519:
                 info->curve_id = ECC_X25519;
                 break;
         #endif
         #ifdef HAVE_CURVE448
-            case WOLFSSL_ECC_X448:
+            case CI_ECC_X448:
                 info->curve_id = ECC_X448;
                 break;
         #endif
@@ -3400,7 +3400,7 @@ static int ProcessServerKeyShare(SnifferSession* session, const byte* input, int
 
     return ret;
 }
-#endif /* WOLFSSL_TLS13 */
+#endif /* CI_TLS13 */
 
 /* Process Session Ticket */
 static int ProcessSessionTicket(const byte* input, int* sslBytes,
@@ -3408,10 +3408,10 @@ static int ProcessSessionTicket(const byte* input, int* sslBytes,
 {
     word16 len;
 
-#ifdef WOLFSSL_TLS13
-    WOLFSSL* ssl;
+#ifdef CI_TLS13
+    CI* ssl;
 
-    if (session->flags.side == WOLFSSL_SERVER_END)
+    if (session->flags.side == CI_SERVER_END)
         ssl = session->sslServer;
     else
         ssl = session->sslClient;
@@ -3425,7 +3425,7 @@ static int ProcessSessionTicket(const byte* input, int* sslBytes,
     input     += TICKET_HINT_LEN; /* skip over hint len */
     *sslBytes -= TICKET_HINT_LEN;
 
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
     /* TLS v1.3 has hint age and nonce */
     if (IsAtLeastTLSv1_3(ssl->version)) {
         /* make sure can read through hint age and nonce len */
@@ -3471,7 +3471,7 @@ static int ProcessSessionTicket(const byte* input, int* sslBytes,
         return -1;
     }
 
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
     /* TLS v1.3 has hint age and nonce */
     if (IsAtLeastTLSv1_3(ssl->version)) {
         /* Note: Must use server session for sessions */
@@ -3486,12 +3486,12 @@ static int ProcessSessionTicket(const byte* input, int* sslBytes,
 
         /* Use the wolf Session cache to retain resumption secret */
         if (session->flags.cached == 0) {
-            WOLFSSL_SESSION* sess = wolfSSL_GetSession(session->sslServer,
+            CI_SESSION* sess = cI_GetSession(session->sslServer,
                 NULL, 0);
             if (sess == NULL) {
                 SetupSession(session->sslServer);
                 AddSession(session->sslServer); /* don't re add */
-            #ifdef WOLFSSL_SNIFFER_STATS
+            #ifdef CI_SNIFFER_STATS
                 INC_STAT(SnifferStats.sslResumptionInserts);
             #endif
             }
@@ -3500,7 +3500,7 @@ static int ProcessSessionTicket(const byte* input, int* sslBytes,
     #endif /* HAVE_SESSION_TICKET */
     }
     else
-#endif /* WOLFSSL_TLS13 */
+#endif /* CI_TLS13 */
     {
         /* capture last part of sessionID as macID (32 bytes) */
         if (len < ID_LEN) {
@@ -3522,11 +3522,11 @@ static int ProcessSessionTicket(const byte* input, int* sslBytes,
 static int DoResume(SnifferSession* session, char* error)
 {
     int ret = 0;
-    WOLFSSL_SESSION* resume;
+    CI_SESSION* resume;
 
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
     if (IsAtLeastTLSv1_3(session->sslServer->version)) {
-        resume = wolfSSL_GetSession(session->sslServer,
+        resume = cI_GetSession(session->sslServer,
                                     session->sslServer->session->masterSecret, 0);
         if (resume == NULL) {
             /* TLS v1.3 with hello_retry uses session_id even for new session,
@@ -3542,10 +3542,10 @@ static int DoResume(SnifferSession* session, char* error)
          * properly retrieved */
         session->sslServer->options.useTicket = 0;
     #endif
-        resume = wolfSSL_GetSession(session->sslServer,
+        resume = cI_GetSession(session->sslServer,
                                     session->sslServer->arrays->masterSecret, 0);
         if (resume == NULL) {
-        #ifdef WOLFSSL_SNIFFER_STATS
+        #ifdef CI_SNIFFER_STATS
             INC_STAT(SnifferStats.sslResumeMisses);
         #endif
             SetError(BAD_SESSION_RESUME_STR, error, session, FATAL_ERROR_STATE);
@@ -3554,7 +3554,7 @@ static int DoResume(SnifferSession* session, char* error)
     }
 
     /* make sure client has master secret too */
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
     if (IsAtLeastTLSv1_3(session->sslServer->version)) {
         XMEMCPY(session->sslClient->session->masterSecret,
                 session->sslServer->session->masterSecret, SECRET_LEN);
@@ -3568,7 +3568,7 @@ static int DoResume(SnifferSession* session, char* error)
     session->flags.resuming = 1;
 
     Trace(SERVER_DID_RESUMPTION_STR);
-#ifdef WOLFSSL_SNIFFER_STATS
+#ifdef CI_SNIFFER_STATS
     INC_STAT(SnifferStats.sslResumedConns);
 #endif
     if (SetCipherSpecs(session->sslServer) != 0) {
@@ -3583,7 +3583,7 @@ static int DoResume(SnifferSession* session, char* error)
         return -1;
     }
 
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
     if (IsAtLeastTLSv1_3(session->sslServer->version)) {
     #ifdef HAVE_SESSION_TICKET
         /* Resumption PSK is resumption master secret. */
@@ -3676,7 +3676,7 @@ static int ProcessServerHello(int msgSz, const byte* input, int* sslBytes,
         return -1;
     }
     if (b) {
-    #ifdef WOLFSSL_TLS13
+    #ifdef CI_TLS13
         XMEMCPY(session->sslServer->session->sessionID, input, ID_LEN);
         session->sslServer->session->sessionIDSz = ID_LEN;
     #endif
@@ -3696,7 +3696,7 @@ static int ProcessServerHello(int msgSz, const byte* input, int* sslBytes,
     session->sslClient->options.cipherSuite = b;
     *sslBytes -= SUITE_LEN;
 
-#ifdef WOLFSSL_SNIFFER_STATS
+#ifdef CI_SNIFFER_STATS
     {
         const CipherSuiteInfo* suites = GetCipherNames();
         int suitesSz = GetCipherNamesSize();
@@ -3713,7 +3713,7 @@ static int ProcessServerHello(int msgSz, const byte* input, int* sslBytes,
         if (!match)
             INC_STAT(SnifferStats.sslCiphersUnsupported);
     }
-#endif /* WOLFSSL_SNIFFER_STATS */
+#endif /* CI_SNIFFER_STATS */
 
     /* compression */
     b = *input++;
@@ -3766,7 +3766,7 @@ static int ProcessServerHello(int msgSz, const byte* input, int* sslBytes,
         #endif
 
             switch (extType) {
-        #ifdef WOLFSSL_TLS13
+        #ifdef CI_TLS13
             case EXT_KEY_SHARE:
                 ret = ProcessServerKeyShare(session, input, extLen, error);
                 if (ret != 0) {
@@ -3781,7 +3781,7 @@ static int ProcessServerHello(int msgSz, const byte* input, int* sslBytes,
                 /* indicates we want to use resumption */
                 session->sslServer->options.resuming = 1;
                 session->sslClient->options.resuming = 1;
-            #ifdef WOLFSSL_TLS13
+            #ifdef CI_TLS13
                 /* default nonce to len = 1, data = 0 */
                 session->sslServer->session->ticketNonce.len = 1;
                 session->sslServer->session->ticketNonce.data[0] = 0;
@@ -3795,12 +3795,12 @@ static int ProcessServerHello(int msgSz, const byte* input, int* sslBytes,
             {
                 word16 max_fragment = MAX_RECORD_SIZE;
                 switch (input[0]) {
-                    case WOLFSSL_MFL_2_8 : max_fragment =  256; break;
-                    case WOLFSSL_MFL_2_9 : max_fragment =  512; break;
-                    case WOLFSSL_MFL_2_10: max_fragment = 1024; break;
-                    case WOLFSSL_MFL_2_11: max_fragment = 2048; break;
-                    case WOLFSSL_MFL_2_12: max_fragment = 4096; break;
-                    case WOLFSSL_MFL_2_13: max_fragment = 8192; break;
+                    case CI_MFL_2_8 : max_fragment =  256; break;
+                    case CI_MFL_2_9 : max_fragment =  512; break;
+                    case CI_MFL_2_10: max_fragment = 1024; break;
+                    case CI_MFL_2_11: max_fragment = 2048; break;
+                    case CI_MFL_2_12: max_fragment = 4096; break;
+                    case CI_MFL_2_13: max_fragment = 8192; break;
                     default: break;
                 }
                 session->sslServer->max_fragment = max_fragment;
@@ -3835,14 +3835,14 @@ static int ProcessServerHello(int msgSz, const byte* input, int* sslBytes,
     }
 
     if (IsAtLeastTLSv1_3(session->sslServer->version)) {
-#ifndef WOLFSSL_TLS13
+#ifndef CI_TLS13
         SetError(UNSUPPORTED_TLS_VER_STR, error, session, FATAL_ERROR_STATE);
         session->verboseErr = 1;
         return -1;
 #endif
     }
     else {
-#ifdef WOLFSSL_NO_TLS12
+#ifdef CI_NO_TLS12
         SetError(UNSUPPORTED_TLS_VER_STR, error, session, FATAL_ERROR_STATE);
         session->verboseErr = 1;
         return -1;
@@ -3876,7 +3876,7 @@ static int ProcessServerHello(int msgSz, const byte* input, int* sslBytes,
                                                            actual sessionID */
     }
 
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
     /* Is TLS v1.3 hello_retry_request? */
     if (IsAtLeastTLSv1_3(session->sslServer->version) && session->srvKs.key_len == 0) {
         Trace(GOT_HELLO_RETRY_REQ_STR);
@@ -3896,7 +3896,7 @@ static int ProcessServerHello(int msgSz, const byte* input, int* sslBytes,
     }
 #endif
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     if (session->sslServer->error != WC_NO_ERR_TRACE(WC_PENDING_E) &&
         session->pendSeq == 0)
 #endif
@@ -3915,7 +3915,7 @@ static int ProcessServerHello(int msgSz, const byte* input, int* sslBytes,
         }
     }
     else {
-#ifdef WOLFSSL_SNIFFER_STATS
+#ifdef CI_SNIFFER_STATS
         INC_STAT(SnifferStats.sslStandardConns);
 #endif
     }
@@ -3925,13 +3925,13 @@ static int ProcessServerHello(int msgSz, const byte* input, int* sslBytes,
     PrintSecret("server random", session->sslServer->arrays->serverRandom, RAN_LEN);
 #endif
 
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
     /* Setup handshake keys */
     if (IsAtLeastTLSv1_3(session->sslServer->version) && session->srvKs.key_len > 0) {
         ret = SetupKeys(session->cliKs.key, &session->cliKs.key_len,
             session, error, &session->cliKs);
         if (ret != 0) {
-        #ifdef WOLFSSL_ASYNC_CRYPT
+        #ifdef CI_ASYNC_CRYPT
             if (ret == WC_NO_ERR_TRACE(WC_PENDING_E)) {
                 return ret;
             }
@@ -3941,7 +3941,7 @@ static int ProcessServerHello(int msgSz, const byte* input, int* sslBytes,
             return ret;
         }
 
-        if (session->flags.side == WOLFSSL_SERVER_END)
+        if (session->flags.side == CI_SERVER_END)
             session->flags.serverCipherOn = 1;
         else
             session->flags.clientCipherOn = 1;
@@ -3956,7 +3956,7 @@ static int ProcessServerHello(int msgSz, const byte* input, int* sslBytes,
 static int LoadNamedKey(SnifferSession* session, const byte* name, word16 nameSz)
 {
     int ret = 0;
-    WOLFSSL* ssl = session->sslServer;
+    CI* ssl = session->sslServer;
     NamedKey* namedKey;
 
     wc_LockMutex(&session->context->namedKeysMutex);
@@ -3964,21 +3964,21 @@ static int LoadNamedKey(SnifferSession* session, const byte* name, word16 nameSz
     while (namedKey != NULL) {
         if (nameSz == namedKey->nameSz &&
                     XSTRNCMP((char*)name, namedKey->name, nameSz) == 0) {
-        #ifdef WOLFSSL_STATIC_EPHEMERAL
+        #ifdef CI_STATIC_EPHEMERAL
             if (namedKey->isEphemeralKey) {
                 /* auto detect key type with WC_PK_TYPE_NONE */
-                ret = wolfSSL_set_ephemeral_key(ssl,
+                ret = cI_set_ephemeral_key(ssl,
                     WC_PK_TYPE_NONE, (const char*)namedKey->key,
-                    namedKey->keySz, WOLFSSL_FILETYPE_ASN1);
+                    namedKey->keySz, CI_FILETYPE_ASN1);
             }
             else
         #endif
             {
-                ret = wolfSSL_use_PrivateKey_buffer(ssl,
+                ret = cI_use_PrivateKey_buffer(ssl,
                     namedKey->key, namedKey->keySz,
-                    WOLFSSL_FILETYPE_ASN1);
+                    CI_FILETYPE_ASN1);
                 /* translate return code */
-                ret = (ret == WOLFSSL_SUCCESS) ? 0 : -1;
+                ret = (ret == CI_SUCCESS) ? 0 : -1;
             }
             if (ret == 0) {
                 session->sni = namedKey->name;
@@ -4002,7 +4002,7 @@ static int ProcessClientHello(const byte* input, int* sslBytes,
     int    toRead = VERSION_SZ + RAN_LEN + ENUM_LEN;
     const byte* inputHello = input;
     int inputHelloSz = *sslBytes;
-    WOLFSSL* ssl = session->sslServer;
+    CI* ssl = session->sslServer;
     int didHash = 0;
 
     session->flags.clientHello = 1;  /* don't process again */
@@ -4035,7 +4035,7 @@ static int ProcessClientHello(const byte* input, int* sslBytes,
             return -1;
         }
         Trace(CLIENT_RESUME_TRY_STR);
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
         XMEMCPY(session->sslClient->session->sessionID, input, ID_LEN);
         session->sslClient->session->sessionIDSz = ID_LEN;
 #endif
@@ -4146,7 +4146,7 @@ static int ProcessClientHello(const byte* input, int* sslBytes,
                 if (extLen < offset + sniLen)
                     return BUFFER_ERROR;
 
-                if (sniType == WOLFSSL_SNI_HOST_NAME) {
+                if (sniType == CI_SNI_HOST_NAME) {
                     ret = LoadNamedKey(session, input + offset, sniLen);
                     if (ret < 0) {
                         /* don't treat this as fatal error */
@@ -4160,7 +4160,7 @@ static int ProcessClientHello(const byte* input, int* sslBytes,
             break;
         }
     #endif
-    #ifdef WOLFSSL_TLS13
+    #ifdef CI_TLS13
         case EXT_KEY_SHARE:
         {
             word16 ksLen = (word16)((input[0] << 8) | input[1]);
@@ -4228,7 +4228,7 @@ static int ProcessClientHello(const byte* input, int* sslBytes,
                 inputHelloSz - bindersLen + HANDSHAKE_HEADER_SZ);
 
             /* call to decrypt session ticket */
-            if (DoClientTicket(ssl, identity, idLen) != WOLFSSL_TICKET_RET_OK) {
+            if (DoClientTicket(ssl, identity, idLen) != CI_TICKET_RET_OK) {
                 /* we aren't decrypting the resumption, since we know the master secret */
                 /* ignore errors */
             }
@@ -4241,7 +4241,7 @@ static int ProcessClientHello(const byte* input, int* sslBytes,
             break;
         }
         #endif /* HAVE_SESSION_TICKET */
-    #endif /* WOLFSSL_TLS13 */
+    #endif /* CI_TLS13 */
         case EXT_SUPPORTED_VERSIONS:
             break;
         case EXT_TICKET_ID:
@@ -4289,7 +4289,7 @@ static int ProcessClientHello(const byte* input, int* sslBytes,
 }
 
 
-#ifdef WOLFSSL_SNIFFER_WATCH
+#ifdef CI_SNIFFER_WATCH
 
 static int KeyWatchCall(SnifferSession* session, const byte* data, int dataSz,
     char* error)
@@ -4316,14 +4316,14 @@ static int KeyWatchCall(SnifferSession* session, const byte* data, int dataSz,
     ret = WatchCb((void*)session, digest, sizeof(digest),
             data, dataSz, WatchCbCtx, error);
     if (ret != 0) {
-#ifdef WOLFSSL_SNIFFER_STATS
+#ifdef CI_SNIFFER_STATS
         INC_STAT(SnifferStats.sslKeysUnmatched);
 #endif
         SetError(WATCH_FAIL_STR, error, session, FATAL_ERROR_STATE);
         ret = -1;
     }
     else {
-#ifdef WOLFSSL_SNIFFER_STATS
+#ifdef CI_SNIFFER_STATS
         INC_STAT(SnifferStats.sslKeyMatches);
 #endif
     }
@@ -4339,7 +4339,7 @@ static int ProcessCertificate(const byte* input, int* sslBytes,
 
     /* If the receiver is the server, this is the client certificate message,
      * and it should be ignored at this point. */
-    if (session->flags.side == WOLFSSL_SERVER_END)
+    if (session->flags.side == CI_SERVER_END)
         return 0;
 
     if (*sslBytes < CERT_HEADER_SZ) {
@@ -4347,7 +4347,7 @@ static int ProcessCertificate(const byte* input, int* sslBytes,
         return -1;
     }
 
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
     if (IsAtLeastTLSv1_3(session->sslServer->version)) {
         /* skip 1 byte (Request context len) */
         input += OPAQUE8_LEN;
@@ -4376,23 +4376,23 @@ static int ProcessCertificate(const byte* input, int* sslBytes,
     return KeyWatchCall(session, input, certSz, error);
 }
 
-#endif /* WOLFSSL_SNIFFER_WATCH */
+#endif /* CI_SNIFFER_WATCH */
 
 
 /* Process Finished */
 static int ProcessFinished(const byte* input, int size, int* sslBytes,
                            SnifferSession* session, char* error)
 {
-    WOLFSSL* ssl;
+    CI* ssl;
     word32 inOutIdx = 0;
     int    ret;
 
-    if (session->flags.side == WOLFSSL_SERVER_END)
+    if (session->flags.side == CI_SERVER_END)
         ssl = session->sslServer;
     else
         ssl = session->sslClient;
 
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
     if (IsAtLeastTLSv1_3(ssl->version)) {
         ret = DoTls13Finished(ssl, input, &inOutIdx, (word32)size,
             (word32)*sslBytes, SNIFF);
@@ -4416,11 +4416,11 @@ static int ProcessFinished(const byte* input, int size, int* sslBytes,
     if (ret == 0 && session->flags.cached == 0) {
         if (session->sslServer->options.haveSessionId) {
         #ifndef NO_SESSION_CACHE
-            WOLFSSL_SESSION* sess = wolfSSL_GetSession(session->sslServer, NULL, 0);
+            CI_SESSION* sess = cI_GetSession(session->sslServer, NULL, 0);
             if (sess == NULL) {
                 SetupSession(session->sslServer);
                 AddSession(session->sslServer); /* don't re add */
-            #ifdef WOLFSSL_SNIFFER_STATS
+            #ifdef CI_SNIFFER_STATS
                 INC_STAT(SnifferStats.sslResumptionInserts);
             #endif
             }
@@ -4429,14 +4429,14 @@ static int ProcessFinished(const byte* input, int size, int* sslBytes,
          }
     }
 
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
     /* Derive TLS v1.3 traffic keys */
     if (IsAtLeastTLSv1_3(ssl->version)) {
         if (!session->flags.gotFinished) {
             /* When either side gets "finished" derive master secret and keys */
             ret  = DeriveMasterSecret(session->sslServer);
             ret += DeriveMasterSecret(session->sslClient);
-        #ifdef WOLFSSL_EARLY_DATA
+        #ifdef CI_EARLY_DATA
             ret += DeriveTls13Keys(session->sslServer, traffic_key, ENCRYPT_AND_DECRYPT_SIDE, ssl->earlyData == no_early_data);
             ret += DeriveTls13Keys(session->sslClient, traffic_key, ENCRYPT_AND_DECRYPT_SIDE, ssl->earlyData == no_early_data);
         #else
@@ -4455,7 +4455,7 @@ static int ProcessFinished(const byte* input, int size, int* sslBytes,
         #endif
         }
 
-        if (session->flags.side == WOLFSSL_SERVER_END) {
+        if (session->flags.side == CI_SERVER_END) {
             /* finished from client to server */
             ret  = SetKeysSide(session->sslServer, DECRYPT_SIDE_ONLY);
             ret += SetKeysSide(session->sslClient, ENCRYPT_SIDE_ONLY);
@@ -4491,7 +4491,7 @@ static int ProcessFinished(const byte* input, int size, int* sslBytes,
     if (session->flags.secRenegEn == 0) {
         /* If receiving a finished message from one side, free the resources
          * from the other side's tracker. */
-        if (session->flags.side == WOLFSSL_SERVER_END)
+        if (session->flags.side == CI_SERVER_END)
             FreeHandshakeResources(session->sslClient);
         else
             FreeHandshakeResources(session->sslServer);
@@ -4508,7 +4508,7 @@ static int DoHandShake(const byte* input, int* sslBytes,
     byte type;
     int  size;
     int  ret = 0;
-    WOLFSSL* ssl;
+    CI* ssl;
     int startBytes;
 
     (void)rhSize;
@@ -4547,7 +4547,7 @@ static int DoHandShake(const byte* input, int* sslBytes,
         return ret;
     }
 
-    if (session->flags.side == WOLFSSL_SERVER_END)
+    if (session->flags.side == CI_SERVER_END)
         ssl = session->sslServer;
     else
         ssl = session->sslClient;
@@ -4576,9 +4576,9 @@ static int DoHandShake(const byte* input, int* sslBytes,
     }
 #endif
 
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
     if (type != client_hello && type != server_hello
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
         && session->sslServer->error != WC_NO_ERR_TRACE(WC_PENDING_E)
         && session->pendSeq == 0
     #endif
@@ -4625,18 +4625,18 @@ static int DoHandShake(const byte* input, int* sslBytes,
         case server_key_exchange:
             Trace(GOT_SERVER_KEY_EX_STR);
 
-#if defined(WOLFSSL_SNIFFER_KEYLOGFILE)
+#if defined(CI_SNIFFER_KEYLOGFILE)
             if (!session->context->useKeyLogFile)
-#endif /* WOLFSSL_SNIFFER_KEYLOGFILE */
+#endif /* CI_SNIFFER_KEYLOGFILE */
             {
                 /* can't know temp key passively */
                 SetError(BAD_CIPHER_SPEC_STR, error, session, FATAL_ERROR_STATE);
                 session->verboseErr = 1;
                 ret = -1;
 
-#if defined(WOLFSSL_SNIFFER_STATS)
+#if defined(CI_SNIFFER_STATS)
                 INC_STAT(SnifferStats.sslEphemeralMisses);
-#endif /* WOLFSSL_SNIFFER_STATS */
+#endif /* CI_SNIFFER_STATS */
             }
             break;
         case encrypted_extensions:
@@ -4645,12 +4645,12 @@ static int DoHandShake(const byte* input, int* sslBytes,
             break;
         case certificate:
             Trace(GOT_CERT_STR);
-            if (session->flags.side == WOLFSSL_SERVER_END) {
-#ifdef WOLFSSL_SNIFFER_STATS
+            if (session->flags.side == CI_SERVER_END) {
+#ifdef CI_SNIFFER_STATS
                 INC_STAT(SnifferStats.sslClientAuthConns);
 #endif
             }
-#ifdef WOLFSSL_SNIFFER_WATCH
+#ifdef CI_SNIFFER_WATCH
             ret = ProcessCertificate(input, sslBytes, session, error);
 #endif
             break;
@@ -4697,7 +4697,7 @@ static int DoHandShake(const byte* input, int* sslBytes,
 #endif
             if (ret == 0) {
                 ret = ProcessClientKeyExchange(input, sslBytes, session, error);
-            #ifdef WOLFSSL_ASYNC_CRYPT
+            #ifdef CI_ASYNC_CRYPT
                 if (ret == WC_NO_ERR_TRACE(WC_PENDING_E))
                     return ret;
             #endif
@@ -4736,7 +4736,7 @@ exit:
 
 /* For ciphers that use AEAD use the encrypt routine to
  * bypass the auth tag checking */
-static int DecryptDo(WOLFSSL* ssl, byte* plain, const byte* input,
+static int DecryptDo(CI* ssl, byte* plain, const byte* input,
                            word16 sz)
 {
     int ret = 0;
@@ -4748,66 +4748,66 @@ static int DecryptDo(WOLFSSL* ssl, byte* plain, const byte* input,
     switch (ssl->specs.bulk_cipher_algorithm)
     {
     #ifndef NO_RC4
-        case wolfssl_rc4:
+        case ci_rc4:
             wc_Arc4Process(ssl->decrypt.arc4, plain, input, sz);
             break;
     #endif
 
     #ifndef NO_DES3
-        case wolfssl_triple_des:
-        #ifdef WOLFSSL_ASYNC_CRYPT
+        case ci_triple_des:
+        #ifdef CI_ASYNC_CRYPT
             /* initialize event */
-            ret = wolfSSL_AsyncInit(ssl, &ssl->decrypt.des3->asyncDev,
+            ret = cI_AsyncInit(ssl, &ssl->decrypt.des3->asyncDev,
                 WC_ASYNC_FLAG_CALL_AGAIN);
             if (ret != 0)
                 break;
         #endif
 
             ret = wc_Des3_CbcDecrypt(ssl->decrypt.des3, plain, input, sz);
-        #ifdef WOLFSSL_ASYNC_CRYPT
+        #ifdef CI_ASYNC_CRYPT
             if (ret == WC_NO_ERR_TRACE(WC_PENDING_E)) {
-                ret = wolfSSL_AsyncPush(ssl, &ssl->decrypt.des3->asyncDev);
+                ret = cI_AsyncPush(ssl, &ssl->decrypt.des3->asyncDev);
             }
         #endif
             break;
     #endif
 
     #if !defined(NO_AES) && defined(HAVE_AES_CBC)
-        case wolfssl_aes:
-        #ifdef WOLFSSL_ASYNC_CRYPT
+        case ci_aes:
+        #ifdef CI_ASYNC_CRYPT
             /* initialize event */
-            ret = wolfSSL_AsyncInit(ssl, &ssl->decrypt.aes->asyncDev,
+            ret = cI_AsyncInit(ssl, &ssl->decrypt.aes->asyncDev,
                 WC_ASYNC_FLAG_CALL_AGAIN);
             if (ret != 0)
                 break;
         #endif
             ret = wc_AesCbcDecrypt(ssl->decrypt.aes, plain, input, sz);
-        #ifdef WOLFSSL_ASYNC_CRYPT
+        #ifdef CI_ASYNC_CRYPT
             if (ret == WC_NO_ERR_TRACE(WC_PENDING_E)) {
-                ret = wolfSSL_AsyncPush(ssl, &ssl->decrypt.aes->asyncDev);
+                ret = cI_AsyncPush(ssl, &ssl->decrypt.aes->asyncDev);
             }
         #endif
             break;
     #endif
 
     #if defined(HAVE_AESGCM) || defined(HAVE_AESCCM)
-        case wolfssl_aes_gcm:
-        case wolfssl_aes_ccm: /* GCM AEAD macros use same size as CCM */
+        case ci_aes_gcm:
+        case ci_aes_ccm: /* GCM AEAD macros use same size as CCM */
         {
             /* For ciphers that use AEAD use the encrypt routine to
              * bypass the auth tag checking */
             wc_AesAuthEncryptFunc aes_auth_fn;
 
-        #ifdef WOLFSSL_ASYNC_CRYPT
+        #ifdef CI_ASYNC_CRYPT
             /* initialize event */
-            ret = wolfSSL_AsyncInit(ssl, &ssl->decrypt.aes->asyncDev,
+            ret = cI_AsyncInit(ssl, &ssl->decrypt.aes->asyncDev,
                 WC_ASYNC_FLAG_CALL_AGAIN);
             if (ret != 0)
                 break;
         #endif
 
         #if defined(HAVE_AESGCM) && defined(HAVE_AESCCM)
-            aes_auth_fn = (ssl->specs.bulk_cipher_algorithm == wolfssl_aes_gcm)
+            aes_auth_fn = (ssl->specs.bulk_cipher_algorithm == ci_aes_gcm)
                             ? wc_AesGcmEncrypt : wc_AesCcmEncrypt;
         #elif defined(HAVE_AESGCM)
             aes_auth_fn = wc_AesGcmEncrypt;
@@ -4827,9 +4827,9 @@ static int DecryptDo(WOLFSSL* ssl, byte* plain, const byte* input,
                         ssl->decrypt.nonce, AESGCM_NONCE_SZ,
                         ssl->decrypt.additional, AEAD_AUTH_DATA_SZ,
                         NULL, 0)) < 0) {
-            #ifdef WOLFSSL_ASYNC_CRYPT
+            #ifdef CI_ASYNC_CRYPT
                 if (ret == WC_NO_ERR_TRACE(WC_PENDING_E)) {
-                    ret = wolfSSL_AsyncPush(ssl, &ssl->decrypt.aes->asyncDev);
+                    ret = cI_AsyncPush(ssl, &ssl->decrypt.aes->asyncDev);
                 }
             #endif
             }
@@ -4838,7 +4838,7 @@ static int DecryptDo(WOLFSSL* ssl, byte* plain, const byte* input,
     #endif /* HAVE_AESGCM || HAVE_AESCCM */
 
     #ifdef HAVE_ARIA
-        case wolfssl_aria_gcm:
+        case ci_aria_gcm:
             ret = wc_AriaDecrypt(ssl->decrypt.aria,
                         plain,
                         (byte *)input + AESGCM_EXP_IV_SZ,
@@ -4850,20 +4850,20 @@ static int DecryptDo(WOLFSSL* ssl, byte* plain, const byte* input,
     #endif
 
     #ifdef HAVE_CAMELLIA
-        case wolfssl_camellia:
+        case ci_camellia:
             ret = wc_CamelliaCbcDecrypt(ssl->decrypt.cam, plain, input, sz);
             break;
     #endif
 
     #if defined(HAVE_CHACHA) && defined(HAVE_POLY1305) && \
         !defined(NO_CHAPOL_AEAD)
-        case wolfssl_chacha:
+        case ci_chacha:
             ret = ChachaAEADDecrypt(ssl, plain, input, sz);
             break;
     #endif
 
     #ifdef HAVE_NULL_CIPHER
-        case wolfssl_cipher_null:
+        case ci_cipher_null:
             if (input != plain) {
                 XMEMMOVE(plain, input, sz);
             }
@@ -4871,21 +4871,21 @@ static int DecryptDo(WOLFSSL* ssl, byte* plain, const byte* input,
     #endif
 
         default:
-            WOLFSSL_MSG("wolfSSL Decrypt programming error");
+            CI_MSG("cI Decrypt programming error");
             ret = DECRYPT_ERROR;
     }
 
     return ret;
 }
 
-static int DecryptTls(WOLFSSL* ssl, byte* plain, const byte* input,
+static int DecryptTls(CI* ssl, byte* plain, const byte* input,
                            word16 sz)
 {
     int ret = 0;
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     if (ssl->decrypt.state != CIPHER_STATE_BEGIN) {
-        ret = wolfSSL_AsyncPop(ssl, &ssl->decrypt.state);
+        ret = cI_AsyncPop(ssl, &ssl->decrypt.state);
         if (ret != WC_NO_ERR_TRACE(WC_NO_PENDING_E)) {
             /* check for still pending */
             if (ret == WC_NO_ERR_TRACE(WC_PENDING_E))
@@ -4908,15 +4908,15 @@ static int DecryptTls(WOLFSSL* ssl, byte* plain, const byte* input,
         case CIPHER_STATE_BEGIN:
         {
             if (ssl->decrypt.setup == 0) {
-                WOLFSSL_MSG("Decrypt ciphers not setup");
+                CI_MSG("Decrypt ciphers not setup");
                 return DECRYPT_ERROR;
             }
 
         #if defined(HAVE_AESGCM) || defined(HAVE_AESCCM)
             /* make sure AES GCM/CCM memory is allocated */
             /* free for these happens in FreeCiphers */
-            if (ssl->specs.bulk_cipher_algorithm == wolfssl_aes_ccm ||
-                ssl->specs.bulk_cipher_algorithm == wolfssl_aes_gcm) {
+            if (ssl->specs.bulk_cipher_algorithm == ci_aes_ccm ||
+                ssl->specs.bulk_cipher_algorithm == ci_aes_gcm) {
                 /* make sure auth iv and auth are allocated */
                 if (ssl->decrypt.additional == NULL)
                     ssl->decrypt.additional = (byte*)XMALLOC(AEAD_AUTH_DATA_SZ,
@@ -4942,7 +4942,7 @@ static int DecryptTls(WOLFSSL* ssl, byte* plain, const byte* input,
             /* Advance state */
             ssl->decrypt.state = CIPHER_STATE_END;
 
-        #ifdef WOLFSSL_ASYNC_CRYPT
+        #ifdef CI_ASYNC_CRYPT
             /* If pending, return now */
             if (ret == WC_NO_ERR_TRACE(WC_PENDING_E)) {
                 return ret;
@@ -4954,8 +4954,8 @@ static int DecryptTls(WOLFSSL* ssl, byte* plain, const byte* input,
         {
         #if defined(HAVE_AESGCM) || defined(HAVE_AESCCM)
             /* make sure AES GCM/CCM nonce is cleared */
-            if (ssl->specs.bulk_cipher_algorithm == wolfssl_aes_ccm ||
-                ssl->specs.bulk_cipher_algorithm == wolfssl_aes_gcm) {
+            if (ssl->specs.bulk_cipher_algorithm == ci_aes_ccm ||
+                ssl->specs.bulk_cipher_algorithm == ci_aes_gcm) {
                 if (ssl->decrypt.nonce)
                     ForceZero(ssl->decrypt.nonce, AESGCM_NONCE_SZ);
 
@@ -4978,13 +4978,13 @@ static int DecryptTls(WOLFSSL* ssl, byte* plain, const byte* input,
 
 
 /* Decrypt input message into output, adjust output steam if needed */
-static const byte* DecryptMessage(WOLFSSL* ssl, const byte* input, word32 sz,
+static const byte* DecryptMessage(CI* ssl, const byte* input, word32 sz,
                 byte* output, int* error, int* advance, RecordLayerHeader* rh)
 {
     int ivExtra = 0;
     int ret;
 
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
     if (IsAtLeastTLSv1_3(ssl->version)) {
         ret = DecryptTls13(ssl, output, input, sz, (byte*)rh, RECORD_HEADER_SZ);
     }
@@ -4994,15 +4994,15 @@ static const byte* DecryptMessage(WOLFSSL* ssl, const byte* input, word32 sz,
         XMEMCPY(&ssl->curRL, rh, RECORD_HEADER_SZ);
         ret = DecryptTls(ssl, output, input, sz);
     }
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     /* for async the symmetric operations are blocking */
     if (ret == WC_NO_ERR_TRACE(WC_PENDING_E)) {
         do {
-            ret = wolfSSL_AsyncPoll(ssl, WOLF_POLL_FLAG_CHECK_HW);
+            ret = cI_AsyncPoll(ssl, WOLF_POLL_FLAG_CHECK_HW);
         } while (ret == 0);
         if (ret >= 0) {
             /* remove from event queue list */
-            ret = wolfSSL_AsyncPop(ssl, NULL);
+            ret = cI_AsyncPop(ssl, NULL);
         }
     }
 #endif
@@ -5035,7 +5035,7 @@ static const byte* DecryptMessage(WOLFSSL* ssl, const byte* input, word32 sz,
         ssl->keys.padSz += pad;
     }
 
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
     if (IsAtLeastTLSv1_3(ssl->version)) {
         word16 i = (word16)(sz - ssl->keys.padSz);
         /* Remove padding from end of plain text. */
@@ -5116,7 +5116,7 @@ static void RemoveStaleSessions(void)
         session = SessionTable[i];
         while (session) {
             SnifferSession* next = session->next;
-            if (wc_Time(NULL) >= session->lastUsed + WOLFSSL_SNIFFER_TIMEOUT) {
+            if (wc_Time(NULL) >= session->lastUsed + CI_SNIFFER_TIMEOUT) {
                 TraceStaleSession();
                 RemoveSession(session, NULL, NULL, i);
             }
@@ -5180,15 +5180,15 @@ static SnifferSession* CreateSession(IpInfo* ipInfo, TcpInfo* tcpInfo,
         return NULL;
     }
 
-    session->sslServer = wolfSSL_new(session->context->ctx);
+    session->sslServer = cI_new(session->context->ctx);
     if (session->sslServer == NULL) {
         SetError(BAD_NEW_SSL_STR, error, session, FATAL_ERROR_STATE);
         XFREE(session, NULL, DYNAMIC_TYPE_SNIFFER_SESSION);
         return NULL;
     }
-    session->sslClient = wolfSSL_new(session->context->ctx);
+    session->sslClient = cI_new(session->context->ctx);
     if (session->sslClient == NULL) {
-        wolfSSL_free(session->sslServer);
+        cI_free(session->sslServer);
         session->sslServer = 0;
 
         SetError(BAD_NEW_SSL_STR, error, session, FATAL_ERROR_STATE);
@@ -5196,13 +5196,13 @@ static SnifferSession* CreateSession(IpInfo* ipInfo, TcpInfo* tcpInfo,
         return NULL;
     }
     /* put server back into server mode */
-    session->sslServer->options.side = WOLFSSL_SERVER_END;
+    session->sslServer->options.side = CI_SERVER_END;
 
-#if defined(WOLFSSL_SNIFFER_KEYLOGFILE)
+#if defined(CI_SNIFFER_KEYLOGFILE)
     if (session->context->useKeyLogFile) {
         setSnifferSecretCb(session);
     }
-#endif /* WOLFSSL_SNIFFER_KEYLOGFILE */
+#endif /* CI_SNIFFER_KEYLOGFILE */
 
 
     row = SessionHash(ipInfo, tcpInfo);
@@ -5225,7 +5225,7 @@ static SnifferSession* CreateSession(IpInfo* ipInfo, TcpInfo* tcpInfo,
     /* CreateSession is called in response to a SYN packet, we know this
      * is headed to the server. Also we know the server is one we care
      * about as we've passed the GetSnifferServer() successfully. */
-    session->flags.side = WOLFSSL_SERVER_END;
+    session->flags.side = CI_SERVER_END;
 
     return session;
 }
@@ -5363,7 +5363,7 @@ static int CheckHeaders(IpInfo* ipInfo, TcpInfo* tcpInfo, const byte* packet,
     if (CheckIpHdr(iphdr, ipInfo, length, error, trace) != 0)
         return -1;
 
-#ifndef WOLFSSL_SNIFFER_WATCH
+#ifndef CI_SNIFFER_WATCH
     if (checkReg &&
            !IsServerRegistered(iphdr->src) && !IsServerRegistered(iphdr->dst)) {
         SetError(SERVER_NOT_REG_STR, error, NULL, 0);
@@ -5380,7 +5380,7 @@ static int CheckHeaders(IpInfo* ipInfo, TcpInfo* tcpInfo, const byte* packet,
     if (CheckTcpHdr(tcphdr, tcpInfo, error, trace) != 0)
         return -1;
 
-#ifndef WOLFSSL_SNIFFER_WATCH
+#ifndef CI_SNIFFER_WATCH
     if (checkReg &&
          !IsPortRegistered(tcpInfo->srcPort) &&
             !IsPortRegistered(tcpInfo->dstPort)) {
@@ -5413,7 +5413,7 @@ static int CheckSession(IpInfo* ipInfo, TcpInfo* tcpInfo, int sslBytes,
 {
     /* create a new SnifferSession on client SYN */
     if (tcpInfo->syn && !tcpInfo->ack) {
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
         /* if session already exists and is pending do not create another */
         *session = GetSnifferSession(ipInfo, tcpInfo);
         if (*session != NULL) {
@@ -5424,7 +5424,7 @@ static int CheckSession(IpInfo* ipInfo, TcpInfo* tcpInfo, int sslBytes,
     #endif
 
         TraceClientSyn(tcpInfo->sequence);
-#ifdef WOLFSSL_SNIFFER_STATS
+#ifdef CI_SNIFFER_STATS
         INC_STAT(SnifferStats.sslEncryptedConns);
 #endif
         *session = CreateSession(ipInfo, tcpInfo, error);
@@ -5450,7 +5450,7 @@ static int CheckSession(IpInfo* ipInfo, TcpInfo* tcpInfo, int sslBytes,
             if (sslBytes == 0 && tcpInfo->ack)
                 return 1;
 
-#ifdef WOLFSSL_SNIFFER_STATS
+#ifdef CI_SNIFFER_STATS
             LOCK_STAT();
             NOLOCK_INC_STAT(SnifferStats.sslDecryptedPackets);
             NOLOCK_ADD_TO_STAT(SnifferStats.sslDecryptedBytes, sslBytes);
@@ -5503,12 +5503,12 @@ static int AddToReassembly(byte from, word32 seq, const byte* sslFrame,
                            int sslBytes, SnifferSession* session, char* error)
 {
     PacketBuffer*  add;
-    PacketBuffer** front = (from == WOLFSSL_SERVER_END) ?
+    PacketBuffer** front = (from == CI_SERVER_END) ?
                        &session->cliReassemblyList: &session->srvReassemblyList;
     PacketBuffer*  curr = *front;
     PacketBuffer*  prev = curr;
 
-    word32* reassemblyMemory = (from == WOLFSSL_SERVER_END) ?
+    word32* reassemblyMemory = (from == CI_SERVER_END) ?
                   &session->cliReassemblyMemory : &session->srvReassemblyMemory;
     word32  startSeq = seq;
     int     added;
@@ -5602,7 +5602,7 @@ static int AddToReassembly(byte from, word32 seq, const byte* sslFrame,
 /* returns 1 for success (end) */
 static int AddFinCapture(SnifferSession* session, word32 sequence)
 {
-    if (session->flags.side == WOLFSSL_SERVER_END) {
+    if (session->flags.side == CI_SERVER_END) {
         if (session->finCapture.cliCounted == 0)
             session->finCapture.cliFinSeq = sequence;
     }
@@ -5616,7 +5616,7 @@ static int AddFinCapture(SnifferSession* session, word32 sequence)
 static int FindPrevAck(SnifferSession* session, word32 realAck)
 {
     int i;
-    word32* acks = (session->flags.side == WOLFSSL_SERVER_END) ?
+    word32* acks = (session->flags.side == CI_SERVER_END) ?
         session->cliAcks : session->srvAcks;
     /* if previous ack found return 1, otherwise 0 */
     for (i=0; i<WC_SNIFFER_HS_ACK_HIST_MAX; i++) {
@@ -5630,7 +5630,7 @@ static int FindPrevAck(SnifferSession* session, word32 realAck)
 static void AddAck(SnifferSession* session, word32 realAck)
 {
     int i;
-    word32* acks = (session->flags.side == WOLFSSL_SERVER_END) ?
+    word32* acks = (session->flags.side == CI_SERVER_END) ?
         session->cliAcks : session->srvAcks;
     /* find first empty ack slot */
     for (i=0; i<WC_SNIFFER_HS_ACK_HIST_MAX; i++) {
@@ -5660,14 +5660,14 @@ static int AdjustSequence(TcpInfo* tcpInfo, SnifferSession* session,
                           int* sslBytes, const byte** sslFrame, char* error)
 {
     int ret = 0;
-    word32  seqStart = (session->flags.side == WOLFSSL_SERVER_END) ?
+    word32  seqStart = (session->flags.side == CI_SERVER_END) ?
                                      session->cliSeqStart :session->srvSeqStart;
     word32  real     = tcpInfo->sequence - seqStart;
-    word32* expected = (session->flags.side == WOLFSSL_SERVER_END) ?
+    word32* expected = (session->flags.side == CI_SERVER_END) ?
                                   &session->cliExpected : &session->srvExpected;
-    PacketBuffer* reassemblyList = (session->flags.side == WOLFSSL_SERVER_END) ?
+    PacketBuffer* reassemblyList = (session->flags.side == CI_SERVER_END) ?
                         session->cliReassemblyList : session->srvReassemblyList;
-    byte  skipPartial = (session->flags.side == WOLFSSL_SERVER_END) ?
+    byte  skipPartial = (session->flags.side == CI_SERVER_END) ?
                                 session->flags.srvSkipPartial :
                                 session->flags.cliSkipPartial;
 
@@ -5680,7 +5680,7 @@ static int AdjustSequence(TcpInfo* tcpInfo, SnifferSession* session,
     if (real < *expected) {
 
         if (real + *sslBytes > *expected) {
-        #ifdef WOLFSSL_ASYNC_CRYPT
+        #ifdef CI_ASYNC_CRYPT
             if (session->sslServer->error != WC_NO_ERR_TRACE(WC_PENDING_E) &&
                 session->pendSeq != tcpInfo->sequence)
         #endif
@@ -5736,7 +5736,7 @@ static int AdjustSequence(TcpInfo* tcpInfo, SnifferSession* session,
                 /* If packet has data attempt to process packet, if hasn't
                  * already been ack'd during handshake */
                 if (
-                #ifdef WOLFSSL_ASYNC_CRYPT
+                #ifdef CI_ASYNC_CRYPT
                     session->sslServer->error != WC_NO_ERR_TRACE(WC_PENDING_E) &&
                     session->pendSeq != tcpInfo->sequence &&
                 #endif
@@ -5826,22 +5826,22 @@ static int FindNextRecordInAssembly(SnifferSession* session,
                                     const byte** sslFrame, int* sslBytes,
                                     const byte** end, char* error)
 {
-    PacketBuffer**     front = (session->flags.side == WOLFSSL_SERVER_END) ?
+    PacketBuffer**     front = (session->flags.side == CI_SERVER_END) ?
                                     &session->cliReassemblyList :
                                     &session->srvReassemblyList;
     PacketBuffer*       curr = *front;
     PacketBuffer*       prev = NULL;
-    byte*        skipPartial = (session->flags.side == WOLFSSL_SERVER_END) ?
+    byte*        skipPartial = (session->flags.side == CI_SERVER_END) ?
                                     &session->flags.srvSkipPartial :
                                     &session->flags.cliSkipPartial;
-    int* reassemblyMemory = (session->flags.side == WOLFSSL_SERVER_END) ?
+    int* reassemblyMemory = (session->flags.side == CI_SERVER_END) ?
                                     (int*)&session->cliReassemblyMemory :
                                     (int*)&session->srvReassemblyMemory;
-    WOLFSSL*             ssl = (session->flags.side == WOLFSSL_SERVER_END) ?
+    CI*             ssl = (session->flags.side == CI_SERVER_END) ?
                                     session->sslServer :
                                     session->sslClient;
     ProtocolVersion       pv = ssl->version;
-    word32*         expected = (session->flags.side == WOLFSSL_SERVER_END) ?
+    word32*         expected = (session->flags.side == CI_SERVER_END) ?
                                     &session->cliExpected :
                                     &session->srvExpected;
 
@@ -5879,13 +5879,13 @@ static int FindNextRecordInAssembly(SnifferSession* session,
         else if (ssl->specs.cipher_type == block) {
             int ivPos = (int)(curr->end - curr->begin -
                                                      ssl->specs.block_size + 1);
-            if (ssl->specs.bulk_cipher_algorithm == wolfssl_aes) {
+            if (ssl->specs.bulk_cipher_algorithm == ci_aes) {
 #ifndef NO_AES
                 if (ivPos >= 0)
                     wc_AesSetIV(ssl->decrypt.aes, curr->data + ivPos);
 #endif
             }
-            else if (ssl->specs.bulk_cipher_algorithm == wolfssl_triple_des) {
+            else if (ssl->specs.bulk_cipher_algorithm == ci_triple_des) {
 #ifndef NO_DES3
                 if (ivPos >= 0)
                     wc_Des3_SetIV(ssl->decrypt.des3, curr->data + ivPos);
@@ -5894,7 +5894,7 @@ static int FindNextRecordInAssembly(SnifferSession* session,
         }
 
         Trace(DROPPING_LOST_FRAG_STR);
-#ifdef WOLFSSL_SNIFFER_STATS
+#ifdef CI_SNIFFER_STATS
         INC_STAT(SnifferStats.sslDecodeFails);
 #endif
         prev = curr;
@@ -5911,14 +5911,14 @@ static int FindNextRecordInAssembly(SnifferSession* session,
 
 static int FixSequence(TcpInfo* tcpInfo, SnifferSession* session)
 {
-    word32*   expected = (session->flags.side == WOLFSSL_SERVER_END) ?
+    word32*   expected = (session->flags.side == CI_SERVER_END) ?
                                 &session->srvExpected : &session->cliExpected;
-    word32    seqStart = (session->flags.side == WOLFSSL_SERVER_END) ?
+    word32    seqStart = (session->flags.side == CI_SERVER_END) ?
                                 session->srvSeqStart : session->cliSeqStart;
-    PacketBuffer* list = (session->flags.side == WOLFSSL_SERVER_END) ?
+    PacketBuffer* list = (session->flags.side == CI_SERVER_END) ?
                                 session->srvReassemblyList :
                                 session->cliReassemblyList;
-    byte*  skipPartial = (session->flags.side != WOLFSSL_SERVER_END) ?
+    byte*  skipPartial = (session->flags.side != CI_SERVER_END) ?
                                 &session->flags.srvSkipPartial :
                                 &session->flags.cliSkipPartial;
 
@@ -5938,10 +5938,10 @@ static int FixSequence(TcpInfo* tcpInfo, SnifferSession* session)
 static int CheckAck(TcpInfo* tcpInfo, SnifferSession* session)
 {
     if (tcpInfo->ack) {
-        word32  seqStart = (session->flags.side == WOLFSSL_SERVER_END) ?
+        word32  seqStart = (session->flags.side == CI_SERVER_END) ?
                                      session->srvSeqStart :session->cliSeqStart;
         word32  real     = tcpInfo->ackNumber - seqStart;
-        word32  expected = (session->flags.side == WOLFSSL_SERVER_END) ?
+        word32  expected = (session->flags.side == CI_SERVER_END) ?
                                   session->srvExpected : session->cliExpected;
 
         /* handle rollover of sequence */
@@ -5964,11 +5964,11 @@ static int CheckSequence(IpInfo* ipInfo, TcpInfo* tcpInfo,
                          const byte** sslFrame, char* error)
 {
     int actualLen;
-    byte* ackFault = (session->flags.side == WOLFSSL_SERVER_END) ?
+    byte* ackFault = (session->flags.side == CI_SERVER_END) ?
                         &session->flags.cliAckFault :
                         &session->flags.srvAckFault;
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     if (session->sslServer->error == 0 && session->pendSeq != 0 &&
         session->pendSeq == tcpInfo->sequence) {
         return 0; /* ready to process, but skip sequence checking below (already done) */
@@ -5996,7 +5996,7 @@ static int CheckSequence(IpInfo* ipInfo, TcpInfo* tcpInfo,
     TraceSequence(tcpInfo->sequence, *sslBytes);
     if (CheckAck(tcpInfo, session) < 0) {
         if (!RecoveryEnabled) {
-        #ifndef WOLFSSL_SNIFFER_NO_RECOVERY
+        #ifndef CI_SNIFFER_NO_RECOVERY
             UpdateMissedDataSessions();
         #endif
             SetError(ACK_MISSED_STR, error, session, FATAL_ERROR_STATE);
@@ -6006,7 +6006,7 @@ static int CheckSequence(IpInfo* ipInfo, TcpInfo* tcpInfo,
             SetError(ACK_MISSED_STR, error, session, 0);
             if (*ackFault == 0) {
                 *ackFault = 1;
-            #ifndef WOLFSSL_SNIFFER_NO_RECOVERY
+            #ifndef CI_SNIFFER_NO_RECOVERY
                 UpdateMissedDataSessions();
             #endif
             }
@@ -6032,13 +6032,13 @@ static int CheckPreRecord(IpInfo* ipInfo, TcpInfo* tcpInfo,
 {
     word32 length;
     SnifferSession* session = *pSession;
-    WOLFSSL* ssl = (session->flags.side == WOLFSSL_SERVER_END) ?
+    CI* ssl = (session->flags.side == CI_SERVER_END) ?
                                   session->sslServer : session->sslClient;
-    byte skipPartial = (session->flags.side == WOLFSSL_SERVER_END) ?
+    byte skipPartial = (session->flags.side == CI_SERVER_END) ?
                         session->flags.srvSkipPartial :
                         session->flags.cliSkipPartial;
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     /* if this is a pending async packet do not "grow" on partial (we already did) */
     if (session->pendSeq == tcpInfo->sequence) {
         if (session->sslServer->error == WC_NO_ERR_TRACE(WC_PENDING_E)) {
@@ -6107,7 +6107,7 @@ static int CheckPreRecord(IpInfo* ipInfo, TcpInfo* tcpInfo,
             *end = *sslFrame + *sslBytes;
         }
         else {
-    #ifdef WOLFSSL_SNIFFER_CHAIN_INPUT
+    #ifdef CI_SNIFFER_CHAIN_INPUT
             struct iovec* chain = (struct iovec*)vChain;
             word32 i, offset, headerSz, qty, remainder;
 
@@ -6183,23 +6183,23 @@ static int HaveMoreInput(SnifferSession* session, const byte** sslFrame,
 {
     /* sequence and reassembly based on from, not to */
     int            moreInput = 0;
-    PacketBuffer** front = (session->flags.side == WOLFSSL_SERVER_END) ?
+    PacketBuffer** front = (session->flags.side == CI_SERVER_END) ?
                       &session->cliReassemblyList : &session->srvReassemblyList;
-    word32*        expected = (session->flags.side == WOLFSSL_SERVER_END) ?
+    word32*        expected = (session->flags.side == CI_SERVER_END) ?
                                   &session->cliExpected : &session->srvExpected;
     /* buffer is on receiving end */
-    word32*          length = (session->flags.side == WOLFSSL_SERVER_END) ?
+    word32*          length = (session->flags.side == CI_SERVER_END) ?
                                &session->sslServer->buffers.inputBuffer.length :
                                &session->sslClient->buffers.inputBuffer.length;
-    byte**         myBuffer = (session->flags.side == WOLFSSL_SERVER_END) ?
+    byte**         myBuffer = (session->flags.side == CI_SERVER_END) ?
                                &session->sslServer->buffers.inputBuffer.buffer :
                                &session->sslClient->buffers.inputBuffer.buffer;
-    word32*      bufferSize = (session->flags.side == WOLFSSL_SERVER_END) ?
+    word32*      bufferSize = (session->flags.side == CI_SERVER_END) ?
                            &session->sslServer->buffers.inputBuffer.bufferSize :
                            &session->sslClient->buffers.inputBuffer.bufferSize;
-    WOLFSSL*           ssl  = (session->flags.side == WOLFSSL_SERVER_END) ?
+    CI*           ssl  = (session->flags.side == CI_SERVER_END) ?
                             session->sslServer : session->sslClient;
-    word32*     reassemblyMemory = (session->flags.side == WOLFSSL_SERVER_END) ?
+    word32*     reassemblyMemory = (session->flags.side == CI_SERVER_END) ?
                   &session->cliReassemblyMemory : &session->srvReassemblyMemory;
 
     while (*front && ((*front)->begin == *expected) ) {
@@ -6259,7 +6259,7 @@ static int ProcessMessage(const byte* sslFrame, SnifferSession* session,
     int               decoded = 0;      /* bytes stored for user in data */
     int               notEnough;        /* notEnough bytes yet flag */
     int               decrypted = 0;    /* was current msg decrypted */
-    WOLFSSL*          ssl = (session->flags.side == WOLFSSL_SERVER_END) ?
+    CI*          ssl = (session->flags.side == CI_SERVER_END) ?
                             session->sslServer : session->sslClient;
 doMessage:
 
@@ -6315,9 +6315,9 @@ doMessage:
     }
 
     /* decrypt if needed */
-    if ((session->flags.side == WOLFSSL_SERVER_END &&
+    if ((session->flags.side == CI_SERVER_END &&
                                                session->flags.serverCipherOn)
-     || (session->flags.side == WOLFSSL_CLIENT_END &&
+     || (session->flags.side == CI_CLIENT_END &&
                                                session->flags.clientCipherOn)) {
         int ivAdvance = 0;  /* TLSv1.1 advance amount */
 
@@ -6341,7 +6341,7 @@ doMessage:
                                                        should recordEnd */
         decrypted = 1;
 
-#ifdef WOLFSSL_SNIFFER_STATS
+#ifdef CI_SNIFFER_STATS
         if (errCode != 0) {
             INC_STAT(SnifferStats.sslKeyFails);
         }
@@ -6372,7 +6372,7 @@ doPart:
 
                 Trace(GOT_HANDSHAKE_STR);
                 ret = DoHandShake(sslFrame, &sslBytes, session, error, rhSize);
-            #ifdef WOLFSSL_ASYNC_CRYPT
+            #ifdef CI_ASYNC_CRYPT
                 if (ret == WC_NO_ERR_TRACE(WC_PENDING_E))
                     return ret;
             #endif
@@ -6391,8 +6391,8 @@ doPart:
             }
             break;
         case change_cipher_spec:
-            if (session->flags.side == WOLFSSL_SERVER_END) {
-            #ifdef WOLFSSL_TLS13
+            if (session->flags.side == CI_SERVER_END) {
+            #ifdef CI_TLS13
                 if (IsAtLeastTLSv1_3(session->sslServer->version) && session->srvKs.key_len == 0) {
                     session->flags.serverCipherOn = 0;
                 }
@@ -6441,7 +6441,7 @@ doPart:
                                     ssl->buffers.clearOutputBuffer.buffer, ret);
                         }
                         else {
-#ifdef WOLFSSL_SNIFFER_STORE_DATA_CB
+#ifdef CI_SNIFFER_STORE_DATA_CB
                             if (StoreDataCb) {
                                 const byte* buf;
                                 word32 offset = 0;
@@ -6490,16 +6490,16 @@ doPart:
             break;
         case alert:
             Trace(GOT_ALERT_STR);
-#ifdef WOLFSSL_SNIFFER_STATS
+#ifdef CI_SNIFFER_STATS
             INC_STAT(SnifferStats.sslAlerts);
 #endif
             sslFrame += rhSize;
             sslBytes -= rhSize;
             break;
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
         case ack:
             /* TODO */
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
         case no_type:
         default:
             SetError(GOT_UNKNOWN_RECORD_STR, error, session, FATAL_ERROR_STATE);
@@ -6597,7 +6597,7 @@ int ssl_DecodePacket_GetStream(SnifferStreamInfo* info, const byte* packet,
 
     if (CheckHeaders(&ipInfo, &tcpInfo, packet, length, &sslFrame, &sslBytes,
             error, 0, 0) != 0) {
-        return WOLFSSL_SNIFFER_ERROR;
+        return CI_SNIFFER_ERROR;
     }
 
     info->src     = ipInfo.src;
@@ -6610,7 +6610,7 @@ int ssl_DecodePacket_GetStream(SnifferStreamInfo* info, const byte* packet,
 
 /* Passes in an IP/TCP packet for decoding (ethernet/localhost frame) removed */
 /* returns Number of bytes on success, 0 for no data yet, and
- * WOLFSSL_SNIFFER_ERROR on error and WOLFSSL_SNIFFER_FATAL_ERROR on fatal state
+ * CI_SNIFFER_ERROR on error and CI_SNIFFER_FATAL_ERROR on fatal state
  * error
  */
 static int ssl_DecodePacketInternal(const byte* packet, int length, int isChain,
@@ -6628,7 +6628,7 @@ static int ssl_DecodePacketInternal(const byte* packet, int length, int isChain,
     word32 chainSz = 0;
 
     if (isChain) {
-#ifdef WOLFSSL_SNIFFER_CHAIN_INPUT
+#ifdef CI_SNIFFER_CHAIN_INPUT
         struct iovec* chain;
         word32 i;
 
@@ -6642,26 +6642,26 @@ static int ssl_DecodePacketInternal(const byte* packet, int length, int isChain,
         packet = (const byte*)chain[0].iov_base;
 #else
         SetError(BAD_INPUT_STR, error, session, FATAL_ERROR_STATE);
-        return WOLFSSL_SNIFFER_ERROR;
+        return CI_SNIFFER_ERROR;
 #endif
     }
 
     if (CheckHeaders(&ipInfo, &tcpInfo, packet, length, &sslFrame, &sslBytes,
                      error, 1, 1) != 0) {
-        return WOLFSSL_SNIFFER_ERROR;
+        return CI_SNIFFER_ERROR;
     }
 
     end = sslFrame + sslBytes;
 
     ret = CheckSession(&ipInfo, &tcpInfo, sslBytes, &session, error);
     if (RemoveFatalSession(&ipInfo, &tcpInfo, session, error))
-        return WOLFSSL_SNIFFER_FATAL_ERROR;
-#ifdef WOLFSSL_ASYNC_CRYPT
+        return CI_SNIFFER_FATAL_ERROR;
+#ifdef CI_ASYNC_CRYPT
     else if (ret == WC_NO_ERR_TRACE(WC_PENDING_E)) return WC_PENDING_E;
 #endif
-    else if (ret == -1) return WOLFSSL_SNIFFER_ERROR;
+    else if (ret == -1) return CI_SNIFFER_ERROR;
     else if (ret ==  1) {
-#ifdef WOLFSSL_SNIFFER_STATS
+#ifdef CI_SNIFFER_STATS
         if (sslBytes > 0) {
             LOCK_STAT();
             NOLOCK_INC_STAT(SnifferStats.sslEncryptedPackets);
@@ -6675,16 +6675,16 @@ static int ssl_DecodePacketInternal(const byte* packet, int length, int isChain,
          return 0; /* done for now */
     }
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     session->userCtx = ctx;
 #endif
 
     ret = CheckSequence(&ipInfo, &tcpInfo, session, &sslBytes, &sslFrame,error);
     if (RemoveFatalSession(&ipInfo, &tcpInfo, session, error))
-        return WOLFSSL_SNIFFER_FATAL_ERROR;
-    else if (ret == -1) return WOLFSSL_SNIFFER_ERROR;
+        return CI_SNIFFER_FATAL_ERROR;
+    else if (ret == -1) return CI_SNIFFER_ERROR;
     else if (ret ==  1) {
-#ifdef WOLFSSL_SNIFFER_STATS
+#ifdef CI_SNIFFER_STATS
         INC_STAT(SnifferStats.sslDecryptedPackets);
 #endif
         return 0; /* done for now */
@@ -6697,16 +6697,16 @@ static int ssl_DecodePacketInternal(const byte* packet, int length, int isChain,
     ret = CheckPreRecord(&ipInfo, &tcpInfo, &sslFrame, &session, &sslBytes,
                          &end, vChain, chainSz, error);
     if (RemoveFatalSession(&ipInfo, &tcpInfo, session, error))
-        return WOLFSSL_SNIFFER_FATAL_ERROR;
-    else if (ret == -1) return WOLFSSL_SNIFFER_ERROR;
+        return CI_SNIFFER_FATAL_ERROR;
+    else if (ret == -1) return CI_SNIFFER_ERROR;
     else if (ret ==  1) {
-#ifdef WOLFSSL_SNIFFER_STATS
+#ifdef CI_SNIFFER_STATS
         INC_STAT(SnifferStats.sslDecryptedPackets);
 #endif
         return 0; /* done for now */
     }
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     /* make sure this server was polled */
     if (asyncOkay &&
         session->sslServer->error == WC_NO_ERR_TRACE(WC_PENDING_E) &&
@@ -6715,8 +6715,8 @@ static int ssl_DecodePacketInternal(const byte* packet, int length, int isChain,
     }
 #endif
 
-#ifdef WOLFSSL_SNIFFER_STATS
-    #ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_SNIFFER_STATS
+    #ifdef CI_ASYNC_CRYPT
     if (session->sslServer->error != WC_NO_ERR_TRACE(WC_PENDING_E))
     #endif
     {
@@ -6732,12 +6732,12 @@ static int ssl_DecodePacketInternal(const byte* packet, int length, int isChain,
     }
 #endif
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     do {
 #endif
         ret = ProcessMessage(sslFrame, session, sslBytes, data, end, ctx, error);
         session->sslServer->error = ret;
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
         /* capture the seq pending for this session */
         if (ret == WC_NO_ERR_TRACE(WC_PENDING_E)) {
             session->flags.wasPolled = 0;
@@ -6745,7 +6745,7 @@ static int ssl_DecodePacketInternal(const byte* packet, int length, int isChain,
             if (!asyncOkay || CryptoDeviceId == INVALID_DEVID) {
                 /* If devId has not been set then we need to block here by
                  * polling and looping */
-                wolfSSL_AsyncPoll(session->sslServer, WOLF_POLL_FLAG_CHECK_HW);
+                cI_AsyncPoll(session->sslServer, WOLF_POLL_FLAG_CHECK_HW);
             }
             else {
                 return ret; /* return to caller */
@@ -6760,7 +6760,7 @@ static int ssl_DecodePacketInternal(const byte* packet, int length, int isChain,
 #endif
 
     if (RemoveFatalSession(&ipInfo, &tcpInfo, session, error))
-        return WOLFSSL_SNIFFER_FATAL_ERROR;
+        return CI_SNIFFER_FATAL_ERROR;
     if (CheckFinCapture(&ipInfo, &tcpInfo, session) == 0) {
         CopySessionInfo(session, sslInfo);
     }
@@ -6770,8 +6770,8 @@ static int ssl_DecodePacketInternal(const byte* packet, int length, int isChain,
 
 
 /* Passes in an IP/TCP packet for decoding (ethernet/localhost frame) removed */
-/* returns Number of bytes on success, 0 for no data yet, WOLFSSL_SNIFFER_ERROR.
- * on error and WOLFSSL_SNIFFER_FATAL_ERROR on fatal state error */
+/* returns Number of bytes on success, 0 for no data yet, CI_SNIFFER_ERROR.
+ * on error and CI_SNIFFER_FATAL_ERROR on fatal state error */
 /* Also returns Session Info if available */
 int ssl_DecodePacketWithSessionInfo(const unsigned char* packet, int length,
     unsigned char** data, SSLInfo* sslInfo, char* error)
@@ -6782,8 +6782,8 @@ int ssl_DecodePacketWithSessionInfo(const unsigned char* packet, int length,
 
 
 /* Passes in an IP/TCP packet for decoding (ethernet/localhost frame) removed */
-/* returns Number of bytes on success, 0 for no data yet, WOLFSSL_SNIFFER_ERROR.
- * on error and WOLFSSL_SNIFFER_FATAL_ERROR on fatal state error */
+/* returns Number of bytes on success, 0 for no data yet, CI_SNIFFER_ERROR.
+ * on error and CI_SNIFFER_FATAL_ERROR on fatal state error */
 int ssl_DecodePacket(const byte* packet, int length, byte** data, char* error)
 {
     return ssl_DecodePacketInternal(packet, length, 0, data, NULL, NULL,
@@ -6791,10 +6791,10 @@ int ssl_DecodePacket(const byte* packet, int length, byte** data, char* error)
 }
 
 
-#ifdef WOLFSSL_SNIFFER_STORE_DATA_CB
+#ifdef CI_SNIFFER_STORE_DATA_CB
 
-/* returns Number of bytes on success, 0 for no data yet, WOLFSSL_SNIFFER_ERROR.
- * on error and WOLFSSL_SNIFFER_FATAL_ERROR on fatal state error */
+/* returns Number of bytes on success, 0 for no data yet, CI_SNIFFER_ERROR.
+ * on error and CI_SNIFFER_FATAL_ERROR on fatal state error */
 int ssl_DecodePacketWithSessionInfoStoreData(const unsigned char* packet,
         int length, void* ctx, SSLInfo* sslInfo, char* error)
 {
@@ -6805,10 +6805,10 @@ int ssl_DecodePacketWithSessionInfoStoreData(const unsigned char* packet,
 #endif
 
 
-#ifdef WOLFSSL_SNIFFER_CHAIN_INPUT
+#ifdef CI_SNIFFER_CHAIN_INPUT
 
-/* returns Number of bytes on success, 0 for no data yet, WOLFSSL_SNIFFER_ERROR.
- * on error and WOLFSSL_SNIFFER_FATAL_ERROR on fatal state error */
+/* returns Number of bytes on success, 0 for no data yet, CI_SNIFFER_ERROR.
+ * on error and CI_SNIFFER_FATAL_ERROR on fatal state error */
 int ssl_DecodePacketWithChain(void* vChain, word32 chainSz, byte** data,
         char* error)
 {
@@ -6819,11 +6819,11 @@ int ssl_DecodePacketWithChain(void* vChain, word32 chainSz, byte** data,
 #endif
 
 
-#if defined(WOLFSSL_SNIFFER_CHAIN_INPUT) && \
-     defined(WOLFSSL_SNIFFER_STORE_DATA_CB)
+#if defined(CI_SNIFFER_CHAIN_INPUT) && \
+     defined(CI_SNIFFER_STORE_DATA_CB)
 
 /*
- * returns WOLFSSL_SNIFFER_ERROR on error and WOLFSSL_SNIFFER_FATAL_ERROR on
+ * returns CI_SNIFFER_ERROR on error and CI_SNIFFER_FATAL_ERROR on
  * fatal state error
  */
 int ssl_DecodePacketWithChainSessionInfoStoreData(void* vChain, word32 chainSz,
@@ -6903,7 +6903,7 @@ int ssl_EnableRecovery(int onOff, int maxMemory, char* error)
 
 
 
-#if defined(WOLFSSL_SESSION_STATS) && !defined(NO_SESSION_CACHE)
+#if defined(CI_SESSION_STATS) && !defined(NO_SESSION_CACHE)
 
 int ssl_GetSessionStats(unsigned int* active,     unsigned int* total,
                         unsigned int* peak,       unsigned int* maxSessions,
@@ -6913,7 +6913,7 @@ int ssl_GetSessionStats(unsigned int* active,     unsigned int* total,
     int ret;
 
     if (missedData) {
-    #ifndef WOLFSSL_SNIFFER_NO_RECOVERY
+    #ifndef CI_SNIFFER_NO_RECOVERY
         wc_LockMutex(&RecoveryMutex);
         *missedData = MissedDataSessions;
         wc_UnLockMutex(&RecoveryMutex);
@@ -6938,9 +6938,9 @@ int ssl_GetSessionStats(unsigned int* active,     unsigned int* total,
         UNLOCK_SESSION();
     }
 
-    ret = wolfSSL_get_session_stats(active, total, peak, maxSessions);
+    ret = cI_get_session_stats(active, total, peak, maxSessions);
 
-    if (ret == WOLFSSL_SUCCESS)
+    if (ret == CI_SUCCESS)
         return 0;
     else {
         SetError(BAD_SESSION_STATS, error, NULL, 0);
@@ -6967,7 +6967,7 @@ int ssl_SetConnectionCtx(void* ctx)
 }
 
 
-#ifdef WOLFSSL_SNIFFER_STATS
+#ifdef CI_SNIFFER_STATS
 
 /* Resets the statistics tracking global structure.
  * returns 0 on success, -1 on error */
@@ -7008,10 +7008,10 @@ int ssl_ReadResetStatistics(SSLStats* stats)
     return 0;
 }
 
-#endif /* WOLFSSL_SNIFFER_STATS */
+#endif /* CI_SNIFFER_STATS */
 
 
-#ifdef WOLFSSL_SNIFFER_WATCH
+#ifdef CI_SNIFFER_WATCH
 
 int ssl_SetWatchKeyCallback_ex(SSLWatchCb cb, int devId, char* error)
 {
@@ -7053,16 +7053,16 @@ int ssl_SetWatchKey_buffer(void* vSniffer, const byte* key, word32 keySz,
 
     sniffer = (SnifferSession*)vSniffer;
     /* Remap the keyType from what the user can use to
-     * what wolfSSL_use_PrivateKey_buffer expects. */
-    keyType = (keyType == FILETYPE_PEM) ? WOLFSSL_FILETYPE_PEM :
-                                          WOLFSSL_FILETYPE_ASN1;
+     * what cI_use_PrivateKey_buffer expects. */
+    keyType = (keyType == FILETYPE_PEM) ? CI_FILETYPE_PEM :
+                                          CI_FILETYPE_ASN1;
 
-#ifdef WOLFSSL_STATIC_EPHEMERAL
+#ifdef CI_STATIC_EPHEMERAL
     /* try setting static ephemeral first */
     /* auto detect key type with WC_PK_TYPE_NONE */
-    ret = wolfSSL_set_ephemeral_key(sniffer->sslServer,
+    ret = cI_set_ephemeral_key(sniffer->sslServer,
         WC_PK_TYPE_NONE, (const char*)key, keySz,
-            WOLFSSL_FILETYPE_ASN1);
+            CI_FILETYPE_ASN1);
     if (ret != 0) {
     #ifdef DEBUG_SNIFFER
         /* print warnings */
@@ -7072,10 +7072,10 @@ int ssl_SetWatchKey_buffer(void* vSniffer, const byte* key, word32 keySz,
 #endif
 
     /* always try and load private key */
-    ret = wolfSSL_use_PrivateKey_buffer(sniffer->sslServer,
+    ret = cI_use_PrivateKey_buffer(sniffer->sslServer,
         key, keySz, keyType);
 
-    if (ret != WOLFSSL_SUCCESS) {
+    if (ret != CI_SUCCESS) {
         SetError(KEY_FILE_STR, error, sniffer, FATAL_ERROR_STATE);
         return -1;
     }
@@ -7099,8 +7099,8 @@ int ssl_SetWatchKey_file(void* vSniffer, const char* keyFile, int keyType,
 
     /* Remap the keyType from what the user can use to
      * what LoadKeyFile expects. */
-    keyType = (keyType == FILETYPE_PEM) ? WOLFSSL_FILETYPE_PEM :
-                                          WOLFSSL_FILETYPE_ASN1;
+    keyType = (keyType == FILETYPE_PEM) ? CI_FILETYPE_PEM :
+                                          CI_FILETYPE_ASN1;
 
     ret = LoadKeyFile(&keyBuf, &keyBufSz, keyFile, 0, keyType, password);
     if (ret < 0) {
@@ -7116,10 +7116,10 @@ int ssl_SetWatchKey_file(void* vSniffer, const char* keyFile, int keyType,
     return ret;
 }
 
-#endif /* WOLFSSL_SNIFFER_WATCH */
+#endif /* CI_SNIFFER_WATCH */
 
 
-#ifdef WOLFSSL_SNIFFER_STORE_DATA_CB
+#ifdef CI_SNIFFER_STORE_DATA_CB
 
 int ssl_SetStoreDataCallback(SSLStoreDataCb cb)
 {
@@ -7127,9 +7127,9 @@ int ssl_SetStoreDataCallback(SSLStoreDataCb cb)
     return 0;
 }
 
-#endif /* WOLFSSL_SNIFFER_STORE_DATA_CB */
+#endif /* CI_SNIFFER_STORE_DATA_CB */
 
-#ifdef WOLFSSL_SNIFFER_KEY_CALLBACK
+#ifdef CI_SNIFFER_KEY_CALLBACK
 int ssl_SetKeyCallback(SSLKeyCb cb, void* cbCtx)
 {
     KeyCb = cb;
@@ -7138,7 +7138,7 @@ int ssl_SetKeyCallback(SSLKeyCb cb, void* cbCtx)
 }
 #endif
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
 
 int ssl_DecodePacketAsync(void* packet, unsigned int packetSz,
     int isChain, unsigned char** data, char* error, SSLInfo* sslInfo,
@@ -7148,7 +7148,7 @@ int ssl_DecodePacketAsync(void* packet, unsigned int packetSz,
         userCtx, error, 1);
 }
 
-static SnifferSession* FindSession(WOLFSSL* ssl)
+static SnifferSession* FindSession(CI* ssl)
 {
     int i;
     SnifferSession* session;
@@ -7174,14 +7174,14 @@ int ssl_PollSniffer(WOLF_EVENT** events, int maxEvents, WOLF_EVENT_FLAG flags,
 
     LOCK_SERVER_LIST();
 
-    /* Iterate the open sniffer sessions calling wolfSSL_CTX_AsyncPoll */
+    /* Iterate the open sniffer sessions calling cI_CTX_AsyncPoll */
     srv = ServerList;
     while (srv) {
         int nMax = maxEvents - eventCount, nReady = 0;
         if (nMax <= 0) {
             break; /* out of room in events list */
         }
-        ret = wolfSSL_CTX_AsyncPoll(srv->ctx, events + nReady, nMax, flags,
+        ret = cI_CTX_AsyncPoll(srv->ctx, events + nReady, nMax, flags,
                                     &nReady);
         if (ret == 0) {
             eventCount += nReady;
@@ -7201,7 +7201,7 @@ int ssl_PollSniffer(WOLF_EVENT** events, int maxEvents, WOLF_EVENT_FLAG flags,
     /* iterate list and mark polled */
     LOCK_SESSION();
     for (i=0; i<eventCount; i++) {
-        WOLFSSL* ssl = (WOLFSSL*)events[i]->context;
+        CI* ssl = (CI*)events[i]->context;
         SnifferSession* session = FindSession(ssl);
         if (session) {
             session->flags.wasPolled = 1;
@@ -7217,7 +7217,7 @@ int ssl_PollSniffer(WOLF_EVENT** events, int maxEvents, WOLF_EVENT_FLAG flags,
 #endif
 
 
-#if defined(WOLFSSL_SNIFFER_KEYLOGFILE)
+#if defined(CI_SNIFFER_KEYLOGFILE)
 
 /* Maximum length of the NSS Keylog prefix string */
 #define MAX_PREFIX_LENGTH (31)
@@ -7237,15 +7237,15 @@ typedef struct SecretNode {
 
 /* Default to the same size hash table as the session table,
  * but allow user to override */
-#ifndef WOLFSSL_SNIFFER_KEYLOGFILE_HASH_TABLE_SIZE
-#define WOLFSSL_SNIFFER_KEYLOGFILE_HASH_TABLE_SIZE HASH_SIZE
+#ifndef CI_SNIFFER_KEYLOGFILE_HASH_TABLE_SIZE
+#define CI_SNIFFER_KEYLOGFILE_HASH_TABLE_SIZE HASH_SIZE
 #endif
 
-static THREAD_LS_T WOLFSSL_GLOBAL
+static THREAD_LS_T CI_GLOBAL
 SecretNode*
-secretHashTable[WOLFSSL_SNIFFER_KEYLOGFILE_HASH_TABLE_SIZE] = {NULL};
+secretHashTable[CI_SNIFFER_KEYLOGFILE_HASH_TABLE_SIZE] = {NULL};
 #ifndef HAVE_C___ATOMIC
-static WOLFSSL_GLOBAL wolfSSL_Mutex secretListMutex WOLFSSL_MUTEX_INITIALIZER_CLAUSE(secretListMutex);
+static CI_GLOBAL cI_Mutex secretListMutex CI_MUTEX_INITIALIZER_CLAUSE(secretListMutex);
 #endif
 
 static unsigned int secretHashFunction(unsigned char* clientRandom);
@@ -7271,7 +7271,7 @@ static unsigned int secretHashFunction(unsigned char* clientRandom)
 
     for (i = 0; i < CLIENT_RANDOM_LENGTH; i++) {
         hash = (hash * CLIENT_RANDOM_NUM_BITS + clientRandom[i])
-            % WOLFSSL_SNIFFER_KEYLOGFILE_HASH_TABLE_SIZE;
+            % CI_SNIFFER_KEYLOGFILE_HASH_TABLE_SIZE;
     }
 
     return hash;
@@ -7293,7 +7293,7 @@ static int addSecretNode(unsigned char* clientRandom,
     SecretNode* node = NULL;
 
     if (type >= SNIFFER_SECRET_NUM_SECRET_TYPES) {
-        return WOLFSSL_SNIFFER_ERROR;
+        return CI_SNIFFER_ERROR;
     }
 
     LOCK_SECRET_LIST();
@@ -7318,7 +7318,7 @@ static int addSecretNode(unsigned char* clientRandom,
                                 DYNAMIC_TYPE_SNIFFER_KEYLOG_NODE);
     if (node == NULL) {
         SetError(MEMORY_STR, error, NULL, 0);
-        ret = WOLFSSL_SNIFFER_ERROR;
+        ret = CI_SNIFFER_ERROR;
         goto unlockReturn;
     }
 
@@ -7393,7 +7393,7 @@ static int parseKeyLogFile(const char* fileName, char* error)
     if (file == NULL) {
         fprintf(stderr, "Could not open keylog file: %s\n", fileName);
         SetError(KEYLOG_FILE_INVALID, error, NULL, 0);
-        return WOLFSSL_SNIFFER_ERROR;
+        return CI_SNIFFER_ERROR;
     }
 
     /* Format specifiers for each column should be:
@@ -7404,7 +7404,7 @@ static int parseKeyLogFile(const char* fileName, char* error)
         if (XSTRCMP(prefix, "CLIENT_RANDOM") == 0) {
             type = SNIFFER_SECRET_TLS12_MASTER_SECRET;
         }
-#if defined(WOLFSSL_TLS13)
+#if defined(CI_TLS13)
         else if (XSTRCMP(prefix, "CLIENT_EARLY_TRAFFIC_SECRET") == 0) {
             type = SNIFFER_SECRET_CLIENT_EARLY_TRAFFIC_SECRET;
         }
@@ -7420,7 +7420,7 @@ static int parseKeyLogFile(const char* fileName, char* error)
         else if (XSTRCMP(prefix, "SERVER_TRAFFIC_SECRET_0") == 0) {
             type = SNIFFER_SECRET_SERVER_TRAFFIC_SECRET;
         }
-#endif /* WOLFSSL_TLS13 */
+#endif /* CI_TLS13 */
         else {
             fprintf(stderr, "unrecognized prefix: %s\n", prefix);
             continue;
@@ -7447,7 +7447,7 @@ static void freeSecretList(void)
 
     LOCK_SECRET_LIST();
 
-    for (i=0; i<WOLFSSL_SNIFFER_KEYLOGFILE_HASH_TABLE_SIZE; i++)
+    for (i=0; i<CI_SNIFFER_KEYLOGFILE_HASH_TABLE_SIZE; i++)
     {
         SecretNode* current = secretHashTable[i];
         SecretNode * next = NULL;
@@ -7473,11 +7473,11 @@ static int snifferSecretCb(unsigned char* client_random,
     unsigned char* secret = NULL;
 
     if (client_random == NULL || output_secret == NULL) {
-        return WOLFSSL_SNIFFER_FATAL_ERROR;
+        return CI_SNIFFER_FATAL_ERROR;
     }
 
     if (type >= SNIFFER_SECRET_NUM_SECRET_TYPES) {
-        return WOLFSSL_SNIFFER_FATAL_ERROR;
+        return CI_SNIFFER_FATAL_ERROR;
     }
 
     /* get secret from secret table based on client random */
@@ -7488,7 +7488,7 @@ static int snifferSecretCb(unsigned char* client_random,
     }
 
     /* didn't find the secret */
-    return WOLFSSL_SNIFFER_ERROR;
+    return CI_SNIFFER_ERROR;
 }
 
 
@@ -7541,7 +7541,7 @@ static int addKeyLogSnifferServerHelper(const char* address,
                 NULL, DYNAMIC_TYPE_SNIFFER_SERVER);
         if (sniffer == NULL) {
             SetError(MEMORY_STR, error, NULL, 0);
-            return WOLFSSL_SNIFFER_ERROR;
+            return CI_SNIFFER_ERROR;
         }
         InitSnifferServer(sniffer);
 
@@ -7550,15 +7550,15 @@ static int addKeyLogSnifferServerHelper(const char* address,
         sniffer->server = serverIp;
         sniffer->port = port;
 
-        sniffer->ctx = wolfSSL_CTX_new(wolfSSLv23_client_method());
+        sniffer->ctx = cI_CTX_new(cIv23_client_method());
         if (!sniffer->ctx) {
             SetError(MEMORY_STR, error, NULL, 0);
             FreeSnifferServer(sniffer);
-            return WOLFSSL_SNIFFER_ERROR;
+            return CI_SNIFFER_ERROR;
         }
-    #if defined(WOLF_CRYPTO_CB) || defined(WOLFSSL_ASYNC_CRYPT)
+    #if defined(WOLF_CRYPTO_CB) || defined(CI_ASYNC_CRYPT)
         if (CryptoDeviceId != INVALID_DEVID)
-            wolfSSL_CTX_SetDevId(sniffer->ctx, CryptoDeviceId);
+            cI_CTX_SetDevId(sniffer->ctx, CryptoDeviceId);
     #endif
 
         sniffer->next = ServerList;
@@ -7588,7 +7588,7 @@ int ssl_CreateKeyLogSnifferServer(const char* address, int port, char* error)
 
     if (address == NULL) {
         SetError(KEYLOG_FILE_INVALID, error, NULL, 0);
-        return WOLFSSL_SNIFFER_ERROR;
+        return CI_SNIFFER_ERROR;
     }
 
     LOCK_SERVER_LIST();
@@ -7610,16 +7610,16 @@ int ssl_LoadSecretsFromKeyLogFile(const char* keylogfile, char* error)
 {
     if (keylogfile == NULL) {
         SetError(KEYLOG_FILE_INVALID, error, NULL, 0);
-        return WOLFSSL_SNIFFER_ERROR;
+        return CI_SNIFFER_ERROR;
     }
 
     return parseKeyLogFile(keylogfile, error);
 }
 
-#endif /* WOLFSSL_SNIFFER_KEYLOGFILE */
+#endif /* CI_SNIFFER_KEYLOGFILE */
 
 
 #undef ERROR_OUT
 
-#endif /* WOLFSSL_SNIFFER */
+#endif /* CI_SNIFFER */
 #endif /* !WOLFCRYPT_ONLY && !NO_FILESYSTEM */

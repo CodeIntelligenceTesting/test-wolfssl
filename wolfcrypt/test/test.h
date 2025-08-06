@@ -1,15 +1,15 @@
 /* wolfcrypt/test/test.h
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,7 +23,7 @@
 #ifndef WOLFCRYPT_TEST_H
 #define WOLFCRYPT_TEST_H
 
-#include <wolfssl/wolfcrypt/types.h>
+#include <ci/wolfcrypt/types.h>
 
 #ifdef __cplusplus
     extern "C" {
@@ -35,10 +35,10 @@
     typedef sword32 wc_test_ret_t;
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #ifdef HAVE_STACK_SIZE
-THREAD_RETURN WOLFSSL_THREAD wolfcrypt_test(void* args);
+THREAD_RETURN CI_THREAD wolfcrypt_test(void* args);
 #else
 wc_test_ret_t wolfcrypt_test(void* args);
 #endif
@@ -47,7 +47,7 @@ wc_test_ret_t wolfcrypt_test(void* args);
 wc_test_ret_t wolfcrypt_test_main(int argc, char** argv);
 #endif
 
-#if defined(WOLFSSL_ESPIDF) || defined(_WIN32_WCE)
+#if defined(CI_ESPIDF) || defined(_WIN32_WCE)
 int wolf_test_task(void);
 #endif
 
@@ -76,7 +76,7 @@ int wolf_test_task(void);
 
 /* encode system/libc error code */
 #if defined(HAVE_ERRNO_H) && !defined(NO_FILESYSTEM) && \
-    !defined(NO_STDIO_FILESYSTEM) && !defined(WOLFSSL_USER_IO)
+    !defined(NO_STDIO_FILESYSTEM) && !defined(CI_USER_IO)
 #include <errno.h>
 #define WC_TEST_RET_ENC_ERRNO WC_TEST_RET_ENC(WC_TEST_RET_LN, errno, WC_TEST_RET_TAG_ERRNO)
 #else

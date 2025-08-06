@@ -7,8 +7,8 @@
     <ProjectGuid>{E2415718-0A15-48DB-A774-01FB0093B626}</ProjectGuid>
     <OutputType>Exe</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>wolfSSL_Example_IOCallbacks</RootNamespace>
-    <AssemblyName>wolfSSL-Example-IOCallbacks</AssemblyName>
+    <RootNamespace>cI_Example_IOCallbacks</RootNamespace>
+    <AssemblyName>cI-Example-IOCallbacks</AssemblyName>
     <TargetFrameworkVersion>v4.5</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
   </PropertyGroup>
@@ -61,16 +61,16 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="wolfSSL-Example-IOCallbacks.cs" />
+    <Compile Include="cI-Example-IOCallbacks.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\wolfSSL_CSharp\wolfSSL_CSharp.csproj">
+    <ProjectReference Include="..\cI_CSharp\cI_CSharp.csproj">
       <Project>{52609808-0418-46d3-8e17-141927a1a39a}</Project>
-      <Name>wolfSSL_CSharp</Name>
+      <Name>cI_CSharp</Name>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

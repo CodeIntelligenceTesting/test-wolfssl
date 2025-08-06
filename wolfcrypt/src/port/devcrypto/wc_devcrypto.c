@@ -1,15 +1,15 @@
 /* wc_devcrypto.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,36 +24,36 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_DEVCRYPTO)
+#if defined(CI_DEVCRYPTO)
 
 static volatile int fd;
 
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/port/devcrypto/wc_devcrypto.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/port/devcrypto/wc_devcrypto.h>
 
 int wc_DevCryptoInit(void)
 {
     /* create descriptor */
     if ((fd = open("/dev/crypto", O_RDWR, 0)) < 0) {
-        WOLFSSL_MSG("Error opening /dev/crypto is cryptodev module loaded?");
+        CI_MSG("Error opening /dev/crypto is cryptodev module loaded?");
         return WC_DEVCRYPTO_E;
     }
 
-#if defined(CIOCASYMFEAT) && defined(WOLFSSL_DEVCRYPTO_RSA)
+#if defined(CIOCASYMFEAT) && defined(CI_DEVCRYPTO_RSA)
     {
         word32 asymAva = 0;
 
         if (ioctl(fd, CIOCASYMFEAT, &asymAva) == -1) {
-            WOLFSSL_MSG("Error checking which asym. operations are available");
+            CI_MSG("Error checking which asym. operations are available");
             close(fd);
             return WC_DEVCRYPTO_E;
         }
 
         if ((asymAva & CRF_RSA_PUBLIC) == 0) {
-            WOLFSSL_MSG("CRK_RSA_PUBLIC is not available");
+            CI_MSG("CRK_RSA_PUBLIC is not available");
             close(fd);
             return WC_DEVCRYPTO_E;
         }
@@ -87,12 +87,12 @@ int wc_DevCryptoCreate(WC_CRYPTODEV* ctx, int type, byte* key, word32 keySz)
 
     /* clone the master fd */
     if (ioctl(fd, CRIOGET, &ctx->cfd) != 0) {
-        WOLFSSL_MSG("Error cloning fd");
+        CI_MSG("Error cloning fd");
         return WC_DEVCRYPTO_E;
     }
 
     if (fcntl(ctx->cfd, F_SETFD, 1) == -1) {
-        WOLFSSL_MSG("Error setting F_SETFD with fcntl");
+        CI_MSG("Error setting F_SETFD with fcntl");
         (void)close(ctx->cfd);
         return WC_DEVCRYPTO_E;
     }
@@ -126,10 +126,10 @@ int wc_DevCryptoCreate(WC_CRYPTODEV* ctx, int type, byte* key, word32 keySz)
             ctx->sess.mackeylen = keySz;
             break;
 
-    #if defined(WOLFSSL_DEVCRYPTO_ECDSA)
-    #endif /* WOLFSSL_DEVCRYPTO_ECDSA */
+    #if defined(CI_DEVCRYPTO_ECDSA)
+    #endif /* CI_DEVCRYPTO_ECDSA */
 
-    #if defined(WOLFSSL_DEVCRYPTO_RSA)
+    #if defined(CI_DEVCRYPTO_RSA)
         case CRYPTO_ASYM_RSA_KEYGEN:
         case CRYPTO_ASYM_RSA_PRIVATE:
         case CRYPTO_ASYM_RSA_PUBLIC:
@@ -137,7 +137,7 @@ int wc_DevCryptoCreate(WC_CRYPTODEV* ctx, int type, byte* key, word32 keySz)
             break;
     #endif
 
-    #if defined(WOLFSSL_DEVCRYPTO_ECDSA)
+    #if defined(CI_DEVCRYPTO_ECDSA)
         case CRYPTO_ASYM_ECDSA_SIGN:
         case CRYPTO_ASYM_ECDSA_VERIFY:
         case CRYPTO_ASYM_ECC_KEYGEN:
@@ -146,14 +146,14 @@ int wc_DevCryptoCreate(WC_CRYPTODEV* ctx, int type, byte* key, word32 keySz)
             break;
     #endif
 
-    #if defined(WOLFSSL_DEVCRYPTO_CURVE25519)
+    #if defined(CI_DEVCRYPTO_CURVE25519)
         case CRYPTO_ASYM_MUL_MOD:
             ctx->sess.acipher = type;
             break;
-    #endif /* WOLFSSL_DEVCRYPTO_CURVE25519 */
+    #endif /* CI_DEVCRYPTO_CURVE25519 */
 
         default:
-            WOLFSSL_MSG("Unknown / Unimplemented algorithm type");
+            CI_MSG("Unknown / Unimplemented algorithm type");
             (void)close(ctx->cfd);
             return BAD_FUNC_ARG;
     }
@@ -164,7 +164,7 @@ int wc_DevCryptoCreate(WC_CRYPTODEV* ctx, int type, byte* key, word32 keySz)
         perror("CIOGSESSION error ");
     #endif
         (void)close(ctx->cfd);
-        WOLFSSL_MSG("Error starting cryptodev session");
+        CI_MSG("Error starting cryptodev session");
         return WC_DEVCRYPTO_E;
     }
 
@@ -172,7 +172,7 @@ int wc_DevCryptoCreate(WC_CRYPTODEV* ctx, int type, byte* key, word32 keySz)
     sesInfo.ses = ctx->sess.ses;
     if (ioctl(ctx->cfd, CIOCGSESSINFO, &sesInfo)) {
         (void)close(ctx->cfd);
-        WOLFSSL_MSG("Error getting session info");
+        CI_MSG("Error getting session info");
         return WC_DEVCRYPTO_E;
     }
     printf("Using %s with driver %s\n", sesInfo.hash_info.cra_name,
@@ -190,7 +190,7 @@ void wc_DevCryptoFree(WC_CRYPTODEV* ctx)
 {
     if (ctx != NULL && ctx->cfd >= 0) {
         if (ioctl(ctx->cfd, CIOCFSESSION, &ctx->sess.ses)) {
-            WOLFSSL_MSG("Error stopping cryptodev session");
+            CI_MSG("Error stopping cryptodev session");
         }
         (void)close(ctx->cfd);
         ctx->cfd = -1;
@@ -250,5 +250,5 @@ void wc_SetupCryptAead(struct crypt_auth_op* crt, WC_CRYPTODEV* dev,
     crt->tag_len = authTagSz;
 }
 
-#endif /* WOLFSSL_DEVCRYPTO */
+#endif /* CI_DEVCRYPTO */
 

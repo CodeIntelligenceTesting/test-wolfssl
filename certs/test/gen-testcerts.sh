@@ -50,7 +50,7 @@ build_test_cert_conf() {
     echo "L = Bozeman"                                  >> "$1".conf
     echo "OU = Engineering"                             >> "$1".conf
     echo "CN = $2"                                      >> "$1".conf
-    echo "emailAddress = info@wolfssl.com"              >> "$1".conf
+    echo "emailAddress = info@ci.com"              >> "$1".conf
     echo ""                                             >> "$1".conf
     if [ -n "$3" ]; then
         echo "[ req_ext ]"                              >> "$1".conf
@@ -104,7 +104,7 @@ generate_test_cert() {
         touch ../crl/demoCA/index.txt
         touch ../crl/demoCA/index.txt.attr
         echo "01" > ../crl/crlnumber
-        openssl ca -config ../renewcerts/wolfssl.cnf -gencrl -crldays 1000 \
+        openssl ca -config ../renewcerts/ci.cnf -gencrl -crldays 1000 \
                    -out crl.revoked -keyfile ../server-key.pem -cert "$1".pem
         check_result $?
         rm ../crl/"$1"Crl.pem
@@ -136,7 +136,7 @@ generate_expired_certs() {
     echo 1000 > ./serial
 
     echo "step 1 create configuration"
-    build_test_cert_conf "$1" www.wolfssl.com 0 "$3"
+    build_test_cert_conf "$1" www.ci.com 0 "$3"
     check_result $?
 
     echo "step 2 create csr"
@@ -148,7 +148,7 @@ generate_expired_certs() {
     check_result $?
 
     echo "step 4 create cert"
-    openssl ca -config ../renewcerts/wolfssl.cnf -selfsign -config "$1".conf \
+    openssl ca -config ../renewcerts/ci.cnf -selfsign -config "$1".conf \
                -keyfile "$2" -in "$1".csr -out "$1".pem \
                -startdate 20180731000000Z -enddate 20180830000000Z -batch
     check_result $?

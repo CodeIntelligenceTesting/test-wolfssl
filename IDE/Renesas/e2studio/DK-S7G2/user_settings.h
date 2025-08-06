@@ -2,7 +2,7 @@
 #ifndef USER_SETTINGS_H
 #define USER_SETTINGS_H
 
-//#define DEBUG_WOLFSSL
+//#define DEBUG_CI
 
 #define NO_MAIN_DRIVER
 #define USE_CERT_BUFFERS_2048
@@ -13,20 +13,20 @@
 #define BENCH_EMBEDDED
 
 /* Use turn on all SCE acceleration */
-#define WOLFSSL_SCE
+#define CI_SCE
 
 /* Used to turn off TRNG */
-/* #define WOLFSSL_SCE_NO_TRNG */
+/* #define CI_SCE_NO_TRNG */
 
 /* Used to turn off AES hardware acc. */
-/* #define WOLFSSL_SCE_NO_AES */
+/* #define CI_SCE_NO_AES */
 
 /* Used to turn off HASH hardware acc. */
-/* #define WOLFSSL_SCE_NO_HASH */
+/* #define CI_SCE_NO_HASH */
 
-#if defined(WOLFSSL_SCE_NO_TRNG)
+#if defined(CI_SCE_NO_TRNG)
     /* use unsafe test seed if TRNG not used (not for production) */
-    #define WOLFSSL_GENSEED_FORTEST
+    #define CI_GENSEED_FORTEST
 #endif
 
 #define HAVE_ECC
@@ -38,7 +38,7 @@
 #define HAVE_AESGCM
 
 #define HAVE_AES_ECB
-#define WOLFSSL_AES_DIRECT
+#define CI_AES_DIRECT
 
 #define USE_FAST_MATH
 
@@ -46,7 +46,7 @@
 #define WC_RSA_BLINDING
 #define ECC_TIMING_RESISTANT
 
-#define NO_WOLFSSL_DIR
+#define NO_CI_DIR
 
 #define HAVE_NETX
 #define THREADX
@@ -57,13 +57,13 @@
 
 #if 1
     /* Optimizations */
-    #define WOLFSSL_HAVE_SP_RSA
-    #define WOLFSSL_HAVE_SP_ECC
-    #define WOLFSSL_SP_ARM_CORTEX_M_ASM
+    #define CI_HAVE_SP_RSA
+    #define CI_HAVE_SP_ECC
+    #define CI_SP_ARM_CORTEX_M_ASM
 #endif
 
 /* TLS 1.3 */
-#define WOLFSSL_TLS13
+#define CI_TLS13
 #define HAVE_TLS_EXTENSIONS
 #define HAVE_SUPPORTED_CURVES
 #define HAVE_FFDHE_2048
@@ -72,6 +72,6 @@
 
 #define HAVE_CURVE25519
 #define HAVE_ED25519
-#define WOLFSSL_SHA512
+#define CI_SHA512
 
 #endif

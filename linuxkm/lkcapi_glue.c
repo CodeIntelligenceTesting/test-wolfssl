@@ -1,16 +1,16 @@
 /* lkcapi_glue.c -- glue logic to register wolfCrypt implementations with
  * the Linux Kernel Cryptosystem
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -26,11 +26,11 @@
     #error lkcapi_glue.c included in non-LINUXKM_LKCAPI_REGISTER project.
 #endif
 
-#ifndef WOLFSSL_LINUXKM_LKCAPI_PRIORITY
+#ifndef CI_LINUXKM_LKCAPI_PRIORITY
 /* Larger number means higher priority.  The highest in-tree priority is 4001,
  * in the Cavium driver.
  */
-#define WOLFSSL_LINUXKM_LKCAPI_PRIORITY 10000
+#define CI_LINUXKM_LKCAPI_PRIORITY 10000
 #endif
 
 #ifdef CONFIG_CRYPTO_MANAGER_EXTRA_TESTS
@@ -50,7 +50,7 @@ static int disable_setkey_warnings = 0;
 #define WOLFKM_AESGCM_NAME   "gcm(aes)"
 #define WOLFKM_AESXTS_NAME   "xts(aes)"
 
-#ifdef WOLFSSL_AESNI
+#ifdef CI_AESNI
     #define WOLFKM_DRIVER_ISA_EXT "-aesni"
 #else
     #define WOLFKM_DRIVER_ISA_EXT ""
@@ -81,28 +81,28 @@ static int disable_setkey_warnings = 0;
 #if defined(HAVE_AES_CBC) && \
     (defined(LINUXKM_LKCAPI_REGISTER_ALL) || \
      defined(LINUXKM_LKCAPI_REGISTER_AESCBC))
-#ifndef WOLFSSL_EXPERIMENTAL_SETTINGS
-    #error Experimental settings without WOLFSSL_EXPERIMENTAL_SETTINGS
+#ifndef CI_EXPERIMENTAL_SETTINGS
+    #error Experimental settings without CI_EXPERIMENTAL_SETTINGS
 #endif
 static int  linuxkm_test_aescbc(void);
 #endif
-#if defined(WOLFSSL_AES_CFB) && \
+#if defined(CI_AES_CFB) && \
     (defined(LINUXKM_LKCAPI_REGISTER_ALL) || \
      defined(LINUXKM_LKCAPI_REGISTER_AESCFB))
-#ifndef WOLFSSL_EXPERIMENTAL_SETTINGS
-    #error Experimental settings without WOLFSSL_EXPERIMENTAL_SETTINGS
+#ifndef CI_EXPERIMENTAL_SETTINGS
+    #error Experimental settings without CI_EXPERIMENTAL_SETTINGS
 #endif
 static int  linuxkm_test_aescfb(void);
 #endif
 #if defined(HAVE_AESGCM) && \
     (defined(LINUXKM_LKCAPI_REGISTER_ALL) || \
      defined(LINUXKM_LKCAPI_REGISTER_AESGCM))
-#ifndef WOLFSSL_EXPERIMENTAL_SETTINGS
-    #error Experimental settings without WOLFSSL_EXPERIMENTAL_SETTINGS
+#ifndef CI_EXPERIMENTAL_SETTINGS
+    #error Experimental settings without CI_EXPERIMENTAL_SETTINGS
 #endif
 static int  linuxkm_test_aesgcm(void);
 #endif
-#if defined(WOLFSSL_AES_XTS) && \
+#if defined(CI_AES_XTS) && \
     (defined(LINUXKM_LKCAPI_REGISTER_ALL) || \
      defined(LINUXKM_LKCAPI_REGISTER_AESXTS))
 static int  linuxkm_test_aesxts(void);
@@ -111,7 +111,7 @@ static int  linuxkm_test_aesxts(void);
 /* km_AesX(): wrappers to wolfcrypt wc_AesX functions and
  * structures.  */
 
-#include <wolfssl/wolfcrypt/aes.h>
+#include <ci/wolfcrypt/aes.h>
 
 struct km_AesCtx {
     Aes          *aes_encrypt; /* allocated in km_AesInitCommon() to assure
@@ -358,7 +358,7 @@ static int km_AesCbcDecrypt(struct skcipher_request *req)
 static struct skcipher_alg cbcAesAlg = {
     .base.cra_name        = WOLFKM_AESCBC_NAME,
     .base.cra_driver_name = WOLFKM_AESCBC_DRIVER,
-    .base.cra_priority    = WOLFSSL_LINUXKM_LKCAPI_PRIORITY,
+    .base.cra_priority    = CI_LINUXKM_LKCAPI_PRIORITY,
     .base.cra_blocksize   = AES_BLOCK_SIZE,
     .base.cra_ctxsize     = sizeof(struct km_AesCtx),
     .base.cra_module      = THIS_MODULE,
@@ -377,7 +377,7 @@ static int cbcAesAlg_loaded = 0;
         * (LINUXKM_LKCAPI_REGISTER_ALL || LINUXKM_LKCAPI_REGISTER_AESCBC)
         */
 
-#if defined(WOLFSSL_AES_CFB) && \
+#if defined(CI_AES_CFB) && \
     (defined(LINUXKM_LKCAPI_REGISTER_ALL) || \
      defined(LINUXKM_LKCAPI_REGISTER_AESCFB))
 
@@ -497,7 +497,7 @@ static int km_AesCfbDecrypt(struct skcipher_request *req)
 static struct skcipher_alg cfbAesAlg = {
     .base.cra_name        = WOLFKM_AESCFB_NAME,
     .base.cra_driver_name = WOLFKM_AESCFB_DRIVER,
-    .base.cra_priority    = WOLFSSL_LINUXKM_LKCAPI_PRIORITY,
+    .base.cra_priority    = CI_LINUXKM_LKCAPI_PRIORITY,
     .base.cra_blocksize   = AES_BLOCK_SIZE,
     .base.cra_ctxsize     = sizeof(struct km_AesCtx),
     .base.cra_module      = THIS_MODULE,
@@ -512,7 +512,7 @@ static struct skcipher_alg cfbAesAlg = {
 };
 static int cfbAesAlg_loaded = 0;
 
-#endif /* WOLFSSL_AES_CFB &&
+#endif /* CI_AES_CFB &&
         * (LINUXKM_LKCAPI_REGISTER_ALL || LINUXKM_LKCAPI_REGISTER_AESCBC)
         */
 
@@ -520,8 +520,8 @@ static int cfbAesAlg_loaded = 0;
     (defined(LINUXKM_LKCAPI_REGISTER_ALL) || \
      defined(LINUXKM_LKCAPI_REGISTER_AESGCM))
 
-#ifndef WOLFSSL_AESGCM_STREAM
-    #error LKCAPI registration of AES-GCM requires WOLFSSL_AESGCM_STREAM (--enable-aesgcm-stream).
+#ifndef CI_AESGCM_STREAM
+    #error LKCAPI registration of AES-GCM requires CI_AESGCM_STREAM (--enable-aesgcm-stream).
 #endif
 
 static int km_AesGcmInit(struct crypto_aead * tfm)
@@ -558,7 +558,7 @@ static int km_AesGcmSetAuthsize(struct crypto_aead *tfm, unsigned int authsize)
 {
     (void)tfm;
     if (authsize > AES_BLOCK_SIZE ||
-        authsize < WOLFSSL_MIN_AUTH_TAG_SZ) {
+        authsize < CI_MIN_AUTH_TAG_SZ) {
         pr_err("%s: invalid authsize: %d\n",
                crypto_tfm_alg_driver_name(crypto_aead_tfm(tfm)), authsize);
         return -EINVAL;
@@ -787,7 +787,7 @@ static int km_AesGcmDecrypt(struct aead_request *req)
 static struct aead_alg gcmAesAead = {
     .base.cra_name        = WOLFKM_AESGCM_NAME,
     .base.cra_driver_name = WOLFKM_AESGCM_DRIVER,
-    .base.cra_priority    = WOLFSSL_LINUXKM_LKCAPI_PRIORITY,
+    .base.cra_priority    = CI_LINUXKM_LKCAPI_PRIORITY,
     .base.cra_blocksize   = 1,
     .base.cra_ctxsize     = sizeof(struct km_AesCtx),
     .base.cra_module      = THIS_MODULE,
@@ -807,12 +807,12 @@ static int gcmAesAead_loaded = 0;
         * (LINUXKM_LKCAPI_REGISTER_ALL || LINUXKM_LKCAPI_REGISTER_AESGCM) &&
         */
 
-#if defined(WOLFSSL_AES_XTS) && \
+#if defined(CI_AES_XTS) && \
     (defined(LINUXKM_LKCAPI_REGISTER_ALL) || \
      defined(LINUXKM_LKCAPI_REGISTER_AESXTS))
 
-#ifndef WOLFSSL_AESXTS_STREAM
-    #error LKCAPI registration of AES-XTS requires WOLFSSL_AESXTS_STREAM (--enable-aesxts-stream).
+#ifndef CI_AESXTS_STREAM
+    #error LKCAPI registration of AES-XTS requires CI_AESXTS_STREAM (--enable-aesxts-stream).
 #endif
 
 struct km_AesXtsCtx {
@@ -1141,7 +1141,7 @@ static int km_AesXtsDecrypt(struct skcipher_request *req)
 static struct skcipher_alg xtsAesAlg = {
     .base.cra_name          = WOLFKM_AESXTS_NAME,
     .base.cra_driver_name   = WOLFKM_AESXTS_DRIVER,
-    .base.cra_priority      = WOLFSSL_LINUXKM_LKCAPI_PRIORITY,
+    .base.cra_priority      = CI_LINUXKM_LKCAPI_PRIORITY,
     .base.cra_blocksize     = AES_BLOCK_SIZE,
     .base.cra_ctxsize       = sizeof(struct km_AesXtsCtx),
     .base.cra_module        = THIS_MODULE,
@@ -1158,7 +1158,7 @@ static struct skcipher_alg xtsAesAlg = {
 };
 static int xtsAesAlg_loaded = 0;
 
-#endif /* WOLFSSL_AES_XTS &&
+#endif /* CI_AES_XTS &&
         * (LINUXKM_LKCAPI_REGISTER_ALL || LINUXKM_LKCAPI_REGISTER_AESXTS)
         */
 
@@ -1372,7 +1372,7 @@ test_cbc_end:
         * (LINUXKM_LKCAPI_REGISTER_ALL || LINUXKM_LKCAPI_REGISTER_AESCBC)
         */
 
-#if defined(WOLFSSL_AES_CFB) && \
+#if defined(CI_AES_CFB) && \
     (defined(LINUXKM_LKCAPI_REGISTER_ALL) || \
      defined(LINUXKM_LKCAPI_REGISTER_AESCFB))
 
@@ -1574,7 +1574,7 @@ test_cfb_end:
     return ret;
 }
 
-#endif /* WOLFSSL_AES_CFB &&
+#endif /* CI_AES_CFB &&
         * (LINUXKM_LKCAPI_REGISTER_ALL || LINUXKM_LKCAPI_REGISTER_AESCFB)
         */
 
@@ -1870,14 +1870,14 @@ test_gcm_end:
         * (LINUXKM_LKCAPI_REGISTER_ALL || LINUXKM_LKCAPI_REGISTER_AESGCM) &&
         */
 
-#if defined(WOLFSSL_AES_XTS) && \
+#if defined(CI_AES_XTS) && \
     (defined(LINUXKM_LKCAPI_REGISTER_ALL) || \
      defined(LINUXKM_LKCAPI_REGISTER_AESXTS))
 
 /* test vectors from
  * http://csrc.nist.gov/groups/STM/cavp/block-cipher-modes.html
  */
-#ifdef WOLFSSL_AES_128
+#ifdef CI_AES_128
 static int aes_xts_128_test(void)
 {
     XtsAes *aes = NULL;
@@ -2484,9 +2484,9 @@ static int aes_xts_128_test(void)
 
     return ret;
 }
-#endif /* WOLFSSL_AES_128 */
+#endif /* CI_AES_128 */
 
-#ifdef WOLFSSL_AES_256
+#ifdef CI_AES_256
 static int aes_xts_256_test(void)
 {
     XtsAes *aes = NULL;
@@ -2972,19 +2972,19 @@ static int aes_xts_256_test(void)
 
     return ret;
 }
-#endif /* WOLFSSL_AES_256 */
+#endif /* CI_AES_256 */
 
 static int linuxkm_test_aesxts(void) {
     int ret;
 
-    #ifdef WOLFSSL_AES_128
+    #ifdef CI_AES_128
     ret = aes_xts_128_test();
     if (ret != 0) {
         pr_err("aes_xts_128_test() failed with retval %d.\n", ret);
         goto out;
     }
     #endif
-    #ifdef WOLFSSL_AES_256
+    #ifdef CI_AES_256
     ret = aes_xts_256_test();
     if (ret != 0) {
         pr_err("aes_xts_256_test() failed with retval %d.\n", ret);
@@ -2997,7 +2997,7 @@ out:
     return ret;
 }
 
-#endif /* WOLFSSL_AES_XTS &&
+#endif /* CI_AES_XTS &&
         * (LINUXKM_LKCAPI_REGISTER_ALL || LINUXKM_LKCAPI_REGISTER_AESXTS)
         */
 
@@ -3078,7 +3078,7 @@ static int linuxkm_lkcapi_register(void)
     REGISTER_ALG(cbcAesAlg, crypto_register_skcipher, linuxkm_test_aescbc);
 #endif
 
-#if defined(WOLFSSL_AES_CFB) && \
+#if defined(CI_AES_CFB) && \
     (defined(LINUXKM_LKCAPI_REGISTER_ALL) || \
      defined(LINUXKM_LKCAPI_REGISTER_AESCFB))
 
@@ -3092,7 +3092,7 @@ static int linuxkm_lkcapi_register(void)
     REGISTER_ALG(gcmAesAead, crypto_register_aead, linuxkm_test_aesgcm);
 #endif
 
-#if defined(WOLFSSL_AES_XTS) && \
+#if defined(CI_AES_XTS) && \
     (defined(LINUXKM_LKCAPI_REGISTER_ALL) || \
      defined(LINUXKM_LKCAPI_REGISTER_AESXTS))
 
@@ -3130,7 +3130,7 @@ static void linuxkm_lkcapi_unregister(void)
 
     UNREGISTER_ALG(cbcAesAlg, crypto_unregister_skcipher);
 #endif
-#if defined(WOLFSSL_AES_CFB) && \
+#if defined(CI_AES_CFB) && \
     (defined(LINUXKM_LKCAPI_REGISTER_ALL) || \
      defined(LINUXKM_LKCAPI_REGISTER_AESCFB))
 
@@ -3142,7 +3142,7 @@ static void linuxkm_lkcapi_unregister(void)
 
     UNREGISTER_ALG(gcmAesAead, crypto_unregister_aead);
 #endif
-#if defined(WOLFSSL_AES_XTS) && \
+#if defined(CI_AES_XTS) && \
     (defined(LINUXKM_LKCAPI_REGISTER_ALL) || \
      defined(LINUXKM_LKCAPI_REGISTER_AESXTS))
 

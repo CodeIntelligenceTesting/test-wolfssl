@@ -6,7 +6,7 @@
     hardware such as Key Store, Secure Element, HSM, PKCS11 or TPM.
 
     For STSAFE with Crypto Callbacks example see
-    wolfcrypt/src/port/st/stsafe.c and the wolfSSL_STSAFE_CryptoDevCb function.
+    wolfcrypt/src/port/st/stsafe.c and the cI_STSAFE_CryptoDevCb function.
 
     For TPM based crypto callbacks example see the wolfTPM2_CryptoDevCb 
     function in wolfTPM src/tpm2_wrap.c
@@ -21,8 +21,8 @@
 
     _Example_
     \code
-    #include <wolfssl/wolfcrypt/settings.h>
-    #include <wolfssl/wolfcrypt/cryptocb.h>
+    #include <ci/wolfcrypt/settings.h>
+    #include <ci/wolfcrypt/cryptocb.h>
     static int myCryptoCb_Func(int devId, wc_CryptoInfo* info, void* ctx)
     {
         int ret = CRYPTOCB_UNAVAILABLE;
@@ -78,12 +78,12 @@
 
     int devId = 1;
     wc_CryptoCb_RegisterDevice(devId, myCryptoCb_Func, &myCtx);
-    wolfSSL_CTX_SetDevId(ctx, devId);
+    cI_CTX_SetDevId(ctx, devId);
     \endcode
 
     \sa wc_CryptoCb_UnRegisterDevice
-    \sa wolfSSL_SetDevId
-    \sa wolfSSL_CTX_SetDevId
+    \sa cI_SetDevId
+    \sa cI_CTX_SetDevId
 */
 int  wc_CryptoCb_RegisterDevice(int devId, CryptoDevCallbackFunc cb, void* ctx);
 
@@ -101,11 +101,11 @@ int  wc_CryptoCb_RegisterDevice(int devId, CryptoDevCallbackFunc cb, void* ctx);
     \code
     wc_CryptoCb_UnRegisterDevice(devId);
     devId = INVALID_DEVID;
-    wolfSSL_CTX_SetDevId(ctx, devId);
+    cI_CTX_SetDevId(ctx, devId);
     \endcode
 
     \sa wc_CryptoCb_RegisterDevice
-    \sa wolfSSL_SetDevId
-    \sa wolfSSL_CTX_SetDevId
+    \sa cI_SetDevId
+    \sa cI_CTX_SetDevId
 */
 void wc_CryptoCb_UnRegisterDevice(int devId);

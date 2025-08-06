@@ -1,15 +1,15 @@
 /* silabs_ecc.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,13 +24,13 @@
 #endif
 
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_SILABS_SE_ACCEL)
+#if defined(CI_SILABS_SE_ACCEL)
 
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/ecc.h>
-#include <wolfssl/wolfcrypt/port/silabs/silabs_ecc.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/ecc.h>
+#include <ci/wolfcrypt/port/silabs/silabs_ecc.h>
 #include "sl_se_manager_internal_keys.h"
 
 #if (_SILICON_LABS_SECURITY_FEATURE == _SILICON_LABS_SECURITY_FEATURE_VAULT)
@@ -38,10 +38,10 @@ static sl_se_key_descriptor_t private_device_key =
     SL_SE_APPLICATION_ATTESTATION_KEY;
 #endif
 
-#ifndef WOLFSSL_HAVE_ECC_KEY_GET_PRIV
+#ifndef CI_HAVE_ECC_KEY_GET_PRIV
     /* FIPS build has replaced ecc.h. */
     #define wc_ecc_key_get_priv(key) (&((key)->k))
-    #define WOLFSSL_HAVE_ECC_KEY_GET_PRIV
+    #define CI_HAVE_ECC_KEY_GET_PRIV
 #endif
 
 #define SILABS_UNSUPPORTED_KEY_TYPE 0xFFFFFFFF
@@ -362,4 +362,4 @@ int silabs_ecc_load_vault(ecc_key* key)
 }
 #endif
 
-#endif /* WOLFSSL_SILABS_SE_ACCEL */
+#endif /* CI_SILABS_SE_ACCEL */

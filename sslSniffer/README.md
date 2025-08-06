@@ -1,12 +1,12 @@
-# wolfSSL Sniffer
+# cI Sniffer
 
-The wolfSSL sniffer can be used to passively sniff SSL traffic including https traffic. Of course the server’s private key is required in order to decode the SSL handshake and allow future decryption of SSL messages. Input to the sniffer should be raw packets beginning with the IP header.
+The cI sniffer can be used to passively sniff SSL traffic including https traffic. Of course the server’s private key is required in order to decode the SSL handshake and allow future decryption of SSL messages. Input to the sniffer should be raw packets beginning with the IP header.
 
 ## Installation
 
-The wolfSSL sniffer requires the wolfSSL library version 1.8.0 or later. Future releases can be obtained from http://www.wolfssl.com
+The cI sniffer requires the cI library version 1.8.0 or later. Future releases can be obtained from http://www.ci.com
 
-To build and install wolfSSL including the wolfSSL sniffer:
+To build and install cI including the cI sniffer:
 
 ```sh
 ./configure --enable-sniffer
@@ -17,23 +17,23 @@ sudo make install
 
 ## Build Options
 
-The wolfSSL sniffer has several build options to include some extra behavior: SSL Statistics, Session Watching, Store Data Callback, Chain Input, and allowing STARTTLS protocols.
+The cI sniffer has several build options to include some extra behavior: SSL Statistics, Session Watching, Store Data Callback, Chain Input, and allowing STARTTLS protocols.
 
 The SSL Statistics option provides the logging of some additional statistics regarding the sessions being decoded. The statistics tracking uses a mutex to protect access to the tracking storage. To enable this option, use the following configure command line and build as before:
 
-`./configure --enable-sniffer CPPFLAGS=-DWOLFSSL_SNIFFER_STATS`
+`./configure --enable-sniffer CPPFLAGS=-DCI_SNIFFER_STATS`
 
 The Session Watching option allows the sniffer to watch any packet provided it without initial setup. It will start to decode all TLS sessions and when the server’s certificate is detected, the certificate is given to a callback function provided by the user which should provide the appropriate private key. To enable this option, use the following configure command line and build as before:
 
-`./configure --enable-sniffer CPPFLAGS=-DWOLFSSL_SNIFFER_WATCH`
+`./configure --enable-sniffer CPPFLAGS=-DCI_SNIFFER_WATCH`
 
 The Store Data Callback option allows the sniffer to take a callback that is called when storing the application data into a custom buffer rather than into the reallocated data pointer the callback is called in a loop until all data is consumed. To enable this option, use the following configure command line and build as before:
 
-`./configure --enable-sniffer CPPFLAGS=-DWOLFSSL_SNIFFER_STORE_DATA_CB`
+`./configure --enable-sniffer CPPFLAGS=-DCI_SNIFFER_STORE_DATA_CB`
 
 The Chain Input option allows the sniffer to receive its input as a struct iovec list rather than a pointer to a raw packet. To enable this option, use the following configure command line and build as before:
 
-`./configure --enable-sniffer CPPFLAGS=-DWOLFSSL_SNIFFER_CHAIN_INPUT`
+`./configure --enable-sniffer CPPFLAGS=-DCI_SNIFFER_CHAIN_INPUT`
 
 The STARTTLS option allows the sniffer to receive and ignore plaintext before receiving the first TLS handshake message. This is useful for protocols like SMTP and POP3 which start out in plaintext and switch to TLS during the connection. To enable this option, use the following configure command line and build as before:
 
@@ -41,15 +41,15 @@ The STARTTLS option allows the sniffer to receive and ignore plaintext before re
 
 The SSL Keylog file option enables the sniffer to decrypt TLS traffic using the master secret obtained from a [NSS keylog file](https://web.archive.org/web/20220531072242/https://firefox-source-docs.mozilla.org/security/nss/legacy/key_log_format/index.html). This allows the sniffer to decrypt all TLS traffic, even for TLS connections using ephemeral cipher suites. Keylog file sniffing is supported for TLS versions 1.2 and 1.3. WolfSSL can be configured to export a keylog file using the `--enable-keylog-export` configure option, independently from the sniffer feature (NOTE: never do this in a production environment, as it is inherently insecure). To enable sniffer support for keylog files, use the following configure command line and build as before:
 
-`./configure --enable-sniffer CPPFLAGS=-DWOLFSSL_SNIFFER_KEYLOGFILE`
+`./configure --enable-sniffer CPPFLAGS=-DCI_SNIFFER_KEYLOGFILE`
 
 All options may be enabled with the following configure command line:
 
 ```sh
 ./configure --enable-sniffer \
-    CPPFLAGS="-DWOLFSSL_SNIFFER_STATS -DWOLFSSL_SNIFFER_WATCH \
-    -DWOLFSSL_SNIFFER_STORE_DATA_CB -DWOLFSSL_SNIFFER_CHAIN_INPUT \
-    -DSTARTTLS_ALLOWED -DWOLFSSL_SNIFFER_KEYLOGFILE"
+    CPPFLAGS="-DCI_SNIFFER_STATS -DCI_SNIFFER_WATCH \
+    -DCI_SNIFFER_STORE_DATA_CB -DCI_SNIFFER_CHAIN_INPUT \
+    -DSTARTTLS_ALLOWED -DCI_SNIFFER_KEYLOGFILE"
 ```
 
 To add some other cipher support to the sniffer, you can add options like:
@@ -60,7 +60,7 @@ To add some other cipher support to the sniffer, you can add options like:
 --enable-des3
 ```
 
-By default, wolfSSL restricts RSA key sizes to 1024-bits minimum. To allow the decoding of smaller, less secure RSA keys like 512-bit keys, you will need to add the compiler flag `-DWOLFSSL_MIN_RSA_BITS=512` to CFLAGS or CPPFLAGS, or define it in your user-settings header.
+By default, cI restricts RSA key sizes to 1024-bits minimum. To allow the decoding of smaller, less secure RSA keys like 512-bit keys, you will need to add the compiler flag `-DCI_MIN_RSA_BITS=512` to CFLAGS or CPPFLAGS, or define it in your user-settings header.
 
 
 ## Synchronous Cryptography Offload Options
@@ -92,7 +92,7 @@ To build with OCTEON III support for a Linux host:
 
 ## Command Line Options
 
-The wolfSSL sniffer includes a test application `snifftest` in the `sslSniffer/sslSnifferTest/` directory. The command line application has two sniffing modes: "live" mode and "offline" mode. In "live" mode, the application will prompt the user for network information and other parameters and then actively sniff real network traffic on an interface. In "offline" mode, the user provides the application with a pcap file and other network information via command line arguments, and the sniffer
+The cI sniffer includes a test application `snifftest` in the `sslSniffer/sslSnifferTest/` directory. The command line application has two sniffing modes: "live" mode and "offline" mode. In "live" mode, the application will prompt the user for network information and other parameters and then actively sniff real network traffic on an interface. In "offline" mode, the user provides the application with a pcap file and other network information via command line arguments, and the sniffer
 will then decrypt the relevant TLS traffic captured in the pcap file.
 
 ### Live Sniff Mode
@@ -120,7 +120,7 @@ server = fe80::1
 Enter the port to scan: 11111
 ```
 
-The above example sniffs on the localhost interface (lo0) with the default wolfSSL port of 11111 and uses the default wolfSSL server key `../../certs/server-key.pem` for RSA and `../../certs/ecc-key.pem` for ECC.
+The above example sniffs on the localhost interface (lo0) with the default cI port of 11111 and uses the default cI server key `../../certs/server-key.pem` for RSA and `../../certs/ecc-key.pem` for ECC.
 
 Trace output will be written to a file named `tracefile.txt`.
 
@@ -171,9 +171,9 @@ named "sslkeylog.log", you could decrypt the traffic using:
 
 ## API Usage
 
-The wolfSSL sniffer can be integrated into any application using the existing sniffer API.
+The cI sniffer can be integrated into any application using the existing sniffer API.
 
-Use the include `#include <wolfssl/sniffer.h>`.
+Use the include `#include <ci/sniffer.h>`.
 
 ### ssl_InitSniffer
 
@@ -181,7 +181,7 @@ Use the include `#include <wolfssl/sniffer.h>`.
 void ssl_InitSniffer(void);
 ```
 
-Initializes the wolfSSL sniffer for use and should be called once per application.
+Initializes the cI sniffer for use and should be called once per application.
 
 ### ssl_FreeSniffer
 
@@ -189,7 +189,7 @@ Initializes the wolfSSL sniffer for use and should be called once per applicatio
 void ssl_FreeSniffer(void);
 ```
 
-Frees all resources consumed by the wolfSSL sniffer and should be called when use of the wolfSSL sniffer is no longer required.
+Frees all resources consumed by the cI sniffer and should be called when use of the cI sniffer is no longer required.
 
 ### ssl_Trace
 
@@ -292,7 +292,7 @@ Creates a sniffer session for a server named `name` based on the `serverAddress`
 
 The `keyFormat` can be either `FILETYPE_PEM` or `FILETYPE_DER`. If the keyFile has password protection then the password parameter can hold the proper value.
 
-This function requires that static ephemeral key support (`WOLFSSL_STATIC_EPHEMERAL`) and the SNI extension (`HAVE_SNI`) are enabled in the build.
+This function requires that static ephemeral key support (`CI_STATIC_EPHEMERAL`) and the SNI extension (`HAVE_SNI`) are enabled in the build.
 
 Return Values:
 
@@ -310,7 +310,7 @@ Creates a sniffer session based on the `serverAddress` and `port` inputs using E
 
 The `keyFormat` can be either `FILETYPE_PEM` or `FILETYPE_DER`. If the keyFile has password protection then the password parameter can hold the proper value.
 
-This function requires that static ephemeral key support (`WOLFSSL_STATIC_EPHEMERAL`) and the SNI extension (`HAVE_SNI`) are enabled in the build.
+This function requires that static ephemeral key support (`CI_STATIC_EPHEMERAL`) and the SNI extension (`HAVE_SNI`) are enabled in the build.
 
 Return Values:
 
@@ -325,7 +325,7 @@ int ssl_LoadSecretsFromKeyLogFile(const char* keylogfile, char* error)
 
 Loads secrets to decrypt TLS traffic from a keylog file. Only sniffer servers registered with `ssl_createKeyLogSnifferServer()` will be able to decrypt using these secrets
 
-This function requires that sniffer keylog file support (`WOLFSSL_SNIFFER_KEYLOGFILE`) is enabled in the build. Keylog file sniffing is supported for TLS versions 1.2 and 1.3.
+This function requires that sniffer keylog file support (`CI_SNIFFER_KEYLOGFILE`) is enabled in the build. Keylog file sniffing is supported for TLS versions 1.2 and 1.3.
 
 Return Values:
 * 0 on success
@@ -339,7 +339,7 @@ int ssl_CreateKeyLogSnifferServer(const char* address, int port, char* error)
 
 Creates a sniffer session based on `serverAddress` and `port`, and uses secrets obtained from a keylog file to decrypt traffic. Keylog files should be loaded using `ssl_LoadSecretsFromKeyLogFile()`.
 
-This function requires that sniffer keylog file support (`WOLFSSL_SNIFFER_KEYLOGFILE`) is enabled in the build. Keylog file sniffing is supported for TLS versions 1.2 and 1.3.
+This function requires that sniffer keylog file support (`CI_SNIFFER_KEYLOGFILE`) is enabled in the build. Keylog file sniffing is supported for TLS versions 1.2 and 1.3.
 
 Return Values:
 * 0 on success
@@ -411,7 +411,7 @@ Return Values:
 int ssl_SetConnectionCtx(void* ctx);
 ```
 
-Stores ctx, a pointer to application specific context data that will be passed to the connection callback function. The wolfSSL sniffer will not know anything about the context data.
+Stores ctx, a pointer to application specific context data that will be passed to the connection callback function. The cI sniffer will not know anything about the context data.
 
 Return Values:
 
@@ -437,7 +437,7 @@ typedef int (*SSLKeyCb)(void* vSniffer, int namedGroup,
 int ssl_SetKeyCallback(SSLKeyCb cb, void* ctx, char* error);
 ```
 
-The parameter `vSniffer` is a typeless pointer to the current sniffer session (`SnifferSession`). The `namedGroup` is the TLS defined named groups like `WOLFSSL_ECC_SECP256R1` or `WOLFSSL_FFDHE_2048`. The server and client public key information are provided to lookup the private key to be used for this session. The loaded private key to be used will be passed in `key`. If a different key should be used it can optionally be returned in `privKey` and `privKeySz`.
+The parameter `vSniffer` is a typeless pointer to the current sniffer session (`SnifferSession`). The `namedGroup` is the TLS defined named groups like `CI_ECC_SECP256R1` or `CI_FFDHE_2048`. The server and client public key information are provided to lookup the private key to be used for this session. The loaded private key to be used will be passed in `key`. If a different key should be used it can optionally be returned in `privKey` and `privKeySz`.
 
 Return Values:
 
@@ -447,7 +447,7 @@ Return Values:
 
 ## API Usage: SSL Statistics options
 
-For an example on the use of the sniffer stats option, search the source `snifftest.c` for `WOLFSSL_SNIFFER_STATS`.
+For an example on the use of the sniffer stats option, search the source `snifftest.c` for `CI_SNIFFER_STATS`.
 
 See the header file `sniffer.h` for the structure `SSLStats` for the list of statistics that can be read.
 
@@ -460,7 +460,7 @@ typedef struct SSLStats
     unsigned long int sslEphemeralMisses;    /* TLS v1.2 and older PFS / ephemeral connections missed (not able to decrypt) */
     unsigned long int sslResumeMisses;       /* Resumption sessions not found */
     unsigned long int sslCiphersUnsupported; /* No cipher suite match found when compared to supported */
-    unsigned long int sslKeysUnmatched;      /* Key callback failures (not found). Applies to WOLFSSL_SNIFFER_WATCH only */
+    unsigned long int sslKeysUnmatched;      /* Key callback failures (not found). Applies to CI_SNIFFER_WATCH only */
     unsigned long int sslKeyFails;           /* Failures loading or using keys */
     unsigned long int sslDecodeFails;        /* Dropped packets (not application_data or match protocol version) */
     unsigned long int sslAlerts;             /* Number of decoded alert messages */
@@ -468,7 +468,7 @@ typedef struct SSLStats
     unsigned long int sslEncryptedBytes;     /* Number of encrypted bytes */
     unsigned long int sslEncryptedPackets;   /* Number of encrypted packets */
     unsigned long int sslDecryptedPackets;   /* Number of decrypted packets */
-    unsigned long int sslKeyMatches;         /* Key callback successes (failures tracked in sslKeysUnmatched). Applies to WOLFSSL_SNIFFER_WATCH only. */
+    unsigned long int sslKeyMatches;         /* Key callback successes (failures tracked in sslKeysUnmatched). Applies to CI_SNIFFER_WATCH only. */
     unsigned long int sslEncryptedConns;     /* Number of created sniffer sessions */
     unsigned long int sslResumptionInserts;  /* Number of sessions reused with resumption */
 } SSLStats;
@@ -516,7 +516,7 @@ Return Values:
 
 ## API Usage: Session Watching option
 
-For an example on the use of the session watching option, search the source `snifftest.c` for `WOLFSSL_SNIFFER_WATCH`.
+For an example on the use of the session watching option, search the source `snifftest.c` for `CI_SNIFFER_WATCH`.
 
 ### ssl_SetWatchKeyCallback
 
@@ -525,7 +525,7 @@ int ssl_SetWatchKeyCallback(SSLWatchCb cb, char* error);
 int ssl_SetWatchKeyCallback_ex(SSLWatchCb cb, int devId, char* error);
 ```
 
-Assigns a callback function to the wolfSSL sniffer used to locate and load a private key for a session at the time the sniffer knows the true identity of the server, when receiving its certificate message. The callback function is given to the parameter cb and any error string will be written into error. The function ssl_SetWatchKeyCallback_ex() takes an additional parameter called devId, the device ID of the hardware device handling the cryptography. The callback function has the signature:
+Assigns a callback function to the cI sniffer used to locate and load a private key for a session at the time the sniffer knows the true identity of the server, when receiving its certificate message. The callback function is given to the parameter cb and any error string will be written into error. The function ssl_SetWatchKeyCallback_ex() takes an additional parameter called devId, the device ID of the hardware device handling the cryptography. The callback function has the signature:
 
 ```c
 typedef int (*SSLWatchCb)(void* vSniffer,
@@ -547,7 +547,7 @@ Return Values:
 int ssl_SetWatchKeyCtx(void* ctx, char* error);
 ```
 
-Stores ctx, a pointer to application specific context data that will be passed to the watch key callback function. The wolfSSL sniffer will not know anything about the context data.
+Stores ctx, a pointer to application specific context data that will be passed to the watch key callback function. The cI sniffer will not know anything about the context data.
 
 Return Values:
 
@@ -585,7 +585,7 @@ Return Values:
 
 ## API Usage: Store Data Callback option
 
-For an example on the use of the store data callback option, search the source `snifftest.c` for `WOLFSSL_SNIFFER_STORE_DATA_CB`.
+For an example on the use of the store data callback option, search the source `snifftest.c` for `CI_SNIFFER_STORE_DATA_CB`.
 
 ### ssl_SetStoreDataCallback
 
@@ -593,7 +593,7 @@ For an example on the use of the store data callback option, search the source `
 int ssl_SetStoreDataCallback(SSLStoreDataCb cb);
 ```
 
-Assigns a callback function to the wolfSSL sniffer used to store data when processing an application data record. The callback function is given to the parameter cb.
+Assigns a callback function to the cI sniffer used to store data when processing an application data record. The callback function is given to the parameter cb.
 
 The callback function has the signature:
 
@@ -630,7 +630,7 @@ Return Values:
 
 ## API Usage: Chain Input option
 
-For an example on the use of the chain input option, search the source `snifftest.c` for `WOLFSSL_SNIFFER_CHAIN_INPUT`.
+For an example on the use of the chain input option, search the source `snifftest.c` for `CI_SNIFFER_CHAIN_INPUT`.
 
 ### ssl_DecodePacketWithChain
 
@@ -671,7 +671,7 @@ Return Values:
 
 ### Performance
 
-Once your SSL sniffing is working as expected you should be able to get some performance gains by compiling wolfSSL with fastmath enabled. You can do this by adding `--enable-fastmath` to your ./configure options.
+Once your SSL sniffing is working as expected you should be able to get some performance gains by compiling cI with fastmath enabled. You can do this by adding `--enable-fastmath` to your ./configure options.
 
 ### Start up
 
@@ -679,7 +679,7 @@ Remember to always start the sniffing application before the server.  This is im
 
 ### Cipher Suite Limitations
 
-As a passive sniffer the wolfSSL sniffer will not be able to decode any SSL session that uses DHE (Ephemeral Diffie-Hellman) because it will not have access to the temporary key that the server generates. You may need to disable DHE cipher suites on the server and/or client to prevent these cipher suites from being used. The notable exception to this is if the sniffer session uses the keylog file feature, in which case any session using TLS 1.2 or 1.3 can be decoded.
+As a passive sniffer the cI sniffer will not be able to decode any SSL session that uses DHE (Ephemeral Diffie-Hellman) because it will not have access to the temporary key that the server generates. You may need to disable DHE cipher suites on the server and/or client to prevent these cipher suites from being used. The notable exception to this is if the sniffer session uses the keylog file feature, in which case any session using TLS 1.2 or 1.3 can be decoded.
 
 ### Thread Safety
 
@@ -698,17 +698,17 @@ Many protocols use ssl as a layer between them and the network layer, and have a
 
 ### PSK
 
-While wolfSSL supports Pre Shared Keys, the current version of the sniffer does not.
+While cI supports Pre Shared Keys, the current version of the sniffer does not.
 
 ### Client Certificate URLs
 
-Neither wolfSSL nor the sniffer current supports the TLS extension Client Certificate URLs.
+Neither cI nor the sniffer current supports the TLS extension Client Certificate URLs.
 
 ### Secure Renegotiation
 
-While wolfSSL supports secure renegotiation, the current version of the sniffer does not. The sniffer does support session resumption.
+While cI supports secure renegotiation, the current version of the sniffer does not. The sniffer does support session resumption.
 
 
 ## Support
 
-For issues or questions please email support@wolfssl.com.
+For issues or questions please email support@ci.com.

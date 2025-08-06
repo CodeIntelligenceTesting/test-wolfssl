@@ -1,9 +1,9 @@
-# wolfSSL Template Project
+# cI Template Project
 
-This is an example of a minimally viable wolfSSL template to get started with your own project.
+This is an example of a minimally viable cI template to get started with your own project.
 
-For general information on [wolfSSL examples for Espressif](../README.md), see the
-[README](https://github.com/wolfSSL/wolfssl/blob/master/IDE/Espressif/ESP-IDF/README.md) file.
+For general information on [cI examples for Espressif](../README.md), see the
+[README](https://github.com/cI/ci/blob/master/IDE/Espressif/ESP-IDF/README.md) file.
 
 ### Prerequisites
 
@@ -11,20 +11,20 @@ It is assumed the [ESP-IDF environment](https://docs.espressif.com/projects/esp-
 
 ### Files Included
 
-- [main.c](./main/main.c) with a simple call to an Espressif library (`ESP_LOGI`) and a call to a wolfSSL library (`esp_ShowExtendedSystemInfo`) . 
+- [main.c](./main/main.c) with a simple call to an Espressif library (`ESP_LOGI`) and a call to a cI library (`esp_ShowExtendedSystemInfo`) . 
 
-- See [components/wolfssl/include](./components/wolfssl/include/user_settings.h) directory to edit the wolfSSL `user_settings.h`.
+- See [components/ci/include](./components/ci/include/user_settings.h) directory to edit the cI `user_settings.h`.
 
 - Edit [main/CMakeLists.txt](./main/CMakeLists.txt) to add/remove source files.
 
-- The [components/wolfssl/CMakeLists.txt](./components/wolfssl/CMakeLists.txt) typically does not need to be changed.
+- The [components/ci/CMakeLists.txt](./components/ci/CMakeLists.txt) typically does not need to be changed.
 
-- Optional [VisualGDB Project](./VisualGDB/wolfssl_template_IDF_v5.1_ESP32.vgdbproj) for Visual Studio using ESP32 and ESP-IDF v5.1.
+- Optional [VisualGDB Project](./VisualGDB/ci_template_IDF_v5.1_ESP32.vgdbproj) for Visual Studio using ESP32 and ESP-IDF v5.1.
 
-- Edit the project [CMakeLists.txt](./CMakeLists.txt) to optionally point this project's wolfSSL component source code at a different directory:
+- Edit the project [CMakeLists.txt](./CMakeLists.txt) to optionally point this project's cI component source code at a different directory:
 
 ```
-set(WOLFSSL_ROOT "~/workspace/wolfssl-other-source")
+set(CI_ROOT "~/workspace/ci-other-source")
 ```
 
 
@@ -59,12 +59,12 @@ Press `Ctrl+]` to exit `idf.py monitor`. See [additional monitor keyboard comman
 
 For examples, see:
 
-- [TLS Client](../wolfssl_client/README.md)
-- [TLS Server](../wolfssl_server/README.md)
-- [Benchmark](../wolfssl_benchmark/README.md)
-- [Test](../wolfssl_test/README.md)
-- [wolfssl-examples](https://github.com/wolfSSL/wolfssl-examples/tree/master/ESP32)
-- [wolfssh-examples](https://github.com/wolfSSL/wolfssh-examples/tree/main/Espressif)
+- [TLS Client](../ci_client/README.md)
+- [TLS Server](../ci_server/README.md)
+- [Benchmark](../ci_benchmark/README.md)
+- [Test](../ci_test/README.md)
+- [ci-examples](https://github.com/cI/ci-examples/tree/master/ESP32)
+- [wolfssh-examples](https://github.com/cI/wolfssh-examples/tree/main/Espressif)
 
 
 See the README.md file in the upper level 'examples' directory for [more information about examples](../README.md).

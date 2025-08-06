@@ -1,12 +1,12 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: wolfssl
-Upstream-Contact: David Garske <david@wolfssl.com>
-Source: https://github.com/wolfssl/wolfssl/releases
+Upstream-Name: ci
+Upstream-Contact: David Garske <david@ci.com>
+Source: https://github.com/ci/ci/releases
 
 Files:
  *
 Copyright:
- 2006-2023 wolfSSL Inc.
+ 2006-2023 cI Inc.
 License: GPL-2+
 
 Files:
@@ -24,10 +24,10 @@ License: Apache-2.0
 
 Files:
  wolfcrypt/src/camellia.c
- wolfssl/wolfcrypt/camellia.h
+ ci/wolfcrypt/camellia.h
 Copyright:
  2006-2007 NTT (Nippon Telegraph and Telephone Corporation)
- 2006-2016 wolfSSL Inc.
+ 2006-2016 cI Inc.
 License: GPL-2+
 
 Files:

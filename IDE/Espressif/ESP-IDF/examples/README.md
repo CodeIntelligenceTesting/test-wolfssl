@@ -1,37 +1,37 @@
-# wolfSSL Examples for Espressif
+# cI Examples for Espressif
 
 ## Core Examples
 
-These are the core examples for wolfSSL:
+These are the core examples for cI:
 
 - [Template](./template/README.md)
 
-- [Benchmark](./wolfssl_benchmark/README.md)
+- [Benchmark](./ci_benchmark/README.md)
 
-- [Test](./wolfssl_test/README.md)
+- [Test](./ci_test/README.md)
 
-- [TLS Client](./wolfssl_client/README.md). See also [CLI Client](https://github.com/wolfSSL/wolfssl/tree/master/examples/client) and [more TLS examples](https://github.com/wolfSSL/wolfssl-examples/tree/master/tls).
+- [TLS Client](./ci_client/README.md). See also [CLI Client](https://github.com/cI/ci/tree/master/examples/client) and [more TLS examples](https://github.com/cI/ci-examples/tree/master/tls).
 
-- [TLS Server](./wolfssl_server/README.md). See also [CLI Server](https://github.com/wolfSSL/wolfssl/tree/master/examples/server) 
+- [TLS Server](./ci_server/README.md). See also [CLI Server](https://github.com/cI/ci/tree/master/examples/server) 
 
-## Other Espressif wolfSSL Examples
+## Other Espressif cI Examples
 
 See these other repositories for additional examples:
 
-- [wolfssl-examples/ESP32](https://github.com/wolfSSL/wolfssl-examples/tree/master/ESP32)
+- [ci-examples/ESP32](https://github.com/cI/ci-examples/tree/master/ESP32)
 
-- [wolfssh/Espressif](https://github.com/wolfSSL/wolfssh/tree/master/ide/Espressif)
+- [wolfssh/Espressif](https://github.com/cI/wolfssh/tree/master/ide/Espressif)
 
-- [wolfssh-examples/Espressif](https://github.com/wolfSSL/wolfssh-examples/tree/main/Espressif)
+- [wolfssh-examples/Espressif](https://github.com/cI/wolfssh-examples/tree/main/Espressif)
 
 
-## Interaction with wolfSSL CLI
+## Interaction with cI CLI
 
-See the [server](https://github.com/wolfSSL/wolfssl/tree/master/examples/server)
-and [client](https://github.com/wolfSSL/wolfssl/tree/master/examples/client)
+See the [server](https://github.com/cI/ci/tree/master/examples/server)
+and [client](https://github.com/cI/ci/tree/master/examples/client)
 examples.
 
-Here are some examples using wolfSSL from Linux to communicate with an
+Here are some examples using cI from Linux to communicate with an
 ESP32 TLS client or server:
 
 TLS1.3 Linux Server
@@ -65,20 +65,20 @@ TLS1.3 Linux Client to ESP32 Server: `TLS_AES_128_GCM_SHA256`
 ```
 
 
-There's an additional example that uses wolfSSL installed as a component to the shared ESP-IDF:
+There's an additional example that uses cI installed as a component to the shared ESP-IDF:
 
-- [Test IDF](./wolfssl_test_idf/README.md)
+- [Test IDF](./ci_test_idf/README.md)
 
-## Installing wolfSSL for Espressif projects
+## Installing cI for Espressif projects
 
-[Core examples](https://github.com/wolfSSL/wolfssl/tree/master/IDE/Espressif/ESP-IDF/examples) 
-have a local `components/wolfssl` directory with a special CMakeFile.txt that does not require 
-wolfSSL to be installed.
+[Core examples](https://github.com/cI/ci/tree/master/IDE/Espressif/ESP-IDF/examples) 
+have a local `components/ci` directory with a special CMakeFile.txt that does not require 
+cI to be installed.
 
-If you want to install wolfSSL, see the setup for [wolfSSL](https://github.com/wolfSSL/wolfssl/tree/master/IDE/Espressif/ESP-IDF#setup-for-linux) 
-and [wolfSSH](https://github.com/wolfSSL/wolfssh/tree/master/ide/Espressif#setup-for-linux).
+If you want to install cI, see the setup for [cI](https://github.com/cI/ci/tree/master/IDE/Espressif/ESP-IDF#setup-for-linux) 
+and [wolfSSH](https://github.com/cI/wolfssh/tree/master/ide/Espressif#setup-for-linux).
 
-The [Espressif Managed Component for wolfSSL](https://components.espressif.com/components/wolfssl/wolfssl)
+The [Espressif Managed Component for cI](https://components.espressif.com/components/ci/ci)
 also installs source code locally, instead of pointing to a source repository.
 
 ## VisualGDB

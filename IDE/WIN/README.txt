@@ -1,14 +1,14 @@
-# Notes on the wolfssl-fips project
+# Notes on the ci-fips project
 
 First, if you did not get the FIPS files with your archive, you must contact
-wolfSSL to obtain them.
+cI to obtain them.
 
-The IDE/WIN/wolfssl-fips.sln solution is for the original FIPS #2425 certificate.
-See IDE/WIN10/wolfssl-fips.sln for the FIPS v2 #3389 or later Visual Studio solution.
+The IDE/WIN/ci-fips.sln solution is for the original FIPS #2425 certificate.
+See IDE/WIN10/ci-fips.sln for the FIPS v2 #3389 or later Visual Studio solution.
 
-# Building the wolfssl-fips project
+# Building the ci-fips project
 
-The wolfCrypt FIPS library for Windows is a part of the wolfSSL library. It
+The wolfCrypt FIPS library for Windows is a part of the cI library. It
 must be built as a static library, for the moment.
 
 The library project is built with Whole Program Optimization disabled. This is
@@ -54,8 +54,8 @@ The default build options should be the proper default set of options:
  * HAVE_THREAD_LS
  * HAVE_AESGCM
  * HAVE_HASHDRBG
- * WOLFSSL_SHA384
- * WOLFSSL_SHA512
+ * CI_SHA384
+ * CI_SHA512
  * NO_RC4
  * NO_DSA
  * NO_MD4
@@ -67,7 +67,7 @@ Additionally one may enable:
 
  * HAVE_ECC
  * OPENSSL_EXTRA
- * WOLFSSL_KEY_GEN
+ * CI_KEY_GEN
 
 These settings are defined in IDE/WIN/user_settings.h.
 

@@ -1,15 +1,15 @@
 /* caam_integrity.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,13 +23,13 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #if defined(__INTEGRITY) || defined(INTEGRITY)
 
 /* build into Integrity kernel */
 #include <bsp.h>
-#include <wolfssl/wolfcrypt/port/caam/caam_driver.h>
+#include <ci/wolfcrypt/port/caam/caam_driver.h>
 
 #define CAAM_READ(reg) *(volatile unsigned int*)(reg)
 #define CAAM_WRITE(reg, in) *(volatile unsigned int*)(reg) = (in);
@@ -100,7 +100,7 @@ struct CAAM_DEVICE {
     struct JobRing              ring;
 };
 
-#define DRIVER_NAME "wolfSSL_CAAM_Driver"
+#define DRIVER_NAME "cI_CAAM_Driver"
 
 static struct CAAM_DEVICE caam;
 
@@ -272,7 +272,7 @@ static int caamInitRng(struct CAAM_DEVICE* dev)
     UINT4 reg, status;
     int ret = 0;
 
-    /* Set up use of the TRNG for seeding wolfSSL HASH-DRBG */
+    /* Set up use of the TRNG for seeding cI HASH-DRBG */
     CAAM_WRITE(CAAM_RTMCTL, CAAM_PRGM);
     CAAM_WRITE(CAAM_RTMCTL, CAAM_READ(CAAM_RTMCTL) | 0x40); /* reset */
 

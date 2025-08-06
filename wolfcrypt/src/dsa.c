@@ -1,15 +1,15 @@
 /* dsa.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,25 +24,25 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #ifndef NO_DSA
 
-#include <wolfssl/wolfcrypt/random.h>
-#include <wolfssl/wolfcrypt/wolfmath.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/sha.h>
-#include <wolfssl/wolfcrypt/dsa.h>
+#include <ci/wolfcrypt/random.h>
+#include <ci/wolfcrypt/wolfmath.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/sha.h>
+#include <ci/wolfcrypt/dsa.h>
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
-#if defined(WOLFSSL_LINUXKM) && !defined(WOLFSSL_SP_ASM)
+#if defined(CI_LINUXKM) && !defined(CI_SP_ASM)
     /* force off unneeded vector register save/restore. */
     #undef SAVE_VECTOR_REGISTERS
     #define SAVE_VECTOR_REGISTERS(...) WC_DO_NOTHING
@@ -112,7 +112,7 @@ static int CheckDsaLN(int modLen, int divLen)
     int ret = -1;
 
     switch (modLen) {
-#ifdef WOLFSSL_DSA_768_MODULUS
+#ifdef CI_DSA_768_MODULUS
         case 768:
 #endif
         case 1024:
@@ -135,7 +135,7 @@ static int CheckDsaLN(int modLen, int divLen)
 }
 
 
-#ifdef WOLFSSL_KEY_GEN
+#ifdef CI_KEY_GEN
 
 /* Create DSA key pair (&dsa->x, &dsa->y)
  *
@@ -150,7 +150,7 @@ int wc_MakeDsaKey(WC_RNG *rng, DsaKey *dsa)
 {
     byte* cBuf;
     int qSz, pSz, cSz, err;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     mp_int *tmpQ = NULL;
 #else
     mp_int tmpQ[1];
@@ -163,11 +163,11 @@ int wc_MakeDsaKey(WC_RNG *rng, DsaKey *dsa)
     pSz = mp_unsigned_bin_size(&dsa->p);
 
     /* verify (L,N) pair bit lengths */
-    if (CheckDsaLN(pSz * WOLFSSL_BIT_SIZE, qSz * WOLFSSL_BIT_SIZE) != 0)
+    if (CheckDsaLN(pSz * CI_BIT_SIZE, qSz * CI_BIT_SIZE) != 0)
         return BAD_FUNC_ARG;
 
     /* generate extra 64 bits so that bias from mod function is negligible */
-    cSz = qSz + (64 / WOLFSSL_BIT_SIZE);
+    cSz = qSz + (64 / CI_BIT_SIZE);
     cBuf = (byte*)XMALLOC((size_t)cSz, dsa->heap, DYNAMIC_TYPE_TMP_BUFFER);
     if (cBuf == NULL) {
         return MEMORY_E;
@@ -175,7 +175,7 @@ int wc_MakeDsaKey(WC_RNG *rng, DsaKey *dsa)
 
     SAVE_VECTOR_REGISTERS();
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if ((tmpQ = (mp_int *)XMALLOC(sizeof(*tmpQ), NULL, DYNAMIC_TYPE_WOLF_BIGINT)) == NULL)
         err = MEMORY_E;
     else
@@ -232,7 +232,7 @@ int wc_MakeDsaKey(WC_RNG *rng, DsaKey *dsa)
 
     XFREE(cBuf, dsa->heap, DYNAMIC_TYPE_TMP_BUFFER);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if (tmpQ != NULL) {
         mp_clear(tmpQ);
         XFREE(tmpQ, dsa->heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -250,7 +250,7 @@ int wc_MakeDsaKey(WC_RNG *rng, DsaKey *dsa)
 /* modulus_size in bits */
 int wc_MakeDsaParameters(WC_RNG *rng, int modulus_size, DsaKey *dsa)
 {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     mp_int *tmp = NULL, *tmp2 = NULL;
 #else
     mp_int tmp[1], tmp2[1];
@@ -267,7 +267,7 @@ int wc_MakeDsaParameters(WC_RNG *rng, int modulus_size, DsaKey *dsa)
      * FIPS 186-4 defines valid values (1024, 160) (2048, 256) (3072, 256)
      */
     switch (modulus_size) {
-#ifdef WOLFSSL_DSA_768_MODULUS
+#ifdef CI_DSA_768_MODULUS
     /* This key length is insecure and only included for bind 9 testing */
         case 768:
 #endif
@@ -283,7 +283,7 @@ int wc_MakeDsaParameters(WC_RNG *rng, int modulus_size, DsaKey *dsa)
     }
 
     /* modulus size in bytes */
-    msize = modulus_size / WOLFSSL_BIT_SIZE;
+    msize = modulus_size / CI_BIT_SIZE;
 
     /* allocate ram */
     buf = (unsigned char *)XMALLOC((size_t)(msize - qsize),
@@ -305,7 +305,7 @@ int wc_MakeDsaParameters(WC_RNG *rng, int modulus_size, DsaKey *dsa)
     /* force even */
     buf[msize - qsize - 1] &= (unsigned char)~1;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if (((tmp = (mp_int *)XMALLOC(sizeof(*tmp), NULL, DYNAMIC_TYPE_WOLF_BIGINT)) == NULL) ||
         ((tmp2 = (mp_int *)XMALLOC(sizeof(*tmp2), NULL, DYNAMIC_TYPE_WOLF_BIGINT)) == NULL))
         err = MEMORY_E;
@@ -389,7 +389,7 @@ int wc_MakeDsaParameters(WC_RNG *rng, int modulus_size, DsaKey *dsa)
 
     XFREE(buf, dsa->heap, DYNAMIC_TYPE_TMP_BUFFER);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if (tmp != NULL) {
         mp_clear(tmp);
         XFREE(tmp, NULL, DYNAMIC_TYPE_WOLF_BIGINT);
@@ -410,7 +410,7 @@ int wc_MakeDsaParameters(WC_RNG *rng, int modulus_size, DsaKey *dsa)
 
     return err;
 }
-#endif /* WOLFSSL_KEY_GEN */
+#endif /* CI_KEY_GEN */
 
 
 static int _DsaImportParamsRaw(DsaKey* dsa, const char* p, const char* q,
@@ -449,8 +449,8 @@ static int _DsaImportParamsRaw(DsaKey* dsa, const char* p, const char* q,
     pSz = mp_unsigned_bin_size(&dsa->p);
     qSz = mp_unsigned_bin_size(&dsa->q);
 
-    if (CheckDsaLN(pSz * WOLFSSL_BIT_SIZE, qSz * WOLFSSL_BIT_SIZE) != 0) {
-        WOLFSSL_MSG("Invalid DSA p or q parameter size");
+    if (CheckDsaLN(pSz * CI_BIT_SIZE, qSz * CI_BIT_SIZE) != 0) {
+        CI_MSG("Invalid DSA p or q parameter size");
         err = BAD_FUNC_ARG;
     }
 
@@ -550,7 +550,7 @@ int wc_DsaExportParamsRaw(DsaKey* dsa, byte* p, word32* pSz,
 
     /* export p */
     if (*pSz < pLen) {
-        WOLFSSL_MSG("Output buffer for DSA p parameter too small, "
+        CI_MSG("Output buffer for DSA p parameter too small, "
                     "required size placed into pSz");
         *pSz = pLen;
         return BUFFER_E;
@@ -561,7 +561,7 @@ int wc_DsaExportParamsRaw(DsaKey* dsa, byte* p, word32* pSz,
     /* export q */
     if (err == MP_OKAY) {
         if (*qSz < qLen) {
-            WOLFSSL_MSG("Output buffer for DSA q parameter too small, "
+            CI_MSG("Output buffer for DSA q parameter too small, "
                         "required size placed into qSz");
             *qSz = qLen;
             return BUFFER_E;
@@ -573,7 +573,7 @@ int wc_DsaExportParamsRaw(DsaKey* dsa, byte* p, word32* pSz,
     /* export g */
     if (err == MP_OKAY) {
         if (*gSz < gLen) {
-            WOLFSSL_MSG("Output buffer for DSA g parameter too small, "
+            CI_MSG("Output buffer for DSA g parameter too small, "
                         "required size placed into gSz");
             *gSz = gLen;
             return BUFFER_E;
@@ -624,7 +624,7 @@ int wc_DsaExportKeyRaw(DsaKey* dsa, byte* x, word32* xSz, byte* y, word32* ySz)
 
     /* export x */
     if (*xSz < xLen) {
-        WOLFSSL_MSG("Output buffer for DSA private key (x) too small, "
+        CI_MSG("Output buffer for DSA private key (x) too small, "
                     "required size placed into xSz");
         *xSz = xLen;
         return BUFFER_E;
@@ -635,7 +635,7 @@ int wc_DsaExportKeyRaw(DsaKey* dsa, byte* x, word32* xSz, byte* y, word32* ySz)
     /* export y */
     if (err == MP_OKAY) {
         if (*ySz < yLen) {
-            WOLFSSL_MSG("Output buffer to DSA public key (y) too small, "
+            CI_MSG("Output buffer to DSA public key (y) too small, "
                         "required size placed into ySz");
             *ySz = yLen;
             return BUFFER_E;
@@ -656,19 +656,19 @@ int wc_DsaSign(const byte* digest, byte* out, DsaKey* key, WC_RNG* rng)
 int wc_DsaSign_ex(const byte* digest, word32 digestSz, byte* out, DsaKey* key,
     WC_RNG* rng)
 {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     mp_int  *k = NULL;
     mp_int  *kInv = NULL;
     mp_int  *r = NULL;
     mp_int  *s = NULL;
     mp_int  *H = NULL;
-#ifndef WOLFSSL_MP_INVMOD_CONSTANT_TIME
+#ifndef CI_MP_INVMOD_CONSTANT_TIME
     mp_int  *b = NULL;
 #endif
     byte    *buffer = NULL;
 #else
     mp_int  k[1], kInv[1], r[1], s[1], H[1];
-#ifndef WOLFSSL_MP_INVMOD_CONSTANT_TIME
+#ifndef CI_MP_INVMOD_CONSTANT_TIME
     mp_int  b[1];
 #endif
     byte    buffer[DSA_MAX_HALF_SIZE];
@@ -683,14 +683,14 @@ int wc_DsaSign_ex(const byte* digest, word32 digestSz, byte* out, DsaKey* key,
     SAVE_VECTOR_REGISTERS(return _svr_ret;);
 
     do {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         k = (mp_int *)XMALLOC(sizeof *k, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
         kInv = (mp_int *)XMALLOC(sizeof *kInv, key->heap,
                                  DYNAMIC_TYPE_TMP_BUFFER);
         r = (mp_int *)XMALLOC(sizeof *r, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
         s = (mp_int *)XMALLOC(sizeof *s, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
         H = (mp_int *)XMALLOC(sizeof *H, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
-#ifndef WOLFSSL_MP_INVMOD_CONSTANT_TIME
+#ifndef CI_MP_INVMOD_CONSTANT_TIME
         b = (mp_int *)XMALLOC(sizeof *b, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
         buffer = (byte *)XMALLOC(DSA_MAX_HALF_SIZE, key->heap,
@@ -701,7 +701,7 @@ int wc_DsaSign_ex(const byte* digest, word32 digestSz, byte* out, DsaKey* key,
             (r == NULL) ||
             (s == NULL) ||
             (H == NULL)
-#ifndef WOLFSSL_MP_INVMOD_CONSTANT_TIME
+#ifndef CI_MP_INVMOD_CONSTANT_TIME
             || (b == NULL)
 #endif
             || (buffer == NULL)) {
@@ -710,7 +710,7 @@ int wc_DsaSign_ex(const byte* digest, word32 digestSz, byte* out, DsaKey* key,
         }
 #endif
 
-#ifdef WOLFSSL_MP_INVMOD_CONSTANT_TIME
+#ifdef CI_MP_INVMOD_CONSTANT_TIME
         if (mp_init_multi(k, kInv, r, s, H, 0) != MP_OKAY)
 #else
             if (mp_init_multi(k, kInv, r, s, H, b) != MP_OKAY)
@@ -779,7 +779,7 @@ int wc_DsaSign_ex(const byte* digest, word32 digestSz, byte* out, DsaKey* key,
             break;
         }
 
-#ifdef WOLFSSL_MP_INVMOD_CONSTANT_TIME
+#ifdef CI_MP_INVMOD_CONSTANT_TIME
         /* inverse k mod q */
         if (mp_invmod(k, &key->q, kInv) != MP_OKAY) {
             ret = MP_INVMOD_E;
@@ -928,7 +928,7 @@ int wc_DsaSign_ex(const byte* digest, word32 digestSz, byte* out, DsaKey* key,
 
     RESTORE_VECTOR_REGISTERS();
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if (k) {
         if ((ret != WC_NO_ERR_TRACE(MP_INIT_E)) &&
             (ret != WC_NO_ERR_TRACE(MEMORY_E)))
@@ -959,7 +959,7 @@ int wc_DsaSign_ex(const byte* digest, word32 digestSz, byte* out, DsaKey* key,
             mp_clear(H);
         XFREE(H, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
     }
-#ifndef WOLFSSL_MP_INVMOD_CONSTANT_TIME
+#ifndef CI_MP_INVMOD_CONSTANT_TIME
     if (b) {
         if ((ret != WC_NO_ERR_TRACE(MP_INIT_E)) &&
             (ret != WC_NO_ERR_TRACE(MEMORY_E)))
@@ -971,12 +971,12 @@ int wc_DsaSign_ex(const byte* digest, word32 digestSz, byte* out, DsaKey* key,
         ForceZero(buffer, halfSz);
         XFREE(buffer, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
     }
-#else /* !WOLFSSL_SMALL_STACK */
+#else /* !CI_SMALL_STACK */
     if (ret != WC_NO_ERR_TRACE(MP_INIT_E)) {
         ForceZero(buffer, halfSz);
         mp_forcezero(kInv);
         mp_forcezero(k);
-#ifndef WOLFSSL_MP_INVMOD_CONSTANT_TIME
+#ifndef CI_MP_INVMOD_CONSTANT_TIME
         mp_forcezero(b);
 #endif
         mp_clear(H);
@@ -997,7 +997,7 @@ int wc_DsaVerify(const byte* digest, const byte* sig, DsaKey* key, int* answer)
 int wc_DsaVerify_ex(const byte* digest, word32 digestSz, const byte* sig,
     DsaKey* key, int* answer)
 {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     mp_int *w = NULL;
     mp_int *u1 = NULL;
     mp_int *u2 = NULL;
@@ -1014,7 +1014,7 @@ int wc_DsaVerify_ex(const byte* digest, word32 digestSz, const byte* sig,
         return BAD_FUNC_ARG;
 
     do {
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         w = (mp_int *)XMALLOC(sizeof *w, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
         u1 = (mp_int *)XMALLOC(sizeof *u1, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
         u2 = (mp_int *)XMALLOC(sizeof *u2, key->heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -1110,7 +1110,7 @@ int wc_DsaVerify_ex(const byte* digest, word32 digestSz, const byte* sig,
             *answer = 0;
     } while (0);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if (s) {
         if (ret != WC_NO_ERR_TRACE(MP_INIT_E))
             mp_clear(s);

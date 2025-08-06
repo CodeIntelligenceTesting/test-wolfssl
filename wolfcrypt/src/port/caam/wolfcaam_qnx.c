@@ -1,15 +1,15 @@
 /* wolfcaam_qnx.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,13 +23,13 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_QNX_CAAM) && (defined(__QNX__) || defined(__QNXNTO__))
+#if defined(CI_QNX_CAAM) && (defined(__QNX__) || defined(__QNXNTO__))
 
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/port/caam/wolfcaam.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/port/caam/wolfcaam.h>
 #include <fcntl.h>
 #include <sys/ioctl.h>
 #include <devctl.h>
@@ -38,19 +38,19 @@
 
 /* for devctl use */
 int caamFd = -1;
-static wolfSSL_Mutex caamMutex;
+static cI_Mutex caamMutex;
 
 /* return 0 on success */
 int wc_CAAMInitInterface()
 {
     if (wc_InitMutex(&caamMutex) != 0) {
-        WOLFSSL_MSG("Could not init mutex");
+        CI_MSG("Could not init mutex");
         return -1;
     }
 
     caamFd = open("/dev/wolfCrypt", O_RDWR);
     if (caamFd < 0) {
-        WOLFSSL_MSG("Could not open /dev/wolfCrypt");
+        CI_MSG("Could not open /dev/wolfCrypt");
         return -1;
     }
 
@@ -441,7 +441,7 @@ int SynchronousSendRequest(int type, unsigned int args[4], CAAM_BUFFER *buf,
         break;
 
     default:
-        WOLFSSL_MSG("Unknown/unsupported type");
+        CI_MSG("Unknown/unsupported type");
         return -1;
     }
 
@@ -453,7 +453,7 @@ int SynchronousSendRequest(int type, unsigned int args[4], CAAM_BUFFER *buf,
 
     if (ret != 0) {
         if (ret == EFAULT) {
-            WOLFSSL_MSG("bad address on one of the in/out buffers");
+            CI_MSG("bad address on one of the in/out buffers");
             return -1;
         }
 
@@ -466,4 +466,4 @@ int SynchronousSendRequest(int type, unsigned int args[4], CAAM_BUFFER *buf,
     return Success;
 }
 
-#endif /* WOLFSSL_QNX_CAAM && (__QNX__ || __QNXNTO__) */
+#endif /* CI_QNX_CAAM && (__QNX__ || __QNXNTO__) */

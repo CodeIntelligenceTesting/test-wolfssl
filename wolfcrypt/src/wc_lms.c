@@ -1,15 +1,15 @@
 /* wc_lms.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,17 +23,17 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
 
-#if defined(WOLFSSL_HAVE_LMS) && defined(WOLFSSL_WC_LMS)
-#include <wolfssl/wolfcrypt/wc_lms.h>
+#if defined(CI_HAVE_LMS) && defined(CI_WC_LMS)
+#include <ci/wolfcrypt/wc_lms.h>
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
@@ -75,7 +75,7 @@
     (4 + (l) * (4 + 4 + 4 + WC_SHA256_DIGEST_SIZE * (1 + (p) + (h))) +  \
      ((l) - 1) * LMS_PUBKEY_LEN)
 
-#ifndef WOLFSSL_WC_LMS_SMALL
+#ifndef CI_WC_LMS_SMALL
     /* Root levels and leaf cache bits. */
     #define LMS_PARAMS_CACHE(h)                             \
         (((h) < LMS_ROOT_LEVELS) ? (h) : LMS_ROOT_LEVELS),  \
@@ -274,7 +274,7 @@ int wc_LmsKey_Init(LmsKey* key, void* heap, int devId)
         /* Zeroize the key data. */
         ForceZero(key, sizeof(LmsKey));
 
-    #ifndef WOLFSSL_LMS_VERIFY_ONLY
+    #ifndef CI_LMS_VERIFY_ONLY
         /* Initialize other fields. */
         key->write_private_key = NULL;
         key->read_private_key = NULL;
@@ -339,7 +339,7 @@ int wc_LmsKey_SetLmsParm(LmsKey* key, enum wc_LmsParm lmsParm)
 
     /* Check state is valid. */
     if ((ret == 0) && (key->state != WC_LMS_STATE_INITED)) {
-        WOLFSSL_MSG("error: LmsKey needs init");
+        CI_MSG("error: LmsKey needs init");
         ret = BAD_STATE_E;
     }
 
@@ -395,7 +395,7 @@ int wc_LmsKey_SetParameters(LmsKey* key, int levels, int height,
 
     /* Check state is valid. */
     if ((ret == 0) && (key->state != WC_LMS_STATE_INITED)) {
-        WOLFSSL_MSG("error: LmsKey needs init");
+        CI_MSG("error: LmsKey needs init");
         ret = BAD_STATE_E;
     }
 
@@ -470,7 +470,7 @@ int wc_LmsKey_GetParameters(const LmsKey* key, int* levels, int* height,
 void wc_LmsKey_Free(LmsKey* key)
 {
     if (key != NULL) {
-    #ifndef WOLFSSL_LMS_VERIFY_ONLY
+    #ifndef CI_LMS_VERIFY_ONLY
         if (key->priv_data != NULL) {
             const LmsParams* params = key->params;
 
@@ -488,7 +488,7 @@ void wc_LmsKey_Free(LmsKey* key)
     }
 }
 
-#ifndef WOLFSSL_LMS_VERIFY_ONLY
+#ifndef CI_LMS_VERIFY_ONLY
 /* Set the write private key callback to the LMS key structure.
  *
  * The callback must be able to write/update the private key to
@@ -510,7 +510,7 @@ int wc_LmsKey_SetWriteCb(LmsKey* key, wc_lms_write_private_key_cb write_cb)
     }
     /* Changing the write callback of an already working key is forbidden. */
     if ((ret == 0) && (key->state == WC_LMS_STATE_OK)) {
-        WOLFSSL_MSG("error: wc_LmsKey_SetWriteCb: key in use");
+        CI_MSG("error: wc_LmsKey_SetWriteCb: key in use");
         ret = BAD_STATE_E;
     }
 
@@ -543,7 +543,7 @@ int wc_LmsKey_SetReadCb(LmsKey* key, wc_lms_read_private_key_cb read_cb)
     }
     /* Changing the read callback of an already working key is forbidden. */
     if ((ret == 0) && (key->state == WC_LMS_STATE_OK)) {
-        WOLFSSL_MSG("error: wc_LmsKey_SetReadCb: key in use");
+        CI_MSG("error: wc_LmsKey_SetReadCb: key in use");
         ret = BAD_STATE_E;
     }
 
@@ -575,7 +575,7 @@ int wc_LmsKey_SetContext(LmsKey* key, void* context)
     }
     /* Setting context of an already working key is forbidden. */
     if ((ret == 0) && (key->state == WC_LMS_STATE_OK)) {
-        WOLFSSL_MSG("error: wc_LmsKey_SetContext: key in use");
+        CI_MSG("error: wc_LmsKey_SetContext: key in use");
         ret = BAD_STATE_E;
     }
 
@@ -611,17 +611,17 @@ int wc_LmsKey_MakeKey(LmsKey* key, WC_RNG* rng)
     }
     /* Check state. */
     if ((ret == 0) && (key->state != WC_LMS_STATE_PARMSET)) {
-        WOLFSSL_MSG("error: LmsKey not ready for generation");
+        CI_MSG("error: LmsKey not ready for generation");
         ret = BAD_STATE_E;
     }
     /* Check write callback set. */
     if ((ret == 0) && (key->write_private_key == NULL)) {
-        WOLFSSL_MSG("error: LmsKey write callback is not set");
+        CI_MSG("error: LmsKey write callback is not set");
         ret = BAD_FUNC_ARG;
     }
     /* Check callback context set. */
     if ((ret == 0) && (key->context == NULL)) {
-        WOLFSSL_MSG("error: LmsKey context is not set");
+        CI_MSG("error: LmsKey context is not set");
         ret = BAD_FUNC_ARG;
     }
 
@@ -638,13 +638,13 @@ int wc_LmsKey_MakeKey(LmsKey* key, WC_RNG* rng)
         }
     }
     if (ret == 0) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         LmsState* state;
     #else
         LmsState state[1];
     #endif
 
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         /* Allocate memory for working state. */
         state = XMALLOC(sizeof(LmsState), NULL, DYNAMIC_TYPE_TMP_BUFFER);
         if (state == NULL) {
@@ -662,7 +662,7 @@ int wc_LmsKey_MakeKey(LmsKey* key, WC_RNG* rng)
                 wc_lmskey_state_free(state);
             }
             ForceZero(state, sizeof(LmsState));
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
             XFREE(state, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         #endif
         }
@@ -678,7 +678,7 @@ int wc_LmsKey_MakeKey(LmsKey* key, WC_RNG* rng)
 
     /* This should not happen, but check whether signatures can be created. */
     if ((ret == 0) && (wc_LmsKey_SigsLeft(key) == 0)) {
-        WOLFSSL_MSG("error: generated LMS key signatures exhausted");
+        CI_MSG("error: generated LMS key signatures exhausted");
         key->state = WC_LMS_STATE_NOSIGS;
         ret = BAD_STATE_E;
     }
@@ -710,17 +710,17 @@ int wc_LmsKey_Reload(LmsKey* key)
     }
     /* Check state. */
     if ((ret == 0) && (key->state != WC_LMS_STATE_PARMSET)) {
-        WOLFSSL_MSG("error: LmsKey not ready for reload");
+        CI_MSG("error: LmsKey not ready for reload");
         ret = BAD_STATE_E;
     }
     /* Check read callback present. */
     if ((ret == 0) && (key->read_private_key == NULL)) {
-        WOLFSSL_MSG("error: LmsKey read callback is not set");
+        CI_MSG("error: LmsKey read callback is not set");
         ret = BAD_FUNC_ARG;
     }
     /* Check context for callback set */
     if ((ret == 0) && (key->context == NULL)) {
-        WOLFSSL_MSG("error: LmsKey context is not set");
+        CI_MSG("error: LmsKey context is not set");
         ret = BAD_FUNC_ARG;
     }
 
@@ -747,19 +747,19 @@ int wc_LmsKey_Reload(LmsKey* key)
 
     /* Double check the key actually has signatures left. */
     if ((ret == 0) && (wc_LmsKey_SigsLeft(key) == 0)) {
-        WOLFSSL_MSG("error: reloaded LMS key signatures exhausted");
+        CI_MSG("error: reloaded LMS key signatures exhausted");
         key->state = WC_LMS_STATE_NOSIGS;
         ret = BAD_STATE_E;
     }
 
     if (ret == 0) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         LmsState* state;
     #else
         LmsState state[1];
     #endif
 
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         /* Allocate memory for working state. */
         state = XMALLOC(sizeof(LmsState), NULL, DYNAMIC_TYPE_TMP_BUFFER);
         if (state == NULL) {
@@ -776,7 +776,7 @@ int wc_LmsKey_Reload(LmsKey* key)
                     key->priv_data, NULL);
             }
             ForceZero(state, sizeof(LmsState));
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
             XFREE(state, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         #endif
         }
@@ -840,24 +840,24 @@ int wc_LmsKey_Sign(LmsKey* key, byte* sig, word32* sigSz, const byte* msg,
     }
     /* Check state. */
     if ((ret == 0) && (key->state == WC_LMS_STATE_NOSIGS)) {
-        WOLFSSL_MSG("error: LMS signatures exhausted");
+        CI_MSG("error: LMS signatures exhausted");
         ret = BAD_STATE_E;
     }
     if ((ret == 0) && (key->state != WC_LMS_STATE_OK)) {
        /* The key had an error the last time it was used, and we
         * can't guarantee its state. */
-        WOLFSSL_MSG("error: can't sign, LMS key not in good state");
+        CI_MSG("error: can't sign, LMS key not in good state");
         ret = BAD_STATE_E;
     }
 
     if (ret == 0) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         LmsState* state;
     #else
         LmsState state[1];
     #endif
 
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         /* Allocate memory for working state. */
         state = XMALLOC(sizeof(LmsState), NULL, DYNAMIC_TYPE_TMP_BUFFER);
         if (state == NULL) {
@@ -875,7 +875,7 @@ int wc_LmsKey_Sign(LmsKey* key, byte* sig, word32* sigSz, const byte* msg,
                 wc_lmskey_state_free(state);
             }
             ForceZero(state, sizeof(LmsState));
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
             XFREE(state, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         #endif
         }
@@ -914,7 +914,7 @@ int wc_LmsKey_SigsLeft(LmsKey* key)
     return ret;
 }
 
-#endif /* ifndef WOLFSSL_LMS_VERIFY_ONLY*/
+#endif /* ifndef CI_LMS_VERIFY_ONLY*/
 
 /* Get the public key length based on parameter set of key.
  *
@@ -1101,7 +1101,7 @@ int wc_LmsKey_Verify(LmsKey* key, const byte* sig, word32 sigSz,
             (key->state != WC_LMS_STATE_VERIFYONLY)) {
         /* LMS key not ready for verification. Param str must be
          * set first, and Reload() called. */
-        WOLFSSL_MSG("error: LMS key not ready for verification");
+        CI_MSG("error: LMS key not ready for verification");
         ret = BAD_STATE_E;
     }
     /* Check signature length. */
@@ -1110,13 +1110,13 @@ int wc_LmsKey_Verify(LmsKey* key, const byte* sig, word32 sigSz,
     }
 
     if (ret == 0) {
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         LmsState* state;
     #else
         LmsState state[1];
     #endif
 
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         /* Allocate memory for working state. */
         state = XMALLOC(sizeof(LmsState), NULL, DYNAMIC_TYPE_TMP_BUFFER);
         if (state == NULL) {
@@ -1133,7 +1133,7 @@ int wc_LmsKey_Verify(LmsKey* key, const byte* sig, word32 sigSz,
                 wc_lmskey_state_free(state);
             }
             ForceZero(state, sizeof(LmsState));
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
             XFREE(state, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         #endif
         }
@@ -1142,4 +1142,4 @@ int wc_LmsKey_Verify(LmsKey* key, const byte* sig, word32 sigSz,
     return ret;
 }
 
-#endif /* WOLFSSL_HAVE_LMS && WOLFSSL_WC_LMS */
+#endif /* CI_HAVE_LMS && CI_WC_LMS */

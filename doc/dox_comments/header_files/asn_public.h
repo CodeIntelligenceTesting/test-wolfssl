@@ -1614,7 +1614,7 @@ word32 wc_EncodeSignature(byte* out, const byte* digest,
 
     hashOID = wc_GetCTC_HashOID(WC_SHA512);
     if (hashOID == 0) {
-	    // WOLFSSL_SHA512 not defined
+	    // CI_SHA512 not defined
     }
     \endcode
 
@@ -1626,7 +1626,7 @@ int wc_GetCTC_HashOID(int type);
     \ingroup ASN
 
     \brief This function cleans up memory and resources used by the certificate
-     structure's decoded cert cache. When WOLFSSL_CERT_GEN_CACHE is defined the
+     structure's decoded cert cache. When CI_CERT_GEN_CACHE is defined the
      decoded cert structure is cached in the certificate structure. This allows
      subsequent calls to certificate set functions to avoid parsing the decoded
      cert on each call.
@@ -1708,7 +1708,7 @@ int wc_GetPkcs8TraditionalOffset(byte* input,
 
     _Example_
     \code
-    ecc_key eccKey;              // wolfSSL ECC key object.
+    ecc_key eccKey;              // cI ECC key object.
     byte* der;                   // DER-encoded ECC key.
     word32 derSize;              // Size of der.
     const byte* curveOid = NULL; // OID of curve used by eccKey.
@@ -1994,7 +1994,7 @@ void wc_FreeDecodedCert(struct DecodedCert* cert);
     \ingroup ASN
 
     \brief This function registers a time callback that will be used anytime
-    wolfSSL needs to get the current time. The prototype of the callback should
+    cI needs to get the current time. The prototype of the callback should
     be the same as the "time" function from the C standard library.
 
     \return 0 Returned on success.
@@ -2097,7 +2097,7 @@ int wc_SetCustomExtension(Cert *cert, int critical, const char *oid,
     \ingroup ASN
 
     \brief This function registers a callback that will be used anytime
-    wolfSSL encounters an unknown X.509 extension in a certificate while parsing
+    cI encounters an unknown X.509 extension in a certificate while parsing
     a certificate. The prototype of the callback should be:
 
     \return 0 Returned on success.
@@ -2131,7 +2131,7 @@ int wc_SetCustomExtension(Cert *cert, int critical, const char *oid,
         // Logic to parse extension goes here.
 
         // NOTE: by returning zero, we are accepting this extension and
-        // informing wolfSSL that it is acceptable. If you find an extension
+        // informing cI that it is acceptable. If you find an extension
         // that you do not find acceptable, you should return an error. The
         // standard behavior upon encountering an unknown extension with the
         // critical flag set is to return ASN_CRIT_EXT_E. For the sake of

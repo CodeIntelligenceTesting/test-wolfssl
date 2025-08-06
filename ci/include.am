@@ -1,0 +1,39 @@
+# vim:ft=automake
+# All paths should be given relative to the root
+#
+
+include ci/wolfcrypt/include.am
+include ci/openssl/include.am
+
+EXTRA_DIST+= ci/sniffer_error.rc
+
+nobase_include_HEADERS+= \
+                         ci/error-ssl.h \
+                         ci/ssl.h \
+                         ci/sniffer_error.h \
+                         ci/sniffer.h \
+                         ci/callbacks.h \
+                         ci/certs_test.h \
+                         ci/test.h \
+                         ci/version.h \
+                         ci/ocsp.h \
+                         ci/quic.h \
+                         ci/crl.h \
+                         ci/wolfio.h
+
+noinst_HEADERS+= \
+                         ci/internal.h
+
+# For distro build don't install options.h.
+# It depends on the architecture and conflicts with Multi-Arch.
+if BUILD_DISTRO
+noinst_HEADERS+=         ci/options.h
+else
+nobase_include_HEADERS+= ci/options.h
+endif
+
+ci/debug-trace-error-codes.h ci/debug-untrace-error-codes.h: ci/wolfcrypt/error-crypt.h ci/error-ssl.h
+	@support/gen-debug-trace-error-codes.sh
+
+DISTCLEANFILES += ci/debug-trace-error-codes.h \
+                  ci/debug-untrace-error-codes.h

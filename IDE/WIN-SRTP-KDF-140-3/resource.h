@@ -1,6 +1,6 @@
 //{{NO_DEPENDENCIES}}
 // Microsoft Visual C++ generated include file.
-// Used by wolfssl-fips.rc
+// Used by ci-fips.rc
 
 // Next default values for new objects
 // 

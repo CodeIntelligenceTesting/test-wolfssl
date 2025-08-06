@@ -1,15 +1,15 @@
 /* devcrypto_hash.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,16 +24,16 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_DEVCRYPTO_HASH)
+#if defined(CI_DEVCRYPTO_HASH)
 
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
-#include <wolfssl/wolfcrypt/port/devcrypto/wc_devcrypto.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/port/devcrypto/wc_devcrypto.h>
 
 #if !defined(NO_SHA256)
-#include <wolfssl/wolfcrypt/sha256.h>
+#include <ci/wolfcrypt/sha256.h>
 #endif
 
 /* dereference structure based on type to get cryptodev context pointer
@@ -61,7 +61,7 @@ static int HashInit(void* ctx, int type, byte* key, word32 keySz)
     WC_CRYPTODEV* cdev;
 
     if ((cdev = GetHashContext(ctx, type)) == NULL) {
-        WOLFSSL_MSG("Unsupported hash type");
+        CI_MSG("Unsupported hash type");
         return BAD_FUNC_ARG;
     }
 
@@ -82,14 +82,14 @@ static int HashUpdate(void* ctx, int type, const byte* input, word32 inputSz)
     }
 
     if ((dev = GetHashContext(ctx, type)) == NULL) {
-        WOLFSSL_MSG("Unsupported hash type");
+        CI_MSG("Unsupported hash type");
         return BAD_FUNC_ARG;
     }
 
     wc_SetupCrypt(&crt, dev, (byte*)input, inputSz, NULL, digest,
         COP_FLAG_UPDATE, COP_ENCRYPT);
     if (ioctl(dev->cfd, CIOCCRYPT, &crt)) {
-        WOLFSSL_MSG("Error with call to ioctl");
+        CI_MSG("Error with call to ioctl");
         return WC_DEVCRYPTO_E;
     }
 
@@ -104,13 +104,13 @@ static int GetDigest(void* ctx, int type, byte* out)
     struct crypt_op crt;
 
     if ((dev = GetHashContext(ctx, type)) == NULL) {
-        WOLFSSL_MSG("Unsupported hash type");
+        CI_MSG("Unsupported hash type");
         return BAD_FUNC_ARG;
     }
 
     wc_SetupCrypt(&crt, dev, NULL, 0, NULL, out, COP_FLAG_FINAL, COP_ENCRYPT);
     if (ioctl(dev->cfd, CIOCCRYPT, &crt)) {
-        WOLFSSL_MSG("Error with call to ioctl");
+        CI_MSG("Error with call to ioctl");
         return WC_DEVCRYPTO_E;
     }
 
@@ -139,7 +139,7 @@ int wc_Sha256Update(wc_Sha256* sha, const byte* in, word32 sz)
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_DEVCRYPTO_HASH_KEEP
+#ifdef CI_DEVCRYPTO_HASH_KEEP
     /* keep full message to hash at end instead of incremental updates */
     if (sha->len < sha->used + sz) {
         if (sha->msg == NULL) {
@@ -177,7 +177,7 @@ int wc_Sha256Final(wc_Sha256* sha, byte* hash)
 
     /* help static analysis tools out */
     XMEMSET(hash, 0, WC_SHA256_DIGEST_SIZE);
-#ifdef WOLFSSL_DEVCRYPTO_HASH_KEEP
+#ifdef CI_DEVCRYPTO_HASH_KEEP
     /* keep full message to hash at end instead of incremental updates */
     if ((ret = HashUpdate(sha, CRYPTO_SHA2_256, sha->msg, sha->used)) < 0) {
         return ret;
@@ -201,7 +201,7 @@ int wc_Sha256GetHash(wc_Sha256* sha, byte* hash)
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_DEVCRYPTO_HASH_KEEP
+#ifdef CI_DEVCRYPTO_HASH_KEEP
     {
         int ret;
         wc_Sha256 cpy;
@@ -219,7 +219,7 @@ int wc_Sha256GetHash(wc_Sha256* sha, byte* hash)
     (void)sha;
     (void)hash;
 
-    WOLFSSL_MSG("Compile with WOLFSSL_DEVCRYPTO_HASH_KEEP for this feature");
+    CI_MSG("Compile with CI_DEVCRYPTO_HASH_KEEP for this feature");
     return NOT_COMPILED_IN;
 #endif
 }
@@ -231,7 +231,7 @@ int wc_Sha256Copy(wc_Sha256* src, wc_Sha256* dst)
     }
 
     wc_InitSha256_ex(dst, src->heap, 0);
-#ifdef WOLFSSL_DEVCRYPTO_HASH_KEEP
+#ifdef CI_DEVCRYPTO_HASH_KEEP
     dst->len  = src->len;
     dst->used = src->used;
     dst->msg = (byte*)XMALLOC(src->len, dst->heap, DYNAMIC_TYPE_TMP_BUFFER);
@@ -246,4 +246,4 @@ int wc_Sha256Copy(wc_Sha256* src, wc_Sha256* dst)
 
 #endif /* !NO_SHA256 */
 
-#endif /* WOLFSSL_DEVCRYPTO */
+#endif /* CI_DEVCRYPTO */

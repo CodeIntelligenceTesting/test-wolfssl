@@ -1,15 +1,15 @@
 /* crl.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -36,22 +36,22 @@ CRL Options:
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #ifndef WOLFCRYPT_ONLY
 #ifdef HAVE_CRL
 
-#include <wolfssl/internal.h>
-#include <wolfssl/error-ssl.h>
+#include <ci/internal.h>
+#include <ci/error-ssl.h>
 
-#ifndef WOLFSSL_LINUXKM
+#ifndef CI_LINUXKM
     #include <string.h>
 #endif
 
 #ifdef HAVE_CRL_MONITOR
     #if defined(__MACH__) || defined(__FreeBSD__) || defined(__linux__) || \
          defined(_MSC_VER)
-        static int StopMonitor(wolfSSL_CRL_mfd_t mfd);
+        static int StopMonitor(cI_CRL_mfd_t mfd);
     #else
         #error "CRL monitor only currently supported on linux or mach or windows"
     #endif
@@ -59,9 +59,9 @@ CRL Options:
 
 
 /* Initialize CRL members */
-int InitCRL(WOLFSSL_CRL* crl, WOLFSSL_CERT_MANAGER* cm)
+int InitCRL(CI_CRL* crl, CI_CERT_MANAGER* cm)
 {
-    WOLFSSL_ENTER("InitCRL");
+    CI_ENTER("InitCRL");
     if(cm != NULL)
         crl->heap = cm->heap;
     else
@@ -73,10 +73,10 @@ int InitCRL(WOLFSSL_CRL* crl, WOLFSSL_CERT_MANAGER* cm)
     crl->monitors[0].path = NULL;
     crl->monitors[1].path = NULL;
     crl->tid = INVALID_THREAD_VAL;
-    crl->mfd = WOLFSSL_CRL_MFD_INIT_VAL;
+    crl->mfd = CI_CRL_MFD_INIT_VAL;
     crl->setup = 0; /* thread setup done predicate */
-    if (wolfSSL_CondInit(&crl->cond) != 0) {
-        WOLFSSL_MSG("thread condition init failed");
+    if (cI_CondInit(&crl->cond) != 0) {
+        CI_MSG("thread condition init failed");
         return BAD_COND_E;
     }
 #endif
@@ -84,7 +84,7 @@ int InitCRL(WOLFSSL_CRL* crl, WOLFSSL_CERT_MANAGER* cm)
     crl->crlIOCb = NULL;
 #endif
     if (wc_InitRwLock(&crl->crlLock) != 0) {
-        WOLFSSL_MSG("Init Mutex failed");
+        CI_MSG("Init Mutex failed");
         return BAD_MUTEX_E;
     }
 
@@ -96,7 +96,7 @@ int InitCRL(WOLFSSL_CRL* crl, WOLFSSL_CERT_MANAGER* cm)
 static int InitCRL_Entry(CRL_Entry* crle, DecodedCRL* dcrl, const byte* buff,
                          int verified, void* heap)
 {
-    WOLFSSL_ENTER("InitCRL_Entry");
+    CI_ENTER("InitCRL_Entry");
 
     XMEMCPY(crle->issuerHash, dcrl->issuerHash, CRL_DIGEST_SIZE);
     /* XMEMCPY(crle->crlHash, dcrl->crlHash, CRL_DIGEST_SIZE);
@@ -118,7 +118,7 @@ static int InitCRL_Entry(CRL_Entry* crle, DecodedCRL* dcrl, const byte* buff,
     crle->nextDateAsn1.type = crle->nextDateFormat;
 
     crle->issuer = NULL;
-    wolfSSL_d2i_X509_NAME(&crle->issuer, (unsigned char**)&dcrl->issuer,
+    cI_d2i_X509_NAME(&crle->issuer, (unsigned char**)&dcrl->issuer,
                           dcrl->issuerSz);
     if (crle->issuer == NULL) {
         return -1;
@@ -211,7 +211,7 @@ static void CRL_Entry_free(CRL_Entry* crle, void* heap)
     RevokedCert* tmp = crle->certs;
     RevokedCert* next;
 
-    WOLFSSL_ENTER("FreeCRL_Entry");
+    CI_ENTER("FreeCRL_Entry");
 
     while (tmp) {
         next = tmp->next;
@@ -240,7 +240,7 @@ static void CRL_Entry_free(CRL_Entry* crle, void* heap)
 
 
 /* Free all CRL resources */
-void FreeCRL(WOLFSSL_CRL* crl, int dynamic)
+void FreeCRL(CI_CRL* crl, int dynamic)
 {
     CRL_Entry* tmp;
 
@@ -248,7 +248,7 @@ void FreeCRL(WOLFSSL_CRL* crl, int dynamic)
         return;
 
     tmp = crl->crlList;
-    WOLFSSL_ENTER("FreeCRL");
+    CI_ENTER("FreeCRL");
 #ifdef HAVE_CRL_MONITOR
     if (crl->monitors[0].path)
         XFREE(crl->monitors[0].path, crl->heap, DYNAMIC_TYPE_CRL_MONITOR);
@@ -267,17 +267,17 @@ void FreeCRL(WOLFSSL_CRL* crl, int dynamic)
 
 #ifdef HAVE_CRL_MONITOR
     if (crl->tid != INVALID_THREAD_VAL) {
-        WOLFSSL_MSG("stopping monitor thread");
+        CI_MSG("stopping monitor thread");
         if (StopMonitor(crl->mfd) == 0) {
-            if (wolfSSL_JoinThread(crl->tid) != 0)
-                WOLFSSL_MSG("stop monitor failed in wolfSSL_JoinThread");
+            if (cI_JoinThread(crl->tid) != 0)
+                CI_MSG("stop monitor failed in cI_JoinThread");
         }
         else {
-            WOLFSSL_MSG("stop monitor failed");
+            CI_MSG("stop monitor failed");
         }
     }
-    if (wolfSSL_CondFree(&crl->cond) != 0)
-        WOLFSSL_MSG("wolfSSL_CondFree failed in FreeCRL");
+    if (cI_CondFree(&crl->cond) != 0)
+        CI_MSG("cI_CondFree failed in FreeCRL");
 #endif
     wc_FreeRwLock(&crl->crlLock);
     if (dynamic)   /* free self */
@@ -306,7 +306,7 @@ static int FindRevokedSerial(RevokedCert* rc, byte* serial, int serialSz,
             high = mid - 1;
         }
         else {
-            WOLFSSL_MSG("Cert revoked");
+            CI_MSG("Cert revoked");
             ret = CRL_CERT_REVOKED;
             break;
         }
@@ -319,7 +319,7 @@ static int FindRevokedSerial(RevokedCert* rc, byte* serial, int serialSz,
         if (serialHash == NULL) {
             if (rc->serialSz == serialSz &&
                    XMEMCMP(rc->serialNumber, serial, (size_t)rc->serialSz) == 0) {
-                WOLFSSL_MSG("Cert revoked");
+                CI_MSG("Cert revoked");
                 ret = CRL_CERT_REVOKED;
                 break;
             }
@@ -329,7 +329,7 @@ static int FindRevokedSerial(RevokedCert* rc, byte* serial, int serialSz,
             if (ret != 0)
                 break;
             if (XMEMCMP(hash, serialHash, SIGNER_DIGEST_SIZE) == 0) {
-                WOLFSSL_MSG("Cert revoked");
+                CI_MSG("Cert revoked");
                 ret = CRL_CERT_REVOKED;
                 break;
             }
@@ -340,7 +340,7 @@ static int FindRevokedSerial(RevokedCert* rc, byte* serial, int serialSz,
     return ret;
 }
 
-static int VerifyCRLE(const WOLFSSL_CRL* crl, CRL_Entry* crle)
+static int VerifyCRLE(const CI_CRL* crl, CRL_Entry* crle)
 {
     Signer* ca = NULL;
     SignatureCtx sigCtx;
@@ -355,7 +355,7 @@ static int VerifyCRLE(const WOLFSSL_CRL* crl, CRL_Entry* crle)
     ca = GetCA(crl->cm, crle->issuerHash);
 #endif /* NO_SKID */
     if (ca == NULL) {
-        WOLFSSL_MSG("Did NOT find CRL issuer CA");
+        CI_MSG("Did NOT find CRL issuer CA");
         return ASN_CRL_NO_SIGNER_E;
     }
 
@@ -378,7 +378,7 @@ static int VerifyCRLE(const WOLFSSL_CRL* crl, CRL_Entry* crle)
     return ret;
 }
 
-static int CheckCertCRLList(WOLFSSL_CRL* crl, byte* issuerHash, byte* serial,
+static int CheckCertCRLList(CI_CRL* crl, byte* issuerHash, byte* serial,
         int serialSz, byte* serialHash, int *pFoundEntry)
 {
     CRL_Entry* crle;
@@ -386,7 +386,7 @@ static int CheckCertCRLList(WOLFSSL_CRL* crl, byte* issuerHash, byte* serial,
     int        ret = 0;
 
     if (wc_LockRwLock_Rd(&crl->crlLock) != 0) {
-        WOLFSSL_MSG("wc_LockRwLock_Rd failed");
+        CI_MSG("wc_LockRwLock_Rd failed");
         return BAD_MUTEX_E;
     }
 
@@ -394,11 +394,11 @@ static int CheckCertCRLList(WOLFSSL_CRL* crl, byte* issuerHash, byte* serial,
         if (XMEMCMP(crle->issuerHash, issuerHash, CRL_DIGEST_SIZE) == 0) {
             int nextDateValid = 1;
 
-            WOLFSSL_MSG("Found CRL Entry on list");
+            CI_MSG("Found CRL Entry on list");
 
             if (crle->verified == 0) {
                 if (wc_LockMutex(&crle->verifyMutex) != 0) {
-                    WOLFSSL_MSG("wc_LockMutex failed");
+                    CI_MSG("wc_LockMutex failed");
                     break;
                 }
 
@@ -414,20 +414,20 @@ static int CheckCertCRLList(WOLFSSL_CRL* crl, byte* issuerHash, byte* serial,
             }
 
             if (crle->verified < 0) {
-                WOLFSSL_MSG("Cannot use CRL as it didn't verify");
+                CI_MSG("Cannot use CRL as it didn't verify");
                 ret = crle->verified;
                 break;
             }
 
-            WOLFSSL_MSG("Checking next date validity");
+            CI_MSG("Checking next date validity");
 
-        #ifdef WOLFSSL_NO_CRL_NEXT_DATE
+        #ifdef CI_NO_CRL_NEXT_DATE
             if (crle->nextDateFormat != ASN_OTHER_TYPE)
         #endif
             {
-            #if !defined(NO_ASN_TIME) && !defined(WOLFSSL_NO_CRL_DATE_CHECK)
+            #if !defined(NO_ASN_TIME) && !defined(CI_NO_CRL_DATE_CHECK)
                 if (!XVALIDATE_DATE(crle->nextDate,crle->nextDateFormat, ASN_AFTER)) {
-                    WOLFSSL_MSG("CRL next date is no longer valid");
+                    CI_MSG("CRL next date is no longer valid");
                     nextDateValid = 0;
                 }
             #endif
@@ -452,22 +452,22 @@ static int CheckCertCRLList(WOLFSSL_CRL* crl, byte* issuerHash, byte* serial,
     return ret;
 }
 
-int CheckCertCRL_ex(WOLFSSL_CRL* crl, byte* issuerHash, byte* serial,
+int CheckCertCRL_ex(CI_CRL* crl, byte* issuerHash, byte* serial,
         int serialSz, byte* serialHash, const byte* extCrlInfo,
         int extCrlInfoSz, void* issuerName)
 {
     int        foundEntry = 0;
     int        ret = 0;
 
-    WOLFSSL_ENTER("CheckCertCRL");
+    CI_ENTER("CheckCertCRL");
     (void)issuerName;
 
     if ((serial == NULL || serialSz == 0) && serialHash == NULL) {
-        WOLFSSL_MSG("Either serial or hash has to be provided");
+        CI_MSG("Either serial or hash has to be provided");
         return BUFFER_ERROR;
     }
 
-#ifdef WOLFSSL_CRL_ALLOW_MISSING_CDP
+#ifdef CI_CRL_ALLOW_MISSING_CDP
     /* Skip CRL verification in case no CDP in peer cert */
     if (!extCrlInfo) {
         return ret;
@@ -482,7 +482,7 @@ int CheckCertCRL_ex(WOLFSSL_CRL* crl, byte* issuerHash, byte* serial,
         /* perform embedded lookup */
         if (crl->crlIOCb) {
             ret = crl->crlIOCb(crl, (const char*)extCrlInfo, extCrlInfoSz);
-            if (ret == WOLFSSL_CBIO_ERR_WANT_READ) {
+            if (ret == CI_CBIO_ERR_WANT_READ) {
                 ret = OCSP_WANT_READ;
             }
             else if (ret >= 0) {
@@ -494,9 +494,9 @@ int CheckCertCRL_ex(WOLFSSL_CRL* crl, byte* issuerHash, byte* serial,
     }
 #endif
 
-#if defined(OPENSSL_ALL) && defined(WOLFSSL_CERT_GEN) && \
-    (defined(WOLFSSL_CERT_REQ) || defined(WOLFSSL_CERT_EXT)) && \
-    !defined(NO_FILESYSTEM) && !defined(NO_WOLFSSL_DIR) && \
+#if defined(OPENSSL_ALL) && defined(CI_CERT_GEN) && \
+    (defined(CI_CERT_REQ) || defined(CI_CERT_EXT)) && \
+    !defined(NO_FILESYSTEM) && !defined(NO_CI_DIR) && \
     !defined(NO_STDIO_FILESYSTEM)
     /* if not find entry in the CRL list, it looks at the folder that sets  */
     /* by LOOKUP_ctrl because user would want to use hash_dir.              */
@@ -506,8 +506,8 @@ int CheckCertCRL_ex(WOLFSSL_CRL* crl, byte* issuerHash, byte* serial,
     if ((foundEntry == 0) && (ret != WC_NO_ERR_TRACE(OCSP_WANT_READ))) {
         if (crl->cm != NULL && crl->cm->x509_store_p != NULL) {
             ret = LoadCertByIssuer(crl->cm->x509_store_p,
-                          (WOLFSSL_X509_NAME*)issuerName, X509_LU_CRL);
-            if (ret == WOLFSSL_SUCCESS) {
+                          (CI_X509_NAME*)issuerName, X509_LU_CRL);
+            if (ret == CI_SUCCESS) {
                 /* try again */
                 ret = CheckCertCRLList(crl, issuerHash, serial, serialSz,
                         serialHash, &foundEntry);
@@ -516,7 +516,7 @@ int CheckCertCRL_ex(WOLFSSL_CRL* crl, byte* issuerHash, byte* serial,
     }
 #endif
     if (foundEntry == 0) {
-        WOLFSSL_MSG("Couldn't find CRL for status check");
+        CI_MSG("Couldn't find CRL for status check");
         if (ret != WC_NO_ERR_TRACE(CRL_CERT_DATE_ERR)) {
             ret = CRL_MISSING;
         }
@@ -524,7 +524,7 @@ int CheckCertCRL_ex(WOLFSSL_CRL* crl, byte* issuerHash, byte* serial,
         if (crl->cm != NULL && crl->cm->cbMissingCRL) {
             char url[256];
 
-            WOLFSSL_MSG("Issuing missing CRL callback");
+            CI_MSG("Issuing missing CRL callback");
             url[0] = '\0';
             if (extCrlInfo) {
                 if (extCrlInfoSz < (int)sizeof(url) -1 ) {
@@ -532,7 +532,7 @@ int CheckCertCRL_ex(WOLFSSL_CRL* crl, byte* issuerHash, byte* serial,
                     url[extCrlInfoSz] = '\0';
                 }
                 else  {
-                    WOLFSSL_MSG("CRL url too long");
+                    CI_MSG("CRL url too long");
                 }
             }
 
@@ -544,7 +544,7 @@ int CheckCertCRL_ex(WOLFSSL_CRL* crl, byte* issuerHash, byte* serial,
 }
 
 /* Is the cert ok with CRL, return 0 on success */
-int CheckCertCRL(WOLFSSL_CRL* crl, DecodedCert* cert)
+int CheckCertCRL(CI_CRL* crl, DecodedCert* cert)
 {
 #if defined(OPENSSL_EXTRA) || defined(OPENSSL_EXTRA_X509_SMALL)
     void* issuerName = cert->issuerName;
@@ -557,12 +557,12 @@ int CheckCertCRL(WOLFSSL_CRL* crl, DecodedCert* cert)
 
 
 /* Add Decoded CRL, 0 on success */
-static int AddCRL(WOLFSSL_CRL* crl, DecodedCRL* dcrl, const byte* buff,
+static int AddCRL(CI_CRL* crl, DecodedCRL* dcrl, const byte* buff,
                   int verified)
 {
     CRL_Entry* crle = NULL;
 
-    WOLFSSL_ENTER("AddCRL");
+    CI_ENTER("AddCRL");
 
     if (crl == NULL)
         return -1;
@@ -572,19 +572,19 @@ static int AddCRL(WOLFSSL_CRL* crl, DecodedCRL* dcrl, const byte* buff,
     if (crle == NULL) {
         crle = CRL_Entry_new(crl->heap);
         if (crle == NULL) {
-            WOLFSSL_MSG("alloc CRL Entry failed");
+            CI_MSG("alloc CRL Entry failed");
             return MEMORY_E;
         }
     }
 
     if (InitCRL_Entry(crle, dcrl, buff, verified, crl->heap) < 0) {
-        WOLFSSL_MSG("Init CRL Entry failed");
+        CI_MSG("Init CRL Entry failed");
         CRL_Entry_free(crle, crl->heap);
         return -1;
     }
 
     if (wc_LockRwLock_Wr(&crl->crlLock) != 0) {
-        WOLFSSL_MSG("wc_LockRwLock_Wr failed");
+        CI_MSG("wc_LockRwLock_Wr failed");
         CRL_Entry_free(crle, crl->heap);
         return BAD_MUTEX_E;
     }
@@ -599,33 +599,33 @@ static int AddCRL(WOLFSSL_CRL* crl, DecodedCRL* dcrl, const byte* buff,
 }
 
 
-/* Load CRL File of type, WOLFSSL_SUCCESS on ok */
-int BufferLoadCRL(WOLFSSL_CRL* crl, const byte* buff, long sz, int type,
+/* Load CRL File of type, CI_SUCCESS on ok */
+int BufferLoadCRL(CI_CRL* crl, const byte* buff, long sz, int type,
                   int verify)
 {
-    int          ret = WOLFSSL_SUCCESS;
+    int          ret = CI_SUCCESS;
     const byte*  myBuffer = buff;    /* if DER ok, otherwise switch */
     DerBuffer*   der = NULL;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     DecodedCRL*  dcrl;
 #else
     DecodedCRL   dcrl[1];
 #endif
 
-    WOLFSSL_ENTER("BufferLoadCRL");
+    CI_ENTER("BufferLoadCRL");
 
     if (crl == NULL || buff == NULL || sz == 0)
         return BAD_FUNC_ARG;
 
-    if (type == WOLFSSL_FILETYPE_PEM) {
-    #ifdef WOLFSSL_PEM_TO_DER
+    if (type == CI_FILETYPE_PEM) {
+    #ifdef CI_PEM_TO_DER
         ret = PemToDer(buff, sz, CRL_TYPE, &der, NULL, NULL, NULL);
         if (ret == 0) {
             myBuffer = der->buffer;
             sz = der->length;
         }
         else {
-            WOLFSSL_MSG("Pem to Der failed");
+            CI_MSG("Pem to Der failed");
             FreeDer(&der);
             return -1;
         }
@@ -634,7 +634,7 @@ int BufferLoadCRL(WOLFSSL_CRL* crl, const byte* buff, long sz, int type,
     #endif
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     dcrl = (DecodedCRL*)XMALLOC(sizeof(DecodedCRL), NULL, DYNAMIC_TYPE_TMP_BUFFER);
     if (dcrl == NULL) {
         FreeDer(&der);
@@ -644,8 +644,8 @@ int BufferLoadCRL(WOLFSSL_CRL* crl, const byte* buff, long sz, int type,
 
     crl->currentEntry = CRL_Entry_new(crl->heap);
     if (crl->currentEntry == NULL) {
-        WOLFSSL_MSG("alloc CRL Entry failed");
-    #ifdef WOLFSSL_SMALL_STACK
+        CI_MSG("alloc CRL Entry failed");
+    #ifdef CI_SMALL_STACK
         XFREE(dcrl, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     #endif
         FreeDer(&der);
@@ -657,7 +657,7 @@ int BufferLoadCRL(WOLFSSL_CRL* crl, const byte* buff, long sz, int type,
                    verify, crl->cm);
     if (ret != 0 && !(ret == WC_NO_ERR_TRACE(ASN_CRL_NO_SIGNER_E)
                       && verify == NO_VERIFY)) {
-        WOLFSSL_MSG("ParseCRL error");
+        CI_MSG("ParseCRL error");
         CRL_Entry_free(crl->currentEntry, crl->heap);
         crl->currentEntry = NULL;
     }
@@ -665,33 +665,33 @@ int BufferLoadCRL(WOLFSSL_CRL* crl, const byte* buff, long sz, int type,
         ret = AddCRL(crl, dcrl, myBuffer,
                      ret != WC_NO_ERR_TRACE(ASN_CRL_NO_SIGNER_E));
         if (ret != 0) {
-            WOLFSSL_MSG("AddCRL error");
+            CI_MSG("AddCRL error");
             crl->currentEntry = NULL;
         }
     }
 
     FreeDecodedCRL(dcrl);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(dcrl, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
     FreeDer(&der);
 
-    return ret ? ret : WOLFSSL_SUCCESS; /* convert 0 to WOLFSSL_SUCCESS */
+    return ret ? ret : CI_SUCCESS; /* convert 0 to CI_SUCCESS */
 }
 
 #if defined(OPENSSL_EXTRA) && defined(HAVE_CRL)
-/* helper function to create a new dynamic WOLFSSL_X509_CRL structure */
-static WOLFSSL_X509_CRL* wolfSSL_X509_crl_new(WOLFSSL_CERT_MANAGER* cm)
+/* helper function to create a new dynamic CI_X509_CRL structure */
+static CI_X509_CRL* cI_X509_crl_new(CI_CERT_MANAGER* cm)
 {
-    WOLFSSL_X509_CRL* ret;
+    CI_X509_CRL* ret;
 
-    ret = (WOLFSSL_X509_CRL*)XMALLOC(sizeof(WOLFSSL_X509_CRL),
+    ret = (CI_X509_CRL*)XMALLOC(sizeof(CI_X509_CRL),
             cm != NULL ? cm->heap : NULL, DYNAMIC_TYPE_CRL);
     if (ret != NULL) {
         if (InitCRL(ret, cm) < 0) {
-            WOLFSSL_MSG("Unable to initialize new CRL structure");
+            CI_MSG("Unable to initialize new CRL structure");
             XFREE(ret, cm->heap, DYNAMIC_TYPE_CRL);
             ret = NULL;
         }
@@ -724,7 +724,7 @@ static RevokedCert *DupRevokedCertList(RevokedCert* in, void* heap)
             prev = tmp;
         }
         else {
-            WOLFSSL_MSG("Failed to allocate new RevokedCert structure");
+            CI_MSG("Failed to allocate new RevokedCert structure");
             /* free up any existing list */
             while (head != NULL) {
                 current = head;
@@ -754,7 +754,7 @@ static CRL_Entry* DupCRL_Entry(const CRL_Entry* ent, void* heap)
 #endif
     dupl = CRL_Entry_new(heap);
     if (dupl == NULL) {
-        WOLFSSL_MSG("alloc CRL Entry failed");
+        CI_MSG("alloc CRL Entry failed");
         return NULL;
     }
 
@@ -765,7 +765,7 @@ static CRL_Entry* DupCRL_Entry(const CRL_Entry* ent, void* heap)
     dupl->certs = DupRevokedCertList(ent->certs, heap);
 #endif
 #ifdef OPENSSL_EXTRA
-    dupl->issuer = wolfSSL_X509_NAME_dup(ent->issuer);
+    dupl->issuer = cI_X509_NAME_dup(ent->issuer);
 #endif
 
     if (!ent->verified) {
@@ -825,7 +825,7 @@ static CRL_Entry* DupCRL_list(CRL_Entry* crl, void* heap)
             prev = &tmp->next;
         }
         else {
-            WOLFSSL_MSG("Failed to allocate new CRL_Entry structure");
+            CI_MSG("Failed to allocate new CRL_Entry structure");
             /* free up any existing list */
             while (head != NULL) {
                 CRL_Entry* next = head->next;
@@ -843,7 +843,7 @@ static CRL_Entry* DupCRL_list(CRL_Entry* crl, void* heap)
 /* Duplicates everything except the parent cm pointed to.
  * Expects that Init has already been done to 'dupl'
  * return 0 on success */
-static int DupX509_CRL(WOLFSSL_X509_CRL *dupl, const WOLFSSL_X509_CRL* crl)
+static int DupX509_CRL(CI_X509_CRL *dupl, const CI_X509_CRL* crl)
 {
     if (dupl == NULL || crl == NULL) {
         return BAD_FUNC_ARG;
@@ -887,13 +887,13 @@ static int DupX509_CRL(WOLFSSL_X509_CRL *dupl, const WOLFSSL_X509_CRL* crl)
     return 0;
 }
 
-WOLFSSL_X509_CRL* wolfSSL_X509_CRL_dup(const WOLFSSL_X509_CRL* crl)
+CI_X509_CRL* cI_X509_CRL_dup(const CI_X509_CRL* crl)
 {
-    WOLFSSL_X509_CRL* ret;
+    CI_X509_CRL* ret;
 
-    WOLFSSL_ENTER("wolfSSL_X509_CRL_dup");
+    CI_ENTER("cI_X509_CRL_dup");
 
-    ret = wolfSSL_X509_crl_new(crl->cm);
+    ret = cI_X509_crl_new(crl->cm);
     if (ret != NULL && DupX509_CRL(ret, crl) != 0) {
         FreeCRL(ret, 1);
         ret = NULL;
@@ -901,39 +901,39 @@ WOLFSSL_X509_CRL* wolfSSL_X509_CRL_dup(const WOLFSSL_X509_CRL* crl)
     return ret;
 }
 
-/* returns WOLFSSL_SUCCESS on success. Does not take ownership of newcrl */
-int wolfSSL_X509_STORE_add_crl(WOLFSSL_X509_STORE *store, WOLFSSL_X509_CRL *newcrl)
+/* returns CI_SUCCESS on success. Does not take ownership of newcrl */
+int cI_X509_STORE_add_crl(CI_X509_STORE *store, CI_X509_CRL *newcrl)
 {
-    WOLFSSL_X509_CRL *crl;
+    CI_X509_CRL *crl;
     int ret = 0;
 
-    WOLFSSL_ENTER("wolfSSL_X509_STORE_add_crl");
+    CI_ENTER("cI_X509_STORE_add_crl");
     if (store == NULL || newcrl == NULL || store->cm == NULL)
         return BAD_FUNC_ARG;
 
     if (store->cm->crl == NULL) {
-        crl = wolfSSL_X509_crl_new(store->cm);
+        crl = cI_X509_crl_new(store->cm);
         if (crl == NULL) {
-            WOLFSSL_MSG("wolfSSL_X509_crl_new failed");
-            return WOLFSSL_FAILURE;
+            CI_MSG("cI_X509_crl_new failed");
+            return CI_FAILURE;
         }
         if (wc_LockRwLock_Rd(&newcrl->crlLock) != 0) {
-            WOLFSSL_MSG("wc_LockRwLock_Rd failed");
+            CI_MSG("wc_LockRwLock_Rd failed");
             return BAD_MUTEX_E;
         }
         ret = DupX509_CRL(crl, newcrl);
         wc_UnLockRwLock(&newcrl->crlLock);
         if (ret != 0) {
             FreeCRL(crl, 1);
-            return WOLFSSL_FAILURE;
+            return CI_FAILURE;
         }
         store->crl = store->cm->crl = crl;
-        if (wolfSSL_CertManagerEnableCRL(store->cm, WOLFSSL_CRL_CHECKALL)
-                != WOLFSSL_SUCCESS) {
-            WOLFSSL_MSG("wolfSSL_CertManagerEnableCRL error");
-            return WOLFSSL_FAILURE;
+        if (cI_CertManagerEnableCRL(store->cm, CI_CRL_CHECKALL)
+                != CI_SUCCESS) {
+            CI_MSG("cI_CertManagerEnableCRL error");
+            return CI_FAILURE;
         }
-        return WOLFSSL_SUCCESS;
+        return CI_SUCCESS;
     }
 
     /* find tail of current list and add new list */
@@ -943,12 +943,12 @@ int wolfSSL_X509_STORE_add_crl(WOLFSSL_X509_STORE *store, WOLFSSL_X509_CRL *newc
         CRL_Entry *toAdd;
 
         if (wc_LockRwLock_Wr(&crl->crlLock) != 0) {
-            WOLFSSL_MSG("wc_LockRwLock_Wr failed");
+            CI_MSG("wc_LockRwLock_Wr failed");
             return BAD_MUTEX_E;
         }
 
         if (crl != newcrl && wc_LockRwLock_Rd(&newcrl->crlLock) != 0) {
-            WOLFSSL_MSG("wc_LockRwLock_Wr failed");
+            CI_MSG("wc_LockRwLock_Wr failed");
             wc_UnLockRwLock(&crl->crlLock);
             return BAD_MUTEX_E;
         }
@@ -963,15 +963,15 @@ int wolfSSL_X509_STORE_add_crl(WOLFSSL_X509_STORE *store, WOLFSSL_X509_CRL *newc
         wc_UnLockRwLock(&crl->crlLock);
     }
 
-    if (wolfSSL_CertManagerEnableCRL(store->cm, WOLFSSL_CRL_CHECKALL)
-            != WOLFSSL_SUCCESS) {
-        WOLFSSL_MSG("wolfSSL_CertManagerEnableCRL error");
-        return WOLFSSL_FAILURE;
+    if (cI_CertManagerEnableCRL(store->cm, CI_CRL_CHECKALL)
+            != CI_SUCCESS) {
+        CI_MSG("cI_CertManagerEnableCRL error");
+        return CI_FAILURE;
     }
 
-    WOLFSSL_LEAVE("wolfSSL_X509_STORE_add_crl", WOLFSSL_SUCCESS);
+    CI_LEAVE("cI_X509_STORE_add_crl", CI_SUCCESS);
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 #endif
 
@@ -979,18 +979,18 @@ int wolfSSL_X509_STORE_add_crl(WOLFSSL_X509_STORE *store, WOLFSSL_X509_CRL *newc
 
 
 /* Signal Monitor thread is setup, save status to setup flag, 0 on success */
-static int SignalSetup(WOLFSSL_CRL* crl, int status)
+static int SignalSetup(CI_CRL* crl, int status)
 {
     int ret, condRet;
 
-    ret = wolfSSL_CondStart(&crl->cond);
+    ret = cI_CondStart(&crl->cond);
     if (ret != 0)
         return ret;
 
     crl->setup = status;
 
-    condRet = wolfSSL_CondSignal(&crl->cond);
-    ret = wolfSSL_CondEnd(&crl->cond);
+    condRet = cI_CondSignal(&crl->cond);
+    ret = cI_CondEnd(&crl->cond);
     if (ret != 0)
         return ret;
 
@@ -999,36 +999,36 @@ static int SignalSetup(WOLFSSL_CRL* crl, int status)
 
 
 /* read in new CRL entries and save new list */
-static int SwapLists(WOLFSSL_CRL* crl)
+static int SwapLists(CI_CRL* crl)
 {
     int        ret;
     CRL_Entry* newList;
-#ifdef WOLFSSL_SMALL_STACK
-    WOLFSSL_CRL* tmp;
+#ifdef CI_SMALL_STACK
+    CI_CRL* tmp;
 #else
-    WOLFSSL_CRL tmp[1];
+    CI_CRL tmp[1];
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
-    tmp = (WOLFSSL_CRL*)XMALLOC(sizeof(WOLFSSL_CRL), NULL, DYNAMIC_TYPE_TMP_BUFFER);
+#ifdef CI_SMALL_STACK
+    tmp = (CI_CRL*)XMALLOC(sizeof(CI_CRL), NULL, DYNAMIC_TYPE_TMP_BUFFER);
     if (tmp == NULL)
         return MEMORY_E;
 #endif
 
     if (InitCRL(tmp, crl->cm) < 0) {
-        WOLFSSL_MSG("Init tmp CRL failed");
-#ifdef WOLFSSL_SMALL_STACK
+        CI_MSG("Init tmp CRL failed");
+#ifdef CI_SMALL_STACK
         XFREE(tmp, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
         return -1;
     }
 
     if (crl->monitors[0].path) {
-        ret = LoadCRL(tmp, crl->monitors[0].path, WOLFSSL_FILETYPE_PEM, 0);
-        if (ret != WOLFSSL_SUCCESS) {
-            WOLFSSL_MSG("PEM LoadCRL on dir change failed");
+        ret = LoadCRL(tmp, crl->monitors[0].path, CI_FILETYPE_PEM, 0);
+        if (ret != CI_SUCCESS) {
+            CI_MSG("PEM LoadCRL on dir change failed");
             FreeCRL(tmp, 0);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
             XFREE(tmp, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
             return -1;
@@ -1036,11 +1036,11 @@ static int SwapLists(WOLFSSL_CRL* crl)
     }
 
     if (crl->monitors[1].path) {
-        ret = LoadCRL(tmp, crl->monitors[1].path, WOLFSSL_FILETYPE_ASN1, 0);
-        if (ret != WOLFSSL_SUCCESS) {
-            WOLFSSL_MSG("DER LoadCRL on dir change failed");
+        ret = LoadCRL(tmp, crl->monitors[1].path, CI_FILETYPE_ASN1, 0);
+        if (ret != CI_SUCCESS) {
+            CI_MSG("DER LoadCRL on dir change failed");
             FreeCRL(tmp, 0);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
             XFREE(tmp, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
             return -1;
@@ -1048,9 +1048,9 @@ static int SwapLists(WOLFSSL_CRL* crl)
     }
 
     if (wc_LockRwLock_Wr(&crl->crlLock) != 0) {
-        WOLFSSL_MSG("wc_LockRwLock_Wr failed");
+        CI_MSG("wc_LockRwLock_Wr failed");
         FreeCRL(tmp, 0);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
         XFREE(tmp, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
         return -1;
@@ -1066,7 +1066,7 @@ static int SwapLists(WOLFSSL_CRL* crl)
 
     FreeCRL(tmp, 0);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(tmp, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -1097,14 +1097,14 @@ static int SwapLists(WOLFSSL_CRL* crl)
 
 
 /* shutdown monitor thread, 0 on success */
-static int StopMonitor(wolfSSL_CRL_mfd_t mfd)
+static int StopMonitor(cI_CRL_mfd_t mfd)
 {
     struct kevent change;
 
     /* trigger custom shutdown */
     EV_SET(&change, CRL_CUSTOM_FD, EVFILT_USER, 0, NOTE_TRIGGER, 0, NULL);
     if (kevent(mfd, &change, 1, NULL, 0, NULL) < 0) {
-        WOLFSSL_MSG("kevent trigger customer event failed");
+        CI_MSG("kevent trigger customer event failed");
         return -1;
     }
 
@@ -1113,18 +1113,18 @@ static int StopMonitor(wolfSSL_CRL_mfd_t mfd)
 
 
 /* OS X  monitoring */
-static THREAD_RETURN WOLFSSL_THREAD DoMonitor(void* arg)
+static THREAD_RETURN CI_THREAD DoMonitor(void* arg)
 {
     int fPEM, fDER;
     struct kevent change;
 
-    WOLFSSL_CRL* crl = (WOLFSSL_CRL*)arg;
+    CI_CRL* crl = (CI_CRL*)arg;
 
-    WOLFSSL_ENTER("DoMonitor");
+    CI_ENTER("DoMonitor");
 
     crl->mfd = kqueue();
     if (crl->mfd == -1) {
-        WOLFSSL_MSG("kqueue failed");
+        CI_MSG("kqueue failed");
         SignalSetup(crl, MONITOR_SETUP_E);
         return NULL;
     }
@@ -1132,7 +1132,7 @@ static THREAD_RETURN WOLFSSL_THREAD DoMonitor(void* arg)
     /* listen for custom shutdown event */
     EV_SET(&change, CRL_CUSTOM_FD, EVFILT_USER, EV_ADD, 0, 0, NULL);
     if (kevent(crl->mfd, &change, 1, NULL, 0, NULL) < 0) {
-        WOLFSSL_MSG("kevent monitor customer event failed");
+        CI_MSG("kevent monitor customer event failed");
         SignalSetup(crl, MONITOR_SETUP_E);
         (void)close(crl->mfd);
         return NULL;
@@ -1144,7 +1144,7 @@ static THREAD_RETURN WOLFSSL_THREAD DoMonitor(void* arg)
     if (crl->monitors[0].path) {
         fPEM = open(crl->monitors[0].path, XEVENT_MODE);
         if (fPEM == -1) {
-            WOLFSSL_MSG("PEM event dir open failed");
+            CI_MSG("PEM event dir open failed");
             SignalSetup(crl, MONITOR_SETUP_E);
             (void)close(crl->mfd);
             return NULL;
@@ -1154,7 +1154,7 @@ static THREAD_RETURN WOLFSSL_THREAD DoMonitor(void* arg)
     if (crl->monitors[1].path) {
         fDER = open(crl->monitors[1].path, XEVENT_MODE);
         if (fDER == -1) {
-            WOLFSSL_MSG("DER event dir open failed");
+            CI_MSG("DER event dir open failed");
             if (fPEM != -1)
                 (void)close(fPEM);
             (void)close(crl->mfd);
@@ -1185,20 +1185,20 @@ static THREAD_RETURN WOLFSSL_THREAD DoMonitor(void* arg)
         struct kevent event;
         int           numEvents = kevent(crl->mfd, &change, 1, &event, 1, NULL);
 
-        WOLFSSL_MSG("Got kevent");
+        CI_MSG("Got kevent");
 
         if (numEvents == -1) {
-            WOLFSSL_MSG("kevent problem, continue");
+            CI_MSG("kevent problem, continue");
             continue;
         }
 
         if (event.filter == EVFILT_USER) {
-            WOLFSSL_MSG("Got user shutdown event, breaking out");
+            CI_MSG("Got user shutdown event, breaking out");
             break;
         }
 
         if (SwapLists(crl) < 0) {
-            WOLFSSL_MSG("SwapLists problem, continue");
+            CI_MSG("SwapLists problem, continue");
         }
     }
 
@@ -1230,13 +1230,13 @@ static THREAD_RETURN WOLFSSL_THREAD DoMonitor(void* arg)
 
 
 /* shutdown monitor thread, 0 on success */
-static int StopMonitor(wolfSSL_CRL_mfd_t mfd)
+static int StopMonitor(cI_CRL_mfd_t mfd)
 {
     word64 w64 = 1;
 
     /* write to our custom event */
     if (write(mfd, &w64, sizeof(w64)) < 0) {
-        WOLFSSL_MSG("StopMonitor write failed");
+        CI_MSG("StopMonitor write failed");
         return -1;
     }
 
@@ -1245,29 +1245,29 @@ static int StopMonitor(wolfSSL_CRL_mfd_t mfd)
 
 
 /* linux monitoring */
-static THREAD_RETURN WOLFSSL_THREAD DoMonitor(void* arg)
+static THREAD_RETURN CI_THREAD DoMonitor(void* arg)
 {
     int         notifyFd;
     int         wd  = -1;
-    WOLFSSL_CRL* crl = (WOLFSSL_CRL*)arg;
-#ifdef WOLFSSL_SMALL_STACK
+    CI_CRL* crl = (CI_CRL*)arg;
+#ifdef CI_SMALL_STACK
     char*       buff;
 #else
     char        buff[8192];
 #endif
 
-    WOLFSSL_ENTER("DoMonitor");
+    CI_ENTER("DoMonitor");
 
     crl->mfd = eventfd(0, 0);  /* our custom shutdown event */
     if (crl->mfd < 0) {
-        WOLFSSL_MSG("eventfd failed");
+        CI_MSG("eventfd failed");
         SignalSetup(crl, MONITOR_SETUP_E);
         return NULL;
     }
 
     notifyFd = inotify_init();
     if (notifyFd < 0) {
-        WOLFSSL_MSG("inotify failed");
+        CI_MSG("inotify failed");
         (void)close(crl->mfd);
         SignalSetup(crl, MONITOR_SETUP_E);
         return NULL;
@@ -1277,7 +1277,7 @@ static THREAD_RETURN WOLFSSL_THREAD DoMonitor(void* arg)
         wd = inotify_add_watch(notifyFd, crl->monitors[0].path, IN_CLOSE_WRITE |
                                                                 IN_DELETE);
         if (wd < 0) {
-            WOLFSSL_MSG("PEM notify add watch failed");
+            CI_MSG("PEM notify add watch failed");
             (void)close(crl->mfd);
             (void)close(notifyFd);
             SignalSetup(crl, MONITOR_SETUP_E);
@@ -1289,7 +1289,7 @@ static THREAD_RETURN WOLFSSL_THREAD DoMonitor(void* arg)
         wd = inotify_add_watch(notifyFd, crl->monitors[1].path, IN_CLOSE_WRITE |
                                                                 IN_DELETE);
         if (wd < 0) {
-            WOLFSSL_MSG("DER notify add watch failed");
+            CI_MSG("DER notify add watch failed");
             (void)close(crl->mfd);
             (void)close(notifyFd);
             SignalSetup(crl, MONITOR_SETUP_E);
@@ -1302,14 +1302,14 @@ static THREAD_RETURN WOLFSSL_THREAD DoMonitor(void* arg)
     if (SignalSetup(crl, 1) != 0) {
         if (wd > 0) {
             if (inotify_rm_watch(notifyFd, wd) < 0)
-                WOLFSSL_MSG("inotify_rm_watch #1 failed in DoMonitor");
+                CI_MSG("inotify_rm_watch #1 failed in DoMonitor");
         }
         (void)close(crl->mfd);
         (void)close(notifyFd);
         return NULL;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     buff = (char*)XMALLOC(8192, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     if (buff == NULL)
         return NULL;
@@ -1326,10 +1326,10 @@ static THREAD_RETURN WOLFSSL_THREAD DoMonitor(void* arg)
 
         result = select(max(notifyFd, crl->mfd) + 1, &readfds, NULL, NULL,NULL);
 
-        WOLFSSL_MSG("Got notify event");
+        CI_MSG("Got notify event");
 
         if (result < 0) {
-            WOLFSSL_MSG("select problem, continue");
+            CI_MSG("select problem, continue");
             continue;
         }
 
@@ -1337,12 +1337,12 @@ static THREAD_RETURN WOLFSSL_THREAD DoMonitor(void* arg)
             word64 r64;
             int    rlen;
 
-            WOLFSSL_MSG("got custom shutdown event, breaking out");
+            CI_MSG("got custom shutdown event, breaking out");
 
             /* read out the bytes written to the event to clean up */
             rlen = (int) read(crl->mfd, &r64, sizeof(r64));
             if (rlen < 0) {
-                WOLFSSL_MSG("read custom event failure");
+                CI_MSG("read custom event failure");
             }
 
             break;
@@ -1350,22 +1350,22 @@ static THREAD_RETURN WOLFSSL_THREAD DoMonitor(void* arg)
 
         length = (int) read(notifyFd, buff, 8192);
         if (length < 0) {
-            WOLFSSL_MSG("notify read problem, continue");
+            CI_MSG("notify read problem, continue");
             continue;
         }
 
         if (SwapLists(crl) < 0) {
-            WOLFSSL_MSG("SwapLists problem, continue");
+            CI_MSG("SwapLists problem, continue");
         }
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(buff, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
     if (wd > 0) {
         if (inotify_rm_watch(notifyFd, wd) < 0)
-            WOLFSSL_MSG("inotify_rm_watch #2 failed in DoMonitor");
+            CI_MSG("inotify_rm_watch #2 failed in DoMonitor");
     }
     (void)close(crl->mfd);
     (void)close(notifyFd);
@@ -1376,16 +1376,16 @@ static THREAD_RETURN WOLFSSL_THREAD DoMonitor(void* arg)
 #elif defined(_MSC_VER)
 
 /* shutdown monitor thread, 0 on success */
-static int StopMonitor(wolfSSL_CRL_mfd_t mfd)
+static int StopMonitor(cI_CRL_mfd_t mfd)
 {
     if (SetEvent(mfd) == 0) {
-        WOLFSSL_MSG("SetEvent custom event trigger failed");
+        CI_MSG("SetEvent custom event trigger failed");
         return -1;
     }
     return 0;
 }
 
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
 #define SHOW_WINDOWS_ERROR() do {                               \
     LPVOID lpMsgBuf;                                            \
     DWORD dw = GetLastError();                                  \
@@ -1398,7 +1398,7 @@ static int StopMonitor(wolfSSL_CRL_mfd_t mfd)
         MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),              \
         (LPSTR) &lpMsgBuf,                                      \
         0, NULL );                                              \
-    WOLFSSL_MSG_EX("DoMonitor failed with error %d: %s\n",      \
+    CI_MSG_EX("DoMonitor failed with error %d: %s\n",      \
         dw, lpMsgBuf);                                          \
     LocalFree(lpMsgBuf);                                        \
 } while(0)
@@ -1421,24 +1421,24 @@ static int StopMonitor(wolfSSL_CRL_mfd_t mfd)
  * except for crl.revoked we disallow the client to connect. Deleting files
  * is done while the server is running to show that the monitor reacts to
  * changes in the crl directory. */
-static THREAD_RETURN WOLFSSL_THREAD DoMonitor(void* arg)
+static THREAD_RETURN CI_THREAD DoMonitor(void* arg)
 {
-    WOLFSSL_CRL* crl = (WOLFSSL_CRL*)arg;
+    CI_CRL* crl = (CI_CRL*)arg;
     int status = 0;
-    HANDLE handles[WOLFSSL_CRL_MONITORS_LEN + 1];
+    HANDLE handles[CI_CRL_MONITORS_LEN + 1];
     DWORD handlesLen = 0;
     int i;
 
-    WOLFSSL_ENTER("DoMonitor");
+    CI_ENTER("DoMonitor");
 
     handles[0] = crl->mfd = CreateEventA(NULL, FALSE, FALSE, NULL);
     if (crl->mfd == NULL) {
-        WOLFSSL_MSG("CreateEventA failed");
+        CI_MSG("CreateEventA failed");
         DM_ERROR();
     }
     handlesLen++;
 
-    for (i = 0; i < WOLFSSL_CRL_MONITORS_LEN; i++) {
+    for (i = 0; i < CI_CRL_MONITORS_LEN; i++) {
         if (crl->monitors[i].path) {
             handles[handlesLen] = FindFirstChangeNotificationA(
                 crl->monitors[i].path, TRUE,
@@ -1451,7 +1451,7 @@ static THREAD_RETURN WOLFSSL_THREAD DoMonitor(void* arg)
                 FILE_NOTIFY_CHANGE_SIZE | FILE_NOTIFY_CHANGE_LAST_WRITE |
                 FILE_NOTIFY_CHANGE_SECURITY);
             if (handles[handlesLen] == INVALID_HANDLE_VALUE) {
-                WOLFSSL_MSG("FindFirstChangeNotificationA failed");
+                CI_MSG("FindFirstChangeNotificationA failed");
                 DM_ERROR();
             }
             handlesLen++;
@@ -1459,36 +1459,36 @@ static THREAD_RETURN WOLFSSL_THREAD DoMonitor(void* arg)
     }
 
     if (handlesLen == 1) {
-        WOLFSSL_MSG("Nothing to watch. Only custom event handle set.");
+        CI_MSG("Nothing to watch. Only custom event handle set.");
         DM_ERROR();
     }
 
     if (SignalSetup(crl, 1) != 0) {
-        WOLFSSL_MSG("Call to SignalSetup failed");
+        CI_MSG("Call to SignalSetup failed");
         DM_ERROR();
     }
 
     for (;;) {
         DWORD waitRet = WaitForMultipleObjects(handlesLen, handles, FALSE,
                                                INFINITE);
-        WOLFSSL_MSG("Got notify event");
+        CI_MSG("Got notify event");
 
         if (waitRet >= WAIT_OBJECT_0 && waitRet < WAIT_OBJECT_0 + handlesLen) {
             if (waitRet == WAIT_OBJECT_0) {
-                WOLFSSL_MSG("got custom shutdown event, breaking out");
+                CI_MSG("got custom shutdown event, breaking out");
                 break;
             }
             else if (SwapLists(crl) < 0) {
-                WOLFSSL_MSG("SwapLists problem, continue");
+                CI_MSG("SwapLists problem, continue");
             }
         }
         else {
-            WOLFSSL_MSG("Unexpected WaitForMultipleObjects return. Continue.");
+            CI_MSG("Unexpected WaitForMultipleObjects return. Continue.");
         }
 
         for (i = 1; i < (int)handlesLen; i++) {
             if (FindNextChangeNotification(handles[i]) == 0) {
-                WOLFSSL_MSG("FindNextChangeNotification failed");
+                CI_MSG("FindNextChangeNotification failed");
                 DM_ERROR();
             }
         }
@@ -1504,7 +1504,7 @@ cleanup:
         else
             closeRet = FindCloseChangeNotification(handles[i]);
         if (closeRet == 0) {
-            WOLFSSL_MSG("Failed to close handle");
+            CI_MSG("Failed to close handle");
         }
     }
     crl->mfd = INVALID_HANDLE_VALUE;
@@ -1515,33 +1515,33 @@ cleanup:
 
 
 /* Start Monitoring the CRL path(s) in a thread */
-static int StartMonitorCRL(WOLFSSL_CRL* crl)
+static int StartMonitorCRL(CI_CRL* crl)
 {
-    int ret = WOLFSSL_SUCCESS;
+    int ret = CI_SUCCESS;
 
-    WOLFSSL_ENTER("StartMonitorCRL");
+    CI_ENTER("StartMonitorCRL");
 
     if (crl == NULL)
         return BAD_FUNC_ARG;
 
     if (crl->tid != INVALID_THREAD_VAL) {
-        WOLFSSL_MSG("Monitor thread already running");
+        CI_MSG("Monitor thread already running");
         return ret;  /* that's ok, someone already started */
     }
 
-    if (wolfSSL_NewThread(&crl->tid, DoMonitor, crl) != 0) {
-        WOLFSSL_MSG("Thread creation error");
+    if (cI_NewThread(&crl->tid, DoMonitor, crl) != 0) {
+        CI_MSG("Thread creation error");
         return THREAD_CREATE_E;
     }
 
     /* wait for setup to complete */
-    if (wolfSSL_CondStart(&crl->cond) != 0) {
-        WOLFSSL_MSG("wolfSSL_CondStart failed");
+    if (cI_CondStart(&crl->cond) != 0) {
+        CI_MSG("cI_CondStart failed");
         return BAD_MUTEX_E;
     }
     while (crl->setup == 0) {
         int condRet;
-        condRet = wolfSSL_CondWait(&crl->cond);
+        condRet = cI_CondWait(&crl->cond);
         if (condRet != 0) {
             ret = BAD_COND_E;
             break;
@@ -1551,11 +1551,11 @@ static int StartMonitorCRL(WOLFSSL_CRL* crl)
         ret = crl->setup;  /* store setup error */
 
     if (ret < 0) {
-        WOLFSSL_MSG("DoMonitor setup failure");
+        CI_MSG("DoMonitor setup failure");
         crl->tid = INVALID_THREAD_VAL;  /* thread already done */
     }
-    if (wolfSSL_CondEnd(&crl->cond) != 0) {
-        WOLFSSL_MSG("wolfSSL_CondEnd failed");
+    if (cI_CondEnd(&crl->cond) != 0) {
+        CI_MSG("cI_CondEnd failed");
         return BAD_MUTEX_E;
     }
 
@@ -1564,24 +1564,24 @@ static int StartMonitorCRL(WOLFSSL_CRL* crl)
 
 #endif  /* HAVE_CRL_MONITOR */
 
-#if !defined(NO_FILESYSTEM) && !defined(NO_WOLFSSL_DIR)
+#if !defined(NO_FILESYSTEM) && !defined(NO_CI_DIR)
 
-/* Load CRL path files of type, WOLFSSL_SUCCESS on ok */
-int LoadCRL(WOLFSSL_CRL* crl, const char* path, int type, int monitor)
+/* Load CRL path files of type, CI_SUCCESS on ok */
+int LoadCRL(CI_CRL* crl, const char* path, int type, int monitor)
 {
-    int         ret = WOLFSSL_SUCCESS;
+    int         ret = CI_SUCCESS;
     char*       name = NULL;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     ReadDirCtx* readCtx = NULL;
 #else
     ReadDirCtx  readCtx[1];
 #endif
 
-    WOLFSSL_ENTER("LoadCRL");
+    CI_ENTER("LoadCRL");
     if (crl == NULL)
         return BAD_FUNC_ARG;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     readCtx = (ReadDirCtx*)XMALLOC(sizeof(ReadDirCtx), crl->heap,
                                                        DYNAMIC_TYPE_TMP_BUFFER);
     if (readCtx == NULL)
@@ -1592,9 +1592,9 @@ int LoadCRL(WOLFSSL_CRL* crl, const char* path, int type, int monitor)
     ret = wc_ReadDirFirst(readCtx, path, &name);
     while (ret == 0 && name) {
         int skip = 0;
-        if (type == WOLFSSL_FILETYPE_PEM) {
+        if (type == CI_FILETYPE_PEM) {
             if (XSTRSTR(name, ".pem") == NULL) {
-                WOLFSSL_MSG("not .pem file, skipping");
+                CI_MSG("not .pem file, skipping");
                 skip = 1;
             }
         }
@@ -1602,21 +1602,21 @@ int LoadCRL(WOLFSSL_CRL* crl, const char* path, int type, int monitor)
             if (XSTRSTR(name, ".der") == NULL &&
                 XSTRSTR(name, ".crl") == NULL)
             {
-                WOLFSSL_MSG("not .der or .crl file, skipping");
+                CI_MSG("not .der or .crl file, skipping");
                 skip = 1;
             }
         }
 
 #ifndef CRL_REPORT_LOAD_ERRORS
         if (!skip && ProcessFile(NULL, name, type, CRL_TYPE, NULL, 0, crl,
-                                 VERIFY) != WOLFSSL_SUCCESS) {
-            WOLFSSL_MSG("CRL file load failed, continuing");
+                                 VERIFY) != CI_SUCCESS) {
+            CI_MSG("CRL file load failed, continuing");
         }
 #else
         if (!skip) {
             ret = ProcessFile(NULL, name, type, CRL_TYPE, NULL, 0, crl, VERIFY);
-            if (ret != WOLFSSL_SUCCESS) {
-                WOLFSSL_MSG("CRL file load failed");
+            if (ret != CI_SUCCESS) {
+                CI_MSG("CRL file load failed");
                 return ret;
             }
         }
@@ -1627,32 +1627,32 @@ int LoadCRL(WOLFSSL_CRL* crl, const char* path, int type, int monitor)
     wc_ReadDirClose(readCtx);
 
     /* load failures not reported, for backwards compat */
-    ret = WOLFSSL_SUCCESS;
+    ret = CI_SUCCESS;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(readCtx, crl->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
-    if (monitor & WOLFSSL_CRL_MONITOR) {
+    if (monitor & CI_CRL_MONITOR) {
 #ifdef HAVE_CRL_MONITOR
         word32 pathLen;
         char* pathBuf;
 
-        WOLFSSL_MSG("monitor path requested");
+        CI_MSG("monitor path requested");
 
         pathLen = (word32)XSTRLEN(path);
         pathBuf = (char*)XMALLOC(pathLen+1, crl->heap, DYNAMIC_TYPE_CRL_MONITOR);
         if (pathBuf) {
             XMEMCPY(pathBuf, path, pathLen+1);
 
-            if (type == WOLFSSL_FILETYPE_PEM) {
+            if (type == CI_FILETYPE_PEM) {
                 /* free old path before setting a new one */
                 if (crl->monitors[0].path) {
                     XFREE(crl->monitors[0].path, crl->heap,
                             DYNAMIC_TYPE_CRL_MONITOR);
                 }
                 crl->monitors[0].path = pathBuf;
-                crl->monitors[0].type = WOLFSSL_FILETYPE_PEM;
+                crl->monitors[0].type = CI_FILETYPE_PEM;
             } else {
                 /* free old path before setting a new one */
                 if (crl->monitors[1].path) {
@@ -1660,11 +1660,11 @@ int LoadCRL(WOLFSSL_CRL* crl, const char* path, int type, int monitor)
                             DYNAMIC_TYPE_CRL_MONITOR);
                 }
                 crl->monitors[1].path = pathBuf;
-                crl->monitors[1].type = WOLFSSL_FILETYPE_ASN1;
+                crl->monitors[1].type = CI_FILETYPE_ASN1;
             }
 
-            if (monitor & WOLFSSL_CRL_START_MON) {
-                WOLFSSL_MSG("start monitoring requested");
+            if (monitor & CI_CRL_START_MON) {
+                CI_MSG("start monitoring requested");
 
                 ret = StartMonitorCRL(crl);
             }
@@ -1673,7 +1673,7 @@ int LoadCRL(WOLFSSL_CRL* crl, const char* path, int type, int monitor)
             ret = MEMORY_E;
         }
 #else
-        WOLFSSL_MSG("CRL monitoring requested but not compiled in");
+        CI_MSG("CRL monitoring requested but not compiled in");
         ret = NOT_COMPILED_IN;
 #endif
     }
@@ -1682,7 +1682,7 @@ int LoadCRL(WOLFSSL_CRL* crl, const char* path, int type, int monitor)
 }
 
 #else
-int LoadCRL(WOLFSSL_CRL* crl, const char* path, int type, int monitor)
+int LoadCRL(CI_CRL* crl, const char* path, int type, int monitor)
 {
     (void)crl;
     (void)path;
@@ -1692,7 +1692,7 @@ int LoadCRL(WOLFSSL_CRL* crl, const char* path, int type, int monitor)
     /* stub for scenario where file system is not supported */
     return NOT_COMPILED_IN;
 }
-#endif /* !NO_FILESYSTEM && !NO_WOLFSSL_DIR */
+#endif /* !NO_FILESYSTEM && !NO_CI_DIR */
 
 #endif /* HAVE_CRL */
 #endif /* !WOLFCRYPT_ONLY */

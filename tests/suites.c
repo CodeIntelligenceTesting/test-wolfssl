@@ -1,15 +1,15 @@
 /* suites.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,51 +24,51 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
-#include <wolfssl/ssl.h>
+#include <ci/ssl.h>
 #include <tests/unit.h>
 #if defined(HAVE_ECC) && defined(FP_ECC) && defined(HAVE_THREAD_LS) \
                       && (defined(NO_MAIN_DRIVER) || defined(HAVE_STACK_SIZE))
-#include <wolfssl/wolfcrypt/ecc.h>
+#include <ci/wolfcrypt/ecc.h>
 #endif
 
-#include <wolfssl/wolfcrypt/memory.h> /* for LARGEST_MEM_BUCKET */
+#include <ci/wolfcrypt/memory.h> /* for LARGEST_MEM_BUCKET */
 
 #define MAX_ARGS 40
 #define MAX_COMMAND_SZ 240
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
     #define MAX_SUITE_SZ 200
 #else
     #define MAX_SUITE_SZ 80
 #endif
 #define NOT_BUILT_IN (-123)
-#if defined(NO_OLD_TLS) || !defined(WOLFSSL_ALLOW_SSLV3) || \
-    !defined(WOLFSSL_ALLOW_TLSV10)
+#if defined(NO_OLD_TLS) || !defined(CI_ALLOW_SSLV3) || \
+    !defined(CI_ALLOW_TLSV10)
     #define VERSION_TOO_OLD (-124)
 #endif
 
 #include "examples/client/client.h"
 #include "examples/server/server.h"
 
-#if !defined(NO_WOLFSSL_SERVER) && !defined(NO_WOLFSSL_CLIENT) && \
+#if !defined(NO_CI_SERVER) && !defined(NO_CI_CLIENT) && \
     !defined(SINGLE_THREADED)
-static WOLFSSL_CTX* cipherSuiteCtx = NULL;
+static CI_CTX* cipherSuiteCtx = NULL;
 static char nonblockFlag[] = "-N";
 static char noVerifyFlag[] = "-d";
 static char disableEMSFlag[] = "-n";
 static char flagSep[] = " ";
-#if !defined(USE_WINDOWS_API) && !defined(WOLFSSL_TIRTOS)
+#if !defined(USE_WINDOWS_API) && !defined(CI_TIRTOS)
     static char portFlag[] = "-p";
     static char svrPort[] = "0";
 #endif
@@ -77,7 +77,7 @@ static char forceDefCipherListFlag[] = "defCipherList";
 static char exitWithRetFlag[] = "exitWithRet";
 static char disableDHPrimeTest[] = "-2";
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     static int devId = INVALID_DEVID;
 #endif
 
@@ -99,23 +99,23 @@ static int GetTlsVersion(const char* line)
     return version;
 }
 
-#ifndef WOLFSSL_ALLOW_SSLV3
+#ifndef CI_ALLOW_SSLV3
 /* if the protocol version is sslv3 return 1, else 0 */
 static int IsSslVersion(const char* line)
 {
     int version = GetTlsVersion(line);
     return (version == 0) ? 1 : 0;
 }
-#endif /* !WOLFSSL_ALLOW_SSLV3 */
+#endif /* !CI_ALLOW_SSLV3 */
 
-#ifndef WOLFSSL_ALLOW_TLSV10
+#ifndef CI_ALLOW_TLSV10
 /* if the protocol version is TLSv1.0 return 1, else 0 */
 static int IsTls10Version(const char* line)
 {
     int version = GetTlsVersion(line);
     return (version == 1) ? 1 : 0;
 }
-#endif /* !WOLFSSL_ALLOW_TLSV10 */
+#endif /* !CI_ALLOW_TLSV10 */
 
 #ifdef NO_OLD_TLS
 /* if the protocol version is less than tls 1.2 return 1, else 0 */
@@ -165,7 +165,7 @@ static int IsValidCipherSuite(const char* line, char *suite, size_t suite_spc)
     }
 
     if (found) {
-        if (wolfSSL_CTX_set_cipher_list(cipherSuiteCtx, suite) == WOLFSSL_SUCCESS)
+        if (cI_CTX_set_cipher_list(cipherSuiteCtx, suite) == CI_SUCCESS)
             valid = 1;
     }
 
@@ -176,11 +176,11 @@ static int IsValidCert(const char* line)
 {
     int ret = 1;
 #if !defined(NO_FILESYSTEM) && !defined(NO_CERTS)
-    WOLFSSL_CTX* ctx;
+    CI_CTX* ctx;
     size_t i;
     const char* begin;
     char cert[80];
-#ifdef WOLFSSL_STATIC_MEMORY
+#ifdef CI_STATIC_MEMORY
     FILE* fStream = NULL;
     long chkSz = 0;
 #endif
@@ -193,7 +193,7 @@ static int IsValidCert(const char* line)
     for (i = 0; i < sizeof(cert) - 1 && *begin != ' ' && *begin != '\0'; i++)
         cert[i] = *(begin++);
     cert[i] = '\0';
-#ifdef WOLFSSL_STATIC_MEMORY
+#ifdef CI_STATIC_MEMORY
     fStream = XFOPEN(cert, "rb");
     if (fStream == NULL) {
         printf("Failed to open file %s\n", cert);
@@ -212,11 +212,11 @@ static int IsValidCert(const char* line)
     }
 #endif
 
-    ctx = wolfSSL_CTX_new(wolfSSLv23_server_method_ex(NULL));
+    ctx = cI_CTX_new(cIv23_server_method_ex(NULL));
     if (ctx == NULL)
         return 0;
-    ret = wolfSSL_CTX_use_certificate_chain_file(ctx, cert) == WOLFSSL_SUCCESS;
-    wolfSSL_CTX_free(ctx);
+    ret = cI_CTX_use_certificate_chain_file(ctx, cert) == CI_SUCCESS;
+    cI_CTX_free(ctx);
 #endif /* !NO_FILESYSTEM && !NO_CERTS */
 
     (void)line;
@@ -228,7 +228,7 @@ static int IsValidCA(const char* line)
 {
     int ret = 1;
 #if !defined(NO_FILESYSTEM) && !defined(NO_CERTS)
-    WOLFSSL_CTX* ctx;
+    CI_CTX* ctx;
     size_t i;
     const char* begin;
     char cert[80];
@@ -242,11 +242,11 @@ static int IsValidCA(const char* line)
         cert[i] = *(begin++);
     cert[i] = '\0';
 
-    ctx = wolfSSL_CTX_new(wolfSSLv23_server_method_ex(NULL));
+    ctx = cI_CTX_new(cIv23_server_method_ex(NULL));
     if (ctx == NULL)
         return 0;
-    ret = wolfSSL_CTX_use_certificate_chain_file(ctx, cert) == WOLFSSL_SUCCESS;
-    wolfSSL_CTX_free(ctx);
+    ret = cI_CTX_use_certificate_chain_file(ctx, cert) == CI_SUCCESS;
+    cI_CTX_free(ctx);
 #endif /* !NO_FILESYSTEM && !NO_CERTS */
 
     (void)line;
@@ -254,7 +254,7 @@ static int IsValidCA(const char* line)
     return ret;
 }
 
-#ifdef WOLFSSL_NO_CLIENT_AUTH
+#ifdef CI_NO_CLIENT_AUTH
 static int IsClientAuth(const char* line, int* reqClientCert)
 {
     const char* begin;
@@ -283,7 +283,7 @@ static int IsUsingCert(const char* line)
 }
 #endif
 
-#if defined(NO_CERTS) || defined(WOLFSSL_NO_CLIENT_AUTH)
+#if defined(NO_CERTS) || defined(CI_NO_CLIENT_AUTH)
 static int IsNoClientCert(const char* line)
 {
     const char* begin;
@@ -303,7 +303,7 @@ static int execute_test_case(int svr_argc, char** svr_argv,
                              int addDisableEMS, int forceSrvDefCipherList,
                              int forceCliDefCipherList)
 {
-#if defined(WOLFSSL_TIRTOS) || defined(WOLFSSL_SRTP)
+#if defined(CI_TIRTOS) || defined(CI_SRTP)
     func_args cliArgs = {0, NULL, 0, NULL, NULL, NULL};
     func_args svrArgs = {0, NULL, 0, NULL, NULL, NULL};
 #else
@@ -318,19 +318,19 @@ static int execute_test_case(int svr_argc, char** svr_argv,
     int         i;
     size_t      added;
     static      int tests = 1;
-#if !defined(USE_WINDOWS_API) && !defined(WOLFSSL_TIRTOS)
+#if !defined(USE_WINDOWS_API) && !defined(CI_TIRTOS)
     static char portNumber[8];
 #endif
     int         cliTestShouldFail = 0, svrTestShouldFail = 0;
-#ifdef WOLFSSL_NO_CLIENT_AUTH
+#ifdef CI_NO_CLIENT_AUTH
     int         reqClientCert;
 #endif
 
-#if defined(WOLFSSL_SRTP) && defined(WOLFSSL_COND)
+#if defined(CI_SRTP) && defined(CI_COND)
     srtp_test_helper srtp_helper;
 #endif
 
-#if defined(WOLFSSL_TIRTOS) || defined(WOLFSSL_SRTP)
+#if defined(CI_TIRTOS) || defined(CI_SRTP)
     cliArgs.argc = cli_argc;
     cliArgs.argv = cli_argv;
     svrArgs.argc = svr_argc;
@@ -363,7 +363,7 @@ static int execute_test_case(int svr_argc, char** svr_argv,
         return NOT_BUILT_IN;
     }
 
-#ifndef WOLFSSL_ALLOW_SSLV3
+#ifndef CI_ALLOW_SSLV3
     if (IsSslVersion(commandLine) == 1) {
         #ifdef DEBUG_SUITE_TESTS
             printf("protocol version on line %s is too old\n", commandLine);
@@ -371,7 +371,7 @@ static int execute_test_case(int svr_argc, char** svr_argv,
         return VERSION_TOO_OLD;
     }
 #endif
-#ifndef WOLFSSL_ALLOW_TLSV10
+#ifndef CI_ALLOW_TLSV10
     if (IsTls10Version(commandLine) == 1) {
         #ifdef DEBUG_SUITE_TESTS
             printf("protocol version on line %s is too old\n", commandLine);
@@ -387,7 +387,7 @@ static int execute_test_case(int svr_argc, char** svr_argv,
         return VERSION_TOO_OLD;
     }
 #endif
-#ifdef WOLFSSL_NO_CLIENT_AUTH
+#ifdef CI_NO_CLIENT_AUTH
     if (IsClientAuth(commandLine, &reqClientCert)) {
         #ifdef DEBUG_SUITE_TESTS
             printf("client auth on line %s not supported in build\n",
@@ -420,7 +420,7 @@ static int execute_test_case(int svr_argc, char** svr_argv,
         else
             svr_argv[svrArgs.argc++] = nonblockFlag;
     }
-    #if !defined(USE_WINDOWS_API) && !defined(WOLFSSL_TIRTOS)
+    #if !defined(USE_WINDOWS_API) && !defined(CI_TIRTOS)
         /* add port */
         if (svrArgs.argc + 2 > MAX_ARGS)
             printf("cannot add the magic port number flag to server\n");
@@ -465,13 +465,13 @@ static int execute_test_case(int svr_argc, char** svr_argv,
 
     InitTcpReady(&ready);
 
-#if defined(WOLFSSL_SRTP) && defined(WOLFSSL_COND)
+#if defined(CI_SRTP) && defined(CI_COND)
     srtp_helper_init(&srtp_helper);
     cliArgs.srtp_helper = &srtp_helper;
     svrArgs.srtp_helper = &srtp_helper;
 #endif
 
-#ifdef WOLFSSL_TIRTOS
+#ifdef CI_TIRTOS
     fdOpenSession(Task_self());
 #endif
 
@@ -495,7 +495,7 @@ static int execute_test_case(int svr_argc, char** svr_argv,
         else
             cli_argv[cliArgs.argc++] = disableEMSFlag;
     }
-#if !defined(USE_WINDOWS_API) && !defined(WOLFSSL_TIRTOS)
+#if !defined(USE_WINDOWS_API) && !defined(CI_TIRTOS)
     if (ready.port != 0) {
         if (cliArgs.argc + 2 > MAX_ARGS)
             printf("cannot add the magic port number flag to client\n");
@@ -536,7 +536,7 @@ static int execute_test_case(int svr_argc, char** svr_argv,
         #endif
         return NOT_BUILT_IN;
     }
-#ifdef WOLFSSL_NO_CLIENT_AUTH
+#ifdef CI_NO_CLIENT_AUTH
     if (reqClientCert && IsNoClientCert(commandLine)) {
         #ifdef DEBUG_SUITE_TESTS
             printf("client auth on line %s not supported in build\n",
@@ -580,12 +580,12 @@ static int execute_test_case(int svr_argc, char** svr_argv,
         XEXIT(EXIT_FAILURE);
     }
 
-#ifdef WOLFSSL_TIRTOS
+#ifdef CI_TIRTOS
     fdCloseSession(Task_self());
 #endif
     FreeTcpReady(&ready);
 
-#if defined (WOLFSSL_SRTP) && defined(WOLFSSL_COND)
+#if defined (CI_SRTP) && defined(CI_COND)
     srtp_helper_free(&srtp_helper);
 #endif
 
@@ -790,12 +790,12 @@ static void test_harness(void* vargs)
     free(script);
     args->return_code = 0;
 }
-#endif /* !NO_WOLFSSL_SERVER && !NO_WOLFSSL_CLIENT */
+#endif /* !NO_CI_SERVER && !NO_CI_CLIENT */
 
 
 int SuiteTest(int argc, char** argv)
 {
-#if !defined(NO_WOLFSSL_SERVER) && !defined(NO_WOLFSSL_CLIENT) && \
+#if !defined(NO_CI_SERVER) && !defined(NO_CI_CLIENT) && \
     !defined(WOLF_CRYPTO_CB_ONLY_RSA) && !defined(WOLF_CRYPTO_CB_ONLY_ECC) && \
     !defined(SINGLE_THREADED)
     func_args args;
@@ -811,11 +811,11 @@ int SuiteTest(int argc, char** argv)
     args.argv = myArgv;
     XSTRLCPY(argv0[0], "SuiteTest", sizeof(argv0[0]));
 
-#ifdef WOLFSSL_STATIC_MEMORY
+#ifdef CI_STATIC_MEMORY
     byte memory[200000];
 #endif
 
-    cipherSuiteCtx = wolfSSL_CTX_new(wolfSSLv23_client_method());
+    cipherSuiteCtx = cI_CTX_new(cIv23_client_method());
     if (cipherSuiteCtx == NULL) {
         printf("can't get cipher suite ctx\n");
         args.return_code = EXIT_FAILURE;
@@ -823,24 +823,24 @@ int SuiteTest(int argc, char** argv)
     }
 
     /* load in static memory buffer if enabled */
-#ifdef WOLFSSL_STATIC_MEMORY
-    if (wolfSSL_CTX_load_static_memory(&cipherSuiteCtx, NULL,
+#ifdef CI_STATIC_MEMORY
+    if (cI_CTX_load_static_memory(&cipherSuiteCtx, NULL,
                                                    memory, sizeof(memory), 0, 1)
-            != WOLFSSL_SUCCESS) {
+            != CI_SUCCESS) {
         printf("unable to load static memory and create ctx");
         args.return_code = EXIT_FAILURE;
         goto exit;
     }
 #endif
 
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     if (wolfAsync_DevOpen(&devId) < 0) {
         printf("Async device open failed");
         args.return_code = EXIT_FAILURE;
         goto exit;
     }
-    wolfSSL_CTX_SetDevId(cipherSuiteCtx, devId);
-#endif /* WOLFSSL_ASYNC_CRYPT */
+    cI_CTX_SetDevId(cipherSuiteCtx, devId);
+#endif /* CI_ASYNC_CRYPT */
 
     /* support for custom command line tests */
     if (argc > 1) {
@@ -872,7 +872,7 @@ int SuiteTest(int argc, char** argv)
     /* any extra cases will need another argument */
     args.argc = 2;
 
-#ifdef WOLFSSL_OLDTLS_SHA2_CIPHERSUITES
+#ifdef CI_OLDTLS_SHA2_CIPHERSUITES
     /* SHA-2 cipher suites in old TLS versions */
     XSTRLCPY(argv0[1], "tests/test-sha2.conf", sizeof(argv0[1]));
     printf("starting SHA-2 cipher suite in old TLS versions tests\n");
@@ -884,7 +884,7 @@ int SuiteTest(int argc, char** argv)
     }
 #endif
 
-#ifdef WOLFSSL_TLS13
+#ifdef CI_TLS13
     /* add TLSv13 extra suites */
     XSTRLCPY(argv0[1], "tests/test-tls13.conf", sizeof(argv0[1]));
     printf("starting TLSv13 extra cipher suite tests\n");
@@ -905,7 +905,7 @@ int SuiteTest(int argc, char** argv)
         goto exit;
     }
     #endif
-    #ifndef WOLFSSL_NO_TLS12
+    #ifndef CI_NO_TLS12
     /* add TLSv13 downgrade tests */
     XSTRLCPY(argv0[1], "tests/test-tls13-down.conf", sizeof(argv0[1]));
     printf("starting TLSv13 Downgrade extra tests\n");
@@ -960,7 +960,7 @@ int SuiteTest(int argc, char** argv)
     }
     #endif
     #endif
-    #if defined(HAVE_PQC) && defined(WOLFSSL_DTLS13)
+    #if defined(HAVE_PQC) && defined(CI_DTLS13)
     /* add DTLSv13 pq tests */
     XSTRLCPY(argv0[1], "tests/test-dtls13-pq.conf", sizeof(argv0[1]));
     printf("starting DTLSv13 post-quantum groups tests\n");
@@ -970,7 +970,7 @@ int SuiteTest(int argc, char** argv)
         args.return_code = EXIT_FAILURE;
         goto exit;
     }
-    #ifdef WOLFSSL_DTLS_CH_FRAG
+    #ifdef CI_DTLS_CH_FRAG
     /* add DTLSv13 pq frag tests */
     XSTRLCPY(argv0[1], "tests/test-dtls13-pq-frag.conf", sizeof(argv0[1]));
     printf("starting DTLSv13 post-quantum groups tests with fragmentation\n");
@@ -991,7 +991,7 @@ int SuiteTest(int argc, char** argv)
         args.return_code = EXIT_FAILURE;
         goto exit;
     }
-    #ifdef WOLFSSL_DTLS_CH_FRAG
+    #ifdef CI_DTLS_CH_FRAG
     /* add DTLSv13 pq 2 frag tests */
     XSTRLCPY(argv0[1], "tests/test-dtls13-pq-2-frag.conf", sizeof(argv0[1]));
     printf("starting DTLSv13 post-quantum 2 groups tests with fragmentation\n");
@@ -1045,7 +1045,7 @@ int SuiteTest(int argc, char** argv)
         goto exit;
     }
 #endif
-#if defined(HAVE_ECC) && defined(WOLFSSL_SHA512) && \
+#if defined(HAVE_ECC) && defined(CI_SHA512) && \
     (defined(HAVE_ECC521) || defined(HAVE_ALL_CURVES))
     /* add P-521 certificate cipher suite tests */
     XSTRLCPY(argv0[1], "tests/test-p521.conf", sizeof(argv0[1]));
@@ -1057,12 +1057,12 @@ int SuiteTest(int argc, char** argv)
         goto exit;
     }
 #endif
-#if defined(HAVE_ECC) && !defined(NO_SHA256) && defined(WOLFSSL_CUSTOM_CURVES) && \
+#if defined(HAVE_ECC) && !defined(NO_SHA256) && defined(CI_CUSTOM_CURVES) && \
     defined(HAVE_ECC_KOBLITZ) && defined(HAVE_ECC_BRAINPOOL) && \
         /* Intel QuickAssist and Cavium Nitrox do not support custom curves */ \
         !defined(HAVE_INTEL_QA) && !defined(HAVE_CAVIUM_V) && \
         /* only supported with newer ASN template code */ \
-        defined(WOLFSSL_ASN_TEMPLATE)
+        defined(CI_ASN_TEMPLATE)
 
     /* TLS non-NIST curves (Koblitz / Brainpool) */
     XSTRLCPY(argv0[1], "tests/test-ecc-cust-curves.conf", sizeof(argv0[1]));
@@ -1074,7 +1074,7 @@ int SuiteTest(int argc, char** argv)
         goto exit;
     }
 #endif
-#ifdef WOLFSSL_DTLS
+#ifdef CI_DTLS
     /* add dtls extra suites */
     XSTRLCPY(argv0[1], "tests/test-dtls.conf", sizeof(argv0[1]));
     printf("starting dtls extra cipher suite tests\n");
@@ -1121,9 +1121,9 @@ int SuiteTest(int argc, char** argv)
         goto exit;
     }
 #endif
-#ifdef WOLFSSL_DTLS_MTU
+#ifdef CI_DTLS_MTU
     /* Add dtls different MTU size tests.
-     * These also use grouping to force wolfSSL to
+     * These also use grouping to force cI to
      * bounce off the MTU limit more */
     XSTRLCPY(argv0[1], "tests/test-dtls-mtu.conf", sizeof(argv0[1]));
     printf("starting dtls MTU tests\n");
@@ -1145,7 +1145,7 @@ int SuiteTest(int argc, char** argv)
         goto exit;
     }
 
-#ifdef WOLFSSL_OLDTLS_SHA2_CIPHERSUITES
+#ifdef CI_OLDTLS_SHA2_CIPHERSUITES
     /* add dtls extra suites */
     XSTRLCPY(argv0[1], "tests/test-dtls-sha2.conf", sizeof(argv0[1]));
     printf("starting dtls extra cipher suite tests - old TLS sha-2 cs\n");
@@ -1156,7 +1156,7 @@ int SuiteTest(int argc, char** argv)
         goto exit;
     }
 #endif
-#ifndef WOLFSSL_NO_DTLS_SIZE_CHECK
+#ifndef CI_NO_DTLS_SIZE_CHECK
     /* failure tests */
     args.argc = 3;
     XSTRLCPY(argv0[1], "tests/test-dtls-fails.conf", sizeof(argv0[1]));
@@ -1170,7 +1170,7 @@ int SuiteTest(int argc, char** argv)
     }
     XSTRLCPY(argv0[2], "", sizeof(argv0[2]));
 #endif
-#ifdef WOLFSSL_EXTRA_ALERTS
+#ifdef CI_EXTRA_ALERTS
     /* failure tests */
     args.argc = 3;
     XSTRLCPY(argv0[1], "tests/test-dtls-fails-cipher.conf", sizeof(argv0[1]));
@@ -1185,7 +1185,7 @@ int SuiteTest(int argc, char** argv)
     XSTRLCPY(argv0[2], "", sizeof(argv0[2]));
 #endif
 
-#ifdef WOLFSSL_SRTP
+#ifdef CI_SRTP
     args.argc = 2;
     strcpy(argv0[1], "tests/test-dtls-srtp.conf");
     printf("starting dtls srtp suite tests\n");
@@ -1210,7 +1210,7 @@ int SuiteTest(int argc, char** argv)
     strcpy(argv0[2], "");
 #endif
 
-#ifdef WOLFSSL_DTLS13
+#ifdef CI_DTLS13
     args.argc = 2;
     strcpy(argv0[1], "tests/test-dtls13.conf");
     printf("starting DTLSv1.3 suite\n");
@@ -1221,7 +1221,7 @@ int SuiteTest(int argc, char** argv)
         goto exit;
     }
 
-#ifndef WOLFSSL_NO_TLS12
+#ifndef CI_NO_TLS12
     args.argc = 2;
     strcpy(argv0[1], "tests/test-dtls13-downgrade.conf");
     printf("starting DTLSv1.3 suite - downgrade\n");
@@ -1243,7 +1243,7 @@ int SuiteTest(int argc, char** argv)
     }
     args.argc = 2;
     XMEMSET(argv0[2], 0, sizeof(argv0[2]));
-#endif /* WOLFSSL_NO_TLS12 */
+#endif /* CI_NO_TLS12 */
 
 #ifndef NO_PSK
     XSTRLCPY(argv0[1], "tests/test-dtls13-psk.conf", sizeof(argv0[1]));
@@ -1256,7 +1256,7 @@ int SuiteTest(int argc, char** argv)
     }
 #endif /* NO_PSK */
 
-#ifdef WOLFSSL_DTLS_CID
+#ifdef CI_DTLS_CID
     XSTRLCPY(argv0[1], "tests/test-dtls13-cid.conf", sizeof(argv0[1]));
     printf("starting DTLS 1.3 ConnectionID suite tests\n");
     test_harness(&args);
@@ -1265,12 +1265,12 @@ int SuiteTest(int argc, char** argv)
         args.return_code = EXIT_FAILURE;
         goto exit;
     }
-#endif /* WOLFSSL_DTLS_CID */
+#endif /* CI_DTLS_CID */
 
-#endif /* WOLFSSL_DTLS13 */
+#endif /* CI_DTLS13 */
 
 #endif
-#ifdef WOLFSSL_SCTP
+#ifdef CI_SCTP
     /* add dtls-sctp extra suites */
     XSTRLCPY(argv0[1], "tests/test-sctp.conf", sizeof(argv0[1]));
     printf("starting dtls-sctp extra cipher suite tests\n");
@@ -1280,7 +1280,7 @@ int SuiteTest(int argc, char** argv)
         args.return_code = EXIT_FAILURE;
         goto exit;
     }
-#ifdef WOLFSSL_OLDTLS_SHA2_CIPHERSUITES
+#ifdef CI_OLDTLS_SHA2_CIPHERSUITES
     /* add dtls-sctp extra suites */
     XSTRLCPY(argv0[1], "tests/test-sctp-sha2.conf", sizeof(argv0[1]));
     printf("starting dtls-sctp extra cipher suite tests - old TLS sha-2 cs\n");
@@ -1305,8 +1305,8 @@ int SuiteTest(int argc, char** argv)
     }
 #endif /* HAVE_RSA and HAVE_ECC */
 #endif /* !WC_STRICT_SIG */
-#if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3) && \
-    (defined(WOLFSSL_SM4_GCM) || defined(WOLFSSL_SM4_CCM))
+#if defined(CI_SM2) && defined(CI_SM3) && \
+    (defined(CI_SM4_GCM) || defined(CI_SM4_CCM))
     /* add SM2/SM3/SM4 test suites */
     XSTRLCPY(argv0[1], "tests/test-sm2.conf", sizeof(argv0[1]));
     printf("starting SM2/SM3/SM4 cipher suite tests\n");
@@ -1318,7 +1318,7 @@ int SuiteTest(int argc, char** argv)
     }
 #endif
 #ifndef NO_PSK
-    #ifndef WOLFSSL_NO_TLS12
+    #ifndef CI_NO_TLS12
         #if !defined(NO_RSA) || defined(HAVE_ECC)
         /* add psk cipher suites */
         XSTRLCPY(argv0[1], "tests/test-psk.conf", sizeof(argv0[1]));
@@ -1331,7 +1331,7 @@ int SuiteTest(int argc, char** argv)
         }
         #endif
     #endif
-    #ifdef WOLFSSL_TLS13
+    #ifdef CI_TLS13
     /* add psk extra suites */
     XSTRLCPY(argv0[1], "tests/test-tls13-psk.conf", sizeof(argv0[1]));
     printf("starting TLS 1.3 psk no identity extra cipher suite tests\n");
@@ -1343,7 +1343,7 @@ int SuiteTest(int argc, char** argv)
     }
     #endif
 #endif
-#if defined(WOLFSSL_ENCRYPTED_KEYS) && !defined(NO_DES3) && !defined(NO_MD5) &&\
+#if defined(CI_ENCRYPTED_KEYS) && !defined(NO_DES3) && !defined(NO_MD5) &&\
     !defined(NO_SHA)
     /* test encrypted keys */
     XSTRLCPY(argv0[1], "tests/test-enckeys.conf", sizeof(argv0[1]));
@@ -1367,7 +1367,7 @@ int SuiteTest(int argc, char** argv)
         goto exit;
     }
 
-    #ifdef WOLFSSL_DTLS
+    #ifdef CI_DTLS
     XSTRLCPY(argv0[1], "tests/test-maxfrag-dtls.conf", sizeof(argv0[1]));
     printf("starting dtls max fragment cipher suite tests\n");
     test_harness(&args);
@@ -1379,7 +1379,7 @@ int SuiteTest(int argc, char** argv)
     #endif
 #endif
 
-#ifdef WOLFSSL_ALT_CERT_CHAINS
+#ifdef CI_ALT_CERT_CHAINS
     /* tests for alt chains */
     XSTRLCPY(argv0[1], "tests/test-altchains.conf", sizeof(argv0[1]));
     printf("starting certificate alternate chain cipher suite tests\n");
@@ -1401,7 +1401,7 @@ int SuiteTest(int argc, char** argv)
     }
 #endif
 
-#ifdef WOLFSSL_TRUST_PEER_CERT
+#ifdef CI_TRUST_PEER_CERT
     /* tests for trusted peer cert */
     XSTRLCPY(argv0[1], "tests/test-trustpeer.conf", sizeof(argv0[1]));
     printf("starting trusted peer certificate cipher suite tests\n");
@@ -1444,14 +1444,14 @@ exit:
 
     printf(" End Cipher Suite Tests\n");
 
-    wolfSSL_CTX_free(cipherSuiteCtx);
-    wolfSSL_Cleanup();
+    cI_CTX_free(cipherSuiteCtx);
+    cI_Cleanup();
 
 #if defined(HAVE_ECC) && defined(FP_ECC) && defined(HAVE_THREAD_LS) \
                       && (defined(NO_MAIN_DRIVER) || defined(HAVE_STACK_SIZE))
     wc_ecc_fp_free();  /* free per thread cache */
 #endif
-#ifdef WOLFSSL_ASYNC_CRYPT
+#ifdef CI_ASYNC_CRYPT
     wolfAsync_DevClose(&devId);
 #endif
 
@@ -1460,5 +1460,5 @@ exit:
     (void)argc;
     (void)argv;
     return NOT_COMPILED_IN;
-#endif /* !NO_WOLFSSL_SERVER && !NO_WOLFSSL_CLIENT */
+#endif /* !NO_CI_SERVER && !NO_CI_CLIENT */
 }

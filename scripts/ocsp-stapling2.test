@@ -29,8 +29,8 @@ if ! ./examples/client/client -V | grep -q 3; then
     exit 77
 fi
 
-if ./examples/client/client '-#' | fgrep -q -e ' -DWOLFSSL_SNIFFER '; then
-    echo 'skipping oscp-stapling2.test because WOLFSSL_SNIFFER defined.'
+if ./examples/client/client '-#' | fgrep -q -e ' -DCI_SNIFFER '; then
+    echo 'skipping oscp-stapling2.test because CI_SNIFFER defined.'
     exit 77
 fi
 

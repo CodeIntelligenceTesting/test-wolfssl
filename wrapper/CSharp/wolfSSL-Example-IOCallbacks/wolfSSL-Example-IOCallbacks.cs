@@ -1,15 +1,15 @@
-﻿/* wolfSSL-Example-IOCallbacks.cs
+﻿/* cI-Example-IOCallbacks.cs
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -31,10 +31,10 @@ using System.Net;
 using System.Net.Sockets;
 using System.Runtime.InteropServices;
 using System.IO;
-using wolfSSL.CSharp;
+using cI.CSharp;
 
 
-class wolfSSL_Example_IOCallbacks
+class cI_Example_IOCallbacks
 {
     /// <summary>
     /// Example call back to allow receiving TLS information
@@ -44,12 +44,12 @@ class wolfSSL_Example_IOCallbacks
     /// <param name="sz">size of buffer for receiving</param>
     /// <param name="ctx">information passed in from set_fd</param>
     /// <returns>size of message received</returns>
-    private static int wolfSSLCbIORecv(IntPtr ssl, IntPtr buf, int sz, IntPtr ctx)
+    private static int cICbIORecv(IntPtr ssl, IntPtr buf, int sz, IntPtr ctx)
     {
         if (sz <= 0)
         {
-            wolfssl.log(wolfssl.ERROR_LOG, "wolfssl receive error, size less than 0");
-            return wolfssl.CBIO_ERR_GENERAL;
+            ci.log(ci.ERROR_LOG, "ci receive error, size less than 0");
+            return ci.CBIO_ERR_GENERAL;
         }
 
         int amtRecv = 0;
@@ -66,8 +66,8 @@ class wolfSSL_Example_IOCallbacks
         }
         catch (Exception e)
         {
-            wolfssl.log(wolfssl.ENTER_LOG, "Error in receive " + e.ToString());
-            return wolfssl.CBIO_ERR_CONN_CLOSE;
+            ci.log(ci.ENTER_LOG, "Error in receive " + e.ToString());
+            return ci.CBIO_ERR_CONN_CLOSE;
         }
 
         Console.WriteLine("Example custom receive got {0:D} bytes", amtRecv);
@@ -83,12 +83,12 @@ class wolfSSL_Example_IOCallbacks
     /// <param name="sz">size of buffer to send</param>
     /// <param name="ctx">object that was set as fd</param>
     /// <returns>amount of information sent</returns>
-    private static int wolfSSLCbIOSend(IntPtr ssl, IntPtr buf, int sz, IntPtr ctx)
+    private static int cICbIOSend(IntPtr ssl, IntPtr buf, int sz, IntPtr ctx)
     {
         if (sz <= 0)
         {
-            wolfssl.log(wolfssl.ERROR_LOG, "wolfssl send error, size less than 0");
-            return wolfssl.CBIO_ERR_GENERAL;
+            ci.log(ci.ERROR_LOG, "ci send error, size less than 0");
+            return ci.CBIO_ERR_GENERAL;
         }
 
         try
@@ -106,8 +106,8 @@ class wolfSSL_Example_IOCallbacks
         }
         catch (Exception e)
         {
-            wolfssl.log(wolfssl.ERROR_LOG, "socket connection issue " + e.ToString());
-            return wolfssl.CBIO_ERR_CONN_CLOSE;
+            ci.log(ci.ERROR_LOG, "socket connection issue " + e.ToString());
+            return ci.CBIO_ERR_CONN_CLOSE;
         }
     }
 
@@ -125,7 +125,7 @@ class wolfSSL_Example_IOCallbacks
         /* perform a check on the identity sent across
          * log function must be set for print out of logging information
          */
-        wolfssl.log(wolfssl.INFO_LOG, "PSK Client Identity = " + identity);
+        ci.log(ci.INFO_LOG, "PSK Client Identity = " + identity);
 
         /* Use desired key, note must be a key smaller than max key size parameter
             Replace this with desired key. Is trivial one for testing */
@@ -141,7 +141,7 @@ class wolfSSL_Example_IOCallbacks
     /// Example of a certificate verify function
     /// </summary>
     /// <param name="preverify"></param>
-    /// <param name="store">pointer to a WOLFSSL_X509_STORE_CTX</param>
+    /// <param name="store">pointer to a CI_X509_STORE_CTX</param>
     /// <returns>size of key set</returns>
     public static int my_verify_cb(int preverify, IntPtr store)
     {
@@ -151,13 +151,13 @@ class wolfSSL_Example_IOCallbacks
         }
 
         Console.WriteLine("Status of certificate verify = " + preverify);
-        Console.WriteLine("Error value for cert store is " + wolfssl.X509_STORE_CTX_get_error(store));
+        Console.WriteLine("Error value for cert store is " + ci.X509_STORE_CTX_get_error(store));
 
         /* look at the current cert in store */
         try
         {
 
-            X509 x509 = wolfssl.X509_STORE_CTX_get_current_cert(store);
+            X509 x509 = ci.X509_STORE_CTX_get_current_cert(store);
 
 
             Console.WriteLine("Issuer : " + x509.Issuer);
@@ -167,7 +167,7 @@ class wolfSSL_Example_IOCallbacks
             Console.WriteLine(System.Text.Encoding.UTF8.GetString(x509.Export()));
 
             Console.WriteLine("DER of certificate:");
-            Console.WriteLine(BitConverter.ToString(x509.Export(wolfssl.SSL_FILETYPE_ASN1)));
+            Console.WriteLine(BitConverter.ToString(x509.Export(ci.SSL_FILETYPE_ASN1)));
 
             Console.WriteLine("Public key:");
             Console.WriteLine(BitConverter.ToString(x509.GetPublicKey()));
@@ -181,7 +181,7 @@ class wolfSSL_Example_IOCallbacks
         try
         {
             int i;
-            X509[] x509 = wolfssl.X509_STORE_CTX_get_certs(store);
+            X509[] x509 = ci.X509_STORE_CTX_get_certs(store);
 
             for (i = 0; i < x509.Length; i++)
             {
@@ -202,9 +202,9 @@ class wolfSSL_Example_IOCallbacks
 
     private static void clean(IntPtr ssl, IntPtr ctx)
     {
-        wolfssl.free(ssl);
-        wolfssl.CTX_free(ctx);
-        wolfssl.Cleanup();
+        ci.free(ssl);
+        ci.CTX_free(ctx);
+        ci.Cleanup();
     }
 
 
@@ -214,12 +214,12 @@ class wolfSSL_Example_IOCallbacks
         IntPtr ssl;
         Socket fd;
 
-        wolfssl.CallbackVerify_delegate verify_cb = new wolfssl.CallbackVerify_delegate(my_verify_cb);
+        ci.CallbackVerify_delegate verify_cb = new ci.CallbackVerify_delegate(my_verify_cb);
 
         /* These paths should be changed according to use */
-        string fileCert = wolfssl.setPath("server-cert.pem");
-        string fileKey = wolfssl.setPath("server-key.pem");
-        StringBuilder dhparam = new StringBuilder(wolfssl.setPath("dh2048.pem"));
+        string fileCert = ci.setPath("server-cert.pem");
+        string fileKey = ci.setPath("server-key.pem");
+        StringBuilder dhparam = new StringBuilder(ci.setPath("dh2048.pem"));
 
         if (fileCert == "" || fileKey == "" || dhparam.Length == 0) {
             Console.WriteLine("Platform not supported");
@@ -227,12 +227,12 @@ class wolfSSL_Example_IOCallbacks
         }
 
         StringBuilder buff = new StringBuilder(1024);
-        StringBuilder reply = new StringBuilder("Hello, this is the wolfSSL C# wrapper");
+        StringBuilder reply = new StringBuilder("Hello, this is the cI C# wrapper");
 
-        wolfssl.Init();
+        ci.Init();
 
-        Console.WriteLine("Calling ctx Init from wolfSSL");
-        ctx = wolfssl.CTX_new(wolfssl.useTLSv1_2_server());
+        Console.WriteLine("Calling ctx Init from cI");
+        ctx = ci.CTX_new(ci.useTLSv1_2_server());
         if (ctx == IntPtr.Zero)
         {
             Console.WriteLine("Error creating ctx structure");
@@ -243,37 +243,37 @@ class wolfSSL_Example_IOCallbacks
         if (!File.Exists(fileCert) || !File.Exists(fileKey))
         {
             Console.WriteLine("Could not find cert or key file");
-            wolfssl.CTX_free(ctx);
+            ci.CTX_free(ctx);
             return;
         }
 
         if (!File.Exists(dhparam.ToString())) {
             Console.WriteLine("Could not find dh file");
-            wolfssl.CTX_free(ctx);
+            ci.CTX_free(ctx);
             return;
         }
 
-        if (wolfssl.CTX_use_certificate_file(ctx, fileCert, wolfssl.SSL_FILETYPE_PEM) != wolfssl.SUCCESS)
+        if (ci.CTX_use_certificate_file(ctx, fileCert, ci.SSL_FILETYPE_PEM) != ci.SUCCESS)
         {
             Console.WriteLine("Error in setting cert file");
-            wolfssl.CTX_free(ctx);
+            ci.CTX_free(ctx);
             return;
         }
 
-        if (wolfssl.CTX_use_PrivateKey_file(ctx, fileKey, wolfssl.SSL_FILETYPE_PEM) != wolfssl.SUCCESS)
+        if (ci.CTX_use_PrivateKey_file(ctx, fileKey, ci.SSL_FILETYPE_PEM) != ci.SUCCESS)
         {
             Console.WriteLine("Error in setting key file");
-            wolfssl.CTX_free(ctx);
+            ci.CTX_free(ctx);
             return;
         }
 
-        wolfssl.CTX_set_verify(ctx, wolfssl.SSL_VERIFY_PEER, verify_cb);
+        ci.CTX_set_verify(ctx, ci.SSL_VERIFY_PEER, verify_cb);
 
         /* Set using custom IO callbacks
            delegate memory is allocated when calling SetIO**** function and freed with ctx free
          */
-        wolfssl.SetIORecv(ctx, new wolfssl.CallbackIORecv_delegate(wolfSSLCbIORecv));
-        wolfssl.SetIOSend(ctx, new wolfssl.CallbackIOSend_delegate(wolfSSLCbIOSend));
+        ci.SetIORecv(ctx, new ci.CallbackIORecv_delegate(cICbIORecv));
+        ci.SetIOSend(ctx, new ci.CallbackIOSend_delegate(cICbIOSend));
 
         /* set up TCP socket */
         IPAddress ip = IPAddress.Parse("0.0.0.0"); //bind to any
@@ -282,33 +282,33 @@ class wolfSSL_Example_IOCallbacks
 
         Console.WriteLine("Started TCP and waiting for a connection");
         fd = tcp.AcceptSocket();
-        ssl = wolfssl.new_ssl(ctx);
+        ssl = ci.new_ssl(ctx);
 
-        Console.WriteLine("Connection made wolfSSL_accept ");
-        if (wolfssl.set_fd(ssl, fd) != wolfssl.SUCCESS)
+        Console.WriteLine("Connection made cI_accept ");
+        if (ci.set_fd(ssl, fd) != ci.SUCCESS)
         {
             /* get and print out the error */
-            Console.WriteLine(wolfssl.get_error(ssl));
+            Console.WriteLine(ci.get_error(ssl));
             tcp.Stop();
             clean(ssl, ctx);
             return;
         }
 
-        if (wolfssl.accept(ssl) != wolfssl.SUCCESS)
+        if (ci.accept(ssl) != ci.SUCCESS)
         {
             /* get and print out the error */
-            Console.WriteLine(wolfssl.get_error(ssl));
+            Console.WriteLine(ci.get_error(ssl));
             tcp.Stop();
             clean(ssl, ctx);
             return;
         }
 
         /* print out results of TLS/SSL accept */
-        Console.WriteLine("SSL version is " + wolfssl.get_version(ssl));
-        Console.WriteLine("SSL cipher suite is " + wolfssl.get_current_cipher(ssl));
+        Console.WriteLine("SSL version is " + ci.get_version(ssl));
+        Console.WriteLine("SSL cipher suite is " + ci.get_current_cipher(ssl));
 
         /* read and print out the message then reply */
-        if (wolfssl.read(ssl, buff, 1023) < 0)
+        if (ci.read(ssl, buff, 1023) < 0)
         {
             Console.WriteLine("Error in read");
             tcp.Stop();
@@ -317,7 +317,7 @@ class wolfSSL_Example_IOCallbacks
         }
         Console.WriteLine(buff);
 
-        if (wolfssl.write(ssl, reply, reply.Length) != reply.Length)
+        if (ci.write(ssl, reply, reply.Length) != reply.Length)
         {
             Console.WriteLine("Error in write");
             tcp.Stop();
@@ -325,7 +325,7 @@ class wolfSSL_Example_IOCallbacks
             return;
         }
 
-        wolfssl.shutdown(ssl);
+        ci.shutdown(ssl);
         fd.Close();
         tcp.Stop();
         clean(ssl, ctx);

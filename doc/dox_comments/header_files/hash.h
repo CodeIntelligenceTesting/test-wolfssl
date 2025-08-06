@@ -43,7 +43,7 @@ int wc_HashGetOID(enum wc_HashType hash_type);
     \code
     int hash_len = wc_HashGetDigestSize(hash_type);
     if (hash_len <= 0) {
-    WOLFSSL_MSG("Invalid hash type/len");
+    CI_MSG("Invalid hash type/len");
     return BAD_FUNC_ARG;
     }
     \endcode

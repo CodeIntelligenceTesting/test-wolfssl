@@ -1,15 +1,15 @@
 /* hpke.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -27,26 +27,26 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #if defined(HAVE_HPKE) && (defined(HAVE_ECC) || defined(HAVE_CURVE25519)) && \
     defined(HAVE_AESGCM)
 
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/wolfcrypt/ecc.h>
-#include <wolfssl/wolfcrypt/curve25519.h>
-#include <wolfssl/wolfcrypt/curve448.h>
-#include <wolfssl/wolfcrypt/hmac.h>
-#include <wolfssl/wolfcrypt/hash.h>
-#include <wolfssl/wolfcrypt/sha256.h>
-#include <wolfssl/wolfcrypt/sha512.h>
-#include <wolfssl/wolfcrypt/aes.h>
-#include <wolfssl/wolfcrypt/hpke.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/ecc.h>
+#include <ci/wolfcrypt/curve25519.h>
+#include <ci/wolfcrypt/curve448.h>
+#include <ci/wolfcrypt/hmac.h>
+#include <ci/wolfcrypt/hash.h>
+#include <ci/wolfcrypt/sha256.h>
+#include <ci/wolfcrypt/sha512.h>
+#include <ci/wolfcrypt/aes.h>
+#include <ci/wolfcrypt/hpke.h>
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
@@ -172,7 +172,7 @@ int wc_HpkeInit(Hpke* hpke, int kem, int kdf, int aead, void* heap)
     if (ret == 0) {
         switch (kem) {
 #if defined(HAVE_ECC)
-#if defined(WOLFSSL_SHA224) || !defined(NO_SHA256)
+#if defined(CI_SHA224) || !defined(NO_SHA256)
         case DHKEM_P256_HKDF_SHA256:
             hpke->curve_id = ECC_SECP256R1;
             hpke->Nsecret = WC_SHA256_DIGEST_SIZE;
@@ -182,7 +182,7 @@ int wc_HpkeInit(Hpke* hpke, int kem, int kdf, int aead, void* heap)
             break;
 #endif
 
-#ifdef WOLFSSL_SHA384
+#ifdef CI_SHA384
         case DHKEM_P384_HKDF_SHA384:
             hpke->curve_id = ECC_SECP384R1;
             hpke->Nsecret = WC_SHA384_DIGEST_SIZE;
@@ -192,7 +192,7 @@ int wc_HpkeInit(Hpke* hpke, int kem, int kdf, int aead, void* heap)
             break;
 #endif
 
-#if defined(WOLFSSL_SHA384) || defined(WOLFSSL_SHA512)
+#if defined(CI_SHA384) || defined(CI_SHA512)
         case DHKEM_P521_HKDF_SHA512:
             hpke->curve_id = ECC_SECP521R1;
             hpke->Nsecret = WC_SHA512_DIGEST_SIZE;
@@ -204,7 +204,7 @@ int wc_HpkeInit(Hpke* hpke, int kem, int kdf, int aead, void* heap)
 #endif
 
 #if defined(HAVE_CURVE25519) &&\
-    (defined(WOLFSSL_SHA224) || !defined(NO_SHA256))
+    (defined(CI_SHA224) || !defined(NO_SHA256))
         case DHKEM_X25519_HKDF_SHA256:
             hpke->Nsecret = WC_SHA256_DIGEST_SIZE;
             hpke->Nh = WC_SHA256_DIGEST_SIZE;
@@ -214,7 +214,7 @@ int wc_HpkeInit(Hpke* hpke, int kem, int kdf, int aead, void* heap)
 #endif
 
 #if defined(HAVE_CURVE448) &&\
-    (defined(WOLFSSL_SHA384) || defined(WOLFSSL_SHA512))
+    (defined(CI_SHA384) || defined(CI_SHA512))
         case DHKEM_X448_HKDF_SHA512:
             hpke->Nsecret = WC_SHA512_DIGEST_SIZE;
             hpke->Nh = WC_SHA512_DIGEST_SIZE;
@@ -470,7 +470,7 @@ static int wc_HpkeLabeledExtract(Hpke* hpke, byte* suite_id,
 {
     int ret;
     byte* labeled_ikm_p;
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
     byte labeled_ikm[MAX_HPKE_LABEL_SZ];
 #else
     byte* labeled_ikm;
@@ -480,7 +480,7 @@ static int wc_HpkeLabeledExtract(Hpke* hpke, byte* suite_id,
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     labeled_ikm = (byte*)XMALLOC(MAX_HPKE_LABEL_SZ, hpke->heap,
         DYNAMIC_TYPE_TMP_BUFFER);
     if (labeled_ikm == NULL) {
@@ -513,7 +513,7 @@ static int wc_HpkeLabeledExtract(Hpke* hpke, byte* suite_id,
         (word32)(size_t)(labeled_ikm_p - labeled_ikm), out);
     PRIVATE_KEY_LOCK();
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(labeled_ikm, hpke->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -528,7 +528,7 @@ static int wc_HpkeLabeledExpand(Hpke* hpke, byte* suite_id, word32 suite_id_len,
 {
     int ret;
     byte* labeled_info_p;
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
     byte labeled_info[MAX_HPKE_LABEL_SZ];
 #else
     byte* labeled_info;
@@ -538,7 +538,7 @@ static int wc_HpkeLabeledExpand(Hpke* hpke, byte* suite_id, word32 suite_id_len,
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     labeled_info = (byte*)XMALLOC(MAX_HPKE_LABEL_SZ, hpke->heap,
         DYNAMIC_TYPE_TMP_BUFFER);
     if (labeled_info == NULL) {
@@ -576,7 +576,7 @@ static int wc_HpkeLabeledExpand(Hpke* hpke, byte* suite_id, word32 suite_id_len,
         PRIVATE_KEY_LOCK();
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(labeled_info, hpke->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -607,7 +607,7 @@ static int wc_HpkeExtractAndExpand( Hpke* hpke, byte* dh, word32 dh_len,
 {
     int ret;
     /* max length is the largest hmac digest possible */
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
     byte eae_prk[WC_MAX_DIGEST_SIZE];
 #else
     byte* eae_prk;
@@ -617,7 +617,7 @@ static int wc_HpkeExtractAndExpand( Hpke* hpke, byte* dh, word32 dh_len,
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     eae_prk = (byte*)XMALLOC(WC_MAX_DIGEST_SIZE, hpke->heap,
         DYNAMIC_TYPE_DIGEST);
     if (eae_prk == NULL) {
@@ -637,7 +637,7 @@ static int wc_HpkeExtractAndExpand( Hpke* hpke, byte* dh, word32 dh_len,
             (byte*)SHARED_SECRET_LABEL_STR, SHARED_SECRET_LABEL_STR_LEN,
             kemContext, kem_context_length, hpke->Nsecret, sharedSecret);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(eae_prk, hpke->heap, DYNAMIC_TYPE_DIGEST);
 #endif
 
@@ -650,7 +650,7 @@ static int wc_HpkeKeyScheduleBase(Hpke* hpke, HpkeBaseContext* context,
     byte* sharedSecret, byte* info, word32 infoSz)
 {
     int ret;
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
     /* 1 for mode and WC_MAX_DIGEST_SIZE times 2 for psk_id_hash and */
     /* info_hash */
     byte key_schedule_context[1 + 2 * WC_MAX_DIGEST_SIZE];
@@ -665,7 +665,7 @@ static int wc_HpkeKeyScheduleBase(Hpke* hpke, HpkeBaseContext* context,
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     key_schedule_context = (byte*)XMALLOC((1 + 2 * WC_MAX_DIGEST_SIZE),
         hpke->heap, DYNAMIC_TYPE_TMP_BUFFER);
     secret = (byte*)XMALLOC(WC_MAX_DIGEST_SIZE, hpke->heap,
@@ -727,7 +727,7 @@ static int wc_HpkeKeyScheduleBase(Hpke* hpke, HpkeBaseContext* context,
             1 + 2 * hpke->Nh, hpke->Nh, context->exporter_secret);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(key_schedule_context, hpke->heap, DYNAMIC_TYPE_TMP_BUFFER);
     XFREE(secret, hpke->heap, DYNAMIC_TYPE_DIGEST);
 #endif
@@ -746,7 +746,7 @@ static int wc_HpkeEncap(Hpke* hpke, void* ephemeralKey, void* receiverKey,
     word32 dh_len;
     word16 receiverPubKeySz;
     word16 ephemeralPubKeySz;
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
     byte dh[HPKE_Ndh_MAX];
     byte kemContext[HPKE_Npk_MAX * 2];
 #else
@@ -762,7 +762,7 @@ static int wc_HpkeEncap(Hpke* hpke, void* ephemeralKey, void* receiverKey,
     receiverPubKeySz = (word16)hpke->Npk;
     ephemeralPubKeySz = (word16)hpke->Npk;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     dh = (byte*)XMALLOC(hpke->Ndh, hpke->heap, DYNAMIC_TYPE_TMP_BUFFER);
     kemContext = (byte*)XMALLOC(hpke->Npk * 2, hpke->heap,
         DYNAMIC_TYPE_TMP_BUFFER);
@@ -831,7 +831,7 @@ static int wc_HpkeEncap(Hpke* hpke, void* ephemeralKey, void* receiverKey,
             hpke->Npk * 2, sharedSecret);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(dh, hpke->heap, DYNAMIC_TYPE_TMP_BUFFER);
     XFREE(kemContext, hpke->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -844,7 +844,7 @@ static int wc_HpkeSetupBaseSender(Hpke* hpke, HpkeBaseContext* context,
     void* ephemeralKey, void* receiverKey, byte* info, word32 infoSz)
 {
     int ret;
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
     byte sharedSecret[HPKE_Nsecret_MAX];
 #else
     byte* sharedSecret;
@@ -854,7 +854,7 @@ static int wc_HpkeSetupBaseSender(Hpke* hpke, HpkeBaseContext* context,
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     sharedSecret = (byte*)XMALLOC(hpke->Nsecret, hpke->heap,
         DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -868,7 +868,7 @@ static int wc_HpkeSetupBaseSender(Hpke* hpke, HpkeBaseContext* context,
             infoSz);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(sharedSecret, hpke->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -881,7 +881,7 @@ static int wc_HpkeContextSealBase(Hpke* hpke, HpkeBaseContext* context,
 {
     int ret;
     byte nonce[HPKE_Nn_MAX];
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
     Aes aes_key[1];
 #else
     Aes* aes_key;
@@ -891,7 +891,7 @@ static int wc_HpkeContextSealBase(Hpke* hpke, HpkeBaseContext* context,
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     aes_key = (Aes*)XMALLOC(sizeof(Aes), hpke->heap, DYNAMIC_TYPE_AES);
     if (aes_key == NULL) {
         return MEMORY_E;
@@ -914,7 +914,7 @@ static int wc_HpkeContextSealBase(Hpke* hpke, HpkeBaseContext* context,
         wc_AesFree(aes_key);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(aes_key, hpke->heap, DYNAMIC_TYPE_AES);
 #endif
 
@@ -927,7 +927,7 @@ int wc_HpkeSealBase(Hpke* hpke, void* ephemeralKey, void* receiverKey,
     word32 ptSz, byte* ciphertext)
 {
     int ret;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     HpkeBaseContext* context;
 #else
     HpkeBaseContext context[1];
@@ -940,7 +940,7 @@ int wc_HpkeSealBase(Hpke* hpke, void* ephemeralKey, void* receiverKey,
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     context = (HpkeBaseContext*)XMALLOC(sizeof(HpkeBaseContext), hpke->heap,
         DYNAMIC_TYPE_TMP_BUFFER);
     if (context == NULL) {
@@ -962,7 +962,7 @@ int wc_HpkeSealBase(Hpke* hpke, void* ephemeralKey, void* receiverKey,
 
     PRIVATE_KEY_LOCK();
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(context, hpke->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -980,7 +980,7 @@ static int wc_HpkeDecap(Hpke* hpke, void* receiverKey, const byte* pubKey,
     word32 dh_len;
     word16 receiverPubKeySz;
     void* ephemeralKey = NULL;
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
     byte dh[HPKE_Ndh_MAX];
     byte kemContext[HPKE_Npk_MAX * 2];
 #else
@@ -994,7 +994,7 @@ static int wc_HpkeDecap(Hpke* hpke, void* receiverKey, const byte* pubKey,
 
     receiverPubKeySz = (word16)hpke->Npk;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     dh = (byte*)XMALLOC(hpke->Ndh, hpke->heap, DYNAMIC_TYPE_TMP_BUFFER);
     kemContext = (byte*)XMALLOC(hpke->Npk * 2, hpke->heap,
         DYNAMIC_TYPE_TMP_BUFFER);
@@ -1067,7 +1067,7 @@ static int wc_HpkeDecap(Hpke* hpke, void* receiverKey, const byte* pubKey,
             hpke->Npk * 2, sharedSecret);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(dh, hpke->heap, DYNAMIC_TYPE_TMP_BUFFER);
     XFREE(kemContext, hpke->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
@@ -1081,13 +1081,13 @@ static int wc_HpkeSetupBaseReceiver(Hpke* hpke, HpkeBaseContext* context,
     word32 infoSz)
 {
     int ret;
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
     byte sharedSecret[HPKE_Nsecret_MAX];
 #else
     byte* sharedSecret;
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     sharedSecret = (byte*)XMALLOC(hpke->Nsecret, hpke->heap,
         DYNAMIC_TYPE_TMP_BUFFER);
     if (sharedSecret == NULL) {
@@ -1104,7 +1104,7 @@ static int wc_HpkeSetupBaseReceiver(Hpke* hpke, HpkeBaseContext* context,
             infoSz);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(sharedSecret, hpke->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 
@@ -1117,7 +1117,7 @@ static int wc_HpkeContextOpenBase(Hpke* hpke, HpkeBaseContext* context,
 {
     int ret;
     byte nonce[HPKE_Nn_MAX];
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
     Aes aes_key[1];
 #else
     Aes* aes_key;
@@ -1128,7 +1128,7 @@ static int wc_HpkeContextOpenBase(Hpke* hpke, HpkeBaseContext* context,
     }
 
     XMEMSET(nonce, 0, sizeof(nonce));
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     aes_key = (Aes*)XMALLOC(sizeof(Aes), hpke->heap, DYNAMIC_TYPE_AES);
     if (aes_key == NULL) {
         return MEMORY_E;
@@ -1150,7 +1150,7 @@ static int wc_HpkeContextOpenBase(Hpke* hpke, HpkeBaseContext* context,
         wc_AesFree(aes_key);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(aes_key, hpke->heap, DYNAMIC_TYPE_AES);
 #endif
 
@@ -1164,7 +1164,7 @@ int wc_HpkeOpenBase(Hpke* hpke, void* receiverKey, const byte* pubKey,
     byte* ciphertext, word32 ctSz, byte* plaintext)
 {
     int ret;
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
     HpkeBaseContext context[1];
 #else
     HpkeBaseContext* context;
@@ -1178,7 +1178,7 @@ int wc_HpkeOpenBase(Hpke* hpke, void* receiverKey, const byte* pubKey,
         return BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     context = (HpkeBaseContext*)XMALLOC(sizeof(HpkeBaseContext), hpke->heap,
         DYNAMIC_TYPE_TMP_BUFFER);
     if (context == NULL) {
@@ -1200,7 +1200,7 @@ int wc_HpkeOpenBase(Hpke* hpke, void* receiverKey, const byte* pubKey,
 
     PRIVATE_KEY_LOCK();
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(context, hpke->heap, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
 

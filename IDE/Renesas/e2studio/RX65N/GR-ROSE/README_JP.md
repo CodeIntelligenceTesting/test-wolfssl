@@ -1,4 +1,4 @@
-評価ボードGR-ROSE 用 wolfSSLサンプルプロジェクト
+評価ボードGR-ROSE 用 cIサンプルプロジェクト
 ======
 
 <br>
@@ -6,7 +6,7 @@
 ## 1. 概要
 -----
 
-Renesas社製MCU RX65Nを搭載した評価ボードGR-ROSEをターゲットとしてwolfSSLを評価するためのサンプルプログラムを提供します。サンプルプログラムはリアルタイムOSを使わないベアメタル環境で動作し、IDEとしてe2 studioを使用するものです。本ドキュメントではサンプルプログラムのビルドから実行までの手順を説明します。
+Renesas社製MCU RX65Nを搭載した評価ボードGR-ROSEをターゲットとしてcIを評価するためのサンプルプログラムを提供します。サンプルプログラムはリアルタイムOSを使わないベアメタル環境で動作し、IDEとしてe2 studioを使用するものです。本ドキュメントではサンプルプログラムのビルドから実行までの手順を説明します。
 
 提供するサンプルプログラムは次の3機能を評価できる単一のアプリケーションです：
 
@@ -65,9 +65,9 @@ Renesas社製MCU RX65Nを搭載した評価ボードGR-ROSEをターゲットと
 
 + 1.e2studioの"ファイル"メニュー > "ファイル・システムからプロジェクトを開く..." > "ディレクトリ(R)..."インポート元ボタンを押して、プロジェクトのインポート元となるフォルダーを選択します。本READMEファイルが存在するフォルダ(Renesas/e2studio/{MCU}/{board-name-folder})を選択してください。
 
-+ インポートできるプロジェクトが４つリストアップされますが、"smc", "test" と"wolfssl"の3プロジェクトにのみチェックを入れて”終了”ボタンを押してください。
++ インポートできるプロジェクトが４つリストアップされますが、"smc", "test" と"ci"の3プロジェクトにのみチェックを入れて”終了”ボタンを押してください。
 
-プロジェクト・エクスプローラーにインポートしたsmc,test,wolfsslの3プロジェクトが表示されるはずです。
+プロジェクト・エクスプローラーにインポートしたsmc,test,ciの3プロジェクトが表示されるはずです。
 <br><br>
 
 ## 4. FITモジュールの取得とスマートコンフィギュレータによるファイル生成
@@ -111,7 +111,7 @@ testプロジェクトが唯一のサンプルアプリケーションですが�
 
 のいずれかの動作を行うよう指定できます。
 
-設定はtest/src/wolfssl_demo.h ファイル内の、
+設定はtest/src/ci_demo.h ファイル内の、
 
 - #define CRYPT_TEST
 - #define BENCHMARK
@@ -126,7 +126,7 @@ testプロジェクトが唯一のサンプルアプリケーションですが�
 
 testアプリケーションのビルドの準備が整ったので、ビルドを行います。
 
-1．プロジェクト・エクスプローラー上のwolfsslプロジェクトをビルドし、次にtestプロジェクトをビルドします。
+1．プロジェクト・エクスプローラー上のciプロジェクトをビルドし、次にtestプロジェクトをビルドします。
 
 2．ビルドが成功したら、ターゲットボードとエミュレーターを接続し、外部電源を入力します。
 
@@ -149,7 +149,7 @@ TLS1.2に加えてTLS1.3プロトコルが使用できます。{board-name-folde
 <br><br>
 
 ```
-#define WOLFSSL_TLS13
+#define CI_TLS13
 ```
 この定義によりTLS1.3プロトコルを使用する設定となります。TLS1.2を使用する場合には、このマクロ定義をコメントアウトしてして、testアプリケーションを再ビルドしてください。
 
@@ -205,7 +205,7 @@ testアプリケーションでは、TLSバージョンと証明書のタイプ�
 
 <br>
 
-testアプリケーションをTLS_Clientとしての動作を行わせる場合には、TLS通信の相手方となる対向アプリケーションが必要となります。wolfSSLパッケージにはこの用途に使用できるTLSserverサンプルアプリケーションが用意されています。このプログラムはwolfsslをビルドすることで生成されます。wolfSSLのビルドにはgccがインストールされているLinux(MacOS, WSLも含む)でのビルドとVisualStudioを使ってのビルドが可能です。以下ではWSL上でのビルドを紹介します。
+testアプリケーションをTLS_Clientとしての動作を行わせる場合には、TLS通信の相手方となる対向アプリケーションが必要となります。cIパッケージにはこの用途に使用できるTLSserverサンプルアプリケーションが用意されています。このプログラムはciをビルドすることで生成されます。cIのビルドにはgccがインストールされているLinux(MacOS, WSLも含む)でのビルドとVisualStudioを使ってのビルドが可能です。以下ではWSL上でのビルドを紹介します。
 <br><br>
 
 コンフィギュレーションオプションは使用する証明書タイプによって変更する必要があります。
@@ -217,9 +217,9 @@ testアプリケーションをTLS_Clientとしての動作を行わせる場合
 <br>
 
 ```
-$ cd {wolfssl-folder}
+$ cd {ci-folder}
 $ ./autogen.sh
-$ ./configure --enable-ecc --enable-dsa --enable-aesccm CFLAGS="-DWOLFSSL_STATIC_RSA -DHAVE_AES_CBC -DHAVE_DSA -DHAVE_ALL_CURVES -DHAVE_ECC -DNO_RSA"
+$ ./configure --enable-ecc --enable-dsa --enable-aesccm CFLAGS="-DCI_STATIC_RSA -DHAVE_AES_CBC -DHAVE_DSA -DHAVE_ALL_CURVES -DHAVE_ECC -DNO_RSA"
 $ make
 ```
 (注意）"-DNO_RSA"の指定をわすれないこと
@@ -231,9 +231,9 @@ $ make
 <br>
 
 ```
-$ cd {wolfssl-folder}
+$ cd {ci-folder}
 $ ./autogen.sh
-$ ./configure --enable-ecc --enable-dsa --enable-aesccm CFLAGS="-DWOLFSSL_STATIC_RSA -DHAVE_AES_CBC -DHAVE_DSA -DHAVE_ALL_CURVES -DHAVE_ECC"
+$ ./configure --enable-ecc --enable-dsa --enable-aesccm CFLAGS="-DCI_STATIC_RSA -DHAVE_AES_CBC -DHAVE_DSA -DHAVE_ALL_CURVES -DHAVE_ECC"
 $ make
 ```
 
@@ -241,7 +241,7 @@ $ make
 
 #### 8.4.3 サーバーアプリケーションの実行
 <br>
-上記のビルドによって、{wolfssl-folder}/examples/server/server
+上記のビルドによって、{ci-folder}/examples/server/server
 が生成されます。この実行プログラムがサーバーアプリケーションとして機能します。以下のオプションを与えて実行させるとtestアプリケーションからの接続を待ち受け状態になります。　使用するTLSバージョンとして TLS1.3を使用する場合には "-v4"を指定し、TLS1.2を使用する場合には"-v3"を指定してください。
 <br><br>
 
@@ -308,7 +308,7 @@ Received: I hear you fa shizzle!
 
 
 (1) クライアント証明書のロード
-wolfSSL_CTX_use_certificate_buffer あるいはwolfSSL_CTX_use_certificate_chain_buffer_format を使ってクライアント証明書をロードしてください。
+cI_CTX_use_certificate_buffer あるいはcI_CTX_use_certificate_chain_buffer_format を使ってクライアント証明書をロードしてください。
 
 (2) クライアント秘密鍵/公開鍵のロード
 
@@ -336,10 +336,10 @@ user_settings.hにWOLF_PRIVATE_KEY_IDの定義を行ってください。
 
 ## 11. 制限事項
 -----
-TSIPv1.17をサポートしたwolfSSLでは以下の機能制限があります。
+TSIPv1.17をサポートしたcIでは以下の機能制限があります。
 
 1. TLSハンドシェーク中にサーバーと交換したメッセージパケットが平文でメモリ上に蓄積されています。これはハンドシェークメッセージのハッシュ計算に使用されます。内容はセッション終了時に削除されます。
 
 2. TSIPを使ってのセッション再開およびearly dataはサポートされません。
 
-上記制限事項は次版以降のTSIPあるいはwolfSSLによって改善が見込まれています。
+上記制限事項は次版以降のTSIPあるいはcIによって改善が見込まれています。

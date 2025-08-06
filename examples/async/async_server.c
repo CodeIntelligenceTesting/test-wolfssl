@@ -1,15 +1,15 @@
 /* async_server.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -38,13 +38,13 @@
 #include <signal.h> /* for catching ctrl+c */
 #endif
 
-/* wolfSSL */
-#ifndef WOLFSSL_USER_SETTINGS
-    #include <wolfssl/options.h>
+/* cI */
+#ifndef CI_USER_SETTINGS
+    #include <ci/options.h>
 #endif
-#include <wolfssl/ssl.h>
-#include <wolfssl/wolfio.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/ssl.h>
+#include <ci/wolfio.h>
+#include <ci/wolfcrypt/error-crypt.h>
 #include "examples/async/async_tls.h"
 
 /* Test certificates and keys for RSA and ECC */
@@ -67,7 +67,7 @@ static int mShutdown = 0;
 #ifdef HAVE_SIGNAL
 static void sig_handler(const int sig)
 {
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     fprintf(stderr, "SIGINT handled = %d.\n", sig);
 #else
     (void)sig;
@@ -100,11 +100,11 @@ int server_async_test(int argc, char** argv)
     AsyncTlsCryptoCbCtx      myCtx;
 #endif
     int  err;
-    char errBuff[WOLFSSL_MAX_ERROR_SZ];
+    char errBuff[CI_MAX_ERROR_SZ];
 
-    /* declare wolfSSL objects */
-    WOLFSSL_CTX* ctx = NULL;
-    WOLFSSL*     ssl = NULL;
+    /* declare cI objects */
+    CI_CTX* ctx = NULL;
+    CI*     ssl = NULL;
 
 #ifdef HAVE_SIGNAL
     if ((signal(SIGINT, sig_handler)) == SIG_ERR) {
@@ -158,21 +158,21 @@ int server_async_test(int argc, char** argv)
     }
 
     /*---------------------------------*/
-    /* Start of wolfSSL initialization and configuration */
+    /* Start of cI initialization and configuration */
     /*---------------------------------*/
-#ifdef DEBUG_WOLFSSL
-    wolfSSL_Debugging_ON();
+#ifdef DEBUG_CI
+    cI_Debugging_ON();
 #endif
 
-    /* Initialize wolfSSL */
-    if ((ret = wolfSSL_Init()) != WOLFSSL_SUCCESS) {
+    /* Initialize cI */
+    if ((ret = cI_Init()) != CI_SUCCESS) {
         fprintf(stderr, "ERROR: Failed to initialize the library\n");
         goto exit;
     }
 
-    /* Create and initialize WOLFSSL_CTX */
-    if ((ctx = wolfSSL_CTX_new(wolfSSLv23_server_method())) == NULL) {
-        fprintf(stderr, "ERROR: failed to create WOLFSSL_CTX\n");
+    /* Create and initialize CI_CTX */
+    if ((ctx = cI_CTX_new(cIv23_server_method())) == NULL) {
+        fprintf(stderr, "ERROR: failed to create CI_CTX\n");
         ret = -1;
         goto exit;
     }
@@ -188,31 +188,31 @@ int server_async_test(int argc, char** argv)
 #endif
 
     /* register a devID for crypto callbacks */
-    wolfSSL_CTX_SetDevId(ctx, devId);
+    cI_CTX_SetDevId(ctx, devId);
 
     /* Require mutual authentication */
-    wolfSSL_CTX_set_verify(ctx,
-        WOLFSSL_VERIFY_PEER | WOLFSSL_VERIFY_FAIL_IF_NO_PEER_CERT, NULL);
+    cI_CTX_set_verify(ctx,
+        CI_VERIFY_PEER | CI_VERIFY_FAIL_IF_NO_PEER_CERT, NULL);
 
-    /* Load server certificates into WOLFSSL_CTX */
-    if ((ret = wolfSSL_CTX_use_certificate_file(ctx, CERT_FILE,
-                                    WOLFSSL_FILETYPE_PEM)) != WOLFSSL_SUCCESS) {
+    /* Load server certificates into CI_CTX */
+    if ((ret = cI_CTX_use_certificate_file(ctx, CERT_FILE,
+                                    CI_FILETYPE_PEM)) != CI_SUCCESS) {
         fprintf(stderr, "ERROR: failed to load %s, please check the file.\n",
                 CERT_FILE);
         goto exit;
     }
 
-    /* Load server key into WOLFSSL_CTX */
-    if ((ret = wolfSSL_CTX_use_PrivateKey_file(ctx, KEY_FILE,
-                                    WOLFSSL_FILETYPE_PEM)) != WOLFSSL_SUCCESS) {
+    /* Load server key into CI_CTX */
+    if ((ret = cI_CTX_use_PrivateKey_file(ctx, KEY_FILE,
+                                    CI_FILETYPE_PEM)) != CI_SUCCESS) {
         fprintf(stderr, "ERROR: failed to load %s, please check the file.\n",
                 KEY_FILE);
         goto exit;
     }
 
-    /* Load client certificate as "trusted" into WOLFSSL_CTX */
-    if ((ret = wolfSSL_CTX_load_verify_locations(ctx, CA_FILE, NULL))
-         != WOLFSSL_SUCCESS) {
+    /* Load client certificate as "trusted" into CI_CTX */
+    if ((ret = cI_CTX_load_verify_locations(ctx, CA_FILE, NULL))
+         != CI_SUCCESS) {
         fprintf(stderr, "ERROR: failed to load %s, please check the file.\n",
                 CA_FILE);
         goto exit;
@@ -229,33 +229,33 @@ int server_async_test(int argc, char** argv)
             ret = -1; goto exit;
         }
 
-        /* Create a WOLFSSL object */
-        if ((ssl = wolfSSL_new(ctx)) == NULL) {
-            fprintf(stderr, "ERROR: failed to create WOLFSSL object\n");
+        /* Create a CI object */
+        if ((ssl = cI_new(ctx)) == NULL) {
+            fprintf(stderr, "ERROR: failed to create CI object\n");
             ret = -1; goto exit;
         }
 
-        /* Attach wolfSSL to the socket */
-        wolfSSL_set_fd(ssl, mConnd);
+        /* Attach cI to the socket */
+        cI_set_fd(ssl, mConnd);
 
         /* Establish TLS connection */
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
         err = 0; /* Reset error */
     #endif
         do {
-        #ifdef WOLFSSL_ASYNC_CRYPT
+        #ifdef CI_ASYNC_CRYPT
             if (err == WC_PENDING_E) {
-                ret = wolfSSL_AsyncPoll(ssl, WOLF_POLL_FLAG_CHECK_HW);
+                ret = cI_AsyncPoll(ssl, WOLF_POLL_FLAG_CHECK_HW);
                 if (ret < 0)
                     break;
             }
         #endif
-            ret = wolfSSL_accept(ssl);
-            err = wolfSSL_get_error(ssl, 0);
+            ret = cI_accept(ssl);
+            err = cI_get_error(ssl, 0);
         } while (err == WC_PENDING_E);
-        if (ret != WOLFSSL_SUCCESS) {
-            fprintf(stderr, "wolfSSL_accept error %d: %s\n",
-                err, wolfSSL_ERR_error_string(err, errBuff));
+        if (ret != CI_SUCCESS) {
+            fprintf(stderr, "cI_accept error %d: %s\n",
+                err, cI_ERR_error_string(err, errBuff));
             goto exit;
         }
 
@@ -264,23 +264,23 @@ int server_async_test(int argc, char** argv)
 
         /* Read the client data into our buff array */
         memset(buff, 0, sizeof(buff));
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
         err = 0; /* Reset error */
     #endif
         do {
-        #ifdef WOLFSSL_ASYNC_CRYPT
+        #ifdef CI_ASYNC_CRYPT
             if (err == WC_PENDING_E) {
-                ret = wolfSSL_AsyncPoll(ssl, WOLF_POLL_FLAG_CHECK_HW);
+                ret = cI_AsyncPoll(ssl, WOLF_POLL_FLAG_CHECK_HW);
                 if (ret < 0)
                     break;
             }
         #endif
-            ret = wolfSSL_read(ssl, buff, sizeof(buff)-1);
-            err = wolfSSL_get_error(ssl, 0);
+            ret = cI_read(ssl, buff, sizeof(buff)-1);
+            err = cI_get_error(ssl, 0);
         } while (err == WC_PENDING_E);
         if (ret < 0) {
-            fprintf(stderr, "wolfSSL_read error %d: %s\n",
-                    err, wolfSSL_ERR_error_string(err, errBuff));
+            fprintf(stderr, "cI_read error %d: %s\n",
+                    err, cI_ERR_error_string(err, errBuff));
             goto exit;
         }
 
@@ -299,30 +299,30 @@ int server_async_test(int argc, char** argv)
         len = strnlen(buff, sizeof(buff));
 
         /* Reply back to the client */
-    #ifdef WOLFSSL_ASYNC_CRYPT
+    #ifdef CI_ASYNC_CRYPT
         err = 0; /* Reset error */
     #endif
         do {
-        #ifdef WOLFSSL_ASYNC_CRYPT
+        #ifdef CI_ASYNC_CRYPT
             if (err == WC_PENDING_E) {
-                ret = wolfSSL_AsyncPoll(ssl, WOLF_POLL_FLAG_CHECK_HW);
+                ret = cI_AsyncPoll(ssl, WOLF_POLL_FLAG_CHECK_HW);
                 if (ret < 0)
                     break;
             }
         #endif
-            ret = wolfSSL_write(ssl, buff, (int)len);
-            err = wolfSSL_get_error(ssl, 0);
+            ret = cI_write(ssl, buff, (int)len);
+            err = cI_get_error(ssl, 0);
         } while (err == WC_PENDING_E);
         if (ret != (int)len) {
-            fprintf(stderr, "wolfSSL_write error %d: %s\n",
-                    err, wolfSSL_ERR_error_string(err, errBuff));
+            fprintf(stderr, "cI_write error %d: %s\n",
+                    err, cI_ERR_error_string(err, errBuff));
             goto exit;
         }
 
         /* Cleanup after this connection */
-        wolfSSL_shutdown(ssl);
+        cI_shutdown(ssl);
         if (ssl) {
-            wolfSSL_free(ssl);    /* Free the wolfSSL object                */
+            cI_free(ssl);    /* Free the cI object                */
             ssl = NULL;
         }
         if (mConnd != SOCKET_INVALID) {
@@ -336,7 +336,7 @@ int server_async_test(int argc, char** argv)
 exit:
     /* Cleanup and return */
     if (ssl)
-        wolfSSL_free(ssl);        /* Free the wolfSSL object                */
+        cI_free(ssl);        /* Free the cI object                */
     if (mConnd != SOCKET_INVALID) {
         close(mConnd);            /* Close the connection to the client     */
         mConnd = SOCKET_INVALID;
@@ -346,8 +346,8 @@ exit:
         mSockfd = SOCKET_INVALID;
     }
     if (ctx)
-        wolfSSL_CTX_free(ctx);    /* Free the wolfSSL context object        */
-    wolfSSL_Cleanup();            /* Cleanup the wolfSSL environment        */
+        cI_CTX_free(ctx);    /* Free the cI context object        */
+    cI_Cleanup();            /* Cleanup the cI environment        */
 
     (void)argc;
     (void)argv;

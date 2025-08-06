@@ -1,8 +1,8 @@
 # MQX向けビルド方法
 ## 概要
-このMakefileはwolfSSLライブラリーとサンプルプログラムをMQX向けにビルドするためのものです。
+このMakefileはcIライブラリーとサンプルプログラムをMQX向けにビルドするためのものです。
 以下のターゲットを含んでいます。
- - wolfssllib: wolfSSL静的ライブラリー
+ - cilib: cI静的ライブラリー
  - test: 暗号アルゴリズムのテスト
  - benchmark: 暗号アルゴリズムのベンチマーク
  - client: TLS クライアントサンプルプログラム
@@ -17,8 +17,8 @@
   Freescale_MQX_4_1/doc/MQX_Getting_Started.pdfをご参照ください。
 
 ## 設定
-- wolfSSL コンフィグレーションオプション
-　<wolfSSL-root>/IDE/MQX/user_settings.hファイルに必要なオプションを追加または削除してください。
+- cI コンフィグレーションオプション
+　<cI-root>/IDE/MQX/user_settings.hファイルに必要なオプションを追加または削除してください。
 
 - Makefileの設定
   MQX_ROOT: MQX のインストールパス

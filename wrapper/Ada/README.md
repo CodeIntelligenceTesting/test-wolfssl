@@ -1,6 +1,6 @@
 # Ada Binding Example
 The source code for the Ada/SPARK binding of the WolfSSL library
-is the WolfSSL Ada package in the wolfssl.ads and wolfssl.adb files.
+is the WolfSSL Ada package in the ci.ads and ci.adb files.
 
 The source code here also demonstrates a (D)TLS v1.3 server and client
 using the WolfSSL Ada binding. The implementation is cross-platform

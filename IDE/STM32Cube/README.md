@@ -1,10 +1,10 @@
-# wolfSSL STM32 Example for STM32 Cube IDE
+# cI STM32 Example for STM32 Cube IDE
 
 This example includes:
 
 * wolfCrypt test
 * wolfCrypt benchmark
-* wolfSSL TLS client/server test using in-memory transfers
+* cI TLS client/server test using in-memory transfers
 
 These examples use the Cube HAL for STM32.
 
@@ -19,18 +19,18 @@ You need both the STM32 IDE and the STM32 initialization code generator (STM32Cu
 
 ### STM32 Cube Pack Installation
 
-1. Download [wolfSSL Cube Pack](https://www.wolfssl.com/files/ide/I-CUBE-wolfSSL.pack)
+1. Download [cI Cube Pack](https://www.ci.com/files/ide/I-CUBE-cI.pack)
 2. Run the “STM32CubeMX” tool.
 3. Under “Manage software installations” pane on the right, click “INSTALL/REMOVE” button. This can be also found by clicking "Help" -> "Managed embedded software packages"
-4. From Local and choose “I-CUBE-wolfSSL.pack”.
-5. Accept the GPLv2 license. Contact wolfSSL at sales@wolfssl.com for a commercial license and support/maintenance.
+4. From Local and choose “I-CUBE-cI.pack”.
+5. Accept the GPLv2 license. Contact cI at sales@ci.com for a commercial license and support/maintenance.
 
 ### STM32 Cube Pack Usage
 
 1. Create or open a Cube Project based on your hardware. See the sections below for creating a project and finding the example projects.
 2. Under “Software Packs” choose “Select Components”.
-3. Find and check all components for the wolfSSL.wolfSSL packs (wolfSSL / Core, wolfCrypt / Core and wolfCrypt / Test). Close
-4. Under the “Software Packs” section click on “wolfSSL.wolfSSL” and configure the parameters.
+3. Find and check all components for the cI.cI packs (cI / Core, wolfCrypt / Core and wolfCrypt / Test). Close
+4. Under the “Software Packs” section click on “cI.cI” and configure the parameters.
 5. For Cortex-M recommend “Math Configuration” -> “Single Precision Cortex-M Math” for the fastest option. If seeing `error: r7 cannot be used in 'asm` add `-fomit-frame-pointer` to the CFLAGS. This only happens in debug builds, because r7 is used for debug.
 6. Hit the "Generate Code" button
 7. Open the project in STM32CubeIDE
@@ -43,7 +43,7 @@ If none of the examples fit your STM32 type then you can create your own in STM3
 
 1. Create a project with the correct STM32 model.
 2. Click on the "Software Packs" drop down near the top and choose "Select Components".
-3. Expand the "wolfSSL" pack twice and check all the components. Then exit this menu.
+3. Expand the "cI" pack twice and check all the components. Then exit this menu.
 4. Under "System Core" select "SYS" and changed the "Timebase Source" to TIM1.
 5. Under "Timers" select "RTC" and make sure this is enabled.
 6. Under "Connectivity" enable whichever UART/USART you have a serial I/O connected to.
@@ -56,45 +56,45 @@ If none of the examples fit your STM32 type then you can create your own in STM3
     6. Set the "Stack Size" to 8960 or as high as you can close to that. The "Heap Usage" will show an error if this is too high.
     7. Set the "Entry Function" to "wolfCryptDemo".
     8. Set the "Code Generation Option" to "As external".
-8. In "Software Packs" select "wolfSSL" and change any options as required.
+8. In "Software Packs" select "cI" and change any options as required.
 9. Go to "Clock Configuration" and set the "HCLK" as high as the tool will let you.
 10. In "Project Manager" select the "STM32CubeIDE" toolchain.
 
-When you get to the IDE make sure you edit `wolfSSL.I-CUBE-wolfSSL_conf.h` to set the `HAL_CONSOLE_UART` to the correct one for your configuration.
+When you get to the IDE make sure you edit `cI.I-CUBE-cI_conf.h` to set the `HAL_CONSOLE_UART` to the correct one for your configuration.
 
 ## Configuration
 
-The settings for the wolfSSL CubeMX pack are in the generated `wolfSSL.I-CUBE-wolfSSL_conf.h` file. An example of a generated file can be found at `examples/configs/user_settings_stm32.h`.
+The settings for the cI CubeMX pack are in the generated `cI.I-CUBE-cI_conf.h` file. An example of a generated file can be found at `examples/configs/user_settings_stm32.h`.
 
-The template used for generation is `IDE/STM32Cube/default_conf.ftl`, which is stored in the pack here: `STM32Cube/Repository/Packs/wolfSSL/wolfSSL/[Version]/CubeMX/templates/default_conf.ftl`.
+The template used for generation is `IDE/STM32Cube/default_conf.ftl`, which is stored in the pack here: `STM32Cube/Repository/Packs/cI/cI/[Version]/CubeMX/templates/default_conf.ftl`.
 
 If the default settings for the Cube GUI are insufficient you can customize the build using one of these methods to prevent the changes from being overwritten when generating the code:
 
-* Copy the `wolfSSL.I-CUBE-wolfSSL_conf.h` to `Core/Inc` and rename to `user_settings.h`. Then add the preprocessor macro `WOLFSSL_USER_SETTINGS` to your project. This will use the `user_settings.h` instead of the generated configuration.
+* Copy the `cI.I-CUBE-cI_conf.h` to `Core/Inc` and rename to `user_settings.h`. Then add the preprocessor macro `CI_USER_SETTINGS` to your project. This will use the `user_settings.h` instead of the generated configuration.
 
 OR
 
-* Edit the source template file used for Cube pack generation here: `STM32Cube/Repository/Packs/wolfSSL/wolfSSL/[Version]/CubeMX/templates/default_conf.ftl`.
+* Edit the source template file used for Cube pack generation here: `STM32Cube/Repository/Packs/cI/cI/[Version]/CubeMX/templates/default_conf.ftl`.
 
 
 The section for "Hardware platform" may need to be adjusted depending on your processor and board:
 
-* To enable STM32F1 support define `WOLFSSL_STM32F1`.
-* To enable STM32F2 support define `WOLFSSL_STM32F2`.
-* To enable STM32F4 support define `WOLFSSL_STM32F4`.
-* To enable STM32F7 support define `WOLFSSL_STM32F7`.
-* To enable STM32L4 support define `WOLFSSL_STM32L4`.
-* To enable STM32L5 support define `WOLFSSL_STM32L5`.
-* To enable STM32H7 support define `WOLFSSL_STM32H7`.
-* To enable STM32WB support define `WOLFSSL_STM32WB`.
-* To enable STM32WL support define `WOLFSSL_STM32WL`.
-* To enable STM32U5 support define `WOLFSSL_STM32U5`.
-* To enable STM32H5 support define `WOLFSSL_STM32H5`.
+* To enable STM32F1 support define `CI_STM32F1`.
+* To enable STM32F2 support define `CI_STM32F2`.
+* To enable STM32F4 support define `CI_STM32F4`.
+* To enable STM32F7 support define `CI_STM32F7`.
+* To enable STM32L4 support define `CI_STM32L4`.
+* To enable STM32L5 support define `CI_STM32L5`.
+* To enable STM32H7 support define `CI_STM32H7`.
+* To enable STM32WB support define `CI_STM32WB`.
+* To enable STM32WL support define `CI_STM32WL`.
+* To enable STM32U5 support define `CI_STM32U5`.
+* To enable STM32H5 support define `CI_STM32H5`.
 
-To use the STM32 Cube HAL support make sure `WOLFSSL_STM32_CUBEMX` is defined.
+To use the STM32 Cube HAL support make sure `CI_STM32_CUBEMX` is defined.
 
 The PKA acceleration for ECC is available on some U5, L5 and WB55 chips.
-This is enabled with `WOLFSSL_STM32_PKA`. You can see some of the benchmarks [here](STM32_Benchmarks.md).
+This is enabled with `CI_STM32_PKA`. You can see some of the benchmarks [here](STM32_Benchmarks.md).
 
 To disable hardware crypto acceleration you can define:
 
@@ -104,7 +104,7 @@ To disable hardware crypto acceleration you can define:
 
 To enable the latest Cube HAL support please define `STM32_HAL_V2`.
 
-If you'd like to use the older Standard Peripheral library undefine `WOLFSSL_STM32_CUBEMX`.
+If you'd like to use the older Standard Peripheral library undefine `CI_STM32_CUBEMX`.
 
 With STM32 Cube HAL v2 some AES GCM hardware has a limitation for the AAD header, which must be a multiple of 4 bytes. If your HAL does not support `CRYP_HEADERWIDTHUNIT_BYTE` then consider adding `STM32_AESGCM_PARTIAL` if you are getting AES GCM authentication failures. This bug existed in v1.16.0 or later.
 
@@ -138,7 +138,7 @@ If you are using FreeRTOS make sure your `FreeRTOSConfig.h` has its `configTOTAL
 
 The TLS client/server benchmark example requires about 76 KB for allocated tasks (with stack) and peak heap. This uses both a TLS client and server to test a TLS connection locally for each enabled TLS cipher suite.
 
-## Example `IDE/STM32Cube/wolfssl_example.c` Output
+## Example `IDE/STM32Cube/ci_example.c` Output
 
 ```
 ....MENU
@@ -158,8 +158,8 @@ Please select one of the above options:
 A tutorial for setting this up can be found here: https://www.youtube.com/watch?v=OK6MKXYiVBY
 
 The TLS v1.3 client/server examples over UART are paired with these host-side applications:
-* https://github.com/wolfSSL/wolfssl-examples/blob/master/tls/client-tls-uart.c
-* https://github.com/wolfSSL/wolfssl-examples/blob/master/tls/server-tls-uart.c
+* https://github.com/cI/ci-examples/blob/master/tls/client-tls-uart.c
+* https://github.com/cI/ci-examples/blob/master/tls/server-tls-uart.c
 
 To use this example you will need to use the STM32Cube interface to enable an additional USART and enable DMA for the RX with defaults. Enabling DMA for the USART requires adding the USART RX DMA in the STM32Cube tool. Under Connectivity click on your TLS USART# and goto DMA Settings and "Add" one for USART#_RX with default options.
 
@@ -183,12 +183,12 @@ Note: The Benchmark example uses float. To enable go to "Project Properties" -> 
 
 In main.c make the following changes:
 
-This section needs to go below the `UART_HandleTypeDef` line, otherwise `wolfssl/wolfcrypt/settings.h` will error.
+This section needs to go below the `UART_HandleTypeDef` line, otherwise `ci/wolfcrypt/settings.h` will error.
 
 ```c
 /* Retargets the C library printf function to the USART. */
 #include <stdio.h>
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 #ifdef __GNUC__
 int __io_putchar(int ch)
 #else
@@ -228,4 +228,4 @@ int main(void)
 
 ## Support
 
-For questions please email [support@wolfssl.com](mailto:support@wolfssl.com)
+For questions please email [support@ci.com](mailto:support@ci.com)

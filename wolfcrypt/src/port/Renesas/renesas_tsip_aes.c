@@ -1,15 +1,15 @@
 /* renesas_tsip_aes.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -25,24 +25,24 @@
 #ifdef HAVE_CONFIG_H
     #include <config.h>
 #endif
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 #include <stdio.h>
 
 #ifndef NO_AES
 
-#if (defined(WOLFSSL_RENESAS_TSIP_TLS) || \
-     defined(WOLFSSL_RENESAS_TSIP_CRYPTONLY)) && \
-    !defined(NO_WOLFSSL_RENESAS_TSIP_CRYPT_AES)
+#if (defined(CI_RENESAS_TSIP_TLS) || \
+     defined(CI_RENESAS_TSIP_CRYPTONLY)) && \
+    !defined(NO_CI_RENESAS_TSIP_CRYPT_AES)
 
-#include <wolfssl/wolfcrypt/wc_port.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/internal.h>
-#include <wolfssl/wolfcrypt/aes.h>
-#include "wolfssl/wolfcrypt/port/Renesas/renesas-tsip-crypt.h"
+#include <ci/wolfcrypt/wc_port.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/internal.h>
+#include <ci/wolfcrypt/aes.h>
+#include "ci/wolfcrypt/port/Renesas/renesas-tsip-crypt.h"
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
@@ -61,7 +61,7 @@ typedef e_tsip_err_t (*aesGcmDecUpdateFn)
 typedef e_tsip_err_t (*aesGcmDecFinalFn)
         (tsip_gcm_handle_t*, uint8_t*, uint32_t*, uint8_t*, uint32_t);
 
-#ifdef WOLFSSL_RENESAS_TSIP_TLS
+#ifdef CI_RENESAS_TSIP_TLS
 
 /* function pointer type defs for TLSv13 handshake AES-GCM/CCM encryption */
 typedef e_tsip_err_t (*Tls13AesEncInitFn)
@@ -90,8 +90,8 @@ typedef e_tsip_err_t (*Tls13AesDecFinalFn)
  *  return cipher data size on success, negative value on failure.
  *         CRYPTOCB_UNAVAILABLE may be returned.
  */
-WOLFSSL_LOCAL int tsip_Tls13AesEncrypt(
-                            struct WOLFSSL* ssl,
+CI_LOCAL int tsip_Tls13AesEncrypt(
+                            struct CI* ssl,
                             byte* output,
                             const byte* input,
                             word16 sz)
@@ -109,27 +109,27 @@ WOLFSSL_LOCAL int tsip_Tls13AesEncrypt(
     e_tsip_tls13_phase_t phase;
     tsip_aes_key_index_t* key = NULL;
 
-    WOLFSSL_ENTER("tsip_Tls13AesEncrypt");
+    CI_ENTER("tsip_Tls13AesEncrypt");
 
     if ((ssl == NULL) || (input == NULL) || (output == NULL) || (sz == 0)) {
         return BAD_FUNC_ARG;
     }
 
-    if (ssl->options.side != WOLFSSL_CLIENT_END) {
+    if (ssl->options.side != CI_CLIENT_END) {
         return CRYPTOCB_UNAVAILABLE;   /* expecting to fallback to S/W */
     }
 
     /* get user context for TSIP */
     tuc = ssl->RenesasUserCtx;
     if (tuc == NULL) {
-        WOLFSSL_MSG("TsipUserCtx hasn't been set to ssl.");
+        CI_MSG("TsipUserCtx hasn't been set to ssl.");
         return CRYPTOCB_UNAVAILABLE;
     }
 
     /* select the appropriate encryption key and phase */
     if (ssl->options.handShakeDone) {
         if (!tuc->ClientWriteTrafficKey_set) {
-            WOLFSSL_MSG("TSIP wasn't involved in the key-exchange.");
+            CI_MSG("TSIP wasn't involved in the key-exchange.");
             return CRYPTOCB_UNAVAILABLE;
         }
 
@@ -138,7 +138,7 @@ WOLFSSL_LOCAL int tsip_Tls13AesEncrypt(
     }
     else {
         if (!tuc->HandshakeClientTrafficKey_set) {
-            WOLFSSL_MSG("TSIP wasn't involved in the key-exchange.");
+            CI_MSG("TSIP wasn't involved in the key-exchange.");
             return CRYPTOCB_UNAVAILABLE;
         }
 
@@ -147,9 +147,9 @@ WOLFSSL_LOCAL int tsip_Tls13AesEncrypt(
     }
 
     /* select AES mode */
-    if (ssl->specs.bulk_cipher_algorithm == wolfssl_aes_gcm)
+    if (ssl->specs.bulk_cipher_algorithm == ci_aes_gcm)
         cs = TSIP_TLS13_CIPHER_SUITE_AES_128_GCM_SHA256;
-    else if (ssl->specs.bulk_cipher_algorithm == wolfssl_aes_ccm)
+    else if (ssl->specs.bulk_cipher_algorithm == ci_aes_ccm)
         cs = TSIP_TLS13_CIPHER_SUITE_AES_128_CCM_SHA256;
     else
         return CRYPTOCB_UNAVAILABLE;
@@ -168,7 +168,7 @@ WOLFSSL_LOCAL int tsip_Tls13AesEncrypt(
                                     sz);
 
         if (err != TSIP_SUCCESS) {
-            WOLFSSL_MSG("R_TSIP_Tls13DecryptUpdate error");
+            CI_MSG("R_TSIP_Tls13DecryptUpdate error");
             ret = WC_HW_E;
         }
 
@@ -198,7 +198,7 @@ WOLFSSL_LOCAL int tsip_Tls13AesEncrypt(
                 remain -= dataSz;
             }
             else {
-                WOLFSSL_MSG("R_TSIP_Tls13DecryptUpdate error");
+                CI_MSG("R_TSIP_Tls13DecryptUpdate error");
                 ret = WC_HW_E;
             }
         }
@@ -219,14 +219,14 @@ WOLFSSL_LOCAL int tsip_Tls13AesEncrypt(
                 ret = finalSz;
             }
             else {
-                WOLFSSL_MSG("R_TSIP_Tls13EncryptFinal error");
+                CI_MSG("R_TSIP_Tls13EncryptFinal error");
                 ret = WC_HW_E;
             }
         }
         tsip_hw_unlock();
     }
 
-    WOLFSSL_LEAVE("tsip_Tls13AesEncrypt", ret);
+    CI_LEAVE("tsip_Tls13AesEncrypt", ret);
     return ret;
 }
 
@@ -237,8 +237,8 @@ WOLFSSL_LOCAL int tsip_Tls13AesEncrypt(
  * AES-GCM or AES-CCM can be used
  * return 0 on success, otherwise on error.
  */
-WOLFSSL_LOCAL int tsip_Tls13AesDecrypt(
-                            struct WOLFSSL* ssl,
+CI_LOCAL int tsip_Tls13AesDecrypt(
+                            struct CI* ssl,
                             byte* output,
                             const byte* input,
                             word16 sz)
@@ -256,27 +256,27 @@ WOLFSSL_LOCAL int tsip_Tls13AesDecrypt(
     e_tsip_tls13_phase_t     phase;
     tsip_aes_key_index_t* key = NULL;
 
-    WOLFSSL_ENTER("tsip_Tls13AesDecrypt");
+    CI_ENTER("tsip_Tls13AesDecrypt");
 
     if ((ssl == NULL) || (input == NULL) || (output == NULL) || (sz == 0)) {
         return BAD_FUNC_ARG;
     }
 
-    if (ssl->options.side != WOLFSSL_CLIENT_END) {
+    if (ssl->options.side != CI_CLIENT_END) {
         return CRYPTOCB_UNAVAILABLE;   /* expecting to fallback to S/W */
     }
 
     /* get user context for TSIP */
     tuc = ssl->RenesasUserCtx;
     if (tuc == NULL) {
-        WOLFSSL_MSG("TsipUserCtx hasn't been set to ssl.");
+        CI_MSG("TsipUserCtx hasn't been set to ssl.");
         return CRYPTOCB_UNAVAILABLE;
     }
 
     /* select the appropriate encryption key and phase */
     if (ssl->options.handShakeDone) {
         if (!tuc->ServerWriteTrafficKey_set) {
-            WOLFSSL_MSG("TSIP wasn't involved in the key-exchange.");
+            CI_MSG("TSIP wasn't involved in the key-exchange.");
             return CRYPTOCB_UNAVAILABLE;
         }
 
@@ -285,7 +285,7 @@ WOLFSSL_LOCAL int tsip_Tls13AesDecrypt(
     }
     else {
         if (!tuc->HandshakeServerTrafficKey_set) {
-            WOLFSSL_MSG("TSIP wasn't involved in the key-exchange.");
+            CI_MSG("TSIP wasn't involved in the key-exchange.");
             return CRYPTOCB_UNAVAILABLE;
         }
 
@@ -294,9 +294,9 @@ WOLFSSL_LOCAL int tsip_Tls13AesDecrypt(
     }
 
     /* select AES mode */
-    if (ssl->specs.bulk_cipher_algorithm == wolfssl_aes_gcm)
+    if (ssl->specs.bulk_cipher_algorithm == ci_aes_gcm)
         cs = TSIP_TLS13_CIPHER_SUITE_AES_128_GCM_SHA256;
-    else if (ssl->specs.bulk_cipher_algorithm == wolfssl_aes_ccm)
+    else if (ssl->specs.bulk_cipher_algorithm == ci_aes_ccm)
         cs = TSIP_TLS13_CIPHER_SUITE_AES_128_CCM_SHA256;
     else
         return CRYPTOCB_UNAVAILABLE;
@@ -317,7 +317,7 @@ WOLFSSL_LOCAL int tsip_Tls13AesDecrypt(
                                     sz);
 
         if (err != TSIP_SUCCESS) {
-            WOLFSSL_MSG("R_TSIP_Tls13DecryptInit error");
+            CI_MSG("R_TSIP_Tls13DecryptInit error");
             ret = WC_HW_E;
         }
 
@@ -346,7 +346,7 @@ WOLFSSL_LOCAL int tsip_Tls13AesDecrypt(
                 remain -= dataSz;
             }
             else {
-                WOLFSSL_MSG("R_TSIP_Tls13DecryptUpdate error");
+                CI_MSG("R_TSIP_Tls13DecryptUpdate error");
                 ret = WC_HW_E;
             }
         }
@@ -361,33 +361,33 @@ WOLFSSL_LOCAL int tsip_Tls13AesDecrypt(
                 XMEMCPY(output + idxOut, plain, conRemain);
             }
             else if (err== TSIP_ERR_AUTHENTICATION) {
-                WOLFSSL_MSG("tsip_Tls13AesDecrypt authentication error");
+                CI_MSG("tsip_Tls13AesDecrypt authentication error");
                 ret = AES_GCM_AUTH_E;
             }
             else {
-                WOLFSSL_MSG("R_TSIP_Tls13DecryptFinal error");
+                CI_MSG("R_TSIP_Tls13DecryptFinal error");
                 ret = WC_HW_E;
             }
         }
         tsip_hw_unlock();
     }
 
-    WOLFSSL_LEAVE("tsip_Tls13AesDecrypt", ret);
+    CI_LEAVE("tsip_Tls13AesDecrypt", ret);
     return ret;
 }
-#endif /* WOLFSSL_RENESAS_TSIP_TLS */
+#endif /* CI_RENESAS_TSIP_TLS */
 
 
-#if (WOLFSSL_RENESAS_TSIP_VER >= 109)
+#if (CI_RENESAS_TSIP_VER >= 109)
 #ifdef WOLF_CRYPTO_CB
 
-WOLFSSL_LOCAL int wc_tsip_AesCipher(int devIdArg, wc_CryptoInfo* info,
+CI_LOCAL int wc_tsip_AesCipher(int devIdArg, wc_CryptoInfo* info,
                                                                     void* ctx)
 {
     int ret = WC_NO_ERR_TRACE(NOT_COMPILED_IN);
     TsipUserCtx* cbInfo = (TsipUserCtx*)ctx;
 
-    WOLFSSL_ENTER("wc_tsip_AesCipher");
+    CI_ENTER("wc_tsip_AesCipher");
 
     if (info == NULL || ctx == NULL)
         return BAD_FUNC_ARG;
@@ -397,7 +397,7 @@ WOLFSSL_LOCAL int wc_tsip_AesCipher(int devIdArg, wc_CryptoInfo* info,
 #if !defined(NO_AES) || !defined(NO_DES3)
 #ifdef HAVE_AESGCM
         if (info->cipher.type == WC_CIPHER_AES_GCM
-        #ifdef WOLFSSL_RENESAS_TSIP_TLS
+        #ifdef CI_RENESAS_TSIP_TLS
             && cbInfo->session_key_set == 1
         #endif
             ) {
@@ -435,7 +435,7 @@ WOLFSSL_LOCAL int wc_tsip_AesCipher(int devIdArg, wc_CryptoInfo* info,
     #endif /* HAVE_AESGCM */
     #ifdef HAVE_AES_CBC
         if (info->cipher.type == WC_CIPHER_AES_CBC
-        #ifdef WOLFSSL_RENESAS_TSIP_TLS
+        #ifdef CI_RENESAS_TSIP_TLS
             && cbInfo->session_key_set == 1
         #endif
             ) {
@@ -460,11 +460,11 @@ WOLFSSL_LOCAL int wc_tsip_AesCipher(int devIdArg, wc_CryptoInfo* info,
     #endif /* !NO_AES || !NO_DES3 */
 
     }
-    WOLFSSL_LEAVE("wc_tsip_AesCipher", ret);
+    CI_LEAVE("wc_tsip_AesCipher", ret);
     return ret;
 }
 #endif /* WOLF_CRYPTO_CB */
-#endif /* WOLFSSL_RENESAS_TSIP_VER >= 109 */
+#endif /* CI_RENESAS_TSIP_VER >= 109 */
 
 
 
@@ -484,7 +484,7 @@ int wc_tsip_AesCbcEncrypt(struct Aes* aes, byte* out, const byte* in, word32 sz)
     iv = (uint8_t*)aes->reg;
 
     if ((ret = tsip_hw_lock()) != 0) {
-        WOLFSSL_MSG("Failed to lock");
+        CI_MSG("Failed to lock");
         return ret;
     }
 
@@ -520,7 +520,7 @@ int wc_tsip_AesCbcEncrypt(struct Aes* aes, byte* out, const byte* in, word32 sz)
         }
     }
     else {
-        WOLFSSL_MSG("TSIP AES CBC encryption failed");
+        CI_MSG("TSIP AES CBC encryption failed");
         ret = -1;
     }
 
@@ -542,7 +542,7 @@ int wc_tsip_AesCbcDecrypt(struct Aes* aes, byte* out, const byte* in, word32 sz)
     iv = (uint8_t*)aes->reg;
 
     if ((ret = tsip_hw_lock()) != 0) {
-        WOLFSSL_MSG("Failed to lock");
+        CI_MSG("Failed to lock");
         return ret;
     }
 
@@ -577,7 +577,7 @@ int wc_tsip_AesCbcDecrypt(struct Aes* aes, byte* out, const byte* in, word32 sz)
             ret = R_TSIP_Aes256CbcDecryptFinal(&_handle, out, &dataLength);
     }
     else {
-        WOLFSSL_MSG("TSIP AES CBC decryption failed");
+        CI_MSG("TSIP AES CBC decryption failed");
         ret = -1;
     }
 
@@ -631,19 +631,19 @@ int wc_tsip_AesGcmEncrypt(
     tsip_aes_key_index_t key_client_aes;
     TsipUserCtx *userCtx;
 
-    WOLFSSL_ENTER("wc_tsip_AesGcmEncrypt");
+    CI_ENTER("wc_tsip_AesGcmEncrypt");
 
     if (aes == NULL || ctx == NULL || (ivSz == 0)   ||
        (sz != 0       && (in == NULL  || out == NULL)) ||
        (ivSz != 0     &&  iv == NULL) ||
        (authInSz != 0 && authIn == NULL)) {
-        WOLFSSL_LEAVE("wc_tsip_AesGcmEncrypt", BAD_FUNC_ARG);
+        CI_LEAVE("wc_tsip_AesGcmEncrypt", BAD_FUNC_ARG);
         return BAD_FUNC_ARG;
     }
     /* TSIP can handle 128 and 256 bit key only */
     if (aes->ctx.keySize != 16 && aes->ctx.keySize != 32) {
-        WOLFSSL_MSG("illegal key size");
-        WOLFSSL_LEAVE("wc_tsip_AesGcmEncrypt", BAD_FUNC_ARG);
+        CI_MSG("illegal key size");
+        CI_LEAVE("wc_tsip_AesGcmEncrypt", BAD_FUNC_ARG);
         return  BAD_FUNC_ARG;
     }
 
@@ -676,7 +676,7 @@ int wc_tsip_AesGcmEncrypt(
 
         if (plainBuf == NULL || cipherBuf == NULL || aTagBuf == NULL ||
                                                       aadBuf == NULL ) {
-            WOLFSSL_MSG("wc_tsip_AesGcmEncrypt: buffer allocation failed");
+            CI_MSG("wc_tsip_AesGcmEncrypt: buffer allocation failed");
             ret = -1;
         }
 
@@ -687,7 +687,7 @@ int wc_tsip_AesGcmEncrypt(
             XMEMCPY(aadBuf, authIn, authInSz);
         }
 
-    #if defined(WOLFSSL_RENESAS_TSIP_TLS)
+    #if defined(CI_RENESAS_TSIP_TLS)
         if (ret == 0 &&
             userCtx->session_key_set == 1) {
             /* generate AES-GCM session key. The key stored in
@@ -706,7 +706,7 @@ int wc_tsip_AesGcmEncrypt(
                     NULL, NULL);
             if (err != TSIP_SUCCESS) {
 
-                WOLFSSL_MSG("R_TSIP_TlsGenerateSessionKey failed");
+                CI_MSG("R_TSIP_TlsGenerateSessionKey failed");
                 ret = -1;
             }
         } else
@@ -743,7 +743,7 @@ int wc_tsip_AesGcmEncrypt(
                 err = updateFn(&hdl, plainBuf, cipherBuf, sz, NULL, 0UL);
             }
             if (err != TSIP_SUCCESS) {
-                WOLFSSL_MSG("R_TSIP_AesXXXGcmEncryptUpdate: failed");
+                CI_MSG("R_TSIP_AesXXXGcmEncryptUpdate: failed");
                 ret = -1;
             }
 
@@ -768,7 +768,7 @@ int wc_tsip_AesGcmEncrypt(
 
             }
             else {
-                WOLFSSL_MSG("R_TSIP_AesxxxGcmEncryptFinal: failed");
+                CI_MSG("R_TSIP_AesxxxGcmEncryptFinal: failed");
                 ret = -1;
             }
         }
@@ -829,7 +829,7 @@ int wc_tsip_AesGcmDecrypt(
     tsip_aes_key_index_t key_server_aes;
     TsipUserCtx *userCtx;
 
-    WOLFSSL_ENTER("wc_tsip_AesGcmDecrypt");
+    CI_ENTER("wc_tsip_AesGcmDecrypt");
 
     if (aes == NULL || in == NULL || out == NULL || sz == 0 || ctx == NULL ||
         iv == 0 ||
@@ -837,12 +837,12 @@ int wc_tsip_AesGcmDecrypt(
         (authInSz == 0 && authIn != NULL) ||
         (authTagSz != 0 && authTag == NULL) ||
         (authTagSz == 0 && authTag != NULL)) {
-        WOLFSSL_LEAVE("wc_tsip_AesGcmDecrypt", BAD_FUNC_ARG);
+        CI_LEAVE("wc_tsip_AesGcmDecrypt", BAD_FUNC_ARG);
         return BAD_FUNC_ARG;
     }
     if (aes->ctx.keySize != 16 && aes->ctx.keySize != 32) {
-        WOLFSSL_MSG("illegal key size");
-        WOLFSSL_LEAVE("wc_tsip_AesGcmDecrypt", BAD_FUNC_ARG);
+        CI_MSG("illegal key size");
+        CI_LEAVE("wc_tsip_AesGcmDecrypt", BAD_FUNC_ARG);
         return  BAD_FUNC_ARG;
     }
 
@@ -886,7 +886,7 @@ int wc_tsip_AesGcmDecrypt(
             XMEMCPY(aadBuf, authIn, authInSz);
         }
 
-    #if defined(WOLFSSL_RENESAS_TSIP_TLS)
+    #if defined(CI_RENESAS_TSIP_TLS)
         if (ret == 0 &&
             userCtx->session_key_set == 1) {
             /* generate AES-GCM session key. The key stored in
@@ -904,7 +904,7 @@ int wc_tsip_AesGcmDecrypt(
                     &key_server_aes,
                     NULL, NULL);
             if (err != TSIP_SUCCESS) {
-                WOLFSSL_MSG("R_TSIP_TlsGenerateSessionKey failed");
+                CI_MSG("R_TSIP_TlsGenerateSessionKey failed");
                 ret = -1;
             }
         } else
@@ -944,7 +944,7 @@ int wc_tsip_AesGcmDecrypt(
                 err = updateFn(&hdl, cipherBuf, plainBuf, sz, NULL, 0UL);
             }
             if (err != TSIP_SUCCESS) {
-                WOLFSSL_MSG("R_TSIP_AesXXXGcmDecryptUpdate: failed in decrypt");
+                CI_MSG("R_TSIP_AesXXXGcmDecryptUpdate: failed in decrypt");
                 ret = -1;
             }
             if (err == TSIP_SUCCESS) {
@@ -960,7 +960,7 @@ int wc_tsip_AesGcmDecrypt(
                 XMEMCPY(out, plainBuf, sz);
             }
             else {
-                WOLFSSL_MSG("R_TSIP_AesXXXGcmDecryptFinal: failed");
+                CI_MSG("R_TSIP_AesXXXGcmDecryptFinal: failed");
                 ret = -1;
             }
         }
@@ -972,9 +972,9 @@ int wc_tsip_AesGcmDecrypt(
 
         tsip_hw_unlock();
     }
-    WOLFSSL_LEAVE("wc_tsip_AesGcmDecrypt", ret);
+    CI_LEAVE("wc_tsip_AesGcmDecrypt", ret);
     return ret;
 }
-#endif /* WOLFSSL_RENESAS_TSIP_TLS) || WOLFSSL_RENESAS_TSIP_CRYPTONLY
-         && NO_WOLFSSL_RENESAS_TSIP_CRYPT_AES */
+#endif /* CI_RENESAS_TSIP_TLS) || CI_RENESAS_TSIP_CRYPTONLY
+         && NO_CI_RENESAS_TSIP_CRYPT_AES */
 #endif /* NO_AES */

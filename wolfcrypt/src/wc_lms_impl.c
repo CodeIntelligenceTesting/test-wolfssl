@@ -1,15 +1,15 @@
 /* wc_lms_impl.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -30,24 +30,24 @@
  * WC_LMS_FULL_HASH                                      Default: OFF
  *   Performs a full hash instead of assuming internals.
  *   Enable when using hardware SHA-256.
- * WOLFSSL_LMS_VERIFY_ONLY                               Default: OFF
+ * CI_LMS_VERIFY_ONLY                               Default: OFF
  *   Only compiles in verification code.
- * WOLFSSL_WC_LMS_SMALL                                  Default: OFF
+ * CI_WC_LMS_SMALL                                  Default: OFF
  *   Implementation is smaller code size with slow signing.
  *   Enable when memory is limited.
  */
 
-#include <wolfssl/wolfcrypt/wc_lms.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/wc_lms.h>
+#include <ci/wolfcrypt/error-crypt.h>
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
-#if defined(WOLFSSL_HAVE_LMS) && defined(WOLFSSL_WC_LMS)
+#if defined(CI_HAVE_LMS) && defined(CI_WC_LMS)
 
 /* Length of R in bytes. */
 #define LMS_R_LEN           4
@@ -126,7 +126,7 @@ static void print_data(const char* name, const byte* data, int len)
  * Index APIs
  **************************************/
 
-#ifndef WOLFSSL_LMS_VERIFY_ONLY
+#ifndef CI_LMS_VERIFY_ONLY
 /* Zero index.
  *
  * @param [out] a    Byte array. Big-endian encoding.
@@ -155,7 +155,7 @@ static WC_INLINE void wc_lms_idx_inc(unsigned char* a, int len)
         }
     }
 }
-#endif /* !WOLFSSL_LMS_VERIFY_ONLY */
+#endif /* !CI_LMS_VERIFY_ONLY */
 
 /***************************************
  * Hash APIs
@@ -435,7 +435,7 @@ static WC_INLINE int wc_lmots_q_expand(byte* q, word8 n, word8 w, word8 ls,
     word16 sum;
     unsigned int i;
 
-#ifndef WOLFSSL_WC_LMS_SMALL
+#ifndef CI_WC_LMS_SMALL
     switch (w) {
         /* Winternitz width of 8. */
         case 8:
@@ -577,7 +577,7 @@ static WC_INLINE int wc_lmots_q_expand(byte* q, word8 n, word8 w, word8 ls,
             sum <<= w;
         }
     }
-#endif /* !WOLFSSL_WC_LMS_SMALL */
+#endif /* !CI_WC_LMS_SMALL */
 
     return ret;
 }
@@ -629,7 +629,7 @@ static int wc_lmots_msg_hash(LmsState* state, const byte* msg, word32 msgSz,
     return ret;
 }
 
-#ifndef WOLFSSL_LMS_VERIFY_ONLY
+#ifndef CI_LMS_VERIFY_ONLY
 /* Compute array y, intermediates of public key calculation, for signature.
  *
  * Verification will perform the remaining iterations of hashing.
@@ -666,11 +666,11 @@ static int wc_lmots_compute_y_from_seed(LmsState* state, const byte* seed,
     int ret = 0;
     word16 i;
     byte q[LMS_MAX_NODE_LEN + LMS_CKSM_LEN];
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte* a = state->a;
 #else
     byte a[LMS_MAX_P];
-#endif /* WOLFSSL_SMALL_STACK */
+#endif /* CI_SMALL_STACK */
     byte* buffer = state->buffer;
     byte* ip = buffer + LMS_I_LEN + LMS_Q_LEN;
     byte* jp = ip + LMS_P_LEN;
@@ -726,7 +726,7 @@ static int wc_lmots_compute_y_from_seed(LmsState* state, const byte* seed,
 
     return ret;
 }
-#endif /* !WOLFSSL_LMS_VERIFY_ONLY */
+#endif /* !CI_LMS_VERIFY_ONLY */
 
 /* Compute public key candidate K from signature.
  *
@@ -764,11 +764,11 @@ static int wc_lmots_compute_kc_from_sig(LmsState* state, const byte* msg,
     int ret;
     word16 i;
     byte q[LMS_MAX_NODE_LEN + LMS_CKSM_LEN];
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte* a = state->a;
 #else
     byte a[LMS_MAX_P];
-#endif /* WOLFSSL_SMALL_STACK */
+#endif /* CI_SMALL_STACK */
     byte* buffer = state->buffer;
     byte* ip = buffer + LMS_I_LEN + LMS_Q_LEN;
     byte* jp = ip + LMS_P_LEN;
@@ -833,7 +833,7 @@ static int wc_lmots_compute_kc_from_sig(LmsState* state, const byte* msg,
     return ret;
 }
 
-#ifndef WOLFSSL_LMS_VERIFY_ONLY
+#ifndef CI_LMS_VERIFY_ONLY
 /* Generate LM-OTS public key.
  *
  * Caller set: state->buffer = I || u32str(q)
@@ -942,7 +942,7 @@ static void wc_lmots_public_key_encode(const LmsParams* params,
     /* u32str(type) || u32str(otstype) || I || T(1) */
     XMEMCPY(pub, priv_i, LMS_I_LEN);
 }
-#endif /* !WOLFSSL_LMS_VERIFY_ONLY */
+#endif /* !CI_LMS_VERIFY_ONLY */
 
 /* Check the public key matches the parameters.
  *
@@ -1021,7 +1021,7 @@ static int wc_lmots_calc_kc(LmsState* state, const byte* pub, const byte* msg,
     return ret;
 }
 
-#ifndef WOLFSSL_LMS_VERIFY_ONLY
+#ifndef CI_LMS_VERIFY_ONLY
 /* Generate LM-OTS private key.
  *
  * Algorithm 5: Computing an LMS Private Key
@@ -1090,14 +1090,14 @@ static int wc_lmots_sign(LmsState* state, const byte* seed, const byte* msg,
 
     return ret;
 }
-#endif /* WOLFSSL_LMS_VERIFY_ONLY */
+#endif /* CI_LMS_VERIFY_ONLY */
 
 /***************************************
  * LMS APIs
  **************************************/
 
-#ifndef WOLFSSL_LMS_VERIFY_ONLY
-#ifndef WOLFSSL_WC_LMS_SMALL
+#ifndef CI_LMS_VERIFY_ONLY
+#ifndef CI_WC_LMS_SMALL
 /* Load the LMS private state from data.
  *
  * @param [in]  params     LMS parameters.
@@ -1158,7 +1158,7 @@ static void wc_lms_priv_state_store(const LmsParams* params,
     /* priv_data += 4; */
 }
 
-#ifndef WOLFSSL_LMS_NO_SIGN_SMOOTHING
+#ifndef CI_LMS_NO_SIGN_SMOOTHING
 /* Copy LMS private key state.
  *
  * @param [in]  params  LMS parameters.
@@ -1174,8 +1174,8 @@ static void wc_lms_priv_state_copy(const LmsParams* params,
     dst->leaf.idx = src->leaf.idx;
     dst->leaf.offset = src->leaf.offset;
 }
-#endif /* !WOLFSSL_LMS_NO_SIGN_SMOOTHING */
-#endif /* !WOLFSSL_WC_LMS_SMALL */
+#endif /* !CI_LMS_NO_SIGN_SMOOTHING */
+#endif /* !CI_WC_LMS_SMALL */
 
 /* Calculate the leaf node hash.
  *
@@ -1268,7 +1268,7 @@ static int wc_lms_interior_hash(LmsState* state, byte* sp, word32 r,
     return wc_lms_hash(&state->hash, buffer, LMS_NODE_HASH_LEN, node);
 }
 
-#ifdef WOLFSSL_WC_LMS_SMALL
+#ifdef CI_WC_LMS_SMALL
 /* Computes hash of the Merkle tree and gets the authentication path for q.
  *
  * Appendix C: An Iterative Algorithm for Computing an LMS Public Key
@@ -1307,25 +1307,25 @@ static int wc_lms_treehash(LmsState* state, const byte* id, const byte* seed,
     byte* dp = rp + LMS_R_LEN;
     byte* left = dp + LMS_D_LEN;
     byte* temp = left + LMS_MAX_NODE_LEN;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte* stack = NULL;
 #else
     byte stack[(LMS_MAX_HEIGHT + 1) * LMS_MAX_NODE_LEN];
-#endif /* WOLFSSL_SMALL_STACK */
+#endif /* CI_SMALL_STACK */
     byte* sp;
     word32 i;
 
     /* I || ... */
     XMEMCPY(buffer, id, LMS_I_LEN);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     /* Allocate stack of left side hashes. */
     stack = XMALLOC((params->height + 1) * LMS_MAX_NODE_LEN, NULL,
         DYNAMIC_TYPE_TMP_BUFFER);
     if (stack == NULL) {
         ret = MEMORY_E;
     }
-#endif /* WOLFSSL_SMALL_STACK */
+#endif /* CI_SMALL_STACK */
     sp = stack;
 
     /* Compute all nodes requested. */
@@ -1373,9 +1373,9 @@ static int wc_lms_treehash(LmsState* state, const byte* id, const byte* seed,
         /* Public key, root node, is top of data stack. */
         XMEMCPY(pub, stack, LMS_MAX_NODE_LEN);
     }
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(stack, NULL, DYNAMIC_TYPE_TMP_BUFFER);
-#endif /* WOLFSSL_SMALL_STACK */
+#endif /* CI_SMALL_STACK */
     return ret;
 }
 
@@ -1446,11 +1446,11 @@ static int wc_lms_treehash_init(LmsState* state, LmsPrivState* privState,
     byte* dp = rp + LMS_R_LEN;
     byte* left = dp + LMS_D_LEN;
     byte* temp = left + LMS_MAX_NODE_LEN;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte* stack = NULL;
 #else
     byte stack[(LMS_MAX_HEIGHT + 1) * LMS_MAX_NODE_LEN];
-#endif /* WOLFSSL_SMALL_STACK */
+#endif /* CI_SMALL_STACK */
     word32 spi = 0;
     word32 i;
     word32 max_h = (word32)1 << params->height;
@@ -1467,14 +1467,14 @@ static int wc_lms_treehash_init(LmsState* state, LmsPrivState* privState,
     /* I || ... */
     XMEMCPY(buffer, id, LMS_I_LEN);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     /* Allocate stack of left side hashes. */
     stack = XMALLOC((params->height + 1) * LMS_MAX_NODE_LEN, NULL,
         DYNAMIC_TYPE_TMP_BUFFER);
     if (stack == NULL) {
         ret = MEMORY_E;
     }
-#endif /* WOLFSSL_SMALL_STACK */
+#endif /* CI_SMALL_STACK */
 
     /* Compute all nodes requested. */
     for (i = 0; (ret == 0) && (i < max_h); i++) {
@@ -1534,9 +1534,9 @@ static int wc_lms_treehash_init(LmsState* state, LmsPrivState* privState,
         }
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(stack, NULL, DYNAMIC_TYPE_TMP_BUFFER);
-#endif /* WOLFSSL_SMALL_STACK */
+#endif /* CI_SMALL_STACK */
     return ret;
 }
 
@@ -1581,11 +1581,11 @@ static int wc_lms_treehash_update(LmsState* state, LmsPrivState* privState,
     byte* dp = rp + LMS_R_LEN;
     byte* left = dp + LMS_D_LEN;
     byte* temp = left + LMS_MAX_NODE_LEN;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     byte* stack = NULL;
 #else
     byte stack[(LMS_MAX_HEIGHT + 1) * LMS_MAX_NODE_LEN];
-#endif /* WOLFSSL_SMALL_STACK */
+#endif /* CI_SMALL_STACK */
     byte* sp;
     word32 max_cb = (word32)1 << params->cacheBits;
     word32 i;
@@ -1593,14 +1593,14 @@ static int wc_lms_treehash_update(LmsState* state, LmsPrivState* privState,
     /* I || ... */
     XMEMCPY(buffer, id, LMS_I_LEN);
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     /* Allocate stack of left side hashes. */
     stack = XMALLOC((params->height + 1) * LMS_MAX_NODE_LEN, NULL,
         DYNAMIC_TYPE_TMP_BUFFER);
     if (stack == NULL) {
         ret = MEMORY_E;
     }
-#endif /* WOLFSSL_SMALL_STACK */
+#endif /* CI_SMALL_STACK */
 
     /* Public key, root node, is top of data stack. */
     XMEMCPY(stack, stackCache->stack, params->height * LMS_MAX_NODE_LEN);
@@ -1705,12 +1705,12 @@ static int wc_lms_treehash_update(LmsState* state, LmsPrivState* privState,
         stackCache->offset = (word32)((size_t)sp - (size_t)stack);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     XFREE(stack, NULL, DYNAMIC_TYPE_TMP_BUFFER);
-#endif /* WOLFSSL_SMALL_STACK */
+#endif /* CI_SMALL_STACK */
     return ret;
 }
-#endif /* WOLFSSL_WC_LMS_SMALL */
+#endif /* CI_WC_LMS_SMALL */
 
 /* Sign message using LMS.
  *
@@ -1769,7 +1769,7 @@ static int wc_lms_sign(LmsState* state, const byte* priv, const byte* msg,
     return ret;
 }
 
-#if !defined(WOLFSSL_WC_LMS_SMALL) && !defined(WOLFSSL_LMS_NO_SIG_CACHE)
+#if !defined(CI_WC_LMS_SMALL) && !defined(CI_LMS_NO_SIG_CACHE)
 /* Copy in the cached signature data.
  *
  * @param [in]  params    LMS parameters.
@@ -1792,8 +1792,8 @@ static void wc_lms_sig_copy(const LmsParams* params, const byte* y,
     /* S = u32str(q) || ots_signature || u32str(type) || ... */
     c32toa(params->lmsType, sig);
 }
-#endif /* !WOLFSSL_WC_LMS_SMALL && !WOLFSSL_LMS_NO_SIG_CACHE */
-#endif /* !WOLFSSL_LMS_VERIFY_ONLY */
+#endif /* !CI_WC_LMS_SMALL && !CI_LMS_NO_SIG_CACHE */
+#endif /* !CI_LMS_VERIFY_ONLY */
 
 /* Compute the root node of the LMS tree.
  *
@@ -1976,7 +1976,7 @@ static int wc_lms_verify(LmsState* state, const byte* pub, const byte* msg,
  * HSS APIs
  **************************************/
 
-#ifndef WOLFSSL_LMS_VERIFY_ONLY
+#ifndef CI_LMS_VERIFY_ONLY
 /* Derive the seed and i for child.
  *
  * @param [in, out] state   LMS state.
@@ -2118,8 +2118,8 @@ static int wc_hss_expand_private_key(LmsState* state, byte* priv,
     return ret;
 }
 
-#ifndef WOLFSSL_WC_LMS_SMALL
-#ifndef WOLFSSL_LMS_NO_SIGN_SMOOTHING
+#ifndef CI_WC_LMS_SMALL
+#ifndef CI_LMS_NO_SIGN_SMOOTHING
 /* Initialize the next subtree.
  *
  * @param [in] state      LMS state.
@@ -2341,12 +2341,12 @@ static int wc_hss_update_auth_path(LmsState* state, HssPrivKey* priv_key,
     int ret = 0;
     byte* priv = priv_key->priv + LMS_PRIV_LEN * (levels - 1);
     int i;
-#ifndef WOLFSSL_LMS_NO_SIGN_SMOOTHING
+#ifndef CI_LMS_NO_SIGN_SMOOTHING
     w64wrapper q64;
 #endif
 
     (void)priv_raw;
-#ifndef WOLFSSL_LMS_NO_SIGN_SMOOTHING
+#ifndef CI_LMS_NO_SIGN_SMOOTHING
     ato64(priv_raw, &q64);
 #endif
 
@@ -2359,7 +2359,7 @@ static int wc_hss_update_auth_path(LmsState* state, HssPrivKey* priv_key,
 
         /* Get q for tree at level. */
         ato32(priv_q, &q);
-    #ifndef WOLFSSL_LMS_NO_SIGN_SMOOTHING
+    #ifndef CI_LMS_NO_SIGN_SMOOTHING
 
         if ((levels > 1) && (i == levels - 1) && (q == 0)) {
             /* New sub-tree. */
@@ -2404,7 +2404,7 @@ static int wc_hss_update_auth_path(LmsState* state, HssPrivKey* priv_key,
              * authentication path. */
             ret = wc_lms_treehash_update(state, privState, priv_i, priv_seed,
                 q - 1, maxq, q, 1);
-        #ifndef WOLFSSL_LMS_NO_SIGN_SMOOTHING
+        #ifndef CI_LMS_NO_SIGN_SMOOTHING
             if ((ret == 0) && (i > 0)) {
                 w64wrapper tmp64 = w64ShiftRight(q64,
                     (levels - i) * params->height);
@@ -2431,7 +2431,7 @@ static int wc_hss_update_auth_path(LmsState* state, HssPrivKey* priv_key,
     return ret;
 }
 
-#if !defined(WOLFSSL_LMS_NO_SIG_CACHE) && (LMS_MAX_LEVELS > 1)
+#if !defined(CI_LMS_NO_SIG_CACHE) && (LMS_MAX_LEVELS > 1)
 /* Pre-sign for current q so that it isn't needed in signing.
  *
  * @param [in, out] state     LMS state.
@@ -2470,8 +2470,8 @@ static int wc_hss_presign(LmsState* state, HssPrivKey* priv_key)
 
     return ret;
 }
-#endif /* !WOLFSSL_LMS_NO_SIG_CACHE && LMS_MAX_LEVELS > 1 */
-#endif /* !WOLFSSL_WC_LMS_SMALL */
+#endif /* !CI_LMS_NO_SIG_CACHE && LMS_MAX_LEVELS > 1 */
+#endif /* !CI_WC_LMS_SMALL */
 
 /* Load the private key data into HSS private key structure.
  *
@@ -2482,7 +2482,7 @@ static int wc_hss_presign(LmsState* state, HssPrivKey* priv_key)
 static void wc_hss_priv_data_load(const LmsParams* params, HssPrivKey* key,
     byte* priv_data)
 {
-#ifndef WOLFSSL_WC_LMS_SMALL
+#ifndef CI_WC_LMS_SMALL
     int l;
 #endif
 
@@ -2490,7 +2490,7 @@ static void wc_hss_priv_data_load(const LmsParams* params, HssPrivKey* key,
     key->priv = priv_data;
     priv_data += LMS_PRIV_KEY_LEN(params->levels);
 
-#ifndef WOLFSSL_WC_LMS_SMALL
+#ifndef CI_WC_LMS_SMALL
     for (l = 0; l < params->levels; l++) {
         /* Caches for subtree. */
         wc_lms_priv_state_load(params, &key->state[l], priv_data);
@@ -2498,7 +2498,7 @@ static void wc_hss_priv_data_load(const LmsParams* params, HssPrivKey* key,
             params->cacheBits);
     }
 
-#ifndef WOLFSSL_LMS_NO_SIGN_SMOOTHING
+#ifndef CI_LMS_NO_SIGN_SMOOTHING
     /* Next subtree's expanded private keys. */
     key->next_priv = priv_data;
     priv_data += LMS_PRIV_KEY_LEN(params->levels);
@@ -2508,16 +2508,16 @@ static void wc_hss_priv_data_load(const LmsParams* params, HssPrivKey* key,
         priv_data += LMS_PRIV_STATE_LEN(params->height, params->rootLevels,
             params->cacheBits);
     }
-#endif /* WOLFSSL_LMS_NO_SIGN_SMOOTHING */
+#endif /* CI_LMS_NO_SIGN_SMOOTHING */
 
-#ifndef WOLFSSL_LMS_NO_SIG_CACHE
+#ifndef CI_LMS_NO_SIG_CACHE
     /* Signature cache. */
     key->y = priv_data;
-#endif /* WOLFSSL_LMS_NO_SIG_CACHE */
-#endif /* WOLFSSL_WC_LMS_SMALL */
+#endif /* CI_LMS_NO_SIG_CACHE */
+#endif /* CI_WC_LMS_SMALL */
 }
 
-#ifndef WOLFSSL_WC_LMS_SMALL
+#ifndef CI_WC_LMS_SMALL
 /* Store the private key data from HSS private key structure.
  *
  * @param [in]      params     LMS parameters.
@@ -2540,7 +2540,7 @@ static void wc_hss_priv_data_store(const LmsParams* params, HssPrivKey* key,
         priv_data += LMS_PRIV_STATE_LEN(params->height, params->rootLevels,
             params->cacheBits);
     }
-#ifndef WOLFSSL_LMS_NO_SIGN_SMOOTHING
+#ifndef CI_LMS_NO_SIGN_SMOOTHING
     /* Next subtree's expanded private keys. */
     priv_data += LMS_PRIV_KEY_LEN(params->levels);
     for (l = 0; l < params->levels - 1; l++) {
@@ -2549,13 +2549,13 @@ static void wc_hss_priv_data_store(const LmsParams* params, HssPrivKey* key,
         priv_data += LMS_PRIV_STATE_LEN(params->height, params->rootLevels,
             params->cacheBits);
     }
-#endif /* WOLFSSL_LMS_NO_SIGN_SMOOTHING */
+#endif /* CI_LMS_NO_SIGN_SMOOTHING */
 
-#ifndef WOLFSSL_LMS_NO_SIG_CACHE
+#ifndef CI_LMS_NO_SIG_CACHE
     /* Signature cache. */
-#endif /* WOLFSSL_LMS_NO_SIG_CACHE */
+#endif /* CI_LMS_NO_SIG_CACHE */
 }
-#endif /* WOLFSSL_WC_LMS_SMALL */
+#endif /* CI_WC_LMS_SMALL */
 
 /* Expand private key for each level and calculating auth path..
  *
@@ -2574,31 +2574,31 @@ int wc_hss_reload_key(LmsState* state, const byte* priv_raw,
     (void)pub_root;
 
     wc_hss_priv_data_load(state->params, priv_key, priv_data);
-#ifndef WOLFSSL_WC_LMS_SMALL
+#ifndef CI_WC_LMS_SMALL
     priv_key->inited = 0;
 #endif
 
     /* Expand the raw private key into the private key data. */
     ret = wc_hss_expand_private_key(state, priv_key->priv, priv_raw, 0);
-#ifndef WOLFSSL_WC_LMS_SMALL
+#ifndef CI_WC_LMS_SMALL
     if ((ret == 0) && (!priv_key->inited)) {
         /* Initialize the authentication paths and caches for all trees. */
         ret = wc_hss_init_auth_path(state, priv_key, pub_root);
-    #ifndef WOLFSSL_LMS_NO_SIGN_SMOOTHING
+    #ifndef CI_LMS_NO_SIGN_SMOOTHING
         if (ret == 0) {
             ret = wc_hss_next_subtrees_init(state, priv_key);
         }
     #endif
-    #if !defined(WOLFSSL_LMS_NO_SIG_CACHE) && (LMS_MAX_LEVELS > 1)
+    #if !defined(CI_LMS_NO_SIG_CACHE) && (LMS_MAX_LEVELS > 1)
         if (ret == 0) {
             /* Calculate signatures for trees not at bottom. */
             ret = wc_hss_presign(state, priv_key);
         }
-    #endif /* !WOLFSSL_LMS_NO_SIG_CACHE */
+    #endif /* !CI_LMS_NO_SIG_CACHE */
         /* Set initialized flag. */
         priv_key->inited = (ret == 0);
     }
-#endif /* WOLFSSL_WC_LMS_SMALL */
+#endif /* CI_WC_LMS_SMALL */
 
     return ret;
 }
@@ -2646,7 +2646,7 @@ int wc_hss_make_key(LmsState* state, WC_RNG* rng, byte* priv_raw,
 
         ret = wc_hss_reload_key(state, priv_raw, priv_key, priv_data, pub_root);
     }
-    #ifdef WOLFSSL_WC_LMS_SMALL
+    #ifdef CI_WC_LMS_SMALL
     if (ret == 0) {
         byte* priv_seed = priv_key->priv + LMS_Q_LEN;
         byte* priv_i = priv_seed + LMS_SEED_LEN;
@@ -2655,7 +2655,7 @@ int wc_hss_make_key(LmsState* state, WC_RNG* rng, byte* priv_raw,
          */
         ret = wc_lms_make_public_key(state, priv_i, priv_seed, pub_root);
     }
-    #endif /* !WOLFSSL_WC_LMS_SMALL */
+    #endif /* !CI_WC_LMS_SMALL */
     if (ret == 0) {
         /* Encode the public key with remaining fields from the private key. */
         wc_lmots_public_key_encode(params, priv_key->priv, pub);
@@ -2664,7 +2664,7 @@ int wc_hss_make_key(LmsState* state, WC_RNG* rng, byte* priv_raw,
     return ret;
 }
 
-#ifdef WOLFSSL_WC_LMS_SMALL
+#ifdef CI_WC_LMS_SMALL
 /* Sign message using HSS.
  *
  * Algorithm 8: Generating an HSS signature
@@ -2837,13 +2837,13 @@ static int wc_hss_sign_build_sig(LmsState* state, byte* priv_raw,
     for (i = params->levels - 1; (ret == 0) && (i >= 0); i--) {
         byte* p = priv + i * (LMS_Q_LEN + LMS_SEED_LEN + LMS_I_LEN);
         byte* root = NULL;
-    #ifndef WOLFSSL_LMS_NO_SIG_CACHE
+    #ifndef CI_LMS_NO_SIG_CACHE
         int store_p = 0;
         word32 q_32 = LMS_Q_AT_LEVEL(q, params->levels, i,
             params->height);
         word32 qm1_32 = LMS_Q_AT_LEVEL(qm1, params->levels, i,
             params->height);
-    #endif /* !WOLFSSL_LMS_NO_SIG_CACHE */
+    #endif /* !CI_LMS_NO_SIG_CACHE */
 
         /* Move to start of next signature at this level. */
         sig -= LMS_SIG_LEN(params->height, params->p);
@@ -2852,7 +2852,7 @@ static int wc_hss_sign_build_sig(LmsState* state, byte* priv_raw,
             root = sig - LMS_MAX_NODE_LEN;
         }
 
-    #ifndef WOLFSSL_LMS_NO_SIG_CACHE
+    #ifndef CI_LMS_NO_SIG_CACHE
         /* Check if we have a cached version of C and the p hashes that we
          * can reuse. */
         if ((i < params->levels - 1) && (q_32 == qm1_32)) {
@@ -2860,25 +2860,25 @@ static int wc_hss_sign_build_sig(LmsState* state, byte* priv_raw,
                 i * LMS_PRIV_Y_TREE_LEN(params->p), p, sig);
         }
         else
-    #endif /* !WOLFSSL_LMS_NO_SIG_CACHE */
+    #endif /* !CI_LMS_NO_SIG_CACHE */
         {
             /* Sign using LMS for this level. */
             ret = wc_lms_sign(state, p, msg, msgSz, sig);
-        #ifndef WOLFSSL_LMS_NO_SIG_CACHE
+        #ifndef CI_LMS_NO_SIG_CACHE
             store_p = (i < params->levels - 1);
-        #endif /* !WOLFSSL_LMS_NO_SIG_CACHE */
+        #endif /* !CI_LMS_NO_SIG_CACHE */
         }
         if (ret == 0) {
             byte* s = sig + LMS_Q_LEN + LMS_TYPE_LEN;
 
-        #ifndef WOLFSSL_LMS_NO_SIG_CACHE
+        #ifndef CI_LMS_NO_SIG_CACHE
             /* Check if we computed new C and p hashes. */
             if (store_p) {
                 /* Cache the C and p hashes. */
                 XMEMCPY(priv_key->y + i * LMS_PRIV_Y_TREE_LEN(params->p), s,
                     LMS_PRIV_Y_TREE_LEN(params->p));
             }
-        #endif /* !WOLFSSL_LMS_NO_SIG_CACHE */
+        #endif /* !CI_LMS_NO_SIG_CACHE */
             s += LMS_MAX_NODE_LEN + params->p * LMS_MAX_NODE_LEN +
                 LMS_TYPE_LEN;
 
@@ -2960,11 +2960,11 @@ int wc_hss_sign(LmsState* state, byte* priv_raw, HssPrivKey* priv_key,
     if ((ret == 0) && (!priv_key->inited)) {
         /* Initialize the authentication paths and caches for all trees. */
         ret = wc_hss_init_auth_path(state, priv_key, NULL);
-    #if !defined(WOLFSSL_LMS_NO_SIG_CACHE) && (LMS_MAX_LEVELS > 1)
+    #if !defined(CI_LMS_NO_SIG_CACHE) && (LMS_MAX_LEVELS > 1)
         if (ret == 0) {
             ret = wc_hss_presign(state, priv_key);
         }
-    #endif /* !WOLFSSL_LMS_NO_SIG_CACHE */
+    #endif /* !CI_LMS_NO_SIG_CACHE */
         /* Set initialized flag. */
         priv_key->inited = (ret == 0);
     }
@@ -3016,7 +3016,7 @@ int wc_hss_sigsleft(const LmsParams* params, const byte* priv_raw)
     /* Check q is less than total leaf node count. */
     return w64LT(q, cnt);
 }
-#endif /* !WOLFSSL_LMS_VERIFY_ONLY */
+#endif /* !CI_LMS_VERIFY_ONLY */
 
 /* Verify message using HSS.
  *
@@ -3088,5 +3088,5 @@ int wc_hss_verify(LmsState* state, const byte* pub, const byte* msg,
     return ret;
 }
 
-#endif /* WOLFSSL_HAVE_LMS && WOLFSSL_WC_LMS */
+#endif /* CI_HAVE_LMS && CI_WC_LMS */
 

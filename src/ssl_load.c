@@ -1,15 +1,15 @@
 /* ssl_load.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,15 +24,15 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 /*
- * WOLFSSL_SYS_CA_CERTS
+ * CI_SYS_CA_CERTS
  *     Enables ability to load system CA certs from the OS via
- *     wolfSSL_CTX_load_system_CA_certs.
+ *     cI_CTX_load_system_CA_certs.
  */
 
-#ifdef WOLFSSL_SYS_CA_CERTS
+#ifdef CI_SYS_CA_CERTS
 
 #ifdef _WIN32
     #include <windows.h>
@@ -49,10 +49,10 @@
 #include <Security/SecTrustSettings.h>
 #endif
 
-#endif /* WOLFSSL_SYS_CA_CERTS */
+#endif /* CI_SYS_CA_CERTS */
 
-#if !defined(WOLFSSL_SSL_LOAD_INCLUDED)
-    #ifndef WOLFSSL_IGNORE_FILE_WARN
+#if !defined(CI_SSL_LOAD_INCLUDED)
+    #ifndef CI_IGNORE_FILE_WARN
         #warning ssl_load.c does not need to be compiled separately from ssl.c
     #endif
 #else
@@ -70,10 +70,10 @@
 #endif
 #ifdef NO_RSA
     /* Boolean for RSA available. */
-    #define WOLFSSL_HAVE_RSA    0
+    #define CI_HAVE_RSA    0
 #else
     /* Boolean for RSA available. */
-    #define WOLFSSL_HAVE_RSA    1
+    #define CI_HAVE_RSA    1
 #endif
 #ifndef NO_CERTS
     /* Private key size from ssl. */
@@ -91,14 +91,14 @@
 #endif
 
 #ifdef HAVE_PK_CALLBACKS
-    #define WOLFSSL_IS_PRIV_PK_SET(ctx, ssl)                            \
-        wolfSSL_CTX_IsPrivatePkSet(((ssl) == NULL) ? (ctx) : (ssl)->ctx)
+    #define CI_IS_PRIV_PK_SET(ctx, ssl)                            \
+        cI_CTX_IsPrivatePkSet(((ssl) == NULL) ? (ctx) : (ssl)->ctx)
 #else
-    #define WOLFSSL_IS_PRIV_PK_SET(ctx, ssl)    0
+    #define CI_IS_PRIV_PK_SET(ctx, ssl)    0
 #endif
 
 /* Get the heap from the context or the ssl depending on which is available. */
-#define WOLFSSL_HEAP(ctx, ssl)                                              \
+#define CI_HEAP(ctx, ssl)                                              \
     (((ctx) != NULL) ? (ctx)->heap : (((ssl) != NULL) ? (ssl)->heap : NULL))
 
 
@@ -109,7 +109,7 @@
  * @param [in]      buff    Buffer containing data.
  * @param [in]      len     Length of data in buffer.
  * @param [in]      format  Format of data:
- *                            WOLFSSL_FILETYPE_PEM or WOLFSSL_FILETYPE_ASN1.
+ *                            CI_FILETYPE_PEM or CI_FILETYPE_ASN1.
  * @param [in]      type    Type of data:
  *                            CERT_TYPE, CA_TYPE, TRUSTED_PEER_TYPE,
  *                            PRIVATEKEY_TYPE or ALT_PRIVATEKEY_TYPE.
@@ -130,8 +130,8 @@ static int DataToDerBuffer(const unsigned char* buff, word32 len, int format,
     info->consumed = 0;
 
     /* Data in buffer has PEM format - extract DER data. */
-    if (format == WOLFSSL_FILETYPE_PEM) {
-    #ifdef WOLFSSL_PEM_TO_DER
+    if (format == CI_FILETYPE_PEM) {
+    #ifdef CI_PEM_TO_DER
         ret = PemToDer(buff, len, type, der, heap, info, algId);
         if (ret != 0) {
             FreeDer(der);
@@ -143,7 +143,7 @@ static int DataToDerBuffer(const unsigned char* buff, word32 len, int format,
     /* Data in buffer is ASN.1 format - get first SEQ or OCT into der. */
     else {
         /* Get length of SEQ including header. */
-        if ((info->consumed = wolfssl_der_length(buff, (int)len)) > 0) {
+        if ((info->consumed = ci_der_length(buff, (int)len)) > 0) {
             ret = 0;
         }
         else {
@@ -178,7 +178,7 @@ static int DataToDerBuffer(const unsigned char* buff, word32 len, int format,
  * @return  0 on success.
  * @return  BUFFER_E if chain buffer not big enough to hold certificate.
  */
-static int ProcessUserCert(WOLFSSL_CERT_MANAGER* cm, DerBuffer** pDer,
+static int ProcessUserCert(CI_CERT_MANAGER* cm, DerBuffer** pDer,
     int type, int verify, byte* chainBuffer, word32* pIdx, word32 bufferSz)
 {
     int ret = 0;
@@ -187,7 +187,7 @@ static int ProcessUserCert(WOLFSSL_CERT_MANAGER* cm, DerBuffer** pDer,
 
     /* Check there is space for certificate in chainBuffer. */
     if ((ret == 0) && ((idx + der->length + CERT_HEADER_SZ) > bufferSz)) {
-        WOLFSSL_MSG("   Cert Chain bigger than buffer. "
+        CI_MSG("   Cert Chain bigger than buffer. "
                     "Consider increasing MAX_CHAIN_DEPTH");
         ret = BUFFER_E;
     }
@@ -201,7 +201,7 @@ static int ProcessUserCert(WOLFSSL_CERT_MANAGER* cm, DerBuffer** pDer,
 
         if (type == CA_TYPE) {
             /* Add CA to certificate manager */
-            ret = AddCA(cm, pDer, WOLFSSL_USER_CA, verify);
+            ret = AddCA(cm, pDer, CI_USER_CA, verify);
             if (ret == 1) {
                 ret = 0;
             }
@@ -213,7 +213,7 @@ static int ProcessUserCert(WOLFSSL_CERT_MANAGER* cm, DerBuffer** pDer,
     return ret;
 }
 
-/* Store the certificate chain buffer aganst WOLFSSL_CTX or WOLFSSL object.
+/* Store the certificate chain buffer aganst CI_CTX or CI object.
  *
  * @param [in, out] ctx          SSL context object.
  * @param [in, out] ssl          SSL object.
@@ -226,7 +226,7 @@ static int ProcessUserCert(WOLFSSL_CERT_MANAGER* cm, DerBuffer** pDer,
  * @return  0 on success.
  * @return  MEMORY_E when dynamic memory allocation fails.
  */
-static int ProcessUserChainRetain(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
+static int ProcessUserChainRetain(CI_CTX* ctx, CI* ssl,
     const byte* chainBuffer, word32 len, int cnt, int type, void* heap)
 {
     int ret = 0;
@@ -243,7 +243,7 @@ static int ProcessUserChainRetain(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
         ret = AllocCopyDer(&ssl->buffers.certChain, chainBuffer, len, type,
             heap);
         ssl->buffers.weOwnCertChain = (ret == 0);
-    #ifdef WOLFSSL_TLS13
+    #ifdef CI_TLS13
         /* Update count of certificates in chain. */
         ssl->buffers.certChainCnt = cnt;
     #endif
@@ -254,7 +254,7 @@ static int ProcessUserChainRetain(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
         FreeDer(&ctx->certChain);
         /* Allocate and copy the buffer into SSL context object. */
         ret = AllocCopyDer(&ctx->certChain, chainBuffer, len, type, heap);
-    #ifdef WOLFSSL_TLS13
+    #ifdef CI_TLS13
         /* Update count of certificates in chain. */
         ctx->certChainCnt = cnt;
     #endif
@@ -272,7 +272,7 @@ static int ProcessUserChainRetain(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
  * @param [in]      buff    Buffer holding certificates.
  * @param [in]      sz      Length of data in buffer.
  * @param [in]      format  Format of the certificate:
- *                            WOLFSSL_FILETYPE_PEM or WOLFSSL_FILETYPE_ASN1
+ *                            CI_FILETYPE_PEM or CI_FILETYPE_ASN1
  * @param [in]      type    Type of certificate:
  *                            CA_TYPE, CERT_TYPE or CHAIN_CERT_TYPE
  * @param [out]     used    Number of bytes from buff used.
@@ -282,21 +282,21 @@ static int ProcessUserChainRetain(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
  * @return  BAD_FUNC_ARG when type is CA_TYPE and ctx is NULL.
  * @return  MEMORY_E when dynamic memory allocation fails.
  */
-static int ProcessUserChain(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
+static int ProcessUserChain(CI_CTX* ctx, CI* ssl,
     const unsigned char* buff, long sz, int format, int type, long* used,
     EncryptedInfo* info, int verify)
 {
     int ret = 0;
-    void* heap = WOLFSSL_HEAP(ctx, ssl);
+    void* heap = CI_HEAP(ctx, ssl);
 
-    WOLFSSL_ENTER("ProcessUserChain");
+    CI_ENTER("ProcessUserChain");
 
     /* Check we haven't consumed all the data. */
     if (info->consumed >= sz) {
-        WOLFSSL_MSG("Already consumed data");
+        CI_MSG("Already consumed data");
     }
     else {
-    #ifndef WOLFSSL_SMALL_STACK
+    #ifndef CI_SMALL_STACK
         byte stackBuffer[FILE_BUFFER_SIZE];
     #endif
         StaticBuffer chain;
@@ -308,7 +308,7 @@ static int ProcessUserChain(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
         long   maxSz = (sz - consumed) + (CERT_HEADER_SZ * MAX_CHAIN_DEPTH);
 
         /* Setup buffer to hold chain. */
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         static_buffer_init(&chain);
     #else
         static_buffer_init(&chain, stackBuffer, FILE_BUFFER_SIZE);
@@ -317,7 +317,7 @@ static int ProcessUserChain(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
         ret = static_buffer_set_size(&chain, (word32)maxSz, heap,
             DYNAMIC_TYPE_FILE);
 
-        WOLFSSL_MSG("Processing Cert Chain");
+        CI_MSG("Processing Cert Chain");
         /* Keep parsing certificates will data available. */
         while ((ret == 0) && (consumed < sz)) {
             DerBuffer* part = NULL;
@@ -332,7 +332,7 @@ static int ProcessUserChain(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
             }
             /* PEM may have trailing data that can be ignored. */
             if ((ret == WC_NO_ERR_TRACE(ASN_NO_PEM_HEADER)) && gotOne) {
-                WOLFSSL_MSG("We got one good cert, so stuff at end ok");
+                CI_MSG("We got one good cert, so stuff at end ok");
                 ret = 0;
                 break;
             }
@@ -342,7 +342,7 @@ static int ProcessUserChain(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
             if (ret == 0) {
                 /* Update consumed length. */
                 consumed += info->consumed;
-                WOLFSSL_MSG("   Consumed another Cert in Chain");
+                CI_MSG("   Consumed another Cert in Chain");
                 /* Update whether we got a user certificate. */
                 gotOne |= (type != CA_TYPE);
                 /* Update count of certificates added to chain. */
@@ -365,7 +365,7 @@ static int ProcessUserChain(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
         static_buffer_free(&chain, heap, DYNAMIC_TYPE_FILE);
     }
 
-    WOLFSSL_LEAVE("ProcessUserChain", ret);
+    CI_LEAVE("ProcessUserChain", ret);
     return ret;
 }
 
@@ -387,7 +387,7 @@ static int ProcessUserChain(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
  * @return  0 on success or not an RSA key and format unknown.
  * @return  RSA_KEY_SIZE_E when key size doesn't meet minimum required.
  */
-static int ProcessBufferTryDecodeRsa(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
+static int ProcessBufferTryDecodeRsa(CI_CTX* ctx, CI* ssl,
     DerBuffer* der, int* keyFormat, int devId, byte* keyType, int* keySize)
 {
     int ret;
@@ -402,7 +402,7 @@ static int ProcessBufferTryDecodeRsa(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
 #ifdef WOLF_PRIVATE_KEY_ID
     /* If that didn't work then maybe a public key if device ID or callback. */
     if ((ret != 0) && ((devId != INVALID_DEVID) ||
-            WOLFSSL_IS_PRIV_PK_SET(ctx, ssl))) {
+            CI_IS_PRIV_PK_SET(ctx, ssl))) {
         word32 nSz;
 
         /* Decode as an RSA public key. */
@@ -425,17 +425,17 @@ static int ProcessBufferTryDecodeRsa(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
 
         /* Check that the size of the RSA key is enough. */
         if (keySz < minRsaSz) {
-            WOLFSSL_MSG("Private Key size too small");
+            CI_MSG("Private Key size too small");
             ret = RSA_KEY_SIZE_E;
         }
          /* No static ECC key possible. */
-        if ((ssl != NULL) && (ssl->options.side == WOLFSSL_SERVER_END)) {
+        if ((ssl != NULL) && (ssl->options.side == CI_SERVER_END)) {
              ssl->options.haveStaticECC = 0;
         }
     }
     /* Not an RSA key but check whether we know what it is. */
     else if (*keyFormat == 0) {
-        WOLFSSL_MSG("Not an RSA key");
+        CI_MSG("Not an RSA key");
         /* Format unknown so keep trying. */
         ret = 0;
     }
@@ -459,20 +459,20 @@ static int ProcessBufferTryDecodeRsa(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
  * @return  0 on success or not an RSA key and format unknown.
  * @return  RSA_KEY_SIZE_E when key size doesn't meet minimum required.
  */
-static int ProcessBufferTryDecodeRsa(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
+static int ProcessBufferTryDecodeRsa(CI_CTX* ctx, CI* ssl,
     DerBuffer* der, int* keyFormat, void* heap, int devId, byte* keyType,
     int* keySize)
 {
     int ret;
     word32 idx;
     /* make sure RSA key can be used */
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     RsaKey* key;
 #else
     RsaKey  key[1];
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     /* Allocate an RSA key to parse into so we can get size. */
     key = (RsaKey*)XMALLOC(sizeof(RsaKey), heap, DYNAMIC_TYPE_RSA);
     if (key == NULL)
@@ -489,7 +489,7 @@ static int ProcessBufferTryDecodeRsa(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
         /* If that didn't work then maybe a public key if device ID or callback.
          */
         if ((ret != 0) && ((devId != INVALID_DEVID) ||
-                WOLFSSL_IS_PRIV_PK_SET(ctx, ssl))) {
+                CI_IS_PRIV_PK_SET(ctx, ssl))) {
             /* If that didn't work then maybe a public key if device ID or
              * callback. */
             idx = 0;
@@ -508,17 +508,17 @@ static int ProcessBufferTryDecodeRsa(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
 
             /* Check that the size of the RSA key is enough. */
             if (keySz < minRsaSz) {
-                WOLFSSL_MSG("Private Key size too small");
+                CI_MSG("Private Key size too small");
                 ret = RSA_KEY_SIZE_E;
             }
             /* No static ECC key possible. */
-            if ((ssl != NULL) && (ssl->options.side == WOLFSSL_SERVER_END)) {
+            if ((ssl != NULL) && (ssl->options.side == CI_SERVER_END)) {
                  ssl->options.haveStaticECC = 0;
             }
         }
         /* Not an RSA key but check whether we know what it is. */
         else if (*keyFormat == 0) {
-            WOLFSSL_MSG("Not an RSA key");
+            CI_MSG("Not an RSA key");
             /* Format unknown so keep trying. */
             ret = 0;
         }
@@ -527,7 +527,7 @@ static int ProcessBufferTryDecodeRsa(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
         wc_FreeRsaKey(key);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     /* Dispose of allocated key. */
     XFREE(key, heap, DYNAMIC_TYPE_RSA);
 #endif
@@ -553,20 +553,20 @@ static int ProcessBufferTryDecodeRsa(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
  * @return  0 on success or not an ECC key and format unknown.
  * @return  ECC_KEY_SIZE_E when ECC key size doesn't meet minimum required.
  */
-static int ProcessBufferTryDecodeEcc(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
+static int ProcessBufferTryDecodeEcc(CI_CTX* ctx, CI* ssl,
     DerBuffer* der, int* keyFormat, void* heap, int devId, byte* keyType,
     int* keySize)
 {
     int ret = 0;
     word32 idx;
     /* make sure ECC key can be used */
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     ecc_key* key;
 #else
     ecc_key  key[1];
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     /* Allocate an ECC key to parse into. */
     key = (ecc_key*)XMALLOC(sizeof(ecc_key), heap, DYNAMIC_TYPE_ECC);
     if (key == NULL)
@@ -582,15 +582,15 @@ static int ProcessBufferTryDecodeEcc(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
         /* If that didn't work then maybe a public key if device ID or callback.
          */
         if ((ret != 0) && ((devId != INVALID_DEVID) ||
-                WOLFSSL_IS_PRIV_PK_SET(ctx, ssl))) {
+                CI_IS_PRIV_PK_SET(ctx, ssl))) {
             /* Decode as an ECC public key. */
             idx = 0;
             ret = wc_EccPublicKeyDecode(der->buffer, &idx, key, der->length);
         }
     #endif
-    #ifdef WOLFSSL_SM2
+    #ifdef CI_SM2
         if (*keyFormat == SM2k) {
-            ret = wc_ecc_set_curve(key, WOLFSSL_SM2_KEY_BITS / 8,
+            ret = wc_ecc_set_curve(key, CI_SM2_KEY_BITS / 8,
                 ECC_SM2P256V1);
         }
     #endif
@@ -601,7 +601,7 @@ static int ProcessBufferTryDecodeEcc(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
 
             /* Format is known. */
             *keyFormat = ECDSAk;
-        #ifdef WOLFSSL_SM2
+        #ifdef CI_SM2
             if (key->dp->id == ECC_SM2P256V1) {
                 *keyType = sm2_sa_algo;
             }
@@ -614,7 +614,7 @@ static int ProcessBufferTryDecodeEcc(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
 
             /* Check that the size of the ECC key is enough. */
             if (keySz < minKeySz) {
-                WOLFSSL_MSG("ECC private key too small");
+                CI_MSG("ECC private key too small");
                 ret = ECC_KEY_SIZE_E;
             }
             /* Static ECC key possible. */
@@ -627,7 +627,7 @@ static int ProcessBufferTryDecodeEcc(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
         }
         /* Not an ECC key but check whether we know what it is. */
         else if (*keyFormat == 0) {
-            WOLFSSL_MSG("Not an ECC key");
+            CI_MSG("Not an ECC key");
             /* Format unknown so keep trying. */
             ret = 0;
         }
@@ -636,7 +636,7 @@ static int ProcessBufferTryDecodeEcc(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
         wc_ecc_free(key);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     /* Dispose of allocated key. */
     XFREE(key, heap, DYNAMIC_TYPE_ECC);
 #endif
@@ -660,20 +660,20 @@ static int ProcessBufferTryDecodeEcc(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
  * @return  0 on success or not an Ed25519 key and format unknown.
  * @return  ECC_KEY_SIZE_E when key size doesn't meet minimum required.
  */
-static int ProcessBufferTryDecodeEd25519(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
+static int ProcessBufferTryDecodeEd25519(CI_CTX* ctx, CI* ssl,
     DerBuffer* der, int* keyFormat, void* heap, int devId, byte* keyType,
     int* keySize)
 {
     int ret;
     word32 idx;
     /* make sure Ed25519 key can be used */
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     ed25519_key* key;
 #else
     ed25519_key  key[1];
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     /* Allocate an Ed25519 key to parse into. */
     key = (ed25519_key*)XMALLOC(sizeof(ed25519_key), heap,
         DYNAMIC_TYPE_ED25519);
@@ -691,7 +691,7 @@ static int ProcessBufferTryDecodeEd25519(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
         /* If that didn't work then maybe a public key if device ID or callback.
          */
         if ((ret != 0) && ((devId != INVALID_DEVID) ||
-                WOLFSSL_IS_PRIV_PK_SET(ctx, ssl))) {
+                CI_IS_PRIV_PK_SET(ctx, ssl))) {
             /* Decode as an Ed25519 public key. */
             idx = 0;
             ret = wc_Ed25519PublicKeyDecode(der->buffer, &idx, key,
@@ -709,11 +709,11 @@ static int ProcessBufferTryDecodeEd25519(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
 
             /* Check that the size of the ECC key is enough. */
             if (ED25519_KEY_SIZE < minKeySz) {
-                WOLFSSL_MSG("ED25519 private key too small");
+                CI_MSG("ED25519 private key too small");
                 ret = ECC_KEY_SIZE_E;
             }
             if (ssl != NULL) {
-#if !defined(WOLFSSL_NO_CLIENT_AUTH) && !defined(NO_ED25519_CLIENT_AUTH)
+#if !defined(CI_NO_CLIENT_AUTH) && !defined(NO_ED25519_CLIENT_AUTH)
                 /* Ed25519 requires caching enabled for tracking message
                  * hash used in EdDSA_Update for signing */
                 ssl->options.cacheMessages = 1;
@@ -722,7 +722,7 @@ static int ProcessBufferTryDecodeEd25519(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
         }
         /* Not an Ed25519 key but check whether we know what it is. */
         else if (*keyFormat == 0) {
-            WOLFSSL_MSG("Not an Ed25519 key");
+            CI_MSG("Not an Ed25519 key");
             /* Format unknown so keep trying. */
             ret = 0;
         }
@@ -731,7 +731,7 @@ static int ProcessBufferTryDecodeEd25519(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
         wc_ed25519_free(key);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     /* Dispose of allocated key. */
     XFREE(key, heap, DYNAMIC_TYPE_ED25519);
 #endif
@@ -755,20 +755,20 @@ static int ProcessBufferTryDecodeEd25519(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
  * @return  0 on success or not an Ed448 key and format unknown.
  * @return  ECC_KEY_SIZE_E when key size doesn't meet minimum required.
  */
-static int ProcessBufferTryDecodeEd448(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
+static int ProcessBufferTryDecodeEd448(CI_CTX* ctx, CI* ssl,
     DerBuffer* der, int* keyFormat, void* heap, int devId, byte* keyType,
     int* keySize)
 {
     int ret;
     word32 idx;
     /* make sure Ed448 key can be used */
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     ed448_key* key = NULL;
 #else
     ed448_key  key[1];
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     /* Allocate an Ed448 key to parse into. */
     key = (ed448_key*)XMALLOC(sizeof(ed448_key), heap, DYNAMIC_TYPE_ED448);
     if (key == NULL)
@@ -785,7 +785,7 @@ static int ProcessBufferTryDecodeEd448(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
         /* If that didn't work then maybe a public key if device ID or callback.
          */
         if ((ret != 0) && ((devId != INVALID_DEVID) ||
-                WOLFSSL_IS_PRIV_PK_SET(ctx, ssl))) {
+                CI_IS_PRIV_PK_SET(ctx, ssl))) {
             /* Decode as an Ed448 public key. */
             idx = 0;
             ret = wc_Ed448PublicKeyDecode(der->buffer, &idx, key, der->length);
@@ -802,7 +802,7 @@ static int ProcessBufferTryDecodeEd448(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
 
             /* Check that the size of the ECC key is enough. */
             if (ED448_KEY_SIZE < minKeySz) {
-                WOLFSSL_MSG("ED448 private key too small");
+                CI_MSG("ED448 private key too small");
                 ret = ECC_KEY_SIZE_E;
             }
             if (ssl != NULL) {
@@ -813,7 +813,7 @@ static int ProcessBufferTryDecodeEd448(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
         }
         /* Not an Ed448 key but check whether we know what it is. */
         else if (*keyFormat == 0) {
-            WOLFSSL_MSG("Not an Ed448 key");
+            CI_MSG("Not an Ed448 key");
             /* Format unknown so keep trying. */
             ret = 0;
         }
@@ -822,7 +822,7 @@ static int ProcessBufferTryDecodeEd448(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
         wc_ed448_free(key);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     /* Dispose of allocated key. */
     XFREE(key, heap, DYNAMIC_TYPE_ED448);
 #endif
@@ -846,7 +846,7 @@ static int ProcessBufferTryDecodeEd448(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
  * @return  0 on success or not an Falcon key and format unknown.
  * @return  FALCON_KEY_SIZE_E when key size doesn't meet minimum required.
  */
-static int ProcessBufferTryDecodeFalcon(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
+static int ProcessBufferTryDecodeFalcon(CI_CTX* ctx, CI* ssl,
     DerBuffer* der, int* keyFormat, void* heap, byte* keyType, int* keySize)
 {
     int ret;
@@ -899,13 +899,13 @@ static int ProcessBufferTryDecodeFalcon(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
 
             /* Check that the size of the Falcon key is enough. */
             if (*keySize < minKeySz) {
-                WOLFSSL_MSG("Falcon private key too small");
+                CI_MSG("Falcon private key too small");
                 ret = FALCON_KEY_SIZE_E;
             }
         }
         /* Not a Falcon key but check whether we know what it is. */
         else if (*keyFormat == 0) {
-            WOLFSSL_MSG("Not a Falcon key");
+            CI_MSG("Not a Falcon key");
             /* Format unknown so keep trying. */
             ret = 0;
         }
@@ -914,7 +914,7 @@ static int ProcessBufferTryDecodeFalcon(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
         wc_falcon_free(key);
     }
     else if ((ret == ALGO_ID_E) && (*keyFormat == 0)) {
-        WOLFSSL_MSG("Not a Falcon key");
+        CI_MSG("Not a Falcon key");
         /* Format unknown so keep trying. */
         ret = 0;
     }
@@ -925,8 +925,8 @@ static int ProcessBufferTryDecodeFalcon(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
 }
 #endif
 
-#if defined(HAVE_DILITHIUM) && !defined(WOLFSSL_DILITHIUM_NO_SIGN) && \
-    !defined(WOLFSSL_DILITHIUM_NO_ASN1)
+#if defined(HAVE_DILITHIUM) && !defined(CI_DILITHIUM_NO_SIGN) && \
+    !defined(CI_DILITHIUM_NO_ASN1)
 /* See if DER data is an Dilithium private key.
  *
  * Checks size meets minimum Falcon key size.
@@ -942,7 +942,7 @@ static int ProcessBufferTryDecodeFalcon(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
  * @return  0 on success or not a Dilithium key and format unknown.
  * @return  DILITHIUM_KEY_SIZE_E when key size doesn't meet minimum required.
  */
-static int ProcessBufferTryDecodeDilithium(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
+static int ProcessBufferTryDecodeDilithium(CI_CTX* ctx, CI* ssl,
     DerBuffer* der, int* keyFormat, void* heap, byte* keyType, int* keySize)
 {
     int ret;
@@ -1007,13 +1007,13 @@ static int ProcessBufferTryDecodeDilithium(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
 
             /* Check that the size of the Dilithium key is enough. */
             if (*keySize < minKeySz) {
-                WOLFSSL_MSG("Dilithium private key too small");
+                CI_MSG("Dilithium private key too small");
                 ret = DILITHIUM_KEY_SIZE_E;
             }
         }
         /* Not a Dilithium key but check whether we know what it is. */
         else if (*keyFormat == 0) {
-            WOLFSSL_MSG("Not a Dilithium key");
+            CI_MSG("Not a Dilithium key");
             /* Format unknown so keep trying. */
             ret = 0;
         }
@@ -1022,7 +1022,7 @@ static int ProcessBufferTryDecodeDilithium(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
         wc_dilithium_free(key);
     }
     else if ((ret == ALGO_ID_E) && (*keyFormat == 0)) {
-        WOLFSSL_MSG("Not a Dilithium key");
+        CI_MSG("Not a Dilithium key");
         /* Format unknown so keep trying. */
         ret = 0;
     }
@@ -1047,13 +1047,13 @@ static int ProcessBufferTryDecodeDilithium(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
  * @return  0 on success.
  * @return  BAD_FUNC_ARG when der or keyFormat is NULL.
  * @return  BAD_FUNC_ARG when ctx and ssl are NULL.
- * @return  WOLFSSL_BAD_FILE when unable to identify the key format.
+ * @return  CI_BAD_FILE when unable to identify the key format.
  */
-static int ProcessBufferTryDecode(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
+static int ProcessBufferTryDecode(CI_CTX* ctx, CI* ssl,
     DerBuffer* der, int* keyFormat, void* heap, int type)
 {
     int ret = 0;
-    int devId = wolfSSL_CTX_GetDevId(ctx, ssl);
+    int devId = cI_CTX_GetDevId(ctx, ssl);
     byte* keyType = NULL;
     int* keySz = NULL;
 
@@ -1072,7 +1072,7 @@ static int ProcessBufferTryDecode(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
 
     if (ret == 0) {
         /* Determine where to put key type and size in SSL or context object. */
-    #ifdef WOLFSSL_DUAL_ALG_CERTS
+    #ifdef CI_DUAL_ALG_CERTS
         if (type == ALT_PRIVATEKEY_TYPE) {
             if (ssl != NULL) {
                 keyType = &ssl->buffers.altKeyType;
@@ -1112,7 +1112,7 @@ static int ProcessBufferTryDecode(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
 #ifdef HAVE_ECC
     /* Try ECC if key format is ECDSA or SM2, or yet unknown. */
     if ((ret == 0) && ((*keyFormat == 0) || (*keyFormat == ECDSAk)
-    #ifdef WOLFSSL_SM2
+    #ifdef CI_SM2
         || (*keyFormat == SM2k)
     #endif
         )) {
@@ -1142,8 +1142,8 @@ static int ProcessBufferTryDecode(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
             keyType, keySz);
     }
 #endif /* HAVE_FALCON */
-#if defined(HAVE_DILITHIUM) && !defined(WOLFSSL_DILITHIUM_NO_SIGN) && \
-    !defined(WOLFSSL_DILITHIUM_NO_ASN1)
+#if defined(HAVE_DILITHIUM) && !defined(CI_DILITHIUM_NO_SIGN) && \
+    !defined(CI_DILITHIUM_NO_ASN1)
     /* Try Falcon if key format is Dilithium level 2k, 3k or 5k or yet unknown.
      */
     if ((ret == 0) && ((*keyFormat == 0) || (*keyFormat == DILITHIUM_LEVEL2k) ||
@@ -1156,15 +1156,15 @@ static int ProcessBufferTryDecode(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
 
     /* Check we know the format. */
     if ((ret == 0) && (*keyFormat == 0)) {
-        WOLFSSL_MSG("Not a supported key type");
+        CI_MSG("Not a supported key type");
         /* Not supported key format. */
-        ret = WOLFSSL_BAD_FILE;
+        ret = CI_BAD_FILE;
     }
 
     return ret;
 }
 
-#if defined(WOLFSSL_ENCRYPTED_KEYS) && !defined(NO_PWDBASED)
+#if defined(CI_ENCRYPTED_KEYS) && !defined(NO_PWDBASED)
 /* Decrypt PKCS#8 private key.
  *
  * @param [in] info   Encryption information.
@@ -1179,14 +1179,14 @@ static int ProcessBufferPrivPkcs8Dec(EncryptedInfo* info, DerBuffer* der,
     int ret = 0;
     word32 algId;
     int   passwordSz = NAME_SZ;
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
     char  password[NAME_SZ];
 #else
     char* password;
 #endif
 
     (void)heap;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     /* Allocate memory for password. */
     password = (char*)XMALLOC(passwordSz, heap, DYNAMIC_TYPE_STRING);
     if (password == NULL) {
@@ -1202,7 +1202,7 @@ static int ProcessBufferPrivPkcs8Dec(EncryptedInfo* info, DerBuffer* der,
     if (ret >= 0) {
         /* Returned value is password size. */
         passwordSz = ret;
-    #ifdef WOLFSSL_CHECK_MEM_ZERO
+    #ifdef CI_CHECK_MEM_ZERO
         wc_MemZero_Add("ProcessBuffer password", password, passwordSz);
     #endif
 
@@ -1217,22 +1217,22 @@ static int ProcessBufferPrivPkcs8Dec(EncryptedInfo* info, DerBuffer* der,
         der->length = (word32)ret;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if (password != NULL)
 #endif
     {
         /* Ensure password is zeroized. */
         ForceZero(password, (word32)passwordSz);
     }
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     /* Dispose of password memory. */
     XFREE(password, heap, DYNAMIC_TYPE_STRING);
-#elif defined(WOLFSSL_CHECK_MEM_ZERO)
+#elif defined(CI_CHECK_MEM_ZERO)
     wc_MemZero_Check(password, NAME_SZ);
 #endif
     return ret;
 }
-#endif /* WOLFSSL_ENCRYPTED_KEYS && !NO_PWDBASED */
+#endif /* CI_ENCRYPTED_KEYS && !NO_PWDBASED */
 
 /* Put the DER into the SSL or SSL context object.
  *
@@ -1244,21 +1244,21 @@ static int ProcessBufferPrivPkcs8Dec(EncryptedInfo* info, DerBuffer* der,
  * @param [in]      der  DER encoding.
  * @return  0 on success.
  */
-static int ProcessBufferPrivKeyHandleDer(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
+static int ProcessBufferPrivKeyHandleDer(CI_CTX* ctx, CI* ssl,
     DerBuffer** der, int type)
 {
     int ret = 0;
 
     (void)type;
 
-#ifdef WOLFSSL_DUAL_ALG_CERTS
+#ifdef CI_DUAL_ALG_CERTS
     if (type == ALT_PRIVATEKEY_TYPE) {
         /* Put in alternate private key fields of objects. */
         if (ssl != NULL) {
             /* Dispose of previous key if not context's. */
             if (ssl->buffers.weOwnAltKey) {
                 FreeDer(&ssl->buffers.altKey);
-            #ifdef WOLFSSL_BLIND_PRIVATE_KEY
+            #ifdef CI_BLIND_PRIVATE_KEY
                 FreeDer(&ssl->buffers.altKeyMask);
             #endif
             }
@@ -1267,7 +1267,7 @@ static int ProcessBufferPrivKeyHandleDer(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
             ssl->buffers.altKeyDevId = INVALID_DEVID;
             /* Store key by reference and own it. */
             ssl->buffers.altKey = *der;
-        #ifdef WOLFSSL_CHECK_MEM_ZERO
+        #ifdef CI_CHECK_MEM_ZERO
             wc_MemZero_Add("SSL Buffers key", (*der)->buffer, (*der)->length);
         #endif
             ssl->buffers.weOwnAltKey = 1;
@@ -1280,18 +1280,18 @@ static int ProcessBufferPrivKeyHandleDer(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
             ctx->altPrivateKeyDevId = INVALID_DEVID;
             /* Store key by reference. */
             ctx->altPrivateKey = *der;
-        #ifdef WOLFSSL_CHECK_MEM_ZERO
+        #ifdef CI_CHECK_MEM_ZERO
             wc_MemZero_Add("CTX private key", (*der)->buffer, (*der)->length);
         #endif
         }
     }
     else
-#endif /* WOLFSSL_DUAL_ALG_CERTS */
+#endif /* CI_DUAL_ALG_CERTS */
     if (ssl != NULL) {
         /* Dispose of previous key if not context's. */
         if (ssl->buffers.weOwnKey) {
             FreeDer(&ssl->buffers.key);
-        #ifdef WOLFSSL_BLIND_PRIVATE_KEY
+        #ifdef CI_BLIND_PRIVATE_KEY
             FreeDer(&ssl->buffers.keyMask);
         #endif
         }
@@ -1300,7 +1300,7 @@ static int ProcessBufferPrivKeyHandleDer(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
         ssl->buffers.keyDevId = INVALID_DEVID;
         /* Store key by reference and own it. */
         ssl->buffers.key = *der;
-    #ifdef WOLFSSL_CHECK_MEM_ZERO
+    #ifdef CI_CHECK_MEM_ZERO
         wc_MemZero_Add("SSL Buffers key", (*der)->buffer, (*der)->length);
     #endif
         ssl->buffers.weOwnKey = 1;
@@ -1313,7 +1313,7 @@ static int ProcessBufferPrivKeyHandleDer(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
         ctx->privateKeyDevId = INVALID_DEVID;
         /* Store key by reference. */
         ctx->privateKey = *der;
-    #ifdef WOLFSSL_CHECK_MEM_ZERO
+    #ifdef CI_CHECK_MEM_ZERO
         wc_MemZero_Add("CTX private key", (*der)->buffer, (*der)->length);
     #endif
     }
@@ -1336,9 +1336,9 @@ static int ProcessBufferPrivKeyHandleDer(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
  *                            PRIVATEKEY_TYPE or ALT_PRIVATEKEY_TYPE.
  * @param [in]      algId   Algorithm id of key.
  * @return  0 on success.
- * @return  WOLFSSL_BAD_FILE when not able to decode.
+ * @return  CI_BAD_FILE when not able to decode.
  */
-static int ProcessBufferPrivateKey(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
+static int ProcessBufferPrivateKey(CI_CTX* ctx, CI* ssl,
     DerBuffer* der, int format, EncryptedInfo* info, void* heap, int type,
     int algId)
 {
@@ -1354,9 +1354,9 @@ static int ProcessBufferPrivateKey(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
         ret = ProcessBufferTryDecode(ctx, ssl, der, &algId, heap, type);
     }
 
-#if defined(WOLFSSL_ENCRYPTED_KEYS) && !defined(NO_PWDBASED)
+#if defined(CI_ENCRYPTED_KEYS) && !defined(NO_PWDBASED)
     /* If private key type PKCS8 header wasn't already removed (algId == 0). */
-    if (((ret != 0) || (algId == 0)) && (format != WOLFSSL_FILETYPE_PEM) &&
+    if (((ret != 0) || (algId == 0)) && (format != CI_FILETYPE_PEM) &&
             (info->passwd_cb != NULL) && (algId == 0)) {
         /* Try to decrypt DER data as a PKCS#8 private key. */
         ret = ProcessBufferPrivPkcs8Dec(info, der, heap);
@@ -1365,28 +1365,28 @@ static int ProcessBufferPrivateKey(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
             ret = ProcessBufferTryDecode(ctx, ssl, der, &algId, heap, type);
         }
     }
-#endif /* WOLFSSL_ENCRYPTED_KEYS && !NO_PWDBASED */
+#endif /* CI_ENCRYPTED_KEYS && !NO_PWDBASED */
 
-#ifdef WOLFSSL_BLIND_PRIVATE_KEY
-#ifdef WOLFSSL_DUAL_ALG_CERTS
+#ifdef CI_BLIND_PRIVATE_KEY
+#ifdef CI_DUAL_ALG_CERTS
     if (type == ALT_PRIVATEKEY_TYPE) {
         if (ssl != NULL) {
-            ret = wolfssl_priv_der_blind(ssl->rng, ssl->buffers.altKey,
+            ret = ci_priv_der_blind(ssl->rng, ssl->buffers.altKey,
                 &ssl->buffers.altKeyMask);
         }
         else {
-            ret = wolfssl_priv_der_blind(NULL, ctx->altPrivateKey,
+            ret = ci_priv_der_blind(NULL, ctx->altPrivateKey,
                 &ctx->altPrivateKeyMask);
         }
     }
     else
 #endif
     if (ssl != NULL) {
-        ret = wolfssl_priv_der_blind(ssl->rng, ssl->buffers.key,
+        ret = ci_priv_der_blind(ssl->rng, ssl->buffers.key,
             &ssl->buffers.keyMask);
     }
     else {
-        ret = wolfssl_priv_der_blind(NULL, ctx->privateKey,
+        ret = ci_priv_der_blind(NULL, ctx->privateKey,
             &ctx->privateKeyMask);
     }
 #endif
@@ -1399,9 +1399,9 @@ static int ProcessBufferPrivateKey(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
             EVPerr(0, EVP_R_BAD_DECRYPT);
         }
     #endif
-        WOLFSSL_ERROR(WOLFSSL_BAD_FILE);
+        CI_ERROR(CI_BAD_FILE);
         /* Unable to decode DER data. */
-        ret = WOLFSSL_BAD_FILE;
+        ret = CI_BAD_FILE;
     }
 
     return ret;
@@ -1413,13 +1413,13 @@ static int ProcessBufferPrivateKey(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
  * @param [in, out] ssl     SSL object.
  * @param [in]      keyOID  OID for public/private key.
  */
-static void wolfssl_set_have_from_key_oid(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
+static void ci_set_have_from_key_oid(CI_CTX* ctx, CI* ssl,
     int keyOID)
 {
     /* Set which private key algorithm available based on key OID. */
     switch (keyOID) {
         case ECDSAk:
-    #if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3)
+    #if defined(CI_SM2) && defined(CI_SM3)
         case SM2k:
     #endif
     #ifdef HAVE_ED25519
@@ -1472,7 +1472,7 @@ static void wolfssl_set_have_from_key_oid(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
             break;
     #endif /* HAVE_DILITHIUM */
         default:
-            WOLFSSL_MSG("Cert key not supported");
+            CI_MSG("Cert key not supported");
             break;
         }
 }
@@ -1485,7 +1485,7 @@ static void wolfssl_set_have_from_key_oid(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
  * @param [in, out] ssl     SSL object.
  * @param [in]      cert    Decode certificate.
  */
-static void ProcessBufferCertSetHave(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
+static void ProcessBufferCertSetHave(CI_CTX* ctx, CI* ssl,
     DecodedCert* cert)
 {
     if (ssl != NULL) {
@@ -1507,10 +1507,10 @@ static void ProcessBufferCertSetHave(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
     #ifdef HAVE_ED448
         case CTC_ED448:
     #endif
-    #if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3)
+    #if defined(CI_SM2) && defined(CI_SM3)
         case CTC_SM3wSM2:
     #endif
-            WOLFSSL_MSG("ECDSA/ED25519/ED448 cert signature");
+            CI_MSG("ECDSA/ED25519/ED448 cert signature");
             if (ssl) {
                 ssl->options.haveECDSAsig = 1;
             }
@@ -1521,7 +1521,7 @@ static void ProcessBufferCertSetHave(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
     #ifdef HAVE_FALCON
         case CTC_FALCON_LEVEL1:
         case CTC_FALCON_LEVEL5:
-            WOLFSSL_MSG("Falcon cert signature");
+            CI_MSG("Falcon cert signature");
             if (ssl) {
                 ssl->options.haveFalconSig = 1;
             }
@@ -1534,7 +1534,7 @@ static void ProcessBufferCertSetHave(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
         case CTC_DILITHIUM_LEVEL2:
         case CTC_DILITHIUM_LEVEL3:
         case CTC_DILITHIUM_LEVEL5:
-            WOLFSSL_MSG("Dilithium cert signature");
+            CI_MSG("Dilithium cert signature");
             if (ssl) {
                 ssl->options.haveDilithiumSig = 1;
             }
@@ -1544,7 +1544,7 @@ static void ProcessBufferCertSetHave(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
             break;
     #endif
         default:
-            WOLFSSL_MSG("Cert signature not supported");
+            CI_MSG("Cert signature not supported");
             break;
     }
 
@@ -1560,7 +1560,7 @@ static void ProcessBufferCertSetHave(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
     }
     #endif
 #ifndef WC_STRICT_SIG
-    wolfssl_set_have_from_key_oid(ctx, ssl, cert->keyOID);
+    ci_set_have_from_key_oid(ctx, ssl, cert->keyOID);
 #else
     /* Set whether ECC is available based on signature available. */
     if (ssl != NULL) {
@@ -1595,7 +1595,7 @@ static void ProcessBufferCertSetHave(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
  * @return  0 on success.
  * @return  Non-zero when an error occurred.
  */
-static int ProcessBufferCertPublicKey(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
+static int ProcessBufferCertPublicKey(CI_CTX* ctx, CI* ssl,
     DecodedCert* cert, int checkKeySz)
 {
     int ret = 0;
@@ -1627,7 +1627,7 @@ static int ProcessBufferCertPublicKey(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
         case ECDSAk:
             keyType = ecc_dsa_sa_algo;
             /* Determine ECC key size based on curve */
-        #ifdef WOLFSSL_CUSTOM_CURVES
+        #ifdef CI_CUSTOM_CURVES
             if ((cert->pkCurveOID == 0) && (cert->pkCurveSize != 0)) {
                 keySz = cert->pkCurveSize;
             }
@@ -1645,11 +1645,11 @@ static int ProcessBufferCertPublicKey(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
             }
             break;
     #endif /* HAVE_ECC */
-    #if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3)
+    #if defined(CI_SM2) && defined(CI_SM3)
         case SM2k:
             keyType = sm2_sa_algo;
             /* Determine ECC key size based on curve */
-            keySz = WOLFSSL_SM2_KEY_BITS / 8;
+            keySz = CI_SM2_KEY_BITS / 8;
             if (checkKeySz) {
                 ret = CHECK_KEY_SZ(ssl ? ssl->options.minEccKeySz :
                     ctx->minEccKeySz, (MAX_ECC_BITS + 7) / 8, keySz,
@@ -1735,7 +1735,7 @@ static int ProcessBufferCertPublicKey(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
     #endif /* HAVE_DILITHIUM */
 
         default:
-            WOLFSSL_MSG("No key size check done on public key in certificate");
+            CI_MSG("No key size check done on public key in certificate");
             break;
     }
 
@@ -1752,12 +1752,12 @@ static int ProcessBufferCertPublicKey(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
     return ret;
 }
 
-#ifdef WOLFSSL_DUAL_ALG_CERTS
-static int ProcessBufferCertAltPublicKey(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
+#ifdef CI_DUAL_ALG_CERTS
+static int ProcessBufferCertAltPublicKey(CI_CTX* ctx, CI* ssl,
     DecodedCert* cert, int checkKeySz)
 {
     int ret = 0;
-    void* heap = WOLFSSL_HEAP(ctx, ssl);
+    void* heap = CI_HEAP(ctx, ssl);
     byte keyType = 0;
     int keySz = 0;
 #ifndef NO_RSA
@@ -1793,14 +1793,14 @@ static int ProcessBufferCertAltPublicKey(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
     #ifdef HAVE_ECC
         case ECDSAk:
         {
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
             ecc_key* temp_key = NULL;
         #else
             ecc_key temp_key[1];
         #endif
             keyType = ecc_dsa_sa_algo;
 
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
             temp_key = (ecc_key*)XMALLOC(sizeof(ecc_key), heap,
                 DYNAMIC_TYPE_ECC);
             if (temp_key == NULL) {
@@ -1822,7 +1822,7 @@ static int ProcessBufferCertAltPublicKey(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
                     wc_ecc_free(temp_key);
                 }
             }
-        #ifdef WOLFSSL_SMALL_STACK
+        #ifdef CI_SMALL_STACK
             XFREE(temp_key, heap, DYNAMIC_TYPE_ECC);
         #endif
 
@@ -1834,11 +1834,11 @@ static int ProcessBufferCertAltPublicKey(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
             break;
         }
     #endif /* HAVE_ECC */
-    #if defined(WOLFSSL_SM2) && defined(WOLFSSL_SM3)
+    #if defined(CI_SM2) && defined(CI_SM3)
         case SM2k:
             keyType = sm2_sa_algo;
             /* Determine ECC key size based on curve */
-            keySz = WOLFSSL_SM2_KEY_BITS / 8;
+            keySz = CI_SM2_KEY_BITS / 8;
             if (checkKeySz) {
                 ret = CHECK_KEY_SZ(ssl ? ssl->options.minEccKeySz :
                     ctx->minEccKeySz, (MAX_ECC_BITS + 7) / 8, keySz,
@@ -1928,7 +1928,7 @@ static int ProcessBufferCertAltPublicKey(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
              * This is an error. Use not compiled in because likely the
              * given algorithm was not enabled. */
             ret = NOT_COMPILED_IN;
-            WOLFSSL_MSG("No alt key size check done on certificate");
+            CI_MSG("No alt key size check done on certificate");
             break;
     }
 
@@ -1943,7 +1943,7 @@ static int ProcessBufferCertAltPublicKey(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
 
     return ret;
 }
-#endif /* WOLFSSL_DUAL_ALG_CERTS */
+#endif /* CI_DUAL_ALG_CERTS */
 
 /* Parse the certificate and pull out information for TLS handshake.
  *
@@ -1952,22 +1952,22 @@ static int ProcessBufferCertAltPublicKey(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
  * @param [in]      der   DER encoded X509 certificate.
  * @return  0 on success.
  * @return  MEMORY_E when dynamic memory allocation fails.
- * @return  WOLFSSL_BAD_FILE when decoding certificate fails.
+ * @return  CI_BAD_FILE when decoding certificate fails.
  */
-static int ProcessBufferCert(WOLFSSL_CTX* ctx, WOLFSSL* ssl, DerBuffer* der)
+static int ProcessBufferCert(CI_CTX* ctx, CI* ssl, DerBuffer* der)
 {
     int ret = 0;
-    void* heap = WOLFSSL_HEAP(ctx, ssl);
+    void* heap = CI_HEAP(ctx, ssl);
 #if defined(HAVE_RPK)
     RpkState* rpkState = ssl ? &ssl->options.rpkState : &ctx->rpkState;
 #endif
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     DecodedCert* cert;
 #else
     DecodedCert  cert[1];
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     /* Allocate memory for certificate to be decoded into. */
     cert = (DecodedCert*)XMALLOC(sizeof(DecodedCert), heap, DYNAMIC_TYPE_DCERT);
     if (cert == NULL) {
@@ -1978,16 +1978,16 @@ static int ProcessBufferCert(WOLFSSL_CTX* ctx, WOLFSSL* ssl, DerBuffer* der)
 #endif
     {
         /* Get device id from SSL context or SSL object. */
-        int devId = wolfSSL_CTX_GetDevId(ctx, ssl);
+        int devId = cI_CTX_GetDevId(ctx, ssl);
 
-        WOLFSSL_MSG("Checking cert signature type");
+        CI_MSG("Checking cert signature type");
         /* Initialize certificate object. */
         InitDecodedCert_ex(cert, der->buffer, der->length, heap, devId);
 
         /* Decode up to and including public key. */
         if (DecodeToKey(cert, 0) < 0) {
-            WOLFSSL_MSG("Decode to key failed");
-            ret = WOLFSSL_BAD_FILE;
+            CI_MSG("Decode to key failed");
+            ret = CI_BAD_FILE;
         }
         if (ret == 0) {
             int checkKeySz = 1;
@@ -2012,7 +2012,7 @@ static int ProcessBufferCert(WOLFSSL_CTX* ctx, WOLFSSL* ssl, DerBuffer* der)
 
             /* Check public key size. */
             ret = ProcessBufferCertPublicKey(ctx, ssl, cert, checkKeySz);
-        #ifdef WOLFSSL_DUAL_ALG_CERTS
+        #ifdef CI_DUAL_ALG_CERTS
             if (ret == 0) {
                 ret = ProcessBufferCertAltPublicKey(ctx, ssl, cert, checkKeySz);
             }
@@ -2022,7 +2022,7 @@ static int ProcessBufferCert(WOLFSSL_CTX* ctx, WOLFSSL* ssl, DerBuffer* der)
 
     /* Dispose of dynamic memory in certificate object. */
     FreeDecodedCert(cert);
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     /* Dispose of certificate object. */
     XFREE(cert, heap, DYNAMIC_TYPE_DCERT);
 #endif
@@ -2041,9 +2041,9 @@ static int ProcessBufferCert(WOLFSSL_CTX* ctx, WOLFSSL* ssl, DerBuffer* der)
  * @param [in]      verify  What verification to do.
  * @return  0 on success.
  * @return  BAD_FUNC_ARG when type is CA_TYPE and ctx is NULL.
- * @return  WOLFSSL_BAD_CERTTYPE when data type is not supported.
+ * @return  CI_BAD_CERTTYPE when data type is not supported.
  */
-static int ProcessBufferCertHandleDer(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
+static int ProcessBufferCertHandleDer(CI_CTX* ctx, CI* ssl,
     DerBuffer* der, int type, int verify)
 {
     int ret = 0;
@@ -2051,15 +2051,15 @@ static int ProcessBufferCertHandleDer(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
     /* CA certificate to verify with. */
     if (type == CA_TYPE) {
         /* verify CA unless user set to no verify */
-        ret = AddCA(ctx->cm, &der, WOLFSSL_USER_CA, verify);
+        ret = AddCA(ctx->cm, &der, CI_USER_CA, verify);
         if (ret == 1) {
             ret = 0;
         }
     }
-#ifdef WOLFSSL_TRUST_PEER_CERT
+#ifdef CI_TRUST_PEER_CERT
     /* Trusted certificate to verify peer with. */
     else if (type == TRUSTED_PEER_TYPE) {
-        WOLFSSL_CERT_MANAGER* cm;
+        CI_CERT_MANAGER* cm;
 
         /* Get certificate manager to add certificate to. */
         if (ctx != NULL) {
@@ -2072,10 +2072,10 @@ static int ProcessBufferCertHandleDer(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
         /* Add certificate as a trusted peer. */
         ret = AddTrustedPeer(cm, &der, verify);
         if (ret != 1) {
-            WOLFSSL_MSG("Error adding trusted peer");
+            CI_MSG("Error adding trusted peer");
         }
     }
-#endif /* WOLFSSL_TRUST_PEER_CERT */
+#endif /* CI_TRUST_PEER_CERT */
     /* Leaf certificate - our certificate. */
     else if (type == CERT_TYPE) {
         if (ssl != NULL) {
@@ -2084,7 +2084,7 @@ static int ProcessBufferCertHandleDer(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
                 FreeDer(&ssl->buffers.certificate);
             #ifdef KEEP_OUR_CERT
                 /* Dispose of X509 version of certificate. */
-                wolfSSL_X509_free(ssl->ourCert);
+                cI_X509_free(ssl->ourCert);
                 ssl->ourCert = NULL;
             #endif
             }
@@ -2103,7 +2103,7 @@ static int ProcessBufferCertHandleDer(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
         #ifdef KEEP_OUR_CERT
             /* Dispose of X509 version of certificate if we own it. */
             if (ctx->ownOurCert) {
-                wolfSSL_X509_free(ctx->ourCert);
+                cI_X509_free(ctx->ourCert);
             }
             ctx->ourCert = NULL;
         #endif
@@ -2116,7 +2116,7 @@ static int ProcessBufferCertHandleDer(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
         /* Dispose of DER buffer. */
         FreeDer(&der);
         /* Not a certificate type supported. */
-        ret = WOLFSSL_BAD_CERTTYPE;
+        ret = CI_BAD_CERTTYPE;
     }
 
     return ret;
@@ -2134,9 +2134,9 @@ static int ProcessBufferCertHandleDer(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
  *                            CERT_TYPE, CA_TYPE or TRUSTED_PEER_TYPE.
  * @param [in]      verify  What verification to do.
  * @return  0 on success.
- * @return  WOLFSSL_FATAL_ERROR on failure.
+ * @return  CI_FATAL_ERROR on failure.
  */
-static int ProcessBufferCertTypes(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
+static int ProcessBufferCertTypes(CI_CTX* ctx, CI* ssl,
     const unsigned char* buff, long sz, DerBuffer* der, int format, int type,
     int verify)
 {
@@ -2151,8 +2151,8 @@ static int ProcessBufferCertTypes(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
         /* Process leaf certificate. */
         ret = ProcessBufferCert(ctx, ssl, der);
     }
-#if !defined(NO_WOLFSSL_CM_VERIFY) && (!defined(NO_WOLFSSL_CLIENT) || \
-    !defined(WOLFSSL_NO_CLIENT_AUTH))
+#if !defined(NO_CI_CM_VERIFY) && (!defined(NO_CI_CLIENT) || \
+    !defined(CI_NO_CLIENT_AUTH))
     /* Hand bad CA or user certificate to callback. */
     if ((ret < 0) && ((type == CA_TYPE) || (type == CERT_TYPE))) {
         /* Check for verification callback that may override error. */
@@ -2162,14 +2162,14 @@ static int ProcessBufferCertTypes(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
             ret = CM_VerifyBuffer_ex(ctx->cm, buff, sz, format, ret);
             /* Convert error. */
             if (ret == 0) {
-                ret = WOLFSSL_FATAL_ERROR;
+                ret = CI_FATAL_ERROR;
             }
             if (ret == 1) {
                 ret = 0;
             }
         }
     }
-#endif /* NO_WOLFSSL_CM_VERIFY */
+#endif /* NO_CI_CM_VERIFY */
 
     return ret;
 }
@@ -2180,23 +2180,23 @@ static int ProcessBufferCertTypes(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
  * @param [in, out] ssl     SSL object.
  * @param [in]      type    Type of certificate.
  * @return  0 on success.
- * @return  WOLFSSL_FATAL_ERROR when allocation fails.
+ * @return  CI_FATAL_ERROR when allocation fails.
  */
-static int ProcessBufferResetSuites(WOLFSSL_CTX* ctx, WOLFSSL* ssl, int type)
+static int ProcessBufferResetSuites(CI_CTX* ctx, CI* ssl, int type)
 {
     int ret = 0;
 
     /* Reset suites of SSL object. */
     if (ssl != NULL) {
-        if (ssl->options.side == WOLFSSL_SERVER_END) {
+        if (ssl->options.side == CI_SERVER_END) {
             /* Allocate memory for suites. */
             if (AllocateSuites(ssl) != 0) {
-                ret = WOLFSSL_FATAL_ERROR;
+                ret = CI_FATAL_ERROR;
             }
             else {
                 /* Determine cipher suites based on what we have. */
                 InitSuites(ssl->suites, ssl->version, ssl->buffers.keySz,
-                    WOLFSSL_HAVE_RSA, SSL_HAVE_PSK(ssl), ssl->options.haveDH,
+                    CI_HAVE_RSA, SSL_HAVE_PSK(ssl), ssl->options.haveDH,
                     ssl->options.haveECDSAsig, ssl->options.haveECC, TRUE,
                     ssl->options.haveStaticECC, ssl->options.haveFalconSig,
                     ssl->options.haveDilithiumSig, ssl->options.useAnon, TRUE,
@@ -2205,15 +2205,15 @@ static int ProcessBufferResetSuites(WOLFSSL_CTX* ctx, WOLFSSL* ssl, int type)
         }
     }
     /* Reset suites of SSL context object. */
-    else if ((type == CERT_TYPE) && (ctx->method->side == WOLFSSL_SERVER_END)) {
+    else if ((type == CERT_TYPE) && (ctx->method->side == CI_SERVER_END)) {
         /* Allocate memory for suites. */
         if (AllocateCtxSuites(ctx) != 0) {
-            ret = WOLFSSL_FATAL_ERROR;
+            ret = CI_FATAL_ERROR;
         }
         else {
             /* Determine cipher suites based on what we have. */
             InitSuites(ctx->suites, ctx->method->version, ctx->privateKeySz,
-                WOLFSSL_HAVE_RSA, CTX_HAVE_PSK(ctx), ctx->haveDH,
+                CI_HAVE_RSA, CTX_HAVE_PSK(ctx), ctx->haveDH,
                 ctx->haveECDSAsig, ctx->haveECC, TRUE, ctx->haveStaticECC,
                 ctx->haveFalconSig, ctx->haveDilithiumSig, CTX_USE_ANON(ctx),
                 TRUE, ctx->method->side);
@@ -2223,7 +2223,7 @@ static int ProcessBufferResetSuites(WOLFSSL_CTX* ctx, WOLFSSL* ssl, int type)
     return ret;
 }
 
-#ifndef WOLFSSL_DUAL_ALG_CERTS
+#ifndef CI_DUAL_ALG_CERTS
     /* Determine whether the type is for a private key. */
     #define IS_PRIVKEY_TYPE(type) ((type) == PRIVATEKEY_TYPE)
 #else
@@ -2241,7 +2241,7 @@ static int ProcessBufferResetSuites(WOLFSSL_CTX* ctx, WOLFSSL* ssl, int type)
  * @param [in]      buff       Buffer holding data.
  * @param [in]      sz         Size of data in buffer.
  * @param [in]      format     Format of data:
- *                               WOLFSSL_FILETYPE_PEM or WOLFSSL_FILETYPE_ASN1.
+ *                               CI_FILETYPE_PEM or CI_FILETYPE_ASN1.
  * @param [in]      type       Type of data:
  *                               CERT_TYPE, CA_TYPE, TRUSTED_PEER_TYPE,
  *                               PRIVATEKEY_TYPE or ALT_PRIVATEKEY_TYPE.
@@ -2252,24 +2252,24 @@ static int ProcessBufferResetSuites(WOLFSSL_CTX* ctx, WOLFSSL* ssl, int type)
  * @return  1 on success.
  * @return  Less than 1 on failure.
  */
-int ProcessBuffer(WOLFSSL_CTX* ctx, const unsigned char* buff, long sz,
-    int format, int type, WOLFSSL* ssl, long* used, int userChain, int verify)
+int ProcessBuffer(CI_CTX* ctx, const unsigned char* buff, long sz,
+    int format, int type, CI* ssl, long* used, int userChain, int verify)
 {
     DerBuffer*    der = NULL;
     int           ret = 0;
-    void*         heap = WOLFSSL_HEAP(ctx, ssl);
-#ifdef WOLFSSL_SMALL_STACK
+    void*         heap = CI_HEAP(ctx, ssl);
+#ifdef CI_SMALL_STACK
     EncryptedInfo* info = NULL;
 #else
     EncryptedInfo  info[1];
 #endif
     int           algId = 0;
 
-    WOLFSSL_ENTER("ProcessBuffer");
+    CI_ENTER("ProcessBuffer");
 
     /* Check data format is supported. */
-    if ((format != WOLFSSL_FILETYPE_ASN1) && (format != WOLFSSL_FILETYPE_PEM)) {
-        ret = WOLFSSL_BAD_FILETYPE;
+    if ((format != CI_FILETYPE_ASN1) && (format != CI_FILETYPE_PEM)) {
+        ret = CI_BAD_FILETYPE;
     }
     /* Need an object to store certificate into. */
     if ((ret == 0) && (ctx == NULL) && (ssl == NULL)) {
@@ -2284,7 +2284,7 @@ int ProcessBuffer(WOLFSSL_CTX* ctx, const unsigned char* buff, long sz,
         ret = BAD_FUNC_ARG;
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     if (ret == 0) {
         /* Allocate memory for encryption information. */
         info = (EncryptedInfo*)XMALLOC(sizeof(EncryptedInfo), heap,
@@ -2297,7 +2297,7 @@ int ProcessBuffer(WOLFSSL_CTX* ctx, const unsigned char* buff, long sz,
     if (ret == 0) {
         /* Initialize encryption information. */
         XMEMSET(info, 0, sizeof(EncryptedInfo));
-    #if defined(WOLFSSL_ENCRYPTED_KEYS) && !defined(NO_PWDBASED)
+    #if defined(CI_ENCRYPTED_KEYS) && !defined(NO_PWDBASED)
         if (ctx != NULL) {
             info->passwd_cb       = ctx->passwd_cb;
             info->passwd_userdata = ctx->passwd_userdata;
@@ -2311,7 +2311,7 @@ int ProcessBuffer(WOLFSSL_CTX* ctx, const unsigned char* buff, long sz,
             /* Update to amount used/consumed. */
             *used = info->consumed;
         }
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         if (ret != 0) {
              /* Info no longer needed as loading failed. */
              XFREE(info, heap, DYNAMIC_TYPE_ENCRYPTEDINFO);
@@ -2323,7 +2323,7 @@ int ProcessBuffer(WOLFSSL_CTX* ctx, const unsigned char* buff, long sz,
         /* Process the private key. */
         ret = ProcessBufferPrivateKey(ctx, ssl, der, format, info, heap, type,
             algId);
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         /* Info no longer needed - keep max memory usage down. */
         XFREE(info, heap, DYNAMIC_TYPE_ENCRYPTEDINFO);
     #endif
@@ -2343,7 +2343,7 @@ int ProcessBuffer(WOLFSSL_CTX* ctx, const unsigned char* buff, long sz,
             }
         }
 
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         /* Info no longer needed - keep max memory usage down. */
         XFREE(info, heap, DYNAMIC_TYPE_ENCRYPTEDINFO);
     #endif
@@ -2367,14 +2367,14 @@ int ProcessBuffer(WOLFSSL_CTX* ctx, const unsigned char* buff, long sz,
     if (ret == 0) {
         ret = 1;
     }
-    else if (ret == WOLFSSL_FATAL_ERROR) {
+    else if (ret == CI_FATAL_ERROR) {
         ret = 0;
     }
-    WOLFSSL_LEAVE("ProcessBuffer", ret);
+    CI_LEAVE("ProcessBuffer", ret);
     return ret;
 }
 
-#if defined(WOLFSSL_WPAS) && defined(HAVE_CRL)
+#if defined(CI_WPAS) && defined(HAVE_CRL)
 /* Try to parse data as a PEM CRL.
  *
  * @param [in]  ctx       SSL context object.
@@ -2383,19 +2383,19 @@ int ProcessBuffer(WOLFSSL_CTX* ctx, const unsigned char* buff, long sz,
  * @param [out] consumed  Number of bytes in buffer was the CRL.
  * @return  0 on success.
  */
-static int ProcessChainBufferCRL(WOLFSSL_CTX* ctx, const unsigned char* buff,
+static int ProcessChainBufferCRL(CI_CTX* ctx, const unsigned char* buff,
     long sz, long* consumed)
 {
     int           ret;
     DerBuffer*    der = NULL;
     EncryptedInfo info;
 
-    WOLFSSL_MSG("Trying a CRL");
+    CI_MSG("Trying a CRL");
     ret = PemToDer(buff, sz, CRL_TYPE, &der, NULL, &info, NULL);
     if (ret == 0) {
-        WOLFSSL_MSG("   Processed a CRL");
-        wolfSSL_CertManagerLoadCRLBuffer(ctx->cm, der->buffer, der->length,
-            WOLFSSL_FILETYPE_ASN1);
+        CI_MSG("   Processed a CRL");
+        cI_CertManagerLoadCRLBuffer(ctx->cm, der->buffer, der->length,
+            CI_FILETYPE_ASN1);
         FreeDer(&der);
         *consumed = info.consumed;
     }
@@ -2416,20 +2416,20 @@ static int ProcessChainBufferCRL(WOLFSSL_CTX* ctx, const unsigned char* buff,
  * @return  0 on failure.
  * @return  MEMORY_E when dynamic memory allocation fails.
  */
-static int ProcessChainBuffer(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
+static int ProcessChainBuffer(CI_CTX* ctx, CI* ssl,
     const unsigned char* buff, long sz, int type, int verify)
 {
     int  ret    = 0;
     long used   = 0;
     int  gotOne = 0;
 
-    WOLFSSL_MSG("Processing CA PEM file");
+    CI_MSG("Processing CA PEM file");
     /* Keep processing file while no errors and data to parse. */
     while ((ret >= 0) && (used < sz)) {
         long consumed = 0;
 
         /* Process the buffer. */
-        ret = ProcessBuffer(ctx, buff + used, sz - used, WOLFSSL_FILETYPE_PEM,
+        ret = ProcessBuffer(ctx, buff + used, sz - used, CI_FILETYPE_PEM,
             type, ssl, &consumed, 0, verify);
         /* Memory allocation failure is fatal. */
         if (ret == WC_NO_ERR_TRACE(MEMORY_E)) {
@@ -2437,7 +2437,7 @@ static int ProcessChainBuffer(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
         }
         /* Other error parsing. */
         else if (ret < 0) {
-#if defined(WOLFSSL_WPAS) && defined(HAVE_CRL)
+#if defined(CI_WPAS) && defined(HAVE_CRL)
             /* Try parsing a CRL. */
             if (ProcessChainBufferCRL(ctx, buff + used, sz - used,
                     &consumed) == 0) {
@@ -2447,9 +2447,9 @@ static int ProcessChainBuffer(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
 #endif
             /* Check whether we made progress. */
             if (consumed > 0) {
-                WOLFSSL_ERROR(ret);
-                WOLFSSL_MSG("CA Parse failed, with progress in file.");
-                WOLFSSL_MSG("Search for other certs in file");
+                CI_ERROR(ret);
+                CI_MSG("CA Parse failed, with progress in file.");
+                CI_MSG("Search for other certs in file");
                 /* Check if we have more data to parse to recover. */
                 if (used + consumed < sz) {
                     ret = 0;
@@ -2457,13 +2457,13 @@ static int ProcessChainBuffer(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
             }
             else {
                 /* No progress in parsing being made - stop here. */
-                WOLFSSL_MSG("CA Parse failed, no progress in file.");
-                WOLFSSL_MSG("Do not continue search for other certs in file");
+                CI_MSG("CA Parse failed, no progress in file.");
+                CI_MSG("Do not continue search for other certs in file");
             }
         }
         else {
             /* Got a certificate out. */
-            WOLFSSL_MSG("   Processed a CA");
+            CI_MSG("   Processed a CA");
             gotOne = 1;
         }
         /* Update used count. */
@@ -2472,7 +2472,7 @@ static int ProcessChainBuffer(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
 
     /* May have other unparsable data but did we get a certificate? */
     if (gotOne) {
-        WOLFSSL_MSG("Processed at least one valid CA. Other stuff OK");
+        CI_MSG("Processed at least one valid CA. Other stuff OK");
         ret = 1;
     }
     return ret;
@@ -2493,7 +2493,7 @@ static int ProcessChainBuffer(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
  * @param [in, out] ctx        SSL context object.
  * @param [in]      fname      Name of file to read.
  * @param [in]      format     Format of data:
- *                               WOLFSSL_FILETYPE_PEM or WOLFSSL_FILETYPE_ASN1.
+ *                               CI_FILETYPE_PEM or CI_FILETYPE_ASN1.
  * @param [in]      type       Type of data:
  *                               CERT_TYPE, CA_TYPE, TRUSTED_PEER_TYPE,
  *                               PRIVATEKEY_TYPE or ALT_PRIVATEKEY_TYPE.
@@ -2502,40 +2502,40 @@ static int ProcessChainBuffer(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
  * @param [in, out] crl        CRL object to load data into.
  * @param [in]      verify     How to verify certificates.
  * @return  1 on success.
- * @return  WOLFSSL_BAD_FILE when reading the file fails.
- * @return  WOLFSSL_BAD_CERTTYPE when unable to detect certificate type.
+ * @return  CI_BAD_FILE when reading the file fails.
+ * @return  CI_BAD_CERTTYPE when unable to detect certificate type.
  */
-int ProcessFile(WOLFSSL_CTX* ctx, const char* fname, int format, int type,
-    WOLFSSL* ssl, int userChain, WOLFSSL_CRL* crl, int verify)
+int ProcessFile(CI_CTX* ctx, const char* fname, int format, int type,
+    CI* ssl, int userChain, CI_CRL* crl, int verify)
 {
     int    ret = 0;
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
     byte   stackBuffer[FILE_BUFFER_SIZE];
 #endif
     StaticBuffer content;
     long   sz = 0;
-    void*  heap = WOLFSSL_HEAP(ctx, ssl);
+    void*  heap = CI_HEAP(ctx, ssl);
 
     (void)crl;
     (void)heap;
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     static_buffer_init(&content);
 #else
     static_buffer_init(&content, stackBuffer, FILE_BUFFER_SIZE);
 #endif
 
     /* Read file into static buffer. */
-    ret = wolfssl_read_file_static(fname, &content, heap, DYNAMIC_TYPE_FILE,
+    ret = ci_read_file_static(fname, &content, heap, DYNAMIC_TYPE_FILE,
         &sz);
     if ((ret == 0) && (type == DETECT_CERT_TYPE) &&
-            (format != WOLFSSL_FILETYPE_PEM)) {
-        WOLFSSL_MSG("Cannot detect certificate type when not PEM");
-        ret = WOLFSSL_BAD_CERTTYPE;
+            (format != CI_FILETYPE_PEM)) {
+        CI_MSG("Cannot detect certificate type when not PEM");
+        ret = CI_BAD_CERTTYPE;
     }
     /* Try to detect type by parsing cert header and footer. */
     if ((ret == 0) && (type == DETECT_CERT_TYPE)) {
-#if !defined(NO_CODING) && !defined(WOLFSSL_NO_PEM)
+#if !defined(NO_CODING) && !defined(CI_NO_PEM)
         const char* header = NULL;
         const char* footer = NULL;
 
@@ -2561,14 +2561,14 @@ int ProcessFile(WOLFSSL_CTX* ctx, const char* fname, int format, int type,
 #endif
         {
             /* Not a header that we support. */
-            WOLFSSL_MSG("Failed to detect certificate type");
-            ret = WOLFSSL_BAD_CERTTYPE;
+            CI_MSG("Failed to detect certificate type");
+            ret = CI_BAD_CERTTYPE;
         }
     }
     if (ret == 0) {
         /* When CA or trusted peer and PEM - process as a chain buffer. */
         if (((type == CA_TYPE) || (type == TRUSTED_PEER_TYPE)) &&
-                (format == WOLFSSL_FILETYPE_PEM)) {
+                (format == CI_FILETYPE_PEM)) {
             ret = ProcessChainBuffer(ctx, ssl, content.buffer, sz, type,
                 verify);
         }
@@ -2578,7 +2578,7 @@ int ProcessFile(WOLFSSL_CTX* ctx, const char* fname, int format, int type,
             ret = BufferLoadCRL(crl, content.buffer, sz, format, verify);
         }
 #endif
-#ifdef WOLFSSL_DUAL_ALG_CERTS
+#ifdef CI_DUAL_ALG_CERTS
         else if (type == PRIVATEKEY_TYPE) {
             /* When support for dual algorithm certificates is enabled, the
              * private key file may contain both the primary and the
@@ -2607,7 +2607,7 @@ int ProcessFile(WOLFSSL_CTX* ctx, const char* fname, int format, int type,
     return ret;
 }
 
-#ifndef NO_WOLFSSL_DIR
+#ifndef NO_CI_DIR
 /* Load file when filename is in the path.
  *
  * @param [in, out] ctx           SSL context object.
@@ -2619,38 +2619,38 @@ int ProcessFile(WOLFSSL_CTX* ctx, const char* fname, int format, int type,
  * @return  1 on success.
  * @return  Not 1 when loading PEM certificate failed.
  */
-static int wolfssl_ctx_load_path_file(WOLFSSL_CTX* ctx, const char* name,
+static int ci_ctx_load_path_file(CI_CTX* ctx, const char* name,
     int verify, int flags, int* failCount, int* successCount)
 {
     int ret;
 
     /* Attempt to load file as a CA. */
-    ret = ProcessFile(ctx, name, WOLFSSL_FILETYPE_PEM, CA_TYPE, NULL, 0, NULL,
+    ret = ProcessFile(ctx, name, CI_FILETYPE_PEM, CA_TYPE, NULL, 0, NULL,
         verify);
     if (ret != 1) {
         /* When ignoring errors or loading PEM only and no PEM. don't fail. */
-        if ((flags & WOLFSSL_LOAD_FLAG_IGNORE_ERR) ||
-                ((flags & WOLFSSL_LOAD_FLAG_PEM_CA_ONLY) &&
+        if ((flags & CI_LOAD_FLAG_IGNORE_ERR) ||
+                ((flags & CI_LOAD_FLAG_PEM_CA_ONLY) &&
                  (ret == WC_NO_ERR_TRACE(ASN_NO_PEM_HEADER)))) {
             unsigned long err = 0;
             CLEAR_ASN_NO_PEM_HEADER_ERROR(err);
-        #if defined(WOLFSSL_QT)
+        #if defined(CI_QT)
             ret = 1;
         #endif
         }
         else {
-            WOLFSSL_ERROR(ret);
-            WOLFSSL_MSG("Load CA file failed, continuing");
+            CI_ERROR(ret);
+            CI_MSG("Load CA file failed, continuing");
             /* Add to fail count. */
             (*failCount)++;
         }
     }
     else {
-    #if defined(WOLFSSL_TRUST_PEER_CERT) && defined(OPENSSL_COMPATIBLE_DEFAULTS)
+    #if defined(CI_TRUST_PEER_CERT) && defined(OPENSSL_COMPATIBLE_DEFAULTS)
         /* Try loading as a trusted peer certificate. */
-        ret = wolfSSL_CTX_trust_peer_cert(ctx, name, WOLFSSL_FILETYPE_PEM);
+        ret = cI_CTX_trust_peer_cert(ctx, name, CI_FILETYPE_PEM);
         if (ret != 1) {
-            WOLFSSL_MSG("wolfSSL_CTX_trust_peer_cert error. "
+            CI_MSG("cI_CTX_trust_peer_cert error. "
                         "Ignoring this error.");
         }
     #endif
@@ -2672,20 +2672,20 @@ static int wolfssl_ctx_load_path_file(WOLFSSL_CTX* ctx, const char* name,
  * @return  0 on failure.
  * @return  MEMORY_E when dynamic memory allocation fails.
  */
-static int wolfssl_ctx_load_path(WOLFSSL_CTX* ctx, const char* path,
+static int ci_ctx_load_path(CI_CTX* ctx, const char* path,
     word32 flags, int verify, int successCount)
 {
     int ret = 1;
     char* name = NULL;
     int fileRet;
     int failCount = 0;
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     ReadDirCtx* readCtx;
 #else
     ReadDirCtx readCtx[1];
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     /* Allocate memory for directory reading context. */
     readCtx = (ReadDirCtx*)XMALLOC(sizeof(ReadDirCtx), ctx->heap,
         DYNAMIC_TYPE_DIRCTX);
@@ -2700,9 +2700,9 @@ static int wolfssl_ctx_load_path(WOLFSSL_CTX* ctx, const char* path,
         /* While getting filename doesn't fail and name returned, process file.
          */
         while ((fileRet == 0) && (name != NULL)) {
-            WOLFSSL_MSG(name);
+            CI_MSG(name);
             /* Load file. */
-            ret = wolfssl_ctx_load_path_file(ctx, name, verify, (int)flags,
+            ret = ci_ctx_load_path_file(ctx, name, verify, (int)flags,
                 &failCount, &successCount);
             /* Get next filenmae. */
             fileRet = wc_ReadDirNext(readCtx, path, &name);
@@ -2710,16 +2710,16 @@ static int wolfssl_ctx_load_path(WOLFSSL_CTX* ctx, const char* path,
         /* Cleanup directory reading context. */
         wc_ReadDirClose(readCtx);
 
-        /* When not WOLFSSL_QT, ret is always overwritten. */
+        /* When not CI_QT, ret is always overwritten. */
         (void)ret;
 
         /* Return real directory read failure error codes. */
         if (fileRet != WC_READDIR_NOFILE) {
             ret = fileRet;
-        #if defined(WOLFSSL_QT) || defined(WOLFSSL_IGNORE_BAD_CERT_PATH)
+        #if defined(CI_QT) || defined(CI_IGNORE_BAD_CERT_PATH)
             /* Ignore bad path error when flag set. */
             if ((ret == WC_NO_ERR_TRACE(BAD_PATH_ERROR)) &&
-                    (flags & WOLFSSL_LOAD_FLAG_IGNORE_BAD_PATH_ERR)) {
+                    (flags & CI_LOAD_FLAG_IGNORE_BAD_PATH_ERR)) {
                /* QSslSocket always loads certs in system folder
                 * when it is initialized.
                 * Compliant with OpenSSL when flag set.
@@ -2728,7 +2728,7 @@ static int wolfssl_ctx_load_path(WOLFSSL_CTX* ctx, const char* path,
             }
             else {
                 /* qssl socket wants to know errors. */
-                WOLFSSL_ERROR(ret);
+                CI_ERROR(ret);
             }
         #endif
         }
@@ -2736,9 +2736,9 @@ static int wolfssl_ctx_load_path(WOLFSSL_CTX* ctx, const char* path,
          * failures. */
         else if ((successCount == 0) || (failCount > 0)) {
             /* Use existing error code if exists. */
-        #if defined(WOLFSSL_QT)
+        #if defined(CI_QT)
             /* Compliant with OpenSSL when flag set. */
-            if (!(flags & WOLFSSL_LOAD_FLAG_IGNORE_ZEROFILE))
+            if (!(flags & CI_LOAD_FLAG_IGNORE_ZEROFILE))
         #endif
             {
                 /* Return 0 when no files loaded. */
@@ -2750,7 +2750,7 @@ static int wolfssl_ctx_load_path(WOLFSSL_CTX* ctx, const char* path,
             ret = 1;
         }
 
-    #ifdef WOLFSSL_SMALL_STACK
+    #ifdef CI_SMALL_STACK
         /* Dispose of dynamically allocated memory. */
         XFREE(readCtx, ctx->heap, DYNAMIC_TYPE_DIRCTX);
     #endif
@@ -2775,16 +2775,16 @@ static int wolfssl_ctx_load_path(WOLFSSL_CTX* ctx, const char* path,
  *          not NULL.
  * @return  Other negative on error.
  */
-int wolfSSL_CTX_load_verify_locations_ex(WOLFSSL_CTX* ctx, const char* file,
+int cI_CTX_load_verify_locations_ex(CI_CTX* ctx, const char* file,
     const char* path, word32 flags)
 {
     int ret = 1;
-#ifndef NO_WOLFSSL_DIR
+#ifndef NO_CI_DIR
     int successCount = 0;
 #endif
-    int verify = WOLFSSL_VERIFY_DEFAULT;
+    int verify = CI_VERIFY_DEFAULT;
 
-    WOLFSSL_MSG("wolfSSL_CTX_load_verify_locations_ex");
+    CI_MSG("cI_CTX_load_verify_locations_ex");
 
     /* Validate parameters. */
     if ((ctx == NULL) || ((file == NULL) && (path == NULL))) {
@@ -2795,34 +2795,34 @@ int wolfSSL_CTX_load_verify_locations_ex(WOLFSSL_CTX* ctx, const char* file,
         /* Get setting on how to verify certificates. */
         verify = GET_VERIFY_SETTING_CTX(ctx);
         /* Overwrite setting when flag set. */
-        if (flags & WOLFSSL_LOAD_FLAG_DATE_ERR_OKAY) {
+        if (flags & CI_LOAD_FLAG_DATE_ERR_OKAY) {
             verify = VERIFY_SKIP_DATE;
         }
 
         if (file != NULL) {
             /* Load the PEM formatted CA file. */
-            ret = ProcessFile(ctx, file, WOLFSSL_FILETYPE_PEM, CA_TYPE, NULL, 0,
+            ret = ProcessFile(ctx, file, CI_FILETYPE_PEM, CA_TYPE, NULL, 0,
                 NULL, verify);
-    #ifndef NO_WOLFSSL_DIR
+    #ifndef NO_CI_DIR
             if (ret == 1) {
                 /* Include success in overall count. */
                 successCount++;
             }
     #endif
-    #if defined(WOLFSSL_TRUST_PEER_CERT) && defined(OPENSSL_COMPATIBLE_DEFAULTS)
+    #if defined(CI_TRUST_PEER_CERT) && defined(OPENSSL_COMPATIBLE_DEFAULTS)
             /* Load CA as a trusted peer certificate. */
-            ret = wolfSSL_CTX_trust_peer_cert(ctx, file, WOLFSSL_FILETYPE_PEM);
+            ret = cI_CTX_trust_peer_cert(ctx, file, CI_FILETYPE_PEM);
             if (ret != 1) {
-                WOLFSSL_MSG("wolfSSL_CTX_trust_peer_cert error");
+                CI_MSG("cI_CTX_trust_peer_cert error");
             }
     #endif
         }
     }
 
     if ((ret == 1) && (path != NULL)) {
-#ifndef NO_WOLFSSL_DIR
+#ifndef NO_CI_DIR
         /* Load CA files form path. */
-        ret = wolfssl_ctx_load_path(ctx, path, flags, verify, successCount);
+        ret = ci_ctx_load_path(ctx, path, flags, verify, successCount);
 #else
         /* Loading a path not supported. */
         ret = NOT_COMPILED_IN;
@@ -2844,13 +2844,13 @@ int wolfSSL_CTX_load_verify_locations_ex(WOLFSSL_CTX* ctx, const char* file,
  * @return  1 on success.
  * @return  0 on failure.
  */
-WOLFSSL_ABI
-int wolfSSL_CTX_load_verify_locations(WOLFSSL_CTX* ctx, const char* file,
+CI_ABI
+int cI_CTX_load_verify_locations(CI_CTX* ctx, const char* file,
                                      const char* path)
 {
     /* Load using default flags/options. */
-    int ret = wolfSSL_CTX_load_verify_locations_ex(ctx, file, path,
-        WOLFSSL_LOAD_VERIFY_DEFAULT_FLAGS);
+    int ret = cI_CTX_load_verify_locations_ex(ctx, file, path,
+        CI_LOAD_VERIFY_DEFAULT_FLAGS);
 
     /* Return 1 on success or 0 on failure. */
     return WS_RETURN_CODE(ret, 0);
@@ -2867,14 +2867,14 @@ int wolfSSL_CTX_load_verify_locations(WOLFSSL_CTX* ctx, const char* file,
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_CTX_load_verify_locations_compat(WOLFSSL_CTX* ctx, const char* file,
+int cI_CTX_load_verify_locations_compat(CI_CTX* ctx, const char* file,
                                      const char* path)
 {
     /* We want to keep trying to load more CA certs even if one cert in the
      * directory is bad and can't be used (e.g. if one is expired), and we
      * want to return success if any were successfully loaded (mimicking
      * OpenSSL SSL_CTX_load_verify_locations() semantics), so we use
-     * WOLFSSL_LOAD_FLAG_IGNORE_ERR.  OpenSSL (as of v3.3.2) actually
+     * CI_LOAD_FLAG_IGNORE_ERR.  OpenSSL (as of v3.3.2) actually
      * returns success even if no certs are loaded (e.g. because the
      * supplied "path" doesn't exist or access is prohibited), and only
      * returns failure if the "file" is non-null and fails to load.
@@ -2884,14 +2884,14 @@ int wolfSSL_CTX_load_verify_locations_compat(WOLFSSL_CTX* ctx, const char* file,
      * consistent with OpenSSL behavior.
      */
 
-    int ret = wolfSSL_CTX_load_verify_locations_ex(ctx, file, path,
-        WOLFSSL_LOAD_VERIFY_DEFAULT_FLAGS | WOLFSSL_LOAD_FLAG_IGNORE_ERR);
+    int ret = cI_CTX_load_verify_locations_ex(ctx, file, path,
+        CI_LOAD_VERIFY_DEFAULT_FLAGS | CI_LOAD_FLAG_IGNORE_ERR);
 
     /* Return 1 on success or 0 on failure. */
     return WS_RETURN_CODE(ret, 0);
 }
 
-#ifdef WOLFSSL_SYS_CA_CERTS
+#ifdef CI_SYS_CA_CERTS
 
 #ifdef USE_WINDOWS_API
 
@@ -2904,7 +2904,7 @@ int wolfSSL_CTX_load_verify_locations_compat(WOLFSSL_CTX* ctx, const char* file,
  * @return  1 on success.
  * @return  0 on failure.
  */
-static int LoadSystemCaCertsWindows(WOLFSSL_CTX* ctx, byte* loaded)
+static int LoadSystemCaCertsWindows(CI_CTX* ctx, byte* loaded)
 {
     int ret = 1;
     word32 i;
@@ -2925,7 +2925,7 @@ static int LoadSystemCaCertsWindows(WOLFSSL_CTX* ctx, byte* loaded)
                    != NULL) {
                 if (certCtx->dwCertEncodingType == X509_ASN_ENCODING) {
                     if (ProcessBuffer(ctx, certCtx->pbCertEncoded,
-                          certCtx->cbCertEncoded, WOLFSSL_FILETYPE_ASN1,
+                          certCtx->cbCertEncoded, CI_FILETYPE_ASN1,
                           CA_TYPE, NULL, NULL, 0,
                           GET_VERIFY_SETTING_CTX(ctx)) == 1) {
                         /*
@@ -2938,11 +2938,11 @@ static int LoadSystemCaCertsWindows(WOLFSSL_CTX* ctx, byte* loaded)
             }
         }
         else {
-            WOLFSSL_MSG_EX("Failed to open cert store %s.", storeNames[i]);
+            CI_MSG_EX("Failed to open cert store %s.", storeNames[i]);
         }
 
         if (handle != NULL && !CertCloseStore(handle, 0)) {
-            WOLFSSL_MSG_EX("Failed to close cert store %s.", storeNames[i]);
+            CI_MSG_EX("Failed to close cert store %s.", storeNames[i]);
             ret = 0;
         }
     }
@@ -2953,9 +2953,9 @@ static int LoadSystemCaCertsWindows(WOLFSSL_CTX* ctx, byte* loaded)
 #elif defined(__APPLE__)
 
 #if defined(HAVE_SECURITY_SECTRUSTSETTINGS_H) \
-  && !defined(WOLFSSL_APPLE_NATIVE_CERT_VALIDATION)
+  && !defined(CI_APPLE_NATIVE_CERT_VALIDATION)
 /* Manually obtains certificates from the system trust store and loads them
- * directly into wolfSSL "the old way".
+ * directly into cI "the old way".
  *
  * As of MacOS 14.0 we are still able to use this method to access system
  * certificates. Accessibility of this API is indicated by the presence of the
@@ -2970,7 +2970,7 @@ static int LoadSystemCaCertsWindows(WOLFSSL_CTX* ctx, byte* loaded)
  * @return  1 on success.
  * @return  0 on failure.
  */
-static int LoadSystemCaCertsMac(WOLFSSL_CTX* ctx, byte* loaded)
+static int LoadSystemCaCertsMac(CI_CTX* ctx, byte* loaded)
 {
     int ret = 1;
     word32 i;
@@ -3000,7 +3000,7 @@ static int LoadSystemCaCertsMac(WOLFSSL_CTX* ctx, byte* loaded)
                           CFArrayGetValueAtIndex(certs, j));
                 if (der != NULL) {
                     if (ProcessBuffer(ctx, CFDataGetBytePtr(der),
-                          CFDataGetLength(der), WOLFSSL_FILETYPE_ASN1,
+                          CFDataGetLength(der), CI_FILETYPE_ASN1,
                           CA_TYPE, NULL, NULL, 0,
                           GET_VERIFY_SETTING_CTX(ctx)) == 1) {
                         /*
@@ -3017,11 +3017,11 @@ static int LoadSystemCaCertsMac(WOLFSSL_CTX* ctx, byte* loaded)
             CFRelease(certs);
         }
         else if (stat == errSecNoTrustSettings) {
-            WOLFSSL_MSG_EX("No trust settings for domain %d, moving to next "
+            CI_MSG_EX("No trust settings for domain %d, moving to next "
                 "domain.", trustDomains[i]);
         }
         else {
-            WOLFSSL_MSG_EX("SecTrustSettingsCopyCertificates failed with"
+            CI_MSG_EX("SecTrustSettingsCopyCertificates failed with"
                 " status %d.", stat);
             ret = 0;
             break;
@@ -3051,7 +3051,7 @@ static const char* systemCaDirs[] = {
  * @return  CA directory list.
  * @return  NULL when num is NULL.
  */
-const char** wolfSSL_get_system_CA_dirs(word32* num)
+const char** cI_get_system_CA_dirs(word32* num)
 {
     const char** ret;
 
@@ -3076,7 +3076,7 @@ const char** wolfSSL_get_system_CA_dirs(word32* num)
  * @return  1 on success.
  * @return  0 on failure.
  */
-static int LoadSystemCaCertsNix(WOLFSSL_CTX* ctx, byte* loaded) {
+static int LoadSystemCaCertsNix(CI_CTX* ctx, byte* loaded) {
     int ret = 1;
     word32 i;
 
@@ -3086,20 +3086,20 @@ static int LoadSystemCaCertsNix(WOLFSSL_CTX* ctx, byte* loaded) {
 
     for (i = 0; (ret == 1) && (i < sizeof(systemCaDirs)/sizeof(*systemCaDirs));
          ++i) {
-        WOLFSSL_MSG_EX("Attempting to load system CA certs from %s.",
+        CI_MSG_EX("Attempting to load system CA certs from %s.",
             systemCaDirs[i]);
         /*
          * We want to keep trying to load more CA certs even if one cert in
          * the directory is bad and can't be used (e.g. if one is expired),
-         * so we use WOLFSSL_LOAD_FLAG_IGNORE_ERR.
+         * so we use CI_LOAD_FLAG_IGNORE_ERR.
          */
-        if (wolfSSL_CTX_load_verify_locations_ex(ctx, NULL, systemCaDirs[i],
-                WOLFSSL_LOAD_FLAG_IGNORE_ERR) != 1) {
-            WOLFSSL_MSG_EX("Failed to load CA certs from %s, trying "
+        if (cI_CTX_load_verify_locations_ex(ctx, NULL, systemCaDirs[i],
+                CI_LOAD_FLAG_IGNORE_ERR) != 1) {
+            CI_MSG_EX("Failed to load CA certs from %s, trying "
                 "next possible location.", systemCaDirs[i]);
         }
         else {
-            WOLFSSL_MSG_EX("Loaded CA certs from %s.",
+            CI_MSG_EX("Loaded CA certs from %s.",
                 systemCaDirs[i]);
             *loaded = 1;
             /* Stop searching after we've loaded one directory. */
@@ -3117,14 +3117,14 @@ static int LoadSystemCaCertsNix(WOLFSSL_CTX* ctx, byte* loaded) {
  * @param [in, out] ctx  SSL context object.
  * @return  1 on success.
  * @return  0 on failure.
- * @return  WOLFSSL_BAD_PATH when no error but no certificates loaded.
+ * @return  CI_BAD_PATH when no error but no certificates loaded.
  */
-int wolfSSL_CTX_load_system_CA_certs(WOLFSSL_CTX* ctx)
+int cI_CTX_load_system_CA_certs(CI_CTX* ctx)
 {
     int ret;
     byte loaded = 0;
 
-    WOLFSSL_ENTER("wolfSSL_CTX_load_system_CA_certs");
+    CI_ENTER("cI_CTX_load_system_CA_certs");
 
 #ifdef USE_WINDOWS_API
 
@@ -3133,14 +3133,14 @@ int wolfSSL_CTX_load_system_CA_certs(WOLFSSL_CTX* ctx)
 #elif defined(__APPLE__)
 
 #if defined(HAVE_SECURITY_SECTRUSTSETTINGS_H) \
-  && !defined(WOLFSSL_APPLE_NATIVE_CERT_VALIDATION)
+  && !defined(CI_APPLE_NATIVE_CERT_VALIDATION)
     /* As of MacOS 14.0 we are still able to access system certificates and
-     * load them manually into wolfSSL "the old way". Accessibility of this API
+     * load them manually into cI "the old way". Accessibility of this API
      * is indicated by the presence of the Security/SecTrustSettings.h header */
     ret = LoadSystemCaCertsMac(ctx, &loaded);
-#elif defined(WOLFSSL_APPLE_NATIVE_CERT_VALIDATION)
+#elif defined(CI_APPLE_NATIVE_CERT_VALIDATION)
     /* For other Apple devices, Apple has removed the ability to obtain
-     * certificates from the trust store, so we can't use wolfSSL's built-in
+     * certificates from the trust store, so we can't use cI's built-in
      * certificate validation mechanisms anymore. We instead must call into the
      * Security Framework APIs to authenticate peer certificates when received.
      * (see src/internal.c:DoAppleNativeCertValidation()).
@@ -3160,12 +3160,12 @@ int wolfSSL_CTX_load_system_CA_certs(WOLFSSL_CTX* ctx)
 #else
 /* HAVE_SECURITY_SECXXX_H macros are set by autotools or CMake when searching
  * system for the required SDK headers. If building with user_settings.h, you
- * will need to manually define WOLFSSL_APPLE_NATIVE_CERT_VALIDATION
+ * will need to manually define CI_APPLE_NATIVE_CERT_VALIDATION
  * and ensure the appropriate Security.framework headers and libraries are
  * visible to your compiler */
-#error "WOLFSSL_SYS_CA_CERTS on Apple devices requires Security.framework" \
+#error "CI_SYS_CA_CERTS on Apple devices requires Security.framework" \
        " header files to be detected, or a manual override with" \
-       " WOLFSSL_APPLE_NATIVE_CERT_VALIDATION"
+       " CI_APPLE_NATIVE_CERT_VALIDATION"
 #endif
 
 #else
@@ -3176,31 +3176,31 @@ int wolfSSL_CTX_load_system_CA_certs(WOLFSSL_CTX* ctx)
 
     /* If we didn't fail but didn't load then we error out. */
     if ((ret == 1) && (!loaded)) {
-        ret = WOLFSSL_BAD_PATH;
+        ret = CI_BAD_PATH;
     }
 
-    WOLFSSL_LEAVE("wolfSSL_CTX_load_system_CA_certs", ret);
+    CI_LEAVE("cI_CTX_load_system_CA_certs", ret);
 
     return ret;
 }
 
-#endif /* WOLFSSL_SYS_CA_CERTS */
+#endif /* CI_SYS_CA_CERTS */
 
-#ifdef WOLFSSL_TRUST_PEER_CERT
+#ifdef CI_TRUST_PEER_CERT
 /* Load a trusted peer certificate into SSL context.
  *
  * @param [in, out] ctx     SSL context object.
  * @param [in]      file    Name of peer certificate file.
  * @param [in]      format  Format of data:
- *                            WOLFSSL_FILETYPE_PEM or WOLFSSL_FILETYPE_ASN1.
+ *                            CI_FILETYPE_PEM or CI_FILETYPE_ASN1.
  * @return  1 on success.
  * @return  0 when ctx or file is NULL.
  */
-int wolfSSL_CTX_trust_peer_cert(WOLFSSL_CTX* ctx, const char* file, int format)
+int cI_CTX_trust_peer_cert(CI_CTX* ctx, const char* file, int format)
 {
     int ret;
 
-    WOLFSSL_ENTER("wolfSSL_CTX_trust_peer_cert");
+    CI_ENTER("cI_CTX_trust_peer_cert");
 
     /* Validate parameters. */
     if ((ctx == NULL) || (file == NULL)) {
@@ -3219,15 +3219,15 @@ int wolfSSL_CTX_trust_peer_cert(WOLFSSL_CTX* ctx, const char* file, int format)
  * @param [in, out] ssl     SSL object.
  * @param [in]      file    Name of peer certificate file.
  * @param [in]      format  Format of data:
- *                            WOLFSSL_FILETYPE_PEM or WOLFSSL_FILETYPE_ASN1.
+ *                            CI_FILETYPE_PEM or CI_FILETYPE_ASN1.
  * @return  1 on success.
  * @return  0 when ssl or file is NULL.
  */
-int wolfSSL_trust_peer_cert(WOLFSSL* ssl, const char* file, int format)
+int cI_trust_peer_cert(CI* ssl, const char* file, int format)
 {
     int ret;
 
-    WOLFSSL_ENTER("wolfSSL_trust_peer_cert");
+    CI_ENTER("cI_trust_peer_cert");
 
     /* Validate parameters. */
     if ((ssl == NULL) || (file == NULL)) {
@@ -3240,26 +3240,26 @@ int wolfSSL_trust_peer_cert(WOLFSSL* ssl, const char* file, int format)
 
     return ret;
 }
-#endif /* WOLFSSL_TRUST_PEER_CERT */
+#endif /* CI_TRUST_PEER_CERT */
 
 
-#ifdef WOLFSSL_DER_LOAD
+#ifdef CI_DER_LOAD
 
 /* Load a CA certificate into SSL context.
  *
  * @param [in, out] ctx     SSL context object.
  * @param [in]      file    Name of peer certificate file.
  * @param [in]      format  Format of data:
- *                            WOLFSSL_FILETYPE_PEM or WOLFSSL_FILETYPE_ASN1.
+ *                            CI_FILETYPE_PEM or CI_FILETYPE_ASN1.
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_CTX_der_load_verify_locations(WOLFSSL_CTX* ctx, const char* file,
+int cI_CTX_der_load_verify_locations(CI_CTX* ctx, const char* file,
     int format)
 {
     int ret;
 
-    WOLFSSL_ENTER("wolfSSL_CTX_der_load_verify_locations");
+    CI_ENTER("cI_CTX_der_load_verify_locations");
 
     /* Validate parameters. */
     if ((ctx == NULL) || (file == NULL)) {
@@ -3274,7 +3274,7 @@ int wolfSSL_CTX_der_load_verify_locations(WOLFSSL_CTX* ctx, const char* file,
     return WS_RC(ret);
 }
 
-#endif /* WOLFSSL_DER_LOAD */
+#endif /* CI_DER_LOAD */
 
 
 /* Load a user certificate into SSL context.
@@ -3282,17 +3282,17 @@ int wolfSSL_CTX_der_load_verify_locations(WOLFSSL_CTX* ctx, const char* file,
  * @param [in, out] ctx     SSL context object.
  * @param [in]      file    Name of user certificate file.
  * @param [in]      format  Format of data:
- *                            WOLFSSL_FILETYPE_PEM or WOLFSSL_FILETYPE_ASN1.
+ *                            CI_FILETYPE_PEM or CI_FILETYPE_ASN1.
  * @return  1 on success.
  * @return  0 on failure.
  */
-WOLFSSL_ABI
-int wolfSSL_CTX_use_certificate_file(WOLFSSL_CTX* ctx, const char* file,
+CI_ABI
+int cI_CTX_use_certificate_file(CI_CTX* ctx, const char* file,
     int format)
 {
     int ret;
 
-    WOLFSSL_ENTER("wolfSSL_CTX_use_certificate_file");
+    CI_ENTER("cI_CTX_use_certificate_file");
 
     ret = ProcessFile(ctx, file, format, CERT_TYPE, NULL, 0, NULL,
         GET_VERIFY_SETTING_CTX(ctx));
@@ -3307,17 +3307,17 @@ int wolfSSL_CTX_use_certificate_file(WOLFSSL_CTX* ctx, const char* file,
  * @param [in, out] ctx     SSL context object.
  * @param [in]      file    Name of private key file.
  * @param [in]      format  Format of data:
- *                            WOLFSSL_FILETYPE_PEM or WOLFSSL_FILETYPE_ASN1.
+ *                            CI_FILETYPE_PEM or CI_FILETYPE_ASN1.
  * @return  1 on success.
  * @return  0 on failure.
  */
-WOLFSSL_ABI
-int wolfSSL_CTX_use_PrivateKey_file(WOLFSSL_CTX* ctx, const char* file,
+CI_ABI
+int cI_CTX_use_PrivateKey_file(CI_CTX* ctx, const char* file,
     int format)
 {
     int ret;
 
-    WOLFSSL_ENTER("wolfSSL_CTX_use_PrivateKey_file");
+    CI_ENTER("cI_CTX_use_PrivateKey_file");
 
     ret = ProcessFile(ctx, file, format, PRIVATEKEY_TYPE, NULL, 0, NULL,
         GET_VERIFY_SETTING_CTX(ctx));
@@ -3326,22 +3326,22 @@ int wolfSSL_CTX_use_PrivateKey_file(WOLFSSL_CTX* ctx, const char* file,
     return WS_RC(ret);
 }
 
-#ifdef WOLFSSL_DUAL_ALG_CERTS
+#ifdef CI_DUAL_ALG_CERTS
 /* Load an alternative private key into SSL context.
  *
  * @param [in, out] ctx     SSL context object.
  * @param [in]      file    Name of private key file.
  * @param [in]      format  Format of data:
- *                            WOLFSSL_FILETYPE_PEM or WOLFSSL_FILETYPE_ASN1.
+ *                            CI_FILETYPE_PEM or CI_FILETYPE_ASN1.
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_CTX_use_AltPrivateKey_file(WOLFSSL_CTX* ctx, const char* file,
+int cI_CTX_use_AltPrivateKey_file(CI_CTX* ctx, const char* file,
     int format)
 {
     int ret;
 
-    WOLFSSL_ENTER("wolfSSL_CTX_use_AltPrivateKey_file");
+    CI_ENTER("cI_CTX_use_AltPrivateKey_file");
 
     ret = ProcessFile(ctx, file, format, ALT_PRIVATEKEY_TYPE, NULL, 0, NULL,
         GET_VERIFY_SETTING_CTX(ctx));
@@ -3349,7 +3349,7 @@ int wolfSSL_CTX_use_AltPrivateKey_file(WOLFSSL_CTX* ctx, const char* file,
     /* Return 1 on success or 0 on failure. */
     return WS_RC(ret);
 }
-#endif /* WOLFSSL_DUAL_ALG_CERTS */
+#endif /* CI_DUAL_ALG_CERTS */
 
 
 /* Load a PEM certificate chain into SSL context.
@@ -3359,15 +3359,15 @@ int wolfSSL_CTX_use_AltPrivateKey_file(WOLFSSL_CTX* ctx, const char* file,
  * @return  1 on success.
  * @return  0 on failure.
  */
-WOLFSSL_ABI
-int wolfSSL_CTX_use_certificate_chain_file(WOLFSSL_CTX* ctx, const char* file)
+CI_ABI
+int cI_CTX_use_certificate_chain_file(CI_CTX* ctx, const char* file)
 {
     int ret;
 
     /* process up to MAX_CHAIN_DEPTH plus subject cert */
-    WOLFSSL_ENTER("wolfSSL_CTX_use_certificate_chain_file");
+    CI_ENTER("cI_CTX_use_certificate_chain_file");
 
-    ret = ProcessFile(ctx, file, WOLFSSL_FILETYPE_PEM, CERT_TYPE, NULL, 1, NULL,
+    ret = ProcessFile(ctx, file, CI_FILETYPE_PEM, CERT_TYPE, NULL, 1, NULL,
         GET_VERIFY_SETTING_CTX(ctx));
 
     /* Return 1 on success or 0 on failure. */
@@ -3381,16 +3381,16 @@ int wolfSSL_CTX_use_certificate_chain_file(WOLFSSL_CTX* ctx, const char* file)
  * @param [in, out] ctx     SSL context object.
  * @param [in]      file    Name of private key file.
  * @param [in]      format  Format of data:
- *                            WOLFSSL_FILETYPE_PEM or WOLFSSL_FILETYPE_ASN1.
+ *                            CI_FILETYPE_PEM or CI_FILETYPE_ASN1.
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_CTX_use_certificate_chain_file_format(WOLFSSL_CTX* ctx,
+int cI_CTX_use_certificate_chain_file_format(CI_CTX* ctx,
      const char* file, int format)
 {
     int ret;
 
-    WOLFSSL_ENTER("wolfSSL_CTX_use_certificate_chain_file_format");
+    CI_ENTER("cI_CTX_use_certificate_chain_file_format");
 
     ret = ProcessFile(ctx, file, format, CERT_TYPE, NULL, 1, NULL,
         GET_VERIFY_SETTING_CTX(ctx));
@@ -3410,11 +3410,11 @@ int wolfSSL_CTX_use_certificate_chain_file_format(WOLFSSL_CTX* ctx,
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_use_PrivateKey(WOLFSSL* ssl, WOLFSSL_EVP_PKEY* pkey)
+int cI_use_PrivateKey(CI* ssl, CI_EVP_PKEY* pkey)
 {
     int ret;
 
-    WOLFSSL_ENTER("wolfSSL_use_PrivateKey");
+    CI_ENTER("cI_use_PrivateKey");
 
     /* Validate parameters. */
     if ((ssl == NULL) || (pkey == NULL)) {
@@ -3422,8 +3422,8 @@ int wolfSSL_use_PrivateKey(WOLFSSL* ssl, WOLFSSL_EVP_PKEY* pkey)
     }
     else {
         /* Get DER encoded key data from EVP private key. */
-        ret = wolfSSL_use_PrivateKey_buffer(ssl, (unsigned char*)pkey->pkey.ptr,
-            pkey->pkey_sz, WOLFSSL_FILETYPE_ASN1);
+        ret = cI_use_PrivateKey_buffer(ssl, (unsigned char*)pkey->pkey.ptr,
+            pkey->pkey_sz, CI_FILETYPE_ASN1);
     }
 
     return ret;
@@ -3438,12 +3438,12 @@ int wolfSSL_use_PrivateKey(WOLFSSL* ssl, WOLFSSL_EVP_PKEY* pkey)
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_use_PrivateKey_ASN1(int pri, WOLFSSL* ssl, const unsigned char* der,
+int cI_use_PrivateKey_ASN1(int pri, CI* ssl, const unsigned char* der,
     long derSz)
 {
     int ret;
 
-    WOLFSSL_ENTER("wolfSSL_use_PrivateKey_ASN1");
+    CI_ENTER("cI_use_PrivateKey_ASN1");
 
     (void)pri;
 
@@ -3452,8 +3452,8 @@ int wolfSSL_use_PrivateKey_ASN1(int pri, WOLFSSL* ssl, const unsigned char* der,
         ret = 0;
     }
     else {
-        ret = wolfSSL_use_PrivateKey_buffer(ssl, der, derSz,
-            WOLFSSL_FILETYPE_ASN1);
+        ret = cI_use_PrivateKey_buffer(ssl, der, derSz,
+            CI_FILETYPE_ASN1);
     }
 
     return ret;
@@ -3468,12 +3468,12 @@ int wolfSSL_use_PrivateKey_ASN1(int pri, WOLFSSL* ssl, const unsigned char* der,
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_CTX_use_PrivateKey_ASN1(int pri, WOLFSSL_CTX* ctx,
+int cI_CTX_use_PrivateKey_ASN1(int pri, CI_CTX* ctx,
     unsigned char* der, long derSz)
 {
     int ret;
 
-    WOLFSSL_ENTER("wolfSSL_CTX_use_PrivateKey_ASN1");
+    CI_ENTER("cI_CTX_use_PrivateKey_ASN1");
 
     (void)pri;
 
@@ -3482,8 +3482,8 @@ int wolfSSL_CTX_use_PrivateKey_ASN1(int pri, WOLFSSL_CTX* ctx,
         ret = 0;
     }
     else {
-        ret = wolfSSL_CTX_use_PrivateKey_buffer(ctx, der, derSz,
-            WOLFSSL_FILETYPE_ASN1);
+        ret = cI_CTX_use_PrivateKey_buffer(ctx, der, derSz,
+            CI_FILETYPE_ASN1);
     }
 
     return ret;
@@ -3499,19 +3499,19 @@ int wolfSSL_CTX_use_PrivateKey_ASN1(int pri, WOLFSSL_CTX* ctx,
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_use_RSAPrivateKey_ASN1(WOLFSSL* ssl, unsigned char* der, long derSz)
+int cI_use_RSAPrivateKey_ASN1(CI* ssl, unsigned char* der, long derSz)
 {
     int ret;
 
-    WOLFSSL_ENTER("wolfSSL_use_RSAPrivateKey_ASN1");
+    CI_ENTER("cI_use_RSAPrivateKey_ASN1");
 
     /* Validate parameters. */
     if ((ssl == NULL) || (der == NULL)) {
         ret = 0;
     }
     else {
-        ret = wolfSSL_use_PrivateKey_buffer(ssl, der, derSz,
-            WOLFSSL_FILETYPE_ASN1);
+        ret = cI_use_PrivateKey_buffer(ssl, der, derSz,
+            CI_FILETYPE_ASN1);
     }
 
     return ret;
@@ -3525,11 +3525,11 @@ int wolfSSL_use_RSAPrivateKey_ASN1(WOLFSSL* ssl, unsigned char* der, long derSz)
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_use_certificate(WOLFSSL* ssl, WOLFSSL_X509* x509)
+int cI_use_certificate(CI* ssl, CI_X509* x509)
 {
     int ret;
 
-    WOLFSSL_ENTER("wolfSSL_use_certificate");
+    CI_ENTER("cI_use_certificate");
 
     /* Validate parameters. */
     if ((ssl == NULL) || (x509 == NULL) || (x509->derCert == NULL)) {
@@ -3540,7 +3540,7 @@ int wolfSSL_use_certificate(WOLFSSL* ssl, WOLFSSL_X509* x509)
 
         /* Get DER encoded certificate data from X509 object. */
         ret = ProcessBuffer(NULL, x509->derCert->buffer, x509->derCert->length,
-            WOLFSSL_FILETYPE_ASN1, CERT_TYPE, ssl, &idx, 0,
+            CI_FILETYPE_ASN1, CERT_TYPE, ssl, &idx, 0,
             GET_VERIFY_SETTING_SSL(ssl));
     }
 
@@ -3558,12 +3558,12 @@ int wolfSSL_use_certificate(WOLFSSL* ssl, WOLFSSL_X509* x509)
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_use_certificate_ASN1(WOLFSSL* ssl, const unsigned char* der,
+int cI_use_certificate_ASN1(CI* ssl, const unsigned char* der,
     int derSz)
 {
     int ret;
 
-    WOLFSSL_ENTER("wolfSSL_use_certificate_ASN1");
+    CI_ENTER("cI_use_certificate_ASN1");
 
     /* Validate parameters. */
     if ((ssl == NULL) || (der == NULL)) {
@@ -3572,7 +3572,7 @@ int wolfSSL_use_certificate_ASN1(WOLFSSL* ssl, const unsigned char* der,
     else {
         long idx = 0;
 
-        ret = ProcessBuffer(NULL, der, derSz, WOLFSSL_FILETYPE_ASN1, CERT_TYPE,
+        ret = ProcessBuffer(NULL, der, derSz, CI_FILETYPE_ASN1, CERT_TYPE,
             ssl, &idx, 0, GET_VERIFY_SETTING_SSL(ssl));
     }
 
@@ -3587,17 +3587,17 @@ int wolfSSL_use_certificate_ASN1(WOLFSSL* ssl, const unsigned char* der,
  * @param [in, out] ssl     SSL object.
  * @param [in]      file    Name of file.
  * @param [in]      format  Format of data:
- *                            WOLFSSL_FILETYPE_PEM or WOLFSSL_FILETYPE_ASN1.
+ *                            CI_FILETYPE_PEM or CI_FILETYPE_ASN1.
  * @return  1 on success.
  * @return  0 on failure.
  * @return  BAD_FUNC_ARG when ssl is NULL.
  */
-WOLFSSL_ABI
-int wolfSSL_use_certificate_file(WOLFSSL* ssl, const char* file, int format)
+CI_ABI
+int cI_use_certificate_file(CI* ssl, const char* file, int format)
 {
     int ret;
 
-    WOLFSSL_ENTER("wolfSSL_use_certificate_file");
+    CI_ENTER("cI_use_certificate_file");
 
     /* Validate parameters. */
     if (ssl == NULL) {
@@ -3619,17 +3619,17 @@ int wolfSSL_use_certificate_file(WOLFSSL* ssl, const char* file, int format)
  * @param [in, out] ssl     SSL object.
  * @param [in]      file    Name of file.
  * @param [in]      format  Format of data:
- *                            WOLFSSL_FILETYPE_PEM or WOLFSSL_FILETYPE_ASN1.
+ *                            CI_FILETYPE_PEM or CI_FILETYPE_ASN1.
  * @return  1 on success.
  * @return  0 on failure.
  * @return  BAD_FUNC_ARG when ssl is NULL.
  */
-WOLFSSL_ABI
-int wolfSSL_use_PrivateKey_file(WOLFSSL* ssl, const char* file, int format)
+CI_ABI
+int cI_use_PrivateKey_file(CI* ssl, const char* file, int format)
 {
     int ret;
 
-    WOLFSSL_ENTER("wolfSSL_use_PrivateKey_file");
+    CI_ENTER("cI_use_PrivateKey_file");
 
     /* Validate parameters. */
     if (ssl == NULL) {
@@ -3656,19 +3656,19 @@ int wolfSSL_use_PrivateKey_file(WOLFSSL* ssl, const char* file, int format)
  * @return  0 on failure.
  * @return  BAD_FUNC_ARG when ssl is NULL.
  */
-WOLFSSL_ABI
-int wolfSSL_use_certificate_chain_file(WOLFSSL* ssl, const char* file)
+CI_ABI
+int cI_use_certificate_chain_file(CI* ssl, const char* file)
 {
     int ret;
 
-    WOLFSSL_ENTER("wolfSSL_use_certificate_chain_file");
+    CI_ENTER("cI_use_certificate_chain_file");
 
     /* Validate parameters. */
     if (ssl == NULL) {
         ret = BAD_FUNC_ARG;
     }
     else {
-        ret = ProcessFile(ssl->ctx, file, WOLFSSL_FILETYPE_PEM, CERT_TYPE, ssl,
+        ret = ProcessFile(ssl->ctx, file, CI_FILETYPE_PEM, CERT_TYPE, ssl,
             1, NULL, GET_VERIFY_SETTING_SSL(ssl));
         /* Return 1 on success or 0 on failure. */
         ret = WS_RC(ret);
@@ -3682,18 +3682,18 @@ int wolfSSL_use_certificate_chain_file(WOLFSSL* ssl, const char* file)
  * @param [in, out] ssl     SSL object.
  * @param [in]      file    Name of file.
  * @param [in]      format  Format of data:
- *                            WOLFSSL_FILETYPE_PEM or WOLFSSL_FILETYPE_ASN1.
+ *                            CI_FILETYPE_PEM or CI_FILETYPE_ASN1.
  * @return  1 on success.
  * @return  0 on failure.
  * @return  BAD_FUNC_ARG when ssl is NULL.
  */
-int wolfSSL_use_certificate_chain_file_format(WOLFSSL* ssl, const char* file,
+int cI_use_certificate_chain_file_format(CI* ssl, const char* file,
     int format)
 {
     int ret;
 
     /* process up to MAX_CHAIN_DEPTH plus subject cert */
-    WOLFSSL_ENTER("wolfSSL_use_certificate_chain_file_format");
+    CI_ENTER("cI_use_certificate_chain_file_format");
 
     /* Validate parameters. */
     if (ssl == NULL) {
@@ -3719,16 +3719,16 @@ int wolfSSL_use_certificate_chain_file_format(WOLFSSL* ssl, const char* file,
  * @param [in, out] ctx     SSL context object.
  * @param [in]      file    Name of file.
  * @param [in]      format  Format of data:
- *                            WOLFSSL_FILETYPE_PEM or WOLFSSL_FILETYPE_ASN1.
+ *                            CI_FILETYPE_PEM or CI_FILETYPE_ASN1.
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_CTX_use_RSAPrivateKey_file(WOLFSSL_CTX* ctx,const char* file,
+int cI_CTX_use_RSAPrivateKey_file(CI_CTX* ctx,const char* file,
     int format)
 {
-    WOLFSSL_ENTER("wolfSSL_CTX_use_RSAPrivateKey_file");
+    CI_ENTER("cI_CTX_use_RSAPrivateKey_file");
 
-    return wolfSSL_CTX_use_PrivateKey_file(ctx, file, format);
+    return cI_CTX_use_PrivateKey_file(ctx, file, format);
 }
 
 /* Load an RSA private key from a file into SSL.
@@ -3736,16 +3736,16 @@ int wolfSSL_CTX_use_RSAPrivateKey_file(WOLFSSL_CTX* ctx,const char* file,
  * @param [in, out] ssl     SSL object.
  * @param [in]      file    Name of file.
  * @param [in]      format  Format of data:
- *                            WOLFSSL_FILETYPE_PEM or WOLFSSL_FILETYPE_ASN1.
+ *                            CI_FILETYPE_PEM or CI_FILETYPE_ASN1.
  * @return  1 on success.
  * @return  0 on failure.
  * @return  BAD_FUNC_ARG when ssl is NULL.
  */
-int wolfSSL_use_RSAPrivateKey_file(WOLFSSL* ssl, const char* file, int format)
+int cI_use_RSAPrivateKey_file(CI* ssl, const char* file, int format)
 {
-    WOLFSSL_ENTER("wolfSSL_use_RSAPrivateKey_file");
+    CI_ENTER("cI_use_RSAPrivateKey_file");
 
-    return wolfSSL_use_PrivateKey_file(ssl, file, format);
+    return cI_use_PrivateKey_file(ssl, file, format);
 }
 #endif /* NO_FILESYSTEM */
 
@@ -3757,30 +3757,30 @@ int wolfSSL_use_RSAPrivateKey_file(WOLFSSL* ssl, const char* file, int format)
  * @param [in]      in         Buffer holding certificate or private key.
  * @param [in]      sz         Length of data in buffer in bytes.
  * @param [in]      format     Format of data:
- *                               WOLFSSL_FILETYPE_PEM or WOLFSSL_FILETYPE_ASN1.
+ *                               CI_FILETYPE_PEM or CI_FILETYPE_ASN1.
  * @param [in]      userChain  Whether file contains chain of certificates.
  * @param [in]      flags      Flags representing options for loading.
  * @return  1 on success.
  * @return  0 on failure.
  * @return  Negative on error.
  */
-int wolfSSL_CTX_load_verify_buffer_ex(WOLFSSL_CTX* ctx, const unsigned char* in,
+int cI_CTX_load_verify_buffer_ex(CI_CTX* ctx, const unsigned char* in,
     long sz, int format, int userChain, word32 flags)
 {
     int ret;
     int verify;
 
-    WOLFSSL_ENTER("wolfSSL_CTX_load_verify_buffer_ex");
+    CI_ENTER("cI_CTX_load_verify_buffer_ex");
 
     /* Get setting on how to verify certificates. */
     verify = GET_VERIFY_SETTING_CTX(ctx);
     /* Overwrite setting when flag set. */
-    if (flags & WOLFSSL_LOAD_FLAG_DATE_ERR_OKAY) {
+    if (flags & CI_LOAD_FLAG_DATE_ERR_OKAY) {
         verify = VERIFY_SKIP_DATE;
     }
 
     /* When PEM, treat as certificate chain of CA certificates. */
-    if (format == WOLFSSL_FILETYPE_PEM) {
+    if (format == CI_FILETYPE_PEM) {
         ret = ProcessChainBuffer(ctx, NULL, in, sz, CA_TYPE, verify);
     }
     /* When DER, load the CA certificate. */
@@ -3788,14 +3788,14 @@ int wolfSSL_CTX_load_verify_buffer_ex(WOLFSSL_CTX* ctx, const unsigned char* in,
         ret = ProcessBuffer(ctx, in, sz, format, CA_TYPE, NULL, NULL,
             userChain, verify);
     }
-#if defined(WOLFSSL_TRUST_PEER_CERT) && defined(OPENSSL_COMPATIBLE_DEFAULTS)
+#if defined(CI_TRUST_PEER_CERT) && defined(OPENSSL_COMPATIBLE_DEFAULTS)
     if (ret == 1) {
         /* Load certificate/s as trusted peer certificate. */
-        ret = wolfSSL_CTX_trust_peer_buffer(ctx, in, sz, format);
+        ret = cI_CTX_trust_peer_buffer(ctx, in, sz, format);
     }
 #endif
 
-    WOLFSSL_LEAVE("wolfSSL_CTX_load_verify_buffer_ex", ret);
+    CI_LEAVE("cI_CTX_load_verify_buffer_ex", ret);
     return ret;
 }
 
@@ -3805,16 +3805,16 @@ int wolfSSL_CTX_load_verify_buffer_ex(WOLFSSL_CTX* ctx, const unsigned char* in,
  * @param [in]      in      Buffer holding certificate or private key.
  * @param [in]      sz      Length of data in buffer in bytes.
  * @param [in]      format  Format of data:
- *                            WOLFSSL_FILETYPE_PEM or WOLFSSL_FILETYPE_ASN1.
+ *                            CI_FILETYPE_PEM or CI_FILETYPE_ASN1.
  * @return  1 on success.
  * @return  0 on failure.
  * @return  Negative on error.
  */
-int wolfSSL_CTX_load_verify_buffer(WOLFSSL_CTX* ctx, const unsigned char* in,
+int cI_CTX_load_verify_buffer(CI_CTX* ctx, const unsigned char* in,
     long sz, int format)
 {
-    return wolfSSL_CTX_load_verify_buffer_ex(ctx, in, sz, format, 0,
-        WOLFSSL_LOAD_VERIFY_DEFAULT_FLAGS);
+    return cI_CTX_load_verify_buffer_ex(ctx, in, sz, format, 0,
+        CI_LOAD_VERIFY_DEFAULT_FLAGS);
 }
 
 /* Load a buffer of certificate chain into SSL context.
@@ -3823,52 +3823,52 @@ int wolfSSL_CTX_load_verify_buffer(WOLFSSL_CTX* ctx, const unsigned char* in,
  * @param [in]      in      Buffer holding certificate chain.
  * @param [in]      sz      Length of data in buffer in bytes.
  * @param [in]      format  Format of data:
- *                            WOLFSSL_FILETYPE_PEM or WOLFSSL_FILETYPE_ASN1.
+ *                            CI_FILETYPE_PEM or CI_FILETYPE_ASN1.
  * @return  1 on success.
  * @return  0 on failure.
  * @return  Negative on error.
  */
-int wolfSSL_CTX_load_verify_chain_buffer_format(WOLFSSL_CTX* ctx,
+int cI_CTX_load_verify_chain_buffer_format(CI_CTX* ctx,
     const unsigned char* in, long sz, int format)
 {
-    return wolfSSL_CTX_load_verify_buffer_ex(ctx, in, sz, format, 1,
-        WOLFSSL_LOAD_VERIFY_DEFAULT_FLAGS);
+    return cI_CTX_load_verify_buffer_ex(ctx, in, sz, format, 1,
+        CI_LOAD_VERIFY_DEFAULT_FLAGS);
 }
 
 
-#ifdef WOLFSSL_TRUST_PEER_CERT
+#ifdef CI_TRUST_PEER_CERT
 /* Load a buffer of certificate/s into SSL context.
  *
  * @param [in, out] ctx     SSL context object.
  * @param [in]      in      Buffer holding certificate/s.
  * @param [in]      sz      Length of data in buffer in bytes.
  * @param [in]      format  Format of data:
- *                            WOLFSSL_FILETYPE_PEM or WOLFSSL_FILETYPE_ASN1.
+ *                            CI_FILETYPE_PEM or CI_FILETYPE_ASN1.
  * @return  1 on success.
  * @return  0 on failure.
  * @return  BAD_FUNC_ARG when ctx or in is NULL, or sz is less than zero.
  */
-int wolfSSL_CTX_trust_peer_buffer(WOLFSSL_CTX* ctx, const unsigned char* in,
+int cI_CTX_trust_peer_buffer(CI_CTX* ctx, const unsigned char* in,
     long sz, int format)
 {
     int ret;
     int verify;
 
-    WOLFSSL_ENTER("wolfSSL_CTX_trust_peer_buffer");
+    CI_ENTER("cI_CTX_trust_peer_buffer");
 
     /* Validate parameters. */
     if ((ctx == NULL) || (in == NULL) || (sz < 0)) {
         ret = BAD_FUNC_ARG;
     }
     else {
-    #if WOLFSSL_LOAD_VERIFY_DEFAULT_FLAGS & WOLFSSL_LOAD_FLAG_DATE_ERR_OKAY
+    #if CI_LOAD_VERIFY_DEFAULT_FLAGS & CI_LOAD_FLAG_DATE_ERR_OKAY
         verify = VERIFY_SKIP_DATE;
     #else
         verify = GET_VERIFY_SETTING_CTX(ctx);
     #endif
 
         /* When PEM, treat as certificate chain of trusted peer certificates. */
-        if (format == WOLFSSL_FILETYPE_PEM) {
+        if (format == CI_FILETYPE_PEM) {
             ret = ProcessChainBuffer(ctx, NULL, in, sz, TRUSTED_PEER_TYPE,
                 verify);
         }
@@ -3881,7 +3881,7 @@ int wolfSSL_CTX_trust_peer_buffer(WOLFSSL_CTX* ctx, const unsigned char* in,
 
     return ret;
 }
-#endif /* WOLFSSL_TRUST_PEER_CERT */
+#endif /* CI_TRUST_PEER_CERT */
 
 /* Load a certificate in a buffer into SSL context.
  *
@@ -3889,20 +3889,20 @@ int wolfSSL_CTX_trust_peer_buffer(WOLFSSL_CTX* ctx, const unsigned char* in,
  * @param [in]      in      Buffer holding certificate.
  * @param [in]      sz      Size of data in bytes.
  * @param [in]      format  Format of data:
- *                            WOLFSSL_FILETYPE_PEM or WOLFSSL_FILETYPE_ASN1.
+ *                            CI_FILETYPE_PEM or CI_FILETYPE_ASN1.
  * @return  1 on success.
  * @return  0 on failure.
  * @return  Negative on error.
  */
-int wolfSSL_CTX_use_certificate_buffer(WOLFSSL_CTX* ctx,
+int cI_CTX_use_certificate_buffer(CI_CTX* ctx,
     const unsigned char* in, long sz, int format)
 {
     int ret;
 
-    WOLFSSL_ENTER("wolfSSL_CTX_use_certificate_buffer");
+    CI_ENTER("cI_CTX_use_certificate_buffer");
     ret = ProcessBuffer(ctx, in, sz, format, CERT_TYPE, NULL, NULL, 0,
         GET_VERIFY_SETTING_CTX(ctx));
-    WOLFSSL_LEAVE("wolfSSL_CTX_use_certificate_buffer", ret);
+    CI_LEAVE("cI_CTX_use_certificate_buffer", ret);
 
     return ret;
 }
@@ -3913,22 +3913,22 @@ int wolfSSL_CTX_use_certificate_buffer(WOLFSSL_CTX* ctx,
  * @param [in]      in      Buffer holding private key.
  * @param [in]      sz      Size of data in bytes.
  * @param [in]      format  Format of data:
- *                            WOLFSSL_FILETYPE_PEM or WOLFSSL_FILETYPE_ASN1.
+ *                            CI_FILETYPE_PEM or CI_FILETYPE_ASN1.
  * @return  1 on success.
  * @return  0 on failure.
  * @return  Negative on error.
  */
-int wolfSSL_CTX_use_PrivateKey_buffer(WOLFSSL_CTX* ctx, const unsigned char* in,
+int cI_CTX_use_PrivateKey_buffer(CI_CTX* ctx, const unsigned char* in,
     long sz, int format)
 {
     int ret;
     long consumed = 0;
 
-    WOLFSSL_ENTER("wolfSSL_CTX_use_PrivateKey_buffer");
+    CI_ENTER("cI_CTX_use_PrivateKey_buffer");
 
     ret = ProcessBuffer(ctx, in, sz, format, PRIVATEKEY_TYPE, NULL, &consumed,
         0, GET_VERIFY_SETTING_CTX(ctx));
-#ifdef WOLFSSL_DUAL_ALG_CERTS
+#ifdef CI_DUAL_ALG_CERTS
     if ((ret == 1) && (consumed < sz)) {
         /* When support for dual algorithm certificates is enabled, the
          * buffer may contain both the primary and the alternative
@@ -3941,24 +3941,24 @@ int wolfSSL_CTX_use_PrivateKey_buffer(WOLFSSL_CTX* ctx, const unsigned char* in,
 
     (void)consumed;
 
-    WOLFSSL_LEAVE("wolfSSL_CTX_use_PrivateKey_buffer", ret);
+    CI_LEAVE("cI_CTX_use_PrivateKey_buffer", ret);
     return ret;
 }
 
-#ifdef WOLFSSL_DUAL_ALG_CERTS
-int wolfSSL_CTX_use_AltPrivateKey_buffer(WOLFSSL_CTX* ctx,
+#ifdef CI_DUAL_ALG_CERTS
+int cI_CTX_use_AltPrivateKey_buffer(CI_CTX* ctx,
     const unsigned char* in, long sz, int format)
 {
     int ret;
 
-    WOLFSSL_ENTER("wolfSSL_CTX_use_AltPrivateKey_buffer");
+    CI_ENTER("cI_CTX_use_AltPrivateKey_buffer");
     ret = ProcessBuffer(ctx, in, sz, format, ALT_PRIVATEKEY_TYPE, NULL,
         NULL, 0, GET_VERIFY_SETTING_CTX(ctx));
-    WOLFSSL_LEAVE("wolfSSL_CTX_use_AltPrivateKey_buffer", ret);
+    CI_LEAVE("cI_CTX_use_AltPrivateKey_buffer", ret);
 
     return ret;
 }
-#endif /* WOLFSSL_DUAL_ALG_CERTS */
+#endif /* CI_DUAL_ALG_CERTS */
 
 #ifdef WOLF_PRIVATE_KEY_ID
 /* Load the id of a private key into SSL context.
@@ -3970,7 +3970,7 @@ int wolfSSL_CTX_use_AltPrivateKey_buffer(WOLFSSL_CTX* ctx,
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_CTX_use_PrivateKey_Id(WOLFSSL_CTX* ctx, const unsigned char* id,
+int cI_CTX_use_PrivateKey_Id(CI_CTX* ctx, const unsigned char* id,
     long sz, int devId)
 {
     int ret = 1;
@@ -3993,10 +3993,10 @@ int wolfSSL_CTX_use_PrivateKey_Id(WOLFSSL_CTX* ctx, const unsigned char* id,
             ctx->privateKeyDevId = ctx->devId;
         }
 
-    #ifdef WOLFSSL_DUAL_ALG_CERTS
+    #ifdef CI_DUAL_ALG_CERTS
         /* Set the ID for the alternative key, too. User can still override that
          * afterwards. */
-        ret = wolfSSL_CTX_use_AltPrivateKey_Id(ctx, id, sz, devId);
+        ret = cI_CTX_use_AltPrivateKey_Id(ctx, id, sz, devId);
     #endif
     }
 
@@ -4013,10 +4013,10 @@ int wolfSSL_CTX_use_PrivateKey_Id(WOLFSSL_CTX* ctx, const unsigned char* id,
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_CTX_use_PrivateKey_id(WOLFSSL_CTX* ctx, const unsigned char* id,
+int cI_CTX_use_PrivateKey_id(CI_CTX* ctx, const unsigned char* id,
     long sz, int devId, long keySz)
 {
-    int ret = wolfSSL_CTX_use_PrivateKey_Id(ctx, id, sz, devId);
+    int ret = cI_CTX_use_PrivateKey_Id(ctx, id, sz, devId);
     if (ret == 1) {
         /* Set the key size which normally is calculated during decoding. */
         ctx->privateKeySz = (int)keySz;
@@ -4033,7 +4033,7 @@ int wolfSSL_CTX_use_PrivateKey_id(WOLFSSL_CTX* ctx, const unsigned char* id,
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_CTX_use_PrivateKey_Label(WOLFSSL_CTX* ctx, const char* label,
+int cI_CTX_use_PrivateKey_Label(CI_CTX* ctx, const char* label,
     int devId)
 {
     int ret = 1;
@@ -4057,18 +4057,18 @@ int wolfSSL_CTX_use_PrivateKey_Label(WOLFSSL_CTX* ctx, const char* label,
             ctx->privateKeyDevId = ctx->devId;
         }
 
-    #ifdef WOLFSSL_DUAL_ALG_CERTS
+    #ifdef CI_DUAL_ALG_CERTS
         /* Set the ID for the alternative key, too. User can still override that
          * afterwards. */
-        ret = wolfSSL_CTX_use_AltPrivateKey_Label(ctx, label, devId);
+        ret = cI_CTX_use_AltPrivateKey_Label(ctx, label, devId);
     #endif
     }
 
     return ret;
 }
 
-#ifdef WOLFSSL_DUAL_ALG_CERTS
-int wolfSSL_CTX_use_AltPrivateKey_Id(WOLFSSL_CTX* ctx, const unsigned char* id,
+#ifdef CI_DUAL_ALG_CERTS
+int cI_CTX_use_AltPrivateKey_Id(CI_CTX* ctx, const unsigned char* id,
     long sz, int devId)
 {
     int ret = 1;
@@ -4098,10 +4098,10 @@ int wolfSSL_CTX_use_AltPrivateKey_Id(WOLFSSL_CTX* ctx, const unsigned char* id,
     return ret;
 }
 
-int wolfSSL_CTX_use_AltPrivateKey_id(WOLFSSL_CTX* ctx, const unsigned char* id,
+int cI_CTX_use_AltPrivateKey_id(CI_CTX* ctx, const unsigned char* id,
     long sz, int devId, long keySz)
 {
-    int ret = wolfSSL_CTX_use_AltPrivateKey_Id(ctx, id, sz, devId);
+    int ret = cI_CTX_use_AltPrivateKey_Id(ctx, id, sz, devId);
     if (ret == 1) {
         ctx->altPrivateKeySz = (word32)keySz;
     }
@@ -4109,7 +4109,7 @@ int wolfSSL_CTX_use_AltPrivateKey_id(WOLFSSL_CTX* ctx, const unsigned char* id,
     return ret;
 }
 
-int wolfSSL_CTX_use_AltPrivateKey_Label(WOLFSSL_CTX* ctx, const char* label,
+int cI_CTX_use_AltPrivateKey_Label(CI_CTX* ctx, const char* label,
     int devId)
 {
     int ret = 1;
@@ -4140,7 +4140,7 @@ int wolfSSL_CTX_use_AltPrivateKey_Label(WOLFSSL_CTX* ctx, const char* label,
 
     return ret;
 }
-#endif /* WOLFSSL_DUAL_ALG_CERTS */
+#endif /* CI_DUAL_ALG_CERTS */
 #endif /* WOLF_PRIVATE_KEY_ID */
 
 /* Load a certificate chain in a buffer into SSL context.
@@ -4149,15 +4149,15 @@ int wolfSSL_CTX_use_AltPrivateKey_Label(WOLFSSL_CTX* ctx, const char* label,
  * @param [in]      in      Buffer holding DER encoded certificate chain.
  * @param [in]      sz      Size of data in bytes.
  * @param [in]      format  Format of data:
- *                            WOLFSSL_FILETYPE_PEM or WOLFSSL_FILETYPE_ASN1.
+ *                            CI_FILETYPE_PEM or CI_FILETYPE_ASN1.
  * @return  1 on success.
  * @return  0 on failure.
  * @return  Negative on error.
  */
-int wolfSSL_CTX_use_certificate_chain_buffer_format(WOLFSSL_CTX* ctx,
+int cI_CTX_use_certificate_chain_buffer_format(CI_CTX* ctx,
     const unsigned char* in, long sz, int format)
 {
-    WOLFSSL_ENTER("wolfSSL_CTX_use_certificate_chain_buffer_format");
+    CI_ENTER("cI_CTX_use_certificate_chain_buffer_format");
     return ProcessBuffer(ctx, in, sz, format, CERT_TYPE, NULL, NULL, 1,
         GET_VERIFY_SETTING_CTX(ctx));
 }
@@ -4171,11 +4171,11 @@ int wolfSSL_CTX_use_certificate_chain_buffer_format(WOLFSSL_CTX* ctx,
  * @return  0 on failure.
  * @return  Negative on error.
  */
-int wolfSSL_CTX_use_certificate_chain_buffer(WOLFSSL_CTX* ctx,
+int cI_CTX_use_certificate_chain_buffer(CI_CTX* ctx,
     const unsigned char* in, long sz)
 {
-    return wolfSSL_CTX_use_certificate_chain_buffer_format(ctx, in, sz,
-        WOLFSSL_FILETYPE_PEM);
+    return cI_CTX_use_certificate_chain_buffer_format(ctx, in, sz,
+        CI_FILETYPE_PEM);
 }
 
 /* Load a user certificate in a buffer into SSL.
@@ -4184,17 +4184,17 @@ int wolfSSL_CTX_use_certificate_chain_buffer(WOLFSSL_CTX* ctx,
  * @param [in]      in      Buffer holding user certificate.
  * @param [in]      sz      Size of data in bytes.
  * @param [in]      format  Format of data:
- *                            WOLFSSL_FILETYPE_PEM or WOLFSSL_FILETYPE_ASN1.
+ *                            CI_FILETYPE_PEM or CI_FILETYPE_ASN1.
  * @return  1 on success.
  * @return  0 on failure.
  * @return  BAD_FUNC_ARG when ssl is NULL.
  */
-int wolfSSL_use_certificate_buffer(WOLFSSL* ssl, const unsigned char* in,
+int cI_use_certificate_buffer(CI* ssl, const unsigned char* in,
     long sz, int format)
 {
     int ret;
 
-    WOLFSSL_ENTER("wolfSSL_use_certificate_buffer");
+    CI_ENTER("cI_use_certificate_buffer");
 
     /* Validate parameters. */
     if (ssl == NULL) {
@@ -4214,18 +4214,18 @@ int wolfSSL_use_certificate_buffer(WOLFSSL* ssl, const unsigned char* in,
  * @param [in]      in      Buffer holding private key.
  * @param [in]      sz      Size of data in bytes.
  * @param [in]      format  Format of data:
- *                            WOLFSSL_FILETYPE_PEM or WOLFSSL_FILETYPE_ASN1.
+ *                            CI_FILETYPE_PEM or CI_FILETYPE_ASN1.
  * @return  1 on success.
  * @return  0 on failure.
  * @return  BAD_FUNC_ARG when ssl is NULL.
  */
-int wolfSSL_use_PrivateKey_buffer(WOLFSSL* ssl, const unsigned char* in,
+int cI_use_PrivateKey_buffer(CI* ssl, const unsigned char* in,
     long sz, int format)
 {
     int ret;
     long consumed = 0;
 
-    WOLFSSL_ENTER("wolfSSL_use_PrivateKey_buffer");
+    CI_ENTER("cI_use_PrivateKey_buffer");
 
     /* Validate parameters. */
     if (ssl == NULL) {
@@ -4234,7 +4234,7 @@ int wolfSSL_use_PrivateKey_buffer(WOLFSSL* ssl, const unsigned char* in,
     else {
         ret = ProcessBuffer(ssl->ctx, in, sz, format, PRIVATEKEY_TYPE, ssl,
             &consumed, 0, GET_VERIFY_SETTING_SSL(ssl));
-    #ifdef WOLFSSL_DUAL_ALG_CERTS
+    #ifdef CI_DUAL_ALG_CERTS
         if ((ret == 1) && (consumed < sz)) {
             /* When support for dual algorithm certificates is enabled, the
              * buffer may contain both the primary and the alternative
@@ -4249,20 +4249,20 @@ int wolfSSL_use_PrivateKey_buffer(WOLFSSL* ssl, const unsigned char* in,
     return ret;
 }
 
-#ifdef WOLFSSL_DUAL_ALG_CERTS
-int wolfSSL_use_AltPrivateKey_buffer(WOLFSSL* ssl, const unsigned char* in,
+#ifdef CI_DUAL_ALG_CERTS
+int cI_use_AltPrivateKey_buffer(CI* ssl, const unsigned char* in,
     long sz, int format)
 {
     int ret;
 
-    WOLFSSL_ENTER("wolfSSL_use_AltPrivateKey_buffer");
+    CI_ENTER("cI_use_AltPrivateKey_buffer");
     ret = ProcessBuffer(ssl->ctx, in, sz, format, ALT_PRIVATEKEY_TYPE, ssl,
         NULL, 0, GET_VERIFY_SETTING_SSL(ssl));
-    WOLFSSL_LEAVE("wolfSSL_use_AltPrivateKey_buffer", ret);
+    CI_LEAVE("cI_use_AltPrivateKey_buffer", ret);
 
     return ret;
 }
-#endif /* WOLFSSL_DUAL_ALG_CERTS */
+#endif /* CI_DUAL_ALG_CERTS */
 
 #ifdef WOLF_PRIVATE_KEY_ID
 /* Load the id of a private key into SSL.
@@ -4274,7 +4274,7 @@ int wolfSSL_use_AltPrivateKey_buffer(WOLFSSL* ssl, const unsigned char* in,
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_use_PrivateKey_Id(WOLFSSL* ssl, const unsigned char* id,
+int cI_use_PrivateKey_Id(CI* ssl, const unsigned char* id,
                               long sz, int devId)
 {
     int ret = 1;
@@ -4282,7 +4282,7 @@ int wolfSSL_use_PrivateKey_Id(WOLFSSL* ssl, const unsigned char* id,
     /* Dispose of old private key if owned and allocate and copy in id. */
     if (ssl->buffers.weOwnKey) {
         FreeDer(&ssl->buffers.key);
-    #ifdef WOLFSSL_BLIND_PRIVATE_KEY
+    #ifdef CI_BLIND_PRIVATE_KEY
         FreeDer(&ssl->buffers.keyMask);
     #endif
     }
@@ -4304,10 +4304,10 @@ int wolfSSL_use_PrivateKey_Id(WOLFSSL* ssl, const unsigned char* id,
             ssl->buffers.keyDevId = ssl->devId;
         }
 
-    #ifdef WOLFSSL_DUAL_ALG_CERTS
+    #ifdef CI_DUAL_ALG_CERTS
         /* Set the ID for the alternative key, too. User can still override that
          * afterwards. */
-        ret = wolfSSL_use_AltPrivateKey_Id(ssl, id, sz, devId);
+        ret = cI_use_AltPrivateKey_Id(ssl, id, sz, devId);
     #endif
     }
 
@@ -4324,10 +4324,10 @@ int wolfSSL_use_PrivateKey_Id(WOLFSSL* ssl, const unsigned char* id,
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_use_PrivateKey_id(WOLFSSL* ssl, const unsigned char* id,
+int cI_use_PrivateKey_id(CI* ssl, const unsigned char* id,
     long sz, int devId, long keySz)
 {
-    int ret = wolfSSL_use_PrivateKey_Id(ssl, id, sz, devId);
+    int ret = cI_use_PrivateKey_Id(ssl, id, sz, devId);
     if (ret == 1) {
         /* Set the key size which normally is calculated during decoding. */
         ssl->buffers.keySz = (int)keySz;
@@ -4344,7 +4344,7 @@ int wolfSSL_use_PrivateKey_id(WOLFSSL* ssl, const unsigned char* id,
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_use_PrivateKey_Label(WOLFSSL* ssl, const char* label, int devId)
+int cI_use_PrivateKey_Label(CI* ssl, const char* label, int devId)
 {
     int ret = 1;
     word32 sz = (word32)XSTRLEN(label) + 1;
@@ -4352,7 +4352,7 @@ int wolfSSL_use_PrivateKey_Label(WOLFSSL* ssl, const char* label, int devId)
     /* Dispose of old private key if owned and allocate and copy in label. */
     if (ssl->buffers.weOwnKey) {
         FreeDer(&ssl->buffers.key);
-    #ifdef WOLFSSL_BLIND_PRIVATE_KEY
+    #ifdef CI_BLIND_PRIVATE_KEY
         FreeDer(&ssl->buffers.keyMask);
     #endif
     }
@@ -4374,18 +4374,18 @@ int wolfSSL_use_PrivateKey_Label(WOLFSSL* ssl, const char* label, int devId)
             ssl->buffers.keyDevId = ssl->devId;
         }
 
-    #ifdef WOLFSSL_DUAL_ALG_CERTS
+    #ifdef CI_DUAL_ALG_CERTS
         /* Set the label for the alternative key, too. User can still override
          * that afterwards. */
-        ret = wolfSSL_use_AltPrivateKey_Label(ssl, label, devId);
+        ret = cI_use_AltPrivateKey_Label(ssl, label, devId);
     #endif
     }
 
     return ret;
 }
 
-#ifdef WOLFSSL_DUAL_ALG_CERTS
-int wolfSSL_use_AltPrivateKey_Id(WOLFSSL* ssl, const unsigned char* id, long sz,
+#ifdef CI_DUAL_ALG_CERTS
+int cI_use_AltPrivateKey_Id(CI* ssl, const unsigned char* id, long sz,
     int devId)
 {
     int ret = 1;
@@ -4397,7 +4397,7 @@ int wolfSSL_use_AltPrivateKey_Id(WOLFSSL* ssl, const unsigned char* id, long sz,
     if (ret == 1) {
         if (ssl->buffers.weOwnAltKey) {
             FreeDer(&ssl->buffers.altKey);
-        #ifdef WOLFSSL_BLIND_PRIVATE_KEY
+        #ifdef CI_BLIND_PRIVATE_KEY
             FreeDer(&ssl->buffers.altKeyMask);
         #endif
         }
@@ -4421,10 +4421,10 @@ int wolfSSL_use_AltPrivateKey_Id(WOLFSSL* ssl, const unsigned char* id, long sz,
     return ret;
 }
 
-int wolfSSL_use_AltPrivateKey_id(WOLFSSL* ssl, const unsigned char* id, long sz,
+int cI_use_AltPrivateKey_id(CI* ssl, const unsigned char* id, long sz,
     int devId, long keySz)
 {
-    int ret = wolfSSL_use_AltPrivateKey_Id(ssl, id, sz, devId);
+    int ret = cI_use_AltPrivateKey_Id(ssl, id, sz, devId);
     if (ret == 1) {
         ssl->buffers.altKeySz = (word32)keySz;
     }
@@ -4432,7 +4432,7 @@ int wolfSSL_use_AltPrivateKey_id(WOLFSSL* ssl, const unsigned char* id, long sz,
     return ret;
 }
 
-int wolfSSL_use_AltPrivateKey_Label(WOLFSSL* ssl, const char* label, int devId)
+int cI_use_AltPrivateKey_Label(CI* ssl, const char* label, int devId)
 {
     int ret = 1;
     word32 sz;
@@ -4445,7 +4445,7 @@ int wolfSSL_use_AltPrivateKey_Label(WOLFSSL* ssl, const char* label, int devId)
         sz = (word32)XSTRLEN(label) + 1;
         if (ssl->buffers.weOwnAltKey) {
             FreeDer(&ssl->buffers.altKey);
-        #ifdef WOLFSSL_BLIND_PRIVATE_KEY
+        #ifdef CI_BLIND_PRIVATE_KEY
             FreeDer(&ssl->buffers.altKeyMask);
         #endif
         }
@@ -4468,7 +4468,7 @@ int wolfSSL_use_AltPrivateKey_Label(WOLFSSL* ssl, const char* label, int devId)
 
     return ret;
 }
-#endif /* WOLFSSL_DUAL_ALG_CERTS */
+#endif /* CI_DUAL_ALG_CERTS */
 #endif /* WOLF_PRIVATE_KEY_ID */
 
 /* Load a certificate chain in a buffer into SSL.
@@ -4477,17 +4477,17 @@ int wolfSSL_use_AltPrivateKey_Label(WOLFSSL* ssl, const char* label, int devId)
  * @param [in]      in      Buffer holding DER encoded certificate chain.
  * @param [in]      sz      Size of data in bytes.
  * @param [in]      format  Format of data:
- *                            WOLFSSL_FILETYPE_PEM or WOLFSSL_FILETYPE_ASN1.
+ *                            CI_FILETYPE_PEM or CI_FILETYPE_ASN1.
  * @return  1 on success.
  * @return  0 on failure.
  * @return  BAD_FUNC_ARG when ssl is NULL.
  */
-int wolfSSL_use_certificate_chain_buffer_format(WOLFSSL* ssl,
+int cI_use_certificate_chain_buffer_format(CI* ssl,
     const unsigned char* in, long sz, int format)
 {
     int ret;
 
-    WOLFSSL_ENTER("wolfSSL_use_certificate_chain_buffer_format");
+    CI_ENTER("cI_use_certificate_chain_buffer_format");
 
     /* Validate parameters. */
     if (ssl == NULL) {
@@ -4510,17 +4510,17 @@ int wolfSSL_use_certificate_chain_buffer_format(WOLFSSL* ssl,
  * @return  0 on failure.
  * @return  Negative on error.
  */
-int wolfSSL_use_certificate_chain_buffer(WOLFSSL* ssl, const unsigned char* in,
+int cI_use_certificate_chain_buffer(CI* ssl, const unsigned char* in,
     long sz)
 {
-    return wolfSSL_use_certificate_chain_buffer_format(ssl, in, sz,
-        WOLFSSL_FILETYPE_PEM);
+    return cI_use_certificate_chain_buffer_format(ssl, in, sz,
+        CI_FILETYPE_PEM);
 }
 
 #if defined(OPENSSL_EXTRA) || defined(HAVE_LIGHTY) || \
-    defined(WOLFSSL_MYSQL_COMPATIBLE) || defined(HAVE_STUNNEL) || \
-    defined(WOLFSSL_NGINX) || defined(HAVE_POCO_LIB) || \
-    defined(WOLFSSL_HAPROXY)
+    defined(CI_MYSQL_COMPATIBLE) || defined(HAVE_STUNNEL) || \
+    defined(CI_NGINX) || defined(HAVE_POCO_LIB) || \
+    defined(CI_HAPROXY)
 /* Add certificate to chain.
  *
  * @param [in, out] chain   Buffer holding encoded certificate for TLS.
@@ -4531,7 +4531,7 @@ int wolfSSL_use_certificate_chain_buffer(WOLFSSL* ssl, const unsigned char* in,
  * @return  1 on success.
  * @return  0 on failure.
  */
-static int wolfssl_add_to_chain(DerBuffer** chain, int weOwn, const byte* cert,
+static int ci_add_to_chain(DerBuffer** chain, int weOwn, const byte* cert,
     word32 certSz, void* heap)
 {
     int res = 1;
@@ -4547,7 +4547,7 @@ static int wolfssl_add_to_chain(DerBuffer** chain, int weOwn, const byte* cert,
     /* Allocate DER buffer bug enough to hold old and new certificates. */
     ret = AllocDer(&newChain, len + CERT_HEADER_SZ + certSz, CERT_TYPE, heap);
     if (ret != 0) {
-        WOLFSSL_MSG("AllocDer error");
+        CI_MSG("AllocDer error");
         res = 0;
     }
 
@@ -4582,7 +4582,7 @@ static int wolfssl_add_to_chain(DerBuffer** chain, int weOwn, const byte* cert,
  * @return  1 on success.
  * @return  0 on failure.
  */
-static int wolfssl_ctx_add_to_chain(WOLFSSL_CTX* ctx, const byte* der,
+static int ci_ctx_add_to_chain(CI_CTX* ctx, const byte* der,
     int derSz)
 {
     int res = 1;
@@ -4592,12 +4592,12 @@ static int wolfssl_ctx_add_to_chain(WOLFSSL_CTX* ctx, const byte* der,
     /* Create a DER buffer from DER encoding. */
     ret = AllocCopyDer(&derBuffer, der, (word32)derSz, CERT_TYPE, ctx->heap);
     if (ret != 0) {
-        WOLFSSL_MSG("Memory Error");
+        CI_MSG("Memory Error");
         res = 0;
     }
     if (res == 1) {
         /* Add a user CA certificate to the certificate manager. */
-        res = AddCA(ctx->cm, &derBuffer, WOLFSSL_USER_CA,
+        res = AddCA(ctx->cm, &derBuffer, CI_USER_CA,
             GET_VERIFY_SETTING_CTX(ctx));
         if (res != 1) {
             res = 0;
@@ -4606,8 +4606,8 @@ static int wolfssl_ctx_add_to_chain(WOLFSSL_CTX* ctx, const byte* der,
 
     if (res == 1) {
          /* Add chain to DER buffer. */
-         res = wolfssl_add_to_chain(&ctx->certChain, 1, der, (word32)derSz, ctx->heap);
-    #ifdef WOLFSSL_TLS13
+         res = ci_add_to_chain(&ctx->certChain, 1, der, (word32)derSz, ctx->heap);
+    #ifdef CI_TLS13
         /* Update count of certificates. */
         ctx->certChainCnt++;
     #endif
@@ -4623,35 +4623,35 @@ static int wolfssl_ctx_add_to_chain(WOLFSSL_CTX* ctx, const byte* der,
  * @return  1 on success.
  * @return  0 on failure.
  */
-long wolfSSL_CTX_add_extra_chain_cert(WOLFSSL_CTX* ctx, WOLFSSL_X509* x509)
+long cI_CTX_add_extra_chain_cert(CI_CTX* ctx, CI_X509* x509)
 {
     int   ret = 1;
     int   derSz = 0;
     const byte* der = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_CTX_add_extra_chain_cert");
+    CI_ENTER("cI_CTX_add_extra_chain_cert");
 
     /* Validate parameters. */
     if ((ctx == NULL) || (x509 == NULL)) {
-        WOLFSSL_MSG("Bad Argument");
+        CI_MSG("Bad Argument");
         ret = 0;
     }
 
     if (ret == 1) {
         /* Get the DER encoding of the certificate from the X509 object. */
-        der = wolfSSL_X509_get_der(x509, &derSz);
+        der = cI_X509_get_der(x509, &derSz);
         /* Validate buffer. */
         if ((der == NULL) || (derSz <= 0)) {
-            WOLFSSL_MSG("Error getting X509 DER");
+            CI_MSG("Error getting X509 DER");
             ret = 0;
         }
     }
 
     if ((ret == 1) && (ctx->certificate == NULL)) {
-        WOLFSSL_ENTER("wolfSSL_use_certificate_chain_buffer_format");
+        CI_ENTER("cI_use_certificate_chain_buffer_format");
 
         /* Process buffer makes first certificate the leaf. */
-        ret = ProcessBuffer(ctx, der, derSz, WOLFSSL_FILETYPE_ASN1, CERT_TYPE,
+        ret = ProcessBuffer(ctx, der, derSz, CI_FILETYPE_ASN1, CERT_TYPE,
             NULL, NULL, 1, GET_VERIFY_SETTING_CTX(ctx));
         if (ret != 1) {
             ret = 0;
@@ -4659,24 +4659,24 @@ long wolfSSL_CTX_add_extra_chain_cert(WOLFSSL_CTX* ctx, WOLFSSL_X509* x509)
     }
     else if (ret == 1) {
         /* Add certificate to existing chain. */
-        ret = wolfssl_ctx_add_to_chain(ctx, der, derSz);
+        ret = ci_ctx_add_to_chain(ctx, der, derSz);
     }
 
     if (ret == 1) {
-        /* On success WOLFSSL_X509 memory is responsibility of SSL context. */
-        wolfSSL_X509_free(x509);
+        /* On success CI_X509 memory is responsibility of SSL context. */
+        cI_X509_free(x509);
     }
 
-    WOLFSSL_LEAVE("wolfSSL_CTX_add_extra_chain_cert", ret);
+    CI_LEAVE("cI_CTX_add_extra_chain_cert", ret);
     return ret;
 }
 
 #endif /* OPENSSL_EXTRA */
 
 #if defined(OPENSSL_EXTRA) || defined(HAVE_LIGHTY) || \
-    defined(WOLFSSL_MYSQL_COMPATIBLE) || defined(HAVE_STUNNEL) || \
-    defined(WOLFSSL_NGINX) || defined(HAVE_POCO_LIB) || \
-    defined(WOLFSSL_HAPROXY)
+    defined(CI_MYSQL_COMPATIBLE) || defined(HAVE_STUNNEL) || \
+    defined(CI_NGINX) || defined(HAVE_POCO_LIB) || \
+    defined(CI_HAPROXY)
 /* Load a certificate into SSL context.
  *
  * @param [in, out] ctx   SSL context object.
@@ -4684,16 +4684,16 @@ long wolfSSL_CTX_add_extra_chain_cert(WOLFSSL_CTX* ctx, WOLFSSL_X509* x509)
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_CTX_use_certificate(WOLFSSL_CTX *ctx, WOLFSSL_X509 *x)
+int cI_CTX_use_certificate(CI_CTX *ctx, CI_X509 *x)
 {
     int res = 1;
     int ret;
 
-    WOLFSSL_ENTER("wolfSSL_CTX_use_certificate");
+    CI_ENTER("cI_CTX_use_certificate");
 
     /* Validate parameters. */
     if ((ctx == NULL) || (x == NULL) || (x->derCert == NULL)) {
-        WOLFSSL_MSG("Bad parameter");
+        CI_MSG("Bad parameter");
         res = 0;
     }
 
@@ -4711,17 +4711,17 @@ int wolfSSL_CTX_use_certificate(WOLFSSL_CTX *ctx, WOLFSSL_X509 *x)
     if (res == 1) {
         /* Dispose of our certificate if it is ours. */
         if ((ctx->ourCert != NULL) && ctx->ownOurCert) {
-            wolfSSL_X509_free(ctx->ourCert);
+            cI_X509_free(ctx->ourCert);
         }
-    #ifndef WOLFSSL_X509_STORE_CERTS
+    #ifndef CI_X509_STORE_CERTS
         /* Keep a reference to the new certificate. */
         ctx->ourCert = x;
-        if (wolfSSL_X509_up_ref(x) != 1) {
+        if (cI_X509_up_ref(x) != 1) {
             res = 0;
         }
     #else
         /* Keep a copy of the new certificate. */
-        ctx->ourCert = wolfSSL_X509_d2i_ex(NULL, x->derCert->buffer,
+        ctx->ourCert = cI_X509_d2i_ex(NULL, x->derCert->buffer,
             x->derCert->length, ctx->heap);
         if (ctx->ourCert == NULL) {
             res = 0;
@@ -4734,7 +4734,7 @@ int wolfSSL_CTX_use_certificate(WOLFSSL_CTX *ctx, WOLFSSL_X509 *x)
 
     if (res == 1) {
         /* Set have options based on public key OID. */
-        wolfssl_set_have_from_key_oid(ctx, NULL, x->pubKeyOID);
+        ci_set_have_from_key_oid(ctx, NULL, x->pubKeyOID);
     }
 
     return res;
@@ -4747,17 +4747,17 @@ int wolfSSL_CTX_use_certificate(WOLFSSL_CTX *ctx, WOLFSSL_X509 *x)
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_CTX_add0_chain_cert(WOLFSSL_CTX* ctx, WOLFSSL_X509* x509)
+int cI_CTX_add0_chain_cert(CI_CTX* ctx, CI_X509* x509)
 {
     int ret;
 
-    WOLFSSL_ENTER("wolfSSL_CTX_add0_chain_cert");
+    CI_ENTER("cI_CTX_add0_chain_cert");
 
     /* Add certificate to chain and copy or up reference it. */
-    ret = wolfSSL_CTX_add1_chain_cert(ctx, x509);
+    ret = cI_CTX_add1_chain_cert(ctx, x509);
     if (ret == 1) {
         /* Down reference or free original now as we own certificate. */
-        wolfSSL_X509_free(x509);
+        cI_X509_free(x509);
     }
 
     return ret;
@@ -4772,11 +4772,11 @@ int wolfSSL_CTX_add0_chain_cert(WOLFSSL_CTX* ctx, WOLFSSL_X509* x509)
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_CTX_add1_chain_cert(WOLFSSL_CTX* ctx, WOLFSSL_X509* x509)
+int cI_CTX_add1_chain_cert(CI_CTX* ctx, CI_X509* x509)
 {
     int ret = 1;
 
-    WOLFSSL_ENTER("wolfSSL_CTX_add1_chain_cert");
+    CI_ENTER("cI_CTX_add1_chain_cert");
 
     /* Validate parameters. */
     if ((ctx == NULL) || (x509 == NULL) || (x509->derCert == NULL)) {
@@ -4786,35 +4786,35 @@ int wolfSSL_CTX_add1_chain_cert(WOLFSSL_CTX* ctx, WOLFSSL_X509* x509)
     /* Check if we already have set a certificate. */
     if ((ret == 1) && (ctx->certificate == NULL)) {
         /* Use the certificate. */
-        ret = wolfSSL_CTX_use_certificate(ctx, x509);
+        ret = cI_CTX_use_certificate(ctx, x509);
     }
     /* Increate reference count as we will store it. */
-    else if ((ret == 1) && ((ret = wolfSSL_X509_up_ref(x509)) == 1)) {
+    else if ((ret == 1) && ((ret = cI_X509_up_ref(x509)) == 1)) {
         /* Load the DER encoding. */
-        ret = wolfSSL_CTX_load_verify_buffer(ctx, x509->derCert->buffer,
-            x509->derCert->length, WOLFSSL_FILETYPE_ASN1);
+        ret = cI_CTX_load_verify_buffer(ctx, x509->derCert->buffer,
+            x509->derCert->length, CI_FILETYPE_ASN1);
         if (ret == 1) {
             /* Add DER encoding to chain. */
-            ret = wolfssl_add_to_chain(&ctx->certChain, 1,
+            ret = ci_add_to_chain(&ctx->certChain, 1,
                 x509->derCert->buffer, x509->derCert->length, ctx->heap);
         }
         /* Store cert in stack to free it later. */
         if ((ret == 1) && (ctx->x509Chain == NULL)) {
             /* Create a stack for certificates. */
-            ctx->x509Chain = wolfSSL_sk_X509_new_null();
+            ctx->x509Chain = cI_sk_X509_new_null();
             if (ctx->x509Chain == NULL) {
-                WOLFSSL_MSG("wolfSSL_sk_X509_new_null error");
+                CI_MSG("cI_sk_X509_new_null error");
                 ret = 0;
             }
         }
         if (ret == 1) {
             /* Push the X509 object onto stack. */
-            ret = wolfSSL_sk_X509_push(ctx->x509Chain, x509);
+            ret = cI_sk_X509_push(ctx->x509Chain, x509);
         }
 
         if (ret != 1) {
             /* Decrease reference count on error as we didn't store it. */
-            wolfSSL_X509_free(x509);
+            cI_X509_free(x509);
         }
     }
 
@@ -4829,11 +4829,11 @@ int wolfSSL_CTX_add1_chain_cert(WOLFSSL_CTX* ctx, WOLFSSL_X509* x509)
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_add0_chain_cert(WOLFSSL* ssl, WOLFSSL_X509* x509)
+int cI_add0_chain_cert(CI* ssl, CI_X509* x509)
 {
     int ret = 1;
 
-    WOLFSSL_ENTER("wolfSSL_add0_chain_cert");
+    CI_ENTER("cI_add0_chain_cert");
 
     /* Validate parameters. */
     if ((ssl == NULL) || (x509 == NULL) || (x509->derCert == NULL)) {
@@ -4843,11 +4843,11 @@ int wolfSSL_add0_chain_cert(WOLFSSL* ssl, WOLFSSL_X509* x509)
     /* Check if we already have set a certificate. */
     if ((ret == 1) && (ssl->buffers.certificate == NULL)) {
         /* Use the certificate. */
-        ret = wolfSSL_use_certificate(ssl, x509);
+        ret = cI_use_certificate(ssl, x509);
         if (ret == 1) {
             /* Dispose of old certificate if we own it. */
             if (ssl->buffers.weOwnCert) {
-                wolfSSL_X509_free(ssl->ourCert);
+                cI_X509_free(ssl->ourCert);
             }
             /* Store cert to free it later. */
             ssl->ourCert = x509;
@@ -4856,7 +4856,7 @@ int wolfSSL_add0_chain_cert(WOLFSSL* ssl, WOLFSSL_X509* x509)
     }
     else if (ret == 1) {
         /* Add DER encoding to chain. */
-        ret = wolfssl_add_to_chain(&ssl->buffers.certChain,
+        ret = ci_add_to_chain(&ssl->buffers.certChain,
             ssl->buffers.weOwnCertChain, x509->derCert->buffer,
             x509->derCert->length, ssl->heap);
         if (ret == 1) {
@@ -4864,19 +4864,19 @@ int wolfSSL_add0_chain_cert(WOLFSSL* ssl, WOLFSSL_X509* x509)
             ssl->buffers.weOwnCertChain = 1;
             /* Create a stack to put certificate into. */
             if (ssl->ourCertChain == NULL) {
-                ssl->ourCertChain = wolfSSL_sk_X509_new_null();
+                ssl->ourCertChain = cI_sk_X509_new_null();
                 if (ssl->ourCertChain == NULL) {
-                    WOLFSSL_MSG("wolfSSL_sk_X509_new_null error");
+                    CI_MSG("cI_sk_X509_new_null error");
                     ret = 0;
                 }
             }
         }
         if (ret == 1) {
             /* Push X509 object onto stack to be freed. */
-            ret = wolfSSL_sk_X509_push(ssl->ourCertChain, x509);
+            ret = cI_sk_X509_push(ssl->ourCertChain, x509);
             if (ret != 1) {
                 /* Free it now on error. */
-                wolfSSL_X509_free(x509);
+                cI_X509_free(x509);
             }
         }
     }
@@ -4892,11 +4892,11 @@ int wolfSSL_add0_chain_cert(WOLFSSL* ssl, WOLFSSL_X509* x509)
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_add1_chain_cert(WOLFSSL* ssl, WOLFSSL_X509* x509)
+int cI_add1_chain_cert(CI* ssl, CI_X509* x509)
 {
     int ret = 1;
 
-    WOLFSSL_ENTER("wolfSSL_add1_chain_cert");
+    CI_ENTER("cI_add1_chain_cert");
 
     /* Validate parameters. */
     if ((ssl == NULL) || (x509 == NULL) || (x509->derCert == NULL)) {
@@ -4904,19 +4904,19 @@ int wolfSSL_add1_chain_cert(WOLFSSL* ssl, WOLFSSL_X509* x509)
     }
 
     /* Increase reference count on X509 object before adding. */
-    if ((ret == 1) && ((ret == wolfSSL_X509_up_ref(x509)) == 1)) {
+    if ((ret == 1) && ((ret == cI_X509_up_ref(x509)) == 1)) {
         /* Add this to the chain. */
-        if ((ret = wolfSSL_add0_chain_cert(ssl, x509)) != 1) {
+        if ((ret = cI_add0_chain_cert(ssl, x509)) != 1) {
             /* Decrease reference count on error as not stored. */
-            wolfSSL_X509_free(x509);
+            cI_X509_free(x509);
         }
     }
 
     return ret;
 }
 #endif /* KEEP_OUR_CERT */
-#endif /* OPENSSL_EXTRA, HAVE_LIGHTY, WOLFSSL_MYSQL_COMPATIBLE, HAVE_STUNNEL,
-          WOLFSSL_NGINX, HAVE_POCO_LIB, WOLFSSL_HAPROXY */
+#endif /* OPENSSL_EXTRA, HAVE_LIGHTY, CI_MYSQL_COMPATIBLE, HAVE_STUNNEL,
+          CI_NGINX, HAVE_POCO_LIB, CI_HAPROXY */
 
 #ifdef OPENSSL_EXTRA
 
@@ -4927,11 +4927,11 @@ int wolfSSL_add1_chain_cert(WOLFSSL* ssl, WOLFSSL_X509* x509)
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_CTX_use_PrivateKey(WOLFSSL_CTX *ctx, WOLFSSL_EVP_PKEY *pkey)
+int cI_CTX_use_PrivateKey(CI_CTX *ctx, CI_EVP_PKEY *pkey)
 {
     int ret = 1;
 
-    WOLFSSL_ENTER("wolfSSL_CTX_use_PrivateKey");
+    CI_ENTER("cI_CTX_use_PrivateKey");
 
     /* Validate parameters. */
     if ((ctx == NULL) || (pkey == NULL) || (pkey->pkey.ptr == NULL)) {
@@ -4940,21 +4940,21 @@ int wolfSSL_CTX_use_PrivateKey(WOLFSSL_CTX *ctx, WOLFSSL_EVP_PKEY *pkey)
 
     if (ret == 1) {
         switch (pkey->type) {
-    #if defined(WOLFSSL_KEY_GEN) && !defined(NO_RSA)
+    #if defined(CI_KEY_GEN) && !defined(NO_RSA)
         case EVP_PKEY_RSA:
-            WOLFSSL_MSG("populating RSA key");
+            CI_MSG("populating RSA key");
             ret = PopulateRSAEvpPkeyDer(pkey);
             break;
-    #endif /* (WOLFSSL_KEY_GEN || OPENSSL_EXTRA) && !NO_RSA */
-    #if !defined(HAVE_SELFTEST) && (defined(WOLFSSL_KEY_GEN) || \
-            defined(WOLFSSL_CERT_GEN)) && !defined(NO_DSA)
+    #endif /* (CI_KEY_GEN || OPENSSL_EXTRA) && !NO_RSA */
+    #if !defined(HAVE_SELFTEST) && (defined(CI_KEY_GEN) || \
+            defined(CI_CERT_GEN)) && !defined(NO_DSA)
         case EVP_PKEY_DSA:
             break;
-    #endif /* !HAVE_SELFTEST && (WOLFSSL_KEY_GEN || WOLFSSL_CERT_GEN) &&
+    #endif /* !HAVE_SELFTEST && (CI_KEY_GEN || CI_CERT_GEN) &&
             * !NO_DSA */
     #ifdef HAVE_ECC
         case EVP_PKEY_EC:
-            WOLFSSL_MSG("populating ECC key");
+            CI_MSG("populating ECC key");
             ret = ECC_populate_EVP_PKEY(pkey, pkey->ecc);
             break;
     #endif
@@ -4964,8 +4964,8 @@ int wolfSSL_CTX_use_PrivateKey(WOLFSSL_CTX *ctx, WOLFSSL_EVP_PKEY *pkey)
     }
 
     if (ret == 1) {
-        /* ptr for WOLFSSL_EVP_PKEY struct is expected to be DER format */
-        ret = wolfSSL_CTX_use_PrivateKey_buffer(ctx,
+        /* ptr for CI_EVP_PKEY struct is expected to be DER format */
+        ret = cI_CTX_use_PrivateKey_buffer(ctx,
             (const unsigned char*)pkey->pkey.ptr, pkey->pkey_sz,
             SSL_FILETYPE_ASN1);
     }
@@ -4975,8 +4975,8 @@ int wolfSSL_CTX_use_PrivateKey(WOLFSSL_CTX *ctx, WOLFSSL_EVP_PKEY *pkey)
 
 #endif /* OPENSSL_EXTRA */
 
-#if defined(OPENSSL_ALL) || defined(WOLFSSL_ASIO) || \
-    defined(WOLFSSL_HAPROXY) || defined(WOLFSSL_NGINX) || defined(WOLFSSL_QT)
+#if defined(OPENSSL_ALL) || defined(CI_ASIO) || \
+    defined(CI_HAPROXY) || defined(CI_NGINX) || defined(CI_QT)
 /* Load a DER encoded certificate in a buffer into SSL context.
  *
  * @param [in, out] ctx    SSL context object.
@@ -4985,27 +4985,27 @@ int wolfSSL_CTX_use_PrivateKey(WOLFSSL_CTX *ctx, WOLFSSL_EVP_PKEY *pkey)
  * @return  1 on success.
  * @return  0 on failure.
  */
-int wolfSSL_CTX_use_certificate_ASN1(WOLFSSL_CTX *ctx, int derSz,
+int cI_CTX_use_certificate_ASN1(CI_CTX *ctx, int derSz,
     const unsigned char *der)
 {
     int ret = 1;
 
-    WOLFSSL_ENTER("wolfSSL_CTX_use_certificate_ASN1");
+    CI_ENTER("cI_CTX_use_certificate_ASN1");
 
     /* Validate parameters. */
     if ((ctx == NULL) || (der == NULL)) {
         ret = 0;
     }
     /* Load DER encoded cerificate into SSL context. */
-    if ((ret == 1) && (wolfSSL_CTX_use_certificate_buffer(ctx, der, derSz,
-            WOLFSSL_FILETYPE_ASN1) != 1)) {
+    if ((ret == 1) && (cI_CTX_use_certificate_buffer(ctx, der, derSz,
+            CI_FILETYPE_ASN1) != 1)) {
         ret = 0;
     }
 
     return ret;
 }
 
-#if defined(WOLFSSL_KEY_GEN) && !defined(NO_RSA)
+#if defined(CI_KEY_GEN) && !defined(NO_RSA)
 /* Load an RSA private key into SSL context.
  *
  * @param [in, out] ctx   SSL context object.
@@ -5015,23 +5015,23 @@ int wolfSSL_CTX_use_certificate_ASN1(WOLFSSL_CTX *ctx, int derSz,
  * @return  BAD_FUNC_ARG when ctx or rsa is NULL.
  * @return  MEMORY_E when dynamic memory allocation fails.
  */
-int wolfSSL_CTX_use_RSAPrivateKey(WOLFSSL_CTX* ctx, WOLFSSL_RSA* rsa)
+int cI_CTX_use_RSAPrivateKey(CI_CTX* ctx, CI_RSA* rsa)
 {
     int ret = 1;
     int derSize;
     unsigned char* der = NULL;
     unsigned char* p;
 
-    WOLFSSL_ENTER("wolfSSL_CTX_use_RSAPrivateKey");
+    CI_ENTER("cI_CTX_use_RSAPrivateKey");
 
     /* Validate parameters. */
     if ((ctx == NULL) || (rsa == NULL)) {
-        WOLFSSL_MSG("one or more inputs were NULL");
+        CI_MSG("one or more inputs were NULL");
         ret = BAD_FUNC_ARG;
     }
 
     /* Get DER encoding size. */
-    if ((ret == 1) && ((derSize = wolfSSL_i2d_RSAPrivateKey(rsa, NULL)) <= 0)) {
+    if ((ret == 1) && ((derSize = cI_i2d_RSAPrivateKey(rsa, NULL)) <= 0)) {
         ret = 0;
     }
 
@@ -5039,7 +5039,7 @@ int wolfSSL_CTX_use_RSAPrivateKey(WOLFSSL_CTX* ctx, WOLFSSL_RSA* rsa)
         /* Allocate memory to hold DER encoding.. */
         der = (unsigned char*)XMALLOC(derSize, NULL, DYNAMIC_TYPE_TMP_BUFFER);
         if (der == NULL) {
-            WOLFSSL_MSG("Malloc failure");
+            CI_MSG("Malloc failure");
             ret = MEMORY_E;
         }
     }
@@ -5048,18 +5048,18 @@ int wolfSSL_CTX_use_RSAPrivateKey(WOLFSSL_CTX* ctx, WOLFSSL_RSA* rsa)
         /* Pointer passed in is modified.. */
         p = der;
         /* Encode the RSA key as DER into buffer and get size. */
-        if ((derSize = wolfSSL_i2d_RSAPrivateKey(rsa, &p)) <= 0) {
-            WOLFSSL_MSG("wolfSSL_i2d_RSAPrivateKey() failure");
+        if ((derSize = cI_i2d_RSAPrivateKey(rsa, &p)) <= 0) {
+            CI_MSG("cI_i2d_RSAPrivateKey() failure");
             ret = 0;
         }
     }
 
     if (ret == 1) {
         /* Load DER encoded cerificate into SSL context. */
-        ret = wolfSSL_CTX_use_PrivateKey_buffer(ctx, der, derSize,
+        ret = cI_CTX_use_PrivateKey_buffer(ctx, der, derSize,
             SSL_FILETYPE_ASN1);
-        if (ret != WOLFSSL_SUCCESS) {
-            WOLFSSL_MSG("wolfSSL_CTX_USE_PrivateKey_buffer() failure");
+        if (ret != CI_SUCCESS) {
+            CI_MSG("cI_CTX_USE_PrivateKey_buffer() failure");
             ret = 0;
         }
     }
@@ -5068,9 +5068,9 @@ int wolfSSL_CTX_use_RSAPrivateKey(WOLFSSL_CTX* ctx, WOLFSSL_RSA* rsa)
     XFREE(der, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     return ret;
 }
-#endif /* WOLFSSL_KEY_GEN && !NO_RSA */
+#endif /* CI_KEY_GEN && !NO_RSA */
 
-#endif /* OPENSSL_ALL || WOLFSSL_ASIO || WOLFSSL_HAPROXY || WOLFSSL_QT */
+#endif /* OPENSSL_ALL || CI_ASIO || CI_HAPROXY || CI_QT */
 
 #endif /* !NO_CERTS */
 
@@ -5083,46 +5083,46 @@ int wolfSSL_CTX_use_RSAPrivateKey(WOLFSSL_CTX* ctx, WOLFSSL_RSA* rsa)
  * notion of an "OpenSSL directory". This function will attempt to load the
  * environment variables SSL_CERT_DIR and SSL_CERT_FILE, if either are
  * found, they will be loaded. Otherwise, it will act as a wrapper around
- * our native wolfSSL_CTX_load_system_CA_certs function. This function does
+ * our native cI_CTX_load_system_CA_certs function. This function does
  * conform to OpenSSL's return value conventions.
  *
  * @param [in] ctx  SSL context object.
  * @return  1 on success.
  * @return  0 on failure.
- * @return  WOLFSSL_FATAL_ERROR when using a filesystem is not supported.
+ * @return  CI_FATAL_ERROR when using a filesystem is not supported.
  */
-int wolfSSL_CTX_set_default_verify_paths(WOLFSSL_CTX* ctx)
+int cI_CTX_set_default_verify_paths(CI_CTX* ctx)
 {
     int ret;
 #ifdef XGETENV
     char* certDir = NULL;
     char* certFile = NULL;
     word32 flags = 0;
-#elif !defined(WOLFSSL_SYS_CA_CERTS)
+#elif !defined(CI_SYS_CA_CERTS)
     (void)ctx;
 #endif
 
-    WOLFSSL_ENTER("wolfSSL_CTX_set_default_verify_paths");
+    CI_ENTER("cI_CTX_set_default_verify_paths");
 
 #ifdef XGETENV
     certDir = wc_strdup_ex(XGETENV("SSL_CERT_DIR"), DYNAMIC_TYPE_TMP_BUFFER);
     certFile = wc_strdup_ex(XGETENV("SSL_CERT_FILE"), DYNAMIC_TYPE_TMP_BUFFER);
-    flags = WOLFSSL_LOAD_FLAG_PEM_CA_ONLY;
+    flags = CI_LOAD_FLAG_PEM_CA_ONLY;
 
     if ((certDir != NULL) || (certFile != NULL)) {
         if (certDir != NULL) {
            /* We want to keep trying to load more CA certs even if one cert in
             * the directory is bad and can't be used (e.g. if one is
-            * expired), so we use WOLFSSL_LOAD_FLAG_IGNORE_ERR.
+            * expired), so we use CI_LOAD_FLAG_IGNORE_ERR.
             */
-            flags |= WOLFSSL_LOAD_FLAG_IGNORE_ERR;
+            flags |= CI_LOAD_FLAG_IGNORE_ERR;
         }
 
         /* Load CA certificates from environment variable locations. */
-        ret = wolfSSL_CTX_load_verify_locations_ex(ctx, certFile, certDir,
+        ret = cI_CTX_load_verify_locations_ex(ctx, certFile, certDir,
             flags);
         if (ret != 1) {
-            WOLFSSL_MSG_EX("Failed to load CA certs from SSL_CERT_FILE: %s"
+            CI_MSG_EX("Failed to load CA certs from SSL_CERT_FILE: %s"
                             " SSL_CERT_DIR: %s. Error: %d", certFile,
                             certDir, ret);
             ret = 0;
@@ -5133,13 +5133,13 @@ int wolfSSL_CTX_set_default_verify_paths(WOLFSSL_CTX* ctx)
 
     {
     #ifdef NO_FILESYSTEM
-        WOLFSSL_MSG("wolfSSL_CTX_set_default_verify_paths not supported"
+        CI_MSG("cI_CTX_set_default_verify_paths not supported"
                     " with NO_FILESYSTEM enabled");
-        ret = WOLFSSL_FATAL_ERROR;
-    #elif defined(WOLFSSL_SYS_CA_CERTS)
+        ret = CI_FATAL_ERROR;
+    #elif defined(CI_SYS_CA_CERTS)
         /* Load the system CA certificates. */
-        ret = wolfSSL_CTX_load_system_CA_certs(ctx);
-        if (ret == WOLFSSL_BAD_PATH) {
+        ret = cI_CTX_load_system_CA_certs(ctx);
+        if (ret == CI_BAD_PATH) {
             /* OpenSSL doesn't treat the lack of a system CA cert directory as a
              * failure. We do the same here.
              */
@@ -5156,7 +5156,7 @@ int wolfSSL_CTX_set_default_verify_paths(WOLFSSL_CTX* ctx)
     XFREE(certFile, NULL, DYNAMIC_TYPE_TMP_BUFFER);
     XFREE(certDir, NULL, DYNAMIC_TYPE_TMP_BUFFER);
 #endif
-    WOLFSSL_LEAVE("wolfSSL_CTX_set_default_verify_paths", ret);
+    CI_LEAVE("cI_CTX_set_default_verify_paths", ret);
 
     return ret;
 }
@@ -5177,7 +5177,7 @@ int wolfSSL_CTX_set_default_verify_paths(WOLFSSL_CTX* ctx)
  * @return  DH_KEY_SIZE_E when the prime is too short or long.
  * @return  SIDE_ERROR when the SSL is for a client.
  */
-static int wolfssl_set_tmp_dh(WOLFSSL* ssl, unsigned char* p, int pSz,
+static int ci_set_tmp_dh(CI* ssl, unsigned char* p, int pSz,
     unsigned char* g, int gSz)
 {
     int ret = 1;
@@ -5188,12 +5188,12 @@ static int wolfssl_set_tmp_dh(WOLFSSL* ssl, unsigned char* p, int pSz,
         ret = DH_KEY_SIZE_E;
     }
     /* Only able to set DH parameters on server. */
-    if ((ret == 1) && (ssl->options.side == WOLFSSL_CLIENT_END)) {
+    if ((ret == 1) && (ssl->options.side == CI_CLIENT_END)) {
         ret = SIDE_ERROR;
     }
 
     if (ret == 1) {
-    #if !defined(WOLFSSL_OLD_PRIME_CHECK) && !defined(HAVE_FIPS) && \
+    #if !defined(CI_OLD_PRIME_CHECK) && !defined(HAVE_FIPS) && \
         !defined(HAVE_SELFTEST)
         /* New DH parameters not tested for validity. */
         ssl->options.dhKeyTested = 0;
@@ -5229,7 +5229,7 @@ static int wolfssl_set_tmp_dh(WOLFSSL* ssl, unsigned char* p, int pSz,
     if (ret == 1) {
         /* Reset the cipher suites based on having a DH parameters now. */
         InitSuites(ssl->suites, ssl->version, SSL_KEY_SZ(ssl),
-            WOLFSSL_HAVE_RSA, SSL_HAVE_PSK(ssl), ssl->options.haveDH,
+            CI_HAVE_RSA, SSL_HAVE_PSK(ssl), ssl->options.haveDH,
             ssl->options.haveECDSAsig, ssl->options.haveECC, TRUE,
             ssl->options.haveStaticECC, ssl->options.haveFalconSig,
             ssl->options.haveDilithiumSig, ssl->options.useAnon, TRUE,
@@ -5252,14 +5252,14 @@ static int wolfssl_set_tmp_dh(WOLFSSL* ssl, unsigned char* p, int pSz,
  * @return  SIDE_ERROR when the SSL is for a client.
  * @return  MEMORY_E when dynamic memory allocation fails.
  */
-int wolfSSL_SetTmpDH(WOLFSSL* ssl, const unsigned char* p, int pSz,
+int cI_SetTmpDH(CI* ssl, const unsigned char* p, int pSz,
     const unsigned char* g, int gSz)
 {
     int ret = 1;
     byte* pAlloc = NULL;
     byte* gAlloc = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_SetTmpDH");
+    CI_ENTER("cI_SetTmpDH");
 
     /* Validate parameters. */
     if ((ssl == NULL) || (p == NULL) || (g == NULL)) {
@@ -5280,7 +5280,7 @@ int wolfSSL_SetTmpDH(WOLFSSL* ssl, const unsigned char* p, int pSz,
         XMEMCPY(pAlloc, p, pSz);
         XMEMCPY(gAlloc, g, gSz);
         /* Set the buffers into SSL. */
-        ret = wolfssl_set_tmp_dh(ssl, pAlloc, pSz, gAlloc, gSz);
+        ret = ci_set_tmp_dh(ssl, pAlloc, pSz, gAlloc, gSz);
     }
 
     if (ret != 1 && ssl != NULL) {
@@ -5289,11 +5289,11 @@ int wolfSSL_SetTmpDH(WOLFSSL* ssl, const unsigned char* p, int pSz,
         XFREE(gAlloc, ssl->heap, DYNAMIC_TYPE_PUBLIC_KEY);
     }
 
-    WOLFSSL_LEAVE("wolfSSL_SetTmpDH", ret);
+    CI_LEAVE("cI_SetTmpDH", ret);
     return ret;
 }
 
-#if !defined(WOLFSSL_OLD_PRIME_CHECK) && !defined(HAVE_FIPS) && \
+#if !defined(CI_OLD_PRIME_CHECK) && !defined(HAVE_FIPS) && \
     !defined(HAVE_SELFTEST)
 /* Check the DH parameters is valid.
  *
@@ -5306,18 +5306,18 @@ int wolfSSL_SetTmpDH(WOLFSSL* ssl, const unsigned char* p, int pSz,
  * @return  BAD_FUNC_ARG when p or g is NULL, or pSz or gSz is 0.
  * @return  MEMORY_E when dynamic memory allocation fails.
  */
-static int wolfssl_check_dh_key(unsigned char* p, int pSz, unsigned char* g,
+static int ci_check_dh_key(unsigned char* p, int pSz, unsigned char* g,
     int gSz)
 {
     WC_RNG rng;
     int ret = 0;
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
     DhKey checkKey[1];
 #else
     DhKey *checkKey;
 #endif
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     checkKey = (DhKey*)XMALLOC(sizeof(DhKey), NULL, DYNAMIC_TYPE_DH);
     if (checkKey == NULL) {
         ret = MEMORY_E;
@@ -5336,7 +5336,7 @@ static int wolfssl_check_dh_key(unsigned char* p, int pSz, unsigned char* g,
         wc_FreeRng(&rng);
     }
 
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     /* Dispose of dynamically allocated data. */
     XFREE(checkKey, NULL, DYNAMIC_TYPE_DH);
 #endif
@@ -5360,23 +5360,23 @@ static int wolfssl_check_dh_key(unsigned char* p, int pSz, unsigned char* g,
  * @return  DH_CHECK_PUB_E when p is not a prime.
  * @return  MEMORY_E when dynamic memory allocation fails.
  */
-static int wolfssl_ctx_set_tmp_dh(WOLFSSL_CTX* ctx, unsigned char* p, int pSz,
+static int ci_ctx_set_tmp_dh(CI_CTX* ctx, unsigned char* p, int pSz,
     unsigned char* g, int gSz)
 {
     int ret = 1;
 
-    WOLFSSL_ENTER("wolfSSL_CTX_SetTmpDH");
+    CI_ENTER("cI_CTX_SetTmpDH");
 
     /* Check the size of the prime meets the requirements of the SSL context. */
     if (((word16)pSz < ctx->minDhKeySz) || ((word16)pSz > ctx->maxDhKeySz)) {
         ret = DH_KEY_SIZE_E;
     }
 
-#if !defined(WOLFSSL_OLD_PRIME_CHECK) && !defined(HAVE_FIPS) && \
+#if !defined(CI_OLD_PRIME_CHECK) && !defined(HAVE_FIPS) && \
     !defined(HAVE_SELFTEST)
     if (ret == 1) {
         /* Test DH parameters for validity. */
-        ret = wolfssl_check_dh_key(p, pSz, g, gSz);
+        ret = ci_check_dh_key(p, pSz, g, gSz);
         /* Record as whether tested based on result of validity test. */
         ctx->dhKeyTested = (ret == 1);
     }
@@ -5395,7 +5395,7 @@ static int wolfssl_ctx_set_tmp_dh(WOLFSSL_CTX* ctx, unsigned char* p, int pSz,
         ctx->haveDH = 1;
     }
 
-    WOLFSSL_LEAVE("wolfSSL_CTX_SetTmpDH", 0);
+    CI_LEAVE("cI_CTX_SetTmpDH", 0);
     return ret;
 }
 
@@ -5413,7 +5413,7 @@ static int wolfssl_ctx_set_tmp_dh(WOLFSSL_CTX* ctx, unsigned char* p, int pSz,
  * @return  BAD_FUNC_ARG when ctx, p or g is NULL.
  * @return  DH_CHECK_PUB_E when p is not a prime.
  */
-int wolfSSL_CTX_SetTmpDH(WOLFSSL_CTX* ctx, const unsigned char* p, int pSz,
+int cI_CTX_SetTmpDH(CI_CTX* ctx, const unsigned char* p, int pSz,
                          const unsigned char* g, int gSz)
 {
     int ret = 1;
@@ -5439,7 +5439,7 @@ int wolfSSL_CTX_SetTmpDH(WOLFSSL_CTX* ctx, const unsigned char* p, int pSz,
         XMEMCPY(pAlloc, p, pSz);
         XMEMCPY(gAlloc, g, gSz);
         /* Set the buffers into SSL context. */
-        ret = wolfssl_ctx_set_tmp_dh(ctx, pAlloc, pSz, gAlloc, gSz);
+        ret = ci_ctx_set_tmp_dh(ctx, pAlloc, pSz, gAlloc, gSz);
     }
 
     if ((ret != 1) && (ctx != NULL)) {
@@ -5457,12 +5457,12 @@ int wolfSSL_CTX_SetTmpDH(WOLFSSL_CTX* ctx, const unsigned char* p, int pSz,
  * @param [in]      dh   DH object.
  * @return  1 on success.
  * @return  0 on failure.
- * @return  WOLFSSL_FATAL_ERROR on failure.
+ * @return  CI_FATAL_ERROR on failure.
  * @return  BAD_FUNC_ARG when ssl or dh is NULL.
  * @return  DH_KEY_SIZE_E when the prime is too short or long.
  * @return  SIDE_ERROR when the SSL is for a client.
  */
-long wolfSSL_set_tmp_dh(WOLFSSL *ssl, WOLFSSL_DH *dh)
+long cI_set_tmp_dh(CI *ssl, CI_DH *dh)
 {
     int ret = 1;
     byte* p = NULL;
@@ -5470,7 +5470,7 @@ long wolfSSL_set_tmp_dh(WOLFSSL *ssl, WOLFSSL_DH *dh)
     int pSz = 0;
     int gSz = 0;
 
-    WOLFSSL_ENTER("wolfSSL_set_tmp_dh");
+    CI_ENTER("cI_set_tmp_dh");
 
     /* Validate parameters. */
     if ((ssl == NULL) || (dh == NULL)) {
@@ -5479,11 +5479,11 @@ long wolfSSL_set_tmp_dh(WOLFSSL *ssl, WOLFSSL_DH *dh)
 
     if (ret == 1) {
         /* Get sizes of p and g. */
-        pSz = wolfSSL_BN_bn2bin(dh->p, NULL);
-        gSz = wolfSSL_BN_bn2bin(dh->g, NULL);
+        pSz = cI_BN_bn2bin(dh->p, NULL);
+        gSz = cI_BN_bn2bin(dh->g, NULL);
         /* Validate p and g size. */
         if ((pSz <= 0) || (gSz <= 0)) {
-            ret = WOLFSSL_FATAL_ERROR;
+            ret = CI_FATAL_ERROR;
         }
     }
 
@@ -5497,16 +5497,16 @@ long wolfSSL_set_tmp_dh(WOLFSSL *ssl, WOLFSSL_DH *dh)
     }
     if (ret == 1) {
         /* Encode p and g and get sizes. */
-        pSz = wolfSSL_BN_bn2bin(dh->p, p);
-        gSz = wolfSSL_BN_bn2bin(dh->g, g);
+        pSz = cI_BN_bn2bin(dh->p, p);
+        gSz = cI_BN_bn2bin(dh->g, g);
         /* Check encoding worked. */
         if ((pSz <= 0) || (gSz <= 0)) {
-            ret = WOLFSSL_FATAL_ERROR;
+            ret = CI_FATAL_ERROR;
         }
     }
     if (ret == 1) {
         /* Set the buffers into SSL. */
-        ret = wolfssl_set_tmp_dh(ssl, p, pSz, g, gSz);
+        ret = ci_set_tmp_dh(ssl, p, pSz, g, gSz);
     }
 
     if ((ret != 1) && (ssl != NULL)) {
@@ -5528,7 +5528,7 @@ long wolfSSL_set_tmp_dh(WOLFSSL *ssl, WOLFSSL_DH *dh)
  * @return  BAD_FUNC_ARG when ctx, p or g is NULL.
  * @return  DH_CHECK_PUB_E when p is not a prime.
  */
-long wolfSSL_CTX_set_tmp_dh(WOLFSSL_CTX* ctx, WOLFSSL_DH* dh)
+long cI_CTX_set_tmp_dh(CI_CTX* ctx, CI_DH* dh)
 {
     int ret = 1;
     int pSz = 0;
@@ -5536,7 +5536,7 @@ long wolfSSL_CTX_set_tmp_dh(WOLFSSL_CTX* ctx, WOLFSSL_DH* dh)
     byte* p = NULL;
     byte* g = NULL;
 
-    WOLFSSL_ENTER("wolfSSL_CTX_set_tmp_dh");
+    CI_ENTER("cI_CTX_set_tmp_dh");
 
     /* Validate parameters. */
     if ((ctx == NULL) || (dh == NULL)) {
@@ -5545,11 +5545,11 @@ long wolfSSL_CTX_set_tmp_dh(WOLFSSL_CTX* ctx, WOLFSSL_DH* dh)
 
     if (ret == 1) {
         /* Get sizes of p and g. */
-        pSz = wolfSSL_BN_bn2bin(dh->p, NULL);
-        gSz = wolfSSL_BN_bn2bin(dh->g, NULL);
+        pSz = cI_BN_bn2bin(dh->p, NULL);
+        gSz = cI_BN_bn2bin(dh->g, NULL);
         /* Validate p and g size. */
         if ((pSz <= 0) || (gSz <= 0)) {
-            ret = WOLFSSL_FATAL_ERROR;
+            ret = CI_FATAL_ERROR;
         }
     }
 
@@ -5564,16 +5564,16 @@ long wolfSSL_CTX_set_tmp_dh(WOLFSSL_CTX* ctx, WOLFSSL_DH* dh)
 
     if (ret == 1) {
         /* Encode p and g and get sizes. */
-        pSz = wolfSSL_BN_bn2bin(dh->p, p);
-        gSz = wolfSSL_BN_bn2bin(dh->g, g);
+        pSz = cI_BN_bn2bin(dh->p, p);
+        gSz = cI_BN_bn2bin(dh->g, g);
         /* Check encoding worked. */
         if ((pSz < 0) && (gSz < 0)) {
-            ret = WOLFSSL_FATAL_ERROR;
+            ret = CI_FATAL_ERROR;
         }
     }
     if (ret == 1) {
         /* Set the buffers into SSL context. */
-        ret = wolfssl_ctx_set_tmp_dh(ctx, p, pSz, g, gSz);
+        ret = ci_ctx_set_tmp_dh(ctx, p, pSz, g, gSz);
     }
 
     if ((ret != 1) && (ctx != NULL)) {
@@ -5595,14 +5595,14 @@ long wolfSSL_CTX_set_tmp_dh(WOLFSSL_CTX* ctx, WOLFSSL_DH* dh)
  * @param [in]      buf     Buffer holding encoded DH parameters.
  * @param [in]      sz      Size of encoded DH parameters.
  * @param [in]      format  Format of data:
- *                            WOLFSSL_FILETYPE_PEM or WOLFSSL_FILETYPE_ASN1.
+ *                            CI_FILETYPE_PEM or CI_FILETYPE_ASN1.
  * @return  1 on success.
  * @return  0 on failure.
  * @return  BAD_FUNC_ARG when ctx and ssl NULL or buf is NULL.
  * @return  NOT_COMPLED_IN when format is PEM but PEM is not supported.
- * @return  WOLFSSL_BAD_FILETYPE if format is not supported.
+ * @return  CI_BAD_FILETYPE if format is not supported.
  */
-static int ws_ctx_ssl_set_tmp_dh(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
+static int ws_ctx_ssl_set_tmp_dh(CI_CTX* ctx, CI* ssl,
     const unsigned char* buf, long sz, int format)
 {
     DerBuffer* der = NULL;
@@ -5613,18 +5613,18 @@ static int ws_ctx_ssl_set_tmp_dh(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
     word32 gSz = MAX_DH_SIZE;
     byte* p = NULL;
     byte* g = NULL;
-    void* heap = WOLFSSL_HEAP(ctx, ssl);
+    void* heap = CI_HEAP(ctx, ssl);
 
     /* Validate parameters. */
     if (((ctx == NULL) && (ssl == NULL)) || (buf == NULL)) {
         res = BAD_FUNC_ARG;
     }
     /* Check format is supported. */
-    if ((res == 1) && (format != WOLFSSL_FILETYPE_ASN1)) {
-        if (format != WOLFSSL_FILETYPE_PEM) {
-            res = WOLFSSL_BAD_FILETYPE;
+    if ((res == 1) && (format != CI_FILETYPE_ASN1)) {
+        if (format != CI_FILETYPE_PEM) {
+            res = CI_BAD_FILETYPE;
         }
-    #ifndef WOLFSSL_PEM_TO_DER
+    #ifndef CI_PEM_TO_DER
         else {
             res = NOT_COMPILED_IN;
         }
@@ -5632,7 +5632,7 @@ static int ws_ctx_ssl_set_tmp_dh(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
     }
 
     /* PemToDer allocates its own DER buffer. */
-    if ((res == 1) && (format != WOLFSSL_FILETYPE_PEM)) {
+    if ((res == 1) && (format != CI_FILETYPE_PEM)) {
         /* Create an empty DER buffer. */
         ret = AllocDer(&der, 0, DH_PARAM_TYPE, heap);
         if (ret == 0) {
@@ -5654,8 +5654,8 @@ static int ws_ctx_ssl_set_tmp_dh(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
         }
     }
 
-#ifdef WOLFSSL_PEM_TO_DER
-    if ((res == 1) && (format == WOLFSSL_FILETYPE_PEM)) {
+#ifdef CI_PEM_TO_DER
+    if ((res == 1) && (format == CI_FILETYPE_PEM)) {
         /* Convert from PEM to DER. */
         /* Try converting DH parameters from PEM to DER. */
         ret = PemToDer(buf, sz, DH_PARAM_TYPE, &der, heap, NULL, NULL);
@@ -5663,31 +5663,31 @@ static int ws_ctx_ssl_set_tmp_dh(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
             /* Otherwise, try converting X9.43 format DH parameters. */
             ret = PemToDer(buf, sz, X942_PARAM_TYPE, &der, heap, NULL, NULL);
         }
-    #if defined(WOLFSSL_WPAS) && !defined(NO_DSA)
+    #if defined(CI_WPAS) && !defined(NO_DSA)
         if (ret < 0) {
             /* Otherwise, try converting DSA parameters. */
             ret = PemToDer(buf, sz, DSA_PARAM_TYPE, &der, heap, NULL, NULL);
         }
-    #endif /* WOLFSSL_WPAS && !NO_DSA */
+    #endif /* CI_WPAS && !NO_DSA */
        if (ret < 0) {
            /* Return error from conversion. */
            res = ret;
        }
     }
-#endif /* WOLFSSL_PEM_TO_DER */
+#endif /* CI_PEM_TO_DER */
 
     if (res == 1) {
         /* Get the p and g from the DER encoded parameters. */
         if (wc_DhParamsLoad(der->buffer, der->length, p, &pSz, g, &gSz) < 0) {
-            res = WOLFSSL_BAD_FILETYPE;
+            res = CI_BAD_FILETYPE;
         }
         else if (ssl != NULL) {
             /* Set p and g into SSL. */
-            res = wolfssl_set_tmp_dh(ssl, p, (int)pSz, g, gSz);
+            res = ci_set_tmp_dh(ssl, p, (int)pSz, g, gSz);
         }
         else {
             /* Set p and g into SSL context. */
-            res = wolfssl_ctx_set_tmp_dh(ctx, p, (int)pSz, g, gSz);
+            res = ci_ctx_set_tmp_dh(ctx, p, (int)pSz, g, gSz);
         }
     }
 
@@ -5708,13 +5708,13 @@ static int ws_ctx_ssl_set_tmp_dh(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
  * @param [in]      buf     Buffer holding encoded DH parameters.
  * @param [in]      sz      Size of encoded DH parameters.
  * @param [in]      format  Format of data:
- *                            WOLFSSL_FILETYPE_PEM or WOLFSSL_FILETYPE_ASN1.
+ *                            CI_FILETYPE_PEM or CI_FILETYPE_ASN1.
  * @return  1 on success.
  * @return  BAD_FUNC_ARG when ssl or buf is NULL.
  * @return  NOT_COMPLED_IN when format is PEM but PEM is not supported.
- * @return  WOLFSSL_BAD_FILETYPE if format is not supported.
+ * @return  CI_BAD_FILETYPE if format is not supported.
  */
-int wolfSSL_SetTmpDH_buffer(WOLFSSL* ssl, const unsigned char* buf, long sz,
+int cI_SetTmpDH_buffer(CI* ssl, const unsigned char* buf, long sz,
     int format)
 {
     return ws_ctx_ssl_set_tmp_dh(NULL, ssl, buf, sz, format);
@@ -5727,13 +5727,13 @@ int wolfSSL_SetTmpDH_buffer(WOLFSSL* ssl, const unsigned char* buf, long sz,
  * @param [in]      buf     Buffer holding encoded DH parameters.
  * @param [in]      sz      Size of encoded DH parameters.
  * @param [in]      format  Format of data:
- *                            WOLFSSL_FILETYPE_PEM or WOLFSSL_FILETYPE_ASN1.
+ *                            CI_FILETYPE_PEM or CI_FILETYPE_ASN1.
  * @return  1 on success.
  * @return  BAD_FUNC_ARG when ctx or buf is NULL.
  * @return  NOT_COMPLED_IN when format is PEM but PEM is not supported.
- * @return  WOLFSSL_BAD_FILETYPE if format is not supported.
+ * @return  CI_BAD_FILETYPE if format is not supported.
  */
-int wolfSSL_CTX_SetTmpDH_buffer(WOLFSSL_CTX* ctx, const unsigned char* buf,
+int cI_CTX_SetTmpDH_buffer(CI_CTX* ctx, const unsigned char* buf,
     long sz, int format)
 {
     return ws_ctx_ssl_set_tmp_dh(ctx, NULL, buf, sz, format);
@@ -5747,26 +5747,26 @@ int wolfSSL_CTX_SetTmpDH_buffer(WOLFSSL_CTX* ctx, const unsigned char* buf,
  * @param [in, out] ssl     SSL object.
  * @param [in]      fname   Name of file to load.
  * @param [in]      format  Format of data:
- *                            WOLFSSL_FILETYPE_PEM or WOLFSSL_FILETYPE_ASN1.
+ *                            CI_FILETYPE_PEM or CI_FILETYPE_ASN1.
  * @return  1 on success.
  * @return  BAD_FUNC_ARG when ctx and ssl NULL or fname is NULL.
  * @return  NOT_COMPLED_IN when format is PEM but PEM is not supported.
- * @return  WOLFSSL_BAD_FILETYPE if format is not supported.
+ * @return  CI_BAD_FILETYPE if format is not supported.
  */
-static int ws_ctx_ssl_set_tmp_dh_file(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
+static int ws_ctx_ssl_set_tmp_dh_file(CI_CTX* ctx, CI* ssl,
     const char* fname, int format)
 {
     int    res = 1;
     int    ret;
-#ifndef WOLFSSL_SMALL_STACK
+#ifndef CI_SMALL_STACK
     byte   stackBuffer[FILE_BUFFER_SIZE];
 #endif
     StaticBuffer dhFile;
     long   sz = 0;
-    void*  heap = WOLFSSL_HEAP(ctx, ssl);
+    void*  heap = CI_HEAP(ctx, ssl);
 
     /* Setup buffer to hold file contents. */
-#ifdef WOLFSSL_SMALL_STACK
+#ifdef CI_SMALL_STACK
     static_buffer_init(&dhFile);
 #else
     static_buffer_init(&dhFile, stackBuffer, FILE_BUFFER_SIZE);
@@ -5779,7 +5779,7 @@ static int ws_ctx_ssl_set_tmp_dh_file(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
 
     if (res == 1) {
         /* Read file into static buffer. */
-        ret = wolfssl_read_file_static(fname, &dhFile, heap, DYNAMIC_TYPE_FILE,
+        ret = ci_read_file_static(fname, &dhFile, heap, DYNAMIC_TYPE_FILE,
             &sz);
         if (ret != 0) {
             res = ret;
@@ -5788,11 +5788,11 @@ static int ws_ctx_ssl_set_tmp_dh_file(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
     if (res == 1) {
         if (ssl != NULL) {
             /* Set encoded DH parameters into SSL. */
-            res = wolfSSL_SetTmpDH_buffer(ssl, dhFile.buffer, sz, format);
+            res = cI_SetTmpDH_buffer(ssl, dhFile.buffer, sz, format);
         }
         else {
             /* Set encoded DH parameters into SSL context. */
-            res = wolfSSL_CTX_SetTmpDH_buffer(ctx, dhFile.buffer, sz, format);
+            res = cI_CTX_SetTmpDH_buffer(ctx, dhFile.buffer, sz, format);
         }
     }
 
@@ -5806,13 +5806,13 @@ static int ws_ctx_ssl_set_tmp_dh_file(WOLFSSL_CTX* ctx, WOLFSSL* ssl,
  * @param [in, out] ssl     SSL object.
  * @param [in]      fname   Name of file to load.
  * @param [in]      format  Format of data:
- *                            WOLFSSL_FILETYPE_PEM or WOLFSSL_FILETYPE_ASN1.
+ *                            CI_FILETYPE_PEM or CI_FILETYPE_ASN1.
  * @return  1 on success.
  * @return  BAD_FUNC_ARG when ssl or fname is NULL.
  * @return  NOT_COMPLED_IN when format is PEM but PEM is not supported.
- * @return  WOLFSSL_BAD_FILETYPE if format is not supported.
+ * @return  CI_BAD_FILETYPE if format is not supported.
  */
-int wolfSSL_SetTmpDH_file(WOLFSSL* ssl, const char* fname, int format)
+int cI_SetTmpDH_file(CI* ssl, const char* fname, int format)
 {
     return ws_ctx_ssl_set_tmp_dh_file(NULL, ssl, fname, format);
 }
@@ -5823,13 +5823,13 @@ int wolfSSL_SetTmpDH_file(WOLFSSL* ssl, const char* fname, int format)
  * @param [in, out] ctx     SSL context object.
  * @param [in]      fname   Name of file to load.
  * @param [in]      format  Format of data:
- *                            WOLFSSL_FILETYPE_PEM or WOLFSSL_FILETYPE_ASN1.
+ *                            CI_FILETYPE_PEM or CI_FILETYPE_ASN1.
  * @return  1 on success.
  * @return  BAD_FUNC_ARG when ctx or fname is NULL.
  * @return  NOT_COMPLED_IN when format is PEM but PEM is not supported.
- * @return  WOLFSSL_BAD_FILETYPE if format is not supported.
+ * @return  CI_BAD_FILETYPE if format is not supported.
  */
-int wolfSSL_CTX_SetTmpDH_file(WOLFSSL_CTX* ctx, const char* fname, int format)
+int cI_CTX_SetTmpDH_file(CI_CTX* ctx, const char* fname, int format)
 {
     return ws_ctx_ssl_set_tmp_dh_file(ctx, NULL, fname, format);
 }
@@ -5840,5 +5840,5 @@ int wolfSSL_CTX_SetTmpDH_file(WOLFSSL_CTX* ctx, const char* fname, int format)
 
 #endif /* !NO_DH */
 
-#endif /* !WOLFSSL_SSL_LOAD_INCLUDED */
+#endif /* !CI_SSL_LOAD_INCLUDED */
 

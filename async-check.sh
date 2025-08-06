@@ -6,7 +6,7 @@
 # Fail on any error in script
 set -e
 
-ASYNC_REPO=https://github.com/wolfSSL/wolfAsyncCrypt.git
+ASYNC_REPO=https://github.com/cI/wolfAsyncCrypt.git
 ASYNC_DIR=${ASYNC_DIR:-wolfAsyncCrypt}
 
 function Usage() {
@@ -19,14 +19,14 @@ function Usage() {
 
 function UnlinkFiles() {
     unlink ./wolfcrypt/src/async.c
-    unlink ./wolfssl/wolfcrypt/async.h
+    unlink ./ci/wolfcrypt/async.h
     unlink ./wolfcrypt/src/port/intel/quickassist.c
     unlink ./wolfcrypt/src/port/intel/quickassist_mem.c
     unlink ./wolfcrypt/src/port/intel/README.md
-    unlink ./wolfssl/wolfcrypt/port/intel/quickassist.h
-    unlink ./wolfssl/wolfcrypt/port/intel/quickassist_mem.h
+    unlink ./ci/wolfcrypt/port/intel/quickassist.h
+    unlink ./ci/wolfcrypt/port/intel/quickassist_mem.h
     unlink ./wolfcrypt/src/port/cavium/cavium_nitrox.c
-    unlink ./wolfssl/wolfcrypt/port/cavium/cavium_nitrox.h
+    unlink ./ci/wolfcrypt/port/cavium/cavium_nitrox.h
     unlink ./wolfcrypt/src/port/cavium/README.md
 
     # restore original README.md files
@@ -37,14 +37,14 @@ function UnlinkFiles() {
 function LinkFiles() {
     # link files
     ln -s -f ../../${ASYNC_DIR}/wolfcrypt/src/async.c ./wolfcrypt/src/async.c
-    ln -s -f ../../${ASYNC_DIR}/wolfssl/wolfcrypt/async.h ./wolfssl/wolfcrypt/async.h
+    ln -s -f ../../${ASYNC_DIR}/ci/wolfcrypt/async.h ./ci/wolfcrypt/async.h
     ln -s -f ../../../../${ASYNC_DIR}/wolfcrypt/src/port/intel/quickassist.c ./wolfcrypt/src/port/intel/quickassist.c
     ln -s -f ../../../../${ASYNC_DIR}/wolfcrypt/src/port/intel/quickassist_mem.c ./wolfcrypt/src/port/intel/quickassist_mem.c
     ln -s -f ../../../../${ASYNC_DIR}/wolfcrypt/src/port/intel/README.md ./wolfcrypt/src/port/intel/README.md
-    ln -s -f ../../../../${ASYNC_DIR}/wolfssl/wolfcrypt/port/intel/quickassist.h ./wolfssl/wolfcrypt/port/intel/quickassist.h
-    ln -s -f ../../../../${ASYNC_DIR}/wolfssl/wolfcrypt/port/intel/quickassist_mem.h ./wolfssl/wolfcrypt/port/intel/quickassist_mem.h
+    ln -s -f ../../../../${ASYNC_DIR}/ci/wolfcrypt/port/intel/quickassist.h ./ci/wolfcrypt/port/intel/quickassist.h
+    ln -s -f ../../../../${ASYNC_DIR}/ci/wolfcrypt/port/intel/quickassist_mem.h ./ci/wolfcrypt/port/intel/quickassist_mem.h
     ln -s -f ../../../../${ASYNC_DIR}/wolfcrypt/src/port/cavium/cavium_nitrox.c ./wolfcrypt/src/port/cavium/cavium_nitrox.c
-    ln -s -f ../../../../${ASYNC_DIR}/wolfssl/wolfcrypt/port/cavium/cavium_nitrox.h ./wolfssl/wolfcrypt/port/cavium/cavium_nitrox.h
+    ln -s -f ../../../../${ASYNC_DIR}/ci/wolfcrypt/port/cavium/cavium_nitrox.h ./ci/wolfcrypt/port/cavium/cavium_nitrox.h
     ln -s -f ../../../../${ASYNC_DIR}/wolfcrypt/src/port/cavium/README.md ./wolfcrypt/src/port/cavium/README.md
 }
 

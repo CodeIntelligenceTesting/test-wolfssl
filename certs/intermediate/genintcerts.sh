@@ -5,46 +5,46 @@
 # Result is chains that looks like:
 # RSA Server
 #  ROOT: ./certs/ca-cert.pem
-#      C=US, ST=Montana, L=Bozeman, O=Sawtooth, OU=Consulting, CN=www.wolfssl.com/emailAddress=info@wolfssl.com)
+#      C=US, ST=Montana, L=Bozeman, O=Sawtooth, OU=Consulting, CN=www.ci.com/emailAddress=info@ci.com)
 #    INTERMEDIATE: ./certs/intermediate/ca-int-cert.pem
-#        C=US, ST=Washington, L=Seattle, O=wolfSSL, OU=Development, CN=wolfSSL Intermediate CA/emailAddress=info@wolfssl.com
+#        C=US, ST=Washington, L=Seattle, O=cI, OU=Development, CN=cI Intermediate CA/emailAddress=info@ci.com
 #      INTERMEDIATE2: ./certs/intermediate/ca-int2-cert.pem
-#          C=US, ST=Washington, L=Seattle, O=wolfSSL, OU=Development, CN=wolfSSL Intermediate2 CA/emailAddress=info@wolfssl.com
+#          C=US, ST=Washington, L=Seattle, O=cI, OU=Development, CN=cI Intermediate2 CA/emailAddress=info@ci.com
 #        SERVER: ./certs/intermediate/server-int-cert.pem
-#            C=US, ST=Washington, L=Seattle, O=wolfSSL, OU=Development, CN=wolfSSL Server Chain/emailAddress=info@wolfssl.com
+#            C=US, ST=Washington, L=Seattle, O=cI, OU=Development, CN=cI Server Chain/emailAddress=info@ci.com
 
 # RSA Client
 #  ROOT: ./certs/ca-cert.pem
-#      C=US, ST=Montana, L=Bozeman, O=Sawtooth, OU=Consulting, CN=www.wolfssl.com/emailAddress=info@wolfssl.com)
+#      C=US, ST=Montana, L=Bozeman, O=Sawtooth, OU=Consulting, CN=www.ci.com/emailAddress=info@ci.com)
 #    INTERMEDIATE: ./certs/intermediate/ca-int-cert.pem
-#        C=US, ST=Washington, L=Seattle, O=wolfSSL, OU=Development, CN=wolfSSL Intermediate CA/emailAddress=info@wolfssl.com
+#        C=US, ST=Washington, L=Seattle, O=cI, OU=Development, CN=cI Intermediate CA/emailAddress=info@ci.com
 #      INTERMEDIATE: ./certs/intermediate/ca-int2-cert.pem
-#          C=US, ST=Washington, L=Seattle, O=wolfSSL, OU=Development, CN=wolfSSL Intermediate2 CA/emailAddress=info@wolfssl.com
+#          C=US, ST=Washington, L=Seattle, O=cI, OU=Development, CN=cI Intermediate2 CA/emailAddress=info@ci.com
 #        CLIENT: ./certs/intermediate/client-int-cert.pem
-#            C=US, ST=Washington, L=Seattle, O=wolfSSL, OU=Development, CN=wolfSSL Client Chain/emailAddress=info@wolfssl.com
+#            C=US, ST=Washington, L=Seattle, O=cI, OU=Development, CN=cI Client Chain/emailAddress=info@ci.com
 
 # ECC Server
 #  ROOT: ./certs/ca-ecc-cert.pem
-#      C=US, ST=Washington, L=Seattle, O=wolfSSL, OU=Development, CN=www.wolfssl.com/emailAddress=info@wolfssl.com
+#      C=US, ST=Washington, L=Seattle, O=cI, OU=Development, CN=www.ci.com/emailAddress=info@ci.com
 #    INTERMEDIATE: ./certs/intermediate/ca-int-ecc-cert.pem
-#        C=US, ST=Washington, L=Seattle, O=wolfSSL, OU=Development, CN=wolfSSL Intermediate CA ECC/emailAddress=info@wolfssl.com
+#        C=US, ST=Washington, L=Seattle, O=cI, OU=Development, CN=cI Intermediate CA ECC/emailAddress=info@ci.com
 #      INTERMEDIATE2: ./certs/intermediate/ca-int-ecc-cert.pem
-#          C=US, ST=Washington, L=Seattle, O=wolfSSL, OU=Development, CN=wolfSSL Intermediate2 CA ECC/emailAddress=info@wolfssl.com
+#          C=US, ST=Washington, L=Seattle, O=cI, OU=Development, CN=cI Intermediate2 CA ECC/emailAddress=info@ci.com
 #        SERVER: ./certs/intermediate/server-int-ecc-cert.pem
-#            C=US, ST=Washington, L=Seattle, O=wolfSSL, OU=Development, CN=wolfSSL Server Chain ECC/emailAddress=info@wolfssl.com
+#            C=US, ST=Washington, L=Seattle, O=cI, OU=Development, CN=cI Server Chain ECC/emailAddress=info@ci.com
 
 # ECC Client
 #  ROOT: ./certs/ca-ecc-cert.pem
-#      C=US, ST=Washington, L=Seattle, O=wolfSSL, OU=Development, CN=www.wolfssl.com/emailAddress=info@wolfssl.com
+#      C=US, ST=Washington, L=Seattle, O=cI, OU=Development, CN=www.ci.com/emailAddress=info@ci.com
 #    INTERMEDIATE: ./certs/intermediate/ca-int-ecc-cert.pem
-#        C=US, ST=Washington, L=Seattle, O=wolfSSL, OU=Development, CN=wolfSSL Intermediate CA ECC/emailAddress=info@wolfssl.com
+#        C=US, ST=Washington, L=Seattle, O=cI, OU=Development, CN=cI Intermediate CA ECC/emailAddress=info@ci.com
 #      INTERMEDIATE2: ./certs/intermediate/ca-int2-ecc-cert.pem
-#          C=US, ST=Washington, L=Seattle, O=wolfSSL, OU=Development, CN=wolfSSL Intermediate2 CA ECC/emailAddress=info@wolfssl.com
+#          C=US, ST=Washington, L=Seattle, O=cI, OU=Development, CN=cI Intermediate2 CA ECC/emailAddress=info@ci.com
 #        CLIENT: ./certs/intermediate/client-int-ecc-cert.pem
-#            C=US, ST=Washington, L=Seattle, O=wolfSSL, OU=Development, CN=wolfSSL Client Chain ECC/emailAddress=info@wolfssl.com
+#            C=US, ST=Washington, L=Seattle, O=cI, OU=Development, CN=cI Client Chain ECC/emailAddress=info@ci.com
 
 
-# Run from wolfssl-root as  `./certs/intermediate/genintcerts.sh`
+# Run from ci-root as  `./certs/intermediate/genintcerts.sh`
 # To cleanup temp files use `./certs/intermediate/genintcerts.sh clean`
 # To cleanup all files use  `./certs/intermediate/genintcerts.sh cleanall`
 
@@ -124,10 +124,10 @@ create_ca_config() {
     echo "countryName                     = US"                 >> "$1"
     echo "stateOrProvinceName             = Washington"         >> "$1"
     echo "localityName                    = Seattle"            >> "$1"
-    echo "organizationName                = wolfSSL"            >> "$1"
+    echo "organizationName                = cI"            >> "$1"
     echo "organizationalUnitName          = Development"        >> "$1"
-    echo "commonName                      = www.wolfssl.com"    >> "$1"
-    echo "emailAddress                    = info@wolfssl.com"   >> "$1"
+    echo "commonName                      = www.ci.com"    >> "$1"
+    echo "emailAddress                    = info@ci.com"   >> "$1"
     echo ""                                                     >> "$1"
     echo "[ v3_ca ]"                                            >> "$1"
     echo "subjectKeyIdentifier = hash"                          >> "$1"
@@ -172,7 +172,7 @@ create_cert() {
     openssl req -config ./certs/intermediate/$1.cnf -new -sha256 \
         -key $3 \
         -out ./certs/intermediate/tmp.csr \
-        -subj "/C=US/ST=Washington/L=Seattle/O=wolfSSL/OU=Development/CN=$6/emailAddress=info@wolfssl.com"
+        -subj "/C=US/ST=Washington/L=Seattle/O=cI/OU=Development/CN=$6/emailAddress=info@ci.com"
     check_result $?
     openssl ca -config ./certs/intermediate/$2.cnf -extensions $5 -days $7 -notext -md sha256 \
         -in ./certs/intermediate/tmp.csr -out ./certs/intermediate/$4.pem -batch
@@ -217,9 +217,9 @@ fi
 
 # RSA
 echo "Creating RSA CA configuration cnf files"
-create_ca_config ./certs/intermediate/wolfssl_root.cnf certs/ca-key.pem certs/ca-cert.pem
-create_ca_config ./certs/intermediate/wolfssl_int.cnf certs/intermediate/ca-int-key.pem certs/intermediate/ca-int-cert.pem
-create_ca_config ./certs/intermediate/wolfssl_int2.cnf certs/intermediate/ca-int2-key.pem certs/intermediate/ca-int2-cert.pem
+create_ca_config ./certs/intermediate/ci_root.cnf certs/ca-key.pem certs/ca-cert.pem
+create_ca_config ./certs/intermediate/ci_int.cnf certs/intermediate/ca-int-key.pem certs/intermediate/ca-int-cert.pem
+create_ca_config ./certs/intermediate/ci_int2.cnf certs/intermediate/ca-int2-key.pem certs/intermediate/ca-int2-cert.pem
 
 if [ ! -f ./certs/intermediate/ca-int-key.pem ]; then
     echo "Make Intermediate RSA CA Key"
@@ -237,25 +237,25 @@ if [ ! -f ./certs/intermediate/ca-int2-key.pem ]; then
 fi
 
 echo "Create RSA Intermediate CA signed by root"
-create_cert wolfssl_int wolfssl_root ./certs/intermediate/ca-int-key.pem ca-int-cert v3_intermediate_ca "wolfSSL Intermediate CA" 7300
+create_cert ci_int ci_root ./certs/intermediate/ca-int-key.pem ca-int-cert v3_intermediate_ca "cI Intermediate CA" 7300
 
 echo "Create RSA Intermediate2 CA signed by RSA Intermediate"
-create_cert wolfssl_int2 wolfssl_int ./certs/intermediate/ca-int2-key.pem ca-int2-cert v3_intermediate2_ca "wolfSSL Intermediate2 CA" 7300
+create_cert ci_int2 ci_int ./certs/intermediate/ca-int2-key.pem ca-int2-cert v3_intermediate2_ca "cI Intermediate2 CA" 7300
 
 echo "Create RSA Server Certificate signed by intermediate2"
-create_cert wolfssl_int2 wolfssl_int2 ./certs/server-key.pem server-int-cert server_cert "wolfSSL Server Chain" 3650
+create_cert ci_int2 ci_int2 ./certs/server-key.pem server-int-cert server_cert "cI Server Chain" 3650
 
 echo "Create RSA Client Certificate signed by intermediate2"
-create_cert wolfssl_int2 wolfssl_int2 ./certs/client-key.pem client-int-cert usr_cert "wolfSSL Client Chain" 3650
+create_cert ci_int2 ci_int2 ./certs/client-key.pem client-int-cert usr_cert "cI Client Chain" 3650
 
 echo "Generate CRLs for new certificates"
-openssl ca -config ./certs/intermediate/wolfssl_root.cnf -gencrl -crldays 1000 -out ./certs/crl/ca-int.pem -keyfile ./certs/intermediate/ca-int-key.pem -cert ./certs/intermediate/ca-int-cert.pem
+openssl ca -config ./certs/intermediate/ci_root.cnf -gencrl -crldays 1000 -out ./certs/crl/ca-int.pem -keyfile ./certs/intermediate/ca-int-key.pem -cert ./certs/intermediate/ca-int-cert.pem
 check_result $?
-openssl ca -config ./certs/intermediate/wolfssl_int.cnf  -gencrl -crldays 1000 -out ./certs/crl/ca-int2.pem -keyfile ./certs/intermediate/ca-int2-key.pem -cert ./certs/intermediate/ca-int2-cert.pem
+openssl ca -config ./certs/intermediate/ci_int.cnf  -gencrl -crldays 1000 -out ./certs/crl/ca-int2.pem -keyfile ./certs/intermediate/ca-int2-key.pem -cert ./certs/intermediate/ca-int2-cert.pem
 check_result $?
-openssl ca -config ./certs/intermediate/wolfssl_int2.cnf -gencrl -crldays 1000 -out ./certs/crl/server-int.pem -keyfile ./certs/server-key.pem -cert ./certs/intermediate/server-int-cert.pem
+openssl ca -config ./certs/intermediate/ci_int2.cnf -gencrl -crldays 1000 -out ./certs/crl/server-int.pem -keyfile ./certs/server-key.pem -cert ./certs/intermediate/server-int-cert.pem
 check_result $?
-openssl ca -config ./certs/intermediate/wolfssl_int2.cnf -gencrl -crldays 1000 -out ./certs/crl/client-int.pem -keyfile ./certs/client-key.pem -cert ./certs/intermediate/client-int-cert.pem
+openssl ca -config ./certs/intermediate/ci_int2.cnf -gencrl -crldays 1000 -out ./certs/crl/client-int.pem -keyfile ./certs/client-key.pem -cert ./certs/intermediate/client-int-cert.pem
 check_result $?
 
 echo "Assemble test chains - peer first, then intermediate2, then intermediate"
@@ -282,9 +282,9 @@ openssl x509 -in ./certs/external/ca-google-root.pem      >> ./certs/intermediat
 
 # ECC
 echo "Creating ECC CA configuration cnf files"
-create_ca_config ./certs/intermediate/wolfssl_root_ecc.cnf certs/ca-ecc-key.pem certs/ca-ecc-cert.pem
-create_ca_config ./certs/intermediate/wolfssl_int_ecc.cnf certs/intermediate/ca-int-ecc-key.pem certs/intermediate/ca-int-ecc-cert.pem
-create_ca_config ./certs/intermediate/wolfssl_int2_ecc.cnf certs/intermediate/ca-int2-ecc-key.pem certs/intermediate/ca-int2-ecc-cert.pem
+create_ca_config ./certs/intermediate/ci_root_ecc.cnf certs/ca-ecc-key.pem certs/ca-ecc-cert.pem
+create_ca_config ./certs/intermediate/ci_int_ecc.cnf certs/intermediate/ca-int-ecc-key.pem certs/intermediate/ca-int-ecc-cert.pem
+create_ca_config ./certs/intermediate/ci_int2_ecc.cnf certs/intermediate/ca-int2-ecc-key.pem certs/intermediate/ca-int2-ecc-cert.pem
 
 if [ ! -f ./certs/intermediate/ca-int-ecc-key.pem ]; then
     echo "Make Intermediate ECC CA Key"
@@ -302,25 +302,25 @@ if [ ! -f ./certs/intermediate/ca-int2-ecc-key.pem ]; then
 fi
 
 echo "Create ECC Intermediate CA signed by root"
-create_cert wolfssl_int_ecc wolfssl_root_ecc ./certs/intermediate/ca-int-ecc-key.pem ca-int-ecc-cert v3_intermediate_ca "wolfSSL Intermediate CA ECC" 7300
+create_cert ci_int_ecc ci_root_ecc ./certs/intermediate/ca-int-ecc-key.pem ca-int-ecc-cert v3_intermediate_ca "cI Intermediate CA ECC" 7300
 
 echo "Create ECC Intermediate2 CA signed by Intermediate"
-create_cert wolfssl_int2_ecc wolfssl_int_ecc ./certs/intermediate/ca-int2-ecc-key.pem ca-int2-ecc-cert v3_intermediate2_ca "wolfSSL Intermediate2 CA ECC" 7300
+create_cert ci_int2_ecc ci_int_ecc ./certs/intermediate/ca-int2-ecc-key.pem ca-int2-ecc-cert v3_intermediate2_ca "cI Intermediate2 CA ECC" 7300
 
 echo "Create ECC Server Certificate signed by intermediate2"
-create_cert wolfssl_int2_ecc wolfssl_int2_ecc ./certs/ecc-key.pem server-int-ecc-cert server_cert "wolfSSL Server Chain ECC" 3650
+create_cert ci_int2_ecc ci_int2_ecc ./certs/ecc-key.pem server-int-ecc-cert server_cert "cI Server Chain ECC" 3650
 
 echo "Create ECC Client Certificate signed by intermediate2"
-create_cert wolfssl_int2_ecc wolfssl_int2_ecc ./certs/ecc-client-key.pem client-int-ecc-cert usr_cert "wolfSSL Client Chain ECC" 3650
+create_cert ci_int2_ecc ci_int2_ecc ./certs/ecc-client-key.pem client-int-ecc-cert usr_cert "cI Client Chain ECC" 3650
 
 echo "Generate CRLs for new certificates"
-openssl ca -config ./certs/intermediate/wolfssl_root_ecc.cnf -gencrl -crldays 1000 -out ./certs/crl/ca-int-ecc.pem -keyfile ./certs/intermediate/ca-int-ecc-key.pem -cert ./certs/intermediate/ca-int-ecc-cert.pem
+openssl ca -config ./certs/intermediate/ci_root_ecc.cnf -gencrl -crldays 1000 -out ./certs/crl/ca-int-ecc.pem -keyfile ./certs/intermediate/ca-int-ecc-key.pem -cert ./certs/intermediate/ca-int-ecc-cert.pem
 check_result $?
-openssl ca -config ./certs/intermediate/wolfssl_int_ecc.cnf -gencrl -crldays 1000 -out ./certs/crl/ca-int2-ecc.pem -keyfile ./certs/intermediate/ca-int2-ecc-key.pem -cert ./certs/intermediate/ca-int2-ecc-cert.pem
+openssl ca -config ./certs/intermediate/ci_int_ecc.cnf -gencrl -crldays 1000 -out ./certs/crl/ca-int2-ecc.pem -keyfile ./certs/intermediate/ca-int2-ecc-key.pem -cert ./certs/intermediate/ca-int2-ecc-cert.pem
 check_result $?
-openssl ca -config ./certs/intermediate/wolfssl_int2_ecc.cnf -gencrl -crldays 1000 -out ./certs/crl/server-int-ecc.pem -keyfile ./certs/ecc-key.pem -cert ./certs/intermediate/server-int-ecc-cert.pem
+openssl ca -config ./certs/intermediate/ci_int2_ecc.cnf -gencrl -crldays 1000 -out ./certs/crl/server-int-ecc.pem -keyfile ./certs/ecc-key.pem -cert ./certs/intermediate/server-int-ecc-cert.pem
 check_result $?
-openssl ca -config ./certs/intermediate/wolfssl_int2_ecc.cnf -gencrl -crldays 1000 -out ./certs/crl/client-int-ecc.pem -keyfile ./certs/ecc-client-key.pem -cert ./certs/intermediate/client-int-ecc-cert.pem
+openssl ca -config ./certs/intermediate/ci_int2_ecc.cnf -gencrl -crldays 1000 -out ./certs/crl/client-int-ecc.pem -keyfile ./certs/ecc-client-key.pem -cert ./certs/intermediate/client-int-ecc-cert.pem
 check_result $?
 
 echo "Assemble test chains - peer first, then intermediate2, then intermediate"

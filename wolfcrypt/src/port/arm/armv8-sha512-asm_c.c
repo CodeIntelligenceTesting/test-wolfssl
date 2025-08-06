@@ -1,15 +1,15 @@
 /* armv8-sha512-asm
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -22,20 +22,20 @@
 #ifdef HAVE_CONFIG_H
     #include <config.h>
 #endif /* HAVE_CONFIG_H */
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/error-crypt.h>
 
-/* Generated using (from wolfssl):
+/* Generated using (from ci):
  *   cd ../scripts
- *   ruby ./sha2/sha512.rb arm64 ../wolfssl/wolfcrypt/src/port/arm/armv8-sha512-asm.c
+ *   ruby ./sha2/sha512.rb arm64 ../ci/wolfcrypt/src/port/arm/armv8-sha512-asm.c
  */
-#ifdef WOLFSSL_ARMASM
+#ifdef CI_ARMASM
 #ifdef __aarch64__
-#ifdef WOLFSSL_ARMASM_INLINE
-#include <wolfssl/wolfcrypt/sha512.h>
+#ifdef CI_ARMASM_INLINE
+#include <ci/wolfcrypt/sha512.h>
 
-#ifdef WOLFSSL_SHA512
-#ifndef WOLFSSL_ARMASM_CRYPTO_SHA512
+#ifdef CI_SHA512
+#ifndef CI_ARMASM_CRYPTO_SHA512
 static const uint64_t L_SHA512_transform_neon_len_k[] = {
     0x428a2f98d728ae22UL,
     0x7137449123ef65cdUL,
@@ -1663,8 +1663,8 @@ void Transform_Sha512_Len_crypto(wc_Sha512* sha512, const byte* data, word32 len
     );
 }
 
-#endif /* WOLFSSL_ARMASM_CRYPTO_SHA512 */
-#endif /* WOLFSSL_SHA512 */
+#endif /* CI_ARMASM_CRYPTO_SHA512 */
+#endif /* CI_SHA512 */
 #endif /* __aarch64__ */
-#endif /* WOLFSSL_ARMASM */
-#endif /* WOLFSSL_ARMASM_INLINE */
+#endif /* CI_ARMASM */
+#endif /* CI_ARMASM_INLINE */

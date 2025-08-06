@@ -49,15 +49,15 @@ int  wc_AesSetIV(Aes* aes, const byte* iv);
     \brief  入力バッファの平文メッセージを暗号化し、AESでCipher Block Chainingを使用して出力バッファに出力します。
     この関数呼び出しには、メッセージの暗号化前にwc_AesSetKeyを呼び出してAESオブジェクトが初期化されている必要があります。
     この関数は、入力メッセージがAESブロック長であると仮定し、入力された長さがブロック長の倍数になることを想定しているため、
-    ビルド構成でWOLFSSL_AES_CBC_LENGTH_CHECKSが定義されている場合は任意選択でチェックおよび適用されます。
+    ビルド構成でCI_AES_CBC_LENGTH_CHECKSが定義されている場合は任意選択でチェックおよび適用されます。
     ブロック多入力を保証するために、PKCS#7スタイルのパディングを事前に追加する必要があります。
     これは自動的にパディングを追加するOpenSSL AES-CBCメソッドとは異なります。
-    WOLFSSLと対応するOpenSSL関数を相互運用するには、OpenSSLコマンドライン関数で-nopadオプションを指定して、
-    wolfSSL_AesCbcEncryptメソッドのように動作し、暗号化中に追加のパディングを追加しません。
+    CIと対応するOpenSSL関数を相互運用するには、OpenSSLコマンドライン関数で-nopadオプションを指定して、
+    cI_AesCbcEncryptメソッドのように動作し、暗号化中に追加のパディングを追加しません。
 
     \return 0  メッセージの暗号化に成功しました。
     \return BAD_ALIGN_E:  ブロックアライメントエラー検出時に返される可能性があります
-    \return BAD_LENGTH_E  ライブラリーがWOLFSSL_AES_CBC_LENGTH_CHECKSで構築されている場合で、入力長がAESブロック長の倍数でない場合に返されます。
+    \return BAD_LENGTH_E  ライブラリーがCI_AES_CBC_LENGTH_CHECKSで構築されている場合で、入力長がAESブロック長の倍数でない場合に返されます。
     \param aes  データの暗号化に使用されるAESオブジェクトへのポインタ
     \param out  暗号化されたメッセージの暗号文を格納する出力バッファへのポインタ
     \param in  暗号化されるメッセージを含む入力バッファへのポインタ
@@ -86,11 +86,11 @@ int  wc_AesCbcEncrypt(Aes* aes, byte* out,
     この関数呼び出しには、メッセージの暗号化前にwc_AesSetKeyを呼び出してAESオブジェクトが初期化されている必要があります。
     この関数は、元のメッセージがAESブロック長で整列していたと仮定し、入力された長さがブロック長の倍数になると予想しています。
     これはOpenSSL AES-CBCメソッドとは異なります。これは、PKCS#7パディングを自動的に追加するため、ブロックマルチ入力を必要としません。
-    wolfSSL機能と同等のOpenSSL関数を相互運用するには、OpenSSLコマンドライン関数で-nopadオプションを指定し、
-    wolfSSL_ AesCbcEncryptメソッドのように動作し、復号中にエラーを発生させません。
+    cI機能と同等のOpenSSL関数を相互運用するには、OpenSSLコマンドライン関数で-nopadオプションを指定し、
+    cI_ AesCbcEncryptメソッドのように動作し、復号中にエラーを発生させません。
     \return 0  メッセージを正常に復号しました
     \return BAD_ALIGN_E  ブロックアライメントエラー検出時に返される可能性があります
-    \return BAD_LENGTH_E  ライブラリーがWOLFSSL_AES_CBC_LENGTH_CHECKSで構築されている場合で、入力長がAESブロック長の倍数でない場合に返されます。
+    \return BAD_LENGTH_E  ライブラリーがCI_AES_CBC_LENGTH_CHECKSで構築されている場合で、入力長がAESブロック長の倍数でない場合に返されます。
     \param aes  データを復号するために使用されるAESオブジェクトへのポインタ。
     \param out  復号されたメッセージのプレーンテキストを保存する出力バッファへのポインタ。
     サイズはAES_BLOCK_SIZEの倍数でなければなりません。必要な場合はパディングは追加されます。
@@ -118,7 +118,7 @@ int  wc_AesCbcDecrypt(Aes* aes, byte* out,
 /*!
     \ingroup AES
     \brief  入力バッファからメッセージを暗号化/復号し、AES CTRモードを使用して出力バッファーに出力します。
-    この関数は、wolfSSL_Aes_Counterがコンパイル時に有効になっている場合にのみ有効になります。
+    この関数は、cI_Aes_Counterがコンパイル時に有効になっている場合にのみ有効になります。
     この機能を呼び出す前に、Aes構造体をwc_AesSetKeyで初期化する必要があります。
     この関数は復号と暗号化の両方に使用されます。_注:暗号化と復号のための同じAPIを使用することについて。ユーザーは暗号化/復号のためのAes構造体を区別する必要があります。
     \return int  WolfSSLエラーまたは成功状況に対応する整数値
@@ -181,7 +181,7 @@ int wc_AesEncryptDirect(Aes* aes, byte* out, const byte* in);
     \ingroup AES
     \brief  この関数は、入力ブロックinで与えられた単一の暗号データブロックを復号して単一の出力ブロックoutに出力します。
     提供されたAes構造体の鍵を使用します。Aes構造体は、この機能を呼び出す前にwc_AesSetKeyで初期化される必要があります。wc_AesSetKeyは、ivがNULLで呼び出される必要があります。
-    これは、Configure Option WOLFSSL_AES_DIRECTが有効になっている場合にのみ有効になります。
+    これは、Configure Option CI_AES_DIRECTが有効になっている場合にのみ有効になります。
     __ warning：ほぼすべてのユースケースでECBモードは安全性が低いと考えられています。可能な限りECB APIを直接使用しないでください。
     \return int  WolfSSLエラーまたは成功状況に対応する整数値
     \param aes  データの復号に使用されるAESオブジェクトへのポインタ
@@ -204,7 +204,7 @@ int wc_AesDecryptDirect(Aes* aes, byte* out, const byte* in);
     \ingroup AES
     \brief  この関数は、CTRモードのAES鍵をAESで設定するために使用されます。
     指定された鍵、iv（初期化ベクトル）、および暗号化dir（方向）でAESオブジェクトを初期化します。
-    構成オプションWOLFSSL_AES_DIRECTが有効になっている場合にのみ有効になります。
+    構成オプションCI_AES_DIRECTが有効になっている場合にのみ有効になります。
     wc_AesEncryptDirectとwc_AesDecryptDirectを呼び出す際のAes構造体の初期化にはこの関数を使う必要があります。
     現在wc_AesSetKeyDirectは内部的にwc_AesSetKeyを使用します。
     __ warning：ほぼすべてのユースケースでECBモードは安全性が低いと考えられています。

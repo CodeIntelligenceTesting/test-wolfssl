@@ -1,15 +1,15 @@
-/* module_hooks.c -- module load/unload hooks for libwolfssl.ko
+/* module_hooks.c -- module load/unload hooks for libci.ko
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -19,50 +19,50 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1335, USA
  */
 
-#ifndef WOLFSSL_LICENSE
-#ifdef WOLFSSL_COMMERCIAL_LICENSE
-#define WOLFSSL_LICENSE "wolfSSL Commercial"
+#ifndef CI_LICENSE
+#ifdef CI_COMMERCIAL_LICENSE
+#define CI_LICENSE "cI Commercial"
 #else
-#define WOLFSSL_LICENSE "GPL v2"
+#define CI_LICENSE "GPL v2"
 #endif
 #endif
 
 #define FIPS_NO_WRAPPERS
 
-#define WOLFSSL_NEED_LINUX_CURRENT
+#define CI_NEED_LINUX_CURRENT
 
 #ifdef HAVE_CONFIG_H
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/error-crypt.h>
 #ifdef WOLFCRYPT_ONLY
-    #include <wolfssl/version.h>
+    #include <ci/version.h>
 #else
-    #include <wolfssl/ssl.h>
+    #include <ci/ssl.h>
 #endif
 #ifdef HAVE_FIPS
-    #include <wolfssl/wolfcrypt/fips_test.h>
+    #include <ci/wolfcrypt/fips_test.h>
 #endif
 #ifndef NO_CRYPT_TEST
     #include <wolfcrypt/test/test.h>
 #endif
 
-static int libwolfssl_cleanup(void) {
+static int libci_cleanup(void) {
     int ret;
 #ifdef WOLFCRYPT_ONLY
     ret = wolfCrypt_Cleanup();
     if (ret != 0)
         pr_err("wolfCrypt_Cleanup() failed: %s\n", wc_GetErrorString(ret));
     else
-        pr_info("wolfCrypt " LIBWOLFSSL_VERSION_STRING " cleanup complete.\n");
+        pr_info("wolfCrypt " LIBCI_VERSION_STRING " cleanup complete.\n");
 #else
-    ret = wolfSSL_Cleanup();
-    if (ret != WOLFSSL_SUCCESS)
-        pr_err("wolfSSL_Cleanup() failed: %s\n", wc_GetErrorString(ret));
+    ret = cI_Cleanup();
+    if (ret != CI_SUCCESS)
+        pr_err("cI_Cleanup() failed: %s\n", wc_GetErrorString(ret));
     else
-        pr_info("wolfSSL " LIBWOLFSSL_VERSION_STRING " cleanup complete.\n");
+        pr_info("cI " LIBCI_VERSION_STRING " cleanup complete.\n");
 #endif
 
     return ret;
@@ -93,10 +93,10 @@ static unsigned int hash_span(char *start, char *end) {
 
 #endif /* DEBUG_LINUXKM_PIE_SUPPORT */
 
-#ifdef USE_WOLFSSL_LINUXKM_PIE_REDIRECT_TABLE
-extern struct wolfssl_linuxkm_pie_redirect_table wolfssl_linuxkm_pie_redirect_table;
-static int set_up_wolfssl_linuxkm_pie_redirect_table(void);
-#endif /* USE_WOLFSSL_LINUXKM_PIE_REDIRECT_TABLE */
+#ifdef USE_CI_LINUXKM_PIE_REDIRECT_TABLE
+extern struct ci_linuxkm_pie_redirect_table ci_linuxkm_pie_redirect_table;
+static int set_up_ci_linuxkm_pie_redirect_table(void);
+#endif /* USE_CI_LINUXKM_PIE_REDIRECT_TABLE */
 
 #endif /* HAVE_LINUXKM_PIE_SUPPORT */
 
@@ -104,7 +104,7 @@ static int set_up_wolfssl_linuxkm_pie_redirect_table(void);
 static void lkmFipsCb(int ok, int err, const char* hash)
 {
     if ((! ok) || (err != 0))
-        pr_err("libwolfssl FIPS error: %s\n", wc_GetErrorString(err));
+        pr_err("libci FIPS error: %s\n", wc_GetErrorString(err));
     if (err == IN_CORE_FIPS_E) {
         pr_err("In-core integrity hash check failure.\n"
                "Update verifyCore[] in fips_test.c with new hash \"%s\" and rebuild.\n",
@@ -120,40 +120,40 @@ static void lkmFipsCb(int ok, int err, const char* hash)
 static int updateFipsHash(void);
 #endif
 
-#ifdef WOLFSSL_LINUXKM_BENCHMARKS
+#ifdef CI_LINUXKM_BENCHMARKS
 extern int wolfcrypt_benchmark_main(int argc, char** argv);
-#endif /* WOLFSSL_LINUXKM_BENCHMARKS */
+#endif /* CI_LINUXKM_BENCHMARKS */
 
 #ifdef LINUXKM_LKCAPI_REGISTER
     #include "linuxkm/lkcapi_glue.c"
 #endif
 
-#if defined(WOLFSSL_LINUXKM_USE_SAVE_VECTOR_REGISTERS) && defined(CONFIG_X86)
+#if defined(CI_LINUXKM_USE_SAVE_VECTOR_REGISTERS) && defined(CONFIG_X86)
     #include "linuxkm/x86_vector_register_glue.c"
 #endif
 
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 0, 0)
-static int __init wolfssl_init(void)
+static int __init ci_init(void)
 #else
-static int wolfssl_init(void)
+static int ci_init(void)
 #endif
 {
     int ret;
 
 #ifdef WOLFCRYPT_FIPS_CORE_DYNAMIC_HASH_VALUE
     if (THIS_MODULE->sig_ok == false) {
-        pr_err("wolfSSL module load aborted -- bad or missing module signature with FIPS dynamic hash.\n");
+        pr_err("cI module load aborted -- bad or missing module signature with FIPS dynamic hash.\n");
         return -ECANCELED;
     }
     ret = updateFipsHash();
     if (ret < 0) {
-        pr_err("wolfSSL module load aborted -- updateFipsHash: %s\n",wc_GetErrorString(ret));
+        pr_err("cI module load aborted -- updateFipsHash: %s\n",wc_GetErrorString(ret));
         return -ECANCELED;
     }
 #endif
 
-#ifdef USE_WOLFSSL_LINUXKM_PIE_REDIRECT_TABLE
-    ret = set_up_wolfssl_linuxkm_pie_redirect_table();
+#ifdef USE_CI_LINUXKM_PIE_REDIRECT_TABLE
+    ret = set_up_ci_linuxkm_pie_redirect_table();
     if (ret < 0)
         return ret;
 #endif
@@ -277,7 +277,7 @@ static int wolfssl_init(void)
     ret = wc_SetSeed_Cb(wc_GenerateSeed);
     if (ret < 0) {
         pr_err("wc_SetSeed_Cb() failed with return code %d.\n", ret);
-        (void)libwolfssl_cleanup();
+        (void)libci_cleanup();
         msleep(10);
         return -ECANCELED;
     }
@@ -290,9 +290,9 @@ static int wolfssl_init(void)
         return -ECANCELED;
     }
 #else
-    ret = wolfSSL_Init();
-    if (ret != WOLFSSL_SUCCESS) {
-        pr_err("wolfSSL_Init() failed: %s\n", wc_GetErrorString(ret));
+    ret = cI_Init();
+    if (ret != CI_SUCCESS) {
+        pr_err("cI_Init() failed: %s\n", wc_GetErrorString(ret));
         return -ECANCELED;
     }
 #endif
@@ -301,7 +301,7 @@ static int wolfssl_init(void)
     ret = wolfcrypt_test(NULL);
     if (ret < 0) {
         pr_err("wolfcrypt self-test failed with return code %d.\n", ret);
-        (void)libwolfssl_cleanup();
+        (void)libci_cleanup();
         msleep(10);
         return -ECANCELED;
     }
@@ -317,20 +317,20 @@ static int wolfssl_init(void)
     if (ret) {
         pr_err("linuxkm_lkcapi_register() failed with return code %d.\n", ret);
         linuxkm_lkcapi_unregister();
-        (void)libwolfssl_cleanup();
+        (void)libci_cleanup();
         msleep(10);
         return -ECANCELED;
     }
 #endif
 
-#ifdef WOLFSSL_LINUXKM_BENCHMARKS
+#ifdef CI_LINUXKM_BENCHMARKS
     wolfcrypt_benchmark_main(0, (char**)NULL);
 #endif
 
 #ifdef WOLFCRYPT_ONLY
-    pr_info("wolfCrypt " LIBWOLFSSL_VERSION_STRING " loaded%s"
-            ".\nSee https://www.wolfssl.com/ for more information.\n"
-            "wolfCrypt Copyright (C) 2006-present wolfSSL Inc.  Licensed under " WOLFSSL_LICENSE ".\n",
+    pr_info("wolfCrypt " LIBCI_VERSION_STRING " loaded%s"
+            ".\nSee https://www.ci.com/ for more information.\n"
+            "wolfCrypt Copyright (C) 2006-present cI Inc.  Licensed under " CI_LICENSE ".\n",
 #ifdef CONFIG_MODULE_SIG
             THIS_MODULE->sig_ok ? " with valid module signature" : " without valid module signature"
 #else
@@ -338,9 +338,9 @@ static int wolfssl_init(void)
 #endif
         );
 #else
-    pr_info("wolfSSL " LIBWOLFSSL_VERSION_STRING " loaded%s"
-            ".\nSee https://www.wolfssl.com/ for more information.\n"
-            "wolfSSL Copyright (C) 2006-present wolfSSL Inc.  Licensed under " WOLFSSL_LICENSE ".\n",
+    pr_info("cI " LIBCI_VERSION_STRING " loaded%s"
+            ".\nSee https://www.ci.com/ for more information.\n"
+            "cI Copyright (C) 2006-present cI Inc.  Licensed under " CI_LICENSE ".\n",
 #ifdef CONFIG_MODULE_SIG
             THIS_MODULE->sig_ok ? " with valid module signature" : " without valid module signature"
 #else
@@ -352,41 +352,41 @@ static int wolfssl_init(void)
     return 0;
 }
 
-module_init(wolfssl_init);
+module_init(ci_init);
 
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 0, 0)
-static void __exit wolfssl_exit(void)
+static void __exit ci_exit(void)
 #else
-static void wolfssl_exit(void)
+static void ci_exit(void)
 #endif
 {
 #ifdef LINUXKM_LKCAPI_REGISTER
     linuxkm_lkcapi_unregister();
 #endif
 
-    (void)libwolfssl_cleanup();
+    (void)libci_cleanup();
 
     return;
 }
 
-module_exit(wolfssl_exit);
+module_exit(ci_exit);
 
-MODULE_LICENSE(WOLFSSL_LICENSE);
-MODULE_AUTHOR("https://www.wolfssl.com/");
-MODULE_DESCRIPTION("libwolfssl cryptographic and protocol facilities");
-MODULE_VERSION(LIBWOLFSSL_VERSION_STRING);
+MODULE_LICENSE(CI_LICENSE);
+MODULE_AUTHOR("https://www.ci.com/");
+MODULE_DESCRIPTION("libci cryptographic and protocol facilities");
+MODULE_VERSION(LIBCI_VERSION_STRING);
 
-#ifdef USE_WOLFSSL_LINUXKM_PIE_REDIRECT_TABLE
+#ifdef USE_CI_LINUXKM_PIE_REDIRECT_TABLE
 
 /* get_current() is an inline or macro, depending on the target -- sidestep the whole issue with a wrapper func. */
 static struct task_struct *my_get_current_thread(void) {
     return get_current();
 }
 
-#if defined(WOLFSSL_LINUXKM_SIMD_X86) && defined(WOLFSSL_COMMERCIAL_LICENSE)
+#if defined(CI_LINUXKM_SIMD_X86) && defined(CI_COMMERCIAL_LICENSE)
 
 /* ditto for fpregs_lock/fpregs_unlock */
-#ifdef WOLFSSL_LINUXKM_USE_SAVE_VECTOR_REGISTERS
+#ifdef CI_LINUXKM_USE_SAVE_VECTOR_REGISTERS
 static void my_fpregs_lock(void) {
     fpregs_lock();
 }
@@ -395,182 +395,182 @@ static void my_fpregs_unlock(void) {
     fpregs_unlock();
 }
 
-#endif /* WOLFSSL_LINUXKM_SIMD_X86 && WOLFSSL_COMMERCIAL_LICENSE */
+#endif /* CI_LINUXKM_SIMD_X86 && CI_COMMERCIAL_LICENSE */
 
-#endif /* USE_WOLFSSL_LINUXKM_PIE_REDIRECT_TABLE */
+#endif /* USE_CI_LINUXKM_PIE_REDIRECT_TABLE */
 
-static int set_up_wolfssl_linuxkm_pie_redirect_table(void) {
+static int set_up_ci_linuxkm_pie_redirect_table(void) {
     memset(
-        &wolfssl_linuxkm_pie_redirect_table,
+        &ci_linuxkm_pie_redirect_table,
         0,
-        sizeof wolfssl_linuxkm_pie_redirect_table);
+        sizeof ci_linuxkm_pie_redirect_table);
 
 #ifndef __ARCH_MEMCMP_NO_REDIRECT
-    wolfssl_linuxkm_pie_redirect_table.memcmp = memcmp;
+    ci_linuxkm_pie_redirect_table.memcmp = memcmp;
 #endif
 #ifndef CONFIG_FORTIFY_SOURCE
 #ifndef __ARCH_MEMCPY_NO_REDIRECT
-    wolfssl_linuxkm_pie_redirect_table.memcpy = memcpy;
+    ci_linuxkm_pie_redirect_table.memcpy = memcpy;
 #endif
 #ifndef __ARCH_MEMSET_NO_REDIRECT
-    wolfssl_linuxkm_pie_redirect_table.memset = memset;
+    ci_linuxkm_pie_redirect_table.memset = memset;
 #endif
 #ifndef __ARCH_MEMMOVE_NO_REDIRECT
-    wolfssl_linuxkm_pie_redirect_table.memmove = memmove;
+    ci_linuxkm_pie_redirect_table.memmove = memmove;
 #endif
 #endif /* !CONFIG_FORTIFY_SOURCE */
 #ifndef __ARCH_STRCMP_NO_REDIRECT
-    wolfssl_linuxkm_pie_redirect_table.strcmp = strcmp;
+    ci_linuxkm_pie_redirect_table.strcmp = strcmp;
 #endif
 #ifndef __ARCH_STRNCMP_NO_REDIRECT
-    wolfssl_linuxkm_pie_redirect_table.strncmp = strncmp;
+    ci_linuxkm_pie_redirect_table.strncmp = strncmp;
 #endif
 #ifndef __ARCH_STRCASECMP_NO_REDIRECT
-    wolfssl_linuxkm_pie_redirect_table.strcasecmp = strcasecmp;
+    ci_linuxkm_pie_redirect_table.strcasecmp = strcasecmp;
 #endif
 #ifndef __ARCH_STRNCASECMP_NO_REDIRECT
-    wolfssl_linuxkm_pie_redirect_table.strncasecmp = strncasecmp;
+    ci_linuxkm_pie_redirect_table.strncasecmp = strncasecmp;
 #endif
 #ifndef __ARCH_STRLEN_NO_REDIRECT
-    wolfssl_linuxkm_pie_redirect_table.strlen = strlen;
+    ci_linuxkm_pie_redirect_table.strlen = strlen;
 #endif
 #ifndef __ARCH_STRSTR_NO_REDIRECT
-    wolfssl_linuxkm_pie_redirect_table.strstr = strstr;
+    ci_linuxkm_pie_redirect_table.strstr = strstr;
 #endif
 #ifndef __ARCH_STRNCPY_NO_REDIRECT
-    wolfssl_linuxkm_pie_redirect_table.strncpy = strncpy;
+    ci_linuxkm_pie_redirect_table.strncpy = strncpy;
 #endif
 #ifndef __ARCH_STRNCAT_NO_REDIRECT
-    wolfssl_linuxkm_pie_redirect_table.strncat = strncat;
+    ci_linuxkm_pie_redirect_table.strncat = strncat;
 #endif
-    wolfssl_linuxkm_pie_redirect_table.kstrtoll = kstrtoll;
+    ci_linuxkm_pie_redirect_table.kstrtoll = kstrtoll;
 
     #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 15, 0)
-        wolfssl_linuxkm_pie_redirect_table._printk = _printk;
+        ci_linuxkm_pie_redirect_table._printk = _printk;
     #else
-        wolfssl_linuxkm_pie_redirect_table.printk = printk;
+        ci_linuxkm_pie_redirect_table.printk = printk;
     #endif
 
 #ifdef CONFIG_FORTIFY_SOURCE
-    wolfssl_linuxkm_pie_redirect_table.__warn_printk = __warn_printk;
+    ci_linuxkm_pie_redirect_table.__warn_printk = __warn_printk;
 #endif
 
-    wolfssl_linuxkm_pie_redirect_table.snprintf = snprintf;
+    ci_linuxkm_pie_redirect_table.snprintf = snprintf;
 
-    wolfssl_linuxkm_pie_redirect_table._ctype = _ctype;
+    ci_linuxkm_pie_redirect_table._ctype = _ctype;
 
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 10, 0)
-    wolfssl_linuxkm_pie_redirect_table.kmalloc_noprof = kmalloc_noprof;
-    wolfssl_linuxkm_pie_redirect_table.krealloc_noprof = krealloc_noprof;
-    wolfssl_linuxkm_pie_redirect_table.kzalloc_noprof = kzalloc_noprof;
-    wolfssl_linuxkm_pie_redirect_table.kvmalloc_node_noprof = kvmalloc_node_noprof;
-    wolfssl_linuxkm_pie_redirect_table.kmalloc_trace_noprof = kmalloc_trace_noprof;
+    ci_linuxkm_pie_redirect_table.kmalloc_noprof = kmalloc_noprof;
+    ci_linuxkm_pie_redirect_table.krealloc_noprof = krealloc_noprof;
+    ci_linuxkm_pie_redirect_table.kzalloc_noprof = kzalloc_noprof;
+    ci_linuxkm_pie_redirect_table.kvmalloc_node_noprof = kvmalloc_node_noprof;
+    ci_linuxkm_pie_redirect_table.kmalloc_trace_noprof = kmalloc_trace_noprof;
 #else
-    wolfssl_linuxkm_pie_redirect_table.kmalloc = kmalloc;
-    wolfssl_linuxkm_pie_redirect_table.krealloc = krealloc;
+    ci_linuxkm_pie_redirect_table.kmalloc = kmalloc;
+    ci_linuxkm_pie_redirect_table.krealloc = krealloc;
 #ifdef HAVE_KVMALLOC
-    wolfssl_linuxkm_pie_redirect_table.kvmalloc_node = kvmalloc_node;
+    ci_linuxkm_pie_redirect_table.kvmalloc_node = kvmalloc_node;
 #endif
     #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 1, 0)
-        wolfssl_linuxkm_pie_redirect_table.kmalloc_trace =
+        ci_linuxkm_pie_redirect_table.kmalloc_trace =
             kmalloc_trace;
     #else
-        wolfssl_linuxkm_pie_redirect_table.kmem_cache_alloc_trace =
+        ci_linuxkm_pie_redirect_table.kmem_cache_alloc_trace =
             kmem_cache_alloc_trace;
-        wolfssl_linuxkm_pie_redirect_table.kmalloc_order_trace =
+        ci_linuxkm_pie_redirect_table.kmalloc_order_trace =
             kmalloc_order_trace;
     #endif
 #endif
 
-    wolfssl_linuxkm_pie_redirect_table.kfree = kfree;
-    wolfssl_linuxkm_pie_redirect_table.ksize = ksize;
+    ci_linuxkm_pie_redirect_table.kfree = kfree;
+    ci_linuxkm_pie_redirect_table.ksize = ksize;
 #ifdef HAVE_KVMALLOC
-    wolfssl_linuxkm_pie_redirect_table.kvfree = kvfree;
+    ci_linuxkm_pie_redirect_table.kvfree = kvfree;
 #endif
-    wolfssl_linuxkm_pie_redirect_table.is_vmalloc_addr = is_vmalloc_addr;
+    ci_linuxkm_pie_redirect_table.is_vmalloc_addr = is_vmalloc_addr;
 
-    wolfssl_linuxkm_pie_redirect_table.get_random_bytes = get_random_bytes;
+    ci_linuxkm_pie_redirect_table.get_random_bytes = get_random_bytes;
     #if LINUX_VERSION_CODE < KERNEL_VERSION(4, 0, 0)
-        wolfssl_linuxkm_pie_redirect_table.getnstimeofday =
+        ci_linuxkm_pie_redirect_table.getnstimeofday =
             getnstimeofday;
     #elif LINUX_VERSION_CODE < KERNEL_VERSION(5, 0, 0)
-        wolfssl_linuxkm_pie_redirect_table.current_kernel_time64 =
+        ci_linuxkm_pie_redirect_table.current_kernel_time64 =
             current_kernel_time64;
     #else
-        wolfssl_linuxkm_pie_redirect_table.ktime_get_coarse_real_ts64 =
+        ci_linuxkm_pie_redirect_table.ktime_get_coarse_real_ts64 =
             ktime_get_coarse_real_ts64;
     #endif
 
-    wolfssl_linuxkm_pie_redirect_table.get_current = my_get_current_thread;
+    ci_linuxkm_pie_redirect_table.get_current = my_get_current_thread;
 
-#if defined(WOLFSSL_LINUXKM_USE_SAVE_VECTOR_REGISTERS) && defined(CONFIG_X86)
-    wolfssl_linuxkm_pie_redirect_table.allocate_wolfcrypt_linuxkm_fpu_states = allocate_wolfcrypt_linuxkm_fpu_states;
-    wolfssl_linuxkm_pie_redirect_table.can_save_vector_registers_x86 = can_save_vector_registers_x86;
-    wolfssl_linuxkm_pie_redirect_table.free_wolfcrypt_linuxkm_fpu_states = free_wolfcrypt_linuxkm_fpu_states;
-    wolfssl_linuxkm_pie_redirect_table.restore_vector_registers_x86 = restore_vector_registers_x86;
-    wolfssl_linuxkm_pie_redirect_table.save_vector_registers_x86 = save_vector_registers_x86;
-#elif defined(WOLFSSL_LINUXKM_USE_SAVE_VECTOR_REGISTERS)
-    #error WOLFSSL_LINUXKM_USE_SAVE_VECTOR_REGISTERS is set for an unsupported architecture.
-#endif /* WOLFSSL_LINUXKM_USE_SAVE_VECTOR_REGISTERS */
+#if defined(CI_LINUXKM_USE_SAVE_VECTOR_REGISTERS) && defined(CONFIG_X86)
+    ci_linuxkm_pie_redirect_table.allocate_wolfcrypt_linuxkm_fpu_states = allocate_wolfcrypt_linuxkm_fpu_states;
+    ci_linuxkm_pie_redirect_table.can_save_vector_registers_x86 = can_save_vector_registers_x86;
+    ci_linuxkm_pie_redirect_table.free_wolfcrypt_linuxkm_fpu_states = free_wolfcrypt_linuxkm_fpu_states;
+    ci_linuxkm_pie_redirect_table.restore_vector_registers_x86 = restore_vector_registers_x86;
+    ci_linuxkm_pie_redirect_table.save_vector_registers_x86 = save_vector_registers_x86;
+#elif defined(CI_LINUXKM_USE_SAVE_VECTOR_REGISTERS)
+    #error CI_LINUXKM_USE_SAVE_VECTOR_REGISTERS is set for an unsupported architecture.
+#endif /* CI_LINUXKM_USE_SAVE_VECTOR_REGISTERS */
 
-    wolfssl_linuxkm_pie_redirect_table.__mutex_init = __mutex_init;
+    ci_linuxkm_pie_redirect_table.__mutex_init = __mutex_init;
     #if LINUX_VERSION_CODE < KERNEL_VERSION(4, 0, 0)
-        wolfssl_linuxkm_pie_redirect_table.mutex_lock_nested = mutex_lock_nested;
+        ci_linuxkm_pie_redirect_table.mutex_lock_nested = mutex_lock_nested;
     #else
-        wolfssl_linuxkm_pie_redirect_table.mutex_lock = mutex_lock;
+        ci_linuxkm_pie_redirect_table.mutex_lock = mutex_lock;
     #endif
-    wolfssl_linuxkm_pie_redirect_table.mutex_unlock = mutex_unlock;
+    ci_linuxkm_pie_redirect_table.mutex_unlock = mutex_unlock;
     #if LINUX_VERSION_CODE < KERNEL_VERSION(4, 0, 0)
-        wolfssl_linuxkm_pie_redirect_table.mutex_destroy = mutex_destroy;
+        ci_linuxkm_pie_redirect_table.mutex_destroy = mutex_destroy;
     #endif
 
 #ifdef HAVE_FIPS
-    wolfssl_linuxkm_pie_redirect_table.wolfCrypt_FIPS_first =
+    ci_linuxkm_pie_redirect_table.wolfCrypt_FIPS_first =
         wolfCrypt_FIPS_first;
-    wolfssl_linuxkm_pie_redirect_table.wolfCrypt_FIPS_last =
+    ci_linuxkm_pie_redirect_table.wolfCrypt_FIPS_last =
         wolfCrypt_FIPS_last;
     #if FIPS_VERSION3_GE(6,0,0)
-    wolfssl_linuxkm_pie_redirect_table.wolfCrypt_FIPS_AES_sanity =
+    ci_linuxkm_pie_redirect_table.wolfCrypt_FIPS_AES_sanity =
         wolfCrypt_FIPS_AES_sanity;
-    wolfssl_linuxkm_pie_redirect_table.wolfCrypt_FIPS_CMAC_sanity =
+    ci_linuxkm_pie_redirect_table.wolfCrypt_FIPS_CMAC_sanity =
         wolfCrypt_FIPS_CMAC_sanity;
-    wolfssl_linuxkm_pie_redirect_table.wolfCrypt_FIPS_DH_sanity =
+    ci_linuxkm_pie_redirect_table.wolfCrypt_FIPS_DH_sanity =
         wolfCrypt_FIPS_DH_sanity;
-    wolfssl_linuxkm_pie_redirect_table.wolfCrypt_FIPS_ECC_sanity =
+    ci_linuxkm_pie_redirect_table.wolfCrypt_FIPS_ECC_sanity =
         wolfCrypt_FIPS_ECC_sanity;
-    wolfssl_linuxkm_pie_redirect_table.wolfCrypt_FIPS_ED25519_sanity =
+    ci_linuxkm_pie_redirect_table.wolfCrypt_FIPS_ED25519_sanity =
         wolfCrypt_FIPS_ED25519_sanity;
-    wolfssl_linuxkm_pie_redirect_table.wolfCrypt_FIPS_ED448_sanity =
+    ci_linuxkm_pie_redirect_table.wolfCrypt_FIPS_ED448_sanity =
         wolfCrypt_FIPS_ED448_sanity;
-    wolfssl_linuxkm_pie_redirect_table.wolfCrypt_FIPS_HMAC_sanity =
+    ci_linuxkm_pie_redirect_table.wolfCrypt_FIPS_HMAC_sanity =
         wolfCrypt_FIPS_HMAC_sanity;
-    wolfssl_linuxkm_pie_redirect_table.wolfCrypt_FIPS_KDF_sanity =
+    ci_linuxkm_pie_redirect_table.wolfCrypt_FIPS_KDF_sanity =
         wolfCrypt_FIPS_KDF_sanity;
-    wolfssl_linuxkm_pie_redirect_table.wolfCrypt_FIPS_PBKDF_sanity =
+    ci_linuxkm_pie_redirect_table.wolfCrypt_FIPS_PBKDF_sanity =
         wolfCrypt_FIPS_PBKDF_sanity;
-    wolfssl_linuxkm_pie_redirect_table.wolfCrypt_FIPS_DRBG_sanity =
+    ci_linuxkm_pie_redirect_table.wolfCrypt_FIPS_DRBG_sanity =
         wolfCrypt_FIPS_DRBG_sanity;
-    wolfssl_linuxkm_pie_redirect_table.wolfCrypt_FIPS_RSA_sanity =
+    ci_linuxkm_pie_redirect_table.wolfCrypt_FIPS_RSA_sanity =
         wolfCrypt_FIPS_RSA_sanity;
-    wolfssl_linuxkm_pie_redirect_table.wolfCrypt_FIPS_SHA_sanity =
+    ci_linuxkm_pie_redirect_table.wolfCrypt_FIPS_SHA_sanity =
         wolfCrypt_FIPS_SHA_sanity;
-    wolfssl_linuxkm_pie_redirect_table.wolfCrypt_FIPS_SHA256_sanity =
+    ci_linuxkm_pie_redirect_table.wolfCrypt_FIPS_SHA256_sanity =
         wolfCrypt_FIPS_SHA256_sanity;
-    wolfssl_linuxkm_pie_redirect_table.wolfCrypt_FIPS_SHA512_sanity =
+    ci_linuxkm_pie_redirect_table.wolfCrypt_FIPS_SHA512_sanity =
         wolfCrypt_FIPS_SHA512_sanity;
-    wolfssl_linuxkm_pie_redirect_table.wolfCrypt_FIPS_SHA3_sanity =
+    ci_linuxkm_pie_redirect_table.wolfCrypt_FIPS_SHA3_sanity =
         wolfCrypt_FIPS_SHA3_sanity;
-    wolfssl_linuxkm_pie_redirect_table.wolfCrypt_FIPS_FT_sanity =
+    ci_linuxkm_pie_redirect_table.wolfCrypt_FIPS_FT_sanity =
         wolfCrypt_FIPS_FT_sanity;
-    wolfssl_linuxkm_pie_redirect_table.wc_RunAllCast_fips =
+    ci_linuxkm_pie_redirect_table.wc_RunAllCast_fips =
         wc_RunAllCast_fips;
     #endif
 #endif
 
 #if !defined(WOLFCRYPT_ONLY) && !defined(NO_CERTS)
-    wolfssl_linuxkm_pie_redirect_table.GetCA = GetCA;
+    ci_linuxkm_pie_redirect_table.GetCA = GetCA;
 #ifndef NO_SKID
-    wolfssl_linuxkm_pie_redirect_table.GetCAByName = GetCAByName;
+    ci_linuxkm_pie_redirect_table.GetCAByName = GetCAByName;
 #endif
 #endif
 
@@ -579,13 +579,13 @@ static int set_up_wolfssl_linuxkm_pie_redirect_table(void) {
         unsigned long *i;
         static_assert(sizeof(unsigned long) == sizeof(void *),
                       "unexpected pointer size");
-        for (i = (unsigned long *)&wolfssl_linuxkm_pie_redirect_table;
-             i < (unsigned long *)&wolfssl_linuxkm_pie_redirect_table._last_slot;
+        for (i = (unsigned long *)&ci_linuxkm_pie_redirect_table;
+             i < (unsigned long *)&ci_linuxkm_pie_redirect_table._last_slot;
              ++i)
             if (*i == 0) {
                 pr_err("wolfCrypt container redirect table initialization was "
                        "incomplete [%lu].\n",
-                       i-(unsigned long *)&wolfssl_linuxkm_pie_redirect_table);
+                       i-(unsigned long *)&ci_linuxkm_pie_redirect_table);
                 return -EFAULT;
             }
     }
@@ -593,12 +593,12 @@ static int set_up_wolfssl_linuxkm_pie_redirect_table(void) {
     return 0;
 }
 
-#endif /* USE_WOLFSSL_LINUXKM_PIE_REDIRECT_TABLE */
+#endif /* USE_CI_LINUXKM_PIE_REDIRECT_TABLE */
 
 
 #ifdef WOLFCRYPT_FIPS_CORE_DYNAMIC_HASH_VALUE
 
-#include <wolfssl/wolfcrypt/coding.h>
+#include <ci/wolfcrypt/coding.h>
 
 PRAGMA_GCC_DIAG_PUSH
 PRAGMA_GCC("GCC diagnostic ignored \"-Wnested-externs\"")
@@ -777,14 +777,14 @@ static int updateFipsHash(void)
     }
 
     if (XMEMCMP(hash, binVerify, WC_SHA256_DIGEST_SIZE) == 0) {
-#if defined(DEBUG_LINUXKM_PIE_SUPPORT) || defined(WOLFSSL_LINUXKM_VERBOSE_DEBUG)
+#if defined(DEBUG_LINUXKM_PIE_SUPPORT) || defined(CI_LINUXKM_VERBOSE_DEBUG)
         pr_info("updateFipsHash: verifyCore already matches [%s]\n", verifyCore);
 #else
         pr_info("updateFipsHash: verifyCore already matches.\n");
 #endif
     } else {
         XMEMCPY(verifyCore, base16_hash, WC_SHA256_DIGEST_SIZE*2 + 1);
-#if defined(DEBUG_LINUXKM_PIE_SUPPORT) || defined(WOLFSSL_LINUXKM_VERBOSE_DEBUG)
+#if defined(DEBUG_LINUXKM_PIE_SUPPORT) || defined(CI_LINUXKM_VERBOSE_DEBUG)
         pr_info("updateFipsHash: verifyCore updated [%s].\n", base16_hash);
 #else
         pr_info("updateFipsHash: verifyCore updated.\n");

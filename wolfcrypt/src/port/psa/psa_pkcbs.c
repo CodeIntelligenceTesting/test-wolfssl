@@ -1,15 +1,15 @@
 /* psa_pkcbs.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -22,23 +22,23 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_HAVE_PSA)
+#if defined(CI_HAVE_PSA)
 #if defined(HAVE_PK_CALLBACKS)
-#if !defined(WOLFSSL_PSA_NO_PKCBS)
+#if !defined(CI_PSA_NO_PKCBS)
 
 #include <psa/crypto.h>
 
-#include <wolfssl/wolfcrypt/port/psa/psa.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
-#include <wolfssl/internal.h>
-#include <wolfssl/wolfcrypt/asn.h>
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/port/psa/psa.h>
+#include <ci/wolfcrypt/error-crypt.h>
+#include <ci/internal.h>
+#include <ci/wolfcrypt/asn.h>
+#include <ci/wolfcrypt/logging.h>
 
 #ifdef HAVE_ECC
 
-#include <wolfssl/wolfcrypt/ecc.h>
+#include <ci/wolfcrypt/ecc.h>
 
 static int psa_ecc_get_curve_info_from_curve_id(int ecc_curve,
                                                 psa_ecc_family_t *family,
@@ -78,13 +78,13 @@ static int psa_ecc_export_to_wc_key(struct ecc_key *key,
     PSA_UNLOCK();
 
     if (status != PSA_SUCCESS) {
-        WOLFSSL_MSG("PSA: export key error");
+        CI_MSG("PSA: export key error");
         return WC_HW_E;
     }
 
     ret = wc_ecc_import_x963_ex(raw, (word32)length, key, curve_id);
     if (ret != 0) {
-        WOLFSSL_MSG("PSA: import key error");
+        CI_MSG("PSA: import key error");
         return WC_HW_E;
     }
 
@@ -122,7 +122,7 @@ static int psa_ecc_keygen(int ecc_curve, unsigned key_size,
     return 0;
 }
 
-static int psa_ecc_keygen_cb(WOLFSSL* ssl, struct ecc_key* key,
+static int psa_ecc_keygen_cb(CI* ssl, struct ecc_key* key,
                              unsigned int key_size, int ecc_curve, void* ctx)
 {
     struct psa_ssl_ctx *psa_ctx = (struct psa_ssl_ctx *)ctx;
@@ -131,7 +131,7 @@ static int psa_ecc_keygen_cb(WOLFSSL* ssl, struct ecc_key* key,
 
     (void)ssl;
 
-    WOLFSSL_ENTER("psa_ecc_keygen_cb");
+    CI_ENTER("psa_ecc_keygen_cb");
 
     if (psa_ctx == NULL)
         return BAD_FUNC_ARG;
@@ -207,7 +207,7 @@ static int psa_ecc_shared_secret_tls12_client(struct ecc_key* other_key,
     return ret;
 }
 
-static int psa_ecc_shared_secret_cb(WOLFSSL* ssl, struct ecc_key* other_key,
+static int psa_ecc_shared_secret_cb(CI* ssl, struct ecc_key* other_key,
                                     unsigned char* pubKeyDer, word32* pubKeySz,
                                     unsigned char* out, word32* output_size,
                                     int side, void* ctx)
@@ -219,12 +219,12 @@ static int psa_ecc_shared_secret_cb(WOLFSSL* ssl, struct ecc_key* other_key,
     if (psa_ctx == NULL)
         return BAD_FUNC_ARG;
 
-    WOLFSSL_ENTER("psa_ecc_shared_secret_cb");
+    CI_ENTER("psa_ecc_shared_secret_cb");
 
     /* client before tls13 must create the key and export it in pubkeyDer. The
        server key is stored in other_key */
-    if (side == WOLFSSL_CLIENT_END &&
-        wolfSSL_GetVersion(ssl) < WOLFSSL_TLSV1_3) {
+    if (side == CI_CLIENT_END &&
+        cI_GetVersion(ssl) < CI_TLSV1_3) {
         return psa_ecc_shared_secret_tls12_client(other_key,
                                                   pubKeyDer, pubKeySz,
                                                   out, output_size);
@@ -240,7 +240,7 @@ static int psa_ecc_shared_secret_cb(WOLFSSL* ssl, struct ecc_key* other_key,
     PSA_UNLOCK();
 
     if (status != PSA_SUCCESS) {
-        WOLFSSL_MSG("PSA: error raw_key_agreement");
+        CI_MSG("PSA: error raw_key_agreement");
         return WC_HW_E;
     }
 
@@ -280,7 +280,7 @@ static int psa_map_hash_alg(int hash_len)
     }
 }
 
-static int psa_ecc_sign_cb(WOLFSSL* ssl, const unsigned char* input,
+static int psa_ecc_sign_cb(CI* ssl, const unsigned char* input,
                            unsigned int input_length,
                            unsigned char* signature, word32* signature_size,
                            const unsigned char* keyDer, unsigned int keySz,
@@ -298,7 +298,7 @@ static int psa_ecc_sign_cb(WOLFSSL* ssl, const unsigned char* input,
     (void)keyDer;
     (void)keySz;
 
-    WOLFSSL_ENTER("psa_ecc_sign_cb");
+    CI_ENTER("psa_ecc_sign_cb");
 
     if (psa_ctx == NULL)
         return BAD_FUNC_ARG;
@@ -363,7 +363,7 @@ static int psa_ecc_decode_public_key(const uint8_t *key, word32 key_length,
     status = psa_import_key(&attr, raw_key, raw_key_length, key_id);
     PSA_UNLOCK();
     if (status != PSA_SUCCESS) {
-        WOLFSSL_MSG("psa_ecc_decode_public_key: can't import the key");
+        CI_MSG("psa_ecc_decode_public_key: can't import the key");
         ret = WC_HW_E;
         goto exit;
     }
@@ -375,7 +375,7 @@ exit:
     return ret;
 }
 
-static int psa_ecc_verify_cb(WOLFSSL* ssl, const byte* sig, word32 sig_length,
+static int psa_ecc_verify_cb(CI* ssl, const byte* sig, word32 sig_length,
                              const byte* hash, word32 hash_length,
                              const byte* key, word32 key_length,
                              int* result, void* ctx)
@@ -389,7 +389,7 @@ static int psa_ecc_verify_cb(WOLFSSL* ssl, const byte* sig, word32 sig_length,
 
     (void)ssl;
     (void)ctx;
-    WOLFSSL_ENTER("psa_ecc_verify_cb");
+    CI_ENTER("psa_ecc_verify_cb");
 
     /* Get correct hash algorithm that matches input hash length */
     hash_algo = psa_map_hash_alg(hash_length);
@@ -419,7 +419,7 @@ static int psa_ecc_verify_cb(WOLFSSL* ssl, const byte* sig, word32 sig_length,
         *result = 0;
 
         if (status != PSA_ERROR_INVALID_SIGNATURE) {
-            WOLFSSL_MSG("psa_ecc_verify_cb: can't verify hash");
+            CI_MSG("psa_ecc_verify_cb: can't verify hash");
             ret = WC_HW_E;
         }
 
@@ -449,7 +449,7 @@ static int psa_hkdf_extract_cb(byte* prk, const byte* salt,
 
     (void)ctx;
 
-    WOLFSSL_ENTER("psa hkdf cb");
+    CI_ENTER("psa hkdf cb");
 
     if (salt_length != 0 && salt == NULL)
         return BAD_FUNC_ARG;
@@ -461,7 +461,7 @@ static int psa_hkdf_extract_cb(byte* prk, const byte* salt,
             hash = PSA_ALG_SHA_256;
             break;
 #endif
-#ifdef WOLFSSL_SHA384
+#ifdef CI_SHA384
         case WC_SHA384:
             digest_len = WC_SHA384_DIGEST_SIZE;
             hash = PSA_ALG_SHA_384;
@@ -493,7 +493,7 @@ static int psa_hkdf_extract_cb(byte* prk, const byte* salt,
     status = psa_import_key(&attr, salt, salt_length, &tmp_key);
     PSA_UNLOCK();
     if (status != PSA_SUCCESS) {
-        WOLFSSL_MSG("psa_hkdf_cb: failed to import tmp key");
+        CI_MSG("psa_hkdf_cb: failed to import tmp key");
         return WC_HW_E;
     }
 
@@ -503,7 +503,7 @@ static int psa_hkdf_extract_cb(byte* prk, const byte* salt,
                              &digest_len);
     PSA_UNLOCK();
     if (status != PSA_SUCCESS) {
-        WOLFSSL_MSG("psa_hkdf_cb: failed to compute hashed mac");
+        CI_MSG("psa_hkdf_cb: failed to compute hashed mac");
         PSA_LOCK();
         psa_destroy_key(tmp_key);
         PSA_UNLOCK();
@@ -518,7 +518,7 @@ static int psa_hkdf_extract_cb(byte* prk, const byte* salt,
 }
 #endif /* HAVE_HKDF */
 
-int wolfSSL_psa_set_private_key_id(struct psa_ssl_ctx *ctx, psa_key_id_t id)
+int cI_psa_set_private_key_id(struct psa_ssl_ctx *ctx, psa_key_id_t id)
 {
     if (ctx == NULL)
         return BAD_FUNC_ARG;
@@ -527,10 +527,10 @@ int wolfSSL_psa_set_private_key_id(struct psa_ssl_ctx *ctx, psa_key_id_t id)
 
     ctx->private_key = id;
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
-void wolfSSL_free_psa_ctx(struct psa_ssl_ctx *ctx)
+void cI_free_psa_ctx(struct psa_ssl_ctx *ctx)
 {
     if (ctx->dh_key != PSA_KEY_ID_NULL) {
         PSA_LOCK();
@@ -540,41 +540,41 @@ void wolfSSL_free_psa_ctx(struct psa_ssl_ctx *ctx)
     }
 }
 
-int wolfSSL_set_psa_ctx(WOLFSSL *ssl, struct psa_ssl_ctx *ctx)
+int cI_set_psa_ctx(CI *ssl, struct psa_ssl_ctx *ctx)
 {
     if (ctx == NULL || ssl == NULL)
         return BAD_FUNC_ARG;
 
 #ifdef HAVE_ECC
-    wolfSSL_SetEccSignCtx(ssl, ctx);
-    wolfSSL_SetEccKeyGenCtx(ssl, ctx);
-    wolfSSL_SetEccSharedSecretCtx(ssl, ctx);
-    wolfSSL_SetEccVerifyCtx(ssl, ctx);
+    cI_SetEccSignCtx(ssl, ctx);
+    cI_SetEccKeyGenCtx(ssl, ctx);
+    cI_SetEccSharedSecretCtx(ssl, ctx);
+    cI_SetEccVerifyCtx(ssl, ctx);
 #endif
 #ifdef HAVE_HKDF
-    wolfSSL_SetHKDFExtractCtx(ssl, ctx);
+    cI_SetHKDFExtractCtx(ssl, ctx);
 #endif
 
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
-int wolfSSL_CTX_psa_enable(WOLFSSL_CTX *ctx)
+int cI_CTX_psa_enable(CI_CTX *ctx)
 {
     if (ctx == NULL)
         return BAD_FUNC_ARG;
 
 #ifdef HAVE_ECC
-    wolfSSL_CTX_SetEccSignCb(ctx, psa_ecc_sign_cb);
-    wolfSSL_CTX_SetEccKeyGenCb(ctx, psa_ecc_keygen_cb);
-    wolfSSL_CTX_SetEccSharedSecretCb(ctx, psa_ecc_shared_secret_cb);
-    wolfSSL_CTX_SetEccVerifyCb(ctx, psa_ecc_verify_cb);
+    cI_CTX_SetEccSignCb(ctx, psa_ecc_sign_cb);
+    cI_CTX_SetEccKeyGenCb(ctx, psa_ecc_keygen_cb);
+    cI_CTX_SetEccSharedSecretCb(ctx, psa_ecc_shared_secret_cb);
+    cI_CTX_SetEccVerifyCb(ctx, psa_ecc_verify_cb);
 #endif
 #ifdef HAVE_HKDF
-    wolfSSL_CTX_SetHKDFExtractCb(ctx, psa_hkdf_extract_cb);
+    cI_CTX_SetHKDFExtractCb(ctx, psa_hkdf_extract_cb);
 #endif
-    return WOLFSSL_SUCCESS;
+    return CI_SUCCESS;
 }
 
-#endif /* !WOLFSSL_PSA_NO_PKCBS */
+#endif /* !CI_PSA_NO_PKCBS */
 #endif /* HAVE_PK_CALLBACKS */
-#endif /* WOLFSSL_HAVE_PSA */
+#endif /* CI_HAVE_PSA */

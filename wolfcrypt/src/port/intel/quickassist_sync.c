@@ -1,15 +1,15 @@
 /* quickassist_sync.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -23,7 +23,7 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/types.h>
+#include <ci/wolfcrypt/types.h>
 
 #ifdef HAVE_INTEL_QA_SYNC
 
@@ -32,15 +32,15 @@
 #endif
 
 
-#include <wolfssl/internal.h>
-#include <wolfssl/error-ssl.h>
-#include <wolfssl/wolfcrypt/error-crypt.h>
+#include <ci/internal.h>
+#include <ci/error-ssl.h>
+#include <ci/wolfcrypt/error-crypt.h>
 #ifndef NO_AES
-    #include <wolfssl/wolfcrypt/aes.h>
+    #include <ci/wolfcrypt/aes.h>
 #endif
 
-#include <wolfssl/wolfcrypt/cryptocb.h>
-#include <wolfssl/wolfcrypt/port/intel/quickassist_sync.h>
+#include <ci/wolfcrypt/cryptocb.h>
+#include <ci/wolfcrypt/port/intel/quickassist_sync.h>
 
 #include "cpa.h"
 #include "cpa_cy_im.h"
@@ -59,9 +59,9 @@
 
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
 
@@ -1412,10 +1412,10 @@ void wc_CryptoCb_CleanupIntelQa(int* id)
 
 #define QAE_NOT_NUMA_PAGE 0xFFFF
 typedef struct qaeMemHeader {
-#ifdef WOLFSSL_TRACK_MEMORY
+#ifdef CI_TRACK_MEMORY
     struct qaeMemHeader* next;
     struct qaeMemHeader* prev;
-    #ifdef WOLFSSL_DEBUG_MEMORY
+    #ifdef CI_DEBUG_MEMORY
         const char* func;
         unsigned int line;
     #endif
@@ -1433,7 +1433,7 @@ typedef struct qaeMemHeader {
     word16 numa_page_offset; /* use QAE_NOT_NUMA_PAGE if not NUMA */
 } ALIGN16 qaeMemHeader;
 
-#ifdef WOLFSSL_TRACK_MEMORY
+#ifdef CI_TRACK_MEMORY
     typedef struct qaeMemStats {
         long totalAllocs;     /* number of allocations */
         long totalDeallocs;   /* number of deallocations */
@@ -1448,7 +1448,7 @@ typedef struct qaeMemHeader {
         qaeMemHeader* tail;
         uint32_t count;
     } qaeMemList;
-#endif /* WOLFSSL_TRACK_MEMORY */
+#endif /* CI_TRACK_MEMORY */
 
 
 /* local variables */
@@ -1457,7 +1457,7 @@ typedef struct qaeMemHeader {
 #endif
 
 
-#ifdef WOLFSSL_TRACK_MEMORY
+#ifdef CI_TRACK_MEMORY
     static qaeMemStats g_memStats;
     static qaeMemList g_memList;
     static pthread_mutex_t g_memStatLock = PTHREAD_MUTEX_INITIALIZER;
@@ -1504,7 +1504,7 @@ static WC_INLINE int qaeMemTypeIsNuma(int type)
 
 
 static void _qaeMemFree(void *ptr, void* heap, int type
-#ifdef WOLFSSL_DEBUG_MEMORY
+#ifdef CI_DEBUG_MEMORY
     , const char* func, unsigned int line
 #endif
 )
@@ -1530,8 +1530,8 @@ static void _qaeMemFree(void *ptr, void* heap, int type
     /* cache values for later */
     size = header->size;
 
-#ifdef WOLFSSL_DEBUG_MEMORY
-#ifdef WOLFSSL_DEBUG_MEMORY_PRINT
+#ifdef CI_DEBUG_MEMORY
+#ifdef CI_DEBUG_MEMORY_PRINT
     printf("Free: %p (%u) at %s:%u, heap %p, type %d, count %d\n",
         origPtr, (unsigned int)size, func, line, heap, type, header->count);
 #else
@@ -1550,7 +1550,7 @@ static void _qaeMemFree(void *ptr, void* heap, int type
         return;
     }
 
-#ifdef WOLFSSL_TRACK_MEMORY
+#ifdef CI_TRACK_MEMORY
     if (pthread_mutex_lock(&g_memStatLock) == 0) {
         g_memStats.currentBytes -= size;
         g_memStats.totalDeallocs++;
@@ -1585,7 +1585,7 @@ static void _qaeMemFree(void *ptr, void* heap, int type
     (void)size;
     (void)origPtr;
 
-#ifdef WOLFSSL_DEBUG_MEMORY
+#ifdef CI_DEBUG_MEMORY
     /* make sure magic is gone */
     header->magic = 0;
 #endif
@@ -1601,7 +1601,7 @@ static void _qaeMemFree(void *ptr, void* heap, int type
 
 
 static void* _qaeMemAlloc(size_t size, void* heap, int type
-#ifdef WOLFSSL_DEBUG_MEMORY
+#ifdef CI_DEBUG_MEMORY
     , const char* func, unsigned int line
 #endif
 )
@@ -1648,7 +1648,7 @@ static void* _qaeMemAlloc(size_t size, void* heap, int type
         header->threadId = pthread_self();
     #endif
 
-    #ifdef WOLFSSL_TRACK_MEMORY
+    #ifdef CI_TRACK_MEMORY
         if (pthread_mutex_lock(&g_memStatLock) == 0) {
             g_memStats.totalAllocs++;
             g_memStats.totalBytes   += size;
@@ -1656,7 +1656,7 @@ static void* _qaeMemAlloc(size_t size, void* heap, int type
             if (g_memStats.currentBytes > g_memStats.peakBytes)
                 g_memStats.peakBytes = g_memStats.currentBytes;
 
-        #ifdef WOLFSSL_DEBUG_MEMORY
+        #ifdef CI_DEBUG_MEMORY
             header->func = func;
             header->line = line;
         #endif
@@ -1678,8 +1678,8 @@ static void* _qaeMemAlloc(size_t size, void* heap, int type
     #endif
     }
 
-#ifdef WOLFSSL_DEBUG_MEMORY
-#ifdef WOLFSSL_DEBUG_MEMORY_PRINT
+#ifdef CI_DEBUG_MEMORY
+#ifdef CI_DEBUG_MEMORY_PRINT
     printf("Alloc: %p (%u) at %s:%u, heap %p, type %d\n",
         ptr, (unsigned int)size, func, line, heap, type);
 #else
@@ -1695,7 +1695,7 @@ static void* _qaeMemAlloc(size_t size, void* heap, int type
 
 /* Public Functions */
 void* wc_CryptoCb_IntelQaMalloc(size_t size, void* heap, int type
-#ifdef WOLFSSL_DEBUG_MEMORY
+#ifdef CI_DEBUG_MEMORY
     , const char* func, unsigned int line
 #endif
 )
@@ -1711,7 +1711,7 @@ void* wc_CryptoCb_IntelQaMalloc(size_t size, void* heap, int type
 #endif
 
     ptr = _qaeMemAlloc(size, heap, type
-    #ifdef WOLFSSL_DEBUG_MEMORY
+    #ifdef CI_DEBUG_MEMORY
         , func, line
     #endif
     );
@@ -1724,7 +1724,7 @@ void* wc_CryptoCb_IntelQaMalloc(size_t size, void* heap, int type
 }
 
 void wc_CryptoCb_IntelQaFree(void *ptr, void* heap, int type
-#ifdef WOLFSSL_DEBUG_MEMORY
+#ifdef CI_DEBUG_MEMORY
     , const char* func, unsigned int line
 #endif
 )
@@ -1738,7 +1738,7 @@ void wc_CryptoCb_IntelQaFree(void *ptr, void* heap, int type
 #endif
 
     _qaeMemFree(ptr, heap, type
-    #ifdef WOLFSSL_DEBUG_MEMORY
+    #ifdef CI_DEBUG_MEMORY
         , func, line
     #endif
     );
@@ -1749,7 +1749,7 @@ void wc_CryptoCb_IntelQaFree(void *ptr, void* heap, int type
 }
 
 void* wc_CryptoCb_IntelQaRealloc(void *ptr, size_t size, void* heap, int type
-#ifdef WOLFSSL_DEBUG_MEMORY
+#ifdef CI_DEBUG_MEMORY
     , const char* func, unsigned int line
 #endif
 )
@@ -1817,7 +1817,7 @@ void* wc_CryptoCb_IntelQaRealloc(void *ptr, size_t size, void* heap, int type
 
     if (allocNew) {
         newPtr = _qaeMemAlloc(size, heap, type
-        #ifdef WOLFSSL_DEBUG_MEMORY
+        #ifdef CI_DEBUG_MEMORY
             , func, line
         #endif
         );
@@ -1830,7 +1830,7 @@ void* wc_CryptoCb_IntelQaRealloc(void *ptr, size_t size, void* heap, int type
             if (newIsNuma == 0 && ptrIsNuma == 0) {
                 /* for non-NUMA, treat as normal REALLOC and free old pointer */
                 _qaeMemFree(ptr, heap, type
-                #ifdef WOLFSSL_DEBUG_MEMORY
+                #ifdef CI_DEBUG_MEMORY
                     , func, line
                 #endif
                 );
@@ -1842,8 +1842,8 @@ void* wc_CryptoCb_IntelQaRealloc(void *ptr, size_t size, void* heap, int type
     pthread_mutex_unlock(&g_memLock);
 #endif
 
-#ifdef WOLFSSL_DEBUG_MEMORY
-#ifdef WOLFSSL_DEBUG_MEMORY_PRINT
+#ifdef CI_DEBUG_MEMORY
+#ifdef CI_DEBUG_MEMORY_PRINT
     if (allocNew) {
         printf("Realloc: New %p -> %p (%u) at %s:%u, heap %p, type %d\n",
             origPtr, newPtr, (unsigned int)size, func, line, heap, type);
@@ -1862,7 +1862,7 @@ void* wc_CryptoCb_IntelQaRealloc(void *ptr, size_t size, void* heap, int type
 }
 
 
-#ifdef WOLFSSL_TRACK_MEMORY
+#ifdef CI_TRACK_MEMORY
 int InitMemoryTracker(void)
 {
     if (pthread_mutex_lock(&g_memStatLock) == 0) {
@@ -1895,13 +1895,13 @@ void ShowMemoryTracker(void)
             qaeMemHeader* header;
             for (header = g_memList.head; header != NULL; header = header->next) {
                 printf("Leak: Ptr %p, Size %u, Type %d, Heap %p"
-                #ifdef WOLFSSL_DEBUG_MEMORY
+                #ifdef CI_DEBUG_MEMORY
                     ", Func %s, Line %d"
                 #endif
                     "\n",
                     (byte*)header + sizeof(qaeMemHeader), (unsigned int)header->size,
                     header->type, header->heap
-                #ifdef WOLFSSL_DEBUG_MEMORY
+                #ifdef CI_DEBUG_MEMORY
                     , header->func, header->line
                 #endif
                 );
@@ -1914,7 +1914,7 @@ void ShowMemoryTracker(void)
         pthread_mutex_destroy(&g_memStatLock);
     }
 }
-#endif /* WOLFSSL_TRACK_MEMORY */
+#endif /* CI_TRACK_MEMORY */
 
 #ifdef QAT_DEMO_MAIN
 
@@ -1976,7 +1976,7 @@ int main(int argc, char** argv)
 #endif
 
 #ifdef QAT_DEBUG
-    wolfSSL_Debugging_ON();
+    cI_Debugging_ON();
 #endif
 
     IntelQaInit(NULL);

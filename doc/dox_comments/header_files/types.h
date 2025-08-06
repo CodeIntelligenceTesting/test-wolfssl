@@ -9,20 +9,20 @@
     extern void *XMALLOC(size_t n, void* heap, int type);
     extern void *XREALLOC(void *p, size_t n, void* heap, int type);
     extern void XFREE(void *p, void* heap, int type);
-    To use the basic C memory functions in place of wolfSSL_Malloc,
-    wolfSSL_Realloc, wolfSSL_Free, define NO_WOLFSSL_MEMORY. This
+    To use the basic C memory functions in place of cI_Malloc,
+    cI_Realloc, cI_Free, define NO_CI_MEMORY. This
     will replace the memory functions with:
     #define XMALLOC(s, h, t) 	((void)h, (void)t, malloc((s)))
     #define XFREE(p, h, t)   	{void* xp = (p); if((xp)) free((xp));}
     #define XREALLOC(p, n, h, t) realloc((p), (n))
     If none of these options are selected, the system will default to use
-    the wolfSSL memory functions. A user can set custom memory functions
-    through callback hooks, (see wolfSSL_Malloc,
-    wolfSSL_Realloc, wolfSSL_Free). This option will replace the
+    the cI memory functions. A user can set custom memory functions
+    through callback hooks, (see cI_Malloc,
+    cI_Realloc, cI_Free). This option will replace the
     memory functions with:
-    #define XMALLOC(s, h, t) 	((void)h, (void)t, wolfSSL_Malloc((s)))
-    #define XFREE(p, h, t)   	{void* xp = (p); if((xp)) wolfSSL_Free((xp));}
-    #define XREALLOC(p, n, h, t) wolfSSL_Realloc((p), (n))
+    #define XMALLOC(s, h, t) 	((void)h, (void)t, cI_Malloc((s)))
+    #define XFREE(p, h, t)   	{void* xp = (p); if((xp)) cI_Free((xp));}
+    #define XREALLOC(p, n, h, t) cI_Realloc((p), (n))
     	
     \return pointer Return a pointer to allocated memory on success
 	\return NULL on failure
@@ -40,10 +40,10 @@
     }
 	\endcode
 	
-	\sa wolfSSL_Malloc
-	\sa wolfSSL_Realloc
-	\sa wolfSSL_Free
-	\sa wolfSSL_SetAllocators
+	\sa cI_Malloc
+	\sa cI_Realloc
+	\sa cI_Free
+	\sa cI_SetAllocators
 */
 void* XMALLOC(size_t n, void* heap, int type);
 
@@ -58,20 +58,20 @@ void* XMALLOC(size_t n, void* heap, int type);
     extern void *XMALLOC(size_t n, void* heap, int type);
     extern void *XREALLOC(void *p, size_t n, void* heap, int type);
     extern void XFREE(void *p, void* heap, int type);
-    To use the basic C memory functions in place of wolfSSL_Malloc,
-    wolfSSL_Realloc, wolfSSL_Free, define NO_WOLFSSL_MEMORY. This will
+    To use the basic C memory functions in place of cI_Malloc,
+    cI_Realloc, cI_Free, define NO_CI_MEMORY. This will
     replace the memory functions with:
     #define XMALLOC(s, h, t) 	((void)h, (void)t, malloc((s)))
    	#define XFREE(p, h, t)   	{void* xp = (p); if((xp)) free((xp));}
    	#define XREALLOC(p, n, h, t) realloc((p), (n))
     If none of these options are selected, the system will default to
-    use the wolfSSL memory functions. A user can set custom memory
-    functions through callback hooks, (see wolfSSL_Malloc,
-    wolfSSL_Realloc, wolfSSL_Free). This option will replace
+    use the cI memory functions. A user can set custom memory
+    functions through callback hooks, (see cI_Malloc,
+    cI_Realloc, cI_Free). This option will replace
     the memory functions with:
-    #define XMALLOC(s, h, t) 	((void)h, (void)t, wolfSSL_Malloc((s)))
-    #define XFREE(p, h, t)   	{void* xp = (p); if((xp)) wolfSSL_Free((xp));}
-    #define XREALLOC(p, n, h, t) wolfSSL_Realloc((p), (n))
+    #define XMALLOC(s, h, t) 	((void)h, (void)t, cI_Malloc((s)))
+    #define XFREE(p, h, t)   	{void* xp = (p); if((xp)) cI_Free((xp));}
+    #define XREALLOC(p, n, h, t) cI_Realloc((p), (n))
 
     \return Return a pointer to allocated memory on success
 	\return NULL on failure
@@ -88,10 +88,10 @@ void* XMALLOC(size_t n, void* heap, int type);
         DYNAMIC_TYPE_TMP_BUFFER);
 	\endcode
 	
-	\sa wolfSSL_Malloc
-	\sa wolfSSL_Realloc
-	\sa wolfSSL_Free
-	\sa wolfSSL_SetAllocators
+	\sa cI_Malloc
+	\sa cI_Realloc
+	\sa cI_Free
+	\sa cI_SetAllocators
 */
 void* XREALLOC(void *p, size_t n, void* heap, int type);
 
@@ -106,19 +106,19 @@ void* XREALLOC(void *p, size_t n, void* heap, int type);
     extern void *XMALLOC(size_t n, void* heap, int type);
     extern void *XREALLOC(void *p, size_t n, void* heap, int type);
     extern void XFREE(void *p, void* heap, int type);
-    To use the basic C memory functions in place of wolfSSL_Malloc,
-    wolfSSL_Realloc, wolfSSL_Free, define NO_WOLFSSL_MEMORY. This
+    To use the basic C memory functions in place of cI_Malloc,
+    cI_Realloc, cI_Free, define NO_CI_MEMORY. This
     will replace the memory functions with:
     #define XMALLOC(s, h, t) 	((void)h, (void)t, malloc((s)))
     #define XFREE(p, h, t)   	{void* xp = (p); if((xp)) free((xp));}
     #define XREALLOC(p, n, h, t) realloc((p), (n))
     If none of these options are selected, the system will default to use
-    the wolfSSL memory functions. A user can set custom memory functions
-    through callback hooks, (see wolfSSL_Malloc, wolfSSL_Realloc,
-    wolfSSL_Free). This option will replace the memory functions with:
-    #define XMALLOC(s, h, t) 	((void)h, (void)t, wolfSSL_Malloc((s)))
-    #define XFREE(p, h, t)   	{void* xp = (p); if((xp)) wolfSSL_Free((xp));}
-    #define XREALLOC(p, n, h, t) wolfSSL_Realloc((p), (n))
+    the cI memory functions. A user can set custom memory functions
+    through callback hooks, (see cI_Malloc, cI_Realloc,
+    cI_Free). This option will replace the memory functions with:
+    #define XMALLOC(s, h, t) 	((void)h, (void)t, cI_Malloc((s)))
+    #define XFREE(p, h, t)   	{void* xp = (p); if((xp)) cI_Free((xp));}
+    #define XREALLOC(p, n, h, t) cI_Realloc((p), (n))
 
     \return none No returns.
 
@@ -135,10 +135,10 @@ void* XREALLOC(void *p, size_t n, void* heap, int type);
     }
 	\endcode
 	
-	\sa wolfSSL_Malloc
-	\sa wolfSSL_Realloc
-	\sa wolfSSL_Free
-	\sa wolfSSL_SetAllocators
+	\sa cI_Malloc
+	\sa cI_Realloc
+	\sa cI_Free
+	\sa cI_SetAllocators
 */
 void XFREE(void *p, void* heap, int type);
 

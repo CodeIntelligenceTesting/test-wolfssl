@@ -1,15 +1,15 @@
 /* esp32_mp.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -43,26 +43,26 @@
 #endif
 
 /* Reminder: user_settings.h is needed and included from settings.h
- * Be sure to define WOLFSSL_USER_SETTINGS, typically in CMakeLists.txt */
-#include <wolfssl/wolfcrypt/settings.h>
+ * Be sure to define CI_USER_SETTINGS, typically in CMakeLists.txt */
+#include <ci/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_ESPIDF) /* Entire file is only for Espressif EDP-IDF */
+#if defined(CI_ESPIDF) /* Entire file is only for Espressif EDP-IDF */
 #include "sdkconfig.h" /* programmatically generated from sdkconfig */
-#include <wolfssl/wolfcrypt/port/Espressif/esp32-crypt.h>
-#include <wolfssl/wolfcrypt/logging.h>
+#include <ci/wolfcrypt/port/Espressif/esp32-crypt.h>
+#include <ci/wolfcrypt/logging.h>
 
 #if !defined(NO_RSA) || defined(HAVE_ECC)
 
-#if defined(WOLFSSL_ESP32_CRYPT_RSA_PRI) && \
-   !defined(NO_WOLFSSL_ESP32_CRYPT_RSA_PRI)
+#if defined(CI_ESP32_CRYPT_RSA_PRI) && \
+   !defined(NO_CI_ESP32_CRYPT_RSA_PRI)
 
 #ifdef NO_INLINE
-    #include <wolfssl/wolfcrypt/misc.h>
+    #include <ci/wolfcrypt/misc.h>
 #else
-    #define WOLFSSL_MISC_INCLUDED
+    #define CI_MISC_INCLUDED
     #include <wolfcrypt/src/misc.c>
 #endif
-#include <wolfssl/wolfcrypt/wolfmath.h>
+#include <ci/wolfcrypt/wolfmath.h>
 
 #ifndef SINGLE_THREADED
     /* Espressif freeRTOS */
@@ -105,17 +105,17 @@
     #include <soc/hwcrypto_reg.h>
 #endif
 
-static const char* const TAG = "wolfssl_esp32_mp";
+static const char* const TAG = "ci_esp32_mp";
 
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     static int hw_validation = 0; /* validating HW and SW? (prevent HW call) */
     #define SET_HW_VALIDATION {hw_validation = 1;}
     #define CLR_HW_VALIDATION {hw_validation = 0;}
     #define IS_HW_VALIDATION (hw_validation == 1)
-    #undef WOLFSSL_HW_METRICS
+    #undef CI_HW_METRICS
 
     /* usage metrics always on during debug */
-    #define WOLFSSL_HW_METRICS
+    #define CI_HW_METRICS
 #endif
 
 /* For esp_mp_exptmod and esp_mp_mulmod we need a variety of calculated helper
@@ -131,7 +131,7 @@ struct esp_mp_helper
     word32 maxWords_sz; /* maximum words expected */
     word32 hwWords_sz;
     mp_digit mp; /* result of calculated Montgomery M' helper */
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     mp_digit mp2; /* optional compare to alternate Montgomery calc */
 #endif
 };
@@ -139,7 +139,7 @@ struct esp_mp_helper
 static portMUX_TYPE wc_rsa_reg_lock = portMUX_INITIALIZER_UNLOCKED;
 
 /* usage metrics can be turned on independently of debugging */
-#ifdef WOLFSSL_HW_METRICS
+#ifdef CI_HW_METRICS
         static unsigned long esp_mp_max_used = 0;
 
         static unsigned long esp_mp_mulmod_small_x_ct = 0;
@@ -147,39 +147,39 @@ static portMUX_TYPE wc_rsa_reg_lock = portMUX_INITIALIZER_UNLOCKED;
 
         static unsigned long esp_mp_max_timeout = 0;
 
-    #ifndef NO_WOLFSSL_ESP32_CRYPT_RSA_PRI_MP_MUL
+    #ifndef NO_CI_ESP32_CRYPT_RSA_PRI_MP_MUL
         static unsigned long esp_mp_mul_usage_ct = 0;
         static unsigned long esp_mp_mul_error_ct = 0;
-    #endif /* !NO_WOLFSSL_ESP32_CRYPT_RSA_PRI_MP_MUL */
+    #endif /* !NO_CI_ESP32_CRYPT_RSA_PRI_MP_MUL */
 
-    #ifndef NO_WOLFSSL_ESP32_CRYPT_RSA_PRI_MULMOD
+    #ifndef NO_CI_ESP32_CRYPT_RSA_PRI_MULMOD
         static unsigned long esp_mp_mulmod_usage_ct = 0;
         static unsigned long esp_mp_mulmod_fallback_ct = 0;
         static unsigned long esp_mp_mulmod_even_mod_ct = 0;
         static unsigned long esp_mp_mulmod_error_ct = 0;
-    #endif /* !NO_WOLFSSL_ESP32_CRYPT_RSA_PRI_MULMOD */
+    #endif /* !NO_CI_ESP32_CRYPT_RSA_PRI_MULMOD */
 
-    #ifndef NO_WOLFSSL_ESP32_CRYPT_RSA_PRI_EXPTMOD
+    #ifndef NO_CI_ESP32_CRYPT_RSA_PRI_EXPTMOD
         static unsigned long esp_mp_exptmod_usage_ct = 0;
         static unsigned long esp_mp_exptmod_error_ct = 0;
         static unsigned long esp_mp_exptmod_fallback_ct = 0;
-    #endif /* !NO_WOLFSSL_ESP32_CRYPT_RSA_PRI_EXPTMOD */
+    #endif /* !NO_CI_ESP32_CRYPT_RSA_PRI_EXPTMOD */
 #endif
 
 /* mutex */
 #ifdef SINGLE_THREADED
     int single_thread_locked = 0;
 #else
-    static wolfSSL_Mutex mp_mutex;
+    static cI_Mutex mp_mutex;
     static int espmp_CryptHwMutexInit = 0;
 #endif
 
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     /* when debugging, we'll double-check the mutex with call depth */
-    #ifndef NO_WOLFSSL_ESP32_CRYPT_RSA_PRI_EXPTMOD
+    #ifndef NO_CI_ESP32_CRYPT_RSA_PRI_EXPTMOD
         static int esp_mp_exptmod_depth_counter = 0;
-    #endif /* NO_WOLFSSL_ESP32_CRYPT_RSA_PRI_EXPTMOD */
-#endif /* DEBUG_WOLFSSL */
+    #endif /* NO_CI_ESP32_CRYPT_RSA_PRI_EXPTMOD */
+#endif /* DEBUG_CI */
 
 /*
 * check if the HW is ready before accessing it
@@ -238,7 +238,7 @@ static int esp_mp_hw_wait_clean(void)
     /* no HW timeout if we don't know the platform. assumes no HW */
 #endif
 
-    #if defined(WOLFSSL_HW_METRICS)
+    #if defined(CI_HW_METRICS)
     {
         esp_mp_max_timeout = (timeout > esp_mp_max_timeout) ? timeout :
                                                         esp_mp_max_timeout;
@@ -536,9 +536,9 @@ static int esp_mp_hw_unlock(void)
 }
 
 /* Only mulmod and mulexp_mod HW accelerator need Montgomery math prep: M' */
-#if !defined(NO_WOLFSSL_ESP32_CRYPT_RSA_PRI_EXPTMOD) \
+#if !defined(NO_CI_ESP32_CRYPT_RSA_PRI_EXPTMOD) \
       || \
-    !defined(NO_WOLFSSL_ESP32_CRYPT_RSA_PRI_MULMOD)
+    !defined(NO_CI_ESP32_CRYPT_RSA_PRI_MULMOD)
 
 static int esp_calc_Mdash(MATH_INT_T *M, word32 k, mp_digit* md)
 {
@@ -614,7 +614,7 @@ static int esp_calc_Mdash(MATH_INT_T *M, word32 k, mp_digit* md)
     ESP_LOGV(TAG, "\nEnd esp_calc_Mdash \n");
     return ret;
 }
-#endif /* !NO_WOLFSSL_ESP32_CRYPT_RSA_PRI_[MULMOD/EXPTMOD] for M' */
+#endif /* !NO_CI_ESP32_CRYPT_RSA_PRI_[MULMOD/EXPTMOD] for M' */
 
 /* the result may need to have extra bytes zeroed or used length adjusted */
 static int esp_clean_result(MATH_INT_T* Z, int used_padding)
@@ -623,7 +623,7 @@ static int esp_clean_result(MATH_INT_T* Z, int used_padding)
     uint16_t this_extra;
 
 /* TODO remove this section if MP_SIZE accepted into sp_int.h
-** See https://github.com/wolfSSL/wolfssl/pull/6565 */
+** See https://github.com/cI/ci/pull/6565 */
     uint16_t dp_length = 0; (void) dp_length;
 #ifdef USE_FAST_MATH
     #undef MP_SIZE
@@ -667,7 +667,7 @@ static int esp_clean_result(MATH_INT_T* Z, int used_padding)
         ESP_LOGV(TAG, "no z-trim needed");
     }
 
-#if defined(WOLFSSL_SP_INT_NEGATIVE) || defined(USE_FAST_MATH)
+#if defined(CI_SP_INT_NEGATIVE) || defined(USE_FAST_MATH)
     if (Z->sign != 0) {
         mp_setneg(Z); /* any value other than zero is assumed negative */
     }
@@ -794,7 +794,7 @@ static int esp_memblock_to_mpint(const word32 mem_address,
     return ret;
 }
 
-#ifndef NO_WOLFSSL_ESP32_CRYPT_RSA_PRI_MP_MUL
+#ifndef NO_CI_ESP32_CRYPT_RSA_PRI_MP_MUL
 /* Write 0x00 to [wordSz] words of register memory starting at mem_address */
 #if defined(CONFIG_IDF_TARGET_ESP32)
 /* only the classic has memblock clear due to slightly different data layout */
@@ -814,7 +814,7 @@ static int esp_zero_memblock(u_int32_t mem_address, int wordSz)
     return ret;
 }
 #endif /* CONFIG_IDF_TARGET_ESP32 */
-#endif /* not NO_WOLFSSL_ESP32_CRYPT_RSA_PRI_MP_MUL */
+#endif /* not NO_CI_ESP32_CRYPT_RSA_PRI_MP_MUL */
 
 /* write MATH_INT_T mp value (dp[]) into memory block */
 static int esp_mpint_to_memblock(u_int32_t mem_address,
@@ -866,7 +866,7 @@ static int esp_mpint_to_memblock(u_int32_t mem_address,
                  );
     if (len != 0) {
         ESP_LOGE(TAG, "esp_mpint_to_memblock compare fails at %d", len);
-    #ifdef DEBUG_WOLFSSL
+    #ifdef DEBUG_CI
         esp_show_mp("mp", (MATH_INT_T*)mp);
     #endif
         ret = MP_VAL;
@@ -891,21 +891,21 @@ static word32 words2hwords(word32 wd)
 static word32 bits2words(word32 bits)
 {
     /* 32 bits */
-    const word32 d = sizeof(word32) * WOLFSSL_BIT_SIZE;
+    const word32 d = sizeof(word32) * CI_BIT_SIZE;
 
     return ((bits + (d - 1)) / d);
 }
 
 /* exptmod and mulmod helpers as needed */
-#if !defined(NO_WOLFSSL_ESP32_CRYPT_RSA_PRI_EXPTMOD) \
+#if !defined(NO_CI_ESP32_CRYPT_RSA_PRI_EXPTMOD) \
       ||  \
-    !defined(NO_WOLFSSL_ESP32_CRYPT_RSA_PRI_MULMOD)
+    !defined(NO_CI_ESP32_CRYPT_RSA_PRI_MULMOD)
 /* rinv and M' only used for mulmod and mulexp_mod */
 
 /* get rinv */
 static int esp_get_rinv(MATH_INT_T *rinv, MATH_INT_T *M, word32 exp)
 {
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     MATH_INT_T rinv2[1];
     MATH_INT_T M2[1];
     int reti = MP_OKAY;
@@ -913,7 +913,7 @@ static int esp_get_rinv(MATH_INT_T *rinv, MATH_INT_T *M, word32 exp)
     int ret = MP_OKAY;
 
     ESP_LOGV(TAG, "\nBegin esp_get_rinv \n");
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     mp_copy(M, M2); /* copy (src = M) to (dst = M2) */
     mp_copy(rinv, rinv2); /* copy (src = M) to (dst = M2) */
 #endif
@@ -941,7 +941,7 @@ static int esp_get_rinv(MATH_INT_T *rinv, MATH_INT_T *M, word32 exp)
         ESP_LOGE(TAG, "failed to calculate mp_mod()");
     }
 
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     if (ret == MP_OKAY) {
 
         /* computes a = B**n mod b without division or multiplication useful for
@@ -964,7 +964,7 @@ static int esp_get_rinv(MATH_INT_T *rinv, MATH_INT_T *M, word32 exp)
 /* during debug, we'll compare HW to SW results */
 int esp_hw_validation_active(void)
 {
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     return IS_HW_VALIDATION;
 #else
     return 0; /* we're never validating when not debugging */
@@ -997,7 +997,7 @@ int esp_show_mph(struct esp_mp_helper* mph)
         ESP_LOGI(TAG, "hwWords_sz %d", mph->hwWords_sz);
     if (mph->mp != 0)
         ESP_LOGI(TAG, "mp %d", mph->mp);
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     if (mph->mp2 != 0)
         ESP_LOGI(TAG, "mp2 %d", mph->mp2);
 #endif
@@ -1006,9 +1006,9 @@ int esp_show_mph(struct esp_mp_helper* mph)
     return ret;
 }
 
-#if !defined(NO_WOLFSSL_ESP32_CRYPT_RSA_PRI_EXPTMOD) \
+#if !defined(NO_CI_ESP32_CRYPT_RSA_PRI_EXPTMOD) \
       ||  \
-    !defined(NO_WOLFSSL_ESP32_CRYPT_RSA_PRI_MULMOD)
+    !defined(NO_CI_ESP32_CRYPT_RSA_PRI_MULMOD)
 /* only when using exptmod or mulmod, we have some helper functions. */
 
 /* given X, Y, M - setup mp hardware and other helper values.*/
@@ -1035,7 +1035,7 @@ int esp_mp_montgomery_init(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* M,
     /* optionally prohibit small X.
     ** note this is very common in ECC: [1] * [Y] mod [M] */
     if ((X->used == 1) && (X->dp[1] < (1 << 8))) {
-    #ifdef WOLFSSL_HW_METRICS
+    #ifdef CI_HW_METRICS
         esp_mp_mulmod_small_x_ct++;
     #endif
         ESP_LOGW(TAG, "esp_mp_montgomery_init MP_HW_FALLBACK Xs = %d",
@@ -1050,7 +1050,7 @@ int esp_mp_montgomery_init(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* M,
 
         if (mph->Xs <= ESP_RSA_EXPT_XBITS) {
             /* hard floor 8 bits, problematic in some older ESP32 chips */
-            #ifdef WOLFSSL_HW_METRICS
+            #ifdef CI_HW_METRICS
             {
                 /* track how many times we fall back */
                 esp_mp_mulmod_small_x_ct++;
@@ -1064,7 +1064,7 @@ int esp_mp_montgomery_init(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* M,
         else {
             if (mph->Ys <= ESP_RSA_EXPT_YBITS) {
             /* hard floor 8 bits, problematic in some older ESP32 chips */
-            #ifdef WOLFSSL_HW_METRICS
+            #ifdef CI_HW_METRICS
             {
                 /* track how many times we fall back */
                 esp_mp_mulmod_small_y_ct++;
@@ -1132,7 +1132,7 @@ int esp_mp_montgomery_init(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* M,
 
     /* if we were successful in r_inv, next get M' */
     if (ret == MP_OKAY) {
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
         ret = mp_montgomery_setup(M, &(mph->mp2) );
 #endif
         /* calc M' */
@@ -1143,7 +1143,7 @@ int esp_mp_montgomery_init(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* M,
         }
     }
 
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     if (ret == MP_OKAY) {
         if (mph->mp == mph->mp2) {
             ESP_LOGV(TAG, "M' match esp_calc_Mdash vs mp_montgomery_setup "
@@ -1183,9 +1183,9 @@ int esp_mp_montgomery_init(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* M,
     return ret;
 } /* esp_mp_montgomery_init */
 
-#endif /* ! NO_WOLFSSL_ESP32_CRYPT_RSA_PRI_[EXPTMOD|MULMOD] */
+#endif /* ! NO_CI_ESP32_CRYPT_RSA_PRI_[EXPTMOD|MULMOD] */
 
-#ifndef NO_WOLFSSL_ESP32_CRYPT_RSA_PRI_MP_MUL
+#ifndef NO_CI_ESP32_CRYPT_RSA_PRI_MP_MUL
 /* Large Number Multiplication
  *
  * See 24.3.3 of the ESP32 Technical Reference Manual
@@ -1194,7 +1194,7 @@ int esp_mp_montgomery_init(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* M,
 int esp_mp_mul(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* Z)
 {
 /* During debug, we may be validating against SW result. */
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     /* create a place to store copies to perform duplicate operations.
     ** copies needed as some operations overwrite operands: e.g. X = X * Y */
     MATH_INT_T X2[1];
@@ -1220,7 +1220,7 @@ int esp_mp_mul(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* Z)
 
 /* if we are supporting negative numbers, check that first since operands
  * may be later modified (e.g. Z = Z * X) */
-#if defined(WOLFSSL_SP_INT_NEGATIVE) || defined(USE_FAST_MATH)
+#if defined(CI_SP_INT_NEGATIVE) || defined(USE_FAST_MATH)
     /* neg check: X*Y becomes negative */
     int res_sign;
 
@@ -1234,7 +1234,7 @@ int esp_mp_mul(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* Z)
     }
 #endif
 
-#ifdef WOLFSSL_HW_METRICS
+#ifdef CI_HW_METRICS
     esp_mp_max_used = (X->used > esp_mp_max_used) ? X->used : esp_mp_max_used;
     esp_mp_max_used = (Y->used > esp_mp_max_used) ? Y->used : esp_mp_max_used;
 #endif
@@ -1247,7 +1247,7 @@ int esp_mp_mul(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* Z)
         return MP_OKAY;
     }
 
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     /* The caller should have checked if the call was for a SW validation.
      * During debug, we'll return an error. */
     if (esp_hw_validation_active()) {
@@ -1278,7 +1278,7 @@ int esp_mp_mul(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* Z)
         mp_mul(X2, Y2, Z2);
         CLR_HW_VALIDATION;
     }
-#endif /* DEBUG_WOLFSSL */
+#endif /* DEBUG_CI */
 
     Xs = mp_count_bits(X);
     Ys = mp_count_bits(Y);
@@ -1294,7 +1294,7 @@ int esp_mp_mul(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* Z)
     if (Zs <= sizeof(mp_digit)*8) {
         Z->dp[0] = X->dp[0] * Y->dp[0];
         Z->used = 1;
-#if defined(WOLFSSL_SP_INT_NEGATIVE) || defined(USE_FAST_MATH)
+#if defined(CI_SP_INT_NEGATIVE) || defined(USE_FAST_MATH)
         Z->sign = res_sign; /* See above mp_isneg() for negative detection */
 #endif
         return MP_OKAY;
@@ -1364,7 +1364,7 @@ int esp_mp_mul(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* Z)
     if (ret == MP_OKAY) {
         mp_mul_lock_called = TRUE; /* we'll not try to unlock
                                     * unless we locked it here. */
-        #ifdef WOLFSSL_HW_METRICS
+        #ifdef CI_HW_METRICS
         {
             /* Only track max values when using HW */
             esp_mp_max_used = (X->used > esp_mp_max_used) ? X->used :
@@ -1404,7 +1404,7 @@ int esp_mp_mul(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* Z)
                               Ys,
                               hwWords_sz);
 
-    #ifdef DEBUG_WOLFSSL
+    #ifdef DEBUG_CI
         /* save value to peek at the result stored in RSA_MEM_Z_BLOCK_BASE */
         esp_memblock_to_mpint(RSA_MEM_Z_BLOCK_BASE,
                               PEEK,
@@ -1421,7 +1421,7 @@ int esp_mp_mul(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* Z)
         if (ret == MP_OKAY) {
             esp_memblock_to_mpint(RSA_MEM_Z_BLOCK_BASE, Z, resultWords_sz);
         }
-#ifndef DEBUG_WOLFSSL
+#ifndef DEBUG_CI
         else {
             ESP_LOGE(TAG, "ERROR: wait_until_done failed in esp32_mp");
         }
@@ -1471,7 +1471,7 @@ int esp_mp_mul(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* Z)
     /* lock HW for use, enable peripheral clock */
     if (ret == MP_OKAY) {
         mp_mul_lock_called = TRUE; /* Do not try to unlock unless we locked */
-        #ifdef WOLFSSL_HW_METRICS
+        #ifdef CI_HW_METRICS
         {
             /* Only track max values when using HW */
             esp_mp_max_used = (X->used > esp_mp_max_used) ? X->used :
@@ -1559,7 +1559,7 @@ int esp_mp_mul(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* Z)
     /* lock HW for use, enable peripheral clock */
     if (ret == MP_OKAY) {
         mp_mul_lock_called = TRUE; /* Do not try to unlock unless we locked */
-        #ifdef WOLFSSL_HW_METRICS
+        #ifdef CI_HW_METRICS
         {
             /* Only track max values when using HW */
             esp_mp_max_used = (X->used > esp_mp_max_used) ? X->used :
@@ -1658,7 +1658,7 @@ int esp_mp_mul(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* Z)
     /* 1. lock HW for use & wait until it is ready. */
     if (ret == MP_OKAY) {
         mp_mul_lock_called = TRUE; /* Don't try to unlock unless we locked. */
-        #ifdef WOLFSSL_HW_METRICS
+        #ifdef CI_HW_METRICS
         {
             /* Only track max values when using HW */
             esp_mp_max_used = (X->used > esp_mp_max_used) ? X->used :
@@ -1719,7 +1719,7 @@ int esp_mp_mul(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* Z)
         ESP_LOGV(TAG, "Lock not called");
     }
 
-#if defined(WOLFSSL_SP_INT_NEGATIVE) || defined(USE_FAST_MATH)
+#if defined(CI_SP_INT_NEGATIVE) || defined(USE_FAST_MATH)
     if (ret == MP_OKAY) {
         if (!mp_iszero(Z) && res_sign) {
             /* for non-zero negative numbers, set negative flag for our result:
@@ -1739,7 +1739,7 @@ int esp_mp_mul(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* Z)
         esp_clean_result(Z, 0);
     }
 
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     if (mp_cmp(X, X2) != 0) {
         /* this may be interesting when operands change (e.g. z=x*z mode m) */
         /* ESP_LOGE(TAG, "mp_mul X vs X2 mismatch!"); */
@@ -1777,7 +1777,7 @@ int esp_mp_mul(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* Z)
     }
 #endif
 
-#ifdef WOLFSSL_HW_METRICS
+#ifdef CI_HW_METRICS
     esp_mp_mul_usage_ct++;
     esp_mp_max_used = (Z->used > esp_mp_max_used) ? Z->used : esp_mp_max_used;
     if (ret != MP_OKAY) {
@@ -1789,9 +1789,9 @@ int esp_mp_mul(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* Z)
 
     return ret;
 } /* esp_mp_mul() */
-#endif /* Use HW mp_mul: ! NO_WOLFSSL_ESP32_CRYPT_RSA_PRI_MP_MUL*/
+#endif /* Use HW mp_mul: ! NO_CI_ESP32_CRYPT_RSA_PRI_MP_MUL*/
 
-#ifndef NO_WOLFSSL_ESP32_CRYPT_RSA_PRI_MULMOD
+#ifndef NO_CI_ESP32_CRYPT_RSA_PRI_MULMOD
 /* Large Number Modular Multiplication
  *
  * See 24.3.3 of the ESP32 Technical Reference Manual
@@ -1801,7 +1801,7 @@ int esp_mp_mulmod(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* M, MATH_INT_T* Z)
 {
     struct esp_mp_helper mph[1]; /* we'll save some values in this mp helper */
     MATH_INT_T tmpZ[1] = { };
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     MATH_INT_T X2[1] = { };
     MATH_INT_T Y2[1] = { };
     MATH_INT_T M2[1] = { };
@@ -1814,11 +1814,11 @@ int esp_mp_mulmod(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* M, MATH_INT_T* Z)
     int mulmod_lock_called = FALSE;
     word32 zwords = 0;
 
-#if defined(WOLFSSL_SP_INT_NEGATIVE) || defined(USE_FAST_MATH)
+#if defined(CI_SP_INT_NEGATIVE) || defined(USE_FAST_MATH)
     int negcheck = 0;
 #endif
 
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     int reti = 0; /* interim return value used only during HW==SW validation */
 #endif
 
@@ -1840,7 +1840,7 @@ int esp_mp_mulmod(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* M, MATH_INT_T* Z)
     if ((M->dp[0] & 1) == 0) {
 #ifndef NO_ESP_MP_MUL_EVEN_ALT_CALC
         /*  Z = X * Y mod M in mixed HW & SW */
-    #if defined(NO_WOLFSSL_ESP32_CRYPT_RSA_PRI_MP_MUL)
+    #if defined(NO_CI_ESP32_CRYPT_RSA_PRI_MP_MUL)
         ret = mp_mul(X, Y, tmpZ);     /* SW X * Y */
     #else
         ret = esp_mp_mul(X, Y, tmpZ); /* HW X * Y */
@@ -1852,7 +1852,7 @@ int esp_mp_mulmod(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* M, MATH_INT_T* Z)
         ESP_LOGV(TAG, "alternate mp_mul calc!");
         return ret;
 #else
-    #ifdef WOLFSSL_HW_METRICS
+    #ifdef CI_HW_METRICS
         esp_mp_mulmod_even_mod_ct++;
     #endif
         ESP_LOGV(TAG, "esp_mp_mulmod does not support even numbers");
@@ -1861,7 +1861,7 @@ int esp_mp_mulmod(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* M, MATH_INT_T* Z)
 #endif /* NO_ESP_MP_MUL_EVEN_ALTERNATE */
     } /* even moduli check */
 
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     /* we're only validating HW when in debug mode */
     if (esp_hw_validation_active()) {
         ESP_LOGV(TAG, "MP_HW_VALIDATION_ACTIVE");
@@ -1869,7 +1869,7 @@ int esp_mp_mulmod(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* M, MATH_INT_T* Z)
     }
 #endif
 
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     if (IS_HW_VALIDATION) {
         ESP_LOGE(TAG, "Caller must not try HW when validation active.");
     }
@@ -1888,19 +1888,19 @@ int esp_mp_mulmod(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* M, MATH_INT_T* Z)
         SET_HW_VALIDATION; /* for the next mulmod to be SW for HW validation */
         reti = mp_mulmod(X2, Y2, M2, Z2);
         if (reti == 0) {
-            ESP_LOGV(TAG, "wolfSSL mp_mulmod during validation success");
+            ESP_LOGV(TAG, "cI mp_mulmod during validation success");
         }
         else {
-            ESP_LOGE(TAG, "wolfSSL mp_mulmod during validation failed");
+            ESP_LOGE(TAG, "cI mp_mulmod during validation failed");
         }
         CLR_HW_VALIDATION;
     }
-#endif /* DEBUG_WOLFSSL */
+#endif /* DEBUG_CI */
 
     if (ret == MP_OKAY) {
 
         /* neg check: X*Y becomes negative, we'll need adjustment  */
-    #if defined(WOLFSSL_SP_INT_NEGATIVE) || defined(USE_FAST_MATH)
+    #if defined(CI_SP_INT_NEGATIVE) || defined(USE_FAST_MATH)
         negcheck = mp_isneg(X) != mp_isneg(Y) ? 1 : 0;
     #endif
 
@@ -1913,7 +1913,7 @@ int esp_mp_mulmod(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* M, MATH_INT_T* Z)
             ESP_LOGV(TAG, "esp_mp_exptmod esp_mp_montgomery_init success.");
         }
         else {
-            #ifdef WOLFSSL_HW_METRICS
+            #ifdef CI_HW_METRICS
             if (ret == MP_HW_FALLBACK) {
                 esp_mp_mulmod_fallback_ct++;
             }
@@ -1928,14 +1928,14 @@ int esp_mp_mulmod(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* M, MATH_INT_T* Z)
 
     /* we'll use hardware only for a minimum number of bits */
     if (mph->Xs <= ESP_RSA_MULM_BITS || mph->Ys <= ESP_RSA_MULM_BITS) {
-        #ifdef WOLFSSL_HW_METRICS
+        #ifdef CI_HW_METRICS
         {
             esp_mp_mulmod_small_y_ct++; /* track how many times we fall back */
         }
         #endif
         ret = MP_HW_FALLBACK;
         /* TODO add debug metrics */
-        #ifdef WOLFSSL_DEBUG_ESP_RSA_MULM_BITS
+        #ifdef CI_DEBUG_ESP_RSA_MULM_BITS
         {
             ESP_LOGV(TAG, "esp_mp_mulmod falling back for ESP_RSA_MULM_BITS!");
         }
@@ -1944,7 +1944,7 @@ int esp_mp_mulmod(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* M, MATH_INT_T* Z)
 
     /* lock HW for use, enable peripheral clock */
     if (ret == MP_OKAY) {
-        #ifdef WOLFSSL_HW_METRICS
+        #ifdef CI_HW_METRICS
         {
             /* Only track max values when using HW */
             esp_mp_max_used = (X->used > esp_mp_max_used) ? X->used :
@@ -2008,9 +2008,9 @@ int esp_mp_mulmod(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* M, MATH_INT_T* Z)
          *  Write (N/512bits - 1) to MULT_MODE_REG
          *  512 bits => 16 words */
         DPORT_REG_WRITE(RSA_MULT_MODE_REG, (mph->hwWords_sz >> 4) - 1);
-#if defined(DEBUG_WOLFSSL)
+#if defined(DEBUG_CI)
         ESP_LOGV(TAG, "RSA_MULT_MODE_REG = %d", (mph->hwWords_sz >> 4) - 1);
-#endif /* WOLFSSL_DEBUG */
+#endif /* CI_DEBUG */
 
         /* step.2 write X, M, and r_inv into memory.
          * The capacity of each memory block is 128 words.
@@ -2041,13 +2041,13 @@ int esp_mp_mulmod(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* M, MATH_INT_T* Z)
                               Y, mph->Ys,
                               mph->hwWords_sz);
 
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
         /* save value to peek at the result stored in RSA_MEM_Z_BLOCK_BASE */
         esp_memblock_to_mpint(RSA_MEM_X_BLOCK_BASE,
                               PEEK,
                               128);
         esp_clean_result(PEEK, 0);
-#endif /* DEBUG_WOLFSSL */
+#endif /* DEBUG_CI */
 
         /* step.8 start process                           */
         process_start(RSA_MULT_START_REG);
@@ -2364,7 +2364,7 @@ int esp_mp_mulmod(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* M, MATH_INT_T* Z)
             mp_sub(tmpZ, M, tmpZ);
             ESP_LOGV(TAG, "Z is greater than M");
         }
-    #if defined(WOLFSSL_SP_INT_NEGATIVE) || defined(USE_FAST_MATH)
+    #if defined(CI_SP_INT_NEGATIVE) || defined(USE_FAST_MATH)
         if (negcheck) {
             mp_sub(M, tmpZ, tmpZ);
             ESP_LOGV(TAG, "neg check adjustment");
@@ -2375,7 +2375,7 @@ int esp_mp_mulmod(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* M, MATH_INT_T* Z)
         esp_clean_result(Z, 0);
     }
 
-#ifdef WOLFSSL_HW_METRICS
+#ifdef CI_HW_METRICS
     esp_mp_mulmod_usage_ct++;
     if (ret == MP_HW_FALLBACK) {
         ESP_LOGV(TAG, "esp_mp_mulmod HW Fallback tick");
@@ -2383,7 +2383,7 @@ int esp_mp_mulmod(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* M, MATH_INT_T* Z)
     }
 #endif
 
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     if (ret == MP_HW_FALLBACK) {
         ESP_LOGI(TAG, "HW Fallback");
     }
@@ -2450,14 +2450,14 @@ int esp_mp_mulmod(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* M, MATH_INT_T* Z)
                            esp_mp_mulmod_usage_ct);
             ESP_LOGI(TAG, "esp_mp_mulmod_error_ct = %lu failures",
                            esp_mp_mulmod_error_ct);
-            ESP_LOGI(TAG, WOLFSSL_ESPIDF_BLANKLINE_MESSAGE);
+            ESP_LOGI(TAG, CI_ESPIDF_BLANKLINE_MESSAGE);
             esp_show_mp("HW Z", Z); /* this is the HW result */
             esp_show_mp("SW Z2", Z2); /* this is the SW result */
             ESP_LOGI(TAG, "esp_mp_mulmod_usage_ct = %lu tries",
                            esp_mp_mulmod_usage_ct);
             ESP_LOGI(TAG, "esp_mp_mulmod_error_ct = %lu failures",
                            esp_mp_mulmod_error_ct);
-            ESP_LOGI(TAG, WOLFSSL_ESPIDF_BLANKLINE_MESSAGE);
+            ESP_LOGI(TAG, CI_ESPIDF_BLANKLINE_MESSAGE);
 
 
             #ifndef NO_RECOVER_SOFTWARE_CALC
@@ -2477,7 +2477,7 @@ int esp_mp_mulmod(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* M, MATH_INT_T* Z)
         }
     }
 
-#endif /* DEBUG_WOLFSSL */
+#endif /* DEBUG_CI */
 
     /* cleanup and exit */
     mp_clear(tmpZ);
@@ -2491,16 +2491,16 @@ int esp_mp_mulmod(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* M, MATH_INT_T* Z)
         ESP_LOGW(TAG, "esp_mp_mulmod exit failed = %d", ret);
     }
 
-#ifdef WOLFSSL_HW_METRICS
+#ifdef CI_HW_METRICS
     /* calculate max used after any cleanup */
     esp_mp_max_used = (Z->used > esp_mp_max_used) ? Z->used : esp_mp_max_used;
 #endif
     return ret;
 } /* esp_mp_mulmod */
-#endif /* Use HW mulmod: ! NO_WOLFSSL_ESP32_CRYPT_RSA_PRI_MULMOD */
+#endif /* Use HW mulmod: ! NO_CI_ESP32_CRYPT_RSA_PRI_MULMOD */
 
 
-#ifndef NO_WOLFSSL_ESP32_CRYPT_RSA_PRI_EXPTMOD
+#ifndef NO_CI_ESP32_CRYPT_RSA_PRI_EXPTMOD
 /* Large Number Modular Exponentiation
  *
  *    Z = X^Y mod M
@@ -2520,7 +2520,7 @@ int esp_mp_mulmod(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* M, MATH_INT_T* Z)
 .* The bit length of M' is always 32.
 .*
  * Z = (X ^ Y) mod M   : Espressif generic notation
- * Y = (G ^ X) mod P   : wolfSSL DH reference notation */
+ * Y = (G ^ X) mod P   : cI DH reference notation */
 int esp_mp_exptmod(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* M, MATH_INT_T* Z)
 {
     /* Danger! Do not initialize any function parameters, not even the result Z.
@@ -2544,7 +2544,7 @@ int esp_mp_exptmod(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* M, MATH_INT_T* Z)
 #endif
 
     ESP_LOGV(TAG, "\nBegin esp_mp_exptmod \n");
-#ifdef WOLFSSL_HW_METRICS
+#ifdef CI_HW_METRICS
     esp_mp_exptmod_usage_ct++;
     esp_mp_max_used = (X->used > esp_mp_max_used) ? X->used : esp_mp_max_used;
     esp_mp_max_used = (Y->used > esp_mp_max_used) ? Y->used : esp_mp_max_used;
@@ -2552,17 +2552,17 @@ int esp_mp_exptmod(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* M, MATH_INT_T* Z)
 #endif
 
     if (mp_iszero(M)) {
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
         ESP_LOGI(TAG, "esp_mp_exptmod M is zero!");
 #endif
-#ifdef WOLFSSL_HW_METRICS
+#ifdef CI_HW_METRICS
         esp_mp_exptmod_fallback_ct++;
 #endif
         return MP_HW_FALLBACK; /* fall back and let SW decide how to handle */
     }
 
     if (mp_isone(M)) {
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
         ESP_LOGI(TAG, "esp_mp_exptmod M is one!");
 #endif
         mp_clear(Z);
@@ -2575,7 +2575,7 @@ int esp_mp_exptmod(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* M, MATH_INT_T* Z)
         ESP_LOGV(TAG, "esp_mp_exptmod esp_mp_montgomery_init success.");
     }
     else {
-#ifdef WOLFSSL_HW_METRICS
+#ifdef CI_HW_METRICS
         if (ret == MP_HW_FALLBACK) {
             esp_mp_exptmod_fallback_ct++;
         }
@@ -2586,7 +2586,7 @@ int esp_mp_exptmod(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* M, MATH_INT_T* Z)
         return ret;
     }
 
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     if (esp_hw_validation_active()) {
         /* recall there's only one HW for all math accelerations */
         return MP_HW_VALIDATION_ACTIVE;
@@ -2607,7 +2607,7 @@ int esp_mp_exptmod(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* M, MATH_INT_T* Z)
     /* lock and init the HW                           */
     if (ret == MP_OKAY) {
         exptmod_lock_called = TRUE; /* Don't try to unlock unless we locked */
-        #ifdef WOLFSSL_HW_METRICS
+        #ifdef CI_HW_METRICS
         {
             /* Only track max values when using HW */
             esp_mp_max_used = (X->used > esp_mp_max_used) ? X->used :
@@ -2620,7 +2620,7 @@ int esp_mp_exptmod(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* M, MATH_INT_T* Z)
         ret = esp_mp_hw_lock();
         if (ret != MP_OKAY) {
             ESP_LOGE(TAG, "esp_mp_hw_lock failed");
-            #ifdef DEBUG_WOLFSSL
+            #ifdef DEBUG_CI
                 esp_mp_exptmod_depth_counter--;
             #endif
         }
@@ -2643,7 +2643,7 @@ int esp_mp_exptmod(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* M, MATH_INT_T* Z)
     */
     if (ret == MP_OKAY) {
         ret = esp_mp_hw_wait_clean();
-    #ifdef WOLFSSL_HW_METRICS
+    #ifdef CI_HW_METRICS
         if (ret != MP_OKAY) {
             esp_mp_exptmod_error_ct++;
         }
@@ -2963,7 +2963,7 @@ int esp_mp_exptmod(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* M, MATH_INT_T* Z)
     ret = MP_HW_FALLBACK;
 #endif
 
-#ifdef DEBUG_WOLFSSL
+#ifdef DEBUG_CI
     if (esp_mp_exptmod_depth_counter != 1) {
         ESP_LOGE(TAG, "esp_mp_exptmod exit Depth Counter Error!");
     }
@@ -2975,32 +2975,32 @@ int esp_mp_exptmod(MATH_INT_T* X, MATH_INT_T* Y, MATH_INT_T* M, MATH_INT_T* Z)
     if (ret == MP_OKAY) {
         esp_clean_result(Z, 0);
     }
-#ifdef WOLFSSL_HW_METRICS
+#ifdef CI_HW_METRICS
     esp_mp_max_used = (Z->used > esp_mp_max_used) ? Z->used : esp_mp_max_used;
 #endif
 
     return ret;
 } /* esp_mp_exptmod */
-#endif /* Use HW expmod: ! NO_WOLFSSL_ESP32_CRYPT_RSA_PRI_EXPTMOD */
+#endif /* Use HW expmod: ! NO_CI_ESP32_CRYPT_RSA_PRI_EXPTMOD */
 
-#endif /* WOLFSSL_ESP32_CRYPT_RSA_PRI) &&
-        * !NO_WOLFSSL_ESP32_CRYPT_RSA_PRI */
+#endif /* CI_ESP32_CRYPT_RSA_PRI) &&
+        * !NO_CI_ESP32_CRYPT_RSA_PRI */
 
 #endif /* !NO_RSA || HAVE_ECC */
 
-#if defined(WOLFSSL_ESP32_CRYPT_RSA_PRI) && defined(WOLFSSL_HW_METRICS)
+#if defined(CI_ESP32_CRYPT_RSA_PRI) && defined(CI_HW_METRICS)
 int esp_hw_show_mp_metrics(void)
 {
     int ret;
 #if !defined(NO_ESP32_CRYPT)  &&  defined(HW_MATH_ENABLED)
     ret = MP_OKAY;
 
-#if defined(NO_WOLFSSL_ESP32_CRYPT_RSA_PRI_MP_MUL)
+#if defined(NO_CI_ESP32_CRYPT_RSA_PRI_MP_MUL)
     ESP_LOGI(TAG, "esp_mp_mul HW disabled with "
-                  "NO_WOLFSSL_ESP32_CRYPT_RSA_PRI_MP_MUL");
+                  "NO_CI_ESP32_CRYPT_RSA_PRI_MP_MUL");
 #else
     /* Metrics: esp_mp_mul() */
-    ESP_LOGI(TAG, WOLFSSL_ESPIDF_BLANKLINE_MESSAGE); /* mul follows */
+    ESP_LOGI(TAG, CI_ESPIDF_BLANKLINE_MESSAGE); /* mul follows */
     ESP_LOGI(TAG, "esp_mp_mul HW acceleration enabled.");
     ESP_LOGI(TAG, "Number of calls to esp_mp_mul: %lu",
                    esp_mp_mul_usage_ct);
@@ -3014,12 +3014,12 @@ int esp_hw_show_mp_metrics(void)
     }
 #endif
 
-#if defined(NO_WOLFSSL_ESP32_CRYPT_RSA_PRI_MULMOD)
+#if defined(NO_CI_ESP32_CRYPT_RSA_PRI_MULMOD)
     ESP_LOGI(TAG, "esp_mp_mulmod HW disabled with "
-                  "NO_WOLFSSL_ESP32_CRYPT_RSA_PRI_MULMOD");
+                  "NO_CI_ESP32_CRYPT_RSA_PRI_MULMOD");
 #else
     /* Metrics: esp_mp_mulmod() */
-    ESP_LOGI(TAG, WOLFSSL_ESPIDF_BLANKLINE_MESSAGE); /* mulmod follows */
+    ESP_LOGI(TAG, CI_ESPIDF_BLANKLINE_MESSAGE); /* mulmod follows */
 
     ESP_LOGI(TAG, "esp_mp_mulmod HW acceleration enabled.");
     /* Metrics: esp_mp_mulmod() */
@@ -3054,14 +3054,14 @@ int esp_hw_show_mp_metrics(void)
         ESP_LOGW(TAG, "Number of esp_mp_mulmod small y: %lu",
                        esp_mp_mulmod_small_y_ct);
     }
-#endif /* MULMOD disabled: !NO_WOLFSSL_ESP32_CRYPT_RSA_PRI_MULMOD */
+#endif /* MULMOD disabled: !NO_CI_ESP32_CRYPT_RSA_PRI_MULMOD */
 
-#if defined(NO_WOLFSSL_ESP32_CRYPT_RSA_PRI_EXPTMOD)
+#if defined(NO_CI_ESP32_CRYPT_RSA_PRI_EXPTMOD)
     ESP_LOGI(TAG, "esp_mp_exptmod HW disabled with "
-                  "NO_WOLFSSL_ESP32_CRYPT_RSA_PRI_EXPTMOD");
+                  "NO_CI_ESP32_CRYPT_RSA_PRI_EXPTMOD");
 #else
     /* Metrics: sp_mp_exptmod() */
-    ESP_LOGI(TAG, WOLFSSL_ESPIDF_BLANKLINE_MESSAGE); /* exptmod follows */
+    ESP_LOGI(TAG, CI_ESPIDF_BLANKLINE_MESSAGE); /* exptmod follows */
 
     ESP_LOGI(TAG, "Number of calls to esp_mp_exptmod: %lu",
                    esp_mp_exptmod_usage_ct);
@@ -3075,7 +3075,7 @@ int esp_hw_show_mp_metrics(void)
                        esp_mp_exptmod_error_ct);
         ret = MP_VAL;
     }
-#endif /* EXPTMOD not disabled !NO_WOLFSSL_ESP32_CRYPT_RSA_PRI_EXPTMOD */
+#endif /* EXPTMOD not disabled !NO_CI_ESP32_CRYPT_RSA_PRI_EXPTMOD */
 
     ESP_LOGI(TAG, "Max N->used: esp_mp_max_used = %lu", esp_mp_max_used);
     ESP_LOGI(TAG, "Max timeout: esp_mp_max_timeout = %lu", esp_mp_max_timeout);
@@ -3088,6 +3088,6 @@ int esp_hw_show_mp_metrics(void)
 
     return ret;
 }
-#endif /* WOLFSSL_HW_METRICS */
+#endif /* CI_HW_METRICS */
 
-#endif /* WOLFSSL_ESPIDF */
+#endif /* CI_ESPIDF */

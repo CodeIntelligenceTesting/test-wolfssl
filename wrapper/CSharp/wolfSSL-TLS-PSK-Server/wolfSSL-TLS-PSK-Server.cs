@@ -1,15 +1,15 @@
-/* wolfSSL-TLS-PSK-Server.cs
+/* cI-TLS-PSK-Server.cs
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -29,11 +29,11 @@ using System.Threading;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
-using wolfSSL.CSharp;
+using cI.CSharp;
 
 
 
-public class wolfSSL_TLS_PSK_Server
+public class cI_TLS_PSK_Server
 {
 
 
@@ -50,7 +50,7 @@ public class wolfSSL_TLS_PSK_Server
         /* perform a check on the identity sent across
          * log function must be set for print out of logging information
          */
-        wolfssl.log(wolfssl.INFO_LOG, "PSK Client Identity = " + identity);
+        ci.log(ci.INFO_LOG, "PSK Client Identity = " + identity);
 
         /* Use desired key, note must be a key smaller than max key size parameter
             Replace this with desired key. Is trivial one for testing */
@@ -65,9 +65,9 @@ public class wolfSSL_TLS_PSK_Server
 
     private static void clean(IntPtr ssl, IntPtr ctx)
     {
-        wolfssl.free(ssl);
-        wolfssl.CTX_free(ctx);
-        wolfssl.Cleanup();
+        ci.free(ssl);
+        ci.CTX_free(ctx);
+        ci.Cleanup();
     }
 
 
@@ -77,12 +77,12 @@ public class wolfSSL_TLS_PSK_Server
         IntPtr ssl;
         Socket fd;
 
-        wolfssl.psk_delegate psk_cb = new wolfssl.psk_delegate(my_psk_server_cb);
+        ci.psk_delegate psk_cb = new ci.psk_delegate(my_psk_server_cb);
 
         /* These paths should be changed according to use */
-        string fileCert = wolfssl.setPath("server-cert.pem");
-        string fileKey = wolfssl.setPath("server-key.pem");
-        StringBuilder dhparam = new StringBuilder(wolfssl.setPath("dh2048.pem"));
+        string fileCert = ci.setPath("server-cert.pem");
+        string fileKey = ci.setPath("server-key.pem");
+        StringBuilder dhparam = new StringBuilder(ci.setPath("dh2048.pem"));
 
         if (fileCert == "" || fileKey == "" || dhparam.Length == 0) {
             Console.WriteLine("Platform not supported");
@@ -90,12 +90,12 @@ public class wolfSSL_TLS_PSK_Server
         }
 
         StringBuilder buff = new StringBuilder(1024);
-        StringBuilder reply = new StringBuilder("Hello, this is the wolfSSL C# wrapper");
+        StringBuilder reply = new StringBuilder("Hello, this is the cI C# wrapper");
 
-        wolfssl.Init();
+        ci.Init();
 
-        Console.WriteLine("Calling ctx Init from wolfSSL");
-        ctx = wolfssl.CTX_new(wolfssl.useTLSv1_2_server());
+        Console.WriteLine("Calling ctx Init from cI");
+        ctx = ci.CTX_new(ci.useTLSv1_2_server());
         if (ctx == IntPtr.Zero)
         {
             Console.WriteLine("Error creating ctx structure");
@@ -106,43 +106,43 @@ public class wolfSSL_TLS_PSK_Server
         if (!File.Exists(fileCert) || !File.Exists(fileKey))
         {
             Console.WriteLine("Could not find cert or key file");
-            wolfssl.CTX_free(ctx);
+            ci.CTX_free(ctx);
             return;
         }
 
         if (!File.Exists(dhparam.ToString())) {
             Console.WriteLine("Could not find dh file");
-            wolfssl.CTX_free(ctx);
+            ci.CTX_free(ctx);
             return;
         }
 
-        if (wolfssl.CTX_use_certificate_file(ctx, fileCert, wolfssl.SSL_FILETYPE_PEM) != wolfssl.SUCCESS)
+        if (ci.CTX_use_certificate_file(ctx, fileCert, ci.SSL_FILETYPE_PEM) != ci.SUCCESS)
         {
             Console.WriteLine("Error in setting cert file");
-            wolfssl.CTX_free(ctx);
+            ci.CTX_free(ctx);
             return;
         }
 
-        if (wolfssl.CTX_use_PrivateKey_file(ctx, fileKey, wolfssl.SSL_FILETYPE_PEM) != wolfssl.SUCCESS)
+        if (ci.CTX_use_PrivateKey_file(ctx, fileKey, ci.SSL_FILETYPE_PEM) != ci.SUCCESS)
         {
             Console.WriteLine("Error in setting key file");
-            wolfssl.CTX_free(ctx);
+            ci.CTX_free(ctx);
             return;
         }
 
 
         StringBuilder ciphers = new StringBuilder(new String(' ', 4096));
-        wolfssl.get_ciphers(ciphers, 4096);
+        ci.get_ciphers(ciphers, 4096);
         Console.WriteLine("Ciphers : " + ciphers.ToString());
 
         short minDhKey = 128;
-        wolfssl.CTX_SetMinDhKey_Sz(ctx, minDhKey);
+        ci.CTX_SetMinDhKey_Sz(ctx, minDhKey);
         Console.Write("Setting cipher suite to ");
 
-        /* In order to use static PSK build wolfSSL with the preprocessor flag WOLFSSL_STATIC_PSK */
+        /* In order to use static PSK build cI with the preprocessor flag CI_STATIC_PSK */
         StringBuilder set_cipher = new StringBuilder("DHE-PSK-AES128-CBC-SHA256");
         Console.WriteLine(set_cipher);
-        if (wolfssl.CTX_set_cipher_list(ctx, set_cipher) != wolfssl.SUCCESS)
+        if (ci.CTX_set_cipher_list(ctx, set_cipher) != ci.SUCCESS)
         {
             Console.WriteLine("Failed to set cipher suite");
             return;
@@ -150,13 +150,13 @@ public class wolfSSL_TLS_PSK_Server
 
         /* Test psk use with DHE */
         StringBuilder hint = new StringBuilder("cyassl server");
-        if (wolfssl.CTX_use_psk_identity_hint(ctx, hint) != wolfssl.SUCCESS)
+        if (ci.CTX_use_psk_identity_hint(ctx, hint) != ci.SUCCESS)
         {
             Console.WriteLine("Error setting hint");
-            wolfssl.CTX_free(ctx);
+            ci.CTX_free(ctx);
             return;
         }
-        wolfssl.CTX_set_psk_server_callback(ctx, psk_cb);
+        ci.CTX_set_psk_server_callback(ctx, psk_cb);
 
         /* set up TCP socket */
         IPAddress ip = IPAddress.Parse("0.0.0.0"); //bind to any
@@ -165,42 +165,42 @@ public class wolfSSL_TLS_PSK_Server
 
         Console.WriteLine("Started TCP and waiting for a connection");
         fd = tcp.AcceptSocket();
-        ssl = wolfssl.new_ssl(ctx);
+        ssl = ci.new_ssl(ctx);
         if (ssl == IntPtr.Zero)
         {
             Console.WriteLine("Error creating ssl object");
             tcp.Stop();
-            wolfssl.CTX_free(ctx);
+            ci.CTX_free(ctx);
             return;
         }
 
-        Console.WriteLine("Connection made wolfSSL_accept ");
-        if (wolfssl.set_fd(ssl, fd) != wolfssl.SUCCESS)
+        Console.WriteLine("Connection made cI_accept ");
+        if (ci.set_fd(ssl, fd) != ci.SUCCESS)
         {
             /* get and print out the error */
-            Console.WriteLine(wolfssl.get_error(ssl));
+            Console.WriteLine(ci.get_error(ssl));
             tcp.Stop();
             clean(ssl, ctx);
             return;
         }
 
-        wolfssl.SetTmpDH_file(ssl, dhparam, wolfssl.SSL_FILETYPE_PEM);
+        ci.SetTmpDH_file(ssl, dhparam, ci.SSL_FILETYPE_PEM);
 
-        if (wolfssl.accept(ssl) != wolfssl.SUCCESS)
+        if (ci.accept(ssl) != ci.SUCCESS)
         {
             /* get and print out the error */
-            Console.WriteLine(wolfssl.get_error(ssl));
+            Console.WriteLine(ci.get_error(ssl));
             tcp.Stop();
             clean(ssl, ctx);
             return;
         }
 
         /* print out results of TLS/SSL accept */
-        Console.WriteLine("SSL version is " + wolfssl.get_version(ssl));
-        Console.WriteLine("SSL cipher suite is " + wolfssl.get_current_cipher(ssl));
+        Console.WriteLine("SSL version is " + ci.get_version(ssl));
+        Console.WriteLine("SSL cipher suite is " + ci.get_current_cipher(ssl));
 
         /* read and print out the message then reply */
-        if (wolfssl.read(ssl, buff, 1023) < 0)
+        if (ci.read(ssl, buff, 1023) < 0)
         {
             Console.WriteLine("Error in read");
             tcp.Stop();
@@ -209,7 +209,7 @@ public class wolfSSL_TLS_PSK_Server
         }
         Console.WriteLine(buff);
 
-        if (wolfssl.write(ssl, reply, reply.Length) != reply.Length)
+        if (ci.write(ssl, reply, reply.Length) != reply.Length)
         {
             Console.WriteLine("Error in write");
             tcp.Stop();
@@ -217,7 +217,7 @@ public class wolfSSL_TLS_PSK_Server
             return;
         }
 
-        wolfssl.shutdown(ssl);
+        ci.shutdown(ssl);
         fd.Close();
         tcp.Stop();
         clean(ssl, ctx);

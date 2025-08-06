@@ -1,15 +1,15 @@
 /* test_main.c
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -22,9 +22,9 @@
 
 #include "stdio.h"
 #include "stdint.h"
-#include <wolfssl/wolfcrypt/settings.h>
-#include "wolfssl/wolfcrypt/types.h"
-#include "wolfssl_demo.h"
+#include <ci/wolfcrypt/settings.h>
+#include "ci/wolfcrypt/types.h"
+#include "ci_demo.h"
 
 void main(void);
 #ifdef __cplusplus
@@ -44,23 +44,23 @@ extern "C" {
     static UW tcpudp_work[(T4_WORK_SIZE / 4) + 1];
 #endif
 
-#if defined(WOLFSSL_RENESAS_TSIP_TLS)
+#if defined(CI_RENESAS_TSIP_TLS)
     #include "key_data.h"
-    #include <wolfssl/wolfcrypt/port/Renesas/renesas-tsip-crypt.h>
+    #include <ci/wolfcrypt/port/Renesas/renesas-tsip-crypt.h>
 
     extern const st_key_block_data_t g_key_block_data;
     user_PKCbInfo            guser_PKCbInfo;
 #endif
 
 #if defined(TLS_CLIENT)
-#if defined(WOLFSSL_RENESAS_TSIP_TLS) && defined(WOLFSSL_STATIC_MEMORY)
-    #include <wolfssl/wolfcrypt/memory.h>
-    WOLFSSL_HEAP_HINT*  heapHint = NULL;
+#if defined(CI_RENESAS_TSIP_TLS) && defined(CI_STATIC_MEMORY)
+    #include <ci/wolfcrypt/memory.h>
+    CI_HEAP_HINT*  heapHint = NULL;
 
     #define  BUFFSIZE_GEN  (110 * 1024)
     unsigned char heapBufGen[BUFFSIZE_GEN];
 
-#endif /* WOLFSSL_RENESAS_TSIP_TLS && WOLFSSL_STATIC_MEMORY */
+#endif /* CI_RENESAS_TSIP_TLS && CI_STATIC_MEMORY */
 #endif /* TLS_CLIENT */
 
 static long tick;
@@ -89,7 +89,7 @@ double current_time(int reset)
 
 int SetTsiptlsKey()
 {
-#if defined(WOLFSSL_RENESAS_TSIP) && (WOLFSSL_RENESAS_TSIP_VER >=109)   
+#if defined(CI_RENESAS_TSIP) && (CI_RENESAS_TSIP_VER >=109)   
     
 #if defined(TLS_CLIENT)
 
@@ -119,7 +119,7 @@ int SetTsiptlsKey()
 
 #endif
 
-#elif defined(WOLFSSL_RENESAS_TSIP) && (WOLFSSL_RENESAS_TSIP_VER < 109)
+#elif defined(CI_RENESAS_TSIP) && (CI_RENESAS_TSIP_VER < 109)
     
     #if defined(TLS_CLIENT)
  
@@ -194,11 +194,11 @@ void main(void)
     int doClientCheck = 0;
     uint32_t channel;
 
-#if defined(WOLFSSL_RENESAS_TSIP_TLS) && \
+#if defined(CI_RENESAS_TSIP_TLS) && \
     defined(TLS_CLIENT)
     #ifdef USE_ECC_CERT
     const char* cipherlist[] = {
-    #if defined(WOLFSSL_TLS13)
+    #if defined(CI_TLS13)
         "TLS13-AES128-GCM-SHA256",
         "TLS13-AES128-CCM-SHA256",
     #endif
@@ -206,7 +206,7 @@ void main(void)
         "ECDHE-ECDSA-AES128-SHA256"
     };
     int cipherlist_sz;
-    #if defined(WOLFSSL_TLS13)
+    #if defined(CI_TLS13)
         cipherlist_sz = 2;
     #else
         cipherlist_sz = 2;
@@ -214,7 +214,7 @@ void main(void)
 
     #else
     const char* cipherlist[] = {
-    #if defined(WOLFSSL_TLS13)
+    #if defined(CI_TLS13)
         "TLS13-AES128-GCM-SHA256",
         "TLS13-AES128-CCM-SHA256",
     #endif
@@ -226,11 +226,11 @@ void main(void)
         "AES256-SHA256"
     };
     int cipherlist_sz;
-    #if defined(WOLFSSL_TLS13)
+    #if defined(CI_TLS13)
         cipherlist_sz = 2;
     #else
         cipherlist_sz = 6;
-    #endif /* WOLFSSL_TLS13 */
+    #endif /* CI_TLS13 */
 
     #endif
 #endif
@@ -270,26 +270,26 @@ void main(void)
     #include "r_cmt_rx_if.h"
 
 
-#if defined(WOLFSSL_STATIC_MEMORY)
+#if defined(CI_STATIC_MEMORY)
     if (wc_LoadStaticMemory(&heapHint, heapBufGen, sizeof(heapBufGen),
                                             WOLFMEM_GENERAL, 1) !=0) {
         printf("unable to load static memory.\n");
         return;
     }
-#endif /* WOLFSSL_STATIC_MEMORY */
+#endif /* CI_STATIC_MEMORY */
 
     Open_tcp();
 
-#if defined(WOLFSSL_RENESAS_TSIP_TLS)
+#if defined(CI_RENESAS_TSIP_TLS)
     SetTsiptlsKey();
 #endif
     
     do {
         if(cipherlist_sz > 0 ) printf("cipher : %s\n", cipherlist[i]);
 
-        wolfSSL_TLS_client_init(cipherlist[i]);
+        cI_TLS_client_init(cipherlist[i]);
 
-        wolfSSL_TLS_client();
+        cI_TLS_client();
 
         i++;
     } while (i < cipherlist_sz);
@@ -298,12 +298,12 @@ void main(void)
 #elif defined(TLS_SERVER)
 
     Open_tcp();
-#if   defined(WOLFSSL_RENESAS_TSIP)
+#if   defined(CI_RENESAS_TSIP)
     SetTsiptlsKey();
 #endif
 
-    wolfSSL_TLS_server_init(doClientCheck);
-    wolfSSL_TLS_server();
+    cI_TLS_server_init(doClientCheck);
+    cI_TLS_server();
 
     Close_tcp();
 #endif

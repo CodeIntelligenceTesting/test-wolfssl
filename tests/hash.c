@@ -1,15 +1,15 @@
 /* hash.c has unit tests
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -24,17 +24,17 @@
     #include <config.h>
 #endif
 
-#include <wolfssl/wolfcrypt/settings.h>
+#include <ci/wolfcrypt/settings.h>
 
 #include <stdio.h>
 
-#include <wolfssl/wolfcrypt/md4.h>
-#include <wolfssl/wolfcrypt/md5.h>
-#include <wolfssl/wolfcrypt/sha.h>
-#include <wolfssl/wolfcrypt/sha256.h>
-#include <wolfssl/wolfcrypt/sha512.h>
-#include <wolfssl/wolfcrypt/ripemd.h>
-#include <wolfssl/wolfcrypt/hmac.h>
+#include <ci/wolfcrypt/md4.h>
+#include <ci/wolfcrypt/md5.h>
+#include <ci/wolfcrypt/sha.h>
+#include <ci/wolfcrypt/sha256.h>
+#include <ci/wolfcrypt/sha512.h>
+#include <ci/wolfcrypt/ripemd.h>
+#include <ci/wolfcrypt/hmac.h>
 
 #include <tests/unit.h>
 
@@ -89,7 +89,7 @@ int HashTest(void)
         printf( "   SHA      test passed!\n");
 #endif
 
-#ifdef WOLFSSL_SHA224
+#ifdef CI_SHA224
     if ( (ret = sha224_test()) ) {
         printf( "   SHA-224  test failed!\n");
         return ret;
@@ -105,7 +105,7 @@ int HashTest(void)
         printf( "   SHA-256  test passed!\n");
 #endif
 
-#ifdef WOLFSSL_SHA512
+#ifdef CI_SHA512
     if ( (ret = sha512_test()) ) {
         printf( "   SHA-512  test failed!\n");
         return ret;
@@ -113,7 +113,7 @@ int HashTest(void)
         printf( "   SHA-512  test passed!\n");
 #endif
 
-#ifdef WOLFSSL_SHA384
+#ifdef CI_SHA384
     if ( (ret = sha384_test()) ) {
         printf( "   SHA-384  test failed!\n");
         return ret;
@@ -121,7 +121,7 @@ int HashTest(void)
         printf( "   SHA-384  test passed!\n");
 #endif
 
-#ifdef WOLFSSL_RIPEMD
+#ifdef CI_RIPEMD
     if ( (ret = ripemd_test()) ) {
         printf( "   RIPEMD   test failed!\n");
         return ret;
@@ -147,7 +147,7 @@ int HashTest(void)
         printf( "   HMAC-SHA test passed!\n");
     #endif
 
-    #ifdef WOLFSSL_SHA224
+    #ifdef CI_SHA224
         if ( (ret = hmac_sha224_test()) ) {
             printf( "   HMAC-SHA224 test failed!\n");
             return ret;
@@ -163,7 +163,7 @@ int HashTest(void)
             printf( "   HMAC-SHA256 test passed!\n");
     #endif
 
-    #ifdef WOLFSSL_SHA384
+    #ifdef CI_SHA384
         if ( (ret = hmac_sha384_test()) ) {
             printf( "   HMAC-SHA384 test failed!\n");
             return ret;
@@ -392,7 +392,7 @@ int sha_test(void)
 }
 #endif /* NO_SHA */
 
-#ifdef WOLFSSL_SHA224
+#ifdef CI_SHA224
 int sha224_test(void)
 {
     wc_Sha224 sha;
@@ -489,7 +489,7 @@ int sha256_test(void)
 }
 #endif
 
-#ifdef WOLFSSL_SHA512
+#ifdef CI_SHA512
 int sha512_test(void)
 {
     wc_Sha512 sha;
@@ -544,7 +544,7 @@ int sha512_test(void)
 }
 #endif
 
-#ifdef WOLFSSL_SHA384
+#ifdef CI_SHA384
 int sha384_test(void)
 {
     wc_Sha384 sha;
@@ -597,7 +597,7 @@ int sha384_test(void)
 }
 #endif
 
-#ifdef WOLFSSL_RIPEMD
+#ifdef CI_RIPEMD
 int ripemd_test(void)
 {
     RipeMd  ripemd;
@@ -661,7 +661,7 @@ int ripemd_test(void)
 
     return 0;
 }
-#endif /* WOLFSSL_RIPEMD */
+#endif /* CI_RIPEMD */
 
 #if !defined(NO_HMAC) && !defined(NO_MD5)
 int hmac_md5_test(void)
@@ -813,7 +813,7 @@ int hmac_sha_test(void)
 }
 #endif
 
-#if !defined(NO_HMAC) && defined(WOLFSSL_SHA224)
+#if !defined(NO_HMAC) && defined(CI_SHA224)
 int hmac_sha224_test(void)
 {
     Hmac hmac;
@@ -971,7 +971,7 @@ int hmac_sha256_test(void)
 #endif
 
 
-#if !defined(NO_HMAC) && defined(WOLFSSL_SHA384)
+#if !defined(NO_HMAC) && defined(CI_SHA384)
 int hmac_sha384_test(void)
 {
     Hmac hmac;

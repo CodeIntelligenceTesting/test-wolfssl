@@ -1,15 +1,15 @@
 /* config-BEREFOOT.h
  *
- * Copyright (C) 2006-2024 wolfSSL Inc.
+ * Copyright (C) 2006-2024 cI Inc.
  *
- * This file is part of wolfSSL.
+ * This file is part of cI.
  *
- * wolfSSL is free software; you can redistribute it and/or modify
+ * cI is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * wolfSSL is distributed in the hope that it will be useful,
+ * cI is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -21,21 +21,21 @@
 
 
 
-/**** wolfSSL for KEIL-RL Configuration ****/
+/**** cI for KEIL-RL Configuration ****/
 
 #define __CORTEX_M3__
-#define WOLFSSL_MDK_ARM
+#define CI_MDK_ARM
 #define NO_WRITEV
-#define NO_WOLFSSL_DIR
+#define NO_CI_DIR
 //#define NO_MAIN_DRIVER
 
-#define WOLFSSL_DER_LOAD
+#define CI_DER_LOAD
 #define HAVE_NULL_CIPHER
 
 #define SINGLE_THREADED
 #define NO_FILESYSTEM
 #define NO_TLS
-#define WOLFSSL_USER_IO
+#define CI_USER_IO
 
 #define NO_ECHOSERVER
 #define NO_ECHOCLIENT
@@ -50,10 +50,10 @@
 //      <e>Command Shell
 #define MDK_CONF_SHELL 1
 #if MDK_CONF_SHELL  == 1
-#define WOLFSSL_MDK_SHELL
+#define CI_MDK_SHELL
 #endif
 //  </e>
-//  <h>wolfSSL Apps
+//  <h>cI Apps
 //  <h>Crypt/Cipher
 //        <o>Cert Storage <1=> Mem Buff (1024bytes) <2=> Mem Buff (2048bytes)
 #define MDK_CONF_CERT_BUFF 1
@@ -104,7 +104,7 @@
 //      <e>MD2
 #define MDK_CONF_MD2 0
 #if MDK_CONF_MD2 == 1
-#define WOLFSSL_MD2
+#define CI_MD2
 #endif
 //  </e>
 //      <e>MD4
@@ -117,19 +117,19 @@
 //          <i>This has to be with SHA512
 #define MDK_CONF_SHA384 0
 #if MDK_CONF_SHA384 == 1
-#define WOLFSSL_SHA384
+#define CI_SHA384
 #endif
 //  </e>
 //      <e>SHA-512
 #define MDK_CONF_SHA512     0
 #if MDK_CONF_SHA512     == 1
-#define WOLFSSL_SHA512
+#define CI_SHA512
 #endif
 //  </e>
 //      <e>RIPEMD
 #define MDK_CONF_RIPEMD 0
 #if MDK_CONF_RIPEMD == 1
-#define WOLFSSL_RIPEMD
+#define CI_RIPEMD
 #endif
 //  </e>
 //      <e>HMAC
@@ -158,7 +158,7 @@
 //  </e>
 
 //      <e>DH
-//              <i>need this for WOLFSSL_SERVER, OPENSSL_EXTRA
+//              <i>need this for CI_SERVER, OPENSSL_EXTRA
 #define MDK_CONF_DH 1
 #if MDK_CONF_DH == 0
 #define NO_DH
@@ -213,46 +213,46 @@
 //        <4=>SP Math +ASM (faster)
 #define MDK_CONF_MATH 0
 #if MDK_CONF_MATH == 0
-    #define WOLFSSL_SP_MATH_ALL /* use SP math for all key sizes and curves */
+    #define CI_SP_MATH_ALL /* use SP math for all key sizes and curves */
 #elif MDK_CONF_MATH == 1
     #define USE_FAST_MATH
 #elif MDK_CONF_MATH == 2
     #define USE_INTEGER_HEAP_MATH
 #elif MDK_CONF_MATH == 3 || MDK_CONF_MATH == 4
-    #define WOLFSSL_SP_MATH     /* only SP math - disables integer.c/tfm.c */
-    #define WOLFSSL_HAVE_SP_RSA
-    #define WOLFSSL_HAVE_SP_DH
-    #define WOLFSSL_HAVE_SP_ECC
+    #define CI_SP_MATH     /* only SP math - disables integer.c/tfm.c */
+    #define CI_HAVE_SP_RSA
+    #define CI_HAVE_SP_DH
+    #define CI_HAVE_SP_ECC
 
-    //#define WOLFSSL_SP_NO_2048
-    //#define WOLFSSL_SP_NO_3072
-    #define WOLFSSL_SP_4096
-    //#define WOLFSSL_SP_NO_256
-    //#define WOLFSSL_SP_384
-    //#define WOLFSSL_SP_521
+    //#define CI_SP_NO_2048
+    //#define CI_SP_NO_3072
+    #define CI_SP_4096
+    //#define CI_SP_NO_256
+    //#define CI_SP_384
+    //#define CI_SP_521
 
-    #define WOLFSSL_SP_SMALL /* use smaller version of code */
-    //#define WOLFSSL_SP_NO_MALLOC /* do not use heap */
-    //#define WOLFSSL_SP_DIV_32 /* do not use 64-bit divides */
+    #define CI_SP_SMALL /* use smaller version of code */
+    //#define CI_SP_NO_MALLOC /* do not use heap */
+    //#define CI_SP_DIV_32 /* do not use 64-bit divides */
 
     #if MDK_CONF_MATH == 4
         /* SP Assembly Speedups - specific to chip type */
-        #define WOLFSSL_SP_ASM
+        #define CI_SP_ASM
 
-        //#define WOLFSSL_SP_ARM32_ASM
-        //#define WOLFSSL_SP_ARM64_ASM
-        //#define WOLFSSL_SP_ARM_THUMB_ASM
-        //#define WOLFSSL_SP_ARM_CORTEX_M_ASM
+        //#define CI_SP_ARM32_ASM
+        //#define CI_SP_ARM64_ASM
+        //#define CI_SP_ARM_THUMB_ASM
+        //#define CI_SP_ARM_CORTEX_M_ASM
     #endif
 #endif
 
 //      <e>Small Stack
 #define MDK_CONF_SmallStack 1
 #if MDK_CONF_SmallStack == 0
-    #define NO_WOLFSSL_SMALL_STACK
-    //#define WOLFSSL_SP_NO_MALLOC
+    #define NO_CI_SMALL_STACK
+    //#define CI_SP_NO_MALLOC
 #else
-    #define WOLFSSL_SMALL_STACK
+    #define CI_SMALL_STACK
 #endif
 //      </e>
 //  </h>
@@ -269,13 +269,13 @@
 //              <e>Debug Message
 #define MDK_CONF_DebugMessage 0
 #if MDK_CONF_DebugMessage == 1
-#define DEBUG_WOLFSSL
+#define DEBUG_CI
 #endif
 //         </e>
 //              <e>Check malloc
 #define MDK_CONF_CheckMalloc 1
 #if MDK_CONF_CheckMalloc == 1
-#define WOLFSSL_MALLOC_CHECK
+#define CI_MALLOC_CHECK
 #endif
 //         </e>
 
